@@ -1,0 +1,1420 @@
+0: # Kamienny Strażnik
+  # Mówi pięściami. Ziemia jest po jego stronie: najpierw pęka pod nim, potem wyrastają z niej jego kamienne dłonie.
+  name: Kamienne Dłonie
+  look: {1: uderza obiema pięściami w ziemię, 3: z ziemi wyrasta kamienna dłoń, 5: dwie kamienne dłonie zaciskają się na wrogu, 6: na koniec z nieba spada pięść strażnika}
+  color: 0x9AE63C
+  second: 0xD4FF96
+  radius: 3
+  hits: [{t: 12, weight: 2}, {t: 24, weight: 2, od: 3}, {t: 38, weight: 3, od: 5}, {t: 52, weight: 4, od: 6}]
+  end: {1: 25, 3: 37, 5: 50, 6: 65}
+  pivot: 0.12
+  body:
+    - {t: 3, lean: 12, tall: 0.94}
+    - {t: 9, way: 1, arms: 172, lean: -16, tall: 1.12, up: 0.4}
+    - {t: 12, arms: 42, lean: 36, tall: 0.8, up: 0, ease: in}
+    - {t: 15, arms: 48, lean: 28, tall: 0.88}
+    # jedna ręka w ziemię: to ona wyrasta pod wrogiem
+    - {t: 19, od: 3, arm: 150, arm2: 20, lean: -10, tall: 1.06}
+    - {t: 22, od: 3, arm: 46, arm2: -30, lean: 40, tall: 0.82, ease: in}
+    - {t: 27, od: 3, arm: 46, arm2: -30, lean: 34, tall: 0.86, open: 0}
+    # rozkłada ramiona i klaszcze
+    - {t: 32, od: 5, arms: 88, open: 80, lean: -8, tall: 1.08}
+    - {t: 35, od: 5, open: 84}
+    - {t: 38, od: 5, arms: 90, open: -8, lean: 16, tall: 0.94, ease: in}
+    - {t: 41, od: 5, open: -8}
+    # wskazuje niebo i ściąga z niego pięść
+    - {t: 46, od: 6, arm: 178, arm2: 10, open: 0, lean: -14, tall: 1.12}
+    - {t: 49, od: 6, arm: 178}
+    - {t: 52, od: 6, arm: 40, lean: 34, tall: 0.82, ease: in}
+    - {t: 56, od: 6, arm: 44, lean: 30, tall: 0.86}
+  fx:
+    # 1: oba kułaki w ziemię
+    - {model: ground, tint: none, at: target, pos: [0, -0.32, 0], ring: [6, 0.294, 0.392], rot: [-90, 0, 0], swing: -38, rise: 0.34, ease: heave, scale: 0.189, start: 11, life: 14, fade: 0, rough: 0.6}
+    - {model: klasyka_pekniecia, tint: none, at: target, pos: [0, 0.04, 0], scale: [0.6, 1.7], start: 11, life: 16, fade: 8}
+    - {model: tytan_pyl, tint: none, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [5, 0.25, 0.85], rise: 0.4, scale: [0.21, 0.52], start: 11, life: 9, fade: 8, rough: 0.5, lod: medium}
+    # 2: krzyż na piersi rozpala się przed ciosem i gaśnie w ziemi
+    - {model: klasyka_runa_p, tint: none, od: 2, at: self, pos: [0, 0.52, 0.42], face: true, scale: [0.15, 0.62], start: 2, life: 8, fade: 3}
+    - {model: klasyka_runa, tint: none, od: 2, at: target, pos: [0, 0.06, 0], scale: [0.28, 0.91], start: 12, life: 9, fade: 6}
+    # 3: dłoń z ziemi
+    - {model: klasyka_runa, tint: none, od: 3, at: target, pos: [0, 0.05, 0], scale: [0.14, 0.77], start: 17, life: 8, fade: 2, hit: 1}
+    - {model: klasyka_dlon_p, tint: none, od: 3, do: 4, at: target, pos: [0, -0.1, 0.07], rot: [14, 0, 0], scale: [[0.49, 0.021, 0.49], [0.665, 0.665, 0.665]], ease: heave, start: 22, life: 15, fade: 0, hit: 1}
+    - {model: klasyka_dlon_p, tint: none, od: 5, at: target, pos: [0, -0.1, 0.07], rot: [14, 0, 0], scale: [[0.49, 0.021, 0.49], [0.665, 0.665, 0.665]], ease: heave, start: 22, life: 11, fade: 0, hit: 1}
+    - {model: ground, tint: none, od: 3, at: target, pos: [0, -0.3, 0], ring: [7, 0.28, 0.42], rot: [-90, 0, 0], swing: -44, rise: 0.42, ease: heave, scale: 0.182, start: 22, life: 14, fade: 0, rough: 0.6, hit: 1}
+    - {model: tytan_pyl, tint: none, od: 3, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [5, 0.28, 0.7], rise: 0.6, scale: [0.245, 0.56], start: 22, life: 9, fade: 8, rough: 0.5, lod: medium, hit: 1}
+    # 4: światło run bije ze szczelin
+    - {model: klasyka_pekniecia, tint: none, od: 4, at: target, pos: [0, 0.05, 0], rot: [40, 0, 0], scale: [0.7, 1.9], start: 22, life: 18, fade: 9, hit: 1}
+    - {model: pillar, tint: main, od: 4, at: target, scale: [[0.385, 0.7, 0.385], [0.084, 1.82, 0.084]], start: 22, life: 7, fade: 4, hit: 1}
+    # 5: dwie dłonie klaszczą
+    - {model: klasyka_dlon_l, tint: none, od: 5, at: target, pos: [-0.945, -0.1, 0], rot: [90, 0, 0], scale: [[0.7, 0.021, 0.7], [0.735, 0.77, 0.735]], ease: back, start: 29, life: 5, fade: 0, hit: 2}
+    - {model: klasyka_dlon_p, tint: none, od: 5, at: target, pos: [0.945, -0.1, 0], rot: [-90, 0, 0], scale: [[0.7, 0.021, 0.7], [0.735, 0.77, 0.735]], ease: back, start: 29, life: 5, fade: 0, hit: 2}
+    - {model: klasyka_dlon_l, tint: none, od: 5, at: target, pos: [-0.945, -0.1, 0], rot: [90, 0, 0], travel: 0.714, heading: 90, scale: [0.735, 0.735], ease: in, start: 35, life: 3, fade: 0, hit: 2}
+    - {model: klasyka_dlon_p, tint: none, od: 5, at: target, pos: [0.945, -0.1, 0], rot: [-90, 0, 0], travel: 0.714, heading: -90, scale: [0.735, 0.735], ease: in, start: 35, life: 3, fade: 0, hit: 2}
+    - {model: klasyka_dlon_l, tint: none, od: 5, at: target, pos: [-0.231, -0.1, 0], rot: [90, 0, 0], scale: [[0.735, 0.735, 0.735], [0.735, 0.014, 0.735]], ease: in, start: 39, life: 10, fade: 0, hit: 2}
+    - {model: klasyka_dlon_p, tint: none, od: 5, at: target, pos: [0.231, -0.1, 0], rot: [-90, 0, 0], scale: [[0.735, 0.735, 0.735], [0.735, 0.014, 0.735]], ease: in, start: 39, life: 10, fade: 0, hit: 2}
+    - {model: wspolne_cios, tint: core, od: 5, at: target, pos: [0, 1.7, 0], face: true, scale: [0.42, 1.68], start: 37, life: 4, fade: 3, hit: 2}
+    - {model: ring, tint: main, od: 5, at: target, pos: [0, 0.08, 0], scale: [0.42, 1.75], start: 37, life: 8, fade: 5, hit: 2}
+    # 6: pięść z nieba
+    - {model: klasyka_runa, tint: none, od: 6, at: target, pos: [0, 0.07, 0], scale: [0.28, 1.54], spin: 60, start: 42, life: 10, fade: 2, hit: 3}
+    - {model: klasyka_piesc, tint: none, od: 6, at: target, pos: [0, 12.6, 0], rise: -12, scale: 0.875, ease: in, start: 45, life: 6, fade: 0, hit: 3}
+    - {model: klasyka_piesc, tint: none, od: 6, at: target, pos: [0, 0.6, 0], rise: -3.4, scale: 0.875, ease: in, start: 52, life: 13, fade: 0, hit: 3}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.36, 0], ring: [10, 0.63, 0.805], rot: [-90, 0, 0], swing: -46, rise: 0.6, ease: heave, scale: 0.28, start: 50, life: 14, fade: 0, rough: 0.5, hit: 3}
+    - {model: klasyka_pekniecia, tint: none, od: 6, at: target, pos: [0, 0.06, 0], rot: [80, 0, 0], scale: [0.98, 2.24], start: 50, life: 15, fade: 8, hit: 3}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [8, 0.49, 1.33], rise: 0.8, scale: [0.42, 0.91], start: 51, life: 11, fade: 10, rough: 0.5, hit: 3}
+    - {model: ring, tint: core, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.56, 2.38], start: 51, life: 8, fade: 5, hit: 3}
+  struck:
+    - {model: wspolne_cios, tint: core, at: origin, face: true, scale: [0.5, 1.4], life: 3, fade: 2}
+    - {model: wspolne_kamyk, tint: none, at: origin, od: 2, ring: [4, 0.2, 0.9], hop: 0.7, tumble: 260, scale: [0.22, 0.12], life: 9, fade: 3, rough: 0.5, lod: medium}
+  sounds:
+    - {play: terron.unos, t: 3, volume: 0.6, pitch: 1.15}
+    - {play: terron.uderzenie, t: 12, at: target}
+    - {play: terron.wyrwanie, t: 21, od: 3, at: target, volume: 0.8}
+    - {play: terron.trzask, t: 24, od: 3, at: target, volume: 0.8, pitch: 1.1}
+    - {play: terron.glaz, t: 30, od: 5, at: target, volume: 0.7}
+    - {play: terron.odbicie, t: 38, od: 5, at: target, pitch: 0.85}
+    - {play: kompan.golem_ryk, t: 42, od: 6}
+    - {play: terron.kolos_w_dol, t: 44, od: 6, at: target}
+    - {play: terron.kolos, t: 52, od: 6, at: target}
+  basic:
+    - {model: wspolne_kamyk, tint: none, at: path, scale: 0.34, tumble: 90, life: 4}
+    - {model: tytan_pyl, tint: none, at: origin, face: true, scale: [0.3, 0.7], life: 5, fade: 4}
+1: # Leśny Druid
+  # Cichy mędrzec. Nie bije: stuka kosturem, pochyla głowę i słucha, a budzi się cały gaj.
+  name: Przebudzenie Gaju
+  look: {1: stuka kosturem i budzi pnącza, 3: smaga wrogów pnączem grubym jak pień, 5: budzi stare drzewo z długą brodą, 6: przywołuje z lasu jelenia ze światła}
+  color: 0x6CC24A
+  second: 0xC8F58A
+  radius: 2.4
+  hits: [{t: 12, weight: 3}, {t: 25, weight: 3, od: 3}, {t: 42, weight: 4, od: 5}, {t: 58, weight: 5, od: 6}]
+  end: {1: 27, 3: 39, 5: 56, 6: 74}
+  pivot: 0.12
+  body:
+    # podnosi kostur, stuka i nasłuchuje z pochyloną głową
+    - {t: 5, way: 0.3, arm: 128, arm2: 34, lean: -9, up: 0.12, head: -10}
+    - {t: 8, way: 0.36, arm: 58, arm2: 58, lean: 12, up: 0, head: 16, tall: 0.93, ease: in}
+    - {t: 14, arm: 60, arm2: 56, lean: 9, head: 20, tall: 0.96, yaw: 0}
+    # 3: zagarnia kosturem w bok, a pnącze robi to samo
+    - {t: 20, od: 3, arm: 132, arm2: 40, yaw: -34, lean: -10, head: -6, tall: 1.05}
+    - {t: 25, od: 3, arm: 66, arm2: 96, yaw: 32, lean: 12, head: 10, tall: 0.94, ease: in}
+    - {t: 29, od: 3, arm: 60, arm2: 70, yaw: 24, lean: 6, head: 8, tall: 1, open: 0}
+    # 5: powoli unosi obie ręce i drzewo rośnie razem z nimi, potem zamyka dłonie
+    - {t: 33, od: 5, arms: 60, open: 20, yaw: 0, lean: 4, head: 6}
+    - {t: 38, od: 5, arms: 158, open: 46, lean: -13, head: -18, tall: 1.1, up: 0.15}
+    - {t: 42, od: 5, arms: 84, open: -10, lean: 14, head: 12, tall: 0.94, up: 0, ease: in}
+    - {t: 47, od: 5, arms: 78, open: -8, lean: 8, head: 14, tall: 1, yaw: 0}
+    # 6: ustępuje miejsca i kłania się jeleniowi
+    - {t: 52, od: 6, arm: 150, arm2: 24, open: 30, lean: -8, yaw: 26, head: -10}
+    - {t: 58, od: 6, arm: 70, arm2: 40, open: 14, lean: 22, yaw: 14, head: 26, tall: 0.92}
+    - {t: 64, od: 6, arm: 70, arm2: 40, lean: 20, head: 26, tall: 0.92}
+  shots:
+    - {t: 7, end: 11, pos: [0, 0, 0.4], aim: [0, 0, 0]}
+  fx:
+    # 1: korzeń biegnie pod ziemią i wychodzi pnączami dookoła wroga
+    - {model: ground, tint: none, at: trace, every: 1, pos: [0, -0.12, 0], rot: [30, 0, 0], rise: 0.13, ease: heave, scale: 0.24, life: 9, fade: 0}
+    - {model: klasyka_pnacze, tint: none, at: target, ring: [6, 0.4], rot: [-90, 0, 26], swing: -44, ease: heave, scale: [[0.4, 0.04, 0.4], [0.68, 0.74, 0.68]], start: 10, life: 15, fade: 0, rough: 0.3}
+    - {model: ground, tint: none, at: target, pos: [0, -0.28, 0], ring: [6, 0.3, 0.44], rot: [-90, 0, 0], swing: -30, rise: 0.24, ease: heave, scale: 0.17, start: 10, life: 13, fade: 0, rough: 0.6, lod: medium}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.8], start: 11, life: 7, fade: 5}
+    # 2: wieniec liści zapala się pod kosturem i pod wrogiem
+    - {model: klasyka_wieniec, tint: none, od: 2, at: self, pos: [0, 0.03, 0.2], scale: [0.4, 1.5], spin: 40, start: 7, life: 10, fade: 5}
+    - {model: klasyka_wieniec, tint: none, od: 2, at: target, pos: [0, 0.05, 0], scale: [0.5, 1.7], spin: 60, start: 11, life: 13, fade: 6}
+    - {model: mote, tint: second, od: 2, at: target, pos: [0, 0.2, 0], face: true, around: true, ring: [6, 0.4, 0.9], rise: 1.7, spin: 90, scale: [0.09, 0.05], start: 12, life: 13, fade: 6, rough: 0.7, lod: medium}
+    # 3: wielkie pnącze wychyla się zza wroga i smaga go
+    - {model: klasyka_bicz, tint: none, od: 3, at: target, pos: [-0.62, 0.05, 0.42], rot: [215, 0, 22], swing: -108, ease: swing, scale: [[0.75, 0.78, 0.75], [0.9, 0.9, 0.9]], start: 16, life: 9, fade: 0, hit: 1}
+    - {model: klasyka_bicz, tint: none, od: 3, at: target, pos: [-0.62, 0.05, 0.42], rot: [215, 0, -86], rise: -0.9, ease: in, scale: [[0.9, 0.9, 0.9], [0.8, 0.86, 0.8]], start: 26, life: 12, fade: 0, hit: 1}
+    - {model: klasyka_bicz, tint: none, od: 3, at: target, pos: [-0.62, 0, 0.42], rot: [215, 0, 22], ease: back, scale: [[0.3, 0.03, 0.3], [0.75, 0.78, 0.75]], start: 13, life: 2, fade: 0, hit: 1}
+    - {model: ground, tint: none, od: 3, at: target, pos: [0, -0.32, 0], ring: [7, 0.36, 0.6], rot: [-90, 0, 0], swing: -42, rise: 0.38, ease: heave, scale: 0.22, start: 24, life: 13, fade: 0, rough: 0.6, hit: 1}
+    - {model: ring, tint: second, od: 3, at: target, pos: [0, 0.08, 0], scale: [0.5, 2.2], start: 24, life: 7, fade: 5, hit: 1}
+    # 4: tam, gdzie spadło, wyskakują kwiaty i bije światło
+    - {model: pillar, tint: second, od: 4, at: target, scale: [[0.5, 1.0, 0.5], [0.1, 2.8, 0.1]], start: 24, life: 7, fade: 4, hit: 1}
+    - {model: stw_kwiaty, tint: none, od: 4, at: target, face: upright, around: true, ring: [5, 0.72], ease: back, scale: [[0.2, 0.03, 1], [0.4, 0.42, 1]], start: 26, life: 14, fade: 4, rough: 0.5, hit: 1}
+    - {model: leaf, tint: main, od: 4, at: target, pos: [0, 0.3, 0], ring: [7, 0.3, 1.2], hop: 1.3, tumble: 300, scale: [0.16, 0.1], start: 24, life: 13, fade: 4, rough: 0.5, hit: 1, lod: medium}
+    # 5: stare drzewo wstaje zza wrogów, a jego korzenie zamykają się wokół nich
+    - {model: klasyka_wieniec, tint: none, od: 5, at: target, pos: [0, 0.06, 0], scale: [0.4, 2.3], spin: 90, start: 30, life: 13, fade: 3, hit: 2}
+    - {model: klasyka_drzewo, tint: none, od: 5, do: 5, at: target, pos: [-0.34, -0.05, 0.72], rot: [-12, 0, 0], pivot: [0, -1.5, 0], ease: heave, scale: [[0.45, 0.02, 0.45], [0.72, 0.74, 0.72]], start: 28, life: 28, fade: 0, hit: 2}
+    - {model: klasyka_drzewo, tint: none, od: 6, at: target, pos: [-0.34, -0.05, 0.72], rot: [-12, 0, 0], pivot: [0, -1.5, 0], ease: heave, scale: [[0.45, 0.02, 0.45], [0.72, 0.74, 0.72]], start: 28, life: 40, fade: 0, hit: 2}
+    - {model: ground, tint: none, od: 5, at: target, pos: [-0.34, -0.34, 0.72], ring: [5, 0.3, 0.46], rot: [-90, 0, 0], swing: -40, rise: 0.4, ease: heave, scale: 0.24, start: 29, life: 24, fade: 0, rough: 0.6, hit: 2, lod: medium}
+    - {model: klasyka_korzen, tint: none, od: 5, at: target, ring: [7, 0.62, 0.46], rot: [-90, 0, 46], swing: -64, ease: heave, scale: [[0.5, 0.05, 0.5], [0.78, 0.8, 0.78]], start: 38, life: 17, fade: 0, rough: 0.25, hit: 2}
+    - {model: ring, tint: main, od: 5, at: target, pos: [0, 0.09, 0], scale: [2.4, 0.7], ease: in, start: 38, life: 5, fade: 2, hit: 2}
+    - {model: leaf, tint: second, od: 5, at: target, pos: [0, 4.1, 0.3], ring: [7, 0.4, 0.9], rise: -3.9, ease: linear, tumble: 420, scale: 0.12, start: 36, life: 20, fade: 4, rough: 0.7, hit: 2, lod: medium}
+    # 6: jeleń ze światła przebiega przez wszystkich, a za nim zakwita ziemia
+    - {model: klasyka_jelen, tint: none, od: 6, at: target, pos: [-1.9, 0, -0.2], travel: 3.8, heading: 90, ease: linear, hop: 0.4, face: upright, scale: [1.15, 1.2], start: 50, life: 16, fade: 4, hit: 3}
+    - {model: stw_kwiaty, tint: none, od: 6, at: target, pos: [-1.5, 0, -0.12], face: upright, ease: back, scale: [[0.2, 0.03, 1], [0.42, 0.46, 1]], start: 53, life: 17, fade: 4, hit: 3, repeat: {times: 6, step: [0.58, 0, 0.05], start: 2}}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.6, 3.0], start: 57, life: 9, fade: 7, hit: 3}
+    - {model: pillar, tint: second, od: 6, at: target, scale: [[0.6, 1.0, 0.6], [0.14, 3.8, 0.14]], start: 60, life: 7, fade: 4, hit: 3}
+    - {model: leaf, tint: main, od: 6, at: target, pos: [0, 0.5, 0], ring: [9, 0.3, 1.6], hop: 1.8, tumble: 360, scale: [0.16, 0.1], start: 57, life: 15, fade: 5, rough: 0.5, hit: 3, lod: medium}
+  struck:
+    - {model: wspolne_cios, tint: core, at: origin, face: true, scale: [0.5, 1.3], life: 3, fade: 2}
+    - {model: leaf, tint: second, at: origin, ring: [3, 0.2, 0.9], hop: 0.4, tumble: 260, scale: [0.34, 0.2], life: 9, fade: 3, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.liscie, t: 1, volume: 0.7}
+    - {play: eternum.korzen, t: 8, volume: 0.8}
+    - {play: kompan.pnacza, t: 12, at: target}
+    - {play: kompan.drewno_trzask, t: 25, od: 3, at: target, pitch: 0.9}
+    - {play: kompan.drzewo_pada, t: 30, od: 5, at: target, volume: 0.7, pitch: 0.8}
+    - {play: eternum.korzen, t: 42, od: 5, at: target, pitch: 0.8}
+    - {play: kompan.kopyta, t: 50, od: 6, at: target}
+    - {play: eternum.sad, t: 57, od: 6, at: target}
+  basic:
+    - {model: leaf, tint: second, at: path, scale: 0.5, spin: 120, life: 4}
+    - {model: mote, tint: main, at: wake, every: 1, face: true, scale: [0.2, 0.08], life: 5, fade: 3, lod: medium}
+    - {model: wspolne_pylki, tint: second, at: origin, face: true, scale: [0.3, 0.9], life: 5, fade: 3}
+2: # Lodowy Mag
+  # Staranny staruszek, który lubi drobne sztuczki: uchyla czapki, dyryguje soplami, a na koniec odwraca się plecami i pstryka.
+  name: Zimowa Sztuczka
+  look: {1: uchyla czapki i ciska soplem z kostura, 3: dyryguje trzema soplami znad czapki, 5: nakrywa wroga czapką i zostawia go w bryle lodu, 6: pstryka palcami i bryła pęka w wielką śnieżynkę}
+  color: 0x82EAFF
+  second: 0x3D7BE0
+  radius: 1.4
+  hits: [{t: 13, weight: 3}, {t: 20, weight: 1, od: 3}, {t: 24, weight: 1, od: 3}, {t: 28, weight: 2, od: 3}, {t: 41, weight: 3, od: 5}, {t: 58, weight: 5, od: 6}]
+  end: {1: 27, 3: 40, 5: 62, 6: 75}
+  pivot: 0.12
+  body:
+    # uchyla czapki, unosi kostur, sopel rośnie na jego końcu i leci
+    - {t: 3, way: 0.14, arm: 18, arm2: 132, lean: 15, head: 14, tall: 0.93}
+    - {t: 7, way: 0.34, arm: 158, arm2: 36, lean: -11, head: -10, tall: 1.06, up: 0.08}
+    - {t: 9, way: 0.36, arm: 70, arm2: 20, lean: 14, head: 4, tall: 0.95, up: 0, ease: in}
+    - {t: 13, arm: 64, lean: 6, tall: 1}
+    # 3: dyryguje jak batutą, każdy sopel dostaje swój ruch
+    - {t: 17, od: 3, arm: 148, arm2: 92, lean: -7, head: -16, yaw: -14}
+    - {t: 19, od: 3, arm: 92, arm2: 60, lean: 5, head: 0, yaw: 8, ease: in}
+    - {t: 21, od: 3, arm: 140, arm2: 104, lean: -5, head: -10, yaw: 14}
+    - {t: 23, od: 3, arm: 90, arm2: 56, lean: 6, head: 0, yaw: -8, ease: in}
+    - {t: 25, od: 3, arm: 168, arm2: 120, lean: -13, head: -16, yaw: 0, tall: 1.08}
+    - {t: 27, od: 3, arm: 62, arm2: 34, lean: 18, head: 8, tall: 0.92, ease: in}
+    - {t: 31, od: 3, arm: 58, arm2: 24, lean: 7, head: 2, tall: 1}
+    # 5: znowu sięga do czapki, unosi obie ręce i nakrywa wroga jednym ruchem
+    - {t: 34, od: 5, arm: 30, arm2: 134, lean: 10, head: 14, yaw: -16, tall: 0.95}
+    - {t: 38, od: 5, arms: 170, open: 16, lean: -14, head: -20, yaw: 0, tall: 1.1, up: 0.12}
+    - {t: 41, od: 5, arms: 48, open: 0, lean: 24, head: 10, tall: 0.86, up: 0, ease: in}
+    - {t: 45, od: 5, arms: 44, lean: 20, head: 16, tall: 0.9}
+    - {t: 50, od: 5, arm: 152, arm2: 40, lean: -8, head: -14, tall: 1.05, yaw: 0}
+    # 6: odwraca się plecami, poprawia czapkę, pstryka nad głową i dopiero wtedy zerka przez ramię
+    - {t: 54, od: 6, arm: 20, arm2: 128, yaw: 180, lean: 4, head: 10, tall: 1}
+    - {t: 56, od: 6, arm2: 176, open: 14, lean: -6, head: -4, turn: 0, ease: back}
+    - {t: 61, od: 6, arm2: 150, turn: 58, lean: -4, head: -4}
+    - {t: 67, od: 6, arm: 30, arm2: 60, open: 10, turn: 40, lean: 14, head: 14, yaw: 180}
+  shots:
+    - {t: 9, end: 13, pos: [-0.34, 0.95, 0.5]}
+    - {t: 17, end: 20, od: 3, pos: [0.5, 1.45, 0], curve: 0.8}
+    - {t: 21, end: 24, od: 3, pos: [-0.5, 1.45, 0], curve: -0.8}
+    - {t: 25, end: 28, od: 3, pos: [0, 1.6, 0], arc: 0.9, aim: [0, 0.3, 0]}
+  fx:
+    # 1: sopel rośnie na kosturze, wbija się we wroga i pryska, a pod nogami zostaje lód
+    - {model: klasyka_sopel, tint: none, at: self, pos: [-0.34, 1.05, 0.36], swing: 90, ease: back, scale: [0.1, 0.62], start: 4, life: 5, fade: 0}
+    - {model: klasyka_sopel, tint: none, at: path, scale: 0.82, swing: 300, life: 5, fade: 0, nth: 1}
+    - {model: lod_blysk, tint: none, at: target, pos: [0, 1.1, 0], face: true, scale: [0.6, 1.7], start: 12, life: 4, fade: 2}
+    - {model: lod_odlamek, tint: none, at: target, pos: [0, 1.1, 0], ring: [6, 0.2, 1.0], hop: 0.7, tumble: 320, scale: [0.36, 0.22], start: 12, life: 10, fade: 0, rough: 0.6}
+    - {model: lod_lustro, tint: none, at: target, pos: [0, 0.05, 0], ease: back, scale: [0.3, 1.5], start: 12, life: 13, fade: 5}
+    # 2: za soplem ciągną się śnieżynki, a wokół wroga wyrastają paprocie szronu
+    - {model: lod_blysk, tint: none, od: 2, at: self, pos: [-0.34, 1.05, 0.5], face: true, scale: [0.3, 1.0], start: 7, life: 4, fade: 2}
+    - {model: lod_platek, tint: none, od: 2, at: wake, every: 1, face: true, swing: 90, scale: [0.4, 0.2], life: 8, fade: 4}
+    - {model: lod_paproc, tint: none, od: 2, at: target, pos: [0, 0.08, 0], ring: [7, 0.35, 0.95], ease: out, scale: [0.2, 0.85], start: 12, life: 12, fade: 5, rough: 0.3, lod: medium}
+    # 3: trzy sople krążą mu nad czapką i lecą po kolei
+    - {model: klasyka_sopel, tint: none, od: 3, at: self, pos: [0, 1.5, 0], ring: [1, 0.5, 0.5, 90], spin: 110, rot: [0, -90, 0], ease: back, scale: [0.08, 0.34], start: 12, life: 5, fade: 0}
+    - {model: klasyka_sopel, tint: none, od: 3, at: self, pos: [0, 1.5, 0], ring: [1, 0.5, 0.5, 210], spin: 220, rot: [0, -90, 0], ease: out, scale: [0.08, 0.34], start: 12, life: 9, fade: 0}
+    - {model: klasyka_sopel, tint: none, od: 3, at: self, pos: [0, 1.5, 0], ring: [1, 0.5, 0.5, 330], spin: 330, rot: [0, -90, 0], ease: out, scale: [0.08, 0.34], start: 12, life: 13, fade: 0}
+    - {model: klasyka_sopel, tint: none, od: 3, at: path, scale: 0.7, swing: 260, life: 4, fade: 0, nth: 2}
+    - {model: klasyka_sopel, tint: none, od: 3, at: path, scale: 0.7, swing: -260, life: 4, fade: 0, nth: 3}
+    - {model: klasyka_sopel, tint: none, od: 3, at: path, scale: 0.9, swing: 260, life: 4, fade: 0, nth: 4}
+    - {model: lod_blysk, tint: none, od: 3, at: target, pos: [0, 1.2, 0], face: true, scale: [0.5, 1.3], start: 19, life: 3, fade: 2, hit: 1, repeat: {times: 3, start: 4, hit: 1, scale: 1.2}}
+    - {model: lod_odlamek, tint: none, od: 3, at: target, pos: [0, 1.2, 0], ring: [3, 0.2, 1.0], hop: 0.6, tumble: 300, scale: [0.32, 0.2], start: 19, life: 6, fade: 0, rough: 0.6, hit: 1, lod: medium, repeat: {times: 3, start: 4, hit: 1, turn: 40}}
+    # 4: po trzecim soplu z ziemi strzelają lodowe kolce
+    - {model: lod_krzak, tint: none, od: 4, at: target, pos: [0, -0.02, 0], ring: [5, 0.78, 0.86], ease: heave, scale: [[0.3, 0.03, 0.3], [0.62, 0.78, 0.62]], start: 27, life: 13, fade: 0, rough: 0.45, hit: 3}
+    - {model: lod_lustro, tint: none, od: 4, at: target, pos: [0, 0.06, 0], ease: back, scale: [0.5, 2.3], start: 26, life: 13, fade: 4, hit: 3}
+    - {model: pillar, tint: main, od: 4, at: target, scale: [[0.55, 0.8, 0.55], [0.12, 2.4, 0.12]], start: 27, life: 7, fade: 4, hit: 3}
+    # 5: wielka czapka wyskakuje nad wrogiem, spada na niego, a gdy się unosi, stoi tam bryła lodu
+    - {model: klasyka_czapka, tint: none, od: 5, at: target, pos: [0, 3.5, 0], pivot: [0, -1.5, 0], ease: back, scale: [0.12, 0.84], spin: 180, start: 32, life: 7, fade: 0, hit: 4}
+    - {model: klasyka_czapka, tint: none, od: 5, at: target, pos: [0, 3.5, 0], rise: -3.48, pivot: [0, -1.5, 0], ease: heave, scale: [[0.84, 0.88, 0.84], [0.88, 0.8, 0.88]], start: 39, life: 13, fade: 2, hit: 4}
+    - {model: shock, tint: main, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.9, 3.0], start: 40, life: 7, fade: 5, hit: 4}
+    - {model: lod_mgla, tint: none, od: 5, at: target, pos: [0, 0.35, 0], face: true, around: true, ring: [7, 0.8, 1.7], scale: [0.5, 0.9], start: 40, life: 10, fade: 6, rough: 0.5, hit: 4, lod: medium}
+    - {model: klasyka_bryla, tint: none, od: 5, at: target, pos: [0, 0, 0], pivot: [0, -1.5, 0], ease: linear, scale: [[0.66, 0.34, 0.66], [0.7, 0.76, 0.7]], start: 46, life: 9, fade: 0, hit: 4}
+    - {model: klasyka_bryla_pek, tint: none, od: 5, at: target, pos: [0, 0, 0], pivot: [0, -1.5, 0], flap: [3, 4], scale: [[0.7, 0.74, 0.7], [0.74, 0.76, 0.74]], start: 55, life: 3, fade: 0, hit: 4}
+    - {model: klasyka_kawal, tint: none, od: 5, do: 5, at: target, pos: [0, 1.3, 0], ring: [6, 0.3, 1.1], hop: 0.5, rise: -1.2, tumble: 160, scale: [0.6, 0.3], start: 57, life: 9, fade: 3, rough: 0.6, hit: 4}
+    # 6: pstryknięcie, bryła pęka i rozkwita wielką śnieżynką
+    - {model: lod_blysk, tint: none, od: 6, at: self, pos: [0.3, 1.25, 0], face: true, scale: [0.2, 0.9], start: 55, life: 4, fade: 2}
+    - {model: flare, tint: core, od: 6, at: target, pos: [0, 1.8, 0], face: true, scale: [1.0, 3.6], start: 57, life: 3, fade: 2, hit: 5}
+    - {model: klasyka_kawal, tint: none, od: 6, at: target, pos: [0, 1.4, 0], ring: [8, 0.3, 2.0], hop: 1.4, rise: -1.2, tumble: 330, scale: [0.66, 0.3], start: 57, life: 14, fade: 3, rough: 0.6, hit: 5}
+    - {model: klasyka_sniezynka, tint: none, od: 6, at: target, pos: [0, 2.7, -0.55], face: true, swing: 34, ease: back, scale: [0.4, 3.0], start: 57, life: 16, fade: 5, hit: 5}
+    - {model: lod_lustro, tint: none, od: 6, at: target, pos: [0, 0.07, 0], ease: out, scale: [1.0, 3.6], start: 57, life: 15, fade: 6, hit: 5}
+    - {model: lod_mgla, tint: none, od: 6, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [8, 0.7, 2.1], scale: [0.6, 1.1], start: 57, life: 12, fade: 7, rough: 0.5, hit: 5, lod: medium}
+    - {model: lod_platek, tint: none, od: 6, at: target, pos: [0, 4.2, 0], face: true, around: true, ring: [9, 0.4, 1.7], rise: -3.6, ease: linear, swing: 200, scale: 0.26, start: 58, life: 16, fade: 4, rough: 0.8, hit: 5, lod: medium}
+  struck:
+    - {model: lod_blysk, tint: none, at: origin, face: true, scale: [0.5, 1.4], life: 3, fade: 2}
+    - {model: lod_platek, tint: none, at: origin, face: true, ring: [2, 0.25, 0.8], swing: 120, scale: [0.45, 0.24], life: 6, fade: 3, rough: 0.6, lod: medium}
+  sounds:
+    - {play: kompan.starzec_zaklecie, t: 1, volume: 0.8}
+    - {play: hyora.trafienie, t: 13, at: target}
+    - {play: kompan.dzwoneczki, t: 15, od: 3, volume: 0.7, pitch: 1.2}
+    - {play: hyora.kolec, t: 20, od: 3, at: target, volume: 0.8, pitch: 1.2}
+    - {play: hyora.kolec, t: 24, od: 3, at: target, volume: 0.8, pitch: 1.35}
+    - {play: hyora.bryla, t: 28, od: 3, at: target}
+    - {play: kompan.snieg_podmuch, t: 40, od: 5, at: target}
+    - {play: hyora.szron, t: 47, od: 5, at: target, volume: 0.8}
+    - {play: hyora.pekniecie, t: 55, od: 5, at: target}
+    - {play: hyora.rozpad, t: 58, od: 6, at: target}
+  basic:
+    - {model: lod_odlamek, tint: none, at: path, rot: [0, 90, 0], swing: 90, scale: 0.42, life: 4}
+    - {model: lod_platek, tint: none, at: wake, every: 2, face: true, scale: [0.24, 0.1], life: 5, fade: 3, lod: medium}
+    - {model: lod_blysk, tint: none, at: origin, face: true, scale: [0.3, 0.9], life: 4, fade: 2}
+3: # Iskra
+  # Mały ognisty psotnik, nie ustoi w miejscu. Wszystko robi obrotami i skokami, a na koniec sam jest fajerwerkiem.
+  name: Fajerwerk
+  look: {1: kręci się jak bączek i wali rozżarzoną pięścią, 3: odbija się od wroga do wroga, 5: zapala lont na głowie i wybucha jak petarda, 6: leci na rakiecie i maluje na niebie wielki uśmiech}
+  color: 0xFF8435
+  second: 0xFFE14D
+  radius: 1.8
+  hits: [{t: 12, weight: 3}, {t: 20, weight: 2, od: 3, next: true}, {t: 28, weight: 2, od: 3, next: true}, {t: 45, weight: 4, od: 5}, {t: 58, weight: 5, od: 6}]
+  end: {1: 25, 3: 40, 5: 61, 6: 76}
+  pivot: 0.16
+  body:
+    # podskakuje z niecierpliwości, przykuca i rusza jak bączek
+    - {t: 2, up: 0.32, tall: 1.12, open: 40, shake: 0.2}
+    - {t: 4, up: 0, tall: 0.72, yaw: -50, open: 10, lean: 6, shake: 0.5, way: 0, ease: in}
+    - {t: 10, way: 0.95, yaw: 490, open: 84, tall: 1, up: 0.14, lean: 0, shake: 0.2, arm2: 0, ease: linear}
+    - {t: 12, way: 1, yaw: 684, open: 0, arm2: 98, arm: -20, lean: 18, up: 0, shake: 0, fwd: 0, ease: linear}
+    - {t: 15, fwd: -0.7, up: 0.75, yaw: 720, arm2: 30, arm: 0, open: 50, lean: -16, tall: 1.08, tuck: 0, ease: out}
+    - {t: 18, do: 2, up: 0, fwd: -0.5, open: 10, arm2: 0, lean: 0, tall: 0.74, ease: in}
+    - {t: 20, do: 2, tall: 1.06, up: 0.1}
+    # 3: raz jako kulka, raz z wysoka obiema pięściami
+    - {t: 17, od: 3, up: 1.0, fwd: -0.3, open: 0, arm2: 0, tuck: 1, lean: 120, tall: 0.9}
+    - {t: 20, od: 3, up: 0.2, fwd: 0.1, tuck: 1, lean: 360, ease: in}
+    - {t: 24, od: 3, up: 1.9, fwd: -0.6, tuck: 0, yaw: 1080, arms: 172, lean: 344, tall: 1.14, ease: out}
+    - {t: 26, od: 3, up: 1.9, arms: 180, lean: 340}
+    - {t: 28, od: 3, up: 0, fwd: 0, arms: 34, lean: 392, tall: 0.62, ease: in}
+    - {t: 32, od: 3, up: 0, fwd: -0.5, arms: 8, lean: 360, tall: 1.04}
+    # 5: sięga do lontu, podskakuje, puchnie i BUM
+    - {t: 34, od: 5, arm2: 170, head: -12, fwd: -0.2, lean: 354, tall: 1, open: 0, turn: 0, shake: 0}
+    - {t: 37, od: 5, arm2: 30, arm: 30, open: 40, turn: -36, shake: 0.35, tall: 0.92, size: 1.05}
+    - {t: 40, od: 5, turn: 36, shake: 0.7, tall: 1.06, size: 1.16, fwd: 0}
+    - {t: 44, od: 5, turn: 0, open: 88, shake: 1, tall: 0.86, size: 1.45, lean: 360}
+    - {t: 45, od: 5, size: 0.05, shake: 0, open: 0, arms: 0, tall: 1, head: 0, up: 0, ease: snap}
+    # spada z nieba osmalony i zadowolony
+    - {t: 49, od: 5, do: 5, size: 0.05, up: 2.2}
+    - {t: 50, od: 5, do: 5, size: 1, up: 2.0, open: 80, ease: snap}
+    - {t: 54, od: 5, do: 5, up: 0, open: 20, tall: 0.56, ease: in}
+    - {t: 57, od: 5, do: 5, up: 0.3, tall: 1.14, open: 60}
+    # 6: wraca na rakiecie, leci w górę i wybucha uśmiechem
+    - {t: 47, od: 6, size: 0.05, fwd: -0.2}
+    - {t: 48, od: 6, size: 1, arm: 160, arm2: 30, tall: 0.86, ease: back}
+    - {t: 50, od: 6, shake: 0.6, tall: 0.8, up: 0, yaw: 1080}
+    - {t: 55, od: 6, shake: 0.2, tall: 1.1, up: 3.0, yaw: 1440, ease: in}
+    - {t: 56, od: 6, size: 0.05, shake: 0, arms: 0, ease: snap}
+    - {t: 64, od: 6, size: 0.05, up: 2.3}
+    - {t: 65, od: 6, size: 1, up: 2.1, open: 86, tall: 1, ease: snap}
+    - {t: 69, od: 6, up: 0, open: 20, tall: 0.55, ease: in}
+    - {t: 72, od: 6, up: 0.25, open: 50, tall: 1.12}
+  fx:
+    # 1: koło iskier wokół niego i mały fajerwerk pod pięścią
+    - {model: klasyka_wirek, tint: none, at: self, pos: [0, 0.42, 0], spin: 760, scale: [0.6, 2.3], start: 4, life: 8, fade: 1}
+    - {model: flare, tint: second, at: self, pos: [0.3, 0.5, 0.62], face: true, scale: [0.3, 1.0], start: 10, life: 4, fade: 2}
+    - {model: klasyka_fajerwerk, tint: none, at: target, pos: [0, 1.1, -0.4], face: true, ease: back, scale: [0.3, 1.5], start: 11, life: 8, fade: 4}
+    - {model: tytan_pyl, tint: none, at: self, pos: [0, 0.1, 0], face: true, around: true, ring: [4, 0.4, 0.8], scale: [0.3, 0.5], start: 4, life: 6, fade: 4, lod: medium}
+    # 2: sypie kolorowymi iskrami po drodze i zostawia je na wrogu
+    - {model: pryzmat_iskry, tint: none, od: 2, at: trail, every: 1, pos: [0, 0.5, 0], face: true, rise: -0.4, scale: [0.9, 0.5], start: 4, life: 9, fade: 5}
+    - {model: burst, tint: second, od: 2, at: target, pos: [0, 0.08, 0], scale: [0.5, 1.9], start: 11, life: 7, fade: 5}
+    - {particle: FLAME, count: 8, spread: 0.3, speed: 0.06, od: 2, at: target, pos: [0, 1.0, 0], start: 12, life: 1}
+    # 3: każde odbicie to nowy wybuch
+    - {model: klasyka_wirek, tint: none, od: 3, at: self, pos: [0.14, 0.45, 0], rot: [90, 90, 0], spin: -540, scale: [1.2, 1.9], start: 16, life: 5, fade: 2}
+    - {model: klasyka_fajerwerk, tint: none, od: 3, at: target, pos: [0, 1.2, -0.4], rot: [0, 0, 40], face: true, ease: back, scale: [0.3, 1.7], start: 19, life: 8, fade: 4, hit: 1}
+    - {model: klasyka_wirek, tint: none, od: 3, at: self, pos: [0, 0.5, 0], spin: 620, scale: [1.0, 2.0], start: 21, life: 7, fade: 2}
+    - {model: klasyka_fajerwerk, tint: none, od: 3, at: target, pos: [0, 0.9, -0.4], rot: [0, 0, 80], face: true, ease: back, scale: [0.4, 2.1], start: 27, life: 9, fade: 4, hit: 2}
+    - {model: burst, tint: main, od: 3, at: target, pos: [0, 0.09, 0], scale: [0.6, 2.4], start: 27, life: 8, fade: 6, hit: 2}
+    # 4: z ziemi wyskakują cztery małe rakiety i strzelają nad wrogiem
+    - {model: tytan_rysy, tint: none, od: 4, at: target, pos: [0, 0.06, 0], scale: [0.8, 2.0], start: 27, life: 13, fade: 5, hit: 2}
+    - {model: klasyka_rakieta, tint: none, od: 4, at: target, pos: [0, 0.3, 0], ring: [4, 0.6, 0.95, 45], rise: 2.6, ease: in, scale: [0.24, 0.3], start: 27, life: 7, fade: 0, rough: 0.3, hit: 2}
+    - {model: klasyka_fajerwerk, tint: none, od: 4, at: target, pos: [0, 3.1, 0], face: true, around: true, ring: [4, 0.95, 0.95, 45], ease: back, scale: [0.2, 0.95], start: 33, life: 9, fade: 4, rough: 0.3, hit: 2}
+    # 5: lont na głowie skwierczy, a potem wielkie BUM
+    - {model: klasyka_lont, tint: none, od: 5, at: self, pos: [0, 1.18, 0], ease: linear, scale: [[0.62, 0.62, 0.62], [0.62, 0.1, 0.62]], start: 33, life: 12, fade: 0}
+    - {model: swiatlo_blysk, tint: none, od: 5, at: self, pos: [0.12, 1.62, 0], face: true, rise: -0.5, ease: linear, swing: 700, scale: [0.42, 0.62], start: 34, life: 11, fade: 0}
+    - {model: pryzmat_iskry, tint: none, od: 5, at: trail, every: 2, pos: [0.1, 1.5, 0], face: true, rise: 0.5, scale: [0.3, 0.5], start: 34, life: 5, fade: 3, lod: medium}
+    - {model: klasyka_huk, tint: none, od: 5, at: target, pos: [0, 1.6, -0.75], face: true, swing: 14, ease: back, scale: [0.5, 2.6], start: 44, life: 11, fade: 4, hit: 3}
+    - {model: shock, tint: main, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.6, 3.4], start: 44, life: 8, fade: 6, hit: 3}
+    - {model: tytan_pyl, tint: none, od: 5, at: target, pos: [0, 0.4, -0.2], face: true, around: true, ring: [7, 0.6, 1.8], rise: 0.6, scale: [0.6, 1.1], start: 45, life: 13, fade: 8, rough: 0.5, hit: 3, lod: medium}
+    - {model: tytan_odlamek, tint: none, od: 5, at: target, pos: [0, 0.4, 0], ring: [6, 0.3, 1.8], hop: 1.8, tumble: 420, scale: [0.3, 0.2], start: 44, life: 13, fade: 0, rough: 0.6, hit: 3, lod: high}
+    # 6: rakieta zabiera go w górę, a tam rozkwita uśmiech
+    - {model: klasyka_rakieta, tint: none, od: 6, at: self, pos: [-0.36, 0.42, 0], ease: back, scale: [0.2, 0.55], start: 46, life: 4, fade: 0}
+    - {model: klasyka_rakieta, tint: none, od: 6, at: self, pos: [-0.36, 0.42, 0], scale: 0.55, start: 50, life: 6, fade: 0}
+    - {model: neon_plomien, tint: none, od: 6, at: self, pos: [-0.36, -0.2, 0], face: true, scale: [0.4, 0.9], start: 49, life: 7, fade: 1}
+    - {model: neon_dym, tint: none, od: 6, at: trail, every: 1, pos: [-0.3, -0.1, 0], face: true, scale: [0.4, 0.8], start: 50, life: 11, fade: 7}
+    - {model: flare, tint: core, od: 6, at: target, pos: [0, 2.9, -0.6], face: true, scale: [1.0, 3.2], start: 55, life: 3, fade: 2, hit: 4}
+    - {model: klasyka_buzka, tint: none, od: 6, at: target, pos: [0, 2.85, -0.6], face: true, ease: back, scale: [0.4, 2.2], start: 56, life: 16, fade: 5, hit: 4}
+    - {model: klasyka_fajerwerk, tint: none, od: 6, at: target, pos: [0, 3.2, -0.3], face: true, around: true, ring: [5, 1.5, 1.7, 20], ease: back, scale: [0.2, 1.1], start: 59, life: 9, fade: 4, rough: 0.5, hit: 4}
+    - {model: pryzmat_iskry, tint: none, od: 6, at: target, pos: [0, 3.6, -0.2], face: true, around: true, ring: [8, 0.5, 1.6], rise: -3.4, ease: in, scale: [0.7, 0.4], start: 57, life: 14, fade: 4, rough: 0.7, hit: 4, lod: medium}
+    - {model: burst, tint: second, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.6, 3.0], start: 57, life: 9, fade: 6, hit: 4}
+  struck:
+    - {model: tytan_blysk, tint: none, at: origin, face: true, scale: [0.6, 1.5], life: 3, fade: 2}
+    - {model: pryzmat_iskry, tint: none, at: origin, face: true, hop: 0.3, scale: [0.6, 1.1], life: 7, fade: 4, lod: medium}
+  sounds:
+    - {play: kompan.maluch_radosc, t: 1, volume: 0.8, pitch: 1.2}
+    - {play: kompan.iskra, t: 5, volume: 0.8}
+    - {play: ignar.trafienie, t: 12, at: target, pitch: 1.15}
+    - {play: ignar.wybuch_maly, t: 20, od: 3, at: target, volume: 0.8, pitch: 1.3}
+    - {play: ignar.wybuch_maly, t: 28, od: 3, at: target, pitch: 1.05}
+    - {play: kompan.para_syk, t: 34, od: 5, volume: 0.9, pitch: 1.3}
+    - {play: ignar.wybuch, t: 45, od: 5, at: target}
+    - {play: vortex.start, t: 49, od: 6, volume: 0.8, pitch: 1.2}
+    - {play: vortex.wybuch, t: 57, od: 6, at: target, pitch: 1.2}
+    - {play: kompan.maluch_radosc, t: 66, od: 6, volume: 0.8, pitch: 1.35}
+  basic:
+    - {model: swiatlo_iskra, tint: none, at: path, face: true, scale: [0.4, 0.5], life: 4}
+    - {model: mote, tint: main, at: wake, every: 1, face: true, scale: [0.22, 0.06], life: 5, fade: 3, lod: medium}
+    - {model: klasyka_fajerwerk, tint: none, at: origin, face: true, ease: back, scale: [0.3, 0.9], life: 5, fade: 3}
+4: # Łowca Burz
+  # Konstruktor w goglach. Klęka, mierzy, strzela raz i trafia. Każdy bełt jest częścią planu, a plan kończy się burzą.
+  name: Bełty Piorunochronne
+  look: {1: strzela bełtem na drucie i puszcza po nim prąd, 3: wbija dwa maszty i łączy je prądem, 5: stawia trzeci maszt i zamyka trójkąt z prądu, 6: ściąga z chmury piorun prosto w trzy maszty}
+  color: 0x53DDFF
+  second: 0xFFD84A
+  radius: 1.4
+  hits: [{t: 11, weight: 2}, {t: 16, weight: 1}, {t: 28, weight: 3, od: 3}, {t: 42, weight: 4, od: 5}, {t: 58, weight: 5, od: 6}]
+  end: {1: 28, 3: 41, 5: 56, 6: 74}
+  pivot: 0.12
+  body:
+    # klęka, mierzy bez ruchu, strzela, potem puszcza prąd
+    - {t: 4, way: 0.3, arm: 88, arm2: 74, yaw: -12, lean: 5, tall: 0.86, head: 4}
+    - {t: 8, arm: 90, arm2: 78, yaw: -12, lean: 5, tall: 0.84, head: 6}
+    - {t: 10, arm: 112, arm2: 96, fwd: -0.24, lean: -13, tall: 0.92, ease: out}
+    - {t: 13, arm: 84, arm2: 150, fwd: -0.12, lean: -4, tall: 1.02, yaw: 0}
+    - {t: 16, arm: 80, arm2: 34, lean: 16, tall: 0.82, ease: in}
+    # 3: dwa strzały w ziemię po obu stronach wroga i znowu prąd
+    - {t: 20, od: 3, arm: 112, arm2: 96, yaw: 26, lean: -8, tall: 0.95, head: -4}
+    - {t: 21, od: 3, arm: 130, fwd: -0.24, lean: -16, ease: out}
+    - {t: 23, od: 3, arm: 112, yaw: -26, fwd: -0.1, lean: -8}
+    - {t: 24, od: 3, arm: 130, fwd: -0.28, lean: -16, ease: out}
+    - {t: 26, od: 3, arm: 76, arm2: 156, yaw: 0, lean: -6, tall: 1.05}
+    - {t: 28, od: 3, arm: 72, arm2: 28, fwd: -0.1, lean: 18, tall: 0.82, ease: in}
+    # 5: trzeci bełt wysokim łukiem za plecy wroga, dźwignia w dół
+    - {t: 32, od: 5, arm: 138, arm2: 118, lean: -18, tall: 0.98, head: -12}
+    - {t: 34, od: 5, arm: 156, fwd: -0.3, lean: -26, ease: out}
+    - {t: 38, od: 5, arm: 80, arm2: 172, fwd: -0.1, lean: -8, tall: 1.08, head: 0}
+    - {t: 42, od: 5, arm: 74, arm2: 18, lean: 24, tall: 0.76, shake: 0, ease: in}
+    - {t: 47, od: 5, arm: 74, arm2: 18, lean: 20, tall: 0.8, shake: 0.35, head: 0}
+    # 6: strzela prosto w chmurę, odwraca się i zasłania gogle, zanim uderzy
+    - {t: 50, od: 6, arm: 176, arm2: 150, shake: 0, lean: -16, head: -28, tall: 0.94}
+    - {t: 52, od: 6, arm: 184, lean: -8, tall: 0.8, up: 0, yaw: 0, ease: out}
+    - {t: 56, od: 6, arm: 30, arm2: 128, yaw: 64, lean: 14, head: 20, tall: 0.86}
+    - {t: 64, od: 6, arm: 24, arm2: 130, yaw: 64, lean: 12, head: 20, tall: 0.88, shake: 0.2}
+    - {t: 68, od: 6, arm2: 120, yaw: 0, lean: -6, head: -10, shake: 0, tall: 1.04}
+  shots:
+    - {t: 9, end: 11, pos: [-0.3, 0.62, 0.5]}
+    - {t: 20, end: 24, od: 3, pos: [-0.3, 0.8, 0.5], aim: [0.82, 0, -0.475], arc: 1.3}
+    - {t: 23, end: 27, od: 3, pos: [-0.3, 0.8, 0.5], aim: [-0.82, 0, -0.475], arc: 1.3}
+    - {t: 33, end: 38, od: 5, pos: [-0.3, 0.9, 0.4], aim: [0, 0, 0.95], arc: 3.0}
+    - {t: 51, end: 55, od: 6, pos: [-0.2, 1.2, 0.2], aim: [0, 5.0, 0]}
+  fx:
+    # 1: bełt ciągnie za sobą drut, a po drucie biegnie prąd
+    - {model: klasyka_belt, tint: none, at: path, scale: 0.72, swing: 200, life: 5, fade: 0}
+    - {model: klasyka_drut, tint: none, at: cord, sized: false, ring: [2, 0], scale: [0.9, 0.9, 1], life: 5, nth: 1}
+    - {model: klasyka_drut, tint: none, at: beam, pos: [-0.3, 0.6, 0.45], scale: [[0.8, 0.8, 1], [0.8, 0.8, 1]], start: 11, life: 9, fade: 0}
+    - {model: neon_wylot, tint: none, at: self, pos: [-0.3, 0.62, 0.75], face: true, scale: [0.3, 1.0], start: 9, life: 3, fade: 2}
+    - {model: neon_wylot, tint: none, at: target, pos: [0, 1.1, -0.3], face: true, scale: [0.4, 1.1], start: 10, life: 4, fade: 2}
+    - {model: klasyka_prad, tint: none, at: beam, ring: [2, 0], pos: [-0.3, 0.6, 0.45], scale: [[0.3, 0.3, 1], [0.55, 0.55, 1]], start: 14, life: 5, fade: 2}
+    - {model: klasyka_prad, tint: none, at: target, pos: [0, 1.0, 0], ring: [4, 0.34, 0.42], rot: [0, 90, 0], spin: 110, scale: [[0.8, 0.8, 1.0], [1.1, 1.1, 1.5]], start: 15, life: 7, fade: 2}
+    - {model: neon_wylot, tint: none, at: target, pos: [0, 1.2, -0.4], face: true, swing: 40, scale: [0.6, 2.1], start: 15, life: 5, fade: 3}
+    # 2: gogle namierzają wroga, a prąd rozlewa się po ziemi
+    - {model: flare, tint: main, od: 2, at: self, pos: [0, 0.82, 0.32], face: true, scale: [0.2, 0.7], start: 3, life: 5, fade: 3}
+    - {model: neon_celownik, tint: none, od: 2, at: target, pos: [0, 1.2, -0.6], face: true, swing: 90, ease: out, scale: [2.6, 1.2], start: 3, life: 8, fade: 1}
+    - {model: neon_krag, tint: none, od: 2, at: target, pos: [0, 0.07, 0], spin: 60, scale: [0.4, 2.0], start: 15, life: 8, fade: 5}
+    # 3: dwa bełty rozkładają się w maszty, między nimi zapala się płot z prądu
+    - {model: klasyka_maszt, tint: none, od: 3, do: 4, at: target, pos: [0.82, 0, -0.475], ease: back, scale: [[0.3, 0.1, 0.3], [0.82, 0.82, 0.82]], start: 23, life: 14, fade: 2, hit: 2, repeat: {times: 2, step: [-1.64, 0, 0], start: 3}}
+    - {model: klasyka_plot, tint: none, od: 3, at: target, ring: [1, 0.475, 0.475, 180], ease: back, scale: [[1.6, 0.2, 1], [1.64, 1.45, 1]], start: 27, life: 9, fade: 3, hit: 2}
+    - {model: klasyka_prad, tint: none, od: 3, at: target, pos: [0, 1.0, 0], ring: [4, 0.34, 0.5], rot: [0, 90, 0], spin: -110, scale: [[0.6, 0.6, 1.0], [0.9, 0.9, 1.5]], start: 27, life: 7, fade: 2, hit: 2}
+    # 4: przebicie do ziemi
+    - {model: piorun_osmalenie, tint: none, od: 4, at: target, pos: [0, 0.05, 0], ring: [3, 0.4], scale: [0.5, 0.9], start: 27, life: 14, fade: 5, hit: 2}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.3, 0], ring: [6, 0.4, 0.62], rot: [-90, 0, 0], swing: -40, rise: 0.36, ease: heave, scale: 0.2, start: 27, life: 12, fade: 0, rough: 0.6, hit: 2}
+    - {model: pillar, tint: main, od: 4, at: target, scale: [[0.5, 0.9, 0.5], [0.1, 2.6, 0.1]], start: 27, life: 7, fade: 4, hit: 2}
+    # 5: na ziemi świeci jego plan, trzeci maszt domyka trójkąt
+    - {model: klasyka_schemat, tint: none, od: 5, at: target, pos: [0, 0.06, 0], ease: back, scale: [0.4, 2.57], start: 18, life: 26, fade: 5, hit: 2}
+    - {model: klasyka_maszt, tint: none, od: 5, at: target, pos: [0.82, 0, -0.475], ease: back, scale: [[0.3, 0.1, 0.3], [0.82, 0.82, 0.82]], start: 23, life: 29, fade: 2, hit: 2}
+    - {model: klasyka_maszt, tint: none, od: 5, at: target, pos: [-0.82, 0, -0.475], ease: back, scale: [[0.3, 0.1, 0.3], [0.82, 0.82, 0.82]], start: 26, life: 26, fade: 2, hit: 2}
+    - {model: klasyka_maszt, tint: none, od: 5, at: target, pos: [0, 0, 0.95], ease: back, scale: [[0.3, 0.1, 0.3], [0.82, 0.82, 0.82]], start: 37, life: 15, fade: 2, hit: 3}
+    - {model: klasyka_drut, tint: none, od: 5, at: beam, pos: [-0.3, 0.6, 0.35], aim: [-0.82, 0.9, -0.475], scale: [[0.8, 0.8, 1], [0.8, 0.8, 1]], start: 36, life: 14, fade: 0}
+    - {model: klasyka_drut, tint: none, od: 5, at: beam, pos: [-0.3, 0.6, 0.35], aim: [0.82, 0.9, -0.475], scale: [[0.8, 0.8, 1], [0.8, 0.8, 1]], start: 36, life: 14, fade: 0}
+    - {model: klasyka_prad, tint: none, od: 5, at: beam, ring: [2, 0], pos: [-0.3, 0.6, 0.35], aim: [-0.82, 0.9, -0.475], scale: [[0.4, 0.4, 1], [0.6, 0.6, 1]], start: 40, life: 6, fade: 2}
+    - {model: klasyka_prad, tint: none, od: 5, at: beam, ring: [2, 0], pos: [-0.3, 0.6, 0.35], aim: [0.82, 0.9, -0.475], scale: [[0.4, 0.4, 1], [0.6, 0.6, 1]], start: 40, life: 6, fade: 2}
+    - {model: klasyka_plot, tint: none, od: 5, at: target, ring: [3, 0.475, 0.475, 60], ease: back, scale: [[1.6, 0.2, 1], [1.64, 1.5, 1]], start: 41, life: 11, fade: 3, hit: 3}
+    - {model: flare, tint: main, od: 5, at: target, pos: [0, 1.2, 0], face: true, scale: [0.8, 2.6], start: 41, life: 5, fade: 3, hit: 3}
+    # 6: chmura, strzał w niebo i piorun, który rozdziela się na trzy maszty
+    - {model: klasyka_maszt, tint: none, od: 6, at: target, ring: [3, 0.95], scale: 0.82, start: 52, life: 18, fade: 3, hit: 4}
+    - {model: piorun_chmura, tint: none, od: 6, at: target, pos: [0, 4.9, 0], face: true, ease: out, scale: [0.6, 3.4], start: 45, life: 25, fade: 5, hit: 4}
+    - {model: klasyka_drut, tint: none, od: 6, at: cord, sized: false, ring: [3, 0], scale: [0.9, 0.9, 1], life: 7, nth: 5}
+    - {model: piorun_chmura_blask, tint: none, od: 6, at: target, pos: [0, 4.9, -0.1], face: true, scale: [3.3, 3.5], start: 55, life: 10, fade: 4, hit: 4}
+    - {model: klasyka_grom, tint: none, od: 6, at: target, pos: [0, 0, -0.3], face: upright, scale: [[2.9, 3.0, 1], [3.05, 3.05, 1]], start: 57, life: 10, fade: 3, hit: 4}
+    - {model: klasyka_plot, tint: none, od: 6, at: target, ring: [3, 0.475, 0.475, 60], ease: out, scale: [[1.6, 0.8, 1], [1.7, 1.7, 1]], start: 57, life: 11, fade: 4, hit: 4}
+    - {model: flare, tint: core, od: 6, at: target, pos: [0, 1.4, 0], face: true, scale: [1.4, 4.2], start: 57, life: 4, fade: 3, hit: 4}
+    - {model: neon_krag, tint: none, od: 6, at: target, pos: [0, 0.09, 0], spin: 80, scale: [0.8, 3.6], start: 57, life: 11, fade: 7, hit: 4}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.34, 0], ring: [8, 0.7, 1.05], rot: [-90, 0, 0], swing: -46, rise: 0.44, ease: heave, scale: 0.28, start: 57, life: 14, fade: 0, rough: 0.6, hit: 4, lod: medium}
+    - {model: neon_dym, tint: none, od: 6, at: target, pos: [0, 2.3, 0], face: true, around: true, ring: [3, 0.95], rise: 1.2, scale: [0.4, 0.9], start: 64, life: 11, fade: 7, hit: 4, lod: medium}
+  struck:
+    - {model: neon_wylot, tint: none, at: origin, face: true, scale: [0.6, 1.5], life: 3, fade: 2}
+    - {model: klasyka_prad, tint: none, at: origin, ring: [2, 0.35], rot: [0, 90, 0], spin: 140, scale: [0.9, 0.9, 1.3], life: 5, fade: 2, lod: medium}
+  sounds:
+    - {play: vortex.namiar, t: 3, od: 2, volume: 0.6}
+    - {play: kompan.kusza_strzal, t: 9}
+    - {play: kompan.iskra, t: 16, at: target}
+    - {play: kompan.kusza_strzal, t: 20, od: 3, pitch: 1.1}
+    - {play: raigen.iskra, t: 28, od: 3, at: target}
+    - {play: kompan.kusza_strzal, t: 33, od: 5, pitch: 0.95}
+    - {play: raigen.trafienie, t: 42, od: 5, at: target}
+    - {play: raigen.wzywa, t: 47, od: 6, at: target, volume: 0.8}
+    - {play: raigen.niebo, t: 57, od: 6, at: target}
+  basic:
+    - {model: klasyka_belt, tint: none, at: path, scale: 0.3, swing: 90, life: 4}
+    - {model: neon_iskry, tint: none, at: wake, every: 2, face: true, scale: [0.2, 0.36], life: 4, fade: 3, lod: medium}
+    - {model: neon_wylot, tint: none, at: origin, face: true, scale: [0.3, 0.9], life: 4, fade: 2}
+5: # Nocny Kruk
+  # Złodziejaszek, którego nikt nie widzi, dopóki nie jest za późno: rozsypuje się w pióra i uderza zza pleców. Na koniec kradnie księżyc.
+  name: Krucza Noc
+  look: {1: znika w piórach i spada na wroga zza pleców, 3: wraca z dwoma krukami z cienia, 5: gasi księżyc i sypie z niego piórami jak nożami, 6: zmienia się w olbrzymiego kruka i zamyka skrzydła}
+  color: 0x8158BD
+  second: 0x5FE3E0
+  radius: 1.8
+  hits: [{t: 12, weight: 3}, {t: 23, weight: 3, od: 3}, {t: 38, weight: 1, od: 5}, {t: 42, weight: 1, od: 5}, {t: 46, weight: 2, od: 5}, {t: 60, weight: 6, od: 6}]
+  end: {1: 27, 3: 38, 5: 59, 6: 76}
+  body:
+    # obraca się, rozsypuje w pióra i wychodzi z ciemności za wrogiem
+    - {t: 3, up: 0.4, yaw: -60, lean: -14, wings: 58, flap: 0.4}
+    - {t: 5, up: 0.5, yaw: 40, wings: 72, flap: 0, size: 0.05, ease: in}
+    - {t: 7, way: 1, fwd: 2.0, up: 1.25, yaw: 180, lean: -24, wings: 62, size: 0.05}
+    - {t: 8, size: 1.2, lean: -10, ease: snap}
+    - {t: 12, fwd: 0.2, up: 0.1, lean: 28, wings: 6, size: 1.1, flap: 0, ease: in}
+    - {t: 15, fwd: -1.0, up: 0.8, lean: -18, wings: 34, flap: 1, size: 1, way: 1, yaw: 180, head: 0, ease: out}
+    - {t: 19, do: 2, way: 0.45, fwd: 0, up: 0.5, yaw: 360, lean: 0, wings: 0, flap: 0.6}
+    # 3: kracze, a z jego cienia odrywają się dwa kruki; uderzają we trzech
+    - {t: 17, od: 3, fwd: -0.9, up: 1.2, yaw: 360, lean: -32, wings: 50, head: -24, flap: 0.3}
+    - {t: 19, od: 3, up: 1.35, lean: 22, wings: 68, head: 10, flap: 0}
+    - {t: 23, od: 3, fwd: 0.3, up: 0.1, lean: 30, wings: 6, ease: in}
+    - {t: 26, od: 3, fwd: 1.3, up: 0.9, lean: -22, wings: 30, flap: 1, yaw: 360, ease: out}
+    # 5: zawisa przed zgaszonym księżycem i trzy razy strzepuje pióra
+    - {t: 31, od: 5, fwd: 1.2, up: 1.6, yaw: 540, lean: -12, wings: 30, flap: 0.6}
+    - {t: 34, od: 5, up: 1.75, lean: -24, wings: 64, flap: 0}
+    - {t: 36, od: 5, up: 1.55, lean: 16, wings: -26, ease: in}
+    - {t: 38, od: 5, up: 1.7, lean: -18, wings: 58}
+    - {t: 40, od: 5, up: 1.55, lean: 16, wings: -26, ease: in}
+    - {t: 42, od: 5, up: 1.7, lean: -18, wings: 58}
+    - {t: 44, od: 5, up: 1.5, lean: 22, wings: -30, ease: in}
+    - {t: 47, od: 5, up: 1.65, lean: -10, wings: 34, flap: 0.6, fwd: 1.2, yaw: 540, size: 1}
+    - {t: 52, od: 5, do: 5, fwd: -0.6, up: 0.9, yaw: 720, lean: -8, wings: 10, flap: 1}
+    # 6: wchodzi w ciemny księżyc i wraca dopiero, gdy wielki kruk się rozsypie
+    - {t: 50, od: 6, up: 1.7, fwd: 1.7, lean: -26, wings: 72, flap: 0, size: 0.05, yaw: 540, ease: in}
+    - {t: 66, od: 6, size: 0.05, fwd: -0.7, up: 1.0, yaw: 720, lean: 0}
+    - {t: 68, od: 6, size: 1.1, wings: 60, lean: -14, flap: 0, ease: back}
+    - {t: 71, od: 6, size: 1, up: 0.7, wings: 10, lean: 0, flap: 0.8}
+  shots:
+    - {t: 5, end: 9, pos: [0, 0.6, 0.2], aim: [0, 1.6, 0.9], curve: 1.8}
+    - {t: 17, end: 23, od: 3, pos: [0.6, 0.7, 0], aim: [0.1, 1.2, 0], curve: 2.6, arc: 0.4}
+    - {t: 17, end: 23, od: 3, pos: [-0.6, 0.7, 0], aim: [-0.1, 1.2, 0], curve: -2.6, arc: 0.4}
+  fx:
+    # 1: zostają po nim pióra i dym, trzy pióra okrążają wroga, a uderzenie zostawia ślad szponów
+    - {model: cien_dym, tint: none, at: home, pos: [0, 0.8, 0], face: true, scale: [0.8, 2.0], start: 4, life: 8, fade: 6}
+    - {model: klasyka_noz, tint: none, at: home, pos: [0, 0.8, 0], ring: [7, 0.2, 1.3], hop: 0.5, rise: -0.4, tumble: 320, scale: [0.5, 0.36], start: 4, life: 10, fade: 3, rough: 0.6}
+    - {model: klasyka_noz, tint: none, at: path, ring: [3, 0.25], spin: 240, scale: 0.5, life: 5, fade: 0, nth: 1}
+    - {model: cien_dym, tint: none, at: target, pos: [0, 1.8, 0.9], face: true, scale: [0.4, 1.2], start: 7, life: 7, fade: 5}
+    - {model: cien_blysk, tint: none, at: target, pos: [0, 1.2, -0.3], face: true, scale: [0.5, 1.6], start: 11, life: 4, fade: 3}
+    - {model: wspolne_pazury, tint: second, at: target, pos: [0, 1.2, -0.45], face: true, scale: [0.7, 1.5], start: 11, life: 7, fade: 4}
+    # 2: najpierw widać tylko dwoje oczu w ciemności, za lotem zostaje cień
+    - {model: mote, tint: second, od: 2, at: target, pos: [-0.12, 1.9, 0.8], face: true, scale: [0.24, 0.16], start: 5, life: 4, fade: 1, repeat: {times: 2, step: [0.24, 0, 0]}}
+    - {model: cien_smuzka, tint: none, od: 2, at: trail, every: 1, pos: [0, 0.5, 0], face: true, scale: [0.9, 0.3], start: 8, life: 7, fade: 5}
+    - {model: klasyka_noz, tint: none, od: 2, at: target, pos: [0, 1.2, 0], ring: [6, 0.2, 1.0], hop: 0.6, tumble: 360, scale: [0.26, 0.18], start: 12, life: 10, fade: 3, rough: 0.6, lod: medium}
+    # 3: dwa kruki z cienia, każdy macha własnymi skrzydłami
+    - {model: klasyka_kruczek, tint: none, od: 3, at: path, scale: 0.62, life: 7, fade: 0, nth: 2}
+    - {model: klasyka_kruczek_p, tint: none, od: 3, at: path, flap: [44, 5], scale: 0.62, life: 7, fade: 0, nth: 2}
+    - {model: klasyka_kruczek_l, tint: none, od: 3, at: path, flap: [-44, 5], scale: 0.62, life: 7, fade: 0, nth: 2}
+    - {model: klasyka_kruczek, tint: none, od: 3, at: path, scale: 0.62, life: 7, fade: 0, nth: 3}
+    - {model: klasyka_kruczek_p, tint: none, od: 3, at: path, flap: [44, 5], scale: 0.62, life: 7, fade: 0, nth: 3}
+    - {model: klasyka_kruczek_l, tint: none, od: 3, at: path, flap: [-44, 5], scale: 0.62, life: 7, fade: 0, nth: 3}
+    - {model: wspolne_pazury, tint: second, od: 3, at: target, pos: [0, 1.2, -0.5], rot: [0, 0, 90], face: true, scale: [0.8, 1.9], start: 22, life: 7, fade: 4, hit: 1}
+    - {model: cien_blysk, tint: none, od: 3, at: target, pos: [0, 1.2, -0.3], face: true, scale: [0.6, 2.0], start: 22, life: 4, fade: 3, hit: 1}
+    - {model: cien_dym, tint: none, od: 3, at: wake, every: 2, face: true, scale: [0.4, 0.7], life: 6, fade: 5, lod: medium}
+    # 4: noc rozlewa się pod wrogiem i wybucha piórami
+    - {model: cien_kaluza, tint: none, od: 4, at: target, pos: [0, 0.06, 0], spin: 60, ease: back, scale: [0.4, 2.2], start: 22, life: 16, fade: 5, hit: 1}
+    - {model: pillar, tint: main, od: 4, at: target, scale: [[0.7, 0.9, 0.7], [0.12, 2.8, 0.12]], start: 23, life: 7, fade: 4, hit: 1}
+    - {model: klasyka_noz, tint: none, od: 4, at: target, pos: [0, 0.6, 0], ring: [7, 0.3, 1.2], hop: 1.6, tumble: 460, scale: [0.4, 0.28], start: 23, life: 13, fade: 3, rough: 0.6, hit: 1}
+    # 5: księżyc gaśnie, a z niego lecą trzy fale piór
+    - {model: klasyka_zacmienie, tint: none, od: 5, do: 5, at: target, pos: [0, 3.1, 1.0], face: true, ease: back, scale: [0.2, 2.6], start: 30, life: 24, fade: 5, hit: 2}
+    - {model: klasyka_noz, tint: none, od: 5, at: target, pos: [-0.62, 4.0, 0.95], rot: [180, -64, 0], rise: -3.8, travel: -0.95, ease: linear, scale: 0.5, start: 32, life: 6, fade: 0, hit: 2, repeat: {times: 5, step: [0.31, 0.24, 0], start: 0}}
+    - {model: klasyka_noz, tint: none, od: 5, at: target, pos: [0.62, 4.0, 0.75], rot: [180, -64, 0], rise: -3.8, travel: -0.95, ease: linear, scale: 0.5, start: 36, life: 6, fade: 0, hit: 3, repeat: {times: 5, step: [-0.31, 0.24, 0], start: 0}}
+    - {model: klasyka_noz, tint: none, od: 5, at: target, pos: [-0.74, 4.0, 1.1], rot: [180, -64, 0], rise: -3.8, travel: -0.95, ease: linear, scale: 0.56, start: 40, life: 6, fade: 0, hit: 4, repeat: {times: 6, step: [0.3, 0.2, -0.06], start: 0}}
+    - {model: klasyka_noz, tint: none, od: 5, at: target, pos: [0, 0.35, 0], ring: [7, 0.5, 0.52], rot: [0, -68, 0], scale: 0.44, start: 38, life: 14, fade: 4, rough: 0.7, hit: 2, lod: medium}
+    - {model: cien_blysk, tint: none, od: 5, at: target, pos: [0, 0.9, -0.4], face: true, scale: [0.5, 1.5], start: 37, life: 4, fade: 3, hit: 2, repeat: {times: 3, start: 4, hit: 1, scale: 1.25}}
+    - {model: cien_krag, tint: none, od: 5, at: target, pos: [0, 0.07, 0], spin: 90, scale: [0.6, 2.3], start: 37, life: 13, fade: 5, hit: 2}
+    # 6: z ciemności wstaje olbrzymi kruk i zamyka skrzydła nad wszystkimi
+    - {model: klasyka_zacmienie, tint: none, od: 6, at: target, pos: [0, 3.4, 1.05], face: true, ease: back, scale: [0.2, 3.0], start: 30, life: 42, fade: 5, hit: 2}
+    - {model: klasyka_kruk, tint: none, od: 6, at: target, pos: [0, -2.7, 0.85], pivot: [0, -1.5, 0], rise: 2.7, ease: back, scale: [0.7, 0.98], start: 48, life: 7, fade: 0, hit: 5}
+    - {model: klasyka_kruk, tint: none, od: 6, at: target, pos: [0, 0, 0.85], pivot: [0, -1.5, 0], scale: 0.98, start: 55, life: 16, fade: 4, hit: 5}
+    - {model: flare, tint: second, od: 6, at: target, pos: [-0.24, 4.15, -0.1], face: true, scale: [0.2, 0.9], start: 52, life: 17, fade: 4, hit: 5, repeat: {times: 2, step: [0.48, 0, 0]}}
+    - {model: klasyka_kruk_p, tint: none, od: 6, at: target, pos: [0.42, 3.0, 0.75], rot: [-26, 0, 0], ease: back, scale: [[0.1, 0.3, 0.4], [0.86, 0.86, 0.86]], start: 49, life: 7, fade: 0, hit: 5}
+    - {model: klasyka_kruk_l, tint: none, od: 6, at: target, pos: [-0.42, 3.0, 0.75], rot: [26, 0, 0], ease: back, scale: [[0.1, 0.3, 0.4], [0.86, 0.86, 0.86]], start: 49, life: 7, fade: 0, hit: 5}
+    - {model: klasyka_kruk_p, tint: none, od: 6, at: target, pos: [0.42, 3.0, 0.75], rot: [-26, 0, 0], spin: 186, travel: -1.42, rise: -1.7, ease: heave, scale: 0.86, start: 56, life: 15, fade: 4, hit: 5}
+    - {model: klasyka_kruk_l, tint: none, od: 6, at: target, pos: [-0.42, 3.0, 0.75], rot: [26, 0, 0], spin: -186, travel: -1.56, rise: -1.7, ease: heave, scale: 0.86, start: 56, life: 15, fade: 4, hit: 5}
+    - {model: cien_kaluza, tint: none, od: 6, at: target, pos: [0, 0.08, 0], spin: -120, ease: out, scale: [0.8, 3.4], start: 50, life: 21, fade: 6, hit: 5}
+    - {model: cien_blysk, tint: none, od: 6, at: target, pos: [0, 1.6, -0.9], face: true, scale: [0.8, 3.4], start: 59, life: 5, fade: 4, hit: 5}
+    - {model: shock, tint: second, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.6, 3.4], start: 59, life: 9, fade: 7, hit: 5}
+    - {model: klasyka_noz, tint: none, od: 6, at: target, pos: [0, 2.6, 0.2], ring: [10, 0.4, 1.7], hop: 1.2, rise: -2.2, tumble: 420, scale: [0.5, 0.36], start: 65, life: 11, fade: 4, rough: 0.7, hit: 5, lod: medium}
+  struck:
+    - {model: cien_lsnienie, tint: none, at: origin, face: true, swing: 60, scale: [0.6, 1.7], life: 4, fade: 2}
+    - {model: wspolne_pazury, tint: main, at: origin, face: true, scale: [0.6, 1.2], life: 5, fade: 3, lod: medium}
+  sounds:
+    - {play: kompan.kruk_krakanie, t: 1, volume: 0.7, pitch: 1.1}
+    - {play: umbra.wylot, t: 5, volume: 0.8}
+    - {play: umbra.ciecie, t: 12, at: target}
+    - {play: umbra.nozyce, t: 23, od: 3, at: target}
+    - {play: umbra.mrok, t: 31, od: 5, at: target, volume: 0.8}
+    - {play: umbra.uklucie, t: 39, od: 5, at: target, pitch: 1.1}
+    - {play: umbra.uklucie, t: 45, od: 5, at: target, pitch: 0.95}
+    - {play: kompan.kruk_krakanie, t: 53, od: 6, at: target, pitch: 0.55}
+    - {play: umbra.zamkniecie, t: 60, od: 6, at: target}
+  basic:
+    - {model: klasyka_noz, tint: none, at: path, swing: 200, scale: 0.44, life: 4}
+    - {model: cien_smuzka, tint: none, at: wake, every: 2, face: true, scale: [0.22, 0.1], life: 5, fade: 3, lod: medium}
+    - {model: cien_lsnienie, tint: none, at: origin, face: true, swing: 60, scale: [0.4, 1.2], life: 4, fade: 2}
+6: # Opiekunka Źródeł
+  # Radosna syrena, która macha do wszystkich, nawet do wrogów. Jej woda jest żywa: wraca na zawołanie, tryska i zakwita.
+  name: Źródlana Misa
+  look: {1: macha na powitanie i chlusta wodą z misy, 3: przywołuje wodę z powrotem i fala bije drugi raz, 5: otwiera pod wrogiem wielkie źródło, 6: zamienia źródło w ogromny kwiat z wody}
+  color: 0x55EEFF
+  second: 0xFF9EB5
+  radius: 1.8
+  hits: [{t: 13, weight: 3}, {t: 22, weight: 3, od: 3}, {t: 38, weight: 4, od: 5}, {t: 55, weight: 5, od: 6}]
+  end: {1: 28, 3: 42, 5: 61, 6: 76}
+  pivot: 0.14
+  body:
+    # macha ręką, robi zamach misą i chlusta, a potem cieszy się piruetem
+    - {t: 2, up: 0.14, arm2: 136, open: 24, roll: -8, head: -6}
+    - {t: 4, up: 0.2, arm2: 174, roll: 8}
+    - {t: 7, way: 0.2, arm: 4, arm2: 70, open: 0, yaw: -58, roll: 0, lean: 6, up: 0.02, tall: 0.94}
+    - {t: 10, way: 0.38, arm: 116, arm2: 20, yaw: 36, lean: 15, up: 0.16, tall: 1.06, ease: in}
+    - {t: 13, arm: 92, yaw: 24, lean: 4, tall: 1, open: 0}
+    - {t: 19, do: 2, arm: 10, arm2: 150, open: 40, yaw: 360, up: 0.24, lean: 0}
+    # 3: wyciąga obie ręce i przyciąga wodę do siebie, łapie ją w misę
+    - {t: 17, od: 3, arms: 102, yaw: 0, lean: 16, up: 0.1, head: -6}
+    - {t: 22, od: 3, arms: 44, lean: -18, up: 0.24, tall: 1.06, ease: in}
+    - {t: 26, od: 3, arm: 98, arm2: 60, lean: -8, up: 0.3}
+    - {t: 29, od: 3, arm: 80, arm2: 84, lean: 6, up: 0, tall: 0.86, head: -6}
+    - {t: 32, od: 3, do: 4, tall: 1.06, up: 0.12, open: 0, yaw: 0}
+    - {t: 36, od: 3, do: 4, arm: 10, arm2: 150, open: 40, yaw: 360, up: 0.2, lean: 0, tall: 1}
+    # 5: nurkuje misą ku ziemi i podrywa źródło w górę
+    - {t: 33, od: 5, arms: 14, lean: 24, tall: 0.8, up: 0, head: 14, open: 0}
+    - {t: 38, od: 5, arms: 176, open: 26, lean: -16, head: -16, tall: 1.12, up: 0.62, ease: back}
+    - {t: 43, od: 5, arms: 166, up: 0.44, lean: -10}
+    - {t: 48, od: 5, arms: 176, up: 0.62, lean: -14, open: 26, yaw: 0, head: -16, tall: 1.12}
+    - {t: 55, od: 5, do: 5, arm: 10, arm2: 150, open: 50, yaw: 360, up: 0.2, lean: 0, head: 0, tall: 1}
+    # 6: otwiera ramiona i kwiat otwiera się razem z nią; tańczy, a na koniec znowu macha
+    - {t: 51, od: 6, arms: 66, open: 0, lean: 16, head: 8, up: 0.16, tall: 0.88}
+    - {t: 55, od: 6, arms: 150, open: 56, lean: -10, head: -10, up: 0.66, tall: 1.1, yaw: 0, ease: out}
+    - {t: 60, od: 6, arms: 96, open: 88, yaw: 360, lean: 0, up: 0.7, tall: 1.1}
+    - {t: 65, od: 6, arms: 96, open: 70, yaw: 720, up: 0.5, tall: 1}
+    - {t: 67, od: 6, arm: 10, arm2: 172, open: 20, roll: -8}
+    - {t: 69, od: 6, arm2: 134, roll: 8}
+    - {t: 71, od: 6, arm2: 172, roll: 0, up: 0.2}
+  shots:
+    - {t: 9, end: 13, pos: [-0.3, 0.7, 0.4], arc: 1.1}
+    - {t: 23, end: 29, od: 3, from: target, to: body, pos: [0, 1.0, -0.4], aim: [0, 0.6, 0.3], arc: 1.4, curve: 1.2}
+  fx:
+    # 1: wstęga wody z perłami leci łukiem i rozbryzguje się na wrogu
+    - {model: klasyka_struga, tint: none, at: line, every: 1, sized: false, nth: 1, scale: [[0.9, 0.9, 1], [0.5, 0.5, 1]], life: 6, fade: 3}
+    - {model: woda_babel, tint: none, at: path, face: true, scale: [0.5, 0.7], life: 5, fade: 0, nth: 1}
+    - {model: woda_blask, tint: none, at: self, pos: [-0.3, 0.75, 0.5], face: true, scale: [0.3, 1.0], start: 8, life: 4, fade: 2}
+    - {model: woda_plusk, tint: none, at: target, face: upright, ease: heave, scale: [[0.4, 0.2, 1], [0.95, 0.85, 1]], start: 12, life: 10, fade: 3}
+    - {model: woda_krag, tint: none, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.9], start: 12, life: 8, fade: 6}
+    - {model: woda_krople, tint: none, at: target, pos: [0, 1.2, -0.3], face: true, scale: [0.4, 1.4], start: 12, life: 6, fade: 4}
+    # 2: pod wrogiem zostaje kałuża, a z niej wstają bąbelki
+    - {model: woda_kaluza, tint: none, od: 2, at: target, pos: [0, 0.05, 0], ease: back, scale: [0.4, 1.7], start: 12, life: 15, fade: 6}
+    - {model: woda_babel, tint: none, od: 2, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [6, 0.35, 0.8], rise: 2.0, scale: [0.12, 0.26], start: 13, life: 13, fade: 3, rough: 0.8, lod: medium}
+    # 3: fala wraca zza pleców wroga, a jej resztka wskakuje do misy
+    - {model: woda_fala, tint: none, od: 3, at: target, pos: [0, 0.42, 1.15], rot: [180, 0, 0], travel: -2.1, ease: linear, scale: [[0.6, 0.35, 0.6], [0.76, 1.0, 0.72]], start: 17, life: 10, fade: 3, hit: 1}
+    - {model: woda_krople, tint: none, od: 3, at: target, pos: [0, 1.4, -0.4], face: true, swing: 40, scale: [0.5, 1.9], start: 21, life: 7, fade: 4, hit: 1}
+    - {model: klasyka_struga, tint: none, od: 3, at: line, every: 1, sized: false, nth: 2, scale: [[0.8, 0.8, 1], [0.4, 0.4, 1]], life: 6, fade: 3}
+    - {model: woda_babel, tint: none, od: 3, at: path, face: true, scale: [0.7, 0.4], life: 7, fade: 0, nth: 2}
+    - {model: woda_blask, tint: none, od: 3, at: self, pos: [-0.3, 0.75, 0.4], face: true, scale: [0.4, 1.3], start: 28, life: 5, fade: 3}
+    # 4: korona z wody, a nad wrogiem przeskakuje jej rybka
+    - {model: woda_plusk, tint: none, od: 4, at: target, face: upright, around: true, ring: [5, 0.75], ease: heave, scale: [[0.2, 0.1, 1], [0.6, 0.8, 1]], start: 21, life: 12, fade: 3, hit: 1, lod: medium}
+    - {model: pillar, tint: main, od: 4, at: target, scale: [[0.6, 0.9, 0.6], [0.12, 2.6, 0.12]], start: 21, life: 7, fade: 4, hit: 1}
+    - {model: woda_rybka, tint: none, od: 4, at: target, pos: [-0.95, 0.2, -0.45], rot: [90, 52, 0], travel: 1.9, heading: 90, hop: 2.4, tumble: -104, ease: linear, scale: 0.5, start: 20, life: 13, fade: 0, hit: 1}
+    # 5: źródło wybija spod ziemi
+    - {model: woda_kaluza, tint: none, od: 5, at: target, pos: [0, 0.06, 0], spin: 60, ease: back, scale: [0.4, 2.6], start: 31, life: 27, fade: 6, hit: 2}
+    - {model: woda_babel, tint: none, od: 5, at: target, pos: [0, 0.1, 0], face: true, around: true, ring: [7, 0.3, 0.8], rise: 0.7, scale: [0.1, 0.3], start: 31, life: 6, fade: 1, rough: 0.7, hit: 2, lod: medium}
+    - {model: klasyka_fontanna, tint: none, od: 5, at: target, pos: [0, 0, -0.1], face: upright, ease: heave, scale: [[1.3, 0.15, 1], [2.3, 2.25, 1]], start: 36, life: 20, fade: 3, hit: 2}
+    - {model: ground, tint: none, od: 5, at: target, pos: [0, -0.32, 0], ring: [7, 0.45, 0.8], rot: [-90, 0, 0], swing: -46, rise: 0.4, ease: heave, scale: 0.24, start: 36, life: 15, fade: 0, rough: 0.6, hit: 2, lod: medium}
+    - {model: woda_krag, tint: none, od: 5, at: target, pos: [0, 0.09, 0], scale: [0.5, 3.0], start: 37, life: 9, fade: 7, hit: 2}
+    - {model: woda_rybka, tint: none, od: 5, at: target, pos: [1.0, 1.6, -0.5], rot: [-90, 52, 0], travel: 2.0, heading: -90, hop: 1.8, rise: -1.4, tumble: -104, ease: linear, scale: 0.55, start: 41, life: 13, fade: 0, hit: 2}
+    # 6: woda opada w płatki i rozkwita wielki kwiat, a nad nim dzwonią krople
+    - {model: klasyka_platek, tint: none, od: 6, at: target, pos: [0, 0.05, 0], rot: [0, 42, 0], tumble: -44, ease: back, scale: [[0.35, 0.35, 0.35], [1.6, 1.5, 1.5]], start: 50, life: 21, fade: 5, hit: 3, repeat: {times: 8, turn: 45}}
+    - {model: klasyka_platek, tint: none, od: 6, at: target, pos: [0, 0.05, 0], rot: [22, 44, 0], tumble: -24, ease: back, scale: [[0.25, 0.25, 0.25], [1.25, 1.25, 1.25]], start: 52, life: 19, fade: 5, hit: 3, repeat: {times: 6, turn: 60}}
+    - {model: klasyka_srodek, tint: none, od: 6, at: target, pos: [0, 0.4, 0], spin: 90, ease: back, scale: [0.1, 1.1], start: 52, life: 19, fade: 4, hit: 3}
+    - {model: flare, tint: core, od: 6, at: target, pos: [0, 1.6, -0.3], face: true, scale: [0.8, 3.4], start: 54, life: 4, fade: 3, hit: 3}
+    - {model: woda_krag, tint: none, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.6, 3.6], start: 54, life: 11, fade: 8, hit: 3, lod: medium}
+    - {model: klasyka_dzwonek, tint: none, od: 6, at: target, pos: [0, 3.9, 0], ring: [5, 0.4, 1.1, 36], flap: [32, 7], ease: back, scale: [0.1, 0.62], start: 56, life: 15, fade: 4, hit: 3}
+    - {model: wspolne_nuta, tint: second, od: 6, at: target, pos: [0, 3.2, 0], face: true, around: true, ring: [4, 0.8, 1.5, 45], rise: 1.0, scale: [0.3, 0.75], start: 58, life: 14, fade: 5, rough: 0.5, hit: 3, lod: medium}
+  struck:
+    - {model: woda_blask, tint: none, at: origin, face: true, scale: [0.5, 1.5], life: 4, fade: 2}
+    - {model: woda_krople, tint: none, at: origin, face: true, scale: [0.6, 1.5], life: 6, fade: 4, lod: medium}
+  sounds:
+    - {play: kompan.spiew_syreny, t: 1, volume: 0.7, pitch: 1.25}
+    - {play: nereus.chlust, t: 12, at: target}
+    - {play: nereus.fala, t: 20, od: 3, at: target, pitch: 1.15}
+    - {play: nereus.powrot, t: 27, od: 3, volume: 0.6, pitch: 1.2}
+    - {play: kompan.babelki, t: 32, od: 5, at: target, volume: 0.8}
+    - {play: kompan.gejzer, t: 37, od: 5, at: target}
+    - {play: hanami.kwiat, t: 54, od: 6, at: target}
+    - {play: kompan.dzwoneczki, t: 58, od: 6, at: target, volume: 0.8, pitch: 1.0}
+    - {play: kompan.dzwoneczki, t: 65, od: 6, at: target, volume: 0.7, pitch: 1.35}
+  basic:
+    - {model: woda_babel, tint: none, at: path, face: true, scale: [0.3, 0.42], life: 4}
+    - {model: mote, tint: second, at: wake, every: 2, face: true, scale: [0.16, 0.05], life: 5, fade: 3, lod: medium}
+    - {model: woda_krople, tint: none, at: origin, face: true, scale: [0.3, 1.0], life: 5, fade: 3}
+7: # Piaskowy Duch
+  # Dżin z lampy: skrzyżowane ręce, jedno skinienie i życzenie się spełnia, tylko zawsze trochę inaczej, niż wróg by chciał.
+  name: Trzy Życzenia
+  look: {1: posyła na wroga ogromną pięść z piasku, 3: spełnia drugie życzenie pięścią spod ziemi, 5: wciąga wrogów w trąbę piaskową pełną złota, 6: wyrasta z lampy jako olbrzym i zdmuchuje wszystkich}
+  color: 0xF2CA75
+  second: 0x35D0C0
+  radius: 2.7
+  hits: [{t: 13, weight: 3}, {t: 23, weight: 3, od: 3}, {t: 36, weight: 2, od: 5}, {t: 42, weight: 2, od: 5}, {t: 59, weight: 6, od: 6}]
+  end: {1: 27, 3: 39, 5: 57, 6: 76}
+  pivot: 0.15
+  body:
+    # splata ręce i kiwa głową, potem uderza w powietrze, a to samo robi piasek
+    - {t: 3, arms: 72, open: -28, head: 16, up: 0.12}
+    - {t: 6, way: 0.3, arm: -24, arm2: 46, open: 0, head: -6, yaw: -46, lean: -8, up: 0.28}
+    - {t: 10, arm: -40, yaw: -58, lean: -12, up: 0.32}
+    - {t: 13, way: 0.36, arm: 98, arm2: -16, yaw: 44, lean: 18, up: 0.1, ease: in}
+    - {t: 17, arm: 88, yaw: 34, lean: 8, tall: 1}
+    # 3: drugi raz bije drugą ręką, z dołu do góry
+    - {t: 20, od: 3, arm: 20, arm2: -46, yaw: 30, lean: 22, tall: 0.88, up: 0}
+    - {t: 23, od: 3, arm: -14, arm2: 176, yaw: -30, lean: -16, tall: 1.14, up: 0.62, ease: in}
+    - {t: 28, od: 3, arm2: 164, yaw: -20, lean: -10, tall: 1.04, up: 0.5}
+    # 5: rozkłada ręce i sam kręci się razem z trąbą
+    - {t: 32, od: 5, arms: 84, open: 10, yaw: 0, lean: -8, tall: 0.94, up: 0.3}
+    - {t: 34, od: 5, arms: 88, open: 78, yaw: 40, tall: 1.06, up: 0.55}
+    - {t: 44, od: 5, arms: 100, open: 82, yaw: 720, lean: 0, up: 0.75, head: -6, ease: linear}
+    - {t: 48, od: 5, arms: 72, open: -28, yaw: 720, tall: 1, head: 14, up: 0.3}
+    # 6: nabiera powietrza razem z olbrzymem i dmucha
+    - {t: 52, od: 6, arms: 70, open: -24, head: -10, lean: -8}
+    - {t: 56, od: 6, arms: -36, open: 34, head: -26, lean: -24, tall: 1.16, up: 0.5, ease: out}
+    - {t: 59, od: 6, arms: 74, open: 30, head: 12, lean: 26, tall: 0.94, up: 0.25, ease: in}
+    - {t: 66, od: 6, arms: 66, open: 34, head: 8, lean: 20}
+    - {t: 70, od: 6, arms: 72, open: -28, head: 22, lean: 12, tall: 1, up: 0.1}
+  fx:
+    # 1: z piasku lepi się pięść wielka jak wóz, cofa się i uderza z boku, a potem się rozsypuje
+    - {model: klasyka_piasek, tint: none, at: target, pos: [-1.3, 1.2, 0], rot: [90, 0, 0], ease: back, scale: [0.06, 0.54], start: 1, life: 5, fade: 0}
+    - {model: klasyka_piasek, tint: none, at: target, pos: [-1.3, 1.2, 0], rot: [90, 0, 0], travel: 0.86, heading: 90, ease: swing, scale: 0.54, start: 6, life: 7, fade: 0}
+    - {model: klasyka_piasek, tint: none, at: target, pos: [-0.44, 1.2, 0], rot: [90, 0, 0], rise: -0.4, ease: in, scale: [[0.54, 0.54, 0.54], [0.6, 0.3, 0.56]], start: 13, life: 8, fade: 4}
+    - {model: flare, tint: core, at: target, pos: [0.05, 1.2, -0.3], face: true, scale: [0.4, 1.3], start: 12, life: 4, fade: 3}
+    - {model: tytan_pyl, tint: none, at: target, pos: [0, 0.5, 0], face: true, around: true, ring: [5, 0.25, 0.9], scale: [0.35, 0.7], start: 12, life: 10, fade: 7, rough: 0.5}
+    - {model: wspolne_kamyk, tint: main, at: target, pos: [0.05, 1.1, 0], ring: [7, 0.15, 0.95], hop: 0.7, rise: -1, tumble: 340, scale: [0.26, 0.12], start: 13, life: 10, fade: 0, rough: 0.7, lod: medium}
+    # 2: pięść wychodzi z dzióbka złotej lampy razem z turkusowym dymem
+    - {model: klasyka_lampa, tint: none, od: 2, do: 4, at: target, pos: [-1.5, 0, 0.1], ease: back, scale: [0.05, 0.36], start: 0, life: 22, fade: 4}
+    - {model: klasyka_lampa, tint: none, od: 5, at: target, pos: [-1.3, 0, 0.42], ease: back, scale: [0.05, 0.34], start: 0, life: 56, fade: 4}
+    - {model: cloud, tint: second, od: 2, at: target, pos: [-1.25, 0.6, 0.1], face: true, rise: 1.3, scale: [0.12, 0.6], start: 1, life: 10, fade: 6, repeat: {times: 3, step: [0.1, 0.1, 0], start: 2}}
+    - {model: cloud, tint: main, od: 2, at: target, pos: [-1.2, 1.0, 0.1], face: true, scale: [0.3, 0.55], start: 8, life: 8, fade: 6, lod: medium, repeat: {times: 4, step: [0.26, 0.05, 0], start: 1}}
+    # 3: trzy klejnoty nad turbanem to trzy życzenia, z każdym gaśnie jeden; druga pięść wychodzi spod ziemi
+    - {model: gem, tint: second, od: 3, at: self, pos: [-0.34, 1.3, 0], ease: back, scale: [0.05, 0.2], start: 1, life: 12, fade: 2}
+    - {model: gem, tint: second, od: 3, at: self, pos: [0, 1.42, 0], ease: back, scale: [0.05, 0.22], start: 2, life: 21, fade: 2}
+    - {model: gem, tint: second, od: 3, at: self, pos: [0.34, 1.3, 0], ease: back, scale: [0.05, 0.2], start: 3, life: 31, fade: 2}
+    - {model: klasyka_piasek, tint: none, od: 3, at: target, pos: [0.14, -1.9, 0.28], rot: [90, 90, 0], rise: 3.3, ease: heave, scale: 0.56, start: 20, life: 14, fade: 0, hit: 1}
+    - {model: flare, tint: core, od: 3, at: target, pos: [0.05, 1.7, -0.35], face: true, scale: [0.4, 1.6], start: 22, life: 4, fade: 3, hit: 1}
+    - {model: tytan_pyl, tint: none, od: 3, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [6, 0.3, 1.1], scale: [0.4, 0.8], start: 21, life: 11, fade: 7, rough: 0.5, hit: 1, lod: medium}
+    # 4: ziemia zmienia się w lotne piaski, a wokół wyskakują mniejsze pięści
+    - {model: klasyka_lotne_piaski, tint: none, od: 4, do: 4, at: target, pos: [0, 0.06, 0], spin: -200, scale: [0.6, 2.1], ease: out, start: 19, life: 19, fade: 5, hit: 1}
+    - {model: klasyka_piasek, tint: none, od: 4, at: target, pos: [0, -0.95, 0], rot: [90, 90, 0], ring: [4, 0.82, 0.86, 45], rise: 1.6, ease: heave, scale: 0.25, start: 21, life: 13, fade: 0, rough: 0.4, hit: 1}
+    - {model: pillar, tint: main, od: 4, at: target, scale: [[0.6, 0.8, 0.6], [0.14, 2.6, 0.14]], start: 22, life: 7, fade: 4, hit: 1}
+    # 5: trąba piaskowa, a w niej monety i klejnoty z jego skarbca
+    - {model: klasyka_lotne_piaski, tint: none, od: 5, at: target, pos: [0, 0.06, 0], spin: -560, scale: [0.6, 2.5], ease: out, start: 19, life: 30, fade: 6, hit: 1}
+    - {model: klasyka_traba, tint: none, od: 5, at: target, pos: [0, 0, 0], pivot: [0, -1.5, 0], spin: 260, ease: out, scale: [[0.06, 0.05, 0.06], [0.52, 0.46, 0.52]], start: 31, life: 5, fade: 0, hit: 2}
+    - {model: klasyka_traba, tint: none, od: 5, at: target, pos: [0, 0, 0], pivot: [0, -1.5, 0], spin: 420, ease: linear, scale: [[0.52, 0.46, 0.52], [0.6, 0.5, 0.6]], start: 36, life: 8, fade: 0, hit: 2}
+    - {model: klasyka_moneta, tint: none, od: 5, at: target, pos: [0, 0.5, 0], ring: [5, 0.5, 0.75], spin: 760, rise: 2.8, tumble: 200, scale: 0.26, start: 32, life: 13, fade: 2, hit: 2}
+    - {model: gem, tint: second, od: 5, at: target, pos: [0, 1.0, 0], ring: [4, 0.4, 0.85], spin: 620, rise: 2.6, scale: 0.2, start: 33, life: 13, fade: 2, hit: 2, lod: medium}
+    - {model: flare, tint: core, od: 5, at: target, pos: [0, 1.3, -0.5], face: true, scale: [0.4, 1.5], start: 35, life: 4, fade: 3, hit: 2, repeat: {times: 2, start: 6, hit: 1, scale: 1.3}}
+    - {model: klasyka_traba, tint: none, od: 5, do: 5, at: target, pos: [0, 0, 0], pivot: [0, -1.5, 0], spin: 200, ease: out, scale: [[0.6, 0.5, 0.6], [1.0, 0.34, 1.0]], start: 44, life: 6, fade: 5, hit: 3}
+    - {model: klasyka_moneta, tint: none, od: 5, at: target, pos: [0, 1.4, 0], ring: [7, 0.3, 1.3], hop: 1.2, rise: -1.3, tumble: 500, scale: 0.22, start: 43, life: 12, fade: 2, rough: 0.6, hit: 3, lod: medium}
+    # 6: trąba wraca do lampy i wstaje z niej olbrzym; nabiera powietrza, nadyma policzki i dmucha w bok przez wszystkich
+    - {model: klasyka_traba, tint: none, od: 6, at: target, pos: [0, 0, 0], pivot: [0, -1.5, 0], spin: 300, travel: 1.2, heading: -70, ease: out, scale: [[0.6, 0.5, 0.6], [0.24, 0.34, 0.24]], start: 44, life: 6, fade: 2, hit: 3}
+    - {model: klasyka_dzin, tint: none, od: 6, at: target, pos: [-1.1, 0, 0.36], rot: [-24, 0, 0], pivot: [0, -1.5, 0], ease: back, scale: [[0.05, 0.05, 0.05], [0.5, 0.46, 0.5]], start: 46, life: 6, fade: 0, hit: 4}
+    - {model: klasyka_dzin, tint: none, od: 6, at: target, pos: [-1.1, 0, 0.36], rot: [-24, 0, 0], pivot: [0, -1.5, 0], travel: 0.12, heading: -24, ease: out, scale: [[0.5, 0.46, 0.5], [0.52, 0.52, 0.52]], start: 52, life: 5, fade: 0, hit: 4}
+    - {model: cloud, tint: main, od: 6, at: target, pos: [-0.9, 1.65, -0.1], face: true, ring: [7, 1.2, 0.05], ease: in, scale: [0.36, 0.06], start: 51, life: 6, fade: 1, rough: 0.4, hit: 4, lod: medium}
+    - {model: klasyka_dzin_dmucha, tint: none, od: 6, at: target, pos: [-1.14, 0, 0.46], rot: [-34, 0, 0], pivot: [0, -1.5, 0], travel: -0.16, heading: -34, ease: back, scale: [[0.54, 0.5, 0.54], [0.52, 0.48, 0.52]], start: 57, life: 12, fade: 0, hit: 4}
+    - {model: klasyka_dzin, tint: none, od: 6, at: target, pos: [-1.08, 0, 0.34], rot: [-24, 0, 0], pivot: [0, -1.5, 0], rise: -1.6, ease: in, scale: [[0.5, 0.46, 0.5], [0.3, 0.3, 0.3]], start: 69, life: 7, fade: 4, hit: 4}
+    - {model: klasyka_podmuch, tint: none, od: 6, at: target, pos: [-0.9, 1.65, -0.2], rot: [0, 0, 6], pivot: [-0.5, 0, 0], ease: out, scale: [[0.3, 0.15, 1], [2.1, 1.25, 1]], start: 57, life: 12, fade: 4, hit: 4}
+    - {model: klasyka_traba, tint: none, od: 6, at: target, pos: [-0.9, 1.6, -0.04], rot: [94, -95, 0], pivot: [0, -1.5, 0], spin: 720, ease: out, scale: [[0.08, 0.1, 0.08], [0.62, 0.62, 0.62]], start: 57, life: 12, fade: 4, hit: 4}
+    - {model: klasyka_moneta, tint: none, od: 6, at: target, pos: [-0.6, 1.4, -0.25], travel: 2.2, heading: 96, hop: 0.7, rise: -0.8, swing: 500, scale: 0.26, start: 57, life: 10, fade: 2, hit: 4, lod: medium, repeat: {times: 6, step: [0.1, 0.14, 0.03], start: 1}}
+    - {model: cloud, tint: main, od: 6, at: target, pos: [-0.7, 0.4, -0.3], face: true, travel: 2.0, heading: 92, ease: out, scale: [0.4, 1.0], start: 57, life: 11, fade: 7, hit: 4, lod: medium, repeat: {times: 4, step: [0.05, 0.12, 0.2], start: 1}}
+    - {model: flare, tint: core, od: 6, at: target, pos: [0, 1.4, -0.4], face: true, scale: [0.6, 2.0], start: 58, life: 4, fade: 3, hit: 4}
+  struck:
+    - {model: burst, tint: main, at: origin, face: true, scale: [0.5, 1.5], life: 4, fade: 2}
+    - {model: wspolne_kamyk, tint: main, at: origin, ring: [3, 0.2, 0.8], hop: 0.5, tumble: 300, scale: [0.3, 0.14], life: 8, fade: 0, rough: 0.6, lod: medium}
+  sounds:
+    - {play: kompan.szept, t: 1, volume: 0.8, pitch: 0.8}
+    - {play: kompan.piasek_podmuch, t: 6, at: target, volume: 0.8}
+    - {play: terron.uderzenie, t: 13, at: target}
+    - {play: terron.wyrwanie, t: 22, od: 3, at: target}
+    - {play: kazen.tornado, t: 34, od: 5, at: target, pitch: 0.85}
+    - {play: kompan.piasek_zapada, t: 42, od: 5, at: target}
+    - {play: kompan.smiech_mnicha, t: 50, od: 6, at: target, pitch: 0.6}
+    - {play: kompan.piasek_podmuch, t: 58, od: 6, at: target, pitch: 0.7}
+  basic:
+    - {model: klasyka_piasek, tint: none, at: path, scale: 0.3, life: 4}
+    - {model: cloud, tint: main, at: wake, every: 2, face: true, scale: [0.24, 0.12], life: 5, fade: 3, lod: medium}
+    - {model: burst, tint: main, at: origin, face: true, scale: [0.4, 1.1], life: 4, fade: 2}
+8: # Córka Słońca
+  # Tancerka, która wie, że wszyscy na nią patrzą. Najpierw tańczy sama, potem razem ze swoim wachlarzem, a na koniec z samym słońcem.
+  name: Taniec Słońca
+  look: {1: rzuca wachlarzem i łapie go w tańcu, 3: kręci piruet w spódnicy z promieni, 5: rozkłada wachlarz wielki jak pół słońca i nim klepie, 6: zaprasza do tańca słońce i razem prażą wszystkich}
+  color: 0xFFDA4C
+  second: 0xE23B2E
+  radius: 2.2
+  hits: [{t: 12, weight: 3}, {t: 24, weight: 3, od: 3}, {t: 43, weight: 4, od: 5}, {t: 57, weight: 2, od: 6}, {t: 61, weight: 2, od: 6}, {t: 65, weight: 3, od: 6}]
+  end: {1: 28, 3: 38, 5: 57, 6: 76}
+  pivot: 0.13
+  body:
+    # staje na palcach, obraca się wokół siebie i z obrotu puszcza wachlarz
+    - {t: 2, arms: 150, open: 24, roll: -8, tall: 1.06, head: -8}
+    - {t: 5, way: 0.26, arm: -30, arm2: 130, open: 10, yaw: 200, roll: 6, up: 0.18}
+    - {t: 8, way: 0.34, arm: 98, arm2: -30, open: 0, yaw: 396, roll: 0, lean: 14, up: 0, head: 4, ease: in}
+    - {t: 12, arm: 60, arm2: 100, yaw: 372, lean: -4, roll: -10}
+    - {t: 17, arm: 158, arm2: 40, yaw: 360, lean: -10, roll: 8, tall: 1.05, head: -12, way: 0.34}
+    # 3: łapie wachlarz, doskakuje i kręci się przy wrogu jak bączek z rozłożonymi rękami
+    - {t: 19, od: 3, way: 0.5, arms: 60, open: 0, lean: 16, roll: 0, tall: 0.9, up: 0}
+    - {t: 22, od: 3, way: 0.92, arms: 96, open: 60, yaw: 560, lean: 0, tall: 1.08, up: 0.5}
+    - {t: 24, od: 3, way: 1, arms: 94, open: 86, yaw: 800, up: 0.12, ease: linear}
+    - {t: 28, od: 3, arms: 100, open: 80, yaw: 1080, up: 0.1, head: -12, ease: out}
+    - {t: 31, od: 3, do: 4, way: 0.4, arms: 40, open: 16, up: 0.35}
+    # 5: odskakuje, zamyka ręce, rozkłada je szeroko razem z wielkim wachlarzem i klaszcze nim o ziemię
+    - {t: 31, od: 5, way: 0.36, arms: 66, open: -26, lean: 16, head: 16, tall: 0.9, up: 0.3}
+    - {t: 36, od: 5, arms: 174, open: 58, lean: -14, head: -18, tall: 1.1, up: 0.1, ease: back}
+    - {t: 39, od: 5, arms: 182, open: 40, lean: -20, up: 0.24}
+    - {t: 43, od: 5, arms: 26, open: 6, lean: 32, head: 10, tall: 0.84, up: 0, ease: in}
+    - {t: 47, od: 5, arms: 20, lean: 24, tall: 0.92, open: 6, head: 10}
+    # 6: podnosi słońce rękami, odwraca się do widzów, puszcza oko i pokazuje palcem, gdzie ma świecić
+    - {t: 53, od: 6, arms: 166, open: 34, lean: -12, head: -20, tall: 1.1, up: 0.2, yaw: 1080, roll: 0}
+    - {t: 55, od: 6, arm: 150, arm2: 20, open: 20, yaw: 1260, lean: -6, roll: 10, head: 0}
+    - {t: 58, od: 6, arm: 100, arm2: 150, open: 0, yaw: 1400, lean: 10, roll: -4, up: 0, ease: in}
+    - {t: 66, od: 6, arm: 104, arm2: 160, yaw: 1470, lean: 8, open: 0, roll: -4}
+    - {t: 70, od: 6, arms: 156, open: 40, yaw: 1440, lean: -6, roll: 12, tall: 1.06, head: -10}
+  shots:
+    - {t: 7, end: 12, pos: [-0.34, 0.9, 0.3], curve: -0.9}
+    - {t: 12, end: 18, from: target, to: body, curve: -1.4, arc: 0.5}
+  fx:
+    # 1: wachlarz wiruje jak śmigło, tnie i wraca do ręki
+    - {model: klasyka_wachlarz, tint: none, at: path, rot: [28, 0, 0], swing: -760, scale: 0.62, life: 6, fade: 0, nth: 1}
+    - {model: klasyka_wachlarz, tint: none, at: path, rot: [-28, 0, 0], swing: -900, scale: 0.62, life: 7, fade: 0, nth: 2}
+    - {model: swiatlo_blysk, tint: none, at: target, pos: [0, 1.1, -0.3], face: true, scale: [0.6, 1.7], start: 11, life: 4, fade: 3}
+    - {model: wspolne_ciecie, tint: second, at: target, pos: [0, 1.15, -0.4], rot: [0, 0, 24], face: true, scale: [0.6, 1.9], start: 11, life: 6, fade: 4}
+    - {model: swiatlo_iskra, tint: none, at: target, pos: [0, 1.1, 0], face: true, ring: [6, 0.2, 1.0], scale: [0.3, 0.12], start: 12, life: 8, fade: 4, rough: 0.6}
+    # 2: za wachlarzem ciągnie się czerwono-złota wstęga, jak u gimnastyczki
+    - {model: klasyka_wstega, tint: none, od: 2, at: line, every: 1, sized: false, rot: [0, 0, 60], scale: [0.36, 0.36, 1], life: 9, fade: 5}
+    - {model: swiatlo_blysk, tint: none, od: 2, at: self, pos: [-0.3, 1.1, 0.2], face: true, scale: [0.2, 1.0], start: 16, life: 4, fade: 3}
+    # 3: spódnica rozkłada się w koło z promieni i kręci się razem z nią
+    - {model: klasyka_promienie, tint: none, od: 3, at: self, pos: [0, 0.42, 0], rot: [0, 90, 0], swing: 380, ease: linear, scale: [0.2, 0.72], start: 20, life: 5, fade: 0}
+    - {model: klasyka_promienie, tint: none, od: 3, at: self, pos: [0, 0.42, 0], rot: [0, 90, 20], swing: 300, ease: out, scale: [0.72, 1.02], start: 25, life: 7, fade: 4}
+    - {model: swiatlo_iskra, tint: none, od: 3, at: target, pos: [0, 1.0, 0], ring: [8, 0.2, 1.2], hop: 0.5, face: true, around: true, scale: [0.36, 0.14], start: 23, life: 9, fade: 4, rough: 0.6, hit: 1, lod: medium}
+    - {model: swiatlo_blysk, tint: none, od: 3, at: target, pos: [0, 1.1, -0.35], face: true, scale: [0.6, 2.1], start: 23, life: 4, fade: 3, hit: 1}
+    # 4: na ziemi układa się słońce z czerwonych i złotych płytek
+    - {model: klasyka_mozaika, tint: none, od: 4, at: target, pos: [0, 0.05, 0], spin: 150, ease: out, scale: [0.4, 2.3], start: 22, life: 16, fade: 5, hit: 1}
+    - {model: swiatlo_slup, tint: none, od: 4, at: target, pos: [0, 0, 0], face: upright, scale: [[1.0, 0.5, 1], [0.3, 1.8, 1]], start: 23, life: 8, fade: 5, hit: 1}
+    # 5: za wrogami otwiera się wachlarz wielki jak wschodzące słońce i klepie ich z całej siły
+    - {model: klasyka_polslonce, tint: none, od: 5, at: target, pos: [0, 0.4, 0.62], rot: [90, 0, 0], pivot: [0, -1.31, 0], ease: back, scale: [[1.0, 0.5, 0.05], [1.12, 1.12, 1.12]], start: 30, life: 7, fade: 0, hit: 2}
+    - {model: klasyka_polslonce, tint: none, od: 5, at: target, pos: [0, 0.4, 0.62], rot: [90, 0, 0], pivot: [0, -1.31, 0], swing: 88, rise: -0.15, ease: swing, scale: 1.12, start: 37, life: 6, fade: 0, hit: 2}
+    - {model: klasyka_polslonce, tint: none, od: 5, at: target, pos: [0, 0.25, 0.62], rot: [90, 0, 88], pivot: [0, -1.31, 0], scale: [1.12, 1.16], start: 43, life: 7, fade: 5, hit: 2}
+    - {model: shock, tint: main, od: 5, at: target, pos: [0, 0.12, -0.2], scale: [0.8, 3.3], start: 42, life: 8, fade: 6, hit: 2}
+    - {model: swiatlo_blysk, tint: none, od: 5, at: target, pos: [0, 1.0, -0.5], face: true, scale: [0.8, 3.0], start: 42, life: 5, fade: 4, hit: 2}
+    - {model: cloud, tint: main, od: 5, at: target, pos: [0, 0.3, -0.2], face: true, around: true, ring: [8, 0.8, 1.8], scale: [0.4, 0.8], start: 42, life: 10, fade: 7, rough: 0.5, hit: 2, lod: medium}
+    # 6: słońce wschodzi całe, puszcza oko i szerokim promieniem przejeżdża po wrogach od lewej do prawej
+    - {model: klasyka_mozaika, tint: none, od: 6, at: target, pos: [0, 0.07, 0], spin: 120, ease: out, scale: [0.6, 3.3], start: 47, life: 27, fade: 6, hit: 3}
+    - {model: klasyka_promienie, tint: none, od: 6, at: target, pos: [0, -1.2, 1.05], rise: 4.3, swing: 120, ease: back, scale: [0.3, 0.84], start: 46, life: 9, fade: 0, hit: 3}
+    - {model: klasyka_slonce, tint: none, od: 6, at: target, pos: [0, -1.2, 1.0], rise: 4.3, ease: back, scale: [0.4, 0.84], start: 46, life: 9, fade: 0, hit: 3}
+    - {model: klasyka_slonce_mruga, tint: none, od: 6, at: target, pos: [0, 3.1, 1.0], flap: [7, 6], scale: 0.84, start: 55, life: 19, fade: 4, hit: 3}
+    - {model: klasyka_promienie, tint: none, od: 6, at: target, pos: [0, 3.1, 1.05], rot: [0, 0, 120], swing: 260, ease: linear, scale: [0.84, 0.94], start: 55, life: 19, fade: 4, hit: 3}
+    - {model: klasyka_wiazka, tint: none, od: 6, at: target, pos: [0, 2.7, 0.85], rot: [206, -44, 0], pivot: [0, 0, 0.5], ease: out, scale: [[0.1, 0.1, 0.2], [0.8, 0.8, 1.7]], start: 55, life: 2, fade: 0, hit: 3}
+    - {model: klasyka_wiazka, tint: none, od: 6, at: target, pos: [0, 2.7, 0.85], rot: [206, -44, 0], pivot: [0, 0, 0.5], spin: -52, ease: linear, scale: [[0.8, 0.8, 1.7], [0.95, 0.95, 1.7]], start: 57, life: 10, fade: 3, hit: 3}
+    - {model: swiatlo_blysk, tint: none, od: 6, at: target, pos: [-0.72, 0.7, -0.4], face: true, scale: [0.6, 2.4], start: 56, life: 5, fade: 3, hit: 3, repeat: {times: 3, step: [0.72, 0, 0], start: 4, hit: 1}}
+    - {model: shock, tint: second, od: 6, at: target, pos: [-0.72, 0.14, -0.2], scale: [0.4, 2.2], start: 56, life: 8, fade: 6, hit: 3, repeat: {times: 3, step: [0.72, 0, 0], start: 4, hit: 1}}
+    - {model: swiatlo_iskra, tint: none, od: 6, at: target, pos: [0, 0.6, -0.1], face: true, around: true, ring: [8, 0.5, 1.7], hop: 1.2, scale: [0.4, 0.14], start: 64, life: 11, fade: 4, rough: 0.7, hit: 5, lod: medium}
+  struck:
+    - {model: swiatlo_blysk, tint: none, at: origin, face: true, scale: [0.5, 1.4], life: 4, fade: 2}
+    - {model: swiatlo_iskra, tint: none, at: origin, face: true, ring: [3, 0.2, 0.8], scale: [0.4, 0.16], life: 6, fade: 3, rough: 0.6, lod: medium}
+  sounds:
+    - {play: kompan.dzwoneczki, t: 1, volume: 0.7, pitch: 1.3}
+    - {play: kompan.wachlarz, t: 7}
+    - {play: solaris.trafienie, t: 12, at: target}
+    - {play: solaris.wachlarz, t: 23, od: 3, at: target}
+    - {play: kompan.wachlarz, t: 32, od: 5, at: target, pitch: 0.6}
+    - {play: solaris.uderzenie, t: 43, od: 5, at: target}
+    - {play: solaris.slonce, t: 48, od: 6, at: target, volume: 0.8}
+    - {play: solaris.promien, t: 57, od: 6, at: target}
+    - {play: solaris.rozblysk, t: 63, od: 6, at: target}
+  basic:
+    - {model: klasyka_wachlarz, tint: none, at: path, swing: -400, scale: 0.36, life: 4}
+    - {model: swiatlo_iskra, tint: none, at: wake, every: 2, face: true, scale: [0.24, 0.1], life: 5, fade: 3, lod: medium}
+    - {model: swiatlo_blysk, tint: none, at: origin, face: true, scale: [0.3, 1.0], life: 4, fade: 2}
+9: # Władca Gromu
+  # Stary król we wściekłości: ryczy, w brodzie strzelają mu iskry, a niebo robi to samo, co jego młot. Zawsze bije swoim jednym młotem.
+  name: Gniew Nieba
+  look: {1: wali młotem w ziemię i ściąga za nim piorun, 3: kręci się z młotem i kosi wszystkich wokół, 5: tupie ze złości i z każdym ciosem spada większy piorun, 6: zbija całą burzę w jedną kulę i wbija ją w wrogów}
+  color: 0x69CAFF
+  second: 0xFFD65A
+  radius: 2.9
+  hits: [{t: 11, weight: 3}, {t: 15, weight: 2}, {t: 26, weight: 3, od: 3}, {t: 39, weight: 2, od: 5}, {t: 43, weight: 2, od: 5}, {t: 47, weight: 3, od: 5}, {t: 64, weight: 7, od: 6}]
+  end: {1: 29, 3: 41, 5: 59, 6: 76}
+  pivot: 0.13
+  body:
+    # ryczy z rozłożonymi rękami, skacze i całym ciężarem kładzie młot przed wrogiem; dopiero wtedy odpowiada niebo
+    - {t: 3, arms: 46, open: 52, head: -30, lean: -12, tall: 1.12, shake: 0.6}
+    - {t: 7, way: 0.66, arms: 176, open: 0, head: 0, lean: -20, tall: 1.06, up: 0.95, shake: 0}
+    - {t: 11, way: 1, arms: 28, lean: 36, head: 8, tall: 0.8, up: 0, ease: in}
+    - {t: 15, arms: 26, lean: 26, head: -26, tall: 0.88, shake: 0.4}
+    - {t: 19, arms: 16, lean: 6, head: 0, tall: 1, shake: 0, way: 1, open: 0, yaw: 0}
+    - {t: 23, do: 2, way: 0.5, arms: 8, lean: 0}
+    # 3: łapie młot oburącz, wyciąga go daleko od siebie i robi dwa pełne obroty
+    - {t: 21, od: 3, arms: 74, open: 30, yaw: -64, lean: 10, tall: 0.92}
+    - {t: 25, od: 3, arms: 88, open: 84, yaw: 300, lean: -4, tall: 1.02, up: 0.1, ease: in}
+    - {t: 29, od: 3, arms: 90, open: 88, yaw: 690, lean: -6, up: 0.14, ease: linear}
+    - {t: 32, od: 3, arms: 56, open: 20, yaw: 720, lean: 14, tall: 0.94, up: 0, way: 1, side: 0, head: 0, shake: 0}
+    - {t: 35, od: 3, do: 4, way: 0.5, arms: 16, open: 0, lean: 0, tall: 1}
+    # 5: odskakuje i trzy razy wali młotem ze złości, za każdym razem mocniej
+    - {t: 34, od: 5, way: 0.28, side: 0.45, arms: 60, open: 40, lean: -8, head: -28, tall: 1.08, up: 0.25, shake: 0.6}
+    - {t: 37, od: 5, arms: 172, open: 0, lean: -12, head: 0, up: 0.1, shake: 0}
+    - {t: 39, od: 5, arms: 40, lean: 24, tall: 0.88, up: 0, ease: in}
+    - {t: 41, od: 5, arms: 172, lean: -14, tall: 1.06, up: 0.14}
+    - {t: 43, od: 5, arms: 36, lean: 28, tall: 0.85, up: 0, ease: in}
+    - {t: 45, od: 5, arms: 182, lean: -20, tall: 1.12, up: 0.4}
+    - {t: 47, od: 5, way: 0.32, side: 0.4, arms: 26, yaw: 720, lean: 36, tall: 0.78, up: 0, head: 0, shake: 0, ease: in}
+    # 6: unosi młot, burza wchodzi w niego, a on przeskakuje wrogów, obraca się i spada z nią twarzą do gracza
+    - {t: 52, od: 6, arms: 180, lean: -10, head: -26, tall: 1.14, shake: 0.5}
+    - {t: 56, od: 6, way: 0.34, side: 0.35, arms: 184, yaw: 720, lean: -14, head: -30, tall: 1.18, up: 0, shake: 1, fwd: 0}
+    - {t: 60, od: 6, way: 1, fwd: 1.15, side: 0, arms: 198, yaw: 900, lean: -26, head: 6, tall: 1.06, up: 1.0, shake: 0, ease: out}
+    - {t: 64, od: 6, fwd: 0.95, arms: 26, lean: 40, head: 4, tall: 0.76, up: 0, ease: in}
+    - {t: 69, od: 6, fwd: 0.95, arms: 24, yaw: 900, lean: 30, head: -16, tall: 0.88, shake: 0.3, way: 1}
+    - {t: 73, od: 6, way: 0.4, fwd: 0, arms: 14, yaw: 1080, lean: 6, head: 0, tall: 1, up: 0.5, shake: 0}
+  fx:
+    # 1: młot kruszy ziemię, nad wrogiem puchnie chmura i wypada z niej piorun ciężki jak kowadło
+    - {model: ground, at: target, pos: [0, 0.08, 0], ring: [6, 0.3, 0.75], hop: 0.7, tumble: 170, scale: [0.22, 0.16], start: 11, life: 9, fade: 0, rough: 0.6}
+    - {model: shock, tint: main, at: target, pos: [0, 0.1, 0], scale: [0.4, 1.9], start: 10, life: 8, fade: 6}
+    - {model: klasyka_burza, tint: none, at: target, pos: [0, 4.5, 0.1], ease: back, scale: [0.08, 0.4], start: 5, life: 16, fade: 4}
+    - {model: klasyka_gniew, tint: none, at: target, pos: [0.06, 4.2, 0.12], pivot: [0, -1.5, 0], rise: -4.2, ease: linear, scale: 0.42, start: 12, life: 3, fade: 0, hit: 1}
+    - {model: klasyka_gniew, tint: none, at: target, pos: [0.06, 0, 0.12], pivot: [0, -1.5, 0], flap: [2, 4], scale: 0.42, start: 15, life: 7, fade: 3, hit: 1}
+    - {model: piorun_blysk, tint: none, at: target, pos: [0, 0.9, -0.3], face: true, scale: [0.5, 1.6], start: 14, life: 5, fade: 3, hit: 1}
+    - {model: piorun_iskra, tint: none, at: target, pos: [0, 0.6, 0], face: true, around: true, ring: [5, 0.2, 0.9], hop: 0.5, scale: [0.3, 0.16], start: 15, life: 9, fade: 3, rough: 0.7, hit: 1}
+    # 2: w brodzie strzelają mu iskry, a po ziemi rozchodzi się krąg piorunów
+    - {model: piorun_iskra, tint: none, od: 2, at: self, pos: [0, 0.56, 0.22], face: true, ring: [2, 0.12, 0.34], scale: [0.26, 0.12], start: 1, life: 5, fade: 2, repeat: {times: 3, start: 3, turn: 70}}
+    - {model: piorun_krag, tint: none, od: 2, at: target, pos: [0, 0.14, 0], spin: 60, scale: [0.4, 2.0], start: 14, life: 9, fade: 6, hit: 1}
+    # 3: młot zostawia wokół niego koło z piorunów
+    - {model: piorun_smuga, tint: none, od: 3, at: self, pos: [0, 0.44, 0], spin: 700, ease: linear, scale: [1.5, 1.9], start: 22, life: 8, fade: 1, repeat: {times: 2, turn: 180}}
+    - {model: piorun_krag, tint: none, od: 3, at: self, pos: [0, 0.4, 0], spin: 90, scale: [0.8, 2.3], start: 25, life: 8, fade: 6}
+    - {model: piorun_blysk, tint: none, od: 3, at: target, pos: [0, 1.2, -0.35], face: true, scale: [0.6, 1.9], start: 25, life: 5, fade: 3, hit: 2}
+    # 4: gniew wypala się w ziemi, a z rys wyskakują mniejsze pioruny
+    - {model: klasyka_gniew_ziemi, tint: none, od: 4, at: target, pos: [0, 0.06, 0], ease: out, scale: [0.4, 2.2], start: 25, life: 16, fade: 6, hit: 2}
+    - {model: klasyka_gniew, tint: none, od: 4, at: target, pos: [0, 0, 0], pivot: [0, -1.5, 0], rot: [0, -24, 0], ring: [5, 0.5, 0.6, 36], ease: heave, scale: [[0.05, 0.03, 0.05], [0.2, 0.22, 0.2]], start: 25, life: 11, fade: 0, rough: 0.4, hit: 2}
+    # 5: trzy pioruny kroczą ku wrogom, każdy większy od poprzedniego
+    - {model: klasyka_burza, tint: none, od: 5, do: 5, at: target, pos: [-0.4, 5.0, 0], ease: back, scale: [0.1, 0.62], start: 32, life: 24, fade: 5, hit: 3}
+    - {model: klasyka_gniew, tint: none, od: 5, at: target, pos: [-0.86, 4.6, -0.5], pivot: [0, -1.5, 0], rise: -4.6, ease: linear, scale: 0.36, start: 36, life: 3, fade: 0, hit: 3}
+    - {model: klasyka_gniew, tint: none, od: 5, at: target, pos: [-0.86, 0, -0.5], pivot: [0, -1.5, 0], flap: [2, 4], scale: 0.36, start: 39, life: 7, fade: 3, hit: 3}
+    - {model: klasyka_gniew, tint: none, od: 5, at: target, pos: [-0.45, 4.6, -0.2], pivot: [0, -1.5, 0], rise: -4.6, ease: linear, scale: 0.45, start: 40, life: 3, fade: 0, hit: 4}
+    - {model: klasyka_gniew, tint: none, od: 5, at: target, pos: [-0.45, 0, -0.2], pivot: [0, -1.5, 0], flap: [2, 4], scale: 0.45, start: 43, life: 7, fade: 3, hit: 4}
+    - {model: klasyka_gniew, tint: none, od: 5, at: target, pos: [0.02, 4.6, 0.12], pivot: [0, -1.5, 0], rise: -4.6, ease: linear, scale: 0.58, start: 44, life: 3, fade: 0, hit: 5}
+    - {model: klasyka_gniew, tint: none, od: 5, at: target, pos: [0.02, 0, 0.12], pivot: [0, -1.5, 0], flap: [2, 4], scale: 0.58, start: 47, life: 9, fade: 4, hit: 5}
+    - {model: piorun_blysk, tint: none, od: 5, at: target, pos: [-0.86, 0.8, -0.66], face: true, scale: [0.5, 1.4], start: 38, life: 4, fade: 3, hit: 3, repeat: {times: 3, step: [0.43, 0.1, 0.2], start: 4, hit: 1, scale: 1.4}}
+    - {model: klasyka_gniew_ziemi, tint: none, od: 5, at: target, pos: [-0.86, 0.05, -0.5], ease: out, scale: [0.3, 1.1], start: 38, life: 14, fade: 6, hit: 3, repeat: {times: 3, step: [0.43, 0.02, 0.3], start: 4, hit: 1, scale: 1.4, turn: 40}}
+    # 6: chmury zwijają się nad wrogami w jedną kulę, a on wbija ją młotem w ziemię
+    - {model: klasyka_burza, tint: none, od: 6, at: target, pos: [0, 4.4, 0.1], ring: [5, 0.9, 1.05], spin: 60, ease: out, scale: [0.08, 0.34], start: 46, life: 6, fade: 0, hit: 6}
+    - {model: klasyka_burza, tint: none, od: 6, at: target, pos: [0, 4.4, 0.1], ring: [5, 1.05, 0.1, 60], spin: 420, rise: -1.4, ease: in, scale: [0.34, 0.1], start: 52, life: 7, fade: 0, hit: 6}
+    - {model: piorun_deszcz, tint: none, od: 6, at: target, pos: [0, 2.2, -0.2], face: upright, scale: [1.6, 1.6], start: 48, life: 12, fade: 4, hit: 6, lod: medium}
+    - {model: klasyka_kula_gromu, tint: none, od: 6, at: target, pos: [0, 2.9, 0], spin: 260, ease: out, scale: [0.05, 0.46], start: 51, life: 8, fade: 0, hit: 6}
+    - {model: piorun_oplot, tint: none, od: 6, at: target, pos: [0, 2.9, -0.3], face: true, swing: 120, scale: [0.3, 1.05], start: 52, life: 8, fade: 1, hit: 6}
+    - {model: klasyka_kula_gromu, tint: none, od: 6, at: target, pos: [0, 2.9, 0], spin: 60, rise: -2.3, ease: in, scale: [[0.46, 0.46, 0.46], [0.6, 0.4, 0.6]], start: 59, life: 5, fade: 0, hit: 6}
+    - {model: piorun_blysk, tint: none, od: 6, at: target, pos: [0, 1.6, -0.6], face: true, scale: [1.0, 4.0], start: 64, life: 5, fade: 3, hit: 6}
+    - {model: klasyka_gniew, tint: none, od: 6, at: target, pos: [0, 0.3, 0], pivot: [0, 1.5, 0], rot: [0, 122, 0], ring: [8, 0.12, 0.4], ease: heave, scale: [[0.1, 0.06, 0.1], [0.46, 0.46, 0.46]], start: 64, life: 12, fade: 3, rough: 0.35, hit: 6}
+    - {model: klasyka_gniew_ziemi, tint: none, od: 6, at: target, pos: [0, 0.1, 0], ease: out, scale: [0.8, 3.4], start: 63, life: 13, fade: 5, hit: 6}
+    - {model: piorun_krag, tint: none, od: 6, at: target, pos: [0, 0.3, 0], spin: 90, ease: out, scale: [0.6, 3.6], start: 64, life: 9, fade: 6, hit: 6}
+    - {model: ground, at: target, od: 6, pos: [0, 0.1, 0], ring: [8, 0.6, 1.5], hop: 1.7, tumble: 300, scale: [0.32, 0.22], start: 64, life: 12, fade: 0, rough: 0.6, hit: 6, lod: medium}
+  struck:
+    - {model: piorun_blysk, tint: none, at: origin, face: true, scale: [0.5, 1.4], life: 4, fade: 2}
+    - {model: piorun_iskra, tint: none, at: origin, face: true, ring: [3, 0.2, 0.7], swing: 60, scale: [0.4, 0.2], life: 6, fade: 3, rough: 0.6, lod: medium}
+  sounds:
+    - {play: kompan.gniew_wladcy, t: 1}
+    - {play: terron.uderzenie, t: 11, at: target, pitch: 1.1}
+    - {play: kompan.grzmot_krotki, t: 15, at: target}
+    - {play: raigen.skok, t: 25, od: 3}
+    - {play: raigen.uderzenie, t: 39, od: 5, at: target, pitch: 1.2}
+    - {play: raigen.uderzenie, t: 43, od: 5, at: target, pitch: 1}
+    - {play: raigen.uderzenie, t: 47, od: 5, at: target, pitch: 0.8}
+    - {play: raigen.zbiera, t: 52, od: 6, at: target}
+    - {play: raigen.niebo, t: 64, od: 6, at: target}
+  basic:
+    - {model: piorun_iskra, tint: none, at: path, face: true, swing: 180, scale: 0.4, life: 4}
+    - {model: piorun_blysk, tint: none, at: origin, face: true, scale: [0.3, 1.0], life: 4, fade: 2}
+10: # Szafirowy Feniks
+  # Dumny i szybki. Składa skrzydła, spada na wroga w błękitnym ogniu i zawraca, a na końcu sam spala się i odradza.
+  name: Szafirowe Odrodzenie
+  look: {1: nurkuje w błękitnym ogniu, 3: zawraca i przelatuje przez drugiego wroga, 5: spada z góry jak kometa, 6: spala się i odradza nad wrogami}
+  color: 0x2FA4FF
+  second: 0xFFD76A
+  radius: 3.2
+  hits: [{t: 12, weight: 3}, {t: 24, weight: 3, od: 3, next: true}, {t: 40, weight: 4, od: 5}, {t: 54, weight: 5, od: 6}]
+  end: {1: 26, 3: 38, 5: 54, 6: 72}
+  body:
+    # wzbija się, składa skrzydła i nurkuje
+    - {t: 4, up: 0.9, fwd: -0.3, lean: -34, wings: 40}
+    - {t: 7, up: 1.0, fwd: -0.2, lean: 30, wings: 62, flap: 0.2, way: 0.12}
+    - {t: 12, way: 1, up: 0, fwd: 0.35, lean: 24, wings: 14, flap: 0, ease: in}
+    - {t: 15, up: 0.7, fwd: 1.6, lean: -22, wings: -10, flap: 1, side: 0, yaw: 0, roll: 0, ease: out}
+    # 3: zakręca za wrogami i wraca przez drugiego
+    - {t: 19, od: 3, up: 1.1, fwd: 0.9, side: 1.0, yaw: 150, roll: 40, lean: 10, wings: 24}
+    - {t: 24, od: 3, up: 0, fwd: 0, side: 0, yaw: 330, roll: 0, lean: 22, wings: 40, flap: 0, ease: in}
+    - {t: 28, od: 3, up: 0.6, fwd: -0.9, yaw: 360, lean: -18, wings: 0, flap: 1, ease: out}
+    # 5: wznosi się prosto w górę i spada
+    - {t: 34, od: 5, up: 3.0, fwd: 0, lean: -64, wings: -34, flap: 1}
+    - {t: 36, od: 5, up: 3.1, lean: 60, wings: 70, flap: 0}
+    - {t: 40, od: 5, up: 0.05, lean: 70, wings: 78, ease: in}
+    - {t: 43, od: 5, up: 0.1, lean: 10, wings: 20, size: 1}
+    # 6: znika w popiele i wyrasta z ognia
+    - {t: 45, od: 6, size: 0.05, up: 0, lean: 0}
+    - {t: 51, od: 6, size: 0.05, up: 0.2, wings: 60}
+    - {t: 54, od: 6, size: 1.25, up: 1.0, lean: -30, wings: -24, flap: 0, ease: back}
+    - {t: 60, od: 6, size: 1.1, up: 1.2, lean: -14, wings: 6, flap: 1}
+  fx:
+    - {model: klasyka_ptak, tint: none, at: self, pos: [0, 0.5, 0.1], rot: [0, -18, 0], scale: [0.7, 1.75], start: 6, life: 9, fade: 3}
+    - {model: klasyka_plomien, tint: none, at: trail, every: 1, pos: [0, 0.35, 0], face: true, scale: [0.6, 0.16], start: 6, life: 7, fade: 5}
+    - {model: klasyka_piorko, tint: none, od: 2, at: trail, every: 2, pos: [0, 0.5, 0], rot: [30, 0, 20], rise: -0.6, tumble: 160, scale: [0.42, 0.3], start: 7, life: 14, fade: 6, lod: medium}
+    - {model: klasyka_odrodzenie, tint: none, at: target, pos: [0, 0.9, 0], rot: [0, 90, 0], face: true, scale: [0.275, 0.962], start: 11, life: 5, fade: 4}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.45, 1.7], start: 11, life: 7, fade: 5}
+    # 3: drugi przelot
+    - {model: klasyka_ptak, tint: none, od: 3, at: self, pos: [0, 0.5, 0.1], rot: [0, -18, 0], scale: [1.2, 1.9], start: 19, life: 9, fade: 3}
+    - {model: klasyka_plomien, tint: none, od: 3, at: trail, every: 1, pos: [0, 0.35, 0], face: true, scale: [0.6, 0.16], start: 18, life: 7, fade: 5}
+    - {model: klasyka_odrodzenie, tint: none, od: 3, at: target, pos: [0, 0.9, 0], rot: [0, 90, 0], face: true, scale: [0.275, 1.03], start: 23, life: 5, fade: 4, hit: 1}
+    - {model: ring, tint: second, od: 3, at: target, pos: [0, 0.07, 0], scale: [0.45, 1.75], start: 23, life: 7, fade: 5, hit: 1}
+    # 4: po przelocie zostaje błękitny ogień
+    - {model: klasyka_plomien, tint: none, od: 4, at: target, face: upright, around: true, ring: [6, 0.55], scale: [[0.206, 0.0688, 0.688], [0.289, 0.426, 0.688]], start: 24, life: 14, fade: 6, rough: 0.5, hit: 1}
+    # 5: kometa
+    - {model: klasyka_ptak, tint: none, od: 5, at: self, pos: [0, 0.5, 0], rot: [0, -80, 0], scale: [0.8, 2.0], start: 36, life: 5, fade: 1}
+    - {model: klasyka_plomien, tint: none, od: 5, at: trail, every: 1, pos: [0, 0.4, 0], face: true, scale: [0.9, 0.3], start: 36, life: 8, fade: 6}
+    - {model: klasyka_odrodzenie, tint: none, od: 5, at: target, pos: [0, 0.08, 0], scale: [0.344, 1.65], spin: 40, start: 39, life: 10, fade: 6, hit: 2}
+    - {model: ring, tint: core, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.481, 1.99], start: 39, life: 8, fade: 6, hit: 2}
+    - {model: klasyka_plomien, tint: none, od: 5, at: target, face: upright, around: true, ring: [8, 0.344, 0.825], scale: [[0.275, 0.138, 0.688], [0.316, 0.619, 0.688]], start: 40, life: 10, fade: 5, rough: 0.5, hit: 2}
+    # 6: żar, z którego się odradza
+    - {model: klasyka_odrodzenie, tint: none, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.962, 0.275], spin: -160, ease: in, start: 45, life: 8, fade: 1, hit: 3}
+    - {model: klasyka_plomien, tint: none, od: 6, at: self, face: upright, scale: [[0.5, 0.2, 1], [1.3, 1.9, 1]], start: 46, life: 9, fade: 2}
+    - {model: klasyka_ptak, tint: none, od: 6, at: self, pos: [0, 0.55, 0.05], rot: [0, 72, 0], scale: [0.6, 3.0], ease: back, start: 53, life: 12, fade: 6}
+    - {model: klasyka_odrodzenie, tint: none, od: 6, at: target, pos: [0, 1.2, 0], rot: [0, 90, 0], face: true, scale: [0.55, 2.2], spin: 30, start: 53, life: 7, fade: 5, hit: 3}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.55, 2.48], start: 53, life: 9, fade: 7, hit: 3}
+    - {model: klasyka_piorko, tint: none, od: 6, at: target, pos: [0, 0.8, 0], ring: [9, 0.275, 1.24], hop: 2.0, tumble: 220, scale: [0.275, 0.193], start: 54, life: 16, fade: 6, rough: 0.5, hit: 3}
+  struck:
+    - {model: wspolne_cios, tint: core, at: origin, face: true, scale: [0.5, 1.4], life: 3, fade: 2}
+    - {model: klasyka_piorko, tint: none, od: 2, at: origin, ring: [4, 0.2, 0.9], hop: 0.7, tumble: 200, scale: [0.34, 0.24], life: 10, fade: 4, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.orzel_krzyk, t: 1, volume: 0.8, pitch: 1.15}
+    - {play: ignar.spadek, t: 6, volume: 0.6}
+    - {play: ignar.wybuch_maly, t: 12, at: target}
+    - {play: ignar.lot, t: 18, od: 3, volume: 0.7}
+    - {play: ignar.wybuch_maly, t: 24, od: 3, at: target, pitch: 1.15}
+    - {play: ignar.wzlot, t: 30, od: 5}
+    - {play: ignar.wybuch, t: 40, od: 5, at: target}
+    - {play: ignar.skrzydla, t: 51, od: 6}
+    - {play: kompan.orzel_krzyk, t: 53, od: 6, pitch: 0.85}
+    - {play: ignar.fala_ognia, t: 54, od: 6, at: target}
+  basic:
+    - {model: klasyka_piorko, tint: none, at: path, scale: 0.5, spin: 0, life: 4}
+    - {model: klasyka_plomien, tint: none, at: wake, every: 1, face: true, scale: [0.2, 0.06], life: 4, fade: 3, lod: medium}
+    - {model: klasyka_odrodzenie, tint: none, at: origin, rot: [0, 90, 0], face: true, scale: [0.2, 0.8], life: 4, fade: 3}
+11: # Smoczy Cesarz
+  # Cesarz nie biega za nikim. Staje dęba, rozkłada skrzydła i zieje, a na końcu jego ogień sam staje się smokiem.
+  name: Cesarski Ogień
+  look: {1: zionie kulą ognia, 3: posyła wachlarz trzech kul, 5: pali wrogów długim oddechem, 6: na koniec z nieba nurkuje ognisty smok}
+  color: 0xFF5A1C
+  second: 0xFFD24A
+  radius: 2.4
+  hits: [{t: 14, weight: 3}, {t: 19, weight: 2, od: 3}, {t: 24, weight: 2, od: 3}, {t: 36, weight: 2, od: 5}, {t: 40, weight: 2, od: 5}, {t: 44, weight: 2, od: 5}, {t: 58, weight: 6, od: 6}]
+  end: {1: 26, 3: 36, 5: 56, 6: 70}
+  body:
+    - {t: 6, fwd: -0.25, lean: -24, wings: 50, head: -18, up: 0.12, tall: 1.06}
+    - {t: 9, fwd: 0.18, lean: 14, wings: -10, head: 14, up: 0, tall: 0.96, turn: 0, ease: in}
+    - {t: 13, fwd: 0, lean: 0, wings: 14, head: 0, tall: 1}
+    # 3: jeszcze dwa razy, głową w lewo i w prawo
+    - {t: 14, od: 3, fwd: 0.14, lean: 10, turn: -20, wings: 0}
+    - {t: 17, od: 3, fwd: -0.08, lean: -10, turn: 16, wings: 34}
+    - {t: 19, od: 3, fwd: 0.14, lean: 10, turn: 20, wings: 0}
+    - {t: 23, od: 3, fwd: 0, lean: 0, turn: 0, wings: 14, head: 0, tall: 1}
+    # 5: nabiera powietrza i zieje
+    - {t: 29, od: 5, fwd: -0.35, lean: -28, wings: 64, head: -22, tall: 1.1, up: 0.15, shake: 0}
+    - {t: 32, od: 5, fwd: 0.2, lean: 8, wings: 22, head: 6, tall: 0.98, up: 0, shake: 0.4, ease: in}
+    - {t: 38, od: 5, turn: -10, shake: 0.5}
+    - {t: 44, od: 5, turn: 10, shake: 0.5}
+    - {t: 47, od: 5, turn: 0, shake: 0, fwd: 0, lean: 0, wings: 10, head: 0, tall: 1}
+    # 6: ryczy w niebo i woła ognistego smoka
+    - {t: 51, od: 6, lean: -34, wings: 72, head: -30, up: 0.2, shake: 0.6}
+    - {t: 57, od: 6, lean: -30, wings: 66, head: -26, up: 0.2, shake: 0.6}
+    - {t: 60, od: 6, lean: 6, wings: 0, head: 8, up: 0, shake: 0, ease: in}
+  shots:
+    - {t: 8, end: 14, pos: [0, 0.72, 0.6]}
+    - {t: 13, end: 19, od: 3, pos: [-0.1, 0.72, 0.6], aim: [-0.75, 0.6, 0], curve: -0.8}
+    - {t: 18, end: 24, od: 3, pos: [0.1, 0.72, 0.6], aim: [0.75, 0.6, 0], curve: 0.8}
+    - {t: 47, end: 58, od: 6, from: sky, pos: [-1.6, 8.5, -2.2], aim: [0, 0.7, 0], swirl: [1.5, 1.5], ease: in}
+  fx:
+    # wdech: iskry lecą do pyska
+    - {model: klasyka_wybuch, tint: none, at: self, pos: [0, 0.75, 0.62], face: true, scale: [0.08, 0.36], start: 3, life: 6, fade: 2, ease: in}
+    - {model: klasyka_korona, tint: none, od: 2, at: home, pos: [0, 0.03, 0], scale: [0.5, 1.5], spin: 40, start: 1, life: 14, fade: 6}
+    # wybuch kuli
+    - {model: klasyka_ognista_kula, tint: none, at: target, pos: [0, 0.8, 0], face: true, scale: [0.4, 1.05], start: 13, life: 6, fade: 5}
+    - {model: klasyka_wybuch, tint: none, at: target, pos: [0, 0.9, 0], face: true, scale: [0.5, 1.5], start: 13, life: 4, fade: 3}
+    - {model: ring, tint: second, at: target, pos: [0, 0.07, 0], scale: [0.5, 2.0], start: 13, life: 7, fade: 5}
+    - {model: feniks_slad, tint: none, od: 2, at: target, pos: [0, 0.04, 0], scale: [0.7, 1.3], start: 14, life: 18, fade: 9}
+    - {model: klasyka_ognista_kula, tint: none, od: 3, at: target, pos: [-0.75, 0.7, 0], face: true, scale: [0.3, 0.85], start: 18, life: 6, fade: 5, hit: 1}
+    - {model: klasyka_ognista_kula, tint: none, od: 3, at: target, pos: [0.75, 0.7, 0], face: true, scale: [0.3, 0.85], start: 23, life: 6, fade: 5, hit: 2}
+    - {model: feniks_plomien, tint: none, od: 4, at: target, face: upright, around: true, ring: [6, 0.85], scale: [[0.3, 0.1, 1], [0.42, 0.66, 1]], start: 24, life: 14, fade: 6, rough: 0.5}
+    # 5: płonąca ziemia pod oddechem
+    - {model: klasyka_wybuch, tint: none, od: 5, at: self, pos: [0, 0.72, 0.62], face: true, scale: [0.2, 0.7], spin: 60, start: 31, life: 14, fade: 3}
+    - {model: feniks_krag, tint: none, od: 5, at: target, pos: [0, 0.06, 0], scale: [0.5, 2.0], spin: 50, start: 33, life: 15, fade: 6, hit: 3}
+    - {model: klasyka_ognista_kula, tint: none, od: 5, at: target, pos: [0, 0.9, 0], face: true, scale: [0.6, 1.2], spin: 140, start: 33, life: 13, fade: 4, hit: 3}
+    # 6: pieczęć, a potem uderzenie smoka
+    - {model: klasyka_korona, tint: none, od: 6, at: target, pos: [0, 0.08, 0], scale: [0.4, 2.2], spin: 90, start: 47, life: 13, fade: 3, hit: 6}
+    - {model: klasyka_wybuch, tint: none, od: 6, at: target, pos: [0, 1.1, 0], face: true, scale: [0.8, 2.8], start: 57, life: 5, fade: 4, hit: 6}
+    - {model: feniks_kwiat, tint: none, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.6, 2.6], start: 57, life: 10, fade: 6, hit: 6}
+    - {model: feniks_slup, tint: none, od: 6, at: target, face: upright, scale: [[0.8, 0.4, 1], [1.5, 2.2, 1]], start: 57, life: 10, fade: 5, hit: 6}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.8, 3.4], start: 57, life: 8, fade: 6, hit: 6}
+    - {model: feniks_plomien, tint: none, od: 6, at: target, face: upright, around: true, ring: [9, 0.5, 1.3], scale: [[0.4, 0.2, 1], [0.5, 0.9, 1]], start: 58, life: 11, fade: 6, rough: 0.5, hit: 6, lod: medium}
+    # oddech
+    - {model: klasyka_dech, tint: none, od: 5, at: beam, ring: [3, 0], pos: [0, 0.7, 0.55], scale: [[0.25, 0.25, 1], [0.9, 0.9, 1]], start: 32, life: 6, fade: 0, ease: out}
+    - {model: klasyka_dech, tint: none, od: 5, at: beam, ring: [3, 0], pos: [0, 0.7, 0.55], aim: [-0.35, ~, 0], scale: [[0.95, 0.95, 1], [0.8, 0.8, 1]], start: 37, life: 5, fade: 0}
+    - {model: klasyka_dech, tint: none, od: 5, at: beam, ring: [3, 0], pos: [0, 0.7, 0.55], aim: [0.35, ~, 0], scale: [[0.9, 0.9, 1], [0.3, 0.3, 1]], start: 41, life: 5, fade: 3}
+    # to, co leci
+    - {model: klasyka_ognista_kula, tint: none, at: path, nth: 1, face: true, scale: 0.72, spin: 90, life: 6}
+    - {model: klasyka_ognista_kula, tint: none, at: wake, nth: 1, every: 1, face: true, scale: [0.5, 0.15], life: 5, fade: 4, od: 2}
+    - {model: klasyka_ognista_kula, tint: none, od: 3, at: path, nth: 2, face: true, scale: 0.6, spin: 90, life: 6}
+    - {model: klasyka_ognista_kula, tint: none, od: 3, at: wake, nth: 2, every: 1, face: true, scale: [0.42, 0.12], life: 5, fade: 4}
+    - {model: klasyka_ognista_kula, tint: none, od: 3, at: path, nth: 3, face: true, scale: 0.6, spin: 90, life: 6}
+    - {model: klasyka_ognista_kula, tint: none, od: 3, at: wake, nth: 3, every: 1, face: true, scale: [0.42, 0.12], life: 5, fade: 4}
+    - {model: klasyka_smok, tint: none, od: 6, at: path, nth: 4, scale: 1.3, life: 11}
+    - {model: klasyka_ognista_kula, tint: none, od: 6, at: wake, nth: 4, every: 1, face: true, scale: [0.7, 0.2], life: 8, fade: 4}
+  struck:
+    - {model: klasyka_wybuch, tint: none, at: origin, face: true, scale: [0.5, 1.3], life: 3, fade: 2}
+    - {model: feniks_plomien, tint: none, od: 2, at: target, face: upright, scale: [[0.4, 0.2, 1], [0.6, 0.9, 1]], life: 9, fade: 5, lod: medium}
+  sounds:
+    - {play: kompan.smok_ryk, t: 2, volume: 0.7}
+    - {play: ignar.wybuch_maly, t: 14, at: target}
+    - {play: ignar.wybuch_maly, t: 19, od: 3, at: target, pitch: 1.15}
+    - {play: ignar.wybuch_maly, t: 24, od: 3, at: target, pitch: 0.95}
+    - {play: draven.zianie, t: 31, od: 5}
+    - {play: ignar.fala_ognia, t: 36, od: 5, at: target, volume: 0.8}
+    - {play: ignar.wybuch_maly, t: 40, od: 5, at: target, volume: 0.7, pitch: 1.2}
+    - {play: ignar.wybuch_maly, t: 44, od: 5, at: target, volume: 0.7}
+    - {play: draven.ryk, t: 48, od: 6}
+    - {play: draven.rozbicie, t: 58, od: 6, at: target}
+  basic:
+    - {model: klasyka_ognista_kula, tint: none, at: path, face: true, scale: 0.36, spin: 60, life: 4}
+    - {model: klasyka_ognista_kula, tint: none, at: wake, every: 1, face: true, scale: [0.24, 0.08], life: 4, fade: 3, lod: medium}
+    - {model: klasyka_wybuch, tint: none, at: origin, face: true, scale: [0.3, 0.9], life: 4, fade: 3}
+12: # Królowa Gwiazd
+  # Nie podnosi głosu. Unosi się, obraca w tańcu i wskazuje palcem, a niebo robi resztę.
+  name: Korona z Gwiazd
+  look: {1: ściąga na wroga gwiazdę, 3: spadają trzy gwiazdy, 5: korona z gwiazd opada na wrogów, 6: spada w nią największa gwiazda}
+  color: 0xFF8AC4
+  second: 0xFFE08A
+  radius: 2.2
+  hits: [{t: 14, weight: 3}, {t: 20, weight: 2, od: 3}, {t: 26, weight: 2, od: 3}, {t: 40, weight: 4, od: 5}, {t: 56, weight: 6, od: 6}]
+  end: {1: 27, 3: 38, 5: 52, 6: 68}
+  body:
+    - {t: 5, up: 0.4, arm: 160, arm2: 30, lean: -8, yaw: 20}
+    - {t: 9, up: 0.45, arm: 172, yaw: 0}
+    - {t: 13, up: 0.35, arm: 78, lean: 8, yaw: 0, arm2: 30, open: 0, ease: in}
+    - {t: 19, od: 3, up: 0.6, yaw: 360, arm: 120, arm2: 120, open: 50}
+    - {t: 25, od: 3, up: 0.6, yaw: 720, arm: 100, arm2: 100, open: 60, lean: 8}
+    - {t: 32, od: 5, up: 0.85, yaw: 720, arms: 176, open: 24, lean: -10}
+    - {t: 36, od: 5, up: 0.9, arms: 178, open: 34}
+    - {t: 40, od: 5, up: 0.5, arms: 70, open: 40, lean: 12, ease: in}
+    - {t: 47, od: 6, up: 1.1, arm: 178, arm2: 20, open: 8, lean: -16}
+    - {t: 52, od: 6, up: 1.15, arm: 180}
+    - {t: 56, od: 6, up: 0.6, arm: 66, lean: 16, ease: in}
+  shots:
+    - {t: 6, end: 14, from: sky, pos: [-0.9, 5, -1.5]}
+    - {t: 12, end: 20, od: 3, from: sky, pos: [-1.6, 5, -0.6], aim: [-0.6, 0, 0.35]}
+    - {t: 18, end: 26, od: 3, from: sky, pos: [1.6, 5, -0.6], aim: [0.6, 0, 0.35]}
+    - {t: 45, end: 56, od: 6, from: sky, pos: [-2.4, 8, -2.6]}
+  fx:
+    - {model: klasyka_gwiazdka, tint: none, at: self, pos: [-0.3, 1.02, 0.18], face: true, scale: [0.06, 0.34], spin: 80, start: 2, life: 10, fade: 3}
+    - {model: gwiazda_pyl, tint: none, od: 2, at: self, pos: [0, 0.55, 0], face: true, scale: [0.7, 1.3], spin: 40, start: 2, life: 12, fade: 5}
+    - {model: klasyka_diadem, tint: none, od: 3, at: self, pos: [0, 0.02, 0], scale: [0.6, 1.5], spin: 180, start: 14, life: 14, fade: 4}
+    # gwiazda spada
+    - {model: gwiazda_blysk, tint: none, at: target, pos: [0, 0.8, 0], face: true, scale: [0.5, 1.4], start: 13, life: 5, fade: 4}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.9], start: 13, life: 8, fade: 6}
+    - {model: gwiazda_odprysk, tint: none, at: target, face: upright, scale: [0.6, 1.5], start: 13, life: 6, fade: 4}
+    - {model: gwiazda_blysk, tint: none, od: 3, at: target, pos: [-0.6, 0.6, 0.35], face: true, scale: [0.4, 1.1], start: 19, life: 5, fade: 4, hit: 1}
+    - {model: ring, tint: second, od: 3, at: target, pos: [-0.6, 0.08, 0.35], scale: [0.3, 1.4], start: 19, life: 8, fade: 6, hit: 1}
+    - {model: gwiazda_blysk, tint: none, od: 3, at: target, pos: [0.6, 0.6, 0.35], face: true, scale: [0.4, 1.1], start: 25, life: 5, fade: 4, hit: 2}
+    - {model: ring, tint: second, od: 3, at: target, pos: [0.6, 0.08, 0.35], scale: [0.3, 1.4], start: 25, life: 8, fade: 6, hit: 2}
+    # 4: gwiazdy zostają na ziemi i świecą
+    - {model: klasyka_gwiazdka, tint: none, od: 4, at: target, pos: [0, 0.25, -0.5], face: true, scale: [0.1, 0.34], spin: 60, start: 15, life: 24, fade: 4}
+    - {model: klasyka_gwiazdka, tint: none, od: 4, at: target, pos: [-0.6, 0.25, 0.35], face: true, scale: [0.1, 0.34], spin: 60, start: 21, life: 18, fade: 4, hit: 1}
+    - {model: klasyka_gwiazdka, tint: none, od: 4, at: target, pos: [0.6, 0.25, 0.35], face: true, scale: [0.1, 0.34], spin: 60, start: 27, life: 12, fade: 4, hit: 2}
+    # 5: korona z gwiazd opada na wrogów i staje wokół nich
+    - {model: klasyka_korona_gwiazd, tint: none, od: 5, at: target, pos: [0, 5.4, 0], rise: -5.4, scale: [[0.5, 0.36, 0.5], [1.06, 0.74, 1.06]], spin: 216, ease: in, start: 29, life: 11, fade: 0, hit: 3}
+    - {model: klasyka_korona_gwiazd, tint: none, od: 5, do: 5, at: target, scale: [1.06, 0.74, 1.06], start: 40, life: 12, fade: 5, hit: 3}
+    - {model: klasyka_gwiazdka, tint: none, od: 5, do: 5, at: target, pos: [0, 1.85, 0], face: true, around: true, ring: [5, 0.92], scale: [0.1, 0.3], ease: back, start: 40, life: 12, fade: 4, hit: 3}
+    - {model: klasyka_diadem, tint: none, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.4, 0.94], spin: 72, start: 38, life: 14, fade: 5, hit: 3}
+    - {model: pillar, tint: main, od: 5, at: target, ring: [5, 0.92], scale: [[0.14, 0.4, 0.14], [0.05, 2.2, 0.05]], start: 39, life: 9, fade: 5, hit: 3}
+    - {model: gwiazda_wybuch, tint: none, od: 5, at: target, pos: [0, 1.0, 0], face: true, scale: [0.7, 2.0], start: 39, life: 5, fade: 4, hit: 3}
+    # 6: w koronę spada jej największa gwiazda i rozpryskuje się na pięć ramion
+    - {model: klasyka_korona_gwiazd, tint: none, od: 6, at: target, scale: [1.06, 0.74, 1.06], start: 40, life: 20, fade: 4, hit: 3}
+    - {model: klasyka_gwiazdka, tint: none, od: 6, at: target, pos: [0, 1.85, 0], face: true, around: true, ring: [5, 0.92], scale: [0.1, 0.34], ease: back, start: 40, life: 17, fade: 2, hit: 3}
+    - {model: klasyka_gwiazdka, tint: none, od: 6, at: self, pos: [-0.3, 1.1, 0.1], face: true, scale: [0.1, 0.6], spin: 200, start: 42, life: 13, fade: 3}
+    - {model: klasyka_diadem, tint: none, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.3, 0.94], spin: 144, start: 45, life: 11, fade: 2, hit: 4}
+    - {model: gwiazda_wybuch, tint: none, od: 6, at: target, pos: [0, 1.2, 0], face: true, scale: [1.0, 3.4], start: 55, life: 6, fade: 5, hit: 4}
+    - {model: gwiazda_slup, tint: none, od: 6, at: target, face: upright, scale: [[0.9, 0.6, 1], [1.5, 2.8, 1]], start: 55, life: 10, fade: 6, hit: 4}
+    - {model: klasyka_ramie, tint: none, od: 6, at: target, pos: [0, 0.8, 0], rot: [36, -70, 0], ring: [5, 0.3, 1.45], hop: 1.6, tumble: 200, scale: [0.66, 0.3], start: 56, life: 11, fade: 4, hit: 4}
+    - {model: klasyka_gwiazdka, tint: none, od: 6, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [7, 0.4, 1.7], hop: 2.2, scale: [0.4, 0.16], spin: 60, start: 56, life: 12, fade: 4, rough: 0.4, hit: 4, lod: medium}
+    - {model: ring, tint: core, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.7, 3.6], start: 55, life: 9, fade: 7, hit: 4}
+    # to, co leci
+    - {model: klasyka_gwiazdka, tint: none, at: path, nth: 1, face: true, scale: 0.8, spin: 120, life: 8}
+    - {model: klasyka_ogon, tint: none, at: path, nth: 1, pos: [0, 0, -0.9], scale: [0.8, 0.8, 2.0], life: 8}
+    - {model: klasyka_gwiazdka, tint: none, od: 3, at: path, nth: 2, face: true, scale: 0.62, spin: 120, life: 8}
+    - {model: klasyka_ogon, tint: none, od: 3, at: path, nth: 2, pos: [0, 0, -0.8], scale: [0.6, 0.6, 1.7], life: 8}
+    - {model: klasyka_gwiazdka, tint: none, od: 3, at: path, nth: 3, face: true, scale: 0.62, spin: 120, life: 8}
+    - {model: klasyka_ogon, tint: none, od: 3, at: path, nth: 3, pos: [0, 0, -0.8], scale: [0.6, 0.6, 1.7], life: 8}
+    - {model: klasyka_gwiazda, tint: none, od: 6, at: path, nth: 4, face: true, scale: [0.5, 0.86], spin: 150, life: 11}
+    - {model: gwiazda_ogon, tint: none, od: 6, at: path, nth: 4, pos: [0, 0, -1.6], scale: [2.2, 2.2, 3.8], life: 11}
+  struck:
+    - {model: gwiazda_blysk, tint: none, at: origin, face: true, scale: [0.5, 1.5], life: 4, fade: 3}
+    - {model: klasyka_gwiazdka, tint: none, od: 2, at: origin, face: true, ring: [5, 0.2, 0.9], scale: [0.24, 0.1], life: 7, fade: 3, lod: medium}
+  sounds:
+    - {play: astra.nuta, t: 2, volume: 0.7}
+    - {play: astra.spadek, t: 7, at: target, volume: 0.7}
+    - {play: astra.trafienie, t: 14, at: target}
+    - {play: astra.nuta, t: 13, od: 3, volume: 0.6, pitch: 1.2}
+    - {play: astra.trafienie, t: 20, od: 3, at: target, pitch: 1.12}
+    - {play: astra.trafienie, t: 26, od: 3, at: target, pitch: 1.26}
+    - {play: astra.orbita, t: 30, od: 5, at: target}
+    - {play: astra.wybuch, t: 40, od: 5, at: target}
+    - {play: nebula.kometa, t: 46, od: 6, at: target}
+    - {play: nebula.krater, t: 56, od: 6, at: target}
+  basic:
+    - {model: klasyka_gwiazdka, tint: none, at: path, face: true, scale: 0.34, spin: 90, life: 4}
+    - {model: gwiazda_blysk, tint: none, at: origin, face: true, scale: [0.3, 0.9], life: 4, fade: 3}
+13: # Demon Otchłani
+  # Nie ryczy i nie grozi. Podchodzi, tnie skrzydłami na krzyż, przyciąga łańcuchem i otwiera drzwi, za którymi ktoś już czeka.
+  name: Brama Otchłani
+  look: {1: tnie szponami skrzydeł na krzyż, 3: łapie wroga na dwa łańcuchy i szarpie, 5: otwiera pod wrogami bramę i budzi w niej oko, 6: wypuszcza z bramy pancerną rękę i zatrzaskuje wszystko}
+  color: 0xA42258
+  second: 0x35E0E8
+  radius: 2.1
+  hits: [{t: 10, weight: 3}, {t: 14, weight: 3}, {t: 26, weight: 4, od: 3}, {t: 42, weight: 3, od: 5}, {t: 50, weight: 3, od: 5, do: 5}, {t: 54, weight: 3, od: 6}, {t: 62, weight: 6, od: 6}]
+  end: {1: 27, 3: 39, 5: 60, 6: 76}
+  pivot: 0.13
+  body:
+    # bez pośpiechu unosi skrzydła, a potem tnie dwa razy, raz jednym, raz drugim
+    - {t: 3, wings: 62, lean: -6, tall: 1.05, head: -6}
+    - {t: 7, way: 0.8, wings: 78, yaw: 44, lean: -4, arm2: -20}
+    - {t: 10, way: 1, wings: -20, yaw: -46, lean: 18, arm2: 74, ease: in}
+    - {t: 12, wings: 64, yaw: -52, lean: 2, arm: -20, arm2: 20}
+    - {t: 14, wings: -22, yaw: 44, lean: 22, arm: 78, ease: in}
+    - {t: 18, do: 2, way: 0.7, wings: 24, yaw: 10, lean: 4, arms: 20}
+    # 3: cofa się o krok, wyrzuca łańcuchy z obu rękawic, czeka chwilę i ciągnie całym ciałem
+    - {t: 16, od: 3, way: 0.6, yaw: 0, arms: -36, lean: -12, wings: 40}
+    - {t: 19, od: 3, way: 0.5, arms: 96, lean: 18, wings: 10, shake: 0, ease: in}
+    - {t: 23, od: 3, arms: 98, lean: 12, shake: 0.4, fwd: 0}
+    - {t: 26, od: 3, fwd: -0.5, arms: -40, lean: -30, wings: 72, shake: 0, ease: in}
+    - {t: 31, od: 3, fwd: 0, arms: 0, lean: 0, wings: 20, way: 0.5, tall: 1.05}
+    # 5: rozsuwa ręce i skrzydła, a razem z nimi otwierają się wrota
+    - {t: 34, od: 5, way: 0.34, side: 0.2, arms: 74, open: -10, lean: 12, wings: -6, tall: 0.95}
+    - {t: 40, od: 5, way: 0.34, arms: 96, open: 86, lean: -10, head: -8, wings: 80, tall: 1.08}
+    - {t: 42, od: 5, arms: 84, open: 70, lean: 14, head: 10, wings: 50, ease: in}
+    - {t: 45, od: 5, do: 5, arms: 96, open: 88, lean: -12, wings: 80, tall: 1.08}
+    - {t: 50, od: 5, do: 5, way: 0.34, arms: 78, open: -22, lean: 26, wings: -18, tall: 0.9, ease: in}
+    # 6: jego ręka robi to samo, co ręka z bramy: sięga, zaciska się, ściąga w dół; potem klaśnięcie zamyka wrota
+    - {t: 46, od: 6, arm: 10, arm2: 40, open: 8, lean: 8, wings: 40}
+    - {t: 51, od: 6, arm2: 176, open: 6, lean: -14, head: -16, wings: 76, tall: 1.1, shake: 0}
+    - {t: 54, od: 6, arm2: 160, lean: -4, shake: 0.5, arm: 10, ease: in}
+    - {t: 57, od: 6, arms: 100, open: 84, lean: -8, head: 0, shake: 0, wings: 76, tall: 1.1}
+    - {t: 62, od: 6, way: 0.34, side: 0.2, arms: 78, open: -24, lean: 30, head: 8, wings: -20, tall: 0.88, ease: in}
+    - {t: 68, od: 6, way: 0.3, side: 0, arms: 50, open: 0, lean: 8, wings: 30, tall: 1}
+  shots:
+    - {t: 18, end: 22, od: 3, pos: [-0.36, 0.55, 0.3], aim: [-0.2, 1.1, 0]}
+    - {t: 18, end: 22, od: 3, pos: [0.36, 0.55, 0.3], aim: [0.2, 1.0, 0]}
+    - {t: 25, end: 30, od: 3, from: target, to: body, pos: [-0.2, 1.1, 0], aim: [-0.36, 0.5, 0]}
+    - {t: 25, end: 30, od: 3, from: target, to: body, pos: [0.2, 1.0, 0], aim: [0.36, 0.5, 0]}
+  fx:
+    # 1: każde skrzydło zostawia w powietrzu trzy rany, razem robią krzyż
+    - {model: klasyka_szramy, tint: none, at: target, pos: [0.08, 1.25, -0.5], rot: [0, 0, 78], face: true, swing: 14, ease: out, scale: [0.7, 1.6], start: 9, life: 11, fade: 5}
+    - {model: klasyka_szramy, tint: none, at: target, pos: [-0.08, 1.25, -0.6], rot: [0, 0, 12], face: true, swing: -14, ease: out, scale: [0.7, 1.7], start: 13, life: 10, fade: 5, hit: 1}
+    - {model: rubin_blysk, tint: none, at: target, pos: [0, 1.2, -0.7], face: true, scale: [0.5, 1.4], start: 9, life: 4, fade: 3, repeat: {times: 2, start: 4, hit: 1, scale: 1.3}}
+    - {model: shock, tint: main, at: target, pos: [0, 0.1, 0], scale: [0.4, 2.0], start: 13, life: 8, fade: 6, hit: 1}
+    # 2: zimne oczy błyskają, za skrzydłami ciągnie się czerwony cień, z ran sypią się odłamki
+    - {model: flare, tint: second, od: 2, at: self, pos: [-0.09, 0.82, 0.24], face: true, scale: [0.1, 0.5], start: 1, life: 6, fade: 3, repeat: {times: 2, step: [0.18, 0, 0]}}
+    - {model: cloud, tint: main, od: 2, at: trail, every: 1, pos: [0, 0.6, -0.2], face: true, scale: [0.6, 0.2], start: 5, life: 8, fade: 6, lod: medium}
+    - {model: rubin_okruch, tint: none, od: 2, at: target, pos: [0, 1.2, 0], ring: [6, 0.2, 1.1], hop: 0.7, rise: -0.8, tumble: 360, scale: [0.34, 0.2], start: 13, life: 11, fade: 3, rough: 0.6, hit: 1}
+    # 3: dwa łańcuchy z hakami wbijają się we wroga i wracają z całą siłą
+    - {model: klasyka_lancuch, tint: none, od: 3, at: cord, sized: false, ring: [4, 0], scale: [1.0, 1.0, 1], life: 5, nth: 1}
+    - {model: klasyka_lancuch, tint: none, od: 3, at: cord, sized: false, ring: [4, 0], scale: [1.0, 1.0, 1], life: 5, nth: 2}
+    - {model: klasyka_lancuch, tint: none, od: 3, at: beam, ring: [4, 0], pos: [-0.36, 0.55, 0.3], aim: [-0.2, 1.1, 0], scale: [[0.6, 0.6, 1], [0.6, 0.6, 1]], start: 22, life: 3, fade: 0}
+    - {model: klasyka_lancuch, tint: none, od: 3, at: beam, ring: [4, 0], pos: [0.36, 0.55, 0.3], aim: [0.2, 1.0, 0], scale: [[0.6, 0.6, 1], [0.6, 0.6, 1]], start: 22, life: 3, fade: 0}
+    - {model: klasyka_lancuch, tint: none, od: 3, at: cord, sized: false, ring: [4, 0], scale: [1.0, 1.0, 1], life: 5, nth: 3}
+    - {model: klasyka_lancuch, tint: none, od: 3, at: cord, sized: false, ring: [4, 0], scale: [1.0, 1.0, 1], life: 5, nth: 4}
+    - {model: klasyka_hak, tint: none, od: 3, at: path, scale: 0.5, life: 5, fade: 0, nth: 1}
+    - {model: klasyka_hak, tint: none, od: 3, at: path, scale: 0.5, life: 5, fade: 0, nth: 2}
+    - {model: klasyka_hak, tint: none, od: 3, at: path, rot: [180, 0, 0], scale: 0.5, life: 6, fade: 1, nth: 3}
+    - {model: klasyka_hak, tint: none, od: 3, at: path, rot: [180, 0, 0], scale: 0.5, life: 6, fade: 1, nth: 4}
+    - {model: klasyka_szramy, tint: none, od: 3, at: target, pos: [0, 1.2, -0.5], rot: [0, 0, 45], face: true, ease: out, scale: [0.8, 1.9], start: 25, life: 9, fade: 5, hit: 2}
+    - {model: tytan_pyl, tint: none, od: 3, at: target, pos: [0, 0.4, -0.3], face: true, around: true, ring: [4, 0.2, 0.8], travel: -0.7, scale: [0.4, 0.8], start: 25, life: 10, fade: 7, rough: 0.5, hit: 2, lod: medium}
+    # 4: szarpnięcie rozrywa ziemię i widać, co jest pod spodem
+    - {model: cracks, tint: main, od: 4, at: target, pos: [0, 0.07, 0], ease: out, scale: [0.5, 2.4], start: 25, life: 15, fade: 6, hit: 2}
+    - {model: ground, od: 4, at: target, pos: [0, 0.05, 0], ring: [5, 0.4, 0.8], hop: 1.0, tumble: 220, scale: [0.26, 0.2], start: 25, life: 12, fade: 0, rough: 0.6, hit: 2}
+    - {model: pillar, tint: main, od: 4, at: target, scale: [[0.9, 0.7, 0.9], [0.2, 2.2, 0.2]], start: 25, life: 9, fade: 5, hit: 2}
+    # 5: spod ziemi wychodzi okrągła brama, wrota otwierają się jak klapy, a z otchłani patrzy oko
+    - {model: klasyka_brama, tint: none, od: 5, at: target, pos: [0, -0.9, 0.05], rise: 0.95, ease: back, scale: 0.8, start: 29, life: 6, fade: 0, hit: 3}
+    - {model: klasyka_wrota_l, tint: none, od: 5, at: target, pos: [-0.92, -0.8, 0.05], pivot: [-1.15, 0, 0], rise: 0.95, ease: back, scale: 0.8, start: 29, life: 6, fade: 0, hit: 3}
+    - {model: klasyka_wrota_p, tint: none, od: 5, at: target, pos: [0.92, -0.8, 0.05], pivot: [1.15, 0, 0], rise: 0.95, ease: back, scale: 0.8, start: 29, life: 6, fade: 0, hit: 3}
+    - {model: klasyka_wrota_l, tint: none, od: 5, at: target, pos: [-0.92, 0.15, 0.05], pivot: [-1.15, 0, 0], swing: -106, ease: back, scale: 0.8, start: 35, life: 6, fade: 0, hit: 3}
+    - {model: klasyka_wrota_p, tint: none, od: 5, at: target, pos: [0.92, 0.15, 0.05], pivot: [1.15, 0, 0], swing: 106, ease: back, scale: 0.8, start: 35, life: 6, fade: 0, hit: 3}
+    - {model: klasyka_otchlan, tint: none, od: 5, at: target, pos: [0, 0.07, 0.05], spin: -260, ease: linear, scale: 1.82, start: 34, life: 20, fade: 2, hit: 3}
+    - {model: klasyka_oko, tint: none, od: 5, at: target, pos: [0, 2.6, 0.2], face: true, ease: back, scale: [[1.0, 0.04, 1], [1.45, 1.45, 1]], start: 36, life: 5, fade: 0, hit: 3}
+    - {model: klasyka_oko, tint: none, od: 5, at: target, pos: [0, 2.6, 0.2], face: true, scale: [[1.45, 1.45, 1], [1.6, 1.5, 1]], start: 41, life: 4, fade: 0, hit: 3}
+    - {model: klasyka_oko, tint: none, od: 5, at: target, pos: [0, 2.6, 0.2], face: true, ease: in, scale: [[1.6, 1.5, 1], [1.5, 0.03, 1]], start: 45, life: 4, fade: 1, hit: 3}
+    - {model: flare, tint: second, od: 5, at: target, pos: [0, 2.6, -0.4], face: true, scale: [0.5, 2.8], start: 41, life: 5, fade: 4, hit: 3}
+    - {model: klasyka_szramy, tint: none, od: 5, at: target, pos: [0, 1.2, -0.6], rot: [0, 0, 78], face: true, ease: out, scale: [0.9, 2.1], start: 41, life: 8, fade: 5, hit: 3, repeat: {times: 2, start: 1, rot: [0, 0, -66]}}
+    - {model: rubin_okruch, tint: none, od: 5, at: target, pos: [0, 0.3, 0], ring: [8, 0.3, 1.0], hop: 1.6, tumble: 420, scale: [0.4, 0.24], start: 41, life: 13, fade: 3, rough: 0.7, hit: 3, lod: medium}
+    - {model: klasyka_brama, tint: none, od: 5, do: 5, at: target, pos: [0, 0.05, 0.05], scale: 0.8, start: 35, life: 24, fade: 5, hit: 3}
+    - {model: klasyka_wrota_l, tint: none, od: 5, do: 5, at: target, pos: [-0.92, 0.15, 0.05], pivot: [-1.15, 0, 0], rot: [0, 0, -106], scale: 0.8, start: 41, life: 4, fade: 0, hit: 3}
+    - {model: klasyka_wrota_p, tint: none, od: 5, do: 5, at: target, pos: [0.92, 0.15, 0.05], pivot: [1.15, 0, 0], rot: [0, 0, 106], scale: 0.8, start: 41, life: 4, fade: 0, hit: 3}
+    - {model: klasyka_wrota_l, tint: none, od: 5, do: 5, at: target, pos: [-0.92, 0.15, 0.05], pivot: [-1.15, 0, 0], rot: [0, 0, -106], swing: 106, ease: in, scale: 0.8, start: 45, life: 5, fade: 0, hit: 4}
+    - {model: klasyka_wrota_p, tint: none, od: 5, do: 5, at: target, pos: [0.92, 0.15, 0.05], pivot: [1.15, 0, 0], rot: [0, 0, 106], swing: -106, ease: in, scale: 0.8, start: 45, life: 5, fade: 0, hit: 4}
+    - {model: klasyka_wrota_l, tint: none, od: 5, do: 5, at: target, pos: [-0.92, 0.15, 0.05], pivot: [-1.15, 0, 0], scale: 0.8, start: 50, life: 9, fade: 5, hit: 4}
+    - {model: klasyka_wrota_p, tint: none, od: 5, do: 5, at: target, pos: [0.92, 0.15, 0.05], pivot: [1.15, 0, 0], scale: 0.8, start: 50, life: 9, fade: 5, hit: 4}
+    - {model: shock, tint: main, od: 5, do: 5, at: target, pos: [0, 0.3, 0], scale: [1.2, 3.4], start: 49, life: 8, fade: 6, hit: 4}
+    - {model: rubin_blysk, tint: none, od: 5, do: 5, at: target, pos: [0, 0.9, -0.6], face: true, scale: [0.8, 2.8], start: 49, life: 5, fade: 4, hit: 4}
+    # 6: z bramy wyrasta pancerna ręka, zaciska się na wrogach, ściąga ich w dół i wrota zatrzaskują się nad nimi
+    - {model: klasyka_brama, tint: none, od: 6, at: target, pos: [0, 0.05, 0.05], scale: 0.8, start: 35, life: 40, fade: 5, hit: 3}
+    - {model: klasyka_otchlan, tint: none, od: 6, at: target, pos: [0, 0.08, 0.05], spin: -200, ease: linear, scale: 1.82, start: 52, life: 11, fade: 0, hit: 5}
+    - {model: klasyka_wrota_l, tint: none, od: 6, at: target, pos: [-0.92, 0.15, 0.05], pivot: [-1.15, 0, 0], rot: [0, 0, -106], scale: 0.8, start: 41, life: 16, fade: 0, hit: 3}
+    - {model: klasyka_wrota_p, tint: none, od: 6, at: target, pos: [0.92, 0.15, 0.05], pivot: [1.15, 0, 0], rot: [0, 0, 106], scale: 0.8, start: 41, life: 16, fade: 0, hit: 3}
+    - {model: klasyka_reka, tint: none, od: 6, at: target, pos: [0, -5.0, 0.2], pivot: [0, -1.5, 0], rise: 4.8, ease: back, scale: 0.7, start: 45, life: 6, fade: 0, hit: 4}
+    - {model: klasyka_reka, tint: none, od: 6, at: target, pos: [0, -0.2, 0.2], pivot: [0, -1.5, 0], travel: -0.12, scale: [0.7, 0.74], start: 51, life: 2, fade: 0, hit: 4}
+    - {model: klasyka_reka_piesc, tint: none, od: 6, at: target, pos: [0, -0.1, 0.02], pivot: [0, -1.5, 0], flap: [3, 4], ease: back, scale: [[0.84, 0.7, 0.84], [0.74, 0.74, 0.74]], start: 53, life: 4, fade: 0, hit: 4}
+    - {model: klasyka_reka_piesc, tint: none, od: 6, at: target, pos: [0, -0.1, 0.02], pivot: [0, -1.5, 0], rise: -3.8, ease: in, scale: 0.74, start: 57, life: 5, fade: 0, hit: 5}
+    - {model: glow, tint: main, od: 6, at: target, pos: [0, 2.3, 0.8], face: true, ease: out, scale: [0.6, 3.4], start: 45, life: 15, fade: 4, hit: 4}
+    - {model: rubin_blysk, tint: none, od: 6, at: target, pos: [0, 1.8, -0.9], face: true, scale: [0.6, 2.4], start: 53, life: 5, fade: 4, hit: 4}
+    - {model: klasyka_wrota_l, tint: none, od: 6, at: target, pos: [-0.92, 0.15, 0.05], pivot: [-1.15, 0, 0], rot: [0, 0, -106], swing: 106, ease: in, scale: 0.8, start: 57, life: 5, fade: 0, hit: 5}
+    - {model: klasyka_wrota_p, tint: none, od: 6, at: target, pos: [0.92, 0.15, 0.05], pivot: [1.15, 0, 0], rot: [0, 0, 106], swing: -106, ease: in, scale: 0.8, start: 57, life: 5, fade: 0, hit: 5}
+    - {model: klasyka_wrota_l, tint: none, od: 6, at: target, pos: [-0.92, 0.15, 0.05], pivot: [-1.15, 0, 0], scale: 0.8, start: 62, life: 13, fade: 5, hit: 5}
+    - {model: klasyka_wrota_p, tint: none, od: 6, at: target, pos: [0.92, 0.15, 0.05], pivot: [1.15, 0, 0], scale: 0.8, start: 62, life: 13, fade: 5, hit: 5}
+    - {model: flare, tint: second, od: 6, at: target, pos: [0, 0.6, -0.4], face: true, scale: [0.8, 4.0], start: 61, life: 5, fade: 4, hit: 5}
+    - {model: shock, tint: main, od: 6, at: target, pos: [0, 0.3, 0], scale: [1.2, 4.2], start: 61, life: 9, fade: 7, hit: 5, repeat: {times: 2, start: 2, scale: 0.8}}
+    - {model: ground, od: 6, at: target, pos: [0, 0.1, 0], ring: [8, 1.1, 1.7], hop: 1.5, tumble: 260, scale: [0.34, 0.24], start: 62, life: 12, fade: 0, rough: 0.6, hit: 5, lod: medium}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [0, 0.5, 0], face: true, around: true, ring: [6, 1.0, 1.8], scale: [0.7, 1.2], start: 62, life: 11, fade: 8, rough: 0.5, hit: 5, lod: medium}
+  struck:
+    - {model: rubin_blysk, tint: none, at: origin, face: true, scale: [0.5, 1.5], life: 4, fade: 2}
+    - {model: rubin_okruch, tint: none, at: origin, ring: [3, 0.2, 0.8], hop: 0.4, tumble: 300, scale: [0.36, 0.2], life: 7, fade: 2, rough: 0.6, lod: medium}
+  sounds:
+    - {play: kompan.grawitacja, t: 1, volume: 0.6, pitch: 0.7}
+    - {play: kompan.ciecie, t: 10, at: target, pitch: 0.75}
+    - {play: kompan.ciecie, t: 14, at: target, pitch: 0.6}
+    - {play: kompan.lancuch, t: 18, od: 3}
+    - {play: noctis.zatrzask, t: 26, od: 3, at: target}
+    - {play: eternum.brama, t: 34, od: 5, at: target, pitch: 0.8}
+    - {play: noctis.oko, t: 42, od: 5, at: target}
+    - {play: arcanum.zamkniecie, t: 50, od: 5, do: 5, at: target, pitch: 0.7}
+    - {play: kompan.pancerz_uderzenie, t: 54, od: 6, at: target, pitch: 0.55}
+    - {play: arcanum.zamkniecie, t: 62, od: 6, at: target, pitch: 0.6}
+  basic:
+    - {model: klasyka_hak, tint: none, at: path, scale: 0.26, life: 4}
+    - {model: cloud, tint: main, at: wake, every: 2, face: true, scale: [0.2, 0.1], life: 5, fade: 3, lod: medium}
+    - {model: rubin_blysk, tint: none, at: origin, face: true, scale: [0.3, 1.0], life: 4, fade: 2}
+14: # Bóg Czasu
+  # Spokojny jak wahadło: nigdy się nie spieszy, bo wie, o której to się skończy. Wszystko chodzi u niego co do ticku, a na dwunastą bije gong.
+  name: Ostatnia Godzina
+  look: {1: zatacza koło wielką wskazówką zegara, 3: zostaje w miejscu i patrzy jak jego echo tnie drugi raz, 5: cofa wskazówki na wielkiej tarczy i zatrzymuje czas, 6: puszcza w ruch złote wahadło i wybija dwunastą}
+  color: 0xFFD780
+  second: 0xBFE8FF
+  radius: 3.0
+  hits: [{t: 13, weight: 3}, {t: 28, weight: 3, od: 3}, {t: 46, weight: 4, od: 5}, {t: 53, weight: 1, od: 6}, {t: 59, weight: 1, od: 6}, {t: 64, weight: 7, od: 6}]
+  end: {1: 28, 3: 41, 5: 60, 6: 76}
+  pivot: 0.15
+  body:
+    # kołysze się w lewo i w prawo w rytm tykania, a gdy wskazówka wraca na dwunastą, stuka laską
+    - {t: 4, way: 0.16, roll: -15, side: -0.12, up: 0.14, arm: 96, arm2: 20}
+    - {t: 9, way: 0.3, roll: 15, side: 0.12, up: 0.2, arm: 150, arm2: 34, lean: 0}
+    - {t: 13, way: 0.34, roll: 0, side: 0, up: 0, arm: 44, arm2: 10, lean: 16, head: 8, ease: in}
+    - {t: 17, lean: 0, head: 0, arm: 24, open: 0}
+    # 3: teraz pracuje echo, a on tylko składa ręce i czeka
+    - {t: 20, od: 3, roll: -9, up: 0.12, arms: 62, open: -26, head: -4}
+    - {t: 24, od: 3, roll: 9, up: 0.16}
+    - {t: 28, od: 3, roll: 0, up: 0.1, head: 16, arm: 62, open: -26}
+    # 5: unosi się i obraca wstecz razem ze wskazówkami, aż wszystko staje w pół ruchu, on też
+    - {t: 33, od: 5, way: 0.3, up: 0.5, arm: 150, arm2: 40, open: 20, head: 0, tall: 1.05, yaw: 0}
+    - {t: 46, od: 5, up: 0.9, yaw: -360, arm: 178, arm2: 88, open: 40, head: -14, roll: 0, ease: in}
+    - {t: 51, od: 5, up: 0.9, yaw: -360, arm: 178, arm2: 88, open: 40, head: -14}
+    # 6: kołysze się razem z wahadłem i na dwunastą opuszcza laskę
+    - {t: 50, od: 6, roll: -16, arm: 130, arm2: 70, up: 0.6}
+    - {t: 56, od: 6, way: 0.32, roll: 20, side: 0.14, arm: 150, up: 0.6, lean: 0}
+    - {t: 61, od: 6, roll: -22, side: -0.14, arm: 178, up: 0.75, lean: -10, arm2: 88, open: 40, head: -14}
+    - {t: 64, od: 6, roll: 0, side: 0, arm: 36, arm2: 20, open: 0, lean: 22, head: 10, up: 0.05, ease: in}
+    - {t: 70, od: 6, arms: 60, open: -26, lean: 8, head: 20, up: 0.1}
+  fx:
+    # 1: wielka złota wskazówka robi pełny obieg i uderza dokładnie na dwunastej
+    - {model: klasyka_wskazowka, tint: none, at: target, pos: [0, 0.6, 0], pivot: [0, 0, 0.875], ease: back, scale: [0.05, 0.46], start: 0, life: 2, fade: 0}
+    - {model: klasyka_wskazowka, tint: none, at: target, pos: [0, 0.6, 0], pivot: [0, 0, 0.875], spin: 360, ease: linear, scale: 0.46, start: 2, life: 11, fade: 0}
+    - {model: klasyka_wskazowka, tint: none, at: target, pos: [0, 0.6, 0], pivot: [0, 0, 0.875], flap: [2, 4], scale: 0.46, start: 13, life: 9, fade: 4}
+    - {model: swiatlo_smuga, tint: none, at: target, pos: [0, 0.55, 0], spin: 360, ease: linear, scale: 2.2, start: 2, life: 12, fade: 2}
+    - {model: swiatlo_blysk, tint: none, at: target, pos: [0, 1.1, -0.3], face: true, scale: [0.5, 1.6], start: 12, life: 5, fade: 3}
+    - {model: shock, tint: main, at: target, pos: [0, 0.1, 0], scale: [0.5, 2.1], start: 12, life: 9, fade: 6}
+    # 2: pod wskazówką po kolei zapala się dwanaście godzin
+    - {model: klasyka_godzina, tint: none, od: 2, at: target, pos: [0, 0.02, 1.02], ease: back, scale: [[0.1, 0.02, 0.1], [0.32, 0.32, 0.32]], start: 2, life: 11, fade: 3, repeat: {times: 12, turn: 30, start: 1}}
+    # 3: po drugiej stronie wroga staje jego echo i sekundę później powtarza ten sam cios
+    - {model: klasyka_echo, tint: none, od: 3, do: 4, at: target, pos: [-0.92, 1.0, 0.4], face: true, ease: out, scale: [0.4, 0.56], start: 14, life: 19, fade: 7, hit: 1}
+    - {model: klasyka_echo, tint: none, od: 5, at: target, pos: [-0.96, 1.7, 0.45], face: true, ease: out, scale: [0.6, 0.84], start: 14, life: 19, fade: 7, hit: 1}
+    - {model: klasyka_wskazowka_echo, tint: none, od: 3, at: target, pos: [0, 0.9, 0], pivot: [0, 0, 0.875], spin: 360, ease: linear, scale: 0.5, start: 17, life: 11, fade: 0, hit: 1}
+    - {model: klasyka_wskazowka_echo, tint: none, od: 3, at: target, pos: [0, 0.9, 0], pivot: [0, 0, 0.875], scale: [0.5, 0.58], start: 28, life: 7, fade: 5, hit: 1}
+    - {model: swiatlo_smuga, tint: none, od: 3, at: target, pos: [0, 0.85, 0], spin: 360, ease: linear, scale: 2.4, start: 17, life: 12, fade: 2, hit: 1, lod: medium}
+    - {model: swiatlo_blysk, tint: none, od: 3, at: target, pos: [0, 1.2, -0.35], face: true, scale: [0.6, 1.9], start: 27, life: 5, fade: 3, hit: 1}
+    - {model: circle, tint: second, od: 3, at: target, pos: [0, 0.12, 0], scale: [0.6, 2.3], start: 27, life: 9, fade: 7, hit: 1}
+    # 4: czas pęka i wypadają z niego kółka zębate
+    - {model: cracks, tint: core, od: 4, at: target, pos: [0, 1.6, -0.4], rot: [0, 90, 0], ease: out, scale: [0.3, 1.35], start: 27, life: 11, fade: 5, hit: 1}
+    - {model: cracks, tint: second, od: 4, at: target, pos: [0, 1.6, -0.36], rot: [0, 90, 0], ease: out, scale: [0.35, 1.5], start: 27, life: 11, fade: 5, hit: 1}
+    - {model: klasyka_tryb, tint: none, od: 4, at: target, pos: [0, 1.2, -0.1], ring: [7, 0.15, 0.95], hop: 1.3, rise: -1.1, tumble: 260, scale: [0.24, 0.2], start: 27, life: 14, fade: 3, rough: 0.6, hit: 1}
+    - {model: cracks, tint: main, od: 4, at: target, pos: [0, 0.07, 0], ease: out, scale: [0.5, 2.2], start: 27, life: 13, fade: 6, hit: 1}
+    # 5: na ziemi wyrasta tarcza zegara, wskazówki biegną wstecz i nagle wszystko staje
+    - {model: klasyka_cyferblat, tint: none, od: 5, do: 5, at: target, pos: [0, 0.08, 0], ease: back, scale: [0.2, 1.86], start: 30, life: 30, fade: 6, hit: 2}
+    - {model: klasyka_zegar, tint: none, od: 5, do: 5, at: target, pos: [0, 0.1, 0], ease: back, scale: [[0.08, 0.04, 0.08], [0.77, 0.34, 0.77]], start: 30, life: 30, fade: 6, hit: 2}
+    - {model: klasyka_wskazowka, tint: none, od: 5, at: target, pos: [0, 0.4, 0], rot: [180, 0, 0], pivot: [0, 0, 0.875], spin: -180, ease: in, scale: 0.29, start: 33, life: 13, fade: 0, hit: 2}
+    - {model: klasyka_wskazowka_m, tint: none, od: 5, at: target, pos: [0, 0.6, 0], pivot: [0, 0, 0.875], spin: -360, ease: in, scale: 0.38, start: 33, life: 13, fade: 0, hit: 2}
+    - {model: klasyka_wskazowka, tint: none, od: 5, at: target, pos: [0, 0.4, 0], pivot: [0, 0, 0.875], scale: 0.29, start: 46, life: 13, fade: 4, hit: 2}
+    - {model: klasyka_wskazowka_m, tint: none, od: 5, at: target, pos: [0, 0.6, 0], pivot: [0, 0, 0.875], scale: 0.38, start: 46, life: 13, fade: 4, hit: 2}
+    - {model: klasyka_godzina, tint: none, od: 5, at: target, pos: [0, 0.02, 1.2], ease: back, scale: [[0.1, 0.02, 0.1], [0.36, 0.42, 0.36]], start: 34, life: 15, fade: 3, hit: 2, lod: medium, repeat: {times: 12, turn: -30, start: 1}}
+    - {model: flare, tint: core, od: 5, at: target, pos: [0, 1.4, -0.4], face: true, scale: [0.8, 3.0], start: 45, life: 5, fade: 4, hit: 2}
+    - {model: shock, tint: second, od: 5, at: target, pos: [0, 0.3, 0], ease: out, scale: [0.6, 2.9], start: 45, life: 11, fade: 5, hit: 2}
+    - {model: klasyka_tryb, tint: none, od: 5, at: target, pos: [0, 1.7, 0], ring: [6, 0.8, 0.82, 20], rot: [0, 40, 30], scale: [0.14, 0.15], start: 46, life: 9, fade: 3, rough: 0.8, hit: 2, lod: medium}
+    # 6: za wrogami wstaje zegar jak na wieży, wahadło bije przez nich raz w prawo, raz w lewo, a o dwunastej zostaje w miejscu
+    - {model: klasyka_cyferblat, tint: none, od: 6, at: target, pos: [0, 0.08, 0], ease: back, scale: [0.2, 1.86], start: 30, life: 45, fade: 6, hit: 2}
+    - {model: klasyka_zegar, tint: none, od: 6, at: target, pos: [0, 0.1, 0], ease: back, scale: [[0.08, 0.04, 0.08], [0.77, 0.34, 0.77]], start: 30, life: 45, fade: 6, hit: 2}
+    - {model: klasyka_zegar, tint: none, od: 6, at: target, pos: [0, -1.4, 0.8], rot: [0, 90, 0], rise: 5.3, ease: back, scale: 0.44, start: 46, life: 7, fade: 0, hit: 5}
+    - {model: klasyka_cyferblat, tint: none, od: 6, at: target, pos: [0, -1.4, 0.8], rot: [0, 90, 0], rise: 5.3, ease: back, scale: 1.04, start: 46, life: 7, fade: 0, hit: 5}
+    - {model: klasyka_zegar, tint: none, od: 6, at: target, pos: [0, 3.9, 0.8], rot: [0, 90, 0], scale: 0.44, start: 53, life: 22, fade: 5, hit: 5}
+    - {model: klasyka_cyferblat, tint: none, od: 6, at: target, pos: [0, 3.9, 0.8], rot: [0, 90, 0], scale: 1.04, start: 53, life: 22, fade: 5, hit: 5}
+    - {model: klasyka_wskazowka, tint: none, od: 6, at: target, pos: [0, 3.9, 0.74], rot: [0, 90, 0], pivot: [0, 0, 0.875], spin: 360, ease: linear, scale: 0.15, start: 53, life: 11, fade: 0, hit: 5}
+    - {model: klasyka_wskazowka_m, tint: none, od: 6, at: target, pos: [0, 3.9, 0.7], rot: [0, 90, 0], pivot: [0, 0, 0.875], spin: 720, ease: linear, scale: 0.2, start: 53, life: 11, fade: 0, hit: 5}
+    - {model: klasyka_wskazowka, tint: none, od: 6, at: target, pos: [0, 3.9, 0.74], rot: [0, 90, 0], pivot: [0, 0, 0.875], scale: 0.15, start: 64, life: 11, fade: 5, hit: 5}
+    - {model: klasyka_wskazowka_m, tint: none, od: 6, at: target, pos: [0, 3.9, 0.7], rot: [0, 90, 0], pivot: [0, 0, 0.875], scale: 0.2, start: 64, life: 11, fade: 5, hit: 5}
+    - {model: klasyka_wahadlo, tint: none, od: 6, at: target, pos: [0, 3.9, -0.1], rot: [0, 0, 56], pivot: [0, 1.5, 0], ease: back, scale: [0.04, 0.36], start: 46, life: 4, fade: 0, hit: 3}
+    - {model: klasyka_wahadlo, tint: none, od: 6, at: target, pos: [0, 3.9, -0.1], rot: [0, 0, 56], pivot: [0, 1.5, 0], swing: -112, ease: smooth, scale: 0.36, start: 50, life: 6, fade: 0, hit: 3}
+    - {model: klasyka_wahadlo, tint: none, od: 6, at: target, pos: [0, 3.9, -0.1], rot: [0, 0, -56], pivot: [0, 1.5, 0], swing: 118, ease: smooth, scale: 0.36, start: 56, life: 5, fade: 0, hit: 4}
+    - {model: klasyka_wahadlo, tint: none, od: 6, at: target, pos: [0, 3.9, -0.1], rot: [0, 0, 62], pivot: [0, 1.5, 0], swing: -62, ease: in, scale: [0.36, 0.38], start: 61, life: 3, fade: 0, hit: 5}
+    - {model: klasyka_wahadlo, tint: none, od: 6, at: target, pos: [0, 3.9, -0.1], pivot: [0, 1.5, 0], flap: [1.5, 4], scale: 0.38, start: 64, life: 11, fade: 5, hit: 5}
+    - {model: swiatlo_blysk, tint: none, od: 6, at: target, pos: [0, 1.1, -0.45], face: true, scale: [0.5, 1.5], start: 52, life: 4, fade: 3, hit: 3, repeat: {times: 2, start: 6, hit: 1}}
+    - {model: swiatlo_blysk, tint: none, od: 6, at: target, pos: [0, 1.3, -0.6], face: true, scale: [1.0, 4.2], start: 63, life: 6, fade: 4, hit: 5}
+    - {model: klasyka_wskazowka, tint: none, od: 6, at: target, pos: [0, 0.8, 0], pivot: [0, 0, 0.875], ring: [3, 0], spin: 330, ease: out, scale: [0.4, 0.6], start: 63, life: 11, fade: 5, hit: 5}
+    - {model: klasyka_wskazowka_echo, tint: none, od: 6, at: target, pos: [0, 1.2, 0], pivot: [0, 0, 0.875], ring: [3, 0, 0, 60], spin: 400, ease: out, scale: [0.4, 0.66], start: 63, life: 11, fade: 6, hit: 5, lod: medium}
+    - {model: shock, tint: main, od: 6, at: target, pos: [0, 0.4, 0], ease: out, scale: [0.8, 4.0], start: 63, life: 10, fade: 7, hit: 5, repeat: {times: 3, start: 2, scale: 0.8, step: [0, 0.3, 0]}}
+    - {model: klasyka_tryb, tint: none, od: 6, at: target, pos: [0, 1.4, 0], ring: [8, 0.3, 1.6], hop: 1.6, rise: -1.2, tumble: 300, scale: [0.26, 0.2], start: 64, life: 12, fade: 3, rough: 0.7, hit: 5, lod: medium}
+  struck:
+    - {model: swiatlo_blysk, tint: none, at: origin, face: true, scale: [0.5, 1.4], life: 4, fade: 2}
+    - {model: klasyka_tryb, tint: none, at: origin, rot: [0, 60, 0], ring: [2, 0.3, 0.8], hop: 0.5, tumble: 200, scale: [0.3, 0.2], life: 8, fade: 2, rough: 0.6, lod: medium}
+  sounds:
+    - {play: chronos.cykniecie, t: 2, pitch: 0.9}
+    - {play: chronos.cios, t: 13, at: target}
+    - {play: chronos.echo, t: 17, od: 3}
+    - {play: chronos.cios, t: 28, od: 3, at: target, pitch: 0.85}
+    - {play: chronos.przewiniecie, t: 34, od: 5, at: target}
+    - {play: chronos.stop, t: 46, od: 5, at: target}
+    - {play: chronos.sekunda, t: 53, od: 6, at: target, pitch: 0.8}
+    - {play: chronos.sekunda, t: 59, od: 6, at: target, pitch: 0.65}
+    - {play: kompan.gong, t: 64, od: 6, at: target, pitch: 0.8}
+  basic:
+    - {model: klasyka_wskazowka_m, tint: none, at: path, swing: 180, scale: 0.24, life: 4}
+    - {model: swiatlo_iskra, tint: none, at: wake, every: 2, face: true, scale: [0.2, 0.1], life: 5, fade: 3, lod: medium}
+    - {model: swiatlo_blysk, tint: none, at: origin, face: true, scale: [0.3, 0.9], life: 4, fade: 2}

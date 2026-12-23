@@ -638,8 +638,8 @@ FILES = {
 
 
 # Weapons with a file of their own, legendy_attack_sfx_<weapon>.py: TAKES, SWINGS and FILES like the ones here, and the
-# makers of their sounds.
-APART = ("kazen", "feral", "vortex", "umbra", "nereus", "hyora", "solaris", "grimor", "raigen", "astra", "hanami", "noctis", "arcanum", "draven", "crimson", "chronos", "nebula", "eternum")
+# makers of their sounds. "kompan" is not a weapon: it is what all the companions share.
+APART = ("kazen", "feral", "vortex", "umbra", "nereus", "hyora", "solaris", "grimor", "raigen", "astra", "hanami", "noctis", "arcanum", "draven", "crimson", "chronos", "nebula", "eternum", "kompan")
 
 
 def parts():

@@ -1,0 +1,1557 @@
+75: # Wilczek Grzybowych Wysp: grzybowy borsuk
+  # Łakomczuch i zrzęda, kopie bez przerwy. Cały świat to dla niego spiżarnia pod ziemią, a wróg stoi akurat na wejściu.
+  name: Borsuczy Podkop
+  look: {1: nurkuje w ziemię i wyskakuje pod wrogiem z pazurami, 3: tylnymi łapami zasypuje wroga ziemią, 5: z kopca wyrasta grzyb jak trampolina i podrzuca wrogów, 6: "spada na wielką purchawkę, a ta wybucha"}
+  color: 0xE09D68
+  second: 0xFF8FC0
+  radius: 2.0
+  hits: [{t: 14, weight: 3}, {t: 25, weight: 2, od: 3}, {t: 40, weight: 3, od: 5}, {t: 59, weight: 5, od: 6}]
+  end: {1: 27, 3: 37, 5: 54, 6: 75}
+  body:
+    # węszy, podskakuje i wbija się nosem w ziemię
+    - {t: 3, lean: 16, head: 20, tall: 0.88, run: 1, shake: 0.2}
+    - {t: 5, up: 0.55, fwd: 0.15, lean: -22, head: -10, run: 0, shake: 0}
+    - {t: 7, way: 0, up: -0.3, fwd: 0.4, lean: 84, size: 0.6, ease: in}
+    - {t: 8, up: 0, size: 0.04, lean: 0, fwd: 0, tall: 1}
+    # wyskakuje pod wrogiem
+    - {t: 11, way: 0.92, up: 0, size: 0.04}
+    - {t: 12, way: 1, up: -0.5, fwd: 0.2, size: 0.3, lean: -40, arm: 0, arm2: 0, legs: 0}
+    - {t: 14, up: 0.8, size: 1.1, lean: -64, arms: 168, head: -20, ease: out}
+    - {t: 14, do: 4, legs: 46, ease: out}
+    - {t: 17, up: 1.15, fwd: -0.3, size: 1, lean: -24, arms: 120, tall: 1.06}
+    - {t: 20, up: 0, fwd: -0.6, lean: 14, tall: 0.82, arms: 10, head: 0, yaw: 0, run: 0, ease: in}
+    - {t: 20, do: 4, legs: 0}
+    # 3: odwraca się tyłem i sypie ziemią spod łap
+    - {t: 23, od: 3, yaw: 180, lean: 26, tall: 0.9, run: 1, head: 24, arms: 46, shake: 0}
+    - {t: 28, od: 3, yaw: 180, lean: 30, run: 1, shake: 0.35}
+    - {t: 31, od: 3, yaw: 360, lean: 0, run: 0, shake: 0, head: 0, arms: 0, tall: 1}
+    # 5: wskakuje na grzyb, a ten wyrzuca go w górę
+    - {t: 34, od: 5, up: 0, fwd: -0.3, lean: 366, tall: 0.7}
+    - {t: 37, od: 5, up: 1.9, fwd: 0.25, lean: 346, tall: 1.12, arms: 150, ease: out}
+    - {t: 40, od: 5, up: 0.75, fwd: 0.45, lean: 368, tall: 0.55, arms: 20, ease: in}
+    - {t: 46, od: 5, do: 5, up: 2.7, fwd: -0.2, lean: 720, tall: 1.15, arms: 160, ease: out}
+    - {t: 51, od: 5, do: 5, up: 0, fwd: -0.7, lean: 720, tall: 0.85, arms: 0, ease: in}
+    # 6: wisi w górze, widzi purchawkę i leci na nią pazurami w dół
+    - {t: 46, od: 6, up: 2.6, fwd: 0.1, lean: 720, tall: 1.15, arms: 160, head: 0, run: 0, ease: out}
+    - {t: 54, od: 6, up: 2.8, fwd: -0.4, lean: 752, head: 24, arms: 172, run: 0.6, tall: 1.15}
+    - {t: 59, od: 6, up: 1.2, fwd: -0.7, lean: 800, tall: 0.9, arms: 150, run: 0, open: 0, head: 24, ease: in}
+    - {t: 64, od: 6, up: 1.9, fwd: -1.2, lean: 690, tall: 1.1, arms: 100, open: 60, head: 0, ease: out}
+    - {t: 69, od: 6, up: 0, fwd: -1.5, lean: 720, tall: 0.8, arms: 0, open: 0, ease: in}
+  shots:
+    - {t: 20, end: 25, od: 3, pos: [0, 0.2, 0.5], aim: [-0.3, 1.3, 0], arc: 0.7, repeat: {times: 3, t: 2, end: 1, aim: [0.3, -0.25, 0], arc: 0.25}}
+  fx:
+    # 1: kopczyk biegnie do wroga
+    - {model: ground, tint: none, at: home, sized: false, pos: [0, -0.22, 0.3], ring: [5, 0.36], rot: [-90, 0, 0], swing: -44, rise: 0.3, ease: heave, scale: 0.36, start: 5, life: 8, fade: 0, rough: 0.6}
+    - {model: grzyby_kopczyk, tint: none, at: self, sized: false, scale: [[0.6, 0.1, 0.6], [1.0, 0.95, 1.0]], ease: back, start: 7, life: 6, fade: 0}
+    - {model: grzyby_kopczyk, tint: none, at: steps, every: 1, sized: false, rot: [40, 0, 0], scale: [[0.7, 0.05, 0.7], [0.8, 0.6, 0.8]], ease: heave, start: 8, life: 8, fade: 0}
+    - {model: ground, tint: none, at: steps, every: 1, sized: false, pos: [0.34, -0.3, 0.2], rot: [0, 25, 0], rise: 0.36, ease: heave, scale: 0.34, start: 8, life: 7, fade: 0, lod: high}
+    # pęka ziemia i wyłażą pazury
+    - {model: ground, tint: none, at: target, pos: [0, -0.3, 0], ring: [6, 0.38, 0.55], rot: [-90, 0, 0], swing: -46, rise: 0.4, ease: heave, scale: 0.28, start: 12, life: 14, fade: 0, rough: 0.6}
+    - {model: wspolne_pazury, tint: core, at: target, pos: [0, 1.2, -0.5], rot: [0, 0, 196], face: true, scale: [0.6, 1.25], start: 13, life: 6, fade: 4}
+    - {model: tytan_pyl, tint: none, at: target, pos: [0, 0.35, 0], face: true, around: true, ring: [5, 0.35, 1.0], rise: 0.6, scale: [0.35, 0.8], start: 13, life: 9, fade: 8, rough: 0.5, lod: medium}
+    # 2: wzdłuż podkopu wyrastają grzybki
+    - {model: grzyby_maly, tint: none, od: 2, at: steps, every: 2, pos: [0.3, 0, 0], ring: [1, 0], scale: [[0.3, 0.02, 0.3], [0.62, 0.62, 0.62]], ease: heave, start: 8, life: 16, fade: 0}
+    # 3: góra ziemi na głowie
+    - {model: grzyby_gruda, tint: none, od: 3, at: path, scale: 0.55, tumble: 300, life: 6}
+    - {model: grzyby_chmurka, tint: main, od: 3, at: target, pos: [0, 0.9, 0], face: true, ring: [3, 0.2, 0.6], scale: [0.4, 0.95], start: 24, life: 9, fade: 7, hit: 1}
+    - {model: ground, tint: none, od: 3, at: target, pos: [0, -0.2, 0], ring: [6, 0.5], rot: [20, 30, 0], rise: 0.42, ease: heave, scale: 0.34, start: 25, life: 13, fade: 0, rough: 0.9, hit: 1}
+    # 4: na kopcu od razu coś rośnie
+    - {model: grzyby_maly, tint: none, od: 4, at: target, ring: [4, 0.72, 0.72, 40], scale: [[0.16, 0.01, 0.16], [0.4, 0.4, 0.4]], ease: heave, start: 27, life: 15, fade: 0, rough: 0.5, hit: 1}
+    - {model: grzyby_kolo, tint: main, od: 4, at: target, pos: [0, 0.08, 0], scale: [0.6, 2.2], start: 25, life: 9, fade: 6, hit: 1}
+    # 5: trampolina: wyrasta, ugina się i strzela
+    - {model: grzyby_trampolina, tint: none, od: 5, at: target, scale: [[0.3, 0.02, 0.3], [0.8, 0.62, 0.8]], ease: back, start: 31, life: 7, fade: 0, hit: 2}
+    - {model: grzyby_trampolina, tint: none, od: 5, at: target, scale: [[0.8, 0.62, 0.8], [0.92, 0.3, 0.92]], ease: out, start: 39, life: 2, fade: 0, hit: 2}
+    - {model: grzyby_trampolina, tint: none, od: 5, at: target, scale: [[0.92, 0.3, 0.92], [0.74, 0.86, 0.74]], ease: back, start: 42, life: 5, fade: 0, hit: 2}
+    - {model: grzyby_trampolina, tint: none, od: 5, at: target, scale: [[0.74, 0.86, 0.74], [0.4, 0.02, 0.4]], ease: in, start: 48, life: 5, fade: 0, hit: 2}
+    - {model: ground, tint: none, od: 5, at: target, pos: [0, -0.34, 0], ring: [7, 0.5, 0.62], rot: [-90, 0, 0], swing: -40, rise: 0.36, ease: heave, scale: 0.26, start: 31, life: 12, fade: 0, rough: 0.6, lod: medium, hit: 2}
+    - {model: wspolne_ped, tint: core, od: 5, at: target, pos: [0, 1.6, 0], ring: [5, 0.6], rot: [0, 90, 0], rise: 2.6, scale: [[0.5, 0.5, 0.8], [0.3, 0.3, 1.3]], start: 40, life: 7, fade: 5, rough: 0.3, hit: 2}
+    - {model: grzyby_kolo, tint: second, od: 5, at: target, pos: [0, 1.0, 0], rise: 2.0, scale: [1.6, 0.8], start: 39, life: 9, fade: 6, hit: 2}
+    # 6: purchawka: puch, puch, puch i bach
+    - {model: grzyby_purchawka, tint: none, od: 6, at: target, pos: [0, 0, -0.75], face: upright, scale: [[0.3, 0.05, 1], [0.75, 0.6, 1]], ease: back, start: 46, life: 4, fade: 0, hit: 3}
+    - {model: grzyby_purchawka, tint: none, od: 6, at: target, pos: [0, 0, -0.75], face: upright, scale: [[0.75, 0.6, 1], [1.05, 0.95, 1]], ease: back, start: 51, life: 3, fade: 0, hit: 3}
+    - {model: grzyby_purchawka, tint: none, od: 6, at: target, pos: [0, 0, -0.75], face: upright, scale: [[1.05, 0.95, 1], [1.4, 1.35, 1]], ease: back, start: 55, life: 3, fade: 0, hit: 3}
+    - {model: grzyby_purchawka_pek, tint: none, od: 6, at: target, pos: [0, 0, -0.75], face: upright, scale: [[1.7, 0.9, 1], [1.4, 1.2, 1]], ease: back, start: 59, life: 14, fade: 3, hit: 3}
+    - {model: grzyby_wybuch, tint: none, od: 6, at: target, pos: [0, 0.2, 0.1], face: upright, scale: [[0.8, 0.5, 1], [2.1, 2.1, 1]], ease: back, start: 58, life: 6, fade: 0, hit: 3}
+    - {model: grzyby_wybuch, tint: none, od: 6, at: target, pos: [0, 0.2, 0.1], face: upright, scale: [[2.1, 2.1, 1], [2.3, 2.35, 1]], start: 65, life: 9, fade: 5, hit: 3}
+    - {model: grzyby_kolo, tint: second, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.8, 3.4], start: 58, life: 10, fade: 7, hit: 3}
+    - {model: grzyby_chmurka, tint: second, od: 6, at: target, pos: [0, 0.5, 0], face: true, around: true, ring: [7, 0.7, 1.9], rise: 0.7, scale: [0.6, 1.2], start: 59, life: 12, fade: 10, rough: 0.5, lod: medium, hit: 3}
+  struck:
+    - {model: grzyby_rozprysk, tint: core, at: origin, face: true, scale: [0.5, 1.4], life: 4, fade: 3}
+    - {model: wspolne_kamyk, tint: main, od: 2, at: origin, ring: [3, 0.2, 0.9], hop: 0.8, tumble: 260, scale: [0.2, 0.1], life: 8, fade: 3, rough: 0.5, lod: high}
+  sounds:
+    - {play: kompan.pies_warkot, t: 1, volume: 0.7, pitch: 1.25}
+    - {play: terron.gruz, t: 7, volume: 0.7, pitch: 1.2}
+    - {play: terron.wyrwanie, t: 12, at: target, volume: 0.6, pitch: 1.3}
+    - {play: feral.pazury, t: 14, at: target}
+    - {play: kompan.piasek_podmuch, t: 21, od: 3, volume: 0.8}
+    - {play: terron.gruz, t: 25, od: 3, at: target}
+    - {play: kompan.grzyb_boing, t: 40, od: 5, at: target}
+    - {play: kompan.para_syk, t: 49, od: 6, at: target, volume: 0.6, pitch: 0.7}
+    - {play: kompan.zarodniki_puf, t: 59, od: 6, at: target, pitch: 0.6}
+    - {play: ignar.wybuch, t: 59, od: 6, at: target, volume: 0.6, pitch: 0.7}
+  basic:
+    - {model: grzyby_gruda, tint: none, at: path, scale: 0.34, tumble: 160, life: 4}
+    - {model: grzyby_chmurka, tint: main, at: origin, face: true, scale: [0.25, 0.7], life: 6, fade: 5}
+76: # Pszczoła Grzybowych Wysp: biedronka zarodnikowa
+  # Wesoła i okrągła, przynosi szczęście. Swoje kropki ma na sprężynkach i chętnie się nimi dzieli, także z wrogami.
+  name: Szczęśliwe Kropki
+  look: {1: "strząsa z grzbietu kropkę, a ta skacze i pęka", 3: trzy kropki skaczą jedna za drugą, 5: siedem kropek siada w kręgu i wybucha jak lont, 6: z kropek robi się wielka biedronka i toczy się przez wrogów}
+  color: 0xFF484F
+  second: 0x8CF07A
+  radius: 1.8
+  hits: [{t: 13, weight: 3}, {t: 19, weight: 2, od: 3}, {t: 25, weight: 2, od: 3}, {t: 40, weight: 2, od: 5}, {t: 46, weight: 3, od: 5}, {t: 61, weight: 6, od: 6}]
+  end: {1: 25, 3: 36, 5: 55, 6: 75}
+  body:
+    # kłania się, trzęsie grzbietem i wystrzeliwuje kropkę
+    - {t: 3, way: 0.2, lean: 28, head: 24, tall: 0.86, wings: 14}
+    - {t: 5, lean: 34, shake: 1, wings: 44, flap: 0.8}
+    - {t: 7, way: 0.3, up: 0.35, lean: -26, head: -20, tall: 1.16, shake: 0, wings: 74, flap: 0, ease: out}
+    - {t: 10, up: 0, lean: 4, head: 0, tall: 0.92, wings: 10}
+    # 3: jeszcze dwa razy, na zmianę lewym i prawym bokiem
+    - {t: 11, od: 3, roll: 0, lean: 26, shake: 0.9, wings: 40}
+    - {t: 13, od: 3, up: 0.4, roll: -26, lean: -22, tall: 1.14, shake: 0, wings: 76, ease: out}
+    - {t: 16, od: 3, up: 0, roll: 0, lean: 24, tall: 0.88, shake: 0.9, wings: 30}
+    - {t: 19, od: 3, up: 0.5, roll: 26, lean: -24, tall: 1.16, shake: 0, wings: 78, ease: out}
+    - {t: 22, od: 3, up: 0, roll: 0, lean: 0, tall: 0.94, wings: 10}
+    # 5: wzlatuje i w tańcu rozsadza kropki w kręgu
+    - {t: 26, od: 5, way: 0.3, up: 0, lean: 0, yaw: 0, flap: 0}
+    - {t: 31, od: 5, way: 0.6, up: 1.5, lean: 14, yaw: 180, wings: 26, flap: 1}
+    - {t: 37, od: 5, way: 0.6, up: 1.7, yaw: 540, wings: 26, head: 0}
+    - {t: 42, od: 5, up: 1.4, yaw: 720, lean: 20, head: 16}
+    # 6: wskakuje na kulę i drepcze po niej jak w cyrku
+    - {t: 47, od: 6, way: 0.7, up: 1.6, side: 0, yaw: 720, lean: 0, head: 0, wings: 30, flap: 1, run: 0}
+    - {t: 52, od: 6, way: 1, up: 2.5, side: -1.5, yaw: 630, wings: 20, flap: 0.5, run: 1}
+    - {t: 66, od: 6, way: 1, up: 2.4, side: 1.5, yaw: 630, wings: 44, flap: 0.4, run: 1, ease: linear}
+    - {t: 69, od: 6, way: 0.7, up: 1.6, side: 0.4, yaw: 720, wings: 70, flap: 1, run: 0}
+  shots:
+    - {t: 7, end: 10, pos: [0, 0.9, 0], aim: [0, 0.35, -1.15], arc: 0.9}
+    - {t: 10, end: 13, from: target, pos: [0, 0.35, -1.15], aim: [0, 1.1, 0], arc: 0.9}
+    # 3: druga i trzecia, z lewej i z prawej
+    - {t: 13, end: 16, od: 3, pos: [-0.2, 0.9, 0], aim: [-1.0, 0.35, -0.8], arc: 1.1}
+    - {t: 16, end: 19, od: 3, from: target, pos: [-1.0, 0.35, -0.8], aim: [-0.2, 1.1, 0], arc: 1.1}
+    - {t: 19, end: 22, od: 3, pos: [0.2, 0.9, 0], aim: [1.0, 0.35, -0.8], arc: 1.3}
+    - {t: 22, end: 25, od: 3, from: target, pos: [1.0, 0.35, -0.8], aim: [0.2, 1.1, 0], arc: 1.3}
+  fx:
+    # 1: hop, hop, puk
+    - {model: grzyby_kropka, tint: none, do: 2, at: path, face: true, scale: 0.9, spin: 40, life: 4}
+    - {model: grzyby_kropka, tint: none, od: 3, at: path, face: true, scale: 0.72, spin: 40, life: 4}
+    - {model: grzyby_kolo, tint: main, at: target, pos: [0, 0.06, -1.15], scale: [0.1, 0.55], start: 9, life: 5, fade: 4}
+    - {model: grzyby_rozprysk, tint: main, at: target, pos: [0, 1.1, -0.3], face: true, scale: [0.5, 1.5], start: 12, life: 6, fade: 4}
+    - {model: grzyby_kolo, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.8], start: 12, life: 8, fade: 6}
+    # 2: tam, gdzie pękła, rośnie koniczyna na szczęście
+    - {model: grzyby_koniczyna, tint: none, od: 2, do: 3, at: target, pos: [0, 0.05, 0], scale: [0.2, 1.2], spin: 50, ease: back, start: 13, life: 11, fade: 4}
+    - {model: wspolne_serce, tint: main, od: 2, at: target, pos: [0, 1.3, 0], face: true, around: true, ring: [4, 0.3, 0.9], rise: 1.0, scale: [0.12, 0.3], start: 13, life: 11, fade: 4, rough: 0.5, lod: medium}
+    # 3: dwie następne
+    - {model: grzyby_rozprysk, tint: second, od: 3, at: target, pos: [-0.2, 1.1, -0.3], face: true, scale: [0.5, 1.6], start: 18, life: 6, fade: 4, hit: 1}
+    - {model: grzyby_kolo, tint: second, od: 3, at: target, pos: [-0.2, 0.08, 0], scale: [0.4, 1.8], start: 18, life: 8, fade: 6, hit: 1}
+    - {model: grzyby_rozprysk, tint: main, od: 3, at: target, pos: [0.2, 1.1, -0.3], face: true, scale: [0.6, 1.9], start: 24, life: 7, fade: 5, hit: 2}
+    - {model: grzyby_kolo, tint: main, od: 3, at: target, pos: [0.2, 0.09, 0], scale: [0.4, 2.0], start: 24, life: 8, fade: 6, hit: 2}
+    # 4: koniczyna zostaje i przy trzeciej kropce rozkwita na całego
+    - {model: grzyby_koniczyna, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.2, 1.1], spin: 40, ease: back, start: 13, life: 11, fade: 0}
+    - {model: grzyby_koniczyna, tint: none, od: 4, at: target, pos: [0, 0.05, 0], rot: [40, 0, 0], scale: [1.1, 2.4], spin: 60, ease: back, start: 24, life: 10, fade: 4, hit: 2}
+    - {model: pillar, tint: second, od: 4, at: target, ring: [4, 0.75, 0.75, 45], scale: [[0.2, 0.4, 0.2], [0.05, 2.0, 0.05]], start: 25, life: 7, fade: 4, hit: 2}
+    # 5: siedem kropek siada w kręgu, iskra biegnie i odpala je po kolei
+    - {model: grzyby_kropka, tint: none, od: 5, at: target, pos: [0, 0.42, 1.05], face: true, hop: 0.7, scale: [0.42, 0.42], start: 29, life: 11, fade: 0, hit: 3, repeat: {times: 7, turn: 51.43, start: 1}}
+    - {model: grzyby_kolo, tint: main, od: 5, at: target, pos: [0, 0.05, 0], scale: [0.6, 1.25], spin: 40, start: 33, life: 14, fade: 4, hit: 3}
+    - {model: gwiazda_mala, tint: none, od: 5, at: target, pos: [0, 0.75, 0], face: true, around: true, ring: [1, 1.05], spin: 330, scale: [0.4, 0.5], ease: linear, start: 38, life: 9, fade: 0, hit: 3}
+    - {model: grzyby_rozprysk, tint: main, od: 5, at: target, pos: [0, 0.6, 1.05], face: true, scale: [0.3, 1.15], start: 39, life: 6, fade: 4, hit: 3, repeat: {times: 7, turn: 51.43, start: 1}}
+    - {model: grzyby_chmurka, tint: core, od: 5, at: target, pos: [0, 0.5, 1.05], face: true, rise: 0.7, scale: [0.3, 0.8], start: 40, life: 8, fade: 7, lod: medium, hit: 3, repeat: {times: 7, turn: 51.43, start: 1}}
+    # 6: kula zbiera się z boku, toczy się po wrogach i rozsypuje się na szczęście
+    - {model: grzyby_kropka, tint: none, od: 6, at: target, pos: [-1.55, 1.3, 0], face: true, ring: [7, 1.4, 0.1], spin: 160, scale: [0.3, 0.5], ease: in, start: 46, life: 5, fade: 0, hit: 5}
+    - {model: grzyby_biedronka, tint: none, od: 6, at: target, pos: [-1.55, 1.42, 0], scale: [0.2, 0.92], ease: back, start: 50, life: 3, fade: 0, hit: 5}
+    - {model: grzyby_biedronka, tint: none, od: 6, at: target, pos: [-1.55, 1.42, 0], travel: 3.1, heading: 90, swing: 560, scale: 0.92, ease: linear, start: 54, life: 12, fade: 0, hit: 5}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [-1.55, 0.3, 0.3], face: true, travel: 2.6, heading: 90, scale: [0.4, 0.9], ease: linear, start: 55, life: 14, fade: 8, lod: medium, hit: 5, repeat: {times: 2, start: 3}}
+    - {model: grzyby_kolo, tint: main, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.8, 3.0], start: 60, life: 9, fade: 6, hit: 5}
+    - {model: grzyby_koniczyna, tint: none, od: 6, at: target, pos: [0, 0.06, 0], scale: [0.6, 2.7], spin: 70, ease: back, start: 60, life: 14, fade: 5, hit: 5}
+    - {model: grzyby_kropka, tint: none, od: 6, at: target, pos: [1.55, 0.6, 0], face: true, around: true, ring: [7, 0.2, 1.1], hop: 1.9, scale: [0.42, 0.3], start: 67, life: 11, fade: 4, rough: 0.4, hit: 5}
+    - {model: grzyby_rozprysk, tint: main, od: 6, at: target, pos: [1.55, 1.3, 0], face: true, scale: [0.8, 2.4], start: 66, life: 6, fade: 5, hit: 5}
+  struck:
+    - {model: grzyby_rozprysk, tint: core, at: origin, face: true, scale: [0.4, 1.2], life: 4, fade: 3}
+    - {model: wspolne_serce, tint: main, od: 2, at: origin, face: true, scale: [0.2, 0.5], rot: [0, 0, 12], life: 6, fade: 3, lod: medium}
+  sounds:
+    - {play: kompan.owad_bzyk, t: 3, volume: 0.7, pitch: 1.3}
+    - {play: kompan.skok, t: 10, at: target, volume: 0.6, pitch: 1.5}
+    - {play: kompan.babel_peka, t: 13, at: target, pitch: 1.1}
+    - {play: kompan.babel_peka, t: 19, od: 3, at: target, pitch: 1.25}
+    - {play: kompan.babel_peka, t: 25, od: 3, at: target, pitch: 1.4}
+    - {play: kompan.maluch_radosc, t: 30, od: 5, volume: 0.8, pitch: 1.3}
+    - {play: kompan.iskra, t: 39, od: 5, at: target}
+    - {play: kompan.babel_peka, t: 42, od: 5, at: target, pitch: 1.5}
+    - {play: kompan.babel_peka, t: 46, od: 5, at: target, pitch: 0.8}
+    - {play: kompan.pancerz_toczenie, t: 53, od: 6, at: target}
+    - {play: terron.glaz, t: 61, od: 6, at: target, pitch: 1.2}
+    - {play: kompan.dzwoneczki, t: 67, od: 6, at: target}
+  basic:
+    - {model: grzyby_kropka, tint: none, at: path, face: true, scale: 0.34, spin: 60, life: 4}
+    - {model: grzyby_rozprysk, tint: main, at: origin, face: true, scale: [0.2, 0.75], life: 5, fade: 4}
+77: # Aksolotl Grzybowych Wysp: ropucha zarodników
+  # Leniwa i zawsze głodna. Nie rusza się bez potrzeby: wszystko, na co ma ochotę, przyciąga do siebie jęzorem.
+  name: Lepki Jęzor
+  look: {1: łapie wroga długim jęzorem i szarpie, 3: drugi jęzor łapie następnego wroga, 5: nadyma się jak balon i jednym KUM zdmuchuje wrogów, 6: skacze wysoko i spada brzuchem na wrogów}
+  color: 0xAACA45
+  second: 0xFF7FA8
+  radius: 2.3
+  hits: [{t: 11, weight: 3}, {t: 23, weight: 2, od: 3, next: true}, {t: 41, weight: 3, od: 5}, {t: 59, weight: 6, od: 6}]
+  end: {1: 25, 3: 35, 5: 53, 6: 75}
+  body:
+    # rozsiada się, otwiera paszczę, strzela jęzorem i ciągnie
+    - {t: 4, way: 0.3, tall: 0.82, lean: -4}
+    - {t: 7, lean: -16, head: -18, tall: 0.94, fwd: -0.18}
+    - {t: 9, lean: 14, head: -12, tall: 0.9, fwd: 0.22, ease: out}
+    - {t: 12, lean: 8, fwd: 0.1, shake: 0}
+    - {t: 16, lean: -20, head: 10, tall: 1.08, fwd: -0.35, shake: 0.3}
+    - {t: 18, lean: 8, head: 0, tall: 0.78, fwd: 0, shake: 0, ease: in}
+    # 3: jeszcze jeden kęs
+    - {t: 20, od: 3, lean: -14, head: -18, tall: 0.96, fwd: -0.15}
+    - {t: 22, od: 3, lean: 14, head: -12, tall: 0.88, fwd: 0.25, ease: out}
+    - {t: 27, od: 3, lean: -22, head: 10, tall: 1.1, fwd: -0.4, shake: 0.3}
+    - {t: 30, od: 3, lean: 6, head: 0, tall: 0.76, fwd: 0, shake: 0, size: 1, ease: in}
+    # 5: nadyma się trzema haustami i wypuszcza wszystko naraz
+    - {t: 32, od: 5, size: 1.25, tall: 1.0, lean: -6, ease: back}
+    - {t: 35, od: 5, size: 1.55, tall: 1.06, lean: -8, ease: back}
+    - {t: 38, od: 5, size: 1.95, tall: 1.12, lean: -12, shake: 0.4, ease: back}
+    - {t: 40, od: 5, size: 1.95, tall: 1.12, lean: -14, shake: 0.7, head: 0}
+    - {t: 42, od: 5, size: 0.95, tall: 0.66, lean: 18, head: -20, shake: 0, fwd: 0.2, ease: out}
+    - {t: 46, od: 5, size: 1, tall: 1.06, lean: 0, head: 0, fwd: 0}
+    # 6: skok pod sam sufit i na brzuch
+    - {t: 50, od: 6, way: 0.35, up: 0, tall: 0.52, lean: -8, size: 1, legs: 0}
+    - {t: 55, od: 6, way: 0.95, up: 3.0, tall: 1.3, lean: -28, legs: 60, size: 1.2, fwd: 0, ease: out}
+    - {t: 57, od: 6, way: 1, up: 3.1, fwd: 0.4, tall: 0.9, lean: 0, legs: 80, size: 1.5}
+    - {t: 59, od: 6, up: 0, tall: 0.36, legs: 84, size: 1.75, ease: in}
+    - {t: 62, od: 6, up: 0, tall: 0.78, legs: 70, size: 1.5}
+    - {t: 64, od: 6, tall: 0.46, size: 1.55}
+    - {t: 66, od: 6, tall: 0.68, size: 1.3, fwd: 0.4}
+  shots:
+    - {t: 8, end: 11, pos: [0, 0.42, 0.5]}
+    - {t: 11, end: 18, from: target, to: body, aim: [0, 0.42, 0.5], ease: in}
+    - {t: 20, end: 23, od: 3, pos: [0, 0.42, 0.5]}
+    - {t: 23, end: 30, od: 3, from: target, to: body, aim: [0, 0.42, 0.5], ease: in}
+  fx:
+    # jęzor: im większa ropucha, tym grubszy
+    - {model: grzyby_jezyk, tint: none, do: 2, at: cord, sized: false, ring: [4, 0], scale: [0.36, 0.36, 1], life: 4}
+    - {model: grzyby_jezyk, tint: none, od: 3, do: 4, at: cord, sized: false, ring: [4, 0], scale: [0.5, 0.5, 1], life: 4}
+    - {model: grzyby_jezyk, tint: none, od: 5, at: cord, sized: false, ring: [4, 0], scale: [0.66, 0.66, 1], life: 4}
+    - {model: grzyby_jezyk_koniec, tint: none, at: path, face: true, scale: 0.6, life: 4}
+    # 1: plask
+    - {model: wspolne_plusk, tint: second, at: target, pos: [0, 0.7, -0.35], face: upright, scale: [0.4, 1.0], start: 10, life: 6, fade: 4}
+    - {model: grzyby_rozprysk, tint: main, at: target, pos: [0, 1.0, -0.3], face: true, scale: [0.4, 1.2], start: 10, life: 6, fade: 4}
+    - {model: grzyby_kolo, tint: main, at: target, pos: [0, 0.06, 0], scale: [0.4, 1.6], start: 10, life: 8, fade: 6}
+    # 2: z jęzora kapie
+    - {model: wspolne_kropla, tint: main, od: 2, at: wake, every: 2, rot: [0, -90, 0], rise: -0.7, scale: [0.24, 0.12], ease: in, life: 7, fade: 3, lod: medium}
+    # 3: następny kęs
+    - {model: wspolne_plusk, tint: second, od: 3, at: target, pos: [0, 0.7, -0.35], face: upright, scale: [0.4, 1.1], start: 22, life: 6, fade: 4, hit: 1}
+    - {model: grzyby_kolo, tint: second, od: 3, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.7], start: 22, life: 8, fade: 6, hit: 1}
+    # 4: szarpie tak, że odrywa kawałek podłogi
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.2, 0], ring: [6, 0.4, 0.55], rot: [-90, 0, 0], swing: -50, rise: 0.4, ease: heave, scale: 0.26, start: 23, life: 13, fade: 0, rough: 0.6, hit: 1}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, 0.3, -0.3], ring: [3, 0.25, 0.5], travel: -0.9, hop: 1.1, tumble: 200, scale: 0.16, start: 24, life: 9, fade: 0, rough: 0.6, hit: 1}
+    - {model: tytan_pyl, tint: none, od: 4, at: target, pos: [0, 0.35, 0], face: true, around: true, ring: [5, 0.3, 1.0], rise: 0.6, scale: [0.35, 0.8], start: 23, life: 9, fade: 8, rough: 0.5, lod: medium, hit: 1}
+    # 5: wdech, a potem KUM
+    - {model: wspolne_ped, tint: core, od: 5, at: self, pos: [0, 0.5, 1.6], rot: [180, 0, 0], travel: -1.0, scale: [[0.5, 0.5, 0.8], [0.2, 0.2, 0.6]], start: 31, life: 4, fade: 2, repeat: {times: 3, start: 3}}
+    - {model: grzyby_kum, tint: none, od: 5, at: self, pos: [0, 1.85, 0.3], face: true, scale: [0.3, 1.35], rot: [0, 0, -8], ease: back, start: 40, life: 5, fade: 0}
+    - {model: grzyby_kum, tint: none, od: 5, at: self, pos: [0, 1.85, 0.3], face: true, scale: [1.35, 1.5], rot: [0, 0, -8], start: 46, life: 7, fade: 3}
+    - {model: wspolne_glos, tint: main, od: 5, at: self, pos: [0, 0.6, 0.7], travel: 2.4, scale: [0.8, 2.6], start: 40, life: 7, fade: 4, repeat: {times: 2, start: 2}}
+    - {model: grzyby_kolo, tint: main, od: 5, at: target, pos: [0, 0.08, 0], scale: [0.6, 2.8], start: 40, life: 9, fade: 6, hit: 2}
+    - {model: grzyby_chmurka, tint: main, od: 5, at: target, pos: [0, 0.7, -0.7], face: true, around: true, ring: [6, 0.3, 0.9], travel: 1.3, rise: 0.5, scale: [0.5, 1.1], start: 40, life: 10, fade: 7, rough: 0.5, hit: 2}
+    - {model: grzyby_rozprysk, tint: core, od: 5, at: target, pos: [0, 1.1, -0.3], face: true, scale: [0.7, 2.2], start: 40, life: 6, fade: 4, hit: 2}
+    # 6: ziemia pod brzuchem faluje jak galareta, a ślad zostaje
+    - {model: grzyby_cien, tint: none, od: 6, at: target, pos: [0, 0.05, 0], scale: [0.5, 1.5], start: 53, life: 6, fade: 0, hit: 3}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.5, 0], ring: [8, 0.95], rot: [-90, 0, 0], swing: -10, rise: 0.6, ease: heave, scale: [0.42, 0.36, 0.62], start: 58, life: 7, fade: 0, hit: 3}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.5, 0], ring: [8, 1.4, 1.4, 22], rot: [-90, 0, 0], swing: -10, rise: 0.5, ease: heave, scale: [0.42, 0.36, 0.9], start: 61, life: 7, fade: 0, hit: 3}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.5, 0], ring: [10, 1.85], rot: [-90, 0, 0], swing: -10, rise: 0.42, ease: heave, scale: [0.42, 0.36, 0.95], start: 64, life: 7, fade: 0, lod: medium, hit: 3}
+    - {model: grzyby_kolo, tint: main, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.8, 3.2], start: 58, life: 10, fade: 6, hit: 3, repeat: {times: 2, start: 4}}
+    - {model: grzyby_odcisk, tint: none, od: 6, at: target, pos: [0, 0.07, 0], scale: [1.5, 1.8], start: 59, life: 18, fade: 6, hit: 3}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [6, 0.8, 1.9], rise: 0.7, scale: [0.6, 1.2], start: 58, life: 11, fade: 9, rough: 0.5, lod: medium, hit: 3}
+  struck:
+    - {model: grzyby_rozprysk, tint: second, at: origin, face: true, scale: [0.4, 1.2], life: 4, fade: 3}
+    - {model: wspolne_kropla, tint: main, od: 2, at: origin, ring: [3, 0.3, 0.7], rot: [0, -90, 0], hop: 0.4, rise: -0.7, scale: [0.22, 0.12], life: 9, fade: 3, rough: 0.5, lod: high}
+  sounds:
+    - {play: kompan.zaba_kum, t: 3, volume: 0.6, pitch: 1.2}
+    - {play: kompan.zaba_jezyk, t: 9}
+    - {play: kompan.sluz_plask, t: 11, at: target}
+    - {play: kompan.zaba_jezyk, t: 21, od: 3, pitch: 0.85}
+    - {play: kompan.sluz_plask, t: 23, od: 3, at: target, pitch: 0.85}
+    - {play: kompan.skrzydla, t: 33, od: 5, volume: 0.5, pitch: 0.6}
+    - {play: kompan.zaba_kum, t: 40, od: 5, pitch: 0.55}
+    - {play: kompan.zarodniki_puf, t: 42, od: 5, at: target, pitch: 0.8}
+    - {play: kompan.skok, t: 51, od: 6, pitch: 0.7}
+    - {play: terron.kolos, t: 59, od: 6, at: target, volume: 0.9}
+    - {play: kompan.sluz_plask, t: 60, od: 6, at: target, pitch: 0.55}
+  basic:
+    - {model: wspolne_kropla, tint: main, at: path, scale: 0.36, life: 4}
+    - {model: grzyby_rozprysk, tint: main, at: origin, face: true, scale: [0.2, 0.7], life: 5, fade: 4}
+78: # Śluz Grzybowych Wysp: muchomorek
+  # Psotny malec w za dużym kapeluszu. Kapelusz jest twardy, a on uważa, że od tego właśnie jest.
+  name: Kapeluszowy Skok
+  look: {1: wyskakuje i wali kapeluszem z góry, 3: odbija się od wrogów trzy razy i coraz wyżej, 5: dookoła wrogów wyrasta czarci krąg i tańczy, 6: "rośnie jak dom, siada i maleje, jakby nigdy nic"}
+  color: 0xFE6351
+  second: 0xFFE39A
+  radius: 2.2
+  hits: [{t: 12, weight: 3}, {t: 20, weight: 2, od: 3, next: true}, {t: 29, weight: 3, od: 3, next: true}, {t: 44, weight: 3, od: 5}, {t: 61, weight: 6, od: 6}]
+  end: {1: 27, 3: 40, 5: 55, 6: 76}
+  body:
+    # chowa się pod kapelusz jak sprężyna i skacze do góry nogami
+    - {t: 2, tall: 0.66}
+    - {t: 5, way: 0, tall: 0.46, shake: 0.5}
+    - {t: 9, way: 0.75, up: 2.1, tall: 1.34, lean: 70, shake: 0, fwd: 0, ease: out}
+    - {t: 12, way: 1, up: 1.4, fwd: 0.35, tall: 0.86, lean: 180, ease: in}
+    - {t: 16, do: 2, up: 2.0, fwd: -0.2, lean: 280, tall: 1.14, ease: out}
+    - {t: 20, do: 2, up: 0, fwd: -0.7, lean: 360, tall: 0.66, ease: in}
+    - {t: 22, do: 2, tall: 1.08}
+    # 3: dwa następne odbicia, za każdym razem wyżej
+    - {t: 16, od: 3, up: 3.0, fwd: 0, lean: 360, tall: 1.24, ease: out}
+    - {t: 20, od: 3, up: 1.4, fwd: 0.35, lean: 540, tall: 0.84, ease: in}
+    - {t: 25, od: 3, up: 3.9, fwd: 0, lean: 720, tall: 1.28, ease: out}
+    - {t: 29, od: 3, up: 1.3, fwd: 0.35, lean: 900, tall: 0.78, ease: in}
+    - {t: 32, od: 3, up: 1.6, fwd: -0.4, lean: 1000, tall: 1.1, ease: out}
+    - {t: 35, od: 3, up: 0, fwd: -0.9, lean: 1080, tall: 0.66, way: 1, arm: 0, arm2: 0, ease: in}
+    - {t: 37, od: 3, tall: 1.04}
+    # 5: tańczy z całym kręgiem
+    - {t: 37, od: 5, way: 0.7, up: 0, fwd: -0.9, side: 0, roll: 0, arms: 60, open: 0}
+    - {t: 39, od: 5, up: 0.35, side: -0.35, roll: -20, arms: 160, open: 40}
+    - {t: 41, od: 5, up: 0, side: 0, roll: 0}
+    - {t: 43, od: 5, up: 0.35, side: 0.35, roll: 20, yaw: 0}
+    - {t: 45, od: 5, up: 1.0, side: 0, roll: 0, yaw: 360, tall: 1.04, ease: out}
+    - {t: 48, od: 5, up: 0, tall: 0.8, arms: 0, open: 0, size: 1, ease: in}
+    # 6: rośnie na trzy razy, podskakuje i siada
+    - {t: 50, od: 6, way: 0.7, fwd: -0.9, size: 1.7, tall: 1.12, ease: back}
+    - {t: 52, od: 6, size: 1.7, tall: 0.96}
+    - {t: 54, od: 6, size: 2.8, tall: 1.12, fwd: -0.3, ease: back}
+    - {t: 56, od: 6, size: 2.8, tall: 0.9, up: 0, way: 0.8}
+    - {t: 58, od: 6, size: 4.0, tall: 1.2, up: 1.3, way: 0.96, fwd: 0, ease: out}
+    - {t: 61, od: 6, size: 4.2, tall: 0.6, up: 0, way: 1, fwd: 0.6, ease: in}
+    - {t: 63, od: 6, tall: 0.98}
+    - {t: 65, od: 6, tall: 0.86}
+    - {t: 68, od: 6, size: 4.2, tall: 0.9, fwd: 0.6}
+    - {t: 71, od: 6, size: 1, tall: 1.2, fwd: 0, ease: back}
+  fx:
+    # 1: bęc: kapelusz odbija się na ziemi jak pieczątka
+    - {model: grzyby_kapelusz, tint: none, at: target, pos: [0, 0.05, 0], scale: [0.4, 1.3], ease: back, start: 11, life: 11, fade: 4}
+    - {model: wspolne_cios, tint: second, at: target, pos: [0, 1.7, -0.3], face: true, scale: [0.5, 1.5], start: 11, life: 5, fade: 3}
+    - {model: grzyby_kolo, tint: main, at: target, pos: [0, 0.08, 0], scale: [0.5, 2.0], start: 11, life: 8, fade: 6}
+    # 2: gwiazdki krążą nad głową
+    - {model: gwiazda_mala, tint: none, od: 2, at: target, pos: [0, 2.35, 0], face: true, around: true, ring: [4, 0.36], spin: 300, scale: [0.12, 0.2], ease: linear, start: 12, life: 14, fade: 3}
+    # 3: dwa razy bęc
+    - {model: grzyby_kapelusz, tint: none, od: 3, at: target, pos: [0, 0.055, 0], rot: [70, 0, 0], scale: [0.4, 1.5], ease: back, start: 19, life: 10, fade: 4, hit: 1}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [0, 1.7, -0.3], face: true, scale: [0.5, 1.7], start: 19, life: 5, fade: 3, hit: 1}
+    - {model: grzyby_kapelusz, tint: none, od: 3, at: target, pos: [0, 0.06, 0], rot: [150, 0, 0], scale: [0.5, 1.8], ease: back, start: 28, life: 11, fade: 4, hit: 2}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [0, 1.7, -0.3], face: true, scale: [0.6, 2.1], start: 28, life: 5, fade: 3, hit: 2}
+    - {model: grzyby_kolo, tint: second, od: 3, at: target, pos: [0, 0.09, 0], scale: [0.6, 2.4], start: 28, life: 9, fade: 6, hit: 2}
+    # 4: od trzeciego odbicia skacze też podłoga
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.3, 0], ring: [7, 0.45, 0.62], rot: [-90, 0, 0], swing: -40, rise: 0.42, ease: heave, scale: 0.27, start: 28, life: 12, fade: 0, rough: 0.5, hit: 2}
+    - {model: tytan_pyl, tint: none, od: 4, at: target, pos: [0, 0.35, 0], face: true, around: true, ring: [5, 0.4, 1.1], rise: 0.6, scale: [0.35, 0.85], start: 28, life: 9, fade: 8, rough: 0.5, lod: medium, hit: 2}
+    # 5: czarci krąg
+    - {model: grzyby_czarci_krag, tint: none, od: 5, at: target, pos: [0, 0.05, 0], scale: [0.3, 2.6], spin: 50, ease: back, start: 32, life: 20, fade: 5, hit: 3}
+    - {model: grzyby_tancerz, tint: none, od: 5, at: target, face: upright, around: true, ring: [8, 0.96], spin: 70, flap: [16, 8], scale: [[0.4, 0.02, 1], [0.44, 0.44, 1]], ease: back, start: 33, life: 10, fade: 0, hit: 3}
+    - {model: grzyby_tancerz, tint: none, od: 5, at: target, face: upright, around: true, rot: [70, 0, 0], ring: [8, 0.96, 0.55], hop: 1.5, scale: [0.46, 0.5], ease: linear, start: 43, life: 8, fade: 2, hit: 3}
+    - {model: pillar, tint: second, od: 5, at: target, ring: [8, 0.98, 0.98, 22], scale: [[0.12, 0.3, 0.12], [0.04, 2.0, 0.04]], start: 43, life: 7, fade: 4, lod: medium, hit: 3}
+    - {model: grzyby_rozprysk, tint: main, od: 5, at: target, pos: [0, 1.1, -0.3], face: true, scale: [0.6, 1.9], start: 43, life: 6, fade: 4, hit: 3}
+    # 6: siada
+    - {model: grzyby_cien, tint: none, od: 6, at: target, pos: [0, 0.07, 0], scale: [0.6, 2.4], start: 54, life: 7, fade: 0, hit: 4}
+    - {model: grzyby_kapelusz, tint: none, od: 6, at: target, pos: [0, 0.08, 0], scale: [1.6, 3.4], ease: back, start: 60, life: 15, fade: 5, hit: 4}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.36, 0], ring: [10, 1.2, 1.4], rot: [-90, 0, 0], swing: -44, rise: 0.6, ease: heave, scale: 0.38, start: 60, life: 13, fade: 0, rough: 0.5, hit: 4}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [8, 1.1, 2.2], rise: 0.7, scale: [0.7, 1.4], start: 60, life: 12, fade: 9, rough: 0.5, hit: 4}
+    - {model: grzyby_kolo, tint: core, od: 6, at: target, pos: [0, 0.1, 0], scale: [1.4, 3.8], start: 60, life: 9, fade: 6, hit: 4}
+    - {model: grzyby_tancerz, tint: none, od: 6, at: target, face: upright, around: true, ring: [6, 1.3, 1.9, 30], hop: 2.4, flap: [24, 5], scale: 0.5, ease: linear, start: 60, life: 12, fade: 3, lod: medium, hit: 4}
+    - {model: grzyby_chmurka, tint: core, od: 6, at: self, pos: [0, 1.2, 0], face: true, ring: [5, 0.4, 1.8], scale: [0.6, 1.5], start: 68, life: 8, fade: 7}
+  struck:
+    - {model: grzyby_rozprysk, tint: core, at: origin, face: true, scale: [0.4, 1.2], life: 4, fade: 3}
+    - {model: gwiazda_mala, tint: none, od: 2, at: origin, face: true, ring: [3, 0.2, 0.8], scale: [0.2, 0.1], life: 7, fade: 3, lod: medium}
+  sounds:
+    - {play: kompan.maluch_radosc, t: 2, volume: 0.8, pitch: 1.2}
+    - {play: kompan.skok, t: 6, volume: 0.7, pitch: 1.4}
+    - {play: kompan.grzyb_boing, t: 12, at: target, pitch: 1.35}
+    - {play: kompan.grzyb_boing, t: 20, od: 3, at: target, pitch: 1.2}
+    - {play: kompan.grzyb_boing, t: 29, od: 3, at: target, pitch: 1.05}
+    - {play: kompan.dzwoneczki, t: 34, od: 5, at: target}
+    - {play: kompan.maluch_radosc, t: 44, od: 5, at: target, pitch: 1.5}
+    - {play: kompan.grzyb_boing, t: 54, od: 6, pitch: 0.7}
+    - {play: terron.kolos, t: 61, od: 6, at: target, pitch: 0.9}
+    - {play: kompan.zarodniki_puf, t: 69, od: 6, at: target, pitch: 1.4}
+  basic:
+    - {model: grzyby_maly, tint: none, at: path, scale: 0.4, tumble: 200, life: 4}
+    - {model: grzyby_kapelusz, tint: none, at: origin, rot: [0, 90, 0], face: true, scale: [0.2, 0.7], life: 5, fade: 4}
+79: # Sowa Grzybowych Wysp: dudek zarodników
+  # Elegant z czubem. Jest pewien, że dyryguje, a wróg jest tylko bębnem w jego orkiestrze.
+  name: Dudkowy Werbel
+  look: {1: trzy szybkie dziobnięcia w rytmie, 3: rozkłada czub jak wachlarz i strzela piórami, 5: wybija werbel na wielkim bębnie, 6: finał orkiestry ze spadającymi parasolkami zarodników}
+  color: 0xF0A030
+  second: 0xFF6F9C
+  radius: 2.4
+  hits: [{t: 10, weight: 1}, {t: 13, weight: 1}, {t: 16, weight: 2}, {t: 27, weight: 2, od: 3}, {t: 38, weight: 1, od: 5}, {t: 44, weight: 2, od: 5}, {t: 57, weight: 3, od: 6}, {t: 64, weight: 4, od: 6}]
+  end: {1: 28, 3: 39, 5: 54, 6: 76}
+  body:
+    # stuka jak dyrygent, a potem dziobie: raz, dwa, trzy
+    - {t: 3, up: 0.3, lean: -18, head: -26, wings: 50}
+    - {t: 4.5, head: 8, wings: 18}
+    - {t: 6, head: -24, wings: 46, way: 0.2}
+    - {t: 8.5, way: 0.95, up: 0.3, fwd: -0.2, head: -36, lean: -10, wings: 34}
+    - {t: 10, way: 1, up: 0.15, fwd: 0.35, head: 38, lean: 26, wings: -10, ease: in}
+    - {t: 11.5, fwd: -0.15, head: -36, lean: -10, wings: 34}
+    - {t: 13, fwd: 0.35, head: 38, lean: 26, wings: -10, ease: in}
+    - {t: 14.5, fwd: -0.25, head: -40, lean: -16, wings: 46}
+    - {t: 16, fwd: 0.55, head: 42, lean: 36, wings: -14, ease: in}
+    - {t: 19, fwd: -0.6, up: 0.8, head: 0, lean: -14, wings: 24, way: 1, ease: out}
+    # 3: staje, stroszy czub i rzuca głową
+    - {t: 23, od: 3, way: 0.7, fwd: -0.4, up: 1.0, lean: -32, head: -26, wings: 78, ease: back}
+    - {t: 25, od: 3, lean: 24, head: 30, wings: -14, ease: in}
+    - {t: 29, od: 3, lean: 0, head: 0, wings: 10, up: 0.8, way: 0.7, fwd: -0.4}
+    # 5: werbel
+    - {t: 34, od: 5, way: 1, fwd: -0.1, up: 0.75, lean: 10, head: -30, wings: 30}
+    - {t: 35, od: 5, head: 30, lean: 22}
+    - {t: 36, od: 5, head: -20, lean: 10}
+    - {t: 38, od: 5, head: 40, lean: 30, up: 0.5, wings: -6, ease: in}
+    - {t: 39, od: 5, head: -20, lean: 10, up: 0.75}
+    - {t: 40, od: 5, head: 30, lean: 22}
+    - {t: 41, od: 5, head: -36, lean: -6, up: 1.0, wings: 50}
+    - {t: 44, od: 5, head: 46, lean: 44, up: 0.4, wings: -14, ease: in}
+    - {t: 47, od: 5, head: 0, lean: -12, up: 1.0, wings: 24, way: 1, ease: out}
+    # 6: unosi się i dyryguje całym niebem, a na koniec ucina ręką i się kłania
+    - {t: 50, od: 6, way: 0.5, fwd: 0, up: 1.5, lean: -20, head: -24, side: 0, roll: 0, wings: 74}
+    - {t: 53, od: 6, side: -0.6, roll: -24, wings: 10, head: 14}
+    - {t: 56, od: 6, side: 0.6, roll: 24, wings: 60, head: -14}
+    - {t: 59, od: 6, side: -0.6, roll: -24, wings: 10, head: 14, up: 1.5, lean: -20}
+    - {t: 62, od: 6, side: 0, roll: 0, up: 1.8, lean: -34, head: -36, wings: 86}
+    - {t: 64, od: 6, up: 1.4, lean: 24, head: 34, wings: -26, ease: in}
+    - {t: 68, od: 6, way: 0.4, up: 0.6, lean: 46, head: 40, wings: 30}
+  shots:
+    - {t: 22, end: 27, od: 3, pos: [0, 0.8, 0.2], aim: [-0.6, 1.1, 0], curve: -1.4, repeat: {times: 5, aim: [0.3, 0, 0], curve: 0.7}}
+    # 6: parasolki z zarodników kołyszą się i spadają w takt
+    - {t: 49, end: 57, od: 6, from: sky, pos: [-0.9, 5, 0.2], aim: [-0.75, 0.7, 0.1], curve: 0.7}
+    - {t: 51, end: 59, od: 6, from: sky, pos: [0.8, 5, 0.4], aim: [0.75, 0.7, 0.2], curve: -0.7}
+    - {t: 53, end: 61, od: 6, from: sky, pos: [0.1, 5, -0.7], aim: [0.1, 0.7, -0.8], curve: 0.7}
+    - {t: 55, end: 63, od: 6, from: sky, pos: [-0.2, 5, 0.9], aim: [-0.2, 0.7, 0.7], curve: -0.7}
+  fx:
+    # 1: raz, dwa, trzy
+    - {model: wspolne_cios, tint: second, at: target, pos: [-0.12, 1.25, -0.3], face: true, scale: [0.25, 0.8], start: 9, life: 4, fade: 3}
+    - {model: wspolne_cios, tint: main, at: target, pos: [0.12, 1.4, -0.3], face: true, scale: [0.25, 0.9], start: 12, life: 4, fade: 3, hit: 1}
+    - {model: wspolne_cios, tint: core, at: target, pos: [0, 1.3, -0.3], face: true, scale: [0.35, 1.4], start: 15, life: 5, fade: 3, hit: 2}
+    - {model: wspolne_nuta, tint: main, at: target, pos: [-0.3, 1.7, -0.2], face: true, rise: 1.1, travel: -0.4, heading: 70, scale: [0.12, 0.32], start: 9, life: 12, fade: 4}
+    - {model: wspolne_nuta, tint: second, at: target, pos: [0.3, 1.8, -0.2], face: true, rise: 1.2, travel: 0.4, heading: 70, scale: [0.12, 0.34], start: 12, life: 12, fade: 4, hit: 1}
+    # 2: rytm rozchodzi się po ziemi
+    - {model: ring, tint: main, od: 2, at: target, pos: [0, 0.06, 0], scale: [0.3, 1.3], start: 9, life: 7, fade: 5, repeat: {times: 3, start: 3, step: [0, 0.01, 0], scale: 1.25, hit: 1}}
+    # 3: czub jak wachlarz
+    - {model: grzyby_czub, tint: none, od: 3, at: self, pos: [0, 1.0, -0.1], face: true, scale: [0.2, 1.5], ease: back, start: 20, life: 5, fade: 0}
+    - {model: grzyby_czub, tint: none, od: 3, at: self, pos: [0, 1.0, -0.1], face: true, scale: [1.5, 1.7], start: 26, life: 6, fade: 4}
+    - {model: grzyby_piorko, tint: none, od: 3, do: 4, at: path, scale: 0.95, spin: 60, life: 6}
+    - {model: grzyby_piorko, tint: none, od: 5, at: path, nth: 1, scale: 0.95, spin: 60, life: 6}
+    - {model: grzyby_piorko, tint: none, od: 5, at: path, nth: 2, scale: 0.95, spin: 60, life: 6}
+    - {model: grzyby_piorko, tint: none, od: 5, at: path, nth: 3, scale: 0.95, spin: 60, life: 6}
+    - {model: grzyby_piorko, tint: none, od: 5, at: path, nth: 4, scale: 0.95, spin: 60, life: 6}
+    - {model: grzyby_piorko, tint: none, od: 5, at: path, nth: 5, scale: 0.95, spin: 60, life: 6}
+    - {model: grzyby_rozprysk, tint: main, od: 3, at: target, pos: [0, 1.1, -0.3], face: true, scale: [0.5, 1.7], start: 26, life: 6, fade: 4, hit: 3}
+    - {model: grzyby_kolo, tint: main, od: 3, at: target, pos: [0, 0.07, 0], scale: [0.5, 2.0], start: 26, life: 8, fade: 6, hit: 3}
+    # 4: pióra zostają wbite w ziemię i drżą
+    - {model: grzyby_piorko, tint: none, od: 4, at: target, pos: [0, 0.5, 0], ring: [6, 0.7], rot: [0, -68, 0], flap: [7, 4], scale: 0.42, start: 27, life: 13, fade: 4, rough: 0.3, hit: 3}
+    - {model: pillar, tint: second, od: 4, at: target, ring: [6, 0.7], scale: [[0.16, 0.3, 0.16], [0.04, 1.9, 0.04]], start: 27, life: 7, fade: 4, lod: medium, hit: 3}
+    # 5: bęben
+    - {model: grzyby_beben, tint: none, od: 5, at: target, scale: [[0.3, 0.02, 0.3], [0.8, 0.42, 0.8]], ease: back, start: 30, life: 6, fade: 0, hit: 4}
+    - {model: grzyby_beben, tint: none, od: 5, at: target, scale: [[0.88, 0.26, 0.88], [0.8, 0.42, 0.8]], ease: back, start: 37, life: 5, fade: 0, hit: 4}
+    - {model: grzyby_beben, tint: none, od: 5, at: target, scale: [[0.95, 0.2, 0.95], [0.8, 0.44, 0.8]], ease: back, start: 43, life: 6, fade: 0, hit: 5}
+    - {model: grzyby_beben, tint: none, od: 5, at: target, scale: [[0.8, 0.44, 0.8], [0.5, 0.02, 0.5]], ease: in, start: 50, life: 4, fade: 0, hit: 5}
+    - {model: grzyby_kolo, tint: main, od: 5, at: target, pos: [0, 0.75, 0], scale: [0.4, 1.7], start: 34, life: 7, fade: 5, hit: 4, repeat: {times: 3, start: 2, step: [0, 0.05, 0], scale: 1.1}}
+    - {model: grzyby_kolo, tint: second, od: 5, at: target, pos: [0, 0.8, 0], scale: [0.5, 2.6], start: 43, life: 9, fade: 6, hit: 5, repeat: {times: 2, start: 2, step: [0, 0.25, 0]}}
+    - {model: wspolne_nuta, tint: second, od: 5, at: target, pos: [0, 1.1, 0], face: true, around: true, ring: [5, 0.4, 1.1], hop: 0.9, rise: 0.7, scale: [0.2, 0.34], start: 43, life: 12, fade: 4, rough: 0.5, lod: medium, hit: 5}
+    # 6: finał orkiestry
+    - {model: grzyby_pieciolinia, tint: none, od: 6, at: target, pos: [0, 0.07, 0], scale: [0.6, 2.7], spin: 120, ease: out, start: 48, life: 17, fade: 0, hit: 6}
+    - {model: grzyby_parasolka, tint: main, od: 6, at: path, nth: 6, face: true, scale: 1.1, life: 8}
+    - {model: grzyby_parasolka, tint: second, od: 6, at: path, nth: 7, face: true, scale: 1.1, life: 8}
+    - {model: grzyby_parasolka, tint: core, od: 6, at: path, nth: 8, face: true, scale: 1.1, life: 8}
+    - {model: grzyby_parasolka, tint: gold, od: 6, at: path, nth: 9, face: true, scale: 1.1, life: 8}
+    - {model: grzyby_rozprysk, tint: main, od: 6, at: target, pos: [-0.75, 0.9, 0.1], face: true, scale: [0.4, 1.5], start: 56, life: 7, fade: 5, hit: 6}
+    - {model: grzyby_rozprysk, tint: second, od: 6, at: target, pos: [0.75, 0.9, 0.2], face: true, scale: [0.4, 1.5], start: 58, life: 7, fade: 5, hit: 6}
+    - {model: grzyby_rozprysk, tint: core, od: 6, at: target, pos: [0.1, 0.9, -0.8], face: true, scale: [0.4, 1.5], start: 60, life: 7, fade: 5, hit: 6}
+    - {model: grzyby_rozprysk, tint: gold, od: 6, at: target, pos: [-0.2, 0.9, 0.7], face: true, scale: [0.4, 1.5], start: 62, life: 7, fade: 5, hit: 7}
+    - {model: grzyby_czub, tint: none, od: 6, at: target, pos: [0, 2.3, 0.2], face: true, scale: [0.4, 2.4], ease: back, start: 63, life: 5, fade: 0, hit: 7}
+    - {model: grzyby_czub, tint: none, od: 6, at: target, pos: [0, 2.3, 0.2], face: true, scale: [2.4, 2.6], start: 69, life: 6, fade: 4, hit: 7}
+    - {model: grzyby_pieciolinia, tint: none, od: 6, at: target, pos: [0, 0.08, 0], rot: [120, 0, 0], scale: [2.7, 3.3], spin: 40, start: 66, life: 9, fade: 6, hit: 7}
+    - {model: grzyby_kolo, tint: second, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.8, 3.4], start: 63, life: 10, fade: 7, hit: 7}
+    - {model: wspolne_nuta, tint: core, od: 6, at: target, pos: [0, 1.0, 0], face: true, around: true, ring: [7, 0.6, 1.6], rise: 1.6, scale: [0.2, 0.4], start: 63, life: 12, fade: 5, rough: 0.5, lod: medium, hit: 7}
+  struck:
+    - {model: grzyby_rozprysk, tint: core, at: origin, face: true, scale: [0.3, 1.0], life: 4, fade: 3}
+    - {model: wspolne_nuta, tint: second, od: 2, at: origin, pos: [0.3, 0.5, 0], face: true, rise: 0.7, scale: [0.12, 0.3], life: 8, fade: 3, lod: high}
+  sounds:
+    - {play: kompan.bambus, t: 4, volume: 0.7, pitch: 1.4}
+    - {play: kompan.bambus, t: 10, at: target, pitch: 1.1}
+    - {play: kompan.bambus, t: 13, at: target, pitch: 1.25}
+    - {play: kompan.beben, t: 16, at: target, volume: 0.9, pitch: 1.4}
+    - {play: kompan.wachlarz, t: 21, od: 3}
+    - {play: astra.strzal, t: 27, od: 3, at: target, volume: 0.6, pitch: 1.3}
+    - {play: feral.werbel, t: 36, od: 5, at: target}
+    - {play: kompan.beben, t: 44, od: 5, at: target, pitch: 0.8}
+    - {play: hanami.akord, t: 57, od: 6, at: target}
+    - {play: kompan.gong, t: 64, od: 6, at: target, pitch: 1.2}
+  basic:
+    - {model: grzyby_piorko, tint: none, at: path, scale: 0.5, spin: 90, life: 4}
+    - {model: grzyby_rozprysk, tint: main, at: origin, face: true, scale: [0.2, 0.7], life: 5, fade: 4}
+80: # Lis Grzybowych Wysp: królik muchomorowy
+  # Boi się wszystkiego. Dlatego najpierw kopie, a dopiero potem sprawdza, kto to był.
+  name: Królicza Łapa
+  look: {1: tupie ze strachu i kopie obiema łapami naraz, 3: "myli wroga: skok w lewo, skok w prawo i kopniak", 5: wskakuje do grzybka i wyskakuje z trzech innych, 6: z wielkiego kapelusza wysypuje się stado królików}
+  color: 0xFF8870
+  second: 0xFFE9C8
+  radius: 1.7
+  hits: [{t: 12, weight: 3}, {t: 26, weight: 3, od: 3}, {t: 37, weight: 1, od: 5}, {t: 42, weight: 1, od: 5}, {t: 47, weight: 2, od: 5}, {t: 58, weight: 2, od: 6}, {t: 64, weight: 4, od: 6}]
+  end: {1: 27, 3: 38, 5: 56, 6: 76}
+  body:
+    # staje słupka, trzęsie się i tupie
+    - {t: 1.5, tall: 1.18, head: -18, shake: 0.3}
+    - {t: 3, up: 0.16, legs: 20, shake: 0.8}
+    - {t: 4, up: 0, legs: 0, tall: 0.86, ease: in}
+    - {t: 5, up: 0.16, legs: 20}
+    - {t: 6, up: 0, way: 0, legs: 0, tall: 0.74, shake: 0.6, yaw: 0, lean: 0, ease: in}
+    # skacze, w powietrzu odwraca się tyłem i kopie
+    - {t: 9.5, way: 0.88, up: 1.0, yaw: 60, lean: -14, tall: 1.14, shake: 0, fwd: 0, ease: out}
+    - {t: 12, way: 1, up: 0.7, fwd: 0.42, yaw: 180, lean: 34, legs: 66, tall: 1.1, ease: in}
+    - {t: 14, fwd: 0.2, lean: 30, legs: 40}
+    - {t: 18, way: 0.85, fwd: -0.7, up: 0, yaw: 360, lean: 0, legs: 0, tall: 0.78, side: 0, roll: 0, ease: in}
+    - {t: 20, do: 2, tall: 1.08, head: -14}
+    # 3: w lewo, w prawo, kop
+    - {t: 19.5, od: 3, side: -0.9, up: 0.6, roll: -24, tall: 1.12, ease: out}
+    - {t: 21, od: 3, side: -1.6, up: 0, roll: 0, tall: 0.74, ease: in}
+    - {t: 22.5, od: 3, side: 0, up: 0.75, roll: 26, tall: 1.12, ease: out}
+    - {t: 24, od: 3, side: 1.5, up: 0, roll: 0, yaw: 360, tall: 0.7, lean: 0, ease: in}
+    - {t: 26, od: 3, way: 1, side: 0, fwd: 0.45, up: 0.75, yaw: 540, lean: 38, legs: 70, tall: 1.14, ease: in}
+    - {t: 28, od: 3, fwd: 0.2, legs: 44}
+    - {t: 31, od: 3, way: 0.8, fwd: -0.5, up: 0, yaw: 720, lean: 0, legs: 0, tall: 0.76, ease: in}
+    # 5: hop do grzybka, a potem z lewego, z prawego i z tego za plecami
+    - {t: 32.5, od: 5, up: 0.9, size: 1, tall: 1.2, ease: out}
+    - {t: 34, od: 5, way: 0.8, fwd: -0.5, side: 0, up: 0.2, size: 0.04, yaw: 720, lean: 0, ease: in}
+    - {t: 34.1, od: 5, way: 1, side: -2.0, fwd: 0.6, up: 0.3, yaw: 630, ease: snap}
+    - {t: 35.4, od: 5, side: -2.0, size: 0.9, up: 0.9, legs: 0, tall: 1}
+    - {t: 37, od: 5, side: -0.75, fwd: 0.6, up: 0.75, size: 1, lean: 36, legs: 70, ease: in}
+    - {t: 38.4, od: 5, side: -1.0, size: 1, legs: 40}
+    - {t: 39.6, od: 5, side: -2.0, size: 0.04, up: 0.3, lean: 0, legs: 0, yaw: 630, ease: in}
+    - {t: 39.7, od: 5, side: 2.0, yaw: 810, ease: snap}
+    - {t: 40.6, od: 5, side: 2.0, size: 0.9, up: 0.9, legs: 0}
+    - {t: 42, od: 5, side: 0.75, fwd: 0.6, up: 0.75, size: 1, lean: 36, legs: 70, ease: in}
+    - {t: 43.4, od: 5, side: 1.0, size: 1, legs: 40}
+    - {t: 44.6, od: 5, side: 2.0, fwd: 0.6, size: 0.04, up: 0.3, lean: 0, legs: 0, yaw: 810, ease: in}
+    - {t: 44.7, od: 5, side: 0, fwd: 3.2, yaw: 720, ease: snap}
+    - {t: 45.4, od: 5, fwd: 3.2, size: 0.9, up: 1.3}
+    - {t: 47, od: 5, fwd: 1.9, up: 1.1, size: 1, lean: 44, legs: 74, ease: in}
+    - {t: 49, od: 5, fwd: 2.2, up: 1.0, legs: 30, size: 1}
+    - {t: 51, od: 5, do: 5, fwd: -0.6, up: 1.2, lean: 0, legs: 0}
+    # 6: prowadzi całe stado, a na koniec wszyscy kopią razem
+    - {t: 51, od: 6, fwd: 0.4, side: -2.4, up: 0.6, lean: 0, legs: 0, size: 0.04, yaw: 720, ease: in}
+    - {t: 52, od: 6, yaw: 810, side: -2.4, size: 0.04}
+    - {t: 54, od: 6, side: -1.6, size: 1, up: 1.0, legs: 40, fwd: -0.1, ease: out}
+    - {t: 56, od: 6, side: -0.7, up: 0, legs: -20}
+    - {t: 58, od: 6, side: 0.4, up: 0.9, legs: 40, yaw: 810}
+    - {t: 60, od: 6, side: 1.5, up: 0, legs: -20, fwd: -0.1, yaw: 810, lean: 0}
+    - {t: 62, od: 6, side: 0.9, up: 1.7, fwd: -0.2, legs: 0, yaw: 990, lean: 10, size: 1, ease: out}
+    - {t: 64, od: 6, side: 0, up: 0.9, fwd: 0.45, yaw: 1260, lean: 40, legs: 76, size: 1.2, ease: in}
+    - {t: 66, od: 6, fwd: 0.3, legs: 50, size: 1.2, up: 0.9, tall: 1}
+    - {t: 69, od: 6, fwd: -0.8, up: 0, yaw: 1440, lean: 0, legs: 0, size: 1, tall: 0.8, ease: in}
+  fx:
+    # 1: odcisk dwóch łap na wrogu
+    - {model: grzyby_stopy, tint: none, at: target, pos: [0, 1.25, -0.62], face: true, scale: [0.5, 1.0], ease: back, start: 11, life: 9, fade: 3}
+    - {model: wspolne_cios, tint: second, at: target, pos: [0, 1.25, -0.4], face: true, scale: [0.5, 1.9], start: 11, life: 5, fade: 3}
+    - {model: grzyby_chmurka, tint: second, at: self, pos: [0, 0.1, 0], face: true, around: true, ring: [2, 0.3, 0.9], scale: [0.3, 0.9], start: 3, life: 6, fade: 5, lod: medium}
+    # 2: od tupania drży ziemia
+    - {model: ring, tint: second, od: 2, at: self, pos: [0, 0.12, 0], scale: [0.5, 2.8], start: 3, life: 6, fade: 4, repeat: {times: 2, start: 2, step: [0, 0.03, 0]}}
+    - {model: grzyby_kolo, tint: main, od: 2, at: target, pos: [0, 0.07, 0], scale: [0.5, 1.9], start: 11, life: 7, fade: 5}
+    # 3: kurz po każdym susie, a kopniak mocniejszy
+    - {model: grzyby_chmurka, tint: second, od: 3, at: self, pos: [0, 0.15, 0], face: true, ring: [3, 0.2, 0.9, 30], scale: [0.4, 1.0], start: 20, life: 7, fade: 5, repeat: {times: 2, start: 3}}
+    - {model: grzyby_stopy, tint: none, od: 3, at: target, pos: [0, 1.3, -0.62], face: true, scale: [0.5, 1.25], ease: back, start: 25, life: 9, fade: 3, hit: 1}
+    - {model: wspolne_cios, tint: core, od: 3, at: target, pos: [0, 1.3, -0.4], face: true, scale: [0.6, 2.4], start: 25, life: 5, fade: 3, hit: 1}
+    # 4: ziemia pęka, a w górę lecą czapeczki
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.3, 0], ring: [7, 0.5, 0.7], rot: [-90, 0, 0], swing: -42, rise: 0.42, ease: heave, scale: 0.3, start: 25, life: 12, fade: 0, rough: 0.5, hit: 1}
+    - {model: grzyby_maly, tint: none, od: 4, at: target, pos: [0, 0.3, 0], ring: [5, 0.4, 1.5, 20], hop: 1.7, tumble: 420, scale: 0.36, ease: linear, start: 25, life: 13, fade: 0, rough: 0.5, hit: 1}
+    # 5: cztery grzybki z drzwiczkami
+    - {model: grzyby_norka, tint: none, od: 5, at: self, pos: [0, 0, 0], scale: [[0.6, 0.02, 0.6], [1.5, 1.5, 1.5]], ease: back, start: 31.5, life: 5, fade: 0, sized: true}
+    - {model: grzyby_norka, tint: none, od: 5, at: target, pos: [-1.3, 0, -0.3], scale: [[0.4, 0.02, 0.4], [0.95, 0.95, 0.95]], ease: back, start: 32, life: 12, fade: 0, hit: 2}
+    - {model: grzyby_norka, tint: none, od: 5, at: target, pos: [1.3, 0, -0.3], scale: [[0.4, 0.02, 0.4], [0.95, 0.95, 0.95]], ease: back, start: 33.5, life: 14, fade: 0, hit: 2}
+    - {model: grzyby_norka, tint: none, od: 5, at: target, pos: [0, 0, 1.3], scale: [[0.5, 0.02, 0.5], [1.25, 1.25, 1.25]], ease: back, start: 35, life: 16, fade: 0, hit: 2}
+    - {model: grzyby_stopy, tint: none, od: 5, at: target, pos: [-0.35, 1.2, -0.6], rot: [0, 0, 24], face: true, scale: [0.5, 1.0], ease: back, start: 36, life: 6, fade: 2, hit: 2}
+    - {model: wspolne_cios, tint: second, od: 5, at: target, pos: [-0.35, 1.2, -0.4], face: true, scale: [0.5, 1.9], start: 36, life: 5, fade: 3, hit: 2}
+    - {model: grzyby_stopy, tint: none, od: 5, at: target, pos: [0.35, 1.3, -0.6], rot: [0, 0, -24], face: true, scale: [0.5, 1.0], ease: back, start: 41, life: 6, fade: 2, hit: 3}
+    - {model: wspolne_cios, tint: second, od: 5, at: target, pos: [0.35, 1.3, -0.4], face: true, scale: [0.5, 1.9], start: 41, life: 5, fade: 3, hit: 3}
+    - {model: grzyby_stopy, tint: none, od: 5, at: target, pos: [0, 1.6, -0.5], face: true, scale: [0.6, 1.5], ease: back, start: 46, life: 8, fade: 3, hit: 4}
+    - {model: wspolne_cios, tint: core, od: 5, at: target, pos: [0, 1.6, -0.4], face: true, scale: [0.7, 2.7], start: 46, life: 5, fade: 3, hit: 4}
+    - {model: grzyby_kolo, tint: main, od: 5, at: target, pos: [0, 0.08, 0], scale: [0.6, 2.6], start: 46, life: 8, fade: 6, hit: 4}
+    # 6: kapelusz i stado
+    - {model: grzyby_cylinder, tint: none, od: 6, at: target, pos: [-2.3, 0.9, 0], rot: [0, 0, 90], scale: [0.2, 1.5], ease: back, start: 48.5, life: 5, fade: 0, hit: 5}
+    - {model: grzyby_cylinder, tint: none, od: 6, at: target, pos: [-2.3, 0.9, 0], rot: [0, 0, 90], flap: [5, 4], scale: 1.5, start: 53.5, life: 11, fade: 0, hit: 5}
+    - {model: grzyby_cylinder, tint: none, od: 6, at: target, pos: [-2.3, 0.9, 0], rot: [0, 0, 90], scale: [1.5, 0.05], ease: in, start: 64.5, life: 4, fade: 0, hit: 6}
+    - {model: grzyby_krolik, tint: none, od: 6, at: target, pos: [-1.9, 0, -0.5], face: upright, travel: 4.4, heading: 90, hop: 0.9, scale: 0.85, ease: linear, start: 53, life: 10, fade: 2, hit: 5, repeat: {times: 3, start: 3.4, step: [0, 0, 0.1]}}
+    - {model: grzyby_krolik, tint: none, od: 6, at: target, pos: [-1.9, 0, 0.35], face: upright, travel: 4.6, heading: 90, hop: 1.5, scale: 1.0, ease: linear, start: 54.2, life: 10, fade: 2, hit: 5, repeat: {times: 3, start: 3.4, step: [0, 0, 0.1]}}
+    - {model: grzyby_krolik, tint: none, od: 6, at: target, pos: [-1.9, 0, 0.9], face: upright, travel: 4.6, heading: 90, hop: 1.1, scale: 0.9, ease: linear, start: 55.4, life: 10, fade: 2, hit: 5, repeat: {times: 2, start: 3.4, step: [0, 0, 0.1]}}
+    - {model: grzyby_chmurka, tint: second, od: 6, at: target, pos: [-0.9, 0.35, -0.2], face: true, ring: [2, 0.2, 0.7], scale: [0.4, 1.1], start: 54, life: 7, fade: 6, lod: medium, hit: 5, repeat: {times: 3, start: 2.5, step: [0.8, 0, 0]}}
+    - {model: grzyby_stopy, tint: none, od: 6, at: target, pos: [0, 1.75, -0.6], face: true, scale: [0.8, 2.5], ease: back, start: 63, life: 5, fade: 0, hit: 6}
+    - {model: grzyby_stopy, tint: none, od: 6, at: target, pos: [0, 1.75, -0.6], face: true, scale: [2.5, 2.7], start: 68, life: 6, fade: 4, hit: 6}
+    - {model: wspolne_cios, tint: core, od: 6, at: target, pos: [0, 1.75, -0.4], face: true, scale: [1.0, 4.4], start: 63, life: 6, fade: 4, hit: 6}
+    - {model: grzyby_kolo, tint: main, od: 6, at: target, pos: [0, 0.09, 0], scale: [0.8, 3.8], start: 63, life: 10, fade: 7, hit: 6}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.34, 0], ring: [6, 0.8, 1.1], rot: [-90, 0, 0], swing: -46, rise: 0.55, ease: heave, scale: 0.46, start: 63, life: 13, fade: 0, rough: 0.5, hit: 6}
+    - {model: grzyby_maly, tint: none, od: 6, at: target, pos: [0, 0.4, 0], ring: [5, 0.5, 2.2], hop: 2.6, tumble: 480, scale: 0.44, ease: linear, start: 63, life: 13, fade: 0, rough: 0.5, lod: medium, hit: 6}
+  struck:
+    - {model: wspolne_cios, tint: core, at: origin, face: true, scale: [0.3, 1.1], life: 4, fade: 3}
+    - {model: gwiazda_mala, tint: none, od: 2, at: origin, pos: [0, 0.7, 0], face: true, around: true, ring: [2, 0.4], spin: 200, scale: [0.18, 0.24], life: 8, fade: 3, lod: medium}
+  sounds:
+    - {play: kompan.beben, t: 4, volume: 0.6, pitch: 1.8}
+    - {play: kompan.beben, t: 6, volume: 0.7, pitch: 1.9}
+    - {play: kompan.skok, t: 7, volume: 0.7, pitch: 1.4}
+    - {play: kompan.cios_piesc, t: 12, at: target, pitch: 1.25}
+    - {play: kompan.skok, t: 20, od: 3, at: target, volume: 0.7, pitch: 1.5}
+    - {play: feral.lapa, t: 26, od: 3, at: target, pitch: 1.2}
+    - {play: kompan.grzyb_boing, t: 33, od: 5, pitch: 1.5}
+    - {play: kompan.cios_piesc, t: 37, od: 5, at: target, pitch: 1.3}
+    - {play: kompan.cios_piesc, t: 42, od: 5, at: target, pitch: 1.4}
+    - {play: feral.lapa, t: 47, od: 5, at: target}
+    - {play: kompan.kopyta, t: 54, od: 6, at: target, pitch: 1.6}
+    - {play: feral.mlot, t: 58, od: 6, at: target, volume: 0.6, pitch: 1.4}
+    - {play: terron.uderzenie, t: 64, od: 6, at: target, pitch: 1.1}
+  basic:
+    - {model: grzyby_maly, tint: none, at: path, scale: 0.36, tumble: 240, life: 4}
+    - {model: grzyby_stopy, tint: none, at: origin, face: true, scale: [0.2, 0.6], life: 6, fade: 4}
+81: # Żółw Grzybowych Wysp: ślimak borowikowy
+  # Uparty jak nikt. Nie skręca, nie przyspiesza i nigdy nie rezygnuje, więc zawsze trafia.
+  name: Najwolniejszy Taran
+  look: {1: chowa się w muszli i sunie jak kamień do curlingu, 3: po własnym śluzie wraca i taranuje drugi raz, 5: stawia muszlę na sztorc i toczy ją jak koło, 6: "spada razem z domem, a potem zagląda przez okienko"}
+  color: 0xD59055
+  second: 0xFFE08A
+  radius: 3.0
+  hits: [{t: 15, weight: 3}, {t: 27, weight: 3, od: 3}, {t: 43, weight: 3, od: 5}, {t: 58, weight: 6, od: 6}]
+  end: {1: 29, 3: 40, 5: 56, 6: 76}
+  body:
+    # przygląda się, wzdycha i chowa się do środka
+    - {t: 2, tall: 1.08, head: -16}
+    - {t: 5, tuck: 1, tall: 0.88, fwd: -0.4, head: 0, way: 0, yaw: 0}
+    # sunie równo, powoli się obracając
+    - {t: 15, way: 1, tuck: 1, fwd: 0.35, yaw: 540, tall: 0.94, roll: 0, ease: linear}
+    - {t: 17, fwd: 0.1, yaw: 600, roll: 10, tall: 1.0}
+    - {t: 19, do: 2, yaw: 720, roll: 0, tuck: 1, head: 0}
+    - {t: 22, do: 2, yaw: 720, tuck: 0, tall: 1.1, head: -14}
+    # 3: wraca po śliskim i jeszcze raz
+    - {t: 21.5, od: 3, way: 0.1, fwd: 0, yaw: 180, roll: 0, tuck: 1, shake: 0, ease: out}
+    - {t: 23, od: 3, way: 0.1, yaw: 180, shake: 0.5, tall: 0.86}
+    - {t: 27, od: 3, way: 1, fwd: 0.6, yaw: 1080, tuck: 1, shake: 0, tall: 0.94, ease: in}
+    - {t: 30, od: 3, fwd: 0.1, tuck: 1, head: 0, side: 0}
+    - {t: 33, od: 3, do: 4, tuck: 0, tall: 1.1, head: -14}
+    # 5: odjeżdża w lewo, staje na sztorc i toczy się w poprzek
+    - {t: 34, od: 5, way: 1, side: -2.9, fwd: 0.3, up: 0, tuck: 1, size: 1, yaw: 1080}
+    - {t: 35.5, od: 5, size: 0.3, up: 0.6, side: -2.9}
+    - {t: 43, od: 5, side: 0, size: 0.3, up: 0.6, ease: in}
+    - {t: 49, od: 5, side: 3.0, size: 0.3, up: 0.6, ease: out}
+    - {t: 51, od: 5, size: 1, tuck: 1, up: 0, side: 3.0}
+    # 6: jest już w środku, na górze
+    - {t: 52.5, od: 6, size: 0.04, up: 0.6, side: 3.0, fwd: 0.3, ease: in}
+    - {t: 52.6, od: 6, side: 0, fwd: 0.6, up: 0.6, ease: snap}
+    - {t: 69.5, od: 6, size: 0.04, side: 0, fwd: 0.6, up: 0, tuck: 1, tall: 1}
+    - {t: 72, od: 6, size: 1, fwd: -0.4, up: 0, tuck: 0, tall: 1.12, ease: back}
+  fx:
+    # śluz zostaje na całej drodze
+    - {model: grzyby_sluz, tint: none, do: 2, at: steps, every: 1, pos: [0, 0.07, 0], scale: [1.0, 1.5], start: 6, life: 14, fade: 6}
+    # 1: zderzenie, aż dzwoni
+    - {model: wspolne_cios, tint: second, at: target, pos: [0, 1.0, -0.3], face: true, scale: [0.3, 1.15], start: 14, life: 5, fade: 3}
+    - {model: grzyby_kolo, tint: second, at: target, pos: [0, 0.09, 0], scale: [0.4, 1.7], start: 14, life: 8, fade: 6}
+    - {model: tytan_pyl, tint: none, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [5, 0.25, 0.7], rise: 0.5, scale: [0.2, 0.5], start: 14, life: 9, fade: 7, rough: 0.5, lod: medium}
+    # 2: tarcza jak na lodowisku
+    - {model: grzyby_tarcza, tint: none, od: 2, at: target, pos: [0, 0.05, 0], scale: [0.3, 1.5], spin: 40, ease: back, start: 4, life: 17, fade: 5}
+    # 3: drugi raz tą samą drogą, prędzej
+    - {model: grzyby_sluz, tint: none, od: 3, at: steps, every: 1, pos: [0, 0.07, 0], scale: [1.0, 1.6], start: 6, life: 24, fade: 6}
+    - {model: wspolne_ped, tint: second, od: 3, at: self, pos: [0, 0.5, -0.8], scale: [1.0, 1.7], start: 23, life: 5, fade: 2, repeat: {times: 2, step: [0, 0.25, -0.2], start: 0.6}}
+    - {model: wspolne_cios, tint: core, od: 3, at: target, pos: [0, 1.1, -0.3], face: true, scale: [0.4, 1.5], start: 26, life: 5, fade: 3, hit: 1}
+    - {model: grzyby_kolo, tint: main, od: 3, at: target, pos: [0, 0.1, 0], scale: [0.4, 2.0], start: 26, life: 8, fade: 6, hit: 1}
+    # 4: podłoga marszczy się jak dywan
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.3, 0], ring: [7, 0.5, 0.7], rot: [-90, 0, 0], swing: -30, rise: 0.5, ease: heave, scale: 0.24, start: 26, life: 13, fade: 0, rough: 0.4, hit: 1}
+    - {model: tytan_pyl, tint: none, od: 4, at: target, pos: [0, 0.35, 0], face: true, around: true, ring: [6, 0.4, 1.1], rise: 0.6, scale: [0.35, 0.8], start: 26, life: 10, fade: 8, rough: 0.5, lod: medium, hit: 1}
+    # 5: koło
+    - {model: grzyby_muszla, tint: none, od: 5, at: target, pos: [-1.05, 1.5, -0.25], face: true, scale: [[0.75, 0.06, 1], [0.86, 0.86, 1]], ease: back, start: 34, life: 4, fade: 0, hit: 2}
+    - {model: grzyby_muszla, tint: none, od: 5, at: target, pos: [-1.05, 1.5, -0.25], face: true, travel: 2.3, heading: 90, scale: 0.86, ease: linear, start: 38, life: 11, fade: 0, hit: 2}
+    - {model: grzyby_muszla, tint: none, od: 5, at: target, pos: [1.25, 1.5, -0.25], face: true, scale: [[0.86, 0.86, 1], [0.7, 0.1, 1]], ease: in, start: 49, life: 3, fade: 0, hit: 2}
+    - {model: grzyby_sluz, tint: none, od: 5, at: target, pos: [-0.95, 0.09, -0.2], ring: [1, 0], scale: [0.2, 0.42], start: 38, life: 15, fade: 6, hit: 2, repeat: {times: 7, start: 1.7, step: [0.33, 0.004, 0], turn: 70}}
+    - {model: wspolne_cios, tint: core, od: 5, at: target, pos: [0, 1.2, -0.35], face: true, scale: [0.4, 1.7], start: 42, life: 5, fade: 3, hit: 2}
+    - {model: ground, tint: none, od: 5, at: target, pos: [0, -0.3, 0], ring: [6, 0.4, 0.6], rot: [-90, 0, 0], swing: -40, rise: 0.5, ease: heave, scale: 0.25, start: 42, life: 12, fade: 0, rough: 0.5, hit: 2}
+    - {model: tytan_pyl, tint: none, od: 5, at: target, pos: [0, 0.35, 0], face: true, around: true, ring: [6, 0.4, 1.2], rise: 0.6, scale: [0.35, 0.85], start: 42, life: 10, fade: 8, rough: 0.5, lod: medium, hit: 2}
+    # 6: dom z nieba, a w okienku on
+    - {model: grzyby_cien, tint: none, od: 6, at: target, pos: [0, 0.06, 0], scale: [0.3, 1.5], start: 49, life: 9, fade: 0, hit: 3}
+    - {model: grzyby_dom, tint: none, od: 6, at: target, pos: [0, 7.5, 0], rise: -7.5, rot: [-60, 0, 0], spin: 70, scale: 1.0, ease: linear, start: 51, life: 7, fade: 0, hit: 3}
+    - {model: grzyby_dom, tint: none, od: 6, at: target, rot: [10, 0, 0], scale: [[1.35, 0.6, 1.35], [1.02, 1.05, 1.02]], ease: back, start: 58, life: 7, fade: 0, hit: 3}
+    - {model: grzyby_dom, tint: none, od: 6, at: target, rot: [10, 0, 0], flap: [2, 4], scale: [1.02, 1.05], start: 65, life: 4, fade: 0, hit: 3}
+    - {model: grzyby_dom, tint: none, od: 6, at: target, rot: [10, 0, 0], scale: [[1.05, 1.1, 1.05], [0.1, 0.02, 0.1]], ease: in, start: 69, life: 4, fade: 0, hit: 3}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.4, 0], ring: [8, 0.72, 0.95], rot: [-90, 0, 0], swing: -46, rise: 0.75, ease: heave, scale: 0.32, start: 57, life: 14, fade: 0, rough: 0.5, hit: 3}
+    - {model: grzyby_kolo, tint: second, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.8, 3.0], start: 57, life: 10, fade: 7, hit: 3}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [0, 0.5, 0], face: true, around: true, ring: [7, 0.7, 1.6], rise: 0.8, scale: [0.6, 1.2], start: 57, life: 12, fade: 9, rough: 0.5, hit: 3}
+    - {model: tytan_glaz, tint: none, od: 6, at: target, pos: [0, 0.4, 0], ring: [6, 0.7, 1.5, 15], hop: 2.4, tumble: 400, scale: 0.17, ease: linear, start: 57, life: 13, fade: 0, rough: 0.6, lod: medium, hit: 3}
+    - {model: grzyby_chmurka, tint: core, od: 6, at: target, pos: [0.42, 5.2, 0.28], face: true, rise: 1.4, travel: 0.2, heading: 90, scale: [0.12, 0.34], start: 59, life: 8, fade: 6, lod: medium, hit: 3, repeat: {times: 3, start: 3}}
+    - {model: grzyby_chmurka, tint: second, od: 6, at: target, pos: [0, 0.9, 0], face: true, ring: [6, 0.3, 0.9], scale: [0.4, 1.0], start: 71, life: 8, fade: 6, hit: 3}
+  struck:
+    - {model: wspolne_cios, tint: second, at: origin, face: true, scale: [0.3, 1.2], life: 4, fade: 3}
+    - {model: grzyby_sluz, tint: none, od: 2, at: target, pos: [0, 0.06, 0], scale: [0.3, 0.9], life: 9, fade: 4, lod: medium}
+  sounds:
+    - {play: kompan.pancerz_uderzenie, t: 5, volume: 0.6, pitch: 1.4}
+    - {play: kompan.sluz_plask, t: 8, volume: 0.6, pitch: 1.1}
+    - {play: kompan.pancerz_uderzenie, t: 15, at: target}
+    - {play: kompan.pancerz_toczenie, t: 22, od: 3, volume: 0.7, pitch: 1.3}
+    - {play: terron.odbicie, t: 27, od: 3, at: target}
+    - {play: kompan.pancerz_toczenie, t: 37, od: 5, at: target, pitch: 0.8}
+    - {play: terron.uderzenie, t: 43, od: 5, at: target}
+    - {play: kompan.swist, t: 51, od: 6, at: target, pitch: 0.6}
+    - {play: terron.trzesienie_final, t: 58, od: 6, at: target}
+    - {play: kompan.drewno_trzask, t: 59, od: 6, at: target, volume: 0.7, pitch: 0.8}
+    - {play: kompan.dzwoneczki, t: 65, od: 6, at: target, volume: 0.7}
+  basic:
+    - {model: grzyby_muszla, tint: none, at: path, face: true, scale: 0.5, life: 4}
+    - {model: grzyby_sluz, tint: none, at: origin, face: true, scale: [0.2, 0.7], life: 6, fade: 4}
+82: # Pająk Grzybowych Wysp: pajęczak grzybni
+  # Cichy tkacz podziemi. Nie poluje, tylko szarpie za nitkę i czeka, co się złapie.
+  name: Nić Grzybni
+  look: {1: wbija nogi w ziemię i puszcza świecącą nić, 3: "na drodze nici wyrastają grzybki, które pękają", 5: zawisa nad wrogami i zapala pod nimi całą sieć, 6: ściąga sieć w worek pełen zarodników i go rozrywa}
+  color: 0x5FD8C8
+  second: 0xE8FFF0
+  radius: 2.0
+  hits: [{t: 13, weight: 3}, {t: 25, weight: 3, od: 3}, {t: 43, weight: 3, od: 5}, {t: 61, weight: 6, od: 6}]
+  end: {1: 28, 3: 38, 5: 55, 6: 76}
+  body:
+    # przyczaja się, staje dęba i wbija przednie nogi w ziemię
+    - {t: 3, tall: 0.74, fwd: -0.25, head: 10}
+    - {t: 6, way: 0.12, up: 0.12, lean: -30, legs: 44, head: -20, tall: 1.12, ease: out}
+    - {t: 8, way: 0.2, up: 0, fwd: 0.15, lean: 18, legs: -14, head: 20, tall: 0.78, shake: 0, ease: in}
+    - {t: 11, shake: 0.5, lean: 16}
+    - {t: 14, shake: 0, lean: 10, head: 0, tall: 0.78}
+    - {t: 18, do: 2, lean: 0, legs: 0, tall: 1.04}
+    # 3: podskakuje i tupie wszystkimi ośmioma nogami naraz
+    - {t: 17, od: 3, lean: 0, legs: 0, tall: 0.72, up: 0}
+    - {t: 19.5, od: 3, up: 0.95, tall: 1.2, legs: 34, ease: out}
+    - {t: 22, od: 3, up: 0, tall: 0.6, legs: -18, way: 0.2, fwd: 0.15, ease: in}
+    - {t: 25, od: 3, tall: 0.8, legs: 0}
+    - {t: 28, od: 3, tall: 1, way: 0.2, up: 0, fwd: 0.15}
+    # 5: wspina się po nitce, wisi do góry nogami i przędzie
+    - {t: 30, od: 5, tall: 0.7, roll: 0}
+    - {t: 34, od: 5, way: 1, up: 1.4, fwd: 0.7, roll: 180, tall: 1.05, run: 0, yaw: 0, ease: out}
+    - {t: 37, od: 5, up: 1.2, run: 1, yaw: 40}
+    - {t: 40.5, od: 5, up: 1.55, yaw: -30, run: 1}
+    - {t: 43, od: 5, up: 1.05, yaw: 0, run: 0, tall: 1.25, ease: in}
+    - {t: 46, od: 5, up: 1.4, tall: 1, roll: 180, fwd: 0.7}
+    - {t: 49, od: 5, do: 5, way: 0.9, up: 1.2, fwd: -0.4, roll: 360}
+    # 6: ciągnie nitkę do góry, aż worek się domknie, i spada na niego z całej siły
+    - {t: 48, od: 6, up: 1.3, run: 0.6}
+    - {t: 54, od: 6, up: 1.95, roll: 180, run: 1, tall: 1}
+    - {t: 58, od: 6, up: 2.2, roll: 200, run: 0.3, tall: 1.1, legs: 0}
+    - {t: 61, od: 6, up: 0.95, fwd: 0.6, roll: 360, run: 0, legs: -20, tall: 0.6, ease: in}
+    - {t: 64, od: 6, up: 1.6, fwd: 0.1, way: 1, tall: 1.2, legs: 30, ease: out}
+    - {t: 67, od: 6, up: 0, fwd: -0.7, way: 0.9, tall: 0.7, legs: 0, ease: in}
+  shots:
+    - {t: 8, end: 12, pos: [0, 0.03, 0.4], aim: [0, 0.05, 0], ease: linear}
+    - {t: 8, end: 13, od: 2, pos: [-0.5, 0.03, 0.2], aim: [-0.35, 0.05, 0.1], curve: -1.6, ease: linear}
+    - {t: 8, end: 13, od: 2, pos: [0.5, 0.03, 0.2], aim: [0.35, 0.05, 0.1], curve: 1.6, ease: linear}
+    - {t: 22, end: 25, od: 3, pos: [0, 0.03, 0.4], aim: [0, 0.05, 0], ease: linear}
+  fx:
+    # 1: nić biegnie po ziemi i kłuje od dołu
+    - {model: grzyby_nic, tint: none, at: line, nth: 1, every: 1, sized: false, pos: [0, 0.03, 0], scale: [[0.55, 1, 1.05], [0.55, 1, 1.05]], life: 13, fade: 4}
+    - {model: glow, tint: second, at: path, nth: 1, face: true, scale: 0.6, life: 4}
+    - {model: grzyby_kolec, tint: none, at: target, pos: [0, 0, -0.3], scale: [[0.5, 0.03, 0.5], [0.85, 1.15, 0.85]], ease: back, start: 12, life: 8, fade: 0}
+    - {model: grzyby_kolec, tint: none, at: target, pos: [0, 0, -0.3], scale: [[0.85, 1.15, 0.85], [0.4, 0.02, 0.4]], ease: in, start: 20, life: 4, fade: 0}
+    - {model: grzyby_kolo, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.6], start: 12, life: 7, fade: 5}
+    # 2: dwie boczne nici zachodzą wroga z boków
+    - {model: grzyby_nic, tint: none, od: 2, at: line, nth: 2, every: 1, sized: false, pos: [0, 0.035, 0], scale: 0.42, life: 12, fade: 4, lod: medium}
+    - {model: grzyby_nic, tint: none, od: 2, at: line, nth: 3, every: 1, sized: false, pos: [0, 0.035, 0], scale: 0.42, life: 12, fade: 4, lod: medium}
+    - {model: grzyby_kolec, tint: none, od: 2, at: target, pos: [0, 0, 0.1], ring: [2, 0.62, 0.62, 90], tumble: 0, scale: [[0.3, 0.03, 0.3], [0.45, 0.5, 0.45]], ease: back, start: 13, life: 9, fade: 0}
+    # 3: grzybki na drodze nici, a potem iskra i pękają jeden za drugim
+    - {model: grzyby_swietlik, tint: none, od: 3, at: trace, nth: 1, every: 1, scale: [0.03, 0.62], ease: back, start: 3, life: 13, fade: 0, rough: 0.6}
+    - {model: grzyby_swietlik, tint: none, od: 3, at: target, ring: [5, 0.72], scale: [0.03, 0.55], ease: back, start: 15, life: 10, fade: 0, rough: 0.5}
+    - {model: glow, tint: second, od: 3, at: path, nth: 4, face: true, scale: 0.9, life: 4}
+    - {model: grzyby_rozprysk, tint: main, od: 3, at: wake, nth: 4, every: 1, pos: [0, 0.35, 0], face: true, scale: [0.4, 1.3], life: 6, fade: 4}
+    - {model: grzyby_rozprysk, tint: second, od: 3, at: target, pos: [0, 0.8, -0.3], face: true, around: true, ring: [5, 0.72], scale: [0.3, 1.0], start: 24, life: 6, fade: 4, lod: medium, hit: 1}
+    - {model: grzyby_zarodnia, tint: none, od: 3, at: target, pos: [0, 1.1, -0.4], face: true, scale: [0.4, 1.6], ease: out, start: 24, life: 8, fade: 4, hit: 1}
+    # 4: kolce wychodzą dookoła
+    - {model: grzyby_kolec, tint: none, od: 4, at: target, ring: [6, 0.78], rough: 0.4, scale: [[0.3, 0.03, 0.3], [0.5, 0.62, 0.5]], ease: back, start: 25, life: 9, fade: 0, hit: 1}
+    - {model: pillar, tint: main, od: 4, at: target, ring: [6, 0.78], scale: [[0.2, 0.4, 0.2], [0.05, 2.4, 0.05]], start: 24, life: 7, fade: 4, lod: medium, hit: 1}
+    # 5: nitka, na której wisi, i cała sieć grzybni
+    - {model: pillar, tint: second, od: 5, at: self, pos: [0, 0.4, 0], scale: [0.02, 2.2, 0.02], start: 33, life: 15, fade: 3}
+    - {model: grzyby_grzybnia, tint: none, od: 5, at: target, pos: [0, 0.05, 0], scale: [0.2, 2.5], spin: 24, ease: out, start: 33, life: 9, fade: 0, hit: 2}
+    - {model: grzyby_grzybnia, tint: none, od: 5, at: target, pos: [0, 0.055, 0], rot: [24, 0, 0], scale: [2.5, 2.9], ease: out, start: 42, life: 10, fade: 5, hit: 2}
+    - {model: grzyby_kolo, tint: second, od: 5, at: target, pos: [0, 0.09, 0], scale: [0.5, 3.0], start: 42, life: 8, fade: 5, hit: 2}
+    - {model: pillar, tint: main, od: 5, at: target, ring: [8, 0.6, 0.95], scale: [[0.2, 0.5, 0.2], [0.05, 3.4, 0.05]], rough: 0.7, start: 42, life: 9, fade: 5, hit: 2}
+    - {model: grzyby_zarodnia, tint: none, od: 5, at: target, pos: [0, 1.2, -0.4], face: true, scale: [0.5, 2.0], ease: out, start: 42, life: 8, fade: 4, hit: 2}
+    # 6: płatki sieci zamykają się w worek
+    - {model: grzyby_platek, tint: none, od: 6, at: target, pos: [0, 0.06, 0.55], rot: [0, -86, 0], tumble: 112, scale: [[0.6, 1.0, 1], [1.05, 1.7, 1]], ease: linear, start: 46, life: 8, fade: 0, hit: 3, repeat: {times: 6, turn: 60}}
+    - {model: grzyby_worek, tint: none, od: 6, at: target, scale: [[1.1, 1.3, 1.1], [0.95, 1.0, 0.95]], ease: back, start: 53, life: 5, fade: 0, hit: 3}
+    - {model: grzyby_worek, tint: none, od: 6, at: target, scale: [[0.95, 1.0, 0.95], [1.22, 1.12, 1.22]], ease: in, start: 58, life: 3, fade: 0, hit: 3}
+    - {model: grzyby_zarodnia, tint: none, od: 6, at: target, pos: [0, 1.7, -0.4], face: true, scale: [0.8, 3.8], ease: out, start: 60, life: 12, fade: 5, hit: 3}
+    - {model: grzyby_rozprysk, tint: main, od: 6, at: target, pos: [0, 1.4, -0.3], face: true, scale: [0.6, 3.0], start: 60, life: 8, fade: 5, hit: 3}
+    - {model: grzyby_kolo, tint: second, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.6, 4.0], start: 60, life: 10, fade: 7, hit: 3}
+    - {model: grzyby_chmurka, tint: main, od: 6, at: target, pos: [0, 0.9, 0], face: true, around: true, ring: [7, 0.4, 1.6], rise: 0.6, scale: [0.5, 1.5], start: 61, life: 12, fade: 9, rough: 0.4, hit: 3}
+    - {model: grzyby_swietlik, tint: none, od: 6, at: target, pos: [0, 0.4, 0], ring: [6, 0.5, 2.0, 20], hop: 2.4, tumble: 420, scale: 0.5, ease: linear, start: 61, life: 13, fade: 0, rough: 0.5, lod: medium, hit: 3}
+  struck:
+    - {model: grzyby_rozprysk, tint: main, at: origin, face: true, scale: [0.3, 1.1], life: 5, fade: 3}
+    - {model: grzyby_nic, tint: none, od: 2, at: target, pos: [0, 0.06, 0], scale: [0.3, 0.9], life: 8, fade: 4, lod: high}
+  sounds:
+    - {play: kompan.pajak_syk, t: 4, volume: 0.7, pitch: 0.9}
+    - {play: terron.wyrwanie, t: 8, volume: 0.6, pitch: 1.3}
+    - {play: kompan.pnacza, t: 13, at: target, pitch: 1.2}
+    - {play: kompan.krysztal_dzwiek, t: 16, od: 3, volume: 0.6, pitch: 1.3}
+    - {play: kompan.zarodniki_puf, t: 25, od: 3, at: target, pitch: 1.2}
+    - {play: kompan.siec, t: 32, od: 5, pitch: 0.9}
+    - {play: arcanum.krag, t: 43, od: 5, at: target}
+    - {play: kompan.siec, t: 48, od: 6, at: target, pitch: 0.7}
+    - {play: kompan.drewno_trzask, t: 54, od: 6, at: target, volume: 0.6, pitch: 1.4}
+    - {play: kompan.erupcja, t: 61, od: 6, at: target, pitch: 1.2}
+  basic:
+    - {model: grzyby_nic, tint: none, at: path, scale: 0.5, life: 4}
+    - {model: grzyby_rozprysk, tint: main, at: origin, face: true, scale: [0.2, 0.7], life: 5, fade: 4}
+83: # Nietoperz Grzybowych Wysp: ćma zarodników
+  # Senna i łagodna. Nikomu nie chce robić krzywdy, tylko żeby wszyscy już poszli spać.
+  name: Senny Pył
+  look: {1: strząsa na wroga różowy pył snu, 3: krąży dookoła i zamyka wrogów w spirali pyłu, 5: "przywołuje chmurę w szlafmycy, która ziewa na wrogów", 6: "otwiera oczy na skrzydłach ze światła, aż pęka powietrze"}
+  color: 0xE48AF0
+  second: 0xFFD2F0
+  radius: 2.4
+  hits: [{t: 13, weight: 3}, {t: 26, weight: 3, od: 3}, {t: 43, weight: 3, od: 5}, {t: 58, weight: 2, od: 6}, {t: 64, weight: 5, od: 6}]
+  end: {1: 30, 3: 39, 5: 56, 6: 76}
+  body:
+    # leci na pół śpiąco, kołysze się na boki
+    - {t: 3, up: 0.4, roll: -16, wings: 24, flap: 0.6}
+    - {t: 6, way: 0.4, side: -0.7, up: 0.9, roll: 18, wings: 10}
+    - {t: 9, way: 0.85, side: 0.5, up: 1.5, roll: -16, wings: 24, fwd: 0, shake: 0, lean: 0}
+    # trzepie skrzydłami tuż nad głową wroga
+    - {t: 11, way: 1, side: 0, fwd: 0.7, up: 1.9, roll: 0, shake: 0.7, flap: 1, lean: 16}
+    - {t: 15.5, shake: 0.8, flap: 1, lean: 16, up: 1.7, yaw: 0}
+    - {t: 18, do: 2, shake: 0, fwd: -0.2, up: 1.0, lean: 0, flap: 0.5}
+    # 3: okrąża wrogów coraz ciaśniej
+    - {t: 17, od: 3, shake: 0, side: 0, fwd: -0.8, up: 0.9, yaw: 90, lean: 0, flap: 0.8}
+    - {t: 17.8, od: 3, side: 1.16, fwd: -0.26, yaw: 45, roll: -24, ease: linear}
+    - {t: 18.6, od: 3, side: 1.55, fwd: 0.9, yaw: 0, ease: linear}
+    - {t: 19.4, od: 3, side: 1.02, fwd: 1.92, yaw: -45, ease: linear}
+    - {t: 20.2, od: 3, side: 0, fwd: 2.24, up: 0.74, yaw: -90, ease: linear}
+    - {t: 21, od: 3, side: -0.86, fwd: 1.76, yaw: -135, ease: linear}
+    - {t: 21.8, od: 3, side: -1.08, fwd: 0.9, yaw: -180, ease: linear}
+    - {t: 23, od: 3, side: -0.2, fwd: 0, up: 0.6, yaw: -270, roll: -24, ease: linear}
+    - {t: 25, od: 3, side: 0, fwd: 0.8, up: 0.9, yaw: -360, roll: 0, flap: 1, wings: 24, ease: linear}
+    - {t: 28, od: 3, up: 2.0, wings: 60, flap: 0.3, ease: out}
+    - {t: 31, od: 3, do: 4, fwd: -0.4, up: 1.0, wings: 10, flap: 0.6}
+    # 5: siada na chmurze i prawie zasypia
+    - {t: 34, od: 5, way: 1, side: 0, fwd: 0.9, up: 3.5, wings: 30, flap: 0.4, tall: 1, head: 0}
+    - {t: 38, od: 5, up: 3.1, wings: 50, flap: 0, tall: 0.86, head: 24, lean: 8}
+    - {t: 41, od: 5, up: 3.3, tall: 1.12, head: -20, lean: -10}
+    - {t: 43, od: 5, up: 2.9, tall: 0.84, head: 26, lean: 12, wings: 70, ease: in}
+    - {t: 47, od: 5, up: 3.0, tall: 1, head: 10, lean: 0, wings: 40, flap: 0, fwd: 0.9, yaw: -360}
+    # 6: odlatuje za wrogów, odwraca się i otwiera skrzydła
+    - {t: 51, od: 6, way: 1, fwd: 3.0, up: 1.5, yaw: -540, head: 0, wings: 20, flap: 0.6}
+    - {t: 53, od: 6, tall: 0.9, wings: 80, flap: 0, size: 1}
+    - {t: 56, od: 6, tall: 1.15, wings: -10, up: 1.6, size: 1.2, shake: 0, ease: back}
+    - {t: 63, od: 6, fwd: 2.8, up: 1.9, shake: 0.5, wings: 30, flap: 0, lean: 0}
+    - {t: 64.5, od: 6, fwd: 2.2, up: 1.7, shake: 0, lean: 20, wings: -20, yaw: -540, way: 1, size: 1.2, ease: in}
+    - {t: 68, od: 6, way: 0.8, fwd: 1.0, up: 1.2, lean: 0, wings: 10, flap: 0.6, size: 1, yaw: -720}
+  fx:
+    # 1: pył opada zasłoną, a nad wrogiem robi się sennie
+    - {model: grzyby_pyl_snu, tint: none, at: target, pos: [0, 2.7, -0.3], face: upright, rise: -1.4, scale: [0.5, 1.35], ease: linear, start: 9, life: 10, fade: 4}
+    - {model: grzyby_chmurka, tint: main, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [5, 0.25, 0.8], scale: [0.25, 0.7], start: 13, life: 10, fade: 8, rough: 0.4}
+    - {model: grzyby_zzz, tint: none, at: target, pos: [0.2, 2.1, 0], face: true, rise: 1.0, travel: 0.25, heading: 90, scale: [0.1, 0.3], ease: linear, start: 14, life: 11, fade: 3}
+    # 2: chrapie coraz głośniej
+    - {model: grzyby_zzz, tint: none, od: 2, at: target, pos: [0.3, 2.3, 0], face: true, rise: 1.2, travel: 0.35, heading: 90, scale: [0.1, 0.42], ease: linear, start: 17, life: 10, fade: 3}
+    - {model: ring, tint: main, od: 2, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.9], start: 13, life: 8, fade: 6}
+    # 3: spirala z pyłu na ziemi i w powietrzu
+    - {model: grzyby_chmurka, tint: main, od: 3, at: trail, every: 1, pos: [0, 0.4, 0], face: true, scale: [0.9, 0.5], start: 17, life: 9, fade: 5}
+    - {model: grzyby_spirala, tint: none, od: 3, at: target, pos: [0, 0.07, 0], scale: [2.1, 1.7], spin: -200, ease: linear, start: 17, life: 5, fade: 0, hit: 1}
+    - {model: grzyby_spirala, tint: none, od: 3, at: target, pos: [0, 0.08, 0], rot: [-200, 0, 0], scale: [1.7, 0.25], spin: -400, ease: in, start: 22, life: 5, fade: 0, hit: 1}
+    - {model: grzyby_spirala, tint: none, od: 3, at: target, pos: [0, 1.0, 0], rot: [-200, 0, 0], scale: [1.5, 0.2], spin: -400, ease: in, start: 22, life: 5, fade: 0, hit: 1}
+    - {model: grzyby_rozprysk, tint: second, od: 3, at: target, pos: [0, 1.2, -0.3], face: true, scale: [0.4, 1.8], start: 25, life: 7, fade: 5, hit: 1}
+    - {model: grzyby_chmurka, tint: main, od: 3, at: target, pos: [0, 0.9, 0], face: true, ring: [6, 0.2, 0.9], rise: 0.5, scale: [0.4, 1.1], start: 25, life: 10, fade: 8, rough: 0.4, lod: medium, hit: 1}
+    # 4: pył bije w górę jak fontanna
+    - {model: grzyby_pyl_snu, tint: none, od: 4, at: target, pos: [0, 0.8, 0], face: upright, around: true, ring: [3, 0.45], rise: 1.8, scale: [[0.6, 0.4, 1], [0.9, 1.3, 1]], start: 25, life: 10, fade: 5, hit: 1}
+    - {model: grzyby_kolo, tint: second, od: 4, at: target, pos: [0, 0.09, 0], scale: [0.4, 2.6], start: 25, life: 9, fade: 6, hit: 1}
+    # 5: chmura w szlafmycy zbiera się, drzemie i ziewa
+    - {model: grzyby_chmurka, tint: second, od: 5, at: target, pos: [0, 3.4, 0], face: true, ring: [5, 1.4, 0.3], scale: [0.7, 0.4], start: 30, life: 6, fade: 2, lod: medium, hit: 2}
+    - {model: grzyby_chmura_snu, tint: none, od: 5, at: target, pos: [0, 3.5, 0], face: true, scale: [0.3, 1.25], ease: back, start: 32, life: 6, fade: 0, hit: 2}
+    - {model: grzyby_chmura_snu, tint: none, od: 5, at: target, pos: [0, 3.5, 0], face: true, scale: [1.25, 1.4], start: 38, life: 3, fade: 0, hit: 2}
+    - {model: grzyby_chmura_ziewa, tint: none, od: 5, at: target, pos: [0, 3.5, 0], face: true, scale: [1.4, 1.5], ease: back, start: 41, life: 8, fade: 0, hit: 2}
+    - {model: grzyby_chmura_snu, tint: none, od: 5, at: target, pos: [0, 3.5, 0], face: true, rise: 0.5, scale: [1.5, 1.2], start: 49, life: 7, fade: 5, hit: 2}
+    - {model: grzyby_kolo, tint: second, od: 5, at: target, pos: [0, 2.9, 0], rise: -2.8, scale: [0.3, 1.9], ease: in, start: 40, life: 6, fade: 2, hit: 2, repeat: {times: 3, start: 2}}
+    - {model: grzyby_pyl_snu, tint: none, od: 5, at: target, pos: [0, 2.2, -0.3], face: upright, rise: -1.1, scale: [[0.8, 0.8, 1], [1.9, 1.2, 1]], ease: linear, start: 41, life: 10, fade: 5, hit: 2}
+    - {model: grzyby_chmurka, tint: main, od: 5, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [6, 0.4, 1.3], scale: [0.5, 1.1], start: 43, life: 11, fade: 9, rough: 0.4, hit: 2}
+    - {model: grzyby_zzz, tint: none, od: 5, at: target, pos: [0.7, 3.9, 0], face: true, rise: 1.3, travel: 0.4, heading: 90, scale: [0.12, 0.5], ease: linear, start: 46, life: 10, fade: 3, lod: medium, hit: 2, repeat: {times: 2, start: 4}}
+    # 6: wielkie skrzydła ze światła: śpią, budzą się i patrzą
+    - {model: grzyby_skrzydla_spia, tint: none, od: 6, at: target, pos: [0, 2.7, 0.95], face: upright, scale: [[0.1, 1.2, 1], [1.45, 1.45, 1]], ease: back, start: 50, life: 6, fade: 0, hit: 3}
+    - {model: grzyby_skrzydla_patrza, tint: none, od: 6, at: target, pos: [0, 2.7, 0.95], face: upright, scale: [[1.45, 1.45, 1], [1.62, 1.62, 1]], start: 56, life: 8, fade: 0, hit: 3}
+    - {model: grzyby_skrzydla_patrza, tint: none, od: 6, at: target, pos: [0, 2.7, 0.95], face: upright, scale: [[1.75, 1.7, 1], [1.62, 1.62, 1]], start: 64, life: 8, fade: 5, hit: 4}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 1.3, -0.3], rot: [0, 90, 0], face: true, scale: [2.4, 0.4], ease: in, start: 56, life: 5, fade: 1, hit: 3, repeat: {times: 3, start: 2}}
+    - {model: grzyby_kolo, tint: main, od: 6, at: target, pos: [0, 0.09, 0], scale: [2.8, 0.6], ease: in, start: 57, life: 7, fade: 2, hit: 3}
+    - {model: grzyby_pekniete, tint: none, od: 6, at: target, pos: [0, 1.7, -0.6], face: true, scale: [0.3, 1.75], ease: out, start: 63, life: 5, fade: 0, hit: 4}
+    - {model: grzyby_pekniete, tint: none, od: 6, at: target, pos: [0, 1.7, -0.6], face: true, scale: [1.75, 2.0], start: 68, life: 7, fade: 5, hit: 4}
+    - {model: shard, tint: second, od: 6, at: target, pos: [0, 1.5, 0], ring: [7, 0.4, 1.9], hop: 1.2, rise: -1.2, tumble: 500, scale: 0.4, ease: linear, start: 64, life: 11, fade: 4, rough: 0.6, lod: medium, hit: 4}
+    - {model: grzyby_kolo, tint: second, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.6, 3.4], start: 63, life: 10, fade: 7, hit: 4}
+  struck:
+    - {model: grzyby_chmurka, tint: main, at: origin, face: true, scale: [0.3, 1.0], life: 7, fade: 5}
+    - {model: grzyby_zzz, tint: none, od: 2, at: origin, pos: [0.3, 0.8, 0], face: true, rise: 0.8, scale: [0.1, 0.34], life: 10, fade: 3, lod: medium}
+  sounds:
+    - {play: kompan.skrzydla_male, t: 3, volume: 0.8, pitch: 0.8}
+    - {play: kompan.zarodniki_puf, t: 13, at: target, pitch: 1.3}
+    - {play: kompan.szept, t: 16, at: target, volume: 0.7, pitch: 1.2}
+    - {play: hanami.powiew, t: 18, od: 3, at: target}
+    - {play: kompan.dzwoneczki, t: 26, od: 3, at: target, pitch: 0.8}
+    - {play: kompan.wieloryb_spiew, t: 40, od: 5, at: target, volume: 0.7, pitch: 1.5}
+    - {play: kompan.piasek_podmuch, t: 43, od: 5, at: target, pitch: 0.8}
+    - {play: astra.otwarcie, t: 51, od: 6, at: target}
+    - {play: noctis.oko, t: 57, od: 6, at: target}
+    - {play: kompan.krysztal_peka, t: 64, od: 6, at: target, pitch: 0.7}
+  basic:
+    - {model: grzyby_chmurka, tint: main, at: path, face: true, scale: 0.45, life: 4}
+    - {model: grzyby_zzz, tint: none, at: origin, face: true, rise: 0.4, scale: [0.12, 0.4], life: 8, fade: 4}
+84: # Golem Grzybowych Wysp: olbrzym hubowy
+  # Dobroduszny jak stary dąb. Bije, bo trzeba, a potem pogłaszcze i poprawi kapelusz.
+  name: Hubowa Pięść
+  look: {1: "wbija pięść w ziemię, a pod wrogiem wyrastają huby", 3: ciska trzema hubami jak dyskami, 5: wielkie grzyby podbijają od dołu jednego wroga po drugim, 6: nakrywa wszystkich ogromnym kapeluszem i klepie go z wierzchu}
+  color: 0xD9984E
+  second: 0xFFE9C0
+  radius: 3.1
+  hits: [{t: 14, weight: 4}, {t: 27, weight: 2, od: 3}, {t: 31, weight: 2, od: 3, do: 4, next: true}, {t: 31, weight: 2, od: 5}, {t: 42, weight: 2, od: 5}, {t: 46, weight: 2, od: 5, next: true}, {t: 50, weight: 2, od: 5, next: true}, {t: 62, weight: 7, od: 6}]
+  end: {1: 30, 3: 42, 5: 60, 6: 76}
+  pivot: 0.14
+  body:
+    # kiwa głową, robi dwa ciężkie kroki i wali pięścią w ziemię
+    - {t: 3, tall: 0.94, head: 16, way: 0}
+    - {t: 8, way: 0.55, arm: 140, arm2: 20, lean: -8, yaw: 14, head: 0, tall: 1}
+    - {t: 11, way: 0.85, arm: 178, lean: -20, tall: 1.12, up: 0.2, yaw: 24}
+    - {t: 14, way: 0.92, arm: 36, lean: 44, tall: 0.8, up: 0, yaw: -12, head: 0, ease: in}
+    - {t: 18, lean: 38, arm: 36, head: -14, arm2: 20}
+    - {t: 22, do: 2, lean: 0, arm: 0, arm2: 0, yaw: 0, head: 0, tall: 1.03}
+    # 3: zrywa huby z ramienia i rzuca jak dyskobol
+    - {t: 20, od: 3, way: 0.6, lean: -4, arm: 60, arm2: 80, yaw: -30, head: 0, tall: 1, open: 0}
+    - {t: 23, od: 3, arm: 80, arm2: 90, open: 50, yaw: -92, lean: -8, tall: 0.92}
+    - {t: 25.5, od: 3, yaw: 66, arm: 96, arm2: 60, open: 70, lean: 16, tall: 1.05, fwd: 0.2, ease: in}
+    - {t: 29, od: 3, yaw: 80, open: 60}
+    - {t: 34, od: 3, yaw: 0, arm: 0, arm2: 0, open: 0, lean: 0, fwd: 0, up: 0}
+    # 5: obiema pięściami w ziemię, aż dudni pod stopami
+    - {t: 36.5, od: 5, way: 0.6, arms: 176, lean: -18, tall: 1.12, up: 0.3}
+    - {t: 39.5, od: 5, arms: 40, lean: 46, tall: 0.78, up: 0, fwd: 0.2, shake: 0, ease: in}
+    - {t: 42, od: 5, shake: 0.4}
+    - {t: 50, od: 5, shake: 0.4, lean: 40, arms: 44, tall: 0.8, up: 0}
+    - {t: 53, od: 5, shake: 0, lean: 0, arms: 0, tall: 1, fwd: 0}
+    # 6: zdejmuje kapelusz, ciska go wysoko i pilnuje, żeby nikt spod niego nie wyszedł
+    - {t: 55, od: 6, way: 0.6, arms: 176, open: 10, lean: -6, tall: 0.94, up: 0, head: 0}
+    - {t: 57, od: 6, arms: 186, lean: -22, tall: 1.14, up: 0.3, ease: out}
+    - {t: 59, od: 6, way: 0.7, arms: 110, lean: 10, up: 0, open: 20, head: -26}
+    - {t: 62, od: 6, way: 0.85, fwd: -0.6, tall: 0.86, lean: 6, arm: 40, arm2: 40, head: 0}
+    - {t: 64, od: 6, arm: 128, arm2: 20, lean: 6, tall: 1.05}
+    - {t: 65.5, od: 6, arm: 78, lean: 14, tall: 0.96, ease: in}
+    - {t: 67.5, od: 6, arm: 128, lean: 6, open: 20}
+    - {t: 69, od: 6, way: 0.85, fwd: -0.6, arm: 78, lean: 14, open: 0, ease: in}
+  shots:
+    - {t: 24, end: 27, od: 3, pos: [-0.3, 0.8, 0.4], aim: [-0.2, 1.1, 0], curve: -1.3}
+    - {t: 24, end: 27, od: 3, pos: [0.3, 0.9, 0.4], aim: [0.2, 1.3, 0], curve: 0.9}
+    - {t: 26, end: 31, od: 3, pos: [0.2, 0.9, 0.4], aim: [0, 1.2, 0], curve: 2.2}
+  fx:
+    # 1: huby wyrastają pod wrogiem i pękają
+    - {model: grzyby_huby, tint: none, at: target, pos: [0, 0, -0.2], scale: [[0.48, 0.02, 0.48], [0.58, 0.58, 0.58]], ease: back, start: 13, life: 8, fade: 0}
+    - {model: grzyby_huby, tint: none, at: target, pos: [0, 0, -0.2], scale: [[0.58, 0.58, 0.58], [0.7, 0.02, 0.7]], ease: in, start: 21, life: 3, fade: 0}
+    - {model: grzyby_chmurka, tint: second, at: target, pos: [0, 0.9, -0.1], face: true, ring: [5, 0.1, 0.55], scale: [0.25, 0.6], start: 22, life: 7, fade: 5}
+    - {model: tytan_pyl, tint: none, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [5, 0.25, 0.7], rise: 0.5, scale: [0.25, 0.55], start: 13, life: 10, fade: 8, rough: 0.5, lod: medium}
+    # 2: słoje huby rozchodzą się po ziemi
+    - {model: grzyby_sloje, tint: none, od: 2, at: target, pos: [0, 0.05, 0], scale: [0.2, 1.2], ease: out, start: 13, life: 12, fade: 5}
+    # 3: trzy dyski
+    - {model: grzyby_dysk, tint: none, od: 3, at: path, scale: 0.85, spin: 420, rot: [0, 8, 10], life: 8}
+    - {model: grzyby_rozprysk, tint: main, od: 3, at: target, pos: [0, 1.2, -0.25], face: true, scale: [0.3, 1.0], start: 26, life: 6, fade: 4, hit: 1}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [0, 1.2, -0.2], face: true, scale: [0.3, 1.0], start: 26, life: 5, fade: 3, hit: 1}
+    - {model: grzyby_rozprysk, tint: main, od: 3, at: target, pos: [0, 1.2, -0.25], face: true, scale: [0.3, 1.1], start: 30, life: 6, fade: 4, hit: 2}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [0, 1.2, -0.2], face: true, scale: [0.3, 1.1], start: 30, life: 5, fade: 3, hit: 2}
+    # 4: odłamki hub i wyrwana ziemia
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.3, 0], ring: [7, 0.35, 0.5], rot: [-90, 0, 0], swing: -42, rise: 0.5, ease: heave, scale: 0.2, start: 26, life: 13, fade: 0, rough: 0.5, hit: 1}
+    - {model: grzyby_dysk, tint: none, od: 4, at: target, pos: [0, 0.8, 0], ring: [5, 0.2, 0.95], hop: 1.6, rise: -0.7, tumble: 460, scale: 0.11, ease: linear, start: 27, life: 11, fade: 0, rough: 0.6, lod: medium, hit: 1}
+    # 5: grzyby wyskakują jak tłoki, za każdym razem pod innym wrogiem
+    - {model: grzyby_sloje, tint: none, od: 5, at: self, pos: [0, 0.05, 0.3], scale: [0.4, 2.6], ease: out, start: 39, life: 10, fade: 5}
+    - {model: grzyby_podbicie, tint: none, od: 5, at: target, scale: [[0.3, 0.02, 0.3], [0.46, 0.62, 0.46]], ease: back, start: 41, life: 8, fade: 0, hit: 3}
+    - {model: grzyby_podbicie, tint: none, od: 5, at: target, scale: [[0.46, 0.62, 0.46], [0.3, 0.02, 0.3]], ease: in, start: 49, life: 4, fade: 0, hit: 3}
+    - {model: grzyby_podbicie, tint: none, od: 5, at: target, scale: [[0.3, 0.02, 0.3], [0.46, 0.62, 0.46]], ease: back, start: 45, life: 8, fade: 0, hit: 4}
+    - {model: grzyby_podbicie, tint: none, od: 5, at: target, scale: [[0.46, 0.62, 0.46], [0.3, 0.02, 0.3]], ease: in, start: 53, life: 4, fade: 0, hit: 4}
+    - {model: grzyby_podbicie, tint: none, od: 5, at: target, scale: [[0.3, 0.02, 0.3], [0.46, 0.62, 0.46]], ease: back, start: 49, life: 8, fade: 0, hit: 5}
+    - {model: grzyby_podbicie, tint: none, od: 5, at: target, scale: [[0.46, 0.62, 0.46], [0.3, 0.02, 0.3]], ease: in, start: 57, life: 3, fade: 0, hit: 5}
+    - {model: grzyby_kolo, tint: second, od: 5, at: target, pos: [0, 0.09, 0], scale: [0.3, 1.3], start: 41, life: 8, fade: 6, hit: 3, repeat: {times: 3, start: 4, hit: 1}}
+    - {model: tytan_pyl, tint: none, od: 5, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [3, 0.3, 0.8], rise: 0.6, scale: [0.3, 0.6], start: 41, life: 7, fade: 6, lod: high, hit: 3, repeat: {times: 3, start: 4, hit: 1}}
+    # 6: kapelusz dla wszystkich
+    - {model: grzyby_wielki_kapelusz, tint: none, od: 6, at: self, pos: [0, 0.98, 0], scale: [0.24, 0.62], ease: back, start: 53, life: 4, fade: 0}
+    - {model: grzyby_wielki_kapelusz, tint: none, od: 6, at: self, pos: [0, 1.2, 0], rise: 4.5, spin: 160, scale: [0.62, 0.8], ease: out, start: 57, life: 3, fade: 0}
+    - {model: grzyby_cien, tint: none, od: 6, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.6], start: 55, life: 8, fade: 0, hit: 6}
+    - {model: grzyby_wielki_kapelusz, tint: none, od: 6, at: target, pos: [0, 5.5, 0], rot: [-90, 0, 0], rise: -5.5, spin: 100, scale: [0.5, 0.78], ease: linear, start: 57, life: 5, fade: 0, hit: 6}
+    - {model: grzyby_wielki_kapelusz, tint: none, od: 6, at: target, rot: [10, 0, 0], scale: [[0.98, 0.5, 0.98], [0.78, 0.8, 0.78]], ease: back, start: 62, life: 4, fade: 0, hit: 6}
+    - {model: grzyby_wielki_kapelusz, tint: none, od: 6, at: target, rot: [10, 0, 0], flap: [3, 4], scale: [[0.84, 0.72, 0.84], [0.78, 0.8, 0.78]], ease: back, start: 66, life: 4, fade: 0, hit: 6, repeat: {times: 2, start: 4}}
+    - {model: grzyby_wielki_kapelusz, tint: none, od: 6, at: target, rot: [10, 0, 0], rise: 2.0, scale: [0.78, 0.04], ease: in, start: 74, life: 3, fade: 0, hit: 6}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.4, 0], ring: [9, 0.75, 0.95], rot: [-90, 0, 0], swing: -46, rise: 0.8, ease: heave, scale: 0.3, start: 61, life: 14, fade: 0, rough: 0.5, hit: 6}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [0, 0.5, 0], face: true, around: true, ring: [8, 0.7, 1.4], rise: 0.8, scale: [0.5, 1.0], start: 61, life: 12, fade: 9, rough: 0.5, hit: 6}
+    - {model: grzyby_kolo, tint: second, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.7, 2.6], start: 61, life: 10, fade: 7, hit: 6}
+    - {model: grzyby_chmurka, tint: second, od: 6, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [6, 0.75, 1.1], scale: [0.2, 0.5], start: 65, life: 7, fade: 5, lod: medium, hit: 6, repeat: {times: 2, start: 4}}
+  struck:
+    - {model: wspolne_cios, tint: second, at: origin, face: true, scale: [0.4, 1.3], life: 4, fade: 3}
+    - {model: wspolne_kamyk, tint: main, od: 2, at: origin, ring: [2, 0.2, 0.9], hop: 0.8, tumble: 300, scale: [0.22, 0.12], life: 8, fade: 3, rough: 0.5, lod: high}
+  sounds:
+    - {play: kompan.golem_ryk, t: 2, volume: 0.6, pitch: 1.2}
+    - {play: kompan.golem_krok, t: 8, volume: 0.8}
+    - {play: terron.uderzenie, t: 14, at: target, pitch: 0.9}
+    - {play: kompan.swist, t: 24, od: 3, pitch: 0.8}
+    - {play: kompan.drewno_trzask, t: 27, od: 3, at: target, pitch: 0.9}
+    - {play: kompan.drewno_trzask, t: 31, od: 3, at: target, pitch: 1.1}
+    - {play: terron.trzesienie_start, t: 40, od: 5}
+    - {play: kompan.grzyb_boing, t: 42, od: 5, at: target, pitch: 0.7}
+    - {play: kompan.grzyb_boing, t: 46, od: 5, at: target, pitch: 0.8}
+    - {play: kompan.grzyb_boing, t: 50, od: 5, at: target, pitch: 0.9}
+    - {play: terron.kolos, t: 62, od: 6, at: target}
+    - {play: kompan.beben, t: 66, od: 6, at: target, volume: 0.7, pitch: 0.9}
+    - {play: kompan.beben, t: 70, od: 6, at: target, volume: 0.7}
+  basic:
+    - {model: grzyby_dysk, tint: none, at: path, scale: 0.36, spin: 300, life: 4}
+    - {model: grzyby_rozprysk, tint: main, at: origin, face: true, scale: [0.2, 0.7], life: 5, fade: 4}
+85: # Ronin Grzybowych Wysp: ronin zarodników
+  # Spryciarz. Patrzy w lewo, tnie w prawo, a na wybuch nigdy się nie ogląda.
+  name: Zarodnikowe Cięcie
+  look: {1: "patrzy w bok, a hakiem zostawia linię zarodników", 3: "przechodzi dalej, a linia wybucha za jego plecami", 5: "znika w chmurze i tnie z niej trzy razy", 6: "wypisuje w powietrzu wielki znak grzyba, który wybucha"}
+  color: 0xFF7FB4
+  second: 0xFFE4D6
+  radius: 1.7
+  hits: [{t: 11, weight: 3}, {t: 24, weight: 3, od: 3}, {t: 36, weight: 1, od: 5}, {t: 40, weight: 1, od: 5}, {t: 44, weight: 2, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 27, 3: 37, 5: 56, 6: 76}
+  pivot: 0.13
+  body:
+    # idzie spacerem i ogląda sobie widoki
+    - {t: 4, way: 0.2, turn: 56, arm: 10, arm2: 16, head: -8}
+    - {t: 7, way: 0.42, turn: 74, arm: 130, yaw: 34, lean: 2}
+    - {t: 9, way: 0.94, arm: 166, yaw: 48, lean: 8, turn: 74}
+    # cięcie, a głowa dalej patrzy w bok
+    - {t: 11, way: 1, fwd: 0.25, arm: 10, yaw: -60, lean: 14, turn: 80, ease: in}
+    - {t: 14, fwd: 0.4, yaw: -46, arm: -10, side: 0, run: 0}
+    - {t: 18, do: 2, turn: 0, yaw: 0, arm: 0, lean: 0, fwd: 0, head: 0}
+    # 3: mija wroga, chowa hak, poprawia kapelusz. Wtedy wybucha
+    - {t: 17, od: 3, fwd: 2.5, side: 0.7, yaw: 0, turn: 0, lean: 18, run: 1, arm: -30, arm2: 16, head: -8, ease: out}
+    - {t: 20, od: 3, lean: 0, run: 0, arm: 4, arm2: 60, head: 10}
+    - {t: 22.5, od: 3, arm2: 156, head: 18, tall: 0.97}
+    - {t: 27, od: 3, arm2: 150, head: 14, fwd: 2.5, side: 0.7}
+    # 5: chmura, a z niej trzy cięcia z trzech stron
+    - {t: 30, od: 5, size: 1, arm2: 0, head: 0, tall: 1, up: 0, yaw: 0, lean: 0, turn: 0}
+    - {t: 32, od: 5, size: 0.04, way: 1, ease: in}
+    - {t: 34, od: 5, side: -1.7, fwd: 0.4, yaw: 90, turn: 0, arm: 160, size: 0.04, ease: snap}
+    - {t: 35, od: 5, size: 1, arm: 170, lean: 10}
+    - {t: 36.5, od: 5, side: 0.9, fwd: 0.4, arm: 10, lean: 22, turn: -80, ease: in}
+    - {t: 38, od: 5, size: 0.04, side: 1.7, fwd: 1.4, yaw: -110, arm: 170, lean: 0, turn: 0}
+    - {t: 39, od: 5, size: 1}
+    - {t: 40.5, od: 5, side: -0.9, fwd: 0.7, up: 0, arm: 10, lean: 22, turn: 80, ease: in}
+    - {t: 42, od: 5, size: 0.04, side: 0, fwd: -0.4, up: 1.7, yaw: 0, arm: 176, lean: -14, turn: 0}
+    - {t: 43, od: 5, size: 1, up: 1.7, tall: 1}
+    - {t: 44.5, od: 5, up: 0, fwd: 0, arm: 6, lean: 30, tall: 0.86, turn: 70, ease: in}
+    - {t: 48, od: 5, way: 0.9, tall: 1, lean: 0, turn: 0, arm: 0, fwd: -0.4}
+    # 6: trzy pociągnięcia pędzla, odwraca się i chowa hak
+    - {t: 50, od: 6, way: 0.8, side: -1.9, fwd: 0, up: 0, arm: 150, arm2: 0, yaw: -30, lean: -4}
+    - {t: 52, od: 6, arm: 176, yaw: 66, up: 0.35, ease: in}
+    - {t: 54, od: 6, arm: 110, yaw: 80, up: 0}
+    - {t: 55.5, od: 6, arm: 96, yaw: -10, ease: in}
+    - {t: 57, od: 6, arm: 178, yaw: 30, up: 0.5, lean: -12, tall: 1}
+    - {t: 58.5, od: 6, arm: 20, arm2: 0, up: 0, lean: 26, tall: 0.86, head: 0, ease: in}
+    - {t: 61, od: 6, way: 0.8, side: -1.9, yaw: 180, lean: 0, tall: 1, arm: -24, arm2: 150, head: 16}
+    - {t: 67, od: 6, yaw: 180, arm: 0, arm2: 146, head: 16, side: -1.9, way: 0.8}
+    - {t: 71, od: 6, yaw: 360, arm2: 0, head: 0}
+  fx:
+    # 1: linia zarodników wisi w powietrzu po cięciu
+    - {model: wspolne_ciecie, tint: second, at: target, pos: [0, 1.2, -0.45], face: true, rot: [0, 90, -20], scale: [1.4, 1.7], start: 10, life: 4, fade: 3}
+    - {model: grzyby_linia, tint: none, at: target, pos: [0, 1.25, -0.5], rot: [0, 0, -14], face: true, scale: [[0.7, 1.5, 1], [1.55, 1.55, 1]], ease: out, start: 10, life: 13, fade: 4}
+    - {model: grzyby_rozprysk, tint: main, at: target, pos: [0, 1.2, -0.3], face: true, scale: [0.3, 1.2], start: 11, life: 6, fade: 4}
+    # 2: z linii kiełkują grzybki
+    - {model: grzyby_maly, tint: none, od: 2, at: target, pos: [-0.48, 1.0, -0.5], scale: [0.02, 0.26], ease: back, start: 14, life: 9, fade: 0, repeat: {times: 4, start: 1, step: [0.32, 0.17, 0], turn: 0}}
+    # 3: linia wybucha z opóźnieniem
+    - {model: grzyby_linia, tint: none, od: 3, at: target, pos: [0, 1.25, -0.5], rot: [0, 0, -14], face: true, scale: [[1.55, 1.55, 1], [1.75, 2.2, 1]], start: 21, life: 4, fade: 0, hit: 1}
+    - {model: grzyby_rozprysk, tint: main, od: 3, at: target, pos: [-0.5, 1.0, -0.4], face: true, scale: [0.4, 1.5], start: 23, life: 7, fade: 5, hit: 1, repeat: {times: 3, start: 1, step: [0.5, 0.25, 0]}}
+    - {model: grzyby_chmurka, tint: second, od: 3, at: target, pos: [0, 1.2, -0.2], face: true, ring: [5, 0.2, 1.0], scale: [0.5, 1.2], start: 24, life: 9, fade: 7, rough: 0.4, hit: 1}
+    - {model: wspolne_cios, tint: core, od: 3, at: target, pos: [0, 1.2, -0.3], face: true, scale: [0.6, 2.3], start: 23, life: 5, fade: 3, hit: 1}
+    # 4: podmuch rozrywa ziemię i rozrzuca grzybki
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.3, 0], ring: [7, 0.5, 0.75], rot: [-90, 0, 0], swing: -42, rise: 0.45, ease: heave, scale: 0.32, start: 23, life: 12, fade: 0, rough: 0.5, hit: 1}
+    - {model: grzyby_maly, tint: none, od: 4, at: target, pos: [0, 1.0, 0], ring: [5, 0.3, 1.7], hop: 1.3, rise: -0.8, tumble: 420, scale: 0.3, ease: linear, start: 24, life: 11, fade: 0, rough: 0.5, lod: medium, hit: 1}
+    # 5: chmura i trzy linie na krzyż
+    - {model: grzyby_chmurka, tint: main, od: 5, at: self, pos: [0, 0.5, 0], face: true, ring: [4, 0.1, 0.4], scale: [0.5, 1.0], start: 30, life: 7, fade: 5}
+    - {model: grzyby_chmurka, tint: main, od: 5, at: target, pos: [0, 0.8, 0.1], face: true, around: true, ring: [4, 0.4, 0.95], scale: [0.8, 1.6], start: 31, life: 17, fade: 8, rough: 0.5, hit: 2}
+    - {model: grzyby_chmurka, tint: second, od: 5, at: target, pos: [0, 1.3, 0.2], face: true, around: true, ring: [4, 0.3, 0.8, 45], scale: [0.7, 1.4], start: 32, life: 16, fade: 8, rough: 0.5, hit: 2}
+    - {model: wspolne_ciecie, tint: second, od: 5, at: target, pos: [0, 1.1, -0.55], face: true, rot: [0, 90, 12], scale: [1.8, 2.2], start: 35, life: 4, fade: 3, hit: 2}
+    - {model: grzyby_linia, tint: none, od: 5, at: target, pos: [0, 1.1, -0.6], rot: [0, 0, 16], face: true, scale: [[0.8, 1.9, 1], [1.9, 1.9, 1]], ease: out, start: 35, life: 15, fade: 3, hit: 2}
+    - {model: wspolne_ciecie, tint: second, od: 5, at: target, pos: [0, 1.5, -0.55], face: true, rot: [0, 90, 200], scale: [1.8, 2.2], start: 39, life: 4, fade: 3, hit: 3}
+    - {model: grzyby_linia, tint: none, od: 5, at: target, pos: [0, 1.4, -0.62], rot: [0, 0, -30], face: true, scale: [[0.8, 1.9, 1], [1.9, 1.9, 1]], ease: out, start: 39, life: 11, fade: 3, hit: 3}
+    - {model: wspolne_ciecie, tint: core, od: 5, at: target, pos: [0, 1.3, -0.55], face: true, rot: [0, 90, 90], scale: [2.0, 2.5], start: 43, life: 4, fade: 3, hit: 4}
+    - {model: grzyby_linia, tint: none, od: 5, at: target, pos: [0, 1.4, -0.64], rot: [0, 0, 74], face: true, scale: [[0.8, 2.1, 1], [2.1, 2.1, 1]], ease: out, start: 43, life: 7, fade: 3, hit: 4}
+    - {model: grzyby_rozprysk, tint: second, od: 5, at: target, pos: [0, 1.3, -0.4], face: true, scale: [0.5, 2.5], start: 48, life: 7, fade: 5, hit: 4}
+    - {model: grzyby_kolo, tint: main, od: 5, at: target, pos: [0, 0.08, 0], scale: [0.5, 2.6], start: 43, life: 9, fade: 6, hit: 4}
+    # 6: wielki znak grzyba, kreska po kresce
+    - {model: grzyby_znak_1, tint: none, od: 6, at: target, pos: [0, 2.2, -0.6], face: true, scale: [[0.4, 1.9, 1], [2.1, 2.1, 1]], ease: out, start: 51, life: 11, fade: 0, hit: 5}
+    - {model: grzyby_znak_2, tint: none, od: 6, at: target, pos: [0, 2.2, -0.61], face: true, scale: [[0.4, 2.1, 1], [2.1, 2.1, 1]], ease: out, start: 54, life: 8, fade: 0, hit: 5}
+    - {model: grzyby_znak_3, tint: none, od: 6, at: target, pos: [0, 2.2, -0.62], face: true, scale: [[2.1, 1.0, 1], [2.1, 2.1, 1]], ease: out, start: 57, life: 5, fade: 0, hit: 5}
+    - {model: grzyby_znak_1, tint: none, od: 6, at: target, pos: [0, 2.2, -0.6], face: true, scale: [2.1, 3.3], ease: out, start: 62, life: 9, fade: 6, hit: 5}
+    - {model: grzyby_znak_2, tint: none, od: 6, at: target, pos: [0, 2.2, -0.61], face: true, scale: [2.1, 3.3], ease: out, start: 62, life: 9, fade: 6, hit: 5}
+    - {model: grzyby_znak_3, tint: none, od: 6, at: target, pos: [0, 2.2, -0.62], face: true, scale: [2.1, 3.3], ease: out, start: 62, life: 9, fade: 6, hit: 5}
+    - {model: wspolne_cios, tint: core, od: 6, at: target, pos: [0, 1.8, -0.4], face: true, scale: [1.0, 4.2], start: 61, life: 6, fade: 4, hit: 5}
+    - {model: grzyby_rozprysk, tint: main, od: 6, at: target, pos: [0, 1.8, -0.3], face: true, ring: [5, 0.3, 1.5], scale: [0.7, 2.2], start: 61, life: 9, fade: 6, hit: 5}
+    - {model: grzyby_chmurka, tint: second, od: 6, at: target, pos: [0, 0.6, 0], face: true, around: true, ring: [7, 0.5, 2.0], rise: 0.6, scale: [0.8, 1.8], start: 62, life: 12, fade: 9, rough: 0.4, hit: 5}
+    - {model: grzyby_kolo, tint: main, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.7, 4.0], start: 61, life: 10, fade: 7, hit: 5}
+    - {model: grzyby_maly, tint: none, od: 6, at: target, pos: [0, 1.4, 0], ring: [6, 0.4, 2.4], hop: 1.9, rise: -1.2, tumble: 480, scale: 0.4, ease: linear, start: 62, life: 13, fade: 0, rough: 0.5, lod: medium, hit: 5}
+  struck:
+    - {model: wspolne_ciecie, tint: main, at: origin, face: true, rot: [0, 90, 30], scale: [0.6, 1.2], life: 4, fade: 3}
+    - {model: grzyby_chmurka, tint: second, od: 2, at: origin, face: true, scale: [0.2, 0.8], life: 7, fade: 5, lod: medium}
+  sounds:
+    - {play: kompan.krzyk_wojownika, t: 8, volume: 0.6, pitch: 1.1}
+    - {play: kompan.ciecie, t: 11, at: target}
+    - {play: kompan.zarodniki_puf, t: 24, od: 3, at: target, pitch: 0.8}
+    - {play: umbra.wylot, t: 31, od: 5, volume: 0.8}
+    - {play: kompan.ciecie, t: 36, od: 5, at: target, pitch: 1.2}
+    - {play: kompan.ciecie, t: 40, od: 5, at: target, pitch: 1.35}
+    - {play: umbra.nozyce, t: 44, od: 5, at: target}
+    - {play: grimor.runa, t: 52, od: 6, at: target}
+    - {play: grimor.wbita, t: 58, od: 6, at: target, volume: 0.8}
+    - {play: kompan.erupcja, t: 62, od: 6, at: target, pitch: 1.1}
+  basic:
+    - {model: wspolne_ped, tint: main, at: path, scale: 0.6, life: 4}
+    - {model: grzyby_linia, tint: none, at: origin, face: true, scale: [0.3, 0.8], life: 6, fade: 4}
+86: # Zaklinaczka Grzybowych Wysp: wiedźma muchomorów
+  # Wrzuca do kotła, co popadnie, i chichocze, zanim jeszcze wie, co z tego wyjdzie.
+  name: Bulgoczący Kociołek
+  look: {1: chlusta w wroga wrzątkiem z wielkiej łyżki, 3: rzuca trzy mikstury w trzech kolorach, 5: stawia pod wrogami kociołek i miesza w nim łyżką, 6: "hoduje w kotle muchomora, który śmieje się, aż pęka"}
+  color: 0xF068C8
+  second: 0x74F0DC
+  radius: 2.3
+  hits: [{t: 13, weight: 3}, {t: 23, weight: 1, od: 3}, {t: 26, weight: 1, od: 3}, {t: 29, weight: 2, od: 3}, {t: 43, weight: 3, od: 5}, {t: 52, weight: 1, od: 6}, {t: 63, weight: 5, od: 6}]
+  end: {1: 28, 3: 41, 5: 56, 6: 76}
+  pivot: 0.13
+  body:
+    # chichocze i miesza w powietrzu
+    - {t: 2, shake: 0.5, tall: 1.06, head: -14, arm: 40, arm2: 50}
+    - {t: 4, way: 0.08, shake: 0, arm: 84, arm2: 60, yaw: -18, head: 0, tall: 1}
+    - {t: 6, arm: 70, arm2: 84, yaw: 18}
+    - {t: 8.5, way: 0.35, arm: 164, arm2: 10, lean: -18, yaw: 34}
+    - {t: 10.5, arm: 48, lean: 22, yaw: -30, ease: in}
+    - {t: 14, arm: 36, lean: 12}
+    - {t: 18, do: 2, arm: 0, arm2: 0, lean: 0, yaw: 0}
+    # 3: rzut lewą, rzut prawą, rzut oburącz
+    - {t: 17, od: 3, arm: 160, arm2: 20, lean: -10, yaw: 20, up: 0}
+    - {t: 19, od: 3, arm: 54, arm2: 150, lean: 14, yaw: -22, ease: in}
+    - {t: 22, od: 3, arm: 90, arm2: 50, lean: 14, yaw: 22, up: 0, ease: in}
+    - {t: 24, od: 3, arms: 172, lean: -20, yaw: 0, up: 0.35, tall: 1.08}
+    - {t: 25.5, od: 3, arms: 48, lean: 26, up: 0, tall: 0.9, ease: in}
+    - {t: 29.5, od: 3, arms: 0, lean: 0, tall: 1, way: 0.35, side: 0, fwd: 0, up: 0, yaw: 0}
+    # 5: z piruetem przeskakuje za kociołek i miesza
+    - {t: 34, od: 5, way: 1, side: -1.6, fwd: 0.4, yaw: 450, arms: 170, up: 0.6, lean: -8}
+    - {t: 36, od: 5, up: 0, arm: 96, arm2: 80, yaw: 480, lean: 12}
+    - {t: 38, od: 5, arm: 74, arm2: 96, yaw: 430, side: -1.7}
+    - {t: 40.5, od: 5, arm: 96, arm2: 76, yaw: 490, side: -1.5, up: 0}
+    - {t: 43, od: 5, arms: 176, lean: -20, yaw: 470, up: 0.4, side: -1.8}
+    - {t: 47, od: 5, arms: 60, lean: 0, up: 0, way: 1, fwd: 0.4, side: -1.7, yaw: 470}
+    # 6: dorzuca szczyptę czegoś i śmieje się razem z muchomorem
+    - {t: 49, od: 6, arm: 160, arm2: 30, lean: -10, side: -1.7, yaw: 470}
+    - {t: 51, od: 6, arm: 50, lean: 20, shake: 0, head: 0, open: 0, ease: in}
+    - {t: 54, od: 6, arms: 130, open: 30, lean: -22, head: -30, shake: 0.5, tall: 1.06, yaw: 500}
+    - {t: 55.5, od: 6, lean: 12, head: 10, tall: 0.92, arms: 60}
+    - {t: 57, od: 6, lean: -22, head: -30, tall: 1.06, arms: 130}
+    - {t: 58.5, od: 6, lean: 12, head: 10, tall: 0.92, arms: 60}
+    - {t: 60, od: 6, lean: -24, head: -30, tall: 1.08, arms: 140, shake: 0.6}
+    - {t: 62.4, od: 6, way: 1, side: -1.7, fwd: 0.4, up: 0, yaw: 500}
+    - {t: 65, od: 6, side: -2.3, fwd: 0.2, up: 0.7, arms: 180, open: 40, lean: -14, head: 0, tall: 1.1, shake: 0, yaw: 610, ease: out}
+    - {t: 68, od: 6, way: 1, up: 0, yaw: 720, lean: 0, arms: 40, open: 0, tall: 1}
+  shots:
+    - {t: 9, end: 13, pos: [-0.2, 0.75, 0.4], aim: [0, 0.9, -0.1], arc: 0.9}
+    - {t: 19, end: 23, od: 3, pos: [-0.3, 0.8, 0.3], aim: [-0.4, 0.4, -0.1], arc: 1.6}
+    - {t: 22, end: 26, od: 3, pos: [0.3, 0.8, 0.3], aim: [0.4, 0.4, -0.1], arc: 1.6}
+    - {t: 25, end: 29, od: 3, pos: [0, 1.0, 0.3], aim: [0, 0.6, -0.2], arc: 2.2}
+  fx:
+    # 1: chlust i kałuża, która wrze
+    - {model: grzyby_chlust, tint: none, at: path, nth: 1, face: true, scale: 0.95, life: 5}
+    - {model: grzyby_chlust, tint: none, at: wake, nth: 1, every: 1, face: true, scale: [0.4, 0.1], life: 5, fade: 2}
+    - {model: grzyby_plama, tint: none, at: target, pos: [0, 0.05, 0], scale: [0.4, 1.5], ease: back, start: 12, life: 14, fade: 4}
+    - {model: wspolne_plusk, tint: main, at: target, face: upright, scale: [[0.7, 0.3, 1], [1.3, 1.0, 1]], ease: out, start: 12, life: 6, fade: 3}
+    - {model: grzyby_rozprysk, tint: main, at: target, pos: [0, 1.0, -0.3], face: true, scale: [0.3, 1.3], start: 12, life: 6, fade: 4}
+    # 2: z kałuży lecą bąble
+    - {model: grzyby_babel, tint: main, od: 2, at: target, pos: [0, 0.2, 0], face: true, around: true, ring: [5, 0.45], rise: 1.7, scale: [0.06, 0.2], ease: linear, start: 14, life: 11, fade: 1, rough: 0.7}
+    # 3: trzy mikstury, trzy kolory
+    - {model: grzyby_flaszka_r, tint: none, od: 3, at: path, nth: 2, scale: 0.8, tumble: 300, life: 5}
+    - {model: grzyby_flaszka_t, tint: none, od: 3, at: path, nth: 3, scale: 0.8, tumble: 300, life: 5}
+    - {model: grzyby_flaszka_z, tint: none, od: 3, at: path, nth: 4, scale: 0.95, tumble: 300, life: 5}
+    - {model: wspolne_plusk, tint: main, od: 3, at: target, pos: [-0.4, 0, -0.1], face: upright, scale: [[0.5, 0.3, 1], [1.1, 1.1, 1]], ease: out, start: 22, life: 7, fade: 4, hit: 1}
+    - {model: grzyby_chmurka, tint: main, od: 3, at: target, pos: [-0.4, 0.8, -0.1], face: true, scale: [0.4, 1.2], start: 23, life: 9, fade: 7, hit: 1}
+    - {model: wspolne_plusk, tint: second, od: 3, at: target, pos: [0.4, 0, -0.1], face: upright, scale: [[0.5, 0.3, 1], [1.1, 1.1, 1]], ease: out, start: 25, life: 7, fade: 4, hit: 2}
+    - {model: grzyby_chmurka, tint: second, od: 3, at: target, pos: [0.4, 0.8, -0.1], face: true, scale: [0.4, 1.2], start: 26, life: 9, fade: 7, hit: 2}
+    - {model: wspolne_plusk, tint: gold, od: 3, at: target, pos: [0, 0, -0.2], face: upright, scale: [[0.6, 0.4, 1], [1.4, 1.5, 1]], ease: out, start: 28, life: 8, fade: 4, hit: 3}
+    - {model: grzyby_chmurka, tint: gold, od: 3, at: target, pos: [0, 1.0, -0.2], face: true, scale: [0.5, 1.6], start: 29, life: 9, fade: 7, hit: 3}
+    # 4: szkło, bąble i trzykolorowa kałuża
+    - {model: grzyby_plama, tint: none, od: 4, at: target, pos: [0, 0.06, 0], rot: [80, 0, 0], scale: [0.6, 2.0], ease: back, start: 28, life: 12, fade: 5, hit: 3}
+    - {model: shard, tint: second, od: 4, at: target, pos: [0, 0.6, 0], ring: [6, 0.2, 1.1], hop: 1.2, rise: -0.5, tumble: 460, scale: 0.26, ease: linear, start: 29, life: 10, fade: 3, rough: 0.6, lod: medium, hit: 3}
+    - {model: grzyby_babel, tint: gold, od: 4, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [5, 0.6], rise: 2.0, scale: [0.08, 0.26], ease: linear, start: 29, life: 11, fade: 1, rough: 0.7, lod: medium, hit: 3}
+    # 5: kociołek z wrogiem w środku, łyżka miesza sama
+    - {model: grzyby_kociol, tint: none, od: 5, at: target, scale: [[0.4, 0.02, 0.4], [0.66, 0.56, 0.66]], ease: back, start: 32, life: 7, fade: 0, hit: 4}
+    - {model: grzyby_kociol, tint: none, od: 5, at: target, flap: [2, 4], scale: [[0.66, 0.56, 0.66], [0.7, 0.54, 0.7]], start: 39, life: 9, fade: 0, hit: 4}
+    - {model: grzyby_kociol, tint: none, od: 5, do: 5, at: target, scale: [[0.7, 0.54, 0.7], [0.4, 0.02, 0.4]], ease: in, start: 48, life: 5, fade: 0, hit: 4}
+    - {model: grzyby_lyzka, tint: none, od: 5, at: target, pos: [0, 1.9, 0], ring: [1, 0.34, 0.34], rot: [0, -16, 0], spin: 700, scale: [0.5, 0.72], ease: linear, start: 34, life: 14, fade: 0, hit: 4}
+    - {model: grzyby_babel, tint: main, od: 5, at: target, pos: [0, 1.1, 0], face: true, around: true, ring: [4, 0.4], rise: 1.8, scale: [0.08, 0.3], ease: linear, start: 36, life: 7, fade: 1, rough: 0.7, hit: 4, repeat: {times: 2, start: 5}}
+    - {model: wspolne_plusk, tint: main, od: 5, at: target, pos: [0, 1.0, -0.2], face: upright, scale: [[1.0, 0.4, 1], [1.9, 1.7, 1]], ease: out, start: 42, life: 8, fade: 4, hit: 4}
+    - {model: grzyby_rozprysk, tint: main, od: 5, at: target, pos: [0, 1.8, -0.3], face: true, scale: [0.6, 2.3], start: 42, life: 7, fade: 5, hit: 4}
+    - {model: grzyby_plama, tint: none, od: 5, at: target, pos: [0, 0.07, 0], rot: [30, 0, 0], scale: [1.2, 2.8], ease: out, start: 42, life: 12, fade: 6, hit: 4}
+    # 6: rośnie, rechocze i pęka
+    - {model: grzyby_kociol, tint: none, od: 6, at: target, flap: [2, 5], scale: [[0.7, 0.54, 0.7], [0.72, 0.54, 0.72]], start: 48, life: 15, fade: 0, hit: 5}
+    - {model: grzyby_smieszek, tint: none, od: 6, at: target, pos: [0, 1.25, 0], scale: [[0.3, 0.04, 0.3], [0.86, 0.92, 0.86]], ease: back, start: 48, life: 6, fade: 0, hit: 5}
+    - {model: grzyby_smieszek, tint: none, od: 6, at: target, pos: [0, 1.25, 0], flap: [6, 6], scale: [[1.0, 0.74, 1.0], [0.88, 0.96, 0.88]], ease: back, start: 54, life: 3, fade: 0, hit: 5, repeat: {times: 2, start: 3}}
+    - {model: grzyby_smieszek, tint: none, od: 6, at: target, pos: [0, 1.25, 0], scale: [[1.0, 0.74, 1.0], [1.24, 1.16, 1.24]], ease: in, start: 60, life: 3, fade: 0, hit: 5}
+    - {model: grzyby_rozprysk, tint: main, od: 6, at: target, pos: [-0.6, 2.4, -0.3], face: true, scale: [0.8, 2.8], start: 62, life: 9, fade: 6, hit: 6}
+    - {model: grzyby_rozprysk, tint: second, od: 6, at: target, pos: [0.6, 2.8, -0.3], face: true, scale: [0.8, 2.8], start: 62, life: 9, fade: 6, hit: 6}
+    - {model: grzyby_rozprysk, tint: gold, od: 6, at: target, pos: [0, 1.6, -0.4], face: true, scale: [0.9, 3.4], start: 63, life: 9, fade: 6, hit: 6}
+    - {model: wspolne_plusk, tint: main, od: 6, at: target, pos: [0, 0, -0.2], face: upright, scale: [[1.2, 0.6, 1], [2.8, 2.6, 1]], ease: out, start: 62, life: 9, fade: 5, hit: 6}
+    - {model: grzyby_plama, tint: none, od: 6, at: target, pos: [0, 0.08, 0], rot: [150, 0, 0], scale: [1.4, 3.6], ease: out, start: 62, life: 13, fade: 6, hit: 6}
+    - {model: grzyby_maly, tint: none, od: 6, at: target, pos: [0, 1.4, 0], ring: [7, 0.4, 2.0], hop: 2.4, rise: -1.2, tumble: 500, scale: 0.36, ease: linear, start: 63, life: 13, fade: 0, rough: 0.5, hit: 6}
+    - {model: grzyby_babel, tint: second, od: 6, at: target, pos: [0, 0.8, 0], face: true, around: true, ring: [6, 0.5, 1.5], rise: 2.6, scale: [0.12, 0.42], ease: linear, start: 63, life: 12, fade: 1, rough: 0.7, lod: medium, hit: 6}
+  struck:
+    - {model: grzyby_rozprysk, tint: main, at: origin, face: true, scale: [0.3, 1.0], life: 5, fade: 3}
+    - {model: grzyby_babel, tint: second, od: 2, at: origin, pos: [0, 0.4, 0], face: true, ring: [2, 0.4], rise: 0.8, scale: [0.08, 0.24], life: 8, fade: 1, lod: high}
+  sounds:
+    - {play: kompan.chichot_wiedzmy, t: 2, volume: 0.8, pitch: 1.2}
+    - {play: kompan.mikstura, t: 13, at: target}
+    - {play: kompan.krysztal_peka, t: 23, od: 3, at: target, volume: 0.7, pitch: 1.2}
+    - {play: kompan.krysztal_peka, t: 26, od: 3, at: target, volume: 0.7, pitch: 1.35}
+    - {play: kompan.mikstura, t: 29, od: 3, at: target, pitch: 0.8}
+    - {play: kompan.babelki, t: 35, od: 5, at: target}
+    - {play: kompan.gejzer, t: 43, od: 5, at: target, pitch: 1.1}
+    - {play: kompan.grzyb_boing, t: 51, od: 6, at: target, pitch: 0.7}
+    - {play: kompan.chichot_wiedzmy, t: 55, od: 6, at: target, pitch: 0.65}
+    - {play: kompan.erupcja, t: 63, od: 6, at: target}
+  basic:
+    - {model: grzyby_chlust, tint: none, at: path, face: true, scale: 0.45, life: 4}
+    - {model: grzyby_plama, tint: none, at: origin, face: true, rot: [0, 90, 0], scale: [0.2, 0.7], life: 5, fade: 3}
+87: # Mnich Grzybowych Wysp: strażnik grzybni
+  # Omszały i spokojny. Nie musi podchodzić, bo jego ręce rosną wszędzie pod ziemią.
+  name: Podziemna Sieć
+  look: {1: "kładzie pięść na ziemi, a cios wychodzi spod wroga", 3: wyciąga z ziemi trzy pięści z grzybni, 5: chwyta wrogów w dwie wielkie dłonie i ściska, 6: "podnosi grzyb wysoki jak wieża, który wali się na wrogów"}
+  color: 0xA6E070
+  second: 0xF2FFE0
+  radius: 3.3
+  hits: [{t: 14, weight: 4}, {t: 27, weight: 3, od: 3}, {t: 44, weight: 4, od: 5}, {t: 62, weight: 7, od: 6}]
+  end: {1: 30, 3: 42, 5: 58, 6: 76}
+  pivot: 0.14
+  body:
+    # kłania się ziemi, klęka i kładzie na niej pięść
+    - {t: 4, way: 0.12, head: 20, arm2: 30, tall: 1}
+    - {t: 7, way: 0.28, head: -6, arm: 132, arm2: 24, lean: -8, tall: 1.05}
+    - {t: 10, way: 0.34, arm: 50, arm2: 30, lean: 42, tall: 0.72, head: 14, shake: 0, ease: in}
+    - {t: 14, shake: 0.3}
+    - {t: 18, shake: 0, arm: 50, lean: 42, tall: 0.72, arm2: 30, head: 14, open: 0}
+    - {t: 22, do: 2, arm: 0, arm2: 0, lean: 0, tall: 1, head: 0}
+    # 3: wstaje i kładzie na ziemi obie pięści
+    - {t: 22, od: 3, arms: 150, open: 40, lean: -10, tall: 1.08, head: 0, up: 0}
+    - {t: 25.5, od: 3, arms: 48, open: 0, lean: 44, tall: 0.7, ease: in}
+    - {t: 30, od: 3, arms: 48, lean: 42, tall: 0.72}
+    - {t: 34, od: 3, arms: 0, lean: 0, tall: 1, way: 0.34, open: 0, up: 0}
+    # 5: rozkłada ręce i powoli je składa
+    - {t: 38, od: 5, way: 0.4, arms: 92, open: 84, lean: -6, up: 0.15}
+    - {t: 41, od: 5, arms: 92, open: 80, lean: -10}
+    - {t: 44, od: 5, arms: 92, open: 0, lean: 12, up: 0, shake: 0, ease: in}
+    - {t: 46, od: 5, shake: 0.5}
+    - {t: 50, od: 5, shake: 0.5, arms: 92, lean: 12, open: 0, up: 0}
+    # 6: unosi się i podnosi wieżę, a potem opuszcza ręce
+    - {t: 52, od: 6, shake: 0, arms: 60, open: 24, lean: 0, up: 0.2, way: 0.4, tall: 1, head: 0}
+    - {t: 58, od: 6, arms: 178, open: 16, lean: -14, up: 0.85, head: -20, tall: 1.08}
+    - {t: 60, od: 6, arms: 184, up: 0.95, lean: -18, tall: 1.1}
+    - {t: 62, od: 6, arms: 40, open: 0, lean: 40, up: 0, tall: 0.74, head: 10, ease: in}
+    - {t: 67, od: 6, arms: 44, lean: 36, tall: 0.76, way: 0.4}
+  shots:
+    - {t: 10, end: 14, pos: [0, 0.02, 0.5], aim: [0, 0.05, -0.1], ease: linear}
+  fx:
+    # 1: ziemia faluje w stronę wroga, a spod niego wychodzi pięść
+    - {model: grzyby_korzenie, tint: none, at: self, pos: [0, 0.05, 0.55], scale: [0.3, 1.5], ease: out, start: 10, life: 14, fade: 5}
+    - {model: ground, tint: none, at: trace, every: 1, pos: [0, -0.25, 0], rot: [0, 0, 12], rise: 0.45, ease: heave, scale: 0.75, life: 8, fade: 0}
+    - {model: grzyby_piesc, tint: none, at: target, pos: [0, 0, -0.14], scale: [[0.42, 0.02, 0.42], [0.46, 0.5, 0.46]], ease: back, start: 13, life: 8, fade: 0}
+    - {model: grzyby_piesc, tint: none, at: target, pos: [0, 0, -0.14], scale: [[0.46, 0.5, 0.46], [0.4, 0.02, 0.4]], ease: in, start: 21, life: 4, fade: 0}
+    - {model: grzyby_kolo, tint: second, at: target, pos: [0, 0.09, 0], scale: [0.3, 1.3], start: 13, life: 8, fade: 6}
+    # 2: korzenie i mech
+    - {model: grzyby_korzenie, tint: none, od: 2, at: target, pos: [0, 0.05, 0], scale: [0.2, 1.1], ease: out, start: 13, life: 12, fade: 4}
+    # 3: trzy pięści z trzech stron
+    - {model: grzyby_piesc, tint: none, od: 3, at: target, ring: [3, 0.95, 0.42, 60], rot: [0, 26, 0], scale: [[0.4, 0.02, 0.4], [0.44, 0.52, 0.44]], ease: back, start: 26, life: 8, fade: 0, hit: 1}
+    - {model: grzyby_piesc, tint: none, od: 3, at: target, ring: [3, 0.42, 0.7, 60], rot: [0, 26, 0], scale: [[0.44, 0.52, 0.44], [0.36, 0.02, 0.36]], ease: in, start: 34, life: 4, fade: 0, hit: 1}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [0, 1.6, -0.2], face: true, scale: [0.3, 1.2], start: 26, life: 5, fade: 3, hit: 1}
+    - {model: tytan_pyl, tint: none, od: 3, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [6, 0.4, 0.95], rise: 0.6, scale: [0.3, 0.7], start: 26, life: 10, fade: 8, rough: 0.5, lod: medium, hit: 1}
+    # 4: grzybki wyrastają tam, gdzie pękła ziemia
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.3, 0], ring: [7, 0.45, 0.6], rot: [-90, 0, 0], swing: -40, rise: 0.5, ease: heave, scale: 0.2, start: 26, life: 13, fade: 0, rough: 0.5, hit: 1}
+    - {model: grzyby_maly, tint: none, od: 4, at: target, ring: [6, 0.82], scale: [0.02, 0.17], ease: back, start: 29, life: 11, fade: 0, rough: 0.6, lod: medium, hit: 1}
+    # 5: dwie dłonie
+    - {model: grzyby_korzenie, tint: none, od: 5, at: target, pos: [0, 0.055, 0], rot: [40, 0, 0], scale: [0.4, 2.2], ease: out, start: 34, life: 20, fade: 5, hit: 2}
+    - {model: grzyby_dlon_p, tint: none, od: 5, at: target, pos: [0.95, 0, -0.05], rot: [0, 0, 14], scale: [[0.5, 0.02, 0.5], [0.62, 0.66, 0.62]], ease: back, start: 34, life: 7, fade: 0, hit: 2}
+    - {model: grzyby_dlon_l, tint: none, od: 5, at: target, pos: [-0.95, 0, -0.05], rot: [0, 0, -14], scale: [[0.5, 0.02, 0.5], [0.62, 0.66, 0.62]], ease: back, start: 34, life: 7, fade: 0, hit: 2}
+    - {model: grzyby_dlon_p, tint: none, od: 5, at: target, pos: [0.95, 0, -0.05], rot: [0, 0, 14], swing: -22, travel: 0.72, heading: -90, scale: [0.64, 0.64], ease: in, start: 41, life: 3, fade: 0, hit: 2}
+    - {model: grzyby_dlon_l, tint: none, od: 5, at: target, pos: [-0.95, 0, -0.05], rot: [0, 0, -14], swing: 22, travel: 0.72, heading: 90, scale: [0.64, 0.64], ease: in, start: 41, life: 3, fade: 0, hit: 2}
+    - {model: grzyby_dlon_p, tint: none, od: 5, at: target, pos: [0.23, 0, -0.05], rot: [0, 0, -8], flap: [2, 4], scale: [[0.58, 0.7, 0.66], [0.64, 0.62, 0.64]], start: 44, life: 6, fade: 0, hit: 2}
+    - {model: grzyby_dlon_l, tint: none, od: 5, at: target, pos: [-0.23, 0, -0.05], rot: [0, 0, 8], flap: [-2, 4], scale: [[0.58, 0.7, 0.66], [0.64, 0.62, 0.64]], start: 44, life: 6, fade: 0, hit: 2}
+    - {model: grzyby_dlon_p, tint: none, od: 5, at: target, pos: [0.23, 0, -0.05], rot: [0, 0, -8], travel: 0.5, heading: 90, scale: [[0.64, 0.62, 0.64], [0.5, 0.02, 0.5]], ease: in, start: 50, life: 3, fade: 0, hit: 2}
+    - {model: grzyby_dlon_l, tint: none, od: 5, at: target, pos: [-0.23, 0, -0.05], rot: [0, 0, 8], travel: 0.5, heading: -90, scale: [[0.64, 0.62, 0.64], [0.5, 0.02, 0.5]], ease: in, start: 50, life: 3, fade: 0, hit: 2}
+    - {model: grzyby_rozprysk, tint: second, od: 5, at: target, pos: [0, 2.0, -0.35], face: true, scale: [0.4, 1.7], start: 43, life: 8, fade: 5, hit: 2}
+    - {model: grzyby_kolo, tint: main, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.4, 2.0], start: 43, life: 9, fade: 6, hit: 2}
+    # 6: grzyb jak wieża
+    - {model: grzyby_wieza, tint: none, od: 6, at: target, scale: [[0.2, 0.02, 0.2], [0.56, 1.08, 0.56]], ease: out, start: 52, life: 6, fade: 0, hit: 3}
+    - {model: grzyby_wieza, tint: none, od: 6, at: target, flap: [2, 4], scale: [[0.56, 1.08, 0.56], [0.58, 1.14, 0.58]], start: 58, life: 2, fade: 0, hit: 3}
+    - {model: grzyby_wieza, tint: none, od: 6, at: target, scale: [[0.58, 1.14, 0.58], [0.9, 0.2, 0.9]], ease: in, start: 60, life: 2, fade: 0, hit: 3}
+    - {model: grzyby_wieza, tint: none, od: 6, at: target, scale: [[1.0, 0.14, 1.0], [0.84, 0.3, 0.84]], ease: back, start: 63, life: 7, fade: 0, hit: 3}
+    - {model: grzyby_wieza, tint: none, od: 6, at: target, scale: [[0.84, 0.3, 0.84], [0.6, 0.01, 0.6]], ease: in, start: 70, life: 4, fade: 0, hit: 3}
+    - {model: grzyby_cien, tint: none, od: 6, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.8], start: 52, life: 10, fade: 0, hit: 3}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.3, 0], ring: [10, 0.74, 0.86, 18], rot: [-90, 0, 0], swing: -44, rise: 0.6, ease: heave, scale: 0.21, start: 61, life: 14, fade: 0, rough: 0.4, hit: 3}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [0, 0.5, 0], face: true, around: true, ring: [8, 0.8, 1.6], rise: 0.9, scale: [0.5, 1.1], start: 61, life: 12, fade: 9, rough: 0.5, hit: 3}
+    - {model: grzyby_kolo, tint: main, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.8, 3.0], start: 61, life: 10, fade: 7, hit: 3}
+    - {model: grzyby_korzenie, tint: none, od: 6, at: target, pos: [0, 0.06, 0], rot: [100, 0, 0], scale: [1.2, 3.0], ease: out, start: 61, life: 14, fade: 5, hit: 3}
+    - {model: grzyby_maly, tint: none, od: 6, at: target, ring: [6, 1.25], scale: [0.02, 0.24], ease: back, start: 65, life: 11, fade: 0, rough: 0.5, lod: medium, hit: 3}
+  struck:
+    - {model: grzyby_rozprysk, tint: second, at: origin, face: true, scale: [0.3, 1.1], life: 5, fade: 3}
+    - {model: grzyby_korzenie, tint: none, od: 2, at: target, pos: [0, 0.06, 0], scale: [0.3, 1.1], life: 9, fade: 4, lod: high}
+  sounds:
+    - {play: kompan.szept, t: 3, volume: 0.8, pitch: 0.7}
+    - {play: terron.uderzenie, t: 10, volume: 0.6, pitch: 0.8}
+    - {play: terron.wyrwanie, t: 14, at: target}
+    - {play: terron.kly, t: 27, od: 3, at: target}
+    - {play: kompan.pnacza, t: 35, od: 5, at: target, pitch: 0.7}
+    - {play: feral.lapa, t: 44, od: 5, at: target, pitch: 0.7}
+    - {play: kompan.drewno_trzask, t: 47, od: 5, at: target, pitch: 0.7}
+    - {play: terron.unos, t: 51, od: 6, at: target}
+    - {play: terron.trzesienie_final, t: 62, od: 6, at: target, pitch: 0.9}
+  basic:
+    - {model: grzyby_maly, tint: none, at: path, scale: 0.34, tumble: 160, life: 4}
+    - {model: grzyby_rozprysk, tint: main, at: origin, face: true, scale: [0.2, 0.7], life: 5, fade: 4}
+88: # Łowczyni Grzybowych Wysp: zbieraczka zarodników
+  # Zwariowana wynalazczyni w goglach. Każdy strzał odrzuca ją do tyłu i każdy cieszy ją tak samo.
+  name: Strzały z Niespodzianką
+  look: {1: strzela strzałą z grzybkiem na końcu, 3: "strzela strzałą klejącą, dymną i iskrzącą", 5: "pompuje na strzale grzyb-balon, aż pęknie", 6: odpala naraz całą skrzynkę grzybowych fajerwerków}
+  color: 0xFFB84A
+  second: 0x66D4F4
+  radius: 1.6
+  hits: [{t: 12, weight: 3}, {t: 22, weight: 1, od: 3}, {t: 26, weight: 1, od: 3}, {t: 31, weight: 2, od: 3}, {t: 46, weight: 4, od: 5}, {t: 60, weight: 2, od: 6}, {t: 65, weight: 5, od: 6}]
+  end: {1: 27, 3: 42, 5: 58, 6: 76}
+  pivot: 0.13
+  body:
+    # zsuwa gogle na oczy, celuje, a strzał rzuca ją do tyłu
+    - {t: 2, way: 0.05, arm2: 140, head: 14, tall: 0.94}
+    - {t: 3.5, arm2: 120, head: -8, tall: 1.06}
+    - {t: 6, way: 0.25, arm: 92, arm2: 90, yaw: 24, head: 0, lean: 0, tall: 1, fwd: 0, up: 0}
+    - {t: 7.8, arm: 92, arm2: 50, yaw: 34, lean: -6, shake: 0.4}
+    - {t: 10, shake: 0, arm: 104, arm2: -30, yaw: 14, lean: -30, fwd: -0.7, up: 0.3, ease: out}
+    - {t: 12, up: 0, lean: -14, tall: 0.76, fwd: -0.8, ease: in}
+    - {t: 15, up: 0.45, arms: 172, lean: 0, tall: 1.1, yaw: 0, fwd: -0.7, side: 0}
+    - {t: 17.5, up: 0, arms: 60, tall: 0.94, fwd: -0.5}
+    - {t: 19, do: 2, arms: 0, tall: 1, fwd: 0}
+    # 3: z przysiadu, z obrotu i na wiwat
+    - {t: 17.6, od: 3, side: -0.6, arm: 90, arm2: 56, yaw: 26, tall: 0.8}
+    - {t: 19.5, od: 3, arm: 98, arm2: -20, lean: -12, fwd: -0.8, ease: out}
+    - {t: 21.5, od: 3, side: 0.1, up: 0.8, yaw: 210, arm: 92, arm2: 70, lean: 0, tall: 1.04, fwd: -0.4}
+    - {t: 23.5, od: 3, side: 0.8, up: 0.25, yaw: 376, arm: 98, arm2: -20, ease: out}
+    - {t: 25, od: 3, up: 0, tall: 0.86, yaw: 360}
+    - {t: 27, od: 3, side: 0.4, arm: 124, arm2: 96, lean: -20, tall: 1, up: 0}
+    - {t: 29.5, od: 3, arm: 136, arm2: -10, lean: -36, fwd: -0.9, up: 0.25, ease: out}
+    - {t: 31.5, od: 3, up: 0, lean: 6, tall: 0.8, yaw: 360, ease: in}
+    - {t: 34, od: 3, arms: 20, lean: 0, tall: 1, side: 0, fwd: -0.3}
+    # 5: strzał, trzy ruchy pompką i pod ziemię ze strachu
+    - {t: 34.5, od: 5, way: 0.36, arm: 100, arm2: 60, side: 0, yaw: 384, lean: -4}
+    - {t: 36, od: 5, arm: 104, arm2: -10, lean: -16, ease: out}
+    - {t: 37.6, od: 5, arms: 112, yaw: 360, lean: -6, tall: 1.1, fwd: 0}
+    - {t: 39, od: 5, arms: 48, lean: 30, tall: 0.78, ease: in}
+    - {t: 40, od: 5, arms: 112, lean: -6, tall: 1.1}
+    - {t: 41, od: 5, arms: 48, lean: 30, tall: 0.78, ease: in}
+    - {t: 42, od: 5, arms: 112, lean: -8, tall: 1.12}
+    - {t: 43, od: 5, arms: 48, lean: 32, tall: 0.76, fwd: 0, up: 0, shake: 0, head: 0, ease: in}
+    - {t: 45, od: 5, arms: 168, lean: 20, head: 20, tall: 0.62, fwd: -0.6, shake: 0.5, open: 0}
+    - {t: 46.5, od: 5, shake: 0, up: 0.5, lean: -34, head: 0, tall: 1, fwd: -1.0, open: 50, ease: out}
+    - {t: 49, od: 5, up: 0, lean: 0, tall: 0.86, arms: 40, open: 0}
+    # 6: skrzynka, kopniak w wieko, wszystko odpalone i taniec z radości
+    - {t: 50.5, od: 6, way: 0.36, fwd: -0.6, side: 0, arms: 150, tall: 1.08, legs: 0}
+    - {t: 52, od: 6, legs: 54, lean: -18, arms: 60, open: 40}
+    - {t: 53.5, od: 6, legs: 0, lean: 24, arm2: 60, arm: 0, open: 0, tall: 0.9, up: 0, shake: 0, head: 0}
+    - {t: 55.5, od: 6, arms: 168, lean: 10, head: 20, tall: 0.62, fwd: -1.1, shake: 0.5}
+    - {t: 60, od: 6, shake: 0.2, arms: 150, lean: -4, head: -14, tall: 0.84, fwd: -1.1}
+    - {t: 63, od: 6, shake: 0, tall: 0.74, up: 0, yaw: 360, open: 0}
+    - {t: 66, od: 6, up: 1.0, arms: 178, open: 36, tall: 1.12, head: -10, yaw: 540, ease: out}
+    - {t: 69, od: 6, up: 0, yaw: 720, tall: 0.86, open: 20}
+  shots:
+    - {t: 8, end: 12, pos: [-0.2, 0.62, 0.5], aim: [0, 1.0, -0.2], arc: 0.3}
+    - {t: 18, end: 22, od: 3, pos: [-0.2, 0.5, 0.5], aim: [-0.2, 0.5, -0.2]}
+    - {t: 22, end: 26, od: 3, pos: [-0.2, 0.7, 0.5], aim: [0.2, 0.9, -0.2], arc: 0.4}
+    - {t: 27, end: 31, od: 3, pos: [-0.2, 0.9, 0.4], aim: [0, 1.6, -0.2], arc: 1.6}
+    - {t: 35, end: 38, od: 5, pos: [-0.2, 0.7, 0.4], aim: [0, 1.6, 0], arc: 0.5}
+    # 6: trzy rakiety przodem, potem cała reszta
+    - {t: 54, end: 60, od: 6, pos: [-0.1, 0.3, 0.9], aim: [-0.7, 2.5, 0], arc: 0.6, curve: -2.6, repeat: {times: 3, t: 1, end: 0, pos: [0.1, 0, 0], aim: [0.7, 0.4, 0], curve: 2.6}}
+    - {t: 56, end: 65, od: 6, pos: [-0.12, 0.3, 0.9], aim: [0, 3.0, 0], arc: 1.0, curve: -4.2, swirl: [0.5, 2], repeat: {times: 4, t: 1, end: 0, pos: [0.08, 0, 0], curve: 2.8, arc: 0.5}}
+  fx:
+    # 1: niespodzianka, sama zaskoczona
+    - {model: grzyby_strzala, tint: none, at: path, nth: 1, rot: [0, -90, 0], scale: 0.42, life: 5, fade: 0}
+    - {model: grzyby_chmurka, tint: core, at: self, pos: [-0.2, 0.6, 0.5], face: true, scale: [0.2, 0.7], start: 8, life: 6, fade: 5}
+    - {model: grzyby_puf, tint: none, at: target, pos: [0, 1.3, -0.45], face: true, scale: [0.15, 1.15], ease: back, start: 12, life: 5, fade: 0}
+    - {model: grzyby_puf, tint: none, at: target, pos: [0, 1.3, -0.45], face: true, rise: 0.4, scale: [1.15, 1.3], start: 17, life: 7, fade: 4}
+    - {model: grzyby_rozprysk, tint: main, at: target, pos: [0, 1.2, -0.3], face: true, scale: [0.4, 1.7], start: 11, life: 6, fade: 4}
+    - {model: grzyby_kolo, tint: main, at: target, pos: [0, 0.08, 0], scale: [0.4, 1.6], start: 12, life: 8, fade: 6}
+    # 2: iskrzący lont i trzy małe niespodzianki
+    - {model: gwiazda_mala, tint: gold, od: 2, do: 5, at: wake, every: 1, face: true, scale: [0.42, 0.1], life: 4, fade: 2, lod: medium}
+    - {model: grzyby_maly, tint: none, od: 2, at: target, pos: [0, 1.0, 0], ring: [3, 0.3, 1.2, 40], hop: 1.2, rise: -0.8, tumble: 380, scale: 0.26, ease: linear, start: 13, life: 10, fade: 0}
+    # 3: klej, dym i iskry
+    - {model: grzyby_strzala_klej, tint: none, od: 3, at: path, nth: 2, rot: [0, -90, 0], scale: 0.42, life: 5, fade: 0}
+    - {model: grzyby_strzala_dym, tint: none, od: 3, at: path, nth: 3, rot: [0, -90, 0], scale: 0.42, life: 5, fade: 0}
+    - {model: grzyby_strzala_iskra, tint: none, od: 3, at: path, nth: 4, rot: [0, -90, 0], scale: 0.46, life: 5, fade: 0}
+    - {model: grzyby_sluz, tint: none, od: 3, at: target, pos: [0, 0.06, 0], scale: [0.3, 1.9], ease: back, start: 21, life: 17, fade: 5, hit: 1}
+    - {model: wspolne_plusk, tint: main, od: 3, at: target, pos: [0, 0, -0.2], face: upright, scale: [[0.6, 0.3, 1], [1.4, 1.0, 1]], ease: out, start: 21, life: 7, fade: 4, hit: 1}
+    - {model: grzyby_chmurka, tint: none, od: 3, at: target, pos: [0, 0.7, 0], face: true, around: true, ring: [5, 0.2, 0.75], rise: 0.5, scale: [0.4, 1.3], start: 25, life: 13, fade: 9, rough: 0.5, hit: 2}
+    - {model: grzyby_fajerwerk_maly, tint: second, od: 3, at: target, pos: [0, 1.9, -0.4], face: true, scale: [0.3, 1.8], start: 30, life: 5, fade: 0, hit: 3}
+    - {model: grzyby_fajerwerk_maly, tint: second, od: 3, at: target, pos: [0, 1.9, -0.4], face: true, rise: -0.3, scale: [1.8, 2.0], start: 35, life: 6, fade: 5, hit: 3}
+    # 4: iskry lecą na boki, a klej ciągnie się z bąblami
+    - {model: gwiazda_mala, tint: gold, od: 4, at: target, pos: [0, 1.8, 0], face: true, ring: [7, 0.4, 1.7], rise: -0.9, scale: [0.44, 0.12], start: 32, life: 10, fade: 3, rough: 0.5, lod: medium, hit: 3}
+    - {model: grzyby_babel, tint: main, od: 4, at: target, pos: [0, 0.15, 0], face: true, around: true, ring: [5, 0.6], rise: 0.9, scale: [0.08, 0.34], ease: linear, start: 23, life: 12, fade: 1, rough: 0.6, lod: medium, hit: 1}
+    # 5: pompka, wąż i balon, który rośnie z każdym ruchem
+    - {model: grzyby_strzala, tint: none, od: 5, at: path, nth: 5, rot: [0, -90, 0], scale: 0.42, life: 4, fade: 0}
+    - {model: grzyby_pompka, tint: none, od: 5, at: self, pos: [0, 0, 0.5], scale: [[0.4, 0.02, 0.4], [0.4, 0.4, 0.4]], ease: back, start: 36, life: 2, fade: 0}
+    - {model: grzyby_pompka, tint: none, od: 5, at: self, pos: [0, 0, 0.5], scale: 0.4, start: 38, life: 4, fade: 0}
+    - {model: grzyby_pompka, tint: none, od: 5, at: steps, every: 8, pos: [0, 0, 0.5], scale: [[0.4, 0.4, 0.4], [0.5, 0.1, 0.5]], ease: in, start: 42, life: 6, fade: 0}
+    - {model: grzyby_tlok, tint: none, od: 5, at: self, pos: [0, 0.12, 0.5], scale: [[0.4, 0.4, 0.4], [0.4, 0.2, 0.4]], ease: in, start: 37, life: 2, fade: 0, repeat: {times: 3, start: 2}}
+    - {model: grzyby_waz, tint: none, od: 5, at: beam, pos: [0, 0.08, 0.5], aim: [0, 1.7, 0], ring: [3, 0], scale: [0.36, 0.36, 1], start: 37, life: 9, fade: 0}
+    - {model: grzyby_balon, tint: none, od: 5, at: target, pos: [0, 1.7, 0], rise: 0.1, scale: [0.06, 0.28], ease: back, start: 37, life: 2, fade: 0, hit: 4}
+    - {model: grzyby_balon, tint: none, od: 5, at: target, pos: [0, 1.8, 0], rise: 0.4, scale: [0.28, 0.5], ease: back, start: 39, life: 2, fade: 0, hit: 4}
+    - {model: grzyby_balon, tint: none, od: 5, at: target, pos: [0, 2.2, 0], rise: 0.4, scale: [0.5, 0.74], ease: back, start: 41, life: 2, fade: 0, hit: 4}
+    - {model: grzyby_balon, tint: none, od: 5, at: target, pos: [0, 2.6, 0], rise: 0.4, flap: [6, 4], scale: [0.74, 1.08], ease: in, start: 43, life: 3, fade: 0, hit: 4}
+    - {model: wspolne_cios, tint: core, od: 5, at: target, pos: [0, 2.8, -0.4], face: true, scale: [0.9, 3.0], start: 45, life: 5, fade: 3, hit: 4}
+    - {model: grzyby_rozprysk, tint: main, od: 5, at: target, pos: [0, 2.8, -0.3], face: true, scale: [0.8, 3.2], start: 45, life: 9, fade: 6, hit: 4}
+    - {model: grzyby_skrawek, tint: none, od: 5, at: target, pos: [0, 2.8, 0], ring: [4, 0.4, 1.3], hop: 2.4, rise: -2.4, tumble: 520, scale: 0.52, ease: linear, start: 46, life: 13, fade: 0, rough: 0.5, hit: 4}
+    - {model: grzyby_skrawek, tint: none, od: 5, at: target, pos: [0, 2.5, 0], ring: [4, 0.5, 2.1, 45], hop: 0.5, rise: -2.3, tumble: 400, scale: 0.4, ease: linear, start: 46, life: 10, fade: 0, rough: 0.6, hit: 4}
+    - {model: tytan_pyl, tint: none, od: 5, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [6, 0.4, 1.3], rise: 0.5, scale: [0.5, 1.2], start: 46, life: 10, fade: 8, rough: 0.5, lod: medium, hit: 4}
+    # 6: skrzynka, siedem rakiet i muchomor na całe niebo
+    - {model: grzyby_skrzynka, tint: none, od: 6, at: steps, every: 8, pos: [0, 0, 0.75], scale: [[0.5, 0.02, 0.5], [0.52, 0.52, 0.52]], ease: heave, start: 49, life: 26, fade: 0}
+    - {model: grzyby_wieko, tint: none, od: 6, at: steps, every: 8, pos: [0, 0.36, 0.75], scale: 0.52, ease: linear, start: 51, life: 1, fade: 0}
+    - {model: grzyby_wieko, tint: none, od: 6, at: steps, every: 8, pos: [0, 0.4, 0.75], hop: 1.6, rise: -0.4, travel: -0.6, heading: 70, tumble: 560, scale: 0.52, ease: linear, start: 52, life: 14, fade: 0}
+    - {model: grzyby_rakieta, tint: none, od: 6, at: steps, every: 8, pos: [0, 0.16, 0.75], ring: [4, 0.13, 0.13, 45], scale: 0.26, ease: linear, start: 52, life: 3, fade: 0}
+    - {model: grzyby_chmurka, tint: core, od: 6, at: steps, every: 8, pos: [0, 0.3, 0.75], face: true, ring: [3, 0.1, 0.5], scale: [0.4, 1.1], start: 54, life: 10, fade: 8}
+    - {model: grzyby_rakieta_z, tint: none, od: 6, at: path, nth: 6, rot: [0, -90, 0], scale: 0.4, life: 7, fade: 0}
+    - {model: grzyby_rakieta_z, tint: none, od: 6, at: path, nth: 7, rot: [0, -90, 0], scale: 0.4, life: 7, fade: 0}
+    - {model: grzyby_rakieta_z, tint: none, od: 6, at: path, nth: 8, rot: [0, -90, 0], scale: 0.4, life: 7, fade: 0}
+    - {model: grzyby_rakieta, tint: none, od: 6, at: path, nth: 9, rot: [0, -90, 0], scale: 0.46, life: 10, fade: 0}
+    - {model: grzyby_rakieta, tint: none, od: 6, at: path, nth: 10, rot: [0, -90, 0], scale: 0.46, life: 10, fade: 0}
+    - {model: grzyby_rakieta, tint: none, od: 6, at: path, nth: 11, rot: [0, -90, 0], scale: 0.46, life: 10, fade: 0}
+    - {model: grzyby_rakieta, tint: none, od: 6, at: path, nth: 12, rot: [0, -90, 0], scale: 0.46, life: 10, fade: 0}
+    - {model: gwiazda_mala, tint: gold, od: 6, at: wake, every: 2, face: true, scale: [0.5, 0.1], life: 4, fade: 2, lod: medium}
+    - {model: grzyby_fajerwerk_maly, tint: gold, od: 6, at: target, pos: [-0.75, 2.6, -0.3], face: true, scale: [0.3, 1.5], start: 59, life: 7, fade: 3, hit: 5}
+    - {model: grzyby_fajerwerk_maly, tint: main, od: 6, at: target, pos: [0, 3.2, -0.3], face: true, scale: [0.3, 1.5], start: 60, life: 6, fade: 3, hit: 5}
+    - {model: grzyby_fajerwerk_maly, tint: second, od: 6, at: target, pos: [0.75, 2.8, -0.3], face: true, scale: [0.3, 1.5], start: 60, life: 7, fade: 3, hit: 5}
+    - {model: glow, tint: main, od: 6, at: target, pos: [0, 2.8, -0.2], face: true, scale: [1.6, 4.0], start: 64, life: 6, fade: 5, hit: 6}
+    - {model: grzyby_fajerwerk, tint: none, od: 6, at: target, pos: [0, 2.8, -0.4], face: true, scale: [0.4, 3.1], ease: back, start: 64, life: 5, fade: 0, hit: 6}
+    - {model: grzyby_fajerwerk, tint: none, od: 6, at: target, pos: [0, 2.8, -0.4], face: true, rise: -0.3, scale: [3.1, 3.4], start: 69, life: 8, fade: 5, hit: 6}
+    - {model: gwiazda_mala, tint: gold, od: 6, at: target, pos: [0, 3.2, 0], face: true, around: true, ring: [7, 0.9, 1.6], rise: -3.0, scale: [0.6, 0.2], ease: in, start: 67, life: 10, fade: 2, rough: 0.6, hit: 6}
+    - {model: grzyby_kolo, tint: main, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.6, 3.4], start: 64, life: 10, fade: 7, hit: 6}
+  struck:
+    - {model: grzyby_rozprysk, tint: main, at: origin, face: true, scale: [0.3, 1.0], life: 5, fade: 3}
+    - {model: gwiazda_mala, tint: second, od: 2, at: origin, pos: [0, 0.3, 0], face: true, ring: [2, 0.2, 0.8], scale: [0.4, 0.1], life: 5, fade: 2, lod: high}
+  sounds:
+    - {play: vortex.przeladowanie, t: 2, volume: 0.6, pitch: 1.5}
+    - {play: kompan.luk_strzal, t: 8, pitch: 1.2}
+    - {play: kompan.zarodniki_puf, t: 12, at: target, pitch: 1.2}
+    - {play: kompan.maluch_radosc, t: 15, volume: 0.7, pitch: 0.9}
+    - {play: kompan.luk_strzal, t: 18, od: 3, pitch: 1.3}
+    - {play: kompan.sluz_plask, t: 22, od: 3, at: target}
+    - {play: kompan.para_syk, t: 26, od: 3, at: target}
+    - {play: kompan.luk_strzal, t: 27, od: 3, pitch: 1.1}
+    - {play: arcanum.rozprysk, t: 31, od: 3, at: target, pitch: 1.3}
+    - {play: kompan.maszyna_tlok, t: 38, od: 5, volume: 0.8, pitch: 1.1}
+    - {play: kompan.maszyna_tlok, t: 40, od: 5, volume: 0.8, pitch: 1.3}
+    - {play: kompan.maszyna_tlok, t: 42, od: 5, volume: 0.8, pitch: 1.5}
+    - {play: kompan.babel_peka, t: 46, od: 5, at: target, pitch: 0.5}
+    - {play: ignar.wybuch_maly, t: 46, od: 5, at: target, pitch: 1.2}
+    - {play: kompan.drewno_trzask, t: 52, od: 6, volume: 0.8}
+    - {play: vortex.rakieta, t: 54, od: 6, pitch: 1.2}
+    - {play: vortex.rakieta, t: 57, od: 6, pitch: 0.95}
+    - {play: arcanum.wybuch, t: 60, od: 6, at: target, pitch: 1.3}
+    - {play: kompan.erupcja, t: 65, od: 6, at: target, pitch: 1.1}
+    - {play: kompan.maluch_radosc, t: 67, od: 6, volume: 0.8, pitch: 0.8}
+  basic:
+    - {model: grzyby_strzala, tint: none, at: path, rot: [0, -90, 0], scale: 0.3, life: 4}
+    - {model: grzyby_chmurka, tint: main, at: origin, face: true, scale: [0.2, 0.8], life: 5, fade: 4}
+89: # Mistrz Grzybowych Wysp: król borowików
+  # Wyniosły i surowy. Sam nie walczy: stuka laską, a resztę robi dwór.
+  name: Królewski Dekret
+  look: {1: "stuka laską, a spod ziemi bodzie borowik-rycerz", 3: wzywa trzech rycerzy z trzech stron, 5: spuszcza na wrogów złotą koronę i zaciska ją, 6: "stawia na wrogach swój wielki tron, a potem na nim siada"}
+  color: 0xF2B63C
+  second: 0xE8483E
+  radius: 2.8
+  hits: [{t: 13, weight: 3}, {t: 25, weight: 4, od: 3}, {t: 39, weight: 3, od: 5}, {t: 45, weight: 2, od: 5}, {t: 52, weight: 2, od: 6}, {t: 60, weight: 6, od: 6}]
+  end: {1: 29, 3: 40, 5: 56, 6: 76}
+  pivot: 0.13
+  body:
+    # zadziera brodę, powoli unosi laskę i stuka
+    - {t: 3, way: 0.05, head: -16, tall: 1.05, arm: 40}
+    - {t: 8, way: 0.14, arm: 128, arm2: 14, lean: -6, tall: 1.07, up: 0}
+    - {t: 9.5, arm: 132, lean: -8}
+    - {t: 11.5, arm: 46, lean: 12, tall: 0.9, head: 6, ease: in}
+    - {t: 15, arm: 48, lean: 0, tall: 1.04, head: -14, yaw: 0}
+    - {t: 20, do: 2, arm: 0, arm2: 0, head: 0, tall: 1}
+    # 3: laska w lewo, laska w prawo, a potem oburącz w ziemię
+    - {t: 17, od: 3, arm: 96, arm2: 20, yaw: -44, lean: -4}
+    - {t: 20, od: 3, arm: 100, yaw: 46, lean: -4}
+    - {t: 22, od: 3, arms: 154, yaw: 0, lean: -14, tall: 1.12, up: 0, head: -14}
+    - {t: 24, od: 3, arms: 48, lean: 22, tall: 0.86, head: 10, ease: in}
+    - {t: 28, od: 3, arms: 52, lean: 4, tall: 1, head: -12}
+    # 5: sięga po koronę, ściąga ją na dół i zaciska pięść
+    - {t: 31, od: 5, arm: 30, arm2: 60, lean: 0, head: -10, yaw: 0}
+    - {t: 34, od: 5, arm2: 172, lean: -14, head: -26, tall: 1.1}
+    - {t: 37, od: 5, arm2: 178, lean: -18, shake: 0.2}
+    - {t: 39, od: 5, arm2: 34, lean: 16, head: 8, tall: 0.9, shake: 0, ease: in}
+    - {t: 42, od: 5, arm2: 96, lean: -4, head: -12, tall: 1.05}
+    - {t: 45, od: 5, arm2: 90, shake: 0.6, lean: 10}
+    - {t: 46.5, od: 5, shake: 0, arm2: 40, lean: 0, way: 0.14, fwd: 0, up: 0, yaw: 0, tall: 1}
+    # 6: podchodzi, dźwiga tron z ziemi, odwraca się do gracza i ciężko siada
+    - {t: 49, od: 6, way: 1, fwd: -0.45, up: 0, arms: 30, lean: 12, tall: 0.94, yaw: 0}
+    - {t: 54.5, od: 6, arms: 178, lean: -14, head: -24, tall: 1.12, yaw: 0, ease: out}
+    - {t: 57, od: 6, way: 1, fwd: -0.45, up: 0, yaw: 180, arms: 20, lean: 0, head: -14, tall: 1.06}
+    - {t: 58.4, od: 6, fwd: 0.1, up: 0.42, arms: 70, tall: 1.04}
+    - {t: 60, od: 6, fwd: 0.58, up: 0.13, tall: 0.78, arms: 50, head: 10, ease: in}
+    - {t: 62.5, od: 6, tall: 0.95, arm: 132, arm2: 40, head: -16}
+    - {t: 64, od: 6, arm: 46, tall: 0.9, head: -4, ease: in}
+    - {t: 67.8, od: 6, way: 1, fwd: 0.58, up: 0.13, yaw: 180, tall: 0.93, head: -14}
+  shots:
+    - {t: 0, end: 13}
+  fx:
+    # 1: stuknięcie i rycerz, który wyskakuje spod ziemi z lancą
+    - {model: grzyby_kolo, tint: main, at: self, pos: [-0.2, 0.05, 0.4], scale: [0.2, 1.4], start: 11, life: 8, fade: 6}
+    - {model: grzyby_rycerz, tint: none, at: target, ring: [1, 0.86, 0.6, 245], rot: [0, -34, 0], scale: [[0.44, 0.02, 0.44], [0.48, 0.48, 0.48]], ease: back, start: 11, life: 3, fade: 0}
+    - {model: grzyby_rycerz, tint: none, at: target, ring: [1, 0.6, 0.66, 245], rot: [0, -16, 0], scale: 0.48, start: 14, life: 6, fade: 0}
+    - {model: grzyby_rycerz, tint: none, at: target, ring: [1, 0.66, 0.74, 245], scale: [[0.48, 0.48, 0.48], [0.42, 0.02, 0.42]], ease: in, start: 20, life: 4, fade: 0}
+    - {model: ground, tint: none, at: target, pos: [0, -0.3, 0], ring: [4, 0.2, 0.26], rot: [-90, 0, 0], swing: -34, rise: 0.5, ease: heave, scale: 0.18, start: 10, life: 13, fade: 0, rough: 0.5}
+    - {model: wspolne_cios, tint: main, at: target, pos: [0, 1.3, -0.2], face: true, scale: [0.2, 0.9], start: 12, life: 5, fade: 3}
+    # 2: królewska pieczęć pod wrogami
+    - {model: grzyby_pieczec, tint: none, od: 2, at: target, pos: [0, 0.06, 0], scale: [0.4, 1.5], ease: back, start: 9, life: 17, fade: 4}
+    # 3: trzech rycerzy wstaje i rusza do środka
+    - {model: grzyby_rycerz, tint: none, od: 3, at: target, ring: [3, 1.25, 1.25], scale: [[0.42, 0.02, 0.42], [0.48, 0.48, 0.48]], ease: back, start: 18, life: 4, fade: 0, hit: 1}
+    - {model: grzyby_rycerz, tint: none, od: 3, at: target, ring: [3, 1.25, 0.6], flap: [8, 4], scale: 0.48, ease: in, start: 22, life: 3, fade: 0, hit: 1}
+    - {model: grzyby_rycerz, tint: none, od: 3, at: target, ring: [3, 0.6, 0.72], rot: [0, -8, 0], scale: 0.48, start: 25, life: 6, fade: 0, hit: 1}
+    - {model: grzyby_rycerz, tint: none, od: 3, at: target, ring: [3, 0.72, 0.9], scale: [[0.48, 0.48, 0.48], [0.42, 0.02, 0.42]], ease: in, start: 31, life: 4, fade: 0, hit: 1}
+    - {model: tytan_pyl, tint: none, od: 3, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [6, 1.2, 1.0], rise: 0.4, scale: [0.25, 0.6], start: 19, life: 9, fade: 7, rough: 0.5, lod: medium, hit: 1}
+    - {model: wspolne_cios, tint: main, od: 3, at: target, pos: [0, 1.3, -0.2], face: true, scale: [0.4, 1.5], start: 24, life: 6, fade: 4, hit: 1}
+    - {model: grzyby_kolo, tint: main, od: 3, at: target, pos: [0, 0.08, 0], scale: [0.4, 1.8], start: 24, life: 9, fade: 6, hit: 1}
+    # 4: ziemia pęka, iskry z lanc
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.3, 0], ring: [7, 0.5, 0.66], rot: [-90, 0, 0], swing: -40, rise: 0.55, ease: heave, scale: 0.24, start: 24, life: 13, fade: 0, rough: 0.5, hit: 1}
+    - {model: gwiazda_mala, tint: gold, od: 4, at: target, pos: [0, 1.4, 0], face: true, ring: [8, 0.2, 1.0], rise: -0.5, scale: [0.3, 0.08], start: 25, life: 9, fade: 2, rough: 0.5, lod: medium, hit: 1}
+    # 5: korona wisi, spada i się zaciska
+    - {model: glow, tint: main, od: 5, at: target, pos: [0, 4.2, 0], face: true, scale: [0.6, 1.8], start: 30, life: 9, fade: 3, hit: 2}
+    - {model: grzyby_cien, tint: none, od: 5, at: target, pos: [0, 0.07, 0], scale: [0.5, 1.2], start: 31, life: 8, fade: 0, hit: 2}
+    - {model: grzyby_korona, tint: none, od: 5, at: target, pos: [0, 4.0, 0], spin: 60, scale: [0.2, 0.86], ease: back, start: 30, life: 7, fade: 0, hit: 2}
+    - {model: grzyby_korona, tint: none, od: 5, at: target, pos: [0, 4.0, 0], rot: [60, 0, 0], rise: -4.0, spin: 30, scale: [0.86, 0.98], ease: in, start: 37, life: 2, fade: 0, hit: 2}
+    - {model: grzyby_korona, tint: none, od: 5, at: target, rot: [90, 0, 0], flap: [2, 4], scale: [[1.06, 0.8, 1.06], [0.98, 1.0, 0.98]], ease: back, start: 40, life: 3, fade: 0, hit: 2}
+    - {model: grzyby_korona, tint: none, od: 5, at: target, rot: [90, 0, 0], spin: 180, scale: [[0.98, 1.0, 0.98], [0.46, 1.3, 0.46]], ease: in, start: 43, life: 2, fade: 0, hit: 3}
+    - {model: grzyby_korona, tint: none, od: 5, at: target, rot: [270, 0, 0], flap: [3, 4], scale: [[0.46, 1.3, 0.46], [0.5, 1.2, 0.5]], start: 45, life: 5, fade: 0, hit: 3}
+    - {model: grzyby_korona, tint: none, od: 5, at: target, rot: [270, 0, 0], scale: [[0.5, 1.2, 0.5], [0.8, 0.02, 0.8]], ease: in, start: 50, life: 3, fade: 0, hit: 3}
+    - {model: grzyby_kolo, tint: main, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.6, 2.4], start: 38, life: 9, fade: 6, hit: 2}
+    - {model: tytan_pyl, tint: none, od: 5, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [7, 0.9, 1.5], rise: 0.4, scale: [0.4, 0.9], start: 39, life: 10, fade: 8, rough: 0.5, hit: 2}
+    - {model: wspolne_cios, tint: core, od: 5, at: target, pos: [0, 1.4, -0.2], face: true, scale: [0.5, 1.8], start: 44, life: 5, fade: 3, hit: 3}
+    - {model: gwiazda_mala, tint: gold, od: 5, at: target, pos: [0, 1.0, 0], face: true, around: true, ring: [7, 0.3, 0.9], rise: 2.6, scale: [0.4, 0.1], start: 44, life: 10, fade: 3, rough: 0.6, lod: medium, hit: 3}
+    # 6: spod wrogów wyrasta tron, a król na nim siada
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.3, 0], ring: [9, 0.98, 1.1], rot: [-90, 0, 0], swing: -44, rise: 0.45, ease: heave, scale: 0.2, start: 50, life: 24, fade: 0, rough: 0.5, hit: 4}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [7, 0.9, 1.3], rise: 0.5, scale: [0.3, 0.8], start: 50, life: 9, fade: 7, rough: 0.5, hit: 4}
+    - {model: grzyby_tron, tint: none, od: 6, at: target, pos: [0, 0, -0.14], scale: [[0.86, 0.02, 0.86], [0.96, 1.06, 0.96]], ease: back, start: 50, life: 6, fade: 0, hit: 4}
+    - {model: grzyby_tron, tint: none, od: 6, at: target, pos: [0, 0, -0.14], scale: [[0.96, 1.06, 0.96], [0.96, 1.0, 0.96]], start: 56, life: 4, fade: 0, hit: 5}
+    - {model: grzyby_tron, tint: none, od: 6, at: target, pos: [0, 0, -0.14], scale: [[1.14, 0.7, 1.14], [0.96, 0.98, 0.96]], ease: back, start: 61, life: 4, fade: 0, hit: 5}
+    - {model: grzyby_tron, tint: none, od: 6, at: target, pos: [0, 0, -0.14], scale: [0.96, 0.96], start: 65, life: 4, fade: 0, hit: 5}
+    - {model: grzyby_tron, tint: none, od: 6, at: target, pos: [0, 0, -0.14], scale: [[0.96, 0.96, 0.96], [0.86, 0.02, 0.86]], ease: in, start: 69, life: 5, fade: 0, hit: 5}
+    - {model: grzyby_pieczec, tint: none, od: 6, at: target, pos: [0, 0.08, 0], scale: [1.2, 2.7], ease: back, start: 59, life: 15, fade: 5, hit: 5}
+    - {model: grzyby_kolo, tint: main, od: 6, at: target, pos: [0, 0.1, 0], scale: [1.0, 3.4], start: 59, life: 10, fade: 7, hit: 5}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [8, 1.0, 1.8], rise: 0.6, scale: [0.5, 1.1], start: 60, life: 11, fade: 8, rough: 0.5, hit: 5}
+    - {model: gwiazda_mala, tint: gold, od: 6, at: target, pos: [0, 4.0, 0], face: true, around: true, ring: [7, 0.6, 1.5], hop: 1.2, rise: -2.6, scale: [0.5, 0.14], ease: linear, start: 60, life: 13, fade: 3, rough: 0.6, lod: medium, hit: 5}
+    - {model: ring, tint: main, od: 6, at: target, pos: [0, 0.14, 0], scale: [1.0, 2.8], start: 64, life: 8, fade: 6, hit: 5}
+  struck:
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.3, 1.0], life: 4, fade: 2}
+    - {model: gwiazda_mala, tint: gold, od: 2, at: origin, pos: [0, 0.3, 0], face: true, ring: [2, 0.2, 0.9], scale: [0.4, 0.1], life: 6, fade: 2, lod: high}
+  sounds:
+    - {play: kompan.starzec_zaklecie, t: 2, volume: 0.7, pitch: 0.8}
+    - {play: kompan.bambus, t: 11, pitch: 0.8}
+    - {play: kompan.pancerz_uderzenie, t: 13, at: target, pitch: 0.9}
+    - {play: kompan.pancerz_toczenie, t: 21, od: 3, at: target, volume: 0.8}
+    - {play: feral.mlot, t: 25, od: 3, at: target, pitch: 1.1}
+    - {play: solaris.dzwonek, t: 31, od: 5, at: target, pitch: 0.7}
+    - {play: kompan.gong, t: 39, od: 5, at: target}
+    - {play: kompan.lancuch, t: 45, od: 5, at: target}
+    - {play: terron.unos, t: 50, od: 6, at: target, pitch: 0.9}
+    - {play: kompan.gniew_wladcy, t: 56, od: 6, volume: 0.8, pitch: 0.9}
+    - {play: terron.kolos_w_dol, t: 60, od: 6, at: target}
+    - {play: kompan.dzwon, t: 64, od: 6, at: target, pitch: 0.8}
+  basic:
+    - {model: grzyby_korona, tint: none, at: path, scale: 0.2, spin: 200, life: 4}
+    - {model: grzyby_rozprysk, tint: main, at: origin, face: true, scale: [0.2, 0.7], life: 5, fade: 4}

@@ -1,0 +1,1390 @@
+45: # Wilczek Wiecznej Zimy (niedźwiedź polarny)
+  # Dobroduszny siłacz: chce tylko przytulić, ale waży tyle, co lodowiec. Każdy cios to łapa, a na końcu łapę ma cała góra.
+  name: Niedźwiedzi Uścisk
+  look: {1: staje dęba i ściska wroga łapami, 3: "ryczy tak, że sypie się śnieg", 5: skacze i kra pod wrogami pęka, 6: "sprowadza lawinę, z której uderza wielka łapa"}
+  color: 0x5CC8F5
+  second: 0x2F6FD6
+  radius: 2.6
+  hits: [{t: 12, weight: 3}, {t: 24, weight: 2, od: 3}, {t: 39, weight: 3, od: 5}, {t: 58, weight: 5, od: 6}]
+  end: {1: 27, 3: 37, 5: 53, 6: 73}
+  pivot: 0.3
+  body:
+    # staje dęba i opada całym ciężarem (na czterech łapach)
+    - {t: 4, do: 4, fwd: -0.2, lean: 10, tall: 0.86, head: 14}
+    - {t: 9, do: 4, way: 0.96, up: 0.45, lean: -62, legs: 34, head: 26, tall: 1.1}
+    - {t: 12, do: 4, way: 1, up: 0, lean: 24, legs: -14, head: 6, tall: 0.8, ease: in}
+    - {t: 16, do: 4, lean: 4, legs: 0, head: 0, tall: 1}
+    # na dwóch łapach: rozkłada ramiona i zamyka je na wrogu
+    - {t: 4, od: 5, fwd: -0.15, lean: -6, tall: 0.92, arms: 40, open: 30}
+    - {t: 9, od: 5, way: 0.96, arms: 100, open: 84, lean: -16, tall: 1.12, up: 0.2}
+    - {t: 12, od: 5, way: 1, arms: 88, open: -14, lean: 20, tall: 0.9, up: 0, ease: in}
+    - {t: 16, od: 5, arms: 30, open: 0, lean: 4, tall: 1, head: 0}
+    # ryk: wciąga powietrze, a potem cały drży
+    - {t: 19, od: 3, fwd: -0.35, lean: -18, head: -24, tall: 0.94, shake: 0}
+    - {t: 22, od: 3, fwd: 0.1, lean: 12, head: -10, tall: 1.12, shake: 0.7, ease: in}
+    - {t: 28, od: 3, fwd: 0, lean: 6, head: -6, shake: 0.5}
+    - {t: 31, od: 3, lean: 0, head: 0, tall: 1, shake: 0}
+    # skok i dwie łapy w krę
+    - {t: 33, od: 5, up: 0, tall: 0.76, lean: 14, arms: 10}
+    - {t: 36, od: 5, up: 1.5, tall: 1.16, arms: 174, lean: -18, ease: out}
+    - {t: 39, od: 5, up: 0, tall: 0.72, arms: 44, lean: 38, ease: in}
+    - {t: 44, od: 5, tall: 0.9, arms: 50, lean: 26, open: 0, shake: 0, head: 0}
+    # woła lawinę i razem z nią zamyka uścisk
+    - {t: 48, od: 6, tall: 1.16, arms: 150, open: 60, lean: -20, shake: 0.4, head: -20}
+    - {t: 54, od: 6, tall: 1.18, arms: 168, open: 40, lean: -22, shake: 0.7, head: -22}
+    - {t: 58, od: 6, tall: 0.8, arms: 46, open: 0, lean: 36, shake: 0, head: 0, ease: in}
+    - {t: 63, od: 6, tall: 0.88, arms: 50, lean: 28}
+  fx:
+    # 1: śnieżne łapy zataczają łuk i zamykają się na wrogu
+    - {model: zima_lapa, tint: none, at: target, pos: [-0.5, 3.0, 0], pivot: [0, 0.48, 0], rot: [0, 0, 64], face: true, swing: -82, scale: [0.66, 0.84], ease: in, start: 6, life: 6, fade: 0}
+    - {model: zima_lapa, tint: none, at: target, pos: [0.5, 3.0, 0], pivot: [0, 0.48, 0], rot: [0, 0, -64], face: true, swing: 82, scale: [0.66, 0.84], ease: in, start: 6, life: 6, fade: 0}
+    - {model: zima_lapa, tint: none, at: target, pos: [-0.5, 3.0, 0], pivot: [0, 0.48, 0], rot: [0, 0, -18], face: true, scale: [[0.92, 0.74, 1], [0.8, 0.84, 1]], start: 12, life: 7, fade: 3}
+    - {model: zima_lapa, tint: none, at: target, pos: [0.5, 3.0, 0], pivot: [0, 0.48, 0], rot: [0, 0, 18], face: true, scale: [[0.92, 0.74, 1], [0.8, 0.84, 1]], start: 12, life: 7, fade: 3}
+    - {model: zima_plask, tint: none, at: target, pos: [0, 1.1, 0], face: true, scale: [0.4, 1.05], start: 11, life: 5, fade: 3}
+    - {model: zima_odcisk, tint: none, at: target, pos: [0, 0.05, -0.1], scale: [0.5, 0.86], start: 12, life: 15, fade: 6}
+    - {model: zima_puch, tint: none, at: target, pos: [0, 0.35, 0], face: true, around: true, ring: [5, 0.4, 0.95], rise: 0.4, scale: [0.24, 0.46], start: 11, life: 10, fade: 7, rough: 0.5, lod: medium}
+    # 2: zostawia tropy, a pod łapami rozchodzi się fala
+    - {model: zima_odcisk, tint: none, od: 2, at: steps, every: 3, pos: [0, 0.04, 0], scale: 0.62, start: 2, life: 16, fade: 6, lod: medium}
+    - {model: ring, tint: main, od: 2, at: target, pos: [0, 0.09, 0], scale: [0.5, 1.5], start: 11, life: 8, fade: 5}
+    # 3: ryk ma pysk ze śniegu, leci z niego zamieć
+    - {model: zima_pysk, tint: none, od: 3, at: self, pos: [0, 1.12, 0.35], face: true, scale: [0.3, 1.25], ease: back, start: 19, life: 12, fade: 4}
+    - {model: wspolne_glos, tint: main, od: 3, at: self, pos: [0, 0.7, 0.5], travel: 1.5, scale: [0.5, 1.7], start: 21, life: 7, fade: 3, repeat: {times: 3, start: 2}}
+    - {model: zima_puch, tint: none, od: 3, at: target, pos: [0, 4.2, 0], face: true, around: true, ring: [5, 0.55], rise: -3.6, scale: [0.4, 0.52], ease: linear, start: 18, life: 6, fade: 0, rough: 0.7}
+    - {model: zima_plask, tint: none, od: 3, at: target, pos: [0, 0.9, 0], face: true, scale: [0.5, 1.3], start: 23, life: 6, fade: 4, hit: 1}
+    - {model: ring, tint: main, od: 3, at: target, pos: [0, 0.08, 0], scale: [0.5, 1.7], start: 23, life: 8, fade: 5, hit: 1}
+    # 4: tam, gdzie spadł śnieg, wyrastają sople
+    - {model: lod_kolec, tint: none, od: 4, at: target, pos: [0, -0.05, 0], ring: [5, 0.62], scale: [[0.3, 0.02, 0.3], [0.34, 0.42, 0.34]], ease: heave, start: 23, life: 14, fade: 0, rough: 0.5, hit: 1}
+    # 5: skok na krę
+    - {model: zima_kra_pek, tint: none, od: 5, at: target, pos: [0, 0.06, 0], scale: [0.7, 1.45], start: 38, life: 17, fade: 6, hit: 2}
+    - {model: zima_kra, tint: none, od: 5, at: target, pos: [0, 0.12, 0], ring: [7, 0.62, 0.84], rot: [-90, 0, 0], swing: -38, rise: 0.55, ease: heave, scale: 0.3, start: 38, life: 14, fade: 0, rough: 0.5, hit: 2}
+    - {model: zima_plask, tint: none, od: 5, at: target, pos: [0, 1.0, 0], face: true, scale: [0.6, 1.6], start: 38, life: 5, fade: 3, hit: 2}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.12, 0], scale: [0.6, 2.0], start: 38, life: 8, fade: 5, hit: 2}
+    # 6: lawina, a na jej czele łapa, która zostawia ślad wielki jak staw
+    - {model: zima_lawina, tint: none, od: 6, at: target, pos: [0.25, 0, -2.3], face: upright, travel: 2.1, scale: [[0.5, 0.35, 1], [1.05, 1.05, 1]], ease: in, start: 46, life: 12, fade: 0, hit: 3}
+    - {model: zima_lawina, tint: none, od: 6, at: target, pos: [-0.3, 0, -1.9], face: upright, travel: 1.9, scale: [[0.5, 0.3, 1], [0.95, 0.75, 1]], ease: in, start: 47, life: 11, fade: 0, hit: 3}
+    - {model: zima_lapa_w, tint: none, od: 6, at: target, pos: [0.34, 0.2, -1.6], pivot: [0, -0.48, 0], face: true, rise: 1.6, travel: 1.0, scale: [0.7, 1.3], start: 47, life: 7, fade: 0, hit: 3}
+    - {model: zima_lapa_w, tint: none, od: 6, at: target, pos: [0.34, 1.8, -0.6], pivot: [0, -0.48, 0], face: true, swing: -74, rise: 1.4, travel: 0.4, scale: [1.3, 1.4], ease: in, start: 54, life: 2, fade: 0, hit: 3}
+    - {model: zima_lapa, tint: none, od: 6, at: target, pos: [0.34, 4.0, -0.2], pivot: [0, 0.48, 0], rot: [0, 0, 62], face: true, swing: -62, travel: 0.2, scale: 1.4, ease: linear, start: 56, life: 2, fade: 0, hit: 3}
+    - {model: zima_lapa, tint: none, od: 6, at: target, pos: [0.2, 4.0, 0], pivot: [0, 0.48, 0], face: true, scale: [[1.65, 1.15, 1], [1.4, 1.4, 1]], start: 58, life: 9, fade: 4, hit: 3}
+    - {model: zima_lawina, tint: none, od: 6, at: target, pos: [0, 0, -0.1], face: upright, scale: [[1.05, 1.05, 1], [1.5, 0.5, 1]], start: 58, life: 9, fade: 7, hit: 3}
+    - {model: zima_odcisk, tint: none, od: 6, at: target, pos: [0, 0.07, 0], scale: [1.0, 1.6], start: 58, life: 18, fade: 6, hit: 3}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.14, 0], scale: [0.8, 2.6], start: 57, life: 9, fade: 6, hit: 3}
+    - {model: zima_puch, tint: none, od: 6, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [8, 0.7, 1.7], rise: 0.9, scale: [0.4, 0.8], start: 58, life: 13, fade: 10, rough: 0.5, hit: 3, lod: medium}
+  struck:
+    - {model: wspolne_cios, tint: core, at: origin, face: true, scale: [0.5, 1.3], life: 3, fade: 2}
+    - {model: zima_puch, tint: none, at: origin, od: 2, face: true, scale: [0.3, 0.9], life: 6, fade: 4, lod: medium}
+  sounds:
+    - {play: kompan.niedzwiedz_ryk, t: 1, volume: 0.6, pitch: 1.3}
+    - {play: feral.lapa, t: 11, at: target, pitch: 0.8}
+    - {play: kompan.sniezka, t: 12, at: target, pitch: 0.7}
+    - {play: kompan.niedzwiedz_ryk, t: 20, od: 3, pitch: 0.95}
+    - {play: kompan.snieg_podmuch, t: 23, od: 3, at: target}
+    - {play: kompan.kra_peka, t: 38, od: 5, at: target}
+    - {play: terron.uderzenie, t: 39, od: 5, at: target, volume: 0.8, pitch: 0.85}
+    - {play: terron.trzesienie_start, t: 45, od: 6, volume: 0.8}
+    - {play: kompan.niedzwiedz_ryk, t: 48, od: 6, pitch: 0.75}
+    - {play: terron.kolos, t: 58, od: 6, at: target, pitch: 0.9}
+  basic:
+    - {model: wspolne_lapa_p, tint: main, at: path, face: true, scale: [0.3, 0.5], life: 4}
+    - {model: zima_puch, tint: none, at: wake, every: 1, face: true, scale: [0.2, 0.08], life: 4, fade: 3, lod: medium}
+    - {model: zima_plask, tint: none, at: origin, face: true, scale: [0.25, 0.7], life: 4, fade: 2}
+46: # Pszczoła Wiecznej Zimy (ćma śnieżna)
+  # Senna i delikatna, leci tam, gdzie się świeci. Niczego nie uderza: to pył z jej skrzydeł gryzie zimnem.
+  name: Szronowy Pył
+  look: {1: strzepuje na wroga pył ze skrzydeł, 3: okrąża wroga i sypie śnieżynki, 5: zamyka wrogów w kwiecie ze szronu, 6: "wzywa olbrzymią ćmę, która rozsypuje się w szron"}
+  color: 0x4FC3F2
+  second: 0xFFC95C
+  radius: 2.0
+  hits: [{t: 14, weight: 3}, {t: 27, weight: 3, od: 3}, {t: 41, weight: 4, od: 5}, {t: 60, weight: 6, od: 6}]
+  end: {1: 29, 3: 39, 5: 54, 6: 74}
+  body:
+    # zygzakiem do światła, jakby zasypiała w locie
+    - {t: 4, way: 0.25, up: 0.9, side: 0.4, roll: 22, lean: -8, flap: 0.8}
+    - {t: 8, way: 0.62, up: 1.7, side: -0.4, roll: -22, flap: 0.5}
+    - {t: 12, way: 0.98, up: 2.3, side: 0, roll: 0, fwd: 0.3, lean: 6, flap: 1, shake: 0, wings: 0}
+    - {t: 14, up: 1.9, shake: 1, wings: -26, ease: in}
+    - {t: 18, up: 2.2, shake: 0, wings: 0, flap: 0.8, yaw: 0}
+    # okrąża wroga
+    - {t: 20, od: 3, up: 1.2, fwd: 0.2, side: -0.6, yaw: -50, roll: -16, flap: 1}
+    - {t: 22, od: 3, up: 0.9, fwd: 1.4, side: -1.5, yaw: 0, ease: linear}
+    - {t: 24, od: 3, up: 0.8, fwd: 2.8, side: 0, yaw: 90, ease: linear}
+    - {t: 26, od: 3, up: 0.9, fwd: 1.4, side: 1.5, yaw: 180, ease: linear}
+    - {t: 29, od: 3, up: 1.4, fwd: 0, side: 0, yaw: 360, roll: 0, lean: 6}
+    # zawisa nad kwiatem i składa skrzydła razem z płatkami
+    - {t: 35, od: 5, up: 2.8, fwd: 0.8, wings: -20, lean: -10, flap: 0.4}
+    - {t: 41, od: 5, up: 2.5, wings: 56, lean: 10, flap: 0, ease: in}
+    - {t: 45, od: 5, wings: 0, lean: 0, flap: 1, fwd: 0.8, size: 1}
+    # staje się sercem olbrzymiej ćmy
+    - {t: 49, od: 6, up: 2.9, fwd: 0.3, wings: 30, lean: -20, flap: 1, size: 1.15, shake: 0}
+    - {t: 56, od: 6, up: 3.1, lean: -16, shake: 0.3, wings: 30, size: 1.15}
+    - {t: 60, od: 6, up: 1.7, lean: 26, shake: 0, wings: -30, size: 1, ease: in}
+    - {t: 65, od: 6, up: 2.0, lean: 0, wings: 0}
+  fx:
+    # 1: rozbłyskują jej skrzydła, pył sypie się na wroga i rozkwita pod nim szronem
+    - {model: zima_cma, tint: none, at: self, pos: [0, 0.6, 0], face: true, scale: [[1.2, 1.6, 1], [2.6, 2.2, 1]], ease: back, start: 9, life: 9, fade: 4, do: 2}
+    - {model: zima_cma, tint: none, at: self, pos: [0, 0.6, 0], face: true, scale: [[0.8, 1.2, 1], [1.8, 1.6, 1]], ease: back, start: 9, life: 9, fade: 4, od: 3}
+    - {model: zima_pyl, tint: none, at: target, pos: [-0.2, 2.2, 0.1], face: upright, rise: -2.1, scale: [[0.6, 0.5, 1], [1.1, 1.0, 1]], ease: linear, start: 10, life: 6, fade: 0}
+    - {model: zima_pyl, tint: none, at: target, pos: [0.24, 2.6, -0.1], face: upright, rise: -2.5, scale: [[0.6, 0.5, 1], [1.0, 1.1, 1]], ease: linear, start: 12, life: 6, fade: 0}
+    - {model: zima_pyl, tint: none, at: target, pos: [0, 0.1, 0], face: upright, rise: -0.2, scale: [[1.1, 1.0, 1], [1.5, 0.55, 1]], start: 16, life: 9, fade: 6}
+    - {model: zima_rozeta, tint: none, at: target, pos: [0, 0.05, 0], scale: [0.2, 1.3], ease: back, start: 13, life: 15, fade: 6}
+    # 2: światełko, do którego leci
+    - {model: zima_lampka, tint: none, od: 2, at: target, pos: [0, 2.7, 0], face: true, scale: [0.12, 0.62], ease: back, start: 1, life: 13, fade: 3}
+    - {model: zima_pyl, tint: none, od: 2, at: trail, every: 3, pos: [0, -1.2, 0], face: upright, rise: -0.5, scale: [0.9, 1.3], start: 4, life: 10, fade: 6, lod: medium}
+    # 3: wianek śnieżynek
+    - {model: lod_platek, tint: none, od: 3, at: trail, every: 1, pos: [0, 0.4, 0], face: true, spin: 70, scale: [0.6, 1.5], ease: back, start: 19, life: 9, fade: 3}
+    - {model: ring, tint: main, od: 3, at: target, pos: [0, 1.0, 0], scale: [1.25, 0.3], ease: in, start: 23, life: 5, fade: 1, hit: 1}
+    - {model: lod_szklo, tint: none, od: 3, at: target, pos: [0, 1.0, 0], face: true, scale: [0.4, 1.4], start: 26, life: 5, fade: 4, hit: 1}
+    # 4: z wianka opada wokół wroga zasłona pyłu
+    - {model: zima_pyl, tint: none, od: 4, at: target, pos: [0, 1.6, 0], face: upright, around: true, ring: [5, 0.9], rise: -1.5, scale: [[0.5, 0.3, 1], [0.8, 0.9, 1]], ease: linear, start: 25, life: 9, fade: 4, rough: 0.4, hit: 1}
+    - {model: zima_rozeta, tint: none, od: 4, at: target, pos: [0, 0.07, 0], rot: [26, 0, 0], scale: [0.4, 1.7], start: 26, life: 14, fade: 7, hit: 1}
+    # 5: płatki leżą rozłożone, potem unoszą się i zamykają
+    - {model: zima_platek_l, tint: none, od: 5, at: target, pos: [0, 0.08, 0.6], rot: [0, 4, 0], scale: [[0.1, 0.1, 0.1], [0.9, 0.9, 0.86]], ease: back, start: 30, life: 6, fade: 0, hit: 2, repeat: {times: 7, turn: 51.43}}
+    - {model: zima_platek, tint: none, od: 5, at: target, pos: [0, 0.08, 0.6], rot: [0, -80, 0], tumble: 84, scale: [[0.9, 0.86, 0.9], [0.9, 1.0, 0.9]], ease: in, start: 36, life: 5, fade: 0, hit: 2, repeat: {times: 7, turn: 51.43}}
+    - {model: zima_platek, tint: none, od: 5, at: target, pos: [0, 0.08, 0.6], rot: [0, 4, 0], scale: [[1.0, 0.86, 1.0], [0.9, 1.0, 0.9]], start: 41, life: 10, fade: 4, hit: 2, repeat: {times: 7, turn: 51.43}}
+    - {model: zima_lampka, tint: none, od: 5, at: target, pos: [0, 1.5, 0], face: true, scale: [0.2, 1.5], start: 40, life: 6, fade: 4, hit: 2}
+    # 6: olbrzymia ćma otwiera skrzydła, bije nimi dwa razy i spada pyłem na wrogów
+    - {model: zima_cma_cialo, tint: none, od: 6, at: target, pos: [0, 3.0, -0.1], face: true, scale: [0.3, 1.1], ease: back, start: 45, life: 12, fade: 0, hit: 3}
+    - {model: zima_cma, tint: none, od: 6, at: target, pos: [0, 3.1, 0], face: true, scale: [[0.05, 0.9, 1], [1.2, 1.15, 1]], ease: back, start: 45, life: 6, fade: 0, hit: 3}
+    - {model: zima_cma, tint: none, od: 6, at: target, pos: [0, 3.1, 0], face: true, scale: [[1.2, 1.15, 1], [0.42, 1.1, 1]], ease: in, start: 51, life: 3, fade: 0, hit: 3}
+    - {model: zima_cma, tint: none, od: 6, at: target, pos: [0, 3.1, 0], face: true, scale: [[0.42, 1.1, 1], [1.3, 1.2, 1]], start: 54, life: 3, fade: 0, hit: 3}
+    - {model: zima_cma, tint: none, od: 6, at: target, pos: [0, 3.1, 0], face: true, rise: -1.5, scale: [[1.3, 1.2, 1], [1.5, 0.9, 1]], ease: in, start: 57, life: 3, fade: 0, hit: 3}
+    - {model: zima_cma_cialo, tint: none, od: 6, at: target, pos: [0, 3.0, -0.1], face: true, rise: -1.5, scale: [1.1, 1.0], ease: in, start: 57, life: 3, fade: 0, hit: 3}
+    - {model: zima_cma, tint: none, od: 6, at: target, pos: [0, 1.6, 0], face: true, scale: [[1.5, 0.9, 1], [1.9, 1.0, 1]], start: 60, life: 7, fade: 6, hit: 3}
+    - {model: zima_pyl, tint: none, od: 6, at: target, pos: [0, 2.6, 0], face: upright, around: true, ring: [4, 0.5], rise: -2.4, scale: [[0.7, 0.6, 1], [1.0, 0.85, 1]], ease: linear, start: 50, life: 10, fade: 2, hit: 3, lod: medium}
+    - {model: lod_szklo, tint: none, od: 6, at: target, pos: [0, 1.3, 0], face: true, scale: [0.7, 2.6], start: 59, life: 6, fade: 5, hit: 3}
+    - {model: zima_rozeta, tint: none, od: 6, at: target, pos: [0, 0.09, 0], scale: [0.5, 2.3], start: 59, life: 15, fade: 7, hit: 3}
+    - {model: ring, tint: main, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.7, 2.8], start: 59, life: 9, fade: 6, hit: 3}
+  struck:
+    - {model: lod_blysk, tint: none, at: origin, face: true, scale: [0.4, 1.2], life: 4, fade: 3}
+    - {model: zima_pyl, tint: none, at: target, od: 2, face: upright, scale: [[0.7, 0.9, 1], [0.8, 0.5, 1]], life: 9, fade: 5, lod: medium}
+  sounds:
+    - {play: kompan.skrzydla_male, t: 2, volume: 0.7, pitch: 1.4}
+    - {play: hyora.szron, t: 13, at: target, pitch: 1.2}
+    - {play: kompan.dzwoneczki, t: 19, od: 3, at: target, volume: 0.7, pitch: 1.2}
+    - {play: hyora.trafienie, t: 27, od: 3, at: target, pitch: 1.15}
+    - {play: hanami.kwiat, t: 35, od: 5, at: target, volume: 0.8, pitch: 1.1}
+    - {play: kompan.krysztal_dzwiek, t: 41, od: 5, at: target}
+    - {play: kompan.skrzydla, t: 45, od: 6, at: target, pitch: 0.6}
+    - {play: kompan.skrzydla, t: 54, od: 6, at: target, volume: 0.9, pitch: 0.55}
+    - {play: hyora.rozpad, t: 60, od: 6, at: target}
+  basic:
+    - {model: lod_platek, tint: none, at: path, face: true, scale: 0.42, spin: 120, life: 4}
+    - {model: zima_pyl, tint: none, at: wake, every: 2, pos: [0, -0.4, 0], face: upright, scale: [0.24, 0.3], life: 5, fade: 3, lod: medium}
+    - {model: lod_blysk, tint: none, at: origin, face: true, scale: [0.25, 0.8], life: 4, fade: 3}
+47: # Aksolotl Wiecznej Zimy (narwal)
+  # Radosny mały rycerz. Róg to jego kopia, każda walka to turniej: zawsze najpierw celuje, a po trafieniu robi beczkę ze szczęścia.
+  name: Szarża Narwala
+  look: {1: celuje rogiem i szarżuje przez wroga, 3: daje nura pod lód i wybija się pod wrogiem, 5: wierci rogiem jak wiertłem, 6: "płynie na fali z krą, a jego róg świeci jak latarnia"}
+  color: 0x2FB4F0
+  second: 0xFFC44D
+  radius: 1.7
+  hits: [{t: 12, weight: 3}, {t: 27, weight: 3, od: 3}, {t: 41, weight: 1, od: 5}, {t: 44, weight: 1, od: 5}, {t: 47, weight: 2, od: 5}, {t: 62, weight: 5, od: 6}]
+  end: {1: 27, 3: 42, 5: 58, 6: 75}
+  pivot: 0.5
+  body:
+    # cofa się, celuje i szarżuje przez wroga; beczka ze szczęścia
+    - {t: 4, fwd: -0.6, lean: -14, head: -8, wag: 0.4}
+    - {t: 8, fwd: -0.85, lean: 3, head: 4, shake: 0.35, wag: 0.9, tall: 0.94, way: 0}
+    - {t: 12, way: 1, fwd: 0.5, lean: 2, head: 0, shake: 0, wag: 1, tall: 1, up: 0, roll: 0, ease: in}
+    - {t: 16, do: 2, fwd: 1.8, up: 0.6, lean: -20, roll: 160, ease: out}
+    - {t: 19, do: 2, fwd: 1.6, up: 0.5, lean: 0, roll: 360, ease: linear}
+    # odbija się i daje nura do przerębla, a wyskakuje spod wroga
+    - {t: 15, od: 3, fwd: -0.6, up: 0.9, lean: -34, ease: out}
+    - {t: 18, od: 3, fwd: -0.45, up: 0.8, lean: 36, size: 1}
+    - {t: 21, od: 3, fwd: -0.3, up: -0.5, lean: 84, size: 0.05, ease: in}
+    - {t: 24, od: 3, fwd: 0.7, up: -0.4, lean: -84, size: 0.05}
+    - {t: 27, od: 3, up: 1.8, size: 1, lean: -80, ease: out}
+    - {t: 30, od: 3, up: 2.1, lean: -16, fwd: 0.7}
+    - {t: 34, od: 3, up: 0, fwd: -0.4, lean: 10, shake: 0, roll: 0, ease: in}
+    # wiertło
+    - {t: 37, od: 5, fwd: -1.0, lean: 4, shake: 0.4, roll: -30}
+    - {t: 41, od: 5, fwd: -0.1, lean: 0, shake: 0.2, roll: 180, ease: in}
+    - {t: 47, od: 5, fwd: 0.7, roll: 720, up: 0, lean: 0, ease: linear}
+    - {t: 51, od: 5, fwd: 1.3, up: 0.6, lean: -16, roll: 1080, shake: 0, ease: out}
+    # fala niesie go na grzbiecie, a on nurkuje pod lód: wystaje już tylko róg
+    - {t: 54, od: 6, fwd: -1.3, up: 0.7, lean: -22, roll: 1080}
+    - {t: 58, od: 6, fwd: -0.7, up: 1.3, lean: -10, side: 0.2}
+    - {t: 60, od: 6, fwd: -0.4, up: 1.7, lean: 30, side: 0, size: 1}
+    - {t: 62, od: 6, fwd: -0.1, up: -0.3, lean: 84, size: 0.05, ease: in}
+    - {t: 67, od: 6, up: -0.3, lean: -60, size: 0.05}
+    - {t: 71, od: 6, up: 0.6, lean: -20, size: 1, ease: out}
+  fx:
+    # 1: na rogu wyrasta świetlna kopia
+    - {model: zima_rog, tint: none, do: 2, at: self, pos: [0, 0.5, 1.5], scale: [[0.3, 0.3, 0.1], [1.0, 1.0, 1.2]], ease: back, start: 5, life: 11, fade: 3}
+    - {model: zima_rog, tint: none, od: 3, do: 4, at: self, pos: [0, 0.45, 1.4], scale: [[0.2, 0.2, 0.05], [0.6, 0.6, 0.72]], ease: back, start: 5, life: 9, fade: 2}
+    - {model: zima_rog, tint: none, od: 5, at: self, pos: [0, 0.4, 1.35], scale: [[0.15, 0.15, 0.05], [0.44, 0.44, 0.52]], ease: back, start: 5, life: 9, fade: 2}
+    - {model: zima_plask, tint: none, at: target, pos: [0, 1.4, -0.5], face: true, scale: [0.5, 1.5], start: 11, life: 5, fade: 3}
+    - {model: lod_blysk, tint: none, at: target, pos: [0, 1.4, -0.6], face: true, scale: [0.6, 2.4], start: 11, life: 5, fade: 4}
+    - {model: ring, tint: main, at: target, pos: [0, 1.2, -0.5], rot: [0, 90, 0], scale: [0.3, 1.5], start: 11, life: 7, fade: 5}
+    - {model: zima_puch, tint: none, at: target, pos: [0, 0.4, 0.3], face: true, around: true, ring: [5, 0.4, 1.1], rise: 0.8, scale: [0.3, 0.55], start: 12, life: 9, fade: 7, rough: 0.6, lod: medium}
+    # 2: róg błyska przed szarżą, a za rycerzem zostaje smuga
+    - {model: gwiazda_duza, tint: none, od: 2, at: self, pos: [0, 0.75, 1.5], face: true, spin: 60, scale: [0.3, 1.5], start: 3, life: 6, fade: 4}
+    - {model: wspolne_ped, tint: main, od: 2, at: trail, every: 1, pos: [0, 0.5, 0], scale: [1.3, 1.0], start: 8, life: 7, fade: 5}
+    # 3: przerębel przed wrogiem, cień pod lodem, a potem dziura pod wrogiem i róg z dołu
+    - {model: zima_przerebel, tint: none, od: 3, at: target, pos: [0, 0.05, -1.35], scale: [0.2, 0.72], ease: back, start: 17, life: 14, fade: 5, hit: 1}
+    - {model: wspolne_plusk, tint: main, od: 3, at: target, pos: [0, 0, -1.35], face: upright, scale: [[0.5, 0.2, 1], [0.8, 1.0, 1]], start: 20, life: 6, fade: 4, hit: 1}
+    - {model: zima_cien, tint: none, od: 3, at: target, pos: [0, 0.07, -1.3], travel: 1.3, scale: [0.5, 0.9], ease: in, start: 20, life: 6, fade: 0, hit: 1}
+    - {model: zima_przerebel, tint: none, od: 3, at: target, pos: [0, 0.06, 0], scale: [0.3, 1.35], ease: back, start: 25, life: 17, fade: 6, hit: 1}
+    - {model: zima_rog, tint: none, od: 3, at: target, pos: [0, -2.6, 0], rot: [0, 90, 0], rise: 5.2, scale: [1.5, 1.5, 1.05], ease: heave, start: 25, life: 13, fade: 0, hit: 1}
+    - {model: wspolne_plusk, tint: main, od: 3, at: target, pos: [0, 0, -0.2], face: upright, scale: [[0.8, 0.4, 1], [1.7, 2.0, 1]], start: 25, life: 8, fade: 5, hit: 1}
+    # 4: razem z nim wylatują w powietrze kry
+    - {model: zima_kra, tint: none, od: 4, at: target, pos: [0, 0.2, 0], ring: [6, 0.5, 1.35], hop: 2.6, tumble: 130, scale: 0.32, ease: linear, start: 25, life: 13, fade: 0, rough: 0.6, hit: 1}
+    - {model: ring, tint: main, od: 4, at: target, pos: [0, 0.12, 0], scale: [0.6, 2.2], start: 26, life: 8, fade: 5, hit: 1}
+    # 5: wiertło: kopia i wir wiatru kręcą się razem z nim, a przy każdym trafieniu lecą wióry lodu
+    - {model: zima_rog, tint: none, od: 5, at: self, pos: [0, 0.45, 1.3], swing: 1080, scale: [[0.7, 0.7, 0.62], [0.95, 0.95, 0.78]], ease: linear, start: 37, life: 14, fade: 2}
+    - {model: wiatr_wiertlo, tint: none, od: 5, at: self, pos: [0, 0.45, 1.6], swing: 900, scale: [0.8, 1.3], ease: linear, start: 38, life: 13, fade: 3}
+    - {model: lod_szklo, tint: none, od: 5, at: target, pos: [0, 1.3, -0.6], face: true, spin: 40, scale: [0.6, 2.0], start: 40, life: 5, fade: 4, hit: 2, repeat: {times: 3, start: 3, hit: 1, scale: 1.15}}
+    - {model: lod_odlamek, tint: none, od: 5, at: target, pos: [0, 1.3, -0.5], rot: [0, 90, 0], ring: [6, 0.3, 1.5], tumble: 200, scale: 0.42, start: 40, life: 8, fade: 0, rough: 0.6, hit: 2, repeat: {times: 2, start: 5, hit: 2}}
+    # 6: fala z krą na grzbiecie, a potem róg stoi w lodzie jak latarnia morska
+    - {model: zima_fala, tint: none, od: 6, at: target, pos: [-0.3, -0.1, -2.9], face: upright, travel: 2.5, scale: [[1.0, 0.9, 1], [1.7, 1.9, 1]], ease: in, start: 51, life: 11, fade: 0, hit: 5}
+    - {model: zima_fala, tint: none, od: 6, at: target, pos: [0.2, -0.1, -2.5], face: upright, travel: 2.3, scale: [[1.1, 0.6, 1], [1.9, 1.3, 1]], ease: in, start: 52, life: 10, fade: 0, hit: 5}
+    - {model: wspolne_plusk, tint: main, od: 6, at: target, pos: [0, 0, -0.5], face: upright, scale: [[1.4, 0.6, 1], [2.8, 2.0, 1]], start: 61, life: 8, fade: 5, hit: 5}
+    - {model: zima_kra_pek, tint: none, od: 6, at: target, pos: [0, 0.08, 0], scale: [0.8, 2.1], start: 61, life: 15, fade: 5, hit: 5}
+    - {model: zima_latarnia, tint: none, od: 6, at: target, pos: [0, -4.6, 0], pivot: [0, -1.5, 0], rise: 4.5, spin: -120, scale: 0.92, ease: heave, start: 61, life: 15, fade: 0, hit: 5}
+    - {model: zima_lampka, tint: none, od: 6, at: target, pos: [0, 4.1, 0], face: true, scale: [0.3, 1.7], ease: back, start: 63, life: 9, fade: 2, hit: 5}
+    - {model: zima_snop, tint: none, od: 6, at: target, pos: [0, 4.1, 0], rot: [-80, -12, 0], spin: 260, scale: [[0.6, 0.6, 0.3], [2.4, 2.4, 2.4]], ease: linear, start: 63, life: 10, fade: 3, hit: 5, repeat: {times: 2, turn: 180}}
+    - {model: zima_kra, tint: none, od: 6, at: target, pos: [0, 0.2, 0], ring: [7, 0.8, 2.0], hop: 2.0, tumble: 150, scale: 0.36, ease: linear, start: 61, life: 13, fade: 0, rough: 0.6, hit: 5, lod: medium}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.14, 0], scale: [0.6, 2.9], start: 62, life: 9, fade: 6, hit: 5}
+  struck:
+    - {model: wspolne_cios, tint: main, at: origin, face: true, spin: 30, scale: [0.6, 1.5], life: 4, fade: 3}
+    - {model: zima_plask, tint: none, at: origin, od: 2, face: true, scale: [0.3, 0.8], life: 5, fade: 3, lod: medium}
+  sounds:
+    - {play: kompan.wieloryb_spiew, t: 1, volume: 0.7, pitch: 1.7}
+    - {play: kompan.swist, t: 9, volume: 0.7, pitch: 1.2}
+    - {play: nereus.trafienie, t: 12, at: target, pitch: 1.2}
+    - {play: nereus.chlust, t: 20, od: 3, at: target, volume: 0.8}
+    - {play: kompan.kra_peka, t: 26, od: 3, at: target, pitch: 1.1}
+    - {play: kazen.wiertlo, t: 38, od: 5, pitch: 1.1}
+    - {play: kompan.krysztal_peka, t: 47, od: 5, at: target, volume: 0.8}
+    - {play: nereus.fala, t: 52, od: 6, at: target}
+    - {play: kompan.kra_peka, t: 61, od: 6, at: target, pitch: 0.75}
+    - {play: kompan.wieloryb_spiew, t: 64, od: 6, at: target, pitch: 1.3}
+  basic:
+    - {model: zima_rog, tint: none, at: path, scale: 0.26, swing: 180, life: 4}
+    - {model: wspolne_ped, tint: main, at: wake, every: 1, scale: [0.5, 0.3], life: 4, fade: 3, lod: medium}
+    - {model: zima_plask, tint: none, at: origin, face: true, scale: [0.25, 0.7], life: 4, fade: 2}
+48: # Śluz Wiecznej Zimy (bałwanek)
+  # Dziecięcy figlarz, zawsze zaczyna bitwę. Lepi, rzuca, chowa się i udaje, że to nie on. Nawet własna głowa to dla niego śnieżka.
+  name: Bitwa na Śnieżki
+  look: {1: trafia wroga śnieżką prosto w nos, 3: rzuca cztery śnieżki naraz, 5: "toczy własną głowę, a potem ją łapie", 6: zrzuca z nieba wielkiego bałwana prosto na wrogów}
+  color: 0x5AB8FF
+  second: 0xFF9130
+  radius: 2.2
+  hits: [{t: 13, weight: 3}, {t: 24, weight: 1, od: 3}, {t: 26, weight: 1, od: 3, next: true}, {t: 28, weight: 1, od: 3}, {t: 30, weight: 1, od: 3, next: true}, {t: 45, weight: 3, od: 5}, {t: 62, weight: 5, od: 6}]
+  end: {1: 27, 3: 41, 5: 58, 6: 76}
+  pivot: 0.3
+  body:
+    # kuca, nabiera śniegu, zamach całym ciałem i rzut; podskok z radości
+    - {t: 3, way: 0.12, tall: 0.72, lean: 12, arms: 10, head: 14}
+    - {t: 7, way: 0.32, up: 0.5, tall: 1.18, lean: -26, yaw: 26, arm: 168, arm2: 40, head: -8}
+    - {t: 10, up: 0, tall: 0.92, lean: 30, yaw: -14, arm: 34, arm2: 0, head: 0, shake: 0, ease: in}
+    - {t: 14, do: 2, tall: 0.86, lean: 0, yaw: 0, arm: 0}
+    - {t: 17, do: 2, up: 0.8, tall: 1.12, yaw: 180}
+    - {t: 19, do: 2, up: 0, tall: 0.9, yaw: 360, ease: in}
+    # grzebie w śniegu obiema rękami i rzuca wszystko naraz
+    - {t: 13, od: 3, tall: 0.7, lean: 26, yaw: 0, arms: 34, shake: 0.6}
+    - {t: 17, od: 3, tall: 0.7, lean: 26, arms: 50, shake: 0.6, up: 0, open: 0}
+    - {t: 20, od: 3, up: 0.7, tall: 1.2, lean: -24, arms: 172, open: 34, shake: 0}
+    - {t: 22, od: 3, up: 0, tall: 0.86, lean: 34, arms: 30, open: 0, ease: in}
+    - {t: 27, od: 3, tall: 1, lean: 0, arms: 0, open: 0}
+    # zdejmuje głowę, toczy ją i biega bez niej w kółko, aż wróci
+    - {t: 33, od: 5, tall: 0.9, arms: 168, open: 20}
+    - {t: 36, od: 5, tall: 1.05, arms: 176, lean: -14, tuck: 0}
+    - {t: 37, od: 5, tuck: 1, arms: 60, lean: 24, side: 0, yaw: 0, ease: snap}
+    - {t: 40, od: 5, side: -0.8, fwd: 0.2, arms: 140, open: 60, lean: 6, yaw: -40, tuck: 1, roll: 0}
+    - {t: 43, od: 5, side: 0.1, fwd: 0.7, yaw: 60, roll: 10}
+    - {t: 46, od: 5, side: 0.8, fwd: 0.1, yaw: 160, roll: -10}
+    - {t: 49, od: 5, side: 0.2, fwd: 0, yaw: 330, roll: 0, tuck: 1, open: 60, lean: 6}
+    - {t: 51, od: 5, side: 0, yaw: 360, arms: 150, open: 16, lean: -8, tuck: 1}
+    - {t: 52, od: 5, tuck: 0, tall: 0.7, arms: 130, lean: 0, ease: snap}
+    - {t: 54, od: 5, tall: 1.06, arms: 20, open: 0}
+    # odwraca się plecami i pogwizduje: to nie on
+    - {t: 57, od: 6, tall: 1, arms: 0, yaw: 510, fwd: 0, head: -10}
+    - {t: 61, od: 6, yaw: 530, roll: 8, head: -14, lean: -6, up: 0}
+    - {t: 64, od: 6, up: 0.4, yaw: 526, roll: 0, tall: 1.1, ease: out}
+    - {t: 66, od: 6, up: 0, yaw: 520, roll: -9, tall: 0.95, ease: in}
+    - {t: 69, od: 6, yaw: 560, roll: 9, tall: 1, head: -14}
+    - {t: 74, od: 6, yaw: 720, roll: 0, head: 0, lean: 0}
+  shots:
+    - {t: 9, end: 13, pos: [-0.3, 1.5, 0.3], aim: [0, 1.7, -0.3], arc: 0.7}
+    - {t: 21, end: 24, od: 3, pos: [-0.5, 1.6, 0.3], aim: [-0.2, 2.1, -0.3], arc: 0.6, curve: -0.8}
+    - {t: 21, end: 26, od: 3, pos: [0.5, 1.6, 0.3], aim: [0.2, 1.5, -0.3], arc: 1.6, curve: 1.6}
+    - {t: 21, end: 28, od: 3, pos: [0, 1.6, 0.3], aim: [0, 1.9, -0.2], arc: 3.0}
+    - {t: 22, end: 30, od: 3, pos: [0, 1.4, 0.3], aim: [0.1, 0.9, -0.3], arc: 2.2, curve: -2.4}
+    - {t: 37, end: 45, od: 5, pos: [0, 0.9, 0.7], aim: [0, 1.0, -0.2], arc: 0, ease: in}
+    - {t: 46, end: 52, od: 5, from: target, to: body, pos: [0, 1.6, -0.2], aim: [0, 0.75, 0], arc: 2.4, ease: linear}
+  fx:
+    # 1: jedna porządna śnieżka
+    - {model: zima_sniezka, tint: none, at: path, nth: 1, face: true, swing: 70, scale: [0.7, 1.25], life: 4}
+    - {model: zima_plask, tint: none, at: target, pos: [0, 1.7, -0.45], face: true, scale: [[0.5, 0.5, 1], [1.05, 1.05, 1]], ease: back, start: 12, life: 8, fade: 3, hit: 0}
+    - {model: zima_puch, tint: none, at: target, pos: [0, 1.6, -0.4], face: true, ring: [6, 0.2, 0.75], rise: -1.0, scale: [0.18, 0.26], start: 13, life: 8, fade: 4, rough: 0.5, hit: 0, lod: medium}
+    # 2: śnieg sypie się ze śnieżki, a nos wroga świeci na pomarańczowo
+    - {model: zima_puch, tint: none, od: 2, at: wake, every: 2, face: true, scale: [0.5, 0.22], life: 5, fade: 4, lod: medium}
+    - {model: ring, tint: second, od: 2, at: target, pos: [0, 1.7, -0.5], face: true, scale: [0.3, 1.0], start: 12, life: 6, fade: 4, hit: 0}
+    # 3: cztery śnieżki różnymi drogami
+    - {model: zima_sniezka, tint: none, od: 3, at: path, nth: 2, face: true, swing: 80, scale: 0.85, life: 3}
+    - {model: zima_sniezka, tint: none, od: 3, at: path, nth: 3, face: true, swing: 80, scale: 0.95, life: 5}
+    - {model: zima_sniezka, tint: none, od: 3, at: path, nth: 4, face: true, swing: 80, scale: 0.9, life: 7}
+    - {model: zima_sniezka, tint: none, od: 3, at: path, nth: 5, face: true, swing: 80, scale: 1.1, life: 8}
+    - {model: zima_plask, tint: none, od: 3, at: target, pos: [-0.25, 2.1, -0.45], face: true, scale: [0.4, 0.85], ease: back, start: 23, life: 7, fade: 3, hit: 1, repeat: {times: 4, start: 2, hit: 1, step: [0.16, -0.32, 0]}}
+    # 4: śnieżki usypują zaspę z guzikami
+    - {model: zima_zaspa, tint: none, od: 4, at: target, pos: [0, 0, 0], scale: [[0.4, 0.05, 0.4], [0.72, 0.5, 0.72]], ease: back, start: 24, life: 8, fade: 0, hit: 1}
+    - {model: zima_zaspa, tint: none, od: 4, at: target, pos: [0, 0, 0], scale: [[0.72, 0.5, 0.72], [0.8, 0.03, 0.8]], ease: in, start: 32, life: 7, fade: 0, hit: 1}
+    - {model: ring, tint: main, od: 4, at: target, pos: [0, 0.1, 0], scale: [0.5, 1.6], start: 29, life: 8, fade: 5, hit: 3}
+    # 5: głowa rośnie, tocząc się po śniegu, i wraca łukiem
+    - {model: zima_glowa, tint: none, od: 5, at: path, nth: 6, tumble: -390, scale: [0.7, 1.75], life: 8}
+    - {model: zima_puch, tint: none, od: 5, at: trace, nth: 6, every: 1, pos: [0, 0.3, 0], face: true, scale: [0.5, 0.9], life: 9, fade: 7, lod: medium}
+    - {model: zima_plask, tint: none, od: 5, at: target, pos: [0, 1.3, -0.4], face: true, scale: [0.6, 1.7], start: 44, life: 8, fade: 5, hit: 5}
+    - {model: ring, tint: main, od: 5, at: target, pos: [0, 0.12, 0], scale: [0.5, 2.0], start: 44, life: 8, fade: 5, hit: 5}
+    - {model: zima_glowa, tint: none, od: 5, at: path, nth: 7, tumble: 330, scale: [1.6, 0.85], life: 6}
+    # 6: cień, gwizd i wielki bałwan z miną niewiniątka
+    - {model: zima_cien, tint: none, od: 6, at: target, pos: [0, 0.07, 0], scale: [0.3, 1.5], ease: linear, start: 50, life: 12, fade: 0, hit: 6}
+    - {model: wspolne_nuta, tint: second, od: 6, at: self, pos: [0.6, 1.4, 0], face: true, rise: 0.9, swing: 24, scale: [0.4, 0.75], start: 56, life: 10, fade: 4, repeat: {times: 3, start: 5, step: [-0.5, 0.1, 0]}}
+    - {model: zima_balwan, tint: none, od: 6, at: target, pos: [0, 8.2, 0], pivot: [0, -1.5, 0], rot: [0, 0, 8], rise: -8.2, scale: 0.66, ease: linear, start: 55, life: 7, fade: 0, hit: 6}
+    - {model: zima_balwan, tint: none, od: 6, at: target, pos: [0, 0, 0], pivot: [0, -1.5, 0], scale: [[0.86, 0.42, 0.86], [0.66, 0.66, 0.66]], ease: back, start: 62, life: 6, fade: 0, hit: 6}
+    - {model: zima_balwan, tint: none, od: 6, at: target, pos: [0, 0, 0], pivot: [0, -1.5, 0], flap: [5, 6], scale: 0.66, start: 68, life: 8, fade: 3, hit: 6}
+    - {model: zima_plask, tint: none, od: 6, at: target, pos: [0, 0.9, -0.3], face: true, scale: [0.9, 2.5], start: 61, life: 6, fade: 4, hit: 6}
+    - {model: zima_puch, tint: none, od: 6, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [8, 0.8, 1.9], rise: 0.7, scale: [0.5, 0.85], start: 61, life: 12, fade: 9, rough: 0.5, hit: 6, lod: medium}
+    - {model: ring, tint: main, od: 6, at: target, pos: [0, 0.13, 0], scale: [0.7, 2.7], start: 61, life: 9, fade: 6, hit: 6}
+  struck:
+    - {model: zima_plask, tint: none, at: origin, face: true, scale: [0.4, 1.1], life: 5, fade: 3}
+    - {model: zima_puch, tint: none, at: origin, od: 2, face: true, rise: -0.7, scale: [0.6, 0.35], life: 6, fade: 4, lod: high}
+  sounds:
+    - {play: kompan.maluch_radosc, t: 1, volume: 0.7, pitch: 1.3}
+    - {play: kompan.swist, t: 10, volume: 0.6, pitch: 1.4}
+    - {play: kompan.sniezka, t: 13, at: target}
+    - {play: kompan.maluch_radosc, t: 20, od: 3, volume: 0.6, pitch: 1.5}
+    - {play: kompan.sniezka, t: 24, od: 3, at: target, pitch: 1.3}
+    - {play: kompan.sniezka, t: 28, od: 3, at: target, pitch: 1.15}
+    - {play: kompan.pancerz_toczenie, t: 37, od: 5, volume: 0.8, pitch: 0.9}
+    - {play: kompan.sniezka, t: 45, od: 5, at: target, pitch: 0.65}
+    - {play: solaris.spadek, t: 55, od: 6, at: target, volume: 0.7}
+    - {play: terron.uderzenie, t: 62, od: 6, at: target, pitch: 0.8}
+    - {play: kompan.maluch_radosc, t: 66, od: 6, volume: 0.7, pitch: 1.1}
+  basic:
+    - {model: zima_sniezka, tint: none, at: path, face: true, scale: 0.42, life: 4}
+    - {model: zima_puch, tint: none, at: wake, every: 2, face: true, scale: [0.22, 0.08], life: 4, fade: 3, lod: medium}
+    - {model: zima_plask, tint: none, at: origin, face: true, scale: [0.25, 0.75], life: 4, fade: 2}
+49: # Sowa Wiecznej Zimy (puchacz śnieżny)
+  # Surowy strażnik nocy. Leci bez szelestu i nic nie mówi. Odzywa się raz: wtedy, gdy wschodzi jego księżyc.
+  name: Biała Noc
+  look: {1: spada bez szelestu ze szponami, 3: macha dwa razy skrzydłami i wzbija zamieć, 5: wbija wokół wroga pióra jak sople, 6: "przywołuje lodowy księżyc, który pęka nad wrogami"}
+  color: 0x5B9DFF
+  second: 0xFFC13D
+  radius: 1.6
+  hits: [{t: 12, weight: 3}, {t: 22, weight: 1, od: 3}, {t: 26, weight: 2, od: 3}, {t: 41, weight: 3, od: 5}, {t: 59, weight: 5, od: 6}]
+  end: {1: 27, 3: 40, 5: 55, 6: 74}
+  body:
+    # wznosi się na nieruchomych skrzydłach, patrzy i spada szponami naprzód
+    - {t: 5, up: 1.5, fwd: -0.2, lean: -26, wings: 44, flap: 0.2, head: 10}
+    - {t: 8, up: 1.9, way: 0.3, lean: 14, wings: 62, flap: 0, head: 24, legs: 0}
+    - {t: 12, way: 1, up: 0.1, fwd: 0.2, lean: -30, wings: 34, legs: 70, head: 10, ease: in}
+    - {t: 16, up: 1.0, fwd: -0.5, lean: -8, legs: 0, wings: 0, flap: 1, head: 0, ease: out}
+    # cofa się i dwa razy bije skrzydłami: każde uderzenie to fala zamieci
+    - {t: 18, od: 3, up: 1.1, fwd: -1.7, lean: -30, wings: 72, flap: 0}
+    - {t: 20, od: 3, up: 0.9, fwd: -1.5, lean: 16, wings: -44, ease: in}
+    - {t: 22, od: 3, up: 1.2, fwd: -1.8, lean: -30, wings: 74}
+    - {t: 24, od: 3, up: 0.8, fwd: -1.4, lean: 20, wings: -48, ease: in}
+    - {t: 28, od: 3, up: 0.9, fwd: -1.2, lean: 0, wings: 0, flap: 0.6}
+    # wzbija się i w obrocie strząsa pióra
+    - {t: 32, od: 5, up: 2.4, fwd: 0, lean: -20, wings: 64, flap: 0.2, yaw: 0}
+    - {t: 40, od: 5, up: 2.6, wings: 30, lean: 0, yaw: 720, ease: linear}
+    - {t: 43, od: 5, up: 1.8, wings: -30, lean: 18, fwd: 0, ease: in}
+    # wisi nieruchomo na tle księżyca, a potem daje znak
+    - {t: 48, od: 6, up: 2.6, fwd: 0.4, wings: 30, lean: -6, flap: 0.4}
+    - {t: 55, od: 6, up: 2.8, wings: 66, lean: -12, flap: 0, head: -12}
+    - {t: 59, od: 6, up: 1.4, wings: -46, lean: 30, head: 14, ease: in}
+    - {t: 64, od: 6, up: 1.2, wings: 0, lean: 0, head: 0, flap: 0.8}
+  shots:
+    - {t: 18, end: 22, od: 3, pos: [0, 0.5, 0.4], aim: [-0.45, 1.5, 0.1], repeat: {times: 3, aim: [0.45, 0, 0]}}
+    - {t: 22, end: 26, od: 3, pos: [0, 0.5, 0.4], aim: [-0.6, 1.3, 0.2], repeat: {times: 3, aim: [0.6, 0, 0]}}
+  fx:
+    # 1: po ziemi sunie cień, a z góry spadają szpony
+    - {model: zima_cien, tint: none, at: target, pos: [0, 0.06, -2.4], travel: 2.4, scale: [0.4, 0.95], ease: in, start: 4, life: 8, fade: 0}
+    - {model: zima_szpony, tint: none, at: target, pos: [0, 4.4, -0.3], face: true, rise: -2.0, scale: [0.8, 1.3], ease: in, start: 7, life: 5, fade: 0}
+    - {model: zima_szpony, tint: none, at: target, pos: [0, 2.4, -0.3], face: true, scale: [[1.6, 1.0, 1], [1.3, 1.3, 1]], start: 12, life: 7, fade: 3}
+    - {model: wspolne_pazury, tint: main, at: target, pos: [0, 1.4, -0.6], rot: [0, 0, -28], face: true, scale: [0.6, 1.4], start: 12, life: 5, fade: 3}
+    - {model: lod_blysk, tint: none, at: target, pos: [0, 1.5, -0.5], face: true, scale: [0.5, 1.9], start: 11, life: 4, fade: 3}
+    - {model: zima_puch, tint: none, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [5, 0.4, 1.1], rise: 0.4, scale: [0.26, 0.46], start: 11, life: 9, fade: 7, rough: 0.5, lod: medium}
+    # 2: zanim spadnie, wróg widzi nad sobą białe widmo
+    - {model: zima_sowa, tint: none, od: 2, at: target, pos: [0, 3.6, 0.2], face: true, scale: [[0.3, 0.7, 1], [1.5, 1.5, 1]], ease: back, start: 3, life: 9, fade: 3}
+    # 3: zamieć leci stożkiem, od skrzydeł do wroga
+    - {model: zima_zadymka, tint: none, od: 3, at: path, face: true, swing: 80, scale: [0.9, 2.0], life: 4}
+    - {model: zima_zadymka, tint: none, od: 3, at: target, pos: [0, 1.4, -0.2], face: true, swing: 85, scale: [0.9, 2.1], start: 21, life: 7, fade: 4, hit: 1, repeat: {times: 2, start: 4, hit: 1, scale: 1.2}}
+    - {model: wspolne_ped, tint: main, od: 3, at: self, pos: [0, 0.4, 1.0], travel: 2.6, scale: [2.0, 3.2], start: 18, life: 6, fade: 3, repeat: {times: 2, start: 4}, lod: medium}
+    # 4: za wrogiem zostają zaspy ścięte wiatrem
+    - {model: lod_grzbiet, tint: none, od: 4, at: target, pos: [0, 0, 0.5], rot: [-38, 0, 0], scale: [[0.5, 0.05, 0.6], [0.8, 0.8, 1.0]], ease: heave, start: 25, life: 13, fade: 0, hit: 2, repeat: {times: 3, turn: 38, start: 1}}
+    # 5: pióra jak sople
+    - {model: zima_sopel, tint: none, od: 5, at: target, pos: [0, 5.2, 1.0], face: upright, rise: -5.3, scale: [0.9, 1.25], ease: in, start: 32, life: 4, fade: 0, hit: 3, repeat: {times: 7, turn: 51.43, start: 1}}
+    - {model: zima_sopel, tint: none, od: 5, at: target, pos: [0, -0.1, 1.0], face: upright, scale: [[1.5, 0.95, 1], [1.25, 1.25, 1]], ease: back, start: 36, life: 14, fade: 4, hit: 3, repeat: {times: 7, turn: 51.43, start: 1}}
+    - {model: ring, tint: main, od: 5, at: target, pos: [0, 0.1, 0], scale: [2.0, 0.4], ease: in, start: 38, life: 5, fade: 1, hit: 3}
+    - {model: lod_szklo, tint: none, od: 5, at: target, pos: [0, 1.4, -0.2], face: true, scale: [0.6, 2.2], start: 40, life: 6, fade: 4, hit: 3}
+    # 6: noc, księżyc, pęknięcia i grad odłamków
+    - {model: zima_cien, tint: none, od: 6, at: target, pos: [0, 0.05, 0], scale: [0.8, 3.2], start: 44, life: 17, fade: 4, hit: 4}
+    - {model: zima_ksiezyc, tint: none, od: 6, at: target, pos: [0, 0.4, 1.5], face: true, rise: 3.5, travel: -0.6, scale: [1.3, 2.5], start: 44, life: 9, fade: 0, hit: 4}
+    - {model: zima_ksiezyc_rys, tint: none, od: 6, at: target, pos: [0, 3.9, 0.9], face: true, flap: [4, 4], scale: [2.6, 2.7], start: 53, life: 6, fade: 0, hit: 4}
+    - {model: zima_ksiezyc_pek, tint: none, od: 6, at: target, pos: [0, 3.9, 0.5], face: true, rise: -2.6, scale: [2.7, 3.3], ease: in, start: 59, life: 7, fade: 3, hit: 4}
+    - {model: lod_odlamek, tint: none, od: 6, at: target, pos: [0, 4.4, 0], ring: [8, 0.3, 1.5], rise: -4.3, tumble: 260, scale: [0.8, 0.6], ease: in, start: 58, life: 8, fade: 0, rough: 0.6, hit: 4}
+    - {model: zima_plask, tint: none, od: 6, at: target, pos: [0, 1.2, -0.3], face: true, scale: [0.8, 2.6], start: 59, life: 6, fade: 4, hit: 4}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.6, 2.8], start: 58, life: 9, fade: 6, hit: 4}
+    - {model: zima_puch, tint: none, od: 6, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [7, 0.7, 1.9], rise: 0.6, scale: [0.4, 0.7], start: 60, life: 12, fade: 9, rough: 0.5, hit: 4, lod: medium}
+  struck:
+    - {model: wspolne_pazury, tint: core, at: origin, face: true, scale: [0.5, 1.2], life: 4, fade: 3}
+    - {model: zima_puch, tint: none, at: origin, od: 2, face: true, rise: -0.6, scale: [0.5, 0.3], life: 7, fade: 4, lod: medium}
+  sounds:
+    - {play: kompan.skrzydla, t: 3, volume: 0.35, pitch: 0.8}
+    - {play: feral.pazury, t: 12, at: target, volume: 0.9, pitch: 1.1}
+    - {play: kompan.snieg_podmuch, t: 20, od: 3, pitch: 1.1}
+    - {play: hyora.wiatr, t: 25, od: 3, at: target}
+    - {play: hyora.kolec, t: 35, od: 5, at: target, volume: 0.8, pitch: 1.2}
+    - {play: hyora.krzyz, t: 41, od: 5, at: target}
+    - {play: kompan.sowa_huk, t: 46, od: 6, pitch: 0.75}
+    - {play: hyora.pekniecie, t: 54, od: 6, at: target}
+    - {play: hyora.rozpad, t: 59, od: 6, at: target, pitch: 0.75}
+  basic:
+    - {model: wspolne_pioro, tint: main, at: path, scale: 0.55, life: 4}
+    - {model: zima_puch, tint: none, at: wake, every: 2, face: true, scale: [0.2, 0.08], life: 4, fade: 3, lod: medium}
+    - {model: wspolne_pazury, tint: main, at: origin, face: true, scale: [0.3, 0.8], life: 4, fade: 2}
+50: # Lis Wiecznej Zimy (ryś)
+  # Dziki i skryty. Nikt nie widzi, jak biegnie: był, zniknął w śniegu i już wisi wrogowi nad głową. Potem odchodzi, jakby nic się nie stało.
+  name: Skok z Zamieci
+  look: {1: znika w śniegu i spada z pazurami, 3: tnie z trzech stron, 5: "odchodzi, a jego tropy wybuchają lodem", 6: patrzy z zamieci wielkimi ślepiami i tnie na krzyż}
+  color: 0x3F8CFF
+  second: 0xFFB52E
+  radius: 1.8
+  hits: [{t: 12, weight: 3}, {t: 22, weight: 1, od: 3}, {t: 27, weight: 1, od: 3}, {t: 32, weight: 2, od: 3}, {t: 45, weight: 1, od: 5}, {t: 49, weight: 2, od: 5}, {t: 66, weight: 5, od: 6}]
+  end: {1: 26, 3: 44, 5: 59, 6: 76}
+  pivot: 0.45
+  body:
+    # przywiera do ziemi, kręci zadem jak kot, znika i spada z góry
+    - {t: 3, fwd: -0.15, lean: 9, tall: 0.78, head: 10, curl: 24, roll: 5}
+    - {t: 5, roll: -5, tall: 0.74}
+    - {t: 6, size: 0.04, roll: 0, ease: snap}
+    - {t: 8, way: 1, fwd: 0.4, up: 2.4, lean: -10, head: 0, tall: 1, curl: 0, size: 0.04}
+    - {t: 9, size: 1, legs: 50, ease: snap}
+    - {t: 12, up: 0, lean: 30, legs: -12, tall: 0.8, head: 16, ease: in}
+    - {t: 16, fwd: -0.2, lean: 0, legs: 0, tall: 1, head: 0, size: 1}
+    # z lewej, z prawej i zza pleców
+    - {t: 18, od: 3, tall: 0.8, size: 1}
+    - {t: 19, od: 3, fwd: 1.6, side: -2.1, up: 0.7, yaw: 90, lean: -16, tall: 1, size: 0.04, ease: snap}
+    - {t: 20, od: 3, size: 1, legs: 46, ease: snap}
+    - {t: 23, od: 3, side: 0.9, up: 0.1, lean: 20, legs: -10, ease: linear}
+    - {t: 24, od: 3, fwd: 1.6, side: 2.1, up: 0.7, yaw: -90, lean: -16, size: 0.04, ease: snap}
+    - {t: 25, od: 3, size: 1, legs: 46, ease: snap}
+    - {t: 28, od: 3, side: -0.9, up: 0.1, lean: 20, legs: -10, ease: linear}
+    - {t: 29, od: 3, fwd: 3.6, side: 0, up: 1.7, yaw: -180, lean: -10, size: 0.04, ease: snap}
+    - {t: 30, od: 3, size: 1, legs: 50, ease: snap}
+    - {t: 33, od: 3, fwd: 0.6, up: 0.1, lean: 24, legs: -12, ease: in}
+    - {t: 36, od: 3, fwd: -0.5, up: 0, lean: 0, legs: 0, curl: 0}
+    # odchodzi, nie oglądając się, a za nim wybuchają tropy
+    - {t: 40, od: 5, fwd: -0.9, up: 0, curl: 30, head: -8, yaw: -180}
+    - {t: 48, od: 5, fwd: -2.2, curl: 34, wag: 0.4, yaw: -180, ease: linear}
+    - {t: 52, od: 5, fwd: -2.4, curl: 10, wag: 0, yaw: -360, head: 0, tall: 1}
+    # rozpływa się w zamieci, a potem wypada z własnych ślepi
+    - {t: 54, od: 6, up: 0, tall: 0.8, lean: 8, curl: 20}
+    - {t: 55, od: 6, size: 0.04, fwd: -2.4, ease: snap}
+    - {t: 62, od: 6, fwd: 1.4, up: 3.0, lean: 10, tall: 1, curl: 0, size: 0.04}
+    - {t: 63, od: 6, size: 1, legs: 56, ease: snap}
+    - {t: 66, od: 6, fwd: 0.2, up: 0, lean: 32, legs: -14, tall: 0.78, ease: in}
+    - {t: 69, od: 6, fwd: -0.3, lean: 0, legs: 0, tall: 1}
+  fx:
+    # 1: wir śniegu tam, gdzie zniknął, i tam, gdzie wypada; potem cztery pazury
+    - {model: zima_zadymka, tint: none, at: home, pos: [0, 0.6, 0], face: true, swing: -85, scale: [1.0, 2.6], start: 5, life: 8, fade: 4}
+    - {model: zima_puch, tint: none, at: home, pos: [0, 0.3, 0], face: true, around: true, ring: [4, 0.3, 1.0], scale: [0.5, 0.9], start: 5, life: 9, fade: 6, rough: 0.5, lod: medium}
+    - {model: zima_zadymka, tint: none, at: target, pos: [0, 3.3, -0.1], face: true, swing: 80, scale: [0.2, 1.0], start: 7, life: 6, fade: 3}
+    - {model: zima_pazury, tint: none, at: target, pos: [0, 1.4, -0.6], face: true, scale: [[0.4, 0.9, 1], [1.3, 1.3, 1]], start: 11, life: 7, fade: 3}
+    - {model: zima_puch, tint: none, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [4, 0.4, 1.0], rise: 0.4, scale: [0.24, 0.44], start: 11, life: 9, fade: 7, rough: 0.5, lod: medium}
+    # 2: z wiru jeszcze przez chwilę patrzą jego oczy
+    - {model: zima_slepia, tint: none, od: 2, at: home, pos: [0, 0.8, 0], face: true, scale: [1.0, 1.35], ease: back, start: 5, life: 8, fade: 3}
+    # 3: trzy zniknięcia, trzy cięcia
+    - {model: zima_zadymka, tint: none, od: 3, at: target, pos: [-1.25, 1.0, 0], face: true, swing: 80, scale: [0.4, 1.2], start: 18, life: 7, fade: 4, hit: 1}
+    - {model: zima_pazury, tint: none, od: 3, at: target, pos: [0.1, 1.6, -0.6], rot: [0, 0, 20], face: true, scale: [[0.3, 0.8, 1], [1.3, 1.1, 1]], start: 21, life: 6, fade: 3, hit: 1}
+    - {model: zima_zadymka, tint: none, od: 3, at: target, pos: [1.25, 1.0, 0], face: true, swing: -80, scale: [0.4, 1.2], start: 23, life: 7, fade: 4, hit: 2}
+    - {model: zima_pazury_l, tint: none, od: 3, at: target, pos: [-0.1, 1.6, -0.6], rot: [0, 0, -20], face: true, scale: [[0.3, 0.8, 1], [1.3, 1.1, 1]], start: 26, life: 6, fade: 3, hit: 2}
+    - {model: zima_zadymka, tint: none, od: 3, at: target, pos: [0, 2.9, 0.9], face: true, swing: 80, scale: [0.4, 1.4], start: 28, life: 7, fade: 4, hit: 3}
+    - {model: zima_pazury, tint: none, od: 3, at: target, pos: [0, 1.4, -0.6], rot: [0, 0, -44], face: true, scale: [[0.4, 1.0, 1], [1.6, 1.4, 1]], start: 31, life: 7, fade: 3, hit: 3}
+    # 4: pazury zostają też w lodzie
+    - {model: zima_pazury_z, tint: none, od: 4, at: target, pos: [-0.35, 0.05, -0.2], rot: [30, 0, 0], scale: [0.8, 1.2], start: 21, life: 17, fade: 5, hit: 1}
+    - {model: zima_pazury_z, tint: none, od: 4, at: target, pos: [0.35, 0.07, -0.1], rot: [-60, 0, 0], scale: [0.8, 1.2], start: 26, life: 14, fade: 5, hit: 2}
+    - {model: ring, tint: main, od: 4, at: target, pos: [0, 0.1, 0], scale: [0.5, 1.8], start: 31, life: 8, fade: 5, hit: 3}
+    # 5: tropy świecą w śniegu i wybuchają po kolei
+    - {model: zima_trop, tint: none, od: 5, at: target, pos: [-0.22, 0.06, -2.1], rot: [180, 0, 0], scale: [0.2, 0.5], ease: back, start: 41, life: 3, fade: 0, hit: 4, repeat: {times: 2, step: [0, 0, 1.3], start: 4, scale: 1.25}}
+    - {model: zima_trop, tint: none, od: 5, at: target, pos: [0.26, 0.06, -1.45], rot: [180, 0, 0], scale: [0.2, 0.55], ease: back, start: 39, life: 7, fade: 0, hit: 4, repeat: {times: 2, step: [-0.26, 0, 1.45], start: 3, scale: 1.8}}
+    - {model: lod_krzak, tint: none, od: 5, at: target, pos: [-0.22, 0, -2.1], scale: [[0.2, 0.05, 0.2], [0.5, 0.55, 0.5]], ease: heave, start: 43, life: 11, fade: 0, hit: 4, repeat: {times: 2, step: [0, 0, 1.3], start: 4, scale: 1.2}}
+    - {model: lod_krzak, tint: none, od: 5, at: target, pos: [0.26, 0, -1.45], rot: [70, 0, 0], scale: [[0.2, 0.05, 0.2], [0.6, 0.65, 0.6]], ease: heave, start: 45, life: 11, fade: 0, hit: 4, repeat: {times: 2, step: [-0.26, 0, 1.45], start: 3, scale: 2.0}}
+    - {model: zima_plask, tint: none, od: 5, at: target, pos: [0, 0.8, -2.0], face: true, scale: [0.3, 0.9], start: 43, life: 5, fade: 3, hit: 4, repeat: {times: 4, step: [0, 0.15, 0.62], start: 2, scale: 1.2}, lod: medium}
+    # 6: zamieć zasłania wszystko, otwierają się ślepia, a potem krzyż pazurów
+    - {model: zima_zadymka, tint: none, od: 6, at: target, pos: [-1.3, 2.4, 0.5], face: true, rot: [0, 0, -65], swing: 130, scale: [0.4, 2.2], start: 53, life: 14, fade: 4, hit: 6}
+    - {model: zima_zadymka, tint: none, od: 6, at: target, pos: [1.3, 2.0, 0.5], face: true, rot: [0, 0, 65], swing: -130, scale: [0.4, 2.0], start: 54, life: 13, fade: 4, hit: 6}
+    - {model: zima_zadymka, tint: none, od: 6, at: target, pos: [0, 4.0, 0.6], face: true, rot: [0, 0, -60], swing: 120, scale: [0.4, 1.8], start: 55, life: 12, fade: 4, hit: 6}
+    - {model: zima_slepia, tint: none, od: 6, at: target, pos: [0, 2.7, 0.3], face: true, scale: [[1.6, 0.1, 1], [2.3, 2.3, 1]], ease: back, start: 54, life: 6, fade: 0, hit: 6}
+    - {model: zima_slepia, tint: none, od: 6, at: target, pos: [0, 2.7, 0.3], face: true, travel: -0.9, rise: -0.6, scale: [2.3, 2.9], ease: in, start: 60, life: 6, fade: 2, hit: 6}
+    - {model: zima_pazury, tint: none, od: 6, at: target, pos: [0.1, 1.9, -0.7], face: true, scale: [[0.4, 1.0, 1], [1.7, 1.7, 1]], start: 63, life: 4, fade: 1, hit: 6}
+    - {model: zima_krzyz, tint: none, od: 6, at: target, pos: [0, 2.0, -0.8], face: true, scale: [[1.3, 1.6, 1], [2.7, 2.6, 1]], start: 65, life: 9, fade: 3, hit: 6}
+    - {model: zima_pazury_z, tint: none, od: 6, at: target, pos: [0, 0.06, 0], scale: [1.4, 2.4], start: 65, life: 11, fade: 5, hit: 6}
+    - {model: ring, tint: main, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.6, 2.7], start: 65, life: 9, fade: 6, hit: 6}
+    - {model: zima_puch, tint: none, od: 6, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [7, 0.6, 1.8], rise: 0.6, scale: [0.4, 0.7], start: 65, life: 10, fade: 8, rough: 0.5, hit: 6, lod: medium}
+  struck:
+    - {model: wspolne_pazury, tint: main, at: origin, face: true, scale: [0.6, 1.3], life: 4, fade: 3}
+    - {model: lod_blysk, tint: none, at: origin, od: 2, face: true, scale: [0.4, 1.2], life: 3, fade: 2, lod: medium}
+  sounds:
+    - {play: kompan.kot_syk, t: 1, volume: 0.7, pitch: 0.9}
+    - {play: kompan.snieg_podmuch, t: 6, volume: 0.6, pitch: 1.3}
+    - {play: feral.pazury, t: 12, at: target}
+    - {play: feral.pazury, t: 22, od: 3, at: target, pitch: 1.15}
+    - {play: feral.pazury, t: 27, od: 3, at: target, pitch: 1.25}
+    - {play: feral.zamach, t: 32, od: 3, at: target}
+    - {play: hyora.kolec, t: 44, od: 5, at: target}
+    - {play: kompan.krysztal_peka, t: 49, od: 5, at: target, pitch: 0.9}
+    - {play: kompan.kot_syk, t: 56, od: 6, at: target, pitch: 0.6}
+    - {play: hyora.przeciecie, t: 66, od: 6, at: target, pitch: 0.85}
+  basic:
+    - {model: zima_zadymka, tint: none, at: path, face: true, swing: 80, scale: [0.3, 0.55], life: 4}
+    - {model: zima_pazury, tint: none, at: origin, face: true, scale: [0.35, 0.9], life: 5, fade: 3}
+51: # Żółw Wiecznej Zimy (mors)
+  # Gapowaty, ciężki i zawsze zadowolony. Rozpędza się, kładzie na brzuchu, a gdzie się zatrzyma, tego nie wie nikt, on też nie.
+  name: Ślizg na Brzuchu
+  look: {1: sunie na brzuchu i taranuje wroga, 3: wbija kły i z lodu wyskakują góry, 5: "podskakuje i robi wielkie bęc", 6: pcha na wrogów górę lodową z pingwinem}
+  color: 0x4FB4FF
+  second: 0xFFD25A
+  radius: 2.7
+  hits: [{t: 13, weight: 3}, {t: 27, weight: 2, od: 3}, {t: 43, weight: 3, od: 5}, {t: 61, weight: 5, od: 6}]
+  end: {1: 29, 3: 41, 5: 57, 6: 76}
+  pivot: 0.3
+  body:
+    # człapie na boki, skacze na brzuch i sunie, a na końcu kręci nim jak bączkiem
+    - {t: 3, fwd: -0.5, run: 1, roll: 10, lean: -4}
+    - {t: 6, fwd: -0.6, run: 1, roll: -10, tall: 0.9}
+    - {t: 9, way: 0.45, fwd: 0, up: 0.7, lean: -22, legs: 50, roll: 0, run: 0, tall: 1.08, head: -20, ease: out}
+    - {t: 11, way: 0.8, up: 0, lean: 3, legs: 84, tall: 0.72, head: -12, ease: in}
+    - {t: 13, way: 1, fwd: 0.3, yaw: 20, side: 0, ease: linear}
+    - {t: 19, fwd: 0.5, side: 0.9, yaw: 360, legs: 84, tall: 0.74, up: 0, lean: 3, ease: out}
+    - {t: 21, legs: 0, tall: 1.06, roll: 8, head: -14}
+    # staje na ogonie i wali kłami w lód
+    - {t: 22, od: 3, fwd: -0.5, side: 0, up: 0.3, lean: -50, legs: 34, roll: 0, head: -26, tall: 1.12}
+    - {t: 24, od: 3, fwd: -0.9, up: 0.4, lean: -56, head: -34}
+    - {t: 27, od: 3, fwd: -0.7, up: 0, lean: 24, legs: 0, head: 44, tall: 0.84, ease: in}
+    - {t: 31, od: 3, lean: 20, head: 38, tall: 0.9}
+    - {t: 34, od: 3, lean: 0, head: 0, tall: 1}
+    # bęc: skok, brzuch, i jeszcze dwa małe odbicia
+    - {t: 36, od: 5, tall: 0.6, up: 0, fwd: -0.2, legs: 0}
+    - {t: 39, od: 5, up: 2.3, tall: 1.28, legs: 60, head: -24, fwd: 0.3, ease: out}
+    - {t: 43, od: 5, up: 0, tall: 0.42, legs: 88, head: 0, ease: in}
+    - {t: 45, od: 5, up: 0.6, tall: 1.1, yaw: 360, ease: out}
+    - {t: 47, od: 5, up: 0, tall: 0.78, legs: 70, ease: in}
+    - {t: 50, od: 5, tall: 1, legs: 0}
+    # zapiera się i pcha górę lodową, a po zderzeniu siada z rozpędu
+    - {t: 47, od: 6, fwd: 0.3, side: 0, yaw: 0}
+    - {t: 53, od: 6, fwd: 1.2, side: -4.8, yaw: -90, lean: 6, head: 0, run: 0}
+    - {t: 55, od: 6, side: -4.9, yaw: 90, head: 24, run: 1, shake: 0}
+    - {t: 57, od: 6, side: -4.6, lean: 12, head: 28, shake: 0.4, run: 1}
+    - {t: 61, od: 6, side: -3.5, lean: 10, head: 30, shake: 0.2, ease: in}
+    - {t: 64, od: 6, side: -4.1, lean: -22, head: -20, shake: 0, run: 0, up: 0, ease: out}
+    - {t: 67, od: 6, side: -4.1, up: 0.4, lean: -8, head: -26}
+    - {t: 69, od: 6, up: 0, lean: 0, tall: 0.9, head: -10, ease: in}
+  fx:
+    # 1: śnieg ucieka mu spod brzucha, a wróg leci w powietrze
+    - {model: wspolne_grzbiet, tint: main, at: self, pos: [0, 0, 0.95], face: upright, scale: [[0.7, 0.3, 1], [1.7, 1.0, 1]], start: 9, life: 7, fade: 3}
+    - {model: wspolne_cios, tint: core, at: target, pos: [0, 1.3, -0.35], face: true, scale: [0.4, 1.3], start: 12, life: 5, fade: 3}
+    - {model: ring, tint: main, at: target, pos: [0, 0.1, 0], scale: [0.4, 1.35], start: 12, life: 8, fade: 5}
+    - {model: zima_puch, tint: none, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [6, 0.4, 1.1], rise: 0.7, scale: [0.22, 0.42], start: 12, life: 10, fade: 7, rough: 0.5, lod: medium}
+    # 2: zostawia tor jak bobslej, a potem widzi gwiazdki
+    - {model: zima_slizg, tint: none, od: 2, at: steps, every: 1, pos: [0, 0.05, 0], scale: [1.1, 1, 1.7], start: 10, life: 18, fade: 6}
+    - {model: gwiazda_mala, tint: none, od: 2, at: self, pos: [0, 1.25, 0.3], face: true, around: true, ring: [3, 0.45], spin: 400, scale: 0.3, start: 17, life: 9, fade: 3, lod: medium}
+    # 3: jego wielki pysk ze szronu wbija kły, a dookoła wyskakują góry lodowe
+    - {model: zima_kly, tint: none, od: 3, at: target, pos: [0, 4.4, -0.45], face: upright, rise: -4.4, scale: [0.6, 0.78], ease: in, start: 22, life: 5, fade: 0, hit: 1}
+    - {model: zima_kly, tint: none, od: 3, at: target, pos: [0, -0.15, -0.45], face: upright, scale: [[0.95, 0.62, 1], [0.78, 0.78, 1]], ease: back, start: 27, life: 9, fade: 3, hit: 1}
+    - {model: zima_gora, tint: none, od: 3, at: target, pos: [0, -1.8, 0], pivot: [0, -1.5, 0], ring: [3, 0.92, 0.92, 60], rise: 1.7, scale: 0.21, ease: heave, start: 26, life: 14, fade: 0, rough: 0.5, hit: 1}
+    - {model: cracks, tint: second, od: 3, at: target, pos: [0, 0.07, 0], scale: [0.6, 1.4], start: 26, life: 14, fade: 6, hit: 1}
+    # 4: przy każdej górze tryska woda
+    - {model: wspolne_plusk, tint: main, od: 4, at: target, pos: [0, 0, 0], face: upright, around: true, ring: [3, 0.92, 0.92, 60], scale: [[0.3, 0.2, 1], [0.7, 0.9, 1]], start: 26, life: 8, fade: 5, hit: 1}
+    - {model: ring, tint: main, od: 4, at: target, pos: [0, 0.12, 0], scale: [0.5, 1.8], start: 26, life: 8, fade: 5, hit: 1}
+    # 5: bęc: podłoga podskakuje razem z nim
+    - {model: ground, od: 5, at: target, pos: [0, -0.32, 0], ring: [8, 1.05], rise: 0.75, scale: 0.36, ease: heave, start: 42, life: 10, fade: 0, rough: 0.6, hit: 2}
+    - {model: ground, od: 5, at: target, pos: [0, -0.32, 0], ring: [5, 0.55], rise: 1.1, tumble: 30, scale: 0.3, ease: heave, start: 42, life: 11, fade: 0, rough: 0.6, hit: 2, lod: medium}
+    - {model: shock, tint: main, od: 5, at: target, pos: [0, 0.14, 0], scale: [0.5, 2.1], start: 42, life: 8, fade: 5, hit: 2}
+    - {model: zima_puch, tint: none, od: 5, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [8, 0.5, 1.7], rise: 0.5, scale: [0.3, 0.55], start: 42, life: 10, fade: 7, rough: 0.4, hit: 2}
+    # 6: wyrasta przed nim góra lodowa, na niej pingwin; góra wali się na wrogów, pingwin ląduje na nogach
+    - {model: zima_gora, tint: none, od: 6, at: self, pos: [1.9, -1.6, 0], pivot: [0, -1.5, 0], rot: [90, 0, 0], rise: 1.55, scale: [0.35, 0.56], ease: back, start: 53, life: 4, fade: 0}
+    - {model: zima_pingwin, tint: none, od: 6, at: self, pos: [1.95, -0.1, 0], rise: 1.56, scale: 0.55, ease: back, start: 53, life: 4, fade: 0}
+    - {model: zima_gora, tint: none, od: 6, at: self, pos: [1.9, -0.05, 0], pivot: [0, -1.5, 0], rot: [90, 0, 0], flap: [3, 4], scale: 0.56, start: 57, life: 3, fade: 0}
+    - {model: zima_pingwin, tint: none, od: 6, at: self, pos: [1.95, 1.46, 0], flap: [16, 4], scale: 0.55, start: 57, life: 3, fade: 0}
+    - {model: zima_gora, tint: none, od: 6, at: target, pos: [-0.92, -0.1, 0], pivot: [0, -1.5, 0], rot: [90, -4, 0], tumble: -66, travel: 0.42, heading: 90, scale: 0.46, ease: in, start: 60, life: 4, fade: 0, hit: 3}
+    - {model: zima_pingwin, tint: none, od: 6, at: target, pos: [-0.75, 3.2, 0], hop: 1.6, rise: -3.2, travel: -0.85, swing: 360, scale: 0.45, ease: linear, start: 60, life: 9, fade: 0, hit: 3}
+    - {model: zima_pingwin, tint: none, od: 6, at: target, pos: [-0.75, 0, -0.85], flap: [12, 6], scale: 0.45, start: 69, life: 7, fade: 2, hit: 3}
+    - {model: zima_gora, tint: none, od: 6, at: target, pos: [0, 0.3, 0.1], pivot: [0, -1.5, 0], ring: [5, 0.4, 1.5], hop: 1.8, tumble: 210, scale: [0.17, 0.12], ease: linear, start: 63, life: 11, fade: 0, rough: 0.5, hit: 3}
+    - {model: zima_puch, tint: none, od: 6, at: target, pos: [0, 0.8, 0], face: true, ring: [6, 0.3, 1.1], scale: [0.5, 0.95], start: 62, life: 10, fade: 7, rough: 0.5, hit: 3}
+    - {model: shock, tint: main, od: 6, at: target, pos: [0, 0.14, 0], scale: [0.6, 2.5], start: 62, life: 9, fade: 6, hit: 3}
+    - {model: cracks, tint: second, od: 6, at: target, pos: [0, 0.07, 0], scale: [0.9, 2.0], start: 62, life: 14, fade: 6, hit: 3}
+  struck:
+    - {model: wspolne_cios, tint: core, at: origin, face: true, scale: [0.5, 1.3], life: 4, fade: 3}
+    - {model: gwiazda_mala, tint: none, at: origin, od: 2, pos: [0, 1.0, 0], face: true, rise: 0.4, scale: [0.2, 0.45], life: 9, fade: 4, lod: medium}
+  sounds:
+    - {play: kompan.foka_ryk, t: 1, volume: 0.8, pitch: 0.85}
+    - {play: kompan.snieg_podmuch, t: 10, volume: 0.7, pitch: 0.9}
+    - {play: kompan.cios_piesc, t: 13, at: target, pitch: 0.7}
+    - {play: terron.kly, t: 26, od: 3, at: target}
+    - {play: kompan.foka_ryk, t: 37, od: 5, volume: 0.8, pitch: 1.1}
+    - {play: terron.trzesienie, t: 43, od: 5, at: target, pitch: 0.9}
+    - {play: terron.wyrwanie, t: 53, od: 6, at: target}
+    - {play: terron.kolos_w_dol, t: 61, od: 6, at: target}
+    - {play: kompan.kra_peka, t: 63, od: 6, at: target, pitch: 0.7}
+    - {play: kompan.maluch_radosc, t: 69, od: 6, at: target, volume: 0.6, pitch: 1.6}
+  basic:
+    - {model: zima_kra, tint: none, at: path, tumble: 160, scale: 0.24, life: 4}
+    - {model: zima_puch, tint: none, at: wake, every: 2, face: true, scale: [0.22, 0.1], life: 4, fade: 3, lod: medium}
+    - {model: zima_puch, tint: none, at: origin, face: true, scale: [0.3, 0.8], life: 5, fade: 4}
+52: # Pająk Wiecznej Zimy (kosarz)
+  # Cierpliwy artysta na długich, cienkich nogach. Nie walczy, tylko dzierga; wróg jest po prostu w miejscu, w którym ma stanąć koronka.
+  name: Lodowa Koronka
+  look: {1: owija wroga nicią ze szronu, 3: dzierga koronkę i oplata nią wrogów, 5: wiesza na niciach sople i zrzuca je na wrogów, 6: zrzuca na wrogów lodowy żyrandol}
+  color: 0x55B6FF
+  second: 0xFFCB4F
+  radius: 1.6
+  hits: [{t: 13, weight: 3}, {t: 27, weight: 2, od: 3}, {t: 42, weight: 3, od: 5}, {t: 60, weight: 5, od: 6}]
+  end: {1: 28, 3: 41, 5: 56, 6: 75}
+  pivot: 0.4
+  body:
+    # wspina się na palce, wypuszcza nić, przyciąga i zaciska
+    - {t: 3, way: 0.2, tall: 1.4, lean: -10, head: -10}
+    - {t: 6, way: 0.36, tall: 1.3, lean: 16, head: 12, ease: out}
+    - {t: 9, way: 0.36, tall: 1.2, lean: 8, shake: 0}
+    - {t: 13, way: 0.26, fwd: -0.3, lean: -28, tall: 0.94, shake: 0.4, ease: in}
+    - {t: 17, fwd: 0, lean: 0, tall: 1.1, shake: 0, head: 0, side: 0, yaw: 0}
+    # obchodzi wroga dookoła i dzierga
+    - {t: 19, od: 3, way: 1, fwd: 0, side: -0.8, yaw: -50, tall: 1.3, head: 16}
+    - {t: 21, od: 3, fwd: 1.6, side: -1.9, yaw: 0, ease: linear}
+    - {t: 23, od: 3, fwd: 3.3, side: 0, yaw: 90, ease: linear}
+    - {t: 25, od: 3, fwd: 1.6, side: 1.9, yaw: 180, ease: linear}
+    - {t: 27, od: 3, fwd: -0.2, side: 0.4, yaw: 300, tall: 0.8, head: 16}
+    - {t: 30, od: 3, fwd: -0.5, side: 0, yaw: 360, tall: 1.1, head: 0, lean: 0}
+    # unosi przednie nogi jak dyrygent, czeka i opuszcza je
+    - {t: 34, od: 5, fwd: -0.7, tall: 1.45, lean: -30, head: -16}
+    - {t: 38, od: 5, tall: 1.5, lean: -34, head: -20}
+    - {t: 42, od: 5, tall: 0.8, lean: 22, head: 14, ease: in}
+    - {t: 45, od: 5, tall: 1, lean: 0, head: 0}
+    # opuszcza żyrandol na nici, kołysze nim, przecina nić i kuca
+    - {t: 49, od: 6, tall: 1.5, lean: -36, head: -24, roll: 0}
+    - {t: 52, od: 6, roll: 9, tall: 1.5}
+    - {t: 55, od: 6, roll: -9, tall: 1.5, lean: -36, head: -24}
+    - {t: 57, od: 6, roll: 0, lean: 20, tall: 1.1, head: 10, fwd: -0.7, ease: in}
+    - {t: 60, od: 6, fwd: -1.0, tall: 0.55, lean: 6, head: 24, ease: out}
+    - {t: 65, od: 6, tall: 0.6}
+    - {t: 68, od: 6, fwd: -0.8, tall: 1.35, lean: -8, head: -12}
+  shots:
+    - {t: 5, end: 9, pos: [0, 0.7, 0.5], aim: [0, 1.3, -0.5], arc: 0.6}
+    - {t: 9, end: 16, from: target, pos: [0, 1.3, -0.4], aim: [0, 1.3, -0.4], arc: 0}
+  fx:
+    # 1: nić leci do wroga, trzy zwoje zaciskają się na nim
+    - {model: zima_nic, tint: none, at: cord, sized: false, ring: [4, 0], scale: [0.42, 0.42, 1], life: 12}
+    - {model: zima_zwoj, tint: none, at: target, pos: [0, 0.6, 0], rot: [0, 16, 0], spin: 100, scale: [2.0, 1.12], ease: in, start: 9, life: 4, fade: 0, repeat: {times: 3, step: [0, 0.75, 0], turn: 125}}
+    - {model: zima_zwoj, tint: none, at: target, pos: [0, 0.6, 0], rot: [100, 16, 0], spin: 30, scale: [[0.86, 1, 0.86], [1.02, 1, 1.02]], ease: back, start: 13, life: 9, fade: 4, repeat: {times: 3, step: [0, 0.75, 0], turn: 125}}
+    - {model: lod_blysk, tint: none, at: target, pos: [0, 1.4, -0.7], face: true, scale: [0.4, 1.7], start: 12, life: 4, fade: 3}
+    # 2: na nici skrzą się krople rosy
+    - {model: gwiazda_mala, tint: none, od: 2, at: target, pos: [0, 1.4, 0], face: true, around: true, ring: [5, 0.95], spin: 60, scale: [0.12, 0.4], start: 13, life: 8, fade: 5, rough: 0.8, lod: medium}
+    - {model: lod_szron, tint: none, od: 2, at: target, pos: [0, 0.06, 0], scale: [0.4, 1.0], start: 12, life: 10, fade: 5}
+    # 3: za wrogiem rośnie koronka, przechodzi przez niego i zaciska się
+    - {model: zima_koronka_s, tint: none, od: 3, at: target, pos: [0, 1.7, 0.75], face: true, rot: [0, 0, -40], swing: 50, scale: [0.2, 2.3], ease: linear, start: 17, life: 7, fade: 0, hit: 1}
+    - {model: zima_koronka_s, tint: none, od: 3, at: target, pos: [0, 1.7, 0.75], face: true, rot: [0, 0, 10], swing: 30, travel: -1.3, scale: [2.3, 1.3], ease: in, start: 24, life: 4, fade: 0, hit: 1}
+    - {model: zima_koronka_s, tint: none, od: 3, at: target, pos: [0, 1.7, -0.55], face: true, rot: [0, 0, 40], scale: [1.2, 1.5], ease: back, start: 28, life: 8, fade: 4, hit: 1}
+    - {model: lod_szklo, tint: none, od: 3, at: target, pos: [0, 1.5, -0.6], face: true, scale: [0.5, 2.1], start: 26, life: 5, fade: 4, hit: 1}
+    # 4: druga koronka zostaje na ziemi, trzecia unosi się i przechodzi przez wrogów
+    - {model: zima_koronka, tint: none, od: 4, at: target, pos: [0, 0.08, 0], spin: -90, scale: [0.4, 1.8], start: 20, life: 18, fade: 5, hit: 1}
+    - {model: zima_koronka, tint: none, od: 4, at: target, pos: [0, 0.2, 0], rise: 2.8, spin: 50, scale: [1.6, 1.05], start: 27, life: 10, fade: 5, hit: 1}
+    # 5: z nitek nad wrogami rosną sople i spadają
+    - {model: zima_koronka, tint: none, od: 5, at: target, pos: [0, 4.3, 0], rot: [0, 10, 0], spin: 30, scale: [0.3, 1.25], ease: back, start: 31, life: 8, fade: 2, hit: 2}
+    - {model: zima_sopelek, tint: none, od: 5, at: target, pos: [0, 4.3, 0], ring: [8, 0.95], scale: [[0.5, 0.05, 0.5], [0.7, 0.8, 0.7]], ease: linear, start: 32, life: 6, fade: 0, rough: 0.4, hit: 2}
+    - {model: zima_sopelek, tint: none, od: 5, at: target, pos: [0, 4.3, 0], ring: [8, 0.95], rise: -3.0, scale: 0.75, ease: in, start: 38, life: 4, fade: 0, rough: 0.4, hit: 2}
+    - {model: zima_sopelek, tint: none, od: 5, at: target, pos: [0, 1.3, 0], ring: [8, 0.95, 1.05], scale: [[0.85, 0.6, 0.85], [0.75, 0.75, 0.75]], ease: back, start: 42, life: 8, fade: 3, rough: 0.4, hit: 2}
+    - {model: ring, tint: main, od: 5, at: target, pos: [0, 0.12, 0], scale: [0.6, 2.2], start: 41, life: 8, fade: 5, hit: 2}
+    # 6: żyrandol zjeżdża na nici, kołysze się, nić pęka
+    - {model: zima_nic, tint: none, od: 6, at: target, pos: [0, 8.2, 0], rot: [0, 90, 0], scale: [0.36, 0.36, 2.0], start: 45, life: 11, fade: 0, hit: 3}
+    - {model: zima_zyrandol, tint: none, od: 6, at: target, pos: [0, 9.0, 0], pivot: [0, 1.5, 0], rise: -2.4, spin: 60, scale: [[0.8, 0.6, 0.8], [1.25, 0.95, 1.25]], ease: back, start: 45, life: 6, fade: 0, hit: 3}
+    - {model: zima_zyrandol, tint: none, od: 6, at: target, pos: [0, 6.6, 0], rot: [60, 0, 0], pivot: [0, 1.5, 0], flap: [8, 5], scale: [1.25, 0.95, 1.25], start: 51, life: 5, fade: 0, hit: 3}
+    - {model: lod_blysk, tint: none, od: 6, at: target, pos: [0, 6.7, 0], face: true, scale: [0.4, 1.8], start: 55, life: 4, fade: 3, hit: 3}
+    - {model: zima_zyrandol, tint: none, od: 6, at: target, pos: [0, 6.6, 0], rot: [60, 0, 5], pivot: [0, 1.5, 0], rise: -2.8, spin: 20, scale: [1.25, 0.95, 1.25], ease: in, start: 56, life: 4, fade: 0, hit: 3}
+    - {model: zima_zyrandol, tint: none, od: 6, at: target, pos: [0, 0.5, 0], rot: [80, 0, 5], pivot: [0, -0.5, 0], scale: [[1.35, 0.66, 1.35], [1.6, 0.3, 1.6]], start: 60, life: 7, fade: 2, hit: 3}
+    - {model: zima_sopelek, tint: none, od: 6, at: target, pos: [0, 1.4, 0], ring: [8, 0.5, 1.9], hop: 1.6, tumble: 240, scale: [0.7, 0.5], ease: linear, start: 60, life: 10, fade: 0, rough: 0.6, hit: 3}
+    - {model: swiatlo_blysk, tint: none, od: 6, at: target, pos: [0, 1.6, -0.4], face: true, scale: [0.6, 2.8], start: 59, life: 6, fade: 4, hit: 3}
+    - {model: lod_szklo, tint: none, od: 6, at: target, pos: [0, 1.4, -0.3], face: true, scale: [0.7, 2.9], start: 60, life: 7, fade: 5, hit: 3}
+    - {model: zima_koronka, tint: none, od: 6, at: target, pos: [0, 0.08, 0], spin: 40, scale: [0.8, 2.4], start: 59, life: 16, fade: 6, hit: 3}
+  struck:
+    - {model: lod_blysk, tint: none, at: origin, face: true, scale: [0.4, 1.2], life: 4, fade: 3}
+    - {model: zima_zwoj, tint: none, at: origin, od: 2, rot: [0, 20, 0], scale: [1.3, 0.7], life: 7, fade: 3, lod: medium}
+  sounds:
+    - {play: kompan.siec, t: 5, volume: 0.7, pitch: 1.2}
+    - {play: hyora.szron, t: 13, at: target, pitch: 1.1}
+    - {play: kompan.dzwoneczki, t: 19, od: 3, at: target, volume: 0.6}
+    - {play: kompan.krysztal_dzwiek, t: 27, od: 3, at: target, pitch: 1.2}
+    - {play: hyora.kolec, t: 42, od: 5, at: target}
+    - {play: kompan.lancuch, t: 46, od: 6, at: target, volume: 0.6, pitch: 1.3}
+    - {play: kompan.krysztal_dzwiek, t: 52, od: 6, at: target, volume: 0.8, pitch: 0.8}
+    - {play: umbra.nozyce, t: 56, od: 6, at: target, pitch: 1.3}
+    - {play: hyora.rozpad, t: 60, od: 6, at: target, pitch: 0.9}
+    - {play: kompan.krysztal_peka, t: 61, od: 6, at: target}
+  basic:
+    - {model: zima_zwoj, tint: none, at: path, rot: [0, 24, 0], spin: 120, scale: [0.3, 0.5], life: 4}
+    - {model: zima_zwoj, tint: none, at: origin, rot: [0, 18, 0], scale: [0.9, 0.55], life: 5, fade: 3}
+    - {model: lod_blysk, tint: none, at: origin, face: true, scale: [0.2, 0.6], life: 3, fade: 2, lod: medium}
+53: # Nietoperz Wiecznej Zimy (smoczek szronu)
+  # Zadziorne dziecko smoka, wiecznie zakatarzone. Chce ziać jak dorosły, a wychodzi mu „a... a... PSIK!”.
+  name: Szronowe Kichnięcie
+  look: {1: wciąga powietrze i kicha lodem, 2: "robi bańkę nosem, zanim kichnie", 3: dostaje czkawki i kicha jeszcze dwa razy, 5: zieje wreszcie prawdziwym lodem, 6: "kicha tak, że z lodu wyrasta smocza paszcza"}
+  color: 0x3FB8FF
+  second: 0x7CF6FF
+  radius: 2.6
+  hits: [{t: 15, weight: 3}, {t: 24, weight: 1, od: 3}, {t: 30, weight: 1, od: 3}, {t: 44, weight: 1, od: 5}, {t: 48, weight: 2, od: 5}, {t: 66, weight: 5, od: 6}]
+  end: {1: 29, 3: 41, 5: 57, 6: 76}
+  pivot: 0.4
+  body:
+    # a... a... PSIK!
+    - {t: 4, way: 0.3, up: 0.3, lean: -18, head: -20, tall: 1.08, wings: 24}
+    - {t: 7, lean: -10, head: -10, tall: 1.02, shake: 0}
+    - {t: 12, way: 0.4, lean: -34, head: -36, tall: 1.24, wings: 56, flap: 0.2, shake: 0.7}
+    - {t: 14, lean: -36, shake: 1}
+    - {t: 15, lean: 30, head: 34, tall: 0.76, wings: -30, shake: 0, fwd: 0, up: 0.3, ease: in}
+    - {t: 18, fwd: -0.9, up: 0.6, lean: -12, head: -8, tall: 1.04, wings: 10, flap: 1, turn: 0, ease: out}
+    - {t: 20, fwd: -0.8, turn: 24, head: 0, lean: 0}
+    # czkawka: raz w lewo, raz w prawo
+    - {t: 21, od: 3, turn: 0, lean: -20, head: -24, tall: 1.14, shake: 0.6, side: 0}
+    - {t: 24, od: 3, side: 0.6, up: 1.0, lean: 24, head: 28, tall: 0.82, yaw: -14, shake: 0, ease: in}
+    - {t: 27, od: 3, up: 0.4, lean: -20, head: -24, tall: 1.14, yaw: 0, shake: 0.6}
+    - {t: 30, od: 3, side: -0.6, up: 1.0, lean: 24, head: 28, tall: 0.82, yaw: 14, shake: 0, ease: in}
+    - {t: 33, od: 3, side: 0, up: 0.4, lean: 0, head: 0, tall: 1, yaw: 0, fwd: -0.8, wings: 10, flap: 1}
+    # prawdziwy, dumny oddech
+    - {t: 38, od: 5, fwd: -0.4, up: 0.8, lean: -30, head: -30, tall: 1.16, wings: 66, flap: 0}
+    - {t: 41, od: 5, lean: -32, wings: 70}
+    - {t: 43, od: 5, lean: 12, head: 12, tall: 1, wings: 20, turn: -14, shake: 0.25, ease: in}
+    - {t: 47, od: 5, turn: 14, fwd: -0.6, shake: 0.25, flap: 0}
+    - {t: 50, od: 5, turn: 0, fwd: -0.8, lean: 0, head: 0, shake: 0, wings: 0, flap: 0.8, up: 0.8, size: 1, tall: 1}
+    # największe kichnięcie świata: nadyma się jak balon, a potem leci do tyłu w koziołkach
+    - {t: 53, od: 6, fwd: -0.2, up: 0.6, lean: -22, head: -26, size: 1.12, tall: 1.1, shake: 0.4, wings: 40}
+    - {t: 56, od: 6, lean: -14, head: -14, size: 1.14, shake: 0.7, flap: 0.8}
+    - {t: 60, od: 6, lean: -42, head: -40, size: 1.36, tall: 1.16, shake: 1, wings: 80, flap: 0}
+    - {t: 61, od: 6, lean: 36, head: 38, size: 1, tall: 0.7, shake: 0, wings: -40, fwd: -0.2, up: 0.6, ease: in}
+    - {t: 65, od: 6, fwd: -1.9, up: 1.6, lean: -160, head: 0, tall: 1, ease: out}
+    - {t: 69, od: 6, fwd: -2.5, up: 0.7, lean: -340, wings: 0, turn: 0, flap: 0, ease: linear}
+    - {t: 71, od: 6, fwd: -2.5, up: 0.4, lean: -360, turn: 20, flap: 1}
+    - {t: 73, od: 6, turn: -20}
+  shots:
+    - {t: 13, end: 15, pos: [0, 0.6, 0.7], aim: [0, 1.3, -0.35], arc: 0}
+    - {t: 22, end: 24, od: 3, pos: [0, 0.6, 0.7], aim: [-0.3, 1.8, -0.3], arc: 0}
+    - {t: 28, end: 30, od: 3, pos: [0, 0.6, 0.7], aim: [0.3, 1.1, -0.3], arc: 0}
+    - {t: 60, end: 64, od: 6, pos: [0, 0.6, 0.7], aim: [0, 1.4, -0.4], arc: 0}
+  fx:
+    # 1: chmura lodu leci od nosa i zamarza na wrogu
+    - {model: zima_kichniecie, tint: none, at: path, nth: 1, face: true, scale: [0.6, 1.8], life: 2}
+    - {model: zima_kichniecie, tint: none, at: target, pos: [0, 1.4, -0.4], face: true, scale: [[0.4, 0.4, 1], [1.0, 1.0, 1]], ease: back, start: 14, life: 8, fade: 4, hit: 0}
+    - {model: lod_odlamek, tint: none, at: target, pos: [0, 1.4, -0.3], rot: [0, 90, 0], ring: [6, 0.2, 1.05], tumble: 200, scale: 0.34, start: 15, life: 8, fade: 0, rough: 0.5, hit: 0, lod: medium}
+    - {model: lod_szron, tint: none, at: target, pos: [0, 0.06, 0], scale: [0.3, 0.8], start: 14, life: 12, fade: 5, hit: 0}
+    # 2: bańka z nosa rośnie, drży i pęka
+    - {model: zima_babel, tint: none, od: 2, at: self, pos: [0.05, 0.62, 0.8], face: true, scale: [0.05, 0.62], ease: linear, start: 2, life: 11, fade: 0}
+    - {model: ring, tint: second, od: 2, at: self, pos: [0.05, 0.6, 0.8], face: true, scale: [0.5, 1.1], start: 13, life: 4, fade: 3}
+    # 3: dwa małe kichnięcia
+    - {model: zima_kichniecie, tint: none, od: 3, at: path, nth: 2, face: true, scale: [0.4, 1.2], life: 2}
+    - {model: zima_kichniecie, tint: none, od: 3, at: path, nth: 3, face: true, scale: [0.4, 1.2], life: 2}
+    - {model: zima_kichniecie, tint: none, od: 3, at: target, pos: [-0.3, 1.8, -0.4], face: true, rot: [0, 0, 16], scale: [0.3, 0.72], ease: back, start: 23, life: 7, fade: 3, hit: 1}
+    - {model: zima_kichniecie, tint: none, od: 3, at: target, pos: [0.3, 1.1, -0.4], face: true, rot: [0, 0, -16], scale: [0.3, 0.8], ease: back, start: 29, life: 7, fade: 3, hit: 2}
+    # 4: po każdym kichnięciu zostaje lodowy krzak
+    - {model: lod_krzak, tint: none, od: 4, at: target, pos: [-0.45, 0, -0.1], scale: [[0.15, 0.03, 0.15], [0.34, 0.42, 0.34]], ease: heave, start: 23, life: 13, fade: 0, hit: 1}
+    - {model: lod_krzak, tint: none, od: 4, at: target, pos: [0.45, 0, -0.1], rot: [80, 0, 0], scale: [[0.15, 0.03, 0.15], [0.4, 0.5, 0.4]], ease: heave, start: 29, life: 13, fade: 0, hit: 2}
+    # 5: lodowy oddech
+    - {model: zima_dech, tint: none, od: 5, at: beam, ring: [3, 0], pos: [0, 0.6, 0.75], aim: [0, 1.3, -0.2], scale: [[0.5, 0.5, 1], [1.15, 1.15, 1]], start: 42, life: 9, fade: 2}
+    - {model: zima_kichniecie, tint: none, od: 5, at: target, pos: [0, 1.4, -0.4], face: true, swing: 30, scale: [0.6, 1.25], start: 43, life: 10, fade: 4, hit: 3}
+    - {model: lod_szklo, tint: none, od: 5, at: target, pos: [0, 1.4, -0.5], face: true, scale: [0.5, 1.7], start: 43, life: 5, fade: 3, hit: 3, repeat: {times: 2, start: 4, hit: 1, scale: 1.2}}
+    - {model: lod_szron, tint: none, od: 5, at: target, pos: [0, 0.07, 0], rot: [25, 0, 0], scale: [0.5, 1.5], start: 43, life: 14, fade: 5, hit: 3}
+    # 6: z kichnięcia rośnie paszcza, otwiera się, kłapie i zamarza
+    - {model: zima_babel, tint: none, od: 6, at: self, pos: [0.05, 0.62, 0.8], face: true, scale: [0.05, 0.8], ease: linear, start: 50, life: 10, fade: 0}
+    - {model: zima_kichniecie, tint: none, od: 6, at: path, nth: 4, face: true, scale: [0.8, 2.0], life: 4}
+    - {model: zima_paszcza_g, tint: none, od: 6, at: target, pos: [0, 1.4, 2.0], pivot: [0, 0, 0.81], rot: [180, 6, 0], tumble: 36, travel: -0.8, scale: [0.2, 0.86], start: 60, life: 4, fade: 0, hit: 5}
+    - {model: zima_paszcza_d, tint: none, od: 6, at: target, pos: [0, 1.4, 2.0], pivot: [0, 0, 0.81], rot: [180, -6, 0], tumble: -32, travel: -0.8, scale: [0.2, 0.86], start: 60, life: 4, fade: 0, hit: 5}
+    - {model: zima_paszcza_g, tint: none, od: 6, at: target, pos: [0, 1.4, 1.2], pivot: [0, 0, 0.81], rot: [180, 42, 0], tumble: -38, travel: -0.28, scale: 0.86, ease: in, start: 64, life: 2, fade: 0, hit: 5}
+    - {model: zima_paszcza_d, tint: none, od: 6, at: target, pos: [0, 1.4, 1.2], pivot: [0, 0, 0.81], rot: [180, -38, 0], tumble: 38, travel: -0.28, scale: 0.86, ease: in, start: 64, life: 2, fade: 0, hit: 5}
+    - {model: zima_paszcza_g, tint: none, od: 6, at: target, pos: [0, 1.4, 0.92], pivot: [0, 0, 0.81], rot: [180, 4, 0], scale: [[0.96, 0.7, 0.92], [0.86, 0.86, 0.86]], ease: back, start: 66, life: 9, fade: 3, hit: 5}
+    - {model: zima_paszcza_d, tint: none, od: 6, at: target, pos: [0, 1.4, 0.92], pivot: [0, 0, 0.81], rot: [180, 0, 0], scale: [[0.96, 0.7, 0.92], [0.86, 0.86, 0.86]], ease: back, start: 66, life: 9, fade: 3, hit: 5}
+    - {model: lod_szklo, tint: none, od: 6, at: target, pos: [0, 1.5, -0.4], face: true, scale: [0.6, 2.4], start: 65, life: 6, fade: 4, hit: 5}
+    - {model: ring, tint: main, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.5, 2.3], start: 65, life: 9, fade: 6, hit: 5}
+    - {model: lod_krzak, tint: none, od: 6, at: target, pos: [0, 0, 0], ring: [5, 1.0], scale: [[0.15, 0.03, 0.15], [0.4, 0.45, 0.4]], ease: heave, start: 66, life: 10, fade: 0, rough: 0.5, hit: 5, lod: medium}
+  struck:
+    - {model: zima_kichniecie, tint: none, at: origin, face: true, scale: [0.4, 1.1], life: 5, fade: 3}
+    - {model: lod_blysk, tint: none, at: origin, od: 2, face: true, scale: [0.4, 1.3], life: 3, fade: 2, lod: medium}
+  sounds:
+    - {play: feral.wdech, t: 5, volume: 0.6, pitch: 1.5}
+    - {play: kompan.smok_kichniecie, t: 14, pitch: 1.2}
+    - {play: hyora.szron, t: 16, at: target}
+    - {play: kompan.smok_kichniecie, t: 23, od: 3, volume: 0.7, pitch: 1.6}
+    - {play: kompan.smok_kichniecie, t: 29, od: 3, volume: 0.7, pitch: 1.75}
+    - {play: draven.zianie, t: 42, od: 5, pitch: 1.35}
+    - {play: hyora.fala, t: 46, od: 5, at: target}
+    - {play: feral.wdech, t: 53, od: 6, volume: 0.8, pitch: 1.1}
+    - {play: kompan.smok_kichniecie, t: 60, od: 6, pitch: 0.75}
+    - {play: draven.klapniecie, t: 66, od: 6, at: target}
+    - {play: hyora.bryla, t: 67, od: 6, at: target, volume: 0.8}
+  basic:
+    - {model: zima_kichniecie, tint: none, at: path, face: true, scale: [0.2, 0.5], life: 4}
+    - {model: zima_puch, tint: none, at: wake, every: 2, face: true, scale: [0.16, 0.08], life: 4, fade: 3, lod: medium}
+    - {model: zima_kichniecie, tint: none, at: origin, face: true, scale: [0.3, 0.7], life: 4, fade: 3}
+54: # Golem Wiecznej Zimy (yeti lodowcowe)
+  # Dziki krzykacz: najpierw bije, potem myśli. Pierwszy cios spada szybciej niż u kogokolwiek w tej krainie.
+  name: Tupot Yeti
+  look: {1: wpada z krzykiem i wali pięściami w ziemię, 3: ciska wielką kulą śniegu, 5: bije się w pierś i z góry lecą sople, 6: wyrywa kawał lodowca i wali nim jak maczugą}
+  color: 0x3E8BE8
+  second: 0x9BE4FF
+  radius: 3.6
+  hits: [{t: 10, weight: 3}, {t: 27, weight: 3, od: 3}, {t: 42, weight: 1, od: 5}, {t: 46, weight: 1, od: 5}, {t: 50, weight: 1, od: 5}, {t: 66, weight: 5, od: 6}]
+  end: {1: 26, 3: 40, 5: 59, 6: 76}
+  pivot: 0.13
+  body:
+    # wpada, wali obiema pięściami i jeszcze tupie ze złości
+    - {t: 3, way: 0.4, run: 1, arms: 120, open: 34, lean: 18, head: -16}
+    - {t: 7, way: 1, run: 0, up: 0.6, arms: 178, open: 8, lean: -24, tall: 1.16, ease: out}
+    - {t: 10, up: 0, arms: 34, open: 0, lean: 44, tall: 0.74, head: 12, roll: 0, ease: in}
+    - {t: 13, lean: 6, arms: 70, tall: 1.04, roll: 12, up: 0.2, head: -14}
+    - {t: 15, roll: -12, up: 0, arms: 100, open: 30, fwd: 0, ease: in}
+    - {t: 17, do: 2, roll: 12, up: 0.2}
+    - {t: 19, do: 2, roll: 0, up: 0, arms: 60, ease: in}
+    # odskakuje, zgarnia śnieg, unosi kulę nad głowę i rzuca
+    - {t: 17, od: 3, fwd: -1.4, up: 0.3, roll: 0, arms: 30, open: 40, lean: 46, tall: 0.84, head: 10, shake: 0}
+    - {t: 19, od: 3, fwd: -1.7, up: 0, lean: 48, open: 10, shake: 0.4}
+    - {t: 22, od: 3, arms: 176, lean: -20, tall: 1.12, open: 14, head: -14, shake: 0, ease: out}
+    - {t: 24, od: 3, arms: 192, lean: -26, fwd: -1.9}
+    - {t: 26, od: 3, arms: 46, lean: 34, tall: 0.9, fwd: -1.2, head: 6, ease: in}
+    - {t: 30, od: 3, arms: 20, lean: 6, tall: 1, open: 0, head: 0}
+    # bije się w pierś na zmianę, aż trzęsie się sufit
+    - {t: 34, od: 5, arms: 96, open: -24, lean: -16, head: -26, tall: 1.1, shake: 0}
+    - {t: 36, od: 5, arm: 104, arm2: 30, shake: 0.3}
+    - {t: 38, od: 5, arm: 30, arm2: 104}
+    - {t: 40, od: 5, arm: 104, arm2: 30}
+    - {t: 42, od: 5, arm: 30, arm2: 104}
+    - {t: 44, od: 5, arm: 104, arm2: 30}
+    - {t: 46, od: 5, arm: 30, arm2: 104}
+    - {t: 48, od: 5, arm: 104, arm2: 30, lean: -20, head: -30, shake: 0.4, open: -24, tall: 1.1}
+    - {t: 51, od: 5, arm: 60, arm2: 60, open: 0, lean: 0, head: 0, tall: 1, shake: 0}
+    # wyrywa kawał lodowca, bierze zamach zza głowy i wali
+    - {t: 53, od: 6, arms: 26, lean: 48, tall: 0.82, fwd: -1.3, shake: 0.6}
+    - {t: 57, od: 6, arms: 30, lean: 44, tall: 0.86, shake: 1}
+    - {t: 60, od: 6, arms: 178, lean: -14, tall: 1.18, shake: 0, head: -20, ease: out}
+    - {t: 62, od: 6, arms: 196, lean: -32, fwd: -1.9}
+    - {t: 66, od: 6, arms: 52, lean: 44, tall: 0.74, fwd: -1.35, head: 14, ease: in}
+    - {t: 69, od: 6, arms: 48, lean: 40, tall: 0.8}
+  shots:
+    - {t: 24, end: 27, od: 3, pos: [0, 1.5, 0.2], aim: [0, 1.4, -0.15], arc: 0.7}
+  fx:
+    # 1: lód pęka pod pięściami, a wokół strzelają kolce
+    - {model: zima_pekniecia, tint: none, at: target, pos: [0, 0.05, 0], scale: [0.3, 0.92], start: 9, life: 16, fade: 6}
+    - {model: lod_kolec, tint: none, at: target, pos: [0, -0.1, 0], rot: [0, -26, 0], scale: [[0.15, 0.02, 0.15], [0.22, 0.34, 0.22]], ease: heave, start: 9, life: 13, fade: 0, repeat: {times: 6, turn: 60, scale: 0.97}}
+    - {model: wspolne_plusk, tint: core, at: target, pos: [0, 0, -0.1], face: upright, scale: [[0.3, 0.15, 1], [0.95, 0.75, 1]], start: 9, life: 7, fade: 4}
+    - {model: ring, tint: main, at: target, pos: [0, 0.1, 0], scale: [0.3, 1.25], start: 9, life: 8, fade: 5}
+    - {model: zima_puch, tint: none, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [6, 0.3, 1.0], rise: 0.5, scale: [0.18, 0.34], start: 9, life: 10, fade: 7, rough: 0.5, lod: medium}
+    # 2: zostawia ślady wielkie jak drzwi
+    - {model: zima_stopa, tint: none, od: 2, at: steps, every: 3, pos: [0.14, 0.04, 0], rot: [6, 0, 0], scale: [0.55, 1, 0.75], start: 1, life: 20, fade: 7}
+    - {model: wspolne_glos, tint: main, od: 2, at: self, pos: [0, 0.9, 0.4], travel: 1.2, scale: [0.6, 1.8], start: 1, life: 6, fade: 3, repeat: {times: 2, start: 2}, lod: medium}
+    # 3: kula śniegu ze wszystkim, co w nim leżało
+    - {model: zima_kulisko, tint: none, od: 3, at: self, pos: [0, 0.35, 0.75], face: true, swing: 40, rise: 1.25, travel: -0.6, scale: [0.25, 1.15], ease: smooth, start: 17, life: 7, fade: 0}
+    - {model: zima_kulisko, tint: none, od: 3, at: path, nth: 1, face: true, rot: [0, 0, 40], swing: -70, scale: [1.2, 1.6], life: 3}
+    - {model: zima_plask, tint: none, od: 3, at: target, pos: [0, 1.4, -0.2], face: true, scale: [0.4, 1.05], start: 26, life: 8, fade: 4, hit: 1}
+    - {model: zima_puch, tint: none, od: 3, at: target, pos: [0, 1.0, 0], face: true, ring: [6, 0.2, 0.7], scale: [0.25, 0.45], start: 26, life: 10, fade: 7, rough: 0.5, hit: 1}
+    # 4: kula pęka na bryły, a ziemia razem z nią
+    - {model: zima_kulisko, tint: none, od: 4, at: target, pos: [0, 1.2, 0], face: true, around: true, ring: [5, 0.15, 0.85], hop: 2.0, swing: 80, scale: [0.3, 0.2], ease: linear, start: 27, life: 11, fade: 2, rough: 0.6, hit: 1}
+    - {model: zima_pekniecia, tint: none, od: 4, at: target, pos: [0, 0.07, 0], rot: [40, 0, 0], scale: [0.4, 1.1], start: 26, life: 14, fade: 6, hit: 1}
+    # 5: od bicia w pierś drży powietrze i spadają kiście sopli
+    - {model: wspolne_glos, tint: main, od: 5, at: self, pos: [0, 0.8, 0.4], travel: 1.4, scale: [0.6, 2.0], start: 35, life: 6, fade: 3, repeat: {times: 4, start: 4}}
+    - {model: zima_kiscie, tint: none, od: 5, at: target, pos: [-0.42, 6.2, 0.05], rise: -4.6, scale: 0.42, ease: in, start: 37, life: 5, fade: 0, hit: 2, repeat: {times: 3, step: [0.42, 0, -0.06], turn: 0, start: 4, hit: 1, scale: 1.1}}
+    - {model: zima_kiscie, tint: none, od: 5, at: target, pos: [-0.42, 1.4, 0.05], rot: [0, 0, 8], scale: [[0.52, 0.32, 0.52], [0.42, 0.42, 0.42]], ease: back, start: 42, life: 9, fade: 3, hit: 2, repeat: {times: 3, step: [0.42, 0, -0.06], start: 4, hit: 1, scale: 1.1}}
+    - {model: zima_plask, tint: none, od: 5, at: target, pos: [-0.42, 0.8, -0.1], face: true, scale: [0.2, 0.55], start: 41, life: 6, fade: 4, hit: 2, repeat: {times: 3, step: [0.42, 0, -0.06], start: 4, hit: 1, scale: 1.15}}
+    # 6: maczuga z lodowca
+    - {model: zima_maczuga, tint: none, od: 6, at: self, pos: [0, -2.0, 0.8], pivot: [0, -1.25, 0], rise: 1.9, scale: 0.62, ease: smooth, start: 52, life: 6, fade: 0}
+    - {model: zima_pekniecia, tint: none, od: 6, at: self, pos: [0, 0.03, 0.8], scale: [0.4, 1.2], start: 51, life: 9, fade: 4}
+    - {model: zima_maczuga, tint: none, od: 6, at: self, pos: [0, -0.1, 0.8], pivot: [0, -1.25, 0], rise: 0.9, travel: -0.95, tumble: 44, scale: 0.62, start: 58, life: 4, fade: 0}
+    - {model: zima_maczuga, tint: none, od: 6, at: self, pos: [0, 0.8, -0.15], pivot: [0, -1.25, 0], rot: [0, 44, 0], tumble: -138, rise: -0.42, travel: 0.55, scale: 0.62, ease: in, start: 62, life: 4, fade: 0}
+    - {model: zima_maczuga, tint: none, od: 6, at: self, pos: [0, 0.38, 0.4], pivot: [0, -1.25, 0], rot: [0, -94, 0], scale: [[0.74, 0.62, 0.5], [0.62, 0.62, 0.62]], ease: back, start: 66, life: 7, fade: 2}
+    - {model: zima_pekniecia, tint: none, od: 6, at: target, pos: [0, 0.09, 0], scale: [0.6, 1.7], start: 65, life: 11, fade: 5, hit: 5}
+    - {model: lod_kolec, tint: none, od: 6, at: target, pos: [0, -0.1, 0], rot: [15, -30, 0], ring: [1, 0], scale: [[0.2, 0.02, 0.2], [0.34, 0.6, 0.34]], ease: heave, start: 65, life: 11, fade: 0, hit: 5, repeat: {times: 7, turn: 51.4, scale: 0.98}}
+    - {model: wspolne_plusk, tint: core, od: 6, at: target, pos: [0, 0, -0.1], face: upright, scale: [[0.6, 0.3, 1], [1.7, 1.2, 1]], start: 65, life: 8, fade: 5, hit: 5}
+    - {model: zima_puch, tint: none, od: 6, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [8, 0.5, 1.4], rise: 0.6, scale: [0.3, 0.55], start: 65, life: 11, fade: 8, rough: 0.5, hit: 5, lod: medium}
+    - {model: ring, tint: main, od: 6, at: target, pos: [0, 0.13, 0], scale: [0.5, 2.1], start: 65, life: 9, fade: 6, hit: 5}
+  struck:
+    - {model: wspolne_cios, tint: core, at: origin, face: true, scale: [0.6, 1.5], life: 4, fade: 3}
+    - {model: lod_odlamek, tint: none, at: origin, od: 2, ring: [3, 0.1, 0.8], hop: 0.6, tumble: 160, scale: 0.3, life: 7, fade: 0, rough: 0.5, lod: high}
+  sounds:
+    - {play: kompan.golem_ryk, t: 1, volume: 0.9, pitch: 1.2}
+    - {play: terron.uderzenie, t: 10, at: target}
+    - {play: kompan.kra_peka, t: 11, at: target, volume: 0.7}
+    - {play: terron.unos, t: 18, od: 3, volume: 0.8}
+    - {play: kompan.sniezka, t: 27, od: 3, at: target, pitch: 0.6}
+    - {play: kompan.beben, t: 36, od: 5, pitch: 1.1}
+    - {play: kompan.krysztal_peka, t: 42, od: 5, at: target, pitch: 0.8}
+    - {play: kompan.krysztal_peka, t: 47, od: 5, at: target, pitch: 0.7}
+    - {play: terron.wyrwanie, t: 55, od: 6}
+    - {play: feral.ryk, t: 60, od: 6, volume: 0.9, pitch: 0.8}
+    - {play: terron.trzesienie_final, t: 66, od: 6, at: target}
+  basic:
+    - {model: zima_kulisko, tint: none, at: path, face: true, swing: 60, scale: 0.36, life: 4}
+    - {model: zima_puch, tint: none, at: wake, every: 2, face: true, scale: [0.2, 0.08], life: 4, fade: 3, lod: medium}
+    - {model: zima_plask, tint: none, at: origin, face: true, scale: [0.25, 0.7], life: 4, fade: 2}
+55: # Ronin Wiecznej Zimy
+  # Stary wojownik z blizną. Stoi jak skała i czeka; rusza się tylko raz, a cięcie widać dopiero wtedy, gdy on już stoi za wrogiem.
+  name: Cięcie Zamieci
+  look: {1: czeka bez ruchu i tnie jednym susem, 3: zawraca i wiruje w śnieżycy, 5: wbija miecz i lód pęka aż do wrogów, 6: zabiela cały świat i przecina go jedną linią}
+  color: 0x2F7BE0
+  second: 0xBFE9FF
+  radius: 2.4
+  hits: [{t: 14, weight: 3}, {t: 27, weight: 2, od: 3}, {t: 43, weight: 3, od: 5}, {t: 62, weight: 5, od: 6}]
+  end: {1: 28, 3: 41, 5: 58, 6: 76}
+  pivot: 0.13
+  body:
+    # niska osłona, miecz przy biodrze, zupełny bezruch; potem jeden sus na wylot
+    - {t: 5, way: 0.35, yaw: 46, lean: 15, tall: 0.9, arm: -44, arm2: 32, head: -8}
+    - {t: 10, way: 0.35, yaw: 50, lean: 17, tall: 0.88, arm: -48, arm2: 34, head: -8, fwd: 0}
+    - {t: 12, do: 2, way: 1, fwd: 3.7, yaw: -52, lean: 24, tall: 0.94, arm: 96, arm2: -34, ease: in}
+    - {t: 12, od: 3, way: 1, fwd: 2.9, yaw: -52, lean: 24, tall: 0.94, arm: 96, arm2: -34, ease: in}
+    - {t: 18, yaw: -52, lean: 8, tall: 1, arm: 100, arm2: -20, head: 6}
+    # ▲1 i ▲2: chowa miecz, nie oglądając się
+    - {t: 23, do: 2, yaw: 0, lean: 0, arm: -30, arm2: 20, head: 10}
+    # zawraca i przechodzi przez wroga w obrotach
+    - {t: 21, od: 3, fwd: 3.1, yaw: -180, lean: 12, tall: 0.86, arm: 150, arm2: -30, up: 0, open: 0}
+    - {t: 24, od: 3, fwd: 1.6, yaw: -420, lean: 4, tall: 1, arm: 94, arm2: 94, open: 62, up: 0.35, ease: linear}
+    - {t: 28, od: 3, fwd: -0.4, yaw: -720, up: 0.1, ease: linear}
+    - {t: 31, od: 3, fwd: -0.8, up: 0, lean: 14, tall: 0.86, arm: 60, arm2: 20, open: 20}
+    # skok w górę i miecz w lód; opiera się na nim całym ciężarem
+    - {t: 35, od: 5, fwd: -1.6, up: 0.9, lean: -16, tall: 1.1, arms: 178, open: 0, ease: out}
+    - {t: 38, od: 5, fwd: -1.4, up: 0, lean: 34, tall: 0.76, arms: 36, head: 14, ease: in}
+    - {t: 45, od: 5, lean: 30, tall: 0.78, arms: 34, head: 10}
+    - {t: 49, od: 5, lean: 0, tall: 1, arms: 14, head: 0, fwd: -1.4, yaw: -720}
+    # ta sama osłona co na początku, a potem drugi sus, już w bieli
+    - {t: 52, od: 6, fwd: -2.0, yaw: -674, lean: 15, tall: 0.9, arm: -44, arm2: 32, head: -8}
+    - {t: 59, od: 6, fwd: -2.0, yaw: -670, lean: 17, tall: 0.88, arm: -48, arm2: 34, head: -8}
+    - {t: 61, od: 6, fwd: 2.9, yaw: -772, lean: 24, tall: 0.94, arm: 96, arm2: -34, ease: in}
+    - {t: 68, od: 6, yaw: -772, lean: 6, tall: 1, arm: 100, arm2: -20, head: 6}
+    - {t: 72, od: 6, yaw: -720, lean: 0, arm: -30, arm2: 20, head: 10}
+  fx:
+    # 1: smuga susa, a cięcie otwiera się dopiero po chwili
+    - {model: wspolne_ped, tint: second, at: trail, every: 1, pos: [0, 0.45, 0], scale: [1.5, 1.2], start: 10, life: 7, fade: 5}
+    - {model: zima_puch, tint: none, at: home, pos: [0, 0.2, 1.2], face: true, around: true, ring: [4, 0.2, 0.9], scale: [0.4, 0.8], start: 11, life: 9, fade: 7, rough: 0.5, lod: medium}
+    - {model: zima_ciecie, tint: none, at: target, pos: [0, 1.5, -0.6], rot: [0, 0, -14], face: true, scale: [[0.15, 0.25, 1], [1.45, 0.95, 1]], ease: out, start: 13, life: 8, fade: 3}
+    - {model: zima_puch, tint: none, at: target, pos: [0, 0.5, 0], face: true, ring: [5, 0.4, 1.1], rise: 0.4, scale: [0.16, 0.32], start: 14, life: 9, fade: 7, rough: 0.5, lod: medium}
+    # 2: błysk na klindze, zanim ruszy, i drugie, cieńsze cięcie
+    - {model: lod_blysk, tint: none, od: 2, at: self, pos: [-0.3, 0.42, -0.1], face: true, swing: 60, scale: [0.2, 0.9], ease: back, start: 6, life: 5, fade: 2}
+    - {model: zima_ciecie, tint: none, od: 2, at: target, pos: [0, 1.5, -0.62], rot: [0, 0, 30], face: true, scale: [[0.1, 0.12, 1], [1.2, 0.4, 1]], ease: out, start: 15, life: 6, fade: 3, hit: 0}
+    # 3: wir śniegu dookoła wroga i ostrza obracające się razem z mieczem
+    - {model: wspolne_lejek, tint: main, od: 3, at: target, pos: [0, 0, 0.5], face: upright, scale: [[0.7, 0.2, 1], [1.7, 1.5, 1]], start: 20, life: 13, fade: 5, hit: 1}
+    - {model: wspolne_lejek, tint: core, od: 3, at: target, pos: [0, 0, -0.55], face: upright, scale: [[1.5, 0.15, 1], [1.1, 1.05, 1]], start: 22, life: 10, fade: 5, hit: 1}
+    - {model: zima_obrot, tint: none, od: 3, at: target, pos: [0, 1.2, 0], rot: [0, 24, 0], spin: -330, scale: [0.7, 1.5], start: 22, life: 10, fade: 4, hit: 1}
+    - {model: zima_ciecie, tint: none, od: 3, at: target, pos: [0, 1.0, -0.6], rot: [0, 0, 10], face: true, scale: [[0.3, 0.3, 1], [1.5, 0.8, 1]], ease: out, start: 26, life: 7, fade: 3, hit: 1}
+    # 4: drugi pierścień w przeciwną stronę i odłamki lodu
+    - {model: zima_obrot, tint: none, od: 4, at: target, pos: [0, 2.5, 0], rot: [150, 26, 0], spin: 330, scale: [0.4, 1.2], start: 23, life: 9, fade: 4, hit: 1}
+    - {model: lod_odlamek, tint: none, od: 4, at: target, pos: [0, 1.0, 0], ring: [6, 0.4, 1.5], hop: 1.2, tumble: 200, scale: 0.28, start: 26, life: 11, fade: 0, rough: 0.5, hit: 1}
+    # 5: pęknięcie biegnie od miecza, a za nim wstają ostrza
+    - {model: zima_szczelina, tint: none, od: 5, at: trace, nth: 1, every: 1, pos: [0, 0.05, 0], scale: [0.8, 1, 0.9], life: 17, fade: 5}
+    - {model: zima_ostrze, tint: none, od: 5, at: trace, nth: 1, every: 1, pos: [0, 0, 0], rot: [0, -14, 0], scale: [[0.3, 0.05, 0.3], [0.62, 0.6, 0.62]], ease: heave, life: 12, fade: 0}
+    - {model: zima_plask, tint: none, od: 5, at: self, pos: [0, 0.12, 0.55], face: true, scale: [0.3, 0.9], start: 37, life: 6, fade: 4}
+    - {model: zima_ostrze, tint: none, od: 5, at: target, pos: [0, 0, 0], rot: [30, -20, 0], ring: [5, 0.62], scale: [[0.4, 0.05, 0.4], [0.75, 0.72, 0.75]], ease: heave, start: 42, life: 12, fade: 0, hit: 2}
+    - {model: zima_ostrze, tint: none, od: 5, at: target, pos: [0, 0, 0.3], scale: [[0.6, 0.05, 0.6], [1.25, 1.3, 1.25]], ease: heave, start: 41, life: 13, fade: 0, hit: 2}
+    - {model: ring, tint: main, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.4, 1.6], start: 42, life: 8, fade: 5, hit: 2}
+    # 6: biel zasłania wszystko, przechodzi przez nią jedna linia i świat rozsuwa się na dwie połowy
+    - {model: zima_biel_g, tint: none, od: 6, at: target, pos: [0, 1.9, -0.6], face: true, scale: [[1.0, 0.12, 1], [1.3, 1.3, 1]], ease: out, start: 53, life: 8, fade: 0, hit: 3}
+    - {model: zima_biel_d, tint: none, od: 6, at: target, pos: [0, 1.9, -0.6], face: true, scale: [[1.0, 0.12, 1], [1.3, 1.3, 1]], ease: out, start: 53, life: 8, fade: 0, hit: 3}
+    - {model: zima_ciecie, tint: none, od: 6, at: target, pos: [0, 1.9, -0.8], face: true, scale: [[0.1, 0.2, 1], [2.2, 0.42, 1]], ease: out, start: 58, life: 8, fade: 3, hit: 3}
+    - {model: zima_biel_g, tint: none, od: 6, at: target, pos: [0, 1.9, -0.6], face: true, rise: 1.5, swing: 9, scale: 1.3, ease: in, start: 61, life: 7, fade: 5, hit: 3}
+    - {model: zima_biel_d, tint: none, od: 6, at: target, pos: [0, 1.9, -0.6], face: true, rise: -1.4, swing: -6, scale: 1.3, ease: in, start: 61, life: 7, fade: 5, hit: 3}
+    - {model: zima_puch, tint: none, od: 6, at: target, pos: [0, 1.2, 0], face: true, ring: [8, 0.5, 1.8], scale: [0.4, 0.7], start: 62, life: 11, fade: 8, rough: 0.5, hit: 3, lod: medium}
+    - {model: lod_odlamek, tint: none, od: 6, at: target, pos: [0, 2.0, 0], ring: [7, 0.4, 2.0], hop: 1.4, tumble: 220, scale: 0.34, start: 62, life: 13, fade: 0, rough: 0.6, hit: 3}
+    - {model: lod_blysk, tint: none, od: 6, at: self, pos: [-0.3, 0.42, 0], face: true, swing: 60, scale: [0.2, 0.9], ease: back, start: 70, life: 5, fade: 2}
+  shots:
+    - {t: 38, end: 43, od: 5, from: body, pos: [0, 0.03, 0.7], aim: [0, 0.03, 0], ease: linear}
+  struck:
+    - {model: wspolne_ciecie, tint: second, at: origin, face: true, rot: [0, 0, -30], scale: [0.6, 1.6], life: 5, fade: 3}
+    - {model: lod_blysk, tint: none, at: origin, od: 2, face: true, scale: [0.3, 1.0], life: 3, fade: 2, lod: medium}
+  sounds:
+    - {play: kompan.snieg_podmuch, t: 1, volume: 0.5, pitch: 0.7}
+    - {play: kompan.swist, t: 11, volume: 0.8, pitch: 1.2}
+    - {play: kompan.ciecie, t: 14, at: target}
+    - {play: noctis.zatrzask, t: 22, do: 2, volume: 0.5, pitch: 1.4}
+    - {play: kazen.smiglo, t: 22, od: 3, volume: 0.7}
+    - {play: hyora.wiatr, t: 27, od: 3, at: target}
+    - {play: ignar.wbicie, t: 38, od: 5, pitch: 0.8}
+    - {play: kompan.kra_peka, t: 40, od: 5, at: target}
+    - {play: hyora.kolec, t: 43, od: 5, at: target, pitch: 0.8}
+    - {play: hyora.szron, t: 51, od: 6, at: target, volume: 0.8, pitch: 0.6}
+    - {play: hyora.przeciecie, t: 61, od: 6, at: target}
+    - {play: noctis.zatrzask, t: 71, od: 6, volume: 0.6, pitch: 1.4}
+  basic:
+    - {model: zima_ciecie, tint: none, at: path, face: true, rot: [0, 0, -50], swing: 100, scale: [0.25, 0.6], life: 4}
+    - {model: zima_ciecie, tint: none, at: origin, face: true, rot: [0, 0, 24], scale: [[0.1, 0.2, 1], [0.7, 0.6, 1]], ease: out, life: 5, fade: 3}
+56: # Zaklinaczka Wiecznej Zimy
+  # Królowa: nigdy się nie spieszy i nigdy nie podnosi głosu. Wystarczy, że wskaże palcem, a na koniec skinie głową.
+  name: Pałac Śniegu
+  look: {1: posyła śnieżynkę ostrą jak gwiazdka, 3: "puszcza karuzelę śnieżynek, które tną po kolei", 5: stawia wokół wrogów lodowe wieże, 6: zamyka ich w pałacu i kruszy go skinieniem głowy}
+  color: 0x3C8CF0
+  second: 0xFFD36B
+  radius: 2.1
+  hits: [{t: 14, weight: 3}, {t: 22, weight: 1, od: 3}, {t: 26, weight: 1, od: 3}, {t: 30, weight: 1, od: 3}, {t: 45, weight: 3, od: 5}, {t: 62, weight: 5, od: 6}]
+  end: {1: 27, 3: 43, 5: 58, 6: 75}
+  pivot: 0.13
+  body:
+    # jeden królewski krok, laska w górę, nad nią rośnie śnieżynka; potem tylko wskazuje
+    - {t: 5, way: 0.38, arm: 160, arm2: 24, lean: -6, up: 0.12}
+    - {t: 9, arm: 178, arm2: 34, lean: -12, up: 0.3, head: -10}
+    - {t: 11, arm: 84, arm2: -26, lean: 13, up: 0.1, head: 4, ease: in}
+    - {t: 16, arm: 78, lean: 8, up: 0, open: 0}
+    # spokojny piruet; karuzela kręci się razem z nią
+    - {t: 18, od: 3, arm: 150, arm2: 70, open: 40, lean: 0, up: 0.15, yaw: 0, head: 0}
+    - {t: 30, od: 3, arm: 158, arm2: 80, open: 46, up: 0.4, yaw: 360, lean: 0, head: 0}
+    - {t: 34, od: 3, arm: 30, arm2: 30, open: 20, up: 0, lean: 10, head: 14, yaw: 360}
+    # unosi dłonie, a razem z nimi wstają wieże
+    - {t: 37, od: 5, arms: 26, open: 10, lean: 16, tall: 0.94, head: 0, up: 0}
+    - {t: 42, od: 5, arms: 174, open: 26, lean: -12, tall: 1.06, up: 0.4, head: -10}
+    - {t: 45, od: 5, arms: 78, open: 0, lean: 12, tall: 1, up: 0.1, head: 6, ease: in}
+    - {t: 49, od: 5, arms: 40, lean: 0, up: 0, head: 0}
+    # rozkłada ręce i powoli je zamyka; potem jedno skinienie
+    - {t: 51, od: 6, arms: 96, open: 74, lean: -4, up: 0.2}
+    - {t: 57, od: 6, arms: 92, open: -14, up: 0.3, head: -8}
+    - {t: 60, od: 6, arms: 60, open: 0, lean: -6, head: -14}
+    - {t: 62, od: 6, arms: 20, lean: 12, up: 0, head: 34, ease: in}
+    - {t: 66, od: 6, head: 30, lean: 10}
+  fx:
+    # 1: śnieżynka rośnie nad laską, leci i rozkwita na wrogu
+    - {model: zima_sniezynka, tint: none, at: self, pos: [-0.16, 1.42, 0.1], face: true, swing: 60, scale: [0.1, 0.85], ease: back, start: 3, life: 7, fade: 0}
+    - {model: zima_sniezynka, tint: none, at: path, nth: 1, face: true, swing: 100, scale: [1.0, 1.25], life: 4}
+    - {model: zima_sniezynka, tint: none, at: target, pos: [0, 1.5, -0.6], face: true, rot: [0, 0, 22], swing: 20, scale: [0.5, 1.2], ease: back, start: 13, life: 9, fade: 4}
+    - {model: lod_odlamek, tint: none, at: target, pos: [0, 1.4, 0], ring: [6, 0.3, 1.1], hop: 0.9, tumble: 180, scale: 0.22, start: 13, life: 10, fade: 0, rough: 0.5, lod: medium}
+    # 2: złoty krąg pod jej stopami i skrzący się ślad
+    - {model: circle, tint: second, od: 2, at: self, pos: [0, 0.04, 0], spin: 90, scale: [0.3, 1.3], start: 2, life: 12, fade: 5}
+    - {model: zima_sniezynka, tint: none, od: 2, at: wake, nth: 1, every: 1, face: true, swing: 70, scale: [0.5, 0.12], life: 8, fade: 5}
+    # 3: karuzela: trzy śnieżynki krążą, zacieśniają krąg i tną jedna po drugiej
+    - {model: zima_sniezynka, tint: none, od: 3, at: target, pos: [0, 1.2, 0], ring: [1, 1.55, 0.2, 200], face: true, spin: 330, scale: [0.35, 0.6], ease: in, start: 14, life: 8, fade: 0, hit: 1}
+    - {model: zima_sniezynka, tint: none, od: 3, at: target, pos: [0, 1.7, 0], ring: [1, 1.55, 0.2, 320], face: true, spin: 480, scale: [0.35, 0.65], ease: in, start: 14, life: 12, fade: 0, hit: 2}
+    - {model: zima_sniezynka, tint: none, od: 3, at: target, pos: [0, 2.2, 0], ring: [1, 1.55, 0.2, 80], face: true, spin: 630, scale: [0.35, 0.7], ease: in, start: 14, life: 16, fade: 0, hit: 3}
+    - {model: zima_sniezynka, tint: none, od: 3, at: target, pos: [-0.35, 1.2, -0.6], face: true, swing: 40, scale: [0.4, 0.8], ease: back, start: 21, life: 6, fade: 3, hit: 1}
+    - {model: zima_sniezynka, tint: none, od: 3, at: target, pos: [0.35, 1.7, -0.6], face: true, swing: -40, scale: [0.4, 0.9], ease: back, start: 25, life: 6, fade: 3, hit: 2}
+    - {model: zima_sniezynka, tint: none, od: 3, at: target, pos: [0, 2.0, -0.6], face: true, swing: 40, scale: [0.5, 1.25], ease: back, start: 29, life: 8, fade: 4, hit: 3}
+    # 4: wielka śnieżynka na ziemi i słup światła
+    - {model: zima_sniezynka_z, tint: none, od: 4, at: target, pos: [0, 0.06, 0], spin: 60, scale: [0.4, 1.6], ease: back, start: 28, life: 14, fade: 5, hit: 3}
+    - {model: pillar, tint: main, od: 4, at: target, pos: [0, 0, 0], scale: [[0.9, 0.3, 0.9], [0.5, 1.5, 0.5]], start: 29, life: 8, fade: 5, hit: 3}
+    - {model: ring, tint: second, od: 4, at: target, pos: [0, 0.1, 0], scale: [0.4, 1.7], start: 29, life: 8, fade: 5, hit: 3}
+    # 5: pięć wież wstaje kolejno dookoła wrogów, a między nie spada śnieżynka
+    - {model: zima_wieza, tint: none, od: 5, at: target, pos: [0, 0, 1.12], pivot: [0, -1.5, 0], scale: [[0.5, 0.03, 0.5], [0.5, 0.54, 0.5]], ease: heave, start: 37, life: 15, fade: 0, hit: 4, repeat: {times: 5, turn: 72, start: 1}}
+    - {model: zima_puch, tint: none, od: 5, at: target, pos: [0, 0.3, 1.12], face: true, scale: [0.25, 0.5], start: 37, life: 8, fade: 6, hit: 4, repeat: {times: 5, turn: 72, start: 1}, lod: medium}
+    - {model: zima_sniezynka, tint: none, od: 5, at: target, pos: [0, 5.6, -0.3], face: true, swing: 120, rise: -3.8, scale: [0.5, 1.2], ease: in, start: 38, life: 7, fade: 0, hit: 4}
+    - {model: zima_sniezynka, tint: none, od: 5, at: target, pos: [0, 1.8, -0.4], face: true, scale: [1.2, 1.7], ease: out, start: 45, life: 7, fade: 4, hit: 4}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.12, 0], scale: [0.4, 1.8], start: 44, life: 8, fade: 5, hit: 4}
+    # 6: wieże schodzą się, zamykają w pałac, a pałac pęka na jej skinienie
+    - {model: zima_wieza, tint: none, od: 6, at: target, pos: [0, 0, 0], pivot: [0, -1.5, 0], ring: [5, 1.7, 0.6], spin: 72, scale: [0.5, 0.42], ease: smooth, start: 50, life: 6, fade: 0, hit: 5}
+    - {model: zima_palac, tint: none, od: 6, at: target, pos: [0, 0, 0], pivot: [0, -1.5, 0], rot: [30, 0, 0], scale: [[0.52, 0.05, 0.52], [0.76, 0.78, 0.76]], ease: back, start: 53, life: 7, fade: 0, hit: 5}
+    - {model: zima_palac, tint: none, od: 6, at: target, pos: [0, 0, 0], pivot: [0, -1.5, 0], rot: [30, 0, -2], swing: 4, scale: [[0.76, 0.78, 0.76], [0.8, 0.76, 0.8]], start: 60, life: 2, fade: 0, hit: 5}
+    - {model: zima_palac, tint: none, od: 6, at: target, pos: [0, 0, 0], pivot: [0, -1.5, 0], rot: [30, 0, 2], scale: [[0.8, 0.76, 0.8], [1.02, 0.06, 1.02]], ease: in, start: 62, life: 4, fade: 0, hit: 5}
+    - {model: zima_wieza, tint: none, od: 6, at: target, pos: [0, 1.2, 0], ring: [5, 0.5, 2.1], hop: 2.6, tumble: 130, scale: [0.4, 0.34], start: 62, life: 11, fade: 0, rough: 0.3, hit: 5}
+    - {model: zima_sniezynka, tint: none, od: 6, at: target, pos: [0, 2.4, -0.3], face: true, swing: 30, rise: 0.6, scale: [0.6, 2.5], ease: out, start: 61, life: 11, fade: 5, hit: 5}
+    - {model: lod_odlamek, tint: none, od: 6, at: target, pos: [0, 1.8, 0], ring: [8, 0.5, 2.0], hop: 1.6, tumble: 220, scale: 0.34, start: 62, life: 12, fade: 0, rough: 0.5, hit: 5, lod: medium}
+    - {model: zima_puch, tint: none, od: 6, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [7, 0.7, 2.0], rise: 0.6, scale: [0.4, 0.7], start: 62, life: 11, fade: 8, rough: 0.5, hit: 5, lod: medium}
+  shots:
+    - {t: 10, end: 14, pos: [-0.16, 1.42, 0.1], aim: [0, 1.5, -0.4], curve: 0.6, ease: linear}
+  struck:
+    - {model: zima_sniezynka, tint: none, at: origin, face: true, swing: 40, scale: [0.3, 0.8], life: 5, fade: 3}
+    - {model: lod_blysk, tint: none, at: origin, od: 2, face: true, scale: [0.3, 1.0], life: 3, fade: 2, lod: high}
+  sounds:
+    - {play: kompan.dzwoneczki, t: 2, volume: 0.6}
+    - {play: kompan.swist, t: 10, volume: 0.6, pitch: 1.4}
+    - {play: hyora.trafienie, t: 14, at: target}
+    - {play: kompan.krysztal_dzwiek, t: 22, od: 3, at: target, pitch: 0.9}
+    - {play: kompan.krysztal_dzwiek, t: 26, od: 3, at: target, pitch: 1.1}
+    - {play: kompan.krysztal_dzwiek, t: 30, od: 3, at: target, pitch: 1.35}
+    - {play: terron.unos, t: 37, od: 5, at: target, volume: 0.7, pitch: 1.3}
+    - {play: hyora.kolec, t: 45, od: 5, at: target}
+    - {play: eternum.brama, t: 52, od: 6, at: target, volume: 0.8, pitch: 1.2}
+    - {play: kompan.krysztal_peka, t: 62, od: 6, at: target, pitch: 0.7}
+    - {play: hyora.rozpad, t: 64, od: 6, at: target}
+  basic:
+    - {model: zima_sniezynka, tint: none, at: path, face: true, swing: 120, scale: 0.34, life: 4}
+    - {model: zima_sniezynka, tint: none, at: origin, face: true, swing: 30, scale: [0.2, 0.6], life: 5, fade: 3}
+57: # Mnich Wiecznej Zimy (asceta)
+  # Milczy i nigdzie się nie spieszy. Jeden wdech, jedna powolna pięść, a zimno dochodzi do wroga jeszcze przed nią.
+  name: Oddech Lodowca
+  look: {1: uderza jedną powolną pięścią z lodu, 3: składa dłonie i pod wrogami rozkwita lód, 5: zamraża powietrze i rozbija je jak szybę, 6: zaciska na wrogach wielką dłoń lodowca}
+  color: 0x2F7BF0
+  second: 0xFFC94F
+  radius: 2.9
+  hits: [{t: 16, weight: 3}, {t: 30, weight: 2, od: 3}, {t: 46, weight: 3, od: 5}, {t: 64, weight: 5, od: 6}]
+  end: {1: 30, 3: 44, 5: 60, 6: 76}
+  pivot: 0.13
+  body:
+    # długi wdech, a potem pięść idzie naprzód równo i bez pośpiechu
+    - {t: 6, way: 0.55, tall: 1.1, lean: -9, arm: -30, arm2: 40, open: 26, head: -12}
+    - {t: 8, way: 0.6, tall: 1.06, lean: -6, arm: -40, arm2: 62, yaw: 24, open: 0, head: 0}
+    - {t: 16, way: 1, tall: 0.94, lean: 12, arm: 92, arm2: -22, yaw: -22, head: 4, ease: linear}
+    - {t: 22, tall: 0.94, lean: 13, arm: 94, arm2: -22, yaw: -22, fwd: 0, open: 0}
+    # składa dłonie, unosi się i opuszcza je ku ziemi
+    - {t: 24, od: 3, fwd: -0.5, arms: 62, open: 44, yaw: 0, lean: 0, tall: 1, up: 0}
+    - {t: 27, od: 3, arms: 98, open: -16, up: 0.4, lean: -9, tall: 1.07, head: -6}
+    - {t: 30, od: 3, arms: 56, open: -12, up: 0, lean: 24, tall: 0.86, head: 14, ease: in}
+    - {t: 34, od: 3, arms: 54, open: -12, lean: 22, tall: 0.87, head: 12, fwd: -0.5}
+    # wydech zamraża powietrze; pięść przykłada się do niego i bije z odległości jednego cala
+    - {t: 37, od: 5, fwd: -0.8, arms: 24, open: 26, lean: -15, tall: 1.1, head: -14}
+    - {t: 40, od: 5, arms: 14, open: 8, lean: 15, tall: 0.96, head: 8}
+    - {t: 43, od: 5, arm: 86, arm2: -26, open: 0, yaw: -8, lean: 5, tall: 1, head: 0}
+    - {t: 45, od: 5, arm: 64, yaw: 14, lean: -5}
+    - {t: 46, od: 5, arm: 98, arm2: -36, yaw: -26, lean: 17, fwd: -0.4, ease: in}
+    - {t: 50, od: 5, arm: 96, yaw: -26, lean: 15, fwd: -0.4, tall: 1}
+    # wyciąga otwartą dłoń i powoli zaciska ją w pięść, a lodowiec robi to samo
+    - {t: 53, od: 6, fwd: -1.3, arm: 22, arm2: 0, yaw: 0, lean: 20, tall: 0.84, head: 10}
+    - {t: 57, od: 6, arm: 126, arm2: -14, lean: -6, tall: 1.02, head: -12, shake: 0}
+    - {t: 63, od: 6, arm: 92, lean: 0, tall: 1, ease: linear}
+    - {t: 64, od: 6, arm: 58, lean: 12, tall: 0.92, head: 4, shake: 0.5, ease: in}
+    - {t: 68, od: 6, arm: 56, lean: 12, shake: 0, arm2: -14}
+    - {t: 72, od: 6, arms: 88, open: -16, lean: 22, tall: 0.94, head: 18}
+  fx:
+    # 1: wdech ściąga śnieg z powietrza, pięść obrasta lodem, a przed nią idzie zimno
+    - {model: zima_puch, tint: none, at: self, pos: [0, 0.75, 0.3], face: true, around: true, ring: [6, 1.6, 0.15], scale: [0.4, 0.1], ease: in, start: 1, life: 7, fade: 2, lod: medium}
+    - {model: zima_piesc, tint: none, at: self, pos: [-0.12, 0.58, 0.3], travel: 0.5, scale: [0.25, 0.85], start: 8, life: 8, fade: 0}
+    - {model: zima_piesc, tint: none, at: self, pos: [-0.12, 0.58, 0.8], scale: [1.05, 0.85], ease: back, start: 16, life: 8, fade: 3}
+    - {model: zima_chlod, tint: none, at: self, pos: [-0.1, 0.6, 1.0], face: true, swing: 50, travel: 0.8, scale: [0.3, 1.3], start: 10, life: 6, fade: 2}
+    - {model: zima_chlod, tint: none, at: target, pos: [0, 1.5, -0.55], face: true, swing: 16, scale: [0.35, 1.2], ease: out, start: 15, life: 11, fade: 4}
+    - {model: zima_chlod_z, tint: none, at: target, pos: [0, 0.05, 0], scale: [0.2, 1.25], ease: out, start: 15, life: 14, fade: 5}
+    # 2: pod jego stopami zamarza ziemia, a z kaptura idzie para
+    - {model: zima_chlod_z, tint: none, od: 2, at: steps, every: 2, pos: [0, 0.04, 0], scale: [0.3, 0.8], ease: out, start: 1, life: 18, fade: 6}
+    - {model: cloud, tint: core, od: 2, at: self, pos: [0, 0.82, 0.35], face: true, travel: 0.9, rise: 0.15, scale: [0.15, 0.6], start: 9, life: 7, fade: 4, repeat: {times: 3, start: 2}, lod: medium}
+    # 3: lodowy kwiat otwiera się pod wrogami i za ich plecami
+    - {model: zima_krag, tint: none, od: 3, at: target, pos: [0, 0.07, 0], spin: 70, scale: [0.1, 1.4], ease: out, start: 27, life: 16, fade: 4, hit: 1}
+    - {model: zima_krag_s, tint: none, od: 3, at: target, pos: [0, 2.5, 0.5], face: true, swing: 45, scale: [0.1, 1.4], ease: back, start: 27, life: 13, fade: 4, hit: 1}
+    - {model: ring, tint: second, od: 3, at: target, pos: [0, 0.1, 0], scale: [0.3, 1.5], start: 29, life: 8, fade: 5, hit: 1}
+    # 4: z płatków strzelają kryształy i słup światła
+    - {model: lod_kolec, tint: none, od: 4, at: target, pos: [0, -0.1, 0.85], rot: [0, -24, 0], scale: [[0.16, 0.02, 0.16], [0.26, 0.42, 0.26]], ease: heave, start: 29, life: 13, fade: 0, hit: 1, repeat: {times: 8, turn: 45}}
+    - {model: pillar, tint: main, od: 4, at: target, pos: [0, 0, 0], scale: [[0.8, 0.3, 0.8], [0.4, 1.3, 0.4]], start: 29, life: 8, fade: 5, hit: 1}
+    # 5: powietrze zamarza w taflę, pęka od jednego krótkiego ciosu i sypie się na wrogów
+    - {model: cloud, tint: core, od: 5, at: self, pos: [0, 0.82, 0.4], face: true, travel: 1.1, scale: [0.2, 0.9], start: 38, life: 7, fade: 4, repeat: {times: 3, start: 1}, lod: medium}
+    - {model: zima_tafla, tint: none, od: 5, at: target, pos: [0, 1.8, -0.7], face: true, scale: [0.15, 1.4], ease: back, start: 38, life: 7, fade: 0, hit: 2}
+    - {model: zima_tafla_pek, tint: none, od: 5, at: target, pos: [0, 1.8, -0.7], face: true, scale: [1.5, 1.4], ease: out, start: 45, life: 3, fade: 0, hit: 2}
+    - {model: zima_tafla_pek, tint: none, od: 5, at: target, pos: [0, 1.8, -0.7], face: true, scale: [1.4, 1.9], ease: out, start: 48, life: 4, fade: 3, hit: 2}
+    - {model: lod_odlamek, tint: none, od: 5, at: target, pos: [0, 1.8, -0.5], ring: [8, 0.3, 1.4], travel: 0.8, hop: 0.7, tumble: 220, scale: 0.42, start: 47, life: 11, fade: 0, rough: 0.6, hit: 2}
+    - {model: zima_kra, tint: none, od: 5, at: target, pos: [0, 2.0, -0.4], ring: [4, 0.2, 1.1, 40], travel: 0.6, hop: 1.0, tumble: 200, scale: 0.3, start: 47, life: 12, fade: 0, hit: 2, lod: medium}
+    # 6: cztery palce za wrogami i kciuk z boku: dłoń wyrasta, powoli się zaciska i zostaje zaciśnięta
+    - {model: zima_chlod_z, tint: none, od: 6, at: target, pos: [0, 0.06, 0], spin: 30, scale: [0.4, 2.1], ease: out, start: 48, life: 26, fade: 6, hit: 3}
+    - {model: zima_palec, tint: none, od: 6, at: target, pos: [-0.78, -4.8, 0.9], pivot: [0, -1.5, 0], rot: [0, -10, 0], rise: 4.8, scale: 0.62, ease: out, start: 50, life: 6, fade: 0, hit: 3, repeat: {times: 4, step: [0.52, 0, 0]}}
+    - {model: zima_palec, tint: none, od: 6, at: target, pos: [-1.2, -4.4, -0.35], pivot: [0, -1.5, 0], rot: [-95, -12, 0], rise: 4.4, scale: [0.58, 0.46, 0.58], ease: out, start: 51, life: 5, fade: 0, hit: 3}
+    - {model: zima_puch, tint: none, od: 6, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [7, 1.0, 1.5], rise: 0.5, scale: [0.25, 0.5], start: 50, life: 10, fade: 7, rough: 0.5, hit: 3, lod: medium}
+    - {model: zima_palec, tint: none, od: 6, at: target, pos: [-0.78, 0, 0.9], pivot: [0, -1.5, 0], rot: [0, -10, 0], tumble: 36, scale: 0.62, ease: in, start: 56, life: 8, fade: 0, hit: 3, repeat: {times: 4, step: [0.52, 0, 0]}}
+    - {model: zima_palec, tint: none, od: 6, at: target, pos: [-1.2, 0, -0.35], pivot: [0, -1.5, 0], rot: [-95, -12, 0], tumble: 42, scale: [0.58, 0.46, 0.58], ease: in, start: 56, life: 8, fade: 0, hit: 3}
+    - {model: zima_palec, tint: none, od: 6, at: target, pos: [-0.78, 0, 0.9], pivot: [0, -1.5, 0], rot: [0, 26, 0], scale: [[0.68, 0.57, 0.68], [0.62, 0.62, 0.62]], ease: back, start: 64, life: 6, fade: 0, hit: 3, repeat: {times: 4, step: [0.52, 0, 0]}}
+    - {model: zima_palec, tint: none, od: 6, at: target, pos: [-1.2, 0, -0.35], pivot: [0, -1.5, 0], rot: [-95, 30, 0], scale: [[0.64, 0.42, 0.64], [0.58, 0.46, 0.58]], ease: back, start: 64, life: 6, fade: 0, hit: 3}
+    - {model: zima_chlod, tint: none, od: 6, at: target, pos: [0, 1.5, -0.6], face: true, swing: 30, scale: [0.3, 1.25], ease: out, start: 63, life: 7, fade: 4, hit: 3}
+    - {model: lod_odlamek, tint: none, od: 6, at: target, pos: [0, 1.8, 0], ring: [8, 0.4, 1.9], hop: 1.6, tumble: 220, scale: 0.36, start: 64, life: 12, fade: 0, rough: 0.6, hit: 3, lod: medium}
+    - {model: ring, tint: main, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.6, 2.4], start: 63, life: 9, fade: 6, hit: 3}
+    - {model: zima_palec, tint: none, od: 6, at: target, pos: [-0.78, 0, 0.9], pivot: [0, -1.5, 0], rot: [0, 26, 0], rise: -4.8, scale: 0.62, ease: in, start: 70, life: 5, fade: 0, hit: 3, repeat: {times: 4, step: [0.52, 0, 0]}}
+    - {model: zima_palec, tint: none, od: 6, at: target, pos: [-1.2, 0, -0.35], pivot: [0, -1.5, 0], rot: [-95, 30, 0], rise: -4.2, scale: [0.58, 0.46, 0.58], ease: in, start: 70, life: 5, fade: 0, hit: 3}
+  struck:
+    - {model: zima_chlod, tint: none, at: origin, face: true, swing: 30, scale: [0.3, 0.95], life: 5, fade: 3}
+    - {model: lod_blysk, tint: none, at: origin, od: 2, face: true, scale: [0.3, 1.0], life: 3, fade: 2, lod: high}
+  sounds:
+    - {play: noctis.wdech, t: 1, volume: 0.6, pitch: 0.8}
+    - {play: kompan.para_syk, t: 9, volume: 0.5, pitch: 0.7}
+    - {play: hyora.bryla, t: 16, at: target, pitch: 0.8}
+    - {play: kompan.gong, t: 27, od: 3, volume: 0.6, pitch: 1.2}
+    - {play: kompan.krysztal_dzwiek, t: 30, od: 3, at: target, pitch: 0.7}
+    - {play: hyora.szron, t: 39, od: 5, at: target, volume: 0.8}
+    - {play: kompan.krysztal_peka, t: 46, od: 5, at: target}
+    - {play: terron.wyrwanie, t: 51, od: 6, at: target, pitch: 0.8}
+    - {play: kompan.kra_peka, t: 58, od: 6, at: target, volume: 0.8, pitch: 0.6}
+    - {play: hyora.rozpad, t: 64, od: 6, at: target, pitch: 0.7}
+  basic:
+    - {model: zima_piesc, tint: none, at: path, scale: [0.2, 0.42], life: 4}
+    - {model: zima_puch, tint: none, at: wake, every: 2, face: true, scale: [0.2, 0.08], life: 4, fade: 3, lod: medium}
+    - {model: zima_chlod, tint: none, at: origin, face: true, swing: 20, scale: [0.2, 0.65], life: 5, fade: 3}
+58: # Łowczyni Wiecznej Zimy
+  # Najweselsza w całej krainie: nie umie ustać w miejscu, strzela w podskoku, z gwiazdy i z salta, a każda strzała ma u niej inny kolor.
+  name: Zorza
+  look: {1: strzela w podskoku wstęgą zorzy, 3: strzela z gwiazdy i z salta w trzech kolorach, 5: strzela w niebo i zorza opada jak kurtyna, 6: przejeżdża wrogom po głowach na reniferze z zorzy}
+  color: 0x2BE39A
+  second: 0xFF62BE
+  radius: 1.6
+  hits: [{t: 13, weight: 3}, {t: 23, weight: 1, od: 3}, {t: 27, weight: 1, od: 3, next: true}, {t: 31, weight: 2, od: 3}, {t: 47, weight: 3, od: 5}, {t: 64, weight: 5, od: 6}]
+  end: {1: 26, 3: 42, 5: 58, 6: 76}
+  pivot: 0.42
+  body:
+    # wyskakuje z radości, naciąga łuk w locie i strzela, zanim wyląduje
+    - {t: 3, way: 0.15, tall: 0.84, lean: 8, arms: 30}
+    - {t: 7, way: 0.42, up: 0.9, tall: 1.08, lean: -8, arm: 92, arm2: 66, yaw: -16, legs: 26, ease: out}
+    - {t: 10, way: 0.42, up: 0.7, arm: 95, arm2: 112, lean: -15, yaw: -8, legs: 8}
+    - {t: 13, up: 0, tall: 0.86, lean: 6, arm: 60, arm2: 30, yaw: 0, legs: 0, open: 0, side: 0, roll: 0, ease: in}
+    # ▲1 i ▲2: obrót na palcach z łukiem nad głową
+    - {t: 17, do: 2, up: 0.55, yaw: 190, arms: 168, open: 30, tall: 1.08, lean: 0}
+    - {t: 21, do: 2, up: 0, yaw: 360, arms: 30, open: 0, tall: 1}
+    # gwiazda w lewo, gwiazda w prawo i salto w tył; z każdego leci strzała
+    - {t: 18, od: 3, side: -1.4, up: 0.2, roll: -360, arm: 92, arm2: 66, open: 0, yaw: 16, lean: -4, tall: 1, ease: linear}
+    - {t: 20, od: 3, up: 0, arm2: 112, lean: -13, ease: out}
+    - {t: 23, od: 3, side: 0.9, up: 0.5, roll: -60, arm2: 66, lean: -4, yaw: -10, ease: linear}
+    - {t: 24, od: 3, side: 1.4, up: 0.2, roll: 0, arm2: 68, yaw: -16, ease: linear}
+    - {t: 25, od: 3, arm2: 112, lean: -13, ease: out}
+    - {t: 28, od: 3, side: 0.5, fwd: -0.3, up: 1.7, lean: -170, yaw: 0, arm2: 70}
+    - {t: 29, od: 3, up: 1.6, lean: -230, arm2: 112, tall: 1, arm: 92, ease: linear}
+    - {t: 33, od: 3, side: 0, fwd: -0.7, up: 0, lean: -360, arms: 40, tall: 0.82, ease: linear}
+    - {t: 36, od: 3, tall: 1, lean: -360, arms: 30, head: 0}
+    # przyklęka, mierzy prosto w niebo i patrzy, jak zorza spada
+    - {t: 38, od: 5, arm: 150, arm2: 126, lean: -384, tall: 0.82, head: -16}
+    - {t: 40, od: 5, arm: 156, arm2: 124, lean: -388, tall: 0.8}
+    - {t: 41, od: 5, arm2: 178, lean: -372, tall: 1.08, up: 0.35, open: 0, ease: out}
+    - {t: 44, od: 5, up: 0, arms: 150, open: 50, lean: -374, tall: 1, head: -22}
+    - {t: 47, od: 5, arms: 70, open: 70, lean: -350, head: 0, ease: in}
+    - {t: 50, od: 5, arms: 30, open: 0, lean: -360, up: 0, side: 0}
+    # wskakuje na renifera i jedzie na nim jak w cyrku, na stojąco i z rozłożonymi rękami
+    - {t: 52, od: 6, tall: 0.8, lean: -350, arms: 60, up: 0, way: 0.42, fwd: -0.7, yaw: 0}
+    - {t: 55, od: 6, way: 1, fwd: 0.6, side: -1.8, up: 1.9, yaw: 90, tall: 1.06, lean: -360, arms: 160, open: 40, ease: out}
+    - {t: 57, od: 6, fwd: 1.35, side: -2.7, up: 0.8, yaw: 90, tall: 0.92, arms: 90, open: 80, ease: in}
+    - {t: 60.5, od: 6, side: -1.5, up: 2.0, lean: -368, tall: 1, ease: out}
+    - {t: 64, od: 6, side: 0, up: 1.3, lean: -350, tall: 0.86, arms: 100, open: 80, ease: in}
+    - {t: 68, od: 6, side: 1.7, up: 2.1, lean: -366, tall: 1.04, arms: 160, open: 60, ease: out}
+    - {t: 72, od: 6, side: 3.2, up: 0.8, lean: -356, tall: 0.92, arms: 90, ease: in}
+    - {t: 74, od: 6, side: 3.3, up: 0, lean: -360, yaw: 90, arms: 40, open: 0, tall: 1}
+  shots:
+    - {t: 10, end: 13, pos: [-0.1, 0.62, 0.4], aim: [0, 1.5, 0], arc: 0.4, ease: linear}
+    - {t: 19, end: 23, od: 3, pos: [-0.1, 0.62, 0.4], aim: [-0.2, 1.2, 0], curve: -1.8, arc: 0.8, ease: linear}
+    - {t: 24, end: 27, od: 3, pos: [-0.1, 0.62, 0.4], aim: [0.2, 1.7, 0], curve: 1.8, arc: 0.6, ease: linear}
+    - {t: 28, end: 31, od: 3, pos: [0, 0.5, 0.4], aim: [0, 1.4, 0], arc: 0.2, ease: linear}
+    - {t: 41, end: 45, od: 5, pos: [-0.1, 0.9, 0.2], aim: [0, 7.5, 0.6], ease: linear}
+  fx:
+    # 1: strzała ciągnie wstęgę zorzy, a tam, gdzie trafi, zorza rozkwita
+    - {model: zima_strzala, tint: none, at: path, scale: 0.95, life: 4}
+    - {model: zima_zorza_z, tint: none, at: line, every: 1, sized: false, nth: 1, scale: [[0.7, 1.4, 1], [1.0, 2.6, 1]], life: 13, fade: 8}
+    - {model: zima_kurtyna, tint: none, at: target, pos: [0, 0, 0.35], pivot: [0, -1.5, 0], face: upright, scale: [[0.5, 0.05, 1], [1.5, 0.85, 1]], ease: out, start: 12, life: 11, fade: 5, hit: 0}
+    - {model: zima_zorza_z, tint: none, at: target, pos: [0, 1.4, 0], ring: [7, 0.2, 1.3], scale: [[0.3, 0.6, 0.4], [0.1, 0.25, 1.1]], start: 13, life: 6, fade: 3, hit: 0}
+    # 2: błysk na cięciwie i sypiące się z wstęgi iskry
+    - {model: lod_blysk, tint: none, od: 2, at: self, pos: [-0.1, 0.62, 0.5], face: true, swing: 50, scale: [0.15, 0.9], ease: back, start: 5, life: 5, fade: 2}
+    - {model: mote, tint: second, od: 2, at: wake, nth: 1, every: 1, face: true, ring: [3, 0.1, 0.6], rise: -0.5, scale: [0.4, 0.12], life: 11, fade: 8, lod: medium}
+    # 3: różowa, błękitna i ostatnia, która niesie wszystkie trzy wstęgi
+    - {model: zima_zorza_r, tint: none, od: 3, at: line, every: 1, sized: false, nth: 2, scale: [[0.7, 1.4, 1], [1.0, 2.6, 1]], life: 9, fade: 6}
+    - {model: zima_zorza_r, tint: none, od: 3, at: target, pos: [-0.2, 1.2, 0], ring: [5, 0.2, 1.3], scale: [[0.3, 0.6, 0.4], [0.1, 0.25, 1.1]], start: 22, life: 5, fade: 3, hit: 1}
+    - {model: zima_zorza_b, tint: none, od: 3, at: line, every: 1, sized: false, nth: 3, scale: [[0.7, 1.4, 1], [1.0, 2.6, 1]], life: 9, fade: 6}
+    - {model: zima_zorza_b, tint: none, od: 3, at: target, pos: [0.2, 1.7, 0], ring: [5, 0.2, 1.3, 30], scale: [[0.3, 0.6, 0.4], [0.1, 0.25, 1.1]], start: 26, life: 5, fade: 3, hit: 2}
+    - {model: zima_zorza_z, tint: none, od: 3, at: line, every: 1, sized: false, nth: 4, scale: [[0.8, 1.6, 1], [1.2, 3.0, 1]], life: 11, fade: 7}
+    - {model: zima_zorza_r, tint: none, od: 3, at: line, every: 1, sized: false, nth: 4, rot: [0, 0, 100], scale: [[0.6, 1.2, 1], [0.9, 2.2, 1]], life: 11, fade: 7, lod: medium}
+    - {model: zima_zorza_b, tint: none, od: 3, at: line, every: 1, sized: false, nth: 4, rot: [0, 0, -100], scale: [[0.6, 1.2, 1], [0.9, 2.2, 1]], life: 11, fade: 7, lod: medium}
+    - {model: zima_kurtyna, tint: none, od: 3, at: target, pos: [0, 0, 0.4], pivot: [0, -1.5, 0], face: upright, scale: [[0.6, 0.05, 1], [1.9, 1.0, 1]], ease: out, start: 30, life: 11, fade: 5, hit: 3}
+    # 4: trzy kolorowe kręgi i deszcz iskier
+    - {model: ring, tint: main, od: 4, at: target, pos: [0, 0.08, 0], scale: [0.4, 2.2], start: 30, life: 8, fade: 5, hit: 3}
+    - {model: ring, tint: second, od: 4, at: target, pos: [0, 0.12, 0], scale: [0.3, 1.7], start: 32, life: 8, fade: 5, hit: 3}
+    - {model: zima_zorza_z, tint: none, od: 4, at: target, pos: [0, 1.4, 0], ring: [6, 0.3, 1.7], hop: 1.0, scale: [[0.35, 0.7, 0.5], [0.12, 0.3, 1.2]], start: 30, life: 8, fade: 4, hit: 3, lod: medium}
+    - {model: mote, tint: second, od: 4, at: target, pos: [0, 1.6, 0], face: true, around: true, ring: [6, 0.3, 1.8], hop: 1.4, scale: [0.5, 0.2], start: 32, life: 12, fade: 6, rough: 0.7, hit: 3, lod: medium}
+    # 5: strzała leci w niebo, a z nieba spada kurtyna w fałdach
+    - {model: zima_zorza_z, tint: none, od: 5, at: line, every: 1, sized: false, nth: 5, scale: [[0.8, 1.6, 1], [1.3, 3.0, 1]], life: 11, fade: 7}
+    - {model: zima_zorza_r, tint: none, od: 5, at: line, every: 1, sized: false, nth: 5, rot: [0, 0, 180], scale: [[0.7, 1.3, 1], [1.1, 2.4, 1]], life: 11, fade: 7}
+    - {model: zima_kurtyna, tint: none, od: 5, at: target, pos: [0, 4.6, 1.1], pivot: [0, -1.5, 0], face: upright, rise: -4.6, scale: [2.3, 1.2, 1], ease: in, start: 42, life: 5, fade: 0, hit: 4}
+    - {model: zima_kurtyna, tint: none, od: 5, at: target, pos: [-1.7, 4.6, 0.5], pivot: [0, -1.5, 0], face: upright, rise: -4.6, scale: [1.5, 1.1, 1], ease: in, start: 43, life: 5, fade: 0, hit: 4}
+    - {model: zima_kurtyna, tint: none, od: 5, at: target, pos: [1.7, 4.6, 0.5], pivot: [0, -1.5, 0], face: upright, rise: -4.6, scale: [1.5, 1.1, 1], ease: in, start: 44, life: 5, fade: 0, hit: 4}
+    - {model: zima_kurtyna, tint: none, od: 5, at: target, pos: [0, 0, 1.1], pivot: [0, -1.5, 0], face: upright, scale: [[2.7, 0.95, 1], [2.3, 1.2, 1]], ease: back, start: 47, life: 12, fade: 5, hit: 4}
+    - {model: zima_kurtyna, tint: none, od: 5, at: target, pos: [-1.7, 0, 0.5], pivot: [0, -1.5, 0], face: upright, scale: [[1.8, 0.85, 1], [1.5, 1.1, 1]], ease: back, start: 48, life: 11, fade: 5, hit: 4}
+    - {model: zima_kurtyna, tint: none, od: 5, at: target, pos: [1.7, 0, 0.5], pivot: [0, -1.5, 0], face: upright, scale: [[1.8, 0.85, 1], [1.5, 1.1, 1]], ease: back, start: 49, life: 10, fade: 5, hit: 4}
+    - {model: zima_zorza_r, tint: none, od: 5, at: target, pos: [0, 0.5, 0], ring: [8, 0.3, 2.0], scale: [[0.35, 0.7, 0.5], [0.12, 0.3, 1.3]], start: 47, life: 7, fade: 4, hit: 4}
+    # 6: renifer z zorzy pod jej stopami; za nim zostaje łuk światła
+    - {model: zima_renifer, tint: none, od: 6, at: self, pos: [0, -0.05, 0], face: upright, rot: [0, 0, -18], swing: 34, scale: [0.6, 1.35], ease: out, start: 55, life: 18, fade: 3}
+    - {model: zima_kurtyna, tint: none, od: 6, at: trail, every: 2, pos: [0, 0.1, 0.1], face: upright, scale: [[0.45, 0.4, 1], [0.6, 0.62, 1]], start: 56, life: 12, fade: 8}
+    - {model: zima_kurtyna, tint: none, od: 6, at: target, pos: [0, 0, 0.6], pivot: [0, -1.5, 0], face: upright, scale: [[1.2, 0.1, 1], [3.0, 1.35, 1]], ease: out, start: 63, life: 12, fade: 5, hit: 5}
+    - {model: zima_zorza_z, tint: none, od: 6, at: target, pos: [0, 1.6, 0], ring: [8, 0.3, 2.6], hop: 1.2, scale: [[0.4, 0.8, 0.6], [0.14, 0.35, 1.6]], start: 63, life: 9, fade: 4, hit: 5}
+    - {model: zima_zorza_r, tint: none, od: 6, at: target, pos: [0, 0.8, 0], rot: [22, 0, 0], ring: [8, 0.3, 2.4], hop: 0.6, scale: [[0.35, 0.7, 0.6], [0.12, 0.3, 1.4]], start: 64, life: 9, fade: 4, hit: 5, lod: medium}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.5, 3.0], start: 63, life: 9, fade: 6, hit: 5}
+  struck:
+    - {model: burst, tint: main, at: origin, face: true, scale: [0.4, 1.5], life: 4, fade: 3}
+    - {model: burst, tint: second, at: origin, od: 2, face: true, rot: [0, 0, 20], scale: [0.2, 0.9], life: 5, fade: 3, lod: high}
+  sounds:
+    - {play: kompan.krzyk_wojowniczki, t: 2, volume: 0.45, pitch: 1.4}
+    - {play: kompan.luk_strzal, t: 10}
+    - {play: astra.trafienie, t: 13, at: target}
+    - {play: kompan.luk_strzal, t: 19, od: 3, pitch: 1.15}
+    - {play: astra.nuta, t: 23, od: 3, at: target}
+    - {play: astra.nuta, t: 27, od: 3, at: target, pitch: 1.25}
+    - {play: astra.akord, t: 31, od: 3, at: target}
+    - {play: astra.strzal, t: 41, od: 5}
+    - {play: solaris.chor, t: 46, od: 5, at: target, volume: 0.8, pitch: 1.2}
+    - {play: kompan.dzwoneczki, t: 54, od: 6, pitch: 1.2}
+    - {play: kompan.kopyta, t: 57, od: 6, at: target, pitch: 1.2}
+    - {play: astra.wybuch, t: 64, od: 6, at: target, pitch: 1.1}
+  basic:
+    - {model: zima_strzala, tint: none, at: path, scale: 0.4, life: 4}
+    - {model: zima_zorza_z, tint: none, at: wake, every: 1, scale: [[0.4, 0.4, 0.9], [0.2, 0.2, 0.9]], life: 5, fade: 3}
+    - {model: burst, tint: second, at: origin, face: true, scale: [0.2, 0.8], life: 4, fade: 2}
+59: # Mistrz Wiecznej Zimy (wódz tundry)
+  # Gniewny brodacz. Jego młot jest bębnem całego plemienia: gdy wódz bije, tundra odpowiada.
+  name: Bęben Wojenny
+  look: {1: wali młotem w ziemię jak w bęben, 3: "wybija rytm, za każdym razem szybciej", 5: "wzywa bębnem mamuta z lodu, który tratuje wrogów", 6: "zrzuca z nieba wielki młot, a spod ziemi rosną słupy lodu"}
+  color: 0x2E6FE0
+  second: 0xFFC445
+  radius: 3.2
+  hits: [{t: 12, weight: 3}, {t: 24, weight: 1, od: 3}, {t: 30, weight: 1, od: 3}, {t: 35, weight: 2, od: 3}, {t: 52, weight: 3, od: 5}, {t: 67, weight: 5, od: 6}]
+  end: {1: 27, 3: 46, 5: 61, 6: 76}
+  pivot: 0.13
+  body:
+    # rusza ciężkim krokiem, bierze zamach zza głowy i wali całym ciałem
+    - {t: 4, way: 0.5, run: 0.8, arm: 60, arm2: 40, lean: 14, head: -8}
+    - {t: 8, way: 1, run: 0, up: 0.5, arms: 186, lean: -26, tall: 1.12, head: -18, ease: out}
+    - {t: 12, up: 0, arms: 36, lean: 40, tall: 0.76, head: 12, ease: in}
+    - {t: 16, arms: 40, lean: 34, tall: 0.8}
+    # raz, dwa, trzy: zamachy coraz krótsze, a gniew coraz większy
+    - {t: 20, od: 3, arms: 178, lean: -20, tall: 1.1, up: 0.3, roll: 8, head: -16}
+    - {t: 24, od: 3, arms: 38, lean: 34, tall: 0.8, up: 0, roll: 0, head: 10, ease: in}
+    - {t: 27, od: 3, arms: 160, lean: -14, tall: 1.08, up: 0.25, roll: -8, head: -14}
+    - {t: 30, od: 3, arms: 38, lean: 36, tall: 0.78, up: 0, roll: 0, head: 10, ease: in}
+    - {t: 32.5, od: 3, arms: 184, lean: -24, tall: 1.16, up: 0.7, head: -20, ease: out}
+    - {t: 35, od: 3, arms: 32, lean: 44, tall: 0.7, up: 0, head: 14, ease: in}
+    - {t: 38, od: 3, arms: 40, lean: 30, tall: 0.8, fwd: 0, open: 0, yaw: 0}
+    # odwraca się bokiem, zadziera głowę i woła mamuta
+    - {t: 41, od: 5, fwd: -1.0, arm: 170, arm2: -20, open: 20, lean: -20, tall: 1.1, head: -30, yaw: -40, shake: 0}
+    - {t: 45, od: 5, arm: 176, shake: 0.4, lean: -22, head: -34}
+    - {t: 48, od: 5, arm: 88, arm2: -30, open: 0, lean: 12, head: 0, yaw: 30, shake: 0, ease: in}
+    - {t: 53, od: 5, arm: 86, lean: 10, yaw: 30}
+    # unosi młot do nieba, a potem uderza razem z tym drugim
+    - {t: 57, od: 6, fwd: -1.2, arms: 176, yaw: 0, lean: -18, tall: 1.12, head: -26, up: 0, shake: 0}
+    - {t: 62, od: 6, arms: 188, lean: -28, tall: 1.16, up: 0.3, shake: 0.5, head: -30}
+    - {t: 66.5, od: 6, arms: 30, lean: 44, tall: 0.7, up: 0, shake: 0, head: 14, fwd: -0.9, ease: in}
+    - {t: 71, od: 6, arms: 34, lean: 34, tall: 0.78}
+  fx:
+    # 1: spod śniegu wyskakuje bęben, a po śniegu biegnie rytm
+    - {model: zima_beben, tint: none, at: target, pos: [0, 0, 0], scale: [[0.8, 0.02, 0.8], [1.02, 0.34, 1.02]], ease: heave, start: 10, life: 15, fade: 0, hit: 0}
+    - {model: zima_rytm, tint: none, at: target, pos: [0, 0.06, 0], spin: 20, scale: [0.7, 1.75], ease: out, start: 11, life: 11, fade: 5, hit: 0}
+    - {model: zima_kra, tint: none, at: target, pos: [0, 0.3, 0], ring: [6, 0.9, 1.5], hop: 1.2, tumble: 150, scale: 0.17, start: 11, life: 11, fade: 0, rough: 0.5, hit: 0}
+    - {model: zima_puch, tint: none, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [7, 0.8, 1.5], rise: 0.5, scale: [0.2, 0.36], start: 11, life: 10, fade: 7, rough: 0.5, hit: 0, lod: medium}
+    # 2: młot błyska w zamachu i widać, jak idzie dźwięk
+    - {model: lod_blysk, tint: none, od: 2, at: self, pos: [-0.2, 1.3, -0.1], face: true, swing: 60, scale: [0.2, 0.9], ease: back, start: 6, life: 5, fade: 2}
+    - {model: zima_rytm, tint: none, od: 2, at: target, pos: [0, 0.09, 0], spin: -20, scale: [0.4, 1.3], ease: out, start: 13, life: 11, fade: 5, hit: 0}
+    # 3: trzy uderzenia, bęben odbija się za każdym razem wyżej
+    - {model: zima_beben, tint: none, od: 3, at: target, pos: [0, 0, 0], scale: [[1.12, 0.16, 1.12], [1.02, 0.36, 1.02]], ease: back, start: 23, life: 6, fade: 0, hit: 1}
+    - {model: zima_beben, tint: none, od: 3, at: target, pos: [0, 0, 0], scale: [[1.16, 0.14, 1.16], [1.04, 0.42, 1.04]], ease: back, start: 29, life: 5, fade: 0, hit: 2}
+    - {model: zima_beben, tint: none, od: 3, at: target, pos: [0, 0, 0], scale: [[1.24, 0.1, 1.24], [1.08, 0.5, 1.08]], ease: back, start: 34, life: 10, fade: 3, hit: 3}
+    - {model: zima_rytm, tint: none, od: 3, at: target, pos: [0, 0.06, 0], spin: 20, scale: [0.8, 1.7], ease: out, start: 23, life: 9, fade: 5, hit: 1}
+    - {model: zima_rytm, tint: none, od: 3, at: target, pos: [0, 0.09, 0], spin: -20, scale: [0.8, 1.9], ease: out, start: 29, life: 9, fade: 5, hit: 2}
+    - {model: zima_rytm, tint: none, od: 3, at: target, pos: [0, 0.12, 0], spin: 20, scale: [0.8, 2.3], ease: out, start: 34, life: 11, fade: 6, hit: 3}
+    - {model: zima_puch, tint: none, od: 3, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [6, 0.9, 1.5], rise: 0.6, scale: [0.2, 0.4], start: 34, life: 10, fade: 7, rough: 0.5, hit: 3, lod: medium}
+    # 4: odpowiadają mu cztery mniejsze bębny plemienia, a podłoga podskakuje
+    - {model: zima_beben, tint: none, od: 4, at: target, pos: [0, 0, 1.6], rot: [45, 0, 0], scale: [[0.4, 0.05, 0.4], [0.34, 0.36, 0.34]], ease: heave, start: 22, life: 22, fade: 0, hit: 1, repeat: {times: 4, turn: 90, start: 1}}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.2, 0], ring: [8, 1.25, 1.6], hop: 1.7, tumble: 120, scale: 0.2, start: 34, life: 10, fade: 0, rough: 0.4, hit: 3, lod: medium}
+    - {model: pillar, tint: second, od: 4, at: target, pos: [0, 0, 0], scale: [[0.9, 0.3, 0.9], [0.5, 1.4, 0.5]], start: 34, life: 7, fade: 5, hit: 3}
+    # 5: mamut z lodu przebiega przez wrogów z lewej na prawą; dwa modele na zmianę to dwa kroki
+    - {model: zima_mamut, tint: none, od: 5, at: target, pos: [-2.4, 0, 0], pivot: [0, -1.5, 0], rot: [90, 3, 0], travel: 0.8, heading: 90, hop: 0.3, tumble: -6, scale: 0.62, ease: linear, start: 43, life: 3, fade: 0, hit: 4, repeat: {times: 3, step: [1.6, 0, 0], start: 6}}
+    - {model: zima_mamut_b, tint: none, od: 5, at: target, pos: [-1.6, 0, 0], pivot: [0, -1.5, 0], rot: [90, 3, 0], travel: 0.8, heading: 90, hop: 0.3, tumble: -6, scale: 0.62, ease: linear, start: 46, life: 3, fade: 0, hit: 4, repeat: {times: 3, step: [1.6, 0, 0], start: 6}}
+    - {model: zima_puch, tint: none, od: 5, at: target, pos: [-2.4, 0.5, -0.1], face: true, around: true, ring: [2, 0.2, 0.6], rise: 0.8, scale: [0.35, 0.65], start: 44, life: 9, fade: 7, hit: 4, repeat: {times: 6, step: [0.8, 0, 0], start: 3}, lod: medium}
+    - {model: zima_plask, tint: none, od: 5, at: target, pos: [0, 1.4, -0.6], face: true, scale: [0.4, 1.5], ease: out, start: 51, life: 7, fade: 4, hit: 4}
+    - {model: zima_rytm, tint: none, od: 5, at: target, pos: [0, 0.08, 0], spin: 20, scale: [0.6, 2.1], ease: out, start: 51, life: 10, fade: 6, hit: 4}
+    # 6: młot plemienia zawisa nad wrogami, spada i wypycha spod ziemi lodowe słupy
+    - {model: zima_puch, tint: none, od: 6, at: target, pos: [0, 6.2, 0], face: true, around: true, ring: [6, 0.2, 0.9], scale: [0.4, 0.7], start: 55, life: 11, fade: 5, rough: 0.4, hit: 5, lod: medium}
+    - {model: zima_mlot, tint: none, od: 6, at: target, pos: [0, 3.9, 0], pivot: [0, -1.5, 0], rot: [30, 0, 0], spin: 60, scale: [0.06, 0.56], ease: back, start: 55, life: 6, fade: 0, hit: 5}
+    - {model: zima_mlot, tint: none, od: 6, at: target, pos: [0, 3.9, 0], pivot: [0, -1.5, 0], rot: [90, 0, 0], rise: 0.9, scale: 0.56, ease: out, start: 61, life: 2, fade: 0, hit: 5}
+    - {model: zima_mlot, tint: none, od: 6, at: target, pos: [0, 4.8, 0], pivot: [0, -1.5, 0], rot: [90, 0, 0], rise: -4.8, scale: [[0.56, 0.56, 0.56], [0.5, 0.66, 0.5]], ease: linear, start: 63, life: 4, fade: 0, hit: 5}
+    - {model: zima_mlot, tint: none, od: 6, at: target, pos: [0, -0.1, 0], pivot: [0, -1.5, 0], rot: [90, 0, 5], scale: [[0.7, 0.4, 0.7], [0.56, 0.56, 0.56]], ease: back, start: 67, life: 9, fade: 3, hit: 5}
+    - {model: zima_slup, tint: none, od: 6, at: target, pos: [-1.05, 0, 0.5], pivot: [0, -1.5, 0], rot: [-65, 0, 0], scale: [[0.5, 0.03, 0.5], [0.5, 0.5, 0.5]], ease: heave, start: 66, life: 10, fade: 0, hit: 5, repeat: {times: 3, turn: 65}}
+    - {model: zima_rytm, tint: none, od: 6, at: target, pos: [0, 0.06, 0], spin: 20, scale: [0.6, 2.4], ease: out, start: 66, life: 10, fade: 6, hit: 5, repeat: {times: 2, step: [0, 0.04, 0], start: 3, scale: 1.15}}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.2, 0], ring: [8, 1.0, 2.2], hop: 2.6, tumble: 140, scale: 0.24, start: 66, life: 11, fade: 0, rough: 0.5, hit: 5}
+    - {model: zima_puch, tint: none, od: 6, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [8, 0.8, 2.0], rise: 0.6, scale: [0.35, 0.65], start: 66, life: 11, fade: 8, rough: 0.5, hit: 5, lod: medium}
+  struck:
+    - {model: wspolne_cios, tint: second, at: origin, face: true, scale: [0.6, 1.5], life: 4, fade: 3}
+    - {model: lod_odlamek, tint: none, at: origin, od: 2, ring: [3, 0.1, 0.8], hop: 0.6, tumble: 160, scale: 0.3, life: 7, fade: 0, rough: 0.5, lod: high}
+  sounds:
+    - {play: kompan.krzyk_wojownika, t: 1, volume: 0.8, pitch: 0.75}
+    - {play: kompan.beben, t: 12, at: target}
+    - {play: kompan.beben, t: 24, od: 3, at: target, pitch: 0.95}
+    - {play: kompan.beben, t: 30, od: 3, at: target, pitch: 1.05}
+    - {play: terron.uderzenie, t: 35, od: 3, at: target}
+    - {play: kompan.kon_rzenie, t: 42, od: 5, at: target, pitch: 0.55}
+    - {play: feral.szarza, t: 50, od: 5, at: target, pitch: 0.8}
+    - {play: kompan.gniew_wladcy, t: 57, od: 6, volume: 0.9, pitch: 0.9}
+    - {play: terron.trzesienie_final, t: 67, od: 6, at: target}
+    - {play: hyora.kolec, t: 69, od: 6, at: target, pitch: 0.6}
+  basic:
+    - {model: zima_mlot, tint: none, at: path, rot: [0, 60, 0], tumble: -150, scale: 0.16, life: 4}
+    - {model: zima_rytm, tint: none, at: origin, face: true, scale: [0.2, 0.7], life: 4, fade: 2}

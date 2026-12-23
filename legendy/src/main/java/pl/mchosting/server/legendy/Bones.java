@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
@@ -25,7 +26,7 @@ import org.joml.Vector3f;
  */
 final class Bones {
     /** What a move changes: a turn around an axis, a knee that bends one way only, an endless spin, the size, the place. */
-    private enum Axis {
+    enum Axis {
         X,
         Y,
         Z,
@@ -43,10 +44,26 @@ final class Bones {
      * walks: degrees, blocks or a part of the size. {@code speed} is in waves a second, 0 for one that goes with the
      * steps of the legs: a wave a stride.
      */
-    private record Move(Axis axis, float rest, float walk, float speed, float phase, float middle) {}
+    record Move(Axis axis, float rest, float walk, float speed, float phase, float middle) {}
 
-    /** One bone: its parent's index (-1 for the body), its joint in the display and whether it has a model of its own. */
-    private record Bone(int parent, Vector3f joint, boolean shown, Move[] moves) {}
+    /**
+     * One bone: its parent's index (-1 for the body), what it is, the side it is on, its joint in the display and
+     * whether it has a model of its own.
+     */
+    record Bone(
+            String name, CompanionGait.Part kind, int side, int parent, Vector3f joint, boolean shown, Move[] moves) {}
+
+    /** What an attack adds to the moves the bones make by themselves. */
+    interface Strain {
+        /** Turns bone {@code index} further than {@code turn}, which is where its own moves have turned it. */
+        void turn(int index, Quaternionf turn);
+
+        /** How much larger it is than by itself. */
+        float size(int index);
+    }
+
+    /** What the moves of a bone make of it at a moment: its joint, its turn and its size. */
+    private record Step(Vector3f place, Quaternionf turn, float size) {}
 
     final int id, form;
     final boolean flies;
@@ -110,15 +127,16 @@ final class Bones {
         boolean shown = !word[2].equals("joint");
         Vector3f joint =
                 new Vector3f(-Float.parseFloat(word[4]), Float.parseFloat(word[5]), -Float.parseFloat(word[6]));
-        bones.add(new Bone(parent, joint, shown, moves));
+        CompanionGait.Part kind = word[2].equals("body") || !shown
+                ? CompanionGait.Part.BODY
+                : CompanionGait.Part.valueOf(word[2].toUpperCase(Locale.ROOT));
+        int side = Integer.parseInt(word[3]);
+        bones.add(new Bone(word[0], kind, side, parent, joint, shown, moves));
         // The body is the display the others are placed by, not a part.
         if (!shown || parent < 0) return;
         names.add(word[0]);
-        parts.add(
-                word[2].equals("body")
-                        ? CompanionGait.Part.BODY
-                        : CompanionGait.Part.valueOf(word[2].toUpperCase(Locale.ROOT)));
-        sides.add(Integer.parseInt(word[3]));
+        parts.add(kind);
+        sides.add(side);
     }
 
     /** The parts as the rest of the game sees them, in the order of {@link #pose}. */
@@ -157,7 +175,65 @@ final class Bones {
         return out;
     }
 
+    /**
+     * Where every part is in the middle of an attack, seen from the entity: {@code body} is where the attack has the
+     * body, {@code turned} how it is turned and {@code sized} how large it is along each axis.
+     */
+    Matrix4f[] pose(
+            double seconds,
+            double strides,
+            float walking,
+            Matrix4f body,
+            Quaternionf turned,
+            Vector3f sized,
+            Strain strain) {
+        int count = bones.size(), part = 0;
+        Vector3f[] places = new Vector3f[count];
+        Quaternionf[] turns = new Quaternionf[count];
+        float[] sizes = new float[count];
+        Matrix4f[] out = new Matrix4f[parts.size()];
+        for (int i = 0; i < count; i++) {
+            Bone bone = bones.get(i);
+            if (bone.parent < 0) {
+                places[i] = body.transformPosition(new Vector3f(bone.joint));
+                turns[i] = turned;
+                sizes[i] = 1;
+                continue;
+            }
+            Step step = step(bone, seconds, strides, walking);
+            strain.turn(i, step.turn);
+            int from = bone.parent;
+            places[i] = turns[from]
+                    .transform(step.place.sub(bones.get(from).joint).mul(sized).mul(sizes[from]))
+                    .add(places[from]);
+            turns[i] = new Quaternionf(turns[from]).mul(step.turn);
+            sizes[i] = sizes[from] * step.size * strain.size(i);
+            // A size that differs between the axes comes first, or the client could not take the pose apart.
+            if (bone.shown)
+                out[part++] = new Matrix4f()
+                        .translate(places[i])
+                        .rotate(turns[i])
+                        .scale(sized)
+                        .scale(sizes[i])
+                        .translate(-bone.joint.x, -bone.joint.y, -bone.joint.z);
+        }
+        return out;
+    }
+
+    /** All bones, parents first. */
+    List<Bone> all() {
+        return bones;
+    }
+
     private static void move(Matrix4f at, Bone bone, double seconds, double strides, float walking) {
+        Step step = step(bone, seconds, strides, walking);
+        at.translate(step.place)
+                .rotate(step.turn)
+                .scale(step.size)
+                .translate(-bone.joint.x, -bone.joint.y, -bone.joint.z);
+    }
+
+    private static Step step(Bone bone, double seconds, double strides, float walking) {
         float x = 0, y = 0, z = 0, size = 1;
         Vector3f place = new Vector3f(bone.joint);
         for (Move m : bone.moves) {
@@ -176,11 +252,10 @@ final class Bones {
                 case DZ -> place.z -= m.middle + wave;
             }
         }
-        at.translate(place)
+        Quaternionf turn = new Quaternionf()
                 .rotateZ((float) Math.toRadians(-z))
                 .rotateY((float) Math.toRadians(y))
-                .rotateX((float) Math.toRadians(-x))
-                .scale(size)
-                .translate(-bone.joint.x, -bone.joint.y, -bone.joint.z);
+                .rotateX((float) Math.toRadians(-x));
+        return new Step(place, turn, size);
     }
 }

@@ -24,6 +24,7 @@ import org.bukkit.persistence.PersistentDataType;
 import pl.mchosting.server.api.AccountXp;
 import pl.mchosting.server.api.ProfileService;
 import pl.mchosting.server.api.Stats;
+import pl.mchosting.server.legendy.act.Size;
 import pl.mchosting.server.legendy.combat.ArmorBonus;
 import pl.mchosting.server.legendy.combat.ArmorSet;
 import pl.mchosting.server.legendy.combat.ArmorStat;
@@ -50,6 +51,8 @@ final class Expedition {
         int guide, practice, score, practiceReady;
         Arsenal.Chain training = new Arsenal.Chain();
         int previewReady;
+        /** Attacks it has shown in the lobby: one that does something else each time shows the next of them. */
+        int shows;
         /** Where the player stood a frame ago and how much they walk (0..1, smoothed), for flying companions. */
         final CompanionFollow follow = new CompanionFollow();
 
@@ -301,6 +304,22 @@ final class Expedition {
             strides += Math.min(.125, pace / rig.bones().stride);
         }
 
+        double seconds() {
+            return age / 20.0;
+        }
+
+        double strides() {
+            return strides;
+        }
+
+        /** Its bones went on moving in an attack: from here it lives on by itself. */
+        void resume(double seconds, double strides, float motion) {
+            if (!whole()) return;
+            age = (int) Math.round(seconds * 20);
+            this.strides = strides;
+            this.motion = motion;
+        }
+
         /** Every bone in its place at this moment, reached in {@code ticks}. */
         void show(ItemDisplay model, int ticks) {
             place(model, base, ticks);
@@ -352,12 +371,24 @@ final class Expedition {
         attacks.values().removeIf(attack -> !attack.tick());
     }
 
-    private void startAttack(Member owner, ItemDisplay model, int hero, int damage) {
+    /**
+     * Whether a companion can begin an attack: it is not at one already, and it stands with its player. Right after the
+     * party has come to another room it may still be in the last one, and then it follows at once.
+     */
+    private boolean free(Member owner, ItemDisplay model) {
+        if (attacks.containsKey(model)) return false;
+        Location at = owner.player.getLocation();
+        if (model.getLocation().distanceSquared(at) > 16 * 16) escort();
+        return model.getLocation().distanceSquared(at) <= 16 * 16;
+    }
+
+    private void startAttack(Member owner, ItemDisplay model, int hero, int outcome, int damage) {
         casting.remove(model);
-        attacks.put(model, new CompanionAttack(this, owner, model, walks.get(model), hero, damage));
+        attacks.put(model, new CompanionAttack(this, owner, model, walks.get(model), hero, outcome, damage));
     }
 
     private void removeCompanions() {
+        attacks.values().forEach(CompanionAttack::cancel);
         attacks.clear();
         models.forEach(Entity::remove);
         models.clear();
@@ -374,6 +405,9 @@ final class Expedition {
     Entity target;
     Pack pack;
     int started, gate;
+    /** One more with every hall the party enters and every fight that begins: an attack does not go on in the next. */
+    int scene;
+
     ItemDisplay portal;
     /** The mapped dungeon the party is walking through, or null in the lobby and in ten-room dungeons. */
     Delve delve;
@@ -790,6 +824,7 @@ final class Expedition {
     }
 
     void enemy() {
+        scene++;
         battle.shield = Math.max(
                 battle.shield, party.stream().mapToInt(m -> 3 * m.armor).max().orElse(0));
         if (bossModel != null) bossModel.remove();
@@ -982,9 +1017,9 @@ final class Expedition {
         if (slot >= 1 && slot <= heroes(m).size()) {
             int hero = heroes(m).get(slot - 1);
             ItemDisplay model = companion(m, slot - 1);
-            if (attacks.containsKey(model)) return;
+            if (!free(m, model)) return;
             m.previewReady = frame + 8;
-            startAttack(m, model, hero, 0);
+            startAttack(m, model, hero, m.shows++, 0);
             m.player.sendActionBar(text("<aqua>Próba • " + Technique.of(hero).name() + " • " + Roster.SKILLS[hero]));
         }
     }
@@ -1120,16 +1155,20 @@ final class Expedition {
                 destination = center().add(radial.normalize().multiply(reach));
             destination.setY(owner.getY());
         }
-        destination.add(0, flying ? offset[1] : 1, 0);
+        // The models of walkers have their feet some way below their entity: that far it stands over the ground.
+        double foot = Size.of(hero, member.roster.stars[hero]).foot();
+        destination.add(0, flying ? offset[1] : -foot, 0);
         if (flying && !destination.getBlock().isPassable()) destination.setY(owner.getY() + 2.6);
         Location before = model.getLocation();
+        // Slabs and carpets are no walls: whether it stands in one is asked a block above its feet.
+        Location probe = flying ? before : before.clone().add(0, foot + 1, 0);
         var heading = destination.toVector().subtract(before.toVector()).setY(0);
         double distance = heading.length();
         double step = CompanionFollow.step(distance, flying);
         Location here = before.clone();
         if (distance > 16
                 || Math.abs(destination.getY() - before.getY()) > 5
-                || !before.getBlock().isPassable()) {
+                || !probe.getBlock().isPassable()) {
             here = destination;
             step = 0;
         } else {
@@ -1170,23 +1209,6 @@ final class Expedition {
                 if (from.distanceSquared(to) > 20 * 20) continue;
                 int id = team.get(i);
                 if (!performing) {
-                    Particle trail = switch (Affinity.of(id)) {
-                        case FIRE -> Particle.FLAME;
-                        case ICE -> Particle.SNOWFLAKE;
-                        case WIND -> Particle.CLOUD;
-                        case WATER -> Particle.SPLASH;
-                        case STORM -> Particle.ELECTRIC_SPARK;
-                        case SHADOW -> Particle.WITCH;
-                    };
-                    var path = to.toVector().subtract(from.toVector());
-                    int steps = Math.clamp((int) Math.ceil(path.length() * 2), 5, 24);
-                    for (int j = 0; j < steps; j++) {
-                        double t = (double) j / steps;
-                        Location point =
-                                from.clone().add(path.clone().multiply(t)).add(0, Math.sin(Math.PI * t) * .55, 0);
-                        world.spawnParticle(trail, point, 1, .02, .02, .02, .01);
-                    }
-                    world.spawnParticle(Particle.CRIT, to, 7, .2, .2, .2, .06);
                     // A companion faces the enemy it strikes, whatever it was looking at a moment ago.
                     float aim = Facing.yaw(to.getX() - from.getX(), to.getZ() - from.getZ()) + 180;
                     model.setRotation(aim, 0);
@@ -1196,7 +1218,8 @@ final class Expedition {
                 int before = battle.enemy;
                 battle.enemy -= Battle.companionDamage(member.roster, id, !battle.boss() && !battle.mini());
                 if (pack != null) target = pack.resolve(victim, 0);
-                fray.heroHit(member, id, i, victim, model, to, Math.min(before, before - battle.enemy));
+                fray.heroHit(
+                        member, id, i, victim, performing ? null : from, to, Math.min(before, before - battle.enemy));
                 if (performing) continue;
                 heroPose(model, member.roster.stars[id], true);
                 casting.add(model);
@@ -1435,7 +1458,7 @@ final class Expedition {
         slot--;
         if (slot >= heroes(m).size() || frame < m.ready[slot]) return;
         ItemDisplay model = companion(m, slot);
-        if (attacks.containsKey(model)) return;
+        if (!free(m, model)) return;
         int hero = m.roster.team.get(slot);
         // The classic companions whose ability changes more than the fight's numbers; no ultimate one does.
         int id = Ultimate.of(hero) != null ? -1 : hero % Roster.GROUP;
@@ -1450,7 +1473,7 @@ final class Expedition {
         int bond = 100 + 5 * m.bond;
         int strike = m.roster.basePower(hero) * bond / 100;
         int damage = battle.prepareCast(hero, m.roster.power(hero) * bond / 100, strike);
-        startAttack(m, model, hero, Math.max(strike, damage));
+        startAttack(m, model, hero, battle.drawn, Math.max(strike, damage));
         Affinity.enhance(battle, m.roster, hero, m.chain, pair);
         battle.atThreshold();
         m.tell("<aqua>" + Technique.of(hero).name() + " • "

@@ -93,16 +93,27 @@ public record Timeline(String name, List<Layer> layers) {
         for (var entry : raw.entrySet()) {
             // Keys that start with an underscore are settings of the book, not effects (see Motifs).
             if (entry.getKey().startsWith("_")) continue;
-            List<Layer> layers = new ArrayList<>();
-            try {
-                for (Object layer : (List<Object>) entry.getValue())
-                    for (var one : repeated((Map<String, Object>) layer)) layers.add(Layer.parse(one));
-            } catch (RuntimeException e) {
-                throw new IllegalArgumentException("Effect " + entry.getKey() + ": " + e.getMessage(), e);
-            }
-            book.put(entry.getKey(), new Timeline(entry.getKey(), List.copyOf(layers)));
+            Timeline effect = parse(entry.getKey(), (List<Map<String, Object>>) entry.getValue());
+            for (Layer layer : effect.layers())
+                if (layer.hit() != 0
+                        && (layer.on() != Beat.CONTACT
+                                || layer.anchor() != Layer.Anchor.ORIGIN && layer.anchor() != Layer.Anchor.HAND))
+                    throw new IllegalArgumentException("Effect " + entry.getKey()
+                            + ": Only contact layers at the attacker can belong to a later hit");
+            book.put(entry.getKey(), effect);
         }
         return book;
+    }
+
+    /** Reads one effect: a list of layers, each with its {@code repeat} written out. */
+    public static Timeline parse(String name, List<Map<String, Object>> raw) {
+        List<Layer> layers = new ArrayList<>();
+        try {
+            for (Map<String, Object> layer : raw) for (var one : repeated(layer)) layers.add(Layer.parse(one));
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("Effect " + name + ": " + e.getMessage(), e);
+        }
+        return new Timeline(name, List.copyOf(layers));
     }
 
     /**

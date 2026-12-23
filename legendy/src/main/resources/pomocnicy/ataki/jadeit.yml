@@ -1,0 +1,1505 @@
+105: # Wilczek Jadeitu: panda bambusowa
+  # Łasuch, który naprawdę zna kung fu. Zaczyna fikołkiem, a kończy obiadem: z lasu, który sam wytupał, zjada jeden pęd.
+  name: Panda Fu
+  look: {1: robi fikołka i siada wrogowi na głowie, 3: młynkuje bambusowym kijem, 5: "zwija się w kulkę i turla tam i z powrotem", 6: "tupie, aż wyrasta las bambusa, i zjada jeden pęd"}
+  color: 0x82cb54
+  second: 0xFFDE8A
+  radius: 2.8
+  hits: [{t: 12, weight: 3}, {t: 23, weight: 1.5, od: 3}, {t: 27, weight: 1.5, od: 3}, {t: 38, weight: 2, od: 5}, {t: 45, weight: 2, od: 5}, {t: 58, weight: 5, od: 6}]
+  end: {1: 27, 3: 38, 5: 56, 6: 76}
+  body:
+    # kuca, wyskakuje, robi salto i spada siedzeniem na głowę wroga; im większa, tym mniej musi podskoczyć
+    - {t: 3, tall: 0.74, lean: 12, fwd: -0.1}
+    - {t: 8, way: 0.8, fwd: 0.3, lean: 190, tall: 1.12, tuck: 0.3, ease: out}
+    - {t: 8, do: 2, up: 2.5, ease: out}
+    - {t: 8, od: 3, up: 1.9, ease: out}
+    - {t: 12, way: 1, fwd: 0.95, lean: 344, tall: 0.7, tuck: 0, ease: in}
+    - {t: 12, do: 2, up: 1.8, ease: in}
+    - {t: 12, od: 3, do: 4, up: 1.4, ease: in}
+    - {t: 12, od: 5, up: 1.05, ease: in}
+    - {t: 15, tall: 0.6, lean: 340, yaw: 0, arm: 0, open: 0}
+    - {t: 19, up: 0, fwd: -0.25, lean: 360, tall: 1, ease: in}
+    # 3: kij idzie w ruch
+    - {t: 19, od: 3, yaw: -30, arm: 80, open: 40}
+    - {t: 23, od: 3, yaw: 300, fwd: 0.1, tall: 0.94, ease: linear}
+    - {t: 27, od: 3, yaw: 660, fwd: 0.25, arm: 80, open: 40, tuck: 0, ease: linear}
+    - {t: 30, od: 3, yaw: 720, fwd: -0.3, arm: 0, open: 0, tall: 1, ease: out}
+    # 5: rozkręca się w miejscu, rusza i wraca
+    - {t: 31, od: 5, tuck: 1, tall: 0.92, lean: 360, fwd: -0.5, arms: 0, shake: 0}
+    - {t: 35, od: 5, lean: 780, fwd: -0.7, shake: 0.5, ease: in}
+    - {t: 38, od: 5, lean: 1140, fwd: 1.0, shake: 0, up: 0, ease: linear}
+    - {t: 41, od: 5, lean: 1440, fwd: 2.4, up: 0.35, ease: out}
+    - {t: 45, od: 5, lean: 1050, fwd: 0.9, up: 0, ease: in}
+    - {t: 48, od: 5, lean: 720, fwd: -0.6, tuck: 1, tall: 0.92, roll: 0, ease: out}
+    - {t: 50, od: 5, tuck: 0, tall: 1.06, roll: 9}
+    - {t: 52, od: 5, roll: -7, tall: 1}
+    # 6: podskok, tupnięcie, a potem do domu i do jedzenia
+    - {t: 53, od: 6, roll: 0, tall: 0.8, up: 0, legs: 0, arm: 0, arm2: 0}
+    - {t: 56, od: 6, up: 0.8, tall: 1.14, arms: 165, legs: 24, lean: 720, ease: out}
+    - {t: 58, od: 6, up: 0, tall: 0.62, arms: 30, legs: 0, lean: 730, ease: in}
+    - {t: 61, od: 6, way: 1, tall: 0.86, lean: 720}
+    - {t: 63, od: 6, way: 0.5, up: 0.7, tall: 1.05, fwd: -0.6}
+    - {t: 66, od: 6, way: 0, fwd: 0, up: 0, tall: 0.84, lean: 706, arms: 96, head: 0, ease: in}
+    - {t: 68, od: 6, head: 14, tall: 0.9}
+    - {t: 70, od: 6, head: -6, tall: 0.82}
+    - {t: 72, od: 6, head: 14, tall: 0.9}
+    - {t: 74, od: 6, head: -4, tall: 0.86, lean: 712, arms: 40}
+  fx:
+    # 1: klapnięcie na głowę: pod wrogiem siada też ziemia
+    - {model: wspolne_cios, tint: core, at: target, sized: false, pos: [0, 1.7, 0], face: true, scale: [0.8, 2.6], start: 11, life: 4, fade: 3}
+    - {model: ground, tint: none, at: target, sized: false, pos: [0, -0.4, 0], ring: [6, 0.95, 1.2], rot: [-90, 0, 0], swing: -34, rise: 0.36, ease: heave, scale: 0.62, start: 11, life: 13, fade: 0, rough: 0.6}
+    - {model: tytan_pyl, tint: none, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [5, 0.25, 0.8], rise: 0.4, scale: [0.2, 0.46], start: 11, life: 9, fade: 8, rough: 0.5, lod: medium}
+    - {model: jadeit_guzik, tint: none, at: target, sized: false, pos: [0, 2.35, 0], face: true, around: true, ring: [3, 0.62], spin: 420, ease: linear, scale: [0.42, 0.34], start: 13, life: 14, fade: 4}
+    # 2: liście sypią się przy każdym skoku
+    - {model: jadeit_listek, tint: none, od: 2, at: trail, every: 2, pos: [0, 0.5, 0], rot: [30, 0, 20], rise: -0.7, tumble: 200, scale: [0.7, 0.5], start: 4, life: 13, fade: 5}
+    - {model: jadeit_listek, tint: none, od: 2, at: target, sized: false, pos: [0, 1.5, 0], ring: [6, 0.3, 1.7], hop: 0.9, rise: -1.3, tumble: 260, scale: 0.55, start: 12, life: 15, fade: 5, rough: 0.6, lod: medium}
+    # 3: młynek
+    - {model: jadeit_kij, tint: none, od: 3, at: self, sized: false, pos: [0, 0.8, 0], spin: 1080, ease: linear, scale: [0.6, 0.95], start: 18, life: 12, fade: 0}
+    - {model: jadeit_mlynek, tint: none, od: 3, at: self, sized: false, pos: [0, 0.8, 0], spin: 1080, ease: linear, scale: [2.0, 3.1], start: 19, life: 11, fade: 3}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, sized: false, pos: [0, 1.1, 0], face: true, scale: [0.6, 2.0], start: 22, life: 4, fade: 3, hit: 1}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, sized: false, pos: [0, 1.4, 0], face: true, scale: [0.7, 2.4], start: 26, life: 4, fade: 3, hit: 2}
+    - {model: jadeit_listek, tint: none, od: 3, at: target, sized: false, pos: [0, 1.0, 0], ring: [5, 0.4, 2.4], spin: 160, hop: 0.6, rise: -0.8, tumble: 240, scale: 0.6, start: 23, life: 13, fade: 5, rough: 0.5, hit: 1, lod: medium}
+    # 4: tam, gdzie kij uderzył, wyskakują młode pędy
+    - {model: jadeit_bambus, tint: none, od: 4, at: target, sized: false, ring: [5, 1.5], scale: [[0.5, 0.02, 0.5], [0.62, 0.72, 0.62]], ease: heave, start: 23, life: 15, fade: 0, rough: 0.5, hit: 1}
+    - {model: ring, tint: main, od: 4, at: target, pos: [0, 0.08, 0], scale: [0.4, 2.0], start: 26, life: 8, fade: 6, hit: 2}
+    # 5: kula z pandy
+    - {model: tytan_pyl, tint: none, od: 5, at: self, pos: [0, 0.2, -0.5], face: true, scale: [0.4, 0.9], travel: -0.5, start: 31, life: 6, fade: 4}
+    - {model: tytan_pyl, tint: none, od: 5, at: steps, every: 1, pos: [0, 0.25, 0], face: true, scale: [0.5, 0.2], start: 35, life: 8, fade: 6}
+    - {model: tytan_pyl, tint: none, od: 5, at: steps, every: 1, pos: [0, 0.25, 0], face: true, scale: [0.5, 0.2], start: 43, life: 8, fade: 6, lod: medium}
+    - {model: wspolne_cios, tint: core, od: 5, at: target, sized: false, pos: [0, 0.9, 0], face: true, scale: [0.8, 3.0], start: 37, life: 4, fade: 3, hit: 3}
+    - {model: ground, tint: none, od: 5, at: target, sized: false, pos: [0, -0.4, 0], ring: [7, 1.0, 1.5], rot: [-90, 0, 0], swing: -40, rise: 0.46, ease: heave, scale: 0.66, start: 37, life: 14, fade: 0, rough: 0.6, hit: 3}
+    - {model: wspolne_cios, tint: second, od: 5, at: target, sized: false, pos: [0, 0.9, 0], face: true, scale: [0.8, 3.0], start: 44, life: 4, fade: 3, hit: 4}
+    - {model: jadeit_guzik, tint: none, od: 5, at: self, pos: [0, 1.12, 0], face: true, around: true, ring: [3, 0.3], spin: 300, ease: linear, scale: 0.2, start: 49, life: 9, fade: 3, lod: medium}
+    # 6: las wyrasta po bokach i za wrogami; z przodu zostaje przerwa, żeby było ich widać
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.09, 0], scale: [0.4, 2.4], start: 57, life: 9, fade: 7, hit: 5}
+    - {model: ground, tint: none, od: 6, at: target, sized: false, pos: [0, -0.4, 0], ring: [8, 1.9, 2.3], rot: [-90, 0, 0], swing: -44, rise: 0.5, ease: heave, scale: 0.7, start: 56, life: 18, fade: 0, rough: 0.6, hit: 5, lod: medium}
+    - {model: jadeit_bambus, tint: none, od: 6, at: target, sized: false, pos: [-1.94, 0, -0.8], scale: [[1.4, 0.02, 1.4], [1.9, 2.3, 1.9]], ease: heave, start: 57, life: 19, fade: 0, hit: 5, repeat: {times: 3, turn: 90}}
+    - {model: jadeit_bambus, tint: none, od: 6, at: target, sized: false, pos: [-1.94, 0, 0.8], rot: [40, 0, 0], scale: [[1.4, 0.02, 1.4], [1.9, 2.75, 1.9]], ease: heave, start: 58, life: 18, fade: 0, hit: 5, repeat: {times: 3, turn: 90}}
+    - {model: jadeit_bambus, tint: none, od: 6, at: target, sized: false, pos: [-0.92, 0, 0.25], rot: [20, 0, 0], scale: [[1.4, 0.02, 1.4], [1.7, 3.1, 1.7]], ease: heave, start: 58, life: 18, fade: 0, hit: 5, repeat: {times: 4, turn: 50}}
+    - {model: jadeit_listek, tint: none, od: 6, at: target, sized: false, pos: [0, 2.2, 0], ring: [9, 0.6, 3.2], hop: 1.2, rise: -2.0, tumble: 300, spin: 60, scale: 0.7, start: 59, life: 17, fade: 5, rough: 0.6, hit: 5, lod: medium}
+    # obiad
+    - {model: jadeit_kij, tint: none, od: 6, at: self, pos: [0, 0.5, 0.46], rot: [0, 0, 8], scale: [[0.3, 0.42, 0.42], [0.03, 0.42, 0.42]], ease: linear, start: 65, life: 11, fade: 0}
+    - {model: jadeit_listek, tint: none, od: 6, at: self, pos: [0, 0.46, 0.5], ring: [4, 0.1, 0.5], hop: 0.3, rise: -0.4, tumble: 240, scale: 0.22, start: 68, life: 8, fade: 3, rough: 0.6, lod: medium}
+  struck:
+    - {model: wspolne_cios, tint: second, at: origin, face: true, scale: [0.4, 1.3], life: 3, fade: 2}
+    - {model: jadeit_listek, tint: none, od: 2, at: origin, ring: [3, 0.2, 0.9], hop: 0.6, tumble: 240, scale: 0.4, life: 10, fade: 4, rough: 0.6, lod: medium}
+  sounds:
+    - {play: kompan.maluch_radosc, t: 2, volume: 0.7, pitch: 0.9}
+    - {play: kompan.grzyb_boing, t: 12, at: target, pitch: 0.8}
+    - {play: kazen.smiglo, t: 19, od: 3, volume: 0.7}
+    - {play: kompan.bambus, t: 23, od: 3, at: target}
+    - {play: kompan.bambus, t: 27, od: 3, at: target, pitch: 1.2}
+    - {play: kompan.pancerz_toczenie, t: 32, od: 5}
+    - {play: kompan.pancerz_uderzenie, t: 38, od: 5, at: target}
+    - {play: kompan.pancerz_uderzenie, t: 45, od: 5, at: target, pitch: 1.2}
+    - {play: terron.uderzenie, t: 58, od: 6, at: target}
+    - {play: kompan.liscie, t: 59, od: 6, at: target}
+    - {play: kompan.drewno_trzask, t: 68, od: 6, volume: 0.6, pitch: 1.8}
+  basic:
+    - {model: jadeit_listek, tint: none, at: path, scale: 0.8, spin: 0, life: 4}
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.2, 0.8], life: 4, fade: 3}
+    - {model: jadeit_listek, tint: none, at: origin, ring: [3, 0.1, 0.6], hop: 0.4, tumble: 200, scale: 0.4, life: 8, fade: 4, rough: 0.6, lod: medium}
+106: # Pszczoła Jadeitu: modliszka bambusowa
+  # Mistrz, który stoi bez ruchu, aż liść spadnie mu przed oczy. Potem wszystko jest już pocięte, a widać było tylko kreski.
+  name: Modlitwa Ostrzy
+  look: {1: "zastyga, a potem widać już tylko dwie kreski", 3: dokłada serię czterech cięć, 5: "tnie bambus, który rozpada się dopiero po chwili", 6: krzyżuje nad wrogami dwa olbrzymie ostrza}
+  color: 0x67e36e
+  second: 0xFFD76A
+  radius: 1.4
+  hits: [{t: 12, weight: 2}, {t: 14, weight: 2}, {t: 25, od: 3}, {t: 27, od: 3}, {t: 29, od: 3}, {t: 31, od: 3}, {t: 46, weight: 3, od: 5}, {t: 61, weight: 5, od: 6}]
+  end: {1: 27, 3: 42, 5: 56, 6: 75}
+  pivot: 0.3
+  body:
+    # składa ostrza jak do modlitwy i nie rusza się; jeden tick później stoi już za wrogiem
+    - {t: 3, arms: 124, lean: -8, tall: 1.08, head: 12}
+    - {t: 10, arms: 126, lean: -8, tall: 1.08, head: 14}
+    - {t: 12, way: 1, fwd: 2.2, arms: 18, open: 50, lean: 16, tall: 0.92, head: 0, wings: 34, ease: snap}
+    - {t: 17, arms: 14, open: 56, lean: 12, wings: 20, yaw: 0}
+    # 3: cztery cięcia z czterech stron, za każdym razem stoi już gdzie indziej
+    - {t: 21, od: 3, yaw: 180, arms: 124, open: 0, lean: -8, tall: 1.08, wings: 0}
+    - {t: 24, od: 3, yaw: 180, arms: 126}
+    - {t: 25, od: 3, fwd: 1.0, side: 1.5, yaw: 90, arms: 30, open: 50, ease: snap}
+    - {t: 27, od: 3, fwd: 1.0, side: -1.5, yaw: -90, arms: 100, open: 60, ease: snap}
+    - {t: 29, od: 3, fwd: 2.2, side: 0.5, yaw: 200, arms: 30, open: 40, ease: snap}
+    - {t: 31, od: 3, fwd: -0.5, side: 0, yaw: 180, arms: 16, open: 60, lean: 14, tall: 0.9, ease: snap}
+    - {t: 34, od: 3, arms: 14, lean: 10}
+    # 5: pstryka ostrzem, odwraca się i czeka; bambus jeszcze o niczym nie wie
+    - {t: 36, od: 5, yaw: 180, arms: 120, open: 0, lean: -8, tall: 1.08}
+    - {t: 38, od: 5, yaw: 360, arms: 40, open: 40, lean: 14, head: 0, ease: snap}
+    - {t: 41, od: 5, yaw: 540, arms: 124, open: 0, lean: -4, head: 18}
+    - {t: 47, od: 5, yaw: 540, arms: 124, lean: -4, head: 18, open: 0, wings: 0, up: 0}
+    # 6: unosi oba ostrza, a za nim rosną te wielkie
+    - {t: 51, od: 6, yaw: 720, head: -14, arms: 165, open: 46, lean: -14, tall: 1.12, wings: 46, up: 0.25}
+    - {t: 58, od: 6, head: -16, arms: 172, open: 54, lean: -18, tall: 1.14, wings: 56, up: 0.3}
+    - {t: 61, od: 6, head: 0, arms: 70, open: -26, lean: 18, tall: 0.92, wings: 10, up: 0, ease: in}
+    - {t: 66, od: 6, arms: 74, open: -26, lean: 14}
+  fx:
+    # 1: dwie kreski
+    - {model: jadeit_kreska, tint: none, at: target, sized: false, pos: [0, 1.1, 0], face: true, rot: [0, 0, 32], scale: [[1.4, 2.4, 1], [4.6, 3.2, 1]], start: 11, life: 5, fade: 3}
+    - {model: jadeit_kreska, tint: none, at: target, sized: false, pos: [0, 1.1, 0], face: true, rot: [0, 0, -38], scale: [[1.4, 2.4, 1], [4.6, 3.2, 1]], start: 13, life: 6, fade: 4}
+    - {model: jadeit_rozciecie, tint: none, at: target, sized: false, pos: [0, 0.07, 0], scale: [1.2, 2.2], start: 14, life: 9, fade: 7, lod: medium}
+    # 2: liść, który opada w ciszy i rozpada się na pół
+    - {model: jadeit_listek_p, tint: none, od: 2, at: home, pos: [0, 1.75, 0.75], face: true, rot: [0, 0, 60], swing: 50, rise: -1.0, ease: linear, scale: 0.62, start: 1, life: 10, fade: 0}
+    - {model: jadeit_polowka_l, tint: none, od: 2, at: home, pos: [-0.06, 0.75, 0.75], face: true, rot: [0, 0, 110], swing: -50, rise: -0.55, travel: 0.4, heading: -90, scale: 0.62, start: 11, life: 14, fade: 5}
+    - {model: jadeit_polowka_p, tint: none, od: 2, at: home, pos: [0.06, 0.75, 0.75], face: true, rot: [0, 0, 110], swing: 50, rise: -0.7, travel: 0.4, heading: 90, scale: 0.62, start: 11, life: 14, fade: 5}
+    - {model: jadeit_kreska, tint: none, od: 2, at: home, pos: [0, 0.75, 0.75], face: true, rot: [0, 0, 20], scale: [[0.4, 1, 1], [1.8, 1.6, 1]], start: 11, life: 4, fade: 3}
+    # 3: seria
+    - {model: jadeit_kreska, tint: none, od: 3, at: target, sized: false, pos: [0, 0.8, 0], face: true, rot: [0, 0, 6], scale: [[1.4, 2.4, 1], [4.8, 3.0, 1]], start: 24, life: 6, fade: 4, hit: 2}
+    - {model: jadeit_kreska, tint: none, od: 3, at: target, sized: false, pos: [0, 1.3, 0], face: true, rot: [0, 0, -64], scale: [[1.4, 2.4, 1], [4.8, 3.0, 1]], start: 26, life: 6, fade: 4, hit: 3}
+    - {model: jadeit_kreska, tint: none, od: 3, at: target, sized: false, pos: [0, 1.0, 0], face: true, rot: [0, 0, 58], scale: [[1.4, 2.4, 1], [4.8, 3.0, 1]], start: 28, life: 6, fade: 4, hit: 4}
+    - {model: jadeit_kreska, tint: none, od: 3, at: target, sized: false, pos: [0, 1.2, 0], face: true, rot: [0, 0, -20], scale: [[1.4, 2.4, 1], [5.4, 3.6, 1]], start: 30, life: 7, fade: 5, hit: 5}
+    # 4: cięcia zostają w ziemi i rozbłyskują wszystkie naraz
+    - {model: jadeit_rozciecie, tint: none, od: 4, at: target, sized: false, pos: [0, 0.08, 0], scale: [2.0, 4.2], start: 31, life: 14, fade: 8, hit: 5}
+    - {model: ground, tint: none, od: 4, at: target, sized: false, pos: [0, -0.34, 0], ring: [6, 0.9, 1.3], rot: [-90, 0, 0], swing: -40, rise: 0.4, ease: heave, scale: [0.24, 0.5, 0.6], start: 31, life: 12, fade: 0, rough: 0.6, hit: 5}
+    - {model: wspolne_cios, tint: core, od: 4, at: target, sized: false, pos: [0, 1.1, 0], face: true, scale: [0.8, 3.0], start: 32, life: 4, fade: 3, hit: 5}
+    # 5: gruby bambus za wrogiem: stoi, choć już jest pocięty
+    - {model: jadeit_plaster, tint: none, od: 5, at: target, sized: false, pos: [0, -3.5, 1.15], rise: 4.0, ease: back, scale: 0.9, start: 34, life: 11, fade: 0, hit: 6, repeat: {times: 4, step: [0, 0.86, 0], rot: [0, 0, 0]}}
+    - {model: jadeit_kreska, tint: none, od: 5, at: target, sized: false, pos: [0, 0.95, 0.6], face: true, rot: [0, 0, 7], scale: [[0.8, 1.6, 1], [4.0, 2.4, 1]], start: 37, life: 5, fade: 3, hit: 6, repeat: {times: 3, step: [0, 0.86, 0], start: 1, rot: [0, 0, -9]}}
+    - {model: jadeit_plaster, tint: none, od: 5, at: target, sized: false, pos: [0, 0.5, 1.15], rise: -0.25, travel: 0.8, heading: 60, rot: [0, 0, 0], swing: 84, ease: in, scale: 0.9, start: 45, life: 13, fade: 4, hit: 6}
+    - {model: jadeit_plaster, tint: none, od: 5, at: target, sized: false, pos: [0, 1.36, 1.15], rise: -1.1, travel: 1.9, heading: -120, swing: -96, ease: in, scale: 0.9, start: 44, life: 13, fade: 4, hit: 6}
+    - {model: jadeit_plaster, tint: none, od: 5, at: target, sized: false, pos: [0, 2.22, 1.15], rise: -1.95, travel: 1.5, heading: 150, swing: 100, ease: in, scale: 0.9, start: 43, life: 13, fade: 4, hit: 6}
+    - {model: jadeit_plaster, tint: none, od: 5, at: target, sized: false, pos: [0, 3.08, 1.15], rise: -2.8, travel: 2.3, heading: 215, swing: -170, ease: in, scale: 0.9, start: 42, life: 13, fade: 4, hit: 6}
+    - {model: tytan_pyl, tint: none, od: 5, at: target, sized: false, pos: [0, 0.35, 0.3], face: true, around: true, ring: [6, 0.7, 2.0], rise: 0.5, scale: [0.6, 1.3], start: 46, life: 9, fade: 8, rough: 0.5, hit: 6, lod: medium}
+    # 6: ostrza jak dom: wstają, wiszą i zamykają się jak nożyce
+    - {model: jadeit_sierp_p, tint: none, od: 6, at: target, sized: false, pos: [-1.5, 0.3, 0], face: upright, pivot: [0, -0.46, 0], rot: [0, 0, 100], swing: -64, ease: back, scale: [[1.5, 1.5, 1], [5.6, 5.6, 1]], start: 50, life: 8, fade: 0, hit: 7}
+    - {model: jadeit_sierp_l, tint: none, od: 6, at: target, sized: false, pos: [1.5, 0.3, 0], face: upright, pivot: [0, -0.46, 0], rot: [0, 0, -100], swing: 64, ease: back, scale: [[1.5, 1.5, 1], [5.6, 5.6, 1]], start: 50, life: 8, fade: 0, hit: 7}
+    - {model: jadeit_sierp_p, tint: none, od: 6, at: target, sized: false, pos: [-1.5, 0.3, 0], face: upright, pivot: [0, -0.46, 0], rot: [0, 0, 36], swing: -76, ease: in, scale: 5.6, start: 58, life: 3, fade: 0, hit: 7}
+    - {model: jadeit_sierp_l, tint: none, od: 6, at: target, sized: false, pos: [1.5, 0.3, 0], face: upright, pivot: [0, -0.46, 0], rot: [0, 0, -36], swing: 76, ease: in, scale: 5.6, start: 58, life: 3, fade: 0, hit: 7}
+    - {model: jadeit_sierp_p, tint: none, od: 6, at: target, sized: false, pos: [-1.5, 0.3, 0], face: upright, pivot: [0, -0.46, 0], rot: [0, 0, -40], scale: 5.6, start: 62, life: 11, fade: 5, hit: 7}
+    - {model: jadeit_sierp_l, tint: none, od: 6, at: target, sized: false, pos: [1.5, 0.3, 0], face: upright, pivot: [0, -0.46, 0], rot: [0, 0, 40], scale: 5.6, start: 62, life: 11, fade: 5, hit: 7}
+    - {model: jadeit_kreska, tint: none, od: 6, at: target, sized: false, pos: [0, 1.6, 0], face: true, rot: [0, 0, 48], scale: [[2, 4, 1], [8.5, 6, 1]], start: 60, life: 8, fade: 5, hit: 7}
+    - {model: jadeit_kreska, tint: none, od: 6, at: target, sized: false, pos: [0, 1.6, 0], face: true, rot: [0, 0, -48], scale: [[2, 4, 1], [8.5, 6, 1]], start: 60, life: 8, fade: 5, hit: 7}
+    - {model: jadeit_rozciecie, tint: none, od: 6, at: target, sized: false, pos: [0, 0.09, 0], rot: [30, 0, 0], scale: [2.0, 6.0], start: 60, life: 13, fade: 8, hit: 7}
+    - {model: ring, tint: core, od: 6, at: target, sized: false, pos: [0, 0.12, 0], scale: [1.4, 7.0], start: 60, life: 8, fade: 6, hit: 7}
+  struck:
+    - {model: jadeit_kreska, tint: none, at: origin, face: true, rot: [0, 0, 40], scale: [[0.4, 1, 1], [1.7, 1.4, 1]], life: 4, fade: 3}
+    - {model: jadeit_kreska, tint: none, od: 2, at: origin, face: true, rot: [0, 0, -50], scale: [[0.4, 1, 1], [1.7, 1.4, 1]], start: 1, life: 4, fade: 3, lod: medium}
+  sounds:
+    - {play: hanami.dzwonek, t: 2, volume: 0.6, pitch: 1.2}
+    - {play: kompan.ciecie, t: 12, at: target, pitch: 1.5}
+    - {play: kazen.ostrze, t: 14, at: target, volume: 0.7, pitch: 1.3}
+    - {play: kompan.ciecie, t: 25, od: 3, at: target, pitch: 1.3}
+    - {play: kompan.ciecie, t: 29, od: 3, at: target, pitch: 1.6}
+    - {play: kazen.ostrze, t: 38, od: 5, volume: 0.6, pitch: 1.5}
+    - {play: kompan.drzewo_pada, t: 43, od: 5, at: target, pitch: 1.2}
+    - {play: kompan.owad_bzyk, t: 50, od: 6, pitch: 0.7}
+    - {play: umbra.nozyce, t: 59, od: 6, at: target, pitch: 0.75}
+  basic:
+    - {model: jadeit_kreska, tint: none, at: path, face: true, rot: [0, 0, 60], scale: [0.7, 1.6, 1], spin: 90, life: 4}
+    - {model: jadeit_kreska, tint: none, at: origin, face: true, rot: [0, 0, -35], scale: [[0.4, 1, 1], [1.6, 1.4, 1]], life: 4, fade: 3}
+    - {model: jadeit_kreska, tint: none, at: origin, face: true, rot: [0, 0, 50], scale: [[0.4, 1, 1], [1.3, 1.2, 1]], start: 1, life: 4, fade: 3, lod: medium}
+107: # Aksolotl Jadeitu: karp koi
+  # Wytrwała rybka, która marzy, żeby zostać smokiem. Każdy poziom to jeden krok tej drogi: rzeka, wodospad, brama, smok.
+  name: Droga Smoka
+  look: {1: podpływa zakosami i chlaszcze ogonem, 3: wspina się na wodospad i spada razem z nim, 5: przeskakuje przez złotą bramę i zaczyna lśnić, 6: na chwilę zostaje złotym smokiem}
+  color: 0xff985b
+  second: 0xFFD24A
+  radius: 2.4
+  hits: [{t: 12, weight: 3}, {t: 27, weight: 4, od: 3}, {t: 42, weight: 4, od: 5}, {t: 58, weight: 5, od: 6}]
+  end: {1: 26, 3: 40, 5: 55, 6: 75}
+  body:
+    # płynie wężykiem, obraca się przed wrogiem i daje mu ogonem
+    - {t: 3, fwd: -0.25, side: -0.3, lean: -8, yaw: -24, roll: 10, tail: 26, wag: 1}
+    - {t: 7, way: 0.55, fwd: 0, side: 0.45, up: 0.45, lean: 4, yaw: 28, roll: -14, tail: -30}
+    - {t: 10, way: 0.95, side: 0, up: 0.35, yaw: 70, roll: 8, tail: 55, wag: 0}
+    - {t: 12, way: 1, fwd: 0.3, up: 0.25, yaw: 200, roll: -18, tail: -55, ease: in}
+    - {t: 17, fwd: -0.5, up: 0.4, yaw: 360, roll: 0, lean: 0, tail: 0, ease: out}
+    # 3: pod prąd, nosem w górę, a na szczycie przewraca się na drugą stronę
+    - {t: 18, od: 3, fwd: 0, up: 0.3, lean: -60, wag: 1, ease: out}
+    - {t: 20, od: 3, fwd: 0.3, up: 1.1, lean: -86, roll: 8}
+    - {t: 22, od: 3, up: 1.9, roll: -8}
+    - {t: 24, od: 3, fwd: 0.6, up: 2.9, lean: -40, roll: 0, ease: out}
+    - {t: 27, od: 3, fwd: 0.75, up: 0.7, lean: 78, wag: 0, ease: in}
+    - {t: 31, od: 3, fwd: -0.7, up: 0.5, lean: 0, shake: 0, ease: out}
+    # 5: cofa się, zbiera odwagę i skacze przez bramę
+    - {t: 34, od: 5, fwd: -2.0, up: 0.1, lean: -14, tall: 0.9, shake: 0.4, wag: 1}
+    - {t: 36, od: 5, fwd: -2.2, up: 0.1, lean: -20}
+    - {t: 42, od: 5, fwd: 0.9, up: 0.8, lean: 12, tall: 1.05, shake: 0, ease: in}
+    - {t: 46, od: 5, fwd: 2.0, up: 1.3, lean: -30, tall: 1, size: 1, wag: 1, ease: out}
+    # 6: znika w błysku; stąd wylatuje smok, a rybka wraca dopiero z nim
+    - {t: 48, od: 6, size: 0.02, up: 1.7, lean: -60, wag: 0, ease: in}
+    - {t: 53, od: 6, fwd: 2.0, up: 1.7, way: 1, lean: -60}
+    - {t: 58, od: 6, way: 0, fwd: 0, up: 0.6, lean: 0}
+    - {t: 66, od: 6, size: 0.02, yaw: 360, wag: 0}
+    - {t: 69, od: 6, size: 1.08, yaw: 720, up: 0.5, wag: 1, ease: out}
+  shots:
+    - {t: 47, od: 6, end: 58, from: body, pos: [0, 0.6, 0], aim: [0, 1.0, 0], arc: 0.9, swirl: [2.8, 1]}
+    - {t: 58, od: 6, end: 68, from: target, to: body, pos: [0, 1.0, 0], aim: [0, 0.5, 0], arc: 2.4, swirl: [1.5, -1]}
+    - {t: 53, od: 6, end: 64, from: body, pos: [0, 0.6, 0], aim: [0, 1.0, 0], arc: 0.9, swirl: [2.8, 1]}
+    - {t: 64, od: 6, end: 73, from: target, to: body, pos: [0, 1.0, 0], aim: [0, 0.5, 0], arc: 2.4, swirl: [1.5, -1]}
+  fx:
+    # 1: plusk
+    - {model: woda_babel, tint: none, at: trail, every: 2, pos: [0, 0.4, 0], face: true, rise: 0.4, scale: [0.12, 0.3], start: 1, life: 9, fade: 3, lod: medium}
+    - {model: woda_plusk, tint: none, at: target, sized: false, pos: [0, 0, 0], face: upright, scale: [[1.0, 0.5, 1], [3.0, 2.6, 1]], ease: heave, start: 11, life: 9, fade: 3}
+    - {model: woda_krag, tint: none, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.9], start: 11, life: 9, fade: 7}
+    - {model: wspolne_cios, tint: core, at: target, sized: false, pos: [0, 1.0, 0], face: true, scale: [0.6, 2.2], start: 11, life: 4, fade: 3}
+    # 2: łuski, które gubi w locie, i kręgi na wodzie, której nie ma
+    - {model: woda_krag, tint: none, od: 2, at: trail, every: 3, pos: [0, 0.35, 0], scale: [0.3, 1.5], start: 1, life: 11, fade: 9, lod: medium}
+    - {model: jadeit_rybia_luska, tint: none, od: 2, at: target, sized: false, pos: [0, 1.0, 0], face: true, around: true, ring: [6, 0.3, 1.6], hop: 1.1, rise: -0.7, tumble: 260, scale: 0.28, start: 12, life: 13, fade: 4, rough: 0.6}
+    # 3: wodospad spada z nieba za plecami wroga
+    - {model: jadeit_wodospad, tint: none, od: 3, at: target, sized: false, pos: [0, 4.6, 1.0], face: upright, rise: -4.6, scale: [[4.2, 0.1, 1], [4.8, 4.6, 1]], ease: in, start: 14, life: 4, fade: 0, hit: 1}
+    - {model: jadeit_wodospad, tint: none, od: 3, at: target, sized: false, pos: [0, 0, 1.0], face: upright, scale: [[4.8, 4.6, 1], [5.0, 4.6, 1]], start: 19, life: 6, fade: 0, hit: 1}
+    - {model: jadeit_wodospad, tint: none, od: 3, at: target, sized: false, pos: [0, 0, 1.0], face: upright, travel: -0.9, scale: [[5.0, 4.6, 1], [7.0, 0.4, 1]], ease: in, start: 25, life: 4, fade: 1, hit: 1}
+    - {model: woda_piana, tint: none, od: 3, at: target, sized: false, pos: [0, 0.1, 0.9], face: upright, scale: [[3.0, 0.5, 1], [4.2, 1.0, 1]], start: 17, life: 9, fade: 2, hit: 1, lod: medium}
+    - {model: woda_plusk, tint: none, od: 3, at: target, sized: false, pos: [0, 0, 0], face: upright, scale: [[1.6, 0.6, 1], [4.4, 3.2, 1]], ease: heave, start: 26, life: 10, fade: 3, hit: 1}
+    - {model: woda_krag, tint: none, od: 3, at: target, pos: [0, 0.08, 0], scale: [0.5, 2.6], start: 26, life: 10, fade: 8, hit: 1}
+    - {model: woda_krople, tint: none, od: 3, at: target, sized: false, pos: [0, 1.2, 0], face: true, scale: [1.0, 3.4], start: 26, life: 6, fade: 4, hit: 1, lod: medium}
+    # 4: z miejsca, w które spadł, bije gejzer
+    - {model: woda_slup, tint: none, od: 4, at: target, sized: false, pos: [0, 0, 0], face: upright, scale: [[1.0, 0.4, 1], [2.2, 4.4, 1]], ease: heave, start: 27, life: 11, fade: 3, hit: 1}
+    - {model: woda_plusk, tint: none, od: 4, at: target, face: upright, around: true, ring: [6, 0.6, 0.95], scale: [[0.2, 0.1, 1], [0.5, 0.42, 1]], ease: heave, start: 28, life: 9, fade: 3, rough: 0.5, hit: 1, lod: medium}
+    # 5: Smocza Brama
+    - {model: jadeit_brama, tint: none, od: 5, at: target, sized: false, pos: [0, -2.4, -1.25], rise: 4.72, ease: heave, scale: 1.55, start: 29, life: 24, fade: 0, hit: 2}
+    - {model: tytan_pyl, tint: none, od: 5, at: target, sized: false, pos: [-1.8, 0.3, -1.4], face: true, scale: [0.6, 1.2], start: 29, life: 9, fade: 7, hit: 2, repeat: {times: 2, step: [3.6, 0, 0]}}
+    - {model: swiatlo_halo, tint: none, od: 5, at: target, sized: false, pos: [0, 1.7, -1.2], face: true, scale: [0.6, 3.6], start: 39, life: 7, fade: 5, hit: 2}
+    - {model: swiatlo_blysk, tint: none, od: 5, at: target, sized: false, pos: [0, 1.7, -1.2], face: true, scale: [1.0, 4.4], start: 39, life: 5, fade: 3, hit: 2}
+    - {model: swiatlo_iskra, tint: none, od: 5, at: self, pos: [0, 0.5, 0], face: true, around: true, ring: [6, 0.75], spin: 260, hop: 0.2, scale: [0.12, 0.26], start: 40, life: 8, fade: 3, rough: 0.6, lod: medium}
+    - {model: wspolne_cios, tint: second, od: 5, at: target, sized: false, pos: [0, 1.1, 0], face: true, scale: [0.8, 3.2], start: 41, life: 4, fade: 3, hit: 2}
+    - {model: jadeit_rybia_luska, tint: none, od: 5, at: target, sized: false, pos: [0, 1.2, 0], face: true, around: true, ring: [7, 0.4, 2.5], hop: 1.4, rise: -1.0, tumble: 320, scale: 0.32, start: 42, life: 14, fade: 4, rough: 0.6, hit: 2, lod: medium}
+    # 6: smok
+    - {model: swiatlo_slonce, tint: none, od: 6, at: self, sized: false, pos: [0, 0.8, 0], face: true, scale: [0.8, 4.0], start: 46, life: 6, fade: 4}
+    - {model: jadeit_smok_zloty, tint: none, od: 6, at: path, nth: 1, sized: false, scale: [1.0, 1.5], ease: out, life: 11}
+    - {model: jadeit_smok_zloty_cialo, tint: none, od: 6, at: line, every: 1, nth: 1, sized: false, scale: [[1.5, 1.5, 1.06], [0.9, 0.9, 1.06]], ease: in, life: 6, fade: 0}
+    - {model: jadeit_smok_zloty, tint: none, od: 6, at: path, nth: 2, sized: false, scale: [1.5, 0.9], ease: in, life: 10}
+    - {model: jadeit_smok_zloty_cialo, tint: none, od: 6, at: line, every: 1, nth: 2, sized: false, scale: [[1.5, 1.5, 1.06], [0.9, 0.9, 1.06]], ease: in, life: 6, fade: 0}
+    - {model: jadeit_smok_zloty_ogon, tint: none, od: 6, at: path, nth: 3, sized: false, scale: 1.2, life: 11}
+    - {model: jadeit_smok_zloty_ogon, tint: none, od: 6, at: path, nth: 4, sized: false, scale: [1.2, 0.8], life: 10}
+    - {model: swiatlo_slonce, tint: none, od: 6, at: target, sized: false, pos: [0, 1.2, 0], face: true, scale: [1.4, 5.0], start: 57, life: 7, fade: 5, hit: 3}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.5, 2.8], start: 57, life: 9, fade: 7, hit: 3}
+    - {model: woda_plusk, tint: none, od: 6, at: target, face: upright, around: true, ring: [6, 0.7, 1.15], scale: [[0.2, 0.1, 1], [0.55, 0.45, 1]], ease: heave, start: 57, life: 10, fade: 3, rough: 0.5, hit: 3, lod: medium}
+    - {model: jadeit_rybia_luska, tint: none, od: 6, at: target, sized: false, pos: [0, 1.4, 0], face: true, around: true, ring: [8, 0.6, 3.4], hop: 1.8, rise: -1.2, tumble: 360, scale: 0.36, start: 58, life: 16, fade: 5, rough: 0.6, hit: 3, lod: medium}
+    - {model: swiatlo_blysk, tint: none, od: 6, at: self, pos: [0, 0.5, 0], face: true, scale: [0.4, 1.8], start: 66, life: 6, fade: 4}
+  struck:
+    - {model: wspolne_cios, tint: core, at: origin, face: true, scale: [0.3, 1.2], life: 3, fade: 2}
+    - {model: woda_krople, tint: none, at: origin, face: true, scale: [0.4, 1.6], life: 5, fade: 3}
+    - {model: jadeit_rybia_luska, tint: none, od: 2, at: origin, face: true, around: true, ring: [3, 0.2, 0.8], hop: 0.5, tumble: 200, scale: 0.26, life: 9, fade: 3, rough: 0.6, lod: medium}
+  sounds:
+    - {play: kompan.babelki, t: 2, volume: 0.7, pitch: 1.1}
+    - {play: kompan.sluz_plask, t: 12, at: target, pitch: 0.9}
+    - {play: nereus.przyplyw, t: 15, od: 3, at: target, volume: 0.8}
+    - {play: nereus.gejzer, t: 27, od: 3, at: target}
+    - {play: kompan.gong, t: 30, od: 5, at: target, volume: 0.8}
+    - {play: nereus.rzut, t: 38, od: 5, pitch: 1.1}
+    - {play: solaris.rozblysk, t: 42, od: 5, at: target, volume: 0.8}
+    - {play: kompan.smok_ryk, t: 48, od: 6, at: target, pitch: 1.1}
+    - {play: draven.zagarniecie, t: 58, od: 6, at: target}
+  basic:
+    - {model: woda_babel, tint: none, at: path, face: true, scale: 0.42, life: 4}
+    - {model: jadeit_rybia_luska, tint: none, at: wake, every: 1, face: true, scale: [0.22, 0.08], life: 6, fade: 3}
+    - {model: woda_krople, tint: none, at: origin, face: true, scale: [0.3, 1.1], life: 5, fade: 3}
+108: # Śluz Jadeitu: lotosowy duszek
+  # Łagodny i spokojny: wdech, wydech, płatek. Nie bije nikogo; to kwiat, który akurat rozkwita tam, gdzie stoi wróg.
+  name: Płatek po Płatku
+  look: {1: "z wydechem wypuszcza płatek, który do niego wraca", 3: siedem płatków krąży i trafia po kolei, 5: zamyka wrogów w wielkim pąku lotosu, 6: "pąk rozkwita w lotos ze światła"}
+  color: 0xffadc5
+  second: 0xFFE08A
+  radius: 2.6
+  hits: [{t: 12, weight: 3}, {t: 24, od: 3}, {t: 27, od: 3}, {t: 30, od: 3}, {t: 33, od: 3}, {t: 46, weight: 3, od: 5}, {t: 57, weight: 6, od: 6}]
+  end: {1: 27, 3: 43, 5: 58, 6: 76}
+  pivot: 0.1
+  body:
+    # wdech, wydech
+    - {t: 4, way: 0.15, tall: 1.14, head: -10, arms: 20, lean: -5}
+    - {t: 8, way: 0.36, tall: 0.88, head: 8, arms: 70, lean: 8, ease: out}
+    - {t: 13, tall: 1.08, head: 0, arms: 40, lean: 0}
+    - {t: 17, tall: 0.95}
+    - {t: 20, tall: 1.1, arms: 90, lean: -8, fwd: -0.1, yaw: 0}
+    - {t: 23, tall: 1, arms: 20, lean: 0, fwd: 0}
+    # 3: powolny obrót jak w tai-chi, raz jedną, raz drugą ręką
+    - {t: 24, od: 3, arm: 100, arm2: 20, yaw: 60, roll: 7, tall: 0.94}
+    - {t: 27, od: 3, arm: 20, arm2: 100, yaw: 150, roll: -7, tall: 1.04}
+    - {t: 30, od: 3, arm: 100, arm2: 20, yaw: 250, roll: 7, tall: 0.94}
+    - {t: 33, od: 3, arms: 100, yaw: 360, roll: 0, tall: 1.1, lean: 8, open: 0}
+    # 5: rozkłada ręce i powoli je składa
+    - {t: 38, od: 5, arms: 90, open: 80, tall: 0.86, lean: -6, head: -8}
+    - {t: 42, od: 5, arms: 92, open: 84, tall: 0.84}
+    - {t: 46, od: 5, arms: 100, open: -14, tall: 1.08, lean: 6, head: 10, ease: in}
+    - {t: 50, od: 5, arms: 90, open: -10, tall: 0.96, up: 0, legs: 0}
+    # 6: siada w powietrzu, medytuje, a potem rozkwita razem z kwiatem
+    - {t: 52, od: 6, up: 0.55, legs: 40, tall: 0.94, lean: 0, head: 12}
+    - {t: 54, od: 6, up: 0.6, tall: 0.88, head: 14, open: -10, arm: 90, arm2: 90}
+    - {t: 57, od: 6, up: 0.95, tall: 1.18, arms: 150, open: 60, head: -16, yaw: 360, ease: out}
+    - {t: 66, od: 6, up: 0.75, tall: 1.02, arms: 130, open: 70, yaw: 450, legs: 40, head: -16}
+    - {t: 72, od: 6, up: 0, legs: 0, tall: 1, arms: 20, open: 0, yaw: 720, head: 0}
+  shots:
+    - {t: 6, end: 12, pos: [0, 0.9, 0.3], arc: 0.6, curve: 1.0}
+    - {t: 12, end: 20, from: target, to: body, aim: [0, 0.8, 0.3], arc: 0.9, curve: -1.2}
+    # siedem płatków z kręgu, każdy ze swojego miejsca; im później trafia, tym dłużej wisi
+    - {t: 21, od: 3, end: 24, pos: [0.0, 0.7, 1.6], ease: in}
+    - {t: 21, od: 3, end: 26, pos: [1.25, 0.7, 1.0], curve: 0.6, ease: in}
+    - {t: 21, od: 3, end: 27, pos: [-1.25, 0.7, 1.0], curve: -0.6, ease: in}
+    - {t: 21, od: 3, end: 29, pos: [1.56, 0.7, -0.36], curve: 1.0, ease: in}
+    - {t: 21, od: 3, end: 30, pos: [-1.56, 0.7, -0.36], curve: -1.0, ease: in}
+    - {t: 21, od: 3, end: 32, pos: [0.7, 0.7, -1.44], arc: 0.9, ease: in}
+    - {t: 21, od: 3, end: 33, pos: [-0.7, 0.7, -1.44], arc: 1.4, ease: in}
+  fx:
+    # 1: jeden płatek, tam i z powrotem
+    - {model: jadeit_platek_p, tint: none, at: path, sized: false, nth: 1, face: true, rot: [0, 0, -40], swing: 80, ease: linear, scale: 0.9, life: 6}
+    - {model: jadeit_platek_p, tint: none, at: path, sized: false, nth: 2, face: true, rot: [0, 0, -40], swing: 80, ease: linear, scale: 0.9, life: 8}
+    - {model: jadeit_platek, tint: none, at: self, pos: [0, 0.9, 0.35], rot: [0, 40, 0], swing: 90, scale: [0.2, 1.1], start: 1, life: 6, fade: 0}
+    - {model: sakura_blysk, tint: none, at: target, sized: false, pos: [0, 1.0, 0], face: true, swing: 60, scale: [0.5, 2.4], start: 11, life: 6, fade: 4}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.3, 1.2], start: 11, life: 8, fade: 6, lod: medium}
+    # 2: płynie na liściu lotosu, a za płatkiem lecą mniejsze
+    - {model: jadeit_lisc_lotosu, tint: none, od: 2, at: self, pos: [0, 0.05, 0], spin: 70, ease: back, scale: [0.4, 2.2], start: 0, life: 24, fade: 4}
+    - {model: sakura_platek, tint: none, od: 2, at: wake, every: 1, nth: 1, sized: false, rise: -0.4, tumble: 160, scale: [0.34, 0.12], life: 10, fade: 4}
+    - {model: sakura_platek, tint: none, od: 2, at: wake, every: 2, nth: 2, sized: false, rise: -0.4, tumble: 160, scale: [0.34, 0.12], life: 10, fade: 4, lod: medium}
+    # 3: siedem płatków
+    - {model: jadeit_platek, tint: none, od: 3, at: self, pos: [0, 0.7, 0], ring: [7, 0.4, 1.6], spin: 360, ease: out, scale: [0.3, 0.95], start: 13, life: 8, fade: 0}
+    - {model: jadeit_platek_p, tint: none, od: 3, at: path, sized: false, nth: 3, face: true, rot: [0, 0, -45], swing: 70, scale: 0.85, life: 12}
+    - {model: jadeit_platek_p, tint: none, od: 3, at: path, sized: false, nth: 4, face: true, rot: [0, 0, -45], swing: 70, scale: 0.85, life: 12}
+    - {model: jadeit_platek_p, tint: none, od: 3, at: path, sized: false, nth: 5, face: true, rot: [0, 0, 45], swing: -70, scale: 0.85, life: 12}
+    - {model: jadeit_platek_p, tint: none, od: 3, at: path, sized: false, nth: 6, face: true, rot: [0, 0, -45], swing: 70, scale: 0.85, life: 12}
+    - {model: jadeit_platek_p, tint: none, od: 3, at: path, sized: false, nth: 7, face: true, rot: [0, 0, 45], swing: -70, scale: 0.85, life: 12}
+    - {model: jadeit_platek_p, tint: none, od: 3, at: path, sized: false, nth: 8, face: true, rot: [0, 0, -45], swing: 70, scale: 0.85, life: 12}
+    - {model: jadeit_platek_p, tint: none, od: 3, at: path, sized: false, nth: 9, face: true, rot: [0, 0, 45], swing: -70, scale: 0.85, life: 12}
+    - {model: sakura_blysk, tint: none, od: 3, at: target, sized: false, pos: [0, 0.9, 0], face: true, swing: 60, scale: [0.4, 1.7], start: 23, life: 5, fade: 3, hit: 1, repeat: {times: 4, step: [0.1, 0.14, 0], start: 3, hit: 1}}
+    # 4: pod wrogiem rozkłada się liść i idzie po nim fala
+    - {model: jadeit_lisc_lotosu, tint: none, od: 4, at: target, pos: [0, 0.07, 0], spin: 60, ease: back, scale: [0.3, 1.7], start: 31, life: 16, fade: 4, hit: 4}
+    - {model: woda_krag, tint: none, od: 4, at: target, pos: [0, 0.1, 0], scale: [0.4, 2.2], start: 32, life: 9, fade: 7, hit: 4}
+    - {model: sakura_platki, tint: none, od: 4, at: target, sized: false, pos: [0, 1.0, 0], face: true, rise: 0.6, scale: [0.9, 3.0], start: 32, life: 9, fade: 6, hit: 4, lod: medium}
+    # 5: pąk: płatki wyrastają na płask, a potem zamykają się nad wrogami
+    - {model: jadeit_platek_b, tint: none, od: 5, at: target, sized: false, pos: [0, 0.05, 0], ring: [8, 1.45], rot: [90, 0, -78], pivot: [0, -0.5, 0], ease: back, scale: [[1, 0.5, 0.5], [1, 3.2, 3.2]], start: 36, life: 5, fade: 0, hit: 5}
+    - {model: jadeit_platek_b, tint: none, od: 5, at: target, sized: false, pos: [0, 0.05, 0], ring: [8, 1.45], rot: [90, 0, -78], swing: 102, pivot: [0, -0.5, 0], ease: in, scale: [1, 3.2, 3.2], start: 41, life: 5, fade: 0, hit: 5}
+    - {model: jadeit_platek_b, tint: none, od: 5, do: 5, at: target, sized: false, pos: [0, 0.05, 0], ring: [8, 1.45], rot: [90, 0, 24], pivot: [0, -0.5, 0], scale: [1, 3.2, 3.2], start: 47, life: 9, fade: 5, hit: 5}
+    - {model: ring, tint: main, od: 5, at: target, pos: [0, 0.09, 0], scale: [1.4, 0.4], start: 41, life: 6, fade: 3, hit: 5}
+    - {model: sakura_blysk, tint: none, od: 5, at: target, sized: false, pos: [0, 3.0, 0], face: true, swing: 60, scale: [0.6, 3.0], start: 45, life: 6, fade: 4, hit: 5}
+    - {model: sakura_platek, tint: none, od: 5, at: target, sized: false, pos: [0, 2.6, 0], ring: [8, 0.5, 2.6], hop: 0.9, rise: -2.0, tumble: 240, scale: 0.4, start: 46, life: 13, fade: 4, rough: 0.6, hit: 5, lod: medium}
+    # 6: pąk bierze jeden oddech i się otwiera; płatki kładą się nisko, a wrogowie stoją w środku kwiatu
+    - {model: jadeit_platek_b, tint: none, od: 6, at: target, sized: false, pos: [0, 0.05, 0], ring: [8, 1.45], rot: [90, 0, 24], pivot: [0, -0.5, 0], scale: [[1, 3.2, 3.2], [1, 3.5, 3.5]], start: 47, life: 8, fade: 0, hit: 5}
+    - {model: jadeit_platek_b, tint: none, od: 6, at: target, sized: false, pos: [0, 0.05, 0], ring: [8, 1.45], rot: [90, 0, 24], swing: -98, pivot: [0, -0.5, 0], ease: out, scale: [[1, 3.5, 3.5], [1, 3.9, 3.9]], start: 55, life: 7, fade: 0, hit: 6}
+    - {model: jadeit_platek_b, tint: none, od: 6, at: target, sized: false, pos: [0, 0.05, 0], ring: [8, 1.45], rot: [90, 0, -74], pivot: [0, -0.5, 0], scale: [1, 3.9, 3.9], start: 62, life: 12, fade: 5, hit: 6}
+    - {model: jadeit_platek_b, tint: none, od: 6, at: target, sized: false, pos: [0, 0.05, 0], ring: [6, 0.95, 0.95, 30], rot: [90, 0, 16], swing: -70, pivot: [0, -0.5, 0], ease: out, scale: [[1, 1.8, 1.8], [1, 2.4, 2.4]], start: 56, life: 8, fade: 0, hit: 6}
+    - {model: jadeit_platek_b, tint: none, od: 6, at: target, sized: false, pos: [0, 0.05, 0], ring: [6, 0.95, 0.95, 30], rot: [90, 0, -54], pivot: [0, -0.5, 0], scale: [1, 2.4, 2.4], start: 64, life: 10, fade: 5, hit: 6}
+    - {model: jadeit_lotos, tint: none, od: 6, at: target, sized: false, pos: [0, 0.12, 0], spin: 40, ease: out, scale: [1.0, 8.0], start: 56, life: 18, fade: 5, hit: 6}
+    - {model: swiatlo_slup, tint: none, od: 6, lod: medium, at: target, sized: false, pos: [0, 0, 0], face: upright, scale: [[0.6, 2.0, 1], [2.2, 6.0, 1]], ease: out, start: 56, life: 14, fade: 7, hit: 6}
+    - {model: ring, tint: main, od: 6, at: target, pos: [0, 0.16, 0], scale: [0.5, 2.8], start: 56, life: 9, fade: 7, hit: 6}
+    - {model: swiatlo_iskra, tint: none, od: 6, at: target, sized: false, pos: [0, 0.8, 0], face: true, around: true, ring: [8, 0.5, 2.2], rise: 3.0, spin: 90, scale: [0.3, 0.12], start: 57, life: 16, fade: 6, rough: 0.6, hit: 6, lod: medium}
+    - {model: jadeit_lotos, tint: none, od: 6, at: self, pos: [0, -0.12, 0], spin: 120, ease: back, scale: [0.4, 1.7], start: 52, life: 19, fade: 4}
+  struck:
+    - {model: sakura_blysk, tint: none, at: origin, face: true, swing: 40, scale: [0.3, 1.2], life: 4, fade: 3}
+    - {model: sakura_platek, tint: none, od: 2, at: origin, ring: [2, 0.2, 0.8], hop: 0.4, rise: -0.4, tumble: 200, scale: 0.28, life: 7, fade: 3, rough: 0.6, lod: medium}
+  sounds:
+    - {play: hanami.powiew, t: 3, volume: 0.7, pitch: 1.2}
+    - {play: hanami.dzwonek, t: 12, at: target, pitch: 1.1}
+    - {play: hanami.platki, t: 22, od: 3, volume: 0.8}
+    - {play: hanami.dzwonek, t: 27, od: 3, at: target, pitch: 1.3}
+    - {play: hanami.trafienie, t: 32, od: 3, at: target, pitch: 1.2}
+    - {play: hanami.paki, t: 41, od: 5, at: target, pitch: 0.9}
+    - {play: kompan.gong, t: 46, od: 5, at: target, volume: 0.7, pitch: 1.4}
+    - {play: hanami.kwiat, t: 56, od: 6, at: target}
+    - {play: solaris.chor, t: 58, od: 6, at: target, volume: 0.7, pitch: 1.2}
+  basic:
+    - {model: jadeit_platek, tint: none, at: path, swing: 180, scale: 0.6, life: 4}
+    - {model: sakura_blysk, tint: none, at: origin, face: true, swing: 40, scale: [0.2, 0.9], life: 5, fade: 3}
+109: # Sowa Jadeitu: żuraw jadeitowy
+  # Mistrz etykiety. Zanim uderzy, kłania się; po walce kłania się jeszcze raz. Pióra składa w papier, a papier w żurawie.
+  name: Taniec Żurawia
+  look: {1: "kłania się i pchnie dziobem jak włócznią", 3: "staje na jednej nodze i tnie skrzydłem jak wachlarzem", 5: posyła kluczem pięć papierowych żurawi, 6: składa z papieru wielkiego żurawia i zrzuca go na wrogów}
+  color: 0x43e6a3
+  second: 0xFFD76A
+  radius: 2.1
+  hits: [{t: 12, weight: 3}, {t: 26, weight: 3, od: 3}, {t: 38, weight: 2, od: 5}, {t: 41, weight: 1.5, od: 5}, {t: 44, weight: 1.5, od: 5}, {t: 62, weight: 5, od: 6}]
+  end: {1: 27, 3: 39, 5: 57, 6: 76}
+  pivot: 0.35
+  body:
+    # ukłon do samej ziemi, cofnięta szyja i proste pchnięcie
+    - {t: 3, lean: 30, head: 30, wings: 50, flap: 0}
+    - {t: 6, lean: 36, head: 40, wings: 60}
+    - {t: 9, way: 0.6, fwd: -0.25, up: 0.35, lean: -18, head: -16, wings: 44, ease: out}
+    - {t: 12, way: 1, fwd: 0.4, up: 0.1, lean: 10, head: 4, wings: -26, tall: 0.92, flap: 0, ease: in}
+    - {t: 17, fwd: -0.7, up: 0.4, lean: -10, head: 0, wings: 24, tall: 1, flap: 1, legs: 0, ease: out}
+    # 3: ląduje na jednej nodze, zastyga i obraca się z wachlarzem ze skrzydła
+    - {t: 21, od: 3, do: 4, up: -0.5, fwd: -0.1, lean: -6, flap: 0, wings: 74, legs: 64, head: -12, yaw: 0}
+    - {t: 21, od: 5, up: -0.2, fwd: -0.1, lean: -6, flap: 0, wings: 74, legs: 64, head: -12, yaw: 0}
+    - {t: 23, od: 3, yaw: -70, roll: -8, wings: 66, head: 8}
+    - {t: 26, od: 3, yaw: 170, roll: 16, wings: 4, ease: in}
+    - {t: 30, od: 3, way: 1, do: 4, up: -0.4, yaw: 360, roll: 0, wings: 20, legs: 64, lean: -6, ease: out}
+    - {t: 30, od: 5, way: 1, up: -0.1, yaw: 360, roll: 0, wings: 20, lean: -6, legs: 64, head: 8, ease: out}
+    - {t: 32, od: 3, do: 4, legs: 0, lean: 26, head: 26}
+    # 5: odskakuje, unosi skrzydła i jednym ruchem strzepuje z nich pióra
+    - {t: 33, od: 5, way: 0.4, up: 0.7, lean: -20, legs: 0, wings: 84, head: -10}
+    - {t: 36, od: 5, up: 0.5, lean: 14, wings: -30, head: 6, ease: in}
+    - {t: 42, od: 5, up: 0.45, lean: 0, wings: 20, flap: 0.6, head: 0}
+    # 6: dyryguje: skrzydła w górę, zawis, i w dół razem z wielkim żurawiem
+    - {t: 50, od: 6, up: 1.0, lean: -14, wings: 60, flap: 0.3, head: -14}
+    - {t: 58, od: 6, up: 1.25, lean: -24, wings: 88, flap: 0, head: -20}
+    - {t: 62, od: 6, up: 0.6, lean: 22, wings: -30, head: 10, ease: in}
+    - {t: 66, od: 6, up: -0.1, way: 0.3, lean: 4, wings: 10, head: 0}
+    - {t: 70, od: 6, way: 0, up: -0.15, lean: 32, head: 34, wings: 46}
+  shots:
+    - {t: 34, od: 5, end: 38, pos: [0, 0.6, 0.4], arc: 0.2}
+    - {t: 34, od: 5, end: 41, pos: [0.8, 0.7, 0], aim: [0.3, 1.0, 0], arc: 0.3, ease: in}
+    - {t: 34, od: 5, end: 41, pos: [-0.8, 0.7, 0], aim: [-0.3, 1.0, 0], arc: 0.3, ease: in}
+    - {t: 34, od: 5, end: 44, pos: [1.5, 0.85, -0.4], aim: [0.5, 1.2, 0], arc: 0.4, ease: in}
+    - {t: 34, od: 5, end: 44, pos: [-1.5, 0.85, -0.4], aim: [-0.5, 1.2, 0], arc: 0.4, ease: in}
+  fx:
+    # 1: dziób jak złota włócznia
+    - {model: wspolne_pchniecie, tint: second, at: target, sized: false, pos: [0, 1.2, -1.2], scale: [[0.8, 0.8, 1.4], [1.1, 1.1, 4.6]], travel: 1.0, start: 10, life: 6, fade: 3}
+    - {model: swiatlo_blysk, tint: none, at: target, sized: false, pos: [0, 1.2, 0], face: true, scale: [0.6, 2.4], start: 11, life: 5, fade: 3}
+    # 2: krąg pod ukłonem i pióra, które gubi w locie
+    - {model: ring, tint: second, od: 2, at: home, pos: [0, 0.08, 0], scale: [0.4, 2.6], start: 3, life: 8, fade: 6}
+    - {model: wspolne_pioro, tint: main, od: 2, at: trail, every: 3, pos: [0, 0.5, 0], face: true, rot: [0, 0, 30], rise: -0.5, swing: 70, scale: [0.3, 0.22], start: 8, life: 14, fade: 5}
+    # 3: wachlarz ze skrzydła
+    - {model: jadeit_skrzydlo, tint: none, od: 3, at: self, sized: false, pos: [0, 0.75, 0], rot: [-100, 0, -26], spin: 270, ease: out, scale: [3.4, 5.2], start: 24, life: 8, fade: 4}
+    - {model: wspolne_cios, tint: core, od: 3, at: target, sized: false, pos: [0, 1.0, 0], face: true, scale: [0.6, 2.4], start: 25, life: 4, fade: 3, hit: 1}
+    # 4: drugie skrzydło idzie wyżej, a wiatr zgina trawę dookoła
+    - {model: jadeit_skrzydlo, tint: none, od: 4, at: self, sized: false, pos: [0, 1.1, 0], rot: [80, 0, 26], spin: 270, ease: out, scale: [3.0, 4.6], start: 25, life: 8, fade: 4}
+    - {model: wiatr_podmuch, tint: none, od: 4, at: target, pos: [0, 0.1, 0], spin: 120, scale: [0.6, 2.6], start: 25, life: 10, fade: 7, hit: 1}
+    - {model: wspolne_pioro, tint: main, od: 4, at: target, sized: false, pos: [0, 1.1, 0], face: true, around: true, ring: [6, 0.4, 2.0], hop: 0.9, rise: -0.8, swing: 90, scale: 0.4, start: 26, life: 13, fade: 5, rough: 0.6, hit: 1, lod: medium}
+    # 5: klucz papierowych żurawi
+    - {model: jadeit_zurawik, tint: none, od: 5, at: path, sized: false, face: true, scale: [0.7, 1.6], life: 6}
+    - {model: jadeit_papier_a, tint: none, od: 5, at: target, sized: false, pos: [0, 1.0, 0], face: true, around: true, ring: [4, 0.3, 1.5], hop: 0.8, rise: -0.7, swing: 60, scale: 0.34, start: 37, life: 12, fade: 4, rough: 0.6, hit: 2, lod: medium}
+    - {model: wspolne_cios, tint: core, od: 5, at: target, sized: false, pos: [0, 1.1, 0], face: true, scale: [0.5, 2.0], start: 37, life: 4, fade: 3, hit: 2}
+    - {model: wspolne_cios, tint: main, od: 5, at: target, sized: false, pos: [0, 1.1, 0], face: true, scale: [0.6, 2.4], start: 40, life: 4, fade: 3, hit: 3}
+    - {model: wspolne_cios, tint: core, od: 5, at: target, sized: false, pos: [0, 1.3, 0], face: true, scale: [0.7, 3.0], start: 43, life: 4, fade: 3, hit: 4}
+    - {model: jadeit_papier_a, tint: none, od: 5, at: target, sized: false, pos: [0, 1.2, 0], face: true, around: true, ring: [6, 0.3, 2.2], hop: 1.1, rise: -0.9, swing: -60, scale: 0.4, start: 43, life: 14, fade: 4, rough: 0.6, hit: 4, lod: medium}
+    # 6: kartka, zagięcie, latawiec, żuraw
+    - {model: jadeit_papier_a, tint: none, od: 6, at: target, sized: false, pos: [0, 4.0, 0], face: upright, ease: back, scale: [[0.3, 0.3, 1], [3.0, 3.0, 1]], start: 45, life: 5, fade: 0, hit: 5}
+    - {model: jadeit_papier_b, tint: none, od: 6, at: target, sized: false, pos: [0, 4.0, 0], face: upright, ease: back, scale: [[3.0, 0.3, 1], [3.4, 3.4, 1]], start: 50, life: 4, fade: 0, hit: 5}
+    - {model: jadeit_papier_c, tint: none, od: 6, at: target, sized: false, pos: [0, 4.0, 0], face: upright, ease: back, scale: [[0.3, 3.4, 1], [3.6, 3.6, 1]], start: 54, life: 3, fade: 0, hit: 5}
+    - {model: jadeit_zurawik, tint: none, od: 6, at: target, sized: false, pos: [0, 4.2, 0], face: upright, ease: back, scale: [[0.6, 4.0, 1], [6.4, 6.4, 1]], start: 56, life: 3, fade: 0, hit: 5}
+    - {model: jadeit_zurawik, tint: none, od: 6, at: target, sized: false, pos: [0, 4.2, 0], face: upright, rise: -2.1, ease: in, scale: 6.4, start: 59, life: 3, fade: 0, hit: 5}
+    - {model: jadeit_zurawik, tint: none, od: 6, at: target, sized: false, pos: [0, 2.1, 0], face: upright, rise: 0.4, scale: 6.4, start: 63, life: 11, fade: 4, hit: 5}
+    - {model: swiatlo_blysk, tint: none, od: 6, at: target, sized: false, pos: [0, 4.0, 0], face: true, scale: [0.8, 3.6], start: 55, life: 5, fade: 3, hit: 5, lod: medium}
+    - {model: wiatr_podmuch, tint: none, od: 6, at: target, pos: [0, 0.1, 0], spin: 160, scale: [0.6, 3.2], start: 61, life: 12, fade: 8, hit: 5}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.14, 0], scale: [0.5, 2.9], start: 61, life: 9, fade: 7, hit: 5}
+    - {model: wiatr_kurz, tint: none, od: 6, at: target, sized: false, pos: [0, 0.4, 0], face: true, around: true, ring: [6, 1.0, 3.2], rise: 0.4, scale: [0.7, 1.4], start: 61, life: 11, fade: 9, rough: 0.5, hit: 5, lod: medium}
+    - {model: jadeit_papier_a, tint: none, od: 6, at: target, sized: false, pos: [0, 1.6, 0], face: true, around: true, ring: [8, 0.6, 3.4], hop: 1.6, rise: -1.2, swing: 80, scale: 0.5, start: 62, life: 13, fade: 4, rough: 0.6, hit: 5, lod: medium}
+  struck:
+    - {model: swiatlo_blysk, tint: none, at: origin, face: true, scale: [0.3, 1.1], life: 4, fade: 3}
+    - {model: wspolne_pioro, tint: main, od: 2, at: origin, face: true, rot: [0, 0, 40], rise: 0.3, swing: 60, scale: 0.32, life: 9, fade: 4, lod: medium}
+  sounds:
+    - {play: kompan.zuraw_klekot, t: 3, volume: 0.8, pitch: 1.2}
+    - {play: solaris.pchniecie, t: 12, at: target, pitch: 1.3}
+    - {play: kompan.wachlarz, t: 25, od: 3}
+    - {play: kompan.skrzydla_male, t: 34, od: 5}
+    - {play: grimor.ptak, t: 38, od: 5, at: target, pitch: 1.2}
+    - {play: grimor.karty, t: 43, od: 5, at: target}
+    - {play: grimor.kartka, t: 50, od: 6, at: target, pitch: 0.8}
+    - {play: kompan.zuraw_klekot, t: 57, od: 6, at: target, pitch: 0.75}
+    - {play: kazen.wzbicie, t: 62, od: 6, at: target}
+  basic:
+    - {model: jadeit_zurawik, tint: none, at: path, face: true, scale: 0.7, life: 4}
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.2, 0.9], life: 4, fade: 3}
+    - {model: jadeit_papier_a, tint: none, at: origin, face: true, around: true, ring: [2, 0.1, 0.6], hop: 0.4, swing: 50, scale: 0.2, life: 8, fade: 3, rough: 0.5, lod: medium}
+110: # Lis Jadeitu: kitsune
+  # Uśmiecha się, przekrzywia łeb i udaje, że się bawi. Każdy ognik mruży oczy tak samo jak ona.
+  name: Dziewięć Ogni
+  look: {1: pstryka ogonem i posyła lisi ognik, 3: "trzy ogniki krążą wokół wroga, aż go trafią", 5: "rozkłada ogony, a z każdego leci ogień", 6: "z dziewięciu ogni składa maskę, która mruga i płonie"}
+  color: 0x5fffc9
+  second: 0xFF6A5A
+  radius: 2.3
+  hits: [{t: 13, weight: 3}, {t: 26, od: 3}, {t: 29, od: 3}, {t: 32, od: 3}, {t: 44, weight: 3, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 27, 3: 43, 5: 58, 6: 76}
+  body:
+    # przekrzywia łeb z uśmiechem i pstryka ogonem
+    - {t: 4, way: 0.2, turn: 24, roll: 9, head: -6, tail: -44, lean: -5}
+    - {t: 7, turn: -16, roll: -7, tail: 50, lean: 9, tall: 0.93, ease: in}
+    - {t: 10, way: 0.35, tail: 12, lean: 2, tall: 1.02}
+    - {t: 14, turn: 0, roll: 0, head: 6, tail: 0, tall: 1, lean: 0, curl: 0, side: 0, wag: 0}
+    # 3: zaprasza do zabawy: przypada na przednie łapy i skacze z boku na bok
+    - {t: 19, od: 3, lean: 20, tall: 0.86, curl: 44, side: 0.45, head: -16, wag: 1, up: 0}
+    - {t: 22, od: 3, side: 0, up: 0.45, lean: 0, turn: 0, ease: out}
+    - {t: 25, od: 3, side: -0.45, up: 0, lean: 20, tall: 0.86, turn: -14}
+    - {t: 28, od: 3, side: 0, up: 0.45, lean: 0, tall: 1, turn: 0, ease: out}
+    - {t: 31, od: 3, side: 0.3, up: 0, lean: 16, tall: 0.88, turn: 14, curl: 44, head: -16, wag: 1}
+    - {t: 34, od: 3, side: 0, lean: -4, tall: 1, turn: 0, curl: 0, head: 0, wag: 0, open: 0}
+    # 5: siada i rozkłada ogony w wachlarz
+    - {t: 37, od: 5, lean: -20, tall: 1.05, open: 74, curl: 24, head: -6}
+    - {t: 40, od: 5, lean: -26, open: 86, shake: 0.25}
+    - {t: 44, od: 5, lean: 12, open: 46, head: 12, shake: 0, tall: 0.94, ease: in}
+    # 6: unosi się, a gdy maska mruga, przekrzywia łeb razem z nią
+    - {t: 49, od: 6, lean: -18, open: 90, curl: 34, head: -18, tall: 1.06, up: 0.2}
+    - {t: 55, od: 6, lean: -16, up: 0.25, open: 90, turn: 0, roll: 0}
+    - {t: 58, od: 6, turn: 22, roll: 10, head: -8}
+    - {t: 60, od: 6, turn: 0, roll: 0, lean: -24, head: -20, tall: 1.06}
+    - {t: 62, od: 6, lean: 20, up: 0, open: 50, head: 16, tall: 0.92, curl: 34, ease: in}
+    - {t: 68, od: 6, lean: 0, open: 20, curl: 0, head: 0, tall: 1}
+  shots:
+    - {t: 7, end: 13, pos: [0, 1.0, -0.5], arc: 1.6, curve: 1.0, ease: in}
+    # po jednym ogniu z każdego ogona
+    - {t: 39, od: 5, end: 44, pos: [0, 1.35, -0.5], arc: 1.6, ease: in}
+    - {t: 39, od: 5, end: 44, pos: [0.5, 1.22, -0.5], aim: [0.25, 1.1, 0], arc: 1.4, curve: 1.0, ease: in}
+    - {t: 39, od: 5, end: 44, pos: [-0.5, 1.22, -0.5], aim: [-0.25, 1.1, 0], arc: 1.4, curve: -1.0, ease: in}
+    - {t: 39, od: 5, end: 44, pos: [0.85, 0.92, -0.5], aim: [0.4, 0.8, 0], arc: 1.0, curve: 2.0, ease: in}
+    - {t: 39, od: 5, end: 44, pos: [-0.85, 0.92, -0.5], aim: [-0.4, 0.8, 0], arc: 1.0, curve: -2.0, ease: in}
+  fx:
+    # 1: jeden ognik
+    - {model: jadeit_ognik, tint: none, at: path, nth: 1, sized: false, face: true, scale: [0.6, 1.2], life: 6}
+    - {model: jadeit_ognik, tint: none, at: target, sized: false, pos: [0, 1.1, 0], face: upright, ease: back, scale: [0.8, 2.4], start: 12, life: 8, fade: 4}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.3, 1.3], start: 12, life: 8, fade: 6}
+    # 2: iskry za ognikiem i świecące ślady łap
+    - {model: wspolne_pylki, tint: main, od: 2, at: wake, every: 1, nth: 1, sized: false, face: true, rise: 0.4, scale: [0.6, 0.3], life: 9, fade: 5}
+    - {model: wspolne_lapa, tint: main, od: 2, at: steps, every: 3, pos: [0.08, 0.05, 0], scale: 0.24, start: 3, life: 16, fade: 8, lod: medium}
+    # 3: trzy ogniki, każdy uderza, kiedy przyjdzie jego kolej
+    - {model: jadeit_ognik, tint: none, od: 3, at: target, sized: false, pos: [0, 1.1, 0], face: upright, around: true, ring: [1, 2.1, 0.1, 0], spin: 560, swing: 560, ease: in, scale: [1.0, 1.3], start: 15, life: 11, fade: 0, hit: 1}
+    - {model: jadeit_ognik, tint: none, od: 3, at: target, sized: false, pos: [0, 1.1, 0], face: upright, around: true, ring: [1, 2.1, 0.1, 120], spin: 700, swing: 700, ease: in, scale: [1.0, 1.3], start: 15, life: 14, fade: 0, hit: 2}
+    - {model: jadeit_ognik, tint: none, od: 3, at: target, sized: false, pos: [0, 1.1, 0], face: upright, around: true, ring: [1, 2.1, 0.1, 240], spin: 840, swing: 840, ease: in, scale: [1.0, 1.3], start: 15, life: 17, fade: 0, hit: 3}
+    - {model: wspolne_cios, tint: main, od: 3, at: target, sized: false, pos: [0, 1.1, 0], face: true, scale: [0.6, 2.3], start: 25, life: 4, fade: 3, hit: 1, repeat: {times: 3, start: 3, hit: 1, scale: 1.12}}
+    # 4: po ostatnim ziemia zajmuje się lisim ogniem
+    - {model: jadeit_ognik, tint: none, od: 4, at: target, face: upright, around: true, pos: [0, 0.85, 0], ring: [6, 0.3, 0.72], spin: 40, swing: 40, ease: out, scale: [[0.3, 0.2, 1], [0.7, 0.8, 1]], start: 31, life: 13, fade: 5, rough: 0.15, hit: 3}
+    - {model: ring, tint: second, od: 4, at: target, pos: [0, 0.09, 0], scale: [0.4, 2.0], start: 31, life: 8, fade: 6, hit: 3}
+    # 5: ognie zapalają się na końcach ogonów
+    - {model: jadeit_ognik, tint: none, od: 5, at: self, pos: [0, 1.38, -0.5], face: true, ease: back, scale: [0.1, 0.42], start: 34, life: 5, fade: 0}
+    - {model: jadeit_ognik, tint: none, od: 5, at: self, pos: [-0.5, 1.25, -0.5], face: true, ease: back, scale: [0.1, 0.4], start: 34, life: 5, fade: 0, repeat: {times: 2, step: [1.0, 0, 0]}}
+    - {model: jadeit_ognik, tint: none, od: 5, at: self, pos: [-0.85, 0.95, -0.5], face: true, ease: back, scale: [0.1, 0.38], start: 34, life: 5, fade: 0, repeat: {times: 2, step: [1.7, 0, 0]}}
+    - {model: jadeit_ognik, tint: none, od: 5, at: path, nth: 2, sized: false, face: true, scale: 1.3, life: 5}
+    - {model: jadeit_ognik, tint: none, od: 5, at: path, nth: 3, sized: false, face: true, scale: 1.2, life: 5}
+    - {model: jadeit_ognik, tint: none, od: 5, at: path, nth: 4, sized: false, face: true, scale: 1.2, life: 5}
+    - {model: jadeit_ognik, tint: none, od: 5, at: path, nth: 5, sized: false, face: true, scale: 1.1, life: 5}
+    - {model: jadeit_ognik, tint: none, od: 5, at: path, nth: 6, sized: false, face: true, scale: 1.1, life: 5}
+    - {model: jadeit_ognik, tint: none, od: 5, at: target, sized: false, pos: [0, 1.7, 0], face: upright, ease: back, scale: [[1.4, 0.8, 1], [3.6, 4.2, 1]], start: 43, life: 11, fade: 5, hit: 4}
+    - {model: ring, tint: main, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.5, 2.4], start: 43, life: 9, fade: 7, hit: 4}
+    - {model: wspolne_cios, tint: second, od: 5, at: target, sized: false, pos: [0, 1.2, 0], face: true, scale: [0.8, 3.4], start: 43, life: 4, fade: 3, hit: 4}
+    # 6: dziewięć ogni schodzi się w jedno, a z błysku patrzy maska
+    - {model: jadeit_ognik, tint: none, od: 6, at: target, sized: false, pos: [0, 3.0, 0.6], face: upright, around: true, ring: [9, 2.8, 0.2], spin: 300, swing: 300, ease: in, scale: [1.0, 1.4], start: 47, life: 8, fade: 0, hit: 5}
+    - {model: wspolne_cios, tint: main, od: 6, at: target, sized: false, pos: [0, 3.2, 0.6], face: true, scale: [1.0, 5.6], start: 54, life: 5, fade: 3, hit: 5}
+    - {model: jadeit_maska, tint: none, od: 6, at: target, sized: false, pos: [0, 2.8, 0.9], face: upright, ease: back, scale: [1.0, 5.2], start: 54, life: 4, fade: 0, hit: 5}
+    - {model: jadeit_maska_mrug, tint: none, od: 6, at: target, sized: false, pos: [0, 2.8, 0.9], face: upright, scale: 5.2, start: 58, life: 3, fade: 0, hit: 5}
+    - {model: jadeit_maska, tint: none, od: 6, at: target, sized: false, pos: [0, 2.8, 0.9], face: upright, travel: -1.4, ease: out, scale: [5.2, 6.2], start: 61, life: 11, fade: 6, hit: 5}
+    - {model: jadeit_ognik, tint: none, od: 6, at: target, sized: false, face: upright, around: true, pos: [0, 1.3, 0], ring: [7, 0.6, 2.5], spin: 50, swing: 50, ease: out, scale: [[0.8, 0.4, 1], [2.3, 2.9, 1]], start: 61, life: 14, fade: 6, rough: 0.15, hit: 5}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.5, 2.9], start: 61, life: 9, fade: 7, hit: 5}
+    - {model: wspolne_pylki, tint: second, od: 6, at: target, sized: false, face: true, around: true, pos: [0, 1.4, 0], ring: [6, 0.8, 2.6], rise: 2.6, scale: [1.2, 0.6], start: 62, life: 13, fade: 7, rough: 0.6, hit: 5, lod: medium}
+  struck:
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.3, 1.3], life: 4, fade: 3}
+    - {model: jadeit_ognik, tint: none, od: 2, at: origin, pos: [0, 0.2, 0], face: upright, rise: 0.4, scale: [0.3, 0.7], life: 7, fade: 4, lod: medium}
+  sounds:
+    - {play: kompan.lis_skowyt, t: 2, volume: 0.8, pitch: 1.2}
+    - {play: ignar.wybuch_maly, t: 13, at: target, pitch: 1.4}
+    - {play: ignar.lot, t: 16, od: 3, at: target, volume: 0.6, pitch: 1.3}
+    - {play: ignar.iskra, t: 27, od: 3, at: target, pitch: 1.2}
+    - {play: ignar.wybuch_maly, t: 32, od: 3, at: target, pitch: 1.2}
+    - {play: ignar.fala_ognia, t: 43, od: 5, at: target, pitch: 1.2}
+    - {play: kompan.chichot_wiedzmy, t: 53, od: 6, at: target, volume: 0.8, pitch: 1.4}
+    - {play: kompan.dzwoneczki, t: 58, od: 6, at: target, volume: 0.8}
+    - {play: ignar.wybuch, t: 62, od: 6, at: target}
+  basic:
+    - {model: jadeit_ognik, tint: none, at: path, face: true, scale: 0.4, life: 4}
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.2, 0.9], life: 4, fade: 3}
+    - {model: jadeit_ognik, tint: none, at: origin, pos: [0, 0.1, 0], face: upright, rise: 0.3, scale: [0.2, 0.5], life: 7, fade: 4, lod: medium}
+111: # Żółw Jadeitu: łuskowiec bambusa
+  # Ostrożny: na każdy szelest zwija się w kulkę. Tyle że zwinięty jest dużo groźniejszy niż rozwinięty.
+  name: Zwinięty Pancerz
+  look: {1: zwija się ze strachu i odbija się od wroga, 3: stroszy łuski i strzela nimi jak shurikenami, 5: skacze jak piłka od wroga do wroga, 6: "łuski składają się w wielką piłę, w której się toczy"}
+  color: 0x8ac453
+  second: 0xFFC94A
+  radius: 1.8
+  hits: [{t: 12, weight: 3}, {t: 25, weight: 1.5, od: 3}, {t: 28, weight: 1.5, od: 3}, {t: 37, weight: 1.5, od: 5}, {t: 41, weight: 1.5, od: 5, next: true}, {t: 45, weight: 1.5, od: 5, next: true}, {t: 60, weight: 3, od: 6}, {t: 64, weight: 3, od: 6}]
+  end: {1: 27, 3: 41, 5: 56, 6: 76}
+  body:
+    # coś zaszeleściło: podskakuje, zwija się, wygląda jednym okiem i dopiero wtedy rusza
+    - {t: 2, tuck: 1, up: 0.25, tall: 0.94, ease: out}
+    - {t: 4, tuck: 0.3, up: 0, turn: 24, tall: 0.9}
+    - {t: 6, tuck: 1, turn: 0, fwd: -0.3, lean: -60, way: 0}
+    - {t: 12, way: 1, fwd: 0.35, lean: 620, tall: 1, up: 0, ease: in}
+    - {t: 17, fwd: -0.7, up: 0.7, lean: 360, ease: out}
+    - {t: 20, up: 0, tuck: 1, fwd: -0.9, tall: 1, curl: 0, shake: 0, ease: in}
+    # 3: rozwija się, stroszy i strzepuje z siebie łuski
+    - {t: 22, od: 3, tuck: 0, tall: 1.16, lean: 348, curl: 30, shake: 0.5, head: -10}
+    - {t: 25, od: 3, tall: 0.9, lean: 376, curl: 0, head: 12, ease: in}
+    - {t: 26, od: 3, tall: 1.14, lean: 350, shake: 0.6}
+    - {t: 28, od: 3, tall: 0.9, lean: 376, shake: 0, tuck: 0, ease: in}
+    - {t: 32, od: 3, tall: 1, lean: 360, head: 0, fwd: -0.9, up: 0}
+    # 5: znowu kulka: uderza, podskakuje, uderza
+    - {t: 33, od: 5, tuck: 1, tall: 0.92, fwd: -1.2, lean: 330}
+    - {t: 37, od: 5, fwd: 0.3, lean: 780, tall: 1, ease: in}
+    - {t: 39, od: 5, fwd: -0.5, up: 0.95, lean: 960, ease: out}
+    - {t: 41, od: 5, fwd: 0.3, up: 0.1, lean: 1140, ease: in}
+    - {t: 43, od: 5, fwd: -0.5, up: 0.95, lean: 1320, ease: out}
+    - {t: 45, od: 5, fwd: 0.3, up: 0.1, lean: 1500, ease: in}
+    - {t: 48, od: 5, do: 5, fwd: -0.8, up: 0.6, lean: 1440, tuck: 1, ease: out}
+    - {t: 51, od: 5, do: 5, up: 0, tuck: 0.2, tall: 0.9}
+    # 6: zawisa w środku piły i przejeżdża przez wrogów w poprzek, tam i z powrotem
+    - {t: 48, od: 6, fwd: -0.3, up: 0.9, lean: 1440, side: 0, roll: 0, ease: out}
+    - {t: 52, od: 6, tuck: 1, fwd: 0.6, side: -1.4, up: 1.05, roll: -60, shake: 0}
+    - {t: 57, od: 6, fwd: 0.95, side: -2.0, up: 1.05, roll: -120, shake: 0.4}
+    - {t: 60, od: 6, side: 0, roll: 180, shake: 0, ease: in}
+    - {t: 62, od: 6, side: 1.5, roll: 360, ease: out}
+    - {t: 64, od: 6, side: 0, roll: 180, fwd: 0.95, ease: in}
+    - {t: 67, od: 6, side: -1.7, fwd: 0.6, up: 1.0, roll: 0, ease: out}
+    - {t: 69, od: 6, way: 1, up: 1.1, tuck: 1, tall: 1}
+    - {t: 73, od: 6, way: 0, fwd: 0, side: 0, up: 0, tuck: 0.4, tall: 0.88, ease: in}
+  shots:
+    - {t: 21, od: 3, end: 25, pos: [-0.4, 0.8, 0], aim: [-0.55, 0.9, 0], repeat: {times: 3, pos: [0.4, 0.1, 0], aim: [0.55, 0.1, 0]}}
+    - {t: 24, od: 3, end: 28, pos: [-0.2, 0.9, 0], aim: [-0.3, 1.2, 0], repeat: {times: 2, pos: [0.4, 0, 0], aim: [0.6, 0, 0]}}
+  fx:
+    # 1: kulka
+    - {model: tytan_pyl, tint: none, at: self, pos: [0, 0.2, -0.4], face: true, scale: [0.3, 0.8], travel: -0.5, start: 6, life: 6, fade: 4}
+    - {model: wspolne_cios, tint: core, at: target, sized: false, pos: [0, 1.0, 0], face: true, scale: [0.6, 2.4], start: 11, life: 4, fade: 3}
+    - {model: ring, tint: second, at: target, pos: [0, 0.07, 0], scale: [0.3, 1.4], start: 11, life: 7, fade: 5}
+    # 2: spod łusek lecą iskry
+    - {model: tytan_iskry, tint: none, od: 2, at: steps, every: 1, pos: [0, 0.3, 0], face: upright, scale: [0.5, 0.3], start: 7, life: 6, fade: 4}
+    - {model: jadeit_luska, tint: none, od: 2, at: target, sized: false, pos: [0, 1.0, 0], ring: [4, 0.3, 1.5], hop: 0.9, rise: -0.9, tumble: 400, scale: 0.3, start: 12, life: 12, fade: 3, rough: 0.6, lod: medium}
+    # 3: łuski jak shurikeny
+    - {model: jadeit_luska, tint: none, od: 3, at: path, sized: false, spin: 540, ease: linear, scale: 1.0, life: 4}
+    - {model: wspolne_ped, tint: main, od: 3, at: wake, every: 2, sized: false, scale: [0.6, 0.6, 1.2], life: 3, fade: 3, lod: medium}
+    - {model: wspolne_cios, tint: main, od: 3, at: target, sized: false, pos: [0, 1.0, 0], face: true, scale: [0.5, 2.0], start: 24, life: 4, fade: 3, hit: 1}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, sized: false, pos: [0, 1.2, 0], face: true, scale: [0.5, 2.2], start: 27, life: 4, fade: 3, hit: 2}
+    # 4: te, które przeleciały, wbijają się w ziemię dookoła
+    - {model: jadeit_luska_p, tint: none, od: 4, at: target, sized: false, pos: [0, 2.6, 0], face: upright, around: true, ring: [6, 0.6, 1.5], rise: -2.3, ease: in, scale: 0.9, start: 25, life: 4, fade: 0, rough: 0.3, hit: 2}
+    - {model: jadeit_luska_p, tint: none, od: 4, at: target, sized: false, pos: [0, 0.3, 0], face: upright, around: true, ring: [6, 1.5], scale: 0.9, start: 30, life: 11, fade: 4, rough: 0.3, hit: 2}
+    - {model: tytan_pyl, tint: none, od: 4, at: target, sized: false, pos: [0, 0.25, 0], face: true, around: true, ring: [4, 1.5], rise: 0.3, scale: [0.3, 0.7], start: 28, life: 8, fade: 6, rough: 0.3, hit: 2, lod: medium}
+    # 5: od wroga do wroga
+    - {model: wspolne_cios, tint: second, od: 5, at: target, sized: false, pos: [0, 1.0, 0], face: true, scale: [0.7, 2.8], start: 36, life: 4, fade: 3, hit: 3, repeat: {times: 3, start: 4, hit: 1, scale: 1.1}}
+    - {model: ring, tint: main, od: 5, at: target, pos: [0, 0.08, 0], scale: [0.3, 1.8], start: 36, life: 7, fade: 5, hit: 3, repeat: {times: 3, start: 4, hit: 1}}
+    - {model: jadeit_luska, tint: none, od: 5, at: trail, every: 1, pos: [0, 0.5, 0], rise: -0.4, tumble: 300, scale: [0.24, 0.1], start: 37, life: 8, fade: 4, lod: medium}
+    # 6: piła: łuski zlatują się do kulki, a potem wszystko rusza
+    - {model: jadeit_luska, tint: none, od: 6, at: self, sized: false, pos: [0, 0.75, 0], face: true, ring: [10, 3.4, 1.0], spin: 200, ease: in, scale: [0.5, 0.8], start: 47, life: 6, fade: 0}
+    - {model: jadeit_pila_p, tint: none, od: 6, at: self, sized: false, pos: [0, 0.75, 0], face: upright, ease: back, scale: [1.4, 4.4], start: 52, life: 10, fade: 0}
+    - {model: jadeit_pila_l, tint: none, od: 6, at: self, sized: false, pos: [0, 0.75, 0], face: upright, scale: [4.4, 4.6], start: 62, life: 7, fade: 2}
+    - {model: tytan_iskry, tint: none, od: 6, at: steps, every: 1, sized: false, pos: [0, 0.6, 0], face: upright, scale: [1.6, 1.0], start: 56, life: 7, fade: 5}
+    - {model: tytan_iskry, tint: none, od: 6, at: steps, every: 1, sized: false, pos: [0, 0.6, 0], face: upright, scale: [1.6, 1.0], start: 62, life: 7, fade: 5, lod: medium}
+    - {model: ground, tint: none, od: 6, at: target, sized: false, pos: [-2.4, -0.42, 0], rot: [0, 0, 24], rise: 0.44, ease: heave, scale: 0.66, start: 57, life: 15, fade: 0, hit: 6, repeat: {times: 7, step: [0.8, 0, 0], start: 1, rot: [40, 0, 0]}}
+    - {model: wspolne_cios, tint: core, od: 6, at: target, sized: false, pos: [0, 1.4, 0], face: true, scale: [1.0, 4.0], start: 59, life: 4, fade: 3, hit: 6}
+    - {model: wspolne_cios, tint: second, od: 6, at: target, sized: false, pos: [0, 1.4, 0], face: true, scale: [1.0, 4.4], start: 63, life: 4, fade: 3, hit: 7}
+    - {model: jadeit_luska, tint: none, od: 6, at: target, sized: false, pos: [-2.2, 2.0, 0.4], ring: [9, 0.7, 2.2], hop: 1.0, rise: -1.7, tumble: 400, scale: 0.7, start: 68, life: 8, fade: 3, rough: 0.6, hit: 7}
+  struck:
+    - {model: wspolne_cios, tint: second, at: origin, face: true, scale: [0.3, 1.3], life: 4, fade: 3}
+    - {model: jadeit_luska, tint: none, od: 2, at: origin, ring: [2, 0.2, 0.8], hop: 0.5, tumble: 300, scale: 0.24, life: 8, fade: 3, rough: 0.6, lod: medium}
+  sounds:
+    - {play: kompan.pancerz_toczenie, t: 5, volume: 0.9, pitch: 1.2}
+    - {play: kompan.pancerz_uderzenie, t: 12, at: target}
+    - {play: kazen.ostrza, t: 25, od: 3, at: target}
+    - {play: kompan.pancerz_uderzenie, t: 37, od: 5, at: target, pitch: 1.1}
+    - {play: kompan.grzyb_boing, t: 41, od: 5, at: target, volume: 0.8, pitch: 1.1}
+    - {play: kompan.pancerz_uderzenie, t: 45, od: 5, at: target, pitch: 1.3}
+    - {play: kazen.smiglo, t: 53, od: 6, at: target, pitch: 0.7}
+    - {play: kazen.trafienie, t: 60, od: 6, at: target, pitch: 0.7}
+    - {play: terron.trzask, t: 64, od: 6, at: target}
+  basic:
+    - {model: jadeit_luska, tint: none, at: path, spin: 270, ease: linear, scale: 0.5, life: 4}
+    - {model: wspolne_cios, tint: second, at: origin, face: true, scale: [0.2, 0.8], life: 4, fade: 3}
+112: # Pająk Jadeitu: stonoga cesarska
+  # Dostojna jak procesja: bębny, lampiony i setka równo stawianych nóg. Kogo okrąży, tego już nie wypuści.
+  name: Sto Kroków
+  look: {1: "przebiega przez wroga, kłując setką nóg", 3: obiega go dookoła i zaciska koło, 5: zakopuje się i wyskakuje spod wrogów, 6: oplata wrogów cesarską stonogą z lampionami}
+  color: 0xddaa44
+  second: 0x7CE04A
+  radius: 1.6
+  hits: [{t: 10}, {t: 12}, {t: 14}, {t: 27, weight: 3, od: 3}, {t: 41, weight: 3, od: 5}, {t: 60, weight: 6, od: 6}]
+  end: {1: 28, 3: 41, 5: 56, 6: 76}
+  body:
+    # staje dęba, żeby każdy ją zobaczył, i rusza wężykiem prosto przez wroga
+    - {t: 3, lean: -30, tall: 1.1, run: 0.5, head: -8}
+    - {t: 6, way: 0.4, lean: 4, tall: 0.94, run: 1, side: 0.3, yaw: 14, head: 6}
+    - {t: 9, way: 0.95, side: -0.25, yaw: -14, fwd: 0}
+    - {t: 12, way: 1, fwd: 0.95, side: 0.2, yaw: 10, ease: linear}
+    - {t: 15, fwd: 2.1, side: 0, yaw: 20, ease: linear}
+    - {t: 18, do: 2, fwd: 2.4, yaw: 180, run: 0.6, head: 0}
+    - {t: 20, do: 2, way: 1, fwd: 1.9, yaw: 360}
+    # 3: pełne koło wokół wroga, coraz ciaśniejsze
+    - {t: 17, od: 3, fwd: 2.25, side: 0, yaw: 90, ease: linear}
+    - {t: 18, od: 3, fwd: 1.86, side: 0.86, yaw: 135, ease: linear}
+    - {t: 19, od: 3, fwd: 1.0, side: 1.19, yaw: 180, ease: linear}
+    - {t: 21, od: 3, fwd: 0.18, side: 0.82, yaw: 225, ease: linear}
+    - {t: 22, od: 3, fwd: -0.12, side: 0, yaw: 270, ease: linear}
+    - {t: 23, od: 3, fwd: 0.23, side: -0.77, yaw: 315, ease: linear}
+    - {t: 24, od: 3, fwd: 1.0, side: -1.06, yaw: 360, ease: linear}
+    - {t: 26, od: 3, fwd: 1.73, side: -0.73, yaw: 405, ease: linear}
+    - {t: 27, od: 3, way: 1, fwd: 1.9, side: 0, yaw: 450, ease: linear}
+    - {t: 32, od: 3, fwd: 2.1, yaw: 540, run: 0.6, up: 0, lean: 4}
+    - {t: 34, od: 3, do: 4, fwd: 1.2, yaw: 720, up: 0.5}
+    # 5: łbem w ziemię, pod spodem do przodu i w górę spod nóg wroga
+    - {t: 34, od: 5, up: 0.35, lean: 40, run: 1}
+    - {t: 37, od: 5, up: -1.5, lean: 80, fwd: 1.8, ease: in}
+    - {t: 39, od: 5, way: 1, up: -1.4, lean: -70, fwd: 1.0, yaw: 720, ease: linear}
+    - {t: 42, od: 5, up: 1.0, lean: -84, fwd: 0.75, run: 1, ease: out}
+    - {t: 46, od: 5, up: 0.7, lean: -20, fwd: -0.5}
+    - {t: 49, od: 5, up: 0, lean: 6, fwd: -0.9, run: 0.4, way: 1, tall: 0.94, head: 6, ease: in}
+    # 6: staje dęba i prowadzi procesję, a na koniec kłania się
+    - {t: 52, od: 6, way: 0.8, lean: -46, tall: 1.1, run: 0.5, head: -14, fwd: -1.0}
+    - {t: 57, od: 6, lean: -52, up: 0.2, run: 0.7}
+    - {t: 60, od: 6, lean: 16, up: 0, tall: 0.88, head: 16, run: 0, ease: in}
+    - {t: 66, od: 6, lean: 12, tall: 0.9}
+  fx:
+    # 1: każda para nóg kłuje osobno, a za nią zostają równe ślady
+    - {model: swiatlo_iskra, tint: none, at: target, sized: false, pos: [0, 0.4, 0], face: true, around: true, ring: [4, 0.3, 0.9], scale: [0.5, 0.2], start: 9, life: 5, fade: 3, lod: medium, repeat: {times: 3, step: [0, 0.45, 0], start: 2, hit: 1}}
+    - {model: wspolne_cios, tint: second, at: target, sized: false, pos: [0, 0.7, 0], face: true, scale: [0.4, 1.6], start: 9, life: 4, fade: 3, repeat: {times: 3, step: [0, 0.35, 0], start: 2, hit: 1}}
+    - {model: jadeit_slady, tint: none, at: steps, every: 2, sized: false, pos: [0, 0.05, 0], scale: [0.7, 1, 0.8], start: 3, life: 14, fade: 7}
+    - {model: jadeit_slady, tint: none, at: steps, every: 3, sized: false, pos: [0, 0.05, 0], scale: [0.7, 1, 0.9], start: 11, life: 14, fade: 7, lod: medium}
+    # 2: nad drogą zapalają się lampiony
+    - {model: jadeit_lampion, tint: none, od: 2, at: trail, every: 3, sized: false, pos: [0, 0.8, 0], rise: 1.0, spin: 60, ease: out, scale: [0.2, 0.55], start: 3, life: 17, fade: 4}
+    # 3: koło
+    - {model: jadeit_slady, tint: none, od: 3, at: target, sized: false, pos: [0, 0.06, 1.15], rot: [90, 0, 0], scale: [0.8, 1, 0.95], start: 17, life: 17, fade: 7, hit: 3, repeat: {times: 8, turn: 45, start: 1}}
+    - {model: ring, tint: second, od: 3, at: target, sized: false, pos: [0, 0.09, 0], scale: [4.0, 1.0], ease: in, start: 21, life: 7, fade: 2, hit: 3}
+    - {model: wspolne_cios, tint: main, od: 3, at: target, sized: false, pos: [0, 0.9, 0], face: true, scale: [0.6, 2.6], start: 26, life: 4, fade: 3, hit: 3}
+    - {model: swiatlo_iskra, tint: none, od: 3, at: target, sized: false, pos: [0, 0.8, 0], face: true, around: true, ring: [8, 1.6, 0.2], ease: in, scale: [0.3, 0.6], start: 22, life: 5, fade: 1, hit: 3, lod: medium}
+    # 4: wokół wroga wyskakuje wieniec lampionów
+    - {model: jadeit_lampion, tint: none, od: 4, at: target, sized: false, pos: [0, 0.1, 0], ring: [6, 0.5, 1.7], rise: 2.0, spin: 90, ease: out, scale: [0.3, 0.8], start: 26, life: 14, fade: 5, hit: 3}
+    - {model: ground, tint: none, od: 4, at: target, sized: false, pos: [0, -0.4, 0], ring: [6, 1.0, 1.4], rot: [-90, 0, 0], swing: -36, rise: 0.4, ease: heave, scale: 0.6, start: 26, life: 12, fade: 0, rough: 0.6, hit: 3, lod: medium}
+    # 5: kopiec idzie pod ziemią i pęka pod wrogiem
+    - {model: ground, tint: none, od: 5, at: target, sized: false, pos: [0, -0.42, 1.9], rot: [20, 0, 20], rise: 0.44, ease: heave, scale: 0.7, start: 36, life: 9, fade: 0, hit: 4, lod: medium, repeat: {times: 4, step: [0, 0, -0.55], start: 1, rot: [50, 0, 0]}}
+    - {model: tytan_pyl, tint: none, od: 5, at: target, sized: false, pos: [0, 0.3, 1.8], face: true, scale: [0.6, 1.3], start: 35, life: 9, fade: 7, hit: 4}
+    - {model: ground, tint: none, od: 5, at: target, sized: false, pos: [0, -0.42, 0], ring: [7, 0.7, 1.4], rot: [-90, 0, 0], swing: -56, rise: 0.6, ease: heave, scale: 0.75, start: 40, life: 15, fade: 0, rough: 0.6, hit: 4, lod: medium}
+    - {model: tytan_iskry, tint: none, od: 5, at: target, sized: false, pos: [0, 1.2, 0], face: upright, scale: [1.2, 3.4], start: 40, life: 8, fade: 5, hit: 4}
+    - {model: wspolne_cios, tint: core, od: 5, at: target, sized: false, pos: [0, 1.2, 0], face: true, scale: [0.8, 3.0], start: 40, life: 4, fade: 3, hit: 4}
+    # 6: procesja zatacza krąg i zaciska się na wrogach
+    - {model: jadeit_czlon_l, tint: none, od: 6, at: target, sized: false, pos: [0, -0.5, 0], ring: [7, 3.7], rot: [90, 0, 0], rise: 0.95, ease: back, scale: [0.4, 1.5], start: 42, life: 3, fade: 0, hit: 5}
+    - {model: jadeit_czlon, tint: none, od: 6, at: target, sized: false, pos: [0, -0.5, 0], ring: [7, 3.7, 3.7, 25.7], rot: [90, 0, 0], rise: 0.95, ease: back, scale: [0.4, 1.5], start: 42, life: 3, fade: 0, hit: 5}
+    - {model: jadeit_stonoga, tint: none, od: 6, at: target, sized: false, pos: [0, -0.3, 0], ring: [1, 3.7, 3.7, 26], rot: [90, 0, 0], rise: 0.95, ease: back, scale: [0.6, 2.0], start: 42, life: 3, fade: 0, hit: 5}
+    - {model: jadeit_czlon_l, tint: none, od: 6, at: target, sized: false, pos: [0, 0.45, 0], ring: [7, 3.7, 1.75], rot: [90, 0, 0], spin: 400, flap: [5, 8], ease: in, scale: [1.5, 1.25], start: 46, life: 13, fade: 0, hit: 5}
+    - {model: jadeit_czlon, tint: none, od: 6, at: target, sized: false, pos: [0, 0.45, 0], ring: [7, 3.7, 1.75, 25.7], rot: [90, 0, 0], spin: 400, flap: [-5, 8], ease: in, scale: [1.5, 1.25], start: 46, life: 13, fade: 0, hit: 5}
+    - {model: jadeit_stonoga, tint: none, od: 6, at: target, sized: false, pos: [0, 0.65, 0], ring: [1, 3.7, 1.8, 26], rot: [90, 0, 0], spin: 400, ease: in, scale: [2.0, 1.7], start: 46, life: 13, fade: 0, hit: 5}
+    - {model: jadeit_czlon_l, tint: none, od: 6, at: target, sized: false, pos: [0, 0.45, 0], ring: [7, 1.75, 1.6, 40], rot: [90, 0, 0], spin: 50, flap: [5, 8], ease: out, scale: 1.25, start: 60, life: 14, fade: 4, hit: 5}
+    - {model: jadeit_czlon, tint: none, od: 6, at: target, sized: false, pos: [0, 0.45, 0], ring: [7, 1.75, 1.6, 65.7], rot: [90, 0, 0], spin: 50, flap: [-5, 8], ease: out, scale: 1.25, start: 60, life: 14, fade: 4, hit: 5}
+    - {model: jadeit_stonoga, tint: none, od: 6, at: target, sized: false, pos: [0, 0.65, 0], ring: [1, 1.8, 1.65, 66], rot: [90, 0, 0], spin: 50, ease: out, scale: 1.7, start: 60, life: 14, fade: 4, hit: 5}
+    - {model: ring, tint: second, od: 6, at: target, sized: false, pos: [0, 0.09, 0], scale: [8.0, 3.4], ease: in, start: 48, life: 12, fade: 2, hit: 5}
+    - {model: swiatlo_slonce, tint: none, od: 6, at: target, sized: false, pos: [0, 1.2, 0], face: true, scale: [1.0, 4.6], start: 59, life: 7, fade: 5, hit: 5}
+    - {model: ring, tint: main, od: 6, at: target, sized: false, pos: [0, 0.12, 0], scale: [2.4, 8.4], start: 59, life: 9, fade: 7, hit: 5}
+    - {model: jadeit_lampion, tint: none, od: 6, at: target, sized: false, pos: [0, 1.6, 0], ring: [6, 1.0, 2.6], rise: 2.4, spin: 70, ease: out, scale: [0.3, 0.75], start: 61, life: 15, fade: 6, rough: 0.5, hit: 5, lod: medium}
+  struck:
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.25, 1.1], life: 3, fade: 2}
+    - {model: swiatlo_iskra, tint: none, at: origin, pos: [0.15, 0.2, 0], face: true, rise: 0.3, scale: [0.6, 0.2], life: 5, fade: 3}
+  sounds:
+    - {play: kompan.beben, t: 2, volume: 0.7, pitch: 1.3}
+    - {play: kompan.owad_roj, t: 6, volume: 0.6, pitch: 1.3}
+    - {play: kompan.szczypce, t: 12, at: target, volume: 0.8, pitch: 1.5}
+    - {play: kompan.szczypce, t: 27, od: 3, at: target, pitch: 1.1}
+    - {play: kompan.piasek_podmuch, t: 35, od: 5, at: target, pitch: 1.2}
+    - {play: terron.wyrwanie, t: 41, od: 5, at: target, pitch: 1.2}
+    - {play: kompan.gong, t: 47, od: 6, at: target, volume: 0.8}
+    - {play: kompan.beben, t: 54, od: 6, at: target}
+    - {play: feral.klapniecie, t: 60, od: 6, at: target, pitch: 0.7}
+  basic:
+    - {model: wspolne_kolec, tint: main, at: path, scale: [0.5, 0.5, 0.7], life: 4}
+    - {model: swiatlo_iskra, tint: none, at: origin, face: true, around: true, ring: [3, 0.1, 0.5], scale: [0.36, 0.16], life: 6, fade: 4, rough: 0.6}
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.2, 0.8], life: 4, fade: 3}
+113: # Nietoperz Jadeitu: latająca wiewiórka
+  # Łobuz, który wszystko robi dla żartu. Orzechów ma nieskończenie wiele, a drzewo, z którego spadają, widzi tylko ona.
+  name: Orzechowy Nalot
+  look: {1: zrzuca orzech prosto na głowę i się śmieje, 3: "zrzuca trzy orzechy, a każdy odbija się jeszcze raz", 5: odbija się od powietrza i kopie z rozpędu, 6: "otrząsa niewidzialne drzewo z orzechem wielkim jak dom"}
+  color: 0xce9450
+  second: 0x7CC242
+  radius: 1.5
+  hits: [{t: 12, weight: 3}, {t: 21, od: 3}, {t: 24, od: 3}, {t: 27, od: 3}, {t: 41, weight: 3, od: 5}, {t: 52, od: 6}, {t: 56, od: 6}, {t: 66, weight: 6, od: 6}]
+  end: {1: 27, 3: 40, 5: 54, 6: 76}
+  pivot: 0.4
+  body:
+    # wzlatuje ślizgiem nad wroga, celuje, puszcza orzech i aż się trzęsie ze śmiechu
+    - {t: 3, way: 0.3, up: 1.3, lean: -18, wings: 24, roll: -14}
+    - {t: 6, way: 0.85, fwd: 0.3, lean: 6, wings: 44, roll: 14, head: 20}
+    - {t: 8, way: 1, fwd: 0.6, roll: 0, tall: 0.84, head: 36, lean: 12}
+    - {t: 8, do: 2, up: 3.0}
+    - {t: 8, od: 3, do: 4, up: 2.7}
+    - {t: 8, od: 5, up: 2.1}
+    - {t: 11, tall: 1.12, head: 26, lean: 0, shake: 0, wag: 0, ease: out}
+    - {t: 13, roll: 13, tall: 0.94, shake: 0.5, wag: 1}
+    - {t: 15, roll: -13, tall: 1.06, side: 0, yaw: 0}
+    - {t: 17, do: 2, roll: 11, tall: 0.96}
+    - {t: 19, do: 2, roll: 0, shake: 0, wag: 0, tall: 1, head: 0}
+    # 3: zatacza nad wrogiem ciasne kółko i co ćwiartkę puszcza następny
+    - {t: 17, od: 3, side: 0.55, fwd: 0.7, yaw: 80, roll: 26, shake: 0}
+    - {t: 20, od: 3, side: 0.3, fwd: 1.3, yaw: 190, roll: 26, tall: 0.9}
+    - {t: 23, od: 3, side: -0.5, fwd: 0.9, yaw: 290, roll: 26, tall: 1.06}
+    - {t: 27, od: 3, way: 1, side: 0, fwd: 0.3, yaw: 360, roll: 0, tall: 0.94, wag: 1, head: 30}
+    - {t: 27, od: 3, do: 4, up: 2.7}
+    - {t: 27, od: 5, up: 2.1}
+    - {t: 31, od: 3, wag: 0, tall: 1, head: 0, lean: 0}
+    # 5: odlatuje, kuca na niczym i wybija się do kopniaka
+    - {t: 33, od: 5, way: 0.45, fwd: 0, up: 1.5, lean: 20, wings: 50}
+    - {t: 36, od: 5, way: 0.42, up: 1.7, tall: 0.62, lean: 34, wings: 20, head: -20}
+    - {t: 38, od: 5, tall: 0.62, lean: 30, legs: 0}
+    - {t: 41, od: 5, way: 1, fwd: 0.25, up: 0.3, tall: 1.16, lean: -66, legs: 26, wings: 60, ease: in}
+    - {t: 45, od: 5, fwd: -0.7, up: 1.3, tall: 1, lean: -360, legs: 0, head: -20, ease: out}
+    # 6: siada na czubku drzewa, trzęsie nim, patrzy w górę i ucieka
+    - {t: 47, od: 6, fwd: 0.8, up: 2.5, lean: -350, wings: 20, head: 10, roll: 0, shake: 0, wag: 0, ease: out}
+    - {t: 49, od: 6, roll: 18, shake: 0.8, wag: 1, tall: 0.86}
+    - {t: 51, od: 6, roll: -18, tall: 1.06}
+    - {t: 53, od: 6, roll: 18, tall: 0.86}
+    - {t: 55, od: 6, roll: -18, tall: 1.06, head: 10}
+    - {t: 57, od: 6, roll: 0, shake: 0, wag: 0, tall: 0.94, head: -44, fwd: 0.8, up: 2.5, lean: -350, wings: 20}
+    - {t: 61, od: 6, fwd: -1.2, up: 1.2, lean: -330, wings: 60, head: -30}
+    - {t: 66, od: 6, fwd: -1.3, up: 0.9, lean: -360, tall: 0.8, head: 0, wag: 0, arm: 0, arm2: 0}
+    - {t: 69, od: 6, way: 1, fwd: 0.85, up: 2.25, tall: 1.1, arms: 150, wag: 1, roll: 0, ease: out}
+    - {t: 72, od: 6, way: 1, fwd: 0.85, up: 2.25, arms: 150, roll: 10}
+  shots:
+    - {t: 8, end: 12, pos: [0, -0.1, 0.1], aim: [0, 2.1, 0], ease: in}
+    - {t: 12, end: 19, from: target, pos: [0, 2.1, 0], aim: [-0.9, 0.15, -0.5], arc: 1.0}
+    - {t: 17, od: 3, end: 21, pos: [0, -0.1, 0], aim: [0, 2.1, 0], ease: in}
+    - {t: 20, od: 3, end: 24, pos: [0, -0.1, 0], aim: [0, 2.1, 0], ease: in}
+    - {t: 23, od: 3, end: 27, pos: [0, -0.1, 0], aim: [0, 2.1, 0], ease: in}
+    - {t: 21, od: 3, end: 28, from: target, pos: [0, 2.1, 0], aim: [1.0, 0.15, 0.3], arc: 1.0}
+    - {t: 24, od: 3, end: 31, from: target, pos: [0, 2.1, 0], aim: [-1.0, 0.15, 0.5], arc: 1.2}
+    - {t: 27, od: 3, end: 34, from: target, pos: [0, 2.1, 0], aim: [0.4, 0.15, -1.1], arc: 1.0}
+  fx:
+    # 1: orzech w głowę
+    - {model: jadeit_orzech, tint: none, at: self, sized: false, pos: [0, -0.16, 0.16], scale: [0.2, 0.36], start: 0, life: 7, fade: 0}
+    - {model: jadeit_orzech, tint: none, at: path, sized: false, tumble: 300, ease: linear, scale: 0.36, life: 6}
+    - {model: wspolne_cios, tint: core, at: target, sized: false, pos: [0, 2.1, 0], face: true, scale: [0.4, 1.9], start: 11, life: 4, fade: 3}
+    - {model: lines, tint: second, at: target, sized: false, pos: [0, 2.1, 0], face: true, scale: [0.5, 1.8], start: 11, life: 5, fade: 3}
+    # 2: guz z plastrem
+    - {model: jadeit_guz, tint: none, od: 2, at: target, sized: false, pos: [0, 2.35, 0], face: upright, ease: back, scale: [[0.3, 0.05, 1], [0.7, 0.8, 1]], start: 12, life: 15, fade: 2}
+    # 3: trzy następne
+    - {model: wspolne_cios, tint: core, od: 3, at: target, sized: false, pos: [0, 2.1, 0], face: true, scale: [0.4, 1.8], start: 20, life: 4, fade: 3, hit: 1, repeat: {times: 3, start: 3, hit: 1, scale: 1.15}}
+    - {model: tytan_pyl, tint: none, od: 3, at: target, sized: false, pos: [1.4, 0.2, 0.4], face: true, scale: [0.3, 0.7], start: 28, life: 6, fade: 5, hit: 3, repeat: {times: 3, step: [-1.4, 0, -0.4], start: 3}, lod: medium}
+    # 4: orzechy rozsypują się jak kulki, a wróg się na nich ślizga
+    - {model: jadeit_orzech, tint: none, od: 4, at: target, sized: false, pos: [0, 0.24, 0], ring: [7, 0.3, 2.1], spin: 40, hop: 0.7, tumble: 500, ease: out, scale: 0.28, start: 26, life: 14, fade: 3, rough: 0.6, hit: 3}
+    - {model: ground, tint: none, od: 4, at: target, sized: false, pos: [0, -0.4, 0], ring: [5, 0.8, 1.2], rot: [-90, 0, 0], swing: -34, rise: 0.38, ease: heave, scale: 0.55, start: 26, life: 11, fade: 0, rough: 0.6, hit: 3, lod: medium}
+    - {model: ring, tint: main, od: 4, at: target, pos: [0, 0.08, 0], scale: [0.4, 2.2], start: 26, life: 8, fade: 6, hit: 3}
+    # 5: odbicie od niczego i dwie łapki na pamiątkę
+    - {model: ring, tint: core, od: 5, at: self, sized: false, pos: [0, -0.1, -0.2], rot: [0, 30, 0], scale: [0.4, 3.0], start: 37, life: 7, fade: 5}
+    - {model: wiatr_kurz, tint: none, od: 5, at: self, sized: false, pos: [0, -0.1, -0.4], face: true, travel: -0.6, scale: [0.6, 1.5], start: 37, life: 7, fade: 6}
+    - {model: wspolne_cios, tint: core, od: 5, at: target, sized: false, pos: [0, 1.4, 0], face: true, scale: [0.8, 3.0], start: 40, life: 4, fade: 3, hit: 4}
+    - {model: wspolne_lapa_p, tint: main, od: 5, at: target, sized: false, pos: [-0.3, 1.4, -0.6], face: true, rot: [0, 0, 12], scale: [0.4, 0.95], ease: back, start: 40, life: 11, fade: 4, hit: 4, repeat: {times: 2, step: [0.6, 0.1, 0], rot: [0, 0, -24]}}
+    - {model: jadeit_orzech, tint: none, od: 5, at: target, sized: false, pos: [0, 1.4, 0], ring: [5, 0.3, 1.8], hop: 1.0, rise: -1.2, tumble: 500, scale: 0.24, start: 41, life: 12, fade: 3, rough: 0.6, hit: 4, lod: medium}
+    # 6: drzewo, którego nie ma, deszcz orzechów i ten ostatni
+    - {model: jadeit_drzewo_widmo, tint: none, od: 6, at: target, sized: false, pos: [0, 0, 1.0], face: upright, ease: back, scale: [[1.0, 0.5, 1], [5.4, 5.4, 1]], start: 43, life: 5, fade: 0, hit: 5}
+    - {model: jadeit_drzewo_widmo, tint: none, od: 6, at: target, sized: false, pos: [0, 0, 1.0], face: upright, pivot: [0, 0, 0], flap: [4, 4], scale: 5.4, start: 48, life: 13, fade: 4, hit: 5}
+    - {model: jadeit_orzech, tint: none, od: 6, at: target, sized: false, pos: [0, 4.0, 0], ring: [5, 0.7, 1.3], rise: -3.8, ease: in, tumble: 300, scale: 0.36, start: 47, life: 6, fade: 0, rough: 0.6, hit: 5, repeat: {times: 3, start: 3, turn: 40}}
+    - {model: jadeit_orzech, tint: none, od: 6, at: target, sized: false, pos: [0, 0.24, 0], ring: [6, 0.6, 2.2], hop: 0.9, tumble: 500, ease: out, scale: 0.32, start: 53, life: 11, fade: 3, rough: 0.6, hit: 5, lod: medium}
+    - {model: wspolne_cios, tint: core, od: 6, at: target, sized: false, pos: [0, 2.0, 0], face: true, scale: [0.5, 2.2], start: 51, life: 4, fade: 3, hit: 5, repeat: {times: 2, start: 4, hit: 1}}
+    - {model: jadeit_cien, tint: none, od: 6, at: target, sized: false, pos: [0, 0.07, 0], ease: in, scale: [0.6, 4.4], start: 57, life: 10, fade: 0, hit: 7}
+    - {model: jadeit_orzech, tint: none, od: 6, at: target, sized: false, pos: [0, 9.0, 0], rot: [30, 0, 6], rise: -6.9, ease: in, scale: 2.3, start: 59, life: 6, fade: 0, hit: 7}
+    - {model: jadeit_orzech, tint: none, od: 6, at: target, sized: false, pos: [0, 2.1, 0], rot: [30, 0, 6], ease: back, scale: [[2.9, 1.7, 2.9], [2.3, 2.3, 2.3]], start: 66, life: 10, fade: 3, hit: 7}
+    - {model: ground, tint: none, od: 6, at: target, sized: false, pos: [0, -0.42, 0], ring: [9, 1.5, 2.1], rot: [-90, 0, 0], swing: -58, rise: 0.66, ease: heave, scale: 0.85, start: 65, life: 12, fade: 0, rough: 0.6, hit: 7}
+    - {model: ring, tint: main, od: 6, at: target, sized: false, pos: [0, 0.12, 0], scale: [2.0, 9.0], start: 65, life: 9, fade: 7, hit: 7}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, sized: false, pos: [0, 0.4, 0], face: true, around: true, ring: [7, 1.4, 3.4], rise: 0.6, scale: [0.9, 2.0], start: 65, life: 11, fade: 9, rough: 0.5, hit: 7, lod: medium}
+  struck:
+    - {model: wspolne_cios, tint: core, at: origin, face: true, scale: [0.3, 1.1], life: 4, fade: 3}
+    - {model: wspolne_kamyk, tint: main, od: 2, at: origin, ring: [2, 0.2, 0.7], hop: 0.5, tumble: 300, scale: 0.12, life: 8, fade: 3, rough: 0.6, lod: medium}
+  sounds:
+    - {play: kompan.maluch_radosc, t: 2, volume: 0.8, pitch: 1.5}
+    - {play: kompan.drewno_trzask, t: 12, at: target, pitch: 1.6}
+    - {play: kompan.bambus, t: 24, od: 3, at: target, pitch: 1.3}
+    - {play: kompan.skok, t: 38, od: 5, pitch: 1.3}
+    - {play: kompan.cios_piesc, t: 41, od: 5, at: target, pitch: 1.2}
+    - {play: kompan.liscie, t: 48, od: 6, at: target}
+    - {play: kompan.bambus, t: 54, od: 6, at: target, pitch: 1.1}
+    - {play: kompan.swist, t: 59, od: 6, at: target, pitch: 0.7}
+    - {play: terron.kolos_w_dol, t: 66, od: 6, at: target}
+  basic:
+    - {model: jadeit_orzech, tint: none, at: path, tumble: 200, ease: linear, scale: 0.2, life: 4}
+    - {model: wspolne_cios, tint: core, at: origin, face: true, scale: [0.2, 0.8], life: 4, fade: 3}
+114: # Golem Jadeitu: strażnik pagody
+  # Kamienny strażnik, obowiązkowy i uprzejmy. Kłania się przed walką i po walce, a w środku wali gongiem, wieżą i dzwonem.
+  name: Dzwon Pagody
+  look: {1: kłania się i pchnie obiema dłońmi, 3: "uderza w gong na piersi, a dźwięk powala", 5: stawia na wrogach pagodę piętro po piętrze, 6: nakrywa wrogów wielkim dzwonem i bije w niego raz}
+  color: 0x64d981
+  second: 0xFFD257
+  radius: 3.2
+  hits: [{t: 13, weight: 3}, {t: 26, weight: 3, od: 3}, {t: 38, weight: 1.5, od: 5}, {t: 42, weight: 1.5, od: 5}, {t: 46, weight: 1.5, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 29, 3: 42, 5: 60, 6: 76}
+  pivot: 0.12
+  body:
+    # ukłon, dwa ciężkie kroki i pchnięcie obiema dłońmi
+    - {t: 3, lean: 26, head: 20, arms: 24}
+    - {t: 5, lean: 28, head: 24}
+    - {t: 9, way: 0.75, lean: -8, head: 0, arms: 40, tall: 0.95, open: 0}
+    - {t: 11, way: 0.95, fwd: -0.25, lean: -12, arms: 34, open: 20}
+    - {t: 13, way: 1, fwd: 0.1, lean: 15, arms: 98, open: 0, tall: 1.04, ease: in}
+    - {t: 17, lean: 10, arms: 94, tall: 1}
+    # 3: rozkłada ręce i bije się w pierś jak w gong
+    - {t: 21, od: 3, fwd: -0.5, lean: -10, arms: 90, open: 70}
+    - {t: 25, od: 3, fwd: -0.4, lean: 4, arms: 80, open: -46, shake: 0, ease: in}
+    - {t: 27, od: 3, lean: -8, arms: 60, open: 40, shake: 0.7, tall: 1.05}
+    - {t: 31, od: 3, way: 1, arms: 20, open: 0, shake: 0, lean: 0, tall: 1}
+    # 5: podnosi ręce i opuszcza je z każdym piętrem, za każdym razem mocniej
+    - {t: 34, od: 5, way: 0.7, fwd: 0, arms: 172, lean: -10}
+    - {t: 38, od: 5, arms: 118, lean: 8, tall: 0.96, ease: in}
+    - {t: 40, od: 5, arms: 174, lean: -10, tall: 1.03}
+    - {t: 42, od: 5, arms: 100, lean: 12, tall: 0.94, ease: in}
+    - {t: 44, od: 5, arms: 176, lean: -14, tall: 1.05}
+    - {t: 46, od: 5, arms: 60, lean: 22, tall: 0.88, ease: in}
+    - {t: 50, od: 5, arms: 30, lean: 6, tall: 1, way: 0.7}
+    # 6: składa dłonie, czeka, jednym ruchem puszcza kłodę i zastyga w ukłonie
+    - {t: 53, od: 6, way: 0.55, arms: 174, lean: -12}
+    - {t: 57, od: 6, arms: 92, open: -14, lean: 10, tall: 0.92, yaw: 0, ease: in}
+    - {t: 59, od: 6, arm: 160, arm2: 60, open: 0, yaw: 26, lean: -8, tall: 1}
+    - {t: 62, od: 6, arm: 30, arm2: 20, yaw: -24, lean: 14, way: 0.55, head: 0, ease: in}
+    - {t: 66, od: 6, way: 0.4, arms: 30, yaw: 0, lean: 30, head: 26}
+    - {t: 71, od: 6, lean: 32, head: 28, arms: 26}
+  fx:
+    # 1: kamienne dłonie
+    - {model: jadeit_dlonie, tint: none, at: target, sized: false, pos: [0, 1.25, -1.4], face: upright, travel: 1.3, ease: out, scale: [1.0, 2.7], start: 11, life: 9, fade: 4}
+    - {model: wspolne_cios, tint: second, at: target, sized: false, pos: [0, 1.2, 0], face: true, scale: [0.8, 3.0], start: 12, life: 4, fade: 3}
+    - {model: tytan_pyl, tint: none, at: steps, every: 3, pos: [0, 0.12, 0], face: true, scale: [0.2, 0.5], start: 5, life: 8, fade: 6}
+    # 2: pod ukłonem i pod dłońmi rozchodzą się złote kręgi
+    - {model: jadeit_fala, tint: none, od: 2, at: home, pos: [0, 0.06, 0], scale: [0.4, 2.2], start: 2, life: 9, fade: 6}
+    - {model: jadeit_fala, tint: none, od: 2, at: target, sized: false, pos: [0, 1.25, 0], face: true, rot: [0, 90, 0], scale: [0.6, 3.4], start: 12, life: 8, fade: 6}
+    # 3: gong
+    - {model: jadeit_gong, tint: none, od: 3, at: self, pos: [0, 0.64, 0.42], face: true, ease: back, scale: [0.1, 0.66], start: 18, life: 14, fade: 3}
+    - {model: jadeit_fala, tint: none, od: 3, at: self, pos: [0, 0.64, 0.5], face: true, rot: [0, 90, 0], travel: 0.8, scale: [0.4, 2.4], start: 24, life: 7, fade: 5}
+    - {model: jadeit_fala, tint: none, od: 3, at: target, pos: [0, 0.08, 0], scale: [0.3, 1.8], start: 24, life: 9, fade: 7, hit: 1}
+    - {model: wspolne_cios, tint: core, od: 3, at: target, sized: false, pos: [0, 1.2, 0], face: true, scale: [0.8, 3.2], start: 25, life: 4, fade: 3, hit: 1}
+    # 4: drugie echo wyrywa płyty z ziemi
+    - {model: jadeit_fala, tint: none, od: 4, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.3], start: 27, life: 10, fade: 7, hit: 1}
+    - {model: ground, tint: none, od: 4, at: target, sized: false, pos: [0, -0.42, 0], ring: [8, 1.5, 2.1], rot: [-90, 0, 0], swing: -46, rise: 0.56, ease: heave, scale: 0.8, start: 25, life: 14, fade: 0, rough: 0.6, hit: 1}
+    - {model: swiatlo_slup, tint: none, od: 4, at: target, sized: false, pos: [0, 0, 0], face: upright, scale: [[0.8, 1.5, 1], [2.2, 5.0, 1]], ease: out, start: 25, life: 9, fade: 5, hit: 1, lod: medium}
+    # 5: trzy piętra i szczyt; każde spada z szumem i siada na poprzednim
+    - {model: jadeit_pietro, tint: none, od: 5, at: target, sized: false, pos: [0, 6.0, 0], rise: -6.0, ease: in, scale: 1.55, start: 33, life: 4, fade: 0, hit: 2}
+    - {model: jadeit_pietro, tint: none, od: 5, do: 5, at: target, sized: false, pos: [0, 0, 0], scale: 1.55, start: 38, life: 15, fade: 3, hit: 2}
+    - {model: jadeit_pietro, tint: none, od: 6, at: target, sized: false, pos: [0, 0, 0], scale: 1.55, start: 38, life: 14, fade: 3, hit: 2}
+    - {model: jadeit_pietro, tint: none, od: 5, at: target, sized: false, pos: [0, 7.0, 0], rise: -5.26, ease: in, scale: 1.24, start: 37, life: 4, fade: 0, hit: 3}
+    - {model: jadeit_pietro, tint: none, od: 5, do: 5, at: target, sized: false, pos: [0, 1.74, 0], scale: 1.24, start: 42, life: 11, fade: 3, hit: 3}
+    - {model: jadeit_pietro, tint: none, od: 6, at: target, sized: false, pos: [0, 1.74, 0], scale: 1.24, start: 42, life: 10, fade: 3, hit: 3}
+    - {model: jadeit_pietro, tint: none, od: 5, at: target, sized: false, pos: [0, 8.0, 0], rise: -4.86, ease: in, scale: 0.94, start: 41, life: 4, fade: 0, hit: 4}
+    - {model: jadeit_pietro, tint: none, od: 5, do: 5, at: target, sized: false, pos: [0, 3.14, 0], scale: 0.94, start: 46, life: 7, fade: 3, hit: 4}
+    - {model: jadeit_pietro, tint: none, od: 6, at: target, sized: false, pos: [0, 3.14, 0], scale: 0.94, start: 46, life: 6, fade: 3, hit: 4}
+    - {model: jadeit_szczyt, tint: none, od: 5, at: target, sized: false, pos: [0, 4.2, 0], ease: back, scale: [0.3, 1.0], start: 45, life: 7, fade: 2, hit: 4}
+    - {model: tytan_pyl, tint: none, od: 5, at: target, sized: false, pos: [0, 0.3, 0], face: true, around: true, ring: [6, 1.8, 3.2], rise: 0.4, scale: [0.7, 1.5], start: 37, life: 9, fade: 7, rough: 0.4, hit: 2}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.6, 2.0], start: 37, life: 7, fade: 5, hit: 2, repeat: {times: 3, start: 4, hit: 1, scale: 1.1}}
+    - {model: ground, tint: none, od: 5, at: target, sized: false, pos: [0, -0.42, 0], ring: [8, 2.0, 2.4], rot: [-90, 0, 0], swing: -40, rise: 0.5, ease: heave, scale: 0.75, start: 45, life: 12, fade: 0, rough: 0.6, hit: 4, lod: medium}
+    # 6: dzwon spada, cisza, jedno uderzenie; od niego dzwon podskakuje i odsłania wrogów
+    - {model: jadeit_dzwon, tint: none, od: 6, at: target, sized: false, pos: [0, 8.4, 0], rise: -6.3, ease: in, scale: 1.4, start: 51, life: 5, fade: 0, hit: 5}
+    - {model: jadeit_dzwon, tint: none, od: 6, at: target, sized: false, pos: [0, 2.1, 0], scale: 1.4, start: 57, life: 4, fade: 0, hit: 5}
+    - {model: jadeit_dzwon, tint: none, od: 6, at: target, sized: false, pos: [0, 2.1, 0], rise: 3.0, ease: out, flap: [7, 6], scale: 1.4, start: 62, life: 13, fade: 5, hit: 5}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, sized: false, pos: [0, 0.3, 0], face: true, around: true, ring: [7, 1.8, 3.4], rise: 0.4, scale: [0.8, 1.6], start: 55, life: 9, fade: 7, rough: 0.4, hit: 5}
+    - {model: jadeit_kloda, tint: none, od: 6, at: target, sized: false, pos: [-5.8, 1.9, 0], travel: 2.1, heading: 90, ease: swing, scale: 1.2, start: 54, life: 8, fade: 0, hit: 5}
+    - {model: jadeit_kloda, tint: none, od: 6, at: target, sized: false, pos: [-3.7, 1.9, 0], travel: -1.1, heading: 90, ease: out, scale: 1.2, start: 63, life: 10, fade: 4, hit: 5}
+    - {model: swiatlo_blysk, tint: none, od: 6, at: target, sized: false, pos: [-1.9, 1.9, 0], face: true, scale: [0.8, 4.0], start: 61, life: 5, fade: 3, hit: 5}
+    - {model: jadeit_fala, tint: none, od: 6, at: target, sized: false, pos: [0, 2.2, 0], face: true, rot: [0, 90, 0], scale: [2.4, 8.0], start: 61, life: 9, fade: 7, hit: 5}
+    - {model: jadeit_fala, tint: none, od: 6, at: target, pos: [0, 0.1, 0], spin: 30, scale: [0.5, 2.8], start: 61, life: 10, fade: 7, hit: 5, repeat: {times: 3, step: [0, 0.05, 0], start: 3}}
+    - {model: ground, tint: none, od: 6, at: target, sized: false, pos: [0, -0.42, 0], ring: [9, 2.5, 3.0], rot: [-90, 0, 0], swing: -50, rise: 0.6, ease: heave, scale: 0.85, start: 61, life: 14, fade: 0, rough: 0.6, hit: 5, lod: medium}
+  struck:
+    - {model: wspolne_cios, tint: second, at: origin, face: true, scale: [0.3, 1.3], life: 4, fade: 3}
+    - {model: jadeit_fala, tint: none, od: 2, at: origin, face: true, rot: [0, 90, 0], scale: [0.3, 1.6], life: 6, fade: 5, lod: medium}
+  sounds:
+    - {play: kompan.golem_krok, t: 6, volume: 0.8}
+    - {play: terron.trafienie, t: 13, at: target}
+    - {play: kompan.gong, t: 25, od: 3, pitch: 0.9}
+    - {play: terron.uderzenie, t: 38, od: 5, at: target, volume: 0.8, pitch: 1.1}
+    - {play: kompan.golem_krok, t: 42, od: 5, at: target, pitch: 0.9}
+    - {play: terron.uderzenie, t: 46, od: 5, at: target, pitch: 0.9}
+    - {play: kompan.kowadlo, t: 56, od: 6, at: target, volume: 0.8, pitch: 0.6}
+    - {play: eternum.dzwon, t: 62, od: 6, at: target, pitch: 0.7}
+    - {play: kompan.dzwon, t: 63, od: 6, at: target, pitch: 0.6}
+  basic:
+    - {model: wspolne_dlon, tint: main, at: path, face: true, scale: 0.5, life: 4}
+    - {model: jadeit_fala, tint: none, at: origin, face: true, rot: [0, 90, 0], scale: [0.2, 1.1], life: 5, fade: 4}
+115: # Ronin Jadeitu: ronin bambusów
+  # Nie macha mieczem na próżno. Wdech, wydech, jedno cięcie, a miecz wraca do pochwy, zanim cokolwiek zdąży upaść.
+  name: Cięcie Bambusu
+  look: {1: "bierze oddech i puszcza po ziemi pionowe cięcie", 3: "doskakuje i tnie płasko, na wysokości pasa", 5: "ścina bambusowy gaj, który osuwa się po chwili", 6: siedmioma cięciami pisze w powietrzu znak miecza}
+  color: 0x7edd62
+  second: 0xE4FFF0
+  radius: 2.2
+  hits: [{t: 13, weight: 3}, {t: 25, weight: 3, od: 3}, {t: 43, weight: 3, od: 5}, {t: 64, weight: 6, od: 6}]
+  end: {1: 28, 3: 41, 5: 60, 6: 76}
+  pivot: 0.13
+  body:
+    # wdech, wydech, ręka na rękojeści; cięcie idzie od biodra w górę i zostaje nad głową
+    - {t: 4, way: 0.15, arm: -24, yaw: 14, tall: 1.07, head: -8, lean: -4}
+    - {t: 8, way: 0.3, arm: -44, arm2: 36, yaw: 38, tall: 0.88, head: 6, lean: 12}
+    - {t: 10, way: 0.36, arm: 172, arm2: -20, yaw: -26, tall: 1.05, lean: -6, ease: in}
+    - {t: 16, arm: 168, yaw: -24, lean: -4, tall: 1.02, open: 0}
+    - {t: 20, arm: -30, arm2: 0, yaw: 0, lean: 0, head: 0, tall: 1}
+    # 3: jeden długi krok, ostrze wyciągnięte w bok, i płaskie cięcie w przysiadzie
+    - {t: 21, od: 3, way: 0.4, arm: 60, arm2: 80, open: -30, yaw: 70, tall: 0.86, lean: 10}
+    - {t: 23, od: 3, way: 0.7, arm: 84, yaw: 80, tall: 0.84, lean: 14}
+    - {t: 25, od: 3, way: 1, fwd: 0.1, arm: 92, arm2: 20, open: 40, yaw: -62, tall: 0.82, lean: 12, ease: in}
+    - {t: 29, od: 3, way: 1, fwd: 0, arm: 86, open: 46, yaw: -74, tall: 0.86, head: 0}
+    # 5: odchodzi krok, zamyka oczy i słucha, jak rośnie bambus; potem jeden pełny obrót
+    - {t: 33, od: 5, way: 0.62, arm: -36, arm2: 10, open: 0, yaw: 0, tall: 1.05, lean: -4, head: 16}
+    - {t: 38, od: 5, way: 0.62, arm: -44, arm2: 40, yaw: 48, tall: 0.86, lean: 12, head: 10}
+    - {t: 40, od: 5, yaw: 56, arm: -46, tall: 0.84, lean: 12, open: 0}
+    - {t: 43, od: 5, way: 0.8, arm: 94, arm2: 60, open: 50, yaw: -300, tall: 0.92, lean: 6, ease: in}
+    - {t: 45, od: 5, arm: 90, open: 50, yaw: -360, tall: 0.94, head: 0}
+    - {t: 50, od: 5, way: 0.8, arm: -40, arm2: 0, open: 0, yaw: -360, tall: 1, lean: 0}
+    # 6: jeden krok i stoi po drugiej stronie, plecami do nich; miecz powoli wraca do pochwy
+    - {t: 51, od: 6, way: 0.8, fwd: 0, arm: -46, arm2: 40, yaw: -330, tall: 0.84, lean: 18}
+    - {t: 53, od: 6, way: 1, fwd: 2.7, arm: 120, arm2: -30, yaw: -390, tall: 0.86, lean: 22, ease: in}
+    - {t: 57, od: 6, fwd: 2.8, arm: 110, yaw: -380, tall: 0.9, lean: 14, head: 0}
+    - {t: 61, od: 6, arm: 24, arm2: 30, yaw: -360, tall: 0.98, lean: 4, head: 14}
+    - {t: 63, od: 6, arm: -46, arm2: 40, yaw: -350, tall: 0.94, lean: 8, head: 20, ease: in}
+    - {t: 68, od: 6, fwd: 2.8, arm: -44, yaw: -360, tall: 0.96, head: 18}
+  shots:
+    - {t: 9, end: 13, pos: [0, 0.62, 0.3], aim: [0, 0.62, 0], ease: linear}
+  fx:
+    # 1: pionowe cięcie, które biegnie po ziemi
+    - {model: wiatr_blysk, tint: none, at: self, pos: [-0.24, 0.5, 0.3], face: true, scale: [0.2, 0.9], start: 6, life: 4, fade: 2}
+    - {model: jadeit_fala_ciecia, tint: none, at: path, sized: false, rot: [32, 0, 0], scale: [[1, 1.0, 0.9], [1, 1.5, 1.4]], life: 5}
+    - {model: jadeit_fala_ciecia, tint: none, at: target, sized: false, pos: [0, 1.2, 0], rot: [32, 0, 0], travel: 1.6, ease: out, scale: [[1, 1.5, 1.4], [1, 1.9, 1.5]], start: 13, life: 6, fade: 4}
+    - {model: wspolne_cios, tint: second, at: target, sized: false, pos: [0, 1.1, 0], face: true, scale: [0.5, 2.0], start: 12, life: 4, fade: 3}
+    # 2: krąg oddechu pod nogami i liście, które rozdmuchuje cięcie
+    - {model: wiatr_krag, tint: none, od: 2, at: home, pos: [0, 0.05, 0.2], spin: -60, scale: [1.6, 0.5], start: 1, life: 8, fade: 3}
+    - {model: jadeit_listek, tint: none, od: 2, at: wake, every: 1, sized: false, ring: [2, 0.2, 0.9], rise: -0.4, tumble: 260, scale: [0.4, 0.26], life: 10, fade: 4, rough: 0.5}
+    # 3: płaskie cięcie
+    - {model: jadeit_zamach, tint: none, od: 3, at: self, sized: false, pos: [0, 0.75, 0], rot: [-110, 0, -20], spin: 200, ease: out, scale: [3.0, 5.2], start: 23, life: 8, fade: 4}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, sized: false, pos: [0, 1.1, 0], face: true, scale: [0.6, 2.6], start: 24, life: 4, fade: 3, hit: 1}
+    # 4: pionowe cięcie rozsuwa ziemię jak zamek, płaskie posyła za wroga wiatr
+    - {model: ground, tint: none, od: 4, at: trace, every: 1, sized: false, pos: [0, -0.3, 0], ring: [2, 0.5, 0.75, 90], rot: [-90, 0, 0], swing: -46, rise: 0.4, ease: heave, scale: [0.5, 0.5, 0.8], life: 14, fade: 0}
+    - {model: ground, tint: none, od: 4, at: target, sized: false, pos: [0, -0.4, 0], ring: [6, 0.9, 1.5], rot: [-90, 0, 0], swing: -52, rise: 0.52, ease: heave, scale: 0.65, start: 24, life: 13, fade: 0, rough: 0.6, hit: 1}
+    - {model: jadeit_zamach, tint: none, od: 4, at: target, sized: false, pos: [0, 0.6, 0.6], rot: [-70, 0, 14], spin: 160, travel: 1.2, ease: out, scale: [2.0, 4.4], start: 26, life: 8, fade: 5, hit: 1, lod: medium}
+    - {model: jadeit_listek, tint: none, od: 4, at: target, sized: false, pos: [0, 1.0, 0], ring: [6, 0.4, 2.4], hop: 0.7, rise: -0.8, tumble: 400, scale: 0.4, start: 25, life: 12, fade: 4, rough: 0.6, hit: 1, lod: medium}
+    # 5: gaj wyrasta półkolem za wrogami (z przodu ich widać), jedno cięcie, chwila ciszy, i korony zjeżdżają po ukosie na zewnątrz
+    - {model: jadeit_bambus_caly, tint: none, od: 5, at: target, sized: false, pos: [-2.35, -4.4, -0.86], rot: [-20, 0, 0], rise: 4.4, ease: back, scale: [2.1, 2.9, 2.1], start: 31, life: 6, fade: 0, hit: 2, repeat: {times: 6, turn: 44}}
+    - {model: jadeit_bambus_caly, tint: none, od: 5, at: target, sized: false, pos: [-2.35, 0, -0.86], rot: [-20, 0, 0], flap: [2, 5], scale: [2.1, 2.9, 2.1], start: 37, life: 4, fade: 0, hit: 2, repeat: {times: 6, turn: 44}}
+    - {model: jadeit_bambus_dol, tint: none, od: 5, at: target, sized: false, pos: [-2.35, 0, -0.86], rot: [-20, 0, 0], scale: [2.1, 2.9, 2.1], start: 41, life: 17, fade: 4, hit: 2, repeat: {times: 6, turn: 44}}
+    - {model: jadeit_bambus_gora, tint: none, od: 5, at: target, sized: false, pos: [-2.35, 0, -0.86], rot: [-20, 0, 0], scale: [2.1, 2.9, 2.1], start: 41, life: 4, fade: 0, hit: 2, repeat: {times: 6, turn: 44}}
+    - {model: jadeit_bambus_gora, tint: none, od: 5, at: target, sized: false, pos: [-2.35, 1.27, -0.86], rot: [-20, 0, 0], pivot: [0, 0.44, 0], swing: -74, travel: 1.5, heading: -110, rise: -1.1, ease: in, scale: [2.1, 2.9, 2.1], start: 45, life: 11, fade: 3, hit: 2, repeat: {times: 6, turn: 44}}
+    - {model: jadeit_zamach, tint: none, od: 5, at: target, sized: false, pos: [0, 1.3, 0], rot: [-60, 0, -8], spin: 330, ease: linear, scale: 7.6, start: 40, life: 6, fade: 3, hit: 2}
+    - {model: wspolne_cios, tint: second, od: 5, at: target, sized: false, pos: [0, 1.2, 0], face: true, scale: [0.8, 3.4], start: 42, life: 4, fade: 3, hit: 2}
+    - {model: tytan_pyl, tint: none, od: 5, at: target, sized: false, pos: [0, 0.3, 0], face: true, around: true, ring: [7, 2.4, 3.6], rise: 0.5, scale: [0.6, 1.4], start: 50, life: 10, fade: 8, rough: 0.5, hit: 2, lod: medium}
+    # 6: siedem kresek, jeden znak; płonie dopiero, gdy szczęknie pochwa
+    - {model: jadeit_znak_a, tint: none, od: 6, at: target, sized: false, pos: [0, 2.7, -0.9], face: true, ease: out, scale: [4.4, 5.4], start: 52, life: 14, fade: 2, hit: 3}
+    - {model: jadeit_znak_b, tint: none, od: 6, at: target, sized: false, pos: [0, 2.7, -0.9], face: true, ease: out, scale: [4.4, 5.4], start: 54, life: 12, fade: 2, hit: 3}
+    - {model: jadeit_znak_c, tint: none, od: 6, at: target, sized: false, pos: [0, 2.7, -0.9], face: true, ease: out, scale: [4.4, 5.4], start: 53, life: 13, fade: 2, hit: 3}
+    - {model: jadeit_znak_d, tint: none, od: 6, at: target, sized: false, pos: [0, 2.7, -0.9], face: true, ease: out, scale: [4.4, 5.4], start: 56, life: 10, fade: 2, hit: 3}
+    - {model: jadeit_znak_e, tint: none, od: 6, at: target, sized: false, pos: [0, 2.7, -0.9], face: true, ease: out, scale: [4.4, 5.4], start: 57, life: 9, fade: 2, hit: 3}
+    - {model: jadeit_znak_f, tint: none, od: 6, at: target, sized: false, pos: [0, 2.7, -0.9], face: true, ease: out, scale: [4.4, 5.4], start: 59, life: 7, fade: 2, hit: 3}
+    - {model: jadeit_znak_g, tint: none, od: 6, at: target, sized: false, pos: [0, 2.7, -0.9], face: true, ease: out, scale: [4.4, 5.4], start: 61, life: 5, fade: 2, hit: 3}
+    - {model: jadeit_znak, tint: none, od: 6, at: target, sized: false, pos: [0, 2.7, -0.9], face: true, ease: out, scale: [5.4, 7.4], start: 64, life: 10, fade: 7, hit: 3}
+    - {model: wspolne_cios, tint: second, od: 6, at: target, sized: false, pos: [0, 2.0, -0.6], face: true, scale: [1.6, 7.0], start: 63, life: 5, fade: 3, hit: 3}
+    - {model: wiatr_blysk, tint: none, od: 6, at: self, pos: [-0.24, 0.45, 0.2], face: true, scale: [0.3, 1.8], start: 62, life: 5, fade: 3}
+    - {model: ring, tint: main, od: 6, at: target, sized: false, pos: [0, 0.1, 0], scale: [1.5, 9.0], start: 63, life: 9, fade: 7, hit: 3}
+    - {model: ground, tint: none, od: 6, at: target, sized: false, pos: [0, -0.42, 0], ring: [8, 1.6, 2.4], rot: [-90, 0, 0], swing: -58, rise: 0.6, ease: heave, scale: 0.8, start: 63, life: 13, fade: 0, rough: 0.6, hit: 3}
+    - {model: jadeit_listek, tint: none, od: 6, at: target, sized: false, pos: [0, 1.6, 0], ring: [8, 0.6, 4.2], hop: 0.9, rise: -1.4, tumble: 500, scale: 0.5, start: 64, life: 12, fade: 4, rough: 0.6, hit: 3, lod: medium}
+  struck:
+    - {model: jadeit_kreska, tint: none, at: origin, face: true, rot: [0, 0, 78], scale: [[0.4, 1, 1], [1.8, 1.6, 1]], life: 4, fade: 3}
+    - {model: jadeit_listek, tint: none, od: 2, at: origin, ring: [2, 0.2, 0.8], hop: 0.4, tumble: 300, scale: 0.26, life: 7, fade: 3, rough: 0.5, lod: medium}
+  sounds:
+    - {play: hanami.powiew, t: 2, volume: 0.6, pitch: 0.8}
+    - {play: kompan.ciecie, t: 10, pitch: 0.9}
+    - {play: kazen.trafienie, t: 13, at: target, volume: 0.8}
+    - {play: kompan.ciecie, t: 24, od: 3, at: target, pitch: 1.1}
+    - {play: kompan.bambus, t: 32, od: 5, at: target, pitch: 0.8}
+    - {play: kazen.ostrza, t: 41, od: 5, at: target}
+    - {play: kompan.drzewo_pada, t: 45, od: 5, at: target, pitch: 1.3}
+    - {play: kompan.ciecie, t: 53, od: 6, at: target, pitch: 1.4}
+    - {play: umbra.zamkniecie, t: 63, od: 6, at: target}
+  basic:
+    - {model: jadeit_fala_ciecia, tint: none, at: path, rot: [32, 0, 0], scale: [1, 0.34, 0.34], life: 4}
+    - {model: jadeit_kreska, tint: none, at: origin, face: true, rot: [0, 0, 80], scale: [[0.4, 1, 1], [1.5, 1.4, 1]], life: 4, fade: 3}
+116: # Zaklinaczka Jadeitu: tancerka lotosu
+  # Zalotnica z wachlarzami, które mają ostrza. Najpierw mrugnięcie zza wachlarza, a dopiero potem reszta.
+  name: Wachlarz Lotosu
+  look: {1: mruga zza wachlarza i tnie oboma na krzyż, 3: "rzuca oba wachlarze, spotykają się na wrogu i wracają", 5: tańczy piruet w wirze płatków, 6: rozkłada nad wrogami wielki wachlarz i go zatrzaskuje}
+  color: 0xff9abb
+  second: 0x35C7B0
+  radius: 2.4
+  hits: [{t: 11, weight: 2}, {t: 14, weight: 2}, {t: 27, weight: 3, od: 3}, {t: 41, weight: 2, od: 5}, {t: 45, weight: 2, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 28, 3: 43, 5: 58, 6: 76}
+  pivot: 0.13
+  body:
+    # chowa się za wachlarzem, mruga, podpływa i tnie raz jedną, raz drugą ręką
+    - {t: 3, arm: 126, arm2: -10, open: -20, roll: 9, yaw: -14, head: 8}
+    - {t: 5, arm: 118, roll: -8, yaw: 10, head: -6, tall: 1.05}
+    - {t: 9, way: 0.9, arm: 160, arm2: 30, open: 20, yaw: 44, roll: 6, lean: -6, up: 0.12}
+    - {t: 11, way: 1, fwd: 0.1, arm: 40, arm2: 150, yaw: -50, roll: -10, lean: 12, up: 0, ease: in}
+    - {t: 14, arm: 20, arm2: 40, yaw: 56, roll: 10, lean: 12, ease: in}
+    - {t: 18, arm: 150, arm2: 60, open: 40, yaw: 10, roll: -8, lean: -8, tall: 1.06}
+    # 3: odskakuje tanecznie, rzuca z obu rąk, a potem łapie je w obrocie
+    - {t: 20, od: 3, way: 0.62, up: 0.35, arms: 100, open: -50, yaw: 0, roll: 0, lean: -10, tall: 0.94}
+    - {t: 22, od: 3, way: 0.5, up: 0, arms: 94, open: -56, lean: -12, tall: 0.92}
+    - {t: 24, od: 3, arms: 92, open: 76, lean: 16, tall: 1.06, ease: out}
+    - {t: 29, od: 3, arms: 100, open: 84, lean: 0, tall: 1.02, yaw: 0, head: -8}
+    - {t: 35, od: 3, way: 0.5, arms: 120, open: 10, yaw: 360, tall: 0.95, head: 0, lean: 0}
+    # 5: wchodzi między wrogów i kręci się na palcach, ręce szeroko
+    - {t: 38, od: 5, way: 0.95, fwd: 0, arms: 92, open: 84, yaw: 460, tall: 1.1, up: 0.1}
+    - {t: 41, od: 5, way: 1, fwd: 0.35, yaw: 830, up: 0.3, tall: 1.14, open: 88, ease: linear}
+    - {t: 45, od: 5, yaw: 1330, up: 0.4, tall: 1.12, lean: 0, arm: 92, arm2: 92, ease: linear}
+    - {t: 49, od: 5, way: 1, fwd: 0, yaw: 1440, up: 0, tall: 0.9, open: 20, arms: 60, lean: 10, ease: out}
+    # 6: powoli unosi rękę, jakby otwierała kurtynę, i jednym ruchem zamyka obie dłonie
+    - {t: 52, od: 6, way: 0.55, arm: 60, arm2: 60, open: 0, lean: 8, tall: 0.94, yaw: 1440, head: 0}
+    - {t: 57, od: 6, way: 0.55, arms: 168, open: 60, lean: -14, tall: 1.12, head: -14}
+    - {t: 60, od: 6, arms: 172, open: 66, lean: -16, tall: 1.12, head: -14}
+    - {t: 62, od: 6, arms: 92, open: -28, lean: 16, tall: 0.94, head: 8, roll: 0, ease: in}
+    - {t: 67, od: 6, arm: 124, arm2: 0, open: 0, roll: 10, lean: 0, tall: 1, yaw: 1430}
+    - {t: 71, od: 6, arm: 118, roll: -8, head: -4, yaw: 1446}
+  shots:
+    - {t: 23, od: 3, end: 27, pos: [-0.5, 0.7, 0.2], curve: -1.9, arc: 0.3, ease: linear}
+    - {t: 23, od: 3, end: 27, pos: [0.5, 0.7, 0.2], curve: 1.9, arc: 0.3, ease: linear}
+    - {t: 28, od: 3, end: 35, from: target, to: body, aim: [-0.4, 0.6, 0], curve: -2.4, arc: 0.6, ease: linear}
+    - {t: 28, od: 3, end: 35, from: target, to: body, aim: [0.4, 0.6, 0], curve: 2.4, arc: 0.6, ease: linear}
+  fx:
+    # 1: dwa cięcia na krzyż; ślad to plisy wachlarza
+    - {model: jadeit_pliski, tint: none, at: target, sized: false, pos: [0, 1.0, -0.3], rot: [-100, 0, -32], spin: 180, ease: out, scale: [2.4, 3.8], start: 9, life: 7, fade: 4}
+    - {model: jadeit_pliski, tint: none, at: target, sized: false, pos: [0, 1.1, -0.3], rot: [80, 0, 34], spin: 180, ease: out, scale: [2.6, 4.1], start: 12, life: 8, fade: 5}
+    - {model: sakura_blysk, tint: none, at: target, sized: false, pos: [0, 1.1, 0], face: true, swing: 60, scale: [0.5, 2.0], start: 10, life: 5, fade: 3}
+    - {model: sakura_blysk, tint: none, at: target, sized: false, pos: [0.1, 1.2, 0], face: true, rot: [0, 0, 40], swing: 60, scale: [0.6, 2.4], start: 13, life: 6, fade: 4}
+    # 2: mrugnięcie z serduszkiem, a za nią płatki
+    - {model: wspolne_serce, tint: main, od: 2, at: self, pos: [0.22, 0.95, 0.35], face: upright, travel: 0.9, rise: 0.3, ease: out, scale: [0.12, 0.42], start: 3, life: 10, fade: 4}
+    - {model: jadeit_platek, tint: none, od: 2, at: trail, every: 2, pos: [0, 0.6, 0], rot: [40, 0, 0], rise: -0.5, tumble: 220, scale: [0.26, 0.18], start: 5, life: 12, fade: 5}
+    # 3: wachlarze lecą łukiem i wracają
+    - {model: jadeit_wachlarz, tint: none, od: 3, at: path, sized: false, rot: [0, -58, 0], swing: 1080, ease: linear, scale: 1.25, life: 8}
+    - {model: jadeit_platek, tint: none, od: 3, at: wake, every: 1, sized: false, tumble: 200, rise: -0.4, scale: [0.3, 0.14], life: 7, fade: 3, lod: medium}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, sized: false, pos: [0, 1.1, 0], face: true, scale: [0.7, 3.0], start: 26, life: 5, fade: 3, hit: 2}
+    - {model: jadeit_pliski, tint: none, od: 3, at: target, sized: false, pos: [0, 1.0, 0], rot: [0, 0, -22], spin: 260, ease: out, scale: [2.4, 4.6], start: 26, life: 8, fade: 5, hit: 2}
+    # 4: podmuch obu wachlarzy unosi ziemię i płatki
+    - {model: wiatr_podmuch, tint: none, od: 4, at: target, pos: [0, 0.1, 0], spin: 130, ease: out, scale: [0.4, 2.0], start: 26, life: 10, fade: 6, hit: 2}
+    - {model: ground, tint: none, od: 4, at: target, sized: false, pos: [0, -0.42, 0], ring: [8, 1.2, 1.7], rot: [-90, 0, 0], swing: -50, rise: 0.54, ease: heave, scale: 0.7, start: 26, life: 13, fade: 0, rough: 0.6, hit: 2}
+    - {model: jadeit_platek, tint: none, od: 4, at: target, sized: false, pos: [0, 0.8, 0], ring: [8, 0.4, 2.4], spin: 90, hop: 1.0, tumble: 300, scale: 0.42, start: 26, life: 14, fade: 4, rough: 0.6, hit: 2, lod: medium}
+    # 5: piruet: wir na ziemi i trzy piętra płatków, im wyżej, tym szerzej
+    - {model: jadeit_wir_lotosu, tint: none, od: 5, at: target, pos: [0, 0.09, 0], spin: 620, ease: linear, scale: [0.6, 2.5], start: 37, life: 14, fade: 4, hit: 3}
+    - {model: jadeit_platek, tint: none, od: 5, at: target, sized: false, pos: [0, 0.4, 0], ring: [4, 0.9, 1.7], rot: [90, 0, 20], spin: 700, ease: linear, scale: [0.4, 0.8], start: 37, life: 13, fade: 3, hit: 3}
+    - {model: jadeit_platek, tint: none, od: 5, at: target, sized: false, pos: [0, 1.3, 0], ring: [5, 1.0, 2.2], rot: [90, 0, 24], spin: 620, rise: 0.2, ease: linear, scale: [0.4, 0.95], start: 38, life: 13, fade: 3, hit: 3}
+    - {model: jadeit_platek, tint: none, od: 5, at: target, sized: false, pos: [0, 2.2, 0], ring: [6, 1.1, 2.7], rot: [90, 0, 28], spin: 540, rise: 0.4, ease: linear, scale: [0.4, 1.1], start: 39, life: 13, fade: 3, hit: 3}
+    - {model: sakura_wstega, tint: none, od: 5, at: target, sized: false, pos: [0, 0.9, 0], rot: [0, 0, 10], spin: 500, ease: linear, scale: [2.4, 4.4], start: 39, life: 10, fade: 4, hit: 3}
+    - {model: sakura_blysk, tint: none, od: 5, at: target, sized: false, pos: [0, 1.2, 0], face: true, swing: 60, scale: [0.8, 3.2], start: 40, life: 5, fade: 3, hit: 3, repeat: {times: 2, start: 4, hit: 1, scale: 1.2}}
+    # 6: wielki wachlarz: złożony, w połowie, prawie, otwarty; a potem trzask
+    - {model: jadeit_wielki_wachlarz_a, tint: none, od: 6, at: target, sized: false, pos: [0, 0.1, 0.9], face: upright, ease: back, scale: [[2.0, 1.0, 1], [4.8, 4.8, 1]], start: 49, life: 3, fade: 0, hit: 5}
+    - {model: jadeit_wielki_wachlarz_b, tint: none, od: 6, at: target, sized: false, pos: [0, 0.1, 0.87], face: upright, scale: 4.8, start: 52, life: 1, fade: 0, hit: 5}
+    - {model: jadeit_wielki_wachlarz_c, tint: none, od: 6, at: target, sized: false, pos: [0, 0.1, 0.84], face: upright, scale: 4.8, start: 53, life: 1, fade: 0, hit: 5}
+    - {model: jadeit_wielki_wachlarz_d, tint: none, od: 6, at: target, sized: false, pos: [0, 0.1, 0.81], face: upright, ease: out, scale: [4.7, 5.1], start: 54, life: 6, fade: 0, hit: 5}
+    - {model: jadeit_wielki_wachlarz_c, tint: none, od: 6, at: target, sized: false, pos: [0, 0.1, 0.3], face: upright, scale: 4.9, start: 60, life: 1, fade: 0, hit: 5}
+    - {model: jadeit_wielki_wachlarz_a, tint: none, od: 6, at: target, sized: false, pos: [0, 0.1, -0.4], face: upright, ease: back, scale: [[6.4, 4.4, 1], [4.9, 4.9, 1]], start: 61, life: 13, fade: 5, hit: 5}
+    - {model: wspolne_cios, tint: main, od: 6, at: target, sized: false, pos: [0, 2.4, -0.6], face: true, scale: [1.6, 7.0], start: 61, life: 5, fade: 3, hit: 5}
+    - {model: jadeit_platek, tint: none, od: 6, at: target, sized: false, pos: [0, 2.6, 0], ring: [10, 0.5, 4.0], spin: 80, hop: 1.2, rise: -2.0, tumble: 300, ease: out, scale: 0.7, start: 62, life: 14, fade: 5, rough: 0.6, hit: 5}
+    - {model: jadeit_wir_lotosu, tint: none, od: 6, at: target, pos: [0, 0.1, 0], spin: 200, ease: out, scale: [0.6, 3.0], start: 61, life: 13, fade: 7, hit: 5}
+    - {model: ring, tint: main, od: 6, at: target, sized: false, pos: [0, 0.14, 0], scale: [1.4, 9.0], start: 61, life: 9, fade: 7, hit: 5}
+    - {model: ground, tint: none, od: 6, at: target, sized: false, pos: [0, -0.42, 0], ring: [8, 1.6, 2.2], rot: [-90, 0, 0], swing: -56, rise: 0.6, ease: heave, scale: 0.8, start: 61, life: 14, fade: 0, rough: 0.6, hit: 5, lod: medium}
+  struck:
+    - {model: sakura_blysk, tint: none, at: origin, face: true, swing: 40, scale: [0.3, 1.2], life: 4, fade: 3}
+    - {model: wspolne_serce, tint: main, od: 2, at: origin, pos: [0, 0.6, 0], face: true, rise: 0.8, scale: [0.2, 0.34], life: 8, fade: 4, lod: medium}
+  sounds:
+    - {play: hanami.dzwonek, t: 4, volume: 0.7, pitch: 1.4}
+    - {play: kompan.wachlarz, t: 11, at: target, pitch: 1.2}
+    - {play: kompan.ciecie, t: 14, at: target, volume: 0.7, pitch: 1.5}
+    - {play: kompan.wachlarz, t: 23, od: 3, pitch: 1.4}
+    - {play: hanami.trafienie, t: 27, od: 3, at: target, pitch: 1.2}
+    - {play: hanami.burza, t: 39, od: 5, at: target, pitch: 1.2}
+    - {play: hanami.ciecie, t: 45, od: 5, at: target, pitch: 1.2}
+    - {play: kompan.wachlarz, t: 53, od: 6, at: target, pitch: 0.7}
+    - {play: grimor.zatrzask, t: 62, od: 6, at: target, pitch: 0.8}
+  basic:
+    - {model: jadeit_wachlarz, tint: none, at: path, rot: [0, -58, 0], swing: 540, ease: linear, scale: 0.36, life: 4}
+    - {model: sakura_blysk, tint: none, at: origin, face: true, swing: 40, scale: [0.2, 0.9], life: 5, fade: 3}
+117: # Mnich Jadeitu: mnich zielonego smoka
+  # Roześmiany staruszek, który udaje, że ledwo stoi. Kij jest mu potrzebny do dwóch rzeczy: do pukania w czoła i do trzymania w nim smoka.
+  name: Oddech Zielonego Smoka
+  look: {1: "udaje słabego, a potem stuka wroga kijem w czoło", 3: kręci kijem młynek i wypuszcza wir liści, 5: "wypuszcza z kija małego smoka, który gryzie", 6: "wzywa zielonego smoka, który oplata wrogów i ryczy"}
+  color: 0x47e389
+  second: 0xFFD76A
+  radius: 2.7
+  hits: [{t: 12, weight: 3}, {t: 24, weight: 2, od: 3}, {t: 28, weight: 2, od: 3}, {t: 43, weight: 3, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 29, 3: 41, 5: 59, 6: 76}
+  pivot: 0.13
+  body:
+    # kuśtyka zgięty wpół, potyka się... i nagle stoi prosto, a kij jest już na czole wroga
+    - {t: 3, way: 0.15, lean: 24, head: 16, arm: 36, arm2: -38, roll: 8, shake: 0.35}
+    - {t: 6, way: 0.45, lean: 27, head: 18, arm: 24, arm2: -42, roll: -8, shake: 0.35}
+    - {t: 8, way: 0.75, lean: 38, head: 10, roll: 5, arm: 60, tall: 0.9, shake: 0, up: 0}
+    - {t: 10, way: 0.95, lean: -14, head: -6, roll: 0, arm: 176, arm2: 30, tall: 1.12, up: 0.3, ease: out}
+    - {t: 12, way: 1, lean: 22, head: 4, arm: 62, arm2: 20, up: 0.1, tall: 0.96, ease: in}
+    - {t: 15, lean: 18, head: 0, arm: 66, arm2: 24, up: 0, shake: 0}
+    # śmieje się, aż musi trzymać się za brzuch
+    - {t: 18, lean: -15, head: -18, arm: 18, arm2: 64, tall: 1.04, shake: 0.5}
+    # 3: chwyta kij oburącz i pcha przed sobą cały wir
+    - {t: 20, od: 3, way: 0.72, lean: 6, head: 0, arms: 92, open: -18, yaw: -10, shake: 0, tall: 1}
+    - {t: 24, od: 3, arms: 88, lean: 13, yaw: 9, fwd: 0.12}
+    - {t: 28, od: 3, arms: 97, lean: 20, yaw: -7, fwd: 0.4, ease: in}
+    - {t: 32, od: 3, fwd: 0, arms: 20, lean: 0, yaw: 0, open: 0, way: 0.72}
+    # 5: unosi kij wysoko, budzi to, co w nim śpi, i pokazuje palcem, kogo ugryźć
+    - {t: 35, od: 5, way: 0.5, arm: 170, arm2: -30, lean: -13, head: -12, tall: 1.06}
+    - {t: 37, od: 5, arm: 177, lean: -16, up: 0.12}
+    - {t: 39, od: 5, arm: 84, arm2: 20, lean: 17, head: 0, up: 0, tall: 1, ease: in}
+    - {t: 43, od: 5, arm: 92, lean: 19, shake: 0}
+    - {t: 47, od: 5, arm: 30, arm2: 62, lean: -13, head: -16, shake: 0.4}
+    # 6: rozkłada ręce, rośnie razem ze smokiem i ryczy z nim; a potem znów jest tylko staruszkiem, który się śmieje
+    - {t: 50, od: 6, way: 0.42, arms: 50, lean: 6, head: 6, shake: 0, tall: 0.94, open: 0}
+    - {t: 56, od: 6, arms: 164, open: 24, lean: -14, head: -16, tall: 1.1, up: 0.12}
+    - {t: 59, od: 6, arms: 172, open: 30, lean: -18, head: -18, tall: 1.12, up: 0.15}
+    - {t: 62, od: 6, arms: 74, open: 44, lean: 25, head: 8, tall: 0.92, up: 0, ease: in}
+    - {t: 65, od: 6, arms: 78, open: 46, lean: 22, shake: 0}
+    - {t: 68, od: 6, arm: 18, arm2: 64, open: 0, lean: -15, head: -18, tall: 1.02, shake: 0.5}
+  shots:
+    - {t: 37, od: 5, end: 43, pos: [-0.3, 0.95, 0.4], aim: [0.42, 1.55, -0.05], curve: 2.9, arc: 1.5, ease: linear}
+    - {t: 41, od: 5, end: 47, pos: [-0.3, 0.95, 0.4], aim: [0.42, 1.55, -0.05], curve: 2.9, arc: 1.5, ease: linear}
+  fx:
+    # 1: sapnięcie, kij z nieba i zawrót głowy
+    - {model: jadeit_oblok, tint: none, at: home, pos: [0.35, 0.75, 0.5], face: upright, rise: 0.5, scale: [0.2, 0.6], start: 2, life: 10, fade: 5}
+    - {model: jadeit_laska, tint: none, at: target, sized: false, pos: [0, 0.75, -1.4], rot: [90, 0, 58], pivot: [0, -1.3, 0], swing: -106, ease: swing, scale: 0.64, start: 7, life: 5, fade: 0}
+    - {model: jadeit_laska, tint: none, at: target, sized: false, pos: [0, 0.75, -1.4], rot: [90, 0, -48], pivot: [0, -1.3, 0], swing: 20, ease: out, scale: 0.64, start: 13, life: 6, fade: 3}
+    - {model: wspolne_cios, tint: core, at: target, sized: false, pos: [0, 1.95, -0.3], face: true, scale: [0.6, 2.4], start: 11, life: 4, fade: 3}
+    - {model: spiral, tint: second, at: target, sized: false, pos: [0, 2.75, -0.2], face: true, swing: -620, ease: linear, scale: [0.6, 1.5], start: 13, life: 14, fade: 4}
+    # 2: smuga za kijem i liście, które gubi po drodze
+    - {model: arc, tint: core, od: 2, at: target, sized: false, pos: [0, 0.75, -1.4], rot: [0, 104, 90], spin: 22, scale: [3.6, 4.2], start: 10, life: 6, fade: 4}
+    - {model: jadeit_listek, tint: none, od: 2, at: trail, every: 2, pos: [0, 0.6, 0], rot: [30, 0, 20], rise: -0.6, tumble: 220, scale: [0.5, 0.36], start: 2, life: 13, fade: 5}
+    # 3: młynek i wir
+    - {model: jadeit_laska, tint: none, od: 3, at: self, pos: [0, 0.72, 0.62], swing: 1260, ease: linear, scale: 0.52, start: 18, life: 13, fade: 0}
+    - {model: jadeit_mlynek, tint: none, od: 3, at: self, pos: [0, 0.72, 0.6], rot: [0, 90, 0], spin: 1260, ease: linear, scale: [1.0, 1.8], start: 19, life: 12, fade: 3}
+    - {model: jadeit_wir_lisci, tint: none, od: 3, at: target, sized: false, pos: [0, 0, -2.6], face: upright, travel: 1.8, ease: out, scale: [[0.7, 0.8, 1], [3.0, 3.2, 1]], start: 20, life: 4, fade: 0, hit: 1}
+    - {model: jadeit_wir_lisci, tint: none, od: 3, at: target, sized: false, pos: [0, 0, -0.8], face: upright, scale: [[3.0, 3.2, 1], [3.9, 4.0, 1]], start: 25, life: 9, fade: 4, hit: 1}
+    - {model: jadeit_listek, tint: none, od: 3, at: target, sized: false, pos: [0, 0.3, 0], ring: [6, 0.8, 1.9], spin: 420, rise: 2.0, tumble: 260, ease: linear, scale: 0.6, start: 22, life: 13, fade: 4, rough: 0.5, hit: 1, lod: medium}
+    - {model: wspolne_cios, tint: main, od: 3, at: target, sized: false, pos: [0, 1.0, 0], face: true, scale: [0.6, 2.2], start: 23, life: 4, fade: 3, hit: 1}
+    - {model: wspolne_cios, tint: core, od: 3, at: target, sized: false, pos: [0, 1.4, 0], face: true, scale: [0.7, 2.8], start: 27, life: 4, fade: 3, hit: 2}
+    # 4: wir porywa płyty z podłogi
+    - {model: ground, tint: none, od: 4, at: target, sized: false, pos: [0, -0.1, 0], ring: [6, 0.9, 2.2], spin: 250, hop: 1.7, tumble: 260, ease: out, scale: 0.42, start: 23, life: 13, fade: 0, rough: 0.5, hit: 1}
+    - {model: wiatr_podmuch, tint: none, od: 4, at: target, pos: [0, 0.1, 0], spin: 170, ease: out, scale: [0.5, 2.2], start: 27, life: 9, fade: 6, hit: 2}
+    # 5: mały smok wypływa z kija, zatacza łuk i łapie wroga z boku
+    - {model: jadeit_oblok, tint: none, od: 5, at: self, pos: [-0.3, 1.1, 0.4], face: true, scale: [0.3, 1.0], start: 35, life: 7, fade: 4}
+    - {model: jadeit_smok_zielony, tint: none, od: 5, at: path, nth: 1, sized: false, scale: [0.6, 1.0], ease: out, life: 6}
+    - {model: jadeit_smok_zielony_cialo, tint: none, od: 5, at: line, every: 1, nth: 1, sized: false, scale: [[0.86, 0.86, 1.06], [0.66, 0.66, 1.06]], ease: in, life: 6, fade: 0}
+    - {model: jadeit_smok_zielony_ogon, tint: none, od: 5, at: path, nth: 2, sized: false, scale: 0.8, life: 6}
+    - {model: wspolne_szczeki, tint: core, od: 5, at: target, sized: false, pos: [0, 2.3, -0.6], face: true, rise: -0.7, ease: in, scale: [1.6, 2.2], start: 41, life: 4, fade: 2, hit: 3}
+    - {model: wspolne_szczeki, tint: core, od: 5, at: target, sized: false, pos: [0, 0.6, -0.6], face: true, rot: [0, 0, 180], rise: 0.6, ease: in, scale: [1.6, 2.2], start: 41, life: 4, fade: 2, hit: 3}
+    - {model: jadeit_smok_zielony_klap, tint: none, od: 5, at: target, sized: false, pos: [1.2, 1.5, -0.3], rot: [-78, -4, 0], flap: [16, 5], scale: 1.05, start: 44, life: 6, fade: 2, hit: 3}
+    - {model: wspolne_cios, tint: core, od: 5, at: target, sized: false, pos: [0, 1.4, -0.2], face: true, scale: [0.8, 3.2], start: 42, life: 4, fade: 3, hit: 3}
+    - {model: jadeit_listek, tint: none, od: 5, at: target, sized: false, pos: [0, 1.5, 0], ring: [8, 0.4, 2.6], spin: 80, hop: 0.9, rise: -1.2, tumble: 300, scale: 0.6, start: 49, life: 12, fade: 4, rough: 0.6, hit: 3, lod: medium}
+    # 6: wielki smok: łeb zatacza koło, za nim rośnie pierścień wokół wrogów, szyja za ich plecami i na końcu łeb nad nimi
+    - {model: jadeit_smok_zielony, tint: none, od: 6, at: target, sized: false, pos: [0, 0.4, 0], ring: [1, 2.2, 2.2, 20], rot: [90, 6, 0], spin: 344, rise: 1.0, ease: linear, scale: [0.9, 1.7], start: 49, life: 6, fade: 0, hit: 4}
+    - {model: jadeit_smok_zielony_ogon, tint: none, od: 6, at: target, sized: false, pos: [0.1, 0.42, 2.2], rot: [94, 0, 0], ease: back, scale: [0.4, 1.4], start: 49, life: 3, fade: 0, hit: 4}
+    - {model: jadeit_smok_zielony_cialo, tint: none, od: 6, at: target, sized: false, pos: [1.41, 0.42, 1.68], rot: [130, 2, 0], ease: back, scale: [0.5, 1.42], start: 49, life: 3, fade: 0, hit: 4, repeat: {times: 5, turn: 36, step: [0, 0.03, 0], start: 0.7}}
+    - {model: jadeit_smok_zielony_cialo, tint: none, od: 6, at: target, sized: false, pos: [-1.41, 0.6, -1.68], rot: [310, 9, 0], ease: back, scale: [0.5, 1.42], start: 52, life: 3, fade: 0, hit: 4, repeat: {times: 4, turn: 36, step: [0, 0.24, 0], start: 0.7}}
+    - {model: jadeit_smok_zielony_cialo, tint: none, od: 6, at: target, sized: false, pos: [0.3, 1.75, 2.25], rot: [120, 50, 0], ease: back, scale: [0.5, 1.42], start: 55, life: 3, fade: 0, hit: 4}
+    - {model: jadeit_smok_zielony_cialo, tint: none, od: 6, at: target, sized: false, pos: [0.55, 2.9, 2.3], rot: [180, 84, 0], ease: back, scale: [0.5, 1.42], start: 56, life: 3, fade: 0, hit: 4}
+    - {model: jadeit_smok_zielony_cialo, tint: none, od: 6, at: target, sized: false, pos: [0.42, 4.05, 1.95], rot: [186, 52, 0], ease: back, scale: [0.5, 1.42], start: 57, life: 3, fade: 0, hit: 4}
+    # to samo ciało, już pełne; lekko się kołysze
+    - {model: jadeit_smok_zielony_ogon, tint: none, od: 6, at: target, sized: false, pos: [0.1, 0.42, 2.2], rot: [94, 0, 0], flap: [8, 10], scale: 1.4, start: 53, life: 18, fade: 4, hit: 4}
+    - {model: jadeit_smok_zielony_cialo, tint: none, od: 6, at: target, sized: false, pos: [1.41, 0.42, 1.68], rot: [130, 2, 0], flap: [3, 10], scale: 1.42, start: 53, life: 18, fade: 4, hit: 4, repeat: {times: 5, turn: 36, step: [0, 0.03, 0], start: 0.7}}
+    - {model: jadeit_smok_zielony_cialo, tint: none, od: 6, at: target, sized: false, pos: [-1.41, 0.6, -1.68], rot: [310, 9, 0], flap: [3, 10], scale: 1.42, start: 56, life: 16, fade: 4, hit: 4, repeat: {times: 4, turn: 36, step: [0, 0.24, 0], start: 0.7}}
+    - {model: jadeit_smok_zielony_cialo, tint: none, od: 6, at: target, sized: false, pos: [0.3, 1.75, 2.25], rot: [120, 50, 0], scale: 1.42, start: 59, life: 14, fade: 4, hit: 4}
+    - {model: jadeit_smok_zielony_cialo, tint: none, od: 6, at: target, sized: false, pos: [0.55, 2.9, 2.3], rot: [180, 84, 0], scale: 1.42, start: 60, life: 13, fade: 4, hit: 4}
+    - {model: jadeit_smok_zielony_cialo, tint: none, od: 6, at: target, sized: false, pos: [0.42, 4.05, 1.95], rot: [186, 52, 0], scale: 1.42, start: 61, life: 12, fade: 4, hit: 4}
+    - {model: jadeit_smok_zielony_klap, tint: none, od: 6, at: target, sized: false, pos: [0.35, 2.6, 2.0], rot: [180, 24, 0], rise: 2.3, travel: -0.7, ease: out, scale: 1.75, start: 56, life: 4, fade: 0, hit: 4}
+    - {model: jadeit_smok_zielony_ryk, tint: none, od: 6, at: target, sized: false, pos: [0.3, 4.9, 1.3], rot: [180, -14, 0], travel: -1.2, rise: -0.55, ease: back, scale: [1.75, 2.1], start: 60, life: 3, fade: 0, hit: 4}
+    - {model: jadeit_smok_zielony_ryk, tint: none, od: 6, at: target, sized: false, pos: [0.3, 4.35, 0.1], rot: [180, -14, 0], flap: [5, 4], scale: 2.1, start: 64, life: 10, fade: 4, hit: 4}
+    # jego oddech: obłoki toczą się po ziemi na wszystkie strony
+    - {model: jadeit_oddech, tint: none, od: 6, at: target, pos: [0, 0.1, 0], spin: 50, ease: out, scale: [0.5, 3.0], start: 61, life: 11, fade: 6, hit: 4, repeat: {times: 2, step: [0, 0.06, 0], start: 3}}
+    - {model: wspolne_cios, tint: core, od: 6, at: target, sized: false, pos: [0, 1.6, -0.4], face: true, scale: [1.4, 6.6], start: 61, life: 5, fade: 3, hit: 4}
+    - {model: wspolne_glos, tint: core, od: 6, at: target, sized: false, pos: [0.3, 3.9, -1.2], rot: [180, -32, 0], travel: -2.0, rise: -1.8, scale: [0.8, 3.4], start: 61, life: 6, fade: 3, hit: 4, repeat: {times: 3, start: 3}}
+    - {model: jadeit_oblok, tint: none, od: 6, at: target, sized: false, pos: [0, 0.6, 0], face: upright, around: true, ring: [7, 1.2, 4.6], hop: 0.3, scale: [0.6, 1.5], start: 61, life: 12, fade: 6, rough: 0.4, hit: 4, lod: medium}
+    - {model: ground, tint: none, od: 6, at: target, sized: false, pos: [0, -0.42, 0], ring: [8, 2.6, 3.2], rot: [-90, 0, 0], swing: -52, rise: 0.6, ease: heave, scale: 0.8, start: 61, life: 14, fade: 0, rough: 0.6, hit: 4, lod: medium}
+  struck:
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.3, 1.2], life: 4, fade: 3}
+    - {model: jadeit_oblok, tint: none, od: 2, at: origin, pos: [0, 0.5, 0], face: true, rise: 0.6, scale: [0.2, 0.5], life: 9, fade: 5, lod: medium}
+  sounds:
+    - {play: kompan.dzwoneczki, t: 2, volume: 0.6, pitch: 0.9}
+    - {play: kompan.bambus, t: 12, at: target, pitch: 0.8}
+    - {play: kompan.smiech_mnicha, t: 16, volume: 0.8}
+    - {play: kazen.smiglo, t: 20, od: 3, volume: 0.7, pitch: 0.9}
+    - {play: kazen.tornado, t: 25, od: 3, at: target, volume: 0.8, pitch: 1.2}
+    - {play: kompan.smok_kichniecie, t: 38, od: 5, pitch: 1.2}
+    - {play: draven.klapniecie, t: 43, od: 5, at: target, pitch: 1.4}
+    - {play: draven.zagarniecie, t: 50, od: 6, at: target}
+    - {play: kompan.smok_ryk, t: 61, od: 6, at: target, pitch: 0.8}
+  basic:
+    - {model: jadeit_oblok, tint: none, at: path, face: true, scale: [0.3, 0.5], life: 4}
+    - {model: jadeit_listek, tint: none, at: wake, every: 2, rot: [30, 0, 0], tumble: 160, scale: [0.4, 0.2], life: 7, fade: 3, lod: medium}
+    - {model: jadeit_oblok, tint: none, at: origin, face: true, rise: 0.3, scale: [0.2, 0.8], life: 7, fade: 5}
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.2, 0.8], life: 4, fade: 3}
+118: # Łowczyni Jadeitu: zamaskowana, cicha, z kuszą
+  # Nikt jej nie słyszy i nikt nie wie, z której strony strzeli. Każda jej igła pamięta drogę powrotną.
+  name: Cichy Bełt
+  look: {1: "skrada się i strzela bełtem, którego nikt nie słyszy", 3: znika w dymie i strzela wrogowi w plecy, 5: "zamyka wrogów w kręgu igieł z nieba i zaciska na nich nić", 6: "zapala na wrogu pieczęć, do której wracają wszystkie igły"}
+  color: 0x32ec99
+  second: 0xFF5A5A
+  radius: 1.5
+  hits: [{t: 12, weight: 3}, {t: 26, weight: 3, od: 3}, {t: 41, weight: 2, od: 5}, {t: 50, weight: 3, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 27, 3: 41, 5: 60, 6: 76}
+  pivot: 0.13
+  body:
+    # skrada się nisko w bok, unosi kuszę, wstrzymuje oddech... i tylko lekko nią szarpie
+    - {t: 3, way: 0.14, side: 0.5, tall: 0.82, lean: 16, head: -10, arm: 34, arm2: 20}
+    - {t: 6, way: 0.32, side: 0.8, tall: 0.86, lean: 7, head: -2, arms: 88}
+    - {t: 10, tall: 0.86, lean: 5, arms: 90, head: 0}
+    - {t: 11, fwd: -0.14, lean: -7, arms: 98, ease: out}
+    - {t: 13, fwd: 0, lean: 0, arms: 86, tall: 0.92}
+    # palec na maskę: ciii...
+    - {t: 16, do: 2, arm: 18, arm2: 126, head: 8, tall: 1, lean: 4}
+    - {t: 19, do: 2, arm: 18, arm2: 126, head: 8, lean: 4}
+    # 3: rzuca pod nogi kulkę dymu, a wychodzi z drugiego obłoku, za plecami wroga
+    - {t: 15, od: 3, arm: 24, arm2: 152, tall: 1.06, lean: -8, size: 1, yaw: 0}
+    - {t: 17, od: 3, arm2: 12, tall: 0.76, lean: 20, size: 1, ease: in}
+    - {t: 18.5, od: 3, way: 0.32, side: 0.8, fwd: 0, yaw: 0, size: 0.02, ease: in}
+    - {t: 19.5, od: 3, way: 1, side: 1.15, fwd: 2.1, yaw: 211, arms: 88, lean: 6, tall: 0.86, size: 0.02}
+    - {t: 22, od: 3, size: 1, arms: 90, ease: out}
+    - {t: 24, od: 3, fwd: 2.1, lean: 6, arms: 90}
+    - {t: 25, od: 3, fwd: 2.24, lean: -8, arms: 99, ease: out}
+    - {t: 28, od: 3, fwd: 2.1, lean: 0, arms: 78, tall: 0.86, head: 0}
+    # znowu dym i znowu jest przy graczu
+    - {t: 31, od: 3, do: 4, arm: 20, arm2: 126, head: 8, tall: 1, size: 1}
+    - {t: 34, od: 3, do: 4, way: 1, side: 1.15, fwd: 2.1, yaw: 211, arm: 20, arm2: 126, head: 8, size: 0.02, ease: in}
+    - {t: 35, od: 3, do: 4, way: 0, side: 0, fwd: 0, yaw: 0, arm: 0, arm2: 0, head: 0, size: 0.02}
+    - {t: 38, od: 3, do: 4, size: 1, ease: back}
+    # 5: odchyla się i strzela prosto w niebo; potem patrzy, jak spadają
+    - {t: 31, od: 5, arms: 168, lean: -20, head: -26, tall: 0.84}
+    - {t: 33, od: 5, arms: 170, lean: -21, head: -28}
+    - {t: 34, od: 5, arms: 178, lean: -27, tall: 0.76, ease: out}
+    - {t: 38, od: 5, arm: 36, arm2: 10, lean: -8, head: -18, tall: 0.98}
+    - {t: 44, od: 5, arm: 34, arm2: 40, lean: 2, head: 4, fwd: 2.1, tall: 0.94}
+    # chwyta czerwoną nić, która łączy igły, i szarpie
+    - {t: 47, od: 5, arms: 94, lean: 13, head: 2, fwd: 2.0, tall: 0.92}
+    - {t: 50, od: 5, arms: 28, lean: -23, head: -8, fwd: 2.5, tall: 0.82, ease: in}
+    - {t: 53, od: 5, way: 1, side: 1.15, fwd: 2.45, yaw: 211, arms: 32, lean: -15, head: -4, tall: 0.88, size: 1}
+    - {t: 55, od: 5, do: 5, way: 1, side: 1.15, fwd: 2.45, yaw: 211, arms: 20, lean: 0, head: 4, size: 0.02, ease: in}
+    - {t: 55.6, od: 5, do: 5, way: 0, side: 0, fwd: 0, yaw: 0, arms: 0, head: 0, tall: 1, size: 0.02}
+    - {t: 58, od: 5, do: 5, size: 1, ease: back}
+    # 6: powoli podnosi dłoń, a igły podnoszą się razem z nią; zaciska pięść i odwraca się, zanim wszystko pęknie
+    - {t: 56, od: 6, arm: 16, arm2: 140, lean: -6, head: -10, fwd: 2.2, tall: 1.04}
+    - {t: 59, od: 6, arm: 10, arm2: 152, lean: -12, head: -12, tall: 1.06, yaw: 211, shake: 0.2}
+    - {t: 61, od: 6, arm: 0, arm2: 64, lean: 16, head: 4, tall: 0.92, shake: 0, ease: in}
+    - {t: 63, od: 6, arm2: 66, lean: 15, yaw: 211}
+    - {t: 66, od: 6, way: 1, side: 1.15, fwd: 2.2, yaw: 30, arm: 26, arm2: 20, lean: 6, head: 18, tall: 1, size: 1}
+    - {t: 68, od: 6, way: 1, side: 1.15, fwd: 2.2, yaw: 30, head: 18, size: 1}
+    - {t: 70, od: 6, way: 1, side: 1.15, fwd: 2.2, yaw: 30, arm: 26, arm2: 20, lean: 6, head: 18, size: 0.02, ease: in}
+    - {t: 71, od: 6, way: 0, side: 0, fwd: 0, yaw: 0, arm: 0, arm2: 0, lean: 0, head: 0, size: 0.02}
+    - {t: 73, od: 6, size: 1, ease: back}
+  shots:
+    - {t: 10, end: 12, pos: [-0.2, 0.62, 0.55], ease: linear}
+    - {t: 24, od: 3, end: 26, pos: [-0.2, 0.62, 0.55], ease: linear}
+  fx:
+    # 1: nić celownika coraz cieńsza, bełt i ani jednego dźwięku
+    - {model: beam, tint: second, at: beam, pos: [-0.2, 0.62, 0.55], scale: [[0.16, 0.16, 1], [0.03, 0.03, 1]], start: 5, life: 5, fade: 0}
+    - {model: jadeit_belt, tint: none, at: path, nth: 1, sized: false, scale: 0.85, life: 2}
+    - {model: wspolne_ped, tint: core, at: line, every: 1, nth: 1, sized: false, scale: [[0.7, 0.7, 1], [0.2, 0.2, 1]], life: 4, fade: 3}
+    - {model: ring, tint: main, at: self, pos: [-0.3, 0.6, 0.7], face: true, ease: out, scale: [0.9, 0.05], start: 10, life: 4, fade: 0}
+    - {model: jadeit_belt, tint: none, do: 3, at: target, sized: false, pos: [0.12, 1.75, -0.78], rot: [-10, -22, 0], ease: back, scale: [[0.95, 0.95, 0.6], [0.8, 0.8, 0.8]], start: 13, life: 13, fade: 4, hit: 0}
+    - {model: jadeit_belt, tint: none, od: 4, at: target, sized: false, pos: [0.12, 1.75, -0.78], rot: [-10, -22, 0], ease: back, scale: [[0.95, 0.95, 0.6], [0.8, 0.8, 0.8]], start: 13, life: 14, fade: 0, hit: 0}
+    - {model: wspolne_cios, tint: core, at: target, sized: false, pos: [0, 1.4, -0.9], face: true, scale: [0.6, 2.6], start: 11, life: 4, fade: 3, hit: 0}
+    - {model: ring, tint: main, at: target, sized: false, pos: [0, 1.4, -0.9], face: true, ease: out, scale: [0.4, 3.4], start: 12, life: 8, fade: 6, hit: 0}
+    # 2: pieczęć znaczy cel, zanim padnie strzał
+    - {model: jadeit_pieczec_p, tint: none, od: 2, at: target, sized: false, pos: [0, 1.3, -0.75], face: true, swing: 44, ease: out, scale: [2.4, 0.9], start: 4, life: 8, fade: 2, hit: 0}
+    - {model: jadeit_listek, tint: none, od: 2, at: trail, every: 3, pos: [0, 0.4, 0], rot: [30, 0, 20], rise: -0.4, tumble: 180, scale: [0.4, 0.3], start: 1, life: 10, fade: 4, lod: medium}
+    # 3: dym, w dymie oczy, a potem bełt w plecy
+    - {model: jadeit_dym, tint: none, od: 3, at: trail, every: 8, pos: [0, 0.55, 0], face: upright, rise: 0.3, ease: out, scale: [0.4, 1.5], start: 17, life: 11, fade: 6}
+    - {model: jadeit_dym, tint: none, od: 3, at: trail, every: 8, pos: [0.5, 0.3, 0.2], face: upright, rise: 0.5, ease: out, scale: [0.2, 0.9], start: 18, life: 9, fade: 6, lod: medium}
+    - {model: jadeit_dym, tint: none, od: 3, at: self, pos: [0, 0.55, 0.2], face: upright, sized: false, ease: out, scale: [0.6, 2.6], start: 20, life: 6, fade: 4}
+    - {model: jadeit_oczy, tint: none, od: 3, at: target, sized: false, pos: [1.9, 1.4, 2.2], face: true, scale: [0.7, 1.0], start: 20, life: 4, fade: 0, hit: 1}
+    - {model: jadeit_belt, tint: none, od: 3, at: path, nth: 2, sized: false, scale: 0.85, life: 2}
+    - {model: wspolne_ped, tint: core, od: 3, at: line, every: 1, nth: 2, sized: false, scale: [[0.7, 0.7, 1], [0.2, 0.2, 1]], life: 4, fade: 3}
+    - {model: jadeit_belt, tint: none, od: 3, do: 3, at: target, sized: false, pos: [0.4, 1.75, 0.62], rot: [211, -22, 0], ease: back, scale: [[0.95, 0.95, 0.6], [0.8, 0.8, 0.8]], start: 27, life: 11, fade: 4, hit: 1}
+    - {model: wspolne_cios, tint: core, od: 3, at: target, sized: false, pos: [0, 1.4, 0], face: true, scale: [0.6, 2.6], start: 25, life: 4, fade: 3, hit: 1}
+    - {model: jadeit_dym, tint: none, od: 3, do: 4, at: trail, every: 8, pos: [0, 0.55, 0], face: upright, rise: 0.3, ease: out, scale: [0.4, 1.4], start: 32, life: 8, fade: 5}
+    - {model: jadeit_dym, tint: none, od: 3, do: 4, at: home, pos: [0, 0.55, 0], face: upright, rise: 0.3, ease: out, scale: [0.4, 1.3], start: 35, life: 7, fade: 5}
+    # 4: z bełtów wyrasta jadeit
+    - {model: jadeit_kolce, tint: none, od: 4, at: target, sized: false, pos: [0, -0.05, 0], ring: [5, 1.45, 1.6, 36], rot: [0, 24, 0], ease: heave, scale: [0.5, 0.95], start: 26, life: 12, fade: 0, rough: 0.35, hit: 1}
+    - {model: wspolne_cios, tint: main, od: 4, at: target, sized: false, pos: [0, 1.3, -0.3], face: true, scale: [1.0, 4.0], start: 27, life: 5, fade: 3, hit: 1}
+    - {model: shard, tint: main, od: 4, at: target, sized: false, pos: [0, 1.2, 0], ring: [8, 0.4, 2.8], rise: -0.6, hop: 0.7, tumble: 420, ease: out, scale: 0.42, start: 27, life: 10, fade: 4, rough: 0.5, hit: 1, lod: medium}
+    # 5: igła leci w niebo, wraca ich osiem, jedna po drugiej dookoła wrogów
+    - {model: jadeit_igla, tint: none, od: 5, at: target, sized: false, pos: [1.75, 1.9, 2.1], rot: [0, 90, 0], rise: 7.5, ease: linear, scale: 0.8, start: 33, life: 4, fade: 0, hit: 2}
+    - {model: wspolne_ped, tint: core, od: 5, at: target, sized: false, pos: [1.75, 4.0, 2.1], rot: [0, 90, 0], rise: 2.0, scale: [[1.0, 1.0, 5.0], [0.3, 0.3, 5.0]], start: 34, life: 5, fade: 3, hit: 2}
+    - {model: jadeit_igla, tint: none, od: 5, at: target, sized: false, pos: [-0.96, 7.85, -2.31], rot: [22.5, -90, 0], rise: -6.5, ease: linear, scale: 1.2, start: 34, life: 5, fade: 0, hit: 2, repeat: {times: 8, turn: 45, start: 1}}
+    - {model: jadeit_igla, tint: none, od: 5, at: target, sized: false, pos: [-0.96, 1.35, -2.31], rot: [22.5, -90, 0], ease: back, scale: [[1.5, 1.5, 1.0], [1.2, 1.2, 1.2]], start: 40, life: 2, fade: 0, hit: 2, repeat: {times: 8, turn: 45, start: 1}}
+    - {model: jadeit_igla, tint: none, od: 5, at: target, sized: false, pos: [-0.96, 1.35, -2.31], rot: [22.5, -90, 0], scale: 1.2, start: 43, life: 5, fade: 0, hit: 2, repeat: {times: 4, turn: 45}}
+    - {model: jadeit_igla, tint: none, od: 5, at: target, sized: false, pos: [0.96, 1.35, 2.31], rot: [202.5, -90, 0], scale: 1.2, start: 47, life: 1, fade: 0, hit: 2, repeat: {times: 4, turn: 45}}
+    - {model: ground, tint: none, od: 5, at: target, sized: false, pos: [-0.96, -0.12, -2.31], hop: 0.9, travel: -0.6, tumble: 240, scale: 0.26, start: 40, life: 7, fade: 0, hit: 2, lod: medium, repeat: {times: 8, turn: 45, start: 1}}
+    # czerwona nić przeskakuje od igły do igły, ściąga je do środka i zaciska się na wrogach
+    - {model: beam, tint: second, od: 5, at: target, sized: false, pos: [0, 1.8, 0], ring: [8, 2.31], rot: [90, 0, 0], ease: out, scale: [[0.3, 0.3, 0.1], [0.16, 0.16, 1.95]], start: 46, life: 2, fade: 0, hit: 3}
+    - {model: beam, tint: second, od: 5, at: target, sized: false, pos: [0, 1.8, 0], ring: [8, 2.31, 0.7], rot: [90, 0, 0], rise: -0.4, ease: in, scale: [[0.16, 0.16, 1.95], [0.24, 0.24, 0.62]], start: 49, life: 2, fade: 0, hit: 3}
+    - {model: jadeit_igla, tint: none, od: 5, at: target, sized: false, pos: [-0.96, -0.45, -2.31], rot: [22.5, -90, 0], pivot: [0, 0, -1.5], tumble: -17, ease: in, scale: 1.2, start: 49, life: 2, fade: 0, hit: 3, repeat: {times: 8, turn: 45}}
+    - {model: jadeit_igla, tint: none, od: 5, do: 5, at: target, sized: false, pos: [-0.96, -0.45, -2.31], rot: [22.5, -107, 0], pivot: [0, 0, -1.5], scale: 1.2, start: 52, life: 7, fade: 5, hit: 3, repeat: {times: 8, turn: 45}}
+    - {model: wspolne_cios, tint: core, od: 5, at: target, sized: false, pos: [0, 1.4, -0.6], face: true, scale: [1.0, 4.6], start: 49, life: 5, fade: 3, hit: 3}
+    - {model: shock, tint: main, od: 5, at: target, sized: false, pos: [0, 0.08, 0], ease: out, scale: [1.0, 7.0], start: 50, life: 7, fade: 5, hit: 3}
+    - {model: jadeit_kolce, tint: none, od: 5, do: 5, at: target, sized: false, pos: [0, -0.05, 0], ring: [5, 1.3, 1.5], rot: [0, 26, 0], ease: heave, scale: [0.5, 1.15], start: 50, life: 10, fade: 0, rough: 0.35, hit: 3}
+    # 6: pieczęć rośnie pod wrogami, a jej gniazda trafiają prosto na igły
+    - {model: jadeit_pieczec, tint: none, od: 6, at: target, sized: false, pos: [0, 0.07, 0], rot: [22.5, 0, 0], spin: -90, ease: back, scale: [0.6, 5.7], start: 50, life: 4, fade: 0, hit: 4}
+    - {model: jadeit_pieczec, tint: none, od: 6, at: target, sized: false, pos: [0, 0.07, 0], rot: [-67.5, 0, 0], scale: 5.7, start: 55, life: 13, fade: 4, hit: 4}
+    # igły wyrywają się z ziemi, odwracają ostrzami do środka...
+    - {model: jadeit_igla, tint: none, od: 6, at: target, sized: false, pos: [-0.96, -0.45, -2.31], rot: [22.5, -107, 0], pivot: [0, 0, -1.5], tumble: 17, rise: 1.9, ease: back, scale: 1.2, start: 52, life: 3, fade: 0, hit: 4, repeat: {times: 8, turn: 45}}
+    - {model: jadeit_igla, tint: none, od: 6, at: target, sized: false, pos: [-0.96, 3.25, -2.31], rot: [22.5, -90, 0], travel: -0.7, tumble: 62, ease: out, scale: 1.2, start: 56, life: 3, fade: 0, hit: 4, repeat: {times: 8, turn: 45}}
+    - {model: jadeit_pieczec_p, tint: none, od: 6, at: target, sized: false, pos: [0, 1.5, -0.9], face: true, swing: -44, ease: back, scale: [0.4, 2.3], start: 52, life: 10, fade: 0, hit: 4}
+    # ...i wracają wszystkie naraz
+    - {model: jadeit_igla, tint: none, od: 6, at: target, sized: false, pos: [-1.22, 3.25, -2.96], rot: [22.5, -28, 0], travel: 1.6, rise: -1.0, ease: in, scale: 1.2, start: 60, life: 2, fade: 0, hit: 4, repeat: {times: 8, turn: 45}}
+    - {model: jadeit_igla, tint: none, od: 6, at: target, sized: false, pos: [-0.61, 2.25, -1.48], rot: [22.5, -28, 0], scale: 1.2, start: 63, life: 2, fade: 0, hit: 4, repeat: {times: 8, turn: 45}}
+    - {model: wspolne_cios, tint: core, od: 6, at: target, sized: false, pos: [0, 1.5, -0.4], face: true, scale: [1.2, 5.0], start: 61, life: 4, fade: 3, hit: 4}
+    # chwila ciszy i dopiero teraz wszystko pęka
+    - {model: jadeit_odlamki, tint: none, od: 6, at: target, sized: false, pos: [0, 1.6, -0.5], face: true, ease: out, scale: [1.6, 6.6], start: 65, life: 8, fade: 4, hit: 4}
+    - {model: jadeit_pieczec_p, tint: none, od: 6, at: target, sized: false, pos: [0, 1.5, -0.9], face: true, swing: 40, ease: out, scale: [2.3, 4.4], start: 63, life: 6, fade: 5, hit: 4}
+    - {model: jadeit_kolce, tint: none, od: 6, at: target, sized: false, pos: [0, -0.05, 0], ring: [8, 2.4, 2.7, 22.5], rot: [0, 26, 0], ease: heave, scale: [0.6, 1.3], start: 64, life: 11, fade: 0, rough: 0.3, hit: 4}
+    - {model: shard, tint: main, od: 6, at: target, sized: false, pos: [0, 1.5, 0], ring: [10, 0.6, 4.6], rise: -1.0, hop: 1.2, tumble: 540, ease: out, scale: 0.6, start: 65, life: 11, fade: 4, rough: 0.6, hit: 4, lod: medium}
+    - {model: jadeit_dym, tint: none, od: 5, at: trail, every: 8, pos: [0, 0.55, 0], face: upright, rise: 0.3, ease: out, scale: [0.4, 1.4], start: 53, do: 5, life: 7, fade: 5}
+    - {model: jadeit_dym, tint: none, od: 6, at: trail, every: 8, pos: [0, 0.55, 0], face: upright, rise: 0.3, ease: out, scale: [0.4, 1.4], start: 68, life: 8, fade: 5}
+  struck:
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.3, 1.2], life: 4, fade: 3}
+    - {model: shard, tint: main, od: 2, at: origin, ring: [3, 0.2, 0.8], hop: 0.3, tumble: 300, scale: 0.24, life: 8, fade: 3, lod: medium}
+  sounds:
+    - {play: kompan.szept, t: 1, volume: 0.6, pitch: 1.3}
+    - {play: kompan.krysztal_dzwiek, t: 12, at: target, volume: 0.8, pitch: 1.2}
+    - {play: kompan.zarodniki_puf, t: 17, od: 3, volume: 0.8, pitch: 0.8}
+    - {play: umbra.uklucie, t: 26, od: 3, at: target, volume: 0.8, pitch: 1.2}
+    - {play: arcanum.krysztal, t: 28, od: 4, at: target, volume: 0.8, pitch: 0.9}
+    - {play: astra.ulewa, t: 39, od: 5, at: target, volume: 0.8, pitch: 1.2}
+    - {play: kompan.siec, t: 48, od: 5, at: target}
+    - {play: grimor.pieczec, t: 52, od: 6, at: target, volume: 0.9}
+    - {play: umbra.uklucie, t: 62, od: 6, at: target, pitch: 0.8}
+    - {play: kompan.krysztal_peka, t: 65, od: 6, at: target, pitch: 0.8}
+  basic:
+    - {model: jadeit_belt, tint: none, at: path, scale: 0.36, life: 4}
+    - {model: wspolne_ped, tint: main, at: wake, every: 1, scale: [[0.3, 0.3, 0.6], [0.08, 0.08, 0.6]], life: 4, fade: 3}
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.2, 0.8], life: 4, fade: 3}
+119: # Mistrz Jadeitu: dziki wojownik z włócznią, mistrz tygrysa
+  # Warczy, skrada się i skacze jak kot. Tygrys nie jest jego zwierzęciem: to on jest człowiekiem tygrysa.
+  name: Tygrys Schodzi z Gór
+  look: {1: "warczy i spada na wroga z włócznią", 3: tnie powietrze czterema pazurami z obu stron, 5: "przeskakuje wrogów i ryczy, aż pęka ziemia", 6: "wypuszcza zza siebie wielkiego tygrysa z jadeitu"}
+  color: 0xffb541
+  second: 0x32E0A0
+  radius: 1.9
+  hits: [{t: 12, weight: 3}, {t: 22, weight: 2, od: 3}, {t: 27, weight: 2, od: 3}, {t: 43, weight: 3, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 28, 3: 41, 5: 58, 6: 76}
+  pivot: 0.13
+  body:
+    # przypada do ziemi jak kot, warczy, a potem leci w górę i spada ostrzem w dół
+    - {t: 3, way: 0.05, fwd: -0.25, up: 0, tall: 0.7, lean: 36, head: -34, arm: -36, arm2: 58, legs: 26, shake: 0.5}
+    - {t: 6, way: 0.08, fwd: -0.3, up: 0, tall: 0.66, lean: 40, head: -38, arm: -42, arm2: 62, legs: 30, shake: 0.5}
+    - {t: 9, way: 0.72, fwd: 0, up: 1.45, tall: 1.12, lean: -22, head: 12, arm: 176, arm2: 128, legs: 48, shake: 0, ease: out}
+    - {t: 10, way: 0.88, up: 1.4, side: 0.2, lean: 6, arm: 178}
+    - {t: 12, way: 1, up: 0, side: 0.34, lean: 42, head: -22, arm: 52, arm2: -40, legs: 12, tall: 0.74, ease: in}
+    - {t: 15, up: 0, side: 0.34, lean: 40, head: -24, arm: 50, arm2: -44, tall: 0.76, yaw: 0}
+    - {t: 18, do: 2, lean: 10, head: -6, arm: 34, arm2: 24, legs: 0, tall: 1}
+    # 3: cios łapą z prawej i ze strony włóczni
+    - {t: 18, od: 3, side: 0.62, lean: -4, head: -10, yaw: 34, arm: 24, arm2: 148, legs: 18, tall: 1.02}
+    - {t: 20, od: 3, lean: -8, yaw: 38, arm2: 158}
+    - {t: 22, od: 3, fwd: 0.22, lean: 24, yaw: -52, arm: 44, arm2: 26, tall: 0.88, ease: in}
+    - {t: 25, od: 3, fwd: 0.1, lean: -6, yaw: -60, arm: 160, arm2: 4, tall: 1.03}
+    - {t: 27, od: 3, fwd: 0.34, side: 0.6, lean: 28, yaw: 22, arm: 24, arm2: -30, tall: 0.84, ease: in}
+    - {t: 30, od: 3, fwd: 0.3, side: 0.55, lean: 22, yaw: 18, arm: 22, legs: 10, head: -10}
+    # 5: przeskakuje nad wrogami, nabiera tchu i ryczy na nich od tyłu
+    - {t: 32, od: 5, fwd: 0, side: 0.4, up: 0, lean: 34, head: -26, yaw: 0, arm: -20, arm2: -20, tall: 0.7, legs: 24}
+    - {t: 35, od: 5, fwd: 0.9, side: -0.4, up: 1.5, lean: 20, yaw: 60, arms: 120, tall: 1.1, legs: 46, ease: out}
+    - {t: 38, od: 5, fwd: 1.95, side: -0.85, up: 0, lean: 30, head: -20, yaw: 145, arms: 30, tall: 0.74, legs: 14, open: 0, ease: in}
+    - {t: 41, od: 5, fwd: 1.95, side: -0.85, yaw: 145, lean: -24, head: -34, arms: -30, open: 34, tall: 1.12, legs: 0, shake: 0}
+    - {t: 43, od: 5, lean: 26, head: -22, arms: 66, open: 74, tall: 0.94, shake: 0.7, ease: in}
+    - {t: 49, od: 5, lean: 24, head: -20, arms: 64, open: 78, tall: 0.94, shake: 0.6, yaw: 145, legs: 0}
+    # 6: przypada na cztery łapy, a za nim wstaje tygrys w tej samej pozie; wskazuje włócznią i skaczą razem
+    - {t: 52, od: 6, lean: 52, head: -44, arms: 74, open: 16, tall: 0.7, legs: 30, shake: 0.2, yaw: 128}
+    - {t: 55, od: 6, lean: 55, head: -46, arms: 78, tall: 0.68, legs: 32, shake: 0.4, yaw: 124}
+    - {t: 57, od: 6, lean: -14, head: -10, arm: 172, arm2: 50, open: 0, tall: 1.1, legs: 0, shake: 0, yaw: 122, ease: out}
+    - {t: 60, od: 6, lean: 24, head: -8, arm: 94, arm2: -30, tall: 0.96, yaw: 122, ease: in}
+    - {t: 66, od: 6, fwd: 1.95, side: -0.85, up: 0, yaw: 122, lean: 20, arm: 92, arm2: -26, head: -8}
+  fx:
+    # 1: włócznia z nieba
+    - {model: jadeit_wlocznia, tint: none, at: target, sized: false, pos: [-0.1, 4.9, -2.3], rot: [0, -68, 0], travel: 1.15, rise: -2.8, ease: in, scale: 1.15, start: 9, life: 3, fade: 0, hit: 0}
+    - {model: jadeit_wlocznia, tint: none, at: target, sized: false, pos: [-0.1, 2.1, -1.15], rot: [0, -68, 0], ease: back, scale: [[1.3, 1.3, 0.98], [1.15, 1.15, 1.15]], start: 13, life: 8, fade: 3, hit: 0}
+    - {model: wspolne_cios, tint: core, at: target, sized: false, pos: [0, 0.9, -0.8], face: true, scale: [0.7, 3.0], start: 11, life: 4, fade: 3, hit: 0}
+    - {model: shock, tint: main, at: target, sized: false, pos: [0, 0.08, 0], ease: out, scale: [0.6, 4.2], start: 12, life: 7, fade: 5, hit: 0}
+    - {model: ground, tint: none, at: target, sized: false, pos: [0, -0.3, 0], ring: [5, 0.7, 1.3], rot: [0, 24, 0], hop: 0.5, tumble: 60, scale: 0.4, start: 12, life: 9, fade: 0, rough: 0.6, hit: 0, lod: medium}
+    # 2: złote ślady łap i trzy smugi, które ciągnie za sobą
+    - {model: wspolne_lapa, tint: main, od: 2, at: steps, every: 2, pos: [0, 0.06, 0], scale: [0.7, 0.5], ease: back, start: 2, life: 15, fade: 7, rough: 0.3}
+    - {model: wspolne_ped, tint: main, od: 2, at: trail, every: 1, pos: [0, 0.5, 0], scale: [[0.9, 0.9, 1.1], [0.5, 0.5, 1.1]], start: 7, life: 5, fade: 4}
+    # 3: cztery pazury w powietrzu, raz w jedną, raz w drugą stronę
+    - {model: jadeit_pazury_p, tint: none, od: 3, at: target, sized: false, pos: [0.3, 1.8, -1.0], face: true, rise: -0.5, ease: out, scale: [1.8, 3.4], start: 20, life: 6, fade: 4, hit: 1}
+    - {model: jadeit_pazury_p, tint: none, od: 3, at: target, sized: false, pos: [-0.4, 1.7, -1.0], face: true, rot: [0, 0, -78], rise: -0.4, ease: out, scale: [1.8, 3.7], start: 25, life: 7, fade: 4, hit: 2}
+    - {model: wspolne_cios, tint: main, od: 3, at: target, sized: false, pos: [0, 1.4, -0.6], face: true, scale: [0.6, 2.6], start: 21, life: 4, fade: 3, hit: 1}
+    - {model: wspolne_cios, tint: main, od: 3, at: target, sized: false, pos: [0, 1.4, -0.6], face: true, scale: [0.7, 3.0], start: 26, life: 4, fade: 3, hit: 2}
+    # 4: pazury sięgają ziemi i wyrywają z niej płyty
+    - {model: jadeit_pazury, tint: none, od: 4, at: target, sized: false, pos: [0, 0.07, 0.2], rot: [24, 0, 0], ease: out, scale: [2.0, 4.6], start: 26, life: 13, fade: 5, hit: 2}
+    - {model: ground, tint: none, od: 4, at: target, sized: false, pos: [0.4, -0.36, 0], ring: [7, 0.7, 2.1], rot: [0, 42, 0], rise: 0.4, ease: heave, scale: 0.62, start: 26, life: 13, fade: 0, rough: 0.6, hit: 2}
+    # 5: nad nim otwiera się pysk tygrysa, a głos idzie po wrogach
+    - {model: jadeit_pysk, tint: none, od: 5, at: self, pos: [0, 1.28, -0.2], face: true, ease: back, scale: [0.35, 1.3], start: 39, life: 4, fade: 0}
+    - {model: jadeit_pysk, tint: none, od: 5, at: self, pos: [0, 1.28, -0.2], face: true, flap: [4, 4], ease: out, scale: [1.3, 1.6], start: 44, life: 8, fade: 4}
+    - {model: wspolne_glos, tint: main, od: 5, at: self, pos: [0, 0.7, 0.4], rot: [0, -8, 0], travel: 1.9, ease: linear, scale: [0.4, 1.5], start: 42, life: 6, fade: 3, repeat: {times: 3, start: 2}}
+    - {model: wspolne_cios, tint: core, od: 5, at: target, sized: false, pos: [0, 1.4, -0.6], face: true, scale: [0.9, 4.2], start: 42, life: 5, fade: 3, hit: 3}
+    - {model: ground, tint: none, od: 5, at: target, sized: false, pos: [0, -0.38, 0], ring: [8, 1.3, 2.7], rot: [0, 58, 0], rise: 0.5, ease: heave, scale: 0.72, start: 42, life: 14, fade: 0, rough: 0.6, hit: 3}
+    - {model: jadeit_listek, tint: none, od: 5, at: target, sized: false, pos: [0, 0.8, 1.6], ring: [8, 0.4, 1.4], travel: -4.0, hop: 0.6, tumble: 500, ease: out, scale: 0.6, start: 42, life: 13, fade: 4, rough: 0.8, hit: 3, lod: medium}
+    # 6: tygrys wstaje za nim z ziemi, zbiera się do skoku...
+    - {model: jadeit_tygrys_zryw, tint: none, od: 6, at: target, sized: false, pos: [-3.7, 0.2, 2.7], rot: [120, 0, 0], rise: 1.2, ease: back, scale: [1.2, 2.0], start: 49, life: 5, fade: 0, hit: 4}
+    - {model: jadeit_oddech, tint: none, od: 6, at: target, sized: false, pos: [-3.7, 0.1, 2.7], spin: 60, ease: out, scale: [1.5, 5.0], start: 49, life: 9, fade: 6, hit: 4}
+    - {model: jadeit_tygrys_zryw, tint: none, od: 6, at: target, sized: false, pos: [-3.7, 1.4, 2.7], rot: [120, 0, 0], travel: -0.4, heading: 120, rise: -0.15, ease: out, scale: [[2.0, 2.0, 2.0], [2.15, 1.75, 2.0]], start: 55, life: 1, fade: 0, hit: 4}
+    # ...przelatuje przez wrogów...
+    - {model: jadeit_tygrys_skok, tint: none, od: 6, at: target, sized: false, pos: [-4.0, 1.5, 2.9], rot: [120, 20, 0], travel: 2.8, heading: 120, rise: 1.5, ease: linear, scale: 2.0, start: 57, life: 2, fade: 0, hit: 4}
+    - {model: jadeit_tygrys_skok, tint: none, od: 6, at: target, sized: false, pos: [-1.1, 3.1, 1.2], rot: [120, -4, 0], travel: 2.6, heading: 120, rise: -0.3, ease: linear, scale: 2.0, start: 60, life: 2, fade: 0, hit: 4}
+    - {model: jadeit_tygrys_skok, tint: none, od: 6, at: target, sized: false, pos: [1.3, 2.7, -0.2], rot: [120, -26, 0], travel: 1.0, heading: 120, rise: -1.2, ease: linear, scale: 2.0, start: 63, life: 1, fade: 0, hit: 4}
+    # ...zostawia w powietrzu pazury, ląduje, odwraca się i ryczy
+    - {model: jadeit_pazury_p, tint: none, od: 6, at: target, sized: false, pos: [0, 1.9, -1.0], face: true, rot: [0, 0, -62], ease: out, scale: [3.0, 6.4], start: 61, life: 9, fade: 5, hit: 4}
+    - {model: wspolne_cios, tint: core, od: 6, at: target, sized: false, pos: [0, 1.6, -0.6], face: true, scale: [1.4, 6.0], start: 61, life: 5, fade: 3, hit: 4}
+    - {model: jadeit_tygrys_ryk, tint: none, od: 6, at: target, sized: false, pos: [2.3, 1.4, -0.8], rot: [120, 0, 0], spin: 46, ease: out, scale: [[2.15, 1.75, 2.0], [2.0, 2.0, 2.0]], start: 65, life: 3, fade: 0, hit: 4}
+    - {model: jadeit_tygrys_ryk, tint: none, od: 6, at: target, sized: false, pos: [2.3, 1.4, -0.8], rot: [166, 6, 0], flap: [2, 4], scale: 2.0, start: 69, life: 6, fade: 4, hit: 4}
+    - {model: ground, tint: none, od: 6, at: target, sized: false, pos: [0, -0.4, 0], ring: [8, 1.4, 2.8], rot: [0, 50, 0], rise: 0.6, ease: heave, scale: 0.8, start: 61, life: 13, fade: 0, rough: 0.6, hit: 4, lod: medium}
+    - {model: ground, tint: none, od: 6, at: target, sized: false, pos: [2.3, -0.3, -0.8], ring: [6, 0.6, 1.7], hop: 1.0, tumble: 260, scale: 0.36, start: 64, life: 11, fade: 0, rough: 0.6, hit: 4, lod: medium}
+  struck:
+    - {model: jadeit_pazury_p, tint: none, at: origin, face: true, scale: [0.5, 1.1], life: 5, fade: 3}
+    - {model: wspolne_cios, tint: main, od: 2, at: origin, face: true, scale: [0.3, 1.2], life: 4, fade: 3, lod: medium}
+  sounds:
+    - {play: kompan.pies_warkot, t: 1, pitch: 0.7}
+    - {play: solaris.wbicie, t: 12, at: target, pitch: 0.9}
+    - {play: feral.pazury, t: 22, od: 3, at: target}
+    - {play: feral.pazury, t: 27, od: 3, at: target, pitch: 0.85}
+    - {play: terron.gruz, t: 28, od: 4, at: target, volume: 0.7}
+    - {play: kompan.lew_ryk, t: 42, od: 5, pitch: 0.8}
+    - {play: feral.szarza, t: 56, od: 6, at: target, pitch: 0.8}
+    - {play: feral.trafienie, t: 62, od: 6, at: target, pitch: 0.8}
+    - {play: feral.ryk, t: 66, od: 6, at: target, pitch: 0.7}
+  basic:
+    - {model: jadeit_pazury_p, tint: none, at: path, face: true, scale: [0.4, 0.6], life: 4}
+    - {model: jadeit_pazury_p, tint: none, at: origin, face: true, scale: [0.4, 1.0], life: 6, fade: 4}
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.2, 0.8], life: 4, fade: 3}

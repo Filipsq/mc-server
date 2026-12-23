@@ -161,6 +161,7 @@ final class Delve {
     private void enter(int toFloor, int toLane) {
         floor = toFloor;
         lane = toLane;
+        room.scene++;
         open = false;
         trail.add(new int[] {floor, lane});
         strip();

@@ -92,47 +92,56 @@ def write_item(g, name):
     }}, "items", "legendy", "fx", name + ".json")
 
 
+def write(g, own):
+    """Writes the pictures and models of one file of shapes; returns the models."""
+    folder = ("textures", "item", "legendy", "fx")
+    drawn = {name: frames(maker, count) for name, (maker, count, _) in own.PICTURES.items()}
+    built = own.models()
+    for step, fade in enumerate(FADES):
+        suffix = "" if step == 0 else f"_{step}"
+        for name, pictures in drawn.items():
+            images = [picture(smaller(p) if step >= FAINT else p, fade) for p in pictures]
+            strip = Image.new("RGBA", (images[0].width, images[0].height * len(images)))
+            for i, image in enumerate(images):
+                strip.paste(image, (0, i * image.height))
+            g.save(strip, *folder, name + suffix + ".png")
+            if len(images) > 1:
+                wide, high = images[0].size
+                # Without a size the game takes frames for squares.
+                size = {} if wide == high else {"width": wide, "height": high}
+                g.write_json({"animation": {"frametime": own.PICTURES[name][2], **size}}, *folder, name + suffix + ".png.mcmeta")
+        for name, (textures, elements, *display) in built.items():
+            texture = {k: "mchosting:item/legendy/fx/" + v + suffix for k, v in textures.items()}
+            model = {"textures": texture, "elements": boxes(name, elements)}
+            if display:
+                model["display"] = display[0]
+            if step:
+                model = {"parent": "mchosting:item/legendy/fx/" + name, "textures": texture}
+            g.write_json(model, "models", "item", "legendy", "fx", name + suffix + ".json", compact=True)
+            write_item(g, name + suffix)
+    return built
+
+
 def build(g, only=None):
     """Writes the shapes of every weapon, or of `only` one."""
-    folder = ("textures", "item", "legendy", "fx")
     made = {}
     for weapon in WEAPONS:
         if only and weapon != only:
             continue
         own = shapes(weapon)
-        drawn = {name: frames(maker, count) for name, (maker, count, _) in own.PICTURES.items()}
-        built = own.models()
-        for step, fade in enumerate(FADES):
-            suffix = "" if step == 0 else f"_{step}"
-            for name, pictures in drawn.items():
-                images = [picture(smaller(p) if step >= FAINT else p, fade) for p in pictures]
-                strip = Image.new("RGBA", (images[0].width, images[0].height * len(images)))
-                for i, image in enumerate(images):
-                    strip.paste(image, (0, i * image.height))
-                g.save(strip, *folder, name + suffix + ".png")
-                if len(images) > 1:
-                    wide, high = images[0].size
-                    # Without a size the game takes frames for squares.
-                    size = {} if wide == high else {"width": wide, "height": high}
-                    g.write_json({"animation": {"frametime": own.PICTURES[name][2], **size}}, *folder, name + suffix + ".png.mcmeta")
-            for name, (textures, elements, *display) in built.items():
-                texture = {k: "mchosting:item/legendy/fx/" + v + suffix for k, v in textures.items()}
-                model = {"textures": texture, "elements": boxes(name, elements)}
-                if display:
-                    model["display"] = display[0]
-                if step:
-                    model = {"parent": "mchosting:item/legendy/fx/" + name, "textures": texture}
-                g.write_json(model, "models", "item", "legendy", "fx", name + suffix + ".json", compact=True)
-                write_item(g, name + suffix)
+        made.update(write(g, own))
         if weapon in legendy_weapons.SWINGING:
             in_hands(g, weapon, own)
-        made.update(built)
     return sorted(made)
 
 
-def sheet(path, only=None, cell=268, cols=6):
-    drawn = [(name, frames(maker, count)[0]) for weapon in WEAPONS if not only or weapon == only
-             for name, (maker, count, _) in shapes(weapon).PICTURES.items()]
+def sheet(path, only=None):
+    draw_sheet(path, [(name, frames(maker, count)[0]) for weapon in WEAPONS if not only or weapon == only
+                      for name, (maker, count, _) in shapes(weapon).PICTURES.items()])
+
+
+def draw_sheet(path, drawn, cell=268, cols=6):
+    """All pictures side by side, on a dark ground."""
     out = Image.new("RGBA", (cols * cell, (len(drawn) + cols - 1) // cols * cell), (58, 62, 74, 255))
     for i, (_, pixels) in enumerate(drawn):
         tile = picture(pixels)

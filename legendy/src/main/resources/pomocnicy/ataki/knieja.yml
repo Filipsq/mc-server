@@ -1,0 +1,1385 @@
+15: # Wilczek Dzikiej Kniei
+  # Dumny i wierny, nigdy nie poluje sam. Skacze pierwszy, ale zaraz za nim biegnie jego stado.
+  name: Zew Stada
+  look: {1: skacze i kłapie szczękami, 3: gryzie razem z dwoma wilkami z liści, 5: "wyje, a duch puszczy odpycha wrogów", 6: zwołuje całą watahę wilków ze światła}
+  color: 0x9BD143
+  second: 0xE8D6AA
+  radius: 2.1
+  hits: [{t: 12, weight: 3}, {t: 21, weight: 2, od: 3}, {t: 26, weight: 2, od: 3, next: true}, {t: 41, weight: 4, od: 5}, {t: 53, weight: 2, od: 6}, {t: 58, weight: 2, od: 6}, {t: 64, weight: 5, od: 6}]
+  end: {1: 27, 3: 37, 5: 54, 6: 74}
+  pivot: 0.3
+  body:
+    # przypada do ziemi, skacze i szarpie zdobycz na boki
+    - {t: 4, fwd: -0.35, lean: 9, tall: 0.8, head: -12, curl: 18, way: 0, up: 0, legs: 0}
+    - {t: 9, way: 0.9, up: 0.75, fwd: 0, lean: -22, tall: 1.08, legs: 46, head: -24}
+    - {t: 12, way: 1, up: 0, fwd: 0.22, lean: 18, tall: 0.96, head: 26, legs: 0, turn: 0, ease: in}
+    - {t: 14, turn: 26, yaw: 8}
+    - {t: 16, turn: -26, yaw: -8}
+    - {t: 19, turn: 0, yaw: 0, fwd: -0.45, lean: 0, head: -8, tall: 1, curl: 0}
+    # 3: patrzy za swoimi, jak przebiegają
+    - {t: 21, od: 3, turn: -34, head: -12, wag: 1}
+    - {t: 26, od: 3, turn: 30, wag: 1}
+    # 5: nabiera powietrza, unosi łeb i wyje
+    - {t: 32, od: 5, turn: 0, fwd: -0.5, lean: 10, head: 24, tall: 0.88, wag: 0}
+    - {t: 37, od: 5, lean: -26, head: -44, tall: 1.12, curl: -24, shake: 0, ease: back}
+    - {t: 45, od: 5, do: 5, lean: -26, head: -44, shake: 0.2}
+    # 6: wyje, dopóki nie przebiegnie całe stado, i kończy razem z przewodnikiem
+    - {t: 55, od: 6, lean: -28, head: -46, shake: 0.2, tall: 1.12, curl: -24}
+    - {t: 60, od: 6, lean: 10, head: -10, tall: 0.8, curl: 18, shake: 0, up: 0, legs: 0, fwd: -0.5}
+    - {t: 62, od: 6, up: 0.5, lean: -18, tall: 1.05, legs: 40}
+    - {t: 64, od: 6, up: 0, fwd: 0.2, lean: 20, head: 26, tall: 0.96, legs: 0, ease: in}
+    - {t: 67, od: 6, fwd: -0.3, lean: 0, head: 0, tall: 1, curl: 0}
+  fx:
+    # 1: szczęki zatrzaskują się na wrogu
+    - {model: wspolne_szczeki, tint: core, at: target, pos: [0, 2.3, -0.5], face: true, rise: -0.8, scale: 1.05, ease: in, start: 9, life: 4, fade: 0}
+    - {model: knieja_szczeki_d, tint: core, at: target, pos: [0, 0.15, -0.5], face: true, rise: 0.65, scale: 1.05, ease: in, start: 9, life: 4, fade: 0}
+    - {model: wspolne_szczeki, tint: main, at: target, pos: [0, 1.5, -0.5], face: true, scale: [1.05, 1.12], start: 13, life: 5, fade: 4}
+    - {model: knieja_szczeki_d, tint: main, at: target, pos: [0, 0.8, -0.5], face: true, scale: [1.05, 1.12], start: 13, life: 5, fade: 4}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.7], start: 11, life: 7, fade: 5}
+    - {model: knieja_listek_w, tint: main, at: target, pos: [0, 0.9, 0], ring: [6, 0.2, 1.1], hop: 1.1, tumble: 260, scale: [0.2, 0.14], start: 12, life: 13, fade: 5, rough: 0.5}
+    # 2: tropy łap i liście po skoku
+    - {model: wspolne_lapa, tint: main, od: 2, at: steps, every: 2, pos: [0, 0.05, 0], scale: 0.42, start: 4, life: 16, fade: 7}
+    - {model: knieja_listek_w, tint: main, od: 2, at: trail, every: 2, pos: [0, 0.5, 0], rot: [40, 0, 30], rise: -0.4, tumble: 200, scale: [0.3, 0.2], start: 5, life: 12, fade: 5, lod: medium}
+    # 3: wilki z liści, jeden z lewej, drugi z prawej
+    - {model: knieja_wilk, tint: none, od: 3, at: target, pos: [-2.0, 0, 0.12], face: upright, travel: 4.0, heading: 90, ease: linear, scale: 0.86, start: 16, life: 10, fade: 2, hit: 1}
+    - {model: knieja_wilk_l, tint: none, od: 3, at: target, pos: [2.0, 0, -0.1], face: upright, travel: 4.0, heading: -90, ease: linear, scale: 0.86, start: 21, life: 10, fade: 2, hit: 2}
+    - {model: knieja_listek, tint: main, od: 3, at: target, pos: [-2.0, 0.9, 0.12], face: true, ring: [4, 0.15, 0.55], spin: 60, scale: [0.24, 0.12], start: 15, life: 8, fade: 4, rough: 0.5, lod: medium, hit: 1}
+    - {model: knieja_listek, tint: main, od: 3, at: target, pos: [2.0, 0.9, -0.1], face: true, ring: [4, 0.15, 0.55], spin: 60, scale: [0.24, 0.12], start: 20, life: 8, fade: 4, rough: 0.5, lod: medium, hit: 2}
+    - {model: wspolne_pazury, tint: core, od: 3, at: target, pos: [0, 1.1, -0.45], rot: [0, 0, -40], face: true, scale: [0.5, 0.95], start: 20, life: 5, fade: 3, hit: 1}
+    - {model: wspolne_pazury, tint: core, od: 3, at: target, pos: [0, 1.1, -0.45], rot: [0, 0, 50], face: true, scale: [0.5, 0.95], start: 25, life: 5, fade: 3, hit: 2}
+    # 4: po ugryzieniu spod ziemi wystrzela poroże
+    - {model: knieja_poroze, tint: none, od: 4, at: target, pos: [0, -0.05, -0.35], face: upright, scale: [[0.6, 0.05, 1], [0.95, 1.1, 1]], ease: heave, start: 12, life: 13, fade: 0}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.3, 0], ring: [5, 0.4, 0.62], rot: [-90, 0, 0], swing: -40, rise: 0.4, ease: heave, scale: 0.24, start: 12, life: 13, fade: 0, rough: 0.6, lod: medium}
+    # 5: duch puszczy wyje za wrogami, a głos zdmuchuje liście z ziemi
+    - {model: knieja_wycie, tint: none, od: 5, do: 5, at: target, pos: [0, -0.2, 0.75], face: upright, scale: [[1.3, 0.1, 1], [1.75, 1.75, 1]], ease: back, start: 34, life: 17, fade: 5, hit: 3}
+    - {model: knieja_wycie, tint: none, od: 6, at: target, pos: [0, -0.2, 0.75], face: upright, scale: [[1.3, 0.1, 1], [1.75, 1.75, 1]], ease: back, start: 34, life: 28, fade: 7, hit: 3}
+    - {model: ring, tint: core, od: 5, at: target, pos: [0.65, 3.6, 0.7], rot: [0, 90, 0], face: true, scale: [0.1, 1.3], start: 37, life: 9, fade: 7, hit: 3, repeat: {times: 3, start: 3}}
+    - {model: knieja_liscie_krag, tint: main, od: 5, at: target, pos: [0, 0.08, 0], scale: [0.4, 2.5], spin: 80, start: 39, life: 14, fade: 6, hit: 3}
+    - {model: shock, tint: main, od: 5, at: target, pos: [0, 0.06, 0], scale: [0.4, 2.6], start: 39, life: 9, fade: 7, hit: 3}
+    - {model: knieja_listek_w, tint: main, od: 5, at: target, pos: [0, 0.2, 0], ring: [8, 0.5, 2.1], hop: 1.5, tumble: 300, scale: [0.24, 0.18], start: 40, life: 15, fade: 5, rough: 0.5, lod: medium, hit: 3}
+    # 6: wataha
+    - {model: knieja_wilk_swiatla, tint: none, od: 6, at: target, pos: [-2.2, 0, 0.45], face: upright, travel: 4.4, heading: 90, ease: linear, scale: 0.9, start: 47, life: 11, fade: 2, hit: 4}
+    - {model: knieja_wilk_swiatla_l, tint: none, od: 6, at: target, pos: [2.2, 0, -0.35], face: upright, travel: 4.4, heading: -90, ease: linear, scale: 0.9, start: 49, life: 11, fade: 2, hit: 4}
+    - {model: knieja_wilk_swiatla, tint: none, od: 6, at: target, pos: [-2.2, 0, -0.1], face: upright, travel: 4.4, heading: 90, ease: linear, scale: 0.9, start: 52, life: 11, fade: 2, hit: 5}
+    - {model: knieja_wilk_swiatla_l, tint: none, od: 6, at: target, pos: [2.2, 0, 0.3], face: upright, travel: 4.4, heading: -90, ease: linear, scale: 0.9, start: 54, life: 11, fade: 2, hit: 5}
+    - {model: knieja_wilk_swiatla, tint: none, od: 6, at: target, pos: [-2.6, 0, 0], face: upright, travel: 5.0, heading: 90, hop: 0.7, ease: linear, scale: 1.6, start: 57, life: 14, fade: 4, hit: 6}
+    - {model: wspolne_pazury, tint: core, od: 6, at: target, pos: [0, 1.1, -0.45], rot: [0, 0, -40], face: true, scale: [0.6, 1.1], start: 52, life: 5, fade: 3, hit: 4}
+    - {model: wspolne_pazury, tint: core, od: 6, at: target, pos: [0, 1.1, -0.45], rot: [0, 0, 50], face: true, scale: [0.6, 1.1], start: 57, life: 5, fade: 3, hit: 5}
+    - {model: wspolne_pazury, tint: core, od: 6, at: target, pos: [0, 1.3, -0.45], rot: [0, 0, -30], face: true, scale: [0.9, 1.9], start: 63, life: 6, fade: 4, hit: 6}
+    - {model: knieja_liscie_krag, tint: second, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.5, 2.7], spin: -90, start: 63, life: 11, fade: 6, hit: 6}
+    - {model: ring, tint: core, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.6, 3.0], start: 63, life: 8, fade: 6, hit: 6}
+  struck:
+    - {model: wspolne_pazury, tint: main, at: origin, rot: [0, 0, -20], face: true, scale: [0.5, 1.1], life: 4, fade: 3}
+    - {model: knieja_listek, tint: main, od: 2, at: origin, face: true, ring: [3, 0.2, 0.8], spin: 50, scale: [0.3, 0.16], life: 8, fade: 4, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.pies_warkot, t: 1, volume: 0.7, pitch: 0.95}
+    - {play: kompan.wilk_klapniecie, t: 11, at: target}
+    - {play: kompan.drewno_trzask, t: 12, od: 4, at: target, volume: 0.6, pitch: 1.2}
+    - {play: kompan.liscie, t: 17, od: 3, at: target, volume: 0.8}
+    - {play: kompan.wilk_klapniecie, t: 21, od: 3, at: target, volume: 0.8, pitch: 1.2}
+    - {play: kompan.wilk_klapniecie, t: 26, od: 3, at: target, volume: 0.8, pitch: 1.35}
+    - {play: kompan.wilk_wycie, t: 34, od: 5}
+    - {play: feral.fala, t: 41, od: 5, at: target, volume: 0.8}
+    - {play: kompan.kopyta, t: 48, od: 6, at: target, volume: 0.7, pitch: 1.3}
+    - {play: kompan.wilk_klapniecie, t: 53, od: 6, at: target, volume: 0.8, pitch: 1.2}
+    - {play: kompan.wilk_klapniecie, t: 58, od: 6, at: target, volume: 0.8, pitch: 1.3}
+    - {play: feral.klapniecie, t: 64, od: 6, at: target}
+  basic:
+    - {model: knieja_listek_w, tint: main, at: path, rot: [0, 0, 20], scale: 0.4, tumble: 120, life: 4}
+    - {model: wspolne_pazury, tint: main, at: origin, rot: [0, 0, -20], face: true, scale: [0.25, 0.7], life: 4, fade: 3}
+16: # Pszczoła Dzikiej Kniei
+  # Pracowita i wesoła, zawsze w biegu. Najpierw musi zatańczyć ósemkę, dopiero potem kłuje.
+  name: Miodowy Taniec
+  look: {1: tańczy ósemkę i kłuje żądłem, 3: woła rój z trzech stron, 5: rozlewa plaster miodu i skleja nogi, 6: zamyka plaster i zrzuca wielkie złote żądło}
+  color: 0xFFC334
+  second: 0xFFF0B0
+  radius: 1.2
+  hits: [{t: 14, weight: 3}, {t: 23, weight: 1, od: 3}, {t: 27, weight: 1, od: 3}, {t: 31, weight: 2, od: 3}, {t: 43, weight: 3, od: 5}, {t: 59, weight: 6, od: 6}]
+  end: {1: 26, 3: 41, 5: 55, 6: 73}
+  body:
+    # ósemka w powietrzu, potem odwraca się żądłem do wroga
+    - {t: 2, way: 0.3, up: 0.7, flap: 1, wings: 6, lean: -6}
+    - {t: 4, way: 0.42, side: 0.75, up: 1.15, yaw: 40, roll: 34}
+    - {t: 6, way: 0.48, side: 0, up: 0.65, yaw: -20, roll: 0}
+    - {t: 8, way: 0.54, side: -0.75, up: 1.15, yaw: -40, roll: -34}
+    - {t: 10, way: 0.6, side: 0, up: 0.75, yaw: 0, roll: 0, lean: -10, curl: 0}
+    - {t: 12, way: 0.7, up: 1.1, lean: -64, curl: -30}
+    - {t: 14, way: 1, up: 0.5, fwd: 0.1, lean: -84, curl: -50, ease: in}
+    - {t: 18, way: 0.8, up: 1.0, fwd: -0.4, lean: 0, curl: 0, flap: 1, yaw: 0, roll: 0, ease: out}
+    # 3: kręci się z radości, gdy leci jej rój
+    - {t: 23, od: 3, up: 1.3, yaw: 180, roll: 14}
+    - {t: 27, od: 3, up: 1.1, yaw: 360, roll: -14}
+    - {t: 31, od: 3, up: 1.3, yaw: 540, roll: 14}
+    - {t: 34, od: 3, up: 1.0, yaw: 720, roll: 0, shake: 0, lean: 0, fwd: -0.4, way: 0.8}
+    # 5: zawisa nad wrogiem i trzęsie się, aż leci miód
+    - {t: 38, od: 5, way: 1, up: 1.9, fwd: 0.6, lean: 24, shake: 0.6}
+    - {t: 43, od: 5, up: 1.7, shake: 0.9, lean: 30}
+    - {t: 46, od: 5, shake: 0, lean: 0, fwd: -0.4, up: 1.2, curl: 0}
+    # 6: ściąga żądło z góry całym ciałem
+    - {t: 53, od: 6, fwd: -0.5, up: 2.2, lean: -40, curl: -30, shake: 0}
+    - {t: 56, od: 6, up: 2.3, lean: -46, curl: -36, shake: 0.4}
+    - {t: 59, od: 6, up: 0.6, lean: 34, curl: 20, shake: 0, ease: in}
+    - {t: 63, od: 6, up: 0.9, lean: 0, curl: 0}
+  shots:
+    - {t: 17, end: 23, od: 3, from: target, pos: [-2.6, 1.9, -1.3], arc: 0.5}
+    - {t: 21, end: 27, od: 3, from: target, pos: [2.6, 2.2, -1.0], arc: 0.5}
+    - {t: 25, end: 31, od: 3, from: target, pos: [-1.2, 3.4, 2.2], arc: 0.3}
+  fx:
+    # 1: złote kropki rysują w powietrzu jej taniec
+    - {model: wspolne_kula, tint: main, at: trail, every: 1, pos: [0, 0.4, 0], face: true, scale: [0.42, 0.26], start: 2, life: 11, fade: 5}
+    - {model: wspolne_pchniecie, tint: core, at: target, pos: [0, 1.0, -0.2], scale: [[0.5, 0.5, 0.5], [0.7, 0.7, 1.5]], start: 12, life: 5, fade: 3}
+    - {model: swiatlo_blysk, tint: none, at: target, pos: [0, 1.05, -0.6], face: true, scale: [0.5, 1.9], start: 13, life: 5, fade: 4}
+    - {model: wspolne_plusk, tint: main, at: target, pos: [0, 0, -0.6], face: upright, scale: [[0.4, 0.2, 1], [1.3, 1.1, 1]], start: 13, life: 8, fade: 5}
+    # 2: krople miodu
+    - {model: wspolne_kropla, tint: main, od: 2, at: target, pos: [0, 0.9, 0], ring: [5, 0.2, 1.2], rot: [0, 60, 0], hop: 0.9, scale: [0.28, 0.18], start: 13, life: 11, fade: 4, rough: 0.5}
+    # 3: rój: po trzy pszczoły z lewej, z prawej i z tyłu
+    - {model: swiatlo_blysk, tint: none, od: 3, at: target, pos: [-0.3, 1.1, -0.6], face: true, scale: [0.4, 1.4], start: 22, life: 4, fade: 3, hit: 1}
+    - {model: swiatlo_blysk, tint: none, od: 3, at: target, pos: [0.3, 1.4, -0.6], face: true, scale: [0.4, 1.4], start: 26, life: 4, fade: 3, hit: 2}
+    - {model: swiatlo_blysk, tint: none, od: 3, at: target, pos: [0, 1.0, -0.6], face: true, scale: [0.5, 1.9], start: 30, life: 5, fade: 4, hit: 3}
+    # 4: cały rój krąży wokół wroga
+    - {model: knieja_pszczolka, tint: none, od: 4, at: target, pos: [0, 1.0, 0], face: true, around: true, ring: [5, 1.1, 1.3], spin: 300, scale: [0.42, 0.48], ease: linear, start: 30, life: 13, fade: 3, rough: 0.3, hit: 3}
+    - {model: wspolne_plusk, tint: main, od: 4, at: target, face: upright, scale: [[0.6, 0.2, 1], [1.5, 1.2, 1]], start: 30, life: 8, fade: 5, hit: 3}
+    # 5: plaster i miód, który trzyma nogi
+    - {model: knieja_plaster, tint: none, od: 5, at: target, pos: [0, 0.07, 0], scale: [0.3, 2.1], ease: back, start: 40, life: 13, fade: 4, hit: 4, do: 5}
+    - {model: knieja_plaster, tint: none, od: 6, at: target, pos: [0, 0.07, 0], scale: [0.3, 2.1], ease: back, start: 40, life: 26, fade: 6, hit: 4}
+    - {model: knieja_lep, tint: none, od: 5, at: target, pos: [0, 0, -0.35], face: upright, scale: [[0.8, 0.1, 1], [1.15, 1.0, 1]], ease: heave, start: 41, life: 13, fade: 0, hit: 4}
+    - {model: wspolne_kropla, tint: main, od: 5, at: target, pos: [0, 3.2, 0], ring: [5, 0.5], rot: [0, -90, 0], rise: -3.0, scale: 0.26, ease: in, start: 37, life: 6, fade: 0, rough: 0.6, hit: 4}
+    - {model: ring, tint: main, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.6, 2.4], start: 42, life: 8, fade: 6, hit: 4}
+    # 6: sześć plastrów domyka się w komórkę, a z góry spada żądło
+    - {model: knieja_plaster_p, tint: none, od: 6, at: target, pos: [0, 0.05, 0.95], rot: [0, -92, 0], tumble: 84, scale: 1.12, ease: back, start: 47, life: 12, fade: 0, hit: 5, repeat: {times: 6, turn: 60}}
+    - {model: knieja_zadlo, tint: none, od: 6, at: target, pos: [0, 7.4, 0], rise: -5.6, scale: 1.3, ease: in, start: 53, life: 6, fade: 0, hit: 5}
+    - {model: knieja_zadlo, tint: none, od: 6, at: target, pos: [0, 1.8, 0], scale: [1.3, 1.24], ease: back, start: 60, life: 8, fade: 0, hit: 5}
+    - {model: swiatlo_blysk, tint: none, od: 6, at: target, pos: [0, 1.4, 0], face: true, scale: [0.8, 4.0], start: 58, life: 6, fade: 5, hit: 5}
+    - {model: wspolne_plusk, tint: main, od: 6, at: target, face: upright, scale: [[0.8, 0.3, 1], [2.8, 2.2, 1]], start: 58, life: 11, fade: 6, hit: 5}
+    - {model: ring, tint: core, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.8, 3.8], start: 58, life: 9, fade: 7, hit: 5}
+    - {model: wspolne_kropla, tint: main, od: 6, at: target, pos: [0, 0.8, 0], ring: [9, 0.5, 2.6], rot: [0, 50, 0], hop: 1.8, scale: [0.42, 0.24], start: 59, life: 13, fade: 5, rough: 0.5, hit: 5, lod: medium}
+    # to, co leci
+    - {model: knieja_pszczolka, tint: none, od: 3, at: path, nth: 1, face: true, scale: 0.72, life: 6}
+    - {model: knieja_pszczolka, tint: none, od: 3, at: path, nth: 1, pos: [0.1, 0.42, -0.6], face: true, scale: 0.5, life: 6}
+    - {model: knieja_pszczolka, tint: none, od: 3, at: path, nth: 1, pos: [-0.1, -0.3, -0.85], face: true, scale: 0.5, life: 6}
+    - {model: knieja_pszczolka_l, tint: none, od: 3, at: path, nth: 2, face: true, scale: 0.72, life: 6}
+    - {model: knieja_pszczolka_l, tint: none, od: 3, at: path, nth: 2, pos: [0.1, 0.42, -0.6], face: true, scale: 0.5, life: 6}
+    - {model: knieja_pszczolka_l, tint: none, od: 3, at: path, nth: 2, pos: [-0.1, -0.3, -0.85], face: true, scale: 0.5, life: 6}
+    - {model: knieja_pszczolka, tint: none, od: 3, at: path, nth: 3, face: true, scale: 0.72, life: 6}
+    - {model: knieja_pszczolka, tint: none, od: 3, at: path, nth: 3, pos: [0.5, 0.24, -0.4], face: true, scale: 0.5, life: 6}
+    - {model: knieja_pszczolka, tint: none, od: 3, at: path, nth: 3, pos: [-0.5, 0.36, -0.5], face: true, scale: 0.5, life: 6}
+  struck:
+    - {model: swiatlo_iskra, tint: none, at: origin, face: true, scale: [0.3, 1.0], life: 4, fade: 3}
+    - {model: wspolne_kropla, tint: main, od: 2, at: origin, ring: [3, 0.15, 0.7], rot: [0, 50, 0], hop: 0.6, scale: [0.18, 0.12], life: 8, fade: 3, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.owad_bzyk, t: 1, volume: 0.8, pitch: 1.25}
+    - {play: kompan.zadlo, t: 14, at: target, pitch: 1.2}
+    - {play: kompan.owad_roj, t: 17, od: 3, at: target, volume: 0.9}
+    - {play: kompan.zadlo, t: 23, od: 3, at: target, volume: 0.6, pitch: 1.5}
+    - {play: kompan.zadlo, t: 27, od: 3, at: target, volume: 0.6, pitch: 1.6}
+    - {play: kompan.zadlo, t: 31, od: 3, at: target, volume: 0.7, pitch: 1.4}
+    - {play: kompan.sluz_plask, t: 42, od: 5, at: target, pitch: 0.8}
+    - {play: grimor.zatrzask, t: 51, od: 6, at: target, volume: 0.8, pitch: 1.2}
+    - {play: solaris.spadek, t: 54, od: 6, at: target, volume: 0.7}
+    - {play: solaris.wbicie, t: 59, od: 6, at: target}
+  basic:
+    - {model: wspolne_kolec, tint: main, at: path, scale: 0.4, life: 4}
+    - {model: wspolne_kula, tint: main, at: wake, every: 1, face: true, scale: [0.14, 0.06], life: 5, fade: 3, lod: medium}
+    - {model: swiatlo_iskra, tint: none, at: origin, face: true, scale: [0.2, 0.7], life: 4, fade: 3}
+17: # Aksolotl Dzikiej Kniei
+  # Beztroski słodziak: walka to dla niego zabawa w puszczanie baniek i skakanie do kałuży.
+  name: Różany Chlup
+  look: {1: pluje bańką z różanym płatkiem, 3: "puszcza trzy bańki, które skaczą po ziemi jak piłki", 5: daje nura w kałużę i wyskakuje spod wrogów, 6: "zamyka wrogów w bańce, w której rozkwita róża"}
+  color: 0xFF82AC
+  second: 0xFFD9E4
+  radius: 1.9
+  hits: [{t: 13, weight: 3}, {t: 23, weight: 1, od: 3}, {t: 27, weight: 1, od: 3}, {t: 31, weight: 2, od: 3}, {t: 45, weight: 4, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 25, 3: 41, 5: 58, 6: 75}
+  pivot: 0.3
+  body:
+    # nadyma się i pluje
+    - {t: 4, way: 0.35, fwd: -0.25, lean: -16, tall: 1.2, head: -18, wag: 0.6}
+    - {t: 6, tall: 1.26, lean: -20, shake: 0.4}
+    - {t: 8, fwd: 0.35, lean: 14, tall: 0.78, head: 16, shake: 0, ease: in}
+    - {t: 12, fwd: 0, lean: 0, tall: 1, head: 0, wag: 1, roll: 0, up: 0}
+    # 3: trzy razy, za każdym razem podskakuje z radości
+    - {t: 15, od: 3, up: 0.35, tall: 1.18, lean: -14, roll: -10}
+    - {t: 17, od: 3, up: 0, tall: 0.82, lean: 12, roll: 0}
+    - {t: 19, od: 3, up: 0.4, tall: 1.18, lean: -14, roll: 10}
+    - {t: 21, od: 3, up: 0, tall: 0.82, lean: 12, roll: 0}
+    - {t: 23, od: 3, up: 0.5, tall: 1.2, lean: -14, roll: -10}
+    - {t: 25, od: 3, up: 0, tall: 0.8, lean: 14, roll: 0, yaw: 0}
+    - {t: 29, od: 3, tall: 1, lean: 0, yaw: 360, up: 0, fwd: 0, roll: 0}
+    # 5: hop na główkę w kałużę, a po chwili świeca nad wrogami
+    - {t: 34, od: 5, way: 0.35, up: 1.3, lean: -24, tall: 1.1, size: 1}
+    - {t: 37, od: 5, up: 0.1, fwd: 0.4, lean: 74, size: 0.7, ease: in}
+    - {t: 38, od: 5, way: 0.38, up: 0, size: 0.03}
+    - {t: 42, od: 5, way: 1, fwd: 0.7, up: 0, lean: -80, size: 0.03, roll: 0}
+    - {t: 45, od: 5, up: 2.1, lean: -84, roll: 180, size: 1.15, tall: 1.12, wag: 1, ease: out}
+    - {t: 49, od: 5, up: 2.2, lean: -10, roll: 360, size: 1.1, tall: 1}
+    - {t: 53, od: 5, up: 0, fwd: -0.7, lean: 0, size: 1, head: 0, shake: 0, ease: in}
+    # 6: dmucha wielką bańkę i przekłuwa ją ogonem
+    - {t: 55, od: 6, tall: 1.24, lean: -20, head: -20, shake: 0.4}
+    - {t: 58, od: 6, tall: 1.28, lean: -24, head: -24, shake: 0.6, yaw: 360, tail: 0, up: 0}
+    - {t: 60, od: 6, up: 0.6, tall: 1, lean: 0, head: 0, shake: 0, yaw: 450, tail: -50}
+    - {t: 62, od: 6, up: 0.5, yaw: 720, tail: 60, ease: in}
+    - {t: 66, od: 6, up: 0, tail: 0}
+  shots:
+    - {t: 8, end: 13, pos: [0, 0.6, 0.9], arc: 0.35}
+    - {t: 17, end: 20, od: 3, pos: [0, 0.6, 0.9], aim: [-0.85, 0.3, -0.85], arc: 0.8}
+    - {t: 20, end: 23, od: 3, from: target, pos: [-0.85, 0.3, -0.85], aim: [-0.25, ~, -0.2], arc: 1.2}
+    - {t: 21, end: 24, od: 3, pos: [0, 0.6, 0.9], aim: [0.85, 0.3, -0.85], arc: 0.8}
+    - {t: 24, end: 27, od: 3, from: target, pos: [0.85, 0.3, -0.85], aim: [0.25, ~, -0.2], arc: 1.2}
+    - {t: 25, end: 28, od: 3, pos: [0, 0.6, 0.9], aim: [0, 0.3, -1.0], arc: 0.9}
+    - {t: 28, end: 31, od: 3, from: target, pos: [0, 0.3, -1.0], aim: [0, ~, -0.2], arc: 1.5}
+  fx:
+    # 1: bańka rośnie przy pyszczku, leci i pęka
+    - {model: knieja_banka, tint: none, at: self, pos: [0, 0.6, 1.0], face: true, scale: [0.2, 1.5], start: 3, life: 5, fade: 0}
+    - {model: knieja_chlup, tint: none, at: target, pos: [0, 0, -0.45], face: upright, scale: [[0.5, 0.1, 1], [0.95, 0.85, 1]], ease: back, start: 12, life: 8, fade: 4}
+    - {model: knieja_banka, tint: none, at: target, pos: [0, 1.0, -0.45], face: true, scale: [0.4, 1.0], start: 12, life: 4, fade: 4}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.8], start: 12, life: 7, fade: 5}
+    # 2: płatki z pękniętej bańki
+    - {model: knieja_platek_w, tint: none, od: 2, at: target, pos: [0, 1.1, 0], ring: [5, 0.2, 1.1], hop: 0.9, rise: -0.7, tumble: 240, scale: [0.22, 0.16], start: 13, life: 12, fade: 5, rough: 0.5}
+    # 3: mokre ślady po odbiciach i trzy pęknięcia
+    - {model: knieja_kaluza, tint: none, od: 3, at: target, pos: [-0.85, 0.05, -0.85], scale: [0.15, 0.6], start: 19, life: 9, fade: 5, hit: 1}
+    - {model: knieja_kaluza, tint: none, od: 3, at: target, pos: [0.85, 0.055, -0.85], scale: [0.15, 0.6], start: 23, life: 9, fade: 5, hit: 2}
+    - {model: knieja_kaluza, tint: none, od: 3, at: target, pos: [0, 0.06, -1.0], scale: [0.15, 0.55], start: 27, life: 10, fade: 5, hit: 3}
+    - {model: wspolne_plusk, tint: main, od: 3, at: target, pos: [-0.3, 0.7, -0.45], face: upright, scale: [[0.4, 0.2, 1], [0.8, 0.7, 1]], start: 22, life: 6, fade: 4, hit: 1}
+    - {model: wspolne_plusk, tint: main, od: 3, at: target, pos: [0.3, 0.7, -0.45], face: upright, scale: [[0.4, 0.2, 1], [0.8, 0.7, 1]], start: 26, life: 6, fade: 4, hit: 2}
+    - {model: knieja_chlup, tint: none, od: 3, at: target, pos: [0, 0, -0.45], face: upright, scale: [[0.5, 0.1, 1], [1.05, 1.0, 1]], ease: back, start: 30, life: 8, fade: 4, hit: 3}
+    # 4: ostatnia pęka falą
+    - {model: woda_krag, tint: main, od: 4, at: target, pos: [0, 0.08, 0], scale: [0.4, 2.2], start: 30, life: 10, fade: 6, hit: 3}
+    - {model: knieja_platek_w, tint: none, od: 4, at: target, pos: [0, 0.9, 0], ring: [5, 0.3, 1.7], hop: 1.4, rise: -0.6, tumble: 260, scale: [0.24, 0.18], start: 31, life: 14, fade: 5, rough: 0.5, lod: medium, hit: 3}
+    # 5: kałuża u niego i kałuża pod wrogami
+    - {model: knieja_kaluza, tint: none, od: 5, at: steps, every: 8, pos: [0, 0.06, 0.5], scale: [0.3, 2.0], start: 32, life: 12, fade: 4}
+    - {model: wspolne_plusk, tint: main, od: 5, at: steps, every: 8, pos: [0, 0, 0.5], face: upright, scale: [[0.8, 0.2, 1], [1.8, 1.6, 1]], start: 37, life: 7, fade: 4}
+    - {model: knieja_kaluza, tint: none, od: 5, at: target, pos: [0, 0.07, 0], scale: [0.2, 2.0], spin: 40, start: 38, life: 18, fade: 5, hit: 4}
+    - {model: knieja_chlup, tint: none, od: 5, at: target, pos: [0, -0.05, -0.2], face: upright, scale: [[1.0, 0.1, 1], [1.7, 1.75, 1]], ease: back, start: 43, life: 11, fade: 5, hit: 4}
+    - {model: woda_krag, tint: main, od: 5, at: target, pos: [0, 0.09, 0], scale: [0.6, 2.6], start: 44, life: 10, fade: 6, hit: 4}
+    - {model: wspolne_kropla, tint: second, od: 5, at: target, pos: [0, 0.6, 0], ring: [7, 0.4, 1.7], rot: [0, 60, 0], hop: 2.2, scale: [0.3, 0.2], start: 44, life: 13, fade: 4, rough: 0.5, lod: medium, hit: 4}
+    # 6: bańka, a w niej róża; pęka deszczem płatków
+    - {model: knieja_banka, tint: none, od: 6, at: target, pos: [0, 1.6, 0], face: true, scale: [0.3, 2.0], ease: back, start: 51, life: 11, fade: 0, hit: 5}
+    - {model: knieja_roza, tint: none, od: 6, at: target, pos: [0, 1.6, -0.5], face: true, scale: [0.05, 1.3], ease: back, start: 54, life: 8, fade: 0, hit: 5}
+    - {model: knieja_roza, tint: none, od: 6, at: target, pos: [0, 1.6, -0.5], face: true, scale: [1.3, 2.0], start: 62, life: 7, fade: 6, hit: 5}
+    - {model: knieja_banka, tint: none, od: 6, at: target, pos: [0, 1.6, 0], face: true, scale: [2.0, 2.7], start: 61, life: 4, fade: 4, hit: 5}
+    - {model: knieja_chlup, tint: none, od: 6, at: target, pos: [0, -0.05, 0.1], face: upright, scale: [[1.2, 0.2, 1], [2.0, 1.5, 1]], ease: back, start: 61, life: 10, fade: 5, hit: 5}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.7, 3.2], start: 61, life: 9, fade: 7, hit: 5}
+    - {model: knieja_platek_w, tint: none, od: 6, at: target, pos: [0, 1.8, 0], ring: [9, 0.3, 2.0], hop: 1.8, rise: -1.6, tumble: 320, scale: [0.34, 0.26], start: 62, life: 15, fade: 4, rough: 0.6, hit: 5}
+    - {model: sakura_platki, tint: none, od: 6, at: target, pos: [0, 3.6, 0], face: true, rise: -2.4, scale: [1.2, 1.5], spin: 30, start: 62, life: 14, fade: 6, hit: 5}
+    # to, co leci: bańka, a w środku płatek
+    - {model: knieja_banka, tint: none, at: path, face: true, scale: 0.72, life: 5}
+    - {model: knieja_platek, tint: none, at: path, face: true, scale: 0.34, spin: 60, life: 5}
+    - {model: wspolne_kropla, tint: main, od: 2, at: wake, every: 2, rot: [0, -90, 0], rise: -0.4, scale: [0.2, 0.1], life: 6, fade: 3, lod: medium}
+  struck:
+    - {model: wspolne_cios, tint: second, at: origin, face: true, scale: [0.5, 1.5], life: 4, fade: 3}
+    - {model: knieja_platek, tint: none, od: 2, at: origin, face: true, ring: [3, 0.2, 0.8], spin: 60, scale: [0.26, 0.14], life: 6, fade: 3, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.wydra_pisk, t: 1, volume: 0.7, pitch: 1.5}
+    - {play: kompan.babel_peka, t: 13, at: target, pitch: 1.2}
+    - {play: kompan.babel_peka, t: 23, od: 3, at: target, volume: 0.8, pitch: 1.35}
+    - {play: kompan.babel_peka, t: 27, od: 3, at: target, volume: 0.8, pitch: 1.5}
+    - {play: kompan.babel_peka, t: 31, od: 3, at: target, pitch: 1.1}
+    - {play: nereus.chlust, t: 37, od: 5, volume: 0.8, pitch: 1.2}
+    - {play: kompan.gejzer, t: 44, od: 5, at: target}
+    - {play: hanami.kwiat, t: 54, od: 6, at: target}
+    - {play: kompan.babel_peka, t: 61, od: 6, at: target, pitch: 0.65}
+    - {play: hanami.platki, t: 63, od: 6, at: target, volume: 0.8}
+  basic:
+    - {model: knieja_banka, tint: none, at: path, face: true, scale: 0.36, life: 4}
+    - {model: knieja_platek, tint: none, at: path, face: true, scale: 0.18, spin: 60, life: 4}
+    - {model: wspolne_plusk, tint: main, at: origin, face: true, scale: [0.2, 0.7], life: 5, fade: 4}
+18: # Śluz Dzikiej Kniei
+  # Dzidziuś, nieśmiały i bardzo się stara. Trzy razy się waha, a na końcu rośnie tak, że sam jest zaskoczony.
+  name: Hop, Kiełek!
+  look: {1: "rzuca nasionkiem, z którego strzela pęd", 3: "sadzi trzy nasionka, każdy pęd jest wyższy", 5: "zakopuje się i wyrasta pod wrogami jako pąk", 6: wypuszcza z pąka olbrzymi liść paproci i pacnie nim wrogów}
+  color: 0x9DE665
+  second: 0xFCDE5A
+  radius: 2.0
+  hits: [{t: 14, weight: 3}, {t: 24, weight: 1, od: 3}, {t: 27, weight: 1, od: 3}, {t: 30, weight: 2, od: 3}, {t: 46, weight: 4, od: 5}, {t: 63, weight: 6, od: 6}]
+  end: {1: 26, 3: 41, 5: 59, 6: 76}
+  pivot: 0.1
+  body:
+    # wychyla się, cofa, zbiera odwagę
+    - {t: 2, way: 0.12, lean: 8, turn: 14}
+    - {t: 4, way: 0.05, lean: -8, turn: -18, tall: 0.92, arms: 0}
+    - {t: 7, way: 0.3, tall: 0.62, lean: 0, turn: 0, arms: -30, up: 0}
+    - {t: 9, up: 1.0, tall: 1.3, arms: 170, ease: out}
+    - {t: 13, up: 0, tall: 0.66, arms: 60, lean: 14, ease: in}
+    - {t: 16, tall: 1.12, lean: 0, arms: 0, yaw: 0}
+    # 3: teraz garść nasion, z obrotu
+    - {t: 18, od: 3, up: 0.7, tall: 1.2, yaw: 180, arms: 150}
+    - {t: 21, od: 3, up: 0, tall: 0.7, yaw: 360, arms: 50, ease: in}
+    # podskakuje przy każdym pędzie
+    - {t: 24, od: 3, up: 0.35, tall: 1.12, arms: 160}
+    - {t: 26, od: 3, up: 0, tall: 0.84}
+    - {t: 28, od: 3, up: 0.5, tall: 1.16}
+    - {t: 30, od: 3, up: 0, tall: 0.84, arms: 100}
+    - {t: 32, od: 3, up: 0, tall: 1, arms: 0}
+    # 5: skacze na główkę w ziemię i jedzie pod nią jak kret
+    - {t: 35, od: 5, way: 0.3, up: 1.4, tall: 1.2, lean: 0, size: 1, arms: 170}
+    - {t: 38, od: 5, up: 0, lean: 160, size: 0.6, ease: in}
+    - {t: 39, od: 5, way: 0.33, up: 0, fwd: 0, size: 0.02}
+    - {t: 45, od: 5, way: 1, fwd: 0.4, up: 0, lean: 360, size: 0.02, arms: 0, ease: linear}
+    # wyskakuje z czubka pąka
+    - {t: 52, od: 5, do: 5, up: 1.6, fwd: 0.4, size: 0.02}
+    - {t: 54, od: 5, do: 5, up: 2.2, size: 1.1, tall: 1.25, arms: 170, ease: out}
+    - {t: 64, od: 6, fwd: 0.4, up: 0, size: 0.02, yaw: 360}
+    - {t: 67, od: 6, fwd: -0.4, up: 1.5, size: 1.2, tall: 1.25, arms: 170, yaw: 540, ease: out}
+    - {t: 71, od: 6, up: 0.2, size: 1, tall: 0.9, arms: 30, yaw: 720}
+  shots:
+    - {t: 9, end: 13, pos: [0, 0.9, 0.3], aim: [0, 0.1, -0.1], arc: 0.9}
+    - {t: 19, end: 22, od: 3, pos: [0, 0.8, 0.3], aim: [-0.85, 0.1, -0.35], arc: 1.1}
+    - {t: 19, end: 23, od: 3, pos: [0, 0.8, 0.3], aim: [0, 0.1, -0.4], arc: 1.5}
+    - {t: 19, end: 24, od: 3, pos: [0, 0.8, 0.3], aim: [0.85, 0.1, -0.35], arc: 1.9}
+  fx:
+    # 1: nasionko pęka i strzela z niego pęd
+    - {model: knieja_ped, tint: none, at: target, pos: [0, -0.05, -0.35], face: upright, scale: [[0.4, 0.05, 1], [0.95, 1.05, 1]], ease: heave, start: 12, life: 13, fade: 0}
+    - {model: ground, tint: none, at: target, pos: [0, -0.26, -0.1], ring: [5, 0.26, 0.42], rot: [-90, 0, 0], swing: -40, rise: 0.3, ease: heave, scale: 0.2, start: 12, life: 13, fade: 0, rough: 0.6}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.3, 1.5], start: 12, life: 7, fade: 5}
+    # 2: listki, które strząsnął przy podskoku
+    - {model: knieja_listek_w, tint: main, od: 2, at: target, pos: [0, 0.8, 0], ring: [6, 0.2, 1.0], hop: 1.0, tumble: 220, scale: [0.2, 0.14], start: 13, life: 13, fade: 5, rough: 0.5}
+    # 3: trzy pędy, coraz wyższe
+    - {model: knieja_ped, tint: none, od: 3, at: target, pos: [-0.85, -0.05, -0.35], face: upright, scale: [[0.3, 0.05, 1], [0.75, 0.8, 1]], ease: heave, start: 22, life: 17, fade: 0, hit: 1}
+    - {model: knieja_ped, tint: none, od: 3, at: target, pos: [0, -0.05, -0.4], face: upright, scale: [[0.4, 0.05, 1], [1.05, 1.2, 1]], ease: heave, start: 25, life: 16, fade: 0, hit: 2}
+    - {model: knieja_ped, tint: none, od: 3, at: target, pos: [0.85, -0.05, -0.35], face: upright, scale: [[0.5, 0.05, 1], [1.35, 1.65, 1]], ease: heave, start: 28, life: 15, fade: 0, hit: 3}
+    - {model: ground, tint: none, od: 3, at: target, pos: [0.85, -0.3, -0.35], ring: [5, 0.26, 0.42], rot: [-90, 0, 0], swing: -40, rise: 0.36, ease: heave, scale: 0.22, start: 28, life: 14, fade: 0, rough: 0.6, lod: medium, hit: 3}
+    # 4: z najwyższego sypie się złoty pyłek
+    - {model: wspolne_pylki, tint: second, od: 4, at: target, pos: [0.85, 2.7, -0.4], face: true, scale: [0.3, 1.5], rise: -0.6, spin: 40, start: 30, life: 13, fade: 8, hit: 3}
+    - {model: wspolne_cios, tint: second, od: 4, at: target, pos: [0.6, 2.4, -0.45], face: true, scale: [0.3, 1.3], start: 29, life: 5, fade: 4, hit: 3}
+    - {model: shock, tint: main, od: 4, at: target, pos: [0, 0.07, 0], scale: [0.4, 2.2], start: 29, life: 9, fade: 7, hit: 3}
+    # 5: kopczyk pędzi pod ziemią, a potem wyrasta pąk z jego buzią
+    - {model: ground, tint: none, od: 5, at: steps, every: 1, pos: [0, -0.24, 0], rot: [30, 24, 14], rise: 0.4, ease: heave, scale: 0.62, start: 38, life: 9, fade: 0}
+    - {model: tytan_pyl, tint: none, od: 5, at: steps, every: 2, pos: [0, 0.3, 0], face: true, rise: 0.4, scale: [0.4, 0.8], start: 37, life: 8, fade: 6, lod: medium}
+    - {model: knieja_pak, tint: none, od: 5, do: 5, at: target, pos: [0, -0.1, -0.6], face: upright, scale: [[0.7, 0.05, 1], [1.45, 1.55, 1]], ease: heave, start: 44, life: 14, fade: 0, hit: 4}
+    - {model: knieja_pak, tint: none, od: 6, at: target, pos: [0, -0.1, -0.6], face: upright, scale: [[0.7, 0.05, 1], [1.45, 1.55, 1]], ease: back, start: 44, life: 9, fade: 0, hit: 4}
+    - {model: ground, tint: none, od: 5, at: target, pos: [0, -0.34, 0], ring: [8, 0.62, 0.86], rot: [-90, 0, 0], swing: -44, rise: 0.5, ease: heave, scale: 0.3, start: 44, life: 14, fade: 0, rough: 0.5, hit: 4}
+    - {model: tytan_pyl, tint: none, od: 5, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [5, 0.6, 1.4], rise: 0.6, scale: [0.4, 0.9], start: 44, life: 9, fade: 8, rough: 0.5, lod: medium, hit: 4}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.09, 0], scale: [0.6, 2.6], start: 45, life: 8, fade: 6, hit: 4}
+    # 6: pąk kurczy się w sobie i wystrzela z niego liść; liść spada na wrogów z drugiej strony
+    - {model: knieja_pak, tint: none, od: 6, at: target, pos: [0, -0.1, -0.6], face: upright, scale: [[1.45, 1.55, 1], [1.75, 0.7, 1]], ease: in, start: 53, life: 4, fade: 2, hit: 5}
+    - {model: knieja_lisc_olbrzym, tint: none, od: 6, at: target, pos: [0, -0.1, 0.75], rot: [28, 0, 0], scale: [[0.5, 0.05, 1], [1.4, 1.3, 1]], ease: back, start: 50, life: 7, fade: 0, hit: 5}
+    - {model: knieja_lisc_olbrzym, tint: none, od: 6, at: target, pos: [0, -0.1, 0.75], rot: [28, 0, 0], tumble: 84, scale: [1.4, 1.3, 1], ease: in, start: 57, life: 6, fade: 0, hit: 5}
+    - {model: knieja_lisc_olbrzym_z, tint: none, od: 6, at: target, pos: [-0.61, 0.42, -0.4], rot: [208, 0, 0], scale: [[1.4, 1, 1.3], [1.6, 1, 1.4]], ease: back, start: 63, life: 11, fade: 5, hit: 5}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.34, -0.2], ring: [8, 1.05, 1.35], rot: [-90, 0, 0], swing: -44, rise: 0.5, ease: heave, scale: 0.32, start: 62, life: 13, fade: 0, rough: 0.5, hit: 5}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [0, 0.35, -0.2], face: true, around: true, ring: [6, 0.8, 2.0], rise: 0.8, scale: [0.6, 1.2], start: 62, life: 11, fade: 9, rough: 0.5, hit: 5}
+    - {model: knieja_liscie_krag, tint: main, od: 6, at: target, pos: [0, 0.1, -0.2], scale: [0.6, 2.7], spin: 70, start: 62, life: 12, fade: 6, hit: 5}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.12, -0.2], scale: [0.7, 3.2], start: 62, life: 8, fade: 6, hit: 5}
+    # to, co leci
+    - {model: knieja_nasionko, tint: none, at: path, face: true, scale: 0.46, spin: 260, life: 4}
+  struck:
+    - {model: wspolne_cios, tint: second, at: origin, face: true, scale: [0.5, 1.4], life: 4, fade: 3}
+    - {model: knieja_listek, tint: main, od: 2, at: origin, face: true, ring: [3, 0.2, 0.8], spin: 50, scale: [0.26, 0.14], life: 8, fade: 4, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.maluch_radosc, t: 7, volume: 0.8, pitch: 1.4}
+    - {play: kompan.pnacza, t: 13, at: target, pitch: 1.3}
+    - {play: kompan.bambus, t: 24, od: 3, at: target, volume: 0.8, pitch: 1.0}
+    - {play: kompan.bambus, t: 27, od: 3, at: target, volume: 0.8, pitch: 1.2}
+    - {play: kompan.bambus, t: 30, od: 3, at: target, volume: 0.9, pitch: 1.45}
+    - {play: kompan.piasek_zapada, t: 38, od: 5, volume: 0.8, pitch: 1.2}
+    - {play: kompan.grzyb_boing, t: 45, od: 5, at: target, pitch: 0.9}
+    - {play: kompan.liscie, t: 52, od: 6, at: target, volume: 0.9, pitch: 0.8}
+    - {play: terron.uderzenie, t: 63, od: 6, at: target, pitch: 1.2}
+    - {play: kompan.maluch_radosc, t: 66, od: 6, pitch: 1.25}
+  basic:
+    - {model: knieja_nasionko, tint: none, at: path, face: true, scale: 0.3, spin: 200, life: 4}
+    - {model: knieja_ped, tint: none, at: origin, face: upright, pos: [0, -0.5, 0], scale: [[0.2, 0.05, 1], [0.6, 0.7, 1]], ease: heave, life: 8, fade: 0}
+19: # Sowa Dzikiej Kniei
+  # Stary, mądry i bezszelestny: najpierw widać jego cień na ziemi, a dopiero potem szpony.
+  name: Cichy Lot
+  look: {1: nadlatuje bez szelestu i chwyta szponami, 3: obraca głowę i hukiem miota dębowe liście, 5: spada drugi raz z wiru dębowych liści, 6: budzi wielkie oczy w koronach i zaciska szpony ze światła}
+  color: 0xD79A48
+  second: 0xFFE08A
+  radius: 1.9
+  hits: [{t: 12, weight: 3}, {t: 25, weight: 3, od: 3}, {t: 42, weight: 4, od: 5}, {t: 60, weight: 6, od: 6}]
+  end: {1: 27, 3: 37, 5: 56, 6: 74}
+  body:
+    # unosi się, składa skrzydła i sunie bez jednego machnięcia
+    - {t: 3, up: 0.7, fwd: -0.3, wings: 46, flap: 0, lean: -12}
+    - {t: 5, up: 1.0, fwd: -0.4, wings: 58, lean: 22, head: 8, way: 0, legs: 0}
+    - {t: 10, way: 0.9, up: 0.5, fwd: 0, wings: 10, lean: 12, head: 0}
+    - {t: 12, way: 1, up: 0.25, wings: 52, lean: -34, legs: 62, ease: in}
+    - {t: 16, up: 1.3, fwd: 1.2, wings: 6, lean: -10, legs: 0, flap: 0.6, ease: out}
+    # 3: zawisa i obraca samą głowę, jak to sowa
+    - {t: 19, od: 3, way: 0.75, up: 1.1, fwd: -0.3, lean: 0, wings: 14, flap: 0.3, turn: 0, shake: 0, tall: 1}
+    - {t: 22, od: 3, turn: 150, tall: 0.92, shake: 0}
+    - {t: 24, od: 3, turn: 150, tall: 1.14, shake: 0.4}
+    - {t: 28, od: 3, turn: 150, tall: 1.05, shake: 0, yaw: 0, roll: 0, fwd: -0.3, up: 1.1, way: 0.75, wings: 14}
+    # 5: znika w wirze i spada z samej góry
+    - {t: 32, od: 5, way: 1, fwd: 0.3, up: 2.0, turn: 0, yaw: 180, roll: 24, wings: 30, tall: 1, lean: 0}
+    - {t: 38, od: 5, up: 3.0, fwd: 0, yaw: 720, roll: 0, lean: 30, wings: 66, flap: 0, legs: 0}
+    - {t: 42, od: 5, up: 0.2, yaw: 720, lean: 62, wings: 84, legs: 50, ease: in}
+    - {t: 46, od: 5, up: 1.1, fwd: -0.9, lean: -14, wings: 0, legs: 0, flap: 0.8, roll: 0, way: 1, ease: out}
+    # 6: siada w powietrzu, patrzy i zaciska szpony razem z tymi wielkimi
+    - {t: 50, od: 6, way: 0.7, up: 1.3, fwd: -0.4, lean: 0, wings: 20, flap: 0.2, roll: -24, legs: 0}
+    - {t: 55, od: 6, up: 1.5, lean: -30, legs: 60, wings: 60, flap: 0, roll: 0}
+    - {t: 58, od: 6, up: 1.7, lean: -36, legs: 66, wings: 66, tall: 1}
+    - {t: 60, od: 6, up: 0.9, lean: 16, legs: -10, wings: -16, tall: 0.86, ease: in}
+    - {t: 65, od: 6, up: 1.1, lean: 0, legs: 0, wings: 0, tall: 1, flap: 0.4}
+  shots:
+    - {t: 19, end: 23, od: 3, pos: [0, 0.7, 0.4]}
+    - {t: 21, end: 25, od: 3, pos: [0, 0.7, 0.4]}
+    - {t: 23, end: 27, od: 3, pos: [0, 0.7, 0.4]}
+  fx:
+    # 1: cień na ziemi, szpony i jedno pióro, które opada
+    - {model: knieja_cien_sowy, tint: none, at: target, pos: [0, 0.05, -2.4], travel: 2.4, scale: [0.7, 1.25], ease: in, start: 2, life: 10, fade: 0}
+    - {model: wspolne_pazury, tint: main, at: target, pos: [0, 1.2, -0.5], rot: [0, 0, 24], face: true, scale: [0.6, 1.35], start: 11, life: 6, fade: 4}
+    - {model: wspolne_pazury, tint: second, at: target, pos: [0, 1.2, -0.55], rot: [0, 0, -24], face: true, scale: [0.5, 1.2], start: 12, life: 6, fade: 4}
+    - {model: wspolne_pioro, tint: main, at: target, pos: [0.35, 2.3, -0.4], rot: [70, 0, 0], rise: -2.0, flap: [34, 5], scale: 0.42, ease: linear, start: 14, life: 13, fade: 4}
+    # 2: dębowe liście zerwane pędem
+    - {model: knieja_lisc_debu_w, tint: main, od: 2, at: trail, every: 2, pos: [0, 0.4, 0], rot: [30, 0, 20], rise: -0.5, tumble: 160, scale: [0.34, 0.24], start: 5, life: 13, fade: 5}
+    - {model: knieja_lisc_debu_w, tint: main, od: 2, at: target, pos: [0, 0.9, 0], ring: [5, 0.2, 1.2], hop: 0.9, tumble: 220, scale: [0.24, 0.18], start: 12, life: 13, fade: 5, rough: 0.5, lod: medium}
+    # 3: huk sypie liście pod nogi wrogów
+    - {model: ring, tint: second, od: 3, at: self, pos: [0, 0.8, 0], face: true, scale: [0.3, 1.9], start: 20, life: 7, fade: 5, repeat: {times: 3, start: 2}}
+    - {model: knieja_debowy_krag, tint: main, od: 3, at: target, pos: [0, 0.08, 0], scale: [2.5, 1.2], spin: -70, start: 21, life: 13, fade: 5, hit: 1}
+    - {model: shock, tint: second, od: 3, at: target, pos: [0, 0.06, 0], scale: [0.4, 2.2], start: 24, life: 8, fade: 6, hit: 1}
+    - {model: knieja_lisc_debu_w, tint: main, od: 3, at: target, pos: [0, 0.1, 0], ring: [6, 1.7, 0.6], hop: 1.6, tumble: 260, scale: [0.24, 0.3], start: 22, life: 12, fade: 4, rough: 0.5, hit: 1}
+    # 4: drugi huk odbija się od drzew
+    - {model: wspolne_cios, tint: second, od: 4, at: target, pos: [0, 1.3, -0.5], face: true, scale: [0.6, 1.8], start: 26, life: 6, fade: 5, hit: 1}
+    - {model: knieja_debowy_krag, tint: second, od: 4, at: target, pos: [0, 0.11, 0], scale: [0.6, 2.6], spin: 80, start: 27, life: 11, fade: 6, hit: 1}
+    # 5: wir, który stoi nad wrogami, i spadająca sowa
+    - {model: knieja_wir, tint: main, od: 5, at: target, pos: [0, 0, 0.1], face: upright, scale: [[0.5, 0.1, 1], [1.7, 1.55, 1]], ease: back, start: 30, life: 12, fade: 0, hit: 2}
+    - {model: knieja_wir, tint: main, od: 5, at: target, pos: [0, 0, 0.1], face: upright, scale: [[1.7, 1.55, 1], [2.7, 0.9, 1]], start: 42, life: 7, fade: 6, hit: 2}
+    - {model: knieja_lisc_debu_w, tint: main, od: 5, at: target, pos: [0, 0.6, 0], ring: [6, 1.2, 0.9], rise: 2.6, spin: 420, tumble: 300, scale: 0.26, ease: linear, start: 30, life: 12, fade: 0, rough: 0.5, lod: medium, hit: 2}
+    - {model: wspolne_pazury, tint: second, od: 5, at: target, pos: [0, 1.3, -0.5], face: true, scale: [0.8, 1.9], start: 41, life: 7, fade: 5, hit: 2}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.5, 2.7], start: 41, life: 9, fade: 7, hit: 2}
+    - {model: knieja_lisc_debu_w, tint: main, od: 5, at: target, pos: [0, 1.0, 0], ring: [9, 0.3, 2.2], hop: 1.6, tumble: 320, scale: [0.32, 0.22], start: 42, life: 14, fade: 5, rough: 0.6, hit: 2}
+    # 6: oczy w koronach: otwierają się, mrugają i patrzą
+    - {model: knieja_oczy, tint: none, od: 6, at: target, pos: [0, 4.0, 0.9], face: upright, scale: [[1.7, 0.08, 1], [1.7, 1.7, 1]], ease: back, start: 46, life: 6, fade: 0, hit: 3}
+    - {model: knieja_oczy_z, tint: none, od: 6, at: target, pos: [0, 4.0, 0.9], face: upright, scale: 1.7, start: 52, life: 2, fade: 0, hit: 3}
+    - {model: knieja_oczy, tint: none, od: 6, at: target, pos: [0, 4.0, 0.9], face: upright, scale: [1.7, 1.85], start: 54, life: 11, fade: 0, hit: 3}
+    - {model: knieja_oczy_z, tint: none, od: 6, at: target, pos: [0, 4.0, 0.9], face: upright, scale: 1.85, start: 65, life: 8, fade: 5, hit: 3}
+    - {model: knieja_szpon, tint: none, od: 6, at: target, pos: [0, 2.0, 0], ring: [5, 0.8, 1.0, 36], rot: [-90, 0, 0], swing: -28, pivot: [0, 0.5, 0], scale: [[1.2, 0.3, 1], [1.2, 1.35, 1]], ease: back, start: 52, life: 6, fade: 0, hit: 3}
+    - {model: knieja_szpon, tint: none, od: 6, at: target, pos: [0, 2.0, 0], ring: [5, 1.0, 0.75, 36], rot: [-90, 0, -28], swing: 68, pivot: [0, 0.5, 0], scale: [[1.2, 1.35, 1], [1.2, 1.35, 1]], ease: in, start: 58, life: 3, fade: 0, hit: 3}
+    - {model: knieja_szpon, tint: none, od: 6, at: target, pos: [0, 2.0, 0], ring: [5, 0.75, 0.7, 36], rot: [-90, 0, 40], pivot: [0, 0.5, 0], scale: [[1.2, 1.35, 1], [1.25, 1.4, 1]], start: 61, life: 9, fade: 4, hit: 3}
+    - {model: swiatlo_blysk, tint: none, od: 6, at: target, pos: [0, 0.9, -0.6], face: true, scale: [0.6, 2.0], start: 59, life: 5, fade: 4, hit: 3}
+    - {model: shock, tint: second, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.6, 3.2], start: 59, life: 9, fade: 7, hit: 3}
+    - {model: knieja_debowy_krag, tint: main, od: 6, at: target, pos: [0, 0.09, 0], scale: [0.6, 3.0], spin: 60, start: 59, life: 13, fade: 6, hit: 3}
+    # to, co leci: łuki głosu
+    - {model: wspolne_glos, tint: second, od: 3, at: path, scale: [0.9, 1.7], life: 4, fade: 0}
+  struck:
+    - {model: wspolne_pazury, tint: second, at: origin, rot: [0, 0, 20], face: true, scale: [0.5, 1.2], life: 4, fade: 3}
+    - {model: knieja_lisc_debu, tint: main, od: 2, at: origin, face: true, ring: [2, 0.3, 0.8], spin: 50, scale: [0.3, 0.18], life: 8, fade: 4, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.swist, t: 6, volume: 0.5, pitch: 0.7}
+    - {play: feral.pazury, t: 12, at: target, volume: 0.8}
+    - {play: kompan.sowa_huk, t: 21, od: 3}
+    - {play: kompan.liscie, t: 25, od: 3, at: target}
+    - {play: kazen.smiglo, t: 32, od: 5, at: target, volume: 0.6, pitch: 0.8}
+    - {play: feral.pazury, t: 42, od: 5, at: target}
+    - {play: kompan.sowa_huk, t: 47, od: 6, at: target, pitch: 0.65}
+    - {play: solaris.uderzenie, t: 60, od: 6, at: target}
+    - {play: kompan.liscie, t: 62, od: 6, at: target, volume: 0.8, pitch: 0.8}
+  basic:
+    - {model: wspolne_pioro, tint: main, at: path, scale: 0.4, life: 4}
+    - {model: wspolne_pazury, tint: second, at: origin, rot: [0, 0, 20], face: true, scale: [0.25, 0.7], life: 4, fade: 3}
+20: # Lis Dzikiej Kniei
+  # Sprytny żartowniś: podstawia lisa z liści, bije ogonem zza pleców, a na końcu się z wrogów śmieje.
+  name: Liściasty Zwód
+  look: {1: wślizguje się pod wroga i bije ogonem, 3: zostawia lisa z liści i skacze z boku, 5: bije trzema ogonami po kolei, 6: "składa z liści wielki lisi pysk, który kłapie i się śmieje"}
+  color: 0xF08A3C
+  second: 0xA6DC58
+  radius: 2.4
+  hits: [{t: 13, weight: 3}, {t: 24, weight: 3, od: 3}, {t: 36, weight: 1, od: 5}, {t: 40, weight: 1, od: 5}, {t: 44, weight: 2, od: 5}, {t: 60, weight: 6, od: 6}]
+  end: {1: 28, 3: 38, 5: 54, 6: 76}
+  pivot: 0.3
+  body:
+    # przypada, ślizga się bokiem i obraca się ogonem do wroga
+    - {t: 4, fwd: -0.3, lean: 10, tall: 0.78, head: -14, wag: 1, roll: 0, side: 0, way: 0, yaw: 0, run: 0}
+    - {t: 9, way: 0.85, side: -0.7, fwd: -0.1, lean: -6, roll: -20, yaw: -30, tall: 0.84, run: 1, tail: 0, ease: in}
+    - {t: 11, way: 1, side: -0.45, yaw: -60, roll: -12, tail: -60, wag: 0, tall: 0.9, curl: 0}
+    - {t: 13, side: -0.1, yaw: 170, roll: 0, tail: 74, curl: 20, tall: 1, lean: 0, ease: in}
+    - {t: 17, side: 0, yaw: 360, tail: 0, curl: 0, fwd: -0.5, head: 0}
+    # 3: znika w kłębie liści, a po chwili spada z prawej
+    - {t: 18, od: 3, fwd: -0.5, tall: 0.7, size: 1, up: 0, legs: 0, lean: 0, head: 0}
+    - {t: 19, od: 3, size: 0.03, side: 0}
+    - {t: 20, od: 3, size: 0.03, side: 2.0, up: 1.5, yaw: 300}
+    - {t: 21, od: 3, size: 1, side: 1.7, up: 1.5, yaw: 300, lean: -20, legs: 44, tall: 1.1}
+    - {t: 24, od: 3, side: 0.2, up: 0, fwd: 0, yaw: 300, lean: 22, legs: 0, head: 24, ease: in}
+    - {t: 28, od: 3, side: 0, fwd: -0.7, yaw: 360, lean: 0, head: -14, wag: 1, tall: 1, open: 0, tail: 0, curl: 0}
+    # 5: odwraca się plecami i rozkłada ogony w wachlarz
+    - {t: 32, od: 5, yaw: 540, open: 20, wag: 0, lean: 12, head: -20, tail: 0, curl: 0}
+    - {t: 34, od: 5, yaw: 510, open: 60, tail: -40, curl: 24}
+    - {t: 36, od: 5, yaw: 572, tail: 50, fwd: -0.4, ease: in}
+    - {t: 40, od: 5, yaw: 500, tail: -50, fwd: -0.3, up: 0, ease: in}
+    - {t: 42, od: 5, yaw: 540, tail: 0, curl: 70, lean: -10, up: 0.3}
+    - {t: 44, od: 5, curl: -30, lean: 26, up: 0, fwd: -0.2, ease: in}
+    - {t: 48, od: 5, yaw: 720, open: 0, curl: 0, lean: 0, fwd: -0.7, head: 0, wag: 0, roll: 0, shake: 0, tall: 1, way: 1}
+    # 6: siada, czeka na swój żart i śmieje się razem z wielkim pyskiem
+    - {t: 52, od: 6, way: 0.55, fwd: 0, lean: -22, head: -20, wag: 1, tall: 1.06, shake: 0}
+    - {t: 58, od: 6, lean: -26, head: -30, wag: 1, tall: 1.12, shake: 0.2}
+    - {t: 60, od: 6, lean: 20, head: 26, tall: 0.86, shake: 0, wag: 0, roll: 0, ease: in}
+    - {t: 63, od: 6, lean: -14, head: -26, roll: 9, tall: 1, shake: 0.5, wag: 1}
+    - {t: 66, od: 6, roll: -9, shake: 0.5}
+    - {t: 69, od: 6, roll: 9, shake: 0.4}
+  fx:
+    # 1: ślizg wzbija liście, a ogon trzaska jak bat
+    - {model: knieja_ogon, tint: none, at: target, pos: [0, 1.0, -0.5], face: true, rot: [0, 0, 42], swing: -70, pivot: [-0.45, -0.45, 0], scale: [0.95, 1.15], ease: linear, start: 10, life: 4, fade: 0}
+    - {model: knieja_ogon, tint: none, at: target, pos: [0, 1.0, -0.5], face: true, rot: [0, 0, -28], swing: -10, pivot: [-0.45, -0.45, 0], scale: 1.15, start: 14, life: 4, fade: 4}
+    - {model: wspolne_cios, tint: main, at: target, pos: [0.2, 1.2, -0.6], face: true, scale: [0.4, 1.5], start: 12, life: 6, fade: 4}
+    - {model: knieja_listek_w, tint: main, at: target, pos: [0, 0.8, 0], ring: [6, 0.2, 1.3], hop: 0.9, tumble: 260, scale: [0.24, 0.16], start: 12, life: 13, fade: 5, rough: 0.5}
+    # 2: liście spod łap
+    - {model: knieja_listek_w, tint: second, od: 2, at: trail, every: 1, pos: [0, 0.2, 0], rot: [40, 0, 30], rise: 0.4, tumble: 200, scale: [0.3, 0.16], start: 5, life: 10, fade: 5, lod: medium}
+    - {model: ring, tint: main, od: 2, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.8], start: 12, life: 7, fade: 5}
+    # 3: lis z liści zostaje i mruga; prawdziwy uderza, a zmyłka się rozsypuje
+    - {model: cloud, tint: second, od: 3, at: target, pos: [0, 0.7, -1.2], face: true, scale: [0.4, 1.3], start: 17, life: 6, fade: 5, hit: 1}
+    - {model: knieja_lis_z_lisci, tint: none, od: 3, at: target, pos: [0, 0, -1.2], face: upright, scale: [[0.9, 0.2, 1], [0.75, 0.75, 1]], ease: back, start: 17, life: 10, fade: 0, hit: 1}
+    - {model: knieja_listek_w, tint: main, od: 3, at: target, pos: [0, 0.7, -1.2], ring: [7, 0.1, 0.9], hop: 0.8, tumble: 260, scale: [0.3, 0.2], start: 26, life: 11, fade: 4, rough: 0.6, hit: 1}
+    - {model: wspolne_pazury, tint: core, od: 3, at: target, pos: [0, 1.1, -0.5], rot: [0, 0, 40], face: true, scale: [0.6, 1.4], start: 23, life: 6, fade: 4, hit: 1}
+    # 4: skok z boku widać smugą liści
+    - {model: knieja_listek_w, tint: main, od: 4, at: trail, every: 1, pos: [0, 0.5, 0], rot: [20, 0, 30], rise: -0.3, tumble: 240, scale: [0.4, 0.2], start: 21, life: 9, fade: 4}
+    - {model: ring, tint: second, od: 4, at: target, pos: [0, 0.08, 0], scale: [0.5, 2.2], start: 23, life: 8, fade: 6, hit: 1}
+    # 5: trzy ogony: z lewej, z prawej i z góry
+    - {model: knieja_ogon, tint: none, od: 5, at: target, pos: [-0.15, 1.1, -0.5], face: true, rot: [0, 0, 44], swing: -76, pivot: [-0.45, -0.45, 0], scale: [1.0, 1.3], ease: linear, start: 33, life: 6, fade: 2, hit: 2}
+    - {model: knieja_ogon_l, tint: none, od: 5, at: target, pos: [0.15, 1.1, -0.5], face: true, rot: [0, 0, -44], swing: 76, pivot: [0.45, -0.45, 0], scale: [1.0, 1.3], ease: linear, start: 37, life: 6, fade: 2, hit: 3}
+    - {model: knieja_ogon, tint: none, od: 5, at: target, pos: [-0.1, 2.0, -0.5], face: true, rot: [0, 0, 60], swing: -104, pivot: [-0.45, -0.45, 0], scale: [1.2, 1.5], ease: linear, start: 41, life: 6, fade: 2, hit: 4}
+    - {model: wspolne_cios, tint: main, od: 5, at: target, pos: [0.3, 1.3, -0.6], face: true, scale: [0.4, 1.3], start: 35, life: 5, fade: 4, hit: 2}
+    - {model: wspolne_cios, tint: main, od: 5, at: target, pos: [-0.3, 1.3, -0.6], face: true, scale: [0.4, 1.3], start: 39, life: 5, fade: 4, hit: 3}
+    - {model: shock, tint: main, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.5, 2.6], start: 43, life: 9, fade: 7, hit: 4}
+    - {model: knieja_listek_w, tint: main, od: 5, at: target, pos: [0, 0.6, 0], ring: [7, 0.3, 2.0], hop: 1.5, tumble: 300, scale: [0.28, 0.18], start: 43, life: 14, fade: 5, rough: 0.5, lod: medium, hit: 4}
+    # 6: liście zbiegają się w pysk, pysk kłapie i śmieje się
+    - {model: knieja_listek_w, tint: main, od: 6, at: target, pos: [0, 1.6, 0], ring: [8, 2.6, 0.5], rise: 0.6, spin: 200, tumble: 300, scale: [0.3, 0.4], ease: in, start: 44, life: 8, fade: 0, rough: 0.5, hit: 5}
+    - {model: knieja_lisi_pysk, tint: none, od: 6, at: target, pos: [0, 2.5, 0.7], face: upright, scale: [[0.4, 0.4, 1], [2.1, 2.1, 1]], ease: back, start: 49, life: 8, fade: 0, hit: 5}
+    - {model: knieja_lisi_pysk, tint: none, od: 6, at: target, pos: [0, 2.5, 0.7], face: upright, travel: -1.35, rise: -0.7, scale: [2.1, 2.4], ease: in, start: 57, life: 4, fade: 0, hit: 5}
+    - {model: knieja_lisi_smiech, tint: none, od: 6, at: target, pos: [0, 2.1, -0.6], face: true, flap: [8, 4], scale: 2.0, start: 61, life: 11, fade: 3, hit: 5}
+    - {model: shock, tint: main, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.6, 3.2], start: 59, life: 9, fade: 7, hit: 5}
+    - {model: knieja_listek_w, tint: main, od: 6, at: target, pos: [0, 2.0, 0], ring: [9, 0.4, 2.6], hop: 1.4, rise: -1.4, tumble: 320, scale: [0.4, 0.26], start: 69, life: 10, fade: 5, rough: 0.6, hit: 5}
+  struck:
+    - {model: wspolne_cios, tint: second, at: origin, face: true, scale: [0.4, 1.2], life: 4, fade: 3}
+    - {model: knieja_listek, tint: main, od: 2, at: origin, face: true, ring: [3, 0.2, 0.8], spin: 50, scale: [0.3, 0.16], life: 7, fade: 4, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.lis_skowyt, t: 1, volume: 0.7, pitch: 1.15}
+    - {play: kompan.wachlarz, t: 12, at: target}
+    - {play: kompan.liscie, t: 18, od: 3, volume: 0.9, pitch: 1.2}
+    - {play: feral.trafienie, t: 24, od: 3, at: target, volume: 0.8, pitch: 1.2}
+    - {play: kompan.wachlarz, t: 36, od: 5, at: target, pitch: 1.1}
+    - {play: kompan.wachlarz, t: 40, od: 5, at: target, pitch: 1.25}
+    - {play: feral.lapa, t: 44, od: 5, at: target, volume: 0.9}
+    - {play: kompan.liscie, t: 48, od: 6, at: target, pitch: 0.7}
+    - {play: draven.klapniecie, t: 60, od: 6, at: target}
+    - {play: kompan.lis_skowyt, t: 64, od: 6, at: target, pitch: 0.75}
+  basic:
+    - {model: knieja_listek_w, tint: main, at: path, rot: [0, 0, 20], scale: 0.42, tumble: 160, life: 4}
+    - {model: knieja_listek_w, tint: second, at: wake, every: 2, rot: [0, 0, 40], scale: [0.2, 0.1], life: 5, fade: 3, lod: medium}
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.2, 0.7], life: 4, fade: 3}
+21: # Żółw Dzikiej Kniei
+  # Powolny opiekun z dębem na grzbiecie. Najpierw toczy się jak głaz, a potem bije za niego cały dąb.
+  name: Pradawny Korzeń
+  look: {1: chowa się w skorupie i toczy jak głaz, 3: otrząsa się i rzuca żołędziami jak bombami, 5: łapie wrogów korzeniami od dołu, 6: hoduje na grzbiecie dąb do nieba i zwala go na wrogów}
+  color: 0x86C04A
+  second: 0xE0B068
+  radius: 1.9
+  hits: [{t: 12, weight: 3}, {t: 24, weight: 2, od: 3}, {t: 28, weight: 2, od: 3}, {t: 42, weight: 4, od: 5}, {t: 62, weight: 7, od: 6}]
+  end: {1: 27, 3: 40, 5: 56, 6: 76}
+  pivot: 0.42
+  body:
+    # chowa się i toczy coraz szybciej, odbija się i wychodzi ze skorupy
+    - {t: 3, tuck: 1, fwd: -0.3, tall: 0.92, shake: 0.4}
+    - {t: 5, tuck: 1, fwd: -0.3, lean: 0, shake: 0, way: 0}
+    - {t: 12, way: 1, fwd: 0.1, tuck: 1, lean: 720, up: 0, ease: in}
+    - {t: 16, tuck: 1, lean: 720, fwd: -0.7, up: 0.45, tall: 0.96, ease: out}
+    - {t: 19, tuck: 1, up: 0, tall: 0.86, ease: in}
+    - {t: 21, tuck: 0, tall: 1}
+    # 3: trzęsie drzewkiem na grzbiecie, aż lecą żołędzie
+    - {t: 17, od: 3, roll: 0}
+    - {t: 20, od: 3, roll: -16, shake: 0, lean: 720}
+    - {t: 23, od: 3, roll: 16, lean: 730, shake: 0.4}
+    - {t: 26, od: 3, roll: -14, shake: 0.4}
+    - {t: 28, od: 3, roll: 0, lean: 720, shake: 0}
+    # 5: staje dęba i tupie, a korzenie idą w ziemię
+    - {t: 31, od: 5, tall: 1, up: 0, legs: 0, head: 0}
+    - {t: 34, od: 5, tall: 1.14, lean: 700, up: 0.3, legs: 30, head: -20}
+    - {t: 37, od: 5, tall: 0.78, lean: 728, up: 0, legs: 0, head: 16, shake: 0, ease: in}
+    - {t: 42, od: 5, tall: 0.82, lean: 726, shake: 0.6, head: 16}
+    - {t: 45, od: 5, tall: 1, lean: 720, head: 0, shake: 0, fwd: -0.7}
+    # 6: przysiada pod ciężarem rosnącego dębu, a potem przechyla go na wrogów
+    - {t: 49, od: 6, fwd: -1.2, tall: 0.86, shake: 0.2}
+    - {t: 56, od: 6, fwd: -1.2, tall: 0.74, lean: 712, shake: 0.5, head: 10}
+    - {t: 60, od: 6, fwd: -1.1, tall: 0.96, lean: 738, shake: 0, head: 20}
+    - {t: 62, od: 6, fwd: -0.9, tall: 0.9, lean: 744, head: 30, ease: in}
+    - {t: 67, od: 6, tall: 1, lean: 720, head: 0}
+  shots:
+    - {t: 17, end: 23, od: 3, pos: [-0.2, 0.9, 0], aim: [-0.5, 0, -0.45], arc: 1.8, ease: linear}
+    - {t: 18, end: 24, od: 3, pos: [0.2, 0.9, 0], aim: [0.35, 0, 0.4], arc: 2.2, ease: linear}
+    - {t: 21, end: 27, od: 3, pos: [0.2, 0.9, 0], aim: [0.55, 0, -0.45], arc: 1.8, ease: linear}
+    - {t: 22, end: 28, od: 3, pos: [-0.2, 0.9, 0], aim: [-0.4, 0, 0.4], arc: 2.2, ease: linear}
+  fx:
+    # 1: ziemia pryska spod skorupy
+    - {model: tytan_pyl, tint: none, at: steps, every: 2, pos: [0, 0.2, 0], face: true, rise: 0.3, scale: [0.35, 0.8], start: 5, life: 8, fade: 6}
+    - {model: tytan_blysk, tint: none, at: target, pos: [0, 0.9, -0.55], face: true, scale: [0.7, 2.0], start: 11, life: 5, fade: 4}
+    - {model: tytan_rysy, tint: none, at: target, pos: [0, 0.05, 0], scale: [0.7, 1.6], start: 11, life: 13, fade: 5}
+    - {model: ground, tint: none, at: target, pos: [0, 0, 0], ring: [6, 0.4, 1.2], hop: 1.1, tumble: 260, scale: 0.18, start: 11, life: 12, fade: 0, rough: 0.6}
+    # 2: gubi żołędzie po drodze
+    - {model: knieja_zoladz, tint: none, od: 2, at: target, pos: [0, 0.5, 0], ring: [4, 0.3, 1.4], hop: 1.2, rise: -0.3, tumble: 320, scale: 0.17, start: 12, life: 14, fade: 0, rough: 0.6}
+    # 3: żołędzie wybuchają drzazgami i liśćmi
+    - {model: tytan_blysk, tint: none, od: 3, at: target, pos: [-0.45, 0.7, -0.55], face: true, scale: [0.5, 2.3], start: 23, life: 6, fade: 5, hit: 1}
+    - {model: tytan_blysk, tint: none, od: 3, at: target, pos: [0.5, 0.7, -0.55], face: true, scale: [0.5, 2.3], start: 27, life: 6, fade: 5, hit: 2}
+    - {model: tytan_pyl, tint: none, od: 3, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [4, 0.4, 0.9], rise: 0.6, scale: [0.4, 0.9], start: 24, life: 9, fade: 7, rough: 0.5, lod: medium, hit: 1, repeat: {times: 2, start: 4, turn: 45, hit: 1}}
+    - {model: knieja_lisc_debu_w, tint: main, od: 3, at: target, pos: [0, 0.4, 0], ring: [6, 0.3, 1.6], hop: 1.5, tumble: 300, scale: [0.26, 0.18], start: 28, life: 13, fade: 5, rough: 0.6, hit: 2}
+    # 4: z dwóch dziur wyskakują małe dęby
+    - {model: knieja_dab, tint: none, od: 4, at: target, pos: [-0.62, 0, -0.45], rot: [30, 0, 0], scale: [0.05, 0.42], ease: back, start: 25, life: 15, fade: 0, hit: 1}
+    - {model: knieja_dab, tint: none, od: 4, at: target, pos: [0.7, 0, -0.3], rot: [70, 0, 0], scale: [0.05, 0.5], ease: back, start: 29, life: 13, fade: 0, hit: 2}
+    # 5: korzenie pradębu wychodzą dookoła i zaciskają się jak palce
+    - {model: knieja_korzen, tint: none, od: 5, at: target, pos: [0, -2.4, 0], ring: [7, 1.15, 1.0], rot: [90, 0, 0], rise: 2.3, scale: 0.95, ease: back, start: 37, life: 5, fade: 0, rough: 0.2, hit: 3}
+    - {model: knieja_korzen, tint: none, od: 5, do: 5, at: target, pos: [0, -0.1, 0], ring: [7, 1.0, 0.82], rot: [90, 0, 0], swing: 20, scale: [0.95, 1.0], ease: out, start: 42, life: 12, fade: 0, rough: 0.2, hit: 3}
+    - {model: knieja_korzen, tint: none, od: 6, at: target, pos: [0, -0.1, 0], ring: [7, 1.0, 0.82], rot: [90, 0, 0], swing: 20, scale: [0.95, 1.0], ease: out, start: 42, life: 20, fade: 0, rough: 0.2, hit: 3}
+    - {model: ground, tint: none, od: 5, at: target, pos: [0, 0, 0], ring: [7, 1.0, 1.4], hop: 0.9, tumble: 200, scale: 0.24, start: 37, life: 10, fade: 0, rough: 0.6, lod: medium, hit: 3}
+    - {model: shock, tint: main, od: 5, at: target, pos: [0, 0.07, 0], scale: [2.4, 0.6], start: 38, life: 7, fade: 3, hit: 3}
+    # 6: dąb rośnie do nieba i przewraca się
+    - {model: knieja_dab, tint: none, od: 6, at: target, pos: [0, 0.9, -1.45], scale: [[0.25, 0.1, 0.25], [1.35, 1.5, 1.35]], ease: back, start: 47, life: 9, fade: 0, hit: 4}
+    - {model: knieja_dab, tint: none, od: 6, at: target, pos: [0, 0.9, -1.45], tumble: -86, scale: [[1.35, 1.5, 1.35], [1.35, 1.5, 1.35]], ease: in, start: 56, life: 6, fade: 0, hit: 4}
+    - {model: knieja_dab, tint: none, od: 6, at: target, pos: [0, 0.9, -1.45], rot: [0, -86, 0], scale: [[1.35, 1.5, 1.35], [1.4, 1.45, 1.4]], start: 62, life: 11, fade: 0, hit: 4}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [0, 0.5, 0], face: true, around: true, ring: [8, 0.9, 2.2], rise: 0.8, scale: [0.8, 1.5], start: 61, life: 11, fade: 9, rough: 0.5, hit: 4}
+    - {model: tytan_fala, tint: none, od: 6, at: target, pos: [0, 0.08, 0], scale: [0.8, 3.4], start: 61, life: 9, fade: 7, hit: 4}
+    - {model: tytan_rysy, tint: none, od: 6, at: target, pos: [0, 0.06, 0], scale: [1.4, 2.6], start: 61, life: 13, fade: 5, hit: 4}
+    - {model: knieja_lisc_debu_w, tint: main, od: 6, at: target, pos: [0, 0.8, 0], ring: [9, 0.6, 2.6], hop: 2.4, tumble: 340, scale: [0.36, 0.26], start: 61, life: 14, fade: 5, rough: 0.6, lod: medium, hit: 4}
+    # to, co leci
+    - {model: knieja_zoladz, tint: none, od: 3, at: path, scale: 0.72, tumble: 400, life: 6}
+  struck:
+    - {model: tytan_blysk, tint: none, at: origin, face: true, scale: [0.5, 1.4], life: 4, fade: 3}
+    - {model: knieja_listek, tint: main, od: 2, at: origin, face: true, ring: [2, 0.2, 0.8], spin: 50, scale: [0.3, 0.16], life: 7, fade: 4, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.pancerz_toczenie, t: 3}
+    - {play: kompan.pancerz_uderzenie, t: 12, at: target}
+    - {play: kompan.liscie, t: 18, od: 3, volume: 0.9, pitch: 0.8}
+    - {play: terron.trafienie, t: 24, od: 3, at: target, volume: 0.8, pitch: 1.4}
+    - {play: terron.trafienie, t: 28, od: 3, at: target, volume: 0.8, pitch: 1.25}
+    - {play: eternum.korzen, t: 40, od: 5, at: target}
+    - {play: kompan.pnacza, t: 48, od: 6, at: target, pitch: 0.6}
+    - {play: kompan.drzewo_pada, t: 56, od: 6, at: target}
+    - {play: terron.uderzenie, t: 62, od: 6, at: target}
+  basic:
+    - {model: knieja_zoladz, tint: none, at: path, scale: 0.34, tumble: 300, life: 4}
+    - {model: tytan_blysk, tint: none, at: origin, face: true, scale: [0.2, 0.7], life: 4, fade: 3}
+22: # Pająk Dzikiej Kniei
+  # Ciekawski skakun: nie umie usiedzieć na ziemi, a nić ciągnie za sobą wszędzie.
+  name: Skok na Nici
+  look: {1: skacze łukiem i ląduje wrogowi na głowie, 3: strzela nicią i przeskakuje po niej na następnego, 5: szarpie nici i podrywa wrogów mchową siecią, 6: "zawija ich w kokon z mchu, który pęka zielonym pyłkiem"}
+  color: 0x9CD648
+  second: 0xE6F2B4
+  radius: 1.6
+  hits: [{t: 12, weight: 3}, {t: 23, weight: 3, od: 3, next: true}, {t: 38, weight: 4, od: 5}, {t: 58, weight: 6, od: 6}]
+  end: {1: 25, 3: 36, 5: 54, 6: 74}
+  pivot: 0.35
+  body:
+    # przysiad, wysoki łuk i lądowanie na głowie wroga
+    - {t: 4, tall: 0.6, fwd: -0.2, lean: -6, head: -10, way: 0, up: 0, legs: 0}
+    - {t: 8, way: 0.6, up: 2.5, tall: 1.2, lean: -26, legs: 50, ease: out}
+    - {t: 12, way: 1, fwd: 0.6, up: 1.35, tall: 0.62, lean: 24, legs: -10, yaw: 0, ease: in}
+    - {t: 15, do: 2, up: 2.3, fwd: -0.5, tall: 1.16, lean: -14, legs: 30, yaw: 180, ease: out}
+    - {t: 19, do: 2, up: 0, fwd: -1.1, tall: 0.7, lean: 0, legs: 0, yaw: 360, ease: in}
+    - {t: 21, do: 2, tall: 1}
+    # 3: z odbicia strzela nicią i zaraz po niej przelatuje dalej
+    - {t: 15, od: 3, up: 2.3, fwd: -0.5, lean: 10, yaw: 0, tall: 1.1, legs: 20}
+    - {t: 19, od: 3, up: 2.6, fwd: 0, lean: 14, yaw: 0, tall: 1.2, legs: 60}
+    - {t: 23, od: 3, up: 1.2, fwd: 0.6, tall: 0.6, lean: 26, legs: -10, yaw: 0, ease: in}
+    - {t: 28, od: 3, up: 0, fwd: -1.0, tall: 0.7, lean: 0, legs: 0, yaw: 0}
+    - {t: 30, od: 3, tall: 1}
+    # 5: wyskakuje nad sieć i szarpie wszystkie nici naraz
+    - {t: 32, od: 5, tall: 0.6, fwd: -0.4, lean: -8, head: -14, up: 0, shake: 0, yaw: 0, legs: 0}
+    - {t: 36, od: 5, up: 3.1, fwd: 0.5, tall: 1.16, lean: 8, head: 0, shake: 0, yaw: 0, ease: out}
+    - {t: 38, od: 5, up: 3.7, tall: 1.24, lean: -28, shake: 0.4, yaw: 0}
+    - {t: 42, od: 5, up: 3.3, tall: 1, lean: 0, shake: 0, yaw: 360}
+    - {t: 48, od: 5, do: 5, up: 0, fwd: -1.0, ease: in}
+    # 6: krąży nad kokonem, siada na nim i odskakuje, kiedy pęka
+    - {t: 46, od: 6, up: 3.4, yaw: 720}
+    - {t: 51, od: 6, up: 3.1, yaw: 1080, tall: 0.86, shake: 0, lean: 0}
+    - {t: 55, od: 6, up: 3.0, tall: 0.62, shake: 0.4, lean: 10, legs: 0}
+    - {t: 59, od: 6, up: 4.0, fwd: -0.9, tall: 1.2, shake: 0, lean: -30, legs: 60, ease: out}
+    - {t: 65, od: 6, up: 0, fwd: -1.4, tall: 0.66, lean: 0, legs: 0, ease: in}
+    - {t: 67, od: 6, tall: 1}
+  shots:
+    - {t: 15, end: 19, od: 3, pos: [0, 0.4, 0.6]}
+    - {t: 19, end: 24, od: 3, from: target}
+    - {t: 32, end: 41, od: 5, from: target, pos: [-0.9, 0.3, 0.3], aim: [-0.75, 2.0, 0.3]}
+    - {t: 32, end: 41, od: 5, from: target, pos: [0.9, 0.3, 0.3], aim: [0.75, 2.0, 0.3]}
+    - {t: 32, end: 41, od: 5, from: target, pos: [0, 0.3, -0.95], aim: [0, 2.0, -0.8]}
+  fx:
+    # 1: ląduje w kłębku mchu
+    - {model: wspolne_cios, tint: second, at: target, pos: [0, 1.7, -0.5], face: true, scale: [0.5, 1.6], start: 11, life: 6, fade: 5}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.9], start: 11, life: 8, fade: 6}
+    - {model: knieja_listek_w, tint: main, at: target, pos: [0, 1.6, 0], ring: [6, 0.2, 1.3], hop: 0.7, rise: -1.2, tumble: 240, scale: [0.22, 0.16], start: 12, life: 13, fade: 5, rough: 0.5}
+    # 2: krople rosy na nici, która znaczy jego skok
+    - {model: wspolne_kula, tint: second, od: 2, at: trail, every: 1, pos: [0, 0.4, 0], face: true, scale: [0.3, 0.16], start: 4, life: 11, fade: 5}
+    # 3: drugi cios spada na następnego
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [0, 1.6, -0.5], face: true, scale: [0.6, 1.9], start: 22, life: 6, fade: 5, hit: 1}
+    - {model: ring, tint: main, od: 3, at: target, pos: [0, 0.08, 0], scale: [0.4, 2.1], start: 22, life: 8, fade: 6, hit: 1}
+    # 4: przy każdym lądowaniu pryska pyłek
+    - {model: knieja_pylek, tint: none, od: 4, at: target, pos: [0, 0.9, -0.45], face: true, scale: [0.4, 1.4], start: 12, life: 8, fade: 6, hit: 0}
+    - {model: knieja_pylek, tint: none, od: 4, at: target, pos: [0, 0.9, -0.45], face: true, scale: [0.4, 1.5], start: 23, life: 8, fade: 6, hit: 1}
+    # 5: sieć rozkłada się na ziemi i leci w górę
+    - {model: knieja_siec_mchu, tint: none, od: 5, at: target, pos: [0, 0.08, 0], scale: [0.2, 2.3], ease: back, start: 28, life: 8, fade: 0, hit: 2}
+    - {model: knieja_siec_mchu, tint: none, od: 5, at: target, pos: [0, 0.08, 0], rise: 1.2, scale: [2.3, 1.7], ease: back, start: 36, life: 9, fade: 3, hit: 2}
+    - {model: knieja_siec_mchu_p, tint: none, od: 5, at: target, pos: [0, 0, -0.6], face: upright, rise: 0.5, scale: [[2.0, 0.15, 1], [1.65, 1.5, 1]], ease: back, start: 36, life: 10, fade: 3, hit: 2}
+    - {model: ring, tint: main, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.6, 2.5], start: 37, life: 9, fade: 7, hit: 2}
+    - {model: ground, tint: none, od: 5, at: target, pos: [0, 0, 0], ring: [6, 0.6, 1.1], hop: 2.0, tumble: 220, scale: 0.2, start: 37, life: 13, fade: 0, rough: 0.6, lod: medium, hit: 2}
+    # 6: nić owija ich od dołu do góry, kokon rośnie, drży i pęka
+    - {model: ring, tint: main, od: 6, at: target, pos: [0, 0.4, 0], rot: [0, 8, 6], scale: [[1.8, 6, 1.8], [0.9, 6, 0.9]], start: 42, life: 7, fade: 2, hit: 3, repeat: {times: 5, step: [0, 0.55, 0], start: 1, turn: 70}}
+    - {model: knieja_kokon, tint: none, od: 6, at: target, pos: [0, 2.0, -0.7], face: upright, scale: [[0.5, 0.2, 1], [1.35, 1.2, 1]], ease: back, start: 46, life: 7, fade: 0, hit: 3}
+    - {model: knieja_kokon, tint: none, od: 6, at: target, pos: [0, 2.0, -0.7], face: upright, flap: [6, 4], scale: [[1.35, 1.2, 1], [1.6, 1.3, 1]], start: 53, life: 5, fade: 0, hit: 3}
+    - {model: knieja_pylek, tint: none, od: 6, at: target, pos: [0, 1.8, -0.5], face: true, scale: [0.9, 3.2], start: 57, life: 12, fade: 9, hit: 3}
+    - {model: knieja_pylek, tint: none, od: 6, at: target, pos: [0, 0.9, 0], face: true, around: true, ring: [7, 0.5, 2.1], rise: 0.5, scale: [0.6, 1.3], start: 58, life: 13, fade: 9, rough: 0.5, hit: 3}
+    - {model: shock, tint: second, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.6, 3.6], start: 57, life: 9, fade: 7, hit: 3}
+    - {model: knieja_listek_w, tint: main, od: 6, at: target, pos: [0, 1.8, 0], ring: [9, 0.4, 2.6], hop: 1.6, rise: -1.6, tumble: 320, scale: [0.4, 0.26], start: 57, life: 15, fade: 5, rough: 0.6, lod: medium, hit: 3}
+    - {particle: SPORE_BLOSSOM_AIR, od: 6, at: target, pos: [0, 2, 0], count: 10, spread: 1.2, start: 60, hit: 3}
+    # nici
+    - {model: knieja_nic, tint: none, od: 3, at: cord, sized: false, ring: [5, 0], scale: [0.9, 0.9, 1], life: 9}
+  struck:
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.4, 1.2], life: 4, fade: 3}
+    - {model: knieja_listek, tint: main, od: 2, at: origin, face: true, ring: [2, 0.2, 0.8], spin: 50, scale: [0.28, 0.16], life: 7, fade: 4, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.pajak_syk, t: 1, volume: 0.6, pitch: 1.4}
+    - {play: kompan.skok, t: 5, volume: 0.8, pitch: 1.2}
+    - {play: kompan.sluz_plask, t: 12, at: target, volume: 0.8, pitch: 1.4}
+    - {play: kompan.siec, t: 16, od: 3}
+    - {play: kompan.sluz_plask, t: 23, od: 3, at: target, volume: 0.8, pitch: 1.3}
+    - {play: kompan.siec, t: 30, od: 5, at: target, pitch: 0.8}
+    - {play: kompan.pnacza, t: 38, od: 5, at: target, pitch: 1.2}
+    - {play: kompan.siec, t: 45, od: 6, at: target, pitch: 0.65}
+    - {play: kompan.zarodniki_puf, t: 58, od: 6, at: target, pitch: 0.7}
+  basic:
+    - {model: wspolne_kropla, tint: main, at: path, scale: 0.3, life: 4}
+    - {model: wspolne_kula, tint: second, at: wake, every: 1, face: true, scale: [0.12, 0.05], life: 5, fade: 3, lod: medium}
+    - {model: knieja_pylek, tint: none, at: origin, face: true, scale: [0.2, 0.6], life: 5, fade: 4}
+23: # Nietoperz Dzikiej Kniei
+  # Płochliwy, najlepiej czuje się głową w dół. Najpierw piszczy z daleka, a śmielej robi się dopiero z czasem.
+  name: Bluszczowa Kołysanka
+  look: {1: "piszczy tak mocno, że pisk widać jak falę", 3: wkręca się korkociągiem i zostawia spiralę bluszczu, 5: zawisa głową w dół i spuszcza na wrogów pnącza, 6: "zrzuca klatkę z bluszczu, a z niej wylatuje chmara nietoperzy"}
+  color: 0x5FC08A
+  second: 0xD8F5C6
+  radius: 2.0
+  hits: [{t: 13, weight: 3}, {t: 25, weight: 3, od: 3}, {t: 42, weight: 4, od: 5}, {t: 58, weight: 6, od: 6}]
+  end: {1: 25, 3: 37, 5: 56, 6: 74}
+  body:
+    # nabiera powietrza, aż robi się okrągły, i piszczy całym sobą
+    - {t: 3, way: 0.2, up: 0.5, wings: 24, flap: 1, lean: -12, tall: 1, size: 1, head: 0}
+    - {t: 7, way: 0.35, up: 0.8, fwd: -0.4, lean: -28, head: -20, wings: 52, flap: 0.3, tall: 1.14, size: 1.12, shake: 0}
+    - {t: 9, fwd: 0.3, lean: 20, head: 20, wings: -24, tall: 0.84, size: 1, shake: 0.7, ease: in}
+    - {t: 13, fwd: 0.1, lean: 14, wings: 10, shake: 0.7}
+    - {t: 16, up: 0.7, lean: 0, head: 0, tall: 1, shake: 0, flap: 1, roll: 0}
+    # 3: składa skrzydła i wkręca się we wroga
+    - {t: 19, od: 3, way: 0.45, up: 1.5, fwd: -0.5, roll: -60, lean: -14, wings: 40, flap: 0.2}
+    - {t: 25, od: 3, way: 1, up: 0.4, fwd: 0.2, roll: 1080, lean: 16, wings: -40, flap: 0, ease: in}
+    - {t: 29, od: 3, up: 1.6, fwd: 0.9, roll: 1080, lean: -14, wings: 40, flap: 0.8, ease: out}
+    # 5: wiesza się głową w dół nad wrogiem, owija skrzydłami i kołysze
+    - {t: 34, od: 5, way: 1, fwd: 0.6, up: 2.9, roll: 1260, lean: 0, wings: -50, flap: 0, tall: 1.1}
+    - {t: 38, od: 5, roll: 1274, wings: -70}
+    - {t: 42, od: 5, roll: 1246, wings: -70}
+    - {t: 46, od: 5, roll: 1260, up: 2.9, wings: 20, flap: 0}
+    # 6: siada na klatce, a kiedy pęka, ucieka w górę razem z chmarą
+    - {t: 49, od: 6, up: 3.7, roll: 1440, wings: 50, flap: 0.8, tall: 1}
+    - {t: 53, od: 6, up: 2.8, wings: -20, flap: 0, tall: 0.8, shake: 0, ease: in}
+    - {t: 56, od: 6, up: 2.8, tall: 0.7, shake: 0.6, wings: -20, flap: 0}
+    - {t: 60, od: 6, up: 4.2, tall: 1.16, wings: 64, shake: 0, flap: 1, yaw: 0, fwd: 0.6, ease: out}
+    - {t: 65, od: 6, up: 1.6, fwd: -0.6, yaw: 360, tall: 1}
+  shots:
+    - {t: 8, end: 12, pos: [0, 0.6, 0.6]}
+    - {t: 10, end: 14, pos: [0, 0.6, 0.6]}
+    - {t: 19, end: 25, od: 3, pos: [0, 0.5, 0], swirl: [0.9, 2], ease: linear}
+    - {t: 19, end: 25, od: 4, pos: [0, 0.5, 0], swirl: [0.9, -2], ease: linear}
+  fx:
+    # 1: kręgi pisku lecą i rozbijają się na wrogu
+    - {model: knieja_pisk, tint: none, at: target, pos: [0, 1.1, -0.5], face: true, scale: [0.5, 1.7], start: 12, life: 7, fade: 5}
+    - {model: wspolne_cios, tint: second, at: target, pos: [0, 1.1, -0.55], face: true, scale: [0.3, 1.1], start: 12, life: 5, fade: 4}
+    # 2: pisk strąca liście bluszczu
+    - {model: knieja_bluszcz_w, tint: none, od: 2, at: target, pos: [0, 1.0, 0], ring: [6, 0.2, 1.2], hop: 0.9, rise: -0.6, tumble: 240, scale: [0.24, 0.17], start: 13, life: 13, fade: 5, rough: 0.5}
+    # 3: wbija się i rozrzuca liście
+    - {model: vortex, tint: main, od: 3, at: target, pos: [0, 0.08, 0], scale: [0.4, 2.0], spin: 160, start: 24, life: 10, fade: 6, hit: 1}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [0, 1.2, -0.55], face: true, scale: [0.5, 1.7], start: 24, life: 6, fade: 5, hit: 1}
+    - {model: knieja_bluszcz_w, tint: none, od: 3, at: target, pos: [0, 0.9, 0], ring: [6, 0.3, 1.6], hop: 1.2, tumble: 300, scale: [0.28, 0.2], start: 25, life: 13, fade: 5, rough: 0.5, lod: medium, hit: 1}
+    # 5: pnącza opadają, kołyszą się i zaciskają, a on nuci
+    - {model: knieja_pnacze_b, tint: none, od: 5, at: target, pos: [0, 4.7, 0], face: upright, around: true, ring: [6, 0.75, 0.75], scale: [[1.2, 0.05, 1], [1.4, 1.95, 1]], ease: out, start: 34, life: 7, fade: 0, rough: 0.2, hit: 2}
+    - {model: knieja_pnacze_b, tint: none, od: 5, at: target, pos: [0, 4.7, 0], face: upright, around: true, ring: [6, 0.75, 0.3], flap: [5, 6], scale: [[1.4, 1.95, 1], [1.5, 1.8, 1]], ease: back, start: 41, life: 11, fade: 4, rough: 0.2, hit: 2}
+    - {model: wspolne_nuta, tint: second, od: 5, at: target, pos: [0, 3.6, -0.6], face: true, ring: [3, 0.5, 1.1], rise: -0.8, scale: [0.3, 0.42], start: 35, life: 11, fade: 4, rough: 0.6, hit: 2}
+    - {model: ring, tint: main, od: 5, at: target, pos: [0, 0.1, 0], scale: [2.4, 0.7], start: 39, life: 8, fade: 4, hit: 2}
+    # 6: klatka spada, drży i pęka, a z niej ucieka cała chmara
+    - {model: knieja_klatka, tint: none, od: 6, at: target, pos: [0, 3.8, -0.6], face: upright, rise: -3.8, scale: [1.5, 1.6], ease: in, start: 48, life: 5, fade: 0, hit: 3}
+    - {model: knieja_klatka, tint: none, od: 6, at: target, pos: [0, 0, -0.6], face: upright, flap: [3, 4], scale: [[1.8, 1.4, 1], [1.62, 1.62, 1]], ease: back, start: 53, life: 5, fade: 0, hit: 3}
+    - {model: knieja_klatka, tint: none, od: 6, at: target, pos: [0, 0, -0.6], face: upright, scale: [[1.62, 1.62, 1], [2.5, 1.9, 1]], start: 58, life: 5, fade: 5, hit: 3}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [6, 0.8, 1.3], rise: 0.3, scale: [0.5, 0.9], start: 52, life: 8, fade: 7, rough: 0.5, lod: medium, hit: 3}
+    - {model: knieja_nietoperzyk, tint: none, od: 6, at: target, pos: [0, 1.2, 0], face: true, around: true, ring: [8, 0.3, 1.4], rise: 1.9, spin: -70, scale: [0.42, 0.62], start: 57, life: 15, fade: 4, rough: 0.6, hit: 3}
+    - {model: knieja_nietoperzyk, tint: none, od: 6, at: target, pos: [0, 0.7, 0], face: true, around: true, ring: [6, 0.3, 2.0], rise: 0.8, spin: 90, scale: [0.4, 0.5], start: 59, life: 14, fade: 4, rough: 0.6, lod: medium, hit: 3}
+    - {model: shock, tint: second, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.6, 3.4], start: 57, life: 9, fade: 7, hit: 3}
+    # to, co leci
+    - {model: knieja_pisk, tint: none, at: path, nth: 1, face: true, scale: [0.4, 1.9], life: 4, fade: 0}
+    - {model: knieja_pisk, tint: none, at: path, nth: 2, face: true, scale: [0.4, 1.9], life: 4, fade: 0}
+    - {model: knieja_bluszcz_w, tint: none, od: 3, at: wake, nth: 3, every: 1, rot: [40, 20, 30], tumble: 90, scale: [0.8, 0.5], life: 12, fade: 5}
+    - {model: knieja_bluszcz_w, tint: none, od: 4, at: wake, nth: 4, every: 1, rot: [-40, 20, -30], tumble: 90, scale: [0.8, 0.5], life: 12, fade: 5, lod: medium}
+  struck:
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.4, 1.2], life: 4, fade: 3}
+    - {model: knieja_bluszcz, tint: none, od: 2, at: origin, face: true, ring: [2, 0.2, 0.8], spin: 40, scale: [0.28, 0.18], life: 7, fade: 4, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.skrzydla_male, t: 1, volume: 0.6, pitch: 1.2}
+    - {play: kompan.nietoperz_pisk, t: 9}
+    - {play: kompan.krysztal_dzwiek, t: 13, at: target, volume: 0.6, pitch: 1.4}
+    - {play: kompan.swist, t: 20, od: 3, volume: 0.8, pitch: 1.4}
+    - {play: kompan.liscie, t: 25, od: 3, at: target, pitch: 1.2}
+    - {play: kompan.pnacza, t: 35, od: 5, at: target}
+    - {play: kompan.pnacza, t: 42, od: 5, at: target, pitch: 0.75}
+    - {play: kompan.drewno_trzask, t: 53, od: 6, at: target, volume: 0.8, pitch: 0.9}
+    - {play: kompan.skrzydla_male, t: 58, od: 6, at: target}
+    - {play: kompan.nietoperz_pisk, t: 60, od: 6, at: target, volume: 0.8, pitch: 1.4}
+  basic:
+    - {model: ring, tint: main, at: path, face: true, scale: [0.2, 0.6], life: 4}
+    - {model: knieja_bluszcz, tint: none, at: origin, face: true, ring: [3, 0.1, 0.5], spin: 40, scale: [0.2, 0.1], life: 6, fade: 4, rough: 0.5}
+    - {model: wspolne_cios, tint: second, at: origin, face: true, scale: [0.2, 0.6], life: 4, fade: 3}
+24: # Golem Dzikiej Kniei
+  # Gburowaty dziadek lasu. Długo znosi hałas, ale jak wstanie, wstaje cały las.
+  name: Gniew Lasu
+  look: {1: zamiata wrogów ręką jak konarem, 3: wyrywa z ziemi pień i ciska nim we wrogów, 5: "tupie, a do wrogów biegnie szereg korzeni", 6: "woła drzewa, które zwierają korony jak pięść"}
+  color: 0xA6D156
+  second: 0xD9B27A
+  radius: 3.4
+  hits: [{t: 14, weight: 3}, {t: 29, weight: 3, od: 3}, {t: 43, weight: 4, od: 5}, {t: 62, weight: 7, od: 6}]
+  end: {1: 31, 3: 42, 5: 56, 6: 76}
+  pivot: 0.13
+  body:
+    # bierze ciężki zamach i zmiata wszystko sprzed siebie
+    - {t: 5, way: 0.45, yaw: 40, arm: 70, open: 50, lean: -6, tall: 1}
+    - {t: 10, way: 0.95, yaw: 72, arm: 88, open: 70, lean: -10, fwd: -0.2, tall: 1.06}
+    - {t: 14, way: 1, yaw: -50, arm: 92, open: 10, lean: 16, fwd: 0, tall: 0.94, ease: in}
+    - {t: 18, yaw: -72, arm: 70, lean: 10, arm2: 0, shake: 0, way: 1}
+    # 3: cofa się, szarpie pień i ciska nim znad głowy
+    - {t: 21, od: 3, way: 0.7, fwd: -0.4, yaw: 0, arm: 40, arm2: 40, open: 0, lean: 34, tall: 0.86, shake: 0}
+    - {t: 23, od: 3, arm: 34, arm2: 34, lean: 36, shake: 0.6}
+    - {t: 26, od: 3, arm: 178, arm2: 178, lean: -20, tall: 1.12, shake: 0, ease: out}
+    - {t: 28, od: 3, arm: 56, arm2: 56, lean: 28, tall: 0.92, fwd: 0.1, ease: in}
+    - {t: 32, od: 3, arm: 20, arm2: 20, lean: 0, tall: 1, fwd: 0, legs: 0, up: 0, open: 0, way: 0.7}
+    # 5: podnosi nogę i tupie z całej siły
+    - {t: 35, od: 5, way: 0.45, up: 0.5, legs: 34, lean: -14, tall: 1.1, arms: 40, open: 40}
+    - {t: 37, od: 5, up: 0, legs: 0, lean: 20, tall: 0.8, arms: 10, open: 10, shake: 0, ease: in}
+    - {t: 43, od: 5, lean: 14, tall: 0.86, shake: 0.4}
+    - {t: 46, od: 5, lean: 0, tall: 1, shake: 0, arms: 0, open: 0}
+    # 6: unosi las obiema rękami i zaciska pięści
+    - {t: 50, od: 6, arms: 60, open: 60, lean: -8, tall: 1, shake: 0}
+    - {t: 57, od: 6, arms: 150, open: 60, lean: -18, tall: 1.12, up: 0.1, shake: 0.2}
+    - {t: 62, od: 6, arms: 74, open: 0, lean: 24, tall: 0.82, up: 0, shake: 0, ease: in}
+    - {t: 66, od: 6, arms: 74, lean: 22, tall: 0.84, shake: 0.5}
+    - {t: 69, od: 6, arms: 10, lean: 0, tall: 1, shake: 0}
+  shots:
+    - {t: 26, end: 29, od: 3, pos: [0, 1.15, 0.3], arc: 0.3}
+  fx:
+    # 1: konar zatacza łuk nad ziemią
+    - {model: knieja_konar, tint: none, at: target, pos: [0, 0.75, -0.72], rot: [0, -90, -72], swing: 156, scale: [0.6, 0.74], ease: linear, start: 9, life: 9, fade: 0}
+    - {model: wspolne_ciecie, tint: main, at: target, pos: [0, 0.7, -0.35], scale: [0.7, 1.15], spin: -60, start: 12, life: 6, fade: 5}
+    - {model: knieja_listek_w, tint: main, at: target, pos: [0, 0.9, 0], ring: [7, 0.2, 0.9], hop: 0.9, tumble: 280, scale: [0.13, 0.09], start: 13, life: 13, fade: 5, rough: 0.6}
+    # 2: ziemia zerwana konarem
+    - {model: ground, tint: none, od: 2, at: target, pos: [0, 0.1, 0], ring: [5, 0.3, 1.0], hop: 1.0, tumble: 260, scale: 0.09, start: 13, life: 12, fade: 0, rough: 0.6}
+    - {model: tytan_pyl, tint: none, od: 2, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [5, 0.3, 0.8], rise: 0.4, scale: [0.2, 0.42], start: 13, life: 9, fade: 8, rough: 0.5, lod: medium}
+    # 3: pień wychodzi z ziemi, leci i roztrzaskuje się
+    - {model: knieja_pien, tint: none, od: 3, at: self, pos: [0, 0.1, 0.62], rise: 1.15, scale: 0.6, ease: heave, start: 21, life: 6, fade: 0}
+    - {model: ground, tint: none, od: 3, at: self, pos: [0, 0, 0.62], ring: [5, 0.2, 0.7], hop: 0.7, tumble: 240, scale: 0.18, start: 23, life: 11, fade: 0, rough: 0.6}
+    - {model: tytan_blysk, tint: none, od: 3, at: target, pos: [0, 1.2, -0.3], face: true, scale: [0.3, 1.1], start: 28, life: 6, fade: 5, hit: 1}
+    - {model: tytan_pyl, tint: none, od: 3, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [6, 0.2, 0.8], rise: 0.6, scale: [0.25, 0.5], start: 28, life: 10, fade: 8, rough: 0.5, hit: 1}
+    # 4: pień odbija się i przetacza dalej
+    - {model: knieja_pien, tint: none, od: 4, at: target, pos: [0, 0.8, 0], rot: [0, 90, 0], travel: 0.95, hop: 1.3, rise: -0.3, tumble: -430, scale: 0.4, ease: linear, start: 29, life: 11, fade: 0, hit: 1}
+    - {model: tytan_rysy, tint: none, od: 4, at: target, pos: [0, 0.06, 0], scale: [0.4, 1.0], start: 28, life: 13, fade: 5, hit: 1}
+    # 5: korzenie wychodzą jeden po drugim, każdy większy
+    - {model: knieja_kolec_k, tint: none, od: 5, at: target, pos: [0, -0.1, -1.2], rot: [-90, 0, 0], scale: [[0.22, 0.02, 0.22], [0.26, 0.26, 0.26]], ease: heave, start: 37, life: 13, fade: 0, hit: 2, repeat: {times: 5, step: [0, 0, 0.27], start: 1, scale: 1.14}}
+    - {model: knieja_kolec_k, tint: none, od: 5, at: target, pos: [0, -0.1, 0.1], ring: [5, 0.32], rot: [90, 0, 0], scale: [[0.3, 0.02, 0.3], [0.42, 0.52, 0.42]], ease: heave, start: 42, life: 14, fade: 0, rough: 0.4, hit: 2}
+    - {model: ground, tint: none, od: 5, at: target, pos: [0, 0, 0], ring: [7, 0.3, 0.9], hop: 1.6, tumble: 280, scale: 0.12, start: 42, life: 13, fade: 0, rough: 0.6, lod: medium, hit: 2}
+    - {model: tytan_fala, tint: none, od: 5, at: target, pos: [0, 0.08, 0], scale: [0.3, 1.25], start: 42, life: 9, fade: 7, hit: 2}
+    # 6: las wstaje dookoła wrogów i zwiera się jak pięść
+    - {model: knieja_drzewo_p, tint: none, od: 6, at: target, pos: [0, -0.1, 0], ring: [6, 0.74, 0.74], rot: [90, 0, 0], swing: -24, scale: [[0.2, 0.02, 0.2], [0.62, 0.7, 0.62]], ease: back, start: 47, life: 10, fade: 0, rough: 0.15, hit: 3}
+    - {model: knieja_drzewo_p, tint: none, od: 6, at: target, pos: [0, -0.1, 0], ring: [6, 0.74, 0.62], rot: [90, 0, -24], swing: 48, scale: [[0.62, 0.7, 0.62], [0.62, 0.66, 0.62]], ease: in, start: 57, life: 5, fade: 0, rough: 0.15, hit: 3}
+    - {model: knieja_drzewo_p, tint: none, od: 6, at: target, pos: [0, -0.1, 0], ring: [6, 0.62, 0.58], rot: [90, 0, 24], scale: [[0.62, 0.66, 0.62], [0.64, 0.62, 0.64]], ease: back, start: 62, life: 11, fade: 0, rough: 0.15, hit: 3}
+    - {model: tytan_fala, tint: none, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.4, 1.7], start: 61, life: 9, fade: 7, hit: 3}
+    - {model: tytan_pyl, tint: none, od: 6, at: target, pos: [0, 0.5, 0], face: true, around: true, ring: [8, 0.6, 1.2], rise: 0.8, scale: [0.4, 0.8], start: 61, life: 11, fade: 9, rough: 0.5, lod: medium, hit: 3}
+    - {model: knieja_listek_w, tint: main, od: 6, at: target, pos: [0, 3.2, 0], ring: [9, 0.2, 1.3], hop: 1.2, rise: -2.8, tumble: 320, scale: [0.2, 0.14], start: 61, life: 15, fade: 5, rough: 0.6, hit: 3}
+    # to, co leci
+    - {model: knieja_pien, tint: none, od: 3, at: path, rot: [0, -60, 0], scale: 0.72, tumble: -200, life: 3}
+  struck:
+    - {model: tytan_blysk, tint: none, at: origin, face: true, scale: [0.5, 1.5], life: 4, fade: 3}
+    - {model: knieja_listek, tint: main, od: 2, at: origin, face: true, ring: [2, 0.3, 0.9], spin: 50, scale: [0.32, 0.18], life: 7, fade: 4, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.golem_ryk, t: 2, volume: 0.8}
+    - {play: terron.zamiatanie, t: 13, at: target, volume: 0.9}
+    - {play: terron.wyrwanie, t: 23, od: 3, volume: 0.9}
+    - {play: kompan.drewno_trzask, t: 29, od: 3, at: target}
+    - {play: kompan.golem_krok, t: 37, od: 5}
+    - {play: eternum.korzen, t: 42, od: 5, at: target, pitch: 0.8}
+    - {play: kompan.golem_ryk, t: 49, od: 6, pitch: 0.7}
+    - {play: kompan.pnacza, t: 57, od: 6, at: target, volume: 0.8, pitch: 0.6}
+    - {play: terron.trzesienie_final, t: 62, od: 6, at: target}
+  basic:
+    - {model: knieja_zoladz, tint: none, at: path, scale: 0.3, tumble: 300, life: 4}
+    - {model: knieja_listek_w, tint: main, at: wake, every: 2, rot: [0, 0, 40], scale: [0.2, 0.1], life: 5, fade: 3, lod: medium}
+    - {model: tytan_blysk, tint: none, at: origin, face: true, scale: [0.2, 0.8], life: 4, fade: 3}
+25: # Ronin Dzikiej Kniei
+  # Opanowany i małomówny: jedno słowo, jedno cięcie. Zanim ktoś je zauważy, miecz jest już w pochwie.
+  name: Ostatni Liść
+  look: {1: przebiega przez wroga jednym cięciem, 3: wraca drugim cięciem na krzyż, 5: "chowa miecz, a gdy liść klonu dotknie ziemi, pada cios", 6: "budzi burzę klonowych liści, w której każdy liść to cięcie"}
+  color: 0xF2643A
+  second: 0xFFD08A
+  radius: 1.9
+  hits: [{t: 12, weight: 3}, {t: 21, weight: 3, od: 3}, {t: 43, weight: 5, od: 5}, {t: 52, weight: 1, od: 6}, {t: 55, weight: 1, od: 6}, {t: 58, weight: 1, od: 6}, {t: 64, weight: 6, od: 6}]
+  end: {1: 28, 3: 36, 5: 56, 6: 76}
+  pivot: 0.13
+  body:
+    # pochyla się z ręką na mieczu i w jednym oddechu jest już za wrogiem
+    - {t: 4, way: 0.1, fwd: -0.3, arm: -34, arm2: 30, yaw: 34, lean: 14, tall: 0.86, shake: 0}
+    - {t: 8, way: 0.1, fwd: -0.4, arm: -38, yaw: 40, lean: 20, tall: 0.82, shake: 0.2, arm2: 30, run: 0}
+    - {t: 12, way: 1, fwd: 1.6, arm: 96, arm2: -20, yaw: -46, lean: 22, tall: 0.92, shake: 0, run: 1, ease: in}
+    - {t: 16, fwd: 2.2, arm: 84, yaw: -58, lean: 8, run: 0, ease: out}
+    # 3: odwraca się na pięcie i wraca tą samą drogą
+    - {t: 18, od: 3, fwd: 2.3, yaw: -190, arm: 152, lean: -6}
+    - {t: 21, od: 3, fwd: -0.9, yaw: -166, arm: 12, lean: 20, run: 1, ease: in}
+    - {t: 25, od: 3, fwd: -1.3, yaw: -180, arm: 44, arm2: 0, lean: 4, tall: 1, run: 0}
+    # 5: stoi plecami do wroga i powoli chowa miecz
+    - {t: 29, od: 5, arm: 84, arm2: 30, lean: -4}
+    - {t: 35, od: 5, arm: 56, arm2: 46, lean: 0}
+    - {t: 41, od: 5, arm: -14, arm2: 34, lean: 4}
+    - {t: 43, od: 5, arm: -30, arm2: 24, lean: 12, tall: 0.94, ease: in}
+    - {t: 47, od: 5, arm: -30, lean: 4, tall: 1, side: 0, fwd: -1.3, yaw: -180, arm2: 24}
+    # 6: znika w burzy: z lewej, z prawej, z góry, i klęka tyłem do tego, co zostało
+    - {t: 50, od: 6, side: -1.3, fwd: -0.2, yaw: -330, arm: 150, arm2: -20, lean: 14}
+    - {t: 52, od: 6, side: 1.4, fwd: 0.2, yaw: -400, arm: 10, lean: 20, up: 0, ease: in}
+    - {t: 55, od: 6, side: -1.4, fwd: 0.6, yaw: -320, arm: 150, lean: 16, up: 0, ease: in}
+    - {t: 58, od: 6, side: 0.4, fwd: 0.4, up: 1.7, yaw: -560, arm: 20, lean: -10, arm2: -20, tall: 1, ease: in}
+    - {t: 61, od: 6, side: 0, fwd: -1.2, up: 0, yaw: -540, arm: 92, arm2: 20, lean: 12, tall: 0.78, ease: in}
+    - {t: 64, od: 6, arm: -30, arm2: 26, lean: 18, tall: 0.74, ease: in}
+    - {t: 68, od: 6, arm: -30, lean: 8, tall: 0.86}
+  fx:
+    # 1: jedna prosta linia i liście za jego plecami
+    - {model: knieja_ciecie_r, tint: none, at: target, pos: [0, 1.0, -0.55], rot: [0, 0, 26], face: true, scale: [[0.2, 1, 1], [0.86, 1.05, 1]], start: 11, life: 7, fade: 4}
+    - {model: knieja_klon_w, tint: none, at: trail, every: 1, pos: [0, 0.5, 0], rot: [30, 0, 30], rise: -0.4, tumble: 220, scale: [0.34, 0.22], start: 9, life: 12, fade: 5}
+    - {model: ring, tint: second, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.7], start: 11, life: 7, fade: 5}
+    # 2: klonowe liście sypią się z cięcia
+    - {model: knieja_klon_w, tint: none, od: 2, at: target, pos: [0, 1.2, 0], ring: [5, 0.2, 1.1], hop: 0.6, rise: -0.9, tumble: 240, scale: [0.26, 0.2], start: 12, life: 14, fade: 5, rough: 0.5}
+    # 3: drugie cięcie na krzyż, przez chwilę widać oba
+    - {model: knieja_ciecie_r, tint: none, od: 3, at: target, pos: [0, 1.1, -0.55], rot: [0, 0, 34], face: true, scale: [[0.88, 0.9, 1], [0.93, 1, 1]], start: 20, life: 9, fade: 5, hit: 1}
+    - {model: knieja_ciecie_r, tint: none, od: 3, at: target, pos: [0, 1.1, -0.6], rot: [0, 0, -34], face: true, scale: [[0.2, 1.1, 1], [1, 1.15, 1]], start: 20, life: 9, fade: 5, hit: 1}
+    # 4: krzyż pęka
+    - {model: wspolne_cios, tint: second, od: 4, at: target, pos: [0, 1.1, -0.65], face: true, scale: [0.4, 1.9], start: 22, life: 6, fade: 5, hit: 1}
+    - {model: knieja_klon_w, tint: none, od: 4, at: target, pos: [0, 1.0, 0], ring: [7, 0.3, 1.8], hop: 1.1, tumble: 300, scale: [0.3, 0.22], start: 22, life: 14, fade: 5, rough: 0.5, hit: 1}
+    # 5: jeden liść opada bardzo powoli; dotyka ziemi i dopiero wtedy widać cięcie
+    - {model: knieja_klon, tint: none, od: 5, at: target, pos: [-0.25, 4.7, -0.65], face: true, rise: -4.4, flap: [28, 7], scale: 0.56, ease: linear, start: 25, life: 16, fade: 0, hit: 2}
+    - {model: knieja_klon_z, tint: none, od: 5, at: target, pos: [-0.25, 0.08, -0.65], rot: [24, 0, 0], scale: [0.56, 0.6], start: 41, life: 13, fade: 4, hit: 2}
+    - {model: ring, tint: second, od: 5, at: target, pos: [-0.25, 0.06, -0.65], scale: [0.1, 1.2], start: 41, life: 8, fade: 6, hit: 2, repeat: {times: 2, start: 3}}
+    - {model: knieja_ciecie_r, tint: none, od: 5, at: target, pos: [0, 1.25, -0.6], rot: [0, 0, 5], face: true, scale: [[0.13, 1.2, 1], [1.85, 1.6, 1]], start: 42, life: 10, fade: 6, hit: 2}
+    - {model: shock, tint: main, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.5, 2.8], start: 43, life: 9, fade: 7, hit: 2}
+    - {model: knieja_klon_w, tint: none, od: 5, do: 5, at: target, pos: [0, 0.3, 0], ring: [8, 0.6, 2.0], hop: 2.0, tumble: 320, scale: [0.36, 0.26], start: 43, life: 14, fade: 5, rough: 0.6, lod: medium, hit: 2}
+    # 6: burza liści, w niej cienkie cięcia, a na końcu wielki liść z samych cięć
+    - {model: knieja_klon_w, tint: none, od: 6, at: target, pos: [0, 0.3, 0], ring: [9, 1.7, 1.2], rise: 2.6, spin: 640, tumble: 420, scale: 0.4, ease: linear, start: 45, life: 18, fade: 3, rough: 0.6, hit: 4}
+    - {model: knieja_klon_w, tint: none, od: 6, at: target, pos: [0, 2.8, 0], ring: [7, 1.0, 1.7], rise: -2.0, spin: 520, tumble: 420, scale: 0.36, ease: linear, start: 47, life: 16, fade: 3, rough: 0.6, lod: medium, hit: 4}
+    - {model: knieja_ciecie_r, tint: none, od: 6, at: target, pos: [0, 0.9, -0.6], rot: [0, 0, 22], face: true, scale: [[0.2, 1.2, 1], [1.07, 1.33, 1]], start: 51, life: 6, fade: 4, hit: 3}
+    - {model: knieja_ciecie_r, tint: none, od: 6, at: target, pos: [0, 1.6, -0.6], rot: [0, 0, -24], face: true, scale: [[0.2, 1.2, 1], [1.07, 1.33, 1]], start: 54, life: 6, fade: 4, hit: 4}
+    - {model: knieja_ciecie_r, tint: none, od: 6, at: target, pos: [0, 1.3, -0.6], rot: [0, 0, 40], face: true, scale: [[0.2, 1.2, 1], [1.2, 1.33, 1]], start: 57, life: 6, fade: 4, hit: 5}
+    - {model: knieja_klon_ciec, tint: none, od: 6, at: target, pos: [0, 2.0, -0.7], face: true, scale: [[1.0, 0.1, 1], [1.8, 1.8, 1]], ease: back, start: 62, life: 11, fade: 5, hit: 6}
+    - {model: shock, tint: second, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.6, 3.4], start: 63, life: 9, fade: 7, hit: 6}
+    - {model: knieja_klon_w, tint: none, od: 6, at: target, pos: [0, 1.4, 0], ring: [9, 0.4, 2.7], hop: 1.6, rise: -1.2, tumble: 340, scale: [0.42, 0.3], start: 64, life: 12, fade: 5, rough: 0.6, hit: 6}
+  struck:
+    - {model: knieja_ciecie_r, tint: none, at: origin, rot: [0, 0, -24], face: true, scale: [[0.13, 0.67, 1], [0.56, 0.8, 1]], life: 5, fade: 3}
+    - {model: knieja_klon, tint: none, od: 2, at: origin, face: true, ring: [2, 0.2, 0.8], spin: 50, scale: [0.28, 0.18], life: 7, fade: 4, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kazen.doskok, t: 8, volume: 0.7}
+    - {play: kazen.ciecie, t: 12, at: target}
+    - {play: kompan.ciecie, t: 21, od: 3, at: target}
+    - {play: kazen.opada, t: 27, od: 5, at: target, volume: 0.6}
+    - {play: arcanum.zapadka, t: 42, od: 5, volume: 0.9, pitch: 0.8}
+    - {play: kazen.trzask, t: 43, od: 5, at: target}
+    - {play: hanami.burza, t: 47, od: 6, at: target, volume: 0.8}
+    - {play: kompan.ciecie, t: 52, od: 6, at: target, volume: 0.7, pitch: 1.2}
+    - {play: kompan.ciecie, t: 55, od: 6, at: target, volume: 0.7, pitch: 1.35}
+    - {play: kompan.ciecie, t: 58, od: 6, at: target, volume: 0.7, pitch: 1.5}
+    - {play: hanami.ostatnie, t: 64, od: 6, at: target}
+  basic:
+    - {model: knieja_klon_w, tint: none, at: path, rot: [0, 0, 20], scale: 0.36, tumble: 160, life: 4}
+    - {model: knieja_ciecie_r, tint: none, at: origin, rot: [0, 0, 30], face: true, scale: [[0.11, 0.53, 1], [0.37, 0.67, 1]], life: 4, fade: 3}
+26: # Zaklinaczka Dzikiej Kniei
+  # Radosna, rozmawia z kwiatami, a one odpowiadają. Im wyższa konwalia, tym głośniej.
+  name: Szept Konwalii
+  look: {1: dzwoni konwaliami i posyła falę dźwięku, 3: "budzi trzy konwalie, które strzelają dzwonkami po kolei", 5: splata nad wrogami konwaliową dzwonnicę wysoką jak dom, 6: "bije w wielki dzwon trzy razy, za każdym razem mocniej"}
+  color: 0xBFEFA0
+  second: 0xFFFFF0
+  radius: 1.7
+  hits: [{t: 13, weight: 3}, {t: 23, weight: 1, od: 3}, {t: 27, weight: 1, od: 3}, {t: 31, weight: 2, od: 3}, {t: 44, weight: 4, od: 5}, {t: 54, weight: 1, od: 6}, {t: 60, weight: 2, od: 6}, {t: 66, weight: 4, od: 6}]
+  end: {1: 25, 3: 41, 5: 56, 6: 76}
+  pivot: 0.13
+  body:
+    # potrząsa laską z dzwoneczkami i wskazuje wroga
+    - {t: 3, way: 0.35, arm: 140, arm2: 30, lean: -8, up: 0.1}
+    - {t: 5, arm: 150, yaw: 16, roll: 6}
+    - {t: 7, arm: 150, yaw: -16, roll: -6}
+    - {t: 9, arm: 156, yaw: 14, roll: 4}
+    - {t: 11, arm: 78, yaw: -10, roll: 0, lean: 14, up: 0, ease: in}
+    - {t: 16, arm: 40, arm2: 0, yaw: 0, lean: 0, open: 0}
+    # 3: dyryguje kwiatami, na zmianę obiema rękami
+    - {t: 19, od: 3, arm: 60, arm2: 60, open: 30, lean: -6, roll: 0, up: 0, tall: 1}
+    - {t: 23, od: 3, arm: 170, arm2: 50, roll: -8, up: 0.15}
+    - {t: 25, od: 3, arm: 100, arm2: 90, roll: 0, up: 0}
+    - {t: 27, od: 3, arm: 60, arm2: 170, roll: 8, up: 0.15}
+    - {t: 29, od: 3, arm: 60, arm2: 70, roll: 0, up: 0, lean: 8, tall: 0.92}
+    - {t: 31, od: 3, arm: 172, arm2: 172, open: 40, up: 0.4, lean: -10, tall: 1.06}
+    # 5: kuca przy ziemi i podnosi kwiat aż do nieba, potem pochyla go w dół
+    - {t: 34, od: 5, arm: 30, arm2: 30, open: 0, up: 0, lean: 26, tall: 0.8}
+    - {t: 40, od: 5, arm: 176, arm2: 176, open: 20, lean: -14, tall: 1.12, up: 0.2}
+    - {t: 44, od: 5, arm: 60, arm2: 60, lean: 24, tall: 0.88, up: 0, ease: in}
+    # 6: ciągnie za sznur jak dzwonnik, coraz mocniej
+    - {t: 50, od: 6, arm: 172, arm2: 172, lean: -10, tall: 1.08, up: 0.1}
+    - {t: 54, od: 6, arm: 44, arm2: 44, lean: 20, tall: 0.86, up: 0, ease: in}
+    - {t: 57, od: 6, arm: 176, arm2: 176, lean: -14, tall: 1.12, up: 0.4}
+    - {t: 60, od: 6, arm: 34, arm2: 34, lean: 26, tall: 0.8, up: 0, ease: in}
+    - {t: 63, od: 6, arm: 180, arm2: 180, lean: -18, tall: 1.16, up: 0.8}
+    - {t: 66, od: 6, arm: 20, arm2: 20, lean: 34, tall: 0.72, up: 0, ease: in}
+    - {t: 70, od: 6, arm: 0, arm2: 0, lean: 0, tall: 1}
+  shots:
+    - {t: 8, end: 12, pos: [-0.3, 0.9, 0.4]}
+    - {t: 10, end: 14, pos: [-0.3, 0.9, 0.4]}
+    - {t: 20, end: 23, od: 3, from: target, pos: [-0.62, 2.2, -0.5]}
+    - {t: 24, end: 27, od: 3, from: target, pos: [1.1, 2.2, -0.5]}
+    - {t: 28, end: 31, od: 3, from: target, pos: [0.3, 2.6, 0.75]}
+  fx:
+    # 1: dzwoneczki przy lasce i fala, która dobiega do wroga
+    - {model: knieja_dzwon, tint: none, at: self, pos: [-0.5, 1.45, 0.2], face: upright, scale: 0.26, flap: [30, 4], start: 2, life: 12, fade: 2, repeat: {times: 3, step: [0.24, -0.08, 0.1]}}
+    - {model: wspolne_nuta, tint: main, at: target, pos: [0, 1.4, -0.5], face: true, ring: [4, 0.2, 0.9], rise: 0.6, scale: [0.4, 0.3], start: 12, life: 11, fade: 5, rough: 0.4}
+    - {model: ring, tint: second, at: target, pos: [0, 1.1, -0.5], rot: [0, 90, 0], face: true, scale: [0.3, 1.7], start: 12, life: 7, fade: 5}
+    # 2: u stóp wroga otwiera się wianek
+    - {model: knieja_konwalie_krag, tint: none, od: 2, do: 4, at: target, pos: [0, 0.07, 0], scale: [0.3, 1.7], ease: back, start: 12, life: 13, fade: 5}
+    # 3: trzy konwalie wyrastają i strzelają dzwonkami
+    - {model: knieja_konwalia, tint: none, od: 3, at: target, pos: [-0.95, 0, -0.5], face: upright, scale: [[0.4, 0.05, 1], [0.9, 0.85, 1]], ease: back, start: 16, life: 20, fade: 4, hit: 1}
+    - {model: knieja_konwalia, tint: none, od: 3, at: target, pos: [0.85, 0, -0.5], face: upright, scale: [[0.4, 0.05, 1], [0.9, 0.85, 1]], ease: back, start: 20, life: 17, fade: 4, hit: 2}
+    - {model: knieja_konwalia, tint: none, od: 3, at: target, pos: [0, 0, 0.75], face: upright, scale: [[0.4, 0.05, 1], [1.1, 1.05, 1]], ease: back, start: 24, life: 14, fade: 4, hit: 3}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [0, 1.1, -0.55], face: true, scale: [0.4, 1.5], start: 22, life: 5, fade: 4, hit: 1, repeat: {times: 3, start: 4, hit: 1}}
+    # 4: z każdego trafienia sypią się nuty i płatki
+    - {model: wspolne_nuta, tint: main, od: 4, at: target, pos: [0, 1.4, -0.5], face: true, ring: [5, 0.3, 1.4], rise: 0.8, scale: [0.42, 0.3], start: 31, life: 12, fade: 5, rough: 0.5, hit: 3}
+    - {model: knieja_platek_w, tint: none, od: 4, at: target, pos: [0, 1.0, 0], ring: [6, 0.3, 1.6], hop: 1.1, tumble: 260, scale: [0.24, 0.16], start: 31, life: 13, fade: 5, rough: 0.5, lod: medium, hit: 3}
+    # 5: dwie konwalie jak domy splatają się w dzwonnicę, a na środku otwiera się wielki dzwon
+    - {model: knieja_dzwonnica, tint: none, od: 5, at: target, pos: [0, 0, 0.1], face: upright, scale: [[1.5, 0.05, 1], [1.9, 1.95, 1]], ease: back, start: 33, life: 9, fade: 0, hit: 4}
+    - {model: knieja_dzwon, tint: none, od: 5, at: target, pos: [0, 4.35, -0.1], face: upright, scale: [0.1, 0.8], ease: back, start: 38, life: 4, fade: 0, hit: 4}
+    - {model: knieja_dzwonnica, tint: none, od: 5, do: 5, at: target, pos: [0, 0, 0.1], face: upright, scale: [[1.95, 1.85, 1], [1.9, 1.95, 1]], ease: back, start: 42, life: 13, fade: 4, hit: 4}
+    - {model: knieja_dzwon, tint: none, od: 5, do: 5, at: target, pos: [0, 4.35, -0.1], face: upright, rise: -0.35, flap: [26, 6], scale: [0.8, 1.0], ease: back, start: 42, life: 13, fade: 4, hit: 4}
+    - {model: knieja_dzwonnica, tint: none, od: 6, at: target, pos: [0, 0, 0.1], face: upright, scale: [[1.95, 1.85, 1], [1.9, 1.95, 1]], ease: back, start: 42, life: 31, fade: 4, hit: 4}
+    - {model: knieja_dzwon, tint: none, od: 6, at: target, pos: [0, 5.0, -0.1], face: upright, rise: -0.35, flap: [14, 7], scale: [0.8, 1.0], ease: back, start: 42, life: 9, fade: 0, hit: 4}
+    - {model: shock, tint: main, od: 5, at: target, pos: [0, 0.08, 0], scale: [0.4, 2.3], start: 43, life: 9, fade: 7, hit: 4}
+    - {model: knieja_konwalie_krag, tint: none, od: 5, at: target, pos: [0, 0.07, 0], scale: [0.3, 1.9], ease: back, start: 43, life: 12, fade: 5, hit: 4}
+    # 6: trzy uderzenia, każde większe od poprzedniego
+    - {model: knieja_dzwon, tint: none, od: 6, at: target, pos: [0, 4.65, -0.1], face: upright, flap: [20, 6], scale: [1.0, 1.05], start: 51, life: 6, fade: 0, hit: 5}
+    - {model: knieja_dzwon, tint: none, od: 6, at: target, pos: [0, 4.65, -0.1], face: upright, flap: [-30, 6], scale: [1.05, 1.15], start: 57, life: 6, fade: 0, hit: 6}
+    - {model: knieja_dzwon, tint: none, od: 6, at: target, pos: [0, 4.65, -0.1], face: upright, flap: [42, 6], scale: [1.15, 1.3], start: 63, life: 10, fade: 4, hit: 7}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 1.6, -0.5], rot: [0, 90, 0], face: true, scale: [0.4, 1.8], start: 53, life: 8, fade: 6, hit: 5, repeat: {times: 3, start: 6, scale: 1.35, hit: 1}}
+    - {model: shock, tint: main, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.4, 2.0], start: 53, life: 9, fade: 7, hit: 5, repeat: {times: 3, start: 6, scale: 1.35, hit: 1}}
+    - {model: knieja_konwalie_krag, tint: none, od: 6, at: target, pos: [0, 0.09, 0], scale: [0.4, 1.9], ease: back, start: 53, life: 8, fade: 5, hit: 5}
+    - {model: knieja_konwalie_krag, tint: none, od: 6, at: target, pos: [0, 0.1, 0], rot: [15, 0, 0], scale: [0.5, 2.5], ease: back, start: 59, life: 8, fade: 5, hit: 6}
+    - {model: knieja_konwalie_krag, tint: none, od: 6, at: target, pos: [0, 0.11, 0], rot: [30, 0, 0], scale: [0.6, 3.3], ease: back, start: 65, life: 10, fade: 5, hit: 7}
+    - {model: wspolne_nuta, tint: main, od: 6, at: target, pos: [0, 1.6, 0], face: true, around: true, ring: [8, 0.6, 2.4], rise: 1.4, scale: [0.5, 0.4], start: 65, life: 11, fade: 5, rough: 0.5, lod: medium, hit: 7}
+    # to, co leci
+    - {model: wspolne_glos, tint: main, at: path, nth: 1, scale: [0.7, 1.7], life: 4, fade: 0}
+    - {model: wspolne_glos, tint: second, at: path, nth: 2, scale: [0.7, 1.7], life: 4, fade: 0}
+    - {model: knieja_dzwon, tint: none, od: 3, at: path, nth: 3, pos: [0, 0.3, 0], face: true, scale: 0.62, life: 3}
+    - {model: knieja_dzwon, tint: none, od: 3, at: path, nth: 4, pos: [0, 0.3, 0], face: true, scale: 0.62, life: 3}
+    - {model: knieja_dzwon, tint: none, od: 3, at: path, nth: 5, pos: [0, 0.3, 0], face: true, scale: 0.7, life: 3}
+  struck:
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.4, 1.2], life: 4, fade: 3}
+    - {model: wspolne_nuta, tint: second, od: 2, at: origin, pos: [0, 0.5, 0], face: true, rise: 0.6, scale: [0.3, 0.2], life: 7, fade: 4, lod: medium}
+  sounds:
+    - {play: kompan.dzwoneczki, t: 3}
+    - {play: kompan.dzwoneczki, t: 13, at: target, volume: 0.8, pitch: 1.35}
+    - {play: hanami.dzwonek, t: 23, od: 3, at: target, pitch: 1.0}
+    - {play: hanami.dzwonek, t: 27, od: 3, at: target, pitch: 1.2}
+    - {play: hanami.dzwonek, t: 31, od: 3, at: target, pitch: 1.45}
+    - {play: kompan.pnacza, t: 34, od: 5, at: target, volume: 0.8}
+    - {play: kompan.dzwon, t: 44, od: 5, at: target, pitch: 1.3}
+    - {play: kompan.dzwon, t: 54, od: 6, at: target, volume: 0.8, pitch: 1.1}
+    - {play: kompan.dzwon, t: 60, od: 6, at: target, volume: 0.9, pitch: 0.9}
+    - {play: eternum.dzwon, t: 66, od: 6, at: target}
+  basic:
+    - {model: wspolne_nuta, tint: main, at: path, face: true, scale: 0.34, life: 4}
+    - {model: ring, tint: second, at: origin, rot: [0, 90, 0], face: true, scale: [0.15, 0.7], life: 5, fade: 4}
+27: # Mnich Dzikiej Kniei
+  # Wielki śmieszek, silny jak wół: najpierw brzuch trzęsie mu się ze śmiechu, a dopiero potem uderza.
+  name: Śmiech Dębu
+  look: {1: śmieje się i klepie wroga otwartą dłonią w brzuch, 3: "dokłada trzy szybkie pięści: lewą, prawą i od dołu", 5: "kładzie dłonie na ziemi, a pod wrogami rośnie pień dębu", 6: "budzi w pniu drewnianą dłoń, która macha i daje klapsa"}
+  color: 0xF0B44E
+  second: 0xFFE9B0
+  radius: 2.5
+  hits: [{t: 12, weight: 3}, {t: 21, weight: 1, od: 3}, {t: 24, weight: 1, od: 3}, {t: 28, weight: 2, od: 3}, {t: 43, weight: 4, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 26, 3: 39, 5: 56, 6: 76}
+  pivot: 0.13
+  body:
+    # trzyma się za brzuch ze śmiechu i bierze zamach otwartą dłonią
+    - {t: 2, way: 0, yaw: 0, arm: 60, arm2: 60, open: -14, lean: -12, head: -14}
+    - {t: 4, way: 0, yaw: 0, arm: 54, arm2: 54, open: -14, lean: -16, head: -18, tall: 0.95, shake: 0.5}
+    - {t: 6, way: 0.4, yaw: 26, arm: -30, arm2: 40, open: 0, lean: 8, head: 0, tall: 1, shake: 0}
+    - {t: 9, way: 0.95, fwd: 0, yaw: 44, arm: -56, arm2: 50, lean: -6, tall: 0.94}
+    - {t: 12, way: 1, fwd: 0.3, yaw: -40, arm: 94, arm2: -30, lean: 16, tall: 1, up: 0, ease: in}
+    - {t: 16, fwd: 0.1, yaw: -30, arm: 90, lean: 10}
+    # 3: lewa, prawa i trzecia z całej siły od dołu
+    - {t: 19, od: 3, fwd: 0, yaw: 32, arm: -40, arm2: 50, lean: 4}
+    - {t: 21, od: 3, yaw: -34, arm: 96, arm2: -36, lean: 14, ease: in}
+    - {t: 24, od: 3, yaw: 34, arm: -40, arm2: 96, lean: 14, tall: 1, ease: in}
+    - {t: 26, od: 3, yaw: 30, arm: -50, arm2: 30, lean: 24, tall: 0.78, up: 0, ease: out}
+    - {t: 28, od: 3, yaw: -24, arm: 158, arm2: -30, lean: -18, tall: 1.16, up: 0.6, ease: in}
+    - {t: 32, od: 3, way: 1, yaw: 0, arm: 20, arm2: 0, lean: 0, tall: 1, up: 0}
+    # 5: podskakuje, kładzie dłonie na ziemi i pcha trzy razy, a słoje rosną
+    - {t: 35, od: 5, way: 0.72, up: 0.8, arms: 168, lean: -16, tall: 1.12}
+    - {t: 37, od: 5, up: 0, arms: 40, lean: 46, tall: 0.76, ease: in}
+    - {t: 38, od: 5, lean: 36, tall: 0.88}
+    - {t: 40, od: 5, lean: 48, tall: 0.75, ease: in}
+    - {t: 41, od: 5, lean: 34, tall: 0.92}
+    - {t: 43, od: 5, arms: 34, lean: 54, tall: 0.68, shake: 0, ease: in}
+    - {t: 46, od: 5, arms: 36, lean: 48, tall: 0.74, shake: 0.4}
+    - {t: 50, od: 5, way: 0.6, arms: 0, open: 0, lean: 0, head: 0, tall: 1, shake: 0, roll: 0}
+    # 6: podnosi rękę, a wielka dłoń robi to samo: macha, daje klapsa i już tylko śmiech
+    - {t: 53, od: 6, way: 0.5, arm: 158, arm2: 10, lean: -10, roll: 9, tall: 1.05}
+    - {t: 55, od: 6, arm: 150, roll: -9}
+    - {t: 57, od: 6, arm: 158, roll: 7, up: 0}
+    - {t: 59, od: 6, arm: 178, arm2: 10, roll: 0, lean: -24, tall: 1.16, up: 0.3, open: 0, head: 0}
+    - {t: 62, od: 6, arm: 24, lean: 38, tall: 0.76, up: 0, shake: 0, ease: in}
+    - {t: 65, od: 6, arm: 60, arm2: 60, open: -14, lean: -16, head: -20, tall: 1, shake: 0.6}
+    - {t: 70, od: 6, arm: 54, arm2: 54, lean: -10, head: -12, tall: 0.97, shake: 0.5}
+  fx:
+    # 1: śmiech strząsa z drzew listki, a na brzuchu wroga zostaje odcisk dłoni ze słojami
+    - {model: wspolne_glos, tint: second, at: self, pos: [0, 1.0, 0.35], travel: 0.6, scale: [0.22, 0.5], start: 2, life: 5, fade: 3, repeat: {times: 2, start: 2}}
+    - {model: knieja_lisc_debu_w, tint: main, at: home, pos: [0, 1.7, 0], ring: [4, 0.4, 0.8], rise: -1.4, tumble: 200, scale: 0.26, ease: linear, start: 2, life: 12, fade: 4, rough: 0.5, lod: medium}
+    - {model: cloud, tint: second, at: steps, every: 2, pos: [0, 0.12, 0], face: true, scale: [0.2, 0.4], rise: 0.2, start: 5, life: 7, fade: 5}
+    - {model: wspolne_cios, tint: second, at: target, pos: [0, 1.0, -0.42], face: true, scale: [0.3, 1.0], start: 11, life: 5, fade: 4}
+    - {model: knieja_klaps, tint: none, at: target, pos: [0, 1.0, -0.5], face: true, scale: [0.25, 0.72], ease: back, start: 11, life: 10, fade: 4}
+    - {model: ring, tint: main, at: target, pos: [0, 1.0, -0.46], rot: [0, 90, 0], face: true, scale: [0.4, 1.3], start: 12, life: 8, fade: 6, repeat: {times: 2, start: 3}}
+    # 2: lecą drzazgi
+    - {model: knieja_drzazga, tint: none, od: 2, at: target, pos: [0, 0.9, -0.2], ring: [5, 0.2, 0.9], hop: 0.9, tumble: 320, scale: 0.2, start: 12, life: 13, fade: 0, rough: 0.6}
+    # 3: dębowe pięści wyprzedzają jego własne
+    - {model: knieja_piesc, tint: none, od: 3, at: target, pos: [-1.0, 1.45, -0.5], rot: [78, 0, 0], heading: 78, travel: 0.78, scale: 0.4, start: 19, life: 6, fade: 2, hit: 1}
+    - {model: knieja_piesc, tint: none, od: 3, at: target, pos: [1.0, 1.1, -0.5], rot: [-78, 0, 0], heading: -78, travel: 0.78, scale: 0.4, start: 22, life: 6, fade: 2, hit: 2}
+    - {model: knieja_piesc, tint: none, od: 3, at: target, pos: [0, -0.4, -0.42], rot: [0, 82, 0], rise: 2.5, scale: 0.5, start: 25, life: 9, fade: 3, hit: 3}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [-0.25, 1.35, -0.45], face: true, scale: [0.2, 0.7], start: 20, life: 5, fade: 4, hit: 1}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [0.25, 1.2, -0.45], face: true, scale: [0.2, 0.7], start: 23, life: 5, fade: 4, hit: 2}
+    - {model: wspolne_cios, tint: main, od: 3, at: target, pos: [0, 1.7, -0.45], face: true, scale: [0.3, 1.1], start: 27, life: 6, fade: 5, hit: 3}
+    # 4: po trzeciej pięści ziemia podskakuje, a dębowe liście strzelają w górę
+    - {model: shock, tint: main, od: 4, at: target, pos: [0, 0.08, 0], scale: [0.4, 2.1], start: 27, life: 9, fade: 7, hit: 3}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, 0, 0], ring: [5, 0.4, 0.8], hop: 0.9, tumble: 160, scale: 0.17, start: 27, life: 11, fade: 0, rough: 0.6, lod: medium, hit: 3}
+    - {model: knieja_lisc_debu_w, tint: main, od: 4, at: target, pos: [0, 0.4, 0], ring: [7, 0.2, 1.1], hop: 2.6, tumble: 320, scale: [0.24, 0.18], start: 27, life: 15, fade: 5, rough: 0.6, hit: 3}
+    # 5: słoje rosną krąg po kręgu, aż pod wrogami stoi cały pień
+    - {model: knieja_pieniek, tint: none, od: 5, at: target, pos: [0, -0.12, 0], rise: 0.5, scale: [[0.1, 0.5, 0.1], [0.8, 0.5, 0.8]], ease: back, start: 36, life: 3, fade: 0, hit: 4}
+    - {model: knieja_pieniek, tint: none, od: 5, at: target, pos: [0, 0.38, 0], scale: [[0.8, 0.5, 0.8], [1.45, 0.5, 1.45]], ease: back, start: 39, life: 3, fade: 0, hit: 4}
+    - {model: knieja_pieniek, tint: none, od: 5, do: 5, at: target, pos: [0, 0.38, 0], scale: [[1.45, 0.5, 1.45], [2.1, 0.5, 2.1]], ease: back, start: 42, life: 13, fade: 4, hit: 4}
+    - {model: knieja_pieniek, tint: none, od: 6, at: target, pos: [0, 0.38, 0], scale: [[1.45, 0.5, 1.45], [2.1, 0.5, 2.1]], ease: back, start: 42, life: 31, fade: 4, hit: 4}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.46, 0], rise: 2.4, scale: [0.7, 1.0], start: 37, life: 11, fade: 6, hit: 4, repeat: {times: 3, start: 3, scale: 1.42}}
+    - {model: shock, tint: main, od: 5, at: target, pos: [0, 0.1, 0], scale: [1.4, 3.0], start: 42, life: 9, fade: 7, hit: 4}
+    - {model: knieja_drzazga, tint: none, od: 5, at: target, pos: [0, 0.4, 0], ring: [8, 0.9, 1.5], hop: 1.8, tumble: 380, scale: 0.26, start: 42, life: 14, fade: 0, rough: 0.6, hit: 4}
+    - {model: cloud, tint: second, od: 5, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [7, 1.0, 1.4], rise: 0.4, scale: [0.3, 0.55], start: 42, life: 10, fade: 7, rough: 0.5, lod: medium, hit: 4}
+    # 6: z pnia wyrasta wielka drewniana dłoń, macha na powitanie i jak packa na muchy daje klapsa
+    - {model: glow, tint: main, od: 6, at: target, pos: [0, 4.0, 0.95], face: true, scale: [0.8, 2.2], start: 47, life: 14, fade: 4, hit: 5}
+    - {model: knieja_ramie, tint: none, od: 6, at: target, pos: [0, -2.6, 0.7], rise: 4.4, scale: [0.5, 0.86], ease: back, start: 46, life: 7, fade: 0, hit: 5}
+    - {model: knieja_dlon, tint: none, od: 6, at: target, pos: [0, -2.6, 0.7], rise: 4.4, scale: [0.4, 0.88], ease: back, start: 46, life: 7, fade: 0, hit: 5}
+    - {model: knieja_ramie, tint: none, od: 6, at: target, pos: [0, 1.8, 0.7], scale: 0.86, start: 53, life: 20, fade: 4, hit: 5}
+    - {model: knieja_dlon, tint: none, od: 6, at: target, pos: [0, 1.8, 0.7], flap: [16, 5], scale: 0.88, start: 53, life: 5, fade: 0, hit: 5}
+    - {model: knieja_dlon, tint: none, od: 6, at: target, pos: [0, 1.8, 0.7], tumble: 92, scale: 0.88, ease: swing, start: 58, life: 4, fade: 0, hit: 5}
+    - {model: knieja_dlon, tint: none, od: 6, at: target, pos: [0, 1.8, 0.7], rot: [0, 90, 0], scale: [[1.0, 0.92, 0.6], [0.88, 0.88, 0.88]], ease: back, start: 62, life: 11, fade: 4, hit: 5}
+    - {model: shock, tint: second, od: 6, at: target, pos: [0, 0.5, 0], scale: [0.8, 3.6], start: 61, life: 10, fade: 8, hit: 5}
+    - {model: wspolne_cios, tint: second, od: 6, at: target, pos: [0, 2.0, -0.75], face: true, scale: [0.5, 1.7], start: 61, life: 6, fade: 5, hit: 5}
+    - {model: cloud, tint: second, od: 6, at: target, pos: [0, 0.6, 0], face: true, around: true, ring: [8, 0.7, 1.7], rise: 0.6, scale: [0.4, 0.7], start: 61, life: 11, fade: 8, rough: 0.5, hit: 5}
+    - {model: knieja_lisc_debu_w, tint: main, od: 6, at: target, pos: [0, 1.0, 0], ring: [9, 0.5, 2.0], hop: 2.6, tumble: 340, scale: [0.34, 0.24], start: 61, life: 15, fade: 5, rough: 0.6, lod: medium, hit: 5}
+  struck:
+    - {model: wspolne_cios, tint: second, at: origin, face: true, scale: [0.4, 1.2], life: 4, fade: 3}
+    - {model: knieja_drzazga, tint: none, od: 2, at: origin, ring: [2, 0.2, 0.8], hop: 0.5, tumble: 260, scale: 0.2, life: 8, fade: 0, rough: 0.6, lod: medium}
+  sounds:
+    - {play: kompan.smiech_mnicha, t: 1}
+    - {play: kompan.cios_piesc, t: 12, at: target, pitch: 0.8}
+    - {play: kompan.cios_piesc, t: 21, od: 3, at: target, volume: 0.8, pitch: 1.1}
+    - {play: kompan.cios_piesc, t: 24, od: 3, at: target, volume: 0.8, pitch: 1.25}
+    - {play: kompan.drewno_trzask, t: 28, od: 3, at: target}
+    - {play: eternum.korzen, t: 37, od: 5, at: target}
+    - {play: terron.trzesienie, t: 43, od: 5, at: target}
+    - {play: terron.wyrwanie, t: 47, od: 6, at: target, volume: 0.8}
+    - {play: terron.kolos_w_dol, t: 61, od: 6, at: target}
+    - {play: kompan.smiech_mnicha, t: 65, od: 6, pitch: 0.85}
+  basic:
+    - {model: knieja_piesc, tint: none, at: path, scale: 0.3, life: 4}
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.2, 0.7], life: 4, fade: 3}
+28: # Łowczyni Dzikiej Kniei
+  # Bystra i cierpliwa: najpierw czyta trop, dopiero potem strzela, a strzała leci dokładnie po śladach.
+  name: Trop Łowczyni
+  look: {1: zapala na ziemi tropy łap i strzela dokładnie po nich, 3: strzela dwa razy łukiem z lewej i z prawej, 5: wyskakuje i pięcioma strzałami rysuje wielki trop, 6: "strzela w niebo, a strzała spada jako jastrząb ze światła"}
+  color: 0xA8EC5E
+  second: 0xFFE08A
+  radius: 1.4
+  hits: [{t: 13, weight: 3}, {t: 24, weight: 2, od: 3}, {t: 28, weight: 2, od: 3}, {t: 43, weight: 2, od: 5}, {t: 48, weight: 3, od: 5}, {t: 65, weight: 6, od: 6}]
+  end: {1: 26, 3: 40, 5: 60, 6: 76}
+  pivot: 0.13
+  body:
+    # klęka, dotyka tropu, staje bokiem do wroga i puszcza cięciwę
+    - {t: 2, way: 0.08, arm: 10, arm2: 50, lean: 36, head: 14, tall: 0.72, yaw: 0}
+    - {t: 5, way: 0.3, fwd: 0, arm: 90, arm2: 84, lean: -2, head: 0, tall: 1.04, yaw: 26}
+    - {t: 7, way: 0.32, fwd: -0.1, arm: 92, arm2: 50, lean: -8, yaw: 34}
+    - {t: 9, fwd: -0.3, arm: 96, arm2: -24, lean: -14, yaw: 22, ease: out}
+    - {t: 14, fwd: 0, side: 0, up: 0, roll: 0, arm: 80, arm2: 0, lean: 0, tall: 1, yaw: 0}
+    # 3: uskok w lewo i strzał, uskok w prawo i strzał
+    - {t: 17, od: 3, side: -0.9, up: 0.5, roll: -12, arm: 92, arm2: 64, yaw: 30}
+    - {t: 19, od: 3, side: -1.1, up: 0, roll: 0, arm: 96, arm2: -24, lean: -10, yaw: 14, ease: out}
+    - {t: 22, od: 3, side: 0.9, up: 0.6, roll: 12, arm: 92, arm2: 64, lean: 0, yaw: 0}
+    - {t: 24, od: 3, side: 1.1, up: 0, roll: 0, arm: 96, arm2: -24, lean: -10, yaw: -20, ease: out}
+    - {t: 30, od: 3, way: 0.32, side: 0, up: 0, arm: 20, arm2: 0, lean: 0, tall: 1, yaw: 0}
+    # 5: wyskakuje nad wrogów i szyje w dół, zanim zacznie spadać
+    - {t: 33, od: 5, way: 0.32, up: 0, arm: 10, arm2: 10, lean: 20, tall: 0.64}
+    - {t: 37, od: 5, way: 0.62, up: 1.8, arm: 70, arm2: 60, lean: 10, tall: 1.16, ease: out}
+    - {t: 40, od: 5, up: 2.1, arm: 78, arm2: 20, lean: 40, tall: 1, shake: 0}
+    - {t: 42, od: 5, up: 2.1, arm: 80, arm2: 70, lean: 44, fwd: 0}
+    - {t: 45, od: 5, up: 1.9, arm: 86, arm2: -20, lean: 36, tall: 1, fwd: -0.3, ease: out}
+    - {t: 49, od: 5, way: 0.36, up: 0, arm: 20, arm2: 10, lean: 16, tall: 0.7, fwd: 0, ease: in}
+    - {t: 52, od: 5, way: 0.36, arm: 10, arm2: 0, lean: 0, tall: 1, yaw: 0, shake: 0}
+    # 6: długo celuje w niebo, a gdy spada jastrząb, uderza razem z nim
+    - {t: 54, od: 6, arm: 150, arm2: 90, lean: -28, yaw: 26, tall: 1.04, shake: 0.3}
+    - {t: 56, od: 6, arm: 156, arm2: -10, lean: -20, tall: 1.1, shake: 0, ease: out}
+    - {t: 61, od: 6, arm: 172, arm2: 30, lean: -18, yaw: 10, tall: 1.1, fwd: 0}
+    - {t: 65, od: 6, arm: 74, arm2: 84, lean: 24, tall: 0.88, yaw: 0, fwd: 0.3, ease: in}
+    - {t: 70, od: 6, arm: 0, arm2: 0, lean: 0, tall: 1, fwd: 0}
+  shots:
+    # dwa niewidzialne kroki zwierza, które zostawiają tropy, i strzała, która leci po nich
+    - {t: 0, end: 7, aim: [0, 0, -0.3]}
+    - {t: 1, end: 8, aim: [0, 0, 0]}
+    - {t: 8, end: 12, pos: [-0.2, 0.55, 0.5]}
+    - {t: 18, end: 23, od: 3, pos: [-0.2, 0.55, 0.4], curve: -2.6, arc: 0.7}
+    - {t: 23, end: 27, od: 3, pos: [-0.2, 0.55, 0.4], curve: 2.6, arc: 0.7}
+    - {t: 37, end: 41, od: 5, pos: [-0.2, 0.5, 0.4], aim: [-0.86, 0.3, -0.2]}
+    - {t: 38, end: 42, od: 5, pos: [-0.2, 0.5, 0.4], aim: [-0.34, 0.3, 0.32]}
+    - {t: 39, end: 43, od: 5, pos: [-0.2, 0.5, 0.4], aim: [0.34, 0.3, 0.32]}
+    - {t: 40, end: 44, od: 5, pos: [-0.2, 0.5, 0.4], aim: [0.86, 0.3, -0.2]}
+    - {t: 43, end: 47, od: 5, pos: [-0.2, 0.5, 0.4], aim: [0, 0.3, -0.84]}
+    - {t: 55, end: 59, od: 6, pos: [-0.2, 0.8, 0.3], aim: [0, 4.4, 0.2]}
+  fx:
+    # 1: tropy zapalają się jeden po drugim, strzała leci nad nimi i zostaje we wrogu
+    - {model: knieja_trop, tint: none, at: trace, nth: 1, every: 2, pos: [-0.22, 0.05, 0], scale: [0.25, 0.55], ease: back, life: 15, fade: 4}
+    - {model: knieja_trop, tint: none, at: trace, nth: 2, every: 2, pos: [0.22, 0.05, 0], scale: [0.25, 0.55], ease: back, life: 15, fade: 4}
+    - {model: knieja_strzala, tint: none, at: path, nth: 3, scale: 0.6, life: 4, fade: 0}
+    - {model: wspolne_cios, tint: second, at: target, pos: [0, 1.1, -0.6], face: true, scale: [0.4, 1.3], start: 12, life: 5, fade: 4}
+    - {model: knieja_strzala, tint: none, at: target, pos: [0.08, 1.15, -0.62], rot: [8, -10, 0], scale: 0.4, start: 12, life: 11, fade: 3}
+    - {model: ring, tint: main, at: target, pos: [0, 0.06, 0], scale: [0.4, 2.0], start: 12, life: 8, fade: 6}
+    # 2: pod wrogiem zapala się większy trop, a za strzałą lecą listki
+    - {model: knieja_trop, tint: none, od: 2, at: target, pos: [0, 0.08, 0], scale: [0.4, 1.25], ease: back, start: 7, life: 16, fade: 5}
+    - {model: knieja_listek_w, tint: main, od: 2, at: wake, nth: 3, every: 1, rot: [0, 0, 40], tumble: 120, rise: -0.3, scale: [0.26, 0.16], life: 9, fade: 4}
+    # 3: dwie strzały łukami, z lewej i z prawej, spotykają się na wrogu
+    - {model: knieja_strzala, tint: none, od: 3, at: path, nth: 4, scale: 0.6, life: 5, fade: 0}
+    - {model: knieja_strzala, tint: none, od: 3, at: path, nth: 5, scale: 0.6, life: 4, fade: 0}
+    - {model: wspolne_ped, tint: main, od: 3, at: line, sized: false, nth: 4, every: 1, scale: 0.9, life: 10, fade: 6}
+    - {model: wspolne_ped, tint: main, od: 3, at: line, sized: false, nth: 5, every: 1, scale: 0.9, life: 10, fade: 6}
+    - {model: wspolne_cios, tint: main, od: 3, at: target, pos: [-0.3, 1.2, -0.6], face: true, scale: [0.4, 1.5], start: 23, life: 5, fade: 4, hit: 1}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [0.3, 1.0, -0.6], face: true, scale: [0.4, 1.6], start: 27, life: 5, fade: 4, hit: 2}
+    # 4: tropy obiegają wroga dookoła i zamykają krąg
+    - {model: knieja_trop, tint: none, od: 4, at: target, pos: [0, 0.06, 0], ring: [6, 1.9, 1.15], rot: [90, 0, 0], spin: 70, scale: [0.3, 0.6], start: 26, life: 14, fade: 4, hit: 2}
+    - {model: shock, tint: main, od: 4, at: target, pos: [0, 0.1, 0], scale: [0.5, 2.8], start: 27, life: 9, fade: 7, hit: 2}
+    - {model: knieja_listek_w, tint: main, od: 4, at: target, pos: [0, 0.8, 0], ring: [6, 0.2, 1.5], hop: 1.3, tumble: 300, scale: [0.26, 0.18], start: 27, life: 13, fade: 5, rough: 0.6, lod: medium, hit: 2}
+    # 5: pięć strzał wbija się w ziemię, a między nimi rozpala się trop olbrzymiego zwierza
+    - {model: knieja_strzala, tint: none, od: 5, at: path, nth: 6, scale: 0.6, life: 4, fade: 0}
+    - {model: knieja_strzala, tint: none, od: 5, at: path, nth: 7, scale: 0.6, life: 4, fade: 0}
+    - {model: knieja_strzala, tint: none, od: 5, at: path, nth: 8, scale: 0.6, life: 4, fade: 0}
+    - {model: knieja_strzala, tint: none, od: 5, at: path, nth: 9, scale: 0.6, life: 4, fade: 0}
+    - {model: knieja_strzala, tint: none, od: 5, at: path, nth: 10, scale: 0.7, life: 4, fade: 0}
+    - {model: knieja_strzala, tint: none, od: 5, at: target, pos: [-0.86, 1.05, -0.24], rot: [-12, -66, 0], scale: 0.75, start: 41, life: 21, fade: 4, hit: 3}
+    - {model: knieja_strzala, tint: none, od: 5, at: target, pos: [-0.34, 1.05, 0.28], rot: [-4, -62, 0], scale: 0.75, start: 42, life: 20, fade: 4, hit: 3}
+    - {model: knieja_strzala, tint: none, od: 5, at: target, pos: [0.34, 1.05, 0.28], rot: [6, -64, 0], scale: 0.75, start: 43, life: 19, fade: 4, hit: 3}
+    - {model: knieja_strzala, tint: none, od: 5, at: target, pos: [0.86, 1.05, -0.24], rot: [14, -66, 0], scale: 0.75, start: 44, life: 18, fade: 4, hit: 3}
+    - {model: knieja_strzala, tint: none, od: 5, at: target, pos: [0, 1.1, -0.9], rot: [0, -72, 0], scale: 0.8, start: 47, life: 15, fade: 4, hit: 4}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.09, 0], scale: [0.6, 1.9], start: 42, life: 7, fade: 5, hit: 3}
+    - {model: knieja_trop_w, tint: none, od: 5, do: 5, at: target, pos: [0, 0.07, -0.35], scale: [1.4, 2.7], ease: back, start: 46, life: 15, fade: 5, hit: 4}
+    - {model: knieja_trop_w, tint: none, od: 6, at: target, pos: [0, 0.07, -0.35], scale: [1.4, 2.7], ease: back, start: 46, life: 26, fade: 5, hit: 4}
+    - {model: shock, tint: main, od: 5, at: target, pos: [0, 0.12, 0], scale: [0.6, 3.2], start: 47, life: 9, fade: 7, hit: 4}
+    - {model: knieja_trop_w, tint: none, od: 5, at: target, pos: [0, 0.12, -0.35], rise: 1.5, scale: [2.6, 2.9], start: 48, life: 9, fade: 7, hit: 4}
+    - {model: knieja_listek_w, tint: main, od: 5, at: target, pos: [0, 0.3, 0], ring: [8, 0.6, 1.8], hop: 2.4, tumble: 320, scale: [0.3, 0.2], start: 47, life: 15, fade: 5, rough: 0.6, lod: medium, hit: 4}
+    # 6: ostatnia strzała leci w niebo, rozkłada skrzydła i spada na wrogów jako jastrząb
+    - {model: glow, tint: main, od: 6, at: self, pos: [-0.3, 1.0, 0.5], face: true, scale: [0.2, 0.8], ease: in, start: 50, life: 6, fade: 2}
+    - {model: knieja_strzala, tint: none, od: 6, at: path, nth: 11, scale: 0.8, life: 4, fade: 0}
+    - {model: wspolne_ped, tint: main, od: 6, at: line, sized: false, nth: 11, every: 1, scale: 0.9, life: 10, fade: 6}
+    - {model: wspolne_cios, tint: main, od: 6, at: target, pos: [0, 4.4, 0.15], face: true, scale: [0.4, 2.0], start: 59, life: 5, fade: 4, hit: 5}
+    - {model: knieja_jastrzab, tint: none, od: 6, at: target, pos: [0, 4.6, 0.2], face: upright, rise: -1.6, scale: [0.4, 2.2], ease: linear, start: 60, life: 5, fade: 0, hit: 5}
+    - {model: knieja_jastrzab, tint: none, od: 6, at: target, pos: [0, 3.0, 0.2], face: upright, scale: [2.2, 2.3], start: 65, life: 5, fade: 0, hit: 5}
+    - {model: knieja_jastrzab, tint: none, od: 6, at: target, pos: [0, 3.0, 0.2], face: upright, rise: 1.6, scale: [2.3, 2.0], ease: in, start: 70, life: 6, fade: 5, hit: 5}
+    - {model: wspolne_pazury, tint: main, od: 6, at: target, pos: [-0.35, 1.4, -0.65], rot: [0, 0, 14], face: true, scale: [1.0, 1.5], start: 64, life: 7, fade: 5, hit: 5}
+    - {model: wspolne_pazury, tint: second, od: 6, at: target, pos: [0.4, 1.4, -0.7], rot: [0, 0, -14], face: true, scale: [1.0, 1.5], start: 65, life: 7, fade: 5, hit: 5}
+    - {model: shock, tint: second, od: 6, at: target, pos: [0, 0.14, 0], scale: [0.6, 3.8], start: 64, life: 10, fade: 8, hit: 5}
+    - {model: knieja_listek_w, tint: main, od: 6, at: target, pos: [0, 2.6, 0], ring: [9, 0.5, 2.4], rise: -1.6, tumble: 260, scale: [0.34, 0.24], start: 64, life: 12, fade: 5, rough: 0.6, lod: medium, hit: 5}
+  struck:
+    - {model: wspolne_cios, tint: second, at: origin, face: true, scale: [0.4, 1.1], life: 4, fade: 3}
+    - {model: knieja_listek_w, tint: main, od: 2, at: origin, ring: [2, 0.2, 0.8], hop: 0.5, tumble: 220, scale: [0.24, 0.16], life: 8, fade: 4, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.liscie, t: 1, volume: 0.7, pitch: 1.3}
+    - {play: kompan.luk_strzal, t: 8}
+    - {play: astra.trafienie, t: 12, at: target, volume: 0.8}
+    - {play: kompan.luk_strzal, t: 22, od: 3, pitch: 1.15}
+    - {play: astra.trafienie, t: 27, od: 3, at: target, volume: 0.9, pitch: 1.15}
+    - {play: kompan.krzyk_wojowniczki, t: 35, od: 5, volume: 0.9}
+    - {play: astra.ulewa, t: 41, od: 5, at: target, volume: 0.9}
+    - {play: terron.trzask, t: 47, od: 5, at: target, volume: 0.9, pitch: 1.2}
+    - {play: astra.naciag, t: 50, od: 6}
+    - {play: kompan.orzel_krzyk, t: 60, od: 6, at: target}
+    - {play: feral.pazury, t: 65, od: 6, at: target}
+  basic:
+    - {model: knieja_strzala, tint: none, at: path, scale: 0.4, life: 4}
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.2, 0.7], life: 4, fade: 3}
+29: # Mistrz Dzikiej Kniei
+  # Omszały duszek, błogi i bardzo stary: nigdy się nie spieszy, bo las i tak zrobi swoje.
+  name: Zielona Fala
+  look: {1: rysuje laską spiralę i rozwija pod wrogiem paproć, 3: popycha na wrogów wielką falę z paproci, 5: "zaciska na wrogach spiralę, z której strzela olbrzymia paproć", 6: budzi wiosnę i podnosi wrogów w słupie zielonego światła}
+  color: 0x5FE6A0
+  second: 0xE2FFEC
+  radius: 2.8
+  hits: [{t: 14, weight: 3}, {t: 27, weight: 3, od: 3}, {t: 43, weight: 4, od: 5}, {t: 62, weight: 6, od: 6}]
+  end: {1: 29, 3: 41, 5: 57, 6: 76}
+  pivot: 0.13
+  body:
+    # unosi się odrobinę nad ziemią, powoli kręci laską i stuka nią w ziemię
+    - {t: 3, way: 0.15, up: 0.15, arm: 116, arm2: 20, yaw: 16, lean: -6, head: 10, wings: 12, tall: 1}
+    - {t: 5, way: 0.22, arm: 150, yaw: -6, roll: 6}
+    - {t: 7, way: 0.28, arm: 104, yaw: -20, roll: -5}
+    - {t: 10, way: 0.32, up: 0.3, arm: 166, arm2: 40, yaw: 6, roll: 0, lean: -14, head: -8, wings: 34, tall: 1}
+    - {t: 13, up: 0, arm: 58, arm2: 20, yaw: 0, lean: 16, head: 10, wings: -8, tall: 0.92, ease: in}
+    - {t: 18, up: 0.05, arm: 60, arm2: 10, open: 0, lean: 2, head: 0, wings: 0, tall: 1, fwd: 0}
+    # 3: bierze szeroki wdech i spokojnie popycha falę obiema rękami
+    - {t: 21, od: 3, up: 0.3, fwd: -0.3, arm: 60, arm2: 40, open: 50, lean: -16, head: -10, wings: 46}
+    - {t: 27, od: 3, up: 0.1, fwd: 0.35, arm: 92, arm2: 92, open: 0, lean: 14, head: 6, wings: -14, yaw: 0}
+    - {t: 32, od: 3, up: 0.05, fwd: 0, arm: 40, arm2: 10, lean: 0, head: 0, wings: 0, way: 0.32}
+    # 5: kręci laską nad głową razem ze spiralą, coraz ciaśniej, i kończy stuknięciem
+    - {t: 35, od: 5, up: 0.25, arm: 172, arm2: 30, yaw: 0, lean: -6, wings: 30, tall: 1}
+    - {t: 41, od: 5, up: 0.35, arm: 178, arm2: 60, yaw: 360, lean: -10, head: 0, wings: 56, tall: 1.06}
+    - {t: 43, od: 5, up: 0, arm: 50, arm2: 20, yaw: 360, lean: 24, head: 14, wings: -16, tall: 0.84, ease: in}
+    - {t: 48, od: 5, up: 0, arm: 56, arm2: 20, lean: 18, head: 20, wings: -10, tall: 0.9, open: 0}
+    # 6: skłania głowę i słucha, jak spada kropla rosy, a potem rozkłada pelerynę i wzlatuje
+    - {t: 57, od: 6, up: 0, arm: 50, arm2: 30, lean: 22, head: 26, wings: -16, tall: 0.86, open: 0}
+    - {t: 62, od: 6, up: 0.45, arm: 140, arm2: 140, open: 56, lean: -14, head: -22, wings: 70, tall: 1.08, ease: out}
+    - {t: 68, od: 6, up: 0.55, arm: 146, arm2: 146, open: 60, lean: -16, head: -24, wings: 60, tall: 1.08}
+  shots:
+    # niewidzialny krok fali: tam, gdzie przejdzie, rozwijają się paprocie
+    - {t: 16, end: 25, od: 3, aim: [0, 0, -0.5]}
+  fx:
+    # 1: spirala z rosy w powietrzu, taka sama pod wrogiem, a z niej paproć: najpierw zwinięta, potem otwarta
+    - {model: knieja_spirala_p, tint: none, at: self, pos: [-0.45, 1.05, 0.55], face: true, scale: [0.1, 0.6], start: 3, life: 10, fade: 3}
+    - {model: knieja_spirala, tint: none, at: target, pos: [0, 0.06, 0], scale: [0.2, 1.1], spin: -200, start: 7, life: 10, fade: 4}
+    - {model: knieja_paproc_z, tint: none, at: target, pos: [0, 0, -0.24], face: upright, scale: [[0.4, 0.05, 1], [0.62, 0.62, 1]], ease: back, start: 9, life: 4, fade: 0}
+    - {model: knieja_paproc, tint: none, at: target, pos: [0, 0, -0.24], face: upright, scale: [[0.4, 0.62, 1], [0.72, 0.66, 1]], ease: back, start: 13, life: 13, fade: 4}
+    - {model: ring, tint: main, at: target, pos: [0, 0.08, 0], scale: [0.4, 1.7], start: 13, life: 8, fade: 6}
+    # 2: z liści strzelają krople rosy
+    - {model: mote, tint: second, od: 2, at: target, pos: [0, 0.7, -0.1], face: true, around: true, ring: [7, 0.2, 0.8], hop: 1.3, scale: [0.14, 0.08], start: 13, life: 13, fade: 4, rough: 0.6}
+    # 3: paprocie rozwijają się jedna za drugą, aż wzbiera z nich fala i łamie się na wrogach
+    - {model: knieja_paproc_z, tint: none, od: 3, at: trace, nth: 1, every: 3, pos: [0.5, 0, 0], face: upright, scale: [[0.3, 0.05, 1], [0.5, 0.5, 1]], ease: back, life: 10, fade: 3}
+    - {model: knieja_paproc, tint: none, od: 3, at: trace, nth: 1, every: 3, pos: [-0.5, 0, 0], face: upright, scale: [[0.2, 0.05, 1], [0.5, 0.45, 1]], ease: back, life: 10, fade: 3, lod: medium}
+    - {model: knieja_fala, tint: none, od: 3, at: target, pos: [0, -0.05, -1.25], travel: 1.0, face: upright, scale: [[0.5, 0.25, 1], [0.95, 1.05, 1]], ease: linear, start: 19, life: 8, fade: 0, hit: 1}
+    - {model: knieja_fala, tint: none, od: 3, at: target, pos: [0, -0.05, -0.25], face: upright, scale: [[0.95, 1.05, 1], [1.2, 0.7, 1]], ease: back, start: 27, life: 10, fade: 5, hit: 1}
+    - {model: shock, tint: main, od: 3, at: target, pos: [0, 0.08, 0], scale: [0.4, 2.2], start: 26, life: 9, fade: 7, hit: 1}
+    # 4: fala rozbryzguje rosę i liście, a po niej zostają młode pędy
+    - {model: knieja_paproc_z, tint: none, od: 4, at: target, pos: [0, 0, 0], face: upright, around: true, ring: [5, 0.95, 0.95, 36], scale: [[0.2, 0.05, 1], [0.34, 0.34, 1]], ease: back, start: 27, life: 12, fade: 4, rough: 0.3, hit: 1}
+    - {model: knieja_listek_w, tint: main, od: 4, at: target, pos: [0, 0.8, 0], ring: [7, 0.3, 1.4], hop: 1.6, tumble: 300, scale: [0.18, 0.12], start: 27, life: 14, fade: 5, rough: 0.6, lod: medium, hit: 1}
+    - {model: mote, tint: second, od: 4, at: target, pos: [0, 1.6, 0], face: true, around: true, ring: [6, 0.3, 1.2], hop: 0.9, scale: [0.16, 0.08], start: 26, life: 13, fade: 4, rough: 0.6, lod: medium, hit: 1}
+    # 5: spirala zaciska się na wrogach, a z jej środka rozwija się paproć wielka jak drzewo
+    - {model: knieja_spirala, tint: none, od: 5, at: target, pos: [0, 0.07, 0], scale: [2.8, 1.2], spin: -560, ease: in, start: 33, life: 10, fade: 0, hit: 2}
+    - {model: knieja_spirala, tint: none, od: 5, at: target, pos: [0, 0.07, 0], scale: [1.2, 2.9], spin: 120, start: 43, life: 10, fade: 7, hit: 2}
+    - {model: knieja_paproc_z, tint: none, od: 5, at: target, pos: [0, 0, 0.12], face: upright, scale: [[0.5, 0.05, 1], [1.05, 1.15, 1]], ease: back, start: 36, life: 7, fade: 0, hit: 2}
+    - {model: knieja_paproc, tint: none, od: 5, at: target, pos: [0, 0, 0.12], face: upright, scale: [[0.6, 1.1, 1], [1.25, 1.3, 1]], ease: back, start: 43, life: 13, fade: 5, hit: 2}
+    - {model: shock, tint: second, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.5, 2.8], start: 42, life: 9, fade: 7, hit: 2}
+    - {model: mote, tint: second, od: 5, at: target, pos: [0, 2.6, 0], face: true, around: true, ring: [8, 0.4, 1.5], hop: 1.2, rise: -1.4, scale: [0.18, 0.08], start: 43, life: 14, fade: 4, rough: 0.6, lod: medium, hit: 2}
+    # 6: cisza, spada jedna kropla rosy i cała ziemia zakwita
+    - {model: wspolne_kula, tint: second, od: 6, at: target, pos: [0, 5.2, -0.3], face: true, rise: -5.0, scale: [0.12, 0.2], ease: in, start: 50, life: 9, fade: 0, hit: 3}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.1, -0.3], scale: [0.1, 2.0], start: 58, life: 8, fade: 6, hit: 3, repeat: {times: 2, start: 3}}
+    - {model: knieja_wiosna, tint: none, od: 6, at: target, pos: [0, 0.07, 0], scale: [0.15, 2.3], ease: back, start: 60, life: 15, fade: 4, hit: 3}
+    - {model: knieja_slup, tint: none, od: 6, at: target, pos: [0, 0, 0.2], face: upright, scale: [[0.5, 0.05, 1], [1.25, 0.85, 1]], ease: back, start: 60, life: 14, fade: 5, hit: 3}
+    - {model: knieja_kwiaty, tint: none, od: 6, at: target, pos: [0, 0, 0], face: upright, around: true, ring: [8, 1.0, 1.0, 22], scale: [[0.1, 0.02, 1], [0.3, 0.32, 1]], ease: back, start: 61, life: 13, fade: 4, rough: 0.35, hit: 3}
+    - {model: knieja_platek_w, tint: none, od: 6, at: target, pos: [0, 0.4, 0], ring: [8, 0.5, 0.9], rise: 3.6, spin: 160, tumble: 300, scale: [0.2, 0.14], start: 61, life: 14, fade: 5, rough: 0.6, lod: medium, hit: 3}
+    - {model: shock, tint: main, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.6, 3.6], start: 61, life: 10, fade: 8, hit: 3}
+  struck:
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.4, 1.1], life: 4, fade: 3}
+    - {model: mote, tint: second, od: 2, at: origin, face: true, ring: [3, 0.2, 0.7], scale: [0.16, 0.08], life: 7, fade: 4, rough: 0.5, lod: medium}
+  sounds:
+    - {play: kompan.starzec_zaklecie, t: 1}
+    - {play: kompan.pnacza, t: 13, at: target}
+    - {play: hanami.powiew, t: 20, od: 3, at: target}
+    - {play: kompan.liscie, t: 27, od: 3, at: target}
+    - {play: eternum.korzen, t: 35, od: 5, at: target, volume: 0.8, pitch: 1.2}
+    - {play: kompan.pnacza, t: 43, od: 5, at: target, pitch: 0.75}
+    - {play: kompan.dzwoneczki, t: 58, od: 6, at: target, pitch: 1.3}
+    - {play: hanami.kwiat, t: 62, od: 6, at: target}
+  basic:
+    - {model: knieja_listek_w, tint: main, at: path, rot: [0, 0, 30], tumble: 140, scale: 0.3, life: 4}
+    - {model: knieja_paproc_z, tint: none, at: origin, pos: [0, -0.5, 0], face: true, scale: [0.15, 0.6], ease: back, life: 7, fade: 3}

@@ -257,6 +257,9 @@ final class Battle {
     /** What came out of the last ability that does something else each time (for the player), or null. */
     String outcome;
 
+    /** Which of its outcomes that was, counted from 0: the attack shows it. */
+    int drawn;
+
     /** Arlekin's next mask, and the dice of Rechot's cauldron. */
     private int mask;
 
@@ -282,7 +285,7 @@ final class Battle {
                 yield strike * 4;
             }
             case RECHOT ->
-                switch (dice.nextInt(4)) {
+                switch (drawn = dice.nextInt(4)) {
                     case 0 -> {
                         outcome = "czerwona mikstura, mocny wybuch";
                         yield strike * 8;
@@ -305,7 +308,7 @@ final class Battle {
                     }
                 };
             case ARLEKIN ->
-                switch (mask++ % 3) {
+                switch (drawn = mask++ % 3) {
                     case 0 -> {
                         outcome = "wesoła maska, +20 ❤ i leczenie przez 2 s";
                         heal(20);

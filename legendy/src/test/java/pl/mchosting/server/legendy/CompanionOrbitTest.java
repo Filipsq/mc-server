@@ -34,6 +34,26 @@ final class CompanionOrbitTest {
     }
 
     @Test
+    void inAnAttackItDoesNotStandInFrontOfItsOwnersEyes() {
+        double width = 3;
+        // On its way to an enemy it leaves the line free, also when it comes from beyond it.
+        for (double along = 0; along <= 5; along += .5)
+            for (double across : new double[] {-1, 0, 1, 4})
+                assertTrue(across + CompanionOrbit.aside(along, 7 - along, across, 0, width) > width / 2);
+        // Not where it strikes, far behind its owner or high above.
+        assertEquals(0, CompanionOrbit.aside(7, 0, 0, 0, width));
+        assertEquals(0, CompanionOrbit.aside(-4, 11, 0, 0, width));
+        assertEquals(0, CompanionOrbit.aside(3, 4, 0, 2.5, width));
+        // It walks out of the line and back in, it does not jump.
+        double last = 0;
+        for (double along = -5; along <= 8; along += .1) {
+            double step = CompanionOrbit.aside(along, 7 - along, .2, 0, width);
+            assertEquals(last, step, .15);
+            last = step;
+        }
+    }
+
+    @Test
     void inTheLobbyWalkersFollowInARowBehindTheOwner() {
         double fx = 1, fz = 0;
         for (int total = 1; total <= 4; total++)

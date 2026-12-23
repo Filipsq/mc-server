@@ -9803,5 +9803,835 @@
         "volume": 1.0
       }
     ]
+  },
+  "legendy.atak.kompan.wilk_klapniecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_wilk_klapniecie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.wilk_wycie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_wilk_wycie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.pies_warkot": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_pies_warkot",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.lis_skowyt": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_lis_skowyt",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.kot_syk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_kot_syk",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.lew_ryk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_lew_ryk",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.niedzwiedz_ryk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_niedzwiedz_ryk",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.kon_rzenie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_kon_rzenie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.kopyta": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_kopyta",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.sowa_huk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_sowa_huk",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.kruk_krakanie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_kruk_krakanie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.orzel_krzyk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_orzel_krzyk",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.zuraw_klekot": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_zuraw_klekot",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.nietoperz_pisk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_nietoperz_pisk",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.skrzydla": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_skrzydla",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.skrzydla_male": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_skrzydla_male",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.smok_ryk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_smok_ryk",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.smok_kichniecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_smok_kichniecie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.waz_syk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_waz_syk",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.zaba_kum": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_zaba_kum",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.zaba_jezyk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_zaba_jezyk",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.foka_ryk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_foka_ryk",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.wieloryb_spiew": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_wieloryb_spiew",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.wydra_pisk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_wydra_pisk",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.owad_bzyk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_owad_bzyk",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.owad_roj": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_owad_roj",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.zadlo": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_zadlo",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.szczypce": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_szczypce",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.pajak_syk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_pajak_syk",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.siec": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_siec",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.pancerz_toczenie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_pancerz_toczenie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.pancerz_uderzenie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_pancerz_uderzenie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.sluz_skok": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_sluz_skok",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.sluz_plask": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_sluz_plask",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.maluch_radosc": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_maluch_radosc",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.maluch_zlosc": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_maluch_zlosc",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.golem_krok": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_golem_krok",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.golem_ryk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_golem_ryk",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.maszyna_start": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_maszyna_start",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.maszyna_tlok": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_maszyna_tlok",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.krzyk_wojownika": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_krzyk_wojownika",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.krzyk_wojowniczki": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_krzyk_wojowniczki",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.smiech_mnicha": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_smiech_mnicha",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.spiew_syreny": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_spiew_syreny",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.szept": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_szept",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.chichot_wiedzmy": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_chichot_wiedzmy",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.starzec_zaklecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_starzec_zaklecie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.gniew_wladcy": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_gniew_wladcy",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.liscie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_liscie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.pnacza": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_pnacza",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.drewno_trzask": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_drewno_trzask",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.drzewo_pada": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_drzewo_pada",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.piasek_podmuch": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_piasek_podmuch",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.piasek_zapada": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_piasek_zapada",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.snieg_podmuch": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_snieg_podmuch",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.sniezka": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_sniezka",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.kra_peka": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_kra_peka",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.babelki": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_babelki",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.babel_peka": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_babel_peka",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.gejzer": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_gejzer",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.muszla": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_muszla",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.zarodniki_puf": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_zarodniki_puf",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.grzyb_boing": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_grzyb_boing",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.mikstura": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_mikstura",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.lawa_chlup": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_lawa_chlup",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.erupcja": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_erupcja",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.para_syk": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_para_syk",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.grad": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_grad",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.iskra": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_iskra1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/kompan_iskra2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.grzmot_krotki": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_grzmot_krotki",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.kowadlo": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_kowadlo",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.bambus": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_bambus",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.gong": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_gong",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.dzwon": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_dzwon",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.dzwoneczki": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_dzwoneczki",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.wachlarz": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_wachlarz",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.luk_strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_luk_strzal",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.kusza_strzal": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_kusza_strzal",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.lancuch": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_lancuch",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.krysztal_dzwiek": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_krysztal_dzwiek",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.krysztal_peka": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_krysztal_peka",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.beben": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_beben",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.portal": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_portal",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.grawitacja": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_grawitacja",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.laser": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_laser",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.kosmos_szum": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_kosmos_szum",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.swist": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_swist1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/kompan_swist2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.skok": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_skok",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.cios_piesc": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_cios_piesc1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/kompan_cios_piesc2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.atak.kompan.ciecie": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/atak/kompan_ciecie1",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "mchosting:legendy/atak/kompan_ciecie2",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
   }
 }

@@ -62,6 +62,26 @@ def bands(x, levels):
     return np.round(np.clip(x, 0, 1) * levels) / levels
 
 
+def recolored(pixels, ramp, levels=12):
+    """The same picture in other colours: its light, from its darkest to its brightest spot, runs through `ramp`. The
+    edges stay as they are."""
+    light = pixels[..., :3] @ np.array((.3, .55, .15))
+    seen = pixels[..., 3] > .05
+    dark, bright = (light[seen].min(), light[seen].max()) if seen.any() else (0, 1)
+    out = paint(np.where(seen, np.maximum(soft(light, dark - .04, bright), 1.01 / levels), 0), ramp, levels)
+    out[..., 3] = pixels[..., 3]
+    return out
+
+
+def resized(pixels, w, h=None):
+    """A picture `w` x `h` large, without dark rims where a shape ends."""
+    size = (w, h or w)
+    alpha = pixels[..., 3:4]
+    layers = np.concatenate([pixels[..., :3] * alpha, alpha], axis=-1)
+    small = np.stack([np.asarray(Image.fromarray(layers[..., i].astype(np.float32)).resize(size, Image.BOX)) for i in range(4)], axis=-1)
+    return np.concatenate([small[..., :3] / np.maximum(small[..., 3:], 1e-6), small[..., 3:]], axis=-1)
+
+
 # ---------------------------------------------------------------- brushes
 
 def noise(shape, cells, seed, scroll=0.0):
@@ -152,6 +172,95 @@ def pen(n, draw, scale=4):
     return np.asarray(big.resize((n, n), Image.BOX)).astype(float) / 255
 
 
+def spline(points, closed=True, steps=10):
+    """More points on a smooth line through `points`."""
+    p = np.array(points, dtype=float)
+    count = len(p)
+    if count < 3:
+        return [tuple(q) for q in p]
+    out = []
+    for k in range(count if closed else count - 1):
+        a, b, c, d = (p[(k + i) % count] if closed else p[min(max(k + i, 0), count - 1)] for i in (-1, 0, 1, 2))
+        for t in np.arange(steps) / steps:
+            out.append(tuple(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)))
+    return out if closed else out + [tuple(p[-1])]
+
+
+def drawn(w, parts, h=None, mirror=False, glow=(), light=.22, line=.3):
+    """A small picture of a thing or a creature, in the style of the game: flat colours lit from the top left, a dark
+    line around the whole. `parts` are laid over each other, the last on top; each is a colour (0..255) and a shape:
+
+        (colour, [(x, y), ...])             a polygon
+        (colour, [(x, y), ...], "soft")     a rounded shape through these points
+        (colour, [(x, y), ...], .1)         a line this thick, or (.2, .02) from thick to thin
+        (colour, (x, y, rx, ry))            an ellipse; a fifth number turns it to the right, in degrees
+
+    x runs from -1 to 1 over the width, y in the same measure from the top down, 0 in the middle. `mirror` draws every
+    part on the other side too (faces, things seen from the front). Colours listed in `glow` shine: no shadows on them.
+    `line` is how bright the outline is compared to what it surrounds, None leaves it out."""
+    h, scale = h or w, 4
+    unit = w * scale / 2
+    at = lambda x, y: ((x + 1) * unit, (y + h / w) * unit)
+    out, whole = np.zeros((h, w, 4)), np.zeros((h, w), bool)
+    v, u = np.mgrid[0:h, 0:w]
+    for colour, shape, *how in parts:
+        big = Image.new("L", (w * scale, h * scale), 0)
+        pen_ = ImageDraw.Draw(big)
+        if isinstance(shape[0], (int, float)):
+            x, y, rx, ry = shape[:4]
+            turn = math.radians(shape[4] if len(shape) > 4 else 0)
+            circle = [(TURN * k / 40) for k in range(40)]
+            pen_.polygon([at(x + rx * math.cos(a) * math.cos(turn) - ry * math.sin(a) * math.sin(turn),
+                             y + rx * math.cos(a) * math.sin(turn) + ry * math.sin(a) * math.cos(turn)) for a in circle], fill=255)
+        elif how and how[0] != "soft":
+            wide = how[0] if isinstance(how[0], tuple) else (how[0], how[0])
+            way = spline(shape, closed=False)
+            for k, (x, y) in enumerate(way):
+                r = (wide[0] + (wide[1] - wide[0]) * k / max(len(way) - 1, 1)) * unit / 2
+                cx, cy = at(x, y)
+                pen_.ellipse([cx - r, cy - r, cx + r, cy + r], fill=255)
+                if k:
+                    pen_.line([before, (cx, cy)], fill=255, width=max(1, round(2 * r)))
+                before = (cx, cy)
+        else:
+            pen_.polygon([at(x, y) for x, y in (spline(shape) if how else shape)], fill=255)
+        mask = np.asarray(big.resize((w, h), Image.BOX)) > 110
+        if mirror:
+            mask = mask | mask[:, ::-1]
+        if not mask.any():
+            continue
+        rows, cols = np.where(mask.any(1))[0], np.where(mask.any(0))[0]
+        across = (u - cols[0] + .5) / (cols[-1] - cols[0] + 1) * 2 - 1
+        down = (v - rows[0] + .5) / (rows[-1] - rows[0] + 1) * 2 - 1
+        shade = np.round(np.clip(-(across * .4 + down * .7), -1, 1) * 1.6) / 1.6 * light
+        above, under = np.zeros_like(mask), np.zeros_like(mask)
+        above[1:], under[:-1] = mask[:-1], mask[1:]
+        shade = shade + np.where(~above, light * .9, 0) - np.where(~under, light * .9, 0)
+        if tuple(colour[:3]) in {tuple(c[:3]) for c in glow}:
+            shade = 0 * shade
+        rgb = np.clip(np.array(colour[:3]) / 255 * (1 + shade[..., None]) + np.maximum(shade, 0)[..., None] * .1, 0, 1)
+        out[mask, :3] = rgb[mask]
+        out[mask, 3] = colour[3] if len(colour) > 3 else 1
+        whole |= mask
+    if line is not None:
+        total, count = np.zeros((h, w, 3)), np.zeros((h, w))
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            near = np.zeros((h, w, 4))
+            near[max(dy, 0):h + min(dy, 0), max(dx, 0):w + min(dx, 0)] = out[max(-dy, 0):h + min(-dy, 0), max(-dx, 0):w + min(-dx, 0)]
+            there = near[..., 3] > 0
+            total[there] += near[there][:, :3]
+            count += there
+        edge = ~whole & (count > 0)
+        out[edge, :3] = total[edge] / count[edge][:, None] * line
+        out[edge, 3] = 1
+    return out
+
+
+def halo(pixels, colour, radius=4, strength=.6):
+    """The same picture with light around it."""
+    return over(pixels, tone(np.clip(blur(pixels[..., 3], radius) * 1.5, 0, 1), colour, strength))
+
+
 def star(ramp, seed, points=8, n=96):
     """The flash of a hit: uneven rays around a white heart."""
     u, v = grid(n)
@@ -193,6 +302,20 @@ def glint(n, ramp, thin=.05, tall=.45):
                       np.where(a < thin * np.clip(1 - b / tall, 0, 1) ** 1.4, 1.05 - .5 * b / tall, 0))
     heat = np.maximum(heat, np.where(a / .24 + b / .2 < 1, 1, 0))
     return paint(np.maximum(heat, blur(heat, n / 40) * .6), ramp, 8)
+
+
+def flame(shape, seed, phase=0.0, width=.62, lean=.0):
+    """Heat of one standing tongue of fire, its root at the bottom of the picture; `phase` 0..1 loops."""
+    h, w = shape
+    u, v = plane(w, h)
+    up = (1 - v) / 2  # 0 at the root, 1 at the tip
+    sway = .16 * up * np.sin(TURN * (up * 1.1 - phase) + seed) + lean * up
+    wide = width * (np.clip(up * 6, 0, 1) ** .5) * np.clip(1 - up, 0, 1) ** .72
+    torn = fbm((h, w), (5, 4), seed, phase)
+    d = np.abs(u - sway) / np.maximum(wide * (.72 + .55 * torn), 1e-3)
+    heat = np.where(d < 1, np.clip(1 - d, 0, 1) ** .6 * (1.12 - .72 * up), 0)
+    lick = (torn > .62) & (up > .42) & (d < 1.45) & (up < .92)
+    return np.maximum(heat, np.where(lick, .3, 0))
 
 
 def cracks(n, seed=12, width=1.0, reach=.96, cells=(5, 9, 12, 15)):
@@ -347,6 +470,19 @@ def swath(texture):
 def tilted(texture):
     """A flat shape that flies gets a second, tilted sheet for the same reason."""
     return flat(texture) + [sheet_of(texture, "y", 0, 16, 0, 16, turn=("x", 22.5))]
+
+
+def mirrored(elements):
+    """The same boxes seen in a mirror: a left hand from a right one."""
+    out = []
+    for e in elements:
+        one = dict(e, **{"from": [round(16 - e["to"][0], 3), *e["from"][1:]], "to": [round(16 - e["from"][0], 3), *e["to"][1:]]})
+        one["faces"] = {{"east": "west", "west": "east"}.get(side, side): f for side, f in e["faces"].items()}
+        if "rotation" in e:
+            r = e["rotation"]
+            one["rotation"] = dict(r, angle=r["angle"] if r["axis"] == "x" else -r["angle"], origin=[round(16 - r["origin"][0], 3), *r["origin"][1:]])
+        out.append(one)
+    return out
 
 
 SWATCH = 32  # side of a picture of swatches: 4 x 4 patches of 8 pixels

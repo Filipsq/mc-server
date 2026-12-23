@@ -1,0 +1,1442 @@
+150: # Astralny Kot
+  # Leniwy i wszystko mu wolno. Najpierw się przeciąga, potem jednym ruchem rozcina przestrzeń, a resztę robi dla zabawy.
+  name: Dziewięć Żyć
+  look: {1: pazurami rozcina przestrzeń, 3: wskakuje w szczelinę i spada z nieba, 5: toczy po wrogach kłębek z gwiazd, 6: z nieba klepie wielka łapa z mgławicy}
+  color: 0xB48CFF
+  second: 0xFFD98A
+  radius: 1.8
+  hits: [{t: 12, weight: 3}, {t: 27, weight: 3, od: 3}, {t: 41, weight: 2, od: 5}, {t: 50, weight: 2, od: 5}, {t: 63, weight: 5, od: 6}]
+  end: {1: 27, 3: 39, 5: 60, 6: 75}
+  body:
+    # przeciąga się: przód nisko, ogon w górze
+    - {t: 4, way: 0, fwd: -0.2, lean: 15, tall: 0.86, head: -24, curl: 46, legs: 20, arms: 120}
+    - {t: 8, way: 0.04, fwd: -0.28, up: 0, lean: 17, yaw: 0, roll: 0, tall: 0.83, head: -28, curl: 52, legs: 24}
+    # i nagle jest przy wrogu
+    - {t: 10, way: 0.85, up: 0.5, lean: -20, tall: 1.08, head: 0, legs: 36, arm: 168, arm2: 20, yaw: 26}
+    - {t: 12, way: 1, up: 0.05, fwd: 0.1, lean: 16, tall: 0.96, legs: 0, arm: 24, yaw: -34, roll: -12, curl: 10, ease: in}
+    - {t: 16, fwd: -0.25, side: 0, lean: 0, tall: 1, yaw: 0, roll: 0, arm: 0, arm2: 0, curl: 24, tail: 20}
+    # 3: przyczaja się, wskakuje w szczelinę z boku i wypada z tej nad wrogiem
+    - {t: 19, od: 3, fwd: -0.4, side: 0.3, tall: 0.78, lean: 8, yaw: 40, tail: -20, up: 0.05, legs: 0}
+    - {t: 22, od: 3, side: 1.0, fwd: -0.15, up: 0.45, tall: 1.12, lean: -16, legs: 40, arms: 100, yaw: 50, size: 1}
+    - {t: 23, od: 3, side: 1.2, size: 0.03, ease: in}
+    - {t: 24, od: 3, side: 0, up: 2.5, fwd: 0.35, yaw: 0, lean: 0, size: 0.03, legs: 0, ease: snap}
+    - {t: 25, od: 3, size: 1.05, up: 2.1, lean: 14, legs: 30, arms: 150}
+    - {t: 27, od: 3, up: 0.1, fwd: 0.2, size: 1, tall: 0.74, lean: 10, legs: -12, arms: 40, tail: -20, ease: in}
+    - {t: 31, od: 3, up: 0, fwd: -0.35, tall: 1, lean: 0, legs: 0, arms: 0, tail: 24, curl: 30, side: 0, yaw: 0}
+    # 5: trąca kłębek raz w prawo, raz w lewo
+    - {t: 35, od: 5, side: -0.35, tall: 0.86, yaw: -34, arm: 120, arm2: 10, tail: -30, head: 10}
+    - {t: 37, od: 5, side: -0.2, yaw: 30, arm: 40, lean: 8, up: 0, ease: in}
+    - {t: 43, od: 5, side: 0.6, up: 0.35, yaw: 0, arm: 0, arm2: 120, tall: 1.05}
+    - {t: 46, od: 5, side: 0.75, up: 0, yaw: -36, arm2: 36, tall: 0.88, tail: -30, ease: in}
+    - {t: 50, od: 5, side: 0.3, yaw: 0, arm2: 0, lean: 0, head: 0, tall: 1, tail: 20, arm: 0}
+    # 6: siada, bez pośpiechu podnosi łapę i klepie; wielka łapa na niebie robi to samo
+    - {t: 55, od: 6, side: 0, fwd: -0.5, tall: 0.94, lean: -10, arm: 172, head: -16, curl: 40}
+    - {t: 60, od: 6, arm: 178, lean: -13, head: -20, curl: 48}
+    - {t: 63, od: 6, arm: 26, lean: 20, head: 12, tall: 0.86, ease: in}
+    - {t: 67, od: 6, arm: 34, lean: 14}
+  fx:
+    # 1: trzy rozcięcia, za nimi kosmos
+    - {model: kres_rysy, tint: none, at: target, pos: [0, 1.1, -0.55], face: true, scale: [[0.5, 0.2, 1], [1.8, 1.8, 1]], ease: back, start: 11, life: 10, fade: 3}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.5, 1.9], start: 11, life: 7, fade: 5}
+    # 2: z rozcięć sypią się gwiazdy
+    - {model: gwiazda_mala, tint: none, od: 2, at: target, pos: [0, 1.1, -0.3], face: true, around: true, ring: [5, 0.15, 0.85], hop: 0.9, rise: -0.9, scale: [0.34, 0.16], start: 13, life: 11, fade: 4, rough: 0.5}
+    # 3: szczelina z boku i druga nad wrogiem
+    - {model: kres_zrenica, tint: none, od: 3, at: target, pos: [1.0, 1.0, -0.55], face: upright, scale: [[0.03, 0.8, 1], [0.95, 0.95, 1]], ease: heave, start: 18, life: 9, fade: 0, hit: 1}
+    - {model: kres_zrenica, tint: none, od: 3, at: target, pos: [0, 3.5, 0], rot: [0, 0, 90], face: upright, scale: [[0.03, 0.8, 1], [0.95, 1.1, 1]], ease: heave, start: 21, life: 9, fade: 0, hit: 1}
+    - {model: kres_rysy, tint: none, od: 3, at: target, pos: [0, 1.1, -0.55], rot: [0, 0, 78], face: true, scale: [[0.5, 0.2, 1], [1.8, 1.8, 1]], ease: back, start: 26, life: 9, fade: 3, hit: 1}
+    - {model: ring, tint: second, od: 3, at: target, pos: [0, 0.08, 0], scale: [0.5, 2.1], start: 26, life: 7, fade: 5, hit: 1}
+    # 4: ląduje tak, że na ziemi zostaje świecący ślad łapy
+    - {model: wspolne_lapa, tint: second, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.6, 1.5], ease: back, start: 26, life: 16, fade: 8, hit: 1}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.32, 0], ring: [6, 0.62, 0.8], rot: [-90, 0, 0], swing: -40, rise: 0.4, ease: heave, scale: 0.28, start: 26, life: 12, fade: 0, rough: 0.6, hit: 1}
+    - {model: gwiazda_mala, tint: none, od: 4, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [6, 0.3, 1.3], hop: 1.1, scale: [0.36, 0.14], start: 27, life: 10, fade: 4, rough: 0.5, lod: medium, hit: 1}
+    # 5: kłębek toczy się tam i z powrotem, a za nim rozwija się nić
+    - {model: kres_klebek, tint: none, od: 5, at: target, pos: [-1.6, 0.55, -0.1], rot: [90, 0, 0], scale: [0.05, 0.62], ease: back, start: 32, life: 4, fade: 0, hit: 2}
+    - {model: kres_klebek, tint: none, od: 5, at: target, pos: [-1.6, 0.55, -0.1], rot: [90, 0, 0], travel: 3.3, heading: 90, tumble: -560, flap: [1, 4], scale: 0.62, ease: linear, start: 37, life: 8, fade: 0, hit: 2}
+    - {model: kres_klebek, tint: none, od: 5, at: target, pos: [1.7, 0.55, -0.1], rot: [-90, 0, 0], travel: 3.6, heading: -90, tumble: -600, flap: [1, 4], hop: 0.9, scale: [0.62, 0.5], ease: linear, start: 46, life: 9, fade: 3, hit: 3}
+    - {model: kres_nic, tint: none, od: 5, at: target, pos: [-1.6, 0.06, -0.1], rot: [90, 0, 0], pivot: [0, 0, 0.5], scale: [[0.42, 1, 0.1], [0.42, 1, 3.3]], ease: linear, start: 37, life: 8, fade: 0, hit: 2}
+    - {model: kres_nic, tint: none, od: 5, at: target, pos: [-1.6, 0.06, -0.1], rot: [90, 0, 0], pivot: [0, 0, 0.5], scale: [[0.42, 1, 3.3], [0.42, 1, 3.3]], start: 45, life: 14, fade: 7, hit: 2}
+    - {model: gala_blysk, tint: none, od: 5, at: target, pos: [0, 0.9, -0.2], face: true, scale: [0.4, 1.5], start: 40, life: 5, fade: 4, hit: 2}
+    - {model: gala_blysk, tint: none, od: 5, at: target, pos: [0, 0.9, -0.2], rot: [0, 0, 40], face: true, scale: [0.4, 1.5], start: 49, life: 5, fade: 4, hit: 3}
+    # 6: wielka łapa: wisi, opada, spłaszcza się i odchodzi w niebo
+    - {model: gala_galaktyka, tint: none, od: 6, at: target, pos: [0, 0.07, 0], scale: [0.3, 2.3], spin: 120, start: 52, life: 12, fade: 3, hit: 4}
+    - {model: kres_lapa, tint: none, od: 6, at: target, pos: [0, 5.4, -0.4], face: upright, rise: -1.6, scale: [[1.2, 1.2, 1], [1.7, 1.7, 1]], start: 53, life: 7, fade: 0, hit: 4}
+    - {model: kres_lapa, tint: none, od: 6, at: target, pos: [0, 3.8, -0.4], face: upright, rise: -3.8, scale: 1.7, ease: in, start: 60, life: 2, fade: 0, hit: 4}
+    - {model: kres_lapa, tint: none, od: 6, at: target, pos: [0, 0, -0.4], face: upright, scale: [[2.1, 1.2, 1], [1.7, 1.7, 1]], ease: back, start: 63, life: 8, fade: 0, hit: 4}
+    - {model: kres_lapa, tint: none, od: 6, at: target, pos: [0, 0, -0.4], face: upright, rise: 4, scale: 1.7, ease: in, start: 71, life: 7, fade: 4, hit: 4}
+    - {model: gala_krag, tint: none, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.9, 3.7], start: 62, life: 9, fade: 6, hit: 4}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.34, 0], ring: [9, 1.05, 1.25], rot: [-90, 0, 0], swing: -46, rise: 0.6, ease: heave, scale: 0.36, start: 62, life: 13, fade: 0, rough: 0.5, hit: 4}
+    - {model: gwiazda_mala, tint: none, od: 6, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [8, 0.6, 2.0], hop: 1.9, scale: [0.5, 0.2], start: 62, life: 13, fade: 5, rough: 0.5, lod: medium, hit: 4}
+  struck:
+    - {model: wspolne_cios, tint: core, at: origin, face: true, scale: [0.5, 1.3], life: 3, fade: 2}
+    - {model: gala_gwiazdka, tint: none, od: 2, at: origin, face: true, ring: [4, 0.2, 0.9], scale: [0.3, 0.12], life: 8, fade: 4, lod: medium}
+  sounds:
+    - {play: kompan.kot_syk, t: 2, volume: 0.6, pitch: 0.85}
+    - {play: umbra.rozdarcie, t: 11, at: target, volume: 0.9, pitch: 1.15}
+    - {play: kompan.portal, t: 21, od: 3, at: target, volume: 0.7, pitch: 1.3}
+    - {play: feral.lapa, t: 27, od: 3, at: target, pitch: 1.1}
+    - {play: kompan.maluch_radosc, t: 35, od: 5, volume: 0.5, pitch: 0.9}
+    - {play: nebula.stuk, t: 41, od: 5, at: target, pitch: 1.2}
+    - {play: nebula.stuk, t: 50, od: 5, at: target, pitch: 1.35}
+    - {play: kompan.kosmos_szum, t: 54, od: 6, at: target, volume: 0.8}
+    - {play: feral.mlot, t: 62, od: 6, at: target, pitch: 0.75}
+  basic:
+    - {model: gwiazda_mala, tint: none, at: path, face: true, scale: 0.4, spin: 90, life: 4}
+    - {model: gala_gwiazdka, tint: none, at: wake, every: 1, face: true, scale: [0.26, 0.1], life: 5, fade: 3, lod: medium}
+    - {model: kres_rysy, tint: none, at: origin, face: true, scale: [[0.3, 0.15, 1], [0.95, 0.95, 1]], ease: back, life: 6, fade: 3}
+151: # Jelonek Gwiezdny
+  # Mały i dumny. Zanim uderzy, wypina pierś; porożem rysuje na niebie znak, a ten znak w końcu ożywa.
+  name: Gwiezdne Rogi
+  look: {1: zaciska na wrogu złote żuwaczki, 3: rysuje na niebie poroże i strzela z jego gwiazd, 5: chwyta cień wroga i ciska nim o ziemię, 6: gwiazdozbiór ożywa i bodzie jako wielki jeleń}
+  color: 0xD8CEFF
+  second: 0xFFD45E
+  radius: 1.7
+  hits: [{t: 12, weight: 3}, {t: 26, weight: 2, od: 3}, {t: 30, weight: 2, od: 3}, {t: 46, weight: 3, od: 5}, {t: 61, weight: 5, od: 6}]
+  end: {1: 25, 3: 40, 5: 57, 6: 73}
+  body:
+    # wypina pierś, a potem pędzi nisko przy ziemi
+    - {t: 4, way: 0, fwd: -0.15, up: 0.12, lean: -22, head: -24, wings: 34, flap: 0, tall: 1.08}
+    - {t: 7, way: 0.03, fwd: -0.3, lean: -18, head: -20, wings: 40, shake: 0.35}
+    - {t: 12, way: 1, fwd: 0, up: 0.05, lean: 12, head: 20, wings: 10, flap: 1, tall: 0.94, shake: 0, ease: in}
+    - {t: 16, fwd: -0.1, lean: 6, head: 6, shake: 0.5}
+    # 3: wzlatuje i kłania się dwa razy, za każdym razem strzela jedna strona poroża
+    - {t: 21, od: 3, way: 0.8, up: 0.95, lean: -20, roll: 0, head: -28, wings: 30, flap: 1, shake: 0, tall: 1}
+    - {t: 24, od: 3, up: 1.0, lean: -24, roll: -14, head: -30}
+    - {t: 26, od: 3, up: 0.8, lean: 18, roll: -8, head: 26, ease: in}
+    - {t: 28, od: 3, up: 0.95, lean: -14, roll: 14, head: -20}
+    - {t: 30, od: 3, up: 0.8, lean: 18, roll: 8, head: 26, ease: in}
+    # 5: spada, chwyta, wyrzuca nad siebie i wali o ziemię
+    - {t: 36, od: 5, way: 0.9, up: 0.5, lean: -12, roll: 0, head: -10, flap: 1, wings: 30}
+    - {t: 38, od: 5, way: 1, up: 0, fwd: 0.1, lean: 18, head: 24, flap: 0, wings: 6, tall: 1, ease: in}
+    - {t: 42, od: 5, up: 0.5, fwd: -0.3, lean: -74, head: -34, wings: 60, tall: 1.1, ease: out}
+    - {t: 44, od: 5, up: 0.55, lean: -78}
+    - {t: 46, od: 5, up: 0, fwd: 0.1, lean: 30, head: 26, wings: 10, tall: 0.86, ease: in}
+    - {t: 50, od: 5, fwd: -0.2, lean: 0, head: 0, tall: 1, way: 1, flap: 0}
+    # 6: unosi głowę, woła jelenia i razem z nim pochyla rogi
+    - {t: 54, od: 6, way: 0.85, up: 0.7, lean: -30, head: -34, wings: 56, flap: 0.8, shake: 0}
+    - {t: 57, od: 6, up: 0.75, lean: -34, head: -38, shake: 0.4}
+    - {t: 61, od: 6, up: 0.4, lean: 26, head: 32, wings: 10, shake: 0, ease: in}
+    - {t: 65, od: 6, up: 0.3, lean: 14, head: 16}
+  shots:
+    - {t: 22, end: 26, od: 3, from: target, pos: [-0.62, 3.75, -0.1], aim: [0, 0.9, 0]}
+    - {t: 26, end: 30, od: 3, from: target, pos: [0.62, 3.75, -0.1], aim: [0, 0.9, 0]}
+  fx:
+    # 1: żuwaczki otwierają się, zamykają i trzymają
+    - {model: kres_zuwaczka_l, tint: none, at: self, sized: false, pos: [-0.22, 0.5, 0.15], rot: [-66, 8, 0], spin: 64, pivot: [0, 0, 0.75], scale: [0.45, 1.2], ease: swing, start: 5, life: 7, fade: 0}
+    - {model: kres_zuwaczka_p, tint: none, at: self, sized: false, pos: [0.22, 0.5, 0.15], rot: [66, 8, 0], spin: -64, pivot: [0, 0, 0.75], scale: [0.45, 1.2], ease: swing, start: 5, life: 7, fade: 0}
+    - {model: kres_zuwaczka_l, tint: none, at: self, sized: false, pos: [-0.22, 0.5, 0.15], rot: [-2, 8, 0], spin: -26, pivot: [0, 0, 0.75], scale: 1.2, ease: in, start: 13, life: 7, fade: 3}
+    - {model: kres_zuwaczka_p, tint: none, at: self, sized: false, pos: [0.22, 0.5, 0.15], rot: [2, 8, 0], spin: 26, pivot: [0, 0, 0.75], scale: 1.2, ease: in, start: 13, life: 7, fade: 3}
+    - {model: gwiazda_blysk, tint: none, at: target, pos: [0, 0.9, 0.05], face: true, scale: [0.5, 1.7], start: 11, life: 5, fade: 4}
+    - {model: ring, tint: second, at: target, pos: [0, 0.07, 0], scale: [0.5, 1.9], start: 11, life: 7, fade: 5}
+    # 2: przed skokiem na rogach zapala się gwiazda, a po zatrzaśnięciu lecą iskry
+    - {model: gwiazda_mala, tint: none, od: 2, at: self, pos: [0, 1.15, 0.45], face: true, scale: [0.1, 0.75], spin: 90, start: 3, life: 7, fade: 2}
+    - {model: gwiazda_odprysk, tint: none, od: 2, at: target, face: upright, scale: [0.6, 1.4], start: 12, life: 6, fade: 4}
+    # 3: poroże z gwiazd nad wrogiem; strzela raz lewą, raz prawą stroną
+    - {model: kres_poroze, tint: none, od: 3, at: target, pos: [0, 3.0, -0.1], face: true, scale: [0.3, 1.5], ease: back, start: 18, life: 15, fade: 4, hit: 1}
+    - {model: gwiazda_blysk, tint: none, od: 3, at: target, pos: [0, 0.9, -0.3], face: true, scale: [0.4, 1.4], start: 25, life: 4, fade: 3, hit: 1}
+    - {model: gwiazda_blysk, tint: none, od: 3, at: target, pos: [0, 0.9, -0.3], rot: [0, 0, 45], face: true, scale: [0.4, 1.6], start: 29, life: 5, fade: 4, hit: 2}
+    # 4: pod wrogiem pęka ziemia i świeci
+    - {model: gala_krater, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.8, 2.2], start: 25, life: 17, fade: 8, hit: 1}
+    - {model: gwiazda_slup, tint: none, od: 4, at: target, face: upright, scale: [[0.9, 0.5, 1], [0.7, 1.9, 1]], start: 29, life: 8, fade: 5, hit: 2}
+    # 5: cień wroga leci w górę i spada
+    - {model: kres_zuwaczka_l, tint: none, od: 5, at: target, pos: [-0.14, 0.6, -1.0], rot: [-60, 4, 0], spin: 58, pivot: [0, 0, 0.75], scale: 0.72, ease: in, start: 35, life: 3, fade: 0, hit: 3}
+    - {model: kres_zuwaczka_p, tint: none, od: 5, at: target, pos: [0.14, 0.6, -1.0], rot: [60, 4, 0], spin: -58, pivot: [0, 0, 0.75], scale: 0.72, ease: in, start: 35, life: 3, fade: 0, hit: 3}
+    - {model: kres_zuwaczka_l, tint: none, od: 5, at: target, pos: [-0.14, 0.6, -1.0], rot: [-2, 4, 0], tumble: 90, pivot: [0, 0, 0.75], scale: 0.72, ease: out, start: 39, life: 4, fade: 2, hit: 3}
+    - {model: kres_zuwaczka_p, tint: none, od: 5, at: target, pos: [0.14, 0.6, -1.0], rot: [2, 4, 0], tumble: 90, pivot: [0, 0, 0.75], scale: 0.72, ease: out, start: 39, life: 4, fade: 2, hit: 3}
+    - {model: cien_klon, tint: none, od: 5, at: target, pos: [0, 0.9, 0], hop: 3.2, tumble: 560, flap: [1, 4], pivot: [0, 0.7, 0], scale: 0.72, ease: linear, start: 38, life: 7, fade: 0, hit: 3}
+    - {model: cien_klon, tint: none, od: 5, at: target, pos: [0, 0.25, -0.1], rot: [0, 86, 0], pivot: [0, 0.7, 0], scale: [[0.72, 0.72, 0.72], [0.95, 0.95, 0.2]], start: 46, life: 7, fade: 5, hit: 3}
+    - {model: ground, tint: none, od: 5, at: target, pos: [0, -0.32, 0], ring: [7, 0.7, 0.92], rot: [-90, 0, 0], swing: -44, rise: 0.5, ease: heave, scale: 0.32, start: 45, life: 13, fade: 0, rough: 0.6, hit: 3}
+    - {model: gala_fala, tint: none, od: 5, at: target, pos: [0, 0.09, 0], scale: [0.6, 2.9], start: 45, life: 9, fade: 6, hit: 3}
+    # 6: na niebie znowu staje poroże, a spod niego wybiega jeleń
+    - {model: kres_poroze, tint: none, od: 6, at: target, pos: [0, 3.5, 0.2], face: true, scale: [0.3, 1.9], ease: back, start: 49, life: 9, fade: 3, hit: 4}
+    - {model: gala_blysk, tint: none, od: 6, at: target, pos: [-2.1, 1.4, 0], face: true, scale: [0.4, 2.4], start: 53, life: 6, fade: 4, hit: 4}
+    - {model: kres_jelen, tint: none, od: 6, at: target, pos: [-2.1, 0, -0.2], face: upright, travel: 0.35, heading: 90, flap: [5, 6], scale: [[0.4, 0.4, 1], [2.1, 2.1, 1]], ease: back, start: 53, life: 4, fade: 0, hit: 4}
+    - {model: kres_jelen, tint: none, od: 6, at: target, pos: [-1.75, 0, -0.2], face: upright, travel: 4.3, heading: 90, flap: [7, 6], hop: 0.5, scale: 2.1, ease: linear, start: 57, life: 10, fade: 3, hit: 4}
+    - {model: gwiazda_mala, tint: none, od: 6, at: target, pos: [-1.6, 0.3, -0.2], face: true, hop: 0.7, scale: [0.55, 0.2], start: 57, life: 12, fade: 5, repeat: {times: 6, step: [0.7, 0.1, 0], start: 1}, hit: 4}
+    - {model: gwiazda_wybuch, tint: none, od: 6, at: target, pos: [0, 1.1, -0.2], face: true, scale: [0.8, 2.9], start: 60, life: 6, fade: 5, hit: 4}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.34, 0], ring: [8, 0.85, 1.1], rot: [-90, 0, 0], swing: -46, rise: 0.6, ease: heave, scale: 0.36, start: 60, life: 12, fade: 0, rough: 0.6, lod: medium, hit: 4}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.7, 3.5], start: 60, life: 9, fade: 7, hit: 4}
+    # promienie z gwiazd poroża
+    - {model: gwiazda_mala, tint: none, od: 3, at: path, face: true, scale: 1.0, spin: 60, life: 4}
+    - {model: kres_promien, tint: second, od: 3, at: line, every: 1, scale: [[0.5, 0.5, 1], [0.15, 0.15, 1]], life: 7, fade: 3, sized: false}
+  struck:
+    - {model: wspolne_cios, tint: core, at: origin, face: true, scale: [0.5, 1.3], life: 3, fade: 2}
+    - {model: gwiazda_mala, tint: none, od: 2, at: origin, face: true, ring: [4, 0.2, 0.9], scale: [0.3, 0.12], life: 8, fade: 4, lod: medium}
+  sounds:
+    - {play: kompan.owad_bzyk, t: 2, volume: 0.6, pitch: 1.2}
+    - {play: kompan.szczypce, t: 12, at: target, pitch: 1.1}
+    - {play: astra.linia, t: 18, od: 3, at: target, volume: 0.7}
+    - {play: astra.strzal, t: 26, od: 3, at: target, pitch: 1.1}
+    - {play: astra.strzal, t: 30, od: 3, at: target, pitch: 1.25}
+    - {play: kompan.szczypce, t: 38, od: 5, at: target, pitch: 0.85}
+    - {play: terron.uderzenie, t: 46, od: 5, at: target, volume: 0.9, pitch: 1.1}
+    - {play: astra.otwarcie, t: 51, od: 6, at: target}
+    - {play: kompan.kopyta, t: 56, od: 6, at: target}
+    - {play: astra.wybuch, t: 61, od: 6, at: target}
+  basic:
+    - {model: gwiazda_mala, tint: none, at: path, face: true, scale: 0.42, spin: 120, life: 4}
+    - {model: gwiazda_linia, tint: none, at: line, every: 1, scale: [[0.16, 0.16, 1], [0.05, 0.05, 1]], life: 4, fade: 3, sized: false}
+    - {model: gwiazda_blysk, tint: none, at: origin, face: true, scale: [0.3, 0.9], life: 4, fade: 3}
+152: # Lewiatan Galaktyki
+  # Prastary, głodny i powolny. Każdy ruch zaczyna od spokojnego wdechu; na końcu widać, jak wielki jest naprawdę.
+  name: Połknięcie Gwiazdy
+  look: {1: powoli otwiera paszczę i kłapie, 3: nurkuje w próżnię i wynurza się pod wrogiem, 5: wciąga wrogów wielkim wdechem, 6: jego wielka głowa zamyka się na wrogach i pluje gwiazdą}
+  color: 0x8D69FA
+  second: 0xFFE9B4
+  radius: 3.3
+  hits: [{t: 14, weight: 3}, {t: 30, weight: 3, od: 3}, {t: 45, weight: 1, od: 5}, {t: 50, weight: 2, od: 5}, {t: 63, weight: 4, od: 6}, {t: 70, weight: 3, od: 6}]
+  end: {1: 29, 3: 44, 5: 61, 6: 76}
+  pivot: 0.4
+  body:
+    # unosi głowę, zawisa i kłapie całym ciężarem
+    - {t: 6, way: 0.35, up: 0.3, lean: -16, head: -20, tail: 18, wag: 0.5, tall: 1.05}
+    - {t: 10, way: 0.6, up: 0.4, lean: -22, head: -28, tail: -14}
+    - {t: 14, way: 1, do: 4, up: 0, fwd: -0.1, lean: 16, head: 26, tail: 0, tall: 0.94, ease: in}
+    - {t: 14, way: 1, od: 5, up: 0, fwd: -0.95, lean: 16, head: 26, tail: 0, tall: 0.94, ease: in}
+    - {t: 18, up: 0.05, lean: 4, head: -8, tall: 1.08}
+    # 3: nurkuje w ziemię, a wyskakuje pionowo pod wrogiem
+    - {t: 20, od: 3, up: 0.5, fwd: -0.9, lean: -14, head: -10, tall: 1}
+    - {t: 24, od: 3, up: -1.5, fwd: -0.5, lean: 66, head: 10, ease: in}
+    - {t: 26, od: 3, up: -2.3, fwd: 0.15, lean: -20, head: 0}
+    - {t: 28, od: 3, up: -1.7, fwd: 0.2, lean: -78, head: -14}
+    - {t: 31, od: 3, up: 0.4, fwd: 0.1, lean: -84, head: 14, wag: 1, ease: out}
+    - {t: 33, od: 3, way: 1, up: 0.45, fwd: 0, lean: -80, head: 4}
+    - {t: 37, od: 3, up: 0, fwd: -0.9, side: 0, lean: 8, head: 8, wag: 0.4, tall: 0.9, ease: in}
+    - {t: 37, od: 5, way: 0.5}
+    # 5: cofa się i wciąga powietrze razem ze wszystkim, co stoi przed nim
+    - {t: 41, od: 5, way: 0, fwd: -0.35, side: 0.3, up: 0.15, lean: -8, head: -16, tall: 1.06, size: 1, shake: 0}
+    - {t: 50, od: 5, way: 0, fwd: -0.45, side: 0.3, up: 0.15, lean: -4, head: -10, tall: 1.02, size: 1.14, shake: 0.4}
+    - {t: 53, od: 5, fwd: -0.2, side: 0.3, lean: 10, head: 18, tall: 0.86, size: 1.02, shake: 0, ease: in}
+    - {t: 56, od: 5, lean: 0, head: 0, tall: 1.03}
+    # 6: ryczy, zamyka szczęki razem ze swoją wielką głową, gryzie i pluje
+    - {t: 59, od: 6, way: 0, fwd: -0.3, side: 0.45, up: 0.5, lean: -28, head: -30, size: 1, wag: 1}
+    - {t: 63, od: 6, way: 0, fwd: -0.1, side: 0.45, up: 0.1, lean: 18, head: 26, tall: 0.92, wag: 0, shake: 0, ease: in}
+    - {t: 68, od: 6, up: 0.2, lean: -10, head: -20, tall: 1.06, shake: 0.5}
+    - {t: 70, od: 6, way: 0, fwd: -0.1, side: 0.45, up: 0.1, lean: 12, head: 10, tall: 0.96, shake: 0, ease: in}
+  shots:
+    - {t: 41, end: 46, od: 5, from: target, to: body, pos: [0.55, 0.4, 0.3], aim: [0, 0.45, 1.05], swirl: [0.5, 1], repeat: {times: 4, t: 2, end: 2, pos: [-0.4, 0.35, 0.05]}}
+  fx:
+    # 1: gwiezdne kły zamykają się na wrogu
+    - {model: wspolne_szczeki, tint: second, at: target, pos: [0, 2.7, -0.3], face: true, rise: -1.1, scale: [0.35, 0.66], ease: in, start: 9, life: 4, fade: 0}
+    - {model: wspolne_szczeki, tint: second, at: target, pos: [0, 0.0, -0.3], rot: [0, 0, 180], face: true, rise: 0.75, scale: [0.35, 0.66], ease: in, start: 9, life: 4, fade: 0}
+    - {model: wspolne_szczeki, tint: second, at: target, pos: [0, 1.6, -0.3], face: true, scale: [0.66, 0.7], start: 14, life: 5, fade: 4}
+    - {model: wspolne_szczeki, tint: second, at: target, pos: [0, 0.75, -0.3], rot: [0, 0, 180], face: true, scale: [0.66, 0.7], start: 14, life: 5, fade: 4}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.5, 1.8], start: 13, life: 8, fade: 6}
+    # 2: płynie w gwiezdnym pyle
+    - {model: gwiazda_pyl, tint: none, od: 2, at: trail, every: 2, pos: [0, 0.4, -0.3], face: true, rise: -0.3, scale: [1.1, 1.6], start: 5, life: 16, fade: 9}
+    - {model: gala_blysk, tint: none, od: 2, at: target, pos: [0, 1.15, -0.32], face: true, scale: [0.2, 0.75], start: 13, life: 5, fade: 4}
+    # 3: toń w miejscu, gdzie zanurkował, i toń pod wrogiem
+    - {model: kres_ton, tint: none, od: 3, at: steps, every: 8, pos: [0, 0.06, 0.2], scale: [[0.2, 1, 0.2], [2.0, 1, 2.0]], ease: heave, start: 18, life: 13, fade: 0}
+    - {model: kres_ton, tint: none, od: 3, at: target, pos: [0, 0.07, 0], scale: [[0.15, 1, 0.15], [1.45, 1, 1.45]], ease: heave, start: 23, life: 17, fade: 0, hit: 1}
+    - {model: wspolne_plusk, tint: main, od: 3, at: target, pos: [0, 0, -0.2], face: upright, scale: [[0.7, 0.2, 1], [1.2, 1.3, 1]], start: 28, life: 9, fade: 5, hit: 1}
+    - {model: gwiazda_mala, tint: none, od: 3, at: target, pos: [0, 0.3, 0], face: true, around: true, ring: [6, 0.25, 0.85], hop: 2.4, scale: [0.24, 0.1], start: 29, life: 13, fade: 4, rough: 0.6, lod: medium, hit: 1}
+    # 4: razem z nim z toni bije słup światła
+    - {model: gwiazda_slup, tint: none, od: 4, at: target, pos: [0, 0, 0.1], face: upright, scale: [[0.9, 0.3, 1], [0.8, 1.7, 1]], start: 28, life: 9, fade: 5, hit: 1}
+    - {model: gala_krag, tint: none, od: 4, at: target, pos: [0, 0.09, 0], scale: [0.7, 2.3], start: 29, life: 9, fade: 6, hit: 1}
+    # 5: wdech
+    - {model: gala_wir, tint: none, od: 5, at: target, pos: [0, 0.08, 0], scale: [2.0, 0.5], spin: -300, ease: linear, start: 40, life: 12, fade: 3, hit: 3}
+    - {model: kres_wdech, tint: none, od: 5, at: beam, pos: [0, 0.45, 1.05], aim: [0, 1.1, 0.5], scale: [[0.5, 0.5, 1], [1.5, 1.5, 1]], start: 41, life: 11, fade: 3}
+    - {model: gala_blysk, tint: none, od: 5, at: target, pos: [0, 1.1, -0.2], face: true, scale: [0.6, 0.15], ease: in, start: 43, life: 4, fade: 0, hit: 2}
+    - {model: gala_blysk, tint: none, od: 5, at: target, pos: [0, 1.1, -0.2], face: true, scale: [0.8, 0.15], ease: in, start: 48, life: 4, fade: 0, hit: 3}
+    # 6: głowa spada z góry, żuchwa wychodzi z ziemi
+    - {model: kres_ton, tint: none, od: 6, at: target, pos: [0, 0.06, 0], scale: [[0.2, 1, 0.2], [1.8, 1, 1.8]], ease: heave, start: 55, life: 18, fade: 0, hit: 4}
+    - {model: kres_leb, tint: none, od: 6, at: target, pos: [0, 4.4, -0.24], face: upright, rise: -0.7, scale: [0.4, 1.35], ease: back, start: 55, life: 5, fade: 0, hit: 4}
+    - {model: kres_leb, tint: none, od: 6, at: target, pos: [0, 3.7, -0.24], face: upright, rise: -3.5, scale: 1.35, ease: in, start: 60, life: 3, fade: 0, hit: 4}
+    - {model: kres_zuchwa, tint: none, od: 6, at: target, pos: [0, -2.2, -0.26], face: upright, rise: 2.2, scale: 1.35, ease: in, start: 58, life: 5, fade: 0, hit: 4}
+    - {model: kres_mrok, tint: none, od: 6, at: target, pos: [0, 1.9, 0], face: true, scale: [0.6, 1.75], ease: back, start: 62, life: 8, fade: 0, hit: 4}
+    - {model: kres_leb, tint: none, od: 6, at: target, pos: [0, 0.2, -0.24], face: upright, flap: [2.5, 4], scale: [[1.45, 1.2, 1], [1.35, 1.35, 1]], ease: back, start: 64, life: 5, fade: 0, hit: 4}
+    - {model: kres_zuchwa, tint: none, od: 6, at: target, pos: [0, 0, -0.26], face: upright, flap: [-2.5, 4], scale: 1.35, start: 64, life: 5, fade: 0, hit: 4}
+    - {model: kres_leb, tint: none, od: 6, at: target, pos: [0, 0.2, -0.24], face: upright, rise: 2.6, scale: [1.35, 1.6], start: 69, life: 6, fade: 5, hit: 5}
+    - {model: kres_zuchwa, tint: none, od: 6, at: target, pos: [0, 0, -0.26], face: upright, rise: -1.6, scale: [1.35, 1.5], start: 69, life: 6, fade: 5, hit: 5}
+    - {model: gala_nova, tint: none, od: 6, at: target, pos: [0, 1.6, -0.3], face: true, scale: [0.4, 2.3], start: 68, life: 8, fade: 5, hit: 5}
+    - {model: gwiazda_duza, tint: none, od: 6, at: target, pos: [0, 1.6, -0.34], face: true, scale: [1.7, 0.3], spin: 60, start: 68, life: 8, fade: 3, hit: 5}
+    - {model: gala_krag, tint: none, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.7, 2.9], start: 69, life: 9, fade: 7, hit: 5}
+    - {model: gwiazda_mala, tint: none, od: 5, at: path, face: true, scale: 0.55, spin: 90, life: 5}
+  struck:
+    - {model: wspolne_cios, tint: core, at: origin, face: true, scale: [0.5, 1.4], life: 3, fade: 2}
+    - {model: gala_gwiazdka, tint: none, od: 2, at: origin, face: true, ring: [4, 0.2, 0.9], scale: [0.34, 0.14], life: 8, fade: 4, lod: medium}
+  sounds:
+    - {play: kompan.wieloryb_spiew, t: 1, volume: 0.7, pitch: 0.75}
+    - {play: draven.klapniecie, t: 13, at: target, pitch: 0.8}
+    - {play: nebula.dziura, t: 22, od: 3, at: target, volume: 0.7}
+    - {play: nereus.gejzer, t: 29, od: 3, at: target, pitch: 0.8}
+    - {play: noctis.wdech, t: 42, od: 5, at: target, pitch: 0.7}
+    - {play: draven.paszcza, t: 51, od: 5, at: target, volume: 0.8, pitch: 0.8}
+    - {play: draven.ryk, t: 55, od: 6, pitch: 0.7}
+    - {play: noctis.szczeki, t: 62, od: 6, at: target, pitch: 0.7}
+    - {play: nebula.nowa, t: 69, od: 6, at: target}
+  basic:
+    - {model: gala_gwiazdka, tint: none, at: path, face: true, scale: 0.42, spin: 60, life: 4}
+    - {model: gwiazda_pyl, tint: none, at: wake, every: 2, face: true, scale: [0.3, 0.5], life: 6, fade: 4, lod: medium}
+    - {model: wspolne_szczeki, tint: second, at: origin, pos: [0, 0.35, 0], face: true, rise: -0.2, scale: [0.4, 0.6], life: 5, fade: 3}
+    - {model: wspolne_szczeki, tint: second, at: origin, pos: [0, -0.35, 0], rot: [0, 0, 180], face: true, rise: 0.2, scale: [0.4, 0.6], life: 5, fade: 3}
+153: # Czarna Dziura
+  # Uroczy głodomór. Burczy jej w brzuchu, więc zjada wszystko dookoła, a na końcu bardzo się dziwi, że jej się odbija.
+  name: Mała Zachłanność
+  look: {1: podskakuje i pożera kawałek wroga, 3: ciska po kolei trzema krążącymi wokół niej planetkami, 5: puchnie i połyka całe światło, 6: "zjada wrogów i czka tak mocno, że znów jest malutka"}
+  color: 0xB478FF
+  second: 0xFFC247
+  radius: 3.5
+  hits: [{t: 13, weight: 3}, {t: 23, weight: 1, od: 3}, {t: 27, weight: 1, od: 3}, {t: 31, weight: 1, od: 3}, {t: 46, weight: 3, od: 5}, {t: 59, weight: 2, od: 6}, {t: 67, weight: 5, od: 6}]
+  end: {1: 28, 3: 43, 5: 57, 6: 76}
+  body:
+    # burczy jej w brzuchu, podskakuje, robi się większa i siada na wrogu z otwartą buzią
+    - {t: 4, tall: 0.7, shake: 0.5}
+    - {t: 9, way: 0.85, up: 1.2, tall: 1.2, lean: -18, size: 1.25, arms: 150, shake: 0, ease: out}
+    - {t: 11, way: 1, up: 1.1, tall: 1.1, lean: -26, size: 1.4, arms: 165}
+    - {t: 13, way: 1, up: 0.05, tall: 0.62, lean: 22, size: 1.2, arms: 30, ease: in}
+    - {t: 17, fwd: -0.3, up: 0.3, tall: 1.18, lean: 0, size: 1, arms: 0}
+    # 3: kręci się jak bąk, a planetki odrywają się od niej jedna po drugiej
+    - {t: 19, od: 3, way: 0.6, fwd: 0, up: 0, tall: 0.82, yaw: 0, arm: 0, arm2: 0}
+    - {t: 32, od: 3, way: 0.6, up: 0.45, tall: 1.05, yaw: 720, arms: 88, ease: linear}
+    - {t: 35, od: 3, up: 0, tall: 0.8, yaw: 720, arms: 0, open: 0, lean: 0, ease: in}
+    # 5: puchnie, a potem jednym łykiem połyka wszystko, co się świeciło
+    - {t: 38, od: 5, way: 0.65, up: 0.3, lean: -20, tall: 1, arms: 120, open: 30, size: 1, shake: 0}
+    - {t: 44, od: 5, way: 0.65, up: 0.7, lean: -14, size: 1.75, shake: 0.6, arms: 140, open: 50}
+    - {t: 47, od: 5, up: 0.2, lean: 18, size: 1.35, tall: 0.78, shake: 0, arms: 20, open: 0, ease: in}
+    - {t: 51, od: 5, up: 0.05, lean: 0, size: 1.15, tall: 1.12, arms: 0, way: 0.65}
+    # 6: wskakuje nad wrogów i rośnie tak, że zostaje z niej sama wielka buzia; po czknięciu spada z góry malutka
+    - {t: 54, od: 6, way: 1, up: 1.3, size: 1.5, lean: -16, arms: 160, ease: out}
+    - {t: 56, od: 6, way: 1, up: 1.4, size: 0.05, lean: -16, arm: 160, arm2: 160, ease: in}
+    - {t: 66, od: 6, way: 1, up: 1.4, size: 0.05, arms: 0, lean: 0}
+    - {t: 68, od: 6, way: 0.9, up: 1.5, size: 0.35, lean: -160, arms: 170, tall: 1.12, ease: out}
+    - {t: 73, od: 6, way: 0.6, up: 0, size: 0.35, lean: -360, arms: 60, tall: 0.8, ease: in}
+  shots:
+    - {t: 19, end: 23, od: 3, pos: [0, 0.5, 1.1], arc: 0.5, ease: in, repeat: {times: 3, t: 4}}
+  fx:
+    # 1: wir pod nogami wroga, a przed nim dziura, która robi „chaps”
+    - {model: gala_wir, tint: none, at: target, pos: [0, 0.07, 0], scale: [0.95, 0.3], spin: -300, ease: linear, start: 5, life: 10, fade: 2}
+    - {model: gala_dziura, tint: none, at: target, pos: [0, 1.15, -0.36], face: true, scale: [0.1, 0.6], spin: 25, ease: heave, start: 7, life: 8, fade: 0}
+    - {model: wspolne_cios, tint: second, at: target, pos: [0, 1.1, -0.4], face: true, scale: [0.25, 0.62], start: 13, life: 5, fade: 3}
+    - {model: ring, tint: main, at: target, pos: [0, 0.08, 0], scale: [0.4, 1.7], start: 12, life: 8, fade: 6}
+    # 2: gwiazdy wpadają jej do buzi
+    - {model: gala_gwiazdka, tint: none, od: 2, at: self, pos: [0, 0.6, 0.5], face: true, ring: [6, 1.3, 0.1], spin: 140, scale: [0.3, 0.12], ease: in, start: 2, life: 9, fade: 0}
+    # 3: trzy planetki krążą i odlatują zawsze z tego samego miejsca, a od wroga odbijają się jak piłki
+    - {model: kres_planetka_a, tint: none, od: 3, at: self, pos: [0, 0.55, 0], ring: [1, 1.1, 1.1, 210], spin: 150, scale: [0.2, 0.62], ease: linear, start: 14, life: 5, fade: 0}
+    - {model: kres_planetka_b, tint: none, od: 3, at: self, pos: [0, 0.55, 0], ring: [1, 1.1, 1.1, 90], spin: 270, scale: [0.3, 0.55], ease: linear, start: 14, life: 9, fade: 0}
+    - {model: kres_planetka_c, tint: none, od: 3, at: self, pos: [0, 0.55, 0], ring: [1, 1.1, 1.1, 330], spin: 390, scale: [0.35, 0.62], ease: linear, start: 14, life: 13, fade: 0}
+    - {model: kres_planetka_a, tint: none, od: 3, at: path, nth: 1, scale: 0.68, spin: 200, life: 5}
+    - {model: kres_planetka_b, tint: none, od: 3, at: path, nth: 2, scale: 0.62, spin: 200, life: 5}
+    - {model: kres_planetka_c, tint: none, od: 3, at: path, nth: 3, scale: 0.7, spin: 200, life: 5}
+    - {model: kres_planetka_a, tint: none, od: 3, at: target, pos: [0, 1.1, -0.2], travel: 0.95, heading: 70, hop: 1.5, rise: -0.7, spin: 300, scale: [0.26, 0.12], ease: linear, start: 24, life: 9, fade: 0, hit: 1}
+    - {model: kres_planetka_b, tint: none, od: 3, at: target, pos: [0, 1.1, -0.2], travel: 0.95, heading: -80, hop: 1.7, rise: -0.7, spin: 300, scale: [0.24, 0.1], ease: linear, start: 28, life: 9, fade: 0, hit: 2}
+    - {model: kres_planetka_c, tint: none, od: 3, at: target, pos: [0, 1.1, -0.2], travel: 0.8, heading: 25, hop: 2.0, rise: -0.7, spin: 300, scale: [0.28, 0.1], ease: linear, start: 32, life: 9, fade: 0, hit: 3}
+    - {model: gala_blysk, tint: none, od: 3, at: target, pos: [0, 1.1, -0.3], face: true, scale: [0.15, 0.55], start: 22, life: 4, fade: 3, hit: 1, repeat: {times: 3, start: 4, hit: 1, scale: 1.15, rot: [0, 0, 30]}}
+    # 4: każda zostawia falę, a ostatnia krater
+    - {model: gala_fala, tint: none, od: 4, at: target, pos: [0, 0.09, 0], scale: [0.3, 1.0], start: 22, life: 7, fade: 5, hit: 1, repeat: {times: 3, start: 4, hit: 1, scale: 1.15}}
+    - {model: gala_krater, tint: none, od: 4, at: target, pos: [0, 0.05, 0], scale: [0.4, 1.15], start: 30, life: 14, fade: 7, hit: 3}
+    # 5: wokół niej kręci się świetlisty dysk; wszystko, co się świeci, wpada do środka
+    - {model: gala_galaktyka, tint: none, od: 5, at: self, pos: [0, 0.5, 0], rot: [0, 0, 12], scale: [0.4, 2.9], spin: -420, ease: linear, start: 36, life: 8, fade: 0}
+    - {model: gala_galaktyka, tint: none, od: 5, at: self, pos: [0, 0.5, 0], rot: [240, 0, 12], scale: [2.9, 0.1], spin: -300, ease: in, start: 43, life: 4, fade: 0}
+    - {model: gala_wir, tint: none, od: 5, at: target, pos: [0, 0.08, 0], scale: [1.35, 0.25], spin: -420, ease: in, start: 37, life: 10, fade: 0, hit: 4}
+    - {model: gala_gwiazdka, tint: none, od: 5, at: target, pos: [0, 1.2, 0], face: true, around: true, ring: [6, 1.2, 0.1], spin: -200, scale: [0.3, 0.1], ease: in, start: 38, life: 8, fade: 0, lod: medium, hit: 4}
+    - {model: gala_dziura, tint: none, od: 5, at: target, pos: [0, 1.2, -0.3], face: true, scale: [0.9, 0.05], spin: 25, ease: in, start: 43, life: 6, fade: 0, hit: 4}
+    # 6: wielka buzia rośnie nad wrogami, zjada ich, nadyma policzki i czka
+    - {model: kres_zarlok, tint: none, od: 6, at: target, pos: [0, 2.3, -0.32], face: true, scale: [0.3, 1.05], ease: back, start: 53, life: 5, fade: 0, hit: 5}
+    - {model: kres_zarlok, tint: none, od: 6, at: target, pos: [0, 2.3, -0.32], face: true, rise: -0.7, scale: [[1.05, 1.05, 1], [1.25, 0.8, 1]], ease: in, start: 57, life: 2, fade: 0, hit: 5}
+    - {model: kres_pelna, tint: none, od: 6, at: target, pos: [0, 1.7, -0.32], face: true, scale: [[1.3, 0.75, 1], [1.0, 1.0, 1]], ease: back, start: 59, life: 4, fade: 0, hit: 5}
+    - {model: kres_pelna, tint: none, od: 6, at: target, pos: [0, 1.7, -0.32], face: true, flap: [8, 4], scale: [1.0, 1.18], start: 63, life: 3, fade: 0, hit: 5}
+    - {model: gala_wir, tint: none, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.4, 1.2], spin: -500, start: 53, life: 13, fade: 2, hit: 5}
+    - {model: kres_buchniecie, tint: none, od: 6, at: target, pos: [0, 1.9, -0.44], face: true, rise: 0.6, scale: [0.35, 1.45], start: 66, life: 9, fade: 4, hit: 6}
+    - {model: gala_krag, tint: none, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.4, 2.3], start: 66, life: 9, fade: 7, hit: 6}
+    - {model: kres_planetka_a, tint: none, od: 6, at: target, pos: [0, 1.6, 0], travel: 1.25, heading: 65, hop: 2.2, rise: -1.2, spin: 400, scale: [0.12, 0.3], ease: linear, start: 66, life: 10, fade: 0, hit: 6}
+    - {model: kres_planetka_b, tint: none, od: 6, at: target, pos: [0, 1.6, 0], travel: 1.25, heading: -70, hop: 2.6, rise: -1.2, spin: 400, scale: [0.12, 0.27], ease: linear, start: 66, life: 10, fade: 0, hit: 6}
+    - {model: kres_planetka_c, tint: none, od: 6, at: target, pos: [0, 1.6, 0], travel: 1.1, heading: 170, hop: 3.0, rise: -1.2, spin: 400, scale: [0.12, 0.3], ease: linear, start: 66, life: 10, fade: 0, hit: 6}
+  struck:
+    - {model: gala_dziura, tint: none, at: origin, face: true, scale: [0.95, 0.05], spin: 25, ease: in, life: 6, fade: 0}
+    - {model: gala_gwiazdka, tint: none, od: 2, at: origin, face: true, ring: [4, 1.0, 0.1], spin: 90, scale: [0.3, 0.12], ease: in, life: 6, fade: 0, lod: medium}
+  sounds:
+    - {play: kompan.zaba_kum, t: 1, volume: 0.6, pitch: 0.6}
+    - {play: kompan.sluz_skok, t: 5, volume: 0.8}
+    - {play: feral.klapniecie, t: 12, at: target, pitch: 1.2}
+    - {play: nebula.planeta, t: 22, od: 3, at: target, pitch: 1.1}
+    - {play: nebula.planeta, t: 26, od: 3, at: target, pitch: 1.3}
+    - {play: nebula.planeta, t: 30, od: 3, at: target, pitch: 1.5}
+    - {play: nebula.dziura, t: 38, od: 5}
+    - {play: kompan.babel_peka, t: 45, od: 5, at: target, pitch: 0.6}
+    - {play: feral.klapniecie, t: 58, od: 6, at: target, pitch: 0.7}
+    - {play: kompan.grzyb_boing, t: 62, od: 6, at: target, volume: 0.7, pitch: 0.7}
+    - {play: kompan.smok_kichniecie, t: 65, od: 6, at: target, pitch: 0.8}
+    - {play: nebula.nowa, t: 66, od: 6, at: target, volume: 0.8}
+  basic:
+    - {model: kres_planetka_b, tint: none, at: path, scale: 0.3, spin: 160, life: 4}
+    - {model: gala_gwiazdka, tint: none, at: wake, every: 2, face: true, scale: [0.2, 0.08], life: 5, fade: 3, lod: medium}
+    - {model: gala_dziura, tint: none, at: origin, face: true, scale: [0.6, 0.05], spin: 25, ease: in, life: 5, fade: 0}
+154: # Paw Kosmosu
+  # Próżny i pewien, że wszyscy na niego patrzą. Dlatego każdy ruch kończy pozą, a na końcu kłania się i czeka na oklaski.
+  name: Sto Oczu
+  look: {1: wbija we wroga pióro z okiem, 3: rozkłada pięć piór w wachlarz i zatrzaskuje, 5: staje za wrogami i rozpościera ogon na pół nieba, 6: każde oko ogona strzela w ten sam punkt}
+  color: 0x7A9BFF
+  second: 0xFFD98A
+  radius: 2.0
+  hits: [{t: 12, weight: 3}, {t: 24, weight: 2, od: 3}, {t: 30, weight: 2, od: 3}, {t: 46, weight: 3, od: 5}, {t: 58, weight: 1, od: 6}, {t: 61, weight: 1, od: 6}, {t: 64, weight: 4, od: 6}]
+  end: {1: 27, 3: 41, 5: 59, 6: 76}
+  body:
+    # prostuje się, zadziera głowę i jednym zamachem skrzydła ciska pióro
+    - {t: 5, way: 0.35, up: 0.4, lean: -20, head: -22, wings: 46, flap: 0, tall: 1.06}
+    - {t: 8, way: 0.38, up: 0.55, lean: -26, yaw: -44, roll: -12, wings: 62, flap: 0}
+    - {t: 11, way: 0.45, up: 0.35, lean: 14, yaw: 34, roll: 10, wings: -8, flap: 0, tall: 0.96, ease: in}
+    - {t: 15, up: 0.4, lean: -12, yaw: 0, roll: 0, head: -18, wings: 18, flap: 0.3, tall: 1.04}
+    # 3: piruet; potem jeden gest głową i wachlarz się zatrzaskuje
+    - {t: 18, od: 3, way: 0.5, up: 0.75, lean: -10, yaw: 0, wings: 50, flap: 0}
+    - {t: 25, od: 3, way: 0.5, up: 0.95, lean: 6, yaw: 360, wings: 34, ease: linear}
+    - {t: 28, od: 3, up: 0.9, lean: -22, head: -26, yaw: 360, wings: 58, flap: 0}
+    - {t: 30, od: 3, up: 0.6, lean: 16, head: 24, wings: 0, ease: in}
+    - {t: 34, od: 3, up: 0.6, fwd: 0, size: 1, lean: 0, head: 0, wings: 10, flap: 0.6, way: 0.5, yaw: 360}
+    # 5: przelatuje nad wrogami, odwraca się twarzą do widowni, składa skrzydła i rozkłada ogon
+    - {t: 38, od: 5, way: 1, up: 1.5, fwd: 0.6, lean: 16, yaw: 400, wings: 40, flap: 1}
+    - {t: 42, od: 5, way: 1, up: 0.5, fwd: 1.3, lean: 0, yaw: 540, size: 0.8, wings: 20, flap: 0.3, head: 0, tall: 1.04, ease: out}
+    - {t: 44, od: 5, up: 0.3, fwd: 1.3, lean: 20, head: 22, size: 0.72, wings: -24, flap: 0, tall: 0.84}
+    - {t: 47, od: 5, up: 0.45, fwd: 1.3, lean: -20, head: -24, size: 0.72, wings: -14, tall: 1.16, ease: back}
+    - {t: 51, od: 5, way: 1, up: 0.42, fwd: 1.3, lean: -14, head: -20, size: 0.72, tall: 1.06, yaw: 540, shake: 0}
+    # 6: przy każdej salwie dumnie odchyla się do tyłu, a potem głęboko się kłania
+    - {t: 58, od: 6, up: 0.45, fwd: 1.3, lean: -20, head: -26, size: 0.72, wings: -14, shake: 0.2, yaw: 540}
+    - {t: 62, od: 6, up: 0.5, lean: -26, head: -30, size: 0.72, shake: 0.4}
+    - {t: 64, od: 6, way: 1, up: 0.4, fwd: 1.3, lean: 10, head: 10, size: 0.72, wings: 10, shake: 0, yaw: 540, tall: 1.06, ease: in}
+    - {t: 68, od: 6, way: 1, up: 0.35, fwd: 1.3, lean: 44, head: 34, size: 0.76, wings: 60, tall: 0.9, yaw: 540}
+  shots:
+    # 6: oczy ogona od zewnątrz do środka
+    - {t: 56, end: 58, od: 6, from: target, pos: [-1.15, 2.5, 0.85], aim: [0, 1.7, -0.42], repeat: {times: 2, t: 0, end: 0, pos: [2.3, 0, 0]}}
+    - {t: 58, end: 60, od: 6, from: target, pos: [-0.86, 3.7, 0.85], aim: [0, 1.7, -0.42], repeat: {times: 2, t: 0, end: 0, pos: [1.72, 0, 0]}}
+    - {t: 60, end: 62, od: 6, from: target, pos: [-0.46, 4.5, 0.85], aim: [0, 1.7, -0.42], repeat: {times: 2, t: 0, end: 0, pos: [0.92, 0, 0]}}
+    - {t: 62, end: 64, od: 6, from: target, pos: [0, 4.8, 0.85], aim: [0, 1.7, -0.42]}
+  fx:
+    # 1: pióro leci jak lotka, wbija się, drży i patrzy
+    - {model: kres_pioro_lot, tint: none, at: target, pos: [0.1, 1.7, -1.7], rot: [180, 6, 0], travel: 1.35, rise: -0.4, scale: [0.5, 0.75], ease: in, start: 8, life: 4, fade: 0}
+    - {model: kres_pioro, tint: none, at: target, pos: [0.05, 0.75, -0.42], rot: [0, 0, 22], face: upright, flap: [9, 4], scale: 0.72, start: 11, life: 15, fade: 4}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.9], start: 11, life: 8, fade: 6}
+    - {model: gala_blysk, tint: none, at: target, pos: [0, 1.0, -0.4], face: true, scale: [0.3, 1.0], start: 11, life: 5, fade: 4}
+    # 2: oko pióra mruga światłem
+    - {model: gwiazda_mala, tint: none, od: 2, at: target, pos: [0.3, 2.3, -0.5], face: true, scale: [0.1, 0.75], spin: 90, ease: heave, start: 14, life: 9, fade: 0}
+    - {model: gala_gwiazdka, tint: none, od: 2, at: target, pos: [0, 1.2, -0.2], face: true, ring: [5, 0.2, 1.0], scale: [0.34, 0.12], start: 12, life: 9, fade: 4, lod: medium}
+    # 3: pięć piór rozkłada się jak wachlarz, zatrzymuje na chwilę i zatrzaskuje
+    - {model: kres_pioro, tint: none, od: 3, at: target, pos: [0, 0.1, -0.42], swing: -66, face: upright, scale: 0.95, ease: heave, start: 20, life: 12, fade: 0, hit: 1}
+    - {model: kres_pioro, tint: none, od: 3, at: target, pos: [0, 0.1, -0.42], swing: 66, face: upright, scale: 0.95, ease: heave, start: 20, life: 12, fade: 0, hit: 1}
+    - {model: kres_pioro, tint: none, od: 3, at: target, pos: [0, 0.1, -0.43], swing: -33, face: upright, scale: 0.95, ease: heave, start: 20, life: 12, fade: 0, hit: 1}
+    - {model: kres_pioro, tint: none, od: 3, at: target, pos: [0, 0.1, -0.43], swing: 33, face: upright, scale: 0.95, ease: heave, start: 20, life: 12, fade: 0, hit: 1}
+    - {model: kres_pioro, tint: none, od: 3, at: target, pos: [0, 0.1, -0.44], face: upright, scale: [0.9, 1.0], start: 19, life: 19, fade: 4, hit: 1}
+    - {model: gala_blysk, tint: none, od: 3, at: target, pos: [0, 1.3, -0.45], face: true, scale: [0.4, 1.7], start: 29, life: 5, fade: 4, hit: 2}
+    # 4: pod wrogiem otwiera się wielkie oko
+    - {model: kres_oko_p, tint: none, od: 4, at: target, pos: [0, 0.06, 0], scale: [[2.1, 1, 0.1], [2.1, 1, 2.1]], ease: heave, start: 24, life: 17, fade: 0, hit: 2}
+    - {model: gwiazda_slup, tint: none, od: 4, at: target, face: upright, scale: [[1.0, 0.4, 1], [0.7, 1.9, 1]], start: 29, life: 8, fade: 5, hit: 2}
+    # 5: ogon za plecami wrogów
+    - {model: kres_ogon, tint: none, od: 5, at: target, pos: [0, 0.2, 0.9], face: upright, scale: [[0.3, 0.6, 1], [3.1, 3.1, 1]], ease: back, start: 43, life: 6, fade: 0, hit: 3}
+    - {model: kres_ogon, tint: none, od: 5, do: 5, at: target, pos: [0, 0.2, 0.9], face: upright, scale: 3.1, start: 49, life: 9, fade: 4, hit: 3}
+    - {model: kres_oko_p, tint: none, od: 5, at: target, pos: [0, 0.08, 0], scale: [0.4, 2.7], ease: back, start: 44, life: 14, fade: 5, hit: 3}
+    - {model: gala_gwiazdka, tint: none, od: 5, at: target, pos: [0, 0.6, 0.6], face: true, ring: [7, 1.3, 1.45, 12], scale: [0.7, 0.1], start: 46, life: 7, fade: 3, lod: medium, hit: 3}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.1, 0], scale: [2.6, 0.6], ease: in, start: 44, life: 5, fade: 2, hit: 3}
+    # 6: promienie schodzą się w jednym punkcie, punkt rośnie i pęka
+    - {model: kres_ogon, tint: none, od: 6, at: target, pos: [0, 0.2, 0.9], face: upright, flap: [1.5, 6], scale: [3.1, 3.2], start: 49, life: 17, fade: 0, hit: 6}
+    - {model: kres_ogon, tint: none, od: 6, at: target, pos: [0, 0.2, 0.9], face: upright, scale: [[3.2, 3.2, 1], [0.3, 1.8, 1]], ease: in, start: 66, life: 8, fade: 2, hit: 6}
+    - {model: kres_promien, tint: second, od: 6, at: line, every: 3, scale: [[1.4, 1.4, 1], [0.6, 0.6, 1]], life: 8, fade: 3, sized: false}
+    - {model: gwiazda_duza, tint: none, od: 6, at: target, pos: [0, 1.7, -0.46], face: true, scale: [0.3, 1.5], spin: 90, ease: in, start: 57, life: 8, fade: 0, hit: 6}
+    - {model: gala_nova, tint: none, od: 6, at: target, pos: [0, 1.7, -0.44], face: true, scale: [0.5, 2.6], start: 64, life: 9, fade: 6, hit: 6}
+    - {model: gala_krag, tint: none, od: 6, at: target, pos: [0, 0.11, 0], scale: [0.5, 3.4], start: 63, life: 10, fade: 7, hit: 6}
+    - {model: kres_pioro, tint: none, od: 6, at: target, pos: [0, 0.6, 0], face: upright, around: true, ring: [3, 0.3, 1.4], hop: 1.6, rise: -0.5, flap: [24, 8], scale: [0.3, 0.42], start: 64, life: 12, fade: 4, rough: 0.5, lod: medium, hit: 6}
+  struck:
+    - {model: kres_oko, tint: none, at: origin, face: true, scale: [[0.9, 0.08, 1], [0.9, 0.9, 1]], ease: heave, life: 5, fade: 0}
+    - {model: gala_gwiazdka, tint: none, od: 2, at: origin, face: true, ring: [3, 0.3, 0.85], scale: [0.28, 0.1], life: 5, fade: 3, lod: medium}
+  sounds:
+    - {play: kompan.orzel_krzyk, t: 1, volume: 0.5, pitch: 1.4}
+    - {play: astra.strzal, t: 10, at: target, pitch: 1.2}
+    - {play: kompan.wachlarz, t: 22, od: 3, at: target}
+    - {play: grimor.zatrzask, t: 29, od: 3, at: target, pitch: 1.2}
+    - {play: kompan.skrzydla, t: 37, od: 5}
+    - {play: solaris.chor, t: 44, od: 5, at: target, volume: 0.8, pitch: 1.2}
+    - {play: arcanum.promien, t: 57, od: 6, at: target, volume: 0.8, pitch: 1.0}
+    - {play: arcanum.promien, t: 60, od: 6, at: target, volume: 0.8, pitch: 1.2}
+    - {play: nebula.nowa, t: 63, od: 6, at: target}
+  basic:
+    - {model: kres_pioro_lot, tint: none, at: path, rot: [180, 0, 0], scale: 0.5, life: 4}
+    - {model: gala_gwiazdka, tint: none, at: wake, every: 2, face: true, scale: [0.18, 0.06], life: 5, fade: 3, lod: medium}
+    - {model: kres_oko, tint: none, at: origin, face: true, scale: [[0.55, 0.05, 1], [0.55, 0.55, 1]], ease: heave, life: 6, fade: 0}
+155: # Jednorożec Mgławic
+  # Szlachetny i świetlisty. Nie walczy, tylko galopuje, a tam gdzie przebiegnie, zostaje tęcza.
+  name: Róg Mgławicy
+  look: {1: staje dęba i uderza rogiem ze światła, 3: galopuje po tęczy i spada wrogowi na głowę, 5: rogiem rysuje w powietrzu portal, 6: wskakuje w portal i spada z nieba jak kometa}
+  color: 0xFFB4F2
+  second: 0xFFDC82
+  radius: 2.4
+  hits: [{t: 12, weight: 3}, {t: 27, weight: 3, od: 3}, {t: 44, weight: 2, od: 5}, {t: 63, weight: 5, od: 6}]
+  end: {1: 26, 3: 39, 5: 57, 6: 75}
+  body:
+    # staje dęba, opuszcza głowę i uderza
+    - {t: 5, way: 0.2, fwd: -0.2, up: 0.1, lean: -34, head: -10, legs: 40, tail: 20, tall: 1.05}
+    - {t: 8, way: 0.35, lean: -30, head: 10, legs: 46, curl: 20, run: 0}
+    - {t: 10, way: 0.7, up: 0.1, lean: 4, head: 26, legs: 20, run: 1, ease: in}
+    - {t: 12, way: 1, do: 4, fwd: -0.25, up: 0, lean: 9, head: 28, legs: 0, run: 1, tall: 0.96, ease: in}
+    - {t: 12, way: 1, od: 5, fwd: -0.7, up: 0, lean: 9, head: 28, legs: 0, run: 1, tall: 0.96, ease: in}
+    - {t: 15, way: 1, lean: -4, head: -6, run: 0}
+    # 3: zawraca i galopuje łukiem w powietrzu
+    - {t: 18, od: 3, way: 0.35, fwd: 0, up: 0.1, lean: -14, head: 6, legs: 30, run: 1}
+    - {t: 22, od: 3, way: 0.62, up: 1.25, lean: -20, head: 0, run: 1, curl: 24, ease: out}
+    - {t: 25, od: 3, way: 0.95, up: 1.15, lean: 12, head: 14, legs: 34, run: 1}
+    - {t: 27, od: 3, way: 1, fwd: 0.1, up: 0, lean: 20, head: 18, legs: -16, run: 0, tall: 0.86, ease: in}
+    - {t: 31, od: 3, way: 0.95, fwd: -0.4, lean: 0, head: -10, legs: 0, tall: 1}
+    # 5: głową zatacza koło, za rogiem zostaje świetlista linia
+    - {t: 34, od: 5, way: 0.75, fwd: 0, side: 0, lean: -14, head: -30, turn: 0}
+    - {t: 36, od: 5, lean: -10, head: -10, turn: 30, side: 0.12}
+    - {t: 38, od: 5, lean: 6, head: 24, turn: 0, side: 0}
+    - {t: 40, od: 5, lean: -4, head: -6, turn: -30, side: -0.12, legs: 0}
+    - {t: 42, od: 5, lean: -18, head: -30, turn: 0, side: 0, legs: 24}
+    - {t: 44, od: 5, lean: 14, head: 24, legs: 0, tall: 1, ease: in}
+    - {t: 48, od: 5, way: 0.7, lean: 0, head: 0}
+    # 6: skok w portal, chwila ciszy i kometa z nieba
+    - {t: 49, od: 6, way: 0.6, fwd: -0.2, lean: 8, tall: 0.86, head: 10, size: 1, up: 0, run: 0}
+    - {t: 52, od: 6, way: 0.9, up: 0.6, lean: -10, legs: 44, run: 1, tall: 1.05, size: 0.9}
+    - {t: 53, od: 6, way: 1, up: 0.6, size: 0.03, ease: in}
+    - {t: 55, od: 6, way: 1, fwd: 0.3, up: 1.75, size: 0.03, lean: 0, ease: snap}
+    - {t: 57, od: 6, way: 1, fwd: 0.2, up: 1.6, size: 0.9, lean: 40, head: 16, legs: 40, curl: 30}
+    - {t: 60, od: 6, way: 1, fwd: -0.1, up: 1.3, size: 1.1, lean: 52, head: 20, legs: 44, tall: 1.05}
+    - {t: 63, od: 6, way: 1, fwd: -0.3, up: 0, size: 1.1, lean: 22, head: 22, legs: -14, tall: 0.84, ease: in}
+    - {t: 67, od: 6, way: 1, fwd: -0.6, lean: -30, head: -14, legs: 40, size: 1, tall: 1.06}
+  fx:
+    # 1: róg wydłuża się w świetlistą włócznię
+    - {model: kres_rog, tint: none, at: self, pos: [0, 0.72, 0.5], rot: [0, -5, 0], pivot: [0, 0, 1.0], scale: [[0.25, 0.25, 0.1], [0.42, 0.42, 0.5]], ease: back, start: 8, life: 10, fade: 3}
+    - {model: gwiazda_blysk, tint: none, at: target, pos: [0, 1.1, -0.38], face: true, scale: [0.3, 1.4], start: 11, life: 5, fade: 4}
+    - {model: ring, tint: main, at: target, pos: [0, 0.07, 0], scale: [0.4, 1.9], start: 11, life: 8, fade: 6}
+    # 2: gwiazdy wirują wokół rogu, a z trafienia bije tęczowa iskra
+    - {model: gala_gwiazdka, tint: none, od: 2, at: self, pos: [0, 0.75, 0.9], face: true, ring: [4, 0.6, 0.12], spin: 260, scale: [0.3, 0.14], ease: in, start: 4, life: 8, fade: 0}
+    - {model: pryzmat_blysk, tint: none, od: 2, at: target, pos: [0, 1.1, -0.36], face: true, scale: [0.3, 1.1], spin: 40, start: 12, life: 7, fade: 5}
+    # 3: nad ziemią staje tęcza, po niej galopuje, a spod kopyt lecą gwiazdy
+    - {model: kres_luk, tint: none, od: 3, at: target, pos: [0, 0, -0.95], face: upright, scale: [[1.1, 0.2, 1], [1.9, 1.75, 1]], ease: back, start: 17, life: 7, fade: 0, hit: 1}
+    - {model: kres_luk, tint: none, od: 3, at: target, pos: [0, 0, -0.95], face: upright, scale: [[1.9, 1.75, 1], [2.0, 1.75, 1]], start: 24, life: 11, fade: 5, hit: 1}
+    - {model: gwiazda_mala, tint: none, od: 3, at: trail, every: 2, pos: [0.1, -0.1, 0], face: true, rise: -1.0, scale: [0.3, 0.1], ease: in, start: 19, life: 13, fade: 3, lod: medium}
+    - {model: gwiazda_wybuch, tint: none, od: 3, at: target, pos: [0, 0.9, -0.36], face: true, scale: [0.4, 1.4], start: 26, life: 7, fade: 5, hit: 1}
+    # 4: kopyta wybijają w ziemi złote podkowy
+    - {model: kres_podkowa, tint: none, od: 4, at: target, pos: [-0.36, 0.06, -0.25], rot: [-12, 0, 0], scale: [1.1, 0.62], ease: back, start: 26, life: 17, fade: 7, hit: 1}
+    - {model: kres_podkowa, tint: none, od: 4, at: target, pos: [0.36, 0.07, -0.05], rot: [14, 0, 0], scale: [1.1, 0.62], ease: back, start: 26, life: 17, fade: 7, hit: 1}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.32, 0], ring: [6, 0.66, 0.8], rot: [-90, 0, 0], swing: -38, rise: 0.4, ease: heave, scale: 0.26, start: 26, life: 13, fade: 0, rough: 0.6, hit: 1}
+    - {model: gala_krag, tint: none, od: 4, at: target, pos: [0, 0.1, 0], scale: [0.5, 2.3], start: 26, life: 9, fade: 7, hit: 1}
+    # 5: gwiazda na czubku rogu obiega koło, koło otwiera się w portal
+    - {model: gwiazda_mala, tint: none, od: 5, at: target, pos: [0, 1.75, -0.5], face: true, ring: [1, 0.62, 0.62, 0], spin: 360, scale: 0.6, ease: linear, start: 33, life: 9, fade: 0, hit: 2}
+    - {model: gala_gwiazdka, tint: none, od: 5, at: target, pos: [0, 1.75, -0.5], face: true, ring: [1, 0.62, 0.62, -30], spin: 360, scale: 0.4, ease: linear, start: 34, life: 8, fade: 0, hit: 2, repeat: {times: 3, start: 1, scale: 0.8}}
+    - {model: kres_portal, tint: none, od: 5, at: target, pos: [0, 1.75, -0.5], face: true, spin: 28, scale: [0.25, 1.5], ease: back, start: 41, life: 7, fade: 0, hit: 2}
+    - {model: kres_portal, tint: none, od: 5, do: 5, at: target, pos: [0, 1.75, -0.5], rot: [0, 0, 28], face: true, spin: -50, scale: [1.5, 0.1], ease: in, start: 48, life: 6, fade: 0, hit: 2}
+    - {model: gala_nova, tint: none, od: 5, at: target, pos: [0, 1.5, -0.55], face: true, scale: [0.5, 1.9], start: 43, life: 7, fade: 5, hit: 2}
+    # 6: portal zostaje, aż w niego wskoczy, a drugi otwiera się na niebie
+    - {model: kres_portal, tint: none, od: 6, at: target, pos: [0, 1.75, -0.5], rot: [0, 0, 28], face: true, spin: -28, scale: 1.5, start: 48, life: 5, fade: 0, hit: 2}
+    - {model: kres_portal, tint: none, od: 6, at: target, pos: [0, 1.75, -0.5], face: true, spin: -30, scale: [1.6, 0.05], start: 53, life: 4, fade: 0, hit: 2}
+    - {model: kres_portal, tint: none, od: 6, at: target, pos: [0, 4.5, 0.3], face: true, spin: 30, scale: [0.1, 1.15], ease: heave, start: 53, life: 13, fade: 0, hit: 3}
+    - {model: gala_blysk, tint: none, od: 6, at: self, pos: [0, 0.5, 0.2], face: true, scale: [0.4, 1.5], spin: 60, start: 56, life: 8, fade: 2}
+    - {model: gala_ogon, tint: none, od: 6, at: self, pos: [0, 1.05, -0.6], rot: [0, -58, 0], scale: [[0.6, 0.6, 0.5], [1.0, 1.0, 1.5]], start: 57, life: 7, fade: 2}
+    - {model: kres_rog, tint: none, od: 6, at: self, pos: [0, 0.45, 0.45], rot: [0, -58, 0], pivot: [0, 0, 1.0], scale: [0.2, 0.55], start: 57, life: 9, fade: 2}
+    - {model: kres_tecza_krag, tint: none, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.3, 2.9], start: 62, life: 11, fade: 6, hit: 3}
+    - {model: kres_tecza_krag, tint: none, od: 6, at: target, pos: [0, 0.16, 0], rot: [15, 0, 0], scale: [0.2, 1.7], start: 64, life: 10, fade: 6, hit: 3}
+    - {model: gala_nova, tint: none, od: 6, at: target, pos: [0, 1.2, -0.45], face: true, scale: [0.6, 2.4], start: 63, life: 8, fade: 5, hit: 3}
+    - {model: gwiazda_mala, tint: none, od: 6, at: target, pos: [0, 0.4, 0], face: true, around: true, ring: [7, 0.3, 1.3], hop: 2.2, scale: [0.45, 0.14], start: 63, life: 13, fade: 4, rough: 0.6, lod: medium, hit: 3}
+  struck:
+    - {model: gwiazda_blysk, tint: none, at: origin, face: true, scale: [0.4, 1.2], spin: 45, life: 4, fade: 3}
+    - {model: pryzmat_blysk, tint: none, od: 2, at: origin, face: true, scale: [0.3, 0.9], life: 7, fade: 5, lod: medium}
+  sounds:
+    - {play: kompan.kon_rzenie, t: 2, volume: 0.7, pitch: 1.2}
+    - {play: solaris.pchniecie, t: 11, at: target, pitch: 1.2}
+    - {play: kompan.kopyta, t: 18, od: 3, pitch: 1.2}
+    - {play: hanami.akord, t: 20, od: 3, volume: 0.7, pitch: 1.2}
+    - {play: astra.trafienie, t: 26, od: 3, at: target}
+    - {play: eternum.brama, t: 35, od: 5, at: target, volume: 0.7, pitch: 1.3}
+    - {play: kompan.portal, t: 42, od: 5, at: target}
+    - {play: nebula.kometa, t: 56, od: 6, at: target, pitch: 1.1}
+    - {play: nebula.nowa, t: 62, od: 6, at: target, pitch: 1.1}
+  basic:
+    - {model: gwiazda_mala, tint: none, at: path, face: true, scale: 0.4, spin: 120, life: 4}
+    - {model: kres_tecza, tint: none, at: wake, every: 1, scale: [[0.3, 1, 0.5], [0.12, 1, 0.5]], life: 6, fade: 4}
+    - {model: gwiazda_blysk, tint: none, at: origin, face: true, scale: [0.2, 0.8], life: 5, fade: 4}
+156: # Atlas Kosmosu
+  # Dźwiga świat od tak dawna, że przestał się skarżyć. Rusza się wolno i spokojnie, ale kiedy tupnie, ciężko robi się wszystkim.
+  name: Ciężar Świata
+  look: {1: tupie i przygniata wroga pierścieniem ciężaru, 3: strząsa ze skorupy trzy planety, 5: trzy razy kiwa głową i z nieba spada ciężar, 6: zdejmuje z grzbietu świat i kładzie go na wrogach}
+  color: 0x9C86FF
+  second: 0xFFC766
+  radius: 2.4
+  hits: [{t: 14, weight: 3}, {t: 25, weight: 1, od: 3}, {t: 29, weight: 1, od: 3}, {t: 33, weight: 1, od: 3}, {t: 44, weight: 1, od: 5}, {t: 48, weight: 1, od: 5}, {t: 52, weight: 1, od: 5}, {t: 67, weight: 6, od: 6}]
+  end: {1: 30, 3: 45, 5: 62, 6: 76}
+  pivot: 0.35
+  body:
+    # wzdycha, podnosi przód i tupie całym ciężarem
+    - {t: 5, lean: -6, head: -18, tall: 1.04, legs: 0}
+    - {t: 10, do: 4, way: 0.85}
+    - {t: 10, od: 5, way: 0.4, side: 0.55}
+    - {t: 10, up: 0.12, lean: -26, legs: 34, head: -20, tall: 1.06}
+    - {t: 12, lean: -28, legs: 36, tall: 1.08}
+    - {t: 14, up: 0, lean: 9, legs: -8, head: 18, tall: 0.8, ease: in}
+    - {t: 18, lean: 0, roll: 0, legs: 0, head: 0, tall: 1}
+    # 3: kołysze skorupą na boki, przy każdym przechyle stacza się planeta
+    - {t: 20, od: 3, roll: 14, tall: 0.94, head: 12}
+    - {t: 24, od: 3, roll: -17, tall: 1.02}
+    - {t: 28, od: 3, roll: 17}
+    - {t: 32, od: 3, roll: -12}
+    - {t: 36, od: 3, roll: 0, head: 0, tall: 1}
+    - {t: 36, od: 5, way: 0.4, lean: 0}
+    # 5: trzy powolne kiwnięcia głową
+    - {t: 41, od: 5, way: 0.2, side: 0.55, lean: -9, head: -28, tall: 1.08}
+    - {t: 44, od: 5, lean: 5, head: 26, tall: 0.88, ease: in}
+    - {t: 46, od: 5, lean: -6, head: -20, tall: 1.03}
+    - {t: 48, od: 5, lean: 5, head: 26, tall: 0.85, ease: in}
+    - {t: 50, od: 5, lean: -8, head: -22, tall: 1.05}
+    - {t: 52, od: 5, lean: 6, head: 30, tall: 0.8, shake: 0, ease: in}
+    # 6: staje na tylnych nogach, unosi świat i bardzo ostrożnie go odkłada
+    - {t: 56, od: 6, way: 0.2, side: 0.6, lean: 2, head: 16, tall: 0.76, legs: 0, shake: 0.2}
+    - {t: 60, od: 6, up: 0.16, lean: -36, legs: 40, head: -24, tall: 1.14, shake: 0.5}
+    - {t: 64, od: 6, up: 0.14, lean: -30, legs: 36, head: -10, shake: 0.7}
+    - {t: 67, od: 6, up: 0, lean: 7, legs: -6, head: 22, tall: 0.82, shake: 0, ease: in}
+    - {t: 71, od: 6, lean: -4, legs: 0, head: -14, tall: 1.06}
+  shots:
+    # 3: planety staczają się ze skorupy; 6: świat
+    - {t: 19, end: 25, od: 3, pos: [0, 0.95, 0], aim: [-0.6, 0.5, -0.35], arc: 2.0, repeat: {times: 3, t: 4, aim: [0.6, 0, -0.05]}}
+    - {t: 57, end: 62, od: 6, pos: [0, 1.25, -0.1], aim: [0, 3.7, -0.42], arc: 0.8}
+  fx:
+    # 1: pierścień ciężaru spada na wroga i wgniata ziemię
+    - {model: kres_ciezar, tint: none, at: target, pos: [0, 3.4, 0], rise: -3.3, scale: [0.9, 1.35], ease: in, start: 9, life: 5, fade: 0}
+    - {model: kres_ciezar, tint: none, at: target, pos: [0, 0.08, 0], scale: [1.35, 1.6], start: 15, life: 9, fade: 6}
+    - {model: ring, tint: second, at: target, pos: [0, 0.1, 0], scale: [0.6, 2.1], start: 13, life: 8, fade: 6}
+    # 2: kamyki unoszą się w powietrze, a potem spadają razem z nim
+    - {model: wspolne_kamyk, tint: second, od: 2, at: target, pos: [0, 0.1, 0], ring: [6, 0.75, 0.85], rise: 1.5, tumble: 60, scale: [0.12, 0.2], start: 3, life: 8, fade: 0, rough: 0.6}
+    - {model: wspolne_kamyk, tint: second, od: 2, at: target, pos: [0, 1.6, 0], ring: [6, 0.85, 0.9], rise: -1.6, tumble: 40, scale: 0.2, ease: in, start: 11, life: 3, fade: 0, rough: 0.6}
+    - {particle: CLOUD, od: 2, at: target, pos: [0, 0.2, 0], count: 10, spread: 0.7, speed: 0.06, start: 14}
+    # 3: trzy planety; każda wbija się w ziemię i powoli w niej tonie
+    - {model: kres_ksiezyc, tint: none, od: 3, at: path, nth: 1, scale: 0.8, spin: 90, life: 7}
+    - {model: kres_czerwona, tint: none, od: 3, at: path, nth: 2, scale: 0.85, spin: 90, life: 7}
+    - {model: kres_planetka_b, tint: none, od: 3, at: path, nth: 3, scale: 0.95, spin: 90, life: 7}
+    - {model: kres_ksiezyc, tint: none, od: 3, at: target, pos: [-0.6, 0.45, -0.35], rise: -1.1, scale: [[0.66, 0.42, 0.66], [0.5, 0.5, 0.5]], ease: in, start: 26, life: 14, fade: 0, hit: 1}
+    - {model: kres_czerwona, tint: none, od: 3, at: target, pos: [0, 0.45, -0.4], rot: [0, 0, 14], rise: -1.1, scale: [[0.68, 0.42, 0.68], [0.54, 0.54, 0.54]], ease: in, start: 30, life: 13, fade: 0, hit: 2}
+    - {model: kres_planetka_b, tint: none, od: 3, at: target, pos: [0.6, 0.45, -0.45], rise: -1.1, scale: [[0.76, 0.46, 0.76], [0.6, 0.6, 0.6]], ease: in, start: 34, life: 11, fade: 0, hit: 3}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [-0.6, 0.7, -0.5], face: true, scale: [0.4, 1.1], start: 24, life: 5, fade: 4, hit: 1, repeat: {times: 3, step: [0.6, 0, -0.05], start: 4, hit: 1}}
+    # 4: pod każdą pęka ziemia
+    - {model: gala_krater, tint: none, od: 4, at: target, pos: [-0.6, 0.06, -0.35], scale: [0.5, 1.15], start: 24, life: 15, fade: 7, hit: 1, repeat: {times: 3, step: [0.6, 0.01, -0.05], start: 4, hit: 1}}
+    - {model: ground, tint: none, od: 4, at: target, pos: [-0.6, -0.3, -0.35], ring: [4, 0.36, 0.44, 45], rot: [-90, 0, 0], swing: -40, rise: 0.36, ease: heave, scale: 0.2, start: 24, life: 12, fade: 0, rough: 0.5, lod: medium, hit: 1, repeat: {times: 3, step: [0.6, 0, -0.05], start: 4, hit: 1}}
+    # 5: przy każdym kiwnięciu z góry spada pierścień szeroki jak całe pole walki
+    - {model: kres_ciezar, tint: none, od: 5, at: target, pos: [0, 4.4, 0], rise: -4.3, scale: [1.4, 2.0], ease: in, start: 39, life: 5, fade: 0, hit: 4, repeat: {times: 3, start: 4, hit: 1, scale: 1.08}}
+    - {model: kres_ciezar, tint: none, od: 5, at: target, pos: [0, 0.09, 0], scale: [2.0, 2.25], start: 45, life: 5, fade: 4, hit: 4, repeat: {times: 3, step: [0, 0.02, 0], start: 4, hit: 1, scale: 1.08}}
+    - {model: wspolne_kamyk, tint: second, od: 5, at: target, pos: [0, 0.2, 0], ring: [7, 1.0, 1.15], hop: 0.9, tumble: 200, scale: 0.22, start: 44, life: 6, fade: 0, rough: 0.6, lod: medium, hit: 4, repeat: {times: 2, start: 4, hit: 1}}
+    # 6: świat rośnie na grzbiecie, płynie nad wrogów, zawisa i siada
+    - {model: kres_swiat, tint: none, od: 6, at: self, pos: [0, 1.25, -0.1], face: true, scale: [0.08, 0.62], ease: back, start: 52, life: 6, fade: 0}
+    - {model: kres_swiat, tint: none, od: 6, at: path, nth: 4, face: true, scale: [0.82, 1.7], life: 6}
+    - {model: kres_swiat, tint: none, od: 6, at: target, pos: [0, 3.7, -0.42], face: true, rise: -1.9, scale: [1.64, 1.7], ease: in, start: 63, life: 4, fade: 0, hit: 7}
+    - {model: kres_swiat, tint: none, od: 6, at: target, pos: [0, 1.85, -0.42], face: true, scale: [[1.95, 1.4, 1], [1.7, 1.7, 1]], ease: back, start: 68, life: 4, fade: 0, hit: 7}
+    - {model: kres_swiat, tint: none, od: 6, at: target, pos: [0, 1.85, -0.42], face: true, rise: 1.8, scale: [1.7, 0.1], ease: in, start: 72, life: 4, fade: 0, hit: 7}
+    - {model: kres_ciezar, tint: none, od: 6, at: target, pos: [0, 0.11, 0], scale: [1.2, 3.3], start: 66, life: 10, fade: 6, hit: 7}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.36, 0], ring: [9, 0.84, 1.05], rot: [-90, 0, 0], swing: -46, rise: 0.6, ease: heave, scale: 0.36, start: 66, life: 11, fade: 0, rough: 0.5, hit: 7}
+    - {model: gala_fala, tint: none, od: 6, at: target, pos: [0, 0.14, 0], scale: [1.0, 3.6], start: 67, life: 9, fade: 7, hit: 7}
+  struck:
+    - {model: kres_ciezar, tint: none, at: origin, pos: [0, 1.1, 0], rise: -1.7, scale: [1.0, 1.4], ease: in, life: 5, fade: 2}
+    - {model: wspolne_cios, tint: core, od: 2, at: origin, face: true, scale: [0.4, 1.0], life: 4, fade: 3}
+  sounds:
+    - {play: kompan.niedzwiedz_ryk, t: 2, volume: 0.5, pitch: 0.6}
+    - {play: terron.uderzenie, t: 13, at: target, pitch: 0.8}
+    - {play: terron.glaz, t: 24, od: 3, at: target}
+    - {play: terron.glaz, t: 28, od: 3, at: target, pitch: 1.15}
+    - {play: terron.glaz, t: 32, od: 3, at: target, pitch: 0.9}
+    - {play: kompan.grawitacja, t: 42, od: 5, at: target, pitch: 0.8}
+    - {play: kompan.beben, t: 47, od: 5, at: target, pitch: 0.8}
+    - {play: kompan.beben, t: 51, od: 5, at: target, pitch: 0.7}
+    - {play: terron.unos, t: 56, od: 6, pitch: 0.7}
+    - {play: terron.trzesienie_final, t: 66, od: 6, at: target, pitch: 0.8}
+  basic:
+    - {model: kres_ksiezyc, tint: none, at: path, scale: 0.26, spin: 160, life: 4}
+    - {model: kres_ciezar, tint: none, at: origin, pos: [0, 0.8, 0], rise: -1.2, scale: [0.6, 0.9], ease: in, life: 5, fade: 2}
+157: # Pająk Orbitalny
+  # Chłodny kalkulator. Najpierw mierzy, potem liczy, a uderza dopiero wtedy, gdy wynik się zgadza.
+  name: Orbita
+  look: {1: łapie wroga na nić z miarką i szarpie, 3: trzy satelity krążą i uderzają jeden po drugim, 5: zaciska na wrogu trzy orbity, 6: namierza cel i strzela laserem z orbity}
+  color: 0xA6D8FF
+  second: 0xFF6AAA
+  radius: 3.1
+  hits: [{t: 12, weight: 3}, {t: 23, weight: 1, od: 3}, {t: 27, weight: 1, od: 3}, {t: 31, weight: 1, od: 3}, {t: 45, weight: 3, od: 5}, {t: 60, weight: 2, od: 6}, {t: 64, weight: 2, od: 6}, {t: 68, weight: 2, od: 6}]
+  end: {1: 26, 3: 42, 5: 57, 6: 76}
+  pivot: 0.4
+  body:
+    # przysiada, celuje przednimi nogami, rzuca nić i szarpie do tyłu
+    - {t: 4, do: 4, way: 0.35}
+    - {t: 4, od: 5, way: 0, side: 0.9}
+    - {t: 4, tall: 0.78, lean: 6, head: 8}
+    - {t: 7, tall: 1.05, lean: -22, legs: 20, up: 0.1}
+    - {t: 9, lean: 10, legs: 0, up: 0, fwd: 0.15, ease: in}
+    - {t: 12, fwd: -0.55, lean: -16, tall: 1.12, legs: 12, ease: in}
+    - {t: 16, fwd: 0, lean: 0, turn: 0, tall: 1, legs: 0}
+    # 3: stoi, liczy i przy każdym uderzeniu tylko krótko przyklęka
+    - {t: 20, od: 3, tall: 1.14, turn: -20}
+    - {t: 23, od: 3, tall: 0.8, turn: 0, ease: in}
+    - {t: 25, od: 3, tall: 1.12, turn: 20}
+    - {t: 27, od: 3, tall: 0.8, turn: 0, ease: in}
+    - {t: 29, od: 3, tall: 1.12, turn: -20}
+    - {t: 31, od: 3, tall: 0.76, turn: 0, ease: in}
+    - {t: 34, od: 3, tall: 1, lean: 0, legs: 0}
+    # 5: unosi przednie nogi szeroko i zaciska
+    - {t: 38, od: 5, lean: -20, legs: 30, tall: 1.1, up: 0.1, shake: 0}
+    - {t: 43, od: 5, lean: -26, legs: 36, shake: 0.4}
+    - {t: 45, od: 5, lean: 14, legs: -14, tall: 0.78, up: 0, shake: 0, ease: in}
+    - {t: 48, od: 5, lean: 0, roll: 0, turn: 0, legs: 0, tall: 1}
+    # 6: przechyla głowę, sprawdza wynik i wciska klawisz
+    - {t: 51, od: 6, roll: 10, turn: 16, tall: 0.94}
+    - {t: 54, od: 6, roll: -10, turn: -16}
+    - {t: 57, od: 6, roll: 0, turn: 0, lean: -28, legs: 34, up: 0.12, tall: 1.1}
+    - {t: 59, od: 6, lean: 16, legs: -10, up: 0, tall: 0.76, shake: 0, ease: in}
+    - {t: 68, od: 6, lean: 12, tall: 0.8, shake: 0.7}
+    - {t: 71, od: 6, lean: 0, legs: 0, tall: 1, shake: 0}
+  fx:
+    # 1: nić z podziałką i pętla, która zaciska się na wrogu
+    - {model: kres_miara, tint: none, at: beam, pos: [0, 0.5, 0.45], aim: [0, 1.0, -0.1], ring: [4, 0], scale: [[0.6, 0.6, 1], [0.34, 0.34, 1]], start: 8, life: 9, fade: 3}
+    - {model: kres_orbita, tint: none, at: target, pos: [0, 1.0, 0], rot: [0, 0, 8], spin: 160, scale: [1.5, 0.5], ease: in, start: 7, life: 5, fade: 0}
+    - {model: kres_orbita, tint: none, at: target, pos: [0, 1.0, 0], rot: [0, 0, 8], scale: [0.5, 0.62], start: 13, life: 6, fade: 4}
+    - {model: gwiazda_blysk, tint: none, at: target, pos: [0, 1.0, -0.36], face: true, scale: [0.2, 0.9], start: 11, life: 5, fade: 4}
+    # 2: przed rzutem zaznacza cel
+    - {model: kres_celownik_p, tint: none, od: 2, at: target, pos: [0, 1.15, -0.38], face: true, scale: [0.72, 0.42], ease: back, start: 2, life: 8, fade: 2}
+    - {model: ring, tint: main, od: 2, at: target, pos: [0, 0.08, 0], scale: [0.3, 1.6], start: 12, life: 8, fade: 6}
+    # 3: satelity na jednej orbicie, każdy odrywa się po kolei
+    - {model: kres_orbita, tint: none, od: 3, at: target, pos: [0, 1.0, 0], rot: [0, 0, 10], scale: [0.9, 1.76], spin: 90, ease: back, start: 14, life: 17, fade: 3, hit: 3}
+    - {model: kres_satelita, tint: none, od: 3, at: target, pos: [0, 1.05, 0], ring: [1, 0.74, 0.74, 0], spin: 150, scale: [0.1, 0.4], ease: linear, start: 15, life: 5, fade: 0, hit: 1}
+    - {model: kres_satelita, tint: none, od: 3, at: target, pos: [0, 1.05, 0], ring: [1, 0.74, 0.74, 120], spin: 270, scale: [0.16, 0.4], ease: linear, start: 15, life: 9, fade: 0, hit: 2}
+    - {model: kres_satelita, tint: none, od: 3, at: target, pos: [0, 1.05, 0], ring: [1, 0.74, 0.74, 240], spin: 390, scale: [0.2, 0.4], ease: linear, start: 15, life: 13, fade: 0, hit: 3}
+    - {model: kres_satelita, tint: none, od: 3, at: target, pos: [0, 1.05, 0], rot: [180, 0, 0], ring: [1, 0.74, 0.06, 150], rise: 0.1, scale: 0.4, ease: in, start: 21, life: 2, fade: 0, hit: 1}
+    - {model: kres_satelita, tint: none, od: 3, at: target, pos: [0, 1.05, 0], rot: [180, 0, 0], ring: [1, 0.74, 0.06, 30], rise: 0.1, scale: 0.4, ease: in, start: 25, life: 2, fade: 0, hit: 2}
+    - {model: kres_satelita, tint: none, od: 3, at: target, pos: [0, 1.05, 0], rot: [180, 0, 0], ring: [1, 0.74, 0.06, 270], rise: 0.1, scale: 0.4, ease: in, start: 29, life: 2, fade: 0, hit: 3}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [0, 1.0, -0.36], face: true, scale: [0.3, 0.9], start: 22, life: 5, fade: 4, hit: 1, repeat: {times: 3, start: 4, hit: 1, scale: 1.15, rot: [0, 0, 20]}}
+    # 4: po trzecim uderzeniu na ziemi zapala się wielka pajęczyna
+    - {model: wspolne_siec, tint: main, od: 4, at: target, pos: [0, 0.07, 0], scale: [0.3, 2.1], ease: back, start: 30, life: 16, fade: 7, hit: 3}
+    - {model: gwiazda_slup, tint: none, od: 4, at: target, face: upright, scale: [[0.8, 0.3, 1], [0.5, 1.4, 1]], start: 30, life: 8, fade: 5, hit: 3}
+    # 5: trzy orbity, każda pochylona inaczej, zbiegają się do środka
+    - {model: kres_orbita, tint: none, od: 5, at: target, pos: [0, 1.1, 0], rot: [0, 0, 28], spin: 240, scale: [2.4, 0.4], ease: in, start: 35, life: 10, fade: 0, hit: 4}
+    - {model: kres_orbita, tint: none, od: 5, at: target, pos: [0, 1.1, 0], rot: [0, 0, -28], spin: -240, scale: [2.4, 0.4], ease: in, start: 35, life: 10, fade: 0, hit: 4}
+    - {model: kres_orbita, tint: none, od: 5, at: target, pos: [0, 1.1, 0], rot: [0, 24, 0], spin: 240, scale: [2.0, 0.34], ease: in, start: 35, life: 10, fade: 0, hit: 4}
+    - {model: kres_orbita, tint: none, od: 5, at: target, pos: [0, 1.1, 0], rot: [0, 0, 28], scale: [0.4, 1.9], start: 46, life: 7, fade: 6, hit: 4}
+    - {model: kres_orbita, tint: none, od: 5, at: target, pos: [0, 1.1, 0], rot: [0, 0, -28], scale: [0.4, 1.9], start: 46, life: 7, fade: 6, hit: 4}
+    - {model: gala_nova, tint: none, od: 5, at: target, pos: [0, 1.1, -0.36], face: true, scale: [0.3, 1.3], start: 44, life: 8, fade: 6, hit: 4}
+    # 6: celownik na ziemi, trzy satelity zbierają się nad wrogami i cienka linia zmienia się w słup
+    - {model: kres_celownik, tint: none, od: 6, at: target, pos: [0, 0.09, 0], spin: 180, scale: [3.0, 1.5], ease: back, start: 48, life: 11, fade: 0, hit: 5}
+    - {model: kres_celownik, tint: none, od: 6, at: target, pos: [0, 0.09, 0], scale: [1.5, 1.7], start: 59, life: 15, fade: 6, hit: 5}
+    - {model: kres_satelita, tint: none, od: 6, at: target, pos: [0, 4.9, 0], rot: [0, -90, 0], ring: [3, 0.95, 0.3], spin: 240, scale: [0.1, 0.32], start: 49, life: 11, fade: 0, hit: 5}
+    - {model: kres_satelita, tint: none, od: 6, at: target, pos: [0, 4.9, 0], rot: [0, -90, 0], ring: [3, 0.3, 0.3, 240], spin: 60, rise: 0.3, scale: 0.32, ease: linear, start: 60, life: 14, fade: 4, hit: 5}
+    - {model: kres_laser, tint: none, od: 6, at: target, pos: [0, 0, -0.3], face: upright, scale: [[0.05, 1.36, 1], [0.16, 1.36, 1]], ease: linear, start: 53, life: 6, fade: 0, hit: 5}
+    - {model: kres_laser, tint: none, od: 6, at: target, pos: [0, 0, -0.3], face: upright, scale: [[1.0, 1.36, 1], [0.6, 1.36, 1]], start: 59, life: 5, fade: 0, hit: 5}
+    - {model: kres_laser, tint: none, od: 6, at: target, pos: [0, 0, -0.3], face: upright, scale: [[1.2, 1.36, 1], [0.7, 1.36, 1]], start: 63, life: 5, fade: 0, hit: 6}
+    - {model: kres_laser, tint: none, od: 6, at: target, pos: [0, 0, -0.3], face: upright, scale: [[1.7, 1.36, 1], [0.1, 1.36, 1]], ease: in, start: 67, life: 8, fade: 2, hit: 7}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.4, 2.1], start: 59, life: 7, fade: 5, hit: 5, repeat: {times: 3, start: 4, hit: 1, scale: 1.2}}
+    - {model: gwiazda_odprysk, tint: none, od: 6, at: target, pos: [0, 0, -0.3], face: upright, scale: [0.5, 1.3], start: 59, life: 6, fade: 4, lod: medium, hit: 5, repeat: {times: 3, start: 4, hit: 1, scale: 1.15}}
+    - {model: gala_krater, tint: none, od: 6, at: target, pos: [0, 0.06, 0], scale: [0.4, 1.5], start: 60, life: 16, fade: 7, hit: 5}
+  struck:
+    - {model: kres_celownik_p, tint: none, at: origin, face: true, scale: [1.3, 0.7], ease: back, life: 6, fade: 2}
+    - {model: wspolne_cios, tint: core, od: 2, at: origin, face: true, scale: [0.3, 0.9], life: 4, fade: 3, lod: medium}
+  sounds:
+    - {play: kompan.pajak_syk, t: 2, volume: 0.7, pitch: 1.1}
+    - {play: vortex.strzal, t: 8, volume: 0.7, pitch: 1.4}
+    - {play: kompan.siec, t: 12, at: target}
+    - {play: vortex.ping, t: 22, od: 3, at: target, pitch: 1.0}
+    - {play: vortex.ping, t: 26, od: 3, at: target, pitch: 1.2}
+    - {play: vortex.trafienie, t: 30, od: 3, at: target, pitch: 1.1}
+    - {play: kompan.grawitacja, t: 36, od: 5, at: target, pitch: 1.3}
+    - {play: vortex.emp, t: 44, od: 5, at: target}
+    - {play: vortex.namiar, t: 50, od: 6, at: target}
+    - {play: kompan.laser, t: 59, od: 6, at: target}
+    - {play: solaris.promien, t: 63, od: 6, at: target, volume: 0.8}
+    - {play: vortex.wybuch, t: 67, od: 6, at: target, volume: 0.8, pitch: 1.1}
+  basic:
+    - {model: kres_satelita, tint: none, at: path, scale: 0.17, spin: 120, life: 4}
+    - {model: kres_celownik_p, tint: none, at: origin, face: true, scale: [0.8, 0.4], ease: back, life: 5, fade: 2}
+158: # Smok Zaćmienia
+  # Mroczny majestat. Nigdy się nie spieszy: najpierw gaśnie światło, a dopiero potem przychodzi ogień.
+  name: Zaćmienie
+  look: {1: zionie czarnym ogniem o złotym brzegu, 3: "przelatuje nad wrogami, a jego cień uderza osobno", 5: zasłania słońce czarną tarczą, 6: zapala koronę zaćmienia i wypala wszystko pod nią}
+  color: 0xB98CFF
+  second: 0xFFB24D
+  radius: 3.4
+  hits: [{t: 13, weight: 2}, {t: 17, weight: 1}, {t: 28, weight: 2, od: 3}, {t: 33, weight: 2, od: 3}, {t: 48, weight: 3, od: 5}, {t: 62, weight: 2, od: 6}, {t: 66, weight: 2, od: 6}, {t: 70, weight: 2, od: 6}]
+  end: {1: 30, 3: 46, 5: 61, 6: 76}
+  body:
+    # odchyla szyję, nabiera powietrza i zionie; oddech odpycha go do tyłu
+    - {t: 5, do: 4, way: 0.3}
+    - {t: 5, od: 5, way: 0, side: 0.6}
+    - {t: 6, up: 0.4, lean: -18, head: -30, wings: 54, flap: 0, tail: 18, tall: 1.05}
+    - {t: 9, up: 0.5, fwd: -0.1, lean: -22, head: -36, wings: 66, shake: 0.3}
+    - {t: 11, up: 0.3, fwd: 0.2, lean: 12, head: 16, wings: 8, tail: -12, shake: 0, ease: in}
+    - {t: 19, fwd: -0.1, lean: 9, head: 12, wings: 20, shake: 0.4}
+    - {t: 22, fwd: 0, lean: 0, head: 0, tail: 0, shake: 0, tall: 1, up: 0.3}
+    # 3: przelatuje tuż nad głowami wrogów i wraca łukiem
+    - {t: 24, od: 3, way: 0.35, side: 0, up: 1.1, lean: -16, roll: 0, yaw: 0, wings: 62, flap: 0.4}
+    - {t: 28, od: 3, way: 1, fwd: 0.4, up: 1.15, lean: 14, roll: 10, wings: 26, flap: 0, tail: 16}
+    - {t: 32, od: 3, way: 1, fwd: 2.0, up: 1.7, lean: -20, roll: 24, yaw: 0, wings: 50, flap: 1, side: 0}
+    - {t: 38, od: 3, way: 0.3, fwd: 0.2, side: 0.9, up: 1.5, lean: 4, roll: 14, yaw: 260, wings: 30, flap: 1}
+    - {t: 42, od: 3, way: 0.05, fwd: 0, side: 0.5, up: 0.7, lean: 0, roll: 0, yaw: 360, tail: 0, head: 0}
+    # 5: zawisa bez ruchu z rozłożonymi skrzydłami, a potem jednym ruchem je zamyka
+    - {t: 46, od: 5, way: 0, side: 0.6, up: 0.9, lean: -24, head: -34, wings: 76, flap: 0, yaw: 360, tall: 1.08}
+    - {t: 48, od: 5, up: 0.6, lean: 8, head: 20, wings: 8, tall: 0.94, ease: in}
+    - {t: 53, od: 5, side: 0.6, up: 0.6, lean: 0, head: 0, wings: 26, tall: 1, shake: 0}
+    # 6: ryczy do słońca i zrzuca jego ogień
+    - {t: 59, od: 6, side: 0.6, up: 1.0, lean: -28, head: -40, wings: 80, flap: 0, shake: 0.4, tall: 1.08}
+    - {t: 62, od: 6, up: 0.6, lean: 14, head: 26, wings: 4, shake: 0, tall: 0.94, ease: in}
+    - {t: 70, od: 6, side: 0.6, up: 0.65, lean: 12, head: 22, wings: 16, shake: 0.6}
+  fx:
+    # 1: oddech, a tam gdzie sięga, czarne płomienie
+    - {model: kres_dech, tint: none, at: beam, pos: [0, 0.6, 0.85], aim: [0, 0.9, 0.3], scale: [[0.4, 0.4, 1], [1.15, 1.15, 1]], start: 10, life: 12, fade: 3}
+    - {model: kres_zar, tint: none, at: target, pos: [0, 0, -0.1], face: upright, around: true, ring: [5, 0.2, 0.62], scale: [[0.2, 0.2, 1], [0.42, 0.5, 1]], ease: back, start: 12, life: 13, fade: 5, rough: 0.5}
+    - {model: ring, tint: second, at: target, pos: [0, 0.08, 0], scale: [0.4, 1.8], start: 12, life: 9, fade: 6}
+    # 2: przed oddechem w paszczy zbiera się żar
+    - {model: swiatlo_iskra, tint: none, od: 2, at: self, pos: [0, 0.75, 0.6], face: true, ring: [5, 0.8, 0.08], spin: 120, scale: [0.26, 0.1], ease: in, start: 2, life: 8, fade: 0}
+    - {model: gwiazda_blysk, tint: second, od: 2, at: target, pos: [0, 1.1, -0.35], face: true, scale: [0.3, 1.1], start: 12, life: 5, fade: 4, repeat: {times: 2, start: 4, rot: [0, 0, 30], scale: 0.8}}
+    # 3: pazury w przelocie, a chwilę po nich sunie po ziemi cień i też pali
+    - {model: wspolne_pazury, tint: second, od: 3, at: target, pos: [0, 1.4, -0.34], rot: [0, 0, -16], face: true, scale: [0.4, 1.0], ease: back, start: 27, life: 8, fade: 4, hit: 2}
+    - {model: kres_cien_smoka, tint: none, od: 3, at: target, pos: [0, 0.09, -1.9], travel: 3.6, scale: [1.3, 1.6], ease: linear, start: 27, life: 12, fade: 3, hit: 3}
+    - {model: gala_blysk, tint: none, od: 3, at: target, pos: [0, 0.8, -0.35], face: true, scale: [0.3, 1.0], start: 32, life: 5, fade: 4, hit: 3}
+    # 4: za cieniem biegnie rząd płomieni
+    - {model: kres_zar, tint: none, od: 4, at: target, pos: [0, 0, -1.2], face: upright, scale: [[0.2, 0.2, 1], [0.6, 0.72, 1]], ease: back, start: 29, life: 12, fade: 5, hit: 3, repeat: {times: 5, step: [0, 0, 0.55], start: 1}}
+    # 5: słońce, czarna tarcza, która na nie nasuwa się z boku, i ciemność na ziemi
+    - {model: swiatlo_slonce, tint: none, od: 5, at: target, pos: [0, 4.3, 0.3], face: true, scale: [0.1, 0.72], ease: back, start: 37, life: 11, fade: 0, hit: 4}
+    - {model: kres_mrok, tint: none, od: 5, at: target, pos: [0.8, 4.3, 0.22], travel: 0.8, heading: -90, face: true, scale: [0.4, 0.62], start: 40, life: 8, fade: 0, hit: 4}
+    - {model: kosa_glebia, tint: none, od: 5, at: target, pos: [0, 0.08, 0], scale: [0.3, 2.3], start: 41, life: 17, fade: 5, hit: 4}
+    - {model: kres_zacmienie, tint: none, od: 5, do: 5, at: target, pos: [0, 4.3, 0.18], face: true, scale: [0.9, 1.35], ease: back, start: 47, life: 12, fade: 5, hit: 4}
+    - {model: kres_zar, tint: none, od: 5, at: target, pos: [0, 0, -0.2], face: upright, scale: [[0.4, 0.3, 1], [1.2, 1.1, 1]], ease: back, start: 47, life: 9, fade: 4, hit: 4}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.4, 2.4], start: 47, life: 9, fade: 6, hit: 4}
+    # 6: korona rośnie i spada kurtyną ognia
+    - {model: kres_zacmienie, tint: none, od: 6, at: target, pos: [0, 4.3, 0.18], face: true, scale: [0.9, 1.35], ease: back, start: 47, life: 10, fade: 0, hit: 5}
+    - {model: kres_zacmienie, tint: none, od: 6, at: target, pos: [0, 4.3, 0.18], face: true, flap: [6, 6], scale: [1.35, 1.75], start: 57, life: 18, fade: 5, hit: 5}
+    - {model: kres_zar, tint: none, od: 6, at: target, pos: [0, 4.2, 0], face: upright, around: true, ring: [8, 0.5, 0.72], rise: -4.2, scale: [[0.3, 0.5, 1], [0.5, 0.9, 1]], ease: in, start: 57, life: 5, fade: 0, hit: 5}
+    - {model: kres_zar, tint: none, od: 6, at: target, face: upright, around: true, ring: [8, 0.72, 0.86], scale: [[0.5, 0.9, 1], [0.62, 0.8, 1]], start: 63, life: 12, fade: 5, hit: 5}
+    - {model: kres_zar, tint: none, od: 6, at: target, pos: [0, 0, -0.3], face: upright, scale: [[0.8, 0.5, 1], [1.5, 1.35, 1]], ease: back, start: 61, life: 6, fade: 2, hit: 5, repeat: {times: 3, start: 4, hit: 1, scale: 1.1}}
+    - {model: ring, tint: second, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.5, 2.3], start: 61, life: 8, fade: 6, hit: 5, repeat: {times: 3, start: 4, hit: 1, scale: 1.15}}
+  struck:
+    - {model: kres_zar, tint: none, at: origin, pos: [0, -0.7, 0], face: upright, scale: [[0.5, 0.4, 1], [0.9, 1.0, 1]], ease: back, life: 6, fade: 3}
+    - {model: swiatlo_iskra, tint: none, od: 2, at: origin, face: true, ring: [3, 0.2, 0.9], scale: [0.4, 0.16], life: 6, fade: 3, lod: medium}
+  sounds:
+    - {play: kompan.smok_ryk, t: 2, volume: 0.7, pitch: 0.8}
+    - {play: draven.zianie, t: 11, at: target, pitch: 0.8}
+    - {play: ignar.trafienie, t: 16, at: target, volume: 0.7, pitch: 0.8}
+    - {play: kompan.skrzydla, t: 25, od: 3, at: target, pitch: 0.8}
+    - {play: umbra.trafienie, t: 32, od: 3, at: target, pitch: 0.8}
+    - {play: umbra.mrok, t: 40, od: 5, at: target, pitch: 0.8}
+    - {play: eternum.gasnie, t: 47, od: 5, at: target}
+    - {play: draven.ryk, t: 57, od: 6, volume: 0.8, pitch: 0.8}
+    - {play: ignar.wybuch, t: 61, od: 6, at: target, pitch: 0.8}
+    - {play: ignar.fala_ognia, t: 66, od: 6, at: target, pitch: 0.8}
+    - {play: solaris.uderzenie, t: 69, od: 6, at: target, pitch: 0.8}
+  basic:
+    - {model: kres_dech, tint: none, at: path, scale: [0.4, 0.6], life: 4}
+    - {model: kres_zar, tint: none, at: origin, pos: [0, -0.4, 0], face: upright, scale: [[0.3, 0.2, 1], [0.7, 0.7, 1]], ease: back, life: 6, fade: 3}
+159: # Monolit Kresu
+  # Nikt nie wie, co myśli. Prawie się nie rusza, nic nie mówi i nigdy nie uderza sam: robią to za niego kamienie.
+  name: Cisza Monolitu
+  look: {1: zrzuca czarną płytę bez jednego dźwięku, 3: zderza dwie płyty z wrogiem w środku, 5: stawia wokół wrogów krąg świecących kamieni, 6: składa z kamieni bramę i wciąga wrogów w pustkę}
+  color: 0xA686FF
+  second: 0xE3D4FF
+  radius: 3.6
+  hits: [{t: 14, weight: 3}, {t: 27, weight: 3, od: 3}, {t: 45, weight: 3, od: 5}, {t: 60, weight: 2, od: 6}, {t: 64, weight: 2, od: 6}, {t: 69, weight: 4, od: 6}]
+  end: {1: 30, 3: 42, 5: 60, 6: 76}
+  pivot: 0.13
+  body:
+    # stoi; bardzo powoli unosi rękę i opuszcza ją jednym ruchem
+    - {t: 3, do: 4, way: 0.3}
+    - {t: 3, od: 5, way: 0, side: 0.6}
+    - {t: 11, arm: 158, lean: -5, tall: 1.02}
+    - {t: 14, arm: 34, lean: 8, tall: 0.98, ease: in}
+    - {t: 19, arm: 30, arm2: 0, open: 0, lean: 6}
+    # 3: rozkłada ręce i zamyka je
+    - {t: 23, od: 3, arm: 60, arm2: 60, open: 84, lean: -6}
+    - {t: 27, od: 3, arm: 92, arm2: 92, open: -12, lean: 8, ease: in}
+    - {t: 32, od: 3, arm: 80, arm2: 80, open: 0, lean: 4}
+    # 5: podnosi obie ręce, a razem z nimi z ziemi wychodzą kamienie
+    - {t: 36, od: 5, arm: 20, arm2: 20, lean: 6, tall: 0.96}
+    - {t: 42, od: 5, arm: 170, arm2: 170, lean: -8, tall: 1.05}
+    - {t: 45, od: 5, arm: 96, arm2: 96, lean: 5, tall: 0.98, ease: in}
+    # 6: otwiera bramę szerokim gestem, trzyma ją i zatrzaskuje
+    - {t: 52, od: 6, arm: 100, arm2: 100, open: 0, lean: 0}
+    - {t: 58, od: 6, arm: 84, arm2: 84, open: 86, lean: -9, tall: 1.04, shake: 0}
+    - {t: 66, od: 6, arm: 84, arm2: 84, open: 92, lean: -12, shake: 0.35}
+    - {t: 69, od: 6, arm: 94, arm2: 94, open: -14, lean: 10, shake: 0, tall: 0.97, ease: in}
+  fx:
+    # 1: płyta spada w ciszy, stoi i zapada się pod ziemię
+    - {model: kres_plyta, tint: none, at: target, pos: [0, 5.4, -0.3], rot: [30, 0, 0], rise: -5.4, scale: 0.6, ease: in, start: 7, life: 7, fade: 0}
+    - {model: kres_plyta, tint: none, at: target, pos: [0, 0, -0.3], rot: [30, 0, 0], scale: [[0.68, 0.52, 0.68], [0.6, 0.6, 0.6]], ease: back, start: 15, life: 8, fade: 0}
+    - {model: kres_plyta, tint: none, at: target, pos: [0, 0, -0.3], rot: [30, 0, 0], rise: -3.5, scale: 0.6, ease: in, start: 23, life: 7, fade: 0}
+    - {model: shock, tint: main, at: target, pos: [0, 0.08, -0.1], scale: [0.5, 2.0], start: 14, life: 9, fade: 7}
+    # 2: dookoła płyty podskakują odłamki ziemi, a na niej zapalają się znaki
+    - {model: ground, tint: none, od: 2, at: target, pos: [0, -0.3, -0.25], ring: [6, 0.4, 0.52], rot: [-90, 0, 0], swing: -42, rise: 0.42, ease: heave, scale: 0.2, start: 14, life: 12, fade: 0, rough: 0.6}
+    - {model: gwiazda_slup, tint: none, od: 2, at: target, pos: [0, 0, -0.34], face: upright, scale: [[0.7, 0.2, 1], [0.5, 1.4, 1]], start: 15, life: 9, fade: 6}
+    # 3: dwie płyty wychodzą z ziemi po bokach i zderzają się
+    - {model: kres_plyta, tint: none, od: 3, at: target, pos: [-1.1, -3.0, 0], rot: [90, 0, 0], rise: 3.0, scale: 0.56, ease: back, start: 17, life: 5, fade: 0, hit: 1}
+    - {model: kres_plyta, tint: none, od: 3, at: target, pos: [1.1, -3.0, 0], rot: [-90, 0, 0], rise: 3.0, scale: 0.56, ease: back, start: 17, life: 5, fade: 0, hit: 1}
+    - {model: kres_plyta, tint: none, od: 3, at: target, pos: [-1.1, 0, 0], rot: [90, 0, 0], travel: 0.93, heading: 90, tumble: -10, scale: 0.56, ease: in, start: 22, life: 5, fade: 0, hit: 1}
+    - {model: kres_plyta, tint: none, od: 3, at: target, pos: [1.1, 0, 0], rot: [-90, 0, 0], travel: 0.93, heading: -90, tumble: -10, scale: 0.56, ease: in, start: 22, life: 5, fade: 0, hit: 1}
+    - {model: kres_plyta, tint: none, od: 3, at: target, pos: [-0.17, 0, 0], rot: [90, 0, 0], rise: -3.2, scale: 0.56, ease: in, start: 28, life: 10, fade: 0, hit: 1}
+    - {model: kres_plyta, tint: none, od: 3, at: target, pos: [0.17, 0, 0], rot: [-90, 0, 0], rise: -3.2, scale: 0.56, ease: in, start: 28, life: 10, fade: 0, hit: 1}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [0, 1.6, -0.4], face: true, scale: [0.4, 1.3], start: 26, life: 6, fade: 4, hit: 1}
+    # 4: od zderzenia pęka ziemia i sypie się gruz
+    - {model: gala_krater, tint: none, od: 4, at: target, pos: [0, 0.06, 0], scale: [0.6, 1.9], start: 26, life: 16, fade: 7, hit: 1}
+    - {model: wspolne_kamyk, tint: main, od: 4, at: target, pos: [0, 1.6, 0], ring: [8, 0.2, 1.05], hop: 1.6, rise: -1.6, tumble: 400, flap: [1, 4], scale: [0.2, 0.12], ease: linear, start: 27, life: 10, fade: 0, rough: 0.7, lod: medium, hit: 1}
+    # 5: siedem kamieni, pod nimi krąg znaków; światło biegnie od nich do środka
+    - {model: kres_plyta, tint: none, od: 5, at: target, pos: [0, -2.4, 0], ring: [7, 0.98, 0.98, 26], rise: 2.4, scale: 0.4, ease: back, start: 36, life: 7, fade: 0, hit: 2}
+    - {model: kres_plyta, tint: none, od: 5, do: 5, at: target, ring: [7, 0.98, 0.98, 26], rise: -2.6, scale: 0.4, ease: in, start: 43, life: 16, fade: 0, hit: 2}
+    - {model: kres_krag_znakow, tint: none, od: 5, at: target, pos: [0, 0.09, 0], spin: 40, scale: [0.4, 2.2], ease: back, start: 39, life: 18, fade: 5, hit: 2}
+    - {model: ring, tint: second, od: 5, at: target, pos: [0, 0.5, 0], scale: [2.3, 0.2], ease: in, start: 40, life: 5, fade: 0, hit: 2}
+    - {model: gwiazda_slup, tint: none, od: 5, at: target, pos: [0, 0, -0.1], face: upright, scale: [[1.2, 0.3, 1], [0.8, 1.7, 1]], start: 44, life: 9, fade: 5, hit: 2}
+    - {model: gala_nova, tint: none, od: 5, at: target, pos: [0, 1.2, -0.36], face: true, scale: [0.4, 1.5], start: 44, life: 8, fade: 6, hit: 2}
+    # 6: dwa słupy i belka; w bramie otwiera się pustka, wciąga i brama się zatrzaskuje
+    - {model: kres_plyta, tint: none, od: 6, at: target, ring: [7, 0.98, 0.98, 26], scale: 0.4, start: 43, life: 26, fade: 0, hit: 5}
+    - {model: kres_plyta, tint: none, od: 6, at: target, ring: [7, 0.98, 0.98, 26], rise: -2.6, scale: 0.4, ease: in, start: 70, life: 6, fade: 0, lod: medium, hit: 5}
+    - {model: kres_plyta, tint: none, od: 6, at: target, pos: [-0.5, -4.4, 0.5], rise: 4.4, scale: 0.72, ease: back, start: 48, life: 6, fade: 0, hit: 5}
+    - {model: kres_plyta, tint: none, od: 6, at: target, pos: [0.5, -4.4, 0.5], rise: 4.4, scale: 0.72, ease: back, start: 48, life: 6, fade: 0, hit: 5}
+    - {model: kres_plyta, tint: none, od: 6, at: target, pos: [-0.5, 0, 0.5], scale: 0.72, start: 54, life: 12, fade: 0, hit: 5}
+    - {model: kres_plyta, tint: none, od: 6, at: target, pos: [0.5, 0, 0.5], scale: 0.72, start: 54, life: 12, fade: 0, hit: 5}
+    - {model: kres_plyta, tint: none, od: 6, at: target, pos: [-0.54, 7.0, 0.5], rot: [0, 0, 90], rise: -2.4, scale: 0.72, ease: in, start: 53, life: 4, fade: 0, hit: 5}
+    - {model: kres_plyta, tint: none, od: 6, at: target, pos: [-0.54, 4.6, 0.5], rot: [0, 0, 90], scale: 0.72, start: 58, life: 11, fade: 3, hit: 5}
+    - {model: kres_pustka, tint: none, od: 6, at: target, pos: [0, 0.1, 0.48], scale: [[0.04, 0.72, 1], [0.74, 0.72, 1]], ease: back, start: 56, life: 6, fade: 0, hit: 5}
+    - {model: kres_pustka, tint: none, od: 6, at: target, pos: [0, 0.1, 0.48], flap: [2, 5], scale: [0.72, 0.76], start: 62, life: 5, fade: 0, hit: 5}
+    - {model: kres_pustka, tint: none, od: 6, at: target, pos: [0, 0.1, 0.48], scale: [[0.74, 0.72, 1], [0.03, 0.72, 1]], ease: in, start: 66, life: 3, fade: 0, hit: 5}
+    - {model: cien_klon, tint: none, od: 6, at: target, pos: [-0.3, 0.7, -0.3], travel: 0.78, heading: 20, tumble: -300, flap: [1, 4], pivot: [0, 0.7, 0], scale: [0.4, 0.05], ease: in, start: 58, life: 6, fade: 0, hit: 3, repeat: {times: 2, step: [0.6, 0.3, 0], start: 4, hit: 1}}
+    - {model: gala_gwiazdka, tint: none, od: 6, at: target, pos: [0, 1.6, 0.3], face: true, around: true, ring: [8, 1.3, 0.1], spin: 120, scale: [0.32, 0.12], ease: in, start: 58, life: 8, fade: 0, rough: 0.5, lod: medium, hit: 4}
+    - {model: kres_plyta, tint: none, od: 6, at: target, pos: [-0.5, 0, 0.5], travel: 0.32, heading: 90, scale: 0.72, ease: in, start: 66, life: 3, fade: 0, hit: 5}
+    - {model: kres_plyta, tint: none, od: 6, at: target, pos: [0.5, 0, 0.5], travel: 0.32, heading: -90, scale: 0.72, ease: in, start: 66, life: 3, fade: 0, hit: 5}
+    - {model: kres_plyta, tint: none, od: 6, at: target, pos: [-0.18, 0, 0.5], rise: -4.4, scale: 0.72, ease: in, start: 70, life: 6, fade: 0, hit: 5}
+    - {model: kres_plyta, tint: none, od: 6, at: target, pos: [0.18, 0, 0.5], rise: -4.4, scale: 0.72, ease: in, start: 70, life: 6, fade: 0, hit: 5}
+    - {model: gala_nova, tint: none, od: 6, at: target, pos: [0, 1.8, 0.2], face: true, scale: [0.5, 2.4], start: 68, life: 8, fade: 6, hit: 5}
+    - {model: shock, tint: second, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.6, 3.2], start: 68, life: 8, fade: 6, hit: 5}
+  struck:
+    - {model: kres_plyta, tint: none, at: target, pos: [0.4, 0, -0.5], rot: [40, 0, 0], scale: [[0.4, 0.05, 0.4], [0.4, 0.62, 0.4]], ease: heave, life: 7, fade: 0}
+    - {model: wspolne_cios, tint: core, od: 2, at: origin, face: true, scale: [0.4, 1.0], life: 4, fade: 3, lod: medium}
+  sounds:
+    - {play: umbra.zapad, t: 5, volume: 0.5, pitch: 0.6}
+    - {play: terron.kolos_w_dol, t: 14, at: target, pitch: 0.8}
+    - {play: terron.wyrwanie, t: 18, od: 3, at: target, volume: 0.7, pitch: 0.8}
+    - {play: terron.trzask, t: 26, od: 3, at: target, pitch: 0.8}
+    - {play: eternum.ton, t: 38, od: 5, at: target, pitch: 0.7}
+    - {play: arcanum.krag, t: 44, od: 5, at: target, pitch: 0.7}
+    - {play: terron.glaz, t: 56, od: 6, at: target, pitch: 0.8}
+    - {play: noctis.zawrot, t: 59, od: 6, at: target, pitch: 0.7}
+    - {play: noctis.wysysanie, t: 63, od: 6, at: target, pitch: 0.7}
+    - {play: terron.trzesienie_final, t: 68, od: 6, at: target, pitch: 0.7}
+  basic:
+    - {model: kres_plyta, tint: none, at: path, pos: [0, -0.25, 0], scale: 0.32, spin: 90, life: 4}
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.2, 0.7], life: 5, fade: 4}
+160: # Ronin Zaćmienia
+  # Widmo, które nigdy nie kończy zdania. Długo stoi bez ruchu, a cios widać dopiero wtedy, gdy ronin jest już po drugiej stronie.
+  name: Półksiężyc
+  look: {1: "znika i zostawia po sobie cięcie w kształcie księżyca", 3: "tnie trzy razy, za każdym razem inną fazą księżyca", 5: spada z pełni wprost na wroga, 6: gasi światło i jednym cięciem dzieli ciemność na pół}
+  color: 0x9AA6FF
+  second: 0xFFF0C2
+  radius: 2.9
+  hits: [{t: 11, weight: 3}, {t: 21, weight: 1, od: 3}, {t: 26, weight: 1, od: 3}, {t: 31, weight: 2, od: 3}, {t: 46, weight: 3, od: 5}, {t: 63, weight: 6, od: 6}]
+  end: {1: 26, 3: 41, 5: 58, 6: 76}
+  pivot: 0.14
+  body:
+    # ręka na pochwie, bezruch i nagle jest za wrogiem; potem powoli chowa miecz
+    - {t: 4, way: 0.12, tall: 0.92, lean: 10, arm: -34, yaw: 24}
+    - {t: 9, way: 0.12, fwd: 0, tall: 0.88, lean: 14, arm: -42, yaw: 32}
+    - {t: 11, way: 1, fwd: 2.2, tall: 1, lean: 18, arm: 86, yaw: -34, ease: in}
+    - {t: 15, way: 1, fwd: 2.25, lean: 6, arm: 100, yaw: -20}
+    - {t: 18, way: 1, fwd: 2.2, lean: 0, arm: 20, yaw: 0, size: 1}
+    - {t: 20, do: 2, size: 0.05, ease: in}
+    - {t: 21, do: 2, way: 0, fwd: 0, size: 0.05, ease: snap}
+    # 3: trzy razy znika i za każdym razem tnie z innej strony
+    - {t: 19, od: 3, fwd: 2.0, yaw: 180, arm: 160, lean: -8}
+    - {t: 21, od: 3, fwd: 1.5, side: 0, up: 0, yaw: 150, arm: 16, lean: 16, ease: in}
+    - {t: 24, od: 3, fwd: 0.8, side: 1.5, up: 0.3, yaw: 270, arm: 164, lean: -8, ease: snap}
+    - {t: 26, od: 3, side: 1.0, up: 0, yaw: 240, arm: 14, lean: 16, ease: in}
+    - {t: 29, od: 3, fwd: 0.6, side: -1.6, up: 0.5, yaw: 450, arm: 170, lean: -10, ease: snap}
+    - {t: 31, od: 3, side: -0.9, up: 0, yaw: 420, arm: 8, lean: 20, ease: in}
+    - {t: 35, od: 3, way: 0.9, fwd: 0, side: -0.8, yaw: 360, arm: 0, lean: 0}
+    # 5: staje na tle pełni, unosi miecz i spada
+    - {t: 38, od: 5, way: 1, fwd: 0.9, side: 0, up: 1.9, yaw: 540, arm: 90, lean: -6, ease: snap}
+    - {t: 43, od: 5, up: 2.0, fwd: 0.9, arm: 178, lean: -16, yaw: 540, tall: 1.05}
+    - {t: 46, od: 5, up: 0, fwd: 0.5, arm: 10, lean: 24, tall: 0.84, yaw: 540, ease: in}
+    - {t: 50, od: 5, way: 1, up: 0, fwd: 0.8, arm: 20, lean: 8, tall: 1, yaw: 540}
+    # 6: przyklęka przed wrogami, czeka w ciemności i nagle stoi za nimi, plecami do światła
+    - {t: 53, od: 6, way: 0.35, fwd: 0, up: 0, yaw: 720, arm: -30, lean: 10, tall: 0.86, ease: snap}
+    - {t: 61, od: 6, way: 0.35, fwd: 0, yaw: 750, arm: -44, lean: 16, tall: 0.8}
+    - {t: 63, od: 6, way: 1, fwd: 2.4, yaw: 686, arm: 92, lean: 18, tall: 1, ease: in}
+    - {t: 68, od: 6, way: 1, fwd: 2.45, yaw: 700, arm: 104, lean: 6}
+  fx:
+    # 1: cięcie jest szersze niż on sam; na ziemi zostaje smuga
+    - {model: kres_sierp, tint: none, at: target, pos: [0, 0.9, -0.42], rot: [0, 0, -18], face: true, rise: 0.35, scale: [[0.4, 0.3, 1], [1.5, 1.25, 1]], ease: back, start: 10, life: 10, fade: 4}
+    - {model: kres_linia, tint: none, at: target, pos: [0, 0.95, -0.44], rot: [0, 0, 12], face: true, scale: [[0.2, 0.9, 1], [1.2, 0.3, 1]], start: 10, life: 5, fade: 3}
+    - {model: cien_smuzka, tint: none, at: trail, every: 1, pos: [0, 0.5, 0], face: true, scale: [0.9, 0.3], start: 9, life: 8, fade: 5}
+    # 2: z ostrza sypie się srebrny pył
+    - {model: gala_gwiazdka, tint: none, od: 2, at: target, pos: [0, 1.4, -0.3], face: true, around: true, ring: [6, 0.3, 1.0], rise: -1.1, scale: [0.3, 0.1], ease: in, start: 12, life: 11, fade: 4, rough: 0.6}
+    - {model: ring, tint: main, od: 2, at: target, pos: [0, 0.07, 0], scale: [0.5, 1.9], start: 10, life: 8, fade: 6}
+    # 3: sierp, pół, garb; w każdą fazę wchodzi cięcie z innej strony
+    - {model: kres_faza_1, tint: none, od: 3, at: target, pos: [0, 1.3, -0.36], face: true, scale: [0.2, 0.75], ease: back, start: 19, life: 6, fade: 2, hit: 1}
+    - {model: kres_faza_2, tint: none, od: 3, at: target, pos: [0, 1.3, -0.36], face: true, scale: [0.2, 0.9], ease: back, start: 24, life: 6, fade: 2, hit: 2}
+    - {model: kres_faza_3, tint: none, od: 3, at: target, pos: [0, 1.4, -0.36], face: true, scale: [0.2, 1.1], ease: back, start: 29, life: 9, fade: 4, hit: 3}
+    - {model: kres_linia, tint: none, od: 3, at: target, pos: [0, 1.2, -0.44], rot: [0, 0, -30], face: true, scale: [[0.2, 1.0, 1], [1.1, 0.4, 1]], start: 20, life: 5, fade: 3, hit: 1}
+    - {model: kres_linia, tint: none, od: 3, at: target, pos: [0, 1.2, -0.44], rot: [0, 0, 28], face: true, scale: [[0.2, 1.0, 1], [1.2, 0.4, 1]], start: 25, life: 5, fade: 3, hit: 2}
+    - {model: kres_sierp_p, tint: none, od: 3, at: target, pos: [0.1, 1.3, -0.45], rot: [0, 0, -10], face: true, scale: [[0.4, 0.5, 1], [1.3, 1.5, 1]], ease: back, start: 30, life: 8, fade: 4, hit: 3}
+    # 4: ziemia pęka w kształt półksiężyca
+    - {model: gala_krater, tint: none, od: 4, at: target, pos: [0, 0.06, 0], scale: [0.6, 1.8], start: 30, life: 16, fade: 7, hit: 3}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.3, 0], ring: [7, 0.62, 0.76], rot: [-90, 0, 0], swing: -40, rise: 0.4, ease: heave, scale: 0.24, start: 30, life: 12, fade: 0, rough: 0.6, hit: 3}
+    # 5: pełnia wschodzi za plecami wrogów
+    - {model: kres_pelnia, tint: none, od: 5, at: target, pos: [0, -0.6, 0.8], face: true, rise: 2.8, scale: [1.2, 1.7], start: 34, life: 8, fade: 0, hit: 4}
+    - {model: kres_pelnia, tint: none, od: 5, do: 5, at: target, pos: [0, 2.2, 0.8], face: true, scale: 1.7, start: 42, life: 16, fade: 5, hit: 4}
+    - {model: kres_sierp_p, tint: none, od: 5, at: target, pos: [-0.1, 1.5, -0.42], face: true, rise: -0.4, scale: [[0.5, 0.6, 1], [1.5, 1.9, 1]], ease: back, start: 45, life: 8, fade: 4, hit: 4}
+    - {model: gala_krag, tint: none, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.4, 2.5], start: 45, life: 9, fade: 7, hit: 4}
+    # 6: cień wchodzi na księżyc, rośnie i zakrywa wszystko; jedna linia, a potem dwie połowy nocy rozjeżdżają się na boki
+    - {model: kres_pelnia, tint: none, od: 6, at: target, pos: [0, 2.2, 0.8], face: true, scale: 1.7, start: 42, life: 12, fade: 0, hit: 5}
+    - {model: kres_polowa, tint: none, od: 6, at: target, pos: [0.5, 2.2, 0.76], travel: 0.5, heading: -90, face: true, scale: [0.2, 1.72], start: 49, life: 5, fade: 0, hit: 5}
+    - {model: kres_polowa, tint: none, od: 6, at: target, pos: [0, 2.2, 0.76], travel: -1.2, rise: -0.5, face: true, scale: [1.72, 2.2], ease: back, start: 54, life: 5, fade: 0, hit: 5}
+    - {model: kres_polowa, tint: none, od: 6, at: target, pos: [0, 1.7, -0.44], face: true, scale: 2.2, start: 59, life: 4, fade: 0, hit: 5}
+    - {model: kres_linia, tint: none, od: 6, at: target, pos: [0, 1.7, -0.52], rot: [0, 0, 24], face: true, scale: [[0.05, 1.0, 1], [2.0, 0.5, 1]], start: 62, life: 9, fade: 4, hit: 5}
+    - {model: kres_polowa_g, tint: none, od: 6, at: target, pos: [0, 1.7, -0.46], rot: [0, 0, 24], face: true, travel: 0.5, heading: -90, rise: 0.9, scale: 2.2, start: 63, life: 11, fade: 6, hit: 5}
+    - {model: kres_polowa_d, tint: none, od: 6, at: target, pos: [0, 1.7, -0.46], rot: [0, 0, 24], face: true, travel: 0.5, heading: 90, rise: -0.9, scale: 2.2, start: 63, life: 11, fade: 6, hit: 5}
+    - {model: gala_nova, tint: none, od: 6, at: target, pos: [0, 1.7, -0.36], face: true, scale: [0.4, 2.7], start: 62, life: 10, fade: 6, hit: 5}
+    - {model: gala_krag, tint: none, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.4, 3.0], start: 62, life: 11, fade: 8, hit: 5}
+  struck:
+    - {model: kres_linia, tint: none, at: origin, rot: [0, 0, 26], face: true, scale: [[0.2, 0.9, 1], [0.95, 0.4, 1]], life: 5, fade: 3}
+    - {model: gala_gwiazdka, tint: none, od: 2, at: origin, face: true, ring: [3, 0.2, 0.8], scale: [0.26, 0.1], life: 7, fade: 4, lod: medium}
+  sounds:
+    - {play: kompan.szept, t: 1, volume: 0.6, pitch: 0.8}
+    - {play: umbra.ciecie, t: 10, at: target, pitch: 1.1}
+    - {play: noctis.ciecie, t: 20, od: 3, at: target, pitch: 1.2}
+    - {play: noctis.ciecie, t: 25, od: 3, at: target, pitch: 1.05}
+    - {play: noctis.zniwa, t: 30, od: 3, at: target, pitch: 1.1}
+    - {play: eternum.akord, t: 35, od: 5, at: target, volume: 0.7, pitch: 0.8}
+    - {play: umbra.uklucie, t: 45, od: 5, at: target, pitch: 0.9}
+    - {play: umbra.mrok, t: 52, od: 6, at: target, pitch: 0.8}
+    - {play: hanami.ostatnie, t: 62, od: 6, at: target, pitch: 0.9}
+    - {play: nebula.nowa, t: 64, od: 6, at: target, volume: 0.7, pitch: 1.2}
+  basic:
+    - {model: kres_sierp, tint: none, at: path, face: true, scale: 0.5, life: 4}
+    - {model: kres_linia, tint: none, at: origin, rot: [0, 0, -20], face: true, scale: [[0.2, 0.6, 1], [0.7, 0.3, 1]], life: 5, fade: 3}
+161: # Zaklinaczka Komet
+  # Figlarna: mruga, gwiżdże na komety i łapie je jak motyle. Jej kometa ma buzię i warkocz z kokardą, i właśnie za niego ją chwyta.
+  name: Kometa na Zawołanie
+  look: {1: gwiżdże na kometę i pokazuje jej cel, 3: ta sama kometa okrąża wroga i trafia drugi raz, 5: łapie kometę za warkocz i kręci nią jak młotem, 6: "sypie rojem komet, a na końcu spada ta pierwsza, największa"}
+  color: 0xFF92D6
+  second: 0xFFD66A
+  radius: 3.2
+  hits: [{t: 12, weight: 3}, {t: 26, weight: 3, od: 3}, {t: 37, weight: 1, od: 5}, {t: 43, weight: 1, od: 5}, {t: 48, weight: 3, od: 5}, {t: 57, weight: 1, od: 6}, {t: 61, weight: 1, od: 6}, {t: 67, weight: 6, od: 6}]
+  end: {1: 27, 3: 40, 5: 60, 6: 76}
+  pivot: 0.13
+  body:
+    # przykuca i gwiżdże na palcach, wyskakuje z laską w górze, okręca się i pokazuje, gdzie kometa ma spaść
+    - {t: 3, way: 0.08, tall: 0.86, lean: 8, arm: -16, arm2: 132, head: -12}
+    - {t: 6, way: 0.2, up: 0.4, tall: 1.08, lean: -12, arm: 172, arm2: 120, head: -30, yaw: 0}
+    - {t: 9, up: 0.34, arm: 176, arm2: 60, yaw: 190, lean: -6}
+    - {t: 12, way: 0.3, up: 0, tall: 0.94, yaw: 360, arm: 74, arm2: -24, lean: 15, head: 8, roll: 0, ease: in}
+    - {t: 16, tall: 1, arm: 60, arm2: 0, lean: 0, head: 0, roll: 9, fwd: 0, side: 0, yaw: 360}
+    # 3: dyryguje kometą: obraca się razem z nią w podskokach
+    - {t: 18, od: 3, up: 0.2, roll: -6, arm: 120, yaw: 400}
+    - {t: 21, od: 3, up: 0.05, roll: 6, arm: 104, yaw: 560}
+    - {t: 24, od: 3, up: 0.35, roll: 0, arm: 170, yaw: 690, lean: -14, head: -20}
+    - {t: 26, od: 3, way: 0.3, up: 0, yaw: 720, arm: 40, lean: 20, head: 12, arm2: 0, ease: in}
+    # 5: dopada komety, łapie ją za warkocz, dwa razy okręca się z nią jak młociarz i wali nią o ziemię
+    - {t: 29, od: 5, way: 0.75, up: 0.55, fwd: 0, arm: 150, arm2: 150, lean: -12, head: -10, yaw: 720, tall: 1}
+    - {t: 31, od: 5, way: 1, up: 0, fwd: -0.7, tall: 0.84, arm: 92, arm2: 92, lean: -12, head: 0, yaw: 720}
+    - {t: 43, od: 5, fwd: -0.7, up: 0.1, tall: 0.96, arm: 92, arm2: 92, lean: -18, yaw: 1440, head: 0, ease: linear}
+    - {t: 45, od: 5, up: 0.5, tall: 1.12, arm: 178, arm2: 178, lean: -22, head: -16}
+    - {t: 48, od: 5, up: 0, fwd: -0.6, tall: 0.84, arm: 34, arm2: 34, lean: 32, head: 16, yaw: 1440, ease: in}
+    # 6: wyrzuca kometę w niebo, odskakuje, osłania oczy i podskakuje z radości; mruga, a wtedy spada ta największa
+    - {t: 50, od: 6, tall: 0.8, arm: 6, arm2: 6, lean: 26, up: 0, way: 1, side: 0}
+    - {t: 53, od: 6, up: 0.6, tall: 1.14, arm: 178, arm2: 170, lean: -18, head: -34, ease: out}
+    - {t: 56, od: 6, way: 0.5, side: 0.9, fwd: 0, up: 0, tall: 1, arm: 174, arm2: 132, lean: -10}
+    - {t: 58, od: 6, up: 0.3, roll: -7}
+    - {t: 60, od: 6, up: 0, roll: 5}
+    - {t: 62, od: 6, up: 0.3, roll: 7, arm: 176, arm2: 132, head: -34}
+    - {t: 64, od: 6, up: 0.35, roll: 0, arm: 180, arm2: 60, lean: -18, tall: 1.1}
+    - {t: 67, od: 6, up: 0, arm: 36, arm2: -30, lean: 24, head: 10, tall: 0.86, way: 0.5, side: 0.9, ease: in}
+    - {t: 70, od: 6, arm: 150, arm2: 0, lean: -4, head: -6, roll: 12, tall: 1.04, ease: back}
+  shots:
+    - {t: 3, end: 12, from: sky, pos: [-1.0, 6.2, -0.9], aim: [0, 0.7, -0.1]}
+    - {t: 50, end: 57, od: 6, to: target, pos: [0, 1, 0.3], aim: [-0.2, 9, 0]}
+    - {t: 50, end: 57, od: 6, from: sky, pos: [-1.0, 6.6, -0.5], aim: [0.05, 0.4, -0.1]}
+    - {t: 52, end: 59, od: 6, from: sky, pos: [-1.75, 6.6, -0.05], aim: [-0.75, 0.3, 0.3]}
+    - {t: 54, end: 61, od: 6, from: sky, pos: [-0.35, 6.6, -0.6], aim: [0.65, 0.3, -0.2]}
+    - {t: 56, end: 63, od: 6, from: sky, pos: [-0.75, 6.6, 0.15], aim: [0.3, 0.3, 0.6]}
+    - {t: 58, end: 65, od: 6, from: sky, pos: [-1.4, 6.6, -1.0], aim: [-0.45, 0.3, -0.5]}
+  fx:
+    # 1: kometa z warkoczem, a po niej na ziemi spleciony wieniec
+    - {model: kres_warkocz, tint: none, at: path, nth: 1, pivot: [0, 0, -1.65], scale: 0.95, life: 9}
+    - {model: kres_kometa_glowa, tint: none, at: path, nth: 1, pos: [0, 0, 0.1], face: true, rot: [0, 0, -14], scale: 1.4, life: 9}
+    - {model: kres_rozblysk, tint: none, at: target, pos: [0, 0.8, -0.25], face: true, scale: [0.25, 0.95], start: 11, life: 7, fade: 4}
+    - {model: kres_wieniec, tint: none, at: target, pos: [0, 0.07, 0], scale: [0.2, 1.3], spin: 50, ease: back, start: 11, life: 13, fade: 6}
+    # 2: słychać i widać gwizd, a za kometą sypią się gwiazdki
+    - {model: wspolne_glos, tint: main, od: 2, at: self, pos: [0, 1.15, 0.2], face: true, rise: 1.1, scale: [0.3, 0.95], start: 2, life: 8, fade: 5}
+    - {model: gala_gwiazdka, tint: none, od: 2, at: wake, nth: 1, every: 1, face: true, rise: -0.3, scale: [0.4, 0.12], life: 9, fade: 4, lod: medium}
+    # 3: zatacza krąg i wraca
+    - {model: kres_kometa_kolem, tint: none, od: 3, at: target, pos: [0, 1.4, 0], rot: [0, 14, 9], spin: 360, scale: [0.12, 0.72], ease: linear, start: 13, life: 8, fade: 0, hit: 1}
+    - {model: kres_kometa_kolem, tint: none, od: 3, at: target, pos: [0, 1.4, 0], rot: [0, 14, 9], spin: 300, scale: [0.72, 0.1], ease: in, start: 22, life: 4, fade: 0, hit: 1}
+    - {model: kres_rozblysk, tint: none, od: 3, at: target, pos: [0, 0.9, -0.25], rot: [0, 0, 30], face: true, scale: [0.3, 1.15], start: 25, life: 8, fade: 5, hit: 1}
+    - {model: kres_wieniec, tint: none, od: 3, at: target, pos: [0, 0.09, 0], scale: [0.3, 1.55], spin: -60, ease: back, start: 25, life: 14, fade: 6, hit: 1}
+    # 4: spod ziemi wyskakują kryształy lodu
+    - {model: kres_sopel, tint: none, od: 4, at: target, pos: [0, -0.1, 0], ring: [6, 0.5, 0.58], scale: [[0.3, 0.05, 0.3], [0.3, 0.36, 0.3]], ease: heave, start: 25, life: 14, fade: 0, rough: 0.5, hit: 1}
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.3, 0], ring: [6, 0.66, 0.78, 30], rot: [-90, 0, 0], swing: -40, rise: 0.4, ease: heave, scale: 0.2, start: 25, life: 12, fade: 0, rough: 0.6, lod: medium, hit: 1}
+    # 5: młot z komety: dwa obroty i cios z góry, a kometa zostaje na chwilę wbita w ziemię
+    - {model: kres_kometa, tint: none, od: 5, at: self, pos: [0, 0.55, 0], rot: [0, 9, 0], pivot: [0, 0, 1.45], spin: 720, scale: 0.62, ease: linear, start: 31, life: 12, fade: 0}
+    - {model: kres_rozblysk, tint: none, od: 5, at: target, pos: [-0.2, 1.1, -0.3], face: true, scale: [0.2, 0.75], start: 36, life: 5, fade: 3, hit: 2}
+    - {model: kres_rozblysk, tint: none, od: 5, at: target, pos: [0.2, 1.1, -0.3], rot: [0, 0, 40], face: true, scale: [0.2, 0.75], start: 42, life: 5, fade: 3, hit: 3}
+    - {model: kres_kometa, tint: none, od: 5, at: self, pos: [0, 0.95, 0.2], rot: [0, 120, 0], pivot: [0, 0, 1.45], tumble: -146, scale: 0.7, ease: in, start: 44, life: 3, fade: 0}
+    - {model: kres_kometa, tint: none, od: 5, at: self, pos: [0, 0.95, 0.2], rot: [0, -26, 0], pivot: [0, 0, 1.45], scale: 0.7, start: 48, life: 5, fade: 0}
+    - {model: kres_rozblysk, tint: none, od: 5, at: target, pos: [0, 0.7, -0.2], face: true, scale: [0.4, 1.6], start: 47, life: 8, fade: 5, hit: 4}
+    - {model: kres_wieniec, tint: none, od: 5, at: target, pos: [0, 0.1, 0], scale: [0.3, 1.9], spin: 90, ease: back, start: 47, life: 12, fade: 6, hit: 4}
+    - {model: ground, tint: none, od: 5, at: target, pos: [0, -0.3, 0], ring: [8, 0.5, 0.9, 20], rot: [-90, 0, 0], swing: -46, rise: 0.5, ease: heave, scale: 0.24, start: 47, life: 11, fade: 0, rough: 0.5, lod: medium, hit: 4}
+    # 6: rój małych komet, a na końcu ta pierwsza, najedzona gwiazdami i ogromna
+    - {model: kres_kometa, tint: none, od: 6, at: path, nth: 2, scale: 0.8, life: 7}
+    - {model: kres_kometa, tint: none, od: 6, at: path, nth: 3, scale: 0.6, life: 7}
+    - {model: kres_kometa, tint: none, od: 6, at: path, nth: 4, scale: 0.6, life: 7}
+    - {model: kres_kometa, tint: none, od: 6, at: path, nth: 5, scale: 0.6, life: 7}
+    - {model: kres_kometa, tint: none, od: 6, at: path, nth: 6, scale: 0.6, life: 7}
+    - {model: kres_kometa, tint: none, od: 6, at: path, nth: 7, scale: 0.6, life: 7}
+    - {model: kres_rozblysk, tint: none, od: 6, at: target, pos: [0.05, 0.5, -0.1], face: true, scale: [0.2, 0.62], start: 56, life: 5, fade: 3, hit: 5}
+    - {model: kres_rozblysk, tint: none, od: 6, at: target, pos: [-0.75, 0.5, 0.3], face: true, scale: [0.2, 0.55], start: 58, life: 5, fade: 3, hit: 5}
+    - {model: kres_rozblysk, tint: none, od: 6, at: target, pos: [0.65, 0.5, -0.2], face: true, scale: [0.2, 0.62], start: 60, life: 5, fade: 3, hit: 6}
+    - {model: kres_rozblysk, tint: none, od: 6, at: target, pos: [0.3, 0.5, 0.6], face: true, scale: [0.2, 0.55], start: 62, life: 5, fade: 3, hit: 6}
+    - {model: kres_rozblysk, tint: none, od: 6, at: target, pos: [-0.45, 0.5, -0.5], face: true, scale: [0.2, 0.55], start: 64, life: 5, fade: 3, hit: 7}
+    - {model: kres_wieniec, tint: none, od: 6, at: target, pos: [0, 0.12, 0], scale: [2.1, 0.9], spin: -200, ease: in, start: 57, life: 9, fade: 0, hit: 7}
+    - {model: kres_kometa_wielka, tint: none, od: 6, at: target, pos: [0.1, 6.6, -0.42], face: upright, rise: -6.5, scale: 1.02, ease: linear, start: 59, life: 7, fade: 0, hit: 7}
+    - {model: kres_kometa_wielka, tint: none, od: 6, at: target, pos: [0.1, 0.05, -0.42], face: upright, scale: [[1.4, 0.6, 1], [1.02, 1.02, 1]], ease: back, start: 67, life: 8, fade: 3, hit: 7}
+    - {model: kres_wieniec, tint: none, od: 6, at: target, pos: [0, 0.14, 0], scale: [0.6, 2.2], spin: 120, ease: back, start: 67, life: 12, fade: 5, hit: 7}
+    - {model: kres_sopel, tint: none, od: 6, at: target, pos: [0, -0.1, 0], ring: [8, 0.8, 0.95], scale: [[0.4, 0.05, 0.4], [0.4, 0.5, 0.4]], ease: heave, start: 66, life: 12, fade: 0, rough: 0.5, hit: 7}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.3, 0], ring: [8, 0.65, 0.95, 20], rot: [-90, 0, 0], swing: -50, rise: 0.6, ease: heave, scale: 0.26, start: 66, life: 12, fade: 0, rough: 0.5, lod: medium, hit: 7}
+    - {model: gala_gwiazdka, tint: none, od: 6, at: target, pos: [0, 1.6, 0], face: true, ring: [10, 0.3, 1.7], scale: [0.4, 0.14], start: 67, life: 10, fade: 5, rough: 0.5, lod: medium, hit: 7}
+  struck:
+    - {model: kres_rozblysk, tint: none, at: origin, face: true, scale: [0.3, 1.1], life: 4, fade: 3}
+    - {model: gala_gwiazdka, tint: none, od: 2, at: origin, face: true, ring: [3, 0.2, 0.9], scale: [0.34, 0.12], life: 5, fade: 3, lod: medium}
+  sounds:
+    - {play: kompan.swist, t: 2, volume: 0.8, pitch: 1.3}
+    - {play: nebula.kometa, t: 5, at: target, volume: 0.8, pitch: 1.3}
+    - {play: nebula.trafienie, t: 11, at: target, pitch: 1.1}
+    - {play: astra.orbita, t: 14, od: 3, at: target, volume: 0.8, pitch: 1.2}
+    - {play: nebula.krater, t: 25, od: 3, at: target, pitch: 1.3}
+    - {play: kazen.smiglo, t: 34, od: 5, at: target, volume: 0.8, pitch: 0.9}
+    - {play: feral.zamach, t: 42, od: 5, at: target, pitch: 0.9}
+    - {play: nebula.krater, t: 47, od: 5, at: target, pitch: 1.0}
+    - {play: kompan.chichot_wiedzmy, t: 51, od: 6, volume: 0.8, pitch: 1.4}
+    - {play: nebula.trafienie, t: 56, od: 6, at: target, volume: 0.8, pitch: 1.4}
+    - {play: nebula.kometa, t: 60, od: 6, at: target, pitch: 0.8}
+    - {play: nebula.nowa, t: 66, od: 6, at: target}
+  basic:
+    - {model: kres_kometa, tint: none, at: path, scale: 0.28, life: 4}
+    - {model: gala_gwiazdka, tint: none, at: wake, every: 2, face: true, scale: [0.2, 0.07], life: 5, fade: 3, lod: medium}
+    - {model: kres_rozblysk, tint: none, at: origin, face: true, scale: [0.2, 0.75], life: 5, fade: 3}
+162: # Mnich Mgławicy
+  # Pusty w środku i zupełnie spokojny. Nie podchodzi do nikogo: uderza w powietrze przed sobą, a jego dłonie wychodzą tam, gdzie trzeba.
+  name: Dłonie Pustki
+  look: {1: "uderza w pustkę, a pięść wychodzi tuż obok wroga", 3: otwiera kolejne przejścia i bije z trzech stron, 5: "klaszcze, a dwie olbrzymie dłonie ściskają przestrzeń", 6: "trzyma nad wrogami nową gwiazdę, która rozkwita mgławicą"}
+  color: 0xB66AFF
+  second: 0xFFC85A
+  radius: 2.9
+  hits: [{t: 12, weight: 3}, {t: 22, weight: 2, od: 3}, {t: 26, weight: 2, od: 3}, {t: 30, weight: 2, od: 3}, {t: 45, weight: 4, od: 5}, {t: 56, weight: 1, od: 6}, {t: 62, weight: 1, od: 6}, {t: 68, weight: 5, od: 6}]
+  end: {1: 26, 3: 42, 5: 58, 6: 76}
+  pivot: 0.25
+  body:
+    # cofa pięść powoli, jakby miał mnóstwo czasu, i wbija ją w przejście przed sobą
+    - {t: 4, way: 0.2, side: 0.4, up: 0.3, arm: -20, arm2: 40, yaw: 18, lean: -6}
+    - {t: 8, way: 0.28, side: 0.5, up: 0.36, arm: -46, arm2: 52, yaw: 30, lean: -9}
+    - {t: 11, up: 0.2, fwd: 0.25, arm: 94, arm2: -12, yaw: -26, lean: 10, ease: in}
+    - {t: 16, fwd: 0.2, arm: 94, arm2: -10, yaw: -24, lean: 8}
+    - {t: 19, way: 0.28, side: 0.5, up: 0.3, fwd: 0, arm: -30, arm2: 30, yaw: 8, lean: -4}
+    # 3: prawą, lewą od dołu i obiema z góry
+    - {t: 21, od: 3, fwd: 0.25, arm: -20, arm2: 96, yaw: 28, lean: 9, ease: in}
+    - {t: 23, od: 3, fwd: 0, up: 0.05, arm: -34, arm2: 20, yaw: 14, lean: 14, tall: 0.9}
+    - {t: 25, od: 3, up: 0.6, arm: 150, arm2: 0, yaw: -20, lean: -10, tall: 1.1, ease: in}
+    - {t: 28, od: 3, up: 0.7, arm: 178, arm2: 178, yaw: 0, lean: -16, tall: 1.1}
+    - {t: 30, od: 3, up: 0.05, arm: 44, arm2: 44, lean: 24, tall: 0.88, ease: in}
+    - {t: 34, od: 3, up: 0.25, arm: 30, arm2: 30, lean: 0, tall: 1, yaw: 0, open: 0}
+    # 5: rozkłada ręce tak szeroko, jak się da, zastyga i klaszcze
+    - {t: 38, od: 5, up: 0.5, open: 84, arm: 70, arm2: 70, lean: -10, tall: 1.05, head: 0}
+    - {t: 42, od: 5, up: 0.55, open: 92, arm: 70, arm2: 70, lean: -13, shake: 0.25}
+    - {t: 44, od: 5, up: 0.2, open: 0, arm: 94, arm2: 94, lean: 14, tall: 0.94, shake: 0, ease: in}
+    - {t: 49, od: 5, up: 0.2, open: 0, arm: 94, arm2: 94, lean: 10, tall: 1, head: 0}
+    # 6: rozchyla dłonie, a między nimi rośnie gwiazda; trzyma ją coraz wyżej, puszcza i składa ręce do ukłonu
+    - {t: 55, od: 6, up: 0.45, open: 30, arm: 112, arm2: 112, lean: -4, head: -16}
+    - {t: 62, od: 6, up: 0.65, open: 46, arm: 134, arm2: 134, lean: -10, head: -28, tall: 1.06, shake: 0}
+    - {t: 65, od: 6, up: 0.5, open: 22, arm: 122, arm2: 122, lean: -2, head: -20, tall: 0.92, shake: 0.4}
+    - {t: 68, od: 6, up: 0.8, open: 100, arm: 128, arm2: 128, lean: -18, head: -24, tall: 1.12, shake: 0, ease: in}
+    - {t: 73, od: 6, up: 0.2, open: 0, arm: 96, arm2: 96, lean: 22, head: 18, tall: 1}
+  fx:
+    # 1: małe przejście przed nim, drugie obok wroga, a z tego drugiego wychodzi pięść
+    - {model: kres_przejscie, tint: none, at: self, pos: [-0.1, 0.5, 0.72], scale: [0.05, 0.8], swing: 150, ease: heave, start: 4, life: 17, fade: 0}
+    - {model: kres_przejscie, tint: none, at: target, pos: [-1.06, 1.25, -0.34], rot: [72, 0, 0], scale: [0.05, 0.74], swing: 150, ease: heave, start: 6, life: 18, fade: 0}
+    - {model: kres_piesc, tint: none, at: target, pos: [-1.06, 1.25, -0.34], rot: [72, 0, 0], pivot: [0, 0, 1.12], scale: [[0.52, 0.52, 0.02], [0.52, 0.52, 0.42]], ease: heave, start: 10, life: 11, fade: 0}
+    - {model: wspolne_cios, tint: second, at: target, pos: [0, 1.2, -0.2], face: true, scale: [0.3, 1.05], start: 11, life: 5, fade: 4}
+    # 2: przejście wciąga gwiazdy, a przy ciosie bucha z niego mgławica
+    - {model: gala_gwiazdka, tint: none, od: 2, at: target, pos: [-1.06, 1.25, -0.34], face: true, ring: [6, 1.0, 0.08], scale: [0.3, 0.1], spin: 90, ease: in, start: 5, life: 6, fade: 0, lod: medium}
+    - {model: gala_oblok_r, tint: none, od: 2, at: target, pos: [-0.1, 1.2, 0.1], face: true, ring: [3, 0.15, 0.62], scale: [0.35, 0.85], start: 11, life: 9, fade: 6}
+    # 3: z prawej, z dołu i z góry
+    - {model: kres_przejscie, tint: none, od: 3, at: self, pos: [0, 0.55, 0.72], scale: [0.05, 1.05], swing: -200, ease: heave, start: 18, life: 18, fade: 0}
+    - {model: kres_przejscie, tint: none, od: 3, at: target, pos: [1.06, 1.25, -0.34], rot: [-72, 0, 0], scale: [0.05, 0.74], swing: 150, ease: heave, start: 16, life: 18, fade: 0, hit: 1}
+    - {model: kres_piesc, tint: none, od: 3, at: target, pos: [1.06, 1.25, -0.34], rot: [-72, 0, 0], pivot: [0, 0, 1.12], scale: [[0.52, 0.52, 0.02], [0.52, 0.52, 0.42]], ease: heave, start: 20, life: 11, fade: 0, hit: 1}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [0, 1.2, -0.2], face: true, rot: [0, 0, 30], scale: [0.3, 1.05], start: 21, life: 5, fade: 4, hit: 1}
+    - {model: kres_przejscie_p, tint: none, od: 3, at: target, pos: [0, 0.1, -0.52], spin: 200, scale: [0.05, 0.85], ease: heave, start: 20, life: 18, fade: 0, hit: 2}
+    - {model: kres_piesc, tint: none, od: 3, at: target, pos: [0, 0.05, -0.52], rot: [0, 74, 0], pivot: [0, 0, 1.12], scale: [[0.52, 0.52, 0.02], [0.52, 0.52, 0.46]], ease: heave, start: 24, life: 11, fade: 0, hit: 2}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [0, 2.2, -0.2], face: true, scale: [0.3, 1.05], start: 25, life: 5, fade: 4, hit: 2}
+    - {model: kres_przejscie, tint: none, od: 3, at: target, pos: [0.3, 4.0, -0.5], rot: [-30, -62, 0], scale: [0.05, 0.95], swing: 150, ease: heave, start: 23, life: 18, fade: 0, hit: 3}
+    - {model: kres_piesc, tint: none, od: 3, at: target, pos: [0.3, 4.0, -0.5], rot: [-30, -62, 0], pivot: [0, 0, 1.12], scale: [[0.72, 0.72, 0.02], [0.72, 0.72, 0.5]], ease: heave, start: 28, life: 11, fade: 0, hit: 3}
+    - {model: wspolne_cios, tint: second, od: 3, at: target, pos: [0, 0.9, -0.2], face: true, rot: [0, 0, 20], scale: [0.4, 1.35], start: 29, life: 6, fade: 4, hit: 3}
+    # 4: ta z góry wgniata ziemię
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.3, 0], ring: [8, 0.55, 0.8], rot: [-90, 0, 0], swing: -44, rise: 0.45, ease: heave, scale: 0.24, start: 29, life: 12, fade: 0, rough: 0.5, hit: 3}
+    - {model: gala_fala, tint: none, od: 4, at: target, pos: [0, 0.12, 0], scale: [0.4, 2.1], start: 29, life: 10, fade: 7, hit: 3}
+    # 5: dwie olbrzymie dłonie i klaśnięcie, od którego ściska się przestrzeń
+    - {model: kres_dlon_l, tint: none, od: 5, at: target, pos: [-1.2, 1.8, -0.05], rot: [90, 0, 0], travel: -0.14, heading: 90, scale: [0.05, 0.5], ease: back, start: 34, life: 8, fade: 0, hit: 4}
+    - {model: kres_dlon_p, tint: none, od: 5, at: target, pos: [1.2, 1.8, -0.05], rot: [-90, 0, 0], travel: -0.14, heading: -90, scale: [0.05, 0.5], ease: back, start: 34, life: 8, fade: 0, hit: 4}
+    - {model: gala_krag, tint: none, od: 5, at: target, pos: [0, 0.11, 0], scale: [2.3, 0.5], spin: -120, ease: in, start: 36, life: 8, fade: 0, hit: 4}
+    - {model: kres_dlon_l, tint: none, od: 5, at: target, pos: [-1.34, 1.8, -0.05], rot: [90, 0, 0], travel: 1.18, heading: 90, scale: 0.5, ease: in, start: 42, life: 2, fade: 0, hit: 4}
+    - {model: kres_dlon_p, tint: none, od: 5, at: target, pos: [1.34, 1.8, -0.05], rot: [-90, 0, 0], travel: 1.18, heading: -90, scale: 0.5, ease: in, start: 42, life: 2, fade: 0, hit: 4}
+    - {model: kres_dlon_l, tint: none, od: 5, at: target, pos: [-0.16, 1.8, -0.05], rot: [90, 0, 0], scale: [[0.5, 0.54, 0.3], [0.5, 0.5, 0.5]], ease: back, start: 45, life: 5, fade: 0, hit: 4}
+    - {model: kres_dlon_p, tint: none, od: 5, at: target, pos: [0.16, 1.8, -0.05], rot: [-90, 0, 0], scale: [[0.5, 0.54, 0.3], [0.5, 0.5, 0.5]], ease: back, start: 45, life: 5, fade: 0, hit: 4}
+    - {model: kres_dlon_l, tint: none, od: 5, do: 5, at: target, pos: [-0.16, 1.8, -0.05], rot: [90, 0, 0], travel: -0.5, heading: 90, scale: [0.5, 0.05], ease: in, start: 51, life: 5, fade: 0, hit: 4}
+    - {model: kres_dlon_p, tint: none, od: 5, do: 5, at: target, pos: [0.16, 1.8, -0.05], rot: [-90, 0, 0], travel: -0.5, heading: -90, scale: [0.5, 0.05], ease: in, start: 51, life: 5, fade: 0, hit: 4}
+    - {model: shock, tint: main, od: 5, at: target, pos: [0, 1.8, 0], rot: [0, 90, 0], face: true, scale: [0.4, 2.3], start: 44, life: 8, fade: 6, hit: 4}
+    - {model: wspolne_cios, tint: second, od: 5, at: target, pos: [0, 2.1, -0.3], face: true, scale: [0.6, 1.9], start: 44, life: 6, fade: 4, hit: 4}
+    - {model: gala_oblok_r, tint: none, od: 5, at: target, pos: [0, 0.7, 0], face: true, around: true, ring: [6, 0.4, 1.2], scale: [0.5, 0.95], start: 44, life: 10, fade: 7, lod: medium, hit: 4}
+    # 6: dłonie otwierają się jak miska, rodzi się w nich gwiazda, a potem rozkwita nad wszystkimi
+    - {model: kres_dlon_l, tint: none, od: 6, at: target, pos: [-0.16, 1.8, -0.05], rot: [90, 0, 0], travel: -0.5, heading: 90, rise: 1.1, tumble: 34, scale: 0.5, ease: smooth, start: 51, life: 9, fade: 0, hit: 7}
+    - {model: kres_dlon_p, tint: none, od: 6, at: target, pos: [0.16, 1.8, -0.05], rot: [-90, 0, 0], travel: -0.5, heading: -90, rise: 1.1, tumble: 34, scale: 0.5, ease: smooth, start: 51, life: 9, fade: 0, hit: 7}
+    - {model: kres_dlon_l, tint: none, od: 6, at: target, pos: [-0.66, 2.9, -0.05], rot: [90, 34, 0], travel: 0.08, heading: 90, scale: 0.5, ease: smooth, start: 61, life: 5, fade: 0, hit: 7}
+    - {model: kres_dlon_p, tint: none, od: 6, at: target, pos: [0.66, 2.9, -0.05], rot: [-90, 34, 0], travel: 0.08, heading: -90, scale: 0.5, ease: smooth, start: 61, life: 5, fade: 0, hit: 7}
+    - {model: kres_dlon_l, tint: none, od: 6, at: target, pos: [-0.58, 2.9, -0.05], rot: [90, 34, 0], travel: -0.9, heading: 90, tumble: 40, scale: [0.5, 0.36], ease: out, start: 67, life: 8, fade: 4, hit: 7}
+    - {model: kres_dlon_p, tint: none, od: 6, at: target, pos: [0.58, 2.9, -0.05], rot: [-90, 34, 0], travel: -0.9, heading: -90, tumble: 40, scale: [0.5, 0.36], ease: out, start: 67, life: 8, fade: 4, hit: 7}
+    - {model: kres_nowa_gwiazda, tint: none, od: 6, at: target, pos: [0, 2.6, -0.05], face: true, rise: 0.9, scale: [0.06, 0.8], spin: 40, ease: linear, start: 51, life: 9, fade: 0, hit: 7}
+    - {model: kres_nowa_gwiazda, tint: none, od: 6, at: target, pos: [0, 3.5, -0.05], rot: [0, 0, -40], face: true, scale: [0.8, 1.1], spin: 30, ease: back, start: 61, life: 5, fade: 0, hit: 7}
+    - {model: shock, tint: main, od: 6, at: target, pos: [0, 3.0, 0], rot: [0, 90, 0], face: true, scale: [0.2, 1.5], start: 55, life: 8, fade: 6, hit: 5}
+    - {model: shock, tint: second, od: 6, at: target, pos: [0, 3.4, 0], rot: [0, 90, 0], face: true, scale: [0.4, 2.1], start: 61, life: 8, fade: 6, hit: 6}
+    - {model: swiatlo_snop, tint: none, od: 6, at: target, pos: [0, 0, -0.1], face: upright, scale: [[0.3, 0.98, 1], [1.2, 0.98, 1]], start: 55, life: 7, fade: 3, hit: 5, repeat: {times: 2, start: 7, hit: 1, scale: 1.15}}
+    - {model: kres_rozkwit, tint: none, od: 6, at: target, pos: [0, 3.2, 0.1], face: true, scale: [0.5, 2.3], spin: 24, ease: out, start: 67, life: 11, fade: 5, hit: 7}
+    - {model: kres_rozkwit_p, tint: none, od: 6, at: target, pos: [0, 0.13, 0], scale: [0.4, 2.3], spin: -50, ease: out, start: 67, life: 13, fade: 7, hit: 7}
+    - {model: swiatlo_snop, tint: none, od: 6, at: target, pos: [0, 0, -0.1], face: upright, scale: [[0.6, 1.0, 1], [2.2, 1.0, 1]], start: 67, life: 9, fade: 6, hit: 7}
+    - {model: gwiazda_spadajaca, tint: none, od: 6, at: target, pos: [0, 3.4, 0], face: upright, around: true, ring: [6, 0.5, 1.2], rise: -3.4, scale: 0.36, ease: in, start: 69, life: 7, fade: 2, rough: 0.5, hit: 7, lod: medium}
+  struck:
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.4, 1.0], life: 4, fade: 3}
+    - {model: gala_oblok_r, tint: none, od: 2, at: origin, face: true, scale: [0.4, 0.9], life: 7, fade: 5, lod: medium}
+  sounds:
+    - {play: kompan.portal, t: 4, at: target, volume: 0.7, pitch: 1.3}
+    - {play: kompan.cios_piesc, t: 11, at: target}
+    - {play: kompan.kosmos_szum, t: 3, od: 2, do: 5, volume: 0.5, pitch: 1.2}
+    - {play: kompan.portal, t: 17, od: 3, at: target, volume: 0.7, pitch: 1.0}
+    - {play: kompan.cios_piesc, t: 21, od: 3, at: target, pitch: 1.15}
+    - {play: kompan.cios_piesc, t: 25, od: 3, at: target, pitch: 1.3}
+    - {play: terron.uderzenie, t: 29, od: 3, at: target, pitch: 1.1}
+    - {play: kompan.grawitacja, t: 36, od: 5, at: target, pitch: 1.1}
+    - {play: kompan.grzmot_krotki, t: 44, od: 5, at: target, pitch: 0.9}
+    - {play: astra.akord, t: 53, od: 6, at: target, volume: 0.8}
+    - {play: kompan.dzwoneczki, t: 61, od: 6, at: target, volume: 0.8, pitch: 0.9}
+    - {play: nebula.nowa, t: 67, od: 6, at: target, pitch: 1.1}
+  basic:
+    - {model: kres_piesc, tint: none, at: path, scale: 0.24, life: 4}
+    - {model: gala_oblok_r, tint: none, at: wake, every: 2, face: true, scale: [0.24, 0.1], life: 5, fade: 3, lod: medium}
+    - {model: wspolne_cios, tint: main, at: origin, face: true, scale: [0.2, 0.7], life: 5, fade: 3}
+163: # Łowczyni Kwazarów
+  # Rozmarzona. Patrzy w niebo i widzi światło sprzed miliona lat, więc nigdzie jej się nie spieszy: jej strzały też umieją poczekać.
+  name: Strzała Kwazaru
+  look: {1: wypatruje na niebie dawnego światła i strzela nim z łuku, 3: zatrzymuje strzałę w powietrzu i puszcza ją pstryknięciem, 5: "rozszczepia strzałę na cztery promienie, które okrążają wroga", 6: zapala nad wrogami kwazar z dwiema strugami światła}
+  color: 0x7FD4FF
+  second: 0xFFD05C
+  radius: 2.2
+  hits: [{t: 13, weight: 3}, {t: 33, weight: 3, od: 3}, {t: 49, weight: 4, od: 5}, {t: 61, weight: 1, od: 6}, {t: 65, weight: 1, od: 6}, {t: 69, weight: 5, od: 6}]
+  end: {1: 28, 3: 44, 5: 60, 6: 76}
+  pivot: 0.13
+  body:
+    # zagapiła się w niebo; przypomina sobie o wrogu, napina łuk i strzela
+    - {t: 3, way: 0.05, head: -32, roll: 7, arm: 8, arm2: -6, tall: 1.03}
+    - {t: 6, way: 0.26, side: 0.4, head: -4, roll: 0, arm: 90, arm2: 88, yaw: -16, lean: -3, tall: 1}
+    - {t: 10, arm: 93, arm2: 60, yaw: -22, lean: -8, head: 0}
+    - {t: 12, arm: 104, arm2: 86, fwd: -0.25, lean: -15, ease: out}
+    - {t: 17, arm: 70, arm2: 30, fwd: 0, lean: 0, yaw: -6, head: -6}
+    # 3: strzela drugi raz, odwraca się plecami i znowu patrzy w gwiazdy; pstryka palcami, nawet nie zerkając na wroga
+    - {t: 19, od: 3, way: 0.26, side: 0.4, arm: 92, arm2: 62, yaw: -20, lean: -7, head: 0}
+    - {t: 21, od: 3, arm: 104, arm2: 86, fwd: -0.2, lean: -14, ease: out}
+    - {t: 25, od: 3, yaw: 150, arm: 12, arm2: 6, fwd: 0, lean: 0, head: -30, roll: -7}
+    - {t: 28, od: 3, yaw: 158, arm: 12, arm2: 10, roll: 6, head: -34}
+    - {t: 31, od: 3, yaw: 164, arm: 8, arm2: 158, roll: 0, head: -26, tall: 1.05, ease: out}
+    - {t: 35, od: 3, yaw: 172, arm: 8, arm2: 146, head: -14, tall: 1}
+    - {t: 39, od: 3, yaw: 344, arm: 88, arm2: 80, head: 0, way: 0.26, side: 0.4, lean: 0}
+    # 5: długo napina łuk i strzela w soczewkę, która zagina światło
+    - {t: 43, od: 5, yaw: 338, arm: 94, arm2: 54, lean: -10, tall: 0.95, fwd: 0}
+    - {t: 45, od: 5, yaw: 346, arm: 110, arm2: 88, fwd: -0.35, lean: -20, tall: 1.04, ease: out}
+    - {t: 50, od: 5, yaw: 360, arm: 70, arm2: 40, fwd: 0, lean: 3, head: 4, tall: 1}
+    # 6: ostatnia strzała leci prosto w niebo, a tam po milionie lat dochodzi światło kwazaru
+    - {t: 53, od: 6, arm: 158, arm2: 124, lean: -20, head: -34, tall: 0.92, yaw: 360, up: 0}
+    - {t: 55, od: 6, arm: 178, arm2: 168, lean: -10, up: 0.3, tall: 1.1, ease: out}
+    - {t: 59, od: 6, up: 0, arm: 60, arm2: 40, lean: -10, head: -38, tall: 1}
+    - {t: 65, od: 6, arm: 20, arm2: 24, lean: -8, head: -38, roll: 7}
+    - {t: 69, od: 6, arm: 24, arm2: 128, lean: -18, fwd: -0.3, head: -30, roll: 0, tall: 0.92, ease: in}
+    - {t: 73, od: 6, arm: 8, arm2: 10, lean: -4, fwd: 0, head: -30, roll: 6, tall: 1.03}
+  shots:
+    - {t: 10, end: 13, pos: [-0.12, 0.62, 0.4], aim: [0, 1.15, 0]}
+    - {t: 20, end: 23, od: 3, pos: [-0.12, 0.62, 0.4], aim: [0, 1.35, -1.05]}
+    # 5: do soczewki i dalej czterema łukami wokół wroga
+    - {t: 43, end: 45, od: 5, pos: [-0.12, 0.62, 0.4], aim: [0, 1.6, -1.2]}
+    - {t: 45, end: 49, od: 5, from: target, to: target, pos: [0, 1.6, -1.2], aim: [0, 1.1, 0.1], curve: 2.1, arc: 1.3}
+    - {t: 45, end: 49, od: 5, from: target, to: target, pos: [0, 1.6, -1.2], aim: [0, 1.1, 0.1], curve: -2.1, arc: 1.3}
+    - {t: 45, end: 49, od: 5, from: target, to: target, pos: [0, 1.6, -1.2], aim: [0, 1.1, 0.1], curve: 2.1, arc: -1.0}
+    - {t: 45, end: 49, od: 5, from: target, to: target, pos: [0, 1.6, -1.2], aim: [0, 1.1, 0.1], curve: -2.1, arc: -1.0}
+    # 6: w niebo
+    - {t: 54, end: 58, od: 6, pos: [0, 0.9, 0.1], aim: [0, 4.0, 0]}
+  fx:
+    # 1: strzała ze światła, a za nią promień, który gaśnie dopiero po chwili
+    - {model: kres_strzala, tint: none, at: path, nth: 1, scale: 0.62, spin: 90, life: 3}
+    - {model: kres_promien, tint: main, at: line, nth: 1, every: 1, sized: false, scale: [[0.34, 0.34, 1], [0.12, 0.12, 1]], life: 11, fade: 6}
+    - {model: gwiazda_blysk, tint: none, at: target, pos: [0, 1.15, -0.3], face: true, scale: [0.4, 1.5], start: 12, life: 6, fade: 4}
+    - {model: kres_soczewka, tint: none, at: target, pos: [0, 1.15, -0.25], face: true, scale: [0.2, 1.4], start: 12, life: 9, fade: 6}
+    # 2: na cięciwie zbierają się gwiazdy, a wzdłuż promienia zostaje pył
+    - {model: gala_gwiazdka, tint: none, od: 2, at: self, pos: [-0.12, 0.62, 0.6], face: true, ring: [5, 0.9, 0.06], scale: [0.3, 0.12], spin: 120, ease: in, start: 3, life: 7, fade: 0}
+    - {model: gala_gwiazdka, tint: none, od: 2, at: wake, nth: 1, every: 1, face: true, rise: -0.3, scale: [0.3, 0.08], life: 12, fade: 5, lod: medium}
+    # 3: druga strzała staje tuż przed wrogiem, wierci się w miejscu i czeka
+    - {model: kres_strzala, tint: none, od: 3, at: path, nth: 2, scale: 0.72, spin: 90, life: 3}
+    - {model: kres_strzala, tint: none, od: 3, at: target, pos: [0, 1.35, -1.05], swing: 420, scale: 0.42, ease: linear, start: 24, life: 7, fade: 0, hit: 1}
+    - {model: kres_soczewka, tint: none, od: 3, at: target, pos: [0, 1.35, -0.9], swing: -120, scale: [0.95, 0.4], ease: linear, start: 23, life: 8, fade: 0, hit: 1}
+    - {model: gala_gwiazdka, tint: none, od: 3, at: target, pos: [0, 1.35, -1.05], face: true, ring: [6, 0.7, 0.1], spin: 100, scale: [0.24, 0.1], ease: in, start: 25, life: 6, fade: 0, hit: 1, lod: medium}
+    - {model: kres_strzala, tint: none, od: 3, at: target, pos: [0, 1.35, -1.05], travel: 1.1, rise: -0.2, swing: 200, scale: [[0.42, 0.42, 0.42], [0.36, 0.36, 0.6]], ease: in, start: 31, life: 2, fade: 0, hit: 1}
+    - {model: kres_promien, tint: main, od: 3, at: target, pos: [0, 1.25, -0.5], scale: [[0.3, 0.3, 1.2], [0.08, 0.08, 1.4]], start: 32, life: 9, fade: 5, hit: 1}
+    - {model: gwiazda_blysk, tint: none, od: 3, at: target, pos: [0, 1.15, -0.3], face: true, rot: [0, 0, 20], scale: [0.3, 1.5], start: 32, life: 7, fade: 5, hit: 1}
+    - {model: kres_soczewka, tint: none, od: 3, at: target, pos: [0, 1.15, -0.25], face: true, rot: [0, 0, 20], scale: [0.2, 1.5], start: 32, life: 9, fade: 6, hit: 1}
+    # 4: światło rozchodzi się po ziemi, a z wroga lecą odpryski
+    - {model: kres_soczewka_p, tint: none, od: 4, at: target, pos: [0, 0.08, 0], spin: 60, scale: [0.4, 2.3], ease: out, start: 32, life: 11, fade: 7, hit: 1}
+    - {model: kres_promien, tint: main, od: 4, at: target, pos: [0, 0.1, 0], ring: [8, 0.3, 1.1], scale: [[0.2, 0.05, 0.4], [0.08, 0.05, 0.9]], start: 32, life: 8, fade: 5, hit: 1}
+    - {model: gala_lod, tint: none, od: 4, at: target, pos: [0, 1.0, 0], face: true, ring: [7, 0.2, 1.1], tumble: 160, scale: [0.4, 0.2], start: 32, life: 9, fade: 4, rough: 0.5, hit: 1, lod: medium}
+    # 5: soczewka przed wrogiem; światło obchodzi go z czterech stron i zbiega się w nim
+    - {model: kres_soczewka, tint: none, od: 5, at: target, pos: [0, 1.6, -1.2], face: true, scale: [0.1, 1.5], spin: 45, ease: back, start: 38, life: 7, fade: 0, hit: 2}
+    - {model: kres_soczewka, tint: none, od: 5, at: target, pos: [0, 1.6, -1.2], face: true, rot: [0, 0, -45], scale: [1.5, 1.9], start: 46, life: 5, fade: 3, hit: 2}
+    - {model: kres_strzala, tint: none, od: 5, at: path, nth: 3, scale: 0.72, spin: 90, life: 2}
+    - {model: gwiazda_mala, tint: none, od: 5, at: path, nth: 4, face: true, scale: 0.7, life: 4, lod: medium}
+    - {model: gwiazda_mala, tint: none, od: 5, at: path, nth: 5, face: true, scale: 0.7, life: 4, lod: medium}
+    - {model: gwiazda_mala, tint: none, od: 5, at: path, nth: 6, face: true, scale: 0.7, life: 4, lod: medium}
+    - {model: gwiazda_mala, tint: none, od: 5, at: path, nth: 7, face: true, scale: 0.7, life: 4, lod: medium}
+    - {model: kres_promien, tint: main, od: 5, at: line, nth: 4, every: 1, sized: false, scale: [[0.62, 0.62, 1], [0.2, 0.2, 1]], life: 9, fade: 5}
+    - {model: kres_promien, tint: main, od: 5, at: line, nth: 5, every: 1, sized: false, scale: [[0.62, 0.62, 1], [0.2, 0.2, 1]], life: 9, fade: 5}
+    - {model: kres_promien, tint: main, od: 5, at: line, nth: 6, every: 1, sized: false, scale: [[0.62, 0.62, 1], [0.2, 0.2, 1]], life: 9, fade: 5}
+    - {model: kres_promien, tint: main, od: 5, at: line, nth: 7, every: 1, sized: false, scale: [[0.62, 0.62, 1], [0.2, 0.2, 1]], life: 9, fade: 5}
+    - {model: gwiazda_wybuch, tint: none, od: 5, at: target, pos: [0, 1.2, -0.3], face: true, scale: [0.4, 2.0], start: 48, life: 8, fade: 5, hit: 2}
+    - {model: kres_soczewka_p, tint: none, od: 5, at: target, pos: [0, 0.1, 0], spin: -60, scale: [0.4, 2.4], start: 48, life: 10, fade: 6, hit: 2}
+    # 6: strzała budzi kwazar; dysk się rozkręca, a potem w górę i w dół biją strugi, za każdym razem szersze
+    - {model: kres_strzala, tint: none, od: 6, at: path, nth: 8, scale: 0.72, spin: 90, life: 4}
+    - {model: kres_promien, tint: main, od: 6, at: line, nth: 8, every: 1, sized: false, scale: [[0.4, 0.4, 1], [0.14, 0.14, 1]], life: 8, fade: 5}
+    - {model: kres_kwazar, tint: none, od: 6, at: target, pos: [0, 4.0, 0], face: true, rot: [0, 0, -9], scale: [0.05, 1.0], ease: back, start: 57, life: 3, fade: 0, hit: 5}
+    - {model: kres_kwazar, tint: none, od: 6, at: target, pos: [0, 4.0, 0], face: true, rot: [0, 0, -9], scale: [[1.0, 0.8, 1], [1.15, 1.15, 1]], ease: back, start: 61, life: 3, fade: 0, hit: 5}
+    - {model: kres_kwazar, tint: none, od: 6, at: target, pos: [0, 4.0, 0], face: true, rot: [0, 0, -9], scale: [[1.15, 0.9, 1], [1.3, 1.3, 1]], ease: back, start: 65, life: 3, fade: 0, hit: 5}
+    - {model: kres_kwazar, tint: none, od: 6, at: target, pos: [0, 4.0, 0], face: true, rot: [0, 0, -9], scale: [[1.3, 0.8, 1], [1.7, 1.7, 1]], ease: back, start: 69, life: 5, fade: 0, hit: 5}
+    - {model: kres_kwazar, tint: none, od: 6, at: target, pos: [0, 4.0, 0], face: true, rot: [0, 0, -9], scale: [[1.7, 1.7, 1], [0.1, 0.1, 1]], ease: in, start: 75, life: 3, fade: 0, hit: 5}
+    - {model: kres_struga_d, tint: none, od: 6, at: target, pos: [0, 4.0, -0.2], face: upright, scale: [[0.6, 1.06, 1], [1.5, 1.06, 1]], start: 60, life: 4, fade: 2, hit: 3, repeat: {times: 2, start: 4, hit: 1}}
+    - {model: kres_struga_g, tint: none, od: 6, at: target, pos: [0, 4.0, 0.05], face: upright, scale: [[0.6, 0.9, 1], [1.5, 1.2, 1]], start: 60, life: 4, fade: 2, hit: 3, repeat: {times: 2, start: 4, hit: 1}}
+    - {model: kres_struga_d, tint: none, od: 6, at: target, pos: [0, 4.0, -0.3], face: upright, scale: [[1.2, 1.08, 1], [3.6, 1.08, 1]], ease: back, start: 68, life: 8, fade: 3, hit: 5}
+    - {model: kres_struga_g, tint: none, od: 6, at: target, pos: [0, 4.0, 0.05], face: upright, scale: [[1.2, 1.2, 1], [3.6, 1.6, 1]], ease: back, start: 68, life: 8, fade: 3, hit: 5}
+    - {model: gala_fala, tint: none, od: 6, at: target, pos: [0, 0.12, 0], scale: [0.4, 1.7], start: 60, life: 7, fade: 5, hit: 3, repeat: {times: 2, step: [0, 0.02, 0], start: 4, hit: 1, scale: 1.2}}
+    - {model: kres_soczewka_p, tint: none, od: 6, at: target, pos: [0, 0.16, 0], spin: 90, scale: [0.6, 3.0], start: 68, life: 11, fade: 6, hit: 5}
+    - {model: ground, tint: none, od: 6, at: target, pos: [0, -0.32, 0], ring: [8, 0.6, 1.0], rot: [-90, 0, 0], swing: -46, rise: 0.6, ease: heave, scale: 0.3, start: 68, life: 11, fade: 0, rough: 0.5, hit: 5}
+    - {model: gala_gwiazdka, tint: none, od: 6, at: target, pos: [0, 4.0, 0], face: true, ring: [8, 0.3, 2.2], scale: [0.4, 0.14], start: 68, life: 9, fade: 5, rough: 0.6, hit: 5, lod: medium}
+  struck:
+    - {model: gwiazda_blysk, tint: none, at: origin, face: true, scale: [0.3, 1.0], life: 4, fade: 3}
+    - {model: kres_soczewka, tint: none, od: 3, at: origin, face: true, scale: [0.2, 1.0], life: 6, fade: 4, lod: medium}
+  sounds:
+    - {play: astra.naciag, t: 5, volume: 0.8, pitch: 1.1}
+    - {play: astra.strzal, t: 10, pitch: 1.1}
+    - {play: astra.trafienie, t: 12, at: target}
+    - {play: astra.strzal, t: 20, od: 3, volume: 0.8, pitch: 1.3}
+    - {play: chronos.stop, t: 23, od: 3, at: target, volume: 0.7, pitch: 1.3}
+    - {play: chronos.uwolnienie, t: 31, od: 3, at: target, pitch: 1.2}
+    - {play: astra.promien, t: 43, od: 5, pitch: 1.1}
+    - {play: astra.wybuch, t: 48, od: 5, at: target}
+    - {play: nebula.zaplon, t: 57, od: 6, at: target, pitch: 1.2}
+    - {play: kompan.laser, t: 60, od: 6, at: target, volume: 0.8, pitch: 0.7}
+    - {play: kompan.laser, t: 64, od: 6, at: target, volume: 0.9, pitch: 0.6}
+    - {play: nebula.nowa, t: 68, od: 6, at: target, pitch: 1.2}
+  basic:
+    - {model: kres_strzala, tint: none, at: path, scale: 0.34, life: 4}
+    - {model: kres_promien, tint: main, at: line, every: 1, sized: false, scale: [[0.14, 0.14, 1], [0.05, 0.05, 1]], life: 6, fade: 4, lod: medium}
+    - {model: gwiazda_mala, tint: none, at: origin, face: true, scale: [0.2, 0.7], life: 5, fade: 3}
+164: # Mistrz Osobliwości
+  # Najstarszy z całego kresu, na wpół duch, z gwiazdami w brodzie. Nie bije nikogo: pokazuje palcem miejsce, a przestrzeń robi resztę.
+  name: Osobliwość
+  look: {1: "budzi punkt ciemności, który szarpie wrogów do siebie", 3: "zaciska dłoń, a ciemny punkt wybucha supernową", 5: "zdejmuje znad głowy złoty krąg, który krąży i tnie", 6: składa przestrzeń jak kartkę papieru i ją rozprostowuje}
+  color: 0x9A6CFF
+  second: 0xFFC24A
+  radius: 3.8
+  hits: [{t: 13, weight: 3}, {t: 26, weight: 3, od: 3}, {t: 39, weight: 1, od: 5}, {t: 43, weight: 1, od: 5}, {t: 47, weight: 2, od: 5}, {t: 57, weight: 1, od: 6}, {t: 61, weight: 1, od: 6}, {t: 68, weight: 8, od: 6}]
+  end: {1: 29, 3: 42, 5: 60, 6: 76}
+  pivot: 0.2
+  body:
+    # powoli podnosi gwiazdę, zawiesza ją nad wrogiem i ściąga rękę w dół
+    - {t: 5, way: 0.16, side: 0.4, up: 0.2, arm: 74, arm2: 12, lean: -4, head: -8}
+    - {t: 10, way: 0.24, side: 0.55, up: 0.36, arm: 132, arm2: 28, lean: -9, head: -16, tall: 1.05}
+    - {t: 13, up: 0.1, arm: 58, arm2: 6, lean: 13, head: 12, tall: 0.94, ease: in}
+    - {t: 17, up: 0.14, arm: 58, lean: 9, head: 8, tall: 0.96, open: 0}
+    # 3: zbliża dłonie do siebie, zaciska je i nagle rozkłada
+    - {t: 21, od: 3, way: 0.24, side: 0.55, up: 0.24, arm: 92, arm2: 92, open: 34, lean: 0, head: 0, tall: 1, shake: 0}
+    - {t: 24, od: 3, arm: 84, arm2: 84, open: 0, lean: 8, head: 14, tall: 0.93, shake: 0.35}
+    - {t: 26, od: 3, up: 0.5, arm: 122, arm2: 122, open: 84, lean: -13, head: -10, tall: 1.08, shake: 0, ease: in}
+    - {t: 31, od: 3, up: 0.36, arm: 60, arm2: 40, open: 20, lean: -3, head: 0, tall: 1}
+    # 5: sięga nad głowę, zdejmuje krąg i kieruje nim jednym palcem
+    - {t: 32, od: 5, arm: 20, arm2: 172, open: 0, lean: -8, head: 0, up: 0.36}
+    - {t: 35, od: 5, arm: 10, arm2: 86, lean: 12, yaw: -12, up: 0.24, roll: 0, ease: in}
+    - {t: 39, od: 5, arm2: 74, yaw: 20, roll: 9, lean: 4}
+    - {t: 43, od: 5, arm2: 98, yaw: -22, roll: -9, lean: 4, arm: 10, open: 0}
+    - {t: 47, od: 5, arm: 98, arm2: 98, open: 60, yaw: 0, roll: 0, lean: -10, up: 0.4, ease: in}
+    # 6: rozkłada arkusz szeroko, składa go dłońmi, trzyma w palcach sam punkt... i puszcza
+    - {t: 51, od: 6, arm: 76, arm2: 76, open: 96, up: 0.56, lean: -10, head: -8, tall: 1.05, size: 1.08}
+    - {t: 55, od: 6, arm: 84, arm2: 84, open: 88, up: 0.6, lean: -10, head: -6}
+    - {t: 60, od: 6, arm: 94, arm2: 94, open: 0, up: 0.3, lean: 12, head: 10, tall: 0.96}
+    - {t: 63, od: 6, arm: 88, arm2: 88, open: 0, up: 0.22, lean: 16, head: 18, tall: 0.9, shake: 0.25, size: 1.08}
+    - {t: 66, od: 6, arm: 88, arm2: 88, open: 0, up: 0.2, lean: 17, head: 18, tall: 0.88, shake: 0.7}
+    - {t: 68, od: 6, arm: 126, arm2: 126, open: 112, up: 1.0, lean: -20, head: -18, tall: 1.14, shake: 0, size: 1.25, ease: in}
+    - {t: 72, od: 6, arm: 120, arm2: 120, open: 104, up: 0.9, lean: -16, head: -14, tall: 1.1, size: 1.2}
+  shots:
+    # 5: złoty krąg leci znad jego głowy nad wroga
+    - {t: 33, end: 37, od: 5, pos: [0, 1.0, -0.05], aim: [0, 2.2, 0], arc: 0.7}
+  fx:
+    # 1: punkt ciemności; siatka przestrzeni zapada się pod nim i razem z nią wszystko leci do środka
+    - {model: kres_siatka, tint: none, at: target, pos: [0, 0.07, 0], scale: [0.25, 1.25], spin: 30, ease: back, start: 3, life: 8, fade: 0}
+    - {model: kres_siatka, tint: none, at: target, pos: [0, 0.07, 0], rot: [30, 0, 0], scale: [1.25, 0.4], spin: 50, ease: in, start: 12, life: 3, fade: 0}
+    - {model: kres_siatka, tint: none, at: target, pos: [0, 0.07, 0], rot: [80, 0, 0], scale: [0.4, 1.1], ease: back, start: 16, life: 9, fade: 5}
+    - {model: kres_osobliwosc, tint: none, at: target, pos: [0, 2.8, -0.12], face: true, scale: [0.02, 0.34], ease: back, start: 4, life: 8, fade: 0}
+    - {model: kres_osobliwosc, tint: none, at: target, pos: [0, 2.8, -0.12], face: true, scale: [0.3, 0.48], spin: 40, ease: back, start: 13, life: 7, fade: 0}
+    - {model: kres_osobliwosc, tint: none, do: 2, at: target, pos: [0, 2.8, -0.12], face: true, rot: [0, 0, -40], scale: [0.48, 0.02], ease: in, start: 21, life: 5, fade: 0}
+    - {model: shock, tint: main, at: target, pos: [0, 2.3, -0.05], rot: [0, 90, 0], face: true, scale: [1.5, 0.3], ease: in, start: 9, life: 4, fade: 0}
+    - {model: gala_blysk, tint: none, at: target, pos: [0, 1.4, -0.2], face: true, scale: [0.3, 1.0], start: 12, life: 5, fade: 4}
+    # 2: wciąga gwiazdy, a z ziemi wyrywa kawałki podłogi
+    - {model: gala_gwiazdka, tint: none, od: 2, at: target, pos: [0, 2.8, -0.12], face: true, ring: [8, 1.3, 0.08], spin: 130, scale: [0.24, 0.08], ease: in, start: 4, life: 8, fade: 0, rough: 0.5, lod: medium}
+    - {model: ground, tint: none, od: 2, at: target, pos: [0, 0.1, 0], ring: [6, 0.8, 0.1], rise: 2.1, spin: 140, tumble: 300, scale: [0.13, 0.03], ease: in, start: 5, life: 8, fade: 0, rough: 0.5}
+    # 3: kurczy się do punktu, a potem oddaje wszystko naraz
+    - {model: kres_osobliwosc, tint: none, od: 3, at: target, pos: [0, 2.8, -0.12], face: true, rot: [0, 0, -40], scale: [0.48, 0.07], ease: in, start: 21, life: 4, fade: 0, hit: 1}
+    - {model: kres_supernowa, tint: none, od: 3, at: target, pos: [0, 2.4, -0.12], face: true, scale: [0.2, 1.7], spin: 24, ease: out, start: 25, life: 10, fade: 6, hit: 1}
+    - {model: kres_siatka, tint: none, od: 3, at: target, pos: [0, 0.09, 0], scale: [0.4, 1.8], spin: -40, ease: back, start: 25, life: 12, fade: 6, hit: 1}
+    - {model: shock, tint: second, od: 3, at: target, pos: [0, 0.12, 0], scale: [0.4, 2.1], start: 25, life: 8, fade: 6, hit: 1}
+    # 4: wybuch rozrywa ziemię i rozrzuca skały
+    - {model: ground, tint: none, od: 4, at: target, pos: [0, -0.32, 0], ring: [8, 0.5, 0.82], rot: [-90, 0, 0], swing: -46, rise: 0.55, ease: heave, scale: 0.24, start: 25, life: 13, fade: 0, rough: 0.5, hit: 1}
+    - {model: gala_skala, tint: none, od: 4, at: target, pos: [0, 1.0, 0], ring: [6, 0.2, 1.3, 30], hop: 1.5, rise: -0.8, tumble: 300, scale: [0.2, 0.12], ease: linear, start: 25, life: 11, fade: 0, rough: 0.6, hit: 1, lod: medium}
+    # 5: czarna kula wraca większa, a złoty krąg wiruje wokół niej, przechyla się i tnie
+    - {model: kres_osobliwosc, tint: none, od: 5, at: target, pos: [0, 2.2, 0], face: true, scale: [0.03, 0.6], ease: back, start: 31, life: 8, fade: 0, hit: 2}
+    - {model: kres_osobliwosc, tint: none, od: 5, at: target, pos: [0, 2.2, 0], face: true, scale: [0.6, 0.66], spin: 60, start: 40, life: 9, fade: 0, hit: 2}
+    - {model: kres_osobliwosc, tint: none, od: 5, do: 5, at: target, pos: [0, 2.2, 0], face: true, rot: [0, 0, -60], scale: [0.66, 0.02], ease: in, start: 50, life: 6, fade: 0, hit: 4}
+    - {model: kres_aureola, tint: none, od: 5, at: path, nth: 1, rot: [0, 50, 0], spin: 360, scale: [0.36, 0.8], life: 4}
+    - {model: kres_aureola, tint: none, od: 5, at: target, pos: [0, 2.0, 0], rot: [0, 0, 28], swing: -56, spin: 420, scale: [0.42, 0.6], ease: linear, start: 38, life: 4, fade: 0, hit: 2}
+    - {model: kres_aureola, tint: none, od: 5, at: target, pos: [0, 1.9, 0], rot: [0, 0, -28], swing: 54, spin: 420, scale: 0.62, ease: linear, start: 43, life: 3, fade: 0, hit: 3}
+    - {model: kres_aureola, tint: none, od: 5, at: target, pos: [0, 1.5, 0], rot: [0, 0, 26], swing: -26, spin: 420, rise: 2.4, scale: [0.62, 0.5], ease: smooth, start: 47, life: 7, fade: 3, hit: 4}
+    - {model: kres_siatka, tint: none, od: 5, at: target, pos: [0, 0.08, 0], scale: [0.6, 1.5], spin: 90, ease: linear, start: 37, life: 13, fade: 4, hit: 2}
+    # 6: noc za plecami wrogów, a pod nogami rozwija się arkusz przestrzeni
+    - {model: kres_mrok, tint: none, od: 6, at: target, pos: [0, 2.4, 0.85], face: true, scale: [0.5, 2.5], start: 49, life: 6, fade: 0, hit: 7}
+    - {model: kres_mrok, tint: none, od: 6, at: target, pos: [0, 2.4, 0.85], face: true, scale: 2.5, start: 56, life: 10, fade: 0, hit: 7}
+    - {model: kres_osobliwosc, tint: none, od: 6, at: target, pos: [0, 2.2, 0], face: true, rot: [0, 0, -60], rise: 0.6, scale: [0.66, 0.12], ease: in, start: 49, life: 6, fade: 0, hit: 7}
+    - {model: kres_arkusz, tint: none, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.02, 0.5], ease: back, start: 49, life: 5, fade: 0, hit: 7}
+    - {model: kres_klapa, tint: none, od: 6, at: target, pos: [0, 0.12, 0], ring: [4, 0.02, 0.5], rot: [90, 0, 0], scale: [[0.02, 0.02, 0.02], [0.56, 0.5, 0.5]], ease: back, start: 49, life: 5, fade: 0, hit: 7}
+    # rogi wstają, zamykają się nad wrogami i wszystko kurczy się do jednego punktu
+    - {model: kres_arkusz, tint: none, od: 6, at: target, pos: [0, 0.1, 0], scale: 0.5, start: 55, life: 5, fade: 0, hit: 7}
+    - {model: kres_klapa, tint: none, od: 6, at: target, pos: [0, 0.12, 0], ring: [4, 0.5], rot: [90, 0, 0], swing: 128, scale: [0.56, 0.5, 0.5], ease: smooth, start: 55, life: 5, fade: 0, hit: 7}
+    - {model: kres_arkusz, tint: none, od: 6, at: target, pos: [0, 0.1, 0], rise: 2.6, scale: [0.5, 0.02], ease: in, start: 61, life: 3, fade: 0, hit: 7}
+    - {model: kres_klapa, tint: none, od: 6, at: target, pos: [0, 0.12, 0], ring: [4, 0.5, 0.02], rot: [90, 0, 128], rise: 2.6, scale: [[0.56, 0.5, 0.5], [0.02, 0.02, 0.02]], ease: in, start: 61, life: 3, fade: 0, hit: 7}
+    - {model: kres_osobliwosc, tint: none, od: 6, at: target, pos: [0, 2.8, 0], face: true, scale: [0.1, 0.22], ease: back, start: 63, life: 3, fade: 0, hit: 7}
+    - {model: gala_gwiazdka, tint: none, od: 6, at: target, pos: [0, 2.8, 0], face: true, ring: [8, 1.2, 0.05], spin: 90, scale: [0.2, 0.06], ease: in, start: 60, life: 5, fade: 0, rough: 0.5, hit: 7, lod: medium}
+    # chwila ciszy, a potem arkusz prostuje się jednym trzaśnięciem
+    - {model: kres_arkusz, tint: none, od: 6, at: target, pos: [0, 0.1, 0], scale: [0.02, 0.58], ease: back, start: 67, life: 9, fade: 4, hit: 7}
+    - {model: kres_klapa, tint: none, od: 6, at: target, pos: [0, 0.12, 0], ring: [4, 0.02, 0.58], rot: [90, 0, 128], swing: -116, scale: [[0.02, 0.02, 0.02], [0.66, 0.58, 0.58]], ease: back, start: 67, life: 9, fade: 4, hit: 7}
+    - {model: flare, tint: core, od: 6, at: target, pos: [0, 2.4, -0.1], face: true, scale: [0.6, 2.6], start: 67, life: 4, fade: 3, hit: 7}
+    - {model: kres_supernowa, tint: none, od: 6, at: target, pos: [0, 2.6, 0.05], face: true, scale: [0.3, 2.5], spin: 30, ease: out, start: 67, life: 10, fade: 5, hit: 7}
+    - {model: kres_aureola, tint: none, od: 6, at: target, pos: [0, 0.8, 0], rot: [0, 8, 8], spin: 300, rise: 3.8, scale: [0.06, 0.82], ease: out, start: 67, life: 10, fade: 3, hit: 7}
+    - {model: swiatlo_slup, tint: none, od: 6, at: target, pos: [0, 0, 0.02], face: upright, scale: [[1.6, 0.5, 1], [0.6, 2.4, 1]], start: 67, life: 9, fade: 5, hit: 7}
+    - {model: gala_fala, tint: none, od: 6, at: target, pos: [0, 0.16, 0], scale: [0.5, 3.4], start: 67, life: 10, fade: 7, hit: 7}
+    - {model: gala_gwiazdka, tint: none, od: 6, at: target, pos: [0, 2.6, 0], face: true, ring: [12, 0.3, 2.4], scale: [0.34, 0.12], start: 67, life: 11, fade: 5, rough: 0.6, hit: 7, lod: medium}
+  struck:
+    - {model: shock, tint: main, at: origin, rot: [0, 90, 0], face: true, scale: [1.3, 0.2], ease: in, life: 4, fade: 0}
+    - {model: gala_blysk, tint: none, od: 2, at: origin, face: true, scale: [0.4, 1.1], life: 5, fade: 4}
+    - {model: wspolne_ciecie, tint: second, od: 5, at: origin, rot: [0, 90, 35], face: true, scale: [0.8, 1.6], life: 5, fade: 3, lod: medium}
+  sounds:
+    - {play: kompan.starzec_zaklecie, t: 3, volume: 0.8, pitch: 0.9}
+    - {play: nebula.dziura, t: 5, at: target, volume: 0.9, pitch: 1.1}
+    - {play: kompan.grawitacja, t: 12, at: target}
+    - {play: nebula.nowa, t: 25, od: 3, at: target, pitch: 1.2}
+    - {play: kazen.ostrze, t: 34, od: 5, volume: 0.8, pitch: 0.8}
+    - {play: kompan.ciecie, t: 38, od: 5, at: target, pitch: 0.9}
+    - {play: kompan.ciecie, t: 42, od: 5, at: target, pitch: 1.05}
+    - {play: kompan.ciecie, t: 46, od: 5, at: target, pitch: 0.75}
+    - {play: grimor.kartka, t: 50, od: 6, at: target, pitch: 0.6}
+    - {play: grimor.kartka, t: 56, od: 6, at: target, pitch: 0.5}
+    - {play: umbra.zamkniecie, t: 61, od: 6, at: target, pitch: 0.8}
+    - {play: nebula.nowa, t: 67, od: 6, at: target, pitch: 0.7}
+    - {play: kompan.grzmot_krotki, t: 68, od: 6, at: target, pitch: 0.6}
+  basic:
+    - {model: kres_osobliwosc, tint: none, at: path, face: true, scale: 0.34, life: 4}
+    - {model: gala_gwiazdka, tint: none, at: wake, every: 2, face: true, scale: [0.2, 0.06], life: 5, fade: 3, lod: medium}
+    - {model: kres_osobliwosc, tint: none, at: origin, face: true, scale: [0.6, 0.05], ease: in, life: 6, fade: 0}

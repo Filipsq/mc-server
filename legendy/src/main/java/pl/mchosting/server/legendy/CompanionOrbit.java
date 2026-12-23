@@ -26,6 +26,12 @@ final class CompanionOrbit {
     /** Half the angle of the cone in front of the player that walkers keep clear of (radians). */
     static final double VIEW = Math.toRadians(32);
 
+    /**
+     * In its attack: the gap a companion leaves between itself and the line from its owner to the enemy, over how many
+     * blocks it steps aside and back again, and how high over the feet of its owner it hides nothing any more.
+     */
+    private static final double GAP = .35, STEP = 2, OVERHEAD = 2.4;
+
     /** One full turn of the walkers' ring in frames (about 40 s). */
     static final int WALK_TURN = 160;
 
@@ -61,6 +67,23 @@ final class CompanionOrbit {
             before += i < index ? 2 * wide[i] : i == index ? wide[i] : 0;
         }
         return new Room(wide[index], ahead, before - all / 2);
+    }
+
+    /**
+     * How far a companion steps aside on its way to the enemy, so that it does not stand right in front of its owner's
+     * eyes: the bigger it is, the more. Nothing where it strikes, behind its owner and high over their head.
+     *
+     * @param along how far ahead of its owner it is, on the line to the enemy
+     * @param left how far it still has from there to the place it strikes from
+     * @param across how far it is beside that line; negative when it is on the other side of it
+     * @param high its feet over the feet of its owner
+     * @param width its width
+     */
+    static double aside(double along, double left, double across, double high, double width) {
+        double need = width / 2 + GAP + .1 * Math.max(0, along) - across;
+        if (need <= 0) return 0;
+        double near = Math.clamp((along + width / 2 + STEP) / STEP, 0, 1);
+        return need * near * Math.clamp(left / STEP, 0, 1) * Math.clamp((OVERHEAD - high) / .8, 0, 1);
     }
 
     static double[] offset(

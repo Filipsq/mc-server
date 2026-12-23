@@ -2377,6 +2377,8 @@ def main():
     legendy_weapons.build(sys.modules[__name__])
     legendy_fx.build(sys.modules[__name__])
     legendy_attacks.build(sys.modules[__name__])
+    import legendy_companion_attacks
+    legendy_companion_attacks.build(sys.modules[__name__])
     legendy.eggs(sys.modules[__name__])
     from v2.build import generate
     legendy.evolutions(sys.modules[__name__], heroes=())  # shared materials
