@@ -196,9 +196,6 @@ osobny wątek (`guilds.tmp` + atomowa zamiana), najnowszy stan wygrywa; przy wy�
 - Stanowiska i Kowadło mają własne okna (`legendy_gui_stations.py`, indeksy menu 17–22) zamiast wspólnej pustej tablicy.
 - Zasada przycisków: tło namalowane jest szare, a zielona nakładka (`HATCH_*`, `AGAIN`, `FORGE_ON`, `DAILY_CLAIM`) pojawia
   się tylko wtedy, gdy kliknięcie naprawdę zadziała. Cena stoi na przycisku, czerwona, gdy brakuje kryształów.
-- Cyfry na żywo to pogrubione cyfry z ciemną krawędzią: duże (`LINES`, 6 px na znak) i małe (`SMALL_LINES`, 5 px, U+E100).
-- Duże modele jednego slotu (`oversized_in_gui`): `legendy/big/egg<id>`, `legendy/big/bron/<id>`, `legendy/show/h<id>[_s2|_s4]`.
-- Opisy po najechaniu: `Tooltip` zawija linie do 220 px i usuwa podwójne puste linie; działa w każdym `LegendStyle.item`.
 - Okno zbroi (23.12, Fiq: „przycisk żeby zdjąć i założyć zbroje albo rzeczy z sklepu”): dwa przyciski na dole. Zbroję chowa
   `Wardrobe.hide`, rzeczy ze sklepu `Wardrobe.strip`; oba wybory są w zapisie zbroi. Rzeczy ze sklepu rysuje plugin
   kosmetyków, więc `ArmorLook` prosi go o to przez `Outfits.hideBought` z `core-api`, tylko na czas gry w Legendach. Gdy gracz
@@ -209,6 +206,9 @@ osobny wątek (`guilds.tmp` + atomowa zamiana), najnowszy stan wygrywa; przy wy�
 - Imiona na belce tytułu pisze `MenuArt.Heading`: zwykłymi literami gry, a gdy się nie mieszczą, literami okien gildii (dwa
   rozmiary). W oknie zamiany za długie imię kończy się „…” (całe jest po najechaniu). Poziom ulepszenia stoi w rogu
   przycisku ulepszenia.
+- Cyfry na żywo to pogrubione cyfry z ciemną krawędzią: duże (`LINES`, 6 px na znak) i małe (`SMALL_LINES`, 5 px, U+E100).
+- Duże modele jednego slotu (`oversized_in_gui`): `legendy/big/egg<id>`, `legendy/big/bron/<id>`, `legendy/show/h<id>[_s2|_s4]`.
+- Opisy po najechaniu: `Tooltip` zawija linie do 220 px i usuwa podwójne puste linie; działa w każdym `LegendStyle.item`.
 
 ## Pętla gry przed i po (punkt 11 briefu, 20.12)
 
