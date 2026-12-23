@@ -33,7 +33,7 @@ public final class LowyPlugin extends JavaPlugin {
         CrateShow show = new CrateShow(this);
         CrateRoll roll = new CrateRoll(this, random, show);
         wheel = new CrateWheel(this, random, show, roll);
-        McoinShop shop = new McoinShop(this, wheel, random);
+        McoinShop shop = new McoinShop(this, game, wheel, random);
         shop.reload();
         game.afterCatch(shop::afterCatch);
         Menus menus = new Menus(game, shop);

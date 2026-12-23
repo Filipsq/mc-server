@@ -2,7 +2,8 @@
 
 An attack has up to six moments (`naciag` the string is pulled, `strzal` the shot, then what happens at the animal),
 each one file and one event `lowy.bron.<weapon>.<moment>`. A sound starts at the tick the plugin draws the moment,
-so whatever has to fall together with a picture sits at that time in the file: 0.05 s is a tick.
+so whatever has to fall together with a picture sits at that time in the file: 0.05 s is a tick. The extras of the
+shop have three moments of their own (`lowy.bron.dodatki.<pattern>.<moment>`), which are heard on top.
 
 Every sound is mixed from layers. Layers are recordings of single things (a rope, a bear trap, a shark) in a folder
 that is not part of the repository, sounds of Legends from audio/legendy, and tones synthesised here. What a weapon is
@@ -10,6 +11,7 @@ made of decides what is heard first: wood and string for bows, a crank and an ir
 guns, a heavy throw for tridents; its magic only comes on top.
 
     python3 lowy_sfx.py <folder with layers> [weapon ...]     build all files, or only those of some weapons
+                                                              (dodatki_sakura, ... for the extras)
 
 Files go to audio/lowy/*.ogg (the pack build copies them to assets/mchosting/sounds/lowy); the events are merged into
 audio/sounds.json, where everything that is not `lowy.bron.` is left alone.
@@ -26,8 +28,8 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 
 import legendy_sfx as base
-from legendy_sfx import (SR, band, click, cut, decay, echo, finish, glide, grains, length, loudest, mix, noise, pitched,
-                         ring, steel, sweep, swell, tail, tone, whoosh)
+from legendy_sfx import (SR, band, chord, click, cut, decay, echo, finish, glide, grains, length, loudest, mix, noise,
+                         pitched, ring, steel, sweep, swell, tail, tone, whoosh)
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "audio", "lowy")
@@ -452,9 +454,90 @@ def kusza_burzy():
     }
 
 
+# ---------------------------------------------------------------- extras from the shop
+
+# An extra sounds with any weapon and on top of its sounds, so it stays light: bells, air and silk, little bass. Every
+# pattern has the same three moments: `zbiera` the string is pulled for a second, `wstega` the ribbon flies, `final`
+# the show after the blow, two and a half seconds long (SparkExtra, RibbonExtra and the finales in the plugin).
+
+def silk(seconds, low, high, waves=4.2):
+    """Air that a long ribbon beats: it swells, waves and falls."""
+    t = np.linspace(0, 1, length(seconds))
+    return band(noise(seconds), low, high) * np.sin(np.pi * t ** .7) ** 2 * (1 + .35 * np.sin(2 * np.pi * waves * seconds * t))
+
+
+def dodatki_sakura():
+    spring = [1047, 1175, 1319, 1568, 1760, 2093, 2349, 2637]
+    return {
+        "zbiera": (mix((grow(bells(spring, .115, .3), .6), 0, .6), (piece("elf_runes", 0, 1.1, .1, .3), 0, .45),
+                       (grow(silk(1.1, 1200, 5200)), 0, .25)), PULL),
+        "wstega": (mix((silk(.95, 700, 3200), 0, 1), (piece("freesound_magic", 0, .8, .02, .3), .03, .5),
+                       (bells(spring[::2], .09, .28), .06, .28)), SMALL * .85),
+        # The blossom opens for 0.75 s; from 1.6 s its petals sail away.
+        "final": (mix((piece("elf_bloom", .17), 0, 1), (piece("star_big", 0, 1.6, .01, .6), .1, .4), (boom(.5, 105, 50), 0, .55),
+                      (bells([523, 784, 1047, 1319, 1568, 2093], .055, .75), .04, .42),
+                      (piece("star_chimes", 0, 1.2, .1, .5), 1.3, .4), (bells(spring[::-1], .1, .35), 1.55, .22),
+                      (silk(1.1, 900, 3800, 2.5), 1.45, .3)), BLOW * .85),
+    }
+
+
+def dodatki_galaktyka():
+    sky = [659, 988, 1319, 1480, 1976, 2637]
+    hum = cut(grow(glide(150, 330, 1.25) + .6 * glide(225, 495, 1.25), 1.2), 1.25, .3)
+    pull = bent(piece("star_collapse", .1, 1.0, .1, .02), .8, 1.15)
+    return {
+        "zbiera": (mix((hum, 0, .16), (grow(bells(sky, .17, .35), .6), .05, .55), (grains(1.0, 12, lambda k: bell(sky[k % 6] * 2, .1)), .1, .16),
+                       (grow(silk(1.2, 700, 3000)), 0, .4)), PULL),
+        "wstega": (mix((piece("portal_zip", 0, .55, .01, .3), 0, .8), (silk(.95, 500, 2600, 3), 0, .7),
+                       (bells(sky[::-1], .07, .3), .08, .26)), SMALL * .85),
+        # The arms spin up in 0.6 s, fall in from 1.65 s and blow up at 2.05 s.
+        "final": (mix((silk(1.5, 220, 1500, 2.2), 0, .55), (chord(1.9, [165, 247, 330, 494], 1.1), .05, .4),
+                      (piece("star_chimes", 0, 1.3, .02, .5), .1, .45), (bells(sky, .1, .5), .1, .3),
+                      (pull, 2.05 - len(pull) / SR, .65), (piece("star_big", 0, 1.3, .002, .6), 2.05, .9),
+                      (boom(.8, 100, 36), 2.05, .8), (bells(sky[::-1], .03, .6), 2.08, .25)), BLOW * .85),
+    }
+
+
+def dodatki_feniks():
+    flap = band(piece("dragon_wings", .28, .62, .02, .12), 20, 6000)
+    return {
+        "zbiera": (mix((grow(piece("fire_whirl", 0, .95, .05, .15)), .25, .8), (embers(1.1, 18), 0, .3),
+                       (grow(bells([784, 988, 1175, 1568], .22, .4), .5), .05, .25)), PULL),
+        "wstega": (mix((piece("phoenix_dive", .02, .85, .02, .35), 0, .8), (silk(.9, 350, 1900, 6), 0, .6),
+                       (embers(.8, 12), .1, .25)), SMALL * .85),
+        # The tail opens for 0.7 s, the bird calls, and from 1.55 s the feathers burn away.
+        "final": (mix((flap, 0, .8), (pitched(flap, 1.1), .22, .6), (dying(piece("fire_burst"), 1.4, .1), .04, .75), (boom(.7, 108, 42), .04, .7),
+                      (piece("phoenix_cry", 0, 1.35, .01, .4), .5, .7), (bells([784, 988, 1175, 1568, 1976], .07, .6), .3, .24),
+                      (dying(piece("fire_whirl", .1, 1.2, .1, .5), 1.2, .3), 1.45, .55), (embers(1.2, 26), 1.4, .3)), BLOW * .85),
+    }
+
+
+def dodatki_zywiol():
+    """The first pattern: every weapon has its own pieces, but they all come from rockets of a firework."""
+    def burst(pitch):
+        crack = mix((pitched(piece("bullet_hit", 0, .3, .001, .2), .8 * pitch), 0, .5), (click(500, 6500, .02), 0, .8),
+                    (boom(.55, 150 * pitch, 48 * pitch), 0, 1))
+        return mix((tail(crack, .5, .3), 0, 1), (embers(.9, 26), .12, .45), (bells([1568 * pitch, 2093 * pitch, 2637 * pitch], .05, .3), .05, .14))
+
+    def rocket(pitch):
+        return mix((glide(900 * pitch, 2500 * pitch, .3) * swell(.3, 1), 0, .3), (sweep(noise(.3), 900, 4200) * swell(.3, 1), 0, .6))
+
+    return {
+        "zbiera": (mix((grow(embers(1.1, 40), .8), 0, .8), (grow(bells([1175, 1480, 1760, 2349, 2960], .19, .3), .6), .05, .35),
+                       (grow(silk(1.1, 900, 4200)), 0, .3)), PULL),
+        "wstega": (mix((silk(.95, 600, 3400, 5), 0, 1), (piece("freesound_magic", 0, .8, .02, .3), .03, .35), (embers(.8, 16), .05, .4)),
+                   SMALL * .85),
+        # Three rockets start at 0, 0.25 and 0.55 s and climb for 0.3 s; the last one is the biggest.
+        "final": (mix(*[(rocket(pitch), at, level) for pitch, at, level in ((1, 0, .8), (1.12, .25, .7), (.9, .55, .9))],
+                      *[(burst(pitch), at + .3, level) for pitch, at, level in ((1.1, 0, .75), (1.22, .25, .7), (.85, .55, 1.1))]),
+                  BLOW * .85),
+    }
+
+
 WEAPONS = (luk_mysliwego, luk_cisowy, kusza_traperska, luk_elfi, kusza_straznika, luk_plomieni, kusza_burzy, luk_mrozu,
            luk_dusz, kusza_endu, luk_smoka, luk_gwiazd, pistolet, rewolwer, karabin, snajperka, strzelba_burzy, luk_feniksa,
            kusza_otchlani, dzialo_gwiezdne, trojzab_glebin, trojzab_sztormu)
+EXTRAS = (dodatki_sakura, dodatki_galaktyka, dodatki_feniks, dodatki_zywiol)
 
 
 # ---------------------------------------------------------------- files and events
@@ -477,14 +560,14 @@ def encode(name, sound):
 
 def event(name, moment):
     """The game picks one of the entries, so the same shot never sounds quite the same twice."""
-    pitches = (1,) if moment == "naciag" else (.97, 1, 1.03)
+    pitches = (1,) if moment in ("naciag", "zbiera") else (.97, 1, 1.03)
     return {"sounds": [{"name": "mchosting:lowy/" + name, "pitch": pitch} for pitch in pitches]}
 
 
 def build(only=()):
     os.makedirs(OUT, exist_ok=True)
     made = {}
-    for weapon in WEAPONS:
+    for weapon in WEAPONS + EXTRAS:
         name = weapon.__name__
         if only and name not in only:
             continue
@@ -498,7 +581,7 @@ def build(only=()):
     if not only:
         events = {key: value for key, value in events.items() if not key.startswith("lowy.bron.")}
     for name, moment in made:
-        events[f"lowy.bron.{name}.{moment}"] = event(f"{name}_{moment}", moment)
+        events[f"lowy.bron.{name.replace('dodatki_', 'dodatki.')}.{moment}"] = event(f"{name}_{moment}", moment)
     with open(EVENTS, "w", encoding="utf-8") as f:
         json.dump(events, f, ensure_ascii=False, indent=2)
         f.write("\n")

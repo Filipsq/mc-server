@@ -7,14 +7,14 @@ import org.bukkit.entity.Player;
 import pl.mchosting.server.api.ShopSection;
 
 /**
- * The crates and the shot trails of Łowcy Okazów as sections of the network's mcoin shop
+ * The crates and the extras for shots of Łowcy Okazów as sections of the network's mcoin shop
  * ({@code /kosmetyki}), shown only while the player is in the game.
  */
 final class LowyShopSection implements ShopSection {
 
     enum Kind {
         SKRZYNKI("Skrzynki Łowców", List.of("Koło losujące: mnożniki i pieniądze.", "Otwierasz kluczem.")),
-        SLADY("Ślady strzałów", List.of("Sam wygląd Twoich strzałów."));
+        DODATKI("Dodatki do strzału", List.of("Iskierki, Wstęga i Finał: sam wygląd,", "działa z każdą bronią."));
 
         private final String title;
         private final List<String> description;
@@ -66,7 +66,7 @@ final class LowyShopSection implements ShopSection {
         game.hunter(player).ifPresent(hunter -> {
             switch (kind) {
                 case SKRZYNKI -> shop.crates(player, hunter);
-                case SLADY -> shop.trails(player, hunter);
+                case DODATKI -> shop.extras(player, hunter, back -> back.performCommand("kosmetyki"));
             }
         });
     }

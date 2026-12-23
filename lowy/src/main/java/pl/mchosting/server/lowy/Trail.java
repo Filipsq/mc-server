@@ -1,11 +1,8 @@
 package pl.mchosting.server.lowy;
 
-import java.util.Locale;
-import java.util.Optional;
-
 /**
- * Shot trails from the mcoin shop: only how a shot looks, never how it flies or what it catches.
- * The particles are in {@link TrailLook}.
+ * The shot trails that the mcoin shop sold before {@link ShotExtra#WSTEGA} took their place. Whoever bought one still
+ * has it. The particles are in {@link TrailLook}.
  */
 enum Trail {
     SERDUSZKA("Serduszka", "<red>"),
@@ -30,18 +27,5 @@ enum Trail {
     /** Name in its colour, as MiniMessage. */
     String fancyName() {
         return color + displayName;
-    }
-
-    /** Key in the crate file: "serduszka". */
-    String id() {
-        return name().toLowerCase(Locale.ROOT);
-    }
-
-    static Optional<Trail> byId(String id) {
-        try {
-            return Optional.of(valueOf(id.trim().toUpperCase(Locale.ROOT)));
-        } catch (IllegalArgumentException e) {
-            return Optional.empty();
-        }
     }
 }

@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 import java.util.random.RandomGenerator;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
@@ -33,8 +34,8 @@ import pl.mchosting.server.api.ProfileService;
 
 /**
  * The mcoin shop of Łowcy Okazów: crate keys bought with mcoins from the network account, crates
- * opened with keys on the {@link CrateWheel}, and shot trails. Crates and weights come from
- * {@code skrzynki.yml}. Main thread only, except reading the file.
+ * opened with keys on the {@link CrateWheel}, and extras for shots ({@link ExtrasScreen}). Crates,
+ * weights and prices come from {@code skrzynki.yml}. Main thread only, except reading the file.
  */
 final class McoinShop {
 
@@ -42,19 +43,21 @@ final class McoinShop {
     /** Where an older crate file is kept when the new default replaces it. */
     static final String OLD_FILE = "skrzynki-stare.yml";
 
-    private static final Sound BUY_SOUND =
+    static final Sound BUY_SOUND =
             Sound.sound(Key.key("entity.experience_orb.pickup"), Sound.Source.MASTER, 0.8f, 1.0f);
     private static final Sound DENY_SOUND = Sound.sound(Key.key("entity.villager.no"), Sound.Source.MASTER, 0.8f, 1.0f);
 
     private final JavaPlugin plugin;
     private final CrateWheel wheel;
     private final RandomGenerator random;
-    private volatile ShopConfig config = new ShopConfig(List.of(), Map.of(), Forge.Prices.DEFAULT, List.of());
+    private final ExtrasScreen extras;
+    private volatile ShopConfig config = ShopConfig.parse(Map.of());
 
-    McoinShop(JavaPlugin plugin, CrateWheel wheel, RandomGenerator random) {
+    McoinShop(JavaPlugin plugin, HuntGame game, CrateWheel wheel, RandomGenerator random) {
         this.plugin = plugin;
         this.wheel = wheel;
         this.random = random;
+        this.extras = new ExtrasScreen(game, this);
     }
 
     ShopConfig config() {
@@ -81,8 +84,8 @@ final class McoinShop {
                             loaded.problems()
                                     .forEach(problem -> plugin.getLogger().warning(FILE + ": " + problem));
                             plugin.getLogger()
-                                    .info("Sklep mcoin: " + loaded.crates().size() + " skrzynki, "
-                                            + loaded.trailPrices().size() + " śladów");
+                                    .info("Sklep mcoin: " + loaded.crates().size() + " skrzynki, dodatki do strzału "
+                                            + loaded.extraPrices());
                             result.complete(loaded.problems());
                         }));
         return result;
@@ -170,9 +173,13 @@ final class McoinShop {
                 50,
                 Menus.icon(
                         Material.BLAZE_POWDER,
-                        "<light_purple>Ślady strzałów",
-                        List.of("<gray>Sam wygląd strzału, za mcoiny.", "", "<yellow>Kliknij, aby otworzyć")),
-                (clicked, click) -> trails(clicked, hunter));
+                        "<light_purple>Dodatki do strzału",
+                        List.of(
+                                "<gray>Iskierki, Wstęga i Finał: sam wygląd,",
+                                "<gray>działa z każdą bronią.",
+                                "",
+                                "<yellow>Kliknij, aby otworzyć")),
+                (clicked, click) -> extras(clicked, hunter, back -> crates(back, hunter)));
         menu.open(player);
     }
 
@@ -199,71 +206,31 @@ final class McoinShop {
     }
 
     private ItemStack mcoinIcon(Player player) {
-        long mcoins = profiles()
+        return Menus.icon(Material.AMETHYST_SHARD, "<aqua>Masz " + Text.number(mcoins(player)) + " mcoin", mcoinLore());
+    }
+
+    List<String> mcoinLore() {
+        return List.of("<gray>Mcoiny są wspólne dla całego serwera.", "", "<yellow>Kliknij, aby kupić mcoiny");
+    }
+
+    long mcoins(Player player) {
+        return profiles()
                 .flatMap(p -> p.profile(player.getUniqueId()))
                 .map(PlayerProfile::mcoins)
                 .orElse(0L);
-        return Menus.icon(
-                Material.AMETHYST_SHARD,
-                "<aqua>Masz " + Text.number(mcoins) + " mcoin",
-                List.of("<gray>Mcoiny są wspólne dla całego serwera.", "", "<yellow>Kliknij, aby kupić mcoiny"));
     }
 
     /** Closes the menu and sends a link to where mcoins are bought. */
-    private static void buyMcoins(Player player) {
+    static void buyMcoins(Player player) {
         player.closeInventory();
         player.sendMessage(Text.text("<aqua>Mcoiny kupisz na <white><u>mchosting.pl</u></white> <gray>(kliknij)")
                 .clickEvent(ClickEvent.openUrl(Mcoins.SHOP_URL))
                 .hoverEvent(HoverEvent.showText(Text.text("<gray>Otwórz " + Mcoins.SHOP_URL))));
     }
 
-    void trails(Player player, Hunter hunter) {
-        Menu menu = new Menu(
-                WindowGlyphs.ROWS,
-                WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.SLADY, "<dark_purple>Ślady strzałów"));
-        List<Map.Entry<Trail, Long>> sold = config.trailPrices().entrySet().stream()
-                .sorted(Map.Entry.comparingByKey())
-                .toList();
-        int[] slots = centered(sold.size(), 9);
-        for (int i = 0; i < sold.size() && i < slots.length; i++) {
-            Trail trail = sold.get(i).getKey();
-            long price = sold.get(i).getValue();
-            boolean owned = hunter.owns(trail);
-            boolean chosen = hunter.trail().filter(trail::equals).isPresent();
-            List<String> lore = new ArrayList<>();
-            lore.add("<gray>Tylko wygląd strzału.");
-            lore.add("");
-            if (chosen) {
-                lore.add("<green>Używasz go");
-            } else if (owned) {
-                lore.add("<yellow>Kliknij, aby używać");
-            } else {
-                lore.add("<gray>Cena: <aqua>" + Text.number(price) + " mcoin");
-                lore.add("<yellow>Kliknij, aby kupić");
-            }
-            ItemStack icon = Menus.icon(TrailLook.icon(trail), trail.fancyName(), lore);
-            if (chosen) {
-                icon.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
-            }
-            menu.set(27 + slots[i], icon, (clicked, click) -> {
-                if (!hunter.owns(trail) && !pay(clicked, price)) {
-                    return;
-                }
-                hunter.addTrail(trail);
-                hunter.chooseTrail(Optional.of(trail));
-                clicked.playSound(BUY_SOUND);
-                trails(clicked, hunter);
-            });
-        }
-        menu.set(
-                49,
-                Menus.icon(Material.ARROW, "<gray>Ślad broni", List.of("<gray>Wraca zwykły ślad Twojej broni.")),
-                (clicked, click) -> {
-                    hunter.chooseTrail(Optional.empty());
-                    trails(clicked, hunter);
-                });
-        menu.set(45, Menus.door(player, "<gray>Wróć do skrzynek"), (clicked, click) -> crates(clicked, hunter));
-        menu.open(player);
+    /** The extras for shots; the door of their window leads to {@code back}. */
+    void extras(Player player, Hunter hunter, Consumer<Player> back) {
+        extras.open(player, hunter, back);
     }
 
     /**
@@ -363,12 +330,16 @@ final class McoinShop {
             service.get().changeMcoins(player.getUniqueId(), -price);
             return true;
         } catch (IllegalStateException e) {
-            deny(player, "<red>Masz za mało mcoinów (potrzeba <aqua>" + Text.number(price) + "</aqua>).");
+            tooPoor(player, price);
             return false;
         }
     }
 
-    private static void deny(Player player, String message) {
+    void tooPoor(Player player, long price) {
+        deny(player, "<red>Masz za mało mcoinów (potrzeba <aqua>" + Text.number(price) + "</aqua>).");
+    }
+
+    void deny(Player player, String message) {
         player.playSound(DENY_SOUND);
         player.sendMessage(Text.text(message));
     }

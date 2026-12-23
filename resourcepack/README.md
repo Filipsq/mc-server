@@ -26,6 +26,11 @@ Co jest w środku (`assets/mchosting/`):
 - `lowy_shots.py` (z `lowy_shots_kit.py` i dalszymi `lowy_shots_*.py`): modele ataków 22 broni (`mchosting:lowy/strzal/<nazwa>`).
 - `lowy_sfx.py <folder z warstwami>`: ich dźwięki do `audio/lowy/` i zdarzenia `lowy.bron.*` w `audio/sounds.json`.
 - `lowy_trening.py`: 18 tarcz strzelnicy i ruchome złote pole.
+- `lowy_extras.py` (obrazki rysuje `lowy_extras_art.py`): dodatki do strzału, czyli iskierki, wstęgi i finały
+  (`mchosting:lowy/dodatki/<wygląd>_<kawałek>`). Dopisuje też iskierki do modeli 22 broni w `items/lowy/`, więc
+  uruchamia się go po każdej zmianie tych modeli.
+- `lowy_extras_gui.py`: okno sklepu z dodatkami (czcionka `mchosting:lowy_dodatki`). Podgląd:
+  `python3 lowy_extras_gui.py preview plik.png`.
 
 Opis: `docs/lowcy-ataki-broni.md`.
 

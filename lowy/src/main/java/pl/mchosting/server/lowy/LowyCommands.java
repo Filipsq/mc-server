@@ -24,6 +24,9 @@ final class LowyCommands {
     private final Plugin plugin;
     private final HuntGame game;
     private final Menus menus;
+    /** {@code /lowy dodatki} opens the shop of the extras for shots; messages in the chat link to it. */
+    static final String EXTRAS = "dodatki";
+
     private final McoinShop shop;
     private final Tutorial tutorial;
 
@@ -54,6 +57,17 @@ final class LowyCommands {
                         return 0;
                     }
                     game.hunter(player).ifPresent(hunter -> shop.crates(player, hunter));
+                    return Command.SINGLE_SUCCESS;
+                }))
+                .then(Commands.literal(EXTRAS).executes(context -> {
+                    Player player = (Player) context.getSource().getExecutor();
+                    if (!game.playing(player)) {
+                        player.sendMessage(
+                                Text.text("<gray>Dodatki do strzału są w grze: wpisz <white>/lowy</white>."));
+                        return 0;
+                    }
+                    game.hunter(player)
+                            .ifPresent(hunter -> shop.extras(player, hunter, back -> menus.mcoinShop(back, hunter)));
                     return Command.SINGLE_SUCCESS;
                 }))
                 .then(Commands.literal("samouczek")

@@ -11,19 +11,20 @@ import java.util.Optional;
 /**
  * The mcoin shop of Łowcy Okazów as read from {@code skrzynki.yml}: crates (opened with keys) with
  * reward weights,
- * how long boosts last and prices of shot trails. Built from the file's values by path, with
+ * how long boosts last and prices of the extras for shots. Built from the file's values by path, with
  * {@code /} between keys (reward ids have dots in them: {@code mnoznik-pieniedzy-x1.5}).
  *
  * @param crates crates in the order of the file
- * @param trailPrices mcoin price of each trail sold in the shop; trails not listed are not sold
+ * @param extraPrices mcoin price of every {@link ShotExtra}
  * @param forgePrices mcoin prices of the forge of shine (the machine in the tunnel)
  * @param problems mistakes found in the file, for the server log; broken entries are skipped
  */
-record ShopConfig(List<Crate> crates, Map<Trail, Long> trailPrices, Forge.Prices forgePrices, List<String> problems) {
+record ShopConfig(
+        List<Crate> crates, Map<ShotExtra, Long> extraPrices, Forge.Prices forgePrices, List<String> problems) {
 
     static final String CRATES = "skrzynki";
     static final String BOOST_MINUTES = "czas-mnoznika-minuty";
-    static final String TRAILS = "slady";
+    static final String EXTRAS = "dodatki";
     static final String FORGE = "kuznia";
     static final long DEFAULT_BOOST_MINUTES = 10;
     /** Version key of the file; older files are replaced by the default one. */
@@ -33,7 +34,7 @@ record ShopConfig(List<Crate> crates, Map<Trail, Long> trailPrices, Forge.Prices
 
     ShopConfig {
         crates = List.copyOf(crates);
-        trailPrices = Map.copyOf(trailPrices);
+        extraPrices = Map.copyOf(extraPrices);
         problems = List.copyOf(problems);
     }
 
@@ -55,26 +56,19 @@ record ShopConfig(List<Crate> crates, Map<Trail, Long> trailPrices, Forge.Prices
         long boostSeconds = boostMinutes * 60;
 
         Map<String, CrateDraft> drafts = new LinkedHashMap<>();
-        Map<Trail, Long> trails = new EnumMap<>(Trail.class);
+        Map<ShotExtra, Long> extras = new EnumMap<>(ShotExtra.class);
+        for (ShotExtra extra : ShotExtra.values()) {
+            extras.put(extra, price(values, EXTRAS, extra.id(), extra.price(), problems));
+        }
         Forge.Prices forge = new Forge.Prices(
-                forgePrice(values, "do-zlotego", Forge.Prices.DEFAULT.toGold(), problems),
-                forgePrice(values, "do-szmaragdowego", Forge.Prices.DEFAULT.toEmerald(), problems),
-                forgePrice(values, "wyzej", Forge.Prices.DEFAULT.above(), problems));
+                price(values, FORGE, "do-zlotego", Forge.Prices.DEFAULT.toGold(), problems),
+                price(values, FORGE, "do-szmaragdowego", Forge.Prices.DEFAULT.toEmerald(), problems),
+                price(values, FORGE, "wyzej", Forge.Prices.DEFAULT.above(), problems));
         for (Map.Entry<String, Object> value : values.entrySet()) {
             String[] path = value.getKey().split("/");
             if (path.length >= 3 && path[0].equals(CRATES)) {
                 CrateDraft draft = drafts.computeIfAbsent(path[1], CrateDraft::new);
                 draft.read(path, value.getValue(), boostSeconds, problems);
-            } else if (path.length == 2 && path[0].equals(TRAILS)) {
-                Optional<Trail> trail = Trail.byId(path[1]);
-                long price = number(value.getValue(), -1);
-                if (trail.isEmpty()) {
-                    problems.add("nieznany ślad " + path[1]);
-                } else if (price < 0) {
-                    problems.add("zła cena śladu " + path[1]);
-                } else {
-                    trails.put(trail.get(), price);
-                }
             }
         }
 
@@ -82,18 +76,19 @@ record ShopConfig(List<Crate> crates, Map<Trail, Long> trailPrices, Forge.Prices
         for (CrateDraft draft : drafts.values()) {
             draft.build(problems).ifPresent(crates::add);
         }
-        return new ShopConfig(crates, trails, forge, problems);
+        return new ShopConfig(crates, extras, forge, problems);
     }
 
-    /** A price of the forge; a file from before the forge has none and gets the default. */
-    private static long forgePrice(Map<String, Object> values, String key, long fallback, List<String> problems) {
-        Object value = values.get(FORGE + "/" + key);
+    /** A price of one of the newer sections; a file from before it has none and gets the default. */
+    private static long price(
+            Map<String, Object> values, String section, String key, long fallback, List<String> problems) {
+        Object value = values.get(section + "/" + key);
         if (value == null) {
             return fallback;
         }
         long price = number(value, -1);
         if (price < 0) {
-            problems.add("zła cena kuźni " + key + ", biorę " + fallback);
+            problems.add("zła cena " + section + "/" + key + ", biorę " + fallback);
             return fallback;
         }
         return price;

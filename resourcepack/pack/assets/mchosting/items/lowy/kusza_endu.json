@@ -1,54 +1,163 @@
 {
   "model": {
-    "type": "minecraft:select",
-    "property": "minecraft:charge_type",
-    "cases": [
+    "type": "minecraft:composite",
+    "models": [
       {
-        "when": "arrow",
-        "model": {
-          "type": "minecraft:model",
-          "model": "mchosting:item/lowy/kusza_endu_arrow"
-        }
-      },
-      {
-        "when": "rocket",
-        "model": {
-          "type": "minecraft:model",
-          "model": "mchosting:item/lowy/kusza_endu_firework"
-        }
-      }
-    ],
-    "fallback": {
-      "type": "minecraft:condition",
-      "property": "minecraft:using_item",
-      "on_false": {
-        "type": "minecraft:model",
-        "model": "mchosting:item/lowy/kusza_endu"
-      },
-      "on_true": {
-        "type": "minecraft:range_dispatch",
-        "property": "minecraft:crossbow/pull",
-        "fallback": {
-          "type": "minecraft:model",
-          "model": "mchosting:item/lowy/kusza_endu_pulling_0"
-        },
-        "entries": [
+        "type": "minecraft:select",
+        "property": "minecraft:charge_type",
+        "cases": [
           {
-            "threshold": 0.58,
+            "when": "arrow",
             "model": {
               "type": "minecraft:model",
-              "model": "mchosting:item/lowy/kusza_endu_pulling_1"
+              "model": "mchosting:item/lowy/kusza_endu_arrow"
             }
           },
           {
-            "threshold": 1.0,
+            "when": "rocket",
             "model": {
               "type": "minecraft:model",
-              "model": "mchosting:item/lowy/kusza_endu_pulling_2"
+              "model": "mchosting:item/lowy/kusza_endu_firework"
             }
           }
-        ]
+        ],
+        "fallback": {
+          "type": "minecraft:condition",
+          "property": "minecraft:using_item",
+          "on_false": {
+            "type": "minecraft:model",
+            "model": "mchosting:item/lowy/kusza_endu"
+          },
+          "on_true": {
+            "type": "minecraft:range_dispatch",
+            "property": "minecraft:crossbow/pull",
+            "fallback": {
+              "type": "minecraft:model",
+              "model": "mchosting:item/lowy/kusza_endu_pulling_0"
+            },
+            "entries": [
+              {
+                "threshold": 0.58,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "mchosting:item/lowy/kusza_endu_pulling_1"
+                }
+              },
+              {
+                "threshold": 1.0,
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "mchosting:item/lowy/kusza_endu_pulling_2"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "type": "minecraft:condition",
+        "property": "minecraft:using_item",
+        "on_true": {
+          "type": "minecraft:empty"
+        },
+        "on_false": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "fallback": {
+            "type": "minecraft:empty"
+          },
+          "cases": [
+            {
+              "when": [
+                "firstperson_righthand",
+                "firstperson_lefthand"
+              ],
+              "model": {
+                "type": "minecraft:select",
+                "property": "minecraft:custom_model_data",
+                "index": 0,
+                "fallback": {
+                  "type": "minecraft:empty"
+                },
+                "cases": [
+                  {
+                    "when": "sakura",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/sakura_crossbow_1"
+                    }
+                  },
+                  {
+                    "when": "galaktyka",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/galaktyka_crossbow_1"
+                    }
+                  },
+                  {
+                    "when": "feniks",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/feniks_crossbow_1"
+                    }
+                  },
+                  {
+                    "when": "kres",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/kres_crossbow_1"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "when": [
+                "thirdperson_righthand",
+                "thirdperson_lefthand"
+              ],
+              "model": {
+                "type": "minecraft:select",
+                "property": "minecraft:custom_model_data",
+                "index": 0,
+                "fallback": {
+                  "type": "minecraft:empty"
+                },
+                "cases": [
+                  {
+                    "when": "sakura",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/sakura_crossbow_3"
+                    }
+                  },
+                  {
+                    "when": "galaktyka",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/galaktyka_crossbow_3"
+                    }
+                  },
+                  {
+                    "when": "feniks",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/feniks_crossbow_3"
+                    }
+                  },
+                  {
+                    "when": "kres",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/kres_crossbow_3"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
       }
-    }
+    ]
   }
 }

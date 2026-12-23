@@ -10705,5 +10705,165 @@
         "volume": 1.0
       }
     ]
+  },
+  "lowy.bron.dodatki.sakura.zbiera": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/dodatki_sakura_zbiera",
+        "pitch": 1
+      }
+    ]
+  },
+  "lowy.bron.dodatki.sakura.wstega": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/dodatki_sakura_wstega",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/dodatki_sakura_wstega",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/dodatki_sakura_wstega",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.dodatki.sakura.final": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/dodatki_sakura_final",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/dodatki_sakura_final",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/dodatki_sakura_final",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.dodatki.galaktyka.zbiera": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/dodatki_galaktyka_zbiera",
+        "pitch": 1
+      }
+    ]
+  },
+  "lowy.bron.dodatki.galaktyka.wstega": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/dodatki_galaktyka_wstega",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/dodatki_galaktyka_wstega",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/dodatki_galaktyka_wstega",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.dodatki.galaktyka.final": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/dodatki_galaktyka_final",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/dodatki_galaktyka_final",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/dodatki_galaktyka_final",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.dodatki.feniks.zbiera": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/dodatki_feniks_zbiera",
+        "pitch": 1
+      }
+    ]
+  },
+  "lowy.bron.dodatki.feniks.wstega": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/dodatki_feniks_wstega",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/dodatki_feniks_wstega",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/dodatki_feniks_wstega",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.dodatki.feniks.final": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/dodatki_feniks_final",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/dodatki_feniks_final",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/dodatki_feniks_final",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.dodatki.zywiol.zbiera": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/dodatki_zywiol_zbiera",
+        "pitch": 1
+      }
+    ]
+  },
+  "lowy.bron.dodatki.zywiol.wstega": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/dodatki_zywiol_wstega",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/dodatki_zywiol_wstega",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/dodatki_zywiol_wstega",
+        "pitch": 1.03
+      }
+    ]
+  },
+  "lowy.bron.dodatki.zywiol.final": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/dodatki_zywiol_final",
+        "pitch": 0.97
+      },
+      {
+        "name": "mchosting:lowy/dodatki_zywiol_final",
+        "pitch": 1
+      },
+      {
+        "name": "mchosting:lowy/dodatki_zywiol_final",
+        "pitch": 1.03
+      }
+    ]
   }
 }

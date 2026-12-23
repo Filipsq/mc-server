@@ -2212,7 +2212,7 @@ WINDOWS = [
     ("odrodzenie_pytanie", "Na pewno?", "Odrodzenie zaczyna grę od nowa", "#b060ff"),
     None,  # was "Wygląd zagrody", withdrawn 23.12.2026: the numbers of the windows after it stay
     ("skrzynki", "Skrzynki", "Klucze za mcoiny, nagrody na kole", "#c060ff"),
-    ("slady", "Ślady strzałów", "Jak wygląda lot Twojej strzały", "#5a8aff"),
+    None,  # was "Ślady strzałów", withdrawn 23.12.2026: the extras of a shot have a window of their own (lowy_extras_gui.py)
     ("profil", "Twój profil", "Twoje postępy w grach", "#ffb02e"),
     # The mcoin shop's sections (kosmetyki: Pack.window, in the order of the Slot enum), then the sets.
     ("aury", "Aury", "Kolorowe cząsteczki wokół Ciebie", "#8a5ae0"),

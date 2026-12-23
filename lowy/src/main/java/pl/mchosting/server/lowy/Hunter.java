@@ -18,8 +18,8 @@ import java.util.random.RandomGenerator;
 
 /**
  * Everything a player has in the game: coins, range, weapon, training target, pen size, animals,
- * crate keys, boosts and shot trails. Only placed animals earn, at most {@link #slots()} of them. Not thread-safe: used on
- * the main server thread only.
+ * crate keys, boosts and what their shots look like. Only placed animals earn, at most
+ * {@link #slots()} of them. Not thread-safe: used on the main server thread only.
  */
 final class Hunter {
 
@@ -67,6 +67,7 @@ final class Hunter {
     private final Boosts boosts = new Boosts();
     private final Set<Trail> trails = EnumSet.noneOf(Trail.class);
     private Trail trail;
+    private final ShotWardrobe extras = new ShotWardrobe();
     private boolean bestFirst;
     private long nextId = 1;
     private int rebirths;
@@ -705,8 +706,14 @@ final class Hunter {
         }
     }
 
-    // ---- shot trails ----
+    // ---- the look of the shots ----
 
+    /** The extras bought for the shots. */
+    ShotWardrobe extras() {
+        return extras;
+    }
+
+    /** Trails bought before the ribbon took their place in the shop; their owners keep them. */
     Set<Trail> trails() {
         return Set.copyOf(trails);
     }

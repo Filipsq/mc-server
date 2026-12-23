@@ -21,6 +21,12 @@ interface ShotShow {
     /** Ticks the hit is drawn for. */
     int hitTicks();
 
+    /** Told before the flight: the hunter's camera flies behind this shot. */
+    default void followed() {}
+
+    /** Told right before the hit: its hunter looks at the animal for so many ticks from now on. */
+    default void watched(int ticks) {}
+
     /** The tick of the hit when it strikes hardest: the animal is thrown up and the hunter's view shakes. */
     int blow();
 
