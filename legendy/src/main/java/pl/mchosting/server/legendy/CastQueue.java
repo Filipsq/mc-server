@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.IntPredicate;
 
 /**
  * The big attacks of one player's companions, one after another instead of all at the same moment (Fiq 2026-12-23).
@@ -36,7 +37,19 @@ final class CastQueue {
 
     /** The companion whose turn it is now, or -1. */
     int next(int now, Pace pace) {
-        return waiting.isEmpty() || now < free(pace) ? -1 : waiting.removeFirst();
+        return next(now, pace, hero -> false);
+    }
+
+    /** The same while a boss winds up its blow: those {@code held} let the others go first and wait for its end. */
+    int next(int now, Pace pace, IntPredicate held) {
+        if (now < free(pace)) return -1;
+        for (int i = 0; i < waiting.size(); i++) if (!held.test(waiting.get(i))) return waiting.remove(i);
+        return -1;
+    }
+
+    /** Whether the ability of this companion was called for and has not begun. */
+    boolean waits(int hero) {
+        return waiting.contains(hero);
     }
 
     /** The attack of this companion, {@code ticks} long, has begun. Returns the frames the companion has waited. */

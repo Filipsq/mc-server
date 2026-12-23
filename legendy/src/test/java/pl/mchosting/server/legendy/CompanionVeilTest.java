@@ -19,6 +19,17 @@ final class CompanionVeilTest {
     }
 
     @Test
+    void itIsGoneOnlyForACameraInItsBody() {
+        assertTrue(CompanionVeil.inside(at(0, 1.2), 1, false));
+        assertFalse(CompanionVeil.inside(at(0, 1.4), 1, false));
+        assertTrue(CompanionVeil.inside(at(0, 1.6), 1, true), "no flicker at the edge");
+        assertFalse(CompanionVeil.inside(at(0, 1.8), 1, true));
+        // A small one at the feet and a bird over the head are not in front of the camera.
+        assertFalse(CompanionVeil.inside(new CompanionVeil.Body(0, -1.3, 0, .4), .35, false));
+        assertFalse(CompanionVeil.inside(new CompanionVeil.Body(0, 2, 0, 1), .8, true));
+    }
+
+    @Test
     void inAFightItDoesNotHideTheEnemy() {
         assertTrue(CompanionVeil.hides(at(.5, 4), 0, 0, 1, 9, false));
         assertFalse(CompanionVeil.hides(at(3, 4), 0, 0, 1, 9, false), "beside the line");

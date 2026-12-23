@@ -52,6 +52,11 @@ public record Size(double height, double foot, double width, double length) {
         return size;
     }
 
+    /** The same companion shown {@code share} times as big. */
+    public Size times(double share) {
+        return share == 1 ? this : new Size(height * share, foot * share, width * share, length * share);
+    }
+
     /**
      * The measure of what it does: its leaps and what it throws. It grows with the companion, only slower, so that the
      * smallest still throws something that can be seen and the largest does not fill the hall.

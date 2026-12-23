@@ -16,6 +16,9 @@ final class CompanionOrbit {
      */
     static final double BESIDE = 3.1, SIDE = Math.toRadians(100), NEXT = Math.toRadians(45);
 
+    /** While a boss winds up its blow they step back by this much, and birds by these blocks: the floor is its own. */
+    static final double YIELD = Math.toRadians(35), YIELD_FLYING = 1;
+
     /** In the lobby: how far behind the owner the row of walkers follows, and the gap between two of them. */
     static final double FOLLOW = 3.2, ROW = 2.7;
 
@@ -56,22 +59,23 @@ final class CompanionOrbit {
     }
 
     /** How much wider a companion is than an ordinary one, to each side, and how much longer in front. */
-    private static double[] extra(int hero, int stars) {
-        Size size = Size.of(hero, stars);
+    private static double[] extra(int hero, int stars, boolean fight) {
+        Size size = CompanionScale.size(hero, stars, fight);
         double wide = Math.clamp(size.width() / 2 - HALF, 0, WIDEST),
                 ahead = Math.clamp(size.length() / 2 - NOSE, 0, LONGEST);
         CompanionGait.Rig rig = CompanionGait.of(hero, stars);
         // Those with a skeleton of their own are not as wide in their models as they get when they move.
         if (rig == null || rig.bones() == null) return new double[] {wide, ahead};
-        return new double[] {Math.max(wide, rig.bones().wide), Math.max(ahead, rig.bones().ahead)};
+        double share = CompanionScale.of(hero, stars, fight);
+        return new double[] {Math.max(wide, rig.bones().wide * share), Math.max(ahead, rig.bones().ahead * share)};
     }
 
     /** The place companion {@code index} of a team needs. */
-    static Room room(java.util.List<Integer> team, int[] stars, int index) {
+    static Room room(java.util.List<Integer> team, int[] stars, int index, boolean fight) {
         double all = 0, before = 0;
         double[] own = {0, 0};
         for (int i = 0; i < team.size(); i++) {
-            double[] extra = extra(team.get(i), stars[team.get(i)]);
+            double[] extra = extra(team.get(i), stars[team.get(i)], fight);
             if (i == index) own = extra;
             // The flyers are not in the row.
             if (flies(team.get(i))) continue;
@@ -112,23 +116,32 @@ final class CompanionOrbit {
     /**
      * Offset {x, y, z} from the owner's feet for companion {@code index}. {@code forwardX, forwardZ}
      * is the owner's flat looking direction (unit), {@code motion} is how much the owner walks (0 standing, 1 walking or
-     * faster). Walkers are here only in a fight; in the lobby they have their {@link #row}.
+     * faster). Walkers are here only in a fight; in the lobby they have their {@link #row}. {@code yielding} is
+     * for the time a boss winds up its blow.
      */
     static double[] offset(
-            int index, boolean flying, long frame, double forwardX, double forwardZ, double motion, Room room) {
+            int index,
+            boolean flying,
+            long frame,
+            double forwardX,
+            double forwardZ,
+            double motion,
+            Room room,
+            boolean yielding) {
         if (flying) {
             double move = Math.clamp(motion, 0, 1);
             int side = index % 2 == 0 ? 1 : -1, rank = index / 2;
             double lateral =
                     side * (SHOULDER + rank * 1.1 + room.wide) + Math.sin(frame * .21 + index * 1.3) * DRIFT * move;
-            double back = BEHIND + rank * .6 + .5 * move + room.ahead;
+            double back = BEHIND + rank * .6 + .5 * move + room.ahead + (yielding ? YIELD_FLYING : 0);
             double y = HOVER + rank * .35 + Math.sin(frame * .9 + index * 1.9) * BOB;
             // The owner's right hand (Minecraft: x east, z south) is (-forwardZ, forwardX).
             return new double[] {-forwardZ * lateral - forwardX * back, y, forwardX * lateral - forwardZ * back};
         }
         // One to the right, one to the left, the next one behind the first; they shift their weight now and then.
         int side = index % 2 == 0 ? 1 : -1, rank = index / 2;
-        double angle = side * (SIDE + rank * NEXT + Math.sin(frame * .05 + index) * Math.toRadians(5));
+        double angle = side
+                * (SIDE + rank * NEXT + (yielding ? YIELD : 0) + Math.sin(frame * .05 + index) * Math.toRadians(5));
         double far = BESIDE
                 + room.wide
                 + Math.max(0, room.ahead - room.wide) * .5

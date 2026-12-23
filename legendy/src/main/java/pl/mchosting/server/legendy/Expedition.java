@@ -384,14 +384,43 @@ final class Expedition {
 
     void tickAttacks() {
         attacks.values().removeIf(attack -> !attack.tick());
+        // They move every tick, those that only follow do not.
+        attacks.forEach((model, attack) -> {
+            Walk walk = walks.get(model);
+            if (walk != null) conceal(model, walk, attack.size());
+        });
         for (Member m : party) {
             if (m.fallen != null || !open()) m.casts.clear();
             // A boss that changes its form only makes them wait.
             else if (!shifting()) {
-                int hero = m.casts.next(fray.now, pace(m));
+                int hero = m.casts.next(fray.now, pace(m), held -> held(m, held));
                 if (hero >= 0) launch(m, hero);
             }
         }
+    }
+
+    /** Whether a boss winds up its blow right now: then the floor and the view are its own (Fiq 2026-12-23). */
+    private boolean threatened() {
+        return battle != null && warning != null && battle.freeze <= 0;
+    }
+
+    /** Ticks before the blow of a boss lands at which an attack that waited for it may begin at the earliest. */
+    private static final int EARLY = 15;
+
+    /**
+     * Whether the attack of a companion waits for the blow of the boss: it would run into view and guards nobody. It
+     * sets out a little before that, so that its own first hit lands right after the blow and next to no time is lost.
+     */
+    private boolean held(Member m, int hero) {
+        if (!threatened() || Battle.guards(hero)) return false;
+        var act = CombatData.acts().of(hero, m.roster.stars[hero], 0);
+        return act.charges()
+                && untilBlow() > Math.min(EARLY, act.hits().getFirst().tick());
+    }
+
+    /** Ticks until the blow the boss winds up lands. */
+    private int untilBlow() {
+        return 5 * (impactFrame - frame);
     }
 
     /** Whether there is a fight in which companions can use their abilities, also while the boss changes its form. */
@@ -635,7 +664,8 @@ final class Expedition {
                 int stars = m.roster.stars[id];
                 CompanionGait.Rig rig = CompanionGait.of(id, stars);
                 boolean cut = rig != null && rig.size() > 0;
-                float size = cut ? CompanionGait.size(id, stars) : 1.3f + 0.18f * stars;
+                float size = (cut ? CompanionGait.size(id, stars) : 1.3f + 0.18f * stars)
+                        * (float) CompanionScale.of(id, stars, battle != null);
                 // An ultimate companion shines by itself: an outline would hide its shape.
                 boolean outline = stars > 0 && Ultimate.of(id) == null;
                 java.util.function.Function<ItemStack, ItemDisplay> spawn =
@@ -1170,11 +1200,17 @@ final class Expedition {
         return nearby.isEmpty() ? null : nearby.get(index % nearby.size()).model;
     }
 
-    /** A companion turns half see-through while it is right in front of a player's eyes ({@link CompanionVeil}). */
+    /**
+     * What a companion does about being in front of a player's eyes ({@link CompanionVeil}): it turns half see-through
+     * for everybody, and whoever has their camera in its model does not see it at all.
+     */
     private void veil(ItemDisplay model, int hero, int stars) {
         Walk walk = walks.get(model);
         if (walk == null) return;
-        boolean veiled = inTheWay(model, hero, stars, walk.veiled);
+        CompanionAttack attack = attacks.get(model);
+        Size size = attack != null ? attack.size() : CompanionScale.size(hero, stars, battle != null);
+        conceal(model, walk, size);
+        boolean veiled = inTheWay(model, size, attack != null, walk.veiled);
         if (veiled) walk.veiledUntil = frame + CompanionVeil.HOLD;
         else if (frame < walk.veiledUntil) return;
         if (veiled == walk.veiled) return;
@@ -1187,26 +1223,58 @@ final class Expedition {
         }
     }
 
-    private boolean inTheWay(ItemDisplay model, int hero, int stars, boolean was) {
+    /** The body of a companion as {@code player} sees it from their eyes. */
+    private static CompanionVeil.Body seen(ItemDisplay model, Size size, Player player) {
         Location at = model.getLocation();
-        Size size = Size.of(hero, stars);
-        double middle = at.getY() + size.foot() + size.height() / 2;
-        double radius = CompanionVeil.Body.radius(size.width(), size.length());
+        return new CompanionVeil.Body(
+                at.getX() - player.getX(),
+                at.getY() + size.foot() + size.height() / 2 - player.getY() - player.getEyeHeight(),
+                at.getZ() - player.getZ(),
+                CompanionVeil.Body.radius(size.width(), size.length()));
+    }
+
+    /**
+     * Takes the whole companion out of the picture of those whose camera is in it, all its parts in the same tick, and
+     * gives it back later. It goes on with whatever it does. The server may forget what it hid when a chunk is loaded
+     * again, so it is asked every time.
+     */
+    private void conceal(ItemDisplay model, Walk walk, Size size) {
+        for (Player player : world.getPlayers()) {
+            boolean was = !player.canSee(model);
+            if (!was && player.getLocation().distanceSquared(model.getLocation()) > 6 * 6) continue;
+            boolean inside = CompanionVeil.inside(seen(model, size, player), size.height() / 2, was);
+            if (inside == was) continue;
+            var plugin = org.bukkit.plugin.java.JavaPlugin.getPlugin(LegendyPlugin.class);
+            if (inside) player.hideEntity(plugin, model);
+            else player.showEntity(plugin, model);
+            for (ItemDisplay leg : walk.legs)
+                if (inside) player.hideEntity(plugin, leg);
+                else player.showEntity(plugin, leg);
+        }
+    }
+
+    private boolean inTheWay(ItemDisplay model, Size size, boolean attacking, boolean was) {
+        Location at = model.getLocation();
+        boolean threat = threatened();
+        // The marks on the floor are to be seen through whoever still stands on them.
+        if (threat && warning.hits(at.getX() - center().getX(), at.getZ() - center().getZ())) return true;
         // Everybody around: in the Colosseum also those of other parties run into it.
         for (Player player : world.getPlayers()) {
-            double x = at.getX() - player.getX(), z = at.getZ() - player.getZ();
-            if (x * x + z * z > 15 * 15) continue;
-            var body = new CompanionVeil.Body(x, middle - player.getY() - player.getEyeHeight(), z, radius);
+            var body = seen(model, size, player);
+            double away = Math.hypot(body.x(), body.z());
+            if (away > 15) continue;
             boolean near = CompanionVeil.near(body, was);
             if (battle == null) {
                 if (near) return true;
                 continue;
             }
             var look = player.getLocation().getDirection();
-            if (near && CompanionVeil.before(body, look.getX(), look.getZ(), was)) return true;
+            boolean before = CompanionVeil.before(body, look.getX(), look.getZ(), was);
+            if (near && before) return true;
             if (target == null || !target.isValid()) continue;
             double enemy = Math.hypot(target.getX() - player.getX(), target.getZ() - player.getZ());
-            if (CompanionVeil.hides(body, look.getX(), look.getY(), look.getZ(), enemy, was)) return true;
+            if (threat && !attacking && before && away < enemy) return true;
+            if (CompanionVeil.hides(body, look.getX(), look.getY(), look.getZ(), enemy, was || threat)) return true;
         }
         return false;
     }
@@ -1220,7 +1288,7 @@ final class Expedition {
                 ? new org.bukkit.util.Vector(follow.forwardX(), 0, follow.forwardZ())
                 : new org.bukkit.util.Vector(follow.stanceX(), 0, follow.stanceZ());
         boolean flying = CompanionOrbit.flies(hero);
-        CompanionOrbit.Room room = CompanionOrbit.room(heroes(member), member.roster.stars, index);
+        CompanionOrbit.Room room = CompanionOrbit.room(heroes(member), member.roster.stars, index, battle != null);
         double[] offset;
         Location destination = owner.clone();
         if (battle == null && !flying) {
@@ -1237,7 +1305,8 @@ final class Expedition {
                     forward.getX(),
                     forward.getZ(),
                     follow.motion(),
-                    room);
+                    room,
+                    threatened());
             destination.setX(follow.x() + offset[0]);
             destination.setZ(follow.z() + offset[2]);
         }
@@ -1249,7 +1318,8 @@ final class Expedition {
             destination.setY(owner.getY());
         }
         // The models of walkers have their feet some way below their entity: that far it stands over the ground.
-        double foot = Size.of(hero, member.roster.stars[hero]).foot();
+        double foot = CompanionScale.size(hero, member.roster.stars[hero], battle != null)
+                .foot();
         destination.add(0, flying ? offset[1] : -foot, 0);
         if (flying && !destination.getBlock().isPassable()) destination.setY(owner.getY() + 2.6);
         Location before = model.getLocation();
@@ -1624,7 +1694,7 @@ final class Expedition {
         m.player.getInventory().setHeldItemSlot(0);
         // The thunder that stops an attack of the boss cannot wait until that attack is over.
         if (warning != null && breaks(hero)) launch(m, hero);
-        else if (m.casts.order(hero, fray.now, pace(m))) {
+        else if (m.casts.order(hero, fray.now, pace(m)) || held(m, hero)) {
             m.player.playSound(m.player, Sound.UI_BUTTON_CLICK, .5f, 1.6f);
             m.tell("<gray>W kolejce • <white>" + Technique.of(hero).name());
         }
@@ -1693,7 +1763,9 @@ final class Expedition {
 
     /** Ticks until the ability this companion was called for begins, or 0 when none waits. */
     int waiting(Member m, int hero) {
-        return m.casts.left(hero, fray.now, pace(m));
+        int left = m.casts.left(hero, fray.now, pace(m));
+        if (!m.casts.waits(hero) || !held(m, hero)) return left;
+        return Math.max(left, untilBlow());
     }
 
     private CastQueue.Pace pace(Member m) {

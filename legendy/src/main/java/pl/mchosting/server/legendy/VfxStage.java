@@ -95,6 +95,9 @@ final class VfxStage {
          */
         Location target(int hit);
 
+        /** The share of its full size it is shown in: what it does around itself was drawn for the full one. */
+        double grown();
+
         /** That enemy itself: pictures of what happens to it are not to be hidden by its body. */
         Targeting.Body body(int hit);
     }
@@ -737,7 +740,20 @@ final class VfxStage {
             default -> r.tilted;
         };
         if (!tilted) at.setPitch(0);
-        return beside(at, layer, t, layer.sized() ? r.size : 1);
+        double share = share(r, layer);
+        Vector from = at.toVector();
+        Location spot = beside(at, layer, t, layer.sized() ? r.size : 1);
+        if (share != 1) spot.add(spot.toVector().subtract(from).multiply(share - 1));
+        return spot;
+    }
+
+    /** How much smaller a layer around a companion is drawn, because the companion itself is. */
+    private static double share(Running r, Layer layer) {
+        if (r.performer == null) return 1;
+        return switch (layer.anchor()) {
+            case SELF, ORIGIN -> r.performer.grown();
+            default -> 1;
+        };
     }
 
     /** The place of a layer that counts from {@code at}, moved to the side, up and ahead as the layer says. */
@@ -1009,7 +1025,7 @@ final class VfxStage {
                 ? -base(r, layer).getPitch()
                 : 0;
         Matrix4f pose = Pose.of(layer, copy, t, age, r.size, pitch, layer.ease().at(t), shown.quarters[copy]);
-        return pose.scaleLocal((float) shown.share);
+        return pose.scaleLocal((float) (shown.share * share(r, layer)));
     }
 
     /** Flying layers keep turning for as long as the projectile lives, so that is not eased or capped. */
