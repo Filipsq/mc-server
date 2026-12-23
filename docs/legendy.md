@@ -75,7 +75,7 @@ Po walce przejdź przez świetlistą bramę. Po ośmiu sekundach cała drużyna 
 
 ## Koloseum
 
-Wybierz slot 9 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Kliknij stanowisko: Wylęgarnię, Zbrojownię, Pomocników, Gildię, Próby Mistrzów, Ranking, plac albo wejście. Po przeniesieniu patrzysz na stanowisko, a przy Pomocnikach od razu otwiera się kolekcja. Kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 7 otwiera menu Legend. Kompas przenosi tylko osobę, która go używa, działa poza walką i nie częściej niż co 2 sekundy.
+Wybierz slot 9 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Kliknij stanowisko: Wylęgarnię, Zbrojownię, Pomocników, Gildię, Próby Mistrzów, Ranking, plac albo wejście. Po przeniesieniu patrzysz na stanowisko, a przy Pomocnikach od razu otwiera się kolekcja. Kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 7 otwiera menu Legend, a slot 8 (szmaragd) sklep mcoin. Kompas przenosi tylko osobę, która go używa, działa poza walką i nie częściej niż co 2 sekundy.
 
 - Kuźnia pozwala wybrać jedną z ośmiu broni przed wyprawą.
 - Ewolucje i Targ duetu korzystają ze wspólnego menu kolekcji. Wymiana wymaga partnera.

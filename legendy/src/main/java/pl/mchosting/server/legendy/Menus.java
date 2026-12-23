@@ -29,10 +29,12 @@ final class Menus {
             Predicate<Member> rainbow,
             Consumer<Expedition> started) {}
 
-    /** Hotbar slot of the compass in the Colosseum (key 7). */
+    /** Hotbar slot of the compass in the Colosseum (key 9). */
     static final int COMPASS_SLOT = 8;
-    /** Hotbar slot of the Legends menu (key 9). */
+    /** Hotbar slot of the Legends menu (key 7). */
     static final int MENU_SLOT = 6;
+    /** Hotbar slot of the emerald that opens the mcoin shop in the Colosseum (key 8). */
+    static final int SHOP_SLOT = 7;
 
     private final Plugin plugin;
     private final Hooks hooks;
@@ -163,6 +165,20 @@ final class Menus {
                 .action("PPM", "otwórz kompas")
                 .model(player, "menu", "compass")
                 .build();
+    }
+
+    /** The emerald of the hotbar, the same as in the hub and the other games. */
+    static ItemStack shopItem() {
+        return LegendStyle.item(Material.EMERALD)
+                .name(LegendStyle.GOLD + "Sklep mcoin")
+                .line("Peleryny, aury, ozdoby i pety.")
+                .action("PPM", "otwórz sklep")
+                .build();
+    }
+
+    /** Opens the mcoin shop of the whole network, which another plugin draws. */
+    void shop(Member m) {
+        if (!m.player.performCommand("kosmetyki")) m.tell(LegendStyle.WARNING + "Sklep jest chwilowo niedostępny.");
     }
 
     // ------------------------------------------------------------------------------------- travel
