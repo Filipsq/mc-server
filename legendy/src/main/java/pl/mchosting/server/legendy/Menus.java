@@ -109,6 +109,16 @@ final class Menus {
         new ArmorScreen(this, m).open();
     }
 
+    /** The alchemist's shop. */
+    void alchemist(Member m) {
+        new AlchemistScreen(this, m).open();
+    }
+
+    /** The card of one of the alchemist's wares: its prices and the buttons to buy it. */
+    void ware(Member m, Ware ware) {
+        new WareScreen(this, m, ware).open();
+    }
+
     /** The anvil in the forge: upgrading the weapon in hand. */
     void forge(Member m) {
         new ForgeScreen(this, m).open();

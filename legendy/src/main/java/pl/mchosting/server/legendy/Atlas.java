@@ -67,9 +67,27 @@ final class Atlas {
         return new int[] {70000 - rare - epic - top, 30000, rare, epic, top};
     }
 
-    static int pick(int egg, int roll, boolean guaranteed) {
-        int[] odds = weights(egg);
-        for (int i = 0; i < 4; i++) if ((roll -= odds[i]) < 0) return guaranteed ? 4 : i;
+    /** Rolls of an egg: a hundred for each of {@link #weights}, so that luck also counts for the rarest result. */
+    static final int ROLLS = 100 * 100_000;
+
+    /**
+     * How many of the {@link #ROLLS} give each result. {@code luck} is added to the chances of the two rarest ones (.5 is
+     * half as much again) and taken from the commonest.
+     */
+    static int[] odds(int id, double luck) {
+        int[] odds = weights(id);
+        for (int i = 0; i < odds.length; i++) odds[i] *= ROLLS / 100_000;
+        for (int i = 3; i < odds.length; i++) {
+            int more = (int) Math.round(odds[i] * luck);
+            odds[i] += more;
+            odds[0] -= more;
+        }
+        return odds;
+    }
+
+    static int pick(int egg, int roll, double luck) {
+        int[] odds = odds(egg, luck);
+        for (int i = 0; i < 4; i++) if ((roll -= odds[i]) < 0) return i;
         return 4;
     }
 

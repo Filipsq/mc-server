@@ -3890,6 +3890,1446 @@
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_33_0_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䈐"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_33_0_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䈑"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_33_0_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䈒"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_33_0_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䈓"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_33_1_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䈔"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_33_1_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䈕"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_33_1_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䈖"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_33_1_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䈗"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_33_2_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䈘"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_33_2_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䈙"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_33_2_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䈚"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_33_2_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䈛"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_33_3_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䈜"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_33_3_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䈝"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_33_3_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䈞"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_33_3_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䈟"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_34_0_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䈠"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_34_0_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䈡"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_34_0_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䈢"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_34_0_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䈣"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_34_1_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䈤"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_34_1_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䈥"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_34_1_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䈦"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_34_1_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䈧"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_34_2_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䈨"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_34_2_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䈩"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_34_2_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䈪"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_34_2_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䈫"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_34_3_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䈬"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_34_3_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䈭"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_34_3_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䈮"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_34_3_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䈯"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_35_0_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䈰"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_35_0_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䈱"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_35_0_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䈲"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_35_0_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䈳"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_35_1_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䈴"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_35_1_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䈵"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_35_1_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䈶"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_35_1_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䈷"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_35_2_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䈸"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_35_2_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䈹"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_35_2_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䈺"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_35_2_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䈻"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_35_3_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䈼"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_35_3_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䈽"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_35_3_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䈾"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_35_3_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䈿"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_36_0_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䉀"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_36_0_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䉁"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_36_0_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䉂"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_36_0_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䉃"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_36_1_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䉄"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_36_1_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䉅"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_36_1_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䉆"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_36_1_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䉇"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_36_2_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䉈"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_36_2_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䉉"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_36_2_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䉊"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_36_2_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䉋"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_36_3_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䉌"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_36_3_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䉍"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_36_3_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䉎"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_36_3_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䉏"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_37_0_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䉐"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_37_0_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䉑"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_37_0_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䉒"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_37_0_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䉓"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_37_1_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䉔"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_37_1_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䉕"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_37_1_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䉖"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_37_1_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䉗"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_37_2_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䉘"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_37_2_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䉙"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_37_2_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䉚"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_37_2_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䉛"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_37_3_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䉜"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_37_3_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䉝"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_37_3_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䉞"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_37_3_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䉟"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_38_0_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䉠"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_38_0_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䉡"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_38_0_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䉢"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_38_0_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䉣"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_38_1_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䉤"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_38_1_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䉥"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_38_1_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䉦"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_38_1_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䉧"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_38_2_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䉨"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_38_2_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䉩"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_38_2_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䉪"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_38_2_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䉫"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_38_3_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䉬"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_38_3_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䉭"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_38_3_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䉮"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_38_3_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䉯"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_39_0_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䉰"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_39_0_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䉱"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_39_0_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䉲"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_39_0_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䉳"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_39_1_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䉴"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_39_1_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䉵"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_39_1_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䉶"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_39_1_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䉷"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_39_2_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䉸"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_39_2_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䉹"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_39_2_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䉺"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_39_2_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䉻"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_39_3_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䉼"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_39_3_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䉽"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_39_3_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䉾"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_39_3_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䉿"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_40_0_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䊀"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_40_0_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䊁"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_40_0_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䊂"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_40_0_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䊃"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_40_1_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䊄"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_40_1_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䊅"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_40_1_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䊆"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_40_1_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䊇"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_40_2_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䊈"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_40_2_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䊉"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_40_2_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䊊"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_40_2_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䊋"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_40_3_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䊌"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_40_3_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䊍"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_40_3_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䊎"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_40_3_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䊏"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_41_0_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䊐"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_41_0_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䊑"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_41_0_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䊒"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_41_0_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䊓"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_41_1_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䊔"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_41_1_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䊕"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_41_1_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䊖"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_41_1_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䊗"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_41_2_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䊘"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_41_2_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䊙"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_41_2_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䊚"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_41_2_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䊛"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_41_3_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䊜"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_41_3_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䊝"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_41_3_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䊞"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_41_3_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䊟"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_42_0_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䊠"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_42_0_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䊡"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_42_0_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䊢"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_42_0_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䊣"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_42_1_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䊤"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_42_1_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䊥"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_42_1_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䊦"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_42_1_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䊧"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_42_2_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䊨"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_42_2_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䊩"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_42_2_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䊪"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_42_2_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䊫"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_42_3_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䊬"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_42_3_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䊭"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_42_3_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䊮"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_42_3_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䊯"
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/legendy_gui/menu_small_0.png",
       "height": 6,
       "ascent": -45,
@@ -3985,6 +5425,15 @@
       "ascent": -103,
       "chars": [
         ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_small_11.png",
+      "height": 6,
+      "ascent": -76,
+      "chars": [
+        ""
       ]
     },
     {
@@ -4876,6 +6325,231 @@
       "ascent": -11,
       "chars": [
         ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_shop_coin0.png",
+      "height": 8,
+      "ascent": -48,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_shop_coin1.png",
+      "height": 8,
+      "ascent": -84,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_shop_coin2.png",
+      "height": 9,
+      "ascent": -99,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_shop_badge0.png",
+      "height": 9,
+      "ascent": -29,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_shop_badge1.png",
+      "height": 9,
+      "ascent": -65,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_shop_sold0.png",
+      "height": 10,
+      "ascent": -47,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_shop_max1.png",
+      "height": 10,
+      "ascent": -83,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_shop_sold2.png",
+      "height": 16,
+      "ascent": -95,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_step_done.png",
+      "height": 35,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_step_next.png",
+      "height": 35,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_buy_coin_on.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_buy_coin_on_p1.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        "蟈"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_buy_coin_ask.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_buy_coin_ask_p1.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        "蟌"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_buy_gem_on.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_buy_gem_ask.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_buy_wide_on.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_buy_wide_on_p1.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        "蟘"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_buy_wide_ask.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_buy_wide_ask_p1.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        "蟜"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_card_max.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_card_max_p1.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        "蟠"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_card_sold.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_card_sold_p1.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        "蟤"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_card_badge.png",
+      "height": 9,
+      "ascent": -47,
+      "chars": [
+        ""
       ]
     },
     {

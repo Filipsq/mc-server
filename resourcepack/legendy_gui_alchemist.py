@@ -35,18 +35,19 @@ class Ware:
 
 
 DAY = ("pierwsza", "druga", "trzecia", "czwarta", "piąta")
+PACKS = ("pierwsze", "drugie", "trzecie", "czwarte", "piąte")
 FOREVER = "działa zawsze, na stałe"
 WARES = [
     Ware("Mikstura siły", "Siła", RED, "sword", ("Twoja broń bije mocniej", "+20% przez 3 wyprawy"), DAY, "potion"),
     Ware("Mikstura mocy", "Moc", VIOLET, "paw", ("Pomocnicy biją mocniej", "+20% przez 3 wyprawy"), DAY, "potion"),
-    Ware("Mikstura szczęścia", "Szczęście", GREEN, "clover", ("Rzadkie postacie z jajek", "+50% szansy, 10 jajek"), DAY, "potion"),
-    Ware("Mikstura bogactwa", "Bogactwo", YELLOW, "gem", ("Kryształy za wygrane", "+50% przez 3 wyprawy"), DAY, "potion"),
+    Ware("Mikstura szczęścia", "Szczęście", GREEN, "clover", ("Więcej rzadkich postaci", "+50% szansy, 10 jajek"), DAY, "potion"),
+    Ware("Mikstura bogactwa", "Bogactwo", YELLOW, "gem", ("Więcej kryształów", "+50% przez 3 wyprawy"), DAY, "potion"),
     Ware("Talizman siły", "Siła", RED, "sword", ("Twoja broń bije mocniej", FOREVER), ("+5%", "+8%", "+11%", "+13%", "+15%"), "talisman"),
     Ware("Talizman mocy", "Moc", VIOLET, "paw", ("Pomocnicy biją mocniej", FOREVER), ("+5%", "+8%", "+11%", "+13%", "+15%"), "talisman"),
-    Ware("Talizman szczęścia", "Szczęście", GREEN, "clover", ("Rzadkie postacie i bronie", FOREVER), ("+10%", "+16%", "+22%", "+26%", "+30%"),
+    Ware("Talizman szczęścia", "Szczęście", GREEN, "clover", ("Więcej rzadkich postaci i broni", FOREVER), ("+10%", "+16%", "+22%", "+26%", "+30%"),
          "talisman"),
-    Ware("Talizman zbroi", "Zbroja", BLUE, "shield", ("Większe premie ze zbroi", FOREVER), ("+10%", "+18%", "+25%", "+30%", "+35%"), "talisman"),
-    Ware("10 jajek", "10 jajek", CYAN, "egg", ("Otwierasz bez wyprawy", "10 jajek, jakie wybierzesz"), DAY, "eggs"),
+    Ware("Talizman zbroi", "Zbroja", BLUE, "shield", ("Większe bonusy ze zbroi", FOREVER), ("+10%", "+18%", "+25%", "+30%", "+35%"), "talisman"),
+    Ware("10 jajek", "10 jajek", CYAN, "egg", ("Otwierasz bez kryształów", "10 jajek, jakie wybierzesz"), PACKS, "eggs"),
 ]
 TILES = [(9, 19), (11, 21), (13, 23), (15, 25), (27, 37), (29, 39), (31, 41), (33, 43), (46, 50)]     # AlchemistScreen.TILES
 WHILE, ALWAYS, HISTORY = (17, 26), (35, 44), (51, 52)
@@ -56,7 +57,7 @@ COIN_SLOTS, GEM_SLOTS, WIDE_SLOTS = (46, 49), (50, 52), (46, 52)
 
 def nest():
     """Three eggs side by side."""
-    eggs = [L.model(name, 205) for name in ("egg12", "egg0", "egg47")]
+    eggs = [L.model(name, 205) for name in ("egg20", "egg40", "egg18")]
     h = 300
     eggs = [e.resize((round(e.width * h * f / e.height), round(h * f)), Image.LANCZOS) for e, f in zip(eggs, (.8, 1, .8))]
     step = round(h * .5)
@@ -167,9 +168,163 @@ def _buy(image, box, kind, state):
     L.put(image, L.crystal() if kind == "gem" else L.coin(), (x0 + 8, mid), 11, 10.5)
 
 
+# ---- what Java lays over the windows ------------------------------------------------------------------
+
+
+def _cut(box, paint):
+    """What ``paint`` draws on an empty window, cut out along whole GUI pixels: a glyph that covers the same place."""
+    image = Image.new("RGBA", (L.s(G.W), L.s(G.H)), (0, 0, 0, 0))
+    paint(image)
+    image = image.crop(tuple(L.s(v) for v in box))
+    M._force_width(image)
+    return image
+
+
+def _badge(image, x0, y0, x1, y1):
+    L.panel(image, (x0, y0, x1, y1), "#1F8A55", "#125238", "#7CF0A0", 2.2)
+
+
+def _note(image, first, words, color):
+    """In place of the price of a tile."""
+    x0, _, x1, y1 = L.box_of(*first)
+    L.text(image, ((x0 + x1) / 2, y1 - 5.4), words, 5.4, color)
+
+
+def _step_done(image):
+    box = (STEPS_LEFT + .75, STEPS_TOP, STEPS_LEFT + STEP - .75, STEPS_TOP + STEP_HEIGHT)
+    L.panel(image, box, "#17583A", "#0E2F28", "#7CF0A0", 2.2)
+    d = ImageDraw.Draw(image)
+    # The label under it stays readable: the plate has a window over it.
+    d.rounded_rectangle([L.s(v) for v in (box[0] + 1, box[1] + 1, box[2] - 1, box[1] + 16.5)], radius=L.s(1.4), fill=(0, 0, 0, 0))
+    d.line([(L.s(STEPS_LEFT + a), L.s(STEPS_TOP + b)) for a, b in ((10.5, 24.5), (14.8, 29), (22, 19.5))], fill=G.rgb("#7CF0A0"),
+           width=L.s(2.4), joint="curve")
+
+
+def _step_next(image):
+    ImageDraw.Draw(image).rounded_rectangle([L.s(v) for v in (STEPS_LEFT + .5, STEPS_TOP - .25, STEPS_LEFT + STEP - .5, STEPS_TOP + STEP_HEIGHT + .25)],
+                                            radius=L.s(2.4), outline=G.rgb("#FFD36B"), width=L.s(1.4))
+
+
+def _strip(words, color, top, edge):
+    """Over the buttons of a card when there is nothing more to buy."""
+    def paint(image):
+        box = L.box_of(*WIDE_SLOTS)
+        L.panel(image, box, top, L.TILE_LOW, edge, 2.4, .75)
+        L.text(image, ((box[0] + box[2]) / 2, (box[1] + box[3]) / 2 + .3), words, 6, color)
+    return paint
+
+
+ROW5 = (107, 125)
+# name: (character, box in whole GUI pixels, painter). MenuArt has the characters and the widths of the boxes.
+PIECES = {
+    "shop_coin0": (0xE1E8, (0, 61, 7, 69), lambda image: L.put(image, L.coin(), (3.5, 65), 6.4, 6.4, shadow=False)),
+    "shop_coin1": (0xE1E9, (0, 97, 7, 105), lambda image: L.put(image, L.coin(), (3.5, 101), 6.4, 6.4, shadow=False)),
+    "shop_coin2": (0xE1EA, (0, 112, 9, 121), lambda image: L.put(image, L.coin(), (4.5, 116.5), 8, 8, shadow=False)),
+    "shop_badge0": (0xE1EB, (0, 42, 13, 51), lambda image: _badge(image, .5, 42.5, 12.5, 51)),
+    "shop_badge1": (0xE1EC, (0, 78, 13, 87), lambda image: _badge(image, .5, 78.5, 12.5, 87)),
+    "shop_sold0": (0xE1ED, (7, 60, 43, 70), lambda image: _note(image, TILES[0], "jutro", L.SOFT)),
+    "shop_max1": (0xE1EE, (7, 96, 43, 106), lambda image: _note(image, TILES[4], "MAX", "#7CF0A0")),
+    "shop_sold2": (0xE1EF, (81, 108, 113, 124), lambda image: L.text(image, (97, 116.3), "jutro", 5.6, L.SOFT)),
+    "step_done": (0xE1F0, (STEPS_LEFT, 72, STEPS_LEFT + STEP, 107), _step_done),
+    "step_next": (0xE1F1, (STEPS_LEFT, 72, STEPS_LEFT + STEP, 107), _step_next),
+    **{f"buy_{kind}_{state}": (0xE1F2 + 2 * i + j, (first, ROW5[0], last, ROW5[1]),
+                               lambda image, slots=slots, kind=kind, state=state: _buy(image, L.box_of(*slots), kind, state))
+       for i, (kind, slots, first, last) in enumerate((("coin", COIN_SLOTS, 25, 97), ("gem", GEM_SLOTS, 97, 151), ("wide", WIDE_SLOTS, 25, 151)))
+       for j, state in enumerate(("on", "ask"))},
+    "card_max": (0xE1F8, (25, ROW5[0], 151, ROW5[1]), _strip("Masz najwyższy poziom", "#C9FFD8", "#17583A", "#7CF0A0")),
+    "card_sold": (0xE1F9, (25, ROW5[0], 151, ROW5[1]), _strip("Na dziś to wszystko, wróć jutro", L.SOFT, "#28324C", "#4E5D80")),
+    "card_badge": (0xE1FA, (0, 60, 18, 69), lambda image: _badge(image, .5, 60.5, 17.5, 69)),
+}
+
+
+# ---- previews: numbers as Java writes them ------------------------------------------------------------
+
+
+GOLD, ICE, POOR = "#FFE38A", "#8DE9FF", "#FF6464"
+
+
+def _purse(image, mcoins=650, gems=12345):
+    M.draw_digits(image, str(mcoins), 165, 0, "#F6C453", "right")
+    M.draw_digits(image, str(gems), 165, 1, ICE, "right")
+    M.item(image, 45, G.nav_icon("back"))
+    M.item(image, 53, G.nav_icon("close"))
+
+
+def _shop_fill(image, prices=(20, 60, None, 20, 300, 100, 100, None), left=(0, 2, 7, 0, 1, 0, 0, 5), eggs=20):
+    for i, (price, amount) in enumerate(zip(prices, left)):
+        row, x0 = i // 4, 7 + i % 4 * 36
+        if amount:
+            M.overlay(image, f"shop_badge{row}", x0 + 22)
+            M.draw_small(image, str(amount), x0 + 29, 6 if row else 4, "#FFFFFF")
+        if price is None:
+            M.overlay(image, "shop_max1" if row else "shop_sold0", x0)
+            continue
+        width = 5 * len(str(price)) - 1
+        x = x0 + (36 - width - 8) // 2
+        M.draw_small(image, str(price), x, 7 if row else 5, GOLD, "left")
+        M.overlay(image, f"shop_coin{row}", x + width + 1)
+    M.draw_digits(image, str(eggs), 100, 6, GOLD, "right")
+    M.overlay(image, "shop_coin2", 102)
+    _purse(image)
+
+
+def _card_fill(ware, step, prices, gems=None, state="on", left=0, purse=650):
+    def fill(image):
+        for k in range(5):
+            x = STEPS_LEFT + STEP * k
+            if k < step:
+                M.overlay(image, "step_done", x)
+                continue
+            if k == step:
+                M.overlay(image, "step_next", x)
+            M.draw_small(image, str(prices[k]), x + 16, 11 if gems else 3, GOLD)
+            if gems:
+                M.draw_small(image, str(gems[k]), x + 16, 7, ICE)
+        if left:
+            M.overlay(image, "card_badge", 9)
+            M.draw_small(image, f"x{left}", 18, 5, "#FFFFFF")
+        if step == 5:
+            M.overlay(image, "card_max" if gems else "card_sold", 25)
+        elif gems:
+            coin = "off" if purse < prices[step] else state
+            if coin != "off":
+                M.overlay(image, f"buy_coin_{coin}", 25)
+            if coin == "ask":
+                M.draw_small(image, str(purse - prices[step]), 92, 10, "#FFFFFF", "right")
+            else:
+                M.draw_digits(image, str(prices[step]), 44, 6, POOR if coin == "off" else GOLD)
+            M.overlay(image, "buy_gem_on", 97)
+            M.draw_digits(image, str(gems[step]), 114, 6, "#BDF3FF")
+        else:
+            M.overlay(image, f"buy_wide_{state}", 25)
+            if state == "ask":
+                M.draw_small(image, str(purse - prices[step]), 146, 10, "#FFFFFF", "right")
+            else:
+                M.draw_digits(image, str(prices[step]), 74, 6, GOLD)
+        _purse(image, purse)
+    return fill
+
+
+DAILY, LEVELS, CRYSTALS = (20, 60, 180, 540, 1600), (100, 300, 900, 2000, 4000), (3000, 12000, 35000, 65000, 99000)
+SHOTS = [  # (window, name, fill)
+    (SHOP, "alchemist", _shop_fill),
+    (CARDS, "ware_strength", _card_fill(0, 0, DAILY)),
+    (CARDS, "ware_strength_ask", _card_fill(0, 1, DAILY, state="ask", left=5)),
+    (CARDS + 1, "ware_power_sold", _card_fill(1, 5, DAILY, left=15)),
+    (CARDS + 4, "ware_talisman", _card_fill(4, 1, LEVELS, CRYSTALS)),
+    (CARDS + 5, "ware_talisman_ask", _card_fill(5, 1, LEVELS, CRYSTALS, state="ask")),
+    (CARDS + 6, "ware_talisman_poor", _card_fill(6, 2, LEVELS, CRYSTALS)),
+    (CARDS + 7, "ware_talisman_max", _card_fill(7, 5, LEVELS, CRYSTALS)),
+    (CARDS + 8, "ware_eggs", _card_fill(8, 0, DAILY, left=10)),
+]
+
+
 def register(menu):
     global M
     M = menu
     menu.WINDOWS[SHOP] = window_shop
     for i, ware in enumerate(WARES):
         menu.WINDOWS[CARDS + i] = window_card(ware)
+    for name, (char, box, paint) in PIECES.items():
+        menu.OVERLAY[name] = char
+        menu.OVERLAYS[name] = (lambda box=box, paint=paint: _cut(box, paint), box[1])

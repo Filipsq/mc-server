@@ -32,7 +32,7 @@ final class HatcheryTravelScreen extends MenuScreen {
         Roster r = member.roster;
         int last = Hatchery.last(member);
         if (last >= 0) {
-            var info = HatcheryInfo.of(last, r.gems, r.unlocked);
+            var info = HatcheryInfo.of(last, r, member.satchel);
             var item = item(Material.TURTLE_EGG)
                     .name(GOLD + "Wróć do ostatniego jajka")
                     .line(TEXT + Atlas.egg(last));

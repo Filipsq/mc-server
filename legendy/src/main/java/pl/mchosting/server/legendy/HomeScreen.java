@@ -2,17 +2,20 @@ package pl.mchosting.server.legendy;
 
 import static pl.mchosting.server.legendy.LegendStyle.*;
 
+import java.util.Arrays;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.Material;
 import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.MenuArt.Align;
+import pl.mchosting.server.legendy.combat.ArmorPart;
+import pl.mchosting.server.legendy.combat.WeaponSpec;
 
-/** The main Legends menu: one painted tile per part of the game. */
+/** The main Legends menu: one painted tile per part of the game (Fiq 2026-12-23: his picture, version A). */
 final class HomeScreen extends MenuScreen {
-    static final int[] MAP = rect(9, 20), HELPERS = rect(12, 22), HATCHERY = rect(14, 24), ARMORY = rect(16, 26);
-    static final int[] TRIALS = rect(27, 38), GUILD = rect(30, 40), STATS = rect(32, 42), DUO = rect(34, 44);
-    static final int[] LOBBY = rect(45, 46), COMPASS = rect(48, 50);
+    static final int[] MAP = rect(9, 20), WEAPONS = rect(12, 22), ARMOR = rect(14, 24), ALCHEMIST = rect(16, 26);
+    static final int[] TRIALS = rect(27, 38), HELPERS = rect(30, 40), HATCHERY = rect(32, 42), GUILD = rect(34, 44);
+    static final int[] COMPASS = rect(46, 47), STATS = rect(48, 49), DUO = rect(50, 51);
     static final int HELP = 52;
     /** The header counters (gems, dungeons) sit over row 0, columns 6..8. */
     static final int[] COUNTERS = {6, 7, 8};
@@ -26,12 +29,7 @@ final class HomeScreen extends MenuScreen {
         int done = member.completedDungeons();
         var title = new MenuArt.Title(MenuArt.HOME)
                 .digits(String.valueOf(member.roster.gems), MenuArt.PILL_TOP, MenuArt.RIGHT, Align.RIGHT, "#F6C453")
-                .digits(
-                        done + "/50",
-                        MenuArt.PILL_BOTTOM,
-                        MenuArt.RIGHT,
-                        Align.RIGHT,
-                        done >= 50 ? "#F6C453" : "#64E99B");
+                .digits(done + "/50", MenuArt.PILL_BOTTOM, MenuArt.RIGHT, Align.RIGHT, "#F6C453");
         if (done < 50) title.overlay(MenuArt.LOCK, MenuArt.LOCK_WIDTH, 47);
         return title.build(player, "<dark_gray>✦ Legendy");
     }
@@ -83,15 +81,41 @@ final class HomeScreen extends MenuScreen {
                         .hidden(player)
                         .build(),
                 () -> menus.hatchery(member));
+        WeaponSpec weapon = member.weapon();
         area(
-                ARMORY,
+                WEAPONS,
                 item(Material.IRON_SWORD)
-                        .name(TURQUOISE + "Zbrojownia")
-                        .line("Broń i zbroja na wyprawę.")
-                        .action("LPM", "otwórz zbrojownię")
+                        .name(ERROR + "Broń")
+                        .line("20 broni z własnymi atakami i mocami.")
+                        .line(TEXT + "W ręce: " + SUCCESS + weapon.name() + TEXT + " • poziom "
+                                + member.loadout.state(weapon.id()).level())
+                        .action("LPM", "wybierz broń")
                         .hidden(player)
                         .build(),
                 () -> menus.armory(member));
+        long worn = Arrays.stream(ArmorPart.values())
+                .filter(part -> member.wardrobe.worn(part) != null)
+                .count();
+        area(
+                ARMOR,
+                item(Material.IRON_CHESTPLATE)
+                        .name(TURQUOISE + "Zbroja")
+                        .line("Sześć zestawów, każdy z innymi bonusami.")
+                        .line(TEXT + "Założone części: " + SUCCESS + worn + "/" + ArmorPart.values().length)
+                        .action("LPM", "otwórz okno zbroi")
+                        .hidden(player)
+                        .build(),
+                () -> menus.armor(member));
+        area(
+                ALCHEMIST,
+                item(Material.BREWING_STAND)
+                        .name(SUCCESS + "Alchemik")
+                        .line("Mikstury na chwilę, talizmany na stałe i jajka bez kryształów.")
+                        .line(TEXT + "Masz: " + GOLD + Alchemy.mcoins(Math.max(0, Shells.mcoins(member))))
+                        .action("LPM", "zobacz, co sprzedaje")
+                        .hidden(player)
+                        .build(),
+                () -> menus.alchemist(member));
         var trials = item(Material.NETHER_STAR)
                 .name(GOLD + "Próby Mistrzów")
                 .line("Koszmar, Boss Rush, Wieża i Rajd świata.");
@@ -142,13 +166,13 @@ final class HomeScreen extends MenuScreen {
                         .clickEvent(ClickEvent.suggestCommand("/legendy zapros ")));
             }
         });
-        area(
-                LOBBY,
-                item(Material.RED_BED)
-                        .name(ERROR + "Powrót do lobby")
-                        .line("Wyjdź z Legend. Postępy są zapisane.")
+        put(
+                BACK,
+                item(Material.OAK_DOOR)
+                        .name(GOLD + "Wyjdź do lobby")
+                        .line("Kończysz grę w Legendach. Postępy są zapisane.")
                         .action("LPM", "wróć do lobby")
-                        .hidden(player)
+                        .model(player, "common", "back")
                         .build(),
                 () -> menus.lobby(member));
         area(
