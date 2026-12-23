@@ -984,6 +984,8 @@ def gui():
 
     # Items that only show a tooltip (game tiles) and our own buttons.
     write_json({"model": {"type": "minecraft:empty"}}, "items", "gui", "blank.json")
+    import legendy_gui  # draws with Pillow, which --zip-only does not have
+
     icons = {
         "tab_polecane": gui_icon(icon_star((255, 214, 64, 255))),
         "tab_polecane_off": gui_icon(icon_star((150, 150, 160, 255))),
@@ -992,6 +994,8 @@ def gui():
         "tab_wszystkie": gui_icon(icon_grid((90, 200, 255, 255))),
         "tab_wszystkie_off": gui_icon(icon_grid((150, 150, 160, 255))),
         "close": gui_icon(icon_close),
+        # The open door: every button that goes back or leaves a game (a cross only closes the window).
+        "back": legendy_gui.nav_icon("back"),
     }
     for name, image in icons.items():
         save(image, "textures", "item", "gui", name + ".png")

@@ -46,6 +46,9 @@ final class HubItems {
             meta.lore(HubText.lore(List.of("Kliknij albo wpisz /wroc.")));
             meta.getPersistentDataContainer().set(key, PersistentDataType.STRING, HubItem.RETURN.name());
         });
+        if (HubPack.active(player.getServer())) {
+            ModeMenu.withModel(stack, "gui/back");
+        }
         player.getInventory().setItem(HubItem.RETURN.slot(), stack);
     }
 

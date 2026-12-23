@@ -192,6 +192,12 @@ osobny wątek (`guilds.tmp` + atomowa zamiana), najnowszy stan wygrywa; przy wy�
 - Cyfry na żywo to pogrubione cyfry z ciemną krawędzią: duże (`LINES`, 6 px na znak) i małe (`SMALL_LINES`, 5 px, U+E100).
 - Duże modele jednego slotu (`oversized_in_gui`): `legendy/big/egg<id>`, `legendy/big/bron/<id>`, `legendy/show/h<id>[_s2|_s4]`.
 - Opisy po najechaniu: `Tooltip` zawija linie do 220 px i usuwa podwójne puste linie; działa w każdym `LegendStyle.item`.
+- Strzałki są tylko od stron (Fiq 23.12: dwie strzałki w lewo były „nie intuicyjne”). „Wróć” to otwarte drzwi (`common/back`),
+  zawsze w lewym dolnym rogu. W Pomocnikach rząd 5 to: drzwi (45), poprzednia strona (46), MOJE, KATALOG, SYNERGIE,
+  następna strona (53). Na pierwszej i ostatniej stronie strzałka jest wygaszona (`previous_off`, `next_off`).
+- Imiona na belce tytułu pisze `MenuArt.Heading`: zwykłymi literami gry, a gdy się nie mieszczą, literami okien gildii (dwa
+  rozmiary). W oknie zamiany za długie imię kończy się „…” (całe jest po najechaniu). Poziom ulepszenia stoi w rogu
+  przycisku ulepszenia.
 
 ## Pętla gry przed i po (punkt 11 briefu, 20.12)
 
