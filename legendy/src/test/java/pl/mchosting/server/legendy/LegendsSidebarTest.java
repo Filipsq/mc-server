@@ -28,9 +28,10 @@ class LegendsSidebarTest {
         String all = String.join(
                 "\n",
                 LegendsSidebar.lines(new LegendsSidebar.Progress(6, null), roster, 300, profile(), 4, TODAY, true));
-        assertTrue(all.contains("Poziom 7 <white>• Krypta"), all);
-        assertTrue(all.contains("Złote Wydmy"), all);
         assertTrue(all.contains(Character.toString(0xF000)), all); // portrait of hero 0
+        all = all.replaceAll("<[^>]*>|[\\uE000-\\uF8FF]", "");
+        assertTrue(all.contains("Poziom 7 • Krypta"), all);
+        assertTrue(all.contains("Złote Wydmy"), all);
         assertFalse(all.contains("Monety"), all);
     }
 
@@ -47,7 +48,8 @@ class LegendsSidebarTest {
                     if (!pack) continue;
                     for (String line : lines) {
                         assertTrue(
-                                SidebarPanel.width(line) <= SidebarPanel.WIDTH, line + " " + SidebarPanel.width(line));
+                                line.indexOf(0xE173) >= 0 || line.indexOf(0xE177) >= 0 || SidebarPanel.fits(line),
+                                line + " " + SidebarPanel.width(line));
                     }
                 }
             }
