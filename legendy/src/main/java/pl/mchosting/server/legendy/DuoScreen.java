@@ -93,11 +93,15 @@ final class DuoScreen extends MenuScreen {
         page = Math.clamp(page, 0, pages() - 1);
     }
 
-    /** Everything on the window that can change by itself; the seconds of an invitation do not count. */
+    /** Everything on the window that can change by itself; the seconds of an invitation count in tens. */
     private String state() {
         Member partner = partner();
-        return tab + "|" + page + "|" + duos.waiting(player) + "|" + people.size() + "|" + online() + "|" + rows() + "|"
-                + (partner == null ? "" : partner.player.getName() + duos.areFriends(player, partner.player));
+        StringBuilder all = new StringBuilder(
+                tab + "|" + page + "|" + duos.waiting(player) + "|" + people.size() + "|" + online() + "|" + rows());
+        if (partner != null) all.append(partner.player.getName()).append(duos.areFriends(player, partner.player));
+        if (tab == Tab.INVITES)
+            for (Person person : rows()) all.append('|').append(duos.seconds(player.getUniqueId(), person.id()) / 10);
+        return all.toString();
     }
 
     /** Four times a second; the window looks at the lists again once a second. */
