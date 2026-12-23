@@ -1254,14 +1254,16 @@ final class Fray {
     /** On this many enemies at most the mark of a companion's blow is seen. */
     private static final int SHOWN = 5;
 
+    /** Everything weapons and companions can hit now. */
     private List<Foe> foes() {
-        List<Foe> foes = new ArrayList<>();
-        if (room.battle == null) foes.add(new Foe(null, null));
-        else if (room.pack != null)
-            for (Pack.Unit unit : room.pack.units)
-                if (room.pack.shows(unit)) foes.add(new Foe(unit, unit.model));
-                else if (room.target != null && room.target.isValid()) foes.add(new Foe(null, room.target));
-        return foes;
+        List<Foe> wave = room.pack == null
+                ? null
+                : room.pack.units.stream()
+                        .filter(room.pack::shows)
+                        .map(unit -> new Foe(unit, unit.model))
+                        .toList();
+        Foe boss = room.target != null && room.target.isValid() ? new Foe(null, room.target) : null;
+        return Targeting.targets(room.battle != null, wave, boss, new Foe(null, null));
     }
 
     private Foe foe(Entity entity) {
