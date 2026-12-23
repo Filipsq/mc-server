@@ -240,6 +240,20 @@ final class Colosseum {
     };
 
     /**
+     * The spot next to (x, z), counted from the middle of the square, that is {@code clear} blocks away from every keeper;
+     * null when that one is free already.
+     */
+    static double[] beside(double x, double z, double clear) {
+        for (Host host : HOSTS) {
+            double dx = x - host.x, dz = z - host.z, off = Math.hypot(dx, dz);
+            if (off >= clear) continue;
+            if (off < 1e-3) return new double[] {host.x, host.z + clear};
+            return new double[] {host.x + dx / off * clear, host.z + dz / off * clear};
+        }
+        return null;
+    }
+
+    /**
      * What each station is about, for {@link #station}: the host, or the training dummy for the training ground. Index
      * 4 is read by {@link Fray} as the dummy's position.
      */

@@ -15,7 +15,7 @@ import org.joml.Matrix4f;
  * tylko się ślizgają"). The ultimate companions have a full skeleton ({@link Bones}); for the others the generator cuts the moving parts of every companion's skeleton (Codex,
  * resourcepack/v2/skeleton.py: legs, arms with what they hold, wings, fins, tails, the head) out as models of their
  * own and writes their joints to {@code pomocnicy/chod.txt}; here they turn around those joints: legs and arms swing
- * while the companion walks, wings beat, tails sway, the head nods. The round little spirits hop and bodies without
+ * by the ground the companion covers, wings beat, tails sway, the head nods. The round little spirits hop and bodies without
  * legs sway while they glide. Pure math.
  *
  * <p>An item display draws its item turned half a circle around y, so a joint at model (x, y, z) sits at (-x, y, -z)
@@ -117,42 +117,88 @@ final class CompanionGait {
     }
 
     /**
-     * The body's transformation on step {@code step} (steps alternate while the companion moves): {@code base} is its
-     * usual one (size, or the puffed-up cast pose), {@code motion} 0 standing .. 1 walking.
+     * Where a companion is in its walk.
+     *
+     * @param strides whole strides its legs have made: they go by the ground it covers, so its feet do not slide
+     * @param beat beats of wings and tail, for those that move them all the time
+     * @param motion 0 standing .. 1 walking
+     * @param run how fast it goes, 0 to 1: the faster, the longer the strides
+     * @param lean how far it leans into a turn, in radians to its right
+     * @param glance degrees its head is turned to the right
      */
-    static Matrix4f body(Rig rig, Matrix4f base, int step, float motion) {
-        float beat = (step & 1) == 0 ? 1 : -1;
+    record Moment(double strides, double beat, float motion, float run, float lean, float glance) {
+        static final Moment REST = new Moment(0, 0, 0, 0, 0, 0);
+    }
+
+    /** How far the legs swing at a walk and how much further at a run (radians). */
+    private static float swing(float run) {
+        return SWING * (.75f + .75f * run);
+    }
+
+    /** How long its legs are in the game, in blocks; 0 for one without. {@code foot} is where its feet are. */
+    static float legs(Rig rig, float size, float foot) {
+        float hip = Float.MAX_VALUE;
+        for (int i = 0; i < rig.parts.length; i++) if (rig.parts[i] == Part.LEG) hip = Math.min(hip, rig.joints[i][1]);
+        return hip == Float.MAX_VALUE ? 0 : Math.max(.12f, hip * size - foot);
+    }
+
+    /** The ground it covers in one whole stride, in blocks. */
+    static double stride(Rig rig, float legs, float height, float run) {
         return switch (rig.kind) {
-            case WALK, FLY -> new Matrix4f(base);
-            case HOP ->
-                new Matrix4f()
-                        .translate(0, beat > 0 ? HOP * motion : 0, 0)
-                        .mul(base)
-                        .scale(1 - .08f * motion * beat, 1 + .12f * motion * beat, 1 - .08f * motion * beat);
-            case GLIDE -> new Matrix4f(base).rotateZ(SWAY * motion * beat).rotateX(-.1f * motion);
+            case WALK -> Math.max(.3, 4 * legs * Math.sin(swing(run)));
+            case HOP -> 1.8 * Math.max(.5, height);
+            case GLIDE, FLY -> 1.5 * Math.max(.8, height);
         };
+    }
+
+    /**
+     * The body: {@code base} is its usual transformation (size, or the puffed-up cast pose), {@code legs} and
+     * {@code foot} are those of {@link #legs}. It sinks as far as its spread legs get shorter, so its feet stay on the
+     * ground, and leans over them.
+     */
+    static Matrix4f body(Rig rig, Matrix4f base, Moment at, float legs, float foot) {
+        double turn = 2 * Math.PI * at.strides;
+        float up = 0, sway = 0, squash = 0;
+        switch (rig.kind) {
+            case WALK -> up = -legs * (1 - (float) Math.cos(swing(at.run) * at.motion * Math.abs(Math.sin(turn))));
+            case HOP -> {
+                up = HOP * at.motion * (float) Math.abs(Math.sin(turn));
+                squash = at.motion * (float) Math.cos(2 * turn);
+            }
+            case GLIDE -> sway = SWAY * at.motion * (float) Math.sin(turn);
+            case FLY -> {}
+        }
+        Matrix4f body = new Matrix4f().translate(0, up, 0);
+        if (at.lean != 0 || sway != 0 || at.motion > 0)
+            body.translate(0, foot, 0)
+                    .rotateZ(sway - at.lean)
+                    .rotateX(-(rig.kind == Kind.GLIDE ? .1f : .08f * at.run) * at.motion)
+                    .translate(0, -foot, 0);
+        body.mul(base);
+        return squash == 0 ? body : body.scale(1 + .08f * squash, 1 - .12f * squash, 1 + .08f * squash);
     }
 
     /**
      * Part {@code part}'s transformation: the body's, then the part turned around its joint. Legs and arms swing
      * with the walk, wings keep beating in the air. Ground rigs rest when stopped.
      */
-    static Matrix4f part(Rig rig, Matrix4f body, int part, int step, float motion) {
-        // A step is a frame of the game: a quarter of a second, half a stride.
-        if (rig.bones != null) return new Matrix4f(body).mul(rig.bones.pose(step * .25, step * .5, motion)[part]);
-        // Return to the neutral skeleton in a single interpolation. Only airborne rigs animate at rest.
-        if (motion == 0 && rig.kind != Kind.FLY) return new Matrix4f(body);
+    static Matrix4f part(Rig rig, Matrix4f body, int part, Moment at) {
+        float glance = rig.parts[part] == Part.HEAD ? at.glance : 0, motion = at.motion;
+        // Return to the neutral skeleton when it stands. Only airborne rigs animate at rest.
+        if (motion == 0 && glance == 0 && rig.kind != Kind.FLY) return new Matrix4f(body);
         float[] j = rig.joints[part];
-        float beat = (step & 1) == 0 ? 1 : -1;
+        float step = (float) Math.sin(2 * Math.PI * at.strides), beat = (float) Math.sin(2 * Math.PI * at.beat);
         int side = rig.sides[part];
         Matrix4f m = new Matrix4f(body).translate(-j[0], j[1], -j[2]);
         switch (rig.parts[part]) {
-            case LEG -> m.rotateX(SWING * motion * beat * side);
-            case ARM -> m.rotateX(ARM * motion * beat * side);
-            case WING -> m.rotateZ((rig.kind == Kind.FLY ? BEAT : FOLDED * (.4f + motion)) * beat * side);
-            case FIN -> m.rotateY(FIN * (.4f + .6f * motion) * beat * side);
-            case TAIL -> m.rotateY(TAIL * (.35f + .65f * motion) * beat * side);
-            case HEAD -> m.rotateX(NOD * motion * beat);
+            case LEG -> m.rotateX(swing(at.run) * motion * step * side);
+            case ARM -> m.rotateX(ARM * (1 + at.run) * motion * step * side);
+            case WING -> m.rotateZ(rig.kind == Kind.FLY ? BEAT * beat * side : FOLDED * 1.4f * motion * step * side);
+            case FIN -> m.rotateY(FIN * (rig.kind == Kind.FLY ? .4f + .6f * motion : motion) * beat * side);
+            case TAIL -> m.rotateY(TAIL * (rig.kind == Kind.FLY ? .35f + .65f * motion : motion) * beat * side);
+            case HEAD ->
+                m.rotateY((float) Math.toRadians(-glance))
+                        .rotateX(NOD * motion * (float) Math.sin(4 * Math.PI * at.strides));
             case BODY -> {}
         }
         return m.translate(j[0], -j[1], j[2]);

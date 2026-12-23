@@ -16,7 +16,7 @@ final class CompanionOrbitTest {
     @Test
     void inAFightTheyKeepToTheSidesAndTheBiggerTheFurther() {
         double fx = 0, fz = 1; // looking south: the right hand is west (-x)
-        var big = new CompanionOrbit.Room(1.6, 2.5, 0);
+        var big = new CompanionOrbit.Room(1.6, 2.5);
         for (long frame = 0; frame < 300; frame++)
             for (int i = 0; i < 3; i++) {
                 double[] o = CompanionOrbit.offset(i, false, frame, fx, fz, 1, CompanionOrbit.Room.USUAL, false);
@@ -43,10 +43,8 @@ final class CompanionOrbitTest {
     @Test
     void everyCompanionKeepsItsBodyOffItsOwner() {
         for (int id = 0; id < Roster.NAMES.length; id++) {
-            int[] stars = new int[Roster.NAMES.length];
-            java.util.Arrays.fill(stars, Roster.MAX_STARS);
             var size = CompanionScale.size(id, Roster.MAX_STARS, true);
-            var room = CompanionOrbit.room(java.util.List.of(id), stars, 0, true);
+            var room = CompanionOrbit.room(id, Roster.MAX_STARS, true);
             boolean flying = CompanionOrbit.flies(id);
             double[] o = CompanionOrbit.offset(0, flying, 0, 0, 1, 0, room, false);
             var body = new CompanionVeil.Body(
@@ -57,10 +55,10 @@ final class CompanionOrbitTest {
             assertFalse(CompanionVeil.near(body, true), Roster.NAMES[id] + " stays solid in its place");
             if (flying) continue;
             size = CompanionScale.size(id, Roster.MAX_STARS, false);
-            room = CompanionOrbit.room(java.util.List.of(id), stars, 0, false);
-            double[] row = CompanionOrbit.row(0, 1, 0, 1, 1, room);
+            room = CompanionOrbit.room(id, Roster.MAX_STARS, false);
+            double[] row = CompanionOrbit.triangle(new CompanionOrbit.Room[] {room}, false)[0];
             body = new CompanionVeil.Body(
-                    row[0], 0, row[1] - CompanionOrbit.FOLLOW, CompanionVeil.Body.radius(size.width(), size.length()));
+                    row[0], 0, row[1] + CompanionOrbit.FOLLOW, CompanionVeil.Body.radius(size.width(), size.length()));
             assertFalse(CompanionVeil.near(body, true), Roster.NAMES[id] + " stays solid behind its owner");
         }
     }
@@ -86,40 +84,39 @@ final class CompanionOrbitTest {
     }
 
     @Test
-    void inTheLobbyWalkersFollowInARowBehindTheOwner() {
-        double fx = 1, fz = 0;
-        for (int total = 1; total <= 4; total++) {
-            double last = Double.NaN;
-            for (int i = 0; i < total; i++) {
-                double[] o = CompanionOrbit.row(i, total, fx, fz, 1, CompanionOrbit.Room.USUAL);
-                assertTrue(o[0] <= 0 && o[0] > -2, "behind the owner: " + o[0]);
-                if (i > 0) assertTrue(o[1] - last > 2.4, "room between two companions");
-                last = o[1];
-            }
-        }
+    void inTheLobbyTwoGoBesideEachOtherAndTheBiggestOneLast() {
+        var usual = CompanionOrbit.Room.USUAL;
+        var big = new CompanionOrbit.Room(1.2, 1.5);
+        double[][] three = CompanionOrbit.triangle(new CompanionOrbit.Room[] {usual, big, usual}, false);
+        assertEquals(0, three[1][0]);
+        assertTrue(three[1][1] > three[0][1] + 1.4 && three[1][1] > three[2][1] + 1.4, "the biggest one last");
+        assertEquals(-three[0][0], three[2][0], 1e-9);
+        assertTrue(three[0][0] > 1.5);
+        double[][] two = CompanionOrbit.triangle(new CompanionOrbit.Room[] {usual, usual}, false);
+        assertTrue(two[0][0] > 1.5 && two[1][0] < -1.5 && two[0][1] == two[1][1]);
+        assertEquals(0, CompanionOrbit.triangle(new CompanionOrbit.Room[] {usual}, false)[0][0]);
+        assertEquals(0, CompanionOrbit.triangle(new CompanionOrbit.Room[0], true).length);
     }
 
     @Test
-    void bigCompanionsGetTheirRoomInTheRow() {
-        int[] stars = new int[Roster.NAMES.length];
-        java.util.Arrays.fill(stars, Roster.MAX_STARS);
-        assertEquals(
-                0, CompanionOrbit.room(java.util.List.of(0, 1), stars, 1, false).shift());
-        // A griffin with its wings between two ordinary ones, and one on each side of it.
-        for (var team : java.util.List.of(
-                java.util.List.of(0, Ultimate.HETMAN.id(), 1),
-                java.util.List.of(Ultimate.HETMAN.id(), Ultimate.TROJPYSK.id(), Ultimate.HETMAN.id(), 3))) {
-            double end = Double.NaN, start = 0;
-            for (int i = 0; i < team.size(); i++) {
-                var room = CompanionOrbit.room(team, stars, i, false);
-                double at = CompanionOrbit.row(i, team.size(), 1, 0, 1, room)[1];
-                double half = CompanionOrbit.ROW / 2 + room.wide();
-                if (i == 0) start = at - half;
-                else assertEquals(end, at - half, 1e-9, "no gap and no overlap");
-                end = at + half;
-            }
-            assertEquals(0, start + end, 1e-9, "the row stays in the middle");
-        }
+    void inTheLobbyNoneStandsInAnotherAndNoneIsLeftFarBehind() {
+        var wide = java.util.stream.IntStream.range(0, Roster.NAMES.length)
+                .filter(id -> !CompanionOrbit.flies(id))
+                .mapToObj(id -> CompanionOrbit.room(id, Roster.MAX_STARS, false))
+                .distinct()
+                .toList();
+        for (var one : wide)
+            for (var other : wide)
+                for (boolean file : new boolean[] {false, true}) {
+                    double[][] at = CompanionOrbit.triangle(new CompanionOrbit.Room[] {one, other, one}, file);
+                    for (int i = 0; i < 3; i++) {
+                        assertTrue(Math.hypot(at[i][0], at[i][1] + CompanionOrbit.FOLLOW) < (file ? 20 : 10));
+                        for (int k = 0; k < i; k++) {
+                            double apart = Math.hypot(at[i][0] - at[k][0], at[i][1] - at[k][1]);
+                            assertTrue(apart > 2 * CompanionWalk.radius(9) - 1.2, "apart " + apart + one + other);
+                        }
+                    }
+                }
     }
 
     @Test

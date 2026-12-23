@@ -351,7 +351,6 @@ final class CompanionAttack implements VfxStage.Performer {
         duration(5);
         model.teleport(to);
         if (walk != null) {
-            walk.sent = null;
             walk.resume(pose.seconds(), pose.strides(), pose.walking());
             for (ItemDisplay part : walk.legs) part.teleport(to);
         }
@@ -366,7 +365,6 @@ final class CompanionAttack implements VfxStage.Performer {
         model.teleport(at);
         transform(model, pose.body(age, stride).scaleLocal((float) grown));
         if (walk == null) return;
-        walk.sent = null;
         for (int i = 0; i < walk.legs.length; i++) {
             walk.legs[i].teleport(at);
             transform(walk.legs[i], pose.part(i).scaleLocal((float) grown));

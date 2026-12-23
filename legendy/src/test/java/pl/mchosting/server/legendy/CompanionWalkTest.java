@@ -10,6 +10,7 @@ final class CompanionWalkTest {
         final CompanionFollow follow = new CompanionFollow();
         final double[][] at = new double[3][];
         final float[] yaw = new float[3];
+        final double[] speed = new double[3];
         double x, z, travelled, nearest = 99, sideways, crossed = 99;
 
         Trio() {
@@ -18,9 +19,14 @@ final class CompanionWalkTest {
         }
 
         double[] goal(int i) {
-            double[] place =
-                    CompanionOrbit.row(i, 3, follow.headX(), follow.headZ(), follow.side(), CompanionOrbit.Room.USUAL);
-            return new double[] {follow.tailX() + place[0], follow.tailZ() + place[1]};
+            var rooms = new CompanionOrbit.Room[3];
+            java.util.Arrays.fill(rooms, CompanionOrbit.Room.USUAL);
+            double[] place = CompanionOrbit.triangle(rooms, false)[i];
+            double beside = place[0] * follow.side();
+            return new double[] {
+                follow.tailX() - follow.headZ() * beside - follow.headX() * place[1],
+                follow.tailZ() + follow.headX() * beside - follow.headZ() * place[1]
+            };
         }
 
         void walk(double dx, double dz, float camera, int frames) {
@@ -41,7 +47,10 @@ final class CompanionWalkTest {
                             follow.paceX(),
                             follow.paceZ(),
                             CompanionWalk.CLEAR,
-                            i % 2 == 0 ? 1 : -1);
+                            i % 2 == 0 ? 1 : -1,
+                            new CompanionBuild(45, .5, 0),
+                            speed[i]);
+                    speed[i] = step.moved();
                     double mx = step.x() - at[i][0], mz = step.z() - at[i][1];
                     if (step.moved() > .35)
                         sideways = Math.max(sideways, Math.abs(Facing.delta(step.yaw(), Facing.yaw(mx, mz))));
@@ -107,5 +116,38 @@ final class CompanionWalkTest {
         assertEquals(1, Math.hypot(way[0], way[1]), 1e-9);
         assertEquals(1.9, Math.abs(way[0] * 5), 1e-9);
         assertArrayEquals(new double[] {0, 1}, CompanionWalk.around(3, -5, 3, 5, 0, 0, 1.9, 1), 1e-9);
+    }
+
+    @Test
+    void aHeavyOneTakesItsTimeAndEverybodySoonGoesAsFastAsNeeded() {
+        var light = CompanionBuild.of(0, new pl.mchosting.server.legendy.act.Size(.8, 0, .6, .6));
+        var heavy = CompanionBuild.of(0, new pl.mchosting.server.legendy.act.Size(3.5, 0, 5, 7));
+        assertTrue(light.turn() > heavy.turn() && light.haste() > heavy.haste());
+        for (var build : java.util.List.of(light, heavy)) {
+            double z = 0, speed = 0;
+            for (int i = 0; i < 6; i++) {
+                var step = CompanionWalk.step(0, z, 0, 0, z + 4.9, 90, 90, 0, 0, 1.9, 1, build, speed);
+                assertTrue(step.moved() <= speed + build.haste() + 1e-9);
+                speed = step.moved();
+                z = step.z();
+            }
+            assertTrue(speed > 1.6, "faster than a player runs: " + speed);
+        }
+    }
+
+    @Test
+    void whoComesTooCloseIsMovedAsideAndNobodyElse() {
+        var others = java.util.List.of(new double[] {1, 0, .8}, new double[] {-5, 0, .8});
+        double[] push = CompanionWalk.apart(0, 0, .8, others);
+        assertTrue(push[0] < -.1 && push[0] >= -.35 && push[1] == 0);
+        assertNull(CompanionWalk.apart(-1.5, 0, .8, others));
+    }
+
+    @Test
+    void oneThatIsLeftBehindHurries() {
+        assertEquals(1, CompanionWalk.hurry(0));
+        assertEquals(1, CompanionWalk.hurry(5));
+        assertEquals(2, CompanionWalk.hurry(8), 1e-9);
+        assertEquals(3, CompanionWalk.hurry(30));
     }
 }
