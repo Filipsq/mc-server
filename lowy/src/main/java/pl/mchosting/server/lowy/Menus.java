@@ -73,6 +73,11 @@ final class Menus {
         return icon(Material.BARRIER, "<red>Zamknij", List.of());
     }
 
+    /** Back to the window this one was opened from. */
+    static ItemStack door(Player player, String name) {
+        return BookGlyphs.door(player.getServer(), icon(Material.OAK_DOOR, name, List.of()));
+    }
+
     /** A click on a floating crate on the square: right opens it there, left shows its rewards. */
     void crateStand(Player player, CrateStands.Stand stand, boolean preview) {
         game.hunter(player).ifPresent(hunter -> shop.standClick(player, hunter, stand, preview));
@@ -799,10 +804,7 @@ final class Menus {
             BookGlyphs.collectionIcon(player.getServer(), arrow, step < 0 ? "wstecz" : "dalej");
             menu.set(step < 0 ? 45 : 51, arrow, (clicked, click) -> page(clicked, hunter, destination));
         }
-        menu.set(
-                47,
-                icon(Material.BOOK, "<aqua>Wszystkie krainy", List.of()),
-                (clicked, click) -> book(clicked, hunter));
+        menu.set(47, door(player, "<aqua>Wróć do wszystkich krain"), (clicked, click) -> book(clicked, hunter));
         menu.set(
                 49,
                 icon(

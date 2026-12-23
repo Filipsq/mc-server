@@ -197,16 +197,17 @@ final class SmeczShop {
                         Material.EMERALD,
                         "<green><b>Twoje mcoiny: " + profile.get().mcoins(),
                         List.of()));
-        menu.set(
-                45,
-                icon(Material.ARROW, "<yellow>Wróć do sklepu mcoin", List.of()),
-                (p, c) -> p.performCommand("kosmetyki"));
+        menu.set(45, door("<yellow>Wróć do sklepu mcoin"), (p, c) -> p.performCommand("kosmetyki"));
         menu.set(53, icon(Material.BARRIER, "<red>Zamknij", List.of()), (p, c) -> p.closeInventory());
         menu.open(player);
     }
 
+    private ItemStack door(String name) {
+        return ShopWindow.door(server, icon(Material.OAK_DOOR, name, List.of()));
+    }
+
     private void back(Menu menu) {
-        menu.set(45, icon(Material.ARROW, "<yellow>Wróć do sklepu", List.of()), (p, c) -> open(p));
+        menu.set(45, door("<yellow>Wróć do sklepu"), (p, c) -> open(p));
         menu.set(53, icon(Material.BARRIER, "<red>Zamknij", List.of()), (p, c) -> p.closeInventory());
     }
 
@@ -375,7 +376,7 @@ final class SmeczShop {
                         service.wearCosmetic(p.getUniqueId(), Jersey.SLOT, Optional.empty());
                         wardrobe(p, design);
                     });
-        menu.set(45, icon(Material.ARROW, "<yellow>Wróć", List.of()), (p, c) -> outfits(p));
+        menu.set(45, door("<yellow>Wróć"), (p, c) -> outfits(p));
         menu.set(53, icon(Material.BARRIER, "<red>Zamknij", List.of()), (p, c) -> p.closeInventory());
         menu.open(player);
     }
