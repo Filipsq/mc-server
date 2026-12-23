@@ -40,7 +40,7 @@ CHALLENGES, EGG, HATCHERY, ARMORY = 13, 14, 15, 16
 BESTIARY, RECORDS, DAILY, GALLERY, TRADE, FORGE = 17, 18, 19, 20, 21, 22   # legendy_gui_stations.py
 ARMOR = 23                        # legendy_gui_armor.py
 HATCH_TRAVEL, HATCH_RESULT = 30, 31   # compass: where to go in the hatchery; result of a hatch
-# 32: the rainbow egg (legendy_gui_rainbow.py)
+# 32: the rainbow egg (legendy_gui_rainbow.py), 43..46: playing in two (legendy_gui_duo.py)
 
 # Live digit lines: y of the top of the 7 px digits, in GUI pixels from the window top (MenuArt.LINES).
 LINES = [9, 23, 41, 59, 77, 95, 113, 45, 63, 81, 99, 16, 6]
@@ -2036,11 +2036,13 @@ def build(gui):
     global G
     G = gui
     import legendy_gui_armor
+    import legendy_gui_duo
     import legendy_gui_rainbow
     import legendy_gui_stations
     legendy_gui_stations.register(sys.modules[__name__])
     legendy_gui_armor.register(sys.modules[__name__])
     legendy_gui_rainbow.register(sys.modules[__name__])
+    legendy_gui_duo.register(sys.modules[__name__])
     big_eggs()
     legendy_gui_stations.big_weapons()
     for index, painter in sorted(WINDOWS.items()):
@@ -2059,6 +2061,7 @@ def build(gui):
 def preview(folder):
     import legendy_gui as gui
     import legendy_gui_armor
+    import legendy_gui_duo
     import legendy_gui_rainbow
     import legendy_gui_stations
     global G
@@ -2066,6 +2069,7 @@ def preview(folder):
     legendy_gui_stations.register(sys.modules[__name__])
     legendy_gui_armor.register(sys.modules[__name__])
     legendy_gui_rainbow.register(sys.modules[__name__])
+    legendy_gui_duo.register(sys.modules[__name__])
     os.makedirs(folder, exist_ok=True)
     shots = [(index, painter.__name__[7:], painter, PREVIEW_FILL.get(index, [])) for index, painter in sorted(WINDOWS.items())]
     shots.append((CHALLENGES, "trials_locked", window_trials, [_trials_locked]))

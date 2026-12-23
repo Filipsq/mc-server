@@ -1247,7 +1247,7 @@ final class CompanionScreen implements Screen {
             return item(Material.GRAY_DYE)
                     .model(player, "team", "trade_off")
                     .name(MUTED + "Wymiana w duecie")
-                    .line("Zagraj z kimś w duecie (/legendy zapros NICK),")
+                    .line("Zagraj z kimś w duecie (menu Legend: Duet),")
                     .line("aby wymieniać zapasowe kopie pomocników.")
                     .build();
         Member other = partner();
