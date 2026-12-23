@@ -31,6 +31,10 @@ Co jest w środku (`assets/mchosting/`):
   uruchamia się go po każdej zmianie tych modeli.
 - `lowy_extras_gui.py`: okno sklepu z dodatkami (czcionka `mchosting:lowy_dodatki`). Podgląd:
   `python3 lowy_extras_gui.py preview plik.png`.
+- `lowy_klasy_gui.py` (portrety rysuje `lowy_klasy_art.py`): okno klas (czcionka `mchosting:lowy_klasy`, liczby muszą się
+  zgadzać z `ClassesWindow.java`). Podgląd: `python3 lowy_klasy_gui.py preview plik.png`.
+- `audio/lowy/paser_1..3.ogg`: szepty typka w kapturze (zdarzenia `lowy.paser.*`), głos z generatora ElevenLabs
+  (gotowy głos „Callum”, model eleven_v3).
 
 Opis: `docs/lowcy-ataki-broni.md`.
 

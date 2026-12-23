@@ -12,8 +12,10 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.ItemStack;
 
 /**
  * The shop of the {@link HunterClass}es, sold for mcoins by the seller in the hood. The left half of a card, with the
@@ -110,9 +112,18 @@ final class ClassesScreen {
                     },
                     rules,
                     (clicked, click) -> {});
-            back.ifPresentOrElse(
-                    way -> menu.set(WAY_OUT, Menus.door(player, "<gray>Wróć"), (clicked, click) -> way.accept(clicked)),
-                    () -> menu.set(WAY_OUT, Menus.close(), (clicked, click) -> clicked.closeInventory()));
+            if (back.isPresent()) {
+                menu.set(
+                        WAY_OUT,
+                        Menus.door(player, "<gray>Wróć"),
+                        (clicked, click) -> back.get().accept(clicked));
+            } else {
+                ItemStack cross = Menus.close();
+                if (painted) {
+                    cross.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "gui/close")));
+                }
+                menu.set(WAY_OUT, cross, (clicked, click) -> clicked.closeInventory());
+            }
             menu.open(player);
         }
 

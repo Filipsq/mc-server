@@ -33,7 +33,7 @@ final class DarkCorner {
 
     /** Where his whispers show: at the mouth of the alley, under his name, so that they are read from the lane too. */
     static Point whisper() {
-        return new Point(seller().x(), FLOOR_Y + 4.25, FRONT_Z + 1.2);
+        return new Point(seller().x(), FLOOR_Y + 4, FRONT_Z + 1.2);
     }
 
     static void build(Stalls.Setter setter) {
