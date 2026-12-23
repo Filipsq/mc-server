@@ -26,12 +26,13 @@ final class AlchemistMotion {
      * @param aside to his left, seen from above counter-clockwise
      * @param up away from the ground
      * @param over around the way he looks, his right side down
+     * @param reach how far the shoulder goes forward, in pixels of his model
      * @param ticks how long it takes to get there
      */
-    record Arm(float aside, float up, float over, int ticks) {}
+    record Arm(float aside, float up, float over, float reach, int ticks) {}
 
     /** The arm with the flask at rest and over the kettle. */
-    static final Arm HOLDS = new Arm(0, 0, 0, 12), POURS = new Arm(-26, -26, 105, 14);
+    static final Arm HOLDS = new Arm(0, 0, 0, 0, 12), POURS = new Arm(31, -24, 133, 2, 14);
 
     /** At the brew. */
     static final Look WORK = new Look(0, 16);
@@ -39,7 +40,7 @@ final class AlchemistMotion {
     /** Where the arm with the spoon is one frame from now: on its way round the kettle. */
     static Arm stir(int frame) {
         double turn = 2 * Math.PI * (frame + 1) / CIRCLE;
-        return new Arm((float) (WIDE * Math.sin(turn)), (float) (DEEP * Math.cos(turn)), 0, 5);
+        return new Arm((float) (WIDE * Math.sin(turn)), (float) (DEEP * Math.cos(turn)), 0, 0, 5);
     }
 
     /** What the arm with the flask begins in this frame, or null when it goes on with what it does. */

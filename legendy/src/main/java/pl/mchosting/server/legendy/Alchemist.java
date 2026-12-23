@@ -155,25 +155,35 @@ final class Alchemist {
         Look wanted = Armourer.look(feet, EYES, viewers, AlchemistMotion.WORK);
         if (Math.abs(wanted.aside() - look.aside()) < 2 && Math.abs(wanted.down() - look.down()) < 2) return;
         look = wanted;
-        move(Part.GLOWA, new Arm(0, 0, 0, 6));
+        move(Part.GLOWA, new Arm(0, 0, 0, 0, 6));
     }
 
     /** The brew bubbles; a potion runs into it, and when it takes the colour a puff goes up. */
     private static void bubble(Expedition room, int frame, boolean turns) {
-        Location brew = at(room, new Vector3f(Part.WYWAR.joint).setComponent(1, 11.4f * SCALE / 16));
-        var dust = new Particle.DustOptions(COLORS[AlchemistMotion.brew(frame)], turns ? 1.6f : .9f);
-        if (turns) room.world.spawnParticle(Particle.DUST, brew.clone().add(0, .4, 0), 26, .35, .35, .35, 0, dust);
+        Location brew = at(room, brew());
+        var dust = new Particle.DustOptions(COLORS[AlchemistMotion.brew(frame)], turns ? 1.2f : .9f);
+        if (turns) room.world.spawnParticle(Particle.DUST, brew.clone().add(0, .4, 0), 14, .4, .3, .4, 0, dust);
         else if (frame % 2 == 0) room.world.spawnParticle(Particle.DUST, brew, 2, .3, .08, .3, 0, dust);
         if (frame % 6 == 0) room.world.spawnParticle(Particle.WHITE_SMOKE, brew, 1, .2, .05, .2, .01);
         if (!AlchemistMotion.flows(frame)) return;
-        Vector3f mouth = turn(Part.KOLBA, AlchemistMotion.POURS, null).transform(new Vector3f(MOUTH));
-        Location from = at(room, mouth.add(Part.KOLBA.joint));
+        Location from = at(room, mouth());
         var drop = new Particle.DustOptions(COLORS[AlchemistMotion.held(frame)], .8f);
         for (double y = from.getY(); y > brew.getY(); y -= .22) {
             Location at = from.clone();
             at.setY(y);
             room.world.spawnParticle(Particle.DUST, at, 1, .02, .03, .02, 0, drop);
         }
+    }
+
+    /** The middle of the brew in the kettle, from his feet. */
+    static Vector3f brew() {
+        return new Vector3f(Part.WYWAR.joint).setComponent(1, 11.4f * SCALE / 16);
+    }
+
+    /** Where the potion leaves the flask when he pours, from his feet. */
+    static Vector3f mouth() {
+        Transformation flask = pose(Part.KOLBA, AlchemistMotion.POURS, AlchemistMotion.WORK);
+        return flask.getLeftRotation().transform(new Vector3f(MOUTH)).add(flask.getTranslation());
     }
 
     /** A place on the square, given from his feet with his turn. */
@@ -206,7 +216,7 @@ final class Alchemist {
     /** Where a part is when its arm is turned like this and he looks at {@code look}. */
     static Transformation pose(Part part, Arm arm, Look look) {
         Quaternionf turn = turn(part, arm, look);
-        Vector3f middle = new Vector3f(part.joint);
+        Vector3f middle = new Vector3f(part.joint).add(0, 0, arm.reach() * SCALE / 16);
         if (part == Part.GLOWA)
             middle.add(turn.transform(new Vector3f(0, NECK, 0))).sub(0, NECK, 0);
         return new Transformation(middle, turn, new Vector3f(SCALE), new Quaternionf());

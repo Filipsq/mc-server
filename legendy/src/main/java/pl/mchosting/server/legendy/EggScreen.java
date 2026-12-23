@@ -263,7 +263,7 @@ final class EggScreen extends MenuScreen {
             item.line(SUCCESS + "W tym za darmo: " + UltimateEgg.eggs(free) + MUTED + " • masz " + info.free());
         if (!info.unlocked()) item.line(ERROR + "🔒 " + info.requirement());
         else if (!can) item.line(WARNING + HatcheryInfo.missing(cost - member.roster.gems));
-        else item.action("LPM", "wykluj " + (count == 1 ? "jedno jajko" : count + " jajek"));
+        else item.action("LPM", "wykluj " + (count == 1 ? "jedno jajko" : UltimateEgg.eggs(count)));
         if (!player.hasResourcePack()) item.amount(count);
         area(slots, item.hidden(player).build(), () -> {
             member.egg = egg;
