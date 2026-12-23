@@ -24,6 +24,14 @@ final class BookGlyphs {
         return item;
     }
 
+    /** The open door of every button that goes back or leaves; a cross only closes a window. */
+    static ItemStack door(Server server, ItemStack item) {
+        if (packActive(server)) {
+            item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "gui/back")));
+        }
+        return item;
+    }
+
     static void island(Server server, ItemStack item, Zone zone, boolean unlocked, boolean milestone) {
         String suffix = unlocked ? "" : milestone ? "_cel" : "_blokada";
         collectionIcon(server, item, "krainy/" + zone.name().toLowerCase(Locale.ROOT) + suffix);

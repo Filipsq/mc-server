@@ -765,13 +765,14 @@ def team_row(image):
 
 
 def tabs(image, active):
-    """Row 5: back, MOJE, KATALOG, SYNERGIE, previous and next page."""
+    """Row 5: the door out of the window (45), then previous page, MOJE, KATALOG, SYNERGIE and next page (46-53)."""
     d = ImageDraw.Draw(image)
-    x0, y0 = slot_xy(45)
-    _rr(d, (4, y0 - 1, 172, y0 + 19), 3, fill=_c(G.BG_DEEP), outline=_c("#2C4766"), width=G.SCALE)
-    for slot in (45, 52, 53):
+    x0, y0 = slot_xy(46)
+    for box in ((4, y0 - 1, x0 - 0.5, y0 + 19), (x0 + 0.5, y0 - 1, 172, y0 + 19)):
+        _rr(d, box, 3, fill=_c(G.BG_DEEP), outline=_c("#2C4766"), width=G.SCALE)
+    for slot in (45, 46, 53):
         G.well(d, *slot_xy(slot), fill=G.PANEL, outline="#2C4766")
-    for n, (slot, label) in enumerate(((46, "MOJE"), (48, "KATALOG"), (50, "SYNERGIE"))):
+    for n, (slot, label) in enumerate(((47, "MOJE"), (49, "KATALOG"), (51, "SYNERGIE"))):
         x, y = slot_xy(slot)
         on = n == active
         _rr(d, (x + 1, y + 1, x + 35, y + 17), 3, fill=_c("#1E6B5E" if on else "#13293F"),
@@ -889,7 +890,7 @@ def window_swap():
     _rr(d, (4, y + 0.5, 172, y + 17.5), 3, fill=_c("#0E2236"), outline=_c("#22385A"), width=G.SCALE)
     G.text(d, (9, y + 9), "SIŁA DRUŻYNY", 5, G.GOLD, anchor="lm")
     arrow(d, 104, y + 9.5, G.MUTED, 6)
-    # Row 3: the two elements: icons (27, 32), counts (line 9, y 81) and arrows.
+    # Row 3: the two elements: icons (27, 32), counts (line 4, y 77) and arrows.
     x, y = slot_xy(27)
     _rr(d, (4, y + 0.5, 172, y + 17.5), 3, fill=_c("#0E2236"), outline=_c("#22385A"), width=G.SCALE)
     plain_wells(d, (27, 32), fill="#13293F", outline="#2C4766")
@@ -1172,7 +1173,7 @@ def preview(folder):
         sc.item(5, ic("trade"))
 
     def tabs(sc):
-        for slot, name in ((45, "back"), (52, "previous"), (53, "next")):
+        for slot, name in ((45, "back"), (46, "previous"), (53, "next")):
             sc.item(slot, ic(name))
 
     # MOJE
@@ -1239,10 +1240,10 @@ def preview(folder):
     menu.draw_digits(sc.image, "-90", 168, 3, "#FF6464", "right")
     sc.item(27, ic("el_fire"))
     sc.item(32, ic("el_ice"))
-    menu.draw_digits(sc.image, "3", 30, 9, "#F1F5FF")
-    menu.draw_digits(sc.image, "2", 60, 9, "#FF6464")
-    menu.draw_digits(sc.image, "0", 120, 9, "#F1F5FF")
-    menu.draw_digits(sc.image, "1", 148, 9, "#64E99B")
+    menu.draw_digits(sc.image, "3", 30, 4, "#F1F5FF")
+    menu.draw_digits(sc.image, "2", 60, 4, "#FF6464")
+    menu.draw_digits(sc.image, "0", 120, 4, "#F1F5FF")
+    menu.draw_digits(sc.image, "1", 148, 4, "#64E99B")
     sc.save(os.path.join(folder, "nowe_zamiana.png"))
 
     # DOBIERZ DRUŻYNĘ

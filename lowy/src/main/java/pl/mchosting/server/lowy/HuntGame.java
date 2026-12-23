@@ -1045,7 +1045,10 @@ final class HuntGame {
                         "<aqua>Księga okazów <gray>(kliknij)",
                         List.of("<gray>Złapane gatunki każdej krainy", "<gray>i nagrody za pełne strony."),
                         ITEM_BOOK));
-        inventory.setItem(LEAVE_SLOT, tagged(Material.RED_BED, "<red>Wróć do huba", List.of(), ITEM_LEAVE));
+        inventory.setItem(
+                LEAVE_SLOT,
+                BookGlyphs.door(
+                        player.getServer(), tagged(Material.OAK_DOOR, "<red>Wróć do huba", List.of(), ITEM_LEAVE)));
         inventory.setItem(ARROW_SLOT, ItemStack.of(Material.ARROW, ARROWS));
         inventory.setHeldItemSlot(WEAPON_SLOT);
     }

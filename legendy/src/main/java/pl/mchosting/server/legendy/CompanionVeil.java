@@ -7,10 +7,10 @@ package pl.mchosting.server.legendy;
  */
 final class CompanionVeil {
     /** The gap between a player and the companion's body, in blocks, under which it lets the player see through it. */
-    static final double NEAR = 1.5, STAY = 1.8;
+    static final double NEAR = 1.2, STAY = 1.5;
 
-    /** Once see-through it stays so for a second at least, in 5-tick frames. */
-    static final int HOLD = 4;
+    /** Once see-through it stays so for half a second at least, in 5-tick frames: it is solid again as soon as it can be. */
+    static final int HOLD = 2;
 
     /** How far from the line of sight its body may be and still be in the way, in blocks. */
     private static final double SIGHT = .1, SIGHT_STAY = .6;
@@ -40,7 +40,7 @@ final class CompanionVeil {
     static boolean before(Body body, double lookX, double lookZ, boolean was) {
         double look = Math.hypot(lookX, lookZ), far = Math.hypot(body.x, body.z);
         if (look < 1e-6 || far <= body.radius) return true;
-        return (body.x * lookX + body.z * lookZ) / (look * far) > (was ? .1 : .4);
+        return (body.x * lookX + body.z * lookZ) / (look * far) > (was ? .3 : .5);
     }
 
     /**

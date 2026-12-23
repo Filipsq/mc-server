@@ -254,10 +254,13 @@ final class SmeczGame {
             });
         }
         if (current.isPresent()) {
-            menu.set(22, icon(Material.BARRIER, "<red><b>Wyjdź z kolejki", List.of()), (clicked, click) -> {
-                clicked.closeInventory();
-                leaveQueue(clicked);
-            });
+            menu.set(
+                    22,
+                    ShopWindow.door(player.getServer(), icon(Material.OAK_DOOR, "<red><b>Wyjdź z kolejki", List.of())),
+                    (clicked, click) -> {
+                        clicked.closeInventory();
+                        leaveQueue(clicked);
+                    });
         }
         menu.open(player);
     }
