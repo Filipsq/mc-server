@@ -318,14 +318,29 @@ def _badge(fill, outline):
 
 
 def nav_icon(kind):
-    """Common navigation icons (32x32): back, home, close, previous, next."""
+    """Common navigation icons (32x32): back, home, close, previous, next and the pale arrows of a first or last page."""
     if kind == "close":
         image, d = _badge("#5A1E28", ERROR)
         d.line((10, 9, 21, 20), fill=rgb(TEXT), width=4)
         d.line((21, 9, 10, 20), fill=rgb(TEXT), width=4)
         return image
-    image, d = _badge(PANEL, GOLD if kind in ("back", "home") else TURQUOISE)
-    color = rgb(GOLD if kind in ("back", "home") else TEXT)
+    if kind.endswith("_off"):
+        image, d = _badge(BG_DEEP, "#2C4766")
+        color = rgb("#3F5878")
+    else:
+        image, d = _badge(PANEL, GOLD if kind in ("back", "home") else TURQUOISE)
+        color = rgb(GOLD if kind == "home" else TEXT)
+    if kind == "back":
+        # An open door, not an arrow: only pages have arrows (Fiq 2026-12-23: two arrows to the left were confusing).
+        d.rectangle((9, 4, 23, 23), fill=rgb(GOLD))
+        d.rectangle((11, 6, 21, 23), fill=rgb("#0A1020"))
+        d.polygon([(11, 6), (17, 8), (17, 25), (11, 23)], fill=rgb("#C98A3A"))
+        d.line((11, 6, 17, 8), fill=rgb("#F3C27A"))
+        d.line((17, 8, 17, 25), fill=rgb("#8A5A22"))
+        d.rectangle((15, 15, 15, 17), fill=rgb(TEXT))
+        d.line((6, 24, 10, 24), fill=rgb(GOLD))
+        d.line((18, 24, 25, 24), fill=rgb(GOLD))
+        return image
     if kind == "home":
         pts = []
         import math
@@ -335,7 +350,7 @@ def nav_icon(kind):
             pts.append((16 + r * math.cos(a), 15 + r * math.sin(a)))
         d.polygon(pts, fill=color)
         return image
-    left = kind in ("back", "previous")
+    left = kind.startswith("previous")
     tip, tail = (8, 23) if left else (23, 8)
     d.polygon([(tip, 15), ((tip + tail) / 2, 8), ((tip + tail) / 2, 22)], fill=color)
     d.rectangle((min(tail, (tip + tail) / 2), 12, max(tail, (tip + tail) / 2), 18), fill=color)
@@ -346,7 +361,7 @@ def common():
     for state in STATE_COLORS:
         icon("common", "frame_" + state, frame(state))
     icon("common", "blank", Image.new("RGBA", (16, 16), (0, 0, 0, 0)))
-    for kind in ("back", "home", "close", "previous", "next"):
+    for kind in ("back", "home", "close", "previous", "next", "previous_off", "next_off"):
         icon("common", kind, nav_icon(kind))
 
 

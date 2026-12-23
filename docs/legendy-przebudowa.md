@@ -203,6 +203,12 @@ osobny wątek (`guilds.tmp` + atomowa zamiana), najnowszy stan wygrywa; przy wy�
   `Wardrobe.hide`, rzeczy ze sklepu `Wardrobe.strip`; oba wybory są w zapisie zbroi. Rzeczy ze sklepu rysuje plugin
   kosmetyków, więc `ArmorLook` prosi go o to przez `Outfits.hideBought` z `core-api`, tylko na czas gry w Legendach. Gdy gracz
   założy w sklepie coś innego, plugin kosmetyków pokazuje wszystko znowu (`Suits.boughtHidden`), a Legendy zapisują to u siebie.
+- Strzałki są tylko od stron (Fiq 23.12: dwie strzałki w lewo były „nie intuicyjne”). „Wróć” to otwarte drzwi (`common/back`),
+  zawsze w lewym dolnym rogu. W Pomocnikach rząd 5 to: drzwi (45), poprzednia strona (46), MOJE, KATALOG, SYNERGIE,
+  następna strona (53). Na pierwszej i ostatniej stronie strzałka jest wygaszona (`previous_off`, `next_off`).
+- Imiona na belce tytułu pisze `MenuArt.Heading`: zwykłymi literami gry, a gdy się nie mieszczą, literami okien gildii (dwa
+  rozmiary). W oknie zamiany za długie imię kończy się „…” (całe jest po najechaniu). Poziom ulepszenia stoi w rogu
+  przycisku ulepszenia.
 
 ## Pętla gry przed i po (punkt 11 briefu, 20.12)
 
