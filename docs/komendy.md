@@ -17,6 +17,7 @@ Lista komend i uprawnień dostępnych obecnie w pluginach sieci.
 | `/hubadmin brama <gra> rog1` | `mchosting.hub.admin` (gracz) | Zapisuje pierwszy róg bramy minigry (`spleef`, `tntrun`, `parkour`, `duels`). | `MchostingHub` |
 | `/hubadmin brama <gra> rog2` | `mchosting.hub.admin` (gracz) | Zapisuje drugi róg bramy i włącza dołączanie do kolejki po wejściu w bramę. | `MchostingHub` |
 | `/hubadmin punkty` | `mchosting.hub.admin` (gracz lub konsola) | Wypisuje wszystkie punkty w dolinie i ich zapisane współrzędne. | `MchostingHub` |
+| `/graj` | każdy gracz | Otwiera menu gier (to samo co kompas). | `MchostingHub` |
 | `/graj <gra>` | każdy gracz | Dołącza do kolejki minigry (`spleef`, `tntrun`, `duels`) lub otwiera menu parkouru (`parkour`). | `MchostingMinigry` |
 | `/graj duels <zestaw>` | każdy gracz | Dołącza do zwykłej kolejki Duels z wybranym zestawem (`miecz`, `luk`, `mace`, `netheryt`, `uhc`). | `MchostingMinigry` |
 | `/graj duels <zestaw> ranking` | każdy gracz | Dołącza do rankingowej kolejki Duels z wybranym zestawem. | `MchostingMinigry` |
