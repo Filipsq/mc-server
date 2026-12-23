@@ -123,10 +123,10 @@ final class CompanionAttack implements VfxStage.Performer {
 
     /**
      * One tick on; false when the companion is back with its player. When the last enemy falls meanwhile, often to this
-     * very attack, it still ends as it should: its other blows hurt nobody.
+     * very attack, it still ends as it should: its other blows hurt nobody. Whether the model is valid does not matter:
+     * right after the way to another room it is not, for as long as the server still loads the place it stands in.
      */
     boolean tick() {
-        if (!model.isValid()) return false;
         if (owner.fallen != null
                 || !owner.player.isOnline()
                 || !room.party.contains(owner)

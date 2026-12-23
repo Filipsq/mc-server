@@ -259,6 +259,17 @@ final class Expedition {
         attacks.values().removeIf(attack -> !attack.tick());
     }
 
+    /**
+     * Whether a companion can begin an attack: it is not at one already, and it stands with its player. Right after the
+     * party has come to another room it may still be in the last one, and then it follows at once.
+     */
+    private boolean free(Member owner, ItemDisplay model) {
+        if (attacks.containsKey(model)) return false;
+        Location at = owner.player.getLocation();
+        if (model.getLocation().distanceSquared(at) > 16 * 16) escort();
+        return model.getLocation().distanceSquared(at) <= 16 * 16;
+    }
+
     private void startAttack(Member owner, ItemDisplay model, int hero, int damage) {
         casting.remove(model);
         attacks.put(model, new CompanionAttack(this, owner, model, walks.get(model), hero, damage));
@@ -896,7 +907,7 @@ final class Expedition {
         if (slot >= 1 && slot <= heroes(m).size()) {
             int hero = heroes(m).get(slot - 1);
             ItemDisplay model = companion(m, slot - 1);
-            if (attacks.containsKey(model)) return;
+            if (!free(m, model)) return;
             m.previewReady = frame + 8;
             startAttack(m, model, hero, 0);
             m.player.sendActionBar(text("<aqua>Próba • " + Technique.of(hero).name() + " • " + Roster.SKILLS[hero]));
@@ -1293,7 +1304,7 @@ final class Expedition {
         slot--;
         if (slot >= heroes(m).size() || frame < m.ready[slot]) return;
         ItemDisplay model = companion(m, slot);
-        if (attacks.containsKey(model)) return;
+        if (!free(m, model)) return;
         int hero = m.roster.team.get(slot);
         int id = hero % Roster.GROUP;
         if (id == 11) for (Member ally : party) for (int i = 0; i < ally.ready.length; i++) ally.ready[i] -= 12;
