@@ -175,6 +175,17 @@ osobny wątek (`guilds.tmp` + atomowa zamiana), najnowszy stan wygrywa; przy wy�
 - `TeamPlanner` (czysta klasa, testy): siła + premie trio/par, ziarna + zamiany lokalne; liczony asynchronicznie, wynik wraca do głównego wątku.
 - Kompas: LPM na stanowisku otwiera menu na miejscu, PPM teleportuje.
 
+## Czytelność okien (23.12, „przejrzeć menusy w Legendach”)
+
+- Podgląd pomocnika: LPM na postaci albo przycisk ⏸ (slot 26) zatrzymuje obracanie, PPM albo ⟳ (slot 23) obraca o krok.
+  Wybór zapisuje się na stałe obok rosteru (`Plaza`, klucz `portrait_still`), ustawienie obrotu pamięta `View.turn`.
+- Stanowiska i Kowadło mają własne okna (`legendy_gui_stations.py`, indeksy menu 17–22) zamiast wspólnej pustej tablicy.
+- Zasada przycisków: tło namalowane jest szare, a zielona nakładka (`HATCH_*`, `AGAIN`, `FORGE_ON`, `DAILY_CLAIM`) pojawia
+  się tylko wtedy, gdy kliknięcie naprawdę zadziała. Cena stoi na przycisku, czerwona, gdy brakuje kryształów.
+- Cyfry na żywo to pogrubione cyfry z ciemną krawędzią: duże (`LINES`, 6 px na znak) i małe (`SMALL_LINES`, 5 px, U+E100).
+- Duże modele jednego slotu (`oversized_in_gui`): `legendy/big/egg<id>`, `legendy/big/bron/<id>`, `legendy/show/h<id>[_s2|_s4]`.
+- Opisy po najechaniu: `Tooltip` zawija linie do 220 px i usuwa podwójne puste linie; działa w każdym `LegendStyle.item`.
+
 ## Pętla gry przed i po (punkt 11 briefu, 20.12)
 
 Pętla: koniec lochu → jajka → założenie nowego pomocnika → ulepszenie broni → następny loch. Odległości w linii prostej (prawdziwa droga jest dłuższa), z `Colosseum`.
@@ -256,3 +267,26 @@ Czterej strażnicy na rogach Koloseum mają szkielety jak bossowie: `resourcepac
   najbliższego gracza.
 - Poza gestem ruch idzie co 8 tików, w geście co 4. Razem 96 części zamiast 27.
 - Generowanie tylko ich: `python3 -c "import legendy_guardians as g; g.build()"` w `resourcepack/`.
+
+## Areny, wyjścia przeciwników i eksploracja (22.12)
+
+Każda sala lochu jest teraz kawałkiem krainy pod gołym niebem: ubita ziemia do walki, dookoła skarpa z roślinnością,
+w tle znak krainy (wielki dąb, piramida, wulkan, brama torii...), a w skarpie jaskinie.
+
+- `Wilds` liczy kształt sali: `HALL` (walka, 4 jaskinie), `ARENA` (boss, jedna jaskinia), `ROUND` (próby, dwie zamknięte jaskinie).
+  Czysta logika, te same liczby czyta generator świata, przeciwnicy i znaleziska.
+- `WildTheme` to lista bloków krainy, `WildBuilder` układa teren, `WildFlora` drzewa, kryształy i znaki krain.
+  Światło na arenie dają niewidoczne bloki `light`, porę dnia ustawia `Wilds.time` (tylko graczom w lochu).
+- **Po każdej zmianie układu bloków przesuń `Vault.ORIGIN` i `Route.ORIGIN`.** Świat na serwerze już ma wygenerowane
+  stare kawałki i sam się nie przebuduje.
+- `Entrance` to wyjścia przeciwników: spod ziemi (`BURROW`), z jaskini (`CAVE`), skok ze skarpy (`LEAP`); `HABITS` mówi, co
+  kraina lubi najbardziej. `Breach` pokazuje drżenie, grudy i kurz z bloku, na którym przeciwnik stoi (piasek, śnieg, ziemia).
+  Dopóki przeciwnik wychodzi, nie da się go trafić (`Pack.shows`) i sam nie bije.
+- `Finds` losuje znaleziska po walce: skrytka, źródełko, ołtarz, legowisko (2 po zwykłej sali, 3 po elicie, 1 w pozostałych).
+  Skrytka jest zawsze. Skrytka = pół nagrody za salę, legowisko = cała, komplet znalezisk = jeszcze ćwierć.
+- `Portal` składa się z bloków krainy, kolor wiru mówi, co jest dalej. Głębię robi `Vortex`: osiem pierścieni wisi jeden za
+  drugim, każdy mniejszy i ciemniejszy, i wszystkie płyną do światła na końcu. Obrazki rysuje
+  `resourcepack/legendy_portal.py` (stałe `SHRINK` i `WIND` muszą być takie same jak w `Vortex`). Zmiana wymaga wgrania paczki.
+- `MapBoard` to pergamin nad portalami.
+- Mapa z wyborem drogi (`Delve`) jest we wszystkich 50 lochach. Próby dalej mają 10 sal pod rząd, w nowym wyglądzie.
+- `Solid` ustawia obracające się bloki tak, żeby gra nie przekręcała ich między klatkami.

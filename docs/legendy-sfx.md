@@ -77,6 +77,45 @@ bez wybrzmienia i z żywiołem co drugie, żeby długa umiejętność nie zamien
 Przy często powtarzanych dźwiękach klient losuje jeden z 2–3 plików, a serwer dodatkowo zmienia wysokość o
 ±3–6% i głośność o ±8%.
 
+### Ataki z własnymi nagraniami
+
+**Wszystkie 20 broni** (prośba Fiqa z 22.12.2026) nie gra już dźwięków rodziny i żywiołu, tylko własne: każdy atak ma
+swój wpis w `walka/dzwieki.yml`, a `bronie.yml` wskazuje go kluczem `sfx`. Warstwy opisane wyżej zostały dla broni,
+której atak nie ma wpisu. Przykłady: młot kruszy kamień, sztylety szepczą, łuk gra nuty melodii, zegar tyka i staje.
+
+| Takt (`beat`) | Kiedy gra | Przykład |
+|---|---|---|
+| `prepare` | start ataku, w miejscu, w którym gracz wtedy stał | młot szura po kamieniu, napinana cięciwa |
+| `move` | broń rusza | |
+| `contact` | cios spada, także w pustą ziemię | uderzenie młota kruszy skałę; `hit` wybiera, przy którym trafieniu |
+| `hit` | **tylko** gdy wróg został trafiony | kość i metal, ostrze w ciele |
+| `burst` | pocisk wybuchł | głaz się rozpada, wybuch rakiety |
+| `turn` | pocisk odbił się od ściany albo zawraca | „ping” bełtu |
+| `back` | rzucona broń wraca do dłoni (4 ticki przed chwytem) | plusk trójzębu, kosa |
+| `stuck`, `spent` | pocisk skończył w ścianie albo w powietrzu | grot w kamieniu, gasnące światło |
+| `leap` | atak przeskoczył na kolejnego wroga | przeskoki prądu, każdy wyżej |
+
+- `start` ujemny przy `contact` (razem z `hit: 0`) = świst zaczyna się wcześniej i jest najgłośniejszy dokładnie przy
+  ciosie.
+- Pudło: młot dalej rozbija ziemię, ale dźwięku trafienia nie ma (test `SfxBookTest`).
+- Każdy plik `resourcepack/audio/legendy/atak/*.ogg` (470 plików, 278 zdarzeń `legendy.atak.<broń>.<nazwa>`, po 11–17 na
+  broń) jest zmiksowany z ujęć z generatora ElevenLabs (surowe w `resourcepack/audio/ataki_zrodla/`), nagrań
+  wzorcowych Fiqa (cięcia mieczem, uderzenia, ogień) i syntezy (ostry początek, niskie „łup”, nuty i akordy).
+- Młot i Miecz Feniksa są opisane w `legendy_attack_sfx.py`, każda następna broń w swoim `legendy_attack_sfx_<broń>.py`.
+  Nazwa broni musi być na liście `APART` w `legendy_attack_sfx.py`, inaczej budowanie skasuje jej pliki.
+- Własny atak gra bliżej, niż spada: od 6 bloków odległość liczy się tylko w jednej czwartej
+  (`SfxPlan.ownDistance`). Gra nie odtwarza niczego dalej niż 16 bloków, więc wcześniej strzelec nie słyszał
+  trafień ani wybuchu na drugim końcu sali. Dotyczy to wszystkich broni.
+- Unik w pierwszym ticku ciosu i koniec walki ucinają dźwięk ataku (`Sfx.recall`).
+
+Jak zmienić albo dodać dźwięk (z katalogu `resourcepack`, potrzebny ffmpeg):
+
+    python3 legendy_attack_sfx.py --measure [folder z nagraniami wzorcowymi] [--only=<broń>]   # pliki i wpisy w sounds.json
+    python3 legendy_attack_sfx.py --record                                                     # zamawia brakujące ujęcia (płatne)
+
+Bez folderu z nagraniami Fiqa skrypt też zadziała, ale bronie stracą jego cięcia i uderzenia. Licencja tych nagrań nie
+jest potwierdzona.
+
 ### Limiter (komfort i wydajność)
 
 Każdy gracz ma własny licznik tego, ile dźwięku dostał w ostatnich 5 tickach (0,25 s). Nowy dźwięk gra w pełni,
@@ -101,9 +140,11 @@ milkną, ale atak gracza i krytyk dalej słychać.
 | Pliki OGG (271 plików, 1,9 MB; mono, 44,1 kHz) | `resourcepack/audio/legendy/` |
 | Zdarzenia (398 dla Legend) | `resourcepack/audio/sounds.json` (trafia do paczki przy `generator.py --zip-only`) |
 | Które warstwy, jak głośno, kiedy (bez Bukkit, z testami) | `SfxPlan.java` |
+| Ataki z własnymi nagraniami: wpisy i kod, który je czyta | `walka/dzwieki.yml`, `SfxBook.java` |
+| Pliki tych ataków (470, 5,4 MB) i skrypty, które je miksują | `resourcepack/audio/legendy/atak/`, `resourcepack/legendy_attack_sfx.py`, `legendy_attack_sfx_<broń>.py` |
 | Limiter (bez Bukkit, z testami) | `SfxLimiter.java` |
 | Odtwarzanie | `Sfx.java`; `Fray.java` tylko woła `sfx.start / release / hit / miss / burst / kill / companion` |
-| Testy | `SfxPlanTest`, `SfxLimiterTest`, `SfxPackTest` (każdy klucz z kodu jest w `sounds.json`, każdy plik istnieje, dźwięki Minecrafta istnieją w grze) |
+| Testy | `SfxPlanTest`, `SfxBookTest`, `SfxLimiterTest`, `SfxPackTest` (każdy klucz z kodu jest w `sounds.json`, każdy plik istnieje, dźwięki Minecrafta istnieją w grze) |
 
 Zdarzenia jednej broni (`legendy.bron.<broń>.…`): `equip`, `unequip`, `prep`, `swing`, `swing_heavy`, `hit`,
 `hit_heavy`, `miss`, `crit`, `element`, `tail`, `skill_1`, `skill_2`, `ultimate_charge_s`, `ultimate_charge_m`,

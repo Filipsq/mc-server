@@ -50,7 +50,7 @@ final class CompanionBook {
 
     enum Sort {
         OWNED("Posiadani najpierw"),
-        POWER("Największa moc"),
+        POWER("Największa siła"),
         RARITY("Najrzadsi"),
         NUMBER("Numer i kraina");
 

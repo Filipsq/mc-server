@@ -73,6 +73,8 @@ final class SfxPackTest {
             }
             for (String event : List.of("equip", "unequip", "ultimate_end")) keys.add(SfxPlan.key(weapon, event));
         }
+        // Attacks with recordings of their own.
+        keys.addAll(CombatData.sounds().keys());
         cues.add(SfxPlan.kill());
         for (Element element : Element.values()) cues.add(SfxPlan.companion(element));
         for (Cue cue : cues) keys.add(cue.key());

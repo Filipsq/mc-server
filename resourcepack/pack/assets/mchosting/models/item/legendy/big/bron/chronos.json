@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/legendy/bron/chronos",
+  "display": {
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        -45
+      ],
+      "translation": [
+        -2.184,
+        1.224,
+        0
+      ],
+      "scale": [
+        1.0296,
+        1.0296,
+        1.0296
+      ]
+    }
+  }
+}

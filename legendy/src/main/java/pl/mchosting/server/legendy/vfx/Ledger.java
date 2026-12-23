@@ -14,6 +14,9 @@ public final class Ledger {
     /** Most effect models alive in one room, whoever caused them. */
     public static final int ROOM = 260;
 
+    /** The rank of a flash that says "this one was hit": one short model per enemy, on top of its player's limit. */
+    private static final int FLASH = 4;
+
     private record Entry(long id, Object owner, int count, int rank, int born) {}
 
     private final int room;
@@ -27,11 +30,16 @@ public final class Ledger {
         this.room = room;
     }
 
-    /** Importance of a layer: essential ones last longest, purely decorative ones go first. */
-    public static int rank(Layer layer) {
-        if (layer.key()) return 3;
+    /**
+     * Importance of a layer: essential ones last longest, purely decorative ones go first.
+     *
+     * @param attack true for a shape of an attack itself; it outlasts what hits and reactions show on many enemies at
+     *     once, so that a crowd never takes apart the picture that fells it
+     */
+    public static int rank(Layer layer, boolean attack) {
+        if (layer.key()) return FLASH;
         return switch (layer.lod()) {
-            case LOW -> 2;
+            case LOW -> attack ? 3 : 2;
             case MEDIUM, HIGH -> 1;
             case ULTRA -> 0;
         };
@@ -50,14 +58,15 @@ public final class Ledger {
         List<Entry> victims = new ArrayList<>();
         List<Entry> order = new ArrayList<>(entries.values());
         order.sort(Comparator.comparingInt(Entry::rank).thenComparingInt(Entry::born));
-        int mine = live(owner) + count - cap;
+        int mine = rank == FLASH ? 0 : counted(owner) + count - cap;
         int all = live() + count - room;
         // First the owner's own limit, then the room's: both passes take the weakest layers first.
         for (int pass = 0; pass < 2; pass++) {
             for (Entry e : order) {
                 if (pass == 0 ? mine <= 0 : all <= 0) break;
                 boolean weaker = e.rank < rank || e.rank == rank && e.born < now;
-                if (!weaker || victims.contains(e) || pass == 0 && !e.owner.equals(owner)) continue;
+                if (!weaker || victims.contains(e)) continue;
+                if (pass == 0 && (!e.owner.equals(owner) || e.rank == FLASH)) continue;
                 victims.add(e);
                 if (e.owner.equals(owner)) mine -= e.count;
                 all -= e.count;
@@ -85,6 +94,13 @@ public final class Ledger {
     public int live() {
         int sum = 0;
         for (Entry e : entries.values()) sum += e.count;
+        return sum;
+    }
+
+    /** Models alive that count to the limit of one owner. */
+    private int counted(Object owner) {
+        int sum = 0;
+        for (Entry e : entries.values()) if (e.owner.equals(owner) && e.rank != FLASH) sum += e.count;
         return sum;
     }
 

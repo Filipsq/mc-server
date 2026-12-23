@@ -1,6 +1,28 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "mchosting:item/legendy/bron/nereus"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "firstperson_righthand",
+        "model": {
+          "type": "minecraft:condition",
+          "property": "minecraft:keybind_down",
+          "keybind": "key.attack",
+          "on_true": {
+            "type": "minecraft:model",
+            "model": "mchosting:item/legendy/bron/nereus_zamach"
+          },
+          "on_false": {
+            "type": "minecraft:model",
+            "model": "mchosting:item/legendy/bron/nereus"
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "mchosting:item/legendy/bron/nereus"
+    }
   }
 }

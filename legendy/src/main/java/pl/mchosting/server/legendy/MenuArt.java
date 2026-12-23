@@ -13,7 +13,9 @@ import org.bukkit.entity.Player;
 final class MenuArt {
     // Window indices (legendy_gui_menu.py: HOME, COMPASS, ...).
     static final int HOME = 0, COMPASS = 1, STATS = 2, MAP_FIRST = 3, CHALLENGES = 13, EGG = 14, HATCHERY = 15;
-    static final int ARMORY = 16, BOARD = 17;
+    static final int ARMORY = 16;
+    /** The Colosseum stations and the anvil (legendy_gui_stations.py). */
+    static final int BESTIARY = 17, RECORDS = 18, DAILY = 19, GALLERY = 20, TRADE = 21, FORGE = 22;
     /** Windows of the hatchery rebuild: where to go in the hatchery (compass) and the result of a hatch. */
     static final int HATCH_TRAVEL = 30, HATCH_RESULT = 31;
 
@@ -21,13 +23,14 @@ final class MenuArt {
     static final int RIGHT = 176 - 11;
 
     // Digit lines (index into LINES of the Python side).
-    static final int PILL_TOP = 0, PILL_BOTTOM = 1, ROW4 = 5, ROW5 = 6, CARD_ROW1 = 7, PRICE = 9, BUTTONS = 10;
+    static final int PILL_TOP = 0, PILL_BOTTOM = 1, ODDS = 3, PEDESTAL = 4, ROW4 = 5, ROW5 = 6;
     static final int HEADER_PILL = 11, COMPACT_PILL = 12;
-    // Small digit lines (SMALL_LINES).
-    static final int SMALL_ODDS = 0, SMALL_GUARANTEE = 1, SMALL_SHELF_TOP = 2, SMALL_SHELF_BOTTOM = 3;
+    // Small digit lines (SMALL_LINES). SMALL_ROW + r: the lower half of row r (1..4).
+    static final int SMALL_GUARANTEE = 1, SMALL_SHELF_TOP = 2, SMALL_SHELF_BOTTOM = 3, SMALL_ROW = 3;
+    static final int SMALL_PRICE_TOP = 8, SMALL_PRICE_BOTTOM = 9;
 
     static final String CHARSET = "0123456789/%.:+-x◆s";
-    private static final int DIGITS = 0xE300, SMALL = 0xE290, STRIDE = 0x13;
+    private static final int DIGITS = 0xE300, SMALL = 0xE100, STRIDE = 0x13;
 
     // Overlays: character and width in GUI pixels.
     static final char LOCK = '\uE2FF', CARD = '\uE2FE', SEALED = '\uE2FD', NIGHTMARE = '\uE2FC';
@@ -36,6 +39,20 @@ final class MenuArt {
     // Egg window: the name of region r is REGION_NAME + r; one of three status strips in the bottom row.
     static final char REGION_NAME = '\uE2DC', EGG_NEED = '\uE2E6', EGG_SHORT = '\uE2E7', EGG_READY = '\uE2E8';
     static final int REGION_NAME_WIDTH = 62, EGG_STATUS_WIDTH = 122;
+    // Buttons that light up when they can be used; the painted window shows them grey.
+    static final char HATCH_1 = '\uE2E9', HATCH_4 = '\uE2EA', HATCH_10 = '\uE2EB', AGAIN = '\uE2EC';
+    static final char FORGE_ON = '\uE0C2', FORGE_MAX = '\uE0C3', DAILY_CLAIM = '\uE0C6', DAILY_DONE = '\uE0C7';
+    static final int BUTTON_WIDTH = 52, WIDE_WIDTH = 160;
+    // Armoury: a white frame for a slot of row r is RARITY + r (1..3), the quality in words QUALITY + tier - 1.
+    static final char RARITY = '\uE2EC', QUALITY = '\uE2F0';
+    static final int SLOT_WIDTH = 18, QUALITY_WIDTH = 36;
+    // Anvil: the chosen path is PATH + 0 or 1, a segment of the progress bar, the arrow between two damage values.
+    static final char PATH = '\uE0C0', GROWS = '\uE0C4', FORGE_PIP = '\uE0C5';
+    static final int GROWS_WIDTH = 8;
+    /** The green tick of row r is TICK + r (area "team"). */
+    private static final char TICK = '\uE600';
+
+    private static final int TICK_WIDTH = 7;
 
     private static final Key FONT = Key.key("mchosting", "legendy_gui");
     private static final Key DEFAULT = Key.key("minecraft", "default");
@@ -54,7 +71,7 @@ final class MenuArt {
 
     /** Pen advance of {@code c} in the small digits. */
     static int smallAdvance(char c) {
-        return c == '.' || c == ':' ? 2 : c == ' ' ? 3 : 4;
+        return c == '.' || c == ':' ? 3 : c == ' ' ? 4 : 5;
     }
 
     /** Width in pixels of {@code value} written with the normal (or small) digits. */
@@ -128,6 +145,16 @@ final class MenuArt {
         /** Draws overlay {@code glyph} ({@code width} pixels wide) with its left edge at {@code x}. */
         Title overlay(char glyph, int width, int x) {
             return glyphs(LegendStyle.wide(glyph, width), x, width + 1, NamedTextColor.WHITE);
+        }
+
+        /** Like {@link #overlay(char, int, int)}, a white picture drawn in {@code color}. */
+        Title overlay(char glyph, int width, int x, TextColor color) {
+            return glyphs(LegendStyle.wide(glyph, width), x, width + 1, color);
+        }
+
+        /** A small green tick in the corner of {@code slot}: owned, done, in use. */
+        Title tick(int slot) {
+            return overlay((char) (TICK + slot / 9), TICK_WIDTH, 7 + slot % 9 * 18 + 11);
         }
 
         /** Text in the normal font on the title line, starting at {@code x} (only one, written last). */

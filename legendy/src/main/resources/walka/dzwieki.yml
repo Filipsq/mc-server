@@ -1,0 +1,857 @@
+# Własne dźwięki ataków. Atak broni bierze stąd wpis, gdy w bronie.yml ma "sfx: nazwa"; pozostałe ataki grają
+# dźwięki ogólne swojej broni (docs/legendy-sfx.md). Czasy w tickach (20 ticków = 1 sekunda).
+#
+#   play: nagranie z paczki, mchosting:legendy.atak.<play>
+#   beat: chwila ataku, od której liczy się start
+#     prepare  atak się zaczyna           move  broń rusza
+#     contact  cios spada (także w pustą ziemię: młot kruszy ją zawsze)
+#     hit      cios naprawdę trafił wroga  burst  pocisk wybucha
+#     turn     pocisk odbija się od ściany albo zawraca do ręki
+#     back     rzucona broń wraca do dłoni (dźwięk zaczyna się 4 ticki przed chwytem)
+#     stuck    pocisk skończył lot w ścianie albo w podłodze     spent  skończył w powietrzu, bo zabrakło zasięgu
+#     leap     atak przeskakuje na kolejnego wroga (hit: numer skoku od 0)
+#   start: ile ticków po tej chwili; przy move i contact może być ujemny (świst ma być najgłośniejszy przy uderzeniu)
+#   hit: którego uderzenia ataku dotyczy contact: each (każdego), last (ostatniego) albo numer od 0
+#   volume: do 1 głośność, powyżej 1 tylko zasięg (słychać z 16 x volume bloków, więc wybuch 2.5 niesie się na 40)
+#   pitch (0.5 do 2), spread (losowa różnica wysokości)
+
+# ---------------------------------------------------------------- TERRON, MŁOT TYTANA: metal, kamień i niski dół
+combo_terron_1:
+  - {play: terron.unos, beat: prepare, volume: 0.7}
+  - {play: terron.zamach, beat: contact, start: -4, hit: 0, volume: 0.9}
+  - {play: terron.uderzenie, beat: contact}
+  - {play: terron.trafienie, beat: hit, volume: 0.9}
+combo_terron_2:
+  - {play: terron.unos, beat: prepare, volume: 0.7, pitch: 0.92}
+  - {play: terron.zamach, beat: contact, start: -5, hit: 0, pitch: 0.88}
+  - {play: terron.zamiatanie, beat: contact}
+  - {play: terron.trafienie, beat: hit, pitch: 1.08}
+combo_terron_3:
+  - {play: terron.unos, beat: prepare, volume: 0.8, pitch: 0.84}
+  - {play: terron.zamach, beat: contact, start: -5, hit: 0, pitch: 0.8}
+  - {play: terron.trzask, beat: contact, volume: 1.1}
+  - {play: terron.trafienie, beat: hit, volume: 0.8, pitch: 0.9}
+terron_heavy:
+  - {play: terron.unos, beat: prepare, volume: 0.8, pitch: 0.76}
+  - {play: terron.kolos_w_dol, beat: contact, start: -8, hit: 0}
+  - {play: terron.kolos, beat: contact, hit: 0, volume: 1.2}
+  - {play: terron.kly, beat: contact, hit: 1, volume: 1.1}
+  - {play: terron.trafienie, beat: hit, volume: 0.7, pitch: 0.86}
+terron_skill1:
+  - {play: terron.unos, beat: prepare, volume: 0.8, pitch: 0.88}
+  - {play: terron.zamach, beat: contact, start: -5, hit: 0, pitch: 0.84}
+  - {play: terron.fala, beat: contact, volume: 1.2}
+  - {play: terron.trafienie, beat: hit, volume: 0.8}
+terron_skill2:
+  - {play: terron.wyrwanie, beat: prepare}
+  - {play: terron.zamach, beat: contact, start: -4, hit: 0, pitch: 0.92}
+  - {play: terron.odbicie, beat: contact, volume: 1.1}
+  - {play: terron.glaz, beat: burst, volume: 1.3}
+  - {play: terron.trafienie, beat: hit, volume: 0.6, pitch: 1.12}
+terron_ultimate:
+  - {play: terron.trzesienie_start, beat: prepare, volume: 1.2}
+  - {play: terron.kolos_w_dol, beat: contact, start: -8, hit: 0, volume: 0.9}
+  - {play: terron.trzesienie, beat: contact, hit: 0, pitch: 1.06}
+  - {play: terron.kolos_w_dol, beat: contact, start: 0, hit: 0, volume: 0.8, pitch: 1.05}
+  - {play: terron.trzesienie, beat: contact, hit: 1, pitch: 1}
+  - {play: terron.kolos_w_dol, beat: contact, start: 0, hit: 1, volume: 0.8}
+  - {play: terron.trzesienie, beat: contact, hit: 2, pitch: 0.95}
+  - {play: terron.kolos_w_dol, beat: contact, start: 0, hit: 2, volume: 0.8, pitch: 0.95}
+  - {play: terron.trzesienie, beat: contact, hit: 3, pitch: 0.9}
+  - {play: terron.kolos_w_dol, beat: contact, start: 0, hit: 3, volume: 1, pitch: 0.85}
+  - {play: terron.trzesienie_final, beat: contact, hit: 4, volume: 1.4, spread: 0}
+  - {play: terron.gruz, beat: contact, start: 9, hit: 4, volume: 0.9}
+  - {play: terron.trafienie, beat: hit, volume: 0.6}
+
+# ---------------------------------------------------------------- IGNAR, MIECZ FENIKSA: stal, ogień i ptak
+combo_ignar_1:
+  - {play: ignar.ciecie, beat: contact, start: -3, hit: 0}
+  - {play: ignar.trafienie, beat: hit, volume: 0.9}
+combo_ignar_2:
+  - {play: ignar.skrzydla, beat: contact, start: -4, hit: 0}
+  - {play: ignar.trafienie, beat: hit, pitch: 0.94}
+combo_ignar_3:
+  - {play: ignar.spadek, beat: contact, start: -5, hit: 0}
+  - {play: ignar.wybuch_maly, beat: contact, volume: 1.1}
+  - {play: ignar.trafienie, beat: hit, volume: 0.8, pitch: 0.88}
+ignar_heavy:
+  - {play: ignar.iskra, beat: prepare, volume: 0.8}
+  - {play: ignar.miecz_w_dol, beat: contact, start: -6, hit: 0}
+  - {play: ignar.wbicie, beat: contact, hit: 0, volume: 1.1}
+  - {play: ignar.kwiat, beat: contact, hit: 1, volume: 1.2}
+  - {play: ignar.trafienie, beat: hit, volume: 0.7, pitch: 0.9}
+ignar_skill1:
+  - {play: ignar.ciecie, beat: contact, start: -3, hit: 0, volume: 0.9, pitch: 0.86}
+  - {play: ignar.fala_ognia, beat: contact, volume: 1.2}
+  - {play: ignar.trafienie, beat: hit}
+ignar_skill2:
+  - {play: ignar.doskok, beat: prepare, volume: 1.1}
+  - {play: ignar.trafienie, beat: hit, volume: 0.9, pitch: 1.06}
+ignar_ultimate:
+  - {play: ignar.wzlot, beat: prepare, volume: 1.2, spread: 0}
+  - {play: ignar.lot, beat: contact, volume: 1.2, spread: 0}
+  - {play: ignar.wybuch, beat: burst, volume: 2.5, spread: 0}
+  - {play: ignar.trafienie, beat: hit}
+
+# ---------------------------------------------------------------- KAZEN, KATANA WIATRU: cienka stal i powietrze, które otwiera się chwilę po cięciu
+combo_kazen_1:
+  - {play: kazen.ciecie, beat: contact, start: -2, hit: 0}
+  - {play: kazen.trafienie, beat: hit, volume: 0.9}
+combo_kazen_2:
+  - {play: kazen.wiertlo, beat: contact, start: -2, hit: 0}
+  - {play: kazen.trafienie, beat: hit, volume: 0.9, pitch: 1.08}
+combo_kazen_3:
+  - {play: kazen.ciecie, beat: contact, start: -2, hit: 0, pitch: 0.94}
+  - {play: kazen.ciecie, beat: contact, hit: 1, volume: 0.9, pitch: 1.06}
+  - {play: kazen.ciecie, beat: contact, hit: 2, volume: 1, pitch: 1.2}
+  - {play: kazen.trafienie, beat: hit, volume: 0.8, pitch: 1.04}
+kazen_heavy:
+  - {play: kazen.smiglo, beat: contact, start: -2, hit: 0}
+  - {play: kazen.smiglo, beat: contact, start: 2, hit: 0, pitch: 1.06}
+  - {play: kazen.smiglo, beat: contact, start: 6, hit: 0, pitch: 1.14}
+  - {play: kazen.trafienie, beat: hit, volume: 0.75, pitch: 0.94}
+kazen_skill1:
+  - {play: kazen.ostrze, beat: contact, start: -2, hit: 0}
+  - {play: kazen.trafienie, beat: hit, pitch: 0.96}
+kazen_skill2:
+  - {play: kazen.doskok, beat: contact, start: -3, hit: 0}
+  - {play: kazen.trzask, beat: contact, start: 2, hit: 0}
+  - {play: kazen.trafienie, beat: hit, volume: 0.8, pitch: 1.1}
+kazen_ultimate:
+  - {play: kazen.wzbicie, beat: prepare, spread: 0}
+  - {play: kazen.tornado, beat: contact, hit: 0, volume: 1.1, spread: 0}
+  - {play: kazen.ostrza, beat: contact, start: 0, volume: 0.8}
+  - {play: kazen.opada, beat: contact, hit: last, volume: 1.1, spread: 0}
+  - {play: kazen.trafienie, beat: hit, volume: 0.5, pitch: 1.1}
+
+# ---------------------------------------------------------------- FERAL, RĘKAWICE BESTII: cios w worek, pazury, warkot
+combo_feral_1:
+  - {play: feral.zamach, beat: contact, start: -2, hit: 0}
+  - {play: feral.trafienie, beat: hit, volume: 0.95}
+combo_feral_2:
+  - {play: feral.pazury, beat: contact, start: -2, hit: 0}
+  - {play: feral.trafienie, beat: hit, volume: 0.85, pitch: 1.06}
+combo_feral_3:
+  - {play: feral.lapa, beat: contact, start: -2, hit: 0}
+  - {play: feral.trafienie, beat: hit, volume: 0.85, pitch: 0.96}
+combo_feral_4:
+  - {play: feral.lapa, beat: contact, start: -2, hit: 0, pitch: 0.88}
+  - {play: feral.klapniecie, beat: contact, start: 1, hit: 0}
+  - {play: feral.trafienie, beat: hit, volume: 1, pitch: 0.88}
+feral_heavy:
+  - {play: feral.mlot, beat: contact, hit: 0, volume: 1.1}
+  - {play: feral.trafienie, beat: hit, volume: 0.7, pitch: 0.9}
+feral_skill1:
+  - {play: feral.szarza, beat: prepare, volume: 1.1, spread: 0}
+  - {play: feral.trafienie, beat: hit, volume: 0.8, pitch: 0.92}
+feral_skill2:
+  - {play: feral.wdech, beat: prepare, spread: 0}
+  - {play: feral.ryk, beat: contact, hit: 0, volume: 1.15, spread: 0}
+  - {play: feral.trafienie, beat: hit, volume: 0.45, pitch: 0.8}
+feral_ultimate:
+  - {play: feral.furia_start, beat: prepare, spread: 0}
+  - {play: feral.werbel, beat: contact, volume: 0.95}
+  - {play: feral.trafienie, beat: hit, volume: 0.5, pitch: 1.05}
+feral_follow:
+  - {play: feral.fala, beat: contact, start: -2, hit: 0, volume: 1.2, spread: 0}
+  - {play: feral.ryk, beat: contact, start: 2, hit: 0, volume: 0.6, pitch: 0.82, spread: 0}
+  - {play: feral.trafienie, beat: hit, volume: 0.6, pitch: 0.84}
+
+# ---------------------------------------------------------------- UMBRA, SZTYLETY CIENIA: ciche cięcia, szelest i szept
+combo_umbra_1:
+  - {play: umbra.ciecie, beat: contact, start: -1, hit: 0}
+  - {play: umbra.echo, beat: contact, start: 2, hit: 0, volume: 0.8}
+  - {play: umbra.trafienie, beat: hit, volume: 0.9}
+combo_umbra_2:
+  - {play: umbra.ciecie, beat: contact, start: -1, hit: 0, pitch: 1.08}
+  - {play: umbra.ciecie, beat: contact, start: 2, hit: 0, volume: 0.7, pitch: 0.72}
+  - {play: umbra.echo, beat: contact, start: 3, hit: 0, volume: 0.8, pitch: 0.9}
+  - {play: umbra.trafienie, beat: hit, volume: 0.85, pitch: 1.06}
+combo_umbra_3:
+  - {play: umbra.uklucie, beat: contact, start: -2, hit: 0}
+  - {play: umbra.trafienie, beat: hit, volume: 0.8, pitch: 1.12}
+combo_umbra_4:
+  - {play: umbra.nozyce, beat: contact, start: -3, hit: 0}
+  - {play: umbra.nozyce, beat: contact, start: 0, hit: 0, volume: 1, pitch: 0.86}
+  - {play: umbra.trafienie, beat: hit, volume: 0.85, pitch: 0.96}
+umbra_heavy:
+  - {play: umbra.rozdarcie, beat: contact, hit: 0}
+  - {play: umbra.ciecie, beat: contact, start: -1, hit: 0, pitch: 0.84}
+  - {play: umbra.trafienie, beat: hit, volume: 0.85, pitch: 0.88}
+umbra_skill1:
+  - {play: umbra.zapad, beat: prepare, spread: 0}
+  - {play: umbra.wylot, beat: contact, hit: 0, volume: 1.05}
+  - {play: umbra.trafienie, beat: hit, volume: 0.85, pitch: 0.92}
+umbra_skill2:
+  - {play: umbra.klon, beat: contact, start: -2, hit: 0, pitch: 1}
+  - {play: umbra.klon, beat: contact, start: 2, hit: 0, pitch: 1.06}
+  - {play: umbra.klon, beat: contact, start: 6, hit: 0, pitch: 0.94}
+  - {play: umbra.klon, beat: contact, start: 10, hit: 0, pitch: 0.84}
+  - {play: umbra.trafienie, beat: hit, volume: 0.65, pitch: 1.04}
+umbra_ultimate:
+  - {play: umbra.serce, beat: prepare, spread: 0}
+  - {play: umbra.mrok, beat: contact, hit: 0, volume: 0.9, spread: 0}
+  - {play: umbra.taniec, beat: contact}
+  - {play: umbra.serce, beat: contact, start: 9, hit: 0, volume: 0.8, spread: 0}
+  - {play: umbra.zamkniecie, beat: contact, start: 29, hit: 0, volume: 1.1, spread: 0}
+  - {play: umbra.trafienie, beat: hit, volume: 0.5, pitch: 1.1}
+
+# ---------------------------------------------------------------- VORTEX, KUSZA MECHANICZNA: sprężyna, łuska, rakiety i prąd
+combo_vortex_1:
+  - {play: vortex.strzal, beat: contact, hit: 0}
+  - {play: vortex.luska, beat: contact, start: 4, hit: 0, volume: 0.7}
+  - {play: vortex.trafienie, beat: hit, volume: 0.9}
+combo_vortex_2:
+  - {play: vortex.strzal, beat: contact, hit: 0, pitch: 1.1}
+  - {play: vortex.luska, beat: contact, start: 4, hit: 0, volume: 0.7, pitch: 1.08}
+  - {play: vortex.ping, beat: turn}
+  - {play: vortex.trafienie, beat: hit, volume: 0.85, pitch: 1.06}
+combo_vortex_3:
+  - {play: vortex.namiar, beat: contact, start: -4, hit: 0, volume: 0.8}
+  - {play: vortex.strzal, beat: contact, hit: 0, pitch: 0.94}
+  - {play: vortex.strzal, beat: contact, start: 1, hit: 0, volume: 0.8, pitch: 1.04}
+  - {play: vortex.luska, beat: contact, start: 4, hit: 0, volume: 0.7}
+  - {play: vortex.trafienie, beat: hit, volume: 0.85, pitch: 0.94}
+vortex_heavy:
+  - {play: vortex.rozkladanie, beat: prepare, spread: 0}
+  - {play: vortex.rakieta, beat: contact, hit: 0}
+  - {play: vortex.luska, beat: contact, start: 6, hit: 0, volume: 0.8, pitch: 0.7}
+  - {play: vortex.wybuch, beat: burst}
+  - {play: vortex.trafienie, beat: hit, volume: 0.6, pitch: 0.86}
+vortex_skill1:
+  - {play: vortex.beben, beat: contact, start: -1, hit: 0, spread: 0}
+  - {play: vortex.strzal, beat: contact, start: 0, hit: 0, volume: 0.75, pitch: 1.12}
+  - {play: vortex.strzal, beat: contact, start: 3, hit: 0, volume: 0.75, pitch: 1.16}
+  - {play: vortex.strzal, beat: contact, start: 6, hit: 0, volume: 0.75, pitch: 1.1}
+  - {play: vortex.strzal, beat: contact, start: 9, hit: 0, volume: 0.75, pitch: 1.18}
+  - {play: vortex.strzal, beat: contact, start: 12, hit: 0, volume: 0.75, pitch: 1.06}
+  - {play: vortex.luska, beat: contact, start: 5, hit: 0, volume: 0.6}
+  - {play: vortex.luska, beat: contact, start: 11, hit: 0, volume: 0.6, pitch: 1.1}
+  - {play: vortex.trafienie, beat: hit, volume: 0.6, pitch: 1.12}
+vortex_skill2:
+  - {play: vortex.pikanie, beat: prepare, spread: 0}
+  - {play: vortex.emp, beat: contact, hit: 0, volume: 1.05}
+  - {play: vortex.trafienie, beat: hit, volume: 0.5, pitch: 0.8}
+vortex_ultimate:
+  - {play: vortex.przeladowanie, beat: prepare, spread: 0}
+  - {play: vortex.start, beat: contact, start: 0, hit: 0, volume: 0.8, pitch: 1}
+  - {play: vortex.start, beat: contact, start: 3, hit: 0, volume: 0.8, pitch: 1.06}
+  - {play: vortex.start, beat: contact, start: 6, hit: 0, volume: 0.8, pitch: 0.96}
+  - {play: vortex.start, beat: contact, start: 9, hit: 0, volume: 0.8, pitch: 1.1}
+  - {play: vortex.start, beat: contact, start: 12, hit: 0, volume: 0.8, pitch: 1.02}
+  - {play: vortex.start, beat: contact, start: 15, hit: 0, volume: 0.8, pitch: 0.94}
+  - {play: vortex.start, beat: contact, start: 18, hit: 0, volume: 0.8, pitch: 1.08}
+  - {play: vortex.start, beat: contact, start: 21, hit: 0, volume: 0.8, pitch: 1}
+  - {play: vortex.start, beat: contact, start: 24, hit: 0, volume: 0.8, pitch: 1.12}
+  - {play: vortex.start, beat: contact, start: 27, hit: 0, volume: 0.8, pitch: 0.92}
+  - {play: vortex.wybuch, beat: burst, volume: 0.7}
+  - {play: vortex.trafienie, beat: hit, volume: 0.4}
+
+# ---------------------------------------------------------------- NEREUS, TRÓJZĄB OCEANU: dużo ciężkiej wody i stal, która dzwoni jak pod powierzchnią
+combo_nereus_1:
+  - {play: nereus.strumienie, beat: contact, hit: 0}
+  - {play: nereus.trafienie, beat: hit, volume: 0.9}
+combo_nereus_2:
+  - {play: nereus.chlust, beat: contact, start: -2, hit: 0}
+  - {play: nereus.trafienie, beat: hit, volume: 0.85, pitch: 1.06}
+combo_nereus_3:
+  - {play: nereus.wir, beat: contact, start: -1, hit: 0}
+  - {play: nereus.trafienie, beat: hit, volume: 0.8, pitch: 0.94}
+nereus_heavy:
+  - {play: nereus.bable, beat: prepare, spread: 0}
+  - {play: nereus.gejzer, beat: contact, hit: 0, pitch: 0.92}
+  - {play: nereus.gejzer, beat: contact, hit: 1, pitch: 1.02}
+  - {play: nereus.gejzer, beat: contact, hit: 2, pitch: 1.12}
+  - {play: nereus.trafienie, beat: hit, volume: 0.7}
+nereus_skill1:
+  - {play: nereus.rzut, beat: contact, start: -1, hit: 0}
+  - {play: nereus.powrot, beat: back}
+  - {play: nereus.trafienie, beat: hit, volume: 0.85, pitch: 0.92}
+nereus_skill2:
+  - {play: nereus.przyplyw, beat: contact, start: -3, hit: 0}
+  - {play: nereus.trafienie, beat: hit, volume: 0.75, pitch: 0.9}
+nereus_ultimate:
+  - {play: nereus.huk, beat: prepare, spread: 0}
+  - {play: nereus.wieloryb, beat: contact, start: 1, hit: 0, volume: 0.9, spread: 0}
+  - {play: nereus.fala, beat: contact, start: -4, hit: 0, pitch: 1}
+  - {play: nereus.fala, beat: contact, start: 0, hit: 1, pitch: 0.95}
+  - {play: nereus.fala, beat: contact, start: 0, hit: 2, pitch: 0.9}
+  - {play: nereus.odplyw, beat: contact, start: 6, hit: last, volume: 0.8}
+  - {play: nereus.trafienie, beat: hit, volume: 0.6, pitch: 0.88}
+
+# ---------------------------------------------------------------- HYORA, LODOWA KATANA: zimna stal, skrzypiący lód i sypiące się szkło
+combo_hyora_1:
+  - {play: hyora.ciecie, beat: contact, start: -2, hit: 0}
+  - {play: hyora.pekniecie, beat: contact, start: 9, hit: 0, volume: 0.6}
+  - {play: hyora.trafienie, beat: hit, volume: 0.9}
+combo_hyora_2:
+  - {play: hyora.szron, beat: contact, start: -2, hit: 0}
+  - {play: hyora.trafienie, beat: hit, volume: 0.85, pitch: 1.06}
+combo_hyora_3:
+  - {play: hyora.krzyz, beat: contact, start: -3, hit: 0}
+  - {play: hyora.trafienie, beat: hit, volume: 0.8, pitch: 0.94}
+hyora_heavy:
+  - {play: hyora.bryla, beat: prepare, volume: 0.9}
+  - {play: hyora.przeciecie, beat: contact, start: -2, hit: 0, volume: 1.1}
+  - {play: hyora.trafienie, beat: hit, volume: 0.8, pitch: 0.86}
+hyora_skill1:
+  - {play: hyora.fala, beat: contact, start: -2, hit: 0, volume: 1.2}
+  - {play: hyora.trafienie, beat: hit}
+hyora_skill2:
+  - {play: hyora.kolec, beat: contact, hit: 0, volume: 0.9, pitch: 1.18}
+  - {play: hyora.kolec, beat: contact, hit: 1, pitch: 1}
+  - {play: hyora.kolec, beat: contact, hit: 2, volume: 1.2, pitch: 0.82}
+  - {play: hyora.trafienie, beat: hit, volume: 0.7, pitch: 1.04}
+hyora_ultimate:
+  - {play: hyora.wiatr, beat: prepare, volume: 1.1, spread: 0}
+  - {play: hyora.lustro, beat: contact, hit: 0, volume: 1.2, spread: 0}
+  - {play: hyora.trafienie, beat: hit, volume: 0.6, pitch: 1.1}
+hyora_follow:
+  - {play: hyora.rozpad, beat: contact, start: -2, hit: 0, volume: 2.2, spread: 0}
+  - {play: hyora.trafienie, beat: hit, volume: 0.7, pitch: 0.82}
+
+# ---------------------------------------------------------------- SOLARIS, WŁÓCZNIA ŚWIATŁA: czyste dzwony i chór, wszystko w tonacji C-dur
+combo_solaris_1:
+  - {play: solaris.promien, beat: contact, start: -2, hit: 0}
+  - {play: solaris.trafienie, beat: hit, volume: 0.9}
+combo_solaris_2:
+  - {play: solaris.wachlarz, beat: contact, start: -3, hit: 0}
+  - {play: solaris.trafienie, beat: hit, volume: 0.85, pitch: 1.06}
+combo_solaris_3:
+  - {play: solaris.dwa, beat: contact, start: -2, hit: 0}
+  - {play: solaris.pchniecie, beat: contact, hit: 0, spread: 0}
+  - {play: solaris.pchniecie, beat: contact, hit: 1, volume: 1.1, pitch: 1.26, spread: 0}
+  - {play: solaris.trafienie, beat: hit, volume: 0.75, pitch: 0.94}
+solaris_heavy:
+  - {play: solaris.rozped, beat: prepare, spread: 0}
+  - {play: solaris.uderzenie, beat: contact, hit: 0, volume: 1.1}
+  - {play: solaris.trafienie, beat: hit, volume: 0.8, pitch: 0.88}
+solaris_skill1:
+  - {play: solaris.rzut, beat: contact, start: -1, hit: 0}
+  - {play: solaris.wbicie, beat: stuck}
+  - {play: solaris.dzwonek, beat: spent, volume: 0.5, pitch: 1.335}
+  - {play: solaris.trafienie, beat: hit, volume: 0.85, pitch: 0.92}
+solaris_skill2:
+  - {play: solaris.krag, beat: contact, hit: 0, spread: 0}
+solaris_follow:
+  - {play: solaris.rozblysk, beat: contact, hit: 0}
+  - {play: solaris.trafienie, beat: hit, volume: 0.7, pitch: 1.1}
+solaris_ultimate:
+  - {play: solaris.slonce, beat: prepare, volume: 1.1, spread: 0}
+  - {play: solaris.dzwonek, beat: contact, hit: 0, volume: 0.9, pitch: 0.667, spread: 0}
+  - {play: solaris.dzwonek, beat: contact, hit: 1, volume: 0.9, pitch: 0.749, spread: 0}
+  - {play: solaris.dzwonek, beat: contact, hit: 2, volume: 0.9, pitch: 0.841, spread: 0}
+  - {play: solaris.dzwonek, beat: contact, hit: 3, volume: 0.9, pitch: 1, spread: 0}
+  - {play: solaris.dzwonek, beat: contact, hit: 4, volume: 0.9, pitch: 1.122, spread: 0}
+  - {play: solaris.dzwonek, beat: contact, hit: 5, volume: 0.9, pitch: 1.335, spread: 0}
+  - {play: solaris.dzwonek, beat: contact, hit: 6, volume: 0.9, pitch: 1.498, spread: 0}
+  - {play: solaris.dzwonek, beat: contact, hit: 7, volume: 0.9, pitch: 1.682, spread: 0}
+  - {play: solaris.spadek, beat: contact, hit: 0, volume: 0.8}
+  - {play: solaris.spadek, beat: contact, hit: 1, volume: 0.8}
+  - {play: solaris.spadek, beat: contact, hit: 2, volume: 0.8}
+  - {play: solaris.spadek, beat: contact, hit: 3, volume: 0.8}
+  - {play: solaris.spadek, beat: contact, hit: 4, volume: 0.8}
+  - {play: solaris.spadek, beat: contact, hit: 5, volume: 0.8}
+  - {play: solaris.spadek, beat: contact, hit: 6, volume: 0.8}
+  - {play: solaris.spadek, beat: contact, hit: 7, volume: 0.8}
+  - {play: solaris.chor, beat: contact, hit: last, volume: 2, spread: 0}
+  - {play: solaris.trafienie, beat: hit, volume: 0.55, pitch: 1.1}
+
+# ---------------------------------------------------------------- GRIMOR, KSIĘGA ZAKLĘĆ: papier, pióro, stempel i szepty; runy śpiewają w a-moll
+combo_grimor_1:
+  - {play: grimor.kartka, beat: contact, start: -4, hit: 0}
+  - {play: grimor.trafienie, beat: hit}
+  - {play: grimor.wbita, beat: stuck}
+  - {play: grimor.rozsyp, beat: spent, volume: 0.8}
+combo_grimor_2:
+  - {play: grimor.ptak, beat: contact, start: -4, hit: 0}
+  - {play: grimor.trafienie, beat: hit, pitch: 1.06}
+  - {play: grimor.wbita, beat: stuck, pitch: 1.1}
+  - {play: grimor.rozsyp, beat: spent, volume: 0.8, pitch: 1.1}
+combo_grimor_3:
+  - {play: grimor.trojkat, beat: contact, start: -5, hit: 0}
+  - {play: grimor.trafienie, beat: hit, pitch: 0.92}
+grimor_heavy:
+  - {play: grimor.stempel, beat: contact, start: -6, hit: 0, spread: 0}
+  - {play: grimor.odcisk, beat: contact, hit: 1}
+  - {play: grimor.trafienie, beat: hit, volume: 0.7, pitch: 0.84}
+grimor_skill1:
+  - {play: grimor.otwarcie, beat: prepare, volume: 0.8}
+  - {play: grimor.lancuchy, beat: contact, hit: 0, spread: 0}
+  - {play: grimor.trafienie, beat: hit, volume: 0.7, pitch: 1.12}
+grimor_skill2:
+  - {play: grimor.karty, beat: prepare, spread: 0}
+  - {play: grimor.piec, beat: contact, hit: 0}
+  - {play: grimor.trafienie, beat: hit, volume: 0.8, pitch: 1.1}
+  - {play: grimor.wbita, beat: stuck, volume: 0.7}
+  - {play: grimor.rozsyp, beat: spent, volume: 0.6}
+grimor_ultimate:
+  - {play: grimor.przebudzenie, beat: contact, start: -19, hit: 0, spread: 0}
+  - {play: grimor.szepty, beat: contact, start: -6, hit: 0, volume: 0.9, spread: 0}
+  - {play: grimor.pieczec, beat: contact, hit: 0, volume: 1}
+  - {play: grimor.pieczec, beat: contact, hit: 1, volume: 1}
+  - {play: grimor.pieczec, beat: contact, hit: 2, volume: 1}
+  - {play: grimor.pieczec, beat: contact, hit: 3, volume: 1}
+  - {play: grimor.pieczec, beat: contact, hit: 4, volume: 1}
+  - {play: grimor.pieczec, beat: contact, hit: 5, volume: 1}
+  - {play: grimor.runa, beat: contact, hit: 0, volume: 0.8, pitch: 0.749, spread: 0}
+  - {play: grimor.runa, beat: contact, hit: 1, volume: 0.8, pitch: 0.891, spread: 0}
+  - {play: grimor.runa, beat: contact, hit: 2, volume: 0.8, pitch: 1, spread: 0}
+  - {play: grimor.runa, beat: contact, hit: 3, volume: 0.8, pitch: 1.189, spread: 0}
+  - {play: grimor.runa, beat: contact, hit: 4, volume: 0.8, pitch: 1.335, spread: 0}
+  - {play: grimor.runa, beat: contact, hit: 5, volume: 0.8, pitch: 1.498, spread: 0}
+  - {play: grimor.zatrzask, beat: contact, hit: 6, volume: 1.9, spread: 0}
+  - {play: grimor.trafienie, beat: hit, volume: 0.5, pitch: 0.9}
+
+# ---------------------------------------------------------------- RAIGEN, OSTRZE BURZY: trzask prądu, a za nim grzmot
+combo_raigen_1:
+  - {play: raigen.iskra, beat: contact, start: -1, hit: 0}
+  - {play: raigen.trafienie, beat: hit, volume: 0.9}
+combo_raigen_2:
+  - {play: raigen.blysk, beat: contact, start: -1, hit: 0}
+  - {play: raigen.trafienie, beat: hit, volume: 0.85, pitch: 1.08}
+combo_raigen_3:
+  - {play: raigen.rozped, beat: contact, start: -4, hit: 0, volume: 0.8}
+  - {play: raigen.galaz, beat: contact, hit: 0, pitch: 1.06}
+  - {play: raigen.galaz, beat: contact, hit: 1, pitch: 0.9}
+  - {play: raigen.galaz, beat: contact, hit: 2, volume: 1.1, pitch: 0.76}
+  - {play: raigen.trafienie, beat: hit, volume: 0.7, pitch: 1.04}
+raigen_heavy:
+  - {play: raigen.zbiera, beat: contact, start: -6, hit: 0}
+  - {play: raigen.niebo, beat: contact, volume: 1.4}
+  - {play: raigen.trafienie, beat: hit, volume: 0.7, pitch: 0.9}
+raigen_skill1:
+  - {play: raigen.wyrzut, beat: contact, start: -1, hit: 0}
+  - {play: raigen.skok, beat: leap, start: 0, hit: 0, volume: 0.9, pitch: 1}
+  - {play: raigen.skok, beat: leap, start: 1, hit: 1, volume: 0.9, pitch: 1.19}
+  - {play: raigen.skok, beat: leap, start: 2, hit: 2, volume: 0.9, pitch: 1.33}
+  - {play: raigen.skok, beat: leap, start: 3, hit: 3, volume: 0.9, pitch: 1.5}
+  - {play: raigen.skok, beat: leap, start: 4, hit: 4, volume: 0.9, pitch: 1.78}
+  - {play: raigen.skok, beat: leap, start: 5, hit: 5, volume: 0.9, pitch: 2}
+  - {play: raigen.trafienie, beat: hit, volume: 0.7}
+raigen_skill2:
+  - {play: raigen.doskok, beat: contact, start: -3, hit: 0}
+  - {play: raigen.trafienie, beat: hit, volume: 0.8, pitch: 1.1}
+raigen_ultimate:
+  - {play: raigen.wzywa, beat: contact, start: -10, hit: 0, spread: 0}
+  - {play: raigen.ulewa, beat: contact, start: -2, hit: 0, volume: 0.8, spread: 0}
+  - {play: raigen.uderzenie, beat: contact, hit: 0, volume: 1.2, pitch: 1.12}
+  - {play: raigen.uderzenie, beat: contact, hit: 1, volume: 1.2, pitch: 0.95}
+  - {play: raigen.uderzenie, beat: contact, hit: 2, volume: 1.2, pitch: 1.09}
+  - {play: raigen.uderzenie, beat: contact, hit: 3, volume: 1.2, pitch: 0.91}
+  - {play: raigen.uderzenie, beat: contact, hit: 4, volume: 1.2, pitch: 1.05}
+  - {play: raigen.uderzenie, beat: contact, hit: 5, volume: 1.2, pitch: 0.88}
+  - {play: raigen.uderzenie, beat: contact, hit: 6, volume: 1.2, pitch: 1.02}
+  - {play: raigen.uderzenie, beat: contact, hit: 7, volume: 1.2, pitch: 0.84}
+  - {play: raigen.uderzenie, beat: contact, hit: 8, volume: 1.2, pitch: 0.98}
+  - {play: raigen.grzmot, beat: contact, hit: last, volume: 2, spread: 0}
+  - {play: raigen.trafienie, beat: hit, volume: 0.45, pitch: 0.96}
+
+# ---------------------------------------------------------------- ASTRA, ŁUK GWIAZD: cięciwa i szklane nuty jednego akordu
+combo_astra_1:
+  - {play: astra.naciag, beat: prepare, volume: 0.7}
+  - {play: astra.strzal, beat: contact, hit: 0}
+  - {play: astra.nuta, beat: contact, hit: 0, volume: 0.7, spread: 0}
+  - {play: astra.trafienie, beat: hit, volume: 0.9}
+combo_astra_2:
+  - {play: astra.naciag, beat: prepare, volume: 0.7, pitch: 1.08}
+  - {play: astra.strzal, beat: contact, hit: 0, pitch: 1.05}
+  - {play: astra.nuta, beat: contact, hit: 0, volume: 0.7, pitch: 1.26, spread: 0}
+  - {play: astra.trafienie, beat: hit, volume: 0.85, pitch: 1.06}
+combo_astra_3:
+  - {play: astra.naciag, beat: prepare, volume: 0.8, pitch: 0.94}
+  - {play: astra.strzal, beat: contact, hit: 0, volume: 1.1, pitch: 0.92}
+  - {play: astra.akord, beat: contact, hit: 0, volume: 0.8, spread: 0}
+  - {play: astra.trafienie, beat: hit, volume: 0.8, pitch: 0.95}
+astra_heavy:
+  - {play: astra.napiecie, beat: prepare, spread: 0}
+  - {play: astra.promien, beat: contact, hit: 0, spread: 0}
+  - {play: astra.trafienie, beat: hit, volume: 0.8, pitch: 0.84}
+astra_skill1:
+  - {play: astra.orbita, beat: prepare, spread: 0}
+  - {play: astra.strzal, beat: contact, hit: 0, volume: 0.7, pitch: 1.1}
+  - {play: astra.nuta, beat: contact, start: 0, hit: 0, volume: 0.6, pitch: 1, spread: 0}
+  - {play: astra.nuta, beat: contact, start: 2, hit: 0, volume: 0.6, pitch: 1.26, spread: 0}
+  - {play: astra.nuta, beat: contact, start: 4, hit: 0, volume: 0.6, pitch: 1.498, spread: 0}
+  - {play: astra.nuta, beat: contact, start: 6, hit: 0, volume: 0.6, pitch: 1.888, spread: 0}
+  - {play: astra.trafienie, beat: hit, volume: 0.7, pitch: 1.15}
+astra_skill2:
+  - {play: astra.naciag, beat: prepare, volume: 0.8, pitch: 0.9}
+  - {play: astra.strzal, beat: contact, start: -2, hit: 0, volume: 0.9, pitch: 0.9}
+  - {play: astra.otwarcie, beat: contact, start: -3, hit: 0, spread: 0}
+  - {play: astra.ulewa, beat: contact, hit: 0, volume: 0.9, pitch: 1}
+  - {play: astra.ulewa, beat: contact, hit: 1, volume: 0.9, pitch: 1.06}
+  - {play: astra.ulewa, beat: contact, hit: 2, volume: 0.9, pitch: 0.96}
+  - {play: astra.ulewa, beat: contact, hit: 3, volume: 0.9, pitch: 1.1}
+  - {play: astra.ulewa, beat: contact, hit: 4, volume: 0.9, pitch: 1.02}
+  - {play: astra.ulewa, beat: contact, hit: 5, volume: 0.9, pitch: 0.92}
+  - {play: astra.trafienie, beat: hit, volume: 0.4, pitch: 1.2}
+astra_ultimate:
+  - {play: astra.linia, beat: contact, start: -19, hit: 0, volume: 0.7, spread: 0}
+  - {play: astra.nuta, beat: contact, start: -19, hit: 0, pitch: 1, spread: 0}
+  - {play: astra.linia, beat: contact, start: -16, hit: 0, volume: 0.7, spread: 0}
+  - {play: astra.nuta, beat: contact, start: -16, hit: 0, pitch: 1.26, spread: 0}
+  - {play: astra.linia, beat: contact, start: -13, hit: 0, volume: 0.7, spread: 0}
+  - {play: astra.nuta, beat: contact, start: -13, hit: 0, pitch: 1.498, spread: 0}
+  - {play: astra.linia, beat: contact, start: -11, hit: 0, volume: 0.7, spread: 0}
+  - {play: astra.nuta, beat: contact, start: -11, hit: 0, pitch: 1.888, spread: 0}
+  - {play: astra.linia, beat: contact, start: -9, hit: 0, volume: 0.7, spread: 0}
+  - {play: astra.nuta, beat: contact, start: -9, hit: 0, pitch: 2, spread: 0}
+  - {play: astra.spadek, beat: contact, start: -12, hit: 0, volume: 1.2, spread: 0}
+  - {play: astra.strzal, beat: contact, start: -5, hit: 0, volume: 0.7, pitch: 0.8}
+  - {play: astra.wybuch, beat: contact, hit: 0, volume: 2, spread: 0}
+  - {play: astra.trafienie, beat: hit, volume: 0.4, pitch: 0.9}
+
+# ---------------------------------------------------------------- HANAMI, OSTRZE SAKURY: jedwab, płatki i bambusowe dzwonki, a stal na samym końcu
+combo_hanami_1:
+  - {play: hanami.ciecie, beat: contact, start: -1, hit: 0}
+  - {play: hanami.trafienie, beat: hit, volume: 0.9}
+combo_hanami_2:
+  - {play: hanami.powiew, beat: contact, start: -1, hit: 0}
+  - {play: hanami.trafienie, beat: hit, volume: 0.85, pitch: 1.06}
+combo_hanami_3:
+  - {play: hanami.wstega, beat: contact, start: -1, hit: 0, volume: 0.9, pitch: 0.94}
+  - {play: hanami.wstega, beat: contact, start: 2, hit: 0, volume: 0.95, pitch: 1.05}
+  - {play: hanami.wstega, beat: contact, start: 5, hit: 0, volume: 1.05, pitch: 1.17}
+  - {play: hanami.dzwonek, beat: contact, hit: 0, volume: 0.4, pitch: 1, spread: 0}
+  - {play: hanami.dzwonek, beat: contact, hit: 1, volume: 0.4, pitch: 1.122, spread: 0}
+  - {play: hanami.dzwonek, beat: contact, hit: 2, volume: 0.4, pitch: 1.335, spread: 0}
+  - {play: hanami.trafienie, beat: hit, volume: 0.75, pitch: 1.04}
+hanami_heavy:
+  - {play: hanami.paki, beat: contact, start: -5, hit: 0}
+  - {play: hanami.kwiat, beat: contact, hit: 0, volume: 1.1}
+  - {play: hanami.kwiat, beat: contact, hit: 1, volume: 1.1, pitch: 1.12}
+  - {play: hanami.dzwonek, beat: contact, hit: 0, volume: 0.4, pitch: 1.498, spread: 0}
+  - {play: hanami.dzwonek, beat: contact, hit: 1, volume: 0.4, pitch: 1.122, spread: 0}
+  - {play: hanami.trafienie, beat: hit, volume: 0.75, pitch: 0.94}
+hanami_skill1:
+  - {play: hanami.rzeka, beat: contact, start: -1, hit: 0, spread: 0}
+  - {play: hanami.trafienie, beat: hit, volume: 0.7, pitch: 1.08}
+hanami_skill2:
+  - {play: hanami.drzewo, beat: contact, start: -4, hit: 0, spread: 0}
+  - {play: hanami.akord, beat: contact, hit: 0, spread: 0}
+hanami_follow:
+  - {play: hanami.krag, beat: contact, start: -1, hit: 0}
+  - {play: hanami.krag, beat: contact, start: 3, hit: 0, pitch: 1.12}
+  - {play: hanami.trafienie, beat: hit, volume: 0.6, pitch: 1.1}
+hanami_ultimate:
+  - {play: hanami.zrywa, beat: contact, start: -12, hit: 0, spread: 0}
+  - {play: hanami.drzewo, beat: contact, start: -7, hit: 0, pitch: 0.8, spread: 0}
+  - {play: hanami.burza, beat: contact, hit: 0, volume: 1.2, spread: 0}
+  - {play: hanami.platki, beat: contact, start: 2, hit: 0, volume: 0.8, pitch: 1.04}
+  - {play: hanami.platki, beat: contact, start: 5, hit: 0, volume: 0.8, pitch: 1.14}
+  - {play: hanami.platki, beat: contact, start: 8, hit: 0, volume: 0.8, pitch: 0.98}
+  - {play: hanami.platki, beat: contact, start: 11, hit: 0, volume: 0.8, pitch: 1.08}
+  - {play: hanami.platki, beat: contact, start: 14, hit: 0, volume: 0.8, pitch: 1.18}
+  - {play: hanami.platki, beat: contact, start: 17, hit: 0, volume: 0.8, pitch: 1.02}
+  - {play: hanami.platki, beat: contact, start: 20, hit: 0, volume: 0.8, pitch: 1.12}
+  - {play: hanami.platki, beat: contact, start: 23, hit: 0, volume: 0.8, pitch: 0.96}
+  - {play: hanami.platki, beat: contact, start: 26, hit: 0, volume: 0.8, pitch: 1.06}
+  - {play: hanami.platki, beat: contact, start: 29, hit: 0, volume: 0.8, pitch: 1.16}
+  - {play: hanami.platki, beat: contact, start: 32, hit: 0, volume: 0.8, pitch: 1}
+  - {play: hanami.platki, beat: contact, start: 35, hit: 0, volume: 0.8, pitch: 1.1}
+  - {play: hanami.ostatnie, beat: contact, hit: last, volume: 2, spread: 0}
+  - {play: hanami.trafienie, beat: hit, volume: 0.4, pitch: 1.06}
+
+# ---------------------------------------------------------------- NOCTIS, KOSA OTCHŁANI: długie, niskie ostrze, wdech przed każdym ciosem, łańcuch i dusze
+combo_noctis_1:
+  - {play: noctis.ciecie, beat: contact, start: -3, hit: 0}
+  - {play: noctis.trafienie, beat: hit, volume: 0.85}
+combo_noctis_2:
+  - {play: noctis.powrot, beat: contact, start: -3, hit: 0}
+  - {play: noctis.trafienie, beat: hit, volume: 0.9, pitch: 0.92}
+combo_noctis_3:
+  - {play: noctis.zniwa, beat: contact, start: -3, hit: 0, spread: 0}
+  - {play: noctis.trafienie, beat: hit, volume: 0.85, pitch: 0.86}
+  - {play: noctis.dusza, beat: hit, start: 5, volume: 0.5}
+noctis_heavy:
+  - {play: noctis.rzut, beat: contact, start: -1, hit: 0}
+  - {play: noctis.zawrot, beat: turn}
+  - {play: noctis.lapie, beat: back}
+  - {play: noctis.trafienie, beat: hit, volume: 0.8, pitch: 1.06}
+noctis_skill1:
+  - {play: noctis.oko, beat: contact, start: -5, hit: 0, spread: 0}
+  - {play: noctis.wdech, beat: contact, start: -4, hit: 0, pitch: 1}
+  - {play: noctis.wdech, beat: contact, start: 1, hit: 0, pitch: 0.9}
+  - {play: noctis.trafienie, beat: hit, volume: 0.6, pitch: 0.8}
+noctis_skill2:
+  - {play: noctis.szczeki, beat: contact, start: -3, hit: 0, spread: 0}
+  - {play: noctis.trafienie, beat: hit, volume: 0.85, pitch: 0.9}
+  - {play: noctis.wysysanie, beat: hit, start: 1, volume: 0.8, spread: 0}
+noctis_ultimate:
+  - {play: noctis.rozdarcie, beat: contact, start: -14, hit: 0, volume: 1.2, spread: 0}
+  - {play: noctis.szepty, beat: contact, start: 0, hit: 0, volume: 0.9, spread: 0}
+  - {play: noctis.szczelina, beat: contact, start: -2, hit: 0, pitch: 0.9, spread: 0}
+  - {play: noctis.szczelina, beat: contact, start: 3, hit: 0, pitch: 1.05, spread: 0}
+  - {play: noctis.szczelina, beat: contact, start: 8, hit: 0, pitch: 1.2, spread: 0}
+  - {play: noctis.szczelina, beat: contact, start: 13, hit: 0, pitch: 1, spread: 0}
+  - {play: noctis.szczelina, beat: contact, start: 18, hit: 0, pitch: 1.15, spread: 0}
+  - {play: noctis.szczelina, beat: contact, start: 23, hit: 0, pitch: 0.95, spread: 0}
+  - {play: noctis.szczelina, beat: contact, start: 28, hit: 0, pitch: 1.1, spread: 0}
+  - {play: noctis.szczelina, beat: contact, start: 33, hit: 0, pitch: 0.9, spread: 0}
+  - {play: noctis.zatrzask, beat: contact, start: 34, hit: 0, volume: 2, spread: 0}
+  - {play: noctis.trafienie, beat: hit, volume: 0.45}
+
+# ---------------------------------------------------------------- ARCANUM, KOSTUR ARCYMAGA: śpiew kryształu w D-dur: jeden ton rozchodzi się na trzy, a złoto klika jak zamek
+combo_arcanum_1:
+  - {play: arcanum.luk, beat: contact, start: -3, hit: 0}
+  - {play: arcanum.trafienie, beat: hit}
+  - {play: arcanum.rozprysk, beat: stuck}
+  - {play: arcanum.rozprysk, beat: spent, volume: 0.6, pitch: 1.12}
+combo_arcanum_2:
+  - {play: arcanum.spirala, beat: contact, start: -3, hit: 0}
+  - {play: arcanum.trafienie, beat: hit, pitch: 1.06}
+  - {play: arcanum.rozprysk, beat: stuck}
+  - {play: arcanum.rozprysk, beat: spent, volume: 0.6, pitch: 1.12}
+combo_arcanum_3:
+  - {play: arcanum.helisa, beat: contact, start: -3, hit: 0}
+  - {play: arcanum.trafienie, beat: hit, volume: 0.85, pitch: 0.92}
+  - {play: arcanum.rozprysk, beat: stuck}
+  - {play: arcanum.rozprysk, beat: spent, volume: 0.6, pitch: 1.12}
+arcanum_heavy:
+  - {play: arcanum.krysztal, beat: contact, start: -7, hit: 0, spread: 0}
+  - {play: arcanum.pekniecie, beat: contact, hit: 0}
+  - {play: arcanum.wybuch, beat: contact, start: 4, hit: 0, volume: 1.4}
+  - {play: arcanum.trafienie, beat: hit, volume: 0.7, pitch: 0.86}
+arcanum_skill1:
+  - {play: arcanum.krag, beat: contact, start: -5, hit: 0, spread: 0}
+  - {play: arcanum.zapadka, beat: contact, hit: 0, pitch: 1, spread: 0}
+  - {play: arcanum.zapadka, beat: contact, hit: 1, pitch: 1.122, spread: 0}
+  - {play: arcanum.zapadka, beat: contact, hit: 2, pitch: 1.26, spread: 0}
+  - {play: arcanum.zapadka, beat: contact, hit: 3, pitch: 1.498, spread: 0}
+  - {play: arcanum.zapadka, beat: contact, hit: 4, pitch: 0.749, spread: 0}
+  - {play: arcanum.zamkniecie, beat: contact, hit: 4, volume: 0.8, spread: 0}
+  - {play: arcanum.trafienie, beat: hit, volume: 0.55, pitch: 1.1}
+arcanum_skill2:
+  - {play: arcanum.promien, beat: contact, start: -4, hit: 0, volume: 1.1, spread: 0}
+  - {play: arcanum.barwa, beat: contact, hit: 0, volume: 0.75, pitch: 0.749, spread: 0}
+  - {play: arcanum.barwa, beat: contact, hit: 1, volume: 0.75, pitch: 0.841, spread: 0}
+  - {play: arcanum.barwa, beat: contact, hit: 2, volume: 0.75, pitch: 1, spread: 0}
+  - {play: arcanum.barwa, beat: contact, hit: 3, volume: 0.75, pitch: 1.122, spread: 0}
+  - {play: arcanum.barwa, beat: contact, hit: 4, volume: 0.75, pitch: 1.26, spread: 0}
+  - {play: arcanum.barwa, beat: contact, hit: 5, volume: 0.75, pitch: 1.498, spread: 0}
+  - {play: arcanum.barwa, beat: contact, hit: 6, volume: 0.75, pitch: 1.682, spread: 0}
+  - {play: arcanum.barwa, beat: contact, hit: 7, volume: 0.75, pitch: 2, spread: 0}
+  - {play: arcanum.trafienie, beat: hit, volume: 0.4, pitch: 1.2}
+arcanum_ultimate:
+  - {play: arcanum.wyrok, beat: contact, start: -18, hit: 0, volume: 1.1, spread: 0}
+  - {play: arcanum.kolumna, beat: contact, hit: 0, volume: 1.2, pitch: 0.841, spread: 0}
+  - {play: arcanum.kolumna, beat: contact, hit: 1, volume: 1.2, pitch: 0.944, spread: 0}
+  - {play: arcanum.kolumna, beat: contact, hit: 2, volume: 1.2, pitch: 1.06, spread: 0}
+  - {play: arcanum.kolumna, beat: contact, hit: 3, volume: 1.2, pitch: 1.189, spread: 0}
+  - {play: arcanum.kolumna, beat: contact, hit: 4, volume: 1.2, pitch: 1.335, spread: 0}
+  - {play: arcanum.kolumna, beat: contact, hit: 5, volume: 1.2, pitch: 0.794, spread: 0}
+  - {play: arcanum.zamkniecie, beat: contact, start: 27, hit: 0, volume: 1.2, spread: 0}
+  - {play: arcanum.trafienie, beat: hit, volume: 0.5, pitch: 0.9}
+
+# ---------------------------------------------------------------- DRAVEN, WIELKI MIECZ SMOKA: ciężka stal, a po niej zwierzę: łopot skóry, warkot, ogon, ogień i kłapnięcie szczęk
+combo_draven_1:
+  - {play: draven.skrzydla, beat: contact, start: -4, hit: 0}
+  - {play: draven.trafienie, beat: hit}
+combo_draven_2:
+  - {play: draven.zagarniecie, beat: contact, start: -4, hit: 0}
+  - {play: draven.trafienie, beat: hit, pitch: 0.94}
+combo_draven_3:
+  - {play: draven.spadek, beat: contact, start: -5, hit: 0}
+  - {play: draven.rozlam, beat: contact, volume: 1.2}
+  - {play: draven.trafienie, beat: hit, volume: 0.85, pitch: 0.86}
+draven_heavy:
+  - {play: draven.ogon, beat: contact, start: -4, hit: 0, volume: 1.1}
+  - {play: draven.rozbicie, beat: contact, volume: 1.1}
+  - {play: draven.trafienie, beat: hit, volume: 0.85, pitch: 0.9}
+draven_skill1:
+  - {play: draven.glowa, beat: contact, start: -7, hit: 0, spread: 0}
+  - {play: draven.zianie, beat: contact, start: -1, hit: 0, volume: 1.2, spread: 0}
+  - {play: draven.fala, beat: contact, hit: 0, volume: 0.8, pitch: 1.12}
+  - {play: draven.fala, beat: contact, hit: 1, volume: 0.8, pitch: 1.06}
+  - {play: draven.fala, beat: contact, hit: 2, volume: 0.8, pitch: 1}
+  - {play: draven.fala, beat: contact, hit: 3, volume: 0.8, pitch: 0.94}
+  - {play: draven.fala, beat: contact, hit: 4, volume: 0.8, pitch: 0.86}
+  - {play: draven.trafienie, beat: hit, volume: 0.4, pitch: 1.15}
+draven_skill2:
+  - {play: draven.wzlot, beat: contact, start: -8, hit: 0, spread: 0}
+  - {play: draven.ladowanie, beat: contact, volume: 1.4}
+  - {play: draven.trafienie, beat: hit, volume: 0.8, pitch: 0.82}
+draven_ultimate:
+  - {play: draven.paszcza, beat: contact, start: -18, hit: 0, volume: 1.2, spread: 0}
+  - {play: draven.ryk, beat: contact, start: -1, hit: 0, volume: 1.4, spread: 0}
+  - {play: draven.fala, beat: contact, hit: 0, volume: 1, pitch: 0.94}
+  - {play: draven.fala, beat: contact, hit: 1, volume: 1, pitch: 0.9}
+  - {play: draven.fala, beat: contact, hit: 2, volume: 1, pitch: 0.86}
+  - {play: draven.fala, beat: contact, hit: 3, volume: 1, pitch: 0.82}
+  - {play: draven.fala, beat: contact, hit: 4, volume: 1, pitch: 0.79}
+  - {play: draven.fala, beat: contact, hit: 5, volume: 1, pitch: 0.76}
+  - {play: draven.fala, beat: contact, hit: 6, volume: 1, pitch: 0.73}
+  - {play: draven.klapniecie, beat: contact, hit: 7, volume: 1.6, spread: 0}
+  - {play: draven.trafienie, beat: hit, volume: 0.45, pitch: 0.9}
+
+# ---------------------------------------------------------------- CRIMSON, OSTRZE KRWI: jedwab, kryształ i jedno uderzenie serca: szybki świst, szklany trzask, a pod spodem głuche „bum-bum”
+combo_crimson_1:
+  - {play: crimson.krzyz, beat: contact, start: -2, hit: 0}
+  - {play: crimson.trafienie, beat: hit}
+combo_crimson_2:
+  - {play: crimson.rana, beat: contact, start: -2, hit: 0}
+  - {play: crimson.trafienie, beat: hit, volume: 0.85, pitch: 1.08}
+combo_crimson_3:
+  - {play: crimson.hak, beat: contact, start: -3, hit: 0}
+  - {play: crimson.krople, beat: hit, start: 4, volume: 0.7}
+  - {play: crimson.trafienie, beat: hit, pitch: 0.9}
+crimson_heavy:
+  - {play: crimson.serce, beat: prepare, volume: 1.1}
+  - {play: crimson.pchniecie, beat: contact, start: -1, hit: 0, volume: 1.1}
+  - {play: crimson.krysztaly, beat: contact, volume: 1}
+  - {play: crimson.krople, beat: hit, start: 5, volume: 0.8}
+  - {play: crimson.trafienie, beat: hit, volume: 0.9, pitch: 0.84}
+crimson_skill1:
+  - {play: crimson.fala, beat: contact, start: -2, hit: 0, volume: 1.2}
+  - {play: crimson.krople, beat: hit, start: 4, volume: 0.7}
+  - {play: crimson.trafienie, beat: hit, volume: 0.85, pitch: 0.94}
+  - {play: crimson.krysztal, beat: stuck, volume: 0.8}
+  - {play: crimson.krysztal, beat: spent, volume: 0.5, pitch: 0.9}
+crimson_skill2:
+  - {play: crimson.ciernie, beat: contact, start: -1, hit: 0, volume: 1.1}
+  - {play: crimson.wysysanie, beat: contact, start: 3, volume: 1, spread: 0}
+  - {play: crimson.trafienie, beat: hit, volume: 0.7, pitch: 0.96}
+crimson_ultimate:
+  - {play: crimson.wir, beat: contact, start: -8, hit: 0, volume: 1.2, spread: 0}
+  - {play: crimson.serce, beat: contact, hit: 0, volume: 0.9, pitch: 0.9, spread: 0}
+  - {play: crimson.serce, beat: contact, hit: 1, volume: 0.9, pitch: 0.94, spread: 0}
+  - {play: crimson.serce, beat: contact, hit: 2, volume: 0.95, pitch: 0.98, spread: 0}
+  - {play: crimson.serce, beat: contact, hit: 3, volume: 1, pitch: 1.02, spread: 0}
+  - {play: crimson.serce, beat: contact, hit: 4, volume: 1, pitch: 1.07, spread: 0}
+  - {play: crimson.serce, beat: contact, hit: 5, volume: 1.05, pitch: 1.12, spread: 0}
+  - {play: crimson.serce, beat: contact, hit: 6, volume: 1.05, pitch: 1.18, spread: 0}
+  - {play: crimson.serce, beat: contact, hit: 7, volume: 1.1, pitch: 1.24, spread: 0}
+  - {play: crimson.ostrze, beat: contact, hit: 1, volume: 0.75, pitch: 0.91}
+  - {play: crimson.ostrze, beat: contact, hit: 2, volume: 0.75, pitch: 0.96}
+  - {play: crimson.ostrze, beat: contact, hit: 3, volume: 0.75, pitch: 1.01}
+  - {play: crimson.ostrze, beat: contact, hit: 4, volume: 0.75, pitch: 1.06}
+  - {play: crimson.ostrze, beat: contact, hit: 5, volume: 0.75, pitch: 1.11}
+  - {play: crimson.ostrze, beat: contact, hit: 6, volume: 0.75, pitch: 1.16}
+  - {play: crimson.ostrze, beat: contact, hit: 7, volume: 0.75, pitch: 1.21}
+  - {play: crimson.ostrze, beat: contact, hit: 8, volume: 0.75, pitch: 1.26}
+  - {play: crimson.final, beat: contact, start: 31, hit: 0, volume: 1.6, spread: 0}
+  - {play: crimson.trafienie, beat: hit, volume: 0.5, pitch: 1.1}
+
+# ---------------------------------------------------------------- CHRONOS, KATANA CZASU: tyknięcia, mosiężne zębatki, taśma puszczona od tyłu i szkło
+combo_chronos_1:
+  - {play: chronos.ciecie, beat: contact, start: -1, hit: 0}
+  - {play: chronos.trafienie, beat: hit}
+combo_chronos_2:
+  - {play: chronos.sekunda, beat: contact, start: -1, hit: 0}
+  - {play: chronos.trafienie, beat: hit, volume: 0.95, pitch: 1.05}
+combo_chronos_3:
+  - {play: chronos.cios, beat: contact, start: -2, hit: 0}
+  - {play: chronos.echo, beat: contact, start: 1, hit: 0}
+  - {play: chronos.trafienie, beat: hit, pitch: 0.94}
+chronos_heavy:
+  - {play: chronos.uderzenie, beat: contact, start: -4, hit: 0, volume: 1.1}
+  - {play: chronos.przewiniecie, beat: contact, start: 2, hit: 0, volume: 1.1, spread: 0}
+  - {play: chronos.trafienie, beat: hit, volume: 0.9, pitch: 0.86}
+chronos_skill1:
+  - {play: chronos.strefa, beat: contact, start: -4, hit: 0, volume: 1.2, spread: 0}
+  - {play: chronos.trafienie, beat: hit, volume: 0.8, pitch: 1.08}
+chronos_skill2:
+  - {play: chronos.skok, beat: prepare, volume: 1.1, spread: 0}
+  - {play: chronos.wyjscie, beat: contact, hit: 0, volume: 1.05}
+  - {play: chronos.pekniecie, beat: prepare, start: 15, volume: 0.9}
+  - {play: chronos.trafienie, beat: hit, volume: 0.85, pitch: 0.96}
+chronos_ultimate:
+  - {play: chronos.stop, beat: contact, start: -8, hit: 0, volume: 1.3, spread: 0}
+  - {play: chronos.trafienie, beat: hit, volume: 0.6, pitch: 1.12}
+chronos_follow:
+  - {play: chronos.cykniecie, beat: contact, hit: 0, volume: 0.8, pitch: 0.8, spread: 0}
+  - {play: chronos.cykniecie, beat: contact, hit: 1, volume: 0.82, pitch: 0.845, spread: 0}
+  - {play: chronos.cykniecie, beat: contact, hit: 2, volume: 0.84, pitch: 0.89, spread: 0}
+  - {play: chronos.cykniecie, beat: contact, hit: 3, volume: 0.86, pitch: 0.935, spread: 0}
+  - {play: chronos.cykniecie, beat: contact, hit: 4, volume: 0.88, pitch: 0.98, spread: 0}
+  - {play: chronos.cykniecie, beat: contact, hit: 5, volume: 0.9, pitch: 1.025, spread: 0}
+  - {play: chronos.cykniecie, beat: contact, hit: 6, volume: 0.92, pitch: 1.07, spread: 0}
+  - {play: chronos.cykniecie, beat: contact, hit: 7, volume: 0.94, pitch: 1.115, spread: 0}
+  - {play: chronos.cykniecie, beat: contact, hit: 8, volume: 0.96, pitch: 1.16, spread: 0}
+  - {play: chronos.cykniecie, beat: contact, hit: 9, volume: 0.98, pitch: 1.205, spread: 0}
+  - {play: chronos.trafienie, beat: hit, volume: 0.45, pitch: 1.2}
+chronos_follow2:
+  - {play: chronos.uwolnienie, beat: contact, start: -6, hit: 0, volume: 1.9, spread: 0}
+  - {play: chronos.trafienie, beat: hit, volume: 0.8, pitch: 0.8}
+
+# ---------------------------------------------------------------- NEBULA, MIECZ GALAKTYKI: niskie przeloty, gaz, który się rozwija, i skały
+combo_nebula_1:
+  - {play: nebula.ogon, beat: contact, start: -2, hit: 0}
+  - {play: nebula.trafienie, beat: hit}
+combo_nebula_2:
+  - {play: nebula.planeta, beat: contact, start: -3, hit: 0}
+  - {play: nebula.planeta, beat: contact, hit: 0, volume: 0.95, pitch: 1.16}
+  - {play: nebula.trafienie, beat: hit, volume: 0.8, pitch: 1.06}
+combo_nebula_3:
+  - {play: nebula.skrzydla, beat: contact, start: -3, hit: 0, volume: 1.1}
+  - {play: nebula.trafienie, beat: hit, volume: 1.1, pitch: 0.88}
+nebula_heavy:
+  - {play: nebula.zaplon, beat: contact, start: -6, hit: 0, volume: 0.7, pitch: 0.84, spread: 0}
+  - {play: nebula.zaplon, beat: contact, start: -5, hit: 0, volume: 0.76, pitch: 0.943, spread: 0}
+  - {play: nebula.zaplon, beat: contact, start: -4, hit: 0, volume: 0.82, pitch: 1.058, spread: 0}
+  - {play: nebula.zaplon, beat: contact, start: -3, hit: 0, volume: 0.88, pitch: 1.259, spread: 0}
+  - {play: nebula.zaplon, beat: contact, start: -2, hit: 0, volume: 0.94, pitch: 1.413, spread: 0}
+  - {play: nebula.nowa, beat: contact, start: -1, hit: 0, volume: 1.25}
+  - {play: nebula.trafienie, beat: hit, volume: 0.9, pitch: 0.84}
+nebula_skill1:
+  - {play: nebula.kometa, beat: contact, start: -3, hit: 0, volume: 1.1}
+  - {play: nebula.krater, beat: burst, volume: 1.35}
+  - {play: nebula.krater, beat: stuck, volume: 1, pitch: 1.1}
+  - {play: nebula.gasnie, beat: spent}
+  - {play: nebula.trafienie, beat: hit, pitch: 0.9}
+nebula_skill2:
+  - {play: nebula.pas, beat: contact, start: -2, hit: 0, volume: 1.1, spread: 0}
+  - {play: nebula.stuk, beat: contact, hit: 0, pitch: 1}
+  - {play: nebula.stuk, beat: contact, hit: 1, pitch: 0.94}
+  - {play: nebula.stuk, beat: contact, hit: 2, pitch: 1.06}
+  - {play: nebula.stuk, beat: contact, hit: 3, pitch: 0.9}
+  - {play: nebula.stuk, beat: contact, hit: 4, pitch: 1.02}
+  - {play: nebula.stuk, beat: contact, hit: 5, pitch: 0.84}
+  - {play: nebula.trafienie, beat: hit, volume: 0.55, pitch: 0.92}
+nebula_ultimate:
+  - {play: nebula.dziura, beat: contact, start: -13, hit: 0, volume: 1.35, spread: 0}
+  - {play: nebula.trafienie, beat: hit, volume: 0.5, pitch: 0.8}
+nebula_follow:
+  - {play: nebula.galaktyka, beat: contact, start: -4, hit: 0, volume: 1.9, spread: 0}
+  - {play: nebula.trafienie, beat: hit, volume: 0.8, pitch: 0.78}
+
+# ---------------------------------------------------------------- ETERNUM, OSTRZE STWÓRCY: jeden czysty ton, dwa tony, pełny akord, a na końcu chór
+combo_eternum_1:
+  - {play: eternum.ton, beat: contact, start: -2, hit: 0}
+  - {play: eternum.trafienie, beat: hit}
+combo_eternum_2:
+  - {play: eternum.dwa, beat: contact, start: -2, hit: 0}
+  - {play: eternum.trafienie, beat: hit, pitch: 1.06}
+combo_eternum_3:
+  - {play: eternum.akord, beat: contact, start: -3, hit: 0, volume: 1.1}
+  - {play: eternum.trafienie, beat: hit, volume: 1.1, pitch: 0.92}
+eternum_heavy:
+  - {play: eternum.korzen, beat: contact, start: -1, hit: 0, volume: 1.25}
+  - {play: eternum.trafienie, beat: hit, volume: 0.9, pitch: 0.86}
+eternum_skill1:
+  - {play: eternum.rozdarcie, beat: contact, start: -3, hit: 0, volume: 1.15}
+  - {play: eternum.gasnie, beat: stuck, volume: 1, pitch: 0.9}
+  - {play: eternum.gasnie, beat: spent}
+  - {play: eternum.trafienie, beat: hit, pitch: 1}
+eternum_skill2:
+  - {play: eternum.sad, beat: contact, start: -4, hit: 0, volume: 1.6, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 5, hit: 0, volume: 0.7, pitch: 1, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 7, hit: 0, volume: 0.7, pitch: 1.122, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 9, hit: 0, volume: 0.7, pitch: 1.26, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 11, hit: 0, volume: 0.7, pitch: 1.498, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 13, hit: 0, volume: 0.7, pitch: 1.682, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 15, hit: 0, volume: 0.7, pitch: 2, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 17, hit: 0, volume: 0.7, pitch: 1.682, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 19, hit: 0, volume: 0.7, pitch: 1.498, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 21, hit: 0, volume: 0.7, pitch: 1.26, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 23, hit: 0, volume: 0.7, pitch: 1.122, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 25, hit: 0, volume: 0.7, pitch: 1, spread: 0}
+  - {play: eternum.dzwon, beat: contact, start: 27, hit: 0, volume: 0.7, pitch: 0.749, spread: 0}
+  - {play: eternum.trafienie, beat: hit, volume: 0.8, pitch: 0.84}
+eternum_ultimate:
+  - {play: eternum.brama, beat: contact, start: -13, hit: 0, volume: 1.4, spread: 0}
+  - {play: eternum.trafienie, beat: hit, volume: 0.7, pitch: 0.8}
+eternum_follow:
+  - {play: eternum.fala, beat: contact, start: -10, hit: 0, volume: 1.9, spread: 0}
+  - {play: eternum.trafienie, beat: hit, volume: 0.8, pitch: 0.78}

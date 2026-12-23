@@ -86,24 +86,20 @@ Synergie (działają między bronią gracza a pomocnikami, bo pomocnicy co trzec
    `python3 -c "import generator, legendy_weapons; legendy_weapons.build(generator)"` (z katalogu `resourcepack`).
 2. Statystyki i ataki: nowy wpis w `bronie.yml` (opis kluczy jest na górze pliku). Efekt ataku to nazwa z
    `efekty.yml`.
-3. Dźwięki: `python3 legendy_sfx.py [folder z nagraniami wzorcowymi]` tworzy zdarzenia
-   `legendy.bron.<broń>.<zdarzenie>` (equip, unequip, prep, swing, swing_heavy, hit, hit_heavy, miss, crit, element,
-   tail, skill_1, skill_2, ultimate_charge_s / _m / _l, ultimate_release / impact / end). Własne nagranie dla
-   jednej broni wystarczy podmienić w `resourcepack/audio/sounds.json`. Pełny opis: `docs/legendy-sfx.md`.
+3. Własne kształty, dźwięki i ruchy: przepis krok po kroku jest w `docs/legendy-vfx.md`, „Nowa broń po kolei”.
+   Dopóki ich nie ma, broń uderza zwykłym łukiem cięcia i wspólnymi dźwiękami z `legendy_sfx.py` (zdarzenia
+   `legendy.bron.<broń>.<zdarzenie>`: equip, unequip, prep, swing, swing_heavy, hit, hit_heavy, miss, crit, element,
+   tail, skill_1, skill_2, ultimate_charge_s / _m / _l, ultimate_release / impact / end; `docs/legendy-sfx.md`).
 4. `./gradlew build` sprawdza, czy każda broń ma komplet ataków i czy każdy efekt istnieje.
 
 ## Efekty (VFX)
 
-Efekt to lista warstw na wspólnym zegarze, opisana w `efekty.yml`: model albo cząsteczki, kolor z palety broni,
-punkt zaczepienia, skala od–do, obrót, lot, krzywa, wygaszanie i od jakiej jakości warstwę widać. Kształty
-(łuk cięcia, półksiężyc, pierścień, fala uderzeniowa, wir, krąg magiczny, spirala, kryształ, kolec, ostrze energii,
-kula, meteor, promień, błyskawica, runy, szczelina, skały, smocza głowa i inne) rysuje `resourcepack/legendy_fx.py`
-w czterech stopniach przezroczystości. Podgląd kształtów: `python3 legendy_fx.py sheet podglad.png`.
-
-Podgląd całych ataków klatka po klatce bez wchodzenia do gry: `python3 legendy_preview.py weapon <id> plik.png`
-(albo `all <folder>` dla wszystkich broni). Skrypt ustawia warstwy tak samo jak `VfxStage` i nakłada tekstury tak
-jak klient, więc pokazuje kierunek, rozmiar i kolejność warstw. Nie pokazuje świecenia, cząsteczek z gry ani
-trafień (pociski lecą dalej za wroga).
+Każda z 20 broni ma ataki narysowane i nagrane tylko dla niej, a uderza ta sama broń, którą gracz trzyma w dłoni.
+Efekt to lista warstw na wspólnym zegarze, opisana w `efekty.yml`: kształt albo cząsteczki, punkt zaczepienia, skala
+od–do, obrót, lot, krzywa, wygaszanie i od jakiej jakości warstwę widać. Kształty broni rysują pliki
+`resourcepack/legendy_attacks_<broń>.py`, wspólne białe (reakcje żywiołów, broń bez własnych ataków) `legendy_fx.py`.
+Ruchy broni są w `ruch.yml`, dźwięki w `dzwieki.yml`. Filmy wszystkich ataków oczami gracza:
+`/mnt/project-files/legendy-wlasne-ataki/`.
 
 Rytm ataku (pięć taktów), motywy broni, limity wydajności i ustawienia jakości opisuje `docs/legendy-vfx.md`.
 Obrażenia nigdy nie zależą od jakości.
@@ -118,18 +114,15 @@ statystyki i zasięgi zostają. Sprzedaż za mcoiny nie jest jeszcze podpięta (
 - Brak bloom i shaderów: „świecenie” to jasne modele z pełną jasnością i białym rdzeniem pod kolorową warstwą.
 - Brak przezroczystości sterowanej z serwera: każdy kształt ma 4 tekstury o różnej przezroczystości i jest
   podmieniany w trakcie wygaszania.
-- Brak animacji szkieletowej gracza: zamach to animacja ręki z gry plus efekt cięcia; ciężar broni oddaje długi
-  zamach, chwilowe spowolnienie, zatrzymanie klatki po trafieniu i wstrząs widoku.
-- Młot jest jednoręczny (dwuręczny chwyt wymagałby sztuczki z kuszą, której nie da się sprawdzić bez gry).
+- Ręką gracza nie da się poruszać z serwera. Dlatego na czas ciosu przedmiot w dłoni ustępuje miejsca dużemu modelowi
+  tej samej broni, który robi zamach i wraca do dłoni. Ciężar broni oddaje długi zamach, chwilowe spowolnienie,
+  zatrzymanie klatki po trafieniu i wstrząs widoku.
 
 ## Stan sprawdzenia
 
-Sprawdzone: kompilacja bez ostrzeżeń, testy (wczytanie obu plików, komplet ataków i efektów, timing combo,
-celowanie, zapis broni, tabela rzadkości), budowa paczki zasobów, kierunek i rozmiar efektów na podglądzie poza grą
-(`legendy_preview.py`; wyszły na nim i zostały poprawione kolce i skały skupione przy graczu oraz odwrócony spód
-płaskich kształtów). **Nie sprawdzone w grze** (w chmurze nie ma klienta
-Minecrafta): ułożenie broni w ręce, kierunek i rozmiar efektów, barwienie i przezroczystość kształtów, brzmienie
-dźwięków, balans. To wymaga testu na serwerze testowym.
+Sprawdzone: kompilacja bez ostrzeżeń, testy (wczytanie plików, komplet ataków i efektów, timing combo, celowanie, zapis
+broni, tabela rzadkości), budowa paczki zasobów, wygląd i dźwięk każdego ataku na filmach z prawdziwego kodu wtyczki
+oraz próba wszystkich ataków na prawdziwym serwerze Paper 26.3 (22.12.2026, opis w `docs/legendy-vfx.md`).
+**Do obejrzenia w grze:** barwy i przezroczystość kształtów, płynność, brzmienie i głośność dźwięków, balans.
 
-Nie zrobione: analiza 10 nagrań MP4 (nie dotarły), własne ikony umiejętności w HUD (jest pasek z tekstem),
-sklep kosmetyków broni, osobne animacje wyciągania broni i zwycięstwa.
+Nie zrobione: sklep kosmetyków broni, osobne animacje wyciągania broni i zwycięstwa.

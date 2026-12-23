@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/legendy/bron/terron",
+  "display": {
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        -45
+      ],
+      "translation": [
+        -1.285,
+        3.536,
+        0
+      ],
+      "scale": [
+        0.9085,
+        0.9085,
+        0.9085
+      ]
+    }
+  }
+}

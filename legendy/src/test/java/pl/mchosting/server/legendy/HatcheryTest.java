@@ -304,7 +304,7 @@ final class HatcheryTest {
         assertTrue(c.room());
         assertTrue(c.upgrade());
         String text = plain(HatcheryResult.teamLines(r, strong));
-        assertTrue(text.contains("Moc: " + r.power(strong)), text);
+        assertTrue(text.contains("Siła: " + r.power(strong)), text);
         assertTrue(text.contains("Silniejszy od 1 z 1"), text);
         assertTrue(text.contains("wolne miejsce"), text);
         assertEquals(Roster.TeamChange.DONE, r.equip(strong));

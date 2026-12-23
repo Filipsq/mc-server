@@ -59,7 +59,7 @@ final class HatcheryResult {
     static List<String> teamLines(Roster r, int hero) {
         Compare c = compare(r, hero);
         List<String> lines = new ArrayList<>();
-        lines.add("<#F1F5FF>Moc: <#F6C453>" + c.power());
+        lines.add("<#F1F5FF>Siła: <#F6C453>" + c.power());
         if (c.inTeam()) {
             lines.add("<#64E99B>✓ Jest w Twojej drużynie");
             return lines;
@@ -67,11 +67,11 @@ final class HatcheryResult {
         int others = r.team.size();
         lines.add("<#9AA8C4>Silniejszy od <#F1F5FF>" + c.beaten() + " z " + others + "<#9AA8C4> w drużynie");
         if (c.weakest() >= 0)
-            lines.add("<#9AA8C4>Najsłabszy w drużynie: <#F1F5FF>" + Roster.NAMES[c.weakest()] + " <#9AA8C4>• moc "
+            lines.add("<#9AA8C4>Najsłabszy w drużynie: <#F1F5FF>" + Roster.NAMES[c.weakest()] + " <#9AA8C4>• siła "
                     + c.weakestPower());
         if (c.room()) lines.add("<#64E99B>✓ Masz wolne miejsce w drużynie");
         else if (c.upgrade())
-            lines.add("<#64E99B>▲ Wzmocni drużynę o " + (c.power() - c.weakestPower()) + " mocy (za najsłabszego)");
+            lines.add("<#64E99B>▲ Wzmocni drużynę o " + (c.power() - c.weakestPower()) + " siły (za najsłabszego)");
         else lines.add("<#9AA8C4>○ Nie jest silniejszy od nikogo z drużyny");
         return lines;
     }

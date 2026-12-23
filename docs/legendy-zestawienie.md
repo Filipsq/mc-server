@@ -122,11 +122,11 @@ zamachu i uderzenia; do tego każda broń ma dźwięki swojego żywiołu.
 | id | Nazwa | Rodzaj | Żywioł | Rzadkość | Motyw efektów | Rodzina dźwięku |
 |---|---|---|---|---|---|---|
 | kazen | Kazen (Katana Wiatru) | Katana | Wiatr | Niepospolita | wiatr (spirala, rozcięcie) | lekkie ostrze |
-| ignar | Ignar (Miecz Feniksa) | Miecz | Ogień | Epicka | magma (pęknięcia, odłamki skał) | ostrze |
+| ignar | Ignar (Miecz Feniksa) | Miecz | Ogień | Epicka | feniks (własne ataki) | własne nagrania |
 | hyora | Hyora (Lodowa Katana) | Katana | Lód | Rzadka | lód (odłamki, kryształy) | lekkie ostrze |
 | raigen | Raigen (Ostrze Burzy) | Katana | Elektryczność | Epicka | burza (wyładowania) | lekkie ostrze |
 | noctis | Noctis (Kosa Otchłani) | Kosa | Ciemność | Legendarna | astral (gwiazdy, konstelacja) | ciężkie ostrze |
-| terron | Terron (Młot Tytana) | Młot | Ziemia | Rzadka | magma (pęknięcia, odłamki skał) | obuch |
+| terron | Terron (Młot Tytana) | Młot | Ziemia | Rzadka | tytan (własne ataki) | własne nagrania |
 | umbra | Umbra (Sztylety Cienia) | Sztylety | Cień | Niepospolita | kryształy (ostrze energii, odłamki) | lekkie ostrze |
 | solaris | Solaris (Włócznia Światła) | Włócznia | Światło | Rzadka | piasek i złote runy | pchnięcie |
 | astra | Astra (Łuk Gwiazd) | Łuk | Kosmos | Epicka | astral (gwiazdy, konstelacja) | łuk |
@@ -180,9 +180,8 @@ zamachu i uderzenia; do tego każda broń ma dźwięki swojego żywiołu.
 
 ## Uwagi z przeglądu podglądów
 
-- **Terron (Młot Tytana)** ma motyw „magma”, ale kolory bierze z żywiołu Ziemia, więc pęknięcia są złoto-brązowe,
-  nie pomarańczowe jak lawa z briefu. Jeśli mają być pomarańczowe, trzeba zmienić kolory tego motywu (to decyzja
-  wizualna, nie balans).
+- **Terron (Młot Tytana)** od 22.12.2026 ma własne ataki: pęknięcia świecą złoto-pomarańczowo (wcześniej motyw
+  „magma” w kolorach ziemi).
 - **Noctis, ultimate „Szczelina wymiarowa”**: na podglądzie przez pierwsze 15 ticków prawie nic nie widać, szczelina
   pojawia się dopiero pod koniec. Warto sprawdzić w grze, czy ładowanie jest czytelne.
 - **Noctis, „Kradzież energii”**: łuki są bardzo duże w stosunku do postaci; do oceny w grze.

@@ -10,8 +10,6 @@ final class Crossing {
     static final double SPACING = 5;
     /** How far north of the middle of a hall the portals stand: clear of the pillars of all three hall shapes. */
     static final int DEPTH = 7;
-    /** Row of the portals in the entrance hall, which is shorter than a hall. */
-    static final int ENTRANCE_ROW = 9;
     /** Half the width of a portal's opening, and how far in front of or behind its plane a player may stand. */
     static final double HALF_WIDTH = 1.1, HALF_DEPTH = .9;
 

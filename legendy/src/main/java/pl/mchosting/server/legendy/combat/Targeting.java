@@ -9,6 +9,9 @@ import java.util.List;
  * Melee shapes ignore height differences (looking up or down still hits what stands in front of the player).
  */
 public final class Targeting {
+    /** How close a pull brings an enemy: to the middle of the attack, and to the eyes of the one who pulls. */
+    static final double HUDDLE = 0.8, ELBOW_ROOM = 2.2;
+
     private Targeting() {}
 
     /** An enemy as the rules see it. */
@@ -165,5 +168,19 @@ public final class Targeting {
             at = next;
         }
         return hit;
+    }
+
+    /**
+     * How far a pull moves an enemy towards the middle of the attack. It stops at arm's length from the player, about
+     * where enemies stop on their own: any closer it would stand in the player's eyes and hide the whole attack.
+     */
+    public static double drawn(Vec at, Vec middle, Vec player, double pull) {
+        Vec way = middle.sub(at).flat();
+        double distance = Math.min(pull, Math.max(0, way.length() - HUDDLE));
+        Vec from = at.sub(player).flat();
+        double closing = -from.dot(way.unit()), room = Math.min(ELBOW_ROOM, from.length());
+        if (closing <= 0) return distance;
+        double past = closing * closing - from.dot(from) + room * room;
+        return past <= 0 ? distance : Math.min(distance, Math.max(0, closing - Math.sqrt(past)));
     }
 }

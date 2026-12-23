@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/lowy/dzialo_gwiezdne",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        -90.0,
+        52.0,
+        62.0
+      ],
+      "translation": [
+        -2.815,
+        0.242,
+        2.429
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    }
+  }
+}

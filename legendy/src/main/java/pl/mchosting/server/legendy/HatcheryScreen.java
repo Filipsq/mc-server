@@ -12,6 +12,9 @@ import pl.mchosting.server.legendy.MenuArt.Align;
 /** Wylęgarnia: the ten eggs of one region on two painted shelves; a click opens the egg window. */
 final class HatcheryScreen extends MenuScreen {
     static final int[] EGGS = {11, 12, 13, 14, 15, 29, 30, 31, 32, 33};
+    /** The number and the price under an egg belong to it as well: a row below its slot. */
+    private static final int LABEL = 9;
+
     static final int[] GO = {48, 49, 50};
     static final int SIGIL = 8;
     /** Shown instead of a region's symbol to a player without the resource pack. */
@@ -54,13 +57,22 @@ final class HatcheryScreen extends MenuScreen {
         var title = new MenuArt.Title(MenuArt.HATCHERY);
         for (int i = 0; i < EGGS.length; i++) {
             int egg = region * 10 + i;
-            boolean open = egg / 2 <= member.roster.unlocked;
+            var info = HatcheryInfo.of(egg, member.roster.gems, member.roster.unlocked);
+            int x = 16 + EGGS[i] % 9 * 18;
             title.small(
                     String.valueOf(egg + 1),
                     i < 5 ? MenuArt.SMALL_SHELF_TOP : MenuArt.SMALL_SHELF_BOTTOM,
-                    16 + EGGS[i] % 9 * 18,
+                    x,
                     Align.CENTER,
-                    open ? "#F6C453" : "#9AA8C4");
+                    info.unlocked() ? "#F1F5FF" : "#9AA8C4");
+            // The price: green when one egg can be opened now, red when crystals are missing, grey while locked.
+            title.small(
+                    String.valueOf(info.cost()),
+                    i < 5 ? MenuArt.SMALL_PRICE_TOP : MenuArt.SMALL_PRICE_BOTTOM,
+                    x,
+                    Align.CENTER,
+                    !info.unlocked() ? "#9AA8C4" : info.missing() > 0 ? "#FF6464" : "#64E99B");
+            if (found(egg) == Atlas.pool(egg).length) title.tick(EGGS[i]);
         }
         title.label(LegendStyle.text("<#F1F5FF>Wylęgarnia • " + Atlas.REGIONS[region]), 40);
         return title.build(player, "<dark_gray>Wylęgarnia • " + Atlas.REGIONS[region]);
@@ -72,20 +84,18 @@ final class HatcheryScreen extends MenuScreen {
         for (int i = 0; i < EGGS.length; i++) {
             int egg = region * 10 + i;
             var info = HatcheryInfo.of(egg, r.gems, r.unlocked);
-            int[] pool = Atlas.pool(egg);
-            int owned = 0;
-            for (int id : pool) if (r.owns(id)) owned++;
+            int owned = found(egg), all = Atlas.pool(egg).length;
             var item = item(info.unlocked() ? Material.TURTLE_EGG : Material.GRAY_DYE)
                     .name((info.unlocked() ? GOLD : MUTED) + Atlas.egg(egg))
                     .line("Cena: " + TURQUOISE + "◆ " + info.cost())
-                    .line("Odkryte postacie: " + TEXT + owned + "/" + pool.length);
+                    .line("Odkryte postacie: " + TEXT + owned + "/" + all + (owned == all ? SUCCESS + " ✓" : ""));
             if (info.unlocked()) {
                 if (info.missing() > 0) item.line(WARNING + HatcheryInfo.missing(info.missing()));
                 item.action("LPM", "szanse i wyklucie");
             } else item.line(ERROR + "🔒 " + info.requirement()).action("LPM", "zobacz szanse");
             if (info.unlocked()) item.model(new NamespacedKey("mchosting", "legendy/egg" + egg));
             else item.model(player, "menu", "egg_locked");
-            put(EGGS[i], item.build(), () -> menus.egg(member, egg, false));
+            large(new int[] {EGGS[i], EGGS[i] + LABEL}, EGGS[i], item, () -> menus.egg(member, egg, false));
         }
         put(
                 SIGIL,
@@ -112,6 +122,13 @@ final class HatcheryScreen extends MenuScreen {
         if (region < 9) put(LegendStyle.NEXT, LegendStyle.page(player, true, region, 10), () -> turn(1));
         back("menu Legend", () -> menus.home(member));
         close();
+    }
+
+    /** How many of the companions of {@code egg} the player has. */
+    private int found(int egg) {
+        int owned = 0;
+        for (int id : Atlas.pool(egg)) if (member.roster.owns(id)) owned++;
+        return owned;
     }
 
     private void turn(int step) {

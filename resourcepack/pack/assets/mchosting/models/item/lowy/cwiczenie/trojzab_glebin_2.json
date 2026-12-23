@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/lowy/trojzab_glebin",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        -12.0,
+        -90.0,
+        25.0
+      ],
+      "translation": [
+        1.13,
+        0.485,
+        -1.16
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    }
+  }
+}

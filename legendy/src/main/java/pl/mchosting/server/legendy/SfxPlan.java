@@ -257,6 +257,18 @@ final class SfxPlan {
         return new Heard(SfxLimiter.Priority.OTHER, 0.7);
     }
 
+    /** Up to this many blocks a player hears their own attack from where it lands. */
+    private static final double NEAR = 6;
+
+    /**
+     * How far away a player hears their own attack that lands {@code distance} blocks off. The client plays nothing
+     * from beyond 16 blocks, while arrows, spells and a phoenix fly further than that: without this the shooter would
+     * not hear their own hit. The sound keeps its direction and still gets quieter with distance, only slower.
+     */
+    static double ownDistance(double distance) {
+        return distance <= NEAR ? distance : NEAR + (distance - NEAR) / 4;
+    }
+
     /**
      * Counts hits of one move that follow each other closely.
      *

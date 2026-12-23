@@ -1,0 +1,1 @@
+{"textures":{"wing":"mchosting:item/lowy/strzal/smok_duch_2_wing","particle":"mchosting:item/lowy/strzal/smok_duch_2_wing"},"gui_light":"side","elements":[{"from":[-15,8,2],"to":[8,8,22],"faces":{"up":{"uv":[16,0,0,16],"texture":"#wing"},"down":{"uv":[16,0,0,16],"texture":"#wing"}},"light_emission":15}]}

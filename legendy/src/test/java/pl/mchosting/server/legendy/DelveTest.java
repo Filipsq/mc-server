@@ -2,7 +2,6 @@ package pl.mchosting.server.legendy;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -51,64 +50,49 @@ final class DelveTest {
     }
 
     @Test
-    void everyRoomOfTheVaultCanBeWalkedToThroughItsDoors() {
-        Set<Long> reached = new HashSet<>();
-        ArrayDeque<int[]> queue = new ArrayDeque<>();
-        queue.add(new int[] {0, 3});
-        reached.add(3L << 20);
-        while (!queue.isEmpty()) {
-            int[] at = queue.poll();
-            for (int[] step : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
-                int x = at[0] + step[0], row = at[1] + step[1];
-                Vault.Cell cell = Vault.cell(x, row);
-                if (cell == Vault.Cell.NONE || cell == Vault.Cell.WALL || cell == Vault.Cell.PILLAR) continue;
-                if (reached.add(((long) row << 20) + x + 1000)) queue.add(new int[] {x, row});
-            }
+    void roomsOfOneDungeonNeverOverlapAndDungeonsKeepTheirOwnStretch() {
+        assertTrue(Vault.ORIGIN + WildCanvas.HALF_Z < Route.z(49, 10) - 24);
+        assertTrue(2 * WildCanvas.HALF_X >= 2 * Vault.HALF_X && Vault.LANE * Chart.LANES <= Colosseum.SPACING);
+        for (int level = 0; level < 50; level++) {
+            assertEquals(level, Vault.level(Vault.originZ(level) + WildCanvas.HALF_Z));
+            assertEquals(level, Vault.level(Vault.originZ(level) - Vault.middle(Chart.BOSS_FLOOR) - WildCanvas.HALF_Z));
         }
-        for (int floor = 0; floor < Chart.FLOORS; floor++)
+        assertEquals(-1, Vault.level(Vault.ORIGIN + WildCanvas.HALF_Z + 1));
+        assertEquals(-1, Vault.level(Route.z(49, 10)));
+    }
+
+    @Test
+    void theWorldHasFlatGroundUnderEveryRoom() {
+        for (int floor = Chart.ENTRANCE; floor < Chart.FLOORS; floor++)
             for (int lane = 0; lane < Chart.LANES; lane++) {
-                int x = Vault.roomX(floor, lane), row = Vault.middle(floor);
-                assertEquals(Vault.Cell.FLOOR, Vault.cell(x, row));
-                assertTrue(reached.contains(((long) row << 20) + x + 1000), "room " + floor + "/" + lane);
-                assertEquals(Vault.Cell.DOOR, Vault.cell(x, Vault.south(floor)));
-                assertEquals(
-                        floor == Chart.BOSS_FLOOR ? Vault.Cell.NONE : Vault.Cell.DOOR,
-                        Vault.cell(x, Vault.north(floor)));
-                if (!Vault.arena(floor))
-                    for (int[] nest : Vault.NESTS)
-                        assertEquals(Vault.Cell.NEST, Vault.cell(x + nest[0], row + nest[1]));
+                int z = Vault.originZ(7) - Vault.middle(floor);
+                var ground = new java.util.TreeMap<Integer, String>();
+                Vault.column(7, Vault.roomX(floor, lane), z, ground::put);
+                assertTrue(ground.containsKey(64), "ground of " + floor + "/" + lane);
+                assertFalse(ground.containsKey(65), "room to stand in " + floor + "/" + lane);
             }
-        // Pillars differ between halls but never stand where the party lands, shops or opens the chest.
+    }
+
+    @Test
+    void pillarsLeaveRoomForThePartyItsOffersAndTheNests() {
         java.util.Set<Integer> shapes = new java.util.HashSet<>();
-        for (int hall = 0; hall < Chart.FLOORS * Chart.LANES; hall++) {
+        for (int hall = 0; hall < 6; hall++) {
             int pillars = 0;
             for (int u = 0; u <= Vault.HALF_X; u++)
                 for (int v = 0; v <= Vault.HALF_Z; v++) {
                     if (!Vault.obstacle(hall, u, v)) continue;
                     pillars += 1 + u * 31 + v * 977;
                     assertTrue(u > 3 || v > 3, "pillar in the middle of hall " + hall);
-                    assertTrue(u < Vault.HALF_X - 3 && v < Vault.HALF_Z - 3, "pillar at the wall of hall " + hall);
                     assertFalse(u >= 5 && u <= 7 && v >= 1 && v <= 3, "pillar on an offer of hall " + hall);
-                    assertFalse(u >= 14 && v >= 9, "pillar on a nest of hall " + hall);
+                    for (int[] nest : Vault.NESTS)
+                        assertTrue(
+                                Math.hypot(u - Math.abs(nest[0]), v - Math.abs(nest[1])) > 2.5,
+                                "pillar on a nest of hall " + hall);
                 }
             assertTrue(pillars > 0);
             shapes.add(pillars);
         }
         assertEquals(3, shapes.size());
-        // Nothing can be walked on outside the walls: the flood never leaves the dungeon's stretch.
-        for (long key : reached) assertTrue((key >> 20) < Vault.SPAN - Vault.MARGIN);
-    }
-
-    @Test
-    void dungeonsStandNorthOfTheOldHallsAndDoNotOverlap() {
-        assertTrue(Vault.ORIGIN + Vault.MARGIN < Route.z(49, 10) - 24);
-        assertEquals(-1, Vault.level(Vault.ORIGIN + Vault.MARGIN + 1));
-        for (int level = 0; level < 50; level++) {
-            int far = Vault.originZ(level) - Vault.north(Chart.BOSS_FLOOR);
-            assertEquals(level, Vault.level(Vault.originZ(level) + 1));
-            assertEquals(level, Vault.level(far));
-            assertEquals(Vault.north(Chart.BOSS_FLOOR), Vault.row(level, far));
-        }
     }
 
     @Test

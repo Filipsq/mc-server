@@ -28,6 +28,20 @@ final class Chart {
             this.color = color;
         }
 
+        /** The colour of the room's portal and of its mark on the map (RGB). */
+        int tint() {
+            return switch (this) {
+                case FIGHT -> 0x8fd0ff;
+                case ELITE -> 0xff4a3d;
+                case TREASURE -> 0xffc93c;
+                case REST -> 0x6be86b;
+                case MERCHANT -> 0x3fe0e8;
+                case MYSTERY -> 0xb26bff;
+                case GUARDIAN -> 0xff8a2b;
+                case BOSS -> 0xb0122b;
+            };
+        }
+
         boolean combat() {
             return this == FIGHT || this == ELITE || this == GUARDIAN || this == BOSS;
         }

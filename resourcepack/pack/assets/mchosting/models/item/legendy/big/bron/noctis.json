@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/legendy/bron/noctis",
+  "display": {
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        -45
+      ],
+      "translation": [
+        -1.516,
+        3.286,
+        0
+      ],
+      "scale": [
+        0.8581,
+        0.8581,
+        0.8581
+      ]
+    }
+  }
+}

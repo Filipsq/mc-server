@@ -12,6 +12,14 @@ import org.junit.jupiter.api.Test;
 class RarityAndUpgradeTest {
 
     @Test
+    void adjectivesForSeveralAnimals() {
+        assertEquals("Wielkie", Text.plural(Size.WIELKI.adjective(true)));
+        assertEquals("Olbrzymie", Text.plural(Size.OLBRZYMI.adjective(true)));
+        assertEquals("Złote", Text.plural(Finish.ZLOTY.adjective(true)));
+        assertEquals("Otchłanne", Text.plural(Finish.PUSTKOWY.adjective(true)));
+    }
+
+    @Test
     void rarityThresholdsAndAnnouncements() {
         assertEquals(Rarity.POSPOLITY, Rarity.of(1));
         assertEquals(Rarity.RZADKI, Rarity.of(10));

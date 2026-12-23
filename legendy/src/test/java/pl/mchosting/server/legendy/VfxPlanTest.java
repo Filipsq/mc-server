@@ -4,12 +4,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import pl.mchosting.server.legendy.combat.Fighter;
 import pl.mchosting.server.legendy.combat.Loadout;
@@ -189,13 +192,20 @@ class VfxPlanTest {
     @Test
     void everyMotifHasItsThreeEffectsAndAHitFlashThatIsNeverHidden() {
         Motifs motifs = CombatData.motifs();
-        assertEquals(10, motifs.all().size());
+        List<String> own = motifs.owners().stream().map(motifs::of).toList();
+        List<String> shared = CombatData.armory().all().stream()
+                .filter(weapon -> !motifs.own(weapon.id()))
+                .map(weapon -> motifs.of(weapon.id()))
+                .toList();
+        assertEquals(own.size(), Set.copyOf(own).size(), "a weapon of its own has a motif of its own");
+        assertTrue(Collections.disjoint(own, shared), "and nobody else wears it");
         for (String motif : motifs.all()) {
             Timeline prepare = CombatData.effect(Motifs.prepare(motif));
             Timeline trail = CombatData.effect(Motifs.trail(motif));
             Timeline hit = CombatData.effect(Motifs.hit(motif));
             assertNotNull(prepare, motif);
-            assertNotNull(trail, motif);
+            // Attacks drawn for one weapon have their trail in them.
+            assertEquals(own.contains(motif), trail == null, motif);
             assertNotNull(hit, motif);
             for (Layer layer : prepare.layers()) assertEquals(Beat.PREPARE, layer.on(), motif);
             assertTrue(hit.layers().stream().anyMatch(Layer::key), motif + ": hit flash");
@@ -203,6 +213,12 @@ class VfxPlanTest {
             // Model shapes carry the effect; particles are an accent at most.
             assertTrue(hit.particles() <= Budget.PER_PUFF, motif);
             assertTrue(hit.displays(Quality.LOW) <= 16, motif);
+            // Attacks that reach many enemies mark the others with something smaller, in the same style.
+            Timeline glance = CombatData.effect(Motifs.glance(motif));
+            assertEquals(own.contains(motif), glance != null, motif);
+            if (glance == null) continue;
+            assertTrue(glance.layers().stream().anyMatch(Layer::key), motif + ": flash on the others");
+            assertTrue(glance.displays(Quality.LOW) <= 4 && glance.displays(Quality.ULTRA) <= 8, motif);
         }
         for (String name : List.of("hit", "hit_crit", "miss", "kill")) assertNotNull(CombatData.effect(name), name);
         assertTrue(CombatData.effect("hit").layers().getFirst().key());
@@ -259,6 +275,25 @@ class VfxPlanTest {
     }
 
     @Test
+    void aCrowdNeverTakesApartThePictureOfTheAttackThatHitsIt() {
+        Layer plain = layer(raw()), fancy = layer(raw("lod", "medium")), flash = layer(raw("key", true));
+        Ledger ledger = new Ledger();
+        assertEquals(List.of(), ledger.admit(1, "ann", 12, Ledger.rank(plain, true), 0, 24));
+        assertEquals(List.of(), ledger.admit(2, "ann", 10, Ledger.rank(plain, false), 9, 24));
+        // The next enemy's shapes replace those of the last one, never the attack's own.
+        assertEquals(List.of(2L), ledger.admit(3, "ann", 10, Ledger.rank(plain, false), 10, 24));
+        assertNull(ledger.admit(4, "ann", 14, Ledger.rank(plain, false), 11, 24));
+        assertNull(ledger.admit(5, "ann", 6, Ledger.rank(fancy, true), 11, 24));
+        // The rest of the attack takes their room, also on the very tick they appeared.
+        assertEquals(List.of(3L), ledger.admit(6, "ann", 12, Ledger.rank(plain, true), 10, 24));
+        // The flash that says "you hit it" always finds a place, and takes none away.
+        for (int enemy = 0; enemy < 8; enemy++)
+            assertEquals(List.of(), ledger.admit(7 + enemy, "ann", 1, Ledger.rank(flash, false), 11, 24));
+        assertEquals(24 + 8, ledger.live("ann"));
+        assertEquals(List.of(1L), ledger.admit(20, "ann", 5, Ledger.rank(plain, true), 12, 24));
+    }
+
+    @Test
     void threeQualityLevelsReadOldSavesAndOthersCanBeReducedButHitsStayVisible() {
         assertEquals(Quality.LOW, Quality.stored(0));
         assertEquals(Quality.HIGH, Quality.stored(1), "the old medium is standard now");
@@ -305,5 +340,25 @@ class VfxPlanTest {
         // A save written before the setting existed reads as before.
         assertEquals(0, Loadout.load(before, CombatData.armory()).others);
         assertEquals(before, Loadout.load(before, CombatData.armory()).save());
+    }
+
+    @Test
+    void aLayerMayBelongToALaterHit() {
+        assertEquals(0, layer(raw("beat", "contact")).hit());
+        Timeline pulses = Timeline.parseAll(Map.of(
+                        "x",
+                        List.of(raw("beat", "contact", "hit", 1, "repeat", Map.of("times", 3, "start", 8, "hit", 2)))))
+                .get("x");
+        assertEquals(List.of(1, 3, 5), pulses.layers().stream().map(Layer::hit).toList());
+        assertEquals(
+                1,
+                pulses.planned(new Beats(4, 5, 45, 47, 55, false))
+                        .layers()
+                        .getFirst()
+                        .hit(),
+                "kept on the clock");
+        // Only what stands at the attacker can go with them until a later hit.
+        assertThrows(IllegalArgumentException.class, () -> layer(raw("beat", "move", "hit", 1)));
+        assertThrows(IllegalArgumentException.class, () -> layer(raw("beat", "contact", "at", "target", "hit", 1)));
     }
 }

@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/legendy/bron/solaris",
+  "display": {
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        -45
+      ],
+      "translation": [
+        -0.334,
+        4.834,
+        0
+      ],
+      "scale": [
+        0.9454,
+        0.9454,
+        0.9454
+      ]
+    }
+  }
+}

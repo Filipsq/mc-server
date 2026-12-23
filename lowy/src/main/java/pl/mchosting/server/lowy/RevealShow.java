@@ -377,7 +377,7 @@ final class RevealShow {
     }
 
     private void sound(String key, float volume, float pitch) {
-        player.playSound(player, key, SoundCategory.PLAYERS, volume, pitch);
+        Ears.play(player, key, SoundCategory.PLAYERS, volume, pitch);
     }
 
     private static String cue(Rarity rarity) {
