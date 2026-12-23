@@ -590,7 +590,9 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             else if (slot == 0 && m.player.isSneaking() && Plaza.near(m, room) >= 0 && Plaza.near(m, room) != 4) {
                 openStation(m, Plaza.near(m, room));
             } else room.preview(m);
-        } else room.cast(members.get(id));
+        } else if (members.get(id).player.getInventory().getHeldItemSlot() == Menus.MENU_SLOT)
+            room.retreat(members.get(id));
+        else room.cast(members.get(id));
     }
 
     @EventHandler

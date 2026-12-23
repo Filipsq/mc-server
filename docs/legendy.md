@@ -1,6 +1,6 @@
 # Legendy
 
-Wybierz fioletowy portal w hubie, kafelek Legend w kompasie albo wpisz `/legendy`. Wrócisz kafelkiem „Powrót do lobby” w menu Legend lub komendą `/legendy wyjdz`.
+Wybierz fioletowy portal w hubie, kafelek Legend w kompasie albo wpisz `/legendy`. Wrócisz kafelkiem „Powrót do lobby” w menu Legend lub komendą `/legendy wyjdz`. Loch, Boss Rush albo inną próbę przerwiesz gwiazdką na slocie 7: PPM pyta, a Shift + PPM potwierdza i wracasz na plac Legend. To, co już zdobyte, zostaje, a nagroda za ukończenie przepada. W duecie muszą się zgodzić oboje.
 
 ## Pierwsza wyprawa
 

@@ -54,6 +54,8 @@ final class Expedition {
         int guide, practice, score, practiceReady;
         Arsenal.Chain training = new Arsenal.Chain();
         int previewReady;
+        /** Until this tick of the combat clock the player is not told again about breaking the fight off. */
+        int askedUntil;
         /** Attacks it has shown in the lobby: one that does something else each time shows the next of them. */
         int shows;
         /** Where the player stood a frame ago and how much they walk (0..1, smoothed), for flying companions. */
@@ -228,7 +230,11 @@ final class Expedition {
             inventory.setItem(7, look.sleeved(null, ""));
             inventory.setItem(
                     Menus.MENU_SLOT,
-                    look.sleeved(item(org.bukkit.Material.NETHER_STAR, "<light_purple>Legendy • PPM"), "gwiazda"));
+                    look.sleeved(
+                            item(
+                                    org.bukkit.Material.NETHER_STAR,
+                                    lobby ? "<light_purple>Legendy • PPM" : "<light_purple>Przerwij wyprawę • PPM"),
+                            "gwiazda"));
         }
 
         /** Puts the team on the hotbar, behind the weapon. */
@@ -1464,6 +1470,39 @@ final class Expedition {
         if (bossModel != null) bossModel.pose(frame, aim, warning == null ? 0 : tempo.windup(warnedAt, frame), 0);
     }
 
+    private final Retreat retreat = new Retreat();
+
+    /** The star in a fight: asks whether to break it off and, when everybody agrees, takes the party to the plaza. */
+    void retreat(Member m) {
+        // The boss is beaten and the way back is about to begin by itself.
+        if (battle == null || victoryFrames > 0) return;
+        var all = party.stream().map(member -> member.player.getUniqueId()).toList();
+        switch (retreat.use(m.player.getUniqueId(), m.player.isSneaking(), all, fray.now)) {
+            case ASKED -> {
+                // The button may be held: one question is enough.
+                if (fray.now < m.askedUntil) return;
+                m.askedUntil = fray.now + 40;
+                m.tell("<gold>Przerwać i wrócić na plac? <white>Shift + PPM z gwiazdką potwierdza."
+                        + " <gray>To, co już zdobyte, zostaje, nagroda za ukończenie przepada.");
+                LegendsHud.notice(m.player, text("<gold>Shift + PPM • przerwij wyprawę"), 40);
+                m.player.playSound(m.player, Sound.UI_BUTTON_CLICK, .5f, 1.2f);
+            }
+            case WAITING -> {
+                m.tell("<yellow>Czekamy na zgodę partnera.");
+                for (Member partner : party)
+                    if (partner != m) {
+                        partner.tell("<gold>" + m.player.getName() + " chce przerwać wyprawę. <white>Zgadzasz się?"
+                                + " Weź gwiazdkę (slot 7) i kliknij Shift + PPM. <gray>Inaczej gracie dalej.");
+                        partner.player.playSound(partner.player, Sound.BLOCK_NOTE_BLOCK_PLING, .7f, 1);
+                    }
+            }
+            case LEAVE -> {
+                party.forEach(Member::save);
+                finish("<yellow>Wyprawa przerwana");
+            }
+        }
+    }
+
     void cast(Member m) {
         if (m.fallen != null) return;
         if (!open() || shifting()) return;
@@ -1883,6 +1922,7 @@ final class Expedition {
     void finish(String title) {
         arena = null;
         solo = false;
+        retreat.clear();
         leaveDelve();
         clear();
         warning = null;
