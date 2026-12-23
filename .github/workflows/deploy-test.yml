@@ -7,6 +7,11 @@ name: Wgraj na serwer testowy
 # server (Filipsq/mc-host, src/lib/deployKey.ts). It can only touch the server's plugins/ folder.
 on:
   workflow_dispatch:
+    inputs:
+      konsola:
+        description: Tylko pokaż konsolę serwera (nic nie wgrywa i nie restartuje)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -19,7 +24,19 @@ env:
   PANEL: https://mchosting.pl
 
 jobs:
+  konsola:
+    if: ${{ inputs.konsola }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Pokaż ostatnie 200 linii konsoli
+        env:
+          KEY: ${{ secrets.TEST_SERVER_DEPLOY_KEY }}
+        run: |
+          curl -fsS --retry 3 -H "Authorization: Bearer $KEY" "$PANEL/api/deploy/log"
+
   deploy:
+    if: ${{ !inputs.konsola }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -112,7 +129,9 @@ jobs:
           set -uo pipefail
           # The panel gives the console's last 200 lines, which still hold the previous run at
           # first. Only the part after the newest "[init]" line (the container starting again)
-          # counts. Wait for "Done (" there, up to 4 minutes.
+          # counts. Wait for the server's own "Done (" there, up to 4 minutes: Geyser says
+          # "Done (" for itself too, a moment before the server is ready.
+          ready='Done \([0-9.]+s\)! For help'
           started=no
           # Give the container time to stop and print its first new [init] line.
           sleep 30
@@ -124,10 +143,10 @@ jobs:
             awk '/^\[init\]/{buf=""} {buf=buf $0 "\n"} END{printf "%s", buf}' log.txt > new.txt
             # If the start is longer than 200 lines its [init] lines are gone: then it's all new.
             grep -q '^\[init\]' log.txt || cp log.txt new.txt
-            grep -q 'Done (' new.txt && break
+            grep -Eq "$ready" new.txt && break
           done
           cat log.txt
-          if ! grep -q 'Done (' new.txt 2>/dev/null; then
+          if ! grep -Eq "$ready" new.txt 2>/dev/null; then
             echo "::error::Serwer nie wystartował ponownie w 4 minuty"; exit 1
           fi
           if grep -E 'Error occurred while enabling Mchosting|Could not load .*Mchosting|Exception' new.txt; then
