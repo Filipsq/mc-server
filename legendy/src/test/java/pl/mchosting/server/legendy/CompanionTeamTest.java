@@ -75,7 +75,7 @@ final class CompanionTeamTest {
         assertEquals(List.of(2, 0, 3), r.team);
         assertEquals(320, r.gems);
         assertEquals(1, r.stars[2]);
-        // Saved again in format 5: the shared egg counter (7) went to every egg.
+        // Saved again in the current format: the shared egg counter (7) went to every egg.
         assertEquals(7, r.pity[42]);
         assertEquals(r.save(), Roster.load(r.save()).save());
     }
@@ -88,7 +88,8 @@ final class CompanionTeamTest {
         Roster r = owning(2, 14, 5);
         r.team.clear();
         r.team.addAll(team);
-        assertEquals(Affinity.ICE, Affinity.trio(r));
+        assertTrue(Affinity.ICE.trio(r));
+        assertFalse(Affinity.SHADOW.trio(r));
         var chips = SynergyView.chips(team, 3);
         assertEquals(Affinity.ICE, chips.get(0).element());
         assertTrue(chips.get(0).active());
@@ -159,10 +160,10 @@ final class CompanionTeamTest {
         Roster r = owning(20, 100, 3);
         r.stars[100] = 5;
         var all = CompanionBook.list(r, CompanionBook.Filter.ALL, CompanionBook.Sort.OWNED);
-        assertEquals(165, all.size());
+        assertEquals(Roster.NAMES.length, all.size());
         assertEquals(List.of(0, 3, 20, 100), all.subList(0, 4));
         assertEquals(7, CompanionBook.pages(all.size()));
-        assertEquals(165 - 6 * 27, CompanionBook.page(all, 99).size());
+        assertEquals(Roster.NAMES.length - 6 * 27, CompanionBook.page(all, 99).size());
         assertEquals(27, CompanionBook.page(all, -3).size());
         var power = CompanionBook.list(r, CompanionBook.Filter.MINE, CompanionBook.Sort.POWER);
         assertEquals(100, power.getFirst());
@@ -171,13 +172,12 @@ final class CompanionTeamTest {
         assertEquals(0, number.get(0));
         assertEquals(1, number.get(1));
         assertEquals(
-                161,
+                Roster.NAMES.length - 4,
                 CompanionBook.list(r, CompanionBook.Filter.MISSING, CompanionBook.Sort.OWNED)
                         .size());
         for (var f : CompanionBook.Filter.values()) {
             if (f.element != null)
-                for (int id : CompanionBook.list(r, f, CompanionBook.Sort.RARITY))
-                    assertEquals(f.element, Affinity.of(id));
+                for (int id : CompanionBook.list(r, f, CompanionBook.Sort.RARITY)) assertTrue(f.element.in(id));
             assertEquals(f, f.step(1).step(-1));
         }
         assertEquals(3, CompanionBook.pageOf(all, all.get(3 * 27 + 5)));
@@ -187,13 +187,14 @@ final class CompanionTeamTest {
     @Test
     void everyCompanionCanBeHatchedSomewhere() {
         Set<Integer> eggs = new HashSet<>();
-        for (int id = 0; id < Roster.NAMES.length; id++) {
+        for (int id = 0; id < Roster.ULTIMATE; id++) {
             var source = CompanionBook.source(id);
             assertNotNull(source, "companion " + id);
             assertTrue(source.chance() > 0);
             eggs.add(source.egg());
         }
         assertTrue(eggs.size() > 10);
+        for (Ultimate ultimate : Ultimate.values()) assertNull(CompanionBook.source(ultimate.id()));
         assertEquals("30%", CompanionBook.percent(30000));
         assertEquals("0,9%", CompanionBook.percent(900));
         assertEquals("0,001%", CompanionBook.percent(1));

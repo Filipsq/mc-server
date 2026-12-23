@@ -369,6 +369,7 @@ class Sculpt:
         k = unit_scale or 17 / max(.906 * w + .423 * d, .966 * h + .11 * w + .235 * d)
         mid = (lo + hi) / 2
         place = lambda p: 8 + (p - mid) * k
+        self.place = lambda p: place(np.asarray(p, float))
         self.density = DENSITY
         while not (packed := self._pack(faces := self._visible())):
             self.density *= .96

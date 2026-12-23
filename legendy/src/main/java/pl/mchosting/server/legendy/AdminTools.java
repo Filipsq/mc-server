@@ -36,7 +36,7 @@ final class AdminTools {
         int fresh = 0;
         for (int id = 0; id < Roster.NAMES.length; id++) {
             if (roster.xp[id] == 0) {
-                roster.xp[id] = 1;
+                roster.discover(id);
                 fresh++;
             }
             roster.copies[id] = (int) Math.min(Integer.MAX_VALUE, (long) roster.copies[id] + Math.max(0, copies));

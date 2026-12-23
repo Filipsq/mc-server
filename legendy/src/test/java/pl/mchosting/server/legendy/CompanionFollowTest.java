@@ -51,11 +51,12 @@ class CompanionFollowTest {
 
     @Test
     void restingGroundSkeletonsHaveNoResidualStep() {
-        for (int id = 0; id < Roster.NAMES.length; id++) {
+        // The ultimate ones breathe even when they stand (BonesTest).
+        for (int id = 0; id < Roster.ULTIMATE; id++) {
             if (CompanionOrbit.flies(id)) continue;
             for (int tier = 0; tier <= 5; tier++) {
                 var rig = CompanionGait.of(id, tier);
-                Matrix4f base = new Matrix4f().scale(CompanionGait.size(tier));
+                Matrix4f base = new Matrix4f().scale(CompanionGait.size(id, tier));
                 for (int beat = 0; beat <= 1; beat++) {
                     var body = CompanionGait.body(rig, base, beat, 0);
                     assertTrue(base.equals(body, .00001f));

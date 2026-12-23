@@ -32,7 +32,7 @@ final class StationScreen extends MenuScreen {
     }
 
     private int pages() {
-        return station == GALLERY ? 11 : 10;
+        return station == GALLERY ? 12 : 10;
     }
 
     private boolean paged() {
@@ -44,7 +44,11 @@ final class StationScreen extends MenuScreen {
         return switch (station) {
             case BESTIARY -> "Bestiariusz • " + Atlas.REGIONS[page];
             case RECORDS -> "Rekordy • " + Atlas.REGIONS[page];
-            case GALLERY -> "Galeria • " + (page == 0 ? "Pierwsze Legendy" : Atlas.REGIONS[page - 1]);
+            case GALLERY ->
+                "Galeria • "
+                        + (page == 0
+                                ? "Pierwsze Legendy"
+                                : page > Atlas.REGIONS.length ? "Ultimate" : Atlas.REGIONS[page - 1]);
             default -> Plaza.NAMES[station];
         };
     }
@@ -96,7 +100,8 @@ final class StationScreen extends MenuScreen {
                                 won() && !paid() ? "#F1F5FF" : "#F6C453");
             }
             case GALLERY -> {
-                for (int i = 0; i < 15; i++) if (member.roster.owns(15 * page + i)) title.tick(gallerySlot(i));
+                for (int i = 0; i < Roster.GROUP; i++)
+                    if (member.roster.owns(Roster.GROUP * page + i)) title.tick(gallerySlot(i));
             }
             default -> {}
         }
@@ -254,8 +259,9 @@ final class StationScreen extends MenuScreen {
     }
 
     private void gallery() {
-        for (int i = 0; i < 15; i++) {
-            int id = 15 * page + i;
+        // The last page holds only the ten ultimate companions.
+        for (int i = 0; i < Roster.GROUP && Roster.GROUP * page + i < Roster.NAMES.length; i++) {
+            int id = Roster.GROUP * page + i;
             put(
                     gallerySlot(i),
                     item(Material.AMETHYST_SHARD)

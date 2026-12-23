@@ -1513,4 +1513,71 @@ def egg(b):
     return "Tęczowe jajko", ""
 
 
+def shard(b):
+    """Half of a rainbow egg's shell with a jagged edge; what was in it still glows. Ten of them are one egg."""
+    star = lambda p: (noise(*np.floor(p.T * 1.5), seed=5) > .95).astype(float)
+    b.mat("shell", "skin", "b78cff", "6a4be0", "2e2688", where=lambda p, t: (3 - p[:, 1]) / 14, base=.72, marks=[(star, "fff3c4")])
+    b.mat("pearl", "skin", "ffe6f6", "d6ecff", base=.78)
+    b.mat("gold", "metal", "ffcb45", base=.7)
+    glows = ("ff5a5a", "ff9a3a", "ffe64a", "6dff8a", "5ac8ff", "b07aff")
+    flames(b, lamp=("fff9d8", "ffe07a"), **{f"glow{i}": (c, "fff6d8") for i, c in enumerate(glows)})
+    staves, wide, deep = 12, 10, 12
+    teeth = (2.6, -.4, 3.8, .4, 2, -.6, 4.6, 0, 2.6, -.4, 3.4, .6)
+    for i in range(staves):
+        a = 2 * np.pi * i / staves
+        d = np.array([np.sin(a), 0, np.cos(a)])
+        rows = [(-78, -52), (-52, -28), (-28, -4)]
+        for low, high in rows:
+            (r0, y0), (r1, y1) = (((wide * np.cos(np.radians(v))), deep * np.sin(np.radians(v))) for v in (low, high))
+            lean = np.degrees(np.arctan2(r1 - r0, y1 - y0))
+            r, y, tall = (r0 + r1) / 2, (y0 + y1) / 2, np.hypot(r1 - r0, y1 - y0) * 1.08
+            across = 2 * max(r0, r1) * np.tan(np.pi / staves) * 1.02
+            b.box("shell", d * r + (0, y, 0), (across, tall, 1.1), (lean, np.degrees(a), 0))
+            b.box("pearl", d * (r - .8) + (0, y + .2, 0), (across * .94, tall, .6), (lean, np.degrees(a), 0))
+        # The teeth of the broken edge, each lit from inside in its own colour.
+        top, across = teeth[i], 2 * wide * np.tan(np.pi / staves)
+        with b.frame(d * wide, (0, np.degrees(a), 0)):
+            for mat, z, w, thick in (("shell", 0, across, 1.1), (f"glow{i % 6}", -.8, across * .98, .5)):
+                b.box(mat, (0, top / 2 - 1.2, z), (w, top + 1.4, thick), t=.2)
+                b.box(mat, (0, top - .5, z), (w * .7, w * .7, thick - .02), (0, 0, 45), t=.2)
+    b.ball("lamp", (0, -6, 0), (6.6, 3.4, 6.6), n=3, t=(.2, .9))
+    for k, (x, y, z, r) in enumerate(((-3.4, 5.6, 1.5, 1.5), (2.6, 9.4, 0, 1.9), (4.6, 4.4, 2.4, 1.1), (-1.6, 12.4, -.6, 1))):
+        for w, h in ((r * .5, r * 2.2), (r * 2.2, r * .5), (r, r)):
+            b.box("lamp", (x, y, z), (w, h, r * .5 - .01 * w), t=.1 + .2 * k)
+    b.decal("....a.... ....a.... ...aaa... .aaawaaa. aaawwwaaa .aaawaaa. ...aaa... ....a.... ....a....", dict(a="ffd94a", w="ffffff"),
+            (0, -3.6, wide * .985 + .5), (5.4, 5.4), (17, 0, 0), glow=15)
+    return "Tęczowa skorupka", ""
+
+
+HEART = (1, 3, 5, 7, 9, 9)      # rows of a leaf from its stalk outwards; above them two round lobes
+
+
+def clover(b):
+    """The rainbow clover: four hearts, each with a border of its own colours."""
+    b.mat("stalk", "leaf", "35a552", "1f7a3c", base=.62)
+    b.mat("leaf", "leaf", "7df08e", "3fcf6a", "27a656", where=lambda p, t: 1 - np.hypot(p[:, 0], p[:, 1]) / 10, base=.68)
+    b.mat("pale", "leaf", "d2ffc8", "a4f8a8", base=.72)
+    flames(b, lamp=("fff9d8", "ffd94a"))
+    for i, rim in enumerate((("ff5a5a", "ffa03a"), ("ffe64a", "7dff6a"), ("5ae0ff", "5a7aff"), ("c07aff", "ff7ac8"))):
+        b.mat(f"rim{i}", "flat", *rim, base=.75, glow=12)
+        with b.frame((0, 0, 0), (0, 0, -45 - 90 * i)):
+            with b.frame((0, 0, 0), (-16, 0, 0)):
+                for y, wide in enumerate(HEART):
+                    b.box(f"rim{i}", (0, y + 1.3, -.1), (wide + 1.5, 1.7, .9), t=y / 8)
+                    b.box("leaf", (0, y + 1.3, .1), (wide - .2, 1.04, 1.3))
+                for side in (-1, 1):
+                    for y, wide in ((6, 4), (7, 2)):
+                        b.box(f"rim{i}", (side * 2.4, y + 1.3, -.1), (wide + 1.5, 1.7, .9), t=y / 8)
+                        b.box("leaf", (side * 2.4, y + 1.3, .1), (wide - .2, 1.04, 1.3))
+                    b.box("pale", (side * 1.5, 5, .2), (.6, 3.4, 1.34), (0, 0, -side * 40))
+                b.box("pale", (0, 4, .25), (.8, 5.6, 1.4))
+    b.tube("stalk", [(0, 0, -.6), (.5, -7, -1), (3.2, -12.6, 0)], [(.9, .8), (.8, .7), (1, .9)], n=6)
+    for turn in (0, 45):
+        b.box("lamp", (0, 0, .5), (2.5, 2.5, 1.9 - .002 * turn), (0, 0, turn), t=.3)
+    for x, y, z, r in ((8.6, 8.8, 1.5, 1.6), (-9.6, 7.6, 1, 1.2), (9.6, -7.6, 1, 1.2)):
+        for w, h in ((r * .5, r * 2.2), (r * 2.2, r * .5), (r, r)):
+            b.box("lamp", (x, y, z), (w, h, r * .5 - .01 * w), t=.2)
+    return "Tęczowa koniczyna", ""
+
+
 DESIGNS = (whale, stag, dragon, frog, jester, griffin, octopus, wolf, lion, sleeper)

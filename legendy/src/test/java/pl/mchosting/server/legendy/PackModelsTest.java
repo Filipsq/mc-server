@@ -136,6 +136,11 @@ final class PackModelsTest {
             model("legendy/egg" + egg, "egg");
             model("legendy/big/egg" + egg, "egg on its pedestal");
         }
+        for (Ultimate ultimate : Ultimate.values())
+            for (int stars : new int[] {Ultimate.STARS, Roster.MAX_STARS})
+                for (int part = -1;
+                        part < CompanionGait.of(ultimate.id(), stars).size();
+                        part++) model(CompanionGait.model(ultimate.id(), stars, part), "bone of an ultimate companion");
         for (int id = 0; id < Roster.NAMES.length; id++)
             for (String form : new String[] {"", "_s2", "_s4"})
                 model("legendy/show/h" + id + form, "hatched companion");

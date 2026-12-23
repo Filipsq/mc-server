@@ -13,8 +13,12 @@ import java.util.Map;
  * Pure: it works on a snapshot and can run off the server thread.
  */
 final class TeamPlanner {
-    /** One owned companion: its id, power and element. */
-    record Candidate(int id, int power, Affinity element) {}
+    /** One owned companion: its id, power and elements. */
+    record Candidate(int id, int power, List<Affinity> elements) {
+        Candidate(int id, int power, Affinity element) {
+            this(id, power, List.of(element));
+        }
+    }
 
     /** Share of the members' power a trio adds (it fires with every ability of the element). */
     static final double TRIO_SHARE = .6;
@@ -29,22 +33,25 @@ final class TeamPlanner {
         Map<Affinity, List<Candidate>> by = new EnumMap<>(Affinity.class);
         for (Candidate c : team) {
             power += c.power();
-            by.computeIfAbsent(c.element(), k -> new ArrayList<>()).add(c);
+            for (Affinity element : c.elements())
+                by.computeIfAbsent(element, k -> new ArrayList<>()).add(c);
         }
         double bonus = 0;
         for (var e : by.entrySet())
             if (e.getValue().size() >= SynergyView.TRIO)
                 bonus += TRIO_SHARE
                         * e.getValue().stream().mapToInt(Candidate::power).sum();
-        for (Affinity.Pair p : Affinity.Pair.values()) {
-            int a = strongest(by.get(p.a)), b = strongest(by.get(p.b));
-            if (a > 0 && b > 0) bonus += PAIR_SHARE * Math.min(a, b);
-        }
+        for (Affinity.Pair p : Affinity.Pair.values()) bonus += PAIR_SHARE * pair(by.get(p.a), by.get(p.b));
         return power + bonus;
     }
 
-    private static int strongest(List<Candidate> list) {
-        return list == null ? 0 : list.stream().mapToInt(Candidate::power).max().orElse(0);
+    /** The weaker one of the strongest two companions that make a pair, or 0. */
+    private static int pair(List<Candidate> a, List<Candidate> b) {
+        int best = 0;
+        if (a != null && b != null)
+            for (Candidate x : a)
+                for (Candidate y : b) if (x != y) best = Math.max(best, Math.min(x.power(), y.power()));
+        return best;
     }
 
     /** The recommended team (ids, strongest first), at most {@code size} of the owned companions. */
@@ -58,7 +65,7 @@ final class TeamPlanner {
         // One seed per element that can make a trio: its three strongest, the rest by power.
         for (Affinity element : Affinity.values()) {
             List<Candidate> of =
-                    sorted.stream().filter(c -> c.element() == element).toList();
+                    sorted.stream().filter(c -> c.elements().contains(element)).toList();
             if (of.size() < SynergyView.TRIO || n < SynergyView.TRIO) continue;
             List<Candidate> seed = new ArrayList<>(of.subList(0, SynergyView.TRIO));
             for (Candidate c : sorted) if (seed.size() < n && !seed.contains(c)) seed.add(c);

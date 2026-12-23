@@ -242,6 +242,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                         () -> {
                             for (Expedition room : new HashSet<>(rooms.values())) {
                                 room.fray.tick();
+                                room.animate();
                                 if (room.bossModel != null) room.bossModel.tick();
                             }
                         },

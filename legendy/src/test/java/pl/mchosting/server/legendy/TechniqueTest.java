@@ -47,7 +47,7 @@ final class TechniqueTest {
                 }
             }
         }
-        assertEquals(165, names.size());
+        assertEquals(Roster.NAMES.length, names.size());
     }
 
     @Test
