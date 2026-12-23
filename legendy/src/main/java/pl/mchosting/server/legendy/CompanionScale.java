@@ -3,18 +3,17 @@ package pl.mchosting.server.legendy;
 import pl.mchosting.server.legendy.act.Size;
 
 /**
- * How large the companions around a player are shown (Fiq 2026-12-23: they are not to cover the screen). Small ones
- * stay as they are; only what goes beyond a limit is drawn in, and not quite back to it, so that a higher form still
- * looks bigger than the one before. There is one size on the plaza and one in a fight, so nothing pulses while a player
- * walks; an attack far from every camera may show its full size. The gallery, the hatchery and the menus do not ask
- * here. Pure, no Bukkit.
+ * How large the companions around a player are shown. On the plaza they have their full size; in a fight the big ones
+ * are a little smaller (Fiq 2026-12-23: "Na placu bez zmian. W walce moga byc trochę mniejsze"), so that they hide less
+ * of it. Small ones stay as they are, and a higher form still looks bigger than the one before. An attack far from every
+ * camera may show its full size. Pure, no Bukkit.
  */
 final class CompanionScale {
-    /** Blocks from side to side and from nose to tail, and from the feet to the top, that need no drawing in. */
-    static final double PLAZA = 3.5, PLAZA_HIGH = 2.8, FIGHT = 3, FIGHT_HIGH = 2.4;
+    /** In a fight: blocks from side to side and from nose to tail, and from the feet to the top, that stay as they are. */
+    static final double WIDE = 3, HIGH = 2.4;
 
     /** How much of what goes beyond the limit is taken away: 1 would make all the big ones equal. */
-    private static final double FIRM = .8;
+    private static final double FIRM = .4;
 
     /** In an attack: how far from the nearest camera it begins to grow and where it has its full size. */
     static final double GROWS = 6, FULL = 10;
@@ -24,8 +23,8 @@ final class CompanionScale {
 
     /** The share of its full size a companion of this size is shown in. */
     static double of(Size size, boolean fight) {
-        double wide = fight ? FIGHT : PLAZA, high = fight ? FIGHT_HIGH : PLAZA_HIGH;
-        double over = Math.max(Math.max(size.width(), size.length()) / wide, size.height() / high);
+        if (!fight) return 1;
+        double over = Math.max(Math.max(size.width(), size.length()) / WIDE, size.height() / HIGH);
         return over <= 1 ? 1 : Math.pow(over, -FIRM);
     }
 

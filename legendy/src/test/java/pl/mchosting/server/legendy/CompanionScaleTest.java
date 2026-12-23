@@ -7,21 +7,18 @@ import pl.mchosting.server.legendy.act.Size;
 
 final class CompanionScaleTest {
     @Test
-    void smallCompanionsStayAsTheyAre() {
+    void onThePlazaNothingChangesAndInAFightSmallOnesStayAsTheyAre() {
+        assertEquals(1, CompanionScale.of(new Size(3.5, 0, 7, 7), false));
         assertEquals(1, CompanionScale.of(new Size(2.4, 0, 3, 3), true));
-        assertEquals(1, CompanionScale.of(new Size(2.8, 0, 3.5, 3.5), false));
         assertTrue(CompanionScale.of(new Size(2.8, 0, 3, 3), true) < 1);
     }
 
     @Test
-    void noneFillsTheScreenAndNoneBecomesAToy() {
+    void inAFightTheBigOnesAreOnlyALittleSmaller() {
         for (int id = 0; id < Roster.NAMES.length; id++)
             for (int stars = 0; stars <= Roster.MAX_STARS; stars++) {
-                Size plaza = CompanionScale.size(id, stars, false), fight = CompanionScale.size(id, stars, true);
-                assertTrue(Math.max(plaza.width(), plaza.length()) < 4.1, Roster.NAMES[id] + " " + plaza);
-                assertTrue(Math.max(fight.width(), fight.length()) < 3.6, Roster.NAMES[id] + " " + fight);
-                assertTrue(CompanionScale.of(id, stars, true) >= .5, Roster.NAMES[id]);
-                assertTrue(CompanionScale.of(id, stars, true) <= CompanionScale.of(id, stars, false));
+                double share = CompanionScale.of(id, stars, true);
+                assertTrue(share >= .7 && share <= 1, Roster.NAMES[id] + " " + share);
             }
     }
 
