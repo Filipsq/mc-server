@@ -10,6 +10,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.command.brigadier.argument.ArgumentTypes;
 import io.papermc.paper.command.brigadier.argument.resolvers.selector.PlayerSelectorArgumentResolver;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -68,6 +69,17 @@ final class LowyCommands {
                     }
                     game.hunter(player)
                             .ifPresent(hunter -> shop.extras(player, hunter, back -> menus.mcoinShop(back, hunter)));
+                    return Command.SINGLE_SUCCESS;
+                }))
+                .then(Commands.literal("klasy").executes(context -> {
+                    Player player = (Player) context.getSource().getExecutor();
+                    if (!game.playing(player)) {
+                        player.sendMessage(Text.text("<gray>Klasy łowców są w grze: wpisz <white>/lowy</white>."));
+                        return 0;
+                    }
+                    game.hunter(player)
+                            .ifPresent(hunter ->
+                                    shop.classes(player, hunter, Optional.of(back -> menus.mcoinShop(back, hunter))));
                     return Command.SINGLE_SUCCESS;
                 }))
                 .then(Commands.literal("samouczek")

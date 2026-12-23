@@ -34,8 +34,9 @@ import pl.mchosting.server.api.ProfileService;
 
 /**
  * The mcoin shop of Łowcy Okazów: crate keys bought with mcoins from the network account, crates
- * opened with keys on the {@link CrateWheel}, and extras for shots ({@link ExtrasScreen}). Crates,
- * weights and prices come from {@code skrzynki.yml}. Main thread only, except reading the file.
+ * opened with keys on the {@link CrateWheel}, extras for shots ({@link ExtrasScreen}) and classes
+ * ({@link ClassesScreen}). Crates, weights and prices come from {@code skrzynki.yml}. Main thread
+ * only, except reading the file.
  */
 final class McoinShop {
 
@@ -51,6 +52,7 @@ final class McoinShop {
     private final CrateWheel wheel;
     private final RandomGenerator random;
     private final ExtrasScreen extras;
+    private final ClassesScreen classes;
     private volatile ShopConfig config = ShopConfig.parse(Map.of());
 
     McoinShop(JavaPlugin plugin, HuntGame game, CrateWheel wheel, RandomGenerator random) {
@@ -58,6 +60,7 @@ final class McoinShop {
         this.wheel = wheel;
         this.random = random;
         this.extras = new ExtrasScreen(game, this);
+        this.classes = new ClassesScreen(game, this);
     }
 
     ShopConfig config() {
@@ -85,7 +88,7 @@ final class McoinShop {
                                     .forEach(problem -> plugin.getLogger().warning(FILE + ": " + problem));
                             plugin.getLogger()
                                     .info("Sklep mcoin: " + loaded.crates().size() + " skrzynki, dodatki do strzału "
-                                            + loaded.extraPrices());
+                                            + loaded.extraPrices() + ", klasy " + loaded.classPrices());
                             result.complete(loaded.problems());
                         }));
         return result;
@@ -231,6 +234,11 @@ final class McoinShop {
     /** The extras for shots; the door of their window leads to {@code back}. */
     void extras(Player player, Hunter hunter, Consumer<Player> back) {
         extras.open(player, hunter, back);
+    }
+
+    /** The classes; the door of their window leads to {@code back}, without it there is only a way out. */
+    void classes(Player player, Hunter hunter, Optional<Consumer<Player>> back) {
+        classes.open(player, hunter, back);
     }
 
     /**

@@ -69,7 +69,7 @@ final class Menus {
      * Closes a shop. The shops open from the villagers and the hotbar, so there is no way back
      * into the old all-in-one menu from them.
      */
-    private static ItemStack close() {
+    static ItemStack close() {
         return icon(Material.BARRIER, "<red>Zamknij", List.of());
     }
 
@@ -92,6 +92,11 @@ final class Menus {
         }
     }
 
+    /** The classes, from the seller in the hood: his window has no door, only a way out. */
+    void classes(Player player, Hunter hunter) {
+        shop.classes(player, hunter, Optional.empty());
+    }
+
     void main(Player player, Hunter hunter) {
         Menu menu = new Menu(
                 WindowGlyphs.ROWS,
@@ -103,7 +108,7 @@ final class Menus {
         if (hunter.weapon() != weapon) {
             weaponLines.add("<gray>W ręce: " + hunter.weapon().fancyName());
         }
-        weaponLines.add(next(weapon.next().map(Weapon::price)));
+        weaponLines.add(next(weapon.next().map(hunter::price)));
         weaponLines.add("");
         weaponLines.add("<yellow>Kliknij, aby otworzyć");
         menu.set(
@@ -203,6 +208,14 @@ final class Menus {
 
     private static String next(Optional<java.math.BigInteger> price) {
         return price.map(value -> "<gray>Następna: " + Text.coins(value)).orElse("<green>Masz najlepszą!");
+    }
+
+    /** What the hunter pays, after the crossed out price when their class makes it lower. */
+    private static String price(java.math.BigInteger full, java.math.BigInteger paid) {
+        return full.equals(paid)
+                ? Text.coins(paid)
+                : "<dark_gray><st>" + Money.format(full) + "</st></dark_gray> " + Text.coins(paid) + " <gray>("
+                        + HunterClass.KUPIEC.fancyName() + ")";
     }
 
     private static ItemStack bestFirstIcon(Hunter hunter) {
@@ -336,13 +349,13 @@ final class Menus {
                 lore.add(weapon == owned ? "<green>Twoja najlepsza broń" : "<dark_green>Kupiona");
                 lore.add("<yellow>Kliknij, aby jej używać");
             } else if (isNext) {
-                lore.add("<gray>Cena: " + Text.coins(weapon.price()));
+                lore.add("<gray>Cena: " + price(weapon.price(), hunter.price(weapon)));
                 lore.add(
-                        hunter.money().compareTo(weapon.price()) >= 0
+                        hunter.money().compareTo(hunter.price(weapon)) >= 0
                                 ? "<yellow>Kliknij, aby kupić"
                                 : "<red>Za mało monet");
             } else {
-                lore.add("<gray>Cena: " + Text.coins(weapon.price()));
+                lore.add("<gray>Cena: " + price(weapon.price(), hunter.price(weapon)));
                 lore.add("<red>Najpierw kup poprzednią");
             }
             ItemStack icon = icon(WeaponLook.material(weapon), "<b>" + weapon.fancyName(), lore);
@@ -413,8 +426,8 @@ final class Menus {
             if (level >= upgrade.maxLevel()) {
                 lore.add("<green>Najwyższy poziom!");
             } else {
-                var price = upgrade.price(level + 1);
-                lore.add("<gray>Następny poziom: " + Text.coins(price));
+                var price = hunter.price(upgrade, level + 1);
+                lore.add("<gray>Następny poziom: " + price(upgrade.price(level + 1), price));
                 lore.add(hunter.money().compareTo(price) >= 0 ? "<yellow>Kliknij, aby kupić" : "<red>Za mało monet");
             }
             Material material = switch (upgrade) {
@@ -846,7 +859,7 @@ final class Menus {
         lore.add("");
         lore.add("<red>Tracisz: wszystkie zwierzęta, monety, zasięg,");
         lore.add("<red>broń, tarczę, ulepszenia i miejsca w zagrodzie.");
-        lore.add("<green>Zostają: księga, klucze, ślady.");
+        lore.add("<green>Zostają: księga, klucze, ślady, klasa.");
         lore.add("");
         Zone first = Rebirth.FIRST_ZONE;
         lore.add(
@@ -973,7 +986,7 @@ final class Menus {
                                     "<gray>Wszystkie zwierzęta (też drużynę), monety,",
                                     "<gray>zasięg, broń, tarczę, ulepszenia",
                                     "<gray>i miejsca w zagrodzie. Grasz od nowa.",
-                                    "<green>Zostają: <gray>księga, klucze, ślady,",
+                                    "<green>Zostają: <gray>księga, klucze, ślady, klasa,",
                                     "<gray>sklep odrodzeń i rzeczy za mcoiny.")));
             menu.set(
                     40,
@@ -1054,7 +1067,7 @@ final class Menus {
                                                 + hunter.teamSize())
                                         + "</white> pomocników",
                                 "",
-                                "<green>Zostają: <gray>księga, klucze, ślady,",
+                                "<green>Zostają: <gray>księga, klucze, ślady, klasa,",
                                 "<gray>sklep odrodzeń i rzeczy za mcoiny.")));
         menu.set(
                 38,

@@ -289,10 +289,16 @@ final class ExtrasScreen {
     /** A painted field of the window: all its slots tell the same and do the same. */
     private static void field(
             Menu menu, int[] slots, String name, List<String> lore, BiConsumer<Player, ClickType> action) {
-        ItemStack icon = Menus.icon(Material.PAPER, name, lore);
-        icon.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "gui/blank")));
+        ItemStack icon = clear(name, lore);
         for (int slot : slots) {
             menu.set(slot, icon, action);
         }
+    }
+
+    /** An item that is not seen, over a painted field: it only tells what the field is. */
+    static ItemStack clear(String name, List<String> lore) {
+        ItemStack icon = Menus.icon(Material.PAPER, name, lore);
+        icon.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "gui/blank")));
+        return icon;
     }
 }

@@ -1,20 +1,22 @@
 package pl.mchosting.server.lowy;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.bukkit.Server;
 import org.bukkit.entity.Player;
 import pl.mchosting.server.api.ShopSection;
 
 /**
- * The crates and the extras for shots of Łowcy Okazów as sections of the network's mcoin shop
- * ({@code /kosmetyki}), shown only while the player is in the game.
+ * The crates, the extras for shots and the classes of Łowcy Okazów as sections of the network's mcoin
+ * shop ({@code /kosmetyki}), shown only while the player is in the game.
  */
 final class LowyShopSection implements ShopSection {
 
     enum Kind {
         SKRZYNKI("Skrzynki Łowców", List.of("Koło losujące: mnożniki i pieniądze.", "Otwierasz kluczem.")),
-        DODATKI("Dodatki do strzału", List.of("Iskierki, Wstęga i Finał: sam wygląd,", "działa z każdą bronią."));
+        DODATKI("Dodatki do strzału", List.of("Iskierki, Wstęga i Finał: sam wygląd,", "działa z każdą bronią.")),
+        KLASY("Klasy łowców", List.of("Więcej monet, zasięgu lub szczęścia", "albo tańsza broń. Nosisz jedną naraz."));
 
         private final String title;
         private final List<String> description;
@@ -67,6 +69,7 @@ final class LowyShopSection implements ShopSection {
             switch (kind) {
                 case SKRZYNKI -> shop.crates(player, hunter);
                 case DODATKI -> shop.extras(player, hunter, back -> back.performCommand("kosmetyki"));
+                case KLASY -> shop.classes(player, hunter, Optional.of(back -> back.performCommand("kosmetyki")));
             }
         });
     }

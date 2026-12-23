@@ -62,13 +62,20 @@ final class MapPlan {
         Stalls.build(this::set);
         PlazaDecor.build(this::set);
         frontWall();
-        placements.addAll(standWall());
+        placements.addAll(additions());
         // Last block marks a complete migration, below the centre of the plaza.
         set(0, Layout.STAND_Y - 1, -3, "LIME_GLAZED_TERRACOTTA");
     }
 
     private void set(int x, int y, int z, String block) {
         placements.add(new Placement(x, y, z, block));
+    }
+
+    /** What came after the last big change of the square: every copy of the map gets it anew when it starts. */
+    static List<Placement> additions() {
+        List<Placement> added = new ArrayList<>(standWall());
+        DarkCorner.build((x, y, z, block) -> added.add(new Placement(x, y, z, block)));
+        return added;
     }
 
     static List<Placement> standWall() {
