@@ -207,7 +207,8 @@ final class ArmorScreen extends MenuScreen {
         }
         int fragments = member.wardrobe.fragments(set), gems = member.roster.gems, price = set.price();
         boolean ready = member.wardrobe.ready(set, part);
-        item.line("Fragmenty: " + (ready ? SUCCESS : WARNING) + fragments + "/" + Wardrobe.FRAGMENTS)
+        item.line("Potrzeba fragmentów: " + (ready ? SUCCESS : WARNING) + Wardrobe.FRAGMENTS + MUTED + " (masz "
+                        + fragments + ")")
                 .line("Koszt wykucia: " + (gems >= price ? GOLD : ERROR) + price + " ◆" + MUTED + " (masz " + gems
                         + ")");
         if (!ready) item.line("Fragmenty dają: " + TEXT + ArmorItems.source(set));
