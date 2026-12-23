@@ -8,6 +8,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Fox;
 import org.bukkit.entity.Hoglin;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.MushroomCow;
 import org.bukkit.entity.PiglinAbstract;
 import org.bukkit.entity.Rabbit;
@@ -25,6 +26,10 @@ final class SpeciesLook {
      */
     static Entity spawn(Location at, Species species) {
         Entity entity = at.getWorld().spawnEntity(at, entity(species));
+        if (entity instanceof Mob mob) {
+            // Minecraft takes monsters away when no player is near, also out of the pen of a hunter who is far off.
+            mob.setPersistenceRequired(true);
+        }
         stripRiders(entity);
         return entity;
     }

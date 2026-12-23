@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowy;
 
+import com.destroystokyo.paper.event.player.PlayerAdvancementCriterionGrantEvent;
 import io.papermc.paper.event.player.PlayerStopUsingItemEvent;
 import java.io.IOException;
 import java.util.Optional;
@@ -15,6 +16,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockFadeEvent;
 import org.bukkit.event.block.EntityBlockFormEvent;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
@@ -125,7 +127,7 @@ final class GameListener implements Listener {
         if (!inGameWorld(event.getEntity())) {
             return;
         }
-        if (event.getEntity() instanceof Player player && game.playing(player)) {
+        if (event.getEntity() instanceof Player player && game.playing(player) && !game.isTraining(player)) {
             game.shoot(player, event.getProjectile());
         } else {
             event.setCancelled(true);
@@ -155,7 +157,7 @@ final class GameListener implements Listener {
             event.setCancelled(true);
         } else if (event.getEntity() instanceof Trident trident) {
             // A trident is thrown, not shot from a bow, so it comes here instead of onShoot.
-            if (game.playing(player)) {
+            if (game.playing(player) && !game.isTraining(player)) {
                 game.thrown(player, trident);
             } else {
                 event.setCancelled(true);
@@ -196,7 +198,11 @@ final class GameListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     void onSneak(PlayerToggleSneakEvent event) {
-        if (!event.isSneaking() || game.isFollowing(event.getPlayer())) {
+        if (!event.isSneaking()) {
+            return;
+        }
+        if (game.isFollowing(event.getPlayer())) {
+            game.skipRoll(event.getPlayer());
             return;
         }
         if (game.isTraining(event.getPlayer())) {
@@ -335,6 +341,14 @@ final class GameListener implements Listener {
         }
     }
 
+    /** A crossbow in the hand or a long shot would put Minecraft's own achievements on the screen and in the chat. */
+    @EventHandler(priority = EventPriority.HIGH)
+    void onAchievement(PlayerAdvancementCriterionGrantEvent event) {
+        if (inGameWorld(event.getPlayer())) {
+            event.setCancelled(true);
+        }
+    }
+
     @EventHandler(priority = EventPriority.HIGH)
     void onSpawn(CreatureSpawnEvent event) {
         if (inGameWorld(event.getEntity()) && event.getSpawnReason() != CreatureSpawnEvent.SpawnReason.CUSTOM) {
@@ -394,6 +408,7 @@ final class GameListener implements Listener {
         // Vanilla teleports can still happen independently of AI.
         Entity entity = event.getEntity();
         if (inGameWorld(entity)
+                && !OwnMoves.moves(entity)
                 && (game.isWild(entity)
                         || (entity instanceof Enderman
                                 && entity.getScoreboardTags().contains(Pens.TAG)))) {
@@ -421,6 +436,14 @@ final class GameListener implements Listener {
             if ((HuntGame.isGameEntity(entity) && !game.isTracked(entity)) || HuntGame.isLeftoverRider(entity)) {
                 entity.remove();
             }
+        }
+    }
+
+    /** The coral of the pens would die on dry land, and the grass under their buildings turn to dirt. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    void onFade(BlockFadeEvent event) {
+        if (game.gameWorld().contains(event.getBlock().getWorld())) {
+            event.setCancelled(true);
         }
     }
 

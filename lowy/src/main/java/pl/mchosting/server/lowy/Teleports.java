@@ -69,7 +69,7 @@ final class Teleports {
                 Plot plot = Layout.plot(ownPlot.getAsInt());
                 // In the yard, on the aisle, looking at the gate of the pen.
                 yield Optional.of(new Landing(
-                        new Point(plot.aisleX() + 0.5, feet, plot.trainingZ() + 0.5), plot.opensNorth() ? 180f : 0f));
+                        new Point(plot.aisleX() + 0.5, feet, plot.trainingZ() + 0.5), plot.opensNorth() ? 0f : 180f));
             }
             case TOPKI -> Optional.of(wing(1));
             case SKRZYNIE -> Optional.of(wing(-1));

@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/lowy/trojzab_sztormu",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        5.0,
+        -90.0,
+        25.0
+      ],
+      "translation": [
+        0.49,
+        2.609,
+        2.045
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    }
+  }
+}

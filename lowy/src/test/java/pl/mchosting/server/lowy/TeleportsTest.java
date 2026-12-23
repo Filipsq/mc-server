@@ -45,5 +45,13 @@ class TeleportsTest {
         }
         assertTrue(
                 Teleports.landing(Teleports.Spot.ZAGRODA, OptionalInt.empty()).isEmpty());
+        for (Plot plot : Layout.plots()) {
+            Teleports.Landing home = Teleports.landing(Teleports.Spot.ZAGRODA, OptionalInt.of(plot.index()))
+                    .orElseThrow();
+            assertEquals(plot.index(), Layout.plotAt(home.at().x(), home.at().z()));
+            // Yaw 0 looks south, 180 north: at the gate, not at the plaza.
+            double looksZ = Math.cos(Math.toRadians(home.yaw()));
+            assertTrue(looksZ * (plot.middleZ() - home.at().z()) > 0);
+        }
     }
 }

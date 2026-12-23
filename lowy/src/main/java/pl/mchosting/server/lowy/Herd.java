@@ -4,15 +4,18 @@ import java.util.Collection;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Bat;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Mob;
@@ -31,8 +34,17 @@ final class Herd {
     private static final int SPAWNS_PER_SECOND = 2;
 
     private static final int EDGE = 2;
-    /** Flying animals are kept below this height. */
+    /** New animals appear in the valley in the middle of a zone: so far from its middle line and no higher. */
+    private static final double SPREAD = 13;
+
+    private static final int VALLEY_MAX_Y = Layout.FIELD_Y + 5;
+    /** So many places are looked at before an animal appears wherever it can. */
+    private static final int PLACE_TRIES = 24;
+
+    /** Flying animals are kept below this height, or a little over higher ground. */
     private static final double FLY_MAX_Y = Layout.FIELD_Y + 7;
+
+    private static final double FLY_OVER_GROUND = 4;
     /** An animal turned back from the fence walks this far inside. */
     private static final double TURN_TO = 6;
     /** A gliding bat rises or sinks at most this much per tick. */
@@ -47,6 +59,8 @@ final class Herd {
     private final Map<UUID, Entity> entities = new HashMap<>();
     /** The calm loops of the wild bats; their own AI is off. */
     private final Map<UUID, BatFlight> flights = new HashMap<>();
+    /** Animals that somebody else moves and takes away: those of a {@link ZoneShow}. */
+    private final Set<UUID> guests = new HashSet<>();
 
     private long tick;
 
@@ -69,6 +83,18 @@ final class Herd {
         wild.remove(entity.getUniqueId());
         entities.remove(entity.getUniqueId());
         flights.remove(entity.getUniqueId());
+        guests.remove(entity.getUniqueId());
+    }
+
+    /** An animal that can be caught here, but the herd does not count or move it, only the caller does. */
+    void enlist(Entity entity, Species species) {
+        wild.put(entity.getUniqueId(), species);
+        entities.put(entity.getUniqueId(), entity);
+        guests.add(entity.getUniqueId());
+    }
+
+    boolean isGuest(Entity entity) {
+        return guests.contains(entity.getUniqueId());
     }
 
     /**
@@ -82,14 +108,16 @@ final class Herd {
         for (Map.Entry<UUID, Entity> entry : entities.entrySet()) {
             Entity entity = entry.getValue();
             Species species = wild.get(entry.getKey());
-            if (species == null || !entity.isValid()) {
+            if (species == null || !entity.isValid() || guests.contains(entry.getKey())) {
                 continue;
             }
             calm(entity);
             Location at = entity.getLocation();
             BatFlight flight = flights.get(entry.getKey());
+            int ground = Lands.groundY(species.zone(), (int) Math.floor(at.getX()) - offsetX, at.getBlockZ());
+            double ceiling = Math.max(FLY_MAX_Y, ground + 1 + FLY_OVER_GROUND);
             if (flight != null) {
-                glide(at, flight);
+                glide(at, flight, ceiling);
             }
             ZoneFence fence =
                     ZoneFence.of(species.zone(), entity.getBoundingBox().getWidthX() / 2);
@@ -97,7 +125,7 @@ final class Herd {
             double x = fence.clampX(localX);
             double z = fence.clampZ(at.getZ());
             // Flying ones stay low, where the hunters see and reach them.
-            double y = SpeciesLook.flies(species) ? Math.min(at.getY(), FLY_MAX_Y) : at.getY();
+            double y = SpeciesLook.flies(species) ? Math.min(at.getY(), ceiling) : at.getY();
             if (flight != null || z != at.getZ() || x != localX || y != at.getY()) {
                 // Only the push outwards is stopped: the animal slides along the fence, it does not freeze.
                 Vector velocity = entity.getVelocity();
@@ -108,7 +136,7 @@ final class Herd {
                 at.setZ(z);
                 at.setY(y);
                 entity.setVelocity(velocity);
-                entity.teleport(at);
+                OwnMoves.teleport(entity, at);
             }
             if (steer && entity instanceof Mob mob && mob.hasAI() && fence.nearEdge(x, z)) {
                 double insideX = Math.clamp(x, fence.minX() + TURN_TO, fence.maxX() - TURN_TO);
@@ -119,13 +147,13 @@ final class Herd {
     }
 
     /** Moves the spot one tick along the bat's loop, rising gently over hills, huts and trees. */
-    private void glide(Location at, BatFlight flight) {
+    private void glide(Location at, BatFlight flight, double ceiling) {
         Point next = flight.at(tick);
         World world = at.getWorld();
         int blockX = (int) Math.floor(next.x() + offsetX);
         int blockZ = (int) Math.floor(next.z());
         double goal = next.y();
-        while (goal < FLY_MAX_Y
+        while (goal < ceiling
                 && !(world.getBlockAt(blockX, (int) Math.floor(goal), blockZ).isPassable()
                         && world.getBlockAt(blockX, (int) Math.floor(goal) + 1, blockZ)
                                 .isPassable())) {
@@ -160,6 +188,7 @@ final class Herd {
         Iterator<Map.Entry<UUID, Entity>> iterator = entities.entrySet().iterator();
         while (iterator.hasNext()) {
             Map.Entry<UUID, Entity> entry = iterator.next();
+            if (guests.contains(entry.getKey())) continue;
             Entity entity = entry.getValue();
             Species species = wild.get(entry.getKey());
             if (!entity.isValid()
@@ -186,7 +215,7 @@ final class Herd {
             // And inside the tunnel: tall ones must not stick through the ceiling.
             boolean tooHigh = at.getY() > Layout.ANIMAL_MAX_Y || at.getY() + entity.getHeight() > Layout.TUNNEL_TOP_Y;
             if (!inZone || at.getY() < Layout.FIELD_Y - 1 || tooHigh) {
-                entity.teleport(randomSpot(world, species.zone()));
+                OwnMoves.teleport(entity, randomSpot(world, species.zone()));
             }
         }
         for (Zone zone : Zone.values()) {
@@ -233,20 +262,32 @@ final class Herd {
                 bat.getUniqueId(), BatFlight.around(room.clampX(at.getX() - offsetX), room.clampZ(at.getZ()), random));
     }
 
+    /** A place on the ground of the zone's valley, not in water or lava and not inside something. */
     private Location randomSpot(World world, Zone zone) {
-        double x = offsetX + random.nextDouble(-13, 13);
-        double z = Layout.zoneStartZ(zone)
-                + Layout.GATE_DEPTH
-                + EDGE
-                + random.nextDouble() * (Layout.ZONE_DEPTH - Layout.GATE_DEPTH - 2 * EDGE);
-        // On top of hills, rocks and huts standing there.
-        int y = Layout.FIELD_Y + 1;
-        while (y < Layout.ANIMAL_MAX_Y
-                && !world.getBlockAt((int) Math.floor(x), y, (int) Math.floor(z))
-                        .isPassable()) {
-            y++;
+        for (int tries = 1; ; tries++) {
+            double x = random.nextDouble(-SPREAD, SPREAD);
+            double z = Layout.zoneStartZ(zone)
+                    + Layout.GATE_DEPTH
+                    + EDGE
+                    + random.nextDouble() * (Layout.ZONE_DEPTH - Layout.GATE_DEPTH - 2 * EDGE);
+            int blockX = (int) Math.floor(x);
+            int blockZ = (int) Math.floor(z);
+            int y = Lands.groundY(zone, blockX, blockZ);
+            boolean valley = y >= Layout.FIELD_Y && y <= VALLEY_MAX_Y;
+            if (tries >= PLACE_TRIES || valley && canStand(world, blockX + offsetX, y, blockZ)) {
+                return new Location(
+                        world, x + offsetX, Math.max(y, Layout.FIELD_Y) + 1, z, random.nextFloat() * 360f, 0f);
+            }
         }
-        return new Location(world, x, y, z, random.nextFloat() * 360f, 0f);
+    }
+
+    private static boolean canStand(World world, int x, int groundY, int z) {
+        Block ground = world.getBlockAt(x, groundY, z);
+        return !ground.isPassable() && free(ground.getRelative(0, 1, 0)) && free(ground.getRelative(0, 2, 0));
+    }
+
+    private static boolean free(Block block) {
+        return block.isPassable() && !block.isLiquid();
     }
 
     void clear() {
@@ -254,6 +295,7 @@ final class Herd {
         entities.clear();
         wild.clear();
         flights.clear();
+        guests.clear();
         arrivals.clear();
     }
 }
