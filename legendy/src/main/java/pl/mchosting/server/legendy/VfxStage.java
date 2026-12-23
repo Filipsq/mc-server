@@ -1068,6 +1068,14 @@ final class VfxStage {
         }
     }
 
+    /** How much of the sparks of companions is left while a boss winds up its blow. */
+    private static final double WARNED = .4;
+
+    /** How much is seen of the sparks of a companion this far from somebody's eyes: none right in front of them. */
+    static double clearance(double distance) {
+        return Math.clamp((distance - 2) / 3, 0, 1);
+    }
+
     /** Particles are a sparse accent: every puff must fit the limits of its effect, its player and the room. */
     private void puff(Running r, Layer layer, int age) {
         Particle particle = layer.particle().equals("element") ? r.palette.particle() : named(layer.particle());
@@ -1087,6 +1095,8 @@ final class VfxStage {
         // Sent to each player on their own, so everyone gets the amount their settings ask for.
         for (Member viewer : room.party) {
             double share = others(viewer).particles(quality(viewer), r.owner == null || viewer == r.owner);
+            if (r.purse instanceof Companions)
+                share *= clearance(viewer.player.getEyeLocation().distance(at)) * (room.threatened() ? WARNED : 1);
             int sent = (int) Math.round(count * share);
             if (sent > 0)
                 viewer.player.spawnParticle(particle, at, sent, spread, spread * 0.6, spread, layer.speed(), data);

@@ -11,10 +11,13 @@ import pl.mchosting.server.legendy.act.Size;
  */
 final class CompanionOrbit {
     /**
-     * In a fight: how far beside its owner an ordinary walker stands, how far round from straight ahead the first of a
-     * side has its place and by how much the next one of that side stands further back.
+     * In a fight: how far beside its owner an ordinary walker stands and by how much the next one of a side stands further
+     * round; how far round the first one is depends on how it fights ({@link CompanionStyle#angle}).
      */
-    static final double BESIDE = 3.1, SIDE = Math.toRadians(100), NEXT = Math.toRadians(45);
+    static final double BESIDE = 3.7, NEXT = Math.toRadians(45);
+
+    /** Nobody stands further round than that: right behind its owner is where they step back to. */
+    private static final double ROUND = Math.toRadians(165);
 
     /** While a boss winds up its blow they step back by this much, and birds by these blocks: the floor is its own. */
     static final double YIELD = Math.toRadians(35), YIELD_FLYING = 1;
@@ -33,7 +36,7 @@ final class CompanionOrbit {
      * dryfował, a jak stoję w miejscu, to latał w miejscu"): the first a little to the right and behind, the second
      * to the left, further ones a step out. Height over the feet, sideways distance and how far behind.
      */
-    static final double HOVER = 2.2, SHOULDER = 2.3, BEHIND = 1.6;
+    static final double HOVER = 2.2, SHOULDER = 2.6, BEHIND = 1.9;
 
     /** How far a flyer drifts left and right while its owner walks, and how much it bobs up and down. */
     static final double DRIFT = .9, BOB = .15;
@@ -153,39 +156,40 @@ final class CompanionOrbit {
     }
 
     /**
-     * Offset {x, y, z} from the owner's feet for companion {@code index}. {@code forwardX, forwardZ}
+     * Offset {x, y, z} from the owner's feet for the companion at {@code post}. {@code forwardX, forwardZ}
      * is the owner's flat looking direction (unit), {@code motion} is how much the owner walks (0 standing, 1 walking or
      * faster). Walkers are here only in a fight; in the lobby they have their {@link #triangle}. {@code yielding} is
      * for the time a boss winds up its blow.
      */
     static double[] offset(
-            int index,
-            boolean flying,
+            CompanionStyle.Post post,
             long frame,
             double forwardX,
             double forwardZ,
             double motion,
             Room room,
             boolean yielding) {
-        if (flying) {
+        int side = post.side(), rank = post.rank();
+        // Each one shifts its weight at its own time.
+        double own = rank * 2 + (side > 0 ? 0 : 1);
+        if (post.style() == CompanionStyle.FLYING) {
             double move = Math.clamp(motion, 0, 1);
-            int side = index % 2 == 0 ? 1 : -1, rank = index / 2;
             double lateral =
-                    side * (SHOULDER + rank * 1.1 + room.wide) + Math.sin(frame * .21 + index * 1.3) * DRIFT * move;
+                    side * (SHOULDER + rank * 1.1 + room.wide) + Math.sin(frame * .21 + own * 1.3) * DRIFT * move;
             double back = BEHIND + rank * .6 + .5 * move + room.ahead + (yielding ? YIELD_FLYING : 0);
-            double y = HOVER + rank * .35 + Math.sin(frame * .9 + index * 1.9) * BOB;
+            double y = HOVER + rank * .35 + Math.sin(frame * .9 + own * 1.9) * BOB;
             // The owner's right hand (Minecraft: x east, z south) is (-forwardZ, forwardX).
             return new double[] {-forwardZ * lateral - forwardX * back, y, forwardX * lateral - forwardZ * back};
         }
         // One to the right, one to the left, the next one behind the first; they shift their weight now and then.
-        int side = index % 2 == 0 ? 1 : -1, rank = index / 2;
-        double angle = side
-                * (SIDE + rank * NEXT + (yielding ? YIELD : 0) + Math.sin(frame * .05 + index) * Math.toRadians(5));
+        double round = Math.toRadians(post.style().angle) + rank * NEXT + (yielding ? YIELD : 0);
+        double angle = side * (Math.min(ROUND, round) + Math.sin(frame * .05 + own) * Math.toRadians(5));
         double far = BESIDE
+                + post.style().out
                 + room.wide
                 + Math.max(0, room.ahead - room.wide) * .5
                 + rank * .8
-                + Math.sin(frame * .09 + index * 2.1) * .2;
+                + Math.sin(frame * .09 + own * 2.1) * .2;
         double cos = Math.cos(angle) * far, sin = Math.sin(angle) * far;
         return new double[] {forwardX * cos - forwardZ * sin, 0, forwardZ * cos + forwardX * sin};
     }

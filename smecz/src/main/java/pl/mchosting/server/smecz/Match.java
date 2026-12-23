@@ -388,7 +388,7 @@ final class Match {
         String model = worn.map(BallEffect::auraModel).orElse("smecz/rekawice/zwykle");
         player.getInventory().setItemInOffHand(ShopWindow.withModel(server, SmeczItems.gloves(), model));
         player.getInventory().setItem(4, SmeczItems.teamWool(team));
-        player.getInventory().setItem(8, SmeczItems.leave());
+        player.getInventory().setItem(8, SmeczItems.leave(player.getServer()));
         player.getInventory().setHeldItemSlot(0);
         player.getInventory()
                 .setChestplate(shirts.getOrDefault(player.getUniqueId(), dyed(Material.LEATHER_CHESTPLATE, team)));

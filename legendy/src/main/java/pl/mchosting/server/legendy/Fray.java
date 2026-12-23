@@ -485,8 +485,7 @@ final class Fray {
             // An ultimate of the weapon's own has its whole wind-up in its effect.
             if (!CombatData.motifs().own(weapon.id()))
                 stage.play(CombatData.effect("ult_charge"), here, null, 1, palette(m), m);
-            for (Member ally : room.party)
-                LegendsHud.notice(ally.player, text("<" + weapon.rarity().tag + "><bold>" + move.name()), 30);
+            for (Member ally : room.party) hint(ally, "<" + weapon.rarity().tag + ">" + move.name());
         }
         sfx.start(m, move, slot, here);
     }
@@ -950,7 +949,7 @@ final class Fray {
                 palette,
                 m);
         sfx.shared("reakcja", feet, 1, 1);
-        for (Member ally : room.party) hint(ally, "<yellow>✦ " + reaction.label);
+        for (Member ally : room.party) hint(ally, "<yellow>★ " + reaction.label);
     }
 
     /** Knocks a wave unit away from the player or pulls it towards the middle of the attack. */
@@ -1080,8 +1079,7 @@ final class Fray {
 
     /**
      * A companion shot at an enemy on its own, for {@code dealt} damage that is already taken; what is seen of it gets
-     * there a moment later. Companions leave their element on the enemy every third shot and set off the same element
-     * combinations as weapons do.
+     * there a moment later.
      *
      * @param from the muzzle of the shot, or null when the companion is busy with an attack and only the damage counts
      */
@@ -1102,7 +1100,44 @@ final class Fray {
                 sfx.companion(element, spot);
             });
         }
-        if (foe == null || !foe.alive()) return;
+        if (foe != null && foe.alive()) charge(m, index, foe, element, dealt);
+    }
+
+    /**
+     * A companion has begun a plain blow ({@link pl.mchosting.server.legendy.act.Strikes}): {@code damage} is done when
+     * it reaches the enemy, or when what it throws does, and there it can be seen.
+     */
+    void heroStrike(Member m, int hero, int index, CompanionAttack strike, int damage) {
+        Element element = element(Affinity.of(hero));
+        Act act = CombatData.acts().of(hero, m.roster.stars[hero]);
+        VfxStage.Palette look = palette(act, element);
+        Focus focus = strike.enemy();
+        boolean runs = strike.runs();
+        if (!runs)
+            later(
+                    strike.lands(),
+                    () -> stage.hurl(act.basic(), 0, new Pebble(strike.muzzle(), strike.mark(0)), look, m));
+        later(strike.lands() + (runs ? 0 : SHOT), () -> {
+            // Someone else was faster: it goes to the next one close by.
+            focus.pass();
+            Foe foe = focus.foe;
+            if (m.fallen != null || foe == null || !foe.alive() || !room.engaged()) return;
+            int dealt = deal(m, foe, damage, false);
+            // A blow leaves the mark of the companion on the side of the enemy it stands on.
+            Location mark = strike.mark(runs ? 1 : 0);
+            if (runs) stage.touch(act.struck(), mark, foe.body(), Math.clamp(foe.height() / 2, .7, 1.5), look, m);
+            else stage.touch(act.tap(), mark, foe.body(), 1, look, m);
+            number(mark, dealt, Tone.HERO, 0);
+            sfx.companion(element, mark);
+            if (foe.alive()) charge(m, index, foe, element, dealt);
+        });
+    }
+
+    /**
+     * Companions leave their element on the enemy every third shot and set off the same element combinations as weapons
+     * do.
+     */
+    private void charge(Member m, int index, Foe foe, Element element, int dealt) {
         Reaction reaction = Reaction.of(foe.state(), now, element, null, false);
         if (reaction != null) react(m, foe, reaction, Math.max(dealt, 1) * 2, palette(element, 0xFFFFFF));
         else if ((room.frame / 4 + index) % 3 == 0 && element.status != null) afflict(foe, element.status, 60, dealt);
@@ -1194,6 +1229,12 @@ final class Fray {
         Targeting.Body body() {
             return foe == null ? null : new Targeting.Body(ground, radius, height);
         }
+    }
+
+    /** An enemy a companion has already chosen, or null when it is none any more. */
+    Focus focus(Entity victim) {
+        Foe foe = foe(victim);
+        return foe == null || !foe.alive() ? null : new Focus(foe, vec(foe.feet()));
     }
 
     /** How far a blow of a companion goes from one enemy to the next. */
@@ -1459,8 +1500,9 @@ final class Fray {
         return false;
     }
 
+    /** A small word to a player; the warning of a boss stays where it is instead. */
     private void hint(Member m, String message) {
-        LegendsHud.notice(m.player, text(message), 20);
+        if (!room.threatened()) LegendsHud.whisper(m.player, message, 24);
     }
 
     private static String seconds(int ticks) {

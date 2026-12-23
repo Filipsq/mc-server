@@ -398,10 +398,19 @@ def sign(image, kind, box, color):
         k = -1 if kind == "left" else 1
         d.line((cx - k * r * 0.25, cy - r * 0.45, cx + k * r * 0.3, cy, cx - k * r * 0.25, cy + r * 0.45), fill=c, width=s(1.5), joint="curve")
     elif kind == "back":
-        d.line((cx + r * 0.5, cy + r * 0.35, cx - r * 0.35, cy + r * 0.35), fill=c, width=w)
-        d.arc((cx + r * 0.1, cy - r * 0.45, cx + r * 0.9, cy + r * 0.35), 270, 90, fill=c, width=w)
-        d.line((cx + r * 0.5, cy - r * 0.45, cx - r * 0.1, cy - r * 0.45), fill=c, width=w)
-        d.polygon([(cx - r * 0.6, cy - r * 0.45), (cx - r * 0.05, cy - r * 0.85), (cx - r * 0.05, cy - r * 0.05)], fill=c)
+        # The open door of every "back" button on the server (legendy_gui.nav_icon), in the shop's smooth lines.
+        def at(px, py):
+            return cx + px * r, cy + py * r
+
+        gold, wood = rgb("#FFCB45"), rgb("#C98A3A")
+        d.rounded_rectangle((*at(-0.52, -0.86), *at(0.52, 0.72)), radius=s(0.7), fill=gold)
+        d.rectangle((*at(-0.36, -0.7), *at(0.36, 0.72)), fill=rgb("#0A1020"))
+        d.polygon([at(-0.36, -0.7), at(0.1, -0.52), at(0.1, 0.92), at(-0.36, 0.72)], fill=wood)
+        d.line((*at(-0.36, -0.7), *at(0.1, -0.52)), fill=rgb("#F3C27A"), width=max(1, s(0.35)))
+        d.line((*at(0.1, -0.52), *at(0.1, 0.92)), fill=rgb("#8A5A22"), width=max(1, s(0.35)))
+        d.ellipse((*at(-0.09, 0.08), *at(0.03, 0.24)), fill=rgb("#FFFFFF"))
+        for x0, x1 in ((-0.84, -0.44), (0.18, 0.84)):
+            d.line((*at(x0, 0.74), *at(x1, 0.74)), fill=gold, width=max(2, s(0.8)))
     elif kind == "owned":
         d.line((cx - r * 0.5, cy + r * 0.02, cx - r * 0.12, cy + r * 0.4, cx + r * 0.55, cy - r * 0.4), fill=c, width=s(1.7), joint="curve")
     elif kind == "plus":

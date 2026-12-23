@@ -11,10 +11,10 @@ final class CompanionVeilTest {
 
     @Test
     void itTurnsSeeThroughWhenAPlayerComesCloseAndBackALittleLater() {
-        assertFalse(CompanionVeil.near(at(0, 2.6), false));
-        assertTrue(CompanionVeil.near(at(0, 2.4), false));
-        assertTrue(CompanionVeil.near(at(0, 2.7), true), "no flicker at the edge");
-        assertFalse(CompanionVeil.near(at(0, 2.9), true));
+        assertFalse(CompanionVeil.near(at(0, 2.3), false));
+        assertTrue(CompanionVeil.near(at(0, 2.1), false));
+        assertTrue(CompanionVeil.near(at(0, 2.4), true), "no flicker at the edge");
+        assertFalse(CompanionVeil.near(at(0, 2.6), true));
         assertFalse(CompanionVeil.near(new CompanionVeil.Body(0, 4, 0, 1), false), "far over the head");
     }
 

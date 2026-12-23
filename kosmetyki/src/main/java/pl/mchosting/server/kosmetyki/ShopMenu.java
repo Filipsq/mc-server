@@ -198,6 +198,12 @@ final class ShopMenu {
         menu.open(player);
     }
 
+    /** The door back to the shop, for the windows that have no picture of it. */
+    private ItemStack backToShop() {
+        ItemStack door = icon(Material.OAK_DOOR, "<aqua>Wróć do sklepu", List.of());
+        return Pack.active(server) ? Pack.withModel(door, "gui/back") : door;
+    }
+
     /**
      * Puts the same button in every one of these slots. With the resource pack the window's picture already
      * shows it, so the item itself is clear and only brings the name and the click.
@@ -268,7 +274,7 @@ final class ShopMenu {
                 section.open(clicked.getUniqueId());
             });
         }
-        menu.set(45, icon(Material.ARROW, "<gray>← Sklep", List.of()), (clicked, click) -> open(clicked));
+        menu.set(45, backToShop(), (clicked, click) -> open(clicked));
         menu.open(player);
     }
 
@@ -359,10 +365,15 @@ final class ShopMenu {
                         product(clicked, cosmetic);
                     });
         }
-        fill(menu, pack, new int[] {45}, icon(Material.ARROW, "<aqua>Wróć do sklepu", List.of()), (clicked, click) -> {
-            clicked.playSound(CLICK);
-            open(clicked);
-        });
+        fill(
+                menu,
+                pack,
+                new int[] {45},
+                icon(Material.OAK_DOOR, "<aqua>Wróć do sklepu", List.of()),
+                (clicked, click) -> {
+                    clicked.playSound(CLICK);
+                    open(clicked);
+                });
         fill(
                 menu,
                 pack,
@@ -533,10 +544,15 @@ final class ShopMenu {
                     clicked.playSound(CLICK);
                     show(clicked, View.FAVOURITES);
                 });
-        fill(menu, pack, new int[] {45}, icon(Material.ARROW, "<aqua>Wróć do sklepu", List.of()), (clicked, click) -> {
-            clicked.playSound(CLICK);
-            open(clicked);
-        });
+        fill(
+                menu,
+                pack,
+                new int[] {45},
+                icon(Material.OAK_DOOR, "<aqua>Wróć do sklepu", List.of()),
+                (clicked, click) -> {
+                    clicked.playSound(CLICK);
+                    open(clicked);
+                });
         fill(
                 menu,
                 pack,
@@ -665,7 +681,7 @@ final class ShopMenu {
                     clicked.playSound(CLICK);
                     product(clicked, cosmetic);
                 });
-        fill(menu, pack, new int[] {45}, icon(Material.ARROW, "<aqua>Wróć", List.of()), (clicked, click) -> {
+        fill(menu, pack, new int[] {45}, icon(Material.OAK_DOOR, "<aqua>Wróć", List.of()), (clicked, click) -> {
             clicked.playSound(CLICK);
             back(clicked, cosmetic);
         });
@@ -749,7 +765,7 @@ final class ShopMenu {
             product(clicked, from);
         };
         fill(menu, pack, THIRD_BUTTON, icon(Material.RED_DYE, "<red><b>Anuluj", List.of()), cancel);
-        fill(menu, pack, new int[] {45}, icon(Material.ARROW, "<aqua>Wróć", List.of()), cancel);
+        fill(menu, pack, new int[] {45}, icon(Material.OAK_DOOR, "<aqua>Wróć", List.of()), cancel);
         fill(
                 menu,
                 pack,
@@ -856,7 +872,7 @@ final class ShopMenu {
             product(clicked, cosmetic);
         };
         fill(menu, pack, THIRD_BUTTON, icon(Material.RED_DYE, "<red><b>Anuluj", List.of()), cancel);
-        fill(menu, pack, new int[] {45}, icon(Material.ARROW, "<aqua>Wróć", List.of()), cancel);
+        fill(menu, pack, new int[] {45}, icon(Material.OAK_DOOR, "<aqua>Wróć", List.of()), cancel);
         fill(
                 menu,
                 pack,
@@ -963,7 +979,7 @@ final class ShopMenu {
                 looks(clicked);
             });
         }
-        menu.set(45, icon(Material.ARROW, "<gray>← Sklep", List.of()), (clicked, click) -> open(clicked));
+        menu.set(45, backToShop(), (clicked, click) -> open(clicked));
         menu.set(53, icon(Material.BUCKET, "<gray>Zdejmij wszystko", List.of()), (clicked, click) -> {
             for (Slot slot : Slot.values()) {
                 profiles.wearCosmetic(clicked.getUniqueId(), slot.id(), Optional.empty());

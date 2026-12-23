@@ -3,6 +3,7 @@ package pl.mchosting.server.smecz;
 import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Server;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -44,19 +45,24 @@ final class SmeczItems {
         return item;
     }
 
-    static ItemStack leave() {
-        ItemStack item = new ItemStack(Material.BARRIER);
+    static ItemStack leave(Server server) {
+        ItemStack item = new ItemStack(Material.OAK_DOOR);
         item.editMeta(meta -> {
             meta.customName(Text.item("<red><b>Wyjdź z meczu"));
             meta.lore(List.of(Text.item("<gray>Kliknij PPM, aby wrócić do lobby.")));
             meta.getPersistentDataContainer().set(KIND, PersistentDataType.STRING, LEAVE);
         });
-        return item;
+        return ShopWindow.door(server, item);
     }
 
-    static ItemStack leaveQueue() {
-        return tagged(
-                Material.BARRIER, "<red><b>Wyjdź z kolejki", "leave_queue", "<gray>Kliknij PPM, aby wrócić do lobby.");
+    static ItemStack leaveQueue(Server server) {
+        return ShopWindow.door(
+                server,
+                tagged(
+                        Material.OAK_DOOR,
+                        "<red><b>Wyjdź z kolejki",
+                        "leave_queue",
+                        "<gray>Kliknij PPM, aby wrócić do lobby."));
     }
 
     static ItemStack shop() {
@@ -80,8 +86,8 @@ final class SmeczItems {
                 "<gray>Kliknij PPM, aby od razu wrócić do tej samej gry.");
     }
 
-    static ItemStack hub() {
-        return tagged(Material.RED_BED, "<red><b>Wróć do huba", "hub", "<gray>Kliknij PPM.");
+    static ItemStack hub(Server server) {
+        return ShopWindow.door(server, tagged(Material.OAK_DOOR, "<red><b>Wróć do huba", "hub", "<gray>Kliknij PPM."));
     }
 
     private static ItemStack tagged(Material material, String name, String kind, String lore) {
