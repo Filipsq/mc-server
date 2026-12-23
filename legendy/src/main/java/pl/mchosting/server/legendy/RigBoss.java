@@ -53,6 +53,10 @@ final class RigBoss {
     private float aim, yaw;
     private double pace;
     private boolean flash, first = true;
+    /** The colour of a boss that is open to a counter-attack. */
+    static final int OPEN = 0xffc832;
+
+    private boolean exposed;
 
     static boolean has(int zone) {
         return KEYS[zone] != null;
@@ -151,6 +155,19 @@ final class RigBoss {
         flash = true;
     }
 
+    void expose(boolean open) {
+        if (exposed == open) return;
+        exposed = open;
+        if (!flash) glow();
+    }
+
+    private void glow() {
+        for (ItemDisplay bone : bones) {
+            bone.setGlowColorOverride(Color.fromRGB(OPEN));
+            bone.setGlowing(exposed);
+        }
+    }
+
     void moveTo(Location to, double distance) {
         pace = distance / 5;
         base.set(to.getX(), to.getY(), to.getZ());
@@ -165,8 +182,8 @@ final class RigBoss {
     /** The fight went on by one frame: the model may move for five more ticks, facing {@code aim}. */
     void frame(float aim, boolean dying) {
         if (flash) {
-            for (ItemDisplay bone : bones) bone.setGlowing(false);
             flash = false;
+            glow();
         }
         if (dying) motion.die();
         this.aim = aim;

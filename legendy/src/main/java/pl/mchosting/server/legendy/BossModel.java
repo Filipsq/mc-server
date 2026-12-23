@@ -25,6 +25,8 @@ final class BossModel {
     /** Whether the parts glow red from a hit; the next pose puts the glow out. */
     private boolean flash;
 
+    private boolean exposed;
+
     private boolean awakened;
     private final java.util.List<ItemDisplay> shadows = new java.util.ArrayList<>();
 
@@ -151,6 +153,21 @@ final class BossModel {
         flash = true;
     }
 
+    /** A golden glow while the boss is open after a dodged blow: hits count for more then. */
+    void expose(boolean open) {
+        if (rig != null) rig.expose(open);
+        if (exposed == open) return;
+        exposed = open;
+        if (!flash) glow();
+    }
+
+    private void glow() {
+        for (ItemDisplay part : parts) {
+            part.setGlowColorOverride(org.bukkit.Color.fromRGB(RigBoss.OPEN));
+            part.setGlowing(exposed);
+        }
+    }
+
     void strike() {
         slam = 2;
     }
@@ -214,8 +231,8 @@ final class BossModel {
             return;
         }
         if (flash) {
-            for (ItemDisplay part : parts) part.setGlowing(false);
             flash = false;
+            glow();
         }
         float idle = (float) Math.sin((frame - born) * .43);
         float growth = Math.min(1, (frame - born + 1) / 4f);
