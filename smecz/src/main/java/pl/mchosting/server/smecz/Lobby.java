@@ -18,6 +18,7 @@ import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
@@ -26,6 +27,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import pl.mchosting.server.api.Figures;
 
 /**
  * Players in the Smecz! lobby: who is here, the pads they stand on, the floating signs over the
@@ -55,7 +57,10 @@ final class Lobby {
     private TextDisplay winsBoard;
     private TextDisplay spikeBoard;
     private TextDisplay ratingBoard;
-    private Villager shopkeeper;
+    /** What a click on the shopkeeper hits: the box around the figure, or the villager without the resource pack. */
+    private Entity shopkeeper;
+
+    private Figures.Figure figure;
     private ItemDisplay exhibitionBall;
     private int flight;
     /** Things from the shop circling over the shopkeeper, so everybody sees what is for sale. */
@@ -74,6 +79,8 @@ final class Lobby {
             BallEffect.GLOVES_GOLD);
     /** Radius of the circle of shop things around the shopkeeper. */
     private static final double SHOWCASE_RADIUS = 1.8;
+    /** Over the shopkeeper's head and under the roof of the kiosk. */
+    private static final double SHOWCASE_HEIGHT = 3.25;
 
     Lobby(SmeczGame game, Arenas arenas) {
         this.game = game;
@@ -134,6 +141,7 @@ final class Lobby {
                 entity.remove();
             }
         }
+        removeFigure();
         signs.clear();
         padLabels.clear();
         for (LobbyPlan.Pad pad : LobbyPlan.PADS) {
@@ -167,17 +175,7 @@ final class Lobby {
                 2.2f);
         Location shop = arenas.lobbyAt(LobbyPlan.SHOP);
         shop.setYaw(0f);
-        shopkeeper = world.spawn(shop, Villager.class, villager -> {
-            villager.setAI(false);
-            villager.setInvulnerable(true);
-            villager.setSilent(true);
-            villager.setCollidable(false);
-            villager.setPersistent(false);
-            villager.setProfession(Villager.Profession.CARTOGRAPHER);
-            villager.customName(Text.text("<gold><b>Sprzedawca piłek"));
-            villager.setCustomNameVisible(true);
-            villager.addScoreboardTag(TAG);
-        });
+        shopkeeper = figure(shop).orElseGet(() -> villager(shop));
         spawnShowcase(world);
         flight = 0;
         exhibitionBall = world.spawn(arenas.lobbyAt(LobbyPlan.ballPosition(flight)), ItemDisplay.class, display -> {
@@ -203,6 +201,40 @@ final class Lobby {
         sign(world, new Vec3(RANKED_X, 1.0, RANKED_Z), leagues(), 1.2f);
         showBoards();
         updateLabels();
+    }
+
+    /** The shopkeeper of the resource pack, spinning a ball on one finger, and the box that takes the clicks. */
+    private Optional<Entity> figure(Location at) {
+        Figures figures = game.server().getServicesManager().load(Figures.class);
+        if (figures == null) {
+            return Optional.empty();
+        }
+        // A little further back than a villager, so that the hands stay behind the counter.
+        var place = new Figures.Place(at.getWorld().getUID(), at.getX(), at.getY(), at.getZ() - 0.1, 0);
+        return figures.place("smecz/sprzedawca", place, Figures.Style.of(1.3f)).map(placed -> {
+            figure = placed;
+            return at.getWorld().spawn(at, Interaction.class, box -> {
+                box.setPersistent(false);
+                box.setInteractionWidth(2.2f);
+                box.setInteractionHeight(3f);
+                box.setResponsive(true);
+                box.addScoreboardTag(TAG);
+            });
+        });
+    }
+
+    private static Villager villager(Location at) {
+        return at.getWorld().spawn(at, Villager.class, villager -> {
+            villager.setAI(false);
+            villager.setInvulnerable(true);
+            villager.setSilent(true);
+            villager.setCollidable(false);
+            villager.setPersistent(false);
+            villager.setProfession(Villager.Profession.CARTOGRAPHER);
+            villager.customName(Text.text("<gold><b>Sprzedawca piłek"));
+            villager.setCustomNameVisible(true);
+            villager.addScoreboardTag(TAG);
+        });
     }
 
     private TextDisplay sign(World world, Vec3 at, String miniMessage, float scale) {
@@ -305,7 +337,7 @@ final class Lobby {
         double bob = Math.sin(turn * 0.5 + i) * 0.15;
         return new Vec3(
                 LobbyPlan.SHOP.x() + Math.cos(angle) * SHOWCASE_RADIUS,
-                LobbyPlan.SHOP.y() + 2.9 + bob,
+                LobbyPlan.SHOP.y() + SHOWCASE_HEIGHT + bob,
                 LobbyPlan.SHOP.z() + Math.sin(angle) * SHOWCASE_RADIUS);
     }
 
@@ -348,8 +380,16 @@ final class Lobby {
         if (shopkeeper != null) {
             shopkeeper.remove();
         }
+        removeFigure();
         signs.forEach(Entity::remove);
         signs.clear();
+    }
+
+    private void removeFigure() {
+        if (figure != null) {
+            figure.remove();
+            figure = null;
+        }
     }
 
     void moveToSector(Player player, Mode mode) {

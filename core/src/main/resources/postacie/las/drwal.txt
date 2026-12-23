@@ -63,5 +63,5 @@ czesc polano_l
 30 1 0 -8.2 -21.6 0 0 0 1
 36 1 0 5.8 -21.6 0 0 0 1
 62 1 -1.2 5.8 -21.6 0 0 0 1
-zdarzenie 37 stuk_cichy 1.6 8 -21.6
+zdarzenie 37 stuk 1.6 8 -21.6
 zdarzenie 63 rabanie 1.6 9 -21.6

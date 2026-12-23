@@ -50,6 +50,7 @@ import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Firework;
+import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
@@ -74,6 +75,7 @@ import org.bukkit.util.Vector;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
 import pl.mchosting.server.api.AccountXp;
+import pl.mchosting.server.api.Figures;
 import pl.mchosting.server.api.LobbyService;
 import pl.mchosting.server.api.ProfileService;
 
@@ -266,6 +268,9 @@ final class HuntGame {
         final Herd herd;
         final Pens pens;
         final List<Entity> signs = new ArrayList<>();
+        /** The keepers of the stalls. */
+        final List<Figures.Figure> figures = new ArrayList<>();
+
         final Leaderboards leaderboards = new Leaderboards(store::skin);
         final CrateStands crateStands = new CrateStands();
         final MachineStands machineStands = new MachineStands();
@@ -378,6 +383,8 @@ final class HuntGame {
             pens.clear();
             signs.forEach(Entity::remove);
             signs.clear();
+            figures.forEach(Figures.Figure::remove);
+            figures.clear();
             leaderboards.forget();
             crateStands.clear();
             machineStands.clear();
@@ -635,18 +642,36 @@ final class HuntGame {
         }
     }
 
-    /** The villagers in their stalls behind the five plots. */
+    /** The keepers of the stalls behind the five plots: figures of the resource pack, without it villagers. */
     enum Shopkeeper {
-        BRON("<gold><b>Rusznikarz</b>", "<gray>broń", Villager.Profession.WEAPONSMITH, Material.BOW),
+        BRON("rusznikarz", "<gold><b>Rusznikarz</b>", "<gray>broń", Villager.Profession.WEAPONSMITH, Material.BOW),
         ULEPSZENIA(
+                "optyk",
                 "<aqua><b>Optyk</b>",
                 "<gray>ulepszenia i mnożniki",
                 Villager.Profession.CARTOGRAPHER,
                 Material.CONDUIT),
-        TARCZE("<gold><b>Płatnerz</b>", "<gray>tarcze treningowe", Villager.Profession.FLETCHER, Material.TARGET),
+        TARCZE(
+                "platnerz",
+                "<gold><b>Płatnerz</b>",
+                "<gray>tarcze treningowe",
+                Villager.Profession.FLETCHER,
+                Material.TARGET),
         ZWIERZETA(
-                "<green><b>Hodowca</b>", "<gray>zwierzęta i zagroda", Villager.Profession.SHEPHERD, Material.HAY_BLOCK),
-        BANKIER("<gold><b>Bankier</b>", "<gray>sklep odrodzeń", Villager.Profession.LIBRARIAN, Material.GOLD_BLOCK);
+                "hodowca",
+                "<green><b>Hodowca</b>",
+                "<gray>zwierzęta i zagroda",
+                Villager.Profession.SHEPHERD,
+                Material.HAY_BLOCK),
+        BANKIER(
+                "bankier",
+                "<gold><b>Bankier</b>",
+                "<gray>sklep odrodzeń",
+                Villager.Profession.LIBRARIAN,
+                Material.GOLD_BLOCK);
+
+        /** The name of the figure in resourcepack/npc/lowcy.py. */
+        final String figure;
 
         final String name;
         final String sells;
@@ -654,7 +679,8 @@ final class HuntGame {
         /** The big sign of the trade above the stall. */
         final Material sign;
 
-        Shopkeeper(String name, String sells, Villager.Profession profession, Material sign) {
+        Shopkeeper(String figure, String name, String sells, Villager.Profession profession, Material sign) {
+            this.figure = figure;
             this.name = name;
             this.sells = sells;
             this.profession = profession;
@@ -673,21 +699,10 @@ final class HuntGame {
         // Behind the counter of their stall, facing the plaza and the spawn.
         Location at = arena.at(Stalls.keeper(kind.ordinal()));
         at.setYaw(0f);
-        Consumer<Villager> setup = villager -> {
-            villager.setPersistent(false);
-            villager.addScoreboardTag(SIGN_TAG);
-            villager.setAI(false);
-            villager.setInvulnerable(true);
-            villager.setSilent(true);
-            villager.setProfession(kind.profession);
-            villager.setVillagerLevel(5);
-            villager.customName(Text.text(kind.name));
-            villager.setCustomNameVisible(false);
-        };
         World world = gameWorld.world();
-        Villager villager = world.spawn(at, Villager.class, setup);
-        arena.signs.add(villager);
-        shopkeepers.put(villager.getUniqueId(), kind);
+        Entity keeper = figure(arena, kind, at).orElseGet(() -> villager(kind, at));
+        arena.signs.add(keeper);
+        shopkeepers.put(keeper.getUniqueId(), kind);
         // The stall's name on the front of its awning, readable from the spawn.
         Component name = Text.text(kind.name + "\n" + kind.sells + "\n<yellow>Kliknij handlarza");
         arena.signs.add(world.spawn(arena.at(Stalls.name(kind.ordinal())), TextDisplay.class, display -> {
@@ -715,6 +730,43 @@ final class HuntGame {
         }));
     }
 
+    /** How big the keepers are drawn: the goods they work with lie on the counter then. */
+    private static final float KEEPER_SCALE = 1.5f;
+    /** They stand a little further back than a villager, so that no arm goes into the counter. */
+    private static final double KEEPER_BACK = .12;
+
+    /** The figure of a keeper and the box around it that takes the clicks, over the counter too. */
+    private Optional<Entity> figure(Arena arena, Shopkeeper kind, Location at) {
+        Figures figures = plugin.getServer().getServicesManager().load(Figures.class);
+        if (figures == null) return Optional.empty();
+        var place = new Figures.Place(at.getWorld().getUID(), at.getX(), at.getY(), at.getZ() - KEEPER_BACK, 0);
+        return figures.place("lowcy/" + kind.figure, place, Figures.Style.of(KEEPER_SCALE))
+                .map(figure -> {
+                    arena.figures.add(figure);
+                    return at.getWorld().spawn(at.clone().add(0, 0, .3), Interaction.class, box -> {
+                        box.setPersistent(false);
+                        box.addScoreboardTag(SIGN_TAG);
+                        box.setInteractionWidth(2.4f);
+                        box.setInteractionHeight(3.6f);
+                        box.setResponsive(true);
+                    });
+                });
+    }
+
+    private static Villager villager(Shopkeeper kind, Location at) {
+        return at.getWorld().spawn(at, Villager.class, villager -> {
+            villager.setPersistent(false);
+            villager.addScoreboardTag(SIGN_TAG);
+            villager.setAI(false);
+            villager.setInvulnerable(true);
+            villager.setSilent(true);
+            villager.setProfession(kind.profession);
+            villager.setVillagerLevel(5);
+            villager.customName(Text.text(kind.name));
+            villager.setCustomNameVisible(false);
+        });
+    }
+
     /** Every second: the signs above the stalls turn a little; the client glides them round. */
     private void spinStallSigns(Arena arena) {
         for (Entity sign : arena.signs) {
@@ -724,7 +776,7 @@ final class HuntGame {
         }
     }
 
-    /** A click on a villager of the plaza opens their part of the shop. */
+    /** A click on a keeper of a stall opens their part of the shop. */
     boolean clickShopkeeper(Player player, Entity clicked, Menus menus) {
         Shopkeeper kind = shopkeepers.get(clicked.getUniqueId());
         if (kind == null || !playing(player)) {

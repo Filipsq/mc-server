@@ -65,7 +65,7 @@ czesc reka_p
 108 2 4.8 20.45 0.09 0 0 0 1
 czesc lada
 0 1 0 10.7 -9 0 0 0 1
-zdarzenie 4 stuk_cichy 7 23 -11
-zdarzenie 22 stuk_cichy 7 23 -11
-zdarzenie 40 stuk_cichy 7 23 -11
+zdarzenie 4 szelest 7 23 -11
+zdarzenie 22 szelest 7 23 -11
+zdarzenie 40 szelest 7 23 -11
 zdarzenie 90 blysk 15 32 -14

@@ -74,7 +74,7 @@ def rusznikarz():
     keys = []
     for i in range(3):
         keys += [(i * 18, (0, 0, 0), tuple(-way * 2.4)), (i * 18 + 9, (0, 0, 0), tuple(way * 5.6))]
-        f.on(i * 18 + 4, "stuk_cichy", (7, 23, -11))
+        f.on(i * 18 + 4, "szelest", (7, 23, -11))
     f.move("reka_p", *keys, (54, (0, 0, 0), tuple(-way * 2.4)), (62, (-20, -14, 10)), (92, (-20, -14, 10)))
     f.move("reka_l", (0, (0, 0, 0)), (54, (0, 0, 0)), (66, (26, 4, -16)), (74, (30, -12, -16)), (86, (30, 16, -16)), (98, (0, 0, 0)))      # he looks through the scope
     f.breathe("tulow", .25, .7, slow=2)
