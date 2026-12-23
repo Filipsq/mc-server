@@ -9,6 +9,7 @@ With --zip-only it only packs resourcepack/pack/ again (the deploy workflow does
 """
 import legendy
 import forest
+import glob
 import hashlib
 import json
 import math
@@ -2287,11 +2288,14 @@ def build_zip():
             info = zipfile.ZipInfo("assets/mchosting/" + folder + filename, date_time=(2026, 1, 1, 0, 0, 0))
             with open(os.path.join(ROOT, "audio", filename), "rb") as f:
                 z.writestr(info, f.read())
-        # Sounds of weapons in Legends (legendy_sfx.py) and in Łowcy (lowy_sfx.py) also live outside the pack tree.
+        # Sounds of weapons in Legends (legendy_sfx.py, legendy_attack_sfx.py in the folder atak) and in Łowcy (lowy_sfx.py)
+        # also live outside the pack tree.
         for folder in ("legendy", "lowy"):
-            for filename in sorted(os.listdir(os.path.join(ROOT, "audio", folder))):
-                info = zipfile.ZipInfo(f"assets/mchosting/sounds/{folder}/{filename}", date_time=(2026, 1, 1, 0, 0, 0))
-                with open(os.path.join(ROOT, "audio", folder, filename), "rb") as f:
+            home = os.path.join(ROOT, "audio", folder)
+            for path in sorted(glob.glob(os.path.join(home, "**", "*.ogg"), recursive=True)):
+                name = os.path.relpath(path, home).replace(os.sep, "/")
+                info = zipfile.ZipInfo(f"assets/mchosting/sounds/{folder}/{name}", date_time=(2026, 1, 1, 0, 0, 0))
+                with open(path, "rb") as f:
                     z.writestr(info, f.read())
         for rel in sorted(files):
             info = zipfile.ZipInfo(rel.replace(os.sep, "/"), date_time=(2026, 1, 1, 0, 0, 0))
@@ -2369,8 +2373,10 @@ def main():
     legendy.bosses(sys.modules[__name__])
     import legendy_fx
     import legendy_weapons
+    import legendy_attacks
     legendy_weapons.build(sys.modules[__name__])
     legendy_fx.build(sys.modules[__name__])
+    legendy_attacks.build(sys.modules[__name__])
     legendy.eggs(sys.modules[__name__])
     from v2.build import generate
     legendy.evolutions(sys.modules[__name__], heroes=())  # shared materials

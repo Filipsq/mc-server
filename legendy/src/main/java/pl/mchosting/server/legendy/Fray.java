@@ -3,6 +3,7 @@ package pl.mchosting.server.legendy;
 import static pl.mchosting.server.legendy.LegendMenu.text;
 
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -38,6 +39,8 @@ import pl.mchosting.server.legendy.combat.Vec;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
 import pl.mchosting.server.legendy.combat.WeaponSpec.Slot;
 import pl.mchosting.server.legendy.vfx.Beats;
+import pl.mchosting.server.legendy.vfx.Pose;
+import pl.mchosting.server.legendy.vfx.Timeline;
 
 /**
  * The fight of one room, run every server tick: it turns button presses into attacks, attacks into hits on the
@@ -53,6 +56,14 @@ final class Fray {
     private static final int DOUBLE_TAP = 6;
     /** After a boss was stunned or frozen it cannot be stopped again for this long. */
     private static final int BOSS_GUARD = 160;
+
+    /** How long the same attack leaves nothing more on an enemy it has just marked. */
+    private static final int MARKED = 4;
+
+    /** How far below the eyes projectiles start. */
+    private static final double MUZZLE = .22;
+    /** A projectile that is seen to leave the weapon has joined its real flight after this many blocks at the most. */
+    private static final double JOIN = 8;
 
     /** An enemy as the fight sees it: a unit of a wave, the boss, or the training dummy. */
     private final class Foe {
@@ -95,6 +106,11 @@ final class Fray {
             return feet().add(0, height() * 0.55, 0);
         }
 
+        /** The same object for the same enemy every time; this record of it is made anew in every tick. */
+        Object id() {
+            return dummy() ? Fray.this : unit != null ? unit : entity;
+        }
+
         Afflictions state() {
             if (dummy()) return dummyState;
             return states.computeIfAbsent(unit != null ? unit.model : entity, e -> new Afflictions(boss() ? 0.7 : 0));
@@ -124,9 +140,18 @@ final class Fray {
         final double focus;
         final Vec initial;
         boolean redirected;
-        Vector tangent;
         int pierce;
         boolean dead;
+        /** True when the player needed the weapon for another attack before it was back. */
+        private boolean recalled;
+        /** True when its return has been heard. */
+        private boolean announced;
+        /** From where the missile really starts, below the eyes, to the weapon it is seen to leave. */
+        private Vector aside;
+        /** Where its model is, and the way that model goes. */
+        private Location seen;
+
+        private Vector way;
 
         Missile(Member owner, Move move, Slot slot, int step, Location at, Vector velocity, int lane, double focus) {
             this.owner = owner;
@@ -140,22 +165,90 @@ final class Fray {
             this.focus = focus;
             left = move.range();
             pierce = move.pierce();
+            aside = hand().toVector().subtract(eyes().toVector());
+            way = velocity;
+            seen = at.clone().add(aside);
+        }
+
+        /**
+         * Moves the model after the missile: it leaves the weapon and joins the real flight on the way to the enemy.
+         * One that returns goes back into the weapon in the same way.
+         */
+        void show() {
+            boolean back = back();
+            double join = Math.min(focus, JOIN), away = back ? left : move.range() - left;
+            // The player may have walked on since the missile turned back to where the hand was.
+            if (back) {
+                Vector end = velocity.clone().normalize().multiply(left).add(at.toVector());
+                aside = hand().toVector().subtract(end);
+            }
+            double apart = back || !redirected && !dead ? Math.max(0, 1 - away / join) : 0;
+            Location next = at.clone().add(aside.clone().multiply(apart));
+            Vector step = next.toVector().subtract(seen.toVector());
+            if (step.lengthSquared() > 1e-4) way = step;
+            seen = next;
+        }
+
+        private boolean back() {
+            return redirected && move.flight().returns();
+        }
+
+        /** Where missiles really start. */
+        private Location eyes() {
+            return owner.player.getEyeLocation().add(0, -MUZZLE, 0);
+        }
+
+        /** Its rope pulls a harpoon back with the points still ahead of the player. */
+        @Override
+        public Location at() {
+            boolean pulled = back() && move.flight() == Flight.HARPOON;
+            return seen.clone().setDirection(pulled ? way.clone().multiply(-1) : way);
         }
 
         @Override
-        public Location at() {
-            return at.clone().setDirection(tangent == null ? velocity : tangent);
+        public Location hand() {
+            Vector muzzle = Hands.muzzle(owner, move, lane);
+            return muzzle == null ? eyes() : owner.player.getEyeLocation().add(muzzle);
         }
 
         @Override
         public boolean alive() {
             return !dead;
         }
+
+        @Override
+        public boolean recalled() {
+            return recalled;
+        }
     }
 
-    private record Popup(TextDisplay label, int born, float size) {}
+    /** A damage number on screen. In a flurry every enemy has one of them, and each hit adds to it. */
+    private static final class Popup {
+        final TextDisplay label;
+        final Sum sum;
+        final String style;
+        Location spot;
+        int row;
+        int total;
+        int born;
+        float size;
+
+        Popup(TextDisplay label, Sum sum, String style) {
+            this.label = label;
+            this.sum = sum;
+            this.style = style;
+        }
+    }
+
+    /** What the hits that go into one number have in common. */
+    private record Sum(Member by, Object on, Move move) {}
+
+    /** A sum stays on screen for the whole flurry, so it is smaller than a number that only flashes by. */
+    private static final float SUM_SIZE = 0.8f;
 
     private record Later(int at, Runnable action) {}
+
+    private record Mark(Member by, Move move, Afflictions on) {}
 
     /** How a damage number looks. */
     private enum Tone {
@@ -180,6 +273,7 @@ final class Fray {
     final Expedition room;
     final VfxStage stage;
     final Sfx sfx;
+    final Hands hands;
     int now;
     private final Map<Entity, Afflictions> states = new HashMap<>();
     private final Afflictions dummyState = new Afflictions();
@@ -192,11 +286,14 @@ final class Fray {
     private boolean ticking;
     /** Per player: the tick of their last full hit effect. */
     private final Map<Member, Integer> flashed = new HashMap<>();
+    /** What an attack has just left on an enemy: arrows of one volley that meet on it leave it once. */
+    private final Map<Mark, Integer> marks = new HashMap<>();
 
     Fray(Expedition room) {
         this.room = room;
         stage = new VfxStage(room);
         sfx = new Sfx(room);
+        hands = new Hands(room);
     }
 
     // ------------------------------------------------------------------ buttons
@@ -241,8 +338,13 @@ final class Fray {
         if (room.battle != null && !room.engaged()) return;
         Fighter fighter = m.fighter;
         if (fighter.current() != null) {
-            // The drop key also swings the arm, so an attack that began this very tick is that stray swing.
-            if (!fighter.cancellable(now) && fighter.elapsed(now) > 1) return;
+            if (!fighter.cancellable(now)) {
+                if (!fighter.stray(now)) return;
+                // A swing that never lands leaves nothing behind: no blow to see and no sound of it.
+                stage.recall(m);
+                hands.recall(m);
+                sfx.recall(m);
+            }
             fighter.cancel(now);
         }
         m.dodgeReady = now + DODGE_COOLDOWN;
@@ -280,6 +382,7 @@ final class Fray {
     void tick() {
         now++;
         ticking = true;
+        marks.values().removeIf(since -> now - since >= MARKED);
         sfx.tick();
         room.tickAttacks();
         Iterator<Later> due = later.iterator();
@@ -302,8 +405,7 @@ final class Fray {
                         if (!reached && e.index() == 0) missed(m, e.move());
                     }
                     case Fighter.Event.End e -> {
-                        if (e.slot() == Slot.ULTIMATE)
-                            sfx.weapon(m, m.fighter.weapon(), "ultimate_end", m.player.getLocation(), 0.8);
+                        if (e.slot() == Slot.ULTIMATE) sfx.ultimateEnded(m, m.player.getLocation());
                     }
                 }
             }
@@ -321,12 +423,18 @@ final class Fray {
         reveals.removeIf(r -> !r.tick());
         popups.removeIf(this::float_);
         stage.tick();
+        hands.tick();
         ticking = false;
     }
 
-    /** Removes everything the fight put in the world. */
+    /** Removes everything the fight put in the world. The place changes, so an attack that was running ends here too. */
     void clear() {
+        for (Member m : room.party) {
+            m.fighter.cancel(now);
+            sfx.recall(m);
+        }
         stage.clear();
+        hands.clear();
         missiles.forEach(m -> m.dead = true);
         missiles.clear();
         popups.forEach(p -> p.label.remove());
@@ -335,6 +443,7 @@ final class Fray {
         reveals.clear();
         later.clear();
         states.clear();
+        marks.clear();
     }
 
     void later(int ticks, Runnable action) {
@@ -344,12 +453,16 @@ final class Fray {
     // ------------------------------------------------------------------ attacks
 
     private void started(Member m, Move move, Slot slot) {
+        for (Missile missile : missiles)
+            if (missile.owner == m && missile.move.flight().returns()) missile.recalled = true;
         cast(m, move);
         WeaponSpec weapon = m.fighter.weapon();
         Location here = m.player.getLocation();
         if (slot == Slot.ULTIMATE && move == weapon.ultimate()) {
             m.chain.spend();
-            stage.play(CombatData.effect("ult_charge"), here, null, 1, palette(m), m);
+            // An ultimate of the weapon's own has its whole wind-up in its effect.
+            if (!CombatData.motifs().own(weapon.id()))
+                stage.play(CombatData.effect("ult_charge"), here, null, 1, palette(m), m);
             for (Member ally : room.party)
                 LegendsHud.notice(ally.player, text("<" + weapon.rarity().tag + "><bold>" + move.name()), 30);
         }
@@ -361,7 +474,7 @@ final class Fray {
         Location here = m.player.getLocation();
         List<Foe> foes = foes();
         m.spot = aimSpot(m, move, foes);
-        if (slot != Slot.BASIC) m.player.swingMainHand();
+        if (slot != Slot.BASIC && !Hands.swings(weapon)) m.player.swingMainHand();
         sfx.release(m, move, slot, step, here);
         Vector look = here.getDirection();
         Vector flat = look.clone().setY(0);
@@ -419,6 +532,8 @@ final class Fray {
         List<Integer> reached;
         Location middle = here;
         double pulse = m.fighter.weapon().pulse(move, indexInMove);
+        if (indexInMove > 0) stage.strike(m, indexInMove, here);
+        sfx.contact(m, move, slot, indexInMove, move.shape() == Move.Shape.BLAST && m.spot != null ? m.spot : here);
         if (move.path() != StrikePath.CLASSIC) {
             if (move.shape() == Move.Shape.BLAST && m.spot != null) middle = m.spot;
             if (move.shape() == Move.Shape.DASH && m.dashFrom != null) {
@@ -427,7 +542,8 @@ final class Fray {
             }
             var zones = move.path().zones(move, origin, look, vec(middle), indexInMove, pulse);
             reached = StrikePath.resolve(zones, bodies);
-            stage.trace(m, zones, palette(m), indexInMove);
+            // Attacks of a weapon's own already show where they strike.
+            if (!CombatData.motifs().own(m.fighter.weapon().id())) stage.trace(m, zones, palette(m), indexInMove);
         } else
             switch (move.shape()) {
                 case SHOT -> {
@@ -437,7 +553,7 @@ final class Fray {
                 case GUARD -> {
                     if (room.battle != null) {
                         room.battle.shield = Math.min(35, room.battle.shield + move.shield());
-                        heal(m, (int) move.heal());
+                        heal(m, (int) move.heal(), null);
                     }
                     return true;
                 }
@@ -451,7 +567,7 @@ final class Fray {
                     middle = m.spot == null ? here : m.spot;
                     reached = Targeting.circle(vec(middle), move.radius() * pulse, bodies);
                 }
-                case CHAIN -> reached = chain(m, move, foes, bodies);
+                case CHAIN -> reached = chain(m, move, slot, foes, bodies);
                 default -> reached = Targeting.circle(origin, move.radius() * pulse, bodies);
             }
         int hits = 0;
@@ -474,7 +590,7 @@ final class Fray {
     }
 
     /** Lightning: picks the aimed enemy, jumps on to its neighbours and draws the bolts between them. */
-    private List<Integer> chain(Member m, Move move, List<Foe> foes, List<Targeting.Body> bodies) {
+    private List<Integer> chain(Member m, Move move, Slot slot, List<Foe> foes, List<Targeting.Body> bodies) {
         Location eye = m.player.getEyeLocation();
         int first = Targeting.aimed(vec(eye), vec(eye.getDirection()), move.range(), 35, bodies);
         if (first < 0) {
@@ -483,10 +599,14 @@ final class Fray {
             first = near.getFirst();
         }
         List<Integer> struck = Targeting.chain(first, move.pierce() > 0 ? move.pierce() : 4, move.radius() + 3, bodies);
-        Location from = eye.clone().add(0, -0.4, 0);
-        for (int index : struck) {
-            Location to = foes.get(index).chest();
-            zap(from, to, palette(m));
+        Vector muzzle = Hands.muzzle(m, move, 0);
+        Location from = eye.clone().add(muzzle == null ? new Vector(0, -0.4, 0) : muzzle);
+        Timeline drawn = CombatData.leap(move);
+        for (int leap = 0; leap < struck.size(); leap++) {
+            Location to = foes.get(struck.get(leap)).chest();
+            if (drawn == null) zap(from, to, palette(m));
+            else stage.leap(drawn, leap, from, to, palette(m), m);
+            sfx.leap(m, move, slot, leap, to);
             from = to;
         }
         return struck;
@@ -500,7 +620,7 @@ final class Fray {
 
     private void volley(Member m, Move move, Slot slot, int step, List<Targeting.Body> bodies) {
         Location eye = m.player.getEyeLocation();
-        Location muzzle = eye.clone().add(0, -0.22, 0);
+        Location muzzle = eye.clone().add(0, -MUZZLE, 0);
         Vec aim = Targeting.assist(vec(muzzle), vec(eye.getDirection()), move.range(), move.radius(), bodies);
         double focus = move.range();
         var inLine = Targeting.sweep(vec(muzzle), vec(muzzle).add(aim.mul(move.range())), move.radius(), bodies);
@@ -522,7 +642,7 @@ final class Fray {
             Location from = muzzle.clone();
             Missile missile = new Missile(m, move, slot, step, from, way.multiply(move.speed()), i, focus);
             missiles.add(missile);
-            stage.ride(CombatData.attack(m.fighter.weapon(), move), missile, move.radius() * 1.5, palette(m), m);
+            stage.ride(CombatData.attack(m.fighter.weapon(), move), i, missile, move.radius() * 1.5, palette(m), m);
         }
     }
 
@@ -545,7 +665,6 @@ final class Fray {
                 delta = delta.add(after.sub(before));
             }
             Vector path = new Vector(delta.x(), delta.y(), delta.z());
-            missile.tangent = path;
             Location from = missile.at.clone();
             var wall = room.world.rayTraceBlocks(from, path, path.length(), org.bukkit.FluidCollisionMode.NEVER, true);
             Location to = wall == null
@@ -555,8 +674,7 @@ final class Fray {
             boolean critical = false;
             for (int index : Targeting.sweep(vec(from), vec(to), move.radius(), bodies)) {
                 Foe foe = foes.get(index);
-                Object id = foe.dummy() ? this : foe.unit != null ? foe.unit : foe.entity;
-                if (!foe.alive() || !missile.struck.add(id)) continue;
+                if (!foe.alive() || !missile.struck.add(foe.id())) continue;
                 critical |= strike(missile.owner, foe, move, missile.slot, missile.step, hits == 0, to);
                 hits++;
                 if (--missile.pierce < 0) {
@@ -581,9 +699,10 @@ final class Fray {
                 missile.velocity = new Vector(reflected.x(), reflected.y(), reflected.z());
                 missile.at.add(normal.x() * .05, normal.y() * .05, normal.z() * .05);
                 missile.redirected = true;
+                turned(missile, new Vector(normal.x(), normal.y(), normal.z()));
             } else if (wall != null || missile.left <= 0) missile.dead = true;
             if (missile.dead && !missile.redirected && flight.returns()) {
-                Location hand = missile.owner.player.getEyeLocation().add(0, -.22, 0);
+                Location hand = missile.owner.player.getEyeLocation().add(0, -MUZZLE, 0);
                 Vector back = hand.toVector().subtract(missile.at.toVector());
                 if (back.lengthSquared() > .36) {
                     missile.left = Math.min(move.range(), back.length());
@@ -593,11 +712,37 @@ final class Fray {
                     missile.pierce = move.pierce();
                     missile.redirected = true;
                     missile.dead = false;
+                    turned(missile, back);
                 }
             }
+            missile.show();
+            if (missile.back() && !missile.announced && missile.left <= move.speed() * Sfx.CATCH) {
+                missile.announced = true;
+                sfx.back(missile.owner, move, missile.slot, missile.hand());
+            }
+            // Its model needs one more tick to get there (see VfxStage#advance).
+            if (missile.dead && flight.returns()) later(1, () -> hands.caught(missile.owner));
             if (missile.dead && move.explode() > 0) explode(missile, foes, bodies);
+            // One that stopped in an enemy already has the effect of its hit.
+            else if (missile.dead && !flight.returns() && missile.pierce >= 0) ended(missile, wall != null);
         }
         missiles.removeIf(m -> m.dead);
+    }
+
+    /** A bolt bounces off a wall, a harpoon starts back to the hand; {@code way} leads away from that spot. */
+    private void turned(Missile missile, Vector way) {
+        Location at = missile.at.clone().setDirection(way);
+        var effect = CombatData.turn(missile.owner.fighter.weapon());
+        if (effect != null) stage.play(effect, at, null, missile.move.radius(), palette(missile.owner), missile.owner);
+        sfx.turn(missile.owner, missile.move, missile.slot, at);
+    }
+
+    /** A projectile that does not burst is over: it sticks in the {@code wall}, or goes out in the air. */
+    private void ended(Missile missile, boolean wall) {
+        Location at = missile.seen.clone().setDirection(missile.way);
+        var effect = CombatData.end(missile.owner.fighter.weapon(), wall);
+        stage.playAlong(effect, at, missile.move.radius(), palette(missile.owner), missile.owner);
+        sfx.end(missile.owner, missile.move, missile.slot, wall, at);
     }
 
     private void steer(Missile missile, List<Foe> foes) {
@@ -626,15 +771,21 @@ final class Fray {
         boolean critical = false;
         for (int index : Targeting.circle(vec(missile.at), move.explode(), bodies)) {
             Foe foe = foes.get(index);
-            Object id = foe.dummy() ? this : foe.unit != null ? foe.unit : foe.entity;
-            if (!foe.alive() || !missile.struck.add(id)) continue;
+            if (!foe.alive() || !missile.struck.add(foe.id())) continue;
             critical |= strike(missile.owner, foe, move, missile.slot, missile.step, false, missile.at);
             hits++;
         }
         Location ground = missile.at.clone();
         if (room.battle != null) ground.setY(room.center().getY());
-        stage.play(CombatData.effect("burst"), ground, null, move.explode(), palette(missile.owner), missile.owner);
-        sfx.burst(missile.owner, missile.slot, missile.at);
+        ground.setDirection(missile.velocity.clone().setY(0));
+        stage.play(
+                CombatData.burst(missile.owner.fighter.weapon()),
+                ground,
+                null,
+                move.explode(),
+                palette(missile.owner),
+                missile.owner);
+        sfx.burst(missile.owner, move, missile.slot, missile.at);
         if (hits > 0) landed(missile.owner, move, missile.slot, hits, critical, missile.at);
         else if (move.shake()) shake(missile.at);
     }
@@ -645,9 +796,10 @@ final class Fray {
         WeaponSpec weapon = m.fighter.weapon();
         m.fighter.landed(now, hits, move.hitstop());
         stage.hold(m, move.hitstop());
+        hands.hold(m, move.hitstop());
         m.chain.charge(Damage.charge(slot, hits));
         if (critical && m.momentum) m.chain.charge(10);
-        if (move.heal() > 0) heal(m, (int) Math.round(move.heal()));
+        if (move.heal() > 0) heal(m, (int) Math.round(move.heal()), move.flurry() ? new Sum(m, m, move) : null);
         sfx.hit(m, move, slot, critical, at);
         if (move.shake()) shake(at);
         if (room.battle != null && m.loadout.train(weapon.id(), 1)) {
@@ -679,12 +831,12 @@ final class Fray {
                 ThreadLocalRandom.current().nextDouble());
         Location chest = foe.chest();
         int dealt = deal(m, foe, hit.amount(), first);
-        Tone tone = hit.critical()
+        Tone tone = hit.critical() && !move.flurry()
                 ? Tone.CRITICAL
                 : slot == Slot.ULTIMATE
                         ? Tone.ULTIMATE
                         : slot == Slot.BASIC || slot == Slot.HEAVY ? Tone.NORMAL : Tone.SKILL;
-        number(chest, dealt, tone, weapon.element().primary);
+        number(chest, dealt, tone, weapon.element().primary, move.flurry() ? new Sum(m, foe.id(), move) : null);
         VfxStage.Palette palette = palette(m);
         Location mark = chest.clone();
         mark.setDirection(m.player.getLocation().getDirection());
@@ -784,7 +936,7 @@ final class Fray {
         double distance;
         if (move.pull() > 0) {
             way = middle.toVector().subtract(at.toVector()).setY(0);
-            distance = Math.min(move.pull(), Math.max(0, way.length() - 0.8));
+            distance = Targeting.drawn(vec(at), vec(middle), vec(player), move.pull());
         } else {
             way = at.toVector().subtract(player.toVector()).setY(0);
             distance = move.knock();
@@ -797,10 +949,22 @@ final class Fray {
         foe.unit.moveTo(next);
     }
 
-    private void heal(Member m, int amount) {
+    private void heal(Member m, int amount, Sum sum) {
         if (room.battle == null || amount <= 0) return;
         room.battle.health = Math.min(100, room.battle.health + amount);
-        number(m.player.getLocation().add(0, 1.2, 0), amount, Tone.HEAL, 0);
+        // Low on the left of the player's own view: on the player itself the number would fill the whole screen.
+        Location eye = m.player.getEyeLocation();
+        double yaw = Math.toRadians(eye.getYaw());
+        double ahead = 1.9, left = 0.9;
+        number(
+                eye.add(
+                        -Math.sin(yaw) * ahead + Math.cos(yaw) * left,
+                        -0.9,
+                        Math.cos(yaw) * ahead + Math.sin(yaw) * left),
+                amount,
+                Tone.HEAL,
+                0,
+                sum);
     }
 
     private void shake(Location at) {
@@ -1007,39 +1171,111 @@ final class Fray {
     }
 
     private void number(Location at, int amount, Tone tone, int color) {
+        number(at, amount, tone, color, null);
+    }
+
+    /**
+     * Shows a number.
+     *
+     * @param sum null for a number of its own; hits with the same sum that follow each other closely share one number,
+     *     so that a flurry does not hide itself behind a cloud of them
+     */
+    private void number(Location at, int amount, Tone tone, int color, Sum sum) {
         if (amount <= 0) return;
-        ThreadLocalRandom random = ThreadLocalRandom.current();
-        Location spot =
-                at.clone().add(random.nextDouble(-.5, .5), random.nextDouble(.2, .6), random.nextDouble(-.5, .5));
+        for (Popup popup : popups)
+            if (sum != null && sum.equals(popup.sum)) {
+                add(popup, at, amount, tone);
+                return;
+            }
+        Location spot = sum != null ? above(at) : at.clone().add(scatter(-.5, .5), scatter(.2, .6), scatter(-.5, .5));
         String style = tone == Tone.SKILL || tone == Tone.ULTIMATE
                 ? String.format("<#%06x>%s", color, tone.style)
                 : tone.style;
-        TextDisplay label = room.world.spawn(spot, TextDisplay.class, e -> {
+        float size = tone.size * legible(spot) * (sum == null ? 1 : SUM_SIZE);
+        int row = sum == null ? 0 : row(null, spot);
+        TextDisplay label = room.world.spawn(raised(spot, row, size), TextDisplay.class, e -> {
             e.setPersistent(false);
             e.setBillboard(Display.Billboard.CENTER);
             e.setSeeThrough(true);
             e.setShadowed(true);
             e.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
             e.setBrightness(new Display.Brightness(15, 15));
+            e.setTeleportDuration(sum == null ? 0 : 2);
             e.text(text(style + amount));
-            e.setTransformationMatrix(new Matrix4f().scale(tone.size * 0.5f));
+            e.setTransformationMatrix(new Matrix4f().scale(size * 0.5f));
         });
-        popups.add(new Popup(label, now, tone.size));
+        Popup popup = new Popup(label, sum, style);
+        popup.spot = spot;
+        popup.row = row;
+        popup.total = amount;
+        popup.born = now;
+        popup.size = size;
+        popups.add(popup);
+    }
+
+    /** The next hit of a flurry: the number jumps to the new total, goes after its enemy and stays up longer. */
+    private void add(Popup popup, Location at, int amount, Tone tone) {
+        popup.spot = above(at);
+        popup.row = row(popup, popup.spot);
+        popup.total += amount;
+        popup.born = now;
+        popup.size = tone.size * legible(popup.spot) * SUM_SIZE;
+        popup.label.text(text(popup.style + popup.total));
+        popup.label.teleport(raised(popup.spot, popup.row, popup.size));
+        popup.label.setInterpolationDelay(0);
+        popup.label.setInterpolationDuration(1);
+        popup.label.setTransformationMatrix(
+                new Matrix4f().translate(0, 0.35f, 0).scale(popup.size * 1.5f));
+    }
+
+    private static Location above(Location at) {
+        return at.clone().add(0, 0.45, 0);
+    }
+
+    /** The lowest free row for a sum: enemies pulled into one spot have theirs in a column, not one on another. */
+    private int row(Popup popup, Location spot) {
+        BitSet taken = new BitSet();
+        for (Popup other : popups) {
+            if (other == popup) break;
+            if (other.sum == null) continue;
+            double dx = other.spot.getX() - spot.getX(), dz = other.spot.getZ() - spot.getZ();
+            if (dx * dx + dz * dz < 2.9) taken.set(other.row);
+        }
+        return taken.nextClearBit(0);
+    }
+
+    private static Location raised(Location spot, int row, float size) {
+        return spot.clone().add(0, row * size * 0.34, 0);
+    }
+
+    private static double scatter(double from, double to) {
+        return ThreadLocalRandom.current().nextDouble(from, to);
+    }
+
+    /** Numbers are sized for the player who stands nearest, because for that one they hide the most. */
+    private float legible(Location at) {
+        double nearest = Double.MAX_VALUE;
+        for (Member m : room.party)
+            if (at.getWorld().equals(m.player.getWorld()))
+                nearest = Math.min(nearest, m.player.getEyeLocation().distance(at));
+        return (float) Pose.legible(nearest);
     }
 
     /** Animates a damage number: it pops, floats up and shrinks away. Returns true when it is gone. */
     private boolean float_(Popup popup) {
         int age = now - popup.born;
+        // A sum waits for the next hit before it starts to leave.
+        int rise = popup.sum == null ? 4 : 7;
         TextDisplay label = popup.label;
         if (age == 1) {
             label.setInterpolationDelay(0);
             label.setInterpolationDuration(3);
             label.setTransformationMatrix(new Matrix4f().translate(0, 0.35f, 0).scale(popup.size * 1.25f));
-        } else if (age == 4) {
+        } else if (age == rise) {
             label.setInterpolationDelay(0);
             label.setInterpolationDuration(10);
             label.setTransformationMatrix(new Matrix4f().translate(0, 1.1f, 0).scale(popup.size * 0.7f));
-        } else if (age >= 15) {
+        } else if (age >= rise + 11) {
             label.remove();
             return true;
         }
@@ -1115,17 +1351,19 @@ final class Fray {
                 size,
                 palette(m),
                 m);
+        hands.begin(m, m.fighter.weapon(), move, ticking ? 0 : 1);
     }
 
     /** A swing that reached nobody: only a weak trace where it ended, never a hit effect. */
     private void missed(Member m, Move move) {
+        if (CombatData.motifs().own(m.fighter.weapon().id())) return;
         Location here = m.player.getLocation();
         stage.play(CombatData.effect("miss"), Beats.onHit(move), here, null, move.range(), palette(m), m);
     }
 
     /**
      * The picture of a hit, started on the very tick the damage is applied and only for attacks that connected.
-     * The first enemy of an attack gets the weapon's own hit effect, the others a plain flash.
+     * The first enemy of an attack gets the weapon's whole hit effect, the others a smaller one.
      */
     private void struck(Member m, Foe foe, Move move, boolean critical, boolean first) {
         WeaponSpec weapon = m.fighter.weapon();
@@ -1133,18 +1371,22 @@ final class Fray {
         Location mark = foe.chest();
         mark.setDirection(m.player.getLocation().getDirection());
         Location ground = foe.feet();
-        double size = Math.clamp(foe.height() / 2, 0.8, 2.2);
+        double size = Math.clamp(foe.height() / 2, 0.8, 2.2)
+                * Pose.nearby(m.player.getEyeLocation().distance(mark));
         // Fast multi-hit attacks would stack the full effect several times on one enemy.
         if ((first || critical) && now - flashed.getOrDefault(m, -100) >= 4) {
             flashed.put(m, now);
             stage.play(CombatData.hit(weapon), Beats.onHit(move), mark, ground, size, palette, m);
-        } else stage.play(CombatData.effect("hit"), mark, ground, size, palette, m);
+        } else stage.play(CombatData.glance(weapon), mark, ground, size, palette, m);
+        if (CombatData.onEnemy(move) != null && marks.putIfAbsent(new Mark(m, move, foe.state()), now) == null)
+            stage.play(CombatData.onEnemy(move), mark, ground, size, palette, m);
         if (critical) stage.play(CombatData.effect("hit_crit"), mark, ground, size, palette, m);
     }
 
     /** Takes the fight's bar away when a player leaves. */
     void forget(Member m) {
         stage.forget(m);
+        hands.drop(m);
         flashed.remove(m);
         if (m.hud != null) m.player.hideBossBar(m.hud);
         m.hud = null;

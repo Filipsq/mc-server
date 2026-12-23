@@ -80,6 +80,11 @@ public record Move(
         return impactAt(Math.max(0, hits - 1)) + recovery;
     }
 
+    /** True when the hits come so fast that a number for each of them would hide the attack: they are added up. */
+    public boolean flurry() {
+        return hits >= 5 && every <= 5;
+    }
+
     /** Total damage multiplier against one enemy that is hit by everything, follow-up attacks included. */
     public double total() {
         return mult * hits * (shape == Shape.SHOT ? count * (flight.returns() ? 2 : 1) : 1)

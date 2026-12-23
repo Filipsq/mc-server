@@ -10,6 +10,9 @@ A weapon sheet shows every attack in its five beats (wind-up, swing, contact, hi
 tick plan the plugin derives from the move (`vfx/Beats.java`), with the weapon's motif and with an enemy
 standing in reach, so the hit effect is in the picture.
 
+Weapons with attacks of their own (`_wlasne` in efekty.yml) are left out: their shapes swing, flap and leave
+trails in ways only the plugin's own `vfx/Pose.java` knows.
+
     python3 legendy_preview.py weapon hyora out.png      one sheet: every attack of a weapon
     python3 legendy_preview.py effect tornado out.png    one effect, 8 frames
     python3 legendy_preview.py all folder                a sheet for every weapon
@@ -44,12 +47,14 @@ RARITY = {"common": 0xFFFFFF, "uncommon": 0x55FF55, "rare": 0x5599FF, "epic": 0x
 # ---------------------------------------------------------------- data (same defaults as Layer.parse / Move.parse)
 
 MOTIFS = {}
+OWN = []
 
 
 def load():
     with open(os.path.join(DATA, "efekty.yml"), encoding="utf-8") as f:
         book = yaml.safe_load(f)
     MOTIFS.update(book.get("_motywy", {}))
+    OWN.extend(book.get("_wlasne", []))
     effects = {name: [layer(raw) for raw in layers] for name, layers in book.items() if not name.startswith("_")}
     with open(os.path.join(DATA, "bronie.yml"), encoding="utf-8") as f:
         weapons = yaml.safe_load(f)
@@ -545,6 +550,8 @@ def weapon_sheet(effects, weapons, wid, path):
 if __name__ == "__main__":
     effects, weapons = load()
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
+    if mode == "weapon" and sys.argv[2] in OWN:
+        sys.exit(f"{sys.argv[2]} has attacks of its own, which this script cannot draw")
     if mode == "weapon":
         weapon_sheet(effects, weapons, sys.argv[2], sys.argv[3])
     elif mode == "effect":
@@ -552,6 +559,8 @@ if __name__ == "__main__":
     elif mode == "all":
         os.makedirs(sys.argv[2], exist_ok=True)
         for wid in weapons:
+            if wid in OWN:
+                continue
             weapon_sheet(effects, weapons, wid, os.path.join(sys.argv[2], wid + ".png"))
     else:
         print(__doc__)

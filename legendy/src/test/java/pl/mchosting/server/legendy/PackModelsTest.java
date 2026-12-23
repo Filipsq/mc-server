@@ -3,6 +3,9 @@ package pl.mchosting.server.legendy;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -142,13 +145,15 @@ final class PackModelsTest {
             model(HatcheryDecor.bannerModel(region).substring("mchosting:".length()), "region banner");
             model(HatcheryDecor.sigilModel(region).substring("mchosting:".length()), "region symbol");
         }
-        // Effect shapes: every model of the effect book in each of its fade steps.
+        // Effect shapes: every model of the effect book, and the fade steps of those that fade away.
         int shapes = 0;
         for (var effect : CombatData.effects())
             for (var layer : effect.layers()) {
-                if (layer.isParticle()) continue;
+                // "ground" is a block of the floor, not a shape of the pack.
+                if (layer.isParticle() || layer.isGround()) continue;
                 shapes++;
-                for (int fade = 0; fade < pl.mchosting.server.legendy.vfx.Layer.FADE_STEPS; fade++)
+                int steps = layer.fade() == 0 ? 1 : pl.mchosting.server.legendy.vfx.Layer.FADE_STEPS;
+                for (int fade = 0; fade < steps; fade++)
                     model("legendy/fx/" + layer.model() + (fade == 0 ? "" : "_" + fade), "effect " + effect.name());
             }
         assertTrue(shapes > 100, "the effect book has its model layers (" + shapes + ")");
@@ -164,7 +169,15 @@ final class PackModelsTest {
             model("legendy/phase" + zone + "_right", "boss attack");
             model("legendy/boss" + zone + "_right", "boss attack");
         }
-        for (var weapon : CombatData.armory().all()) model(weapon.model(), "weapon " + weapon.id());
+        for (var weapon : CombatData.armory().all()) {
+            model(weapon.model(), "weapon " + weapon.id());
+            if (!Hands.swings(weapon)) continue;
+            model(weapon.model() + WeaponItems.AWAY, "weapon in the middle of a blow");
+            model(
+                    "legendy/fx/"
+                            + CombatData.swings().weapons().get(weapon.id()).model(),
+                    "weapon that strikes in the hands");
+        }
         for (var piece : Colosseum.SHOWPIECES) model("legendy/plaza/" + piece.model(), "Colosseum showpiece");
         for (String e : CompanionScreen.ELEMENT_ICONS) ui("team", "el_" + e, "element");
         for (String p : CompanionScreen.PAIR_ICONS) ui("team", "pair_" + p, "pair");
@@ -195,6 +208,48 @@ final class PackModelsTest {
                     model("legendy/" + part.model(), "guardian " + kind);
 
         assertEquals(Set.of(), missing, "item models missing in the resource pack");
+    }
+
+    /**
+     * The game draws a purple and black block instead of a model it cannot read: one with a box that is too far out or
+     * inside out, or with a picture that is not in the pack under exactly this name. A name like {@code fx/../bron} is
+     * found on a disk but not in the game.
+     */
+    @Test
+    void theGameCanReadEveryModel() throws IOException {
+        Set<String> pictures = new java.util.HashSet<>();
+        Path textures = PACK.resolve("textures"), models = PACK.resolve("models");
+        try (Stream<Path> files = Files.walk(textures)) {
+            files.forEach(p -> pictures.add(textures.relativize(p).toString().replace('\\', '/')));
+        }
+        Set<String> problems = new TreeSet<>();
+        int boxes = 0;
+        try (Stream<Path> files = Files.walk(models.resolve("item").resolve("legendy"))) {
+            for (Path file : files.filter(p -> p.toString().endsWith(".json")).toList()) {
+                JsonObject model =
+                        JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+                String name = models.relativize(file).toString();
+                if (model.has("textures"))
+                    for (var texture : model.getAsJsonObject("textures").entrySet()) {
+                        String id = texture.getValue().getAsString();
+                        if (id.startsWith("mchosting:") && !pictures.contains(id.substring(10) + ".png"))
+                            problems.add(name + " has no picture " + id);
+                    }
+                if (!model.has("elements")) continue;
+                for (JsonElement element : model.getAsJsonArray("elements")) {
+                    var from = element.getAsJsonObject().getAsJsonArray("from");
+                    var to = element.getAsJsonObject().getAsJsonArray("to");
+                    boxes++;
+                    for (int axis = 0; axis < 3; axis++) {
+                        double low = from.get(axis).getAsDouble(),
+                                high = to.get(axis).getAsDouble();
+                        if (low < -16 || high > 32 || low > high) problems.add(name + " has a box " + from + " " + to);
+                    }
+                }
+            }
+        }
+        assertTrue(boxes > 10_000, "the models have boxes (" + boxes + ")");
+        assertEquals(Set.of(), problems, "models the game cannot read");
     }
 
     @Test

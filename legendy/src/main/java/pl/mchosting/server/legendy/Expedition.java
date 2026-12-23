@@ -3,7 +3,9 @@ package pl.mchosting.server.legendy;
 import static pl.mchosting.server.legendy.LegendMenu.*;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -12,6 +14,7 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.entity.*;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import pl.mchosting.server.api.AccountXp;
@@ -70,6 +73,9 @@ final class Expedition {
         /** Where a dash attack started. */
         Location dashFrom;
 
+        /** The hands whose weapon is not in them but in the middle of a blow. */
+        private final Set<EquipmentSlot> weaponAway = EnumSet.noneOf(EquipmentSlot.class);
+
         int dodgeReady, muteSwing;
         /** Movement keys held (left, right, back) and the tick each was last pressed, for the double-tap dodge. */
         final boolean[] keys = new boolean[3];
@@ -94,19 +100,29 @@ final class Expedition {
 
         /** Puts the weapon on the hotbar. There is one weapon only (Fiq 2026-12-21): slot 8 stays empty. */
         void equip() {
-            WeaponSpec weapon = weapon();
-            player.getInventory().setItem(0, WeaponItems.held(weapon, loadout.state(weapon.id())));
+            player.getInventory().setItem(0, held(EquipmentSlot.HAND));
             player.getInventory().setItem(7, null);
             updateOffhand(player.getInventory().getHeldItemSlot());
             updatePathItems();
+        }
+
+        /** The weapon as one of the hands shows it now. */
+        private ItemStack held(EquipmentSlot hand) {
+            WeaponSpec weapon = weapon();
+            ItemStack held = WeaponItems.held(weapon, loadout.state(weapon.id()));
+            return weaponAway.contains(hand) ? WeaponItems.away(weapon, held) : held;
+        }
+
+        /** While the weapon strikes on its own (see {@link Hands}) the hand that threw it into the blow is empty. */
+        void weaponAway(EquipmentSlot hand, boolean away) {
+            if (away ? weaponAway.add(hand) : weaponAway.remove(hand)) equip();
         }
 
         /** Paired weapons (daggers, gauntlets) show in both hands while the weapon slot is selected. */
         void updateOffhand(int slot) {
             var inventory = player.getInventory();
             if (weapon().kind().dual && slot == 0) {
-                ItemStack main = inventory.getItem(0);
-                if (main != null) inventory.setItemInOffHand(main.clone());
+                if (inventory.getItem(0) != null) inventory.setItemInOffHand(held(EquipmentSlot.OFF_HAND));
             } else if (WeaponItems.isWeapon(inventory.getItemInOffHand())) inventory.setItemInOffHand(null);
         }
 
