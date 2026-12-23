@@ -28,21 +28,21 @@ final class Roster {
     };
     static final String[] COLORS = {"white", "green", "aqua", "light_purple", "gold", "red", "#ff67c9", "#a98bff"};
     static final String[] BASE = {
-        "Bastion • cios i 15 osłony",
-        "Kwitnienie • +5 ❤ co sekundę przez 5 s",
+        "Bastion • cios i 20 osłony",
+        "Kwitnienie • +7 ❤ co sekundę przez 5 s",
         "Lodowa pieczęć • zamrożenie na 3 s",
         "Żar • podpalenie na 5 s",
-        "Celownik • dwa podwójne trafienia",
+        "Celownik • trzy podwójne trafienia",
         "Zasadzka • zatrzymanie i podwójny cios",
-        "Źródło • +18 ❤ i osłona",
-        "Piaskowy wir • cios i 10 osłony",
+        "Źródło • +24 ❤ i osłona",
+        "Piaskowy wir • cios i 13 osłony",
         "Lustro • odbicie następnego ataku",
         "Piorun • przerywa atak bossa",
         "Odrodzenie • jeden ratunek na wyprawę",
         "Rozkaz • skraca odnowienia o 3 s",
-        "Konstelacja • trzy podwójne trafienia",
+        "Konstelacja • cztery podwójne trafienia",
         "Otchłań • mocniejszy cios poniżej ⅓ ❤",
-        "Zastój • +10 ❤ i 4 s zamrożenia"
+        "Zastój • +13 ❤ i 4 s zamrożenia"
     };
     static final int GROUP = 15;
     /** The first {@link Ultimate} companion: those before it come in groups of fifteen from the hatchery's eggs. */
@@ -51,13 +51,13 @@ final class Roster {
     static final String[] NAMES = java.util.Arrays.copyOf(ORIGINAL, ULTIMATE + Ultimate.COUNT);
     static final String[] SKILLS = java.util.Arrays.copyOf(BASE, NAMES.length);
     static final String[] BONUS = {
-        "Pąk • +5 ❤",
-        "Piasek • +6 osłony",
+        "Pąk • +7 ❤",
+        "Piasek • +8 osłony",
         "Szron • +1 s zatrzymania",
         "Przypływ • +1 znak",
         "Zarodniki • +2 s regeneracji",
         "Magma • 2× moc w obrażeniach",
-        "Bambus • +3 ❤ i +3 osłony",
+        "Bambus • +4 ❤ i +4 osłony",
         "Geoda • następny cios odbija moc",
         "Burza • 1 s szybsze odnowienie",
         "Pustka • dodatkowy cios przy niskim ❤ celu"
@@ -193,7 +193,7 @@ final class Roster {
         if (xp[id] > 0) copies[id]++;
         else {
             discover(id);
-            if (team.size() < 4) team.add(id);
+            if (team.size() < TEAM_MAX) team.add(id);
         }
     }
 
@@ -237,7 +237,15 @@ final class Roster {
         LAST
     }
 
-    static final int TEAM_MAX = 4;
+    /**
+     * Companions in a fight at once: three since 2026-12-23 ("żeby nie było tak, że na ekranie nie widać nic"), four
+     * before. Each of the three does what four thirds of one did then ({@link #basePower}, {@link Battle#prepareCast}),
+     * so the team is as strong as it was.
+     */
+    static final int TEAM_MAX = 3;
+
+    /** Companions that a save from the time of bigger teams had there and that went back to the collection. */
+    final List<Integer> benched = new ArrayList<>();
 
     /** The team as the lobby may show it now: without a companion whose egg is still opening. */
     List<Integer> shownTeam() {
@@ -282,7 +290,7 @@ final class Roster {
         return TeamChange.DONE;
     }
 
-    /** Sets the whole team at once (the recommended team): 1..4 distinct owned companions, else nothing changes. */
+    /** Sets the whole team at once (the recommended team): 1..{@link #TEAM_MAX} distinct owned companions, else nothing changes. */
     boolean assign(List<Integer> next) {
         if (next.isEmpty() || next.size() > TEAM_MAX || next.stream().distinct().count() != next.size()) return false;
         for (int id : next) if (!owns(id)) return false;
@@ -291,22 +299,51 @@ final class Roster {
         return true;
     }
 
+    /** A team that is too big keeps the companions that are the strongest together, in the order they stood in. */
+    private void shrink() {
+        while (team.size() > TEAM_MAX) {
+            int out = -1;
+            double best = -1;
+            for (int id : team) {
+                double left = TeamPlanner.score(team.stream()
+                        .filter(other -> other != id)
+                        .map(this::candidate)
+                        .toList());
+                if (left >= best) {
+                    best = left;
+                    out = id;
+                }
+            }
+            team.remove(Integer.valueOf(out));
+            benched.add(out);
+        }
+    }
+
+    TeamPlanner.Candidate candidate(int id) {
+        return new TeamPlanner.Candidate(id, power(id), Affinity.all(id));
+    }
+
     boolean toggle(int id) {
         if (xp[id] == 0) return false;
         if (team.contains(id)) return team.size() > 1 && team.remove(Integer.valueOf(id));
-        return team.size() < 4 && team.add(id);
+        return team.size() < TEAM_MAX && team.add(id);
     }
 
     int level(int id) {
         return Math.min(50, 1 + xp[id] / 10);
     }
 
+    /** Power without upgrades: four thirds of what rank and level give, as three companions fight for four. */
     int basePower(int id) {
-        return 5 + (Ultimate.of(id) != null ? Ultimate.BONUS : rank(id) * 2) + level(id);
+        return Math.round(growth(id) * 4 / 3f);
     }
 
     int power(int id) {
-        return basePower(id) * (2 + stars[id]) / 2;
+        return Math.round(growth(id) * (2 + stars[id]) * 2 / 3f);
+    }
+
+    private int growth(int id) {
+        return 5 + (Ultimate.of(id) != null ? Ultimate.BONUS : rank(id) * 2) + level(id);
     }
 
     /**
@@ -389,7 +426,11 @@ final class Roster {
             r.clover = Integer.parseInt(fields[i++]);
         }
         r.team.clear();
-        while (i < fields.length) r.toggle(Integer.parseInt(fields[i++]));
+        while (i < fields.length) {
+            int id = Integer.parseInt(fields[i++]);
+            if (r.owns(id) && !r.team.contains(id)) r.team.add(id);
+        }
+        r.shrink();
         if (r.team.isEmpty()) throw new IllegalArgumentException("Empty team");
         return r;
     }

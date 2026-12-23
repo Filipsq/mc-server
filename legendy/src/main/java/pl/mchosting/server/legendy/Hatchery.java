@@ -216,7 +216,7 @@ final class Hatchery {
         var first = HatcheryInfo.of(eggs.getFirst(), m.roster.gems, now);
         m.tell("<#64E99B>✦ Nowe jajka w Wylęgarni: <#F1F5FF>" + first.regionName() + " • jajka " + first.number() + "–"
                 + HatcheryLayout.number(eggs.getLast()));
-        m.tell("<#9AA8C4>Kompas (slot 7) → Wylęgarnia → „Mój aktualny region”. Nowe jajka świecą na turkusowo.");
+        m.tell("<#9AA8C4>Kompas (slot 9) → Wylęgarnia → „Mój aktualny region”. Nowe jajka świecą na turkusowo.");
     }
 
     private void fresh(Expedition room, Member m, Gaze gaze) {

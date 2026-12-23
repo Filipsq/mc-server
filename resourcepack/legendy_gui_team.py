@@ -28,7 +28,7 @@ AREA = "team"
 BASE = 0xE400
 
 TEAM_SLOTS = (1, 3, 5, 7)
-TEAM_SLOTS_V2 = (2, 3, 4, 5)  # CompanionScreen.TEAM
+TEAM_SLOTS_V2 = (2, 3, 4)  # CompanionScreen.TEAM
 CHIP_SLOTS = (11, 13, 15)
 ELEMENTS = ("fire", "wind", "water", "storm", "ice", "shadow")  # order of Affinity in Java
 ELEMENT_NAMES = ("OGIEŃ", "WIATR", "WODA", "PIORUN", "LÓD", "CIEŃ")
@@ -749,19 +749,19 @@ def plain_wells(d, slots, fill="#15243A", outline="#2A3D5E"):
 
 
 def team_row(image):
-    """Row 0: DRUŻYNA plate, the four team places (2..5), the trade place (6) and DOBIERZ (7-8)."""
+    """Row 0: DRUŻYNA plate, the three team places (2..4), the trade place (5) and DOBIERZ (6-8)."""
     d = ImageDraw.Draw(image)
     gradient_panel(image, (4, 15.5, 172, 35.5), "#15334C", "#0D1F33", "#2C4766")
     d = ImageDraw.Draw(image)
     plate_text(d, 0, 2, "DRUŻYNA", G.TEXT)
-    for slot in range(2, 6):
+    for slot in TEAM_SLOTS_V2:
         x, y = slot_xy(slot)
         _rr(d, (x - 0.5, y - 0.5, x + 18.5, y + 18.5), 3, fill=_c(G.TURQUOISE, 200))
         _rr(d, (x + 0.5, y + 0.5, x + 17.5, y + 17.5), 2, fill=_c("#16314A"))
-    plain_wells(d, (6,), fill="#101A2C", outline="#1E2A40")
-    x, y = slot_xy(7)
-    _rr(d, (x + 1, y + 2, x + 35, y + 16), 3, fill=_c("#1E6B5E"), outline=_c(G.TURQUOISE), width=G.SCALE)
-    G.fit_text(d, (x + 1, y + 2, x + 35, y + 15), "DOBIERZ", 5.5, G.TEXT, min_size=3.5)
+    plain_wells(d, (5,), fill="#101A2C", outline="#1E2A40")
+    x, y = slot_xy(6)
+    _rr(d, (x + 1, y + 2, x + 53, y + 16), 3, fill=_c("#1E6B5E"), outline=_c(G.TURQUOISE), width=G.SCALE)
+    G.fit_text(d, (x + 1, y + 2, x + 53, y + 15), "DOBIERZ", 5.5, G.TEXT, min_size=3.5)
 
 
 def tabs(image, active):
@@ -908,7 +908,7 @@ def window_plan():
         gradient_panel(image, (4, y + 0.5, 172, y + 17.5), "#15334C", "#0D1F33", "#2C4766")
         d = ImageDraw.Draw(image)
         plate_text(d, row * 9, 2, label, G.TEXT if row == 1 else G.MUTED)
-        for slot in range(row * 9 + 2, row * 9 + 6):
+        for slot in range(row * 9 + 2, row * 9 + 2 + len(TEAM_SLOTS_V2)):
             G.well(d, *slot_xy(slot), fill="#16314A", outline=G.TURQUOISE if row == 1 else "#2C4766")
         G.text(d, (slot_xy(row * 9 + 7)[0] - 3, y + 9.5), "SIŁA", 4.4, G.GOLD, anchor="lm")
     x, y = slot_xy(18)
@@ -1156,8 +1156,8 @@ def preview(folder):
     def ic(name):
         return icon.get(name, blank)
 
-    # A sample player: fire 0, fire 6, fire 12 and wind 1 in the team (hero % 6 gives the element here).
-    team = [0, 6, 12, 1]
+    # A sample player: fire 0, fire 6 and fire 12 in the team (hero % 6 gives the element here).
+    team = [0, 6, 12]
     owned = {0: 0, 6: 1, 12: 0, 1: 3, 2: 0, 4: 2, 7: 0, 10: 0, 16: 1, 22: 0, 3: 0, 9: 5, 15: 0, 5: 0}
     mine = sorted(owned)
 
@@ -1169,7 +1169,7 @@ def preview(folder):
     def team_items(t, sc, frames=None):
         for n, hid in enumerate(team):
             sc.item(TEAM_SLOTS_V2[n], hero(hid, owned[hid]))
-        sc.item(6, ic("trade"))
+        sc.item(5, ic("trade"))
 
     def tabs(sc):
         for slot, name in ((45, "back"), (52, "previous"), (53, "next")):
@@ -1251,7 +1251,7 @@ def preview(folder):
     sc = Scene(gui, shots, t)
     for n, hid in enumerate(team):
         sc.item(2 + n, hero(hid, owned[hid]))
-    for n, hid in enumerate((0, 6, 12, 9)):
+    for n, hid in enumerate((0, 6, 9)):
         sc.item(11 + n, hero(hid, owned[hid]))
     for n, name in enumerate(("el_fire", "pair_tornado")):
         sc.item(20 + n, ic(name))

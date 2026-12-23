@@ -3,12 +3,24 @@ package pl.mchosting.server.legendy;
 /**
  * One shared reference point per party member, updated every five ticks.
  * Only the formation follows this delayed position. Combat still uses the real player and camera.
+ *
+ * <p>In the lobby the row of walkers hangs on a rope behind its owner ({@link #tailX}): it goes where they have walked,
+ * wherever they look. An owner who only looks around, or walks back towards the row, leaves the rope slack, and the
+ * companions stay where they are.
  */
 final class CompanionFollow {
     private double x, z, motion;
     private float yaw;
     private int turn, movingFrames;
     private boolean ready, following;
+
+    /** The row in the lobby: its middle, the way it goes (unit) and whether its left and right have changed places. */
+    private double tailX, tailZ, headX, headZ;
+
+    private int side = 1;
+
+    /** Where the owner was last, and how far they have walked since. */
+    private double lastX, lastZ, paceX, paceZ;
 
     void reset() {
         ready = false;
@@ -25,8 +37,17 @@ final class CompanionFollow {
             turn = movingFrames = 0;
             motion = 0;
             following = false;
+            lastX = px;
+            lastZ = pz;
+            paceX = paceZ = 0;
+            headX = forwardX();
+            headZ = forwardZ();
+            tailX = px - headX * CompanionOrbit.FOLLOW;
+            tailZ = pz - headZ * CompanionOrbit.FOLLOW;
+            side = 1;
             return;
         }
+        drag(px, pz);
 
         // Two different thresholds prevent tiny reversals from repeatedly starting and stopping the row.
         if (gap > .72) following = true;
@@ -50,6 +71,51 @@ final class CompanionFollow {
         } else {
             yaw = Facing.turn(yaw, camera, Math.min(following ? 14 : 8, Math.abs(delta) * .24f));
         }
+    }
+
+    private void drag(double px, double pz) {
+        paceX = px - lastX;
+        paceZ = pz - lastZ;
+        lastX = px;
+        lastZ = pz;
+        double dx = px - tailX, dz = pz - tailZ, rope = Math.hypot(dx, dz);
+        if (rope <= CompanionOrbit.FOLLOW) return;
+        dx /= rope;
+        dz /= rope;
+        // The owner walked through the row and out on the other side: everybody keeps their side and nobody crosses.
+        if (dx * headX + dz * headZ < 0) side = -side;
+        headX = dx;
+        headZ = dz;
+        tailX = px - dx * CompanionOrbit.FOLLOW;
+        tailZ = pz - dz * CompanionOrbit.FOLLOW;
+    }
+
+    double tailX() {
+        return tailX;
+    }
+
+    double tailZ() {
+        return tailZ;
+    }
+
+    double headX() {
+        return headX;
+    }
+
+    double headZ() {
+        return headZ;
+    }
+
+    int side() {
+        return side;
+    }
+
+    double paceX() {
+        return paceX;
+    }
+
+    double paceZ() {
+        return paceZ;
     }
 
     double x() {

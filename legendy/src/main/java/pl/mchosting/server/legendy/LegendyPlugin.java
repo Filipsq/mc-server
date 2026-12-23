@@ -402,11 +402,14 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         members.put(id, m);
         guilds.remember(m);
         m.page = m.roster.unlocked / 5;
-        m.tell("<aqua>Slot 7 • kompas Koloseum   Slot 9 • menu Legend");
+        m.tell("<aqua>Slot 7 • menu Legend   Slot 9 • kompas Koloseum");
         if (m.roster.unlocked == 0) m.tell("<gold>Pierwszy krok • otwórz Mapę lochów i wybierz Bramę Zielonej Doliny.");
         if (m.armorNews)
             m.tell("<gold>Nowość • zbroje zamiast Siły i Skupienia! <gray>Za wygrane wcześniej lochy masz już pierwsze"
                     + " części. Otwórz ekwipunek i kliknij napierśnik. Tam też możesz zbroję ukryć.");
+        for (int hero : m.roster.benched)
+            m.tell("<gold>Nowość • w walce są teraz 3 miejsca dla pomocników, a każdy z nich jest silniejszy. <gray>"
+                    + Roster.NAMES[hero] + " wraca do kolekcji ze wszystkimi ulepszeniami. Skład zmienisz u druida.");
         p.getInventory().clear();
         room.party.add(m);
         room.refresh();
@@ -587,7 +590,9 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             else if (slot == 0 && m.player.isSneaking() && Plaza.near(m, room) >= 0 && Plaza.near(m, room) != 4) {
                 openStation(m, Plaza.near(m, room));
             } else room.preview(m);
-        } else room.cast(members.get(id));
+        } else if (members.get(id).player.getInventory().getHeldItemSlot() == Menus.MENU_SLOT)
+            room.retreat(members.get(id));
+        else room.cast(members.get(id));
     }
 
     @EventHandler
@@ -629,7 +634,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
      * False when the player holds the compass or the menu, or looks at no egg. A click never buys anything.
      */
     private boolean openEgg(Expedition room, Member m, int column) {
-        if (m.player.getInventory().getHeldItemSlot() >= Menus.COMPASS_SLOT) return false;
+        if (m.player.getInventory().getHeldItemSlot() >= Menus.MENU_SLOT) return false;
         if (column < 0 && room.plaza.hatchery.rainbow.aimed(room, m)) {
             rainbowWindow(room, m);
             return true;

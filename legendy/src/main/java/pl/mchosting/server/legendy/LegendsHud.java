@@ -25,8 +25,8 @@ final class LegendsHud {
     /** What the client was told last, so that packets go out only when something changed. */
     static final class Shown {
         private int hearts = -1, charge = -1, combo = -1, sentAt = -100;
-        private final int[] ready = new int[4];
-        private final int[] helpers = new int[4];
+        private final int[] ready = new int[Roster.TEAM_MAX];
+        private final int[] helpers = new int[Roster.TEAM_MAX];
         private final HudFace.Clock[] clocks = {new HudFace.Clock(), new HudFace.Clock()};
         private String weapon = "";
 
@@ -42,6 +42,8 @@ final class LegendsHud {
     private static final int REPEAT = 20;
     /** Ticks of one room frame; companion cooldowns are counted in frames. */
     private static final int FRAME = 5;
+    /** In place of the frame a companion is ready on: it waits for its turn ({@link CastQueue}). */
+    private static final int WAITING = -1;
 
     private static final Slot[] SKILLS = {Slot.SKILL1, Slot.SKILL2};
 
@@ -64,20 +66,25 @@ final class LegendsHud {
         shown.hearts = hearts;
         shown.charge = charge;
         shown.combo = combo;
-        helpers(m, room.frame);
+        helpers(m, room);
     }
 
-    /** Lays the cooldown of every companion over its hotbar slot, with the seconds left as the item count. */
-    private static void helpers(Member m, int frame) {
+    /**
+     * Lays the cooldown of every companion over its hotbar slot, with the seconds left as the item count; or, when it
+     * was called for and waits for its turn, the time until then.
+     */
+    private static void helpers(Member m, Expedition room) {
         var inventory = m.player.getInventory();
         for (int i = 0; i < m.shown.ready.length && i < m.roster.team.size(); i++) {
             ItemStack item = inventory.getItem(i + 1);
             if (item == null) continue;
             int hero = m.roster.team.get(i);
-            int left = Math.max(0, m.ready[i] - frame) * FRAME;
-            if (m.ready[i] != m.shown.ready[i] || hero != m.shown.helpers[i]) {
+            int turn = room.waiting(m, hero);
+            int left = turn > 0 ? turn : Math.max(0, m.ready[i] - room.frame) * FRAME;
+            int shown = turn > 0 ? WAITING : m.ready[i];
+            if (shown != m.shown.ready[i] || hero != m.shown.helpers[i]) {
                 m.player.setCooldown(item, left);
-                m.shown.ready[i] = m.ready[i];
+                m.shown.ready[i] = shown;
                 m.shown.helpers[i] = hero;
             }
             int count = Math.max(1, HudFace.seconds(left));
@@ -112,7 +119,7 @@ final class LegendsHud {
         player.sendHealthUpdate();
         player.sendExperienceChange(player.getExp(), player.getLevel());
         var inventory = player.getInventory();
-        for (int slot = 1; slot <= 4; slot++) {
+        for (int slot = 1; slot <= Roster.TEAM_MAX; slot++) {
             ItemStack item = inventory.getItem(slot);
             if (item != null) player.setCooldown(item, 0);
         }

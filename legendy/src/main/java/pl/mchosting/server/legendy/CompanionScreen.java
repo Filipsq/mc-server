@@ -85,9 +85,9 @@ final class CompanionScreen implements Screen {
     }
 
     // Slots (see legendy_gui_team.py, "windows v2").
-    static final int[] TEAM = {2, 3, 4, 5};
-    static final int TRADE = 6;
-    static final int[] PLAN_BUTTON = {7, 8};
+    static final int[] TEAM = {2, 3, 4};
+    static final int TRADE = 5;
+    static final int[] PLAN_BUTTON = {6, 7, 8};
     private static final int[] STRIP = {9, 11, 13, 15};
     private static final int ALL_SYNERGIES = 17;
     private static final int TAB_BACK = 45, PREVIOUS_PAGE = 52, NEXT_PAGE = 53;
@@ -165,7 +165,8 @@ final class CompanionScreen implements Screen {
 
     private String fallback() {
         return switch (mode) {
-            case MINE, DETAIL -> "<white><bold>Pomocnicy</bold> <gray>• drużyna " + roster.team.size() + "/4";
+            case MINE, DETAIL ->
+                "<white><bold>Pomocnicy</bold> <gray>• drużyna " + roster.team.size() + "/" + Roster.TEAM_MAX;
             case CATALOG -> "<white><bold>Katalog</bold> <gray>• pomocnicy";
             case SYNERGY -> "<white><bold>Synergie</bold>";
             case SWAP -> "<white><bold>Zamiana</bold>";
@@ -424,7 +425,7 @@ final class CompanionScreen implements Screen {
 
     // ------------------------------------------------------------------------------------------ shared rows
 
-    /** Row 0: team places 2..5, the duo trade (6) and DOBIERZ (7-8). */
+    /** Row 0: team places 2..4, the duo trade (5) and DOBIERZ (6-8). */
     private void teamRow() {
         for (int i = 0; i < TEAM.length; i++) {
             int slot = TEAM[i];
@@ -762,10 +763,10 @@ final class CompanionScreen implements Screen {
 
     private static final String[] FORM_BONUS = {
         "—",
-        "+3 energii ultimate",
+        "+4 energii ultimate",
         "odnowienie krótsze o 1 s",
         "dodatkowy znak podwójnego trafienia",
-        "+6 osłony (do 35)",
+        "+8 osłony (do 35)",
         "dodatkowe obrażenia równe sile"
     };
 
@@ -1057,8 +1058,7 @@ final class CompanionScreen implements Screen {
     /** Works the recommended team out off the server thread, then shows the comparison. */
     private void planTeam() {
         List<TeamPlanner.Candidate> owned = new ArrayList<>();
-        for (int id = 0; id < Roster.NAMES.length; id++)
-            if (roster.owns(id)) owned.add(new TeamPlanner.Candidate(id, roster.power(id), Affinity.all(id)));
+        for (int id = 0; id < Roster.NAMES.length; id++) if (roster.owns(id)) owned.add(roster.candidate(id));
         Plugin plugin = host.plugin();
         sound(Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1.3f);
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
@@ -1116,7 +1116,7 @@ final class CompanionScreen implements Screen {
                 CONFIRM,
                 hidden(item(Material.LIME_DYE)
                         .name(same ? MUTED + "Ten skład już masz" : SUCCESS + "Ustaw rekomendowany skład")
-                        .line(MUTED + "Pomocnicy wejdą na klawisze 2-5 w tej kolejności.")
+                        .line(MUTED + "Pomocnicy wejdą na klawisze 2-4 w tej kolejności.")
                         .action("LPM", same ? "wróć" : "ustaw")),
                 () -> {
                     if (same) {
@@ -1139,7 +1139,7 @@ final class CompanionScreen implements Screen {
     public void click(Click click) {
         if (!click.mouse() || room.battle != null || !room.party.contains(member)) return;
         if (!click.top()) {
-            // The hotbar: slots 1..4 hold the team in order (Member.bar).
+            // The hotbar: slots 1..3 hold the team in order (Member.bar).
             int index = click.slot() - 1;
             if (index < 0 || index >= roster.team.size() || click.slot() > Roster.TEAM_MAX) return;
             int id = roster.team.get(index);
@@ -1195,7 +1195,7 @@ final class CompanionScreen implements Screen {
             member.tell(
                     switch (result) {
                         case LAST -> WARNING + "W drużynie musi zostać co najmniej 1 pomocnik. Najpierw dodaj innego.";
-                        case FULL -> WARNING + "Drużyna jest pełna (4/4). Wybierz, kogo zastąpić.";
+                        case FULL -> WARNING + "Drużyna jest pełna (3/3). Wybierz, kogo zastąpić.";
                         case NOT_OWNED -> MUTED + "Najpierw wykluj tego pomocnika.";
                         case IN_TEAM -> MUTED + "Ten pomocnik jest już w drużynie.";
                         case NOT_IN_TEAM -> MUTED + "Tego pomocnika nie ma w drużynie.";

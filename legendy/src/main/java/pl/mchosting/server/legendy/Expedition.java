@@ -44,13 +44,18 @@ final class Expedition {
         final Player player;
         final Roster roster;
         final NamespacedKey key;
-        final int[] ready = new int[4];
+        /** The abilities this player has called for and that wait for the one before them to be over. */
+        final CastQueue casts = new CastQueue();
+
+        final int[] ready = new int[Roster.TEAM_MAX];
         int collection, page, egg = -1, offer = -1;
         boolean accepted;
         Affinity.Link link = new Affinity.Link();
         int guide, practice, score, practiceReady;
         Arsenal.Chain training = new Arsenal.Chain();
         int previewReady;
+        /** Until this tick of the combat clock the player is not told again about breaking the fight off. */
+        int askedUntil;
         /** Attacks it has shown in the lobby: one that does something else each time shows the next of them. */
         int shows;
         /** Where the player stood a frame ago and how much they walk (0..1, smoothed), for flying companions. */
@@ -217,14 +222,19 @@ final class Expedition {
             equip();
             armorChanged();
             helpers();
-            inventory.setItem(5, look.sleeved(null, ""));
+            for (int free = Roster.TEAM_MAX + 1; free < Menus.MENU_SLOT; free++)
+                inventory.setItem(free, look.sleeved(null, ""));
             inventory.setItem(
                     Menus.COMPASS_SLOT,
                     lobby ? look.sleeved(Menus.compassItem(player), "kompas") : look.sleeved(null, ""));
             inventory.setItem(7, look.sleeved(null, ""));
             inventory.setItem(
                     Menus.MENU_SLOT,
-                    look.sleeved(item(org.bukkit.Material.NETHER_STAR, "<light_purple>Legendy • PPM"), "gwiazda"));
+                    look.sleeved(
+                            item(
+                                    org.bukkit.Material.NETHER_STAR,
+                                    lobby ? "<light_purple>Legendy • PPM" : "<light_purple>Przerwij wyprawę • PPM"),
+                            "gwiazda"));
         }
 
         /** Puts the team on the hotbar, behind the weapon. */
@@ -369,6 +379,19 @@ final class Expedition {
 
     void tickAttacks() {
         attacks.values().removeIf(attack -> !attack.tick());
+        for (Member m : party) {
+            if (m.fallen != null || !open()) m.casts.clear();
+            // A boss that changes its form only makes them wait.
+            else if (!shifting()) {
+                int hero = m.casts.next(fray.now, pace(m));
+                if (hero >= 0) launch(m, hero);
+            }
+        }
+    }
+
+    /** Whether there is a fight in which companions can use their abilities, also while the boss changes its form. */
+    private boolean open() {
+        return battle != null && gate <= 0 && victoryFrames <= 0 && target != null && battle.enemy > 0;
     }
 
     /**
@@ -388,6 +411,7 @@ final class Expedition {
     }
 
     private void removeCompanions() {
+        party.forEach(m -> m.casts.clear());
         attacks.values().forEach(CompanionAttack::cancel);
         attacks.clear();
         models.forEach(Entity::remove);
@@ -631,7 +655,7 @@ final class Expedition {
     }
 
     /**
-     * After a team change in the lobby: the team's hotbar slots (1..4) and the companions that follow the players,
+     * After a team change in the lobby: the team's hotbar slots (1..3) and the companions that follow the players,
      * without rebuilding the whole Colosseum.
      */
     void companionsChanged(Member m) {
@@ -812,7 +836,7 @@ final class Expedition {
             }
             countGame(id);
             m.tell("<yellow>LPM • combo   Shift+LPM • mocny atak   PPM / Shift+PPM • umiejętności   F • ultimate  "
-                    + " Q lub 2× A/S/D • unik   2–5 • pomocnicy");
+                    + " Q lub 2× A/S/D • unik   2–4 • pomocnicy");
         }
         refresh();
         if (delve != null) {
@@ -1134,20 +1158,28 @@ final class Expedition {
         CompanionFollow follow = member.follow;
         var forward = new org.bukkit.util.Vector(follow.forwardX(), 0, follow.forwardZ());
         boolean flying = CompanionOrbit.flies(hero);
-        // Keep the ground formation still when its owner stops. Birds keep their own hover clock.
-        double[] offset = CompanionOrbit.offset(
-                index,
-                total,
-                flying,
-                battle != null,
-                flying ? frame : follow.movingFrames(),
-                forward.getX(),
-                forward.getZ(),
-                follow.motion(),
-                CompanionOrbit.room(heroes(member), member.roster.stars, index));
+        CompanionOrbit.Room room = CompanionOrbit.room(heroes(member), member.roster.stars, index);
+        double[] offset;
         Location destination = owner.clone();
-        destination.setX(follow.x() + offset[0]);
-        destination.setZ(follow.z() + offset[2]);
+        if (battle == null && !flying) {
+            double[] place = CompanionOrbit.row(index, total, follow.headX(), follow.headZ(), follow.side(), room);
+            offset = new double[] {place[0], 0, place[1]};
+            destination.setX(follow.tailX() + place[0]);
+            destination.setZ(follow.tailZ() + place[1]);
+        } else {
+            // Keep the ground formation still when its owner stops. Birds keep their own hover clock.
+            offset = CompanionOrbit.offset(
+                    index,
+                    total,
+                    flying,
+                    flying ? frame : follow.movingFrames(),
+                    forward.getX(),
+                    forward.getZ(),
+                    follow.motion(),
+                    room);
+            destination.setX(follow.x() + offset[0]);
+            destination.setZ(follow.z() + offset[2]);
+        }
         if (battle != null) {
             var radial = destination.toVector().subtract(center().toVector()).setY(0);
             double reach = delve != null ? delve.reach() : 12;
@@ -1165,6 +1197,7 @@ final class Expedition {
         var heading = destination.toVector().subtract(before.toVector()).setY(0);
         double distance = heading.length();
         double step = CompanionFollow.step(distance, flying);
+        CompanionWalk.Step walked = null;
         Location here = before.clone();
         if (distance > 16
                 || Math.abs(destination.getY() - before.getY()) > 5
@@ -1172,25 +1205,61 @@ final class Expedition {
             here = destination;
             step = 0;
         } else {
-            if (step > 0) here.add(heading.clone().multiply(step / distance));
+            int side = index % 2 == 0 ? 1 : -1;
+            double clear = CompanionWalk.CLEAR + room.wide();
+            if (battle == null && !flying) {
+                walked = CompanionWalk.step(
+                        before.getX(),
+                        before.getZ(),
+                        Facing.wrap(before.getYaw() - 180),
+                        destination.getX(),
+                        destination.getZ(),
+                        owner.getX(),
+                        owner.getZ(),
+                        follow.paceX(),
+                        follow.paceZ(),
+                        clear,
+                        side);
+                step = walked.moved();
+                here.setX(walked.x());
+                here.setZ(walked.z());
+            } else if (step > 0) {
+                // A bird in the lobby turns first as well, it does not fly backwards round its owner.
+                if (focus == null && distance > .6)
+                    step *= CompanionWalk.straight(
+                            Facing.wrap(before.getYaw() - 180), Facing.yaw(heading.getX(), heading.getZ()));
+                // Walkers go round their owner; birds fly over their shoulders anyway.
+                double[] way = flying
+                        ? new double[] {heading.getX() / distance, heading.getZ() / distance}
+                        : CompanionWalk.around(
+                                before.getX(),
+                                before.getZ(),
+                                destination.getX(),
+                                destination.getZ(),
+                                owner.getX(),
+                                owner.getZ(),
+                                clear,
+                                side);
+                here.add(way[0] * step, 0, way[1] * step);
+            }
             double dy = destination.getY() - before.getY();
             if (Math.abs(dy) > .01) here.setY(before.getY() + (Math.abs(dy) < .08 ? dy : dy * .55));
         }
         // Face the target in combat. Do not swivel to face a tiny correction or a bird's idle drift.
-        var looking = focus != null
-                ? focus.toVector().subtract(here.toVector()).setY(0)
-                : distance > 1.2 && follow.motion() > .1 ? heading : forward;
+        var looking =
+                focus != null ? focus.toVector().subtract(here.toVector()).setY(0) : distance > .6 ? heading : forward;
         float yaw = before.getYaw();
-        if (looking.lengthSquared() > .01) {
+        if (walked != null) yaw = Facing.wrap(walked.yaw() + 180);
+        else if (looking.lengthSquared() > .01) {
             float desired = Facing.yaw(looking.getX(), looking.getZ()) + 180;
             if (Math.abs(Facing.delta(yaw, desired)) > 3)
-                yaw = Facing.turn(yaw, desired, focus == null ? 22 : Facing.COMPANION);
+                yaw = Facing.turn(yaw, desired, focus == null ? CompanionWalk.TURN : Facing.COMPANION);
         }
         here.setYaw(yaw);
         here.setPitch(0);
         boolean changed = !here.equals(before);
         if (changed) model.teleport(here);
-        gait(model, here, step, changed, flying);
+        gait(model, here, step, walked != null ? walked.legs() : step, changed, flying);
         return here;
     }
 
@@ -1273,14 +1342,14 @@ final class Expedition {
      * A walking companion takes its next step: its legs go with the body and swing the other way every frame (two
      * steps a second) while it moves, and hang still when it stands.
      */
-    private void gait(ItemDisplay model, Location at, double moved, boolean changed, boolean flying) {
+    private void gait(ItemDisplay model, Location at, double moved, double legs, boolean changed, boolean flying) {
         Walk walk = walks.get(model);
         if (walk == null) return;
         if (changed) for (ItemDisplay part : walk.legs) part.teleport(at);
-        float motion = CompanionFollow.stride(moved);
+        float motion = CompanionFollow.stride(legs);
         if (walk.whole()) {
             walk.goal = motion;
-            walk.pace = moved / 5;
+            walk.pace = legs / 5;
             return;
         }
         if (motion != walk.motion) walk.sent = null;
@@ -1446,10 +1515,42 @@ final class Expedition {
         if (bossModel != null) bossModel.pose(frame, aim, warning == null ? 0 : tempo.windup(warnedAt, frame), 0);
     }
 
+    private final Retreat retreat = new Retreat();
+
+    /** The star in a fight: asks whether to break it off and, when everybody agrees, takes the party to the plaza. */
+    void retreat(Member m) {
+        // The boss is beaten and the way back is about to begin by itself.
+        if (battle == null || victoryFrames > 0) return;
+        var all = party.stream().map(member -> member.player.getUniqueId()).toList();
+        switch (retreat.use(m.player.getUniqueId(), m.player.isSneaking(), all, fray.now)) {
+            case ASKED -> {
+                // The button may be held: one question is enough.
+                if (fray.now < m.askedUntil) return;
+                m.askedUntil = fray.now + 40;
+                m.tell("<gold>Przerwać i wrócić na plac? <white>Shift + PPM z gwiazdką potwierdza."
+                        + " <gray>To, co już zdobyte, zostaje, nagroda za ukończenie przepada.");
+                LegendsHud.notice(m.player, text("<gold>Shift + PPM • przerwij wyprawę"), 40);
+                m.player.playSound(m.player, Sound.UI_BUTTON_CLICK, .5f, 1.2f);
+            }
+            case WAITING -> {
+                m.tell("<yellow>Czekamy na zgodę partnera.");
+                for (Member partner : party)
+                    if (partner != m) {
+                        partner.tell("<gold>" + m.player.getName() + " chce przerwać wyprawę. <white>Zgadzasz się?"
+                                + " Weź gwiazdkę (slot 7) i kliknij Shift + PPM. <gray>Inaczej gracie dalej.");
+                        partner.player.playSound(partner.player, Sound.BLOCK_NOTE_BLOCK_PLING, .7f, 1);
+                    }
+            }
+            case LEAVE -> {
+                party.forEach(Member::save);
+                finish("<yellow>Wyprawa przerwana");
+            }
+        }
+    }
+
     void cast(Member m) {
         if (m.fallen != null) return;
-        if (shifting() || gate > 0 || target == null || battle.enemy <= 0) return;
-        if (victoryFrames > 0) return;
+        if (!open() || shifting()) return;
         int slot = m.player.getInventory().getHeldItemSlot();
         if (slot == 0) {
             fray.press(m, m.player.isSneaking() ? Slot.SKILL2 : Slot.SKILL1);
@@ -1457,13 +1558,33 @@ final class Expedition {
         }
         slot--;
         if (slot >= heroes(m).size() || frame < m.ready[slot]) return;
+        if (!free(m, companion(m, slot))) return;
+        int hero = m.roster.team.get(slot);
+        m.player.getInventory().setHeldItemSlot(0);
+        // The thunder that stops an attack of the boss cannot wait until that attack is over.
+        if (warning != null && breaks(hero)) launch(m, hero);
+        else if (m.casts.order(hero, fray.now, pace(m))) {
+            m.player.playSound(m.player, Sound.UI_BUTTON_CLICK, .5f, 1.6f);
+            m.tell("<gray>W kolejce • <white>" + Technique.of(hero).name());
+        }
+    }
+
+    /** Whether the ability of this companion stops the attack a boss is about to make. */
+    private static boolean breaks(int hero) {
+        return Ultimate.of(hero) == null && hero % Roster.GROUP == 9;
+    }
+
+    /** The companion uses its ability now. */
+    private void launch(Member m, int hero) {
+        int slot = heroes(m).indexOf(hero);
+        if (slot < 0) return;
         ItemDisplay model = companion(m, slot);
         if (!free(m, model)) return;
-        int hero = m.roster.team.get(slot);
         // The classic companions whose ability changes more than the fight's numbers; no ultimate one does.
         int id = Ultimate.of(hero) != null ? -1 : hero % Roster.GROUP;
-        if (id == 11) for (Member ally : party) for (int i = 0; i < ally.ready.length; i++) ally.ready[i] -= 12;
-        if (id == 9 && warning != null) {
+        if (CastQueue.commands(hero))
+            for (Member ally : party) for (int i = 0; i < ally.ready.length; i++) ally.ready[i] -= CastQueue.COMMAND;
+        if (breaks(hero) && warning != null) {
             show.cancel();
             warning = null;
             bossModel.calm();
@@ -1478,8 +1599,10 @@ final class Expedition {
         battle.atThreshold();
         m.tell("<aqua>" + Technique.of(hero).name() + " • "
                 + (battle.outcome != null ? battle.outcome : Roster.SKILLS[hero]));
-        m.ready[slot] = frame + Affinity.cooldown(m.roster, hero);
-        m.player.getInventory().setHeldItemSlot(0);
+        int length =
+                CombatData.acts().of(hero, m.roster.stars[hero], battle.drawn).end();
+        int waited = m.casts.begun(hero, fray.now, length);
+        m.ready[slot] = frame + Affinity.cooldown(m.roster, hero) - waited;
         m.player.playSound(m.player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 1);
         if (pair != null) {
             if (m.resonance) m.fighter.energize(40);
@@ -1505,6 +1628,19 @@ final class Expedition {
         }
         if (pack != null)
             target = pack.resolve(null, pair == Affinity.Pair.TORNADO || pair == Affinity.Pair.CHAIN ? 6 : 0);
+    }
+
+    /** Ticks until the ability this companion was called for begins, or 0 when none waits. */
+    int waiting(Member m, int hero) {
+        return m.casts.left(hero, fray.now, pace(m));
+    }
+
+    private CastQueue.Pace pace(Member m) {
+        return CastQueue.pace(m.roster, rosters());
+    }
+
+    private List<Roster> rosters() {
+        return party.stream().map(m -> m.roster).toList();
     }
 
     private void nextFloor() {
@@ -1644,7 +1780,7 @@ final class Expedition {
                         : Atlas.egg(egg) + " • " + Atlas.cost(egg) + " ◆ • PPM pokaż zawartość";
                 int station = Plaza.near(m, this);
                 if (station >= 0) label = Plaza.NAMES[station] + " • PPM na opiekunie lub Shift+PPM na slocie 1";
-                else if (egg < 0) label = "9 • menu Legend";
+                else if (egg < 0) label = "7 • menu Legend";
                 m.player.sendActionBar(text("<light_purple>◆ " + m.roster.gems + "   <white>" + label));
             }
             return;
@@ -1656,7 +1792,7 @@ final class Expedition {
         }
         boolean mini = battle.mini();
         Battle.Result result = battle.tick(
-                party.stream().map(m -> m.roster).toList(),
+                rosters(),
                 !battle.boss() && !mini,
                 pack != null || party.stream().allMatch(m -> frame <= m.chain.evade),
                 this::companionVolley);
@@ -1831,6 +1967,7 @@ final class Expedition {
     void finish(String title) {
         arena = null;
         solo = false;
+        retreat.clear();
         leaveDelve();
         clear();
         warning = null;

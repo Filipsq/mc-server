@@ -20,7 +20,7 @@ import pl.mchosting.server.legendy.MenuArt.Align;
  */
 final class HatcheryResultScreen extends MenuScreen {
     static final int HERO = 19, SYNERGY = 21, COMPARE = 24;
-    static final int[] DROPS = {13, 14, 15, 16, 17}, TEAM = {32, 33, 34, 35};
+    static final int[] DROPS = {13, 14, 15, 16, 17}, TEAM = {33, 34, 35};
     static final int[] EQUIP = {36, 37}, AGAIN = {38, 39, 40}, COMPANIONS = {41, 42}, EGG = {43, 44};
     static final int[] BALANCE = {47, 48, 49, 50, 51};
 
@@ -272,7 +272,7 @@ final class HatcheryResultScreen extends MenuScreen {
             }
             case FULL -> {
                 member.tell(
-                        WARNING + "Drużyna jest pełna (4/4). Kliknij nowego pomocnika, a potem miejsce do zamiany.");
+                        WARNING + "Drużyna jest pełna (3/3). Kliknij nowego pomocnika, a potem miejsce do zamiany.");
                 member.companions.focus = hero;
                 menus.companions(member);
             }

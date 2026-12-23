@@ -20,10 +20,9 @@ final class CompanionOrbitTest {
             for (int i = 0; i < total; i++) {
                 boolean seenAhead = false, seenBehind = false;
                 for (long frame = 0; frame < CompanionOrbit.WALK_TURN; frame++) {
-                    double[] o = CompanionOrbit.offset(i, total, false, true, frame, fx, fz, 1);
+                    double[] o = CompanionOrbit.offset(i, total, false, frame, fx, fz, 1);
                     double r = Math.hypot(o[0], o[2]);
                     assertTrue(r > 1.8 && r < 7, "distance " + r);
-                    assertEquals(0, o[1]);
                     double ahead = (o[0] * fx + o[2] * fz) / r;
                     if (ahead > Math.cos(CompanionOrbit.VIEW) + 1e-6) fail("walker in the middle of the view");
                     if (ahead > .5) seenAhead = true;
@@ -56,17 +55,15 @@ final class CompanionOrbitTest {
     @Test
     void inTheLobbyWalkersFollowInARowBehindTheOwner() {
         double fx = 1, fz = 0;
-        for (int total = 1; total <= 4; total++)
-            for (long frame = 0; frame < 120; frame++) {
-                double last = Double.NaN;
-                for (int i = 0; i < total; i++) {
-                    double[] o = CompanionOrbit.offset(i, total, false, false, frame, fx, fz, 1);
-                    assertTrue(o[0] < -2.5 && o[0] > -5, "behind the owner: " + o[0]);
-                    assertEquals(0, o[1]);
-                    if (i > 0) assertTrue(o[2] - last > 2.4, "room between two companions");
-                    last = o[2];
-                }
+        for (int total = 1; total <= 4; total++) {
+            double last = Double.NaN;
+            for (int i = 0; i < total; i++) {
+                double[] o = CompanionOrbit.row(i, total, fx, fz, 1, CompanionOrbit.Room.USUAL);
+                assertTrue(o[0] <= 0 && o[0] > -2, "behind the owner: " + o[0]);
+                if (i > 0) assertTrue(o[1] - last > 2.4, "room between two companions");
+                last = o[1];
             }
+        }
     }
 
     @Test
@@ -81,7 +78,7 @@ final class CompanionOrbitTest {
             double end = Double.NaN, start = 0;
             for (int i = 0; i < team.size(); i++) {
                 var room = CompanionOrbit.room(team, stars, i);
-                double at = CompanionOrbit.offset(i, team.size(), false, false, 0, 1, 0, 1, room)[2];
+                double at = CompanionOrbit.row(i, team.size(), 1, 0, 1, room)[1];
                 double half = CompanionOrbit.ROW / 2 + room.wide();
                 if (i == 0) start = at - half;
                 else assertEquals(end, at - half, 1e-9, "no gap and no overlap");
@@ -95,8 +92,8 @@ final class CompanionOrbitTest {
     void flyersKeepByTheShouldersDriftWhileWalkingAndHoverWhileStanding() {
         double fx = 0, fz = 1; // looking south: the right hand is west (-x)
         for (long frame = 0; frame < 200; frame++) {
-            double[] right = CompanionOrbit.offset(0, 2, true, false, frame, fx, fz, 1);
-            double[] left = CompanionOrbit.offset(1, 2, true, false, frame, fx, fz, 1);
+            double[] right = CompanionOrbit.offset(0, 2, true, frame, fx, fz, 1);
+            double[] left = CompanionOrbit.offset(1, 2, true, frame, fx, fz, 1);
             assertTrue(right[0] < -.5 && left[0] > .5, "one on each side");
             assertTrue(right[2] < 0 && left[2] < 0, "a little behind");
             assertTrue(Math.hypot(right[0], right[2]) < 4, "close to the owner");
@@ -104,10 +101,10 @@ final class CompanionOrbitTest {
         }
         double walking = 0, standing = 0;
         for (long frame = 0; frame < 200; frame++) {
-            double[] w0 = CompanionOrbit.offset(0, 1, true, false, frame, fx, fz, 1);
-            double[] w1 = CompanionOrbit.offset(0, 1, true, false, frame + 1, fx, fz, 1);
-            double[] s0 = CompanionOrbit.offset(0, 1, true, false, frame, fx, fz, 0);
-            double[] s1 = CompanionOrbit.offset(0, 1, true, false, frame + 1, fx, fz, 0);
+            double[] w0 = CompanionOrbit.offset(0, 1, true, frame, fx, fz, 1);
+            double[] w1 = CompanionOrbit.offset(0, 1, true, frame + 1, fx, fz, 1);
+            double[] s0 = CompanionOrbit.offset(0, 1, true, frame, fx, fz, 0);
+            double[] s1 = CompanionOrbit.offset(0, 1, true, frame + 1, fx, fz, 0);
             walking += Math.abs(w1[0] - w0[0]);
             standing += Math.abs(s1[0] - s0[0]);
         }
