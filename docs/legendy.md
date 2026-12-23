@@ -34,6 +34,17 @@ Sześć zestawów po cztery części: głowa, tors z rękawicami, nogi i buty. K
 - Przycisk „Ukryj” w oknie zbroi chowa ją całą: widać tylko skin i kupione kosmetyki, a bonusy zostają. Ten sam przycisk pokazuje ją z powrotem, a wybór zapisuje się na stałe.
 - Kto wygrał lochy, zanim pojawiły się zbroje, dostaje fragmenty za nie przy pierwszym wejściu.
 
+## Przejścia między mapami (23.12.2026)
+
+- Po każdym piętrze Wieży, każdym bossie Boss Rusha i każdej sali Koszmaru stoją dwa portale: po lewej „Wyjdź”, po prawej „Dalej”. Tablica nad nimi mówi, co wygrałeś i co czeka dalej. Nic nie dzieje się samo.
+- W lochach portal „Wyjdź” stoi z boku, na lewo od portali do następnych pokoi.
+- W portalu „Wyjdź” trzeba postać 1,5 sekundy. W duecie oboje muszą wejść do tego samego portalu (w lochach do następnego pokoju nadal wystarczy jedna osoba).
+- Zdobyte nagrody zostają. Przepada tylko nagroda za ukończenie całości.
+- Ekran ładowania zasłania mapę, aż wszyscy dostaną jej bloki, najdłużej 6 sekund. Walka zaczyna się dopiero potem. Następna arena Wieży i Boss Rusha ładuje się już w trakcie walki.
+- Po ukończeniu 5. lochu na placu raz otwiera się okno „Co dalej w Legendach?”. Później otworzysz je w Próbach Mistrzów, klikając „Warunek prób”.
+
+Kod: `Crossroads` (wybór), `Arrival` (ekran ładowania), `Preload` (ładowanie z wyprzedzeniem), `Endgame` (okno). Obrazek ekranu ładowania tworzy `resourcepack/legendy_loading.py`, więc plugin i paczkę trzeba wgrać razem.
+
 ## Loch 1: mapa pokoi (wersja próbna)
 
 Pierwszy loch ma nowy układ, pozostałe 49 działa po staremu (10 sal po kolei).

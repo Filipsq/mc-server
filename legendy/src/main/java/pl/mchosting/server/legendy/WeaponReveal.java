@@ -29,7 +29,7 @@ final class WeaponReveal {
     private static final float REST = 1.9f;
 
     private final Fray fray;
-    private final Member member;
+    final Member member;
     private final WeaponSpec weapon;
     private final boolean fresh;
     private final Location spot;
