@@ -50,7 +50,7 @@ final class Polish {
         return units >= 2 && units <= 4 && (tens < 12 || tens > 14) ? few : many;
     }
 
-    /** "do końca grudnia" uses this: the month's name after "końca". */
+    /** "do 1 stycznia" uses this: the month's name after a day. */
     static String monthOf(YearMonth month) {
         return MONTHS_OF[month.getMonthValue() - 1];
     }

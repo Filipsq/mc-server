@@ -59,7 +59,7 @@ public final class HubPlugin extends JavaPlugin {
 
         PluginManager plugins = getServer().getPluginManager();
         plugins.registerEvents(new HubProtectionListener(settings), this);
-        plugins.registerEvents(new HubJoinListener(this, profiles, settings, lobby, sidebar, visibility), this);
+        plugins.registerEvents(new HubJoinListener(this, profiles, settings, games, lobby, sidebar, visibility), this);
         plugins.registerEvents(
                 new HubItemListener(this, items, modeMenu, profileMenu, visibility, returns, settings), this);
         plugins.registerEvents(returns, this);
