@@ -1040,13 +1040,13 @@
   pivot: 0.3
   body:
     # unosi się, zatacza ręką koło jak pędzlem i jednym ruchem strąca znak w dół
-    - {t: 3, way: 0.16, up: 0.2, lean: -6, arm: 64, wings: 16}
+    - {t: 3, way: 0.16, up: 0.2, lean: -6, arm: 64}
     - {t: 5, way: 0.24, arm: 104, yaw: 20, roll: 8, up: 0.28}
     - {t: 7, arm: 60, yaw: 6, roll: 3}
     - {t: 9, arm: 110, yaw: -18, roll: -8, up: 0.36, head: 0}
-    - {t: 11, arm: 178, yaw: 0, roll: 0, lean: -16, up: 0.5, head: -14, wings: 44}
-    - {t: 14, arm: 48, lean: 20, up: 0.12, head: 14, wings: -6, arm2: 0, ease: in}
-    - {t: 19, arm: 40, lean: 12, up: 0.16, head: 8, wings: 0}
+    - {t: 11, arm: 178, yaw: 0, roll: 0, lean: -16, up: 0.5, head: -14}
+    - {t: 14, arm: 48, lean: 20, up: 0.12, head: 14, arm2: 0, ease: in}
+    - {t: 19, arm: 40, lean: 12, up: 0.16, head: 8}
     # 3: wykłada karty jedna obok drugiej, a potem odwraca każdą lekkim ruchem dłoni
     - {t: 17, od: 3, yaw: -26, arm2: 84}
     - {t: 19, od: 3, yaw: 0, arm2: 104}
@@ -1057,16 +1057,16 @@
     - {t: 30, od: 3, arm: 66, ease: in}
     - {t: 32, od: 3, yaw: 24, arm: 138, roll: 5, up: 0.3}
     - {t: 34, od: 3, arm: 60, up: 0.16, lean: 14, ease: in}
-    # 5: wzlatuje, rozkłada ręce i skrzydła i patrzy w dół, prosto w lawę
-    - {t: 38, od: 5, yaw: 0, roll: 0, arm: 20, up: 0.3, lean: 6, head: 10, open: 0, wings: 0}
-    - {t: 43, od: 5, up: 1.0, open: 86, wings: 56, head: 34, lean: 14, arm: 0}
-    - {t: 46, od: 5, up: 0.86, open: 104, wings: 30, head: 40, lean: 20, ease: in}
-    - {t: 52, od: 5, up: 0.9, open: 90, wings: 44, head: 34, arms: 0}
+    # 5: wzlatuje, rozkłada ręce i patrzy w dół, prosto w lawę
+    - {t: 38, od: 5, yaw: 0, roll: 0, arm: 20, up: 0.3, lean: 6, head: 10, open: 0}
+    - {t: 43, od: 5, up: 1.0, open: 86, head: 34, lean: 14, arm: 0}
+    - {t: 46, od: 5, up: 0.86, open: 104, head: 40, lean: 20, ease: in}
+    - {t: 52, od: 5, up: 0.9, open: 90, head: 34, arms: 0}
     # 6: unosi kartę obiema rękami i ściąga z niej meteor na ziemię
-    - {t: 55, od: 6, open: 20, arms: 110, wings: 20, head: 0, lean: 0}
-    - {t: 58, od: 6, open: 0, arms: 178, up: 1.1, wings: 60, head: -26, lean: -14}
-    - {t: 63, od: 6, arms: 170, up: 1.2, lean: -18, head: -26, wings: 64}
-    - {t: 66, od: 6, arms: 30, up: 0.2, lean: 34, head: 22, wings: -12, ease: in}
+    - {t: 55, od: 6, open: 20, arms: 110, head: 0, lean: 0}
+    - {t: 58, od: 6, open: 0, arms: 178, up: 1.1, head: -26, lean: -14}
+    - {t: 63, od: 6, arms: 170, up: 1.2, lean: -18, head: -26}
+    - {t: 66, od: 6, arms: 30, up: 0.2, lean: 34, head: 22, ease: in}
     - {t: 70, od: 6, arms: 24, lean: 26, up: 0.2, head: 16}
   shots:
     - {t: 60, end: 66, od: 6, from: sky, pos: [-1.4, 7.4, 1.9], aim: [0, 0.6, 0], ease: linear}
