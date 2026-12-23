@@ -78,12 +78,13 @@ final class TutorialTest {
     }
 
     @Test
-    void nobodyLosesTheTutorialAndItsBossIsWeaker() {
+    void nobodyLosesTheTutorialAndItsBossHasOneForm() {
         Battle lesson = new Battle(0, 1), full = new Battle(0, 1);
         lesson.teach();
         lesson.wave = full.wave = Battle.FINAL;
-        assertEquals(full.maxEnemy() / 2, lesson.maxEnemy());
         lesson.enemy = 1;
+        full.enemy = 1;
+        assertTrue(full.atThreshold());
         assertFalse(lesson.atThreshold(), "no second form");
         lesson.hurt(30);
         full.hurt(30);

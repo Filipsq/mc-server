@@ -273,7 +273,7 @@ def build(g):
         "textures": {"layer0": "mchosting:item/legendy/samouczek/strzalka", "particle": "#layer0"},
         "elements": [{"from": [0, 0, 8], "to": [16, 16, 8],
                       "faces": {"south": {"texture": "#layer0", "uv": [0, 0, 16, 16]}}}],
-        "display": {"gui": {"translation": [0, 15, 60], "scale": [1.5, 1.5, 1]}},
+        "display": {"gui": {"translation": [0, 15, 0], "scale": [1.5, 1.5, 1]}},
     }, "models", *path, "strzalka.json")
     g.write_json({"model": {"type": "minecraft:model", "model": "mchosting:item/legendy/samouczek/strzalka"},
                   "oversized_in_gui": True}, "items", "legendy", "samouczek", "strzalka.json")

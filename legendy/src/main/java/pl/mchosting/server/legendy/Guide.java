@@ -30,7 +30,7 @@ final class Guide {
     /** Distance between two arrows on the ground, how many there are at most, and how high over it they lie. */
     static final double SPACING = 1.7;
 
-    static final int MOST = 14;
+    static final int MOST = 18;
     private static final double LIFT = .1;
 
     /** Every sixth arrow is lit, and the light runs towards the goal. */
@@ -86,15 +86,18 @@ final class Guide {
         return new Mark(key, at);
     }
 
-    /** Lays these arrows on the ground, moves those that are there already and takes the others away. */
-    void lay(List<Mark> marks) {
+    /**
+     * Lays these arrows on the ground, moves those that are there already and takes the others away.
+     *
+     * @return whether all of them lie there; a part of the world that is not loaded yet has none
+     */
+    boolean lay(List<Mark> marks) {
         Set<Integer> wanted = new HashSet<>();
         for (Mark mark : marks) {
+            if (!mark.at.isChunkLoaded()) continue;
             wanted.add(mark.key);
             Tile tile = tiles.computeIfAbsent(mark.key, key -> new Tile());
             if (tile.display == null || !tile.display.isValid()) {
-                // The world lets go of what is far from every player; it comes back with the player.
-                if (!mark.at.isChunkLoaded()) continue;
                 tile.display = tile(mark.at);
                 tile.light = -1;
             } else if (tile.at.distanceSquared(mark.at) > .0004 || Math.abs(tile.at.getYaw() - mark.at.getYaw()) > 1)
@@ -103,9 +106,10 @@ final class Guide {
         }
         tiles.entrySet().removeIf(entry -> {
             if (wanted.contains(entry.getKey())) return false;
-            if (entry.getValue().display != null) entry.getValue().display.remove();
+            entry.getValue().display.remove();
             return true;
         });
+        return wanted.size() == marks.size();
     }
 
     private TextDisplay tile(Location at) {
@@ -124,9 +128,9 @@ final class Guide {
         });
     }
 
-    /** On its back; {@code size} 1 is a little less than a block. */
+    /** On its back; {@code size} 1 is a little more than a block. */
     private Transformation flat(float size) {
-        float scale = size * (pack ? 1.15f : 5);
+        float scale = size * (pack ? 1.7f : 7);
         return new Transformation(
                 new Vector3f(),
                 new Quaternionf().rotateX((float) -Math.PI / 2),
@@ -140,7 +144,8 @@ final class Guide {
         for (int i = 0; same && i < places.size(); i++)
             same = places.get(i).getWorld() == targets.get(i).getWorld()
                     && places.get(i).distanceSquared(targets.get(i)) < .01;
-        if (same && pointers.stream().allMatch(Entity::isValid)) return;
+        // A place in a part of the world that is not loaded yet gets its arrow later.
+        if (same && pointers.size() == places.size() && pointers.stream().allMatch(Entity::isValid)) return;
         pointers.forEach(Entity::remove);
         pointers.clear();
         targets = places;
@@ -160,11 +165,13 @@ final class Guide {
         });
     }
 
-    /** One frame: the light runs along the way and the arrows over the goal turn, rising and falling. */
-    void step(int frame) {
+    /**
+     * One frame: the light runs along the way and the arrows over the goal turn, rising and falling. From far away they
+     * are larger, so that {@code eye} sees them from the other end of the plaza too.
+     */
+    void step(int frame, Location eye) {
         for (var entry : tiles.entrySet()) {
             Tile tile = entry.getValue();
-            if (tile.display == null) continue;
             int wave = Math.floorMod(entry.getKey() + frame, WAVE), light = wave == 0 ? 2 : wave == 5 ? 1 : 0;
             if (light == tile.light) continue;
             tile.light = light;
@@ -176,11 +183,19 @@ final class Guide {
         for (ItemDisplay pointer : pointers) {
             pointer.setInterpolationDelay(0);
             pointer.setInterpolationDuration(FRAME);
+            Location at = pointer.getLocation();
+            float size = at.getWorld() == eye.getWorld() ? size(at.distance(eye)) : 1;
             Matrix4f shape = new Matrix4f()
-                    .translate(0, .2f * (float) Math.sin(frame * .75), 0)
-                    .rotateY(frame * .32f);
+                    .translate(0, .7f * (size - 1) + .2f * size * (float) Math.sin(frame * .75), 0)
+                    .rotateY(frame * .32f)
+                    .scale(size);
             pointer.setTransformationMatrix(pack ? shape.scale(1.5f) : shape.rotateZ((float) Math.toRadians(-135)));
         }
+    }
+
+    /** How large an arrow over a goal is, seen from this far away. */
+    static float size(double distance) {
+        return (float) Math.clamp(distance / 11, 1, 5);
     }
 
     void hide() {

@@ -275,7 +275,7 @@ final class Tutorial {
         cue = cue();
         bar();
         lead();
-        guide.step(room.frame);
+        guide.step(room.frame, member.player.getEyeLocation());
         if (pointing() && room.frame % 2 == 0)
             member.player.sendActionBar(
                     pack
@@ -294,7 +294,11 @@ final class Tutorial {
                 int hero = hero(member);
                 // Without the companion of the tutorial (it cannot be lost, but who knows) any second one will do.
                 boolean known = hero >= 0 && member.roster.owns(hero);
-                if (known ? member.roster.team.contains(hero) : member.roster.team.size() > 1) done();
+                if (known ? member.roster.team.contains(hero) : member.roster.team.size() > 1) {
+                    done();
+                    // On to the dummy: the window would only be in the way.
+                    member.player.closeInventory();
+                }
             }
             case FIGHT -> {
                 if (dodged) done();
@@ -430,7 +434,7 @@ final class Tutorial {
                 goal.setY(65);
                 marks.addAll(Guide.straight(i, here, goal));
             }
-            guide.lay(marks);
+            if (!guide.lay(marks)) laidTo = null;
             return;
         }
         Goal goal = switch (cue) {
@@ -451,7 +455,8 @@ final class Tutorial {
             return;
         }
         Location at = local();
-        guide.lay(Guide.marks(all.get(goal).from(at.getX(), at.getZ(), Guide.SPACING, Guide.MOST), room.center()));
+        List<Trail.Step> steps = all.get(goal).from(at.getX(), at.getZ(), Guide.SPACING, Guide.MOST);
+        if (!guide.lay(Guide.marks(steps, room.center()))) laidTo = null;
     }
 
     /** Whether the arrows already lie where they should; otherwise they are about to be laid from {@code here}. */

@@ -93,10 +93,7 @@ final class Battle {
     final int difficulty;
 
     int maxEnemy() {
-        return (int) ((boss() ? lesson ? 120L : 240L : mini() ? 85 + wave * 10 : 28 + wave * 7)
-                * factor
-                * difficulty
-                / 1000);
+        return (int) ((boss() ? 240L : mini() ? 85 + wave * 10 : 28 + wave * 7) * factor * difficulty / 1000);
     }
 
     /** Replaces the "room out of ten" part of names in dungeons that are not ten rooms in a row. */
