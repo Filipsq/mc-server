@@ -185,8 +185,7 @@ final class Hatchery {
         }
         if (gaze.label != null) {
             String text = String.join(
-                    "<newline>",
-                    HatcheryInfo.lines(HatcheryInfo.of(gaze.egg, m.roster.gems, m.roster.unlocked), HatcheryInfo.HINT));
+                    "<newline>", HatcheryInfo.lines(HatcheryInfo.of(gaze.egg, m.roster, m.satchel), HatcheryInfo.HINT));
             if (!text.equals(gaze.text)) {
                 gaze.text = text;
                 gaze.label.text(text(text));

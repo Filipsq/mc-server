@@ -285,6 +285,8 @@ final class ArmorScreen extends MenuScreen {
         List<String> total = ArmorItems.lines(member.wardrobe);
         var item = item(Material.ARMOR_STAND).name(GOLD + "Twoja zbroja");
         for (String line : total) item.line(SUCCESS + line);
+        if (member.satchel.armor() > 0)
+            item.line("W tym +" + ArmorStat.percent(member.satchel.armor()) + " z Talizmanu zbroi.");
         if (member.wardrobe.hidden()) item.line(ArmorItems.UNSEEN);
         List<String> looks = new ArrayList<>();
         for (ArmorPart part : ArmorPart.values()) {

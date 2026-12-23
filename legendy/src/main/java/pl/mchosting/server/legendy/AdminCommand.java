@@ -24,7 +24,7 @@ import pl.mchosting.server.legendy.combat.WeaponSpec;
 final class AdminCommand {
     static final String PERMISSION = "mchosting.legendy.admin";
     private static final String AMOUNT = "ilosc";
-    private static final String ALL = "wszystko";
+    private static final String ALL = "wszystko", NOTHING = "zero";
 
     private final Map<UUID, Expedition> rooms;
     private final Map<UUID, Member> members;
@@ -70,6 +70,14 @@ final class AdminCommand {
                                     return builder.buildFuture();
                                 })
                                 .executes(this::armor)))
+                .then(Commands.literal("alchemik")
+                        .then(Commands.argument("towar", StringArgumentType.word())
+                                .suggests((c, builder) -> {
+                                    builder.suggest(NOTHING);
+                                    for (Ware ware : Ware.values()) builder.suggest(ware.id);
+                                    return builder.buildFuture();
+                                })
+                                .executes(this::ware)))
                 .then(Commands.literal("poziom")
                         .then(Commands.argument("poziom", IntegerArgumentType.integer(1, WeaponSpec.MAX_LEVEL))
                                 .executes(this::level)))
@@ -119,6 +127,9 @@ final class AdminCommand {
         p.sendMessage(text("<yellow>/legendyadmin bronie <gray>• wszystkie 20 broni"));
         p.sendMessage(
                 text("<yellow>/legendyadmin zbroja <zestaw|wszystko> <gray>• daje i zakłada zestaw albo daje każdy"));
+        p.sendMessage(
+                text(
+                        "<yellow>/legendyadmin alchemik <towar|zero> <gray>• daje towar Alchemika za darmo albo zabiera wszystkie"));
         p.sendMessage(text("<yellow>/legendyadmin poziom <1–20> <gray>• poziom broni w ręce"));
         p.sendMessage(text("<yellow>/legendyadmin wszystko <gray>• wszystko naraz"));
         p.sendMessage(text("<gold>Arena testowa: <yellow>/legendyadmin arena [loch] <gray>• wejście (z placu Legend)"));
@@ -236,6 +247,30 @@ final class AdminCommand {
         store(m);
         m.tell("<gold>" + (set == null ? "Wszystkie zbroje" : set.title) + " • nowe części: " + fresh
                 + " <gray>• zmienisz je w oknie zbroi");
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private int ware(CommandContext<CommandSourceStack> c) {
+        Member m = editable(player(c));
+        if (m == null) return 0;
+        String name = StringArgumentType.getString(c, "towar").toLowerCase(java.util.Locale.ROOT);
+        Ware ware = Ware.byId(name);
+        if (ware == null && !name.equals(NOTHING)) {
+            m.tell("<red>Alchemik tego nie sprzedaje. Wybierz z podpowiedzi (Tab).");
+            return 0;
+        }
+        if (ware == null) m.satchel.empty();
+        else if (Alchemy.talisman(ware) && m.satchel.level(ware) == Ware.STEPS) {
+            m.tell("<yellow>" + ware.title + " ma już najwyższy poziom.");
+            return 0;
+        } else m.satchel.give(ware);
+        m.wardrobe.improve(m.satchel.armor());
+        m.armorChanged();
+        store(m);
+        m.tell(
+                ware == null
+                        ? "<gold>Alchemik • wszystko zabrane, ceny od początku"
+                        : "<gold>" + ware.title + " • " + Alchemy.works(m, ware));
         return Command.SINGLE_SUCCESS;
     }
 

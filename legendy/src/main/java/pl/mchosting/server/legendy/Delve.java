@@ -313,9 +313,9 @@ final class Delve {
         if (site == Site.ELITE && !ambush) {
             int bonus = Roster.prize(level, false);
             for (Member m : room.party) {
-                m.roster.gems += bonus;
+                int got = m.earn(bonus);
                 m.save();
-                m.tell("<red>Sala elity • +" + bonus + " ◆ premii");
+                m.tell("<red>Sala elity • +" + got + " ◆ premii");
             }
         }
         ambush = false;
@@ -437,9 +437,9 @@ final class Delve {
 
     private void reward(String reason, int gems) {
         for (Member m : room.party) {
-            m.roster.gems += gems;
+            int got = m.earn(gems);
             m.save();
-            m.tell("<gold>" + reason + " • +" + gems + " ◆");
+            m.tell("<gold>" + reason + " • +" + got + " ◆");
         }
     }
 
@@ -541,9 +541,9 @@ final class Delve {
             }
             int reward = 2 * Roster.prize(level, false);
             for (Member m : room.party) {
-                m.roster.gems += reward;
+                int got = m.earn(reward);
                 m.save();
-                m.tell("<gold>Skarbiec • +" + reward + " ◆");
+                m.tell("<gold>Skarbiec • +" + got + " ◆");
             }
             room.world.playSound(box, Sound.BLOCK_CHEST_OPEN, 1, 1);
             room.world.spawnParticle(Particle.TOTEM_OF_UNDYING, box, 40, .5, .6, .5, .2);

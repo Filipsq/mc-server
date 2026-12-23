@@ -84,10 +84,13 @@ final class HatcheryTest {
             }
             // The numbers match what Atlas.pick does with every possible roll.
             int[] hits = new int[5];
-            for (int roll = 0; roll < 100000; roll += 7) hits[Atlas.pick(egg, roll, false)]++;
+            for (int roll = 0; roll < Atlas.ROLLS; roll += 700) hits[Atlas.pick(egg, roll, 0)]++;
             for (int i = 0; i < 5; i++)
-                assertEquals(HatcheryInfo.chance(egg, i, 0, 4), hits[i] * 700.0 / 100000, .02, "egg " + egg + " #" + i);
-            assertEquals(4, Atlas.pick(egg, 0, true));
+                assertEquals(
+                        HatcheryInfo.chance(egg, i, 0, 4),
+                        hits[i] * 70000.0 / Atlas.ROLLS,
+                        .02,
+                        "egg " + egg + " #" + i);
             assertEquals(100, HatcheryInfo.chance(egg, 4, 29, 4));
             assertEquals(100, HatcheryInfo.chance(egg, 1, 29, 1));
         }

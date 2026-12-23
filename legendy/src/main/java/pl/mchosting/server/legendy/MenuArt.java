@@ -23,6 +23,10 @@ final class MenuArt {
     static final int HATCH_TRAVEL = 30, HATCH_RESULT = 31;
     /** The rainbow egg of the ultimate companions (legendy_gui_rainbow.py). */
     static final int RAINBOW = 32;
+    /** The alchemist and the cards of his wares, {@code WARE + ware.ordinal()} (legendy_gui_alchemist.py). */
+    static final int ALCHEMIST = 33, WARE = 34;
+    /** Playing in two (legendy_gui_duo.py): the lists, the switches, the two players, how it works. */
+    static final int DUO_LIST = 43, DUO_SETTINGS = 44, DUO_PAIR = 45, DUO_HELP = 46;
 
     /** Width of the window in GUI pixels; header counters are right-aligned at {@code RIGHT}. */
     static final int RIGHT = 176 - 11;
@@ -33,6 +37,8 @@ final class MenuArt {
     // Small digit lines (SMALL_LINES). SMALL_ROW + r: the lower half of row r (1..4).
     static final int SMALL_GUARANTEE = 1, SMALL_SHELF_TOP = 2, SMALL_SHELF_BOTTOM = 3, SMALL_ROW = 3;
     static final int SMALL_PRICE_TOP = 8, SMALL_PRICE_BOTTOM = 9, SMALL_ROW5 = 10;
+    /** The upper of the two prices of a talisman. */
+    static final int SMALL_STEP = 11;
 
     static final String CHARSET = "0123456789/%.:+-x◆s";
     private static final int DIGITS = 0xE300, SMALL = 0xE100, STRIDE = 0x13;
@@ -66,6 +72,51 @@ final class MenuArt {
     static final char CLOVER_ASK = '\uE0F0', CLOVER_ON = '\uE0F1', RAINBOW_OPEN = '\uE0F2', RAINBOW_CLOSED = '\uE0F3';
     static final char RAINBOW_PIP = '\uE0F4';
     static final int CLOVER_WIDTH = 52, RAINBOW_WIDTH = 70, RAINBOW_PIP_WIDTH = 4;
+    // Alchemist (legendy_gui_alchemist.py: PIECES). In the shop: the coin after a price and the plate under a number,
+    // each for the potions and, one character further, for the talismans; what stands in place of a price.
+    static final char SHOP_COIN = '\uE1E8', EGGS_COIN = '\uE1EA', SHOP_BADGE = '\uE1EB';
+    static final char POTION_SOLD = '\uE1ED', TALISMAN_MAX = '\uE1EE', EGGS_SOLD = '\uE1EF';
+    static final int SHOP_COIN_WIDTH = 7, EGGS_COIN_WIDTH = 9, SHOP_BADGE_WIDTH = 13;
+    static final int PRICE_WIDTH = 36, EGGS_SOLD_WIDTH = 32;
+    // On a card: a price that is paid and the next one; every button when it can be paid and, one character further,
+    // waiting for the second click; what covers the buttons when nothing is left to buy; the plate under a number.
+    static final char STEP_DONE = '\uE1F0', STEP_NEXT = '\uE1F1';
+    static final char BUY_COIN = '\uE1F2', BUY_GEM = '\uE1F4', BUY_WIDE = '\uE1F6';
+    static final char CARD_MAX = '\uE1F8', CARD_SOLD = '\uE1F9', CARD_BADGE = '\uE1FA';
+    static final int STEP_WIDTH = 32, BUY_COIN_WIDTH = 72, BUY_GEM_WIDTH = 54, BUY_WIDE_WIDTH = 126;
+    static final int CARD_BADGE_WIDTH = 18;
+    // Playing in two. In rows 1..4: the button for a state of somebody (DuoState), the small signs before it (a new
+    // friend, "no", a friend) and in rows 1..3 the switches. Then the tabs (DuoScreen.Tab), idle and active, the circle
+    // of the number of invitations and the two states of the button "friend" of the pair window.
+    private static final char DUO = '\uE220';
+    static final char DUO_BADGE = DUO + 56, DUO_BEFRIEND = DUO + 57, DUO_BEFRIENDED = DUO + 58;
+    static final int DUO_BUTTON_X = 116, DUO_SMALL_X = 98, DUO_SWITCH_X = 134;
+    static final int DUO_SMALL_WIDTH = 16, DUO_SWITCH_WIDTH = 34, DUO_BADGE_WIDTH = 8;
+
+    static char duoButton(DuoState state, int row) {
+        return (char) (DUO + 4 * state.ordinal() + row - 1);
+    }
+
+    static char duoAdd(int row) {
+        return (char) (DUO + 28 + row - 1);
+    }
+
+    static char duoRefuse(int row) {
+        return (char) (DUO + 32 + row - 1);
+    }
+
+    static char duoFriend(int row) {
+        return (char) (DUO + 36 + row - 1);
+    }
+
+    static char duoSwitch(boolean on, int row) {
+        return (char) (DUO + (on ? 43 : 40) + row - 1);
+    }
+
+    static char duoTab(int tab, boolean active) {
+        return (char) (DUO + 46 + 2 * tab + (active ? 1 : 0));
+    }
+
     /** The green tick of row r is TICK + r (area "team"). */
     private static final char TICK = '\uE600';
 

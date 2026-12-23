@@ -1,0 +1,12 @@
+# Ceny u Alchemika w Koloseum. Każda lista ma pięć cen, od najtańszej.
+#
+# mikstury: ile mcoinów kosztuje pierwsza, druga, ... piąta sztuka tej samej mikstury jednego dnia. O północy (czas
+#   polski) liczenie zaczyna się od nowa. Tak samo "10 jajek".
+# talizmany: cena poziomu 1, 2, ... 5. Każdy poziom można kupić za mcoiny albo za kryształy z lochów.
+#
+# Okna mieszczą najwyżej 9999 mcoinów i 99999 kryształów.
+mikstury: [20, 60, 180, 540, 1600]
+jajka: [20, 60, 180, 540, 1600]
+talizmany:
+  mcoiny: [100, 300, 900, 2000, 4000]
+  krysztaly: [3000, 12000, 35000, 65000, 99000]

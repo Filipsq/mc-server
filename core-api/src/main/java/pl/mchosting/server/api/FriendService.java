@@ -14,6 +14,15 @@ public interface FriendService {
 
     boolean areFriends(UUID first, UUID second);
 
+    /** The last known nick of a player, online or not. */
+    String name(UUID playerId);
+
+    /** Where a player is, as the friends menu says it: "Lobby", "W kolejce: Spleef", "Offline, był(a) 5 min temu". */
+    String describe(UUID playerId);
+
+    /** Sends a friend request between two online players; both are told on the chat what came of it. */
+    void request(UUID from, UUID to);
+
     /** Opens the friends menu for an online player. */
     void openMenu(UUID playerId);
 

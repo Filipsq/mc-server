@@ -30,6 +30,13 @@ public final class ArmorBonus {
         return new ArmorBonus(sum);
     }
 
+    /** The same bonus made better by a share: .1 gives a tenth more of everything. */
+    ArmorBonus better(double share) {
+        double[] more = values.clone();
+        for (int i = 0; i < more.length; i++) more[i] *= 1 + share;
+        return new ArmorBonus(more);
+    }
+
     public double get(ArmorStat stat) {
         return values[stat.ordinal()];
     }
