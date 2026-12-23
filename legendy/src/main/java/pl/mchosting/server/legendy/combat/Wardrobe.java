@@ -13,6 +13,8 @@ public final class Wardrobe {
     public static final int FRAGMENTS = 4;
 
     private static final int PARTS = ArmorPart.values().length;
+    /** Stands among the sets of a save when the armour is hidden. */
+    private static final String HIDDEN = "ukryta";
 
     /**
      * What a won dungeon gave.
@@ -31,6 +33,7 @@ public final class Wardrobe {
     private final Map<ArmorSet, Set<ArmorPart>> owned = new EnumMap<>(ArmorSet.class);
     private final Map<ArmorPart, ArmorSet> worn = new EnumMap<>(ArmorPart.class);
     private final int[] fragments = new int[ArmorSet.values().length];
+    private boolean hidden;
 
     public Wardrobe() {
         for (ArmorSet set : ArmorSet.values()) owned.put(set, EnumSet.noneOf(ArmorPart.class));
@@ -52,6 +55,20 @@ public final class Wardrobe {
     /** How many parts of a set are worn. */
     public int worn(ArmorSet set) {
         return (int) worn.values().stream().filter(other -> other == set).count();
+    }
+
+    /** Whether the player wants to be seen without armour, for example in bought cosmetics. It counts all the same. */
+    public boolean hidden() {
+        return hidden;
+    }
+
+    public void hide(boolean hide) {
+        hidden = hide;
+    }
+
+    /** The set whose part everybody sees in this place, or null. */
+    public ArmorSet seen(ArmorPart part) {
+        return hidden ? null : worn(part);
     }
 
     public int fragments(ArmorSet set) {
@@ -140,6 +157,7 @@ public final class Wardrobe {
             for (ArmorPart part : owned.get(set)) parts |= 1 << part.ordinal();
             if (parts != 0 || fragments(set) != 0) s.add(set.id() + ":" + parts + ":" + fragments(set));
         }
+        if (hidden) s.add(HIDDEN);
         return s.toString();
     }
 
@@ -151,6 +169,7 @@ public final class Wardrobe {
             String[] fields = data.split(";", -1);
             if (!fields[0].equals("1")) return wardrobe;
             for (String field : Arrays.copyOfRange(fields, 2, fields.length)) {
+                if (field.equals(HIDDEN)) wardrobe.hidden = true;
                 String[] values = field.split(":", -1);
                 ArmorSet set = ArmorSet.byId(values[0]);
                 if (set == null) continue;

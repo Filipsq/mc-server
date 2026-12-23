@@ -388,7 +388,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         if (m.roster.unlocked == 0) m.tell("<gold>Pierwszy krok • otwórz Mapę lochów i wybierz Bramę Zielonej Doliny.");
         if (m.armorNews)
             m.tell("<gold>Nowość • zbroje zamiast Siły i Skupienia! <gray>Za wygrane wcześniej lochy masz już pierwsze"
-                    + " części. Otwórz ekwipunek i kliknij napierśnik.");
+                    + " części. Otwórz ekwipunek i kliknij napierśnik. Tam też możesz zbroję ukryć.");
         p.getInventory().clear();
         room.party.add(m);
         room.refresh();

@@ -23,12 +23,12 @@ import pl.mchosting.server.legendy.combat.Wardrobe;
  * click puts a part on, takes it off or forges it out of fragments.
  */
 final class ArmorScreen extends MenuScreen {
-    static final int HELP = 47;
-    static final int[] ANVIL = {49, 50, 51};
+    static final int HELP = 52;
+    static final int[] HIDE = {46, 47, 48}, ANVIL = {49, 50, 51};
     /** The dummy stands over these slots; its item is in the middle one. */
     static final int[] DUMMY = rect(6, 35);
 
-    static final int DUMMY_CENTRE = 16;
+    static final int DUMMY_CENTRE = 16, DUMMY_MIDDLE = 142;
     static final int[] TOTAL = {42, 43, 44};
     /** The box under the dummy: where its two lines of bonuses start and end. */
     static final int SUM_LEFT = 118, SUM_RIGHT = 167, SUM_LINES = 2;
@@ -78,6 +78,12 @@ final class ArmorScreen extends MenuScreen {
                             sum.x + MenuArt.STAT_WIDTH + 1,
                             Align.LEFT,
                             "#F1F5FF");
+        if (wardrobe.hidden())
+            title.overlay(MenuArt.ARMOR_SHOW, MenuArt.BUTTON_WIDTH, 26)
+                    .overlay(
+                            MenuArt.ARMOR_HIDDEN,
+                            MenuArt.ARMOR_HIDDEN_WIDTH,
+                            DUMMY_MIDDLE - MenuArt.ARMOR_HIDDEN_WIDTH / 2);
         return title.build(player, "<dark_gray>Zbroja");
     }
 
@@ -139,6 +145,23 @@ final class ArmorScreen extends MenuScreen {
                         .model(player, "menu", "help")
                         .build(),
                 (Runnable) null);
+        boolean hidden = member.wardrobe.hidden();
+        area(
+                HIDE,
+                item(hidden ? Material.ENDER_EYE : Material.ENDER_PEARL)
+                        .name(GOLD + (hidden ? "Pokaż zbroję" : "Ukryj zbroję"))
+                        .line(
+                                hidden
+                                        ? "Teraz nikt nie widzi Twojej zbroi."
+                                        : "Widać wtedy tylko Twój skin i kupione dodatki.")
+                        .line(SUCCESS + "Bonusy zbroi działają cały czas.")
+                        .action("LPM", hidden ? "pokaż zbroję" : "ukryj zbroję")
+                        .hidden(player)
+                        .build(),
+                () -> {
+                    member.wardrobe.hide(!hidden);
+                    changed(Sound.ITEM_ARMOR_EQUIP_ELYTRA, hidden ? 1.2f : .8f);
+                });
         area(
                 ANVIL,
                 item(Material.ANVIL)
@@ -220,6 +243,7 @@ final class ArmorScreen extends MenuScreen {
         List<String> total = ArmorItems.lines(member.wardrobe);
         var item = item(Material.ARMOR_STAND).name(GOLD + "Twoja zbroja");
         for (String line : total) item.line(SUCCESS + line);
+        if (member.wardrobe.hidden()) item.line(ArmorItems.UNSEEN);
         List<String> looks = new ArrayList<>();
         for (ArmorPart part : ArmorPart.values()) {
             ArmorSet set = member.wardrobe.worn(part);

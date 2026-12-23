@@ -14,6 +14,9 @@ import pl.mchosting.server.legendy.combat.Wardrobe;
 
 /** The words and pictures of armour that its window, the inventory and the chat share. */
 final class ArmorItems {
+    /** What stands under the bonuses while the armour is hidden. */
+    static final String UNSEEN = "Jest ukryta: nikt jej nie widzi, a bonusy działają.";
+
     private ArmorItems() {}
 
     /** The colour of a set as a MiniMessage tag. */
@@ -59,7 +62,8 @@ final class ArmorItems {
         ArmorSet chest = wardrobe.worn(ArmorPart.CHEST);
         var button = item(Material.PAPER).name(GOLD + "Zbroja");
         for (String line : lines(wardrobe)) button.line(chest == null ? line : SUCCESS + line);
-        button.action("Kliknij w Koloseum", "zmień albo wykuj zbroję");
+        if (wardrobe.hidden()) button.line(UNSEEN);
+        button.action("Kliknij w Koloseum", "zmień, wykuj albo ukryj zbroję");
         return button.model(
                         player.hasResourcePack()
                                 ? icon(chest == null ? ArmorSet.GOBLIN : chest, ArmorPart.CHEST, chest == null)

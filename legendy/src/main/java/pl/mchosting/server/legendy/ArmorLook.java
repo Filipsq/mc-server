@@ -92,11 +92,11 @@ final class ArmorLook {
      */
     void tick(Outfits outfits, boolean lobby) {
         now++;
-        List<ArmorSet> worn = new ArrayList<>();
-        for (ArmorPart part : ArmorPart.values()) worn.add(m.wardrobe.worn(part));
-        boolean changed = !worn.equals(drawn);
+        List<ArmorSet> seen = new ArrayList<>();
+        for (ArmorPart part : ArmorPart.values()) seen.add(m.wardrobe.seen(part));
+        boolean changed = !seen.equals(drawn);
         if (changed) {
-            drawn = worn;
+            drawn = seen;
             dress(outfits);
         }
         move(outfits);
@@ -130,7 +130,7 @@ final class ArmorLook {
         whole = null;
         Map<Outfit.Place, Outfit.Piece> pieces = new EnumMap<>(Outfit.Place.class);
         for (ArmorPart part : ArmorPart.values()) {
-            ArmorSet set = wardrobe.worn(part);
+            ArmorSet set = wardrobe.seen(part);
             if (set == null) continue;
             if (wardrobe.worn(set) == ArmorPart.values().length) whole = set;
             boolean head = part == ArmorPart.HEAD;
@@ -144,7 +144,7 @@ final class ArmorLook {
                             ArmorItems.tag(set) + set.name(part),
                             ArmorItems.worn(wardrobe, set)));
         }
-        ArmorSet chest = wardrobe.worn(ArmorPart.CHEST);
+        ArmorSet chest = wardrobe.seen(ArmorPart.CHEST);
         if (chest != null)
             for (Mount mount : mounts.getOrDefault(chest, List.of()))
                 if (!mount.aura() || whole != null)
@@ -214,7 +214,7 @@ final class ArmorLook {
     // ------------------------------------------------------------------ hands
 
     private String wanted(Outfits outfits) {
-        ArmorSet chest = m.wardrobe.worn(ArmorPart.CHEST);
+        ArmorSet chest = m.wardrobe.seen(ArmorPart.CHEST);
         if (chest == null || !m.player.hasResourcePack()) return null;
         return chest.id() + (outfits.gloved(m.player.getUniqueId()) ? SHORT : "");
     }

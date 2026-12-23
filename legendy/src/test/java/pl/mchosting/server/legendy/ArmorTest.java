@@ -57,6 +57,23 @@ final class ArmorTest {
     }
 
     @Test
+    void hiddenArmourIsNotSeenButCountsAndStaysHiddenAfterASave() {
+        Wardrobe wardrobe = new Wardrobe();
+        AdminTools.armor(wardrobe, ArmorSet.VEYRA);
+        wardrobe.hide(true);
+        Wardrobe loaded = Wardrobe.load(wardrobe.save());
+        assertTrue(loaded.hidden());
+        for (ArmorPart part : ArmorPart.values()) {
+            assertNull(loaded.seen(part));
+            assertEquals(ArmorSet.VEYRA, loaded.worn(part));
+        }
+        assertEquals(.1, loaded.bonus().get(ArmorStat.SPEED), 1e-9);
+        loaded.hide(false);
+        assertFalse(Wardrobe.load(loaded.save()).hidden());
+        assertEquals(ArmorSet.VEYRA, loaded.seen(ArmorPart.HEAD));
+    }
+
+    @Test
     void armourOfThePartyAddsHealthAndHealsAfterARoom() {
         Wardrobe wardrobe = new Wardrobe();
         AdminTools.armor(wardrobe, ArmorSet.ZARODNIK);

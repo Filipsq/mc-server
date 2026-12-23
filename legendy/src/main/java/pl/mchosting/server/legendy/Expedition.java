@@ -971,7 +971,8 @@ final class Expedition {
             m.armorChanged();
             m.tell(ArmorItems.tag(set) + "Nowa zbroja • " + set.title + " <gray>• "
                     + String.join(", ", set.whole().lines()));
-            m.tell("<gray>Masz ją na sobie. Zbroję zmienisz w Kuźni albo klikając ją w ekwipunku.");
+            m.tell("<gray>Masz ją na sobie. Zmienisz ją w Kuźni albo klikając zbroję w ekwipunku. Możesz ją też"
+                    + " ukryć, a bonusy zostaną.");
             return;
         }
         int has = m.wardrobe.fragments(set);

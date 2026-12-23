@@ -50,9 +50,11 @@ final class MenuArt {
     static final char GROWS = '\uE0C4', FORGE_PIP = '\uE0C5';
     static final int GROWS_WIDTH = 8;
     // Armour: the white frame of part p is ARMOR_FRAME + p, n fragments of a set FRAGMENTS + n - 1, and the sign of a
-    // bonus STAT + 9 * line + the number of the stat.
+    // bonus STAT + 9 * line + the number of the stat. While the armour is hidden: the button that shows it again, and a
+    // note over the dummy.
     static final char ARMOR_FRAME = '\uE0C8', FRAGMENTS = '\uE0CC', STAT = '\uE0D0';
-    static final int FRAGMENTS_WIDTH = 14, STAT_WIDTH = 7;
+    static final char ARMOR_SHOW = '\uE0E2', ARMOR_HIDDEN = '\uE0E3';
+    static final int FRAGMENTS_WIDTH = 14, STAT_WIDTH = 7, ARMOR_HIDDEN_WIDTH = 32;
     /** The green tick of row r is TICK + r (area "team"). */
     private static final char TICK = '\uE600';
 
