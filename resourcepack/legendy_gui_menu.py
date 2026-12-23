@@ -673,18 +673,19 @@ def draw_small(image, value, x, line, color="#F1F5FF", align="center"):
 # Windows.
 
 def window_home():
-    import legendy_home
-    return legendy_home.paint(sys.modules[__name__])
-
-
-def icon_help():
-    """Home slot 52. Same size and silhouette as Close, with a bright question mark."""
-    image = Image.new("RGBA", (64, 64))
-    d = ImageDraw.Draw(image)
-    d.rounded_rectangle((4, 4, 59, 59), radius=10, fill="#233e69", outline="#76cfff", width=3)
-    d.line([(21, 24), (21, 20), (26, 15), (38, 15), (43, 20), (43, 28),
-            (32, 35), (32, 39)], fill="#effaff", width=6, joint="curve")
-    d.rounded_rectangle((29, 44, 35, 50), radius=1, fill="#effaff")
+    image = base_window()
+    header(image, "Legendy", "Koloseum • menu główne", emblem=pic_colosseum(), reserve=58)
+    stat_pills(image, [(pic_gem(), None), (pic_gate(), None)])
+    tile(image, 9, 20, "Mapa lochów", pic_scroll(), "#F6C453", "Wybierz loch i wejdź", fill="#18405a", size=6.5)
+    tile(image, 12, 22, "Pomocnicy", pic_hero(), "#20D6C7", size=4.8)
+    tile(image, 14, 24, "Wylęgarnia", pic_egg(), "#2FBF8F", size=4.8)
+    tile(image, 16, 26, "Zbrojownia", pic_anvil(), "#20D6C7", size=4.8)
+    tile(image, 27, 38, "Próby Mistrzów", pic_swords(), "#F6C453", "Wyzwania po 50. lochu", fill="#2a2a4a", size=6.5)
+    tile(image, 30, 40, "Gildia", pic_banner(), "#20D6C7", size=4.8)
+    tile(image, 32, 42, "Statystyki", pic_chart(), "#20D6C7", size=4.8)
+    tile(image, 34, 44, "Duet", pic_duo(), "#5AA9FF", size=4.8)
+    wide_button(image, 45, 46, "Lobby", pic_door(), fill="#3a1e2a", edge="#FF6464")
+    wide_button(image, 48, 50, "Kompas", pic_compass(), fill="#18405a", edge="#F6C453", color="#F6C453")
     return image
 
 
@@ -1236,7 +1237,7 @@ ICONS = {
     "node_locked": lambda: icon_node("locked"),
     "egg_locked": icon_egg_locked,
     "compass": icon_compass,
-    "help": icon_help,
+    "help": lambda: fit_square(pic_book("#3a5aa8")),
     "weapon_unknown": lambda: icon_unknown(),
 }
 
