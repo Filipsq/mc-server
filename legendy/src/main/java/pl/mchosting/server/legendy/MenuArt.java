@@ -52,10 +52,9 @@ final class MenuArt {
     static final char PATH = '\uE0C0', GROWS = '\uE0C4', FORGE_PIP = '\uE0C5';
     static final int GROWS_WIDTH = 8;
     // Rainbow egg: the clover while it waits for the second click and while it works, the button that opens the egg
-    // when
-    // it can be opened and before dungeon 50, one of ten steps to the sure companion.
-    static final char CLOVER_ASK = '\uE0D0', CLOVER_ON = '\uE0D1', RAINBOW_OPEN = '\uE0D2', RAINBOW_CLOSED = '\uE0D3';
-    static final char RAINBOW_PIP = '\uE0D4';
+    // when that can be done and before dungeon 50, and one of ten steps to the sure companion.
+    static final char CLOVER_ASK = '\uE0F0', CLOVER_ON = '\uE0F1', RAINBOW_OPEN = '\uE0F2', RAINBOW_CLOSED = '\uE0F3';
+    static final char RAINBOW_PIP = '\uE0F4';
     static final int CLOVER_WIDTH = 52, RAINBOW_WIDTH = 106, RAINBOW_PIP_WIDTH = 5;
     /** The green tick of row r is TICK + r (area "team"). */
     private static final char TICK = '\uE600';

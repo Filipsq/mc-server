@@ -75,6 +75,8 @@ W jajku jest 5000 kryształów (55%), losowy pomocnik Legendarny (25%), Mityczny
 
 Tęczowa koniczyna podnosi szansę na postać Ultimate z 5% do 7,5% na 3 jajka (o tyle rzadsze są kryształy). Jedna w tygodniu jest za darmo, za cały Boss Rush. Kolejne można kupić w oknie jajka za 30 mcoinów i to jedyna rzecz w Legendach za mcoiny.
 
+Otwieranie trwa około 14 sekund, a Shift je skraca. Nagroda jest zapisana, zanim się zacznie, więc nie ginie, gdy gracz wyjdzie albo zacznie walkę. Drużyna obok gracza i boczny panel pokazują ją dopiero, gdy jajko się otworzy (`Roster.secret`). W lobby otwiera jeden gracz naraz, drugi patrzy.
+
 Dziesięć postaci opisuje `Ultimate.java`, zasady jajka `UltimateEgg.java`, a źródła skorupek `Shells.java`. Mają 2 albo 3 żywioły, wykluwają się na poziomie 30 z ulepszeniem ▲3 i są o około 11% silniejsze od Sekretnych. Wymienić je można tylko na inną postać Ultimate. Modele i szkielety robi `resourcepack/v2/ultimate.py`, okno jajka `resourcepack/legendy_gui_rainbow.py`.
 
 Do sprawdzania: `/legendyadmin skorupki <ilość>` dodaje skorupki, a `/legendyadmin ultimate` sprawia, że następne tęczowe jajko na pewno da postać Ultimate.

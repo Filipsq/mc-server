@@ -193,8 +193,8 @@ def register(menu):
     global M
     M = menu
     menu.WINDOWS[INDEX] = window_rainbow
-    menu.OVERLAY.update({"clover_ask": 0xE0D0, "clover_on": 0xE0D1, "rainbow_open": 0xE0D2, "rainbow_closed": 0xE0D3,
-                         "rainbow_pip": 0xE0D4})
+    menu.OVERLAY.update({"clover_ask": 0xE0F0, "clover_on": 0xE0F1, "rainbow_open": 0xE0F2, "rainbow_closed": 0xE0F3,
+                         "rainbow_pip": 0xE0F4})
     menu.OVERLAYS.update({
         "clover_ask": (overlay_clover("Na pewno?", "#5a4a1d", "#F6C453", "#FFE9B0"), 90),
         "clover_on": (overlay_clover("jeszcze", "#2a6b3a", "#64E99B", "#F1F5FF"), 90),

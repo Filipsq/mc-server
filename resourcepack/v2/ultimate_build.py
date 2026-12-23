@@ -231,8 +231,9 @@ def companion(job):
                    round_(blocks * length, 2), round_(stride, 2))
 
 
-def egg(tall=3.0):
-    """The egg on its pedestal, ``tall`` blocks high with its foot at the display's place, and its picture."""
+def egg(tall=2.99):
+    """The egg on its pedestal, ``tall`` blocks high with its foot at the display's place, and its picture. The game
+    cuts a display scale at 4."""
     form = Sculpt()
     ultimate.egg(form)
     elements, bones, k = form.finish(EGG, SKINS)
@@ -241,6 +242,7 @@ def egg(tall=3.0):
     everything = np.array([c for e in still for c in corners(e)])
     body = np.array([c for n in ("body", "top") for i in bones[n]["elements"] for c in corners(still[i])])
     low, blocks = body[:, 1].min(), tall / np.ptp(body[:, 1])
+    assert 16 * blocks <= 4, blocks
     fixed = {"fixed": {"scale": [round_(16 * blocks, 6)] * 3, "translation": [0, round_((8 - low) * 16 * blocks, 5), 0]}}
     texture = dict.fromkeys(("skin", "particle"), f"{PREFIX}v2/{EGG}")
     scale, mid, _ = portrait(body, everything)

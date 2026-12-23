@@ -44,6 +44,8 @@ final class RainbowStand {
     };
     /** Ticks between two poses of the egg at rest, and while it opens; how long the flash of its burst lasts. */
     private static final int REST = 4, SHOW = 2, FLASH = 10;
+    /** Ticks in which the sparks round the prize climb from its feet over its head. */
+    private static final int HELIX = 46;
     /** The size of a thing that is not there yet: small enough to be nothing, and it still knows its direction. */
     private static final float SPECK = .001f;
     /** A player this close to the altar reads the label; within this reach of the eye the egg can be clicked. */
@@ -336,7 +338,8 @@ final class RainbowStand {
             }
             return;
         }
-        float sway = (float) (.3 * Math.sin((s.t - s.line.reveal()) * .06));
+        // Half turned to its new owner: from the very front a long body hides behind its head.
+        float sway = (float) (.5 + .25 * Math.sin((s.t - s.line.reveal()) * .06));
         Matrix4f base = new Matrix4f().rotateY(s.turn + sway);
         if (s.walk != null) {
             // The model hangs a block over the ground, a flyer a little higher (CompanionOrbit).
@@ -416,18 +419,33 @@ final class RainbowStand {
             }
         }
         if (s.t == s.line.reveal()) reveal(room, s, altar);
-        if (s.t > s.line.reveal() && s.t < s.line.leave() && s.t % 6 == 0) {
-            Color colour = Color.fromRGB(
-                    s.drop.prize() == Prize.ULTIMATE
-                            ? RAINBOW[s.t / 6 % 10]
-                            : LIGHT[s.drop.prize().ordinal()]);
-            room.world.spawnParticle(
-                    Particle.DUST, altar.clone().add(0, 1.3, 0), 5, .8, .8, .8, 0, new Particle.DustOptions(colour, 1));
-            if (s.drop.prize() == Prize.ULTIMATE) ring(room, s.t / 6 % 10, 2);
+        if (s.t > s.line.reveal() && s.t < s.line.leave()) {
+            boolean ultimate = s.drop.prize() == Prize.ULTIMATE;
+            int since = s.t - s.line.reveal();
+            if (since % 2 == 0)
+                helix(room, altar, since, ultimate ? -1 : LIGHT[s.drop.prize().ordinal()]);
+            if (ultimate && since % 6 == 0) ring(room, since / 6 % 10, 2);
         }
         if (s.t == s.line.leave()) {
             if (s.name != null) s.name.remove();
             beam.setItemStack(WeaponItems.shape("pillar", 0x8F7BE8));
+        }
+    }
+
+    /** Two sparks climb round the prize, one opposite the other; they never cover it. {@code rgb} -1: every colour. */
+    private static void helix(Expedition room, Location altar, int since, int rgb) {
+        for (int k = 0; k < 2; k++) {
+            double angle = since * .17 + Math.PI * k, height = .15 + 2.6 * (since % HELIX) / HELIX;
+            Color colour = Color.fromRGB(rgb < 0 ? RAINBOW[(since / 4 + 5 * k) % RAINBOW.length] : rgb);
+            room.world.spawnParticle(
+                    Particle.DUST,
+                    altar.clone().add(1.75 * Math.cos(angle), height, 1.75 * Math.sin(angle)),
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    new Particle.DustOptions(colour, .9f));
         }
     }
 
