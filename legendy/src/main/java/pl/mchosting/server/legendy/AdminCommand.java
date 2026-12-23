@@ -45,6 +45,10 @@ final class AdminCommand {
                 .then(Commands.literal("krysztaly")
                         .then(Commands.argument(AMOUNT, IntegerArgumentType.integer(-1_000_000_000, 1_000_000_000))
                                 .executes(this::gems)))
+                .then(Commands.literal("skorupki")
+                        .then(Commands.argument(AMOUNT, IntegerArgumentType.integer(-1_000_000, 1_000_000))
+                                .executes(this::shells)))
+                .then(Commands.literal("ultimate").executes(this::sureEgg))
                 .then(Commands.literal("punkty")
                         .then(Commands.argument(AMOUNT, IntegerArgumentType.integer(-1_000_000_000, 1_000_000_000))
                                 .executes(this::points)))
@@ -96,6 +100,9 @@ final class AdminCommand {
         p.sendMessage(
                 text("<gold><bold>Legendy • narzędzia testowe</bold> <gray>(działają na placu Legend i na arenie)"));
         p.sendMessage(text("<yellow>/legendyadmin krysztaly <ilość> <gray>• dodaje kryształy ◆ (minus odejmuje)"));
+        p.sendMessage(text("<yellow>/legendyadmin skorupki <ilość> <gray>• dodaje tęczowe skorupki (10 = 1 jajko)"));
+        p.sendMessage(
+                text("<yellow>/legendyadmin ultimate <gray>• następne tęczowe jajko na pewno da postać Ultimate"));
         p.sendMessage(text("<yellow>/legendyadmin punkty <ilość> <gray>• dodaje punkty gildii ⚑"));
         p.sendMessage(text("<yellow>/legendyadmin lochy <1–50> <gray>• odblokowuje lochy do tego numeru"));
         p.sendMessage(text("<yellow>/legendyadmin pomocnicy [kopie] <gray>• wszyscy pomocnicy + kopie do łączenia"));
@@ -138,6 +145,24 @@ final class AdminCommand {
         int total = AdminTools.addGems(m.roster, IntegerArgumentType.getInteger(c, AMOUNT));
         store(m);
         m.tell("<aqua>Kryształy • teraz " + total + " ◆");
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private int shells(CommandContext<CommandSourceStack> c) {
+        Member m = editable(player(c));
+        if (m == null) return 0;
+        int total = AdminTools.addShells(m.roster, IntegerArgumentType.getInteger(c, AMOUNT));
+        store(m);
+        m.tell("<light_purple>Tęczowe skorupki • teraz " + total + " <gray>(jajko otwiera się po lochu 50)");
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private int sureEgg(CommandContext<CommandSourceStack> c) {
+        Member m = editable(player(c));
+        if (m == null) return 0;
+        AdminTools.sureEgg(m.roster);
+        store(m);
+        m.tell("<light_purple>Następne tęczowe jajko na pewno da postać Ultimate <gray>(otwiera się po lochu 50)");
         return Command.SINGLE_SUCCESS;
     }
 
@@ -198,6 +223,7 @@ final class AdminCommand {
         Member m = editable(player(c));
         if (m == null) return 0;
         AdminTools.addGems(m.roster, 1_000_000);
+        AdminTools.addShells(m.roster, 100);
         AdminTools.unlockUpTo(m.roster, AdminTools.DUNGEONS);
         if (Plaza.get(m, "time_49") == 0) Plaza.set(m, "time_49", 2400);
         AdminTools.allCompanions(m.roster, 10);
@@ -209,7 +235,7 @@ final class AdminCommand {
             m.tell("<red>Nie udało się zapisać punktów gildii.");
         }
         store(m);
-        m.tell("<gold>Wszystko • +1 000 000 ◆, +100 000 ⚑, 50 lochów, wszyscy pomocnicy i bronie");
+        m.tell("<gold>Wszystko • +1 000 000 ◆, +100 000 ⚑, +100 skorupek, 50 lochów, wszyscy pomocnicy i bronie");
         return Command.SINGLE_SUCCESS;
     }
 

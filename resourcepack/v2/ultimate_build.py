@@ -245,7 +245,8 @@ def egg(tall=3.0):
     texture = dict.fromkeys(("skin", "particle"), f"{PREFIX}v2/{EGG}")
     scale, mid, _ = portrait(body, everything)
     write(EGG, dict(textures=texture, elements=still, display={**fixed, **gui(scale, mid)}))
-    save("big", EGG, {"parent": PREFIX + EGG, "display": gui(2.2 * scale, mid)},
+    # In its window it stands on the painted altar, like the large eggs of the hatchery on their pedestals.
+    save("big", EGG, {"parent": PREFIX + EGG, "display": gui(2 * scale, mid, (0, 7))},
          {"model": {"type": "minecraft:model", "model": f"{PREFIX}big/{EGG}"}, "oversized_in_gui": True})
     joint = lambda p: ((p[0] - 8) * blocks, (p[1] - low) * blocks, (p[2] - 8) * blocks)
     (TABLES / "jajko.txt").write_text(ABOUT + "rig 0 0 walk 1 0 0\n" + skeleton(EGG, texture, elements, bones, joint, k * blocks, fixed),

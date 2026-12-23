@@ -270,7 +270,7 @@ final class Expedition {
             for (int i = 0; i < bones.length; i++) place(legs[i], new org.joml.Matrix4f(base).mul(bones[i]), ticks);
         }
 
-        private static void place(ItemDisplay display, org.joml.Matrix4f at, int ticks) {
+        static void place(ItemDisplay display, org.joml.Matrix4f at, int ticks) {
             display.setInterpolationDelay(0);
             display.setInterpolationDuration(ticks);
             display.setTransformation(new org.bukkit.util.Transformation(
@@ -281,7 +281,7 @@ final class Expedition {
         }
     }
 
-    /** Every tick: companions with a full skeleton go on moving; the others change their pose once a frame. */
+    /** Every tick: companions with a full skeleton and the rainbow egg go on moving; the rest changes once a frame. */
     void animate() {
         walks.forEach((model, walk) -> {
             if (!walk.whole() || attacks.containsKey(model)) return;
@@ -289,6 +289,7 @@ final class Expedition {
             int every = walk.motion > 0 ? 2 : 4;
             if (walk.age % every == 0) walk.show(model, every + 1);
         });
+        if (battle == null) plaza.hatchery.rainbow.animate(this);
     }
 
     private final java.util.Map<ItemDisplay, Walk> walks = new java.util.HashMap<>();
@@ -503,7 +504,7 @@ final class Expedition {
         spawnHeroes();
     }
 
-    private static ItemStack part(String model) {
+    static ItemStack part(String model) {
         ItemStack item = new ItemStack(org.bukkit.Material.AMETHYST_SHARD);
         item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", model)));
         return item;

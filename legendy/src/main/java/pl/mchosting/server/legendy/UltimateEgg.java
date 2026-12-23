@@ -58,10 +58,9 @@ final class UltimateEgg {
     /** Opens an egg for its shells, or returns null when there are too few. */
     static Drop open(Roster r, RandomGenerator dice) {
         if (r.shells < SHELLS) return null;
+        boolean sure = sure(r), lucky = lucky(r);
         r.shells -= SHELLS;
-        boolean sure = ++r.rainbow >= PITY;
-        // A clover is not spent on an egg that is sure anyway.
-        boolean lucky = !sure && r.clover > 0;
+        r.rainbow++;
         if (lucky) r.clover--;
         Prize prize = sure ? Prize.ULTIMATE : pick(dice.nextInt(100_000), lucky);
         if (prize == Prize.ULTIMATE) r.rainbow = 0;
@@ -74,6 +73,22 @@ final class UltimateEgg {
         boolean fresh = !r.owns(hero);
         r.receive(hero);
         return new Drop(prize, hero, fresh, sure);
+    }
+
+    /** The player's next egg is sure to hold an ultimate companion. */
+    static boolean sure(Roster r) {
+        return r.rainbow + 1 >= PITY;
+    }
+
+    /** A clover works for the player's next egg; it is not spent on one that is sure anyway. */
+    static boolean lucky(Roster r) {
+        return !sure(r) && r.clover > 0;
+    }
+
+    /** Chance of a prize in the player's next egg, in thousandths of a percent. */
+    static int chance(Roster r, Prize prize) {
+        if (sure(r)) return prize == Prize.ULTIMATE ? 100_000 : 0;
+        return prize.chance(lucky(r));
     }
 
     static Prize pick(int roll, boolean lucky) {
@@ -122,6 +137,19 @@ final class UltimateEgg {
             case TOWER -> List.of("Co " + TOWER_EVERY + ". piętro: " + TOWER + " tęczowe skorupki (raz dziennie)");
             case RAID -> List.of("Pierwsze zwycięstwo dnia: " + RAID + " tęczowych skorupek");
         };
+    }
+
+    /** "7 jajek", "2 jajka", "1 jajko". */
+    static String eggs(int count) {
+        int ten = count % 10, hundred = count % 100;
+        boolean few = ten >= 2 && ten <= 4 && (hundred < 12 || hundred > 14);
+        return count + (count == 1 ? " jajko" : few ? " jajka" : " jajek");
+    }
+
+    /** What is missing for one egg: "Brakuje Ci 3 skorupek". */
+    static String missing(int shells) {
+        int more = SHELLS - shells;
+        return "Brakuje Ci " + more + (more == 1 ? " skorupki" : " skorupek");
     }
 
     private UltimateEgg() {}

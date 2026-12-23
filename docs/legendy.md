@@ -62,6 +62,23 @@ Shift + LPM na pomocniku łączy dwie zapasowe kopie i podnosi poziom ulepszenia
 
 W duecie oboje wybierzcie różne duplikaty przez Shift + PPM. Sprawdźcie obie nazwy na szmaragdzie i potwierdźcie lewym przyciskiem. Prawy przycisk anuluje wymianę. Zmiana oferty kasuje potwierdzenia. Wymiana przenosi kopię, a postęp podstawowej postaci pozostaje u właściciela.
 
+## Tęczowe jajko i postacie Ultimate
+
+Cel na koniec gry (decyzja Fiqa z 23.12.2026). Jajko unosi się nad ołtarzem między placem a Wylęgarnią i otwiera się po ukończeniu lochu 50. Nie kosztuje kryształów, tylko 10 tęczowych skorupek, a te dają Próby Mistrzów:
+
+- Koszmar w lochach 41–50: 3 za bossa,
+- Boss Rush: 1 za co drugiego bossa, czyli 5 za całą serię,
+- Wieża: 2 za co piąte piętro, od nowa każdego dnia,
+- Rajd świata: 5 za pierwsze zwycięstwo dnia.
+
+W jajku jest 5000 kryształów (55%), losowy pomocnik Legendarny (25%), Mityczny (12%), Sekretny (3%) albo postać Ultimate (5%). Trzydzieste jajko z rzędu bez postaci Ultimate daje ją na pewno, a dopóki którejś brakuje, zawsze trafia się nowa. Dokładne szanse następnego jajka pokazuje jego okno.
+
+Tęczowa koniczyna podnosi szansę na postać Ultimate z 5% do 7,5% na 3 jajka (o tyle rzadsze są kryształy). Jedna w tygodniu jest za darmo, za cały Boss Rush. Kolejne można kupić w oknie jajka za 30 mcoinów i to jedyna rzecz w Legendach za mcoiny.
+
+Dziesięć postaci opisuje `Ultimate.java`, zasady jajka `UltimateEgg.java`, a źródła skorupek `Shells.java`. Mają 2 albo 3 żywioły, wykluwają się na poziomie 30 z ulepszeniem ▲3 i są o około 11% silniejsze od Sekretnych. Wymienić je można tylko na inną postać Ultimate. Modele i szkielety robi `resourcepack/v2/ultimate.py`, okno jajka `resourcepack/legendy_gui_rainbow.py`.
+
+Do sprawdzania: `/legendyadmin skorupki <ilość>` dodaje skorupki, a `/legendyadmin ultimate` sprawia, że następne tęczowe jajko na pewno da postać Ultimate.
+
 ## Wyprawy
 
 Na każdej stronie jest pięć dungeonów. Brama wzmacnia pierwszy cios, Krypta leczy po trzech trafieniach, Labirynt nagradza zmianę broni, Skarbiec daje dodatkowe kryształy, a Cytadela przyspiesza drugą fazę bossa. Każda z 10 dzielnic ma własnego bossa, a każdy z pięciu poziomów dzielnicy ma swój biom. Poziom trudności rośnie wraz z numerem wyprawy.

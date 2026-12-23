@@ -123,6 +123,9 @@ final class Plaza {
     /** Scoreboard tag of a click box of the hatchery, followed by the number of its display column. */
     static final String EGG_TAG = "legendy_egg_";
 
+    /** Scoreboard tag of the click box round the rainbow egg and its altar. */
+    static final String RAINBOW_TAG = "legendy_rainbow";
+
     /** How big the egg models are drawn: the one scale of {@link HatcheryLayout#MODEL_SCALE}. */
     static final float EGG_SCALE = HatcheryLayout.MODEL_SCALE;
 
@@ -139,6 +142,11 @@ final class Plaza {
         if (!(entity instanceof Interaction)) return -1;
         for (String tag : entity.getScoreboardTags()) if (tag.startsWith(KEEPER_TAG)) return tag.endsWith("0") ? 0 : 1;
         return -1;
+    }
+
+    /** Whether this is the click box of the rainbow egg. */
+    static boolean rainbow(Entity entity) {
+        return entity instanceof Interaction && entity.getScoreboardTags().contains(RAINBOW_TAG);
     }
 
     /** The display column (0 = westernmost) whose click box this is, or -1. */
@@ -403,6 +411,16 @@ final class Plaza {
                         e.addScoreboardTag(EGG_TAG + tag);
                     }));
         }
+        // One box round the altar and the rainbow egg over it (RainbowStand draws both).
+        showcase.add(
+                room.center().add(Colosseum.RAINBOW.x(), .1, Colosseum.RAINBOW.z()),
+                where -> room.world.spawn(where, Interaction.class, e -> {
+                    e.setPersistent(false);
+                    e.setInteractionWidth(2.8f);
+                    e.setInteractionHeight(Colosseum.RAINBOW_TOP + RainbowTimeline.FLOAT + 3);
+                    e.setResponsive(false);
+                    e.addScoreboardTag(RAINBOW_TAG);
+                }));
         // The plates come last: when a fresh lobby fills up over a few seconds, the eggs appear before them. The egg
         // models have no base of their own and stand a plate's height above the step, so without the plates they
         // would float. A plate is one squeezed block: no item model, no animation, drawn only from nearby.

@@ -1,6 +1,10 @@
 package pl.mchosting.server.legendy;
 
+import java.util.UUID;
+import org.bukkit.Bukkit;
 import org.bukkit.Sound;
+import pl.mchosting.server.api.PlayerProfile;
+import pl.mchosting.server.api.ProfileService;
 import pl.mchosting.server.legendy.Expedition.Member;
 
 /**
@@ -51,6 +55,39 @@ final class Shells {
     /** The clover of this week is still to be won in the boss rush. */
     static boolean cloverWaits(Member m) {
         return Plaza.get(m, CLOVER_WEEK) != week(Plaza.today());
+    }
+
+    /** The player's mcoins, or -1 while the account is not loaded. */
+    static long mcoins(Member m) {
+        ProfileService profiles = Bukkit.getServicesManager().load(ProfileService.class);
+        return profiles == null
+                ? -1
+                : profiles.profile(m.player.getUniqueId())
+                        .map(PlayerProfile::mcoins)
+                        .orElse(-1L);
+    }
+
+    /**
+     * Buys a clover, the only thing in Legendy that mcoins buy (Fiq 2026-12-23: "Tak, z małym luckiem za mcoiny"); the
+     * boss rush gives the same one every week. False when nothing was bought; the player is told why.
+     */
+    static boolean buyClover(Member m) {
+        ProfileService profiles = Bukkit.getServicesManager().load(ProfileService.class);
+        UUID id = m.player.getUniqueId();
+        if (profiles == null || profiles.profile(id).isEmpty()) {
+            m.tell("<red>Konto gracza nie jest wczytane. Spróbuj za chwilę.");
+            return false;
+        }
+        try {
+            profiles.changeMcoins(id, -UltimateEgg.CLOVER);
+        } catch (IllegalStateException poor) {
+            m.tell("<red>Masz za mało mcoinów. Koniczyna kosztuje " + UltimateEgg.CLOVER + ", masz " + mcoins(m) + ".");
+            return false;
+        }
+        m.roster.clover += UltimateEgg.LUCKY;
+        m.save();
+        m.tell("<#7BE26B>✦ Masz tęczową koniczynę <gray>• działa na " + UltimateEgg.eggs(m.roster.clover));
+        return true;
     }
 
     /** The number of the week a day (since 1970) lies in; weeks start on Monday. */
