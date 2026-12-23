@@ -12,8 +12,17 @@ final class CompanionWalk {
     /** For how many frames ahead a companion keeps out of the way its owner walks. */
     private static final double AHEAD = 3;
 
-    /** Degrees it turns in one frame at most: half a turn takes one second. */
+    /** Degrees a bird turns in one frame at most: half a turn takes one second. */
     static final float TURN = 45;
+
+    /** How far away its place must be before it sets out at all, and how far before it does not wait to notice. */
+    private static final double SETS_OUT = .23, FAR = 3;
+
+    /** From this distance to its place on it is left behind. */
+    private static final double LEFT = 5;
+
+    /** The furthest one companion moves another aside in a frame. */
+    private static final double PUSH = .35;
 
     /** How fast it steps out of the way, in blocks a frame. */
     private static final double HASTE = 1.7;
@@ -33,6 +42,8 @@ final class CompanionWalk {
      * @param paceX how far the owner walked in the last frame
      * @param clear how far it stays from its owner
      * @param side 1 or -1: which way it goes when both are equally good
+     * @param build how it carries its weight
+     * @param speed how far it went in the last frame: it takes a moment to get going
      */
     static Step step(
             double x,
@@ -45,23 +56,60 @@ final class CompanionWalk {
             double paceX,
             double paceZ,
             double clear,
-            int side) {
+            int side,
+            CompanionBuild build,
+            double speed) {
         double[] out = aside(x, z, ownerX, ownerZ, paceX, paceZ, clear, side);
         double[] goal = out != null ? out : aside(goalX, goalZ, ownerX, ownerZ, paceX, paceZ, clear, side);
         if (goal == null) goal = new double[] {goalX, goalZ};
         double distance = Math.hypot(goal[0] - x, goal[1] - z);
-        double step = out != null ? Math.min(distance, HASTE) : CompanionFollow.step(distance, false);
+        double hurry = hurry(distance);
+        double step = out != null
+                ? Math.min(distance, HASTE)
+                : Math.min(CompanionFollow.step(distance, false), speed + build.haste() * hurry);
         if (step < 1e-6) return new Step(x, z, yaw, 0, 0);
         double[] way = out != null
                 ? new double[] {(goal[0] - x) / distance, (goal[1] - z) / distance}
                 : around(x, z, goal[0], goal[1], ownerX, ownerZ, clear, side);
         float wanted = Facing.yaw(way[0], way[1]);
         // A tiny correction is no reason to turn round.
-        float turned = distance < .6 ? yaw : Facing.turn(yaw, wanted, TURN);
+        float turned = distance < .6 ? yaw : Facing.turn(yaw, wanted, (float) Math.min(90, build.turn() * hurry));
         // It turns first and walks then: nobody walks sideways. Out of the way it hurries all the same.
         if (distance >= .6) step *= Math.max(out != null ? .6 : 0, straight(turned, wanted));
         double legs = Math.max(step, Math.abs(Facing.delta(yaw, turned)) / 90);
         return new Step(x + way[0] * step, z + way[1] * step, turned, step, legs);
+    }
+
+    /** How much faster than its build it turns and gets going when its owner leaves it behind: 1 near them, 3 at most. */
+    static double hurry(double distance) {
+        return Math.clamp(1 + (distance - LEFT) / 3, 1, 3);
+    }
+
+    /** How much room a companion of this width keeps from the others; big ones let them come a little under their wings. */
+    static double radius(double width) {
+        return Math.clamp(width * .4, .5, 1.3);
+    }
+
+    /** Whether one that rests would set out for a place this far away, had it not yet to notice. */
+    static boolean waits(double distance) {
+        return distance >= SETS_OUT && distance < FAR;
+    }
+
+    /**
+     * The step to the side that keeps a companion off the others, or null when none is too close.
+     *
+     * @param others {x, z, radius} of each of them
+     */
+    static double[] apart(double x, double z, double radius, java.util.List<double[]> others) {
+        double pushX = 0, pushZ = 0;
+        for (double[] other : others) {
+            double dx = x - other[0], dz = z - other[1], off = Math.hypot(dx, dz), need = radius + other[2];
+            if (off >= need || off < 1e-6) continue;
+            double by = Math.min(PUSH, (need - off) / 2);
+            pushX += dx / off * by;
+            pushZ += dz / off * by;
+        }
+        return pushX == 0 && pushZ == 0 ? null : new double[] {pushX, pushZ};
     }
 
     /** How much of its pace a companion has that looks along {@code yaw} and wants to go along {@code way}: .1 to 1. */

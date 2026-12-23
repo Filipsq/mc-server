@@ -3,7 +3,7 @@ package pl.mchosting.server.legendy;
 import pl.mchosting.server.legendy.act.Size;
 
 /**
- * Where a companion stands around its owner. In the lobby walkers follow in a row behind the player (Fiq 2026-12-21);
+ * Where a companion stands around its owner. In the lobby walkers follow behind the player (Fiq 2026-12-21);
  * in a fight everybody keeps to the sides and leaves the middle to the enemy (Fiq 2026-12-23: "zeby trzymali sie
  * boków"). Flyers keep beside the player's shoulders, drift left and right while the player walks and hover in place,
  * bobbing, while the player stands. The bigger a companion is, the further away it keeps. Pure, no Bukkit: positions
@@ -19,8 +19,14 @@ final class CompanionOrbit {
     /** While a boss winds up its blow they step back by this much, and birds by these blocks: the floor is its own. */
     static final double YIELD = Math.toRadians(35), YIELD_FLYING = 1;
 
-    /** In the lobby: how far behind the owner the row of walkers follows, and the gap between two of them. */
-    static final double FOLLOW = 3.2, ROW = 2.7;
+    /** In the lobby: how far behind the owner the middle of the walkers is. */
+    static final double FOLLOW = 3.2;
+
+    /** Their triangle: how far beside that the two in front go, how much nearer to the owner, and the gap between two. */
+    private static final double FLANK = 1.55, NEARER = .5, GAP_WALKING = .3;
+
+    /** The one behind follows no further back than this; it is rather the two in front that move apart. */
+    private static final double LAST = 4.5;
 
     /**
      * Flyers keep close to the owner's shoulders (Fiq 2026-12-21: "jak chodzę, to żeby latał lewo, prawo, delikatnie
@@ -51,11 +57,11 @@ final class CompanionOrbit {
     }
 
     /**
-     * The place a big companion needs beyond that of an ordinary one: {@code wide} to each side, {@code ahead} in
-     * front, and how far its place in the row behind the owner is moved because of it and its neighbours.
+     * The place a big companion needs beyond that of an ordinary one: {@code wide} to each side and {@code ahead} in
+     * front and behind.
      */
-    record Room(double wide, double ahead, double shift) {
-        static final Room USUAL = new Room(0, 0, 0);
+    record Room(double wide, double ahead) {
+        static final Room USUAL = new Room(0, 0);
     }
 
     /** How much wider a companion is than an ordinary one, to each side, and how much longer in front. */
@@ -70,19 +76,10 @@ final class CompanionOrbit {
         return new double[] {Math.max(wide, rig.bones().wide * share), Math.max(ahead, rig.bones().ahead * share)};
     }
 
-    /** The place companion {@code index} of a team needs. */
-    static Room room(java.util.List<Integer> team, int[] stars, int index, boolean fight) {
-        double all = 0, before = 0;
-        double[] own = {0, 0};
-        for (int i = 0; i < team.size(); i++) {
-            double[] extra = extra(team.get(i), stars[team.get(i)], fight);
-            if (i == index) own = extra;
-            // The flyers are not in the row.
-            if (flies(team.get(i))) continue;
-            all += 2 * extra[0];
-            before += i < index ? 2 * extra[0] : i == index ? extra[0] : 0;
-        }
-        return new Room(own[0], own[1], before - all / 2);
+    /** The place a companion needs. */
+    static Room room(int hero, int stars, boolean fight) {
+        double[] own = extra(hero, stars, fight);
+        return new Room(own[0], own[1]);
     }
 
     /**
@@ -103,20 +100,60 @@ final class CompanionOrbit {
     }
 
     /**
-     * In the lobby the walkers follow in a row behind their owner (Fiq 2026-12-21: "postaci chodzące, tak jak latające,
-     * powinny być za mną. Wszystkie"), the outer ones a little further back: the place {x, z} from the middle of the
-     * row, which goes along (headX, headZ). {@code side} -1 swaps left and right ({@link CompanionFollow#side}).
+     * In the lobby the walkers follow in a loose triangle (Fiq 2026-12-23): two beside each other behind their owner and
+     * the biggest one last, where it is out of view. In a narrow place they go one behind the other.
+     *
+     * @param rooms the places the walkers need, in the order of the team
+     * @param file whether the place is narrow
+     * @return for each of them how far it is beside the middle and how far behind it
      */
-    static double[] row(int index, int total, double headX, double headZ, int side, Room room) {
-        double lateral = side * ((index - (total - 1) / 2.0) * ROW + room.shift);
-        double back = Math.abs(lateral) * .3 + room.ahead;
-        return new double[] {-headZ * lateral - headX * back, headX * lateral - headZ * back};
+    static double[][] triangle(Room[] rooms, boolean file) {
+        int count = rooms.length, last = count - 1;
+        for (int i = count - 1; i >= 0; i--) if (bulk(rooms[i]) > bulk(rooms[last])) last = i;
+        double[][] places = new double[count][];
+        if (count == 0) return places;
+        double behind = 0, end = -1;
+        if (file) {
+            // The biggest one last here as well.
+            for (int k = 0; k < count; k++) {
+                int i = k == count - 1 ? last : k < last ? k : k + 1;
+                double half = NOSE + rooms[i].ahead;
+                behind = end < 0 ? rooms[i].ahead : end + GAP_WALKING + half;
+                places[i] = new double[] {0, behind};
+                end = behind + half;
+            }
+            return places;
+        }
+        if (count == 1) return new double[][] {{0, rooms[0].ahead}};
+        for (int i = 0; i < count; i++) {
+            if (i == last && count > 2) continue;
+            double back = rooms[i].ahead - NEARER;
+            behind = Math.max(behind, back + NOSE + rooms[i].ahead);
+            places[i] = new double[] {FLANK + rooms[i].wide, back};
+        }
+        double apart = 0;
+        if (count > 2) {
+            double back = behind + GAP_WALKING + NOSE + rooms[last].ahead;
+            apart = Math.max(0, back - LAST) * .4;
+            places[last] = new double[] {0, Math.min(back, LAST)};
+        }
+        int side = 1;
+        for (int i = 0; i < count; i++) {
+            if (places[i][0] == 0) continue;
+            places[i][0] = side * (places[i][0] + apart);
+            side = -side;
+        }
+        return places;
+    }
+
+    private static double bulk(Room room) {
+        return room.wide + room.ahead;
     }
 
     /**
      * Offset {x, y, z} from the owner's feet for companion {@code index}. {@code forwardX, forwardZ}
      * is the owner's flat looking direction (unit), {@code motion} is how much the owner walks (0 standing, 1 walking or
-     * faster). Walkers are here only in a fight; in the lobby they have their {@link #row}. {@code yielding} is
+     * faster). Walkers are here only in a fight; in the lobby they have their {@link #triangle}. {@code yielding} is
      * for the time a boss winds up its blow.
      */
     static double[] offset(

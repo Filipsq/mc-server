@@ -164,11 +164,18 @@ final class Bones {
      * by, {@code walking} is 0 for one that stands and 1 for one that walks.
      */
     Matrix4f[] pose(double seconds, double strides, float walking) {
+        return pose(seconds, strides, walking, 0);
+    }
+
+    /** The same with its head turned by {@code glance} degrees to the right. */
+    Matrix4f[] pose(double seconds, double strides, float walking, float glance) {
         Matrix4f[] placed = new Matrix4f[bones.size()], out = new Matrix4f[parts.size()];
         int part = 0;
         for (int i = 0; i < placed.length; i++) {
             Bone bone = bones.get(i);
             placed[i] = bone.parent < 0 ? new Matrix4f() : new Matrix4f(placed[bone.parent]);
+            boolean looks = glance != 0 && bone.kind == CompanionGait.Part.HEAD && !head(bone.parent);
+            if (looks) turn(placed[i], bone, glance);
             if (bone.moves.length > 0) move(placed[i], bone, seconds, strides, walking);
             if (bone.shown && bone.parent >= 0) out[part++] = placed[i];
         }
@@ -223,6 +230,19 @@ final class Bones {
     /** All bones, parents first. */
     List<Bone> all() {
         return bones;
+    }
+
+    /** Whether a bone is part of a head already, which turns with the first of its bones. */
+    private boolean head(int index) {
+        for (int i = index; i >= 0; i = bones.get(i).parent)
+            if (bones.get(i).kind == CompanionGait.Part.HEAD) return true;
+        return false;
+    }
+
+    private static void turn(Matrix4f at, Bone bone, float glance) {
+        at.translate(bone.joint)
+                .rotateY((float) Math.toRadians(-glance))
+                .translate(-bone.joint.x, -bone.joint.y, -bone.joint.z);
     }
 
     private static void move(Matrix4f at, Bone bone, double seconds, double strides, float walking) {

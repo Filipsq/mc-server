@@ -58,14 +58,29 @@ class CompanionFollowTest {
                 var rig = CompanionGait.of(id, tier);
                 Matrix4f base = new Matrix4f().scale(CompanionGait.size(id, tier));
                 for (int beat = 0; beat <= 1; beat++) {
-                    var body = CompanionGait.body(rig, base, beat, 0);
+                    var rest = new CompanionGait.Moment(beat * .3, beat * .4, 0, 0, 0, 0);
+                    var body = CompanionGait.body(rig, base, rest, .5f, -.6f);
                     assertTrue(base.equals(body, .00001f));
                     for (int i = 0; i < rig.size(); i++)
-                        assertTrue(base.equals(CompanionGait.part(rig, body, i, beat, 0), .00001f));
+                        assertTrue(base.equals(CompanionGait.part(rig, body, i, rest), .00001f));
                 }
             }
         }
         assertEquals(0, CompanionFollow.stride(.05));
         assertEquals(0, CompanionFollow.stride(17));
+    }
+
+    @Test
+    void onlyANarrowPlaceMakesThemGoInSingleFile() {
+        var follow = new CompanionFollow();
+        follow.narrow(true);
+        for (int i = 0; i < 4; i++) follow.narrow(false);
+        assertFalse(follow.file(), "one post by the way");
+        for (int i = 0; i < 4; i++) follow.narrow(true);
+        assertTrue(follow.file());
+        follow.narrow(false);
+        assertTrue(follow.file(), "not in and out of it");
+        for (int i = 0; i < 8; i++) follow.narrow(false);
+        assertFalse(follow.file());
     }
 }

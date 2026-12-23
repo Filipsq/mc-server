@@ -4,7 +4,7 @@ package pl.mchosting.server.legendy;
  * One shared reference point per party member, updated every five ticks.
  * Only the formation follows this delayed position. Combat still uses the real player and camera.
  *
- * <p>In the lobby the row of walkers hangs on a rope behind its owner ({@link #tailX}): it goes where they have walked,
+ * <p>In the lobby the triangle of walkers hangs on a rope behind its owner ({@link #tailX}): it goes where they have walked,
  * wherever they look. An owner who only looks around, or walks back towards the row, leaves the rope slack, and the
  * companions stay where they are.
  */
@@ -22,7 +22,7 @@ final class CompanionFollow {
     /** How far the player looks round in a fight before the places turn along, how exactly then, and how fast. */
     private static final float GLANCE = 45, SETTLED = 8, SWING = 20;
 
-    /** The row in the lobby: its middle, the way it goes (unit) and whether its left and right have changed places. */
+    /** The walkers in the lobby: their middle, the way it goes (unit) and whether its left and right have changed places. */
     private double tailX, tailZ, headX, headZ;
 
     private int side = 1;
@@ -54,6 +54,8 @@ final class CompanionFollow {
             tailX = px - headX * CompanionOrbit.FOLLOW;
             tailZ = pz - headZ * CompanionOrbit.FOLLOW;
             side = 1;
+            tight = 0;
+            file = false;
             return;
         }
         drag(px, pz);
@@ -130,6 +132,21 @@ final class CompanionFollow {
 
     double headZ() {
         return headZ;
+    }
+
+    /** How long the place has been too narrow for two of them beside each other, and whether they go in single file. */
+    private int tight;
+
+    private boolean file;
+
+    /** A frame in which they walk through a narrow place or not; a single post by the way changes nothing. */
+    void narrow(boolean now) {
+        tight = Math.clamp(tight + (now ? 2 : -1), 0, 8);
+        file = file ? tight > 0 : tight >= 4;
+    }
+
+    boolean file() {
+        return file;
     }
 
     int side() {
