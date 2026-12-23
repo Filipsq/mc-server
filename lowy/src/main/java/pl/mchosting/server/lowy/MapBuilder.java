@@ -23,6 +23,8 @@ import org.bukkit.plugin.Plugin;
 final class MapBuilder {
 
     private static final int BLOCKS_PER_TICK = 4_000;
+    /** And no longer than this in a tick: others play while the next copy is built. */
+    private static final long NANOS_PER_TICK = 12_000_000;
     /** Blocks looked at per tick while clearing; most of them are air already. */
     private static final int CHECKS_PER_TICK = 40_000;
     /** Margin around the map that is cleared too, so blocks of older, bigger maps go away. */
@@ -156,7 +158,8 @@ final class MapBuilder {
                 .runTaskTimer(
                         plugin,
                         task -> {
-                            for (int i = 0; i < BLOCKS_PER_TICK && next.hasNext(); i++) {
+                            long until = System.nanoTime() + NANOS_PER_TICK;
+                            for (int i = 0; i < BLOCKS_PER_TICK && next.hasNext() && System.nanoTime() < until; i++) {
                                 MapPlan.Placement placement = next.next();
                                 BlockData data =
                                         known.computeIfAbsent(placement.block(), name -> blockData(plugin, name));
