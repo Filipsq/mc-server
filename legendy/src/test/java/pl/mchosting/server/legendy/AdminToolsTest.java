@@ -59,6 +59,9 @@ final class AdminToolsTest {
         assertEquals(WeaponSpec.MAX_LEVEL, AdminTools.setLevel(loadout, id, 99));
         assertEquals(1, AdminTools.setLevel(loadout, id, 1));
         assertEquals(0, AdminTools.setLevel(loadout, "nie-ma", 5));
+        AdminTools.masterWeapons(loadout, armory);
+        for (WeaponSpec weapon : armory.all())
+            assertEquals(WeaponSpec.MAX_LEVEL, loadout.state(weapon.id()).level());
     }
 
     @Test

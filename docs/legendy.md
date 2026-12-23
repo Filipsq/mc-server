@@ -22,6 +22,28 @@ Wybierz fioletowy portal w hubie, kafelek Legend w kompasie albo wpisz `/legendy
 - Uskocz w bok przed toporem Króla, omiń linie lancy Avara i wyjdź poza krąg Skelda. Poniżej połowy zdrowia Skeld tworzy też drugi pierścień. Bossowie atakują szybciej poniżej połowy zdrowia. Pomocnicy wciąż atakują automatycznie, lecz zadają bossom mniej obrażeń.
 - Dungeon składa się z 10 poziomów. Na poziomach 3, 6 i 9 walczysz z minibossami. Za każdego odzyskujesz do 8 punktów zdrowia drużyny i otrzymujesz 4 PD oraz dwukrotną stawkę kryształów. Na poziomie 10 pojawia się główny boss. Każde pierwsze przejście otwiera kolejny dungeon i przypisane do niego dwa jajka, aż do poziomu 50. Zaczynasz z dostępem do jajek 1 i 2.
 
+## Samouczek (23.12.2026)
+
+Kto wchodzi do Legend pierwszy raz, przechodzi najpierw samouczek: siedem kroków, około 5 minut, każdy otwiera się po poprzednim. Decyzja Fiqa: obowiązkowy, bez „Pomiń”. Kto ukończył już loch 1, nie widzi go wcale.
+
+| Krok | Co robi gracz |
+|---|---|
+| 1 | idzie złotą ścieżką od bramy do Wylęgarni |
+| 2 | otwiera pierwsze jajko (za darmo) |
+| 3 | w Pomocnikach dodaje wyklutą postać do drużyny |
+| 4 | pięć razy trafia manekina i robi unik |
+| 5 | wchodzi do krótkiego lochu i wygrywa pierwszą salę |
+| 6 | wybiera drogę (skrzynia albo odpoczynek) i pokonuje bossa |
+| 7 | przekuwa broń przy kowadle (pierwszy raz za darmo), dostaje drugi poziom i cios Shift + LPM |
+
+- Pasek u góry mówi jednym zdaniem, co teraz zrobić („SAMOUCZEK 3/7”). Złote strzałki na ziemi prowadzą do celu, duża strzałka wisi nad nim, a w oknach złota ramka i strzałka pokazują przycisk. Zdania są w `TutorialCue`, test pilnuje, żeby mieściły się na pasku.
+- Reszta menu ma do tego czasu kłódki i odpowiada „Najpierw dokończ samouczek”. Co otwiera się w którym kroku, mówi `TutorialStep.open`.
+- Loch samouczka ma wejście, jedną salę z 9 przeciwnikami, dwie drogi do wyboru i bossa bez drugiej formy (`Chart.lesson`, `Surge.lesson`). Obrażenia są trzy razy mniejsze, a kto padnie, wstaje z pełnym zdrowiem, więc nie da się przegrać.
+- Postęp zapisuje się po każdym kroku: po wyjściu gracz wraca do tego samego. W samouczku gra się samemu, zaproszenie do duetu czeka na jego koniec.
+- Nagroda: 300 kryształów i jedno jajko za darmo, a wygrany loch liczy się jako loch 1.
+- `/legendyadmin samouczek` zaczyna go od nowa (tylko obsługa), `/legendyadmin samouczek koniec` kończy bez nagrody.
+- Drogę po placu liczy `Trail` z bloków placu (omija fontannę, drzewa i ściany), więc po zmianie mapy nie trzeba niczego poprawiać. Obrazki rysuje `resourcepack/legendy_tutorial.py`.
+
 ## Duety
 
 Okno Duet (`DuoScreen`, malowane w `resourcepack/legendy_gui_duo.py`) ma zakładki:

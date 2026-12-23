@@ -195,7 +195,12 @@ final class Duos {
     /** Whether the player stands alone in the Colosseum, so that somebody can join them. */
     boolean hasPlace(UUID id) {
         Expedition room = rooms.of(id);
-        return room != null && room.battle == null && room.party.size() == 1;
+        return room != null && room.battle == null && room.party.size() == 1 && !learning(room);
+    }
+
+    /** Whether the player of this room is still in the tutorial, which everybody plays alone. */
+    private static boolean learning(Expedition room) {
+        return room.party.stream().anyMatch(Tutorial::active);
     }
 
     /** The command: asks a player by nick. */
@@ -222,9 +227,11 @@ final class Duos {
                     WARNING
                             + (mine == null
                                     ? "Do duetu zaprosisz z Koloseum. Wejdź do Legend: /legendy"
-                                    : mine.battle != null
-                                            ? "Zaprosisz kogoś po powrocie z wyprawy."
-                                            : "Grasz już w duecie."),
+                                    : learning(mine)
+                                            ? "Najpierw dokończ samouczek. Potem zagracie razem."
+                                            : mine.battle != null
+                                                    ? "Zaprosisz kogoś po powrocie z wyprawy."
+                                                    : "Grasz już w duecie."),
                     name);
             return false;
         }
@@ -347,7 +354,8 @@ final class Duos {
                 player.sendMessage(button(
                         SUCCESS + "<b>[Wyjdź z gry i dołącz]</b>", "/legendy dolacz " + host.getName() + " teraz"));
             }
-        } else if (mine.battle != null) tell(player, WARNING + "Najpierw skończ wyprawę." + left, "");
+        } else if (learning(mine)) tell(player, WARNING + "Najpierw dokończ samouczek." + left, "");
+        else if (mine.battle != null) tell(player, WARNING + "Najpierw skończ wyprawę." + left, "");
         else if (mine.party.size() > 1) tell(player, WARNING + "Najpierw zakończ swój duet (menu Legend → Duet).", "");
         else if (!busy(player, mine)) rooms.move(id, rooms.of(invite.from()));
     }

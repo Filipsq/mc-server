@@ -13,6 +13,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.combat.Fighter;
+import pl.mchosting.server.legendy.combat.Perk;
 import pl.mchosting.server.legendy.combat.WeaponSpec.Slot;
 
 /**
@@ -56,7 +57,9 @@ final class LegendsHud {
         Player player = m.player;
         Shown shown = m.shown;
         int hearts = room.battle == null ? 20 : HudFace.halfHearts(room.battle.health, room.battle.vigor);
-        int charge = Math.clamp(m.chain.energy, 0, 100);
+        // In a fight the bar of an ultimate the weapon has not learned yet stays empty; on the plaza it can be tried.
+        boolean ultimate = room.battle == null || Perk.ULTIMATE.open(m.weaponLevel());
+        int charge = ultimate ? Math.clamp(m.chain.energy, 0, 100) : 0;
         int combo = HudFace.combo(m.fighter.streak(now));
         boolean repeat = now - shown.sentAt >= REPEAT;
         if (repeat || hearts != shown.hearts) {
@@ -110,10 +113,31 @@ final class LegendsHud {
             affordable[i] =
                     fighter.energy() >= fighter.weapon().move(SKILLS[i], 0).cost();
         }
+        Component beside = Tutorial.active(m) ? m.tutorial.beside(now) : Component.empty();
         m.player.sendActionBar(Component.text(
-                        HudFace.skills(weapon, shown.clocks, affordable, m.chain.energy, now), NamedTextColor.WHITE)
+                        HudFace.skills(weapon, m.weaponLevel(), shown.clocks, affordable, m.chain.energy, now),
+                        NamedTextColor.WHITE)
                 .font(FONT)
-                .shadowColor(ShadowColor.none()));
+                .shadowColor(ShadowColor.none())
+                .append(beside));
+    }
+
+    /** Shows pictures of this font in the middle of the screen for a moment, with a line of text under them. */
+    static void show(Player player, String pictures, Component below, int ticks, int fade) {
+        plain(
+                player,
+                Component.text(pictures, NamedTextColor.WHITE).font(FONT).shadowColor(ShadowColor.none()),
+                below,
+                ticks,
+                fade);
+    }
+
+    /** The same in plain letters, for a player without the resource pack. */
+    static void plain(Player player, Component title, Component below, int ticks, int fade) {
+        player.showTitle(Title.title(
+                title,
+                below,
+                Title.Times.times(Duration.ZERO, Duration.ofMillis(ticks * 50L), Duration.ofMillis(fade * 50L))));
     }
 
     /** Gives the player's real hearts and experience back when they leave the game. */

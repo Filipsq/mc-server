@@ -81,6 +81,9 @@ final class AdminCommand {
                 .then(Commands.literal("poziom")
                         .then(Commands.argument("poziom", IntegerArgumentType.integer(1, WeaponSpec.MAX_LEVEL))
                                 .executes(this::level)))
+                .then(Commands.literal("samouczek")
+                        .executes(this::tutorial)
+                        .then(Commands.literal("koniec").executes(this::endTutorial)))
                 .then(Commands.literal(ALL).executes(this::everything))
                 .then(Commands.literal("arena")
                         .executes(c -> arena(c, 1))
@@ -130,7 +133,10 @@ final class AdminCommand {
         p.sendMessage(
                 text(
                         "<yellow>/legendyadmin alchemik <towar|zero> <gray>• daje towar Alchemika za darmo albo zabiera wszystkie"));
-        p.sendMessage(text("<yellow>/legendyadmin poziom <1–20> <gray>• poziom broni w ręce"));
+        p.sendMessage(text("<yellow>/legendyadmin poziom <1–20> <gray>• poziom broni w ręce (ruchy: 2, 4, 8, 12)"));
+        p.sendMessage(
+                text(
+                        "<yellow>/legendyadmin samouczek <gray>• zaczyna go od nowa   <yellow>samouczek koniec <gray>• kończy"));
         p.sendMessage(text("<yellow>/legendyadmin wszystko <gray>• wszystko naraz"));
         p.sendMessage(text("<gold>Arena testowa: <yellow>/legendyadmin arena [loch] <gray>• wejście (z placu Legend)"));
         p.sendMessage(
@@ -277,9 +283,42 @@ final class AdminCommand {
     private int level(CommandContext<CommandSourceStack> c) {
         Member m = editable(player(c));
         if (m == null) return 0;
+        int before = m.weaponLevel();
         int level = AdminTools.setLevel(m.loadout, m.weapon().id(), IntegerArgumentType.getInteger(c, "poziom"));
+        m.hurry();
         store(m);
         m.tell("<gold>" + m.weapon().name() + " • poziom " + level);
+        rooms.get(m.player.getUniqueId()).fray.grown(m, m.weapon(), before);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    /** The tutorial from its first step, as a new player sees it; what the admin has stays. */
+    private int tutorial(CommandContext<CommandSourceStack> c) {
+        Player p = player(c);
+        Member m = members.get(p.getUniqueId());
+        Expedition room = rooms.get(p.getUniqueId());
+        if (m == null || room.battle != null || room.party.size() > 1 || room.plaza.hatchery.busy(m)) {
+            p.sendMessage(text("<yellow>Użyj na placu Legend (/legendy), bez partnera."));
+            return 0;
+        }
+        p.closeInventory();
+        p.teleport(room.spawn());
+        m.tutorial = Tutorial.restart(m, room);
+        m.tutorial.welcome();
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private int endTutorial(CommandContext<CommandSourceStack> c) {
+        Player p = player(c);
+        Member m = members.get(p.getUniqueId());
+        if (m == null || !Tutorial.active(m)) {
+            p.sendMessage(text("<yellow>Nie jesteś teraz w samouczku."));
+            return 0;
+        }
+        Expedition room = rooms.get(p.getUniqueId());
+        if (room.battle != null) room.finish("<gold>Koniec samouczka");
+        Tutorial.stop(m);
+        m.tell("<gold>Samouczek zakończony bez nagrody.");
         return Command.SINGLE_SUCCESS;
     }
 
@@ -291,7 +330,8 @@ final class AdminCommand {
         AdminTools.unlockUpTo(m.roster, AdminTools.DUNGEONS);
         if (Plaza.get(m, "time_49") == 0) Plaza.set(m, "time_49", 2400);
         AdminTools.allCompanions(m.roster, 10);
-        AdminTools.allWeapons(m.loadout, CombatData.armory());
+        AdminTools.masterWeapons(m.loadout, CombatData.armory());
+        m.hurry();
         AdminTools.allArmor(m.wardrobe);
         m.page = m.roster.unlocked / 5;
         try {
@@ -301,7 +341,7 @@ final class AdminCommand {
         }
         store(m);
         m.tell(
-                "<gold>Wszystko • +1 000 000 ◆, +100 000 ⚑, +100 skorupek, 50 lochów, wszyscy pomocnicy, bronie i zbroje");
+                "<gold>Wszystko • +1 000 000 ◆, +100 000 ⚑, +100 skorupek, 50 lochów, wszyscy pomocnicy, bronie (poziom 20) i zbroje");
         return Command.SINGLE_SUCCESS;
     }
 

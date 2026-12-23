@@ -99,6 +99,11 @@ final class HatcheryResultScreen extends MenuScreen {
                 drops.stream().map(UltimateEgg.Drop::fresh).toList());
     }
 
+    /** Whether the tutorial waits for a click on "Pomocnicy". */
+    private boolean pointed() {
+        return Tutorial.at(member, TutorialStep.TEAM);
+    }
+
     private int hero() {
         return drops.get(selected).hero();
     }
@@ -113,6 +118,7 @@ final class HatcheryResultScreen extends MenuScreen {
         title.digits(String.valueOf(r.power(hero())), MenuArt.PEDESTAL, 57, Align.RIGHT, "#F6C453")
                 .small(egg.price(), MenuArt.SMALL_ROW + 4, 70, Align.CENTER, egg.ready() ? "#F1F5FF" : "#FF6464")
                 .digits(String.valueOf(r.gems), MenuArt.ROW5, 127, Align.RIGHT, "#F6C453");
+        if (pointed()) TutorialArt.over(title, TutorialArt.Spot.LIT_RESULT, COMPANIONS[0]);
         int rank = Roster.rank(hero());
         title.label(LegendStyle.text("<" + Roster.COLORS[rank] + ">" + Roster.NAMES[hero()]), 10);
         return title.build(player, "<dark_gray>Wykluto • " + Roster.NAMES[hero()]);
@@ -201,6 +207,7 @@ final class HatcheryResultScreen extends MenuScreen {
                     member.companions.focus = hero;
                     menus.companions(member);
                 });
+        if (pointed()) point(COMPANIONS[0]);
         area(
                 EGG,
                 item(Material.TURTLE_EGG)
@@ -263,6 +270,11 @@ final class HatcheryResultScreen extends MenuScreen {
     private void equip(int hero) {
         Expedition room = menus.room(member);
         if (room == null) return;
+        // The tutorial shows where the team is changed: the same button waits there.
+        if (Tutorial.at(member, TutorialStep.TEAM)) {
+            menus.companions(member);
+            return;
+        }
         switch (member.roster.equip(hero)) {
             case DONE -> {
                 member.save();

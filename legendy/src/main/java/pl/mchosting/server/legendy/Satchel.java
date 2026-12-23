@@ -55,6 +55,11 @@ final class Satchel {
         amounts.merge(ware, more, Integer::sum);
     }
 
+    /** Free eggs that were not bought: a gift of the tutorial. */
+    void gift(int eggs) {
+        amounts.merge(Ware.EGGS, eggs, Integer::sum);
+    }
+
     /** Notes down a purchase that was just paid, and gives the ware. */
     void buy(Ware ware, int price, boolean forCrystals, long minute, int today) {
         int step = step(ware, today);

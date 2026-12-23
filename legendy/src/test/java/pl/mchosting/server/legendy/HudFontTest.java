@@ -13,16 +13,23 @@ import java.util.stream.Collectors;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import pl.mchosting.server.legendy.combat.Perk;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
 
 /** Lays the combat HUD out with the pictures of the resource pack, the way the game does. */
 final class HudFontTest {
     private static final Path PACK = Path.of("..", "resourcepack", "pack", "assets", "mchosting");
-    private static final Map<Integer, Integer> advances = new HashMap<>();
+    private static Map<Integer, Integer> advances;
 
     @BeforeAll
     static void font() throws IOException {
-        Path file = PACK.resolve("font").resolve("legendy_hud.json");
+        advances = advances("legendy_hud");
+    }
+
+    /** How far every character of a font of the pack moves the pen. */
+    static Map<Integer, Integer> advances(String font) throws IOException {
+        Map<Integer, Integer> advances = new HashMap<>();
+        Path file = PACK.resolve("font").resolve(font + ".json");
         assumeTrue(Files.isRegularFile(file), "resource pack not found next to the module");
         for (var element :
                 JsonParser.parseString(Files.readString(file)).getAsJsonObject().getAsJsonArray("providers")) {
@@ -42,7 +49,10 @@ final class HudFontTest {
             double scale = provider.get("height").getAsDouble() / image.getHeight();
             int glyph = provider.getAsJsonArray("chars").get(0).getAsString().codePointAt(0);
             assertNull(advances.put(glyph, (int) (.5 + used * scale) + 1), "character used twice: " + provider);
+            assertTrue(
+                    provider.get("ascent").getAsInt() <= provider.get("height").getAsInt(), "" + provider);
         }
+        return advances;
     }
 
     @Test
@@ -56,22 +66,48 @@ final class HudFontTest {
     @Test
     void everyStateIsDrawnAndTheLineEndsWhereItBegan() {
         for (String weapon : HudFace.WEAPONS)
-            for (int charge : new int[] {0, 1, 50, 99, 100})
-                for (int cooldown : new int[] {0, 1, 20, 220, 1200})
-                    for (boolean affordable : new boolean[] {true, false}) {
-                        HudFace.Clock[] clocks = {new HudFace.Clock(), new HudFace.Clock()};
-                        clocks[0].update(220, 0);
-                        clocks[0].update(cooldown, 10);
-                        clocks[1].update(cooldown, 10);
-                        String line =
-                                HudFace.skills(weapon, clocks, new boolean[] {affordable, !affordable}, charge, 10);
-                        int pen = 0;
-                        for (int glyph : line.codePoints().toArray()) {
-                            assertTrue(advances.containsKey(glyph), "missing U+" + Integer.toHexString(glyph));
-                            pen += advances.get(glyph);
+            for (int level : new int[] {1, 2, 4, 8, 12, 20})
+                for (int charge : new int[] {0, 1, 50, 99, 100})
+                    for (int cooldown : new int[] {0, 1, 20, 220, 1200})
+                        for (boolean affordable : new boolean[] {true, false}) {
+                            HudFace.Clock[] clocks = {new HudFace.Clock(), new HudFace.Clock()};
+                            clocks[0].update(220, 0);
+                            clocks[0].update(cooldown, 10);
+                            clocks[1].update(cooldown, 10);
+                            endsWhereItBegan(HudFace.skills(
+                                    weapon, level, clocks, new boolean[] {affordable, !affordable}, charge, 10));
                         }
-                        assertEquals(0, pen, "the HUD would jump sideways");
-                    }
+    }
+
+    private static void endsWhereItBegan(String line) {
+        int pen = 0;
+        for (int glyph : line.codePoints().toArray()) {
+            assertTrue(advances.containsKey(glyph), "missing U+" + Integer.toHexString(glyph));
+            pen += advances.get(glyph);
+        }
+        assertEquals(0, pen, "the picture would jump sideways");
+    }
+
+    /** What a weapon has just learned is shown in the middle of the screen: every picture is there and stays there. */
+    @Test
+    void everythingAWeaponLearnsHasItsPicture() {
+        for (int now = 0; now < 12; now += 6) {
+            for (String weapon : HudFace.WEAPONS)
+                for (Perk perk : Perk.values()) endsWhereItBegan(HudFace.learned(weapon, perk, now));
+            for (HudFace.Medal medal : HudFace.Medal.values()) endsWhereItBegan(HudFace.medal(medal, now));
+        }
+    }
+
+    /** A move the weapon has not learned has a padlock over it, and only then. */
+    @Test
+    void everyLockedMoveHasItsPadlock() {
+        for (int level = 1; level <= 20; level++) {
+            HudFace.Clock[] clocks = {new HudFace.Clock(), new HudFace.Clock()};
+            String line = HudFace.skills("ignar", level, clocks, new boolean[] {true, true}, 100, 0);
+            for (Perk perk : Perk.values())
+                if (perk.slot != null)
+                    assertEquals(!perk.open(level), line.indexOf(0xE288 + perk.ordinal()) >= 0, perk + " at " + level);
+        }
     }
 
     /** Left button on the left, right button on the right, and nothing over the hotbar or the off-hand slot. */
@@ -79,7 +115,7 @@ final class HudFontTest {
     void everyAttackHasItsPlaceBesideTheHotbar() {
         for (String weapon : HudFace.WEAPONS) {
             HudFace.Clock[] clocks = {new HudFace.Clock(), new HudFace.Clock()};
-            String line = HudFace.skills(weapon, clocks, new boolean[] {true, true}, 100, 0);
+            String line = HudFace.skills(weapon, 20, clocks, new boolean[] {true, true}, 100, 0);
             int pen = 0, left = 0, right = 0;
             for (int glyph : line.codePoints().toArray()) {
                 int advance = advances.get(glyph);

@@ -21,6 +21,21 @@ Każdy atak ma fazy: zamach (windup), wyprowadzenie, trafienie, powrót do gotow
 wchodzą dokładnie w tiku trafienia. Lekkie bronie mają zamach 2 ticki (0,1 s), ciężkie 5–8 ticków; dźwięk zamachu
 startuje z wyprowadzeniem ciosu i jest najgłośniejszy ok. 50 ms później, czyli w chwili trafienia.
 
+## Poziomy broni odblokowują ruchy (23.12.2026)
+
+Nowa broń ma combo i unik. Resztę odblokowuje swoim poziomem, każda broń osobno od zera (`combat/Perk.java`):
+
+| Poziom broni | Co daje |
+|---|---|
+| 2 | Shift + LPM, mocny atak |
+| 4 | PPM, pierwsza umiejętność |
+| 8 | Shift + PPM, druga umiejętność |
+| 12 | F, ultimate |
+| 16 | Mistrzostwo: umiejętności wracają o 15% szybciej |
+| 20 | Poświata mistrza (tylko wygląd) |
+
+Zamknięty ruch ma na pasku walki kłódkę z poziomem, a nowy ogłasza obrazek „NOWY RUCH” na środku ekranu. Na manekinie w Koloseum można wypróbować wszystkie ruchy od początku, blokada działa tylko w walce.
+
 ## Bronie i rzadkości
 
 20 broni w `legendy/src/main/resources/walka/bronie.yml`. Rzadkości: Zwykła, Niepospolita, Rzadka, Epicka,
