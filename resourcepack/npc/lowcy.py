@@ -5,7 +5,7 @@ import math
 
 from legendy_armor_kit import Piece, along, turned, unit
 
-from .body import (arm, ball, boot, braid, brim, buttons, feather, fist, head, leaf, legs, mirrored, rod, trunk, tube, v)
+from .body import (arm, ball, boot, braid, brim, buttons, feather, fist, head, leaf, legs, mirrored, palm, rod, trunk, tube, v)
 from .rig import Figure
 
 TOP = 10.7
@@ -408,11 +408,21 @@ def paser():
     f.part("pola", p, (x0, 15, z0), "tulow")
     l = arm((-6.6, 21.2, 0), (-9.6, 15.4, -3.6), (-1, 14.6, -7.4), "dark", skin="tanned", grip=(0, 1, 0), w=4.4, cuff="violet", hand="hide_d", knuckles="tanned", left=True)
     f.part("reka_l", l, (-6.6, 21.2, 0), "tulow")
-    r = arm((6.6, 21.2, 0), (11.2, 16.6, -3.6), (6.6, 22.2, -9.6), "dark", skin="tanned", grip=(-.1, 1, .1), w=4.4, cuff="violet", hand="hide_d", knuckles="tanned")
-    f.part("reka_p", r, (6.6, 21.2, 0), "tulow")
-    g, at = Piece(), v(6.2, 24.2, -9.8)
-    rod(g, "tanned", at, at + (0, 2.4, 0), 1.15).box("tanned", at + (0, 3, .1), (1.05, 1.6, 1.05), (-10, 0, 0))
-    f.part("palec", g, at, "reka_p")
+    # the right arm bends at the elbow and at the wrist: he calls with the whole of it
+    top, elbow, wrist = (6.6, 21.2, 0), v(9.8, 14.8, -1.8), v(9, 16.4, -9)
+    u, low, way = Piece(), Piece(), unit(wrist - elbow)
+    over = unit(elbow - top)
+    u.box("dark", top + over * .2, (5.3, 4.2, 5.4), along(over)).box("dark", top - over * 1.7, (3.6, 2.2, 3.8), along(over))
+    rod(u, "dark", top, elbow, 4.4, 4.5, 1)
+    f.part("reka_p", u, top, "tulow")
+    low.box("dark", elbow, (4.3, 4.1, 4.5), along(way + over))
+    rod(low, "dark", elbow, wrist - way * .5, 4.1, 4.2, .3)
+    rod(low, "dark", elbow + way * .8, elbow + way * 4, 4.55, 4.6)
+    rod(low, "violet", wrist - way * 1.6, wrist - way * .1, 4.9, 5)
+    f.part("przedramie", low, elbow, "reka_p")
+    g = palm(wrist + way * 1.9, way, (-.2, 1, 0), "tanned", curl=10, k=1.12, thumb=12)
+    g.box("hide_d", wrist + way * .9, (4.5, 2.1, 2.2), along(way, (0, 1, 0)))
+    f.part("dlon", g, wrist, "przedramie")
     # a rat that has seen it all
     q, at = Piece(), v(-6.6, 24.6, .6)
     q.box("h_grey_d", at + (0, 1.3, .6), (2.8, 2.8, 4), (-10, 0, 0)).box("h_grey", at + (0, 2.3, -1.6), (2.3, 2, 2.6), (8, 0, 0)).box("h_grey", at + (0, 1.9, -3.2), (1.3, 1.2, 1.4), (12, 0, 0)).box("pinky", at + (0, 2, -4), (.7, .6, .5)).box("pinky", at + (1.2, 3.6, -1), (1.3, 1.4, .4), (0, -20, -14)).box("pinky", at + (-1.2, 3.6, -1), (1.3, 1.4, .4), (0, 20, 14))
@@ -420,13 +430,15 @@ def paser():
     q.horn(["pinky"], (at + (0, .8, 2.4), at + (-1.4, 0, 4.6), at + (-1, -2.6, 5.6), at + (-2.4, -4.4, 5)), .7, .4, 6)
     f.part("szczur", q, at, "tulow")
 
-    # he looks round, puts a finger to his lips, calls with it and opens his coat
+    # he looks round, whispers behind his hand, waves the hunter closer with the whole arm and opens his coat
     f.move("tulow", (0, (0, 0, 0)), (24, (-3, 10, 0)), (52, (-3, -10, 0)), (68, (-9, 0, 0)), (100, (-9, 4, 0)), (136, (-7, 4, 0)), (148, (2, 0, 0)), (200, (2, 0, 0)), (214, (0, 0, 0)))
     f.move("glowa", (0, (0, 0, 0)), (12, (0, 34, 0)), (28, (0, 34, 2)), (40, (0, -36, 0)), (56, (0, -36, -2)), (68, (4, 0, 0)), (100, (4, 6, 8)), (134, (2, 6, 8)), (150, (-14, 14, 0)), (170, (-4, 0, -6)), (200, (0, 0, 6)), (212, (0, 0, 0)))
     f.move("oczy", (0, (0, 0, 0)), (6, (0, 0, 0), (-.5, 0, 0)), (28, (0, 0, 0), (-.5, 0, 0)), (32, (0, 0, 0), (.5, 0, 0)), (56, (0, 0, 0), (.5, 0, 0)), (62, (0, 0, 0)))
-    down, lips, call = (-62, 6, 12), (4, 38, 0), (-6, 2, 0)
-    f.move("reka_p", (0, down), (56, down), (70, lips), (96, lips), (106, call), (138, call), (150, down))
-    f.move("palec", (0, (70, 0, 0)), (58, (70, 0, 0)), (68, (0, 0, 0)), (106, (0, 0, 0)), *[(106 + 5 * i, (0 if i % 2 == 0 else 78, 0, 0)) for i in range(1, 7)], (146, (70, 0, 0)))
+    down, lips = ((-20, 3, 10), (-63, 4, 1), (11, -8, 73)), ((26, 0, -3), (43, 16, 23), (29, -14, 25))
+    out, near = ((37, 3, 0), (-25, -1, 0), (-4, 0, 1)), ((14, 6, -3), (46, 0, 8), (55, -6, 12))
+    for name, late, i in ("reka_p", 0, 0), ("przedramie", 0, 1), ("dlon", 2, 2):
+        waves = [(108 + 7 * k + late, (near if k % 2 else out)[i]) for k in range(6)]
+        f.move(name, (0, down[i]), (56 + late, down[i]), (70, lips[i]), (96 + late, lips[i]), *waves, (143 + late, near[i]), (156 + late, down[i]))
     f.move("pola", (0, (0, 0, 0)), (146, (0, 0, 0)), (158, (0, 152, 0), "out"), (164, (0, 144, 0)), (196, (0, 148, 0)), (208, (0, 0, 0)))
     f.move("reka_l", (0, (0, 0, 0)), (146, (0, 0, 0)), (158, (0, 84, 0), "out"), (164, (0, 79, 0)), (196, (0, 82, 0)), (208, (0, 0, 0)))
     f.move("szczur", (0, (0, 0, 0)), (14, (10, 26, 0)), (30, (-6, -10, 0)), (44, (8, -30, 0)), (60, (0, 0, 0)), (64, (24, 0, 0), (0, -3.6, 2)), (104, (24, 0, 0), (0, -3.6, 2)), (110, (-8, -20, 0)), (150, (0, 0, 0)), (160, (14, -34, 0)), (196, (14, -34, 0)))
