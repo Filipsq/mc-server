@@ -16,6 +16,7 @@ public final class HubPlugin extends JavaPlugin {
     private static final long GATE_CHECK_TICKS = 4L;
 
     private RatingStore ratings;
+    private SiteSigns siteSigns;
 
     @Override
     public void onEnable() {
@@ -70,6 +71,8 @@ public final class HubPlugin extends JavaPlugin {
 
         getServer().getScheduler().runTaskTimer(this, sidebar::updateAll, SIDEBAR_REFRESH_TICKS, SIDEBAR_REFRESH_TICKS);
         getServer().getScheduler().runTaskTimer(this, islands::tick, ISLAND_REFRESH_TICKS, ISLAND_REFRESH_TICKS);
+        siteSigns = new SiteSigns(this, islands);
+        getServer().getScheduler().runTaskTimer(this, siteSigns::tick, SiteSigns.STEP_TICKS, SiteSigns.STEP_TICKS);
 
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             event.registrar().register(HubCommands.spawn(settings), "Wraca na spawn huba");
@@ -83,6 +86,9 @@ public final class HubPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         BorrowedInventory.giveBackAll(getServer());
+        if (siteSigns != null) {
+            siteSigns.close();
+        }
         if (ratings != null) {
             ratings.close();
         }

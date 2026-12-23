@@ -78,7 +78,14 @@ final class ProfileMenu {
                         "<gray>Mcoiny: <aqua>" + profile.mcoins()));
         gameCard(menu, SMECZ_SLOT, player, Stats.SMECZ, Material.SNOWBALL, "<gold><b>Smecz!", List.of());
         gameCard(menu, LEGENDY_SLOT, player, LEGENDY, Material.NETHER_STAR, "<gold><b>Legendy", List.of());
-        gameCard(menu, LAS_SLOT, player, LAS, Material.SPRUCE_SAPLING, "<gold><b>Przeklęty Las", List.of());
+        gameCard(
+                menu,
+                LAS_SLOT,
+                player,
+                LAS,
+                Material.SPRUCE_SAPLING,
+                ClosedGames.title(LAS, "Przeklęty Las"),
+                List.of());
         ItemStack close = item(Material.BARRIER, "<red>Zamknij", List.of());
         menu.set(
                 CLOSE_SLOT,
@@ -97,9 +104,15 @@ final class ProfileMenu {
         if (!lore.isEmpty()) {
             lore.add("");
         }
-        lore.add(game.isPresent() ? "<yellow>Kliknij, aby zagrać" : "<red>Gra jest teraz wyłączona");
+        boolean closed = ClosedGames.closedFor(player, gameId);
+        lore.add(
+                game.isEmpty()
+                        ? "<red>Gra jest teraz wyłączona"
+                        : closed ? "<yellow>⚠ W budowie, jeszcze nie wpuszczamy" : "<yellow>Kliknij, aby zagrać");
         menu.set(slot, item(icon, name, lore), clicked -> {
-            if (games.isOpen(gameId)) {
+            if (ClosedGames.closedFor(clicked, gameId)) {
+                ClosedGames.refuse(clicked, gameId);
+            } else if (games.isOpen(gameId, clicked)) {
                 clicked.closeInventory();
                 games.join(clicked.getUniqueId(), gameId);
             }

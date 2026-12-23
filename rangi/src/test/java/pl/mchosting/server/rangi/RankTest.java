@@ -33,6 +33,7 @@ class RankTest {
             assertEquals(rank == Rank.WLASCICIEL || rank == Rank.ADMIN, rank.isTop());
             assertEquals(rank.isTop(), rank.permissions().contains(Permissions.LEGENDY_GALLERY));
             assertEquals(rank.isTop(), rank.permissions().contains(Permissions.LEGENDY_ADMIN));
+            assertEquals(rank.isTop(), rank.permissions().contains(Permissions.CLOSED_GAMES));
             if (rank != Rank.GRACZ) {
                 assertTrue(rank.hasTag());
             }

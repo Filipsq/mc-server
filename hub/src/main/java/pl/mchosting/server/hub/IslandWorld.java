@@ -72,7 +72,7 @@ final class IslandWorld {
         for (TextDisplay display : counters) {
             gameOf(display)
                     .ifPresent(gameId ->
-                            display.text(HubText.text(countText(games.isOpen(gameId), games.players(gameId)))));
+                            display.text(HubText.text(countText(games.isRunning(gameId), games.players(gameId)))));
         }
     }
 

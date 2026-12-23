@@ -27,6 +27,7 @@ final class IslandPlan {
     static final int ISLAND_RADIUS = 20;
     static final int ISLAND_DISTANCE = 80;
 
+    /** {@code block} is a material name, or block data like {@code barrel[facing=up]}. */
     record Placement(int x, int y, int z, String block) {}
 
     /** A floating text. {@code text} is MiniMessage written by us, never with player text in it. */
@@ -38,6 +39,12 @@ final class IslandPlan {
 
     /** The inside of an open portal: walking into it joins the game. */
     record Gate(String gameId, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {}
+
+    /**
+     * The entrance of a game that is still being built: the middle of its first row of blocks, at the
+     * height players stand on, and the way it faces. Its signs are put up by {@link SiteSigns}.
+     */
+    record Site(String gameId, double x, double y, double z, float yaw) {}
 
     /** Where a player appears, looking at {@code yaw} (0 = south). */
     record Spot(double x, double y, double z, float yaw) {}
@@ -140,6 +147,7 @@ final class IslandPlan {
     private final Map<Long, String> blocks = new HashMap<>();
     private final List<Label> labels = new ArrayList<>();
     private final List<Gate> gates = new ArrayList<>();
+    private final List<Site> sites = new ArrayList<>();
     /** Positions emptied on purpose (portal openings), for {@link #removed}. */
     private final Set<Long> cleared = new HashSet<>();
 
@@ -186,6 +194,10 @@ final class IslandPlan {
 
     List<Gate> gates() {
         return List.copyOf(gates);
+    }
+
+    List<Site> sites() {
+        return List.copyOf(sites);
     }
 
     /** Block at a position, or null for air (for tests). */
@@ -473,7 +485,7 @@ final class IslandPlan {
                 }
             }
         }
-        new FestivalPlaza(this, labels, gates).build();
+        new FestivalPlaza(this, labels, gates, sites).build();
     }
 
     static IslandPlan portalsOnly() {

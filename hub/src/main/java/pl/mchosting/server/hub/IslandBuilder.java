@@ -8,6 +8,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.Leaves;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
@@ -59,6 +60,14 @@ final class IslandBuilder {
     }
 
     private static void place(Plugin plugin, World world, IslandPlan.Placement placement) {
+        if (placement.block().endsWith("]")) {
+            Block block = world.getBlockAt(placement.x(), placement.y(), placement.z());
+            BlockData data = plugin.getServer().createBlockData(placement.block());
+            if (!block.getBlockData().equals(data)) {
+                block.setBlockData(data, false);
+            }
+            return;
+        }
         Material material = Material.matchMaterial(placement.block());
         if (material == null) {
             plugin.getLogger().warning("Unknown block in the island map: " + placement.block());

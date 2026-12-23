@@ -32,6 +32,17 @@ record GateRegion(String world, int minX, int minY, int minZ, int maxX, int maxY
         return world.equals(inWorld) && x >= minX && x <= maxX && y >= minY && y <= maxY && z >= minZ && z <= maxZ;
     }
 
+    /**
+     * The way out of the gate through one of its open sides, the one nearer to a point in front of
+     * it: a step of one block along x or z, as {@code {x, z}}. A gate is wider than it is deep.
+     */
+    int[] wayOut(double frontX, double frontZ) {
+        if (maxX - minX < maxZ - minZ) {
+            return new int[] {frontX < (minX + maxX + 1) / 2.0 ? -1 : 1, 0};
+        }
+        return new int[] {0, frontZ < (minZ + maxZ + 1) / 2.0 ? -1 : 1};
+    }
+
     /** {@code "world x1 y1 z1 x2 y2 z2"}, the form kept in config.yml. */
     String encode() {
         return String.format(Locale.ROOT, "%s %d %d %d %d %d %d", world, minX, minY, minZ, maxX, maxY, maxZ);
