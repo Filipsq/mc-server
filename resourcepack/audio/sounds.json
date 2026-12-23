@@ -10865,5 +10865,26 @@
         "pitch": 1.03
       }
     ]
+  },
+  "lowy.paser.1": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/paser_1"
+      }
+    ]
+  },
+  "lowy.paser.2": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/paser_2"
+      }
+    ]
+  },
+  "lowy.paser.3": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/paser_3"
+      }
+    ]
   }
 }

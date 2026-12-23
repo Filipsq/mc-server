@@ -58,7 +58,7 @@ final class MapBuilder {
 
     static void upgradeSquare(Plugin plugin, World world, int offsetX, Runnable done) {
         if (world.getBlockAt(offsetX, Layout.STAND_Y - 1, -3).getType() == Material.LIME_GLAZED_TERRACOTTA) {
-            place(plugin, world, offsetX, MapPlan.standWall(), done);
+            place(plugin, world, offsetX, MapPlan.additions(), done);
             return;
         }
         // Clean old fences, shops, landscaping and plots in slices before replacing the floor.

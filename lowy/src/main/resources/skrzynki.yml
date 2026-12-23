@@ -83,6 +83,13 @@ dodatki:
   wstega: 100
   final: 150
 
+# Klasy łowców (Bogacz, Strzelec, Szczęściarz, Kupiec): cena w mcoinach za każdy poziom, ta sama dla wszystkich klas.
+# Klasę kupuje się tylko za mcoiny. Gdy w starszym pliku nie ma tej sekcji, gra bierze te same ceny.
+klasy:
+  poziom-1: 100
+  poziom-2: 300
+  poziom-3: 900
+
 # Kuźnia blasku (maszyna w ścianie tunelu, Pustynia): cena w mcoinach za podniesienie umaszczenia
 # zwierzęcia o jeden poziom. Za mcoiny udaje się zawsze; za monety łowcy ⛁ jest 50% szans.
 kuznia:

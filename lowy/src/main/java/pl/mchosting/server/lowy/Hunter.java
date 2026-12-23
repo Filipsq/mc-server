@@ -68,6 +68,7 @@ final class Hunter {
     private final Set<Trail> trails = EnumSet.noneOf(Trail.class);
     private Trail trail;
     private final ShotWardrobe extras = new ShotWardrobe();
+    private final HunterClasses classes = new HunterClasses();
     private boolean bestFirst;
     private long nextId = 1;
     private int rebirths;
@@ -253,8 +254,8 @@ final class Hunter {
 
     /**
      * Starts over for real (Fiq): coins, range, weapon, target, upgrades, every animal (and so the
-     * helper team) and the pen size go back to the start. The pen's look, keys, boosts, trails, the
-     * book, rebirth points and their shop stay. False if not allowed yet.
+     * helper team) and the pen size go back to the start. The pen's look, keys, boosts, trails, classes,
+     * the book, rebirth points and their shop stay. False if not allowed yet.
      */
     boolean rebirth() {
         if (!canRebirth()) {
@@ -510,6 +511,7 @@ final class Hunter {
     double luck(double distance) {
         return CatchRoll.luck(weapon(), level(Upgrade.SZCZESCIE), distance)
                 * (1.0 + luckPercent() / 100.0)
+                * (1.0 + classes.percent(HunterClass.SZCZESCIARZ) / 100.0)
                 * boosts.multiplier(Boosts.Kind.SZCZESCIE)
                 / Boosts.NONE;
     }
@@ -632,8 +634,12 @@ final class Hunter {
         return (int) animals.stream().filter(OwnedAnimal::placed).count();
     }
 
-    /** Coins the pen earns every second, with the coin boost. */
+    /** Coins the pen earns every second, with the class and the coin boost. */
     BigInteger incomePerSecond() {
+        return incomePerSecond(classes.percent(HunterClass.BOGACZ));
+    }
+
+    private BigInteger incomePerSecond(int classPercent) {
         BigInteger total = BigInteger.ZERO;
         for (OwnedAnimal animal : animals) {
             if (animal.placed()) {
@@ -642,12 +648,18 @@ final class Hunter {
         }
         return boosts.apply(
                 Boosts.Kind.PIENIADZE,
-                total.multiply(BigInteger.valueOf(100L + coinsPercent())).divide(BigInteger.valueOf(100)));
+                total.multiply(BigInteger.valueOf(100L + coinsPercent()))
+                        .multiply(BigInteger.valueOf(100L + classPercent))
+                        .divide(BigInteger.valueOf(10_000)));
     }
 
-    /** One second of play: pen income, and boosts get a second shorter. */
+    /**
+     * One second of play: pen income, and boosts get a second shorter. What the class adds is bought with mcoins, so
+     * it does not count in the monthly race.
+     */
     void earnSecond() {
-        earn(incomePerSecond());
+        addMoney(incomePerSecond());
+        race = race.plus(incomePerSecond(0));
         boosts.tickSecond();
     }
 
@@ -655,10 +667,11 @@ final class Hunter {
         return boosts;
     }
 
-    /** Range one training hit gives now, with the weapon's range enchantments and the range boost. */
+    /** Range one training hit gives now, with the weapon's range enchantments, the class and the range boost. */
     long rangePerHit() {
         int percent = rangePercent() + Charm.percent(weapon(), Charm.Effect.RANGE);
-        return boosts.apply(Boosts.Kind.ZASIEG, withPercent(target.rangePerHit(), percent));
+        long trained = withPercent(target.rangePerHit(), percent);
+        return boosts.apply(Boosts.Kind.ZASIEG, withPercent(trained, classes.percent(HunterClass.STRZELEC)));
     }
 
     // ---- crate keys ----
@@ -704,6 +717,21 @@ final class Hunter {
             }
             case CrateReward.Purse purse -> addMoney(purse.coins(incomePerSecond()));
         }
+    }
+
+    /** The classes bought and the one worn. */
+    HunterClasses classes() {
+        return classes;
+    }
+
+    /** What the hunter pays for a weapon. */
+    BigInteger price(Weapon wanted) {
+        return HunterClass.discounted(wanted.price(), classes.percent(HunterClass.KUPIEC));
+    }
+
+    /** What the hunter pays for a level of an upgrade. */
+    BigInteger price(Upgrade upgrade, int level) {
+        return HunterClass.discounted(upgrade.price(level), classes.percent(HunterClass.KUPIEC));
     }
 
     // ---- the look of the shots ----
@@ -831,7 +859,7 @@ final class Hunter {
         if (next.isEmpty()) {
             return Purchase.MAXED;
         }
-        if (!pay(next.get().price())) {
+        if (!pay(price(next.get()))) {
             return Purchase.TOO_POOR;
         }
         weapon = next.get();
@@ -870,7 +898,7 @@ final class Hunter {
         if (next > upgrade.maxLevel()) {
             return Purchase.MAXED;
         }
-        if (!pay(upgrade.price(next))) {
+        if (!pay(price(upgrade, next))) {
             return Purchase.TOO_POOR;
         }
         upgrades.put(upgrade, next);

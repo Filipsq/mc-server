@@ -5,7 +5,7 @@ Zamiast zwykłych wieśniaków w grach stoją nasze rzeźbione postacie. Każda 
 | Gra | Postacie (`resourcepack/npc`) |
 | --- | --- |
 | Legendy | przy jajkach `kowal` i `druid`; stanowiska: `bronie`, `opiekunka`, `kronikarz`, `kupiec`, `trener`, `herold`, `zegarmistrz`, `kustosz`, `mistrz_gildii`, `straznik_prob` |
-| Łowcy | `rusznikarz`, `optyk`, `platnerz`, `hodowca`, `bankier` |
+| Łowcy | `rusznikarz`, `optyk`, `platnerz`, `hodowca`, `bankier`, `paser` (typek w kapturze, sprzedaje klasy) |
 | Las | `kupiec`, `drwal`, `budowniczy`, `straznik` |
 | Smecz! | `sprzedawca` |
 | Hub | Łowczy = `lowcy/rusznikarz`, Trenerka = `smecz/sprzedawca`, Strażnik Legend = `legendy/straznik_prob`, Herold = `legendy/herold`, Kupiec = `legendy/kupiec`, Zegarmistrz = `legendy/zegarmistrz`, przy Lesie `las/budowniczy` (zamknięty) albo `las/drwal` (otwarty) |

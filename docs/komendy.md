@@ -51,6 +51,7 @@ Lista komend i uprawnień dostępnych obecnie w pluginach sieci.
 | `/lowy` | każdy gracz | Wchodzi do gry „Łowcy Okazów”, a będąc w grze otwiera główne menu. | `MchostingLowy` |
 | `/lowy wyjdz` | każdy gracz | Wychodzi z gry „Łowcy Okazów” z powrotem do huba. | `MchostingLowy` |
 | `/lowy dodatki` | każdy gracz | W grze „Łowcy Okazów” otwiera sklep z dodatkami do strzału (iskierki, wstęga, finał). | `MchostingLowy` |
+| `/lowy klasy` | każdy gracz | W grze „Łowcy Okazów” otwiera okno klas za mcoiny. | `MchostingLowy` |
 | `/lowyadmin generuj` | `mchosting.lowy.admin` (gracz) | Tworzy świat `lowy`, buduje mapę i przenosi do gry. | `MchostingLowy` |
 | `/lowyadmin monety <ile>` | `mchosting.lowy.admin` (gracz) | Testowo dodaje monety w swojej grze „Łowcy Okazów” (`<ile>` co najmniej 1). | `MchostingLowy` |
 | `/lowyadmin zasieg <ile>` | `mchosting.lowy.admin` (gracz) | Testowo dodaje zasięg w swojej grze „Łowcy Okazów” (`<ile>` co najmniej 1). | `MchostingLowy` |

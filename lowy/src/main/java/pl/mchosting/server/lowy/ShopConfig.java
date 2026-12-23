@@ -11,20 +11,26 @@ import java.util.Optional;
 /**
  * The mcoin shop of Łowcy Okazów as read from {@code skrzynki.yml}: crates (opened with keys) with
  * reward weights,
- * how long boosts last and prices of the extras for shots. Built from the file's values by path, with
+ * how long boosts last and prices of the extras for shots and of the classes. Built from the file's values by path, with
  * {@code /} between keys (reward ids have dots in them: {@code mnoznik-pieniedzy-x1.5}).
  *
  * @param crates crates in the order of the file
  * @param extraPrices mcoin price of every {@link ShotExtra}
+ * @param classPrices mcoin prices of the levels of a {@link HunterClass}, the first level first
  * @param forgePrices mcoin prices of the forge of shine (the machine in the tunnel)
  * @param problems mistakes found in the file, for the server log; broken entries are skipped
  */
 record ShopConfig(
-        List<Crate> crates, Map<ShotExtra, Long> extraPrices, Forge.Prices forgePrices, List<String> problems) {
+        List<Crate> crates,
+        Map<ShotExtra, Long> extraPrices,
+        List<Long> classPrices,
+        Forge.Prices forgePrices,
+        List<String> problems) {
 
     static final String CRATES = "skrzynki";
     static final String BOOST_MINUTES = "czas-mnoznika-minuty";
     static final String EXTRAS = "dodatki";
+    static final String CLASSES = "klasy";
     static final String FORGE = "kuznia";
     static final long DEFAULT_BOOST_MINUTES = 10;
     /** Version key of the file; older files are replaced by the default one. */
@@ -35,6 +41,7 @@ record ShopConfig(
     ShopConfig {
         crates = List.copyOf(crates);
         extraPrices = Map.copyOf(extraPrices);
+        classPrices = List.copyOf(classPrices);
         problems = List.copyOf(problems);
     }
 
@@ -60,6 +67,10 @@ record ShopConfig(
         for (ShotExtra extra : ShotExtra.values()) {
             extras.put(extra, price(values, EXTRAS, extra.id(), extra.price(), problems));
         }
+        List<Long> classes = new ArrayList<>();
+        for (int level = 1; level <= HunterClass.MAX_LEVEL; level++) {
+            classes.add(price(values, CLASSES, "poziom-" + level, HunterClass.PRICES.get(level - 1), problems));
+        }
         Forge.Prices forge = new Forge.Prices(
                 price(values, FORGE, "do-zlotego", Forge.Prices.DEFAULT.toGold(), problems),
                 price(values, FORGE, "do-szmaragdowego", Forge.Prices.DEFAULT.toEmerald(), problems),
@@ -76,7 +87,7 @@ record ShopConfig(
         for (CrateDraft draft : drafts.values()) {
             draft.build(problems).ifPresent(crates::add);
         }
-        return new ShopConfig(crates, extras, forge, problems);
+        return new ShopConfig(crates, extras, classes, forge, problems);
     }
 
     /** A price of one of the newer sections; a file from before it has none and gets the default. */

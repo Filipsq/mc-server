@@ -668,7 +668,14 @@ final class HuntGame {
                 "<gold><b>Bankier</b>",
                 "<gray>sklep odrodzeń",
                 Villager.Profession.LIBRARIAN,
-                Material.GOLD_BLOCK);
+                Material.GOLD_BLOCK),
+        /** Not at a stall: in the {@link DarkCorner}. */
+        KLASY(
+                "paser",
+                "<light_purple><b>Typek w kapturze</b>",
+                "<gray>klasy łowców",
+                Villager.Profession.NITWIT,
+                Material.ENDER_EYE);
 
         /** The name of the figure in resourcepack/npc/lowcy.py. */
         final String figure;
@@ -686,6 +693,14 @@ final class HuntGame {
             this.profession = profession;
             this.sign = sign;
         }
+
+        Point stands() {
+            return this == KLASY ? DarkCorner.seller() : Stalls.keeper(ordinal());
+        }
+
+        Point nameAt() {
+            return this == KLASY ? DarkCorner.name() : Stalls.name(ordinal());
+        }
     }
 
     /** Scoreboard tag of the spinning signs above the stalls. */
@@ -694,10 +709,13 @@ final class HuntGame {
     private static final float STALL_SIGN_TURN = 60f;
 
     private final Map<UUID, Shopkeeper> shopkeepers = new HashMap<>();
+    private final Whispers whispers = new Whispers();
+    /** How long the words of a whisper stay over the seller's head. */
+    private static final long WHISPER_TICKS = 80;
 
     private void spawnShopkeeper(Arena arena, Shopkeeper kind) {
         // Behind the counter of their stall, facing the plaza and the spawn.
-        Location at = arena.at(Stalls.keeper(kind.ordinal()));
+        Location at = arena.at(kind.stands());
         at.setYaw(0f);
         World world = gameWorld.world();
         Entity keeper = figure(arena, kind, at).orElseGet(() -> villager(kind, at));
@@ -705,7 +723,7 @@ final class HuntGame {
         shopkeepers.put(keeper.getUniqueId(), kind);
         // The stall's name on the front of its awning, readable from the spawn.
         Component name = Text.text(kind.name + "\n" + kind.sells + "\n<yellow>Kliknij handlarza");
-        arena.signs.add(world.spawn(arena.at(Stalls.name(kind.ordinal())), TextDisplay.class, display -> {
+        arena.signs.add(world.spawn(arena.at(kind.nameAt()), TextDisplay.class, display -> {
             display.setBillboard(Display.Billboard.FIXED);
             display.setRotation(0f, 0f);
             display.setPersistent(false);
@@ -716,6 +734,10 @@ final class HuntGame {
             display.setTransformation(new Transformation(
                     new Vector3f(), new AxisAngle4f(), new Vector3f(1.1f, 1.1f, 1.1f), new AxisAngle4f()));
         }));
+        if (kind == Shopkeeper.KLASY) {
+            // Whoever works in the dark has no sign.
+            return;
+        }
         // A big sign of the trade spinning above the roof: a bow, a conduit (a lens), a target, hay.
         arena.signs.add(world.spawn(arena.at(Stalls.sign(kind.ordinal())), ItemDisplay.class, display -> {
             display.setPersistent(false);
@@ -768,6 +790,44 @@ final class HuntGame {
         });
     }
 
+    /** Every second: the seller in the hood calls hunters who come near his corner; only they see and hear it. */
+    private void whisper(Arena arena) {
+        Location corner = arena.at(DarkCorner.seller());
+        for (Player player : arena.hunters()) {
+            // Beginners have the tutorial to follow first.
+            if (busy(player)
+                    || hunter(player).isEmpty()
+                    || TutorialStep.of(hunter(player).get().tutorial()).isPresent()) {
+                continue;
+            }
+            whispers.hear(player.getUniqueId(), player.getLocation().distance(corner), seconds)
+                    .ifPresent(line -> whisper(player, arena, line));
+        }
+    }
+
+    private void whisper(Player player, Arena arena, Whispers.Line line) {
+        Location corner = arena.at(DarkCorner.seller());
+        player.playSound(
+                Sound.sound(Key.key("mchosting", line.sound()), Sound.Source.NEUTRAL, 1.2f, 1f),
+                corner.x(),
+                corner.y() + 2.5,
+                corner.z());
+        TextDisplay bubble = corner.getWorld().spawn(arena.at(DarkCorner.whisper()), TextDisplay.class, display -> {
+            display.setVisibleByDefault(false);
+            display.setPersistent(false);
+            display.addScoreboardTag(SIGN_TAG);
+            display.setBillboard(Display.Billboard.CENTER);
+            display.text(Text.text("<#2a1a3c><b>" + line.words()));
+            display.setBackgroundColor(Color.fromARGB(235, 246, 240, 255));
+            display.setBrightness(new Display.Brightness(15, 15));
+            // As big as fits under the cloth.
+            display.setTransformation(new Transformation(
+                    new Vector3f(), new AxisAngle4f(), new Vector3f(1.2f, 1.2f, 1.2f), new AxisAngle4f()));
+        });
+        player.showEntity(plugin, bubble);
+        plugin.getServer().getScheduler().runTaskLater(plugin, bubble::remove, WHISPER_TICKS);
+    }
+
     /** Every second: the signs above the stalls turn a little; the client glides them round. */
     private void spinStallSigns(Arena arena) {
         for (Entity sign : arena.signs) {
@@ -791,6 +851,7 @@ final class HuntGame {
                 case TARCZE -> menus.targets(player, hunter);
                 case ZWIERZETA -> menus.pen(player, hunter);
                 case BANKIER -> menus.bank(player, hunter);
+                case KLASY -> menus.classes(player, hunter);
             }
         });
         return true;
@@ -1109,6 +1170,7 @@ final class HuntGame {
     private void end(Player player) {
         UUID playerId = player.getUniqueId();
         repeatCounts.remove(playerId);
+        whispers.forget(playerId);
         if (!players.remove(playerId)) {
             uncover(playerId);
             return;
@@ -3893,6 +3955,7 @@ final class HuntGame {
                 arena.herd.tickSecond(world, population(arena), safari);
                 arena.pens.sparkle();
                 spinStallSigns(arena);
+                whisper(arena);
                 arena.crateStands.tickSecond(seconds);
                 arena.machineStands.tickSecond(seconds);
                 if (ZoneEvent.startsAt(phase)) {

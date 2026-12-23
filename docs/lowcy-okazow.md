@@ -15,7 +15,25 @@ Gra w łapanie zwierząt, plugin `MchostingLowy` (moduł `lowy`). Własna gra w 
 9. Sklep: na targu za działkami stoją handlarze, nasze postacie z animacją ([postacie.md](postacie.md); Rusznikarz: broń, Optyk: ulepszenia, Płatnerz: tarcze, Hodowca: zwierzęta, Bankier), a szmaragd na pasku otwiera ten sam sklep w każdej chwili: sklep z bronią (12 łuków i kusz z enchantami, potem 4 pistolety i karabiny: strzał kliknięciem bez strzał, wbudowana luneta; każda broń ma własny atak i dźwięki; bez paczki zasobów pistolety wyglądają jak motyki), ulepszenia, tarcze, lista zwierząt (wstaw/zdejmij, sprzedaj, „Wstaw najlepsze”).
 10. Ulepszenia: Luneta (zoom: przytrzymaj prawy przycisk, puść, żeby strzelić tam, gdzie celujesz; bez lunety widać zwierzęta do 70 m, każdy poziom lunety +60 m), Szczęście (+20% szczęścia za poziom), Cięciwa (+10% szybkości strzał za poziom).
 
-Zarabiają tylko zwierzęta w zagrodzie i tylko wtedy, gdy gracz jest w grze. Za mcoiny są klucze do skrzyń, kuźnia blasku i [dodatki do strzału](lowcy-ataki-broni.md#dodatki-do-strzału): iskierki, wstęga i finał, które są tylko ozdobą.
+Zarabiają tylko zwierzęta w zagrodzie i tylko wtedy, gdy gracz jest w grze. Za mcoiny są klucze do skrzyń, kuźnia blasku i [dodatki do strzału](lowcy-ataki-broni.md#dodatki-do-strzału): iskierki, wstęga i finał, które są tylko ozdobą, oraz [klasy](#klasy), które dają bonus.
+
+## Klasy
+
+Klasę kupuje się tylko za mcoiny (decyzja Fiqa z 23.12.2026, świadomy wyjątek: nie da się jej zdobyć grą). Gracz może mieć wszystkie cztery, ale nosi jedną naraz i tylko ona działa.
+
+| Klasa | Bonus | Poziom 1 | Poziom 2 | Poziom 3 |
+|---|---|---|---|---|
+| Bogacz | monety z zagrody | +15% | +30% | +50% |
+| Strzelec | zasięg z treningu | +30% | +60% | +100% |
+| Szczęściarz | szczęście przy strzale | +30% | +60% | +100% |
+| Kupiec | ceny broni i ulepszeń | −15% | −30% | −50% |
+
+- Poziomy kosztują 100, 300 i 900 mcoinów (`klasy:` w `skrzynki.yml`), kupuje się je po kolei.
+- Pierwsza kupiona klasa zakłada się sama. Zmiana jest za darmo, ale raz dziennie (do północy czasu polskiego): inaczej gracz zbierałby monety jako Bogacz i kupował jako Kupiec. Świeżo kupioną klasę można założyć od razu.
+- Bonus mnoży wynik, razem z bonusami z odrodzeń. Klasy zostają po odrodzeniu.
+- Dodatkowe monety Bogacza nie liczą się do miesięcznego wyścigu o Minecraft Premium.
+- Sprzedaje je typek w kapturze (`lowcy/paser`) w ciemnym kącie między stoiskami Optyka i Płatnerza (`DarkCorner`). Gdy gracz podejdzie na 9 kratek, typek szepcze „psst” (`Whispers`): dymek i nagranie widzi i słyszy tylko ten gracz, najwyżej raz na minutę i dopiero po odejściu. W trakcie samouczka milczy.
+- To samo okno (`ClassesScreen`, `ClassesWindow`) otwiera szmaragd na pasku (Sklepy gier) i `/lowy klasy`.
 
 ## Liczby
 
@@ -32,6 +50,7 @@ Wszystkie liczby są w czystych klasach Javy (bez Bukkit), łatwo je zmienić i 
 | Ulepszenia (luneta, szczęście, cięciwa) | `Upgrade` |
 | Wygląd broni (enchanty, smugi i dźwięki bez paczki) | `WeaponLook` |
 | Dodatki do strzału (ceny, wzory, próba) | `ShotExtra`, `ExtraStyle`, `ShotWardrobe`, `skrzynki.yml` |
+| Klasy (bonusy, poziomy, zmiana raz dziennie; ceny w `skrzynki.yml`) | `HunterClass`, `HunterClasses` |
 | Rozbudowa zagrody | `PenUpgrade` |
 | Wygląd poziomów zagrody | `PenStyle`, `PenBuild`, `PenLandmark` |
 | Stan gracza i zakupy | `Hunter` |

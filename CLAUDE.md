@@ -17,7 +17,7 @@ Repo zawiera pluginy Paper dla własnej sieci Minecraft mchosting.pl. Właścici
 - Logika gry (liczenie poziomów, nagród, cen) w czystych klasach bez Bukkit, z testami JUnit. Listenery i komendy tylko łączą Bukkit z tą logiką.
 - Klasy domyślnie `final` i package-private. Publiczne jest tylko to, czego potrzebuje inny moduł.
 - Żadnych operacji na bazie, plikach ani sieci w głównym wątku serwera.
-- Mcoiny (prawdziwe pieniądze): 10.12.2026 Fiq pozwolił sprzedawać za mcoiny bonusy w minigrach, ale 13.12.2026 kazał usunąć je u Bankiera w Łowcach („nie dajemy nic za pieniądze tam”). Nowych rzeczy dających przewagę za mcoiny nie dodawaj bez wyraźnej decyzji Fiqa; wszystko, co daje przewagę, musi dać się zdobyć grą (monety gry, odrodzenia).
+- Mcoiny (prawdziwe pieniądze): 10.12.2026 Fiq pozwolił sprzedawać za mcoiny bonusy w minigrach, ale 13.12.2026 kazał usunąć je u Bankiera w Łowcach („nie dajemy nic za pieniądze tam”). Nowych rzeczy dających przewagę za mcoiny nie dodawaj bez wyraźnej decyzji Fiqa; wszystko, co daje przewagę, musi dać się zdobyć grą (monety gry, odrodzenia). Wyjątek z 23.12.2026: klasy w Łowcach są „za mcoin only”.
 
 ## Git
 

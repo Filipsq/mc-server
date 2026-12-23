@@ -353,4 +353,86 @@ def bankier():
     return f
 
 
-FIGURES = {"lowcy/rusznikarz": rusznikarz, "lowcy/optyk": optyk, "lowcy/platnerz": platnerz, "lowcy/hodowca": hodowca, "lowcy/bankier": bankier}
+# ---- the classes: somebody in a hood who calls from a dark corner -----------------------------------------------
+
+
+def paser():
+    f = Figure("lowcy/paser", "Shady seller of the hunters' classes", 220, 28)
+    n = Piece()
+    boot(n, 2.9, mat="hide_k", high=6.4, w=4.4, cuff="hide_d", buckle="goldy_d")
+    legs(n, 2.8, 12, "grey_d", foot=6.6, w=4.2)
+    f.part("nogi", n)
+    # a long coat with patches; under it a vest and a belt with keys that are not his
+    t = Piece()
+    trunk(t, "hide_d", 11.4, 22.6, 10, 6)
+    t.box("mossy_d", (0, 17, -3.1), (4.4, 10, .9)).box("hide_k", (0, 12, 0), (10.8, 1.7, 7)).box("goldy", (0, 12, -3.7), (2, 1.9, .6))
+    for i, x in enumerate((2.6, 3.5, 4.3)):
+        t.box("goldy" if i % 2 else "ironly", (x, 9.8 - .5 * i, -3.8), (.6, 2.6, .4), (0, 0, 8 * i - 8)).box("goldy" if i % 2 else "ironly", (x, 8.4 - .5 * i, -3.8), (1.2, .8, .4))
+    t.flare("dark", (0, 14.6, .5), (12.4, 8.4), (16.6, 13), 12.6, .9, folds=3, sides="sew", lining="violet_d", hem=("dark_d", .9))
+    t.box("dark", (0, 18.4, 4), (12, 9, 1.4)).box("dark", (5.9, 18.4, .6), (1.2, 9, 7.6), pair=True).box("dark", (4.9, 18.6, -3.6), (2.6, 8.8, 1.2), pair=True)
+    t.flare("dark", (4.7, 14.4, -3.4), (3, 1), (5, 5), 12.4, .9, sides="n", lining="violet_d", hem=("dark_d", .9))
+    t.box("dark", (0, 22.6, .4), (13, 2.6, 8.4)).box("ochre_d", (6.6, 17, 1), (.4, 3, 3), (12, 0, 0)).box("white_d", (6.85, 18.4, 1), (.2, .5, 1), (12, 0, 0))
+    t.box("ochre_d", (3.4, 9.6, 6.4), (3.6, 3.4, .5), (-14, 0, 8)).box("mossy_d", (-4, 15.8, 4.8), (3.2, 3.2, .4), (0, 0, -10))
+    f.part("tulow", t, (0, 11.4, 0))
+    # the hood: a black hole with two eyes, a long nose and a smile with one tooth of gold
+    y = 23.6
+    h = Piece()
+    h.box("dark_d", (0, 4.4, 1), (7.8, 8, 7.4)).box("black", (0, 4.2, -2.6), (7, 7.6, .8))
+    h.box("violet_d", (4.5, 4.4, -.4), (1.7, 9.8, 9), (0, 0, 4), True).box("violet_d", (0, 9.6, -.2), (10, 2, 9.4), (4, 0, 0)).box("violet_d", (0, 10.8, .8), (7.6, 1.6, 7.6), (4, 0, 0)).box("violet_d", (0, 4.6, 5), (10, 10.4, 1.6))
+    h.box("violet", (3, 9, -5), (4.6, 1.8, 1.2), (6, 6, -12), True).box("violet", (5, 4.4, -4.8), (1.7, 8.2, 1.2), (0, 10, 4), True).box("violet", (3.2, -.2, -4.6), (4, 1.6, 1.2), (-6, 8, 24), True).box("violet", (0, 9.6, -5.2), (2, 1.6, 1.2), (6, 0, 0))
+    h.horn(["violet_d", "violet_d", "violet"], ((0, 10, 2.6), (0, 13.2, 5.4), (1.6, 12, 9), (2.4, 8.4, 11)), 6, 1.4, 7, bulge=.6)
+    h.box("ochre_d", (3.4, 10.5, 1.4), (3, .5, 3), (4, 24, -6)).box("violet_d", (0, -.4, .6), (10.4, 2.4, 9)).box("goldy", (0, -.6, -4.4), (2.2, 2.2, .7), (0, 0, 45))
+    h.box("tanned_d", (0, 4.7, -3.8), (1.5, 2.2, 1.8), (14, 0, 0)).box("tanned", (0, 3.9, -4.7), (1.9, 1.5, 2.4), (22, 0, 0))
+    h.box("tanned_d", (0, 1, -2.9), (6, 2, .9))
+    for i in range(-3, 4):
+        h.box("goldy" if i == 1 else "bright", (i * .86, 1.35 + .11 * i * i, -3.55), (.8, 1.15, .4), (0, 0, i * 9), whole=i != 1)
+    f.part("glowa", h.moved((0, y, -.6)), (0, y, -.6), "tulow")
+    e = Piece()
+    for s in (1, -1):
+        e.box("sun", (1.95 * s, y + 5.5, -3.8), (2.3, 1.5, .5), (0, 0, 14 * s), whole=True).box("black", (1.75 * s, y + 5.45, -4), (.6, 1.3, .4), (0, 0, 14 * s))
+    f.part("oczy", e, (0, y + 5.4, -3.6), "glowa")
+    # the side of the coat that he opens, with what he sells sewn into the lining
+    p, x0, z0 = Piece(), -5.8, -4.2
+    p.box("dark", (x0 + 5, 18.6, z0 - .3), (9.8, 8.6, .9)).box("dark", (x0 + 5.2, 9, z0 - .5), (10.8, 11.4, .9)).box("dark_d", (x0 + 5.2, 3.6, z0 - .5), (11, .9, 1.1))
+    p.box("violet_d", (x0 + 5, 18.4, z0 + .3), (9.2, 8.2, .3)).box("violet_d", (x0 + 5.2, 9.4, z0 + .1), (10, 10.4, .3))
+    p.box("dark", (x0 + 8, 21.4, z0 - .9), (4, 4.4, .8), (0, 0, 30)).box("mossy_d", (x0 + 3, 7.6, z0 - 1), (3.4, 3.4, .4), (0, 0, 14)).box("ochre", (x0 + 9.4, 11.4, z0 - 1), (1.4, 1.4, .5)).box("ochre", (x0 + 9.4, 15.4, z0 - .8), (1.4, 1.4, .5))
+    z = z0 + .75
+    for cx, cy in ((2.7, 19.6), (7.4, 19.6), (2.7, 14), (7.4, 14)):
+        p.box("ochre_d", (x0 + cx, cy, z - .2), (4.4, 4.9, .3))
+    p.round("sun", (x0 + 2.7, 19.6, z + .1), 1.8, .4, (90, 0, 0)).box("goldy_d", (x0 + 2.7, 19.6, z + .35), (.8, 1.9, .3))                    # Bogacz
+    p.round("bright", (x0 + 7.4, 19.6, z + .1), 1.9, .3, (90, 0, 0)).round("ruby", (x0 + 7.4, 19.6, z + .25), 1.35, .3, (90, 0, 0)).round("bright", (x0 + 7.4, 19.6, z + .4), .7, .3, (90, 0, 0))     # Strzelec
+    for a in (45, 135, 225, 315):                                                                                                        # Szczesciarz
+        p.box("foxfire", (x0 + 2.7 + 1.05 * math.cos(math.radians(a)), 14.1 + 1.05 * math.sin(math.radians(a)), z + .15), (1.35, 1.35, .3), whole=True)
+    p.box("foxfire", (x0 + 2.9, 12.4, z + .1), (.4, 1.5, .3), (0, 0, 12), whole=True)
+    p.box("glow_a", (x0 + 7.4, 15.4, z + .15), (3.2, .5, .3), whole=True).box("glow_a", (x0 + 7.4, 14, z + .15), (.5, 3.4, .3), whole=True).box("glow_a", (x0 + 6, 13.9, z + .15), (1.7, .6, .3), whole=True).box("glow_a", (x0 + 8.8, 13.9, z + .15), (1.7, .6, .3), whole=True).box("glow_a", (x0 + 7.4, 12.3, z + .15), (2, .5, .3), whole=True)      # Kupiec
+    f.part("pola", p, (x0, 15, z0), "tulow")
+    l = arm((-6.6, 21.2, 0), (-9.6, 15.4, -3.6), (-1, 14.6, -7.4), "dark", skin="tanned", grip=(0, 1, 0), w=4.4, cuff="violet", hand="hide_d", knuckles="tanned", left=True)
+    f.part("reka_l", l, (-6.6, 21.2, 0), "tulow")
+    r = arm((6.6, 21.2, 0), (11.2, 16.6, -3.6), (6.6, 22.2, -9.6), "dark", skin="tanned", grip=(-.1, 1, .1), w=4.4, cuff="violet", hand="hide_d", knuckles="tanned")
+    f.part("reka_p", r, (6.6, 21.2, 0), "tulow")
+    g, at = Piece(), v(6.2, 24.2, -9.8)
+    rod(g, "tanned", at, at + (0, 2.4, 0), 1.15).box("tanned", at + (0, 3, .1), (1.05, 1.6, 1.05), (-10, 0, 0))
+    f.part("palec", g, at, "reka_p")
+    # a rat that has seen it all
+    q, at = Piece(), v(-6.6, 24.6, .6)
+    q.box("h_grey_d", at + (0, 1.3, .6), (2.8, 2.8, 4), (-10, 0, 0)).box("h_grey", at + (0, 2.3, -1.6), (2.3, 2, 2.6), (8, 0, 0)).box("h_grey", at + (0, 1.9, -3.2), (1.3, 1.2, 1.4), (12, 0, 0)).box("pinky", at + (0, 2, -4), (.7, .6, .5)).box("pinky", at + (1.2, 3.6, -1), (1.3, 1.4, .4), (0, -20, -14)).box("pinky", at + (-1.2, 3.6, -1), (1.3, 1.4, .4), (0, 20, 14))
+    q.box("ruby", at + (.95, 2.7, -2.6), (.5, .6, .5), whole=True).box("ruby", at + (-.95, 2.7, -2.6), (.5, .6, .5), whole=True)
+    q.horn(["pinky"], (at + (0, .8, 2.4), at + (-1.4, 0, 4.6), at + (-1, -2.6, 5.6), at + (-2.4, -4.4, 5)), .7, .4, 6)
+    f.part("szczur", q, at, "tulow")
+
+    # he looks round, puts a finger to his lips, calls with it and opens his coat
+    f.move("tulow", (0, (0, 0, 0)), (24, (-3, 10, 0)), (52, (-3, -10, 0)), (68, (-9, 0, 0)), (100, (-9, 4, 0)), (136, (-7, 4, 0)), (148, (2, 0, 0)), (200, (2, 0, 0)), (214, (0, 0, 0)))
+    f.move("glowa", (0, (0, 0, 0)), (12, (0, 34, 0)), (28, (0, 34, 2)), (40, (0, -36, 0)), (56, (0, -36, -2)), (68, (4, 0, 0)), (100, (4, 6, 8)), (134, (2, 6, 8)), (150, (-14, 14, 0)), (170, (-4, 0, -6)), (200, (0, 0, 6)), (212, (0, 0, 0)))
+    f.move("oczy", (0, (0, 0, 0)), (6, (0, 0, 0), (-.5, 0, 0)), (28, (0, 0, 0), (-.5, 0, 0)), (32, (0, 0, 0), (.5, 0, 0)), (56, (0, 0, 0), (.5, 0, 0)), (62, (0, 0, 0)))
+    down, lips, call = (-62, 6, 12), (4, 38, 0), (-6, 2, 0)
+    f.move("reka_p", (0, down), (56, down), (70, lips), (96, lips), (106, call), (138, call), (150, down))
+    f.move("palec", (0, (70, 0, 0)), (58, (70, 0, 0)), (68, (0, 0, 0)), (106, (0, 0, 0)), *[(106 + 5 * i, (0 if i % 2 == 0 else 78, 0, 0)) for i in range(1, 7)], (146, (70, 0, 0)))
+    f.move("pola", (0, (0, 0, 0)), (146, (0, 0, 0)), (158, (0, 152, 0), "out"), (164, (0, 144, 0)), (196, (0, 148, 0)), (208, (0, 0, 0)))
+    f.move("reka_l", (0, (0, 0, 0)), (146, (0, 0, 0)), (158, (0, 84, 0), "out"), (164, (0, 79, 0)), (196, (0, 82, 0)), (208, (0, 0, 0)))
+    f.move("szczur", (0, (0, 0, 0)), (14, (10, 26, 0)), (30, (-6, -10, 0)), (44, (8, -30, 0)), (60, (0, 0, 0)), (64, (24, 0, 0), (0, -3.6, 2)), (104, (24, 0, 0), (0, -3.6, 2)), (110, (-8, -20, 0)), (150, (0, 0, 0)), (160, (14, -34, 0)), (196, (14, -34, 0)))
+    f.on(150, "szelest", (-6, 14, -6)).on(160, "blysk", (-10, 21, -7)).on(172, "blysk", (-14, 15, -8)).on(184, "blysk", (-10, 15, -7)).on(204, "szelest", (-4, 14, -6))
+    return f
+
+
+FIGURES = {"lowcy/rusznikarz": rusznikarz, "lowcy/optyk": optyk, "lowcy/platnerz": platnerz, "lowcy/hodowca": hodowca, "lowcy/bankier": bankier,
+           "lowcy/paser": paser}
