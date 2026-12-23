@@ -34,6 +34,8 @@ final class Tutorial {
     private static final double PATH_STEP = 0.8;
     /** Close enough to the goal: only the glowing column over it stays. */
     private static final double NEAR = 2.5;
+    /** So much range ends the step at the shooting range without a golden hit: 30 shots at the first target. */
+    private static final long RANGE_WITHOUT_GOLD = 60;
 
     private final Plugin plugin;
     private final HuntGame game;
@@ -79,6 +81,7 @@ final class Tutorial {
         game.hunter(player)
                 .ifPresent(hunter -> TutorialStep.of(hunter.tutorial())
                         .filter(step -> switch (step) {
+                            case STRZELNICA -> signal.equals(HuntGame.GOLDEN_FIELD);
                             case SMYCZ -> signal.equals(HuntGame.ITEM_PENS) || signal.equals("handlarz:ZWIERZETA");
                             case HANDLARZE ->
                                 signal.equals("handlarz:BRON")
@@ -115,8 +118,9 @@ final class Tutorial {
             case CELOWNIK -> game.isAiming(player);
             case ZLAP -> hunter.caught() > 0;
             case DRUZYNA -> !hunter.team().isEmpty();
-            // Without a pen there is no training spot: nothing to show then.
-            case STRZELNICA -> hunter.range() > 0 || !game.hasPen(player);
+            // The weapon shoots by itself, so the golden field is what there is to learn. Whoever does not find it goes
+            // on after half a minute. Without a pen there is no training spot: nothing to show then.
+            case STRZELNICA -> hunter.range() >= RANGE_WITHOUT_GOLD || !game.hasPen(player);
             default -> false;
         };
     }

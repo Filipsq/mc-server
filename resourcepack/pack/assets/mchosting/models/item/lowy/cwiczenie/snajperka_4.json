@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/lowy/snajperka",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        -90.0,
+        74.0,
+        53.0
+      ],
+      "translation": [
+        -0.451,
+        1.684,
+        1.637
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    }
+  }
+}

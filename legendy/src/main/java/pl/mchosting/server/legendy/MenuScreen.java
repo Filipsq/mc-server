@@ -79,6 +79,17 @@ abstract class MenuScreen implements Screen {
         area(slots, item, action == null ? null : click -> action.run());
     }
 
+    /**
+     * A picture larger than one slot: the item stands in {@code centre}, the other {@code slots} carry the same
+     * description and click with nothing drawn (without the resource pack they stay empty).
+     */
+    final void large(int[] slots, int centre, LegendStyle.Builder item, Runnable action) {
+        put(centre, item.build(), action);
+        if (!player.hasResourcePack()) return;
+        ItemStack side = item.hidden(player).build();
+        for (int slot : slots) if (slot != centre) put(slot, side.clone(), action);
+    }
+
     /** Slots of the rectangle from {@code first} (top-left) to {@code last} (bottom-right). */
     static int[] rect(int first, int last) {
         int width = last % 9 - first % 9 + 1, height = last / 9 - first / 9 + 1;

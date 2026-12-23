@@ -1,0 +1,2520 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/kazen_0.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/kazen_1.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/kazen_2.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/kazen_3.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/kazen_4.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/kazen_5.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/kazen_6.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/kazen_7.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ignar_0.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ignar_1.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ignar_2.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ignar_3.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ignar_4.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ignar_5.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ignar_6.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ignar_7.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/hyora_0.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/hyora_1.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/hyora_2.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/hyora_3.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/hyora_4.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/hyora_5.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/hyora_6.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/hyora_7.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/raigen_0.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/raigen_1.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/raigen_2.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/raigen_3.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/raigen_4.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/raigen_5.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/raigen_6.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/raigen_7.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/noctis_0.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/noctis_1.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/noctis_2.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/noctis_3.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/noctis_4.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/noctis_5.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/noctis_6.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/noctis_7.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/terron_0.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/terron_1.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/terron_2.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/terron_3.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/terron_4.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/terron_5.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/terron_6.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/terron_7.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/umbra_0.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/umbra_1.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/umbra_2.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/umbra_3.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/umbra_4.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/umbra_5.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/umbra_6.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/umbra_7.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/solaris_0.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/solaris_1.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/solaris_2.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/solaris_3.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/solaris_4.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/solaris_5.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/solaris_6.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/solaris_7.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/astra_0.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/astra_1.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/astra_2.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/astra_3.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/astra_4.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/astra_5.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/astra_6.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/astra_7.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/arcanum_0.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/arcanum_1.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/arcanum_2.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/arcanum_3.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/arcanum_4.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/arcanum_5.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/arcanum_6.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/arcanum_7.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/draven_0.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/draven_1.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/draven_2.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/draven_3.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/draven_4.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/draven_5.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/draven_6.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/draven_7.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/hanami_0.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/hanami_1.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/hanami_2.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/hanami_3.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/hanami_4.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/hanami_5.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/hanami_6.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/hanami_7.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/nereus_0.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/nereus_1.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/nereus_2.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/nereus_3.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/nereus_4.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/nereus_5.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/nereus_6.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/nereus_7.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/feral_0.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/feral_1.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/feral_2.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/feral_3.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/feral_4.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/feral_5.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/feral_6.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/feral_7.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/grimor_0.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/grimor_1.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/grimor_2.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/grimor_3.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/grimor_4.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/grimor_5.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/grimor_6.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/grimor_7.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/vortex_0.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/vortex_1.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/vortex_2.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/vortex_3.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/vortex_4.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/vortex_5.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/vortex_6.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/vortex_7.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/crimson_0.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/crimson_1.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/crimson_2.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/crimson_3.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/crimson_4.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/crimson_5.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/crimson_6.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/crimson_7.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/chronos_0.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/chronos_1.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/chronos_2.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/chronos_3.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/chronos_4.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/chronos_5.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/chronos_6.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/chronos_7.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/nebula_0.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/nebula_1.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/nebula_2.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/nebula_3.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/nebula_4.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/nebula_5.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/nebula_6.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/nebula_7.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/eternum_0.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/eternum_1.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/eternum_2.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/eternum_3.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/eternum_4.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/eternum_5.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/eternum_6.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/eternum_7.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_0.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_0.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_1.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_1.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_2.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_2.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_3.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_3.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_4.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_4.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_5.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_5.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_6.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_6.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_7.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_7.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_8.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_8.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_9.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_9.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_10.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_10.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_11.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_11.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_12.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_12.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_13.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_13.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_14.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_14.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_15.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_15.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_16.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_16.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_17.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_17.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_18.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_18.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_19.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_19.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_20.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_20.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_21.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_21.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_22.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_22.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_23.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_23.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ring_24.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/charge_24.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_1.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_2.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_3.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_4.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_5.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_6.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_7.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_8.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_9.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_10.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_11.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_12.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_13.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_14.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_15.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_16.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_17.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_18.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_19.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_20.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_21.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_22.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_23.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_24.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_25.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_26.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_27.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_28.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_29.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_30.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_31.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_32.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_33.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_34.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_35.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_36.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_37.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_38.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_39.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_40.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_41.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_42.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_43.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_44.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_45.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_46.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_47.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_48.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_49.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_50.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_51.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_52.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_53.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_54.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_55.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_56.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_57.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_58.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_59.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/seconds_60.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ribbon_0.png",
+      "height": 11,
+      "ascent": -51,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ribbon_1.png",
+      "height": 11,
+      "ascent": -51,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/ribbon_2.png",
+      "height": 11,
+      "ascent": -51,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/flash_0.png",
+      "height": 32,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/flash_1.png",
+      "height": 40,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/halo_0.png",
+      "height": 48,
+      "ascent": -12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/halo_1.png",
+      "height": 48,
+      "ascent": -12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "space",
+      "advances": {
+        "": -1,
+        "": -2,
+        "": -4,
+        "": -8,
+        "": -16,
+        "": -32,
+        "": -64,
+        "": -128,
+        "": -256,
+        "": 1,
+        "": 2,
+        "": 4,
+        "": 8,
+        "": 16,
+        "": 32,
+        "": 64,
+        "": 128,
+        "": 256
+      }
+    }
+  ]
+}

@@ -2,11 +2,17 @@ package pl.mchosting.server.legendy;
 
 import static pl.mchosting.server.legendy.LegendMenu.item;
 
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.SwingAnimation;
 import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.inventory.EquipmentSlotGroup;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
 import pl.mchosting.server.legendy.combat.Loadout;
@@ -15,6 +21,14 @@ import pl.mchosting.server.legendy.combat.WeaponSpec;
 
 /** Builds the items that show weapons: in the hand, in menus and in the reveal. */
 final class WeaponItems {
+    /** Ends the name of the model of a weapon that is away from the hand: drawn in the hotbar, but not in the hand. */
+    static final String AWAY = "_cios";
+    /** What others see the arm do when the weapon comes down. */
+    static final SwingAnimation STRIKE = SwingAnimation.swingAnimation()
+            .type(SwingAnimation.Animation.WHACK)
+            .duration(7)
+            .build();
+
     private WeaponItems() {}
 
     /** The bare model of a weapon, for displays. */
@@ -48,6 +62,34 @@ final class WeaponItems {
         ItemStack stack = item(
                 Material.IRON_SWORD, "<" + weapon.rarity().tag + ">" + weapon.name(), lines.toArray(String[]::new));
         stack.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", weapon.model())));
+        if (Hands.swings(weapon)) still(stack);
+        return stack;
+    }
+
+    /** The weapon itself strikes (see {@link Hands}), so on a click the game must neither wave nor lower the item. */
+    private static void still(ItemStack stack) {
+        stack.editMeta(meta -> {
+            // After an attack an item stays low until it is ready again; this one always is.
+            meta.addAttributeModifier(
+                    Attribute.ATTACK_SPEED,
+                    new AttributeModifier(
+                            new NamespacedKey("mchosting", "legendy_zamach"),
+                            1000,
+                            AttributeModifier.Operation.ADD_NUMBER,
+                            EquipmentSlotGroup.MAINHAND));
+            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+        });
+        stack.setData(
+                DataComponentTypes.ATTACK_ANIMATION,
+                SwingAnimation.swingAnimation()
+                        .type(SwingAnimation.Animation.NONE)
+                        .duration(1));
+    }
+
+    /** The same weapon while it is away from the hand (see {@link Hands}). */
+    static ItemStack away(WeaponSpec weapon, ItemStack held) {
+        ItemStack stack = held.clone();
+        stack.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", weapon.model() + AWAY)));
         return stack;
     }
 

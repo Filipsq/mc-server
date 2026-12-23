@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/lowy/rewolwer",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        27.0,
+        90.0,
+        -42.0
+      ],
+      "translation": [
+        1.13,
+        2.407,
+        4.246
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    }
+  }
+}

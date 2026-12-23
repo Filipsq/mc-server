@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/legendy/bron/crimson",
+  "display": {
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        -45
+      ],
+      "translation": [
+        -1.424,
+        3.076,
+        0
+      ],
+      "scale": [
+        1.0072,
+        1.0072,
+        1.0072
+      ]
+    }
+  }
+}

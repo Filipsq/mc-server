@@ -297,7 +297,7 @@ final class Trading {
         Hunter.TradeResult result = Hunter.trade(hunterA.get(), session.a.offer, hunterB.get(), session.b.offer);
         switch (result) {
             case DONE -> {
-                end(session, "<green>Wymiana udana! Nowe zwierzęta czekają w <white>Twoje zwierzęta</white>.", "");
+                end(session, "<green>Wymiana udana! Nowe zwierzęta są w oknie <white>„Twoje zwierzęta”</white>.", "");
                 game.bought(a);
                 game.bought(b);
                 game.refreshPen(a, hunterA.get());

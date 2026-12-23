@@ -207,6 +207,19 @@ public final class Fighter {
         return current == null || hitsDone >= current.hits();
     }
 
+    /**
+     * True for a swing that has only just begun. The key that dodges also swings the arm, so it may be that swing and
+     * a dodge may take it back. Skills and ultimates, second parts included, were paid for and are never taken back.
+     */
+    public boolean stray(int now) {
+        return current != null && (slot == Slot.BASIC || slot == Slot.HEAVY) && elapsed(now) <= 1;
+    }
+
+    /** True when a button was pressed that will start another attack right after the running one. */
+    public boolean waiting() {
+        return buffered != null;
+    }
+
     /** Drops the running move, e.g. when the player dashes out of its recovery. */
     public void cancel(int now) {
         if (current != null && slot == Slot.BASIC) {

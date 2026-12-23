@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/lowy/luk_mrozu",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        5.0,
+        -90.0,
+        25.0
+      ],
+      "translation": [
+        1.13,
+        3.409,
+        2.525
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    }
+  }
+}

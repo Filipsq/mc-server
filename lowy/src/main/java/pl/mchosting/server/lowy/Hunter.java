@@ -23,7 +23,7 @@ import java.util.random.RandomGenerator;
  */
 final class Hunter {
 
-    /** Animals kept at once (placed or not); one chest menu page. A new catch over it is sold. */
+    /** Animals kept at once (placed or not); one chest menu page. Over it the weakest one is sold. */
     static final int MAX_ANIMALS = 45;
     /** Training hits closer together than this count once (a crossbow with Multishot, spam). */
     static final long TRAIN_COOLDOWN_MILLIS = 600;
@@ -68,6 +68,7 @@ final class Hunter {
     private final Set<Trail> trails = EnumSet.noneOf(Trail.class);
     private Trail trail;
     private final Set<PenDecor> decor = EnumSet.noneOf(PenDecor.class);
+    private boolean bestFirst;
     private long nextId = 1;
     private int rebirths;
     /** Rebirth points not spent yet. */
@@ -173,6 +174,8 @@ final class Hunter {
         List<Specimen> toA = b.takeAll(giveB);
         toB.forEach(specimen -> b.animals.add(new OwnedAnimal(b.nextId++, specimen, false)));
         toA.forEach(specimen -> a.animals.add(new OwnedAnimal(a.nextId++, specimen, false)));
+        a.keepBest();
+        b.keepBest();
         return TradeResult.DONE;
     }
 
@@ -344,6 +347,7 @@ final class Hunter {
         team.removeIf(id -> indexOf(id) < 0);
         book.record(result.specimen());
         animals.add(new OwnedAnimal(nextId++, result.specimen(), placedCount() < slots));
+        keepBest();
         return Optional.of(result);
     }
 
@@ -361,6 +365,7 @@ final class Hunter {
             OwnedAnimal animal = animals.get(index);
             animals.set(index, new OwnedAnimal(animal.id(), specimen, animal.placed(), animal.section()));
             book.record(specimen);
+            keepBest();
         });
         return upgraded;
     }
@@ -429,6 +434,7 @@ final class Hunter {
         animals.remove(index);
         team.remove(Long.valueOf(id));
         nursery.add(new Nursery.Guest(specimen, stay, nowMillis + stay.millis()));
+        keepBest();
         return NurseryLeave.LEFT;
     }
 
@@ -443,6 +449,7 @@ final class Hunter {
         Specimen specimen = Nursery.pickUp(nursery.remove(place), nowMillis, random);
         book.record(specimen);
         animals.add(new OwnedAnimal(nextId++, specimen, placedCount() < slots));
+        keepBest();
         return Optional.of(specimen);
     }
 
@@ -474,6 +481,7 @@ final class Hunter {
             return TeamChange.MISSING;
         }
         if (team.remove(Long.valueOf(id))) {
+            keepBest();
             return TeamChange.LEFT;
         }
         if (team().size() >= teamSize()) {
@@ -481,6 +489,7 @@ final class Hunter {
         }
         animals.set(index, animals.get(index).withPlaced(false));
         team.add(id);
+        keepBest();
         return TeamChange.JOINED;
     }
 
@@ -783,28 +792,53 @@ final class Hunter {
         range = Math.max(0, Money.add(range, amount));
     }
 
+    /**
+     * Keeps a new catch. With no room left the weakest animal is sold for it, or the catch itself if
+     * nothing the hunter has is weaker ({@link #givesWayTo}).
+     */
     CatchOutcome addCatch(Specimen specimen) {
         caught++;
         book.record(specimen);
         if (animals.size() >= MAX_ANIMALS) {
-            earn(specimen.sellValue());
-            return CatchOutcome.SOLD;
+            Optional<OwnedAnimal> weakest = givesWayTo(specimen);
+            if (weakest.isEmpty()) {
+                earn(specimen.sellValue());
+                return CatchOutcome.SOLD;
+            }
+            sell(weakest.get().id());
         }
-        boolean place = placedCount() < slots;
-        animals.add(new OwnedAnimal(nextId++, specimen, place));
-        return place ? CatchOutcome.PLACED : CatchOutcome.STORED;
+        OwnedAnimal animal = new OwnedAnimal(nextId++, specimen, placedCount() < slots);
+        animals.add(animal);
+        keepBest();
+        return animals.get(indexOf(animal.id())).placed() ? CatchOutcome.PLACED : CatchOutcome.STORED;
     }
 
     /**
-     * A hit on the training target. Returns the range it gave, 0 if it came too soon after the
-     * last one.
+     * The animal that would be sold to make room for this one: the weakest in the storage, or in the
+     * pen if the storage is empty. Never a helper. Empty while there is room, or when the new one is
+     * not better.
      */
-    long train(long nowMillis) {
+    Optional<OwnedAnimal> givesWayTo(Specimen specimen) {
+        if (animals.size() < MAX_ANIMALS) {
+            return Optional.empty();
+        }
+        return animals.stream()
+                .filter(animal -> !team.contains(animal.id()))
+                .min(Comparator.comparing(OwnedAnimal::placed)
+                        .thenComparing(animal -> animal.specimen().income()))
+                .filter(animal -> animal.specimen().income().compareTo(specimen.income()) < 0);
+    }
+
+    /**
+     * A hit on the training target that counts {@code factor} times. Returns the range it gave, 0 if it
+     * came too soon after the last one.
+     */
+    long train(long nowMillis, int factor) {
         if (nowMillis - lastTrainMillis < TRAIN_COOLDOWN_MILLIS) {
             return 0;
         }
         lastTrainMillis = nowMillis;
-        long gained = rangePerHit();
+        long gained = Money.times(rangePerHit(), factor);
         range = Money.add(range, gained);
         return gained;
     }
@@ -844,6 +878,7 @@ final class Hunter {
             return Purchase.TOO_POOR;
         }
         slots = next.get().slots();
+        fillPen();
         return Purchase.BOUGHT;
     }
 
@@ -859,7 +894,10 @@ final class Hunter {
         return Purchase.BOUGHT;
     }
 
-    /** Puts an animal into the pen or takes it out. */
+    /**
+     * Puts an animal into the pen or takes it out. A choice made by hand ends {@link #bestFirst}:
+     * it would undo the choice at once.
+     */
     Toggle toggle(long id) {
         int index = indexOf(id);
         if (index < 0) {
@@ -868,6 +906,7 @@ final class Hunter {
         OwnedAnimal animal = animals.get(index);
         if (animal.placed()) {
             animals.set(index, animal.withPlaced(false));
+            bestFirst = false;
             return Toggle.REMOVED;
         }
         if (placedCount() >= slots) {
@@ -876,6 +915,7 @@ final class Hunter {
         // An animal goes either into the pen or with the hunter.
         team.remove(Long.valueOf(id));
         animals.set(index, animal.withPlaced(true));
+        bestFirst = false;
         return Toggle.PLACED;
     }
 
@@ -887,6 +927,7 @@ final class Hunter {
         }
         BigInteger value = animals.remove(index).specimen().sellValue();
         earn(value);
+        keepBest();
         return value;
     }
 
@@ -901,6 +942,41 @@ final class Hunter {
         }
         earn(total);
         return total;
+    }
+
+    /** True if the best earners take the places of the pen by themselves. Off until the player wants it. */
+    boolean bestFirst() {
+        return bestFirst;
+    }
+
+    void setBestFirst(boolean on) {
+        bestFirst = on;
+        keepBest();
+    }
+
+    /** From a save: the animals keep the places they are in. */
+    void restoreBestFirst(boolean on) {
+        bestFirst = on;
+    }
+
+    /** After the animals changed: the best earners move in, if the player left that to the game. */
+    private void keepBest() {
+        if (bestFirst) {
+            placeBest();
+        }
+    }
+
+    /** New places go to the best animals that have none; the ones the player chose stay. */
+    private void fillPen() {
+        keepBest();
+        for (OwnedAnimal animal : animals()) {
+            if (placedCount() >= slots) {
+                return;
+            }
+            if (!animal.placed() && !team.contains(animal.id())) {
+                animals.set(indexOf(animal.id()), animal.withPlaced(true));
+            }
+        }
     }
 
     /** Fills the pen with the best earners. */

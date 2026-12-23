@@ -414,6 +414,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         m.save();
         room.resetOffers();
         Expedition.stride(m.player, false);
+        m.player.resetPlayerTime();
         m.stand();
         room.party.remove(m);
         room.clear();
@@ -439,6 +440,14 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         Player player = event.getPlayer();
         if (gallery.contains(player.getWorld()) && !player.hasPermission(ModelGallery.PERMISSION))
             getServer().getScheduler().runTask(this, () -> lobby.sendToLobby(player.getUniqueId()));
+    }
+
+    /** A command may take the player to another world, which the server refuses while a weapon model rides on them. */
+    @EventHandler(priority = org.bukkit.event.EventPriority.LOWEST)
+    public void command(PlayerCommandPreprocessEvent e) {
+        UUID id = e.getPlayer().getUniqueId();
+        Expedition room = rooms.get(id);
+        if (room != null) room.fray.hands.drop(members.get(id));
     }
 
     @EventHandler
@@ -665,7 +674,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
 
     private void evolved(Member m, int id) {
         int stars = m.roster.stars[id];
-        m.tell("<gold>✦ " + Roster.NAMES[id] + " • ulepszenie " + (stars + 1) + " • moc " + m.roster.power(id));
+        m.tell("<gold>✦ " + Roster.NAMES[id] + " • ulepszenie " + (stars + 1) + " • siła " + m.roster.power(id));
         m.player.playSound(m.player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, .75f + stars * .18f);
         m.player.spawnParticle(
                 org.bukkit.Particle.END_ROD, m.player.getLocation().add(0, 1, 0), stars * 12, .65, .7, .65, .06);

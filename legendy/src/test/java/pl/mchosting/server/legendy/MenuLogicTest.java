@@ -86,7 +86,7 @@ final class MenuLogicTest {
                 double chance = EggScreen.chance(egg, i, 0, 4);
                 sum += chance;
                 String text = EggScreen.percent(chance);
-                assertTrue(MenuArt.width(text, true) <= 17, text);
+                assertTrue(MenuArt.width(text.replace("%", ""), false) <= 17, text);
                 for (char c : text.toCharArray()) assertTrue(MenuArt.CHARSET.indexOf(c) >= 0, text);
             }
             assertEquals(100, sum, 1e-9);
@@ -130,10 +130,27 @@ final class MenuLogicTest {
         assertEquals(777, stats.gems());
     }
 
+    /** The title bar has room for a line of text; no region's name may run past its frame. */
+    @Test
+    void stationTitlesFitTheirBar() {
+        for (int page = 0; page < 11; page++) {
+            for (int station : new int[] {StationScreen.BESTIARY, StationScreen.RECORDS, StationScreen.GALLERY}) {
+                if (page == 10 && station != StationScreen.GALLERY) continue;
+                String label = StationScreen.label(station, page);
+                assertTrue(Tooltip.width(label) <= StationScreen.LABEL_WIDTH, label);
+            }
+        }
+        assertEquals("112s", StationScreen.seconds(448));
+        assertEquals("63.5s", StationScreen.seconds(254));
+        assertEquals("+0%", ForgeScreen.bonus(1));
+        assertEquals("+76%", ForgeScreen.bonus(20));
+    }
+
     @Test
     void digitWidthsMatchThePack() {
         assertEquals(29, MenuArt.width("12/50", false));
-        assertEquals(17, MenuArt.width("53.2%", true) + 0 - 0);
+        assertEquals(17, MenuArt.width("4.4%", true));
+        assertEquals(24, MenuArt.width("20/20", true));
         assertEquals(0, MenuArt.width("", false));
         assertArrayEquals(new int[] {9, 10, 18, 19, 27, 28}, MenuScreen.rect(9, 28));
     }

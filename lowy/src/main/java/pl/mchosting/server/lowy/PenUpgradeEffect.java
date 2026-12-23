@@ -7,13 +7,13 @@ import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
-import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
 import org.joml.Matrix4f;
 
 /**
@@ -27,6 +27,13 @@ import org.joml.Matrix4f;
 final class PenUpgradeEffect {
     private static final float QUARTER = (float) (Math.PI / 2);
     private static final int TURN_TICKS = 2 * (PenWave.FLIP_FRAMES - 1) - 1;
+    /** The sparks and sounds are sent to players so near, in blocks. */
+    private static final double SEEN_FROM = 96;
+    /** A sound played this loud to the owner's body, where the camera started, is still heard at the camera. */
+    private static final float ACROSS_THE_PEN = 8;
+
+    /** The owner, and the camera that shows them the wave. */
+    record Viewer(Player owner, Entity camera) {}
 
     /** One block of the pen, with the frame its turn starts. */
     private static final class Flip {
@@ -56,19 +63,35 @@ final class PenUpgradeEffect {
     private final int gateZ;
     private final Particle trail;
     private final Location center;
-    private int lastFrame;
-    private int frame = -1;
+    private final PenStyle style;
+    private final int top;
+    private final Viewer viewer;
+    private List<Player> seers = List.of();
+    private int frame;
 
     /**
      * @param blocks every block of the plot that the rebuild could have touched
      * @param before what those blocks were before the rebuild, in the same order
+     * @param wait frames before the wave starts
+     * @param viewer null when no camera shows the wave
      */
-    PenUpgradeEffect(World world, Plot plot, int offsetX, int slots, List<Block> blocks, List<BlockData> before) {
+    PenUpgradeEffect(
+            World world,
+            Plot plot,
+            int offsetX,
+            int slots,
+            List<Block> blocks,
+            List<BlockData> before,
+            int wait,
+            Viewer viewer) {
+        this.viewer = viewer;
         this.world = world;
         this.plot = plot;
         this.offsetX = offsetX;
+        frame = -1 - wait;
+        style = PenStyle.forSlots(slots);
         gateZ = plot.opensNorth() ? plot.penMinZ() : plot.penMaxZ();
-        trail = switch (PenStyle.forSlots(slots)) {
+        trail = switch (style) {
             case LAKA, LAS -> Particle.HAPPY_VILLAGER;
             case SAD -> Particle.CHERRY_LEAVES;
             case BURSZTYN -> Particle.WAX_ON;
@@ -82,6 +105,7 @@ final class PenUpgradeEffect {
         int height = PenUpgrade.upperFloor(slots) ? Plot.UPPER_FLOOR : 0;
         center =
                 new Location(world, plot.aisleX() + offsetX + 0.5, Layout.STAND_Y + height + 1.5, plot.middleZ() + 0.5);
+        int highest = Layout.STAND_Y;
         for (int i = 0; i < blocks.size(); i++) {
             Block block = blocks.get(i);
             BlockData old = before.get(i);
@@ -92,18 +116,34 @@ final class PenUpgradeEffect {
             int rows = block.getZ() - gateZ;
             int start = PenWave.start(rows, block.getY() - Layout.STAND_Y);
             waiting.add(new Flip(block, old, now, start, rows < 0 ? -QUARTER : QUARTER));
-            lastFrame = Math.max(lastFrame, PenWave.end(start));
+            if (!now.getMaterial().isAir()) {
+                highest = Math.max(highest, block.getY());
+            }
             // New solid blocks hold the animals from the first moment, before they can be seen.
             boolean inAir = old.getMaterial().isAir() && now.getMaterial().isSolid();
             block.setBlockData(inAir ? barrier : old, false);
         }
+        top = highest;
         waiting.sort(Comparator.comparingInt(flip -> flip.start));
-        world.playSound(center, Sound.BLOCK_BEACON_ACTIVATE, 0.6f, 1.6f);
+    }
+
+    /** True in the moment the front of the wave is in this row of the map. */
+    boolean runsUnder(int z) {
+        return frame >= 0 && Math.abs(z - gateZ) == frame;
     }
 
     /** Called every two ticks. Return true when the owner can discard this animation. */
     boolean advance() {
         frame++;
+        if (frame < 0) {
+            return false;
+        }
+        seers = world.getPlayers().stream()
+                .filter(player -> watches(player) || player.getLocation().distance(center) < SEEN_FROM)
+                .toList();
+        if (frame == 0) {
+            sound("block.beacon.activate", 0.6f, 1.6f);
+        }
         turning.removeIf(flip -> {
             if (frame == flip.start + 1) {
                 turn(flip.leaving, flip.turn, 0.05f);
@@ -121,18 +161,66 @@ final class PenUpgradeEffect {
             turning.add(flip);
         }
         if (waiting.isEmpty() && turning.isEmpty()) {
-            for (int x : new int[] {plot.minX(), plot.maxX()}) {
-                for (int z : new int[] {plot.penMinZ(), plot.penMaxZ()}) {
-                    Location corner = new Location(world, x + offsetX + 0.5, center.getY() + 3, z + 0.5);
-                    world.spawnParticle(Particle.FIREWORK, corner, 14, 0.2, 0.4, 0.2, 0.08);
-                }
-            }
-            world.playSound(center, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.2f, 1.2f);
-            world.playSound(center, Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.4f);
+            finish();
             return true;
         }
         crest();
         return false;
+    }
+
+    /** True while this player looks at the wave through the camera. */
+    private boolean watches(Player player) {
+        return viewer != null
+                && player.equals(viewer.owner())
+                && Ears.of(player).equals(viewer.camera());
+    }
+
+    /** A sound from the middle of the pen. It would not carry as far as the camera, so that has it with it. */
+    private void sound(String key, float volume, float pitch) {
+        for (Player player : seers) {
+            if (watches(player)) {
+                player.playSound(viewer.camera(), key, volume, pitch);
+            } else {
+                player.playSound(center, key, volume, pitch);
+            }
+        }
+    }
+
+    /** The building says hello. For its owner that goes on after the camera brought them back. */
+    private void greet() {
+        for (Player player : seers) {
+            if (watches(player)) {
+                player.playSound(player, style.voice, ACROSS_THE_PEN, 1f);
+            } else {
+                player.playSound(center, style.voice, 0.8f, 1f);
+            }
+        }
+    }
+
+    /** Sparks for everyone near, also for a camera high over the pen. */
+    private <T> void sparks(
+            Particle particle, Location at, int count, double x, double y, double z, double speed, T data) {
+        if (seers.isEmpty()) {
+            return;
+        }
+        world.spawnParticle(particle, seers, null, at.getX(), at.getY(), at.getZ(), count, x, y, z, speed, data, true);
+    }
+
+    /** The building stands: sparks at its corners and over its top, and it says hello in its own voice. */
+    private void finish() {
+        double corners = Math.min(top, Layout.STAND_Y + Plot.UPPER_FLOOR + 5) + 1.0;
+        for (int x : new int[] {plot.minX(), plot.maxX()}) {
+            for (int z : new int[] {plot.penMinZ(), plot.penMaxZ()}) {
+                Location corner = new Location(world, x + offsetX + 0.5, corners, z + 0.5);
+                sparks(Particle.FIREWORK, corner, 14, 0.2, 0.4, 0.2, 0.08, null);
+            }
+        }
+        Location above = center.clone();
+        above.setY(top + 1.5);
+        sparks(trail, above, 40, 4, 1, 4, 0.02, null);
+        sound("block.amethyst_block.chime", 1.2f, 1.2f);
+        sound("entity.player.levelup", 0.7f, 1.4f);
+        greet();
     }
 
     /** The glowing front of the wave, on both sides of the gate, with a rising note. */
@@ -149,12 +237,12 @@ final class PenUpgradeEffect {
                 double across = (double) (x - plot.minX()) / Plot.WIDTH;
                 Color colour = Color.fromRGB(PenWave.rainbow(across + frame / 12.0));
                 Location at = new Location(world, x + offsetX + 0.5, Layout.STAND_Y + 1.3, z + 0.5);
-                world.spawnParticle(Particle.DUST, at, 2, 0.25, 0.3, 0.1, 0, new Particle.DustOptions(colour, 1.6f));
+                sparks(Particle.DUST, at, 2, 0.25, 0.3, 0.1, 0, new Particle.DustOptions(colour, 1.6f));
             }
         }
         if (inside) {
             float pitch = Math.min(2f, 0.6f + frame * 0.07f);
-            world.playSound(center, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.5f, pitch);
+            sound("block.note_block.chime", 0.5f, pitch);
         }
     }
 
@@ -199,7 +287,7 @@ final class PenUpgradeEffect {
         remove(flip);
         if (!flip.after.getMaterial().isAir()) {
             Location top = flip.block.getLocation().add(0.5, 1.1, 0.5);
-            world.spawnParticle(trail, top, 1, 0.2, 0.1, 0.2, 0);
+            sparks(trail, top, 1, 0.2, 0.1, 0.2, 0, null);
         }
     }
 

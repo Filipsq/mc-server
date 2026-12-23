@@ -12,6 +12,7 @@ import pl.mchosting.server.legendy.combat.Armory;
 import pl.mchosting.server.legendy.combat.Move;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
 import pl.mchosting.server.legendy.vfx.Motifs;
+import pl.mchosting.server.legendy.vfx.Swing;
 import pl.mchosting.server.legendy.vfx.Timeline;
 
 /** The weapon catalogue and the effect book, read once from the plugin's own files when it starts. */
@@ -19,16 +20,20 @@ final class CombatData {
     private static Armory armory;
     private static Map<String, Timeline> effects = Map.of();
     private static Motifs motifs;
+    private static SfxBook sounds;
+    private static Swing.Book swings;
     private static final Map<String, Timeline> attacks = new java.util.concurrent.ConcurrentHashMap<>();
 
     private CombatData() {}
 
-    /** Reads {@code walka/bronie.yml} and {@code walka/efekty.yml}; a mistake in them stops the plugin early. */
+    /** Reads the files in {@code walka/}; a mistake in them stops the plugin early. */
     static void load() {
         armory = new Armory(read("walka/bronie.yml"));
         Map<String, Object> book = read("walka/efekty.yml");
         effects = Timeline.parseAll(book);
         motifs = Motifs.parse(book);
+        sounds = SfxBook.parse(read("walka/dzwieki.yml"));
+        swings = Swing.parse(read("walka/ruch.yml"));
     }
 
     /** Which weapon wears which motif. */
@@ -69,6 +74,57 @@ final class CombatData {
         String motif = motifs().of(weapon.id());
         Timeline own = motif == null ? null : effect(Motifs.hit(motif));
         return own != null ? own : effect("hit");
+    }
+
+    /** The effect on the other enemies of the same attack: a smaller one, the plain flash when its motif has none. */
+    static Timeline glance(WeaponSpec weapon) {
+        String motif = motifs().of(weapon.id());
+        Timeline own = motif == null ? null : effect(Motifs.glance(motif));
+        return own != null ? own : effect("hit");
+    }
+
+    /** What an attack leaves on every enemy it strikes: chains around a stunned one, for example; null for most. */
+    static Timeline onEnemy(Move move) {
+        return effect(move.vfx() + Motifs.ON_ENEMY);
+    }
+
+    /** What an attack stretches from enemy to enemy as it leaps between them; null for the plain bolt. */
+    static Timeline leap(Move move) {
+        return effect(move.vfx() + Motifs.LEAP);
+    }
+
+    /** The explosion of a weapon's projectile: its own when its motif has one, otherwise the one weapons share. */
+    static Timeline burst(WeaponSpec weapon) {
+        String motif = motifs().of(weapon.id());
+        Timeline own = motif == null ? null : effect(Motifs.burst(motif));
+        return own != null ? own : effect("burst");
+    }
+
+    /** What is seen where a projectile bounces or turns back; null for weapons whose motif shows nothing there. */
+    static Timeline turn(WeaponSpec weapon) {
+        String motif = motifs().of(weapon.id());
+        return motif == null ? null : effect(Motifs.turn(motif));
+    }
+
+    /**
+     * What is left for a moment of a projectile that did not burst, in the wall it ran into or in the air where its
+     * range was over; null for weapons whose motif shows nothing there.
+     */
+    static Timeline end(WeaponSpec weapon, boolean wall) {
+        String motif = motifs().of(weapon.id());
+        return motif == null ? null : effect(wall ? Motifs.stuck(motif) : Motifs.spent(motif));
+    }
+
+    /** The sounds of the attacks that have recordings of their own. */
+    static SfxBook sounds() {
+        if (armory == null) load();
+        return sounds;
+    }
+
+    /** How the weapons that strike in the player's own hands move. */
+    static Swing.Book swings() {
+        if (armory == null) load();
+        return swings;
     }
 
     static Armory armory() {

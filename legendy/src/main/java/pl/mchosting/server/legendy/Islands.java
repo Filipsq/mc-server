@@ -48,16 +48,13 @@ final class Islands extends ChunkGenerator {
         if (cz <= -30) {
             for (int j = 0; j < 16; j++) {
                 int z = cz * 16 + j, room = Route.index(z), mapped = Vault.level(z);
-                if (mapped >= 0) {
-                    for (int i = 0; i < 16; i++)
-                        vault(data, i, j, Colosseum.localX(cx * 16 + i), Vault.row(mapped, z), mapped / 5);
-                    continue;
-                }
-                if (room < 0 || room >= 500) continue;
                 for (int i = 0; i < 16; i++) {
                     int x = Colosseum.localX(cx * 16 + i);
-                    if (Math.abs(x) <= 23)
-                        hall(data, i, j, x, z - Route.z(room / 10, room % 10 + 1), room / 10, room % 10 + 1);
+                    Lobby.Column out = into(data, i, j);
+                    if (mapped >= 0) Vault.column(mapped, x, z, out);
+                    else if (room >= 0 && room < 500)
+                        Wilds.room(room / 10, Wilds.Shape.ROUND, room % 3)
+                                .column(x, z - Route.z(room / 10, room % 10 + 1), out);
                 }
             }
             return;
@@ -68,72 +65,22 @@ final class Islands extends ChunkGenerator {
             for (int j = 0; j < 16; j++) {
                 int x = Colosseum.localX(cx * 16 + i);
                 int z = cz * 16 + j;
-                if (area == 0) lobby(data, i, j, x, z);
+                if (area == 0) Lobby.column(x, z, into(data, i, j));
                 else arena(data, i, j, x, z - (area + 1) * 128, area - 1);
             }
-    }
-
-    /** One column of a mapped dungeon: halls, arenas, galleries and their shut doors. */
-    private void vault(ChunkData data, int i, int j, int x, int row, int region) {
-        Vault.Cell cell = Vault.cell(x, row);
-        if (cell == Vault.Cell.NONE) return;
-        Material rock = region == 0 ? Material.MOSSY_STONE_BRICKS : TRIM[region];
-        data.setRegion(i, 60, j, i + 1, 64, j + 1, Material.STONE);
-        switch (cell) {
-            case WALL -> {
-                data.setRegion(i, 64, j, i + 1, 70, j + 1, rock);
-                data.setBlock(i, 70, j, Math.floorMod(x + row, 6) == 0 ? Material.SEA_LANTERN : BAND[region]);
-            }
-            case DOOR -> {
-                var bars = (org.bukkit.block.data.MultipleFacing) Material.IRON_BARS.createBlockData();
-                bars.setFace(org.bukkit.block.BlockFace.EAST, true);
-                bars.setFace(org.bukkit.block.BlockFace.WEST, true);
-                data.setBlock(i, 64, j, BAND[region]);
-                for (int y = 65; y <= 68; y++) data.setBlock(i, y, j, bars);
-                data.setBlock(i, 69, j, rock);
-                data.setBlock(i, 70, j, BAND[region]);
-            }
-            case PATH -> {
-                boolean middle = (row - Vault.ENTRY) % Vault.PITCH == Vault.GALLERY / 2;
-                data.setBlock(
-                        i,
-                        64,
-                        j,
-                        !middle
-                                ? Material.POLISHED_ANDESITE
-                                : Math.floorMod(x, 8) == 0 ? Material.SEA_LANTERN : Material.SMOOTH_QUARTZ);
-            }
-            case NEST -> data.setBlock(i, 64, j, Material.CRYING_OBSIDIAN);
-            case RIM -> data.setBlock(i, 64, j, Material.OBSIDIAN);
-            case PILLAR -> {
-                data.setRegion(i, 64, j, i + 1, 69, j + 1, rock);
-                data.setBlock(i, 69, j, Material.SEA_LANTERN);
-            }
-            default ->
-                data.setBlock(
-                        i,
-                        64,
-                        j,
-                        Math.floorMod(x, 7) == 0 && Math.floorMod(row, 7) == 0
-                                ? Material.SEA_LANTERN
-                                : Math.floorMod(x + row, 9) == 0 ? TRIM[region] : FLOOR[region]);
-        }
     }
 
     /** Block data by block-state string; generation threads share it. */
     private static final java.util.Map<String, org.bukkit.block.data.BlockData> STATES =
             new java.util.concurrent.ConcurrentHashMap<>();
 
-    private void lobby(ChunkData data, int i, int j, int x, int z) {
-        Lobby.column(
-                x,
-                z,
-                (y, block) -> data.setBlock(
-                        i,
-                        y,
-                        j,
-                        STATES.computeIfAbsent(
-                                block, state -> org.bukkit.Bukkit.createBlockData("minecraft:" + state))));
+    /** Puts block-state strings into one column of a chunk. */
+    private static Lobby.Column into(ChunkData data, int i, int j) {
+        return (y, block) -> data.setBlock(
+                i,
+                y,
+                j,
+                STATES.computeIfAbsent(block, state -> org.bukkit.Bukkit.createBlockData("minecraft:" + state)));
     }
 
     private void arena(ChunkData data, int i, int j, int x, int z, int level) {
@@ -232,44 +179,5 @@ final class Islands extends ChunkGenerator {
                 default -> throw new IllegalArgumentException("Invalid region");
             }
         }
-    }
-
-    private void hall(ChunkData data, int i, int j, int x, int z, int level, int wave) {
-        int region = level / 5, u = Math.abs(x), v = Math.abs(z), r = x * x + z * z;
-        Material trim = TRIM[region], rock = region == 0 ? Material.MOSSY_STONE_BRICKS : trim;
-        if (r <= 144) {
-            data.setRegion(i, 60, j, i + 1, 64, j + 1, Material.STONE);
-            boolean stripe = switch (wave) {
-                case 1, 7 -> u == 3;
-                case 2, 8 -> (u + v) % 6 == 0;
-                case 3, 6, 9 -> Math.max(u, v) == wave;
-                case 4 -> u == v;
-                case 5 -> r >= 22 && r <= 30;
-                default -> r >= 60 && r <= 76 || u == 0 || v == 0;
-            };
-            data.setBlock(i, 64, j, u <= 1 && z < -6 ? BAND[region] : stripe ? trim : FLOOR[region]);
-            if (r >= 121) data.setBlock(i, 65, j, rock);
-            if (u == 3 && z == -9) {
-                data.setRegion(i, 65, j, i + 1, 71, j + 1, rock);
-                data.setBlock(i, 70, j, Material.SEA_LANTERN);
-            }
-            if (u <= 3 && z == -9) data.setBlock(i, 71, j, BAND[region]);
-            if (r > 92 && r < 110 && u == v) data.setBlock(i, 64, j, Material.SEA_LANTERN);
-            return;
-        }
-        if (r > 515) return;
-        int h = 68 + Math.floorMod(x * 31 + z * 13 + level, 4);
-        data.setRegion(i, 61, j, i + 1, 65, j + 1, rock);
-        if (region == 0 && (wave == 1 || wave == 7 || wave == 2) && r > 185) {
-            int d = Math.max(Math.abs(Math.floorMod(x + level, 7) - 3), Math.abs(Math.floorMod(z, 7) - 3));
-            if (d == 0) data.setRegion(i, 65, j, i + 1, 73, j + 1, Material.OAK_LOG);
-            if (d <= 2) data.setRegion(i, 72 + d, j, i + 1, 77, j + 1, Material.GREEN_WOOL);
-        } else if (r < 196 || wave == 10 && v > 15) {
-            boolean pier = u % 5 == 0 || v % 5 == 0;
-            int top = pier ? 74 + wave / 2 : h;
-            data.setRegion(i, 65, j, i + 1, top, j + 1, rock);
-            data.setBlock(i, top, j, pier ? Material.SEA_LANTERN : trim);
-            if (wave == 10 && z < -12 && u < 4) data.setBlock(i, top + 1, j, BAND[region]);
-        } else if (Math.floorMod(x * 13 + z * 17, 23) == 0) data.setRegion(i, 65, j, i + 1, h, j + 1, trim);
     }
 }

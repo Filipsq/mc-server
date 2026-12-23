@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/legendy/bron/raigen",
+  "display": {
+    "gui": {
+      "rotation": [
+        0,
+        0,
+        -45
+      ],
+      "translation": [
+        -0.668,
+        2.161,
+        0
+      ],
+      "scale": [
+        0.9454,
+        0.9454,
+        0.9454
+      ]
+    }
+  }
+}

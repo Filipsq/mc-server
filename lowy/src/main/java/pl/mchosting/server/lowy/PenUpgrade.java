@@ -40,6 +40,12 @@ record PenUpgrade(int slots, BigInteger price) {
         return slots > Plot.GROUND_SPOTS;
     }
 
+    /** "16 miejsc" or "42 miejsca". */
+    static String places(int slots) {
+        boolean few = slots % 10 >= 2 && slots % 10 <= 4 && (slots % 100 < 12 || slots % 100 > 14);
+        return slots + (few ? " miejsca" : " miejsc");
+    }
+
     /** "12", or "30 (Poziom 2)" for the first size with the second floor. */
     static String describe(int slots) {
         return upperFloor(slots) ? slots + " (Poziom 2)" : Integer.toString(slots);

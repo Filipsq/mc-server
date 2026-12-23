@@ -137,6 +137,10 @@ final class Puppet {
     private final float seed;
 
     private State state = State.SPAWN;
+    /** Digs itself out of the ground instead of growing on it; the climb starts in frame {@code since}. */
+    private boolean burrowed;
+
+    private int spawnFrames = SPAWN_FRAMES;
     private boolean started;
     private int frame, since, alertAt = Integer.MIN_VALUE / 2, windupFrom = -1, windupTo, held;
     private double phase;
@@ -194,14 +198,51 @@ final class Puppet {
 
     /** The pose the model is created in: tiny and sunk into the floor, so it grows out of it. */
     Pose start() {
+        if (burrowed) return UNDERGROUND;
         return new Pose(0, -.15f, 0, 0, 0, 0, .05f, .05f, .05f);
+    }
+
+    /** The model waits under the floor until this frame and then climbs out (see {@link Entrance}). */
+    void burrow(int start) {
+        burrowed = started = true;
+        since = start;
+        spawnFrames = Entrance.CLIMB;
+    }
+
+    private static final Pose UNDERGROUND = new Pose(0, -1.35f, 0, 0, 0, 0, .9f, .9f, .9f);
+
+    /**
+     * Frame {@code k} of climbing out: the head and hands break through, the enemy heaves itself up from side to side,
+     * jumps clear of the hole and lands.
+     */
+    private Pose climb(int k) {
+        float h = hover(), side = side();
+        return switch (k) {
+            case 0 -> new Pose(0, -.72f, 0, -.1f, .25f * side, .06f * side, .97f, 1.05f, .97f);
+            case 1 -> new Pose(0, -.5f, .04f, .22f, 0, -.16f * side, 1, .98f, 1);
+            case 2 -> new Pose(0, -.24f, .02f, .26f, 0, .16f * side, 1, 1, 1);
+            case 3 -> new Pose(0, h + .24f, .04f, -.08f, 0, 0, .92f, 1.14f, .92f);
+            case 4 -> new Pose(0, h, .02f, .1f, 0, 0, 1.12f, .84f, 1.12f);
+            default -> UNDERGROUND;
+        };
+    }
+
+    private Limbs climbLimbs(int k) {
+        float reach = breed.build == Build.BIPED || breed.build == Build.FLOATER ? -2.6f : -1f;
+        return switch (k) {
+            case 1 -> new Limbs(-.2f, 0, reach, .4f * reach, .3f, .3f, .3f, -.4f);
+            case 2 -> new Limbs(-.1f, 0, .4f * reach, reach, .3f, .3f, -.5f, .4f);
+            case 3 -> Limbs.of(-.3f, .5f * reach, .7f, .3f);
+            case 4 -> Limbs.of(.25f, -.2f, .5f, -.2f);
+            default -> Limbs.of(-.35f, reach, .25f, 0);
+        };
     }
 
     /** The enemy turns to a new target: it hops up in surprise (or roars) once it has fully appeared. */
     void alert(int now) {
         if (now - alertAt < REALERT_FRAMES) return;
         int appeared = started ? since : now;
-        alertAt = Math.max(now, state == State.SPAWN ? appeared + SPAWN_FRAMES : now);
+        alertAt = Math.max(now, state == State.SPAWN ? appeared + spawnFrames : now);
     }
 
     /** The enemy starts a telegraphed attack that lands in frame {@code hit}. */
@@ -239,6 +280,8 @@ final class Puppet {
     /** The enemy was hit: returns the flinch to show at once, before the next frame. */
     Pose hurt() {
         if (state == State.DEATH) return death(frame - since);
+        // Half out of the ground: it goes on climbing.
+        if (state == State.SPAWN && burrowed) return climb(frame - since);
         // A blow or an entrance plays on; otherwise the flinch is what the enemy is doing until the next frame.
         if (state != State.SPAWN && state != State.ATTACK && state != State.ATTACK_RECOVERY) enter(State.HURT, frame);
         limbs = switch (breed.build) {
@@ -291,7 +334,7 @@ final class Puppet {
         frame = now;
         if (state == State.DEATH) return death(now - since);
         held = stopped ? held + 1 : 0;
-        if (state == State.SPAWN && now - since < SPAWN_FRAMES) return grow(now - since);
+        if (state == State.SPAWN && now - since < spawnFrames) return burrowed ? climb(now - since) : grow(now - since);
         if (state == State.ATTACK && now - since < STRIKE_FRAMES) return attack;
         if (state == State.ATTACK && now - since < STRIKE_FRAMES + strike.recovery) {
             state = State.ATTACK_RECOVERY;
@@ -470,7 +513,8 @@ final class Puppet {
     /** The limbs for the state the last step left the enemy in. */
     private Limbs pickLimbs(int now) {
         return switch (state) {
-            case SPAWN -> now - since == 0 ? Limbs.of(-.2f, -.4f, .6f, 0) : idleLimbs(now);
+            case SPAWN ->
+                burrowed ? climbLimbs(now - since) : now - since == 0 ? Limbs.of(-.2f, -.4f, .6f, 0) : idleLimbs(now);
             case IDLE, HURT -> idleLimbs(now);
             case WALK, RUN -> walkLimbs();
             case TARGET_ACQUIRED -> alertLimbs(now - alertAt);

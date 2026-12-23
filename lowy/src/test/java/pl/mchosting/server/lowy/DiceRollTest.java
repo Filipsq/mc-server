@@ -34,4 +34,21 @@ class DiceRollTest {
             assertEquals(luck > 0, roll.rounds().getFirst().upgrade());
         }
     }
+
+    @Test
+    void anAnimalOfAnEventIsNeverWorseThanItsPrize() {
+        var rng = new java.util.Random(31);
+        for (var prize : java.util.List.of(ZoneEvent.LEADER, ZoneEvent.FOLLOWER)) {
+            for (int i = 0; i < 300; i++) {
+                var roll = DiceRoll.roll(Species.values()[0], i % 40, null, prize, rng);
+                var specimen = roll.specimen();
+                assertTrue(specimen.size().compareTo(prize.size()) >= 0, specimen + " for " + prize);
+                assertTrue(specimen.finish().compareTo(prize.finish()) >= 0, specimen + " for " + prize);
+                // The dice show every step up to it, also the ones the prize gives for sure.
+                long sixes =
+                        roll.rounds().stream().filter(DiceRoll.Pair::upgrade).count();
+                assertEquals(specimen.rarity().ordinal(), sixes);
+            }
+        }
+    }
 }

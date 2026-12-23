@@ -2,7 +2,7 @@ package pl.mchosting.server.lowy;
 
 /**
  * One player's base next to the plaza: a yard by the path with the owner's own training stand and
- * dummy, and behind it the fenced pen. The pen has a gate in the middle of the side by the yard and
+ * board, and behind it the fenced pen. The pen has a gate in the middle of the side by the yard and
  * a free path from it to the back; animals stand left and right of it. Big pens get a second floor
  * (Poziom 2) with stairs along the right wall.
  */
@@ -20,8 +20,12 @@ record Plot(int index, int minX, int yardMinZ, int penMinZ, boolean opensNorth) 
     private static final int SECTION_SPOTS = GROUND_SPOTS / SECTIONS;
     /** The second floor's blocks are this high above the ground. */
     static final int UPPER_FLOOR = 7;
-    /** The dummy stands this many blocks east of the training spot. */
-    static final int DUMMY_OFFSET = 8;
+    /** The board stands this many blocks east of the training spot. */
+    static final int BOARD_OFFSET = 8;
+    /** Height of the board's middle above the ground. */
+    private static final double BOARD_MIDDLE = 2.4;
+    /** Blocks from the ground to the top of the board. */
+    static final int BOARD_HEIGHT = 4;
 
     int maxX() {
         return minX + WIDTH - 1;
@@ -35,7 +39,7 @@ record Plot(int index, int minX, int yardMinZ, int penMinZ, boolean opensNorth) 
         return penMinZ + PEN_DEPTH - 1;
     }
 
-    /** Middle row of the yard: the spot and the dummy. */
+    /** Middle row of the yard: the training spot and the board. */
     int trainingZ() {
         return yardMinZ + YARD_DEPTH / 2;
     }
@@ -57,18 +61,26 @@ record Plot(int index, int minX, int yardMinZ, int penMinZ, boolean opensNorth) 
         return minX + 1;
     }
 
-    int dummyX() {
-        return spotX() + DUMMY_OFFSET;
+    int boardX() {
+        return spotX() + BOARD_OFFSET;
     }
 
-    /** Where a training player stands, facing the dummy (east). */
+    /** Middle of the painted front of the board, which looks west at the training spot. */
+    Point board() {
+        return new Point(boardX() + 0.1, Layout.STAND_Y + 1 + BOARD_MIDDLE, trainingZ() + 0.5);
+    }
+
+    /** Where a training player stands, facing the board (east). */
     Point spot() {
         return new Point(spotX() + 0.5, Layout.STAND_Y + 1, trainingZ() + 0.5);
     }
 
-    /** True for the blocks of the dummy that count as hits. */
-    boolean isDummy(int x, int y, int z) {
-        return x == dummyX() && z == trainingZ() && y >= Layout.STAND_Y + 2 && y <= Layout.STAND_Y + 4;
+    /** True for the blocks behind the painted front of the board: its posts and what stops arrows there. */
+    boolean isBoard(int x, int y, int z) {
+        return x == boardX()
+                && Math.abs(z - trainingZ()) <= 1
+                && y > Layout.STAND_Y
+                && y <= Layout.STAND_Y + BOARD_HEIGHT;
     }
 
     /**
@@ -151,9 +163,9 @@ record Plot(int index, int minX, int yardMinZ, int penMinZ, boolean opensNorth) 
         return penMinZ + PEN_DEPTH / 2;
     }
 
-    /** Owner's name and income, high above the pen (and its second floor). */
-    Point label() {
-        return new Point(minX + WIDTH / 2.0, Layout.STAND_Y + UPPER_FLOOR + 5, penMinZ + PEN_DEPTH / 2.0);
+    /** Owner's name and income, {@code height} blocks above the floor over the gate. */
+    Point label(int height) {
+        return new Point(minX + WIDTH / 2.0, Layout.STAND_Y + 1 + height, penMaxZ() + 0.5);
     }
 
     /** The clickable sign for a better training target. */

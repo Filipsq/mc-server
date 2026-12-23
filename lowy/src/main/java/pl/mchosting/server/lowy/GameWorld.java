@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.logging.Level;
 import org.bukkit.Difficulty;
+import org.bukkit.GameRules;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
@@ -86,6 +87,8 @@ final class GameWorld {
         world.setTime(NOON);
         // Monsters (zombies, piglins, the warden) need a difficulty to exist; they never attack.
         world.setDifficulty(Difficulty.EASY);
+        // The lands are painted once: ice does not melt, vines do not grow and lava lights nothing.
+        world.setGameRule(GameRules.RANDOM_TICK_SPEED, 0);
         world.setViewDistance(VIEW_DISTANCE);
         widenTracking();
         return world;
