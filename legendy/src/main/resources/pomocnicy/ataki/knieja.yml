@@ -1312,25 +1312,25 @@
   pivot: 0.13
   body:
     # unosi się odrobinę nad ziemią, powoli kręci laską i stuka nią w ziemię
-    - {t: 3, way: 0.15, up: 0.15, arm: 116, arm2: 20, yaw: 16, lean: -6, head: 10, wings: 12, tall: 1}
+    - {t: 3, way: 0.15, up: 0.15, arm: 116, arm2: 20, yaw: 16, lean: -6, head: 10, tall: 1}
     - {t: 5, way: 0.22, arm: 150, yaw: -6, roll: 6}
     - {t: 7, way: 0.28, arm: 104, yaw: -20, roll: -5}
-    - {t: 10, way: 0.32, up: 0.3, arm: 166, arm2: 40, yaw: 6, roll: 0, lean: -14, head: -8, wings: 34, tall: 1}
-    - {t: 13, up: 0, arm: 58, arm2: 20, yaw: 0, lean: 16, head: 10, wings: -8, tall: 0.92, ease: in}
-    - {t: 18, up: 0.05, arm: 60, arm2: 10, open: 0, lean: 2, head: 0, wings: 0, tall: 1, fwd: 0}
+    - {t: 10, way: 0.32, up: 0.3, arm: 166, arm2: 40, yaw: 6, roll: 0, lean: -14, head: -8, tall: 1}
+    - {t: 13, up: 0, arm: 58, arm2: 20, yaw: 0, lean: 16, head: 10, tall: 0.92, ease: in}
+    - {t: 18, up: 0.05, arm: 60, arm2: 10, open: 0, lean: 2, head: 0, tall: 1, fwd: 0}
     # 3: bierze szeroki wdech i spokojnie popycha falę obiema rękami
-    - {t: 21, od: 3, up: 0.3, fwd: -0.3, arm: 60, arm2: 40, open: 50, lean: -16, head: -10, wings: 46}
-    - {t: 27, od: 3, up: 0.1, fwd: 0.35, arm: 92, arm2: 92, open: 0, lean: 14, head: 6, wings: -14, yaw: 0}
-    - {t: 32, od: 3, up: 0.05, fwd: 0, arm: 40, arm2: 10, lean: 0, head: 0, wings: 0, way: 0.32}
+    - {t: 21, od: 3, up: 0.3, fwd: -0.3, arm: 60, arm2: 40, open: 50, lean: -16, head: -10}
+    - {t: 27, od: 3, up: 0.1, fwd: 0.35, arm: 92, arm2: 92, open: 0, lean: 14, head: 6, yaw: 0}
+    - {t: 32, od: 3, up: 0.05, fwd: 0, arm: 40, arm2: 10, lean: 0, head: 0, way: 0.32}
     # 5: kręci laską nad głową razem ze spiralą, coraz ciaśniej, i kończy stuknięciem
-    - {t: 35, od: 5, up: 0.25, arm: 172, arm2: 30, yaw: 0, lean: -6, wings: 30, tall: 1}
-    - {t: 41, od: 5, up: 0.35, arm: 178, arm2: 60, yaw: 360, lean: -10, head: 0, wings: 56, tall: 1.06}
-    - {t: 43, od: 5, up: 0, arm: 50, arm2: 20, yaw: 360, lean: 24, head: 14, wings: -16, tall: 0.84, ease: in}
-    - {t: 48, od: 5, up: 0, arm: 56, arm2: 20, lean: 18, head: 20, wings: -10, tall: 0.9, open: 0}
-    # 6: skłania głowę i słucha, jak spada kropla rosy, a potem rozkłada pelerynę i wzlatuje
-    - {t: 57, od: 6, up: 0, arm: 50, arm2: 30, lean: 22, head: 26, wings: -16, tall: 0.86, open: 0}
-    - {t: 62, od: 6, up: 0.45, arm: 140, arm2: 140, open: 56, lean: -14, head: -22, wings: 70, tall: 1.08, ease: out}
-    - {t: 68, od: 6, up: 0.55, arm: 146, arm2: 146, open: 60, lean: -16, head: -24, wings: 60, tall: 1.08}
+    - {t: 35, od: 5, up: 0.25, arm: 172, arm2: 30, yaw: 0, lean: -6, tall: 1}
+    - {t: 41, od: 5, up: 0.35, arm: 178, arm2: 60, yaw: 360, lean: -10, head: 0, tall: 1.06}
+    - {t: 43, od: 5, up: 0, arm: 50, arm2: 20, yaw: 360, lean: 24, head: 14, tall: 0.84, ease: in}
+    - {t: 48, od: 5, up: 0, arm: 56, arm2: 20, lean: 18, head: 20, tall: 0.9, open: 0}
+    # 6: skłania głowę i słucha, jak spada kropla rosy, a potem rozkłada ręce i wzlatuje
+    - {t: 57, od: 6, up: 0, arm: 50, arm2: 30, lean: 22, head: 26, tall: 0.86, open: 0}
+    - {t: 62, od: 6, up: 0.45, arm: 140, arm2: 140, open: 56, lean: -14, head: -22, tall: 1.08, ease: out}
+    - {t: 68, od: 6, up: 0.55, arm: 146, arm2: 146, open: 60, lean: -16, head: -24, tall: 1.08}
   shots:
     # niewidzialny krok fali: tam, gdzie przejdzie, rozwijają się paprocie
     - {t: 16, end: 25, od: 3, aim: [0, 0, -0.5]}
