@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -99,11 +100,13 @@ final class Suits implements Outfits {
 
     private final Plugin plugin;
     private final ProfileService profiles;
+    private final TryOns tryOns;
     private final Map<UUID, Suit> suits = new HashMap<>();
 
-    Suits(Plugin plugin, ProfileService profiles) {
+    Suits(Plugin plugin, ProfileService profiles, TryOns tryOns) {
         this.plugin = plugin;
         this.profiles = profiles;
+        this.tryOns = tryOns;
     }
 
     @Override
@@ -132,10 +135,11 @@ final class Suits implements Outfits {
     }
 
     @Override
-    public boolean gloved(UUID player) {
+    public Optional<String> gloves(UUID player) {
         return profiles.profile(player)
-                .map(profile -> profile.cosmetics().worn(Slot.REKAWICE.id()).isPresent())
-                .orElse(false);
+                .map(profile -> TryOns.apply(profile.cosmetics(), tryOns.current(player, System.currentTimeMillis())))
+                .flatMap(cosmetics -> Wearers.wearing(cosmetics, Slot.REKAWICE))
+                .map(Cosmetic::model);
     }
 
     /** What a player wears, {@link Outfit#NONE} when no game dressed them. */

@@ -1,5 +1,6 @@
 package pl.mchosting.server.api;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -19,6 +20,9 @@ public interface Outfits {
      */
     void move(UUID player, int part, Outfit.Pose pose);
 
-    /** True while bought gloves show on the player's arms, so nothing else should cover them. */
-    boolean gloved(UUID player);
+    /**
+     * The gloves that show on the player's arms, bought or just tried on, by the name of their model in the resource
+     * pack. Nothing else should cover the arms then.
+     */
+    Optional<String> gloves(UUID player);
 }

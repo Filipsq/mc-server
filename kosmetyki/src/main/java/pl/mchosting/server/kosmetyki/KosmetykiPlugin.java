@@ -40,7 +40,7 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
         hideOthersKey = new NamespacedKey(this, "ukryj_efekty_innych");
         looks = new LookStore(this);
         favourites = new FavouriteStore(this);
-        Suits suits = new Suits(this, profiles);
+        Suits suits = new Suits(this, profiles, tryOns);
         wearers = new Wearers(this, profiles, tryOns, Riders.create(getServer(), getLogger()), suits, effects);
         wearers.removeLeftovers();
         shop = new ShopMenu(getServer(), profiles, tryOns, looks, favourites, effects, this::saveEffects);
