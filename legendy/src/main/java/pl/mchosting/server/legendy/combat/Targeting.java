@@ -21,6 +21,18 @@ public final class Targeting {
         }
     }
 
+    /**
+     * Who weapons can hit at all: in a fight the wave, or the boss when there is no wave; outside of fights the dummy.
+     *
+     * @param wave the enemies of the wave that have come out already, or null when the room has no wave
+     * @param boss the boss of the room, or null when there is none
+     */
+    public static <E> List<E> targets(boolean fight, List<E> wave, E boss, E dummy) {
+        if (!fight) return List.of(dummy);
+        if (wave != null) return wave;
+        return boss == null ? List.of() : List.of(boss);
+    }
+
     /** Nudge a near miss toward the cylinder. Never redirect a shot already on target. */
     public static Vec assist(Vec start, Vec look, double range, double radius, List<Body> bodies) {
         Vec dir = look.unit();
