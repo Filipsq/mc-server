@@ -39,6 +39,8 @@ Sprawdź w kliencie 0–5 gwiazdek, ikony, portrety, cienie i orientację przy w
 
 Plik v2/skeletons.json zawiera 165 linii. Pole shared wymienia części wspólne trzech form. Każda forma ma własny klucz modelu i drzewo bones. Numery elements są indeksami od zera w tablicy elements odpowiedniego modelu, np. h45_s4. Dla nieparzystych gwiazdek korzystaj z modelu rodzica. Punkt pivot podano w globalnych współrzędnych modelu przed transformacją display. Oś Y biegnie w górę, przód to +Z, .L oznacza dodatnie X z perspektywy postaci, .R ujemne.
 
+Ludzie (people.py) nie mają skrzydeł, bo żaden z nich nie lata (decyzja Fiqa z 23.12.2026). To, co noszą na plecach, rysuje backs.py: peleryny, kołczany, zwój, bęben, kosz i plecaki. Nic z tego nie wystaje na boki. Rodzaj wybiera trzecie słowo kostiumu w people.py, a po dwukropku można podać znak na pelerynie, np. regal:disc.
+
 Root jest korzeniem. Spine niesie tułów i kończyny. Head dziedziczy po neck lub bezpośrednio po spine. Front to przednie łapy albo ręce, hind to tylne łapy lub nogi. Zachowują nazwy również po zmianie postawy. Wing oznacza skrzydło, fin płetwę boczną, fluke płetwę ogonową, tail ogon, shell skorupę. Indeksy rozróżniają kolejne pary odnóży oraz dodatkowe ogony. Weapon podąża za przednią kończyną po stronie +X.
 
 Po zmianach geometrii uruchom w katalogu resourcepack kolejno python -m v2.build, python -m v2.skeleton oraz python -m v2.test_skeleton. Pełny eksport v2.release również aktualizuje szkielet. Grupy ustalają wywołania part w generatorach rodzin. Dla nowych gatunków uzupełnij wymagane części w skeleton.verify. Punkty obrotu są przybliżone na podstawie pierwszej bryły części i jej rodzica.
