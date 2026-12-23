@@ -625,7 +625,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         Member m = members.get(id);
         if (m == null) return;
         e.setCancelled(true);
-        if (e.getView().getType() == InventoryType.CRAFTING && e.isLeftClick() | e.isRightClick()) {
+        if (e.getView().getType() == InventoryType.CRAFTING && (e.isLeftClick() || e.isRightClick())) {
             // The button over the hotbar and everything that is worn open the armour window.
             boolean own = e.getRawSlot() >= e.getView().getTopInventory().getSize();
             boolean spare = e.getSlot() == Member.OTHER_HAND && !WeaponItems.isWeapon(e.getCurrentItem());
