@@ -19,6 +19,8 @@ import net.kyori.adventure.title.Title;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Server;
 import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -432,8 +434,18 @@ final class ParkourManager {
     private static void giveItems(Player player) {
         player.getInventory().setItem(SLOT_CHECKPOINT, item(Material.SLIME_BALL, "<green>Wróć do punktu kontrolnego"));
         player.getInventory().setItem(SLOT_RESTART, item(Material.CLOCK, "<yellow>Zacznij od nowa"));
-        player.getInventory().setItem(SLOT_LEAVE, item(Material.RED_BED, "<red>Wyjdź z parkouru"));
+        player.getInventory()
+                .setItem(SLOT_LEAVE, door(player.getServer(), item(Material.OAK_DOOR, "<red>Wyjdź z parkouru")));
         player.getInventory().setHeldItemSlot(SLOT_CHECKPOINT);
+    }
+
+    /** The open door that means "back" or "leave" on the whole server, when every player has the pack. */
+    private static ItemStack door(Server server, ItemStack item) {
+        String url = server.getResourcePack();
+        if (url != null && !url.isBlank() && server.isResourcePackRequired()) {
+            item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "gui/back")));
+        }
+        return item;
     }
 
     private static ItemStack item(Material material, String name) {

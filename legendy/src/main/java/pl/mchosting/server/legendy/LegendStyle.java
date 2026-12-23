@@ -244,7 +244,7 @@ final class LegendStyle {
     static final int BACK = 45, HOME = 49, CLOSE = 53, PREVIOUS = 47, NEXT = 51;
 
     static ItemStack back(Player player, String where) {
-        return item(Material.ARROW)
+        return item(Material.OAK_DOOR)
                 .name(GOLD + "Wróć")
                 .action("Kliknij", "wróć do: " + where)
                 .model(player, "common", "back")

@@ -262,10 +262,7 @@ final class McoinShop {
                     hunter.chooseTrail(Optional.empty());
                     trails(clicked, hunter);
                 });
-        menu.set(
-                45,
-                Menus.icon(Material.CHEST, "<gray>← Skrzynki", List.of()),
-                (clicked, click) -> crates(clicked, hunter));
+        menu.set(45, Menus.door(player, "<gray>Wróć do skrzynek"), (clicked, click) -> crates(clicked, hunter));
         menu.open(player);
     }
 

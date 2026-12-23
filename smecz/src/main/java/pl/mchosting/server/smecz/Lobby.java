@@ -107,7 +107,7 @@ final class Lobby {
         player.getInventory().setItem(4, SmeczItems.modes());
         game.lastMode(player.getUniqueId())
                 .ifPresent(mode -> player.getInventory().setItem(5, SmeczItems.again(mode)));
-        player.getInventory().setItem(8, SmeczItems.hub());
+        player.getInventory().setItem(8, SmeczItems.hub(player.getServer()));
         player.getInventory().setHeldItemSlot(0);
         player.sendActionBar(
                 Text.text("<gold>Lobby Smecz! <gray>• stań na polu, aby zagrać • sklep z dodatkami za ladą"));
@@ -363,7 +363,7 @@ final class Lobby {
     void waitForMatch(Player player, Mode mode) {
         player.closeInventory();
         Match.strip(player);
-        player.getInventory().setItem(8, SmeczItems.leaveQueue());
+        player.getInventory().setItem(8, SmeczItems.leaveQueue(player.getServer()));
         player.getInventory().setHeldItemSlot(0);
         moveToSector(player, mode);
     }
