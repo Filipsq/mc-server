@@ -145,7 +145,8 @@ def raw(name):
     if name.startswith("PLECAK_"):
         return render3d.item(low, yaw=215, pitch=16)
     if name.startswith("SKRZYDLA_"):   # both wings of the pair, a little open towards the viewer
-        return render3d.item(low + "_p", yaw=18, pitch=8, parts=((low + "_l", (-16, 0, 0)),))
+        return render3d.item(low + "_p", yaw=18, pitch=8, parts=((low + "_l", (-16, 0, 0)),), glow_from=11,
+                             lamp=(0.74, 0.46))   # flat towards the viewer: the usual lamp leaves them dim
     if name.startswith("PELERYNA_"):
         return render3d.item(low, yaw=205, pitch=10)
     if name == "LATAJACY_AKWARIUM":
