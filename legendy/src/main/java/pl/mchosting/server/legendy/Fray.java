@@ -1478,6 +1478,7 @@ final class Fray {
         int streak = m.fighter.streak(now);
         String title = "<" + weapon.rarity().tag + ">⚔ " + weapon.name() + " <gray>poz. "
                 + m.loadout.state(weapon.id()).level()
+                + "   <gray>Shift+LPM mocny"
                 + "   " + skill(m, Slot.SKILL1, "PPM")
                 + "   " + skill(m, Slot.SKILL2, "Shift+PPM")
                 + "   "
