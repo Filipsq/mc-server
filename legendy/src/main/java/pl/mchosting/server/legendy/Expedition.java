@@ -44,7 +44,10 @@ final class Expedition {
         final Player player;
         final Roster roster;
         final NamespacedKey key;
-        final int[] ready = new int[4];
+        /** The abilities this player has called for and that wait for the one before them to be over. */
+        final CastQueue casts = new CastQueue();
+
+        final int[] ready = new int[Roster.TEAM_MAX];
         int collection, page, egg = -1, offer = -1;
         boolean accepted;
         Affinity.Link link = new Affinity.Link();
@@ -217,7 +220,8 @@ final class Expedition {
             equip();
             armorChanged();
             helpers();
-            inventory.setItem(5, look.sleeved(null, ""));
+            for (int free = Roster.TEAM_MAX + 1; free < Menus.MENU_SLOT; free++)
+                inventory.setItem(free, look.sleeved(null, ""));
             inventory.setItem(
                     Menus.COMPASS_SLOT,
                     lobby ? look.sleeved(Menus.compassItem(player), "kompas") : look.sleeved(null, ""));
@@ -369,6 +373,19 @@ final class Expedition {
 
     void tickAttacks() {
         attacks.values().removeIf(attack -> !attack.tick());
+        for (Member m : party) {
+            if (m.fallen != null || !open()) m.casts.clear();
+            // A boss that changes its form only makes them wait.
+            else if (!shifting()) {
+                int hero = m.casts.next(fray.now, pace(m));
+                if (hero >= 0) launch(m, hero);
+            }
+        }
+    }
+
+    /** Whether there is a fight in which companions can use their abilities, also while the boss changes its form. */
+    private boolean open() {
+        return battle != null && gate <= 0 && victoryFrames <= 0 && target != null && battle.enemy > 0;
     }
 
     /**
@@ -388,6 +405,7 @@ final class Expedition {
     }
 
     private void removeCompanions() {
+        party.forEach(m -> m.casts.clear());
         attacks.values().forEach(CompanionAttack::cancel);
         attacks.clear();
         models.forEach(Entity::remove);
@@ -631,7 +649,7 @@ final class Expedition {
     }
 
     /**
-     * After a team change in the lobby: the team's hotbar slots (1..4) and the companions that follow the players,
+     * After a team change in the lobby: the team's hotbar slots (1..3) and the companions that follow the players,
      * without rebuilding the whole Colosseum.
      */
     void companionsChanged(Member m) {
@@ -812,7 +830,7 @@ final class Expedition {
             }
             countGame(id);
             m.tell("<yellow>LPM • combo   Shift+LPM • mocny atak   PPM / Shift+PPM • umiejętności   F • ultimate  "
-                    + " Q lub 2× A/S/D • unik   2–5 • pomocnicy");
+                    + " Q lub 2× A/S/D • unik   2–4 • pomocnicy");
         }
         refresh();
         if (delve != null) {
@@ -1448,8 +1466,7 @@ final class Expedition {
 
     void cast(Member m) {
         if (m.fallen != null) return;
-        if (shifting() || gate > 0 || target == null || battle.enemy <= 0) return;
-        if (victoryFrames > 0) return;
+        if (!open() || shifting()) return;
         int slot = m.player.getInventory().getHeldItemSlot();
         if (slot == 0) {
             fray.press(m, m.player.isSneaking() ? Slot.SKILL2 : Slot.SKILL1);
@@ -1457,13 +1474,33 @@ final class Expedition {
         }
         slot--;
         if (slot >= heroes(m).size() || frame < m.ready[slot]) return;
+        if (!free(m, companion(m, slot))) return;
+        int hero = m.roster.team.get(slot);
+        m.player.getInventory().setHeldItemSlot(0);
+        // The thunder that stops an attack of the boss cannot wait until that attack is over.
+        if (warning != null && breaks(hero)) launch(m, hero);
+        else if (m.casts.order(hero, fray.now, pace(m))) {
+            m.player.playSound(m.player, Sound.UI_BUTTON_CLICK, .5f, 1.6f);
+            m.tell("<gray>W kolejce • <white>" + Technique.of(hero).name());
+        }
+    }
+
+    /** Whether the ability of this companion stops the attack a boss is about to make. */
+    private static boolean breaks(int hero) {
+        return Ultimate.of(hero) == null && hero % Roster.GROUP == 9;
+    }
+
+    /** The companion uses its ability now. */
+    private void launch(Member m, int hero) {
+        int slot = heroes(m).indexOf(hero);
+        if (slot < 0) return;
         ItemDisplay model = companion(m, slot);
         if (!free(m, model)) return;
-        int hero = m.roster.team.get(slot);
         // The classic companions whose ability changes more than the fight's numbers; no ultimate one does.
         int id = Ultimate.of(hero) != null ? -1 : hero % Roster.GROUP;
-        if (id == 11) for (Member ally : party) for (int i = 0; i < ally.ready.length; i++) ally.ready[i] -= 12;
-        if (id == 9 && warning != null) {
+        if (CastQueue.commands(hero))
+            for (Member ally : party) for (int i = 0; i < ally.ready.length; i++) ally.ready[i] -= CastQueue.COMMAND;
+        if (breaks(hero) && warning != null) {
             show.cancel();
             warning = null;
             bossModel.calm();
@@ -1478,8 +1515,10 @@ final class Expedition {
         battle.atThreshold();
         m.tell("<aqua>" + Technique.of(hero).name() + " • "
                 + (battle.outcome != null ? battle.outcome : Roster.SKILLS[hero]));
-        m.ready[slot] = frame + Affinity.cooldown(m.roster, hero);
-        m.player.getInventory().setHeldItemSlot(0);
+        int length =
+                CombatData.acts().of(hero, m.roster.stars[hero], battle.drawn).end();
+        int waited = m.casts.begun(hero, fray.now, length);
+        m.ready[slot] = frame + Affinity.cooldown(m.roster, hero) - waited;
         m.player.playSound(m.player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 1);
         if (pair != null) {
             if (m.resonance) m.fighter.energize(40);
@@ -1505,6 +1544,19 @@ final class Expedition {
         }
         if (pack != null)
             target = pack.resolve(null, pair == Affinity.Pair.TORNADO || pair == Affinity.Pair.CHAIN ? 6 : 0);
+    }
+
+    /** Ticks until the ability this companion was called for begins, or 0 when none waits. */
+    int waiting(Member m, int hero) {
+        return m.casts.left(hero, fray.now, pace(m));
+    }
+
+    private CastQueue.Pace pace(Member m) {
+        return CastQueue.pace(m.roster, rosters());
+    }
+
+    private List<Roster> rosters() {
+        return party.stream().map(m -> m.roster).toList();
     }
 
     private void nextFloor() {
@@ -1644,7 +1696,7 @@ final class Expedition {
                         : Atlas.egg(egg) + " • " + Atlas.cost(egg) + " ◆ • PPM pokaż zawartość";
                 int station = Plaza.near(m, this);
                 if (station >= 0) label = Plaza.NAMES[station] + " • PPM na opiekunie lub Shift+PPM na slocie 1";
-                else if (egg < 0) label = "9 • menu Legend";
+                else if (egg < 0) label = "7 • menu Legend";
                 m.player.sendActionBar(text("<light_purple>◆ " + m.roster.gems + "   <white>" + label));
             }
             return;
@@ -1656,7 +1708,7 @@ final class Expedition {
         }
         boolean mini = battle.mini();
         Battle.Result result = battle.tick(
-                party.stream().map(m -> m.roster).toList(),
+                rosters(),
                 !battle.boss() && !mini,
                 pack != null || party.stream().allMatch(m -> frame <= m.chain.evade),
                 this::companionVolley);

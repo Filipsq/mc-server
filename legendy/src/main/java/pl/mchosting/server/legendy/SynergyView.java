@@ -207,8 +207,8 @@ final class SynergyView {
     static String trioEffect(Affinity element, int power) {
         return switch (element) {
             case FIRE -> "podpalenie: " + power + " obrażeń 3 razy";
-            case WIND -> "+12 energii ultimate";
-            case WATER -> "+7 ❤ dla drużyny";
+            case WIND -> "+16 energii ultimate";
+            case WATER -> "+9 ❤ dla drużyny";
             case STORM -> "+1 znak podwójnego trafienia";
             case ICE -> "+1 s zamrożenia (do 5 s)";
             case SHADOW -> "dodatkowy cios za " + power * 2;
@@ -219,8 +219,8 @@ final class SynergyView {
     static String pairEffect(Affinity.Pair pair, int power) {
         return switch (pair) {
             case TORNADO -> "+" + power * 3 + " obrażeń, obszar 6 bloków";
-            case CHAIN -> "+" + power * 2 + " obrażeń i 2 znaki, obszar 6 bloków";
-            case ECLIPSE -> "+2 s zamrożenia (do 5 s) i +10 osłony";
+            case CHAIN -> "+" + power * 2 + " obrażeń i 3 znaki, obszar 6 bloków";
+            case ECLIPSE -> "+2 s zamrożenia (do 5 s) i +13 osłony";
         };
     }
 

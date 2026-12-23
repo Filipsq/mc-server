@@ -140,12 +140,12 @@ final class UltimateEggTest {
         r.receive(hero);
         assertEquals(30, r.level(hero));
         assertEquals(Ultimate.STARS, r.stars[hero]);
-        assertEquals(108, r.power(hero));
+        assertEquals(144, r.power(hero));
         assertTrue(r.team.contains(hero));
         r.xp[hero] = r.xp[14] = 500;
         r.stars[hero] = r.stars[14] = Roster.MAX_STARS;
-        assertEquals(259, r.power(hero));
-        assertEquals(234, r.power(14));
+        assertEquals(345, r.power(hero));
+        assertEquals(313, r.power(14));
         assertFalse(r.trade(hero, new Roster(), 14));
         assertFalse(Roster.fair(hero, 14));
         assertTrue(Roster.fair(hero, Ultimate.WALGAR.id()));
@@ -192,12 +192,12 @@ final class UltimateEggTest {
             assertEquals(before, b.enemy, "the hit lands with the attack");
             assertTrue(damage >= strike, ultimate.label);
             switch (ultimate) {
-                case WALGAR -> assertTrue(b.health == 55 && b.regen == 3 && b.freeze == 1);
-                case KAIRON -> assertTrue(b.freeze == 3 && b.marks == 3);
+                case WALGAR -> assertTrue(b.health == 60 && b.regen == 3 && b.freeze == 1);
+                case KAIRON -> assertTrue(b.freeze == 3 && b.marks == 4);
                 case KARMELO -> assertTrue(b.fire == 3 && b.burn == 200);
                 case RECHOT -> assertNotNull(b.outcome);
                 case ARLEKIN -> {
-                    assertEquals(60, b.health);
+                    assertEquals(67, b.health);
                     b.prepareCast(ultimate.id(), 200, strike);
                     assertEquals(4, b.freeze);
                     assertEquals(8 * strike, b.prepareCast(ultimate.id(), 200, strike));

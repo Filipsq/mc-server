@@ -5,10 +5,10 @@ Wybierz fioletowy portal w hubie, kafelek Legend w kompasie albo wpisz `/legendy
 ## Pierwsza wyprawa
 
 - Zaczynasz z Kamiennym Strażnikiem i 150 kryształami. Pierwsze jajko kosztuje 50 kryształów. Kolejne kosztują o 3 więcej. Nowy bohater trafia do drużyny, jeśli jest w niej miejsce. Duplikaty zbierasz do wymiany lub łączenia.
-- W Koloseum PPM na slocie 9 otwiera menu Legend, a na slocie 7 kompas. W menu Pomocników lewy przycisk na własnym pomocniku zawsze otwiera jego kartę (synergie, ulepszenie), a prawy zdejmuje go z drużyny albo do niej dodaje. W drużynie musi być od 1 do 4 postaci.
+- W Koloseum PPM na slocie 7 otwiera menu Legend, a na slocie 9 kompas. W menu Pomocników lewy przycisk na własnym pomocniku zawsze otwiera jego kartę (synergie, ulepszenie), a prawy zdejmuje go z drużyny albo do niej dodaje. W drużynie musi być od 1 do 3 postaci.
 - Aby zagrać w duecie, wpisz w lobby Legend `/legendy zapros NICK`. Znajomy w hubie ma 60 sekund na kliknięcie „Dołącz” lub wpisanie `/legendy dolacz`. Znajomy w hubie wybiera dołączenie do Ciebie na liście znajomych. Oboje musicie mieć odblokowaną wybraną krainę. Wyjście jednego gracza kończy wspólną wyprawę. Nagrody za ukończone fale zostają.
-- Otwórz Mapę lochów (menu Legend, slot 9), wybierz loch i kliknij „Wejdź”. W walce trzymaj broń w pierwszym slocie. LPM wykonuje atak (Shift + LPM: ciężki cios), PPM aktywuje moc broni, a Shift + PPM drugą moc. Klawisz 8 zamienia broń na drugą (wybierasz ją w Zbrojowni). Q albo dwa szybkie wciśnięcia A, S lub D to unik, F aktywuje ultimate przy 100% energii. Rangi broni zdobywasz po 12, 24 i 36 trafieniach.
-- Wybierz pomocnika na slocie 2–5 i użyj PPM, aby aktywować jego zdolność. Każdy pomocnik ma osobny czas odnowienia. Po aktywacji gra przywraca broń do ręki.
+- Otwórz Mapę lochów (menu Legend, slot 7), wybierz loch i kliknij „Wejdź”. W walce trzymaj broń w pierwszym slocie. LPM wykonuje atak (Shift + LPM: ciężki cios), PPM aktywuje moc broni, a Shift + PPM drugą moc. Klawisz 8 zamienia broń na drugą (wybierasz ją w Zbrojowni). Q albo dwa szybkie wciśnięcia A, S lub D to unik, F aktywuje ultimate przy 100% energii. Rangi broni zdobywasz po 12, 24 i 36 trafieniach.
+- Wybierz pomocnika na slocie 2–4 i użyj PPM, aby aktywować jego zdolność. Każdy pomocnik ma osobny czas odnowienia. Po aktywacji gra przywraca broń do ręki. Zdolności lecą po kolei: wywołana w trakcie innej czeka na swoją kolej (cień i liczba na slocie pokazują ile), a jej efekt przychodzi razem z atakiem. Czas czekania wlicza się do odnowienia. Przerwanie ataku bossa (Władca Gromu i Mistrz krain) działa od razu, poza kolejką.
 - Uskocz w bok przed toporem Króla, omiń linie lancy Avara i wyjdź poza krąg Skelda. Poniżej połowy zdrowia Skeld tworzy też drugi pierścień. Bossowie atakują szybciej poniżej połowy zdrowia. Pomocnicy wciąż atakują automatycznie, lecz zadają bossom mniej obrażeń.
 - Dungeon składa się z 10 poziomów. Na poziomach 3, 6 i 9 walczysz z minibossami. Za każdego odzyskujesz do 8 punktów zdrowia drużyny i otrzymujesz 4 PD oraz dwukrotną stawkę kryształów. Na poziomie 10 pojawia się główny boss. Każde pierwsze przejście otwiera kolejny dungeon i przypisane do niego dwa jajka, aż do poziomu 50. Zaczynasz z dostępem do jajek 1 i 2.
 
@@ -58,7 +58,7 @@ Po walce przejdź przez świetlistą bramę. Po ośmiu sekundach cała drużyna 
 
 ## Koloseum
 
-Wybierz slot 7 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Kliknij stanowisko: Wylęgarnię, Zbrojownię, Pomocników, Gildię, Próby Mistrzów, Ranking, plac albo wejście. Po przeniesieniu patrzysz na stanowisko, a przy Pomocnikach od razu otwiera się kolekcja. Kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 9 otwiera menu Legend. Kompas przenosi tylko osobę, która go używa, działa poza walką i nie częściej niż co 2 sekundy.
+Wybierz slot 9 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Kliknij stanowisko: Wylęgarnię, Zbrojownię, Pomocników, Gildię, Próby Mistrzów, Ranking, plac albo wejście. Po przeniesieniu patrzysz na stanowisko, a przy Pomocnikach od razu otwiera się kolekcja. Kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 9 otwiera menu Legend. Kompas przenosi tylko osobę, która go używa, działa poza walką i nie częściej niż co 2 sekundy.
 
 - Kuźnia pozwala wybrać jedną z ośmiu broni przed wyprawą.
 - Ewolucje i Targ duetu korzystają ze wspólnego menu kolekcji. Wymiana wymaga partnera.
@@ -109,10 +109,10 @@ Plugin tworzy nowy świat `legendy_koloseum_v8` dla przebudowanego Koloseum. Sta
 
 ## Kolekcja
 
-Menu Pomocników ma trzy części. Na górze **Twoja drużyna** (do 4 miejsc z numerem i ✓; numer + 1 to klawisz na pasku), pod nią **Synergie** drużyny (np. „Ogień 2/3” albo aktywna para), niżej **kolekcja** po 27 postaci na stronę.
+Menu Pomocników ma trzy części. Na górze **Twoja drużyna** (do 3 miejsc z numerem i ✓; numer + 1 to klawisz na pasku), pod nią **Synergie** drużyny (np. „Ogień 2/3” albo aktywna para), niżej **kolekcja** po 27 postaci na stronę.
 
 - LPM na pomocniku z kolekcji dodaje go do drużyny. Gdy drużyna jest pełna, wybierz w górnym rzędzie, kogo zastąpić (opis pokazuje, co zyskasz ✓ i co stracisz ✗). Kliknięcie gdzie indziej anuluje zamianę.
-- Gdy to menu jest otwarte, kliknięcie pomocnika na własnym pasku (sloty 2–5) albo w górnym rzędzie zdejmuje go z drużyny. Ostatni pomocnik zostaje.
+- Gdy to menu jest otwarte, kliknięcie pomocnika na własnym pasku (sloty 2–4) albo w górnym rzędzie zdejmuje go z drużyny. Ostatni pomocnik zostaje.
 - LPM otwiera kartę pomocnika: ulepszenie (po lewej), siła (w środku), żywioł (po prawej), trio, para, pasujący pomocnicy z kolekcji, łączenie kopii, oferta w duecie i jajko, z którego go wyklujesz.
 - Lejek filtruje kolekcję (Wszyscy, Moje, żywioły, Nieodkryci), komparator zmienia kolejność (posiadani najpierw, moc, rzadkość, numer). Nieodkryci mają sylwetkę i opis, z którego jajka pochodzą.
 
@@ -141,21 +141,27 @@ Każdy z 165 pomocników zaczyna w formie Normal. W grze formy nazywają się te
 
 | Forma | Cena w kryształach | Dodatkowa premia |
 |---|---:|---|
-| Shiny | 100 | +3 energii ultimate |
+| Shiny | 100 | +4 energii ultimate |
 | Rainbow | 200 | Odnowienie krótsze o sekundę |
 | Awakened | 300 | Jeden dodatkowy znak podwójnego trafienia |
-| Divine | 400 | +6 osłony, maksymalnie 35 |
+| Divine | 400 | +8 osłony, maksymalnie 35 |
 | Eclipse | 500 | Dodatkowe obrażenia równe mocy pomocnika |
+
+## Drużyna trzech pomocników
+
+Od 23.12.2026 w walce jest najwyżej 3 pomocników (wcześniej 4), żeby przy ich dużych atakach było widać, co się dzieje. Trzech bije tak mocno jak dawniej czterech: moc, leczenie, osłona, znaki i energia od pomocników są większe o jedną trzecią (`Roster.basePower`, `Battle.prepareCast`, `Affinity.enhance`). Zamrożenie trwa tyle co wcześniej, bo dłuższe zatrzymywałoby bossa na stałe. Kto miał czterech, temu przy wejściu zostaje trójka najsilniejsza razem (liczą się też synergie), a czwarty wraca do kolekcji ze wszystkim, co miał (`Roster.shrink`).
+
+O kolejności dużych ataków decyduje `CastQueue`. Następny rusza po końcu poprzedniego. Długie ataki (od ▲3, a najbardziej ▲5 i ▲6) wpuszczają następny trochę wcześniej, gdy ktoś czeka, żeby drużyna nie traciła przez czekanie siły. Zwykle widać wtedy najwyżej dwa ataki naraz.
 
 ## Synergie
 
 Żywioł znajdziesz na karcie pomocnika. Pasek Synergie w menu Pomocników pokazuje aktywne trio i pary, a karta pomocnika (PPM) liczy ich prawdziwe efekty z jego mocy. W jednej sali aktywuj kolejno dwie pasujące zdolności w odstępie do 4 sekund. Kolejność jest dowolna. Po udanej kombinacji zacznij nową parę. Każdy gracz ma własne kombinacje.
 
 - Ogień + Wiatr wywołują Ogniste tornado. Zadaje dodatkowo trzykrotność mocy drugiego pomocnika.
-- Woda + Piorun tworzą Łańcuch burzy. Zadaje dodatkowo dwukrotność mocy i nakłada dwa znaki. Oba ataki obszarowe rażą także pobliskich wrogów w promieniu 6 bloków.
-- Lód + Cień tworzą Mroźną otchłań. Dodaje 2 sekundy zamrożenia do limitu 5 sekund i 10 osłony.
+- Woda + Piorun tworzą Łańcuch burzy. Zadaje dodatkowo dwukrotność mocy i nakłada trzy znaki. Oba ataki obszarowe rażą także pobliskich wrogów w promieniu 6 bloków.
+- Lód + Cień tworzą Mroźną otchłań. Dodaje 2 sekundy zamrożenia do limitu 5 sekund i 13 osłony.
 
-Gdy w drużynie masz co najmniej trzech pomocników tego samego żywiołu, użycie mocy jednego z nich daje dodatkowy efekt. Ogień podpala, Wiatr dodaje 12 energii, Woda przywraca 7 zdrowia, Piorun dodaje znak, Lód wydłuża zamrożenie o sekundę, a Cień uderza za dwukrotność mocy.
+Gdy w drużynie masz co najmniej trzech pomocników tego samego żywiołu, użycie mocy jednego z nich daje dodatkowy efekt. Ogień podpala, Wiatr dodaje 16 energii, Woda przywraca 9 zdrowia, Piorun dodaje znak, Lód wydłuża zamrożenie o sekundę, a Cień uderza za dwukrotność mocy.
 
 ## Przemiany bossów
 
@@ -215,6 +221,6 @@ Każdy uczestnik potrzebuje wyniku 50. lochu w Sali rekordów. Otwórz kafelek P
 
 ## Sterowanie i wylęgarnia
 
-W Koloseum slot 7 otwiera kompas Koloseum, a slot 9 menu Legend z Mapą lochów, Pomocnikami, Wylęgarnią, Zbrojownią, Gildią, Próbami Mistrzów, Statystykami i powrotem do lobby. Otwórz Wylęgarnię w menu albo podejdź do jajka i kliknij PPM z bronią. Po wybraniu jajka zobaczysz pięć możliwych wyników, ich szanse i oznaczenia odkrytych pomocników. Przyciski ×1, ×4 i ×10 wykluwają za kryształy.
+W Koloseum slot 9 otwiera kompas Koloseum, a slot 7 menu Legend z Mapą lochów, Pomocnikami, Wylęgarnią, Zbrojownią, Gildią, Próbami Mistrzów, Statystykami i powrotem do lobby. Otwórz Wylęgarnię w menu albo podejdź do jajka i kliknij PPM z bronią. Po wybraniu jajka zobaczysz pięć możliwych wyników, ich szanse i oznaczenia odkrytych pomocników. Przyciski ×1, ×4 i ×10 wykluwają za kryształy.
 
 LPM z bronią dystansową pokazuje strzał także poza placem treningowym. PPM na broni lub pomocniku pozwala obejrzeć efekt umiejętności w lobby. Próby nie dają kryształów ani doświadczenia.

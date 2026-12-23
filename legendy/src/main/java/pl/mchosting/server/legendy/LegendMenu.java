@@ -36,7 +36,7 @@ final class LegendMenu {
     };
 
     /**
-     * A companion as an item: the hotbar (slots 2-5), the companions that follow the player and the hatching show.
+     * A companion as an item: the hotbar (slots 2-4), the companions that follow the player and the hatching show.
      * The model shows the companion's form.
      */
     static ItemStack hero(Roster r, int id) {

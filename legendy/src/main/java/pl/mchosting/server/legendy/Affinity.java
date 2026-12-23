@@ -98,9 +98,9 @@ enum Affinity {
 
     static void enhance(Battle b, Roster r, int hero, Arsenal.Chain chain, Pair pair) {
         int tier = r.stars[hero], power = r.power(hero);
-        if (tier >= 1) chain.charge(3);
+        if (tier >= 1) chain.charge(4);
         if (tier >= 3) b.marks++;
-        if (tier >= 4) b.shield = Math.min(35, b.shield + 6);
+        if (tier >= 4) b.shield = Math.min(35, b.shield + 8);
         if (tier >= 5) b.enemy -= power;
         for (Affinity element : all(hero))
             if (element.trio(r))
@@ -109,8 +109,8 @@ enum Affinity {
                         b.burn = b.fire > 0 ? Math.max(b.burn, power) : power;
                         b.fire = Math.max(3, b.fire);
                     }
-                    case WIND -> chain.charge(12);
-                    case WATER -> b.heal(7);
+                    case WIND -> chain.charge(16);
+                    case WATER -> b.heal(9);
                     case STORM -> b.marks++;
                     case ICE -> b.freeze = Math.min(5, b.freeze + 1);
                     case SHADOW -> b.enemy -= power * 2;
@@ -120,11 +120,11 @@ enum Affinity {
             case TORNADO -> b.enemy -= power * 3;
             case CHAIN -> {
                 b.enemy -= power * 2;
-                b.marks += 2;
+                b.marks += 3;
             }
             case ECLIPSE -> {
                 b.freeze = Math.min(5, b.freeze + 2);
-                b.shield = Math.min(35, b.shield + 10);
+                b.shield = Math.min(35, b.shield + 13);
             }
         }
     }
