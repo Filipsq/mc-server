@@ -601,4 +601,18 @@ final class LegendsTest {
         assertFalse(charge.hits(0, 6));
         assertFalse(charge.hits(5, -4));
     }
+
+    @Test
+    void ultimateFillsInTheLobbyInFifteenSeconds() {
+        var chain = new Arsenal.Chain();
+        int ready = 0;
+        for (int tick = 1; tick <= 300; tick++) {
+            assertTrue(chain.energy < 100);
+            if (chain.rest(tick)) ready = tick;
+        }
+        assertEquals(300, ready);
+        assertFalse(chain.rest(303));
+        assertTrue(chain.spend());
+        assertEquals(0, chain.energy);
+    }
 }
