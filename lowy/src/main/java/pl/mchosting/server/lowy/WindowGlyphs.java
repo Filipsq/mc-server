@@ -22,7 +22,6 @@ final class WindowGlyphs {
         PODROZ(4),
         ODRODZENIE(5),
         ODRODZENIE_PYTANIE(6),
-        WYGLAD(7),
         SKRZYNKI(8),
         SLADY(9),
         /** Low header over the title line only: all six rows stay for the animals. */
@@ -36,7 +35,8 @@ final class WindowGlyphs {
         KUZNIA_MLOT(34),
         ZLOBEK(35),
         ZLOBEK_CZAS(36),
-        MIESZALNIK_WYNIK(37);
+        MIESZALNIK_WYNIK(37),
+        KOMPAS(38);
 
         private final int index;
 

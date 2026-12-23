@@ -270,6 +270,8 @@ final class HuntGame {
         final MachineStands machineStands = new MachineStands();
         /** The events going on now in the zones of this copy. */
         final Map<Zone, ZoneShow> events = new EnumMap<>(Zone.class);
+        /** Caught animals whose rolls go on; the last ones may be gone already. */
+        final Set<Entity> rolled = new HashSet<>();
 
         int idleSeconds;
         TextDisplay clock;
@@ -332,7 +334,7 @@ final class HuntGame {
                 ZoneShow show = iterator.next();
                 Zone zone = show.event().zone();
                 List<Player> near = hunters.stream()
-                        .filter(player -> nearZone(player.getLocation().getZ(), zone))
+                        .filter(player -> nearZone(player.getLocation().getZ(), zone) && !watchesRoll(player))
                         .toList();
                 if (!goesOn(show, near)) {
                     iterator.remove();
@@ -438,8 +440,10 @@ final class HuntGame {
         Location watch;
         /** Blocks this place is higher than usual, to look over a ridge. */
         double raised;
-        /** The animal whose roll the camera shows; no other one gets in the picture. */
+        /** The animal whose roll the camera shows; it is alone in the picture. */
         Entity caught;
+        /** Catches of other hunters, out of this picture for as long as it lasts. */
+        final List<Entity> away = new ArrayList<>();
         /** What Shift does during that roll. */
         Runnable skip = () -> {};
 
@@ -560,7 +564,7 @@ final class HuntGame {
                 || tags.contains(Pens.TAG)
                 || tags.contains(SIGN_TAG)
                 || tags.contains(TeamFollowers.TAG)
-                || tags.contains(RollCrowd.TAG);
+                || tags.contains(RollBlocks.TAG);
     }
 
     /**
@@ -1195,7 +1199,7 @@ final class HuntGame {
         arena(player).ifPresent(arena -> {
             arena.pens
                     .plotOf(player.getUniqueId())
-                    .ifPresent(plot -> arena.pens.decorate(gameWorld.world(), plot, hunter.decor(), hunter.slots()));
+                    .ifPresent(plot -> arena.pens.rebuild(gameWorld.world(), plot, hunter.slots()));
             arena.pens.refresh(gameWorld.world(), player.getUniqueId(), hunter.placedAnimals());
             arena.pens.plotOf(player.getUniqueId()).ifPresent(plot -> {
                 arena.pens.update(plot, player.getName(), hunter);
@@ -1220,13 +1224,13 @@ final class HuntGame {
             // The show waits until its owner can see it; its steps have two ticks.
             int wait = view == null ? 0 : (int) (view.flight.start() - ticks) / 2;
             var viewer = view == null ? null : new PenUpgradeEffect.Viewer(player, view.camera);
-            arena.pens.celebrate(gameWorld.world(), playerId, hunter.decor(), hunter.slots(), wait, viewer);
+            arena.pens.celebrate(gameWorld.world(), playerId, hunter.slots(), wait, viewer);
         });
     }
 
     /** Sends the player's view on a short flight over their pen and back. */
     private Follow watchPen(Player player, Hunter hunter, Arena arena, Plot plot) {
-        int height = Pens.height(hunter.decor(), hunter.slots());
+        int height = Pens.height(hunter.slots());
         Location from = player.getLocation();
         double distance = from.distance(arena.at(plot.label(0)));
         boolean far = distance > PEN_NEAR;
@@ -1789,6 +1793,7 @@ final class HuntGame {
         view.setDirection(center.toVector().subtract(view.toVector()));
         follow.watch = view;
         follow.caught = target;
+        updateSight(player);
         follow.camera.setTeleportDuration(glide);
         // A tick later, so the client already has the longer glide when the move comes.
         plugin.getServer()
@@ -1841,7 +1846,7 @@ final class HuntGame {
             return;
         }
         Location eye = follow.back.clone().add(0, player.getEyeHeight(), 0);
-        follow.caught = null;
+        rollOver(player, follow);
         follow.releaseAt = ticks + CAMERA_RETURN_TICKS + 1;
         follow.steady = null;
         follow.camera.setTeleportDuration(CAMERA_RETURN_TICKS);
@@ -1858,11 +1863,34 @@ final class HuntGame {
                         1L);
     }
 
+    /** Everything that was out of the picture of a roll is back. */
+    private void rollOver(Player player, Follow follow) {
+        if (follow.caught == null) {
+            return;
+        }
+        follow.caught = null;
+        for (Entity other : follow.away) {
+            if (other.isValid()) player.showEntity(plugin, other);
+        }
+        follow.away.clear();
+        // Hiding needs a running plugin, and with the server stopping nobody looks any more.
+        if (plugin.isEnabled()) {
+            updateSight(player);
+        }
+    }
+
+    /** True while the player's camera shows the roll of an animal they caught. */
+    private boolean watchesRoll(Player player) {
+        Follow follow = following.get(player.getUniqueId());
+        return follow != null && follow.caught != null;
+    }
+
     private void stopFollowing(Player player) {
         Follow follow = following.remove(player.getUniqueId());
         if (follow == null) {
             return;
         }
+        rollOver(player, follow);
         player.setSpectatorTarget(null);
         if (plugin.isEnabled()) {
             // It still carries the last sounds of a catch, from the hunter's eyes where it is now.
@@ -2387,8 +2415,8 @@ final class HuntGame {
         driveCameras();
         updateFollowing();
         moveHelpers();
-        if (ticks % SIGHT_EVERY_TICKS == 0 && gameWorld.ready()) {
-            updateSight();
+        if (gameWorld.ready()) {
+            updateSight(ticks % SIGHT_EVERY_TICKS == 0);
         }
     }
 
@@ -2466,69 +2494,74 @@ final class HuntGame {
         }
     }
 
-    /**
-     * Far animals are hidden from a player; aiming through a better spyglass shows them farther
-     * away. So zooming in really shows new animals.
-     */
-    private void updateSight() {
-        World world = gameWorld.world();
+    /** Everybody now and then, and every tick those who watch a roll: nobody may walk into their picture. */
+    private void updateSight(boolean everybody) {
         for (UUID playerId : players) {
             Player player = plugin.getServer().getPlayer(playerId);
-            Optional<Hunter> found = store.get(playerId);
-            if (player == null || found.isEmpty() || !player.getWorld().equals(world)) {
-                continue;
-            }
-            Hunter hunter = found.get();
-            boolean spyglass = player.isHandRaised() && player.getActiveItem().getType() == Material.SPYGLASS;
-            // Guns have a scope built in: like a spyglass of level 3 all the time.
-            int level = hunter.weapon().gun()
-                    ? Math.max(GUN_SCOPE_LEVEL, hunter.level(Upgrade.LUNETA))
-                    : hunter.level(Upgrade.LUNETA);
-            // While their shot flies nothing is hidden from them: a hidden animal cannot be hit
-            // (the server lets a player's arrows through entities the player does not see), and
-            // the spyglass is down once the shot is fired.
-            Follow follow = following.get(playerId);
-            boolean shotFlying = follow != null
-                    || shots.values().stream().anyMatch(shot -> shot.shooter().equals(playerId));
-            double sight = Upgrade.sight(
-                    level, spyglass || shotFlying || hunter.weapon().gun());
-            double sightSquared = sight * sight;
-            Location eye = player.getLocation();
-            Arena arena = arenaOf.get(playerId);
-            if (arena == null) {
-                continue;
-            }
-            Location camera = follow == null ? eye : follow.back;
-            Location flying = follow == null ? eye : follow.eye();
-            Vector caught = follow == null || follow.caught == null ? null : middle(follow.caught);
-            for (Entity entity : arena.herd.entities()) {
-                // Animals behind the red wall stay hidden until their zone is unlocked.
-                boolean unlocked = arena.herd
-                        .species(entity)
-                        .map(species -> species.zone().isUnlocked(hunter.range()))
-                        .orElse(false);
-                Location at = entity.getLocation();
-                double limit = arena.herd.isGuest(entity) ? Math.max(sightSquared, EVENT_SIGHT_SQUARED) : sightSquared;
-                boolean inTheWay = caught != null
-                        && RevealStage.inTheWay(
-                                flying.toVector(),
-                                caught,
-                                middle(entity),
-                                Math.max(entity.getWidth(), entity.getHeight()));
-                boolean visible = unlocked
-                        && !inTheWay
-                        && (at.distanceSquared(camera) <= limit || at.distanceSquared(flying) <= limit);
-                if (visible && !player.canSee(entity)) {
-                    player.showEntity(plugin, entity);
-                } else if (!visible && (inTheWay || !shotFlying) && player.canSee(entity)) {
-                    player.hideEntity(plugin, entity);
-                }
+            if (player != null && (everybody || watchesRoll(player))) {
+                updateSight(player);
             }
         }
     }
 
-    private static Vector middle(Entity entity) {
-        return entity.getLocation().toVector().add(new Vector(0, entity.getHeight() / 2, 0));
+    /**
+     * Far animals are hidden from a player; aiming through a better spyglass shows them farther
+     * away. So zooming in really shows new animals. While the camera shows a roll all of them are
+     * hidden, and the things of an event too: only the catch is in the picture (Fiq 23.12).
+     */
+    private void updateSight(Player player) {
+        UUID playerId = player.getUniqueId();
+        Optional<Hunter> found = store.get(playerId);
+        Arena arena = arenaOf.get(playerId);
+        if (found.isEmpty() || arena == null || !player.getWorld().equals(gameWorld.world())) {
+            return;
+        }
+        Hunter hunter = found.get();
+        boolean spyglass = player.isHandRaised() && player.getActiveItem().getType() == Material.SPYGLASS;
+        // Guns have a scope built in: like a spyglass of level 3 all the time.
+        int level = hunter.weapon().gun()
+                ? Math.max(GUN_SCOPE_LEVEL, hunter.level(Upgrade.LUNETA))
+                : hunter.level(Upgrade.LUNETA);
+        // While their shot flies nothing is hidden from them: a hidden animal cannot be hit
+        // (the server lets a player's arrows through entities the player does not see), and
+        // the spyglass is down once the shot is fired.
+        Follow follow = following.get(playerId);
+        boolean shotFlying = follow != null
+                || shots.values().stream().anyMatch(shot -> shot.shooter().equals(playerId));
+        double sight =
+                Upgrade.sight(level, spyglass || shotFlying || hunter.weapon().gun());
+        double sightSquared = sight * sight;
+        Location eye = player.getLocation();
+        Location camera = follow == null ? eye : follow.back;
+        Location flying = follow == null ? eye : follow.eye();
+        boolean rolling = follow != null && follow.caught != null;
+        for (Entity entity : arena.herd.entities()) {
+            // Animals behind the red wall stay hidden until their zone is unlocked.
+            boolean unlocked = arena.herd
+                    .species(entity)
+                    .map(species -> species.zone().isUnlocked(hunter.range()))
+                    .orElse(false);
+            Location at = entity.getLocation();
+            double limit = arena.herd.isGuest(entity) ? Math.max(sightSquared, EVENT_SIGHT_SQUARED) : sightSquared;
+            boolean visible = unlocked
+                    && !rolling
+                    && (at.distanceSquared(camera) <= limit || at.distanceSquared(flying) <= limit);
+            if (visible && !player.canSee(entity)) {
+                player.showEntity(plugin, entity);
+            } else if (!visible && (rolling || !shotFlying) && player.canSee(entity)) {
+                player.hideEntity(plugin, entity);
+            }
+        }
+        arena.events.values().forEach(show -> show.showProps(plugin, player, !rolling));
+        if (!rolling) {
+            return;
+        }
+        for (Entity other : arena.rolled) {
+            if (!other.equals(follow.caught) && other.isValid() && player.canSee(other)) {
+                player.hideEntity(plugin, other);
+                follow.away.add(other);
+            }
+        }
     }
 
     /**
@@ -2592,6 +2625,8 @@ final class HuntGame {
             Player player, Hunter hunter, Arena arena, Entity target, Species species, double distance, Impact impact) {
         ZoneEvent.Prize prize = prize(arena, target, player);
         arena.herd.capture(target);
+        arena.rolled.removeIf(rolled -> !rolled.isValid());
+        arena.rolled.add(target);
         // No longer one of the wild animals that the sight hides: the hunter sees their catch.
         player.showEntity(plugin, target);
         double luck = hunter.luck(distance) * (safari == SafariEvent.COSMOS ? 2 : 1) * prize.luck();
@@ -2824,7 +2859,7 @@ final class HuntGame {
         private final RollMusic music = new RollMusic();
         private Follow shotView;
         private final CatchDice dice;
-        private final RollCrowd crowd;
+        private final RollBlocks blocks;
         private final Clearing clearing;
         private final List<Rarity> steps = new ArrayList<>();
         private int step;
@@ -2859,7 +2894,7 @@ final class HuntGame {
             this.specimen = roll.specimen();
             this.dice = new CatchDice(roll.rounds(), pace);
             this.caught = caught;
-            this.crowd = new RollCrowd(plugin, player, specimen.species());
+            this.blocks = new RollBlocks(plugin, player, specimen.species().zone());
             this.clearing = new Clearing(player);
             this.luck = luck;
             this.target = target;
@@ -2905,7 +2940,7 @@ final class HuntGame {
             if (shotView != null && shotView.watch != null) {
                 shotView.skip = this::skip;
                 stage.raise(shotView.raised);
-                clearing.open(target.getLocation(), shotView.watch, RollCrowd.radius(width(), height()) + 1.5);
+                clearing.open(target.getLocation(), shotView.watch, RollBlocks.radius(width(), height()) + 1.5);
             }
             if (impact.attack() == null) {
                 knock();
@@ -2918,16 +2953,16 @@ final class HuntGame {
             if (age == 0) open();
         }
 
-        /** The dice start to roll, and the crowd comes. */
+        /** The dice start to roll, and the blocks jump out of the ground. */
         private void open() {
             target.setGlowing(true);
             target.getWorld().playSound(target.getLocation(), "block.amethyst_block.hit", 1f, 0.6f);
             Ears.play(player, DICE_SOUND);
             dice.spawn(plugin, player, target);
             music.start(player);
-            floor = RollCrowd.ground(ground, ground.getY());
+            floor = RollBlocks.ground(ground, ground.getY());
             stage.stage(plugin, player, target, eye(), Rarity.POSPOLITY, true);
-            crowd.open(ground, width(), height(), eye());
+            blocks.open(ground, width(), height(), eye());
             showLuck(0);
         }
 
@@ -2958,11 +2993,11 @@ final class HuntGame {
             showLuck(0);
         }
 
-        /** The light, the caption and the crowd show the rarity the roll reached. */
+        /** The light, the caption and the blocks show the rarity the roll reached. */
         private void reached(Rarity rarity) {
             glow(rarity.color());
             stage.stage(plugin, player, target, eye(), rarity, false);
-            crowd.step(step, age, rarity);
+            blocks.step(step, age, rarity);
             if (shotView != null && rarity.compareTo(Rarity.LEGENDARNY) >= 0) {
                 // From now on the camera goes around the animal.
                 clearing.openAround(ground, eye());
@@ -3001,7 +3036,7 @@ final class HuntGame {
             if (impact.attack() != null) impact.attack().clear();
             stage.clear();
             dice.remove();
-            crowd.close();
+            blocks.close();
             clearing.close();
             music.end(player);
             glow.remove(glowEntry);
@@ -3146,7 +3181,7 @@ final class HuntGame {
                 music.drop(player);
                 finish();
             }
-            crowd.frame(age, tension, -remaining, specimen.rarity(), end() - age);
+            blocks.frame(age, tension, -remaining, specimen.rarity(), end() - age);
             if (age >= end()) {
                 task.cancel();
                 burst();

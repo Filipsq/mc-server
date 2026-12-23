@@ -6,6 +6,8 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -68,6 +70,18 @@ final class EventProp {
             display.setInterpolationDuration(FOLDING);
             display.setBrightness(new Display.Brightness(13, 15));
         });
+    }
+
+    /** Out of the player's sight for as long as they do not see its animal either. */
+    void show(Plugin plugin, Player player, boolean visible) {
+        if (player.canSee(middle) == visible) return;
+        show(plugin, player, middle, visible);
+        for (BlockDisplay block : blocks) show(plugin, player, block, visible);
+    }
+
+    private static void show(Plugin plugin, Player player, BlockDisplay display, boolean visible) {
+        if (visible) player.showEntity(plugin, display);
+        else player.hideEntity(plugin, display);
     }
 
     /** A tick of folding and unfolding. False once nothing is left of the thing. */

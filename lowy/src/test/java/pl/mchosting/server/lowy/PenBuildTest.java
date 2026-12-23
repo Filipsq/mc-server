@@ -1,11 +1,9 @@
 package pl.mchosting.server.lowy;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -17,8 +15,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 class PenBuildTest {
 
     /** Small plants an animal or a player walks through. */
-    private static final Set<String> PLANTS =
-            Set.of("poppy", "dandelion", "cornflower", "azure_bluet", "allium", "pink_petals");
+    private static final Set<String> PLANTS = Set.of("pink_petals");
 
     /** The most animals a pen of this level holds. */
     private static int slots(PenStyle style) {
@@ -27,8 +24,8 @@ class PenBuildTest {
                 : PenUpgrade.ALL.get(style.ordinal() - 1).slots();
     }
 
-    private static Map<PenBuild.Cell, String> build(PenStyle style, Set<PenDecor> decor) {
-        return PenBuild.of(style, decor, PenUpgrade.upperFloor(slots(style)));
+    private static Map<PenBuild.Cell, String> build(PenStyle style) {
+        return PenBuild.of(style, PenUpgrade.upperFloor(slots(style)));
     }
 
     private static boolean free(Map<PenBuild.Cell, String> plan, int x, int y, int z) {
@@ -44,51 +41,47 @@ class PenBuildTest {
     @ParameterizedTest
     @EnumSource(PenStyle.class)
     void nothingReachesIntoTheNextBaseAndEveryBlockExists(PenStyle style) {
-        for (Set<PenDecor> decor : Set.of(EnumSet.noneOf(PenDecor.class), EnumSet.allOf(PenDecor.class))) {
-            build(style, decor).forEach((cell, block) -> {
-                assertTrue(cell.x() >= 0 && cell.x() < Plot.WIDTH, cell + " " + block);
-                assertTrue(cell.z() >= 0 && cell.z() < Plot.PEN_DEPTH + Plot.YARD_DEPTH, cell + " " + block);
-                assertTrue(cell.y() >= 0 && cell.y() <= PenBuild.TOP, cell + " " + block);
-                assertNotNull(Material.matchMaterial(plain(block)), block);
-                assertEquals(block.contains("["), block.endsWith("]"), block);
-            });
-        }
+        build(style).forEach((cell, block) -> {
+            assertTrue(cell.x() >= 0 && cell.x() < Plot.WIDTH, cell + " " + block);
+            assertTrue(cell.z() >= 0 && cell.z() < Plot.PEN_DEPTH + Plot.YARD_DEPTH, cell + " " + block);
+            assertTrue(cell.y() >= 0 && cell.y() <= PenBuild.TOP, cell + " " + block);
+            assertNotNull(Material.matchMaterial(plain(block)), block);
+            assertEquals(block.contains("["), block.endsWith("]"), block);
+        });
     }
 
     @ParameterizedTest
     @EnumSource(PenStyle.class)
     void animalsAndPlayersHaveRoom(PenStyle style) {
-        for (Set<PenDecor> decor : Set.of(EnumSet.noneOf(PenDecor.class), EnumSet.allOf(PenDecor.class))) {
-            Map<PenBuild.Cell, String> plan = build(style, decor);
-            Plot plot = Layout.plot(2);
-            for (int spot = 0; spot < slots(style); spot++) {
-                Point at = plot.slot(spot);
-                int x = (int) Math.floor(at.x()) - plot.minX();
-                int y = (int) at.y() - Layout.STAND_Y;
-                int z = (int) Math.floor(at.z()) - plot.penMinZ();
-                for (int up = 0; up < 3; up++) {
-                    assertTrue(free(plan, x, y + up, z), "spot " + spot + " up " + up);
-                }
-                assertNotNull(plan.get(new PenBuild.Cell(x, y - 1, z)), "floor under spot " + spot);
+        Map<PenBuild.Cell, String> plan = build(style);
+        Plot plot = Layout.plot(2);
+        for (int spot = 0; spot < slots(style); spot++) {
+            Point at = plot.slot(spot);
+            int x = (int) Math.floor(at.x()) - plot.minX();
+            int y = (int) at.y() - Layout.STAND_Y;
+            int z = (int) Math.floor(at.z()) - plot.penMinZ();
+            for (int up = 0; up < 3; up++) {
+                assertTrue(free(plan, x, y + up, z), "spot " + spot + " up " + up);
             }
-            // The gate and the way from it to the back, where a building may lean on the fence.
-            int aisle = plot.aisleX() - plot.minX();
-            for (int z = 2; z < PenBuild.DEPTH; z++) {
-                assertTrue(free(plan, aisle, 1, z) && free(plan, aisle, 2, z), "aisle " + z);
+            assertNotNull(plan.get(new PenBuild.Cell(x, y - 1, z)), "floor under spot " + spot);
+        }
+        // The gate and the way from it to the back, where a building may lean on the fence.
+        int aisle = plot.aisleX() - plot.minX();
+        for (int z = 2; z < PenBuild.DEPTH; z++) {
+            assertTrue(free(plan, aisle, 1, z) && free(plan, aisle, 2, z), "aisle " + z);
+        }
+        // The range: from the gold block to the board, and the two signs of the yard.
+        int lane = plot.trainingZ() - plot.penMinZ();
+        for (int x = plot.spotX() - plot.minX(); x < plot.boardX() - plot.minX(); x++) {
+            for (int y = 1; y <= 3; y++) {
+                assertTrue(free(plan, x, y, lane), "range " + x);
             }
-            // The range: from the gold block to the board, and the two signs of the yard.
-            int lane = plot.trainingZ() - plot.penMinZ();
-            for (int x = plot.spotX() - plot.minX(); x < plot.boardX() - plot.minX(); x++) {
-                for (int y = 1; y <= 3; y++) {
-                    assertTrue(free(plan, x, y, lane), "range " + x);
-                }
-            }
-            assertEquals("gold_block", plan.get(new PenBuild.Cell(plot.spotX() - plot.minX(), 0, lane)));
-            for (Point sign : new Point[] {plot.targetSign(), plot.penSign()}) {
-                int x = (int) Math.floor(sign.x()) - plot.minX();
-                int z = (int) Math.floor(sign.z()) - plot.penMinZ();
-                assertTrue(free(plan, x, 1, z) && free(plan, x, 2, z), "sign " + x);
-            }
+        }
+        assertEquals("gold_block", plan.get(new PenBuild.Cell(plot.spotX() - plot.minX(), 0, lane)));
+        for (Point sign : new Point[] {plot.targetSign(), plot.penSign()}) {
+            int x = (int) Math.floor(sign.x()) - plot.minX();
+            int z = (int) Math.floor(sign.z()) - plot.penMinZ();
+            assertTrue(free(plan, x, 1, z) && free(plan, x, 2, z), "sign " + x);
         }
     }
 
@@ -98,7 +91,7 @@ class PenBuildTest {
         if (!PenUpgrade.upperFloor(slots(style))) {
             return;
         }
-        Map<PenBuild.Cell, String> plan = build(style, EnumSet.allOf(PenDecor.class));
+        Map<PenBuild.Cell, String> plan = build(style);
         int stairs = Layout.plot(0).stairsX() - Layout.plot(0).minX();
         for (int step = 0; step < Plot.UPPER_FLOOR; step++) {
             int z = PenBuild.GATE - 1 - step;
@@ -112,7 +105,7 @@ class PenBuildTest {
     @ParameterizedTest
     @EnumSource(PenStyle.class)
     void theFenceOnlyOpensAtTheGate(PenStyle style) {
-        Map<PenBuild.Cell, String> plan = build(style, EnumSet.noneOf(PenDecor.class));
+        Map<PenBuild.Cell, String> plan = build(style);
         for (int x = 0; x < PenBuild.WIDTH; x++) {
             for (int z = 0; z <= PenBuild.GATE; z++) {
                 boolean edge = x == 0 || x == PenBuild.LAST_X || z == 0 || z == PenBuild.GATE;
@@ -146,25 +139,11 @@ class PenBuildTest {
     private static Set<PenBuild.Cell> shape(PenStyle style) {
         Set<PenBuild.Cell> cells = new HashSet<>();
         int fence = PenUpgrade.upperFloor(slots(style)) ? Plot.UPPER_FLOOR + 1 : 1;
-        for (PenBuild.Cell cell : build(style, EnumSet.noneOf(PenDecor.class)).keySet()) {
+        for (PenBuild.Cell cell : build(style).keySet()) {
             if (cell.y() > fence) {
                 cells.add(cell);
             }
         }
         return cells;
-    }
-
-    @Test
-    void whatWasBoughtShowsOnEveryLevel() {
-        for (PenStyle style : PenStyle.values()) {
-            for (PenDecor item : PenDecor.values()) {
-                if (item.forSale()) {
-                    assertNotEquals(
-                            build(style, EnumSet.noneOf(PenDecor.class)),
-                            build(style, EnumSet.of(item)),
-                            style + " " + item);
-                }
-            }
-        }
     }
 }

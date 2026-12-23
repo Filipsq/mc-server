@@ -67,7 +67,6 @@ final class Hunter {
     private final Boosts boosts = new Boosts();
     private final Set<Trail> trails = EnumSet.noneOf(Trail.class);
     private Trail trail;
-    private final Set<PenDecor> decor = EnumSet.noneOf(PenDecor.class);
     private boolean bestFirst;
     private long nextId = 1;
     private int rebirths;
@@ -110,29 +109,6 @@ final class Hunter {
     /** Sets a saved upgrade level, kept within the upgrade's levels. */
     void restoreUpgrade(Upgrade upgrade, int level) {
         upgrades.put(upgrade, Math.clamp(level, 0, upgrade.maxLevel()));
-    }
-
-    void restoreDecor(PenDecor item) {
-        decor.add(item);
-    }
-
-    boolean has(PenDecor item) {
-        return decor.contains(item);
-    }
-
-    Set<PenDecor> decor() {
-        return Collections.unmodifiableSet(decor);
-    }
-
-    Purchase buyDecor(PenDecor item) {
-        if (decor.contains(item) || !item.forSale()) {
-            return Purchase.MAXED;
-        }
-        if (!pay(item.price())) {
-            return Purchase.TOO_POOR;
-        }
-        decor.add(item);
-        return Purchase.BOUGHT;
     }
 
     /** True if the player has this animal. */

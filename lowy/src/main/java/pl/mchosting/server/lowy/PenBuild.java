@@ -2,11 +2,10 @@ package pl.mchosting.server.lowy;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
 
 /**
- * Every block of one base, worked out without a server: the floor, the fence with what the owner
- * bought, the second floor and the building of its level ({@link PenLandmark}).
+ * Every block of one base, worked out without a server: the floor, the fence, the second floor and
+ * the building of its level ({@link PenLandmark}).
  *
  * <p>Cells are counted from the north-west corner of the base: x to the east, z towards the plaza
  * (the pen is 0 to 14 with the gate in row 14, the yard 15 to 19), y up from the floor. Nothing can
@@ -28,12 +27,10 @@ final class PenBuild {
 
     private final Map<Cell, String> blocks = new HashMap<>();
     private final PenStyle style;
-    private final Set<PenDecor> decor;
     private final boolean upper;
 
-    private PenBuild(PenStyle style, Set<PenDecor> decor, boolean upper) {
+    private PenBuild(PenStyle style, boolean upper) {
         this.style = style;
-        this.decor = decor;
         this.upper = upper;
     }
 
@@ -41,8 +38,8 @@ final class PenBuild {
      * The blocks of a base as names with their state, like {@code "oak_log[axis=x]"}. Cells that are
      * not here are air.
      */
-    static Map<Cell, String> of(PenStyle style, Set<PenDecor> decor, boolean upper) {
-        PenBuild build = new PenBuild(style, decor, upper);
+    static Map<Cell, String> of(PenStyle style, boolean upper) {
+        PenBuild build = new PenBuild(style, upper);
         build.yard();
         build.ground();
         if (upper) {
@@ -50,10 +47,6 @@ final class PenBuild {
         }
         PenLandmark.raise(build, style);
         return Map.copyOf(build.blocks);
-    }
-
-    boolean has(PenDecor item) {
-        return decor.contains(item);
     }
 
     // ---- the base every level has ----
@@ -77,14 +70,11 @@ final class PenBuild {
     }
 
     private void ground() {
-        boolean hedge = has(PenDecor.MUR);
-        boolean walls = has(PenDecor.SCIANY);
-        int postHeight = upper ? Plot.UPPER_FLOOR - 1 : walls ? 3 : 2;
+        int postHeight = upper ? Plot.UPPER_FLOOR - 1 : 2;
         for (int x = 0; x < WIDTH; x++) {
             for (int z = 0; z <= GATE; z++) {
                 set(x, 0, z, name(style.tile(x, z)));
                 if (!edge(x, z)) {
-                    inside(x, z);
                     continue;
                 }
                 boolean gatePost = z == GATE && Math.abs(x - MIDDLE) == 1;
@@ -93,78 +83,21 @@ final class PenBuild {
                     continue;
                 }
                 if (post) {
-                    post(x, z, gatePost ? Math.max(postHeight, 3) : postHeight, gatePost);
-                } else if (walls) {
-                    set(x, 1, z, planks());
-                    set(x, 2, z, planks());
-                    set(x, 3, z, hedge ? leaves() : name(style.fence));
-                } else if (hedge) {
-                    set(x, 1, z, leaves());
-                    set(x, 2, z, leaves());
+                    post(x, z, gatePost ? Math.max(postHeight, 3) : postHeight);
                 } else {
                     set(x, 1, z, name(style.fence));
                 }
             }
         }
-        // A beam over the gate, with a lantern hanging under it.
+        // A beam over the gate.
         for (int x = MIDDLE - 1; x <= MIDDLE + 1; x++) {
             set(x, 4, GATE, name(style.accent));
         }
-        lamp(3);
     }
 
-    /** Bought walls are made of the wood that goes with the building of the level. */
-    private String planks() {
-        return switch (style) {
-            case LAKA -> "spruce_planks";
-            case LAS, KOSMOS -> "dark_oak_planks";
-            case SAD -> "cherry_planks";
-            case BURSZTYN -> "acacia_planks";
-            case MORZE -> "warped_planks";
-            case LOD, AURORA -> "pale_oak_planks";
-            case OGIEN, KRYSZTAL -> "crimson_planks";
-        };
-    }
-
-    /** What a bought hedge grows from in the land of the level. */
-    private String leaves() {
-        return switch (style) {
-            case LAKA -> "oak_leaves";
-            case LAS -> "dark_oak_leaves";
-            case SAD -> "cherry_leaves";
-            case BURSZTYN -> "acacia_leaves";
-            case MORZE -> "mangrove_leaves";
-            case LOD -> "spruce_leaves";
-            case OGIEN -> "nether_wart_block";
-            case KRYSZTAL -> "flowering_azalea_leaves";
-            case KOSMOS -> "warped_wart_block";
-            case AURORA -> "pale_oak_leaves";
-        };
-    }
-
-    /** The floor between the animals, with what the owner bought for it. */
-    private void inside(int x, int z) {
-        if (has(PenDecor.ZLOTA_POSADZKA) && (x + z) % 2 == 0) {
-            set(x, 0, z, "gold_block");
-        }
-        boolean path = x == MIDDLE || x == LAST_X - 1;
-        boolean flowerSpot = x % 2 == 1 && z % 2 == 1 && (x * 7 + z * 3) % 4 == 0;
-        if (has(PenDecor.KWIATY) && flowerSpot && !path) {
-            if (style != PenStyle.LAKA) {
-                set(x, 0, z, "grass_block");
-            }
-            String[] flowers = {"poppy", "dandelion", "cornflower", "azure_bluet", "allium"};
-            set(x, 1, z, flowers[(x * 3 + z) % flowers.length]);
-        }
-    }
-
-    private void post(int x, int z, int height, boolean gate) {
-        String log = has(PenDecor.MUR) && style == PenStyle.LAKA ? "dark_oak_log" : name(style.pillar);
+    private void post(int x, int z, int height) {
         for (int y = 1; y <= height; y++) {
-            set(x, y, z, y == height && style != PenStyle.LAKA ? name(style.accent) : log);
-        }
-        if (has(PenDecor.LATARNIE) && !upper && !gate) {
-            set(x, height + 1, z, "lantern");
+            set(x, y, z, name(y == height && style != PenStyle.LAKA ? style.accent : style.pillar));
         }
     }
 
@@ -303,13 +236,6 @@ final class PenBuild {
             if (x != MIDDLE) {
                 set(x, 1, GATE, name(style.fence));
             }
-        }
-    }
-
-    /** The lantern in the middle of the gate, hanging from the block above it, if the owner bought them. */
-    void lamp(int y) {
-        if (has(PenDecor.LATARNIE)) {
-            set(MIDDLE, y, GATE, "lantern[hanging=true]");
         }
     }
 
