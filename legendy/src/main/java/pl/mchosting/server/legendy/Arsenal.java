@@ -55,6 +55,9 @@ enum Arsenal {
     }
 
     static final class Chain {
+        /** Ticks for one percent of the ultimate outside a fight: a full bar in 15 seconds, to try weapons out. */
+        static final int REST = 3;
+
         int combo, until, energy, dash, skill, evade, perfect;
         Arsenal last;
 
@@ -64,6 +67,13 @@ enum Arsenal {
 
         void charge(int amount) {
             energy = Math.min(100, energy + amount);
+        }
+
+        /** Fills the ultimate by itself outside a fight. True on the tick it becomes ready. */
+        boolean rest(int now) {
+            if (energy >= 100 || now % REST != 0) return false;
+            charge(1);
+            return energy >= 100;
         }
 
         int hit(int now) {
