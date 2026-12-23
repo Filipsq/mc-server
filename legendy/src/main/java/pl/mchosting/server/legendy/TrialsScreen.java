@@ -68,9 +68,13 @@ final class TrialsScreen extends MenuScreen {
                         .name(GOLD + "Warunek prób")
                         .line(TEXT + "Ukończone lochy: " + (done >= 50 ? SUCCESS : WARNING) + done + "/50")
                         .line("W duecie warunek dotyczy obojga graczy.")
+                        .action("LPM", "co czeka po 50 lochach")
                         .hidden(player)
                         .build(),
-                (Runnable) null);
+                () -> {
+                    player.closeInventory();
+                    Endgame.show(member);
+                });
         for (int i = 0; i < CARDS.length; i++) {
             Challenge trial = Challenge.TRIALS.get(i);
             int index = i;

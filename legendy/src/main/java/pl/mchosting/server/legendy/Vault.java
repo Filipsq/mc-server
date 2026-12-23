@@ -29,6 +29,14 @@ final class Vault {
 
     private Vault() {}
 
+    /**
+     * Where the portal out of the dungeon stands, as an offset from the middle of the room (east, south): on the left,
+     * away from the portals to the next rooms, on ground that is clear in every room.
+     */
+    static int[] wayOut(int floor) {
+        return single(floor) ? new int[] {-10, 0} : new int[] {-12, -Crossing.DEPTH};
+    }
+
     static int originZ(int level) {
         return ORIGIN - level * SPAN;
     }

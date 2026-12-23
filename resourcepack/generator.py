@@ -2394,6 +2394,8 @@ def main():
     legends_ui.build(sys.modules[__name__])
     import legends_hud
     legends_hud.build(sys.modules[__name__])
+    import legendy_loading
+    legendy_loading.build()
     import legendy_armor
     legendy_armor.build(sys.modules[__name__])
     # 2026-12 rebuild of Legends (docs/legendy-przebudowa.md): menus, Colosseum showpieces, foes.

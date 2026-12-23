@@ -56,6 +56,8 @@ final class Expedition {
         int previewReady;
         /** Until this tick of the combat clock the player is not told again about breaking the fight off. */
         int askedUntil;
+        /** The frame from which the window about the end of the game may open by itself, or 0. */
+        int lessonAt;
         /** Attacks it has shown in the lobby: one that does something else each time shows the next of them. */
         int shows;
         /** Where the player stood a frame ago and how much they walk (0..1, smoothed), for flying companions. */
@@ -437,7 +439,12 @@ final class Expedition {
     /** One more with every hall the party enters and every fight that begins: an attack does not go on in the next. */
     int scene;
 
-    ItemDisplay portal;
+    /** The choice between going on and leaving in a trial, or null. */
+    private Crossroads crossroads;
+    /** The loading screen while the party gets the blocks of the place it has just come to, or null. */
+    private Arrival arrival;
+    /** The next floor of a trial, loaded during the fight before it. */
+    private final Preload ahead = new Preload();
     /** The mapped dungeon the party is walking through, or null in the lobby and in ten-room dungeons. */
     Delve delve;
 
@@ -453,12 +460,13 @@ final class Expedition {
             graveyard = pack.retire();
         }
         pack = null;
-        if (portal != null) portal.remove();
-        portal = null;
+        if (crossroads != null) crossroads.remove();
+        crossroads = null;
         gate = 0;
     }
 
-    private void openGate() {
+    /** Ends the fight of this room: only the party is left in it. */
+    private void quiet() {
         if (gauge != null) {
             gauge.removeAll();
             gauge = null;
@@ -469,20 +477,75 @@ final class Expedition {
         if (target != null) target.remove();
         target = null;
         resetRoom();
+    }
+
+    /** The room is won and it was not the last one: the way on opens. */
+    private void openGate() {
+        quiet();
         if (delve != null) {
             gate = Integer.MAX_VALUE / 2;
             delve.cleared();
             return;
         }
-        gate = frame + 32;
-        portal = world.spawn(center().add(0, 1, -9), ItemDisplay.class, e -> {
-            e.setPersistent(false);
-            e.setItemStack(new ItemStack(org.bukkit.Material.ENDER_EYE));
-            e.setBrightness(new Display.Brightness(15, 15));
-            e.setTeleportDuration(5);
-        });
-        world.playSound(center(), Sound.BLOCK_END_PORTAL_SPAWN, .4f, 1.3f);
+        crossroads(
+                new Portal.Face(
+                        next().tint(),
+                        Portal.icon(next()),
+                        next().color + "<bold>Dalej</bold><newline><gray>Sala " + battle.wave + "/10 • " + next().label
+                                + "<newline><yellow>wejdź w portal"),
+                List.of(
+                        "<gold><bold>Sala " + (battle.wave - 1) + "/10 ukończona</bold>",
+                        "<white>Życie drużyny " + battle.health + "/" + battle.vigor,
+                        "<aqua>Dalej: sala " + battle.wave + "/10 • "
+                                + battle.name().split(" • ")[0],
+                        "<gray>Kryształy za tę salę są już Twoje. Nagrodę za loch daje boss."));
     }
+
+    /** What kind of room comes next in a trial of ten rooms. */
+    private Chart.Site next() {
+        return battle.boss() ? Chart.Site.BOSS : battle.mini() ? Chart.Site.GUARDIAN : Chart.Site.FIGHT;
+    }
+
+    private void crossroads(Portal.Face next, List<String> lines) {
+        gate = Integer.MAX_VALUE / 2;
+        crossroads = new Crossroads(center(), battle.zone, next, lines, frame);
+    }
+
+    /** A floor of a trial is won: go on to the next one or leave with what was won. */
+    private void floorWon() {
+        quiet();
+        party.forEach(Member::stand);
+        int next = floor + 1, level = battle.mode.level(next);
+        String word = battle.mode == Challenge.TOWER ? "Piętro" : "Boss", number = next + of(battle.mode);
+        List<String> lines = new ArrayList<>();
+        lines.add("<gold><bold>" + word + " " + floor + of(battle.mode)
+                + (battle.mode == Challenge.TOWER ? " ukończone" : " pokonany") + "</bold>");
+        lines.add("<white>Życie drużyny " + battle.health + "/" + battle.vigor + " • dalej +"
+                + (FLOOR_HEAL + battle.mend) + " ❤");
+        lines.add("<aqua>Dalej: " + word.toLowerCase(java.util.Locale.ROOT) + " " + number + " • "
+                + Battle.BOSSES[level / 5] + " • zdrowie " + battle.mode.multiplier(next) + "%");
+        lines.add("<gray>Zdobyte nagrody są już Twoje, nawet jeśli dalej przegrasz.");
+        if (floor == 1)
+            lines.add(
+                    battle.mode == Challenge.TOWER
+                            ? "<yellow>Wieża nie ma końca, liczy się najwyższe piętro.<newline>Porażka kończy podejście."
+                            : "<yellow>Pokonaj wszystkich 10 bossów. Porażka kończy serię.");
+        crossroads(
+                new Portal.Face(
+                        Chart.Site.BOSS.tint(),
+                        Portal.icon(Chart.Site.BOSS),
+                        "<red><bold>Dalej</bold><newline><gray>" + word + " " + number
+                                + "<newline><yellow>wejdź w portal"),
+                lines);
+    }
+
+    /** How the number of a floor ends: the Boss Rush has ten, the Tower has no end. */
+    private static String of(Challenge mode) {
+        return mode == Challenge.RUSH ? "/10" : "";
+    }
+
+    /** Health the party gets back between two floors of a trial. */
+    private static final int FLOOR_HEAL = 10;
 
     /** Starts the fight of the room the party has just walked into (mapped dungeons). */
     void engage() {
@@ -497,27 +560,57 @@ final class Expedition {
             escort();
             return;
         }
-        Location at = center().add(0, 0, -9);
-        portal.teleport(at.clone().add(0, 1.4 + .3 * Math.sin(frame * .5), 0));
-        for (int i = 0; i < 24; i++) {
-            double a = i * Math.PI / 12;
-            world.spawnParticle(
-                    Particle.END_ROD, at.clone().add(1.7 * Math.cos(a), 2 + 1.7 * Math.sin(a), 0), 1, 0, 0, 0, 0);
-        }
-        if (frame % 4 == 0)
-            for (Member m : party)
-                LegendsHud.notice(
-                        m.player,
-                        text("<aqua>Wejdź w bramę • sala " + battle.wave + "/10 • " + ((gate - frame + 3) / 4) + " s"),
-                        22);
-        if (frame < gate && party.stream().noneMatch(m -> m.player.getLocation().distanceSquared(at) < 4)) return;
-        resetRoom();
-        for (Member m : party)
-            if (!m.player.teleport(spawn())) {
-                finish("<red>Nie udało się przejść przez bramę.");
-                return;
+        escort();
+        if (crossroads == null) return;
+        switch (crossroads.step(party, frame)) {
+            case ON -> {
+                if (battle.enemy <= 0) {
+                    nextFloor();
+                    return;
+                }
+                resetRoom();
+                if (!arrive(next().color + "Sala " + battle.wave + "/10", spawn(), this::enemy))
+                    finish("<red>Nie udało się przejść przez bramę.");
             }
-        enemy();
+            case OUT -> {
+                party.forEach(Member::save);
+                finish(
+                        battle.enemy > 0
+                                ? "<yellow>Wyprawa zakończona"
+                                : "<gold>" + battle.mode.title + " • "
+                                        + (battle.mode == Challenge.TOWER ? "piętro " + floor : "bossowie " + floor)
+                                        + of(battle.mode));
+            }
+            case STAY -> {}
+        }
+    }
+
+    /** How much of the plaza, in blocks around the player, has to be there: all of it would take twice as long. */
+    private static final int PLAZA_REACH = 64;
+
+    /**
+     * Takes the party to another place, behind a loading screen while anybody still waits for its blocks.
+     *
+     * @param then what happens there, once everybody sees it
+     * @return false when somebody could not be moved
+     */
+    boolean arrive(String label, Location to, Runnable then) {
+        boolean lobby = battle == null;
+        arrival = new Arrival(
+                List.copyOf(party),
+                label,
+                to,
+                lobby ? PLAZA_REACH : WildCanvas.HALF_X,
+                lobby ? PLAZA_REACH : WildCanvas.HALF_Z,
+                then);
+        if (!arrival.seamless()) arrival.cover();
+        for (Member m : party)
+            if (!m.player.teleport(to)) {
+                arrival.drop();
+                arrival = null;
+                return false;
+            }
+        return true;
     }
 
     BossModel bossModel;
@@ -542,7 +635,9 @@ final class Expedition {
                 world,
                 x + 0.5,
                 65,
-                battle == null ? 0.5 : Route.z(battle.level, battle.wave - (gate > 0 ? 1 : 0)) + 0.5);
+                battle == null
+                        ? 0.5
+                        : Route.z(battle.level, battle.wave - (gate > 0 && battle.enemy > 0 ? 1 : 0)) + 0.5);
     }
 
     Location spawn() {
@@ -569,7 +664,11 @@ final class Expedition {
     }
 
     void clear() {
-        if (party.isEmpty()) leaveDelve();
+        if (party.isEmpty()) {
+            leaveDelve();
+            ahead.release();
+            arrival = null;
+        }
         // The lobby's hosts, signs and eggs stay while the party is in the lobby: a refresh (a hatch, a new
         // member) must not make a hundred eggs blink. They go when a battle starts or the room empties.
         if (battle != null || party.isEmpty()) plaza.clear();
@@ -849,21 +948,25 @@ final class Expedition {
             m.bond = guilds.rank(id, 2);
             m.tell("<gold>" + mode.title + " • Furia " + m.fury + " • Bastion " + m.armor + " • Więź " + m.bond);
             m.chain = new Arsenal.Chain();
-            if (!m.player.teleport(spawn())) {
-                finish("<red>Nie udało się wejść na arenę.");
-                return;
-            }
             countGame(id);
             m.tell("<yellow>LPM • combo   Shift+LPM • mocny atak   PPM / Shift+PPM • umiejętności   F • ultimate  "
                     + " Q lub 2× A/S/D • unik   2–4 • pomocnicy");
         }
-        refresh();
-        if (delve != null) {
-            gate = Integer.MAX_VALUE / 2;
-            delve.begin();
+        String place = mode == Challenge.NORMAL || mode == Challenge.NIGHTMARE ? Atlas.dungeon(zone) : mode.title;
+        if (!arrive("<gold>" + place, spawn(), delve != null ? delve::begin : this::enemy)) {
+            finish("<red>Nie udało się wejść na arenę.");
             return;
         }
-        enemy();
+        refresh();
+        if (delve != null) gate = Integer.MAX_VALUE / 2;
+        loadNext();
+    }
+
+    /** Loads the arena after this one, so that going on does not make anybody wait. */
+    private void loadNext() {
+        ahead.release();
+        if (battle.mode.continues(floor))
+            ahead.add(new Location(world, x + .5, 65, Route.z(battle.mode.level(floor + 1), Battle.FINAL) + .5));
     }
 
     void enemy() {
@@ -1080,7 +1183,7 @@ final class Expedition {
 
     /** True while weapons can hit something: a fight is on and nothing (gate, boss change, victory) pauses it. */
     boolean engaged() {
-        return battle != null && gate == 0 && victoryFrames == 0 && !shifting() && battle.enemy > 0;
+        return battle != null && arrival == null && gate == 0 && victoryFrames == 0 && !shifting() && battle.enemy > 0;
     }
 
     /** True in the short window after the whole party dodged a boss attack; hits count for more. */
@@ -1713,18 +1816,20 @@ final class Expedition {
         battle = new Battle(mode.level(floor), party.size(), mode, floor);
         battle.rescueUsed = used;
         battle.wear(armor());
-        battle.health = Math.min(battle.vigor, hp + 10 + battle.mend);
+        battle.health = Math.min(battle.vigor, hp + FLOOR_HEAL + battle.mend);
         started = frame;
         for (Member m : party) {
             m.stand();
             m.tell("<gold>" + mode.title + " • " + floor);
-            if (!m.player.teleport(spawn())) {
-                finish("<red>Błąd przejścia");
-                return;
-            }
+            m.player.setPlayerTime(Wilds.time(battle.zone), false);
+        }
+        String label = "<gold>" + mode.title + " • " + (mode == Challenge.TOWER ? "piętro " : "boss ") + floor;
+        if (!arrive(label, spawn(), this::enemy)) {
+            finish("<red>Błąd przejścia");
+            return;
         }
         refresh();
-        enemy();
+        loadNext();
     }
 
     private boolean rescue() {
@@ -1782,10 +1887,16 @@ final class Expedition {
             for (Member m : party)
                 if (frame <= m.chain.evade)
                     world.spawnParticle(Particle.CLOUD, m.player.getLocation(), 6, .2, .3, .2, .01);
+        if (arrival != null) {
+            Arrival now = arrival;
+            // What begins there may already take the party somewhere else.
+            if (now.step() && arrival == now) arrival = null;
+            return;
+        }
         if (victoryFrames > 0) {
             bossModel.pose(frame, aim, 0, 1 - victoryFrames / 7f);
             if (--victoryFrames == 0) {
-                if (battle.mode.continues(floor)) nextFloor();
+                if (battle.mode.continues(floor)) floorWon();
                 else finish("<gold>Zwycięstwo!");
             }
             return;
@@ -1800,6 +1911,7 @@ final class Expedition {
         if (battle != null) plaza.clear();
         else {
             plaza.step(this);
+            for (Member m : party) lesson(m);
             for (Member m : party)
                 if (m.practice > 0) {
                     if (frame >= m.practice) {
@@ -2039,11 +2151,29 @@ final class Expedition {
         // Back in front of the eggs and the quick stands, not at the gate (Fiq 2026-12-20, "Koloseum zbyt rozległe"):
         // the next steps of the loop are hatching, equipping and the next dungeon.
         Location back = at(Colosseum.spot(Colosseum.Stand.HATCHERY));
-        for (Member m : party) {
-            m.player.resetPlayerTime();
-            m.player.teleport(back);
-            m.player.showTitle(Title.title(text(title), text("<aqua>" + m.roster.gems + " ◆  •  PPM otwiera menu")));
-        }
+        ahead.release();
+        party.forEach(m -> m.player.resetPlayerTime());
+        arrive("<gold>Plac Legend", back, () -> {
+            for (Member m : party) {
+                m.player.showTitle(
+                        Title.title(text(title), text("<aqua>" + m.roster.gems + " ◆  •  PPM otwiera menu")));
+                if (Endgame.due(m)) m.lessonAt = frame + 14;
+            }
+        });
         refresh();
+    }
+
+    /** Whether the loading screen is up: nothing else may write on the screen. */
+    boolean arriving() {
+        return arrival != null;
+    }
+
+    /** Once, after the first region: how the game goes on. It waits until nothing else asks for attention. */
+    private void lesson(Member m) {
+        if (m.lessonAt == 0 || frame < m.lessonAt || m.reveal != null || fray.revealing(m)) return;
+        if (plaza.hatchery.busy(m)
+                || m.player.getOpenInventory().getType() != org.bukkit.event.inventory.InventoryType.CRAFTING) return;
+        m.lessonAt = 0;
+        Endgame.show(m);
     }
 }

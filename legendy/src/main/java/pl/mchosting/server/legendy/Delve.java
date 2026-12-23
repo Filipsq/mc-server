@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import net.kyori.adventure.title.Title;
-import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -18,8 +17,6 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.joml.Matrix4f;
 import pl.mchosting.server.legendy.Chart.Site;
 import pl.mchosting.server.legendy.Expedition.Member;
@@ -75,15 +72,15 @@ final class Delve {
     private int lair = -1;
 
     private MapBoard board;
-    /** Counts moves, so chunks that load late are not kept for a room the party has already left. */
-    private int moves;
-
-    private final List<Chunk> kept = new ArrayList<>();
+    private final Preload ahead = new Preload();
+    /** Frames the whole party has stood in the portal out of the dungeon. */
+    private int leaving;
 
     Delve(Expedition room, int level) {
         this.room = room;
         this.level = level;
         originZ = Vault.originZ(level);
+        room.battle.progress = "wejście";
     }
 
     private Location at(double x, double y, double row) {
@@ -119,7 +116,6 @@ final class Delve {
     }
 
     void begin() {
-        room.battle.progress = "wejście";
         for (Member m : room.party) {
             m.player.showTitle(Title.title(
                     text("<gold>" + Atlas.dungeon(level)), text("<aqua>Wybierz portal • każda droga jest inna")));
@@ -144,6 +140,11 @@ final class Delve {
                 return;
             }
         }
+        if (floor >= 0 && leaves()) {
+            room.party.forEach(Member::save);
+            room.finish("<yellow>Wyprawa zakończona");
+            return;
+        }
         for (Portal portal : portals) portal.step(room.frame);
         if (board != null) board.step(room.frame);
     }
@@ -158,21 +159,53 @@ final class Delve {
         return at(Vault.roomX(floor, this.lane) + Crossing.offset(lane), 65, portalRow());
     }
 
+    /** Foot of the portal out of the dungeon, well to the left of the portals to the next rooms. */
+    private Location wayOut() {
+        int[] out = Vault.wayOut(floor);
+        return center().add(out[0], 0, out[1]);
+    }
+
+    /** Whether everybody has stood in the portal out for long enough; a duet leaves only together. */
+    private boolean leaves() {
+        Location out = wayOut();
+        List<Member> inside = room.party.stream()
+                .filter(m -> {
+                    Location p = m.player.getLocation();
+                    return Math.abs(p.getX() - out.getX()) <= Crossing.HALF_WIDTH
+                            && Math.abs(p.getZ() - out.getZ()) <= Crossing.HALF_DEPTH;
+                })
+                .toList();
+        boolean all = inside.size() == room.party.size();
+        leaving = all ? leaving + 1 : 0;
+        for (Member m : inside)
+            LegendsHud.notice(
+                    m.player, text(all ? Crossroads.leaving(leaving) : "<yellow>Czekamy na zgodę partnera"), 12);
+        return leaving >= Crossroads.HOLD;
+    }
+
     private void enter(int toFloor, int toLane) {
         floor = toFloor;
         lane = toLane;
         room.scene++;
+        leaving = 0;
         open = false;
         trail.add(new int[] {floor, lane});
         strip();
         Location entry = spawn();
-        for (Member m : room.party) m.player.teleport(entry);
-        caves(false);
-        release();
-        room.world.playSound(entry, Sound.BLOCK_PORTAL_TRAVEL, .25f, 1.6f);
-        Battle battle = room.battle;
-        battle.progress = "pokój " + (floor + 1) + "/" + Chart.FLOORS;
         site = chart.site(floor, lane);
+        if (!room.arrive(site.color + site.label, entry, this::arrived)) {
+            room.finish("<red>Nie udało się przejść przez portal.");
+            return;
+        }
+        caves(false);
+        ahead.release();
+        room.battle.progress = "pokój " + (floor + 1) + "/" + Chart.FLOORS;
+        room.world.playSound(entry, Sound.BLOCK_PORTAL_TRAVEL, .25f, 1.6f);
+    }
+
+    /** The party sees the room it has entered: what waits there begins. */
+    private void arrived() {
+        Battle battle = room.battle;
         if (site == Site.MYSTERY) {
             site = Chart.reveal(ThreadLocalRandom.current().nextInt(100));
             for (Member m : room.party) m.tell("<yellow>Niewiadoma • to " + site.color + site.label);
@@ -293,39 +326,22 @@ final class Delve {
         open = true;
         int[] exits = chart.exits(floor, lane);
         for (int exit : exits)
-            portals.add(new Portal(portal(exit), level / 5, chart.site(floor + 1, exit), exit, room.frame));
+            portals.add(new Portal(
+                    portal(exit),
+                    level / 5,
+                    Portal.Face.of(chart.site(floor + 1, exit), Crossing.direction(exit)),
+                    room.frame));
+        if (floor >= 0) portals.add(new Portal(wayOut(), level / 5, Portal.Face.OUT, room.frame));
         board = new MapBoard(at(Vault.roomX(floor, lane), MapBoard.BASE, portalRow() + 1.6), chart, trail, exits);
         if (floor >= 0 && hidden == 0) hide();
         caves(true);
-        preload(exits);
+        // So stepping into a portal does not freeze anyone, and the next room is there at once.
+        for (int exit : exits) ahead.add(at(Vault.roomX(floor + 1, exit), 65, Vault.middle(floor + 1)));
         room.world.playSound(portal(Chart.MIDDLE), Sound.BLOCK_END_PORTAL_SPAWN, .5f, 1.3f);
         String ask = hidden > found
                 ? "Przeszukaj jaskinie • znaleziska " + found + "/" + hidden
                 : exits.length > 1 ? "Wybierz jeden z " + exits.length + " portali" : "Wejdź w portal";
         if (floor >= 0) for (Member m : room.party) LegendsHud.notice(m.player, text("<aqua>" + ask), 80);
-    }
-
-    /** Loads the rooms the party may go to next, so stepping into a portal does not freeze anyone. */
-    private void preload(int[] exits) {
-        Plugin plugin = JavaPlugin.getProvidingPlugin(Delve.class);
-        int move = ++moves;
-        for (int exit : exits) {
-            int x = room.x + Vault.roomX(floor + 1, exit), z = originZ - Vault.middle(floor + 1);
-            for (int cx = x - WildCanvas.HALF_X >> 4; cx <= x + WildCanvas.HALF_X >> 4; cx++)
-                for (int cz = z - WildCanvas.HALF_Z >> 4; cz <= z + WildCanvas.HALF_Z >> 4; cz++)
-                    room.world.getChunkAtAsync(cx, cz).thenAccept(chunk -> {
-                        if (move != moves) return;
-                        chunk.addPluginChunkTicket(plugin);
-                        kept.add(chunk);
-                    });
-        }
-    }
-
-    private void release() {
-        moves++;
-        Plugin plugin = JavaPlugin.getProvidingPlugin(Delve.class);
-        for (Chunk chunk : kept) chunk.removePluginChunkTicket(plugin);
-        kept.clear();
     }
 
     /** Opens the caves of the room, or shuts them with an invisible wall while the fight is on. */
@@ -429,7 +445,7 @@ final class Delve {
 
     void close() {
         strip();
-        release();
+        ahead.release();
         open = false;
     }
 

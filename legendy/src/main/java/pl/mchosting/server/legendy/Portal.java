@@ -49,8 +49,30 @@ final class Portal {
 
     private record Piece(Display model, Transformation shape) {}
 
+    /**
+     * What a portal says about the place behind it.
+     *
+     * @param icon the mark over the gate; {@link Material#AIR} is a question mark
+     * @param words the lines over it, as MiniMessage text
+     */
+    record Face(int tint, Material icon, String words) {
+        /** The way out of a dungeon or a trial. */
+        static final Face OUT = new Face(
+                0xe8ecff,
+                Material.OAK_DOOR,
+                "<white><bold>Wyjdź</bold><newline><gray>Wracasz na plac<newline><yellow>stań tu chwilę");
+
+        static Face of(Site site, String last) {
+            return new Face(
+                    site.tint(),
+                    Portal.icon(site),
+                    site.color + "<bold>" + site.label + "</bold><newline><gray>" + site.hint + "<newline><yellow>"
+                            + last);
+        }
+    }
+
     private final Location foot;
-    private final Site site;
+    private final Face face;
     private final List<Entity> parts = new ArrayList<>();
     private final List<Piece> stones = new ArrayList<>();
     private final List<ItemDisplay> rings = new ArrayList<>();
@@ -59,9 +81,9 @@ final class Portal {
     private final Display mark;
     private final int born;
 
-    Portal(Location foot, int region, Site site, int lane, int now) {
+    Portal(Location foot, int region, Face face, int now) {
         this.foot = foot;
-        this.site = site;
+        this.face = face;
         born = now;
         WildTheme theme = WildTheme.of(region);
         BlockData stone = Bukkit.createBlockData("minecraft:" + theme.frame());
@@ -81,18 +103,15 @@ final class Portal {
             stones.add(new Piece(
                     block(stone, Solid.at(side * 1.75f, 0, BACK, new Quaternionf(), .02f, .02f, .02f)),
                     Solid.at(side * 1.75f, .35f, BACK, new Quaternionf(), 1.1f, .7f, THICK + .5f)));
-        for (int i = 0; i < shades.length; i++) shades[i] = layer("arms", Vortex.shade(site.tint(), i));
+        for (int i = 0; i < shades.length; i++) shades[i] = layer("arms", Vortex.shade(face.tint(), i));
         for (int i = 0; i < Vortex.RINGS; i++) rings.add(sheet(shades[i]));
-        abyss = sheet(layer("abyss", Vortex.shade(site.tint(), 0)));
-        throat = sheet(layer("throat", Vortex.shade(site.tint(), 0)));
-        lid = sheet(layer("lid", Vortex.shade(site.tint(), 1)));
+        abyss = sheet(layer("abyss", Vortex.shade(face.tint(), 0)));
+        throat = sheet(layer("throat", Vortex.shade(face.tint(), 0)));
+        lid = sheet(layer("lid", Vortex.shade(face.tint(), 1)));
         core = sheet(layer("core", 0xffffff));
         mark = mark();
         parts.add(mark);
-        words(
-                WORDS,
-                site.color + "<bold>" + site.label + "</bold><newline><gray>" + site.hint + "<newline><yellow>"
-                        + Crossing.direction(lane));
+        words(WORDS, face.words());
     }
 
     /** A picture of {@code resourcepack/legendy_portal.py} in one colour. */
@@ -144,7 +163,7 @@ final class Portal {
     private Display mark() {
         // Over the opening like a keystone, so nothing stands in front of the whirl.
         Location at = foot.clone().add(0, KEYSTONE, .75);
-        if (site == Site.MYSTERY)
+        if (face.icon() == Material.AIR)
             return at.getWorld().spawn(at, TextDisplay.class, e -> {
                 e.setPersistent(false);
                 e.text(text("<yellow><bold>?"));
@@ -156,7 +175,7 @@ final class Portal {
         at.setYaw(180);
         return at.getWorld().spawn(at, ItemDisplay.class, e -> {
             e.setPersistent(false);
-            e.setItemStack(new ItemStack(icon(site)));
+            e.setItemStack(new ItemStack(face.icon()));
             e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
             e.setBrightness(new Display.Brightness(15, 15));
             e.setInterpolationDuration(5);
@@ -213,7 +232,7 @@ final class Portal {
                             0,
                             0,
                             0,
-                            new Particle.Trail(end, Color.fromRGB(site.tint()), 18 + (int) (Math.random() * 10)));
+                            new Particle.Trail(end, Color.fromRGB(face.tint()), 18 + (int) (Math.random() * 10)));
         }
     }
 
