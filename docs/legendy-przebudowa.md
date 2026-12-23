@@ -108,6 +108,9 @@ w `LobbyTexture`, wspólne części budynków (dachy, stożki, ściany szachulco
 - Ołtarz tęczowego jajka (`LobbyStands.rainbow`, `Colosseum.RAINBOW`, 23.12.2026): na drodze z placu do Wylęgarni,
   (0, -32). Płyta z dziesięcioma kolorowymi światłami, a jajko unosi się tak wysoko, że nie zasłania żadnego ze stu
   jajek; tego też pilnuje `ColosseumTest`.
+- Kryształ nad „Źródłem Legend” (23.12.2026, uwaga Fiqa „trochę płaski”): model `legendy/plaza/crystal` z
+  `resourcepack/legendy_crystal.py`. To zamknięta bryła z 24 trójkątnych ścianek, a wokół niej krążą trzy odłamki.
+  Wcześniej był tu płaski obrazek `legendy/fx/gem`, który z boku znikał. `fx/gem` zostaje tylko w efektach i przy jajkach.
 
 Świat nazywa się `legendy_koloseum_v11` (`LegendyPlugin.COLOSSEUM_WORLD`, v11 = V10 z ołtarzem) i powstaje przy
 pierwszym wejściu. Poprzednie światy zostają na dysku. Pogoda jest wyłączona w każdym świecie `legendy_*`.
