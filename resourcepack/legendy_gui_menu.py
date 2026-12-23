@@ -1338,7 +1338,8 @@ def pic_note():
 
 COMPASS_STATIONS = {
     "HATCHERY": [11, 15], "ARMORY": [18, 20], "COMPANIONS": [24, 26], "CENTER": [22, 31],
-    "GUILD": [27, 29], "CHALLENGES": [33, 35], "RANKING": [36, 38], "SPAWN": [39, 41], "MAP": [42, 44],
+    "GUILD": [27, 29], "CHALLENGES": [33, 35], "SPAWN": [39, 41], "ARMOR": [42, 44],
+    "RANKING": [46, 48], "MAP": [50, 52],      # under the plan
 }
 COMPASS_LABEL = 5.5      # one size for every sign
 COMPASS_HINT = [("LPM", "otwórz tutaj"), ("PPM", "przenieś się")]
@@ -1438,19 +1439,31 @@ def _compass_label(image, x, cy, value, size=COMPASS_LABEL, anchor="lm"):
 
 def window_compass():
     image = base_window()
-    header(image, "Kompas Koloseum", "Wybierz miejsce w Koloseum", emblem=pic_compass())
+    header(image, "Kompas Koloseum", " ", emblem=pic_compass())
+    # What the two mouse buttons do, in place of the subtitle.
+    x = 40
+    for i, (key, what) in enumerate(COMPASS_HINT):
+        if i:
+            diamond(image, (x + 3.5, 26), 1.3, _STONE)
+            x += 7
+        for value, color in ((key + " ", _TEAL), (what, "#C9D3E6")):
+            text(image, (x, 26), value, 5.5, color, "lm")
+            x += text_width(value, 5.5)
     plan = (7, 35, 169, 107)
     image.alpha_composite(_compass_ground(plan), (s(plan[0]), s(plan[1])))
     _compass_wall(image, plan)
     stations = [
-        ("ARMORY", "Zbrojownia", pic_anvil()), ("COMPANIONS", "Pomocnicy", pic_book()),
+        ("ARMORY", "Broń", pic_anvil()), ("COMPANIONS", "Pomocnicy", pic_book()),
         ("GUILD", "Gildia", pic_banner()), ("CHALLENGES", "Próby", pic_swords()),
-        ("RANKING", "Ranking", pic_trophy()), ("SPAWN", "Wejście", pic_door()), ("MAP", "Lochy", pic_scroll()),
+        ("SPAWN", "Wejście", pic_door()), ("ARMOR", "Zbroja", pic_armor()),
+        ("RANKING", "Ranking", pic_trophy()), ("MAP", "Lochy", pic_scroll()),
     ]
     widest = max(text_width(label, COMPASS_LABEL) for _, label, _ in stations)
     for key, label, picture in stations:
         x0, y0, x1, y1 = box_of(*COMPASS_STATIONS[key])
         x0, y0, x1, y1 = x0 + 1.5, y0 + 2, x1 - 1.5, y1 - 2
+        if COMPASS_STATIONS[key][0] > 45:      # clear of the wall around the plan
+            y0, y1 = y0 + 1.7, y1 + 1.7
         _oak_sign(image, (x0, y0, x1, y1))
         cy = (y0 + y1) / 2
         put(image, picture, (x0 + 6.5, cy), 8.5, 8.5)
@@ -1468,25 +1481,6 @@ def window_compass():
     text(image, ((x0 + x1) / 2, cy + .3), "Wylęgarnia", COMPASS_LABEL, _CREAM)
     # The compass rose standing in the fountain.
     put(image, pic_compass(96), (88, 71), 24, 24, glow_color=_TEAL)
-    # Row 5: what the two mouse buttons do, between the back arrow and the close button.
-    x0, y0, x1, y1 = box_of(46, 52)
-    x0, y0, x1, y1 = x0 + 2, y0 + 3, x1 - 2, y1 - 3
-    d = ImageDraw.Draw(image)
-    d.rounded_rectangle((s(x0), s(y0), s(x1) - 1, s(y1) - 1), radius=s(3), fill=rgb("#0A1020"),
-                        outline=rgb(_STONE_LO), width=s(.75))
-    parts = []
-    for key, what in COMPASS_HINT:
-        parts += [(key, _TEAL), (" " + what, "#C9D3E6")]
-    gap = 7
-    total = sum(text_width(v, 5) for v, _ in parts) + gap
-    x = (x0 + x1) / 2 - total / 2
-    cy = (y0 + y1) / 2 + .3
-    for i, (value, color) in enumerate(parts):
-        text(image, (x, cy), value, 5, color, "lm")
-        x += text_width(value, 5)
-        if i == 1:
-            diamond(image, (x + gap / 2, cy - .2), 1.2, _STONE)
-            x += gap
     return image
 
 
@@ -1931,7 +1925,7 @@ ARMORY_WEAPONS = [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29
 
 def window_armory():
     image = base_window()
-    header(image, "Zbrojownia", "LPM: weź do ręki", emblem=pic_anvil(), reserve=54)
+    header(image, "Broń", "LPM: weź do ręki", emblem=pic_anvil(), reserve=54)
     wide_button(image, 6, 8, "Zbroja", pic_armor(), fill="#5a4a1d", edge="#F6C453", size=5.4)
     x0, y0, x1, y1 = box_of(9, 35)
     plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#1a2a3a", edge="#A87A22", radius=4, light=False)

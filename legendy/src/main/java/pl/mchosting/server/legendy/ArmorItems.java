@@ -63,7 +63,7 @@ final class ArmorItems {
         var button = item(Material.PAPER).name(GOLD + "Zbroja");
         for (String line : lines(wardrobe)) button.line(chest == null ? line : SUCCESS + line);
         if (wardrobe.hidden()) button.line(UNSEEN);
-        button.action("Kliknij w Koloseum", "zmień, wykuj albo ukryj zbroję");
+        button.action("Kliknij w Koloseum", "zmień, wykuj albo zdejmij zbroję");
         return button.model(
                         player.hasResourcePack()
                                 ? icon(chest == null ? ArmorSet.GOBLIN : chest, ArmorPart.CHEST, chest == null)
