@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -115,6 +116,11 @@ final class RainbowStand {
         return room.center().add(Colosseum.RAINBOW.x(), Colosseum.RAINBOW_TOP, Colosseum.RAINBOW.z());
     }
 
+    /** The middle of the egg that floats over the altar. */
+    Location middle(Expedition room) {
+        return altar(room).add(0, RainbowTimeline.FLOAT + 1.2, 0);
+    }
+
     /** Whether somebody's egg is opening now. */
     boolean opening() {
         return show != null;
@@ -169,8 +175,12 @@ final class RainbowStand {
 
     // ------------------------------------------------------------------------------------------ loop
 
-    /** One lobby frame (5 ticks): the egg stands there while its piece of the world does, and the labels are true. */
-    void step(Expedition room) {
+    /**
+     * One lobby frame (5 ticks): the egg stands there while its piece of the world does, and the labels are true.
+     *
+     * @param away who does not look at the lobby now
+     */
+    void step(Expedition room, Predicate<Member> away) {
         Location altar = altar(room);
         if (egg.isEmpty() || !egg.getFirst().isValid()) {
             remove();
@@ -187,10 +197,10 @@ final class RainbowStand {
             discard(entry.getValue().shown);
             return true;
         });
-        for (Member m : room.party) label(m, altar);
+        for (Member m : room.party) label(m, altar, !away.test(m));
     }
 
-    private void label(Member m, Location altar) {
+    private void label(Member m, Location altar, boolean here) {
         Label label = labels.computeIfAbsent(m.player.getUniqueId(), id -> {
             if (Shells.unlocked(m) && Plaza.get(m, WELCOMED) == 0) {
                 Plaza.set(m, WELCOMED, 1);
@@ -199,7 +209,7 @@ final class RainbowStand {
             }
             return new Label();
         });
-        boolean read = show == null && m.player.getLocation().distanceSquared(altar) < READ * READ;
+        boolean read = here && show == null && m.player.getLocation().distanceSquared(altar) < READ * READ;
         if (label.shown != null && (!read || !label.shown.isValid())) {
             label.shown.remove();
             label.shown = null;

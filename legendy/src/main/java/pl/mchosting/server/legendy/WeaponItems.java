@@ -101,10 +101,15 @@ final class WeaponItems {
 
     /** An effect shape in one colour, for the few effects drawn outside the effect book. */
     static ItemStack shape(String model, int color) {
+        return dyed("legendy/fx/" + model, color);
+    }
+
+    /** Any model of the pack whose picture takes a colour. */
+    static ItemStack dyed(String model, int color) {
         ItemStack stack = new ItemStack(Material.LEATHER_HORSE_ARMOR);
         stack.editMeta(LeatherArmorMeta.class, meta -> {
             meta.setColor(Color.fromRGB(color));
-            meta.setItemModel(new NamespacedKey("mchosting", "legendy/fx/" + model));
+            meta.setItemModel(new NamespacedKey("mchosting", model));
         });
         return stack;
     }

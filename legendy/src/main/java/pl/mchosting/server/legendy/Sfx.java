@@ -277,6 +277,11 @@ final class Sfx {
         player.playSound(at, SfxPlan.eggReveal(rank), SoundCategory.MASTER, 1, (float) SfxPlan.eggPitch(rank));
     }
 
+    /** A sound of the hatching stage. It is in the player's ears, not at a place: the recordings are stereo. */
+    static void stage(Player player, String key, float volume) {
+        player.playSound(player, key, SoundCategory.MASTER, volume, 1);
+    }
+
     /** The crosshair landed on an egg: a tiny chime, heard by that player only. */
     static void eggHighlight(Player player) {
         player.playSound(player, SfxPlan.EGG_HIGHLIGHT, SoundCategory.MASTER, 0.35f, 1);

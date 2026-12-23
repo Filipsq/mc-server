@@ -62,6 +62,14 @@ final class SfxPlan {
     static final String EGG_WOBBLE = PACK + "jajko.kolysanie";
     static final String EGG_CRACK = PACK + "jajko.pekniecie";
     static final String EGG_HIGHLIGHT = PACK + "jajko.podswietlenie";
+    /** The hatching stage ({@code resourcepack/legendy_scena_dzwieki.py}): up to the burst, from it on, and after it. */
+    static final String STAGE = PACK + "scena.wstep";
+
+    static final String STAGE_ULTIMATE = PACK + "scena.wstep_ultimate";
+    static final String STAGE_BURST = PACK + "scena.odslona";
+    static final String STAGE_BURST_RARE = PACK + "scena.odslona_rzadka";
+    static final String STAGE_BURST_ULTIMATE = PACK + "scena.odslona_ultimate";
+    static final String STAGE_RESULT = PACK + "scena.wynik";
     /** Reveal stingers, {@code odslona.0} (modest) to {@code odslona.4} (grand). */
     static final int EGG_TIERS = 5;
 

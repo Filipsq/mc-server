@@ -1,0 +1,1 @@
+{"textures":{"t":"mchosting:item/legendy/scena/kometa"},"elements":[{"from":[-8,4,8],"to":[24,12,8],"light_emission":15,"faces":{"south":{"texture":"#t","uv":[0,0,16,16],"tintindex":0}}}]}

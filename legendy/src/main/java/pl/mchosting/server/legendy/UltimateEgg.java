@@ -12,6 +12,8 @@ import java.util.stream.IntStream;
  */
 final class UltimateEgg {
     static final String NAME = "Tęczowe jajko";
+    /** The colours of its shell, the main one first. */
+    static final int[] COLOURS = {0xA98BFF, 0xFFD86B, 0x5DE3FF};
     /** Its number, after the hundred eggs of the hatchery: the models are named by it. */
     static final int ID = HatcheryInfo.EGGS;
     /** Shells one egg costs, and the dungeon that has to be beaten first. */
@@ -73,6 +75,12 @@ final class UltimateEgg {
         boolean fresh = !r.owns(hero);
         r.receive(hero);
         return new Drop(prize, hero, fresh, sure);
+    }
+
+    /** Opens several eggs one after another, each with its own luck; null when there are too few shells for all. */
+    static List<Drop> open(Roster r, int count, RandomGenerator dice) {
+        if (r.shells < SHELLS * count) return null;
+        return IntStream.range(0, count).mapToObj(i -> open(r, dice)).toList();
     }
 
     /** The player's next egg is sure to hold an ultimate companion. */
@@ -148,7 +156,12 @@ final class UltimateEgg {
 
     /** What is missing for one egg: "Brakuje Ci 3 skorupek". */
     static String missing(int shells) {
-        int more = SHELLS - shells;
+        return missing(shells, 1);
+    }
+
+    /** What is missing for several eggs. */
+    static String missing(int shells, int eggs) {
+        int more = SHELLS * eggs - shells;
         return "Brakuje Ci " + more + (more == 1 ? " skorupki" : " skorupek");
     }
 
