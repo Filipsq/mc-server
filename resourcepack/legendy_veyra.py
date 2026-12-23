@@ -1,10 +1,10 @@
 """Veyra, the Storm Dragon, with bones (see legendy_rigs.py). The same joints as Skeld, so the same motions, but another
-animal: a feathered ruff, long antlers of lightning, whiskers, wings with bright veins and a tail like a fan.
+animal: a feathered ruff, long antlers of lightning, whiskers, feathered wings with quills of light and a tail like a fan.
 
 With the Crown of Thunder (phase II) the scales go nearly black and the lightning runs over her.
 """
 
-THUNDER = {"storm": "gale", "storm_d": "gale_d", "web_s": "web_g", "feather": "feather_d", "beak": "bolt"}
+THUNDER = {"storm": "gale", "storm_d": "gale_d", "plume": "plume_g", "plume_d": "feather_d", "feather": "feather_d", "beak": "bolt"}
 
 
 def draw(rig, fury):
@@ -110,32 +110,27 @@ def draw(rig, fury):
     for i, h in enumerate((3.4, 4.6, 3)):
         b("jaw", ("feather", "feather_d")[i % 2], -.9, -1.4 - h, 1 + i * 2.1, 1.8, h, 1.8)
 
-    # wings: feathers over the arm, bright veins in the skin, torn edge
+    # wings: long flight feathers that fan out towards the tip, each with a quill of lightning seen from both sides
     p("wing", "storm_d", -1, -1.4, -1.6, 14, 2.8, 3.2)
-    for i, d in enumerate((11, 12.4, 13.6, 14.4)):
-        x = .6 + i * 3.1
-        p("wing", "web_s", x, -.3, -1 - d, 3.1, .5, d)
-        p("wing", "feather", x - .1, .6, -4.6, 3, 1, 5.4)
-        p("wing", "feather_d", x + .3, -.5, -2.4 - d, 2, .7, 2.4)
-        p("wing", "bolt", x + 1.2, .24, -.4 - d, .5, .2, d - 4)
-    p("wing", "storm_d", 11.6, -.7, -15, 1.3, 1.3, 14)
     p("wing2", "storm_d", -.8, -1.2, -1.3, 14.4, 2.4, 2.6)
     p("wing2", "beak", -.8, .6, -.4, 1.4, 1.4, 5.4)
-    for i, d in enumerate((14.8, 14.4, 13.6, 12.4)):
-        x = .3 + i * 3.2
-        p("wing2", "web_s", x, -.28, -.8 - d, 3.2, .45, d)
-        p("wing2", "feather", x - .1, .5, -4, 3.1, .9, 4.6)
-        p("wing2", "feather_d", x + .4, -.45, -2.2 - d, 2, .6, 2.4)
-        p("wing2", "bolt", x + 1.3, .2, -.4 - d, .5, .2, d - 4)
-    p("wing2", "storm_d", 12.2, -.6, -13.4, 1.1, 1.1, 13)
     p("wing3", "storm_d", -.6, -.9, -.9, 9, 1.8, 1.9)
     p("wing3", "storm_d", 8, -.7, -1, 6, 1.4, 1.5)
     p("wing3", "bolt", 13.6, -.4, -.8, 4, .8, .9)
-    for i, d in enumerate((11.4, 9.6, 7.4, 4.8)):
-        x = .3 + i * 3.1
-        p("wing3", "web_s", x, -.26, -.6 - d, 3.1, .4, d)
-        p("wing3", "feather_d", x + .4, -.42, -2 - d, 2, .55, 2.2)
-        p("wing3", "bolt", x + 1.2, .18, -.2 - d, .5, .2, d - 2)
+    for part, step, flights in (
+            ("wing", 3.1, ((11, 0), (12.4, 2), (13.8, 4), (15, 6))),
+            ("wing2", 3.2, ((15.8, 8), (16.4, 11), (16.6, 14), (16.4, 18))),
+            ("wing3", 3, ((16, 22), (15, 28), (13.4, 35), (11, 42)))):
+        for i, (d, fan) in enumerate(flights):
+            # Neighbours overlap, so they lie on different levels.
+            x, y, root = .3 + i * step, -.5 + i % 3 * .16, (1.9 + i * step, 0, -.4)
+            p(part, ("plume", "plume_d")[i % 2], x, y, -.4 - d, 3.5, .4, d, ("y", -fan, root))
+            p(part, "feather_d", x + .5, y - .06, -1.8 - d, 2.5, .5, 2.2, ("y", -fan, root))
+            p(part, "bolt", x + 1.5, y - .14, .6 - d, .45, .68, d - 3, ("y", -fan, root))
+            # two rows of short feathers hide the quills' roots, above and below the arm
+            short = d * .46
+            p(part, "feather", x - .1, .1 + i % 2 * .12, -short, 3.5, .7, short + .6, ("y", -fan * .8, root))
+            p(part, "feather_d", x - .1, -1.1 - i % 2 * .12, -short * .8, 3.5, .6, short * .8, ("y", -fan * .8, root))
 
     # tail: ends in a fan of feathers with a fork of lightning
     for i, (w, l) in enumerate(((6.4, 8.6), (4.8, 8.2), (3.6, 7.8), (2.6, 7))):

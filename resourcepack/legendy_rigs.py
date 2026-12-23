@@ -325,6 +325,10 @@ MATERIALS.update({
 
 # The Colosseum champions: their hearts at the height of the pulse.
 MATERIALS["bright"] = (_light("f4fff0", "ffffff"), .02, True)
+# Veyra's flight feathers: blue without any violet, because violet panels between black bars read as a missing texture.
+MATERIALS["plume"] = (_fur("5c8fd0", "b4dcf8"), .24, False)
+MATERIALS["plume_d"] = (_fur("3c67a8", "7fb2e4"), .24, False)
+MATERIALS["plume_g"] = (_fur("2f5590", "6fa8e8"), .24, False)
 
 
 def textures():
