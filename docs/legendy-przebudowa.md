@@ -246,7 +246,7 @@ Wszystkie dziesięć krain ma teraz bossa ze szkieletem i własnych przeciwnikó
 | 6 | Kragor, Żywy Wulkan | `legendy_kragor.py` | `VolcanoMotion`: chodzi na nogach i pięściach, krater wybucha |
 | 7 | Jadeitowa Kitsune | `legendy_kitsune.py` | `FoxMotion`: cztery łapy, dziewięć ogonów z dwóch części |
 | 8 | Geodowy Strażnik | `legendy_geode.py` | `GeodeMotion`: unosi się, wyrzuca pięści i odłamki, rozsypuje się |
-| 9 | Veyra, Smok Burzy | `legendy_veyra.py` | `DragonMotion`, ten sam ruch co Skeld, zieje piorunami |
+| 9 | Veyra, Smok Burzy | `legendy_veyra.py` | `DragonMotion`, ten sam ruch co Skeld, zieje piorunami; skrzydła z piór bez fioletu, bo fioletowe pola między ciemnymi pasami wyglądały jak brak tekstury |
 | 10 | Nox, Skoczek Cienia | `legendy_nox.py` | `ShadeMotion`: dwa sztylety, płaszcz, w drugiej fazie trzy maski |
 
 - `Stance.shift` odsuwa część od stawu (pięści golema, maski Noxa), `Stance.floating()` to postać bez nóg, `BossMotion.film` odtwarza ciąg póz, `BossMotion.lift` podnosi rękę, która weszłaby w podłogę.

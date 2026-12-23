@@ -47,12 +47,29 @@ to ogon z żądłem. Żywiołaki i upiory nie mają nóg (5 modeli).
 
 ## Ataki bossów: trzy fazy (`Tempo`)
 
-1. Ostrzeżenie: znaki na podłodze, zamach bossa, dźwięk na początku i jasny dzwonek pół sekundy przed ciosem.
-   Trwa 1,25–2,5 s (atak popisowy najdłużej).
+1. Ostrzeżenie: czerwone pola na podłodze, zamach bossa, dźwięk na początku i jasny dzwonek pół sekundy przed ciosem.
+   Trwa 1,25–2,5 s (atak popisowy najdłużej). Napisów na środku ekranu nie ma.
 2. Cios: w tej samej klatce sprawdzane jest trafienie, wybuchają efekty i dźwięk.
-3. Odpoczynek: boss pochyla się, opuszcza głowę i sapie (dźwięk i obłoczki) przez 0,75–1 s. To chwila na kontrę.
+3. Odpoczynek: boss pochyla się, opuszcza głowę i sapie (dźwięk i obłoczki) przez 0,75–1 s. To chwila na kontrę: gdy cała drużyna
+   uniknęła ciosu, boss przez 2 s świeci na złoto i obrywa ×1,5.
 
-Obrażenia, obszary i odstępy między atakami są takie same jak wcześniej (`Tempo` tylko je nazywa).
+Obrażenia i odstępy między atakami są takie same jak wcześniej (`Tempo` tylko je nazywa).
+
+## Czerwone pola: gdzie i kiedy uderzy
+
+Jeden język dla wszystkich przeciwników i krain (decyzja Fiqa z 23.12: zamiast napisów „uciekaj”, „zrób unik”):
+
+- Blada czerwień z jasną krawędzią to ziemia, w którą trafi cios. Od bossa rozchodzi się jaskrawa czerwień: kiedy dojdzie
+  do końca, zostaje pół sekundy. W ostatniej ćwierci sekundy całe pole błyska na kremowo.
+- Zwykły przeciwnik rysuje koło, w którym rośnie czerwony krążek. Pełne koło = cios. Koło ma dokładnie zasięg ciosu.
+- W sali ognia tak samo wypełnia się pas, który zaraz zapłonie.
+- Kto stoi w czerwonym polu bossa, słyszy tykanie, coraz wyższe.
+- Trafiony jest ten, kto przy ciosie stoi na czerwonym polu, i nikt inny: gra sprawdza te same prostokąty, które rysuje
+  (`DangerShape.covers`). Pola różnią się od wzoru ataku (`Hazard`) najwyżej o ćwierć bloku na krawędzi, a przy
+  najbardziej postrzępionych o pół.
+
+Kod: `DangerShape` (kształt pocięty na prostokąty i fale, najwyżej 300 obiektów), `DangerMarks` (obiekty na podłodze i koła),
+`resourcepack/legendy_danger.py` (obrazki).
 
 ## Pliki
 

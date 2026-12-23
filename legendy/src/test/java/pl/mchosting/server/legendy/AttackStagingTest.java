@@ -24,7 +24,6 @@ class AttackStagingTest {
                     List<Staging.Cell> cells = Staging.cells(hazard);
                     assertFalse(cells.isEmpty(), "zone " + zone + " move " + move);
                     for (Staging.Cell cell : cells) assertTrue(hazard.hits(cell.x(), cell.z()));
-                    assertTrue(Staging.thin(cells, Staging.MAX_TILES).size() <= 200);
                     List<Staging.Cell> marks = Staging.marks(cells, 6, hazard.x(), hazard.z());
                     assertEquals(Math.min(6, cells.size()), new HashSet<>(marks).size());
                     assertTrue(cells.containsAll(marks));

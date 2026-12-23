@@ -10,31 +10,6 @@ record Hazard(int zone, double x, double z, boolean enraged, int move, double bo
         this(zone, x, z, enraged, 0);
     }
 
-    private static final String[] SECOND = {
-        "Wir ostrza • odsuń się od króla",
-        "Słoneczny dysk • opuść złoty pas",
-        "Pęknięcie • omiń lodowy krzyż",
-        "Przypływ • zejdź z fali",
-        "Grzybnia • omijaj wyspy zarodników",
-        "Kaldera • uciekaj od środka",
-        "Ogon lisa • omiń łuk",
-        "Odłamki • przesuń się w bok",
-        "Smocze skrzydła • omiń poziome pasy",
-        "Rozdarcie • unikaj obu szczelin"
-    };
-    private static final String[] THIRD = {
-        "Grad głazów • omiń trzy punkty",
-        "Piaski czasu • zejdź z przekątnych",
-        "Lawina • omiń trzy pasy",
-        "Kleszcze • opuść klin",
-        "Trujące kręgi • omiń pierścienie",
-        "Deszcz żaru • uważaj na iskry",
-        "Iluzje • unikaj trzech kopii",
-        "Rezonans • opuść kwadrat",
-        "Grom • odejdź od znaku",
-        "Zaćmienie • omiń cienie"
-    };
-
     static final int SIGNATURE = 6;
     static final String[] FORMS = {
         "Król Żelaznych Kłów",
@@ -162,24 +137,8 @@ record Hazard(int zone, double x, double z, boolean enraged, int move, double bo
         };
     }
 
-    String cue() {
-        if (move == SIGNATURE) return CALLS[zone];
-        if (move == 1) return SECOND[zone];
-        if (move == 2) return THIRD[zone];
-        if (move == 3) return "Skok strażnika • wyjdź z koła!";
-        if (move == 4) return "Cięcie egzekutora • zejdź z przekątnej!";
-        if (move == 5) return "Pieczęć czempiona • opuść krzyż!";
-        return switch (zone) {
-            case 0 -> "Topór • uskocz w bok!";
-            case 1 -> "Lanca słońca • zejdź z linii!";
-            case 3 -> "Szczypce • omiń pasy na piasku!";
-            case 4 -> "Zarodniki • uciekaj z obu chmur!";
-            case 5 -> "Pięści wulkanu • uważaj na przekątne!";
-            case 6 -> "Bambusowe ostrza • stań między pasami!";
-            case 7 -> "Geoda • omiń diament i jego rdzeń!";
-            case 8 -> "Piorun • zejdź z falującej linii!";
-            case 9 -> "Krok cienia • szukaj pustego pola!";
-            default -> enraged ? "Mróz • unikaj obu stref!" : "Lodowy oddech • wyjdź z kręgu!";
-        };
+    /** How to survive the great attack of a region's boss, for the menu; in the fight the floor shows it. */
+    static String advice(int zone) {
+        return CALLS[zone];
     }
 }

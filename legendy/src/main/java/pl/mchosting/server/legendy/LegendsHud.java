@@ -18,7 +18,8 @@ import pl.mchosting.server.legendy.combat.WeaponSpec.Slot;
 /**
  * The combat HUD. The game's own bars carry the numbers every player already reads: hearts are the team's health,
  * the experience bar is the ultimate's charge and its level the combo. Companion cooldowns lie on their hotbar
- * slots as item cooldowns. The weapon's skills are three pictures right of the hotbar.
+ * slots as item cooldowns. The weapon's attacks are pictures with their buttons: the left
+ * button's two left of the hotbar, both skills and the ultimate right of it.
  *
  * <p>Hearts and experience are only told to the client, the player's real health and experience stay untouched.
  */
@@ -96,7 +97,7 @@ final class LegendsHud {
         }
     }
 
-    /** The weapon's skills right of the hotbar; needs the resource pack. */
+    /** The weapon's attacks on both sides of the hotbar; needs the resource pack. */
     static void skills(Member m, int now) {
         Fighter fighter = m.fighter;
         Shown shown = m.shown;

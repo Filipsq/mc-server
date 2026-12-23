@@ -74,6 +74,29 @@ final class HudFontTest {
                     }
     }
 
+    /** Left button on the left, right button on the right, and nothing over the hotbar or the off-hand slot. */
+    @Test
+    void everyAttackHasItsPlaceBesideTheHotbar() {
+        for (String weapon : HudFace.WEAPONS) {
+            HudFace.Clock[] clocks = {new HudFace.Clock(), new HudFace.Clock()};
+            String line = HudFace.skills(weapon, clocks, new boolean[] {true, true}, 100, 0);
+            int pen = 0, left = 0, right = 0;
+            for (int glyph : line.codePoints().toArray()) {
+                int advance = advances.get(glyph);
+                if (glyph < 0xF800) {
+                    int end = pen + advance - 1;
+                    assertTrue(end <= -120 || pen > 91, "over the hotbar: U+" + Integer.toHexString(glyph));
+                    assertTrue(pen >= -213 && end <= 240, "off a small screen: U+" + Integer.toHexString(glyph));
+                    if (end <= -120) left++;
+                    else right++;
+                }
+                pen += advance;
+            }
+            assertEquals(4, left, "two pictures with their buttons");
+            assertEquals(7, right, "three pictures with their buttons and the glow of the ultimate");
+        }
+    }
+
     @Test
     void ringRunsFromEmptyToFullAndTheSkillShinesOnce() {
         HudFace.Clock clock = new HudFace.Clock();

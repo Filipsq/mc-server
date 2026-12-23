@@ -1,4 +1,5 @@
-"""Painted art of the Legends combat HUD: gold-ringed medallions for the weapon skills, right of the hotbar.
+"""Painted art of the Legends combat HUD: gold-ringed medallions for the attacks of the weapon, left button on the left
+of the hotbar and right button on the right, like on the mouse.
 
 Every weapon has its own three pictures: the motif shows what the skill does, the enamel has the colour of the
 weapon's element. The ring around a picture is its clock: it fills with gold while the skill cools down, and with
@@ -23,6 +24,8 @@ GLOW = 48             # GUI size of the halo behind a ready ultimate
 SKILL = 0xE000        # + weapon * 8 + (0..2 PPM: ready, dry, cooling; 3..5 Shift+PPM; 6 F waiting, 7 F ready)
 RING, RING_BIG = 0xE200, 0xE220
 SECONDS, RIBBON, FLASH, HALO = 0xE240, 0xE280, 0xE284, 0xE286
+SWING = 0xE100        # + weapon * 2 + (0 LPM, 1 Shift+LPM); these two cost nothing and are always ready
+SWING_RIBBON = 0xE128
 
 GOLD_DARK, GOLD, GOLD_LIGHT = (122, 70, 16), (238, 178, 58), (255, 238, 160)
 OUTLINE, CREAM = (34, 18, 30), (255, 251, 236)
@@ -50,6 +53,17 @@ WEAPONS = {
     "chronos": ("#8ff0e2", "#14707e", "clock", "blink", "hourglass"),
     "nebula": ("#ff9be0", "#3a1f96", "comet", "orbit", "blackhole"),
     "eternum": ("#ffe9f4", "#b05aa8", "crescent", "judgement", "gate"),
+}
+
+#: weapon: (LPM, Shift+LPM).
+SWINGS = {
+    "kazen": ("slash", "vortex"), "ignar": ("slash", "burst"), "hyora": ("slash", "fissure"),
+    "raigen": ("slash", "judgement"), "noctis": ("slash", "crescent"), "terron": ("hammer", "burst"),
+    "umbra": ("slash", "claws"), "solaris": ("thrust", "dash"), "astra": ("bow", "comet"),
+    "arcanum": ("orb", "burst"), "draven": ("slash", "vortex"), "hanami": ("slash", "tornado"),
+    "nereus": ("thrust", "pillar"), "feral": ("fist", "quake"), "grimor": ("orb", "runes"),
+    "vortex": ("bow", "burst"), "crimson": ("slash", "heart"), "chronos": ("slash", "vortex"),
+    "nebula": ("slash", "star"), "eternum": ("slash", "fissure"),
 }
 
 
@@ -493,6 +507,56 @@ def gate(m):
     m.star(50, 58, 27, 8, 4, True, fill=0)
 
 
+def slash(m):
+    m.ring(42, 58, 52, 11, True, -88, 28)
+    m.blade(84, 16, -45, 104, 18)
+
+
+def thrust(m):
+    m.line([(4, 96), (60, 40)], 9, True)
+    m.poly([(98, 2), (82, 44), (66, 50), (50, 34), (56, 18)])
+    for x, y in ((14, 58), (42, 86)):
+        m.line([(x, y), (x + 20, y - 20)], 6, True)
+
+
+def hammer(m):
+    m.line([(12, 96), (58, 42)], 12, True)
+    m.poly([(34, 22), (56, 0), (98, 40), (76, 64)])
+
+
+def fist(m):
+    for i in range(4):
+        m.poly([(12 + 20 * i, 24), (18 + 20 * i, 16), (27 + 20 * i, 16), (30 + 20 * i, 24), (30 + 20 * i, 52), (12 + 20 * i, 52)])
+    m.poly([(12, 57), (92, 57), (88, 80), (74, 96), (28, 96), (14, 80)])
+    m.line([(20, 66), (58, 66)], 9, True)
+
+
+def bow(m):
+    m.ring(38, 50, 46, 11, True, -72, 72)
+    m.line([(52, 8), (52, 92)], 4, True)
+    m.arrow(100, 50, 0, 96, 13)
+
+
+def orb(m):
+    m.disc(60, 42, 30)
+    m.star(60, 42, 19, 6, 4, True)
+    for x, y, r in ((24, 72, 10), (8, 90, 6), (40, 90, 6)):
+        m.disc(x, y, r)
+
+
+def burst(m):
+    m.star(50, 50, 50, 25, 9)
+    m.star(50, 50, 27, 13, 9, True)
+
+
+def heart(m):
+    m.disc(30, 36, 24)
+    m.disc(70, 36, 24)
+    m.poly([(8, 46), (92, 46), (50, 94)])
+    m.poly([(16, 42), (50, 20), (84, 42), (50, 70)])
+    m.blade(92, 8, -45, 116, 13, True)
+
+
 # ---- pictures ------------------------------------------------------------------------------------
 
 def shrink(image):
@@ -537,7 +601,7 @@ def picture(name, size, light, dark, tone):
     layers = [(accent, mix(tint, CREAM, .1), mix(tint, dark, .25)), (main, CREAM, mix(CREAM, light, .55))]
     if name in ("firewave", "phoenix", "shield", "star", "rift", "runes", "pillar", "breath", "dragon", "petals", "blossom",
                 "tsunami", "page", "drop", "clock", "hourglass", "comet", "rock", "storm", "daggers", "grenade", "gate",
-                "orbit"):
+                "orbit", "orb", "burst", "heart", "fist"):
         layers.reverse()  # the accent is a detail on top of the cream shape
     for mask, top, bottom in layers:
         if layers[1][0] is mask:
@@ -685,6 +749,7 @@ def states(index, weapon):
 
 CHARGE = (196, 96, 255)
 LABELS = ("PPM", "SHIFT+PPM", "F")
+SWING_LABELS = ("LPM", "SHIFT+LPM")
 
 
 def build(g):
@@ -704,6 +769,9 @@ def build(g):
     for index, (key, weapon) in enumerate(WEAPONS.items()):
         for state, image in enumerate(states(index, weapon)):
             sprite(f"{key}_{state}", image, SKILL + index * 8 + state, small if state < 6 else big)
+        for button, motif in enumerate(SWINGS[key]):
+            image = medallion(motif, SMALL, rgb(weapon[0]), rgb(weapon[1]), "ready")
+            sprite(f"{key}_swing_{button}", image, SWING + index * 2 + button, small)
     for step in range(STEPS + 1):
         sprite(f"ring_{step}", ring(step, SMALL, GOLD), RING + step, small)
         sprite(f"charge_{step}", ring(step, BIG, CHARGE), RING_BIG + step, big)
@@ -711,6 +779,8 @@ def build(g):
         sprite(f"seconds_{value}", seconds(value), SECONDS + value - 1, small)
     for index, label in enumerate(LABELS):
         sprite(f"ribbon_{index}", ribbon(label), RIBBON + index, 1)
+    for index, label in enumerate(SWING_LABELS):
+        sprite(f"ribbon_swing_{index}", ribbon(label), SWING_RIBBON + index, 1)
     sprite("flash_0", flash(SMALL), FLASH, small)
     sprite("flash_1", flash(BIG), FLASH + 1, big)
     for turn in range(2):
@@ -748,12 +818,25 @@ def hud(weapon, looks=("ready", "ready", 1.0), left=(0, 0), total=(8, 10), turn=
     return canvas
 
 
+def swings(weapon):
+    """The two pictures left of the hotbar, at 4x."""
+    canvas = Image.new("RGBA", (82 * S, 54 * S))
+    for index, center in ((1, 25), (0, 64)):
+        image = medallion(SWINGS[weapon][index], SMALL, rgb(WEAPONS[weapon][0]), rgb(WEAPONS[weapon][1]), "ready")
+        canvas.alpha_composite(image, ((center - SMALL // 2) * S, (54 - RIBBON_H + 4 - SMALL) * S))
+        label = ribbon(SWING_LABELS[index])
+        canvas.alpha_composite(label, (round(center * S - label.width / 2), (54 - 1 - RIBBON_H) * S))
+    return canvas
+
+
 def sheet():
     """All weapons ready, on grass."""
-    cell_w, cell_h = 130 * S, 58 * S
-    image = Image.new("RGBA", (cell_w * 4, cell_h * 5), (70, 98, 50, 255))
+    cell_w, cell_h = 216 * S, 58 * S
+    image = Image.new("RGBA", (cell_w * 2, cell_h * 10), (70, 98, 50, 255))
     for index, key in enumerate(WEAPONS):
-        image.alpha_composite(hud(key, turn=index % 2), (index % 4 * cell_w + 12, index // 4 * cell_h + 8))
+        x, y = index % 2 * cell_w + 12, index // 2 * cell_h + 8
+        image.alpha_composite(swings(key), (x, y))
+        image.alpha_composite(hud(key, turn=index % 2), (x + 86 * S, y))
     return image
 
 

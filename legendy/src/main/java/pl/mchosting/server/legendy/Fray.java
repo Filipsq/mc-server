@@ -421,6 +421,9 @@ final class Fray {
                     }
                 }
             }
+            // The lobby is where weapons are tried out; a fight starts with a new, empty bar.
+            if (room.battle == null && !room.arriving() && m.chain.rest(now))
+                hint(m, "<light_purple><bold>Ultimate gotowy</bold> <white>• naciśnij F");
             if (now % 2 == 0) hud(m);
             if (now % 12 == 0
                     && m.fighter.current() == null
@@ -1522,6 +1525,7 @@ final class Fray {
         int streak = m.fighter.streak(now);
         String title = "<" + weapon.rarity().tag + ">⚔ " + weapon.name() + " <gray>poz. "
                 + m.loadout.state(weapon.id()).level()
+                + "   <gray>Shift+LPM mocny"
                 + "   " + skill(m, Slot.SKILL1, "PPM")
                 + "   " + skill(m, Slot.SKILL2, "Shift+PPM")
                 + "   "
