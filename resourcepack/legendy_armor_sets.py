@@ -39,16 +39,15 @@ def kragor():
     h.box("ember", (0, 2.75, -4.9), (7.2, .7, 1.5))
     h.horn(["tooth"], ((2.7, 1.9, -6.1), (3.3, 3.2, -6.9), (3, 5, -6.7)), 1.4, .6, 3, True)
     # horns of a bull: out, up, and forward at the tips
-    h.horn(["horn_k", "horn_k", "horn_k", "horn_k", "ember"],
-           ((4.7, 7.4, .6), (10.4, 6.6, 1.6), (13.2, 11, .2), (10.2, 16.2, -4.4)), 3.8, .9, 11, True, bulge=.3,
-           rings={1: "brass", 3: "steel"})
+    h.horn(["horn_k"] * 7 + ["horn_h", "ember"], ((4.6, 7.2, .8), (10.6, 5.8, 2.2), (14.4, 10.4, .6), (11, 17.4, -5)), 4, 1, 13, True,
+           bulge=.35, rings={1: "steel", 3: "steel_d"}, ribs=True)
 
     a = s.arm
     # shoulders: three slabs over a glowing core, a small crater on top
-    a.box("lava", (3, .9, 0), (7.4, 5.4, 8.2), (0, 0, -10))
-    a.box("rock_k", (3.3, 4.1, 0), (7.4, 2.6, 9.6), (0, 0, -9))
-    a.box("rock_k", (3.9, 1.3, 0), (9.2, 2.5, 11), (0, 0, -13))
-    a.box("rock_kd", (4.2, -1.5, 0), (8, 2.3, 9.8), (0, 0, -17))
+    a.box("lava", (3.2, 1, 0), (7.8, 5.6, 9), (0, 0, -11))
+    a.box("rock_k", (3.3, 4.2, 0), (7.4, 2.3, 9.6), (0, 0, -9))
+    a.box("rock_k", (3.9, 1.3, 0), (9.2, 2.1, 11), (0, 0, -13))
+    a.box("rock_kd", (4.2, -1.6, 0), (8, 2, 9.8), (0, 0, -17))
     a.box("rock_kd", (3.1, 5.8, 0), (5.4, 1.5, 6.6), (0, 0, -9))
     a.box("lava", (3.1, 6.6, 0), (3.2, .3, 3.8), (0, 0, -9), whole=True)
     for z in (-2.6, 2.6):
@@ -56,7 +55,7 @@ def kragor():
     a.box("rock_k", (1, 7, 0), (1.3, 1.5, 4.6), (0, 0, -9))
     a.box("lava", (6.3, 5.1, .5), (2.8, .7, 1.9), (0, 0, -40))                  # it runs over the edge
     a.box("lava", (8.45, 1.5, .5), (.5, 3.8, 1.9), (0, 0, -13))
-    a.horn(["horn_k", "horn_k", "ember"], ((6.4, 2.6, -1.6), (10, 2.8, -2), (11, 7, -2.4)), 2.9, .8, 6)
+    a.horn(["horn_k", "horn_k", "horn_k", "horn_h", "ember"], ((6.4, 2.6, -1.6), (10.2, 2.6, -2), (11.4, 8, -2.6)), 3, .9, 8, ribs=True)
     # arms: a cuff wide as a bucket and a fist of stone
     a.box("rock_kd", (1, -2.6, 0), (5.2, 5, 5.2))
     a.box("lava", (1, -6.8, 0), (6.6, 4.4, 6.6))
@@ -67,7 +66,7 @@ def kragor():
     a.box("rock_kd", (1, -10.9, 0), (6.3, 3, 6.5))
     for z in (-2.2, 0, 2.2):
         a.box("steel", (4.35, -11.2, z), (1.3, 2.2, 1.8), (0, 0, 8))
-    a.horn(["horn_k", "ember"], ((4.6, -5.2, 1), (7, -4.8, 2.4), (8, -2.6, 3.6)), 2, .7, 4)
+    a.horn(["horn_k", "horn_k", "horn_h", "ember"], ((4.6, -5.2, 1), (7.4, -5, 2.6), (8.2, -1.8, 4)), 2.1, .8, 6)
 
     b = s.body
     # the breast: slabs around a furnace
@@ -110,99 +109,105 @@ def kragor():
             v.box(("rock_k", "rock_kd", "rock_k")[(k + i) % 3], (r * c, y + up, r * sn), (2.1, t * (1.02 + .1 * (k % 2)), wide),
                   turned(0, -g, 0) @ turned(0, 0, 13 + (k % 3) * 3))
     v.box("lava", (0, 8.7, 0), (4.2, .4, 4.2), whole=True)
-    v.horn(["horn_k", "horn_k", "ember"], ((5, .6, 0), (8, 2, .4), (9, 5.6, .8)), 2.4, .8, 5, True)
-    v.horn(["horn_k", "ember"], ((3.8, 4.4, 1.4), (6, 5.6, 2.4), (6.4, 8.4, 3)), 1.9, .7, 4, True)
+    v.horn(["horn_k", "horn_k", "horn_h", "ember"], ((5, .6, 0), (8.4, 1.8, .4), (9.2, 6.4, .8)), 2.5, .8, 7, True)
+    v.horn(["horn_k", "horn_k", "horn_h", "ember"], ((3.8, 4.4, 1.4), (6.2, 5.4, 2.4), (6.6, 9, 3)), 2, .7, 6, True)
     b.extend(v.moved((0, 17.4, 6.4), turned(22)))
     b.box("rock_kd", (0, 18, 3.4), (8.8, 11, 1.6))
     return s
 
 
 def veyra():
-    """Speed: a storm dressed in silk. No plates: a hood, wide sleeves, a ribbon floating behind, lightning."""
+    """Speed: a storm dressed in silk. No plates at all: a deep hood, wide sleeves, coat tails and a ribbon that fly behind,
+    lightning on the cloth and around the hands and feet."""
     s = Outfit()
     h = s.head
-    # a hood with a pointed end swept back
-    h.box("silk_n", (0, 8.5, .5), (8.9, .8, 8.4), (-4, 0, 0))
-    h.box("silk_n", (0, 5, 4.6), (8.9, 7, .8))
-    h.box("silk_n", (4.5, 4.8, .5), (.8, 7.6, 8.4), pair=True)
-    h.box("silk_n", (0, 8.4, 5.2), (7, 2, 3.4), (-24, 0, 0))
-    h.box("silk_n", (0, 8.3, 7.8), (4.8, 1.7, 3), (-40, 0, 0))
-    h.box("silk_s", (0, 6.9, 9.7), (2.8, 1.3, 2.8), (-62, 0, 0))
-    # its brim comes to a point above the eyes and runs down slanted
-    h.box("silk_n", (2.3, 8.6, -4.6), (5.4, 1.6, 2), (-10, 0, -20), True)
-    h.box("silk_w", (2.35, 7.75, -5.25), (5.2, .55, 1), (-10, 0, -20), True)
-    h.box("silk_n", (4.75, 4.4, -4.2), (1, 7, 1.6), (0, -16, 5), True)
-    h.box("silk_w", (4.3, 4.4, -4.95), (.5, 6.6, .5), (0, -16, 5), True)
-    h.box("black", (0, 5.2, -4.2), (8, 4.4, .3))
-    h.box("volt", (1.95, 5.2, -4.45), (2.7, .8, .35), (0, 0, 19), True)
-    h.box("volt", (3.1, 6.1, -4.42), (1, .5, .3), (0, 0, 34), True)
-    # a scarf over the mouth, folded to a point
-    h.box("silk_w", (0, 1.7, -4.55), (8.2, 3.2, .9), (6, 0, 0))
-    h.box("silk_w", (2, 3.4, -4.7), (4.4, 1.1, .8), (4, 0, -13), True)
-    h.box("silk_y", (0, .6, -5), (8.4, .5, .5), (6, 0, 0))
-    h.box("silk_w", (4.55, 1.5, -.2), (.8, 2.8, 8.4), pair=True)
-    h.box("silk_w", (0, 1.4, 5), (9, 2.6, .8))
-    # wings of lightning at the temples, all swept back
-    h.box("brass", (5.1, 6.1, -1.6), (.6, 2.4, 2.4), (45, 0, 0), True)
-    h.box("star", (5.45, 6.1, -1.6), (.3, 1.1, 1.1), (45, 0, 0), True)
-    for y, up, long, mat in ((6.9, .72, 10, "silk_s"), (6.2, .42, 8.6, "silk_w"), (5.5, .14, 7, "silk_s")):
-        way = unit((.26, up, 1))
-        m = along(way, (1, 0, 0))
-        base = (5.35, y, -1.2)
-        for f, k, w, name in ((.3, .6, 1.7, mat), (.68, .2, 1.3, mat), (.88, .24, .8, "volt")):
-            h.box(name, tuple(base[i] + way[i] * long * f for i in range(3)), (w, long * k, .4), m, True, soft=True)
+    h.box("silk_n", (0, 8.8, .7), (9.2, 1, 9))
+    h.box("silk_n", (0, 4.8, 4.9), (9.2, 8, 1))
+    h.box("silk_n", (4.55, 4.5, .8), (1, 8.2, 8.6), pair=True)
+    # the rim is an arch with a soft peak over the eyes, a seam of light runs along it
+    arch = ((0, 10.5, -5.4), (3.6, 9.9, -5), (6.6, 9.2, -4.6), (5.2, 3.8, -4.6), (4.7, -.2, -3.2))
+    h.band("silk_n", arch, 3, 1, 8, True, lambda t: (.2 + t, 1.1 - t, 0))
+    h.band("run", tuple((x * .985, y - .1, z - 1.45) for x, y, z in arch), .5, .55, 8, True, lambda t: (.2 + t, 1.1 - t, 0))
+    # its end is swept back by the wind
+    h.horn(["silk_n", "silk_n", "silk_n", "silk_s", "volt"], ((0, 7.4, 3), (0, 10.8, 7.6), (0, 9, 12), (0, 5.6, 15.4)), 7.4, 1, 9, flat=.42, side=(0, 1, 0))
+    h.box("black", (0, 5, -4.2), (8.4, 7.4, .3))
+    h.box("volt", (1.95, 5, -4.5), (2.9, .95, .35), (0, 0, 17), True)
+    h.box("volt", (3.25, 5.85, -4.45), (1.1, .6, .3), (0, 0, 36), True)
+    # a scarf over the mouth
+    h.box("silk_s", (0, 1.6, -4.7), (8, 3.4, 1), (5, 0, 0))
+    h.box("silk_s", (2.05, 3.2, -4.85), (4.4, 1.2, .9), (4, 0, -14), True)
+    h.box("silk_d", (0, 1.3, -5.28), (7.6, .35, .2), (5, 0, 0))
+    # wings of lightning at the temples, swept back
+    h.box("brass", (5.5, 6.1, -2), (.7, 2.5, 2.5), (45, 0, 0), True)
+    h.box("star", (5.95, 6.1, -2), (.3, 1.2, 1.2), (45, 0, 0), True)
+    for y, up, long, mat in ((6.9, .74, 11, "silk_s"), (6.2, .4, 9.4, "silk_w"), (5.5, .08, 7.4, "silk_s")):
+        way = unit((.3, up, 1))
+        base = (5.8, y, -1.6)
+        h.horn([mat, mat, mat, "volt"], (base, tuple(base[i] + way[i] * long * .5 + (0, .5, 0)[i] for i in range(3)),
+                                         tuple(base[i] + way[i] * long for i in range(3))), 1.9, .8, 5, True, flat=.22, side=(1, 0, 0))
 
     a = s.arm
-    # a light drape instead of a shoulder plate, a sleeve that opens towards the hand
-    a.flare("silk_n", (1.2, 2.75, 0), (4.6, 4.6), (7.4, 6.8), 3.9, .55, hem=("silk_w", .7), sides="nse", turn=(0, 0, 4))
-    a.box("silk_n", (1.1, 2.9, 0), (4.6, .55, 4.8), (0, 0, -5))
-    a.box("brass", (2.1, 3.2, 0), (2, .6, 2), (0, 45, -5))
-    a.box("star", (2.1, 3.45, 0), (1, .6, 1), (0, 45, -5))
-    a.box("silk_w", (1, -3.6, 0), (4.4, 11.6, 4.4))
-    a.flare("silk_n", (1, -2.6, .1), (5, 5), (6.6, 6.4), 6.6, .5, lining="silk_w", hem=("silk_y", .7), sides="new", turn=(-4, 0, 0))
-    a.flare("silk_n", (1, -2.6, .1), (5, 5), (6.6, 13), 8.6, .5, lining="silk_w", hem=("silk_y", .7), sides="s", turn=(-4, 0, 0))
-    for x in (-1.9, 3.9):
-        a.box("silk_n", (x, -7.6, 3.7), (.5, 5.6, 3.6), (-24, 0, 0))
-    a.box("silk_w", (1, -10, 0), (4.3, 1.4, 4.3))
-    a.box("silk_y", (1, -8.9, 0), (4.6, .6, 4.6))
+    # a short drape instead of a shoulder plate, a sleeve that opens towards the hand
+    a.box("silk_n", (1, 3, 0), (4.9, .8, 5))
+    a.flare("silk_n", (1.1, 3.2, 0), (4.6, 4.8), (7.6, 7.4), 4.4, .45, hem=("run", .55), sides="nse", turn=(0, 0, 5), folds=3)
+    a.box("brass", (2.2, 3.5, 0), (2.2, .6, 2.2), (0, 45, -4))
+    a.box("star", (2.2, 3.8, 0), (1.1, .6, 1.1), (0, 45, -4))
+    a.box("silk_w", (1, -3.4, 0), (4.5, 11, 4.5))
+    a.flare("silk_n", (1, -2, .1), (5, 5), (7, 6.8), 7, .4, lining="silk_w", hem=("run", .55), sides="new", turn=(-4, 0, 0), folds=3)
+    a.flare("silk_n", (1, -2, .1), (5, 5), (7, 14), 9.4, .4, lining="silk_w", hem=("run", .55), sides="s", turn=(-4, 0, 0), folds=3)
+    for x in (-2, 4):
+        a.box("silk_n", (x, -7.6, 3.7), (.4, 6.4, 3.8), (-24, 0, 0))
+    a.flare("silk_w", (1, -7.6, 0), (4.7, 4.7), (6, 6), 3.2, .35, folds=2)
+    a.box("vein1", (4.75, -5.6, 0), (0, 7, 7), (0, 0, 8), whole=True, only=("east",))
+    a.box("vein2", (1, -5.6, -3.6), (7, 7, 0), (8, 0, 0), whole=True, only=("north",))
 
     b = s.body
-    b.box("silk_w", (0, 24.3, .1), (8.8, 1.7, 7), (4, 0, 0))                        # the scarf around the neck
-    b.box("silk_w", (0, 23.2, -3.1), (7, 1.6, 1.3), (22, 0, 0))
-    b.box("silk_n", (3.6, 19.4, -3.15), (2.9, 9.8, .5), (0, 0, 9), True)            # the coat is open, white silk below
-    b.box("silk_w", (1.95, 19.6, -3.3), (1.3, 9.6, .6), (0, 0, 20), True)
-    b.box("silk_y", (2.75, 19.6, -3.35), (.45, 9.6, .6), (0, 0, 20), True)
-    b.box("silk_n", (0, 18.8, 3.1), (9.6, 10.6, .5))
-    b.box("silk_y", (0, 13.6, 0), (9.9, 2.4, 6.4))                                   # sash
-    b.box("silk_w", (0, 13.6, 0), (10.1, .8, 6.6))
-    b.box("brass", (0, 13.6, -3.5), (2.9, 2.9, .7), (0, 0, 45))
-    b.box("star", (0, 13.6, -3.9), (1.6, 1.6, .7), (0, 0, 45))
-    b.box("silk_y", (-2.2, 10.6, -3.5), (1.4, 5, .45), (-6, 0, -9))
-    b.box("silk_y", (-3.3, 11.2, -3.5), (1.2, 3.8, .45), (-6, 0, -20))
-    # skirts at the sides and behind only: the legs swing free
-    b.box("silk_n", (5.4, 8.8, .3), (.5, 7.6, 6.4), (0, 0, 14), True)
-    b.box("silk_w", (6.35, 5.1, .3), (.65, .8, 6.6), (0, 0, 14), True)
-    b.box("silk_s", (5.1, 9.2, .3), (.4, 7, 5.6), (0, 0, 9), True)
-    # a bolt sewn on the back
-    for at, size, z in (((1.2, 20.9, 3.5), (1.7, 4.6, .5), -30), ((0, 18.6, 3.55), (4.4, 1.2, .5), 10), ((-1.1, 16.3, 3.5), (1.4, 5, .5), -30)):
+    b.box("silk_s", (0, 24.2, 0), (9, 1.8, 7), (4, 0, 0))                          # the scarf around the neck
+    b.box("silk_s", (0, 23.1, -3.2), (7, 1.5, 1.3), (22, 0, 0))
+    b.box("silk_w", (0, 18.4, -2.7), (7, 10.8, .9))                                 # white silk under an open coat
+    b.box("silk_d", (.5, 21, -3.2), (.4, 6, .2), (0, 0, -34))
+    b.box("silk_d", (-.7, 20.6, -3.2), (.4, 5, .2), (0, 0, 34))
+    b.box("silk_n", (3.5, 18.6, -3.2), (3.2, 10.6, .7), (0, 6, 9), True)
+    b.box("run", (1.95, 18.8, -3.45), (.5, 10.6, .7), (0, 6, 9), True)
+    b.box("silk_n", (4.7, 18.4, 0), (.7, 11, 6), pair=True)
+    b.box("silk_n", (0, 18.6, 3), (9.8, 11, .7))
+    b.round("silk_w", (0, 19.2, 3.5), 3.5, .5, (90, 0, 0))                          # a bolt in a white field on the back
+    for at, size, z in (((.95, 20.7, 3.95), (1.3, 3.4, .5), -30), ((0, 19.2, 3.98), (3.4, 1, .5), 8), ((-.95, 17.7, 3.95), (1.1, 3.6, .5), -30)):
         b.box("volt", at, size, (0, 0, z))
+    b.box("vein2", (0, 18.4, 4.35), (10, 11, 0), whole=True, only=("south",))
+    b.box("silk_y", (0, 13.4, 0), (10.4, 2.6, 6.8))                                 # sash
+    b.box("silk_w", (0, 13.4, 0), (10.6, .7, 7))
+    b.box("brass", (0, 13.4, -3.8), (3, 3, .8), (0, 0, 45))
+    b.box("star", (0, 13.4, -4.25), (1.7, 1.7, .7), (0, 0, 45))
+    b.box("silk_y", (-2.2, 9.9, -3.9), (1.5, 6, .4), (-7, 0, -8))
+    b.box("silk_y", (-3.5, 10.6, -3.8), (1.3, 4.6, .4), (-7, 0, -18))
+    b.flare("silk_n", (0, 12.8, .3), (9.8, 6), (14, 9.6), 8.6, .45, lining="silk_s", hem=("run", .55), sides="ew", folds=3)
+    b.box("vein1", (7.1, 8.4, .3), (0, 8, 8.4), (0, 0, 14), True, whole=True, only=("east",))
+
+    # coat tails: they hang down the back and rise when the player runs
+    t = Piece()
+    for x, n, z in ((1.2, 10.6, 0), (3.4, 11.6, .3), (5.2, 9.6, -.1)):
+        g = 2 + x * 1.7
+        t.box("silk_n", (x + n * .07, 12.8 - n / 2, 3.6 + z), (2.5, n, .4), (-6, 5 if z else -5, g), True)
+        t.box("run", (x + n * .07 + math.sin(math.radians(g)) * n * .48, 12.9 - n, 3.6 + z + n * .05), (2.6, .6, .55), (-6, 5 if z else -5, g), True)
+    s.floats["tails"] = (t, "tails", "body")
 
     # a ribbon that floats behind the shoulders in an arch, its ends fly
     def turning(first, last):
         return lambda t: tuple(first[i] + (last[i] - first[i]) * t for i in range(3))
     r = Piece()
-    r.band("silk_w", ((0, 34.4, 9.4), (6, 34.6, 9.4), (13.2, 31.6, 8.6), (13.6, 23, 7)), 2.6, .4, 14, True, turning((0, -.3, 1), (.8, 0, .6)))
-    r.band("silk_y", ((0, 35.5, 9.75), (6.6, 35.7, 9.75), (14.4, 32.4, 8.9), (14.5, 23, 7)), .5, .5, 14, True, turning((0, -.3, 1), (.8, 0, .6)))
+    r.band("silk_w", ((0, 35.4, 9.6), (6.4, 35.6, 9.6), (14, 32.4, 8.6), (14.4, 23, 7)), 2.3, .35, 14, True, turning((0, -.3, 1), (.8, 0, .6)))
+    r.band("run", ((0, 36.5, 9.9), (7, 36.7, 9.9), (15.2, 33.2, 8.9), (15.3, 23, 7)), .45, .5, 14, True, turning((0, -.3, 1), (.8, 0, .6)))
     s.floats["ribbon"] = (r, "hover", "body")
     e = Piece()
-    e.band("silk_w", ((13.6, 23.4, 7.1), (13.6, 18, 5.8), (10.2, 14, 7), (12.6, 9, 10), (11.6, 4.4, 14)), 2.6, .4, 14, True,
-           turning((.8, 0, .6), (1, .3, .2)), ["silk_w", "silk_w", "silk_w", "silk_y", "volt"], 1.4)
+    e.band("silk_w", ((14.4, 23.4, 7.1), (14.4, 18, 5.6), (10.4, 14, 7), (13, 9, 11), (11.8, 4.4, 16)), 2.3, .35, 15, True,
+           turning((.8, 0, .6), (1, .3, .2)), ["silk_w", "silk_w", "silk_s", "silk_s", "volt"], 1)
+    e.band("run", ((15.3, 23.4, 7.1), (15.3, 18, 5.6), (11.3, 14, 7), (13.8, 9, 11), (12.2, 4.6, 16)), .45, .5, 15, True, turning((.8, 0, .6), (1, .3, .2)))
     s.floats["ends"] = (e, "trail", "body")
-    for name, mat, at in (("spark1", "bolt1", (5.6, 19.5, -1)), ("spark2", "bolt2", (-5.8, 17, 1)), ("spark3", "bolt3", (2.4, 6.5, -3.6)),
-                          ("spark4", "bolt2", (-3, 6, 3.4)), ("spark5", "bolt1", (-6, 7, -1)), ("spark6", "bolt3", (0, 28, 7))):
+    for i, at in enumerate(((6.4, 18, -1.6), (-6.6, 17, 1), (3, 5, -4), (-3.4, 4.6, 3.6), (-7, 8, -1.4), (7, 8.4, 2), (0, 27, 8), (-5, 26, 2), (4.6, 2.6, 2.4), (-4.4, 2.4, -2.6))):
         k = Piece()
-        k.box(mat, (0, 0, 0), (11, 11, 0), whole=True, only=("north",))
-        s.floats[name] = (k, "spark:%s,%s,%s" % at, "body")
+        k.box("bolt%d" % (i % 3 + 1), (0, 0, 0), (13, 13, 0), whole=True, only=("north",))
+        s.floats["spark%d" % (i + 1)] = (k, "spark:%s,%s,%s" % at, "body")
     return s
 
 
@@ -216,10 +221,10 @@ def skeld():
     # the upper jaw is the visor
     h.box("scale", (0, 8.3, -4.9), (8.4, 2.4, 3), (6, 0, 0))
     h.box("scale", (0, 7.5, -7.6), (5.6, 2, 4), (9, 0, 0))
-    h.box("plate_i", (0, 8.6, -7.2), (3.2, 1, 4.6), (9, 0, 0))
+    h.box("frost", (0, 8.6, -7.2), (3.2, 1, 4.6), (9, 0, 0))
     h.box("black", (1.35, 7.9, -9.6), (.9, .8, .3), pair=True)
     h.box("core", (3.5, 8.7, -5.6), (1.7, 1.1, 1.8), (0, 24, 10), True)
-    h.box("plate_i", (3.4, 9.6, -5), (2.6, .9, 3.6), (4, 20, 14), True)
+    h.box("frost", (3.4, 9.6, -5), (2.6, .9, 3.6), (4, 20, 14), True)
     for x, z, n in ((2.2, -9.1, 1.8), (2.45, -7.6, 1.4), (2.6, -6.2, 1.6), (3.8, -4.9, 1.3)):
         h.horn(["tooth"], ((x, 6.7, z), (x, 6.7 - n, z + .1)), 1, .4, 2, True)
     h.shard("cryst", (0, 8.8, -8), (0, 1, .35), 3.2, 1.3, "core")
@@ -229,29 +234,29 @@ def skeld():
     for x, z in ((2.7, -6), (1.1, -6.3)):
         h.horn(["tooth"], ((x, .8, z), (x, 2.2, z)), .8, .35, 2, True)
     # horns swept back
-    h.horn(["plate_i", "plate_i", "cryst", "core"], ((3.2, 8.6, -.6), (4.4, 13, .8), (6.4, 15.6, 6.4), (8.8, 14.4, 12.4)), 2.7, .7, 9, True, rings={1: "silver"})
-    h.horn(["plate_i", "cryst"], ((4.9, 5.4, 1.6), (7.6, 5.6, 4.4), (9.2, 7.6, 8.6)), 1.9, .6, 5, True)
+    h.horn(["frost", "frost", "cryst", "core"], ((3.2, 8.6, -.6), (4.4, 13, .8), (6.4, 15.6, 6.4), (8.8, 14.4, 12.4)), 2.7, .7, 9, True, rings={1: "silver"})
+    h.horn(["frost", "cryst"], ((4.9, 5.4, 1.6), (7.6, 5.6, 4.4), (9.2, 7.6, 8.6)), 1.9, .6, 5, True)
     for i, (z, n) in enumerate(((-1.6, 3.4), (1.2, 3.8), (4, 3.2))):
         h.shard("cryst", (0, 9.2 - i * .1, z), (0, 1, .7), n, 1.5, "core")
     # fins of the cheeks
     h.box("web", (5.9, 3.4, 3.2), (.35, 4.2, 4.6), (0, 30, -8), True)
-    h.box("plate_i", (6, 5.3, 3.4), (.7, .7, 5.4), (14, 30, 0), True)
+    h.box("frost", (6, 5.3, 3.4), (.7, .7, 5.4), (14, 30, 0), True)
 
     a = s.arm
     a.box("scale", (2.2, 3, 0), (6.6, 2.2, 7.2), (0, 0, -9))
     a.box("scale", (2.9, .9, 0), (7.2, 2.2, 8), (0, 0, -13))
     a.box("scale_d", (3.2, -1.3, 0), (6.4, 2, 7.2), (0, 0, -17))
-    a.box("plate_i", (6, .2, 0), (.8, 1.5, 8.3), (0, 0, -13))
-    a.box("plate_i", (5.9, -2, 0), (.7, 1.3, 7.4), (0, 0, -17))
+    a.box("frost", (6, .2, 0), (.8, 1.5, 8.3), (0, 0, -13))
+    a.box("frost", (5.9, -2, 0), (.7, 1.3, 7.4), (0, 0, -17))
     a.tufts("fluff", [(-.2 + (i % 2) * .9, 3.9, z) for i, z in enumerate((-3, -1.4, .2, 1.8, 3.2))], (2.6, 2, 2.2), 3)
     for at, way, n, w, m in (((2.6, 3.4, -.6), (.35, 1, -.1), 7.4, 2.6, "cryst"), ((4.2, 2.8, 1.6), (.8, .8, .5), 5.8, 2.2, "cryst"),
                              ((3.8, 2.8, -2.4), (.65, .8, -.6), 5, 2, "cryst_l"), ((2, 3.2, 2.2), (.1, 1, .7), 4.6, 1.8, "cryst_l"),
                              ((5.6, 1.6, -.6), (1, .3, -.2), 3.8, 1.7, "cryst")):
-        a.shard(m, at, way, n, w, "core")
+        a.shard(m, at, way, n, w, "core", root="cryst_d")
     a.box("scale_d", (1, -2.2, 0), (4.8, 7, 4.8))
     a.box("scale", (1, -7.2, 0), (6, 4.8, 6))
     a.tufts("fluff", [(x, -4.6, z) for x, z in ((-1.4, -2.8), (1, -3.1), (3.2, -2.8), (-1.4, 2.8), (1, 3.1), (3.2, 2.8), (-2.2, 0), (4.2, 0))], (2.5, 1.7, 2.3), 5)
-    a.box("plate_i", (4.3, -7.3, 0), (.9, 4.4, 4), (0, 0, 3))
+    a.box("frost", (4.3, -7.3, 0), (.9, 4.4, 4), (0, 0, 3))
     a.box("core", (4.75, -7.2, 0), (.5, 2.2, 1.2), (0, 0, 3))
     a.shard("cryst", (4, -6, 1.8), (.7, .7, .8), 4.6, 1.7, "core")
     a.shard("cryst", (3.8, -8, 2), (.6, .3, .9), 3.4, 1.4, "core")
@@ -263,7 +268,7 @@ def skeld():
     b.box("scale_d", (0, 17.6, -3), (8.8, 9.6, 1.2))
     for x, y, w, m, z in ((2.55, 21.2, 5.4, "scale", -9), (2.4, 18.2, 5, "scale", -11), (2.15, 15.4, 4.5, "scale_d", -13)):
         b.box(m, (x, y, -3.9), (w, 3.5, 1.5), (-5, 9, z), True)
-        b.box("plate_i", (x, y - 1.6, -4.25), (w, .7, 1.4), (-5, 9, z), True)
+        b.box("frost", (x, y - 1.6, -4.25), (w, .7, 1.4), (-5, 9, z), True)
     b.box("scale_d", (4.8, 17.4, 0), (1.2, 9, 6), pair=True)
     b.box("silver", (0, 20.2, -4.8), (4, 4, 1.2), (0, 0, 45))
     b.box("core", (0, 20.2, -5.4), (2.7, 2.7, .8), (0, 0, 45), whole=True)
@@ -276,19 +281,19 @@ def skeld():
                                                                 (19.8, (-3.4, 3.4))) for x in xs], (2.7, 2.8, 1.9), 9, hang=.5)
     # his spine
     b.box("scale_d", (0, 18, 3.3), (8.6, 11, 1.3))
-    b.box("plate_i", (0, 18, 4), (2.4, 11, 1))
+    b.box("frost", (0, 18, 4), (2.4, 11, 1))
     for y, n, w in ((22.4, 6.8, 2.7), (20, 6.2, 2.5), (17.6, 5.2, 2.2), (15.4, 4.2, 1.9), (13.4, 3.2, 1.6)):
-        b.shard("cryst", (0, y, 3.9), (0, .62, .8), n, w, "core")
+        b.shard("cryst", (0, y, 3.9), (0, .62, .8), n, w, "core", root="cryst_d")
     for y, n in ((21.2, 3.8), (18.6, 3.4), (16.2, 2.8)):
-        b.shard("cryst_l", (1.7, y, 3.9), (.6, .5, .75), n, 1.4, "core", True)
+        b.shard("cryst_l", (1.7, y, 3.9), (.6, .5, .75), n, 1.4, "core", True, root="cryst_d")
     b.box("silver", (0, 12.8, 0), (10.2, 1.7, 6.8))
     b.box("cryst", (0, 12.8, -3.7), (2.4, 2.4, .8), (0, 0, 45))
     b.box("core", (0, 12.8, -4.1), (1.2, 1.2, .4), (0, 0, 45))
     b.box("scale", (5.5, 10, 0), (1.3, 4.4, 6.8), (0, 0, 13), True)
     b.box("scale_d", (6.2, 7.2, 0), (1.2, 3, 6.2), (0, 0, 17), True)
-    b.box("plate_i", (6.75, 5.7, 0), (1.3, .7, 6.4), (0, 0, 17), True)
+    b.box("frost", (6.75, 5.7, 0), (1.3, .7, 6.4), (0, 0, 17), True)
     b.box("scale", (2.6, 10.2, -3.6), (3.9, 3.4, 1.1), (-8, 5, 3), True)
-    b.box("plate_i", (2.6, 8.7, -3.85), (3.9, .7, 1.1), (-8, 5, 3), True)
+    b.box("frost", (2.6, 8.7, -3.85), (3.9, .7, 1.1), (-8, 5, 3), True)
     b.box("scale", (2.6, 10.2, 3.6), (3.9, 3.4, 1.1), (8, -5, 3), True)
 
     o = Piece()
@@ -374,11 +379,6 @@ def zarodnik():
     b = s.body
     b.box("black", (0, 18.6, -3.1), (7.4, 8.4, .5))
     b.box("bark_l", (4.5, 18, -.6), (1.4, 10.4, 6), pair=True)
-    # the heart, in the shape everybody knows
-    for x in (-1.45, 1.45):
-        b.box("heart", (x, 20.4, -4.3), (2.7, 2.2, 1.7))
-    b.box("heart", (0, 19.2, -4.3), (3.6, 3.6, 1.64), (0, 0, 45), whole=True)
-    b.box("heart", (0, 19.9, -4.3), (5, 1.8, 1.6))
     # ribs of bark hold it
     b.horn(["bark", "bark_l"], ((5, 22, -1.8), (4.2, 23, -5), (.3, 22.8, -4.5)), 1.7, 1.3, 5, True)
     for y, drop, w in ((16.2, -.5, 1.6), (14.3, -.5, 1.4)):
@@ -408,6 +408,12 @@ def zarodnik():
     _shroom(b, (.6, 14.2, 4.4), (.05, .7, 1), 1.9, "cap_r", 3, 4)
     _shroom(b, (-3.2, 14.6, 4.2), (-.5, .7, .8), 1.6, "cap_o", 2, 5)
 
+    # the heart has the shape of the hearts on the screen and beats, so it is a part of its own
+    c, p = Piece(), .8
+    for y, x, w, n in ((2, 1.5, 2, 1), (.5, 0, 7, 2), (-1, 0, 5, 1), (-2, 0, 3, 1), (-3, 0, 1, 1)):
+        c.box("heart", (x * p, 19.7 + y * p, -4.3), (w * p, n * p + .02, 1.7), pair=x > 0)
+    c.box("petal", (2 * p, 19.7 + p, -5.2), (p, p, .15))
+    s.floats["heart"] = (c, "beat", "body")
     o = Piece()
     o.box("spore", (0, 0, 0), (.9, .9, .9), (0, 45, 0))
     s.floats["spores"] = (o, "spores", "body")

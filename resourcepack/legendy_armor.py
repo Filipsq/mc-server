@@ -107,8 +107,8 @@ def _skeld(top, low):
     top.all("chest", 0, 12, "scale_d")
     low.all("leg", 0, 12, "scale_d", dark=.45)
     low.put("leg", "fo", .5, 1, 3, 3, "scale")
-    top.put("leg", "fo", 0, 3.5, 4, 2.5, "scale").put("leg", "fo", 0, 5.5, 4, .5, "plate_i").put("leg", "f", 1, 3, 2, 2, "plate_i")
-    top.all("leg", 7.5, 4.5, "scale").all("leg", 6.5, 1.5, "fluff").put("leg", "f", 1, 8, 2, 3, "plate_i")
+    top.put("leg", "fo", 0, 3.5, 4, 2.5, "scale").put("leg", "fo", 0, 5.5, 4, .5, "frost").put("leg", "f", 1, 3, 2, 2, "frost")
+    top.all("leg", 7.5, 4.5, "scale").all("leg", 6.5, 1.5, "fluff").put("leg", "f", 1, 8, 2, 3, "frost")
     top.put("leg", "f", 1.5, 8.5, 1, 1.5, "cryst")
     for x in (0, 1.5, 3):
         top.put("leg", "f", x, 11, 1, 1, "cryst_l")
@@ -159,50 +159,119 @@ def _nox(top, low):
 
 # ---- the small pack --------------------------------------------------------------------------------
 
-HEART = {"head": (0, 4, 0), "body": (0, 18, 0), "arm": (1, -4, 0)}     # what the middle of a model stands on
+ROOT = "item/legendy/zbroja/"
+BODY = {                   # what is worn under a piece: it hides sides and throws shade
+    "head": [((0, 4, 0), (8, 8, 8))], "body": [((0, 18, 0), (8, 12, 4)), ((0, 28, 0), (8, 8, 8))],
+    "arm_r": [((1, -4, 0), (4, 12, 4))], "arm_l": [((-1, -4, 0), (4, 12, 4))]}
 
 
-def _hand(left):
-    """The display settings that hang a model on the arm: its zero is the shoulder joint, its axes those of the figure.
-    The game brings an item in the hand to its place with Rx(-90) Ry(180) and a small shift; this undoes it."""
+def pieces(name):
+    """All models of a set: place or name of a moving part -> its boxes."""
+    s = sculptures.SETS[name]()
+    left = s.arm_l
+    if left is None:
+        left = kit.Piece()
+        left.boxes = [b.mirrored() for b in s.arm.boxes]
+    else:
+        left = left.moved()
+    parts = {k: v[0] for k, v in s.floats.items() if k not in ["spark%d" % i for i in range(4, 11)]}     # three bolts repeat
+    return {"head": s.head, "body": s.body, "arm_r": s.arm, "arm_l": left, **parts}
+
+
+def fit(piece):
+    """The middle of a piece and the units for one pixel of the skin, so that every box stays in the -16..32 of a model."""
+    low = np.min([b.at - b.half for b in piece.boxes], 0)
+    high = np.max([b.at + b.half for b in piece.boxes], 0)
+    return (low + high) / 2, min(kit.UNIT, 23.9 / float(np.max(high - low) / 2 + .01))
+
+
+def _hand(middle, size, left):
+    """The display settings that hang a model on an arm, its zero being the shoulder joint. The game brings an item in the
+    hand to its place with Rx(-90) Ry(180) and a small shift, and mirrors the settings of the left hand; this undoes it."""
     s = -1 if left else 1
     chain = kit._axis("x", -90) @ kit._axis("y", 180)
-    flip = np.diag([-1., -1., 1.])                     # the game's figure hangs head down
-    want = chain.T @ flip
-    # the angles of Rx Ry Rz, the order of display settings
-    y = math.asin(max(-1, min(1, want[0][2])))
+    want = chain.T @ np.diag([-1., -1., 1.])           # the figure of the game hangs head down
+    y = math.asin(max(-1, min(1, want[0][2])))         # the angles of Rx Ry Rz, the order of display settings
     x, z = math.atan2(-want[1][2], want[2][2]), math.atan2(-want[0][1], want[0][0])
-    heart = np.array(HEART["arm"], float) * (s, 1, 1)
-    move = chain.T @ (flip @ heart / 16) - np.array([s / 16, .125, -.625])
-    return {"rotation": [round(v, 3) + 0. for v in (math.degrees(x), s * math.degrees(y), s * math.degrees(z))],
-            "translation": [round(v, 3) + 0. for v in (s * move[0] * 16, move[1] * 16, move[2] * 16)], "scale": [.5, .5, .5]}
+    move = want @ middle - np.array([s * 1., 2., -10.])
+    return {"rotation": _round((math.degrees(x), s * math.degrees(y), s * math.degrees(z))),
+            "translation": _round((s * move[0], move[1], move[2])), "scale": _round([1 / size] * 3)}
 
 
-DISPLAY = {"head": {"head": {"scale": [.8, .8, .8]}}, "body": {},
-           "arm_r": {"thirdperson_righthand": _hand(False)}, "arm_l": {"thirdperson_lefthand": _hand(True)}}
+def _round(values, n=3):
+    return [round(float(v), n) + 0. for v in values]
 
 
-def model(piece, place, picture, spots):
-    """A Minecraft model. spots: (box, side) -> its place in the picture, from the painter."""
-    heart = np.array(HEART[place.split("_")[0]], float) * (-1 if place == "arm_l" else 1, 1, 1)
-    out, names = [], {"all": picture}
-    for i, b in enumerate(piece.boxes):
-        at = 8 + (b.at - heart) * kit.UNIT
-        lo, hi = at - b.half * kit.UNIT, at + b.half * kit.UNIT
-        faces = {}
-        for side in kit.SIDES:
-            if (i, side) in spots:
-                name, uv = spots[i, side]
-                if name:
-                    names[name] = "mchosting:item/legendy/zbroja/" + name
-                faces[side] = {"uv": [round(v * 16, 3) for v in uv], "texture": "#" + (name or "all")}
-        if not faces:
-            continue
-        e = {"from": [round(v, 3) for v in lo], "to": [round(v, 3) for v in hi], "faces": faces}
-        turn = [round(v, 3) + 0. for v in kit.angles(b.m)]
+def model(place, piece, quads, picture):
+    """A Minecraft model of a baked piece."""
+    middle, size = fit(piece)
+    names, faces = {"all": picture}, {}
+    for _, uv, _, mat, _, (i, side) in quads:
+        if mat:
+            names[mat] = "mchosting:" + ROOT + mat
+        faces.setdefault(i, {})[side] = {"uv": _round([k * 16 for k in (*uv[0], *uv[2])], 4), "texture": "#" + (mat or "all")}
+    out = []
+    for i, sides in sorted(faces.items()):
+        b = piece.boxes[i]
+        at = 8 + (b.at - middle) * size
+        e = {"from": _round(at - b.half * size), "to": _round(at + b.half * size)}
+        turn = _round(kit.angles(b.m))
         if any(turn):
-            e["rotation"] = {"origin": [round(v, 3) for v in at], **dict(zip("xyz", turn))}
+            e["rotation"] = {"origin": _round(at), **dict(zip("xyz", turn))}
         if b.glow:
             e["light_emission"] = 15
-        out.append(e)
-    return {"textures": {**names, "particle": picture}, "display": DISPLAY.get(place, {}), "elements": out}
+        out.append({**e, "faces": sides})
+    show = {}
+    if place == "head":
+        show = {"head": {"translation": _round(1.6 * (middle - (0, 4, 0))), "scale": _round([1.6 / size] * 3)}}
+    elif place in ("arm_r", "arm_l"):
+        left = place == "arm_l"
+        show = {"thirdperson_%shand" % ("left" if left else "right"): _hand(middle, size, left)}
+    return {"textures": {**names, "particle": picture}, "display": show, "elements": out}
+
+
+def write(folder, names=tuple(SETS)):
+    """Everything a set needs, in the layout of the pack. mounts.json tells the plugin where a model on the body belongs:
+    its middle in pixels of the skin above the feet and the scale of its display."""
+    base = os.path.join(folder, "assets", "mchosting")
+
+    def path(*parts):
+        f = os.path.join(base, *parts)
+        os.makedirs(os.path.dirname(f), exist_ok=True)
+        return f
+
+    def dump(data, *parts):
+        with open(path(*parts), "w") as f:
+            json.dump(data, f, separators=(",", ":"))
+    mounts, used = {}, set()
+    for name in names:
+        for place, piece in pieces(name).items():
+            solid = [kit.Box("black", at, size, np.eye(3)) for at, size in BODY.get(place, ())]
+            quads, picture = kit.bake(piece, solid)
+            ref = ROOT + name + "_" + place
+            picture.save(path("textures", *ref.split("/")) + ".png")
+            dump(model(place, piece, quads, "mchosting:" + ref), "models", *(ref + ".json").split("/"))
+            dump({"model": {"type": "minecraft:model", "model": "mchosting:" + ref}}, "items", *(ref[5:] + ".json").split("/"))
+            used |= {q[3] for q in quads if q[3]}
+            if place not in ("head", "arm_r", "arm_l"):
+                middle, size = fit(piece)
+                mounts[name + "_" + place] = {"middle": _round(middle), "scale": round(.9375 / size, 5)}
+        for part, im in zip(("humanoid", "humanoid_leggings"), layers(name)):
+            im.save(path("textures", "entity", "equipment", part, "legendy_" + name + ".png"))
+        ref = [{"texture": "mchosting:legendy_" + name}]
+        dump({"layers": {"humanoid": ref, "humanoid_leggings": ref}}, "equipment", "legendy_" + name + ".json")
+    for mat in sorted(used):
+        f = path("textures", *(ROOT + mat).split("/")) + ".png"
+        if mat in kit.MOVING:
+            frames, ticks = kit.MOVING[mat]
+            Image.fromarray(np.concatenate(frames)).save(f)
+            with open(f + ".mcmeta", "w") as m:
+                json.dump({"animation": {"frametime": ticks}}, m)
+        else:
+            Image.fromarray(kit.paint(mat, 16, 16, "north", 1, np.ones((2, 2)))).save(f)
+    dump(mounts, "legendy_zbroje_mounts.json")
+    return mounts
+
+
+if __name__ == "__main__":
+    print(len(write(sys.argv[1])), "models on the body,", len(SETS), "sets")
