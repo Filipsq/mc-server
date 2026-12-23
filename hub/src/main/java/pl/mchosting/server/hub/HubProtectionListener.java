@@ -10,6 +10,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockFromToEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -24,7 +25,7 @@ import org.bukkit.event.weather.WeatherChangeEvent;
 import org.bukkit.inventory.InventoryHolder;
 
 /**
- * Nobody gets hurt, hungry or loses items in the hub, only staff can change the valley, and
+ * Nobody gets hurt, hungry or loses items in the hub, only staff can change the map, and
  * falling into the void brings you back to spawn. Only in the hub world: minigame arenas in other
  * worlds of the same server have their own rules.
  */
@@ -134,15 +135,20 @@ final class HubProtectionListener implements Listener {
         }
     }
 
+    /** The stream and the pond stay in their beds. */
+    @EventHandler(ignoreCancelled = true)
+    void onFlow(BlockFromToEvent event) {
+        if (inHub(event.getBlock().getWorld())) {
+            event.setCancelled(true);
+        }
+    }
+
     @EventHandler(ignoreCancelled = true)
     void onMove(PlayerMoveEvent event) {
         if (!event.hasChangedBlock() || !inHub(event.getTo().getWorld())) {
             return;
         }
-        boolean inVoid = event.getTo().getY() < settings.voidY();
-        boolean inWater =
-                settings.waterReturnsToSpawn() && event.getTo().getBlock().isLiquid();
-        if (inVoid || inWater) {
+        if (event.getTo().getY() < settings.voidY()) {
             event.getPlayer().teleport(settings.spawn());
         }
     }

@@ -1,15 +1,12 @@
 # Ustawienia huba mchosting.pl.
 
-# Punkty w dolinie (spawn, minigry, tryby, aleja, amfiteatr).
-# Nie wpisuj ich ręcznie: stań w miejscu i wpisz w grze /hubadmin ustaw <punkt>.
-# Dopóki spawn nie jest ustawiony, gracze pojawiają się na spawnie świata.
+# Punkty huba (spawn, minigry, aleja, amfiteatr).
+# Spawn i bramy gier plugin wpisuje sam przy każdym starcie, z mapy huba (świat hub_drzewo).
+# Pozostałe punkty: stań w miejscu i wpisz w grze /hubadmin ustaw <punkt>.
 points: {}
 
 # Spadnięcie poniżej tej wysokości wraca gracza na spawn.
 void-y: 60
-
-# Czy wejście do wody też wraca na spawn (w dolinie są jeziora, więc domyślnie nie).
-water-returns-to-spawn: false
 
 # Powrót na serwery klientów (plugin mchosting-link, /hub i /wroc).
 link:
@@ -19,6 +16,6 @@ link:
   allowed-domains:
     - mchosting.pl
 
-# Bramy minigier w dzielnicy Minigry: wejście w bramę = dołączenie do kolejki.
+# Bramy gier: wejście w bramę = dołączenie do gry. Bramy huba plugin wpisuje sam.
 # Nie wpisuj ręcznie: /hubadmin brama <gra> rog1, potem w przeciwległym rogu /hubadmin brama <gra> rog2.
 gates: {}

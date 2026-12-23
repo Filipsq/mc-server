@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -25,7 +26,9 @@ import org.bukkit.World;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.plugin.java.JavaPlugin;
+import pl.mchosting.server.api.ParkourCourses;
 import pl.mchosting.server.api.PlayerProfile;
 import pl.mchosting.server.api.ProfileService;
 import pl.mchosting.server.api.Reward;
@@ -36,14 +39,20 @@ import pl.mchosting.server.api.Stats;
  * Parkour runs: one player, one course, no queue. Players stay in their minigame queue while they
  * run, so parkour is also something to do while waiting. The rules live in {@link ParkourRun};
  * this class moves players, shows the clock and saves records. Main thread only.
+ *
+ * <p>Courses of {@link ParkourCourses} are different in one way: they stand in the hub, so a run
+ * there begins and ends where the player is, see {@link #release}.
  */
-final class ParkourManager {
+final class ParkourManager implements ParkourCourses {
 
     /** Hotbar slots of the run items. */
     static final int SLOT_CHECKPOINT = 0;
 
     static final int SLOT_RESTART = 4;
     static final int SLOT_LEAVE = 8;
+
+    /** A teleport shorter than this is only the server putting a player right, not a way out of a run. */
+    private static final double CORRECTION = 3;
 
     private static final Duration WARNING_GAP = Duration.ofSeconds(3);
     private static final Sound CHECKPOINT =
@@ -58,6 +67,11 @@ final class ParkourManager {
     private final Lobby lobby;
     private final Clock clock;
     private final Map<UUID, ParkourRun> runs = new HashMap<>();
+    /** Courses in the hub, by id. */
+    private final Map<String, ParkourCourse> hubCourses = new LinkedHashMap<>();
+    /** Whom this class is teleporting right now, or null. */
+    private UUID moving;
+
     private final Cooldown warnings;
 
     ParkourManager(JavaPlugin plugin, ProfileService profiles, ParkourStore store, Lobby lobby, Clock clock) {
@@ -76,12 +90,47 @@ final class ParkourManager {
     /** Courses players can run now: set up, switched on and in a loaded world. */
     List<ParkourCourse> readyCourses() {
         List<ParkourCourse> ready = new ArrayList<>();
-        for (ParkourCourse course : store.all()) {
+        List<ParkourCourse> all = new ArrayList<>(store.all());
+        all.addAll(hubCourses.values());
+        for (ParkourCourse course : all) {
             if (course.isReady() && plugin.getServer().getWorld(course.world()) != null) {
                 ready.add(course);
             }
         }
+        ready.sort(ParkourStore.ORDER);
         return ready;
+    }
+
+    Optional<ParkourCourse> course(String id) {
+        return Optional.ofNullable(hubCourses.get(id)).or(() -> store.get(id));
+    }
+
+    @Override
+    public void offer(Course course) {
+        hubCourses.put(course.id(), ParkourCourse.of(course));
+    }
+
+    @Override
+    public List<Best> best(String courseId) {
+        return store.board(courseId).entries().stream()
+                .map(entry -> new Best(entry.name(), entry.millis()))
+                .toList();
+    }
+
+    private boolean inHub(ParkourRun run) {
+        return hubCourses.containsKey(run.course().id());
+    }
+
+    /** The course in the hub on whose start platform a player stands, if any. */
+    Optional<ParkourCourse> startUnder(Location feet) {
+        if (hubCourses.isEmpty() || !onGround(feet)) {
+            return Optional.empty();
+        }
+        BlockPos standing = ParkourCourse.standingBlock(feet.getX(), feet.getY(), feet.getZ());
+        return hubCourses.values().stream()
+                .filter(course -> course.world().equals(feet.getWorld().getName()))
+                .filter(course -> course.isStart(standing))
+                .findFirst();
     }
 
     boolean hasCourses() {
@@ -121,11 +170,24 @@ final class ParkourManager {
             return;
         }
         player.closeInventory();
-        ParkourRun run = new ParkourRun(course);
-        runs.put(player.getUniqueId(), run);
+        begin(player, course);
+        teleport(player, location(world, course.start().spawn()));
+        welcome(player, course);
+    }
+
+    /** A player walked onto the start platform of a course in the hub: they run, right where they are. */
+    void startHere(Player player, ParkourCourse course) {
+        begin(player, course);
+        welcome(player, course);
+    }
+
+    private void begin(Player player, ParkourCourse course) {
+        runs.put(player.getUniqueId(), new ParkourRun(course));
         Lobby.prepare(player, GameMode.ADVENTURE);
         giveItems(player);
-        player.teleport(location(world, course.start().spawn()));
+    }
+
+    private void welcome(Player player, ParkourCourse course) {
         player.showTitle(Title.title(
                 MiniText.text(course.level().color() + "<name>", Placeholder.unparsed("name", course.name())),
                 MiniText.text(
@@ -153,6 +215,43 @@ final class ParkourManager {
             player.getInventory().clear();
             player.sendActionBar(Component.empty());
         }
+    }
+
+    /** Ends a run on a course in the hub: the player stays where they are, with the hub hotbar. */
+    private void release(Player player) {
+        stop(player);
+        lobby.stay(player);
+    }
+
+    /** Something else moved a runner: on a course in the hub that is the end of the run. */
+    void teleported(Player player, Location from, Location to) {
+        UUID id = player.getUniqueId();
+        ParkourRun run = runs.get(id);
+        if (run == null || id.equals(moving) || !inHub(run)) {
+            return;
+        }
+        if (from.getWorld().equals(to.getWorld()) && from.distance(to) < CORRECTION) {
+            return;
+        }
+        // Without emptying the whole inventory: a game that takes the player may have filled it already.
+        runs.remove(id);
+        takeItems(player);
+        player.sendActionBar(Component.empty());
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (player.isOnline() && !isRunning(id)) {
+                lobby.stay(player);
+            }
+        });
+    }
+
+    private void teleport(Player player, Location to) {
+        moving = player.getUniqueId();
+        try {
+            player.teleport(to);
+        } finally {
+            moving = null;
+        }
+        player.setFallDistance(0);
     }
 
     void quit(UUID playerId) {
@@ -184,16 +283,15 @@ final class ParkourManager {
             return;
         }
         if (run.fellAt(to.getY())) {
-            backToCheckpoint(player, run);
+            if (inHub(run) && run.reached() == 0) {
+                release(player);
+            } else {
+                backToCheckpoint(player, run);
+            }
             return;
         }
         BlockPos feet = new BlockPos(to.getBlockX(), to.getBlockY(), to.getBlockZ());
-        BlockPos standing = null;
-        boolean onTop = to.getY() - Math.floor(to.getY()) < 0.01;
-        BlockPos below = ParkourCourse.standingBlock(to.getX(), to.getY(), to.getZ());
-        if (onTop && to.getWorld().getBlockAt(below.x(), below.y(), below.z()).isSolid()) {
-            standing = below;
-        }
+        BlockPos standing = onGround(to) ? ParkourCourse.standingBlock(to.getX(), to.getY(), to.getZ()) : null;
         Instant now = clock.instant();
         switch (run.moved(feet, standing, now)) {
             case NOTHING, RESET -> {}
@@ -221,8 +319,20 @@ final class ParkourManager {
                             Placeholder.unparsed("next", String.valueOf(run.reached() + 1))));
                 }
             }
-            case FINISHED -> finish(player, run, now);
+            case FINISHED -> {
+                finish(player, run, now);
+                if (inHub(run)) {
+                    release(player);
+                }
+            }
         }
+    }
+
+    /** Whether somebody at {@code feet} stands on top of a full block. */
+    private static boolean onGround(Location feet) {
+        BlockPos below = ParkourCourse.standingBlock(feet.getX(), feet.getY(), feet.getZ());
+        return feet.getY() - Math.floor(feet.getY()) < 0.01
+                && feet.getWorld().getBlockAt(below.x(), below.y(), below.z()).isSolid();
     }
 
     /** Back to the last checkpoint (or start), for a fall or the item. */
@@ -234,11 +344,10 @@ final class ParkourManager {
         }
         if (run.finished()) {
             BlockPos finish = run.course().finish();
-            player.teleport(new Location(world, finish.x() + 0.5, finish.y() + 1, finish.z() + 0.5));
+            teleport(player, new Location(world, finish.x() + 0.5, finish.y() + 1, finish.z() + 0.5));
         } else {
-            player.teleport(location(world, run.fall().spawn()));
+            teleport(player, location(world, run.fall().spawn()));
         }
-        player.setFallDistance(0);
         player.setFireTicks(0);
     }
 
@@ -249,8 +358,7 @@ final class ParkourManager {
             return;
         }
         run.restart();
-        player.teleport(location(world, run.course().start().spawn()));
-        player.setFallDistance(0);
+        teleport(player, location(world, run.course().start().spawn()));
         player.sendActionBar(MiniText.text("<gray>Od nowa! Czas ruszy, gdy zejdziesz ze startu."));
     }
 
@@ -365,10 +473,11 @@ final class ParkourManager {
                     Placeholder.unparsed("place", String.valueOf(place))));
         }
         // Course ids only have letters, digits and _, so they are safe inside the click tag.
+        String back = inHub(run) ? "/spawn" : "/opusc";
         player.sendMessage(MiniText.text("<click:run_command:'/parkour " + course.id()
                 + "'><green>[Jeszcze raz]</green></click>  "
                 + "<click:run_command:'/parkour'><aqua>[Inne trasy]</aqua></click>  "
-                + "<click:run_command:'/opusc'><gray>[Wróć do huba]</gray></click>"));
+                + "<click:run_command:'" + back + "'><gray>[Wróć do huba]</gray></click>"));
     }
 
     private Optional<Long> bestTime(UUID playerId, ParkourCourse course) {
@@ -437,6 +546,21 @@ final class ParkourManager {
         player.getInventory()
                 .setItem(SLOT_LEAVE, door(player.getServer(), item(Material.OAK_DOOR, "<red>Wyjdź z parkouru")));
         player.getInventory().setHeldItemSlot(SLOT_CHECKPOINT);
+    }
+
+    /** Takes the items of {@link #giveItems} away and nothing else. */
+    private static void takeItems(Player player) {
+        PlayerInventory inventory = player.getInventory();
+        take(inventory, SLOT_CHECKPOINT, Material.SLIME_BALL);
+        take(inventory, SLOT_RESTART, Material.CLOCK);
+        take(inventory, SLOT_LEAVE, Material.OAK_DOOR);
+    }
+
+    private static void take(PlayerInventory inventory, int slot, Material material) {
+        ItemStack stack = inventory.getItem(slot);
+        if (stack != null && stack.getType() == material) {
+            inventory.setItem(slot, null);
+        }
     }
 
     /** The open door that means "back" or "leave" on the whole server, when every player has the pack. */

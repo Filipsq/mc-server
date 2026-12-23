@@ -108,4 +108,4 @@ rankingowego = przegrana. Ligi: Brąz, Srebro od 1100, Złoto od 1250, Diament o
 
 - Czysta logika (testy JUnit): `BallPhysics` (lot piłki, siatka, przewidywanie lądowania), `Shots` (zagrania z kliknięć), `MatchRules` (punkty, odbicia, zegar), `MatchQueue`, `BotBrain`, `CourtPlan`, `SmeczRewards`.
 - `Match` łączy to z Bukkitem: piłka to `ItemDisplay` (z paczką zasobów model `mchosting:smecz/pilka` z `resourcepack/generator.py`, bez niej biała wełna), bot to `ArmorStand`, wynik na pasku bossa i nad siatką.
-- Hub: portal nr 2 w `IslandPlan.OPEN_PORTALS`; przy starcie huba `IslandBuilder.refreshPortals` przebudowuje same portale, więc nie trzeba stawiać wysp od nowa.
+- Hub: wejście rysuje `TournamentGate`, opis całego huba w [hub.md](hub.md).

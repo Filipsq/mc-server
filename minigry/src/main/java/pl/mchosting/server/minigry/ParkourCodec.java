@@ -93,7 +93,7 @@ final class ParkourCodec {
                 spawn.z(),
                 spawn.yaw(),
                 spawn.pitch(),
-                point.fallY());
+                (int) point.fallY());
     }
 
     private static Checkpoint parsePoint(String text) {

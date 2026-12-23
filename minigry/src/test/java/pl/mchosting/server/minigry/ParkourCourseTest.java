@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
+import pl.mchosting.server.api.ParkourCourses;
 
 class ParkourCourseTest {
 
@@ -80,5 +82,24 @@ class ParkourCourseTest {
     void checkpointRejectsFallHeightAtOrAboveSpawn() {
         SpawnPoint spawn = new SpawnPoint(0.5, 101, 0.5, 0, 0);
         assertThrows(IllegalArgumentException.class, () -> new Checkpoint(spawn, 101));
+    }
+
+    @Test
+    void aCourseInTheHubKeepsItsPlatforms() {
+        ParkourCourses.Point start = new ParkourCourses.Point(12.5, 102, 8.5, 0, 101.5);
+        ParkourCourses.Point rest = new ParkourCourses.Point(7.5, 115, 31.5, 90, 112);
+        ParkourCourses.Point top = new ParkourCourses.Point(1.5, 159, 19.5, 180, 156);
+        ParkourCourse course = ParkourCourse.of(
+                new ParkourCourses.Course("drzewo", "Na szczyt drzewa", 4, "hub", start, List.of(rest), top));
+
+        assertTrue(course.isReady());
+        assertTrue(course.isStart(new BlockPos(13, 101, 9)));
+        assertEquals(1, course.checkpointAt(new BlockPos(6, 114, 31)).orElseThrow());
+        assertEquals(new BlockPos(1, 158, 19), course.finish());
+
+        ParkourRun run = new ParkourRun(course);
+        assertFalse(run.fellAt(102));
+        // One step down onto the meadow.
+        assertTrue(run.fellAt(101));
     }
 }

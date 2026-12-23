@@ -71,7 +71,7 @@ class CourseGeneratorTest {
                 int toX = i + 1 < points.size()
                         ? blockX(points.get(i + 1)) - 1
                         : blueprint.finish().x() + 2;
-                int fallY = points.get(i).fallY();
+                double fallY = points.get(i).fallY();
                 for (CourseGenerator.Piece piece : blueprint.pieces()) {
                     int x = piece.pos().x();
                     if (x >= fromX && x < toX) {

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.OptionalInt;
 import java.util.regex.Pattern;
+import pl.mchosting.server.api.ParkourCourses;
 
 /**
  * One parkour course. Players start on {@code start}, must touch every checkpoint in order and
@@ -48,6 +49,24 @@ record ParkourCourse(
             throw new IllegalArgumentException("difficulty must be 1-10: " + difficulty);
         }
         checkpoints = List.copyOf(checkpoints);
+    }
+
+    /** A course that another plugin built into its own world. */
+    static ParkourCourse of(ParkourCourses.Course course) {
+        ParkourCourses.Point finish = course.finish();
+        return new ParkourCourse(
+                course.id(),
+                course.name(),
+                course.difficulty(),
+                course.world(),
+                point(course.start()),
+                course.checkpoints().stream().map(ParkourCourse::point).toList(),
+                standingBlock(finish.x(), finish.y(), finish.z()),
+                true);
+    }
+
+    private static Checkpoint point(ParkourCourses.Point point) {
+        return new Checkpoint(new SpawnPoint(point.x(), point.y(), point.z(), point.yaw(), 0), point.fallY());
     }
 
     static ParkourCourse create(String id, String name, int difficulty, String world) {
