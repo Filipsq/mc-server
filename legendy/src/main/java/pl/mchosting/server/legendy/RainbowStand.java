@@ -338,8 +338,10 @@ final class RainbowStand {
             }
             return;
         }
-        // Half turned to its new owner: from the very front a long body hides behind its head.
-        float sway = (float) (.5 + .25 * Math.sin((s.t - s.line.reveal()) * .06));
+        // Half turned to its new owner: from the very front a long body hides behind its head. A broad one shows its
+        // face.
+        boolean broad = s.walk != null && s.walk.rig.bones().wide >= s.walk.rig.bones().ahead;
+        float sway = (float) ((broad ? .12 : .5) + .25 * Math.sin((s.t - s.line.reveal()) * .06));
         Matrix4f base = new Matrix4f().rotateY(s.turn + sway);
         if (s.walk != null) {
             // The model hangs a block over the ground, a flyer a little higher (CompanionOrbit).
