@@ -226,6 +226,19 @@ final class PackModelsTest {
         assertEquals(Set.of(), missing, "item models missing in the resource pack");
     }
 
+    /** The hotbar of a player in armour is one model with a picture for everything that can lie there. */
+    @Test
+    void everyCompanionHasItsPictureOnTheBeltOfAnArmouredPlayer() throws IOException {
+        String belt = Files.readString(ITEMS.resolve("legendy/pasek.json"));
+        try (Stream<Path> files = Files.list(ITEMS.resolve("legendy"))) {
+            List<String> absent = files.map(p -> p.getFileName().toString().replace(".json", ""))
+                    .filter(name -> name.matches("h\\d+(_s\\d)?") && !belt.contains('"' + name + '"'))
+                    .sorted()
+                    .toList();
+            assertEquals(List.of(), absent, "build legendy_armor.py again");
+        }
+    }
+
     /**
      * The game draws a purple and black block instead of a model it cannot read: one with a box that is too far out or
      * inside out, or with a picture that is not in the pack under exactly this name. A name like {@code fx/../bron} is
