@@ -73,15 +73,13 @@ final class MenuArt {
     static final char RAINBOW_PIP = '\uE0F4';
     static final int CLOVER_WIDTH = 52, RAINBOW_WIDTH = 70, RAINBOW_PIP_WIDTH = 4;
     // Alchemist (legendy_gui_alchemist.py: PIECES). In the shop: the coin after a price and the plate under a number,
-    // for
-    // the potions and, one character further, for the talismans; what stands in place of a price.
+    // each for the potions and, one character further, for the talismans; what stands in place of a price.
     static final char SHOP_COIN = '\uE1E8', EGGS_COIN = '\uE1EA', SHOP_BADGE = '\uE1EB';
     static final char POTION_SOLD = '\uE1ED', TALISMAN_MAX = '\uE1EE', EGGS_SOLD = '\uE1EF';
     static final int SHOP_COIN_WIDTH = 7, EGGS_COIN_WIDTH = 9, SHOP_BADGE_WIDTH = 13;
     static final int PRICE_WIDTH = 36, EGGS_SOLD_WIDTH = 32;
     // On a card: a price that is paid and the next one; every button when it can be paid and, one character further,
-    // when
-    // it waits for the second click; what covers the buttons when nothing is left to buy; the plate under a number.
+    // waiting for the second click; what covers the buttons when nothing is left to buy; the plate under a number.
     static final char STEP_DONE = '\uE1F0', STEP_NEXT = '\uE1F1';
     static final char BUY_COIN = '\uE1F2', BUY_GEM = '\uE1F4', BUY_WIDE = '\uE1F6';
     static final char CARD_MAX = '\uE1F8', CARD_SOLD = '\uE1F9', CARD_BADGE = '\uE1FA';
