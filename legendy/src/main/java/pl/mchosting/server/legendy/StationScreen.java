@@ -177,7 +177,15 @@ final class StationScreen extends MenuScreen {
     }
 
     private void trade() {
-        step(9, "1. Zaproś partnera do duetu", "Wpisz: /legendy zapros NICK");
+        area(
+                rect(9, 17),
+                item(Material.NAME_TAG)
+                        .name(GOLD + "1. Zaproś partnera do duetu")
+                        .line("Znajomego albo gracza z serwera.")
+                        .action("LPM", "otwórz okno Duet")
+                        .hidden(player)
+                        .build(),
+                () -> menus.duo(member));
         step(18, "2. Każdy wybiera kopię do oddania", "Shift+PPM na pomocniku w kolekcji.");
         step(27, "3. Sprawdźcie oferty i potwierdźcie", "Wymiana działa, gdy oboje klikniecie.");
         area(

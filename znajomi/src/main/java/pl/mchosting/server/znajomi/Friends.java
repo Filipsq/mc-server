@@ -65,6 +65,21 @@ final class Friends implements FriendService {
     }
 
     @Override
+    public String name(UUID playerId) {
+        Player player = server.getPlayer(playerId);
+        return player != null ? player.getName() : book.nameOf(playerId);
+    }
+
+    @Override
+    public void request(UUID from, UUID to) {
+        Player sender = server.getPlayer(from);
+        Player target = server.getPlayer(to);
+        if (sender != null && target != null) {
+            invite(sender, target);
+        }
+    }
+
+    @Override
     public void openMenu(UUID playerId) {
         Player player = server.getPlayer(playerId);
         if (player != null) {
@@ -126,8 +141,8 @@ final class Friends implements FriendService {
                 .toList();
     }
 
-    /** "Lobby", "W kolejce: Spleef", or "Offline (5 min temu)". */
-    String describe(UUID friendId) {
+    @Override
+    public String describe(UUID friendId) {
         if (server.getPlayer(friendId) != null) {
             return whereabouts(friendId).map(found -> found.activity().label()).orElse("Online");
         }

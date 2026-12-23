@@ -41,6 +41,7 @@ BESTIARY, RECORDS, DAILY, GALLERY, TRADE, FORGE = 17, 18, 19, 20, 21, 22   # leg
 ARMOR = 23                        # legendy_gui_armor.py
 HATCH_TRAVEL, HATCH_RESULT = 30, 31   # compass: where to go in the hatchery; result of a hatch
 # 32: the rainbow egg (legendy_gui_rainbow.py); 33..42: the alchemist and his wares (legendy_gui_alchemist.py)
+# 43..46: playing in two (legendy_gui_duo.py)
 
 # Live digit lines: y of the top of the 7 px digits, in GUI pixels from the window top (MenuArt.LINES).
 LINES = [9, 23, 41, 59, 77, 95, 113, 45, 63, 81, 99, 16, 6]
@@ -2035,9 +2036,10 @@ def register():
     """The windows that have a file of their own."""
     import legendy_gui_alchemist
     import legendy_gui_armor
+    import legendy_gui_duo
     import legendy_gui_rainbow
     import legendy_gui_stations
-    for area in (legendy_gui_stations, legendy_gui_armor, legendy_gui_rainbow, legendy_gui_alchemist):
+    for area in (legendy_gui_stations, legendy_gui_armor, legendy_gui_rainbow, legendy_gui_alchemist, legendy_gui_duo):
         area.register(sys.modules[__name__])
 
 

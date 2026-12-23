@@ -6,7 +6,7 @@ Wybierz fioletowy portal w hubie, kafelek Legend w kompasie albo wpisz `/legendy
 
 - Zaczynasz z Kamiennym Strażnikiem i 150 kryształami. Pierwsze jajko kosztuje 50 kryształów. Kolejne kosztują o 3 więcej. Nowy bohater trafia do drużyny, jeśli jest w niej miejsce. Duplikaty zbierasz do wymiany lub łączenia.
 - W Koloseum PPM na slocie 7 otwiera menu Legend, a na slocie 9 kompas. W menu Pomocników lewy przycisk na własnym pomocniku zawsze otwiera jego kartę (synergie, ulepszenie), a prawy zdejmuje go z drużyny albo do niej dodaje. W drużynie musi być od 1 do 3 postaci.
-- Aby zagrać w duecie, wpisz w lobby Legend `/legendy zapros NICK`. Znajomy w hubie ma 60 sekund na kliknięcie „Dołącz” lub wpisanie `/legendy dolacz`. Znajomy w hubie wybiera dołączenie do Ciebie na liście znajomych. Oboje musicie mieć odblokowaną wybraną krainę. Wyjście jednego gracza kończy wspólną wyprawę. Nagrody za ukończone fale zostają.
+- Aby zagrać w duecie, otwórz w Koloseum okno Duet (menu Legend → Duet albo `/legendy duet`, zobacz [Duety](#duety)) i kliknij „Zaproś” przy znajomym lub graczu z serwera. Oboje musicie mieć odblokowaną wybraną krainę. Wyjście jednego gracza kończy wspólną wyprawę. Nagrody za ukończone fale zostają.
 - Otwórz Mapę lochów (menu Legend, slot 7), wybierz loch i kliknij „Wejdź”. W walce trzymaj broń w pierwszym slocie, a zmieniasz ją na placu w oknie Broń. LPM wykonuje atak (Shift + LPM: ciężki cios), PPM aktywuje moc broni, a Shift + PPM drugą moc. Q albo dwa szybkie wciśnięcia A, S lub D to unik, F aktywuje ultimate przy 100% energii. Rangi broni zdobywasz po 12, 24 i 36 trafieniach.
 - Wybierz pomocnika na slocie 2–4 i użyj PPM, aby aktywować jego zdolność. Każdy pomocnik ma osobny czas odnowienia. Po aktywacji gra przywraca broń do ręki. Zdolności lecą po kolei: wywołana w trakcie innej czeka na swoją kolej (cień i liczba na slocie pokazują ile), a jej efekt przychodzi razem z atakiem. Czas czekania wlicza się do odnowienia. Przerwanie ataku bossa (Władca Gromu i Golemy krain) działa od razu, poza kolejką.
 - Pomocnicy trzymają się boków gracza, a najwięksi stoją dalej, więc środek ekranu jest dla przeciwnika. Gdy gracz podejdzie do pomocnika bardzo blisko albo w walce pomocnik zasłoni mu przeciwnika, robi się na chwilę półprzezroczysty.
@@ -18,6 +18,23 @@ Wybierz fioletowy portal w hubie, kafelek Legend w kompasie albo wpisz `/legendy
 - Gdy boss zapowiada cios, pomocnicy cofają się za gracza, a ci na zaznaczonej podłodze robią się półprzezroczyści. Atak z podbiegnięciem czeka prawie do końca ciosu, chyba że daje osłonę, mróz albo inną ochronę.
 - Uskocz w bok przed toporem Króla, omiń linie lancy Avara i wyjdź poza krąg Skelda. Poniżej połowy zdrowia Skeld tworzy też drugi pierścień. Bossowie atakują szybciej poniżej połowy zdrowia. Pomocnicy wciąż atakują automatycznie, lecz zadają bossom mniej obrażeń.
 - Dungeon składa się z 10 poziomów. Na poziomach 3, 6 i 9 walczysz z minibossami. Za każdego odzyskujesz do 8 punktów zdrowia drużyny i otrzymujesz 4 PD oraz dwukrotną stawkę kryształów. Na poziomie 10 pojawia się główny boss. Każde pierwsze przejście otwiera kolejny dungeon i przypisane do niego dwa jajka, aż do poziomu 50. Zaczynasz z dostępem do jajek 1 i 2.
+
+## Duety
+
+Okno Duet (`DuoScreen`, malowane w `resourcepack/legendy_gui_duo.py`) ma zakładki:
+
+- **Znajomi**: lista z systemu znajomych (plugin Znajomi), najpierw ci, którzy mogą przyjść od razu, na końcu niedostępni.
+- **Gracze**: wszyscy na serwerze. Zielony plus wysyła prośbę o dodanie do znajomych.
+- **Zaproszenia**: kto zaprasza Ciebie (Dołącz albo ✕) i kogo zapraszasz Ty (klik cofa zaproszenie).
+- **Pomoc**: jak działa duet, w czterech krokach.
+
+Przycisk przy graczu mówi, co można zrobić: Zaproś, Wysłane, Dołącz, Na wyprawie, Ma duet, Nie przyjmuje, Offline. Lupa na dole zaprasza po nicku. Gdy duet powstanie, zamiast list widać okno pary: mapa lochów, wymiana pomocników, dodanie partnera do znajomych i „Zakończ duet” (wychodzący wraca do swojego Koloseum, partner zostaje).
+
+Zasady zaproszeń (`DuoInvites`): zaproszenie czeka 2 minuty, naraz może czekać 5, tego samego gracza można zaprosić ponownie po 30 sekundach, a po odmowie po 2 minutach. Zaproszenie przychodzi na czat w każdym trybie. Kto jest w hubie albo w swoim Koloseum, dołącza od razu. Kto gra w innym trybie, musi potwierdzić, że z niego wychodzi. Gdy zapraszający wejdzie do lochu, jego zaproszenia przestają działać.
+
+Ustawienia (`DuoPrivacy`, zapisane u gracza): zaproszenia od znajomych, zaproszenia od innych graczy, znajomi wchodzą bez pytania (przycisk „Dołącz” w menu znajomych). Na początku wszystko jest włączone.
+
+Komendy: `/legendy duet`, `/legendy zapros NICK`, `/legendy dolacz [NICK]`, `/legendy odrzuc [NICK]`, `/legendy zaproszenia wszyscy|znajomi|nikt`.
 
 ## Zbroje
 

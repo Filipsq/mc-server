@@ -170,7 +170,7 @@ final class MapScreen extends MenuScreen {
         boolean ok = DungeonMap.startable(selected, member.roster.unlocked, partner);
         item.name((ok ? SUCCESS : WARNING) + (nightmare ? "Rozpocznij Koszmar" : "Wejdź") + TEXT + " • "
                         + Atlas.dungeon(selected))
-                .line(partner >= 0 ? "Wchodzi cały duet." : "Wchodzisz sam. Duet: /legendy zapros NICK");
+                .line(partner >= 0 ? "Wchodzi cały duet." : "Wchodzisz sam. Kogoś zaprosisz w menu: Duet.");
         if (!ok) item.line(WARNING + "Partner musi najpierw ukończyć loch " + selected + ".");
         if (nightmare) item.line(ERROR + "Wrogowie: 2× zdrowia • pełny loch");
         return item.action("LPM", nightmare ? "rozpocznij Koszmar" : "rozpocznij loch")

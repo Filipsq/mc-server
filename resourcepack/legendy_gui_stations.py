@@ -190,7 +190,7 @@ def window_gallery():
     return image
 
 
-TRADE_STEPS = [("Zaproś partnera do duetu", "/legendy zapros NICK"),
+TRADE_STEPS = [("Zaproś partnera do duetu", "kliknij tutaj i wybierz gracza"),
                ("Każdy wybiera kopię do oddania", "Shift+PPM na pomocniku w kolekcji"),
                ("Sprawdźcie oferty i potwierdźcie", "wymiana działa, gdy oboje klikniecie")]
 
