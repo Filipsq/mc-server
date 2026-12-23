@@ -4,6 +4,7 @@ import random
 from math import cos, sin, radians
 from pathlib import Path
 from PIL import Image
+import legendy_companion_ghosts
 from .skeleton import Skeleton, verify
 from . import animals, people, spirits, wild
 
@@ -180,6 +181,7 @@ def generate():
                     "# hero stage walk|hop|glide|fly, then for every part: leg|arm|wing|fin|tail|head, x y z of its\n"
                     "# joint (blocks from the display's origin at transformation scale 1, model axes) and its side\n"
                     + "".join(gaits),encoding="utf8")
+    legendy_companion_ghosts.build()
     return records
 
 

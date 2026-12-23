@@ -1,14 +1,20 @@
 package pl.mchosting.server.legendy;
 
+import pl.mchosting.server.legendy.act.Size;
+
 /**
- * Where a companion moves around its owner (Fiq 2026-12-21): in the lobby walkers follow in a row behind the player,
- * in a fight they stroll round the player on a slowly turning ring and step out of the middle of the view; flyers
- * keep beside the player's shoulders, drift left and right while the player walks and hover in place, bobbing, while
- * the player stands. Pure, no Bukkit: positions are offsets from the owner's feet, frames are the game's 5-tick frames.
+ * Where a companion stands around its owner. In the lobby walkers follow in a row behind the player (Fiq 2026-12-21);
+ * in a fight everybody keeps to the sides and leaves the middle to the enemy (Fiq 2026-12-23: "zeby trzymali sie
+ * boków"). Flyers keep beside the player's shoulders, drift left and right while the player walks and hover in place,
+ * bobbing, while the player stands. The bigger a companion is, the further away it keeps. Pure, no Bukkit: positions
+ * are offsets from the owner's feet, frames are the game's 5-tick frames.
  */
 final class CompanionOrbit {
-    /** In a fight: ring radius of walkers, and how far a walker in front of the player steps aside. */
-    static final double WALK = 3.6, CLEAR = 6.2;
+    /**
+     * In a fight: how far beside its owner an ordinary walker stands, how far round from straight ahead the first of a
+     * side has its place and by how much the next one of that side stands further back.
+     */
+    static final double BESIDE = 3.1, SIDE = Math.toRadians(100), NEXT = Math.toRadians(45);
 
     /** In the lobby: how far behind the owner the row of walkers follows, and the gap between two of them. */
     static final double FOLLOW = 3.2, ROW = 2.7;
@@ -18,13 +24,10 @@ final class CompanionOrbit {
      * dryfował, a jak stoję w miejscu, to latał w miejscu"): the first a little to the right and behind, the second
      * to the left, further ones a step out. Height over the feet, sideways distance and how far behind.
      */
-    static final double HOVER = 2.2, SHOULDER = 1.7, BEHIND = 1.1;
+    static final double HOVER = 2.2, SHOULDER = 2.3, BEHIND = 1.6;
 
     /** How far a flyer drifts left and right while its owner walks, and how much it bobs up and down. */
     static final double DRIFT = .9, BOB = .15;
-
-    /** Half the angle of the cone in front of the player that walkers keep clear of (radians). */
-    static final double VIEW = Math.toRadians(32);
 
     /**
      * In its attack: the gap a companion leaves between itself and the line from its owner to the enemy, over how many
@@ -32,8 +35,8 @@ final class CompanionOrbit {
      */
     private static final double GAP = .35, STEP = 2, OVERHEAD = 2.4;
 
-    /** One full turn of the walkers' ring in frames (about 40 s). */
-    static final int WALK_TURN = 160;
+    /** Half of the width and of the length of an ordinary companion; what is more needs room of its own, up to a point. */
+    private static final double HALF = 1.1, NOSE = .7, WIDEST = 1.6, LONGEST = 2.5;
 
     /**
      * Companions that fly: the model generator (resourcepack/v2/build.py, {@code flying}) lifts their models into a
@@ -54,21 +57,30 @@ final class CompanionOrbit {
         static final Room USUAL = new Room(0, 0, 0);
     }
 
-    /** The place companion {@code index} of a team needs: only the ultimate ones ({@link Bones}) are that big. */
+    /** How much wider a companion is than an ordinary one, to each side, and how much longer in front. */
+    private static double[] extra(int hero, int stars) {
+        Size size = Size.of(hero, stars);
+        double wide = Math.clamp(size.width() / 2 - HALF, 0, WIDEST),
+                ahead = Math.clamp(size.length() / 2 - NOSE, 0, LONGEST);
+        CompanionGait.Rig rig = CompanionGait.of(hero, stars);
+        // Those with a skeleton of their own are not as wide in their models as they get when they move.
+        if (rig == null || rig.bones() == null) return new double[] {wide, ahead};
+        return new double[] {Math.max(wide, rig.bones().wide), Math.max(ahead, rig.bones().ahead)};
+    }
+
+    /** The place companion {@code index} of a team needs. */
     static Room room(java.util.List<Integer> team, int[] stars, int index) {
-        double[] wide = new double[team.size()];
-        double ahead = 0, all = 0, before = 0;
-        for (int i = 0; i < wide.length; i++) {
-            CompanionGait.Rig rig = CompanionGait.of(team.get(i), stars[team.get(i)]);
-            if (rig == null || rig.bones() == null) continue;
-            wide[i] = rig.bones().wide;
-            if (i == index) ahead = rig.bones().ahead;
+        double all = 0, before = 0;
+        double[] own = {0, 0};
+        for (int i = 0; i < team.size(); i++) {
+            double[] extra = extra(team.get(i), stars[team.get(i)]);
+            if (i == index) own = extra;
             // The flyers are not in the row.
             if (flies(team.get(i))) continue;
-            all += 2 * wide[i];
-            before += i < index ? 2 * wide[i] : i == index ? wide[i] : 0;
+            all += 2 * extra[0];
+            before += i < index ? 2 * extra[0] : i == index ? extra[0] : 0;
         }
-        return new Room(wide[index], ahead, before - all / 2);
+        return new Room(own[0], own[1], before - all / 2);
     }
 
     /**
@@ -99,26 +111,13 @@ final class CompanionOrbit {
         return new double[] {-headZ * lateral - headX * back, headX * lateral - headZ * back};
     }
 
-    static double[] offset(
-            int index, int total, boolean flying, long frame, double forwardX, double forwardZ, double motion) {
-        return offset(index, total, flying, frame, forwardX, forwardZ, motion, Room.USUAL);
-    }
-
     /**
-     * Offset {x, y, z} from the owner's feet for companion {@code index} of {@code total}. {@code forwardX, forwardZ}
+     * Offset {x, y, z} from the owner's feet for companion {@code index}. {@code forwardX, forwardZ}
      * is the owner's flat looking direction (unit), {@code motion} is how much the owner walks (0 standing, 1 walking or
      * faster). Walkers are here only in a fight; in the lobby they have their {@link #row}.
      */
     static double[] offset(
-            int index,
-            int total,
-            boolean flying,
-            long frame,
-            double forwardX,
-            double forwardZ,
-            double motion,
-            Room room) {
-        double share = 2 * Math.PI * index / Math.max(1, total);
+            int index, boolean flying, long frame, double forwardX, double forwardZ, double motion, Room room) {
         if (flying) {
             double move = Math.clamp(motion, 0, 1);
             int side = index % 2 == 0 ? 1 : -1, rank = index / 2;
@@ -129,21 +128,16 @@ final class CompanionOrbit {
             // The owner's right hand (Minecraft: x east, z south) is (-forwardZ, forwardX).
             return new double[] {-forwardZ * lateral - forwardX * back, y, forwardX * lateral - forwardZ * back};
         }
-        // In a fight they stroll round the owner on a slowly turning ring and keep the middle of the view clear.
-        double a = share + 2 * Math.PI * frame / WALK_TURN + Math.sin(frame * .05 + index) * .35;
-        double r = WALK * .8 + Math.sin(frame * .09 + index * 2.1) * .7 + room.wide;
-        double x = Math.cos(a), z = Math.sin(a);
-        // In the middle of the view: step out to the side of the cone and further away, still in sight.
-        double ahead = x * forwardX + z * forwardZ;
-        if (ahead > Math.cos(VIEW)) {
-            double cross = forwardX * z - forwardZ * x;
-            double side = cross >= 0 ? 1 : -1;
-            double c = Math.cos(VIEW), s = Math.sin(VIEW) * side;
-            x = forwardX * c - forwardZ * s;
-            z = forwardZ * c + forwardX * s;
-            r = Math.max(r, CLEAR + room.wide);
-        }
-        return new double[] {x * r, 0, z * r};
+        // One to the right, one to the left, the next one behind the first; they shift their weight now and then.
+        int side = index % 2 == 0 ? 1 : -1, rank = index / 2;
+        double angle = side * (SIDE + rank * NEXT + Math.sin(frame * .05 + index) * Math.toRadians(5));
+        double far = BESIDE
+                + room.wide
+                + Math.max(0, room.ahead - room.wide) * .5
+                + rank * .8
+                + Math.sin(frame * .09 + index * 2.1) * .2;
+        double cos = Math.cos(angle) * far, sin = Math.sin(angle) * far;
+        return new double[] {forwardX * cos - forwardZ * sin, 0, forwardZ * cos + forwardX * sin};
     }
 
     private CompanionOrbit() {}

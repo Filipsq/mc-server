@@ -14,6 +14,14 @@ final class CompanionFollow {
     private int turn, movingFrames;
     private boolean ready, following;
 
+    /** Which way the places in a fight face, and whether they are just being turned. */
+    private float stance;
+
+    private boolean turning;
+
+    /** How far the player looks round in a fight before the places turn along, how exactly then, and how fast. */
+    private static final float GLANCE = 45, SETTLED = 8, SWING = 20;
+
     /** The row in the lobby: its middle, the way it goes (unit) and whether its left and right have changed places. */
     private double tailX, tailZ, headX, headZ;
 
@@ -33,7 +41,8 @@ final class CompanionFollow {
             ready = true;
             x = px;
             z = pz;
-            yaw = camera;
+            yaw = stance = camera;
+            turning = false;
             turn = movingFrames = 0;
             motion = 0;
             following = false;
@@ -48,6 +57,7 @@ final class CompanionFollow {
             return;
         }
         drag(px, pz);
+        face(camera);
 
         // Two different thresholds prevent tiny reversals from repeatedly starting and stopping the row.
         if (gap > .72) following = true;
@@ -71,6 +81,22 @@ final class CompanionFollow {
         } else {
             yaw = Facing.turn(yaw, camera, Math.min(following ? 14 : 8, Math.abs(delta) * .24f));
         }
+    }
+
+    /** In a fight nobody runs round the player for every look aside, only when they turn to something else. */
+    private void face(float camera) {
+        float off = Math.abs(Facing.delta(stance, camera));
+        if (off > GLANCE) turning = true;
+        else if (off < SETTLED) turning = false;
+        if (turning) stance = Facing.turn(stance, camera, SWING);
+    }
+
+    double stanceX() {
+        return -Math.sin(Math.toRadians(stance));
+    }
+
+    double stanceZ() {
+        return Math.cos(Math.toRadians(stance));
     }
 
     private void drag(double px, double pz) {

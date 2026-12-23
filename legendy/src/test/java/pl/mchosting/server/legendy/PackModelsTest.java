@@ -267,6 +267,28 @@ final class PackModelsTest {
         }
     }
 
+    @Test
+    void everyPartOfACompanionHasItsSeeThroughTwin() throws IOException {
+        Path models = PACK.resolve("models/item/legendy/split");
+        try (Stream<Path> files = Files.list(models)) {
+            List<String> absent = files.map(p -> p.getFileName().toString())
+                    .filter(name -> name.startsWith("h") && name.endsWith(".json"))
+                    .filter(name -> {
+                        try {
+                            return !Files.exists(models.resolve("duch").resolve(name))
+                                    || !Files.readString(ITEMS.resolve("legendy/split")
+                                                    .resolve(name))
+                                            .contains("legendy/split/duch/" + name.replace(".json", "\""));
+                        } catch (IOException e) {
+                            throw new java.io.UncheckedIOException(e);
+                        }
+                    })
+                    .sorted()
+                    .toList();
+            assertEquals(List.of(), absent, "run resourcepack/legendy_companion_ghosts.py");
+        }
+    }
+
     /** Why the game throws away the whole model because of this box, or null. The rules are those of its own reader. */
     private static String refused(JsonObject box) {
         JsonArray from = box.getAsJsonArray("from"), to = box.getAsJsonArray("to");
