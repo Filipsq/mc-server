@@ -370,6 +370,9 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                         .generator(new Islands())
                         .createWorld());
                 world.setDifficulty(Difficulty.NORMAL);
+                // Only what the game itself puts here lives here (see spawn below). The search for places for wild
+                // animals and monsters took most of every tick, for nothing.
+                world.setGameRule(GameRules.SPAWN_MOBS, false);
                 Weather.calm(world);
                 world.setTime(18000);
             } catch (RuntimeException error) {
