@@ -8,6 +8,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.stream.IntStream;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.entity.Display;
@@ -65,6 +67,10 @@ final class Hatchery {
 
     private final Map<UUID, Gaze> gazes = new HashMap<>();
     private final Map<UUID, HatchAnimation> shows = new HashMap<>();
+    /** The players who open eggs on the stage in front of their eyes, and what comes after it. */
+    private final Map<Member, HatchStage> stages = new LinkedHashMap<>();
+
+    private final Map<Member, Consumer<Boolean>> next = new HashMap<>();
     private final Map<UUID, Runnable> after = new HashMap<>();
 
     private static Plugin plugin() {
@@ -128,7 +134,69 @@ final class Hatchery {
 
     /** True while this player's hatch animation runs or the rainbow egg opens for them. */
     boolean busy(Member m) {
-        return shows.containsKey(m.player.getUniqueId()) || rainbow.busy(m);
+        return shows.containsKey(m.player.getUniqueId()) || rainbow.busy(m) || staged(m);
+    }
+
+    /** True while the player looks at the hatching stage: they are not really in the lobby then. */
+    boolean staged(Member m) {
+        return stages.containsKey(m);
+    }
+
+    /** The stage a player looks at, or null. */
+    HatchStage stage(Member m) {
+        return stages.get(m);
+    }
+
+    /**
+     * Whether eggs open for the player on the stage in front of their eyes; it is all pictures of the resource pack, so
+     * without the pack they open in the lobby.
+     */
+    static boolean seesStage(Member m) {
+        return m.player.hasResourcePack();
+    }
+
+    /**
+     * Opens eggs on the stage in front of the player's eyes. {@code done} runs once when it is over: with true when the
+     * player still stands there without another window, with false when something cut it short.
+     */
+    void stage(Expedition room, Member m, StageScript script, Consumer<Boolean> done) {
+        leave(m);
+        Location eyes = m.player.getEyeLocation();
+        List<Location> eggs = IntStream.range(0, HatcheryInfo.EGGS)
+                .mapToObj(egg -> Plaza.eggAt(room, egg))
+                .filter(egg -> egg.distanceSquared(eyes) < 14 * 14)
+                .toList();
+        next.put(m, done);
+        stages.put(m, new HatchStage(m, script, rainbow.middle(room), eggs));
+    }
+
+    /** Takes the player off the stage at once, for example before they leave for another place. */
+    void leave(Member m) {
+        HatchStage stage = stages.remove(m);
+        if (stage == null) return;
+        stage.remove();
+        Consumer<Boolean> done = next.remove(m);
+        if (done != null) done.accept(false);
+    }
+
+    /** Every tick: what moves smoothly. */
+    void animate(Expedition room) {
+        rainbow.animate(room);
+        for (Member m : List.copyOf(stages.keySet())) {
+            HatchStage stage = stages.get(m);
+            if (stage == null) continue;
+            if (!room.party.contains(m) || !m.player.isOnline()) leave(m);
+            else if (!stage.tick()) {
+                stages.remove(m);
+                stage.remove();
+                next.remove(m).accept(m.player.getOpenInventory().getType() == InventoryType.CRAFTING);
+            }
+        }
+    }
+
+    /** A fight begins: nobody stays on the stage. */
+    void close() {
+        for (Member m : List.copyOf(stages.keySet())) leave(m);
     }
 
     /** Starts the hatch animation of {@code m}; {@code done} runs when it ended on its own (the result window). */
@@ -164,16 +232,17 @@ final class Hatchery {
             return true;
         });
         for (Member m : room.party) watch(room, m, gazes.computeIfAbsent(m.player.getUniqueId(), id -> new Gaze()));
-        rainbow.step(room);
+        rainbow.step(room, this::staged);
     }
 
     private void watch(Expedition room, Member m, Gaze gaze) {
         unlocked(room, m, gaze);
         int looked = busy(m) ? -1 : aimed(room, m);
         if (looked >= 0 && looked != gaze.looked) HatcherySfx.highlight(m);
-        gaze.looked = looked;
+        // After the stage they look at the same egg as before; that is no news.
+        if (!staged(m)) gaze.looked = looked;
         if (gaze.held >= 0 && room.frame >= gaze.heldUntil) gaze.held = -1;
-        int target = looked >= 0 ? looked : gaze.held;
+        int target = staged(m) ? -1 : looked >= 0 ? looked : gaze.held;
         if (target != gaze.egg || (gaze.outline != null && !gaze.outline.isValid())) {
             hide(gaze);
             gaze.egg = target;
@@ -229,7 +298,8 @@ final class Hatchery {
         Location at = m.player.getLocation();
         for (var entry : gaze.fresh.entrySet()) {
             Location egg = Plaza.eggAt(room, entry.getKey());
-            boolean near = egg.getWorld() == at.getWorld()
+            boolean near = !staged(m)
+                    && egg.getWorld() == at.getWorld()
                     && egg.distanceSquared(at) < FRESH_VIEW * FRESH_VIEW
                     && egg.isChunkLoaded();
             ItemDisplay mark = entry.getValue();
@@ -304,6 +374,7 @@ final class Hatchery {
      * remember (seen progress, which eggs are new) stays.
      */
     void clear() {
+        close();
         shows.values().forEach(HatchAnimation::remove);
         shows.clear();
         after.clear();

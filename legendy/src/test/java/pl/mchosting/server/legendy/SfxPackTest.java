@@ -84,7 +84,13 @@ final class SfxPackTest {
                 SfxPlan.EGG_TENSION,
                 SfxPlan.EGG_WOBBLE,
                 SfxPlan.EGG_CRACK,
-                SfxPlan.EGG_HIGHLIGHT));
+                SfxPlan.EGG_HIGHLIGHT,
+                SfxPlan.STAGE,
+                SfxPlan.STAGE_ULTIMATE,
+                SfxPlan.STAGE_BURST,
+                SfxPlan.STAGE_BURST_RARE,
+                SfxPlan.STAGE_BURST_ULTIMATE,
+                SfxPlan.STAGE_RESULT));
         for (SfxPlan.Vanilla vanilla : SfxPlan.VANILLA.values())
             keys.addAll(List.of(vanilla.skill(), vanilla.ultimate()));
         return keys;

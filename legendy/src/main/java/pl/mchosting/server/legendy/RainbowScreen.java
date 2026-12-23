@@ -260,6 +260,11 @@ final class RainbowScreen extends MenuScreen {
         open();
     }
 
+    /** Eggs a click opens: one, four with the right button, ten with Shift. */
+    static int eggs(Screen.Click click) {
+        return click.shift() ? 10 : click.right() ? 4 : 1;
+    }
+
     private void openButton(Roster r) {
         boolean unlocked = Shells.unlocked(member), ready = unlocked && r.shells >= UltimateEgg.SHELLS;
         var item = item(ready ? Material.EMERALD : Material.GRAY_DYE)
@@ -268,11 +273,20 @@ final class RainbowScreen extends MenuScreen {
         if (!unlocked) item.line(WARNING + locked(member)).action("LPM", "otwórz mapę lochów");
         else if (!ready)
             item.line(WARNING + UltimateEgg.missing(r.shells)).action("LPM", "zobacz, skąd wziąć skorupki");
-        else item.action("LPM", "otwórz jedno jajko");
-        area(OPEN, item.hidden(player).build(), () -> {
+        else {
+            item.action("LPM", "otwórz jedno jajko");
+            for (int eggs : new int[] {4, 10}) {
+                int cost = eggs * UltimateEgg.SHELLS;
+                String what = "otwórz " + UltimateEgg.eggs(eggs);
+                item.action(
+                        eggs == 4 ? "PPM" : "Shift+LPM",
+                        what + (r.shells >= cost ? MUTED + " (" : WARNING + " (") + cost + " skorupek)");
+            }
+        }
+        area(OPEN, item.hidden(player).build(), click -> {
             if (!unlocked) menus.map(member);
             else if (!ready) menus.trials(member);
-            else if (!menus.openRainbow(member) && menus.idle(member)) open();
+            else if (!menus.openRainbow(member, eggs(click)) && menus.idle(member)) open();
         });
     }
 }

@@ -71,5 +71,41 @@ final class HatcherySfx {
         }
     }
 
+    // ------------------------------------------------------------------ on the stage
+
+    /** The eggs on the stage begin to rock; the sound goes on up to their burst. */
+    static void begin(Member m, boolean ultimate) {
+        play(m, ultimate ? SfxPlan.STAGE_ULTIMATE : SfxPlan.STAGE);
+    }
+
+    /** The eggs on the stage burst; {@code rank} is that of the rarest companion in them, or -1 for crystals. */
+    static void burst(Member m, int rank) {
+        play(m, rank > 6 ? SfxPlan.STAGE_BURST_ULTIMATE : rank >= 4 ? SfxPlan.STAGE_BURST_RARE : SfxPlan.STAGE_BURST);
+    }
+
+    /** The window with what was in the eggs opens. */
+    static void result(Member m) {
+        play(m, SfxPlan.STAGE_RESULT);
+    }
+
+    /** The player skipped to the burst: what led up to it stops. */
+    static void skip(Member m) {
+        if (!m.player.isOnline()) return;
+        m.player.stopSound(SfxPlan.STAGE);
+        m.player.stopSound(SfxPlan.STAGE_ULTIMATE);
+    }
+
+    /** The show was cut short. */
+    static void silence(Member m) {
+        skip(m);
+        if (!m.player.isOnline()) return;
+        for (String burst : new String[] {SfxPlan.STAGE_BURST, SfxPlan.STAGE_BURST_RARE, SfxPlan.STAGE_BURST_ULTIMATE})
+            m.player.stopSound(burst);
+    }
+
+    private static void play(Member m, String key) {
+        if (!silent(m)) Sfx.stage(m.player, key, m.loadout.volume / 100f);
+    }
+
     private HatcherySfx() {}
 }

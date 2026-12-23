@@ -10651,5 +10651,59 @@
         "volume": 1.0
       }
     ]
+  },
+  "legendy.scena.wstep": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/scena_wstep",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.scena.wstep_ultimate": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/scena_wstep_ultimate",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.scena.odslona": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/scena_odslona",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.scena.odslona_rzadka": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/scena_odslona_rzadka",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.scena.odslona_ultimate": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/scena_odslona_ultimate",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.scena.wynik": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/scena_wynik",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
   }
 }

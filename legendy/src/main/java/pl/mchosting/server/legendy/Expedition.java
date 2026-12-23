@@ -426,7 +426,7 @@ final class Expedition {
             walk.live();
             walk.step(model);
         });
-        if (battle == null) plaza.hatchery.rainbow.animate(this);
+        if (battle == null) plaza.hatchery.animate(this);
     }
 
     private final java.util.Map<ItemDisplay, Walk> walks = new java.util.HashMap<>();
@@ -916,6 +916,7 @@ final class Expedition {
      * are summoned. Nothing is won there and a knockout only refills the health.
      */
     void practice(int level) {
+        plaza.hatchery.close();
         clear();
         resetOffers();
         leaveDelve();
@@ -1027,6 +1028,7 @@ final class Expedition {
             party.forEach(m -> m.tell("<red>Każdy gracz musi odblokować tę krainę."));
             return;
         }
+        plaza.hatchery.close();
         clear();
         resetOffers();
         battle = new Battle(zone, party.size(), mode, floor);
@@ -2314,6 +2316,10 @@ final class Expedition {
         if (battle == null) {
             for (Member m : party) {
                 if (m.practice > 0) continue;
+                if (plaza.hatchery.staged(m)) {
+                    m.player.sendActionBar(text(plaza.hatchery.stage(m).hint()));
+                    continue;
+                }
                 if (plaza.hatchery.rainbow.busy(m)) {
                     m.player.sendActionBar(text(plaza.hatchery.rainbow.hint()));
                     continue;
@@ -2467,7 +2473,8 @@ final class Expedition {
                 Location at = moveCompanion(m, model, i, team.get(i), places[i], walkers(m, model));
                 int tier = m.roster.stars[team.get(i)];
                 if (casting.remove(model)) heroPose(model, tier, false);
-                if (tier > 0 && frame % 4 == i) {
+                // Whoever opens eggs looks at the stage, and their companions are out of sight.
+                if (tier > 0 && frame % 4 == i && !plaza.hatchery.staged(m)) {
                     double angle = frame * .32 + i, out = Ultimate.of(team.get(i)) != null ? 1.6 : .8;
                     Location spark =
                             at.clone().add(Math.cos(angle) * out, .4 + Math.sin(angle) * .45, Math.sin(angle) * out);
