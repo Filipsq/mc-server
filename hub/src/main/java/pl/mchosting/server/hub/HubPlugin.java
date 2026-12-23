@@ -2,21 +2,26 @@ package pl.mchosting.server.hub;
 
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.time.Clock;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import pl.mchosting.server.api.ActivitySource;
 import pl.mchosting.server.api.LobbyService;
+import pl.mchosting.server.api.ParkourCourses;
 import pl.mchosting.server.api.ProfileService;
 
 public final class HubPlugin extends JavaPlugin {
 
     private static final long SIDEBAR_REFRESH_TICKS = 20L;
-    private static final long ISLAND_REFRESH_TICKS = 40L;
     private static final long GATE_CHECK_TICKS = 4L;
 
     private RatingStore ratings;
     private SiteSigns siteSigns;
+    private SceneStage stage;
 
     @Override
     public void onEnable() {
@@ -25,21 +30,17 @@ public final class HubPlugin extends JavaPlugin {
             throw new IllegalStateException("MchostingCore did not register ProfileService");
         }
         HubGames games = new HubGames(getServer());
-        // Loaded before config.yml, so the spawn saved in the island world can be read.
-        IslandWorld islands = new IslandWorld(this, games);
-        islands.load();
+        // Loaded before config.yml, so the spawn saved in this world can be read.
+        HubPlan plan = HubPlan.create();
+        HubWorld hub = new HubWorld(this);
+        World world = hub.load(plan);
+        IslandFarewell.clean(getDataPath().resolve("config.yml"), getLogger());
         ConfigRepair.ensureReadable(getDataPath().resolve("config.yml"), getLogger());
         saveDefaultConfig();
 
         HubSettings settings = new HubSettings(this);
-        if (islands.built()) {
-            // A game added since the map was built opens its portal here.
-            IslandBuilder.refreshPortals(this, islands.load());
-        }
-        if (islands.built() && (settings.point(HubPoint.SPAWN).isEmpty() || settings.isHubWorld(islands.load()))) {
-            // The island hub is up: keep its portal in step with the map, and the spawn too if it is lost.
-            IslandBuilder.register(settings, islands.load(), IslandPlan.create());
-        }
+        // The spawn and the gates always follow the map.
+        settings.moveHub(spawn(world), gates(world, plan));
         HubItems items = new HubItems(this);
         HubSidebar sidebar = new HubSidebar(getServer(), profiles);
         PlayerVisibility visibility = new PlayerVisibility(this, items);
@@ -70,17 +71,46 @@ public final class HubPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, gateListener::tick, GATE_CHECK_TICKS, GATE_CHECK_TICKS);
 
         getServer().getScheduler().runTaskTimer(this, sidebar::updateAll, SIDEBAR_REFRESH_TICKS, SIDEBAR_REFRESH_TICKS);
-        getServer().getScheduler().runTaskTimer(this, islands::tick, ISLAND_REFRESH_TICKS, ISLAND_REFRESH_TICKS);
-        siteSigns = new SiteSigns(this, islands);
+        siteSigns = new SiteSigns(world, plan.sites());
         getServer().getScheduler().runTaskTimer(this, siteSigns::tick, SiteSigns.STEP_TICKS, SiteSigns.STEP_TICKS);
+        stage = new SceneStage(this, world, plan.scene(), games);
+        plugins.registerEvents(new HostListener(stage, settings, gateListener, modeMenu), this);
+        getServer().getScheduler().runTaskTimer(this, stage::tick, SceneStage.STEP_TICKS, SceneStage.STEP_TICKS);
+        // After the first tick, when the games and the parkour, which load after the hub, are there.
+        getServer().getScheduler().runTask(this, () -> {
+            stage.open();
+            ParkourCourses courses = getServer().getServicesManager().load(ParkourCourses.class);
+            if (courses != null) {
+                courses.offer(Climb.course(world.getName()));
+            }
+        });
 
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             event.registrar().register(HubCommands.spawn(settings), "Wraca na spawn huba");
             event.registrar().register(HubCommands.play(modeMenu), "Otwiera menu gier");
             event.registrar().register(HubCommands.dailyReward(profiles), "Odbiera codzienną nagrodę");
-            event.registrar().register(HubCommands.admin(settings, islands, this), "Ustawienia huba (dla obsługi)");
+            event.registrar().register(HubCommands.admin(settings, hub, this), "Ustawienia huba (dla obsługi)");
             event.registrar().register(HubCommands.goBack(returns), "Powrót na poprzedni serwer z mchosting.pl");
         });
+    }
+
+    private static Location spawn(World world) {
+        HubPlan.Spot spot = HubPlan.SPAWN;
+        return new Location(world, spot.x(), spot.y(), spot.z(), spot.yaw(), spot.pitch());
+    }
+
+    private static Map<String, GateRegion> gates(World world, HubPlan plan) {
+        return plan.gates().stream()
+                .collect(Collectors.toMap(
+                        HubPlan.Gate::gameId,
+                        gate -> GateRegion.between(
+                                world.getName(),
+                                gate.minX(),
+                                gate.minY(),
+                                gate.minZ(),
+                                gate.maxX(),
+                                gate.maxY(),
+                                gate.maxZ())));
     }
 
     @Override
@@ -88,6 +118,9 @@ public final class HubPlugin extends JavaPlugin {
         BorrowedInventory.giveBackAll(getServer());
         if (siteSigns != null) {
             siteSigns.close();
+        }
+        if (stage != null) {
+            stage.close();
         }
         if (ratings != null) {
             ratings.close();

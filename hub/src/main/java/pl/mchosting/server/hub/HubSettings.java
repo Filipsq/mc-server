@@ -59,6 +59,26 @@ final class HubSettings {
         save();
     }
 
+    /**
+     * Makes {@code spawn} the start of the hub and {@code hubGates} its only gates, as the map has
+     * them. Gates in other worlds stay.
+     */
+    void moveHub(Location spawn, Map<String, GateRegion> hubGates) {
+        String world = spawn.getWorld().getName();
+        for (String gameId : List.copyOf(gates.keySet())) {
+            if (gates.get(gameId).world().equals(world)) {
+                gates.remove(gameId);
+                config().set(GATES + "." + gameId, null);
+            }
+        }
+        hubGates.forEach((gameId, gate) -> {
+            gates.put(gameId, gate);
+            config().set(GATES + "." + gameId, gate.encode());
+        });
+        config().set(POINTS + HubPoint.SPAWN.id(), spawn.clone());
+        save();
+    }
+
     /** Spawn point, or the world spawn until staff set one. */
     Location spawn() {
         return point(HubPoint.SPAWN)
@@ -70,18 +90,16 @@ final class HubSettings {
         return Optional.ofNullable(location).map(Location::clone);
     }
 
-    /** Where a player is sent: the point if set, spawn for {@link HubPoint#SPAWN}. */
+    /** Where a player is sent: the point if set. All gates are seen from the spawn, so it stands in for them. */
     Optional<Location> destination(HubPoint point) {
-        return point == HubPoint.SPAWN ? Optional.of(spawn()) : point(point);
+        return point == HubPoint.SPAWN || point == HubPoint.MINIGRY
+                ? Optional.of(point(point).orElseGet(this::spawn))
+                : point(point);
     }
 
     /** Falling below this height sends the player back to spawn. */
     int voidY() {
         return config().getInt("void-y", 60);
-    }
-
-    boolean waterReturnsToSpawn() {
-        return config().getBoolean("water-returns-to-spawn", false);
     }
 
     /** Stores a point and writes config.yml in the background. */

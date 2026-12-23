@@ -181,6 +181,15 @@ final class MinigameEngine implements MinigameService {
         }
     }
 
+    /** Somebody stands on the start of a course in the hub; nothing happens to those who only pass or fly by. */
+    void walkedOnStart(Player player, ParkourCourse course) {
+        ActiveMatch match = matchOf.get(player.getUniqueId());
+        boolean walking = player.getGameMode() == GameMode.ADVENTURE || player.getGameMode() == GameMode.SURVIVAL;
+        if (walking && !player.isFlying() && match == null && !playingOtherGame(player.getUniqueId())) {
+            parkour.startHere(player, course);
+        }
+    }
+
     ParkourManager parkour() {
         return parkour;
     }

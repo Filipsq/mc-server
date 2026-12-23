@@ -15,7 +15,6 @@ import org.bukkit.World;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.TextDisplay;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -23,7 +22,7 @@ import org.joml.Vector3f;
 /**
  * Everything that moves at the entrance of a game that is still being built: its name that keeps
  * breaking into signs, a hologram that closes the tunnel, warning tapes, the eye of the owl on the
- * crane and loose pixels of the plan. The blocks around it are {@link OwlSite}. Players pass
+ * crane and loose pixels of the plan. The blocks around it are {@link ForestGate}. Players pass
  * through all of it; {@link GateListener} is what keeps them out.
  */
 final class SiteSigns {
@@ -44,26 +43,28 @@ final class SiteSigns {
     private static final int CODE_ROWS = 13;
     private static final int CODE_COLUMNS = 26;
     private static final int PIXELS = 7;
-    private static final float NAME_SCALE = 3.4f;
+    private static final float NAME_SCALE = 4f;
 
-    private final Plugin plugin;
-    private final IslandWorld islands;
+    /** The name on the board of the entrance, just in front of its wood. */
+    private static final double NAME_UP = GateParts.onBoard(ForestGate.BOARD, NAME_SCALE) - 1;
+
+    private static final double NAME_FRONT = 3.68;
+
+    private final World world;
     private final RandomGenerator random = RandomGenerator.getDefault();
     private final List<Entrance> entrances = new ArrayList<>();
     private int step;
 
-    SiteSigns(Plugin plugin, IslandWorld islands) {
-        this.plugin = plugin;
-        this.islands = islands;
-        for (IslandPlan.Site site : IslandPlan.portalsOnly().sites()) {
+    SiteSigns(World world, List<HubPlan.Site> sites) {
+        this.world = world;
+        for (HubPlan.Site site : sites) {
             entrances.add(new Entrance(site));
         }
     }
 
     /** One step of every entrance; call from the main thread every {@link #STEP_TICKS} ticks. */
     void tick() {
-        World world = plugin.getServer().getWorld(IslandWorld.NAME);
-        if (world == null || entrances.isEmpty() || world.getPlayers().isEmpty() || !islands.built()) {
+        if (entrances.isEmpty() || world.getPlayers().isEmpty()) {
             return;
         }
         step++;
@@ -79,12 +80,12 @@ final class SiteSigns {
 
     private final class Entrance {
 
-        private final IslandPlan.Site site;
+        private final HubPlan.Site site;
         private final GlitchText name;
         private final GlitchText warning = new GlitchText("ZAKAZ WSTĘPU", random);
         private final List<Display> all = new ArrayList<>();
         private final List<BlockDisplay> pixels = new ArrayList<>();
-        private final List<OwlSite.Cell> cells = OwlSite.pixels();
+        private final List<ForestGate.Cell> cells = ForestGate.pixels();
         /** The parts of the hanging eye, turning together around the chain. */
         private final List<BlockDisplay> eye = new ArrayList<>();
 
@@ -95,7 +96,7 @@ final class SiteSigns {
         private TextDisplay code;
         private TextDisplay ban;
 
-        Entrance(IslandPlan.Site site) {
+        Entrance(HubPlan.Site site) {
             this.site = site;
             String full = HubDestination.byGameId(site.gameId()).orElseThrow().displayName();
             this.name = new GlitchText(full.toUpperCase(java.util.Locale.forLanguageTag("pl")), random);
@@ -213,7 +214,7 @@ final class SiteSigns {
 
         private void movePixel(World world) {
             BlockDisplay pixel = pixels.get(random.nextInt(pixels.size()));
-            OwlSite.Cell cell = cells.get(random.nextInt(cells.size()));
+            ForestGate.Cell cell = cells.get(random.nextInt(cells.size()));
             pixel.teleport(at(world, cell.u(), cell.h() - 1, -cell.d()));
             float size = .25f + random.nextInt(3) * .2f;
             pixel.setTransformation(boxed(0, .5f, 0, size, size, size));
@@ -236,15 +237,15 @@ final class SiteSigns {
         }
 
         private void spawn(World world) {
-            title = text(at(world, 0, 6.6, 3), NAME_SCALE, 0);
-            cyanGhost = text(at(world, 0, 6.6, 3), NAME_SCALE, 0);
+            title = text(at(world, 0, NAME_UP, NAME_FRONT), NAME_SCALE, 0);
+            cyanGhost = text(at(world, 0, NAME_UP, NAME_FRONT), NAME_SCALE, 0);
             // The farthest of the three carries the dark plate, or it would hide the others.
-            pinkGhost = text(at(world, 0, 6.6, 3), NAME_SCALE, 0x80060a14);
+            pinkGhost = text(at(world, 0, NAME_UP, NAME_FRONT), NAME_SCALE, 0x80060a14);
             for (TextDisplay ghost : List.of(cyanGhost, pinkGhost)) {
                 ghost.setShadowed(false);
                 ghost.setTextOpacity((byte) 150);
             }
-            plate = text(at(world, 0, 5.75, 3), 2f, YELLOW_PLATE);
+            plate = text(at(world, 0, 5.6, 3.1), 2f, YELLOW_PLATE);
             plate.setShadowed(false);
             plate.text(plate(INK));
 
@@ -256,7 +257,7 @@ final class SiteSigns {
             tape(at(world, 0, .75, -.4), 5);
             tape(at(world, 0, 3.6, -.35), -7);
 
-            hangEye(at(world, OwlSite.HOOK.u(), OwlSite.HOOK.h() - 1, -OwlSite.HOOK.d()));
+            hangEye(at(world, ForestGate.HOOK.u(), ForestGate.HOOK.h() - 1, -ForestGate.HOOK.d()));
             for (int i = 0; i < PIXELS; i++) {
                 Material glass = i % 3 == 0 ? Material.MAGENTA_CONCRETE : Material.LIGHT_BLUE_CONCRETE;
                 BlockDisplay pixel = block(at(world, 0, 0, 0), glass);
@@ -278,11 +279,11 @@ final class SiteSigns {
                     flat.getRightRotation()));
         }
 
-        /** The missing eye of the owl, three blocks wide, hanging from {@code hook}. */
+        /** The missing eye of the owl, as big as the one that is in its place, hanging from {@code hook}. */
         private void hangEye(Location hook) {
-            eye.add(boxAt(hook, Material.IRON_BLOCK, 0, -.25f, 0, .5f, .5f, .5f));
-            eye.add(boxAt(hook, Material.YELLOW_CONCRETE, 0, -2f, 0, 3, 3, 2));
-            eye.add(boxAt(hook, Material.BLACK_CONCRETE, 0, -2f, 1.25f, 1, 1, .5f));
+            eye.add(boxAt(hook, Material.OCHRE_FROGLIGHT, 0, -2.5f, 0, 5, 3, 1.4f));
+            eye.add(boxAt(hook, Material.OCHRE_FROGLIGHT, 0, -2.5f, 0, 3, 5, 1.39f));
+            eye.add(boxAt(hook, Material.BLACK_CONCRETE, 0, -2.5f, .8f, 1, 2, .4f));
         }
 
         private BlockDisplay boxAt(

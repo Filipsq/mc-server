@@ -8,7 +8,7 @@ import java.util.Objects;
  * @param spawn where the player appears (standing on the checkpoint block, looking ahead)
  * @param fallY a player below this height after reaching this point goes back to it
  */
-record Checkpoint(SpawnPoint spawn, int fallY) {
+record Checkpoint(SpawnPoint spawn, double fallY) {
 
     Checkpoint {
         Objects.requireNonNull(spawn, "spawn");

@@ -34,6 +34,14 @@ final class HubLobby implements LobbyService {
     }
 
     @Override
+    public void stayInLobby(UUID playerId) {
+        Player player = server.getPlayer(playerId);
+        if (player != null && settings.isHubWorld(player.getWorld())) {
+            refresh(player);
+        }
+    }
+
+    @Override
     public boolean isInLobby(UUID playerId) {
         Player player = server.getPlayer(playerId);
         return player != null && settings.isHubWorld(player.getWorld());

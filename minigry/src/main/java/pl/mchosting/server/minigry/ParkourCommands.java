@@ -11,7 +11,9 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BiFunction;
+import java.util.function.Function;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -46,7 +48,7 @@ final class ParkourCommands {
                     return Command.SINGLE_SUCCESS;
                 })
                 .then(Commands.literal("top").then(readyCourse().executes(context -> {
-                    ParkourCourse course = course(context);
+                    ParkourCourse course = course(context, parkour::course);
                     if (course != null) {
                         parkour.showTop(context.getSource().getSender(), course);
                     }
@@ -54,7 +56,7 @@ final class ParkourCommands {
                 })))
                 .then(readyCourse().executes(context -> {
                     Player player = (Player) context.getSource().getExecutor();
-                    ParkourCourse course = course(context);
+                    ParkourCourse course = course(context, parkour::course);
                     if (course != null && course.isReady()) {
                         engine.startParkour(player, course);
                     } else if (course != null) {
@@ -103,7 +105,7 @@ final class ParkourCommands {
                 .requires(source -> source.getExecutor() instanceof Player)
                 .then(anyCourse().executes(context -> {
                     Player player = (Player) context.getSource().getExecutor();
-                    ParkourCourse course = course(context);
+                    ParkourCourse course = course(context, store::get);
                     if (course == null) {
                         return 0;
                     }
@@ -222,7 +224,7 @@ final class ParkourCommands {
     }
 
     private int remove(CommandContext<CommandSourceStack> context) {
-        ParkourCourse course = course(context);
+        ParkourCourse course = course(context, store::get);
         if (course == null) {
             return 0;
         }
@@ -287,9 +289,10 @@ final class ParkourCommands {
     }
 
     /** The course named in the command, or null after telling the sender it does not exist. */
-    private ParkourCourse course(CommandContext<CommandSourceStack> context) {
+    private ParkourCourse course(
+            CommandContext<CommandSourceStack> context, Function<String, Optional<ParkourCourse>> source) {
         String id = StringArgumentType.getString(context, COURSE);
-        ParkourCourse course = store.get(id).orElse(null);
+        ParkourCourse course = source.apply(id).orElse(null);
         if (course == null) {
             context.getSource()
                     .getSender()

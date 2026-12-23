@@ -14,23 +14,34 @@ import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerToggleFlightEvent;
 import org.bukkit.inventory.EquipmentSlot;
 
 /** Connects parkour runs to the server: moves, falls, the run items, and nobody gets hurt. */
 final class ParkourListener implements Listener {
 
+    private final MinigameEngine engine;
     private final ParkourManager parkour;
 
-    ParkourListener(ParkourManager parkour) {
-        this.parkour = parkour;
+    ParkourListener(MinigameEngine engine) {
+        this.engine = engine;
+        this.parkour = engine.parkour();
     }
 
     @EventHandler(ignoreCancelled = true)
     void onMove(PlayerMoveEvent event) {
-        if (parkour.isRunning(event.getPlayer().getUniqueId())) {
-            parkour.moved(event.getPlayer(), event.getTo());
+        Player player = event.getPlayer();
+        if (parkour.isRunning(player.getUniqueId())) {
+            parkour.moved(player, event.getTo());
+        } else {
+            parkour.startUnder(event.getTo()).ifPresent(course -> engine.walkedOnStart(player, course));
         }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    void onTeleport(PlayerTeleportEvent event) {
+        parkour.teleported(event.getPlayer(), event.getFrom(), event.getTo());
     }
 
     /** No damage on courses; falling into the void means back to the checkpoint. */

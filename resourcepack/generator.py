@@ -2460,7 +2460,7 @@ def main():
     import legendy_gui
     legendy_gui.build(sys.modules[__name__])
     for name in ("legendy_aurelion", "legendy_guardians", "legendy_foes", "legendy_plaza", "legendy_crystal",
-                 "legendy_portal"):
+                 "legendy_portal", "hub_ball"):
         __import__(name).build(sys.modules[__name__])
     forest.build(sys.modules[__name__])
     import smecz_shop

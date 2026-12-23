@@ -31,6 +31,14 @@ final class Lobby {
         }
     }
 
+    /** Gives the hub hotbar back to a player who is in the hub world already, where they stand. */
+    void stay(Player player) {
+        LobbyService lobby = plugin.getServer().getServicesManager().load(LobbyService.class);
+        if (lobby != null && lobby.isInLobby(player.getUniqueId())) {
+            lobby.stayInLobby(player.getUniqueId());
+        }
+    }
+
     /** Empty inventory, no effects, full health and food, not flying. */
     static void prepare(Player player, GameMode mode) {
         player.getInventory().clear();

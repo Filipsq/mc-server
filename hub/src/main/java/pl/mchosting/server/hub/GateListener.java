@@ -59,7 +59,12 @@ final class GateListener implements Listener {
         inside.remove(event.getPlayer().getUniqueId());
     }
 
-    private void enter(Player player, String gameId) {
+    /** Takes a player into a game from the hub, unless it is closed for them or not on the server. */
+    void enter(Player player, String gameId) {
+        if (ClosedGames.closedFor(player, gameId)) {
+            ClosedGames.refuse(player, gameId);
+            return;
+        }
         if (games.isRunning(gameId)) {
             player.sendActionBar(HubText.text("<green>Wchodzisz do gry..."));
             games.join(player.getUniqueId(), gameId);
