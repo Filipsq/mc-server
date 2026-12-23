@@ -57,6 +57,13 @@ class TunnelPoolTest {
         assertEquals(OptionalInt.empty(), TunnelPool.spare(Map.of(0, 2)));
     }
 
+    @Test
+    void friendsMoveToTheEmptyCopyOrToOneWithRoomForBoth() {
+        assertEquals(OptionalInt.of(2), TunnelPool.together(Map.of(0, 4, 1, 1, 2, 0), 2));
+        assertEquals(OptionalInt.of(1), TunnelPool.together(Map.of(0, 4, 1, 3), 2));
+        assertEquals(OptionalInt.empty(), TunnelPool.together(Map.of(0, 4, 1, 5), 2));
+    }
+
     /** Hunters come one by one and leave: there is always a seat, and never more than one copy too many at rest. */
     @Test
     void nobodyWaitsWhileHuntersComeAndGo() {

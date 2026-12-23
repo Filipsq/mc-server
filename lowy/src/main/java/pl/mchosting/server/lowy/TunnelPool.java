@@ -32,6 +32,17 @@ final class TunnelPool {
         return empty != Integer.MAX_VALUE ? empty : asleep(seats);
     }
 
+    /** The copy for friends who move together: the empty one, else one with a seat for each. Nothing if none is ready. */
+    static OptionalInt together(Map<Integer, Integer> seats, int friends) {
+        OptionalInt empty = spare(seats);
+        return empty.isPresent()
+                ? empty
+                : seats.entrySet().stream()
+                        .filter(entry -> entry.getValue() + friends <= Layout.PLOT_COUNT)
+                        .mapToInt(Map.Entry::getKey)
+                        .min();
+    }
+
     /** The first copy that is not awake. Fills holes in the saved sequence before extending the world. */
     static int asleep(Map<Integer, Integer> seats) {
         int index = 0;

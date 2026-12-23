@@ -254,12 +254,13 @@ final class Friends implements FriendService {
             joiner.sendMessage(Text.text("<yellow><name> jest offline.", Placeholder.unparsed("name", name)));
             return;
         }
+        Optional<Whereabouts> found = whereabouts(friendId);
         LobbyService lobby = server.getServicesManager().load(LobbyService.class);
-        if (lobby != null && !lobby.isInLobby(joiner.getUniqueId())) {
+        boolean reachable = found.isPresent() && found.get().source().reachable(joiner.getUniqueId(), friendId);
+        if (lobby != null && !lobby.isInLobby(joiner.getUniqueId()) && !reachable) {
             joiner.sendMessage(Text.text("<yellow>Do znajomych dołączysz z lobby. Najpierw wyjdź z gry."));
             return;
         }
-        Optional<Whereabouts> found = whereabouts(friendId);
         if (found.isEmpty() || !found.get().activity().joinable()) {
             joiner.sendMessage(
                     Text.text("<yellow>Do <name> nie da się teraz dołączyć.", Placeholder.unparsed("name", name)));
@@ -277,6 +278,10 @@ final class Friends implements FriendService {
             case QUEUED ->
                 joiner.sendMessage(Text.text(
                         "<green><name> jest w grze. Czekasz w tej samej kolejce, zagracie razem w następnym meczu.",
+                        Placeholder.unparsed("name", name)));
+            case ASKED ->
+                joiner.sendMessage(Text.text(
+                        "<yellow>Przy <white><name></white> nie ma miejsca. Pytamy, czy przeniesiecie się razem.",
                         Placeholder.unparsed("name", name)));
             case FULL ->
                 joiner.sendMessage(Text.text(
