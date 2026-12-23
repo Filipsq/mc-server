@@ -45,6 +45,7 @@ Sześć zestawów po cztery części: głowa, tors z rękawicami, nogi i buty. K
 - W lochach portal „Wyjdź” stoi z boku, na lewo od portali do następnych pokoi.
 - W portalu „Wyjdź” trzeba postać 1,5 sekundy. W duecie oboje muszą wejść do tego samego portalu (w lochach do następnego pokoju nadal wystarczy jedna osoba).
 - Zdobyte nagrody zostają. Przepada tylko nagroda za ukończenie całości.
+- Gdy stoją portale (także w lochach), broń działa: combo, mocny atak, umiejętności i unik. Ultimate czeka na walkę, żeby się nie zmarnował, a umiejętności ochronne nie dają wtedy życia ani osłony.
 - Ekran ładowania zasłania mapę, aż wszyscy dostaną jej bloki, najdłużej 6 sekund. Walka zaczyna się dopiero potem. Następna arena Wieży i Boss Rusha ładuje się już w trakcie walki.
 - Po ukończeniu 5. lochu na placu raz otwiera się okno „Co dalej w Legendach?”. Później otworzysz je w Próbach Mistrzów, klikając „Warunek prób”.
 
@@ -76,7 +77,7 @@ Po walce przejdź przez świetlistą bramę. Po ośmiu sekundach cała drużyna 
 
 ## Koloseum
 
-Wybierz slot 9 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Kliknij stanowisko: Wylęgarnię, Zbrojownię, Pomocników, Gildię, Próby Mistrzów, Ranking, plac albo wejście. Po przeniesieniu patrzysz na stanowisko, a przy Pomocnikach od razu otwiera się kolekcja. Kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 7 otwiera menu Legend. Kompas przenosi tylko osobę, która go używa, działa poza walką i nie częściej niż co 2 sekundy.
+Wybierz slot 9 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Kliknij stanowisko: Wylęgarnię, Zbrojownię, Pomocników, Gildię, Próby Mistrzów, Ranking, plac albo wejście. Po przeniesieniu patrzysz na stanowisko, a przy Pomocnikach od razu otwiera się kolekcja. Kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 7 otwiera menu Legend, a slot 8 (szmaragd) sklep mcoin. Kompas przenosi tylko osobę, która go używa, działa poza walką i nie częściej niż co 2 sekundy.
 
 - Kuźnia pozwala wybrać jedną z ośmiu broni przed wyprawą.
 - Ewolucje i Targ duetu korzystają ze wspólnego menu kolekcji. Wymiana wymaga partnera.

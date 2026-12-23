@@ -218,7 +218,7 @@ final class Expedition {
         /**
          * Fills the hotbar. What is worn stays on: it would blink when taken off and put on again.
          *
-         * @param lobby whether the player is in the Colosseum, where the compass works
+         * @param lobby whether the player is in the Colosseum, where the compass and the shop work
          */
         void bar(boolean lobby) {
             var inventory = player.getInventory();
@@ -231,7 +231,8 @@ final class Expedition {
             inventory.setItem(
                     Menus.COMPASS_SLOT,
                     lobby ? look.sleeved(Menus.compassItem(player), "kompas") : look.sleeved(null, ""));
-            inventory.setItem(7, look.sleeved(null, ""));
+            inventory.setItem(
+                    Menus.SHOP_SLOT, lobby ? look.sleeved(Menus.shopItem(), "szmaragd") : look.sleeved(null, ""));
             inventory.setItem(
                     Menus.MENU_SLOT,
                     look.sleeved(
@@ -1287,6 +1288,11 @@ final class Expedition {
         return battle != null && arrival == null && gate == 0 && victoryFrames == 0 && !shifting() && battle.enemy > 0;
     }
 
+    /** True between two fights, while a portal waits: weapons swing, but there is nothing to hit or to win. */
+    boolean resting() {
+        return battle != null && arrival == null && gate > 0 && victoryFrames == 0;
+    }
+
     /** True in the short window after the whole party dodged a boss attack; hits count for more. */
     boolean countering() {
         return frame < counterUntil;
@@ -2063,8 +2069,8 @@ final class Expedition {
 
     void cast(Member m) {
         if (m.fallen != null) return;
-        if (!open() || shifting()) return;
         int slot = m.player.getInventory().getHeldItemSlot();
+        if (!open() && !(slot == 0 && resting()) || shifting()) return;
         if (slot == 0) {
             fray.press(m, m.player.isSneaking() ? Slot.SKILL2 : Slot.SKILL1);
             return;
@@ -2304,7 +2310,7 @@ final class Expedition {
                         : Atlas.egg(egg) + " • " + Atlas.cost(egg) + " ◆ • PPM pokaż zawartość";
                 int station = Plaza.near(m, this);
                 if (station >= 0) label = Plaza.NAMES[station] + " • PPM na opiekunie lub Shift+PPM na slocie 1";
-                else if (egg < 0) label = "7 • menu Legend";
+                else if (egg < 0) label = "7 • menu Legend   8 • sklep";
                 m.player.sendActionBar(text("<light_purple>◆ " + m.roster.gems + "   <white>" + label));
             }
             return;

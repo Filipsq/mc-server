@@ -302,7 +302,11 @@ final class Fray {
     /** A player pressed an attack button. */
     void press(Member m, Slot slot) {
         if (m.fallen != null) return;
-        if (room.battle != null && !room.engaged()) return;
+        if (room.battle != null && !room.engaged() && !room.resting()) return;
+        if (slot == Slot.ULTIMATE && room.resting()) {
+            hint(m, "<light_purple>Zachowaj ultimate na walkę");
+            return;
+        }
         if (slot != Slot.ULTIMATE && m.player.getInventory().getHeldItemSlot() != 0) return;
         Fighter.Answer answer = m.fighter.request(slot, now, m.chain.energy >= 100);
         switch (answer) {
@@ -336,7 +340,7 @@ final class Fray {
      */
     void dodge(Member m, int direction) {
         if (m.fallen != null || now < m.dodgeReady) return;
-        if (room.battle != null && !room.engaged()) return;
+        if (room.battle != null && !room.engaged() && !room.resting()) return;
         Fighter fighter = m.fighter;
         if (fighter.current() != null) {
             if (!fighter.cancellable(now)) {
@@ -565,7 +569,8 @@ final class Fray {
                     return true;
                 }
                 case GUARD -> {
-                    if (room.battle != null) {
+                    // Between two fights it would be free health for the next one.
+                    if (room.battle != null && !room.resting()) {
                         room.battle.shield = Math.min(35, room.battle.shield + move.shield());
                         heal(m, (int) move.heal(), null);
                     }
