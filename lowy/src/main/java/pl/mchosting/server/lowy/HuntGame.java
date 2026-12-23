@@ -257,7 +257,7 @@ final class HuntGame {
 
     /**
      * One copy of the map: its wild animals, bases and zone signs. Copy 0 is the first map; more
-     * are built {@link Layout#ARENA_SPACING} blocks apart when every base is taken.
+     * are built {@link Layout#ARENA_SPACING} blocks apart before every base is taken.
      */
     private final class Arena {
 
@@ -398,7 +398,11 @@ final class HuntGame {
     /** Players waiting for a new copy of the map to be built. */
     private final Set<UUID> waiting = new java.util.LinkedHashSet<>();
 
+    /** Hunters who have just come and do not see the map yet. */
+    private final Map<UUID, LoadingScreen> loading = new HashMap<>();
+    /** True while a copy is built or woken up, or an admin rebuilds all of them. */
     private boolean building;
+
     private final Map<UUID, Shot> shots = new HashMap<>();
     /** What each weapon's attack looks like. */
     private final ShotShows shows;
@@ -543,9 +547,16 @@ final class HuntGame {
         return Optional.ofNullable(arenaOf.get(player.getUniqueId()));
     }
 
-    /** True while the map copies are being built (for the admin command). */
-    boolean building() {
-        return building;
+    /**
+     * For the admin command that rebuilds every copy: no copy is built or woken up until {@link #open}. False if one
+     * is just now.
+     */
+    boolean startRebuild() {
+        if (building) {
+            return false;
+        }
+        building = true;
+        return true;
     }
 
     /** True for entities the game spawned, so that leftovers after a crash can be told apart. */
@@ -598,11 +609,12 @@ final class HuntGame {
     }
 
     /**
-     * Opens the map for players: animals, bases and zone signs of every built copy. Call once the
-     * world is built.
+     * Opens the map for players. Call once the world is built. The first copy gets ready within a second, also when
+     * nobody plays (see {@link #keepStock}).
      */
     void open() {
         World world = gameWorld.world();
+        building = false;
         arenas.forEach(Arena::clear);
         arenas.clear();
         arenaOf.clear();
@@ -760,15 +772,7 @@ final class HuntGame {
         if (current != null) {
             return Optional.of(current);
         }
-        Map<Integer, Integer> seats = new HashMap<>();
-        for (Arena arena : arenas) {
-            seats.put(
-                    arena.index,
-                    arena.pens.hasFreePlot()
-                            ? java.util.Collections.frequency(arenaOf.values(), arena)
-                            : Layout.PLOT_COUNT);
-        }
-        int index = TunnelPool.next(seats);
+        int index = TunnelPool.next(seats());
         for (Arena arena : arenas) {
             if (arena.index == index) {
                 return Optional.of(arena);
@@ -778,6 +782,28 @@ final class HuntGame {
             prepareArena(index);
         }
         return Optional.empty();
+    }
+
+    /** The copies that are awake and how many hunters have a seat in each. */
+    private Map<Integer, Integer> seats() {
+        Map<Integer, Integer> seats = new HashMap<>();
+        for (Arena arena : arenas) {
+            seats.put(
+                    arena.index,
+                    arena.pens.hasFreePlot()
+                            ? java.util.Collections.frequency(arenaOf.values(), arena)
+                            : Layout.PLOT_COUNT);
+        }
+        return seats;
+    }
+
+    /** Every second: gets the next copy ready before anybody needs it, so that nobody waits for one. */
+    private void keepStock() {
+        Map<Integer, Integer> seats = seats();
+        int index = TunnelPool.asleep(seats);
+        if (!building && index < Layout.MAX_ARENAS && TunnelPool.needsAnother(seats)) {
+            prepareArena(index);
+        }
     }
 
     /** Serialize construction and wake-up. Each completion drains the queue in arrival order. */
@@ -833,7 +859,7 @@ final class HuntGame {
             return false;
         }
         arenaOf.put(id, target);
-        if (!player.teleport(friend.getLocation())) {
+        if (!bring(player, friend.getLocation())) {
             arenaOf.remove(id, target);
             return false;
         }
@@ -841,6 +867,18 @@ final class HuntGame {
             enter(player, false);
         }
         return playing(player);
+    }
+
+    /** Teleports a hunter who comes to a copy of the map, behind the loading screen. */
+    private boolean bring(Player player, Location to) {
+        LoadingScreen screen = new LoadingScreen(player, to);
+        screen.cover();
+        if (!player.teleport(to)) {
+            screen.drop();
+            return false;
+        }
+        loading.put(player.getUniqueId(), screen);
+        return true;
     }
 
     /** Puts the player into the game: items, a base and (if asked) the spawn. */
@@ -872,7 +910,7 @@ final class HuntGame {
         boolean first = players.add(playerId);
         equip(player, hunter);
         if (teleport || (before != null && before != arena)) {
-            player.teleport(gameWorld.spawn(arena.index));
+            bring(player, gameWorld.spawn(arena.index));
         }
         sidebar.show(player, hunter);
         refreshSigns(arena);
@@ -942,6 +980,10 @@ final class HuntGame {
 
     private void end(Player player) {
         UUID playerId = player.getUniqueId();
+        LoadingScreen screen = loading.remove(playerId);
+        if (screen != null) {
+            screen.drop();
+        }
         repeatCounts.remove(playerId);
         if (!players.remove(playerId)) {
             return;
@@ -2357,6 +2399,9 @@ final class HuntGame {
                 if (viewer != null) safariEffect(viewer);
             }
         }
+        if (ticks % LoadingScreen.FRAME_TICKS == 0) {
+            loading.values().removeIf(LoadingScreen::step);
+        }
         if (ticks % 2 == 0) {
             for (Arena arena : arenas) {
                 arena.pens.tickEffects();
@@ -3672,6 +3717,7 @@ final class HuntGame {
                 Text.text("<newline><aqua>Wydarzenia w krainach za " + ZoneEvent.startsIn(phase) + " s"));
         Component now = countdown.append(Text.text("<newline><aqua><b>Trwają wydarzenia w krainach!"));
         World world = gameWorld.world();
+        OptionalInt spare = TunnelPool.spare(seats());
         for (Iterator<Arena> iterator = arenas.iterator(); iterator.hasNext(); ) {
             Arena arena = iterator.next();
             if (arena.active()) {
@@ -3692,12 +3738,15 @@ final class HuntGame {
                 if (!arena.herd.entities().isEmpty()) {
                     arena.herd.clear();
                 }
-                if (++arena.idleSeconds >= TunnelPool.IDLE_SECONDS) {
+                boolean inStock = spare.isPresent() && spare.getAsInt() == arena.index;
+                if (++arena.idleSeconds >= TunnelPool.IDLE_SECONDS && !inStock) {
+                    plugin.getLogger().info("Tunnel " + arena.index + " goes to sleep");
                     arena.clear();
                     iterator.remove();
                 }
             }
         }
+        keepStock();
         if (seconds % DAY_EVERY_SECONDS == 0) {
             gameWorld.keepDay();
         }
@@ -3822,5 +3871,6 @@ final class HuntGame {
         arenas.clear();
         arenaOf.clear();
         waiting.clear();
+        loading.clear();
     }
 }
