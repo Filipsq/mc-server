@@ -12,10 +12,10 @@ Gra w łapanie zwierząt, plugin `MchostingLowy` (moduł `lowy`). Własna gra w 
 6. Przy zagrodzie są dwie tabliczki do kliknięcia: lepsza tarcza (okrągła tarcza na dwóch słupkach, każdy z 18 poziomów ma swój wygląd) i większa zagroda (10 → 12 → 14 → 16 → 20 → 24 → 30 → 36 → 42 miejsca, od 30 z piętrem). Każdy z 10 poziomów ma własną budowlę: łąka, leśna polana z drzewami, wiśniowy sad z czerwoną bramą, bursztynowy fort, szkielet morskiego potwora, lodowa korona, kuźnia z kowadłem nad bramą, kryształowy pałac, planeta z pierścieniem i zorza (`PenBuild`, `PenLandmark`). Budowla nigdy nie wychodzi poza działkę. Po kupnie kamera przez 3 sekundy pokazuje zagrodę z góry, bloki obracają się w nowe od bramy, zwierzęta podskakują, a na ekranie pojawia się nazwa poziomu (`PenView`, `PenUpgradeEffect`). Działa to też wtedy, gdy gracz kupuje z daleka. Nad zagrodą wisi nick właściciela i ile zarabia na sekundę. W menu zagrody jest przełącznik „Wstawiaj najlepsze samo” (na początku wyłączony): miejsca same zajmują zwierzęta, które zarabiają najwięcej. Ręczny wybór go wyłącza.
 7. Tryb celownika: wejście na deskę na krawędzi podestu zamienia gracza w niewidzialną kamerę nad tunelem. W/A/S/D przesuwa ją jak przy zwykłym chodzeniu, czyli względem tego, gdzie patrzy gracz (ze sprintem szybciej), najdalej do czerwonej ściany, Shift wychodzi. Po strzale kamera leci za strzałą lub kulą, potem wraca. Odległość strzału liczy się od podestu.
 8. Czerwona ściana: każdy gracz widzi (tylko u siebie) czerwoną szklaną ścianę za swoją ostatnią odblokowaną strefą. Zwierząt za nią nie widać. Strzały i inni gracze przez nią przechodzą, bo to bloki tylko „na pokaz”.
-9. Sklep: na targu za działkami stoją handlarze, nasze postacie z animacją ([postacie.md](postacie.md); Rusznikarz: broń, Optyk: ulepszenia, Płatnerz: tarcze, Hodowca: zwierzęta, Bankier), a szmaragd na pasku otwiera ten sam sklep w każdej chwili: sklep z bronią (12 łuków i kusz z enchantami, potem 4 pistolety i karabiny: strzał kliknięciem bez strzał, wbudowana luneta; każda broń ma własny atak, smugę i dźwięki; bez paczki zasobów pistolety wyglądają jak motyki), ulepszenia, tarcze, lista zwierząt (wstaw/zdejmij, sprzedaj, „Wstaw najlepsze”).
+9. Sklep: na targu za działkami stoją handlarze, nasze postacie z animacją ([postacie.md](postacie.md); Rusznikarz: broń, Optyk: ulepszenia, Płatnerz: tarcze, Hodowca: zwierzęta, Bankier), a szmaragd na pasku otwiera ten sam sklep w każdej chwili: sklep z bronią (12 łuków i kusz z enchantami, potem 4 pistolety i karabiny: strzał kliknięciem bez strzał, wbudowana luneta; każda broń ma własny atak i dźwięki; bez paczki zasobów pistolety wyglądają jak motyki), ulepszenia, tarcze, lista zwierząt (wstaw/zdejmij, sprzedaj, „Wstaw najlepsze”).
 10. Ulepszenia: Luneta (zoom: przytrzymaj prawy przycisk, puść, żeby strzelić tam, gdzie celujesz; bez lunety widać zwierzęta do 70 m, każdy poziom lunety +60 m), Szczęście (+20% szczęścia za poziom), Cięciwa (+10% szybkości strzał za poziom).
 
-Zarabiają tylko zwierzęta w zagrodzie i tylko wtedy, gdy gracz jest w grze. Nic nie da się kupić za prawdziwe pieniądze.
+Zarabiają tylko zwierzęta w zagrodzie i tylko wtedy, gdy gracz jest w grze. Za mcoiny są klucze do skrzyń, kuźnia blasku i [dodatki do strzału](lowcy-ataki-broni.md#dodatki-do-strzału): iskierki, wstęga i finał, które są tylko ozdobą.
 
 ## Liczby
 
@@ -30,7 +30,8 @@ Wszystkie liczby są w czystych klasach Javy (bez Bukkit), łatwo je zmienić i 
 | Broń (cena, szczęście, szybkość strzał) | `Weapon` |
 | Tarcze treningowe | `TargetTier` |
 | Ulepszenia (luneta, szczęście, cięciwa) | `Upgrade` |
-| Wygląd broni (enchanty, smugi, dźwięki) | `WeaponLook` |
+| Wygląd broni (enchanty, smugi i dźwięki bez paczki) | `WeaponLook` |
+| Dodatki do strzału (ceny, wzory, próba) | `ShotExtra`, `ExtraStyle`, `ShotWardrobe`, `skrzynki.yml` |
 | Rozbudowa zagrody | `PenUpgrade` |
 | Wygląd poziomów zagrody | `PenStyle`, `PenBuild`, `PenLandmark` |
 | Stan gracza i zakupy | `Hunter` |
@@ -127,6 +128,6 @@ Każdy strzał i trafienie ma „czuć się mocno” (zasady z filmików o efekt
 
 - Strzał: z paczką zasobów własny dźwięk i atak broni ([opis](lowcy-ataki-broni.md)), bez paczki dźwięk Minecrafta za każdym razem trochę inny (±10%), do tego świst, a przy broni palnej i trójzębach huk, i iskry przy lufie. Lekki odrzut do tyłu (nie w kamerze celownika i nie na strzelnicy, bo tam gracz stoi w miejscu). Broń palna i trójzęby odpychają mocniej niż łuki.
 - Celność: każdy strzał leci dokładnie w to, na co wskazuje celownik (`HuntGame.aim`), także w ruchu. Minecraft sam odchyla strzały i trójzęby losowo do około 1 stopnia i wypuszcza je tuż pod okiem, więc z daleka mijały małe zwierzęta albo zahaczały o brzeg klocka. Wielostrzał wypuszcza dwie boczne strzały pod kątem 10 stopni.
-- Lot: ślad jest ciągłą linią (cząsteczki co pół kratki), a na czubku świeci jasny punkt.
+- Lot: atak broni, a bez paczki ślad, który jest ciągłą linią (cząsteczki co pół kratki) z jasnym punktem na czubku.
 - Trafienie: zwierzę odskakuje odrobinę w kierunku strzału, wzdryga się (animacja zranienia), miga na biało przez 3 ticki i nadyma się (×1,4, potem wraca). Iskry lecą dalej w kierunku strzału, jest błysk, trzask i uderzenie.
 - Po losowaniu nad zwierzęciem wyskakuje „+X ⛁/s” (albo „+X ⛁”, gdy od razu poszło na sprzedaż): podskakuje, unosi się i znika po 1,5 s. Im rzadsze zwierzę, tym większy napis.

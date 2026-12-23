@@ -1,4 +1,4 @@
-# Sklep za mcoiny w Łowcach Okazów: skrzynki otwierane kluczami i ślady strzałów.
+# Sklep za mcoiny w Łowcach Okazów: skrzynki otwierane kluczami i dodatki do strzału.
 #
 # Klucz kupuje się za mcoiny w menu gry (/lowy -> Skrzynki). Jeden klucz otwiera jedną skrzynkę,
 # a otwarcie kręci kołem losującym.
@@ -75,14 +75,13 @@ skrzynki:
       worek-120min: 800
       worek-240min: 200
 
-# Ślady strzałów (sam wygląd, nic nie dają w grze): cena w mcoinach.
-slady:
-  serduszka: 30
-  nutki: 30
-  banki: 40
-  miod: 40
-  dusze: 60
-  konfetti: 80
+# Dodatki do strzału (sam wygląd, nic nie dają w grze): cena w mcoinach. Gracz płaci raz, a dodatek działa
+# z każdą bronią. Gdy w starszym pliku nie ma tej sekcji, gra bierze te same ceny.
+# Śladów strzałów (sekcja „slady” w starszych plikach) nie ma już w sklepie: kto je kupił, dalej je ma i dostał Wstęgę.
+dodatki:
+  iskierki: 200
+  wstega: 100
+  final: 150
 
 # Kuźnia blasku (maszyna w ścianie tunelu, Pustynia): cena w mcoinach za podniesienie umaszczenia
 # zwierzęcia o jeden poziom. Za mcoiny udaje się zawsze; za monety łowcy ⛁ jest 50% szans.

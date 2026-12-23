@@ -3,6 +3,7 @@ package pl.mchosting.server.lowy;
 import com.destroystokyo.paper.profile.ProfileProperty;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.YearMonth;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -25,6 +26,8 @@ import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -199,9 +202,6 @@ final class HuntGame {
             NamedTextColor.LIGHT_PURPLE);
     /** A caught animal never grows bigger than this during its roll. */
     private static final double MAX_ROLL_SCALE = 4.0;
-    /** Blocks from which the smoke of a gun is seen: as far as Minecraft shows particles. */
-    private static final double MUZZLE_SEEN = 32;
-
     /** Sparks sprayed at the muzzle and through a hit animal. */
     private static final int MUZZLE_SPARKS = 6;
 
@@ -242,7 +242,7 @@ final class HuntGame {
     private static final Sound TELEPORT_SOUND = sound("entity.enderman.teleport", 0.6f, 1.3f);
 
     /**
-     * A flying projectile. {@code attack} is what its hunter sees instead of it, the same one for a whole volley and
+     * A flying projectile. {@code attack} is what everybody sees instead of it, the same one for a whole volley and
      * drawn at the shot that {@code leads}; null when the hunters play without the resource pack.
      */
     record Shot(
@@ -506,7 +506,7 @@ final class HuntGame {
         this.itemKey = new NamespacedKey(plugin, "lowy_item");
         this.glow = new GlowTeams(plugin.getServer().getScoreboardManager().getMainScoreboard());
         this.helpers = new TeamFollowers(glow);
-        this.shows = new ShotShows(plugin, random);
+        this.shows = new ShotShows(plugin, random, this::crowd);
         this.sidebar = new LowySidebar(plugin.getServer(), glow);
     }
 
@@ -722,7 +722,8 @@ final class HuntGame {
             display.addScoreboardTag(SIGN_TAG);
             display.addScoreboardTag(STALL_SIGN_TAG);
             // A 3D model: the gunsmith shows a bow from the resource pack, the others blocks.
-            display.setItemStack(kind == Shopkeeper.BRON ? weaponItem(Weapon.LUK_SMOKA) : ItemStack.of(kind.sign));
+            display.setItemStack(
+                    kind == Shopkeeper.BRON ? weaponItem(Weapon.LUK_SMOKA, Outfit.PLAIN) : ItemStack.of(kind.sign));
             display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
             display.setTeleportDuration(20);
             display.setTransformation(new Transformation(
@@ -1059,6 +1060,10 @@ final class HuntGame {
         }
         player.sendMessage(
                 Text.text("<light_purple>Kompanów do drużyny wybierasz w ekwipunku: naciśnij <white>E</white>."));
+        if (hunter.extras().takeGift()) {
+            player.sendMessage(extrasLink("<aqua>🎁 Masz ślad strzału, więc <white>Wstęga</white> jest Twoja za darmo!"
+                    + " <white><u>Kliknij tutaj</u></white>, a wybierzesz jej wzór."));
+        }
         if (plot.isPresent()) {
             player.sendMessage(Text.text("<gray>Twoja zagroda jest podpisana Twoim nickiem, za placem."));
         } else if (arena.pens.hasFreePlot()) {
@@ -1187,7 +1192,7 @@ final class HuntGame {
         if (maxHealth != null) {
             player.setHealth(maxHealth.getValue());
         }
-        inventory.setItem(WEAPON_SLOT, weaponItem(hunter.weapon()));
+        inventory.setItem(WEAPON_SLOT, weaponItem(hunter));
         giveSpyglass(player, hunter);
         inventory.setItem(
                 PENS_SLOT,
@@ -1202,7 +1207,7 @@ final class HuntGame {
                         Material.EMERALD,
                         "<aqua>Sklep za mcoiny <gray>(kliknij)",
                         List.of(
-                                "<gray>Skrzynki, klucze i ślady strzałów.",
+                                "<gray>Skrzynki, klucze i dodatki do strzału.",
                                 "<gray>Broń i ulepszenia kupisz u handlarzy",
                                 "<gray>na targu za działkami."),
                         ITEM_MENU));
@@ -1261,9 +1266,18 @@ final class HuntGame {
 
     /** Gives the player their newest weapon after buying one. */
     void giveWeapon(Player player, Weapon weapon) {
-        player.getInventory().setItem(WEAPON_SLOT, weaponItem(weapon));
         player.playSound(shows.voice(weapon));
-        hunter(player).ifPresent(hunter -> giveSpyglass(player, hunter));
+        hunter(player).ifPresent(hunter -> {
+            player.getInventory().setItem(WEAPON_SLOT, weaponItem(hunter));
+            giveSpyglass(player, hunter);
+        });
+    }
+
+    /** The extras of the hunter's shots changed: their weapon looks different now. */
+    void updateWeapon(Player player) {
+        if (!isTraining(player)) {
+            hunter(player).ifPresent(hunter -> player.getInventory().setItem(WEAPON_SLOT, weaponItem(hunter)));
+        }
     }
 
     /** The spyglass, once the player has bought its first level. */
@@ -1289,10 +1303,15 @@ final class HuntGame {
         player.getInventory().setItem(SPYGLASS_SLOT, stack);
     }
 
-    private ItemStack weaponItem(Weapon weapon) {
+    /** The weapon a hunter uses, with the sparks around it if they wear them. */
+    private ItemStack weaponItem(Hunter hunter) {
+        return weaponItem(hunter.weapon(), hunter.extras().outfit());
+    }
+
+    private ItemStack weaponItem(Weapon weapon, Outfit outfit) {
         ItemStack stack =
                 tagged(WeaponLook.material(weapon), weapon.fancyName(), Menus.weaponLore(weapon), ITEM_WEAPON);
-        WeaponLook.applyModel(stack, weapon, plugin.getServer());
+        WeaponLook.applyModel(stack, weapon, outfit, plugin.getServer());
         stack.editMeta(meta -> {
             meta.setUnbreakable(true);
             for (Map.Entry<Enchantment, Integer> enchant :
@@ -1696,7 +1715,7 @@ final class HuntGame {
         }
         if (player.getInventory().getHeldItemSlot() == WEAPON_SLOT) {
             session.newPose(hunter.weapon()).ifPresent(pose -> {
-                ItemStack stack = weaponItem(hunter.weapon());
+                ItemStack stack = weaponItem(hunter);
                 WeaponLook.applyPose(stack, hunter.weapon(), pose);
                 player.getInventory().setItem(WEAPON_SLOT, stack);
             });
@@ -1897,7 +1916,7 @@ final class HuntGame {
         Follow follow = new Follow(camera(player.getEyeLocation()), projectile, player.getLocation(), ticks);
         if (attack != null) {
             follow.view = attack.show().view();
-            attack.hearAt(follow.camera);
+            attack.followed(follow.camera);
         }
         following.put(playerId, follow);
         player.setGameMode(GameMode.SPECTATOR);
@@ -2201,7 +2220,7 @@ final class HuntGame {
         }
         session.end();
         arena(player).ifPresent(arena -> arena.pens.trains(plugin, player, false));
-        hunter(player).ifPresent(hunter -> player.getInventory().setItem(WEAPON_SLOT, weaponItem(hunter.weapon())));
+        hunter(player).ifPresent(hunter -> player.getInventory().setItem(WEAPON_SLOT, weaponItem(hunter)));
         if (stepOff) {
             arena(player)
                     .ifPresent(arena -> arena.pens.plotOf(player.getUniqueId()).ifPresent(plot -> {
@@ -2298,6 +2317,15 @@ final class HuntGame {
 
     // ---- shooting ----
 
+    /** The other hunters in the same copy of the map, but for those whose camera shows the roll of their own catch. */
+    private List<Player> crowd(Player hunter) {
+        return arena(hunter)
+                .map(arena -> arena.hunters().stream()
+                        .filter(other -> !other.equals(hunter) && !watchesRoll(other))
+                        .toList())
+                .orElse(List.of());
+    }
+
     /** A player in the game shot an arrow: straight, faster for better weapons, followed by a trail. */
     void shoot(Player player, Entity projectile) {
         if (!(projectile instanceof AbstractArrow arrow)) {
@@ -2352,12 +2380,12 @@ final class HuntGame {
         player.setCooldown(Material.TRIDENT, THROW_COOLDOWN_TICKS);
         plugin.getServer().getScheduler().runTask(plugin, () -> {
             if (playing(player)) {
-                player.getInventory().setItem(WEAPON_SLOT, weaponItem(hunter.weapon()));
+                player.getInventory().setItem(WEAPON_SLOT, weaponItem(hunter));
             }
         });
     }
 
-    /** Follows a new shot; returns whether its hunter sees the weapon's own attack. */
+    /** Follows a new shot; returns whether the hunters see the weapon's own attack. */
     private boolean track(Player player, Hunter hunter, Projectile projectile) {
         projectile.setGravity(false);
         if (projectile instanceof AbstractArrow arrow) {
@@ -2366,10 +2394,10 @@ final class HuntGame {
         // The first arrow of a volley shows the attack, the others fly beside it as arrows.
         Optional<Shot> volley = volley(player);
         ShotAttack attack = volley.map(Shot::attack)
-                .or(() -> shows.fired(player, hunter.weapon()))
+                .or(() -> shows.fired(player, hunter.weapon(), hunter.extras().outfit()))
                 .orElse(null);
         if (attack != null && volley.isEmpty()) {
-            player.hideEntity(plugin, projectile);
+            projectile.setVisibleByDefault(false);
         }
         Location from = player.getLocation();
         boolean camera = aiming.contains(player.getUniqueId());
@@ -2408,12 +2436,11 @@ final class HuntGame {
         aim(player, bullet, speed);
         bullet.setItem(ItemStack.of(Material.IRON_NUGGET));
         player.setCooldown(material, WeaponLook.gunCooldown(weapon));
-        Location muzzle = player.getEyeLocation().add(player.getEyeLocation().getDirection());
         boolean shown = track(player, hunter, bullet);
-        for (Player near : muzzle.getNearbyPlayers(MUZZLE_SEEN)) {
-            if (!shown || near != player) { // the hunter sees the weapon's own attack instead
-                near.spawnParticle(Particle.SMOKE, muzzle, 8, 0.05, 0.05, 0.05, 0.02);
-            }
+        if (!shown) {
+            Location muzzle =
+                    player.getEyeLocation().add(player.getEyeLocation().getDirection());
+            muzzle.getWorld().spawnParticle(Particle.SMOKE, muzzle, 8, 0.05, 0.05, 0.05, 0.02);
         }
         kick(player, weapon, shown);
     }
@@ -2604,50 +2631,31 @@ final class HuntGame {
     }
 
     /**
-     * A tick of a flying shot: its hunter sees the weapon's attack, everyone else a solid trail from where the shot
-     * was a tick ago. A trail that the hunter bought shows in both. The attack stands for the whole volley, so the
-     * hunter sees no trail of its other arrows either.
+     * A tick of a flying shot: the hunters see the weapon's attack, and only without the resource pack a solid trail
+     * from where the shot was a tick ago. The attack stands for the whole volley. A trail that the hunter bought in
+     * the old shop flies with it.
      */
     private void trail(Shot shot, Location at) {
-        Player shooter = plugin.getServer().getPlayer(shot.shooter());
         Vector moved = shot.projectile().getVelocity();
-        boolean shown = shot.attack() != null && shooter != null;
+        boolean shown = shot.attack() != null;
         if (shown && shot.leads()) {
-            shot.attack().fly(at, moved);
+            if (plugin.getServer().getPlayer(shot.shooter()) == null) {
+                shot.attack().clear(); // its hunter is gone, and nobody else draws it
+            } else {
+                shot.attack().fly(at, moved);
+            }
         }
-        List<Player> seers = new ArrayList<>(at.getWorld().getPlayers());
-        if (shown) {
-            seers.remove(shooter);
-        }
-        if (!seers.isEmpty()) {
-            at.getWorld()
-                    .spawnParticle(
-                            Particle.END_ROD, seers, null, at.getX(), at.getY(), at.getZ(), 1, 0, 0, 0, 0, null, true);
-        }
-        if (shown && shot.ownTrail()) {
-            seers.add(shooter);
-        }
-        if (seers.isEmpty()) {
+        if (shown && !shot.ownTrail()) {
             return;
+        }
+        World world = at.getWorld();
+        if (!shown) {
+            world.spawnParticle(Particle.END_ROD, at, 1, 0, 0, 0, 0, null, true);
         }
         Point head = new Point(at.getX(), at.getY(), at.getZ());
         Point back = new Point(at.getX() - moved.getX(), at.getY() - moved.getY(), at.getZ() - moved.getZ());
         for (Point along : ShotFeel.between(back, head, TRAIL_STEP)) {
-            at.getWorld()
-                    .spawnParticle(
-                            shot.trail(),
-                            seers,
-                            null,
-                            along.x(),
-                            along.y(),
-                            along.z(),
-                            1,
-                            0.02,
-                            0.02,
-                            0.02,
-                            0.0,
-                            null,
-                            true);
+            world.spawnParticle(shot.trail(), along.x(), along.y(), along.z(), 1, 0.02, 0.02, 0.02, 0.0, null, true);
         }
     }
 
@@ -2670,7 +2678,7 @@ final class HuntGame {
             if (player.isHandRaised()
                     && !isTraining(player)
                     && player.getActiveItem().getType() == WeaponLook.material(weapon)) {
-                shows.pull(player, weapon, player.getActiveItemUsedTime());
+                shows.pull(player, weapon, hunter.get().extras().outfit(), player.getActiveItemUsedTime());
             } else {
                 shows.letGo(player);
             }
@@ -2830,9 +2838,13 @@ final class HuntGame {
                 !pageBefore && book.pageDone(zone),
                 !goldBefore && book.goldPageDone(zone));
         afterCatch.accept(player, hunter);
+        boolean tried = hunter.extras().endTrial(Instant.now());
+        if (tried) {
+            updateWeapon(player);
+        }
         // The same rarity on the same animal again and again: the show gets shorter after the 10th.
         double pace = RevealMotion.pace(repeats(player, species, specimen.rarity()));
-        Catch caught = new Catch(specimen, outcome, madeRoom, distance);
+        Catch caught = new Catch(specimen, outcome, madeRoom, distance, tried);
         Reveal reveal =
                 new Reveal(player, hunter, roll, caught, luck, target, impact, pace, prize != ZoneEvent.NOTHING);
         ShotAttack attack = impact.attack();
@@ -2856,9 +2868,16 @@ final class HuntGame {
         return ZoneEvent.NOTHING;
     }
 
-    /** One caught animal: where it went, who made room for it, and how far the shot was. */
+    /**
+     * One caught animal: where it went, who made room for it, how far the shot was, and whether it had extras on a free
+     * trial.
+     */
     private record Catch(
-            Specimen specimen, Hunter.CatchOutcome outcome, Optional<Specimen> madeRoom, double distance) {}
+            Specimen specimen,
+            Hunter.CatchOutcome outcome,
+            Optional<Specimen> madeRoom,
+            double distance,
+            boolean tried) {}
 
     /** The news of a catch: the pen shows it, the hunter reads where it went, and rare ones everyone hears about. */
     private void tellCatch(Player player, Hunter hunter, Catch caught) {
@@ -2889,6 +2908,17 @@ final class HuntGame {
                     Placeholder.unparsed("player", player.getName()),
                     Placeholder.component("animal", name)));
         }
+        if (caught.tried()) {
+            player.sendMessage(extrasLink("<light_purple>✦ To był strzał na próbę. Podoba Ci się?"
+                    + " <white><u>Kliknij tutaj</u></white>, a zobaczysz dodatki w sklepie."));
+        }
+    }
+
+    /** A message that opens the shop of the extras for shots when it is clicked. */
+    private static Component extrasLink(String message) {
+        return Text.text(message)
+                .clickEvent(ClickEvent.runCommand("/lowy " + LowyCommands.EXTRAS))
+                .hoverEvent(HoverEvent.showText(Text.text("<gray>Otwórz dodatki do strzału")));
     }
 
     private static Component fancyName(Specimen specimen) {
@@ -3129,7 +3159,7 @@ final class HuntGame {
                 knock();
                 impact();
             } else {
-                impact.attack().strike(target, impact.touch(), impact.direction());
+                impact.attack().strike(target, impact.touch(), impact.direction(), (int) length());
             }
             ground = target.getLocation();
             animate();

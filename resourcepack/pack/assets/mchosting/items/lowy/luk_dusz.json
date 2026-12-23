@@ -1,35 +1,144 @@
 {
   "model": {
-    "type": "minecraft:condition",
-    "property": "minecraft:using_item",
-    "on_false": {
-      "type": "minecraft:model",
-      "model": "mchosting:item/lowy/luk_dusz"
-    },
-    "on_true": {
-      "type": "minecraft:range_dispatch",
-      "property": "minecraft:use_duration",
-      "scale": 0.05,
-      "fallback": {
-        "type": "minecraft:model",
-        "model": "mchosting:item/lowy/luk_dusz_pulling_0"
-      },
-      "entries": [
-        {
-          "threshold": 0.65,
-          "model": {
-            "type": "minecraft:model",
-            "model": "mchosting:item/lowy/luk_dusz_pulling_1"
-          }
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:condition",
+        "property": "minecraft:using_item",
+        "on_false": {
+          "type": "minecraft:model",
+          "model": "mchosting:item/lowy/luk_dusz"
         },
-        {
-          "threshold": 0.9,
-          "model": {
+        "on_true": {
+          "type": "minecraft:range_dispatch",
+          "property": "minecraft:use_duration",
+          "scale": 0.05,
+          "fallback": {
             "type": "minecraft:model",
-            "model": "mchosting:item/lowy/luk_dusz_pulling_2"
-          }
+            "model": "mchosting:item/lowy/luk_dusz_pulling_0"
+          },
+          "entries": [
+            {
+              "threshold": 0.65,
+              "model": {
+                "type": "minecraft:model",
+                "model": "mchosting:item/lowy/luk_dusz_pulling_1"
+              }
+            },
+            {
+              "threshold": 0.9,
+              "model": {
+                "type": "minecraft:model",
+                "model": "mchosting:item/lowy/luk_dusz_pulling_2"
+              }
+            }
+          ]
         }
-      ]
-    }
+      },
+      {
+        "type": "minecraft:condition",
+        "property": "minecraft:using_item",
+        "on_true": {
+          "type": "minecraft:empty"
+        },
+        "on_false": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "fallback": {
+            "type": "minecraft:empty"
+          },
+          "cases": [
+            {
+              "when": [
+                "firstperson_righthand",
+                "firstperson_lefthand"
+              ],
+              "model": {
+                "type": "minecraft:select",
+                "property": "minecraft:custom_model_data",
+                "index": 0,
+                "fallback": {
+                  "type": "minecraft:empty"
+                },
+                "cases": [
+                  {
+                    "when": "sakura",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/sakura_bow_1"
+                    }
+                  },
+                  {
+                    "when": "galaktyka",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/galaktyka_bow_1"
+                    }
+                  },
+                  {
+                    "when": "feniks",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/feniks_bow_1"
+                    }
+                  },
+                  {
+                    "when": "dusze",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/dusze_bow_1"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "when": [
+                "thirdperson_righthand",
+                "thirdperson_lefthand"
+              ],
+              "model": {
+                "type": "minecraft:select",
+                "property": "minecraft:custom_model_data",
+                "index": 0,
+                "fallback": {
+                  "type": "minecraft:empty"
+                },
+                "cases": [
+                  {
+                    "when": "sakura",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/sakura_bow_3"
+                    }
+                  },
+                  {
+                    "when": "galaktyka",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/galaktyka_bow_3"
+                    }
+                  },
+                  {
+                    "when": "feniks",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/feniks_bow_3"
+                    }
+                  },
+                  {
+                    "when": "dusze",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/dusze_bow_3"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   }
 }

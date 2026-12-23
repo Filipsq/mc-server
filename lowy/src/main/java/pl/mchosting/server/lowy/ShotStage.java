@@ -12,6 +12,24 @@ import org.joml.Vector3dc;
  */
 interface ShotStage {
 
+    /** Whose eyes a part of an attack is for. */
+    enum Eyes {
+        /** The hunter whose shot it is. */
+        HUNTER,
+        /** The other hunters near by. */
+        OTHERS
+    }
+
+    /** The same stage, but only {@code eyes} see and hear what is drawn on it. */
+    default ShotStage only(Eyes eyes) {
+        return this;
+    }
+
+    /** The same stage for somebody else who draws on it: their models may have the same names as those drawn here. */
+    default ShotStage apart(String painter) {
+        return this;
+    }
+
     /** A model with its middle at {@code at}, looking along the +z of {@code turn}. */
     void model(String key, String model, int colour, Vector3dc at, Quaternionfc turn, Vector3dc size);
 
@@ -23,7 +41,7 @@ interface ShotStage {
     /** The same, but it jumps to its new place instead of gliding there: for lightning. */
     void flicker(String key, String model, int colour, Vector3dc at, Quaternionfc turn, Vector3dc size);
 
-    /** A flat picture that always looks at the hunter. */
+    /** A flat picture that always looks at who sees it. */
     void sign(String key, String model, int colour, Vector3dc at, double size);
 
     /** A coloured puff that hangs in the air for a moment. */
@@ -38,7 +56,7 @@ interface ShotStage {
     /** Crumbs of a block that fly out of a place and fall, up to {@code wide} blocks around it. */
     void crumbs(Crumb crumb, Vector3dc at, int count, double wide);
 
-    /** A sound of the resource pack ({@code mchosting:lowy.bron.<key>}), heard by the hunter. */
+    /** A sound of the resource pack ({@code mchosting:lowy.bron.<key>}). */
     void sound(String key, double volume, double pitch);
 
     /** Minecraft's own particles that attacks use. */
@@ -55,7 +73,10 @@ interface ShotStage {
         CRIT,
         PORTAL,
         SPLASH,
-        ASH
+        ASH,
+        PETAL,
+        LEAF,
+        STAR
     }
 
     /** What the crumbs are made of. */

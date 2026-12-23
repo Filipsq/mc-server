@@ -13,7 +13,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
@@ -21,9 +20,6 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import org.joml.Quaternionf;
-import org.joml.Quaternionfc;
-import org.joml.Vector3d;
 import org.joml.Vector3dc;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -33,134 +29,36 @@ import org.junit.jupiter.params.provider.EnumSource;
 final class WeaponAttackTest {
 
     private static final Path PACK = Path.of("..", "resourcepack");
-    private static final int FLIGHT_TICKS = 25;
-    /** Each model is an entity that the hunter's client moves every tick. */
+    /** Each model is an entity that the clients move every tick. */
     private static final int MOST_MODELS = 70;
-
-    private static final Vector3dc HAND = new Vector3d(0, 64, 0);
-    private static final Vector3dc AHEAD = new Vector3d(.6, 0, .8);
-
-    /** Notes what is drawn and heard. Models are counted by tick: a key may stand for one model only. */
-    private static final class Notes implements ShotStage {
-        final Set<String> models = new TreeSet<>();
-        final Set<String> sounds = new TreeSet<>();
-        final Set<String> keys = new HashSet<>();
-        int most;
-        double farthest;
-        int heard;
-        Vector3dc middle = HAND;
-
-        void tick() {
-            keys.clear();
-        }
-
-        private void at(Vector3dc place) {
-            assertTrue(place.isFinite(), "a place that is no place");
-            farthest = Math.max(farthest, Math.hypot(place.x() - middle.x(), place.z() - middle.z()));
-        }
-
-        @Override
-        public void model(String key, String model, int colour, Vector3dc at, Quaternionfc turn, Vector3dc size) {
-            assertTrue(keys.add(key), "two models are called " + key);
-            most = Math.max(most, keys.size());
-            assertTrue(turn.isFinite() && size.isFinite(), "a broken turn or size of " + key);
-            assertTrue(size.x() >= 0 && size.y() >= 0 && size.z() >= 0, key + " is inside out");
-            at(at);
-            models.add(model);
-        }
-
-        @Override
-        public void flicker(String key, String model, int colour, Vector3dc at, Quaternionfc turn, Vector3dc size) {
-            model(key, model, colour, at, turn, size);
-        }
-
-        @Override
-        public void sign(String key, String model, int colour, Vector3dc at, double size) {
-            model(key, model, colour, at, new Quaternionf(), new Vector3d(size));
-        }
-
-        @Override
-        public void dust(Vector3dc at, int colour, double size) {
-            at(at);
-        }
-
-        @Override
-        public void spark(Vector3dc from, Vector3dc to, int colour, int ticks) {
-            at(from);
-            at(to);
-            assertTrue(ticks > 0, "a spark that takes no time");
-        }
-
-        @Override
-        public void puff(Puff puff, Vector3dc at, Vector3dc speed) {
-            at(at);
-            assertTrue(speed.isFinite());
-        }
-
-        @Override
-        public void crumbs(Crumb crumb, Vector3dc at, int count, double wide) {
-            at(at);
-            assertTrue(count > 0 && wide >= 0);
-        }
-
-        @Override
-        public void sound(String key, double volume, double pitch) {
-            heard++;
-            sounds.add(key);
-            assertTrue(volume > 0 && volume <= 1, key + " is as loud as " + volume);
-            assertTrue(pitch >= .5 && pitch <= 2, "Minecraft cannot play " + key + " at " + pitch);
-        }
-    }
 
     private static ShotShow show(Weapon weapon) {
         return ShotShows.of(weapon, new Random(7)::nextDouble);
     }
 
-    private static Notes play(Weapon weapon, double width, double height) {
-        return play(weapon, width, height, AHEAD);
-    }
-
-    private static Notes play(Weapon weapon, double width, double height, Vector3dc ahead) {
+    private static ShotNotes play(Weapon weapon, double width, double height, Vector3dc ahead) {
         ShotShow show = show(weapon);
-        Notes notes = new Notes();
-        for (int age = 0; age < 30; age++) {
-            notes.tick();
-            show.draw(notes, HAND, ahead, age, ShotShows.drawn(weapon, age));
-        }
-        Vector3d at = new Vector3d(HAND);
-        for (int age = 0; age < FLIGHT_TICKS; age++) {
-            notes.tick();
-            notes.middle = new Vector3d(at);
-            show.fly(notes, new ShotShow.Flight(HAND, at, ahead, 2.5, age));
-            at = new Vector3d(ahead).mul(2.5).add(at);
-        }
-        // Shots along the tunnel hit animals on the ground, the others those that hang or fly above the hunter.
-        Vector3d feet = new Vector3d(at.x, ahead.y() == 0 ? 58 : at.y, at.z);
-        notes.middle = feet;
-        Vector3d touch = new Vector3d(feet).add(0, height * Math.clamp(.6 - .6 * ahead.y(), 0, 1), 0);
-        Set<Integer> heard = new HashSet<>();
-        for (int age = 0; age <= show.hitTicks(); age++) {
-            notes.tick();
-            int before = notes.heard;
-            show.hit(notes, new ShotShow.Hit(feet, width, height, touch, ahead, 2.5, age));
-            if (notes.heard > before) heard.add(age);
-        }
+        ShotNotes notes = ShotNotes.of(show, weapon, width, height, ahead);
         // A sound may start two ticks early: the shark leaps before it bites.
         for (int moment : new int[] {2, show.blow()}) {
             assertTrue(
-                    IntStream.rangeClosed(moment - 2, moment).anyMatch(heard::contains),
-                    "tick " + moment + " of the hit is silent, heard at " + heard);
+                    IntStream.rangeClosed(moment - 2, moment).anyMatch(notes.heardInHit::contains),
+                    "tick " + moment + " of the hit is silent, heard at " + notes.heardInHit);
         }
         return notes;
+    }
+
+    private static ShotNotes play(Weapon weapon, double width, double height) {
+        return play(weapon, width, height, ShotNotes.AHEAD);
     }
 
     @ParameterizedTest
     @EnumSource(Weapon.class)
     void everyAttackCanBePlayedOnAnimalsOfAllSizes(Weapon weapon) {
         for (double[] body : new double[][] {{.4, .7}, {.9, 1.4}, {1.4, .9}, {.6, 2.9}, {2.1, 2.6}}) {
-            Notes notes = play(weapon, body[0], body[1]);
-            assertTrue(notes.most > 0 && notes.most <= MOST_MODELS, "models at once: " + notes.most);
-            assertTrue(notes.farthest < 16, "drawn " + notes.farthest + " blocks away from the animal");
+            ShotNotes notes = play(weapon, body[0], body[1]);
+            assertTrue(notes.most() > 0 && notes.most() <= MOST_MODELS, "models at once: " + notes.most());
+            assertTrue(notes.farthest() < 16, "drawn " + notes.farthest() + " blocks away from the animal");
         }
     }
 
@@ -174,8 +72,9 @@ final class WeaponAttackTest {
                 ShotKit.way(.02, 1, .01),
                 ShotKit.way(.3, 1, .4),
                 ShotKit.way(-.3, -1, .4))) {
-            Notes notes = play(weapon, .9, 1.4, ahead);
-            assertTrue(notes.farthest < 16, "drawn " + notes.farthest + " blocks away from the animal, shot " + ahead);
+            ShotNotes notes = play(weapon, .9, 1.4, ahead);
+            assertTrue(
+                    notes.farthest() < 16, "drawn " + notes.farthest() + " blocks away from the animal, shot " + ahead);
         }
     }
 
@@ -229,7 +128,7 @@ final class WeaponAttackTest {
             sounds.forEach(key -> asked.add("lowy.bron." + key));
         }
         Set<String> given = book.keySet().stream()
-                .filter(key -> key.startsWith("lowy.bron."))
+                .filter(key -> key.startsWith("lowy.bron.") && !key.startsWith("lowy.bron.dodatki."))
                 .collect(Collectors.toSet());
         assertEquals(asked, new TreeSet<>(given));
         for (String key : given) {

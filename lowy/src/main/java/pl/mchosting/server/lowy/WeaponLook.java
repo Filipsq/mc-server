@@ -94,12 +94,21 @@ final class WeaponLook {
     /**
      * Gives the weapon its own look from the server resource pack ({@code mchosting:lowy/<name>},
      * see {@code resourcepack/}), only when every player must have the pack; without it players
-     * would see a missing texture.
+     * would see a missing texture. With {@link ShotExtra#ISKIERKI} the model has the sparks of its look around it
+     * while the weapon is in a hand.
      */
-    static void applyModel(ItemStack stack, Weapon weapon, Server server) {
-        if (CrateShow.available(server)) {
-            stack.editMeta(meta -> meta.setItemModel(model("lowy/", weapon)));
+    static void applyModel(ItemStack stack, Weapon weapon, Outfit outfit, Server server) {
+        if (!CrateShow.available(server)) {
+            return;
         }
+        stack.editMeta(meta -> {
+            meta.setItemModel(model("lowy/", weapon));
+            if (outfit.wears(ShotExtra.ISKIERKI)) {
+                var data = meta.getCustomModelDataComponent();
+                data.setStrings(List.of(ExtraLook.of(outfit.style(), weapon).id()));
+                meta.setCustomModelDataComponent(data);
+            }
+        });
     }
 
     /** The weapon in a pose of the shooting range, from the pack ({@code resourcepack/lowy_trening.py}). */
@@ -148,33 +157,6 @@ final class WeaponLook {
             case DZIALO_GWIEZDNE -> Particle.FIREWORK;
             case TROJZAB_GLEBIN -> Particle.NAUTILUS;
             case TROJZAB_SZTORMU -> Particle.ELECTRIC_SPARK;
-        };
-    }
-
-    /** Polish name of the trail for the shop. */
-    static String trailName(Weapon weapon) {
-        return switch (weapon) {
-            case LUK_MYSLIWEGO, LUK_CISOWY -> "iskry";
-            case KUSZA_TRAPERSKA -> "magiczne iskry";
-            case LUK_ELFI -> "liście";
-            case KUSZA_STRAZNIKA -> "błyski";
-            case LUK_PLOMIENI -> "ogień";
-            case KUSZA_BURZY -> "pioruny";
-            case LUK_MROZU -> "płatki śniegu";
-            case LUK_DUSZ -> "ogień dusz";
-            case KUSZA_ENDU -> "portal Endu";
-            case LUK_SMOKA -> "smocza magia";
-            case LUK_GWIAZD -> "gwiazdy";
-            case PISTOLET -> "dym";
-            case REWOLWER -> "iskry fajerwerków";
-            case KARABIN -> "błękitne iskry";
-            case SNAJPERKA -> "poświata";
-            case STRZELBA_BURZY -> "błyskawice";
-            case LUK_FENIKSA -> "żar feniksa";
-            case KUSZA_OTCHLANI -> "dusze otchłani";
-            case DZIALO_GWIEZDNE -> "gwiezdny pył";
-            case TROJZAB_GLEBIN -> "magia głębin";
-            case TROJZAB_SZTORMU -> "iskry sztormu";
         };
     }
 

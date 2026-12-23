@@ -9,7 +9,7 @@ import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
 /**
- * One shot of a weapon as its hunter sees it, drawn every tick: the string is pulled, the shot flies, and it strikes
+ * One shot of a weapon as the hunters see it, drawn every tick: the string is pulled, the shot flies, and it strikes
  * an animal or is gone. The hunter's whole volley is one attack.
  */
 final class ShotAttack {
@@ -35,21 +35,25 @@ final class ShotAttack {
     }
 
     /** The hunter follows the shot through this camera and hears its sounds there. */
-    void hearAt(Entity camera) {
+    void followed(Entity camera) {
         screen.hearAt(camera);
+        show.followed();
     }
 
     /** A tick of pulling the string: {@code drawn} goes from 0 to 1. */
     void pull(Location hand, Vector ahead, double drawn) {
         int age = pulled++;
-        draw(() -> show.draw(screen, point(hand), way(ahead), age, drawn));
+        Vector3d at = point(hand);
+        draw(at, () -> show.draw(screen.stage(), at, way(ahead), age, drawn));
     }
 
-    private void draw(Runnable frame) {
+    /** Draws one tick of the attack, which is around {@code at} now. */
+    private void draw(Vector3dc at, Runnable frame) {
         if (broken) {
             return;
         }
         try {
+            screen.look(at);
             frame.run();
             screen.sweep();
         } catch (RuntimeException failure) {
@@ -71,27 +75,35 @@ final class ShotAttack {
             from = new Vector3d(spot);
         }
         ShotShow.Flight flight = new ShotShow.Flight(from, spot, ahead, velocity.length(), flown++);
-        draw(() -> show.fly(screen, flight));
+        draw(spot, () -> show.fly(screen.stage(), flight));
     }
 
-    /** The shot hit the animal: draws the first tick of the hit. */
-    void strike(Entity animal, Location at, Vector velocity) {
+    /** The shot hit the animal: draws the first tick of the hit, which its hunter watches for {@code ticks}. */
+    void strike(Entity animal, Location at, Vector velocity, int ticks) {
         Location feet = animal.getLocation();
         BoundingBox box = animal.getBoundingBox();
         Vector3d touch = new Vector3d(
                 Math.clamp(at.getX(), box.getMinX(), box.getMaxX()),
                 Math.clamp(at.getY(), box.getMinY(), box.getMaxY()),
                 Math.clamp(at.getZ(), box.getMinZ(), box.getMaxZ()));
-        hit = new ShotShow.Hit(
-                point(feet), animal.getWidth(), animal.getHeight(), touch, way(velocity), velocity.length(), 0);
+        strike(
+                new ShotShow.Hit(
+                        point(feet), animal.getWidth(), animal.getHeight(), touch, way(velocity), velocity.length(), 0),
+                ticks);
+    }
+
+    /** The same for something that is no animal. */
+    void strike(ShotShow.Hit there, int ticks) {
+        hit = there;
+        show.watched(ticks);
         frame(0);
     }
 
     /** Tick {@code age} of the hit; nothing is left after the last one. */
     void frame(int age) {
-        draw(() -> {
+        draw(hit.middle(), () -> {
             if (age <= show.hitTicks()) {
-                show.hit(screen, hit.at(age));
+                show.hit(screen.stage(), hit.at(age));
             }
         });
     }

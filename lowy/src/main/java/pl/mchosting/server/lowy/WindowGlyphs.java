@@ -23,7 +23,6 @@ final class WindowGlyphs {
         ODRODZENIE(5),
         ODRODZENIE_PYTANIE(6),
         SKRZYNKI(8),
-        SLADY(9),
         /** Low header over the title line only: all six rows stay for the animals. */
         ZAGRODA(21),
         DRUZYNA(22),
@@ -51,6 +50,7 @@ final class WindowGlyphs {
     private static final Key FONT = Key.key("mchosting", "okna");
     private static final char FIRST = (char) 0xE200;
     private static final char LEFT = (char) 0xF801;
+    private static final char RIGHT = (char) 0xF811;
     private static final int TITLE_X = 8;
     /** Each quarter is 88 pixels wide and moves the pen by 89; two side by side. */
     private static final int ROW_ADVANCE = 2 * 89 - 1;
@@ -103,11 +103,17 @@ final class WindowGlyphs {
 
     /** Characters that move the pen left by {@code pixels}, at most 511. */
     private static String left(int pixels) {
+        return move(-pixels);
+    }
+
+    /** Characters that move the pen right, or left if {@code pixels} is negative; at most 511 either way. */
+    static String move(int pixels) {
         StringBuilder out = new StringBuilder();
-        int rest = pixels;
+        char first = pixels < 0 ? LEFT : RIGHT;
+        int rest = Math.abs(pixels);
         for (int bit = 0; rest > 0; bit++, rest >>= 1) {
             if ((rest & 1) != 0) {
-                out.append((char) (LEFT + bit));
+                out.append((char) (first + bit));
             }
         }
         return out.toString();

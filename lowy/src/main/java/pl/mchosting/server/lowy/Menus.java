@@ -184,7 +184,7 @@ final class Menus {
                 39,
                 glint(icon(
                         Material.ENDER_CHEST,
-                        "<light_purple>Skrzynki i ślady",
+                        "<light_purple>Skrzynki i dodatki",
                         List.of(
                                 "<gray>Koło losujące: mnożniki i pieniądze.",
                                 "<gray>Klucze: <white>" + keys,
@@ -297,7 +297,8 @@ final class Menus {
         lore.add("");
         lore.add("<gray>Szczęście: <yellow>×" + decimal(weapon.luck()));
         lore.add("<gray>Szybkość strzał: <aqua>×" + decimal(weapon.speed()));
-        lore.add("<gray>Smuga: <white>" + WeaponLook.trailName(weapon));
+        lore.add("<gray>Żywioł: <white>"
+                + ExtraLook.of(ExtraStyle.ZYWIOL, weapon).displayName());
         Map<Charm, Integer> charms = Charm.of(weapon);
         if (!charms.isEmpty()) {
             lore.add("");
@@ -345,7 +346,7 @@ final class Menus {
                 lore.add("<red>Najpierw kup poprzednią");
             }
             ItemStack icon = icon(WeaponLook.material(weapon), "<b>" + weapon.fancyName(), lore);
-            WeaponLook.applyModel(icon, weapon, player.getServer());
+            WeaponLook.applyModel(icon, weapon, Outfit.PLAIN, player.getServer());
             if (!Charm.of(weapon).isEmpty()) {
                 glint(icon);
             }

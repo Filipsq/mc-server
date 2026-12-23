@@ -290,42 +290,6 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/okna/slady_0.png",
-      "height": 111,
-      "ascent": 13,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/okna/slady_1.png",
-      "height": 111,
-      "ascent": 13,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/okna/slady_2.png",
-      "height": 111,
-      "ascent": -98,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/okna/slady_3.png",
-      "height": 111,
-      "ascent": -98,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
       "file": "mchosting:font/okna/profil_0.png",
       "height": 111,
       "ascent": 13,

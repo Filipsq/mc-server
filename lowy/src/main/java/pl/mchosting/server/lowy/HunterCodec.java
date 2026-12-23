@@ -110,6 +110,8 @@ final class HunterCodec {
                 String.join(
                         ",", hunter.trails().stream().map(Trail::name).sorted().toList()));
         values.put("trail", hunter.trail().map(Trail::name).orElse(""));
+        values.put("extras", hunter.extras().encode());
+        values.put("extraStyle", hunter.extras().style().name());
         values.put("tutorial", Integer.toString(hunter.tutorial()));
         StringBuilder nursery = new StringBuilder();
         for (Nursery.Guest guest : hunter.nursery()) {
@@ -246,6 +248,11 @@ final class HunterCodec {
             }
         }
         hunter.chooseTrail(Optional.ofNullable(constant(Trail.class, values.get("trail"), null)));
+        hunter.extras().decode(values.getOrDefault("extras", ""));
+        hunter.extras().choose(constant(ExtraStyle.class, values.get("extraStyle"), ExtraStyle.ZYWIOL));
+        if (!hunter.trails().isEmpty()) {
+            hunter.extras().giveRibbonForTrails();
+        }
         return hunter;
     }
 

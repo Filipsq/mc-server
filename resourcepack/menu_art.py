@@ -17,7 +17,6 @@ THEMES = {
     "odrodzenie": ("5417aa", "ff77ee", "star"),
     "odrodzenie_pytanie": ("6e2347", "ff9454", "star"),
     "skrzynki": ("6124a0", "ffc647", "chest"),
-    "slady": ("22247e", "45cfff", "trail"),
     "profil": ("924314", "ffd557", "crown"),
     "aury": ("5222a5", "f75aff", "aura"),
     "peleryny": ("16327b", "5aafff", "cape"),
@@ -178,9 +177,6 @@ def illustration(g, kind):
                 width = 5-i if i >= 0 else 1
             box(5-width, 0, 5+i, 1+width*2, 2, 1, "#59ffff" if kind == "up" else gold)
         box(4, 2, 4, 3, 1, 3, "#ffffff")
-        if kind == "trail":
-            for i in range(3):
-                box(-6+i, 0, 1+2*i, 7, 1, 1, "#78ffff")
     return scene.render(7)[0]
 
 

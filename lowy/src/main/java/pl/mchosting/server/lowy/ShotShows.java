@@ -1,6 +1,7 @@
 package pl.mchosting.server.lowy;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -31,17 +32,37 @@ final class ShotShows {
     private static final double HAND_DOWN = .3;
     /** A flying camera is this many ticks ahead of where the server knows it to be. */
     private static final double CAMERA_LEAD_TICKS = 2;
+    /** Where the others see the weapon in the hunter's hands, from their feet: ahead, to the right and up. */
+    private static final double GRIP_AHEAD = .86;
+
+    private static final double GRIP_RIGHT = .28;
+    private static final double GRIP_UP = 1.29;
+
+    /** The other hunters who may see the shots of a hunter. */
+    @FunctionalInterface
+    interface Crowd {
+        List<Player> of(Player hunter);
+    }
 
     private final Plugin plugin;
     private final RandomGenerator random;
+    private final Crowd crowd;
     private final Map<UUID, Pull> pulls = new HashMap<>();
 
-    ShotShows(Plugin plugin, RandomGenerator random) {
+    ShotShows(Plugin plugin, RandomGenerator random, Crowd crowd) {
         this.plugin = plugin;
         this.random = random;
+        this.crowd = crowd;
     }
 
-    private record Pull(Weapon weapon, ShotAttack attack, ShotScreen screen) {}
+    /** One look of a pulled string. */
+    private record Picture(ShotAttack attack, ShotScreen screen) {}
+
+    /**
+     * A string being pulled: what is heard until it is let go, what the hunter sees before their eyes, and what the
+     * others see in the hunter's hands.
+     */
+    private record Pull(Weapon weapon, List<String> sounds, Picture own, Picture others) {}
 
     /** The attack of a weapon. */
     static ShotShow of(Weapon weapon, ShotKit.Dice dice) {
@@ -71,6 +92,12 @@ final class ShotShows {
         };
     }
 
+    /** The attack of a weapon with the extras its hunter wears. */
+    static ShotShow of(Weapon weapon, Outfit outfit, ShotKit.Dice dice) {
+        ShotShow plain = of(weapon, dice);
+        return outfit.worn().isEmpty() ? plain : new DressedShot(plain, weapon, outfit, dice);
+    }
+
     /** How far a string is pulled after {@code ticks}, from 0 to 1. */
     static double drawn(Weapon weapon, int ticks) {
         int whole = switch (weapon.kind()) {
@@ -91,12 +118,12 @@ final class ShotShows {
         return CrateShow.available(plugin.getServer());
     }
 
-    private ShotAttack attack(ShotScreen screen, Weapon weapon) {
-        return new ShotAttack(of(weapon, random::nextDouble), screen);
+    private Picture picture(ShotScreen screen, Weapon weapon, Outfit outfit) {
+        return new Picture(new ShotAttack(of(weapon, outfit, random::nextDouble), screen), screen);
     }
 
     /** A tick in which the hunter holds the string of the weapon pulled for {@code ticks}. */
-    void pull(Player player, Weapon weapon, int ticks) {
+    void pull(Player player, Weapon weapon, Outfit outfit, int ticks) {
         if (weapon.gun() || !available()) {
             return;
         }
@@ -107,19 +134,33 @@ final class ShotShows {
             pull = null;
         }
         if (pull == null) {
-            ShotScreen screen = new ShotScreen(plugin, player);
-            pull = new Pull(weapon, attack(screen, weapon), screen);
+            pull = new Pull(
+                    weapon,
+                    pullSounds(weapon, outfit),
+                    picture(ShotScreen.forHunter(plugin, player), weapon, outfit),
+                    picture(ShotScreen.forOthers(plugin, player, crowd), weapon, outfit));
             pulls.put(id, pull);
         }
+        double drawn = drawn(weapon, ticks);
         Location eye = player.getEyeLocation();
         Vector ahead = eye.getDirection();
         Vector right = new Vector(-ahead.getZ(), 0, ahead.getX());
         right = right.lengthSquared() < 1e-6 ? new Vector(1, 0, 0) : right.normalize();
         Location hand = eye.add(ahead.clone().multiply(HAND_AHEAD))
-                .add(right.multiply(weapon.crossbow() ? CROSSBOW_RIGHT : HAND_RIGHT))
+                .add(right.clone().multiply(weapon.crossbow() ? CROSSBOW_RIGHT : HAND_RIGHT))
                 .add(0, -HAND_DOWN, 0)
                 .add(player.getVelocity().multiply(player.isFlying() ? CAMERA_LEAD_TICKS : 0));
-        pull.attack().pull(hand, ahead, drawn(weapon, ticks));
+        pull.own().attack().pull(hand, ahead, drawn);
+        if (player.isInvisible()) {
+            // A hunter who aims is a camera over the tunnel: there are no hands to see.
+            pull.others().attack().clear();
+            return;
+        }
+        Location grip = player.getLocation()
+                .add(0, GRIP_UP, 0)
+                .add(ahead.clone().multiply(GRIP_AHEAD))
+                .add(right.multiply(GRIP_RIGHT));
+        pull.others().attack().pull(grip, ahead, drawn);
     }
 
     /** The hunter does not pull a string (any more). */
@@ -128,15 +169,24 @@ final class ShotShows {
         if (pull == null) {
             return;
         }
-        pull.attack().clear();
-        if (!pull.weapon().crossbow()) {
-            pull.screen().hush(drawSound(pull.weapon()));
+        for (Picture picture : List.of(pull.own(), pull.others())) {
+            picture.attack().clear();
+            if (!pull.weapon().crossbow()) {
+                pull.sounds().forEach(picture.screen()::hush);
+            }
         }
     }
 
     /** The sound of a weapon while its string is pulled. */
     static String drawSound(Weapon weapon) {
         return name(weapon) + ".naciag";
+    }
+
+    /** The same with the sound of the sparks that gather around the arrow, for a hunter who wears them. */
+    private static List<String> pullSounds(Weapon weapon, Outfit outfit) {
+        return outfit.wears(ShotExtra.ISKIERKI)
+                ? List.of(drawSound(weapon), SparkExtra.sound(ExtraLook.of(outfit.style(), weapon)))
+                : List.of(drawSound(weapon));
     }
 
     /** The sound of a weapon's shot. */
@@ -154,8 +204,11 @@ final class ShotShows {
     }
 
     /** The attack of a shot that leaves the weapon now; empty when the hunters play without the pack. */
-    Optional<ShotAttack> fired(Player player, Weapon weapon) {
+    Optional<ShotAttack> fired(Player player, Weapon weapon, Outfit outfit) {
         letGo(player);
-        return available() ? Optional.of(attack(new ShotScreen(plugin, player), weapon)) : Optional.empty();
+        return available()
+                ? Optional.of(picture(ShotScreen.forAll(plugin, player, crowd), weapon, outfit)
+                        .attack())
+                : Optional.empty();
     }
 }

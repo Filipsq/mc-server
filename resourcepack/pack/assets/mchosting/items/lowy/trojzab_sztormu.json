@@ -1,6 +1,115 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "mchosting:item/lowy/trojzab_sztormu"
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "mchosting:item/lowy/trojzab_sztormu"
+      },
+      {
+        "type": "minecraft:condition",
+        "property": "minecraft:using_item",
+        "on_true": {
+          "type": "minecraft:empty"
+        },
+        "on_false": {
+          "type": "minecraft:select",
+          "property": "minecraft:display_context",
+          "fallback": {
+            "type": "minecraft:empty"
+          },
+          "cases": [
+            {
+              "when": [
+                "firstperson_righthand",
+                "firstperson_lefthand"
+              ],
+              "model": {
+                "type": "minecraft:select",
+                "property": "minecraft:custom_model_data",
+                "index": 0,
+                "fallback": {
+                  "type": "minecraft:empty"
+                },
+                "cases": [
+                  {
+                    "when": "sakura",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/sakura_trident_1"
+                    }
+                  },
+                  {
+                    "when": "galaktyka",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/galaktyka_trident_1"
+                    }
+                  },
+                  {
+                    "when": "feniks",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/feniks_trident_1"
+                    }
+                  },
+                  {
+                    "when": "burza",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/burza_trident_1"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "when": [
+                "thirdperson_righthand",
+                "thirdperson_lefthand"
+              ],
+              "model": {
+                "type": "minecraft:select",
+                "property": "minecraft:custom_model_data",
+                "index": 0,
+                "fallback": {
+                  "type": "minecraft:empty"
+                },
+                "cases": [
+                  {
+                    "when": "sakura",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/sakura_trident_3"
+                    }
+                  },
+                  {
+                    "when": "galaktyka",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/galaktyka_trident_3"
+                    }
+                  },
+                  {
+                    "when": "feniks",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/feniks_trident_3"
+                    }
+                  },
+                  {
+                    "when": "burza",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "mchosting:item/lowy/dodatki/reka/burza_trident_3"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
   }
 }
