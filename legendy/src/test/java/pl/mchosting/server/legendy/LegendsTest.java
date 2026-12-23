@@ -423,7 +423,7 @@ final class LegendsTest {
                         if (hit) hits++;
                         else safe++;
                     }
-            assertTrue(safe >= 30 && hits >= 30, h.cue());
+            assertTrue(safe >= 30 && hits >= 30, "zone " + zone);
             assertTrue(patterns.add(pattern.toString()));
         }
         assertArrayEquals(

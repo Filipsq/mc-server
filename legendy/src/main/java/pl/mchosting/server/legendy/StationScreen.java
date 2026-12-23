@@ -170,7 +170,7 @@ final class StationScreen extends MenuScreen {
                 item(Material.DRAGON_HEAD)
                         .name(GOLD + Battle.BOSSES[page])
                         .line(Hazard.FORMS[page])
-                        .line(MUTED + new Hazard(page, 0, 0, true, Hazard.SIGNATURE).cue())
+                        .line(MUTED + Hazard.advice(page))
                         .model(new NamespacedKey("mchosting", "legendy/phase" + page + "_head"))
                         .build(),
                 (Runnable) null);

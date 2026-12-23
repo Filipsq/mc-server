@@ -1186,6 +1186,7 @@ final class Expedition {
             show.cancel();
             warning = null;
             counterUntil = 0;
+            bossModel.expose(false);
             sequence = 0;
             bossModel.prepare(0);
             if (gauge != null) gauge.setColor(org.bukkit.boss.BarColor.PURPLE);
@@ -1230,6 +1231,8 @@ final class Expedition {
     }
 
     private Hazard warning;
+    /** The ground that attack will hit, as it is drawn on the floor. */
+    private DangerShape struck;
     /** The rhythm of the boss attack under way: warning, hit, recovery (see Tempo); and the frame it was announced. */
     private Tempo tempo;
 
@@ -1791,7 +1794,16 @@ final class Expedition {
             Member m = party.get(index);
             m.damage(battle, Shades.BITE, frame, party.size());
             m.player.playHurtAnimation(0);
-            LegendsHud.notice(m.player, text("<dark_purple>Sługa cienia cię dopadł!"), 24);
+        }
+    }
+
+    /** Ticks in the ears of everybody who still stands in the red, higher and higher as the blow comes. */
+    private void alarm(Location origin) {
+        float pitch = 1 + .9f * tempo.windup(warnedAt, frame);
+        for (Member m : party) {
+            Location at = m.player.getLocation();
+            if (m.fallen == null && struck.covers(at.getX() - origin.getX(), at.getZ() - origin.getZ()))
+                m.player.playSound(m.player, Sound.BLOCK_NOTE_BLOCK_HAT, .9f, pitch);
         }
     }
 
@@ -1808,6 +1820,7 @@ final class Expedition {
             return;
         }
         prowl(origin);
+        bossModel.expose(countering());
         if (warning == null) {
             Member focus = party.get((frame / 3) % party.size());
             if (focus.fallen != null) focus = party.get(1 - party.indexOf(focus));
@@ -1846,8 +1859,8 @@ final class Expedition {
             impactFrame = tempo.impact(frame);
             bossModel.announce(impactFrame - frame);
             world.playSound(origin, Sound.BLOCK_NOTE_BLOCK_BASS, 1, .65f + .2f * (move % 3));
-            party.forEach(m -> LegendsHud.notice(m.player, text("<gold><bold>" + warning.cue()), 32));
-            show.begin(warning, origin, caster, frame, bossModel.armed());
+            struck = DangerShape.of(warning, impactFrame - frame);
+            show.begin(warning, struck, origin, caster, frame, impactFrame, bossModel.armed());
             if (shadow) summonShades(origin, rage);
         }
         if (warning != null) {
@@ -1856,10 +1869,11 @@ final class Expedition {
             else show.windup(frame, impactFrame);
             // Half a second before the hit a bright tick says "now": the last moment to step out.
             if (impactFrame - frame == 2) world.playSound(origin, Sound.BLOCK_NOTE_BLOCK_BELL, 1.2f, 1.6f);
+            if (!impact) alarm(origin);
             // The floor marks announce the attack; particles only add sparkle during the windup.
-            for (int x = -11; x <= 11; x++)
-                for (int z = -11; z <= 11; z++) {
-                    if (x * x + z * z > 120 || !impact && (x + z + frame) % 3 != 0 || !warning.hits(x, z)) continue;
+            for (int x = -Staging.REACH; x <= Staging.REACH; x++)
+                for (int z = -Staging.REACH; z <= Staging.REACH; z++) {
+                    if (!Staging.inside(x, z) || !impact && (x + z + frame) % 3 != 0 || !warning.hits(x, z)) continue;
                     Location point = origin.clone().add(x, .15, z);
                     world.spawnParticle(
                             bossModel == null ? Particle.FLAME : bossModel.element(),
@@ -1885,7 +1899,7 @@ final class Expedition {
                         }
                         continue;
                     }
-                    if (warning.hits(pos.getX() - origin.getX(), pos.getZ() - origin.getZ())) {
+                    if (struck.covers(pos.getX() - origin.getX(), pos.getZ() - origin.getZ())) {
                         avoided = false;
                         m.damage(battle, battle.mini() ? 8 + battle.wave : 20, frame, party.size());
                         m.player.playHurtAnimation(0);
@@ -1893,7 +1907,7 @@ final class Expedition {
                 }
                 if (avoided) {
                     counterUntil = frame + 8;
-                    party.forEach(m -> LegendsHud.notice(m.player, text("<green>Unik! • 2 s na kontrę ×1,5"), 32));
+                    for (Member m : party) m.player.playSound(m.player, Sound.BLOCK_BELL_RESONATE, .8f, 1.6f);
                 }
                 bossModel.clearEchoes();
                 bossModel.strike();

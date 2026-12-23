@@ -2375,11 +2375,13 @@ def main():
     ball()
     legendy.build(sys.modules[__name__])
     legendy.bosses(sys.modules[__name__])
+    import legendy_danger
     import legendy_fx
     import legendy_weapons
     import legendy_attacks
     legendy_weapons.build(sys.modules[__name__])
     legendy_fx.build(sys.modules[__name__])
+    legendy_danger.build(sys.modules[__name__])
     legendy_attacks.build(sys.modules[__name__])
     import legendy_companion_attacks
     legendy_companion_attacks.build(sys.modules[__name__])
