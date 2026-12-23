@@ -1,38 +1,39 @@
 """Companion actors. Costume, weapon and back silhouette are selected per hero."""
+from . import backs
 from .skeleton import part
 import math
 
-# headdress, held item, mantle, name
+# headdress, held item, back (a kind of backs.py, with ":" and the sign a cloak shows), name
 ORIGINAL = {
-    1: "oak branch leaves Leśny Druid",
-    2: "hat frost ice Lodowy Mag",
+    1: "oak branch leafage Leśny Druid",
+    2: "hat frost frostfur Lodowy Mag",
     4: "goggles crossbow scarf Łowca Burz",
     6: "lotus bowl whirl Opiekunka Źródeł",
     7: "turban cuff whirl Piaskowy Duch",
-    8: "sun fan silk Córka Słońca",
-    9: "horn hammer storm Władca Gromu",
+    8: "sun fan sash Córka Słońca",
+    9: "horn hammer regal Władca Gromu",
     12: "star star orbit Królowa Gwiazd",
     14: "hood clock time Bóg Czasu",
 }
 ACTORS = [
-    ["straw saber scarf Ronin Klonowych Liści", "lotus branch leaves Szeptunka Konwalii",
-     "bald fist sun Mnich Dębowego Kręgu", "oak bow leaves Łowczyni Kniei", "hood staff moth Mistrz Paproci"],
-    ["turban hook silk Szermierz Oazy", "sun fan sun Kapłanka Wydm", "straw urn whirl Pustelnik Mirażu",
-     "cat crossbow scarf Tropicielka Skarabeuszy", "jackal staff wings Strażnik Piramid"],
-    ["horn saber ice Ronin Zamieci", "ice frost silk Zaklinaczka Śniegu", "hood fist ice Asceta Lodowca",
-     "fur bow wings Łowczyni Zorzy", "fur hammer storm Wódz Tundry"],
-    ["fin trident scarf Ronin Rafy", "shell bowl silk Syrena Laguny", "lotus cuff whirl Mnich Pereł",
-     "fin spear whirl Harpunniczka Głębin", "shell trident fins Władca Przypływu"],
-    ["cap hook leaves Ronin Zarodników", "cap urn moth Wiedźma Muchomorów", "oak fist moth Strażnik Grzybni",
-     "goggles bow moth Zbieraczka Zarodników", "cap branch leaves Król Borowików"],
-    ["horn hook storm Ronin Popiołu", "horn star wings Wróżbitka Magmy", "bald hammer storm Kowal Kaldery",
-     "jackal bow storm Tropicielka Płomieni", "horn trident sun Pan Żużlu"],
-    ["bun saber silk Ronin Bambusów", "bun fan moth Tancerka Lotosu", "bald staff leaves Mnich Zielonego Smoka",
-     "straw crossbow leaves Łowczyni Jadeitu", "straw spear whirl Mistrz Tygrysa"],
-    ["ice spear ice Ronin Ametystu", "hat star ice Zaklinaczka Geody", "goggles hammer ice Szlifierz Kryształów",
-     "cat bow ice Łuczniczka Pryzmatu", "star frost wings Mistrz Diamentów"],
-    ["goggles saber storm Ronin Błyskawicy", "fin staff storm Przywoływaczka Chmur", "horn fist wings Mnich Nawałnicy",
-     "bun crossbow wings Łowczyni Wichru", "sun hammer wings Władca Tajfunu"],
+    ["straw saber scarf Ronin Klonowych Liści", "lotus branch leafage Szeptunka Konwalii",
+     "bald fist sun Mnich Dębowego Kręgu", "oak bow quiver Łowczyni Kniei", "hood staff leafage Mistrz Paproci"],
+    ["turban hook sash Szermierz Oazy", "sun fan sun Kapłanka Wydm", "straw urn whirl Pustelnik Mirażu",
+     "cat crossbow scarf Tropicielka Skarabeuszy", "jackal staff regal:disc Strażnik Piramid"],
+    ["horn saber tatters:flake Ronin Zamieci", "ice frost regal:flake Zaklinaczka Śniegu", "hood fist frostfur Asceta Lodowca",
+     "fur bow quiver Łowczyni Zorzy", "fur hammer frostfur Wódz Tundry"],
+    ["fin trident scarf Ronin Rafy", "shell bowl sash Syrena Laguny", "lotus cuff whirl Mnich Pereł",
+     "fin spear whirl Harpunniczka Głębin", "shell trident tides Władca Przypływu"],
+    ["cap hook leafage Ronin Zarodników", "cap urn toadstool Wiedźma Muchomorów", "oak fist caps Strażnik Grzybni",
+     "goggles bow basket Zbieraczka Zarodników", "cap branch toadstool Król Borowików"],
+    ["horn hook tatters:flame Ronin Popiołu", "horn star regal:flame Wróżbitka Magmy", "bald hammer forge Kowal Kaldery",
+     "jackal bow quiver Tropicielka Płomieni", "horn trident sun Pan Żużlu"],
+    ["bun saber leafage Ronin Bambusów", "bun fan sash Tancerka Lotosu", "bald staff scroll Mnich Zielonego Smoka",
+     "straw crossbow quiver Łowczyni Jadeitu", "straw spear whirl Mistrz Tygrysa"],
+    ["ice spear tatters:diamond Ronin Ametystu", "hat star frostfur Zaklinaczka Geody", "goggles hammer crystals Szlifierz Kryształów",
+     "cat bow quiver Łuczniczka Pryzmatu", "star frost regal:diamond Mistrz Diamentów"],
+    ["goggles saber tatters Ronin Błyskawicy", "fin staff regal:cloud Przywoływaczka Chmur", "horn fist drum Mnich Nawałnicy",
+     "bun crossbow quiver Łowczyni Wichru", "sun hammer regal Władca Tajfunu"],
     ["hood hook orbit Ronin Zaćmienia", "star clock orbit Zaklinaczka Komet", "turban cuff orbit Mnich Mgławicy",
      "hat bow orbit Łowczyni Kwazarów", "hood star time Mistrz Osobliwości"],
 ]
@@ -330,19 +331,12 @@ def build(hero, stage, b):
     if mantle=="scarf":
         for i in range(4+3*s):
             b(gem,-2-i*.95,neck+math.sin(i*.73),-2.65-i*.53,1.46,1.78,.83)
+    kind,_,sign = mantle.partition(":")
+    if kind in backs.KINDS:
+        backs.wear(b,kind,s,wide,neck,leg,skirt=.55 if dress else .95 if ethereal else .1,spread=1.4 if ethereal else leg,
+                   flare=1.5 if dress else 1.02,floor=leg*.36 if ethereal else .55 if dress else min(1.35,leg*.5),
+                   colors=(cloth,dark,lite,gem,gold,ink,white,leather),sign=sign)
     for d in sides:
-        part(b, "wing*" if mantle in ("wings","moth") else "fin*" if mantle=="fins" else "cloak")
-        if mantle in ("wings","leaves","moth","fins","silk","ice","storm"):
-            for i in range(2+s*2):
-                count = 2+s+(i%2)
-                for j in range(count):
-                    x = 1.08+i*.41+j*1.26
-                    y = neck-.1-i*.96+j*{
-                        "wings":1.39, "leaves":-.77, "moth":1.26-.47*i, "fins":.6,
-                        "silk":-1.42, "ice":1.84-i*.31, "storm":.8*(-1)**i
-                    }[mantle]
-                    b((lite if i%2 else gem) if j==count-1 else (dark if i%2 else cloth),
-                      d*x,y,-2.06-i*.37-j*.47,2.74-j*.22,3.54-j*.26,1.66)
         part(b, 'glove*')
         if item in ("fist","cuff"):
             b(dark if item=="fist" else skin,d*grip,hand,2,2.7+s,2.61+s,3.8)

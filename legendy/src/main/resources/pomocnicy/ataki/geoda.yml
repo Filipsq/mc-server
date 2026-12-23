@@ -1468,30 +1468,30 @@
   pivot: 0.13
   body:
     # unosi się odrobinę, przymyka oczy i puka laską raz
-    - {t: 4, way: 0.35, up: 0.22, head: 10, arm: 30, wings: 16}
-    - {t: 8, up: 0.3, head: -6, arm: 122, arm2: 20, lean: -5, wings: 26}
-    - {t: 10, up: 0.06, head: 4, arm: 58, lean: 5, wings: 6, ease: in}
-    - {t: 17, up: 0.06, head: 4, arm: 58, arm2: 20, lean: 5, wings: 6, way: 0.35}
+    - {t: 4, way: 0.35, up: 0.22, head: 10, arm: 30}
+    - {t: 8, up: 0.3, head: -6, arm: 122, arm2: 20, lean: -5}
+    - {t: 10, up: 0.06, head: 4, arm: 58, lean: 5, ease: in}
+    - {t: 17, up: 0.06, head: 4, arm: 58, arm2: 20, lean: 5, way: 0.35}
     # 3: diamenty krążą, a on tylko wskazuje palcem, który teraz
-    - {t: 20, od: 3, up: 0.3, arm: 84, arm2: 40, lean: 0, head: 0, wings: 24}
+    - {t: 20, od: 3, up: 0.3, arm: 84, arm2: 40, lean: 0, head: 0}
     - {t: 22, od: 3, arm2: 100, turn: -14, ease: in}
     - {t: 24, od: 3, arm2: 62}
     - {t: 25, od: 3, arm2: 104, turn: 12, ease: in}
     - {t: 27, od: 3, arm2: 62}
     - {t: 28, od: 3, arm2: 110, turn: 0, lean: 6, ease: in}
-    - {t: 34, od: 3, arm2: 110, lean: 6, up: 0.3, arm: 84, wings: 24, head: 0, way: 0.35, open: 0}
+    - {t: 34, od: 3, arm2: 110, lean: 6, up: 0.3, arm: 84, head: 0, way: 0.35, open: 0}
     # 5: wyciąga otwartą dłoń i powoli ją zamyka
-    - {t: 37, od: 5, arm: 84, arm2: 96, open: 34, lean: -4, wings: 44}
-    - {t: 43, od: 5, arm2: 96, open: 26, lean: -2, wings: 50}
-    - {t: 46, od: 5, arm2: 86, open: -18, lean: 9, wings: -24, tall: 0.96, ease: in}
-    - {t: 50, od: 5, arm: 84, arm2: 86, open: -18, lean: 9, wings: -24, tall: 0.96, up: 0.3, head: 0, way: 0.35}
-    # 6: podnosi się wysoko z rozpostartymi skrzydłami, a diament obraca się razem z jego laską
-    - {t: 54, od: 6, up: 0.8, arm: 168, arm2: 150, open: 24, lean: -12, head: -24, wings: 66, tall: 1.05}
-    - {t: 60, od: 6, up: 0.92, arm: 174, arm2: 156, open: 28, lean: -14, head: -26, wings: 72, tall: 1.05}
-    - {t: 63, od: 6, up: 0.06, arm: 52, arm2: 60, open: 0, lean: 15, head: 12, wings: -20, tall: 0.95, ease: in}
-    - {t: 67, od: 6, up: 0.06, arm: 52, arm2: 60, lean: 12, wings: -16, tall: 0.96}
+    - {t: 37, od: 5, arm: 84, arm2: 96, open: 34, lean: -4}
+    - {t: 43, od: 5, arm2: 96, open: 26, lean: -2}
+    - {t: 46, od: 5, arm2: 86, open: -18, lean: 9, tall: 0.96, ease: in}
+    - {t: 50, od: 5, arm: 84, arm2: 86, open: -18, lean: 9, tall: 0.96, up: 0.3, head: 0, way: 0.35}
+    # 6: podnosi się wysoko z uniesionymi rękami, a diament obraca się razem z jego laską
+    - {t: 54, od: 6, up: 0.8, arm: 168, arm2: 150, open: 24, lean: -12, head: -24, tall: 1.05}
+    - {t: 60, od: 6, up: 0.92, arm: 174, arm2: 156, open: 28, lean: -14, head: -26, tall: 1.05}
+    - {t: 63, od: 6, up: 0.06, arm: 52, arm2: 60, open: 0, lean: 15, head: 12, tall: 0.95, ease: in}
+    - {t: 67, od: 6, up: 0.06, arm: 52, arm2: 60, lean: 12, tall: 0.96}
     # i gładzi się po brodzie
-    - {t: 70, od: 6, arm: 40, arm2: 126, lean: 0, head: 10, wings: 6, tall: 1, way: 0.35}
+    - {t: 70, od: 6, arm: 40, arm2: 126, lean: 0, head: 10, tall: 1, way: 0.35}
     - {t: 72, od: 6, arm2: 112, head: 6}
   shots:
     - {t: 9, end: 13, pos: [-0.26, 1.12, 0.2], aim: [0, 1.1, 0], ease: in}

@@ -220,6 +220,12 @@ def cut(hero, stage, key, elements, bones, height, span):
         pivot = bones[name]["pivot"]
         joint = [(pivot[0]-8)/16*scale,(pivot[1]-8)/16*scale+lift/16,(pivot[2]-8)/16*scale]
         line += f"  {kind} " + " ".join(f"{v:.4f}" for v in joint) + f" {side}"
+    # Parts of an earlier shape (wings that were taken off) must not stay behind in the pack.
+    for folder in (MODELS/"split",NS/"items/legendy/split"):
+        n = len(parts)
+        while (old := folder/f"{key}_p{n}.json").exists():
+            old.unlink()
+            n += 1
     return line+"\n"
 
 
