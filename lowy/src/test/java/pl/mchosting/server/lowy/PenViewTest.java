@@ -3,7 +3,6 @@ package pl.mchosting.server.lowy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeAll;
@@ -26,8 +25,7 @@ class PenViewTest {
         }
         for (Plot plot : Layout.plots()) {
             for (PenStyle style : PenStyle.values()) {
-                for (PenBuild.Cell cell : PenBuild.of(style, EnumSet.allOf(PenDecor.class), style.level() >= 8)
-                        .keySet()) {
+                for (PenBuild.Cell cell : PenBuild.of(style, style.level() >= 8).keySet()) {
                     TAKEN.add(new PenBuild.Cell(
                             plot.minX() + cell.x(), Layout.STAND_Y + cell.y(), plot.penMinZ() + cell.z()));
                 }

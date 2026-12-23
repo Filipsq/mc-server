@@ -254,7 +254,6 @@ final class Herd {
             scale.setBaseValue(BatFlight.SCALE);
         }
         bat.setAI(false);
-        bat.setAwake(true);
         // The whole loop fits inside the zone's fence.
         ZoneFence room = ZoneFence.of(zone, BatFlight.MAX_RADIUS + 1);
         Location at = bat.getLocation();

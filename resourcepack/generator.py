@@ -2154,7 +2154,7 @@ WINDOWS = [
     ("podroz", "Podróż do krain", "Lewy: za darmo • Prawy: szybki skok", "#8a5ae0"),
     ("odrodzenie", "Odrodzenie", "Droga przez wszystkie krainy", "#b060ff"),
     ("odrodzenie_pytanie", "Na pewno?", "Odrodzenie zaczyna grę od nowa", "#b060ff"),
-    ("wyglad", "Wygląd zagrody", "Ozdoby nie zmieniają zarobków", "#3fbf6a"),
+    None,  # was "Wygląd zagrody", withdrawn 23.12.2026: the numbers of the windows after it stay
     ("skrzynki", "Skrzynki", "Klucze za mcoiny, nagrody na kole", "#c060ff"),
     ("slady", "Ślady strzałów", "Jak wygląda lot Twojej strzały", "#5a8aff"),
     ("profil", "Twój profil", "Twoje postępy w grach", "#ffb02e"),
@@ -2193,6 +2193,7 @@ WINDOWS = [
     ("zlobek", "Żłobek", "Zostaw zwierzę, a może urosnąć", "#6bff8f"),
     ("zlobek_czas", "Żłobek", "Na jak długo zostawić?", "#6bff8f"),
     ("mieszalnik_wynik", "Mieszalnik", "Ile zarabia nowe zwierzę?", "#c070ff"),
+    ("kompas", "Kompas teleportacji", "Kliknij miejsce, a od razu tam będziesz", "#4fe3ff"),
 ]
 
 
@@ -2242,8 +2243,11 @@ def window_background(title, subtitle, accent):
 
 def windows():
     providers = []
-    for i, (key, title, subtitle, accent) in enumerate(WINDOWS):
-        import menu_art
+    import menu_art
+    for i, window in enumerate(WINDOWS):
+        if window is None:
+            continue
+        key, title, subtitle, _ = window
         bg = menu_art.panel(sys.modules[__name__], key, title, subtitle)
         for q in range(4):
             x, y = (q % 2) * 176, (q // 2) * 222

@@ -3,6 +3,7 @@ package pl.mchosting.server.lowy;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Ageable;
+import org.bukkit.entity.Bat;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Fox;
@@ -217,6 +218,11 @@ final class SpeciesLook {
         };
     }
 
+    /** So far over the floor of a pen an animal hangs in the air. */
+    static double hover(Species species) {
+        return species == Species.NIETOPERZ ? .5 : 0;
+    }
+
     /** Colour variants and the rules every animal of the game needs (adult, no turning into zombies). */
     static void style(Entity entity, Species species) {
         if (entity instanceof LivingEntity living && standsStill(species)) {
@@ -236,6 +242,10 @@ final class SpeciesLook {
         }
         if (entity instanceof Slime slime) {
             slime.setSize(2);
+        }
+        if (entity instanceof Bat bat) {
+            // A sleeping bat hangs itself under the block above every tick; a big one sinks into the ground that way.
+            bat.setAwake(true);
         }
         // The game world is an overworld: Nether animals would turn into zombies there.
         if (entity instanceof PiglinAbstract piglin) {

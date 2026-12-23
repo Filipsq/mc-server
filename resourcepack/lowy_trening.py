@@ -16,34 +16,37 @@ import sys
 
 from PIL import Image
 
-from lowy_shots import box, rgba
+from lowy_shots_kit import box, rgba
 
 SIZE = 48
 OUTER = SIZE / 2
 RIM = 3
 FACE = OUTER - RIM
 
-# What each target is made of: the block of its rim, two colours of the rings from the outside in, the
-# colour of the middle, and how it glows. Names as in TargetTier, lower case.
+# What each target is made of: the pattern and the colours of its rim (usual, light, dark), two colours of
+# the rings from the outside in, the colour of the middle, and how it glows. Names as in TargetTier, lower case.
+#
+# The rims are pictures of our own, not blocks of the game: a model with pictures from both textures/item and
+# textures/block cannot be loaded (since 1.21.11), and the whole board is a purple and black cube then.
 BOARDS = {
-    "sloma": ("hay_block_side", "#c4453a", "#efe0bd", "#c4453a", 0),
-    "drewno": ("oak_log", "#a83a2d", "#e6d1a5", "#a83a2d", 0),
-    "kamien": ("stone", "#8d3630", "#c9c8c4", "#8d3630", 0),
-    "miedz": ("copper_block", "#3f917e", "#f1cdb2", "#d5623f", 0),
-    "zelazo": ("iron_block", "#b13c35", "#f1f1ef", "#b13c35", 0),
-    "zloto": ("gold_block", "#84421a", "#f7e7b8", "#84421a", 0),
-    "lapis": ("lapis_block", "#2748ad", "#dbe4ff", "#f0c23c", 0),
-    "szmaragd": ("emerald_block", "#16803f", "#daffe5", "#16803f", 0),
-    "diament": ("diamond_block", "#168f97", "#dcfffb", "#ffffff", 0),
-    "ametyst": ("amethyst_block", "#7341ae", "#eddfff", "#ffb3f4", 0),
-    "netheryt": ("netherite_block", "#372d30", "#8f8187", "#ef5a2f", 0),
-    "obsydian": ("crying_obsidian", "#1f1238", "#8457db", "#e6c8ff", 4),
-    "purpur": ("purpur_block", "#88498a", "#f1dbf1", "#ffe08a", 0),
-    "gwiezdna": ("light_blue_concrete", "#111c49", "#2d54b4", "#ffffff", 7),
-    "krysztal": ("prismarine_bricks", "#26776c", "#bdf5ea", "#ffffff", 5),
-    "zorza": ("pearlescent_froglight_side", "#12263a", "#59e0b0", "#ffffff", 9),
-    "pustka": ("black_concrete", "#0b0812", "#33184d", "#c05cff", 6),
-    "kosmiczna": ("end_stone_bricks", "#170d38", "#5b2fa8", "#ffe9a0", 9),
+    "sloma": (("straw", "#d9b53c", "#f3dc74", "#a97f22"), "#c4453a", "#efe0bd", "#c4453a", 0),
+    "drewno": (("bark", "#6f5431", "#8d6e43", "#4a3720"), "#a83a2d", "#e6d1a5", "#a83a2d", 0),
+    "kamien": (("rock", "#828282", "#9b9b9b", "#686868"), "#8d3630", "#c9c8c4", "#8d3630", 0),
+    "miedz": (("metal", "#c36d4d", "#e79471", "#9b4f35"), "#3f917e", "#f1cdb2", "#d5623f", 0),
+    "zelazo": (("metal", "#d6d6d6", "#f7f7f7", "#a4a4a8"), "#b13c35", "#f1f1ef", "#b13c35", 0),
+    "zloto": (("metal", "#f3ca37", "#fff3a0", "#cf9420"), "#84421a", "#f7e7b8", "#84421a", 0),
+    "lapis": (("rock", "#2a51b4", "#4c7be0", "#1b3a8a"), "#2748ad", "#dbe4ff", "#f0c23c", 0),
+    "szmaragd": (("gem", "#2dc75f", "#95f7b3", "#158a44"), "#16803f", "#daffe5", "#16803f", 0),
+    "diament": (("gem", "#62e3dc", "#cbfffc", "#2ba7a6"), "#168f97", "#dcfffb", "#ffffff", 0),
+    "ametyst": (("gem", "#8b61cd", "#cdaaff", "#5d3a9a"), "#7341ae", "#eddfff", "#ffb3f4", 0),
+    "netheryt": (("metal", "#463f42", "#64595d", "#2c2729"), "#372d30", "#8f8187", "#ef5a2f", 0),
+    "obsydian": (("tears", "#21133c", "#9a4bff", "#130a26"), "#1f1238", "#8457db", "#e6c8ff", 4),
+    "purpur": (("bricks", "#a97dab", "#c9a1c9", "#835a86"), "#88498a", "#f1dbf1", "#ffe08a", 0),
+    "gwiezdna": (("stars", "#2f8fd0", "#ffffff", "#2273b4"), "#111c49", "#2d54b4", "#ffffff", 7),
+    "krysztal": (("bricks", "#64ab9c", "#9be3d1", "#3b7568"), "#26776c", "#bdf5ea", "#ffffff", 5),
+    "zorza": (("gem", "#f0dfe9", "#ffffff", "#cda8d2"), "#12263a", "#59e0b0", "#ffffff", 9),
+    "pustka": (("stars", "#0d0b14", "#6a35a0", "#07060b"), "#0b0812", "#33184d", "#c05cff", 6),
+    "kosmiczna": (("bricks", "#dcdea6", "#f3f5c6", "#adaf79"), "#170d38", "#5b2fa8", "#ffe9a0", 9),
 }
 STARRY = {"gwiezdna": 70, "kosmiczna": 90, "pustka": 26}
 WOODEN = ("sloma", "drewno", "kamien", "miedz", "zelazo", "zloto")
@@ -124,6 +127,43 @@ def back():
     return image
 
 
+def material(pattern, usual, light, dark):
+    """What a rim is made of: a picture of 16 by 16 pixels that goes on at its edges."""
+    rnd = random.Random(pattern + usual)
+    image = Image.new("RGBA", (16, 16))
+    grain = [[rnd.random() for _ in range(16)] for _ in range(16)]
+    column = [rnd.random() for _ in range(16)]
+    row = [rnd.random() for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            # Neighbours look alike: blots, not single dots.
+            blot = (grain[y][x] + grain[y][(x + 1) % 16] + grain[(y + 1) % 16][x] + grain[y // 2 * 2][x // 2 * 2]) / 4
+            tone = (blot - .5) * 1.5  # below 0 darker, above 0 lighter
+            if pattern == "straw":
+                tone = (column[(x + (y // 5) * 3) % 16] - .5) * 1.7 + (grain[y][x] - .5) * .5
+            elif pattern == "bark":
+                tone = (column[x] - .5) * 1.6 + (grain[y // 3][x] - .5) * .9
+            elif pattern == "metal":
+                tone = (row[y // 2] - .45) * .5 + (blot - .5) * .5 + (.7 if (x + y) % 16 in (2, 3) else 0)
+            elif pattern == "gem":
+                facet = math.sin((x + 2 * (y // 4)) * math.pi / 4)
+                tone = .8 * facet * (1 if (y // 4 + x // 8) % 2 else -1) + blot - .5
+            elif pattern == "bricks":
+                joint = y % 4 == 3 or (x + (y // 4 % 2) * 4) % 8 == 7
+                tone = -1 if joint else (blot - .5) * 1.3 + (.5 if y % 4 == 0 else 0)
+            elif pattern == "tears":
+                tone = min(0, tone)
+            elif pattern == "stars":
+                tone = min(0, tone) * .8
+            image.putpixel((x, y), mixed(rgba(usual), rgba(light if tone > 0 else dark), min(1, abs(tone))))
+    if pattern in ("tears", "stars"):
+        for k in range(11 if pattern == "tears" else 7):
+            x, y = rnd.randrange(16), rnd.randrange(16)
+            for down in range(rnd.randrange(1, 4) if pattern == "tears" else 1):
+                image.putpixel((x, (y + down) % 16), mixed(rgba(light), rgba(usual), down * .3))
+    return image
+
+
 def spans(inside):
     """Rows of pixels between two circles as boxes (x0, x1, y0, y1); rows that look the same go together."""
     rows = []
@@ -169,10 +209,11 @@ def sheet(z, texture, side, light=0):
 
 
 def board(name):
-    rim, *_, light = BOARDS[name]
+    light = BOARDS[name][-1]
+    pictures = "mchosting:item/lowy/trening/"
     return {
-        "textures": {"face": f"mchosting:item/lowy/trening/tarcza_{name}", "rim": f"minecraft:block/{rim}",
-                     "back": "mchosting:item/lowy/trening/tarcza_tyl", "particle": f"minecraft:block/{rim}"},
+        "textures": {"face": f"{pictures}tarcza_{name}", "rim": f"{pictures}obrecz_{name}",
+                     "back": pictures + "tarcza_tyl", "particle": f"{pictures}obrecz_{name}"},
         "elements": [sheet(0, "#face", "north", light), sheet(3.5, "#back", "south"),
                      *ring_boxes(lambda d: FACE < d <= OUTER, -1, 4, "#rim", light)],
     }
@@ -212,8 +253,9 @@ def field():
             element["faces"]["north"] = {"uv": [x0, top, x1, y], "texture": "#face"}
             elements.append(element)
             top = y
-    return {"textures": {"face": "mchosting:item/lowy/trening/zlote_pole", "edge": "minecraft:block/gold_block",
-                         "particle": "minecraft:block/gold_block"}, "elements": elements}
+    gold = "mchosting:item/lowy/trening/obrecz_zloto"
+    return {"textures": {"face": "mchosting:item/lowy/trening/zlote_pole", "edge": gold, "particle": gold},
+            "elements": elements}
 
 
 # ---------------------------------------------------------------- the weapons in the hand
@@ -310,6 +352,7 @@ def build(generator):
 
     for name in BOARDS:
         generator.save(painting(name), "textures", "item", "lowy", "trening", f"tarcza_{name}.png")
+        generator.save(material(*BOARDS[name][0]), "textures", "item", "lowy", "trening", f"obrecz_{name}.png")
         write(f"tarcza_{name}", board(name))
     generator.save(back(), "textures", "item", "lowy", "trening", "tarcza_tyl.png")
     generator.save(field_face(), "textures", "item", "lowy", "trening", "zlote_pole.png")

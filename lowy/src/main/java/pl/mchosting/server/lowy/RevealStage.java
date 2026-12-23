@@ -42,8 +42,6 @@ final class RevealStage {
     private static final int COUNT_TICKS = 8;
 
     private static final int EPIC_COUNT_TICKS = 22;
-    /** Other animals keep so many blocks off the line between the camera and the catch. */
-    private static final double ROOM = 1.5;
     /** How far over the middle of the catch the camera watches the roll from. */
     private static final double LIFT = 1.05;
     /** So far to each side of the catch everything should be seen. */
@@ -136,18 +134,6 @@ final class RevealStage {
     /** Where the camera watches the roll of an animal from, {@code height} tall, when it stands {@code away} from it. */
     static Location place(Location feet, double height, Vector away, double raised) {
         return feet.clone().add(away.clone().multiply(distance(height))).add(0, height * .5 + LIFT + raised, 0);
-    }
-
-    /**
-     * True for an animal that walks or flies between the camera and the catch, or right next to the camera.
-     * {@code middle} is its middle, {@code size} its height or width, whichever is more.
-     */
-    static boolean inTheWay(Vector camera, Vector caught, Vector middle, double size) {
-        Vector way = caught.clone().subtract(camera);
-        double along = middle.clone().subtract(camera).dot(way) / Math.max(1e-6, way.lengthSquared());
-        if (along > .85) return false;
-        Vector nearest = camera.clone().add(way.multiply(Math.max(0, along)));
-        return nearest.distance(middle) < ROOM + size / 2;
     }
 
     /** The end of the roll: the name of the catch in big letters, its odds and its income. */
