@@ -1304,15 +1304,15 @@ final class Expedition {
             m.armorChanged();
             m.tell(ArmorItems.tag(set) + "Nowa zbroja • " + set.title + " <gray>• "
                     + String.join(", ", set.whole().lines()));
-            m.tell("<gray>Masz ją na sobie. Zmienisz ją w Kuźni albo klikając zbroję w ekwipunku. Możesz ją też"
-                    + " ukryć, a bonusy zostaną.");
+            m.tell("<gray>Masz ją na sobie. Zmienisz ją u Zbrojmistrza, przy wejściu na plac, albo klikając zbroję w"
+                    + " ekwipunku. Możesz ją też zdjąć, a bonusy zostaną.");
             return;
         }
         int has = m.wardrobe.fragments(set);
         m.tell(ArmorItems.tag(set) + "Zbroja • +" + find.fragments() + " "
                 + (find.fragments() == 1 ? "fragment" : "fragmenty") + " • " + set.title + " <gray>• masz " + has
                 + (has >= Wardrobe.FRAGMENTS
-                        ? ", <gold>możesz wykuć część w Kuźni"
+                        ? ", <gold>możesz wykuć część u Zbrojmistrza"
                         : " z " + Wardrobe.FRAGMENTS + " na część"));
     }
 

@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Random;
+import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -74,6 +75,9 @@ final class ArmorLook {
     /** Null for bare arms. */
     private Arms arms;
 
+    /** Whether the things the member bought are hidden now. */
+    private boolean bare;
+
     private Location before;
     private boolean busy;
     private int now;
@@ -102,8 +106,9 @@ final class ArmorLook {
         now++;
         List<ArmorSet> seen = new ArrayList<>();
         for (ArmorPart part : ArmorPart.values()) seen.add(m.wardrobe.seen(part));
-        boolean changed = !seen.equals(drawn);
-        if (changed) {
+        boolean changed = strip(outfits);
+        if (!seen.equals(drawn)) {
+            changed = true;
             drawn = seen;
             dress(outfits);
         }
@@ -117,9 +122,28 @@ final class ArmorLook {
         }
     }
 
-    /** Takes the armour off a member who leaves Legendy. */
+    /**
+     * Hides or shows what the member bought in the shop, as they chose. True when that changed something.
+     *
+     * <p>Whoever puts on something new in the shop sees everything again, and so the choice is over.
+     */
+    private boolean strip(Outfits outfits) {
+        UUID id = m.player.getUniqueId();
+        if (bare && m.wardrobe.bare() && !outfits.boughtHidden(id)) {
+            m.wardrobe.strip(false);
+            m.save();
+        }
+        if (bare == m.wardrobe.bare()) return false;
+        bare = m.wardrobe.bare();
+        outfits.hideBought(id, bare);
+        return true;
+    }
+
+    /** Takes the armour off a member who leaves Legendy, and puts on what they bought. */
     void clear(Outfits outfits) {
         outfits.wear(m.player.getUniqueId(), Outfit.NONE);
+        outfits.hideBought(m.player.getUniqueId(), false);
+        bare = false;
         hung.clear();
         drawn = List.of();
         arms = null;

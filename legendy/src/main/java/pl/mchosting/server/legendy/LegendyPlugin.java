@@ -44,11 +44,11 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     }
 
     /**
-     * The Colosseum world. v11 is the small town in the old ruin with the altar of the rainbow egg: chunks generated
-     * earlier keep their old blocks, so a new layout needs a new world. Older worlds stay on disk untouched; no player
+     * The Colosseum world. v12 is the small town in the old ruin with the altar of the rainbow egg and the armourer's
+     * plate: chunks generated earlier keep their old blocks, so a new layout needs a new world. Older worlds stay on disk untouched; no player
      * data lives in them.
      */
-    static final String COLOSSEUM_WORLD = Weather.PREFIX + "koloseum_v11";
+    static final String COLOSSEUM_WORLD = Weather.PREFIX + "koloseum_v12";
 
     private World world;
     private LobbyService lobby;
@@ -406,7 +406,8 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         if (m.roster.unlocked == 0) m.tell("<gold>Pierwszy krok • otwórz Mapę lochów i wybierz Bramę Zielonej Doliny.");
         if (m.armorNews)
             m.tell("<gold>Nowość • zbroje zamiast Siły i Skupienia! <gray>Za wygrane wcześniej lochy masz już pierwsze"
-                    + " części. Otwórz ekwipunek i kliknij napierśnik. Tam też możesz zbroję ukryć.");
+                    + " części. Zmienisz je u Zbrojmistrza, po prawej stronie drogi od wejścia.");
+        if (m.wardrobe.bare()) m.tell("<gray>Rzeczy ze sklepu masz tu zdjęte. Założysz je z powrotem u Zbrojmistrza.");
         for (int hero : m.roster.benched)
             m.tell("<gold>Nowość • w walce są teraz 3 miejsca dla pomocników, a każdy z nich jest silniejszy. <gray>"
                     + Roster.NAMES[hero] + " wraca do kolekcji ze wszystkimi ulepszeniami. Skład zmienisz u druida.");
@@ -584,6 +585,11 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                 menus.companions(m);
                 return;
             }
+            // The table on the armourer's plate and the one in the forge.
+            if (e.getClickedBlock() != null && e.getClickedBlock().getType() == Material.SMITHING_TABLE) {
+                menus.armor(m);
+                return;
+            }
             if (openEgg(room, m, -1)) return;
             if (slot == Menus.COMPASS_SLOT) menus.compass(m);
             else if (slot == Menus.MENU_SLOT) open(id);
@@ -619,8 +625,11 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             event.setCancelled(true);
             Member m = members.get(player.getUniqueId());
             if (event.getHand() == EquipmentSlot.HAND && m != null) {
-                if (keeper == Colosseum.FORGE_STATION) menus.forge(m);
-                else menus.companions(m);
+                switch (keeper) {
+                    case Colosseum.FORGE_STATION -> menus.forge(m);
+                    case Colosseum.ARMOR_STATION -> menus.armor(m);
+                    default -> menus.companions(m);
+                }
             }
             return;
         }

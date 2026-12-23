@@ -54,8 +54,6 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import pl.mchosting.server.api.Cosmetics;
 import pl.mchosting.server.api.Outfit;
-import pl.mchosting.server.api.PlayerProfile;
-import pl.mchosting.server.api.ProfileService;
 
 /**
  * Shows what every online player wears: headwear, gloves, boots and wings (real locked items, see {@link
@@ -238,7 +236,6 @@ final class Wearers implements Listener {
 
     private final org.bukkit.plugin.Plugin plugin;
     private final Server server;
-    private final ProfileService profiles;
     private final Map<UUID, Worn> worn = new HashMap<>();
     private long tick;
 
@@ -248,17 +245,10 @@ final class Wearers implements Listener {
     private final WornItems items;
     private final Suits suits;
 
-    Wearers(
-            org.bukkit.plugin.Plugin plugin,
-            ProfileService profiles,
-            TryOns tryOns,
-            Riders riders,
-            Suits suits,
-            EffectSettings effects) {
+    Wearers(org.bukkit.plugin.Plugin plugin, TryOns tryOns, Riders riders, Suits suits, EffectSettings effects) {
         this.plugin = plugin;
         this.effects = effects;
         this.server = plugin.getServer();
-        this.profiles = profiles;
         this.tryOns = tryOns;
         this.riders = riders;
         this.suits = suits;
@@ -328,11 +318,7 @@ final class Wearers implements Listener {
 
     private void update(Player player, boolean pack) {
         Optional<Cosmetic> tried = tryOns.current(player.getUniqueId(), System.currentTimeMillis());
-        Cosmetics cosmetics = TryOns.apply(
-                profiles.profile(player.getUniqueId())
-                        .map(PlayerProfile::cosmetics)
-                        .orElse(Cosmetics.NONE),
-                tried);
+        Cosmetics cosmetics = suits.shown(player.getUniqueId(), tried);
         boolean hidden = player.getGameMode() == GameMode.SPECTATOR || player.isInvisible() || player.isDead();
         Worn state = worn.computeIfAbsent(player.getUniqueId(), id -> new Worn());
         Location at = player.getLocation();

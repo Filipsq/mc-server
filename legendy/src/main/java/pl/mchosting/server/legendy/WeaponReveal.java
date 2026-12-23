@@ -80,7 +80,7 @@ final class WeaponReveal {
         remove();
         member.tell(
                 fresh
-                        ? "<green>Nowa broń czeka w Zbrojowni • kliknij ją, aby wziąć do ręki."
+                        ? "<green>Nowa broń czeka w oknie Broń • kliknij ją, aby wziąć do ręki."
                         : "<gray>Tę broń już masz • zamieniona na doświadczenie.");
         return false;
     }
