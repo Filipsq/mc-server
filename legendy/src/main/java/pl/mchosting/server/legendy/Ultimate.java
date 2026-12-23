@@ -13,14 +13,14 @@ enum Ultimate {
             "Walgar",
             "Wędrowna Wyspa",
             "Wielka fala",
-            "zmywa wrogów na 1 s, +15 ❤ i leczenie przez 3 s",
+            "zmywa wrogów na 1 s, +20 ❤ i leczenie przez 3 s",
             Affinity.WATER,
             Affinity.WIND),
     KAIRON(
             "Kairon",
             "Jeleń Zorzy",
             "Taniec zorzy",
-            "3 s zamrożenia i trzy podwójne trafienia",
+            "3 s zamrożenia i cztery podwójne trafienia",
             Affinity.ICE,
             Affinity.STORM),
     KARMELO(

@@ -25,9 +25,8 @@ final class CompanionTeamTest {
         assertEquals(TeamChange.IN_TEAM, r.equip(0));
         assertEquals(TeamChange.DONE, r.equip(1));
         assertEquals(TeamChange.DONE, r.equip(2));
-        assertEquals(TeamChange.DONE, r.equip(3));
-        assertEquals(TeamChange.FULL, r.equip(4));
-        assertEquals(List.of(0, 1, 2, 3), r.team);
+        assertEquals(TeamChange.FULL, r.equip(3));
+        assertEquals(List.of(0, 1, 2), r.team);
         assertEquals(TeamChange.NOT_OWNED, r.equip(-1));
         assertEquals(TeamChange.NOT_OWNED, r.equip(Roster.NAMES.length));
     }
@@ -48,14 +47,13 @@ final class CompanionTeamTest {
         Roster r = owning(1, 2, 3, 4);
         r.equip(1);
         r.equip(2);
-        r.equip(3);
-        assertEquals(TeamChange.DONE, r.replace(2, 4));
-        assertEquals(List.of(0, 1, 4, 3), r.team);
-        assertEquals(TeamChange.IN_TEAM, r.replace(1, 3));
-        assertEquals(TeamChange.IN_TEAM, r.replace(1, 1));
-        assertEquals(TeamChange.NOT_IN_TEAM, r.replace(2, 1));
-        assertEquals(TeamChange.NOT_OWNED, r.replace(1, 9));
-        assertEquals(List.of(0, 1, 4, 3), r.team);
+        assertEquals(TeamChange.DONE, r.replace(1, 4));
+        assertEquals(List.of(0, 4, 2), r.team);
+        assertEquals(TeamChange.IN_TEAM, r.replace(4, 2));
+        assertEquals(TeamChange.IN_TEAM, r.replace(4, 4));
+        assertEquals(TeamChange.NOT_IN_TEAM, r.replace(3, 1));
+        assertEquals(TeamChange.NOT_OWNED, r.replace(4, 9));
+        assertEquals(List.of(0, 4, 2), r.team);
         assertEquals(r.save(), Roster.load(r.save()).save());
         assertEquals(r.team, Roster.load(r.save()).team);
     }
@@ -78,6 +76,51 @@ final class CompanionTeamTest {
         // Saved again in the current format: the shared egg counter (7) went to every egg.
         assertEquals(7, r.pity[42]);
         assertEquals(r.save(), Roster.load(r.save()).save());
+    }
+
+    /** A save of a player whose team had four companions. */
+    private static Roster fromFour(Roster r, Integer... team) {
+        String save = r.save();
+        return Roster.load(save.substring(0, save.length() - 1) + ""
+                + String.join(
+                        ",", java.util.Arrays.stream(team).map(String::valueOf).toList()));
+    }
+
+    @Test
+    void aTeamOfFourKeepsItsBestThreeAndLosesNobody() {
+        Roster r = owning(1, 6, 13);
+        r.xp[6] = 200;
+        r.stars[1] = 2;
+        r.copies[1] = 3;
+        Roster now = fromFour(r, 0, 1, 6, 13);
+        assertEquals(Roster.TEAM_MAX, now.team.size());
+        assertEquals(1, now.benched.size());
+        int out = now.benched.getFirst();
+        for (int id : List.of(0, 1, 6, 13)) assertTrue(now.owns(id) && (now.team.contains(id) || id == out));
+        for (int id : now.team) assertTrue(now.power(id) >= now.power(out) || out != 0);
+        assertEquals(2, now.stars[1]);
+        assertEquals(3, now.copies[1]);
+        assertEquals(200, now.xp[6]);
+        // The next time there is nothing left to tell.
+        assertEquals(List.of(), Roster.load(now.save()).benched);
+        // The trio of ice stays together, though the one of fire alone is a little stronger than each of them.
+        Roster ice = owning(2, 14, 3);
+        ice.xp[3] = 150;
+        assertEquals(List.of(3), fromFour(ice, 0, 3, 2, 14).benched);
+    }
+
+    @Test
+    void threeCompanionsAreAsStrongAsFourWere() {
+        Roster r = new Roster();
+        for (int id = 0; id < Roster.NAMES.length; id += 7)
+            for (int xp : new int[] {1, 100, 290, 490})
+                for (int stars = 0; stars <= Roster.MAX_STARS; stars++) {
+                    r.xp[id] = xp;
+                    r.stars[id] = stars;
+                    int before = 5 + (Ultimate.of(id) != null ? Ultimate.BONUS : Roster.rank(id) * 2) + r.level(id);
+                    assertEquals(4 * before, 3 * r.basePower(id), 1.5);
+                    assertEquals(4 * before * (2 + stars) / 2.0, 3 * r.power(id), 1.5);
+                }
     }
 
     @Test

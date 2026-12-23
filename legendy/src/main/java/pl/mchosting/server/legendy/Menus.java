@@ -30,9 +30,9 @@ final class Menus {
             Consumer<Expedition> started) {}
 
     /** Hotbar slot of the compass in the Colosseum (key 7). */
-    static final int COMPASS_SLOT = 6;
+    static final int COMPASS_SLOT = 8;
     /** Hotbar slot of the Legends menu (key 9). */
-    static final int MENU_SLOT = 8;
+    static final int MENU_SLOT = 6;
 
     private final Plugin plugin;
     private final Hooks hooks;

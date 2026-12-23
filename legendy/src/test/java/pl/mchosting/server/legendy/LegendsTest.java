@@ -69,14 +69,14 @@ final class LegendsTest {
         assertFalse(r.toggle(1));
         for (int i = 1; i <= 4; i++) {
             r.xp[i] = 1;
-            assertEquals(i != 4, r.toggle(i));
+            assertEquals(i < Roster.TEAM_MAX, r.toggle(i));
         }
         assertTrue(r.toggle(1));
         assertTrue(r.toggle(4));
         r.gems = r.price(4);
         assertTrue(r.evolve(4));
         assertFalse(r.evolve(4));
-        assertEquals(12, r.power(4));
+        assertEquals(16, r.power(4));
         r.reward(0, true);
         r.pity[3] = 13;
         assertEquals(r.save(), Roster.load(r.save()).save());
@@ -489,9 +489,9 @@ final class LegendsTest {
         Affinity.enhance(battle, r, 0, chain, Affinity.Pair.ECLIPSE);
         assertEquals(hp - r.power(0), battle.enemy);
         assertEquals(3, battle.freeze);
-        assertEquals(16, battle.shield);
+        assertEquals(21, battle.shield);
         assertEquals(1, battle.marks);
-        assertEquals(3, chain.energy);
+        assertEquals(4, chain.energy);
         assertEquals(20, Affinity.cooldown(r, 0));
     }
 

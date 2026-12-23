@@ -86,28 +86,31 @@ final class CompanionOrbit {
         return need * near * Math.clamp(left / STEP, 0, 1) * Math.clamp((OVERHEAD - high) / .8, 0, 1);
     }
 
+    /**
+     * In the lobby the walkers follow in a row behind their owner (Fiq 2026-12-21: "postaci chodzące, tak jak latające,
+     * powinny być za mną. Wszystkie"), the outer ones a little further back: the place {x, z} from the middle of the
+     * row, which goes along (headX, headZ). {@code side} -1 swaps left and right ({@link CompanionFollow#side}).
+     */
+    static double[] row(int index, int total, double headX, double headZ, int side, Room room) {
+        double lateral = side * ((index - (total - 1) / 2.0) * ROW + room.shift);
+        double back = Math.abs(lateral) * .3 + room.ahead;
+        return new double[] {-headZ * lateral - headX * back, headX * lateral - headZ * back};
+    }
+
     static double[] offset(
-            int index,
-            int total,
-            boolean flying,
-            boolean fight,
-            long frame,
-            double forwardX,
-            double forwardZ,
-            double motion) {
-        return offset(index, total, flying, fight, frame, forwardX, forwardZ, motion, Room.USUAL);
+            int index, int total, boolean flying, long frame, double forwardX, double forwardZ, double motion) {
+        return offset(index, total, flying, frame, forwardX, forwardZ, motion, Room.USUAL);
     }
 
     /**
      * Offset {x, y, z} from the owner's feet for companion {@code index} of {@code total}. {@code forwardX, forwardZ}
-     * is the owner's flat looking direction (unit), {@code fight} tightens the walkers' ring, {@code motion} is how
-     * much the owner walks (0 standing, 1 walking or faster).
+     * is the owner's flat looking direction (unit), {@code motion} is how much the owner walks (0 standing, 1 walking or
+     * faster). Walkers are here only in a fight; in the lobby they have their {@link #row}.
      */
     static double[] offset(
             int index,
             int total,
             boolean flying,
-            boolean fight,
             long frame,
             double forwardX,
             double forwardZ,
@@ -123,13 +126,6 @@ final class CompanionOrbit {
             double y = HOVER + rank * .35 + Math.sin(frame * .9 + index * 1.9) * BOB;
             // The owner's right hand (Minecraft: x east, z south) is (-forwardZ, forwardX).
             return new double[] {-forwardZ * lateral - forwardX * back, y, forwardX * lateral - forwardZ * back};
-        }
-        if (!fight) {
-            // In the lobby the walkers follow in a row behind their owner (Fiq 2026-12-21: "postaci chodzące, tak
-            // jak latające, powinny być za mną. Wszystkie"), the outer ones a little further back.
-            double lateral = (index - (total - 1) / 2.0) * ROW + room.shift;
-            double back = FOLLOW + Math.abs(lateral) * .3 + room.ahead;
-            return new double[] {-forwardZ * lateral - forwardX * back, 0, forwardX * lateral - forwardZ * back};
         }
         // In a fight they stroll round the owner on a slowly turning ring and keep the middle of the view clear.
         double a = share + 2 * Math.PI * frame / WALK_TURN + Math.sin(frame * .05 + index) * .35;

@@ -69,7 +69,7 @@ final class HomeScreen extends MenuScreen {
                 item(Material.AMETHYST_SHARD)
                         .name(TURQUOISE + "Pomocnicy")
                         .line("Twoja drużyna, kolekcja i synergie.")
-                        .line(TEXT + "Drużyna: " + SUCCESS + r.team.size() + "/4")
+                        .line(TEXT + "Drużyna: " + SUCCESS + r.team.size() + "/" + Roster.TEAM_MAX)
                         .action("LPM", "otwórz pomocników")
                         .hidden(player)
                         .build(),
@@ -156,7 +156,7 @@ final class HomeScreen extends MenuScreen {
                 item(Material.RECOVERY_COMPASS)
                         .name(GOLD + "Kompas Koloseum")
                         .line("Szybka podróż do stanowisk.")
-                        .line(MUTED + "Też na pasku: slot 7.")
+                        .line(MUTED + "Też na pasku: slot 9.")
                         .action("LPM", "otwórz kompas")
                         .hidden(player)
                         .build(),
@@ -167,8 +167,8 @@ final class HomeScreen extends MenuScreen {
                         .name(GOLD + "Jak grać?")
                         .line("Slot 1: broń • LPM atak, PPM i Shift+PPM moce.")
                         .line("F: ultimate • Q lub 2× A/S/D: unik.")
-                        .line("Sloty 2–5: pomocnicy (PPM w walce).")
-                        .line("Slot 7: kompas • Slot 9: to menu.")
+                        .line("Sloty 2–4: pomocnicy (PPM w walce).")
+                        .line("Slot 7: to menu • Slot 9: kompas.")
                         .model(player, "menu", "help")
                         .build(),
                 (Runnable) null);

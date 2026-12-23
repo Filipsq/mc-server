@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * "Dobierz drużynę" (Fiq 2026-12-20): a recommended team of up to four owned companions. It weighs each companion's
- * power and the synergies the team turns on (trios of one element, element pairs), so a trio can win over the four
+ * "Dobierz drużynę" (Fiq 2026-12-20): a recommended team of up to {@link Roster#TEAM_MAX} owned companions. It weighs each companion's
+ * power and the synergies the team turns on (trios of one element, element pairs), so a trio can win over the
  * strongest. It is an approximation (seeds and swaps, not every combination), so the menu calls it a recommendation.
  * Pure: it works on a snapshot and can run off the server thread.
  */

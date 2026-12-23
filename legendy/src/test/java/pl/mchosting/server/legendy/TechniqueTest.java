@@ -35,11 +35,11 @@ final class TechniqueTest {
         battle.health = 50;
         int hp = battle.enemy;
         battle.prepareCast(6, 25, 10);
-        assertEquals(68, battle.health);
+        assertEquals(74, battle.health);
         battle.revived = true;
         battle.prepareCast(10, 25, 10);
         assertFalse(battle.phoenix);
-        assertEquals(8, battle.shield);
+        assertEquals(11, battle.shield);
         assertEquals(40, battle.prepareCast(9, 25, 10));
         assertEquals(1, battle.freeze);
         assertEquals(hp, battle.enemy);

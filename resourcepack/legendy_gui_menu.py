@@ -1840,7 +1840,7 @@ OVERLAYS.update({
 
 def window_hatch_result():
     """After a hatch: the companion (slot 19) with its power, what hatched (13..17), synergies and comparison (21, 24),
-    the team (32..35), then Wyposaż / Otwórz ponownie (price on SMALL_LINES[7]) / Pomocnicy / Do jajka and the
+    the team (33..35), then Wyposaż / Otwórz ponownie (price on SMALL_LINES[7]) / Pomocnicy / Do jajka and the
     balance. The name (live, on the title line) starts at x = 10."""
     image = base_window()
     plate(image, (4, 3, W - 4, 35), fill="#123548", edge="#F6C453", radius=4)
@@ -1864,7 +1864,7 @@ def window_hatch_result():
         text(image, (x + 20, y + 9.3), label, 5, "#F1F5FF", anchor="lm")
     x, y = G.slot_xy(30)
     text(image, (x + 5, y + 9.3), "Drużyna", 5, "#F1F5FF", anchor="lm")
-    for slot in (32, 33, 34, 35):
+    for slot in (33, 34, 35):
         G.well(d, *G.slot_xy(slot), fill="#0A1020", outline="#64E99B")
     for (a, b), label, fill, edge in (((36, 37), "Wyposaż", "#5a4a1d", "#F6C453"),
                                       ((41, 42), "Pomocnicy", "#18405a", "#20D6C7"),

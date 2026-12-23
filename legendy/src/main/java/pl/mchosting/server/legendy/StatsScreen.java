@@ -79,7 +79,7 @@ final class StatsScreen extends MenuScreen {
                 Material.AMETHYST_SHARD,
                 "Pomocnicy",
                 TEXT + s.owned() + "/" + Roster.NAMES.length + " odkrytych",
-                "Drużyna: " + r.team.size() + "/4");
+                "Drużyna: " + r.team.size() + "/" + Roster.TEAM_MAX);
         card(
                 3,
                 Material.NETHER_STAR,

@@ -183,7 +183,14 @@ final class Battle {
         enemy -= prepareCast(id, power, power);
     }
 
-    /** Apply support effects immediately. The caller delivers direct damage at contact. */
+    /** Health a second of regeneration gives back. */
+    private static final int REGEN = 7;
+
+    /**
+     * Apply support effects immediately. The caller delivers direct damage at contact. What heals, shields and marks is
+     * four thirds of what it was in teams of four; the seconds of freezing are the same, as a longer one would hold a
+     * boss for good.
+     */
     int prepareCast(int id, int power, int strike) {
         Ultimate ultimate = Ultimate.of(id);
         if (ultimate != null) return prepareCast(ultimate, power, strike);
@@ -191,7 +198,7 @@ final class Battle {
         int damage = 0;
         switch (id % Roster.GROUP) {
             case 0 -> {
-                shield = Math.min(35, shield + 15);
+                shield = Math.min(35, shield + 20);
                 damage += strike * 5;
             }
             case 1 -> regen = 5;
@@ -203,18 +210,18 @@ final class Battle {
                 fire = 5;
                 burn = power;
             }
-            case 4 -> marks += 2;
+            case 4 -> marks += 3;
             case 5 -> {
                 freeze = Math.max(2, freeze);
                 marks++;
             }
             case 6 -> {
-                heal(18);
-                shield = Math.max(8, shield);
+                heal(24);
+                shield = Math.max(11, shield);
             }
             case 7 -> {
                 damage += strike * 3;
-                shield = Math.min(35, shield + 10);
+                shield = Math.min(35, shield + 13);
             }
             case 8 -> reflection = power * 4;
             case 9 -> {
@@ -224,26 +231,26 @@ final class Battle {
             case 10 -> phoenix = !revived;
             case 11 -> damage += strike * 2;
             case 12 -> {
-                marks += 3;
+                marks += 4;
                 damage += strike;
             }
             case 13 -> damage += strike * (enemy * 3 < maxEnemy() ? 8 : 4);
             case 14 -> {
                 freeze = 4;
-                heal(10);
+                heal(13);
             }
             default -> throw new IllegalArgumentException("Invalid companion");
         }
         switch (id / Roster.GROUP) {
-            case 1 -> heal(5);
-            case 2 -> shield = Math.min(35, shield + 6);
+            case 1 -> heal(7);
+            case 2 -> shield = Math.min(35, shield + 8);
             case 3 -> freeze = Math.min(5, freeze + 1);
             case 4 -> marks++;
             case 5 -> regen = Math.min(8, regen + 2);
             case 6 -> damage += strike * 2;
             case 7 -> {
-                heal(3);
-                shield = Math.min(35, shield + 3);
+                heal(4);
+                shield = Math.min(35, shield + 4);
             }
             case 8 -> reflection += power;
             case 10 -> {
@@ -271,13 +278,13 @@ final class Battle {
         return switch (hero) {
             case WALGAR -> {
                 freeze = Math.max(1, freeze);
-                heal(15);
+                heal(20);
                 regen = Math.max(3, regen);
                 yield strike * 2;
             }
             case KAIRON -> {
                 freeze = Math.max(3, freeze);
-                marks += 3;
+                marks += 4;
                 yield strike;
             }
             case KARMELO -> {
@@ -291,9 +298,9 @@ final class Battle {
                         yield strike * 8;
                     }
                     case 1 -> {
-                        outcome = "zielona mikstura, +25 ❤ i 10 osłony";
-                        heal(25);
-                        shield = Math.min(35, shield + 10);
+                        outcome = "zielona mikstura, +33 ❤ i 13 osłony";
+                        heal(33);
+                        shield = Math.min(35, shield + 13);
                         yield strike;
                     }
                     case 2 -> {
@@ -302,16 +309,16 @@ final class Battle {
                         yield strike * 3;
                     }
                     default -> {
-                        outcome = "złota mikstura, cztery podwójne trafienia";
-                        marks += 4;
+                        outcome = "złota mikstura, pięć podwójnych trafień";
+                        marks += 5;
                         yield strike * 2;
                     }
                 };
             case ARLEKIN ->
                 switch (drawn = mask++ % 3) {
                     case 0 -> {
-                        outcome = "wesoła maska, +20 ❤ i leczenie przez 2 s";
-                        heal(20);
+                        outcome = "wesoła maska, +27 ❤ i leczenie przez 2 s";
+                        heal(27);
                         regen = Math.max(2, regen);
                         yield strike;
                     }
@@ -382,7 +389,7 @@ final class Battle {
         if (health <= 0) return Result.LOSS;
         if (regen > 0) {
             regen--;
-            heal(5);
+            heal(REGEN);
         }
         if (fire > 0) {
             fire--;
