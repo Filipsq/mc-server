@@ -74,7 +74,8 @@ final class HatcheryScreen extends MenuScreen {
                     !info.unlocked() ? "#9AA8C4" : info.missing() > 0 ? "#FF6464" : "#64E99B");
             if (found(egg) == Atlas.pool(egg).length) title.tick(EGGS[i]);
         }
-        title.label(LegendStyle.text("<#F1F5FF>Wylęgarnia • " + Atlas.REGIONS[region]), 40);
+        // The region alone: with "Wylęgarnia • " before it, most of them ran past the frame.
+        title.label(LegendStyle.text("<#F1F5FF>" + Atlas.REGIONS[region]), 40);
         return title.build(player, "<dark_gray>Wylęgarnia • " + Atlas.REGIONS[region]);
     }
 

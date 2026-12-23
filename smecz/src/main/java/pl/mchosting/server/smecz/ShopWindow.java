@@ -67,6 +67,11 @@ final class ShopWindow {
         return item;
     }
 
+    /** The open door of every button that goes back or leaves; a cross only closes a window. */
+    static ItemStack door(Server server, ItemStack item) {
+        return withModel(server, item, "gui/back");
+    }
+
     /** Characters that move the pen left by {@code pixels}, at most 511. */
     private static String left(int pixels) {
         StringBuilder out = new StringBuilder();

@@ -131,7 +131,7 @@ final class FriendMenu {
         if (senders.isEmpty()) {
             menu.set(22, icon(Material.PAPER, "<gray>Brak zaproszeń", List.of("Zaproszenia ważne są 5 minut.")));
         }
-        backButton(friends, menu);
+        backButton(friends, menu, player);
         menu.open(player);
     }
 
@@ -162,7 +162,7 @@ final class FriendMenu {
                             "<gray>Nikogo nowego online",
                             List.of("Wpisz <white>/znajomi dodaj nick</white>, gdy ktoś wejdzie.")));
         }
-        backButton(friends, menu);
+        backButton(friends, menu, player);
         menu.open(player);
     }
 
@@ -187,10 +187,10 @@ final class FriendMenu {
         menu.open(player);
     }
 
-    private static void backButton(Friends friends, Menu menu) {
+    private static void backButton(Friends friends, Menu menu, Player player) {
         menu.set(
                 ADD,
-                icon(Material.ARROW, "<white>Wróć do znajomych", List.of()),
+                FriendWindows.door(player.getServer(), icon(Material.OAK_DOOR, "<white>Wróć do znajomych", List.of())),
                 (clicker, click) -> main(friends, clicker, 0));
     }
 

@@ -129,7 +129,11 @@ final class ForestShop implements ShopSection, Listener {
                             confirm.description,
                             "Zapłacisz " + confirm.cost(),
                             "Jednorazowy zakup na konto"));
-            menu.setItem(24, icon(Material.RED_CONCRETE, "Wróć bez zakupu"));
+            ItemStack back = icon(Material.OAK_DOOR, "Wróć bez zakupu");
+            // The open door means "back" on the whole server.
+            if (Bukkit.getServer().isResourcePackRequired())
+                back.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "gui/back")));
+            menu.setItem(24, back);
         }
         player.openInventory(menu);
         if (player.getOpenInventory().getTopInventory() == menu) views.put(id, new View(menu, confirm));

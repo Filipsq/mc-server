@@ -106,6 +106,11 @@ final class GuildCanvas {
         pen = x;
     }
 
+    /** The font that draws {@code size} with its cells' top at {@code top}. */
+    static Key font(Size size, int top) {
+        return Key.key("mchosting", "legendy_guild/" + size.name().toLowerCase(java.util.Locale.ROOT) + top);
+    }
+
     /**
      * Writes {@code text} with its cells' top at {@code y}, aligned at {@code x}, at most {@code max}
      * pixels wide (0: no limit), in colour {@code hex} ("#F1F5FF").
@@ -121,7 +126,7 @@ final class GuildCanvas {
         };
         moveTo(start);
         parts.add(Component.text(value)
-                .font(Key.key("mchosting", "legendy_guild/" + size.name().toLowerCase(java.util.Locale.ROOT) + top))
+                .font(font(size, top))
                 .color(Objects.requireNonNull(TextColor.fromHexString(hex))));
         pen = start + w;
         return this;
