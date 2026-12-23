@@ -224,17 +224,19 @@ final class LegendStyle {
             return this;
         }
 
+        /** The finished item. Every call gives another one, so the builder can go on and never changes it. */
         ItemStack build() {
             List<Component> all = new ArrayList<>(lore);
             all.add(Component.empty());
             all.addAll(actions);
             List<Component> shown = Tooltip.lines(all);
-            item.editMeta(meta -> {
+            ItemStack built = item.clone();
+            built.editMeta(meta -> {
                 meta.displayName(name);
                 meta.lore(shown);
                 meta.setMaxStackSize(99);
             });
-            return item;
+            return built;
         }
     }
 

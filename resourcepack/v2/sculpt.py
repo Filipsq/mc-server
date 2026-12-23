@@ -375,8 +375,12 @@ class Sculpt:
             self.density *= .96
         spots, used = packed
         self._paint(faces, spots, lo, hi).save(folder / (key + ".png"))
-        elements = []
+        elements, number = [], {}
         for b in boxes:
+            # The game refuses the whole model for one box without a face, so a box buried in others stays out.
+            if not any((b.n, f) in faces for f in FACES):
+                continue
+            number[b.n] = len(elements)
             e = {"from": [round_(v) for v in place(b.c) - b.h * k], "to": [round_(v) for v in place(b.c) + b.h * k]}
             turn = [round_(v, 3) for v in angles(b.r)]
             if any(turn):
@@ -400,7 +404,8 @@ class Sculpt:
                 e["faces"][f] = {"texture": "#skin", "uv": [round_(v * 16 / SIZE, 4) for v in uv]}
             elements.append(e)
         bones = {n: dict(parent=b.parent, pivot=[round_(v) for v in place(b.at)] if n != "body" else [8, 8, 8],
-                         moves=b.moves, elements=[x.n for x in boxes if x.bone == n]) for n, b in self.bones.items()}
+                         moves=b.moves, elements=[number[x.n] for x in boxes if x.bone == n and x.n in number])
+                 for n, b in self.bones.items()}
         self.used = used
         return elements, bones, k
 
