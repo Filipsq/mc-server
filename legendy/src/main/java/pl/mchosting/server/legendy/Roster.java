@@ -139,6 +139,12 @@ final class Roster {
     /** The rainbow egg ({@link UltimateEgg}): its shells, its eggs since the last ultimate one, eggs left with luck. */
     int shells, rainbow, clover;
 
+    /**
+     * The prize of a rainbow egg that is still opening: it is the player's already, and saved, but nothing beside the egg
+     * may give it away before the show is over. Null when no egg opens.
+     */
+    UltimateEgg.Drop secret;
+
     Roster() {
         xp[0] = 1;
     }
@@ -232,6 +238,18 @@ final class Roster {
     }
 
     static final int TEAM_MAX = 4;
+
+    /** The team as the lobby may show it now: without a companion whose egg is still opening. */
+    List<Integer> shownTeam() {
+        if (secret == null || !secret.fresh()) return team;
+        return team.stream().filter(id -> id != secret.hero()).toList();
+    }
+
+    /** The crystals as the lobby may tell them now. */
+    int shownGems() {
+        boolean hidden = secret != null && secret.prize() == UltimateEgg.Prize.GEMS;
+        return hidden ? Math.max(0, gems - UltimateEgg.GEMS) : gems;
+    }
 
     boolean owns(int id) {
         return id >= 0 && id < xp.length && xp[id] > 0;

@@ -157,7 +157,12 @@ final class RainbowStand {
         for (int k = 0; k < UltimateEgg.SHELLS; k++)
             show.shells.add(spawn(altar, part("legendy/skorupka"), new Matrix4f().scale(0)));
         for (Member other : room.party) HatcherySfx.activate(other, altar);
-        m.player.sendActionBar(text("<gray>Shift • pomiń animację"));
+        m.player.sendActionBar(text(hint()));
+    }
+
+    /** What the opener reads over the hotbar meanwhile: how to skip, for as long as there is something to skip. */
+    String hint() {
+        return show != null && RainbowTimeline.skip(show.t) > show.t ? "<gray>Shift • pomiń animację" : "";
     }
 
     // ------------------------------------------------------------------------------------------ loop

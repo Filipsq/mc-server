@@ -785,6 +785,8 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             return false;
         }
         m.save();
+        // Whatever ends the show calls hatched, and only then the lobby may tell what was inside.
+        m.roster.secret = drop;
         m.player.closeInventory();
         Location view = RainbowStand.view(room, m.player);
         if (view != null) m.player.teleport(view);
@@ -794,6 +796,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
 
     /** The show of a rainbow egg is over, or something cut it short. */
     private void hatched(Member m, Expedition room, UltimateEgg.Drop drop, boolean free) {
+        m.roster.secret = null;
         UUID id = m.player.getUniqueId();
         if (drop.prize() == UltimateEgg.Prize.GEMS) m.tell("<aqua>◆ +" + drop.prize().label + " z tęczowego jajka");
         else {

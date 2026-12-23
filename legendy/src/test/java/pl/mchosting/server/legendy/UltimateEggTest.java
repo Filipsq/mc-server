@@ -58,6 +58,31 @@ final class UltimateEggTest {
     }
 
     @Test
+    void nothingGivesThePrizeAwayWhileTheEggOpens() {
+        Random dice = new Random(8);
+        Set<Prize> seen = new HashSet<>();
+        for (int i = 0; i < 400; i++) {
+            Roster r = new Roster();
+            r.shells = UltimateEgg.SHELLS;
+            List<Integer> team = List.copyOf(r.team);
+            int gems = r.gems;
+            r.secret = UltimateEgg.open(r, dice);
+            seen.add(r.secret.prize());
+            assertEquals(team, r.shownTeam());
+            assertEquals(gems, r.shownGems());
+            // It is all there in the save, and shown when the show is over.
+            Roster saved = Roster.load(r.save());
+            Drop drop = r.secret;
+            r.secret = null;
+            for (Roster now : List.of(r, saved)) {
+                assertEquals(drop.hero() < 0 ? team : List.of(team.getFirst(), drop.hero()), now.shownTeam());
+                assertEquals(drop.hero() < 0 ? gems + UltimateEgg.GEMS : gems, now.shownGems());
+            }
+        }
+        assertEquals(Set.of(Prize.values()), seen);
+    }
+
+    @Test
     void everyThirtiethEggIsSureAndGivesTheMissingOnesFirst() {
         Roster r = new Roster();
         // Dice that never roll an ultimate companion by themselves.

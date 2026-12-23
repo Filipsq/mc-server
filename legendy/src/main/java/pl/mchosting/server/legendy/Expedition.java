@@ -198,8 +198,8 @@ final class Expedition {
         void bar() {
             player.getInventory().clear();
             equip();
-            for (int i = 0; i < roster.team.size(); i++)
-                player.getInventory().setItem(i + 1, hero(roster, roster.team.get(i)));
+            List<Integer> team = roster.shownTeam();
+            for (int i = 0; i < team.size(); i++) player.getInventory().setItem(i + 1, hero(roster, team.get(i)));
             player.getInventory().setItem(8, item(org.bukkit.Material.NETHER_STAR, "<light_purple>Legendy • PPM"));
         }
     }
@@ -566,10 +566,9 @@ final class Expedition {
      * without rebuilding the whole Colosseum.
      */
     void companionsChanged(Member m) {
+        List<Integer> team = m.roster.shownTeam();
         for (int i = 0; i < Roster.TEAM_MAX; i++)
-            m.player
-                    .getInventory()
-                    .setItem(i + 1, i < m.roster.team.size() ? hero(m.roster, m.roster.team.get(i)) : null);
+            m.player.getInventory().setItem(i + 1, i < team.size() ? hero(m.roster, team.get(i)) : null);
         removeCompanions();
         spawnHeroes();
     }
@@ -598,7 +597,7 @@ final class Expedition {
 
     /** The companions that fight beside a player: none while the test arena runs without them. */
     List<Integer> heroes(Member m) {
-        return solo ? List.of() : m.roster.team;
+        return solo ? List.of() : m.roster.shownTeam();
     }
 
     /**
@@ -1044,7 +1043,7 @@ final class Expedition {
                 forward.getX(),
                 forward.getZ(),
                 follow.motion(),
-                CompanionOrbit.room(member.roster.team, member.roster.stars, index));
+                CompanionOrbit.room(heroes(member), member.roster.stars, index));
         Location destination = owner.clone();
         destination.setX(follow.x() + offset[0]);
         destination.setZ(follow.z() + offset[2]);
@@ -1545,6 +1544,10 @@ final class Expedition {
         if (battle == null) {
             for (Member m : party) {
                 if (m.practice > 0) continue;
+                if (plaza.hatchery.rainbow.busy(m)) {
+                    m.player.sendActionBar(text(plaza.hatchery.rainbow.hint()));
+                    continue;
+                }
                 int egg = plaza.hatchery.looked(m);
                 String label = egg < 0
                         ? "Północ • Wylęgarnia z jajami"
