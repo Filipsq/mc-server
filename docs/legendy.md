@@ -9,6 +9,7 @@ Wybierz fioletowy portal w hubie, kafelek Legend w kompasie albo wpisz `/legendy
 - Aby zagrać w duecie, wpisz w lobby Legend `/legendy zapros NICK`. Znajomy w hubie ma 60 sekund na kliknięcie „Dołącz” lub wpisanie `/legendy dolacz`. Znajomy w hubie wybiera dołączenie do Ciebie na liście znajomych. Oboje musicie mieć odblokowaną wybraną krainę. Wyjście jednego gracza kończy wspólną wyprawę. Nagrody za ukończone fale zostają.
 - Otwórz Mapę lochów (menu Legend, slot 7), wybierz loch i kliknij „Wejdź”. W walce trzymaj broń w pierwszym slocie. LPM wykonuje atak (Shift + LPM: ciężki cios), PPM aktywuje moc broni, a Shift + PPM drugą moc. Klawisz 8 zamienia broń na drugą (wybierasz ją w Zbrojowni). Q albo dwa szybkie wciśnięcia A, S lub D to unik, F aktywuje ultimate przy 100% energii. Rangi broni zdobywasz po 12, 24 i 36 trafieniach.
 - Wybierz pomocnika na slocie 2–4 i użyj PPM, aby aktywować jego zdolność. Każdy pomocnik ma osobny czas odnowienia. Po aktywacji gra przywraca broń do ręki. Zdolności lecą po kolei: wywołana w trakcie innej czeka na swoją kolej (cień i liczba na slocie pokazują ile), a jej efekt przychodzi razem z atakiem. Czas czekania wlicza się do odnowienia. Przerwanie ataku bossa (Władca Gromu i Golemy krain) działa od razu, poza kolejką.
+- Pomocnicy trzymają się boków gracza, a najwięksi stoją dalej, więc środek ekranu jest dla przeciwnika. Gdy gracz podejdzie do pomocnika bardzo blisko albo w walce pomocnik zasłoni mu przeciwnika, robi się na chwilę półprzezroczysty.
 - Uskocz w bok przed toporem Króla, omiń linie lancy Avara i wyjdź poza krąg Skelda. Poniżej połowy zdrowia Skeld tworzy też drugi pierścień. Bossowie atakują szybciej poniżej połowy zdrowia. Pomocnicy wciąż atakują automatycznie, lecz zadają bossom mniej obrażeń.
 - Dungeon składa się z 10 poziomów. Na poziomach 3, 6 i 9 walczysz z minibossami. Za każdego odzyskujesz do 8 punktów zdrowia drużyny i otrzymujesz 4 PD oraz dwukrotną stawkę kryształów. Na poziomie 10 pojawia się główny boss. Każde pierwsze przejście otwiera kolejny dungeon i przypisane do niego dwa jajka, aż do poziomu 50. Zaczynasz z dostępem do jajek 1 i 2.
 
@@ -59,7 +60,7 @@ Po walce przejdź przez świetlistą bramę. Po ośmiu sekundach cała drużyna 
 
 ## Koloseum
 
-Wybierz slot 9 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Kliknij stanowisko: Wylęgarnię, Zbrojownię, Pomocników, Gildię, Próby Mistrzów, Ranking, plac albo wejście. Po przeniesieniu patrzysz na stanowisko, a przy Pomocnikach od razu otwiera się kolekcja. Kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 9 otwiera menu Legend. Kompas przenosi tylko osobę, która go używa, działa poza walką i nie częściej niż co 2 sekundy.
+Wybierz slot 9 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Kliknij stanowisko: Wylęgarnię, Zbrojownię, Pomocników, Gildię, Próby Mistrzów, Ranking, plac albo wejście. Po przeniesieniu patrzysz na stanowisko, a przy Pomocnikach od razu otwiera się kolekcja. Kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 7 otwiera menu Legend. Kompas przenosi tylko osobę, która go używa, działa poza walką i nie częściej niż co 2 sekundy.
 
 - Kuźnia pozwala wybrać jedną z ośmiu broni przed wyprawą.
 - Ewolucje i Targ duetu korzystają ze wspólnego menu kolekcji. Wymiana wymaga partnera.

@@ -1,6 +1,1 @@
-{
-  "model": {
-    "type": "minecraft:model",
-    "model": "mchosting:item/legendy/split/h65_p5"
-  }
-}
+{"model":{"type":"minecraft:condition","property":"minecraft:custom_model_data","index":0,"on_true":{"type":"minecraft:model","model":"mchosting:item/legendy/split/duch/h65_p5"},"on_false":{"type":"minecraft:model","model":"mchosting:item/legendy/split/h65_p5"}}}
