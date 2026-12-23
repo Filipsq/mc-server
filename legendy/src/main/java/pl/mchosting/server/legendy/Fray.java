@@ -478,8 +478,7 @@ final class Fray {
             // An ultimate of the weapon's own has its whole wind-up in its effect.
             if (!CombatData.motifs().own(weapon.id()))
                 stage.play(CombatData.effect("ult_charge"), here, null, 1, palette(m), m);
-            for (Member ally : room.party)
-                LegendsHud.notice(ally.player, text("<" + weapon.rarity().tag + "><bold>" + move.name()), 30);
+            for (Member ally : room.party) hint(ally, "<" + weapon.rarity().tag + ">" + move.name());
         }
         sfx.start(m, move, slot, here);
     }
@@ -942,7 +941,7 @@ final class Fray {
                 palette,
                 m);
         sfx.shared("reakcja", feet, 1, 1);
-        for (Member ally : room.party) hint(ally, "<yellow>✦ " + reaction.label);
+        for (Member ally : room.party) hint(ally, "<yellow>★ " + reaction.label);
     }
 
     /** Knocks a wave unit away from the player or pulls it towards the middle of the attack. */
@@ -1451,8 +1450,9 @@ final class Fray {
         return false;
     }
 
+    /** A small word to a player; the warning of a boss stays where it is instead. */
     private void hint(Member m, String message) {
-        LegendsHud.notice(m.player, text(message), 20);
+        if (!room.threatened()) LegendsHud.whisper(m.player, message, 24);
     }
 
     private static String seconds(int ticks) {

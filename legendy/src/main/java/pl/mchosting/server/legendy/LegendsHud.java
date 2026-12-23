@@ -6,6 +6,7 @@ import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.ShadowColor;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.kyori.adventure.title.Title;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
@@ -123,6 +124,24 @@ final class LegendsHud {
             ItemStack item = inventory.getItem(slot);
             if (item != null) player.setCooldown(item, 0);
         }
+    }
+
+    /** Small letters under the crosshair, for what is good to know but must not hide the fight (Fiq 2026-12-23). */
+    private static final Key WHISPER = Key.key("mchosting", "legendy_szept");
+
+    /** Characters those letters have; anything else is written as usual. */
+    static final String WHISPERS =
+            " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
+                    + "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ•✓✗★…–—·→←×↑▸";
+
+    /** Like {@link #notice}, but small. */
+    static void whisper(Player player, String message, int ticks) {
+        Component text = LegendStyle.text(message);
+        notice(player, player.hasResourcePack() && fits(text) ? text.font(WHISPER) : text, ticks);
+    }
+
+    private static boolean fits(Component text) {
+        return PlainTextComponentSerializer.plainText().serialize(text).chars().allMatch(c -> WHISPERS.indexOf(c) >= 0);
     }
 
     static void notice(Player player, Component message, int ticks) {

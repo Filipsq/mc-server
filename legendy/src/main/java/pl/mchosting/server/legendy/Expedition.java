@@ -30,6 +30,7 @@ import pl.mchosting.server.legendy.combat.ArmorSet;
 import pl.mchosting.server.legendy.combat.ArmorStat;
 import pl.mchosting.server.legendy.combat.Fighter;
 import pl.mchosting.server.legendy.combat.Loadout;
+import pl.mchosting.server.legendy.combat.Vec;
 import pl.mchosting.server.legendy.combat.Wardrobe;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
 import pl.mchosting.server.legendy.combat.WeaponSpec.Slot;
@@ -287,6 +288,8 @@ final class Expedition {
         double speed;
 
         int waited;
+        /** Whether it waits beside a boss instead of beside its player. */
+        boolean beside;
         /** Frames a wall has held it up far from its player; then it goes through ({@code ghost}) until it is there. */
         int stuck;
 
@@ -455,7 +458,7 @@ final class Expedition {
     }
 
     /** Whether a boss winds up its blow right now: then the floor and the view are its own (Fiq 2026-12-23). */
-    private boolean threatened() {
+    boolean threatened() {
         return battle != null && warning != null && battle.freeze <= 0;
     }
 
@@ -1470,6 +1473,71 @@ final class Expedition {
         return places;
     }
 
+    /** Half of the width of a boss as it is seen, in blocks. */
+    private static final double BREADTH = 2;
+
+    /** In a fight a companion further than this from its place runs there front first, before it faces the enemy again. */
+    private static final double RUNS = 2.5;
+
+    /**
+     * The place of a companion that is not beside its player in the triangle: in a fight the one its way of fighting asks
+     * for ({@link CompanionStyle}), a bird's also in the lobby.
+     *
+     * @param enemy the one it looks at, or null
+     */
+    private Vec place(Member member, int index, Entity enemy, Walk walk) {
+        List<Integer> team = heroes(member);
+        int hero = team.get(index);
+        var post = CompanionStyle.posts(team)[index];
+        boolean fight = battle != null, flying = post.style() == CompanionStyle.FLYING;
+        CompanionFollow follow = member.follow;
+        CompanionOrbit.Room room = CompanionOrbit.room(hero, member.roster.stars[hero], fight);
+        Location owner = member.player.getLocation();
+        Vec eyes = new Vec(owner.getX(), owner.getY(), owner.getZ());
+        // The ground formation keeps still when its owner stops. Birds keep their own hover clock.
+        double[] offset = CompanionOrbit.offset(
+                post,
+                flying ? frame : follow.movingFrames(),
+                fight ? follow.stanceX() : follow.forwardX(),
+                fight ? follow.stanceZ() : follow.forwardZ(),
+                follow.motion(),
+                room,
+                threatened());
+        Vec place = new Vec(follow.x() + offset[0], eyes.y() + offset[1], follow.z() + offset[2]);
+        if (!fight) return place;
+        if (enemy != null) {
+            Vec foe = new Vec(enemy.getX(), eyes.y(), enemy.getZ());
+            double off = foe.sub(eyes).flat().length();
+            walk.beside = pack == null
+                    && post.style() == CompanionStyle.TANK
+                    && off > (walk.beside ? CompanionFlank.STAYS : CompanionFlank.NEAR);
+            if (walk.beside) {
+                double half = CompanionScale.size(hero, member.roster.stars[hero], true)
+                                .width()
+                        / 2;
+                place = CompanionFlank.beside(eyes, foe, BREADTH, half, post.side(), threatened());
+            } else if (post.style().shy()) place = CompanionFlank.clear(place, foe);
+        }
+        double reach = delve != null ? delve.reach() : 12;
+        Vec middle = new Vec(center().getX(), place.y(), center().getZ()), radial = place.sub(middle);
+        return radial.length() > reach ? middle.add(radial.unit().mul(reach)) : place;
+    }
+
+    /** The feet of a companion in its place in the fight by now, or null in the lobby: an attack ends there. */
+    Vec post(Member member, int hero) {
+        int index = heroes(member).indexOf(hero);
+        if (battle == null || index < 0) return null;
+        Walk walk = walks.get(companion(member, index));
+        if (walk == null) return null;
+        Vec place = place(member, index, companionTarget(member.player.getLocation(), index), walk);
+        if (CompanionOrbit.flies(hero)) {
+            Size size = CompanionScale.size(hero, member.roster.stars[hero], true);
+            return place.add(new Vec(0, size.foot(), 0));
+        }
+        double ground = CompanionGround.at(world, place.x(), place.y(), place.z());
+        return Double.isNaN(ground) ? place : new Vec(place.x(), ground, place.z());
+    }
+
     /**
      * One frame of a companion that is not in an attack.
      *
@@ -1504,26 +1572,10 @@ final class Expedition {
                 destination.setZ(free[1] + .5);
             }
         } else {
-            // Keep the ground formation still when its owner stops. Birds keep their own hover clock.
-            double[] offset = CompanionOrbit.offset(
-                    index,
-                    flying,
-                    flying ? frame : follow.movingFrames(),
-                    forward.getX(),
-                    forward.getZ(),
-                    follow.motion(),
-                    room,
-                    threatened());
-            destination.setX(follow.x() + offset[0]);
-            destination.setZ(follow.z() + offset[2]);
-            high = offset[1];
-        }
-        if (battle != null) {
-            var radial = destination.toVector().subtract(center().toVector()).setY(0);
-            double reach = delve != null ? delve.reach() : 12;
-            if (radial.lengthSquared() > reach * reach)
-                destination = center().add(radial.normalize().multiply(reach));
-            destination.setY(owner.getY());
+            var spot = place(member, index, enemy, walk);
+            destination.setX(spot.x());
+            destination.setZ(spot.z());
+            high = spot.y() - owner.getY();
         }
         // The models of walkers have their feet some way below their entity: that far it stands over the ground.
         double foot = size.foot();
@@ -1566,10 +1618,6 @@ final class Expedition {
                 facing = walked.yaw();
                 here.setX(walked.x());
                 here.setZ(walked.z());
-                double[] push = step > 0
-                        ? CompanionWalk.apart(here.getX(), here.getZ(), CompanionWalk.radius(size.width()), others)
-                        : null;
-                if (push != null) here.add(push[0], 0, push[1]);
             } else if (step > 0) {
                 // A bird in the lobby turns first as well, it does not fly backwards round its owner.
                 if (focus == null && distance > .6)
@@ -1588,6 +1636,10 @@ final class Expedition {
                                 side);
                 here.add(way[0] * step, 0, way[1] * step);
             }
+            double[] push = step > 0 && !flying
+                    ? CompanionWalk.apart(here.getX(), here.getZ(), CompanionWalk.radius(size.width()), others)
+                    : null;
+            if (push != null) here.add(push[0], 0, push[1]);
             if (flying) {
                 double dy = destination.getY() - before.getY();
                 if (Math.abs(dy) > .01) here.setY(before.getY() + (Math.abs(dy) < .08 ? dy : dy * .55));
@@ -1600,7 +1652,8 @@ final class Expedition {
         walk.speed = step;
         // Face the target in combat. Do not swivel to face a tiny correction or a bird's idle drift.
         if (!marching) {
-            var looking = focus != null
+            boolean runs = !flying && step > 0 && distance > RUNS;
+            var looking = focus != null && !runs
                     ? focus.toVector().subtract(here.toVector()).setY(0)
                     : distance > .6 ? heading : forward;
             if (looking.lengthSquared() > .01) {
@@ -1887,7 +1940,7 @@ final class Expedition {
                 }
                 if (avoided) {
                     counterUntil = frame + 8;
-                    party.forEach(m -> LegendsHud.notice(m.player, text("<green>Unik! • 2 s na kontrę ×1,5"), 32));
+                    party.forEach(m -> LegendsHud.whisper(m.player, "<green>Unik! • 2 s na kontrę ×1,5", 32));
                 }
                 bossModel.clearEchoes();
                 bossModel.strike();
@@ -2014,7 +2067,7 @@ final class Expedition {
                 case CHAIN -> Particle.ELECTRIC_SPARK;
                 case ECLIPSE -> Particle.SNOWFLAKE;
             };
-            for (int n = 0; n < 40; n++) {
+            for (int n = 0; n < 40; n += 2) {
                 double angle = n * .48, radius = pair == Affinity.Pair.TORNADO ? .6 + n * .065 : 2;
                 world.spawnParticle(
                         spark,
@@ -2296,6 +2349,22 @@ final class Expedition {
         }
     }
 
+    /** {x, z, radius} of the walkers a companion keeps off: those of its player, in a fight those of the whole party. */
+    private List<double[]> walkers(Member owner, ItemDisplay self) {
+        List<double[]> others = new ArrayList<>();
+        int n = 0;
+        for (Member m : party)
+            for (int hero : heroes(m)) {
+                ItemDisplay model = models.get(n++);
+                if (model == self || CompanionOrbit.flies(hero) || battle == null && m != owner) continue;
+                Location at = model.getLocation();
+                double wide = CompanionScale.size(hero, m.roster.stars[hero], battle != null)
+                        .width();
+                others.add(new double[] {at.getX(), at.getZ(), CompanionWalk.radius(wide)});
+            }
+        return others;
+    }
+
     /** Keeps players inside the playable area and their companions beside them. */
     private void escort() {
         int n = 0;
@@ -2311,20 +2380,11 @@ final class Expedition {
             m.follow.update(p.getX(), p.getZ(), p.getYaw());
             List<Integer> team = heroes(m);
             double[][] places = battle == null ? formation(m, team) : new double[team.size()][];
-            int first = n;
             for (int i = 0; i < team.size(); i++) {
                 ItemDisplay model = models.get(n++);
                 veil(model, team.get(i), m.roster.stars[team.get(i)]);
                 if (attacks.containsKey(model)) continue;
-                List<double[]> others = new ArrayList<>();
-                for (int k = 0; k < team.size(); k++)
-                    if (k != i && places[k] != null) {
-                        Location other = models.get(first + k).getLocation();
-                        double wide = Size.of(team.get(k), m.roster.stars[team.get(k)])
-                                .width();
-                        others.add(new double[] {other.getX(), other.getZ(), CompanionWalk.radius(wide)});
-                    }
-                Location at = moveCompanion(m, model, i, team.get(i), places[i], others);
+                Location at = moveCompanion(m, model, i, team.get(i), places[i], walkers(m, model));
                 int tier = m.roster.stars[team.get(i)];
                 if (casting.remove(model)) heroPose(model, tier, false);
                 if (tier > 0 && frame % 4 == i) {

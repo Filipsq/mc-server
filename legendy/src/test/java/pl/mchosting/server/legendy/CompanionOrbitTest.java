@@ -13,30 +13,39 @@ final class CompanionOrbitTest {
         assertTrue(CompanionOrbit.flies(5) && CompanionOrbit.flies(19) && !CompanionOrbit.flies(0));
     }
 
-    @Test
-    void inAFightTheyKeepToTheSidesAndTheBiggerTheFurther() {
-        double fx = 0, fz = 1; // looking south: the right hand is west (-x)
-        var big = new CompanionOrbit.Room(1.6, 2.5);
-        for (long frame = 0; frame < 300; frame++)
-            for (int i = 0; i < 3; i++) {
-                double[] o = CompanionOrbit.offset(i, false, frame, fx, fz, 1, CompanionOrbit.Room.USUAL, false);
-                double[] wide = CompanionOrbit.offset(i, false, frame, fx, fz, 1, big, false);
-                assertTrue(i % 2 == 0 ? o[0] < -1 : o[0] > 1, "its own side: " + o[0]);
-                // Even after a glance aside of 45 degrees it is out of the middle.
-                double off = Math.toDegrees(Math.acos(o[2] / Math.hypot(o[0], o[2])));
-                assertTrue(off - 45 > 45, "out of sight: " + off);
-                assertEquals(Math.hypot(o[0], o[2]) + 2.05, Math.hypot(wide[0], wide[2]), 1e-9);
-                assertTrue(Math.hypot(wide[0], wide[2]) < 6.5);
-            }
+    private static double[] at(CompanionStyle style, int side, int rank, long frame, double motion, boolean yielding) {
+        return CompanionOrbit.offset(
+                new CompanionStyle.Post(style, side, rank), frame, 0, 1, motion, CompanionOrbit.Room.USUAL, yielding);
     }
 
     @Test
-    void whileABossWindsUpTheyStepBackBehindTheirOwner() {
-        for (long frame = 0; frame < 300; frame++)
-            for (int i = 0; i < 3; i++) {
-                double[] usual = CompanionOrbit.offset(i, i == 1, frame, 0, 1, 0, CompanionOrbit.Room.USUAL, false);
-                double[] back = CompanionOrbit.offset(i, i == 1, frame, 0, 1, 0, CompanionOrbit.Room.USUAL, true);
-                assertTrue(back[2] < usual[2] && back[2] < -1.8, "well behind: " + back[2]);
+    void inAFightTheyKeepToTheSidesAndTheBiggerTheFurther() {
+        // Looking south: the right hand is west (-x).
+        var big = new CompanionOrbit.Room(1.6, 2.5);
+        for (CompanionStyle style : CompanionStyle.values()) {
+            if (style == CompanionStyle.FLYING) continue;
+            for (long frame = 0; frame < 300; frame++)
+                for (int i = 0; i < 4; i++) {
+                    int side = i % 2 == 0 ? 1 : -1;
+                    var post = new CompanionStyle.Post(style, side, i / 2);
+                    double[] o = at(style, side, i / 2, frame, 1, false);
+                    double[] wide = CompanionOrbit.offset(post, frame, 0, 1, 1, big, false);
+                    assertTrue(o[0] * side < -.5, "its own side: " + o[0]);
+                    // Out of the 110 degrees its player sees, also after a small glance aside.
+                    double off = Math.toDegrees(Math.acos(o[2] / Math.hypot(o[0], o[2])));
+                    assertTrue(off > 55 + 20, "out of sight: " + off);
+                    assertEquals(Math.hypot(o[0], o[2]) + 2.05, Math.hypot(wide[0], wide[2]), 1e-9);
+                    assertTrue(Math.hypot(wide[0], wide[2]) < 7.5);
+                }
+        }
+    }
+
+    @Test
+    void whileABossWindsUpTheyStepBack() {
+        for (CompanionStyle style : CompanionStyle.values())
+            for (long frame = 0; frame < 300; frame++) {
+                double[] usual = at(style, 1, 0, frame, 0, false), back = at(style, 1, 0, frame, 0, true);
+                assertTrue(back[2] < usual[2] - .3 && back[2] < -1, "well behind: " + back[2]);
             }
     }
 
@@ -46,7 +55,8 @@ final class CompanionOrbitTest {
             var size = CompanionScale.size(id, Roster.MAX_STARS, true);
             var room = CompanionOrbit.room(id, Roster.MAX_STARS, true);
             boolean flying = CompanionOrbit.flies(id);
-            double[] o = CompanionOrbit.offset(0, flying, 0, 0, 1, 0, room, false);
+            double[] o = CompanionOrbit.offset(
+                    new CompanionStyle.Post(CompanionStyle.of(id), 1, 0), 0, 0, 1, 0, room, false);
             var body = new CompanionVeil.Body(
                     o[0],
                     flying ? o[1] + size.foot() + size.height() / 2 - 1.62 : 0,
@@ -123,8 +133,8 @@ final class CompanionOrbitTest {
     void flyersKeepByTheShouldersDriftWhileWalkingAndHoverWhileStanding() {
         double fx = 0, fz = 1; // looking south: the right hand is west (-x)
         for (long frame = 0; frame < 200; frame++) {
-            double[] right = CompanionOrbit.offset(0, true, frame, fx, fz, 1, CompanionOrbit.Room.USUAL, false);
-            double[] left = CompanionOrbit.offset(1, true, frame, fx, fz, 1, CompanionOrbit.Room.USUAL, false);
+            double[] right = at(CompanionStyle.FLYING, 1, 0, frame, 1, false);
+            double[] left = at(CompanionStyle.FLYING, -1, 0, frame, 1, false);
             assertTrue(right[0] < -.5 && left[0] > .5, "one on each side");
             assertTrue(right[2] < 0 && left[2] < 0, "a little behind");
             assertTrue(Math.hypot(right[0], right[2]) < 4, "close to the owner");
@@ -132,10 +142,10 @@ final class CompanionOrbitTest {
         }
         double walking = 0, standing = 0;
         for (long frame = 0; frame < 200; frame++) {
-            double[] w0 = CompanionOrbit.offset(0, true, frame, fx, fz, 1, CompanionOrbit.Room.USUAL, false);
-            double[] w1 = CompanionOrbit.offset(0, true, frame + 1, fx, fz, 1, CompanionOrbit.Room.USUAL, false);
-            double[] s0 = CompanionOrbit.offset(0, true, frame, fx, fz, 0, CompanionOrbit.Room.USUAL, false);
-            double[] s1 = CompanionOrbit.offset(0, true, frame + 1, fx, fz, 0, CompanionOrbit.Room.USUAL, false);
+            double[] w0 = at(CompanionStyle.FLYING, 1, 0, frame, 1, false);
+            double[] w1 = at(CompanionStyle.FLYING, 1, 0, frame + 1, 1, false);
+            double[] s0 = at(CompanionStyle.FLYING, 1, 0, frame, 0, false);
+            double[] s1 = at(CompanionStyle.FLYING, 1, 0, frame + 1, 0, false);
             walking += Math.abs(w1[0] - w0[0]);
             standing += Math.abs(s1[0] - s0[0]);
         }
