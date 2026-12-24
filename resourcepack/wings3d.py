@@ -14,6 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 import wings3d_kit as kit3d
+from fewer import fewer
 from wings3d_kit import PX, Wing, bar, bezier, feather, jewel, mix, ramp, rgb, sparkle, towards, turn
 
 
@@ -1955,14 +1956,14 @@ def build(kit):
         wing = draw()
         still, live = kit3d.sheets(wing)
         refs = {"a": f"mchosting:item/kosmetyki/{name}_3d"}
-        kit.save(still, *folder, name + "_3d.png")
+        kit.save(fewer(still), *folder, name + "_3d.png")
         if live:
             refs["b"] = f"mchosting:item/kosmetyki/{name}_3d_live"
             side = live[0].width
             strip = Image.new("RGBA", (side, side * len(live)), (0, 0, 0, 0))
             for i, picture in enumerate(live):
                 strip.paste(picture, (0, i * side))
-            kit.save(strip, *folder, name + "_3d_live.png")
+            kit.save(fewer(strip), *folder, name + "_3d_live.png")
             kit.write_json({"animation": {"frametime": ticks}}, *folder, name + "_3d_live.png.mcmeta")
         faces = []
         for side, mirrored in (("p", False), ("l", True)):

@@ -28,6 +28,7 @@ import cores
 import gear3d
 import gear3d_kit as tools
 import render3d
+from fewer import fewer
 from gear3d_kit import brightness, rounded
 
 HD = 8  # texture pixels of an armour layer for one pixel of the skin
@@ -237,14 +238,14 @@ def pictures(kit, piece, name):
     """Saves the sheets of a baked drawing; returns the names of the still one and of the live one."""
     folder, refs = ("textures", "item", "kosmetyki"), [None, None]
     if piece.still:
-        kit.save(piece.still, *folder, name + "_3d.png")
+        kit.save(fewer(piece.still), *folder, name + "_3d.png")
         refs[0] = f"mchosting:{FOLDER}{name}_3d"
     if piece.live:
         side = piece.live[0].width
         strip = Image.new("RGBA", (side, side * len(piece.live)))
         for i, frame in enumerate(piece.live):
             strip.paste(frame, (0, i * side))
-        kit.save(strip, *folder, name + "_3d_live.png")
+        kit.save(fewer(strip), *folder, name + "_3d_live.png")
         kit.write_json({"animation": {"frametime": 3}}, *folder, name + "_3d_live.png.mcmeta")
         refs[1] = f"mchosting:{FOLDER}{name}_3d_live"
     return refs
@@ -255,7 +256,7 @@ def item(kit, name, model, picture=None):
     ref = {"type": "minecraft:model", "model": f"mchosting:{FOLDER}{name}"}
     kit.write_json(model, "models", "item", "kosmetyki", name + ".json", compact=True)
     if picture is not None:
-        kit.save(picture, "textures", "item", "kosmetyki", name + "_ikona.png")
+        kit.save(fewer(picture), "textures", "item", "kosmetyki", name + "_ikona.png")
         flat = {"gui_light": "front", "textures": {"a": f"mchosting:{FOLDER}{name}_ikona", "particle": "#a"},
                 "elements": [{"from": [0, 0, 8], "to": [16, 16, 8], "faces": {"south": {"uv": [0, 0, 16, 16], "texture": "#a"}}}]}
         kit.write_json(flat, "models", "item", "kosmetyki", name + "_ikona.json", compact=True)
@@ -345,8 +346,8 @@ def build_one(kit, name):
             item(kit, name + suffix, piece.model(*refs, at, *for_wearer(piece, *eyes)))
         lines.append(line(name, name, "body", *at, own=True))
         top, low = gear3d.COATS[name](Coat)
-        kit.save(top.picture(), "textures", "entity", "equipment", "humanoid", "kosmetyki", name + ".png")
-        kit.save(low.picture(), "textures", "entity", "equipment", "humanoid_leggings", "kosmetyki", name + ".png")
+        kit.save(fewer(top.picture()), "textures", "entity", "equipment", "humanoid", "kosmetyki", name + ".png")
+        kit.save(fewer(low.picture()), "textures", "entity", "equipment", "humanoid_leggings", "kosmetyki", name + ".png")
         texture = [{"texture": "mchosting:kosmetyki/" + name}]
         kit.write_json({"layers": {"humanoid": texture, "humanoid_leggings": texture}}, "equipment", "kosmetyki", name + ".json")
     elif place in ("arm", "leg"):
@@ -357,7 +358,7 @@ def build_one(kit, name):
             if own:
                 item(kit, f"{name}_{side}_own", make(*refs, at, *own))
             lines.append(line(name, f"{name}_{side}", f"{place}_{side}", at[0] * (s, 1, 1), at[1], own=bool(own)))
-        kit.save(limb_layer(faces_of(piece, name), place), "textures", "entity", "equipment", "humanoid", "kosmetyki", name + ".png")
+        kit.save(fewer(limb_layer(faces_of(piece, name), place)), "textures", "entity", "equipment", "humanoid", "kosmetyki", name + ".png")
         kit.write_json({"layers": {"humanoid": [{"texture": "mchosting:kosmetyki/" + name}]}}, "equipment", "kosmetyki", name + ".json")
     elif place == "cape":
         joints = [np.array(j, float) for j in gear3d.JOINTS[name]]

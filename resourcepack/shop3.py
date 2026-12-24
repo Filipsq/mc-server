@@ -7,6 +7,7 @@ the digits of the same font. Must match ``ShopGlyphs`` in the kosmetyki module.
 
     python3 resourcepack/shop3.py preview.png      # a board with the windows as the game shows them
 """
+import functools
 import math
 import os
 import random
@@ -15,6 +16,9 @@ import sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import cores
+from fewer import fewer
+import render3d
+import sparks
 from voxels import Scene
 
 W, H = 176, 222
@@ -162,172 +166,7 @@ def render(scene, unit=24):
     return scene.render(unit)
 
 
-# ---- the pictures of the categories: small block models with light from the upper left ----------
-
-def ramp(colors, t):
-    t = max(0.0, min(1.0, t)) * (len(colors) - 1)
-    i = min(int(t), len(colors) - 2)
-    return mix(colors[i], colors[i + 1], t - i)[:3]
-
-
-def icon_wings():
-    """Two spread wings, one along each axis, so the picture is the same on both sides."""
-    sc = Scene()
-    colors = ["#C45CFF", "#7B5CFF", "#2F9BFF", "#00E5D4", "#7CFFE9"]
-    tops = [7, 9, 10, 11, 11, 11, 10, 9, 8, 6]
-    bottoms = [3, 2, 1, 0, 1, 2, 3, 5, 6, 5]
-    for i, (lo, hi) in enumerate(zip(bottoms, tops)):
-        lift = round(i * 0.8)
-        for z in range(lo, hi + 1):
-            t = (z - lo) / max(1, hi - lo) * 0.7 + 0.3 * (1 - i / 9)
-            lit = z == hi or z == lo
-            color = "#E8FFFF" if z == hi else ramp(colors, t)
-            sc.box(i + 1, 0, z + lift, 1, 1, 1, color, glow=lit)
-            sc.box(0, i + 1, z + lift, 1, 1, 1, color, glow=lit)
-    sc.box(0, 0, 3, 1, 1, 6, "#12506A")
-    return render(sc)
-
-
-def icon_cap():
-    sc = Scene()
-    red, dark = "#F0463E", "#B8262A"
-    sc.box(0, 0, 0, 7, 7, 3, red, jitter=0.05)
-    sc.box(1, 1, 3, 5, 5, 1, red, jitter=0.05)
-    sc.box(3, 3, 4, 1, 1, 1, "#FFFFFF")
-    sc.box(0, 0, 0, 7, 7, 1, dark)
-    sc.box(0, 7, 0, 7, 3, 1, dark)             # the visor
-    sc.box(1, 10, 0, 5, 1, 1, dark)
-    sc.box(2, 6, 1, 3, 1, 2, "#FFFFFF")        # the badge on the front
-    sc.box(3, 6, 2, 1, 1, 1, ACTIVE, glow=True)
-    return render(sc)
-
-
-def glove(sc, x, y, main, dark, light):
-    sc.box(x, y, 0, 4, 4, 1, dark)                 # the cuff
-    sc.box(x, y, 1, 4, 4, 1, PRICE)
-    sc.box(x, y, 2, 4, 4, 4, main)                 # the hand
-    sc.box(x, y, 6, 4, 4, 1, light)
-    for cx, cy in ((0, 0), (3, 0), (0, 3), (3, 3)):
-        sc.remove(x + cx, y + cy, 6)               # rounded finger tips
-    sc.box(x + 1, y + 4, 2, 2, 1, 3, light)        # the thumb, towards the viewer
-    sc.box(x + 3, y + 1, 4, 1, 2, 1, "#FFF3A0", glow=True)   # a glowing stripe on the back of the hand
-    sc.box(x + 1, y + 1, 7, 2, 2, 1, "#FFC23A", glow=True)   # a small flame
-
-
-def icon_gloves():
-    sc = Scene()
-    glove(sc, 0, 2, "#E8501E", "#7A1E10", "#FF8A3A")
-    glove(sc, 6, 0, "#E8501E", "#7A1E10", "#FF8A3A")
-    return render(sc)
-
-
-def boot(sc, x, y, main, dark, light):
-    sc.box(x, y, 0, 3, 7, 1, dark)                 # the sole
-    sc.box(x, y, 1, 3, 7, 2, main, jitter=0.05)    # the foot
-    sc.box(x, y, 3, 3, 4, 4, main, jitter=0.05)    # the leg
-    sc.box(x, y, 7, 3, 4, 1, "#F4FCFF")            # the fur
-    sc.box(x, y + 6, 1, 3, 1, 1, light)            # the toe cap
-    sc.box(x, y + 4, 3, 3, 1, 1, light)
-    sc.box(x + 1, y + 3, 4, 1, 1, 2, LIGHT, glow=True)
-
-
-def icon_boots():
-    sc = Scene()
-    boot(sc, 0, 0, "#2FA8E8", "#0E4A78", "#8AE0FF")
-    boot(sc, 5, 1, "#2FA8E8", "#0E4A78", "#8AE0FF")
-    return render(sc)
-
-
-def ring(sc, cx, cy, z, r, colors, step=10, part=(0, 360), glow=True):
-    seen = set()
-    for deg in range(part[0], part[1], step):
-        a = math.radians(deg)
-        p = (round(cx + r * math.cos(a)), round(cy + r * math.sin(a)))
-        if p not in seen:
-            seen.add(p)
-            sc.box(p[0], p[1], z, 1, 1, 1, ramp(colors, (deg % 360) / 360), glow=glow)
-
-
-def figure(sc, x, y, z, shirt="#2A5878", legs="#1C3A56", skin="#E8B98F", hair="#4A2E1C"):
-    sc.box(x, y, z, 2, 1, 3, legs)
-    sc.box(x, y, z + 3, 2, 1, 3, shirt)
-    sc.box(x - 1, y, z + 3, 1, 1, 3, skin)
-    sc.box(x + 2, y, z + 3, 1, 1, 3, skin)
-    sc.box(x, y, z + 6, 2, 2, 2, skin)
-    sc.box(x, y, z + 7, 2, 2, 1, hair)
-
-
-def icon_aura():
-    sc = Scene()
-    purple = ["#F0A0FF", "#C45CFF", "#7B5CFF", "#C45CFF", "#F0A0FF"]
-    figure(sc, 4, 4, 0, shirt="#00B8B0", legs="#1C4A6E")
-    ring(sc, 4.5, 4.5, 0, 4.4, purple, step=6)
-    for x, y, z, c in ((0, 8, 4, "#FFFFFF"), (9, 1, 5, "#F0A0FF"), (8, 8, 7, "#58FFFF"), (1, 1, 8, "#FFFFFF"),
-                       (9, 5, 2, "#C45CFF"), (5, 9, 9, "#F0A0FF"), (0, 4, 10, "#58FFFF")):
-        sc.box(x, y, z, 1, 1, 1, c, glow=True)
-    return render(sc)
-
-
-def icon_ornaments():
-    sc = Scene()
-    gold = ["#FFF3A0", "#FFCB45", "#F09A1E", "#FFCB45", "#FFF3A0"]
-    ring(sc, 4, 4, 9, 3.4, gold, step=8)
-    crystal = ["#E8FFFF", "#58FFFF", "#00C8D8", "#1E7ACD"]
-    for z, (lo, n) in enumerate(((3, 2), (2, 4), (2, 4), (2, 4), (3, 2), (3, 2))):
-        for i in range(n):
-            for j in range(n):
-                t = (z / 5) * 0.6 + (i + j) / (2 * n) * 0.5
-                sc.box(lo + i, lo + j, 1 + z, 1, 1, 1, ramp(crystal, 1 - t), glow=z in (1, 4) or (i + j) == 0)
-    sc.box(0, 6, 0, 1, 1, 1, "#FFFFFF", glow=True)
-    sc.box(7, 1, 4, 1, 1, 1, "#FFF3A0", glow=True)
-    return render(sc)
-
-
-def icon_fox():
-    sc = Scene()
-    fox, dark, white = "#F08A2A", "#3A2A24", "#FFF6E8"
-    for x, y in ((0, 1), (3, 1), (0, 5), (3, 5)):
-        sc.box(x, y, 0, 1, 1, 1, dark)                 # paws
-    sc.box(0, 0, 1, 4, 7, 3, fox, jitter=0.05)         # the body
-    sc.box(1, 0, 1, 2, 7, 1, white)                    # the belly
-    sc.box(1, -3, 3, 2, 3, 2, fox)                     # the tail, up behind
-    sc.box(1, -4, 4, 2, 1, 2, white)
-    sc.box(-1, 5, 3, 6, 4, 4, fox, jitter=0.05)        # the head
-    sc.box(0, 8, 3, 1, 1, 2, white)                    # cheeks
-    sc.box(3, 8, 3, 1, 1, 2, white)
-    sc.box(1, 9, 3, 2, 2, 2, white)                    # the snout
-    sc.box(1, 10, 4, 2, 1, 1, dark)                    # the nose
-    sc.box(0, 8, 5, 1, 1, 1, "#1A1414")                # eyes
-    sc.box(3, 8, 5, 1, 1, 1, "#1A1414")
-    for x in (-1, 3):
-        sc.box(x, 6, 7, 2, 2, 1, fox)                  # ears
-        sc.box(x, 6, 8, 2 if x < 0 else 2, 1, 1, dark)
-    return render(sc)
-
-
-def icon_dragon():
-    sc = Scene()
-    body, belly, wing = "#7A5CFF", "#C8B8FF", "#58FFFF"
-    for i in range(4):                                 # wings, raised behind on both sides
-        for side in (-1, 1):
-            x = 3 + i if side > 0 else -1 - i
-            for z in range(3 + i, 5 + 2 * i):
-                sc.box(x, 0, z, 1, 1, 1, ramp([wing, "#B48CFF"], (z - 3) / 8), glow=z == 3 + i)
-            sc.box(x, 0, 5 + 2 * i, 1, 1, 1, "#E8FFFF", glow=True)
-    sc.box(0, 0, 0, 3, 4, 3, body)                     # the body
-    sc.box(1, 3, 0, 1, 1, 2, belly)
-    sc.box(3, 0, 0, 2, 1, 1, body)                     # the tail, curled to the side
-    sc.box(5, 0, 0, 1, 1, 2, body)
-    sc.box(5, 0, 2, 1, 1, 1, PRICE, glow=True)
-    sc.box(-1, 1, 3, 5, 5, 4, body)                    # the head
-    sc.box(0, 6, 3, 3, 1, 2, "#9478FF")                # the snout
-    sc.box(-1, 5, 5, 1, 1, 1, "#FFF3A0", glow=True)    # eyes
-    sc.box(3, 5, 5, 1, 1, 1, "#FFF3A0", glow=True)
-    sc.box(-1, 2, 7, 1, 1, 2, "#FFFFFF")               # horns
-    sc.box(3, 2, 7, 1, 1, 2, "#FFFFFF")
-    sc.box(0, 0, 3, 3, 1, 1, body)
-    return render(sc)
-
+# ---- the pictures of the categories ------------------------------------------------------------------
 
 def icon_chest():
     sc = Scene()
@@ -344,8 +183,18 @@ def icon_chest():
     return render(sc)
 
 
-ICONS = {"plecy": icon_wings, "glowa": icon_cap, "rekawice": icon_gloves, "buty": icon_boots, "aury": icon_aura,
-         "ozdoby": icon_ornaments, "pety": icon_fox, "latajace": icon_dragon}
+# What shows a category: one of its things, from its model like on the cards.
+SHOWN = {"plecy": "ZBROJA_FENIKSA", "glowa": "GLOWA_CZARODZIEJ", "rekawice": "REKAWICE_NIEBIOS", "buty": "BUTY_LODOWE",
+         "ozdoby": "KORONA", "pety": "PET_LISEK", "latajace": "LATAJACY_SMOK", "aury": "AURA_GALAKTYKI"}
+
+
+@functools.lru_cache(None)
+def icon(key):
+    """The picture of a category."""
+    import products
+
+    pic = products.picture(SHOWN[key], 256, margin=0.02)
+    return pic.crop(pic.getbbox())
 
 
 # ---- small flat signs --------------------------------------------------------------------------
@@ -488,8 +337,7 @@ def main_window():
         y = 53 + 36 * (i // 4)
         panel(image, (x + 1, y + 1, x + 35, y + 35), 4.5, "#17395A", "#0C1E33", BORDER, 0.75, rgb(LIGHT, 170))
         glow(image, (x + 18, y + 15), 17, accent, 105)
-        pic, lit = ICONS[key]()
-        place(image, pic, (x + 3, y + 2.5, x + 33, y + 26.5), lit)
+        place(image, icon(key), (x + 3, y + 2.5, x + 33, y + 26.5))
         text(image, (x + 18, y + 30.6), label, 4.8, anchor="mm")
     button(image, 26, "hanger", LIGHT)
     button(image, 35, "star", PRICE)
@@ -659,18 +507,10 @@ def confirm_window():
 
 def mannequin():
     """A glowing figure for the middle of the wardrobe."""
-    sc = Scene()
-    body, light = "#16A8B8", "#58FFFF"
-    sc.box(0, 0, 0, 2, 2, 6, "#0E7C92")
-    sc.box(2, 0, 0, 2, 2, 6, "#0E7C92")
-    sc.box(0, 0, 6, 4, 2, 6, body)
-    sc.box(-2, 0, 6, 2, 2, 6, "#1290A4")
-    sc.box(4, 0, 6, 2, 2, 6, "#1290A4")
-    sc.box(0, -1, 12, 4, 4, 4, "#22C4D0")
-    sc.box(1, 2, 13, 1, 1, 1, light, glow=True)
-    sc.box(3, 2, 13, 1, 1, 1, light, glow=True)
-    sc.box(1, 1, 9, 2, 1, 1, light, glow=True)
-    return sc.render(40)
+    pic, lit = render3d.render(sparks.body(shirt="#16A8B8", legs="#1290A4", skin="#22C4D0", eyes="#D8FFFF"), 512, 205, 16, 0.02,
+                               lamp=(0.62, 0.44))
+    box = pic.getbbox()
+    return pic.crop(box), lit.crop(box)
 
 
 def wardrobe_window():
@@ -698,7 +538,7 @@ def wardrobe_window():
     for (key, _label, accent), (col, row) in zip(CATEGORIES, WARDROBE_TILES):
         x, y = 7 + 18 * col, 17 + 18 * row
         panel(image, (x + 0.5, y + 0.5, x + 17.5, y + 17.5), 4, "#122C46", "#0C1E33", "#17465E", 0.6)
-        pic, _lit = ICONS[key]()
+        pic = icon(key)
         ghost = pic.convert("LA").convert("RGBA")
         ghost.putalpha(pic.getchannel("A").point(lambda v: v * 70 // 255))
         place(image, ghost, (x + 3, y + 3, x + 15, y + 15), None, shadow=False)
@@ -889,8 +729,7 @@ def title_piece(label):
 def emblem(key, accent):
     image = piece((16, 16))
     glow(image, (8, 8), 10, accent, 120)
-    pic, lit = ICONS[key]()
-    place(image, pic, (0.5, 0.5, 15.5, 15), lit, shadow=False)
+    place(image, icon(key), (0.5, 0.5, 15.5, 15), shadow=False)
     return done(image)
 
 
@@ -906,7 +745,8 @@ def product_piece(name):
 def product_pictures(product):
     """Everything the shop shows of one product: its picture in three sizes and its name."""
     name, _, label, _ = product
-    return product_piece(name), big_piece(name), small_piece(name), name_pieces(label)
+    middle, big, small = (fewer(draw(name)) for draw in (product_piece, big_piece, small_piece))
+    return middle, big, small, [fewer(part) for part in name_pieces(label)]
 
 
 WINDOW_PICTURES = {"glowne": main_window, "karty": cards_window, "produkt": product_window,
