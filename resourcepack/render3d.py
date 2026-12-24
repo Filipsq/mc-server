@@ -114,6 +114,7 @@ def render(faces, size=512, yaw=35, pitch=22, margin=0.08, oversample=2, fit=Non
     color = np.zeros((n, n, 4), np.uint8)
     lit = np.zeros((n, n, 4), np.uint8)
     depth = np.full((n, n), -1e9)
+    clear = []  # what one sees through is laid over everything else, the furthest first
     for corners, normal, ref, uv, glowing in faces:
         vn = view @ normal
         if vn[2] <= 1e-6:
@@ -143,11 +144,14 @@ def render(faces, size=512, yaw=35, pitch=22, margin=0.08, oversample=2, fit=Non
         v = np.clip(((uv[1] + (uv[3] - uv[1]) * t) / 16 * th).astype(int), 0, th - 1)
         texel = tex[v, u]
         window = depth[y0:y1, x0:x1]
-        draw = inside & (texel[..., 3] > 127) & (z > window)
-        if not draw.any():
+        thin = inside & (texel[..., 3] > 0) & (texel[..., 3] < 250)
+        draw = inside & (texel[..., 3] > 249) & (z > window)
+        if not draw.any() and not thin.any():
             continue
         bright = 1.0 if glowing else shade(normal) if shade else lamp[0] + lamp[1] * max(0.0, float(vn @ LIGHT))
         rgb = np.clip(texel[..., :3] * bright, 0, 255).astype(np.uint8)
+        if thin.any():
+            clear.append((float(z[thin].mean()), (slice(y0, y1), slice(x0, x1)), thin, z, rgb, texel[..., 3] / 255.0))
         target = color[y0:y1, x0:x1]
         target[draw, :3] = rgb[draw]
         target[draw, 3] = 255
@@ -157,6 +161,12 @@ def render(faces, size=512, yaw=35, pitch=22, margin=0.08, oversample=2, fit=Non
         if glowing:
             glow[draw, :3] = rgb[draw]
             glow[draw, 3] = 255
+    for _, spot, thin, z, rgb, much in sorted(clear, key=lambda c: c[0]):
+        k = np.where(thin & (z > depth[spot]), much, 0)[..., None]
+        under = color[spot][..., 3:] / 255.0
+        whole = k + under * (1 - k)
+        mixed = (rgb * k + color[spot][..., :3] * under * (1 - k)) / np.maximum(whole, 1e-6)
+        color[spot] = np.where(k > 0, np.concatenate([mixed, whole * 255], 2), color[spot]).astype(np.uint8)
     picture = Image.fromarray(color).resize((size, size), Image.LANCZOS)
     light = Image.fromarray(lit).resize((size, size), Image.LANCZOS)
     return picture, light

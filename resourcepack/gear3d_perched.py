@@ -13,9 +13,9 @@ from gear3d_parts import flower, outlined, plume, star
 
 MATERIALS.update({
     "straw": (("#4a2c10", "#74481c", "#a06c30", "#c89450", "#e8bc78", "#fce4b0"), "wood", 0.2, 0.5),
-    "azure": (("#0c3478", "#1450b0", "#1c78e0", "#38a4ff", "#7cd0ff", "#d8f4ff"), "fur", 0.2, 0.3),
+    "bluefeather": (("#0c3478", "#1450b0", "#1c78e0", "#38a4ff", "#7cd0ff", "#d8f4ff"), "fur", 0.2, 0.3),
     "egg": (("#5cb0c0", "#84d0dc", "#a8e8ec", "#ccf8f8", "#f0ffff", "#ffffff"), "plain", 0.24, 0.3),
-    "amber": (("#a04c04", "#d87c08", "#ffa818", "#ffc848", "#ffe488", "#ffffff"), "plain", 0.2, 0.4),
+    "beak": (("#a04c04", "#d87c08", "#ffa818", "#ffc848", "#ffe488", "#ffffff"), "plain", 0.2, 0.4),
     "chick": (("#c88c10", "#ecb820", "#ffd840", "#ffec70", "#fff8b0", "#ffffff"), "fur", 0.2, 0.3),
     "berry": (("#700818", "#a01024", "#d02438", "#f04454", "#ff8080", "#ffd8d0"), "cloth", 0.2, 0.6),
     "hoof": (("#4c1c2c", "#6c2c40", "#8c4058", "#ac5870", "#cc7c90", "#ecb0bc"), "plain", 0.2, 0.5),
@@ -205,14 +205,14 @@ def bird():
     # the bird
     at = np.array((0.9, 12.7, 0.6))
     marks = [("#fff0d0", lambda x, y, z: ((z < -1.0) & (y < 13.2)) * 1.0), ("#ff9040", lambda x, y, z: ((z < -1.2) & (y > 11.9) & (y < 13.6)) * 1.0)]
-    orb(p, "azure", at, (2.2, 2.3, 2.8), 12, 6, 2.4, turned(-20, 0, 0), paint=coat_of(marks))
+    orb(p, "bluefeather", at, (2.2, 2.3, 2.8), 12, 6, 2.4, turned(-20, 0, 0), paint=coat_of(marks))
     head = at + (0, 3.0, -1.2)
-    orb(p, "azure", head, (1.95, 1.85, 1.9), 12, 6, 2.5, paint=coat_of([("#ffffff", lambda x, y, z: ((y < 15.8) & (z < -0.9) & (np.abs(x - 0.9) > 0.5)) * 1.0), ("#ff9040", lambda x, y, z: ((y < 14.9) & (z < -1.0)) * 1.0)]))
+    orb(p, "bluefeather", head, (1.95, 1.85, 1.9), 12, 6, 2.5, paint=coat_of([("#ffffff", lambda x, y, z: ((y < 15.8) & (z < -0.9) & (np.abs(x - 0.9) > 0.5)) * 1.0), ("#ff9040", lambda x, y, z: ((y < 14.9) & (z < -1.0)) * 1.0)]))
     eyes_at = head + (0, 0.25, 0)
     for s in (-1, 1):
         p.picture(gaze(6, 6, "#4c2c10"), eyes_at + (s * 1.3, 0, -1.45), (1.1, 1.1, 0.4), (0, -34 * s, 0), sides="n", light=4)
-    tube(p, "amber", [head + (0, 0.1, -1.6), head + (0, 0.25, -2.5), head + (0, 0.1, -3.3)], [(0.75, 0.5), (0.5, 0.36), (0.1, 0.08)], 6, lids="")
-    tube(p, "amber", [head + (0, -0.5, -1.6), head + (0, -0.75, -2.3), head + (0, -0.95, -2.8)], [(0.6, 0.3), (0.42, 0.24), (0.1, 0.08)], 6, lids="", span=(0.5, 0.4))
+    tube(p, "beak", [head + (0, 0.1, -1.6), head + (0, 0.25, -2.5), head + (0, 0.1, -3.3)], [(0.75, 0.5), (0.5, 0.36), (0.1, 0.08)], 6, lids="")
+    tube(p, "beak", [head + (0, -0.5, -1.6), head + (0, -0.75, -2.3), head + (0, -0.95, -2.8)], [(0.6, 0.3), (0.42, 0.24), (0.1, 0.08)], 6, lids="", span=(0.5, 0.4))
     for way in ((-0.4, 1, 0.9), (0, 1, 0.8), (0.4, 1, 0.9)):
         p.slice(plume(rnd, 2.6, 0.9, ("#1c78e0", "#38a4ff", "#c8f0ff"), "#0c3478", "#ffffff", slits=0), head + (way[0], 1.6, 0.2), way, (0, 0.4, -1), 0.0, sides="ns", lift=-24)
     for s in (-1, 1):  # wings a little open, the tail
@@ -227,8 +227,8 @@ def bird():
         orb(p, "chick", c, (size, size, size), 8, 4, 2.4)
         for s in (-1, 1):
             p.picture(gaze(4, 4, "#40240c"), c + k @ (s * 0.68, 0.25, -size * 0.85), (0.62, 0.62, 0.3), k @ turned(0, -18 * s, 0), sides="n", light=3)
-        tube(p, "amber", [c + k @ (0, 0.15, -size * 0.85), c + k @ (0, 0.85, -size * 1.5)], [(0.6, 0.22), (0.14, 0.1)], 6, lids="z")
-        tube(p, "amber", [c + k @ (0, -0.2, -size * 0.85), c + k @ (0, -0.35, -size * 1.5)], [(0.6, 0.22), (0.14, 0.1)], 6, lids="z")
+        tube(p, "beak", [c + k @ (0, 0.15, -size * 0.85), c + k @ (0, 0.85, -size * 1.5)], [(0.6, 0.22), (0.14, 0.1)], 6, lids="z")
+        tube(p, "beak", [c + k @ (0, -0.2, -size * 0.85), c + k @ (0, -0.35, -size * 1.5)], [(0.6, 0.22), (0.14, 0.1)], 6, lids="z")
         p.slice(lock(0.9, 1.0, ("#ffd840", "#fff0a0", "#ffffff")), c + (0, size * 0.8, 0), (0.1, 1, 0.2), k @ (0, 0, -1), 0.0, sides="ns")
     orb(p, "egg", (2.6, 10.9, -2.4), (0.95, 1.25, 0.95), 8, 4, 2.2, turned(18, 0, -14), paint=coat_of([("#1c6c80", lambda x, y, z: (np.sin(x * 9 + y * 4) * np.sin(y * 8 - z * 7) > 0.62) * 0.9)]))
     p.picture(notes(), (-1.7, 19.0, -1.0), (4.5, 7.0, 0.0), (0, 18, 0), light=14)

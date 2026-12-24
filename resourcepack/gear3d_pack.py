@@ -7,7 +7,7 @@ What the game can do with a model decides how a thing is worn:
     arm, leg the game swings them and tells nobody when, so a model stays on them only while the player stands. On the
              run they show the painted layer alone, which is a picture of the same model from its four sides
     cape     three displays, one under the other, each hanging on the last one
-    winged   a flying pet: its body and two wings that beat
+    pet      a body, and legs, wings, a head or a tail that ride on it and move (PetPose.java)
 
     cd resourcepack && python3 -c "import generator, gear3d_pack; gear3d_pack.build(generator)"
 """
@@ -193,7 +193,7 @@ def for_wearer(piece, *eyes):
 
 
 # From where a thing is shown in the shop and in menus: its best side.
-VIEWS = {"head": (145, 22), "body": (155, 14), "arm": (145, 18), "leg": (145, 18), "cape": (205, 10), "winged": (145, 24)}
+VIEWS = {"head": (145, 22), "body": (155, 14), "arm": (145, 18), "leg": (145, 18), "cape": (205, 10), "pet": (145, 20)}
 
 # How far apart the two of a pair lie there, in pixels from the middle.
 APART = {"arm": 5.2, "leg": 3.4}
@@ -250,7 +250,7 @@ def portrait(name, size, margin=0.02, oversample=2):
     return render3d.render(faces, size, *VIEWS[place], margin, oversample, lamp=(0.62, 0.46))
 
 
-def icon(name, size=128):
+def icon(name, size=64):
     picture = np.array(portrait(name, size, oversample=4)[0])
     picture[..., 3] = np.where(picture[..., 3] > 110, 255, 0)
     picture[picture[..., 3] == 0] = 0
@@ -305,19 +305,8 @@ def build_one(kit, name):
     """Writes everything of one product; returns its lines for the plugin."""
     draw, place = gear3d.PIECES[name]
     lines = []
-    if place == "winged":
-        body, wing, joint = gear3d.baked(name + ":body"), gear3d.baked(name + ":wing"), np.array(gear3d.JOINTS[name], float)
-        refs, wing_refs = pictures(kit, body, name), pictures(kit, wing, name + "_skrzydlo")
-        at = body.fit()
-        item(kit, name, body.model(*refs, at), icon(name))
-        lines.append(line(name, name, "pet", *at))
-        at = wing.fit()
-        for side, model in (("p", wing.model(*wing_refs, at)), ("l", left_model(wing, *wing_refs, at))):
-            s = 1 if side == "p" else -1
-            item(kit, f"{name}_skrzydlo_{side}", model)
-            lines.append(line(name, f"{name}_skrzydlo_{side}", "wing_" + side, at[0] * (s, 1, 1), at[1], joint=joint * (s, 1, 1)))
-        return lines
     piece = gear3d.baked(name)
+    assert max(b.light for b in piece.boxes) <= 15, f"{name} shines brighter than the game can"
     refs = pictures(kit, piece, name)
     at = piece.fit()
     if place == "head":
@@ -358,7 +347,26 @@ def build_one(kit, name):
             at = part.fit()
             item(kit, f"{name}_{i + 1}", part.model(*refs, at))
             lines.append(line(name, f"{name}_{i + 1}", "cape", at[0] - joint, at[1], joint=joint))
+    elif place == "pet":
+        big = gear3d.SIZES.get(name, 1.0)
+        for part, (hold, joint) in pet_parts(piece, gear3d.JOINTS[name]).items():
+            some = hidden_parts(piece, lambda b, part=part: b.part == part)
+            at, model = some.fit(), f"{name}_{part}" if part else name
+            item(kit, model, some.model(*refs, at), None if part else icon(name))
+            lines.append(line(name, model, hold, (at[0] - joint) * big, at[1] / big, joint=np.array(joint) * big))
     return lines
+
+
+def pet_parts(piece, joints):
+    """What the parts of a pet hang on and where, its body first. The left ones are the mirror images of the right ones."""
+    out = {"": ("pet", (0.0, 0.0, 0.0))}
+    for part, (hold, (x, y, z)) in joints.items():
+        out[part] = hold, (x, y, z)
+        if part.endswith("_p"):
+            out[part[:-1] + "l"] = hold[:-1] + "l", (-x, y, z)
+    used = {b.part for b in piece.boxes}
+    assert used == set(out), f"parts without a joint, or joints without a part: {used ^ set(out)}"
+    return out
 
 
 def _build_one(kit, name):

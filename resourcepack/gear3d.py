@@ -10,6 +10,7 @@ import glob
 import hashlib
 import os
 import pickle
+import re
 import sys
 
 import numpy as np
@@ -18,23 +19,27 @@ import gear3d_aurora
 import gear3d_bat
 import gear3d_capes
 import gear3d_cloaks
+import gear3d_critters
+import gear3d_flyers
 import gear3d_galaxy
 import gear3d_glacier
 import gear3d_heaven
 import gear3d_hats
 import gear3d_hoods
 import gear3d_perched
+import gear3d_pets
 import gear3d_phoenix
 import gear3d_rainbow
 import gear3d_royal
 import gear3d_sakura
+import gear3d_skies
 import gear3d_storm
 import gear3d_tree
 from gear3d_kit import Baked, Box, turned
 
 FILES = (gear3d_phoenix, gear3d_glacier, gear3d_aurora, gear3d_bat, gear3d_heaven, gear3d_sakura, gear3d_storm, gear3d_galaxy,
          gear3d_rainbow, gear3d_tree, gear3d_hats, gear3d_hoods, gear3d_perched,
-         gear3d_capes, gear3d_cloaks, gear3d_royal)
+         gear3d_capes, gear3d_cloaks, gear3d_royal, gear3d_pets, gear3d_critters, gear3d_flyers, gear3d_skies)
 
 
 def _all(what):
@@ -42,8 +47,8 @@ def _all(what):
 
 
 PIECES = _all("PIECES")  # name -> the function that draws it, where it is worn
-MOVING = _all("MOVING")  # name -> its moving parts: "name:part" bakes one of them
-JOINTS = _all("JOINTS")  # where moving parts join: the wing of a pet with its body; the parts of a cape, each with the one over it
+JOINTS = _all("JOINTS")  # where moving parts join: those of a cape, each with the one over it; those of a pet (Pet, gear3d_beasts.py)
+SIZES = _all("SIZES")  # how big a pet is, 1 being drawn in pixels of the skin
 COATS = _all("COATS")  # name of an armour -> the painted layer under its plates
 
 BARE = {
@@ -52,7 +57,7 @@ BARE = {
     "arm": (((1, -4, 0), (4, 12, 4)),),
     "leg": (((0, 6, 0), (4, 12, 4)),),
     "cape": (),
-    "winged": (),
+    "pet": (),
 }
 
 
@@ -61,29 +66,28 @@ BAKED = os.path.join(HERE, "build", "gear3d")
 
 
 @functools.lru_cache(maxsize=None)
-def _sources():
-    """A name for the state of all the drawings: it changes with any of them."""
-    out = hashlib.md5()
-    for path in sorted(glob.glob(os.path.join(HERE, "gear3d*.py")) + glob.glob(os.path.join(HERE, "wings3d*.py"))):
-        if not path.endswith(("gear3d_pack.py", "gear3d_view.py")):
-            with open(path, "rb") as f:
-                out.update(f.read())
+def _sources(name):
+    """A name for the state of a drawing: it changes with the file it is drawn in and with every file that one imports."""
+    files, out = [PIECES[name][0].__module__], hashlib.md5()
+    for file in files:
+        with open(os.path.join(HERE, file + ".py"), encoding="utf-8") as f:
+            text = f.read()
+        out.update(text.encode())
+        files += [found for found in re.findall(r"^(?:from|import) (gear3d\w*|wings3d\w*|legendy_armor_kit)", text, re.M) if found not in files]
     return out.hexdigest()[:12]
 
 
 @functools.lru_cache(maxsize=None)
 def baked(name):
-    """A finished drawing. It takes seconds, so it is kept in build/gear3d until one of the drawings changes."""
-    path = os.path.join(BAKED, f"{name.replace(':', '-')}-{_sources()}.pickle")
+    """A finished drawing. It takes seconds, so it is kept in build/gear3d until its drawing changes."""
+    path = os.path.join(BAKED, f"{name}-{_sources(name)}.pickle")
     if os.path.exists(path):
         with open(path, "rb") as f:
             return pickle.load(f)
-    product, _, part = name.partition(":")
-    draw, place = PIECES[product]
-    under = [Box(None, at, size, np.eye(3)) for at, size in BARE[place]]
-    out = Baked(MOVING[product][part]() if part else draw(), under)
+    draw, place = PIECES[name]
+    out = Baked(draw(), [Box(None, at, size, np.eye(3)) for at, size in BARE[place]])
     os.makedirs(BAKED, exist_ok=True)
-    for old in glob.glob(os.path.join(BAKED, f"{name.replace(':', '-')}-*.pickle")):
+    for old in glob.glob(os.path.join(BAKED, f"{name}-*.pickle")):
         os.remove(old)
     with open(path + f".{os.getpid()}", "wb") as f:
         pickle.dump(out, f)

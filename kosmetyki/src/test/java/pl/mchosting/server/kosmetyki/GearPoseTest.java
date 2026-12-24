@@ -63,22 +63,6 @@ class GearPoseTest {
     }
 
     @Test
-    void aFlyingPetRaisesBothWings() {
-        for (GearPart part : CosmeticLook.wingedParts(Cosmetic.LATAJACY_FENIKS)) {
-            Vector3f flat = GearPose.pet(part, 0).getTranslation();
-            Vector3f raised = GearPose.pet(part, .5f).getTranslation();
-            boolean wing = part.hold() != GearPart.Hold.PET;
-            assertEquals(wing, raised.y > flat.y + .05, part.model());
-            assertTrue(Math.abs(raised.x) <= Math.abs(flat.x) + 1e-5, part.model());
-        }
-        assertEquals(3, CosmeticLook.wingedParts(Cosmetic.LATAJACY_SMOK).size());
-        // The dragons are drawn whole: with still wings everything is in the same place.
-        for (GearPart part : CosmeticLook.wingedParts(Cosmetic.LATAJACY_SMOK)) {
-            assertEquals(0, GearPose.pet(part, 0).getTranslation().length(), 1e-5);
-        }
-    }
-
-    @Test
     void theBoardsOfACapeHangOnEachOther() {
         List<GearPart> boards = List.of(board(0), board(-6), board(-12));
         CapeFlow flow = new CapeFlow();

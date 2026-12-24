@@ -30,7 +30,7 @@ GRAINS["curls"] = _curls
 MATERIALS.update({
     "afro": (("#1c0c08", "#341a10", "#54301c", "#7a4a2c", "#a46c44", "#d49c6c"), "curls", 0.2, 0.2),
     "clay": (("#6c6480", "#a098b8", "#d4d0e4", "#f4f2fc", "#ffffff", "#ffffff"), "plain", 0.18, 0.4),
-    "jade": (("#083c1c", "#0e6028", "#189038", "#2cc04c", "#70e878", "#d0ffc0"), "scales", 0.22, 0.4),
+    "greenscale": (("#083c1c", "#0e6028", "#189038", "#2cc04c", "#70e878", "#d0ffc0"), "scales", 0.22, 0.4),
     "underjade": (("#0c2c14", "#164420", "#24602c", "#38803c", "#58a454", "#90d080"), "plain", 0.24, 0.3),
     "horn": (("#6c3c08", "#a86410", "#e09820", "#ffc848", "#ffe898", "#ffffff"), "laced", 0.24, 0.5),
     "bamboo": (("#2c5c10", "#48841c", "#6cb02c", "#94d448", "#c4f07c", "#f4ffd0"), "lacquer", 0.2, 0.6),
@@ -230,20 +230,20 @@ def dragon_hood():
     """A hood that is a green dragon: golden horns, a crest of fins down the neck, glowing eyes and teeth over the brow."""
     p = Piece(421, "#04180c")
     belly = [("#ffe08c", lambda x, y, z: ((y < 8.1) & (np.abs(x) < 3.0) & (z < -4.4)) * 0.0)]
-    hood(p, "jade", "underjade", "horn", coat_of(belly), top=11.6)
+    hood(p, "greenscale", "underjade", "horn", coat_of(belly), top=11.6)
     # the upper jaw stands out over the brow
     jaw = [around(y, r, 3.2, 8, (0, z), w, 1.0, (-90, 90)) for y, r, z, w in ((7.2, 2.6, -4.9, 1.45), (8.2, 2.9, -4.9, 1.4), (9.3, 2.3, -4.7, 1.35), (10.2, 0.9, -4.0, 1.6))]
-    skin(p, "jade", jaw, False, span=(0.78, 0.5))
+    skin(p, "greenscale", jaw, False, span=(0.78, 0.5))
     plate(p, "underjade", [(q[0], 7.2, q[2]) for q in jaw[0]], span=(0.4, 0.4))
     solid(p, (0, 8.3, -5.6), (5.4, 1.4, 2.6))
     for s in (-1, 1):
         p.box("inkblack", (s * 1.1, 9.0, -7.35), (0.8, 0.5, 0.4), (-20, 0, s * -14))
-        p.box("jade", (s * 1.15, 9.45, -7.1), (1.4, 0.6, 1.1), (-24, 0, s * -10), tone=0.2)
+        p.box("greenscale", (s * 1.15, 9.45, -7.1), (1.4, 0.6, 1.1), (-24, 0, s * -10), tone=0.2)
     for x, z, long in ((0.7, -7.55, 1.0), (1.9, -7.35, 1.5), (3.0, -6.5, 1.1), (3.7, -5.6, 0.9)):
         p.horn("ivory", ((x, 7.35, z), (x, 7.35 - long * 0.6, z - 0.05), (x * 0.99, 7.3 - long, z + 0.1)), 0.7, 0.24, 2, True, face=(0, 0, -1))
     eyes(p, (2.95, 9.75, -5.45), 2.5, dragon_eye(), (-14, -20, 6), light=15)
     for s in (-1, 1):  # brows
-        p.horn("jade", ((s * 1.2, 10.5, -5.7), (s * 2.8, 11.7, -5.3), (s * 4.8, 12.2, -3.6)), 0.9, 0.5, 4, face=(0, 0, -1), ribs=False)
+        p.horn("greenscale", ((s * 1.2, 10.5, -5.7), (s * 2.8, 11.7, -5.3), (s * 4.8, 12.2, -3.6)), 0.9, 0.5, 4, face=(0, 0, -1), ribs=False)
     # horns, fins at the cheeks, the crest
     p.horn("horn", ((2.6, 10.8, -0.8), (4.6, 13.2, -0.6), (5.4, 15.6, 2.2), (4.6, 17.4, 5.0)), 2.0, 0.5, 8, True, ribs=True)
     p.horn("horn", ((4.4, 9.4, 0.6), (6.6, 10.2, 1.4), (7.8, 11.8, 3.4)), 1.2, 0.35, 4, True)
@@ -254,7 +254,7 @@ def dragon_hood():
             deep = (a + b) / 2 * 0.72 + root * 0.28
             plate(p, "underjade", [root, a, deep, b] if s > 0 else [root, b, deep, a], sides="ns", tone=0.2, span=(0.9, 0.5))
         for tip in tips:
-            p.horn("jade", (root, (root + tip) / 2 + (0, 0.2, 0), tip), 0.75, 0.25, 3)
+            p.horn("greenscale", (root, (root + tip) / 2 + (0, 0.2, 0), tip), 0.75, 0.25, 3)
     for y, z, high in ((11.6, -1.4, 1.9), (11.6, 1.0, 2.5), (10.7, 3.5, 2.8), (8.4, 5.2, 2.7), (5.6, 5.5, 2.4), (2.6, 5.5, 2.0), (-0.2, 5.6, 1.6)):
         out = unit((0, max(0, y - 8.5) * 0.55, max(0.05, z)))
         foot = np.array((0, y, z))

@@ -8,7 +8,7 @@ from PIL import Image
 
 import wings3d_kit
 from gear3d_beasts import ear, orb
-from gear3d_form import plate, rope, skin, solid, squircle, tube
+from gear3d_form import plate, rope, skin, solid, squircle, thick_star, tube
 from gear3d_kit import GRAINS, MATERIALS, Piece, along, mix, ramp, rgb, turned, unit
 from gear3d_parts import CAPE_JOINTS, drape, glow_lines, outlined, plume, shard, star, veil, wing
 
@@ -34,7 +34,7 @@ MATERIALS.update({
     "azurite": (("#081c5c", "#0c3498", "#1c5cd8", "#4c94ff", "#90ccff", "#f0fcff"), "cut", 0.2, 0.3),
     "ender": (("#04241c", "#08483c", "#0c7c64", "#1cb48c", "#64f0c0", "#e8fff4"), "plain", 0.24, 0.3),
     "purpur": (("#3c2048", "#644074", "#8c60a0", "#b488c4", "#d8b4e4", "#f8e8ff"), "stone", 0.2, 0.6),
-    "night": (("#04040c", "#0a0a18", "#141428", "#22223e", "#383860", "#6c6ca8"), "cloth", 0.2, 0.4),
+    "nightcloth": (("#04040c", "#0a0a18", "#141428", "#22223e", "#383860", "#6c6ca8"), "cloth", 0.2, 0.4),
     "chorus": (("#2c1438", "#482458", "#6c3c80", "#9058a4", "#b884cc", "#e8c4f8"), "plain", 0.24, 0.4),
 })
 
@@ -318,8 +318,8 @@ def vampire_cape():
         line = [place(u, v, 0.55)[0] for v in (0.05, 0.3, 0.55, 0.8, 0.97)]
         tip = line[-1] + np.array(((u - 0.5) * 1.2, -3.0, 0.7))
         if u != 0.5:
-            tube(p, "night", line, [(0.35, 0.3), (0.4, 0.35), (0.42, 0.4), (0.42, 0.4), (0.42, 0.4)], 6, (0, 0, 1), lids="")
-        p.horn(["night", "ivory"], (line[-1] + (0, 0.4, 0), (line[-1] + tip) / 2 + (0, 0, 0.35), tip), 1.0, 0.35, 4)
+            tube(p, "nightcloth", line, [(0.35, 0.3), (0.4, 0.35), (0.42, 0.4), (0.42, 0.4), (0.42, 0.4)], 6, (0, 0, 1), lids="")
+        p.horn(["nightcloth", "ivory"], (line[-1] + (0, 0.4, 0), (line[-1] + tip) / 2 + (0, 0, 0.35), tip), 1.0, 0.35, 4)
     for a, b in ((0.02, 0.26), (0.26, 0.5), (0.5, 0.74), (0.74, 0.98)):
         q, r = place(a, 0.97, 0.1)[0], place(b, 0.97, 0.1)[0]
         d = (q + r) / 2
@@ -339,7 +339,7 @@ def vampire_cape():
         return [(5.1 * math.sin(a) * (1 + 0.16 * k), y + 2.4 * k * abs(math.sin(a)) ** 3, z + 2.5 * math.cos(a) * (1 + 0.1 * k)) for a in np.linspace(-1.25, 1.25, 9)]
 
     low, mid, top = collar(0, -0.6, 0.6), collar(0.6, 2.0, 0.9), collar(1, 3.6, 1.5)
-    skin(p, "night", [low[::-1], mid[::-1], top[::-1]], False, span=(0.8, 0.5))
+    skin(p, "nightcloth", [low[::-1], mid[::-1], top[::-1]], False, span=(0.8, 0.5))
     skin(p, "blood", [low, mid, top], False, span=(0.8, 0.5))
     rope(p, "gold", top, 0.45, 0.45, edge=0.5)
     # the moon and the bat
@@ -356,10 +356,10 @@ def vampire_cape():
         p.box("ivory", head + m @ (s * 0.24, -0.62, -0.7), (0.2, 0.55, 0.2), m, edge=0)
         shoulder = body + m @ (s * 0.7, 0.7, 0)
         wing(p, body + m @ (s * 3.4, 2.5, 0.1), [body + m @ np.array(q) for q in ((s * 6.6, 0.9, -0.3), (s * 5.4, -1.9, 0.0), (s * 3.4, -3.0, 0.2), (s * 1.6, -2.3, 0.3))],
-             ("#301028", "#5c1430", "#a01c38"), "night", "ivory", 0.62, body + m @ (s * 0.7, -0.6, 0.2), 0.24, pair=False)
-        p.horn("night", (shoulder, body + m @ (s * 2.0, 2.0, 0.1), body + m @ (s * 3.4, 2.5, 0.1)), 0.75, 0.6, 3)
+             ("#301028", "#5c1430", "#a01c38"), "nightcloth", "ivory", 0.62, body + m @ (s * 0.7, -0.6, 0.2), 0.24, pair=False)
+        p.horn("nightcloth", (shoulder, body + m @ (s * 2.0, 2.0, 0.1), body + m @ (s * 3.4, 2.5, 0.1)), 0.75, 0.6, 3)
     # rubies on a chain
-    yoke(p, "night", "gold", "ruby", middle="ruby")
+    yoke(p, "nightcloth", "gold", "ruby", middle="ruby")
     for i, (x, y) in enumerate(((-3.0, 1.9), (0, 2.6), (3.0, 1.9))):
         p.gem(on(x, y, 1.1), 1.2 if x else 1.6, facing(at(x, y)[1]), "ruby", light=12)
     glitter(p, (on(4.6, 5.2, 1.6), on(-4.8, 13.8, 1.4), on(3.6, 15.6, 1.4)), "#ff5060", 1.6)
@@ -430,8 +430,8 @@ def snowman_cape():
     # its hat, scarf and arms
     k = turned(-8, 0, -12)
     hat = head + (0.1, 1.3, -0.1)
-    p.round("night", hat, 1.95, 0.4, k)
-    p.round("night", hat + k @ (0, 1.2, 0), 1.3, 2.2, k)
+    p.round("nightcloth", hat, 1.95, 0.4, k)
+    p.round("nightcloth", hat + k @ (0, 1.2, 0), 1.3, 2.2, k)
     p.round("ruby", hat + k @ (0, 0.5, 0), 1.4, 0.5, k)
     p.slice(plume(rnd, 1.9, 1.0, ("#14582c", "#20803c", "#78d880"), "#0c3820", "#ffffff", slits=0), hat + k @ (0.7, 0.5, 1.2), k @ (0.5, 1, 0), (0, 0, 1), 0.2, sides="ns")
     for i in range(12):
@@ -633,24 +633,6 @@ def comet(rnd, w, h, frames=16):
     return out
 
 
-def thick_star(p, at, r, m, mats=("gold", "bloom"), points=5, deep=0.9, light=10, dent=0.42):
-    """A star with a ridge in every arm, like cut metal. r: how long its arms are, one number or one for every arm; dent: how
-    far from its middle they part."""
-    at = np.array(at, float)
-    top = at + m @ (0, 0, -deep)
-    arms = r if isinstance(r, tuple) else (r,) * points
-    long = [arms[i // 2] if i % 2 == 0 else min(arms) * dent for i in range(2 * points)]
-    ring = [at + m @ np.array((math.sin(a), math.cos(a), 0)) * q for q, a in zip(long, np.linspace(0, 2 * math.pi, 2 * points, False))]
-    for i in range(2 * points):
-        a, b = ring[i], ring[(i + 1) % (2 * points)]
-        tip, dent = (a, b) if i % 2 == 0 else (b, a)
-        corners = [top, tip, dent] if i % 2 == 0 else [tip, top, dent]  # the pixels lie along the ridge
-        if np.cross(corners[1] - corners[0], corners[2] - corners[0]) @ (m @ (0, 0, -1)) < 0:
-            corners = [corners[1], corners[0], corners[2]]
-        plate(p, mats[i % 2], corners, light=light, tone=0.12 if i % 2 else -0.08, span=(0.6, 0.6))
-    return top
-
-
 def star_cape():
     """The night sky: a great shooting star falls over it with a tail of light and dust, constellations shine beside it."""
 
@@ -699,7 +681,7 @@ def star_cape():
             p.picture(star(9), spot + (0, -long - 0.7, 0), (1.9, 1.9, 0.3), sides="ns", light=11)
         else:
             p.box("azurite", spot + (0, -long - 0.5, 0), (0.85, 0.85, 0.5), (0, 0, 45), light=12, edge=0.3)
-    yoke(p, "night", "silver", "azurite", clasps=False)
+    yoke(p, "nightcloth", "silver", "azurite", clasps=False)
     for s in (-1, 1):
         thick_star(p, (s * 4.9, 0.3, 1.9), 2.3, turned(0, 180, 0), light=8, deep=0.8)
     thick_star(p, (0, -2.4, 2.9), 1.7, turned(0, 180, 0), light=10, deep=0.7)

@@ -45,18 +45,19 @@ class Skin:
 
 class Box:
     """twin: the box this one is the mirror image of; ghost: throws no shade and hides nothing (a light, a flame);
-    card: what the boxes of one slice have in common, None for the others."""
+    card: what the boxes of one slice have in common, None for the others; part: the part of an animal that it moves with."""
 
-    __slots__ = ("skin", "at", "half", "m", "sides", "light", "twin", "ghost", "whole", "card")
+    __slots__ = ("skin", "at", "half", "m", "sides", "light", "twin", "ghost", "whole", "card", "part")
 
     def __init__(self, skin, at, size, m, sides="nsewud", light=0, ghost=False, whole=False):
         self.skin, self.at, self.half, self.m = skin, np.array(at, float), np.array(size, float) / 2, m
-        self.sides, self.light, self.ghost, self.whole, self.twin, self.card = sides, light, ghost, whole, None, None
+        self.sides, self.light, self.ghost, self.whole, self.twin, self.card, self.part = sides, light, ghost, whole, None, None, ""
 
     def mirrored(self):
         sides = "".join({"e": "w", "w": "e"}.get(s, s) for s in self.sides)
         box = Box(self.skin, self.at * (-1, 1, 1), self.half * 2, FLIP @ self.m @ FLIP, sides, self.light, self.ghost, self.whole)
         box.twin = self
+        box.part = self.part[:-1] + {"p": "l", "l": "p"}[self.part[-1]] if self.part[-2:] in ("_p", "_l") else self.part
         return box
 
 
@@ -65,12 +66,14 @@ def shape_of(turn):
 
 
 class Piece:
-    """shadow: what the deepest corners of the piece turn to."""
+    """shadow: what the deepest corners of the piece turn to; part: what is added now moves with this part of an animal, ""
+    being its body. The mirror image of something in "wing_p" belongs to "wing_l"."""
 
     def __init__(self, seed=1, shadow="#1c0714"):
-        self.boxes, self.rnd, self.shadow = [], random.Random(seed), shadow
+        self.boxes, self.rnd, self.shadow, self.part = [], random.Random(seed), shadow, ""
 
     def add(self, box, pair=False):
+        box.part = self.part
         self.boxes.append(box)
         if pair:
             self.boxes.append(box.mirrored())
@@ -377,8 +380,22 @@ GRAINS = {"stone": _stone, "lacquer": _lacquer, "metal": _metal, "cloth": _cloth
           "frosted": _frosted, "fur": _fur, "scales": _scales, "laced": _laced, "wood": _wood, "leafy": _leafy, "enamel": _enamel,
           "sky": _sky, "skin": _skin}
 
+
+class Names(dict):
+    """What drawings call their materials. Two of them must not mean different things by one name: the later one would repaint
+    the earlier one."""
+
+    def __setitem__(self, name, look):
+        assert self.get(name, look) == look, f"there is another material called {name}"
+        super().__setitem__(name, look)
+
+    def update(self, more):
+        for name, look in more.items():
+            self[name] = look
+
+
 # name -> tones from dark to light, its grain, how much darker its lower end is, how strong its bevel is. A set adds its own.
-MATERIALS = {
+MATERIALS = Names({
     "obsidian": (("#0c0910", "#17121c", "#251e2b", "#382e3e", "#514355", "#78687a"), "stone", 0.24, 0.9),
     "gold": (("#5a2807", "#93500f", "#cb841a", "#f1b22e", "#ffd960", "#fff6bc"), "metal", 0.26, 1.0),
     "silver": (("#26303f", "#4a5a72", "#7a8da8", "#afc0d6", "#dce8f4", "#ffffff"), "metal", 0.26, 1.0),
@@ -387,7 +404,7 @@ MATERIALS = {
     "leather": (("#24100a", "#3e1e10", "#5e3018", "#824826", "#a86a3c", "#d09a62"), "lacquer", 0.2, 0.7),
     "bloom": (("#a85c10", "#e09018", "#ffc030", "#ffdc58", "#fff08c", "#ffffff"), "plain", 0.1, 0.4),
     "black": (("#050408", "#0a080d", "#110e15", "#19151e", "#231e29", "#2e2835"), "plain", 0.2, 0.3),
-}
+})
 
 
 def dress(mat, w, h, side, rnd, edge=1.0, tone=0.0, span=None):
@@ -459,6 +476,7 @@ class Walls:
         self.half = np.array([b.half for b in boxes]).reshape(-1, 3)
         self.m = np.array([b.m for b in boxes]).reshape(-1, 3, 3)
         self.r = np.linalg.norm(self.half, axis=1)
+        self.part = np.array([b.part for b in boxes], dtype=object)
 
     def near(self, middle, r, skip):
         k = np.linalg.norm(self.at - middle, axis=1) < self.r + r
@@ -606,6 +624,7 @@ class Baked:
                 middle = b.at + out * hn
                 r = math.hypot(hu, hv)
                 close = walls.near(middle, r + 0.05, skip)
+                close = close[walls.part[close] == b.part]  # a part that moves away hides nothing
                 if not b.whole and len(close):
                     a, c = (np.linspace(-0.93, 0.93, int(min(12, 4 + 3 * k))) for k in (hu, hv))
                     spots = middle + out * 0.03 + np.outer(np.repeat(c * hv, len(a)), over) + np.outer(np.tile(a * hu, len(c)), across)
@@ -613,7 +632,8 @@ class Baked:
                         continue
                     a, c = np.meshgrid((-0.9, 0, 0.9), (-0.9, 0, 0.9))
                     spots = middle + np.outer(c.ravel() * hv, over) + np.outer(a.ravel() * hu, across)
-                    if walls.hidden(spots, out, across, walls.near(middle, r + REACH, skip)):
+                    far = walls.near(middle, r + REACH, skip)
+                    if walls.hidden(spots, out, across, far[walls.part[far] == b.part]):
                         continue
                 if b.twin is not None:  # the mirror image shows the picture of its twin the other way round
                     other = {"e": "w", "w": "e"}.get(side, side)

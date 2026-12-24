@@ -90,16 +90,12 @@ final class GearPose {
     }
 
     /**
-     * A part of a flying pet, whose display is in the middle of it.
+     * A part of a pet, whose display is at its zero.
      *
-     * @param flap how far its wings are raised, radians
+     * @param turn of the model, and {@code at} the place of its middle, on a pet that looks to -z
      */
-    static Transformation pet(GearPart part, float flap) {
-        GearPart.Hold hold = part.hold();
-        Quaternionf turn = new Quaternionf().rotateZ(hold == GearPart.Hold.PET ? 0 : hold.side() * flap);
-        Vector3f at = turn.transform(new Vector3f(part.middle())).add(part.joint());
-        return new Transformation(
-                seen(at), seen(turn), new Vector3f(part.size(), part.size(), part.size()), new Quaternionf());
+    static Transformation pet(Quaternionf turn, Vector3fc at, float size) {
+        return new Transformation(seen(at), seen(turn), new Vector3f(size, size, size), new Quaternionf());
     }
 
     private static Vector3f shrunk(GearPart part, Vector3fc into, float open) {

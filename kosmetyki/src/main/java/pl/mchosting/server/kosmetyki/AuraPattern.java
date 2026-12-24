@@ -49,21 +49,21 @@ final class AuraPattern {
         double forwardZ = Math.cos(yaw);
         double rightX = -forwardZ;
         double rightZ = forwardX;
-        double side = 0.9;
+        double side = 1.15;
         double back = 0.6;
         double bob = Math.sin(tick * 0.12) * 0.12;
-        return new Offset(rightX * side - forwardX * back, 1.1 + bob, rightZ * side - forwardZ * back);
+        return new Offset(rightX * side - forwardX * back, 1.25 + bob, rightZ * side - forwardZ * back);
     }
 
     /**
-     * Where a big flying pet (the dragon, the fish bowl) floats: further out than a small one, so
-     * it never covers the view. Same idea as {@link #pet}.
+     * Where a big flying pet (a dragon, the whale) floats: further out than a small one, so it
+     * never covers the view and its wings do not reach the player. Same idea as {@link #pet}.
      */
     static Offset bigPet(double yawDegrees, long tick) {
         double yaw = Math.toRadians(yawDegrees);
         double forwardX = -Math.sin(yaw);
         double forwardZ = Math.cos(yaw);
-        double side = 1.7;
+        double side = 1.8;
         double back = 1.0;
         double bob = Math.sin(tick * 0.08) * 0.15;
         return new Offset(-forwardZ * side - forwardX * back, 1.5 + bob, forwardX * side - forwardZ * back);

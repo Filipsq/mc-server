@@ -60,7 +60,7 @@ import pl.mchosting.server.api.Outfit;
 /**
  * Shows what every online player wears: headwear, armour, gloves, boots and cloaks (real locked items, see
  * {@link WornItems}, and the 3D parts of {@link Gear}), aura particles, a swinging cape and a floating ornament as item
- * displays that fly after the player, a pet walking on the ground and a pet flying beside the player. The cape, the
+ * displays that fly after the player, a pet walking on the ground and a pet flying beside the player ({@link PetRig}). The cape, the
  * ornament and the 3D parts ride the player in the players' games only ({@link Riders}), so they never fall behind; on
  * the server nothing rides the player, because a player with passengers cannot be teleported to another world. If that
  * does not work, the cape and the ornament follow by moving every tick and the 3D parts stay away. Main thread only.
@@ -139,12 +139,8 @@ final class Wearers implements Listener {
     /** A walking pet further than this from its player jumps to it. */
     private static final double PET_SNAP_DISTANCE = 12;
 
-    /** The fish bowl (models in the resource pack, see resourcepack/generator.py). */
-    private static final float BOWL_SCALE = 0.8f;
-
-    private static final float FISH_SCALE = 0.45f;
-    private static final double FISH_ORBIT = 0.08;
-    private static final double FISH_HEIGHT = -0.07;
+    /** The most a walking pet turns in a tick, in degrees. */
+    private static final double PET_TURN = 24;
 
     /** Further than this from where it should be, a thing jumps there at once (teleports). */
     private static final double SNAP_DISTANCE = 6;
@@ -154,8 +150,6 @@ final class Wearers implements Listener {
 
     /** A teleport shorter than this has no effect: it is a small correction, not a journey. */
     private static final double TELEPORT_DISTANCE = 6;
-
-    private static final float MODEL_PET_SCALE = 0.8f;
 
     /** 3D wings: how far behind the middle of the body their joints are, and how far under the shoulders. */
     private static final double WING_BEHIND = 0.2;
@@ -175,17 +169,23 @@ final class Wearers implements Listener {
         Cosmetic floating;
         Cosmetic pet;
         Cosmetic flyer;
+        /** The pets: 3D ones, or Minecraft animals where the resource pack is off. */
+        PetRig petRig;
+
+        PetRig flyerRig;
+        LivingEntity petEntity;
         LivingEntity flyerEntity;
-        ItemDisplay[] flyerParts = new ItemDisplay[3];
-        AuraPattern.Offset flyerAt;
         AuraPattern.Offset petAt;
+        AuraPattern.Offset flyerAt;
+        /** Which way the walking pet looks. */
+        float petYaw;
+
         ItemDisplay backDisplay;
         /** The second wing of a pair of 3D wings ({@code backDisplay} is the first). */
         ItemDisplay wingDisplay;
 
         boolean capeHidden;
         ItemDisplay floatingDisplay;
-        Entity petEntity;
         /** Where the player left by a teleport: the teleport effect plays there and where they arrive. */
         Location leftFrom;
 
@@ -403,25 +403,12 @@ final class Wearers implements Listener {
                 hidden || !pack ? null : wearing(cosmetics, Slot.PELERYNA).orElse(null);
         boolean flows = ride && Gear.flows(back);
         updateBack(player, state, lying || flows ? null : back);
-        Cosmetic floating = hidden
-                ? null
-                : wearing(cosmetics, Slot.NAKRYCIE)
-                        .filter(c -> pack || !CosmeticLook.hasModel(c))
-                        .orElse(null);
+        Cosmetic floating =
+                hidden || !pack ? null : wearing(cosmetics, Slot.NAKRYCIE).orElse(null);
         updateFloating(player, state, floating);
 
-        Cosmetic walker = hidden
-                ? null
-                : wearing(cosmetics, Slot.PET)
-                        .filter(c -> pack || !CosmeticLook.hasModel(c))
-                        .orElse(null);
-        updateWalker(player, state, walker);
-        Cosmetic flyer = hidden
-                ? null
-                : wearing(cosmetics, Slot.LATAJACY)
-                        .filter(c -> pack || !CosmeticLook.hasModel(c))
-                        .orElse(null);
-        updateFlyer(player, state, flyer);
+        updateWalker(player, state, pet(cosmetics, Slot.PET, hidden, pack), pack);
+        updateFlyer(player, state, pet(cosmetics, Slot.LATAJACY, hidden, pack), pack);
         Outfit outfit = hidden || !pack ? Outfit.NONE : suits.outfit(player.getUniqueId());
         for (Shown place : SHOWN) {
             List<Cosmetic> together = new ArrayList<>();
@@ -620,29 +607,34 @@ final class Wearers implements Listener {
         return new Location(at.getWorld(), at.getX(), at.getY() + player.getHeight(), at.getZ(), yaw, 0);
     }
 
+    /** The pet a player has out, or null: one of our models needs the resource pack, unless an animal stands for it. */
+    private static Cosmetic pet(Cosmetics cosmetics, Slot slot, boolean hidden, boolean pack) {
+        return hidden
+                ? null
+                : wearing(cosmetics, slot)
+                        .filter(pet -> pack || CosmeticLook.pet(pet).isPresent())
+                        .orElse(null);
+    }
+
     /** A walking pet walks on the ground after the player, and stops when it is close. */
-    private void updateWalker(Player player, Worn state, Cosmetic pet) {
+    private void updateWalker(Player player, Worn state, Cosmetic pet, boolean pack) {
         Location at = player.getLocation();
-        if (pet != state.pet || !fits(state.petEntity, at)) {
-            remove(state.petEntity);
-            state.petEntity = pet == null
-                    ? null
-                    : CosmeticLook.pet(pet).isPresent()
-                            ? pet(at, pet)
-                            : display(at, model(pet.model()), MODEL_PET_SCALE);
+        if (pet != state.pet || !fits(state.petEntity, at) || state.petRig != null && state.petRig.lost(at)) {
+            removeWalker(state);
             state.pet = pet;
             state.petAt = null;
         }
-        if (state.petEntity == null) {
+        if (pet == null) {
             return;
         }
         World world = at.getWorld();
         AuraPattern.Offset offset = AuraPattern.walkTarget(player.getBodyYaw());
         AuraPattern.Offset target = new AuraPattern.Offset(at.getX() + offset.x(), at.getY(), at.getZ() + offset.z());
         AuraPattern.Offset now = state.petAt;
-        if (now == null
+        boolean jumps = now == null
                 || Math.hypot(now.x() - target.x(), now.z() - target.z()) > PET_SNAP_DISTANCE
-                || Math.abs(now.y() - at.getY()) > PET_SNAP_DISTANCE) {
+                || Math.abs(now.y() - at.getY()) > PET_SNAP_DISTANCE;
+        if (jumps) {
             now = new AuraPattern.Offset(target.x(), ground(world, target.x(), target.z(), at.getY()), target.z());
         }
         AuraPattern.Offset next = AuraPattern.walk(now, target);
@@ -651,13 +643,28 @@ final class Wearers implements Listener {
         next = new AuraPattern.Offset(next.x(), y, next.z());
         double dx = next.x() - now.x();
         double dz = next.z() - now.z();
-        float yaw = Math.hypot(dx, dz) > 0.01
-                ? AuraPattern.yaw(dx, dz)
-                : AuraPattern.yaw(at.getX() - next.x(), at.getZ() - next.z());
+        double moved = Math.hypot(dx, dz);
+        float towards =
+                moved > 0.01 ? AuraPattern.yaw(dx, dz) : AuraPattern.yaw(at.getX() - next.x(), at.getZ() - next.z());
+        double turn = AuraPattern.turnBetween(state.petYaw, towards);
+        state.petYaw = jumps ? towards : (float) (state.petYaw + Math.clamp(turn * 0.5, -PET_TURN, PET_TURN));
         state.petAt = next;
-        // A model of ours is centred on its display: lift it so that its feet stand on the ground.
-        double lift = state.petEntity instanceof ItemDisplay ? MODEL_PET_SCALE / 2 : 0;
-        state.petEntity.teleport(new Location(world, next.x(), next.y() + lift, next.z(), yaw, 0));
+        Location place = new Location(world, next.x(), next.y(), next.z(), state.petYaw, 0);
+        if (state.petRig == null && state.petEntity == null) {
+            if (pack) state.petRig = new PetRig(pet, place);
+            else state.petEntity = animal(place, pet);
+        }
+        if (state.petRig != null) state.petRig.tick(place, moved);
+        else if (state.petEntity != null) state.petEntity.teleport(place);
+    }
+
+    private static void removeWalker(Worn state) {
+        remove(state.petEntity);
+        state.petEntity = null;
+        if (state.petRig != null) {
+            state.petRig.remove();
+            state.petRig = null;
+        }
     }
 
     /** Height of the ground under (x, z), looking down from a little over the player's feet. */
@@ -667,30 +674,11 @@ final class Wearers implements Listener {
         return hit == null ? feetY : hit.getHitPosition().getY();
     }
 
-    /**
-     * A flying pet flies beside the player, a little late. Minecraft animals fly by themselves; the
-     * dragon flaps its wings and the fish swims around its bowl.
-     */
-    private void updateFlyer(Player player, Worn state, Cosmetic flyer) {
+    /** A flying pet flies beside the player, a little late. */
+    private void updateFlyer(Player player, Worn state, Cosmetic flyer, boolean pack) {
         Location at = player.getLocation();
-        boolean model = flyer != null && CosmeticLook.pet(flyer).isEmpty();
-        if (flyer != state.flyer || !fits(state.flyerEntity, at) || !fits(state.flyerParts[0], at)) {
+        if (flyer != state.flyer || !fits(state.flyerEntity, at) || state.flyerRig != null && state.flyerRig.lost(at)) {
             removeFlyer(state);
-            if (flyer != null && !model) {
-                state.flyerEntity = pet(at, flyer);
-            } else if (CosmeticLook.winged(flyer)) {
-                List<GearPart> parts = CosmeticLook.wingedParts(flyer);
-                for (int i = 0; i < parts.size(); i++) {
-                    state.flyerParts[i] = display(at, model(parts.get(i).model()), 1);
-                    state.flyerParts[i].setInterpolationDuration(2);
-                    state.flyerParts[i].setTransformation(GearPose.pet(parts.get(i), 0));
-                }
-            } else if (flyer == Cosmetic.LATAJACY_AKWARIUM) {
-                state.flyerParts[0] = display(at, model(flyer.model()), BOWL_SCALE);
-                state.flyerParts[1] = display(at, model(flyer.model() + "_rybka"), FISH_SCALE);
-            } else if (flyer != null) {
-                state.flyerParts[0] = display(at, model(flyer.model()), MODEL_PET_SCALE);
-            }
             state.flyer = flyer;
             state.flyerAt = null;
         }
@@ -698,99 +686,40 @@ final class Wearers implements Listener {
             return;
         }
         float yaw = player.getBodyYaw();
-        AuraPattern.Offset offset = model ? AuraPattern.bigPet(yaw, tick) : AuraPattern.pet(yaw, tick);
+        AuraPattern.Offset offset =
+                CosmeticLook.bigPet(flyer) ? AuraPattern.bigPet(yaw, tick) : AuraPattern.pet(yaw, tick);
         AuraPattern.Offset lead = ahead(state);
         AuraPattern.Offset target = new AuraPattern.Offset(
                 at.getX() + offset.x() + lead.x(),
                 at.getY() + offset.y() + lead.y(),
                 at.getZ() + offset.z() + lead.z());
-        state.flyerAt = follow(state.flyerAt, target, FLOAT_FOLLOW);
+        AuraPattern.Offset before = state.flyerAt;
+        state.flyerAt = follow(before, target, FLOAT_FOLLOW);
         AuraPattern.Offset now = state.flyerAt;
-        World world = at.getWorld();
+        Location place = new Location(at.getWorld(), now.x(), now.y(), now.z(), yaw, 0);
+        if (state.flyerRig == null && state.flyerEntity == null) {
+            if (pack) state.flyerRig = new PetRig(flyer, place);
+            else state.flyerEntity = animal(place, flyer);
+        }
         if (state.flyerEntity != null) {
-            state.flyerEntity.teleport(new Location(world, now.x(), now.y(), now.z(), yaw, 0));
-        } else if (CosmeticLook.winged(flyer)) {
-            Location body = new Location(world, now.x(), now.y(), now.z(), yaw, 0);
-            for (ItemDisplay part : state.flyerParts) {
-                if (part != null) {
-                    part.teleport(body);
-                }
-            }
-            if (tick % 2 == 0) {
-                float flap = (float) (Math.sin(tick * 0.25) * 0.55 + 0.15);
-                List<GearPart> parts = CosmeticLook.wingedParts(flyer);
-                for (int i = 1; i < parts.size(); i++) {
-                    state.flyerParts[i].setInterpolationDelay(0);
-                    state.flyerParts[i].setTransformation(GearPose.pet(parts.get(i), flap));
-                }
-            }
-            if (tick % 8 == 0) {
-                viewers(player, player.getLocation())
-                        .spawnParticle(
-                                CosmeticLook.petParticle(flyer),
-                                now.x(),
-                                now.y(),
-                                now.z(),
-                                1,
-                                0.2,
-                                0.1,
-                                0.2,
-                                0,
-                                null,
-                                true);
-            }
-        } else if (flyer == Cosmetic.LATAJACY_AKWARIUM) {
-            state.flyerParts[0].teleport(new Location(world, now.x(), now.y(), now.z(), yaw, 0));
-            double angle = tick * 0.09;
-            double fishY = now.y() + FISH_HEIGHT + Math.sin(tick * 0.07) * 0.025;
-            state.flyerParts[1].teleport(new Location(
-                    world,
-                    now.x() + Math.cos(angle) * FISH_ORBIT,
-                    fishY,
-                    now.z() + Math.sin(angle) * FISH_ORBIT,
-                    (float) Math.toDegrees(angle),
-                    0));
-            if (tick % 12 == 0) {
-                viewers(player, player.getLocation())
-                        .spawnParticle(
-                                Particle.BUBBLE_POP,
-                                now.x(),
-                                now.y() + 0.12,
-                                now.z(),
-                                1,
-                                0.04,
-                                0.02,
-                                0.04,
-                                0,
-                                null,
-                                true);
-            }
-        } else {
-            state.flyerParts[0].teleport(new Location(world, now.x(), now.y(), now.z(), yaw, 0));
-            if (tick % 10 == 0 && CosmeticLook.petParticle(flyer) != null) {
-                viewers(player, player.getLocation())
-                        .spawnParticle(
-                                CosmeticLook.petParticle(flyer),
-                                now.x(),
-                                now.y(),
-                                now.z(),
-                                1,
-                                0.15,
-                                0.1,
-                                0.15,
-                                0,
-                                null,
-                                true);
-            }
+            state.flyerEntity.teleport(place);
+        }
+        if (state.flyerRig == null) {
+            return;
+        }
+        state.flyerRig.tick(place, before == null ? 0 : Math.hypot(now.x() - before.x(), now.z() - before.z()));
+        Particle falls = CosmeticLook.petParticle(flyer);
+        if (falls != null && tick % 9 == 0) {
+            viewers(player, at).spawnParticle(falls, now.x(), now.y(), now.z(), 1, 0.2, 0.1, 0.2, 0, null, true);
         }
     }
 
     private static void removeFlyer(Worn state) {
         remove(state.flyerEntity);
         state.flyerEntity = null;
-        for (int i = 0; i < state.flyerParts.length; i++) {
-            remove(state.flyerParts[i]);
-            state.flyerParts[i] = null;
+        if (state.flyerRig != null) {
+            state.flyerRig.remove();
+            state.flyerRig = null;
         }
     }
 
@@ -1099,7 +1028,8 @@ final class Wearers implements Listener {
         return at.getWorld().spawn(at, ItemDisplay.class, setup);
     }
 
-    private static LivingEntity pet(Location at, Cosmetic pet) {
+    /** The Minecraft animal of a pet. */
+    private static LivingEntity animal(Location at, Cosmetic pet) {
         Class<? extends Entity> type =
                 CosmeticLook.pet(pet).map(EntityType::getEntityClass).orElse(null);
         if (type == null) {
@@ -1134,7 +1064,7 @@ final class Wearers implements Listener {
     private static void clear(Worn state) {
         removeBack(state);
         remove(state.floatingDisplay);
-        remove(state.petEntity);
+        removeWalker(state);
         removeFlyer(state);
     }
 

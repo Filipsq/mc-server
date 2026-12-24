@@ -10,7 +10,7 @@ from gear3d_kit import MATERIALS, Piece, turned, unit
 from gear3d_parts import gilded, plume
 
 MATERIALS.update({
-    "velvet": (("#1c0838", "#341060", "#541c94", "#7a34c8", "#a868f0", "#e0c0ff"), "cloth", 0.22, 0.4),
+    "royalvelvet": (("#1c0838", "#341060", "#541c94", "#7a34c8", "#a868f0", "#e0c0ff"), "cloth", 0.22, 0.4),
     "oldgold": (("#4c2004", "#7c400c", "#ac6814", "#dc9824", "#ffc850", "#fff0b0"), "metal", 0.26, 1.0),
     "face": (("#a85c10", "#d88c1c", "#ffc038", "#ffd860", "#fff098", "#ffffff"), "plain", 0.2, 0.5),
     "pearlwhite": (("#b8a8c8", "#dcd0e4", "#f4ecf8", "#ffffff", "#ffffff", "#ffffff"), "plain", 0.2, 0.3),
@@ -34,7 +34,7 @@ def lion(seed=701):
         orb(p, "face", (s * 0.42, -0.45, -1.35), (0.5, 0.42, 0.55), 6, 3, 2.2)
         p.box("ruby", (s * 0.66, 0.42, -0.92), (0.55, 0.36, 0.25), (0, s * -18, s * 16), light=14, edge=0)
         p.box("face", (s * 0.62, 0.78, -0.9), (0.95, 0.34, 0.5), (0, s * -18, s * 18), edge=0.6)
-        ear(p, "face", "velvet", (s * 1.05, 1.0, 0.1), (s * 0.7, 1, 0), 0.9, 0.85, 0.4, (0, 0, -1), 0.24)
+        ear(p, "face", "royalvelvet", (s * 1.05, 1.0, 0.1), (s * 0.7, 1, 0), 0.9, 0.85, 0.4, (0, 0, -1), 0.24)
     p.box("leather", (0, 0.12, -1.9), (0.62, 0.4, 0.3), edge=0.4)
     p.box("oldgold", (0, -0.95, -1.0), (0.9, 0.35, 0.9), (10, 0, 0))
     return p
@@ -66,7 +66,7 @@ def royal_gauntlet():
     rnd = p.rnd
     ring = lambda y, r, n=12, long=1.12: around(y, r, 4.2, n, (1.25, 0), 1.0, long)  # noqa: E731
     # the forearm swells from the wrist to the elbow
-    skin(p, "velvet", [ring(-8.9, 2.75), ring(-6.9, 3.0), ring(-4.9, 3.3)], span=(0.7, 0.4))
+    skin(p, "royalvelvet", [ring(-8.9, 2.75), ring(-6.9, 3.0), ring(-4.9, 3.3)], span=(0.7, 0.4))
     p.box("black", (1.25, -6.9, 0), (5.0, 3.6, 5.8), sides="")
     for a in (0, 180):  # golden straps down the front and the back
         line = [(1.25 + squircle(a, r + 0.12, 4.2, 1, 1.12)[0], y, squircle(a, r + 0.12, 4.2, 1, 1.12)[1]) for y, r in ((-8.9, 2.75), (-6.9, 3.0), (-4.9, 3.3))]
@@ -74,7 +74,7 @@ def royal_gauntlet():
         p.gem((1.25, -6.9, (-3.6 if a == 0 else 3.6)), 1.9, (0, a, 0), "ruby", light=12)
     rope(p, "gold", ring(-8.9, 2.95), 0.75, 0.6, (0, 1, 0), True, edge=0.9)
     crown_rim(p, (1.25, -5.0, 0), 3.5, turned(0, 0, 0), n=6, high=1.6, base=1.1, deep=1.1)
-    skin(p, "velvet", [ring(-4.2, 3.4), ring(-3.2, 3.6), ring(-2.7, 3.3)], span=(0.85, 0.5))
+    skin(p, "royalvelvet", [ring(-4.2, 3.4), ring(-3.2, 3.6), ring(-2.7, 3.3)], span=(0.85, 0.5))
     # three plates like the crest of a helmet over the elbow
     for z, long, wide, out in ((0, 7.2, 3.0, 0.36), (-1.9, 5.4, 2.0, 0.42), (1.9, 5.4, 2.0, 0.42)):
         p.slice(plume(rnd, long, wide, ("#c88820", "#ffcc48", "#fff0b0"), "#5c2c04", "#ffffff", slits=0, blunt=1.2, power=1.4), (4.4, -6.2, z), (out, 1, z * 0.16), (1, -0.35, z * 0.2), 0.45, lift=8)
@@ -104,11 +104,11 @@ def royal_boot():
         p.box("oldgold", (0.65, y, z), (wide, 0.45, 0.7), (-12, 0, 0), edge=0.9)
     p.gem((0.65, 3.35, -2.0), 1.7, turned(-76, 0, 0), "ruby", light=12)
     # the shaft
-    skin(p, "velvet", [ring(3.2, 2.8), ring(5.4, 2.72), ring(8.0, 3.0)], span=(0.72, 0.4))
+    skin(p, "royalvelvet", [ring(3.2, 2.8), ring(5.4, 2.72), ring(8.0, 3.0)], span=(0.72, 0.4))
     p.box("black", (0.6, 5.4, 0), (4.8, 5.0, 5.4), sides="")
     rope(p, "gold", ring(3.7, 2.98), 0.75, 0.6, (0, 1, 0), True, edge=0.9)
     crown_rim(p, (0.6, 7.2, 0), 3.05, turned(0, 0, 0), n=6, high=1.6, base=1.1, deep=1.12)
-    skin(p, "velvet", [ring(8.2, 3.0), ring(9.5, 3.25), ring(10.1, 2.9)], span=(0.88, 0.5))
+    skin(p, "royalvelvet", [ring(8.2, 3.0), ring(9.5, 3.25), ring(10.1, 2.9)], span=(0.88, 0.5))
     # the shin: wings of gold behind the lion
     for s in (-1, 1):
         for y, long, out, lift in ((4.6, 4.6, 0.5, 12), (4.4, 3.4, 1.05, 8)):

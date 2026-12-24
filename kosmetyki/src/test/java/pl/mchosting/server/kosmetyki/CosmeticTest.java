@@ -3,6 +3,8 @@ package pl.mchosting.server.kosmetyki;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -43,10 +45,13 @@ class CosmeticTest {
     }
 
     @Test
-    void headwearHasModels() {
-        for (Cosmetic cosmetic : Cosmetic.in(Slot.GLOWA)) {
-            assertTrue(CosmeticLook.hasModel(cosmetic), cosmetic.name());
-            assertTrue(cosmetic.model().startsWith("kosmetyki/glowa_"), cosmetic.name());
+    void headwearAndPetsHaveModels() {
+        Path items = Path.of("..", "resourcepack", "pack", "assets", "mchosting", "items");
+        for (Slot slot : List.of(Slot.GLOWA, Slot.PET, Slot.LATAJACY)) {
+            for (Cosmetic cosmetic : Cosmetic.in(slot)) {
+                assertTrue(cosmetic.model().startsWith("kosmetyki/" + slot.id()), cosmetic.name());
+                assertTrue(Files.exists(items.resolve(cosmetic.model() + ".json")), cosmetic.name());
+            }
         }
     }
 

@@ -39,10 +39,24 @@ record GearPart(String model, Hold hold, Vector3fc middle, float size, Vector3fc
         LEG_L,
         /** The shoulders behind the neck. */
         CAPE,
-        /** The middle of a flying pet, and its wings. */
+        /** The trunk of a pet; zero is on the ground between its feet, or in its middle if it flies. Its other parts: */
         PET,
+        HEAD,
+        TAIL,
+        TAIL_P,
+        TAIL_L,
+        /** The tail of a whale, which goes up and down. */
+        FLUKE,
+        FRONT_P,
+        FRONT_L,
+        BACK_P,
+        BACK_L,
         WING_P,
-        WING_L;
+        WING_L,
+        /** What circles a pet. */
+        ORBIT,
+        /** What hangs down from it. */
+        SWING;
 
         boolean arm() {
             return this == ARM_P || this == ARM_L;
@@ -52,9 +66,9 @@ record GearPart(String model, Hold hold, Vector3fc middle, float size, Vector3fc
             return this == LEG_P || this == LEG_L;
         }
 
-        /** 1 at the player's right side, -1 at the left one. */
+        /** 1 at the right side, -1 at the left one. */
         int side() {
-            return this == ARM_L || this == LEG_L || this == WING_L ? -1 : 1;
+            return name().endsWith("_L") ? -1 : 1;
         }
     }
 

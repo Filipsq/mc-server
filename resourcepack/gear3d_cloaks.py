@@ -9,8 +9,8 @@ from PIL import Image
 import wings3d_kit
 from gear3d_aurora import curtain, night_cloth, ring_of_runes
 from gear3d_beasts import ear, lock, orb
-from gear3d_capes import begin, cloth, facing, fir, full_moon, glitter, thick_star, yoke
-from gear3d_form import plate, rope, skin, solid, tube
+from gear3d_capes import begin, cloth, facing, fir, full_moon, glitter, yoke
+from gear3d_form import plate, rope, skin, solid, thick_star, tube
 from gear3d_kit import MATERIALS, Piece, along, ramp, rgb, turned, unit
 from gear3d_parts import CAPE_JOINTS, drape, gilded, glow_lines, hoop, pelt, shard, veil
 
@@ -227,7 +227,7 @@ def prism_cape():
     for i, (x, y, s) in enumerate(((-5.4, 9.0, 0.9), (5.5, 10.0, 1.0), (-4.2, 5.2, 0.7), (4.4, 4.2, 0.8), (-5.9, 14.2, 0.8), (6.2, 15.0, 0.7))):
         spot, way = at(x, y, 1.5)
         p.box(f"beam{(i * 3) % 7}", spot, (1.2 * s, 1.2 * s, 1.0 * s), facing(way, 45) @ turned(20, 20, 0), light=13, edge=0.7)
-    yoke(p, "night", "silver", "azurite", clasps=False)
+    yoke(p, "nightcloth", "silver", "azurite", clasps=False)
     from gear3d_rainbow import diamond
 
     diamond(p, (4.9, 0.3, 1.9), 2.6, turned(0, 180, 0), pair=True)

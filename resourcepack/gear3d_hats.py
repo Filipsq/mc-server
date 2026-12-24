@@ -39,8 +39,7 @@ MATERIALS.update({
     "wool": (("#0c2c70", "#1448a8", "#206cd8", "#3c96f8", "#7cc4ff", "#d4f0ff"), "knit", 0.18, 0.4),
     "snowwool": (("#90a0c4", "#bcc8e0", "#dfe7f6", "#f4f8ff", "#ffffff", "#ffffff"), "knit", 0.18, 0.4),
     "snowfur": (("#98a8d0", "#c4d2f0", "#e4ecfc", "#f6faff", "#ffffff", "#ffffff"), "fur", 0.18, 0.4),
-    "neon": (("#00a0d8", "#00c8ff", "#38e0ff", "#80f0ff", "#d0fcff", "#ffffff"), "plain", 0.0, 0.3),
-    "bone": (("#8c7c60", "#bcae90", "#e0d6bc", "#f8f2e0", "#ffffff", "#ffffff"), "plain", 0.24, 0.5),
+    "neonblue": (("#00a0d8", "#00c8ff", "#38e0ff", "#80f0ff", "#d0fcff", "#ffffff"), "plain", 0.0, 0.3),
     "dark": (("#06060a", "#0e0e14", "#181822", "#26263a", "#3c3c58", "#7c7ca0"), "plain", 0.2, 0.8),
 })
 DARK = "#0c0814"
@@ -123,7 +122,7 @@ def red_cap():
 
 
 def black_cap():
-    return cap(282, "coal", "neon", "satin", "neon", pixels(BOLT, {"x": "#00a8f0", "h": "#e8feff"}), 15, "#38d8ff")
+    return cap(282, "coal", "neonblue", "satin", "neonblue", pixels(BOLT, {"x": "#00a8f0", "h": "#e8feff"}), 15, "#38d8ff")
 
 
 def white_cap():
@@ -430,7 +429,7 @@ def headphones():
         at = np.array((math.sin(a) * 6.0, 4.4 + math.cos(a) * 5.7, 0.2))
         k = turned(0, 0, -math.degrees(a))
         p.box("dark", at, (1.95, 1.0, 3.0), k, edge=0.5)
-        p.box("neon", at + k @ (0, 0.5, 0), (1.9, 0.35, 1.1), k, light=14, sides="nsewu", edge=0.2)
+        p.box("neonblue", at + k @ (0, 0.5, 0), (1.9, 0.35, 1.1), k, light=14, sides="nsewu", edge=0.2)
         if 1 < i < 9:
             p.box("cherry", at - k @ (0, 0.75, 0), (1.85, 0.7, 2.5), k, edge=0.4)
     # the cups
@@ -443,11 +442,11 @@ def headphones():
         p.picture(bars, (s * 7.56, 3.8, 0.2), (3.2, 2.7, 0.0), (0, -90 * s, 0), sides="n", light=15)
         p.box("dark", (s * 6.2, 7.9, 0.2), (1.5, 1.6, 2.2), (0, 0, s * -14))
     # cat ears of light
-    ear(p, "dark", "neon", (3.75, 9.3, 0.1), (0.42, 1, 0), 3.4, 4.0, 1.0, (-0.08, 0, -1), 0.5, True, glow=15)
+    ear(p, "dark", "neonblue", (3.75, 9.3, 0.1), (0.42, 1, 0), 3.4, 4.0, 1.0, (-0.08, 0, -1), 0.5, True, glow=15)
     # the microphone
     p.horn("dark", ((-6.8, 1.8, -1.6), (-7.4, -0.4, -3.6), (-5.4, -0.9, -5.8), (-2.6, -0.4, -6.2)), 0.7, 0.55, 7, tip=False)
     p.round("dark", (-2.3, -0.3, -6.2), 1.0, 1.5, (0, 0, 80))
-    p.box("neon", (-1.6, -0.2, -6.25), (0.4, 0.8, 0.8), (0, 0, -10), light=15)
+    p.box("neonblue", (-1.6, -0.2, -6.25), (0.4, 0.8, 0.8), (0, 0, -10), light=15)
     # rings of sound
     for s in (-1, 1):
         p.picture(waves(), (s * 9.6, 3.8, 0.2), (3.6, 7.2, 0.0), (0, 0 if s > 0 else 180, 0), sides="ns", light=15)

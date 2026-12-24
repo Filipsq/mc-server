@@ -308,7 +308,7 @@ def phoenix_body():
     # talons drawn up under the belly
     for s in (-0.6, 0.0, 0.6):
         p.horn("gold", ((0.95, -1.5, 0.6), (1.05, -2.6, 0.5), (1.05 + s, -3.0, -0.7)), 0.6, 0.3, 3, True)
-    # the tail
+    p.part = "ogon"
     eye = tail_eye()
     for i, (x, y, long, heat) in enumerate(((0, 0.12, 12.5, 3), (0.32, 0.0, 11.0, 2), (0.66, -0.16, 9.0, 3), (0.2, -0.3, 8.0, 1), (0.5, -0.42, 6.4, 1))):
         way = (x, y, 1)
@@ -356,17 +356,14 @@ def phoenix_wing():
     return p
 
 
-def pet():
-    """The pet with both wings spread, as the shop shows it."""
-    p, joint = phoenix_body(), np.array(PET_JOINT)
-    for mirrored in (False, True):
-        w = phoenix_wing().moved(joint, turned(0, 0, 16))
-        for b in w.boxes:
-            p.boxes.append(b.mirrored() if mirrored else b)
-    return p
+def phoenix_pet():
+    """The whole pet, its wings spread."""
+    p = phoenix_body()
+    p.part = "skrzydlo_p"
+    return p.put(phoenix_wing(), PET_WING, turned(0, 0, 16), pair=True)
 
 
-PET_JOINT = (1.5, 1.3, -1.0)
+PET_WING = (1.5, 1.3, -1.0)
 
 
 def phoenix_coat(coat):
@@ -384,8 +381,7 @@ PIECES = {
     "rekawice_ogniste": (phoenix_gauntlet, "arm"),
     "buty_ogniste": (phoenix_boot, "leg"),
     "peleryna_feniksa": (phoenix_cape, "cape"),
-    "latajacy_feniks": (pet, "winged"),
+    "latajacy_feniks": (phoenix_pet, "pet"),
 }
-MOVING = {"latajacy_feniks": {"body": phoenix_body, "wing": phoenix_wing}}
-JOINTS = {"latajacy_feniks": PET_JOINT, "peleryna_feniksa": CAPE_JOINTS}
+JOINTS = {"peleryna_feniksa": CAPE_JOINTS, "latajacy_feniks": {"skrzydlo_p": ("wing_p", PET_WING), "ogon": ("tail", (0, 0.4, 3.2))}}
 COATS = {"zbroja_feniksa": phoenix_coat}

@@ -8,8 +8,6 @@ import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.EntityType;
-import org.joml.Vector3f;
-import org.joml.Vector3fc;
 
 /** How each cosmetic looks in the game: aura particles, menu icons, pet animals. */
 final class CosmeticLook {
@@ -125,33 +123,12 @@ final class CosmeticLook {
         };
     }
 
-    /** Flying pets of three models: a body and two wings that the plugin flaps. */
-    static boolean winged(Cosmetic flyer) {
-        return flyer == Cosmetic.LATAJACY_SMOK
-                || flyer == Cosmetic.LATAJACY_LODOWY_SMOK
-                || flyer == Cosmetic.LATAJACY_FENIKS;
-    }
-
-    /** The dragons were drawn before {@code czesci3d.txt}: how big they are, and where a wing joins the body. */
-    private static final float DRAGON_SCALE = 0.8f;
-
-    private static final Vector3fc DRAGON_JOINT = new Vector3f(3, 2.7f, 0).mul(DRAGON_SCALE / 16 / GearPose.PIXEL);
-
-    /** The body, the left and the right wing of a {@link #winged} pet. */
-    static List<GearPart> wingedParts(Cosmetic flyer) {
-        List<GearPart> parts = GearPart.of(flyer);
-        return parts.isEmpty()
-                ? List.of(
-                        dragon(flyer, "", GearPart.Hold.PET),
-                        dragon(flyer, "_skrzydlo_l", GearPart.Hold.WING_L),
-                        dragon(flyer, "_skrzydlo_p", GearPart.Hold.WING_P))
-                : parts;
-    }
-
-    private static GearPart dragon(Cosmetic flyer, String part, GearPart.Hold hold) {
-        Vector3f joint = hold == GearPart.Hold.PET ? new Vector3f() : new Vector3f(DRAGON_JOINT).mul(hold.side(), 1, 1);
-        // A dragon and its wings are drawn in one space, so the middle of a wing's model is the middle of the body.
-        return new GearPart(flyer.model() + part, hold, new Vector3f(joint).negate(), DRAGON_SCALE, joint, false);
+    /** Whether a flying pet has such a span that it keeps further away from its player. */
+    static boolean bigPet(Cosmetic flyer) {
+        return switch (flyer) {
+            case LATAJACY_SMOK, LATAJACY_LODOWY_SMOK, LATAJACY_FENIKS, LATAJACY_WIELORYB -> true;
+            default -> false;
+        };
     }
 
     /** What falls off a flying pet of ours now and then; null for none. */
@@ -456,18 +433,6 @@ final class CosmeticLook {
         };
     }
 
-    /** Whether the resource pack has a model for this cosmetic (capes, floating ornaments, headwear, armour). */
-    static boolean hasModel(Cosmetic cosmetic) {
-        return cosmetic.slot() == Slot.PELERYNA
-                || cosmetic.slot() == Slot.NAKRYCIE
-                || cosmetic.slot() == Slot.GLOWA
-                || cosmetic.slot() == Slot.REKAWICE
-                || cosmetic.slot() == Slot.BUTY
-                || cosmetic.slot() == Slot.ZBROJA
-                || cosmetic == Cosmetic.PET_DINOZAUR
-                || (cosmetic.slot() == Slot.LATAJACY && pet(cosmetic).isEmpty());
-    }
-
     /** What flies off gloves at a hit and off boots at a step; null for other cosmetics. */
     static Particle spark(Cosmetic worn) {
         return switch (worn) {
@@ -667,7 +632,7 @@ final class CosmeticLook {
         return cosmetic == Cosmetic.AUREOLA || cosmetic == Cosmetic.KORONA;
     }
 
-    /** The Minecraft animal of a pet; empty for the ones drawn in our pack (dragon, fish bowl). */
+    /** The Minecraft animal that stands for a pet where the resource pack is off; empty for one without any. */
     static Optional<EntityType> pet(Cosmetic pet) {
         return Optional.ofNullable(
                 switch (pet) {

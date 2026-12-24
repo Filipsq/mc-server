@@ -154,11 +154,26 @@ def paw(p, mat, at, size, m=None, toes="#c07890", n=3, pair=False):
         p.picture(line, np.array(at, float) + m @ (x, 0.05, -size[2] * 0.98), (0.2, size[1] * 0.9, 0.12), m, pair, "nsew")
 
 
-def coat_of(marks):
-    """A paint() for plates from marks: (colour, strength(x, y, z)) laid over each other in this order."""
+def limb(p, part, mat, spots, sizes, foot, size, n=7, toes="#c07890", k=2.3, ahead=0.5, claws=None, **more):
+    """A leg of an animal and its mirror image, a part of its own ("przod_p", "tyl_p"): a tube from the hip to the ankle and
+    a paw. size: half of its width, height and length; ahead: how far it stands out to the front; claws: their material."""
+    p.part, before = part, p.part
+    tube(p, mat, spots, sizes, n, (0, 0, -1), k, "a", pair=True, **more)
+    at = np.array(spots[-1], float) * (1, 0, 1) + (0, size[1], -ahead * size[2])
+    paw(p, foot, at, size, toes=toes, pair=True)
+    if claws:
+        for x in (-0.6, 0, 0.6):
+            p.horn(claws, (at + (x * size[0], 0, -size[2] * 0.85), at + (x * size[0], -size[1] * 0.55, -size[2] * 1.35)), size[0] * 0.42, size[0] * 0.2, 1, True)
+    p.part = before
+    return at
+
+
+def coat_of(marks, base=200):
+    """A paint() for plates from marks: (colour, strength(x, y, z)) laid over each other in this order. base: how bright the
+    coat under them is; where it is darker than that, so are the marks."""
 
     def paint(picture, spot):
-        light = picture.mean(2, keepdims=True) / 200
+        light = picture.mean(2, keepdims=True) / base
         for colour, strength in marks:
             k = np.clip(strength(spot[..., 0], spot[..., 1], spot[..., 2]), 0, 1)[..., None]
             picture = picture * (1 - k) + np.array(rgb(colour), float) * np.clip(light, 0.45, 1.25) * k
@@ -199,4 +214,4 @@ def butterfly(w=15, h=11, frames=8, tones=("#1c4cc8", "#38a8ff", "#c8f4ff"), edg
     return out
 
 
-__all__ = ["MATERIALS", "butterfly", "coat_of", "dragon_eye", "ear", "eyes", "gaze", "lock", "orb", "paw", "snout", "spot", "tube", "unit", "whiskers"]
+__all__ = ["MATERIALS", "butterfly", "coat_of", "dragon_eye", "ear", "eyes", "gaze", "limb", "lock", "orb", "paw", "snout", "spot", "tube", "unit", "whiskers"]
