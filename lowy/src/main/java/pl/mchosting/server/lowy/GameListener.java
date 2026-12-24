@@ -59,14 +59,17 @@ final class GameListener implements Listener {
     private final Menus menus;
     private final TeamPanel panel;
     private final MachineMenus machines;
+    private final CrateBoards boards;
     private final Logger logger;
 
-    GameListener(Plugin plugin, HuntGame game, Menus menus, TeamPanel panel, MachineMenus machines) {
+    GameListener(
+            Plugin plugin, HuntGame game, Menus menus, TeamPanel panel, MachineMenus machines, CrateBoards boards) {
         this.plugin = plugin;
         this.game = game;
         this.menus = menus;
         this.panel = panel;
         this.machines = machines;
+        this.boards = boards;
         this.logger = plugin.getLogger();
     }
 
@@ -198,7 +201,7 @@ final class GameListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     void onSneak(PlayerToggleSneakEvent event) {
-        if (!event.isSneaking()) {
+        if (!event.isSneaking() || game.watching(event.getPlayer())) {
             return;
         }
         if (game.isFollowing(event.getPlayer())) {
@@ -219,6 +222,13 @@ final class GameListener implements Listener {
         if (event.getAction() == Action.PHYSICAL || !game.playing(event.getPlayer())) {
             return;
         }
+        // The board over a crate says "click": from everywhere where one sees it, whatever is in the hand.
+        Optional<CrateStands.Stand> crate = boards.seen(event.getPlayer());
+        if (crate.isPresent()) {
+            event.setCancelled(true);
+            menus.crateStand(event.getPlayer(), crate.get());
+            return;
+        }
         if (game.useItem(event.getPlayer(), event.getItem(), menus)) {
             event.setCancelled(true);
         }
@@ -233,7 +243,7 @@ final class GameListener implements Listener {
             if (crate.isPresent()) {
                 // The off hand clicks too: one opening per click.
                 if (event.getHand() == EquipmentSlot.HAND) {
-                    menus.crateStand(event.getPlayer(), crate.get(), false);
+                    menus.crateStand(event.getPlayer(), crate.get());
                 }
                 return;
             }
@@ -315,7 +325,7 @@ final class GameListener implements Listener {
             event.setCancelled(true);
             Optional<CrateStands.Stand> crate = game.crateStand(event.getEntity());
             if (crate.isPresent()) {
-                menus.crateStand(player, crate.get(), true);
+                menus.crateStand(player, crate.get());
                 return;
             }
             Optional<Machine.Place> machine = game.machine(event.getEntity());

@@ -1,12 +1,10 @@
-"""Łowcy Okazów crates opened in the world (pl.mchosting.server.lowy.CrateShow): a 3D chest in
-three looks, each as a body and a separate lid (the plugin swings the lid on its back hinge), the
-light rays and the shockwave ring in three colours (by how rare the reward is), a star that flies
-out, and a white screen flash for the slam (font mchosting:blysk, one character U+E900).
+"""The crates of Łowcy Okazów (pl.mchosting.server.lowy.CrateStands, CrateScene): a 3D chest in three
+looks, each as a body and a separate lid (the plugin swings the lid on its back hinge). What comes out
+of them is in lowy_skrzynki_art.py.
 
 Item models: mchosting:lowy/skrzynia/<crate>_korpus and <crate>_wieko (crate = id from
-skrzynki.yml: drewniana, zlota, diamentowa), promienie_<colour>, fala_<colour> (colour = zwykla,
-rzadka, epicka), gwiazdka. The lock is on the north side (z 0): the plugin turns the chest so it
-faces the player. Our own drawings, nothing copied.
+skrzynki.yml: drewniana, zlota, diamentowa). The lock is on the north side (z 0): the plugin turns the
+chest so it faces the player. Our own drawings, nothing copied.
 """
 import random
 
@@ -17,13 +15,6 @@ CRATES = {
     "drewniana": ("#a8743e", "#7a5028", "#5a5e68", "#3a3d44", "#c8ccd4", None),
     "zlota": ("#8a2f2a", "#5e1d1a", "#f0b82a", "#b07c12", "#fff07a", "#ff4040"),
     "diamentowa": ("#2a3a5e", "#1a2540", "#5ff0ff", "#2ab8d8", "#e8ffff", "#c070ff"),
-}
-
-# Colours of the rays and the ring, by tier (CrateAnimation.Tier).
-TIERS = {
-    "zwykla": ((255, 226, 110), (255, 250, 210)),
-    "rzadka": ((90, 220, 255), (220, 250, 255)),
-    "epicka": ((210, 100, 255), (255, 220, 255)),
 }
 
 DISPLAY = {
@@ -38,6 +29,13 @@ def rgb(value, alpha=255):
     return (int(value[0:2], 16), int(value[2:4], 16), int(value[4:6], 16), alpha)
 
 
+def solid(image, base):
+    """The picture on its own colour: whatever is half clear in it would let one look through the crate."""
+    out = Image.new("RGBA", image.size, rgb(base))
+    out.alpha_composite(image)
+    return out
+
+
 def planks(base, dark, seed):
     """Wooden planks: three horizontal boards with grain and dark gaps."""
     rnd = random.Random(seed)
@@ -48,7 +46,7 @@ def planks(base, dark, seed):
     for _ in range(26):
         x, y = rnd.randrange(16), rnd.randrange(16)
         d.line((x, y, min(15, x + rnd.randrange(2, 5)), y), fill=rgb(dark, 150))
-    return image
+    return solid(image, base)
 
 
 def metal(base, dark, seed):
@@ -60,7 +58,7 @@ def metal(base, dark, seed):
     d.rectangle((0, 0, 15, 15), outline=rgb(dark))
     for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
         d.point((x, y), fill=(255, 255, 255, 200))
-    return image
+    return solid(image, base)
 
 
 def treasure():
@@ -81,7 +79,7 @@ def gem(color):
     d = ImageDraw.Draw(image)
     d.rectangle((0, 0, 15, 15), outline=rgb("#ffffff", 180))
     d.line((3, 3, 7, 3), fill=(255, 255, 255, 230))
-    return image
+    return solid(image, color)
 
 
 def model(g, name, textures, elements):
@@ -104,7 +102,7 @@ def chest(g, name, seed, wood, wood_dark, band, band_dark, lock, gem_color):
     body = [
         e([1, 0, 2], [15, 9, 14], "#wood", faces=("north", "south", "east", "west", "down")),
         e([1.5, 8.6, 2.5], [14.5, 8.6, 13.5], "#inside", faces=("up",)),
-        e([2, 7.2, 3], [14, 8.4, 13], "#gold", light=15),
+        e([2, 8.2, 3], [14, 8.9, 13], "#gold", light=15),
         e([0.8, 0, 1.8], [2.6, 9, 3.6], "#band"), e([13.4, 0, 1.8], [15.2, 9, 3.6], "#band"),
         e([0.8, 0, 12.4], [2.6, 9, 14.2], "#band"), e([13.4, 0, 12.4], [15.2, 9, 14.2], "#band"),
         e([0.8, -0.2, 1.8], [15.2, 1.2, 14.2], "#band"),
@@ -127,70 +125,7 @@ def chest(g, name, seed, wood, wood_dark, band, band_dark, lock, gem_color):
     model(g, f"{name}_wieko", {k: textures[k] for k in ["wood", "band", "lock", "inside"] + extra}, lid)
 
 
-def beam_texture(color, core):
-    """Five beams fanning up from the bottom middle, bright at the bottom, fading out at the top."""
-    w, h = 64, 64
-    image = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    px = image.load()
-    for x in range(w):
-        for y in range(h):
-            fade = (y / (h - 1)) ** 1.3  # 0 at the top, 1 at the bottom
-            stripe = abs(((x + 0.5) / w * 5) % 1 - 0.5) * 2  # 0 in the middle of a beam
-            if stripe < 0.45:
-                t = 1 - stripe / 0.45
-                c = tuple(round(color[i] + (core[i] - color[i]) * t) for i in range(3))
-                px[x, y] = c + (round(200 * fade * (0.4 + 0.6 * t)),)
-    return image
-
-
-def rays(g, tier, color, core):
-    e = g.element
-    textures = {"beam": beam_texture(color, core)}
-    planes = []
-    for angle in (-45, -22.5, 0, 22.5):
-        for axis_x in (True, False):
-            if axis_x:
-                el = e([-8, 0, 8], [24, 32, 8], "#beam", light=15, faces=("north", "south"), uv=[0, 0, 16, 16])
-            else:
-                el = e([8, 0, -8], [8, 32, 24], "#beam", light=15, faces=("east", "west"), uv=[0, 0, 16, 16])
-            planes.append(g.with_rotation(el, g.rot(angle, "y", (8, 0, 8))) if angle else el)
-    model(g, f"promienie_{tier}", textures, planes)
-
-
-def ring(g, tier, color, core):
-    e = g.element
-    image = Image.new("RGBA", (16, 16), core + (230,))
-    ImageDraw.Draw(image).rectangle((0, 0, 15, 15), outline=color + (160,))
-    r, half, y = 7, 3, 0.5
-    bars = [e([8 - half, y, 8 - r - 0.5], [8 + half, y + 0.6, 8 - r + 0.5], "#glow", light=15),
-            e([8 - half, y, 8 + r - 0.5], [8 + half, y + 0.6, 8 + r + 0.5], "#glow", light=15),
-            e([8 - r - 0.5, y, 8 - half], [8 - r + 0.5, y + 0.6, 8 + half], "#glow", light=15),
-            e([8 + r - 0.5, y, 8 - half], [8 + r + 0.5, y + 0.6, 8 + half], "#glow", light=15)]
-    bars += [g.with_rotation(b, g.rot(45, "y", (8, y, 8))) for b in bars[:4]]
-    bars += [g.with_rotation(b, g.rot(22.5, "y", (8, y, 8))) for b in bars[:4]]
-    bars += [g.with_rotation(b, g.rot(-22.5, "y", (8, y, 8))) for b in bars[:4]]
-    model(g, f"fala_{tier}", {"glow": image}, bars)
-
-
-def star(g):
-    textures = {"star": g.noise_texture("#fff4a0", "#ffd23a", 81, light="#ffffff"),
-                "star_core": g.noise_texture("#ffffff", "#fff6c0", 82)}
-    model(g, "gwiazdka", textures, g.star_model())
-
-
-def flash(g):
-    """A white picture as a font character; shown as a fading title it flashes the screen."""
-    g.save(Image.new("RGBA", (32, 16), (255, 255, 255, 170)), "textures", "font", "blysk.png")
-    g.write_json({"providers": [{"type": "bitmap", "file": "mchosting:font/blysk.png", "height": 256,
-                                 "ascent": 128, "chars": [""]}]}, "font", "blysk.json")
-
-
 def build(g):
     """Writes the crate models into the pack (g = the generator module)."""
     for seed, (name, colors) in enumerate(CRATES.items()):
         chest(g, name, 70 + seed, *colors)
-    for tier, (color, core) in TIERS.items():
-        rays(g, tier, color, core)
-        ring(g, tier, color, core)
-    star(g)
-    flash(g)

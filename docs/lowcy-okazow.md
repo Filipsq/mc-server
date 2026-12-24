@@ -35,6 +35,20 @@ Klasę kupuje się tylko za mcoiny (decyzja Fiqa z 23.12.2026, świadomy wyjąte
 - Sprzedaje je typek w kapturze (`lowcy/paser`) w ciemnym kącie między stoiskami Optyka i Płatnerza (`DarkCorner`). Gdy gracz podejdzie na 9 kratek, typek szepcze „psst” (`Whispers`): dymek i nagranie widzi i słyszy tylko ten gracz, najwyżej raz na minutę i dopiero po odejściu. W trakcie samouczka milczy.
 - To samo okno (`ClassesScreen`, `ClassesWindow`) otwiera szmaragd na pasku (Sklepy gier) i `/lowy klasy`.
 
+## Skrzynie
+
+Trzy skrzynie (drewniana, złota, diamentowa) stoją na placu po obu stronach tunelu. Ceny kluczy, nagrody i wagi są w `skrzynki.yml` (`skrzynki:`).
+
+- **Najechanie celownikiem** (do 10 kratek, `CrateBoards`): skrzynia się uchyla, a nad nią staje tablica ze wszystkimi nagrodami i szansami. Widzi ją tylko ten, kto patrzy. Tablica ma zawsze tę samą wielkość na ekranie, więc z bliska i z daleka czyta się tak samo.
+- **Klik** (lewy albo prawy, z każdego miejsca, z którego widać tablicę) otwiera okno „Skrzynie” (`CratesScreen`, układ w `CratesWindow`): trzy zakładki, kafelki nagród z procentami i przyciski ×1, ×5, ×10.
+- **Płacenie** (`CrateOrder`): najpierw idą klucze gracza, brakujące dokupują się same za mcoiny. ×5 i ×10 pyta drugim kliknięciem, gdy choć jeden klucz trzeba dokupić.
+- **Rzadkość** karty wynika z szansy (`CrateRank`): od 15% zwykła, od 5% rzadka, od 2% epicka, poniżej legendarna. Kolor i głośność animacji idą za rzadkością.
+- **Animacja** (`CrateShow`, przebieg w `CrateOpening`): kamera podlatuje do skrzyni, klucz przekręca się w zamku, skrzynia wybucha światłem. Przy jednej skrzyni przelatuje rząd kart i zatrzymuje się na wygranej, przy 5 i 10 wylatują zakryte karty i odkrywają się po kolei, najrzadsza na końcu. Pierwszy Shift pokazuje wygraną, drugi kończy.
+- Nagroda jest wylosowana i klucze zabrane, zanim animacja się zacznie. Gracz dostaje nagrodę w chwili, gdy karta ją pokaże, albo od razu, gdy animacja skończy się inaczej (wyjście z serwera, zmiana świata, restart).
+- Bez paczki zasobów działa zwykłe okno z ikonami i koło losujące (`CrateWheel`).
+
+Wygląd rysują skrypty w `resourcepack/`: `skrzynie.py` (modele skrzyń), `lowy_skrzynki_art.py` (karty, klucze, tablice, światła), `lowy_skrzynki_gui.py` (okno i litery), `lowy_skrzynki_sfx.py` (dźwięki). `CratePicturesTest` pilnuje, żeby wszystko, co gra rysuje i gra, było w paczce.
+
 ## Liczby
 
 Wszystkie liczby są w czystych klasach Javy (bez Bukkit), łatwo je zmienić i przetestować:

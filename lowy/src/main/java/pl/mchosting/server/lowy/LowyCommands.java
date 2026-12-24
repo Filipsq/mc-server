@@ -57,7 +57,7 @@ final class LowyCommands {
                         player.sendMessage(Text.text("<gray>Skrzynki otworzysz w grze: wpisz <white>/lowy</white>."));
                         return 0;
                     }
-                    game.hunter(player).ifPresent(hunter -> shop.crates(player, hunter));
+                    game.hunter(player).ifPresent(hunter -> shop.crates(player, hunter, Optional.empty()));
                     return Command.SINGLE_SUCCESS;
                 }))
                 .then(Commands.literal(EXTRAS).executes(context -> {
