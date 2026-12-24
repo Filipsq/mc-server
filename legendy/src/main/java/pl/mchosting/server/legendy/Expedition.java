@@ -185,8 +185,12 @@ final class Expedition {
 
         /** The last opened menu (see {@link Screen}); stale once the player closed it. */
         Screen screen;
-        /** How the player wants to see companions; saved on the player. */
+        /** How the player wants to see companions and others; saved on the player. */
         CompanionSettings settings;
+        /** Whether somebody plays with them. */
+        boolean duo;
+        /** The tick of the last click with the eye ({@link Sight}). */
+        int looked = -100;
 
         Member(Player player, NamespacedKey key) {
             this.player = player;
@@ -215,6 +219,13 @@ final class Expedition {
         void settings(CompanionSettings next) {
             settings = next;
             Plaza.set(this, SETTINGS, next.save());
+        }
+
+        /** Puts the eye on the hotbar as it is now. */
+        void sight(boolean lobby) {
+            ItemStack eye = Sight.item(this, lobby);
+            player.getInventory()
+                    .setItem(Sight.SLOT, look.sleeved(eye, eye == null ? "" : Sight.picture(settings.around())));
         }
 
         /** How big a companion of the player is shown. */
@@ -287,8 +298,9 @@ final class Expedition {
             equip();
             armorChanged();
             helpers();
-            for (int free = Roster.TEAM_MAX + 1; free < Menus.MENU_SLOT; free++)
+            for (int free = Roster.TEAM_MAX + 1; free < Sight.SLOT; free++)
                 inventory.setItem(free, look.sleeved(null, ""));
+            sight(lobby);
             inventory.setItem(
                     Menus.COMPASS_SLOT,
                     lobby ? look.sleeved(Menus.compassItem(player), "kompas") : look.sleeved(null, ""));
@@ -338,6 +350,8 @@ final class Expedition {
         final CompanionGait.Rig rig;
         final ItemDisplay[] legs;
         final float size;
+        /** Whom it follows; null for one that is only shown. */
+        Member owner;
         /** Whether its stars give it an outline, and whether it is half see-through right now. */
         boolean outlined, veiled;
 
@@ -958,6 +972,7 @@ final class Expedition {
             plaza.build(this);
         }
         for (Member m : party) {
+            m.duo = party.size() > 1;
             m.bar(battle == null);
             m.practice = 0;
         }
@@ -1030,6 +1045,7 @@ final class Expedition {
                                     CombatData.gestures().of(id),
                                     m.company,
                                     java.util.concurrent.ThreadLocalRandom.current()));
+                    walk.owner = m;
                     walk.outlined = outline;
                     walk.color = CombatData.acts().of(id, stars).color();
                     walk.built(id, m.size(id, battle != null));
@@ -2711,6 +2727,8 @@ final class Expedition {
             Arrival now = arrival;
             // What begins there may already take the party somewhere else.
             if (now.step() && arrival == now) arrival = null;
+            // The server forgets whom it hid while the map loads, and the screen fades before the companions walk on.
+            walks.forEach((model, walk) -> conceal(walk.owner, model, walk, attacks.get(model)));
             return;
         }
         theatre.step();

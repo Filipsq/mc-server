@@ -8345,15 +8345,6 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_companions_7_p1.png",
-      "height": 10,
-      "ascent": -47,
-      "chars": [
-        "鐜"
-      ]
-    },
-    {
-      "type": "bitmap",
       "file": "mchosting:font/legendy_gui/team_companions_8.png",
       "height": 10,
       "ascent": -47,
@@ -8363,18 +8354,9 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_companions_8_p1.png",
-      "height": 10,
-      "ascent": -47,
-      "chars": [
-        "鐠"
-      ]
-    },
-    {
-      "type": "bitmap",
       "file": "mchosting:font/legendy_gui/team_companions_9.png",
       "height": 10,
-      "ascent": -65,
+      "ascent": -47,
       "chars": [
         ""
       ]
@@ -8401,7 +8383,7 @@
       "type": "bitmap",
       "file": "mchosting:font/legendy_gui/team_companions_12.png",
       "height": 10,
-      "ascent": -83,
+      "ascent": -65,
       "chars": [
         ""
       ]
@@ -8431,6 +8413,15 @@
       "ascent": -83,
       "chars": [
         ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/team_companions_16.png",
+      "height": 10,
+      "ascent": -83,
+      "chars": [
+        ""
       ]
     },
     {

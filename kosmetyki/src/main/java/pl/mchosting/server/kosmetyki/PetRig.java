@@ -46,6 +46,11 @@ final class PetRig {
         trunk().setShadowRadius(0.3f);
     }
 
+    /** All its parts. */
+    List<ItemDisplay> displays() {
+        return displays;
+    }
+
     private ItemDisplay trunk() {
         return displays.getFirst();
     }

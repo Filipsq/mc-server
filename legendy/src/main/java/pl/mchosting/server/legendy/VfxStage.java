@@ -260,7 +260,16 @@ final class VfxStage {
     }
 
     private static Others others(Member viewer, Running r, boolean mine) {
-        return !mine && r.purse instanceof Companions && !viewer.settings.others() ? Others.HIDDEN : others(viewer);
+        return others(viewer, mine, r.purse instanceof Companions);
+    }
+
+    /** Whoever does not want to see somebody does not see what they do either. */
+    private static Others others(Member viewer, boolean mine, boolean companion) {
+        return switch (viewer.settings.around()) {
+            case ALL -> others(viewer);
+            case PLAYERS -> !mine && companion ? Others.HIDDEN : others(viewer);
+            case NOBODY -> mine ? others(viewer) : Others.HIDDEN;
+        };
     }
 
     private Quality best() {
@@ -1068,7 +1077,8 @@ final class VfxStage {
         shared.spend(count);
         var dust = new Particle.DustOptions(Color.fromRGB(hit % 2 == 0 ? palette.main() : palette.second()), 1.15f);
         for (Member viewer : room.party) {
-            int sent = (int) Math.round(count * others(viewer).particles(quality(viewer), owner == viewer));
+            boolean mine = owner == viewer;
+            int sent = (int) Math.round(count * others(viewer, mine, false).particles(quality(viewer), mine));
             for (int i = 0; i < sent; i++) {
                 int lane = i % zones.size();
                 var zone = zones.get(lane);

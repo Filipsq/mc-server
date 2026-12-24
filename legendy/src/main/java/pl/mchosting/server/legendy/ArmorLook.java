@@ -17,7 +17,6 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
-import org.bukkit.World;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
 import pl.mchosting.server.api.Outfit;
@@ -224,16 +223,14 @@ final class ArmorLook {
     private void smoulder() {
         if (now % 5 == 0) {
             Location at = shoulder(now % 10 == 0 ? 1 : -1);
-            at.getWorld().spawnParticle(Particle.SMOKE, at, 1, .06, .04, .06, .005);
+            Sight.sparks(m, Particle.SMOKE, at, 1, new Vector(.06, .04, .06), .005, null);
         }
         if (now % 45 == 0) sparks(1);
     }
 
     private void sparks(int count) {
         for (int side = -1; side <= 1; side += 2) {
-            Location at = shoulder(side);
-            World world = at.getWorld();
-            world.spawnParticle(Particle.LAVA, at, (count + 1) / 2, .1, .05, .1, 0);
+            Sight.sparks(m, Particle.LAVA, shoulder(side), (count + 1) / 2, new Vector(.1, .05, .1), 0, null);
         }
     }
 
