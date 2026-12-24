@@ -13,6 +13,7 @@ import os
 import random
 import sys
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import cores
@@ -149,10 +150,11 @@ def place(image, picture, box, glowing=None, shadow=True):
     pic = picture.resize(size, Image.LANCZOS)
     x, y = (x0 + x1 - size[0]) // 2, y1 - size[1]
     if shadow:
+        soft = s(0.8)
+        low = min(y1 + size[1] * 0.06, image.height - 1.5 * soft)   # not cut off by the end of the image
         sh = Image.new("RGBA", image.size, (0, 0, 0, 0))
-        ImageDraw.Draw(sh).ellipse((x + size[0] * 0.12, y1 - size[1] * 0.10, x + size[0] * 0.88, y1 + size[1] * 0.06),
-                                   fill=(0, 4, 10, 150))
-        image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(s(0.8))))
+        ImageDraw.Draw(sh).ellipse((x + size[0] * 0.12, low - size[1] * 0.16, x + size[0] * 0.88, low), fill=(0, 4, 10, 150))
+        image.alpha_composite(sh.filter(ImageFilter.GaussianBlur(soft)))
     if glowing is not None:
         g = glowing.resize(size, Image.LANCZOS)
         layer = Image.new("RGBA", image.size, (0, 0, 0, 0))
@@ -431,6 +433,14 @@ def done(image):
     return out
 
 
+def reaches(image, count):
+    """How wide the game takes each of the `count` characters of a picture for, in GUI pixels: up to the last column
+    with a pixel that is not clear. The next picture of a window starts one pixel further."""
+    alpha = np.asarray(image.convert("RGBA").getchannel("A"))
+    cells = np.split(alpha.any(0), count)
+    return [int(0.5 + (np.flatnonzero(cell)[-1] + 1 if cell.any() else 0) / OUT) for cell in cells]
+
+
 def strip(characters, size, advance, color, height=8, shadow=True):
     """Characters in cells of the same width, for numbers the game writes itself. The game moves on by the
     width of a character's ink and one pixel, so no character may be wider than advance - 1 pixels: the
@@ -676,20 +686,43 @@ def bust():
     return figure.crop((0, 0, figure.width, round(figure.height * 0.56)))
 
 
+@functools.lru_cache(None)
+def header():
+    """The header of all windows but the main one."""
+    image = shell()
+    sub_header(image)
+    return image
+
+
+def emblem(color, draw):
+    """The sign of a window in the corner of its header, which `draw(image, box)` puts over a round light. They come with the
+    piece of the header that is under them: the game leaves out what is nearly clear, so the light would end in an edge."""
+    x, y, side = 8, 7, 16
+    image = header().copy()
+    size = side * U
+    at = (np.arange(size) + 0.5) / size * 2 - 1
+    near = np.clip(1 - np.hypot(at[:, None], at[None]), 0, 1)
+    light = Image.new("RGBA", (size, size), rgb(color))
+    light.putalpha(Image.fromarray((110 * near * near * (3 - 2 * near)).astype(np.uint8)))
+    image.alpha_composite(light, s(x, y))
+    draw(image, (x, y, x + side, y + side))
+    return finish(image).crop((x * OUT, y * OUT, (x + side) * OUT, (y + side) * OUT))
+
+
+def emblem_of(picture, color, low=0.5):
+    """An emblem with a picture that stands `low` pixels over its lower edge."""
+    return emblem(color, lambda image, box: place(
+        image, picture, (box[0] + 0.5, box[1] + 0.5, box[2] - 0.5, box[3] - low), shadow=False))
+
+
 def collections_emblem():
-    image = piece((16, 16))
-    glow(image, (8, 8), 10, PRICE, 120)
-    place(image, bust(), (0, 0, 16, 16), shadow=False)
-    return done(image)
+    return emblem(PRICE, lambda image, box: place(image, bust(), box, shadow=False))
 
 
 def given_emblem(headwear):
     import products
-    image = piece((16, 16))
-    glow(image, (8, 8), 10, PRICE, 140)
     pic = products.picture(headwear, 256, margin=0.02)
-    place(image, pic.crop(pic.getbbox()), (0.5, 0.5, 15.5, 15.5), shadow=False)
-    return done(image)
+    return emblem_of(pic.crop(pic.getbbox()), PRICE)
 
 
 def collection_big(figure):
@@ -700,7 +733,7 @@ def collection_big(figure):
 
 def collection_card(figure):
     image = piece(PICTURE)
-    place(image, figure, (0.5, 0.5, PICTURE[0] - 0.5, PICTURE[1] - 1.5))
+    place(image, figure, (0.5, 0.5, PICTURE[0] - 0.5, PICTURE[1] - 2.5))
     return done(image)
 
 
@@ -753,10 +786,7 @@ def no_filter(slot):
 
 
 def star_emblem():
-    image = piece((16, 16))
-    glow(image, (8, 8), 10, PRICE, 120)
-    sign(image, "star", (0, 0, 16, 16), PRICE)
-    return done(image)
+    return emblem(PRICE, lambda image, box: sign(image, "star", box, PRICE))
 
 
 def cards_window():
@@ -795,7 +825,10 @@ def card(state):
         panel(image, (3, 40, 33, 51), 5.5, mix(color, "#0A1626", 0.72), mix(color, "#081220", 0.82), color, 0.6)
         d = ImageDraw.Draw(image)
         d.line((s(6.5), s(45.6), s(8.5), s(47.6), s(11.8), s(43.6)), fill=rgb(color), width=s(1.2), joint="curve")
-        text(image, (22.5, 45.4), label, 4.1, "#FFFFFF", anchor="mm")
+        size = 4.1
+        while font(size).getlength(label) > 17.7 * U:
+            size -= 0.1
+        text(image, (22.5, 45.4), label, size, "#FFFFFF", anchor="mm")
     return done(image)
 
 
@@ -830,13 +863,6 @@ def title_piece(label):
     return done(image)
 
 
-def emblem(key, accent):
-    image = piece((16, 16))
-    glow(image, (8, 8), 10, accent, 120)
-    place(image, icon(key), (0.5, 0.5, 15.5, 15), shadow=False)
-    return done(image)
-
-
 def product_piece(name):
     import products
     image = piece(PICTURE)
@@ -862,6 +888,10 @@ def build(kit, with_products=True):
     providers = []
 
     def add(image, file, top, first, count=1):
+        # Digits leave the last pixel of their cell free, everything else fills its own.
+        wide = image.width // OUT // count - (count >= 10)
+        if any(reach != wide for reach in reaches(image, count)):
+            raise ValueError(f"{file}: the game takes it for {reaches(image, count)} pixels wide instead of {wide}")
         kit.save(image, "textures", "font", "sklep3", file)
         providers.append({"type": "bitmap", "file": "mchosting:font/sklep3/" + file, "height": image.height // OUT,
                           "ascent": 13 - top, "chars": ["".join(chr(first + c) for c in range(count))]})
@@ -905,7 +935,7 @@ def build(kit, with_products=True):
             add(part, f"kolekcje_opis_{i}_{third}.png", TAB_TOP, COLLECTION_HINT + 3 * i + third)
     layout = []
     for c, (key, _label, accent) in enumerate(CATEGORIES):
-        add(emblem(key, accent), f"znak_{key}.png", 7, EMBLEM + c)
+        add(emblem_of(icon(key), accent, 1), f"znak_{key}.png", 7, EMBLEM + c)
         add(title_piece(TITLES[key]), f"tytul_{key}.png", 8, TITLE + c)
         width = 36 if len(TABS[key]) == 4 else 54
         for t, label in enumerate(TABS[key]):
@@ -980,7 +1010,7 @@ def category_shot(key, chosen, items, page, pages, amount, only_mine=False):
     accent = CATEGORIES[c][2]
     shot = cards_window().copy()
     number(shot, digits(7.6), str(amount), BALANCE_RIGHT, SUB_DIGIT_TOP, DIGIT_ADVANCE)
-    put(shot, emblem(key, accent), 8, 7)
+    put(shot, emblem_of(icon(key), accent, 1), 8, 7)
     put(shot, title_piece(TITLES[key]), 26, 8)
     width = 36 if len(TABS[key]) == 4 else 54
     for t, label in enumerate(TABS[key]):
@@ -1003,7 +1033,7 @@ def product_shot(key, name, label, price, state, favourite, amount):
     c = [k for k, *_ in CATEGORIES].index(key)
     shot = product_window().copy()
     number(shot, digits(7.6), str(amount), BALANCE_RIGHT, SUB_DIGIT_TOP, DIGIT_ADVANCE)
-    put(shot, emblem(key, CATEGORIES[c][2]), 8, 7)
+    put(shot, emblem_of(icon(key), CATEGORIES[c][2], 1), 8, 7)
     first, second = name_pieces(label)
     put(shot, first, 26, 8)
     put(shot, second, 90, 8)
@@ -1022,7 +1052,7 @@ def confirm_shot(key, name, label, price, amount):
     c = [k for k, *_ in CATEGORIES].index(key)
     shot = confirm_window().copy()
     number(shot, digits(7.6), str(amount), BALANCE_RIGHT, SUB_DIGIT_TOP, DIGIT_ADVANCE)
-    put(shot, emblem(key, CATEGORIES[c][2]), 8, 7)
+    put(shot, emblem_of(icon(key), CATEGORIES[c][2], 1), 8, 7)
     first, second = name_pieces(label)
     put(shot, first, 26, 8)
     put(shot, second, 90, 8)
