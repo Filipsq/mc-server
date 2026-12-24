@@ -19,7 +19,7 @@ enum Breed {
     MUMMY(Build.BIPED, new Gait(.015f, .13f, .06f, .8f, 0, 0, .35f, .08f), Death.SPIN_SINK, null, null),
     YETI(Build.BIPED, new Gait(.06f, .10f, .12f, 1.4f, 0, .07f, .55f, .50f), Death.FORWARD, Act.ROAR, null),
     FISHMAN(Build.BIPED, new Gait(.04f, .07f, .12f, 1.1f, 0, .03f, .60f, .50f), Death.SIDE, null, null),
-    MUSHROOM(Build.BIPED, new Gait(.03f, .20f, .03f, .7f, 0, .05f, .50f, .30f), Death.FLATTEN, null, null),
+    MUSHROOM(Build.BIPED, new Gait(.03f, .20f, .03f, .7f, 0, .05f, .50f, .30f), Death.TOPPLE, null, null),
     IMP(Build.BIPED, new Gait(.05f, .08f, .22f, 1f, 0, .04f, .70f, .60f), Death.BURN_UP, null, null),
     FROG(Build.BIPED, new Gait(.28f, .03f, .15f, 1.6f, 0, .12f, .60f, .35f), Death.BACKFLIP, null, null),
     /** Miner of the caves: short legs, quick steps, a wide body that rocks from side to side. */
@@ -66,7 +66,7 @@ enum Breed {
             Build.SCORPION, new Gait(.02f, .05f, .02f, .7f, 0, .03f, .50f, .15f), Death.FLIP, Act.ROAR, Strike.PINCH),
     /** Mushroom giant: a thick stalk under a huge spotted cap, slamming spores out of the floor. */
     MUSHROOM_GIANT(
-            Build.BIPED, new Gait(.05f, .14f, .06f, 1.3f, 0, .10f, .40f, .30f), Death.FLATTEN, Act.ROAR, Strike.SLAM),
+            Build.BIPED, new Gait(.05f, .14f, .06f, 1.3f, 0, .10f, .40f, .30f), Death.TOPPLE, Act.ROAR, Strike.SLAM),
     /** Bamboo warden: a panda monk sweeping a long bamboo staff. */
     BAMBOO_WARDEN(Build.BIPED, new Gait(.05f, .10f, .12f, 1.3f, 0, .06f, .55f, .45f), Death.BACKWARD, Act.ROAR, null),
     /** Storm griffin: an eagle's head and wings on a lion's body. */
@@ -79,7 +79,7 @@ enum Breed {
     /** Heavy fighters of the reef, a turtle behind its shield and a shark: broad, bent, slow. */
     REEF_BRUTE(Build.BIPED, new Gait(.05f, .13f, .14f, 1.4f, 0, .08f, .50f, .40f), Death.FORWARD, Act.ROAR, null),
     /** Drifts up and down like in water, its ribbons trailing. */
-    JELLYFISH(Build.FLOATER, new Gait(.12f, .04f, .12f, 1.3f, .3f, .06f, 0, .20f), Death.FLATTEN, null, null),
+    JELLYFISH(Build.FLOATER, new Gait(.12f, .04f, .12f, 1.3f, .3f, .06f, 0, .20f), Death.TOPPLE, null, null),
     /** An old stump that got up: stiff legs, it rocks more than it walks. */
     STUMP(Build.BIPED, new Gait(.05f, .17f, .05f, 1.2f, 0, .09f, .38f, .35f), Death.FORWARD, Act.ROAR, null),
     MOSS_BOAR(
@@ -247,14 +247,14 @@ enum Breed {
     enum Death {
         /** Falls on its back. */
         BACKWARD,
-        /** Spins and sinks into a heap. */
+        /** Spins and sinks into the ground. */
         SPIN_SINK,
         /** Crashes forward on its face. */
         FORWARD,
         /** Flops on its side and twitches. */
         SIDE,
-        /** Goes flat. */
-        FLATTEN,
+        /** Sways and tips over. */
+        TOPPLE,
         /** Burns down to an ember that rises. */
         BURN_UP,
         /** A backflip that lands on its back. */
@@ -263,7 +263,7 @@ enum Breed {
         CRUMBLE,
         /** Spirals down. */
         SPIRAL,
-        /** Stretches upwards and thins out. */
+        /** Turns upwards and fades into the distance. */
         ASCEND,
         /** Rolls over on its back, legs curling. */
         FLIP,
