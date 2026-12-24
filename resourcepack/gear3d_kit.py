@@ -65,8 +65,10 @@ def shape_of(turn):
 
 
 class Piece:
-    def __init__(self, seed=1):
-        self.boxes, self.rnd, self.pictures = [], random.Random(seed), {}
+    """shadow: what the deepest corners of the piece turn to."""
+
+    def __init__(self, seed=1, shadow="#1c0714"):
+        self.boxes, self.rnd, self.shadow = [], random.Random(seed), shadow
 
     def add(self, box, pair=False):
         self.boxes.append(box)
@@ -176,7 +178,7 @@ class Piece:
         """A slab with eight sides: four boxes across each other, each a hair lower, so that their tops do not fight."""
         m = shape_of(turn)
         d, long = r * 2 * 0.3827, r * 2 * 0.9239
-        for k, size in enumerate(((long, h, d), (d, h - 0.02, long), (long, h - 0.04, d), (d, h - 0.06, long))):
+        for k, size in enumerate(((long, h, d), (d, h - 0.05, long), (long, h - 0.1, d), (d, h - 0.15, long))):
             self.box(mat, at, size, m if k < 2 else m @ turned(0, 45, 0), pair, edge=edge, tone=tone, light=light)
 
     def gem(self, at, size, turn=(0, 0, 0), stone="ruby", frame="gold", deep=1.0, pair=False, light=9):
@@ -195,8 +197,14 @@ class Piece:
             b.at, b.m = m @ (b.at - about) + about + by, m @ b.m
         return self
 
-    def extend(self, other):
-        self.boxes += other.boxes
+    def put(self, other, at=(0, 0, 0), m=None, pair=False, size=1.0):
+        """Adds another piece: turned by m, its zero at `at`; pair: its mirror image on the other side too."""
+        m, first = np.eye(3) if m is None else m, len(self.boxes)
+        for b in other.boxes:
+            self.add(Box(b.skin, m @ b.at * size + at, b.half * 2 * size, m @ b.m, b.sides, b.light, b.ghost, b.whole), pair)
+            if b.card is not None:
+                for box in self.boxes[-1 - pair :]:
+                    box.card = first, box.twin is not None, b.card
         return self
 
 
@@ -264,32 +272,134 @@ def _cut(v, w, h, rnd, side):
     return np.where(glint, 1.0, v)
 
 
-# name -> tones from dark to light, the drawing, how much darker its lower end is, how strong its bevel is
+def _facet(v, w, h, rnd, side):
+    """Ice or glass cut along its length: two bright faces and a dark one that meet in a shining line, a crack inside."""
+    y, x = np.mgrid[0:h, 0:w]
+    long, wide, across, down = (h, w, x, y) if h >= w or side not in "nsew" else (w, h, y, x)
+    ridge = wide * rnd.uniform(0.38, 0.62) + (down - long / 2) * rnd.uniform(-0.12, 0.12)
+    v = v + np.where(across < ridge, 0.1, -0.1) + _noise(w, h, rnd, 2) * 0.03
+    if wide >= 4:
+        v = v + np.where(np.abs(across - ridge) < 0.6, 0.3, 0)
+        k = down + across * rnd.choice((-0.8, 0.8))
+        for at in (rnd.uniform(0.15, 0.4), rnd.uniform(0.6, 0.9)):
+            v = v + np.where(np.abs(k - at * long) < 0.6, 0.16, 0) - np.where(np.abs(k - at * long - 1.4) < 0.6, 0.08, 0)
+    return v
+
+
+def _frosted(v, w, h, rnd, side):
+    """Steel in the cold: white frost creeps over it from its upper edge."""
+    y, _ = np.mgrid[0:h, 0:w]
+    v = _metal(v, w, h, rnd, side)
+    if side not in "nsew" or min(w, h) < 5:
+        return v
+    reach = 1.2 + 0.22 * h * (0.5 + 0.5 * _noise(w, 1, rnd, 2)[0])
+    return np.where(y < reach, 0.93 + 0.05 * _noise(w, h, rnd, 1), np.where(y < reach + 1, v - 0.12, v))
+
+
+def _fur(v, w, h, rnd, side):
+    """Thick fur: every column is a hair after the other, dark at its root and bright at its tip."""
+    out = np.zeros((h, w))
+    for x in range(w):
+        y, tone = -rnd.randrange(7), rnd.uniform(-0.05, 0.05)
+        while y < h:
+            long = rnd.randrange(5, 10)
+            for i in range(max(0, -y), min(long, h - y)):
+                out[y + i, x] = tone + (i / long - 0.5) * 0.3 - (0.1 if i == 0 else 0)
+            y += long
+    return v + out
+
+
+def _scales(v, w, h, rnd, side):
+    """Small round scales in rows that lie over each other."""
+    y, x = np.mgrid[0:h, 0:w]
+    row, line = y // 3, y % 3
+    k = (x + 2 * (row % 2) + rnd.randrange(4)) % 4
+    round_ = np.where(line == 0, 0.02, np.where(line == 1, np.where(k == 1, 0.2, np.where(k == 3, -0.12, 0.06)), np.where((k == 1) | (k == 2), 0.04, -0.26)))
+    return v + round_ + _noise(w, h, rnd, 3) * 0.05
+
+
+def _laced(v, w, h, rnd, side):
+    """Lacquered strips side by side, each held by a row of stitches, like the armour of a samurai."""
+    y, x = np.mgrid[0:h, 0:w]
+    k = x % 4
+    v = v + np.where(k == 0, -0.24, np.where(k == 1, 0.1, 0))
+    return np.where((k == 2) & (y % 3 != 2), 0.98, np.where((k == 3) & (y % 3 != 2), v - 0.12, v)) + _noise(w, h, rnd, 2) * 0.03
+
+
+def _wood(v, w, h, rnd, side):
+    """Bark: grooves along it that split and close, a knot here and there."""
+    y, x = np.mgrid[0:h, 0:w]
+    long, wide, across, down = (h, w, x, y) if h >= w or side not in "nsew" else (w, h, y, x)
+    bend = rnd.uniform(0.5, 1.4) * np.sin(down * 2 * math.pi / rnd.uniform(11, 19) + rnd.uniform(0, 6))
+    k = np.round(across + bend + rnd.randrange(4)).astype(int) % 4
+    v = v + np.where(k == 0, -0.26, np.where(k == 1, 0.12, 0)) + _noise(w, h, rnd, 2) * 0.09
+    if wide >= 9 and long >= 9:
+        cx, cy = rnd.uniform(0.3, 0.7) * w, rnd.uniform(0.3, 0.7) * h
+        r = np.hypot(x - cx, (y - cy) * 0.7)
+        v = np.where(r < 1.1, 0.12, np.where(r < 2.1, 0.66, np.where(r < 2.9, 0.26, v)))
+    return v
+
+
+def _leafy(v, w, h, rnd, side):
+    """Moss or leaves: small clumps, light above and dark below."""
+    tone, top, low = _cells(w, h, 3, rnd)
+    return v + tone * 0.18 + np.where(top, 0.12, 0) - np.where(low, 0.16, 0) + _noise(w, h, rnd, 1) * 0.06
+
+
+def _enamel(v, w, h, rnd, side):
+    """White enamel or marble: smooth, with a pale vein and a soft shine."""
+    y, x = np.mgrid[0:h, 0:w]
+    v = v + _noise(w, h, rnd, 4) * 0.03
+    if min(w, h) >= 7 and side in "nsew":
+        k = x * rnd.uniform(0.4, 0.9) + y + 1.3 * np.sin(x * 0.7 + rnd.uniform(0, 6))
+        v = v - np.where(np.abs(k - rnd.uniform(0.35, 0.8) * (w + h) * 0.8) < 0.6, 0.12, 0)
+        k = x + y * 0.8
+        v = v + np.where(np.abs(k - rnd.uniform(0.2, 0.4) * (w + h * 0.8)) < 1.2, 0.09, 0)
+    return v
+
+
+def _sky(v, w, h, rnd, side):
+    """The night sky: clouds of light drift over it, single stars shine in it."""
+    v = v * 0.4 + 0.12 + _noise(w, h, rnd, 5) * 0.16 + _noise(w, h, rnd, 3) * 0.1 + _noise(w, h, rnd, 1) * 0.03
+    grid = np.array([[rnd.random() for _ in range(w)] for _ in range(h)])
+    return np.where(grid > 0.982, 1.0, np.where(grid > 0.955, v + 0.24, v))
+
+
+def _skin(v, w, h, rnd, side):
+    """The skin of a bat's wing: folds along it and fine veins."""
+    y, x = np.mgrid[0:h, 0:w]
+    v = v + 0.09 * np.sin(x * 2 * math.pi / rnd.uniform(5, 8) + y * 0.15 + rnd.uniform(0, 6)) + _noise(w, h, rnd, 2) * 0.05
+    k = (x * rnd.uniform(0.5, 0.8) + y + rnd.randrange(7)) % 9
+    return v - np.where(k < 1, 0.14, 0) + np.where((k >= 1) & (k < 2), 0.06, 0)
+
+
+GRAINS = {"stone": _stone, "lacquer": _lacquer, "metal": _metal, "cloth": _cloth, "plain": _plain, "cut": _cut, "facet": _facet,
+          "frosted": _frosted, "fur": _fur, "scales": _scales, "laced": _laced, "wood": _wood, "leafy": _leafy, "enamel": _enamel,
+          "sky": _sky, "skin": _skin}
+
+# name -> tones from dark to light, its grain, how much darker its lower end is, how strong its bevel is. A set adds its own.
 MATERIALS = {
-    "obsidian": (("#0c0910", "#17121c", "#251e2b", "#382e3e", "#514355", "#78687a"), _stone, 0.24, 0.9),
-    "crimson": (("#3a0412", "#650917", "#93111b", "#c0221e", "#e3432a", "#ff8a58"), _lacquer, 0.3, 0.9),
-    "scarlet": (("#5a0a10", "#8f1512", "#c42c16", "#e8501c", "#ff7e2e", "#ffc070"), _lacquer, 0.3, 0.9),
-    "gold": (("#5a2807", "#93500f", "#cb841a", "#f1b22e", "#ffd960", "#fff6bc"), _metal, 0.26, 1.0),
-    "ruby": (("#6a0410", "#a80a1a", "#dc1a28", "#ff3034", "#ff5a4c", "#ffc8b0"), _cut, 0.2, 0.2),
-    "ember": (("#a82404", "#e04a08", "#ff7a14", "#ffa01c", "#ffc93c", "#fff4b0"), _cut, 0.1, 0.25),
-    "velvet": (("#160a38", "#24125a", "#381c86", "#5230b4", "#7450dc", "#a88cff"), _cloth, 0.24, 0.6),
-    "leather": (("#24100a", "#3e1e10", "#5e3018", "#824826", "#a86a3c", "#d09a62"), _lacquer, 0.2, 0.7),
-    "sapphire": (("#062a78", "#0c4cb8", "#1a7cf0", "#38a0ff", "#68c4ff", "#e0f8ff"), _cut, 0.2, 0.25),
-    "black": (("#050408", "#0a080d", "#110e15", "#19151e", "#231e29", "#2e2835"), _plain, 0.2, 0.3),
+    "obsidian": (("#0c0910", "#17121c", "#251e2b", "#382e3e", "#514355", "#78687a"), "stone", 0.24, 0.9),
+    "gold": (("#5a2807", "#93500f", "#cb841a", "#f1b22e", "#ffd960", "#fff6bc"), "metal", 0.26, 1.0),
+    "silver": (("#26303f", "#4a5a72", "#7a8da8", "#afc0d6", "#dce8f4", "#ffffff"), "metal", 0.26, 1.0),
+    "ruby": (("#6a0410", "#a80a1a", "#dc1a28", "#ff3034", "#ff5a4c", "#ffc8b0"), "cut", 0.2, 0.2),
+    "sapphire": (("#062a78", "#0c4cb8", "#1a7cf0", "#38a0ff", "#68c4ff", "#e0f8ff"), "cut", 0.2, 0.25),
+    "leather": (("#24100a", "#3e1e10", "#5e3018", "#824826", "#a86a3c", "#d09a62"), "lacquer", 0.2, 0.7),
+    "bloom": (("#a85c10", "#e09018", "#ffc030", "#ffdc58", "#fff08c", "#ffffff"), "plain", 0.1, 0.4),
+    "black": (("#050408", "#0a080d", "#110e15", "#19151e", "#231e29", "#2e2835"), "plain", 0.2, 0.3),
 }
-SHADOW = "#1c0714"  # what the deepest corners turn to
 
 
 def dress(mat, w, h, side, rnd, edge=1.0, tone=0.0):
     """The picture of one side of a box, before the shade of its neighbours."""
-    tones, draw, fall, bevel = MATERIALS[mat]
+    tones, grain, fall, bevel = MATERIALS[mat]
     y, x = np.mgrid[0:h, 0:w]
     down = (y + 0.5) / h
     if side in "nsew":
         v = 0.6 - fall * down * min(1.0, 0.45 + h / 24)
     else:
         v = np.full((h, w), 0.66 if side == "u" else 0.24)
-    v = draw(v, w, h, rnd, side) + tone
+    v = GRAINS[grain](v, w, h, rnd, side) + tone
     b = bevel * edge
     if b and side != "d":
         if h >= 3:
@@ -395,6 +505,11 @@ def straight(normal):
     return out
 
 
+def lean(normal):
+    """How much brighter a slanted side has to be painted, so that it looks lit by its own direction."""
+    return 1 + (brightness(normal) / brightness(straight(normal)) - 1) * 0.9
+
+
 # ---- baking ----------------------------------------------------------------------------------------------
 
 
@@ -418,11 +533,65 @@ def _cut_out(frame, rect, side, deep):
     return np.repeat(p[:1] if side == "u" else p[-1:], deep, 0)
 
 
+def untie(boxes, near=0.02):
+    """Two sides of different boxes that lie in one plane would flicker against each other: the smaller one moves out a
+    hair, again and again until every side has a plane of its own."""
+    for step in (0.045, 0.05, 0.057, 0.066, 0.045, 0.053, 0.071, 0.048, 0.061):
+        n = len(boxes)
+        m = np.array([b.m for b in boxes])
+        at, half = np.array([b.at for b in boxes]), np.array([b.half for b in boxes])
+        card = [b.card for b in boxes]
+        moved = False
+        ways = np.concatenate([np.concatenate([m[:, :, a], -m[:, :, a]]) for a in range(3)])  # 6 n sides: axis, sign, box
+        box = np.tile(np.arange(n), 6)
+        axis = np.repeat(np.arange(3), 2 * n)
+        far = np.einsum("ij,ij->i", ways, at[box]) + half[box, axis]
+        key = np.lexsort(np.round(ways.T, 2))
+        same = np.abs(ways[key][1:] - ways[key][:-1]).max(1) < 0.02
+        start = 0
+        for end in [*(np.flatnonzero(~same) + 1), len(key)]:
+            group = key[start:end]
+            start = end
+            if len(group) < 2:
+                continue
+            group = group[np.argsort(far[group])]
+            for i, a in enumerate(group):
+                for b in group[i + 1 :]:
+                    if far[b] - far[a] >= near:
+                        break
+                    p, q = box[a], box[b]
+                    if p == q or card[p] is not None and card[p] == card[q] or ways[a] @ ways[b] < 0.99999:
+                        continue
+                    if not _meet(at, half, m, p, q, axis[a], axis[b]):
+                        continue
+                    k, e = (p, a) if np.prod(np.delete(half[p], axis[a])) <= np.prod(np.delete(half[q], axis[b])) else (q, b)
+                    boxes[k].half = boxes[k].half.copy()
+                    boxes[k].half[axis[e]] += step / 2
+                    boxes[k].at = boxes[k].at + ways[e] * step / 2
+                    moved = True
+        if not moved:
+            break
+
+
+def _meet(at, half, m, p, q, a, b):
+    """Whether two rectangles in one plane overlap: side a of box p and side b of box q."""
+    u = [m[p][:, i] for i in range(3) if i != a]
+    v = [m[q][:, i] for i in range(3) if i != b]
+    hu, hv = [half[p][i] for i in range(3) if i != a], [half[q][i] for i in range(3) if i != b]
+    gap = at[q] - at[p]
+    for w in u + v:
+        reach = sum(h * abs(k @ w) for h, k in zip(hu, u)) + sum(h * abs(k @ w) for h, k in zip(hv, v))
+        if abs(gap @ w) > reach - 0.05:
+            return False
+    return True
+
+
 class Baked:
     """A finished piece: its faces with their places on the still sheet and on the live one."""
 
-    def __init__(self, piece, under=(), quality=1.0):
-        self.boxes, self.faces = piece.boxes, []
+    def __init__(self, piece, under=()):
+        untie(piece.boxes)
+        self.boxes, self.faces, self.shadow = piece.boxes, [], np.array(rgb(piece.shadow), float)
         solid = [b for b in piece.boxes if not b.ghost]
         number = {id(b): i for i, b in enumerate(solid)}
         walls = Walls(solid + list(under))
@@ -458,8 +627,7 @@ class Baked:
                 self.faces.append(face)
         self._pack()
 
-    @staticmethod
-    def _paint(b, side, n, hu, hv, hn, middle, out, across, over, walls, skip, r):
+    def _paint(self, b, side, n, hu, hv, hn, middle, out, across, over, walls, skip, r):
         skin = b.skin
         w, h = max(1, round(hu * 2 * T)), max(1, round(hv * 2 * T))
         rnd = random.Random(n * 7 + "nsewud".index(side))
@@ -487,9 +655,7 @@ class Baked:
         image = np.asarray(Image.fromarray(sky.astype(np.float32), "F").resize((w, h), Image.BILINEAR))
         s = np.clip(0.22 + 0.86 * image, 0, 1.04)[..., None]
         s = np.round(s * 14) / 14  # shade in steps, like the rest of the drawing
-        lean = 1 + (brightness(out) / brightness(straight(out)) - 1) * 0.9
-        deep = np.array(rgb(SHADOW), float)
-        picture = (picture * s + deep * (1 - np.minimum(s, 1)) * 0.6) * lean
+        picture = (picture * s + self.shadow * (1 - np.minimum(s, 1)) * 0.6) * lean(out)
         picture /= np.maximum(1, picture.max(2, keepdims=True) / 255)
         if alpha is None:
             alpha = np.full((h, w, 1), 255.0)

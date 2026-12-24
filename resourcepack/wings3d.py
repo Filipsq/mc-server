@@ -628,14 +628,14 @@ def rainbow():
     return w
 
 
-def crystal_picture(rnd, length, width, dark, main, bright, widest=0.56, tilt=0.0):
+def crystal_picture(rnd, length, width, dark, main, bright, widest=0.56, tilt=0.0, edge="#ffffff"):
     """A shard of ice, tip up: flat cut faces that meet in fine bright lines, each one lit on its own."""
     w, h = max(3, round(width * PX)) | 1, round(length * PX)
     image = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     c = w // 2
     belt, low = 1 - widest, 1 - widest * rnd.uniform(0.35, 0.5)
     ridge = tilt + rnd.uniform(-0.12, 0.12)  # where the ridge crosses the belt, -1..1
-    white, deep = kit3d.rgb("#ffffff"), mix(dark, "#101c70", 0.35)
+    white, deep = kit3d.rgb(edge), mix(dark, "#101c70", 0.35)
     for y in range(h):
         v = (y + 0.5) / h  # 0 at the tip
         half = v / belt if v < belt else 1 - 0.68 * max(0.0, (v - low) / (1 - low))

@@ -123,12 +123,12 @@ class Coat:
             self.im[round((20 + y) * HD) : round((20 + y + h) * HD), round(at * HD) : round((at + w) * HD)] = 0
         return self
 
-    def sleeve(self, mat, end, hem=None, drop=(3.0, 1.8, 0.9, 0.3), **more):
+    def sleeve(self, mat, end, hem=None, drop=(3.0, 1.8, 0.9, 0.3), trim="gold", **more):
         """A sleeve down to `end`, cut out under the shoulder plates: drop is how far down from the shoulder it starts at the
         outer side and in the columns of the front from there inwards."""
         self.all("arm", 0, end, mat, **more)
         if hem:
-            self.all("arm", end - 1.5, 1.5, hem, rim=("gold", "ud", 1))
+            self.all("arm", end - 1.5, 1.5, hem, rim=(trim, "ud", 1))
         self.clear("arm", "outer", 0, 0, 4, drop[0] + 1)
         for i, d in enumerate(drop):  # the front begins at the outer side, the back ends there
             self.clear("arm", "front", i, 0, 1, d).clear("arm", "back", 3 - i, 0, 1, d)
