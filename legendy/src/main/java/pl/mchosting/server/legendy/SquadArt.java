@@ -278,7 +278,11 @@ final class SquadArt {
         private final int dx, height;
 
         Canvas(int window) {
-            this(new MenuArt.Title(LegendStyle.TEAM + 4 * window, true), 0, 0);
+            this(new MenuArt.Title(LegendStyle.TEAM + 4 * window, true));
+        }
+
+        Canvas(MenuArt.Title title) {
+            this(title, 0, 0);
         }
 
         private Canvas(MenuArt.Title title, int dx, int height) {

@@ -50,9 +50,9 @@ final class MenuArt {
     private static final int DIGITS = 0xE300, SMALL = 0xE100, STRIDE = 0x13;
 
     // Overlays: character and width in GUI pixels.
-    static final char LOCK = '\uE2FF', NIGHTMARE = '\uE2FC';
+    static final char LOCK = '\uE2FF';
     static final char PIP = '\uE2FB', PIP_GOLD = '\uE2FA';
-    static final int LOCK_WIDTH = 12, NIGHTMARE_WIDTH = 52, PIP_WIDTH = 9;
+    static final int LOCK_WIDTH = 12, PIP_WIDTH = 9;
     // Egg window: the name of region r is REGION_NAME + r; one of three status strips in the bottom row.
     static final char REGION_NAME = '\uE2DC', EGG_NEED = '\uE2E6', EGG_SHORT = '\uE2E7', EGG_READY = '\uE2E8';
     static final int REGION_NAME_WIDTH = 62, EGG_STATUS_WIDTH = 122;

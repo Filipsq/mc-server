@@ -186,6 +186,7 @@ Wybierz slot 9 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Klik
 
 - Kuźnia pozwala wybrać jedną z ośmiu broni przed wyprawą.
 - Ewolucje otwierają okno Twoja drużyna. Targ duetu i okno Duet otwierają wymianę: każdy daje jedną zapasową kopię, a zamiana rusza, gdy zgodzą się oboje. Wymiana wymaga partnera.
+- Mapa lochów ma stronę dla każdej krainy: krajobraz z pięcioma lochami i bossem przed cytadelą. Zielony znaczek to loch ukończony, złoty to następny cel, kłódka to loch zamknięty. Klikasz loch (znaczek, budynek albo nazwę), a zielony przycisk na dole mówi, dokąd wejdziesz.
 - Bestiariusz ma stronę dla każdej krainy: duży boss, dziesięciu przeciwników z ich rolami i podpowiedź, jak uniknąć najgroźniejszego ataku. Kliknięcie bossa pokazuje jego loch na mapie.
 - Plac treningowy mierzy obrażenia podstawowych ataków bronią przez 10 sekund. Celuj w manekina i klikaj LPM na slocie 1. Trening nie daje nagród ani rang.
 - Zlecenie dnia daje 150 kryształów i jedną miksturę Alchemika za pokonanie dowolnego głównego bossa. Wróć do pawilonu i kliknij skrzynię przed północą czasu polskiego. Każdy gracz odbiera własną nagrodę.

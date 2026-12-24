@@ -5,14 +5,19 @@ import static pl.mchosting.server.legendy.LegendStyle.*;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.Sound;
+import org.bukkit.inventory.ItemStack;
 import pl.mchosting.server.legendy.DungeonMap.Node;
 import pl.mchosting.server.legendy.Expedition.Member;
+import pl.mchosting.server.legendy.MapArt.Button;
 import pl.mchosting.server.legendy.MenuArt.Align;
+import pl.mchosting.server.legendy.SquadArt.Canvas;
+import pl.mchosting.server.legendy.SquadArt.Digits;
 
 /**
- * The adventure map of the 50 dungeons: one painted page per region, the state of each dungeon as
- * an icon over its node. Click a node to select it, then "Wejdź" starts it for the whole group (as
- * the old gates did). In nightmare mode the same map picks the dungeon of a Koszmar trial.
+ * The adventure map of the 50 dungeons: a landscape for each region (resourcepack/legendy_gui_maps.py) with a sign on
+ * every dungeon that says whether it is done, next or locked. A click on a dungeon chooses it, its building and its name
+ * too; the button says which one that is and starts it for the whole group. In nightmare mode the same map picks the
+ * dungeon of a Koszmar trial.
  */
 final class MapScreen extends MenuScreen {
     static final int[] ENTER = {48, 49, 50};
@@ -40,18 +45,30 @@ final class MapScreen extends MenuScreen {
 
     @Override
     Component title() {
-        int done = member.completedDungeons();
-        var title = new MenuArt.Title(MenuArt.MAP_FIRST + region)
-                .digits(
-                        done + "/50",
-                        MenuArt.COMPACT_PILL,
-                        MenuArt.RIGHT,
-                        Align.RIGHT,
-                        done >= 50 ? "#F6C453" : "#64E99B");
+        var title = new MenuArt.Title(MenuArt.MAP_FIRST + region);
+        var map = new Canvas(title);
+        if (nightmare) map.draw(MapArt.Sheet.NIGHT, 0);
+        else
+            map.number(
+                    Digits.TITLE,
+                    member.completedDungeons() + "/" + DungeonMap.DUNGEONS,
+                    SquadArt.TITLE_END,
+                    Align.RIGHT,
+                    SquadArt.GOLD);
+        if (selected >= 0) {
+            MapArt.choose(map, selected);
+            boolean ready = ready();
+            map.draw(MapArt.Sheet.ENTER, !ready ? Button.PARTNER : nightmare ? Button.NIGHTMARE : Button.START);
+            if (ready) map.draw(MapArt.Sheet.PLACE, selected);
+        }
         if (Tutorial.active(member)) TutorialArt.over(title, TutorialArt.Spot.LIT_ENTER, ENTER[0]);
-        if (nightmare) title.overlay(MenuArt.NIGHTMARE, MenuArt.NIGHTMARE_WIDTH, 62);
         return title.build(
                 player, "<dark_gray>" + (nightmare ? "Koszmar • " : "Mapa lochów • ") + Atlas.REGIONS[region]);
+    }
+
+    /** Whether the chosen dungeon can be started by everybody in the group. */
+    private boolean ready() {
+        return DungeonMap.startable(selected, member.roster.unlocked, partner());
     }
 
     @Override
@@ -72,7 +89,11 @@ final class MapScreen extends MenuScreen {
         for (int i = 0; i < DungeonMap.PER_REGION; i++) {
             int dungeon = region * DungeonMap.PER_REGION + i;
             Node state = DungeonMap.state(dungeon, r.unlocked, done, partner);
-            put(DungeonMap.slots(region)[i], node(dungeon, state, partner), () -> select(dungeon, state));
+            large(
+                    DungeonMap.area(dungeon),
+                    DungeonMap.slotOf(dungeon),
+                    node(dungeon, state),
+                    () -> select(dungeon, state));
         }
         area(ENTER, enter(partner), () -> enter());
         if (!nightmare && Tale.of(region) != null && Theatre.seen(member, region))
@@ -90,11 +111,19 @@ final class MapScreen extends MenuScreen {
             if (nightmare) menus.trials(member);
             else menus.home(member);
         });
-        if (region > 0)
-            put(LegendStyle.PREVIOUS, LegendStyle.page(player, false, region, DungeonMap.REGIONS), () -> turn(-1));
-        if (region < DungeonMap.REGIONS - 1)
-            put(LegendStyle.NEXT, LegendStyle.page(player, true, region, DungeonMap.REGIONS), () -> turn(1));
+        if (region > 0) put(LegendStyle.PREVIOUS, neighbour(region - 1, "previous"), () -> turn(-1));
+        if (region < DungeonMap.REGIONS - 1) put(LegendStyle.NEXT, neighbour(region + 1, "next"), () -> turn(1));
         close();
+    }
+
+    /** The arrow to the map of another region. */
+    private ItemStack neighbour(int other, String arrow) {
+        return item(Material.ARROW)
+                .name(TURQUOISE + Atlas.REGIONS[other])
+                .line("Kraina " + (other + 1) + " z " + DungeonMap.REGIONS)
+                .action("LPM", "pokaż tę mapę")
+                .model(player, "common", arrow)
+                .build();
     }
 
     private void turn(int step) {
@@ -115,12 +144,11 @@ final class MapScreen extends MenuScreen {
     }
 
     private void enter() {
-        int partner = partner();
         if (selected < 0) {
-            deny(WARNING + "Najpierw wybierz loch na mapie.");
+            deny(WARNING + "Ta kraina jest zamknięta. Najpierw ukończ loch " + region * DungeonMap.PER_REGION + ".");
             return;
         }
-        if (!DungeonMap.startable(selected, member.roster.unlocked, partner)) {
+        if (!ready()) {
             deny(WARNING + "Każdy gracz w duecie musi najpierw ukończyć loch " + selected + ".");
             return;
         }
@@ -129,16 +157,14 @@ final class MapScreen extends MenuScreen {
             open();
     }
 
-    private org.bukkit.inventory.ItemStack node(int dungeon, Node state, int partner) {
-        boolean chosen = dungeon == selected && state != Node.LOCKED;
-        String icon = chosen
-                ? "node_selected"
-                : switch (state) {
-                    case DONE -> "node_done";
-                    case NEXT -> "node_next";
-                    case BLOCKED -> "node_blocked";
-                    case LOCKED -> "node_locked";
-                };
+    private Builder node(int dungeon, Node state) {
+        boolean chosen = dungeon == selected;
+        String icon = switch (state) {
+            case DONE -> "node_done";
+            case NEXT -> "node_next";
+            case BLOCKED -> "node_blocked";
+            case LOCKED -> "node_locked";
+        };
         Material fallback = switch (state) {
             case DONE -> Material.LIME_CONCRETE;
             case NEXT -> Material.GOLD_BLOCK;
@@ -167,27 +193,29 @@ final class MapScreen extends MenuScreen {
             item.line(TEXT + "• ◆ " + Roster.prize(dungeon, true) + " za bossa");
         }
         if (nightmare && state != Node.LOCKED) item.line(ERROR + "Koszmar: wrogowie mają 2× więcej zdrowia");
-        if (state != Node.LOCKED) item.action("LPM", chosen ? "wybrany • kliknij Wejdź" : "wybierz ten loch");
+        if (state != Node.LOCKED)
+            item.action(
+                    "LPM",
+                    !chosen ? "wybierz ten loch" : state == Node.BLOCKED ? "już wybrany" : "wybrany • kliknij Wejdź");
         if (player.hasResourcePack()) item.model(player, "menu", icon);
         else item.amount(dungeon + 1);
-        return item.glow(chosen && !player.hasResourcePack()).build();
+        return item.glow(chosen && !player.hasResourcePack());
     }
 
-    private org.bukkit.inventory.ItemStack enter(int partner) {
+    private ItemStack enter(int partner) {
         var item = item(nightmare ? Material.WITHER_SKELETON_SKULL : Material.ENDER_EYE);
         if (selected < 0)
-            return item.name(MUTED + "Wejdź")
-                    .line("Wybierz loch na mapie.")
+            return item.name(MUTED + "Ta kraina jest zamknięta")
+                    .line("Najpierw ukończ loch " + region * DungeonMap.PER_REGION + ".")
                     .hidden(player)
                     .build();
-        boolean ok = DungeonMap.startable(selected, member.roster.unlocked, partner);
+        boolean ok = ready();
         item.name((ok ? SUCCESS : WARNING) + (nightmare ? "Rozpocznij Koszmar" : "Wejdź") + TEXT + " • "
                         + Atlas.dungeon(selected))
                 .line(partner >= 0 ? "Wchodzi cały duet." : "Wchodzisz sam. Kogoś zaprosisz w menu: Duet.");
         if (!ok) item.line(WARNING + "Partner musi najpierw ukończyć loch " + selected + ".");
         if (nightmare) item.line(ERROR + "Wrogowie: 2× zdrowia • pełny loch");
-        return item.action("LPM", nightmare ? "rozpocznij Koszmar" : "rozpocznij loch")
-                .hidden(player)
-                .build();
+        if (ok) item.action("LPM", nightmare ? "rozpocznij Koszmar" : "rozpocznij loch");
+        return item.hidden(player).build();
     }
 }
