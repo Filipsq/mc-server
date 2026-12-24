@@ -16,11 +16,14 @@ import gear3d_glacier
 import gear3d_heaven
 import gear3d_hats
 import gear3d_phoenix
+import gear3d_rainbow
 import gear3d_sakura
 import gear3d_storm
+import gear3d_tree
 from gear3d_kit import Baked, Box, turned
 
-FILES = (gear3d_phoenix, gear3d_glacier, gear3d_aurora, gear3d_bat, gear3d_heaven, gear3d_sakura, gear3d_storm, gear3d_galaxy, gear3d_hats)
+FILES = (gear3d_phoenix, gear3d_glacier, gear3d_aurora, gear3d_bat, gear3d_heaven, gear3d_sakura, gear3d_storm, gear3d_galaxy,
+         gear3d_rainbow, gear3d_tree, gear3d_hats)
 
 
 def _all(what):

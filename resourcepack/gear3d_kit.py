@@ -469,21 +469,28 @@ class Walls:
         local = np.einsum("nki,kij->nkj", points[:, None] - self.at[k], self.m[k])
         return (np.abs(local) < self.half[k] - 0.015).all(2).any(1)
 
-    def open(self, points, normal, tangent, k):
-        """How open the sky is above points of a side: 1 in the open, less in corners and under other parts."""
-        if not len(k):
-            return np.ones(len(points))
+    def _look(self, points, normal, tangent, k, off):
+        """Rays from points of a side in all the directions it can be seen from: whether they hit a box, and how near."""
         rays = RAYS @ np.stack([tangent, normal, np.cross(normal, tangent)])
-        start = points + normal * 0.08
+        start = points + normal * off
         p = np.einsum("nki,kij->nkj", start[:, None] - self.at[k], self.m[k])  # n k 3
         d = np.einsum("ri,kij->rkj", rays, self.m[k])  # r k 3
         d = np.where(np.abs(d) < 1e-9, 1e-9, d)
         a = (-self.half[k] - p[:, None]) / d[None]
         c = (self.half[k] - p[:, None]) / d[None]
         near, far = np.minimum(a, c).max(3), np.maximum(a, c).min(3)
-        hit = (far > np.maximum(near, 0)) & (near < REACH)
-        dark = np.where(hit, 1 - np.clip(near, 0, REACH) / REACH, 0).max(2)
-        return 1 - dark.mean(1)
+        return (far > np.maximum(near, 0)) & (near < REACH), near
+
+    def open(self, points, normal, tangent, k):
+        """How open the sky is above points of a side: 1 in the open, less in corners and under other parts."""
+        if not len(k):
+            return np.ones(len(points))
+        hit, near = self._look(points, normal, tangent, k, 0.08)
+        return 1 - np.where(hit, 1 - np.clip(near, 0, REACH) / REACH, 0).max(2).mean(1)
+
+    def hidden(self, points, normal, tangent, k):
+        """Whether nobody can look at these points of a side: hardly any ray gets away from any of them."""
+        return len(k) > 0 and self._look(points, normal, tangent, k, 0.03)[0].any(2).mean(1).min() > 0.93
 
 
 def brightness(n):
@@ -614,6 +621,10 @@ class Baked:
                     a, c = (np.linspace(-0.93, 0.93, int(min(12, 4 + 3 * k))) for k in (hu, hv))
                     spots = middle + out * 0.03 + np.outer(np.repeat(c * hv, len(a)), over) + np.outer(np.tile(a * hu, len(c)), across)
                     if walls.inside(spots, close).all():
+                        continue
+                    a, c = np.meshgrid((-0.9, 0, 0.9), (-0.9, 0, 0.9))
+                    spots = middle + np.outer(c.ravel() * hv, over) + np.outer(a.ravel() * hu, across)
+                    if walls.hidden(spots, out, across, walls.near(middle, r + REACH, skip)):
                         continue
                 if b.twin is not None:  # the mirror image shows the picture of its twin the other way round
                     other = {"e": "w", "w": "e"}.get(side, side)
