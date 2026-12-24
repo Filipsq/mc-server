@@ -14,6 +14,8 @@ import pl.mchosting.server.legendy.rig.Stance.Foot;
 final class WyrmMotion {
     /** The edge of the abyss: where his place on the arena's z axis is. */
     static final double EDGE = -10;
+    /** Where his head lies when he is stunned or dead, on the arena, and how it is turned. */
+    static final double LIES_X = -1.2, LIES_Z = -4.4, LIES_YAW = -.22;
     /** Nobody sees farther than this through the blizzard. */
     private static final double SIGHT = 72;
     /** Ticks of his fall into the abyss. */
@@ -482,7 +484,7 @@ final class WyrmMotion {
     private Stance lying(int t) {
         double pant = Math.sin(t * .30);
         Stance s = ready(t);
-        head(s, toX(-1.2), LYING + .5 * pant, toZ(-4.4), .05, -.22, .20);
+        head(s, toX(LIES_X), LYING + .5 * pant, toZ(LIES_Z), .05, LIES_YAW, .20);
         s.set("neck1", -.2, 0, 0)
                 .set("neck2", .4, 0, 0)
                 .set("neck3", .3, 0, 0)

@@ -241,13 +241,13 @@ final class WyrmStage implements Duel {
         else if (quick()) body.show(stance, motion, EVERY);
         else if (clock % EVERY == 0) body.show(stance, motion, BLEND);
         body.tick();
+        makeRoom();
         if (motion.dying()) return;
         for (Piece piece : pieces) {
             piece.follow();
             body.open(piece.part, piece.share() > 1);
         }
         breath();
-        makeRoom();
         heed();
     }
 
@@ -386,13 +386,18 @@ final class WyrmStage implements Duel {
         for (Member m : room.party) {
             Location at = m.player.getLocation();
             if (m.fallen != null || at.getY() > middle.getY() + 2.5) continue;
-            Vector3f out = body.wayOut(at.getX() - middle.getX(), at.getZ() - middle.getZ());
+            Vector3f out = body.wayOut(at.getX() - middle.getX(), at.getZ() - middle.getZ(), collapses());
             // Somebody who only leans on him is left alone, or the view would tremble.
             if (out == null || out.length() < .15) continue;
             double fast = Math.clamp(out.length() * .5, NUDGE, SHOVE);
             out.normalize((float) fast);
             m.player.setVelocity(new Vector(out.x, m.player.getVelocity().getY(), out.z));
         }
+    }
+
+    /** Whether his head comes down in a moment, stunned or dead: too fast to push anybody then, so it begins before. */
+    private boolean collapses() {
+        return motion.dying() ? dead > 6 && dead < 24 : act == Act.STUN && fight.at() < 10;
     }
 
     // ---------------------------------------------------------------- what is seen and heard

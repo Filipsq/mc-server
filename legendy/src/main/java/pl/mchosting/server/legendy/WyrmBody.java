@@ -205,17 +205,31 @@ final class WyrmBody {
         if (!on) glow.forEach(this::light);
     }
 
+    /** From where to where his head reaches, in the units of its model, and half its width there in blocks. */
+    private static final float NAPE = -4, SNOUT = 21, NAPE_WIDE = 3.9f, SNOUT_WIDE = 2.1f;
+
     /**
      * The way out for somebody who stands in his head or in one of his paws.
      *
      * @param x in blocks from the middle of the arena, like {@code z}
+     * @param collapses whether his head is about to come down where it lies when he is stunned or dead
      * @return how far to go in both directions, or null when nothing of him is there
      */
-    Vector3f wayOut(double x, double z) {
-        Vector3f out = beside(x, z, point("head", 0, -1, 0), 2.5f, point("head", 0, -1, 21), 1.5f);
+    Vector3f wayOut(double x, double z, boolean collapses) {
+        Vector3f nape = collapses ? lying(NAPE) : point("head", 0, -1, NAPE),
+                snout = collapses ? lying(SNOUT) : point("head", 0, -1, SNOUT);
+        Vector3f out = beside(x, z, nape, NAPE_WIDE, snout, SNOUT_WIDE);
         for (String paw : List.of("paw_r", "paw_l"))
-            if (out == null) out = beside(x, z, point(paw, 0, -2, -3), 1.9f, point(paw, 0, -2, 8), 2.1f);
+            if (out == null) out = beside(x, z, point(paw, 0, -2, -3), 2.4f, point(paw, 0, -2, 8), 2.4f);
         return out;
+    }
+
+    /** Where a point of the middle of his head is when it lies there. */
+    private Vector3f lying(float z) {
+        double far = z * rig.scale() / 16;
+        double x = WyrmMotion.LIES_X + Math.sin(WyrmMotion.LIES_YAW) * far;
+        double south = WyrmMotion.LIES_Z + Math.cos(WyrmMotion.LIES_YAW) * far;
+        return new Vector3f((float) x, 0, (float) south);
     }
 
     /** The same for a limb between two points of its middle, with half its width at each of them. */
@@ -223,7 +237,7 @@ final class WyrmBody {
         double dx = to.x - from.x, dz = to.z - from.z, all = dx * dx + dz * dz;
         double k = all < .01 ? 0 : Math.clamp(((x - from.x) * dx + (z - from.z) * dz) / all, 0, 1);
         double half = wide + (thin - wide) * k;
-        if (from.y + (to.y - from.y) * k - half > MAN) return null;
+        if (from.y + (to.y - from.y) * k - DEEP > MAN) return null;
         double outX = x - from.x - dx * k, outZ = z - from.z - dz * k, away = Math.hypot(outX, outZ);
         if (away >= half) return null;
         if (away < .05) {
@@ -235,8 +249,8 @@ final class WyrmBody {
         return new Vector3f((float) (outX / away), 0, (float) (outZ / away)).mul((float) (half - away));
     }
 
-    /** What hangs higher than this does not touch anybody. */
-    private static final double MAN = 1.6;
+    /** What hangs higher than this does not touch anybody, and how far a limb reaches down from its middle. */
+    private static final double MAN = 1.6, DEEP = 2.1;
 
     void remove() {
         bones.forEach(ItemDisplay::remove);
