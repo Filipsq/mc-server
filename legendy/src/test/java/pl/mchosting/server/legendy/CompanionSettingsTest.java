@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.HashSet;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
+import pl.mchosting.server.legendy.CompanionSettings.Around;
 import pl.mchosting.server.legendy.CompanionSettings.Bulk;
 import pl.mchosting.server.legendy.CompanionSettings.Own;
 import pl.mchosting.server.legendy.vfx.Quality;
@@ -69,7 +70,21 @@ class CompanionSettingsTest {
         assertFalse(USUAL.shows(false, false, 49, false));
         assertFalse(USUAL.shows(false, false, 44, true), "not back and forth at the edge");
         assertTrue(USUAL.shows(false, false, 39, true));
-        assertFalse(USUAL.others(false).shows(false, true, 3, false));
+        assertFalse(USUAL.with(Around.PLAYERS).shows(false, true, 3, false));
+        assertFalse(USUAL.with(Around.NOBODY).shows(false, true, 3, false));
+        assertTrue(USUAL.with(Around.NOBODY).shows(true, false, 3, false), "their own stay");
+    }
+
+    @Test
+    void whoHidTheCompanionsOfOthersBeforeStillSeesPlayersOnly() {
+        assertEquals(USUAL.with(Around.PLAYERS), CompanionSettings.read(1 << 4));
+    }
+
+    @Test
+    void theEyeGoesThroughAllThreeChoices() {
+        assertEquals(Around.PLAYERS, Around.ALL.next());
+        assertEquals(Around.NOBODY, Around.PLAYERS.next());
+        assertEquals(Around.ALL, Around.NOBODY.next());
     }
 
     @Test

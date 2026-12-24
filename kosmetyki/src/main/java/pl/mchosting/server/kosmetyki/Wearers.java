@@ -11,6 +11,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import org.bukkit.FluidCollisionMode;
@@ -40,10 +41,12 @@ import org.bukkit.event.entity.EntityToggleGlideEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerHideEntityEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerShowEntityEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
@@ -103,6 +106,9 @@ final class Wearers implements Listener {
 
     /** How often riders are told to every viewer again, in ticks (a viewer may have missed it). */
     private static final int RIDERS_RESEND = 20;
+
+    /** How often what a player wears is hidden again from those who do not see the player, in ticks. */
+    private static final int VEIL_AGAIN = 10;
 
     /** How long the game's arm swing lasts. */
     private static final int SWING_TICKS = 6;
@@ -219,6 +225,9 @@ final class Wearers implements Listener {
 
         int news;
 
+        /** What was last hidden from those who do not see the player. */
+        List<Entity> veiled = List.of();
+
         /** The cosmetics the armour slots show now (see {@link #SHOWN}), or the pieces of a suit. */
         final Map<EquipmentSlot, List<Cosmetic>> shown = new EnumMap<>(EquipmentSlot.class);
 
@@ -256,6 +265,7 @@ final class Wearers implements Listener {
     private final WornItems items;
     private final Suits suits;
     private final Gear gear;
+    private final Unseen unseen = new Unseen();
 
     Wearers(org.bukkit.plugin.Plugin plugin, TryOns tryOns, Riders riders, Suits suits, EffectSettings effects) {
         this.plugin = plugin;
@@ -270,7 +280,7 @@ final class Wearers implements Listener {
 
     /** Who sees the effects of this player at this place (see {@link Viewers}). */
     private Viewers viewers(Player player, Location at) {
-        return Viewers.of(player.getUniqueId(), at, effects.hidingOthers());
+        return Viewers.of(player.getUniqueId(), at, effects.hidingOthers(), unseen.from(player.getUniqueId()));
     }
 
     private boolean riding() {
@@ -454,9 +464,52 @@ final class Wearers implements Listener {
             double rad = Math.toRadians(state.body);
             capeSparks(player, back, Math.sin(rad), -Math.cos(rad));
         }
+        veil(player, state);
         if (ride) {
             showRiders(player, state);
         }
+    }
+
+    /**
+     * Hides what a player wears from those who do not see the player: at once when something new is put on, and again
+     * now and then, because the server forgets what it hid when the chunk is away for a moment.
+     */
+    private void veil(Player player, Worn state) {
+        Set<UUID> blind = unseen.from(player.getUniqueId());
+        if (blind.isEmpty()) {
+            return;
+        }
+        List<Entity> things = things(player, state);
+        if (things.equals(state.veiled) && tick % VEIL_AGAIN != 0) {
+            return;
+        }
+        state.veiled = things;
+        for (UUID id : blind) {
+            Player viewer = server.getPlayer(id);
+            if (viewer != null && !viewer.canSee(player)) {
+                things.stream().filter(viewer::canSee).forEach(thing -> viewer.hideEntity(plugin, thing));
+            }
+        }
+    }
+
+    /** Every entity that shows what a player wears, and their pets. */
+    private List<Entity> things(Player player, Worn state) {
+        List<Entity> things = new ArrayList<>();
+        for (Entity thing : new Entity[] {
+            state.backDisplay, state.wingDisplay, state.floatingDisplay, state.petEntity, state.flyerEntity
+        }) {
+            if (thing != null) {
+                things.add(thing);
+            }
+        }
+        for (PetRig pet : new PetRig[] {state.petRig, state.flyerRig}) {
+            if (pet != null) {
+                things.addAll(pet.displays());
+            }
+        }
+        things.addAll(suits.riders(player.getUniqueId()));
+        things.addAll(gear.riders(player.getUniqueId()));
+        return things;
     }
 
     /**
@@ -1073,6 +1126,7 @@ final class Wearers implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     void onQuit(PlayerQuitEvent event) {
         items.sweep(event.getPlayer(), true);
+        unseen.forget(event.getPlayer().getUniqueId());
         suits.forget(event.getPlayer().getUniqueId());
         gear.forget(event.getPlayer().getUniqueId());
         Worn state = worn.remove(event.getPlayer().getUniqueId());
@@ -1151,6 +1205,35 @@ final class Wearers implements Listener {
         Worn state = worn.get(event.getEntity().getUniqueId());
         if (state != null) {
             state.shaken = true;
+        }
+    }
+
+    /** The hub or a game hides a player from somebody: with the next tick what they wear is hidden too. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    void onHide(PlayerHideEntityEvent event) {
+        if (event.getEntity() instanceof Player owner) {
+            unseen.hide(event.getPlayer().getUniqueId(), owner.getUniqueId());
+            Worn state = worn.get(owner.getUniqueId());
+            if (state != null) {
+                state.veiled = List.of();
+            }
+        }
+    }
+
+    /** The player is back in sight, and so is what they wear, but for what only they see themselves. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    void onShow(PlayerShowEntityEvent event) {
+        if (!(event.getEntity() instanceof Player owner)) {
+            return;
+        }
+        Player viewer = event.getPlayer();
+        unseen.show(viewer.getUniqueId(), owner.getUniqueId());
+        Worn state = worn.get(owner.getUniqueId());
+        if (state != null) {
+            things(owner, state).stream()
+                    .filter(Entity::isVisibleByDefault)
+                    .forEach(thing -> viewer.showEntity(plugin, thing));
+            state.resend = true;
         }
     }
 

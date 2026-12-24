@@ -189,6 +189,7 @@ final class Hands {
                 continue;
             }
             reveal(m.player, arm);
+            if (arm.side != null) Sight.follow(room, m, arm.side);
             Location at = m.player.getLocation();
             Handling.Orders orders = arm.handling.tick(m.fighter.waiting(), at.getPitch(), spot(m, at));
             if (orders.own() != null) {

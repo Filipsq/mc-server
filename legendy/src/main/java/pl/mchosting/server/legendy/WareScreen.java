@@ -55,7 +55,7 @@ final class WareScreen extends MenuScreen {
     Component title() {
         boolean both = WarePrices.forCrystals(ware);
         int step = member.satchel.step(ware, Plaza.today());
-        var title = AlchemistScreen.purse(new MenuArt.Title(MenuArt.WARE + ware.ordinal()), member);
+        var title = AlchemistScreen.purse(new MenuArt.Title(MenuArt.WARE + ware.ordinal()), member, true);
         for (int k = 0; k < Ware.STEPS; k++) {
             int x = STEPS_LEFT + MenuArt.STEP_WIDTH * k;
             if (k < step) {

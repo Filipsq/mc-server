@@ -10,19 +10,22 @@ import org.bukkit.plugin.Plugin;
 
 /**
  * "Hide players" toggle. With 1000 players in the hub this keeps weaker computers and phones
- * smooth. Only for this visit; everyone starts visible.
+ * smooth. Only in the hub, because in a game a player has to see those they play with, and only for this visit;
+ * everyone starts visible.
  */
 final class PlayerVisibility {
 
     private static final Duration TOGGLE_COOLDOWN = Duration.ofSeconds(3);
 
     private final Plugin plugin;
+    private final HubSettings settings;
     private final HubItems items;
     private final Set<UUID> hiding = ConcurrentHashMap.newKeySet();
     private final Cooldown cooldown = new Cooldown(TOGGLE_COOLDOWN, Clock.systemUTC());
 
-    PlayerVisibility(Plugin plugin, HubItems items) {
+    PlayerVisibility(Plugin plugin, HubSettings settings, HubItems items) {
         this.plugin = plugin;
+        this.settings = settings;
         this.items = items;
     }
 
@@ -41,6 +44,12 @@ final class PlayerVisibility {
         if (hide) {
             hiding.add(id);
         }
+        apply(player, hide);
+        items.refreshHideItem(player, hide);
+        player.sendActionBar(HubText.text(hide ? "<gray>Gracze ukryci" : "<green>Gracze widoczni"));
+    }
+
+    private void apply(Player player, boolean hide) {
         for (Player other : plugin.getServer().getOnlinePlayers()) {
             if (other.equals(player)) {
                 continue;
@@ -51,16 +60,27 @@ final class PlayerVisibility {
                 player.showPlayer(plugin, other);
             }
         }
-        items.refreshHideItem(player, hide);
-        player.sendActionBar(HubText.text(hide ? "<gray>Gracze ukryci" : "<green>Gracze widoczni"));
     }
 
-    /** Hides a new player from everyone who is hiding players. */
+    /** A player who hides others goes to a game, where they see everyone, or comes back to the hub. */
+    void onChangedWorld(Player player) {
+        if (isHiding(player)) {
+            apply(player, settings.isHubWorld(player.getWorld()));
+        }
+    }
+
+    /** Hides a new player from everyone in the hub who is hiding players. */
     void onJoin(Player joined) {
         for (UUID hiderId : hiding) {
             Player hider = plugin.getServer().getPlayer(hiderId);
-            if (hider != null && !hider.equals(joined)) {
+            if (hider == null || hider.equals(joined)) {
+                continue;
+            }
+            if (settings.isHubWorld(hider.getWorld())) {
                 hider.hidePlayer(plugin, joined);
+            } else {
+                // They may have been hidden before they left, and stayed so while the hider went to a game.
+                hider.showPlayer(plugin, joined);
             }
         }
     }

@@ -110,10 +110,12 @@ def window_shop():
     return image
 
 
-def _balances(image):
+def _balances(image, plus=True):
     """What the player has. The mcoins stand below, over the slots of row 0, because the bar has none higher up: a click on
-    them leads to the shop with mcoins (TopUp), and the plus says so."""
+    them leads to the shop with mcoins (TopUp), and the ``plus`` says so."""
     L.pills(image, [L.crystal(), L.coin()], left=104)
+    if not plus:
+        return
     x0, y0, x1, y1 = 157.2, 21.5, 167.8, 30.8
     L.panel(image, (x0, y0, x1, y1), "#27A864", "#157A45", "#8CF5AF", 2)
     d, x, y = ImageDraw.Draw(image), (x0 + x1) / 2, (y0 + y1) / 2
@@ -253,9 +255,9 @@ PIECES = {
 GOLD, ICE, POOR = "#FFE38A", "#8DE9FF", "#FF6464"
 
 
-def _purse(image, mcoins=650, gems=12345):
+def _purse(image, mcoins=650, gems=12345, plus=True):
     M.draw_digits(image, str(gems), 165, 0, ICE, "right")
-    M.draw_digits(image, str(mcoins), 154, 1, "#F6C453", "right")
+    M.draw_digits(image, str(mcoins), 154 if plus else 165, 1, "#F6C453", "right")
     M.item(image, 45, G.nav_icon("back"))
     M.item(image, 53, G.nav_icon("close"))
 

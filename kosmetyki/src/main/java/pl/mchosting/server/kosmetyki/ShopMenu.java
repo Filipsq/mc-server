@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.ObjIntConsumer;
@@ -885,7 +886,7 @@ final class ShopMenu {
         if (cosmetic.slot() == Slot.TELEPORT) { // shown at once, then again every few seconds
             CosmeticLook.teleport(
                     cosmetic,
-                    Viewers.of(player.getUniqueId(), player.getLocation(), effects.hidingOthers()),
+                    Viewers.of(player.getUniqueId(), player.getLocation(), effects.hidingOthers(), Set.of()),
                     player.getLocation());
         }
         player.sendMessage(Text.text("<aqua>Przymierzasz: " + cosmetic.fancyName() + "<aqua> przez "

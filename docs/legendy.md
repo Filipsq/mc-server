@@ -130,6 +130,20 @@ Alchemik stoi po lewej stronie drogi od wejścia na plac, naprzeciwko Zbrojmistr
 
 Kod: `Ware` (towary), `WarePrices` (ceny), `Satchel` (co ma gracz, zapis w danych gracza), `Alchemy` (kupowanie i napisy), `AlchemistScreen` i `WareScreen` (okna), `TopUp` (droga do sklepu z mcoinami), `Alchemist` i `AlchemistMotion` (postać). Obrazki okien rysuje `resourcepack/legendy_gui_alchemist.py`, postać `resourcepack/legendy_alchemist.py`, więc plugin i paczkę trzeba wgrać razem. Do sprawdzania: `/legendyadmin alchemik <towar|zero>`.
 
+## Odrodzenie za mcoiny (24.12.2026)
+
+Gdy drużyna padnie w zwykłym lochu, walka staje w miejscu i otwiera się okno „Odrodzenie”. Jest 20 sekund na decyzję.
+
+- „Wstań” kosztuje 20 mcoinów, a kolejne odrodzenia tego samego dnia 60, 180, 540 i 1600. O północy liczenie zaczyna się od nowa. Pierwszy klik tylko pyta i pokazuje, ile mcoinów zostanie, dopiero drugi kupuje.
+- Po zakupie wstaje cała drużyna z pełnym życiem. Wrogowie mają te same rany co przedtem i przez 3 sekundy stoją zamrożeni.
+- W duecie płaci jedna osoba, a wstają obie. Gdy jedna kliknie „Zakończ”, druga może jeszcze zdecydować.
+- „Zakończ” albo koniec czasu kończy wyprawę jak dotąd. Esc tylko chowa okno, a PPM otwiera je znowu. Nic nie kupuje się samo.
+- Gdy nikt w drużynie nie ma dość mcoinów, okna nie ma: wyprawa się kończy, a czat podaje cenę.
+- Za darmo to samo daje pióro feniksa z ogniska albo od kupca: podnosi raz, z 35 ❤.
+- Odrodzenia nie ma w samouczku ani w Próbach Mistrzów, bo tam nie działają też mikstury.
+
+Ceny są w `legendy/src/main/resources/alchemik/ceny.yml` pod `odrodzenie`. Kod: `Revival` (zasady i czas), `RevivalScreen` (okno), `Expedition.fall` i dalej (pauza, zakup, koniec). Okno rysuje `resourcepack/legendy_gui_revival.py`, więc plugin i paczkę trzeba wgrać razem. Zakup widać u Alchemika w „Zakupy”.
+
 ## Przejścia między mapami (23.12.2026)
 
 - Po każdym piętrze Wieży, każdym bossie Boss Rusha i każdej sali Koszmaru stoją dwa portale: po lewej „Wyjdź”, po prawej „Dalej”. Tablica nad nimi mówi, co wygrałeś i co czeka dalej. Nic nie dzieje się samo.
@@ -152,7 +166,7 @@ Pierwszy loch ma nowy układ, pozostałe 49 działa po staremu (10 sal po kolei)
 - W salach walki wrogowie przychodzą w 2–4 falach. Kolejna fala wychodzi z fioletowych gniazd przy ścianach, gdy w sali zostanie mało wrogów albo minie 15 sekund. Półtorej sekundy wcześniej gniazda zaczynają świecić.
 - Sala elity: w dwóch dalszych rogach stoją gniazda z paskiem życia. Kolejne fale wychodzą tylko z nich. Zniszcz oba, a pozostałe fale nie przyjdą. Po ostatniej fali gniazda gasną same.
 - Skarbiec: podejdź do skrzyni. Zwykle daje kryształy, raz na cztery razy wyskakuje z niej mimik z obstawą.
-- Ognisko: stań przy jednej z trzech rzeczy (+35 ❤, +25 osłony albo pióro feniksa), żeby ją wybrać. Wybierasz jedną.
+- Ognisko: życie samo się nie odnawia, tutaj je odzyskasz. Stań przy jednej z trzech rzeczy (+35 ❤, +25 osłony albo pióro feniksa), żeby ją wybrać. Drużyna wybiera jedną, a dwie pozostałe znikają, także w duecie. Napis nad ogniskiem mówi potem, co zostało wybrane.
 - Kupiec: stań przy towarze, żeby kupić go za kryształy (mikstura, tarcza, pióro feniksa). Każdy towar raz.
 - Drzwi za Tobą zamykają się na czas walki i otwierają po wyczyszczeniu sali.
 
@@ -163,7 +177,7 @@ Po walce przejdź przez świetlistą bramę. Po ośmiu sekundach cała drużyna 
 - W sali 4 podejdź do skrzyni przed zakończeniem walki. W jednej na cztery próby wyskoczy z niej mimik.
 - W sali 5 wyeliminuj wrogów celujących w kryształ i odciągaj pozostałych. Jeśli kryształ przetrwa, każdy otrzyma dodatkowe kryształy. Rozbicie go nie przerywa wyprawy.
 - W sali 7 omijaj pas między rzędami płomieni. W sali 8 przeciwnicy mają więcej zdrowia.
-- Skarbnik ucieka z łupem. Pokonanie go daje dodatkową nagrodę.
+- Skarbnik biega po całej sali i omija graczy. Co 5 sekund gubi mieszek kryształów (ma cztery, widać je jako ◆ nad jego głową), a z pustym workiem znika w dymie. Mieszek podnosisz, wchodząc na niego. Leży 15 sekund, przez ostatnie 3 mruga. Kto dogoni i pokona skarbnika, dostaje od razu wszystko, czego jeszcze nie zgubił. Mieszki, które leżą na koniec walki, same lecą do graczy. Zasady ruchu są w `Runaway`, mieszki w `Loot`, a ich model robi `resourcepack/legendy_loot.py`.
 - Wynik od D do SSS zależy od czasu wyprawy i obrażeń poniesionych po uwzględnieniu tarczy.
 
 ## Koloseum
@@ -172,7 +186,7 @@ Wybierz slot 9 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Klik
 
 - Kuźnia pozwala wybrać jedną z ośmiu broni przed wyprawą.
 - Ewolucje otwierają okno Twoja drużyna. Targ duetu i okno Duet otwierają wymianę: każdy daje jedną zapasową kopię, a zamiana rusza, gdy zgodzą się oboje. Wymiana wymaga partnera.
-- Bestiariusz pokazuje role przeciwników i podpowiedzi do ataków drugiej fazy.
+- Bestiariusz ma stronę dla każdej krainy: duży boss, dziesięciu przeciwników z ich rolami i podpowiedź, jak uniknąć najgroźniejszego ataku. Kliknięcie bossa pokazuje jego loch na mapie.
 - Plac treningowy mierzy obrażenia podstawowych ataków bronią przez 10 sekund. Celuj w manekina i klikaj LPM na slocie 1. Trening nie daje nagród ani rang.
 - Zlecenie dnia daje 150 kryształów i jedną miksturę Alchemika za pokonanie dowolnego głównego bossa. Wróć do pawilonu i kliknij skrzynię przed północą czasu polskiego. Każdy gracz odbiera własną nagrodę.
 - Sala rekordów zapisuje osobisty najlepszy czas każdego lochu od tej aktualizacji. Wynik obejmuje przejścia przez bramy.
@@ -325,7 +339,7 @@ Po wykorzystaniu ewentualnego odrodzenia Feniksa pierwszy śmiertelny cios powal
 
 ## Wyzwania po kampanii
 
-Każdy uczestnik potrzebuje wyniku 50. lochu w Sali rekordów. Otwórz kafelek Próby Mistrzów w menu Legend, kliknij kartę próby, sprawdź zasady i nagrody, a potem kliknij „Rozpocznij”.
+Każdy uczestnik potrzebuje wyniku 50. lochu w Sali rekordów. Otwórz kafelek Próby Mistrzów w menu Legend i wybierz próbę z listy po lewej. Zasady pokazuje najechanie na duży obrazek, a nagrody najechanie na skrzynię. Potem kliknij „Rozpocznij”.
 
 - Koszmar pozwala wybrać loch z dwukrotnym zdrowiem przeciwników.
 - Boss Rush prowadzi przez 10 kolejnych bossów. Pomiędzy walkami wraca 10 ❤.

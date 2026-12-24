@@ -16,7 +16,15 @@ final class AlchemistTest {
 
     private static Map<String, Object> prices(List<Integer> potions) {
         List<Integer> rest = List.of(1, 2, 3, 4, 5);
-        return Map.of("mikstury", potions, "jajka", rest, "talizmany", Map.of("mcoiny", rest, "krysztaly", rest));
+        return Map.of(
+                "mikstury",
+                potions,
+                "jajka",
+                rest,
+                "odrodzenie",
+                rest,
+                "talizmany",
+                Map.of("mcoiny", rest, "krysztaly", rest));
     }
 
     @Test
@@ -249,6 +257,7 @@ final class AlchemistTest {
                 flat(AlchemistScreen.TILES));
         distinct(WareScreen.ABOUT, WareScreen.STEPS, WareScreen.WIDE, AlchemistScreen.MCOINS);
         distinct(WareScreen.COINS, WareScreen.GEMS);
+        assertEquals(AlchemistScreen.TILES.length, Ware.STALL.size(), "a tile for every ware on the stall");
         distinct(
                 HomeScreen.MAP,
                 HomeScreen.WEAPONS,

@@ -12,3 +12,14 @@ tasks.runServer {
     pluginJars.from(project(":core").tasks.named("jar"))
     pluginJars.from(project(":hub").tasks.named("jar"))
 }
+
+tasks.test {
+    // The tests read the pictures of the shop, so a change in them has to run the tests again.
+    inputs
+        .files(
+            rootProject.layout.projectDirectory.dir("resourcepack/pack"),
+            rootProject.layout.projectDirectory.file("resourcepack/shop3-layout.txt"),
+        )
+        .withPropertyName("resourcePack")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}

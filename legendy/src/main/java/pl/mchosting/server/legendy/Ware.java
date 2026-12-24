@@ -1,11 +1,12 @@
 package pl.mchosting.server.legendy;
 
+import java.util.Arrays;
 import java.util.List;
 
 /**
  * What the alchemist of the square sells (Fiq 2026-12-23): potions that work for a while, talismans that work for good
  * and ten eggs that open without crystals. The order is that of the tiles in his window (WARES in
- * {@code resourcepack/legendy_gui_alchemist.py}). Pure.
+ * {@code resourcepack/legendy_gui_alchemist.py}). Last comes what brings a fallen party back. Pure.
  */
 enum Ware {
     STRENGTH("sila", Kind.POTION, "Mikstura siły", "Twoja broń bije mocniej", 3, .2),
@@ -29,16 +30,23 @@ enum Ware {
             .3),
     ARMOR_TALISMAN(
             "talizman_zbroi", Kind.TALISMAN, "Talizman zbroi", "Większe bonusy każdej zbroi", 0, .1, .18, .25, .3, .35),
-    EGGS("jajka", Kind.EGGS, "10 jajek", "Otwierasz 10 dowolnych jajek bez kryształów", 10, 0);
+    EGGS("jajka", Kind.EGGS, "10 jajek", "Otwierasz 10 dowolnych jajek bez kryształów", 10, 0),
+    /** Not on his stall: a party that has fallen in a dungeon is offered it there ({@link Revival}). */
+    REVIVAL("odrodzenie", Kind.REVIVAL, "Odrodzenie", "Cała drużyna wstaje z pełnym życiem i walczy dalej", 0, 0);
 
     enum Kind {
         POTION,
         TALISMAN,
-        EGGS
+        EGGS,
+        REVIVAL
     }
 
     /** Prices of one ware: levels of a talisman, or pieces of anything else in one day. */
     static final int STEPS = 5;
+
+    /** What stands on his stall, in the order of the tiles. */
+    static final List<Ware> STALL =
+            Arrays.stream(values()).filter(ware -> ware.kind != Kind.REVIVAL).toList();
 
     /** The potions that work on runs; the potion of luck works on eggs. */
     static final List<Ware> BREWS = List.of(STRENGTH, POWER, WEALTH);

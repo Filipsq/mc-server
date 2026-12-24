@@ -61,15 +61,18 @@ final class AlchemistScreen extends MenuScreen {
         return FALLBACK[ware.ordinal()];
     }
 
-    /** The two balances in the header of his windows. */
-    static MenuArt.Title purse(MenuArt.Title title, Member member) {
+    /**
+     * The two balances in the header of his windows, the mcoins before the {@code plus} that leads to more of them
+     * ({@link #wallet}) where the window has one.
+     */
+    static MenuArt.Title purse(MenuArt.Title title, Member member, boolean plus) {
         long mcoins = Alchemy.purse(member, Money.MCOINS);
         return title.balance(String.valueOf(member.roster.gems), MenuArt.PILL_TOP, PURSE_LEFT, MenuArt.RIGHT, ICE)
                 .balance(
                         mcoins < 0 ? "-" : String.valueOf(mcoins),
                         MenuArt.PILL_BOTTOM,
                         PURSE_LEFT,
-                        MCOINS_RIGHT,
+                        plus ? MCOINS_RIGHT : MenuArt.RIGHT,
                         "#F6C453");
     }
 
@@ -100,8 +103,8 @@ final class AlchemistScreen extends MenuScreen {
 
     @Override
     Component title() {
-        var title = purse(new MenuArt.Title(MenuArt.ALCHEMIST), member);
-        for (Ware ware : Ware.values()) {
+        var title = purse(new MenuArt.Title(MenuArt.ALCHEMIST), member, true);
+        for (Ware ware : Ware.STALL) {
             int price = Alchemy.price(member, ware, Money.MCOINS);
             if (ware == Ware.EGGS) {
                 if (price < 0) title.overlay(MenuArt.EGGS_SOLD, MenuArt.EGGS_SOLD_WIDTH, 81);
@@ -132,7 +135,7 @@ final class AlchemistScreen extends MenuScreen {
 
     @Override
     void fill() {
-        for (Ware ware : Ware.values())
+        for (Ware ware : Ware.STALL)
             area(TILES[ware.ordinal()], tile(ware).hidden(player).build(), () -> menus.ware(member, ware));
         wallet(this, () -> menus.alchemist(member));
         Ware gift = Ware.daily(Plaza.today());

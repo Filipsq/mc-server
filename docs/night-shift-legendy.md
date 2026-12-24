@@ -12,7 +12,7 @@ z ruchomymi kończynami (opis niżej, w „Co dalej”).
   z podłogi), podskok na widok gracza, chód i bieg (kołysanie, podskok kroku, pochylenie zależne od prędkości,
   rytm kroków liczony z przebytej drogi), cofanie się (odchylenie do tyłu), zamach przed atakiem i wypad w chwili
   ciosu (inne dla każdej roli), odskok z czerwonym błyskiem po trafieniu, chwianie się przy zamrożeniu lub
-  ogłuszeniu, śmierć inna dla każdej krainy (goblin pada na plecy, yeti na twarz, grzyb się spłaszcza, upiór
+  ogłuszeniu, śmierć inna dla każdej krainy (goblin pada na plecy, yeti na twarz, grzyb się przewraca, upiór
   rozciąga się i znika, zapalnik wybucha).
 - Głosy: każda kraina ma okrzyk przy zauważeniu drużyny i przed ciosem oraz własny odgłos śmierci; w miejscu ciosu
   słychać, czym uderzono (ostrze, strzała, czar, wybuch).

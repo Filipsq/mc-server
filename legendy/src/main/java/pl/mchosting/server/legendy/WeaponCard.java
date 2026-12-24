@@ -100,7 +100,7 @@ final class WeaponCard extends WeaponScreen {
 
     private void upgrade(Canvas canvas) {
         int xp = loadout.state(weapon.id()).xp;
-        canvas.draw(Sheet.LEVEL, level - 1).draw(Sheet.BAR, WeaponBook.filled(xp));
+        canvas.draw(Sheet.LEVEL, level - 1).draw(Sheet.BAR, level - 1);
         if (top()) {
             canvas.draw(SquadArt.Sheet.TOPMOST, 0);
             return;

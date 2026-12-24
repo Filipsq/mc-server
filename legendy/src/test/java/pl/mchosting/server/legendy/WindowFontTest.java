@@ -107,7 +107,9 @@ final class WindowFontTest {
 
     @Test
     void theSixteenTilesCoverTheWholeWindow() {
-        for (int window : new int[] {LegendStyle.MENU, LegendStyle.TEAM + 4, LegendStyle.GUILD}) {
+        for (int window : new int[] {
+            LegendStyle.MENU, LegendStyle.TEAM + 4, LegendStyle.GUILD, LegendStyle.MENU + 4 * MenuArt.REVIVAL
+        }) {
             List<int[]> tiles = draw(LegendStyle.panel(window));
             assertEquals(177, tiles.removeLast()[0], "the pen ends one pixel right of the window");
             assertEquals(16, tiles.size());
@@ -135,7 +137,7 @@ final class WindowFontTest {
     @Test
     void wideGlyphsAreWrittenInPartsSideBySide() {
         int[][] wide = {
-            {MenuArt.SEALED, MenuArt.SEALED_WIDTH},
+            {TrialsScreen.LOCKED, TrialsScreen.LOCKED_WIDTH},
             {MenuArt.EGG_READY, MenuArt.EGG_STATUS_WIDTH},
             {MenuArt.HATCH_1, MenuArt.BUTTON_WIDTH},
             {MenuArt.HATCH_4, MenuArt.BUTTON_WIDTH},
@@ -173,7 +175,10 @@ final class WindowFontTest {
             {MenuArt.BUY_WIDE + 1, MenuArt.BUY_WIDE_WIDTH},
             {MenuArt.CARD_MAX, MenuArt.BUY_WIDE_WIDTH},
             {MenuArt.CARD_SOLD, MenuArt.BUY_WIDE_WIDTH},
-            {MenuArt.CARD_BADGE, MenuArt.CARD_BADGE_WIDTH}
+            {MenuArt.CARD_BADGE, MenuArt.CARD_BADGE_WIDTH},
+            {MenuArt.RISE_ON, MenuArt.RISE_WIDTH},
+            {MenuArt.RISE_ASK, MenuArt.RISE_WIDTH},
+            {MenuArt.RISE_SOLD, MenuArt.RISE_WIDTH}
         };
         for (int[] w : wide) {
             List<int[]> parts = draw(LegendStyle.wide((char) w[0], w[1]));

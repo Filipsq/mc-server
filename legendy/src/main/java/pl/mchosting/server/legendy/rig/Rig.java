@@ -21,6 +21,11 @@ public final class Rig {
     /** Where a bone's joint is and how the bone is turned, both seen from the feet of the creature. */
     public record Placed(Vector3f at, Quaternionf turn) {}
 
+    /** How far under the wrist the handle runs through a closed fist, along the z axis of the hand. */
+    public static final float PALM = 2.2f;
+    /** The least room between two hands on one handle. */
+    private static final float APART = 4.4f;
+
     private final List<Bone> bones;
     private final float scale;
     /** Names of the bones of a leg: hind, front (of a creature on four or six), middle (on six). */
@@ -96,7 +101,15 @@ public final class Rig {
         // On six legs every knee points where its foot looks: to the side.
         boolean six = legs[4][0] >= 0;
         for (int i = 0; i < legs.length; i++)
-            if (legs[i][0] >= 0) leg(out, legs[i], feet[i], !six && (i == 2 || i == 3), s.arms);
+            if (legs[i][0] >= 0) {
+                if (i == 2 && s.gripRight != null) hold(out, legs[2], s.gripRight, null);
+                else if (i == 3 && s.gripLeft != null) {
+                    // Whatever the left hand pulls closer, the right one follows if it holds the same thing.
+                    boolean shared = s.gripRight != null && s.gripRight.bone().equals(s.gripLeft.bone());
+                    for (int k = 0; k < 6 && hold(out, legs[3], s.gripLeft, shared ? s.gripRight : null) && shared; k++)
+                        hold(out, legs[2], s.gripRight, null);
+                } else leg(out, legs[i], feet[i], !six && (i == 2 || i == 3), s.arms);
+            }
         // What hangs from a leg or is held in a hand goes where the hand went.
         for (int i = 0; i < out.length; i++) if (carried[i]) out[i] = place(out, i, s);
         return out;
@@ -111,6 +124,49 @@ public final class Rig {
         parent.turn.transform(at).add(parent.at);
         if (!s.isFree(bone.name)) turn.premul(parent.turn);
         return new Placed(at, turn);
+    }
+
+    /**
+     * Closes a hand around a handle, coming from the side of the shoulder. What is out of reach is pulled closer; a
+     * second hand first slides along the handle towards the other one.
+     *
+     * @param first what the other hand holds, if it is the same handle
+     * @return whether it had to be pulled closer
+     */
+    private boolean hold(Placed[] out, int[] arm, Stance.Grip grip, Stance.Grip first) {
+        int index = index(grip.bone());
+        Placed held = out[index];
+        Vector3f shoulder = out[arm[0]].at;
+        float reach =
+                (bones.get(arm[1]).joint.length() + bones.get(arm[2]).joint.length()) * .985f;
+        float along = grip.along();
+        Hand hand = hand(held, along, shoulder);
+        if (first != null) {
+            float side = Math.signum(along - first.along());
+            while (hand.wrist.distance(shoulder) > reach && (along - first.along()) * side > APART) {
+                along -= side * .4f;
+                hand = hand(held, along, shoulder);
+            }
+        }
+        boolean pulled = hand.wrist.distance(shoulder) > reach;
+        if (pulled) {
+            Vector3f back = new Vector3f(shoulder).sub(hand.wrist);
+            back.mul(1 - reach / back.length());
+            held.at.add(back);
+            hand.wrist.add(back);
+        }
+        leg(out, arm, new Stance.Foot(hand.wrist.x, hand.wrist.y, hand.wrist.z, 0, 0), true, true);
+        out[arm[2]] = new Placed(out[arm[2]].at, hand.turn);
+        return pulled;
+    }
+
+    private record Hand(Vector3f wrist, Quaternionf turn) {}
+
+    private static Hand hand(Placed held, float along, Vector3f shoulder) {
+        Vector3f fist = held.turn.transform(new Vector3f(0, 0, along)).add(held.at);
+        Vector3f way = new Quaternionf(held.turn).conjugate().transform(new Vector3f(shoulder).sub(fist));
+        Quaternionf turn = new Quaternionf(held.turn).rotateZ((float) Math.atan2(-way.x, way.y));
+        return new Hand(turn.transform(new Vector3f(0, PALM, 0)).add(fist), turn);
     }
 
     /**

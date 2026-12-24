@@ -122,6 +122,7 @@ final class HubJoinListener implements Listener {
     @EventHandler
     void onChangedWorld(PlayerChangedWorldEvent event) {
         Player player = event.getPlayer();
+        visibility.onChangedWorld(player);
         if (settings.isHubWorld(event.getFrom())) {
             if (music.forget(player.getUniqueId()))
                 player.stopSound(pl.mchosting.server.api.LobbyMusic.TRACK, org.bukkit.SoundCategory.MUSIC);
