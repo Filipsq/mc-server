@@ -40,7 +40,7 @@ final class Plaza {
         "Szybkie uderzenie",
         "Wybucha i znika",
         "Przyspiesza z daleka",
-        "Ucieka z kryształami",
+        "Biega po sali i gubi kryształy",
         "Rzuca zaklęcia na odległość",
         "Szybki pościg",
         "Walczy w zwarciu"

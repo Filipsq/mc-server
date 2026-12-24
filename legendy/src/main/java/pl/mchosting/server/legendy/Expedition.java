@@ -2666,6 +2666,20 @@ final class Expedition {
         return false;
     }
 
+    /** Pays what the party picked up from the floor and what a caught treasurer still had on him. */
+    private void spoils(boolean won) {
+        List<Location> hands = party.stream()
+                .filter(m -> m.fallen == null)
+                .map(m -> m.player.getLocation())
+                .toList();
+        int found = pack.loot.step(hands, frame, won);
+        for (Member m : party) {
+            if (found > 0) LegendsHud.whisper(m.player, "<gold>Mieszek skarbnika • +" + m.earn(found) + " ◆", 25);
+            if (pack.treasure > 0) m.tell("<gold>Skarbnik • +" + m.earn(pack.treasure) + " ◆");
+        }
+        pack.treasure = 0;
+    }
+
     void step() {
         if (revival != null) {
             decide();
@@ -2743,12 +2757,7 @@ final class Expedition {
                 pack.step(party, frame);
                 target = pack.resolve(null, 0);
             }
-            if (pack.treasure > 0) {
-                for (Member m : party) {
-                    m.tell("<gold>Skarbnik • +" + m.earn(pack.treasure) + " ◆");
-                }
-                pack.treasure = 0;
-            }
+            spoils(pack.won());
         } else if (battle != null) bossAttack();
         if (frame % 4 != 0) return;
         if (battle == null) {
@@ -2805,6 +2814,8 @@ final class Expedition {
             }
         }
         if (result == Battle.Result.CLEAR || result == Battle.Result.WIN) {
+            // The last blow may have been a companion's, a moment ago.
+            if (pack != null) spoils(true);
             for (Member m : party) {
                 if (pack != null && battle.wave == 6 && pack.crystal > 0) {
                     int reward = 15 * (battle.zone + 1);

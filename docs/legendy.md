@@ -175,7 +175,7 @@ Po walce przejdź przez świetlistą bramę. Po ośmiu sekundach cała drużyna 
 - W sali 4 podejdź do skrzyni przed zakończeniem walki. W jednej na cztery próby wyskoczy z niej mimik.
 - W sali 5 wyeliminuj wrogów celujących w kryształ i odciągaj pozostałych. Jeśli kryształ przetrwa, każdy otrzyma dodatkowe kryształy. Rozbicie go nie przerywa wyprawy.
 - W sali 7 omijaj pas między rzędami płomieni. W sali 8 przeciwnicy mają więcej zdrowia.
-- Skarbnik ucieka z łupem. Pokonanie go daje dodatkową nagrodę.
+- Skarbnik biega po całej sali i omija graczy. Co 5 sekund gubi mieszek kryształów (ma cztery, widać je jako ◆ nad jego głową), a z pustym workiem znika w dymie. Mieszek podnosisz, wchodząc na niego. Leży 15 sekund, przez ostatnie 3 mruga. Kto dogoni i pokona skarbnika, dostaje od razu wszystko, czego jeszcze nie zgubił. Mieszki, które leżą na koniec walki, same lecą do graczy. Zasady ruchu są w `Runaway`, mieszki w `Loot`, a ich model robi `resourcepack/legendy_loot.py`.
 - Wynik od D do SSS zależy od czasu wyprawy i obrażeń poniesionych po uwzględnieniu tarczy.
 
 ## Koloseum
