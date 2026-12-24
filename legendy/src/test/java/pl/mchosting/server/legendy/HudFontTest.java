@@ -146,4 +146,38 @@ final class HudFontTest {
         assertTrue(clock.shines(120));
         assertFalse(clock.shines(120 + HudFace.SHINE));
     }
+
+    @Test
+    void shieldLiesOverTheHeartsWhileThereIsAny() {
+        HudFace.Guard guard = new HudFace.Guard();
+        assertEquals("", HudFace.guard(guard, 0));
+        for (int points = 1; points <= HudFace.GUARD_MAX; points++) {
+            guard.update(points, 10);
+            String line = HudFace.guard(guard, 10);
+            endsWhereItBegan(line);
+            int pen = 0;
+            for (int glyph : line.codePoints().toArray()) {
+                int advance = advances.get(glyph);
+                if (glyph < 0xF800) {
+                    assertEquals(-91, pen);
+                    assertEquals(-10, pen + advance - 1);
+                }
+                pen += advance;
+            }
+            assertTrue(line.indexOf(0xE290 + points) >= 0);
+        }
+    }
+
+    @Test
+    void brokenShieldShowsForAMomentButNotInTheNextFight() {
+        HudFace.Guard guard = new HudFace.Guard();
+        guard.update(12, 0);
+        guard.update(0, 50);
+        assertTrue(HudFace.guard(guard, 50).indexOf(0xE290) >= 0);
+        assertEquals("", HudFace.guard(guard, 50 + HudFace.BREAK));
+        guard.update(12, 100);
+        guard.restart();
+        guard.update(0, 101);
+        assertEquals("", HudFace.guard(guard, 101));
+    }
 }
