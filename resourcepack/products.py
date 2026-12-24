@@ -23,11 +23,12 @@ ENUM = os.path.join(HERE, "..", "kosmetyki", "src", "main", "java", "pl", "mchos
 
 
 def cosmetics():
-    """(NAME, slot, title, price) of every cosmetic, in the order of the Cosmetic enum."""
+    """(NAME, slot, title, price) of every cosmetic, in the order of the Cosmetic enum. What is not for sale (it comes
+    with a rank) has no price: None."""
     out = []
     with open(ENUM, encoding="utf-8") as f:
-        for m in re.finditer(r'^\s+([A-Z0-9_]+)\(Slot\.([A-Z]+), "([^"]+)", "[^"]*", ([0-9_]+)\)', f.read(), re.M):
-            out.append((m.group(1), m.group(2), m.group(3), int(m.group(4).replace("_", ""))))
+        for m in re.finditer(r'^\s+([A-Z0-9_]+)\(Slot\.([A-Z]+), "([^"]+)", "[^"]*"(?:, ([0-9_]+))?\)', f.read(), re.M):
+            out.append((m.group(1), m.group(2), m.group(3), m.group(4) and int(m.group(4).replace("_", ""))))
     return out
 
 

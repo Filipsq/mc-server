@@ -139,6 +139,11 @@ rekawice_zlote rekawice_zlote_p arm_p 2.147 -6.858 0.000 0.46875 own
 rekawice_zlote rekawice_zlote_l arm_l -2.147 -6.858 0.000 0.46875 own
 buty_zlote buty_zlote_p leg_p 0.600 4.844 -0.820 0.46875
 buty_zlote buty_zlote_l leg_l -0.600 4.844 -0.820 0.46875
+zbroja_wlasciciela zbroja_wlasciciela body 0.000 16.908 -1.309 0.46875 own
+rekawice_wlasciciela rekawice_wlasciciela_p arm_p 2.935 -8.025 -0.094 0.46875 own
+rekawice_wlasciciela rekawice_wlasciciela_l arm_l -2.935 -8.025 -0.094 0.46875 own
+buty_wlasciciela buty_wlasciciela_p leg_p 0.907 5.834 -0.290 0.46875
+buty_wlasciciela buty_wlasciciela_l leg_l -0.907 5.834 -0.290 0.46875
 plecak_maly_smok plecak_maly_smok_plecy pack -0.054 -5.483 1.460 0.46875 0.000 24.000 2.000 own
 plecak_maly_smok plecak_maly_smok_glowa friend -0.000 2.156 1.640 0.46875 0.000 24.200 6.600 own
 plecak_maly_smok plecak_maly_smok_skrzydlo_p flutter_p -4.230 2.794 -0.367 0.46875 -1.500 22.000 5.000 own

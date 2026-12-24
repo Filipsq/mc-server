@@ -1,7 +1,6 @@
 package pl.mchosting.server.kosmetyki;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,11 +13,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import pl.mchosting.server.api.CosmeticPurchase;
 import pl.mchosting.server.api.Cosmetics;
-import pl.mchosting.server.api.ProfileService;
 
 /**
  * The collections in the mcoin shop: the list of them, and for each one a window with a figure that wears all of it,
- * where the whole outfit is tried on, bought and put on at once. Main thread only.
+ * where the whole outfit is tried on, bought and put on at once. One that came with a rank has the same window, but its
+ * way in is the wardrobe. Main thread only.
  */
 final class CollectionShop {
 
@@ -29,7 +28,7 @@ final class CollectionShop {
     private record Parts(Collection collection, int page) {}
 
     private final Server server;
-    private final ProfileService profiles;
+    private final Accounts accounts;
     private final TryOns tryOns;
     private final ShopMenu shop;
 
@@ -45,9 +44,9 @@ final class CollectionShop {
     /** When the window of a collection opened: see {@link ShopMenu#tooSoon}. */
     private final Map<UUID, Long> opened = new HashMap<>();
 
-    CollectionShop(Server server, ProfileService profiles, TryOns tryOns, ShopMenu shop) {
+    CollectionShop(Server server, Accounts accounts, TryOns tryOns, ShopMenu shop) {
         this.server = server;
-        this.profiles = profiles;
+        this.accounts = accounts;
         this.tryOns = tryOns;
         this.shop = shop;
     }
@@ -59,7 +58,7 @@ final class CollectionShop {
 
     private void list(Player player, Page wanted) {
         Cosmetics cosmetics = shop.cosmetics(player);
-        List<Collection> all = Arrays.stream(Collection.values())
+        List<Collection> all = Collection.sold().stream()
                 .filter(collection -> !wanted.onlyMine()
                         || collection.missing(owns(cosmetics)).isEmpty())
                 .toList();
@@ -118,18 +117,28 @@ final class CollectionShop {
         open(player, collection);
     }
 
+    /** The outfit that came with the player's rank, from the wardrobe. */
+    void openGiven(Player player, Collection outfit) {
+        cameFrom.remove(player.getUniqueId());
+        open(player, outfit);
+    }
+
     /** A collection's own window: a figure in all of it, what it costs, and everything done at once. */
     private void open(Player player, Collection collection) {
+        Cosmetics cosmetics = shop.cosmetics(player);
+        if (gone(cosmetics, collection)) {
+            shop.wardrobe(player);
+            return;
+        }
+        ShopFont.State state = state(cosmetics, collection);
         UUID id = player.getUniqueId();
         confirming.forget(id);
         opened.put(id, System.currentTimeMillis());
-        Cosmetics cosmetics = shop.cosmetics(player);
-        ShopFont.State state = state(cosmetics, collection);
         long rest = collection.priceOfTheRest(owns(cosmetics));
         boolean pack = Pack.active(server);
         Menu menu = shop.window(
                 player,
-                ShopFont.collection(collection.ordinal(), rest, state, shop.mcoins(player)),
+                ShopFont.collection(collection.ordinal(), collection.forSale(), rest, state, shop.mcoins(player)),
                 collection.title());
         ItemStack about = icon(cosmetics, collection, null);
         ShopMenu.fill(menu, pack, ShopMenu.PICTURE_SLOTS, about, (who, how) -> {});
@@ -141,10 +150,14 @@ final class CollectionShop {
                 ShopMenu.icon(
                         Material.ARMOR_STAND,
                         "<aqua><b>Przymierz całość",
-                        List.of(
-                                "<gray>Zakłada cały strój na chwilę, bez kupowania:",
-                                "<gray>najpierw z peleryną, potem ze skrzydłami.",
-                                "<gray>Naciśnij F5, żeby zobaczyć siebie.")),
+                        collection.winged()
+                                ? List.of(
+                                        "<gray>Zakłada cały strój na chwilę, bez kupowania:",
+                                        "<gray>najpierw z peleryną, potem ze skrzydłami.",
+                                        "<gray>Naciśnij F5, żeby zobaczyć siebie.")
+                                : List.of(
+                                        "<gray>Zakłada cały strój na chwilę.",
+                                        "<gray>Naciśnij F5, żeby zobaczyć siebie.")),
                 (who, how) -> tryOn(who, collection));
         ItemStack action = switch (state) {
             case SALE ->
@@ -154,7 +167,7 @@ final class CollectionShop {
                                 + (collection.owned(owns(cosmetics)) == 0 ? "całą kolekcję" : "brakujące rzeczy")
                                 + " za " + Text.number(rest) + " mcoin",
                         List.of("<gray>Zapytamy jeszcze raz przed zakupem."));
-            case OWNED -> ShopMenu.icon(Material.LIME_DYE, "<green><b>Załóż całość", List.of());
+            case OWNED, GIVEN -> ShopMenu.icon(Material.LIME_DYE, "<green><b>Załóż całość", List.of());
             case WORN -> ShopMenu.icon(Material.BUCKET, "<white><b>Zdejmij całość", List.of());
         };
         ShopMenu.fill(menu, pack, ShopMenu.SECOND_BUTTON, action, (who, how) -> {
@@ -168,8 +181,13 @@ final class CollectionShop {
                 ShopMenu.THIRD_BUTTON,
                 ShopMenu.icon(
                         Material.CHEST,
-                        "<aqua><b>Co jest w kolekcji",
-                        List.of("<gray>Każdą rzecz kupisz też osobno.", "", "<yellow>Kliknij, aby zobaczyć")),
+                        collection.forSale() ? "<aqua><b>Co jest w kolekcji" : "<aqua><b>Co jest w stroju",
+                        List.of(
+                                collection.forSale()
+                                        ? "<gray>Każdą rzecz kupisz też osobno."
+                                        : "<gray>Każdą rzecz założysz też osobno.",
+                                "",
+                                "<yellow>Kliknij, aby zobaczyć")),
                 (who, how) -> {
                     who.playSound(ShopMenu.CLICK);
                     parts(who, collection, 0);
@@ -177,10 +195,12 @@ final class CollectionShop {
         ShopMenu.door(menu, pack, "Wróć", who -> {
             parts.remove(who.getUniqueId());
             Cosmetic from = cameFrom.get(who.getUniqueId());
-            if (from == null) {
+            if (from != null) {
+                shop.product(who, from);
+            } else if (collection.forSale()) {
                 list(who);
             } else {
-                shop.product(who, from);
+                shop.wardrobe(who);
             }
         });
         menu.open(player);
@@ -198,6 +218,7 @@ final class CollectionShop {
                 player,
                 ShopFont.collectionParts(
                         collection.ordinal(),
+                        collection.forSale(),
                         shown.stream()
                                 .map(part -> ShopMenu.card(cosmetics, part))
                                 .toList(),
@@ -236,18 +257,32 @@ final class CollectionShop {
         opened.remove(player);
     }
 
+    /** Whether it came with a rank that the player lost while its window was open. */
+    private static boolean gone(Cosmetics cosmetics, Collection collection) {
+        return !collection.forSale() && !collection.missing(owns(cosmetics)).isEmpty();
+    }
+
     private void tryOn(Player player, Collection collection) {
+        if (gone(shop.cosmetics(player), collection)) {
+            open(player, collection);
+            return;
+        }
         long millis = tryOns.start(player.getUniqueId(), collection.parts(), System.currentTimeMillis());
         player.closeInventory();
         player.playSound(ShopMenu.CLICK);
         player.sendMessage(Text.text("<aqua>Przymierzasz: <gold>" + collection.title() + "</gold> przez "
-                + millis / 1000 + " s, najpierw z peleryną, potem ze skrzydłami. "
+                + millis / 1000 + " s"
+                + (collection.winged() ? ", najpierw z peleryną, potem ze skrzydłami. " : ". ")
                 + "<gray>Naciśnij F5, żeby zobaczyć siebie."));
     }
 
     /** The middle button: put all of it on or off, or go and ask before buying what is missing. */
     private void act(Player player, Collection collection) {
         Cosmetics cosmetics = shop.cosmetics(player);
+        if (gone(cosmetics, collection)) {
+            open(player, collection);
+            return;
+        }
         switch (state(cosmetics, collection)) {
             case SALE -> {
                 long rest = collection.priceOfTheRest(owns(cosmetics));
@@ -258,14 +293,14 @@ final class CollectionShop {
                 player.playSound(ShopMenu.CLICK);
                 confirm(player, collection);
             }
-            case OWNED -> {
+            case OWNED, GIVEN -> {
                 putOn(player, collection);
                 player.playSound(ShopMenu.CLICK);
                 open(player, collection);
             }
             case WORN -> {
                 for (Cosmetic part : collection.outfit(worn(cosmetics))) {
-                    profiles.wearCosmetic(player.getUniqueId(), part.slot().id(), Optional.empty());
+                    accounts.wear(player.getUniqueId(), part.slot(), Optional.empty());
                 }
                 player.playSound(ShopMenu.CLICK);
                 open(player, collection);
@@ -275,7 +310,7 @@ final class CollectionShop {
 
     private void putOn(Player player, Collection collection) {
         for (Cosmetic part : collection.outfit(worn(shop.cosmetics(player)))) {
-            profiles.wearCosmetic(player.getUniqueId(), part.slot().id(), Optional.of(part.id()));
+            accounts.wear(player.getUniqueId(), part.slot(), Optional.of(part.id()));
         }
     }
 
@@ -335,7 +370,7 @@ final class CollectionShop {
             return;
         }
         for (int i = 0; i < missing.size(); i++) {
-            if (profiles.buyCosmetic(id, missing.get(i).id(), shares.get(i)) == CosmeticPurchase.TOO_FEW_MCOINS) {
+            if (accounts.buy(id, missing.get(i), shares.get(i)) == CosmeticPurchase.TOO_FEW_MCOINS) {
                 break; // cannot happen after the check above; never take more than was shown
             }
         }
@@ -351,8 +386,13 @@ final class CollectionShop {
         open(player, collection);
     }
 
-    private static Predicate<Cosmetic> owns(Cosmetics cosmetics) {
+    static Predicate<Cosmetic> owns(Cosmetics cosmetics) {
         return part -> cosmetics.owns(part.id());
+    }
+
+    /** The collection of a thing as this player sees it. */
+    static Optional<Collection> of(Cosmetics cosmetics, Cosmetic cosmetic) {
+        return Collection.of(cosmetic, owns(cosmetics));
     }
 
     private static Predicate<Cosmetic> worn(Cosmetics cosmetics) {
@@ -363,7 +403,9 @@ final class CollectionShop {
         if (!collection.missing(owns(cosmetics)).isEmpty()) {
             return ShopFont.State.SALE;
         }
-        return collection.worn(worn(cosmetics)) ? ShopFont.State.WORN : ShopFont.State.OWNED;
+        return collection.worn(worn(cosmetics))
+                ? ShopFont.State.WORN
+                : collection.forSale() ? ShopFont.State.OWNED : ShopFont.State.GIVEN;
     }
 
     /** The collection as an item: its things, which of them the player has, and what the rest costs. */
@@ -384,12 +426,21 @@ final class CollectionShop {
         for (Cosmetic part : collection.parts()) {
             lines.add((cosmetics.owns(part.id()) ? "<green>✔ " : "<gray>✘ ") + part.displayName());
         }
-        lines.add("<gray>Postęp kolekcji: <white>" + collection.owned(owns(cosmetics)) + "/"
-                + collection.parts().size());
+        if (collection.forSale()) {
+            lines.add("<gray>Postęp kolekcji: <white>" + collection.owned(owns(cosmetics)) + "/"
+                    + collection.parts().size());
+        }
         return lines;
     }
 
     private static List<String> price(Cosmetics cosmetics, Collection collection) {
+        if (!collection.forSale()) {
+            return List.of(
+                    "<gold>Dostajesz go z rangą, nie ma go w sklepie.",
+                    collection.worn(worn(cosmetics))
+                            ? "<aqua>Masz cały na sobie"
+                            : "<gray>Załóż cały jednym kliknięciem.");
+        }
         if (collection.missing(owns(cosmetics)).isEmpty()) {
             return List.of(collection.worn(worn(cosmetics)) ? "<aqua>Masz ją całą na sobie" : "<green>Masz ją całą");
         }

@@ -380,6 +380,24 @@
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/sklep3/plakietka_z_ranga.png",
+      "height": 13,
+      "ascent": -25,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/karta_given.png",
+      "height": 54,
+      "ascent": -40,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/sklep3/kafel_garderoby_0.png",
       "height": 18,
       "ascent": -40,
@@ -502,6 +520,33 @@
       "ascent": -24,
       "chars": [
         ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/kolekcje_opis_2_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/kolekcje_opis_2_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/kolekcje_opis_2_2.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
       ]
     },
     {
@@ -10244,6 +10289,222 @@
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_korona_wlasciciela.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_glowa_korona_wlasciciela.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_korona_wlasciciela_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_korona_wlasciciela_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_korona_wlasciciela_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_korona_wlasciciela_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_zbroja_wlasciciela.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_zbroja_wlasciciela.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_zbroja_wlasciciela_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_zbroja_wlasciciela_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_zbroja_wlasciciela_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_zbroja_wlasciciela_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_rekawice_wlasciciela.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_rekawice_wlasciciela.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_rekawice_wlasciciela_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_rekawice_wlasciciela_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_rekawice_wlasciciela_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_rekawice_wlasciciela_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_buty_wlasciciela.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_buty_wlasciciela.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_buty_wlasciciela_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_buty_wlasciciela_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_buty_wlasciciela_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_buty_wlasciciela_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/sklep3/kolekcja_feniks.png",
       "height": 64,
       "ascent": -27,
@@ -10690,6 +10951,78 @@
       "ascent": 5,
       "chars": [
         ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/kolekcja_wlasciciel.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/kolekcja_wlasciciel_karta.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/kolekcja_wlasciciel_rzeczy.png",
+      "height": 14,
+      "ascent": -78,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/kolekcja_wlasciciel_nazwa_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/kolekcja_wlasciciel_nazwa_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/znak_z_ranga.png",
+      "height": 16,
+      "ascent": 6,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/garderoba_wlasny_0.png",
+      "height": 52,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/garderoba_wlasny_1.png",
+      "height": 52,
+      "ascent": -41,
+      "chars": [
+        ""
       ]
     },
     {

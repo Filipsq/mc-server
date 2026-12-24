@@ -1,0 +1,12 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mchosting:kosmetyki/zbroja_wlasciciela"
+      },
+      {
+        "texture": "mchosting:kosmetyki/rekawice_ogniste"
+      }
+    ]
+  }
+}

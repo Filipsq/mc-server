@@ -430,6 +430,9 @@ final class CosmeticLook {
             case ZBROJA_NIEBIOS, ZBROJA_SAKURY -> Material.IRON_CHESTPLATE;
             case GLOWA_HELM_DRZEWA_ZYCIA -> Material.CHAINMAIL_HELMET;
             case ZBROJA_DRZEWA_ZYCIA -> Material.CHAINMAIL_CHESTPLATE;
+            case GLOWA_KORONA_WLASCICIELA -> Material.GOLDEN_HELMET;
+            case ZBROJA_WLASCICIELA, REKAWICE_WLASCICIELA -> Material.NETHERITE_CHESTPLATE;
+            case BUTY_WLASCICIELA -> Material.NETHERITE_BOOTS;
         };
     }
 
@@ -438,7 +441,7 @@ final class CosmeticLook {
         return switch (worn) {
             case REKAWICE_OGNISTE, BUTY_OGNISTE -> Particle.FLAME;
             case REKAWICE_LODOWE, BUTY_LODOWE -> Particle.SNOWFLAKE;
-            case REKAWICE_ZLOTE, BUTY_ZLOTE -> Particle.WAX_ON;
+            case REKAWICE_ZLOTE, BUTY_ZLOTE, REKAWICE_WLASCICIELA, BUTY_WLASCICIELA -> Particle.WAX_ON;
             case REKAWICE_OTCHLANI, BUTY_OTCHLANI -> Particle.WITCH;
             case REKAWICE_ZORZY, BUTY_ZORZY -> Particle.GLOW;
             case REKAWICE_SAKURY, BUTY_SAKURY -> Particle.CHERRY_LEAVES;
@@ -621,6 +624,26 @@ final class CosmeticLook {
                             0,
                             new Particle.DustOptions(RAINBOW[(int) ((tick / 3 + limb) % RAINBOW.length)], 0.7f),
                             false);
+                }
+            }
+            case REKAWICE_WLASCICIELA, BUTY_WLASCICIELA -> {
+                if (time % 3 == 0) { // bits of data climb around: gold ones and blue ones
+                    int bit = time % 2 == 0 ? 0xffc83c : 0x46e0ff;
+                    world.spawnParticle(
+                            Particle.DUST,
+                            ax,
+                            y - 0.05 + (time % 18) * 0.015,
+                            az,
+                            1,
+                            0,
+                            0,
+                            0,
+                            0,
+                            dust(bit, 0.55f),
+                            false);
+                }
+                if (time % 21 == 0) {
+                    world.spawnParticle(Particle.WAX_ON, x, y, z, 1, 0.1, 0.08, 0.1, 0, null, false);
                 }
             }
             default -> {}

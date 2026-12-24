@@ -9,7 +9,8 @@ import java.util.function.Predicate;
 
 /**
  * The premium collections: a helmet, armour, gloves, boots, a cape and wings of one theme. A player who has
- * all six has completed the collection; the whole collection costs less than its parts.
+ * all six has completed the collection; the whole collection costs less than its parts. The last one is not for
+ * sale: it is what the owner of the server wears.
  */
 enum Collection {
     FENIKS(
@@ -91,7 +92,15 @@ enum Collection {
             Cosmetic.REKAWICE_NATURY,
             Cosmetic.BUTY_NATURY,
             Cosmetic.PELERYNA_DRZEWA_ZYCIA,
-            Cosmetic.SKRZYDLA_DRZEWA_ZYCIA);
+            Cosmetic.SKRZYDLA_DRZEWA_ZYCIA),
+    /** Comes with the owner's rank ({@link RankGifts}). It has no wings; its cape is the one everybody can buy. */
+    WLASCICIEL(
+            "Strój Właściciela",
+            Cosmetic.GLOWA_KORONA_WLASCICIELA,
+            Cosmetic.ZBROJA_WLASCICIELA,
+            Cosmetic.REKAWICE_WLASCICIELA,
+            Cosmetic.BUTY_WLASCICIELA,
+            Cosmetic.PELERYNA_MCHOSTING);
 
     /** Mcoins for a whole collection bought at once. */
     static final long PRICE = 1299;
@@ -99,16 +108,9 @@ enum Collection {
     private final String title;
     private final List<Cosmetic> parts;
 
-    Collection(
-            String title,
-            Cosmetic helmet,
-            Cosmetic armour,
-            Cosmetic gloves,
-            Cosmetic boots,
-            Cosmetic cape,
-            Cosmetic wings) {
+    Collection(String title, Cosmetic... parts) {
         this.title = title;
-        this.parts = List.of(helmet, armour, gloves, boots, cape, wings);
+        this.parts = List.of(parts);
     }
 
     String title() {
@@ -120,9 +122,35 @@ enum Collection {
         return parts;
     }
 
-    static Optional<Collection> of(Cosmetic cosmetic) {
+    /** The collections of the shop. */
+    static List<Collection> sold() {
+        return Arrays.stream(values()).filter(Collection::forSale).toList();
+    }
+
+    /** Whether the shop sells all of it. What it does not sell shows only to those who have it. */
+    boolean forSale() {
+        return parts.stream().allMatch(Cosmetic::forSale);
+    }
+
+    /** Whether it goes on in two ways: with its cape or with its wings. */
+    boolean winged() {
+        return parts.stream().filter(part -> part.slot() == Slot.PELERYNA).count() > 1;
+    }
+
+    /** The one that came with the rank of a player who {@code owns} these. */
+    static Optional<Collection> given(Predicate<Cosmetic> owns) {
+        return Arrays.stream(values())
+                .filter(collection -> !collection.forSale())
+                .filter(collection -> collection.missing(owns).isEmpty())
+                .findFirst();
+    }
+
+    /** The collection of a thing, for a player who {@code owns} these. */
+    static Optional<Collection> of(Cosmetic cosmetic, Predicate<Cosmetic> owns) {
         return Arrays.stream(values())
                 .filter(collection -> collection.parts.contains(cosmetic))
+                .filter(collection ->
+                        collection.forSale() || collection.missing(owns).isEmpty())
                 .findFirst();
     }
 

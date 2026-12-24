@@ -13,3 +13,6 @@ dependencies:
     MchostingLowy:
       load: BEFORE
       required: false
+    MchostingRangi:
+      load: BEFORE
+      required: false
