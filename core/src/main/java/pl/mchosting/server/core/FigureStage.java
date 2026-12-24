@@ -27,6 +27,8 @@ import pl.mchosting.server.api.Figures;
 final class FigureStage implements Figures {
     /** A figure appears when a player is this close, and moves when one is this close; in blocks. */
     private static final double VIEW = 72, MOVES = 28;
+    /** How far a figure that stands somewhere ever reaches from its feet, to any side and up, in its pixels. */
+    static final float AROUND = 36, TALL = 54;
     /** Ticks between two looks for players, and between two steps of the head. */
     private static final int LOOKS = 10, HEAD_STEP = 4;
     /** Ticks a new display stands still, so that the player's game draws it once before it moves. */
@@ -172,7 +174,12 @@ final class FigureStage implements Figures {
             if (seen
                     && !body.shown()
                     && world.isChunkLoaded((int) Math.floor(place.x()) >> 4, (int) Math.floor(place.z()) >> 4)) {
-                body.show(world, age, part -> {});
+                float pixel = style.scale() / 16;
+                // Without its room the player's game draws a figure also when they look the other way.
+                body.show(world, age, part -> {
+                    part.setDisplayWidth(2 * AROUND * pixel);
+                    part.setDisplayHeight(TALL * pixel);
+                });
                 waits = SETTLES;
                 looked = false;
             }

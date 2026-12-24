@@ -29,7 +29,9 @@ import pl.mchosting.server.legendy.combat.ArmorSet;
  */
 final class Armourer {
     /** How large he and his dummy are: a pixel of a model is this many sixteenths of a block. */
-    private static final float SCALE = 1.8f, DUMMY_SCALE = 1.4f;
+    static final float SCALE = 1.8f, DUMMY_SCALE = 1.4f;
+    /** How far he, his stump and his arm reach from his feet, to any side and up, in blocks; the same for his dummy. */
+    static final float AROUND = 4, TALL = 5, DUMMY_AROUND = 2, DUMMY_TALL = 4;
     /** The height of his eyes over the ground, in blocks. */
     private static final double EYES = 29 * SCALE / 16;
     /** The right arm swings in a plane turned towards the stump, in degrees (INWARDS in legendy_armorer.py). */
@@ -77,6 +79,7 @@ final class Armourer {
                 // An outline like the smith and the druid have, so that he is found from afar.
                 shown.setGlowing(part != Part.STOL);
                 shown.setGlowColorOverride(Color.fromRGB(0x5FE6E0));
+                Plaza.inSight(shown, AROUND, TALL);
                 return shown;
             }));
         }
@@ -102,7 +105,11 @@ final class Armourer {
             sets.addAll(Collections.nCopies(SHOWN, Plaza.model("zbrojmistrz/stojak_" + set.id(), set.title)));
         showcase.add(
                         dummy,
-                        where -> Plaza.display(room, where, sets.getFirst(), DUMMY_SCALE),
+                        where -> {
+                            ItemDisplay shown = Plaza.display(room, where, sets.getFirst(), DUMMY_SCALE);
+                            Plaza.inSight(shown, DUMMY_AROUND, DUMMY_TALL);
+                            return shown;
+                        },
                         new Hover(0, 0, 24, 0),
                         DUMMY_SCALE,
                         -1,

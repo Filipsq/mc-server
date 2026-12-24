@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -122,6 +124,77 @@ class FigurePlanTest {
             }
             for (FigurePlan.Event event : figure.events) assertTrue(event.tick() < figure.beat, name);
         }
+    }
+
+    /** The player's game stops drawing a figure when the room it was given is out of sight, so no part may reach out of it. */
+    @Test
+    void aFigureThatStandsSomewhereStaysInItsRoom() throws IOException {
+        var glances = new java.util.ArrayList<FigureGaze>();
+        for (Vector3f at : List.of(new Vector3f(3, 0, 1), new Vector3f(-3, 0, 1), new Vector3f(1, 4, 2))) {
+            var gaze = new FigureGaze();
+            for (int i = 0; i < 20; i++) gaze.step(at);
+            glances.add(gaze);
+        }
+        List<Path> files;
+        try (Stream<Path> all = Files.walk(PLANS)) {
+            files = all.filter(Files::isRegularFile).toList();
+        }
+        for (Path file : files) {
+            FigurePlan figure = FigurePlan.read(Files.readAllLines(file).stream());
+            // Those of the tales play their part once and are always drawn.
+            if (figure.once) continue;
+            String name = PLANS.relativize(file).toString().replace('\\', '/').replace(".txt", "");
+            for (FigurePlan.Part part : figure.parts) {
+                List<Vector3f> corners = corners("models/item/postac/" + name + "/" + part.name() + ".json");
+                for (int tick = 0; tick < figure.beat; tick += 2) {
+                    inRoom(name, corners, figure.pose(part, tick));
+                    if (part.head() || part.withHead())
+                        for (FigureGaze gaze : glances) inRoom(name, corners, figure.looking(part, tick, gaze));
+                }
+            }
+        }
+    }
+
+    private static void inRoom(String name, List<Vector3f> corners, FigurePlan.Pose pose) {
+        for (Vector3f corner : corners) {
+            Vector3f at = pose.turn().transform(new Vector3f(corner)).add(pose.at());
+            assertTrue(
+                    Math.hypot(at.x, at.z) <= FigureStage.AROUND && at.y <= FigureStage.TALL && at.y > -9,
+                    () -> name + " reaches " + at);
+        }
+    }
+
+    /** The corners of a model's boxes from the middle of its cube, turned like in an item display; in pixels. */
+    private static List<Vector3f> corners(String model) throws IOException {
+        var out = new java.util.ArrayList<Vector3f>();
+        var read =
+                JsonParser.parseString(Files.readString(MODELS.resolve(model))).getAsJsonObject();
+        for (var element : read.getAsJsonArray("elements")) {
+            JsonObject box = element.getAsJsonObject(), turned = box.getAsJsonObject("rotation");
+            Vector3f from = vector(box, "from"), to = vector(box, "to"), origin = new Vector3f();
+            var turn = new Quaternionf();
+            if (turned != null) {
+                origin = vector(turned, "origin");
+                turn.rotateZYX(angle(turned, "z"), angle(turned, "y"), angle(turned, "x"));
+            }
+            for (int i = 0; i < 8; i++) {
+                var at = new Vector3f(
+                        (i & 1) == 0 ? from.x : to.x, (i & 2) == 0 ? from.y : to.y, (i & 4) == 0 ? from.z : to.z);
+                turn.transform(at.sub(origin)).add(origin).sub(8, 8, 8);
+                out.add(new Vector3f(-at.x, at.y, -at.z));
+            }
+        }
+        return out;
+    }
+
+    private static Vector3f vector(JsonObject of, String name) {
+        var n = of.getAsJsonArray(name);
+        return new Vector3f(
+                n.get(0).getAsFloat(), n.get(1).getAsFloat(), n.get(2).getAsFloat());
+    }
+
+    private static float angle(JsonObject of, String axis) {
+        return of.has(axis) ? (float) Math.toRadians(of.get(axis).getAsDouble()) : 0;
     }
 
     private static Vector3f front(Quaternionf turn) {

@@ -231,6 +231,8 @@ def eggs(g):
     # The hatchery eggs have their own models (legendy_eggs.py); legendy_creatures.eggs drew the old shared ones.
     import legendy_eggs
     legendy_eggs.build(g)
+    import legendy_eggs_far
+    legendy_eggs_far.build(g)
 
 
 def crab(b,p):

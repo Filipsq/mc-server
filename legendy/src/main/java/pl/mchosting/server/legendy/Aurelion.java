@@ -34,7 +34,7 @@ final class Aurelion {
         if (rig != null && !rig.valid()) remove();
         List<ShowPart> pose = flight.pose(tick);
         if (rig == null) {
-            rig = new ShowRig(centre, 0, 2, 0, pose, 3f);
+            rig = new ShowRig(centre, 0, 2, 0, pose, 3f, 0, 0);
             last = tick;
             return;
         }

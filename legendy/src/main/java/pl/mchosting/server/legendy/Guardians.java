@@ -19,6 +19,9 @@ final class Guardians {
     /** The same during a gesture, which is quicker. */
     static final int QUICK = 4;
 
+    /** How far the parts of a guardian ever get from where it stands, in blocks: to any side, up and down. */
+    static final float AROUND = 15, TALL = 32, UNDER = 3;
+
     /** How far a guardian notices a player, in blocks. */
     static final double NOTICE = 70;
 
@@ -49,7 +52,7 @@ final class Guardians {
             gazes[i].follow(target(kind, base, centre, tick, viewers), last[i] < 0 ? 1000 : tick - last[i]);
             List<ShowPart> pose = GuardianIdle.pose(kind, base, tick, gazes[i].yaw);
             if (rigs[i] == null) {
-                rigs[i] = new ShowRig(centre, base.x(), base.y(), base.z(), pose, 2.5f);
+                rigs[i] = new ShowRig(centre, base.x(), base.y() - UNDER, base.z(), pose, 2.5f, AROUND, UNDER + TALL);
             } else {
                 rigs[i].apply(pose, (quick ? QUICK : STEP) + 1);
                 Air air = new Air(kind, centre, pose, viewers);

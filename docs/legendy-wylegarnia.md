@@ -184,6 +184,10 @@ sztandary regionów), `legendy_eggs_preview.py` (arkusze podglądów). `legendy.
 - Generowanie tylko tych plików: `cd resourcepack && python3 -c "import generator, legendy_eggs; legendy_eggs.build(generator)"`.
   Zapisuje modele i definicje `legendy/egg<id>`, tekstury `textures/item/legendy/jajka/egg<id>.png` (128×64, jedna na
   jajko), `legendy/region/sigil<r>` i `banner<r>` oraz `legendy/src/main/resources/jajka/kolory.properties`.
+- Jajka z daleka: `legendy_eggs_far.py` (woła go `legendy_eggs.build`) robi z każdego jajka lekki model
+  `legendy/daleko/egg<id>`, który ma 30 ścianek zamiast około 330. Wystawa pokazuje go, gdy żaden gracz nie stoi
+  bliżej niż 26 kratek (`Showcase.FINE`), a z bliska wraca pełny model. Po zmianie wyglądu jajka trzeba go zrobić od
+  nowa; test `PackModelsTest` pilnuje, że jest. Podgląd obok siebie: `python3 legendy_eggs_far.py plik.png 0 39 99`.
 - Podglądy: `python3 legendy_eggs_preview.py /mnt/project-files/legendy-wylegarnia/jajka/` (wszystkie arkusze) albo
   `... <folder> region 3` (tylko duży arkusz regionu o indeksie 3).
 - Rozmiar: skorupa ma 14 px wysokości (y = 1..15), stoi na y = 1, oś w x = z = 8, przód +z w pliku. Szerokość skorupy

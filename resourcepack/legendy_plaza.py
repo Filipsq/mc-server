@@ -1,8 +1,9 @@
 """Legends 2026-12: big floating models above the stands of the Colosseum (items legendy/plaza/*).
 
-Every model is voxel art built here in code: a dict {(x, y, z): colour} on a grid of half pixels, merged into as few
-boxes as possible. The display centres the model's 16-pixel cube, so the models are built around (8, 8, 8) and
-about 16 pixels tall: a display scale of N makes a model about N blocks tall. Front is +z in the file.
+Every model is voxel art built here in code: a dict {(x, y, z): colour} on a grid of half pixels, whose outside is
+covered with as few faces as possible, because the player's game draws every one of them in every frame. The display
+centres the model's 16-pixel cube, so the models are built around (8, 8, 8) and about 16 pixels tall: a display scale
+of N makes a model about N blocks tall. Front is +z in the file.
 
     cd resourcepack && python3 -c "import generator, legendy_plaza; legendy_plaza.build(generator)"
     python3 legendy_plaza.py preview DIR    # isometric pictures of every model, to check them
@@ -59,64 +60,63 @@ class Voxels:
             self.cells.setdefault((2 * axis - 1 - x, y, z), c)
 
 
-def merge(cells):
-    """Greedy boxes of equal colour; returns ((x0, y0, z0), (x1, y1, z1), colour) in cells."""
-    covered = set()
-    boxes = []
-    for start in sorted(cells, key=lambda c: (c[1], c[2], c[0])):
-        if start in covered:
-            continue
-        color = cells[start]
-
-        def fits(c):
-            return c not in covered and cells.get(c) == color
-
-        x0, y0, z0 = start
-        x1 = x0
-        while fits((x1 + 1, y0, z0)):
-            x1 += 1
-        z1 = z0
-        while all(fits((x, y0, z1 + 1)) for x in range(x0, x1 + 1)):
-            z1 += 1
-        y1 = y0
-        while all(fits((x, y1 + 1, z)) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1)):
-            y1 += 1
-        for x in range(x0, x1 + 1):
-            for y in range(y0, y1 + 1):
-                for z in range(z0, z1 + 1):
-                    covered.add((x, y, z))
-        boxes.append(((x0, y0, z0), (x1 + 1, y1 + 1, z1 + 1), color))
-    return boxes
+# Which way a face looks: its axis (0..2) and whether it is on the far end of the cell.
+OUTWARDS = {"east": (0, 1), "west": (0, 0), "up": (1, 1), "down": (1, 0), "south": (2, 1), "north": (2, 0)}
 
 
-def visible(cells):
-    """Only cells with an open side: hidden ones never show and only cost elements."""
-    out = {}
-    for (x, y, z), c in cells.items():
-        if any(n not in cells for n in ((x + 1, y, z), (x - 1, y, z), (x, y + 1, z), (x, y - 1, z),
-                                         (x, y, z + 1), (x, y, z - 1))):
-            out[(x, y, z)] = c
+def surface(cells):
+    """What shows of the cells, as few rectangles of equal colour as possible: (side, lowest corner, highest corner,
+    colour) in cells, flat on the side. Every one of them is a face the game draws in every frame."""
+    out = []
+    for side, (axis, far) in OUTWARDS.items():
+        across, along = [i for i in range(3) if i != axis]
+        layers = {}
+        for cell, color in cells.items():
+            beside = list(cell)
+            beside[axis] += 1 if far else -1
+            if tuple(beside) not in cells:
+                layers.setdefault(cell[axis] + far, {})[cell[across], cell[along]] = color
+        for depth, open_cells in sorted(layers.items()):
+            while open_cells:
+                (a, b), color = min(open_cells.items())
+
+                def wide(row, start):
+                    end = start
+                    while open_cells.get((end, row)) == color:
+                        end += 1
+                    return end
+
+                def tall(column, start):
+                    end = start
+                    while open_cells.get((column, end)) == color:
+                        end += 1
+                    return end
+
+                a1, b1 = wide(b, a), b + 1
+                while all(open_cells.get((i, b1)) == color for i in range(a, a1)):
+                    b1 += 1
+                a2, b2 = a + 1, tall(a, b)
+                while all(open_cells.get((a2, i)) == color for i in range(b, b2)):
+                    a2 += 1
+                if (a2 - a) * (b2 - b) > (a1 - a) * (b1 - b):
+                    a1, b1 = a2, b2
+                for i in range(a, a1):
+                    for j in range(b, b1):
+                        del open_cells[i, j]
+                lo, hi = [depth] * 3, [depth] * 3
+                lo[across], lo[along], hi[across], hi[along] = a, b, a1, b1
+                out.append((side, lo, hi, color))
     return out
 
 
 def elements(v):
     """Model elements in pixels; the grid's middle (16, 16, 16) is the model's middle (8, 8, 8)."""
-    cells = visible(v.cells)
-    # Hidden cells still let neighbouring boxes merge through them.
-    filled = dict(v.cells)
-    for c in filled:
-        if c not in cells:
-            filled[c] = None
-    solid = {c: col for c, col in cells.items()}
     parts = []
-    for lo, hi, color in merge(solid):
-        a = [8 + (lo[i] - 16) * CELL for i in range(3)]
-        b = [8 + (hi[i] - 16) * CELL for i in range(3)]
-        for value in a + b:
-            assert -16 <= value <= 32, (lo, hi)
-        faces = {f: {"texture": "#" + color, "uv": [0, 0, 16, 16]}
-                 for f in ("north", "south", "east", "west", "up", "down")}
-        parts.append({"from": a, "to": b, "faces": faces})
+    for side, lo, hi, color in surface(v.cells):
+        a = [8 + (n - 16) * CELL for n in lo]
+        b = [8 + (n - 16) * CELL for n in hi]
+        assert all(-16 <= value <= 32 for value in a + b), (lo, hi)
+        parts.append({"from": a, "to": b, "faces": {side: {"texture": "#" + color, "uv": [0, 0, 16, 16]}}})
     return parts
 
 
@@ -417,7 +417,7 @@ def build(g):
     textures(g)
     for key, make in MODELS.items():
         parts = elements(make())
-        hues = sorted({p["faces"]["up"]["texture"][1:] for p in parts})
+        hues = sorted({face["texture"][1:] for p in parts for face in p["faces"].values()})
         model = {
             "textures": {h: "mchosting:item/legendy/plaza/" + h for h in hues} | {"particle": "#" + hues[0]},
             "elements": parts,
@@ -460,4 +460,4 @@ def preview(folder):
 
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "preview":
     for key, count in preview(sys.argv[2]):
-        print(key, count, "elements")
+        print(key, count, "faces")
