@@ -17,7 +17,7 @@ import org.bukkit.inventory.meta.SkullMeta;
 import pl.mchosting.server.legendy.Duos.Person;
 import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.GuildCanvas.Align;
-import pl.mchosting.server.legendy.GuildCanvas.Size;
+import pl.mchosting.server.legendy.Letters.Size;
 
 /**
  * Playing in two ({@code resourcepack/legendy_gui_duo.py}): friends and players of the server with one button each,
@@ -187,7 +187,7 @@ final class DuoScreen extends MenuScreen {
             int row = i + 1, y = 17 + 18 * row;
             boolean small = tab == Tab.PLAYERS || tab == Tab.INVITES && person.state() == DuoState.JOIN;
             int width = small ? 70 : 88;
-            name(canvas, 27, y + 1, person.name(), WHITE, Align.LEFT, width);
+            name(canvas, 27, y + 2, person.name(), WHITE, Align.LEFT, width);
             canvas.text(Size.S, 27, y + 10, under(person), color(person), Align.LEFT, width);
             if (small)
                 canvas.overlay(
@@ -200,15 +200,15 @@ final class DuoScreen extends MenuScreen {
         }
         if (rows.isEmpty()) {
             String[] words = nobody();
-            canvas.text(Size.M, 88, 57, words[0], WHITE, Align.CENTER, 156);
-            canvas.text(Size.S, 88, 76, words[1], GREY, Align.CENTER, 156);
+            canvas.text(Size.M, 88, 58, words[0], WHITE, Align.CENTER, 156);
+            canvas.text(Size.S, 88, 77, words[1], GREY, Align.CENTER, 156);
         }
         if (pages() > 1) canvas.text(Size.S, 52, 113, (page + 1) + "/" + pages(), GREY, Align.CENTER, 17);
     }
 
     /** A nick of at most 16 letters in the size that shows all of it. */
     private static void name(GuildCanvas canvas, int x, int y, String name, String color, Align align, int width) {
-        boolean fits = GuildCanvas.width(Size.M, name) <= width;
+        boolean fits = Letters.width(Size.M, name) <= width;
         canvas.text(fits ? Size.M : Size.S, x, fits ? y : y + 1, name, color, align, width);
     }
 

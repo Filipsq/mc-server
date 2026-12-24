@@ -103,7 +103,7 @@ final class StatsScreen extends MenuScreen {
                 CARDS[7],
                 item(Material.GOLD_INGOT)
                         .name(GOLD + "Punkty gildii")
-                        .line(TEXT + s.guildPoints() + " PG na Twoim koncie")
+                        .line("Masz: " + TEXT + Chronicle.points(s.guildPoints()))
                         .line(
                                 guild.isEmpty() ? "Nie należysz do gildii." : "Gildia: <guild>",
                                 net.kyori.adventure.text.minimessage.tag.resolver.Placeholder.unparsed("guild", guild))

@@ -56,7 +56,7 @@ Kolor nigdy nie jest jedyną informacją: zawsze też symbol (✓ ○ ✗ 🔒 �
 |---|---|---|---|
 | menu (menu główne, kompas, mapa lochów, wylęgarnia, statystyki) | `legendy_gui_menu.py`, mapa lochów (okna 3–12) `legendy_gui_maps.py` | U+E000–E3FF, nakładki mapy w czcionce `legendy_mapa` | `legendy/ui/menu/*` |
 | team (okna kompanów i broni) | `legendy_gui_squad.py`, ustawienia `legendy_gui_companions.py`, broń `legendy_gui_weapons.py` | U+E400–E7FF, reszta w czcionkach `legendy_druzyna` i `legendy_bron` | brak, tylko portrety |
-| guild (gildia) | `legendy_gui_guild.py` | U+E800–EBFF | `legendy/ui/guild/*` |
+| guild (gildia) | `legendy_gui_guild.py`, obrazki `legendy_gui_guild_art.py` | U+E800–EBFF, reszta w czcionce `legendy_gildia` | tylko `legendy/ui/guild/ring` i `head` |
 | common (nawigacja, ramki stanów) | `legendy_gui.py`, okna 0–9 `legendy_gui_bestiary.py`, okna 10–13 `legendy_gui_trials.py` | U+EC00–EFFF | `legendy/ui/common/*` |
 
 Okno `i` obszaru zajmuje znaki `baza + 4i .. +3` (`LegendStyle.title(player, LegendStyle.MENU + 4 * i, ...)`).
@@ -221,6 +221,21 @@ okno: `Menus.weapons`.
 - Rysunki: `resourcepack/legendy_gui_weapons.py`, czcionka `legendy_bron`. Tabela `SHEETS` musi mieć tę samą kolejność co
   `WeaponArt.Sheet` (pilnuje `WeaponFontTest`), a bronie kolejność z `walka/bronie.yml`. Podgląd bez gry:
   `python3 legendy_gui_weapons.py FOLDER`.
+
+## Okna gildii od nowa (24.12, „menu gildi text low quality oraz ikonki”)
+
+- 16 okien z obszaru guild. Klasy: `GuildMenu` (gildia, brak gildii, zarządzanie, pytania), `GuildTreeScreens` (drzewko i
+  jedno ulepszenie), `GuildMoneyScreens` (skarbiec, wpłata, ranking), `GuildPeopleScreens` (członkowie, profil, zaproszenia),
+  `GuildRecordScreens` (statystyki, bossowie), `GuildChronicleScreen`. Dane zmienia tylko `Guilds`.
+- Rysunki: `resourcepack/legendy_gui_guild.py`, czcionka `legendy_gildia`. Tabela `SHEETS` musi mieć tę samą kolejność co
+  `GuildArt.Sheet` (pilnuje `GuildFontTest`). Przedmiotami są tylko złota ramka, która miga w drzewku, i głowy graczy.
+  Podgląd bez gry: `python3 legendy_gui_guild.py FOLDER`.
+- Napisy, które się zmieniają (nicki, liczby, zdania), pisze `Letters`: te same litery co na namalowanych przyciskach, trzy
+  rozmiary, czcionki `legendy_litery/<rozmiar><wysokość>` z `resourcepack/legendy_letters.py`. Gra przesuwa pióro o całe
+  piksele, więc litery stawiamy znakami przesunięcia co 1/3 piksela, żeby odstępy były równe. Litera istnieje tylko na
+  wysokościach z tabeli `HEIGHTS` (każda czcionka kosztuje pamięć u gracza): nowy wiersz w oknie = nowa wysokość w tabeli.
+  Tych samych liter używają Duet i długie salda u Alchemika.
+- Okno otwiera się z kursorem na polu 49, więc nic, co płaci, usuwa albo opuszcza gildię, nie może tam leżeć.
 
 ## Bestiariusz i Próby Mistrzów od nowa (24.12, po zrzutach Fiqa z gry)
 

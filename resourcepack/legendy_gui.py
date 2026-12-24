@@ -11,7 +11,7 @@ Areas own disjoint parts of the font and of the item models, so several people c
     menu    legendy_gui_menu     U+E000 .. U+E3FF    mchosting:legendy/ui/menu/<name>
     team    legendy_gui_squad    U+E400 .. U+E7FF    (and a font of its own, mchosting:legendy_druzyna)
             legendy_gui_weapons                      (windows 8..10, and the font mchosting:legendy_bron)
-    guild   legendy_gui_guild    U+E800 .. U+EBFF    mchosting:legendy/ui/guild/<name>
+    guild   legendy_gui_guild    U+E800 .. U+EBFF    (and a font of its own, mchosting:legendy_gildia)
     common  this file            U+EC00 .. U+EFFF    mchosting:legendy/ui/common/<name>
             legendy_gui_bestiary                     (windows 0..9)
             legendy_gui_trials                       (windows 10..13)
@@ -244,12 +244,11 @@ def _mark_end(image):
 
 
 def window(area, index, image):
-    """Registers a painted window (from canvas(), drawn at SCALE or, by an older module, at 2x) as window ``index``
-    of ``area``. The window keeps its four characters ``base + 4*index + 0..3`` as names of its quarters (88x111 GUI
-    pixels); each quarter is drawn by four tiles of 44x56 and 44x55 GUI pixels, because one glyph may not be larger
-    than 256 pixels and a quarter at 4x is 352x444. ``LegendStyle.title`` writes the sixteen tiles."""
-    scale = image.width // W
-    assert image.size == (scale * W, scale * H) and scale in (2, 4), image.size
+    """Registers a painted window (from canvas(), drawn at SCALE) as window ``index`` of ``area``. The window keeps its
+    four characters ``base + 4*index + 0..3`` as names of its quarters (88x111 GUI pixels); each quarter is drawn by
+    four tiles of 44x56 and 44x55 GUI pixels, because one glyph may not be larger than 256 pixels and a quarter at 4x
+    is 352x444. ``LegendStyle.title`` writes the sixteen tiles."""
+    assert image.size == (SCALE * W, SCALE * H), image.size
     first = AREAS[area] + 4 * index
     assert first + 3 < AREAS[area] + 0x400
     for q in range(4):
@@ -258,7 +257,7 @@ def window(area, index, image):
             y = (q // 2) * (H // 2) + (t // 2) * TILE_ROWS[0]
             height = TILE_ROWS[t // 2]
             name = f"{area}_{index}_{q}_{t}"
-            tile = image.crop((x * scale, y * scale, (x + TILE_W) * scale, (y + height) * scale))
+            tile = image.crop((x * SCALE, y * SCALE, (x + TILE_W) * SCALE, (y + height) * SCALE))
             assert max(tile.size) <= MAX_GLYPH, tile.size
             _save(_mark_end(tile), "textures", "font", "legendy_gui", name + ".png")
             _providers.setdefault(area, []).append({
@@ -319,7 +318,6 @@ def _json(data, *parts):
 
 AREA_MODULES = ("legendy_gui_menu", "legendy_gui_squad", "legendy_gui_weapons", "legendy_gui_guild", "legendy_gui_bestiary",
                 "legendy_gui_trials", "legendy_gui_maps")
-LEGACY_2X = ("legendy_gui_guild",)
 
 
 def _badge(top, low, edge):
@@ -398,7 +396,6 @@ def build(g=None):
     _g = g
     _providers.clear()
     common()
-    global SCALE
     for name in AREA_MODULES:
         try:
             module = importlib.import_module(name)
@@ -406,14 +403,7 @@ def build(g=None):
             if missing.name != name:
                 raise
             continue
-        # A module that still paints in fixed 2x pixels gets this file's helpers at 2x; its windows and glyphs are
-        # registered as they are (the font shows them at the same size).
-        normal = SCALE
-        SCALE = 2 if name in LEGACY_2X else normal
-        try:
-            module.build(sys.modules[__name__])
-        finally:
-            SCALE = normal
+        module.build(sys.modules[__name__])
     providers = [p for area in AREAS for p in _providers.get(area, [])]
     advances = {}
     for bit in range(9):

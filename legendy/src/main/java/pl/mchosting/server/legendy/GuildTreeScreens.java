@@ -1,11 +1,13 @@
 package pl.mchosting.server.legendy;
 
+import static pl.mchosting.server.legendy.Chronicle.points;
 import static pl.mchosting.server.legendy.GuildCanvas.Align.CENTER;
 import static pl.mchosting.server.legendy.GuildCanvas.Align.LEFT;
 import static pl.mchosting.server.legendy.GuildCanvas.Align.RIGHT;
-import static pl.mchosting.server.legendy.GuildCanvas.Size.L;
-import static pl.mchosting.server.legendy.GuildCanvas.Size.M;
-import static pl.mchosting.server.legendy.GuildCanvas.Size.S;
+import static pl.mchosting.server.legendy.GuildCanvas.lower;
+import static pl.mchosting.server.legendy.GuildCanvas.only;
+import static pl.mchosting.server.legendy.GuildCanvas.title;
+import static pl.mchosting.server.legendy.GuildCanvas.upper;
 import static pl.mchosting.server.legendy.GuildMenu.GOLD;
 import static pl.mchosting.server.legendy.GuildMenu.LOCKED;
 import static pl.mchosting.server.legendy.GuildMenu.MUTED;
@@ -13,142 +15,37 @@ import static pl.mchosting.server.legendy.GuildMenu.SUCCESS;
 import static pl.mchosting.server.legendy.GuildMenu.TEXT;
 import static pl.mchosting.server.legendy.GuildMenu.WARNING;
 import static pl.mchosting.server.legendy.GuildMenu.number;
+import static pl.mchosting.server.legendy.Letters.Sign.POINT;
+import static pl.mchosting.server.legendy.Letters.Size.L;
+import static pl.mchosting.server.legendy.Letters.Size.M;
+import static pl.mchosting.server.legendy.Letters.Size.S;
 
+import java.util.Objects;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
 import org.bukkit.Particle;
-import org.bukkit.inventory.ItemStack;
+import pl.mchosting.server.legendy.GuildArt.Sheet;
 
-/** The upgrade tree and the details of one upgrade (with the purchase and the shared goal). */
+/** The upgrades of the guild: the tree, and one of them with what it gives, the purchase and the common goal. */
 final class GuildTreeScreens {
     private GuildTreeScreens() {}
 
-    static String stateIcon(int index, GuildTree.State state) {
-        String name = switch (state) {
-            case OWNED -> "owned";
-            case MAXED -> "maxed";
-            case AVAILABLE -> "available";
-            case SHORT -> "short";
-            case LOCKED -> "locked";
-        };
-        return "node_" + index + "_" + name;
-    }
-
     static String stateColor(GuildTree.State state) {
         return switch (state) {
-            case OWNED -> SUCCESS;
-            case MAXED, AVAILABLE -> GOLD;
+            case OWNED, MAXED -> SUCCESS;
+            case AVAILABLE -> GOLD;
             case SHORT -> WARNING;
             case LOCKED -> LOCKED;
         };
     }
 
-    static String stateText(GuildTree.State state, long missing) {
+    private static String stateText(GuildTree.State state, long missing) {
         return switch (state) {
-            case OWNED -> "✓ Kupione";
-            case MAXED -> "★ Gałąź ukończona";
-            case AVAILABLE -> "Dostępne do kupienia";
-            case SHORT -> "Brakuje " + number(missing) + " PG";
+            case OWNED, MAXED -> "Kupione";
+            case AVAILABLE -> "Można kupić";
+            case SHORT -> "Skarbiec ma o " + number(missing) + " za mało";
             case LOCKED -> "Zablokowane";
         };
-    }
-
-    static void tree(GuildMenu ui) {
-        String g = ui.group();
-        if (!ui.store.exists(g)) {
-            ui.open();
-            return;
-        }
-        int mask = ui.store.mask(g);
-        long bank = ui.store.bank(g);
-        int goal = ui.store.goal(g);
-        boolean leader = ui.store.owner(g, ui.me);
-
-        GuildCanvas canvas = new GuildCanvas();
-        for (int b = 0; b < GuildTree.BRANCHES; b++)
-            canvas.text(S, 7 + 54 * b + 51, 5, GuildTree.rank(mask, b) + "/7", GuildArt.BRANCH_COLORS[b], RIGHT, 16);
-        for (int b = 0; b < GuildTree.BRANCHES; b++)
-            for (int[] e : GuildTree.EDGES) {
-                boolean parent = GuildTree.owned(mask, GuildTree.index(b, e[0]));
-                if (!parent) continue;
-                boolean child = GuildTree.owned(mask, GuildTree.index(b, e[1]));
-                int[] glyph = GuildArt.edge(b, e[0], e[1]);
-                canvas.glyph(glyph[0], (char) glyph[1], GuildArt.EDGE_ADVANCE, child ? SUCCESS : GOLD);
-            }
-        canvas.text(M, 29, 115, number(bank) + " PG", GOLD, LEFT, 48);
-        canvas.text(S, 102, 116, goal < 0 ? "brak" : GuildTree.NAMES[goal], goal < 0 ? MUTED : TEXT, LEFT, 48);
-        GuildScreen screen = new GuildScreen(GuildArt.title(
-                ui.player, GuildArt.TREE, canvas, LegendStyle.text(LegendStyle.GOLD + "Drzewko rozwoju gildii")));
-
-        for (int i = 0; i < GuildTree.SIZE; i++) {
-            GuildTree.State state = GuildTree.state(mask, i, bank);
-            long missing = Math.max(0, GuildTree.cost(i) - bank);
-            int index = i;
-            var item = ui.item(fallback(state))
-                    .name("<" + stateColor(state) + ">" + GuildTree.NAMES[i])
-                    .line(GuildTree.BRANCH_NAMES[GuildTree.branch(i)] + " • " + GuildTree.TITLES[GuildTree.node(i)])
-                    .line("<" + stateColor(state) + ">" + stateText(state, missing));
-            if (state != GuildTree.State.OWNED && state != GuildTree.State.MAXED)
-                item.line("Koszt: " + LegendStyle.GOLD + number(GuildTree.cost(i)) + " PG");
-            if (state == GuildTree.State.LOCKED) item.line("Brakuje: " + LegendStyle.TEXT + GuildTree.missing(mask, i));
-            if (GuildTree.node(i) == GuildTree.CROWN)
-                item.line(LegendStyle.GOLD + GuildTree.CROWN_NAMES[GuildTree.branch(i)] + ": "
-                        + GuildTree.CROWN_EFFECTS[GuildTree.branch(i)]);
-            if (goal == i) item.line(LegendStyle.TURQUOISE + "⚑ Wspólny cel gildii");
-            item.action("Kliknij", state == GuildTree.State.AVAILABLE && leader ? "szczegóły i zakup" : "szczegóły");
-            screen.button(GuildArt.slot(i), ui.icon(item.glow(goal == i), stateIcon(i, state)), () -> {
-                ui.click();
-                node(ui, index, false);
-            });
-        }
-        for (int b = 0; b < GuildTree.BRANCHES; b++) {
-            int rank = GuildTree.rank(mask, b);
-            var info = ui.hidden(ui.item(Material.PAPER)
-                    .name("<" + GuildArt.BRANCH_COLORS[b] + ">" + GuildTree.BRANCH_NAMES[b] + " • " + rank + "/7")
-                    .line("Premia teraz: " + LegendStyle.TEXT + GuildTree.bonus(b, rank))
-                    .line("Za każdy węzeł: " + GuildTree.bonus(b, 1))
-                    .line("Korona: " + GuildTree.CROWN_NAMES[b] + " – " + GuildTree.CROWN_EFFECTS[b])
-                    .line("Czytaj od dołu: Iskra → szlaki → Splot → filary → Korona."));
-            for (int slot : new int[] {
-                10 + 3 * b, 28 + 3 * b, 0 + 3 * b, 2 + 3 * b, 18 + 3 * b, 20 + 3 * b, 36 + 3 * b, 38 + 3 * b
-            }) screen.set(slot, info.clone());
-        }
-        var bankItem = ui.hidden(ui.item(Material.GOLD_INGOT)
-                .name(LegendStyle.GOLD + "Skarbiec: " + number(bank) + " PG")
-                .line("Ulepszenia kupuje lider ze skarbca.")
-                .action("Kliknij", "otwórz skarbiec"));
-        screen.buttons(new int[] {46, 47, 48}, bankItem, () -> {
-            ui.click();
-            GuildMoneyScreens.treasury(ui, null);
-        });
-        var goalItem = ui.hidden(ui.item(Material.RED_BANNER)
-                .name(LegendStyle.TEXT + "Wspólny cel")
-                .line(goal < 0 ? "Lider lub zastępca wybiera węzeł" : GuildTree.label(goal))
-                .line(goal < 0 ? "i klika „Ustaw jako wspólny cel”." : "Koszt: " + number(GuildTree.cost(goal)) + " PG")
-                .action("Kliknij", goal < 0 ? "nic" : "pokaż cel"));
-        screen.buttons(new int[] {50, 51, 52}, goalItem, () -> {
-            if (goal >= 0) {
-                ui.click();
-                node(ui, goal, false);
-            }
-        });
-        screen.set(
-                49,
-                ui.icon(
-                        ui.item(Material.BOOK)
-                                .name(LegendStyle.TURQUOISE + "Jak czytać drzewko?")
-                                .line("Każda kolumna to gałąź, czytaj od dołu.")
-                                .line(LegendStyle.SUCCESS + "Zielona ramka ✓" + LegendStyle.MUTED + " – kupione")
-                                .line(LegendStyle.GOLD + "Złota, pulsująca" + LegendStyle.MUTED + " – można kupić")
-                                .line(LegendStyle.WARNING + "Pomarańczowa" + LegendStyle.MUTED
-                                        + " – za mało PG w skarbcu")
-                                .line(LegendStyle.LOCKED + "Szara z kłódką" + LegendStyle.MUTED
-                                        + " – najpierw poprzedni węzeł")
-                                .line(LegendStyle.GOLD + "Złota z gwiazdkami" + LegendStyle.MUTED
-                                        + " – Korona, gałąź pełna")
-                                .line("Premie działają od następnej wyprawy."),
-                        "help"));
-        ui.nav(screen, "panel gildii", ui::home);
-        ui.show(screen);
     }
 
     private static Material fallback(GuildTree.State state) {
@@ -161,159 +58,316 @@ final class GuildTreeScreens {
         };
     }
 
-    /** Details of one upgrade; {@code confirming}: the second step of a purchase. */
+    private static TextColor color(String hex) {
+        return Objects.requireNonNull(TextColor.fromHexString(hex));
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // The tree
+
+    static void tree(GuildMenu ui) {
+        String g = ui.group();
+        if (!ui.store.exists(g)) {
+            ui.open();
+            return;
+        }
+        int mask = ui.store.mask(g), goal = ui.store.goal(g);
+        long bank = ui.store.bank(g);
+
+        GuildCanvas canvas = new GuildCanvas();
+        for (int b = 0; b < GuildTree.BRANCHES; b++) {
+            String gain = GuildTree.gain(b, GuildTree.rank(mask, b));
+            canvas.text(S, 7 + 54 * b + 50, title(S), gain, GuildArt.BRANCH_COLORS[b], RIGHT, 18);
+            for (int[] edge : GuildTree.EDGES)
+                if (GuildTree.owned(mask, GuildTree.index(b, edge[0]))) {
+                    boolean both = GuildTree.owned(mask, GuildTree.index(b, edge[1]));
+                    GuildArt.edge(canvas, b, edge[0], edge[1], color(both ? GuildArt.BRANCH_COLORS[b] : GOLD));
+                }
+        }
+        for (int i = 0; i < GuildTree.SIZE; i++) GuildArt.node(canvas, i, GuildTree.state(mask, i, bank));
+        if (goal >= 0) GuildArt.goalFlag(canvas, goal);
+        for (int b = 0; b < GuildTree.BRANCHES; b++)
+            for (int row = 0; row < 5; row++) price(canvas, mask, bank, b, row);
+        canvas.text(S, 43, only(S, 5), GuildMenu.coins(S, bank, 34), "#FFE9B0", LEFT, 34);
+        canvas.text(S, 97, only(S, 5), goalText(goal, bank), goal < 0 ? MUTED : "#E3C8FF", LEFT, 34);
+
+        GuildScreen screen = new GuildScreen(GuildArt.title(
+                ui.player, GuildArt.TREE, canvas, LegendStyle.text(LegendStyle.GOLD + "Drzewko ulepszeń gildii")));
+        for (int b = 0; b < GuildTree.BRANCHES; b++) branch(ui, screen, b, GuildTree.rank(mask, b));
+        for (int i = 0; i < GuildTree.SIZE; i++) upgrade(ui, screen, i, mask, bank, goal == i);
+        ui.button(
+                screen,
+                46,
+                48,
+                ui.item(Material.CHEST)
+                        .name(LegendStyle.GOLD + "Skarbiec")
+                        .line("W skarbcu: " + LegendStyle.GOLD + points(bank))
+                        .line("Płaci za ulepszenia. Kupuje je lider.")
+                        .action("Kliknij", "wpłać punkty"),
+                () -> GuildMoneyScreens.treasury(ui));
+        if (goal >= 0)
+            ui.button(
+                    screen,
+                    49,
+                    51,
+                    ui.item(Material.RED_BANNER)
+                            .name(LegendStyle.TEXT + "Wspólny cel")
+                            .line(GuildTree.NAMES[goal] + " (" + GuildTree.BRANCH_NAMES[GuildTree.branch(goal)] + ")")
+                            .line("Zebrane: " + LegendStyle.TEXT + number(Math.min(bank, GuildTree.cost(goal)))
+                                    + LegendStyle.MUTED + " z " + number(GuildTree.cost(goal)))
+                            .action("Kliknij", "pokaż ulepszenie"),
+                    () -> node(ui, goal, false));
+        else
+            ui.words(
+                    screen,
+                    49,
+                    51,
+                    ui.item(Material.WHITE_BANNER)
+                            .name(LegendStyle.TEXT + "Wspólny cel")
+                            .line("Gildia nie ma jeszcze celu.")
+                            .line("Lider albo zastępca klika ulepszenie,")
+                            .line("a potem „Ustaw cel”."));
+        ui.help(
+                screen,
+                "Jak czytać drzewko?",
+                "Zaczynasz od dołu i kupujesz coraz wyżej.",
+                LegendStyle.SUCCESS + "Jasne z haczykiem" + LegendStyle.MUTED + ": kupione",
+                LegendStyle.GOLD + "W złotej ramce" + LegendStyle.MUTED + ": można kupić",
+                LegendStyle.TEXT + "Szara ramka" + LegendStyle.MUTED + ": w skarbcu jest za mało",
+                LegendStyle.TEXT + "Przygaszone" + LegendStyle.MUTED + ": najpierw kup to pod spodem",
+                "Bonusy działają od następnej wyprawy.");
+        ui.nav(screen, "gildia", ui::home);
+        ui.show(screen);
+    }
+
+    /** "Cel: 43%" for the button of the common goal. */
+    private static String goalText(int goal, long bank) {
+        if (goal < 0) return "Brak celu";
+        long cost = GuildTree.cost(goal);
+        return bank >= cost ? "Zebrane" : "Cel: " + (int) (bank * 100 / cost) + "%";
+    }
+
+    /** What an upgrade of this row costs, in the free cell beside it; nothing once all of the row is bought. */
+    private static void price(GuildCanvas canvas, int mask, long bank, int branch, int row) {
+        long cost = 0;
+        boolean left = false, buyable = false;
+        for (int node = 0; node < GuildTree.NODES; node++) {
+            int index = GuildTree.index(branch, node);
+            if (GuildArt.row(index) != row) continue;
+            cost = GuildTree.cost(index);
+            left |= !GuildTree.owned(mask, index);
+            buyable |= GuildTree.state(mask, index, bank) == GuildTree.State.AVAILABLE;
+        }
+        if (!left) return;
+        int x = 16 + 18 * (3 * branch + (row % 2 == 0 ? 2 : 1));
+        String color = buyable ? GOLD : "#8FA0C8";
+        canvas.text(S, x, upper(S, row), number(cost / 1000), color, CENTER, 17);
+        canvas.text(S, x, lower(row), "tys.", color, CENTER, 17);
+    }
+
+    /** What a branch is good for, over the free cells between its upgrades. */
+    private static void branch(GuildMenu ui, GuildScreen screen, int branch, int rank) {
+        var item = ui.item(Material.PAPER)
+                .name("<" + GuildArt.BRANCH_COLORS[branch] + ">" + GuildTree.BRANCH_NAMES[branch])
+                .line("Kupione: " + LegendStyle.TEXT + rank + " z " + GuildTree.NODES)
+                .line("Bonus teraz: " + LegendStyle.TEXT + GuildTree.bonus(branch, rank))
+                .line("Każde ulepszenie daje " + GuildTree.bonus(branch, 1) + ".")
+                .line("Ostatnie dodaje: " + GuildTree.CROWN_EFFECTS[branch] + ".");
+        ui.words(screen, 3 * branch, 3 * branch + 38, item);
+    }
+
+    private static void upgrade(GuildMenu ui, GuildScreen screen, int index, int mask, long bank, boolean goal) {
+        GuildTree.State state = GuildTree.state(mask, index, bank);
+        int branch = GuildTree.branch(index);
+        long missing = Math.max(0, GuildTree.cost(index) - bank);
+        var item = ui.item(fallback(state))
+                .name("<" + GuildArt.BRANCH_COLORS[branch] + ">" + GuildTree.NAMES[index])
+                .line("Cała gildia: " + LegendStyle.TEXT + GuildTree.bonus(branch, 1));
+        if (GuildTree.node(index) == GuildTree.CROWN)
+            item.line("I jeszcze: " + LegendStyle.TEXT + GuildTree.CROWN_EFFECTS[branch]);
+        if (!GuildTree.owned(mask, index)) item.line("Cena: " + LegendStyle.GOLD + points(GuildTree.cost(index)));
+        item.line("<" + stateColor(state) + ">" + stateText(state, missing));
+        if (state == GuildTree.State.LOCKED)
+            item.line("Najpierw kup: " + LegendStyle.TEXT + GuildTree.missing(mask, index));
+        if (goal) item.line("<#E3C8FF>To jest wspólny cel gildii");
+        item.action("Kliknij", "zobacz z bliska");
+        boolean ring = state == GuildTree.State.AVAILABLE && ui.player.hasResourcePack();
+        screen.button(
+                GuildArt.slot(index),
+                ring ? item.model(ui.player, "guild", "ring").build() : ui.hidden(item),
+                () -> {
+                    ui.click();
+                    node(ui, index, false);
+                });
+    }
+
+    // ------------------------------------------------------------------------------------------
+    // One upgrade
+
+    /** One upgrade; {@code confirming}: the button waits for the second click of the purchase. */
     static void node(GuildMenu ui, int index, boolean confirming) {
         String g = ui.group();
         if (!ui.store.exists(g)) {
             ui.open();
             return;
         }
-        int mask = ui.store.mask(g);
-        long bank = ui.store.bank(g);
-        int branch = GuildTree.branch(index), node = GuildTree.node(index);
+        int mask = ui.store.mask(g), branch = GuildTree.branch(index), node = GuildTree.node(index);
+        long bank = ui.store.bank(g), cost = GuildTree.cost(index), missing = Math.max(0, cost - bank);
         GuildTree.State state = GuildTree.state(mask, index, bank);
-        long cost = GuildTree.cost(index), missing = Math.max(0, cost - bank);
         int rank = GuildTree.rank(mask, branch);
-        boolean leader = ui.store.owner(g, ui.me);
-        boolean planner = ui.store.canInvite(g, ui.me);
-        boolean owned = GuildTree.owned(mask, index);
-        int goal = ui.store.goal(g);
-        boolean buyable = state == GuildTree.State.AVAILABLE && leader;
+        boolean leader = ui.store.owner(g, ui.me), owned = GuildTree.owned(mask, index);
+        boolean goal = ui.store.goal(g) == index, planner = ui.store.canInvite(g, ui.me);
         String color = GuildArt.BRANCH_COLORS[branch];
 
         GuildCanvas canvas = new GuildCanvas();
-        canvas.text(L, 66, 19, GuildTree.NAMES[index], color, LEFT, 102);
-        canvas.text(
-                S,
-                66,
-                31,
-                GuildTree.BRANCH_NAMES[branch] + " • " + GuildTree.TITLES[node] + " • gałąź " + rank + "/7",
-                MUTED,
-                LEFT,
-                102);
-        canvas.text(S, 66, 40, "Teraz: " + GuildTree.bonus(branch, rank), TEXT, LEFT, 102);
-        canvas.text(
-                S,
-                66,
-                49,
-                owned ? "Ten węzeł jest już kupiony ✓" : "Po zakupie: " + GuildTree.bonus(branch, rank + 1),
-                SUCCESS,
-                LEFT,
-                102);
-        if (node == GuildTree.CROWN)
-            canvas.text(
-                    S,
-                    66,
-                    58,
-                    "+ " + GuildTree.CROWN_NAMES[branch] + ": " + GuildTree.CROWN_EFFECTS[branch],
-                    GOLD,
-                    LEFT,
-                    102);
-        else canvas.text(S, 66, 58, "Premia działa od następnej wyprawy", MUTED, LEFT, 102);
-        canvas.text(M, 34, 79, owned ? "—" : number(cost) + " PG", GOLD, CENTER, 50);
-        canvas.text(M, 88, 79, number(bank) + " PG", TEXT, CENTER, 50);
-        canvas.text(
-                M,
-                142,
-                79,
-                owned ? "—" : missing > 0 ? number(missing) + " PG" : "0 ✓",
-                owned || missing == 0 ? SUCCESS : WARNING,
-                CENTER,
-                50);
-        String line1 = switch (state) {
-            case OWNED, MAXED -> "Kupione. Premia działa w każdej wyprawie członków.";
-            case LOCKED -> "Najpierw kup: " + GuildTree.missing(mask, index);
-            case SHORT -> "Skarbcowi brakuje " + number(missing) + " PG.";
-            case AVAILABLE ->
-                confirming ? "Skarbiec po zakupie: " + number(bank - cost) + " PG" : "Wymagania spełnione ✓";
-        };
-        String line2 = owned
-                ? ""
-                : !leader
-                        ? "Kupuje tylko lider gildii."
-                        : node == 0 ? "Pierwszy węzeł gałęzi." : GuildTree.requirement(node);
-        canvas.text(
-                S,
-                12,
-                91,
-                line1,
-                stateColor(state == GuildTree.State.AVAILABLE ? GuildTree.State.OWNED : state),
-                LEFT,
-                152);
-        canvas.text(S, 12, 98, line2, MUTED, LEFT, 152);
-        String button;
-        String buttonColor;
-        if (owned) {
-            button = state == GuildTree.State.MAXED ? "★ Korona zdobyta" : "✓ Kupione";
-            buttonColor = SUCCESS;
-        } else if (buyable) {
-            button = confirming ? "Potwierdź zakup za " + number(cost) + " PG" : "Kup za " + number(cost) + " PG";
-            buttonColor = confirming ? SUCCESS : GOLD;
-        } else if (state == GuildTree.State.LOCKED) {
-            button = "Zablokowane";
-            buttonColor = LOCKED;
-        } else if (state == GuildTree.State.SHORT) {
-            button = "Brakuje " + number(missing) + " PG";
-            buttonColor = WARNING;
+        canvas.draw(Sheet.BRANCH, branch);
+        GuildMenu.heading(canvas, GuildMenu.TITLE_X, GuildTree.NAMES[index], TEXT, 98);
+        GuildMenu.aside(canvas, GuildTree.BRANCH_NAMES[branch] + " " + rank + " z " + GuildTree.NODES, color);
+        canvas.draw(Sheet.UPGRADE, index);
+        canvas.text(L, 34, BIG, GuildTree.gain(branch, rank), owned ? SUCCESS : TEXT, CENTER, 50);
+        canvas.draw(Sheet.BONUS, branch);
+        if (owned) canvas.draw(Sheet.BOUGHT, 0);
+        else
+            canvas.text(L, 142, BIG, GuildTree.gain(branch, rank + 1), SUCCESS, CENTER, 50)
+                    .draw(Sheet.BONUS, branch, 0, 108);
+
+        boolean crown = node == GuildTree.CROWN;
+        String first, second, firstColor = stateColor(state);
+        if (state == GuildTree.State.LOCKED) {
+            first = "Najpierw kup: " + GuildTree.missing(mask, index);
+            firstColor = WARNING;
+            second = "Drzewko kupuje się od dołu do góry.";
+        } else if (crown) {
+            first = "I jeszcze: " + GuildTree.CROWN_EFFECTS[branch];
+            firstColor = GOLD;
+            second = owned ? "Cała gałąź jest wasza!" : "Ostatnie ulepszenie tej gałęzi.";
         } else {
-            button = "Kupuje lider";
-            buttonColor = MUTED;
+            first = owned ? "Bonus działa dla całej gildii." : "Bonus dostanie cała gildia, na zawsze.";
+            firstColor = owned ? SUCCESS : TEXT;
+            second = owned ? "Kupujcie dalej w górę drzewka." : "Działa od następnej wyprawy.";
         }
-        canvas.text(M, 88, 112, button, buttonColor, CENTER, 86);
+        canvas.text(S, 88, upper(S, 3), first, firstColor, CENTER, 156);
+        canvas.text(S, 88, lower(3), second, MUTED, CENTER, 156);
+
+        GuildArt.Goal flag =
+                owned || !planner && !goal ? GuildArt.Goal.OFF : goal ? GuildArt.Goal.IS_SET : GuildArt.Goal.SET;
+        canvas.draw(Sheet.GOAL, flag.ordinal());
+        GuildArt.Buy buy;
+        String label, labelColor = TEXT;
+        if (owned) {
+            buy = GuildArt.Buy.OFF;
+            label = Letters.Sign.TICK + " Kupione";
+            labelColor = SUCCESS;
+        } else if (state == GuildTree.State.LOCKED) {
+            buy = GuildArt.Buy.OFF;
+            label = "Zablokowane";
+            labelColor = MUTED;
+        } else if (state == GuildTree.State.SHORT) {
+            buy = GuildArt.Buy.SHORT;
+            label = "Brakuje " + number(missing) + " " + POINT;
+            labelColor = "#FFC2A8";
+        } else if (!leader) {
+            buy = GuildArt.Buy.OFF;
+            label = "Kupuje tylko lider";
+            labelColor = MUTED;
+        } else {
+            buy = confirming ? GuildArt.Buy.CONFIRM : GuildArt.Buy.BUY;
+            label = confirming ? "Na pewno? Kliknij" : "Kup za " + number(cost) + " " + POINT;
+        }
+        canvas.draw(Sheet.BUY, buy.ordinal()).text(M, 115, only(M, 4), label, labelColor, CENTER, 102);
+        canvas.text(S, 149, only(S, 5), number(bank) + " " + POINT, "#FFE9B0", RIGHT, 66);
 
         GuildScreen screen = new GuildScreen(GuildArt.title(
                 ui.player,
                 GuildArt.NODE,
                 canvas,
                 GuildMenu.plain("<#F6C453>Ulepszenie • <v0>", GuildTree.NAMES[index])));
-        var summary = ui.item(fallback(state))
-                .name("<" + color + ">" + GuildTree.NAMES[index])
-                .line(GuildTree.BRANCH_NAMES[branch] + " • " + GuildTree.TITLES[node])
-                .line("<" + stateColor(state) + ">" + stateText(state, missing))
-                .line("Teraz: " + LegendStyle.TEXT + GuildTree.bonus(branch, rank))
-                .line(owned ? "" : "Po zakupie: " + LegendStyle.SUCCESS + GuildTree.bonus(branch, rank + 1))
-                .line(owned ? "" : "Koszt: " + LegendStyle.GOLD + number(cost) + " PG");
-        screen.set(10, ui.icon(summary, stateIcon(index, state)));
-        ItemStack info = ui.hidden(summary);
-        for (int slot : GuildScreen.rect(0, 26)) if (slot != 10) screen.set(slot, info.clone());
-
-        var action = ui.item(buyable ? Material.LIME_CONCRETE : Material.GRAY_CONCRETE)
-                .name("<" + buttonColor + ">" + button);
-        if (buyable && !confirming) action.line("Ulepszenie jest stałe.").action("Kliknij", "przejdź do potwierdzenia");
-        else if (buyable) action.line("Zapłaci skarbiec gildii.").action("Kliknij", "kup teraz");
-        else if (!owned && !leader) action.line("Tylko lider może kupować ulepszenia.");
-        Runnable run;
-        if (buyable && !confirming)
-            run = () -> {
-                ui.click();
-                node(ui, index, true);
-            };
-        else if (buyable) run = screen.once(() -> purchase(ui, index));
-        else run = () -> {};
+        ui.words(
+                screen,
+                0,
+                35,
+                ui.item(fallback(state))
+                        .name("<" + color + ">" + GuildTree.NAMES[index])
+                        .line("Teraz: " + LegendStyle.TEXT + GuildTree.bonus(branch, rank))
+                        .line(
+                                owned
+                                        ? LegendStyle.SUCCESS + "Kupione, działa dla całej gildii."
+                                        : "Po zakupie: " + LegendStyle.SUCCESS + GuildTree.bonus(branch, rank + 1)));
+        goalButton(ui, screen, index, flag, owned);
+        buyButton(ui, screen, index, buy, label, cost, leader);
+        ui.button(
+                screen,
+                46,
+                52,
+                ui.item(Material.CHEST)
+                        .name(LegendStyle.GOLD + "Skarbiec")
+                        .line("W skarbcu: " + LegendStyle.GOLD + points(bank))
+                        .action("Kliknij", "wpłać punkty"),
+                () -> GuildMoneyScreens.treasury(ui));
         ui.nav(screen, "drzewko", () -> tree(ui));
-        screen.buttons(GuildScreen.rect(47, 51), ui.hidden(action), run);
-
-        if (planner && !owned) {
-            boolean isGoal = goal == index;
-            var flag = ui.item(Material.RED_BANNER)
-                    .name(LegendStyle.TURQUOISE + (isGoal ? "Wspólny cel ✓" : "Ustaw jako wspólny cel"))
-                    .line(isGoal ? "Ten węzeł jest celem gildii." : "Skarbiec pokaże, ile brakuje.")
-                    .line("Zmiana trafi do kroniki.")
-                    .action("Kliknij", isGoal ? "usuń cel" : "ustaw cel");
-            screen.button(46, ui.icon(flag.glow(isGoal), isGoal ? "flag_done" : "flag"), screen.once(() -> {
-                if (ui.store.setGoal(ui.me, isGoal ? -1 : index)) ui.sound("minecraft:item.book.page_turn", 0.8f, 1f);
-                else ui.deny("Cel ustawia lider lub zastępca.");
-                node(ui, index, false);
-            }));
-        } else
-            screen.set(
-                    46,
-                    ui.icon(
-                            ui.item(Material.GRAY_DYE)
-                                    .name(LegendStyle.LOCKED + "Wspólny cel")
-                                    .line(owned ? "Ten węzeł jest już kupiony." : "Cel ustawia lider lub zastępca."),
-                            "lock"));
         ui.show(screen);
+    }
+
+    /** The upper edge of the large numbers on the two cards. */
+    private static final int BIG = 36;
+
+    private static void goalButton(GuildMenu ui, GuildScreen screen, int index, GuildArt.Goal flag, boolean owned) {
+        if (flag == GuildArt.Goal.OFF || !ui.store.canInvite(ui.group(), ui.me)) {
+            ui.words(
+                    screen,
+                    36,
+                    38,
+                    ui.item(Material.WHITE_BANNER)
+                            .name(LegendStyle.MUTED + "Wspólny cel")
+                            .line(owned ? "To ulepszenie jest już kupione." : "Cel ustawia lider albo zastępca."));
+            return;
+        }
+        boolean set = flag == GuildArt.Goal.IS_SET;
+        screen.buttons(
+                GuildScreen.rect(36, 38),
+                ui.hidden(ui.item(Material.RED_BANNER)
+                        .name(LegendStyle.TEXT + (set ? "To jest wspólny cel" : "Ustaw wspólny cel"))
+                        .line("Skarbiec pokaże wszystkim, ile brakuje.")
+                        .action("Kliknij", set ? "usuń cel" : "ustaw cel")),
+                screen.once(() -> {
+                    if (ui.store.setGoal(ui.me, set ? -1 : index)) ui.sound("minecraft:item.book.page_turn", 0.8f, 1f);
+                    else ui.deny("Cel ustawia lider albo zastępca.");
+                    node(ui, index, false);
+                }));
+    }
+
+    private static void buyButton(
+            GuildMenu ui, GuildScreen screen, int index, GuildArt.Buy buy, String label, long cost, boolean leader) {
+        String plain = switch (buy) {
+            case BUY -> "Kup za " + points(cost);
+            case CONFIRM -> "Na pewno kupić?";
+            case SHORT -> "Za mało w skarbcu";
+            case OFF -> label.replace(Letters.Sign.TICK.toString(), "").trim();
+        };
+        var item = ui.item(
+                        buy == GuildArt.Buy.BUY || buy == GuildArt.Buy.CONFIRM
+                                ? Material.LIME_CONCRETE
+                                : Material.GRAY_CONCRETE)
+                .name((buy == GuildArt.Buy.BUY || buy == GuildArt.Buy.CONFIRM ? LegendStyle.SUCCESS : LegendStyle.MUTED)
+                        + plain);
+        switch (buy) {
+            case BUY -> {
+                item.line("Płaci skarbiec. Zakupu nie da się cofnąć.");
+                item.action("Kliknij", "dalej");
+                ui.button(screen, 39, 44, item, () -> node(ui, index, true));
+            }
+            case CONFIRM -> {
+                item.line("Skarbiec zapłaci " + LegendStyle.GOLD + points(cost) + LegendStyle.MUTED + ".");
+                item.action("Kliknij", "kup teraz");
+                screen.buttons(GuildScreen.rect(39, 44), ui.hidden(item), screen.sure(() -> purchase(ui, index)));
+            }
+            case SHORT -> {
+                item.line(leader ? "Wpłaćcie razem resztę." : "Wpłaćcie razem resztę, a lider kupi.");
+                item.action("Kliknij", "otwórz skarbiec");
+                ui.button(screen, 39, 44, item, () -> GuildMoneyScreens.treasury(ui));
+            }
+            case OFF -> ui.words(screen, 39, 44, item);
+        }
     }
 
     /** The purchase, checked again now: leader, requirements and balance. */
@@ -322,7 +376,7 @@ final class GuildTreeScreens {
         if (!ui.store.owner(g, ui.me)) {
             ui.deny("Kupować może tylko lider.");
         } else if (!ui.store.buy(ui.me, index)) {
-            ui.deny("Nie udało się: skarbiec lub drzewko zmieniły się w międzyczasie.");
+            ui.deny("Nie udało się: skarbiec albo drzewko zmieniły się w międzyczasie.");
         } else {
             ui.sound("minecraft:block.anvil.use", 0.5f, 1.3f);
             ui.sound("minecraft:ui.toast.challenge_complete", 0.6f, 1.2f);
