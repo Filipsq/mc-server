@@ -8,7 +8,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -25,48 +24,40 @@ final class Chronicle {
     static final DateTimeFormatter OLD_TIME = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
     enum Type {
-        FOUNDED("Założenie", "founded"),
-        DEPOSIT("Wpłata", "deposit"),
-        JOIN("Dołączenie", "join"),
-        LEAVE("Odejście", "leave"),
-        KICK("Usunięcie", "kick"),
-        LEADER("Nowy lider", "leader"),
-        OFFICER("Zastępca", "officer"),
-        DEMOTE("Odebranie rangi", "demote"),
-        UPGRADE("Ulepszenie", "upgrade"),
-        BOSS("Boss pokonany", "boss"),
-        GOAL_SET("Nowy cel", "goal"),
-        GOAL_FUNDED("Cel zebrany", "goal_done"),
-        OTHER("Wpis", "other");
+        FOUNDED("Założenie gildii"),
+        DEPOSIT("Wpłata"),
+        JOIN("Nowa osoba w gildii"),
+        LEAVE("Odejście"),
+        KICK("Usunięcie z gildii"),
+        LEADER("Nowy lider"),
+        OFFICER("Nowy zastępca"),
+        DEMOTE("Odebranie rangi"),
+        UPGRADE("Nowe ulepszenie"),
+        BOSS("Wygrana walka"),
+        GOAL_SET("Nowy cel"),
+        GOAL_FUNDED("Cel zebrany"),
+        OTHER("Wpis");
 
         final String label;
-        /** Icon name, {@code legendy/ui/guild/event_<icon>}. */
-        final String icon;
 
-        Type(String label, String icon) {
+        Type(String label) {
             this.label = label;
-            this.icon = icon;
         }
     }
 
-    /** Filters of the chronicle screen. */
+    /** What the chronicle can be narrowed down to (the tabs of its window). */
     enum Filter {
-        ALL("Wszystko"),
-        MONEY("Wpłaty"),
-        PEOPLE("Skład"),
-        UPGRADES("Rozwój"),
-        BOSSES("Bossowie");
-
-        final String label;
-
-        Filter(String label) {
-            this.label = label;
-        }
+        ALL,
+        /** The treasury: what came in and what it was spent on. */
+        MONEY,
+        PEOPLE,
+        BOSSES;
 
         boolean accepts(Type type) {
             return switch (this) {
                 case ALL -> true;
-                case MONEY -> type == Type.DEPOSIT || type == Type.GOAL_FUNDED;
+                case MONEY ->
+                    type == Type.DEPOSIT || type == Type.UPGRADE || type == Type.GOAL_SET || type == Type.GOAL_FUNDED;
                 case PEOPLE ->
                     type == Type.FOUNDED
                             || type == Type.JOIN
@@ -75,43 +66,58 @@ final class Chronicle {
                             || type == Type.LEADER
                             || type == Type.OFFICER
                             || type == Type.DEMOTE;
-                case UPGRADES -> type == Type.UPGRADE || type == Type.GOAL_SET || type == Type.GOAL_FUNDED;
                 case BOSSES -> type == Type.BOSS;
             };
-        }
-
-        Filter next() {
-            return values()[(ordinal() + 1) % values().length];
         }
     }
 
     /**
      * One entry. {@code time} is local Polish time (null when the old text had no readable date),
      * {@code player} the nick written with it ("" if none), {@code id} the player's UUID when known,
-     * {@code amount} PG for deposits and purchases (0 otherwise), {@code detail} a short extra text
+     * {@code amount} points for deposits and purchases (0 otherwise), {@code detail} a short extra text
      * (target nick, upgrade, boss), {@code raw} the original text of an old entry.
      */
     record Entry(
             long seq, LocalDateTime time, Type type, UUID id, String player, long amount, String detail, String raw) {
 
-        /** Short Polish sentence for the list. */
-        String sentence() {
-            String who = player.isEmpty() ? "Ktoś" : player;
+        /** Whose deed it is: the first line of the entry. */
+        String who() {
+            if (type == Type.GOAL_FUNDED) return "Skarbiec";
+            return player.isEmpty() ? type == Type.OTHER ? "Wpis" : "Ktoś" : player;
+        }
+
+        /** What was done: the second line, a sentence together with {@link #who}. */
+        String what() {
             return switch (type) {
-                case FOUNDED -> who + " zakłada gildię";
-                case DEPOSIT -> who + " wpłaca " + Chronicle.number(amount) + " PG";
-                case JOIN -> who + " dołącza";
-                case LEAVE -> who + " odchodzi";
-                case KICK -> who + " usuwa: " + detail;
-                case LEADER -> who + " przekazuje władzę: " + detail;
-                case OFFICER -> who + " mianuje zastępcę: " + detail;
-                case DEMOTE -> who + " odbiera rangę: " + detail;
-                case UPGRADE -> who + " kupuje " + detail;
-                case BOSS -> detail.isEmpty() ? who + " pokonuje bossa" : who + " pokonuje: " + detail;
-                case GOAL_SET -> who + " wyznacza cel: " + detail;
-                case GOAL_FUNDED -> "Zebrano środki na cel: " + detail;
+                case FOUNDED -> "zakłada gildię";
+                case DEPOSIT -> "wpłaca " + points(amount);
+                case JOIN -> "dołącza do gildii";
+                case LEAVE -> "odchodzi z gildii";
+                case KICK -> "usuwa z gildii: " + detail;
+                case LEADER -> "oddaje władzę: " + detail;
+                case OFFICER -> "daje rangę zastępcy: " + detail;
+                case DEMOTE -> "odbiera rangę: " + detail;
+                case UPGRADE -> "kupuje: " + upgrade();
+                case BOSS -> detail.isEmpty() ? "pokonuje bossa" : "wygrywa: " + detail;
+                case GOAL_SET -> "ustawia cel: " + upgrade();
+                case GOAL_FUNDED -> "ma już dość na: " + upgrade();
                 case OTHER -> raw;
             };
+        }
+
+        /** {@link #what} for one line of the window: a nightmare names its dungeon without the room. */
+        String line() {
+            return type == Type.BOSS ? what().replaceFirst("(Koszmar, loch \\d+) • [^•]+ • ", "$1 • ") : what();
+        }
+
+        /** "Splot ostrzy" for "Furia • Splot ostrzy". */
+        private String upgrade() {
+            int dot = detail.indexOf(" • ");
+            return dot < 0 ? detail : detail.substring(dot + 3);
+        }
+
+        String sentence() {
+            return type == Type.OTHER ? raw : who() + " " + what();
         }
     }
 
@@ -205,17 +211,33 @@ final class Chronicle {
         return entries.stream().filter(e -> filter.accepts(e.type())).toList();
     }
 
-    /** "Dziś", "Wczoraj" or "12.12.2026" ("" without a date). */
-    static String day(LocalDateTime time, LocalDate today) {
-        if (time == null) return "";
-        LocalDate date = time.toLocalDate();
-        if (date.equals(today)) return "Dziś";
-        if (date.equals(today.minusDays(1))) return "Wczoraj";
+    /** "dziś", "wczoraj" or "01.12.2026". */
+    static String day(LocalDate date, LocalDate today) {
+        if (date.equals(today)) return "dziś";
+        if (date.equals(today.minusDays(1))) return "wczoraj";
         return date.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"));
     }
 
-    static String clock(LocalDateTime time) {
-        return time == null ? "--:--" : time.format(DateTimeFormatter.ofPattern("HH:mm"));
+    /** "dziś 18:05", "wczoraj 21:35", "01.12 9:12" or "24.12.2025"; "bez daty" for an old entry without one. */
+    static String when(LocalDateTime time, LocalDate today) {
+        if (time == null) return "bez daty";
+        LocalDate date = time.toLocalDate();
+        String clock = time.format(DateTimeFormatter.ofPattern("H:mm"));
+        if (!date.isBefore(today.minusDays(1)) && !date.isAfter(today)) return day(date, today) + " " + clock;
+        if (date.getYear() != today.getYear()) return day(date, today);
+        return date.format(DateTimeFormatter.ofPattern("dd.MM")) + " " + clock;
+    }
+
+    /** "1 punkt gildii", "3 punkty gildii", "25 punktów gildii". */
+    static String points(long value) {
+        return count(value, "punkt gildii", "punkty gildii", "punktów gildii");
+    }
+
+    /** A number and the form of a word that goes with it. */
+    static String count(long value, String one, String few, String many) {
+        long ten = Math.abs(value % 10), hundred = Math.abs(value % 100);
+        String word = value == 1 ? one : ten >= 2 && ten <= 4 && (hundred < 12 || hundred > 14) ? few : many;
+        return number(value) + " " + word;
     }
 
     /** 12450 → "12 450" (narrow no-break space between groups). */
@@ -227,10 +249,5 @@ final class Chronicle {
             out.append(digits.charAt(i));
         }
         return (value < 0 ? "-" : "") + out;
-    }
-
-    /** Lower case helper for searches. */
-    static String lower(String value) {
-        return value.toLowerCase(Locale.ROOT);
     }
 }

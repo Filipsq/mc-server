@@ -1,0 +1,10 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "mchosting:item/legendy/ui/guild/head",
+    "model": {
+      "type": "minecraft:player_head"
+    }
+  },
+  "oversized_in_gui": true
+}

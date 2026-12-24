@@ -17,11 +17,10 @@ final class GuildTree {
     static final String[] TITLES = {"Iskra", "Lewy szlak", "Prawy szlak", "Splot", "Lewy filar", "Prawy filar", "Korona"
     };
     static final String[] BRANCH_NAMES = {"Furia", "Bastion", "Więź"};
-    static final String[] CROWN_NAMES = {"Rozpęd", "Aegis", "Rezonans"};
     static final String[] CROWN_EFFECTS = {
         "krytyk daje 10 energii", "perfekcyjny unik daje 12 osłony", "kombinacja odnawia moc broni"
     };
-    /** Own name of every node (branch-major), shown with the generic title. */
+    /** Own name of every node (branch-major). */
     static final String[] NAMES = {
         "Iskra gniewu", "Ostrze zwiadowcy", "Topór łowcy", "Splot ostrzy", "Płonący miecz", "Młot wojenny",
                 "Korona furii",
@@ -94,31 +93,28 @@ final class GuildTree {
         return Integer.bitCount(mask & ((1 << SIZE) - 1));
     }
 
-    /** PG spent on the bought nodes. */
+    /** Points spent on the bought nodes. */
     static long spent(int mask) {
         long sum = 0;
         for (int i = 0; i < SIZE; i++) if (owned(mask, i)) sum += cost(i);
         return sum;
     }
 
-    /** The branch bonus with {@code rank} bought nodes, e.g. "+9% obrażeń broni". */
-    static String bonus(int branch, int rank) {
+    /** The number of the branch bonus with {@code rank} bought nodes, e.g. "+9%". */
+    static String gain(int branch, int rank) {
         return switch (branch) {
-            case 0 -> "+" + 3 * rank + "% obrażeń broni";
-            case 1 -> "+" + 3 * rank + " osłony na start sali";
-            default -> "+" + 5 * rank + "% mocy aktywnej pomocnika";
+            case 0 -> "+" + 3 * rank + "%";
+            case 1 -> "+" + 3 * rank;
+            default -> "+" + 5 * rank + "%";
         };
     }
 
-    /** What the node needs, in Polish (empty for the Spark). */
-    static String requirement(int node) {
-        return switch (node) {
-            case 0 -> "";
-            case 1, 2 -> "Wymaga: Iskra";
-            case 3 -> "Wymaga: Lewy lub Prawy szlak";
-            case 4, 5 -> "Wymaga: Splot";
-            default -> "Wymaga: Lewy i Prawy filar";
-        };
+    /** What each branch makes better. */
+    private static final String[] BETTER = {"obrażeń broni", "osłony na start sali", "mocy umiejętności kompanów"};
+
+    /** The branch bonus with {@code rank} bought nodes, e.g. "+9% obrażeń broni". */
+    static String bonus(int branch, int rank) {
+        return gain(branch, rank) + " " + BETTER[branch];
     }
 
     /** Names of the parents still missing (for the locked state). */
@@ -128,7 +124,7 @@ final class GuildTree {
         for (int parent : PARENTS[node(index)])
             if (!owned(mask, base + parent)) {
                 if (!out.isEmpty()) out.append(node(index) == CROWN ? " i " : " lub ");
-                out.append(TITLES[parent]);
+                out.append(NAMES[base + parent]);
             }
         return out.toString();
     }

@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -171,14 +172,84 @@ class GuildLogicTest {
         assertEquals(200 + 90, mixed.size());
         assertEquals(100L, mixed.get(200));
         LocalDate today = LocalDate.of(2026, 12, 20);
-        assertEquals("Dziś", Chronicle.day(LocalDateTime.of(2026, 12, 20, 1, 0), today));
-        assertEquals("Wczoraj", Chronicle.day(LocalDateTime.of(2026, 12, 19, 23, 59), today));
-        assertEquals("01.12.2026", Chronicle.day(LocalDateTime.of(2026, 12, 1, 0, 0), today));
-        assertEquals("12\u202F450", Chronicle.number(12450));
-        assertEquals("0", Chronicle.number(0));
+        assertEquals("dziś", Chronicle.day(today, today));
+        assertEquals("wczoraj", Chronicle.day(LocalDate.of(2026, 12, 19), today));
+        assertEquals("01.12.2026", Chronicle.day(LocalDate.of(2026, 12, 1), today));
+        assertEquals("dziś 1:00", Chronicle.when(LocalDateTime.of(2026, 12, 20, 1, 0), today));
+        assertEquals("wczoraj 23:59", Chronicle.when(LocalDateTime.of(2026, 12, 19, 23, 59), today));
+        assertEquals("01.12 9:05", Chronicle.when(LocalDateTime.of(2026, 12, 1, 9, 5), today));
+        assertEquals("24.12.2025", Chronicle.when(LocalDateTime.of(2025, 12, 24, 18, 0), today));
+        assertEquals("bez daty", Chronicle.when(null, today));
+    }
+
+    @Test
+    void everyEntryIsInOneTabBesideAll() {
+        for (var type : Chronicle.Type.values()) {
+            assertTrue(Chronicle.Filter.ALL.accepts(type));
+            long tabs = Arrays.stream(Chronicle.Filter.values())
+                    .filter(tab -> tab.accepts(type))
+                    .count();
+            assertEquals(type == Chronicle.Type.OTHER ? 1 : 2, tabs, type.label);
+        }
         assertTrue(Chronicle.Filter.MONEY.accepts(Chronicle.Type.DEPOSIT));
         assertFalse(Chronicle.Filter.MONEY.accepts(Chronicle.Type.JOIN));
-        assertEquals(Chronicle.Filter.ALL, Chronicle.Filter.BOSSES.next());
+    }
+
+    @Test
+    void numbersAndTheirWords() {
+        assertEquals("12\u202F450", Chronicle.number(12450));
+        assertEquals("0", Chronicle.number(0));
+        assertEquals("1 punkt gildii", Chronicle.points(1));
+        assertEquals("3 punkty gildii", Chronicle.points(3));
+        assertEquals("12 punktów gildii", Chronicle.points(12));
+        assertEquals("22 punkty gildii", Chronicle.points(22));
+        assertEquals("21 punktów gildii", Chronicle.points(21));
+        assertEquals("0 wygranych", GuildMenu.wins(0));
+        assertEquals("63 wygrane", GuildMenu.wins(63));
+        assertEquals("999", GuildMenu.shortNumber(999));
+        assertEquals("317 tys.", GuildMenu.shortNumber(317_900));
+        assertEquals("1,2 mln", GuildMenu.shortNumber(1_290_000));
+        assertEquals("4 mld", GuildMenu.shortNumber(4_500_000_000L));
+    }
+
+    @Test
+    void anEntryIsASentence() {
+        assertEquals(
+                "Nika wpłaca 500 punktów gildii",
+                entry(Chronicle.Type.DEPOSIT, "Nika", 500, "").sentence());
+        var bought = entry(Chronicle.Type.UPGRADE, "Fiq", 60000, "Furia • Splot ostrzy");
+        assertEquals("Fiq", bought.who());
+        assertEquals("kupuje: Splot ostrzy", bought.what());
+        assertEquals(
+                "Skarbiec ma już dość na: Splot ostrzy",
+                entry(Chronicle.Type.GOAL_FUNDED, "Nika", 0, "Furia • Splot ostrzy")
+                        .sentence());
+        assertEquals("Ktoś", entry(Chronicle.Type.JOIN, "", 0, "").who());
+        assertEquals(
+                "Fiq pokonuje bossa", entry(Chronicle.Type.BOSS, "Fiq", 0, "").sentence());
+    }
+
+    @Test
+    void everyWonFightFitsOnItsLine() {
+        for (int level = 0; level < 50; level++)
+            for (String mode : new String[] {"loch ", "Koszmar, loch "}) {
+                var won = entry(Chronicle.Type.BOSS, "Fiq", 0, mode + Atlas.dungeon(level));
+                assertTrue(won.sentence().endsWith(Atlas.dungeon(level)));
+                assertTrue(Letters.width(Letters.Size.S, won.line()) <= GuildChronicleScreen.WORDS, won.line());
+            }
+        assertEquals(
+                "wygrywa: Koszmar, loch 50 • Astralne Ruiny",
+                entry(Chronicle.Type.BOSS, "Fiq", 0, "Koszmar, loch " + Atlas.dungeon(49))
+                        .line());
+        for (int upgrade = 0; upgrade < GuildTree.SIZE; upgrade++) {
+            String line = entry(Chronicle.Type.GOAL_FUNDED, "Fiq", 0, GuildTree.label(upgrade))
+                    .line();
+            assertTrue(Letters.width(Letters.Size.S, line) <= GuildChronicleScreen.WORDS, line);
+        }
+    }
+
+    private static Chronicle.Entry entry(Chronicle.Type type, String player, long amount, String detail) {
+        return new Chronicle.Entry(1, null, type, null, player, amount, detail, detail);
     }
 
     @Test
@@ -195,8 +266,9 @@ class GuildLogicTest {
         assertEquals(GuildTree.State.MAXED, GuildTree.state(full, 6, 0));
         assertEquals(7, GuildTree.rank(full << 7, 1));
         assertEquals(550000, GuildTree.spent(full));
-        assertEquals("Lewy szlak lub Prawy szlak", GuildTree.missing(1, 3));
-        assertEquals("Lewy filar i Prawy filar", GuildTree.missing(0b1111, 6));
+        assertEquals("Ostrze zwiadowcy lub Topór łowcy", GuildTree.missing(1, 3));
+        assertEquals("Płonący miecz i Młot wojenny", GuildTree.missing(0b1111, 6));
+        assertEquals("Iskra osłony", GuildTree.missing(1, 8), "of its own branch");
         assertEquals(10, GuildTree.fromLegacy("Bastion / Splot"));
         assertEquals(-1, GuildTree.fromLegacy("Nic / Nic"));
         assertEquals(7, GuildTree.suggestion(1), "cheapest available (Bastion spark, 10 000)");
@@ -205,6 +277,9 @@ class GuildLogicTest {
         for (int m = 0; m < 128; m++)
             for (int i = 0; i < 7; i++) assertEquals(oldAvailable(m, i), GuildTree.available(m, i), m + "/" + i);
         assertEquals("+9% obrażeń broni", GuildTree.bonus(0, 3));
+        assertEquals("+9%", GuildTree.gain(0, 3));
+        assertEquals("+21", GuildTree.gain(1, 7));
+        assertEquals("+35%", GuildTree.gain(2, 7));
     }
 
     /** The rule of Guilds.available before the rebuild. */
@@ -280,6 +355,18 @@ class GuildLogicTest {
     }
 
     @Test
+    void anInvitationWaitsForAnAnswer(@TempDir Path dir) throws IOException {
+        Guilds g = oldGuilds(dir);
+        long now = System.currentTimeMillis();
+        g.pending.put(C, new HashMap<>(Map.of("kox", new Guilds.Invite("kox", A, now + 60_000))));
+        assertTrue(g.invited(C, "kox"));
+        assertFalse(g.invited(C, "inna"));
+        assertFalse(g.invited(B, "kox"));
+        g.pending.put(C, new HashMap<>(Map.of("kox", new Guilds.Invite("kox", A, now - 1))));
+        assertFalse(g.invited(C, "kox"), "too late");
+    }
+
+    @Test
     void goalFundedIsLogged(@TempDir Path dir) throws IOException {
         Guilds g = oldGuilds(dir);
         assertTrue(g.setGoal(A, 3));
@@ -304,14 +391,5 @@ class GuildLogicTest {
         assertEquals(1250, loaded.given("kox", A));
         assertEquals("kox", loaded.guild(B), "untouched keys survive");
         assertEquals(5, loaded.chronicle("kox").size() - 1);
-    }
-
-    @Test
-    void canvasWidthsComeFromThePack() {
-        assertTrue(GuildCanvas.width(GuildCanvas.Size.M, "Gildia") > 0, "legendy_guild_font.txt is on the classpath");
-        assertEquals(GuildCanvas.width(GuildCanvas.Size.S, "?"), GuildCanvas.width(GuildCanvas.Size.S, "\u4E00"));
-        String fitted = GuildCanvas.fit(GuildCanvas.Size.M, "Bardzo długa nazwa gildii i jeszcze dłuższa", 60);
-        assertTrue(fitted.endsWith("…"));
-        assertTrue(GuildCanvas.width(GuildCanvas.Size.M, fitted) <= 60);
     }
 }

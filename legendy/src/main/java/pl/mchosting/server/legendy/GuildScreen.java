@@ -14,8 +14,12 @@ import org.bukkit.inventory.ItemStack;
  * ({@link #once}), so a double click cannot pay twice.
  */
 final class GuildScreen implements Screen {
+    /** The second click of a double click comes sooner than this and does not count as an answer. */
+    private static final long DOUBLE_CLICK = 500;
+
     private final Inventory inventory;
     private final Map<Integer, Consumer<Click>> actions = new HashMap<>();
+    private final long opened = System.currentTimeMillis();
     private boolean spent;
 
     GuildScreen(Component title) {
@@ -51,6 +55,14 @@ final class GuildScreen implements Screen {
             if (spent) return;
             spent = true;
             action.run();
+        };
+    }
+
+    /** Like {@link #once}, for a button that lies where the one that opened this window was. */
+    Runnable sure(Runnable action) {
+        Runnable once = once(action);
+        return () -> {
+            if (System.currentTimeMillis() - opened >= DOUBLE_CLICK) once.run();
         };
     }
 
