@@ -1,9 +1,7 @@
-"""Skeld as big as he should be: the dragon who climbs out of the abyss at the edge of his lair (see Wilds.LAIR).
+"""Skeld as big as he should be: the dragon who climbs out of the abyss at the edge of his lair (see Lair.SHELF).
 
-He is five times the size of a man at the head alone, so he has skins of his own, 64 x 64 texels with two texels to a
-unit; the 16 x 16 tiles of legendy_rigs.py would show as blocks on him. The party sees him from the front and from
-below, and hits his head and his front paws, so the detail sits there. His hind half is plain: it hangs in the abyss
-and shows only when he flies.
+The party sees him from the front and from below, and hits his head and his front paws, so the detail sits there. His
+hind half is plain: it hangs in the abyss and shows only when he flies. How giants are drawn is in legendy_giants.py.
 
     python3 legendy_lair.py            draws only him and what stands in his lair
 """
@@ -12,39 +10,20 @@ import math
 import os
 import random
 
-from PIL import Image
-
 import legendy_rigs
-from legendy_rigs import MATERIALS, PACK, Rig, _json, _mix, _rgb, shaded
+from legendy_giants import FOOT, SIZE, Giant, ice, noise, picture, plane, skins
+from legendy_rigs import _mix, _rgb
 
 KEY = "wyrm"
-SIZE = 64
-# Texels of a skin to one unit of the model.
-FINE = 2
 
 FURY = {"wyrm": "wyrm_f", "wyrm_d": "wyrm_fd", "wyrm_w": "wyrm_fw", "wyrm_i": "glow_i", "wyrm_b": "wyrm_fb",
         "wyrm_l": "wyrm_fl"}
 
 
-def _noise(rng, size, step):
-    """Soft clouds that go round the edges of the tile, 0 to 1."""
-    n = size // step
-    grid = [[rng.random() for _ in range(n)] for _ in range(n)]
-
-    def at(x, y):
-        u, v = x / step, y / step
-        i, j = int(u), int(v)
-        a, b = u - i, v - j
-        a, b = a * a * (3 - 2 * a), b * b * (3 - 2 * b)
-        g = lambda p, q: grid[q % n][p % n]
-        return (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b
-    return at
-
-
 def _scales(base, dark, edge, glow=None, wide=8, high=6):
     """Rows of overlapping scales, each with a tone of its own, a lit rim on top and a shadow under it."""
     def paint(rng):
-        cloud = _noise(rng, SIZE, 16)
+        cloud = noise(rng, SIZE, 16)
         tone = {}
         out = {}
         for y in range(SIZE):
@@ -83,7 +62,7 @@ def _scales(base, dark, edge, glow=None, wide=8, high=6):
 def _belly(base, dark, light):
     """Broad plates across the throat and the chest."""
     def paint(rng):
-        cloud = _noise(rng, SIZE, 8)
+        cloud = noise(rng, SIZE, 8)
         out = {}
         for y in range(SIZE):
             for x in range(SIZE):
@@ -103,8 +82,8 @@ def _belly(base, dark, light):
 def _web(base, dark, vein):
     """The skin of a wing: thin and torn at its edge, with branching veins."""
     def paint(rng):
-        cloud = _noise(rng, SIZE, 16)
-        fine = _noise(rng, SIZE, 4)
+        cloud = noise(rng, SIZE, 16)
+        fine = noise(rng, SIZE, 4)
         out = {(x, y): _mix(_rgb(base), _rgb(dark), .8 * cloud(x, y) + .2 * fine(x, y))
                for y in range(SIZE) for x in range(SIZE)}
         for i in range(4):
@@ -141,27 +120,10 @@ def _horn(base, dark, light):
     return paint
 
 
-def _ice(base, dark, light):
-    """Old ice: broad facets, thin cracks and a few bright glints."""
-    def paint(rng):
-        points = [(rng.uniform(0, SIZE), rng.uniform(0, SIZE), rng.random()) for _ in range(26)]
-        out = {}
-        for y in range(SIZE):
-            for x in range(SIZE):
-                near = sorted((min(abs(x - a), SIZE - abs(x - a)) + min(abs(y - b), SIZE - abs(y - b)) * .7, t)
-                              for a, b, t in points)
-                c = _mix(_rgb(base), _rgb(light if near[0][1] > .5 else dark), abs(near[0][1] - .5) * 1.1)
-                if near[1][0] - near[0][0] < 1:
-                    c = _mix(c, _rgb(light), .7)
-                out[x, y] = c
-        return out
-    return paint
-
-
 def _drift(base, dark, light):
     """Heaped snow: round lumps, blue where they turn away from the light."""
     def paint(rng):
-        big, small = _noise(rng, SIZE, 16), _noise(rng, SIZE, 8)
+        big, small = noise(rng, SIZE, 16), noise(rng, SIZE, 8)
         lump = lambda x, y: .65 * big(x % SIZE, y % SIZE) + .35 * small(x % SIZE, y % SIZE)
         out = {}
         for y in range(SIZE):
@@ -184,7 +146,7 @@ SKINS = {
     "wyrm_b": (_belly("bcd6e6", "7296b2", "eefaff"), .30),
     "wyrm_w": (_web("5aa2cc", "2c6494", "c2ecfc"), .20),
     "wyrm_h": (_horn("ddd6c4", "8d8470", "fbf7ec"), .30),
-    "wyrm_i": (_ice("93d6ee", "5fb0d8", "f2fdff"), .20),
+    "wyrm_i": (ice("93d6ee", "5fb0d8", "f2fdff"), .20),
     "wyrm_s": (_drift("dfeaf6", "9db9dc", "ffffff"), .24),
     # Wings of the Blizzard: a storm-grey hide with light between the scales.
     "wyrm_f": (_scales("33405f", "141b2e", "6f86b4", "7ff0ff"), .30),
@@ -193,57 +155,6 @@ SKINS = {
     "wyrm_fb": (_belly("7f9bb4", "3e556e", "c4f4ff"), .30),
     "wyrm_fw": (_web("3a5484", "1d2c50", "86ecff"), .20),
 }
-
-
-def skins():
-    for index, (name, (paint, depth)) in enumerate(SKINS.items()):
-        rng = random.Random(900 + index)
-        colours = paint(rng)
-        tile = Image.new("RGB", (SIZE, SIZE))
-        for (x, y), c in colours.items():
-            light = 1.12 - depth * (y / (SIZE - 1)) + (.10 if y < 2 else 0)
-            tile.putpixel((x, y), tuple(max(0, min(255, int(v * light))) for v in c))
-        tile.save(os.path.join(PACK, "textures", "item", "legendy", "r_" + name + ".png"))
-
-
-class Giant(Rig):
-    """A rig whose own skins are finer than one texel to a unit, and which leaves out faces nobody can see."""
-
-    def b(self, bone, mat, x, y, z, w, h, d, r=None):
-        mat = self.swap.get(mat, mat)
-        if mat not in SKINS:
-            super().b(bone, mat, x, y, z, w, h, d, r)
-            return
-        MATERIALS.setdefault(mat, (None, 0, False))
-        super().b(bone, mat, x, y, z, w, h, d, r)
-        k = FINE * 16 / SIZE
-        faces = shaded(mat, w * k, h * k, d * k, self.count)
-        self.boxes[bone][-1]["faces"] = faces
-
-    def write(self, key, table=True):
-        for boxes in self.boxes.values():
-            hide(boxes)
-        super().write(key, table)
-
-
-SIDES = {"west": (0, 0), "east": (0, 1), "down": (1, 0), "up": (1, 1), "north": (2, 0), "south": (2, 1)}
-
-
-def hide(boxes):
-    """Leaves out faces that lie inside another box of the same bone."""
-    for e in boxes:
-        if "rotation" in e:
-            continue
-        for side, (axis, end) in SIDES.items():
-            if len(e["faces"]) == 1:
-                break
-            at = e["to" if end else "from"][axis]
-            for o in boxes:
-                if o is e or "rotation" in o or not o["from"][axis] + .05 < at < o["to"][axis] - .05:
-                    continue
-                if all(o["from"][k] <= e["from"][k] and e["to"][k] <= o["to"][k] for k in range(3) if k != axis):
-                    e["faces"].pop(side)
-                    break
 
 
 def draw(fury):
@@ -495,10 +406,6 @@ def shell():
     k.write(KEY + "_ice", table=False)
 
 
-# How the props stand: their foot is sixteen units under the middle of the model, so that they may be 36 units tall.
-FOOT = -16
-
-
 def props():
     """What stands and falls in the lair. The plugin gives each its size (LairProps)."""
     k = Giant(1)
@@ -601,35 +508,19 @@ def props():
     k.write("lair", table=False)
 
 
-def _plane(texture, x, y, z, w, h, d, turn=None, uv=(0, 0, 16, 16)):
-    """A sheet of light without thickness, seen from both sides; one of w, h, d is zero."""
-    sides = ("east", "west") if w == 0 else ("up", "down") if h == 0 else ("north", "south")
-    e = {"from": [round(v + 8, 3) for v in (x, y, z)], "to": [round(v + 8, 3) for v in (x + w, y + h, z + d)],
-         "shade": False, "light_emission": 15,
-         "faces": {side: {"uv": list(uv), "texture": "#" + texture} for side in sides}}
-    if turn:
-        e["rotation"] = {"origin": [8, 8, 8], "axis": turn[0], "angle": turn[1]}
-    return e
-
-
 def lights():
     """What glows: painted with the pictures of the attacks (legendy_attacks_*.py), which move by themselves."""
-    def write(name, textures, elements):
-        _json({"textures": textures, "elements": elements}, "models", "item", "legendy", "lair_" + name + ".json")
-        _json({"model": {"type": "minecraft:model", "model": "mchosting:item/legendy/lair_" + name}},
-              "items", "legendy", "lair_" + name + ".json")
-
     # These always turn to whoever looks: the flame of a fire, a tongue of frost on the floor.
-    for name, picture, w, h in (("flame", "feniks_plomien", 16, 16), ("tongue", "klasyka_plomien", 16, 20)):
-        write(name, {"t": "mchosting:item/legendy/fx/" + picture}, [_plane("t", -w / 2, 0, 0, w, h, 0)])
+    for name, drawn, w, h in (("flame", "feniks_plomien", 16, 16), ("tongue", "klasyka_plomien", 16, 20)):
+        picture("lair_" + name, {"t": "mchosting:item/legendy/fx/" + drawn}, [plane("t", -w / 2, 0, 0, w, h, 0)])
     # His breath: a stream that widens from his jaws on. Three sheets cross in its middle; a fourth, upright one would be
     # as good as black, because the game lights an item from above.
     beam = []
     for i in range(4):
         w, z = 4.6 + 2.2 * i, -24 + 12 * i
         for a in (-45, 0, 45):
-            beam.append(_plane("t", -w / 2, 0, z, w, 0, 12, ("z", a)))
-    write("beam", {"t": "mchosting:item/legendy/fx/zima_dech"}, beam)
+            beam.append(plane("t", -w / 2, 0, z, w, 0, 12, ("z", a)))
+    picture("lair_beam", {"t": "mchosting:item/legendy/fx/zima_dech"}, beam)
     # The ring round a fire inside which nobody freezes: sixteen bars, a turn of 22.5 degrees from one to the next.
     ring, r = [], 22
     half = r * math.tan(math.pi / 16)
@@ -637,13 +528,13 @@ def lights():
         for a in (-45, -22.5, 0, 22.5):
             x, z, w, d = ((-half, r - 1, 2 * half, 1), (r - 1, -half, 1, 2 * half), (-half, -r, 2 * half, 1),
                           (-r, -half, 1, 2 * half))[side]
-            e = _plane("t", x, 0, z, w, 0, d, ("y", a), (0, 0, 16, 2))
+            e = plane("t", x, 0, z, w, 0, d, ("y", a), (0, 0, 16, 2))
             ring.append(e)
-    write("ring", {"t": "mchosting:item/legendy/r_fire"}, ring)
+    picture("lair_ring", {"t": "mchosting:item/legendy/r_fire"}, ring)
 
 
 def build():
-    skins()
+    skins(SKINS, 900)
     draw(True).write(KEY + "_fury")
     draw(False).write(KEY)
     os.remove(os.path.join(legendy_rigs.TABLES, KEY + "_fury.txt"))

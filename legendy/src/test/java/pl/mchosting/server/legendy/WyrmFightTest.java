@@ -3,6 +3,7 @@ package pl.mchosting.server.legendy;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static pl.mchosting.server.legendy.Lair.SHELF;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -10,11 +11,11 @@ import java.util.Random;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import pl.mchosting.server.legendy.DuelFight.Blow;
+import pl.mchosting.server.legendy.DuelFight.Part;
+import pl.mchosting.server.legendy.DuelFight.Prey;
 import pl.mchosting.server.legendy.WyrmFight.Act;
-import pl.mchosting.server.legendy.WyrmFight.Blow;
 import pl.mchosting.server.legendy.WyrmFight.Heart;
-import pl.mchosting.server.legendy.WyrmFight.Part;
-import pl.mchosting.server.legendy.WyrmFight.Prey;
 import pl.mchosting.server.legendy.WyrmFight.Rock;
 
 /** Skeld's fight has to be fair: whoever does what a feat asks for walks out of it whole, whoever does not pays. */
@@ -64,7 +65,7 @@ class WyrmFightTest {
         }
 
         private static boolean good(WyrmFight fight, double x, double z) {
-            if (Lair.edge(x, z) > -.6) return false;
+            if (SHELF.edge(x, z) > -.6) return false;
             for (Rock rock : fight.rocks) if (Math.hypot(rock.x - x, rock.z - z) < Rock.RADIUS + .3) return false;
             for (double[] off : new double[][] {{0, 0}, {.5, 0}, {-.5, 0}, {0, .5}, {0, -.5}})
                 if (fight.threatens(x + off[0], z + off[1])) return false;
@@ -97,13 +98,13 @@ class WyrmFightTest {
             if (plays) runner.run(fight);
             blows.addAll(fight.tick(List.of(runner.prey()), .5));
             healed += fight.healed();
-            for (WyrmFight.Mark mark : fight.marks)
+            for (DuelFight.Mark mark : fight.marks)
                 if (mark.born() == fight.now()) most = Math.max(most, displays(mark));
         }
         return new Tale(blows, fight.act(), healed, most);
     }
 
-    private static int displays(WyrmFight.Mark mark) {
+    private static int displays(DuelFight.Mark mark) {
         DangerShape shape = DangerShape.of(mark.ground(), mark.order(), 22, 6);
         return shape.fields().size() + shape.rim().size();
     }
@@ -195,7 +196,7 @@ class WyrmFightTest {
         do {
             x = random.nextDouble() * 44 - 22;
             z = random.nextDouble() * 28 - 11;
-        } while (!Lair.inside(x, z));
+        } while (!SHELF.inside(x, z));
         return new Prey(x, z, true);
     }
 
@@ -205,7 +206,7 @@ class WyrmFightTest {
             WyrmFight fight = new WyrmFight(new Random(5), .5, false);
             fight.tick(List.of(new Prey(6, 0, true)), 1);
             fight.begin(act);
-            Part part = act == Act.BITE ? Part.HEAD : WyrmFight.paw(fight.side());
+            Part part = act == Act.BITE ? Part.HEAD : DuelFight.arm(fight.side());
             int open = 0;
             while (fight.act() == act) {
                 fight.tick(List.of(new Prey(6, 0, true)), 1);
@@ -250,9 +251,9 @@ class WyrmFightTest {
 
     @Test
     void theGroundOfTheLairIsRoundAndOpen() {
-        assertTrue(Lair.inside(0, 0) && Lair.inside(0, Lair.ENTRY) && Lair.inside(20, 3) && Lair.inside(-20, -9));
-        assertFalse(Lair.inside(0, -11) || Lair.inside(0, 16) || Lair.inside(22, 0) || Lair.inside(20, 14));
+        assertTrue(SHELF.inside(0, 0) && SHELF.inside(0, SHELF.entry) && SHELF.inside(20, 3) && SHELF.inside(-20, -9));
+        assertFalse(SHELF.inside(0, -11) || SHELF.inside(0, 16) || SHELF.inside(22, 0) || SHELF.inside(20, 14));
         for (double x = -30; x < 30; x += .7)
-            for (double z = -20; z < 25; z += .7) assertEquals(Lair.edge(x, z), Lair.edge(-x, z), 1e-9);
+            for (double z = -20; z < 25; z += .7) assertEquals(SHELF.edge(x, z), SHELF.edge(-x, z), 1e-9);
     }
 }

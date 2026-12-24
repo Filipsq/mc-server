@@ -1,5 +1,6 @@
 package pl.mchosting.server.legendy;
 
+import static pl.mchosting.server.legendy.Lair.SHELF;
 import static pl.mchosting.server.legendy.Wilds.noise;
 import static pl.mchosting.server.legendy.Wilds.random;
 
@@ -38,11 +39,11 @@ final class FrostLair {
 
     private boolean shelf(int x, int z) {
         double lip = 1.6 * noise(x, z, 3, seed + 1);
-        return z > Lair.NORTH - lip && Lair.edge(x, z) <= 0 || Lair.inside(x, z);
+        return z > SHELF.north - lip && SHELF.edge(x, z) <= 0 || SHELF.inside(x, z);
     }
 
     private boolean abyss(int x, int z) {
-        return z < Lair.NORTH && hollow(x, z) + .05 * (noise(x, z, 5, seed + 2) - .5) > 0;
+        return z < SHELF.north && hollow(x, z) + .05 * (noise(x, z, 5, seed + 2) - .5) > 0;
     }
 
     private void land() {
@@ -76,12 +77,12 @@ final class FrostLair {
     private int height(int x, int z) {
         double hills = .65 * noise(x, z, 11, seed + 4) + .35 * noise(x, z, 5, seed + 5);
         double h;
-        if (z < Lair.NORTH) {
+        if (z < SHELF.north) {
             // The wall behind the dragon goes up and up; the two shoulders of the abyss are lower.
             double back = Math.clamp((-z - 14) / 24.0, 0, 1);
             h = 13 + 24 * back + 9 * hills;
         } else {
-            double d = Math.max(0, Lair.edge(x, z) - 1.6 * noise(x, z, 6, seed + 6));
+            double d = Math.max(0, SHELF.edge(x, z) - 1.6 * noise(x, z, 6, seed + 6));
             double climb = Math.min(1, d / 11), south = Math.clamp(z / 20.0, 0, 1);
             h = 4 + climb * (17 - 6 * south) * (.5 + hills);
         }
@@ -101,13 +102,13 @@ final class FrostLair {
 
     /** Trodden snow over ice. The dragon has dragged his claws over it, away from the edge. */
     private String ground(int x, int z) {
-        double from = z - Lair.NORTH;
+        double from = z - SHELF.north;
         for (int paw = -1; paw <= 1; paw += 2)
             for (int claw = -1; claw <= 1; claw++) {
                 double line = paw * 9 + claw * 2.6 + paw * from * .22 + 1.2 * (noise(z, paw * 9, 5, seed + 11) - .5);
                 if (Math.abs(x - line) < .55 && from < 15 - 3 * Math.abs(claw)) return "blue_ice";
             }
-        double d = Lair.edge(x, z);
+        double d = SHELF.edge(x, z);
         if (from < 1.6) return random(x, z, seed + 12) < .5 ? "blue_ice" : "packed_ice";
         double patch = .7 * noise(x, z, 8, seed + 13) + .3 * noise(x, z, 4, seed + 14);
         if (patch > .72) return "packed_ice";
@@ -146,7 +147,7 @@ final class FrostLair {
                 for (double a = 0; a <= 1; a += .04) {
                     int x = (int) Math.round(side * (26.5 - 4.4 * Math.sin(a * 2.2)));
                     int h = (int) Math.round(1 + tall * a);
-                    if (Lair.edge(x, z) < .6) continue;
+                    if (SHELF.edge(x, z) < .6) continue;
                     c.set(x, h + 2, z, a > .9 ? "bone_block[axis=x]" : "bone_block[axis=y]");
                 }
             }
@@ -162,20 +163,20 @@ final class FrostLair {
         }
         // Nothing may hang over the ground people fight on.
         for (int x = -22; x <= 22; x++)
-            for (int z = -10; z <= 16; z++) if (Lair.inside(x, z)) c.fill(1, 14, x, z, WildCanvas.AIR);
+            for (int z = -10; z <= 16; z++) if (SHELF.inside(x, z)) c.fill(1, 14, x, z, WildCanvas.AIR);
     }
 
     private void edge() {
         for (int x = -23; x <= 23; x++)
-            for (int h = 1; h <= WALL; h++) c.add(x, h, (int) Math.floor(Lair.NORTH), "barrier");
+            for (int h = 1; h <= WALL; h++) c.add(x, h, (int) Math.floor(SHELF.north), "barrier");
     }
 
     private void light() {
         for (int x = -20; x <= 20; x += 4)
-            for (int z = -9; z <= 15; z += 4) if (Lair.inside(x, z)) c.add(x, 3, z, "light[level=15]");
+            for (int z = -9; z <= 15; z += 4) if (SHELF.inside(x, z)) c.add(x, 3, z, "light[level=15]");
         for (int x = -36; x <= 36; x += 6)
             for (int z = -40; z <= 40; z += 6) {
-                if (Lair.edge(x, z) < 2) continue;
+                if (SHELF.edge(x, z) < 2) continue;
                 if (abyss(x, z)) for (int h = BOTTOM + 6; h <= 26; h += 8) c.add(x, h, z, "light[level=8]");
                 else c.add(x, c.top(x, z) + 2, z, "light[level=10]");
             }

@@ -1,6 +1,6 @@
 package pl.mchosting.server.legendy;
 
-import static pl.mchosting.server.legendy.Fray.vec;
+import static pl.mchosting.server.legendy.Lair.SHELF;
 
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -11,132 +11,48 @@ import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.World;
 import org.bukkit.boss.BarColor;
-import org.bukkit.boss.BossBar;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 import org.joml.Vector3f;
+import pl.mchosting.server.legendy.DuelBody.Solid;
+import pl.mchosting.server.legendy.DuelFight.Part;
 import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.WyrmFight.Act;
-import pl.mchosting.server.legendy.WyrmFight.Blow;
-import pl.mchosting.server.legendy.WyrmFight.Fall;
 import pl.mchosting.server.legendy.WyrmFight.Heart;
-import pl.mchosting.server.legendy.WyrmFight.Mark;
-import pl.mchosting.server.legendy.WyrmFight.Part;
-import pl.mchosting.server.legendy.WyrmFight.Prey;
 import pl.mchosting.server.legendy.WyrmFight.Swoop;
-import pl.mchosting.server.legendy.combat.Targeting;
 import pl.mchosting.server.legendy.rig.Rig;
-import pl.mchosting.server.legendy.rig.Stance;
 
 /**
- * Skeld's fight in his {@link Lair} as the party lives through it. {@link WyrmFight} says what happens, {@link WyrmMotion}
- * and {@link WyrmBody} move him and {@link WyrmProps} puts the rest on the floor; this class lets the blows count, makes
- * the noise, and tells the weapons which part of him they reach.
+ * Skeld's fight on his {@link Lair#SHELF} as the party lives through it: the ice that bursts, the wings, the blizzard and
+ * all the noise he makes. The models and the table of his bones are made by {@code resourcepack/legendy_lair.py}.
  */
-final class WyrmStage implements Duel {
-    /** Ticks between two poses, and how long the client blends into one: a little longer, which hides a late packet. */
-    private static final int EVERY = 2, BLEND = 3;
-    /** Both players of a party share their health: what hits everybody at once takes this much from each of them. */
-    private static final double SHARED = .65;
+final class WyrmStage extends DuelStage<Act, WyrmFight, WyrmMotion, WyrmProps> {
+    static final String KEY = "wyrm";
+    /** The bones a plate of ice grows on when he shuts himself in. */
+    private static final DuelBody.Look LOOK = new DuelBody.Look(
+            KEY,
+            "ice",
+            List.of("chest", "neck2", "neck4", "head", "upper_r", "upper_l", "lower_r", "lower_l", "paw_r", "paw_l"),
+            Map.of(
+                    Part.HEAD, List.of("head", "jaw", "horn_r", "horn_l", "horn2_r", "horn2_l"),
+                    Part.RIGHT, List.of("paw_r", "lower_r"),
+                    Part.LEFT, List.of("paw_l", "lower_l")));
+
     /** The share of his whole health that one heart of the armour stands. */
     private static final double HEART = .028;
-    /** How fast a blow throws somebody, and how fast he makes room for himself: gently, and when he comes down on them. */
-    private static final double THROW = .85, NUDGE = .24, SHOVE = .7;
 
     private static final int FROST = 0x9fe6ff, SHOCK = 0xd8f4ff;
+    /** The outline by which he is seen in the dark. */
+    private static final int LOOMING = 0x8fdcff;
     /** The time of day in the blizzard. */
     private static final long MIDNIGHT = 18000;
 
-    private final Expedition room;
-    private final World world;
-    private final Location middle;
-    private final WyrmFight fight;
-    private final WyrmMotion motion;
-    private final WyrmBody body;
-    private final WyrmProps props;
-    private final ItemDisplay mark;
-    private final List<Piece> pieces = new ArrayList<>();
     private final Map<Heart, Core> cores = new IdentityHashMap<>();
-
-    private int clock, allowed;
-    private Act act = Act.ENTER;
-    /** Ticks since he died. */
-    private int dead;
-
     private boolean night;
-
-    /** A part of his body: a cylinder round the head or a paw. */
-    private final class Piece implements Limb {
-        final Part part;
-        final double radius, height;
-        final ItemDisplay stand;
-        Location feet;
-
-        Piece(Part part, double radius, double height) {
-            this.part = part;
-            this.radius = radius;
-            this.height = height;
-            stand = stand(middle);
-            feet = middle.clone();
-        }
-
-        /** Looks where it is by now. */
-        void follow() {
-            Vector3f at = switch (part) {
-                case HEAD -> body.point("head", 0, -1, 10);
-                case RIGHT -> body.point("paw_r", 0, -1, 4);
-                case LEFT -> body.point("paw_l", 0, -1, 4);
-            };
-            // What lies on the ice stands on it.
-            double y = at.y - height / 2;
-            feet = middle.clone().add(at.x, y < 1.2 ? 0 : y, at.z);
-            if (stand.getLocation().distanceSquared(feet) > .04) stand.teleport(feet);
-        }
-
-        Targeting.Body shape() {
-            return new Targeting.Body(vec(feet), radius, height);
-        }
-
-        @Override
-        public Entity mark() {
-            return stand;
-        }
-
-        @Override
-        public Entity bearer() {
-            return mark;
-        }
-
-        @Override
-        public boolean flesh() {
-            return true;
-        }
-
-        @Override
-        public Location feet() {
-            return feet.clone();
-        }
-
-        @Override
-        public double radius() {
-            return radius;
-        }
-
-        @Override
-        public double height() {
-            return height;
-        }
-
-        @Override
-        public double share() {
-            return motion.dying() ? 0 : fight.share(part);
-        }
-    }
 
     /** A heart of his armour. */
     private final class Core implements Limb {
@@ -184,99 +100,71 @@ final class WyrmStage implements Duel {
         }
     }
 
-    /** @param first the feat he shows as soon as he has come, or null (tests) */
-    WyrmStage(Expedition room, Act first) {
-        this.room = room;
-        middle = room.center();
-        world = middle.getWorld();
-        Battle battle = room.battle;
-        fight = new WyrmFight(
+    /** @param first the word of the feat he shows as soon as he has come, or null (tests) */
+    WyrmStage(Expedition room, String first) {
+        this(room, RigBoss.load(KEY), fight(room.battle, first));
+    }
+
+    private WyrmStage(Expedition room, Rig rig, WyrmFight fight) {
+        super(room, fight, rig, new WyrmMotion(rig, fight), LOOK, new WyrmProps(room.center(), fight));
+        parts(2.6, 4, 2.1, 3.4);
+    }
+
+    private static WyrmFight fight(Battle battle, String first) {
+        WyrmFight fight = new WyrmFight(
                 ThreadLocalRandom.current(), (double) battle.threshold() / battle.maxEnemy(), battle.awakened);
-        fight.next(first);
-        Rig rig = RigBoss.load(WyrmBody.KEY);
-        motion = new WyrmMotion(rig, fight);
-        body = new WyrmBody(rig, middle, motion.tick(), motion);
-        if (battle.awakened) body.rage();
-        props = new WyrmProps(middle, fight);
-        mark = stand(middle);
-        pieces.add(new Piece(Part.HEAD, 2.6, 4));
-        pieces.add(new Piece(Part.RIGHT, 2.1, 3.4));
-        pieces.add(new Piece(Part.LEFT, 2.1, 3.4));
-        pieces.forEach(Piece::follow);
-        battle.held = battle.enemy;
+        if (first != null) fight.next(first);
+        return fight;
     }
 
-    /** Nothing to be seen: a place that others can look at. */
-    private static ItemDisplay stand(Location at) {
-        return at.getWorld().spawn(at, ItemDisplay.class, e -> {
-            e.setPersistent(false);
-            e.setTeleportDuration(0);
-        });
-    }
-
-    // ---------------------------------------------------------------- the clock
+    // ---------------------------------------------------------------- his body
 
     @Override
-    public void frame() {
-        Battle battle = room.battle;
-        // Frost holds him in his blows, but nothing stops a feat that has begun.
-        if (battle.freeze > 0 && battle.enemy > 0 && !fight.immune()) {
-            world.spawnParticle(Particle.SNOWFLAKE, pieces.getFirst().feet().add(0, 2, 0), 30, 2, 1.5, 2, .02);
-            return;
-        }
-        allowed = Math.min(allowed + 5, 10);
+    Vector3f spot(Part part) {
+        return switch (part) {
+            case HEAD -> body.point("head", 0, -1, 10);
+            case RIGHT -> body.point("paw_r", 0, -1, 4);
+            case LEFT -> body.point("paw_l", 0, -1, 4);
+        };
+    }
+
+    /** From where to where his head reaches, in the units of its model, and half its width there in blocks. */
+    private static final double NAPE = -4, SNOUT = 21, NAPE_WIDE = 3.9, SNOUT_WIDE = 2.1;
+
+    @Override
+    List<Solid> solids() {
+        boolean collapses = collapses();
+        return List.of(
+                new Solid(
+                        collapses ? lying(NAPE) : body.point("head", 0, -1, NAPE),
+                        NAPE_WIDE,
+                        collapses ? lying(SNOUT) : body.point("head", 0, -1, SNOUT),
+                        SNOUT_WIDE),
+                paw("paw_r"),
+                paw("paw_l"));
+    }
+
+    private Solid paw(String bone) {
+        return new Solid(body.point(bone, 0, -2, -3), 2.4, body.point(bone, 0, -2, 8), 2.4);
+    }
+
+    /** Whether his head comes down in a moment, stunned or dead: too fast to push anybody then, so it begins before. */
+    private boolean collapses() {
+        return motion.dying() ? dead > 6 && dead < 24 : act == Act.STUN && fight.at() < 10;
+    }
+
+    /** Where a point of the middle of his head is when it lies there. */
+    private Vector3f lying(double z) {
+        double far = z * body.unit();
+        double x = WyrmMotion.LIES_X + Math.sin(WyrmMotion.LIES_YAW) * far;
+        double south = WyrmMotion.LIES_Z + Math.cos(WyrmMotion.LIES_YAW) * far;
+        return new Vector3f((float) x, 0, (float) south);
     }
 
     @Override
-    public void tick() {
-        Battle battle = room.battle;
-        if (allowed == 0 || battle == null) return;
-        allowed--;
-        clock++;
-        props.settle();
-        if (battle.enemy <= 0) falls();
-        else fights(battle);
-        Stance stance = motion.tick();
-        if (motion.jumped()) body.show(stance, motion, 0);
-        else if (quick()) body.show(stance, motion, EVERY);
-        else if (clock % EVERY == 0) body.show(stance, motion, BLEND);
-        body.tick();
-        makeRoom();
-        if (motion.dying()) return;
-        for (Piece piece : pieces) {
-            piece.follow();
-            body.open(piece.part, piece.share() > 1);
-        }
-        breath();
-        heed();
-    }
-
-    private void fights(Battle battle) {
-        List<Prey> party = new ArrayList<>();
-        for (Member m : room.party) {
-            Location at = m.player.getLocation();
-            party.add(new Prey(at.getX() - middle.getX(), at.getZ() - middle.getZ(), m.fallen == null));
-        }
-        List<Blow> blows = fight.tick(party, (double) battle.enemy / battle.maxEnemy());
-        if (fight.act() != act) {
-            Act before = act;
-            act = fight.act();
-            ends(before);
-            begins();
-        }
-        props.tick();
-        for (Blow blow : blows) land(battle, blow);
-        battle.enemy = Math.min(battle.maxEnemy(), battle.enemy + (int) (fight.healed() * battle.maxEnemy()));
-        battle.awakened |= fight.awakened();
-        battle.held = fight.immune() ? battle.enemy : (int) (fight.hold() * battle.maxEnemy());
-        cues();
-        weather();
-    }
-
-    /** Whether something comes down so fast that the client has to follow it every tick. */
-    private boolean quick() {
+    boolean quick() {
         int t = fight.at(), impact = fight.impact();
-        return switch (fight.act()) {
+        return switch (act) {
             case SLAM -> near(t, impact) || fight.twice() && near(t, impact + WyrmFight.ECHO);
             case SWEEP -> t >= impact - 3 && t <= impact + WyrmFight.ACROSS + 2;
             case BITE -> near(t, impact);
@@ -285,133 +173,49 @@ final class WyrmStage implements Duel {
         };
     }
 
-    private static boolean near(int t, int blow) {
-        return t >= blow - 6 && t <= blow + 2;
-    }
-
-    private void land(Battle battle, Blow blow) {
-        Member m = room.party.get(blow.who());
-        // Whoever has just been helped up is left alone for a moment; no roll lasts that long.
-        if (m.chain.evade > room.frame + 2) return;
-        if (blow.dodge() && room.frame <= m.chain.evade) {
-            // Several shards may miss him in one roll.
-            if (m.chain.perfect != m.chain.evade) room.flawless(m);
-            m.chain.perfect = m.chain.evade;
-            return;
-        }
-        boolean shared = !blow.dodge() && room.party.size() > 1;
-        int hurts = shared ? (int) Math.ceil(blow.damage() * SHARED) : blow.damage();
-        m.damage(battle, hurts, room.frame, room.party.size());
-        m.player.playHurtAnimation(0);
-        m.player.playSound(m.player, Sound.ENTITY_PLAYER_HURT_FREEZE, 1, .8f);
-        if (blow.pushX() != 0 || blow.pushZ() != 0)
-            m.player.setVelocity(new Vector(blow.pushX() * THROW, .36, blow.pushZ() * THROW));
-    }
-
     // ---------------------------------------------------------------- what weapons reach
 
     @Override
-    public List<Limb> limbs() {
+    List<Limb> things() {
         List<Limb> open = new ArrayList<>();
-        for (Piece piece : pieces) if (piece.share() > 0) open.add(piece);
         for (Heart heart : fight.hearts)
             if (heart.whole() && props.heart(heart) != null) open.add(cores.computeIfAbsent(heart, Core::new));
         return open;
     }
 
     @Override
-    public int struck(Limb limb, int amount) {
-        if (limb instanceof Core core) {
-            fight.crack(core.heart, amount / (HEART * room.battle.maxEnemy()));
-            props.cracked(core.heart);
-            return 0;
-        }
-        Piece piece = (Piece) limb;
-        motion.hurt();
-        body.flash(piece.part);
-        return Math.max(1, (int) Math.round(amount * piece.share()));
+    void struck(Limb thing, double share) {
+        Heart heart = ((Core) thing).heart;
+        fight.crack(heart, share / HEART);
+        props.cracked(heart);
     }
 
     @Override
-    public boolean wards(Location from, Location to, double radius) {
-        for (Piece piece : pieces) {
-            if (piece.share() > 0
-                    || Targeting.sweep(vec(from), vec(to), radius, List.of(piece.shape()))
-                            .isEmpty()) continue;
-            Location spot = piece.feet().add(0, piece.height / 2, 0);
-            Vector out = from.toVector().subtract(spot.toVector());
-            if (out.lengthSquared() > .01) spot.add(out.normalize().multiply(piece.radius));
-            props.crumbs(spot, 6, .2);
-            world.spawnParticle(Particle.CRIT, spot, 8, .15, .15, .15, .3);
-            world.playSound(spot, Sound.ITEM_SHIELD_BLOCK, .8f, 1.5f);
-            world.playSound(spot, Sound.BLOCK_GLASS_HIT, 1.2f, .7f);
-            return true;
-        }
-        return false;
-    }
-
-    /** Points at what those who fight him should go for. */
-    private void heed() {
-        Member first =
-                room.party.stream().filter(m -> m.fallen == null).findFirst().orElse(room.party.getFirst());
-        Location near = first.player.getLocation();
-        Location goal = limbs().stream()
-                .map(Limb::feet)
-                .min(java.util.Comparator.comparingDouble(near::distanceSquared))
-                .orElseGet(() -> pieces.getFirst().feet());
-        if (mark.getLocation().distanceSquared(goal) > .04) mark.teleport(goal);
+    void glances(Location spot) {
+        props.crumbs(spot, 6, .2);
+        world.playSound(spot, Sound.BLOCK_GLASS_HIT, 1.2f, .7f);
     }
 
     @Override
-    public Entity mark() {
-        return mark;
+    void frozen() {
+        world.spawnParticle(Particle.SNOWFLAKE, face().add(0, 2, 0), 30, 2, 1.5, 2, .02);
     }
 
     @Override
-    public int blow() {
-        if (fight.immune() && limbs().isEmpty()) return fight.length() - fight.at();
-        int next = Integer.MAX_VALUE;
-        for (Mark blow : fight.marks) next = Math.min(next, blow.hit() - fight.now());
-        for (Fall fall : fight.falls) next = Math.min(next, fall.hit() - fight.now());
-        return next == Integer.MAX_VALUE ? -1 : Math.max(0, next);
+    Sound hurt() {
+        return Sound.ENTITY_PLAYER_HURT_FREEZE;
     }
 
     @Override
-    public boolean threatens(double x, double z) {
-        return fight.threatens(x, z);
-    }
-
-    /** A head or a paw that is down on the ice pushes away whoever is where it is. */
-    private void makeRoom() {
-        for (Member m : room.party) {
-            Location at = m.player.getLocation();
-            if (m.fallen != null || at.getY() > middle.getY() + 2.5) continue;
-            Vector3f out = body.wayOut(at.getX() - middle.getX(), at.getZ() - middle.getZ(), collapses());
-            // Somebody who only leans on him is left alone, or the view would tremble.
-            if (out == null || out.length() < .15) continue;
-            double fast = Math.clamp(out.length() * .5, NUDGE, SHOVE);
-            out.normalize((float) fast);
-            m.player.setVelocity(new Vector(out.x, m.player.getVelocity().getY(), out.z));
-        }
-    }
-
-    /** Whether his head comes down in a moment, stunned or dead: too fast to push anybody then, so it begins before. */
-    private boolean collapses() {
-        return motion.dying() ? dead > 6 && dead < 24 : act == Act.STUN && fight.at() < 10;
+    BarColor color() {
+        if (act == Act.RAGE) return BarColor.PURPLE;
+        return act.feat() ? BarColor.BLUE : act == Act.STUN ? BarColor.YELLOW : null;
     }
 
     // ---------------------------------------------------------------- what is seen and heard
 
     /** The tick of an avalanche in which both paws come down. */
     private static final int STOMP = 29;
-
-    private void noise(double x, double y, double z, Sound sound, double volume, double pitch) {
-        world.playSound(props.at(x, y, z), sound, (float) volume, (float) pitch);
-    }
-
-    private void head(Sound sound, double volume, double pitch) {
-        world.playSound(pieces.getFirst().feet(), sound, (float) volume, (float) pitch);
-    }
 
     private void growl() {
         head(Sound.ENTITY_RAVAGER_ROAR, 1.6, .55);
@@ -457,15 +261,15 @@ final class WyrmStage implements Duel {
         noise(x, 0, z, Sound.ENTITY_GENERIC_EXPLODE, .7, .5);
     }
 
-    /** One act is over: nothing of it stays. */
-    private void ends(Act before) {
+    @Override
+    void ends(Act before) {
         if (before == Act.ARMOUR) {
             boolean broken = act == Act.STUN;
-            for (String bone : WyrmBody.PLATES) {
+            for (String bone : LOOK.plates()) {
                 Vector3f at = body.point(bone, 0, 0, 4);
                 props.crumbs(props.at(at.x, at.y, at.z), 50, 1);
             }
-            body.shut(false);
+            body.shed(LOOK.plates());
             head(Sound.BLOCK_GLASS_BREAK, 3, .5);
             head(broken ? Sound.ENTITY_ENDER_DRAGON_HURT : Sound.ENTITY_ENDER_DRAGON_GROWL, 4, .6);
             if (!broken) nova();
@@ -474,11 +278,12 @@ final class WyrmStage implements Duel {
         if (before == Act.BREATH) props.breathe(null);
     }
 
-    private void begins() {
+    @Override
+    void begins() {
         switch (act) {
             case SLAM, SWEEP, BITE -> growl();
             case ARMOUR -> {
-                body.shut(true);
+                body.grow();
                 head(Sound.BLOCK_GLASS_PLACE, 3, .5);
                 head(Sound.ENTITY_WARDEN_HEARTBEAT, 3, .6);
             }
@@ -490,12 +295,17 @@ final class WyrmStage implements Duel {
         }
     }
 
-    /** The sounds and the dust of the tick, each at the moment the body gets there. */
-    private void cues() {
+    @Override
+    void cues() {
+        acts();
+        weather();
+    }
+
+    private void acts() {
         int t = fight.at(), impact = fight.impact();
         switch (act) {
             case ENTER -> {
-                if (t == 3) noise(0, -8, WyrmMotion.EDGE - 4, Sound.ENTITY_WARDEN_DIG, 3, .5);
+                if (t == 3) noise(0, -8, motion.home - 4, Sound.ENTITY_WARDEN_DIG, 3, .5);
                 if (t == 19) thump(REST, REST_Z, 7, 60);
                 if (t == 31) thump(-REST, REST_Z, 7, 60);
                 if (t == WyrmFight.ROAR) roar();
@@ -581,7 +391,8 @@ final class WyrmStage implements Duel {
     }
 
     /** The breath itself, drawn after the head has turned. */
-    private void breath() {
+    @Override
+    void moved() {
         if (act != Act.BREATH) return;
         if (Double.isNaN(fight.breath)) props.breathe(null);
         else if (clock % EVERY == 0) props.breathe(mouth());
@@ -611,7 +422,7 @@ final class WyrmStage implements Duel {
         world.spawnParticle(Particle.FLASH, spot, 2, 1, 1, 1, 0, Color.fromRGB(FROST));
         world.spawnParticle(Particle.EXPLOSION, spot, 10, 3, 2, 2, .03);
         props.crumbs(spot, 160, 3);
-        props.splash("shock", 0, WyrmMotion.EDGE + 2, 34, 9, 14, SHOCK);
+        props.splash("shock", 0, motion.home + 2, 34, 9, 14, SHOCK);
         head(Sound.ENTITY_WITHER_SPAWN, 1, 1.2);
         roar();
     }
@@ -640,10 +451,10 @@ final class WyrmStage implements Duel {
 
     /** Nobody has broken the armour in time: it bursts over the whole arena. */
     private void nova() {
-        props.splash("shock", 0, WyrmMotion.EDGE + 2, 60, 10, 15, SHOCK);
+        props.splash("shock", 0, motion.home + 2, 60, 10, 15, SHOCK);
         for (int i = 0; i < 90; i++) {
-            double x = Lair.SIDE * (2 * Math.random() - 1), z = Lair.NORTH + 26 * Math.random();
-            if (Lair.inside(x, z)) world.spawnParticle(Particle.SNOWFLAKE, props.at(x, .4, z), 4, .4, .6, .4, .15);
+            double x = SHELF.side * (2 * Math.random() - 1), z = SHELF.north + 26 * Math.random();
+            if (SHELF.inside(x, z)) world.spawnParticle(Particle.SNOWFLAKE, props.at(x, .4, z), 4, .4, .6, .4, .15);
         }
         world.spawnParticle(Particle.FLASH, props.at(0, 3, -4), 3, 6, 1, 4, 0, Color.WHITE);
         noise(0, 2, 0, Sound.ENTITY_GENERIC_EXPLODE, 3, .5);
@@ -654,14 +465,14 @@ final class WyrmStage implements Duel {
         if (t == 2) roar();
         if (motion.beats() && t < WyrmFight.LIFT + 10 || motion.beats() && t > fight.length() - WyrmFight.LANDING) {
             head(Sound.ENTITY_ENDER_DRAGON_FLAP, 4, .5);
-            world.spawnParticle(Particle.CLOUD, props.at(0, .3, WyrmMotion.EDGE + 3), 60, 9, .2, 3, .25);
+            world.spawnParticle(Particle.CLOUD, props.at(0, .3, motion.home + 3), 60, 9, .2, 3, .25);
         }
         if (t == fight.length() - 14) {
             thump(REST, REST_Z, 9, 40);
             thump(-REST, REST_Z, 9, 40);
         }
         Swoop swoop = fight.swoop;
-        body.loom(night && swoop != null);
+        body.loom(night && swoop != null ? LOOMING : 0);
         if (swoop == null) return;
         int now = fight.now();
         if (now == swoop.born() + 1)
@@ -707,7 +518,7 @@ final class WyrmStage implements Duel {
 
     private void day() {
         night = false;
-        body.loom(false);
+        body.loom(0);
         for (Member m : room.party) {
             m.player.removePotionEffect(PotionEffectType.DARKNESS);
             if (room.battle != null) m.player.setPlayerTime(Wilds.time(room.battle.zone), false);
@@ -716,17 +527,13 @@ final class WyrmStage implements Duel {
 
     // ---------------------------------------------------------------- his end
 
-    private void falls() {
-        if (!motion.dying()) {
-            motion.die();
-            room.battle.held = 0;
-            props.clear();
-            body.shut(false);
-            for (Part part : Part.values()) body.open(part, false);
-            if (night) day();
-        }
-        props.fade();
-        dead++;
+    @Override
+    void dies() {
+        if (night) day();
+    }
+
+    @Override
+    void dying() {
         if (dead == 2) {
             head(Sound.ENTITY_ENDER_DRAGON_HURT, 5, .5);
             head(Sound.ENTITY_RAVAGER_DEATH, 3, .45);
@@ -738,52 +545,21 @@ final class WyrmStage implements Duel {
                 noise(side * REST, 0, -9, Sound.BLOCK_GLASS_BREAK, 1.4, .5);
             }
         if (dead == 60) {
-            noise(0, -10, WyrmMotion.EDGE - 6, Sound.ENTITY_GENERIC_EXPLODE, 3, .5);
-            world.spawnParticle(Particle.CLOUD, props.at(0, .5, WyrmMotion.EDGE - 3), 120, 8, 1, 2, .15);
+            noise(0, -10, motion.home - 6, Sound.ENTITY_GENERIC_EXPLODE, 3, .5);
+            world.spawnParticle(Particle.CLOUD, props.at(0, .5, motion.home - 3), 120, 8, 1, 2, .15);
         }
-    }
-
-    @Override
-    public boolean over() {
-        return motion.gone();
-    }
-
-    @Override
-    public void tell(BossBar gauge) {
-        Battle battle = room.battle;
-        String hint = motion.dying() ? null : fight.hint();
-        double time = motion.dying() ? -1 : fight.clock();
-        gauge.setTitle(
-                hint != null
-                        ? hint
-                        : (battle.awakened ? "II • " + Hazard.FORMS[battle.zone] : battle.name()) + "  HP "
-                                + Math.max(0, battle.enemy) + " / " + battle.maxEnemy());
-        gauge.setProgress(time >= 0 ? time : Math.clamp((double) battle.enemy / battle.maxEnemy(), 0, 1));
-        gauge.setColor(
-                act == Act.RAGE
-                        ? BarColor.PURPLE
-                        : act.feat() ? BarColor.BLUE : act == Act.STUN ? BarColor.YELLOW : BarColor.RED);
     }
 
     @Override
     public void remove() {
         if (night) day();
-        if (room.battle != null) room.battle.held = 0;
-        body.remove();
-        props.remove();
-        mark.remove();
-        for (Piece piece : pieces) piece.stand.remove();
+        super.remove();
         cores.clear();
     }
 
-    /** The bones that wear ice and all other models of this fight, for the check of the resource pack. */
+    /** All models of this fight, for the check of the resource pack. */
     static List<String> models() {
-        List<String> out = new ArrayList<>();
-        for (var bone : RigBoss.load(WyrmBody.KEY).bones()) {
-            out.add("legendy/wyrm_" + bone.name());
-            out.add("legendy/wyrm_fury_" + bone.name());
-        }
-        for (String bone : WyrmBody.PLATES) out.add("legendy/wyrm_ice_" + bone);
+        List<String> out = LOOK.models();
         for (String prop : WyrmProps.MODELS) out.add("legendy/lair_" + prop);
         return out;
     }

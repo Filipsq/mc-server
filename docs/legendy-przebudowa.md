@@ -435,21 +435,38 @@ w tle znak krainy (wielki dąb, piramida, wulkan, brama torii...), a w skarpie j
 - Modele robi `resourcepack/legendy_heart.py`: `legendy/krysztal/rdzen_<kraina>_<pęknięcie>`, `odlamek_`, `cokol_`, `krag_`
   i wspólna `strzalka`. Kraina od 0 do 9, pęknięcie od 0 do 3. Zmiana wymaga wgrania paczki.
 
-## Walka z bossem w jego legowisku: Skeld (24.12, „każdy boss ma mieć swoją mechanikę i styl walki”)
+## Walka z bossem w jego legowisku (24.12, „każdy boss ma mieć swoją mechanikę i styl walki”)
 
-Pierwszy boss na próbę: Skeld, Smok Szronu (kraina 2, lochy 11–15). Pozostali dalej walczą po staremu w okrągłej sali.
+Skeld (kraina 2, lochy 11–15) i Kragor (kraina 5, lochy 26–30) to kolosy: stoją na skraju areny, a gracz bije ich po głowie
+i po łapach. Pozostali bossowie dalej walczą po staremu w okrągłej sali.
+
+### Co jest wspólne
 
 - `Duel` to umowa między salą a bossem, który walczy po swojemu: jakie części ciała można trafić (`Limb`), ile życia zabiera
   trafienie w każdą z nich, co mówi pasek u góry i kiedy walka się kończy. `Expedition`, `Fray` i kompani znają tylko ją.
-  Następny boss z własną walką to kolejna klasa z `implements Duel`.
-- `WyrmFight` to cała walka co tick, bez Bukkit: ciosy, popisy, kto obrywa, kiedy smoka można zranić. **Liczby do strojenia
-  trudności są tutaj** (obrażenia `*_HURTS`, czasy, progi życia). `WyrmFightTest` gra w to na sucho: kto robi to, o co prosi popis,
-  ma wyjść cały, kto stoi w miejscu, ma oberwać.
-- `WyrmMotion` rusza smokiem, `WyrmBody` pokazuje go jako 35 modeli, `WyrmProps` rysuje resztę (czerwone pola, głazy, serca,
-  ogniska, lawinę, zionięcie), a `WyrmStage` spina to z grą: zadaje obrażenia, gra dźwięki, liczy trafienia.
-- Zwykłe ciosy: łapa w ziemię, zamach łapą wzdłuż krawędzi, kłapnięcie, odłamki z góry. Łapa albo głowa, która chybi, zostaje
-  w lodzie, świeci na złoto i przyjmuje trafienia razy 1,5. Głowy uniesionej nad areną nie da się trafić.
-- Popisy (życie smoka stoi, dopóki trwają):
+- `Lair` to lista legowisk: kształt areny, kraina i słowo w komendzie. Która sala jest legowiskiem, wynika z krainy (`Lair.of`).
+- `DuelFight` prowadzi walkę co tick, bez Bukkit: kolejność ciosów, progi życia, przy których boss robi popis, ogłuszenie po
+  udanym popisie, znaki na podłodze. Boss dokłada swoje ciosy i popisy.
+- `DuelMotion` płynnie przechodzi z ruchu w ruch, `DuelBody` pokazuje ciało i płyty, które na nim rosną, `DuelProps` rysuje
+  czerwone pola i obrazki, a `DuelStage` spina to z grą: zadaje obrażenia, liczy trafienia, odsuwa gracza od ciała.
+- Popisy (życie bossa stoi, dopóki trwają) mają jedno rozwiązanie i nie da się ich przeturlać (`Blow.dodge`). Po udanym popisie
+  boss leży ogłuszony i wtedy zadaje się najwięcej.
+- Łapa, pięść albo głowa, która utknęła, świeci na złoto i przyjmuje trafienia razy 1,5.
+- Kto wejdzie w głowę, łapę albo ramię, tego gra wypycha na bok (`DuelStage.solids`), żeby kamera nie była w środku modelu.
+- Testy grają w to na sucho (`WyrmFightTest`, `KragorFightTest`): kto robi to, o co prosi popis, ma wyjść cały, kto stoi
+  w miejscu, ma oberwać.
+
+### Jak dodać następnego
+
+1. Wpis w `Lair` i w `Wilds.Shape`, klasa układająca bloki (jak `FrostLair`, `CraterLair`). Potem przesunąć `Vault.ORIGIN`.
+2. `<Boss>Fight` (zasady i liczby trudności), `<Boss>Motion` (ruch), `<Boss>Props` (rzeczy na arenie), `<Boss>Stage`
+   (dźwięki, iskry, gdzie ciało jest twarde). Dopisać go w `Duel.in` i `Duel.feats`; komenda powstaje sama.
+3. Model w `resourcepack/` na wzór `legendy_crater.py`; `legendy_giants.py` ma skóry 64 × 64 dla kolosów.
+
+### Skeld, Smok Szronu
+
+- Wisi na skraju przepaści (`FrostLair`). Zwykłe ciosy: łapa w ziemię, zamach łapą wzdłuż krawędzi, kłapnięcie, odłamki z góry.
+  Głowy uniesionej nad areną nie da się trafić. Liczby do strojenia trudności są w `WyrmFight`.
 
 | Popis | Przy życiu | Co zrobić | Kara |
 | --- | --- | --- | --- |
@@ -458,14 +475,32 @@ Pierwszy boss na próbę: Skeld, Smok Szronu (kraina 2, lochy 11–15). Pozostal
 | Zamieć | 32% | stać przy ognisku i uciec, gdy smok nad nim przelatuje | 5 co pół sekundy, przelot 26 |
 | Lawina | 14% | stanąć w przerwie w ścianie śniegu | 26 za każdą falę |
 
-- Po udanym popisie smok leży ogłuszony i wtedy zadaje się najwięcej. Popisów nie da się przeturlać (`Blow.dodge`).
-- `Wilds.Shape.LAIR` i `Lair` to nowy kształt sali: szeroka półka nad przepaścią, `FrostLair` układa jej bloki.
-  `Vault.lair(level)` mówi, które lochy mają legowisko. Nowe legowisko = przesunąć `Vault.ORIGIN`.
 - Długą szyję ustawia `Stance.reach`: mówi, gdzie ma być głowa, a `Rig` sam wygina ogniwa szyi.
-- W zamieci gracz widzi na 15 kratek, więc ogniska i nadlatujący smok mają świecący obrys (`WyrmBody.loom`), bo obrys widać
+- W zamieci gracz widzi na 15 kratek, więc ogniska i nadlatujący smok mają świecący obrys (`DuelBody.loom`), bo obrys widać
   też w ciemności. Serca pancerza mają złoty obrys, jak wszystko, co trzeba uderzyć.
-- Kto wejdzie w głowę albo łapę smoka, tego gra wypycha na bok (`WyrmBody.wayOut`), żeby kamera nie była w środku modelu.
 - Gra oświetla przedmioty z góry, więc pionowa ściana ze śniegu jest szara. Dlatego lawina ma pochylone, malowane płaty
   (`WyrmProps.LEANS`), a promień zionięcia składa się z arkuszy ustawionych pod kątem.
-- Modele, skóry i tabelę kości robi `resourcepack/legendy_lair.py` (`python3 legendy_lair.py` tylko je). Zmiana wymaga wgrania paczki.
-- Boss Rush, Wieża, Rajd i `/legendyadmin boss` pokazują na razie dawnego, małego Skelda w okrągłej sali.
+- Modele, skóry i tabelę kości robi `resourcepack/legendy_lair.py`.
+
+### Kragor, Żywy Wulkan
+
+- Stoi po pas w zatoce lawy, arena otacza go podkową (`CraterLair`). Zwykłe ciosy: pięść w skałę, obie pięści i fala ognia,
+  którą trzeba przeskoczyć, klaśnięcie obiema rękami wzdłuż zatoki, małe bomby z wulkanu na plecach. Od drugiej fazy skała za
+  pięścią pęka i bucha z niej ogień, a fale ognia są dwie. Liczby do strojenia trudności są w `KragorFight`.
+
+| Popis | Przy życiu | Co zrobić | Kara |
+| --- | --- | --- | --- |
+| Deszcz bomb | 80% i 14% | stanąć w zielonym świetle, cztery razy, za każdym razem gdzie indziej | 26 za każdą salwę |
+| Skorupa | 50% | stanąć na złotym pęknięciu, żeby uderzył w nie pięścią, i odskoczyć; tak trzy razy w 22 sekundy | wybuch na całą arenę (40) i 6% życia dla niego |
+| Lawa rośnie | 32% | wskoczyć na kolumnę i skakać dalej, zanim zatonie | 10 za każde oparzenie, 26 za cios w kolumnę |
+
+- Kolumny są na czas popisu prawdziwymi blokami (`POLISHED_BASALT`), bo tylko na blokach da się stać. Modele widać, gdy rosną
+  i toną. Przerwa między kolumnami to najwyżej dwie kratki, zawsze jest dokąd skoczyć (`KragorFight.LEAP`, `whole`).
+- Kolumna, w którą zaraz uderzy, świeci na czerwono dookoła (`crater_alarm`), kruszy się i trzeszczy coraz wyżej.
+- Kompani chodzą po powierzchni lawy (`Duel.surface`), a leżący partner jest przenoszony na najbliższą kolumnę.
+- Modele, skóry i tabelę kości robi `resourcepack/legendy_crater.py`.
+
+### O czym pamiętać
+
+- Zmiana modeli albo obrazków wymaga wgrania paczki.
+- Boss Rush, Wieża, Rajd i `/legendyadmin boss` pokazują na razie dawnych, małych bossów w okrągłej sali.

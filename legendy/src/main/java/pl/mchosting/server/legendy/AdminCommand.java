@@ -5,6 +5,7 @@ import static pl.mchosting.server.legendy.LegendMenu.text;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -98,20 +99,8 @@ final class AdminCommand {
                         .executes(c -> siege(c, 0))
                         .then(Commands.argument("loch", IntegerArgumentType.integer(1, AdminTools.DUNGEONS))
                                 .executes(c -> siege(c, IntegerArgumentType.getInteger(c, "loch")))))
-                .then(Commands.literal("smok")
-                        .executes(c -> duel(c, 0, null))
-                        .then(Commands.argument(
-                                        "loch", IntegerArgumentType.integer(5 * Vault.GIANT + 1, 5 * Vault.GIANT + 5))
-                                .executes(c -> duel(c, IntegerArgumentType.getInteger(c, "loch"), null))
-                                .then(Commands.argument("popis", StringArgumentType.word())
-                                        .suggests((c, builder) -> {
-                                            FEATS.keySet().forEach(builder::suggest);
-                                            return builder.buildFuture();
-                                        })
-                                        .executes(c -> duel(
-                                                c,
-                                                IntegerArgumentType.getInteger(c, "loch"),
-                                                StringArgumentType.getString(c, "popis"))))))
+                .then(duel(Lair.SHELF))
+                .then(duel(Lair.CRATER))
                 .then(Commands.literal("moby")
                         .then(Commands.argument("rodzaj", StringArgumentType.word())
                                 .suggests((c, builder) -> {
@@ -169,8 +158,10 @@ final class AdminCommand {
                 text("<yellow>/legendyadmin moby <rodzaj|wszystkie> [ile] [kraina 1–10] <gray>• przyzywa wrogów"));
         p.sendMessage(
                 text("<yellow>/legendyadmin krysztal [loch] <gray>• sama obrona kryształu (z placu albo z areny)"));
-        p.sendMessage(text("<yellow>/legendyadmin smok [loch 11–15] [" + String.join("|", FEATS.keySet())
-                + "] <gray>• walka ze Skeldem w jego legowisku (z placu albo z areny)"));
+        for (Lair lair : Lair.values())
+            p.sendMessage(text("<yellow>/legendyadmin " + lair.word + " [loch " + (5 * lair.region + 1) + "–"
+                    + (5 * lair.region + 5) + "] [" + String.join("|", Duel.feats(lair)) + "] <gray>• "
+                    + Battle.BOSSES[lair.region] + " w swoim legowisku (z placu albo z areny)"));
         p.sendMessage(text("<yellow>/legendyadmin boss <gray>| <yellow>miniboss <gray>• przyzywa bossa lochu"));
         p.sendMessage(text("<yellow>/legendyadmin kompani <gray>• chowa lub przywraca pomocników"));
         p.sendMessage(
@@ -432,26 +423,38 @@ final class AdminCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    /** The great feats of Skeld by the names the command knows them by. */
-    private static final Map<String, WyrmFight.Act> FEATS = new java.util.TreeMap<>(Map.of(
-            "oddech", WyrmFight.Act.BREATH,
-            "lawina", WyrmFight.Act.AVALANCHE,
-            "pancerz", WyrmFight.Act.ARMOUR,
-            "zamiec", WyrmFight.Act.BLIZZARD));
+    /** The fight with the boss of a lair alone: the dungeon is one of his region, the first if none is given. */
+    private LiteralArgumentBuilder<CommandSourceStack> duel(Lair lair) {
+        int first = 5 * lair.region + 1;
+        return Commands.literal(lair.word)
+                .executes(c -> duel(c, lair, first, null))
+                .then(Commands.argument("loch", IntegerArgumentType.integer(first, first + 4))
+                        .executes(c -> duel(c, lair, IntegerArgumentType.getInteger(c, "loch"), null))
+                        .then(Commands.argument("popis", StringArgumentType.word())
+                                .suggests((c, builder) -> {
+                                    Duel.feats(lair).forEach(builder::suggest);
+                                    return builder.buildFuture();
+                                })
+                                .executes(c -> duel(
+                                        c,
+                                        lair,
+                                        IntegerArgumentType.getInteger(c, "loch"),
+                                        StringArgumentType.getString(c, "popis")))));
+    }
 
-    /** The fight with Skeld alone, from the plaza or from the test arena; 0 is the first dungeon of his region. */
-    private int duel(CommandContext<CommandSourceStack> c, int dungeon, String feat) {
+    /** Starts it from the plaza or from the test arena. */
+    private int duel(CommandContext<CommandSourceStack> c, Lair lair, int dungeon, String feat) {
         Player p = player(c);
         Expedition room = rooms.get(p.getUniqueId());
         if (room == null || room.battle != null && !room.practising()) {
             p.sendMessage(text("<yellow>Użyj na placu Legend (/legendy) albo na arenie testowej."));
             return 0;
         }
-        if (feat != null && !FEATS.containsKey(feat)) {
-            p.sendMessage(text("<yellow>Popisy smoka: " + String.join(", ", FEATS.keySet())));
+        if (feat != null && !Duel.feats(lair).contains(feat)) {
+            p.sendMessage(text("<yellow>Popisy do wyboru: " + String.join(", ", Duel.feats(lair))));
             return 0;
         }
-        room.practiceDuel(dungeon > 0 ? dungeon - 1 : 5 * Vault.GIANT, feat == null ? null : FEATS.get(feat));
+        room.practiceDuel(dungeon - 1, feat);
         return Command.SINGLE_SUCCESS;
     }
 

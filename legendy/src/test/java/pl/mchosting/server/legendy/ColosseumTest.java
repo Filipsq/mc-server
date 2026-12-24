@@ -164,6 +164,9 @@ final class ColosseumTest {
             for (int i = 0; i < 6; i++) s.put("slot_" + i + "_occupied", BOOL);
         } else if (name.equals("grass_block") || name.equals("podzol") || name.equals("mycelium")) {
             s.put("snowy", BOOL);
+        } else if (name.equals("lava")) {
+            // 0 is a source, 8 falls straight down.
+            s.put("level", Set.of("0", "8"));
         }
         return s;
     }

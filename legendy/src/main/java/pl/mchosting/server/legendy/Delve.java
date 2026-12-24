@@ -126,7 +126,7 @@ final class Delve {
         if (floor < 0) return start(center());
         double south = switch (shape()) {
             case HALL -> 13;
-            case LAIR -> Lair.ENTRY;
+            case SHELF, CRATER -> shape().lair.entry;
             default -> 6;
         };
         Location at = center().add(0, 0, south);
@@ -139,7 +139,7 @@ final class Delve {
         if (open) return 38;
         return switch (shape()) {
             case HALL -> 20;
-            case LAIR -> 24;
+            case SHELF, CRATER -> 24;
             default -> 12;
         };
     }

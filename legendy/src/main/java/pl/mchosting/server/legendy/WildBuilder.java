@@ -29,7 +29,8 @@ final class WildBuilder {
     static final int FLOOR = -4;
 
     static WildCanvas build(int level, Shape shape, int variant) {
-        if (shape == Shape.LAIR) return FrostLair.build(level);
+        if (shape == Shape.SHELF) return FrostLair.build(level);
+        if (shape == Shape.CRATER) return CraterLair.build(level);
         WildBuilder b = new WildBuilder(level, shape, variant);
         b.land();
         b.landmark();

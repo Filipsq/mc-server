@@ -9,14 +9,14 @@ import java.util.Random;
 import java.util.Set;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
+import pl.mchosting.server.legendy.DuelFight.Prey;
 import pl.mchosting.server.legendy.WyrmFight.Act;
-import pl.mchosting.server.legendy.WyrmFight.Prey;
 import pl.mchosting.server.legendy.rig.Rig;
 import pl.mchosting.server.legendy.rig.Stance;
 
 /** What strikes has to be where the damage is, in the very tick it is dealt. */
 class WyrmMotionTest {
-    private final Rig rig = RigBoss.load(WyrmBody.KEY);
+    private final Rig rig = RigBoss.load(WyrmStage.KEY);
 
     /** A point of a bone in blocks from the middle of the arena. */
     private Vector3f point(WyrmMotion motion, Rig.Placed[] placed, String bone, float y, float z) {

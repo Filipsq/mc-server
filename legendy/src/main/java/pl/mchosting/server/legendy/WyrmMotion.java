@@ -7,11 +7,11 @@ import pl.mchosting.server.legendy.rig.Stance;
 import pl.mchosting.server.legendy.rig.Stance.Foot;
 
 /**
- * Moves Skeld in his lair: he hangs on the edge of the abyss with his front paws on the ice, leans over the arena as far
- * as a paw or his jaws have to reach, and flies when the blizzard blows. The {@link WyrmFight} says what he does and
- * when; every blow lands in the very tick the damage is dealt. Pure logic, no Bukkit.
+ * How Skeld moves in his lair: he hangs on the edge of the abyss with his front paws on the ice, leans over the arena as
+ * far as a paw or his jaws have to reach, and flies when the blizzard blows. The {@link WyrmFight} says what he does and
+ * when.
  */
-final class WyrmMotion {
+final class WyrmMotion extends DuelMotion<Act> {
     /** The edge of the abyss: where his place on the arena's z axis is. */
     static final double EDGE = -10;
     /** Where his head lies when he is stunned or dead, on the arena, and how it is turned. */
@@ -30,76 +30,17 @@ final class WyrmMotion {
 
     private static final Foot HIND_R = new Foot(13, -44, -60, .5f, .2f), HIND_L = new Foot(-13, -44, -60, .5f, -.2f);
 
-    /** Units to a block. */
-    private final double units;
-
     private final WyrmFight fight;
-
-    private Act act;
-    private int since;
-    private Stance shown, before;
-    private double lookX, lookZ;
-    /** Ticks since he died, or -1. */
-    private int died = -1;
-
-    private float jolt, joltSpeed;
-
-    /** Where he is besides his place at the edge, in blocks, and the way he faces, for flying. */
-    double x, y, z, yaw;
-
-    private double lastX, lastY, lastZ;
     /** True in the tick his wings beat down. */
     private boolean beat;
 
     WyrmMotion(Rig rig, WyrmFight fight) {
-        units = 16 / rig.scale();
+        super(rig, fight, EDGE, FALL);
         this.fight = fight;
     }
 
     boolean beats() {
         return beat;
-    }
-
-    /** He was hit and jerks. */
-    void hurt() {
-        joltSpeed += .05f;
-    }
-
-    void die() {
-        if (died < 0) died = 0;
-    }
-
-    boolean dying() {
-        return died >= 0;
-    }
-
-    /** Whether the abyss has swallowed him. */
-    boolean gone() {
-        return died >= FALL;
-    }
-
-    private double toX(double blocks) {
-        return blocks * units;
-    }
-
-    private double toZ(double arena) {
-        return (arena - EDGE) * units;
-    }
-
-    /** From 0 to 1, slow at both ends. */
-    private static float soft(double t) {
-        float x = (float) Math.clamp(t, 0, 1);
-        return x * x * (3 - 2 * x);
-    }
-
-    /** From 0 to 1, faster and faster: something heavy comes down. */
-    private static float drop(double t) {
-        float x = (float) Math.clamp(t, 0, 1);
-        return x * x;
-    }
-
-    private static double mix(double a, double b, double t) {
-        return a + (b - a) * t;
     }
 
     // ---------------------------------------------------------------- how he holds himself
@@ -529,7 +470,8 @@ final class WyrmMotion {
     }
 
     /** A last cry, then his head comes down on the ice, slides back and is gone. */
-    private Stance falling(int k) {
+    @Override
+    Stance falls(int k) {
         Stance cry = roaring(k, 1).set("head", -.8, .3, .25);
         if (k < 12) return shown.towards(cry, soft(k / 8.0));
         Stance flat = lying(12);
@@ -546,50 +488,32 @@ final class WyrmMotion {
         return s;
     }
 
-    /** One tick later. */
-    Stance tick() {
+    @Override
+    void place(Act act) {
         beat = false;
-        lastX = x;
-        lastY = y;
-        lastZ = z;
-        WyrmFight.Prey prey = fight.prey();
-        lookX += (prey.x() - lookX) * .09;
-        lookZ += (prey.z() - lookZ) * .09;
-        int t = fight.at();
-        if (act != fight.act() || t < since) {
-            before = shown;
-            act = fight.act();
-        }
-        since = t;
-        if (act != Act.BLIZZARD) x = y = z = yaw = 0;
-        Stance s;
-        if (died >= 0) s = falling(Math.min(FALL, died++));
-        else {
-            s = switch (act) {
-                case ENTER -> entering(t);
-                case WATCH -> watching(t);
-                case SLAM -> slamming(t);
-                case SWEEP -> sweeping(t);
-                case BITE -> biting(t);
-                case SHARDS -> roaring(t, soft(t / 9.0) * (1 - soft((t - fight.length() + 12) / 12.0)));
-                case BREATH -> breathing(t);
-                case AVALANCHE -> avalanching(t);
-                case RAGE -> raging(t);
-                case ARMOUR -> armoured(t);
-                case BLIZZARD -> flying(t);
-                case STUN -> stunned(t);
-            };
-            if (before != null && t < 9) s = before.towards(s, soft(t / 9.0));
-            shown = s.copy();
-        }
-        joltSpeed = (joltSpeed - jolt * .30f) * .72f;
-        jolt += joltSpeed;
-        s.add("neck1", -jolt * .5, 0, 0).add("head", -jolt * 1.2, jolt * .6, 0).add("jaw", jolt * 1.4, 0, 0);
-        return s;
+        if (act != Act.BLIZZARD) super.place(act);
     }
 
-    /** Whether he moved so far in this tick that nobody should see him glide there. */
-    boolean jumped() {
-        return Math.abs(x - lastX) + Math.abs(y - lastY) + Math.abs(z - lastZ) > 11;
+    @Override
+    Stance hold(Act act, int t) {
+        return switch (act) {
+            case ENTER -> entering(t);
+            case WATCH -> watching(t);
+            case SLAM -> slamming(t);
+            case SWEEP -> sweeping(t);
+            case BITE -> biting(t);
+            case SHARDS -> roaring(t, soft(t / 9.0) * (1 - soft((t - fight.length() + 12) / 12.0)));
+            case BREATH -> breathing(t);
+            case AVALANCHE -> avalanching(t);
+            case RAGE -> raging(t);
+            case ARMOUR -> armoured(t);
+            case BLIZZARD -> flying(t);
+            case STUN -> stunned(t);
+        };
+    }
+
+    @Override
+    void shake(Stance s, float jolt) {
+        s.add("neck1", -jolt * .5, 0, 0).add("head", -jolt * 1.2, jolt * .6, 0).add("jaw", jolt * 1.4, 0, 0);
     }
 }
