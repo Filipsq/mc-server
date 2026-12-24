@@ -246,9 +246,6 @@ enum Cosmetic {
         if (name.startsWith("SKRZYDLA_")) {
             return BackMount.WINGS3D;
         }
-        if (name.startsWith("PLASZCZ_")) {
-            return BackMount.WINGS;
-        }
         return name.startsWith("PLECAK_") ? BackMount.PACK : BackMount.CAPE;
     }
 

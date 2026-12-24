@@ -8,9 +8,9 @@ from PIL import Image
 
 import wings3d_kit
 from gear3d_beasts import ear
-from gear3d_form import around, evenly, rope, skin, solid, squircle
+from gear3d_form import around, evenly, rope, skin, solid, squircle, tube
 from gear3d_kit import GRAINS, MATERIALS, Piece, along, mix, ramp, rgb, turned, unit
-from gear3d_parts import flower, fur, hoop, outlined, pelt, plume, snowflake, star
+from gear3d_parts import flower, hoop, outlined, plume, snowflake, star
 
 
 def _knit(v, w, h, rnd, side):
@@ -194,7 +194,7 @@ def winter_hat():
     # the brim: a roll of fur
     skin(p, "snowfur", [around(5.6, 5.0, 7), around(5.9, 5.75, 6), around(7.0, 6.05, 5.5), around(8.1, 5.75, 6), around(8.5, 5.0, 7)], span=(0.95, 0.6))
     solid(p, (0, 7, 0), (10.6, 2, 10.6))
-    fur_roll(p, "snowfur", around(7.0, 5.7, 5.5, 32), 1.3, 22, 1.55)
+    fur_roll(p, "snowfur", around(7.0, 5.7, 5.5, 32), 1.3, 20, 1.65)
     # ear flaps and braids
     flap = [[(5.15 + 0.1 * math.sin(math.pi * t) + 0.12 * t, 6.2 - 4.4 * t, 0.2 + u * (2.5 - 1.5 * t * t)) for u in np.linspace(-1, 1, 5)] for t in (0, 0.35, 0.7, 1)]
     skin(p, "wool", flap, False, thick=0.8, pair=True, sides="ns", span=(0.5, 0.68))
@@ -203,9 +203,9 @@ def winter_hat():
     for i in range(6):
         p.box("snowwool" if i % 2 else "wool", (5.35 + 0.14 * (-1) ** i, 1.3 - 0.9 * i, 0.2 - 0.12 * i), (0.95, 1.15, 0.95), (0, 0, 24 * (-1) ** i), True)
     for s in (-1, 1):
-        ball_of_fur(p, "snowfur", (s * 5.35, -4.6, -0.6), 1.35, 0.9, WHITE_FUR, 12)
+        ball_of_fur(p, "snowfur", (s * 5.35, -4.6, -0.6), 1.35, 0.95, WHITE_FUR, 8)
     # the pompom
-    ball_of_fur(p, "snowfur", (0, 15.7, 0.2), 2.9, 1.35, WHITE_FUR, 40)
+    ball_of_fur(p, "snowfur", (0, 15.7, 0.2), 2.9, 1.35, WHITE_FUR, 30)
     outlined(p, snowflake(15), (0, 7.3, -7.0), 4.4, turned(4, 0, 0), 0.6, light=12)
     glints(p, ((4.4, 13.6, -3.8), (-5.6, 11.0, -4.4), (3.2, 18.2, 2.4)), "#8ad8ff")
     return p
@@ -322,7 +322,8 @@ def cowboy_hat():
             ring.append((x, y - 0.35 * dent * front + 0.25 * dent * max(0, z / r) - (0.9 * dent if y > 14 and abs(x) < 1.2 else 0), z * 1.04))
         rings.append(ring)
     skin(p, "suede", rings, lids="z", span=(0.72, 0.5), tone=lambda r, i: -0.12 * (r == 4))
-    solid(p, (0, 10, 0), (8.4, 5, 8.4))
+    solid(p, (0, 9.6, 0.4), (7.2, 4.2, 7.0))
+    solid(p, (0, 12.6, 0.8), (4.6, 1.8, 5.0))
     # the band
     for i in range(24):
         g = 15 * i
@@ -530,29 +531,17 @@ def wizard_hat():
     """A wizard's hat: a wide brim that waves, a tall soft cone that bends over, stars sewn on it, a band with a buckle and a
     little moon that hangs from the tip."""
     p = Piece(71)
-    rnd = p.rnd
-    # the brim: twelve flaps around the head, each at its own angle
-    flaps = 12
-    for i in range(flaps):
-        g = 360 / flaps * i
-        wave = math.sin(math.radians(g * 2 + 30)) * 9 + (6 if 60 < g < 120 else 0)
-        m = turned(0, -g, 0)
-        for near, far, drop in ((3.6, 7.0, wave * 0.5), (6.6, 9.6, wave)):
-            r = (near + far) / 2
-            wide = 2 * far * math.tan(math.pi / flaps) * 0.99
-            y = 8.0 + math.sin(math.radians(drop)) * (r - 4.4) * (1.0 if near < 5 else 1.0)
-            p.box("velvet", m @ (0, 0, -r) + (0, y, 0), (wide, 0.75, far - near), m @ turned(-drop, 0, 0), edge=0.4)
-            if near > 5:
-                p.box("gold", m @ (0, 0, -far) + (0, 8.0 + math.sin(math.radians(drop)) * (far - 4.4), 0), (wide + 0.1, 0.95, 0.5), m @ turned(-drop, 0, 0), edge=0.6)
-    # the cone: rings that get narrower along a bent line
-    line = p.path(((0, 8.2, 0), (0, 14.5, -0.6), (0.6, 19.5, 1.0), (4.0, 20.5, 6.4), (5.4, 16.6, 8.6)), 11)
 
-    def radius(t):
-        return 4.95 * (1 - t) ** 0.86 + 0.55
+    def lift(g, k):
+        return 8.2 + k * (1.5 * math.sin(math.radians(g * 2 + 40)) + 1.0 * math.sin(math.radians(g + 200)) - 0.5)
 
-    for i, (a, b) in enumerate(zip(line, line[1:])):
-        r = radius(i / 10)
-        p.round("velvet", (a + b) / 2, r, float(np.linalg.norm(b - a)) + r * 0.16, along(b - a, (0, 0, 1)), tone=0.05 * (-1) ** i, edge=0.7)
+    brim(p, "velvet", "dark", "gold", [around(lambda g, k=k: lift(g, k), r, 3.2 - k, 24) for r, k in ((4.6, 0), (7.2, 0.4), (9.9, 1.0))], span=(0.78, 0.5))
+    # the cone gets narrower along a bent line and lies in folds
+    line = p.path(((0, 8.0, 0), (0, 14.5, -0.6), (0.6, 19.8, 1.0), (4.0, 21.0, 6.4), (5.4, 16.6, 8.6)), 12)
+    wide = [5.0 * (1 - i / 12) ** 0.86 * (1 + 0.07 * (-1) ** i * (i > 0)) + 0.5 for i in range(13)]
+    tube(p, "velvet", line, wide, 12, (0, 0, -1), 2.3, "z", span=(0.6, 0.66), tone=lambda r, i: 0.07 * (-1) ** r)
+    for (a, b), r in zip(zip(line, line[1:]), wide):
+        solid(p, (a + b) / 2, (r * 1.2, float(np.linalg.norm(b - a)), r * 1.2), along(b - a, (0, 0, 1)))
     # the band, its buckle
     p.round("gold", (0, 8.75, -0.05), 5.95, 0.5)
     p.round("leather", (0, 9.7, -0.05), 5.8, 1.7)
@@ -563,11 +552,12 @@ def wizard_hat():
     sewn = sewn_star()
     # stars sewn on the cloth: t is how far up the cone, g the way around it
     for t, g, size in ((0.26, 48, 2.6), (0.4, -30, 2.0), (0.3, 140, 2.4), (0.42, -118, 2.2), (0.54, 26, 1.8), (0.24, -80, 1.8), (0.58, 100, 1.7), (0.7, -20, 1.4)):
-        i = min(int(t * 11), 10)
-        m = along(line[i + 1] - line[i], (0, 0, 1)) @ turned(0, g, 0)
-        slope = 4.95 * 0.86 / 13.5 * (1 - t) ** -0.14
-        spot = line[i] + (line[i + 1] - line[i]) * (t * 11 - i) - m @ (0, 0, radius(t) * 0.97 + 0.4)
-        p.picture(sewn, spot, (size, size, 0.0), m @ turned(math.degrees(slope), 0, 0), sides="n", light=12)
+        i = int(t * 12)
+        way = unit(line[i + 1] - line[i])
+        top = unit(np.array((0, 0, -1)) + way * way[2])
+        x, z = squircle(g, np.interp(t * 12, range(13), wide), 2.3)
+        out = np.cross(top, way) * x - top * z
+        p.picture(sewn, line[i] + (line[i + 1] - line[i]) * (t * 12 - i) + out + unit(out) * 0.3, (size, size, 0.0), along(way, -unit(out)), sides="n", light=12)
     # a moon on a thread
     tip = line[-1]
     p.box("gold", tip + (0.05, -0.9, 0.2), (0.25, 1.8, 0.25))

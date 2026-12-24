@@ -8,7 +8,9 @@ import json
 import os
 import re
 import shutil
+import sys
 
+import gear3d
 import products
 import wings3d
 
@@ -78,8 +80,7 @@ def main():
                 "models": models, "equipmentLayers": layers, "textures": textures,
                 "animation": f"{folder}/animations/{low}.json", "preview": f"{folder}/previews/{low}.png",
                 "website": f"{folder}/previews/{low}.webp",
-                "sources": {"boots": "resourcepack/wearables.py, toys.py", "gloves": "resourcepack/wearables.py, toys.py",
-                            "cape": "resourcepack/capes2.py", "wings": "resourcepack/wings3d.py"}[kind]})
+                "source": "resourcepack/" + (wings3d if kind == "wings" else sys.modules[gear3d.PIECES[low][0].__module__]).__name__ + ".py"})
         catalog.append(entry)
     with open(os.path.join(OUT, "catalog.json"), "w", encoding="utf-8") as f:
         json.dump({"collections": catalog}, f, ensure_ascii=False, indent=2)

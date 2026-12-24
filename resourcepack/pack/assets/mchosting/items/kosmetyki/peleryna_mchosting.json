@@ -1,6 +1,19 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "mchosting:item/kosmetyki/peleryna_mchosting"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "gui",
+        "model": {
+          "type": "minecraft:model",
+          "model": "mchosting:item/kosmetyki/peleryna_mchosting_ikona"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "mchosting:item/kosmetyki/peleryna_mchosting"
+    }
   }
 }

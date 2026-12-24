@@ -401,9 +401,8 @@ final class Wearers implements Listener {
         boolean lying = player.isGliding() || player.isSwimming() || player.isSleeping();
         Cosmetic back =
                 hidden || !pack ? null : wearing(cosmetics, Slot.PELERYNA).orElse(null);
-        Cosmetic wings = back != null && back.mount() == BackMount.WINGS ? back : null;
         boolean flows = ride && Gear.flows(back);
-        updateBack(player, state, lying || wings != null || flows ? null : back);
+        updateBack(player, state, lying || flows ? null : back);
         Cosmetic floating = hidden
                 ? null
                 : wearing(cosmetics, Slot.NAKRYCIE)
@@ -428,9 +427,6 @@ final class Wearers implements Listener {
             List<Cosmetic> together = new ArrayList<>();
             if (!hidden && pack) {
                 place.kinds().forEach(kind -> wearing(cosmetics, kind).ifPresent(together::add));
-            }
-            if (place.slot() == EquipmentSlot.CHEST && wings != null) {
-                together.add(wings);
             }
             updateShown(player, state, place.slot(), together, outfit.worn().get(place.place()));
         }

@@ -7,8 +7,8 @@ import numpy as np
 from PIL import Image
 
 import wings3d_kit
-from gear3d_kit import MATERIALS, Piece, mix, ramp, rgb, smooth, turned, unit
-from gear3d_parts import CAPE_JOINTS, calm, drape, fur, glow_lines, pelt, veil
+from gear3d_kit import MATERIALS, Piece, mix, ramp, rgb, turned, unit
+from gear3d_parts import CAPE_JOINTS, drape, glow_lines, pelt, veil
 
 MATERIALS.update({
     "slate": (("#070b16", "#0f1828", "#1a283e", "#293d58", "#3f5a78", "#7096ae"), "stone", 0.24, 0.9),

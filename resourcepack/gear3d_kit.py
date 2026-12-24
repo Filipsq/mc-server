@@ -652,8 +652,15 @@ class Baked:
         a, c = np.linspace(-0.9, 0.9, nu), np.linspace(-0.9, 0.9, nv)
         spots = middle + np.outer(np.repeat(c * hv, nu), over) + np.outer(np.tile(a * hu, nv), across)
         sky = walls.open(spots, out, across, close).reshape(nv, nu)
+        lost = walls.inside(spots + out * 0.03, close).reshape(nv, nu)
+        if lost.any() and not lost.all():  # a spot inside another box is seen by nobody: it takes the shade of those beside it
+            row, column = np.indices((nv, nu)).reshape(2, -1)
+            near = 1 / ((row[:, None] - row) ** 2 + (column[:, None] - column) ** 2 + 0.01) ** 2 * ~lost.ravel()
+            even = walls.inside(spots + out * 0.03, close[np.abs(out @ walls.m[close]).max(1) > 0.97]).reshape(nv, nu)
+            sky = np.where(lost, (near @ sky.ravel() / near.sum(1)).reshape(nv, nu) * np.where(even, 1, 0.55), sky)  # darker in a crease
         image = np.asarray(Image.fromarray(sky.astype(np.float32), "F").resize((w, h), Image.BILINEAR))
         s = np.clip(0.22 + 0.86 * image, 0, 1.04)[..., None]
+        s = np.maximum(s, 1 - (1 - s) * (1 - max(0, b.light - 8) / 7))  # what glows lies in no shade
         s = np.round(s * 14) / 14  # shade in steps, like the rest of the drawing
         picture = (picture * s + self.shadow * (1 - np.minimum(s, 1)) * 0.6) * lean(out)
         picture /= np.maximum(1, picture.max(2, keepdims=True) / 255)

@@ -50,19 +50,19 @@ class CosmeticTest {
         }
     }
 
-    /** Capes swing, backpacks are stiff, wings and cloaks are drawn by the game; only the back has a mount. */
+    /** Capes swing, backpacks are stiff, wings beat; only the back has a mount. */
     @Test
     void backThingsKnowHowTheyAreWorn() {
         assertEquals(BackMount.CAPE, Cosmetic.PELERYNA_BOHATERA.mount());
         assertEquals(BackMount.CAPE, Cosmetic.PELERYNA_ZORZY_POLARNEJ.mount());
         assertEquals(BackMount.WINGS3D, Cosmetic.SKRZYDLA_FENIKSA.mount());
         assertEquals(BackMount.WINGS3D, Cosmetic.SKRZYDLA_ZORZY.mount());
-        assertEquals(BackMount.WINGS, Cosmetic.PLASZCZ_ZORZY.mount());
+        assertEquals(BackMount.CAPE, Cosmetic.PLASZCZ_ZORZY.mount());
         assertEquals(BackMount.PACK, Cosmetic.PLECAK_LISEK.mount());
         assertEquals("peleryna.skrzydla_feniksa", Cosmetic.SKRZYDLA_FENIKSA.id());
         assertEquals(
-                "kosmetyki/zestaw/rekawice_ogniste__plaszcz_zorzy",
-                Pack.layers(List.of(Cosmetic.REKAWICE_OGNISTE, Cosmetic.PLASZCZ_ZORZY)));
+                "kosmetyki/zestaw/zbroja_feniksa__rekawice_ogniste",
+                Pack.layers(List.of(Cosmetic.ZBROJA_FENIKSA, Cosmetic.REKAWICE_OGNISTE)));
         for (Cosmetic cosmetic : Cosmetic.values()) {
             assertEquals(cosmetic.slot() == Slot.PELERYNA, cosmetic.mount() != null, cosmetic.name());
         }

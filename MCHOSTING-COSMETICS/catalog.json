@@ -577,10 +577,9 @@
       "currency": "mcoin",
       "description": "Widać ją na Twoich plecach w każdej grze.",
       "equipmentSlot": "back",
-      "mount": "equipment_wings",
+      "mount": "item_display_rider",
       "models": {
-        "item": "mchosting:kosmetyki/plaszcz_zorzy",
-        "equipment": "mchosting:kosmetyki/plaszcz_zorzy"
+        "item": "mchosting:kosmetyki/plaszcz_zorzy"
       },
       "assets": {
         "icon": "gui/products/peleryna_plaszcz_zorzy.png",
@@ -588,7 +587,7 @@
         "website": "website/peleryna_plaszcz_zorzy.webp"
       },
       "animation": {
-        "type": "native_elytra_fold"
+        "type": "cape_swing"
       },
       "previewDurationSeconds": 15,
       "enabled": true,

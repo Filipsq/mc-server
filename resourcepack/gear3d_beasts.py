@@ -104,6 +104,17 @@ def gaze(w=6, h=7, iris="#50c850", dark="#0a0a14", closed=False, slit=False):
     return image
 
 
+def dragon_eye(iris="#ffc818", rim="#201004", light="#fff4a0"):
+    """A burning eye with a slit, 8 x 6 pixels; its inner corner is at the left."""
+    rows = ("....xxx.", "..xxiipx", ".xilipix", "xilipiix", ".xxiiix.", "...xxx..")
+    image = Image.new("RGBA", (8, 6), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c != ".":
+                image.putpixel((x, y), rgb({"x": rim, "p": rim, "i": iris, "l": light}[c]) + (255,))
+    return image
+
+
 def eyes(p, at, size, picture, turn=(0, -14, 0), light=4, deep=0.35):
     """A pair of eyes that stand out a little."""
     p.picture(picture, at, (size, size * picture.height / picture.width, deep), turn, True, "n", light)
@@ -188,4 +199,4 @@ def butterfly(w=15, h=11, frames=8, tones=("#1c4cc8", "#38a8ff", "#c8f4ff"), edg
     return out
 
 
-__all__ = ["MATERIALS", "butterfly", "coat_of", "ear", "eyes", "gaze", "lock", "orb", "paw", "snout", "spot", "tube", "unit", "whiskers"]
+__all__ = ["MATERIALS", "butterfly", "coat_of", "dragon_eye", "ear", "eyes", "gaze", "lock", "orb", "paw", "snout", "spot", "tube", "unit", "whiskers"]

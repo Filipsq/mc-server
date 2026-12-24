@@ -16,6 +16,8 @@ import numpy as np
 
 import gear3d_aurora
 import gear3d_bat
+import gear3d_capes
+import gear3d_cloaks
 import gear3d_galaxy
 import gear3d_glacier
 import gear3d_heaven
@@ -24,13 +26,15 @@ import gear3d_hoods
 import gear3d_perched
 import gear3d_phoenix
 import gear3d_rainbow
+import gear3d_royal
 import gear3d_sakura
 import gear3d_storm
 import gear3d_tree
 from gear3d_kit import Baked, Box, turned
 
 FILES = (gear3d_phoenix, gear3d_glacier, gear3d_aurora, gear3d_bat, gear3d_heaven, gear3d_sakura, gear3d_storm, gear3d_galaxy,
-         gear3d_rainbow, gear3d_tree, gear3d_hats, gear3d_hoods, gear3d_perched)
+         gear3d_rainbow, gear3d_tree, gear3d_hats, gear3d_hoods, gear3d_perched,
+         gear3d_capes, gear3d_cloaks, gear3d_royal)
 
 
 def _all(what):

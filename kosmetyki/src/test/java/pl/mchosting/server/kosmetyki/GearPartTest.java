@@ -57,25 +57,22 @@ class GearPartTest {
         }
     }
 
-    /** One item on the chest shows armour, gloves and a cloak together: the pack has a file for every choice. */
+    /** One item on the chest shows armour and gloves together: the pack has a file for every choice. */
     @Test
     void everyChoiceOfThingsOnTheChestHasItsLayers() {
-        List<Cosmetic> cloaks = Cosmetic.in(Slot.PELERYNA).stream()
-                .filter(back -> back.mount() == BackMount.WINGS)
-                .toList();
         assertEquals("kosmetyki/zbroja_feniksa", Pack.layers(List.of(Cosmetic.ZBROJA_FENIKSA)));
-        assertEquals(
-                "kosmetyki/zestaw/zbroja_feniksa__rekawice_ogniste__plaszcz_zorzy",
-                Pack.layers(List.of(Cosmetic.ZBROJA_FENIKSA, Cosmetic.REKAWICE_OGNISTE, Cosmetic.PLASZCZ_ZORZY)));
-        for (Cosmetic glove : Cosmetic.in(Slot.REKAWICE)) {
-            cloaks.forEach(cloak -> layers(Pack.layers(List.of(glove, cloak))));
-        }
         for (Cosmetic armour : Cosmetic.in(Slot.ZBROJA)) {
-            cloaks.forEach(cloak -> layers(Pack.layers(List.of(armour, cloak))));
             for (Cosmetic glove : Cosmetic.in(Slot.REKAWICE)) {
                 layers(Pack.layers(List.of(armour, glove)));
-                cloaks.forEach(cloak -> layers(Pack.layers(List.of(armour, glove, cloak))));
             }
+        }
+    }
+
+    /** Every cape hangs in boards that swing one under the other. */
+    @Test
+    void everyCapeFlows() {
+        for (Cosmetic back : Cosmetic.in(Slot.PELERYNA)) {
+            assertEquals(back.mount() == BackMount.CAPE, Gear.flows(back), back.name());
         }
     }
 

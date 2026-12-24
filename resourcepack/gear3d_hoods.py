@@ -6,10 +6,10 @@ import numpy as np
 from PIL import Image
 
 import wings3d_kit
-from gear3d_beasts import coat_of, ear, eyes, gaze, lock, orb, snout, spot, tube, whiskers
+from gear3d_beasts import coat_of, dragon_eye, ear, eyes, gaze, lock, orb, snout, tube, whiskers
 from gear3d_form import around, evenly, plate, rope, skin, solid, squircle
-from gear3d_kit import GRAINS, MATERIALS, Piece, along, mix, ramp, rgb, turned, unit
-from gear3d_parts import flower, outlined, plume, star
+from gear3d_kit import GRAINS, MATERIALS, Piece, along, mix, rgb, turned, unit
+from gear3d_parts import flower, plume
 
 
 def _curls(v, w, h, rnd, side):
@@ -172,7 +172,7 @@ def cat_hood():
                ("#f4f6ff", lambda x, y, z: ((y < 8.2) & (y > 6.4) & (np.abs(x) < 2.6) & (z < -4)) * 1.0)]
     hood(p, "ashen", "rosy", "snowy", coat_of(stripes))
     snout(p, "snowy", (0, 7.9, -5.5), (1.2, 0.85, 0.75), "rosy", (1.0, 0.6, 0.6))
-    eyes(p, (2.5, 9.15, -5.15), 2.3, gaze(9, 8, "#78f050", "#142010", slit=True), (-12, -14, 0), light=8)
+    eyes(p, (2.5, 9.15, -5.15), 2.3, gaze(9, 8, "#a8ff60", "#142c10", slit=True), (-12, -14, 0), light=8)
     whiskers(p, (1.9, 7.9, -6.0), 3.4)
     ear(p, "ashen", "rosy", (3.0, 10.4, 0.4), (0.42, 1, 0.05), 3.6, 4.0, 1.5, (-0.14, 0, -1), 0.6, True, tuft=("#c8d0e8", "#ffffff", "#ffffff"))
     for way, at in (((1, -0.5, -0.1), (5.2, 7.6, -3.6)), ((1, -0.95, -0.1), (5.1, 6.2, -3.8))):
@@ -241,10 +241,9 @@ def dragon_hood():
         p.box("jade", (s * 1.15, 9.45, -7.1), (1.4, 0.6, 1.1), (-24, 0, s * -10), tone=0.2)
     for x, z, long in ((0.7, -7.55, 1.0), (1.9, -7.35, 1.5), (3.0, -6.5, 1.1), (3.7, -5.6, 0.9)):
         p.horn("ivory", ((x, 7.35, z), (x, 7.35 - long * 0.6, z - 0.05), (x * 0.99, 7.3 - long, z + 0.1)), 0.7, 0.24, 2, True, face=(0, 0, -1))
-    glow = gaze(7, 6, "#ffd020", "#3c1800", slit=True)
-    eyes(p, (2.75, 9.7, -5.1), 1.8, glow, (-18, -24, 0), light=14)
+    eyes(p, (2.95, 9.75, -5.45), 2.5, dragon_eye(), (-14, -20, 6), light=15)
     for s in (-1, 1):  # brows
-        p.horn("jade", ((s * 1.2, 10.4, -5.6), (s * 2.6, 11.0, -5.2), (s * 4.6, 11.6, -3.6)), 0.9, 0.5, 4, face=(0, 0, -1), ribs=False)
+        p.horn("jade", ((s * 1.2, 10.5, -5.7), (s * 2.8, 11.7, -5.3), (s * 4.8, 12.2, -3.6)), 0.9, 0.5, 4, face=(0, 0, -1), ribs=False)
     # horns, fins at the cheeks, the crest
     p.horn("horn", ((2.6, 10.8, -0.8), (4.6, 13.2, -0.6), (5.4, 15.6, 2.2), (4.6, 17.4, 5.0)), 2.0, 0.5, 8, True, ribs=True)
     p.horn("horn", ((4.4, 9.4, 0.6), (6.6, 10.2, 1.4), (7.8, 11.8, 3.4)), 1.2, 0.35, 4, True)
@@ -458,4 +457,3 @@ PIECES = {
     "glowa_afro": (afro, "head"),
     "glowa_irokez": (mohawk, "head"),
 }
-_ = (ramp, star, outlined, spot)

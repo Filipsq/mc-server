@@ -40,8 +40,8 @@ final class Pack {
     static final int GAME_SHOPS_WINDOW = 31;
 
     /**
-     * The equipment that shows these things together: one item on the chest carries armour, gloves and a cloak, in this
-     * order. The resource pack has one ready for every choice of them.
+     * The equipment that shows these things together: one item on the chest carries armour and gloves, in this order.
+     * The resource pack has one ready for every choice of them.
      */
     static String layers(List<Cosmetic> worn) {
         return worn.size() == 1

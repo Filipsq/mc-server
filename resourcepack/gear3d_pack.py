@@ -377,24 +377,15 @@ def pair_model(piece, refs, apart):
 
 
 def together(kit):
-    """One item on the chest shows armour, gloves and a cloak at once: an equipment file for every choice of them (Pack.layers;
-    gloves with a cloak are in backwear.py). The gloves lie over the sleeves of the armour."""
-    import backwear
+    """One item on the chest shows armour and gloves at once: an equipment file for every pair of them (Pack.layers). The
+    gloves lie over the sleeves of the armour."""
     import wearables
-    import wings3d
 
     gloves = [name for name, _, boot in wearables.names() if not boot]
-    cloaks = [name for name in backwear.WINGS if name not in wings3d.WINGS]
     for armour in (name for name, (_, place) in gear3d.PIECES.items() if place == "body"):
-        for glove in (None, *gloves):
-            for cloak in (None, *cloaks):
-                worn = [name for name in (armour, glove, cloak) if name]
-                if len(worn) == 1:
-                    continue
-                layers = {"humanoid": [{"texture": "mchosting:kosmetyki/" + name} for name in (armour, glove) if name]}
-                if cloak:
-                    layers["wings"] = [{"texture": "mchosting:kosmetyki/" + cloak}]
-                kit.write_json({"layers": layers}, "equipment", "kosmetyki", "zestaw", "__".join(worn) + ".json")
+        for glove in gloves:
+            layers = {"humanoid": [{"texture": "mchosting:kosmetyki/" + name} for name in (armour, glove)]}
+            kit.write_json({"layers": layers}, "equipment", "kosmetyki", "zestaw", f"{armour}__{glove}.json")
 
 
 def build(kit, names=None):

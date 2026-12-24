@@ -86,3 +86,55 @@ buty_natury buty_natury_l leg_l -2.400 6.350 -0.150 0.46875
 peleryna_drzewa_zycia peleryna_drzewa_zycia_1 cape 0.390 -1.908 2.346 0.46875 0.000 0.000 0.000
 peleryna_drzewa_zycia peleryna_drzewa_zycia_2 cape -0.348 -2.901 2.229 0.46875 0.000 -5.714 1.000
 peleryna_drzewa_zycia peleryna_drzewa_zycia_3 cape 0.000 -5.629 2.769 0.46875 0.000 -11.429 1.600
+peleryna_bohatera peleryna_bohatera_1 cape 0.030 -2.461 2.576 0.46875 0.000 0.000 0.000
+peleryna_bohatera peleryna_bohatera_2 cape 0.091 -3.095 2.782 0.46875 0.000 -5.714 1.000
+peleryna_bohatera peleryna_bohatera_3 cape 0.000 -5.361 2.429 0.46875 0.000 -11.429 1.600
+peleryna_ognista peleryna_ognista_1 cape 0.000 -1.642 2.667 0.46875 0.000 0.000 0.000
+peleryna_ognista peleryna_ognista_2 cape -0.341 -2.895 2.698 0.46875 0.000 -5.714 1.000
+peleryna_ognista peleryna_ognista_3 cape 0.150 -5.219 2.280 0.46875 0.000 -11.429 1.600
+peleryna_nietoperza peleryna_nietoperza_1 cape 0.000 -0.392 2.150 0.46875 0.000 0.000 0.000
+peleryna_nietoperza peleryna_nietoperza_2 cape 0.000 -2.198 2.416 0.46875 0.000 -5.714 1.000
+peleryna_nietoperza peleryna_nietoperza_3 cape 0.000 -4.682 2.241 0.46875 0.000 -11.429 1.600
+peleryna_balwanka peleryna_balwanka_1 cape 0.000 -4.194 3.604 0.46875 0.000 0.000 0.000
+peleryna_balwanka peleryna_balwanka_2 cape 0.000 -3.163 4.516 0.46875 0.000 -5.714 1.000
+peleryna_balwanka peleryna_balwanka_3 cape 0.026 -4.617 3.740 0.46875 0.000 -11.429 1.600
+peleryna_krolewska peleryna_krolewska_1 cape 0.025 -2.061 4.361 0.46875 0.000 0.000 0.000
+peleryna_krolewska peleryna_krolewska_2 cape -0.004 -5.150 5.388 0.46875 0.000 -5.714 1.000
+peleryna_krolewska peleryna_krolewska_3 cape -0.008 -4.625 4.733 0.46875 0.000 -11.429 1.600
+peleryna_gwiezdna peleryna_gwiezdna_1 cape 0.000 -2.737 3.290 0.46875 0.000 0.000 0.000
+peleryna_gwiezdna peleryna_gwiezdna_2 cape 0.000 -1.079 1.829 0.46875 0.000 -5.714 1.000
+peleryna_gwiezdna peleryna_gwiezdna_3 cape 0.126 -5.444 2.449 0.46875 0.000 -11.429 1.600
+peleryna_kresu peleryna_kresu_1 cape 0.000 -2.252 2.699 0.46875 0.000 0.000 0.000
+peleryna_kresu peleryna_kresu_2 cape 0.000 -2.972 2.728 0.46875 0.000 -5.714 1.000
+peleryna_kresu peleryna_kresu_3 cape -0.153 -5.484 2.660 0.46875 0.000 -11.429 1.600
+peleryna_teczowa peleryna_teczowa_1 cape 0.000 -2.216 2.811 0.46875 0.000 0.000 0.000
+peleryna_teczowa peleryna_teczowa_2 cape 0.000 -2.787 2.580 0.46875 0.000 -5.714 1.000
+peleryna_teczowa peleryna_teczowa_3 cape -0.293 -7.886 3.072 0.46875 0.000 -11.429 1.600
+peleryna_gwiazdy_avalonu peleryna_gwiazdy_avalonu_1 cape 0.000 -2.390 3.227 0.46875 0.000 0.000 0.000
+peleryna_gwiazdy_avalonu peleryna_gwiazdy_avalonu_2 cape 0.000 -4.420 2.601 0.46875 0.000 -5.714 1.000
+peleryna_gwiazdy_avalonu peleryna_gwiazdy_avalonu_3 cape 0.000 -4.752 2.586 0.46875 0.000 -11.429 1.600
+peleryna_spektrum peleryna_spektrum_1 cape 0.000 -4.036 2.704 0.46875 0.000 0.000 0.000
+peleryna_spektrum peleryna_spektrum_2 cape 0.000 -1.807 2.394 0.46875 0.000 -5.714 1.000
+peleryna_spektrum peleryna_spektrum_3 cape -0.085 -5.910 2.099 0.46875 0.000 -11.429 1.600
+peleryna_nocnych_szczytow peleryna_nocnych_szczytow_1 cape -0.000 -3.125 1.845 0.46875 0.000 0.000 0.000
+peleryna_nocnych_szczytow peleryna_nocnych_szczytow_2 cape 0.000 -3.176 3.361 0.46875 0.000 -5.714 1.000
+peleryna_nocnych_szczytow peleryna_nocnych_szczytow_3 cape -0.120 -4.877 4.089 0.46875 0.000 -11.429 1.600
+peleryna_bursztynowa peleryna_bursztynowa_1 cape 0.000 -3.170 2.598 0.46875 0.000 0.000 0.000
+peleryna_bursztynowa peleryna_bursztynowa_2 cape 0.000 -2.348 3.234 0.46875 0.000 -5.714 1.000
+peleryna_bursztynowa peleryna_bursztynowa_3 cape -0.008 -3.697 4.201 0.46875 0.000 -11.429 1.600
+peleryna_otchlani peleryna_otchlani_1 cape 0.000 -2.255 2.838 0.46875 0.000 0.000 0.000
+peleryna_otchlani peleryna_otchlani_2 cape 0.000 -2.602 2.757 0.46875 0.000 -5.714 1.000
+peleryna_otchlani peleryna_otchlani_3 cape 0.100 -5.030 3.558 0.46875 0.000 -11.429 1.600
+peleryna_smoczej_luski peleryna_smoczej_luski_1 cape 0.000 -2.396 2.528 0.46875 0.000 0.000 0.000
+peleryna_smoczej_luski peleryna_smoczej_luski_2 cape 0.000 -2.869 2.746 0.46875 0.000 -5.714 1.000
+peleryna_smoczej_luski peleryna_smoczej_luski_3 cape 0.000 -4.429 2.979 0.46875 0.000 -11.429 1.600
+peleryna_mchosting peleryna_mchosting_1 cape -0.000 -2.126 2.355 0.46875 0.000 0.000 0.000
+peleryna_mchosting peleryna_mchosting_2 cape 0.000 -2.702 2.670 0.46875 0.000 -5.714 1.000
+peleryna_mchosting peleryna_mchosting_3 cape 0.000 -5.979 2.650 0.46875 0.000 -11.429 1.600
+plaszcz_zorzy plaszcz_zorzy_1 cape 0.000 -2.564 5.522 0.46875 0.000 0.000 0.000
+plaszcz_zorzy plaszcz_zorzy_2 cape 0.000 -2.177 5.173 0.46875 0.000 -5.714 1.000
+plaszcz_zorzy plaszcz_zorzy_3 cape -0.000 -5.105 2.884 0.46875 0.000 -11.429 1.600
+rekawice_zlote rekawice_zlote_p arm_p 2.147 -6.858 0.000 0.46875 own
+rekawice_zlote rekawice_zlote_l arm_l -2.147 -6.858 0.000 0.46875 own
+buty_zlote buty_zlote_p leg_p 0.600 4.844 -0.820 0.46875
+buty_zlote buty_zlote_l leg_l -0.600 4.844 -0.820 0.46875

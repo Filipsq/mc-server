@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 
 import wings3d_kit
-from gear3d_kit import MATERIALS, Piece, mix, ramp, rgb, turned, unit
+from gear3d_kit import MATERIALS, Piece, ramp, rgb, turned, unit
 from gear3d_parts import CAPE_JOINTS, drape, web, wing
 
 MATERIALS.update({

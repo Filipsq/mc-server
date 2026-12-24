@@ -32,7 +32,7 @@
           "animation": "01_feniks/animations/buty_ogniste.json",
           "preview": "01_feniks/previews/buty_ogniste.png",
           "website": "01_feniks/previews/buty_ogniste.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_phoenix.py"
         },
         {
           "id": "rekawice.ogniste",
@@ -59,7 +59,7 @@
           "animation": "01_feniks/animations/rekawice_ogniste.json",
           "preview": "01_feniks/previews/rekawice_ogniste.png",
           "website": "01_feniks/previews/rekawice_ogniste.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_phoenix.py"
         },
         {
           "id": "peleryna.feniksa",
@@ -84,7 +84,7 @@
           "animation": "01_feniks/animations/peleryna_feniksa.json",
           "preview": "01_feniks/previews/peleryna_feniksa.png",
           "website": "01_feniks/previews/peleryna_feniksa.webp",
-          "sources": "resourcepack/capes2.py"
+          "source": "resourcepack/gear3d_phoenix.py"
         },
         {
           "id": "peleryna.skrzydla_feniksa",
@@ -107,7 +107,7 @@
           "animation": "01_feniks/animations/skrzydla_feniksa.json",
           "preview": "01_feniks/previews/skrzydla_feniksa.png",
           "website": "01_feniks/previews/skrzydla_feniksa.webp",
-          "sources": "resourcepack/wings3d.py"
+          "source": "resourcepack/wings3d.py"
         }
       ]
     },
@@ -135,19 +135,13 @@
           ],
           "textures": [
             "buty_lodowe_3d.png",
-            "buty_lodowe_dark.png",
-            "buty_lodowe_gem.png",
-            "buty_lodowe_glow.png",
             "buty_lodowe_ikona.png",
-            "buty_lodowe_main.png",
-            "buty_lodowe_shine.png",
-            "buty_lodowe_trim.png",
             "buty_lodowe.png"
           ],
           "animation": "02_lodowiec/animations/buty_lodowe.json",
           "preview": "02_lodowiec/previews/buty_lodowe.png",
           "website": "02_lodowiec/previews/buty_lodowe.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_glacier.py"
         },
         {
           "id": "rekawice.lodowe",
@@ -180,7 +174,7 @@
           "animation": "02_lodowiec/animations/rekawice_lodowe.json",
           "preview": "02_lodowiec/previews/rekawice_lodowe.png",
           "website": "02_lodowiec/previews/rekawice_lodowe.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_glacier.py"
         },
         {
           "id": "peleryna.lodowego_straznika",
@@ -197,7 +191,6 @@
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_lodowego_straznika.png",
             "peleryna_lodowego_straznika_3d.png",
             "peleryna_lodowego_straznika_3d_live.png",
             "peleryna_lodowego_straznika_3d_live.png.mcmeta",
@@ -206,7 +199,7 @@
           "animation": "02_lodowiec/animations/peleryna_lodowego_straznika.json",
           "preview": "02_lodowiec/previews/peleryna_lodowego_straznika.png",
           "website": "02_lodowiec/previews/peleryna_lodowego_straznika.webp",
-          "sources": "resourcepack/capes2.py"
+          "source": "resourcepack/gear3d_glacier.py"
         },
         {
           "id": "peleryna.skrzydla_krysztalowe",
@@ -229,7 +222,7 @@
           "animation": "02_lodowiec/animations/skrzydla_krysztalowe.json",
           "preview": "02_lodowiec/previews/skrzydla_krysztalowe.png",
           "website": "02_lodowiec/previews/skrzydla_krysztalowe.webp",
-          "sources": "resourcepack/wings3d.py"
+          "source": "resourcepack/wings3d.py"
         }
       ]
     },
@@ -259,20 +252,13 @@
             "buty_zorzy_3d.png",
             "buty_zorzy_3d_live.png",
             "buty_zorzy_3d_live.png.mcmeta",
-            "buty_zorzy_dark.png",
-            "buty_zorzy_gem.png",
-            "buty_zorzy_glow.png",
             "buty_zorzy_ikona.png",
-            "buty_zorzy_main.png",
-            "buty_zorzy_shine.png",
-            "buty_zorzy_trim.png",
-            "buty_zorzy_violet.png",
             "buty_zorzy.png"
           ],
           "animation": "03_zorza/animations/buty_zorzy.json",
           "preview": "03_zorza/previews/buty_zorzy.png",
           "website": "03_zorza/previews/buty_zorzy.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_aurora.py"
         },
         {
           "id": "rekawice.zorzy",
@@ -308,7 +294,7 @@
           "animation": "03_zorza/animations/rekawice_zorzy.json",
           "preview": "03_zorza/previews/rekawice_zorzy.png",
           "website": "03_zorza/previews/rekawice_zorzy.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_aurora.py"
         },
         {
           "id": "peleryna.zorzy_polarnej",
@@ -325,8 +311,6 @@
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_zorzy_polarnej.png",
-            "peleryna_zorzy_polarnej.png.mcmeta",
             "peleryna_zorzy_polarnej_3d.png",
             "peleryna_zorzy_polarnej_3d_live.png",
             "peleryna_zorzy_polarnej_3d_live.png.mcmeta",
@@ -335,7 +319,7 @@
           "animation": "03_zorza/animations/peleryna_zorzy_polarnej.json",
           "preview": "03_zorza/previews/peleryna_zorzy_polarnej.png",
           "website": "03_zorza/previews/peleryna_zorzy_polarnej.webp",
-          "sources": "resourcepack/capes2.py"
+          "source": "resourcepack/gear3d_aurora.py"
         },
         {
           "id": "peleryna.skrzydla_zorzy",
@@ -358,7 +342,7 @@
           "animation": "03_zorza/animations/skrzydla_zorzy.json",
           "preview": "03_zorza/previews/skrzydla_zorzy.png",
           "website": "03_zorza/previews/skrzydla_zorzy.webp",
-          "sources": "resourcepack/wings3d.py"
+          "source": "resourcepack/wings3d.py"
         }
       ]
     },
@@ -386,21 +370,13 @@
           ],
           "textures": [
             "buty_otchlani_3d.png",
-            "buty_otchlani_bone.png",
-            "buty_otchlani_dark.png",
-            "buty_otchlani_gem.png",
-            "buty_otchlani_glow.png",
             "buty_otchlani_ikona.png",
-            "buty_otchlani_main.png",
-            "buty_otchlani_shine.png",
-            "buty_otchlani_trim.png",
-            "buty_otchlani_violet.png",
             "buty_otchlani.png"
           ],
           "animation": "04_nietoperz/animations/buty_otchlani.json",
           "preview": "04_nietoperz/previews/buty_otchlani.png",
           "website": "04_nietoperz/previews/buty_otchlani.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_bat.py"
         },
         {
           "id": "rekawice.otchlani",
@@ -435,7 +411,7 @@
           "animation": "04_nietoperz/animations/rekawice_otchlani.json",
           "preview": "04_nietoperz/previews/rekawice_otchlani.png",
           "website": "04_nietoperz/previews/rekawice_otchlani.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_bat.py"
         },
         {
           "id": "peleryna.nocnego_nietoperza",
@@ -452,7 +428,6 @@
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_nocnego_nietoperza.png",
             "peleryna_nocnego_nietoperza_3d.png",
             "peleryna_nocnego_nietoperza_3d_live.png",
             "peleryna_nocnego_nietoperza_3d_live.png.mcmeta",
@@ -461,7 +436,7 @@
           "animation": "04_nietoperz/animations/peleryna_nocnego_nietoperza.json",
           "preview": "04_nietoperz/previews/peleryna_nocnego_nietoperza.png",
           "website": "04_nietoperz/previews/peleryna_nocnego_nietoperza.webp",
-          "sources": "resourcepack/capes2.py"
+          "source": "resourcepack/gear3d_bat.py"
         },
         {
           "id": "peleryna.skrzydla_nietoperza",
@@ -482,7 +457,7 @@
           "animation": "04_nietoperz/animations/skrzydla_nietoperza.json",
           "preview": "04_nietoperz/previews/skrzydla_nietoperza.png",
           "website": "04_nietoperz/previews/skrzydla_nietoperza.webp",
-          "sources": "resourcepack/wings3d.py"
+          "source": "resourcepack/wings3d.py"
         }
       ]
     },
@@ -503,32 +478,20 @@
             "buty_niebios.json",
             "buty_niebios_ikona.json",
             "buty_niebios_l.json",
-            "buty_niebios_p.json",
-            "buty_niebios_skrzydelko.json"
+            "buty_niebios_p.json"
           ],
           "equipmentLayers": [
             "buty_niebios.json"
           ],
           "textures": [
             "buty_niebios_3d.png",
-            "buty_niebios_dark.png",
-            "buty_niebios_gem.png",
-            "buty_niebios_glow.png",
-            "buty_niebios_gold.png",
             "buty_niebios_ikona.png",
-            "buty_niebios_main.png",
-            "buty_niebios_shine.png",
-            "buty_niebios_skrzydelko_gem.png",
-            "buty_niebios_skrzydelko_gold.png",
-            "buty_niebios_skrzydelko_white.png",
-            "buty_niebios_trim.png",
-            "buty_niebios_white.png",
             "buty_niebios.png"
           ],
           "animation": "05_niebiosa/animations/buty_niebios.json",
           "preview": "05_niebiosa/previews/buty_niebios.png",
           "website": "05_niebiosa/previews/buty_niebios.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_heaven.py"
         },
         {
           "id": "rekawice.niebios",
@@ -563,7 +526,7 @@
           "animation": "05_niebiosa/animations/rekawice_niebios.json",
           "preview": "05_niebiosa/previews/rekawice_niebios.png",
           "website": "05_niebiosa/previews/rekawice_niebios.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_heaven.py"
         },
         {
           "id": "peleryna.niebios",
@@ -580,7 +543,6 @@
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_niebios.png",
             "peleryna_niebios_3d.png",
             "peleryna_niebios_3d_live.png",
             "peleryna_niebios_3d_live.png.mcmeta",
@@ -589,7 +551,7 @@
           "animation": "05_niebiosa/animations/peleryna_niebios.json",
           "preview": "05_niebiosa/previews/peleryna_niebios.png",
           "website": "05_niebiosa/previews/peleryna_niebios.webp",
-          "sources": "resourcepack/capes2.py"
+          "source": "resourcepack/gear3d_heaven.py"
         },
         {
           "id": "peleryna.skrzydla_aniola",
@@ -610,7 +572,7 @@
           "animation": "05_niebiosa/animations/skrzydla_aniola.json",
           "preview": "05_niebiosa/previews/skrzydla_aniola.png",
           "website": "05_niebiosa/previews/skrzydla_aniola.webp",
-          "sources": "resourcepack/wings3d.py"
+          "source": "resourcepack/wings3d.py"
         }
       ]
     },
@@ -638,22 +600,13 @@
           ],
           "textures": [
             "buty_sakury_3d.png",
-            "buty_sakury_dark.png",
-            "buty_sakury_gem.png",
-            "buty_sakury_glow.png",
             "buty_sakury_ikona.png",
-            "buty_sakury_main.png",
-            "buty_sakury_petal.png",
-            "buty_sakury_pollen.png",
-            "buty_sakury_shine.png",
-            "buty_sakury_trim.png",
-            "buty_sakury_white.png",
             "buty_sakury.png"
           ],
           "animation": "06_sakura/animations/buty_sakury.json",
           "preview": "06_sakura/previews/buty_sakury.png",
           "website": "06_sakura/previews/buty_sakury.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_sakura.py"
         },
         {
           "id": "rekawice.sakury",
@@ -688,7 +641,7 @@
           "animation": "06_sakura/animations/rekawice_sakury.json",
           "preview": "06_sakura/previews/rekawice_sakury.png",
           "website": "06_sakura/previews/rekawice_sakury.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_sakura.py"
         },
         {
           "id": "peleryna.sakury",
@@ -705,7 +658,6 @@
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_sakury.png",
             "peleryna_sakury_3d.png",
             "peleryna_sakury_3d_live.png",
             "peleryna_sakury_3d_live.png.mcmeta",
@@ -714,7 +666,7 @@
           "animation": "06_sakura/animations/peleryna_sakury.json",
           "preview": "06_sakura/previews/peleryna_sakury.png",
           "website": "06_sakura/previews/peleryna_sakury.webp",
-          "sources": "resourcepack/capes2.py"
+          "source": "resourcepack/gear3d_sakura.py"
         },
         {
           "id": "peleryna.skrzydla_motyla",
@@ -737,7 +689,7 @@
           "animation": "06_sakura/animations/skrzydla_motyla.json",
           "preview": "06_sakura/previews/skrzydla_motyla.png",
           "website": "06_sakura/previews/skrzydla_motyla.webp",
-          "sources": "resourcepack/wings3d.py"
+          "source": "resourcepack/wings3d.py"
         }
       ]
     },
@@ -767,21 +719,13 @@
             "buty_cyber_3d.png",
             "buty_cyber_3d_live.png",
             "buty_cyber_3d_live.png.mcmeta",
-            "buty_cyber_bolt.png",
-            "buty_cyber_dark.png",
-            "buty_cyber_gem.png",
-            "buty_cyber_glow.png",
-            "buty_cyber_gold.png",
             "buty_cyber_ikona.png",
-            "buty_cyber_main.png",
-            "buty_cyber_shine.png",
-            "buty_cyber_trim.png",
             "buty_cyber.png"
           ],
           "animation": "07_burza/animations/buty_cyber.json",
           "preview": "07_burza/previews/buty_cyber.png",
           "website": "07_burza/previews/buty_cyber.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_storm.py"
         },
         {
           "id": "rekawice.cyber",
@@ -818,7 +762,7 @@
           "animation": "07_burza/animations/rekawice_cyber.json",
           "preview": "07_burza/previews/rekawice_cyber.png",
           "website": "07_burza/previews/rekawice_cyber.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_storm.py"
         },
         {
           "id": "peleryna.burzy",
@@ -835,8 +779,6 @@
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_burzy.png",
-            "peleryna_burzy.png.mcmeta",
             "peleryna_burzy_3d.png",
             "peleryna_burzy_3d_live.png",
             "peleryna_burzy_3d_live.png.mcmeta",
@@ -845,7 +787,7 @@
           "animation": "07_burza/animations/peleryna_burzy.json",
           "preview": "07_burza/previews/peleryna_burzy.png",
           "website": "07_burza/previews/peleryna_burzy.webp",
-          "sources": "resourcepack/capes2.py"
+          "source": "resourcepack/gear3d_storm.py"
         },
         {
           "id": "peleryna.skrzydla_cyber",
@@ -868,7 +810,7 @@
           "animation": "07_burza/animations/skrzydla_cyber.json",
           "preview": "07_burza/previews/skrzydla_cyber.png",
           "website": "07_burza/previews/skrzydla_cyber.webp",
-          "sources": "resourcepack/wings3d.py"
+          "source": "resourcepack/wings3d.py"
         }
       ]
     },
@@ -898,21 +840,13 @@
             "buty_galaktyki_3d.png",
             "buty_galaktyki_3d_live.png",
             "buty_galaktyki_3d_live.png.mcmeta",
-            "buty_galaktyki_dark.png",
-            "buty_galaktyki_gem.png",
-            "buty_galaktyki_glow.png",
-            "buty_galaktyki_gold.png",
             "buty_galaktyki_ikona.png",
-            "buty_galaktyki_main.png",
-            "buty_galaktyki_shine.png",
-            "buty_galaktyki_trim.png",
-            "buty_galaktyki_white.png",
             "buty_galaktyki.png"
           ],
           "animation": "08_galaktyka/animations/buty_galaktyki.json",
           "preview": "08_galaktyka/previews/buty_galaktyki.png",
           "website": "08_galaktyka/previews/buty_galaktyki.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_galaxy.py"
         },
         {
           "id": "rekawice.galaktyki",
@@ -949,7 +883,7 @@
           "animation": "08_galaktyka/animations/rekawice_galaktyki.json",
           "preview": "08_galaktyka/previews/rekawice_galaktyki.png",
           "website": "08_galaktyka/previews/rekawice_galaktyki.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_galaxy.py"
         },
         {
           "id": "peleryna.galaktyki",
@@ -966,7 +900,6 @@
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_galaktyki.png",
             "peleryna_galaktyki_3d.png",
             "peleryna_galaktyki_3d_live.png",
             "peleryna_galaktyki_3d_live.png.mcmeta",
@@ -975,7 +908,7 @@
           "animation": "08_galaktyka/animations/peleryna_galaktyki.json",
           "preview": "08_galaktyka/previews/peleryna_galaktyki.png",
           "website": "08_galaktyka/previews/peleryna_galaktyki.webp",
-          "sources": "resourcepack/capes2.py"
+          "source": "resourcepack/gear3d_galaxy.py"
         },
         {
           "id": "peleryna.skrzydla_galaktyki",
@@ -998,7 +931,7 @@
           "animation": "08_galaktyka/animations/skrzydla_galaktyki.json",
           "preview": "08_galaktyka/previews/skrzydla_galaktyki.png",
           "website": "08_galaktyka/previews/skrzydla_galaktyki.webp",
-          "sources": "resourcepack/wings3d.py"
+          "source": "resourcepack/wings3d.py"
         }
       ]
     },
@@ -1028,26 +961,13 @@
             "buty_teczowe_3d.png",
             "buty_teczowe_3d_live.png",
             "buty_teczowe_3d_live.png.mcmeta",
-            "buty_teczowe_dark.png",
-            "buty_teczowe_gem.png",
-            "buty_teczowe_glow.png",
             "buty_teczowe_ikona.png",
-            "buty_teczowe_main.png",
-            "buty_teczowe_r0.png",
-            "buty_teczowe_r1.png",
-            "buty_teczowe_r2.png",
-            "buty_teczowe_r3.png",
-            "buty_teczowe_r4.png",
-            "buty_teczowe_r5.png",
-            "buty_teczowe_shine.png",
-            "buty_teczowe_trim.png",
-            "buty_teczowe_white.png",
             "buty_teczowe.png"
           ],
           "animation": "09_tecza/animations/buty_teczowe.json",
           "preview": "09_tecza/previews/buty_teczowe.png",
           "website": "09_tecza/previews/buty_teczowe.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_rainbow.py"
         },
         {
           "id": "rekawice.teczowe",
@@ -1088,7 +1008,7 @@
           "animation": "09_tecza/animations/rekawice_teczowe.json",
           "preview": "09_tecza/previews/rekawice_teczowe.png",
           "website": "09_tecza/previews/rekawice_teczowe.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_rainbow.py"
         },
         {
           "id": "peleryna.teczy",
@@ -1105,7 +1025,6 @@
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_teczy.png",
             "peleryna_teczy_3d.png",
             "peleryna_teczy_3d_live.png",
             "peleryna_teczy_3d_live.png.mcmeta",
@@ -1114,7 +1033,7 @@
           "animation": "09_tecza/animations/peleryna_teczy.json",
           "preview": "09_tecza/previews/peleryna_teczy.png",
           "website": "09_tecza/previews/peleryna_teczy.webp",
-          "sources": "resourcepack/capes2.py"
+          "source": "resourcepack/gear3d_rainbow.py"
         },
         {
           "id": "peleryna.skrzydla_teczy",
@@ -1137,7 +1056,7 @@
           "animation": "09_tecza/animations/skrzydla_teczy.json",
           "preview": "09_tecza/previews/skrzydla_teczy.png",
           "website": "09_tecza/previews/skrzydla_teczy.webp",
-          "sources": "resourcepack/wings3d.py"
+          "source": "resourcepack/wings3d.py"
         }
       ]
     },
@@ -1167,23 +1086,13 @@
             "buty_natury_3d.png",
             "buty_natury_3d_live.png",
             "buty_natury_3d_live.png.mcmeta",
-            "buty_natury_dark.png",
-            "buty_natury_gem.png",
-            "buty_natury_glow.png",
-            "buty_natury_gold.png",
             "buty_natury_ikona.png",
-            "buty_natury_leaf.png",
-            "buty_natury_main.png",
-            "buty_natury_pollen.png",
-            "buty_natury_shine.png",
-            "buty_natury_trim.png",
-            "buty_natury_white.png",
             "buty_natury.png"
           ],
           "animation": "10_drzewo_zycia/animations/buty_natury.json",
           "preview": "10_drzewo_zycia/previews/buty_natury.png",
           "website": "10_drzewo_zycia/previews/buty_natury.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_tree.py"
         },
         {
           "id": "rekawice.natury",
@@ -1219,7 +1128,7 @@
           "animation": "10_drzewo_zycia/animations/rekawice_natury.json",
           "preview": "10_drzewo_zycia/previews/rekawice_natury.png",
           "website": "10_drzewo_zycia/previews/rekawice_natury.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_tree.py"
         },
         {
           "id": "peleryna.drzewa_zycia",
@@ -1236,7 +1145,6 @@
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_drzewa_zycia.png",
             "peleryna_drzewa_zycia_3d.png",
             "peleryna_drzewa_zycia_3d_live.png",
             "peleryna_drzewa_zycia_3d_live.png.mcmeta",
@@ -1245,7 +1153,7 @@
           "animation": "10_drzewo_zycia/animations/peleryna_drzewa_zycia.json",
           "preview": "10_drzewo_zycia/previews/peleryna_drzewa_zycia.png",
           "website": "10_drzewo_zycia/previews/peleryna_drzewa_zycia.webp",
-          "sources": "resourcepack/capes2.py"
+          "source": "resourcepack/gear3d_tree.py"
         },
         {
           "id": "peleryna.skrzydla_drzewa_zycia",
@@ -1268,7 +1176,7 @@
           "animation": "10_drzewo_zycia/animations/skrzydla_drzewa_zycia.json",
           "preview": "10_drzewo_zycia/previews/skrzydla_drzewa_zycia.png",
           "website": "10_drzewo_zycia/previews/skrzydla_drzewa_zycia.webp",
-          "sources": "resourcepack/wings3d.py"
+          "source": "resourcepack/wings3d.py"
         }
       ]
     }

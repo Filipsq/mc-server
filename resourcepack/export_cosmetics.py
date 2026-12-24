@@ -104,8 +104,6 @@ def mount(name, slot):
     if slot == "PELERYNA":
         if name.startswith("SKRZYDLA_"):
             return "item_display_pair", "wing_pose"
-        if name.startswith("PLASZCZ_"):
-            return "equipment_wings", "native_elytra_fold"
         return ("item_display_rider", "none") if name.startswith("PLECAK_") else ("item_display_rider", "cape_swing")
     return {"GLOWA": ("head_slot_model", "none"), "REKAWICE": ("equipment_layer", "sparks_on_swing"),
             "BUTY": ("equipment_layer", "sparks_on_step"), "AURA": ("particles", "aura_pattern"),
