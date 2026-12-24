@@ -85,10 +85,14 @@ public record Move(
         return hits >= 5 && every <= 5;
     }
 
+    /** How often one hit strikes the same enemy: with every projectile, and once more with one that comes back. */
+    int blows() {
+        return shape == Shape.SHOT ? count * (flight.returns() ? 2 : 1) : 1;
+    }
+
     /** Total damage multiplier against one enemy that is hit by everything, follow-up attacks included. */
     public double total() {
-        return mult * hits * (shape == Shape.SHOT ? count * (flight.returns() ? 2 : 1) : 1)
-                + (then == null ? 0 : then.total());
+        return mult * hits * blows() + (then == null ? 0 : then.total());
     }
 
     /** Ticks the whole attack takes, follow-up attacks included. */

@@ -16,9 +16,8 @@ import org.bukkit.entity.Player;
 final class MenuArt {
     // Window indices (legendy_gui_menu.py: HOME, COMPASS, ...).
     static final int HOME = 0, COMPASS = 1, STATS = 2, MAP_FIRST = 3, CHALLENGES = 13, EGG = 14, HATCHERY = 15;
-    static final int ARMORY = 16;
-    /** The Colosseum stations and the anvil (legendy_gui_stations.py). */
-    static final int BESTIARY = 17, RECORDS = 18, DAILY = 19, GALLERY = 20, TRADE = 21, FORGE = 22, ARMOR = 23;
+    /** The Colosseum stations (legendy_gui_stations.py) and the armour (legendy_gui_armor.py). */
+    static final int BESTIARY = 17, RECORDS = 18, DAILY = 19, GALLERY = 20, TRADE = 21, ARMOR = 23;
     /** Windows of the hatchery rebuild: where to go in the hatchery (compass) and the result of a hatch. */
     static final int HATCH_TRAVEL = 30, HATCH_RESULT = 31;
     /** The rainbow egg of the ultimate companions (legendy_gui_rainbow.py). */
@@ -52,21 +51,15 @@ final class MenuArt {
     static final int REGION_NAME_WIDTH = 62, EGG_STATUS_WIDTH = 122;
     // Buttons that light up when they can be used; the painted window shows them grey.
     static final char HATCH_1 = '\uE2E9', HATCH_4 = '\uE2EA', HATCH_10 = '\uE2EB', AGAIN = '\uE2EC';
-    static final char FORGE_ON = '\uE0C2', FORGE_MAX = '\uE0C3', DAILY_CLAIM = '\uE0C6', DAILY_DONE = '\uE0C7';
+    static final char DAILY_CLAIM = '\uE0C6', DAILY_DONE = '\uE0C7';
     static final int BUTTON_WIDTH = 52, WIDE_WIDTH = 160;
-    // Armoury: a white frame for a slot of row r is RARITY + r (1..3), the quality in words QUALITY + tier - 1.
-    static final char RARITY = '\uE2EC', QUALITY = '\uE2F0';
-    static final int SLOT_WIDTH = 18, QUALITY_WIDTH = 36;
-    // Anvil: a segment of the progress bar, the arrow between two damage values.
-    static final char GROWS = '\uE0C4', FORGE_PIP = '\uE0C5';
-    static final int GROWS_WIDTH = 8;
     // Armour: the white frame of part p is ARMOR_FRAME + p, n fragments of a set FRAGMENTS + n - 1, and the sign of a
     // bonus STAT + 9 * line + the number of the stat. The two buttons for the armour and for the things from the shop
     // while these are taken off, and grey while there is nothing to take off; the note over a dummy in hidden armour.
     static final char ARMOR_FRAME = '\uE0C8', FRAGMENTS = '\uE0CC', STAT = '\uE0D0';
     static final char ARMOR_OFF = '\uE0E2', ARMOR_HIDDEN = '\uE0E3', ARMOR_NONE = '\uE0E4';
     static final char SHOP_OFF = '\uE0E5', SHOP_NONE = '\uE0E6';
-    static final int FRAGMENTS_WIDTH = 14, STAT_WIDTH = 7, ARMOR_HIDDEN_WIDTH = 32;
+    static final int SLOT_WIDTH = 18, FRAGMENTS_WIDTH = 14, STAT_WIDTH = 7, ARMOR_HIDDEN_WIDTH = 32;
     // Rainbow egg: the clover while it waits for the second click and while it works, the button that opens the egg
     // when that can be done and before dungeon 50, and one of ten steps to the sure companion.
     static final char CLOVER_ASK = '\uE0F0', CLOVER_ON = '\uE0F1', RAINBOW_OPEN = '\uE0F2', RAINBOW_CLOSED = '\uE0F3';

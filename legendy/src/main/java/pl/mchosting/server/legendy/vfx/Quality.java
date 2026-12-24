@@ -9,10 +9,10 @@ package pl.mchosting.server.legendy.vfx;
  * read: the old medium becomes standard.
  */
 public enum Quality {
-    LOW("NISKIE", 24, 0.3),
-    MEDIUM("STANDARDOWE", 40, 0.6),
-    HIGH("STANDARDOWE", 64, 1.0),
-    ULTRA("WYSOKIE", 100, 1.5);
+    LOW("niskie", 24, 0.3),
+    MEDIUM("standard", 40, 0.6),
+    HIGH("standard", 64, 1.0),
+    ULTRA("wysokie", 100, 1.5);
 
     /** Name shown to players. */
     public final String label;
@@ -44,11 +44,6 @@ public enum Quality {
     /** Position among the three levels players see: 1 low, 2 standard, 3 high. */
     public int tier() {
         return this == LOW ? 1 : this == ULTRA ? 3 : 2;
-    }
-
-    /** The next of the three levels, for a button that cycles through them. */
-    public Quality next() {
-        return this == LOW ? HIGH : this == ULTRA ? LOW : ULTRA;
     }
 
     /** Effects of other players are shown one step simpler. */

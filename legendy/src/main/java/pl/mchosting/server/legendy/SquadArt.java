@@ -1,6 +1,5 @@
 package pl.mchosting.server.legendy;
 
-import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
@@ -16,9 +15,7 @@ final class SquadArt {
     /** The windows (area "team" of legendy_gui.py; 6 are the settings). */
     static final int TEAM = 0, THREE = 1, CARD = 2, COLLECTION = 3, ALBUM = 4, TWO = 5, BONUSES = 7;
 
-    static final Key FONT = Key.key("mchosting", "legendy_druzyna");
-    /** The first character of the first sheet. */
-    static final int FIRST = 0xE000;
+    private static final Pictures.Font FONT = new Pictures.Font("legendy_druzyna");
     /** Pixels from one card, or one tile, to the next. */
     static final int STEP = 54;
     /** The right end of what stands in the title bar and in the strip. */
@@ -37,11 +34,8 @@ final class SquadArt {
 
     private SquadArt() {}
 
-    /**
-     * The sheets of the font in their order. A sheet is a column of pictures of one size ({@code rows}); some are there
-     * for several heights of the window ({@code heights}). {@code left} is where the first picture lies.
-     */
-    enum Sheet {
+    /** The sheets of the font in their order. */
+    enum Sheet implements Pictures.Sheet {
         // The title bar.
         TITLE(29, 120, 20),
         /** Whole names; at the second height on the strip that says who is coming. */
@@ -108,46 +102,20 @@ final class SquadArt {
         SKILL(7, 163, 55, 3),
         /** The nine bonuses a player has the companions for, then those that work; heights: rows 1, 2 and 4. */
         BOND(7, 54, 18, 3);
-        final int left, width, rows, heights;
-        private int first;
 
-        static {
-            int code = FIRST;
-            for (Sheet sheet : values()) {
-                sheet.first = code;
-                code += sheet.rows * sheet.heights * sheet.parts();
-            }
-        }
+        private final Pictures pictures;
 
         Sheet(int left, int width, int rows) {
             this(left, width, rows, 1);
         }
 
         Sheet(int left, int width, int rows, int heights) {
-            this.left = left;
-            this.width = width;
-            this.rows = rows;
-            this.heights = heights;
+            pictures = FONT.sheet(left, width, rows, heights);
         }
 
-        /** Characters side by side that make up one picture. */
-        int parts() {
-            return (width + LegendStyle.PART - 1) / LegendStyle.PART;
-        }
-
-        int code(int row, int height) {
-            if (row < 0 || row >= rows || height < 0 || height >= heights)
-                throw new IllegalArgumentException("No picture " + row + " at height " + height + " in " + this);
-            return first + (height * rows + row) * parts();
-        }
-
-        /** The characters of one picture; the pen ends {@code width + 1} to the right. */
-        String chars(int row, int height) {
-            int code = code(row, height);
-            StringBuilder chars = new StringBuilder().append((char) code);
-            for (int part = 1; part < parts(); part++)
-                chars.append(LegendStyle.move(-1)).append((char) (code + part));
-            return chars.toString();
+        @Override
+        public Pictures pictures() {
+            return pictures;
         }
     }
 
@@ -233,15 +201,18 @@ final class SquadArt {
         TILE_CHANGE(Sheet.TILE_CHANGE, 4, 5, 2),
         GROWS(Sheet.GROWS_DIGIT, 4, 5, 2),
         PRICE(Sheet.PRICE_DIGIT, 4, 5, 2),
-        POWER(Sheet.POWER_DIGIT, 6, 7, 3);
+        POWER(Sheet.POWER_DIGIT, 6, 7, 3),
+        /** On the card of a weapon: the hits it still needs, and how much stronger or weaker it is. */
+        HITS(WeaponArt.Sheet.HITS_DIGIT, 4, 5, 2),
+        STATE(WeaponArt.Sheet.STATE_DIGIT, 4, 5, 2);
 
         private static final String CHARSET = "0123456789/+−";
 
-        private final Sheet sheet;
+        private final Pictures pictures;
         private final int digit, sign, stroke;
 
-        Digits(Sheet sheet, int digit, int sign, int stroke) {
-            this.sheet = sheet;
+        Digits(Pictures.Sheet sheet, int digit, int sign, int stroke) {
+            this.pictures = sheet.pictures();
             this.digit = digit;
             this.sign = sign;
             this.stroke = stroke;
@@ -261,8 +232,8 @@ final class SquadArt {
             for (char c : value.toCharArray()) {
                 if (c == ' ') chars.append(LegendStyle.move(stroke));
                 else
-                    chars.append(sheet.chars(CHARSET.indexOf(c), height))
-                            .append(LegendStyle.move(advance(c) - sheet.width - 1));
+                    chars.append(pictures.chars(CHARSET.indexOf(c), height))
+                            .append(LegendStyle.move(advance(c) - pictures.width() - 1));
             }
             return chars.toString();
         }
@@ -278,7 +249,11 @@ final class SquadArt {
     }
 
     static TextColor rank(int hero) {
-        return TextColor.color(RANKS[Roster.rank(hero)]);
+        return tone(Roster.rank(hero));
+    }
+
+    static TextColor tone(int rank) {
+        return TextColor.color(RANKS[rank]);
     }
 
     // Names are drawn once for all companions that share them: the fifteen kinds and the ten regions, then the first
@@ -332,11 +307,15 @@ final class SquadArt {
             return new Canvas(title, dx, height);
         }
 
-        Canvas draw(Sheet sheet, Enum<?> row) {
+        Canvas draw(Pictures.Sheet sheet, Enum<?> row) {
             return draw(sheet, row.ordinal());
         }
 
-        Canvas draw(Sheet sheet, int row) {
+        Canvas draw(Pictures.Sheet sheet, Enum<?> row, TextColor color) {
+            return draw(sheet, row.ordinal(), color);
+        }
+
+        Canvas draw(Pictures.Sheet sheet, int row) {
             return draw(sheet, row, NamedTextColor.WHITE);
         }
 
@@ -344,8 +323,9 @@ final class SquadArt {
             return draw(Sheet.STRIP, Strip.FIRST + row.ordinal());
         }
 
-        Canvas draw(Sheet sheet, int row, TextColor color) {
-            title.stamp(FONT, sheet.chars(row, height), sheet.left + dx, sheet.width + 1, color);
+        Canvas draw(Pictures.Sheet sheet, int row, TextColor color) {
+            Pictures all = sheet.pictures();
+            title.stamp(all.font(), all.chars(row, height), all.left() + dx, all.width() + 1, color);
             return this;
         }
 
@@ -357,12 +337,12 @@ final class SquadArt {
                 case CENTER -> x - width / 2;
                 case RIGHT -> x - width;
             };
-            title.stamp(FONT, digits.chars(value, height), start + dx, width, color);
+            title.stamp(digits.pictures.font(), digits.chars(value, height), start + dx, width, color);
             return this;
         }
 
         /** A word of {@code wide} pixels and a number behind it, together in the middle of the card. */
-        Canvas labelled(Sheet word, int wide, TextColor label, Digits digits, String value, TextColor color) {
+        Canvas labelled(Pictures.Sheet word, int wide, TextColor label, Digits digits, String value, TextColor color) {
             int start = CARD_MIDDLE - (wide + 2 + digits.width(value)) / 2;
             right(start).draw(word, 0, label);
             return number(digits, value, start + wide + 2, Align.LEFT, color);

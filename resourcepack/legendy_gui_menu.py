@@ -1,6 +1,6 @@
 """Legends menus of the area "menu" (2026-12 rebuild): main menu, compass, statistics, dungeon map,
-Masters' Trials, hatchery, egg window and armoury; the Colosseum stations and the anvil are in legendy_gui_stations.py,
-the armour window is in legendy_gui_armor.py.
+Masters' Trials, hatchery and egg window; the Colosseum stations are in legendy_gui_stations.py, the armour window is in
+legendy_gui_armor.py.
 
 Font block U+E000..U+E3FF of ``mchosting:legendy_gui`` (see legendy_gui.py), item icons
 ``mchosting:legendy/ui/menu/<name>``. The Java side mirrors every number here in ``MenuArt``:
@@ -36,8 +36,8 @@ BASE = 0xE000
 # Window indices (MenuArt.java).
 HOME, COMPASS, STATS = 0, 1, 2
 MAP_FIRST = 3                     # 3..12: one page per region
-CHALLENGES, EGG, HATCHERY, ARMORY = 13, 14, 15, 16
-BESTIARY, RECORDS, DAILY, GALLERY, TRADE, FORGE = 17, 18, 19, 20, 21, 22   # legendy_gui_stations.py
+CHALLENGES, EGG, HATCHERY = 13, 14, 15
+BESTIARY, RECORDS, DAILY, GALLERY, TRADE = 17, 18, 19, 20, 21   # legendy_gui_stations.py
 ARMOR = 23                        # legendy_gui_armor.py
 HATCH_TRAVEL, HATCH_RESULT = 30, 31   # compass: where to go in the hatchery; result of a hatch
 # 32: the rainbow egg (legendy_gui_rainbow.py); 33..42: the alchemist and his wares (legendy_gui_alchemist.py)
@@ -70,12 +70,6 @@ OVERLAY = {
     "hatch4": 0xE2EA,
     "hatch10": 0xE2EB,
     "again": 0xE2EC,          # hatch result: "Otwórz ponownie" that can be paid
-    "rarity1": 0xE2ED,        # white frame of a slot in row 1..3, tinted with the weapon's rarity in Java
-    "rarity2": 0xE2EE,
-    "rarity3": 0xE2EF,
-    "quality0": 0xE2F0,       # armoury: the effect quality in words
-    "quality1": 0xE2F1,
-    "quality2": 0xE2F2,
 }
 # Colour of every region (HatcheryInfo.REGION_COLOR, the same table as legendy_eggs.REGION_COLORS).
 REGION_COLORS = ["#4CAF50", "#E6B422", "#7FD4FF", "#FF7FA8", "#C0503C", "#FF6A1A", "#8BC34A", "#A46BFF", "#4F8DFF",
@@ -1220,15 +1214,6 @@ def fit_square(picture, size=32):
     return out
 
 
-def icon_unknown():
-    image = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    d.line((6, 26, 24, 8), fill=rgb("#3a4256"), width=5)
-    d.line((4, 20, 12, 28), fill=rgb("#505A70"), width=3)
-    d.text((18, 14), "?", fill=rgb("#F6C453"), font=G.font(7))
-    return image
-
-
 def icon_compass():
     return pic_compass(32)
 
@@ -1242,7 +1227,6 @@ ICONS = {
     "egg_locked": icon_egg_locked,
     "compass": icon_compass,
     "help": lambda: fit_square(pic_book("#3a5aa8")),
-    "weapon_unknown": lambda: icon_unknown(),
 }
 
 
@@ -1322,17 +1306,6 @@ def pic_eye():
     d.ellipse((15, 13, 33, 35), fill=rgb("#20D6C7"))
     d.ellipse((20, 18, 28, 30), fill=rgb("#0A1020"))
     d.ellipse((22, 18, 26, 22), fill=rgb("#FFFFFF"))
-    return image
-
-
-def pic_note():
-    image = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    d.ellipse((6, 30, 20, 42), fill=rgb("#F6C453"))
-    d.ellipse((26, 26, 40, 38), fill=rgb("#F6C453"))
-    d.rectangle((17, 8, 20, 36), fill=rgb("#F6C453"))
-    d.rectangle((37, 4, 40, 32), fill=rgb("#F6C453"))
-    d.polygon([(17, 8), (40, 4), (40, 12), (17, 16)], fill=rgb("#F6C453"))
     return image
 
 
@@ -1924,61 +1897,9 @@ def window_hatchery():
     return image
 
 
-# ---------------------------------------------------------------------------------------------
-# Armoury.
-
-ARMORY_WEAPONS = [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34]
-
-
-def window_armory():
-    image = base_window()
-    header(image, "Broń", "LPM: weź do ręki", emblem=pic_anvil(), reserve=54)
-    wide_button(image, 6, 8, "Zbroja", pic_armor(), fill="#5a4a1d", edge="#F6C453", size=5.4)
-    x0, y0, x1, y1 = box_of(9, 35)
-    plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#1a2a3a", edge="#A87A22", radius=4, light=False)
-    d = ImageDraw.Draw(image)
-    for row in range(3):
-        y = 17 + (row + 1) * 18 + 16
-        d.rectangle((s(24), s(y), s(152), s(y + 2)), fill=rgb("#5a4632"))
-        d.rectangle((s(24), s(y), s(152), s(y + 1)), fill=rgb("#8a6a3a"))
-    for slot in ARMORY_WEAPONS:
-        x, y = G.slot_xy(slot)
-        G.well(d, x, y, fill="#0A1020", outline="#A87A22")
-    for (a, b), label, picture in (((36, 39), "Efekty", pic_eye()), ((41, 44), "Głośność", pic_note())):
-        x0, y0, x1, y1 = box_of(a, b)
-        plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#123548", edge="#20D6C7", radius=4)
-        put(image, picture, (x0 + 8, (y0 + y1) / 2), 10, 10)
-        text(image, (x0 + 15, (y0 + y1) / 2 + .3), label, 4.8, "#B9C6DE", anchor="lm")
-    wide_button(image, 50, 52, "Kowadło", pic_anvil(), fill="#5a4a1d", edge="#F6C453", size=5.4)
-    return image
-
-
-def overlay_rarity():
-    """A white slot frame; Java tints it with the rarity's colour."""
-    image = Image.new("RGBA", (s(18), s(18)), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    d.rounded_rectangle((0, 0, s(18) - 1, s(18) - 1), radius=s(2), fill=(255, 255, 255, 46), outline=(255, 255, 255, 255),
-                        width=5)
-    return image
-
-
-QUALITY_WORDS = ("NISKIE", "STANDARD", "WYSOKIE")   # Quality.tier() - 1; MenuArt.QUALITY_WIDTH
-
-
-def overlay_quality(word):
-    def paint():
-        image = Image.new("RGBA", (s(36), s(8)), (0, 0, 0, 0))
-        G.text(ImageDraw.Draw(image), (35, 4), word, 5, "#FFFFFF", anchor="rm")
-        _force_width(image)
-        return image
-    return paint
-
-
 OVERLAYS.update({
     "hatch1": (overlay_hatch("×1"), 90), "hatch4": (overlay_hatch("×4"), 90), "hatch10": (overlay_hatch("×10"), 90),
     "again": (overlay_again, 90),
-    **{f"rarity{row}": (overlay_rarity, 17 + 18 * row) for row in (1, 2, 3)},
-    **{f"quality{k}": (overlay_quality(word), 94) for k, word in enumerate(QUALITY_WORDS)},
 })
 
 
@@ -2028,8 +1949,8 @@ WINDOWS = {
 for _region in range(10):
     WINDOWS[MAP_FIRST + _region] = _map_painter(_region)
 WINDOWS.update({COMPASS: window_compass, STATS: window_stats, CHALLENGES: window_trials, EGG: window_egg,
-                HATCHERY: window_hatchery, ARMORY: window_armory,
-                HATCH_TRAVEL: window_hatch_travel, HATCH_RESULT: window_hatch_result})
+                HATCHERY: window_hatchery, HATCH_TRAVEL: window_hatch_travel,
+                HATCH_RESULT: window_hatch_result})
 
 
 def register():
@@ -2048,8 +1969,6 @@ def build(gui):
     G = gui
     register()
     big_eggs()
-    import legendy_gui_stations
-    legendy_gui_stations.big_weapons()
     for index, painter in sorted(WINDOWS.items()):
         G.window(AREA, index, painter())
     build_digits()
@@ -2194,21 +2113,14 @@ def _hatchery_fill(image):
         draw_small(image, "116", x, 8 if i < 5 else 9, "#64E99B" if i < 4 else "#9AA8C4")
 
 
-def _armory_fill(image):
-    for i, slot in enumerate(ARMORY_WEAPONS[:20]):
-        item(image, slot, icon_unknown() if i % 3 else fit_square(pic_swords()))
-    overlay(image, "quality1", 38)
-    draw_digits(image, "75%", 164, 5, "#F6C453", "right")
-
-
 def _nightmare_fill(image):
     _map_fill(6, 50, 33)(image)
     overlay(image, "nightmare", 62)
 
 
 PREVIEW_FILL = {HOME: [_home_fill], STATS: [_stats_fill], CHALLENGES: [_trials_fill], EGG: [_egg_fill],
-                HATCHERY: [_hatchery_fill], ARMORY: [_armory_fill],
-                HATCH_TRAVEL: [_travel_fill], HATCH_RESULT: [_result_fill]}
+                HATCHERY: [_hatchery_fill], HATCH_TRAVEL: [_travel_fill],
+                HATCH_RESULT: [_result_fill]}
 for _region, _done, _sel in ((0, 3, 1), (1, 7, None), (2, 7, None), (3, 50, 17), (4, 0, None), (5, 27, None),
                              (6, 34, None), (7, 39, None), (8, 44, 42), (9, 49, None)):
     PREVIEW_FILL[MAP_FIRST + _region] = [_map_fill(_region, _done, _sel)]

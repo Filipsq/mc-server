@@ -73,8 +73,40 @@ final class WeaponItems {
     }
 
     /** A move the weapon has not learned yet: the padlock, the move and the level that opens it. */
-    static String shut(WeaponSpec weapon, Perk perk) {
+    private static String shut(WeaponSpec weapon, Perk perk) {
         return LegendStyle.LOCKED + "🔒 " + perk.line(weapon) + " " + LegendStyle.WARNING + "od poziomu " + perk.level;
+    }
+
+    /** The name in the colour of its rarity. */
+    static String name(WeaponSpec weapon) {
+        return "<" + weapon.rarity().tag + ">" + weapon.name();
+    }
+
+    /** A weapon the player has, for a window. The caller adds the picture and what a click does. */
+    static LegendStyle.Builder owned(Loadout loadout, WeaponSpec weapon) {
+        int level = loadout.state(weapon.id()).level(),
+                held = loadout.state(loadout.equipped()).level();
+        var about = LegendStyle.item(Material.IRON_SWORD)
+                .name(name(weapon))
+                .line(weapon.title() + " • " + weapon.kind().label + " • " + weapon.element().label)
+                .line(weapon.rarity().styled() + LegendStyle.MUTED + " • poziom " + level + " z "
+                        + WeaponSpec.MAX_LEVEL)
+                .line(LegendStyle.TEXT + "Siła " + LegendStyle.GOLD + weapon.strength(level));
+        if (weapon.id().equals(loadout.equipped())) about.line(LegendStyle.SUCCESS + "✓ W ręce");
+        // Fair to a weapon that has had no upgrades yet.
+        else if (level < held)
+            about.line("Na poziomie " + held + " miałaby siłę " + LegendStyle.TEXT + weapon.strength(held)
+                    + LegendStyle.MUTED + ".");
+        return about.glow(Perk.GLOW.open(level));
+    }
+
+    /** A weapon the player has not found yet. */
+    static LegendStyle.Builder unknown(WeaponSpec weapon) {
+        return LegendStyle.item(Material.GRAY_DYE)
+                .name(LegendStyle.MUTED + "??? • " + weapon.kind().label)
+                .line(weapon.rarity().styled())
+                .line("Wypada z bossów na końcu lochu.")
+                .line("Im dalszy loch, tym większa szansa na rzadką broń.");
     }
 
     /** The weapon itself strikes (see {@link Hands}), so on a click the game must neither wave nor lower the item. */

@@ -24,7 +24,7 @@ CHOICES = (
     (1, "Twoi kompani", "jak widzisz ich Ty", ((0, 2, "Dynamiczni"), (2, 2, "Zawsze pełni"),
                                                (4, 3, "Przy umiejętnościach"), (7, 2, "Ukryci"))),
     (2, "Kompani innych graczy", "gdy gracie w duecie", ((0, 4, "Widoczni"), (5, 4, "Ukryci"))),
-    (3, "Efekty kompanów", "broń zmienisz w Zbrojowni", ((0, 3, "Niskie"), (3, 3, "Średnie"), (6, 3, "Wysokie"))),
+    (3, "Efekty kompanów", "efekty broni: okno Broń", ((0, 3, "Niskie"), (3, 3, "Średnie"), (6, 3, "Wysokie"))),
 )
 # (first column, words, off, on)
 SWITCHES = ((0, "Obrys Shiny", "Wyłączony", "Włączony"), (2, "Animacje", "Wyłączone", "Włączone"),

@@ -157,7 +157,7 @@ podpis widzą wszyscy w lobby (partner z duetu); pęknięcia, odłamki, cząstec
 Odłamki i pęknięcia to małe `TextDisplay` bez tekstu z kolorowym tłem (dowolny kolor bez nowych modeli):
 4–10 odłamków zależnie od jakości efektów gracza, kolory z `jajka/kolory.properties` (`HatcheryColors`), a bez
 pliku trzy odcienie koloru regionu. Dźwięki: przez `HatcherySfx` → `Sfx.egg*` (tabela „Dźwięki jajek” niżej); bez
-paczki ciche dźwięki vanilla, przy głośności 0 w Zbrojowni cisza.
+paczki ciche dźwięki vanilla, przy głośności 0 (okno Broń, zębatka) cisza.
 Losowanie i płatność bez zmian (`LegendyPlugin.hatch` → `Roster.hatch`, w tym samym miejscu co wcześniej).
 Shift pomija do pęknięcia. Byty znikają po animacji, przy wyjściu gracza, starcie walki i wyłączeniu pluginu
 (`Hatchery.clear`).

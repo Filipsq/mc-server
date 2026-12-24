@@ -10,6 +10,7 @@ Areas own disjoint parts of the font and of the item models, so several people c
     area    module               characters          item models
     menu    legendy_gui_menu     U+E000 .. U+E3FF    mchosting:legendy/ui/menu/<name>
     team    legendy_gui_squad    U+E400 .. U+E7FF    (and a font of its own, mchosting:legendy_druzyna)
+            legendy_gui_weapons                      (windows 8..10, and the font mchosting:legendy_bron)
     guild   legendy_gui_guild    U+E800 .. U+EBFF    mchosting:legendy/ui/guild/<name>
     common  this file            U+EC00 .. U+EFFF    mchosting:legendy/ui/common/<name>
 
@@ -305,7 +306,7 @@ def _json(data, *parts):
         f.write("\n")
 
 
-AREA_MODULES = ("legendy_gui_menu", "legendy_gui_squad", "legendy_gui_guild")
+AREA_MODULES = ("legendy_gui_menu", "legendy_gui_squad", "legendy_gui_weapons", "legendy_gui_guild")
 LEGACY_2X = ("legendy_gui_guild",)
 
 

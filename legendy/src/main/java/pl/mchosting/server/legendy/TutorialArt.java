@@ -47,7 +47,7 @@ final class TutorialArt {
         LIT_EGG(0xE05C, 4, 62),
         LIT_RESULT(0xE060, 4, 44),
         LIT_CARD(0xE064, 4, 134),
-        LIT_FORGE(0xE068, 4, 170);
+        LIT_FORGE(0xE068, 4, 62);
 
         private final int glyph;
         /** How far left of the slots it begins, and its width. */

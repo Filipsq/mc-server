@@ -110,7 +110,7 @@ enum CompanionChoice {
             of(Quality.HIGH),
             s -> s.with(Quality.HIGH),
             "Zwykła ilość efektów.",
-            "Efekty broni zmienisz osobno w Zbrojowni."),
+            "Efekty broni zmienisz osobno: okno Broń, zębatka."),
     HIGH(
             3,
             6,
@@ -119,7 +119,7 @@ enum CompanionChoice {
             of(Quality.ULTRA),
             s -> s.with(Quality.ULTRA),
             "Wszystkie ozdoby i najwięcej cząsteczek.",
-            "Efekty broni zmienisz osobno w Zbrojowni."),
+            "Efekty broni zmienisz osobno: okno Broń, zębatka."),
     OUTLINE(
             4,
             0,

@@ -199,7 +199,7 @@ final class StationScreen extends MenuScreen {
                 () -> {
                     if (menus.squad.partner(member) == null)
                         deny(WARNING + "Najpierw zaproś kogoś do duetu, to krok 1.");
-                    else menus.trade(member, new SquadScreen.Way("Targ duetu", this::open));
+                    else menus.trade(member, new PaintedScreen.Way("Targ duetu", this::open));
                 });
     }
 

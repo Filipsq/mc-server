@@ -4,9 +4,8 @@
 Windows: 0 the team, 1 three cards (a proposed team, whom to replace), 2 one companion, 3 the collection, 4 the album,
 5 two cards (a swap, a trade), 7 the bonuses. (6 are the settings, legendy_gui_companions.py.)
 
-Names, numbers and buttons are pictures too: every sheet of SHEETS is one picture, a column of equally large cells. The
-characters are given out from FIRST on, sheet after sheet; a sheet that is needed at more heights gets all its characters
-again for each of them. SquadArt counts them in the same order (SquadFontTest compares the two).
+Names, numbers and buttons are pictures too, the sheets of SHEETS (legendy_gui_sheets.py). SquadArt counts them in the
+same order (SquadFontTest compares the two).
 
 Preview of the windows and of all sheets: python3 legendy_gui_squad.py <folder>
 """
@@ -21,9 +20,10 @@ import legendy_gui as G
 import legendy_gui_companions
 import legendy_gui_duo as duo
 import legendy_gui_look as L
+import legendy_gui_sheets as sheets
 import legendy_portraits
 
-FONT, FIRST, PART = "legendy_druzyna", 0xE000, 64
+FONT, FIRST = "legendy_druzyna", 0xE000
 TEAM, THREE, CARD, COLLECTION, ALBUM, TWO, BONUSES = 0, 1, 2, 3, 4, 5, 7
 SOURCE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "legendy", "src", "main", "java", "pl", "mchosting",
                       "server", "legendy")
@@ -823,47 +823,6 @@ def _bond_cell(bond, state):
     return paint
 
 
-def cell(painter, box):
-    """One cell of a sheet: what the painter draws on an empty window, cut out."""
-    left, top, width, height = box
-    image = Image.new("RGBA", (s(G.W), s(G.H)), (0, 0, 0, 0))
-    painter(image)
-    picture = image.crop((s(left), s(top), s(left + width), s(top + height)))
-    # The game measures a character by its last column that is not empty, each part of a wide one by itself.
-    for end in [*range(s(PART), picture.width, s(PART)), picture.width]:
-        if picture.crop((end - 1, 0, end, picture.height)).getchannel("A").getextrema()[1] == 0:
-            picture.putpixel((end - 1, 0), (0, 0, 0, 1))
-    return picture
-
-
-def parts(width):
-    return -(-width // PART)
-
-
-def font(save):
-    """Draws every sheet with ``save(image, *path)``; returns the providers of the font."""
-    code, providers = FIRST, []
-    for name, box, painters, tops in _cells():
-        _, _, width, height = box
-        n = parts(width)
-        sheet = Image.new("RGBA", (s(min(width, PART) if n == 1 else n * PART), s(height) * len(painters)), (0, 0, 0, 0))
-        for row, painter in enumerate(painters):
-            sheet.paste(cell(painter, box), (0, row * s(height)))
-        save(sheet, "textures", "font", FONT, name + ".png")
-        for top in tops:
-            rows = ["".join(chr(code + row * n + k) for k in range(n)) for row in range(len(painters))]
-            code += n * len(painters)
-            providers.append({"type": "bitmap", "file": f"mchosting:font/{FONT}/{name}.png", "height": height,
-                              "ascent": 13 - top, "chars": rows})
-    assert code <= 0xF800, hex(code)
-    advances = {}
-    for bit in range(9):
-        advances[chr(0xF801 + bit)] = -(1 << bit)
-        advances[chr(0xF811 + bit)] = 1 << bit
-    providers.append({"type": "space", "advances": advances})
-    return providers
-
-
 TICKS = 0xE600              # + row: the small green tick in the corner of a slot (MenuArt.Title.tick), in the shared font
 
 
@@ -882,7 +841,7 @@ def build(_=None):
     legendy_gui_companions.overlays()
     for row in range(6):
         G.glyph("team", TICKS + row, f"tick_r{row}", _slot_tick(), 7, 13 - (17 + 18 * row + 11))
-    G._json({"providers": font(G._save)}, "font", FONT + ".json")
+    G._json({"providers": sheets.font(FONT, FIRST, _cells(), G._save)}, "font", FONT + ".json")
     legendy_portraits.build(G)
 
 
@@ -895,7 +854,7 @@ def preview(folder):
         ground = Image.new("RGBA", image.size, G.rgb("#17264A"))
         ground.alpha_composite(image)
         ground.save(os.path.join(folder, path[-1]))
-    font(save)
+    sheets.font(FONT, FIRST, _cells(), save)
 
 
 if __name__ == "__main__":

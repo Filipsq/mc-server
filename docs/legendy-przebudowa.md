@@ -54,8 +54,8 @@ Kolor nigdy nie jest jedyną informacją: zawsze też symbol (✓ ○ ✗ 🔒 �
 
 | Obszar | Moduł Pythona | Znaki | Modele ikon |
 |---|---|---|---|
-| menu (menu główne, kompas, mapa lochów, Próby Mistrzów, zbrojownia, wylęgarnia, statystyki) | `legendy_gui_menu.py` | U+E000–E3FF | `legendy/ui/menu/*` |
-| team (okna kompanów) | `legendy_gui_squad.py`, ustawienia `legendy_gui_companions.py` | U+E400–E7FF, reszta w czcionce `legendy_druzyna` | brak, tylko portrety |
+| menu (menu główne, kompas, mapa lochów, Próby Mistrzów, wylęgarnia, statystyki) | `legendy_gui_menu.py` | U+E000–E3FF | `legendy/ui/menu/*` |
+| team (okna kompanów i broni) | `legendy_gui_squad.py`, ustawienia `legendy_gui_companions.py`, broń `legendy_gui_weapons.py` | U+E400–E7FF, reszta w czcionkach `legendy_druzyna` i `legendy_bron` | brak, tylko portrety |
 | guild (gildia) | `legendy_gui_guild.py` | U+E800–EBFF | `legendy/ui/guild/*` |
 | common (nawigacja, ramki stanów) | `legendy_gui.py` | U+EC00–EFFF | `legendy/ui/common/*` |
 
@@ -203,6 +203,25 @@ Zastępują Menu Pomocników v2 z 20.12 (`CompanionScreen` z sześcioma trybami 
 - Portrety: `resourcepack/legendy_portraits.py` (`legendy/big` na kartach, `legendy/spin` obraca się w 12 krokach na karcie
   kompana, `legendy/show` w oknie wyklucia), po trzy wyglądy na postać.
 
+## Okna broni od nowa (24.12)
+
+Zastępują Zbrojownię (`ArmoryMenu`) i okno kowadła (`ForgeScreen`). Broń w menu, kompas, kowal i kowadło otwierają to samo
+okno: `Menus.weapons`.
+
+- `WeaponCard`: jedna broń. Po lewej ulepszenie i jego cena, w środku broń i jej siła, po prawej następny ruch, na pasku
+  wszystkie ruchy z klawiszami. Broń z ręki ma przyciski „Zmień broń” i zębatkę, każda inna „Weź do ręki” i różnicę siły.
+- `WeaponRack`: wszystkie bronie, najpierw te gracza od najsilniejszej, potem ciemne kształty tych do zdobycia.
+- `EffectsScreen`: efekty swojej broni, efekty innych graczy i głośność, każdy wybór to jedno kliknięcie.
+- Baza to `WeaponScreen`, a wspólne z kompanami rzeczy (tytuł z obrazków, drzwi, strzałki, duży przycisk) ma `PaintedScreen`.
+- Siła to jedna liczba (`WeaponSpec.strength`): ile obrażeń na sekundę zadaje samo combo jednemu wrogowi, z krytykami i z tym,
+  co broń na nim zostawia (podpalenie, porażenie, znak). `Sparring` liczy ją raz, przy starcie, prawdziwymi zasadami walki
+  (`Fighter`, `Damage`, `Afflictions`), więc po zmianie broni w `bronie.yml` poprawia się sama. Walka mnoży obrażenia
+  jeszcze razy 0,6 i dodaje do 30% za serię, dlatego manekin pokazuje około 78% tej liczby.
+- Dane zmienia tylko `Smith` (weź do ręki, ulepsz), liczy `WeaponBook`.
+- Rysunki: `resourcepack/legendy_gui_weapons.py`, czcionka `legendy_bron`. Tabela `SHEETS` musi mieć tę samą kolejność co
+  `WeaponArt.Sheet` (pilnuje `WeaponFontTest`), a bronie kolejność z `walka/bronie.yml`. Podgląd bez gry:
+  `python3 legendy_gui_weapons.py FOLDER`.
+
 ## Kompas i plan placu
 
 - Kompas: LPM na stanowisku otwiera menu na miejscu, PPM teleportuje. Tabliczki na planie to miejsca na placu (rząd 4:
@@ -212,8 +231,8 @@ Zastępują Menu Pomocników v2 z 20.12 (`CompanionScreen` z sześcioma trybami 
 
 - Podgląd kompana na jego karcie: LPM na postaci zatrzymuje obracanie, PPM obraca o krok. Wybór zapisuje się na stałe obok
   rosteru (`Plaza`, klucz `portrait_still`).
-- Stanowiska i Kowadło mają własne okna (`legendy_gui_stations.py`, indeksy menu 17–22) zamiast wspólnej pustej tablicy.
-- Zasada przycisków: tło namalowane jest szare, a zielona nakładka (`HATCH_*`, `AGAIN`, `FORGE_ON`, `DAILY_CLAIM`) pojawia
+- Stanowiska mają własne okna (`legendy_gui_stations.py`, indeksy menu 17–21) zamiast wspólnej pustej tablicy.
+- Zasada przycisków: tło namalowane jest szare, a zielona nakładka (`HATCH_*`, `AGAIN`, `DAILY_CLAIM`) pojawia
   się tylko wtedy, gdy kliknięcie naprawdę zadziała. Cena stoi na przycisku, czerwona, gdy brakuje kryształów.
 - Okno zbroi (23.12, Fiq: „przycisk żeby zdjąć i założyć zbroje albo rzeczy z sklepu”): dwa przyciski na dole. Zbroję chowa
   `Wardrobe.hide`, rzeczy ze sklepu `Wardrobe.strip`; oba wybory są w zapisie zbroi. Rzeczy ze sklepu rysuje plugin
@@ -223,7 +242,7 @@ Zastępują Menu Pomocników v2 z 20.12 (`CompanionScreen` z sześcioma trybami 
   zawsze w lewym dolnym rogu. W kolekcji i albumie kompanów strony zmieniają strzałki na slotach 46 i 49. Na pierwszej
   i ostatniej stronie strzałka jest wygaszona (`previous_off`, `next_off`).
 - Imiona na belce tytułu pisze `MenuArt.Heading`: zwykłymi literami gry, a gdy się nie mieszczą, literami okien gildii (dwa
-  rozmiary). Okna kompanów mają imiona narysowane w czcionce `legendy_druzyna`.
+  rozmiary). Okna kompanów i broni mają nazwy narysowane we własnych czcionkach.
 - Cyfry na żywo to pogrubione cyfry z ciemną krawędzią: duże (`LINES`, 6 px na znak) i małe (`SMALL_LINES`, 5 px, U+E100).
 - Duże modele jednego slotu (`oversized_in_gui`): `legendy/big/egg<id>`, `legendy/big/bron/<id>`, `legendy/show/h<id>[_s2|_s4]`.
 - Opisy po najechaniu: `Tooltip` zawija linie do 220 px i usuwa podwójne puste linie; działa w każdym `LegendStyle.item`.
