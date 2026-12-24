@@ -2,6 +2,7 @@ package pl.mchosting.server.legendy;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import pl.mchosting.server.legendy.combat.ArmorPart;
@@ -74,6 +75,28 @@ final class ArmorTest {
     }
 
     @Test
+    void puttingAPartOnShowsHiddenArmourAgain() {
+        Wardrobe wardrobe = new Wardrobe();
+        AdminTools.allArmor(wardrobe);
+        for (Runnable puttingOn : List.<Runnable>of(
+                () -> wardrobe.wear(ArmorSet.NOX, ArmorPart.HEAD), () -> wardrobe.wearAll(ArmorSet.SKELD))) {
+            wardrobe.hide(true);
+            wardrobe.takeOff(ArmorPart.FEET);
+            assertTrue(wardrobe.hidden());
+            puttingOn.run();
+            assertFalse(wardrobe.hidden());
+        }
+    }
+
+    @Test
+    void nothingIsTakenOffUnderThePointer() {
+        // A window comes up with the pointer over the middle of its lowest row.
+        assertEquals(49, ArmorScreen.HELP);
+        for (int[] button : List.of(ArmorScreen.ARMOR, ArmorScreen.SHOP, ArmorScreen.DUMMY))
+            assertTrue(Arrays.stream(button).noneMatch(slot -> slot == ArmorScreen.HELP));
+    }
+
+    @Test
     void theThingsFromTheShopStayOffAfterASaveWithoutTheArmour() {
         Wardrobe wardrobe = new Wardrobe();
         AdminTools.armor(wardrobe, ArmorSet.VEYRA);
@@ -118,8 +141,10 @@ final class ArmorTest {
     void allArmourLeavesOnWhatIsWorn() {
         Wardrobe wardrobe = new Wardrobe();
         AdminTools.armor(wardrobe, ArmorSet.SKELD);
+        wardrobe.hide(true);
         assertEquals(20, AdminTools.allArmor(wardrobe));
         assertEquals(4, wardrobe.worn(ArmorSet.SKELD));
+        assertTrue(wardrobe.hidden());
         assertTrue(wardrobe.complete(ArmorSet.NOX));
     }
 }

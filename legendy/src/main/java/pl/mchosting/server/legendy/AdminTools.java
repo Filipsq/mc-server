@@ -87,13 +87,15 @@ final class AdminTools {
         return fresh;
     }
 
-    /** Gives every set of armour; what is worn stays on. Returns how many parts were new. */
+    /** Gives every set of armour; what is worn stays on, and hidden if it was. Returns how many parts were new. */
     static int allArmor(Wardrobe wardrobe) {
+        boolean hidden = wardrobe.hidden();
         Map<ArmorPart, ArmorSet> worn = new EnumMap<>(ArmorPart.class);
         for (ArmorPart part : ArmorPart.values()) if (wardrobe.worn(part) != null) worn.put(part, wardrobe.worn(part));
         int fresh = 0;
         for (ArmorSet set : ArmorSet.values()) fresh += armor(wardrobe, set);
         worn.forEach((part, set) -> wardrobe.wear(set, part));
+        wardrobe.hide(hidden);
         return fresh;
     }
 

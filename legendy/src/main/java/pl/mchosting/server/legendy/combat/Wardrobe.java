@@ -91,15 +91,17 @@ public final class Wardrobe {
         return set == ArmorSet.GOBLIN ? 0 : (PARTS - owned.get(set).size()) * FRAGMENTS;
     }
 
+    /** Puts on a part the player has. Whoever does it wants to see it, so hidden armour comes back. */
     public boolean wear(ArmorSet set, ArmorPart part) {
         if (!has(set, part)) return false;
         worn.put(part, set);
+        hidden = false;
         return true;
     }
 
     /** Puts on every part of a set the player has; false when there is none. */
     public boolean wearAll(ArmorSet set) {
-        owned.get(set).forEach(part -> worn.put(part, set));
+        for (ArmorPart part : owned.get(set)) wear(set, part);
         return !owned.get(set).isEmpty();
     }
 
@@ -157,8 +159,7 @@ public final class Wardrobe {
         if (!ready(set, part)) return false;
         fragments[set.ordinal()] -= FRAGMENTS;
         owned.get(set).add(part);
-        worn.put(part, set);
-        return true;
+        return wear(set, part);
     }
 
     public String save() {
@@ -186,8 +187,6 @@ public final class Wardrobe {
             String[] fields = data.split(";", -1);
             if (!fields[0].equals("1")) return wardrobe;
             for (String field : Arrays.copyOfRange(fields, 2, fields.length)) {
-                if (field.equals(HIDDEN)) wardrobe.hidden = true;
-                if (field.equals(BARE)) wardrobe.bare = true;
                 String[] values = field.split(":", -1);
                 ArmorSet set = ArmorSet.byId(values[0]);
                 if (set == null) continue;
@@ -202,6 +201,8 @@ public final class Wardrobe {
                 ArmorSet set = ArmorSet.byId(places[part.ordinal()]);
                 if (set != null) wardrobe.wear(set, part);
             }
+            wardrobe.hidden = Arrays.asList(fields).contains(HIDDEN);
+            wardrobe.bare = Arrays.asList(fields).contains(BARE);
             return wardrobe;
         } catch (RuntimeException broken) {
             return new Wardrobe();

@@ -107,16 +107,15 @@ final class HomeScreen extends MenuScreen {
         long worn = Arrays.stream(ArmorPart.values())
                 .filter(part -> member.wardrobe.worn(part) != null)
                 .count();
+        var armor = item(Material.IRON_CHESTPLATE)
+                .name(TURQUOISE + "Zbroja")
+                .line("Sześć zestawów, każdy z innymi bonusami.")
+                .line(TEXT + "Założone części: " + SUCCESS + worn + "/" + ArmorPart.values().length);
+        if (member.wardrobe.hidden()) armor.line(ArmorItems.UNSEEN);
         tile(
                 Door.REST,
                 ARMOR,
-                item(Material.IRON_CHESTPLATE)
-                        .name(TURQUOISE + "Zbroja")
-                        .line("Sześć zestawów, każdy z innymi bonusami.")
-                        .line(TEXT + "Założone części: " + SUCCESS + worn + "/" + ArmorPart.values().length)
-                        .action("LPM", "otwórz okno zbroi")
-                        .hidden(player)
-                        .build(),
+                armor.action("LPM", "otwórz okno zbroi").hidden(player).build(),
                 click -> menus.armor(member));
         tile(
                 Door.REST,

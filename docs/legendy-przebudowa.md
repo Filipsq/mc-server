@@ -251,6 +251,14 @@ okno: `Menus.weapons`.
   `Wardrobe.hide`, rzeczy ze sklepu `Wardrobe.strip`; oba wybory są w zapisie zbroi. Rzeczy ze sklepu rysuje plugin
   kosmetyków, więc `ArmorLook` prosi go o to przez `Outfits.hideBought` z `core-api`, tylko na czas gry w Legendach. Gdy gracz
   założy w sklepie coś innego, plugin kosmetyków pokazuje wszystko znowu (`Suits.boughtHidden`), a Legendy zapisują to u siebie.
+- Pod kursorem leży pomoc (24.12, Fiq: „nie widze zbroji na mapie w legendach”): okno z sześcioma rzędami otwiera się z kursorem
+  na slocie 49, więc tam nie może stać nic, co coś zmienia. Okno zbroi pomija też kliknięcia z pierwszych 8 ticków
+  (`MenuScreen.early`), żeby drugi klik w Zbrojmistrza albo w kafelek menu niczego nie zdjął.
+- Własna zbroja nie wchodzi w kadr (24.12, Fiq: „troche denerwuje że widać barki w zbroja w legendach”): każda część na ciele ma
+  drugą wersję `_own` tylko dla właściciela, bez ścianek, które w jakiejkolwiek pozie patrzą na jego oczy (gra nie rysuje
+  ścianki oglądanej od tyłu). Wycina je `resourcepack/legendy_armor.py` (pozy z `moves`), pilnuje `ArmorViewTest`. Dlatego tkaniny
+  właściciela latają niżej niż u innych (`ArmorMotion.next(…, own)`). Rękawica z własnych oczu to osobna, mała rzeźba
+  (`hand` w `legendy_armor_sets.py`), a nie ta z ramienia.
 - Strzałki są tylko od stron (Fiq 23.12: dwie strzałki w lewo były „nie intuicyjne”). „Wróć” to otwarte drzwi (`common/back`),
   zawsze w lewym dolnym rogu. W kolekcji i albumie kompanów strony zmieniają strzałki na slotach 46 i 49. Na pierwszej
   i ostatniej stronie strzałka jest wygaszona (`previous_off`, `next_off`).

@@ -23,7 +23,7 @@ final class ArmorMotion {
      *
      * @param x where its middle belongs, in the measures of {@link Outfit.Pose}
      * @param size of its display
-     * @param own the wearer has a copy that does not block their view
+     * @param own the wearer has a copy without the sides that would ever look at their eyes
      * @param behind it is on the back
      */
     record Mount(ArmorSet set, String part, double x, double y, double z, double size, boolean own, boolean behind) {
@@ -147,15 +147,25 @@ final class ArmorMotion {
         return pace > 0 || flare > 0;
     }
 
-    /** Where a part goes now. {@code copy}: which of its {@link Mount#copies}. */
-    Step next(Mount mount, int copy) {
+    /**
+     * Where a part goes now.
+     *
+     * @param copy which of its {@link Mount#copies}
+     * @param own whether it is the copy the wearer sees: a cape that flies high behind them would show them its outside,
+     *     the side they are to see from behind only, so theirs stays lower ({@code moves()} in legendy_armor.py)
+     */
+    Step next(Mount mount, int copy, boolean own) {
         int wait = busy() ? BUSY : CALM;
         double t = time + wait, swing = Math.sin(sway + wait * swaying());
         return switch (mount.part) {
-            case "tails" ->
-                new Step(hinged(mount, 12.8, 3.4, -(.04 + .95 * pace) - swing * (.025 + .09 * pace), wait), wait);
-            case "cape" ->
-                new Step(hinged(mount, 23.4, 3.6, -(.05 + .85 * pace) - swing * (.03 + .07 * pace), wait), wait);
+            case "tails" -> {
+                double high = pace * (own ? .06 : .95);
+                yield new Step(hinged(mount, 12.8, 3.4, -(.04 + high) - swing * (.025 + .09 * high), wait), wait);
+            }
+            case "cape" -> {
+                double high = pace * (own ? .24 : .85);
+                yield new Step(hinged(mount, 23.4, 3.6, -(.05 + high) - swing * (.03 + .08 * high), wait), wait);
+            }
             case "ends" -> new Step(hinged(mount, 22, 6, -.9 * pace + swing * .05 * (1 + 3 * pace), wait), wait);
             case "ribbon" -> {
                 double lift = Math.sin(t * .09) * .45;
