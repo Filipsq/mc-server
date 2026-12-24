@@ -565,11 +565,9 @@ class Sheet:
         return spot
 
     def image(self):
-        high = 16
-        while high < self.y + self.row:
-            high *= 2
-        side = max(self.wide, high)
-        out = np.zeros((side, side, 4), np.uint8)
+        """No higher than what is on it: the empty part would take room in the one picture into which the game puts all
+        items, and that one doubles as soon as it is full."""
+        out = np.zeros((max(16, -(-(self.y + self.row) // 16) * 16), self.wide, 4), np.uint8)
         for (x, y), p in self.tiles:
             out[y:y + p.shape[0], x:x + p.shape[1], :3] = p
             out[y:y + p.shape[0], x:x + p.shape[1], 3] = 255
@@ -620,9 +618,10 @@ def bake(piece, solid=(), wide=128, name="piece"):
         x, y = sheet.add(paint(mat, w, h, side, i * 7 + list(SIDES).index(side), sky, lean, soft))
         quads.append([corners, (x, y, w, h), straight, None, False, (i, side)])
     image = sheet.image()
-    size = image.width
+    wide, high = image.size
     for q in quads:
         if q[3] is None:
             x, y, w, h = q[1]
-            q[1] = [(x / size, y / size), (x / size, (y + h) / size), ((x + w) / size, (y + h) / size), ((x + w) / size, y / size)]
+            left, top, right, bottom = x / wide, y / high, (x + w) / wide, (y + h) / high
+            q[1] = [(left, top), (left, bottom), (right, bottom), (right, top)]
     return quads, image
