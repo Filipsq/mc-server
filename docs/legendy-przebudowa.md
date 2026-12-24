@@ -54,7 +54,7 @@ Kolor nigdy nie jest jedyną informacją: zawsze też symbol (✓ ○ ✗ 🔒 �
 
 | Obszar | Moduł Pythona | Znaki | Modele ikon |
 |---|---|---|---|
-| menu (menu główne, kompas, mapa lochów, wylęgarnia, statystyki) | `legendy_gui_menu.py` | U+E000–E3FF | `legendy/ui/menu/*` |
+| menu (menu główne, kompas, mapa lochów, wylęgarnia, statystyki) | `legendy_gui_menu.py`, mapa lochów (okna 3–12) `legendy_gui_maps.py` | U+E000–E3FF, nakładki mapy w czcionce `legendy_mapa` | `legendy/ui/menu/*` |
 | team (okna kompanów i broni) | `legendy_gui_squad.py`, ustawienia `legendy_gui_companions.py`, broń `legendy_gui_weapons.py` | U+E400–E7FF, reszta w czcionkach `legendy_druzyna` i `legendy_bron` | brak, tylko portrety |
 | guild (gildia) | `legendy_gui_guild.py` | U+E800–EBFF | `legendy/ui/guild/*` |
 | common (nawigacja, ramki stanów) | `legendy_gui.py`, okna 0–9 `legendy_gui_bestiary.py`, okna 10–13 `legendy_gui_trials.py` | U+EC00–EFFF | `legendy/ui/common/*` |
@@ -235,6 +235,22 @@ okno: `Menus.weapons`.
 - Małe litery: przy skali 3 gra pomija co czwarty rząd obrazka, więc kropka nad „i” potrafiła zniknąć. `G.steady` przesuwa
   napis o najwyżej dwa rzędy tak, żeby kropki i kreski zostały.
 
+## Mapa lochów od nowa (24.12, „mapki też do poprawy”)
+
+- Każda z 10 krain to mały świat z klocków (`legendy_maps.py`, światło z `legendy_voxels.py`): droga prowadzi przez pięć
+  miejsc, które wyglądają jak ich nazwy (brama z portalem, krypta między grobami, labirynt, skarbiec ze złotą kopułą,
+  cytadela), a przed cytadelą stoi boss krainy. Podgląd: `python3 legendy_maps.py FOLDER [krainy]`.
+- Okno i to, co na nim leży, rysuje `legendy_gui_maps.py` (podgląd całych okien: `python3 legendy_gui_maps.py FOLDER`).
+  Nakładki są w czcionce `legendy_mapa`: złoty pierścień, złota nazwa, przycisk z nazwą wybranego lochu, Koszmar
+  (`MapArt`, kolejność arkuszy pilnuje `MapFontTest`).
+- Miejsca lochów: `TEMPLATES` w `legendy_maps.py` i te same w `DungeonMap`. Do lochu należą też pola nad nim (budynek) i pod
+  nim (nazwa), a do cytadeli jeszcze boss obok (`DungeonMap.area`).
+- Okrągłe znaczki to przedmioty 64×64 (`icon_node` w `legendy_gui_menu.py`): zielony ukończony, złoty następny (miga),
+  szary zamknięty, pomarańczowy, gdy partner w duecie jest niżej. Drzwi, X i strzałki (`legendy_gui.nav_icon`) też są
+  teraz 64×64, we wszystkich oknach.
+- Rysunek na obrazku RGBA przez `ImageDraw` zastępuje przezroczystość zamiast ją mieszać, więc pół widoczne płatki śniegu
+  robiły w oknie dziury. Takie rzeczy rysować na osobnej warstwie; `legendy_maps.scene` sprawdza, że mapa jest pełna.
+
 ## Kompas i plan placu
 
 - Kompas: LPM na stanowisku otwiera menu na miejscu, PPM teleportuje. Tabliczki na planie to miejsca na placu (rząd 4:
@@ -251,6 +267,14 @@ okno: `Menus.weapons`.
   `Wardrobe.hide`, rzeczy ze sklepu `Wardrobe.strip`; oba wybory są w zapisie zbroi. Rzeczy ze sklepu rysuje plugin
   kosmetyków, więc `ArmorLook` prosi go o to przez `Outfits.hideBought` z `core-api`, tylko na czas gry w Legendach. Gdy gracz
   założy w sklepie coś innego, plugin kosmetyków pokazuje wszystko znowu (`Suits.boughtHidden`), a Legendy zapisują to u siebie.
+- Pod kursorem leży pomoc (24.12, Fiq: „nie widze zbroji na mapie w legendach”): okno z sześcioma rzędami otwiera się z kursorem
+  na slocie 49, więc tam nie może stać nic, co coś zmienia. Okno zbroi pomija też kliknięcia z pierwszych 8 ticków
+  (`MenuScreen.early`), żeby drugi klik w Zbrojmistrza albo w kafelek menu niczego nie zdjął.
+- Własna zbroja nie wchodzi w kadr (24.12, Fiq: „troche denerwuje że widać barki w zbroja w legendach”): każda część na ciele ma
+  drugą wersję `_own` tylko dla właściciela, bez ścianek, które w jakiejkolwiek pozie patrzą na jego oczy (gra nie rysuje
+  ścianki oglądanej od tyłu). Wycina je `resourcepack/legendy_armor.py` (pozy z `moves`), pilnuje `ArmorViewTest`. Dlatego tkaniny
+  właściciela latają niżej niż u innych (`ArmorMotion.next(…, own)`). Rękawica z własnych oczu to osobna, mała rzeźba
+  (`hand` w `legendy_armor_sets.py`), a nie ta z ramienia.
 - Strzałki są tylko od stron (Fiq 23.12: dwie strzałki w lewo były „nie intuicyjne”). „Wróć” to otwarte drzwi (`common/back`),
   zawsze w lewym dolnym rogu. W kolekcji i albumie kompanów strony zmieniają strzałki na slotach 46 i 49. Na pierwszej
   i ostatniej stronie strzałka jest wygaszona (`previous_off`, `next_off`).

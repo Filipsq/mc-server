@@ -13,12 +13,13 @@ BACK = (0, 0, 1)
 
 
 class Outfit:
-    """arm_l: the left arm, where it is not the right one mirrored; cuff: how many boxes of an arm come before its gauntlet;
-    sleeve: what the gauntlet is pulled over."""
+    """arm_l: the left arm, where it is not the right one mirrored; cuff: how many boxes of an arm come before its gauntlet.
+    hand, hand_l: the gauntlet as its wearer sees it, over a sleeve of the given cloth. It is always on their screen and
+    very near, so it is hardly wider than a bare hand and nothing sticks out of it."""
 
     def __init__(self, sleeve):
         self.head, self.body, self.arm, self.arm_l, self.floats = Piece(), Piece(), Piece(), None, {}
-        self.cuff, self.cuff_l, self.sleeve = None, None, sleeve
+        self.cuff, self.cuff_l, self.hand, self.hand_l, self.sleeve = None, None, Piece(), None, sleeve
 
 
 def kragor():
@@ -72,6 +73,13 @@ def kragor():
     for z in (-2.2, 0, 2.2):
         a.box("steel", (4.35, -11.2, z), (1.3, 2.2, 1.8), (0, 0, 8))
     a.horn(["horn_k", "horn_k", "horn_h", "ember"], ((4.6, -5.2, 1), (7.4, -5, 2.6), (8.2, -1.8, 4)), 2.1, .8, 6)
+    o = s.hand
+    o.box("rock_k", (1, -6, 0), (5.1, 1.2, 5.1))
+    o.box("lava", (1, -7, 0), (4.5, 1.2, 4.5))
+    o.box("rock_kd", (1, -8.7, 0), (4.8, 2.4, 4.8))
+    o.box("steel", (1, -9.9, 0), (4.6, .8, 4.6))
+    for z in (-1.5, 0, 1.5):
+        o.box("rock_k", (3.35, -8.7, z), (.6, 1.7, 1.2))
 
     b = s.body
     # the breast: slabs around a furnace
@@ -166,6 +174,9 @@ def veyra():
     a.flare("silk_w", (1, -7.6, 0), (4.7, 4.7), (6, 6), 3.2, .35, folds=2)
     a.box("vein1", (4.75, -5.6, 0), (0, 7, 7), (0, 0, 8), whole=True, only=("east",))
     a.box("vein2", (1, -5.6, -3.6), (7, 7, 0), (8, 0, 0), whole=True, only=("north",))
+    o = s.hand
+    o.flare("silk_n", (1, -3, 0), (4.5, 4.5), (5, 5), 5.6, .3, hem=("run", .45), folds=2)
+    o.box("silk_w", (1, -8.4, 0), (4.1, 3.6, 4.1))
 
     b = s.body
     b.box("silk_s", (0, 24.2, 0), (9, 1.8, 7), (4, 0, 0))                          # the scarf around the neck
@@ -194,21 +205,24 @@ def veyra():
     t = Piece()
     for x, n, z in ((1.2, 10.6, 0), (3.4, 11.6, .3), (5.2, 9.6, -.1)):
         g = 2 + x * 1.7
-        t.box("silk_n", (x + n * .07, 12.8 - n / 2, 3.6 + z), (2.5, n, .4), (-6, 5 if z else -5, g), True)
-        t.box("run", (x + n * .07 + math.sin(math.radians(g)) * n * .48, 12.9 - n, 3.6 + z + n * .05), (2.6, .6, .55), (-6, 5 if z else -5, g), True)
+        m, own = (turned(lean, 5 if z else -5, g) for lean in (-6, 0))              # its wearer does not look at it from above
+        t.box("silk_n", (x + n * .07, 12.8 - n / 2, 3.6 + z), (2.5, n, .4), m, True, own=own)
+        t.box("run", (x + n * .07 + math.sin(math.radians(g)) * n * .48, 12.9 - n, 3.6 + z + n * .05), (2.6, .6, .55), m, True, own=own)
     s.floats["tails"] = t
 
-    # a ribbon that floats behind the shoulders in an arch, its ends fly
+    # a ribbon that floats behind the shoulders in an arch, its ends fly; its wearer sees one side only, turned to the back
     def turning(first, last):
         return lambda t: tuple(first[i] + (last[i] - first[i]) * t for i in range(3))
+    way, own = turning((0, -.3, 1), (.8, 0, .6)), turning((0, -.3, 1), (.25, 0, 1))
     r = Piece()
-    r.band("silk_w", ((0, 35.4, 9.6), (6.4, 35.6, 9.6), (14, 32.4, 8.6), (14.4, 23, 7)), 2.3, .35, 14, True, turning((0, -.3, 1), (.8, 0, .6)))
-    r.band("run", ((0, 36.5, 9.9), (7, 36.7, 9.9), (15.2, 33.2, 8.9), (15.3, 23, 7)), .45, .5, 14, True, turning((0, -.3, 1), (.8, 0, .6)))
+    r.band("silk_w", ((0, 35.4, 9.6), (6.4, 35.6, 9.6), (14, 32.4, 8.6), (14.4, 23, 7)), 2.3, .35, 14, True, way, own=own)
+    r.band("run", ((0, 36.5, 9.9), (7, 36.7, 9.9), (15.2, 33.2, 8.9), (15.3, 23, 7)), .45, .5, 14, True, way, own=own)
     s.floats["ribbon"] = r
+    way, own = turning((.8, 0, .6), (1, .3, .2)), turning((.25, 0, 1), (.6, -.3, .8))
     e = Piece()
     e.band("silk_w", ((14.4, 23.4, 7.1), (14.4, 18, 5.6), (10.4, 14, 7), (13, 9, 11), (11.8, 4.4, 16)), 2.3, .35, 15, True,
-           turning((.8, 0, .6), (1, .3, .2)), ["silk_w", "silk_w", "silk_s", "silk_s", "volt"], 1)
-    e.band("run", ((15.3, 23.4, 7.1), (15.3, 18, 5.6), (11.3, 14, 7), (13.8, 9, 11), (12.2, 4.6, 16)), .45, .5, 15, True, turning((.8, 0, .6), (1, .3, .2)))
+           way, ["silk_w", "silk_w", "silk_s", "silk_s", "volt"], 1, own)
+    e.band("run", ((15.3, 23.4, 7.1), (15.3, 18, 5.6), (11.3, 14, 7), (13.8, 9, 11), (12.2, 4.6, 16)), .45, .5, 15, True, way, own=own)
     s.floats["ends"] = e
     for i in (1, 2, 3):
         k = s.floats["spark%d" % i] = Piece()
@@ -269,6 +283,11 @@ def skeld():
     a.box("scale_d", (1, -10.6, 0), (5.1, 2.4, 5.1))
     for z in (-1.7, 0, 1.7):
         a.horn(["cryst"], ((3.4, -10.4, z), (4.8, -11.2, z), (4.6, -13, z)), 1.1, .45, 3)
+    o = s.hand
+    o.box("scale", (1, -8.2, 0), (4.6, 3.8, 4.6))
+    o.tufts("fluff", [(x, -6, z) for x, z in ((-.6, -1.9), (1, -2), (2.6, -1.9), (-.6, 1.9), (1, 2), (2.6, 1.9), (-1, 0), (3, 0))], (1.7, 1, 1.5), 5)
+    o.box("frost", (3.35, -8.3, 0), (.5, 2.9, 2.8))
+    o.box("core", (3.65, -8.2, 0), (.3, 1.5, .8))
 
     b = s.body
     b.box("scale_d", (0, 17.6, -3), (8.8, 9.6, 1.2))
@@ -385,6 +404,13 @@ def zarodnik():
     for y, z in ((-6.8, -1.4), (-8, .8), (-6.9, 1.9)):
         a.box("spore", (3.95, y, z), (.5, 1, 1), (45, 0, 0))
     a.box("bark", (1, -10.9, 0), (4.8, 2, 4.8))
+    o = s.hand
+    o.box("bark_l", (1, -8, 0), (4.4, 3.8, 4.4))
+    o.box("bark", (1, -6.4, 0), (4.8, .9, 4.8), (0, 0, -3))
+    o.box("bark", (1, -9.7, 0), (4.6, .9, 4.6), (0, 0, 2))
+    o.tufts("moss", [(x, -6.1, z) for x, z in ((-.7, -2), (1, -2.1), (2.8, -1.9), (3, 1.2), (1.4, 2.1))], (1.3, .9, 1.2), 8)
+    for y, z in ((-7.6, -1.2), (-8.6, .5), (-7.7, 1.4)):
+        o.box("spore", (3.25, y, z), (.4, .8, .8), (45, 0, 0))
 
     b = s.body
     b.box("black", (0, 18.6, -3.1), (7.4, 8.4, .5))
@@ -413,10 +439,10 @@ def zarodnik():
     # the back is a small wood
     b.box("moss", (0, 18.2, 3.6), (8.8, 11.4, 1.4))
     b.tufts("moss", [(x, y, 4.4) for y, xs in ((23, (-3, 0, 3)), (17, (-3.6, 3.4)), (13.2, (-3, -.8, 1.6, 3.6))) for x in xs], (3, 3, 1.6), 11, hang=.6)
-    _shroom(b, (-1.9, 18.6, 4.4), (-.28, 1, .55), 3.9, "cap_r", 5)
-    _shroom(b, (2.7, 16.6, 4.4), (.35, 1, .8), 2.7, "cap_o", 4, 2)
-    _shroom(b, (.6, 14.2, 4.4), (.05, .7, 1), 1.9, "cap_r", 3, 4)
-    _shroom(b, (-3.2, 14.6, 4.2), (-.5, .7, .8), 1.6, "cap_o", 2, 5)
+    _shroom(b, (-1.9, 18.6, 4.4), (-.28, 1, .75), 3.9, "cap_r", 5)          # all lean so far back that their caps never
+    _shroom(b, (2.7, 16.6, 4.4), (.35, .85, 1), 2.7, "cap_o", 4, 2)         # look at the eyes of the wearer
+    _shroom(b, (.6, 14.2, 4.4), (.05, .5, 1), 1.9, "cap_r", 3, 4)
+    _shroom(b, (-3.2, 14.6, 4.2), (-.5, .5, .8), 1.6, "cap_o", 2, 5)
 
     # the heart has the shape of the hearts on the screen and beats, so it is a part of its own
     c, p = Piece(), .8
@@ -485,6 +511,12 @@ def nox():
     a.box("void", (1, -6.4, 3.4), (4, 5.6, .4), (-16, 0, 0))
     a.box("void_d", (2, -9.6, 4.6), (1.6, 3.4, .4), (-16, 0, 0))
     a.box("void_d", (-.2, -9, 4.4), (1.6, 2.2, .4), (-16, 0, 0))
+    o = s.hand
+    o.box("night", (1, -7.6, 0), (4.5, 3.6, 4.5))
+    o.box("silver", (1, -6, 0), (4.8, .6, 4.8))
+    o.box("silver", (1, -9.3, 0), (4.7, .5, 4.7))
+    o.box("curse", (3.2, -7.6, 0), (.4, 2.7, .7))
+    o.box("night_d", (1, -9.8, 0), (4.3, .9, 4.3))
 
     b = s.body
     b.box("night_d", (0, 17.8, -2.9), (8.6, 10.6, 1))
@@ -574,6 +606,12 @@ def goblin():
     a.box("scrap", (1, -9.2, 0), (5.8, 1, 5.8))
     for z in (-1.4, 1.4):
         a.box("brass", (3.8, -7.3, z), (.6, 1, 1))
+    o = s.hand
+    o.box("leather", (1, -8, 0), (4.4, 3.8, 4.4))
+    o.box("scrap", (1, -6.3, 0), (4.8, .8, 4.8))
+    o.box("scrap", (1, -9.8, 0), (4.7, .8, 4.7))
+    for z in (-1.2, 1.2):
+        o.box("brass", (3.2, -8, z), (.5, .9, .9))
     q = s.arm_l = Piece()
     q.tufts("fur", [(x, 2.6 - x * .25, z) for x in (.2, 2, 3.4) for z in (-2.2, 0, 2.2)], (2.6, 2.2, 2.8), 5)
     q.tufts("fur", [(3.8, .6, z) for z in (-2, .2, 2.2)], (1.6, 2.6, 2.6), 6)
@@ -583,6 +621,9 @@ def goblin():
     q.box("linen", (1, -7.2, 0), (4.9, 5.4, 4.9))
     q.box("leather", (1, -5, 0), (5.3, .8, 5.3))
     q.box("linen", (1.4, -9.8, 2.8), (1.3, 3, .4), (-10, 0, 8))
+    o = s.hand_l = Piece()
+    o.box("linen", (1, -8.1, 0), (4.4, 4.2, 4.4))
+    o.box("leather", (1, -6.2, 0), (4.7, .7, 4.7))
 
     b = s.body
     b.box("leather", (2.2, 18.4, -3.3), (4.1, 9.4, 1), (0, 4, 0), True)

@@ -459,6 +459,8 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         if (m.armorNews)
             m.tell("<gold>Nowość • zbroje zamiast Siły i Skupienia! <gray>Za wygrane wcześniej lochy masz już pierwsze"
                     + " części. Zmienisz je u Zbrojmistrza, po prawej stronie drogi od wejścia.");
+        if (m.wardrobe.hidden())
+            m.tell("<yellow>Zbroję masz zdjętą <gray>• nikt jej nie widzi. Założysz ją z powrotem u Zbrojmistrza.");
         if (m.wardrobe.bare()) m.tell("<gray>Rzeczy ze sklepu masz tu zdjęte. Założysz je z powrotem u Zbrojmistrza.");
         for (int hero : m.roster.benched)
             m.tell("<gold>Nowość • w walce są teraz 3 miejsca dla pomocników, a każdy z nich jest silniejszy. <gray>"

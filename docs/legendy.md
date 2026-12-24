@@ -99,8 +99,8 @@ Sześć zestawów po cztery części: głowa, tors z rękawicami, nogi i buty. K
 - Klik w część zakłada ją, zdejmuje albo wykuwa. Po prawej stronie okna manekin pokazuje to, co masz na sobie.
 - Zbroję zmieniasz tylko w Koloseum, nie w trakcie wyprawy. W duecie życie obu graczy to jedna pula, więc bonusy do HP się sumują.
 - Kupione kosmetyki są ważniejsze od wyglądu zbroi: czapka, rękawice, buty, peleryna i plecak zostają na wierzchu, a bonusy zbroi działają dalej.
-- Przy pustym slocie widzisz z własnych oczu swoją dłoń w rękawicy zbroi albo w kupionych rękawicach. Kompan wybrany na pasku stoi na niej jako mała figurka.
-- Na dole okna są dwa przyciski, a wybór na obu zapisuje się na stałe. „Zdejmij zbroję” chowa całą zbroję: widać tylko skin i rzeczy ze sklepu, a bonusy zostają. „Zdejmij rzeczy ze sklepu” chowa wszystko, co gracz nosi za mcoiny (czapka, peleryna, rękawice, buty, aura, pety, ślady), i widać samą zbroję. Drugi klik zakłada to z powrotem.
+- Przy pustym slocie widzisz z własnych oczu swoją dłoń w rękawicy zbroi albo w kupionych rękawicach. Kompan wybrany na pasku stoi na niej jako mała figurka. Reszta zbroi nigdy nie wchodzi w kadr, także przy najszerszym kącie widzenia. W F5 i u innych graczy widać ją całą.
+- Na dole okna są dwa przyciski, a wybór na obu zapisuje się na stałe. „Zdejmij zbroję” chowa całą zbroję: widać tylko skin i rzeczy ze sklepu, a bonusy zostają. „Zdejmij rzeczy ze sklepu” chowa wszystko, co gracz nosi za mcoiny (czapka, peleryna, rękawice, buty, aura, pety, ślady), i widać samą zbroję. Drugi klik zakłada to z powrotem, a gra za każdym razem pisze o tym na czacie. Zdjęta zbroja wraca też sama, gdy założysz albo wykujesz dowolną część. Póki jest zdjęta, przypomina o tym napis przy wejściu do Legend i ciemny napierśnik w ekwipunku.
 - Rzeczy ze sklepu znikają tylko w Legendach, w hubie i innych grach zostają. Gdy gracz założy w sklepie coś nowego, wszystko pokazuje się znowu. Przymierzanie w sklepie widać zawsze.
 - Kto wygrał lochy, zanim pojawiły się zbroje, dostaje fragmenty za nie przy pierwszym wejściu.
 
@@ -187,6 +187,7 @@ Wybierz slot 9 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Klik
 
 - Kuźnia pozwala wybrać jedną z ośmiu broni przed wyprawą.
 - Ewolucje otwierają okno Twoja drużyna. Targ duetu i okno Duet otwierają wymianę: każdy daje jedną zapasową kopię, a zamiana rusza, gdy zgodzą się oboje. Wymiana wymaga partnera.
+- Mapa lochów ma stronę dla każdej krainy: krajobraz z pięcioma lochami i bossem przed cytadelą. Zielony znaczek to loch ukończony, złoty to następny cel, kłódka to loch zamknięty. Klikasz loch (znaczek, budynek albo nazwę), a zielony przycisk na dole mówi, dokąd wejdziesz.
 - Bestiariusz ma stronę dla każdej krainy: duży boss, dziesięciu przeciwników z ich rolami i podpowiedź, jak uniknąć najgroźniejszego ataku. Kliknięcie bossa pokazuje jego loch na mapie.
 - Plac treningowy mierzy obrażenia podstawowych ataków bronią przez 10 sekund. Celuj w manekina i klikaj LPM na slocie 1. Trening nie daje nagród ani rang.
 - Zlecenie dnia daje 150 kryształów i jedną miksturę Alchemika za pokonanie dowolnego głównego bossa. Wróć do pawilonu i kliknij skrzynię przed północą czasu polskiego. Każdy gracz odbiera własną nagrodę.

@@ -267,6 +267,19 @@ final class PackModelsTest {
         }
     }
 
+    /** Out of their own eyes players see gloves they bought or were given, too. */
+    @Test
+    void everyGloveIsOnTheOwnHandOfAPlayer() throws IOException {
+        String belt = Files.readString(ITEMS.resolve("legendy/pasek.json"));
+        try (Stream<Path> files = Files.list(PACK.resolve("models/item/kosmetyki/reka"))) {
+            List<String> absent = files.map(p -> p.getFileName().toString().replace(".json", ""))
+                    .filter(name -> !belt.contains("kosmetyki/reka/" + name + '"'))
+                    .sorted()
+                    .toList();
+            assertEquals(List.of(), absent, "build legendy_armor.py again");
+        }
+    }
+
     @Test
     void everyPartOfACompanionHasItsSeeThroughTwin() throws IOException {
         Path models = PACK.resolve("models/item/legendy/split");

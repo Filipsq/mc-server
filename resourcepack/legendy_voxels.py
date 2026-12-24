@@ -7,7 +7,7 @@ whole sky, which gets lost in corners, the light of lamps, lava and crystals, an
 Everything is numpy on whole layers, so a picture of 650 x 360 pixels with 120 000 visible sides takes a few seconds.
 """
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image
 
 # Pixels of the drawn picture (OVER times larger than the finished one) that one cube goes: to the side, down, up.
 OVER = 2
@@ -42,6 +42,8 @@ class World:
         self.full = np.zeros((nx, ny, nz), bool)
         self.color = np.zeros((nx, ny, nz, 3), np.uint8)
         self.glow = np.zeros((nx, ny, nz), np.uint8)            # how brightly a cube shines itself
+        self.gentle = 0.                                        # how much the steps of the ground look like slopes, up to 1
+        self.soil = None
         self.random = np.random.default_rng(seed)
 
     # ---- building ----------------------------------------------------------------------------------------------------
@@ -122,6 +124,8 @@ class World:
         colors = np.where((level >= tall - crust)[..., None], np.asarray(top, np.float32)[:, None, :, :], under)
         self.color[mask] = np.clip(colors * shade, 0, 255)[mask].astype(np.uint8)
         self.full |= mask
+        if self.gentle:
+            self.soil = mask
         return self
 
     def top(self, x, z):
@@ -220,6 +224,8 @@ class World:
         cx, cy, cz = np.minimum(ax, nx - 1), np.minimum(ay, ny - 1), np.minimum(az, nz - 1)
         ray = np.array([sun[0], 1, sun[1]]) / np.sqrt(sun[0] ** 2 + 1 + sun[1] ** 2)
         facing = np.maximum(0, np.array([ray[1], ray[2], ray[0]]))[kind]
+        if self.soil is not None:
+            facing = np.where(self.soil[x, y, z], facing + (ray[1] - facing) * self.gentle, facing)
         direct = np.where(inside, self._through(*sun)[cx, cy, cz], 1) * facing
         open_sky = np.where(inside, self._sky()[cx, cy, cz], 1) ** 1.15
         shine = self.glow[x, y, z] / 255.

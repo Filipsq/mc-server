@@ -108,7 +108,11 @@ final class WindowFontTest {
     @Test
     void theSixteenTilesCoverTheWholeWindow() {
         for (int window : new int[] {
-            LegendStyle.MENU, LegendStyle.TEAM + 4, LegendStyle.GUILD, LegendStyle.MENU + 4 * MenuArt.REVIVAL
+            LegendStyle.MENU,
+            LegendStyle.TEAM + 4,
+            LegendStyle.GUILD,
+            MenuArt.window(MenuArt.REVIVAL),
+            MenuArt.window(MenuArt.MAP_FIRST + 9)
         }) {
             List<int[]> tiles = draw(LegendStyle.panel(window));
             assertEquals(177, tiles.removeLast()[0], "the pen ends one pixel right of the window");

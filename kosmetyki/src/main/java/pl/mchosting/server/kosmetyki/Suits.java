@@ -25,34 +25,37 @@ import pl.mchosting.server.api.Outfits;
  */
 final class Suits implements Outfits {
 
-    /** A rider that shows one part of a suit. */
-    private record Hung(int part, String model, Rider rider) {}
+    /** A part of a suit and the rider that shows it. */
+    private static final class Hung {
+        final Outfit.Part part;
+        final Rider rider;
+        /** Null for a part that was never moved. */
+        Outfit.Pose pose;
+
+        Hung(Outfit.Part part) {
+            this.part = part;
+            rider = new Rider(
+                    switch (part.seen()) {
+                        case EVERYBODY -> Rider.Eyes.ALL;
+                        case OTHERS -> Rider.Eyes.OTHERS;
+                        case WEARER -> Rider.Eyes.WEARER;
+                    });
+        }
+
+        void place(boolean sneaking, int ticks) {
+            rider.pose(transformation(pose, sneaking, part.facing()), ticks);
+        }
+    }
 
     private static final class Suit {
         final Outfit outfit;
-        final List<Hung> hung = new ArrayList<>();
-        final Outfit.Pose[] poses;
+        final List<Hung> hung;
         /** Whether the parts are drawn for a sneaking player. */
         boolean sneaking;
-        /** Whether the wearer does not see their back now (see {@link AuraPattern#hideSuitBack}). */
-        boolean aside;
 
         Suit(Outfit outfit) {
             this.outfit = outfit;
-            poses = new Outfit.Pose[outfit.parts().size()];
-            for (int i = 0; i < poses.length; i++) {
-                Outfit.Part part = outfit.parts().get(i);
-                if (part.own() == null) {
-                    hung.add(new Hung(i, part.model(), new Rider(Rider.Eyes.ALL)));
-                } else {
-                    hung.add(new Hung(i, part.model(), new Rider(Rider.Eyes.OTHERS)));
-                    hung.add(new Hung(i, part.own(), new Rider(Rider.Eyes.WEARER)));
-                }
-            }
-        }
-
-        Outfit.Part part(Hung one) {
-            return outfit.parts().get(one.part);
+            hung = outfit.parts().stream().map(Hung::new).toList();
         }
     }
 
@@ -83,14 +86,13 @@ final class Suits implements Outfits {
     @Override
     public void move(UUID player, int part, Outfit.Pose pose) {
         Suit suit = suits.get(player);
-        if (suit == null || part >= suit.poses.length) {
+        if (suit == null || part >= suit.hung.size()) {
             return;
         }
-        suit.poses[part] = pose;
-        for (Hung one : suit.hung) {
-            if (one.part == part && one.rider.there()) {
-                place(suit, one, pose.ticks());
-            }
+        Hung one = suit.hung.get(part);
+        one.pose = pose;
+        if (one.rider.there()) {
+            one.place(suit.sneaking, pose.ticks());
         }
     }
 
@@ -160,12 +162,9 @@ final class Suits implements Outfits {
         Location seat = Wearers.seat(player, yaw);
         boolean bent = Wearers.sneaking(player) != suit.sneaking;
         suit.sneaking = Wearers.sneaking(player);
-        suit.aside =
-                AuraPattern.hideSuitBack(suit.aside, player.getPitch(), AuraPattern.turnBetween(yaw, player.getYaw()));
         for (Hung one : suit.hung) {
             Rider rider = one.rider;
-            boolean back = suit.part(one).back();
-            boolean wanted = shown && suit.poses[one.part] != null && !bodyTaken && !(back && backTaken);
+            boolean wanted = shown && one.pose != null && !bodyTaken && !(one.part.back() && backTaken);
             if (!wanted || rider.lost(seat)) {
                 changed |= rider.remove();
             }
@@ -173,16 +172,16 @@ final class Suits implements Outfits {
                 continue;
             }
             if (!rider.there()) {
-                rider.spawn(seat, one.model);
-                if (suit.part(one).facing()) {
+                rider.spawn(seat, one.part.model());
+                if (one.part.facing()) {
                     rider.faceEverybody();
                 }
-                place(suit, one, 0);
+                one.place(suit.sneaking, 0);
                 changed = true;
             } else if (bent) {
-                place(suit, one, 2);
+                one.place(suit.sneaking, 2);
             }
-            changed |= rider.seenByWearer(plugin, player, back && suit.aside);
+            changed |= rider.seenByWearer(plugin, player, false);
             rider.follow(seat, tick);
         }
         return changed;
@@ -223,13 +222,6 @@ final class Suits implements Outfits {
 
     private static void remove(Suit suit) {
         suit.hung.forEach(one -> one.rider.remove());
-    }
-
-    private static void place(Suit suit, Hung one, int ticks) {
-        one.rider.pose(
-                transformation(
-                        suit.poses[one.part], suit.sneaking, suit.part(one).facing()),
-                ticks);
     }
 
     /** The pose of a part as a display on top of the player has it. */

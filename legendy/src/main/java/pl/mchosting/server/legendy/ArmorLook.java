@@ -40,6 +40,10 @@ final class ArmorLook {
     /** Ticks between two looks at whether the member changed their gloves. */
     private static final int GLOVES = 10;
 
+    /** For whom a model hangs on the body: with a copy for the wearer's eyes, and one for all. */
+    private static final List<Outfit.Seen> OWN = List.of(Outfit.Seen.OTHERS, Outfit.Seen.WEARER),
+            SHARED = List.of(Outfit.Seen.EVERYBODY);
+
     /** Where the models on the body belong; read once. */
     private static Map<ArmorSet, List<Mount>> mounts;
 
@@ -54,13 +58,23 @@ final class ArmorLook {
     private static final class Hung {
         final Mount mount;
         final int copy;
+        final Outfit.Seen seen;
         Outfit.Pose pose;
         /** The tick of the next move, or -1 when it will not move again. */
         int next;
 
-        Hung(Mount mount, int copy) {
+        Hung(Mount mount, int copy, Outfit.Seen seen) {
             this.mount = mount;
             this.copy = copy;
+            this.seen = seen;
+        }
+
+        boolean own() {
+            return seen == Outfit.Seen.WEARER;
+        }
+
+        Outfit.Part part() {
+            return new Outfit.Part(mount.model() + (own() ? "_own" : ""), seen, mount.behind(), mount.facing());
         }
     }
 
@@ -182,15 +196,11 @@ final class ArmorLook {
         if (chest != null)
             for (Mount mount : mounts.getOrDefault(chest, List.of()))
                 if (!mount.aura() || whole != null)
-                    for (int copy = 0; copy < mount.copies(); copy++) hung.add(new Hung(mount, copy));
-        List<Outfit.Part> parts = hung.stream()
-                .map(one -> new Outfit.Part(
-                        one.mount.model(),
-                        one.mount.own() ? one.mount.model() + "_own" : null,
-                        one.mount.behind(),
-                        one.mount.facing()))
-                .toList();
-        outfits.wear(m.player.getUniqueId(), new Outfit(pieces, parts));
+                    for (int copy = 0; copy < mount.copies(); copy++)
+                        for (Outfit.Seen seen : mount.own() ? OWN : SHARED) hung.add(new Hung(mount, copy, seen));
+        outfits.wear(
+                m.player.getUniqueId(),
+                new Outfit(pieces, hung.stream().map(Hung::part).toList()));
     }
 
     private void move(Outfits outfits) {
@@ -206,7 +216,7 @@ final class ArmorLook {
         for (int i = 0; i < hung.size(); i++) {
             Hung one = hung.get(i);
             if (one.pose != null && (one.next < 0 || now < one.next && !woken)) continue;
-            ArmorMotion.Step step = motion.next(one.mount, one.copy);
+            ArmorMotion.Step step = motion.next(one.mount, one.copy, one.own());
             one.next = step.rest() == ArmorMotion.STILL ? -1 : now + step.rest();
             if (step.pose().equals(one.pose)) continue;
             // A part that was just hung up has nowhere to come from.

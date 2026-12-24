@@ -318,56 +318,70 @@ def _json(data, *parts):
 
 
 AREA_MODULES = ("legendy_gui_menu", "legendy_gui_squad", "legendy_gui_weapons", "legendy_gui_guild", "legendy_gui_bestiary",
-                "legendy_gui_trials")
+                "legendy_gui_trials", "legendy_gui_maps")
 LEGACY_2X = ("legendy_gui_guild",)
 
 
-def _badge(fill, outline):
-    image = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+def _badge(top, low, edge):
+    """A small button: a plate that fades down in a bright frame, drawn ICON times larger."""
+    k = ICON
+    image = Image.new("RGBA", (64 * k, 64 * k), (0, 0, 0, 0))
     d = ImageDraw.Draw(image)
-    d.rounded_rectangle((1, 2, 30, 30), radius=6, fill=rgb(BG_DEEP))
-    d.rounded_rectangle((1, 1, 30, 28), radius=6, fill=rgb(fill), outline=rgb(outline), width=2)
-    return image, d
+    d.rounded_rectangle((2 * k, 3 * k, 62 * k, 61 * k), radius=12 * k, fill=rgb("#060B1C"))
+    d.rounded_rectangle((3 * k, 2 * k, 61 * k, 57 * k), radius=11 * k, fill=rgb(edge))
+    column = Image.new("RGBA", (1, image.height))
+    for y in range(image.height):
+        column.putpixel((0, y), mix(top, low, min(1, max(0, (y / k - 5) / 48))))
+    face = Image.new("L", image.size, 0)
+    ImageDraw.Draw(face).rounded_rectangle((6 * k, 5 * k, 58 * k, 54 * k), radius=8 * k, fill=255)
+    image.paste(column.resize(image.size), (0, 0), face)
+    return image, ImageDraw.Draw(image)
+
+
+ICON = 8                # how much larger the icons are drawn before they are shrunk
 
 
 def nav_icon(kind):
-    """Common navigation icons (32x32): back, home, close, previous, next and the pale arrows of a first or last page."""
+    """Common navigation icons (64x64): back, home, close, previous, next and the pale arrows of a first or last page."""
+    off = kind.endswith("_off")
+    tone = (("#7C2B3A", "#451521", "#FF8C94") if kind == "close" else ("#152446", "#0D1732", "#2A416F") if off
+            else ("#7A5A22", "#3C2A12", "#FFD873") if kind in ("back", "home") else ("#1C6A94", "#123556", "#6FD8FF"))
+    image, d = _badge(*tone)
+    k = ICON
+
+    def shape(points, color):
+        d.polygon([(x * k, y * k) for x, y in points], fill=rgb(color))
+
+    def stroke(points, color, width):
+        d.line([(x * k, y * k) for x, y in points], fill=rgb(color), width=round(width * k), joint="curve")
+        for x, y in (points[0], points[-1]):
+            d.ellipse(((x - width / 2) * k, (y - width / 2) * k, (x + width / 2) * k, (y + width / 2) * k), fill=rgb(color))
     if kind == "close":
-        image, d = _badge("#5A1E28", ERROR)
-        d.line((10, 9, 21, 20), fill=rgb(TEXT), width=4)
-        d.line((21, 9, 10, 20), fill=rgb(TEXT), width=4)
-        return image
-    if kind.endswith("_off"):
-        image, d = _badge(BG_DEEP, "#2C4766")
-        color = rgb("#3F5878")
-    else:
-        image, d = _badge(PANEL, GOLD if kind in ("back", "home") else TURQUOISE)
-        color = rgb(GOLD if kind == "home" else TEXT)
-    if kind == "back":
+        for dy, color in ((2.5, "#3A0E18"), (0, "#FFFFFF")):
+            for a, b in (((21, 18), (43, 40)), ((43, 18), (21, 40))):
+                stroke([(a[0], a[1] + dy), (b[0], b[1] + dy)], color, 7.4)
+    elif kind == "back":
         # An open door, not an arrow: only pages have arrows (Fiq 2026-12-23: two arrows to the left were confusing).
-        d.rectangle((9, 4, 23, 23), fill=rgb(GOLD))
-        d.rectangle((11, 6, 21, 23), fill=rgb("#0A1020"))
-        d.polygon([(11, 6), (17, 8), (17, 25), (11, 23)], fill=rgb("#C98A3A"))
-        d.line((11, 6, 17, 8), fill=rgb("#F3C27A"))
-        d.line((17, 8, 17, 25), fill=rgb("#8A5A22"))
-        d.rectangle((15, 15, 15, 17), fill=rgb(TEXT))
-        d.line((6, 24, 10, 24), fill=rgb(GOLD))
-        d.line((18, 24, 25, 24), fill=rgb(GOLD))
-        return image
-    if kind == "home":
-        pts = []
+        d.rounded_rectangle((16 * k, 8 * k, 48 * k, 51 * k), radius=3 * k, fill=rgb("#FFE9A8"))
+        d.rectangle((20.5 * k, 12.5 * k, 43.5 * k, 51 * k), fill=rgb("#0A1020"))
+        shape(((20.5, 12.5), (36, 17), (36, 55), (20.5, 51)), "#C98A3A")
+        shape(((20.5, 12.5), (36, 17), (36, 19.5), (20.5, 15)), "#F3C27A")
+        for top in (21.5, 36):
+            shape(((23.5, top), (33, top + 2.2), (33, top + 13), (23.5, top + 11.4)), "#A3682A")
+        d.ellipse((30.5 * k, 33 * k, 34.5 * k, 37 * k), fill=rgb("#FFF6D0"))
+        d.rectangle((10 * k, 50 * k, 20.5 * k, 53 * k), fill=rgb("#FFE9A8"))
+        d.rectangle((36 * k, 50 * k, 54 * k, 53 * k), fill=rgb("#FFE9A8"))
+    elif kind == "home":
         import math
-        for i in range(10):
-            r = 10 if i % 2 == 0 else 4.5
-            a = -math.pi / 2 + i * math.pi / 5
-            pts.append((16 + r * math.cos(a), 15 + r * math.sin(a)))
-        d.polygon(pts, fill=color)
-        return image
-    left = kind.startswith("previous")
-    tip, tail = (8, 23) if left else (23, 8)
-    d.polygon([(tip, 15), ((tip + tail) / 2, 8), ((tip + tail) / 2, 22)], fill=color)
-    d.rectangle((min(tail, (tip + tail) / 2), 12, max(tail, (tip + tail) / 2), 18), fill=color)
-    return image
+        shape([(32 + (20 if i % 2 == 0 else 8.6) * math.cos(-math.pi / 2 + i * math.pi / 5),
+                31 + (20 if i % 2 == 0 else 8.6) * math.sin(-math.pi / 2 + i * math.pi / 5)) for i in range(10)], "#FFE9A8")
+    else:
+        flip = 1 if kind.startswith("next") else -1
+        for dy, color in ((2.6, "#081428"), (0, "#4A6494" if off else "#FFFFFF")):
+            if off and dy:
+                continue
+            shape([(32 + flip * x, 29.5 + y + dy) for x, y in ((-15, -5), (0, -5), (0, -14.5), (16, 0), (0, 14.5), (0, 5), (-15, 5))], color)
+    return image.convert("RGBa").resize((64, 64), Image.LANCZOS).convert("RGBA")
 
 
 def common():

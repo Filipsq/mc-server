@@ -226,14 +226,6 @@ final class AuraPattern {
     }
 
     /**
-     * Like {@link #hideCape}, but for what a suit of armour has on the back: it comes into view later than a cape, but
-     * earlier than a backpack.
-     */
-    static boolean hideSuitBack(boolean hidden, double pitch, double turn) {
-        return pitch >= (hidden ? 43 : 50) || Math.abs(turn) >= (hidden ? 60 : 75);
-    }
-
-    /**
      * Whether the wearer's 3D boots are hidden from them: they come into view when looking down, sooner when the head is
      * turned away from the body. The painted ones stay.
      */
