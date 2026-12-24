@@ -336,12 +336,13 @@ final class SquadArt {
         /** Writes a number with its left end, middle or right end at {@code x}. */
         Canvas number(Digits digits, String value, int x, Align align, TextColor color) {
             int width = digits.width(value);
-            int start = switch (align) {
-                case LEFT -> x;
-                case CENTER -> x - width / 2;
-                case RIGHT -> x - width;
-            };
-            title.stamp(digits.pictures.font(), digits.chars(value, height), start + dx, width, color);
+            title.stamp(digits.pictures.font(), digits.chars(value, height), align.start(x, width) + dx, width, color);
+            return this;
+        }
+
+        /** Writes a text in live letters, their upper edge at {@code top} of the window. */
+        Canvas text(Letters.Size size, String text, int x, int top, Align align, TextColor color) {
+            title.text(size, text, x + dx, top, align, color);
             return this;
         }
 

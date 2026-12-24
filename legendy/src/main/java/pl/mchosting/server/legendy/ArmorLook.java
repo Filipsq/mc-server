@@ -187,7 +187,7 @@ final class ArmorLook {
                     new Outfit.Piece(
                             head
                                     ? "legendy/zbroja/" + set.id() + "_head"
-                                    : ArmorItems.icon(set, part, false).getKey(),
+                                    : ArmorItems.icon(set, part).getKey(),
                             head ? null : "legendy_" + set.id(),
                             ArmorItems.tag(set) + set.name(part),
                             ArmorItems.worn(wardrobe, set)));

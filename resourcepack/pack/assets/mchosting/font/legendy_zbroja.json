@@ -1,0 +1,333 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/veil.png",
+      "height": 36,
+      "ascent": -4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/veil.png",
+      "height": 36,
+      "ascent": -40,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/frame.png",
+      "height": 36,
+      "ascent": -4,
+      "chars": [
+        "",
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/frame.png",
+      "height": 36,
+      "ascent": -40,
+      "chars": [
+        "",
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/badge.png",
+      "height": 9,
+      "ascent": -5,
+      "chars": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/badge.png",
+      "height": 9,
+      "ascent": -41,
+      "chars": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/note.png",
+      "height": 11,
+      "ascent": -6,
+      "chars": [
+        "",
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/sign.png",
+      "height": 17,
+      "ascent": -77,
+      "chars": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/words.png",
+      "height": 18,
+      "ascent": -76,
+      "chars": [
+        "",
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/armor.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        "",
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/shop.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        "",
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/row.png",
+      "height": 18,
+      "ascent": -4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/row.png",
+      "height": 18,
+      "ascent": -22,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/row.png",
+      "height": 18,
+      "ascent": -40,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/row.png",
+      "height": 18,
+      "ascent": -58,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/icon_veil.png",
+      "height": 18,
+      "ascent": -4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/icon_veil.png",
+      "height": 18,
+      "ascent": -22,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/icon_veil.png",
+      "height": 18,
+      "ascent": -40,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/icon_veil.png",
+      "height": 18,
+      "ascent": -58,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/state.png",
+      "height": 18,
+      "ascent": -4,
+      "chars": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/state.png",
+      "height": 18,
+      "ascent": -22,
+      "chars": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/state.png",
+      "height": 18,
+      "ascent": -40,
+      "chars": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/state.png",
+      "height": 18,
+      "ascent": -58,
+      "chars": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/shards.png",
+      "height": 11,
+      "ascent": -56,
+      "chars": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_zbroja/wide.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    {
+      "type": "space",
+      "advances": {
+        "": -1,
+        "": 1,
+        "": -2,
+        "": 2,
+        "": -4,
+        "": 4,
+        "": -8,
+        "": 8,
+        "": -16,
+        "": 16,
+        "": -32,
+        "": 32,
+        "": -64,
+        "": 64,
+        "": -128,
+        "": 128,
+        "": -256,
+        "": 256
+      }
+    }
+  ]
+}

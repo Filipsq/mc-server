@@ -1,6 +1,6 @@
 """Legends menus of the area "menu" (2026-12 rebuild): main menu, compass, statistics, hatchery and egg window; the
-dungeon map is in legendy_gui_maps.py, the Colosseum stations are in legendy_gui_stations.py, the armour window is in
-legendy_gui_armor.py, the Masters' Trials in legendy_gui_trials.py.
+dungeon map is in legendy_gui_maps.py, the Colosseum stations are in legendy_gui_stations.py, the Masters' Trials in
+legendy_gui_trials.py.
 
 Font block U+E000..U+E3FF of ``mchosting:legendy_gui`` (see legendy_gui.py), item icons
 ``mchosting:legendy/ui/menu/<name>``. The Java side mirrors every number here in ``MenuArt``:
@@ -38,7 +38,6 @@ HOME, COMPASS, STATS = 0, 1, 2
 # 3..12: the dungeon map, a window for each region (legendy_gui_maps.py)
 EGG, HATCHERY = 14, 15                    # 13 is free, the trials are in legendy_gui_trials.py
 RECORDS, DAILY, GALLERY, TRADE = 18, 19, 20, 21   # legendy_gui_stations.py
-ARMOR = 23                        # legendy_gui_armor.py
 HATCH_TRAVEL, HATCH_RESULT = 30, 31   # compass: where to go in the hatchery; result of a hatch
 # 32: the rainbow egg (legendy_gui_rainbow.py); 33..42: the alchemist and his wares (legendy_gui_alchemist.py)
 # 43..46: playing in two (legendy_gui_duo.py); 47: the fallen party (legendy_gui_revival.py)
@@ -907,16 +906,6 @@ def pic_skull(eyes="#FF6464", bone="#e9e2cf"):
     return image
 
 
-def pic_eye():
-    image = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    d.ellipse((2, 12, 46, 36), fill=rgb("#F1F5FF"))
-    d.ellipse((15, 13, 33, 35), fill=rgb("#20D6C7"))
-    d.ellipse((20, 18, 28, 30), fill=rgb("#0A1020"))
-    d.ellipse((22, 18, 26, 22), fill=rgb("#FFFFFF"))
-    return image
-
-
 # ---------------------------------------------------------------------------------------------
 # Compass: a top-down plan of the Colosseum (v10: warm stone, dark oak, greenery, turquoise accents) with its
 # stations as oak signs on the slots. CompassScreen.java mirrors COMPASS_STATIONS. Every sign is three slots wide
@@ -1446,13 +1435,11 @@ WINDOWS.update({COMPASS: window_compass, STATS: window_stats, EGG: window_egg,
 def register():
     """The windows that have a file of their own."""
     import legendy_gui_alchemist
-    import legendy_gui_armor
     import legendy_gui_duo
     import legendy_gui_rainbow
     import legendy_gui_revival
     import legendy_gui_stations
-    for area in (legendy_gui_stations, legendy_gui_armor, legendy_gui_rainbow, legendy_gui_alchemist, legendy_gui_duo,
-                 legendy_gui_revival):
+    for area in (legendy_gui_stations, legendy_gui_rainbow, legendy_gui_alchemist, legendy_gui_duo, legendy_gui_revival):
         area.register(sys.modules[__name__])
 
 

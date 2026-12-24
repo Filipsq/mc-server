@@ -11,7 +11,7 @@ public enum ArmorSet {
     GOBLIN(
             0,
             "Zbroja Króla Goblinów",
-            "NA START",
+            "na start",
             0x8ED35A,
             ArmorBonus.of(DAMAGE, .02).and(HEALTH, 1),
             ArmorBonus.of(DAMAGE, .02),
@@ -22,7 +22,7 @@ public enum ArmorSet {
     SKELD(
             2,
             "Łuski Skelda",
-            "SKUPIENIE",
+            "umiejętności",
             0x8FDCFF,
             ArmorBonus.of(POWER, .06),
             ArmorBonus.of(HASTE, .2),
@@ -33,7 +33,7 @@ public enum ArmorSet {
     ZARODNIK(
             4,
             "Szata Matki Zarodników",
-            "ŻYCIE",
+            "życie",
             0xFF8A7A,
             ArmorBonus.of(HEALTH, 4),
             ArmorBonus.of(MEND, 8),
@@ -44,7 +44,7 @@ public enum ArmorSet {
     KRAGOR(
             5,
             "Pancerz Kragora",
-            "SIŁA",
+            "siła",
             0xFF9A3A,
             ArmorBonus.of(DAMAGE, .03),
             ArmorBonus.of(DAMAGE, .03),
@@ -55,7 +55,7 @@ public enum ArmorSet {
     VEYRA(
             8,
             "Szaty Veyry",
-            "SZYBKOŚĆ",
+            "szybkość",
             0xFFD84A,
             ArmorBonus.of(SPEED, .025),
             ArmorBonus.of(DODGE, .2),
@@ -66,7 +66,7 @@ public enum ArmorSet {
     NOX(
             9,
             "Całun Noxa",
-            "KRYTYKI",
+            "krytyki",
             0xC79BFF,
             ArmorBonus.of(CRIT, .04),
             ArmorBonus.of(CRIT_DAMAGE, .4),
@@ -79,7 +79,7 @@ public enum ArmorSet {
     public final int zone;
 
     public final String title;
-    /** The bonus in one word, as big letters. */
+    /** What the set is about, in a word or two. */
     public final String style;
 
     public final int color;

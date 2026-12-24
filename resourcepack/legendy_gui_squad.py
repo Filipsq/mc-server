@@ -257,10 +257,10 @@ STRIP_BOX = box_of(36, 44)
 TITLE_Y = 10.4
 
 
-def base(title=None, picture=None):
-    """The window with its title bar."""
+def base(title=None, picture=None, tone=L.HELPERS[0]):
+    """The window with its title bar in the colour ``tone``."""
     image = L.window()
-    top, low, edge = (L.mix(c, L.HELPERS[0], t) for c, t in ((L.HEAD, .55), (L.HEAD_LOW, .3), (L.HEAD_EDGE, .6)))
+    top, low, edge = (L.mix(c, tone, t) for c, t in ((L.HEAD, .55), (L.HEAD_LOW, .3), (L.HEAD_EDGE, .6)))
     L.panel(image, (4, 3.5, G.W - 4, 16.5), top, low, edge, 2.8)
     if picture is not None:
         L.put(image, picture, (17, 10), 19, 12)

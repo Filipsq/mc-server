@@ -4,6 +4,7 @@ import static pl.mchosting.server.legendy.LegendStyle.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -30,11 +31,16 @@ final class ArmorItems {
         return Atlas.REGIONS[set.zone] + ", lochy " + first + "–" + (first + 4);
     }
 
-    /** The picture of a part (legendy_armor.py); {@code dark}: a part the player does not have. */
-    static NamespacedKey icon(ArmorSet set, ArmorPart part, boolean dark) {
-        String name = part.name().toLowerCase(java.util.Locale.ROOT);
+    /** The picture of a part (legendy_armor_icons.py). */
+    static NamespacedKey icon(ArmorSet set, ArmorPart part) {
         return new NamespacedKey(
-                "mchosting", "legendy/zbroja/ikona/" + set.id() + "_" + name + (dark ? "_ciemna" : ""));
+                "mchosting",
+                "legendy/zbroja/ikona/" + set.id() + "_" + part.name().toLowerCase(Locale.ROOT));
+    }
+
+    /** The breastplate of a set as a shadow: the player wears none, or hides it. */
+    static NamespacedKey shadow(ArmorSet set) {
+        return new NamespacedKey("mchosting", "legendy/zbroja/ikona/" + set.id() + "_chest_ciemna");
     }
 
     /** What the worn armour gives together, a line for each bonus. */
@@ -65,13 +71,10 @@ final class ArmorItems {
         for (String line : lines(wardrobe)) button.line(chest == null ? line : SUCCESS + line);
         if (hidden) button.line(UNSEEN);
         button.action("Kliknij w Koloseum", hidden ? "załóż zbroję z powrotem" : "zmień, wykuj albo zdejmij zbroję");
-        return button.model(
-                        player.hasResourcePack()
-                                ? icon(
-                                        chest == null ? ArmorSet.GOBLIN : chest,
-                                        ArmorPart.CHEST,
-                                        chest == null || hidden)
-                                : NamespacedKey.minecraft("iron_chestplate"))
-                .build();
+        NamespacedKey model;
+        if (!player.hasResourcePack()) model = NamespacedKey.minecraft("iron_chestplate");
+        else if (chest == null) model = shadow(ArmorSet.GOBLIN);
+        else model = hidden ? shadow(chest) : icon(chest, ArmorPart.CHEST);
+        return button.model(model).build();
     }
 }

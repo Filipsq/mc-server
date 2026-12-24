@@ -234,8 +234,24 @@ okno: `Menus.weapons`.
   rozmiary, czcionki `legendy_litery/<rozmiar><wysokość>` z `resourcepack/legendy_letters.py`. Gra przesuwa pióro o całe
   piksele, więc litery stawiamy znakami przesunięcia co 1/3 piksela, żeby odstępy były równe. Litera istnieje tylko na
   wysokościach z tabeli `HEIGHTS` (każda czcionka kosztuje pamięć u gracza): nowy wiersz w oknie = nowa wysokość w tabeli.
-  Tych samych liter używają Duet i długie salda u Alchemika.
+  Tych samych liter używają Duet, okna zbroi i długie salda u Alchemika.
 - Okno otwiera się z kursorem na polu 49, więc nic, co płaci, usuwa albo opuszcza gildię, nie może tam leżeć.
+
+## Okna zbroi od nowa (24.12)
+
+Zastępują jedno okno z 24 ciemnymi ikonami, w którym cena, brakujące fragmenty i bonusy były tylko w opisie pod kursorem.
+
+- `ArmorSets`: wszystkie zestawy obok manekina w tym, co gracz ma na sobie, a pod nimi suma bonusów. Znaczek na zestawie mówi
+  tylko jedno, najważniejsze (`ArmorArt.badge`): można wykuć część, od którego lochu zestaw się zdobywa, ile jego części jest
+  na sobie (zielony), a gdy żadnej, ile gracz ich ma.
+- `ArmorCard`: jeden zestaw. Po lewej cała postać i fragmenty, po prawej cztery części, każda z własnym przyciskiem. Duży
+  przycisk zakłada resztę, a gdy czegoś brakuje, otwiera mapę na właściwej krainie.
+- Baza obu to `ArmorScreen`: zapis i wiadomość po zmianie, pominięcie drugiego kliknięcia z dwukliku. Co gracz ma i co może
+  zrobić, liczy `ArmorBook`, bez Bukkita. Zdjęta (schowana) zbroja liczy się tu jak nieubrana.
+- Rysunki: `resourcepack/legendy_gui_armor.py`, czcionka `legendy_zbroja`. Kolejność arkuszy musi być taka sama jak w
+  `ArmorArt.Sheet` (pilnuje `ArmorFontTest`). Podgląd bez gry: `python3 legendy_gui_armor.py FOLDER`.
+- Postacie w zestawach rysuje `legendy_armor_portraits.py` z prawdziwych modeli zbroi, na tle mapy krainy. Po zmianie modeli
+  albo mapy trzeba więc przebudować też te okna.
 
 ## Bestiariusz i Próby Mistrzów od nowa (24.12, po zrzutach Fiqa z gry)
 
@@ -278,9 +294,9 @@ okno: `Menus.weapons`.
 - Stanowiska mają własne okna (`legendy_gui_stations.py`, indeksy menu 18–21, Bestiariusz osobno) zamiast wspólnej pustej tablicy.
 - Zasada przycisków: tło namalowane jest szare, a zielona nakładka (`HATCH_*`, `AGAIN`, `DAILY_CLAIM`) pojawia
   się tylko wtedy, gdy kliknięcie naprawdę zadziała. Cena stoi na przycisku, czerwona, gdy brakuje kryształów.
-- Okno zbroi (23.12, Fiq: „przycisk żeby zdjąć i założyć zbroje albo rzeczy z sklepu”): dwa przyciski na dole. Zbroję chowa
-  `Wardrobe.hide`, rzeczy ze sklepu `Wardrobe.strip`; oba wybory są w zapisie zbroi. Rzeczy ze sklepu rysuje plugin
-  kosmetyków, więc `ArmorLook` prosi go o to przez `Outfits.hideBought` z `core-api`, tylko na czas gry w Legendach. Gdy gracz
+- Okno zbroi (23.12, Fiq: „przycisk żeby zdjąć i założyć zbroje albo rzeczy z sklepu”): dwa przyciski na dole `ArmorSets`.
+  Zbroję chowa `Wardrobe.hide`, rzeczy ze sklepu `Wardrobe.strip`; oba wybory są w zapisie zbroi. Rzeczy ze sklepu rysuje
+  plugin kosmetyków, więc `ArmorLook` prosi go o to przez `Outfits.hideBought` z `core-api`, tylko na czas gry w Legendach. Gdy gracz
   założy w sklepie coś innego, plugin kosmetyków pokazuje wszystko znowu (`Suits.boughtHidden`), a Legendy zapisują to u siebie.
 - Pod kursorem leży pomoc (24.12, Fiq: „nie widze zbroji na mapie w legendach”): okno z sześcioma rzędami otwiera się z kursorem
   na slocie 49, więc tam nie może stać nic, co coś zmienia. Okno zbroi pomija też kliknięcia z pierwszych 8 ticków

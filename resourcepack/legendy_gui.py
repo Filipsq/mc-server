@@ -11,6 +11,7 @@ Areas own disjoint parts of the font and of the item models, so several people c
     menu    legendy_gui_menu     U+E000 .. U+E3FF    mchosting:legendy/ui/menu/<name>
     team    legendy_gui_squad    U+E400 .. U+E7FF    (and a font of its own, mchosting:legendy_druzyna)
             legendy_gui_weapons                      (windows 8..10, and the font mchosting:legendy_bron)
+            legendy_gui_armor                        (windows 11..17, and the font mchosting:legendy_zbroja)
     guild   legendy_gui_guild    U+E800 .. U+EBFF    (and a font of its own, mchosting:legendy_gildia)
     common  this file            U+EC00 .. U+EFFF    mchosting:legendy/ui/common/<name>
             legendy_gui_bestiary                     (windows 0..9)
@@ -316,8 +317,8 @@ def _json(data, *parts):
         f.write("\n")
 
 
-AREA_MODULES = ("legendy_gui_menu", "legendy_gui_squad", "legendy_gui_weapons", "legendy_gui_guild", "legendy_gui_bestiary",
-                "legendy_gui_trials", "legendy_gui_maps")
+AREA_MODULES = ("legendy_gui_menu", "legendy_gui_squad", "legendy_gui_weapons", "legendy_gui_armor", "legendy_gui_guild",
+                "legendy_gui_bestiary", "legendy_gui_trials", "legendy_gui_maps")
 
 
 def _badge(top, low, edge):

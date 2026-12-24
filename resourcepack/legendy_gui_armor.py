@@ -1,288 +1,523 @@
-"""The armour window of Legendy (area "menu", index 23 of legendy_gui_menu.py): a column for every set, a row for every
-part, the player's suit on a training dummy and what it gives. Everything that changes (frames around parts, fragments,
-bonuses, crystals) is written over the window by ArmorScreen.java; the numbers here are mirrored there and in MenuArt.
+"""The windows of the player's armour (area "team" of legendy_gui.py) and everything that is laid over them, the font
+``mchosting:legendy_zbroja`` (Java: ArmorArt, ArmorSets, ArmorCard). They are laid out like the windows of the companions
+and of the weapons.
 
-register(menu) adds the window and its overlays to the menu module before it builds.
+Windows: 11 all sets, then one for every set (12..17), in the order of ArmorSet.java. The sets are painted by
+legendy_armor_portraits.py. Names, numbers and sentences that change are written with the live letters (Letters).
+
+Preview of the windows, as players see them, and of all sheets: python3 legendy_gui_armor.py <folder>
 """
 import math
+import os
+import sys
 
 from PIL import Image, ImageDraw
 
-M = None  # legendy_gui_menu, set by register()
+import legendy_armor_portraits as portraits
+import legendy_gui as G
+import legendy_gui_look as L
+import legendy_gui_sheets as sheets
+import legendy_gui_squad as Q
 
-SETS = {"goblin": ("#8ED35A", ("DAMAGE", "HEALTH")), "skeld": ("#8FDCFF", ("POWER",)), "zarodnik": ("#FF8A7A", ("HEALTH",)),
-        "kragor": ("#FF9A3A", ("DAMAGE",)), "veyra": ("#FFD84A", ("SPEED",)), "nox": ("#C79BFF", ("CRIT",))}    # ArmorSet.java
-ROWS = (1, 2, 3, 4)                         # head, chest, legs, feet
-FRAGMENTS = 4                               # Wardrobe.FRAGMENTS: marks under the sign of a set
-MARK_TOP, MARKS_WIDTH = 31, 14              # MenuArt.FRAGMENTS_WIDTH
-STAT_TOPS, STAT = (92, 99), 7               # the two lines under the dummy, the size of a sign (MenuArt.STAT_WIDTH)
-# First and last slot of the two buttons under the parts (ArmorScreen.java). The book between them is under the pointer
-# when the window comes up: a second click on the Armourer must not take anything off.
-ARMOR, SHOP = (46, 48), (50, 52)
-HIDDEN_WIDTH = 32                           # MenuArt.ARMOR_HIDDEN_WIDTH
-
-
-# ---- signs of the bonuses, in the order of ArmorStat.java ------------------------------------------
+FONT, FIRST = "legendy_zbroja", 0xE000
+ALL, CARD = 11, 12
+SETS, s, ink, CX, Y0, ROW = portraits.SETS, Q.s, Q.ink, Q.CX, Q.Y0, Q.ROW
+PARTS = ("head", "chest", "legs", "feet")
+FRAGMENTS = 4                               # Wardrobe.FRAGMENTS
+BRONZE = "#A5591E"                          # the title bar: the colour of the armour in the main menu, brighter
 
 
-def _sign(paint):
-    def picture(size):
-        """The sign, ``size`` GUI pixels wide and high."""
-        k = 8
-        n = M.s(size) * k
-        image = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-        paint(ImageDraw.Draw(image), n)
-        return image.resize((M.s(size), M.s(size)), Image.LANCZOS)
-    return picture
+# ---- signs of the bonuses, in the order of ArmorStat.java -----------------------------------------------------------------
 
 
-def _shape(d, n, points, color):
-    d.polygon([(x * n, y * n) for x, y in points], fill=color)
-
-
-def _stroke(d, n, points, color, width):
-    d.line([(x * n, y * n) for x, y in points], fill=color, width=round(width * n), joint="curve")
-
-
-def _heart(d, n, color, light):
+def _heart(d, u):
     points = []
     for i in range(80):
         t = i * math.pi / 40
-        points.append((.5 + .0295 * 16 * math.sin(t) ** 3,
-                       .47 - .0295 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))))
-    _shape(d, n, points, color)
-    d.ellipse((.2 * n, .2 * n, .38 * n, .36 * n), fill=light)
+        points.append((50 + 47 * math.sin(t) ** 3,
+                       47 - 2.95 * (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t))))
+    L.poly(d, u, points, "#FF5D6C")
+    d.ellipse((20 * u, 20 * u, 40 * u, 37 * u), fill="#FFC2C8")
 
 
-def _star(d, n, rays, inner, color, turn=0.):
-    _shape(d, n, [(.5 + (.5 if i % 2 == 0 else inner) * math.sin(turn + i * math.pi / rays),
-                   .5 - (.5 if i % 2 == 0 else inner) * math.cos(turn + i * math.pi / rays)) for i in range(2 * rays)], color)
+def _star(d, u, rays, inner, color, turn=0.):
+    L.poly(d, u, [(50 + (50 if i % 2 == 0 else inner) * math.sin(turn + i * math.pi / rays),
+                   50 - (50 if i % 2 == 0 else inner) * math.cos(turn + i * math.pi / rays)) for i in range(2 * rays)], color)
 
 
-@_sign
-def _damage(d, n):
-    _shape(d, n, ((1, 0), (.96, .24), (.44, .74), (.27, .57), (.77, .05)), "#FF8B7B")
-    _shape(d, n, ((1, 0), (.36, .66), (.27, .57), (.77, .05)), "#FFD0C6")
-    _stroke(d, n, ((.14, .5), (.5, .86)), "#F6C453", .15)
-    _stroke(d, n, ((.31, .69), (.08, .92)), "#C58B2A", .17)
+def _line(d, u, points, color, width):
+    d.line([(x * u, y * u) for x, y in points], fill=color, width=round(width * u), joint="curve")
 
 
-@_sign
-def _power(d, n):
-    _star(d, n, 4, .17, "#6FB4FF")
-    _star(d, n, 4, .09, "#E6F6FF")
+def _damage(d, u):
+    L.poly(d, u, ((100, 0), (96, 24), (44, 74), (27, 57), (77, 5)), "#FF8B7B")
+    L.poly(d, u, ((100, 0), (36, 66), (27, 57), (77, 5)), "#FFD0C6")
+    _line(d, u, ((14, 50), (50, 86)), "#F6C453", 15)
+    _line(d, u, ((31, 69), (8, 92)), "#C58B2A", 17)
 
 
-@_sign
-def _haste(d, n):
-    d.ellipse((.03 * n, .03 * n, .97 * n, .97 * n), fill="#5CE0F0")
-    d.ellipse((.16 * n, .16 * n, .84 * n, .84 * n), fill="#12304A")
-    _stroke(d, n, ((.5, .24), (.5, .52), (.7, .64)), "#F1F5FF", .11)
+def _power(d, u):
+    _star(d, u, 4, 17, "#6FB4FF")
+    _star(d, u, 4, 9, "#E6F6FF")
 
 
-@_sign
-def _health(d, n):
-    _heart(d, n, "#FF5D6C", "#FFC2C8")
+def _haste(d, u):
+    d.ellipse((3 * u, 3 * u, 97 * u, 97 * u), fill="#5CE0F0")
+    d.ellipse((16 * u, 16 * u, 84 * u, 84 * u), fill="#12304A")
+    _line(d, u, ((50, 24), (50, 52), (70, 64)), L.WHITE, 11)
 
 
-@_sign
-def _mend(d, n):
-    _shape(d, n, ((.34, .04), (.66, .04), (.66, .34), (.96, .34), (.96, .66), (.66, .66), (.66, .96), (.34, .96), (.34, .66),
-                  (.04, .66), (.04, .34), (.34, .34)), "#64E99B")
-    d.rectangle((.42 * n, .12 * n, .52 * n, .42 * n), fill="#D6FFE6")
+def _mend(d, u):
+    L.poly(d, u, ((34, 4), (66, 4), (66, 34), (96, 34), (96, 66), (66, 66), (66, 96), (34, 96), (34, 66), (4, 66), (4, 34), (34, 34)),
+           "#64E99B")
+    d.rectangle((42 * u, 12 * u, 52 * u, 42 * u), fill="#D6FFE6")
 
 
-@_sign
-def _speed(d, n):
-    _shape(d, n, ((.66, 0), (.14, .56), (.44, .56), (.3, 1), (.86, .4), (.54, .4)), "#FFD84A")
-    _shape(d, n, ((.6, .1), (.27, .49), (.4, .49)), "#FFF6C8")
+def _speed(d, u):
+    L.poly(d, u, ((66, 0), (14, 56), (44, 56), (30, 100), (86, 40), (54, 40)), "#FFD84A")
+    L.poly(d, u, ((60, 10), (27, 49), (40, 49)), "#FFF6C8")
 
 
-@_sign
-def _dodge(d, n):
-    for x, color in ((.06, "#7FA6D8"), (.46, "#DCEBFF")):
-        _stroke(d, n, ((x, .1), (x + .4, .5), (x, .9)), color, .17)
+def _dodge(d, u):
+    for x, color in ((6, "#7FA6D8"), (46, "#DCEBFF")):
+        _line(d, u, ((x, 10), (x + 40, 50), (x, 90)), color, 17)
 
 
-@_sign
-def _crit(d, n):
-    d.ellipse((.1 * n, .1 * n, .9 * n, .9 * n), outline="#D08CFF", width=round(.13 * n))
-    for a, b in (((.5, 0), (.5, .32)), ((.5, .68), (.5, 1)), ((0, .5), (.32, .5)), ((.68, .5), (1, .5))):
-        _stroke(d, n, (a, b), "#D08CFF", .13)
-    d.ellipse((.41 * n, .41 * n, .59 * n, .59 * n), fill="#FFFFFF")
+def _crit(d, u):
+    d.ellipse((10 * u, 10 * u, 90 * u, 90 * u), outline="#D08CFF", width=round(13 * u))
+    for a, b in (((50, 0), (50, 32)), ((50, 68), (50, 100)), ((0, 50), (32, 50)), ((68, 50), (100, 50))):
+        _line(d, u, (a, b), "#D08CFF", 13)
+    d.ellipse((41 * u, 41 * u, 59 * u, 59 * u), fill="#FFFFFF")
 
 
-@_sign
-def _crit_damage(d, n):
-    _star(d, n, 8, .28, "#B04CFF")
-    _star(d, n, 8, .16, "#F3D6FF", math.pi / 8)
+def _crit_damage(d, u):
+    _star(d, u, 8, 28, "#B04CFF")
+    _star(d, u, 8, 16, "#F3D6FF", math.pi / 8)
 
 
-SIGNS = {"DAMAGE": _damage, "POWER": _power, "HASTE": _haste, "HEALTH": _health, "MEND": _mend, "SPEED": _speed,
-         "DODGE": _dodge, "CRIT": _crit, "CRIT_DAMAGE": _crit_damage}
+SIGNS = [L._drawing(100, 100, paint) for paint in (_damage, _power, _haste, _heart, _mend, _speed, _dodge, _crit, _crit_damage)]
 
 
-# ---- the window ------------------------------------------------------------------------------------
+# ---- small pictures -------------------------------------------------------------------------------------------------------
 
 
-def _tone(base, color, share):
-    return "#%02x%02x%02x" % M.mix(base, color, share)[:3]
+def hammer():
+    def paint(d, u):
+        _line(d, u, ((28, 96), (62, 40)), "#A6703C", 15)
+        _line(d, u, ((25, 93), (58, 38)), "#D19A5E", 5)
+        L.poly(d, u, ((30, 22), (44, 4), (96, 38), (84, 57)), "#C4D9F2")
+        L.poly(d, u, ((30, 22), (44, 4), (96, 38), (91, 45)), "#F6FAFF")
+        L.poly(d, u, ((30, 22), (36, 14), (89, 49), (84, 57)), "#8FA8CC")
+    return L._drawing(100, 100, paint)
 
 
-def window():
-    image = M.base_window()
-    M.plate(image, (4, 2, M.W - 4, 16), fill="#123548", edge="#F6C453", radius=3)
-    M.text(image, (10, 9.3), "Zbroja", 7, "#F1F5FF", anchor="lm")
-    M.text(image, (41, 9.6), "klik: załóż albo wykuj", 4.8, "#9AA8C4", anchor="lm")
-    M.pill_box(image, (113, 4, 168, 14.5))
-    M.put(image, M.pic_gem(), (120, 9.2), 8, 8)
-    d = ImageDraw.Draw(image)
-    for column, (color, signs) in enumerate(SETS.values()):
-        x = 7 + 18 * column
-        M.plate(image, (x + .5, 17.5, x + 17.5, 34.5), fill=_tone("#14243a", color, .16), edge=_tone("#14243a", color, .75), radius=3)
-        size = 10 if len(signs) == 1 else 8
-        for i, sign in enumerate(signs):
-            image.alpha_composite(SIGNS[sign](size), (M.s(x + 9 - size / 2 + (i * 2 - len(signs) + 1) * 3.4), M.s(24.6 - size / 2)))
-        if column:          # the first set is not made of fragments
-            for k in range(FRAGMENTS):
-                left = x + 2 + _mark(k)
-                d.rectangle((M.s(left), M.s(MARK_TOP), M.s(left + 2.75) - 1, M.s(MARK_TOP + 2) - 1), fill=M.rgb("#0A1020"))
-        for row in ROWS:
-            M.G.well(d, x, 17 + 18 * row, fill="#0F1A30", outline=_tone("#1c2b47", color, .22))
-    x0, y0, x1, y1 = 116, 17.5, 168.5, 89
-    M.plate(image, (x0, y0, x1, y1), fill="#173049", edge="#F6C453", radius=4, light=False)
-    M.glow(image, ((x0 + x1) / 2, 50), 26, "#20D6C7", 70)
-    d = ImageDraw.Draw(image)
-    d.ellipse((M.s(121), M.s(79), M.s(163.5), M.s(88)), fill=M.rgb("#0c1a2c"))
-    M.plate(image, (x0, 90, x1, 106.5), fill="#0F1A30", edge="#2b6a7f", radius=3, light=False)
-    for slots in BUTTONS:
-        _button(image, slots, ON)
-    return image
+def lock(color="#C9D6F5"):
+    def paint(d, u):
+        d.arc((26 * u, 6 * u, 74 * u, 66 * u), 180, 360, fill=color, width=round(13 * u))
+        d.rectangle((26 * u, 34 * u, 38.6 * u, 50 * u), fill=color)
+        d.rectangle((61.4 * u, 34 * u, 74 * u, 50 * u), fill=color)
+        d.rounded_rectangle((14 * u, 46 * u, 86 * u, 96 * u), radius=9 * u, fill=color)
+        d.ellipse((42 * u, 60 * u, 58 * u, 76 * u), fill="#1B2A50")
+        d.rectangle((46.5 * u, 70 * u, 53.5 * u, 86 * u), fill="#1B2A50")
+    return L._drawing(100, 100, paint)
 
 
-# ---- the buttons that take the armour or the things from the shop off and put them on again ---------
-
-ON, OFF, NOTHING = "on", "off", "nothing"   # what the player sees on themselves now (ArmorScreen.Worn)
-LABEL = 4.6
-# The picture, its size, and the two lines: %s is what a click does.
-BUTTONS = {ARMOR: (lambda: M.pic_armor(), 11, "%s", "zbroję"), SHOP: (lambda: pic_bag(), 9.5, "%s rzeczy", "ze sklepu")}
-LOOKS = {ON: ("Zdejmij", "#123548", "#20D6C7", "#F1F5FF"), OFF: ("Załóż", "#3a2d5c", "#C79BFF", "#F1F5FF"),
-         NOTHING: ("Zdejmij", "#1a2030", "#3a4560", "#7d889e")}
-
-
-def _button(image, slots, state):
-    """Two lines of text beside a picture: what a click does, and to what."""
-    picture, size, first, second = BUTTONS[slots]
-    verb, fill, edge, color = LOOKS[state]
-    picture = picture()
-    if state == NOTHING:
-        faded = picture.convert("LA").convert("RGBA")
-        faded.putalpha(picture.getchannel("A").point(lambda a: a // 2))
-        picture = faded
-    x0, y0, x1, y1 = M.box_of(*slots)
-    x0, y0, x1, y1 = x0 + 1, y0 + 1, x1 - 1, y1 - 1
-    M.plate(image, (x0, y0, x1, y1), fill=fill, edge=edge, radius=4)
-    M.put(image, picture, (x0 + 2 + size / 2, (y0 + y1) / 2), size, 11)
-    left, right = x0 + 2.8 + size, x1 - 2
-    for line, y in (first % verb, 4.9), (second, 11):
-        assert M.text_width(line, LABEL) <= right - left, line
-        M.text(image, ((left + right) / 2, y0 + y), line, LABEL, color)
-
-
-def overlay_button(slots, state):
-    """The button as it is in another state; it covers the one of the window."""
-    def paint():
-        whole = M.base_window()
-        _button(whole, slots, state)
-        x0, y0, x1, y1 = M.box_of(*slots)
-        return whole.crop((M.s(x0 + 1), M.s(y0 + 1), M.s(x1 - 1), M.s(y1 - 1)))
-    return paint
-
-
-def pic_bag():
+def bag():
     """A shopping bag with an emerald, the sign of the mcoin shop."""
-    image = Image.new("RGBA", (96, 104), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    d.arc((30, 4, 66, 52), 180, 360, fill=M.rgb("#8a5a2e"), width=7)
-    d.polygon([(14, 30), (82, 30), (90, 100), (6, 100)], fill=M.rgb("#f0e2c0"))
-    d.polygon([(66, 30), (82, 30), (90, 100), (70, 100)], fill=M.rgb("#cdb88a"))
-    d.rectangle((14, 30, 82, 37), fill=M.rgb("#fff6dc"))
-    d.polygon([(40, 48), (52, 48), (62, 58), (62, 80), (52, 91), (40, 91), (30, 80), (30, 58)], fill=M.rgb("#0f7a3c"))
-    d.polygon([(41, 52), (51, 52), (58, 60), (58, 78), (51, 87), (41, 87), (34, 78), (34, 60)], fill=M.rgb("#2fd873"))
-    d.polygon([(41, 52), (51, 52), (46, 60), (34, 60)], fill=M.rgb("#b8ffd4"))
-    d.polygon([(34, 60), (46, 60), (46, 87), (41, 87), (34, 78)], fill=M.rgb("#5cf09a"))
-    return image
+    def paint(d, u):
+        d.arc((29 * u, 3 * u, 71 * u, 56 * u), 180, 360, fill="#B9763A", width=round(8 * u))
+        L.poly(d, u, ((13, 29), (87, 29), (95, 97), (5, 97)), "#F7E8C4")
+        L.poly(d, u, ((70, 29), (87, 29), (95, 97), (74, 97)), "#D3BC8A")
+        L.poly(d, u, ((42, 42), (58, 42), (70, 54), (70, 74), (58, 87), (42, 87), (30, 74), (30, 54)), "#0F7A3C")
+        L.poly(d, u, ((44, 47), (56, 47), (65, 56), (65, 72), (56, 82), (44, 82), (35, 72), (35, 56)), "#2FD873")
+        L.poly(d, u, ((44, 47), (56, 47), (50, 56), (35, 56)), "#B8FFD4")
+    return L._drawing(100, 100, paint)
 
 
-def pic_shut_eye():
+def shut_eye():
     """A crossed out eye: nobody sees this."""
-    image = M.pic_eye()
+    def paint(d, u):
+        L.poly(d, u, ((2, 50), (24, 26), (50, 18), (76, 26), (98, 50), (76, 74), (50, 82), (24, 74)), "#E9DCFF")
+        d.ellipse((32 * u, 32 * u, 68 * u, 68 * u), fill="#5A3C9A")
+        _line(d, u, ((14, 90), (86, 10)), "#1A1030", 22)
+        _line(d, u, ((14, 90), (86, 10)), "#FF7C86", 11)
+    return L._drawing(100, 100, paint)
+
+
+def shard(on):
+    """A fragment of armour, white (Java gives it the colour of the set), or the empty place for one."""
+    def paint(d, u):
+        whole = ((30, 4), (78, 10), (97, 44), (70, 97), (34, 84), (4, 46))
+        if not on:
+            L.poly(d, u, whole, "#40558C")
+            L.poly(d, u, [(50 + .74 * (x - 50), 50 + .74 * (y - 50)) for x, y in whole], "#111C38")
+            return
+        L.poly(d, u, whole, "#5A6480")
+        inner = [(50 + .82 * (x - 50), 50 + .82 * (y - 50)) for x, y in whole]
+        middle = (46, 44)
+        for k, color in enumerate(("#FFFFFF", "#E4E9F6", "#B4BDD6", "#98A2C0", "#C8D0E6", "#F2F5FF")):
+            L.poly(d, u, (inner[k], inner[(k + 1) % 6], middle), color)
+    return L._drawing(100, 100, paint)
+
+
+def _greyed(picture):
+    """For a button that does not work."""
+    grey = picture.convert("LA").convert("RGBA")
+    grey.putalpha(picture.getchannel("A").point(lambda v: v * 55 // 100))
+    return grey
+
+
+# ---- the window of all sets -----------------------------------------------------------------------------------------------
+
+TILE = 36                                   # from one tile to the next, in both directions
+
+
+def tile_box(k):
+    slot = 9 * (k // 3 * 2) + 3 + 2 * (k % 3)
+    return L.box_of(slot, slot + 10)
+
+
+def _paste(image, picture, box, edge, radius=2.6):
+    """A picture of exactly this size in a thin frame."""
+    x0, y0, x1, y1 = (s(v) for v in box)
+    assert picture.size == (x1 - x0, y1 - y0), (picture.size, box)
+    mask = Image.new("L", picture.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, picture.width - 1, picture.height - 1), radius=s(radius), fill=255)
+    image.paste(picture, (x0, y0), mask)
+    ImageDraw.Draw(image).rounded_rectangle((x0, y0, x1 - 1, y1 - 1), radius=s(radius), outline=G.rgb(edge), width=2)
+
+
+def _pair(image, x, y, picture, words, size, color, gap=1.4):
+    """A small picture and words behind it, together in the middle of ``x``."""
+    wide = L.width_of(words, size)
+    left = x - (size + gap + wide) / 2
+    L.put(image, picture, (left + size / 2, y - .2), size, size)
+    L.text(image, (left + size + gap, y), words, size, color, "lm")
+
+
+def _tile(image, k, picture):
+    armor = SETS[k]
+    box = x0, y0, x1, y1 = tile_box(k)
+    _paste(image, picture, box, L.mix("#46609A", armor.color, .35))
+    x = (x0 + x1) / 2
+    L.text(image, (x, y1 - 10), NAMES[k], 5.9)
+    L.text(image, (x, y1 - 4), armor.style, L.fitting(armor.style, x1 - x0 - 2.6, 4.7), L.mix(armor.color, "#FFFFFF", .3))
+
+
+# The sets as their tiles call them: by the lord they come from.
+NAMES = ("Goblin", "Skeld", "Zarodnik", "Kragor", "Veyra", "Nox")
+
+# The two buttons that take the armour, or the things from the shop, off and put them on again.
+ARMOR, SHOP, HELP = (46, 48), (50, 52), 49
+ON, OFF, NOTHING = range(3)                 # worn and seen, taken off, nothing to take off (ArmorSets.Worn)
+
+
+def _look(image, slots, state):
+    """Two lines beside a picture: what a click does, and to what."""
+    x0, y0, x1, y1 = L.box_of(*slots)
+    armor, verb = slots == ARMOR, "Załóż" if state == OFF else "Zdejmij"
+    tone = (L.SLATE, Q.GREEN, Q.GREY)[state]
+    L.panel(image, (x0, y0, x1, y1), tone[0], L.mix(tone[0], L.TILE_LOW, .55), tone[1], 2.4)
+    picture = L.helm() if armor else bag()
+    L.put(image, _greyed(picture) if state == NOTHING else picture, (x0 + 7.8, (y0 + y1) / 2), 11.5, 11)
+    color, left = Q.DIM if state == NOTHING else L.WHITE, x0 + 14.8
+    for words, y in ((verb if armor else verb + " rzeczy", 5.5), ("zbroję" if armor else "ze sklepu", 12.1)):
+        L.text(image, (left, y0 + y), words, L.fitting(words, x1 - left - 1.6, 5.2), color, "lm")
+
+
+def _question(image):
+    box = x0, y0, x1, y1 = L.box_of(HELP, HELP)
+    L.panel(image, box, L.SLATE[0], L.mix(L.SLATE[0], L.TILE_LOW, .55), L.SLATE[1], 2.4)
+    L.text(image, ((x0 + x1) / 2, (y0 + y1) / 2 + .3), "?", 9.4, "#BFE4FF")
+
+
+def window_all(busts):
+    image = Q.base("Zbroja", L.helm(), BRONZE)
+    L.put(image, L.crystal(), (162.4, 10), 8, 8)
+
+    def light(plate):
+        portraits.glow(plate, plate.width / 2, plate.height * .5, plate.width * .72, "#FFC070", 120)
+        portraits.glow(plate, plate.width / 2, plate.height * .915, plate.width * .46, "#04060E", 255, .34)
+    L.panel(image, Q.CARD_BOX, "#3A3350", "#121C38", "#A98452", 3, picture=light)
+    for k, picture in enumerate(busts):
+        _tile(image, k, picture)
+    Q._strip(image)
+    _look(image, ARMOR, ON)
+    _look(image, SHOP, ON)
+    _question(image)
+    return image
+
+
+# ---- the window of one set ------------------------------------------------------------------------------------------------
+
+BUTTON = (134.6, 168)                       # the right end of a row, where one puts a part on or forges it
+
+
+def row_box(row):
+    return L.box_of(9 * row + 3, 9 * row + 8)
+
+
+def icon(armor, part):
+    """The picture of a part that is its item too, 16 pixels wide."""
+    path = os.path.join(G._ns(), "textures", "item", "legendy", "zbroja", "ikona", f"{armor.id}_{part}.png")
+    return Image.open(path).convert("RGBA")
+
+
+def _lines(name, size, width):
+    """The words on one line, or on two as evenly as they go."""
+    if L.width_of(name, size) <= width:
+        return (name,)
+    words = name.split(" ")
+    ways = [(" ".join(words[:i]), " ".join(words[i:])) for i in range(1, len(words))]
+    return min(ways, key=lambda way: max(L.width_of(w, size) for w in way))
+
+
+def _row(image, armor, row):
+    box = x0, y0, x1, y1 = row_box(row)
+    L.panel(image, box, "#22335F", "#121C38", "#3E568C", 2.4)
+    L.panel(image, (x0 + .75, y0 + .75, x0 + 17.25, y1 - .75), L.mix("#24366A", armor.color, .42), L.mix("#16223F", armor.color, .18),
+            L.mix("#3E568C", armor.color, .4), 2)
+    image.alpha_composite(icon(armor, PARTS[row]), (s(x0 + 1), s(y0 + .75)))
+    left, room = x0 + 19.6, BUTTON[0] - x0 - 21
+    lines = _lines(armor.parts[row], 5.2, room)
+    for words, y in zip(lines, ((y1 - y0) / 2 + .1,) if len(lines) == 1 else (5.6, 12)):
+        L.text(image, (left, y0 + y), words, L.fitting(words, room, 5.2), L.WHITE, "lm")
+
+
+def window_set(k, picture):
+    armor = SETS[k]
+    image = Q.base(tone=L.mix(portraits.TONES[armor.zone][0], armor.color, .12))
+    L.text(image, (10, Q.TITLE_Y), armor.title, L.fitting(armor.title, 93, 7.6), L.mix(armor.color, "#FFFFFF", .55), "lm")
+    L.put(image, L.crystal(), (162.4, 10), 8, 8)
+    _paste(image, picture, Q.CARD_BOX, L.mix("#46609A", armor.color, .5), 3)
+    for row in range(len(PARTS)):
+        _row(image, armor, row)
+    Q._strip(image)
+    return image
+
+
+# ---- what is laid over them -----------------------------------------------------------------------------------------------
+
+
+def _tile_frame(color):
+    def paint(image):
+        x0, y0, x1, y1 = tile_box(0)
+        ImageDraw.Draw(image).rounded_rectangle((s(x0), s(y0), s(x1) - 1, s(y1) - 1), radius=s(2.6), outline=G.rgb(color), width=4)
+    return paint
+
+
+def _veil(image):
+    """A set the player has nothing of stands in the dark; its name does not."""
+    x0, y0, x1, y1 = tile_box(0)
+    w, h = s(x1) - s(x0) - 4, s(y1) - s(y0) - 4
+    veil = Image.new("L", (1, h))
+    for y in range(h):
+        veil.putpixel((0, y), round(150 * min(1, max(0, (.74 - y / h) / .2))))
+    shape = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(shape).rounded_rectangle((0, 0, w - 1, h - 1), radius=s(2.2), fill=255)
+    dark = Image.new("RGBA", (w, h), G.rgb("#0B1226"))
+    dark.putalpha(Image.composite(veil.resize((w, h)), Image.new("L", (w, h), 0), shape))
+    image.alpha_composite(dark, (s(x0) + 2, s(y0) + 2))
+
+
+def _badge(words, tone, color=L.WHITE, picture=None):
+    """A small plate in the upper right corner of a tile."""
+    def paint(image):
+        x0, y0, x1, y1 = tile_box(0)
+        size = 4.7
+        wide = L.width_of(words, size) + 4.4 + (6 if picture else 0)
+        box = (x1 - 1.5 - wide, y0 + 1.5, x1 - 1.5, y0 + 9)
+        L.panel(image, box, *tone, 2)
+        if picture:
+            L.put(image, picture() if callable(picture) else picture, (box[0] + 4.6, y0 + 5.2), 5.4, 5.4)
+        L.text(image, (box[2] - 2, y0 + 5.4), words, size, color, "rm")
+    return paint
+
+
+DARK, LIT, FORGE = ("#22315A", "#131D38", "#5C76B4"), ("#1F7A4C", "#144A34", "#64E99B"), ("#9A6A16", "#5E3B0C", "#FFD565")
+
+
+def _small_tick():
+    def paint(d, u):
+        _line(d, u, ((10, 54), (38, 82), (90, 20)), "#FFFFFF", 22)
+    return L._drawing(100, 100, paint)
+
+
+# How many parts the player has of a set of which nothing is worn, how many they wear of another one, that a part can be
+# forged, and the dungeon from which on a set can be found (ArmorArt.badge).
+BADGES = ([_badge(f"{n}/4", DARK) for n in range(5)] + [_badge(f"{n}/4", LIT, picture=_small_tick) for n in range(1, 5)]
+          + [_badge("wykuj", FORGE, "#FFF3D0", hammer)]
+          + [_badge(f"loch {5 * armor.zone + 1}", DARK, "#C9D6F5", lock) for armor in SETS])
+
+
+def _note(words, picture=None):
+    """On the card of the dummy, over its head."""
+    def paint(image):
+        size = 5
+        wide = L.width_of(words, size) + 5 + (8 if picture else 0)
+        box = (CX - wide / 2, Y0 + 2.6, CX + wide / 2, Y0 + 11.4)
+        L.panel(image, box, "#2E2450", "#1B1536", "#B79BFF", 2.2)
+        if picture:
+            L.put(image, picture(), (box[0] + 6, Y0 + 7), 7, 7)
+        L.text(image, (box[2] - 2.4, Y0 + 7.2), words, size, "#E9DCFF", "rm")
+    return paint
+
+
+def _sign(k):
+    y0, y1 = Q.STRIP_BOX[1], Q.STRIP_BOX[3]
+    return lambda image: L.put(image, SIGNS[k], (4.6, (y0 + y1) / 2), 8.6, 8.6)
+
+
+def _row_frame(image):
+    x0, y0, x1, y1 = row_box(0)
+    ImageDraw.Draw(image).rounded_rectangle((s(x0), s(y0), s(x1) - 1, s(y1) - 1), radius=s(2.4), outline=G.rgb("#4FC486"), width=3)
+
+
+def _icon_veil(image):
+    """A part the player does not have."""
+    x0, y0, _, y1 = row_box(0)
     d = ImageDraw.Draw(image)
-    d.line((7, 41, 41, 7), fill=M.rgb("#0A1020"), width=11)
-    d.line((7, 41, 41, 7), fill=M.rgb("#FF6464"), width=5)
-    return image
+    d.rounded_rectangle((s(x0 + .75), s(y0 + .75), s(x0 + 17.25) - 1, s(y1 - .75) - 1), radius=s(2), fill=G.rgb("#0B1226", 118))
 
 
-def overlay_hidden():
-    """A note over the dummy: nobody sees this armour."""
-    image = Image.new("RGBA", (M.s(HIDDEN_WIDTH), M.s(8)), (0, 0, 0, 0))
-    M.plate(image, (0, 0, HIDDEN_WIDTH, 7.5), fill="#241a3c", edge="#C79BFF", radius=2, light=False)
-    M.put(image, pic_shut_eye(), (5.5, 3.8), 6, 6)
-    M.text(image, (20, 3.6), "zdjęta", 4.8, "#E9DCFF")
-    M._force_width(image)
-    return image
+def _button_box():
+    x0, y0, x1, y1 = row_box(0)
+    return BUTTON[0], y0 + 1.1, BUTTON[1], y1 - .9
 
 
-def _mark(k):
-    """Where the k-th fragment is, from the left end of the marks."""
-    return k * 3.75
-
-
-def overlay_frame():
-    """A white frame for a part; Java tints it with the colour of the set."""
-    image = Image.new("RGBA", (M.s(18), M.s(18)), (0, 0, 0, 0))
-    ImageDraw.Draw(image).rounded_rectangle((0, 0, M.s(18) - 1, M.s(18) - 1), radius=M.s(2), fill=(255, 255, 255, 46),
-                                            outline=(255, 255, 255, 255), width=5)
-    return image
-
-
-def overlay_fragments(count):
-    def paint():
-        image = Image.new("RGBA", (M.s(MARKS_WIDTH), M.s(2)), (0, 0, 0, 0))
-        d = ImageDraw.Draw(image)
-        for k in range(count):
-            d.rectangle((M.s(_mark(k)), 0, M.s(_mark(k) + 2.75) - 1, M.s(2) - 1), fill=(255, 255, 255, 255))
-        M._force_width(image)
-        return image
+def _forge(on):
+    """Java writes the price before the crystal."""
+    def paint(image):
+        box = x0, y0, x1, y1 = _button_box()
+        tone = Q.GREEN if on else Q.GREY
+        L.panel(image, box, tone[0], L.mix(tone[0], L.TILE_LOW, .55), tone[1], 2.4)
+        L.text(image, ((x0 + x1) / 2, y0 + 4.3), "Wykuj", 5, L.WHITE if on else "#C9D2E8")
+        L.put(image, L.crystal(), (160.4, y0 + 10.8), 5.4, 5.4)
     return paint
 
 
-def overlay_stat(name):
-    def paint():
-        image = SIGNS[name](STAT)
-        M._force_width(image)
-        return image
+def _state_worn(image):
+    x0, y0, x1, y1 = _button_box()
+    w = 6.2 + L.width_of("na sobie", 4.9)
+    x, y = (x0 + x1) / 2 - w / 2, (y0 + y1) / 2
+    Q.tick(image, x + 2.4, y, 2.5)
+    ink(image, (x + 6.2, y + .2), "na sobie", 4.9, "#8FF0B4", "lm")
+
+
+def _state_gift(image):
+    x0, y0, x1, y1 = _button_box()
+    for words, y in (("dostaniesz", 4), ("za loch 1", 10.6)):
+        ink(image, ((x0 + x1) / 2, y0 + y), words, 4.6, Q.PALE)
+
+
+# What the right end of a row says: worn, a button that puts the part on, the forge open and shut, a gift (ArmorBook.State).
+STATES = [_state_worn, lambda image: Q.button(image, _button_box(), "Załóż", Q.GREEN, 5.6), _forge(True), _forge(False), _state_gift]
+
+
+def _shards(count):
+    def paint(image):
+        for k in range(count or FRAGMENTS):
+            L.put(image, shard(count > 0), (CX + 9.2 * (k - (FRAGMENTS - 1) / 2), Y0 + 57.2), 7.8, 7.8, shadow=count > 0)
     return paint
 
 
-def register(menu):
-    global M
-    M = menu
-    menu.WINDOWS[menu.ARMOR] = window
-    first = {"frame": 0xE0C8, "fragments": 0xE0CC, "stat": 0xE0D0}      # MenuArt.ARMOR_FRAME, FRAGMENTS, STAT
-    for i, row in enumerate(ROWS):
-        menu.OVERLAY[f"armor{i}"] = first["frame"] + i
-        menu.OVERLAYS[f"armor{i}"] = overlay_frame, 17 + 18 * row
-    for count in range(1, FRAGMENTS + 1):
-        menu.OVERLAY[f"fragments{count}"] = first["fragments"] + count - 1
-        menu.OVERLAYS[f"fragments{count}"] = overlay_fragments(count), MARK_TOP
-    # MenuArt.ARMOR_OFF, ARMOR_HIDDEN, ARMOR_NONE, SHOP_OFF, SHOP_NONE
-    menu.OVERLAY.update(armor_off=0xE0E2, armor_hidden=0xE0E3, armor_none=0xE0E4, shop_off=0xE0E5, shop_none=0xE0E6)
-    menu.OVERLAYS["armor_hidden"] = overlay_hidden, 19
-    for name, slots in ("armor", ARMOR), ("shop", SHOP):
-        menu.OVERLAYS[name + "_off"] = overlay_button(slots, OFF), 108
-        menu.OVERLAYS[name + "_none"] = overlay_button(slots, NOTHING), 108
-    for line, top in enumerate(STAT_TOPS):
-        for i, name in enumerate(SIGNS):
-            menu.OVERLAY[f"stat{line}_{i}"] = first["stat"] + len(SIGNS) * line + i
-            menu.OVERLAYS[f"stat{line}_{i}"] = overlay_stat(name), top
+def _complete(image):
+    Q.tick(image, CX, Y0 + 57.2, 4)
+
+
+def _wide(head, under, tone, picture=None, colors=(L.WHITE, "#C9E6F8")):
+    """The large button in the last row."""
+    def paint(image):
+        box = x0, y0, x1, y1 = L.box_of(46, 52)
+        L.panel(image, box, tone[0], L.mix(tone[0], L.TILE_LOW, .55), tone[1], 2.4)
+        mid = (x0 + x1) / 2
+        if under is None:
+            if picture is None:
+                L.text(image, (mid, (y0 + y1) / 2 + .3), head, L.fitting(head, x1 - x0 - 6, 7.2), colors[0])
+            else:
+                _pair(image, mid, (y0 + y1) / 2 + .3, picture(), head, 6.2, colors[0], 3)
+            return
+        wide = max(L.width_of(head, 6), L.width_of(under, 4.8))
+        left = mid - wide / 2 + (7 if picture else 0)
+        if picture:
+            L.put(image, picture(), (left - 10, (y0 + y1) / 2), 13, 12)
+        L.text(image, (left + wide / 2, y0 + 5.7), head, 6, colors[0])
+        L.text(image, (left + wide / 2, y0 + 12.5), under, 4.8, colors[1])
+    return paint
+
+
+def _map():
+    import legendy_gui_maps
+    return legendy_gui_maps.scroll()
+
+
+def _from(armor):
+    return 5 * armor.zone + 1
+
+
+FOUND = [armor for armor in SETS if armor.id != "goblin"]       # those made of fragments
+# The large button: puts on the whole set or the parts there are; the set is whole and worn; there are fragments enough;
+# where the first set comes from; where fragments come from, for each set, then the same while that region is shut (ArmorArt.wide).
+WIDE = ([_wide(words, None, Q.GREEN) for words in ("Załóż komplet", "Załóż część", "Załóż 2 części", "Załóż 3 części")]
+        + [_wide("Masz na sobie cały komplet", None, ("#1B4A3A", "#3E9A70"), _small_tick, ("#A9F5C8", None)),
+           _wide("Masz dość fragmentów na resztę", None, L.SLATE, None, ("#C9D6F5", None)),
+           _wide("Wygraj loch 1", "dostaniesz cały komplet", L.TEAL, _map)]
+        + [_wide("Zdobądź fragmenty", f"lochy {_from(a)}–{_from(a) + 4}", L.TEAL, _map) for a in FOUND]
+        + [_wide("Zdobądź fragmenty", f"od lochu {_from(a)}", Q.GREY, lock, ("#C9D2E8", "#A9B6D4")) for a in FOUND])
+
+ROWS = tuple(17 + 18 * row for row in range(4))
+WORDS = [Q._words_strip("Nie masz jeszcze zbroi", "Wygraj pierwszy loch, a dostaniesz cały komplet."),
+         Q._words_strip("Nie masz na sobie zbroi", "Kliknij zestaw prawym przyciskiem, a go założysz.")]
+
+
+def _sheets():
+    """(name, box, painters, tops), the order of ArmorArt.Sheet."""
+    return (
+        # The tiles, the first one's in every one of these; the second height is the second row of tiles.
+        ("veil", (61, 17, 36, 36), [_veil], (17, 53)),
+        ("frame", (61, 17, 36, 36), [_tile_frame("#64E99B"), _tile_frame("#FFD565")], (17, 53)),
+        ("badge", (61, 18, 36, 9), BADGES, (18, 54)),
+        ("note", (7, 19, 54, 11), [_note("zdjęta", shut_eye), _note("brak zbroi")], (19,)),
+        # What the armour gives.
+        ("sign", (0, 90, 10, 17), [_sign(k) for k in range(len(SIGNS))], (90,)),
+        ("words", (7, 89, 163, 18), WORDS, (89,)),
+        ("armor", (25, 107, 54, 18), [lambda image, k=k: _look(image, ARMOR, k) for k in (OFF, NOTHING)], (107,)),
+        ("shop", (97, 107, 54, 18), [lambda image, k=k: _look(image, SHOP, k) for k in (OFF, NOTHING)], (107,)),
+        # One set: its four parts, the fragments, the large button.
+        ("row", (61, 17, 109, 18), [_row_frame], ROWS),
+        ("icon_veil", (61, 17, 19, 18), [_icon_veil], ROWS),
+        ("state", (133, 17, 36, 18), STATES, ROWS),
+        ("shards", (15, 69, 39, 11), [_shards(n) for n in range(FRAGMENTS + 1)] + [_complete], (69,)),
+        ("wide", (25, 107, 126, 18), WIDE, (107,)),
+    )
+
+
+def windows():
+    """number -> picture"""
+    pictures = portraits.pictures()
+    out = {ALL: window_all([bust for bust, _ in pictures])}
+    for k, (_, whole) in enumerate(pictures):
+        out[CARD + k] = window_set(k, whole)
+    return out
+
+
+def build(_=None):
+    for index, image in windows().items():
+        G.window("team", index, image)
+    G._json({"providers": sheets.font(FONT, FIRST, _sheets(), G._save)}, "font", FONT + ".json")
+
+
+def preview(folder):
+    os.makedirs(folder, exist_ok=True)
+    for index, image in windows().items():
+        image.save(os.path.join(folder, f"window_{index}.png"))
+
+    def save(image, *path):
+        ground = Image.new("RGBA", image.size, G.rgb("#17264A"))
+        ground.alpha_composite(image)
+        ground.save(os.path.join(folder, path[-1]))
+    sheets.font(FONT, FIRST, _sheets(), save)
+
+
+if __name__ == "__main__":
+    preview(sys.argv[1])

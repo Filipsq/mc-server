@@ -36,17 +36,28 @@ public enum ArmorStat {
         };
     }
 
-    /**
-     * The bonus as a number next to its sign, for example "+15%", in the characters of the menus' digits. It has to fit
-     * next to another one, so a number with a fraction goes without the plus.
-     */
-    public String shorthand(double value) {
-        String share = percent(value).replace(',', '.');
+    /** The bonus as a number over its {@link #word}, for example "+15%". */
+    public String number(double value) {
         return switch (this) {
             case HEALTH, MEND -> "+" + Math.round(value);
-            case HASTE, DODGE -> "-" + share;
-            case CRIT_DAMAGE -> "x" + critical(value).replace(',', '.');
-            default -> share.contains(".") ? share : "+" + share;
+            case HASTE, DODGE -> percent(value);
+            case CRIT_DAMAGE -> "×" + critical(value);
+            default -> "+" + percent(value);
+        };
+    }
+
+    /** What the {@link #number} is about, for example "obrażenia". */
+    public String word() {
+        return switch (this) {
+            case DAMAGE -> "obrażenia";
+            case POWER -> "umiejętności";
+            case HASTE -> "krótsze przerwy";
+            case HEALTH -> "HP";
+            case MEND -> "HP po sali";
+            case SPEED -> "szybkość";
+            case DODGE -> "szybszy unik";
+            case CRIT -> "krytyki";
+            case CRIT_DAMAGE -> "siła krytyka";
         };
     }
 

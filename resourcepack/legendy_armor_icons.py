@@ -1,6 +1,6 @@
-"""Pictures of the armour for the menus: an icon for every part (legendy/zbroja/ikona/<set>_<part>, _ciemna for a part the
-player does not have) and the figure of the armour window (legendy/zbroja/manekin), which the game draws from the real
-models. Built by legendy_armor.py.
+"""Pictures of the armour: an icon for every part (legendy/zbroja/ikona/<set>_<part>, and _chest_ciemna for no armour at all)
+and the figure of the armour window (legendy/zbroja/manekin), which the game draws from the real models. Built by
+legendy_armor.py.
 """
 
 import numpy as np
@@ -241,11 +241,13 @@ def build(g, baked):
             ref = armor.ROOT + name + "_" + place
             g.save(sheet, "textures", *(ref + ".png").split("/"))
             g.write_json(armor.model(place, piece, quads, "mchosting:" + ref), "models", *(ref + ".json").split("/"), compact=True)
-        for part, image in icons(name, baked).items():
-            for suffix, picture in (("", outlined(image)), ("_ciemna", outlined(darkened(image), (10, 12, 24, 255)))):
-                ref = armor.ROOT + "ikona/" + name + "_" + part + suffix
-                g.save(picture, "textures", *(ref + ".png").split("/"))
-                g.write_json({"parent": "minecraft:item/generated", "textures": {"layer0": "mchosting:" + ref}},
-                             "models", *(ref + ".json").split("/"))
-                g.write_json({"model": armor.plain(ref)}, "items", *(ref[5:] + ".json").split("/"))
+        drawn = icons(name, baked)
+        pictures = {part: outlined(image) for part, image in drawn.items()}
+        pictures["chest_ciemna"] = outlined(darkened(drawn["chest"]), (10, 12, 24, 255))
+        for part, picture in pictures.items():
+            ref = armor.ROOT + "ikona/" + name + "_" + part
+            g.save(picture, "textures", *(ref + ".png").split("/"))
+            g.write_json({"parent": "minecraft:item/generated", "textures": {"layer0": "mchosting:" + ref}},
+                         "models", *(ref + ".json").split("/"))
+            g.write_json({"model": armor.plain(ref)}, "items", *(ref[5:] + ".json").split("/"))
     dummy(g, baked)

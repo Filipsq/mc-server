@@ -23,7 +23,7 @@ import pl.mchosting.server.legendy.combat.ArmorSet;
 
 /**
  * The armourer by the road from the gate (Fiq 2026-12-23: "odzielnie zbrojowego npc"). A click on him opens the armour
- * window ({@link ArmorScreen}). He hammers a breastplate on a stump and turns his head to whoever comes close; the dummy
+ * window ({@link ArmorSets}). He hammers a breastplate on a stump and turns his head to whoever comes close; the dummy
  * next to him wears the armour sets one after another. The models are made by legendy_armorer.py: the parts that move are
  * drawn around their joints, so moving one is only a turn.
  */
