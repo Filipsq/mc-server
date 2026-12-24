@@ -125,15 +125,20 @@
           "category": "boots",
           "price": 150,
           "models": [
-            "buty_lodowe.json"
+            "buty_lodowe.json",
+            "buty_lodowe_ikona.json",
+            "buty_lodowe_l.json",
+            "buty_lodowe_p.json"
           ],
           "equipmentLayers": [
             "buty_lodowe.json"
           ],
           "textures": [
+            "buty_lodowe_3d.png",
             "buty_lodowe_dark.png",
             "buty_lodowe_gem.png",
             "buty_lodowe_glow.png",
+            "buty_lodowe_ikona.png",
             "buty_lodowe_main.png",
             "buty_lodowe_shine.png",
             "buty_lodowe_trim.png",
@@ -151,15 +156,22 @@
           "category": "gloves",
           "price": 200,
           "models": [
-            "rekawice_lodowe.json"
+            "rekawice_lodowe.json",
+            "rekawice_lodowe_ikona.json",
+            "rekawice_lodowe_l.json",
+            "rekawice_lodowe_l_own.json",
+            "rekawice_lodowe_p.json",
+            "rekawice_lodowe_p_own.json"
           ],
           "equipmentLayers": [
             "rekawice_lodowe.json"
           ],
           "textures": [
+            "rekawice_lodowe_3d.png",
             "rekawice_lodowe_dark.png",
             "rekawice_lodowe_gem.png",
             "rekawice_lodowe_glow.png",
+            "rekawice_lodowe_ikona.png",
             "rekawice_lodowe_main.png",
             "rekawice_lodowe_shine.png",
             "rekawice_lodowe_trim.png",
@@ -177,11 +189,19 @@
           "category": "cape",
           "price": 300,
           "models": [
-            "peleryna_lodowego_straznika.json"
+            "peleryna_lodowego_straznika.json",
+            "peleryna_lodowego_straznika_1.json",
+            "peleryna_lodowego_straznika_2.json",
+            "peleryna_lodowego_straznika_3.json",
+            "peleryna_lodowego_straznika_ikona.json"
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_lodowego_straznika.png"
+            "peleryna_lodowego_straznika.png",
+            "peleryna_lodowego_straznika_3d.png",
+            "peleryna_lodowego_straznika_3d_live.png",
+            "peleryna_lodowego_straznika_3d_live.png.mcmeta",
+            "peleryna_lodowego_straznika_ikona.png"
           ],
           "animation": "02_lodowiec/animations/peleryna_lodowego_straznika.json",
           "preview": "02_lodowiec/previews/peleryna_lodowego_straznika.png",
@@ -227,15 +247,22 @@
           "category": "boots",
           "price": 150,
           "models": [
-            "buty_zorzy.json"
+            "buty_zorzy.json",
+            "buty_zorzy_ikona.json",
+            "buty_zorzy_l.json",
+            "buty_zorzy_p.json"
           ],
           "equipmentLayers": [
             "buty_zorzy.json"
           ],
           "textures": [
+            "buty_zorzy_3d.png",
+            "buty_zorzy_3d_live.png",
+            "buty_zorzy_3d_live.png.mcmeta",
             "buty_zorzy_dark.png",
             "buty_zorzy_gem.png",
             "buty_zorzy_glow.png",
+            "buty_zorzy_ikona.png",
             "buty_zorzy_main.png",
             "buty_zorzy_shine.png",
             "buty_zorzy_trim.png",
@@ -254,15 +281,24 @@
           "category": "gloves",
           "price": 200,
           "models": [
-            "rekawice_zorzy.json"
+            "rekawice_zorzy.json",
+            "rekawice_zorzy_ikona.json",
+            "rekawice_zorzy_l.json",
+            "rekawice_zorzy_l_own.json",
+            "rekawice_zorzy_p.json",
+            "rekawice_zorzy_p_own.json"
           ],
           "equipmentLayers": [
             "rekawice_zorzy.json"
           ],
           "textures": [
+            "rekawice_zorzy_3d.png",
+            "rekawice_zorzy_3d_live.png",
+            "rekawice_zorzy_3d_live.png.mcmeta",
             "rekawice_zorzy_dark.png",
             "rekawice_zorzy_gem.png",
             "rekawice_zorzy_glow.png",
+            "rekawice_zorzy_ikona.png",
             "rekawice_zorzy_main.png",
             "rekawice_zorzy_shine.png",
             "rekawice_zorzy_trim.png",
@@ -281,12 +317,20 @@
           "category": "cape",
           "price": 300,
           "models": [
-            "peleryna_zorzy_polarnej.json"
+            "peleryna_zorzy_polarnej.json",
+            "peleryna_zorzy_polarnej_1.json",
+            "peleryna_zorzy_polarnej_2.json",
+            "peleryna_zorzy_polarnej_3.json",
+            "peleryna_zorzy_polarnej_ikona.json"
           ],
           "equipmentLayers": [],
           "textures": [
             "peleryna_zorzy_polarnej.png",
-            "peleryna_zorzy_polarnej.png.mcmeta"
+            "peleryna_zorzy_polarnej.png.mcmeta",
+            "peleryna_zorzy_polarnej_3d.png",
+            "peleryna_zorzy_polarnej_3d_live.png",
+            "peleryna_zorzy_polarnej_3d_live.png.mcmeta",
+            "peleryna_zorzy_polarnej_ikona.png"
           ],
           "animation": "03_zorza/animations/peleryna_zorzy_polarnej.json",
           "preview": "03_zorza/previews/peleryna_zorzy_polarnej.png",
@@ -332,16 +376,21 @@
           "category": "boots",
           "price": 150,
           "models": [
-            "buty_otchlani.json"
+            "buty_otchlani.json",
+            "buty_otchlani_ikona.json",
+            "buty_otchlani_l.json",
+            "buty_otchlani_p.json"
           ],
           "equipmentLayers": [
             "buty_otchlani.json"
           ],
           "textures": [
+            "buty_otchlani_3d.png",
             "buty_otchlani_bone.png",
             "buty_otchlani_dark.png",
             "buty_otchlani_gem.png",
             "buty_otchlani_glow.png",
+            "buty_otchlani_ikona.png",
             "buty_otchlani_main.png",
             "buty_otchlani_shine.png",
             "buty_otchlani_trim.png",
@@ -360,16 +409,23 @@
           "category": "gloves",
           "price": 200,
           "models": [
-            "rekawice_otchlani.json"
+            "rekawice_otchlani.json",
+            "rekawice_otchlani_ikona.json",
+            "rekawice_otchlani_l.json",
+            "rekawice_otchlani_l_own.json",
+            "rekawice_otchlani_p.json",
+            "rekawice_otchlani_p_own.json"
           ],
           "equipmentLayers": [
             "rekawice_otchlani.json"
           ],
           "textures": [
+            "rekawice_otchlani_3d.png",
             "rekawice_otchlani_bone.png",
             "rekawice_otchlani_dark.png",
             "rekawice_otchlani_gem.png",
             "rekawice_otchlani_glow.png",
+            "rekawice_otchlani_ikona.png",
             "rekawice_otchlani_main.png",
             "rekawice_otchlani_shine.png",
             "rekawice_otchlani_trim.png",
@@ -388,11 +444,19 @@
           "category": "cape",
           "price": 300,
           "models": [
-            "peleryna_nocnego_nietoperza.json"
+            "peleryna_nocnego_nietoperza.json",
+            "peleryna_nocnego_nietoperza_1.json",
+            "peleryna_nocnego_nietoperza_2.json",
+            "peleryna_nocnego_nietoperza_3.json",
+            "peleryna_nocnego_nietoperza_ikona.json"
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_nocnego_nietoperza.png"
+            "peleryna_nocnego_nietoperza.png",
+            "peleryna_nocnego_nietoperza_3d.png",
+            "peleryna_nocnego_nietoperza_3d_live.png",
+            "peleryna_nocnego_nietoperza_3d_live.png.mcmeta",
+            "peleryna_nocnego_nietoperza_ikona.png"
           ],
           "animation": "04_nietoperz/animations/peleryna_nocnego_nietoperza.json",
           "preview": "04_nietoperz/previews/peleryna_nocnego_nietoperza.png",
@@ -437,16 +501,21 @@
           "price": 150,
           "models": [
             "buty_niebios.json",
+            "buty_niebios_ikona.json",
+            "buty_niebios_l.json",
+            "buty_niebios_p.json",
             "buty_niebios_skrzydelko.json"
           ],
           "equipmentLayers": [
             "buty_niebios.json"
           ],
           "textures": [
+            "buty_niebios_3d.png",
             "buty_niebios_dark.png",
             "buty_niebios_gem.png",
             "buty_niebios_glow.png",
             "buty_niebios_gold.png",
+            "buty_niebios_ikona.png",
             "buty_niebios_main.png",
             "buty_niebios_shine.png",
             "buty_niebios_skrzydelko_gem.png",
@@ -468,16 +537,23 @@
           "category": "gloves",
           "price": 200,
           "models": [
-            "rekawice_niebios.json"
+            "rekawice_niebios.json",
+            "rekawice_niebios_ikona.json",
+            "rekawice_niebios_l.json",
+            "rekawice_niebios_l_own.json",
+            "rekawice_niebios_p.json",
+            "rekawice_niebios_p_own.json"
           ],
           "equipmentLayers": [
             "rekawice_niebios.json"
           ],
           "textures": [
+            "rekawice_niebios_3d.png",
             "rekawice_niebios_dark.png",
             "rekawice_niebios_gem.png",
             "rekawice_niebios_glow.png",
             "rekawice_niebios_gold.png",
+            "rekawice_niebios_ikona.png",
             "rekawice_niebios_main.png",
             "rekawice_niebios_shine.png",
             "rekawice_niebios_trim.png",
@@ -496,11 +572,19 @@
           "category": "cape",
           "price": 300,
           "models": [
-            "peleryna_niebios.json"
+            "peleryna_niebios.json",
+            "peleryna_niebios_1.json",
+            "peleryna_niebios_2.json",
+            "peleryna_niebios_3.json",
+            "peleryna_niebios_ikona.json"
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_niebios.png"
+            "peleryna_niebios.png",
+            "peleryna_niebios_3d.png",
+            "peleryna_niebios_3d_live.png",
+            "peleryna_niebios_3d_live.png.mcmeta",
+            "peleryna_niebios_ikona.png"
           ],
           "animation": "05_niebiosa/animations/peleryna_niebios.json",
           "preview": "05_niebiosa/previews/peleryna_niebios.png",
@@ -544,15 +628,20 @@
           "category": "boots",
           "price": 150,
           "models": [
-            "buty_sakury.json"
+            "buty_sakury.json",
+            "buty_sakury_ikona.json",
+            "buty_sakury_l.json",
+            "buty_sakury_p.json"
           ],
           "equipmentLayers": [
             "buty_sakury.json"
           ],
           "textures": [
+            "buty_sakury_3d.png",
             "buty_sakury_dark.png",
             "buty_sakury_gem.png",
             "buty_sakury_glow.png",
+            "buty_sakury_ikona.png",
             "buty_sakury_main.png",
             "buty_sakury_petal.png",
             "buty_sakury_pollen.png",
@@ -573,15 +662,22 @@
           "category": "gloves",
           "price": 200,
           "models": [
-            "rekawice_sakury.json"
+            "rekawice_sakury.json",
+            "rekawice_sakury_ikona.json",
+            "rekawice_sakury_l.json",
+            "rekawice_sakury_l_own.json",
+            "rekawice_sakury_p.json",
+            "rekawice_sakury_p_own.json"
           ],
           "equipmentLayers": [
             "rekawice_sakury.json"
           ],
           "textures": [
+            "rekawice_sakury_3d.png",
             "rekawice_sakury_dark.png",
             "rekawice_sakury_gem.png",
             "rekawice_sakury_glow.png",
+            "rekawice_sakury_ikona.png",
             "rekawice_sakury_main.png",
             "rekawice_sakury_petal.png",
             "rekawice_sakury_pollen.png",
@@ -601,11 +697,19 @@
           "category": "cape",
           "price": 300,
           "models": [
-            "peleryna_sakury.json"
+            "peleryna_sakury.json",
+            "peleryna_sakury_1.json",
+            "peleryna_sakury_2.json",
+            "peleryna_sakury_3.json",
+            "peleryna_sakury_ikona.json"
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_sakury.png"
+            "peleryna_sakury.png",
+            "peleryna_sakury_3d.png",
+            "peleryna_sakury_3d_live.png",
+            "peleryna_sakury_3d_live.png.mcmeta",
+            "peleryna_sakury_ikona.png"
           ],
           "animation": "06_sakura/animations/peleryna_sakury.json",
           "preview": "06_sakura/previews/peleryna_sakury.png",
@@ -651,17 +755,24 @@
           "category": "boots",
           "price": 150,
           "models": [
-            "buty_cyber.json"
+            "buty_cyber.json",
+            "buty_cyber_ikona.json",
+            "buty_cyber_l.json",
+            "buty_cyber_p.json"
           ],
           "equipmentLayers": [
             "buty_cyber.json"
           ],
           "textures": [
+            "buty_cyber_3d.png",
+            "buty_cyber_3d_live.png",
+            "buty_cyber_3d_live.png.mcmeta",
             "buty_cyber_bolt.png",
             "buty_cyber_dark.png",
             "buty_cyber_gem.png",
             "buty_cyber_glow.png",
             "buty_cyber_gold.png",
+            "buty_cyber_ikona.png",
             "buty_cyber_main.png",
             "buty_cyber_shine.png",
             "buty_cyber_trim.png",
@@ -679,17 +790,26 @@
           "category": "gloves",
           "price": 200,
           "models": [
-            "rekawice_cyber.json"
+            "rekawice_cyber.json",
+            "rekawice_cyber_ikona.json",
+            "rekawice_cyber_l.json",
+            "rekawice_cyber_l_own.json",
+            "rekawice_cyber_p.json",
+            "rekawice_cyber_p_own.json"
           ],
           "equipmentLayers": [
             "rekawice_cyber.json"
           ],
           "textures": [
+            "rekawice_cyber_3d.png",
+            "rekawice_cyber_3d_live.png",
+            "rekawice_cyber_3d_live.png.mcmeta",
             "rekawice_cyber_bolt.png",
             "rekawice_cyber_dark.png",
             "rekawice_cyber_gem.png",
             "rekawice_cyber_glow.png",
             "rekawice_cyber_gold.png",
+            "rekawice_cyber_ikona.png",
             "rekawice_cyber_main.png",
             "rekawice_cyber_shine.png",
             "rekawice_cyber_trim.png",
@@ -707,12 +827,20 @@
           "category": "cape",
           "price": 300,
           "models": [
-            "peleryna_burzy.json"
+            "peleryna_burzy.json",
+            "peleryna_burzy_1.json",
+            "peleryna_burzy_2.json",
+            "peleryna_burzy_3.json",
+            "peleryna_burzy_ikona.json"
           ],
           "equipmentLayers": [],
           "textures": [
             "peleryna_burzy.png",
-            "peleryna_burzy.png.mcmeta"
+            "peleryna_burzy.png.mcmeta",
+            "peleryna_burzy_3d.png",
+            "peleryna_burzy_3d_live.png",
+            "peleryna_burzy_3d_live.png.mcmeta",
+            "peleryna_burzy_ikona.png"
           ],
           "animation": "07_burza/animations/peleryna_burzy.json",
           "preview": "07_burza/previews/peleryna_burzy.png",
@@ -758,16 +886,23 @@
           "category": "boots",
           "price": 150,
           "models": [
-            "buty_galaktyki.json"
+            "buty_galaktyki.json",
+            "buty_galaktyki_ikona.json",
+            "buty_galaktyki_l.json",
+            "buty_galaktyki_p.json"
           ],
           "equipmentLayers": [
             "buty_galaktyki.json"
           ],
           "textures": [
+            "buty_galaktyki_3d.png",
+            "buty_galaktyki_3d_live.png",
+            "buty_galaktyki_3d_live.png.mcmeta",
             "buty_galaktyki_dark.png",
             "buty_galaktyki_gem.png",
             "buty_galaktyki_glow.png",
             "buty_galaktyki_gold.png",
+            "buty_galaktyki_ikona.png",
             "buty_galaktyki_main.png",
             "buty_galaktyki_shine.png",
             "buty_galaktyki_trim.png",
@@ -786,16 +921,25 @@
           "category": "gloves",
           "price": 200,
           "models": [
-            "rekawice_galaktyki.json"
+            "rekawice_galaktyki.json",
+            "rekawice_galaktyki_ikona.json",
+            "rekawice_galaktyki_l.json",
+            "rekawice_galaktyki_l_own.json",
+            "rekawice_galaktyki_p.json",
+            "rekawice_galaktyki_p_own.json"
           ],
           "equipmentLayers": [
             "rekawice_galaktyki.json"
           ],
           "textures": [
+            "rekawice_galaktyki_3d.png",
+            "rekawice_galaktyki_3d_live.png",
+            "rekawice_galaktyki_3d_live.png.mcmeta",
             "rekawice_galaktyki_dark.png",
             "rekawice_galaktyki_gem.png",
             "rekawice_galaktyki_glow.png",
             "rekawice_galaktyki_gold.png",
+            "rekawice_galaktyki_ikona.png",
             "rekawice_galaktyki_main.png",
             "rekawice_galaktyki_shine.png",
             "rekawice_galaktyki_trim.png",
@@ -814,11 +958,19 @@
           "category": "cape",
           "price": 300,
           "models": [
-            "peleryna_galaktyki.json"
+            "peleryna_galaktyki.json",
+            "peleryna_galaktyki_1.json",
+            "peleryna_galaktyki_2.json",
+            "peleryna_galaktyki_3.json",
+            "peleryna_galaktyki_ikona.json"
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_galaktyki.png"
+            "peleryna_galaktyki.png",
+            "peleryna_galaktyki_3d.png",
+            "peleryna_galaktyki_3d_live.png",
+            "peleryna_galaktyki_3d_live.png.mcmeta",
+            "peleryna_galaktyki_ikona.png"
           ],
           "animation": "08_galaktyka/animations/peleryna_galaktyki.json",
           "preview": "08_galaktyka/previews/peleryna_galaktyki.png",
@@ -864,15 +1016,22 @@
           "category": "boots",
           "price": 150,
           "models": [
-            "buty_teczowe.json"
+            "buty_teczowe.json",
+            "buty_teczowe_ikona.json",
+            "buty_teczowe_l.json",
+            "buty_teczowe_p.json"
           ],
           "equipmentLayers": [
             "buty_teczowe.json"
           ],
           "textures": [
+            "buty_teczowe_3d.png",
+            "buty_teczowe_3d_live.png",
+            "buty_teczowe_3d_live.png.mcmeta",
             "buty_teczowe_dark.png",
             "buty_teczowe_gem.png",
             "buty_teczowe_glow.png",
+            "buty_teczowe_ikona.png",
             "buty_teczowe_main.png",
             "buty_teczowe_r0.png",
             "buty_teczowe_r1.png",
@@ -897,15 +1056,24 @@
           "category": "gloves",
           "price": 200,
           "models": [
-            "rekawice_teczowe.json"
+            "rekawice_teczowe.json",
+            "rekawice_teczowe_ikona.json",
+            "rekawice_teczowe_l.json",
+            "rekawice_teczowe_l_own.json",
+            "rekawice_teczowe_p.json",
+            "rekawice_teczowe_p_own.json"
           ],
           "equipmentLayers": [
             "rekawice_teczowe.json"
           ],
           "textures": [
+            "rekawice_teczowe_3d.png",
+            "rekawice_teczowe_3d_live.png",
+            "rekawice_teczowe_3d_live.png.mcmeta",
             "rekawice_teczowe_dark.png",
             "rekawice_teczowe_gem.png",
             "rekawice_teczowe_glow.png",
+            "rekawice_teczowe_ikona.png",
             "rekawice_teczowe_main.png",
             "rekawice_teczowe_r0.png",
             "rekawice_teczowe_r1.png",
@@ -929,11 +1097,19 @@
           "category": "cape",
           "price": 300,
           "models": [
-            "peleryna_teczy.json"
+            "peleryna_teczy.json",
+            "peleryna_teczy_1.json",
+            "peleryna_teczy_2.json",
+            "peleryna_teczy_3.json",
+            "peleryna_teczy_ikona.json"
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_teczy.png"
+            "peleryna_teczy.png",
+            "peleryna_teczy_3d.png",
+            "peleryna_teczy_3d_live.png",
+            "peleryna_teczy_3d_live.png.mcmeta",
+            "peleryna_teczy_ikona.png"
           ],
           "animation": "09_tecza/animations/peleryna_teczy.json",
           "preview": "09_tecza/previews/peleryna_teczy.png",
@@ -979,16 +1155,23 @@
           "category": "boots",
           "price": 150,
           "models": [
-            "buty_natury.json"
+            "buty_natury.json",
+            "buty_natury_ikona.json",
+            "buty_natury_l.json",
+            "buty_natury_p.json"
           ],
           "equipmentLayers": [
             "buty_natury.json"
           ],
           "textures": [
+            "buty_natury_3d.png",
+            "buty_natury_3d_live.png",
+            "buty_natury_3d_live.png.mcmeta",
             "buty_natury_dark.png",
             "buty_natury_gem.png",
             "buty_natury_glow.png",
             "buty_natury_gold.png",
+            "buty_natury_ikona.png",
             "buty_natury_leaf.png",
             "buty_natury_main.png",
             "buty_natury_pollen.png",
@@ -1009,15 +1192,24 @@
           "category": "gloves",
           "price": 200,
           "models": [
-            "rekawice_natury.json"
+            "rekawice_natury.json",
+            "rekawice_natury_ikona.json",
+            "rekawice_natury_l.json",
+            "rekawice_natury_l_own.json",
+            "rekawice_natury_p.json",
+            "rekawice_natury_p_own.json"
           ],
           "equipmentLayers": [
             "rekawice_natury.json"
           ],
           "textures": [
+            "rekawice_natury_3d.png",
+            "rekawice_natury_3d_live.png",
+            "rekawice_natury_3d_live.png.mcmeta",
             "rekawice_natury_dark.png",
             "rekawice_natury_gem.png",
             "rekawice_natury_glow.png",
+            "rekawice_natury_ikona.png",
             "rekawice_natury_leaf.png",
             "rekawice_natury_main.png",
             "rekawice_natury_shine.png",
@@ -1036,11 +1228,19 @@
           "category": "cape",
           "price": 300,
           "models": [
-            "peleryna_drzewa_zycia.json"
+            "peleryna_drzewa_zycia.json",
+            "peleryna_drzewa_zycia_1.json",
+            "peleryna_drzewa_zycia_2.json",
+            "peleryna_drzewa_zycia_3.json",
+            "peleryna_drzewa_zycia_ikona.json"
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_drzewa_zycia.png"
+            "peleryna_drzewa_zycia.png",
+            "peleryna_drzewa_zycia_3d.png",
+            "peleryna_drzewa_zycia_3d_live.png",
+            "peleryna_drzewa_zycia_3d_live.png.mcmeta",
+            "peleryna_drzewa_zycia_ikona.png"
           ],
           "animation": "10_drzewo_zycia/animations/peleryna_drzewa_zycia.json",
           "preview": "10_drzewo_zycia/previews/peleryna_drzewa_zycia.png",

@@ -1,0 +1,17 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mchosting:kosmetyki/zbroja_teczy"
+      },
+      {
+        "texture": "mchosting:kosmetyki/rekawice_cyber"
+      }
+    ],
+    "wings": [
+      {
+        "texture": "mchosting:kosmetyki/plaszcz_zorzy"
+      }
+    ]
+  }
+}

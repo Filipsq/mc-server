@@ -1,0 +1,17 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mchosting:kosmetyki/zbroja_drzewa_zycia"
+      },
+      {
+        "texture": "mchosting:kosmetyki/rekawice_lodowe"
+      }
+    ],
+    "wings": [
+      {
+        "texture": "mchosting:kosmetyki/plaszcz_zorzy"
+      }
+    ]
+  }
+}

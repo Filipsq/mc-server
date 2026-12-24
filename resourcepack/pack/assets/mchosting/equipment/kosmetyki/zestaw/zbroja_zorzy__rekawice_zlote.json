@@ -1,0 +1,12 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mchosting:kosmetyki/zbroja_zorzy"
+      },
+      {
+        "texture": "mchosting:kosmetyki/rekawice_zlote"
+      }
+    ]
+  }
+}

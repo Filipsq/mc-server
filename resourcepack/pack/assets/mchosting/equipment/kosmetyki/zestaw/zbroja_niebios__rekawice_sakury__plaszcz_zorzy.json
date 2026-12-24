@@ -1,0 +1,17 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mchosting:kosmetyki/zbroja_niebios"
+      },
+      {
+        "texture": "mchosting:kosmetyki/rekawice_sakury"
+      }
+    ],
+    "wings": [
+      {
+        "texture": "mchosting:kosmetyki/plaszcz_zorzy"
+      }
+    ]
+  }
+}

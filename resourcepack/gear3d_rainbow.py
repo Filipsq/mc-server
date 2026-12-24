@@ -352,7 +352,7 @@ def rainbow_cape():
             half = 4.9 + (7.4 - 4.9) * y / 20
             if x > half + 0.2 or y > 19.4:
                 continue
-            spot, out = at(x, y, 1.0 + 0.16 * (6 - i))
+            spot, out = at(x, y, 1.0 + 0.16 * (6 - i) + 0.05 * (j % 2))
             m = turned(-math.degrees(math.atan2(out[1], out[2])), 0, 0)
             p.box(f"hue{i}", spot, (wide, 2 * (r + wide / 2) * math.tan(math.radians(4.5)) + 0.05, 1.0), m @ turned(0, 0, math.degrees(a)), light=6, edge=0.4)
     for x, y, size, off in ((-3.4, 17.0, 1.5, 2.2), (-5.6, 18.4, 1.0, 2.0), (4.9, 5.6, 1.05, 2.1), (-3.7, 3.4, 0.95, 1.6), (4.6, 14.6, 1.0, 1.7)):

@@ -14,6 +14,7 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+import cores
 from voxels import Scene
 
 W, H = 176, 222
@@ -902,6 +903,12 @@ def product_piece(name):
     return done(image)
 
 
+def product_pictures(product):
+    """Everything the shop shows of one product: its picture in three sizes and its name."""
+    name, _, label, _ = product
+    return product_piece(name), big_piece(name), small_piece(name), name_pieces(label)
+
+
 WINDOW_PICTURES = {"glowne": main_window, "karty": cards_window, "produkt": product_window,
                    "potwierdz": confirm_window, "garderoba": wardrobe_window}
 
@@ -956,13 +963,14 @@ def build(kit, with_products=True):
     if with_products:
         import export_cosmetics
         import products
-        for i, (name, _slot, label, _price) in enumerate(products.cosmetics()):
-            add(product_piece(name), f"produkt_{name.lower()}.png", PICTURE_TOP, PRODUCT + i)
-            add(big_piece(name), f"duzy_{name.lower()}.png", 40, BIG + i)
-            small = small_piece(name)
+        everything = products.cosmetics()
+        drawn = cores.each(product_pictures, everything)
+        for i, ((name, _slot, label, _price), (middle, big, small, words)) in enumerate(zip(everything, drawn)):
+            add(middle, f"produkt_{name.lower()}.png", PICTURE_TOP, PRODUCT + i)
+            add(big, f"duzy_{name.lower()}.png", 40, BIG + i)
             for row in (0, 1):
                 add(small, f"maly_{name.lower()}_{row}.png", 54 + 18 * row, SMALL + 0x100 * row + i)
-            for half, part in enumerate(name_pieces(label)):
+            for half, part in enumerate(words):
                 add(part, f"nazwa_{name.lower()}_{half}.png", 8, NAME + 2 * i + half)
             layout.append(f"product {i} {name} {export_cosmetics.shelf(name, _slot)}")
     advances = {}

@@ -1,0 +1,17 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mchosting:kosmetyki/zbroja_zorzy"
+      },
+      {
+        "texture": "mchosting:kosmetyki/rekawice_zorzy"
+      }
+    ],
+    "wings": [
+      {
+        "texture": "mchosting:kosmetyki/plaszcz_zorzy"
+      }
+    ]
+  }
+}

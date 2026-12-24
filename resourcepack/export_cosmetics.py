@@ -126,12 +126,13 @@ def main():
     for folder in ("previews", "gui/products", "website", "models", "textures", "equipment"):
         shutil.rmtree(os.path.join(OUT, folder), ignore_errors=True)
     catalog = []
+    pictures = products.pictures([name for name, *_ in products.cosmetics()])
     for index, (name, slot, title, price) in enumerate(products.cosmetics()):
         pid = product_id(name, slot)
         low = name.lower()
         file = pid.replace(".", "_")
         category, folder, worn = SLOTS[slot]
-        picture = products.picture(name, 512)
+        picture = pictures[name]
         for sub, size, ext in (("previews", 512, "png"), ("gui/products", 128, "png"), ("website", 512, "webp")):
             path = os.path.join(OUT, sub, f"{file}.{ext}")
             os.makedirs(os.path.dirname(path), exist_ok=True)

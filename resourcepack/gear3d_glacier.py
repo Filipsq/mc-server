@@ -6,7 +6,7 @@ import numpy as np
 
 import wings3d_kit
 from gear3d_kit import MATERIALS, Piece, mix, ramp, rgb, turned, unit
-from gear3d_parts import CAPE_JOINTS, drape, pelt, shard, snowflake
+from gear3d_parts import CAPE_JOINTS, EYE, drape, pelt, shard, snowflake
 
 MATERIALS.update({
     "frost": (("#0b1a3a", "#153260", "#235290", "#3a7cbe", "#6cb0e0", "#dcf2ff"), "frosted", 0.26, 1.0),
@@ -123,7 +123,7 @@ def glacier_armour():
     # the ice that broke through them
     for at, way, long, wide, tone in (((7.2, 25.0, 0.3), (0.5, 1, 0.1), 9.6, 2.6, 0), ((8.4, 24.2, 1.4), (0.95, 1, 0.35), 7.6, 2.3, 1), ((8.2, 24.4, -1.3), (0.9, 1, -0.35), 6.6, 2.1, 1),
                                       ((9.4, 23.2, 0.2), (1, 0.42, 0.05), 5.8, 2.0, 2), ((6.4, 25.4, -1.6), (0.25, 1, -0.4), 5.0, 1.8, 2), ((6.6, 25.4, 2.0), (0.2, 1, 0.5), 5.6, 1.9, 1)):
-        shard(p, at, way, long, wide, ICE[tone], (0, 0, 1), pair=True)
+        shard(p, at, way, long, wide, ICE[tone], np.cross(way, np.array(at) - EYE), pair=True)  # edgewise to the wearer's eyes
     # belt, plates and icicles on the hips
     p.box("hide", (0, 12.7, 0), (9.6, 1.6, 6.2))
     p.box("rime", (0, 13.4, 0), (9.9, 0.5, 6.5))

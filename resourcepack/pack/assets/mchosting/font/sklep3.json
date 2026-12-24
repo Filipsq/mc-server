@@ -9181,6 +9181,978 @@
       ]
     },
     {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_helm_lodowca.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_glowa_helm_lodowca.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_helm_lodowca_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_helm_lodowca_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_helm_lodowca_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_helm_lodowca_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_zbroja_lodowca.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_zbroja_lodowca.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_zbroja_lodowca_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_zbroja_lodowca_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_zbroja_lodowca_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_zbroja_lodowca_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_helm_zorzy.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_glowa_helm_zorzy.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_helm_zorzy_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_helm_zorzy_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_helm_zorzy_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_helm_zorzy_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_zbroja_zorzy.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_zbroja_zorzy.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_zbroja_zorzy_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_zbroja_zorzy_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_zbroja_zorzy_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_zbroja_zorzy_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_helm_nietoperza.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_glowa_helm_nietoperza.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_helm_nietoperza_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_helm_nietoperza_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_helm_nietoperza_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_helm_nietoperza_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_zbroja_nietoperza.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_zbroja_nietoperza.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_zbroja_nietoperza_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_zbroja_nietoperza_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_zbroja_nietoperza_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_zbroja_nietoperza_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_helm_niebios.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_glowa_helm_niebios.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_helm_niebios_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_helm_niebios_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_helm_niebios_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_helm_niebios_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_zbroja_niebios.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_zbroja_niebios.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_zbroja_niebios_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_zbroja_niebios_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_zbroja_niebios_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_zbroja_niebios_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_helm_sakury.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_glowa_helm_sakury.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_helm_sakury_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_helm_sakury_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_helm_sakury_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_helm_sakury_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_zbroja_sakury.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_zbroja_sakury.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_zbroja_sakury_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_zbroja_sakury_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_zbroja_sakury_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_zbroja_sakury_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_helm_burzy.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_glowa_helm_burzy.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_helm_burzy_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_helm_burzy_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_helm_burzy_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_helm_burzy_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_zbroja_burzy.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_zbroja_burzy.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_zbroja_burzy_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_zbroja_burzy_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_zbroja_burzy_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_zbroja_burzy_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_helm_galaktyki.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_glowa_helm_galaktyki.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_helm_galaktyki_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_helm_galaktyki_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_helm_galaktyki_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_helm_galaktyki_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_zbroja_galaktyki.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_zbroja_galaktyki.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_zbroja_galaktyki_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_zbroja_galaktyki_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_zbroja_galaktyki_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_zbroja_galaktyki_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_helm_teczy.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_glowa_helm_teczy.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_helm_teczy_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_helm_teczy_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_helm_teczy_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_helm_teczy_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_zbroja_teczy.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_zbroja_teczy.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_zbroja_teczy_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_zbroja_teczy_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_zbroja_teczy_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_zbroja_teczy_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_helm_drzewa_zycia.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_glowa_helm_drzewa_zycia.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_helm_drzewa_zycia_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_helm_drzewa_zycia_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_helm_drzewa_zycia_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_helm_drzewa_zycia_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_zbroja_drzewa_zycia.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_zbroja_drzewa_zycia.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_zbroja_drzewa_zycia_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_zbroja_drzewa_zycia_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_zbroja_drzewa_zycia_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_zbroja_drzewa_zycia_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
       "type": "space",
       "advances": {
         "": -1,

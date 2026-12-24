@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mchosting:kosmetyki/zbroja_sakury"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "mchosting:kosmetyki/zbroja_sakury"
+      }
+    ]
+  }
+}

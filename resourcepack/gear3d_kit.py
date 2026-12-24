@@ -390,12 +390,15 @@ MATERIALS = {
 }
 
 
-def dress(mat, w, h, side, rnd, edge=1.0, tone=0.0):
-    """The picture of one side of a box, before the shade of its neighbours."""
+def dress(mat, w, h, side, rnd, edge=1.0, tone=0.0, span=None):
+    """The picture of one side of a box, before the shade of its neighbours. span: how light it is at its upper and at its
+    lower end, for a side that is only a part of something bigger."""
     tones, grain, fall, bevel = MATERIALS[mat]
     y, x = np.mgrid[0:h, 0:w]
     down = (y + 0.5) / h
-    if side in "nsew":
+    if span:
+        v = span[0] + (span[1] - span[0]) * down
+    elif side in "nsew":
         v = 0.6 - fall * down * min(1.0, 0.45 + h / 24)
     else:
         v = np.full((h, w), 0.66 if side == "u" else 0.24)
@@ -543,7 +546,7 @@ def _cut_out(frame, rect, side, deep):
 def untie(boxes, near=0.02):
     """Two sides of different boxes that lie in one plane would flicker against each other: the smaller one moves out a
     hair, again and again until every side has a plane of its own."""
-    for step in (0.045, 0.05, 0.057, 0.066, 0.045, 0.053, 0.071, 0.048, 0.061):
+    for step in (0.045, 0.05, 0.057, 0.066, 0.045, 0.053, 0.071, 0.048, 0.061, 0.043, 0.055, 0.069, 0.047, 0.059, 0.073):
         n = len(boxes)
         m = np.array([b.m for b in boxes])
         at, half = np.array([b.at for b in boxes]), np.array([b.half for b in boxes])
@@ -553,29 +556,15 @@ def untie(boxes, near=0.02):
         box = np.tile(np.arange(n), 6)
         axis = np.repeat(np.arange(3), 2 * n)
         far = np.einsum("ij,ij->i", ways, at[box]) + half[box, axis]
-        key = np.lexsort(np.round(ways.T, 2))
-        same = np.abs(ways[key][1:] - ways[key][:-1]).max(1) < 0.02
-        start = 0
-        for end in [*(np.flatnonzero(~same) + 1), len(key)]:
-            group = key[start:end]
-            start = end
-            if len(group) < 2:
+        for a, b in np.argwhere(np.triu((ways @ ways.T > 0.9999) & (np.abs(far[:, None] - far) < near), 1)):
+            p, q = box[a], box[b]
+            if p == q or card[p] is not None and card[p] == card[q] or not _meet(at, half, m, p, q, axis[a], axis[b]):
                 continue
-            group = group[np.argsort(far[group])]
-            for i, a in enumerate(group):
-                for b in group[i + 1 :]:
-                    if far[b] - far[a] >= near:
-                        break
-                    p, q = box[a], box[b]
-                    if p == q or card[p] is not None and card[p] == card[q] or ways[a] @ ways[b] < 0.99999:
-                        continue
-                    if not _meet(at, half, m, p, q, axis[a], axis[b]):
-                        continue
-                    k, e = (p, a) if np.prod(np.delete(half[p], axis[a])) <= np.prod(np.delete(half[q], axis[b])) else (q, b)
-                    boxes[k].half = boxes[k].half.copy()
-                    boxes[k].half[axis[e]] += step / 2
-                    boxes[k].at = boxes[k].at + ways[e] * step / 2
-                    moved = True
+            k, e = (p, a) if np.prod(np.delete(half[p], axis[a])) <= np.prod(np.delete(half[q], axis[b])) else (q, b)
+            boxes[k].half = boxes[k].half.copy()
+            boxes[k].half[axis[e]] += step / 2
+            boxes[k].at = boxes[k].at + ways[e] * step / 2
+            moved = True
         if not moved:
             break
 

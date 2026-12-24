@@ -4193,6 +4193,519 @@
       "enabled": true,
       "pluginKey": "ZBROJA_FENIKSA",
       "shopPicture": 150
+    },
+    {
+      "id": "glowa.helm_lodowca",
+      "name": "Hełm Lodowca",
+      "category": "head",
+      "subcategory": "helmets",
+      "collection": "glacier",
+      "rarity": "rare",
+      "price": 250,
+      "currency": "mcoin",
+      "description": "Hełm w 3D. Tylko wygląd, bez pancerza.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_helm_lodowca"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_helm_lodowca.png",
+        "preview": "previews/glowa_helm_lodowca.png",
+        "website": "website/glowa_helm_lodowca.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_HELM_LODOWCA",
+      "shopPicture": 151
+    },
+    {
+      "id": "zbroja.lodowca",
+      "name": "Zbroja Lodowca",
+      "category": "back",
+      "subcategory": "armor",
+      "collection": "glacier",
+      "rarity": "epic",
+      "price": 400,
+      "currency": "mcoin",
+      "description": "Napierśnik, naramienniki i pas w 3D. Tylko wygląd, bez pancerza.",
+      "equipmentSlot": "body",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/zbroja_lodowca",
+        "equipment": "mchosting:kosmetyki/zbroja_lodowca"
+      },
+      "assets": {
+        "icon": "gui/products/zbroja_lodowca.png",
+        "preview": "previews/zbroja_lodowca.png",
+        "website": "website/zbroja_lodowca.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "ZBROJA_LODOWCA",
+      "shopPicture": 152
+    },
+    {
+      "id": "glowa.helm_zorzy",
+      "name": "Hełm Zorzy",
+      "category": "head",
+      "subcategory": "helmets",
+      "collection": "aurora",
+      "rarity": "rare",
+      "price": 250,
+      "currency": "mcoin",
+      "description": "Hełm w 3D. Tylko wygląd, bez pancerza.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_helm_zorzy"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_helm_zorzy.png",
+        "preview": "previews/glowa_helm_zorzy.png",
+        "website": "website/glowa_helm_zorzy.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_HELM_ZORZY",
+      "shopPicture": 153
+    },
+    {
+      "id": "zbroja.zorzy",
+      "name": "Zbroja Zorzy",
+      "category": "back",
+      "subcategory": "armor",
+      "collection": "aurora",
+      "rarity": "epic",
+      "price": 400,
+      "currency": "mcoin",
+      "description": "Napierśnik, naramienniki i pas w 3D. Tylko wygląd, bez pancerza.",
+      "equipmentSlot": "body",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/zbroja_zorzy",
+        "equipment": "mchosting:kosmetyki/zbroja_zorzy"
+      },
+      "assets": {
+        "icon": "gui/products/zbroja_zorzy.png",
+        "preview": "previews/zbroja_zorzy.png",
+        "website": "website/zbroja_zorzy.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "ZBROJA_ZORZY",
+      "shopPicture": 154
+    },
+    {
+      "id": "glowa.helm_nietoperza",
+      "name": "Hełm Nietoperza",
+      "category": "head",
+      "subcategory": "helmets",
+      "collection": "abyss",
+      "rarity": "rare",
+      "price": 250,
+      "currency": "mcoin",
+      "description": "Hełm w 3D. Tylko wygląd, bez pancerza.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_helm_nietoperza"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_helm_nietoperza.png",
+        "preview": "previews/glowa_helm_nietoperza.png",
+        "website": "website/glowa_helm_nietoperza.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_HELM_NIETOPERZA",
+      "shopPicture": 155
+    },
+    {
+      "id": "zbroja.nietoperza",
+      "name": "Zbroja Nietoperza",
+      "category": "back",
+      "subcategory": "armor",
+      "collection": "abyss",
+      "rarity": "epic",
+      "price": 400,
+      "currency": "mcoin",
+      "description": "Napierśnik, naramienniki i pas w 3D. Tylko wygląd, bez pancerza.",
+      "equipmentSlot": "body",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/zbroja_nietoperza",
+        "equipment": "mchosting:kosmetyki/zbroja_nietoperza"
+      },
+      "assets": {
+        "icon": "gui/products/zbroja_nietoperza.png",
+        "preview": "previews/zbroja_nietoperza.png",
+        "website": "website/zbroja_nietoperza.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "ZBROJA_NIETOPERZA",
+      "shopPicture": 156
+    },
+    {
+      "id": "glowa.helm_niebios",
+      "name": "Hełm Niebios",
+      "category": "head",
+      "subcategory": "helmets",
+      "collection": "heavens",
+      "rarity": "rare",
+      "price": 250,
+      "currency": "mcoin",
+      "description": "Hełm w 3D. Tylko wygląd, bez pancerza.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_helm_niebios"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_helm_niebios.png",
+        "preview": "previews/glowa_helm_niebios.png",
+        "website": "website/glowa_helm_niebios.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_HELM_NIEBIOS",
+      "shopPicture": 157
+    },
+    {
+      "id": "zbroja.niebios",
+      "name": "Zbroja Niebios",
+      "category": "back",
+      "subcategory": "armor",
+      "collection": "heavens",
+      "rarity": "epic",
+      "price": 400,
+      "currency": "mcoin",
+      "description": "Napierśnik, naramienniki i pas w 3D. Tylko wygląd, bez pancerza.",
+      "equipmentSlot": "body",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/zbroja_niebios",
+        "equipment": "mchosting:kosmetyki/zbroja_niebios"
+      },
+      "assets": {
+        "icon": "gui/products/zbroja_niebios.png",
+        "preview": "previews/zbroja_niebios.png",
+        "website": "website/zbroja_niebios.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "ZBROJA_NIEBIOS",
+      "shopPicture": 158
+    },
+    {
+      "id": "glowa.helm_sakury",
+      "name": "Hełm Sakury",
+      "category": "head",
+      "subcategory": "helmets",
+      "collection": "sakura",
+      "rarity": "rare",
+      "price": 250,
+      "currency": "mcoin",
+      "description": "Hełm w 3D. Tylko wygląd, bez pancerza.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_helm_sakury"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_helm_sakury.png",
+        "preview": "previews/glowa_helm_sakury.png",
+        "website": "website/glowa_helm_sakury.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_HELM_SAKURY",
+      "shopPicture": 159
+    },
+    {
+      "id": "zbroja.sakury",
+      "name": "Zbroja Sakury",
+      "category": "back",
+      "subcategory": "armor",
+      "collection": "sakura",
+      "rarity": "epic",
+      "price": 400,
+      "currency": "mcoin",
+      "description": "Napierśnik, naramienniki i pas w 3D. Tylko wygląd, bez pancerza.",
+      "equipmentSlot": "body",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/zbroja_sakury",
+        "equipment": "mchosting:kosmetyki/zbroja_sakury"
+      },
+      "assets": {
+        "icon": "gui/products/zbroja_sakury.png",
+        "preview": "previews/zbroja_sakury.png",
+        "website": "website/zbroja_sakury.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "ZBROJA_SAKURY",
+      "shopPicture": 160
+    },
+    {
+      "id": "glowa.helm_burzy",
+      "name": "Hełm Burzy",
+      "category": "head",
+      "subcategory": "helmets",
+      "collection": "classic",
+      "rarity": "rare",
+      "price": 250,
+      "currency": "mcoin",
+      "description": "Hełm w 3D. Tylko wygląd, bez pancerza.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_helm_burzy"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_helm_burzy.png",
+        "preview": "previews/glowa_helm_burzy.png",
+        "website": "website/glowa_helm_burzy.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_HELM_BURZY",
+      "shopPicture": 161
+    },
+    {
+      "id": "zbroja.burzy",
+      "name": "Zbroja Burzy",
+      "category": "back",
+      "subcategory": "armor",
+      "collection": "classic",
+      "rarity": "epic",
+      "price": 400,
+      "currency": "mcoin",
+      "description": "Napierśnik, naramienniki i pas w 3D. Tylko wygląd, bez pancerza.",
+      "equipmentSlot": "body",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/zbroja_burzy",
+        "equipment": "mchosting:kosmetyki/zbroja_burzy"
+      },
+      "assets": {
+        "icon": "gui/products/zbroja_burzy.png",
+        "preview": "previews/zbroja_burzy.png",
+        "website": "website/zbroja_burzy.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "ZBROJA_BURZY",
+      "shopPicture": 162
+    },
+    {
+      "id": "glowa.helm_galaktyki",
+      "name": "Hełm Galaktyki",
+      "category": "head",
+      "subcategory": "helmets",
+      "collection": "galaxy",
+      "rarity": "rare",
+      "price": 250,
+      "currency": "mcoin",
+      "description": "Hełm w 3D. Tylko wygląd, bez pancerza.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_helm_galaktyki"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_helm_galaktyki.png",
+        "preview": "previews/glowa_helm_galaktyki.png",
+        "website": "website/glowa_helm_galaktyki.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_HELM_GALAKTYKI",
+      "shopPicture": 163
+    },
+    {
+      "id": "zbroja.galaktyki",
+      "name": "Zbroja Galaktyki",
+      "category": "back",
+      "subcategory": "armor",
+      "collection": "galaxy",
+      "rarity": "epic",
+      "price": 400,
+      "currency": "mcoin",
+      "description": "Napierśnik, naramienniki i pas w 3D. Tylko wygląd, bez pancerza.",
+      "equipmentSlot": "body",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/zbroja_galaktyki",
+        "equipment": "mchosting:kosmetyki/zbroja_galaktyki"
+      },
+      "assets": {
+        "icon": "gui/products/zbroja_galaktyki.png",
+        "preview": "previews/zbroja_galaktyki.png",
+        "website": "website/zbroja_galaktyki.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "ZBROJA_GALAKTYKI",
+      "shopPicture": 164
+    },
+    {
+      "id": "glowa.helm_teczy",
+      "name": "Hełm Tęczy",
+      "category": "head",
+      "subcategory": "helmets",
+      "collection": "classic",
+      "rarity": "rare",
+      "price": 250,
+      "currency": "mcoin",
+      "description": "Hełm w 3D. Tylko wygląd, bez pancerza.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_helm_teczy"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_helm_teczy.png",
+        "preview": "previews/glowa_helm_teczy.png",
+        "website": "website/glowa_helm_teczy.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_HELM_TECZY",
+      "shopPicture": 165
+    },
+    {
+      "id": "zbroja.teczy",
+      "name": "Zbroja Tęczy",
+      "category": "back",
+      "subcategory": "armor",
+      "collection": "classic",
+      "rarity": "epic",
+      "price": 400,
+      "currency": "mcoin",
+      "description": "Napierśnik, naramienniki i pas w 3D. Tylko wygląd, bez pancerza.",
+      "equipmentSlot": "body",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/zbroja_teczy",
+        "equipment": "mchosting:kosmetyki/zbroja_teczy"
+      },
+      "assets": {
+        "icon": "gui/products/zbroja_teczy.png",
+        "preview": "previews/zbroja_teczy.png",
+        "website": "website/zbroja_teczy.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "ZBROJA_TECZY",
+      "shopPicture": 166
+    },
+    {
+      "id": "glowa.helm_drzewa_zycia",
+      "name": "Hełm Drzewa Życia",
+      "category": "head",
+      "subcategory": "helmets",
+      "collection": "classic",
+      "rarity": "rare",
+      "price": 250,
+      "currency": "mcoin",
+      "description": "Hełm w 3D. Tylko wygląd, bez pancerza.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_helm_drzewa_zycia"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_helm_drzewa_zycia.png",
+        "preview": "previews/glowa_helm_drzewa_zycia.png",
+        "website": "website/glowa_helm_drzewa_zycia.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_HELM_DRZEWA_ZYCIA",
+      "shopPicture": 167
+    },
+    {
+      "id": "zbroja.drzewa_zycia",
+      "name": "Zbroja Drzewa Życia",
+      "category": "back",
+      "subcategory": "armor",
+      "collection": "classic",
+      "rarity": "epic",
+      "price": 400,
+      "currency": "mcoin",
+      "description": "Napierśnik, naramienniki i pas w 3D. Tylko wygląd, bez pancerza.",
+      "equipmentSlot": "body",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/zbroja_drzewa_zycia",
+        "equipment": "mchosting:kosmetyki/zbroja_drzewa_zycia"
+      },
+      "assets": {
+        "icon": "gui/products/zbroja_drzewa_zycia.png",
+        "preview": "previews/zbroja_drzewa_zycia.png",
+        "website": "website/zbroja_drzewa_zycia.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "ZBROJA_DRZEWA_ZYCIA",
+      "shopPicture": 168
     }
   ]
 }

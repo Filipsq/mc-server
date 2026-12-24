@@ -12,12 +12,15 @@ What the game can do with a model decides how a thing is worn:
     cd resourcepack && python3 -c "import generator, gear3d_pack; gear3d_pack.build(generator)"
 """
 
+import functools
 import math
 import os
+import sys
 
 import numpy as np
 from PIL import Image
 
+import cores
 import gear3d
 import gear3d_kit as tools
 import render3d
@@ -358,6 +361,10 @@ def build_one(kit, name):
     return lines
 
 
+def _build_one(kit, name):
+    return build_one(sys.modules[kit], name)
+
+
 def pair_model(piece, refs, apart):
     """Both gloves or boots beside each other: how the pair lies in the shop."""
     low, high = piece.extent()
@@ -403,11 +410,10 @@ def build(kit, names=None):
             for text in f.read().splitlines():
                 if text and not text.startswith("#"):
                     old.setdefault(text.split()[0], []).append(text)
+    todo = [name for name in gear3d.PIECES if names is None or name in names]
+    made = dict(zip(todo, cores.each(functools.partial(_build_one, kit.__name__), todo)))
     for name in gear3d.PIECES:
-        if names is None or name in names:
-            lines += build_one(kit, name)
-        else:
-            lines += old.get(name, [])
+        lines += made[name] if name in made else old.get(name, [])
     os.makedirs(os.path.dirname(PARTS), exist_ok=True)
     with open(PARTS, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")

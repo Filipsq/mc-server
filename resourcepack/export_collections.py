@@ -44,6 +44,7 @@ def main():
         shutil.rmtree(OUT)
     known = {name: (slot, label, price) for name, slot, label, price in products.cosmetics()}
     catalog = []
+    pictures = products.pictures([name for _, _, parts in collections() for name in parts])
     for folder, (key, title, parts) in zip(FOLDERS, collections()):
         base = os.path.join(OUT, folder)
         entry = {"id": folder, "pluginKey": key, "name": title, "price": PRICE, "currency": "mcoin", "products": []}
@@ -69,7 +70,7 @@ def main():
             with open(os.path.join(base, "animations", low + ".json"), "w", encoding="utf-8") as f:
                 json.dump(animation, f, indent=2)
             os.makedirs(os.path.join(base, "previews"), exist_ok=True)
-            picture = products.picture(name, 512)
+            picture = pictures[name]
             picture.save(os.path.join(base, "previews", low + ".png"))
             picture.save(os.path.join(base, "previews", low + ".webp"), quality=90)
             entry["products"].append({

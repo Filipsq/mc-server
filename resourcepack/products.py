@@ -4,6 +4,7 @@ game draws itself get a small drawing of ours.
 
     python3 resourcepack/products.py board.png     # all pictures on one board
 """
+import functools
 import math
 import os
 import re
@@ -11,6 +12,7 @@ import sys
 
 from PIL import Image, ImageFilter
 
+import cores
 import creatures
 import gear3d
 import gear3d_pack
@@ -129,6 +131,7 @@ def burst(colors):
     return sc.render(40)
 
 
+@functools.lru_cache(maxsize=8)
 def raw(name):
     """The cosmetic's picture and its glowing parts, any size."""
     low = name.lower()
@@ -156,6 +159,11 @@ def raw(name):
     if name == "LATAJACY_AKWARIUM":
         return render3d.item(low, parts=(("latajacy_akwarium_rybka", (0, 0, 0)),))
     return render3d.item(low)
+
+
+def pictures(names):
+    """The pictures of many cosmetics by their names, 512 pixels wide."""
+    return dict(zip(names, cores.each(picture, names)))
 
 
 def picture(name, size=512, margin=0.06):

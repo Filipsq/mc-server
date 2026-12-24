@@ -5,6 +5,11 @@ at the drawings on a player:
     python3 resourcepack/gear3d.py board.png [piece ...]
 """
 
+import functools
+import glob
+import hashlib
+import os
+import pickle
 import sys
 
 import numpy as np
@@ -15,6 +20,8 @@ import gear3d_galaxy
 import gear3d_glacier
 import gear3d_heaven
 import gear3d_hats
+import gear3d_hoods
+import gear3d_perched
 import gear3d_phoenix
 import gear3d_rainbow
 import gear3d_sakura
@@ -23,7 +30,7 @@ import gear3d_tree
 from gear3d_kit import Baked, Box, turned
 
 FILES = (gear3d_phoenix, gear3d_glacier, gear3d_aurora, gear3d_bat, gear3d_heaven, gear3d_sakura, gear3d_storm, gear3d_galaxy,
-         gear3d_rainbow, gear3d_tree, gear3d_hats)
+         gear3d_rainbow, gear3d_tree, gear3d_hats, gear3d_hoods, gear3d_perched)
 
 
 def _all(what):
@@ -45,11 +52,39 @@ BARE = {
 }
 
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+BAKED = os.path.join(HERE, "build", "gear3d")
+
+
+@functools.lru_cache(maxsize=None)
+def _sources():
+    """A name for the state of all the drawings: it changes with any of them."""
+    out = hashlib.md5()
+    for path in sorted(glob.glob(os.path.join(HERE, "gear3d*.py")) + glob.glob(os.path.join(HERE, "wings3d*.py"))):
+        if not path.endswith(("gear3d_pack.py", "gear3d_view.py")):
+            with open(path, "rb") as f:
+                out.update(f.read())
+    return out.hexdigest()[:12]
+
+
+@functools.lru_cache(maxsize=None)
 def baked(name):
-    name, _, part = name.partition(":")
-    draw, place = PIECES[name]
+    """A finished drawing. It takes seconds, so it is kept in build/gear3d until one of the drawings changes."""
+    path = os.path.join(BAKED, f"{name.replace(':', '-')}-{_sources()}.pickle")
+    if os.path.exists(path):
+        with open(path, "rb") as f:
+            return pickle.load(f)
+    product, _, part = name.partition(":")
+    draw, place = PIECES[product]
     under = [Box(None, at, size, np.eye(3)) for at, size in BARE[place]]
-    return Baked(MOVING[name][part]() if part else draw(), under)
+    out = Baked(MOVING[product][part]() if part else draw(), under)
+    os.makedirs(BAKED, exist_ok=True)
+    for old in glob.glob(os.path.join(BAKED, f"{name.replace(':', '-')}-*.pickle")):
+        os.remove(old)
+    with open(path + f".{os.getpid()}", "wb") as f:
+        pickle.dump(out, f)
+    os.replace(path + f".{os.getpid()}", path)
+    return out
 
 
 def main(path, names):

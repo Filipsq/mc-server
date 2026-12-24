@@ -175,7 +175,25 @@ enum Cosmetic {
     BUTY_TECZOWE(Slot.BUTY, "Tęczowe buty", "<light_purple>", 150),
 
     GLOWA_HELM_FENIKSA(Slot.GLOWA, "Hełm Feniksa", "<gold>", 250),
-    ZBROJA_FENIKSA(Slot.ZBROJA, "Zbroja Feniksa", "<gold>", 400);
+    ZBROJA_FENIKSA(Slot.ZBROJA, "Zbroja Feniksa", "<gold>", 400),
+    GLOWA_HELM_LODOWCA(Slot.GLOWA, "Hełm Lodowca", "<aqua>", 250),
+    ZBROJA_LODOWCA(Slot.ZBROJA, "Zbroja Lodowca", "<aqua>", 400),
+    GLOWA_HELM_ZORZY(Slot.GLOWA, "Hełm Zorzy", "<aqua>", 250),
+    ZBROJA_ZORZY(Slot.ZBROJA, "Zbroja Zorzy", "<aqua>", 400),
+    GLOWA_HELM_NIETOPERZA(Slot.GLOWA, "Hełm Nietoperza", "<dark_purple>", 250),
+    ZBROJA_NIETOPERZA(Slot.ZBROJA, "Zbroja Nietoperza", "<dark_purple>", 400),
+    GLOWA_HELM_NIEBIOS(Slot.GLOWA, "Hełm Niebios", "<white>", 250),
+    ZBROJA_NIEBIOS(Slot.ZBROJA, "Zbroja Niebios", "<white>", 400),
+    GLOWA_HELM_SAKURY(Slot.GLOWA, "Hełm Sakury", "<light_purple>", 250),
+    ZBROJA_SAKURY(Slot.ZBROJA, "Zbroja Sakury", "<light_purple>", 400),
+    GLOWA_HELM_BURZY(Slot.GLOWA, "Hełm Burzy", "<gold>", 250),
+    ZBROJA_BURZY(Slot.ZBROJA, "Zbroja Burzy", "<gold>", 400),
+    GLOWA_HELM_GALAKTYKI(Slot.GLOWA, "Hełm Galaktyki", "<light_purple>", 250),
+    ZBROJA_GALAKTYKI(Slot.ZBROJA, "Zbroja Galaktyki", "<light_purple>", 400),
+    GLOWA_HELM_TECZY(Slot.GLOWA, "Hełm Tęczy", "<light_purple>", 250),
+    ZBROJA_TECZY(Slot.ZBROJA, "Zbroja Tęczy", "<light_purple>", 400),
+    GLOWA_HELM_DRZEWA_ZYCIA(Slot.GLOWA, "Hełm Drzewa Życia", "<green>", 250),
+    ZBROJA_DRZEWA_ZYCIA(Slot.ZBROJA, "Zbroja Drzewa Życia", "<green>", 400);
 
     private final Slot slot;
     private final String displayName;

@@ -1,0 +1,12 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "mchosting:kosmetyki/zbroja_niebios"
+      },
+      {
+        "texture": "mchosting:kosmetyki/rekawice_lodowe"
+      }
+    ]
+  }
+}

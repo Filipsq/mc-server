@@ -443,8 +443,16 @@ final class CosmeticLook {
                     BUTY_NATURY,
                     BUTY_NIEBIOS,
                     BUTY_TECZOWE -> Material.LEATHER_BOOTS;
-            case GLOWA_HELM_FENIKSA -> Material.GOLDEN_HELMET;
-            case ZBROJA_FENIKSA -> Material.GOLDEN_CHESTPLATE;
+            case GLOWA_HELM_FENIKSA, GLOWA_HELM_BURZY -> Material.GOLDEN_HELMET;
+            case ZBROJA_FENIKSA, ZBROJA_BURZY -> Material.GOLDEN_CHESTPLATE;
+            case GLOWA_HELM_LODOWCA, GLOWA_HELM_ZORZY, GLOWA_HELM_TECZY -> Material.DIAMOND_HELMET;
+            case ZBROJA_LODOWCA, ZBROJA_ZORZY, ZBROJA_TECZY -> Material.DIAMOND_CHESTPLATE;
+            case GLOWA_HELM_NIETOPERZA, GLOWA_HELM_GALAKTYKI -> Material.NETHERITE_HELMET;
+            case ZBROJA_NIETOPERZA, ZBROJA_GALAKTYKI -> Material.NETHERITE_CHESTPLATE;
+            case GLOWA_HELM_NIEBIOS, GLOWA_HELM_SAKURY -> Material.IRON_HELMET;
+            case ZBROJA_NIEBIOS, ZBROJA_SAKURY -> Material.IRON_CHESTPLATE;
+            case GLOWA_HELM_DRZEWA_ZYCIA -> Material.CHAINMAIL_HELMET;
+            case ZBROJA_DRZEWA_ZYCIA -> Material.CHAINMAIL_CHESTPLATE;
         };
     }
 
@@ -652,15 +660,6 @@ final class CosmeticLook {
             }
             default -> {}
         }
-    }
-
-    /**
-     * The 3D ornament that a pair of boots carries at each ankle (a model of the pack), or null.
-     * A trial with one pair: the game draws boots as a flat armour layer, so what stands out of the
-     * leg has to be a display of its own (see Wearers.updateAnkles).
-     */
-    static String ankleModel(Cosmetic boots) {
-        return boots == Cosmetic.BUTY_NIEBIOS ? "kosmetyki/buty_niebios_skrzydelko" : null;
     }
 
     /** Floating ornaments that hover over the head; the others circle around it. */

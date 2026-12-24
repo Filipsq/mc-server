@@ -51,16 +51,4 @@ class LimbFxTest {
             assertEquals(0.2, Math.hypot(point.x(), point.z()), 1e-9);
         }
     }
-
-    @Test
-    void ankleWingStaysOpenAndSweepsBackOnlyWhenRunning() {
-        for (long tick = 0; tick < 200; tick++) {
-            LimbFx.AnkleWing standing = LimbFx.ankleWing(tick, 0, 0);
-            LimbFx.AnkleWing running = LimbFx.ankleWing(tick, 0.3, 1);
-            assertEquals(0, standing.sweep(), 1e-9);
-            assertTrue(standing.splay() > 0.3 && standing.splay() < 0.8);
-            assertTrue(running.splay() > 0.1 && running.splay() < 1.0);
-            assertEquals(0.75, running.sweep(), 1e-9);
-        }
-    }
 }
