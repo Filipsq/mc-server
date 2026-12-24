@@ -14,6 +14,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -422,6 +423,8 @@ final class HuntGame {
     private final TeamFollowers helpers;
     /** Players whose camera follows their last shot. */
     private final Map<UUID, Follow> following = new HashMap<>();
+    /** Players who look at a show that is not part of the hunt, like a crate that opens, and what ends it. */
+    private final Map<UUID, Runnable> watching = new HashMap<>();
     /** Per player: how many catches of each species and rarity they made this visit. */
     private final Map<UUID, Map<String, Integer>> repeatCounts = new HashMap<>();
     /** The z of the red wall each player sees, at the end of their unlocked zones. */
@@ -972,7 +975,7 @@ final class HuntGame {
     /** True while a window would get in the way: a menu is open, or the player watches a roll or the loading screen. */
     boolean busy(Player player) {
         UUID id = player.getUniqueId();
-        return following.containsKey(id)
+        return cameraAway(id)
                 || loading.containsKey(id)
                 || player.getOpenInventory().getType() != InventoryType.CRAFTING;
     }
@@ -985,6 +988,7 @@ final class HuntGame {
         }
         if (sameCopy(player, friend)) {
             stopTraining(player, false);
+            endShow(player);
             stopFollowing(player);
             stopAiming(player, false);
             return player.teleport(beside(friend, target));
@@ -1019,7 +1023,7 @@ final class HuntGame {
     /** Next to a friend on the plaza; at the spawn if they stand where others cannot. */
     private Location beside(Player friend, Arena arena) {
         UUID id = friend.getUniqueId();
-        boolean apart = aiming.contains(id) || training.containsKey(id) || following.containsKey(id);
+        boolean apart = aiming.contains(id) || training.containsKey(id) || cameraAway(id);
         return apart || outOfBounds(friend) ? gameWorld.spawn(arena.index) : friend.getLocation();
     }
 
@@ -1089,6 +1093,7 @@ final class HuntGame {
             return;
         }
         waiting.remove(playerId);
+        endShow(player);
         Arena arena = picked.get();
         arena.idleSeconds = 0;
         Arena before = arenaOf.put(playerId, arena);
@@ -1203,6 +1208,7 @@ final class HuntGame {
         UUID playerId = player.getUniqueId();
         uncover(playerId);
         stopTraining(player, false);
+        endShow(player);
         stopFollowing(player);
         stopAiming(player, false);
         shows.letGo(player);
@@ -1631,7 +1637,7 @@ final class HuntGame {
         OptionalInt own = arena.pens.plotOf(playerId);
         // Layout works in the coordinates of map 0.
         double localX = to.getX() - arena.offset();
-        if (following.containsKey(playerId)) {
+        if (cameraAway(playerId)) {
             // Once the shot is gone the spectator camera could fly through walls: it waits in place.
             if (player.getSpectatorTarget() == null) {
                 Location stay = from.clone();
@@ -1758,7 +1764,7 @@ final class HuntGame {
         for (UUID playerId : List.copyOf(training.keySet())) {
             Player player = plugin.getServer().getPlayer(playerId);
             Optional<Hunter> found = store.get(playerId);
-            if (player == null || found.isEmpty() || following.containsKey(playerId)) {
+            if (player == null || found.isEmpty() || cameraAway(playerId)) {
                 continue;
             }
             try {
@@ -1793,7 +1799,7 @@ final class HuntGame {
     void travel(Player player, Zone zone, boolean fast) {
         Optional<Arena> arena = arena(player);
         Optional<Hunter> found = hunter(player);
-        if (arena.isEmpty() || found.isEmpty() || following.containsKey(player.getUniqueId())) {
+        if (arena.isEmpty() || found.isEmpty() || cameraAway(player.getUniqueId())) {
             return;
         }
         Hunter hunter = found.get();
@@ -1834,7 +1840,7 @@ final class HuntGame {
     void teleport(Player player, Teleports.Spot spot) {
         Optional<Arena> arena = arena(player);
         Optional<Hunter> found = hunter(player);
-        if (arena.isEmpty() || found.isEmpty() || following.containsKey(player.getUniqueId())) {
+        if (arena.isEmpty() || found.isEmpty() || cameraAway(player.getUniqueId())) {
             return;
         }
         if (found.get().level(RebirthPerk.KOMPAS) == 0) {
@@ -1953,7 +1959,7 @@ final class HuntGame {
     private void driveCameras() {
         for (UUID playerId : aiming) {
             Player player = plugin.getServer().getPlayer(playerId);
-            if (player == null || following.containsKey(playerId)) {
+            if (player == null || cameraAway(playerId)) {
                 continue;
             }
             Input input = player.getCurrentInput();
@@ -1972,7 +1978,7 @@ final class HuntGame {
 
     private void startFollowing(Player player, Projectile projectile, ShotAttack attack) {
         UUID playerId = player.getUniqueId();
-        if (following.containsKey(playerId)) {
+        if (cameraAway(playerId)) {
             return;
         }
         Follow follow = new Follow(camera(player.getEyeLocation()), projectile, player.getLocation(), ticks);
@@ -2211,6 +2217,72 @@ final class HuntGame {
                 stopFollowing(player);
             }
         }
+    }
+
+    // ---- shows that are not part of the hunt ----
+
+    /** True while the player looks through a camera, whatever it shows. */
+    private boolean cameraAway(UUID playerId) {
+        return following.containsKey(playerId) || watching.containsKey(playerId);
+    }
+
+    /** True while the player watches a show that is not part of the hunt. */
+    boolean watching(Player player) {
+        return watching.containsKey(player.getUniqueId());
+    }
+
+    /**
+     * Leaves the player's camera to a show; until {@link #stopWatching} the game does not touch it. False if they are
+     * not playing or their camera is busy.
+     *
+     * @param stop ends the show; it runs when the player leaves this place or the server
+     */
+    boolean startWatching(Player player, Runnable stop) {
+        UUID playerId = player.getUniqueId();
+        if (!playing(player) || cameraAway(playerId) || loading.containsKey(playerId)) {
+            return false;
+        }
+        stopTraining(player, false);
+        shows.letGo(player);
+        watching.put(playerId, stop);
+        return true;
+    }
+
+    /** The show is over: the player is back in the hunt, at {@code back} if they are still in its world. */
+    void stopWatching(Player player, Location back) {
+        if (watching.remove(player.getUniqueId()) == null) {
+            return;
+        }
+        if (player.getGameMode() == GameMode.SPECTATOR) {
+            player.setSpectatorTarget(null);
+        }
+        player.setGameMode(GameMode.ADVENTURE);
+        if (player.getWorld().equals(back.getWorld())) {
+            player.teleport(back);
+        }
+        if (aiming.contains(player.getUniqueId())) {
+            flyAsCamera(player);
+        }
+    }
+
+    private void endShow(Player player) {
+        Runnable stop = watching.get(player.getUniqueId());
+        if (stop != null) {
+            stop.run();
+        }
+    }
+
+    /** The crates of the player's copy of the map. */
+    Optional<CrateStands> crateStands(Player player) {
+        return arena(player).map(arena -> arena.crateStands);
+    }
+
+    /** The hunters who are playing now. */
+    List<Player> hunters() {
+        return players.stream()
+                .map(plugin.getServer()::getPlayer)
+                .filter(Objects::nonNull)
+                .toList();
     }
 
     // ---- the red wall ----
@@ -2536,7 +2608,7 @@ final class HuntGame {
             plainShot(player, weapon);
         }
         UUID playerId = player.getUniqueId();
-        if (aiming.contains(playerId) || following.containsKey(playerId) || training.containsKey(playerId)) {
+        if (aiming.contains(playerId) || cameraAway(playerId) || training.containsKey(playerId)) {
             // A camera has no body to push, and the training spot holds the player still.
             return;
         }
@@ -3022,7 +3094,7 @@ final class HuntGame {
             // Helpers stay on the square: they go away while the player aims into the tunnel (or
             // stands on the shooting stand before it) and come back when they walk off.
             boolean hidden = aiming.contains(playerId)
-                    || following.containsKey(playerId)
+                    || cameraAway(playerId)
                     || player.getLocation().getZ() > Layout.STAND_MIN_Z;
             if (hidden) {
                 helpers.remove(playerId);
@@ -4014,7 +4086,7 @@ final class HuntGame {
                 // Again and again: a chunk sent anew forgets fake blocks.
                 arena(player).ifPresent(arena -> showWall(player, hunter, arena));
             }
-            if (!following.containsKey(playerId) && outOfBounds(player)) {
+            if (!cameraAway(playerId) && outOfBounds(player)) {
                 player.teleport(
                         gameWorld.spawn(arena(player).map(arena -> arena.index).orElse(0)));
                 player.sendMessage(Text.text("<gray>Strzelaj z podestu, na pola nie da się zejść."));
@@ -4022,7 +4094,7 @@ final class HuntGame {
             sidebar.update(player, hunter);
             boolean event =
                     arena(player).map(arena -> tellEvent(player, arena, phase)).orElse(false);
-            if (!event && aiming.contains(playerId) && !following.containsKey(playerId)) {
+            if (!event && aiming.contains(playerId) && !cameraAway(playerId)) {
                 Zone farthest = hunter.farthestZone();
                 if (farthest.next().isPresent() && player.getLocation().getZ() >= Layout.zoneEndZ(farthest) - 18) {
                     Zone next = farthest.next().orElseThrow();
@@ -4081,8 +4153,12 @@ final class HuntGame {
 
     void shutdown() {
         for (UUID playerId : players) {
-            store.save(playerId);
             Player player = plugin.getServer().getPlayer(playerId);
+            if (player != null) {
+                // First: a crate that is opening gives its rewards now.
+                endShow(player);
+            }
+            store.save(playerId);
             if (player != null) {
                 stopTraining(player, false);
                 stopFollowing(player);
@@ -4094,6 +4170,7 @@ final class HuntGame {
         helpers.clear();
         aiming.clear();
         following.clear();
+        watching.clear();
         walls.clear();
         training.clear();
         shots.values().forEach(shot -> shot.projectile().remove());

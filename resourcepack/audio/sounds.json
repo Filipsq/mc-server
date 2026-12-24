@@ -10922,5 +10922,176 @@
         "volume": 1.0
       }
     ]
+  },
+  "lowy.skrzynia.tablica": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/skrzynia_tablica",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "lowy.skrzynia.klucz_leci": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/skrzynia_klucz_leci",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "lowy.skrzynia.klucz_wchodzi": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/skrzynia_klucz_wchodzi",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "lowy.skrzynia.klucz_obrot": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/skrzynia_klucz_obrot",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "lowy.skrzynia.drzenie": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/skrzynia_drzenie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "lowy.skrzynia.wybuch": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/skrzynia_wybuch",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "lowy.skrzynia.tik": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/skrzynia_tik",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "lowy.skrzynia.stop": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/skrzynia_stop",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "lowy.skrzynia.napiecie": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/skrzynia_napiecie",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "lowy.skrzynia.karta": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/skrzynia_karta",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "lowy.skrzynia.nagroda_zwykla": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/skrzynia_nagroda_zwykla",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "lowy.skrzynia.odkryj_zwykla": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/skrzynia_odkryj_zwykla",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "lowy.skrzynia.nagroda_rzadka": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/skrzynia_nagroda_rzadka",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "lowy.skrzynia.odkryj_rzadka": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/skrzynia_odkryj_rzadka",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "lowy.skrzynia.nagroda_epicka": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/skrzynia_nagroda_epicka",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "lowy.skrzynia.odkryj_epicka": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/skrzynia_odkryj_epicka",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "lowy.skrzynia.nagroda_legendarna": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/skrzynia_nagroda_legendarna",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "lowy.skrzynia.odkryj_legendarna": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/skrzynia_odkryj_legendarna",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "lowy.skrzynia.koniec": {
+    "sounds": [
+      {
+        "name": "mchosting:lowy/skrzynia_koniec",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
   }
 }

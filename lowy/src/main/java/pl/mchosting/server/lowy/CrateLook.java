@@ -44,6 +44,16 @@ final class CrateLook {
         };
     }
 
+    static Material cardIcon(CrateCard.Kind kind) {
+        return switch (kind) {
+            case MONETY -> Material.SUNFLOWER;
+            case ZASIEG -> Material.SPECTRAL_ARROW;
+            case SZCZESCIE -> Material.RABBIT_FOOT;
+            case WSZYSTKO -> Material.NETHER_STAR;
+            case WOREK -> Material.BUNDLE;
+        };
+    }
+
     /** "12,5%", "0,05%" or "poniżej 0,01%". */
     static String percent(double chance) {
         double percent = chance * 100;

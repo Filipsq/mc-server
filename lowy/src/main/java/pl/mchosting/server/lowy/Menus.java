@@ -78,9 +78,9 @@ final class Menus {
         return BookGlyphs.door(player.getServer(), icon(Material.OAK_DOOR, name, List.of()));
     }
 
-    /** A click on a floating crate on the square: right opens it there, left shows its rewards. */
-    void crateStand(Player player, CrateStands.Stand stand, boolean preview) {
-        game.hunter(player).ifPresent(hunter -> shop.standClick(player, hunter, stand, preview));
+    /** A click on a floating crate on the square. */
+    void crateStand(Player player, CrateStands.Stand stand) {
+        game.hunter(player).ifPresent(hunter -> shop.standClick(player, hunter, stand));
     }
 
     /** The emerald: the network's mcoin shop if the cosmetics plugin runs, else the crates. */
@@ -88,7 +88,7 @@ final class Menus {
         if (player.getServer().getPluginManager().isPluginEnabled("MchostingKosmetyki")) {
             player.performCommand("kosmetyki");
         } else {
-            shop.crates(player, hunter);
+            shop.crates(player, hunter, Optional.empty());
         }
     }
 
@@ -191,12 +191,12 @@ final class Menus {
                         Material.ENDER_CHEST,
                         "<light_purple>Skrzynki i dodatki",
                         List.of(
-                                "<gray>Koło losujące: mnożniki i pieniądze.",
+                                "<gray>Mnożniki i worki monet.",
                                 "<gray>Klucze: <white>" + keys,
                                 "<gray>Klucze kupisz za mcoiny.",
                                 "",
                                 "<yellow>Kliknij, aby otworzyć"))),
-                (clicked, click) -> shop.crates(clicked, hunter));
+                (clicked, click) -> shop.crates(clicked, hunter, Optional.of(back -> main(back, hunter))));
         menu.set(49, close(), (clicked, click) -> clicked.closeInventory());
         menu.open(player);
     }

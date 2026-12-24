@@ -1525,6 +1525,11 @@ def main():
     import skrzynie
 
     skrzynie.build(sys.modules[__name__])
+    # After the chests: the window of the crates shows them and their keys.
+    import lowy_skrzynki_art
+    import lowy_skrzynki_gui
+    lowy_skrzynki_art.build()
+    lowy_skrzynki_gui.build()
     import gem_pets
     gem_pets.build()
     import tab_art
