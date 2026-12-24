@@ -329,6 +329,27 @@ Czterej strażnicy na rogach Koloseum mają szkielety jak bossowie: `resourcepac
 - Poza gestem ruch idzie co 8 tików, w geście co 4. Razem 96 części zamiast 27.
 - Generowanie tylko ich: `python3 -c "import legendy_guardians as g; g.build()"` w `resourcepack/`.
 
+## Mini bossowie ze szkieletem (24.12)
+
+W każdej krainie są trzej mini bossowie, razem 30 postaci. Wcześniej każdy był z czterech sztywnych części.
+
+| Mini boss | Sylwetka i broń | Dwa ciosy (na zmianę) |
+| --- | --- | --- |
+| Strażnik bramy | krępy, tarcza to brama jego krainy, młot w prawej ręce, klucze przy pasie | młotem w ziemię, całą bramą w ziemię |
+| Egzekutor | wysoki, kaptur, fartuch, czaszka na barku, wielka broń w obu rękach | cięcie znad prawego i znad lewego barku |
+| Czempion | zbroja, korona, peleryna, dwa ostrza | ostrza na krzyż, skok i oba ostrza w ziemię |
+
+- Który z nich czeka w lochu, wynika z numeru lochu (`level % 3`), tak jak wcześniej. Życie, obrażenia, znaki na ziemi
+  i czas na unik są bez zmian. `/legendyadmin miniboss` przywołuje mini bossa tego lochu, na którym stoisz.
+- Modele: `resourcepack/legendy_minis.py`. Postać składa się z rodzaju (`KINDS`, zbroja), ludu krainy (`PEOPLE`, głowa,
+  ogon albo skrzydła) i broni. Generowanie tylko ich: `python3 legendy_minis.py` w `resourcepack/`.
+- Ruch: `MiniMotion` (chód, wejście, zmęczenie, upadek) i po jednej klasie na rodzaj: `GateMotion`, `HeadsmanMotion`,
+  `ChampionMotion`.
+- Broń i tarcza (`main`, `off`) są kośćmi klatki piersiowej, a dłonie idą za nimi: `Stance.Grip` mówi, którą kość i w
+  którym miejscu rękojeści trzyma ręka, a `Rig` zamyka na niej pięść. Gdy broń jest za daleko, `Rig` przysuwa ją do ręki,
+  a druga dłoń przesuwa się po drzewcu. Pilnuje tego `MiniMotionTest`.
+- Wszyscy bossowie mają teraz szkielet, więc zniknęły sztywne części w `BossModel` i widmowa broń w `AttackShow`.
+
 ## Areny, wyjścia przeciwników i eksploracja (22.12)
 
 Każda sala lochu jest teraz kawałkiem krainy pod gołym niebem: ubita ziemia do walki, dookoła skarpa z roślinnością,

@@ -1144,7 +1144,7 @@ final class Expedition {
     /** Calls the boss or a mini-boss of this dungeon into the test arena. */
     void summonBoss(boolean mini) {
         restArena();
-        battle.wave = mini ? 3 : Battle.FINAL;
+        battle.wave = mini ? 3 + 3 * (battle.level % 3) : Battle.FINAL;
         battle.enemy = battle.maxEnemy();
         enemy();
     }
@@ -1358,7 +1358,7 @@ final class Expedition {
         });
         target.customName(text("<gold>" + battle.name()));
         if (boss || battle.mini()) {
-            bossModel = new BossModel(target.getLocation(), battle.zone, frame, battle.mini() ? battle.wave / 3 : 0);
+            bossModel = new BossModel(target.getLocation(), battle.zone, battle.mini() ? battle.wave / 3 : 0);
             // The ground gives way under the lord of the region.
             if (breach != null) breach.clear();
             breach = new Breach(world, battle.zone);
@@ -1439,7 +1439,7 @@ final class Expedition {
         }
         int elapsed = frame - transformStart;
         if (elapsed < 8) {
-            bossModel.transform(frame, elapsed, aim);
+            bossModel.transform(elapsed, aim);
             if (elapsed == 4) {
                 world.spawnParticle(Particle.EXPLOSION, target.getLocation().add(0, 2, 0), 6, 1, 1, 1, .03);
                 for (int i = 0; i < 12; i++) {
@@ -2221,7 +2221,7 @@ final class Expedition {
             Location pos = focus.player.getLocation();
             pursue(origin, pos);
             if (frame < nextWarning) {
-                bossModel.pose(frame, aim, 0, 0);
+                bossModel.pose(aim, 0, 0);
                 return;
             }
             int move = rage ? Hazard.secondMove(sequence++) : Hazard.attack(battle.wave, sequence++);
@@ -2254,7 +2254,7 @@ final class Expedition {
             bossModel.announce(impactFrame - frame);
             world.playSound(origin, Sound.BLOCK_NOTE_BLOCK_BASS, 1, .65f + .2f * (move % 3));
             struck = DangerShape.of(warning, impactFrame - frame);
-            show.begin(warning, struck, origin, caster, frame, impactFrame, bossModel.armed());
+            show.begin(warning, struck, origin, caster, frame, impactFrame);
             if (shadow) summonShades(origin, rage);
         }
         if (warning != null) {
@@ -2306,7 +2306,6 @@ final class Expedition {
                     for (Member m : party) m.player.playSound(m.player, Sound.BLOCK_BELL_RESONATE, .8f, 1.6f);
                 }
                 bossModel.clearEchoes();
-                bossModel.strike();
                 bossModel.recover(tempo.recover());
                 world.playSound(
                         origin,
@@ -2328,7 +2327,7 @@ final class Expedition {
                 nextWarning = tempo.next(frame);
             }
         }
-        if (bossModel != null) bossModel.pose(frame, aim, warning == null ? 0 : tempo.windup(warnedAt, frame), 0);
+        if (bossModel != null) bossModel.pose(aim, warning == null ? 0 : tempo.windup(warnedAt, frame), 0);
     }
 
     private final Retreat retreat = new Retreat();
@@ -2559,7 +2558,7 @@ final class Expedition {
             return;
         }
         if (victoryFrames > 0) {
-            bossModel.pose(frame, aim, 0, 1 - victoryFrames / 7f);
+            bossModel.pose(aim, 0, 1 - victoryFrames / 7f);
             if (--victoryFrames == 0) {
                 if (battle.mode.continues(floor)) floorWon();
                 else finish("<gold>Zwycięstwo!");
