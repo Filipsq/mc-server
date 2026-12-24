@@ -12,7 +12,7 @@ import pl.mchosting.server.api.Outfit;
 final class SuitsTest {
     /** A place on the player, x to the right hand and z to the back, as a display on top of them has it. */
     private static Vector3f seen(Vector3f skin) {
-        return new Vector3f(-skin.x, skin.y, -skin.z).mul(Suits.PIXEL).sub(0, Wearers.HEIGHT, 0);
+        return new Vector3f(-skin.x, skin.y, -skin.z).mul(GearPose.PIXEL).sub(0, Wearers.HEIGHT, 0);
     }
 
     @Test
@@ -30,8 +30,9 @@ final class SuitsTest {
             Transformation drawn =
                     Suits.transformation(new Outfit.Pose(at.x, at.y, at.z, x, y, z, size, 0), false, false);
             // The game turns an item half a circle before anything else.
-            Vector3f inGame =
-                    new Vector3f(-point.x, point.y, -point.z).mul(Suits.PIXEL).mul(drawn.getScale());
+            Vector3f inGame = new Vector3f(-point.x, point.y, -point.z)
+                    .mul(GearPose.PIXEL)
+                    .mul(drawn.getScale());
             drawn.getLeftRotation().transform(inGame).add(drawn.getTranslation());
             assertEquals(0, inGame.distance(seen(onBody)), 1e-4);
         }

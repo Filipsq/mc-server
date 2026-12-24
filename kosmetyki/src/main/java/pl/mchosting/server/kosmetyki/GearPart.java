@@ -1,0 +1,115 @@
+package pl.mchosting.server.kosmetyki;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
+
+/**
+ * A 3D part of something a player wears, the way {@code resourcepack/gear3d_pack.py} writes them down in {@code
+ * czesci3d.txt}. Places are pixels of the player's skin: x to the right hand, y up, z to the back.
+ *
+ * @param model its item model, without the namespace of the pack
+ * @param hold what it hangs on
+ * @param middle where the middle of the model belongs: from the joint, or from the zero of the hold without one
+ * @param size of its display
+ * @param joint the place it turns around, from the zero of the hold
+ * @param own whether the wearer sees a copy of their own, without the sides that look at their eyes
+ */
+record GearPart(String model, Hold hold, Vector3fc middle, float size, Vector3fc joint, boolean own) {
+
+    /** What a part hangs on, and where its zero is. */
+    enum Hold {
+        /** The trunk; zero is on the ground between the feet. */
+        BODY,
+        /** An arm; zero is the shoulder joint. */
+        ARM_P,
+        ARM_L,
+        /** A leg; zero is on the ground under it. */
+        LEG_P,
+        LEG_L,
+        /** The shoulders behind the neck. */
+        CAPE,
+        /** The middle of a flying pet, and its wings. */
+        PET,
+        WING_P,
+        WING_L;
+
+        boolean arm() {
+            return this == ARM_P || this == ARM_L;
+        }
+
+        boolean leg() {
+            return this == LEG_P || this == LEG_L;
+        }
+
+        /** 1 at the player's right side, -1 at the left one. */
+        int side() {
+            return this == ARM_L || this == LEG_L || this == WING_L ? -1 : 1;
+        }
+    }
+
+    private static final Map<Cosmetic, List<GearPart>> ALL = load();
+
+    /** The 3D parts of a cosmetic, none for one that is worn another way. */
+    static List<GearPart> of(Cosmetic cosmetic) {
+        return cosmetic == null ? List.of() : ALL.getOrDefault(cosmetic, List.of());
+    }
+
+    /** The only part that hangs there. */
+    static GearPart of(Cosmetic cosmetic, Hold hold) {
+        return of(cosmetic).stream()
+                .filter(part -> part.hold == hold)
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static Map<Cosmetic, List<GearPart>> load() {
+        try (var in = new BufferedReader(new InputStreamReader(
+                Objects.requireNonNull(GearPart.class.getResourceAsStream("/czesci3d.txt")), StandardCharsets.UTF_8))) {
+            return parse(in.lines().toList());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    /** Lines of "cosmetic model hold x y z size [joint x y z] [own]"; the ones with # are comments. */
+    static Map<Cosmetic, List<GearPart>> parse(List<String> lines) {
+        Map<Cosmetic, List<GearPart>> parts = new EnumMap<>(Cosmetic.class);
+        for (String line : lines) {
+            if (line.isBlank() || line.startsWith("#")) {
+                continue;
+            }
+            String[] words = line.trim().split("\\s+");
+            boolean own = words[words.length - 1].equals("own");
+            int numbers = words.length - (own ? 1 : 0);
+            if (numbers != 7 && numbers != 10) {
+                throw new IllegalArgumentException("not a part: " + line);
+            }
+            parts.computeIfAbsent(Cosmetic.valueOf(words[0].toUpperCase(Locale.ROOT)), name -> new ArrayList<>())
+                    .add(new GearPart(
+                            "kosmetyki/" + words[1],
+                            Hold.valueOf(words[2].toUpperCase(Locale.ROOT)),
+                            vector(words, 3),
+                            Float.parseFloat(words[6]),
+                            numbers == 10 ? vector(words, 7) : new Vector3f(),
+                            own));
+        }
+        parts.replaceAll((cosmetic, list) -> List.copyOf(list));
+        return parts;
+    }
+
+    private static Vector3fc vector(String[] words, int first) {
+        return new Vector3f(
+                Float.parseFloat(words[first]), Float.parseFloat(words[first + 1]), Float.parseFloat(words[first + 2]));
+    }
+}

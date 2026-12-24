@@ -2307,7 +2307,7 @@
       "id": "glowa.irokez",
       "name": "Tęczowy irokez",
       "category": "head",
-      "subcategory": "hair",
+      "subcategory": "extras",
       "collection": "classic",
       "rarity": "rare",
       "price": 250,
@@ -2335,7 +2335,7 @@
       "id": "glowa.afro",
       "name": "Wielkie afro",
       "category": "head",
-      "subcategory": "hair",
+      "subcategory": "extras",
       "collection": "classic",
       "rarity": "rare",
       "price": 300,
@@ -2419,7 +2419,7 @@
       "id": "glowa.okulary",
       "name": "Ciemne okulary",
       "category": "head",
-      "subcategory": "masks",
+      "subcategory": "extras",
       "collection": "classic",
       "rarity": "common",
       "price": 150,
@@ -2447,7 +2447,7 @@
       "id": "glowa.maska_lisa",
       "name": "Maska lisa",
       "category": "head",
-      "subcategory": "masks",
+      "subcategory": "extras",
       "collection": "classic",
       "rarity": "epic",
       "price": 400,
@@ -4136,6 +4136,63 @@
       "enabled": true,
       "pluginKey": "BUTY_TECZOWE",
       "shopPicture": 148
+    },
+    {
+      "id": "glowa.helm_feniksa",
+      "name": "Hełm Feniksa",
+      "category": "head",
+      "subcategory": "helmets",
+      "collection": "phoenix",
+      "rarity": "rare",
+      "price": 250,
+      "currency": "mcoin",
+      "description": "Hełm w 3D. Tylko wygląd, bez pancerza.",
+      "equipmentSlot": "head",
+      "mount": "head_slot_model",
+      "models": {
+        "item": "mchosting:kosmetyki/glowa_helm_feniksa"
+      },
+      "assets": {
+        "icon": "gui/products/glowa_helm_feniksa.png",
+        "preview": "previews/glowa_helm_feniksa.png",
+        "website": "website/glowa_helm_feniksa.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "GLOWA_HELM_FENIKSA",
+      "shopPicture": 149
+    },
+    {
+      "id": "zbroja.feniksa",
+      "name": "Zbroja Feniksa",
+      "category": "back",
+      "subcategory": "armor",
+      "collection": "phoenix",
+      "rarity": "epic",
+      "price": 400,
+      "currency": "mcoin",
+      "description": "Napierśnik, naramienniki i pas w 3D. Tylko wygląd, bez pancerza.",
+      "equipmentSlot": "body",
+      "mount": "item_display_rider",
+      "models": {
+        "item": "mchosting:kosmetyki/zbroja_feniksa",
+        "equipment": "mchosting:kosmetyki/zbroja_feniksa"
+      },
+      "assets": {
+        "icon": "gui/products/zbroja_feniksa.png",
+        "preview": "previews/zbroja_feniksa.png",
+        "website": "website/zbroja_feniksa.webp"
+      },
+      "animation": {
+        "type": "none"
+      },
+      "previewDurationSeconds": 15,
+      "enabled": true,
+      "pluginKey": "ZBROJA_FENIKSA",
+      "shopPicture": 150
     }
   ]
 }

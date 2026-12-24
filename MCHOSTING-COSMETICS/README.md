@@ -19,7 +19,7 @@ Folder jest budowany skryptem, nie edytuj go ręcznie:
 
 - Lista produktów, ich `id` i ceny pochodzą z `Cosmetic.java` w module `kosmetyki`. `id` w katalogu to dokładnie to `id`, pod którym zakup jest zapisany na koncie gracza, więc nie wolno go zmieniać.
 - Podział na półki (podkategorie) jest w `Shelf.java`, a test `ShelfTest` pilnuje, żeby katalog i sklep w grze mówiły to samo.
-- Modele źródłowe to generatory w `resourcepack/`: `headwear.py` (głowa), `backwear.py` i `capes2.py` (plecy), `wearables.py` (rękawice i buty), `generator.py` (starsze peleryny, ozdoby, smok, akwarium).
+- Modele źródłowe to generatory w `resourcepack/`: `gear3d.py` (stroje 3D: zbroje, hełmy, rękawice, buty, peleryny, pety), `wings3d.py` (skrzydła), `headwear.py` (głowa), `backwear.py` i `capes2.py` (plecy), `wearables.py` (rękawice i buty), `generator.py` (starsze peleryny, ozdoby, smok, akwarium).
 - Obrazki produktów rysuje `resourcepack/products.py`: rzeczy z modelem są renderowane z tego modelu (`render3d.py`), aury i zwierzaki rysowane przez grę mają własny rysunek.
 - Okna sklepu (tła, karty, zakładki, przyciski, cyfry salda) rysuje `resourcepack/shop3.py` i zapisuje je jako czcionkę `mchosting:sklep3` w paczce.
 

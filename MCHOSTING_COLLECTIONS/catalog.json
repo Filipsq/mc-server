@@ -14,18 +14,19 @@
           "category": "boots",
           "price": 150,
           "models": [
-            "buty_ogniste.json"
+            "buty_ogniste.json",
+            "buty_ogniste_ikona.json",
+            "buty_ogniste_l.json",
+            "buty_ogniste_p.json"
           ],
           "equipmentLayers": [
             "buty_ogniste.json"
           ],
           "textures": [
-            "buty_ogniste_dark.png",
-            "buty_ogniste_gem.png",
-            "buty_ogniste_glow.png",
-            "buty_ogniste_main.png",
-            "buty_ogniste_shine.png",
-            "buty_ogniste_trim.png",
+            "buty_ogniste_3d.png",
+            "buty_ogniste_3d_live.png",
+            "buty_ogniste_3d_live.png.mcmeta",
+            "buty_ogniste_ikona.png",
             "buty_ogniste.png"
           ],
           "animation": "01_feniks/animations/buty_ogniste.json",
@@ -40,18 +41,19 @@
           "category": "gloves",
           "price": 200,
           "models": [
-            "rekawice_ogniste.json"
+            "rekawice_ogniste.json",
+            "rekawice_ogniste_ikona.json",
+            "rekawice_ogniste_l.json",
+            "rekawice_ogniste_l_own.json",
+            "rekawice_ogniste_p.json",
+            "rekawice_ogniste_p_own.json"
           ],
           "equipmentLayers": [
             "rekawice_ogniste.json"
           ],
           "textures": [
-            "rekawice_ogniste_dark.png",
-            "rekawice_ogniste_gem.png",
-            "rekawice_ogniste_glow.png",
-            "rekawice_ogniste_main.png",
-            "rekawice_ogniste_shine.png",
-            "rekawice_ogniste_trim.png",
+            "rekawice_ogniste_3d.png",
+            "rekawice_ogniste_ikona.png",
             "rekawice_ogniste.png"
           ],
           "animation": "01_feniks/animations/rekawice_ogniste.json",
@@ -66,12 +68,18 @@
           "category": "cape",
           "price": 300,
           "models": [
-            "peleryna_feniksa.json"
+            "peleryna_feniksa.json",
+            "peleryna_feniksa_1.json",
+            "peleryna_feniksa_2.json",
+            "peleryna_feniksa_3.json",
+            "peleryna_feniksa_ikona.json"
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_feniksa.png",
-            "peleryna_feniksa.png.mcmeta"
+            "peleryna_feniksa_3d.png",
+            "peleryna_feniksa_3d_live.png",
+            "peleryna_feniksa_3d_live.png.mcmeta",
+            "peleryna_feniksa_ikona.png"
           ],
           "animation": "01_feniks/animations/peleryna_feniksa.json",
           "preview": "01_feniks/previews/peleryna_feniksa.png",

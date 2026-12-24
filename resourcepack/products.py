@@ -12,6 +12,8 @@ import sys
 from PIL import Image, ImageFilter
 
 import creatures
+import gear3d
+import gear3d_pack
 import render3d
 from voxels import Scene
 
@@ -130,6 +132,8 @@ def burst(colors):
 def raw(name):
     """The cosmetic's picture and its glowing parts, any size."""
     low = name.lower()
+    if low in gear3d.PIECES:
+        return gear3d_pack.portrait(low, 640)
     if name in AURAS:
         return aura(AURAS[name])
     if name in TRAILS:

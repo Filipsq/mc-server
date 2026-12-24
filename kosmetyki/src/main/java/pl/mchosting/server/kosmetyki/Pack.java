@@ -1,6 +1,8 @@
 package pl.mchosting.server.kosmetyki;
 
+import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -37,10 +39,17 @@ final class Pack {
     /** The page with the shops of the game the player is in. */
     static final int GAME_SHOPS_WINDOW = 31;
 
-    /** The equipment that shows these gloves and these wings together. */
-    static String glovesWithWings(Cosmetic gloves, Cosmetic wings) {
-        return "kosmetyki/zestaw/" + gloves.name().toLowerCase(Locale.ROOT) + "__"
-                + wings.name().toLowerCase(Locale.ROOT);
+    /**
+     * The equipment that shows these things together: one item on the chest carries armour, gloves and a cloak, in this
+     * order. The resource pack has one ready for every choice of them.
+     */
+    static String layers(List<Cosmetic> worn) {
+        return worn.size() == 1
+                ? worn.getFirst().model()
+                : "kosmetyki/zestaw/"
+                        + worn.stream()
+                                .map(cosmetic -> cosmetic.name().toLowerCase(Locale.ROOT))
+                                .collect(Collectors.joining("__"));
     }
 
     /** The menu's title: the window picture with the pack, else the plain {@code fallback}. */

@@ -73,7 +73,7 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
                                                     return Command.SINGLE_SUCCESS;
                                                 }))
                                                 .build(),
-                                        "Sklep za mcoiny: aury, peleryny, ozdoby, pety, czapki",
+                                        "Sklep za mcoiny: stroje, czapki, aury, ozdoby i pety",
                                         List.of("sklep", "mcoin", "mcoiny")));
     }
 

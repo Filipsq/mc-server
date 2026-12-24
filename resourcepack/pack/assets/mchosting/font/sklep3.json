@@ -488,6 +488,24 @@
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_plecy_3_0.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/zakladka_plecy_3_1.png",
+      "height": 14,
+      "ascent": -24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/sklep3/znak_glowa.png",
       "height": 16,
       "ascent": 6,
@@ -9052,6 +9070,114 @@
       "ascent": 5,
       "chars": [
         ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_glowa_helm_feniksa.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_glowa_helm_feniksa.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_helm_feniksa_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_glowa_helm_feniksa_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_helm_feniksa_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_glowa_helm_feniksa_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/produkt_zbroja_feniksa.png",
+      "height": 34,
+      "ascent": -43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/duzy_zbroja_feniksa.png",
+      "height": 64,
+      "ascent": -27,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_zbroja_feniksa_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/maly_zbroja_feniksa_1.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_zbroja_feniksa_0.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/sklep3/nazwa_zbroja_feniksa_1.png",
+      "height": 12,
+      "ascent": 5,
+      "chars": [
+        ""
       ]
     },
     {

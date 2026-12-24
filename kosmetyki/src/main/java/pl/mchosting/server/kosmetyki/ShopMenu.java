@@ -242,8 +242,8 @@ final class ShopMenu {
         for (Slot slot : SHOP_ORDER) {
             entries.add(new Entry(
                     keys.get(slot),
-                    slot.title(),
-                    List.of("<gray>" + slot.description(), "<gray>Tylko wygląd, za mcoiny."),
+                    slot.categoryTitle(),
+                    List.of("<gray>" + slot.categoryDescription(), "<gray>Tylko wygląd, za mcoiny."),
                     icons.get(slot),
                     clicked -> section(clicked, slot)));
         }
@@ -315,7 +315,7 @@ final class ShopMenu {
         int tabSlots = slot != null && Shelf.in(slot).size() == 4 ? 2 : 3;
         String plain = slot == null
                 ? "Ulubione"
-                : slot.title() + " • " + shelves.get(tab).title();
+                : slot.categoryTitle() + " • " + shelves.get(tab).title();
         Component title = pack
                 ? Component.text(
                                 ShopFont.category(
@@ -438,14 +438,12 @@ final class ShopMenu {
     void wardrobe(Player player) {
         Cosmetics cosmetics = cosmetics(player);
         boolean pack = Pack.active(server);
-        int[] pictures = new int[Shelf.CATEGORIES.size()];
-        for (int i = 0; i < pictures.length; i++) {
-            pictures[i] = cosmetics
-                    .worn(Shelf.CATEGORIES.get(i).id())
-                    .flatMap(Cosmetic::byId)
-                    .map(Cosmetic::ordinal)
-                    .orElse(-1);
-        }
+        List<List<Cosmetic>> worn = Shelf.CATEGORIES.stream()
+                .map(category -> wornIn(cosmetics, category))
+                .toList();
+        int[] pictures = worn.stream()
+                .mapToInt(here -> here.isEmpty() ? -1 : here.getFirst().ordinal())
+                .toArray();
         Menu menu = new Menu(
                 SIZE,
                 pack
@@ -482,24 +480,29 @@ final class ShopMenu {
                 });
         for (int i = 0; i < pictures.length; i++) {
             Slot slot = Shelf.CATEGORIES.get(i);
-            Optional<Cosmetic> worn = cosmetics.worn(slot.id()).flatMap(Cosmetic::byId);
+            List<Cosmetic> here = worn.get(i);
             List<String> lore = new ArrayList<>();
-            lore.add(worn.map(cosmetic -> "<gray>Masz na sobie: " + cosmetic.fancyName())
-                    .orElse("<gray>Nic tu nie nosisz."));
+            if (here.isEmpty()) {
+                lore.add("<gray>Nic tu nie nosisz.");
+            }
+            here.forEach(cosmetic -> lore.add("<gray>Masz na sobie: " + cosmetic.fancyName()));
             lore.add("");
             lore.add("<yellow>Kliknij, aby wybrać");
-            if (worn.isPresent()) {
+            if (!here.isEmpty()) {
                 lore.add("<yellow>Prawy klik: zdejmij");
             }
             ItemStack icon = icon(
-                    worn.map(CosmeticLook::icon).orElse(Material.GRAY_STAINED_GLASS_PANE),
-                    "<aqua><b>" + slot.title(),
+                    here.isEmpty() ? Material.GRAY_STAINED_GLASS_PANE : CosmeticLook.icon(here.getFirst()),
+                    "<aqua><b>" + slot.categoryTitle(),
                     lore);
             int at = ShopFont.WARDROBE_TILES[i][1] * 9 + ShopFont.WARDROBE_TILES[i][0];
             fill(menu, pack, new int[] {at}, icon, (clicked, click) -> {
                 clicked.playSound(CLICK);
                 if (click.isRightClick()) {
-                    profiles.wearCosmetic(clicked.getUniqueId(), slot.id(), Optional.empty());
+                    for (Cosmetic cosmetic : here) {
+                        profiles.wearCosmetic(
+                                clicked.getUniqueId(), cosmetic.slot().id(), Optional.empty());
+                    }
                     wardrobe(clicked);
                 } else {
                     show(clicked, new View(slot, 0, 0, true, false));
@@ -560,6 +563,13 @@ final class ShopMenu {
                 icon(Material.BARRIER, "<red>Zamknij", List.of()),
                 (clicked, click) -> clicked.closeInventory());
         menu.open(player);
+    }
+
+    /** Everything the player wears out of a category: a cape and armour, or an aura and a trail. */
+    private static List<Cosmetic> wornIn(Cosmetics cosmetics, Slot category) {
+        return Slot.in(category).stream()
+                .flatMap(slot -> Wearers.wearing(cosmetics, slot).stream())
+                .toList();
     }
 
     private static final int[] EFFECTS_BUTTON = {48, 49, 50};

@@ -27,6 +27,12 @@ public interface Outfits {
     Optional<String> gloves(UUID player);
 
     /**
+     * Whether armour shows on the player's body that they bought or are just trying on. It has shoulders of its own, so
+     * a game should not hang those of its suit on the arms then.
+     */
+    boolean armour(UUID player);
+
+    /**
      * Takes off everything the player bought, so that only the suit shows, or puts it on again. Their account keeps
      * what they wear. It shows again by itself once they wear something else in the shop or leave the server.
      */

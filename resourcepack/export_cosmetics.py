@@ -31,9 +31,11 @@ SLOTS = {
     "LATAJACY": ("flying_pet", "flying_pets", "flying"),
     "SLAD": ("aura", "particles", "trail"),
     "TELEPORT": ("aura", "particles", "arrival"),
+    "ZBROJA": ("back", "armor", "body"),
 }
 SLOT_IDS = {"PELERYNA": "peleryna", "GLOWA": "glowa", "REKAWICE": "rekawice", "BUTY": "buty", "AURA": "aura",
-            "NAKRYCIE": "nakrycie", "PET": "pet", "LATAJACY": "latajacy", "SLAD": "slad", "TELEPORT": "teleport"}
+            "NAKRYCIE": "nakrycie", "PET": "pet", "LATAJACY": "latajacy", "SLAD": "slad", "TELEPORT": "teleport",
+            "ZBROJA": "zbroja"}
 DESCRIPTIONS = {
     "PELERYNA": "Widać ją na Twoich plecach w każdej grze.",
     "GLOWA": "Nosisz ją na głowie zamiast hełmu.",
@@ -45,7 +47,9 @@ DESCRIPTIONS = {
     "LATAJACY": "Mały zwierzak, który lata obok Ciebie.",
     "SLAD": "Cząsteczki, które zostają za Tobą, gdy idziesz.",
     "TELEPORT": "Efekt, gdy znikasz i pojawiasz się w nowym miejscu.",
+    "ZBROJA": "Napierśnik, naramienniki i pas w 3D. Tylko wygląd, bez pancerza.",
 }
+HELMET = "Hełm w 3D. Tylko wygląd, bez pancerza."
 COLLECTIONS = [("sakur", "sakura"), ("galakt", "galaxy"), ("cyber", "cyber"), ("natur", "nature"), ("niebios", "heavens"), ("aniol", "heavens"), ("mchosting", "exclusive"), ("krysztal", "crystal"), ("bursztyn", "crystal"), ("zorzy", "aurora"), ("feniks", "phoenix"), ("ognist", "phoenix"), ("lodow", "glacier"),
                ("sniezn", "glacier"), ("balwan", "glacier"), ("zimow", "glacier"), ("otchlan", "abyss"),
                ("kresu", "abyss"), ("czarn", "abyss"), ("nietoperz", "abyss"), ("zlot", "royal"), ("krolewsk", "royal"),
@@ -59,8 +63,12 @@ def shelf(name, slot):
     if slot == "GLOWA":
         if name in ("GLOWA_KOCIE_USZY", "GLOWA_KROLICZE_USZY", "GLOWA_KOTEK", "GLOWA_PIESEK", "GLOWA_SWINKA",
                     "GLOWA_PTASZEK"):
-            return 1
-        return 2 if name in ("GLOWA_OKULARY", "GLOWA_MASKA_LISA") else 3 if name in ("GLOWA_IROKEZ", "GLOWA_AFRO") else 0
+            return 2
+        if name in ("GLOWA_OKULARY", "GLOWA_MASKA_LISA", "GLOWA_IROKEZ", "GLOWA_AFRO"):
+            return 3
+        return 1 if name.startswith("GLOWA_HELM_") else 0
+    if slot == "ZBROJA":
+        return 3
     if slot == "BUTY":
         return 2
     if slot in ("SLAD", "TELEPORT"):
@@ -73,12 +81,13 @@ def shelf(name, slot):
 
 
 SHELF_KEYS = {
-    "PELERYNA": ["capes", "wings", "backpacks"], "GLOWA": ["hats", "animals", "masks", "hair"],
+    "PELERYNA": ["capes", "wings", "backpacks", "armor"], "GLOWA": ["hats", "helmets", "animals", "extras"],
     "REKAWICE": ["classic", "animated", "special"], "BUTY": ["classic", "animated", "trails"],
     "AURA": ["auras", "trails", "teleports"], "NAKRYCIE": ["halos", "crystals", "orbits", "floating"],
     "PET": ["animals", "fantasy"], "LATAJACY": ["birds", "dragons", "magical"],
 }
 SHELF_KEYS["SLAD"] = SHELF_KEYS["TELEPORT"] = SHELF_KEYS["AURA"]
+SHELF_KEYS["ZBROJA"] = SHELF_KEYS["PELERYNA"]
 
 
 def product_id(name, slot):
@@ -102,7 +111,7 @@ def mount(name, slot):
             "BUTY": ("equipment_layer", "sparks_on_step"), "AURA": ("particles", "aura_pattern"),
             "NAKRYCIE": ("item_display_floating", "float_and_follow"), "PET": ("entity_follow", "walk_follow"),
             "LATAJACY": ("flying_follow", "fly_follow"), "SLAD": ("particles", "trail_on_walk"),
-            "TELEPORT": ("particles", "burst_on_teleport")}[slot]
+            "TELEPORT": ("particles", "burst_on_teleport"), "ZBROJA": ("item_display_rider", "none")}[slot]
 
 
 def copy(source, target):
@@ -138,7 +147,7 @@ def main():
         if copy(os.path.join(PACK, "equipment", "kosmetyki", low + ".json"),
                 os.path.join(OUT, "equipment", low + ".json")):
             models["equipment"] = "mchosting:kosmetyki/" + low
-            for kind in ("humanoid", "wings"):
+            for kind in ("humanoid", "humanoid_leggings", "wings"):
                 copy(os.path.join(PACK, "textures", "entity", "equipment", kind, "kosmetyki", low + ".png"),
                      os.path.join(OUT, "textures", "equipment", kind, low + ".png"))
         mount_type, animation = mount(name, slot)
@@ -151,7 +160,7 @@ def main():
             "rarity": rarity(price),
             "price": price,
             "currency": "mcoin",
-            "description": DESCRIPTIONS[slot],
+            "description": HELMET if name.startswith("GLOWA_HELM_") else DESCRIPTIONS[slot],
             "equipmentSlot": worn,
             "mount": mount_type,
             "models": models,

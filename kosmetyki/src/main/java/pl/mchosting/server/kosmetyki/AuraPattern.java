@@ -217,6 +217,14 @@ final class AuraPattern {
         return pitch >= (hidden ? 43 : 50) || Math.abs(turn) >= (hidden ? 60 : 75);
     }
 
+    /**
+     * Whether the wearer's 3D boots are hidden from them: they come into view when looking down, sooner when the head is
+     * turned away from the body. The painted ones stay.
+     */
+    static boolean hideBoots(boolean hidden, double pitch, double turn) {
+        return pitch >= (hidden ? 23 : 28) - 0.2 * Math.abs(turn);
+    }
+
     /** Extra distance behind the back while turning fast, so the cape's sides stay out of view. */
     static double capeTurnGap(double turnSpeed) {
         return Math.min(0.045, Math.abs(turnSpeed) * 0.002);

@@ -38,7 +38,7 @@ FALLBACK = "arialbd.ttf" if os.name == "nt" else "/usr/share/fonts/truetype/deja
 
 # Categories of the main window in the order of their tiles: key, label, accent colour.
 CATEGORIES = [
-    ("plecy", "Na plecy", "#00E5D4"),
+    ("plecy", "Strój", "#00E5D4"),
     ("glowa", "Na głowę", "#FF6B6B"),
     ("rekawice", "Rękawice", "#FF9A3A"),
     ("buty", "Buty", "#4AC8FF"),
@@ -499,8 +499,8 @@ def main_window():
 
 # Shelves (tabs) of every category, in the order of the Shelf enum of the plugin.
 TABS = {
-    "plecy": ["Peleryny", "Skrzydła", "Plecaki"],
-    "glowa": ["Czapki", "Zwierzaki", "Maski", "Włosy"],
+    "plecy": ["Peleryny", "Skrzydła", "Plecaki", "Zbroje"],
+    "glowa": ["Czapki", "Hełmy", "Zwierzaki", "Dodatki"],
     "rekawice": ["Klasyczne", "Animowane", "Specjalne"],
     "buty": ["Klasyczne", "Animowane", "Ze śladami"],
     "aury": ["Aury", "Ślady", "Teleporty"],
@@ -508,7 +508,7 @@ TABS = {
     "pety": ["Zwierzęta", "Fantasy"],
     "latajace": ["Ptaki", "Smoki", "Magiczne"],
 }
-TITLES = {"plecy": "Na plecy", "glowa": "Na głowę", "rekawice": "Rękawice", "buty": "Buty", "aury": "Aury",
+TITLES = {"plecy": "Strój", "glowa": "Na głowę", "rekawice": "Rękawice", "buty": "Buty", "aury": "Aury",
           "ozdoby": "Ozdoby", "pety": "Chodzące pety", "latajace": "Latające pety"}
 
 # Characters of the smaller pictures (see ShopFont in the plugin).

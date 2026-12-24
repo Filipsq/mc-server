@@ -336,8 +336,11 @@ def display(elements):
 
 
 def build(kit):
+    import gear3d
     tex = textures(kit)
     for name, elements in models(kit).items():
+        if name in gear3d.PIECES:
+            continue
         kit.pet_model(name, {k: tex[k] for k in used(elements)}, elements, display=display(elements))
 
 

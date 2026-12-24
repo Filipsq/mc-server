@@ -172,7 +172,10 @@ enum Cosmetic {
     PELERYNA_TECZY(Slot.PELERYNA, "Peleryna Tęczy", "<light_purple>", 300),
     PELERYNA_DRZEWA_ZYCIA(Slot.PELERYNA, "Peleryna Drzewa Życia", "<green>", 300),
     REKAWICE_TECZOWE(Slot.REKAWICE, "Tęczowe rękawice", "<light_purple>", 200),
-    BUTY_TECZOWE(Slot.BUTY, "Tęczowe buty", "<light_purple>", 150);
+    BUTY_TECZOWE(Slot.BUTY, "Tęczowe buty", "<light_purple>", 150),
+
+    GLOWA_HELM_FENIKSA(Slot.GLOWA, "Hełm Feniksa", "<gold>", 250),
+    ZBROJA_FENIKSA(Slot.ZBROJA, "Zbroja Feniksa", "<gold>", 400);
 
     private final Slot slot;
     private final String displayName;

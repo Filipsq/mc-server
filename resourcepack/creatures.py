@@ -21,19 +21,6 @@ def wing_texture(skin, bone):
     return image
 
 
-def feather_texture(colors):
-    """A bird's wing: rows of feathers, each row its own colour, longest at the tip."""
-    image = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    for row, color in enumerate(colors):
-        top = row * 32 // len(colors)
-        for x in range(0, 32, 4):
-            length = 32 // len(colors) + (3 if (x // 4) % 2 else 0) + x // 6
-            d.rectangle((x, top, x + 3, min(31, top + length)), fill=color)
-            d.line((x, top, x, min(31, top + length)), fill=tuple(max(0, c - 40) for c in color[:3]) + (255,))
-    return image
-
-
 def wings(kit, name, texture):
     for side, frm, to, uv in (("l", [-11, 10.4, 4], [5, 11, 13], [16, 0, 0, 16]),
                               ("p", [11, 10.4, 4], [27, 11, 13], [0, 0, 16, 16])):
@@ -70,34 +57,6 @@ def ice_dragon(kit):
     ]
     kit.pet_model("latajacy_lodowy_smok", skin, body)
     wings(kit, "latajacy_lodowy_smok", wing_texture((150, 214, 250, 235), (240, 252, 255, 255)))
-
-
-def phoenix(kit):
-    el, n = kit.element, kit.noise_texture
-    tex = {"fire": n("#ff7a1e", "#e0500c", 510, light="#ffa63a"), "gold": n("#ffd23a", "#f0a818", 511, light="#fff08a"),
-           "red": n("#d82a1a", "#a81808", 512, light="#f0503a"), "beak": kit.solid("#ffe9a0", "#c89a30"),
-           "eye": kit.solid("#ffffff", "#2a1a10")}
-    body = [
-        el([5.6, 6, 4], [10.4, 10.6, 12], "#fire"),                  # body
-        el([6, 5.5, 5], [10, 6, 11], "#gold", faces=("down", "north", "south", "east", "west")),
-        el([6.6, 9, 1.5], [9.4, 12.5, 4.5], "#fire"),                # neck
-        el([6, 11.5, -2], [10, 15, 2], "#fire"),                     # head
-        el([7.2, 12, -4.4], [8.8, 13.4, -2], "#beak"),
-        el([7.5, 11.4, -3.6], [8.5, 12, -2], "#beak"),
-        el([5.8, 13.2, -1.2], [6.1, 14, -0.4], "#eye", light=15),
-        el([9.9, 13.2, -1.2], [10.2, 14, -0.4], "#eye", light=15),
-        el([7.4, 15, -1], [8.6, 17.4, 0.4], "#gold", light=12),      # the crest
-        el([7.5, 15, 0.4], [8.5, 18.4, 1.6], "#red", light=12),
-        el([7.5, 15, 1.6], [8.5, 17, 2.6], "#gold", light=12),
-        el([6.4, 7, 12], [9.6, 9.6, 15], "#red"),                    # the tail spreads into three feathers
-        el([7.2, 7.4, 15], [8.8, 8.8, 24], "#gold", light=12),
-        el([4.8, 7.4, 14], [6.2, 8.6, 21], "#fire", light=12),
-        el([9.8, 7.4, 14], [11.2, 8.6, 21], "#fire", light=12),
-        el([7, 7, 24], [9, 9.2, 26], "#red", light=12),
-        el([6.4, 3.6, 7], [7.4, 6, 8], "#beak"), el([8.6, 3.6, 7], [9.6, 6, 8], "#beak"),   # legs
-    ]
-    kit.pet_model("latajacy_feniks", tex, body)
-    wings(kit, "latajacy_feniks", feather_texture([(216, 42, 26, 255), (255, 122, 30, 255), (255, 210, 58, 255)]))
 
 
 def ghost(kit):
@@ -196,18 +155,17 @@ def planet(kit):
     kit.pet_model("planeta", tex, parts)
 
 
-MODELS = ("latajacy_lodowy_smok", "latajacy_feniks", "latajacy_duszek", "latajacy_wieloryb", "pet_dinozaur",
+MODELS = ("latajacy_lodowy_smok", "latajacy_duszek", "latajacy_wieloryb", "pet_dinozaur",
           "korona", "planeta")
 
 
 def build(kit):
-    for make in (ice_dragon, phoenix, ghost, whale, dinosaur, crown, planet):
+    for make in (ice_dragon, ghost, whale, dinosaur, crown, planet):
         make(kit)
 
 
 def winged(name):
-    return tuple((f"{name}_skrzydlo_{side}", (0, 0, 0)) for side in "lp") if name in (
-        "latajacy_lodowy_smok", "latajacy_feniks") else ()
+    return tuple((f"{name}_skrzydlo_{side}", (0, 0, 0)) for side in "lp") if name == "latajacy_lodowy_smok" else ()
 
 
 if __name__ == "__main__":

@@ -5,6 +5,7 @@ import io.papermc.paper.event.player.PlayerArmSwingEvent;
 import io.papermc.paper.event.player.PlayerTrackEntityEvent;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -29,6 +30,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Pose;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -56,12 +58,12 @@ import pl.mchosting.server.api.Cosmetics;
 import pl.mchosting.server.api.Outfit;
 
 /**
- * Shows what every online player wears: headwear, gloves, boots and wings (real locked items, see {@link
- * WornItems}), aura particles, a swinging cape and a floating ornament as item displays that fly after the player, a pet walking on the ground
- * and a pet flying beside the player. The cape and the ornament ride the player in the players'
- * games only ({@link Riders}), so they never fall behind; on the server nothing rides the player,
- * because a player with passengers cannot be teleported to another world. If that does not work,
- * they follow by moving every tick. Main thread only.
+ * Shows what every online player wears: headwear, armour, gloves, boots and cloaks (real locked items, see
+ * {@link WornItems}, and the 3D parts of {@link Gear}), aura particles, a swinging cape and a floating ornament as item
+ * displays that fly after the player, a pet walking on the ground and a pet flying beside the player. The cape, the
+ * ornament and the 3D parts ride the player in the players' games only ({@link Riders}), so they never fall behind; on
+ * the server nothing rides the player, because a player with passengers cannot be teleported to another world. If that
+ * does not work, the cape and the ornament follow by moving every tick and the 3D parts stay away. Main thread only.
  */
 final class Wearers implements Listener {
 
@@ -105,17 +107,19 @@ final class Wearers implements Listener {
     /** How long the game's arm swing lasts. */
     private static final int SWING_TICKS = 6;
 
-    /** Where headwear, gloves and boots are shown, which kind of cosmetic goes there and which piece of a suit. */
-    private static final EquipmentSlot[] SHOWN_SLOTS = {
-        EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.FEET, EquipmentSlot.LEGS
-    };
+    /**
+     * An armour slot of the player that shows what they wear.
+     *
+     * @param kinds the cosmetics it shows, in the order they lie over each other
+     * @param place the piece of a suit it shows without them
+     */
+    private record Shown(EquipmentSlot slot, List<Slot> kinds, Outfit.Place place) {}
 
-    /** Nothing in the shop is worn on the legs. */
-    private static final Slot[] SHOWN_KINDS = {Slot.GLOWA, Slot.REKAWICE, Slot.BUTY, null};
-
-    private static final Outfit.Place[] SHOWN_PLACES = {
-        Outfit.Place.HEAD, Outfit.Place.CHEST, Outfit.Place.FEET, Outfit.Place.LEGS
-    };
+    private static final List<Shown> SHOWN = List.of(
+            new Shown(EquipmentSlot.HEAD, List.of(Slot.GLOWA), Outfit.Place.HEAD),
+            new Shown(EquipmentSlot.CHEST, List.of(Slot.ZBROJA, Slot.REKAWICE), Outfit.Place.CHEST),
+            new Shown(EquipmentSlot.LEGS, List.of(Slot.ZBROJA), Outfit.Place.LEGS),
+            new Shown(EquipmentSlot.FEET, List.of(Slot.BUTY), Outfit.Place.FEET));
 
     /** How tall a player is, standing and sneaking: riders sit that high over the feet. */
     static final float HEIGHT = 1.8f;
@@ -135,14 +139,9 @@ final class Wearers implements Listener {
     /** A walking pet further than this from its player jumps to it. */
     private static final double PET_SNAP_DISTANCE = 12;
 
-    /** The dragon and the fish bowl (models in the resource pack, see resourcepack/generator.py). */
-    private static final float DRAGON_SCALE = 0.8f;
-
-    /** Where a dragon wing joins the body, in blocks from the middle of the model (3 and 2.7 pixels). */
-    private static final float WING_HINGE_X = 3 / 16f;
-
-    private static final float WING_HINGE_Y = 2.7f / 16f;
+    /** The fish bowl (models in the resource pack, see resourcepack/generator.py). */
     private static final float BOWL_SCALE = 0.8f;
+
     private static final float FISH_SCALE = 0.45f;
     private static final double FISH_ORBIT = 0.08;
     private static final double FISH_HEIGHT = -0.07;
@@ -217,21 +216,30 @@ final class Wearers implements Listener {
 
         int news;
 
-        /**
-         * What is worn in the armour slots now (see {@link #SHOWN_SLOTS}).
-         */
-        Cosmetic[] shown = new Cosmetic[SHOWN_SLOTS.length];
+        /** The cosmetics the armour slots show now (see {@link #SHOWN}), or the pieces of a suit. */
+        final Map<EquipmentSlot, List<Cosmetic>> shown = new EnumMap<>(EquipmentSlot.class);
 
-        /** The pieces of a suit worn there. */
-        Outfit.Piece[] pieces = new Outfit.Piece[SHOWN_SLOTS.length];
+        final Map<EquipmentSlot, Outfit.Piece> pieces = new EnumMap<>(EquipmentSlot.class);
 
-        /** The wings worn in the chest slot now, with or without gloves. */
-        Cosmetic shownWings;
+        /** Whether a blow shook the player since the last tick. */
+        boolean shaken;
 
         /** For the boots: whether the player stood on the ground a tick ago, and how fast they fell. */
         boolean grounded = true;
 
         double fallSpeed;
+
+        /** The thing of this kind that shows in an armour slot, or null. */
+        Cosmetic shown(Slot kind) {
+            for (List<Cosmetic> together : shown.values()) {
+                for (Cosmetic cosmetic : together) {
+                    if (cosmetic.slot() == kind) {
+                        return cosmetic;
+                    }
+                }
+            }
+            return null;
+        }
     }
 
     private final org.bukkit.plugin.Plugin plugin;
@@ -244,6 +252,7 @@ final class Wearers implements Listener {
     private final Riders riders;
     private final WornItems items;
     private final Suits suits;
+    private final Gear gear;
 
     Wearers(org.bukkit.plugin.Plugin plugin, TryOns tryOns, Riders riders, Suits suits, EffectSettings effects) {
         this.plugin = plugin;
@@ -253,6 +262,7 @@ final class Wearers implements Listener {
         this.riders = riders;
         this.suits = suits;
         this.items = new WornItems(plugin);
+        this.gear = new Gear(plugin);
     }
 
     /** Who sees the effects of this player at this place (see {@link Viewers}). */
@@ -294,8 +304,8 @@ final class Wearers implements Listener {
         for (Player player : server.getOnlinePlayers()) {
             Worn state = worn.get(player.getUniqueId());
             if (state != null) {
-                for (int i = 0; i < SHOWN_SLOTS.length; i++) {
-                    updateShown(player, state, i, null, null, null);
+                for (Shown place : SHOWN) {
+                    updateShown(player, state, place.slot(), List.of(), null);
                 }
                 items.sweep(player, true);
             }
@@ -303,6 +313,7 @@ final class Wearers implements Listener {
         worn.values().forEach(Wearers::clear);
         worn.clear();
         suits.clear();
+        gear.clear();
     }
 
     /** Entities left from a crash: they are not saved with the world, but just in case. */
@@ -397,7 +408,8 @@ final class Wearers implements Listener {
         Cosmetic back =
                 hidden || !pack ? null : wearing(cosmetics, Slot.PELERYNA).orElse(null);
         Cosmetic wings = back != null && back.mount() == BackMount.WINGS ? back : null;
-        updateBack(player, state, lying || wings != null ? null : back);
+        boolean flows = ride && Gear.flows(back);
+        updateBack(player, state, lying || wings != null || flows ? null : back);
         Cosmetic floating = hidden
                 ? null
                 : wearing(cosmetics, Slot.NAKRYCIE)
@@ -418,28 +430,44 @@ final class Wearers implements Listener {
                         .orElse(null);
         updateFlyer(player, state, flyer);
         Outfit outfit = hidden || !pack ? Outfit.NONE : suits.outfit(player.getUniqueId());
-        for (int i = 0; i < SHOWN_SLOTS.length; i++) {
-            updateShown(
-                    player,
-                    state,
-                    i,
-                    hidden || !pack || SHOWN_KINDS[i] == null
-                            ? null
-                            : wearing(cosmetics, SHOWN_KINDS[i]).orElse(null),
-                    SHOWN_SLOTS[i] == EquipmentSlot.CHEST ? wings : null,
-                    outfit.worn().get(SHOWN_PLACES[i]));
+        for (Shown place : SHOWN) {
+            List<Cosmetic> together = new ArrayList<>();
+            if (!hidden && pack) {
+                place.kinds().forEach(kind -> wearing(cosmetics, kind).ifPresent(together::add));
+            }
+            if (place.slot() == EquipmentSlot.CHEST && wings != null) {
+                together.add(wings);
+            }
+            updateShown(player, state, place.slot(), together, outfit.worn().get(place.place()));
         }
-        bootSparks(player, state, state.shown[2]);
+        Cosmetic boots = state.shown(Slot.BUTY);
+        bootSparks(player, state, boots);
         limbEffects(player, state);
-        updateAnkles(player, state, lying ? null : state.shown[2]);
-        // A suit is made to ride: following its player from tick to tick it would lag behind their body.
-        if (suits.update(
-                player,
-                ride && pack && !hidden && !lying,
-                back != null,
-                AuraPattern.capeYaw(state.body, state.bodySpeed),
-                tick)) {
+        updateAnkles(player, state, lying ? null : boots);
+        // A suit and 3D gear are made to ride: following the player from tick to tick they would lag behind the body.
+        boolean upright = ride && pack && !hidden && !lying;
+        float yaw = AuraPattern.capeYaw(state.body, state.bodySpeed);
+        if (suits.update(player, upright, back != null, state.shown(Slot.ZBROJA) != null, yaw, tick)) {
             state.resend = true;
+        }
+        Map<Slot, Cosmetic> parts = new EnumMap<>(Slot.class);
+        if (upright) {
+            for (Slot slot : Gear.SLOTS) {
+                Cosmetic cosmetic = slot == Slot.PELERYNA ? (flows ? back : null) : state.shown(slot);
+                if (!GearPart.of(cosmetic).isEmpty()) {
+                    parts.put(slot, cosmetic);
+                }
+            }
+        }
+        Gear.Moves moves =
+                new Gear.Moves(moved, state.speed, state.velocity.y(), state.bodySpeed, state.shaken, state.swing > 0);
+        state.shaken = false;
+        if (gear.update(player, parts, moves, yaw, tick)) {
+            state.resend = true;
+        }
+        if (parts.containsKey(Slot.PELERYNA) && tick % 5 == 0) {
+            double rad = Math.toRadians(state.body);
+            capeSparks(player, back, Math.sin(rad), -Math.cos(rad));
         }
         if (ride) {
             showRiders(player, state);
@@ -462,6 +490,7 @@ final class Wearers implements Listener {
             }
         }
         all.addAll(suits.riders(player.getUniqueId()));
+        all.addAll(gear.riders(player.getUniqueId()));
         if (!seated.equals(state.seated)) {
             // The server is about to send its own list, without ours: ours has to come after it.
             state.seated = seated;
@@ -499,42 +528,32 @@ final class Wearers implements Listener {
     }
 
     /**
-     * Headwear, gloves, boots, wings and the pieces of a suit are real items in the armour slots (see
+     * Headwear, armour, gloves, boots, cloaks and the pieces of a suit are real items in the armour slots (see
      * {@link WornItems}), so the game draws them on the body and moves them with the head, the
      * arms, the legs and the back, for the wearer and for everyone else. A slot that holds
      * anything that is not ours is left alone: real armour, or a game's shirt, always wins. A suit
      * shows only where the player wears no cosmetic.
      */
     private void updateShown(
-            Player player, Worn state, int index, Cosmetic wanted, Cosmetic wantedWings, Outfit.Piece suited) {
-        EquipmentSlot slot = SHOWN_SLOTS[index];
-        boolean chest = slot == EquipmentSlot.CHEST;
+            Player player, Worn state, EquipmentSlot slot, List<Cosmetic> wanted, Outfit.Piece suited) {
         ItemStack real = player.getInventory().getItem(slot);
         boolean ours = items.is(real);
-        Cosmetic shown = null;
-        Cosmetic wings = null;
-        Outfit.Piece piece = null;
-        if (real.isEmpty() || ours) {
-            shown = wanted;
-            wings = wantedWings;
-            if (shown == null && wings == null) {
-                piece = suited;
-                if (piece != null) {
-                    if (!ours || !piece.equals(state.pieces[index])) {
-                        player.getInventory().setItem(slot, items.item(piece, slot));
-                    }
-                } else if (ours) {
-                    player.getInventory().setItem(slot, null);
-                }
-            } else if (!ours || shown != state.shown[index] || (chest && wings != state.shownWings)) {
-                player.getInventory().setItem(slot, items.item(shown, wings));
+        boolean free = ours || real.isEmpty();
+        List<Cosmetic> shown = free ? wanted : List.of();
+        Outfit.Piece piece = free && shown.isEmpty() ? suited : null;
+        if (!shown.isEmpty()) {
+            if (!ours || !shown.equals(state.shown.get(slot))) {
+                player.getInventory().setItem(slot, items.item(shown, slot));
             }
+        } else if (piece != null) {
+            if (!ours || !piece.equals(state.pieces.get(slot))) {
+                player.getInventory().setItem(slot, items.item(piece, slot));
+            }
+        } else if (ours) {
+            player.getInventory().setItem(slot, null);
         }
-        state.shown[index] = shown;
-        state.pieces[index] = piece;
-        if (chest) {
-            state.shownWings = wings;
-        }
+        state.shown.put(slot, shown);
+        state.pieces.put(slot, piece);
     }
 
     /** Sparks off the boots: a few at every other step on the ground, a ring on landing. */
@@ -572,8 +591,8 @@ final class Wearers implements Listener {
 
     /** The living effects of the gloves and the boots at the hands and the feet (see {@link LimbFx}). */
     private void limbEffects(Player player, Worn state) {
-        Cosmetic gloves = state.shown[1];
-        Cosmetic boots = state.shown[2];
+        Cosmetic gloves = state.shown(Slot.REKAWICE);
+        Cosmetic boots = state.shown(Slot.BUTY);
         if (gloves == null && boots == null) {
             return;
         }
@@ -584,7 +603,7 @@ final class Wearers implements Listener {
             CosmeticLook.limbs(boots, viewers, at, LimbFx.points(true, body, false), tick, 0);
         }
         if (gloves != null) {
-            CosmeticLook.limbs(gloves, viewers, at, LimbFx.points(false, body, player.isSneaking()), tick, 2);
+            CosmeticLook.limbs(gloves, viewers, at, LimbFx.points(false, body, sneaking(player)), tick, 2);
         }
     }
 
@@ -616,7 +635,7 @@ final class Wearers implements Listener {
         if (boots == null) {
             return;
         }
-        boolean sneaking = player.isSneaking();
+        boolean sneaking = sneaking(player);
         Location seat = seat(player, state.body);
         for (int i = 0; i < 2; i++) {
             state.ankles[i].teleport(seat);
@@ -647,7 +666,7 @@ final class Wearers implements Listener {
 
     /** A burst at the hand that hits, for the gloves that have one. */
     private void gloveSparks(Player player, Worn state) {
-        Cosmetic gloves = state.shown[1];
+        Cosmetic gloves = state.shown(Slot.REKAWICE);
         Particle spark = gloves == null ? null : CosmeticLook.spark(gloves);
         if (spark == null) {
             return;
@@ -658,6 +677,11 @@ final class Wearers implements Listener {
         double x = at.getX() - Math.sin(rad) * 0.55 - Math.cos(rad) * side;
         double z = at.getZ() + Math.cos(rad) * 0.55 - Math.sin(rad) * side;
         viewers(player, at).spawnParticle(spark, x, at.getY() + 1.15, z, 6, 0.08, 0.08, 0.08, 0.02, null, false);
+    }
+
+    /** Whether the game holds the player's body bent. Flying, the same key only brings them down. */
+    static boolean sneaking(Player player) {
+        return player.getPose() == Pose.SNEAKING;
     }
 
     /** Where a riding display sits on the server: on top of the player, like the game seats it. */
@@ -725,11 +749,12 @@ final class Wearers implements Listener {
             if (flyer != null && !model) {
                 state.flyerEntity = pet(at, flyer);
             } else if (CosmeticLook.winged(flyer)) {
-                state.flyerParts[0] = display(at, model(flyer.model()), DRAGON_SCALE);
-                state.flyerParts[1] = display(at, model(flyer.model() + "_skrzydlo_l"), DRAGON_SCALE);
-                state.flyerParts[2] = display(at, model(flyer.model() + "_skrzydlo_p"), DRAGON_SCALE);
-                state.flyerParts[1].setInterpolationDuration(2);
-                state.flyerParts[2].setInterpolationDuration(2);
+                List<GearPart> parts = CosmeticLook.wingedParts(flyer);
+                for (int i = 0; i < parts.size(); i++) {
+                    state.flyerParts[i] = display(at, model(parts.get(i).model()), 1);
+                    state.flyerParts[i].setInterpolationDuration(2);
+                    state.flyerParts[i].setTransformation(GearPose.pet(parts.get(i), 0));
+                }
             } else if (flyer == Cosmetic.LATAJACY_AKWARIUM) {
                 state.flyerParts[0] = display(at, model(flyer.model()), BOWL_SCALE);
                 state.flyerParts[1] = display(at, model(flyer.model() + "_rybka"), FISH_SCALE);
@@ -763,10 +788,11 @@ final class Wearers implements Listener {
             }
             if (tick % 2 == 0) {
                 float flap = (float) (Math.sin(tick * 0.25) * 0.55 + 0.15);
-                // The wing drawn on the model's left (-x) shows on the display's +x side: the item
-                // display turns its item around (180 degrees), so the sides swap.
-                wing(state.flyerParts[1], 1, flap);
-                wing(state.flyerParts[2], -1, flap);
+                List<GearPart> parts = CosmeticLook.wingedParts(flyer);
+                for (int i = 1; i < parts.size(); i++) {
+                    state.flyerParts[i].setInterpolationDelay(0);
+                    state.flyerParts[i].setTransformation(GearPose.pet(parts.get(i), flap));
+                }
             }
             if (tick % 8 == 0) {
                 viewers(player, player.getLocation())
@@ -829,16 +855,6 @@ final class Wearers implements Listener {
         }
     }
 
-    /** Turns a dragon wing up or down around where it joins the body. */
-    private static void wing(ItemDisplay wing, int side, float flap) {
-        Quaternionf turn = new Quaternionf().rotateZ(side * flap);
-        Vector3f hinge = new Vector3f(side * WING_HINGE_X * DRAGON_SCALE, WING_HINGE_Y * DRAGON_SCALE, 0);
-        Vector3f shift = new Vector3f(hinge).sub(turn.transform(new Vector3f(hinge)));
-        wing.setInterpolationDelay(0);
-        wing.setTransformation(new Transformation(
-                shift, turn, new Vector3f(DRAGON_SCALE, DRAGON_SCALE, DRAGON_SCALE), new Quaternionf()));
-    }
-
     private static void removeFlyer(Worn state) {
         remove(state.flyerEntity);
         state.flyerEntity = null;
@@ -898,7 +914,7 @@ final class Wearers implements Listener {
         double rad = Math.toRadians(yaw);
         double backX = Math.sin(rad);
         double backZ = -Math.cos(rad);
-        boolean sneaking = player.isSneaking();
+        boolean sneaking = sneaking(player);
         if (back.mount() == BackMount.WINGS3D) {
             updateWings(player, state, back, yaw, sneaking, backX, backZ);
             return;
@@ -1012,7 +1028,8 @@ final class Wearers implements Listener {
             Vector3f topEdge = turn.transform(new Vector3f(0, CAPE_HALF_HEIGHT, 0));
             double behind = (sneaking ? CAPE_BEHIND + 0.12 : CAPE_BEHIND)
                     + AuraPattern.capeTurnGap(state.bodySpeed)
-                    + (stiff ? PACK_BEHIND : 0);
+                    + (stiff ? PACK_BEHIND : 0)
+                    + (state.shown(Slot.ZBROJA) == null ? 0 : Gear.OVER_ARMOUR);
             double under = sneaking ? CAPE_UNDER_TOP_SNEAKING : CAPE_UNDER_TOP;
             Vector3f shift = new Vector3f(0, (float) -under, (float) -behind).sub(topEdge);
             state.backDisplay.setInterpolationDelay(0);
@@ -1020,13 +1037,17 @@ final class Wearers implements Listener {
                     new Transformation(shift, turn, new Vector3f(1, 1, 1), new Quaternionf()));
         }
         if (tick % 5 == 0) {
-            Location at = player.getLocation();
-            double top = sneaking ? CAPE_TOP_SNEAKING : CAPE_TOP;
-            CosmeticLook.capeParticle(
-                    back,
-                    viewers(player, at),
-                    at.clone().add(backX * (CAPE_BEHIND + 0.15), top - 0.6, backZ * (CAPE_BEHIND + 0.15)));
+            capeSparks(player, back, backX, backZ);
         }
+    }
+
+    private void capeSparks(Player player, Cosmetic back, double backX, double backZ) {
+        Location at = player.getLocation();
+        double top = sneaking(player) ? CAPE_TOP_SNEAKING : CAPE_TOP;
+        CosmeticLook.capeParticle(
+                back,
+                viewers(player, at),
+                at.clone().add(backX * (CAPE_BEHIND + 0.15), top - 0.6, backZ * (CAPE_BEHIND + 0.15)));
     }
 
     /**
@@ -1039,7 +1060,7 @@ final class Wearers implements Listener {
             return;
         }
         boolean hovers = CosmeticLook.hovers(floating);
-        boolean sneaking = player.isSneaking();
+        boolean sneaking = sneaking(player);
         AuraPattern.Offset offset = hovers ? AuraPattern.hover(tick, sneaking) : AuraPattern.orbit(tick, sneaking);
         float spin = hovers ? player.getLocation().getYaw() : (tick * 4) % 360;
         float scale = hovers ? 0.8f : 0.5f;
@@ -1079,7 +1100,7 @@ final class Wearers implements Listener {
         }
         boolean hovers = CosmeticLook.hovers(floating);
         AuraPattern.Offset offset =
-                hovers ? AuraPattern.hover(tick, player.isSneaking()) : AuraPattern.orbit(tick, player.isSneaking());
+                hovers ? AuraPattern.hover(tick, sneaking(player)) : AuraPattern.orbit(tick, sneaking(player));
         AuraPattern.Offset lead = ahead(state);
         AuraPattern.Offset target = new AuraPattern.Offset(
                 at.getX() + offset.x() + lead.x(),
@@ -1214,6 +1235,7 @@ final class Wearers implements Listener {
     void onQuit(PlayerQuitEvent event) {
         items.sweep(event.getPlayer(), true);
         suits.forget(event.getPlayer().getUniqueId());
+        gear.forget(event.getPlayer().getUniqueId());
         Worn state = worn.remove(event.getPlayer().getUniqueId());
         if (state != null) {
             clear(state);
@@ -1281,6 +1303,15 @@ final class Wearers implements Listener {
         if (state != null) {
             state.swing = SWING_TICKS;
             gloveSparks(event.getPlayer(), state);
+        }
+    }
+
+    /** A blow shakes the arms and the legs of whom it hits, like in the game. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    void onHurt(EntityDamageEvent event) {
+        Worn state = worn.get(event.getEntity().getUniqueId());
+        if (state != null) {
+            state.shaken = true;
         }
     }
 

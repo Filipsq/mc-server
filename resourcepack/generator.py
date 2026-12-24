@@ -2068,6 +2068,9 @@ def shop():
     import toys
 
     toys.build(sys.modules[__name__])
+    import gear3d_pack
+
+    gear3d_pack.build(sys.modules[__name__])
     import shop3
 
     shop3.build(sys.modules[__name__])

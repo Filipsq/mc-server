@@ -70,13 +70,33 @@ def gloves():
     return [name for name, _, boot in wearables.names() if not boot]
 
 
+def _write(g, name, left, model):
+    g.write_json(model, "models", *f"{FOLDER}{name}_{'l' if left else 'r'}.json".split("/"), compact=True)
+
+
+def gauntlet(g, name):
+    """A glove drawn for the arm itself (gear3d.py): it is measured from the shoulder joint already."""
+    import gear3d
+    import gear3d_pack
+    piece = gear3d.baked(name)
+    at, size = piece.fit()
+    refs = [f"mchosting:item/kosmetyki/{name}_3d" if piece.still else None, f"mchosting:item/kosmetyki/{name}_3d_live" if piece.live else None]
+    for left, model in ((False, piece.model(*refs, (at, size))), (True, gear3d_pack.left_model(piece, *refs, (at, size)))):
+        model["display"] = display(at * (-1 if left else 1, 1, 1), size, left)
+        _write(g, name, left, model)
+
+
 def build(g):
-    """The gloves of the shop on the player's own hand. Their pictures are already in the pack (toys.py)."""
+    """The gloves of the shop on the player's own hand. Their pictures are already in the pack (toys.py, gear3d_pack.py)."""
+    import gear3d
     import headwear
     import toys
     import wearables
     for name, theme, boot in wearables.names():
         if boot:
+            continue
+        if name in gear3d.PIECES:
+            gauntlet(g, name)
             continue
         right = toys.single(g, theme, False)
         for left, parts in ((False, right), (True, [headwear.mirror(e) for e in right])):
@@ -88,5 +108,5 @@ def build(g):
             at = np.array([side, -11.2, 0.]) + turn @ middle * GLOVE
             keys = sorted(set(re.findall(r'"#(\w+)"', json.dumps(parts))))
             refs = {key: f"mchosting:item/kosmetyki/{name}_{key}" for key in keys}
-            g.write_json({"textures": {**refs, "particle": refs[keys[0]]}, "display": display(at, 1 / GLOVE, left, turn),
-                          "elements": parts}, "models", *f"{FOLDER}{name}_{'l' if left else 'r'}.json".split("/"), compact=True)
+            _write(g, name, left, {"textures": {**refs, "particle": refs[keys[0]]}, "display": display(at, 1 / GLOVE, left, turn),
+                                   "elements": parts})

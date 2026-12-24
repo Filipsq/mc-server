@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import pl.mchosting.server.api.Cosmetics;
@@ -20,7 +21,7 @@ class CosmeticTest {
             assertEquals(cosmetic, Cosmetic.byId(cosmetic.id()).orElseThrow());
         }
         for (Slot slot : Slot.values()) {
-            assertTrue(Cosmetic.in(slot).size() >= 4);
+            assertTrue(Cosmetic.inCategory(slot.category()).size() >= 4, slot.name());
         }
         assertEquals(Cosmetic.values().length, ids.size());
         assertEquals(
@@ -60,8 +61,8 @@ class CosmeticTest {
         assertEquals(BackMount.PACK, Cosmetic.PLECAK_LISEK.mount());
         assertEquals("peleryna.skrzydla_feniksa", Cosmetic.SKRZYDLA_FENIKSA.id());
         assertEquals(
-                "kosmetyki/zestaw/rekawice_ogniste__skrzydla_feniksa",
-                Pack.glovesWithWings(Cosmetic.REKAWICE_OGNISTE, Cosmetic.SKRZYDLA_FENIKSA));
+                "kosmetyki/zestaw/rekawice_ogniste__plaszcz_zorzy",
+                Pack.layers(List.of(Cosmetic.REKAWICE_OGNISTE, Cosmetic.PLASZCZ_ZORZY)));
         for (Cosmetic cosmetic : Cosmetic.values()) {
             assertEquals(cosmetic.slot() == Slot.PELERYNA, cosmetic.mount() != null, cosmetic.name());
         }

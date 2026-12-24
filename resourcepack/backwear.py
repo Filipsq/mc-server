@@ -404,6 +404,7 @@ def flat_item(kit, name, icon):
 
 
 def build(kit):
+    import gear3d
     gloves = [name for name, _, boot in wearables.names() if not boot]
     for name, draw in WINGS.items():
         if name in wings3d.WINGS:   # these pairs are 3D models now, not the game's elytra layer
@@ -418,6 +419,8 @@ def build(kit):
         flat_item(kit, name, wings_icon(face))
     # The 40x64 capes as 3D items, built like the older capes (square picture, cape in the middle).
     for name, drawing in capes2.MODELS.items():
+        if name in gear3d.PIECES:
+            continue
         art = capes2.draw(drawing)
         square = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
         square.paste(art, (12, 0))

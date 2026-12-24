@@ -300,11 +300,15 @@ def names():
 
 
 def build(kit):
+    import gear3d
     for name, theme, boot in names():
+        if name in gear3d.PIECES:
+            continue
         kit.save(layer(kit, theme, boot), "textures", "entity", "equipment", "humanoid", "kosmetyki", name + ".png")
         kit.write_json({"layers": {"humanoid": [{"texture": "mchosting:kosmetyki/" + name}]}},
                        "equipment", "kosmetyki", name + ".json")
-    # The items' own models (what the inventory and the shop show) are the 3D pairs of toys.py.
+    # The items' own models (what the inventory and the shop show) are the 3D pairs of toys.py. The ones of gear3d.py have
+    # everything from gear3d_pack.py.
 
 
 def _limb(x0, y0, z0, w, h, d, u0, v0, ref, mirror=False, grow=0.0):

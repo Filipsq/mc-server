@@ -451,7 +451,10 @@ def ankle_wing(kit):
 
 
 def build(kit):
+    import gear3d
     for name, theme, is_boot in wearables.names():
+        if name in gear3d.PIECES:
+            continue
         wearable(kit, name, theme, is_boot, seed_of(name))
     tex = theme_textures(kit, "niebios", seed_of("buty_niebios"))
     wing = ankle_wing(kit)
