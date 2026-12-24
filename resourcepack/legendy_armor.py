@@ -302,7 +302,7 @@ def hands(g):
 
     legendy/zbroja/rekaw is in the other hand: the armour's icon next to the hotbar. legendy/pasek is anything on the
     hotbar but the weapon; the second name says what it is: a companion (as in the folder items/legendy), "kompas",
-    "gwiazda", "szmaragd", or nothing at all for a slot that looks empty. There the players see their own hand, and a companion stands
+    "gwiazda", "szmaragd", "sight_…" (whom the player sees), or nothing at all for a slot that looks empty. There the players see their own hand, and a companion stands
     on it (HELD in v2/build.py); the others are held like any item of the game."""
     icon = looks(0, [(name + short, plain(ROOT + "ikona/" + name + "_chest")) for name in SETS for short in ("", SHORT)])
     g.write_json({"model": composite(select("display_context", [("gui", icon)]), sleeve())},
@@ -311,6 +311,7 @@ def hands(g):
     companions = sorted(f[:-5] for f in os.listdir(folder) if re.fullmatch(r"h\d+(_s\d)?\.json", f))
     items = [("kompas", plain("item/legendy/ui/menu/compass")), ("gwiazda", plain("minecraft:item/nether_star")),
              ("szmaragd", plain("minecraft:item/emerald"))]
+    items += [(name, plain("item/legendy/ui/menu/" + name)) for name in ("sight_all", "sight_players", "sight_nobody")]
     things = [(name, plain("item/legendy/" + name)) for name in companions] + items
     g.write_json({"model": composite(looks(1, things), looks(1, [(name, EMPTY) for name, _ in items], own()), sleeve())},
                  "items", "legendy", "pasek.json", compact=True)

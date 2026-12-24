@@ -1,6 +1,6 @@
 """The window "Ustawienia kompanów" (area "team", window 6; Java: CompanionSettingsScreen).
 
-Row by row: how large the player's companions are, how the player sees them, those of others, their effects, four
+Row by row: how large the player's companions are, how the player sees them, whom of the others, their effects, four
 switches, and the door, "Przywróć" and the cross. The window shows every choice as not made and every switch as off; what
 is chosen is drawn over it by Java (one glyph per button, in the order of CompanionChoice).
 
@@ -23,7 +23,7 @@ CHOICES = (
     (0, "Rozmiar", "widzą go wszyscy", ((0, 3, "Małe"), (3, 3, "Standardowe"), (6, 3, "Duże"))),
     (1, "Twoi kompani", "jak widzisz ich Ty", ((0, 2, "Dynamiczni"), (2, 2, "Zawsze pełni"),
                                                (4, 3, "Przy umiejętnościach"), (7, 2, "Ukryci"))),
-    (2, "Kompani innych graczy", "gdy gracie w duecie", ((0, 4, "Widoczni"), (5, 4, "Ukryci"))),
+    (2, "Inni gracze", "w duecie; też na pasku, slot 6", ((0, 3, "Z kompanami"), (3, 3, "Sami gracze"), (6, 3, "Ukryci"))),
     (3, "Efekty kompanów", "efekty broni: okno Broń", ((0, 3, "Niskie"), (3, 3, "Średnie"), (6, 3, "Wysokie"))),
 )
 # (first column, words, off, on)
@@ -86,7 +86,7 @@ def overlays():
         G.glyph("team", CHOSEN + k, f"companions_{k}", image, HIGH, 13 - (G.slot_xy(row * 9)[1] + TOP))
 
 
-def preview(path, chosen=(1, 3, 7, 10, 12, 13, 14, 15)):
+def preview(path, chosen=(1, 3, 7, 11, 13, 14, 15, 16)):
     import legendy_gui_squad
     image = window(legendy_gui_squad.base)
     for k, (row, column, columns, _, on, tone) in enumerate(_all()):

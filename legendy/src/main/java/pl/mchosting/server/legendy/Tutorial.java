@@ -123,6 +123,7 @@ final class Tutorial {
         if (m.tutorial != null) m.tutorial.leave();
         m.tutorial = null;
         Plaza.set(m, SAVED, TutorialStep.DONE);
+        m.sight(true);
     }
 
     // --------------------------------------------------------------------- what the rest of the game asks
@@ -230,6 +231,7 @@ final class Tutorial {
         member.roster.gems += TutorialStep.REWARD;
         member.satchel.gift(1);
         member.save();
+        member.sight(true);
         over = FAREWELL;
         member.tell("<gold>✦ Samouczek ukończony! <aqua>+" + TutorialStep.REWARD
                 + " ◆ <white>i jedno jajko za darmo w Wylęgarni.");
@@ -239,6 +241,8 @@ final class Tutorial {
 
     /** The first words, once the player sees the plaza. */
     void welcome() {
+        // The eye on the hotbar (Sight) comes when all this is learnt.
+        member.sight(true);
         member.tell("<gold>✦ Witaj w Legendach! <white>Samouczek pokaże Ci wszystko po kolei: " + TutorialStep.COUNT
                 + " kroków, około 5 minut. <gray>Na końcu czeka nagroda. Możesz wyjść i wrócić, postęp się zapisuje.");
         boolean first = step == TutorialStep.WALK;
