@@ -659,7 +659,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             int slot = m.player.getInventory().getHeldItemSlot();
             if (e.getClickedBlock() != null
                     && e.getClickedBlock().getType().name().endsWith("ANVIL")) {
-                menus.forge(m);
+                menus.weapons(m);
                 return;
             }
             // The magic book of the companions' station (Colosseum.STATIONS) opens the companions without the druid.
@@ -717,7 +717,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             Member m = members.get(player.getUniqueId());
             if (event.getHand() == EquipmentSlot.HAND && m != null) {
                 switch (keeper) {
-                    case Colosseum.FORGE_STATION -> menus.forge(m);
+                    case Colosseum.FORGE_STATION -> menus.weapons(m);
                     case Colosseum.ARMOR_STATION -> menus.armor(m);
                     case Colosseum.ALCHEMIST_STATION -> menus.alchemist(m);
                     default -> menus.companions(m);

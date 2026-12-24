@@ -6,12 +6,9 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
-import java.util.function.IntConsumer;
 import java.util.stream.Collectors;
-import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
-import org.bukkit.Sound;
 import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.MenuArt.Align;
 import pl.mchosting.server.legendy.SquadArt.Canvas;
@@ -23,53 +20,17 @@ import pl.mchosting.server.legendy.SynergyView.Bond;
 /**
  * Base of the windows of the player's companions (Fiq 2026-12-24: "zaprojektować od nowa"): the team, one companion, the
  * collection and what they lead to. The rules they share: a left click on a companion of the player opens its card, a
- * right one puts it on the team or takes it off, also on the hotbar under the window; the door goes one step back; a
- * change of the team ends in the window of the team.
+ * right one puts it on the team or takes it off, also on the hotbar under the window; a change of the team ends in the
+ * window of the team.
  */
-abstract class SquadScreen extends MenuScreen {
-    /** Where the door leads and what it is called there. */
-    record Way(String where, Runnable open) {}
-
+abstract class SquadScreen extends PaintedScreen {
     final Roster roster;
     final Squad squad;
-    final Way out;
 
     SquadScreen(Menus menus, Member member, Way out) {
-        super(menus, member);
+        super(menus, member, out);
         this.roster = member.roster;
         this.squad = menus.squad;
-        this.out = out;
-    }
-
-    /** What the window is called: for players without the resource pack, and at the doors that lead back to it. */
-    abstract String name();
-
-    /** One of the windows of {@link SquadArt}. */
-    abstract int window();
-
-    /** Looks up what the window is about to show; the first thing whenever it opens. */
-    void read() {}
-
-    /** Draws names, numbers and lit buttons over the window. */
-    abstract void draw(Canvas canvas);
-
-    @Override
-    final Component title() {
-        read();
-        Canvas canvas = new Canvas(window());
-        draw(canvas);
-        return canvas.build(player, name());
-    }
-
-    /** The way back to this window, as it was left. */
-    final Way here() {
-        return new Way(name(), this::open);
-    }
-
-    /** The door and the cross. */
-    final void doors() {
-        back(out.where(), out.open());
-        close();
     }
 
     // ------------------------------------------------------------------------------------------ clicks
@@ -117,11 +78,6 @@ abstract class SquadScreen extends MenuScreen {
 
     final void team() {
         new TeamScreen(menus, member).open();
-    }
-
-    final void turned() {
-        player.playSound(player, Sound.ITEM_BOOK_PAGE_TURN, .7f, 1);
-        open();
     }
 
     // ------------------------------------------------------------------------------------------ cards
@@ -176,12 +132,6 @@ abstract class SquadScreen extends MenuScreen {
 
     // ------------------------------------------------------------------------------------------ tiles
 
-    /** The slots of the tile in row {@code row} of the window. */
-    static int[] tile(int row, int column) {
-        int first = 9 * row + 3 * column;
-        return rect(first, first + 2);
-    }
-
     /** The tile of a companion of the player: its name, its elements and its strength. */
     final Canvas tile(Canvas tile, int hero, boolean power) {
         tile.draw(Sheet.PLATE, roster.team.contains(hero) ? 1 : 0)
@@ -194,28 +144,6 @@ abstract class SquadScreen extends MenuScreen {
         if (!power) return tile;
         int x = 21 + (elements.size() + 1) * step;
         return tile.number(Digits.TILE, String.valueOf(roster.power(hero)), x, Align.LEFT, SquadArt.GOLD);
-    }
-
-    /** "3 / 12" between the arrows. */
-    static void pages(Canvas canvas, int page, int pages) {
-        canvas.number(Digits.PAGE, page + 1 + " / " + pages, 61, Align.CENTER, SquadArt.PALE);
-    }
-
-    /** The two arrows; pale where there is no further page. */
-    final void pages(int page, int pages, IntConsumer turn) {
-        arrow(46, "previous", "Poprzednia strona", page > 0 ? () -> turn.accept(page - 1) : null);
-        arrow(49, "next", "Następna strona", page + 1 < pages ? () -> turn.accept(page + 1) : null);
-    }
-
-    private void arrow(int slot, String icon, String name, Runnable action) {
-        if (action == null && !player.hasResourcePack()) return;
-        put(
-                slot,
-                item(action != null ? Material.ARROW : Material.GRAY_DYE)
-                        .name((action != null ? TURQUOISE : MUTED) + name)
-                        .model(player, "common", action != null ? icon : icon + "_off")
-                        .build(),
-                action);
     }
 
     // ------------------------------------------------------------------------------------------ the title bar
@@ -247,8 +175,6 @@ abstract class SquadScreen extends MenuScreen {
     }
 
     // ------------------------------------------------------------------------------------------ bonuses
-
-    static final int[] STRIP = rect(36, 44);
 
     /** The strip with the bonuses of a team and what they are worth; false when it has none. */
     final boolean bonuses(Canvas canvas, List<Integer> team) {
@@ -299,17 +225,5 @@ abstract class SquadScreen extends MenuScreen {
         CompanionItems.bonuses(b, roster, next);
         if (SynergyView.active(next).isEmpty()) b.line("Ta drużyna nie ma bonusu, liczy się sama siła.");
         area(STRIP, b.hidden(player).build(), (Runnable) null);
-    }
-
-    // ------------------------------------------------------------------------------------------ the last row
-
-    /** The large button in the middle of the last row. */
-    static final int[] WIDE = rect(46, 52);
-
-    final void wide(Material material, String name, String line, Runnable action) {
-        Builder b = item(material).name(name);
-        if (line != null) b.line(line);
-        if (action != null) b.action("Kliknij", "potwierdź");
-        area(WIDE, b.hidden(player).build(), action);
     }
 }

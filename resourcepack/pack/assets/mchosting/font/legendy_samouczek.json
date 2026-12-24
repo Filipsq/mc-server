@@ -372,28 +372,10 @@
     {
       "type": "bitmap",
       "file": "mchosting:font/legendy_samouczek/lit_forge_0.png",
-      "height": 26,
-      "ascent": -72,
+      "height": 27,
+      "ascent": -38,
       "chars": [
         ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_samouczek/lit_forge_1.png",
-      "height": 26,
-      "ascent": -72,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_samouczek/lit_forge_2.png",
-      "height": 26,
-      "ascent": -72,
-      "chars": [
-        ""
       ]
     },
     {

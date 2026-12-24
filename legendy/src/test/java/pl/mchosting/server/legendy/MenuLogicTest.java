@@ -142,8 +142,6 @@ final class MenuLogicTest {
         }
         assertEquals("112s", StationScreen.seconds(448));
         assertEquals("63.5s", StationScreen.seconds(254));
-        assertEquals("+0%", ForgeScreen.bonus(1));
-        assertEquals("+76%", ForgeScreen.bonus(20));
     }
 
     @Test

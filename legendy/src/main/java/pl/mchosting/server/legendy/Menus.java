@@ -16,7 +16,7 @@ import pl.mchosting.server.legendy.TutorialStep.Door;
 
 /**
  * Entry points of the menus of the area "menu" (main menu, compass, dungeon map, trials,
- * statistics, hatchery, armoury, stations, playing in two) and the few plugin actions they need. Made once by
+ * statistics, hatchery, weapons, stations, playing in two) and the few plugin actions they need. Made once by
  * {@link LegendyPlugin}.
  */
 final class Menus {
@@ -40,6 +40,7 @@ final class Menus {
     final Guilds guilds;
     final Duos duos;
     final Squad squad = new Squad(this);
+    final Smith smith = new Smith(this);
     private final TeleportCooldown cooldown = new TeleportCooldown(TeleportCooldown.DEFAULT_MILLIS);
 
     Menus(Plugin plugin, Guilds guilds, Duos duos, Hooks hooks) {
@@ -119,9 +120,11 @@ final class Menus {
         new RainbowScreen(this, m).open();
     }
 
-    void armory(Member m) {
+    /** The card of the weapon in hand: its upgrade and, a click away, all other weapons. */
+    void weapons(Member m) {
         if (Tutorial.shut(m, Door.FORGE)) return;
-        new ArmoryMenu(this, m).open();
+        var held = CombatData.armory().get(m.loadout.equipped());
+        new WeaponCard(this, m, new PaintedScreen.Way("menu Legend", () -> home(m)), held).open();
     }
 
     /** The armour of the player: what they wear, have and can forge. */
@@ -141,19 +144,13 @@ final class Menus {
         new WareScreen(this, m, ware).open();
     }
 
-    /** The anvil in the forge: upgrading the weapon in hand. */
-    void forge(Member m) {
-        if (Tutorial.shut(m, Door.FORGE)) return;
-        new ForgeScreen(this, m).open();
-    }
-
     void guild(Member m) {
         if (Tutorial.shut(m, Door.REST)) return;
         guilds.open(m);
     }
 
     /** How the player wants to see companions. */
-    void companionSettings(Member m, SquadScreen.Way out) {
+    void companionSettings(Member m, PaintedScreen.Way out) {
         if (Tutorial.shut(m, Door.HELPERS)) return;
         new CompanionSettingsScreen(this, m, out).open();
     }
@@ -179,7 +176,7 @@ final class Menus {
     }
 
     /** Trading copies of companions with the partner of a duo. */
-    void trade(Member m, SquadScreen.Way out) {
+    void trade(Member m, PaintedScreen.Way out) {
         if (Tutorial.shut(m, Door.REST)) return;
         new TradeScreen(this, m, out).open();
     }
@@ -191,7 +188,7 @@ final class Menus {
     /** Opens the window of Colosseum station {@code station} (index of {@link Plaza#NAMES}). */
     void station(Member m, int station) {
         switch (station) {
-            case 0, 4 -> armory(m);
+            case 0, 4 -> weapons(m);
             case 1 -> companions(m);
             case Colosseum.GILDIA -> guild(m);
             case Colosseum.PROBY -> trials(m);

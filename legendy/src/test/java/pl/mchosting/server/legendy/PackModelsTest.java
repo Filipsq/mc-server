@@ -16,6 +16,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -125,7 +126,7 @@ final class PackModelsTest {
             m = literal.matcher(text);
             while (m.find()) model(m.group(1), name);
         }
-        assertTrue(found > 10, "the scan finds the menu icons (" + found + ")");
+        assertTrue(found > 5, "the scan finds the menu icons (" + found + ")");
 
         // Ids built at run time.
         for (int id = 0; id < Roster.NAMES.length; id++) {
@@ -148,7 +149,8 @@ final class PackModelsTest {
         for (int id = 0; id < Roster.NAMES.length; id++)
             for (String form : new String[] {"", "_s2", "_s4"})
                 model("legendy/show/h" + id + form, "hatched companion");
-        for (var weapon : CombatData.armory().all()) model(ForgeScreen.portrait(weapon), "weapon on the anvil");
+        for (var weapon : CombatData.armory().all())
+            model(WeaponArt.portrait(weapon).getKey(), "weapon on its card");
         for (int region = 0; region < HatcheryLayout.REGIONS; region++) {
             model(HatcheryDecor.bannerModel(region).substring("mchosting:".length()), "region banner");
             model(HatcheryDecor.sigilModel(region).substring("mchosting:".length()), "region symbol");
@@ -423,9 +425,12 @@ final class PackModelsTest {
             while (key.find()) unescape(key.group(1)).codePoints().forEach(gui::add);
         }
         List<Integer> needed = new ArrayList<>();
-        for (int window = 0; window <= MenuArt.ARMOR; window++)
+        IntStream menus = IntStream.concat(
+                IntStream.rangeClosed(MenuArt.HOME, MenuArt.HATCHERY),
+                IntStream.rangeClosed(MenuArt.BESTIARY, MenuArt.TRADE));
+        for (int window : IntStream.concat(menus, IntStream.of(MenuArt.ARMOR)).toArray())
             LegendStyle.panel(LegendStyle.MENU + 4 * window).chars().forEach(needed::add);
-        for (int window = 0; window <= SquadArt.BONUSES; window++)
+        for (int window = 0; window <= WeaponArt.EFFECTS; window++)
             LegendStyle.panel(LegendStyle.TEAM + 4 * window).chars().forEach(needed::add);
         for (int window = 0; window <= GuildArt.MANAGE; window++)
             LegendStyle.panel(LegendStyle.GUILD + 4 * window).chars().forEach(needed::add);

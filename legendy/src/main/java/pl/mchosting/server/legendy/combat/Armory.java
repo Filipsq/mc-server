@@ -16,6 +16,8 @@ public final class Armory {
         for (var entry : raw.entrySet())
             weapons.put(entry.getKey(), WeaponSpec.parse(entry.getKey(), (Map<String, Object>) entry.getValue()));
         if (weapons.isEmpty()) throw new IllegalArgumentException("No weapons configured");
+        // Measured now, so that nobody waits for it when a window opens.
+        weapons.values().forEach(Sparring::damage);
     }
 
     public WeaponSpec get(String id) {

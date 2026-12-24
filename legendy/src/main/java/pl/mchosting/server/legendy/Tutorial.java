@@ -352,7 +352,7 @@ final class Tutorial {
                 screen instanceof MapScreen
                         ? TutorialCue.ENTER
                         : screen instanceof HomeScreen ? TutorialCue.MAP : TutorialCue.MENU;
-            case FORGE -> screen instanceof ForgeScreen ? TutorialCue.FORGE : TutorialCue.ANVIL;
+            case FORGE -> screen instanceof WeaponScreen ? TutorialCue.FORGE : TutorialCue.ANVIL;
         };
     }
 

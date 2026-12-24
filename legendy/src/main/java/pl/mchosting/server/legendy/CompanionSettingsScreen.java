@@ -13,9 +13,9 @@ final class CompanionSettingsScreen extends MenuScreen {
 
     private static final int[] RESET = {48, 49, 50};
 
-    private final SquadScreen.Way out;
+    private final PaintedScreen.Way out;
 
-    CompanionSettingsScreen(Menus menus, Member member, SquadScreen.Way out) {
+    CompanionSettingsScreen(Menus menus, Member member, PaintedScreen.Way out) {
         super(menus, member);
         this.out = out;
     }

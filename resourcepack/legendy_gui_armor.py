@@ -238,7 +238,10 @@ def _mark(k):
 
 def overlay_frame():
     """A white frame for a part; Java tints it with the colour of the set."""
-    return M.overlay_rarity()
+    image = Image.new("RGBA", (M.s(18), M.s(18)), (0, 0, 0, 0))
+    ImageDraw.Draw(image).rounded_rectangle((0, 0, M.s(18) - 1, M.s(18) - 1), radius=M.s(2), fill=(255, 255, 255, 46),
+                                            outline=(255, 255, 255, 255), width=5)
+    return image
 
 
 def overlay_fragments(count):

@@ -494,7 +494,7 @@ final class DuoScreen extends MenuScreen {
                         .action("LPM", "otwórz wymianę")
                         .hidden(player)
                         .build(),
-                () -> menus.trade(member, new SquadScreen.Way("Duet", this::open)));
+                () -> menus.trade(member, new PaintedScreen.Way("Duet", this::open)));
         boolean friends = duos.areFriends(player, other);
         area(
                 BEFRIEND,

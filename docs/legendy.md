@@ -75,7 +75,7 @@ Sześć zestawów po cztery części: głowa, tors z rękawicami, nogi i buty. K
 | Całun Noxa | Astralne Ruiny, lochy 46–50 | +4% szansy na krytyk | krytyk bije ×2 zamiast ×1,6 |
 
 - Za każdy wygrany loch krainy dostajesz fragment jej zbroi, a za ostatni w krainie dwa. Cztery fragmenty i kryształy zamieniasz w jedną część.
-- Zbroją zajmuje się Zbrojmistrz: stoi po prawej stronie drogi od wejścia na plac, kuje napierśnik, a manekin obok niego pokazuje po kolei wszystkie zestawy. PPM na nim, na pniu albo na manekinie otwiera okno zbroi. To samo okno otwiera „Zbroja” w kompasie, przycisk „Zbroja” w oknie Broń i przy Kowadle oraz klik w napierśnik w ekwipunku (E).
+- Zbroją zajmuje się Zbrojmistrz: stoi po prawej stronie drogi od wejścia na plac, kuje napierśnik, a manekin obok niego pokazuje po kolei wszystkie zestawy. PPM na nim, na pniu albo na manekinie otwiera okno zbroi. To samo okno otwiera „Zbroja” w menu Legend i w kompasie oraz klik w napierśnik w ekwipunku (E).
 - Klik w część zakłada ją, zdejmuje albo wykuwa. Po prawej stronie okna manekin pokazuje to, co masz na sobie.
 - Zbroję zmieniasz tylko w Koloseum, nie w trakcie wyprawy. W duecie życie obu graczy to jedna pula, więc bonusy do HP się sumują.
 - Kupione kosmetyki są ważniejsze od wyglądu zbroi: czapka, rękawice, buty, peleryna i plecak zostają na wierzchu, a bonusy zbroi działają dalej.
@@ -312,6 +312,6 @@ Każdy uczestnik potrzebuje wyniku 50. lochu w Sali rekordów. Otwórz kafelek P
 
 ## Sterowanie i wylęgarnia
 
-W Koloseum slot 9 otwiera kompas Koloseum, a slot 7 menu Legend z Mapą lochów, Pomocnikami, Wylęgarnią, Zbrojownią, Gildią, Próbami Mistrzów, Statystykami i powrotem do lobby. Otwórz Wylęgarnię w menu albo podejdź do jajka i kliknij PPM z bronią. Po wybraniu jajka zobaczysz pięć możliwych wyników, ich szanse i oznaczenia odkrytych pomocników. Przyciski ×1, ×4 i ×10 wykluwają za kryształy.
+W Koloseum slot 9 otwiera kompas Koloseum, a slot 7 menu Legend z Mapą lochów, Pomocnikami, Wylęgarnią, Bronią, Zbroją, Gildią, Próbami Mistrzów, Statystykami i powrotem do lobby. Otwórz Wylęgarnię w menu albo podejdź do jajka i kliknij PPM z bronią. Po wybraniu jajka zobaczysz pięć możliwych wyników, ich szanse i oznaczenia odkrytych pomocników. Przyciski ×1, ×4 i ×10 wykluwają za kryształy.
 
 LPM z bronią dystansową pokazuje strzał także poza placem treningowym. PPM na broni lub pomocniku pozwala obejrzeć efekt umiejętności w lobby. Próby nie dają kryształów ani doświadczenia.

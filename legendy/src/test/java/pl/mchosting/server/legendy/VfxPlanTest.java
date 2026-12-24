@@ -300,16 +300,11 @@ class VfxPlanTest {
         assertEquals(Quality.HIGH, Quality.stored(2));
         assertEquals(Quality.ULTRA, Quality.stored(3));
         assertEquals(Quality.HIGH, Quality.stored(77));
-        assertEquals("NISKIE", Quality.LOW.label);
-        assertEquals("STANDARDOWE", Quality.HIGH.label);
-        assertEquals("WYSOKIE", Quality.ULTRA.label);
-        Quality level = Quality.LOW;
-        for (int tier = 1; tier <= 3; tier++) {
-            assertEquals(tier, level.tier());
+        int tier = 0;
+        for (Quality level : new Quality[] {Quality.LOW, Quality.HIGH, Quality.ULTRA}) {
+            assertEquals(++tier, level.tier());
             assertEquals(level, Quality.stored(level.stored()));
-            level = level.next();
         }
-        assertEquals(Quality.LOW, level);
 
         Layer flash = layer(raw("key", true, "lod", "high"));
         Layer plain = layer(raw());

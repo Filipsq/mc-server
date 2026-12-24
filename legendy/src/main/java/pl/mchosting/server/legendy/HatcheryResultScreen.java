@@ -283,7 +283,7 @@ final class HatcheryResultScreen extends MenuScreen {
             }
             case FULL -> {
                 ping();
-                new WhomScreen(menus, member, new SquadScreen.Way("wynik wyklucia", this::open), hero).open();
+                new WhomScreen(menus, member, new PaintedScreen.Way("wynik wyklucia", this::open), hero).open();
             }
             default -> open();
         }
