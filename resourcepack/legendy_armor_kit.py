@@ -204,14 +204,16 @@ class Piece:
                     self.box(name, at + m @ low_at, (size[0] + .14, high, size[2] + .28) if way[1] else (size[0] + .28, high, size[2] + .14), m @ twist, pair)
         return self
 
-    def band(self, mat, points, wide, thick, n=10, pair=False, side=(0, 0, 1), mats=None, narrow=None):
-        """A ribbon along a curve; `side` is where its flat side looks."""
+    def band(self, mat, points, wide, thick, n=10, pair=False, side=(0, 0, 1), mats=None, narrow=None, own=None):
+        """A ribbon along a curve; `side` is where its flat side looks, and `own` the same for the player who wears it."""
         spots = self.path(points, n)
         for i, (a, b) in enumerate(zip(spots, spots[1:])):
             t = i / max(1, n - 1)
             w = wide if narrow is None else wide + (narrow - wide) * t
             name = mats[min(len(mats) - 1, int(t * len(mats)))] if mats else mat
-            self.box(name, (a + b) / 2, (w, float(np.linalg.norm(b - a)) + .5, thick), along(b - a, side(t) if callable(side) else side), pair, soft=True, slip=-5 * i % 15)
+            m, worn = (None if k is None else along(b - a, k(t) if callable(k) else k) for k in (side, own))
+            only = None if i in (0, n - 1) else ("north", "south", "east", "west")      # the ends are in the next piece
+            self.box(name, (a + b) / 2, (w, float(np.linalg.norm(b - a)) + .5, thick), m, pair, only=only, soft=True, slip=-5 * i % 15, own=worn)
         return self
 
     def tufts(self, mat, spots, size, seed=1, pair=False, hang=0.):
