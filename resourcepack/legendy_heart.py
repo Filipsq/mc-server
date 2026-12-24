@@ -236,8 +236,8 @@ def rim(sheet, colours):
 
 
 def core(region, stage):
-    colours, sheet = STONES[region], Sheet(256, 128)
-    body, uv = Body(sheet, 2.6), rim(sheet, STONES[region])
+    colours, sheet = STONES[region], Sheet(256, 64)
+    body, uv = Body(sheet, 2.05), rim(sheet, STONES[region])
     grown(body, (8, 0, 8), (0, 1, 0), 32, 6.2, gem(colours, stage, 1), uv, first=8, shoulder=.72, tail=.3, lean=(1.1, -.7), thick=.36)
     # Smaller stones on its sides, so it is a piece of nature and not a cut jewel.
     for angle, height, way, length, radius in ((40, 9.5, .62, 13, 2.5), (165, 13.5, .5, 11.5, 2.2), (285, 8, .72, 11, 2.1)):
@@ -250,7 +250,7 @@ def core(region, stage):
 
 
 def splinter(region):
-    colours, sheet = STONES[region], Sheet(128, 64)
+    colours, sheet = STONES[region], Sheet(128, 48)
     body, uv = Body(sheet, 2.2), rim(sheet, STONES[region])
     grown(body, (8, 0, 8), (0, 1, 0), 16, 3, gem(colours, 0, 40, top=16.), uv, first=0, shoulder=.62, lean=(.5, .4), thick=.32)
     grown(body, (9.6, 0, 8.6), (.42, 1, .2), 8.6, 1.7, gem(colours, 0, 41, top=16., still=.05), uv, first=20, sides=5, shoulder=.6, thick=.24)
@@ -297,7 +297,7 @@ def glyph(index, colours):
 
 
 def base(region):
-    colours, sheet = BASES[region], Sheet(128, 128)
+    colours, sheet = BASES[region], Sheet(128, 112)
     body = Body(sheet, 2.)
     heart = AXIS + (0, 2, 0)
 
