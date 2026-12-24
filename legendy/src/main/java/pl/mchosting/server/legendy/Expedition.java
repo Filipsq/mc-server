@@ -7,8 +7,10 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
+import org.bukkit.EntityEffect;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
@@ -24,6 +26,7 @@ import org.bukkit.persistence.PersistentDataType;
 import pl.mchosting.server.api.AccountXp;
 import pl.mchosting.server.api.ProfileService;
 import pl.mchosting.server.api.Stats;
+import pl.mchosting.server.legendy.Alchemy.Money;
 import pl.mchosting.server.legendy.act.Gesture;
 import pl.mchosting.server.legendy.act.Size;
 import pl.mchosting.server.legendy.act.Strikes;
@@ -649,7 +652,12 @@ final class Expedition {
 
     /** Whether there is a fight in which companions can use their abilities, also while the boss changes its form. */
     private boolean open() {
-        return battle != null && gate <= 0 && victoryFrames <= 0 && target != null && battle.enemy > 0;
+        return battle != null
+                && revival == null
+                && gate <= 0
+                && victoryFrames <= 0
+                && target != null
+                && battle.enemy > 0;
     }
 
     /**
@@ -701,6 +709,9 @@ final class Expedition {
     private final Preload ahead = new Preload();
     /** The mapped dungeon the party is walking through, or null in the lobby and in ten-room dungeons. */
     Delve delve;
+
+    /** The party has fallen and decides whether to rise for mcoins, or null; until then the whole fight stands still. */
+    private Revival revival;
 
     /** The dirt a boss breaks out of; enemies of ordinary rooms have their own in {@link Pack}. */
     private Breach breach;
@@ -924,6 +935,7 @@ final class Expedition {
     }
 
     void clear() {
+        forgetRevival();
         if (party.isEmpty()) {
             leaveDelve();
             ahead.release();
@@ -1160,7 +1172,7 @@ final class Expedition {
     /** Calls the boss or a mini-boss of this dungeon into the test arena. */
     void summonBoss(boolean mini) {
         restArena();
-        battle.wave = mini ? 3 : Battle.FINAL;
+        battle.wave = mini ? 3 + 3 * (battle.level % 3) : Battle.FINAL;
         battle.enemy = battle.maxEnemy();
         enemy();
     }
@@ -1374,7 +1386,7 @@ final class Expedition {
         });
         target.customName(text("<gold>" + battle.name()));
         if (boss || battle.mini()) {
-            bossModel = new BossModel(target.getLocation(), battle.zone, frame, battle.mini() ? battle.wave / 3 : 0);
+            bossModel = new BossModel(target.getLocation(), battle.zone, battle.mini() ? battle.wave / 3 : 0);
             // The ground gives way under the lord of the region.
             if (breach != null) breach.clear();
             breach = new Breach(world, battle.zone);
@@ -1455,7 +1467,7 @@ final class Expedition {
         }
         int elapsed = frame - transformStart;
         if (elapsed < 8) {
-            bossModel.transform(frame, elapsed, aim);
+            bossModel.transform(elapsed, aim);
             if (elapsed == 4) {
                 world.spawnParticle(Particle.EXPLOSION, target.getLocation().add(0, 2, 0), 6, 1, 1, 1, .03);
                 for (int i = 0; i < 12; i++) {
@@ -1522,12 +1534,18 @@ final class Expedition {
 
     /** True while weapons can hit something: a fight is on and nothing (gate, boss change, victory) pauses it. */
     boolean engaged() {
-        return battle != null && arrival == null && gate == 0 && victoryFrames == 0 && !shifting() && battle.enemy > 0;
+        return battle != null
+                && revival == null
+                && arrival == null
+                && gate == 0
+                && victoryFrames == 0
+                && !shifting()
+                && battle.enemy > 0;
     }
 
     /** True between two fights, while a portal waits: weapons swing, but there is nothing to hit or to win. */
     boolean resting() {
-        return battle != null && arrival == null && gate > 0 && victoryFrames == 0;
+        return battle != null && revival == null && arrival == null && gate > 0 && victoryFrames == 0;
     }
 
     /** True in the short window after the whole party dodged a boss attack; hits count for more. */
@@ -2237,7 +2255,7 @@ final class Expedition {
             Location pos = focus.player.getLocation();
             pursue(origin, pos);
             if (frame < nextWarning) {
-                bossModel.pose(frame, aim, 0, 0);
+                bossModel.pose(aim, 0, 0);
                 return;
             }
             int move = rage ? Hazard.secondMove(sequence++) : Hazard.attack(battle.wave, sequence++);
@@ -2270,7 +2288,7 @@ final class Expedition {
             bossModel.announce(impactFrame - frame);
             world.playSound(origin, Sound.BLOCK_NOTE_BLOCK_BASS, 1, .65f + .2f * (move % 3));
             struck = DangerShape.of(warning, impactFrame - frame);
-            show.begin(warning, struck, origin, caster, frame, impactFrame, bossModel.armed());
+            show.begin(warning, struck, origin, caster, frame, impactFrame);
             if (shadow) summonShades(origin, rage);
         }
         if (warning != null) {
@@ -2322,7 +2340,6 @@ final class Expedition {
                     for (Member m : party) m.player.playSound(m.player, Sound.BLOCK_BELL_RESONATE, .8f, 1.6f);
                 }
                 bossModel.clearEchoes();
-                bossModel.strike();
                 bossModel.recover(tempo.recover());
                 world.playSound(
                         origin,
@@ -2344,7 +2361,7 @@ final class Expedition {
                 nextWarning = tempo.next(frame);
             }
         }
-        if (bossModel != null) bossModel.pose(frame, aim, warning == null ? 0 : tempo.windup(warnedAt, frame), 0);
+        if (bossModel != null) bossModel.pose(aim, warning == null ? 0 : tempo.windup(warnedAt, frame), 0);
     }
 
     private final Retreat retreat = new Retreat();
@@ -2353,6 +2370,10 @@ final class Expedition {
     void retreat(Member m) {
         // The boss is beaten and the way back is about to begin by itself.
         if (battle == null || victoryFrames > 0) return;
+        if (revival != null) {
+            ask(m);
+            return;
+        }
         var all = party.stream().map(member -> member.player.getUniqueId()).toList();
         switch (retreat.use(m.player.getUniqueId(), m.player.isSneaking(), all, fray.now)) {
             case ASKED -> {
@@ -2381,6 +2402,7 @@ final class Expedition {
     }
 
     void cast(Member m) {
+        if (revival != null) ask(m);
         if (m.fallen != null) return;
         int slot = m.player.getInventory().getHeldItemSlot();
         if (!open() && !(slot == 0 && resting()) || shifting()) return;
@@ -2506,13 +2528,130 @@ final class Expedition {
         loadNext();
     }
 
+    // ------------------------------------------------------------------------------- a fallen party
+
+    /** The party is down: it may rise for mcoins where they are taken and somebody has enough, else the run is over. */
+    private void fall(String end) {
+        if (!Revival.sold(battle.mode, battle.lesson())) {
+            finish(end);
+            return;
+        }
+        if (party.stream().noneMatch(Expedition::affords)) {
+            List<Member> poor = List.copyOf(party);
+            finish(end);
+            for (Member m : poor) {
+                int price = Alchemy.price(m, Ware.REVIVAL, Money.MCOINS);
+                if (price > 0 && Alchemy.purse(m, Money.MCOINS) >= 0)
+                    m.tell("<gray>Odrodzenie w lochu kosztuje dziś <gold>" + Alchemy.mcoins(price)
+                            + "<gray>. Za darmo wstaniesz z <white>Piórem feniksa<gray> z ogniska.");
+            }
+            return;
+        }
+        // What still flies must not hit anybody, and nothing the party did goes on behind the window.
+        fray.clear();
+        revival = new Revival(end);
+        world.playSound(center(), Sound.BLOCK_BEACON_DEACTIVATE, 1, .6f);
+        for (Member m : party) {
+            if (m.fallen == null) m.fallen = m.player.getLocation();
+            m.player.showTitle(Title.title(text("<red>Drużyna padła"), text("<gray>Walka stoi w miejscu")));
+            ask(m);
+        }
+    }
+
+    private static boolean affords(Member m) {
+        int price = Alchemy.price(m, Ware.REVIVAL, Money.MCOINS);
+        return price > 0 && Alchemy.purse(m, Money.MCOINS) >= price;
+    }
+
+    /** Opens the window of the fallen party, also for somebody who has closed it. */
+    private void ask(Member m) {
+        if (!(Screens.open(m) instanceof RevivalScreen))
+            new RevivalScreen(LegendyPlugin.menus(), m, this, revival).open();
+    }
+
+    /** Whether the party has not decided yet. */
+    boolean waits(Revival asked) {
+        return asked != null && revival == asked;
+    }
+
+    /** One frame of the decision. */
+    private void decide() {
+        for (Member m : party) {
+            Location at = m.player.getLocation();
+            if (Math.hypot(at.getX() - m.fallen.getX(), at.getZ() - m.fallen.getZ()) < .3) continue;
+            at.set(m.fallen.getX(), at.getY(), m.fallen.getZ());
+            m.player.teleport(at);
+        }
+        if (revival.step()) {
+            finish(revival.end);
+            return;
+        }
+        if (!revival.tick()) return;
+        for (Member m : party)
+            if (Screens.open(m) instanceof RevivalScreen screen) screen.second();
+            else
+                LegendsHud.notice(
+                        m.player,
+                        text((revival.left(m.player.getUniqueId())
+                                        ? "<gray>Partner jeszcze decyduje"
+                                        : "<gold>PPM • odrodzenie")
+                                + " <gray>• " + revival.seconds() + " s"),
+                        25);
+    }
+
+    /** Somebody does not want to rise; the run is over when nobody does. */
+    void giveUp(Member m) {
+        if (revival == null) return;
+        if (revival.leave(
+                m.player.getUniqueId(),
+                party.stream().map(member -> member.player.getUniqueId()).toList())) {
+            finish(revival.end);
+            return;
+        }
+        m.player.closeInventory();
+        m.tell("<yellow>Czekamy na decyzję partnera. <gray>PPM otwiera okno jeszcze raz.");
+    }
+
+    /** Somebody pays exactly {@code price} and the whole party rises. False when nothing was bought. */
+    boolean revive(Member m, int price) {
+        if (revival == null || !Alchemy.buy(m, Ware.REVIVAL, Money.MCOINS, price)) return false;
+        forgetRevival();
+        battle.rise();
+        for (Member ally : party) {
+            ally.stand();
+            ally.chain.evade = frame + 4 * Revival.CALM;
+            if (ally != m)
+                ally.player.sendMessage(LegendStyle.text(
+                        "<gold><nick> <green>odradza drużynę!", Placeholder.unparsed("nick", m.player.getName())));
+        }
+        risen("<gold>Odrodzenie", "Pełne życie • walcz dalej");
+        return true;
+    }
+
+    /** The party has decided or goes away: the fight may go on, and nobody can pay any more. */
+    private void forgetRevival() {
+        if (revival == null) return;
+        revival = null;
+        for (Member m : party) if (Screens.open(m) instanceof RevivalScreen) m.player.closeInventory();
+    }
+
+    /** Everybody sees and hears that the party is on its feet again. */
+    private void risen(String title, String line) {
+        for (Member m : party) {
+            m.player.playEffect(EntityEffect.PROTECTED_FROM_DEATH);
+            m.player.showTitle(Title.title(text(title), text("<green>" + line)));
+            world.spawnParticle(
+                    Particle.TOTEM_OF_UNDYING, m.player.getLocation().add(0, 1, 0), 60, .5, .8, .5, .4);
+        }
+    }
+
     private boolean rescue() {
         if (party.size() != 2 || battle == null) return false;
         for (Member m : party) {
             if (m.fallen == null) continue;
             Member partner = party.get(1 - party.indexOf(m));
             if (frame >= m.downUntil || battle.health <= 0) {
-                finish("<red>Drużyna poległa");
+                fall("<red>Drużyna poległa");
                 return true;
             }
             if (m.player.getLocation().distanceSquared(m.fallen) > .09) m.player.teleport(m.fallen);
@@ -2543,7 +2682,25 @@ final class Expedition {
         return false;
     }
 
+    /** Pays what the party picked up from the floor and what a caught treasurer still had on him. */
+    private void spoils(boolean won) {
+        List<Location> hands = party.stream()
+                .filter(m -> m.fallen == null)
+                .map(m -> m.player.getLocation())
+                .toList();
+        int found = pack.loot.step(hands, frame, won);
+        for (Member m : party) {
+            if (found > 0) LegendsHud.whisper(m.player, "<gold>Mieszek skarbnika • +" + m.earn(found) + " ◆", 25);
+            if (pack.treasure > 0) m.tell("<gold>Skarbnik • +" + m.earn(pack.treasure) + " ◆");
+        }
+        pack.treasure = 0;
+    }
+
     void step() {
+        if (revival != null) {
+            decide();
+            return;
+        }
         frame++;
         if (graveyard != null && !graveyard.fade(frame)) graveyard = null;
         crowd();
@@ -2562,6 +2719,10 @@ final class Expedition {
             for (Member m : party)
                 if (frame <= m.chain.evade)
                     world.spawnParticle(Particle.CLOUD, m.player.getLocation(), 6, .2, .3, .2, .01);
+        if (battle != null && battle.rose) {
+            battle.rose = false;
+            risen("<gold>Pióro feniksa", "Wstajesz z " + Battle.FEATHER + " ❤");
+        }
         if (arrival != null) {
             Arrival now = arrival;
             // What begins there may already take the party somewhere else.
@@ -2577,7 +2738,7 @@ final class Expedition {
             return;
         }
         if (victoryFrames > 0) {
-            bossModel.pose(frame, aim, 0, 1 - victoryFrames / 7f);
+            bossModel.pose(aim, 0, 1 - victoryFrames / 7f);
             if (--victoryFrames == 0) {
                 if (battle.mode.continues(floor)) floorWon();
                 else finish("<gold>Zwycięstwo!");
@@ -2614,12 +2775,7 @@ final class Expedition {
                 pack.step(party, frame);
                 target = pack.resolve(null, 0);
             }
-            if (pack.treasure > 0) {
-                for (Member m : party) {
-                    m.tell("<gold>Skarbnik • +" + m.earn(pack.treasure) + " ◆");
-                }
-                pack.treasure = 0;
-            }
+            spoils(pack.won());
         } else if (battle != null) bossAttack();
         if (frame % 4 != 0) return;
         if (battle == null) {
@@ -2676,6 +2832,8 @@ final class Expedition {
             }
         }
         if (result == Battle.Result.CLEAR || result == Battle.Result.WIN) {
+            // The last blow may have been a companion's, a moment ago.
+            if (pack != null) spoils(true);
             for (Member m : party) {
                 if (pack != null && battle.wave == 6 && pack.crystal > 0) {
                     int reward = 15 * (battle.zone + 1);
@@ -2735,7 +2893,7 @@ final class Expedition {
         }
         if (pack != null) target = pack.resolve(null, 0);
         if (result == Battle.Result.LOSS) {
-            finish("<red>Porażka");
+            fall("<red>Porażka");
             return;
         }
         if (warning != null || frame < counterUntil) return;

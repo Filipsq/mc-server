@@ -8,12 +8,13 @@ final class WarePrices {
     /** The windows have room for this many digits. */
     static final int MOST_MCOINS = 9999, MOST_CRYSTALS = 99999;
 
-    private final int[] potions, eggs, talismans, crystals;
+    private final int[] potions, eggs, revivals, talismans, crystals;
 
     /** @param raw the parsed YAML document */
     WarePrices(Map<String, Object> raw) {
         potions = prices(raw.get("mikstury"), MOST_MCOINS);
         eggs = prices(raw.get("jajka"), MOST_MCOINS);
+        revivals = prices(raw.get("odrodzenie"), MOST_MCOINS);
         if (!(raw.get("talizmany") instanceof Map<?, ?> both)) throw new IllegalArgumentException("No talisman prices");
         talismans = prices(both.get("mcoiny"), MOST_MCOINS);
         crystals = prices(both.get("krysztaly"), MOST_CRYSTALS);
@@ -38,6 +39,7 @@ final class WarePrices {
                     case POTION -> potions;
                     case TALISMAN -> talismans;
                     case EGGS -> eggs;
+                    case REVIVAL -> revivals;
                 })
                 [step];
     }

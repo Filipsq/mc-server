@@ -118,11 +118,16 @@ final class ModelGallery {
         label(row, 2, z, 3.4, "<gold>" + Battle.BOSSES[district]);
         for (int i = 0; i < 5; i++) {
             int x = 5 + i * 8;
-            var boss = new BossModel(at(x, z, 0), district, 0, i == 0 || i == 4 ? 0 : i, true);
+            var boss = new BossModel(at(x, z, 0), district, i % 4, true);
             if (i == 4) boss.awaken(false);
-            boss.pose(4, 0, 0, 0);
+            boss.pose(0, 0, 0);
             row.add(boss::remove);
-            label(row, x, z, .45, i == 0 ? "<aqua>Boss" : i == 4 ? "<light_purple>Przemiana" : "<white>Miniboss " + i);
+            label(
+                    row,
+                    x,
+                    z,
+                    .45,
+                    i == 0 ? "<aqua>Boss" : i == 4 ? "<light_purple>Przemiana" : "<white>" + Battle.MINIS[i - 1]);
         }
         return row;
     }

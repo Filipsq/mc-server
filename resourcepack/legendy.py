@@ -92,31 +92,15 @@ def bosses(g):
     legendy_bosses.textures(g)
     import legendy_rigs
     legendy_rigs.build()
-    for index in range(50):
-        level, biome = divmod(index, 10)
-        prefix = f"phase{biome}" if level==4 else f"mini{level}_{biome}" if level else f"boss{biome}"
-        parts = {k: [] for k in ("body", "head", "left", "right")}
-        def box(part, hue, x, y, z, w, h, depth):
-            faces = {f: {"texture":"#"+hue, "uv":[0,0,16,16]}
-                     for f in ("north","south","east","west","up","down")}
-            parts[part].append({"from":[8+x,y-8,z+8],"to":[8+x+w,y+h-8,z+depth+8],"faces":faces})
-        def pair(part, hue, x,y,z,w,h,d):
-            box(part or "right",hue,x,y,z,w,h,d)
-            box(part or "left",hue,-x-w,y,z,w,h,d)
-        detailed = None
-        if level in (0, 4):
-            # Main bosses and their second phase use the detailed models from legendy_bosses.
-            detailed = legendy_bosses.parts(biome, level==4)
-        else:
-            lieutenant(box, pair, level, biome)
-        for part, elements in parts.items():
+    import legendy_minis
+    legendy_minis.build()
+    # The stiff bosses of old: their heads are pictures in the bestiary.
+    for index in range(20):
+        awake, biome = divmod(index, 10)
+        prefix = f"phase{biome}" if awake else f"boss{biome}"
+        for part, model in legendy_bosses.parts(biome, bool(awake)).items():
             key = prefix+("" if part=="body" else "_"+part)
-            if detailed:
-                g.write_json(detailed[part], "models","item","legendy",key+".json",compact=True)
-            else:
-                hues = {e["faces"]["up"]["texture"][1:] for e in elements}
-                textures = {h:"mchosting:item/legendy/"+h for h in sorted(hues)}
-                g.write_json({"textures":textures,"elements":elements}, "models","item","legendy",key+".json",compact=True)
+            g.write_json(model, "models","item","legendy",key+".json",compact=True)
             g.write_json({"model":{"type":"minecraft:model","model":"mchosting:item/legendy/"+key}},
                          "items","legendy",key+".json")
 
@@ -512,83 +496,6 @@ def companions(g):
             g.write_json(model,"models","item","legendy",key+".json",compact=True)
             g.write_json({"model":{"type":"minecraft:model","model":"mchosting:item/legendy/"+key}},
                          "items","legendy",key+".json")
-
-
-def lieutenant(b, p, level, biome):
-    plate, light = [
-        ("moss","sun"), ("bronze","gold"), ("blue","frost"), ("lapis","aqua"),
-        ("wine","tooth"), ("steel","red"), ("skin","aqua"), ("violet","ice"),
-        ("silver","gold"), ("night","violet")][biome]
-    if level == 1:
-        # A bell-shaped sentinel with two oversized impact gauntlets.
-        p("body","black",1,0,-4,6,6,9)
-        p("body",plate,1,1,4,6,3,3)
-        b("body","steel",-8,5,-5,16,14,11)
-        b("body",plate,-9,6,-6,18,3,13)
-        for y in (10,13,16):
-            p("body",plate,1,y,6,7,2,2)
-        b("body",light,-1,10,7,2,8,2)
-        b("head","black",-6,18,-4,12,8,10)
-        b("head",plate,-7,23,-5,14,4,12)
-        b("head",light,-5,21,6,10,1,1)
-        b("head","gold",-1,19,7,2,8,1)
-        p("head","tooth",5,26,0,2,4,3)
-        p("head","tooth",7,28,0,2,4,3)
-        p(None,plate,8,12,-5,9,10,10)
-        p(None,"steel",9,4,-3,9,12,11)
-        p(None,"gold",8,13,-4,11,2,13)
-        p(None,"black",8,4,6,11,8,4)
-        for x in (9,12,15):
-            p(None,light,x,5,10,2,5,1)
-    elif level == 2:
-        # An asymmetric masked duelist with a swept crest and trailing sash.
-        p("body","night",1,0,-3,4,11,7)
-        p("body",plate,1,1,4,4,3,1)
-        b("body","black",-5,8,-4,10,14,9)
-        b("body",plate,-6,9,-4,12,4,10)
-        b("body",light,-2,10,6,4,2,1)
-        for i in range(4):
-            b("body",plate,-6-i*3,16-i*2,-6,4,4,2)
-            p("body","silver",i,14+i,5,2,2,1)
-        b("head",plate,-5,21,-4,10,8,10)
-        b("head","black",-5,23,6,10,4,1)
-        p("head",light,1,24,7,3,1,1)
-        b("head","silver",-2,20,6,4,3,2)
-        for i in range(4):
-            b("head","red",i-2,28+i,-2-i*2,4,2,4)
-        p(None,"steel",6,12,-2,4,9,6)
-        p(None,plate,5,18,-3,6,4,8)
-        p(None,"gold",6,12,0,4,2,5)
-        b("left","silver",-10,7,2,3,6,4)
-        b("right","black",8,6,5,2,14,2)
-        b("right","gold",5,17,4,8,2,4)
-        for i in range(5):
-            b("right",light,8+i,19+i*3,5,3,3,2)
-            b("right","edge",10+i,19+i*3,7,1,3,1)
-    else:
-        # A suspended reliquary, four points of the seal mirrored by its arms.
-        for i in range(4):
-            w=2+i
-            b("body",plate,-w,2+i*3,-w,2*w,3,2*w)
-            b("body",light,-w,3+i*3,w,2*w,1,1)
-        b("body","black",-7,14,-4,14,7,10)
-        b("body",light,-1,14,6,2,7,1)
-        b("body",light,-5,17,6,10,1,1.2)
-        b("head","night",-5,21,-4,10,8,9)
-        p("head",plate,4,21,-5,3,10,11)
-        p("head",light,1,25,5,3,1,1)
-        b("head","gold",-1,22,5,2,9,2)
-        for i in range(5):
-            b("head",light,i*4-9,35-abs(2-i)*2,-5,2,2,2)
-        p(None,"gold",8,15,-2,11,2,4)
-        p(None,plate,11,9,-3,5,15,7)
-        p(None,light,9,15,4,9,2,1)
-        p(None,light,13,11,4,1,11,1.2)
-        p(None,"gold",12,25,-1,3,3,3)
-    # District insignia on the helmet.
-    for bit in range(4):
-        if (biome+1) & (1<<bit):
-            b("head",light,bit*2-3.5,26 if level==1 else 28,6,1,2,1.3)
 
 
 def evolutions(g, heroes=range(165)):

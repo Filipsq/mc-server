@@ -41,7 +41,7 @@ BESTIARY, RECORDS, DAILY, GALLERY, TRADE = 17, 18, 19, 20, 21   # legendy_gui_st
 ARMOR = 23                        # legendy_gui_armor.py
 HATCH_TRAVEL, HATCH_RESULT = 30, 31   # compass: where to go in the hatchery; result of a hatch
 # 32: the rainbow egg (legendy_gui_rainbow.py); 33..42: the alchemist and his wares (legendy_gui_alchemist.py)
-# 43..46: playing in two (legendy_gui_duo.py)
+# 43..46: playing in two (legendy_gui_duo.py); 47: the fallen party (legendy_gui_revival.py)
 
 # Live digit lines: y of the top of the 7 px digits, in GUI pixels from the window top (MenuArt.LINES).
 LINES = [9, 23, 41, 59, 77, 95, 113, 45, 63, 81, 99, 16, 6]
@@ -2057,8 +2057,10 @@ def register():
     import legendy_gui_armor
     import legendy_gui_duo
     import legendy_gui_rainbow
+    import legendy_gui_revival
     import legendy_gui_stations
-    for area in (legendy_gui_stations, legendy_gui_armor, legendy_gui_rainbow, legendy_gui_alchemist, legendy_gui_duo):
+    for area in (legendy_gui_stations, legendy_gui_armor, legendy_gui_rainbow, legendy_gui_alchemist, legendy_gui_duo,
+                 legendy_gui_revival):
         area.register(sys.modules[__name__])
 
 
@@ -2083,6 +2085,7 @@ def build(gui):
 def preview(folder):
     import legendy_gui as gui
     import legendy_gui_alchemist
+    import legendy_gui_revival
     global G
     G = gui
     register()
@@ -2092,7 +2095,7 @@ def preview(folder):
     shots.append((MAP_FIRST + 6, "map_nightmare", _map_painter(6), [_nightmare_fill]))
     shots.append((EGG, "egg_locked", window_egg, [lambda image: _egg_fill(image, "need")]))
     shots.append((EGG, "egg_ready", window_egg, [lambda image: _egg_fill(image, "ready")]))
-    shots += [(index, name, WINDOWS[index], [fill]) for index, name, fill in legendy_gui_alchemist.SHOTS]
+    shots += [(index, name, WINDOWS[index], [fill]) for index, name, fill in legendy_gui_alchemist.SHOTS + legendy_gui_revival.SHOTS]
     for index, name, painter, fills in shots:
         image = painter()
         for fill in fills:

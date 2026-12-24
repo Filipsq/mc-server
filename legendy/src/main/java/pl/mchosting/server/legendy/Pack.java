@@ -199,6 +199,10 @@ final class Pack {
         private final long born;
         /** How it comes into the room, or null once it is in. */
         private Entrance entrance;
+        /** The way and the purse of a treasurer; null for everyone else. */
+        final Runaway thief;
+        /** The frame the model of a treasurer who got away is removed in; 0 while he is around. */
+        private int escaped;
         /** Pitch of the creature's voice: smaller creatures squeak, bigger ones growl. */
         private final float voice;
 
@@ -223,6 +227,7 @@ final class Pack {
             ready = start;
             size = (nest ? 2.4f : role == 0 || role == 5 ? 2.1f : 1.6f) * (elite ? 1.15f : 1);
             region = id / 10;
+            thief = role == 6 ? new Runaway(new java.util.Random()) : null;
             born = at.getWorld().getGameTime();
             puppet = new Puppet(region, role, (float) (Math.random() * 100));
             voice = pitch(region) * (size > 2 ? .85f : 1) * (float) (.92 + Math.random() * .16);
@@ -287,7 +292,13 @@ final class Pack {
             int bars = (int) Math.ceil(8.0 * hp / max);
             health.text(text((nest ? "<light_purple>" : elite ? "<yellow>★ <gold>" : "<gold>") + name() + "  <white>"
                     + hp + "/" + max
-                    + "<newline><red>" + "▰".repeat(bars) + "<dark_gray>" + "▰".repeat(8 - bars)));
+                    + "<newline><red>" + "▰".repeat(bars) + "<dark_gray>" + "▰".repeat(8 - bars)
+                    + (thief == null ? "" : "<newline>" + purse(thief.bags()))));
+        }
+
+        /** What a treasurer still carries, so everybody sees that his bags run out. */
+        private static String purse(int bags) {
+            return "<gold>" + "◆".repeat(bags) + "<dark_gray>" + "◆".repeat(Runaway.BAGS - bags);
         }
 
         void moveTo(Location to) {
@@ -517,6 +528,8 @@ final class Pack {
     private int clock;
     /** The belt of floor that burns next, in the hall of fire. */
     private DangerMarks belt;
+    /** The bags a treasurer has lost on his run. */
+    final Loot loot = new Loot();
 
     String hint() {
         return switch (battle.wave) {
@@ -879,6 +892,7 @@ final class Pack {
     void remove() {
         if (relic != null) relic.remove();
         if (belt != null) belt.remove();
+        loot.clear();
         breach.clear();
         units.forEach(Unit::remove);
         units.clear();
@@ -899,6 +913,22 @@ final class Pack {
         fallen.add(u);
     }
 
+    /** A treasurer with an empty purse jumps into a cloud of smoke and is gone; nobody gets anything for him. */
+    private void escape(Unit u, int now) {
+        u.lower();
+        u.health.remove();
+        battle.enemy -= u.hp;
+        Location at = u.model.getLocation();
+        var world = center.getWorld();
+        world.spawnParticle(Particle.LARGE_SMOKE, at.clone().add(0, u.size * .5, 0), 25, .35, .5, .35, .02);
+        world.spawnParticle(Particle.POOF, at.clone().add(0, .3, 0), 15, .4, .2, .4, .04);
+        world.playSound(at, Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 1, 1.3f);
+        u.cry(.8f);
+        u.show(new Puppet.Pose(0, .35f, 0, 0, 2.4f, 0, .05f, .05f, .05f), Puppet.FRAME);
+        u.escaped = now + 1;
+        fallen.add(u);
+    }
+
     /**
      * Removes the living enemies and the room's props but lets the fallen finish their death. Returns this pack while
      * deaths still play (keep calling {@link #fade}), or null when nothing is left.
@@ -915,6 +945,11 @@ final class Pack {
     boolean fade(int now) {
         breach.step(now);
         fallen.removeIf(u -> {
+            if (u.escaped > 0) {
+                if (now < u.escaped) return false;
+                u.remove();
+                return true;
+            }
             if (!u.puppet.gone(now)) {
                 u.show(u.puppet.step(now, 0, 0, u.size, false), Puppet.FRAME);
                 return false;
@@ -978,7 +1013,8 @@ final class Pack {
                     u.label();
                     return false;
                 }
-                if (u.role == 6) treasure += 3 * (battle.zone + 1);
+                // Whoever catches the treasurer gets everything he has not lost yet.
+                if (u.thief != null) treasure += u.thief.bags() * worth();
                 center.getWorld().spawnParticle(Particle.CLOUD, u.model.getLocation(), 9, .3, .45, .3, .02);
                 bury(u);
                 return true;
@@ -986,6 +1022,58 @@ final class Pack {
         }
         battle.enemy = total();
         return units.isEmpty() ? null : main.hp > 0 ? main.model : units.getFirst().model;
+    }
+
+    /** Crystals in one bag of the treasurer. */
+    private int worth() {
+        return battle.zone + 1;
+    }
+
+    /** Whether every enemy of the room is gone and nobody else will come. */
+    boolean won() {
+        return units.isEmpty() && !pending();
+    }
+
+    /** One frame of a treasurer: he runs about the hall and loses a bag every few seconds (see {@link Runaway}). */
+    private void flee(Unit u, List<Expedition.Member> party, int now) {
+        Location at = u.model.getLocation();
+        // He glitters, so he is easy to spot and worth chasing.
+        if (now % 2 == 0)
+            center.getWorld().spawnParticle(Particle.WAX_ON, at.clone().add(0, u.size * .8, 0), 2, .3, .35, .3, 0);
+        if (u.thief.drops()) {
+            loot.drop(at, worth(), now);
+            u.label();
+        }
+        Location next = at.clone();
+        if (outside(at) || blocked(at))
+            // Thrown out of the hall by a weapon, or not quite in it yet.
+            next.add(center.toVector()
+                    .subtract(at.toVector())
+                    .setY(0)
+                    .normalize()
+                    .multiply(.7));
+        else {
+            List<Runaway.Spot> hunters = party.stream()
+                    .filter(m -> m.fallen == null)
+                    .map(m -> spot(m.player.getLocation()))
+                    .toList();
+            // The old round halls reach as far as outside() lets anybody go.
+            Runaway.Spot to =
+                    u.thief.run(spot(at), hunters, halfX < 0 ? 9.4 : halfX, halfX < 0 ? 9.4 : halfZ, (x, z) -> {
+                        Location there = center.clone().add(x, 0, z);
+                        return !outside(there) && !blocked(there);
+                    });
+            next.setX(center.getX() + to.x());
+            next.setZ(center.getZ() + to.z());
+        }
+        Location look = next.clone().add(next.toVector().subtract(at.toVector()));
+        next.setYaw(u.turned(look, next));
+        next.setPitch(0);
+        u.moveTo(next);
+    }
+
+    private Runaway.Spot spot(Location at) {
+        return new Runaway.Spot(at.getX() - center.getX(), at.getZ() - center.getZ());
     }
 
     void step(List<Expedition.Member> party, int now) {
@@ -1018,6 +1106,10 @@ final class Pack {
             if (u.chase(victim.player, now) && !cried) {
                 u.cry(.6f);
                 cried = true;
+            }
+            if (u.thief != null) {
+                flee(u, party, now);
+                continue;
             }
             Location goal = battle.wave == 5 && crystal > 0 && u.role % 2 == 1 ? center : victim.player.getLocation();
             var dir = goal.toVector().subtract(at.toVector()).setY(0);
@@ -1107,16 +1199,13 @@ final class Pack {
                     continue;
                 }
             }
-            // The treasurer glitters, so it is easy to spot and worth chasing.
-            if (u.role == 6 && now % 2 == 0)
-                center.getWorld().spawnParticle(Particle.WAX_ON, at.clone().add(0, u.size * .8, 0), 2, .3, .35, .3, 0);
             boolean ranged = u.role == 1 || u.role == 7 || u.role == 2;
             // Only a few strike at once; the others wait for their turn.
             boolean turn = units.stream()
                             .filter(o -> o.mark != null && (o.role == 1 || o.role == 7 || o.role == 2) == ranged)
                             .count()
                     < Crowd.turns(party.size());
-            if (turn && now >= u.ready && distance < (ranged ? 12 : 2.7) && u.role != 6) {
+            if (turn && now >= u.ready && distance < (ranged ? 12 : 2.7)) {
                 goal = goal.clone();
                 goal.setY(center.getY());
                 u.aim(goal, now);
@@ -1156,7 +1245,7 @@ final class Pack {
                             .normalize();
                 }
             }
-            if (u.role == 6 || ranged && distance < 5) speed = -speed;
+            if (ranged && distance < 5) speed = -speed;
             else if (distance < (ranged ? 7 : 1.6)) speed = 0;
             boolean waiting = Crowd.waits(u.role)
                     && goal != center
@@ -1188,13 +1277,15 @@ final class Pack {
                 Location alongZ = at.clone().add(0, 0, next.getZ() - at.getZ());
                 next = !blocked(alongX) ? alongX : !blocked(alongZ) ? alongZ : at.clone();
             }
-            // The treasurer runs away, so it looks where it flees; everyone else keeps an eye on the prey.
-            Location look = u.role == 6 ? next.clone().add(next.toVector().subtract(goal.toVector())) : goal;
-            next.setYaw(u.turned(look, next));
+            next.setYaw(u.turned(goal, next));
             next.setPitch(0);
             u.moveTo(next);
         }
         units.removeIf(u -> {
+            if (u.thief != null && u.thief.gone()) {
+                escape(u, now);
+                return true;
+            }
             if (u.hp > 0) return false;
             bury(u);
             return true;
