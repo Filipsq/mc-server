@@ -15,9 +15,9 @@ import org.bukkit.entity.Player;
  */
 final class MenuArt {
     // Window indices (legendy_gui_menu.py: HOME, COMPASS, ...).
-    static final int HOME = 0, COMPASS = 1, STATS = 2, MAP_FIRST = 3, CHALLENGES = 13, EGG = 14, HATCHERY = 15;
+    static final int HOME = 0, COMPASS = 1, STATS = 2, MAP_FIRST = 3, EGG = 14, HATCHERY = 15;
     /** The Colosseum stations (legendy_gui_stations.py) and the armour (legendy_gui_armor.py). */
-    static final int BESTIARY = 17, RECORDS = 18, DAILY = 19, GALLERY = 20, TRADE = 21, ARMOR = 23;
+    static final int RECORDS = 18, DAILY = 19, GALLERY = 20, TRADE = 21, ARMOR = 23;
     /** Windows of the hatchery rebuild: where to go in the hatchery (compass) and the result of a hatch. */
     static final int HATCH_TRAVEL = 30, HATCH_RESULT = 31;
     /** The rainbow egg of the ultimate companions (legendy_gui_rainbow.py). */
@@ -32,7 +32,7 @@ final class MenuArt {
 
     // Digit lines (index into LINES of the Python side).
     static final int PILL_TOP = 0, PILL_BOTTOM = 1, ODDS = 3, PEDESTAL = 4, ROW4 = 5, ROW5 = 6;
-    static final int HEADER_PILL = 11, COMPACT_PILL = 12;
+    static final int COMPACT_PILL = 12;
     // Small digit lines (SMALL_LINES). SMALL_ROW + r: the lower half of row r (1..4).
     static final int SMALL_GUARANTEE = 1, SMALL_SHELF_TOP = 2, SMALL_SHELF_BOTTOM = 3, SMALL_ROW = 3;
     static final int SMALL_PRICE_TOP = 8, SMALL_PRICE_BOTTOM = 9, SMALL_ROW5 = 10;
@@ -43,9 +43,9 @@ final class MenuArt {
     private static final int DIGITS = 0xE300, SMALL = 0xE100, STRIDE = 0x13;
 
     // Overlays: character and width in GUI pixels.
-    static final char LOCK = '\uE2FF', CARD = '\uE2FE', SEALED = '\uE2FD', NIGHTMARE = '\uE2FC';
+    static final char LOCK = '\uE2FF', NIGHTMARE = '\uE2FC';
     static final char PIP = '\uE2FB', PIP_GOLD = '\uE2FA';
-    static final int LOCK_WIDTH = 12, CARD_WIDTH = 38, SEALED_WIDTH = 150, NIGHTMARE_WIDTH = 52, PIP_WIDTH = 9;
+    static final int LOCK_WIDTH = 12, NIGHTMARE_WIDTH = 52, PIP_WIDTH = 9;
     // Egg window: the name of region r is REGION_NAME + r; one of three status strips in the bottom row.
     static final char REGION_NAME = '\uE2DC', EGG_NEED = '\uE2E6', EGG_SHORT = '\uE2E7', EGG_READY = '\uE2E8';
     static final int REGION_NAME_WIDTH = 62, EGG_STATUS_WIDTH = 122;

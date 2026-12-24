@@ -170,7 +170,7 @@ Wybierz slot 9 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Klik
 
 - Kuźnia pozwala wybrać jedną z ośmiu broni przed wyprawą.
 - Ewolucje otwierają okno Twoja drużyna. Targ duetu i okno Duet otwierają wymianę: każdy daje jedną zapasową kopię, a zamiana rusza, gdy zgodzą się oboje. Wymiana wymaga partnera.
-- Bestiariusz pokazuje role przeciwników i podpowiedzi do ataków drugiej fazy.
+- Bestiariusz ma stronę dla każdej krainy: duży boss, dziesięciu przeciwników z ich rolami i podpowiedź, jak uniknąć najgroźniejszego ataku. Kliknięcie bossa pokazuje jego loch na mapie.
 - Plac treningowy mierzy obrażenia podstawowych ataków bronią przez 10 sekund. Celuj w manekina i klikaj LPM na slocie 1. Trening nie daje nagród ani rang.
 - Zlecenie dnia daje 150 kryształów i jedną miksturę Alchemika za pokonanie dowolnego głównego bossa. Wróć do pawilonu i kliknij skrzynię przed północą czasu polskiego. Każdy gracz odbiera własną nagrodę.
 - Sala rekordów zapisuje osobisty najlepszy czas każdego lochu od tej aktualizacji. Wynik obejmuje przejścia przez bramy.
@@ -323,7 +323,7 @@ Po wykorzystaniu ewentualnego odrodzenia Feniksa pierwszy śmiertelny cios powal
 
 ## Wyzwania po kampanii
 
-Każdy uczestnik potrzebuje wyniku 50. lochu w Sali rekordów. Otwórz kafelek Próby Mistrzów w menu Legend, kliknij kartę próby, sprawdź zasady i nagrody, a potem kliknij „Rozpocznij”.
+Każdy uczestnik potrzebuje wyniku 50. lochu w Sali rekordów. Otwórz kafelek Próby Mistrzów w menu Legend i wybierz próbę z listy po lewej. Zasady pokazuje najechanie na duży obrazek, a nagrody najechanie na skrzynię. Potem kliknij „Rozpocznij”.
 
 - Koszmar pozwala wybrać loch z dwukrotnym zdrowiem przeciwników.
 - Boss Rush prowadzi przez 10 kolejnych bossów. Pomiędzy walkami wraca 10 ❤.

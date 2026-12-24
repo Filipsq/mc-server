@@ -47,7 +47,6 @@ TOP = 20                                                                # Weapon
 # The four moves a weapon learns: its name in bronie.yml, its icon when open and when shut (legends_hud.py).
 MOVES = (("heavy", "swing_1", "swing_shut"), ("skill1", "0", "2"), ("skill2", "3", "5"), ("ultimate", "7", "6"))
 KEYS = (("Shift", "+LPM"), ("PPM",), ("Shift", "+PPM"), ("F",))
-BAR = 10                                                                # parts of the way to the next level (WeaponBook.BAR)
 HITS = ("trafienie", "trafienia", "trafień")                            # 1, 2 and 5 hits (WeaponArt.Hits)
 
 
@@ -191,14 +190,19 @@ def _level(level):
     return paint
 
 
-def _bar(filled):
-    """The way to the next level."""
+def _bar(level):
+    """The levels the weapon has, out of all."""
     def paint(image):
-        d, y, w = ImageDraw.Draw(image), Y0 + 29.2, 3.9
-        for i in range(BAR):
-            x, on = CX + (i - (BAR - 1) / 2) * (w + .5), i < filled
-            d.rounded_rectangle((s(x - w / 2), s(y - 1.6), s(x + w / 2), s(y + 1.6)), radius=s(.7),
-                                fill=G.rgb("#3FD38A" if on else "#0C1630"), outline=G.rgb("#A8FFC9" if on else "#3E568C"), width=2)
+        # Whole pixels of the window from one to the next, so that all look the same on every screen.
+        d, y0, y1, step = ImageDraw.Draw(image), s(Y0 + 27.25), s(Y0 + 31), s(2)
+        left = s(CX) - step * TOP // 2
+        for i in range(TOP):
+            x = left + i * step
+            if i < level:
+                d.rectangle((x, y0, x + step - 3, y1), fill=G.rgb("#F6B93B"))
+                d.rectangle((x, y0, x + step - 3, y0 + 4), fill=G.rgb("#FFE08A"))
+            else:
+                d.rectangle((x, y0, x + step - 3, y1), fill=G.rgb("#0C1630"), outline=G.rgb("#34487A"), width=2)
     return paint
 
 
@@ -305,7 +309,7 @@ def _sheets():
         ("title", (9, 4, 120, 13), [_title(w) for w in names]),
         # The upgrade.
         ("level", (9, 26, 51, 18), [_level(n) for n in range(1, TOP + 1)]),
-        ("bar", (9, 44, 51, 6), [_bar(n) for n in range(BAR + 1)]),
+        ("bar", (9, 44, 51, 6), [_bar(n) for n in range(1, TOP + 1)]),
         ("free", (9, 59, 50, 11), [Q._name("Za darmo", 6.2, 48, CX, Y0 + 47.1)]),
         ("hits_or", (0, 73, 14, 10), [Q._name("albo", 5, 40, .2, Y0 + 60.4, "lm")]),
         ("hits_digit", (0, 73, 6, 10), Q._digits(5.8, 0, Y0 + 60.3)),
