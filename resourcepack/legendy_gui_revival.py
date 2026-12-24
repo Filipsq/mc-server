@@ -55,7 +55,7 @@ def door():
 def window_revival():
     image = L.window()
     L.head(image, "Odrodzenie", "DRUŻYNA PADŁA", heart(), "#FFB9C0", "#C22744", 7.6)
-    A._balances(image)
+    A._balances(image, plus=False)
     x0, y0, x1, y1 = L.box_of(*ABOUT)
     L.panel(image, (x0, y0, x1, y1), "#4A1E38", L.TILE_LOW, "#C9566B", 2.6)
     L.put(image, heart(), (29, (y0 + y1) / 2), 38, 27, FLAME, inside=(x0 + .5, y0 + .5, x1 - .5, y1 - .5))
@@ -109,8 +109,8 @@ def _fill(step, state, purse, seconds=17):
             M.draw_small(image, str(purse - A.DAILY[step]), 164, 10, "#FFFFFF", "right")
         elif state != "sold":
             M.draw_digits(image, str(A.DAILY[step]), 140, 6, A.POOR if state == "off" else A.GOLD)
-        M.draw_digits(image, str(purse), 165, 0, "#F6C453", "right")
-        M.draw_digits(image, "12345", 165, 1, A.ICE, "right")
+        M.draw_digits(image, "12345", 165, 0, A.ICE, "right")
+        M.draw_digits(image, str(purse), 165, 1, "#F6C453", "right")
         M.item(image, CLOCK[0], L.clock().resize((L.s(12), L.s(12))))
         M.draw_small(image, str(seconds), 97, 10, "#FFFFFF", "right")
     return fill
