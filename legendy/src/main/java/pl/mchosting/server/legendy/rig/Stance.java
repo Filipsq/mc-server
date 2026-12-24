@@ -33,6 +33,9 @@ public final class Stance {
         }
     }
 
+    /** A hand closed around the handle of what it holds: the bone held and the point of its z axis inside the fist. */
+    public record Grip(String bone, float along) {}
+
     /** Three angles, then how far the joint is moved off its place. */
     private static final float[] NONE = new float[6];
 
@@ -47,6 +50,8 @@ public final class Stance {
     public Foot foreRight, foreLeft;
     /** The front feet are hands: the arms may point ahead and up, which no leg does. */
     public boolean arms;
+    /** What the hands hold, or null. A hand that holds something goes wherever that goes, its front foot is not used. */
+    public Grip gripRight, gripLeft;
     /** The middle feet of a creature on six legs; null for the others. */
     public Foot midRight, midLeft;
 
@@ -73,6 +78,8 @@ public final class Stance {
         s.foreRight = foreRight;
         s.foreLeft = foreLeft;
         s.arms = arms;
+        s.gripRight = gripRight;
+        s.gripLeft = gripLeft;
         s.midRight = midRight;
         s.midLeft = midLeft;
         s.free.addAll(free);
@@ -142,6 +149,12 @@ public final class Stance {
     public Stance foreFeet(Foot right, Foot left) {
         foreRight = right;
         foreLeft = left;
+        return this;
+    }
+
+    public Stance hold(Grip right, Grip left) {
+        gripRight = right;
+        gripLeft = left;
         return this;
     }
 

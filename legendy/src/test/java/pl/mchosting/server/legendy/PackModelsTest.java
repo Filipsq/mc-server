@@ -176,8 +176,6 @@ final class PackModelsTest {
         for (String bone : RigBoss.models()) model(bone, "boss with a skeleton");
         for (int zone = 0; zone < 10; zone++) {
             model("legendy/phase" + zone + "_head", "bestiary boss");
-            model("legendy/phase" + zone + "_right", "boss attack");
-            model("legendy/boss" + zone + "_right", "boss attack");
         }
         for (var weapon : CombatData.armory().all()) {
             model(weapon.model(), "weapon " + weapon.id());
