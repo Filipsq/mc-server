@@ -74,7 +74,7 @@ final class AdminCommand {
                         .then(Commands.argument("towar", StringArgumentType.word())
                                 .suggests((c, builder) -> {
                                     builder.suggest(NOTHING);
-                                    for (Ware ware : Ware.values()) builder.suggest(ware.id);
+                                    for (Ware ware : Ware.STALL) builder.suggest(ware.id);
                                     return builder.buildFuture();
                                 })
                                 .executes(this::ware)))
@@ -269,7 +269,7 @@ final class AdminCommand {
         if (m == null) return 0;
         String name = StringArgumentType.getString(c, "towar").toLowerCase(java.util.Locale.ROOT);
         Ware ware = Ware.byId(name);
-        if (ware == null && !name.equals(NOTHING)) {
+        if (ware == null ? !name.equals(NOTHING) : !Ware.STALL.contains(ware)) {
             m.tell("<red>Alchemik tego nie sprzedaje. Wybierz z podpowiedzi (Tab).");
             return 0;
         }

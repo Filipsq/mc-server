@@ -59,6 +59,9 @@ final class Delve {
     private final List<int[]> trail = new ArrayList<>();
     private final List<Portal> portals = new ArrayList<>();
     private final List<Entity> props = new ArrayList<>();
+    /** The words over the campfire or the merchant of this room. */
+    private TextDisplay sign;
+
     private final List<Offer> offers = new ArrayList<>();
     private int floor = Chart.ENTRANCE, lane = Chart.MIDDLE;
     private Site site;
@@ -546,12 +549,13 @@ final class Delve {
             offer(6, Material.FEATHER, "Pióro feniksa • jedno odrodzenie", shop ? 40 * unit : 0, () -> {
                 battle.phoenix = true;
             });
-        props.add(words(
+        sign = words(
                 center.clone().add(0, 4.6, 2),
                 shop
                         ? "<aqua><bold>Kupiec</bold><newline><gray>Stań przy towarze, aby go kupić za kryształy"
-                        : "<green><bold>Ognisko</bold><newline><gray>Stań przy jednej z trzech rzeczy, aby ją wybrać",
-                2.2f));
+                        : "<green><bold>Ognisko</bold><newline><gray>Wybierz <gold>jedną z trzech rzeczy<gray>, reszta zniknie",
+                2.2f);
+        props.add(sign);
         if (!shop)
             props.add(room.world.spawn(center.clone().add(-1, 0, 4), BlockDisplay.class, e -> {
                 e.setPersistent(false);
@@ -571,7 +575,11 @@ final class Delve {
         offer.parts.add(words(
                 at.clone().add(0, 2.4, 0),
                 "<white>" + name
-                        + (price > 0 ? "<newline><aqua>" + price + " ◆" : "<newline><gray>stań tu, aby wybrać"),
+                        + (price > 0
+                                ? "<newline><aqua>" + price + " ◆"
+                                : alone
+                                        ? "<newline><gray>stań tu, aby wybrać"
+                                        : "<newline><gold>wybierz 1 z 3<gray> • stań tu"),
                 1.3f));
         props.addAll(offer.parts);
         offers.add(offer);
@@ -613,6 +621,8 @@ final class Delve {
             discover();
         }
         for (Offer offer : new ArrayList<>(offers)) {
+            // Two players may stand at two things of a campfire: what one of them took a moment ago ends the choice.
+            if (!offers.contains(offer)) continue;
             Member buyer = room.party.stream()
                     .filter(m -> m.player.getLocation().distanceSquared(offer.at) < 2.9)
                     .findFirst()
@@ -653,8 +663,17 @@ final class Delve {
             for (Offer taken : gone) {
                 taken.parts.forEach(Entity::remove);
                 props.removeAll(taken.parts);
+                if (taken != offer)
+                    room.world.spawnParticle(Particle.CLOUD, taken.at.clone().add(0, 1.4, 0), 12, .3, .3, .3, .02);
             }
             offers.removeAll(gone);
+            if (offer.alone || site != Site.REST) continue;
+            sign.text(text("<green><bold>Ognisko</bold><newline><gray>Wybrane: <white>" + offer.name));
+            for (Member m : room.party)
+                LegendsHud.notice(
+                        m.player,
+                        text("<gold>" + offer.name + "<gray> • życie " + room.battle.health + "/" + room.battle.vigor),
+                        50);
         }
     }
 }
