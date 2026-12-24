@@ -373,7 +373,8 @@ def circle(colours, n=128):
     for i in range(8):
         a, b = math.pi / 4 * i + math.pi / 8, math.pi / 4 * (i + 3) + math.pi / 8
         d.line((*spot(.74, a), *spot(.74, b)), fill=soft, width=round(.8 * big / n))
-    return image.resize((n, n), Image.LANCZOS)
+    # All four quarters are alike: the picture is one of them, and `ROUND` lays it out four times.
+    return image.resize((n, n), Image.LANCZOS).crop((n // 2, n // 2, n, n))
 
 
 def arrow(n=32):
@@ -410,6 +411,9 @@ def small(sheet):
 FLAT = [{"from": [0, 8, 0], "to": [16, 8, 16], "shade": False, "light_emission": 15, "faces": {
     "up": {"uv": [0, 0, 16, 16], "texture": "#t"}, "down": {"uv": [0, 0, 16, 16], "texture": "#t"}}}]
 
+ROUND = [{"from": [x, 8, z], "to": [x + 8, 8, z + 8], "shade": False, "light_emission": 15, "faces": {
+    "up": {"uv": [0 if x else 16, 0 if z else 16, 16 if x else 0, 16 if z else 0], "texture": "#t"}}} for x in (0, 8) for z in (0, 8)]
+
 
 def build(g):
     for region in range(len(STONES)):
@@ -418,7 +422,7 @@ def build(g):
             write(g, f"rdzen_{region}_{stage}", small(body.sheet.lay()), body.parts, None if region == stage == 0 else "rdzen_0_0")
         for name, body in (("odlamek", splinter(region)), ("cokol", base(region))):
             write(g, f"{name}_{region}", small(body.sheet.lay()), body.parts, name + "_0" if region else None)
-        write(g, f"krag_{region}", circle(STONES[region]), FLAT, "krag_0" if region else None)
+        write(g, f"krag_{region}", circle(STONES[region]), ROUND, "krag_0" if region else None)
     write(g, "strzalka", arrow(), FLAT)
 
 
