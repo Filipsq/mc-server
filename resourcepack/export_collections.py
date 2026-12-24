@@ -1,5 +1,5 @@
-"""Writes MCHOSTING_COLLECTIONS/: the ten premium collections (boots, gloves, cape, wings) with their models,
-textures, animation settings and pictures, and a catalog.json for the website.
+"""Writes MCHOSTING_COLLECTIONS/: the ten premium collections (helmet, armour, gloves, boots, cape, wings) with their
+models, textures, animation settings and pictures, a figure that wears all of it, and a catalog.json for the website.
 
     python3 export_collections.py        (after the pack and the shop pictures were generated)
 """
@@ -11,26 +11,22 @@ import shutil
 import sys
 
 import gear3d
+import outfits
 import products
 import wings3d
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PACK = os.path.join(HERE, "pack", "assets", "mchosting")
 OUT = os.path.join(os.path.dirname(HERE), "MCHOSTING_COLLECTIONS")
-JAVA = os.path.join(os.path.dirname(HERE), "kosmetyki", "src", "main", "java", "pl", "mchosting", "server", "kosmetyki")
 FOLDERS = ["01_feniks", "02_lodowiec", "03_zorza", "04_nietoperz", "05_niebiosa", "06_sakura", "07_burza",
            "08_galaktyka", "09_tecza", "10_drzewo_zycia"]
-KINDS = ["boots", "gloves", "cape", "wings"]   # the order of Collection.parts()
-PRICE = 899
+KINDS = ["helmet", "armour", "gloves", "boots", "cape", "wings"]   # the order of Collection.parts()
 
 
-def collections():
-    """(ENUM NAME, title, [boots, gloves, cape, wings]) read from Collection.java, in its order."""
-    with open(os.path.join(JAVA, "Collection.java"), encoding="utf-8") as f:
-        source = f.read()
-    found = re.findall(r'(\w+)\(\s*"([^"]+)",\s*Cosmetic\.(\w+),\s*Cosmetic\.(\w+),\s*Cosmetic\.(\w+),\s*Cosmetic\.(\w+)\)',
-                       source)
-    return [(name, title, list(parts)) for name, title, *parts in found]
+def price():
+    """Mcoins for a whole collection, from Collection.java."""
+    with open(outfits.SOURCE, encoding="utf-8") as f:
+        return int(re.search(r"PRICE = (\d+)", f.read()).group(1))
 
 
 def copy(pattern, to):
@@ -45,15 +41,19 @@ def main():
     for entry in os.scandir(OUT) if os.path.isdir(OUT) else ():
         if entry.is_dir():  # the report beside the folders is written by hand
             shutil.rmtree(entry.path)
-    known = {name: (slot, label, price) for name, slot, label, price in products.cosmetics()}
+    known = {name: (slot, label, cost) for name, slot, label, cost in products.cosmetics()}
     catalog = []
-    pictures = products.pictures([name for _, _, parts in collections() for name in parts])
-    for folder, (key, title, parts) in zip(FOLDERS, collections()):
+    collections = outfits.collections()
+    pictures = products.pictures([name for _, _, parts in collections for name in parts])
+    for folder, (key, title, parts), figure in zip(FOLDERS, collections, outfits.pictures()):
         base = os.path.join(OUT, folder)
-        entry = {"id": folder, "pluginKey": key, "name": title, "price": PRICE, "currency": "mcoin", "products": []}
+        os.makedirs(base)
+        figure.save(os.path.join(base, "outfit.webp"), quality=90)
+        entry = {"id": folder, "pluginKey": key, "name": title, "price": price(), "currency": "mcoin",
+                 "website": f"{folder}/outfit.webp", "products": []}
         for kind, name in zip(KINDS, parts):
             low = name.lower()
-            slot, label, price = known[name]
+            slot, label, cost = known[name]
             models = copy(f"models/item/kosmetyki/{low}*.json", os.path.join(base, kind))
             textures = copy(f"textures/item/kosmetyki/{low}*.png*", os.path.join(base, "textures"))
             textures += copy(f"textures/entity/equipment/humanoid/kosmetyki/{low}.png", os.path.join(base, "textures"))
@@ -66,6 +66,8 @@ def main():
                 moving = any(file.endswith(".mcmeta") for file in textures)
                 animation = {"type": "cape_swing", "texture_frames": 8 if moving else 1,
                              "states": ["IDLE", "RUN", "JUMP", "SNEAK"], "source": "AuraPattern.capeSwing"}
+            elif kind in ("helmet", "armour"):
+                animation = {"type": "worn", "source": "Gear.java, GearPose.java"}
             else:
                 animation = {"type": "sparks_on_step" if kind == "boots" else "sparks_on_swing",
                              "source": "CosmeticLook.spark"}
@@ -77,7 +79,7 @@ def main():
             picture.save(os.path.join(base, "previews", low + ".png"))
             picture.save(os.path.join(base, "previews", low + ".webp"), quality=90)
             entry["products"].append({
-                "id": slot.lower() + "." + (low[len(slot) + 1:] if low.startswith(slot.lower() + "_") else low), "pluginKey": name, "name": label, "category": kind, "price": price,
+                "id": slot.lower() + "." + (low[len(slot) + 1:] if low.startswith(slot.lower() + "_") else low), "pluginKey": name, "name": label, "category": kind, "price": cost,
                 "models": models, "equipmentLayers": layers, "textures": textures,
                 "animation": f"{folder}/animations/{low}.json", "preview": f"{folder}/previews/{low}.png",
                 "website": f"{folder}/previews/{low}.webp",

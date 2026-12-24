@@ -193,3 +193,13 @@ product 165 GLOWA_HELM_TECZY 1
 product 166 ZBROJA_TECZY 3
 product 167 GLOWA_HELM_DRZEWA_ZYCIA 1
 product 168 ZBROJA_DRZEWA_ZYCIA 3
+collection 0 FENIKS
+collection 1 LODOWIEC
+collection 2 ZORZA
+collection 3 NIETOPERZ
+collection 4 NIEBIOSA
+collection 5 SAKURA
+collection 6 BURZA
+collection 7 GALAKTYKA
+collection 8 TECZA
+collection 9 DRZEWO_ZYCIA

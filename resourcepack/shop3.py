@@ -16,9 +16,10 @@ import sys
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import cores
-from fewer import fewer
+import outfits
 import render3d
 import sparks
+from fewer import fewer
 from voxels import Scene
 
 W, H = 176, 222
@@ -321,9 +322,13 @@ def frame(title, subtitle, emblem):
 
 
 def button(image, slot, kind, color, fill=("#143350", "#0C2136"), border=BORDER):
+    """A button one slot big. kind: its sign, or a picture."""
     x, y = slot_xy(slot)
     panel(image, (x + 0.5, y + 0.5, x + 17.5, y + 17.5), 4, fill[0], fill[1], border, 0.75, rgb("#FFFFFF", 70))
-    sign(image, kind, (x + 2, y + 2, x + 16, y + 16), color)
+    if isinstance(kind, str):
+        sign(image, kind, (x + 2, y + 2, x + 16, y + 16), color)
+    else:
+        place(image, kind, (x + 1.5, y + 1.5, x + 16.5, y + 16.5), shadow=False)
 
 
 def finish(image):
@@ -341,7 +346,7 @@ def main_window():
         text(image, (x + 18, y + 30.6), label, 4.8, anchor="mm")
     button(image, 26, "hanger", LIGHT)
     button(image, 35, "star", PRICE)
-    button(image, 44, "sets", LIGHT)
+    button(image, 44, bust(), PRICE, ("#4A3A14", "#2A2210"), PRICE)
     button(image, 53, "close", "#FFFFFF", ("#FF5A5A", "#C8262E"), "#FF9A9A")
     return finish(image)
 
@@ -381,6 +386,14 @@ AFTER_DIGITS = 0xE370       # the mcoins left after buying
 FAVOURITES = 8          # the "category" of the favourites list, for its name and emblem
 TILE_ON = 0xE36C        # a lit tile of the wardrobe: upper row, lower row
 SMALL = 0xEC00          # + number of the cosmetic: its small picture on an upper tile; + 0x100 on a lower one
+COLLECTIONS = 9         # the "category" of the list of collections, for its name and emblem
+NO_FILTER = 0xE3B5      # empty window over the "only mine" and "favourites" buttons, for lists without them
+COLLECTION_BIG = 0xEB00     # + number of the collection in the Collection enum: a figure that wears all of it
+COLLECTION_NAME = 0xEB20    # + 2 * the same number: its name, in two pieces
+COLLECTION_CARD = 0xEB40    # + the same number: the figure on a card
+COLLECTION_PARTS = 0xEB60   # + the same number: the button with its six things
+COLLECTION_HINT = 0xEB80    # + 3 * which list: a line of text in the place of the tabs, in three pieces
+HINTS = ("Cały strój naraz, taniej niż osobno", "Każdą rzecz kupisz też osobno")
 
 # Tiles of the wardrobe, in the order of the categories of the main window: column and row of each.
 WARDROBE_TILES = [(1, 2), (0, 2), (0, 3), (1, 3), (7, 2), (8, 2), (7, 3), (8, 3)]
@@ -652,6 +665,56 @@ def big_piece(name):
     return done(image)
 
 
+@functools.lru_cache(None)
+def bust():
+    """Helmet and shoulders of a figure in the first collection: the sign of "collections"."""
+    figure = outfits.picture(outfits.collections()[0][2], False)
+    return figure.crop((0, 0, figure.width, round(figure.height * 0.56)))
+
+
+def collections_emblem():
+    image = piece((16, 16))
+    glow(image, (8, 8), 10, PRICE, 120)
+    place(image, bust(), (0, 0, 16, 16), shadow=False)
+    return done(image)
+
+
+def collection_big(figure):
+    image = piece((64, 64))
+    place(image, figure, (1, 0.5, 63, 60))
+    return done(image)
+
+
+def collection_card(figure):
+    image = piece(PICTURE)
+    place(image, figure, (0.5, 0.5, PICTURE[0] - 0.5, PICTURE[1] - 1.5))
+    return done(image)
+
+
+def collection_parts(parts):
+    """A button like those of the product window, with the things of the collection side by side instead of words."""
+    import products
+    image = piece((64, 14))
+    panel(image, (0, 0, 64, 14), 4, "#16395A", "#0E2740", None, 0.5, rgb("#FFFFFF", 110))
+    for i, name in enumerate(parts):
+        pic = products.picture(name, 128, margin=0.02)
+        place(image, pic.crop(pic.getbbox()), (1.5 + 10.2 * i, 2, 11.5 + 10.2 * i, 12), shadow=False)
+    return done(image)
+
+
+def hint(label):
+    """A line over the cards of a list that has no tabs, cut in three because a character may be 64 wide."""
+    image = piece((162, 14))
+    text(image, (2, 7), label, 5.4, SUBTLE, anchor="lm")
+    return [done(image.crop((54 * U * i, 0, 54 * U * (i + 1), 14 * U))) for i in range(3)]
+
+
+def no_filter(slot):
+    """The window as it is where a list has no button."""
+    x, y = slot_xy(slot)
+    return finish(shell()).crop((x * OUT, y * OUT, (x + 18) * OUT, (y + 18) * OUT))
+
+
 def star_emblem():
     image = piece((16, 16))
     glow(image, (8, 8), 10, PRICE, 120)
@@ -790,6 +853,13 @@ def build(kit, with_products=True):
         add(tile_on(), f"kafel_garderoby_{row}.png", 53 + 18 * row, TILE_ON + row)
     add(star_emblem(), "znak_ulubione.png", 7, EMBLEM + FAVOURITES)
     add(title_piece("Ulubione"), "tytul_ulubione.png", 8, TITLE + FAVOURITES)
+    add(collections_emblem(), "znak_kolekcje.png", 7, EMBLEM + COLLECTIONS)
+    add(title_piece("Kolekcje"), "tytul_kolekcje.png", 8, TITLE + COLLECTIONS)
+    for i, slot in enumerate((48, 50)):
+        add(no_filter(slot), f"bez_filtra_{i}.png", slot_xy(slot)[1], NO_FILTER + i)
+    for i, label in enumerate(HINTS):
+        for third, part in enumerate(hint(label)):
+            add(part, f"kolekcje_opis_{i}_{third}.png", TAB_TOP, COLLECTION_HINT + 3 * i + third)
     layout = []
     for c, (key, _label, accent) in enumerate(CATEGORIES):
         add(emblem(key, accent), f"znak_{key}.png", 7, EMBLEM + c)
@@ -813,6 +883,14 @@ def build(kit, with_products=True):
             for half, part in enumerate(words):
                 add(part, f"nazwa_{name.lower()}_{half}.png", 8, NAME + 2 * i + half)
             layout.append(f"product {i} {name} {export_cosmetics.shelf(name, _slot)}")
+        for i, ((name, title, parts), figure) in enumerate(zip(outfits.collections(), outfits.pictures())):
+            low = name.lower()
+            add(fewer(collection_big(figure)), f"kolekcja_{low}.png", 40, COLLECTION_BIG + i)
+            add(fewer(collection_card(figure)), f"kolekcja_{low}_karta.png", PICTURE_TOP, COLLECTION_CARD + i)
+            add(fewer(collection_parts(parts)), f"kolekcja_{low}_rzeczy.png", BUTTON_TOPS[-1], COLLECTION_PARTS + i)
+            for half, part in enumerate(name_pieces(title)):
+                add(fewer(part), f"kolekcja_{low}_nazwa_{half}.png", 8, COLLECTION_NAME + 2 * i + half)
+            layout.append(f"collection {i} {name}")
     advances = {}
     for bit in range(9):
         advances[chr(0xF801 + bit)] = -(1 << bit)

@@ -134,7 +134,7 @@ final class Suits implements Outfits {
     }
 
     /** What shows on a player: what they bought and wear, unless a game hides it, and what they are trying on. */
-    Cosmetics shown(UUID player, Optional<Cosmetic> tried) {
+    Cosmetics shown(UUID player, List<Cosmetic> tried) {
         return TryOns.apply(boughtHidden(player) ? Cosmetics.NONE : bought(player), tried);
     }
 

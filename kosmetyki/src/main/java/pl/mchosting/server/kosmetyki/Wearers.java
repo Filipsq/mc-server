@@ -331,7 +331,7 @@ final class Wearers implements Listener {
     }
 
     private void update(Player player, boolean pack) {
-        Optional<Cosmetic> tried = tryOns.current(player.getUniqueId(), System.currentTimeMillis());
+        List<Cosmetic> tried = tryOns.current(player.getUniqueId(), System.currentTimeMillis());
         Cosmetics cosmetics = suits.shown(player.getUniqueId(), tried);
         boolean hidden = player.getGameMode() == GameMode.SPECTATOR || player.isInvisible() || player.isDead();
         Worn state = worn.computeIfAbsent(player.getUniqueId(), id -> new Worn());
@@ -385,15 +385,15 @@ final class Wearers implements Listener {
             CosmeticLook.footprints(trail.get(), viewers(player, at), at, tick);
         }
         // In the fitting room a trail and a teleport effect show themselves, without walking or teleporting.
-        if (!hidden && tried.isPresent() && tried.get().slot() == Slot.SLAD && state.speed <= TRAIL_SPEED) {
-            if (tick % 2 == 0) {
+        for (Cosmetic cosmetic : hidden ? List.<Cosmetic>of() : tried) {
+            if (cosmetic.slot() == Slot.SLAD && state.speed <= TRAIL_SPEED && tick % 2 == 0) {
                 double angle = tick * SHOW_TURN;
                 Location step = at.clone().add(Math.cos(angle) * SHOW_RADIUS, 0, Math.sin(angle) * SHOW_RADIUS);
-                CosmeticLook.footprints(tried.get(), viewers(player, at), step, tick);
+                CosmeticLook.footprints(cosmetic, viewers(player, at), step, tick);
             }
-        }
-        if (!hidden && tried.isPresent() && tried.get().slot() == Slot.TELEPORT && tick % SHOW_EVERY == 0) {
-            CosmeticLook.teleport(tried.get(), viewers(player, at), at);
+            if (cosmetic.slot() == Slot.TELEPORT && tick % SHOW_EVERY == 0) {
+                CosmeticLook.teleport(cosmetic, viewers(player, at), at);
+            }
         }
         Location left = state.leftFrom;
         state.leftFrom = null;

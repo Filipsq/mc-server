@@ -1,92 +1,121 @@
 package pl.mchosting.server.kosmetyki;
 
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
 
 /**
- * The premium collections: boots, gloves, a cape and wings of one theme. A player who has all four has
- * completed the collection; the whole collection costs less than its parts.
+ * The premium collections: a helmet, armour, gloves, boots, a cape and wings of one theme. A player who has
+ * all six has completed the collection; the whole collection costs less than its parts.
  */
 enum Collection {
     FENIKS(
             "Kolekcja Feniksa",
-            Cosmetic.BUTY_OGNISTE,
+            Cosmetic.GLOWA_HELM_FENIKSA,
+            Cosmetic.ZBROJA_FENIKSA,
             Cosmetic.REKAWICE_OGNISTE,
+            Cosmetic.BUTY_OGNISTE,
             Cosmetic.PELERYNA_FENIKSA,
             Cosmetic.SKRZYDLA_FENIKSA),
     LODOWIEC(
             "Kolekcja Lodowca",
-            Cosmetic.BUTY_LODOWE,
+            Cosmetic.GLOWA_HELM_LODOWCA,
+            Cosmetic.ZBROJA_LODOWCA,
             Cosmetic.REKAWICE_LODOWE,
+            Cosmetic.BUTY_LODOWE,
             Cosmetic.PELERYNA_LODOWEGO_STRAZNIKA,
             Cosmetic.SKRZYDLA_KRYSZTALOWE),
     ZORZA(
             "Kolekcja Zorzy",
-            Cosmetic.BUTY_ZORZY,
+            Cosmetic.GLOWA_HELM_ZORZY,
+            Cosmetic.ZBROJA_ZORZY,
             Cosmetic.REKAWICE_ZORZY,
+            Cosmetic.BUTY_ZORZY,
             Cosmetic.PELERYNA_ZORZY_POLARNEJ,
             Cosmetic.SKRZYDLA_ZORZY),
     NIETOPERZ(
             "Kolekcja Nietoperza",
-            Cosmetic.BUTY_OTCHLANI,
+            Cosmetic.GLOWA_HELM_NIETOPERZA,
+            Cosmetic.ZBROJA_NIETOPERZA,
             Cosmetic.REKAWICE_OTCHLANI,
+            Cosmetic.BUTY_OTCHLANI,
             Cosmetic.PELERYNA_NOCNEGO_NIETOPERZA,
             Cosmetic.SKRZYDLA_NIETOPERZA),
     NIEBIOSA(
             "Kolekcja Niebios",
-            Cosmetic.BUTY_NIEBIOS,
+            Cosmetic.GLOWA_HELM_NIEBIOS,
+            Cosmetic.ZBROJA_NIEBIOS,
             Cosmetic.REKAWICE_NIEBIOS,
+            Cosmetic.BUTY_NIEBIOS,
             Cosmetic.PELERYNA_NIEBIOS,
             Cosmetic.SKRZYDLA_ANIOLA),
     SAKURA(
             "Kolekcja Sakury",
-            Cosmetic.BUTY_SAKURY,
+            Cosmetic.GLOWA_HELM_SAKURY,
+            Cosmetic.ZBROJA_SAKURY,
             Cosmetic.REKAWICE_SAKURY,
+            Cosmetic.BUTY_SAKURY,
             Cosmetic.PELERYNA_SAKURY,
             Cosmetic.SKRZYDLA_MOTYLA),
     BURZA(
             "Kolekcja Burzy",
-            Cosmetic.BUTY_CYBER,
+            Cosmetic.GLOWA_HELM_BURZY,
+            Cosmetic.ZBROJA_BURZY,
             Cosmetic.REKAWICE_CYBER,
+            Cosmetic.BUTY_CYBER,
             Cosmetic.PELERYNA_BURZY,
             Cosmetic.SKRZYDLA_CYBER),
     GALAKTYKA(
             "Kolekcja Galaktyki",
-            Cosmetic.BUTY_GALAKTYKI,
+            Cosmetic.GLOWA_HELM_GALAKTYKI,
+            Cosmetic.ZBROJA_GALAKTYKI,
             Cosmetic.REKAWICE_GALAKTYKI,
+            Cosmetic.BUTY_GALAKTYKI,
             Cosmetic.PELERYNA_GALAKTYKI,
             Cosmetic.SKRZYDLA_GALAKTYKI),
     TECZA(
             "Kolekcja Tęczy",
-            Cosmetic.BUTY_TECZOWE,
+            Cosmetic.GLOWA_HELM_TECZY,
+            Cosmetic.ZBROJA_TECZY,
             Cosmetic.REKAWICE_TECZOWE,
+            Cosmetic.BUTY_TECZOWE,
             Cosmetic.PELERYNA_TECZY,
             Cosmetic.SKRZYDLA_TECZY),
     DRZEWO_ZYCIA(
             "Kolekcja Drzewa Życia",
-            Cosmetic.BUTY_NATURY,
+            Cosmetic.GLOWA_HELM_DRZEWA_ZYCIA,
+            Cosmetic.ZBROJA_DRZEWA_ZYCIA,
             Cosmetic.REKAWICE_NATURY,
+            Cosmetic.BUTY_NATURY,
             Cosmetic.PELERYNA_DRZEWA_ZYCIA,
             Cosmetic.SKRZYDLA_DRZEWA_ZYCIA);
 
     /** Mcoins for a whole collection bought at once. */
-    static final long PRICE = 899;
+    static final long PRICE = 1299;
 
     private final String title;
     private final List<Cosmetic> parts;
 
-    Collection(String title, Cosmetic boots, Cosmetic gloves, Cosmetic cape, Cosmetic wings) {
+    Collection(
+            String title,
+            Cosmetic helmet,
+            Cosmetic armour,
+            Cosmetic gloves,
+            Cosmetic boots,
+            Cosmetic cape,
+            Cosmetic wings) {
         this.title = title;
-        this.parts = List.of(boots, gloves, cape, wings);
+        this.parts = List.of(helmet, armour, gloves, boots, cape, wings);
     }
 
     String title() {
         return title;
     }
 
-    /** Boots, gloves, cape, wings. */
+    /** Helmet, armour, gloves, boots, cape, wings: the order in which the resource pack draws them. */
     List<Cosmetic> parts() {
         return parts;
     }
@@ -97,13 +126,30 @@ enum Collection {
                 .findFirst();
     }
 
-    /** How many of the four parts the player has. */
+    /** How many of the parts the player has. */
     int owned(Predicate<Cosmetic> owns) {
         return (int) parts.stream().filter(owns).count();
     }
 
     List<Cosmetic> missing(Predicate<Cosmetic> owns) {
         return parts.stream().filter(owns.negate()).toList();
+    }
+
+    /**
+     * What someone puts on to wear the whole collection: a thing for every place on the body. The cape and the wings
+     * share the back, so there it is the one they wear already, else the wings.
+     */
+    List<Cosmetic> outfit(Predicate<Cosmetic> worn) {
+        Map<Slot, Cosmetic> outfit = new EnumMap<>(Slot.class);
+        for (Cosmetic part : parts) {
+            outfit.merge(part.slot(), part, (before, now) -> worn.test(before) ? before : now);
+        }
+        return List.copyOf(outfit.values());
+    }
+
+    /** Whether the player wears the whole collection. */
+    boolean worn(Predicate<Cosmetic> worn) {
+        return outfit(worn).stream().allMatch(worn);
     }
 
     /**
