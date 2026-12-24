@@ -3,12 +3,12 @@ package pl.mchosting.server.legendy;
 import pl.mchosting.server.legendy.vfx.Quality;
 
 /**
- * How a player wants to see companions (Fiq 2026-12-23, "Ustawienia kompanów"). Nothing here changes what companions do
- * in a fight: one that is not shown hits as hard and as often. Pure; saved as one number.
+ * How a player wants to see companions (Fiq 2026-12-23, "Ustawienia kompanów") and other players (2026-12-24). Nothing
+ * here changes what anybody does in a fight: one that is not shown hits as hard and as often. Pure; saved as one number.
  *
  * @param bulk how large the player's own companions are, for everybody who sees them
  * @param own how the player sees their own companions
- * @param others whether the player sees the companions of others
+ * @param around whom of the others the player sees
  * @param effects how much of the effects of companions the player sees, or null for as much as of everything else
  * @param outline whether the player's companions with stars have a glowing outline, for everybody
  * @param idle whether the player's companions do something of their own while they stand about
@@ -18,7 +18,7 @@ import pl.mchosting.server.legendy.vfx.Quality;
 record CompanionSettings(
         Bulk bulk,
         Own own,
-        boolean others,
+        Around around,
         Quality effects,
         boolean outline,
         boolean idle,
@@ -49,9 +49,23 @@ record CompanionSettings(
         NEVER
     }
 
+    /** Whom of the others a player sees ({@link Sight}). */
+    enum Around {
+        /** Other players and their companions. */
+        ALL,
+        /** Other players without their companions. */
+        PLAYERS,
+        NOBODY;
+
+        /** What the next click on the hotbar chooses. */
+        Around next() {
+            return values()[(ordinal() + 1) % values().length];
+        }
+    }
+
     /** As it is for everybody who never opened the window. */
     static final CompanionSettings USUAL =
-            new CompanionSettings(Bulk.USUAL, Own.DYNAMIC, true, null, true, true, true, true);
+            new CompanionSettings(Bulk.USUAL, Own.DYNAMIC, Around.ALL, null, true, true, true, true);
 
     /** How far away the companions of others are not shown any more, and from where they are again, in blocks. */
     static final double FAR = 48, BACK = 40;
@@ -64,7 +78,8 @@ record CompanionSettings(
         return new CompanionSettings(
                 pick(Bulk.values(), saved),
                 pick(Own.values(), saved >> 2),
-                (saved >> 4 & 1) == 0,
+                // The choice of two (their companions or not) is older than the one of three.
+                (saved >> 11 & 1) != 0 ? Around.NOBODY : (saved >> 4 & 1) != 0 ? Around.PLAYERS : Around.ALL,
                 switch (saved >> 5 & 3) {
                     case 1 -> Quality.LOW;
                     case 2 -> Quality.HIGH;
@@ -85,12 +100,13 @@ record CompanionSettings(
     int save() {
         return bulk.ordinal()
                 | own.ordinal() << 2
-                | off(others) << 4
+                | off(around == Around.ALL) << 4
                 | (effects == null ? 0 : effects.tier()) << 5
                 | off(outline) << 7
                 | off(idle) << 8
                 | off(gentle) << 9
-                | off(camera) << 10;
+                | off(camera) << 10
+                | off(around != Around.NOBODY) << 11;
     }
 
     private static int off(boolean on) {
@@ -117,7 +133,7 @@ record CompanionSettings(
      * @param was whether the player did not see it until now
      */
     boolean shows(boolean mine, boolean casts, double away, boolean was) {
-        if (!mine) return others && away < (was ? BACK : FAR);
+        if (!mine) return around == Around.ALL && away < (was ? BACK : FAR);
         return switch (own) {
             case DYNAMIC, SOLID -> true;
             case CASTING -> casts;
@@ -131,34 +147,34 @@ record CompanionSettings(
     }
 
     CompanionSettings with(Bulk next) {
-        return new CompanionSettings(next, own, others, effects, outline, idle, gentle, camera);
+        return new CompanionSettings(next, own, around, effects, outline, idle, gentle, camera);
     }
 
     CompanionSettings with(Own next) {
-        return new CompanionSettings(bulk, next, others, effects, outline, idle, gentle, camera);
+        return new CompanionSettings(bulk, next, around, effects, outline, idle, gentle, camera);
     }
 
     CompanionSettings with(Quality next) {
-        return new CompanionSettings(bulk, own, others, next, outline, idle, gentle, camera);
+        return new CompanionSettings(bulk, own, around, next, outline, idle, gentle, camera);
     }
 
-    CompanionSettings others(boolean next) {
+    CompanionSettings with(Around next) {
         return new CompanionSettings(bulk, own, next, effects, outline, idle, gentle, camera);
     }
 
     CompanionSettings outline(boolean next) {
-        return new CompanionSettings(bulk, own, others, effects, next, idle, gentle, camera);
+        return new CompanionSettings(bulk, own, around, effects, next, idle, gentle, camera);
     }
 
     CompanionSettings idle(boolean next) {
-        return new CompanionSettings(bulk, own, others, effects, outline, next, gentle, camera);
+        return new CompanionSettings(bulk, own, around, effects, outline, next, gentle, camera);
     }
 
     CompanionSettings gentle(boolean next) {
-        return new CompanionSettings(bulk, own, others, effects, outline, idle, next, camera);
+        return new CompanionSettings(bulk, own, around, effects, outline, idle, next, camera);
     }
 
     CompanionSettings camera(boolean next) {
-        return new CompanionSettings(bulk, own, others, effects, outline, idle, gentle, next);
+        return new CompanionSettings(bulk, own, around, effects, outline, idle, gentle, next);
     }
 }

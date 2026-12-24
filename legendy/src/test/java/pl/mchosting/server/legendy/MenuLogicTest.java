@@ -134,7 +134,7 @@ final class MenuLogicTest {
     @Test
     void stationTitlesFitTheirBar() {
         for (int page = 0; page < 11; page++) {
-            for (int station : new int[] {StationScreen.BESTIARY, StationScreen.RECORDS, StationScreen.GALLERY}) {
+            for (int station : new int[] {StationScreen.RECORDS, StationScreen.GALLERY}) {
                 if (page == 10 && station != StationScreen.GALLERY) continue;
                 String label = StationScreen.label(station, page);
                 assertTrue(Tooltip.width(label) <= StationScreen.LABEL_WIDTH, label);

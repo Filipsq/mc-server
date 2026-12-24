@@ -28,14 +28,13 @@ import pl.mchosting.server.legendy.rig.Stance;
 
 /**
  * Shows a boss with a real skeleton: one item display per bone, moved every other tick to where its {@link BossMotion}
- * wants it, with the client blending in between. {@link BossModel} hands the bosses named in {@link #KEYS} over to this
- * class; the others still are its four stiff parts.
+ * wants it, with the client blending in between. The mini bosses of a region are shown the same way.
  *
  * <p>The fight runs in frames of five ticks and allows the model five ticks of movement each frame, so a frozen
  * boss (no frame, no ticks) stands still in the middle of his move and goes on from there.
  */
 final class RigBoss {
-    /** Name of the models and of the bone table of every region's boss; null while it has no skeleton yet. */
+    /** Name of the models and of the bone table of every region's boss. */
     private static final String[] KEYS = {
         "king", "avar", "skeld", "crab", "mother", "kragor", "kitsune", "geode", "veyra", "nox"
     };
@@ -46,6 +45,10 @@ final class RigBoss {
     private static final float TURN = .09f, SNAP = .22f;
 
     private final String key;
+    private final Voice voice;
+    /** How deep he sounds: a mini boss is smaller than the boss he serves. */
+    private final float pitch;
+
     private final Rig rig;
     private final BossMotion motion;
     private final Location base;
@@ -63,19 +66,21 @@ final class RigBoss {
 
     private boolean exposed;
 
-    static boolean has(int zone) {
-        return KEYS[zone] != null;
+    private static String key(int zone, int mini) {
+        return mini == 0 ? KEYS[zone] : "mini" + mini + "_" + zone;
     }
 
-    /** Names of the models of every boss with a skeleton, both phases (checked against the resource pack). */
+    /** Names of the models of every boss in both phases and of every mini boss (checked against the pack). */
     static List<String> models() {
         List<String> out = new ArrayList<>();
-        for (String key : KEYS)
-            if (key != null)
+        for (int zone = 0; zone < KEYS.length; zone++)
+            for (int mini = 0; mini <= 3; mini++) {
+                String key = key(zone, mini);
                 for (Rig.Bone bone : load(key).bones()) {
                     out.add("legendy/" + key + "_" + bone.name());
-                    out.add("legendy/" + key + "_fury_" + bone.name());
+                    if (mini == 0) out.add("legendy/" + key + "_fury_" + bone.name());
                 }
+            }
         return out;
     }
 
@@ -89,31 +94,38 @@ final class RigBoss {
         }
     }
 
-    /** @param still a figure for the gallery: it stands ready at once and never moves */
-    RigBoss(Location at, int zone, boolean still) {
-        this(at, zone, still, null);
+    /**
+     * @param mini 0 for the boss of the region, 1 to 3 for one of its mini bosses
+     * @param still a figure for the gallery: it stands ready at once and never moves
+     */
+    RigBoss(Location at, int zone, int mini, boolean still) {
+        this(at, zone, mini, still, null);
     }
 
     /** The boss of a {@link Tale}: nobody sees his bones until they are shown to them, and the tale has his voice. */
     RigBoss(Location at, int zone, Supplier<List<Player>> audience) {
-        this(at, zone, false, audience);
+        this(at, zone, 0, false, audience);
     }
 
-    private RigBoss(Location at, int zone, boolean still, Supplier<List<Player>> audience) {
+    private RigBoss(Location at, int zone, int mini, boolean still, Supplier<List<Player>> audience) {
         this.audience = audience;
-        key = KEYS[zone];
+        key = key(zone, mini);
+        voice = Voice.of(KEYS[zone]);
+        pitch = voice.pitch * (mini == 0 ? 1 : 1.25f);
         rig = load(key);
-        motion = switch (key) {
-            case "avar" -> new AvarMotion(rig, 0, !still);
-            case "skeld", "veyra" -> new DragonMotion(rig, 0, !still);
-            case "crab" -> new CrabMotion(rig, 0, !still);
-            case "mother" -> new SporeMotion(rig, 0, !still);
-            case "kragor" -> new VolcanoMotion(rig, 0, !still);
-            case "kitsune" -> new FoxMotion(rig, 0, !still);
-            case "geode" -> new GeodeMotion(rig, 0, !still);
-            case "nox" -> new ShadeMotion(rig, 0, !still);
-            default -> new KingMotion(rig, 0, !still);
-        };
+        motion = mini > 0
+                ? MiniMotion.of(mini, rig, 0, !still)
+                : switch (key) {
+                    case "avar" -> new AvarMotion(rig, 0, !still);
+                    case "skeld", "veyra" -> new DragonMotion(rig, 0, !still);
+                    case "crab" -> new CrabMotion(rig, 0, !still);
+                    case "mother" -> new SporeMotion(rig, 0, !still);
+                    case "kragor" -> new VolcanoMotion(rig, 0, !still);
+                    case "kitsune" -> new FoxMotion(rig, 0, !still);
+                    case "geode" -> new GeodeMotion(rig, 0, !still);
+                    case "nox" -> new ShadeMotion(rig, 0, !still);
+                    default -> new KingMotion(rig, 0, !still);
+                };
         base = at.clone();
         base.setYaw(0);
         base.setPitch(0);
@@ -408,25 +420,24 @@ final class RigBoss {
     }
 
     private void play(BossMotion.Cue cue) {
-        Voice voice = Voice.of(key);
         var floor = base.clone().subtract(0, 1, 0).getBlock().getBlockData();
         switch (cue) {
             case STEP -> {
-                sound(voice.step, .9f, voice.pitch);
+                sound(voice.step, .9f, pitch);
                 dust(Particle.BLOCK, base.clone().add(0, .1, 0), 8, .6, .05, 1, floor);
             }
             case LAND -> {
-                sound(voice.land, 1.4f, voice.pitch);
+                sound(voice.land, 1.4f, pitch);
                 dust(Particle.EXPLOSION, base.clone().add(0, .3, 0), 3, 1.2, .1, 0, null);
                 dust(Particle.BLOCK, base.clone().add(0, .2, 0), 90, 2, .2, 1, floor);
             }
-            case ROAR -> sound(voice.roar, 1.6f, voice.pitch);
+            case ROAR -> sound(voice.roar, 1.6f, pitch);
             case WINGS -> {
-                sound(Sound.ENTITY_ENDER_DRAGON_FLAP, 1.1f, voice.pitch);
+                sound(Sound.ENTITY_ENDER_DRAGON_FLAP, 1.1f, pitch);
                 dust(Particle.CLOUD, base.clone().add(0, .2, 0), 14, 2, .1, .08, null);
             }
             case FALL -> {
-                sound(voice.fall, 1.4f, voice.pitch);
+                sound(voice.fall, 1.4f, pitch);
                 sound(Sound.ITEM_MACE_SMASH_GROUND, 1.2f, .6f);
                 dust(Particle.BLOCK, base.clone().add(0, .2, 0), 60, 1.8, .2, 1, floor);
             }

@@ -232,9 +232,10 @@ def tick(image, x, y, r=3):
 def ink(image, xy, value, size, color=L.WHITE, anchor="mm"):
     """Words on a picture without a ground: the colour stays clean at the soft edges of the letters."""
     font = G.font(size)
+    x, y = s(xy[0]), G.steady(s(xy[1]), value, font, anchor)
     for step, tone in ((G.SCALE, "#050A18"), (0, color)):
         mask = Image.new("L", image.size)
-        ImageDraw.Draw(mask).text((s(xy[0]) + step, s(xy[1]) + step), value, font=font, anchor=anchor, fill=255)
+        ImageDraw.Draw(mask).text((x + step, y + step), value, font=font, anchor=anchor, fill=255)
         layer = Image.new("RGBA", image.size, G.rgb(tone))
         layer.putalpha(mask)
         image.alpha_composite(layer)

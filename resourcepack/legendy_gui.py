@@ -13,6 +13,8 @@ Areas own disjoint parts of the font and of the item models, so several people c
             legendy_gui_weapons                      (windows 8..10, and the font mchosting:legendy_bron)
     guild   legendy_gui_guild    U+E800 .. U+EBFF    mchosting:legendy/ui/guild/<name>
     common  this file            U+EC00 .. U+EFFF    mchosting:legendy/ui/common/<name>
+            legendy_gui_bestiary                     (windows 0..9)
+            legendy_gui_trials                       (windows 10..13)
 
 Inside its block an area numbers its windows itself: window ``i`` takes the characters
 ``base + 4*i .. base + 4*i + 3`` (the Java side: ``LegendWindow.title(player, base + 4*i, ...)``).
@@ -142,12 +144,21 @@ def panel(d, box, fill=PANEL, outline=TURQUOISE, radius=3, alpha=255):
                         fill=rgb(fill, alpha), outline=rgb(outline), width=SCALE)
 
 
+def steady(y, value, f, anchor):
+    """The row ``y`` of a line of small letters, moved by up to two rows so that they keep their dots and accents: at GUI
+    scale 3 the game shows three of every four rows (the first and the last one always), and the gap under a dot is one row."""
+    if SCALE != 4 or f.size > 25:
+        return y
+    top = f.getbbox("ı" if value != value.upper() else "I", anchor=anchor)[1]
+    return next(row for row in (y, y + 1, y - 1, y + 2) if (row + top - 1) % 4 in (0, 3))
+
+
 def text(d, xy, value, size=7, color=TEXT, anchor="mm", shadow=True):
-    x, y = xy
     f = font(size)
+    x, y = s(xy[0]), steady(s(xy[1]), value, f, anchor)
     if shadow:
-        d.text((s(x) + SCALE, s(y) + SCALE), value, font=f, anchor=anchor, fill=rgb(BG_DEEP))
-    d.text((s(x), s(y)), value, font=f, anchor=anchor, fill=rgb(color))
+        d.text((x + SCALE, y + SCALE), value, font=f, anchor=anchor, fill=rgb(BG_DEEP))
+    d.text((x, y), value, font=f, anchor=anchor, fill=rgb(color))
 
 
 def fit_text(d, box, value, size=7, color=TEXT, min_size=4):
@@ -306,7 +317,8 @@ def _json(data, *parts):
         f.write("\n")
 
 
-AREA_MODULES = ("legendy_gui_menu", "legendy_gui_squad", "legendy_gui_weapons", "legendy_gui_guild")
+AREA_MODULES = ("legendy_gui_menu", "legendy_gui_squad", "legendy_gui_weapons", "legendy_gui_guild", "legendy_gui_bestiary",
+                "legendy_gui_trials")
 LEGACY_2X = ("legendy_gui_guild",)
 
 

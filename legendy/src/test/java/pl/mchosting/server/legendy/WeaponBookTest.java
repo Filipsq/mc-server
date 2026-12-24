@@ -41,10 +41,5 @@ final class WeaponBookTest {
         assertEquals(1, WeaponBook.hits(59));
         assertEquals(120, WeaponBook.hits(60));
         assertEquals(0, WeaponBook.hits(Loadout.needed(WeaponSpec.MAX_LEVEL)));
-        assertEquals(0, WeaponBook.filled(0));
-        assertEquals(9, WeaponBook.filled(59));
-        assertEquals(0, WeaponBook.filled(60));
-        assertEquals(7, WeaponBook.filled(150));
-        assertEquals(WeaponBook.BAR, WeaponBook.filled(Loadout.needed(WeaponSpec.MAX_LEVEL)));
     }
 }

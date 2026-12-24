@@ -20,8 +20,8 @@ import pl.mchosting.server.legendy.Staging.Cell;
 import pl.mchosting.server.legendy.Staging.Kind;
 
 /**
- * Draws a boss attack in the arena: red marks on the floor during the windup ({@link DangerMarks}), then the weapon
- * sweep, thrown blocks, erupting spikes or beams when the attack lands. Who is hit is decided by the
+ * Draws a boss attack in the arena: red marks on the floor during the windup ({@link DangerMarks}), then broken
+ * ground, thrown blocks, erupting spikes or beams when the attack lands. Who is hit is decided by the
  * {@link DangerShape} that is drawn.
  * One step is five ticks, like the rest of the fight.
  */
@@ -52,10 +52,8 @@ final class AttackShow {
     private final List<BlockDisplay> pillars = new ArrayList<>();
     private final List<BlockDisplay> beams = new ArrayList<>();
     private final Map<Display, Fade> fading = new HashMap<>();
-    private final List<Location> sweep = new ArrayList<>();
     private DangerMarks danger;
     private List<Cell> marks = List.of(), scars = List.of();
-    private ItemDisplay weapon;
     private World world;
     private Location origin, boss;
     private Hazard hazard;
@@ -64,8 +62,7 @@ final class AttackShow {
     /** Blocks left lying where an attack hit. */
     private static final int SCARS = 60;
 
-    private int started, warn, sweepStart = -1;
-    private boolean armed;
+    private int started, warn;
 
     final Shades shades = new Shades();
     private final Map<Integer, ItemDisplay> shadeModels = new HashMap<>();
@@ -75,12 +72,9 @@ final class AttackShow {
      *
      * @param floor the ground it will hit
      * @param impact the step it lands in
-     * @param armed whether the boss swings a weapon of his own; the floor breaks open under it instead of a spectral
-     *     weapon flying over the marks
      */
-    void begin(Hazard hazard, DangerShape floor, Location origin, Location boss, int now, int impact, boolean armed) {
+    void begin(Hazard hazard, DangerShape floor, Location origin, Location boss, int now, int impact) {
         cancel();
-        this.armed = armed;
         this.hazard = hazard;
         this.origin = origin.clone();
         this.boss = boss.clone();
@@ -103,20 +97,8 @@ final class AttackShow {
                 hazard.x(),
                 hazard.z());
         switch (kind) {
-            case CLEAVE -> {
-                if (armed) return;
-                planSweep(cells);
-                weapon = world.spawn(boss.clone().add(0, 3, 0), ItemDisplay.class, e -> {
-                    e.setPersistent(false);
-                    e.setItemStack(weaponItem());
-                    e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-                    e.setBrightness(new Display.Brightness(15, 15));
-                    e.setTeleportDuration(5);
-                    e.setInterpolationDuration(5);
-                    e.setTransformationMatrix(new Matrix4f().scale(.2f));
-                });
-                world.playSound(boss, Sound.ITEM_TRIDENT_RETURN, 1.4f, .55f);
-            }
+            // The boss swings a weapon of his own; the floor breaks open under it when it lands.
+            case CLEAVE -> {}
             case HURL -> {
                 for (int i = 0; i < marks.size(); i++) {
                     double angle = i * 2 * Math.PI / marks.size();
@@ -142,26 +124,6 @@ final class AttackShow {
         float progress = Math.clamp((now - started) / (float) Math.max(1, impact - started), 0, 1);
         danger.step(left, warn);
         switch (kind) {
-            case CLEAVE -> {
-                if (armed && left == 1 && pillars.isEmpty())
-                    for (Cell cell : marks) pillars.add(block(at(cell, 0), look.solid(), pillar(.03f), 0));
-                if (weapon == null) return;
-                if (left > 1) {
-                    morph(
-                            weapon,
-                            new Matrix4f()
-                                    .translate(0, 2 + 2.5f * progress, 0)
-                                    .rotateZ(-.9f * progress)
-                                    .scale(1 + 3.5f * progress),
-                            5);
-                    world.spawnParticle(look.spark(), weapon.getLocation().add(0, 4, 0), 6, .5, .8, .5, .02);
-                } else if (sweepStart < 0 && !sweep.isEmpty()) {
-                    sweepStart = now;
-                    weapon.teleport(sweep.getFirst());
-                    morph(weapon, spin(now), 5);
-                    world.playSound(boss, Sound.ITEM_TRIDENT_THROW, 1.6f, .5f);
-                }
-            }
             case HURL -> {
                 for (int i = 0; i < rocks.size(); i++) {
                     BlockDisplay rock = rocks.get(i);
@@ -177,7 +139,7 @@ final class AttackShow {
                 }
                 if (left == 2) world.playSound(boss, Sound.ENTITY_BREEZE_SHOOT, 1.2f, .6f);
             }
-            case ERUPT -> {
+            case CLEAVE, ERUPT -> {
                 if (left != 1 || !pillars.isEmpty()) return;
                 for (Cell cell : marks) pillars.add(block(at(cell, 0), look.solid(), pillar(.03f), 0));
             }
@@ -210,14 +172,12 @@ final class AttackShow {
         }
         switch (kind) {
             case CLEAVE -> {
-                if (armed) {
-                    for (int i = 0; i < pillars.size(); i++) {
-                        morph(pillars.get(i), pillar(.5f + (i * 7 % 5) * .22f), 3);
-                        fading.put(pillars.get(i), new Fade(now + 4 + i % 3, pillar(.02f)));
-                    }
-                    pillars.clear();
-                    world.playSound(origin, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.4f, .8f);
+                for (int i = 0; i < pillars.size(); i++) {
+                    morph(pillars.get(i), pillar(.5f + (i * 7 % 5) * .22f), 3);
+                    fading.put(pillars.get(i), new Fade(now + 4 + i % 3, pillar(.02f)));
                 }
+                pillars.clear();
+                world.playSound(origin, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.4f, .8f);
                 world.playSound(origin, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 2, .5f);
                 world.playSound(origin, Sound.BLOCK_ANVIL_LAND, .7f, .55f);
                 world.playSound(origin, Sound.ENTITY_ZOMBIE_ATTACK_IRON_DOOR, .8f, .6f);
@@ -269,17 +229,6 @@ final class AttackShow {
             entry.getKey().remove();
             return true;
         });
-        if (weapon == null || sweepStart < 0 || now <= sweepStart) return;
-        int index = now - sweepStart;
-        if (index >= sweep.size()) {
-            weapon.remove();
-            weapon = null;
-            sweepStart = -1;
-            return;
-        }
-        weapon.teleport(sweep.get(index));
-        morph(weapon, spin(now), 5);
-        world.spawnParticle(look.spark(), sweep.get(index).clone().add(0, .6, 0), 14, 1.4, .3, 1.4, .04);
     }
 
     /** Removes an announced attack that will not land, e.g. when the boss changes phase. */
@@ -289,10 +238,6 @@ final class AttackShow {
             group.clear();
         }
         if (danger != null) danger.remove();
-        if (weapon != null) weapon.remove();
-        weapon = null;
-        sweepStart = -1;
-        sweep.clear();
         hazard = null;
     }
 
@@ -427,55 +372,5 @@ final class AttackShow {
                 .rotateX(turn * .7f)
                 .scale(size)
                 .translate(-.5f, -.5f, -.5f);
-    }
-
-    /** The weapon lies flat above the floor and spins like a thrown blade. */
-    private static Matrix4f spin(int now) {
-        return new Matrix4f()
-                .translate(0, .7f, 0)
-                .rotateY(now * 2.4f)
-                .rotateX((float) (Math.PI / 2))
-                .scale(4.5f);
-    }
-
-    private ItemStack weaponItem() {
-        if (hazard.move() == 4) return new ItemStack(Material.NETHERITE_SWORD);
-        return switch (hazard.zone()) {
-            case 0 -> new ItemStack(Material.IRON_AXE);
-            case 1 -> new ItemStack(Material.GOLDEN_SPEAR);
-            case 9 -> Plaza.model("dagger", "Sztylet Otchłani");
-            // Bosses without a held weapon strike with a spectral copy of their own claw, tail or wing.
-            default -> Plaza.model((hazard.enraged() ? "phase" : "boss") + hazard.zone() + "_right", "Cios");
-        };
-    }
-
-    /** Works out where the weapon travels: around the boss for circular attacks, along the lane otherwise. */
-    private void planSweep(List<Cell> cells) {
-        if (cells.isEmpty()) return;
-        double bx = hazard.bossX(), bz = hazard.bossZ();
-        double cx = 0, cz = 0, spread = 0;
-        Cell far = cells.getFirst();
-        for (Cell cell : cells) {
-            cx += cell.x();
-            cz += cell.z();
-            spread += Math.hypot(cell.x() - bx, cell.z() - bz);
-            if (Math.hypot(cell.x() - bx, cell.z() - bz) > Math.hypot(far.x() - bx, far.z() - bz)) far = cell;
-        }
-        cx /= cells.size();
-        cz /= cells.size();
-        if (Math.hypot(cx - bx, cz - bz) < 2) {
-            double radius = Math.clamp(spread / cells.size(), 2, 8);
-            for (int i = 0; i < 5; i++) {
-                double angle = i * Math.PI / 2;
-                sweep.add(origin.clone().add(bx + radius * Math.cos(angle), 0, bz + radius * Math.sin(angle)));
-            }
-            return;
-        }
-        double length = Math.hypot(far.x() - bx, far.z() - bz);
-        double dx = (far.x() - bx) / length, dz = (far.z() - bz) / length;
-        sweep.add(origin.clone().add(bx + dx * 1.5, 0, bz + dz * 1.5));
-        sweep.add(origin.clone().add(cx, 0, cz));
-        sweep.add(origin.clone().add(far.x(), 0, far.z()));
-        sweep.add(origin.clone().add(far.x() + dx * 2, 0, far.z() + dz * 2));
     }
 }

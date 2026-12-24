@@ -15,9 +15,9 @@ import org.bukkit.entity.Player;
  */
 final class MenuArt {
     // Window indices (legendy_gui_menu.py: HOME, COMPASS, ...).
-    static final int HOME = 0, COMPASS = 1, STATS = 2, MAP_FIRST = 3, CHALLENGES = 13, EGG = 14, HATCHERY = 15;
+    static final int HOME = 0, COMPASS = 1, STATS = 2, MAP_FIRST = 3, EGG = 14, HATCHERY = 15;
     /** The Colosseum stations (legendy_gui_stations.py) and the armour (legendy_gui_armor.py). */
-    static final int BESTIARY = 17, RECORDS = 18, DAILY = 19, GALLERY = 20, TRADE = 21, ARMOR = 23;
+    static final int RECORDS = 18, DAILY = 19, GALLERY = 20, TRADE = 21, ARMOR = 23;
     /** Windows of the hatchery rebuild: where to go in the hatchery (compass) and the result of a hatch. */
     static final int HATCH_TRAVEL = 30, HATCH_RESULT = 31;
     /** The rainbow egg of the ultimate companions (legendy_gui_rainbow.py). */
@@ -26,13 +26,15 @@ final class MenuArt {
     static final int ALCHEMIST = 33, WARE = 34;
     /** Playing in two (legendy_gui_duo.py): the lists, the switches, the two players, how it works. */
     static final int DUO_LIST = 43, DUO_SETTINGS = 44, DUO_PAIR = 45, DUO_HELP = 46;
+    /** The window of a party that has fallen (legendy_gui_revival.py). */
+    static final int REVIVAL = 47;
 
     /** Width of the window in GUI pixels; header counters are right-aligned at {@code RIGHT}. */
     static final int RIGHT = 176 - 11;
 
     // Digit lines (index into LINES of the Python side).
     static final int PILL_TOP = 0, PILL_BOTTOM = 1, ODDS = 3, PEDESTAL = 4, ROW4 = 5, ROW5 = 6;
-    static final int HEADER_PILL = 11, COMPACT_PILL = 12;
+    static final int COMPACT_PILL = 12;
     // Small digit lines (SMALL_LINES). SMALL_ROW + r: the lower half of row r (1..4).
     static final int SMALL_GUARANTEE = 1, SMALL_SHELF_TOP = 2, SMALL_SHELF_BOTTOM = 3, SMALL_ROW = 3;
     static final int SMALL_PRICE_TOP = 8, SMALL_PRICE_BOTTOM = 9, SMALL_ROW5 = 10;
@@ -43,9 +45,9 @@ final class MenuArt {
     private static final int DIGITS = 0xE300, SMALL = 0xE100, STRIDE = 0x13;
 
     // Overlays: character and width in GUI pixels.
-    static final char LOCK = '\uE2FF', CARD = '\uE2FE', SEALED = '\uE2FD', NIGHTMARE = '\uE2FC';
+    static final char LOCK = '\uE2FF', NIGHTMARE = '\uE2FC';
     static final char PIP = '\uE2FB', PIP_GOLD = '\uE2FA';
-    static final int LOCK_WIDTH = 12, CARD_WIDTH = 38, SEALED_WIDTH = 150, NIGHTMARE_WIDTH = 52, PIP_WIDTH = 9;
+    static final int LOCK_WIDTH = 12, NIGHTMARE_WIDTH = 52, PIP_WIDTH = 9;
     // Egg window: the name of region r is REGION_NAME + r; one of three status strips in the bottom row.
     static final char REGION_NAME = '\uE2DC', EGG_NEED = '\uE2E6', EGG_SHORT = '\uE2E7', EGG_READY = '\uE2E8';
     static final int REGION_NAME_WIDTH = 62, EGG_STATUS_WIDTH = 122;
@@ -78,6 +80,9 @@ final class MenuArt {
     static final char CARD_MAX = '\uE1F8', CARD_SOLD = '\uE1F9', CARD_BADGE = '\uE1FA';
     static final int STEP_WIDTH = 32, BUY_COIN_WIDTH = 72, BUY_GEM_WIDTH = 54, BUY_WIDE_WIDTH = 126;
     static final int CARD_BADGE_WIDTH = 18;
+    // A fallen party: the button that brings it back when it can be paid, waiting for the second click, and sold out.
+    static final char RISE_ON = '\uE1FC', RISE_ASK = '\uE1FD', RISE_SOLD = '\uE1FE';
+    static final int RISE_WIDTH = 72;
     // Playing in two. In rows 1..4: the button for a state of somebody (DuoState), the small signs before it (a new
     // friend, "no", a friend) and in rows 1..3 the switches. Then the tabs (DuoScreen.Tab), idle and active, the circle
     // of the number of invitations and the two states of the button "friend" of the pair window.

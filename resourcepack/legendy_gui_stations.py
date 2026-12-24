@@ -1,4 +1,4 @@
-"""Windows of the Colosseum stations (area "menu", indices 17..21 of legendy_gui_menu.py).
+"""Windows of the Colosseum stations (area "menu", indices 18..21 of legendy_gui_menu.py); the bestiary is legendy_gui_bestiary.py.
 
 Until 2026-12-23 they shared one plain board with bare vanilla items; Fiq asked for readable menus. Now each has its own
 painted window: labels under everything, prices on the buttons, and a button that cannot be used is grey. Everything
@@ -12,7 +12,6 @@ M = None  # legendy_gui_menu, set by register()
 
 BUTTON = (160, 16)          # the wide button of row 4 (slots 36..44), drawn at x = 8 (MenuArt.WIDE_WIDTH)
 RECORD_ROWS = 5
-FOES = [11, 12, 13, 14, 15, 20, 21, 22, 23, 24]
 GALLERY_SLOTS = [11, 12, 13, 14, 15, 20, 21, 22, 23, 24, 29, 30, 31, 32, 33]
 LIGHT_WELL = "#33456A"      # behind dark figures
 
@@ -94,20 +93,7 @@ def window_records():
 
 
 # ---------------------------------------------------------------------------------------------
-# Bestiary, gallery, trade.
-
-def window_bestiary():
-    image = _board()
-    M.text(image, (M.W / 2, 27), "Zwykli przeciwnicy", 6, "#F1F5FF")
-    _wells(image, FOES, "#20D6C7")
-    x0, y0, x1, y1 = M.box_of(28, 34)
-    M.plate(image, (x0 + 1, y0 + 2, x1 - 1, y1 + 1), fill="#2a2440", edge="#F6C453", radius=4)
-    _wells(image, [31], "#F6C453", "#4A3D66")
-    M.text(image, (x0 + 6, y0 + 9.8), "Boss krainy", 5.6, "#F6C453", anchor="lm")
-    M.text(image, (101, y0 + 9.8), "najedź: atak", 5, "#D8C9F0", anchor="lm")
-    M.text(image, (M.W / 2, 99), "Najedź na postać, aby poznać jej rolę", 5.2, "#9AA8C4")
-    return image
-
+# Gallery, trade.
 
 def window_gallery():
     image = _board()
@@ -143,7 +129,7 @@ def window_trade():
 def register(menu):
     global M
     M = menu
-    menu.WINDOWS.update({menu.BESTIARY: window_bestiary, menu.RECORDS: window_records, menu.DAILY: window_daily,
+    menu.WINDOWS.update({menu.RECORDS: window_records, menu.DAILY: window_daily,
                          menu.GALLERY: window_gallery, menu.TRADE: window_trade})
     menu.OVERLAY.update({"daily_claim": 0xE0C6, "daily_done": 0xE0C7})
     gold = {"fill": "#5a4a1d", "edge": "#F6C453", "color": "#FFE9B0"}

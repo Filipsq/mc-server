@@ -102,6 +102,8 @@ final class Arrival {
         double least = 1;
         for (Member m : party) {
             Player player = m.player;
+            // Whoever left the server meanwhile must not keep their partner behind the screen.
+            if (!player.isOnline()) continue;
             if (player.getWorld() != goal.getWorld()) return 0;
             // The outermost chunks a player is to get are never all sent.
             int sees = Math.max(2, Math.min(player.getClientViewDistance(), player.getSendViewDistance()) - 1);

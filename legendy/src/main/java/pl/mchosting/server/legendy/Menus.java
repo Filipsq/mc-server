@@ -193,7 +193,11 @@ final class Menus {
             case Colosseum.GILDIA -> guild(m);
             case Colosseum.PROBY -> trials(m);
             default -> {
-                if (!Tutorial.shut(m, Door.REST)) new StationScreen(this, m, station).open();
+                if (Tutorial.shut(m, Door.REST)) return;
+                MenuScreen screen = station == BestiaryScreen.STATION
+                        ? new BestiaryScreen(this, m)
+                        : new StationScreen(this, m, station);
+                screen.open();
             }
         }
     }
