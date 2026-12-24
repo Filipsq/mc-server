@@ -62,6 +62,7 @@ final class CompanionSettingsScreen extends MenuScreen {
     private void choose(CompanionSettings next) {
         if (!next.equals(member.settings)) {
             member.settings(next);
+            member.sight(true);
             menus.room(member).companionsChanged(member);
         }
         ping();

@@ -1450,7 +1450,7 @@ final class Fray {
         Location hand = m.player.getLocation().add(0, 0.9, 0);
         Vector side = hand.getDirection().setY(0).rotateAroundY(-Math.PI / 2);
         if (side.lengthSquared() > 1e-4) hand.add(side.normalize().multiply(0.45));
-        room.world.spawnParticle(particle(m.fighter.weapon().element()), hand, 1, .1, .25, .1, .005);
+        Sight.sparks(m, particle(m.fighter.weapon().element()), hand, 1, new Vector(.1, .25, .1), .005, null);
     }
 
     /** A mastered weapon shines: gold sparks around the hand ({@link Perk#GLOW}). */
@@ -1462,8 +1462,9 @@ final class Fray {
             hand.add(look.clone().multiply(.55))
                     .add(look.rotateAroundY(-Math.PI / 2).multiply(.42));
         }
-        room.world.spawnParticle(Particle.DUST, hand, 1, .12, .3, .12, 0, SHINE);
-        if (now % 16 == 0) room.world.spawnParticle(Particle.WAX_ON, hand, 1, .12, .3, .12, 0);
+        Vector wide = new Vector(.12, .3, .12);
+        Sight.sparks(m, Particle.DUST, hand, 1, wide, 0, SHINE);
+        if (now % 16 == 0) Sight.sparks(m, Particle.WAX_ON, hand, 1, wide, 0, null);
     }
 
     private static final Particle.DustOptions SHINE = new Particle.DustOptions(Color.fromRGB(0xFFD45A), .7f);

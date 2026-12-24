@@ -1223,6 +1223,72 @@ def icon_tale():
     return big.convert("RGBa").resize((64, 64), Image.LANCZOS).convert("RGBA")
 
 
+def icon_sight(player, companion):
+    """Whom the player sees (Java: Sight): somebody with a creature at their side, both grey and crossed out when hidden."""
+    k = 8
+    big = Image.new("RGBA", (64 * k, 64 * k), (0, 0, 0, 0))
+
+    def shape(paint, fill, light, edge):
+        """A figure with a dark edge and light from above; ``paint(draw, colour, grow)`` draws it."""
+        layer = Image.new("RGBA", big.size, (0, 0, 0, 0))
+        paint(ImageDraw.Draw(layer), rgb(edge), 2.4)
+        paint(ImageDraw.Draw(layer), rgb(fill), 0)
+        shine = Image.new("RGBA", big.size, (0, 0, 0, 0))
+        paint(ImageDraw.Draw(shine), rgb(light), -2)
+        cut = Image.new("L", big.size, 0)
+        ImageDraw.Draw(cut).polygon([(0, 0), (big.width, 0), (0, big.height)], fill=255)
+        layer.paste(shine, (0, 0), Image.composite(shine.getchannel("A"), Image.new("L", big.size, 0), cut))
+        big.alpha_composite(layer)
+
+    def oval(d, colour, grow, x, y, w, h):
+        d.ellipse([v * k for v in (x - w - grow, y - h - grow, x + w + grow, y + h + grow)], fill=colour)
+
+    middle = 24 if companion or not player else 32
+
+    def body(d, colour, grow):
+        d.rounded_rectangle([v * k for v in (middle - 19 - grow, 33 - grow, middle + 19 + grow, 59 + grow)], radius=(8 + grow) * k, fill=colour)
+
+    def head(d, colour, grow):
+        d.rounded_rectangle([v * k for v in (middle - 13 - grow, 5 - grow, middle + 13 + grow, 31 + grow)], radius=(3 + max(0, grow)) * k, fill=colour)
+
+    def face(hair, eyes):
+        """A square head like every player of the game has: hair over it and two eyes."""
+        d = ImageDraw.Draw(big)
+        for box in ((-13, 5, 13, 12), (-13, 5, -9, 17), (9, 5, 13, 17)):
+            d.rounded_rectangle([(middle + box[0]) * k, box[1] * k, (middle + box[2]) * k, box[3] * k], radius=2 * k, fill=rgb(hair))
+        for x in (-8, 3):
+            d.rectangle([(middle + x) * k, 18 * k, (middle + x + 5) * k, 23 * k], fill=rgb("#F4F8FF" if player else "#A9B2C6"))
+            d.rectangle([(middle + x + (2.4 if x < 0 else 0)) * k, 18 * k, (middle + x + (5 if x < 0 else 2.6)) * k, 23 * k], fill=rgb(eyes))
+
+    def creature(d, colour, grow):
+        for side in (-1, 1):
+            d.polygon([(v * k, w * k) for v, w in ((47 + side * (12 + grow), 31 - 2 * grow), (47 + side * (1 - min(0, grow)), 39), (47 + side * (12.5 + grow), 46))],
+                      fill=colour)
+        oval(d, colour, grow, 47, 47, 13, 11.5)
+
+    if player:
+        shape(body, "#1FA7D6", "#74DEFF", "#0B2338")
+        shape(head, "#E9B48C", "#FFD2AE", "#0B2338")
+        face("#6B4022", "#2A4FB8")
+    else:
+        shape(body, "#525C73", "#7C87A0", "#161C2A")
+        shape(head, "#858EA3", "#A3ACC0", "#161C2A")
+        face("#474F62", "#3A4154")
+    if companion or not player:
+        shape(creature, *(("#F2A93B", "#FFD98A", "#3A1F08") if companion else ("#6F6A60", "#938E84", "#1E1A14")))
+        d = ImageDraw.Draw(big)
+        for x in (42, 52):
+            oval(d, rgb("#24150A"), 0, x, 45, 2.1, 3)
+        oval(d, rgb("#24150A"), 0, 47, 51.5, 2, 1.4)
+    if not player:
+        d = ImageDraw.Draw(big)
+        for width, colour in ((13, "#3A0C12"), (7.5, "#FF5A5F")):
+            d.line([v * k for v in (9, 55, 55, 9)], fill=rgb(colour), width=round(width * k))
+            for x, y in ((9, 55), (55, 9)):
+                oval(d, rgb(colour), 0, x, y, width / 2, width / 2)
+    return big.convert("RGBa").resize((64, 64), Image.LANCZOS).convert("RGBA")
+
+
 ICONS = {
     "node_done": lambda: icon_node("done"),
     "node_next": lambda: icon_node("next"),
@@ -1232,6 +1298,9 @@ ICONS = {
     "egg_locked": icon_egg_locked,
     "compass": icon_compass,
     "tale": icon_tale,
+    "sight_all": lambda: icon_sight(True, True),
+    "sight_players": lambda: icon_sight(True, False),
+    "sight_nobody": lambda: icon_sight(False, False),
     "help": lambda: fit_square(pic_book("#3a5aa8")),
 }
 

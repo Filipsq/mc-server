@@ -11,7 +11,7 @@ import org.bukkit.entity.Player;
 
 /**
  * Who sees the particles of one player's cosmetics: everyone near, except the players who hid other
- * players' effects. The owner always sees their own. Main thread only.
+ * players' effects or do not see this player at all. The owner always sees their own. Main thread only.
  */
 final class Viewers {
 
@@ -26,12 +26,17 @@ final class Viewers {
         this.players = players;
     }
 
-    /** The players near {@code at} who see the effects of {@code owner}. */
-    static Viewers of(UUID owner, Location at, Set<UUID> hidingOthers) {
+    /**
+     * The players near {@code at} who see the effects of {@code owner}.
+     *
+     * @param blind those who do not see the owner (see {@link Unseen})
+     */
+    static Viewers of(UUID owner, Location at, Set<UUID> hidingOthers, Set<UUID> blind) {
         World world = at.getWorld();
         List<Player> players = new ArrayList<>();
         for (Player viewer : world.getPlayers()) {
             if (EffectSettings.sees(viewer.getUniqueId(), owner, hidingOthers)
+                    && !blind.contains(viewer.getUniqueId())
                     && viewer.getLocation().distanceSquared(at) <= RANGE * RANGE) {
                 players.add(viewer);
             }

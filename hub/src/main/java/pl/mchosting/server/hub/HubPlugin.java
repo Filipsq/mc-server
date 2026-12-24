@@ -43,7 +43,7 @@ public final class HubPlugin extends JavaPlugin {
         settings.moveHub(spawn(world), gates(world, plan));
         HubItems items = new HubItems(this);
         HubSidebar sidebar = new HubSidebar(getServer(), profiles);
-        PlayerVisibility visibility = new PlayerVisibility(this, items);
+        PlayerVisibility visibility = new PlayerVisibility(this, settings, items);
         ratings = new RatingStore(this);
         ratings.load();
         ModeMenu modeMenu = new ModeMenu(getServer(), settings, games, profiles, ratings);

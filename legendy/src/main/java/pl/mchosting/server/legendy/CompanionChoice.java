@@ -3,6 +3,7 @@ package pl.mchosting.server.legendy;
 import java.util.List;
 import java.util.function.BiPredicate;
 import java.util.function.UnaryOperator;
+import pl.mchosting.server.legendy.CompanionSettings.Around;
 import pl.mchosting.server.legendy.CompanionSettings.Bulk;
 import pl.mchosting.server.legendy.CompanionSettings.Own;
 import pl.mchosting.server.legendy.vfx.Quality;
@@ -75,24 +76,33 @@ enum CompanionChoice {
             s -> s.with(Own.NEVER),
             "Nie widzisz ich wcale.",
             "Walczą tak samo i zadają te same obrażenia."),
-    OTHERS(
+    EVERYBODY(
             2,
             0,
-            4,
-            "Widoczni",
-            (s, q) -> s.others(),
-            s -> s.others(true),
-            "Widzisz kompanów gracza, z którym grasz.",
+            3,
+            "Z kompanami",
+            of(Around.ALL),
+            s -> s.with(Around.ALL),
+            "Widzisz gracza, z którym grasz, i jego kompanów.",
             "Tych bardzo daleko gra sama nie pokazuje."),
-    ALONE(
+    PLAYERS(
             2,
-            5,
-            4,
+            3,
+            3,
+            "Sami gracze",
+            of(Around.PLAYERS),
+            s -> s.with(Around.PLAYERS),
+            "Widzisz gracza, z którym grasz, ale nie jego",
+            "kompanów ani ich efekty."),
+    NOBODY(
+            2,
+            6,
+            3,
             "Ukryci",
-            (s, q) -> !s.others(),
-            s -> s.others(false),
-            "Nie widzisz kompanów gracza, z którym",
-            "grasz, ani ich efektów."),
+            of(Around.NOBODY),
+            s -> s.with(Around.NOBODY),
+            "Nie widzisz gracza, z którym grasz, ani jego",
+            "kompanów i efektów. Pokaże się, gdy trzeba go ratować."),
     LOW(
             3,
             0,
@@ -187,6 +197,10 @@ enum CompanionChoice {
 
     private static BiPredicate<CompanionSettings, Quality> of(Own own) {
         return (s, q) -> s.own() == own;
+    }
+
+    private static BiPredicate<CompanionSettings, Quality> of(Around around) {
+        return (s, q) -> s.around() == around;
     }
 
     private static BiPredicate<CompanionSettings, Quality> of(Quality level) {

@@ -192,7 +192,7 @@ final class HomeScreen extends MenuScreen {
                         .line("Czerwone pole: tu zaraz uderzy wróg, wyjdź z niego.")
                         .line("Złota poświata bossa: Twoje ciosy ×1,5.")
                         .line("Sloty 2–4: pomocnicy (PPM w walce).")
-                        .line("Slot 7: to menu • 8: sklep • 9: kompas.")
+                        .line("Slot 6: kogo widzisz • 7: to menu • 8: sklep • 9: kompas.")
                         .model(player, "menu", "help")
                         .build(),
                 (Runnable) null);
