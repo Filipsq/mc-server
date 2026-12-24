@@ -76,7 +76,17 @@ final class Battle {
         return maxEnemy() * (level % 5 == 4 ? 7 : 5) / 10;
     }
 
+    /**
+     * Health a boss with a fight of his own does not fall below now, because he has something to show first (see {@link
+     * Duel}); 0 for all others, who only stop once to change their form.
+     */
+    int held;
+
     boolean atThreshold() {
+        if (held > 0) {
+            enemy = Math.max(enemy, held);
+            return false;
+        }
         if (!boss() || awakened || lesson || enemy > threshold()) return false;
         enemy = threshold();
         return true;

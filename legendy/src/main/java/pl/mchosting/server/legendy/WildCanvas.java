@@ -18,7 +18,9 @@ final class WildCanvas {
     /** A room covers {@code -HALF_X <= x < HALF_X}, {@code -HALF_Z <= z < HALF_Z}: neighbours touch, never overlap. */
     static final int HALF_X = 40, HALF_Z = 44;
 
-    static final int LOW = -4, HIGH = 46;
+    /** Lowest and highest layer; only a lair with an abyss goes deeper than {@link WildBuilder#FLOOR}. */
+    static final int LOW = -24, HIGH = 46;
+
     static final String AIR = "air";
 
     private static final int DEPTH = 2 * HALF_Z, LAYERS = HIGH - LOW + 1;

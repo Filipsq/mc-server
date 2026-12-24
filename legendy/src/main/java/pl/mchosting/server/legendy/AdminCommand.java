@@ -98,6 +98,20 @@ final class AdminCommand {
                         .executes(c -> siege(c, 0))
                         .then(Commands.argument("loch", IntegerArgumentType.integer(1, AdminTools.DUNGEONS))
                                 .executes(c -> siege(c, IntegerArgumentType.getInteger(c, "loch")))))
+                .then(Commands.literal("smok")
+                        .executes(c -> duel(c, 0, null))
+                        .then(Commands.argument(
+                                        "loch", IntegerArgumentType.integer(5 * Vault.GIANT + 1, 5 * Vault.GIANT + 5))
+                                .executes(c -> duel(c, IntegerArgumentType.getInteger(c, "loch"), null))
+                                .then(Commands.argument("popis", StringArgumentType.word())
+                                        .suggests((c, builder) -> {
+                                            FEATS.keySet().forEach(builder::suggest);
+                                            return builder.buildFuture();
+                                        })
+                                        .executes(c -> duel(
+                                                c,
+                                                IntegerArgumentType.getInteger(c, "loch"),
+                                                StringArgumentType.getString(c, "popis"))))))
                 .then(Commands.literal("moby")
                         .then(Commands.argument("rodzaj", StringArgumentType.word())
                                 .suggests((c, builder) -> {
@@ -155,6 +169,8 @@ final class AdminCommand {
                 text("<yellow>/legendyadmin moby <rodzaj|wszystkie> [ile] [kraina 1–10] <gray>• przyzywa wrogów"));
         p.sendMessage(
                 text("<yellow>/legendyadmin krysztal [loch] <gray>• sama obrona kryształu (z placu albo z areny)"));
+        p.sendMessage(text("<yellow>/legendyadmin smok [loch 11–15] [" + String.join("|", FEATS.keySet())
+                + "] <gray>• walka ze Skeldem w jego legowisku (z placu albo z areny)"));
         p.sendMessage(text("<yellow>/legendyadmin boss <gray>| <yellow>miniboss <gray>• przyzywa bossa lochu"));
         p.sendMessage(text("<yellow>/legendyadmin kompani <gray>• chowa lub przywraca pomocników"));
         p.sendMessage(
@@ -413,6 +429,29 @@ final class AdminCommand {
             return 0;
         }
         room.practiceSiege(dungeon > 0 ? dungeon - 1 : room.battle == null ? 0 : room.battle.level);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    /** The great feats of Skeld by the names the command knows them by. */
+    private static final Map<String, WyrmFight.Act> FEATS = new java.util.TreeMap<>(Map.of(
+            "oddech", WyrmFight.Act.BREATH,
+            "lawina", WyrmFight.Act.AVALANCHE,
+            "pancerz", WyrmFight.Act.ARMOUR,
+            "zamiec", WyrmFight.Act.BLIZZARD));
+
+    /** The fight with Skeld alone, from the plaza or from the test arena; 0 is the first dungeon of his region. */
+    private int duel(CommandContext<CommandSourceStack> c, int dungeon, String feat) {
+        Player p = player(c);
+        Expedition room = rooms.get(p.getUniqueId());
+        if (room == null || room.battle != null && !room.practising()) {
+            p.sendMessage(text("<yellow>Użyj na placu Legend (/legendy) albo na arenie testowej."));
+            return 0;
+        }
+        if (feat != null && !FEATS.containsKey(feat)) {
+            p.sendMessage(text("<yellow>Popisy smoka: " + String.join(", ", FEATS.keySet())));
+            return 0;
+        }
+        room.practiceDuel(dungeon > 0 ? dungeon - 1 : 5 * Vault.GIANT, feat == null ? null : FEATS.get(feat));
         return Command.SINGLE_SUCCESS;
     }
 

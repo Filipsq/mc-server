@@ -17,6 +17,16 @@ record DangerShape(List<Patch> fields, List<Patch> rim, int waves) {
     /** A rectangle on the floor: its middle, relative to the arena, and its size along x and z. */
     record Patch(double x, double z, double width, double depth, int wave) {}
 
+    /** The ground a blow hits, relative to the arena. */
+    interface Ground {
+        boolean hits(double x, double z);
+    }
+
+    /** Which ground fills first: where this number is the smallest. */
+    interface Order {
+        double at(double x, double z);
+    }
+
     /** The side of the squares the ground is measured in: half a block, or a whole one for the most ragged attacks. */
     private static final double FINE = .5;
 
@@ -41,8 +51,17 @@ record DangerShape(List<Patch> fields, List<Patch> rim, int waves) {
      * @param fromX where the waves start, relative to the arena
      */
     static DangerShape of(Hazard hazard, double fromX, double fromZ, int waves) {
-        Grid grid = new Grid(hazard, FINE, fromX, fromZ);
-        if (grid.whole(waves).size() > MAX_DISPLAYS) grid = new Grid(hazard, 2 * FINE, fromX, fromZ);
+        return of(
+                (x, z) -> Staging.inside(x, z) && hazard.hits(x, z),
+                (x, z) -> Math.hypot(x - fromX, z - fromZ),
+                Staging.REACH,
+                waves);
+    }
+
+    /** The same for any ground no further than {@code reach} blocks from the middle of the arena, both ways. */
+    static DangerShape of(Ground ground, Order order, double reach, int waves) {
+        Grid grid = new Grid(ground, order, reach, FINE);
+        if (grid.whole(waves).size() > MAX_DISPLAYS) grid = new Grid(ground, order, reach, 2 * FINE);
         List<Patch> fields = List.of();
         for (double front = FINE; front <= 2; front *= 2) {
             fields = grid.fields(waves, (int) Math.max(1, Math.round(front / grid.side)));
@@ -86,37 +105,37 @@ record DangerShape(List<Patch> fields, List<Patch> rim, int waves) {
 
     /** The arena floor in squares. */
     private static final class Grid {
-        private final double side, fromX, fromZ;
+        private final double side, reach;
+        private final Order order;
         private final int size;
         private final boolean[][] danger;
-        /** How far from the start of the waves the nearest and the furthest dangerous square is. */
-        private double near = Double.MAX_VALUE, far;
+        /** The numbers of the dangerous squares that fill first and last. */
+        private double first = Double.MAX_VALUE, last = -Double.MAX_VALUE;
 
-        Grid(Hazard hazard, double side, double fromX, double fromZ) {
+        Grid(Ground ground, Order order, double reach, double side) {
             this.side = side;
-            this.fromX = fromX;
-            this.fromZ = fromZ;
-            size = (int) Math.round(2 * (Staging.REACH + .5) / side);
+            this.order = order;
+            this.reach = reach;
+            size = (int) Math.round(2 * (reach + .5) / side);
             danger = new boolean[size][size];
             for (int i = 0; i < size; i++)
                 for (int j = 0; j < size; j++) {
                     double x = middle(i), z = middle(j);
-                    if (!Staging.inside(x, z) || !hazard.hits(x, z)) continue;
+                    if (!ground.hits(x, z)) continue;
                     danger[i][j] = true;
-                    double way = Math.hypot(x - fromX, z - fromZ);
-                    near = Math.min(near, way);
-                    far = Math.max(far, way);
+                    double turn = order.at(x, z);
+                    first = Math.min(first, turn);
+                    last = Math.max(last, turn);
                 }
         }
 
         /** The middle of a square, or the edge between two with a half. */
         private double middle(double index) {
-            return (index + .5) * side - Staging.REACH - .5;
+            return (index + .5) * side - reach - .5;
         }
 
         private int wave(double x, double z, int waves) {
-            double way = Math.hypot(x - fromX, z - fromZ);
-            return (int) Math.clamp(waves * (way - near) / Math.max(1e-6, far - near), 0, waves - 1);
+            return (int) Math.clamp(waves * (order.at(x, z) - first) / Math.max(1e-6, last - first), 0, waves - 1);
         }
 
         /** Fields that belong to one wave each; the front of a wave has steps of {@code front} squares. */

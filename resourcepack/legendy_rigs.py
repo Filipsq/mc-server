@@ -444,7 +444,7 @@ class Rig:
     def write(self, key, table=True):
         for bone, boxes in self.boxes.items():
             name = key + "_" + bone
-            mats = sorted({e["faces"]["up"]["texture"][1:] for e in boxes})
+            mats = sorted({next(iter(e["faces"].values()))["texture"][1:] for e in boxes})
             model = {"textures": {m: "mchosting:item/legendy/r_" + m for m in mats}, "elements": boxes}
             _json(model, "models", "item", "legendy", name + ".json")
             _json({"model": {"type": "minecraft:model", "model": "mchosting:item/legendy/" + name}},

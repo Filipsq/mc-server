@@ -28,7 +28,7 @@ final class CrossroadsTest {
     void portalsStandOnOpenGround() {
         for (int floor = 0; floor < Chart.BOSS_FLOOR; floor++) {
             int[] out = Vault.wayOut(floor);
-            for (int hall = 0; hall < 3; hall++) open(Vault.shape(floor), hall, out[0], out[1]);
+            for (int hall = 0; hall < 3; hall++) open(Vault.shape(0, floor), hall, out[0], out[1]);
         }
         for (int side : new int[] {-1, 1}) open(Wilds.Shape.ROUND, 0, side * Crossroads.SIDE, -Crossing.DEPTH);
     }
