@@ -65,7 +65,7 @@ final class EggScreen extends MenuScreen {
         var info = info();
         var title = new MenuArt.Title(MenuArt.EGG);
         title.overlay((char) (MenuArt.REGION_NAME + info.region()), MenuArt.REGION_NAME_WIDTH, 44);
-        title.digits(String.valueOf(r.gems), MenuArt.PILL_BOTTOM, 147, Align.RIGHT, "#F6C453");
+        title.balance(String.valueOf(r.gems), MenuArt.PILL_BOTTOM, 107, 147, "#F6C453");
         for (int i = 0; i < 5; i++)
             title.digits(
                     percent(chance(i)).replace("%", ""),

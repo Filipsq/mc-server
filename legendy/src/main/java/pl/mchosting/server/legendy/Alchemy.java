@@ -8,10 +8,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
 import java.util.logging.Logger;
-import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
-import pl.mchosting.server.api.Mcoins;
 import pl.mchosting.server.api.ProfileService;
 import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.Satchel.Purchase;
@@ -102,9 +100,7 @@ final class Alchemy {
         long purse = purse(m, money);
         m.tell(WARNING + "Brakuje Ci " + money.amount(price - purse) + MUTED + " • cena " + money.amount(price)
                 + ", masz " + money.amount(purse));
-        if (money == Money.MCOINS)
-            m.player.sendMessage(text(GOLD + "» Kliknij tutaj, aby doładować mcoiny")
-                    .clickEvent(ClickEvent.openUrl(Mcoins.SHOP_URL)));
+        if (money == Money.MCOINS) m.player.sendMessage(TopUp.link());
         return false;
     }
 

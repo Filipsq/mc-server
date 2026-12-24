@@ -123,10 +123,12 @@ Alchemik stoi po lewej stronie drogi od wejścia na plac, naprzeciwko Zbrojmistr
 - Ceny są w `legendy/src/main/resources/alchemik/ceny.yml`. Mikstury i jajka: 20, 60, 180, 540 i 1600 mcoinów za kolejne sztuki tego samego dnia, każdy towar liczy się osobno, o północy od nowa. Talizmany: 100, 300, 900, 2000 i 4000 mcoinów za kolejne poziomy albo 3000, 12 000, 35 000, 65 000 i 99 000 kryształów.
 - Wszystko da się zdobyć grą: talizmany za kryształy, a jedna mikstura dziennie jest za darmo w zleceniu dnia (codziennie inna).
 - Sklep pokazuje tylko mcoiny i kryształy, nigdy złotówki. Karta towaru pokazuje od razu wszystkie pięć cen, ile gracz ma i ile zostanie. Pierwszy klik pyta, drugi kupuje. Po zakupie na czacie jest potwierdzenie, a „Twoje zakupy” pokazuje 20 ostatnich i sumę. Każdy zakup jest też w konsoli serwera.
+- Klik w saldo mcoinów z zielonym plusem (u góry sklepu i na każdej karcie towaru) otwiera okno „Doładuj mcoiny”. Przycisk „Otwórz sklep” prowadzi na mchosting.pl/mcoiny, a Minecraft najpierw pyta, czy otworzyć stronę. „Wróć” cofa do sklepu albo na kartę. To samo okno otwiera się po kliknięciu „Kup”, gdy brakuje mcoinów, i mówi, ilu brakuje. Ten sam link jest też na czacie.
+- Mcoiny stoją pod kryształami, bo górny pasek okna nie ma pól do klikania.
 - Mikstura zaczyna działać przy wejściu na arenę lochu z mapy i liczy się także przegrana wyprawa. W Próbach Mistrzów mikstury nie działają i nic z nich nie ubywa, a talizmany działają.
 - Szczęście nie działa na Tęczowe jajko, a jajko z gwarancji nie zużywa mikstury. Nic u Alchemika nie jest losowane.
 
-Kod: `Ware` (towary), `WarePrices` (ceny), `Satchel` (co ma gracz, zapis w danych gracza), `Alchemy` (kupowanie i napisy), `AlchemistScreen` i `WareScreen` (okna), `Alchemist` i `AlchemistMotion` (postać). Obrazki okien rysuje `resourcepack/legendy_gui_alchemist.py`, postać `resourcepack/legendy_alchemist.py`, więc plugin i paczkę trzeba wgrać razem. Do sprawdzania: `/legendyadmin alchemik <towar|zero>`.
+Kod: `Ware` (towary), `WarePrices` (ceny), `Satchel` (co ma gracz, zapis w danych gracza), `Alchemy` (kupowanie i napisy), `AlchemistScreen` i `WareScreen` (okna), `TopUp` (droga do sklepu z mcoinami), `Alchemist` i `AlchemistMotion` (postać). Obrazki okien rysuje `resourcepack/legendy_gui_alchemist.py`, postać `resourcepack/legendy_alchemist.py`, więc plugin i paczkę trzeba wgrać razem. Do sprawdzania: `/legendyadmin alchemik <towar|zero>`.
 
 ## Przejścia między mapami (23.12.2026)
 

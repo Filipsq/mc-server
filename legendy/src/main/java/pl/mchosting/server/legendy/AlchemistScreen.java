@@ -29,7 +29,10 @@ final class AlchemistScreen extends MenuScreen {
     };
 
     static final int[] WHILE = rect(17, 26), ALWAYS = rect(35, 44), HISTORY = rect(51, 52);
-    static final int[] MCOINS = {6, 7, 8};
+    /** The slots over the mcoins in the header. There are none over its upper line, so the crystals stand there. */
+    static final int[] MCOINS = {5, 6, 7, 8};
+    /** Between the signs of the two balances and the ends of their numbers; the plus stands after the mcoins. */
+    static final int PURSE_LEFT = 119, MCOINS_RIGHT = 154;
 
     static final String PRICE = "#FFE38A", ICE = "#8DE9FF", POOR = "#FF6464", WHITE = "#F1F5FF";
     /** Purchases in the description of the button; a click tells all that are remembered. */
@@ -61,13 +64,32 @@ final class AlchemistScreen extends MenuScreen {
     /** The two balances in the header of his windows. */
     static MenuArt.Title purse(MenuArt.Title title, Member member) {
         long mcoins = Alchemy.purse(member, Money.MCOINS);
-        return title.digits(
+        return title.balance(String.valueOf(member.roster.gems), MenuArt.PILL_TOP, PURSE_LEFT, MenuArt.RIGHT, ICE)
+                .balance(
                         mcoins < 0 ? "-" : String.valueOf(mcoins),
-                        MenuArt.PILL_TOP,
-                        MenuArt.RIGHT,
-                        Align.RIGHT,
-                        "#F6C453")
-                .digits(String.valueOf(member.roster.gems), MenuArt.PILL_BOTTOM, MenuArt.RIGHT, Align.RIGHT, ICE);
+                        MenuArt.PILL_BOTTOM,
+                        PURSE_LEFT,
+                        MCOINS_RIGHT,
+                        "#F6C453");
+    }
+
+    /** What the player has, over the mcoins in the header of his windows; a click leads to the shop with mcoins. */
+    static void wallet(MenuScreen screen, Runnable back) {
+        Member member = screen.member;
+        screen.area(
+                MCOINS,
+                item(Material.GOLD_NUGGET)
+                        .name(GOLD + "Twój portfel")
+                        .line("Mcoiny: " + GOLD + Math.max(0, Alchemy.purse(member, Money.MCOINS)))
+                        .line("Kryształy: " + TURQUOISE + "◆ " + member.roster.gems)
+                        .line("Kryształy zdobywasz w lochach.")
+                        .action("LPM", "doładuj mcoiny w sklepie internetowym")
+                        .hidden(member.player)
+                        .build(),
+                () -> {
+                    screen.ping();
+                    TopUp.open(member, 0, back);
+                });
     }
 
     /** Where a price of {@code digits} small digits begins in a tile, so that it and its coin stand in the middle. */
@@ -112,16 +134,7 @@ final class AlchemistScreen extends MenuScreen {
     void fill() {
         for (Ware ware : Ware.values())
             area(TILES[ware.ordinal()], tile(ware).hidden(player).build(), () -> menus.ware(member, ware));
-        area(
-                MCOINS,
-                item(Material.GOLD_NUGGET)
-                        .name(GOLD + "Twój portfel")
-                        .line("Mcoiny: " + GOLD + Math.max(0, Alchemy.purse(member, Money.MCOINS)))
-                        .line("Kryształy: " + TURQUOISE + "◆ " + member.roster.gems)
-                        .line("Kryształy zdobywasz w lochach.")
-                        .hidden(player)
-                        .build(),
-                (Runnable) null);
+        wallet(this, () -> menus.alchemist(member));
         Ware gift = Ware.daily(Plaza.today());
         area(
                 WHILE,

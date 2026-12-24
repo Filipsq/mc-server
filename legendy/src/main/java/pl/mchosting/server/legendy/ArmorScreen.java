@@ -59,7 +59,7 @@ final class ArmorScreen extends MenuScreen {
         Wardrobe wardrobe = member.wardrobe;
         int gems = member.roster.gems;
         var title = new MenuArt.Title(MenuArt.ARMOR)
-                .digits(String.valueOf(gems), MenuArt.COMPACT_PILL, MenuArt.RIGHT, Align.RIGHT, "#F6C453");
+                .balance(String.valueOf(gems), MenuArt.COMPACT_PILL, 125, MenuArt.RIGHT, "#F6C453");
         for (ArmorSet set : ArmorSet.values()) {
             int filled = Math.min(Wardrobe.FRAGMENTS, wardrobe.fragments(set));
             if (filled > 0)

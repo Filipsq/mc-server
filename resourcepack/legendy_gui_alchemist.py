@@ -111,7 +111,14 @@ def window_shop():
 
 
 def _balances(image):
-    L.pills(image, [L.coin(), L.crystal()], left=104)
+    """What the player has. The mcoins stand below, over the slots of row 0, because the bar has none higher up: a click on
+    them leads to the shop with mcoins (TopUp), and the plus says so."""
+    L.pills(image, [L.crystal(), L.coin()], left=104)
+    x0, y0, x1, y1 = 157.2, 21.5, 167.8, 30.8
+    L.panel(image, (x0, y0, x1, y1), "#27A864", "#157A45", "#8CF5AF", 2)
+    d, x, y = ImageDraw.Draw(image), (x0 + x1) / 2, (y0 + y1) / 2
+    for across, down in ((2.7, .75), (.75, 2.7)):
+        d.rectangle([M.s(v) for v in (x - across, y - down, x + across, y + down)], fill=G.rgb(L.WHITE))
 
 
 # ---- the card of a ware ----------------------------------------------------------------------------
@@ -151,15 +158,17 @@ def _step(image, x, label, ware):
         L.text(image, (mid, STEPS_TOP + 14), "dziś", 4.6, L.SOFT)
 
 
-def _buy(image, box, kind, state):
-    """A button with a price. off: it cannot be paid; on: it can; ask: it waits for the second click."""
+def _buy(image, box, kind, state, word=True):
+    """A button with a price. off: it cannot be paid; on: it can; ask: it waits for the second click, with a ``word``
+    before the number of what is left."""
     top, low, edge = {"off": ("#28324C", "#1A2238", "#4E5D80"), "on": ("#1F8A55", "#125238", "#7CF0A0"), "ask": ("#94611A", "#563808", "#FFD36B")}[state]
     x0, y0, x1, y1 = box
     L.panel(image, box, top, low, edge, 2.4, .75)
     mid = (y0 + y1) / 2
     if state == "ask":
         L.text(image, (x0 + 4, y0 + 5.2), "Na pewno? Kliknij jeszcze raz" if kind == "wide" else "Na pewno?", 5, "#FFF1C4", "lm")
-        L.text(image, (x0 + 4, y0 + 11.8), "zostanie Ci" if kind == "wide" else "zostanie", 4.8, "#FFF1C4", "lm")
+        if word:
+            L.text(image, (x0 + 4, y0 + 11.8), "zostanie Ci" if kind == "wide" else "zostanie", 4.8, "#FFF1C4", "lm")
         return
     pale = L.WHITE if state == "on" else L.SOFT
     if kind == "wide":
@@ -233,6 +242,7 @@ PIECES = {
        for j, state in enumerate(("on", "ask"))},
     "card_max": (0xE1F8, (25, ROW5[0], 151, ROW5[1]), _strip("Masz najwyższy poziom", "#C9FFD8", "#17583A", "#7CF0A0")),
     "card_sold": (0xE1F9, (25, ROW5[0], 151, ROW5[1]), _strip("Na dziś to wszystko, wróć jutro", L.SOFT, "#28324C", "#4E5D80")),
+    "buy_gem_long": (0xE1FB, (97, ROW5[0], 151, ROW5[1]), lambda image: _buy(image, L.box_of(*GEM_SLOTS), "gem", "ask", word=False)),
     "card_badge": (0xE1FA, (0, 60, 18, 69), lambda image: _badge(image, .5, 60.5, 17.5, 69)),
 }
 
@@ -244,8 +254,8 @@ GOLD, ICE, POOR = "#FFE38A", "#8DE9FF", "#FF6464"
 
 
 def _purse(image, mcoins=650, gems=12345):
-    M.draw_digits(image, str(mcoins), 165, 0, "#F6C453", "right")
-    M.draw_digits(image, str(gems), 165, 1, ICE, "right")
+    M.draw_digits(image, str(gems), 165, 0, ICE, "right")
+    M.draw_digits(image, str(mcoins), 154, 1, "#F6C453", "right")
     M.item(image, 45, G.nav_icon("back"))
     M.item(image, 53, G.nav_icon("close"))
 
