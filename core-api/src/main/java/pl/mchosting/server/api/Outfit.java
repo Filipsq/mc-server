@@ -41,15 +41,23 @@ public record Outfit(Map<Place, Piece> worn, List<Part> parts) {
     }
 
     /**
+     * Who sees a part. The wearer has it right before their eyes, so they get a part of their own instead: a copy without
+     * the sides that look at their eyes covers nothing, yet it is whole when they look at themselves from outside.
+     */
+    public enum Seen {
+        EVERYBODY,
+        OTHERS,
+        WEARER
+    }
+
+    /**
      * A model that hangs on the body.
      *
-     * @param own what the wearer sees instead, or null for the same model: a breastplate without the sides that look
-     *     at the wearer's eyes does not cover their view, yet it is whole when they look at themselves from outside
      * @param back worn on the back: it gives way to a cape, wings or a backpack the player bought
      * @param facing always turned to whoever looks at it; its place is then counted as if the player stood face to
      *     face with them
      */
-    public record Part(String model, String own, boolean back, boolean facing) {}
+    public record Part(String model, Seen seen, boolean back, boolean facing) {}
 
     /**
      * Where a part is. Places are pixels of the player's skin: {@code x} to the right hand, {@code y} up from the

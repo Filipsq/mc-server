@@ -2,13 +2,13 @@ package pl.mchosting.server.legendy;
 
 /**
  * Pure logic of the painted dungeon map: one page per region with five nodes on fixed slots
- * ({@code MAP_TEMPLATES} in legendy_gui_menu.py), the state of every node and the default page
+ * ({@code TEMPLATES} in legendy_maps.py), the state of every node and the default page
  * and selection.
  */
 final class DungeonMap {
     static final int REGIONS = 10, PER_REGION = 5, DUNGEONS = REGIONS * PER_REGION;
     /** Node slots of each page layout; region r uses {@code TEMPLATES[r % 3]}. */
-    static final int[][] TEMPLATES = {{28, 12, 31, 15, 34}, {10, 29, 13, 32, 16}, {28, 11, 31, 14, 34}};
+    static final int[][] TEMPLATES = {{28, 12, 31, 14, 34}, {10, 29, 13, 32, 25}, {28, 11, 31, 14, 34}};
 
     enum Node {
         /** Completed at least once (can be played again). */
@@ -27,17 +27,20 @@ final class DungeonMap {
         return TEMPLATES[Math.floorMod(region, TEMPLATES.length)];
     }
 
-    /** The dungeon on {@code slot} of page {@code region}, or -1. */
-    static int dungeonAt(int region, int slot) {
-        if (region < 0 || region >= REGIONS) return -1;
-        int[] slots = slots(region);
-        for (int i = 0; i < slots.length; i++) if (slots[i] == slot) return region * PER_REGION + i;
-        return -1;
-    }
-
     /** The slot of {@code dungeon} on its own page. */
     static int slotOf(int dungeon) {
         return slots(dungeon / PER_REGION)[dungeon % PER_REGION];
+    }
+
+    /**
+     * The slots that belong to {@code dungeon}: its own, the building over it and the name under it; the last one of a
+     * region has its boss too, who stands on the right.
+     */
+    static int[] area(int dungeon) {
+        int slot = slotOf(dungeon);
+        return boss(dungeon)
+                ? new int[] {slot, slot - 9, slot + 9, slot + 1, slot - 8}
+                : new int[] {slot, slot - 9, slot + 9};
     }
 
     /** True for the last dungeon of a region (the Cytadela with the region's boss). */

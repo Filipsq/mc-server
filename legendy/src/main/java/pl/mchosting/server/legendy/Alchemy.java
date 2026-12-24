@@ -8,10 +8,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
 import java.util.logging.Logger;
-import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
-import pl.mchosting.server.api.Mcoins;
 import pl.mchosting.server.api.ProfileService;
 import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.Satchel.Purchase;
@@ -102,9 +100,7 @@ final class Alchemy {
         long purse = purse(m, money);
         m.tell(WARNING + "Brakuje Ci " + money.amount(price - purse) + MUTED + " • cena " + money.amount(price)
                 + ", masz " + money.amount(purse));
-        if (money == Money.MCOINS)
-            m.player.sendMessage(text(GOLD + "» Kliknij tutaj, aby doładować mcoiny")
-                    .clickEvent(ClickEvent.openUrl(Mcoins.SHOP_URL)));
+        if (money == Money.MCOINS) m.player.sendMessage(TopUp.link());
         return false;
     }
 
@@ -126,13 +122,15 @@ final class Alchemy {
     /** What a ware gives the player at this moment, for example "Działa: +5%, na stałe". */
     static String works(Member m, Ware ware) {
         int amount = m.satchel.left(ware);
-        if (amount == 0) return talisman(ware) ? "Jeszcze go nie masz." : "Teraz nic z tego nie masz.";
+        if (amount == 0 && ware.kind != Ware.Kind.REVIVAL)
+            return talisman(ware) ? "Jeszcze go nie masz." : "Teraz nic z tego nie masz.";
         return switch (ware.kind) {
             case TALISMAN -> "Działa: " + SUCCESS + "+" + ArmorStat.percent(ware.share(amount)) + MUTED + ", na stałe";
             case POTION ->
                 "Masz: " + SUCCESS + "+" + ArmorStat.percent(ware.share(0)) + " na " + ware.amount(amount) + MUTED
                         + (ware == Ware.LUCK ? "" : ", od następnego lochu");
             case EGGS -> "Masz: " + SUCCESS + ware.amount(amount) + " za darmo" + MUTED + ", otworzysz je w Wylęgarni";
+            case REVIVAL -> ware.effect + ".";
         };
     }
 
@@ -142,6 +140,7 @@ final class Alchemy {
             case TALISMAN -> "+" + ArmorStat.percent(ware.share(step + 1)) + " na stałe";
             case POTION -> "+" + ArmorStat.percent(ware.share(0)) + " na " + ware.amount(ware.uses);
             case EGGS -> ware.amount(ware.uses) + " do otwarcia";
+            case REVIVAL -> ware.effect;
         };
     }
 

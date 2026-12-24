@@ -1,10 +1,11 @@
 # Sklep za mcoiny w Łowcach Okazów: skrzynki otwierane kluczami i dodatki do strzału.
 #
-# Klucz kupuje się za mcoiny w menu gry (/lowy -> Skrzynki). Jeden klucz otwiera jedną skrzynkę,
-# a otwarcie kręci kołem losującym.
+# Klucz kupuje się za mcoiny w oknie „Skrzynie” (klik w skrzynię na placu albo /lowy skrzynki).
+# Jeden klucz otwiera jedną skrzynkę. Otwierać można po 1, 5 albo 10 naraz: najpierw idą klucze gracza,
+# a brakujące dokupują się same po cenie klucza.
 #
 # Nagrody i wagi: im większa waga, tym częściej wypada. Szansa nagrody = jej waga / suma wag
-# w tej skrzynce (menu pokazuje gotowe procenty). Nazwy nagród (Fiq 13.12: same bufy, bez monet):
+# w tej skrzynce (tablica nad skrzynią i okno pokazują gotowe procenty). Nazwy nagród (Fiq 13.12: same bufy, bez monet):
 #   mnoznik-pieniedzy-x2-30min     (więcej monet z zagrody przez 30 minut)
 #   mnoznik-zasiegu-x1.5-15min     (więcej zasięgu z tarczy)
 #   mnoznik-szczescia-x3-10min     (większe szczęście przy łapaniu)

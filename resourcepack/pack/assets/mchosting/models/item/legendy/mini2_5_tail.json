@@ -1,0 +1,1 @@
+{"textures":{"imp_d":"mchosting:item/legendy/r_imp_d"},"elements":[{"from":[7,7,1],"to":[9,9,8.4],"faces":{"north":{"texture":"#imp_d","uv":[1,0,3,2]},"south":{"texture":"#imp_d","uv":[1,0,3,2]},"east":{"texture":"#imp_d","uv":[1.0,0,8.4,2]},"west":{"texture":"#imp_d","uv":[1.0,0,8.4,2]},"up":{"texture":"#imp_d","uv":[1,0.0,3,5.0]},"down":{"texture":"#imp_d","uv":[1,12,3,16]}}}]}

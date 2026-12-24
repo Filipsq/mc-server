@@ -54,10 +54,10 @@ Kolor nigdy nie jest jedyną informacją: zawsze też symbol (✓ ○ ✗ 🔒 �
 
 | Obszar | Moduł Pythona | Znaki | Modele ikon |
 |---|---|---|---|
-| menu (menu główne, kompas, mapa lochów, Próby Mistrzów, wylęgarnia, statystyki) | `legendy_gui_menu.py` | U+E000–E3FF | `legendy/ui/menu/*` |
+| menu (menu główne, kompas, mapa lochów, wylęgarnia, statystyki) | `legendy_gui_menu.py`, mapa lochów (okna 3–12) `legendy_gui_maps.py` | U+E000–E3FF, nakładki mapy w czcionce `legendy_mapa` | `legendy/ui/menu/*` |
 | team (okna kompanów i broni) | `legendy_gui_squad.py`, ustawienia `legendy_gui_companions.py`, broń `legendy_gui_weapons.py` | U+E400–E7FF, reszta w czcionkach `legendy_druzyna` i `legendy_bron` | brak, tylko portrety |
 | guild (gildia) | `legendy_gui_guild.py` | U+E800–EBFF | `legendy/ui/guild/*` |
-| common (nawigacja, ramki stanów) | `legendy_gui.py` | U+EC00–EFFF | `legendy/ui/common/*` |
+| common (nawigacja, ramki stanów) | `legendy_gui.py`, okna 0–9 `legendy_gui_bestiary.py`, okna 10–13 `legendy_gui_trials.py` | U+EC00–EFFF | `legendy/ui/common/*` |
 
 Okno `i` obszaru zajmuje znaki `baza + 4i .. +3` (`LegendStyle.title(player, LegendStyle.MENU + 4 * i, ...)`).
 Nakładki (paski, ramki rysowane w tytule) liczymy od końca bloku w dół.
@@ -222,6 +222,35 @@ okno: `Menus.weapons`.
   `WeaponArt.Sheet` (pilnuje `WeaponFontTest`), a bronie kolejność z `walka/bronie.yml`. Podgląd bez gry:
   `python3 legendy_gui_weapons.py FOLDER`.
 
+## Bestiariusz i Próby Mistrzów od nowa (24.12, po zrzutach Fiqa z gry)
+
+- Minecraft obcina przedmiot do ramki swojego pola. Dlatego boss i przeciwnicy w Bestiariuszu to część namalowanego okna, a
+  pola nad nimi niosą tylko opisy. Każda kraina ma swoje okno (`BestiaryScreen.window`).
+- Postacie rysuje `legendy_figures.py` z tych samych modeli, które widać w grze. Bossowie stoją w pozach ze swoich ruchów;
+  pozy zapisuje do `legendy_boss_poses.json` klasa testowa `BossPoseDump` (uruchomić po zmianie szkieletu albo ruchu bossa).
+- Sceny prób (`legendy_scenes.py`) i światło w nich (`legendy_voxels.py`: słońce, cienie, lampy, mgła) to małe światy z
+  klocków. Podgląd bez gry: `python3 legendy_gui_bestiary.py FOLDER`, `python3 legendy_gui_trials.py FOLDER`.
+- `TrialsScreen` ma okno dla każdej próby: lista po lewej, duża scena, nagrody, rekord Wieży albo dzisiejszy cel Rajdu.
+  Dopóki gracz nie ukończy 50 lochów, zielony przycisk przykrywa szary z jego wynikiem.
+- Małe litery: przy skali 3 gra pomija co czwarty rząd obrazka, więc kropka nad „i” potrafiła zniknąć. `G.steady` przesuwa
+  napis o najwyżej dwa rzędy tak, żeby kropki i kreski zostały.
+
+## Mapa lochów od nowa (24.12, „mapki też do poprawy”)
+
+- Każda z 10 krain to mały świat z klocków (`legendy_maps.py`, światło z `legendy_voxels.py`): droga prowadzi przez pięć
+  miejsc, które wyglądają jak ich nazwy (brama z portalem, krypta między grobami, labirynt, skarbiec ze złotą kopułą,
+  cytadela), a przed cytadelą stoi boss krainy. Podgląd: `python3 legendy_maps.py FOLDER [krainy]`.
+- Okno i to, co na nim leży, rysuje `legendy_gui_maps.py` (podgląd całych okien: `python3 legendy_gui_maps.py FOLDER`).
+  Nakładki są w czcionce `legendy_mapa`: złoty pierścień, złota nazwa, przycisk z nazwą wybranego lochu, Koszmar
+  (`MapArt`, kolejność arkuszy pilnuje `MapFontTest`).
+- Miejsca lochów: `TEMPLATES` w `legendy_maps.py` i te same w `DungeonMap`. Do lochu należą też pola nad nim (budynek) i pod
+  nim (nazwa), a do cytadeli jeszcze boss obok (`DungeonMap.area`).
+- Okrągłe znaczki to przedmioty 64×64 (`icon_node` w `legendy_gui_menu.py`): zielony ukończony, złoty następny (miga),
+  szary zamknięty, pomarańczowy, gdy partner w duecie jest niżej. Drzwi, X i strzałki (`legendy_gui.nav_icon`) też są
+  teraz 64×64, we wszystkich oknach.
+- Rysunek na obrazku RGBA przez `ImageDraw` zastępuje przezroczystość zamiast ją mieszać, więc pół widoczne płatki śniegu
+  robiły w oknie dziury. Takie rzeczy rysować na osobnej warstwie; `legendy_maps.scene` sprawdza, że mapa jest pełna.
+
 ## Kompas i plan placu
 
 - Kompas: LPM na stanowisku otwiera menu na miejscu, PPM teleportuje. Tabliczki na planie to miejsca na placu (rząd 4:
@@ -231,13 +260,21 @@ okno: `Menus.weapons`.
 
 - Podgląd kompana na jego karcie: LPM na postaci zatrzymuje obracanie, PPM obraca o krok. Wybór zapisuje się na stałe obok
   rosteru (`Plaza`, klucz `portrait_still`).
-- Stanowiska mają własne okna (`legendy_gui_stations.py`, indeksy menu 17–21) zamiast wspólnej pustej tablicy.
+- Stanowiska mają własne okna (`legendy_gui_stations.py`, indeksy menu 18–21, Bestiariusz osobno) zamiast wspólnej pustej tablicy.
 - Zasada przycisków: tło namalowane jest szare, a zielona nakładka (`HATCH_*`, `AGAIN`, `DAILY_CLAIM`) pojawia
   się tylko wtedy, gdy kliknięcie naprawdę zadziała. Cena stoi na przycisku, czerwona, gdy brakuje kryształów.
 - Okno zbroi (23.12, Fiq: „przycisk żeby zdjąć i założyć zbroje albo rzeczy z sklepu”): dwa przyciski na dole. Zbroję chowa
   `Wardrobe.hide`, rzeczy ze sklepu `Wardrobe.strip`; oba wybory są w zapisie zbroi. Rzeczy ze sklepu rysuje plugin
   kosmetyków, więc `ArmorLook` prosi go o to przez `Outfits.hideBought` z `core-api`, tylko na czas gry w Legendach. Gdy gracz
   założy w sklepie coś innego, plugin kosmetyków pokazuje wszystko znowu (`Suits.boughtHidden`), a Legendy zapisują to u siebie.
+- Pod kursorem leży pomoc (24.12, Fiq: „nie widze zbroji na mapie w legendach”): okno z sześcioma rzędami otwiera się z kursorem
+  na slocie 49, więc tam nie może stać nic, co coś zmienia. Okno zbroi pomija też kliknięcia z pierwszych 8 ticków
+  (`MenuScreen.early`), żeby drugi klik w Zbrojmistrza albo w kafelek menu niczego nie zdjął.
+- Własna zbroja nie wchodzi w kadr (24.12, Fiq: „troche denerwuje że widać barki w zbroja w legendach”): każda część na ciele ma
+  drugą wersję `_own` tylko dla właściciela, bez ścianek, które w jakiejkolwiek pozie patrzą na jego oczy (gra nie rysuje
+  ścianki oglądanej od tyłu). Wycina je `resourcepack/legendy_armor.py` (pozy z `moves`), pilnuje `ArmorViewTest`. Dlatego tkaniny
+  właściciela latają niżej niż u innych (`ArmorMotion.next(…, own)`). Rękawica z własnych oczu to osobna, mała rzeźba
+  (`hand` w `legendy_armor_sets.py`), a nie ta z ramienia.
 - Strzałki są tylko od stron (Fiq 23.12: dwie strzałki w lewo były „nie intuicyjne”). „Wróć” to otwarte drzwi (`common/back`),
   zawsze w lewym dolnym rogu. W kolekcji i albumie kompanów strony zmieniają strzałki na slotach 46 i 49. Na pierwszej
   i ostatniej stronie strzałka jest wygaszona (`previous_off`, `next_off`).
@@ -329,6 +366,27 @@ Czterej strażnicy na rogach Koloseum mają szkielety jak bossowie: `resourcepac
 - Poza gestem ruch idzie co 8 tików, w geście co 4. Razem 96 części zamiast 27.
 - Generowanie tylko ich: `python3 -c "import legendy_guardians as g; g.build()"` w `resourcepack/`.
 
+## Mini bossowie ze szkieletem (24.12)
+
+W każdej krainie są trzej mini bossowie, razem 30 postaci. Wcześniej każdy był z czterech sztywnych części.
+
+| Mini boss | Sylwetka i broń | Dwa ciosy (na zmianę) |
+| --- | --- | --- |
+| Strażnik bramy | krępy, tarcza to brama jego krainy, młot w prawej ręce, klucze przy pasie | młotem w ziemię, całą bramą w ziemię |
+| Egzekutor | wysoki, kaptur, fartuch, czaszka na barku, wielka broń w obu rękach | cięcie znad prawego i znad lewego barku |
+| Czempion | zbroja, korona, peleryna, dwa ostrza | ostrza na krzyż, skok i oba ostrza w ziemię |
+
+- Który z nich czeka w lochu, wynika z numeru lochu (`level % 3`), tak jak wcześniej. Życie, obrażenia, znaki na ziemi
+  i czas na unik są bez zmian. `/legendyadmin miniboss` przywołuje mini bossa tego lochu, na którym stoisz.
+- Modele: `resourcepack/legendy_minis.py`. Postać składa się z rodzaju (`KINDS`, zbroja), ludu krainy (`PEOPLE`, głowa,
+  ogon albo skrzydła) i broni. Generowanie tylko ich: `python3 legendy_minis.py` w `resourcepack/`.
+- Ruch: `MiniMotion` (chód, wejście, zmęczenie, upadek) i po jednej klasie na rodzaj: `GateMotion`, `HeadsmanMotion`,
+  `ChampionMotion`.
+- Broń i tarcza (`main`, `off`) są kośćmi klatki piersiowej, a dłonie idą za nimi: `Stance.Grip` mówi, którą kość i w
+  którym miejscu rękojeści trzyma ręka, a `Rig` zamyka na niej pięść. Gdy broń jest za daleko, `Rig` przysuwa ją do ręki,
+  a druga dłoń przesuwa się po drzewcu. Pilnuje tego `MiniMotionTest`.
+- Wszyscy bossowie mają teraz szkielet, więc zniknęły sztywne części w `BossModel` i widmowa broń w `AttackShow`.
+
 ## Areny, wyjścia przeciwników i eksploracja (22.12)
 
 Każda sala lochu jest teraz kawałkiem krainy pod gołym niebem: ubita ziemia do walki, dookoła skarpa z roślinnością,
@@ -351,3 +409,13 @@ w tle znak krainy (wielki dąb, piramida, wulkan, brama torii...), a w skarpie j
 - `MapBoard` to pergamin nad portalami.
 - Mapa z wyborem drogi (`Delve`) jest we wszystkich 50 lochach. Próby dalej mają 10 sal pod rząd, w nowym wyglądzie.
 - `Solid` ustawia obracające się bloki tak, żeby gra nie przekręcała ich między klatkami.
+
+## Obrona kryształu (24.12, „kryształ ma być większy, a fale z każdej strony”)
+
+- `Siege` to same zasady, bez Bukkit: z której strony wychodzi który wróg, kto idzie na kryształ, ile zabiera cios,
+  kiedy kryształ pęka, ile jest fal i jaka jest premia. Liczby do strojenia trudności są na górze tej klasy i w `damage`.
+- `CrystalHeart` pokazuje kryształ: cokół, wielki kamień, pięć małych, krąg, pasek u góry, strzałki, pękanie i rozbicie.
+  Cokół zatrzymuje graczy niewidocznymi blokami `BARRIER`, `remove()` oddaje to, co stało tam wcześniej.
+- `Pack.round(...)` to walka falami w okrągłej sali (kryształ), `Pack` decyduje, kto idzie na kryształ, a kto na gracza.
+- Modele robi `resourcepack/legendy_heart.py`: `legendy/krysztal/rdzen_<kraina>_<pęknięcie>`, `odlamek_`, `cokol_`, `krag_`
+  i wspólna `strzalka`. Kraina od 0 do 9, pęknięcie od 0 do 3. Zmiana wymaga wgrania paczki.

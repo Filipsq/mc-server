@@ -22,8 +22,10 @@ final class WareScreen extends MenuScreen {
     static final int STEPS_LEFT = 8;
     /** Left edges of the buttons and of the prices on them. */
     private static final int COINS_X = 25, GEMS_X = 97, COINS_PRICE = 44, GEMS_PRICE = 114, WIDE_PRICE = 74;
-    /** Right edges of what would be left after the purchase. */
-    private static final int COINS_REST = 92, GEMS_REST = 146;
+    /** Right edges of what would be left after the purchase, and the widths there are for it after the word before it. */
+    private static final int COINS_REST = 92, GEMS_REST = 146, REST = 40;
+    /** The same on the narrow button for crystals; a number too wide for that takes the place of the word as well. */
+    static final int GEMS_ROOM = 20, GEMS_LONG_ROOM = 45;
     /** A second click sooner than this belongs to the first one and buys nothing. */
     private static final long DOUBLE_CLICK = 500;
 
@@ -53,7 +55,7 @@ final class WareScreen extends MenuScreen {
     Component title() {
         boolean both = WarePrices.forCrystals(ware);
         int step = member.satchel.step(ware, Plaza.today());
-        var title = AlchemistScreen.purse(new MenuArt.Title(MenuArt.WARE + ware.ordinal()), member);
+        var title = AlchemistScreen.purse(new MenuArt.Title(MenuArt.WARE + ware.ordinal()), member, true);
         for (int k = 0; k < Ware.STEPS; k++) {
             int x = STEPS_LEFT + MenuArt.STEP_WIDTH * k;
             if (k < step) {
@@ -88,16 +90,23 @@ final class WareScreen extends MenuScreen {
         return title.build(player, "<dark_gray>" + ware.title);
     }
 
+    /** Whether {@code rest} crystals have no room after the word on the button that asks. */
+    static boolean longRest(String rest) {
+        return MenuArt.Letters.SMALL.width(rest) - 1 > GEMS_ROOM;
+    }
+
     /** A button: grey with a red price when the player has too little, else green, or asking for the second click. */
     private void button(MenuArt.Title title, Money money, char glyph, int width, int x, int priceAt, int restAt) {
         int price = Alchemy.price(member, ware, money);
         if (asked == money) {
-            title.overlay((char) (glyph + 1), width, x)
-                    .small(
-                            String.valueOf(Math.max(0, Alchemy.purse(member, money) - price)),
+            String rest = String.valueOf(Math.max(0, Alchemy.purse(member, money) - price));
+            boolean gems = money == Money.CRYSTALS, spread = gems && longRest(rest);
+            title.overlay(spread ? MenuArt.BUY_GEM_LONG : (char) (glyph + 1), width, x)
+                    .smallBalance(
+                            rest,
                             MenuArt.SMALL_ROW5,
+                            restAt - (spread ? GEMS_LONG_ROOM : gems ? GEMS_ROOM : REST),
                             restAt,
-                            Align.RIGHT,
                             AlchemistScreen.WHITE);
             return;
         }
@@ -123,6 +132,7 @@ final class WareScreen extends MenuScreen {
         details(about);
         area(ABOUT, about.hidden(player).build(), (Runnable) null);
         for (int slot : STEPS) put(slot, price(stepAt(slot), step), (Runnable) null);
+        AlchemistScreen.wallet(this, () -> menus.ware(member, ware));
         if (step >= Ware.STEPS) {
             boolean talisman = Alchemy.talisman(ware);
             area(
@@ -199,7 +209,9 @@ final class WareScreen extends MenuScreen {
         else
             item.action(
                     "LPM",
-                    money == Money.MCOINS ? "pokaż na czacie link do doładowania" : "otwórz mapę lochów po kryształy");
+                    money == Money.MCOINS
+                            ? "doładuj mcoiny w sklepie internetowym"
+                            : "otwórz mapę lochów po kryształy");
         area(slots, item.hidden(player).build(), () -> choose(money, price));
     }
 
@@ -208,6 +220,13 @@ final class WareScreen extends MenuScreen {
         boolean enough = affordable(money, price);
         if (!enough && money == Money.CRYSTALS) {
             menus.map(member);
+            return;
+        }
+        long purse = Alchemy.purse(member, money);
+        // Without a loaded account (below 0) nobody knows what is missing: buying says so.
+        if (!enough && purse >= 0) {
+            ping();
+            TopUp.open(member, price - purse, () -> menus.ware(member, ware));
             return;
         }
         // At midnight the price of a potion changes: the player has to see the new one first.
@@ -220,7 +239,6 @@ final class WareScreen extends MenuScreen {
         } else {
             if (enough && now - askedAt < DOUBLE_CLICK) return;
             asked = null;
-            // Too few mcoins: nothing is bought, the chat says what is missing.
             if (Alchemy.buy(member, ware, money, price))
                 player.playSound(player, Sound.BLOCK_BREWING_STAND_BREW, 1, 1.2f);
             else player.playSound(player, Sound.ENTITY_VILLAGER_NO, .6f, 1f);

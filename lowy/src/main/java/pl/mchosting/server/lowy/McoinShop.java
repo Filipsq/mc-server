@@ -18,23 +18,23 @@ import java.util.function.Consumer;
 import java.util.random.RandomGenerator;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
-import org.bukkit.Material;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.ClickType;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 import pl.mchosting.server.api.Mcoins;
 import pl.mchosting.server.api.PlayerProfile;
 import pl.mchosting.server.api.ProfileService;
 
 /**
- * The mcoin shop of Łowcy Okazów: crate keys bought with mcoins from the network account, crates
- * opened with keys on the {@link CrateWheel}, extras for shots ({@link ExtrasScreen}) and classes
+ * The mcoin shop of Łowcy Okazów: crates opened with keys that mcoins from the network account buy
+ * ({@link CratesScreen}, {@link CrateShow}), extras for shots ({@link ExtrasScreen}) and classes
  * ({@link ClassesScreen}). Crates, weights and prices come from {@code skrzynki.yml}. Main thread
  * only, except reading the file.
  */
@@ -44,21 +44,32 @@ final class McoinShop {
     /** Where an older crate file is kept when the new default replaces it. */
     static final String OLD_FILE = "skrzynki-stare.yml";
 
+    /** Rewards rarer than this are announced to everyone. */
+    private static final double ANNOUNCE_BELOW = .01;
+
     static final Sound BUY_SOUND =
             Sound.sound(Key.key("entity.experience_orb.pickup"), Sound.Source.MASTER, 0.8f, 1.0f);
     private static final Sound DENY_SOUND = Sound.sound(Key.key("entity.villager.no"), Sound.Source.MASTER, 0.8f, 1.0f);
 
     private final JavaPlugin plugin;
+    private final HuntGame game;
+    private final CrateShow show;
+    /** Opens a crate for hunters without the resource pack. */
     private final CrateWheel wheel;
+
     private final RandomGenerator random;
+    private final CratesScreen crates;
     private final ExtrasScreen extras;
     private final ClassesScreen classes;
     private volatile ShopConfig config = ShopConfig.parse(Map.of());
 
-    McoinShop(JavaPlugin plugin, HuntGame game, CrateWheel wheel, RandomGenerator random) {
+    McoinShop(JavaPlugin plugin, HuntGame game, CrateShow show, CrateWheel wheel, RandomGenerator random) {
         this.plugin = plugin;
+        this.game = game;
+        this.show = show;
         this.wheel = wheel;
         this.random = random;
+        this.crates = new CratesScreen(this);
         this.extras = new ExtrasScreen(game, this);
         this.classes = new ClassesScreen(game, this);
     }
@@ -151,66 +162,111 @@ final class McoinShop {
         }
     }
 
-    // ---- menus ----
+    // ---- windows ----
 
-    /** The crates: left click opens one with a key, right click buys a key for mcoins. */
-    void crates(Player player, Hunter hunter) {
-        List<Crate> crates = config.crates();
-        Menu menu = new Menu(
-                WindowGlyphs.ROWS,
-                WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.SKRZYNKI, "<dark_purple>Skrzynki"));
-        int[] slots = centered(crates.size(), 9);
-        for (int i = 0; i < crates.size() && i < slots.length; i++) {
-            Crate crate = crates.get(i);
-            menu.set(27 + slots[i], crateIcon(hunter, crate), (clicked, click) -> {
-                if (click == ClickType.RIGHT || click == ClickType.SHIFT_RIGHT) {
-                    buyKey(clicked, hunter, crate, click == ClickType.SHIFT_RIGHT ? 5 : 1);
-                    crates(clicked, hunter);
-                } else {
-                    openCrate(clicked, hunter, crate);
-                }
-            });
-        }
-        menu.set(48, mcoinIcon(player), (clicked, click) -> buyMcoins(clicked));
-        menu.set(
-                50,
-                Menus.icon(
-                        Material.BLAZE_POWDER,
-                        "<light_purple>Dodatki do strzału",
-                        List.of(
-                                "<gray>Iskierki, Wstęga i Finał: sam wygląd,",
-                                "<gray>działa z każdą bronią.",
-                                "",
-                                "<yellow>Kliknij, aby otworzyć")),
-                (clicked, click) -> extras(clicked, hunter, back -> crates(back, hunter)));
-        menu.open(player);
+    /** The window of the crates; its door leads {@code back}, without that there is only a way out. */
+    void crates(Player player, Hunter hunter, Optional<Consumer<Player>> back) {
+        config.crates().stream()
+                .findFirst()
+                .ifPresentOrElse(
+                        crate -> crates.open(player, hunter, crate, Optional.empty(), back),
+                        () -> deny(player, "<red>Skrzyń nie ma teraz w sklepie."));
     }
 
-    private static ItemStack crateIcon(Hunter hunter, Crate crate) {
-        List<String> lore = new ArrayList<>();
-        lore.add("<gray>Klucze: <white>" + hunter.keys(crate.id()));
-        lore.add("<gray>Klucz: <aqua>" + Text.number(crate.keyPrice()) + " mcoin");
-        if (crate.keyDropOdds() > 0) {
-            lore.add("<dark_gray>Klucz wypada też z łapania (1 na " + Text.number(crate.keyDropOdds()) + ")");
+    /** A crate on the square was clicked: the window opens at it. */
+    void standClick(Player player, Hunter hunter, CrateStands.Stand stand) {
+        if (opening(player)) {
+            return;
         }
-        lore.add("");
-        lore.add("<gray>Możesz wylosować:");
-        List<Crate.Entry> sorted = new ArrayList<>(crate.rewards());
-        sorted.sort((a, b) -> Long.compare(b.weight(), a.weight()));
-        for (Crate.Entry entry : sorted) {
-            lore.add(" " + entry.reward().displayName() + " <dark_gray>" + CrateLook.percent(crate.chance(entry)));
-        }
-        lore.add("");
-        lore.add(hunter.keys(crate.id()) > 0 ? "<green>Lewy klik: otwórz" : "<red>Nie masz klucza");
-        lore.add("<yellow>Prawy klik: kup klucz <gray>(shift: 5 kluczy)");
-        ItemStack icon = Menus.icon(CrateLook.crateIcon(crate), crate.displayName(), lore);
-        icon.setAmount(Math.clamp(hunter.keys(crate.id()), 1, 64));
-        return icon;
+        config.crate(stand.crate())
+                .ifPresentOrElse(
+                        crate -> crates.open(player, hunter, crate, Optional.of(stand), Optional.empty()),
+                        () -> deny(player, "<red>Tej skrzyni nie ma teraz w sklepie."));
     }
 
-    private ItemStack mcoinIcon(Player player) {
-        return Menus.icon(Material.AMETHYST_SHARD, "<aqua>Masz " + Text.number(mcoins(player)) + " mcoin", mcoinLore());
+    /** What the board over a crate shows to this hunter; empty for a crate that is not in the shop. */
+    Optional<CrateBoard> board(Hunter hunter, String crateId) {
+        return config.crate(crateId)
+                .map(crate -> new CrateBoard(
+                        crate.id(),
+                        PlainTextComponentSerializer.plainText().serialize(Text.text(crate.displayName())),
+                        CrateCard.all(crate),
+                        CrateBoard.foot(hunter.keys(crate.id()), crate.keyPrice())));
     }
+
+    // ---- opening crates ----
+
+    private boolean opening(Player player) {
+        return show.running(player) || wheel.spinning(player);
+    }
+
+    /**
+     * Opens crates: takes the hunter's keys, buys the missing ones and draws the rewards. The hunter gets them when they
+     * have seen them, or when the show ends in any other way.
+     *
+     * @param stand where on the square; without it at the place of this crate in their copy of the map
+     */
+    void openCrates(Player player, Hunter hunter, Crate crate, CrateOrder order, Optional<CrateStands.Stand> stand) {
+        if (opening(player) || !pay(player, order.price())) {
+            return;
+        }
+        if (order.missing() > 0) {
+            hunter.addKeys(crate.id(), order.missing());
+            // Paid with real money: written down at once.
+            game.saveNow(player);
+        }
+        List<Crate.Entry> won = new ArrayList<>();
+        for (int i = 0; i < order.count() && hunter.takeKey(crate.id()); i++) {
+            won.add(crate.roll(random));
+        }
+        if (won.isEmpty()) {
+            return;
+        }
+        Runnable reward = () -> {
+            won.forEach(entry -> hunter.receive(entry.reward()));
+            game.saveNow(player);
+            if (player.isOnline()) {
+                tell(player, crate, won);
+            }
+        };
+        Optional<CrateStands.Stand> place =
+                stand.or(() -> game.crateStands(player).flatMap(stands -> stands.of(crate.id())));
+        if (CrateShow.available(player.getServer()) && place.isPresent()) {
+            show.start(
+                    player,
+                    place.get(),
+                    crate.id(),
+                    won.stream().map(entry -> CrateCard.of(crate, entry)).toList(),
+                    () -> CrateCard.of(crate, crate.roll(random)),
+                    reward);
+        } else if (won.size() == 1) {
+            wheel.spin(player, crate, won.getFirst(), reward);
+        } else {
+            player.closeInventory();
+            reward.run();
+        }
+    }
+
+    /** What was won, in the chat; a line to everyone for the rarest rewards. */
+    private void tell(Player player, Crate crate, List<Crate.Entry> won) {
+        if (won.size() > 1) {
+            player.sendMessage(Text.text("<green>Otwarte skrzynie: <white>" + won.size() + "</white>. Wygrane:"));
+        }
+        for (Crate.Entry entry : won) {
+            String prize = entry.reward().displayName();
+            String chance = " <dark_gray>(szansa " + CrateLook.percent(crate.chance(entry)) + ")";
+            player.sendMessage(Text.text((won.size() > 1 ? "<gray>• " : "<green>Wygrana: ") + prize + chance));
+            if (crate.chance(entry) < ANNOUNCE_BELOW) {
+                player.getServer()
+                        .broadcast(Text.text(
+                                "<gold>★ <white><player></white> trafia " + prize + " <gold>w " + crate.displayName()
+                                        + "<gold>!" + chance,
+                                Placeholder.unparsed("player", player.getName())));
+            }
+        }
+    }
+
+    // ---- mcoins ----
 
     List<String> mcoinLore() {
         return List.of("<gray>Mcoiny są wspólne dla całego serwera.", "", "<yellow>Kliknij, aby kupić mcoiny");
@@ -226,9 +282,13 @@ final class McoinShop {
     /** Closes the menu and sends a link to where mcoins are bought. */
     static void buyMcoins(Player player) {
         player.closeInventory();
-        player.sendMessage(Text.text("<aqua>Mcoiny kupisz na <white><u>mchosting.pl</u></white> <gray>(kliknij)")
+        player.sendMessage(shopLink());
+    }
+
+    static Component shopLink() {
+        return Text.text("<aqua>Mcoiny kupisz na <white><u>mchosting.pl</u></white> <gray>(kliknij)")
                 .clickEvent(ClickEvent.openUrl(Mcoins.SHOP_URL))
-                .hoverEvent(HoverEvent.showText(Text.text("<gray>Otwórz " + Mcoins.SHOP_URL))));
+                .hoverEvent(HoverEvent.showText(Text.text("<gray>Otwórz " + Mcoins.SHOP_URL)));
     }
 
     /** The extras for shots; the door of their window leads to {@code back}. */
@@ -239,89 +299,6 @@ final class McoinShop {
     /** The classes; the door of their window leads to {@code back}, without it there is only a way out. */
     void classes(Player player, Hunter hunter, Optional<Consumer<Player>> back) {
         classes.open(player, hunter, back);
-    }
-
-    /**
-     * A floating crate on the square was clicked: {@code preview} (left click) shows what it gives
-     * and sells keys; a right click opens it right there with a key.
-     */
-    void standClick(Player player, Hunter hunter, CrateStands.Stand stand, boolean preview) {
-        Optional<Crate> found = config.crate(stand.crate());
-        if (found.isEmpty()) {
-            deny(player, "<red>Tej skrzyni nie ma teraz w sklepie.");
-            return;
-        }
-        Crate crate = found.get();
-        if (preview) {
-            rewards(player, hunter, crate, stand);
-            return;
-        }
-        if (wheel.spinning(player)) {
-            return;
-        }
-        if (hunter.keys(crate.id()) <= 0) {
-            deny(
-                    player,
-                    "<red>Nie masz klucza do: " + crate.displayName()
-                            + "<red>. <yellow>Lewy klik na skrzynię pokaże nagrody i sprzeda klucz.");
-            return;
-        }
-        wheel.openAt(player, hunter, crate, stand);
-    }
-
-    /** What a crate on the square can give, with chances, and its keys. */
-    private void rewards(Player player, Hunter hunter, Crate crate, CrateStands.Stand stand) {
-        Menu menu = new Menu(
-                WindowGlyphs.ROWS,
-                WindowGlyphs.title(player.getServer(), WindowGlyphs.Window.SKRZYNKI, "<dark_purple>Co wypada"));
-        List<Crate.Entry> sorted = new ArrayList<>(crate.rewards());
-        sorted.sort((a, b) -> Long.compare(b.weight(), a.weight()));
-        int[] slots = {10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34};
-        for (int i = 0; i < sorted.size() && i < slots.length; i++) {
-            menu.set(slots[i], CrateLook.rewardItem(crate, sorted.get(i).reward()));
-        }
-        List<String> lore = new ArrayList<>();
-        lore.add("<gray>Klucze: <white>" + hunter.keys(crate.id()));
-        lore.add("<gray>Klucz: <aqua>" + Text.number(crate.keyPrice()) + " mcoin");
-        if (crate.keyDropOdds() > 0) {
-            lore.add("<dark_gray>Klucz wypada też z łapania (1 na " + Text.number(crate.keyDropOdds()) + ")");
-        }
-        lore.add("");
-        lore.add(hunter.keys(crate.id()) > 0 ? "<green>Lewy klik: otwórz tutaj" : "<red>Nie masz klucza");
-        lore.add("<yellow>Prawy klik: kup klucz <gray>(shift: 5 kluczy)");
-        ItemStack icon = Menus.icon(CrateLook.crateIcon(crate), crate.displayName(), lore);
-        icon.setAmount(Math.clamp(hunter.keys(crate.id()), 1, 64));
-        menu.set(49, icon, (clicked, click) -> {
-            if (click == ClickType.RIGHT || click == ClickType.SHIFT_RIGHT) {
-                buyKey(clicked, hunter, crate, click == ClickType.SHIFT_RIGHT ? 5 : 1);
-                rewards(clicked, hunter, crate, stand);
-            } else {
-                clicked.closeInventory();
-                standClick(clicked, hunter, stand, false);
-            }
-        });
-        menu.open(player);
-    }
-
-    private void openCrate(Player player, Hunter hunter, Crate crate) {
-        if (wheel.spinning(player)) {
-            return;
-        }
-        if (hunter.keys(crate.id()) <= 0) {
-            deny(player, "<red>Nie masz klucza do tej skrzyni. <yellow>Prawy klik kupuje klucz.");
-            return;
-        }
-        wheel.open(player, hunter, crate);
-    }
-
-    private void buyKey(Player player, Hunter hunter, Crate crate, int count) {
-        long price = Money.times(crate.keyPrice(), count);
-        if (!pay(player, price)) {
-            return;
-        }
-        hunter.addKeys(crate.id(), count);
-        player.playSound(BUY_SOUND);
-        player.sendMessage(Text.text("<green>Kupiono kluczy: <white>" + count + "</white> do " + crate.displayName()));
     }
 
     /** Takes mcoins from the network account. False (and a message) if the player has too few. */
@@ -354,18 +331,5 @@ final class McoinShop {
 
     private Optional<ProfileService> profiles() {
         return Optional.ofNullable(plugin.getServer().getServicesManager().load(ProfileService.class));
-    }
-
-    /** Columns for {@code count} items centred in a row of {@code width}. */
-    static int[] centered(int count, int width) {
-        int shown = Math.min(count, width);
-        int[] columns = new int[shown];
-        int gap = shown <= (width + 1) / 2 ? 2 : 1;
-        int used = (shown - 1) * gap + 1;
-        int start = (width - used) / 2;
-        for (int i = 0; i < shown; i++) {
-            columns[i] = start + i * gap;
-        }
-        return columns;
     }
 }

@@ -30,7 +30,7 @@ final class ArmorMotionTest {
     void aBreastplateStaysWhereItWasMadeFor() {
         for (ArmorSet set : ArmorSet.values()) {
             Mount front = mount(set, "front");
-            var step = walking(.28).next(front, 0);
+            var step = walking(.28).next(front, 0, false);
             assertEquals(ArmorMotion.STILL, step.rest());
             assertEquals(front.y(), step.pose().y(), 1e-9);
             assertEquals(front.size(), step.pose().size(), 1e-9);
@@ -40,8 +40,8 @@ final class ArmorMotionTest {
     @Test
     void clothFliesBehindARunner() {
         for (Mount cloth : List.of(mount(ArmorSet.VEYRA, "tails"), mount(ArmorSet.NOX, "cape"))) {
-            var rest = walking(0).next(cloth, 0).pose();
-            var run = walking(.28).next(cloth, 0).pose();
+            var rest = walking(0).next(cloth, 0, false).pose();
+            var run = walking(.28).next(cloth, 0, false).pose();
             assertTrue(run.z() > rest.z() + 2, cloth.part() + " goes back");
             assertTrue(run.y() > rest.y() + .5, cloth.part() + " goes up");
         }
@@ -54,12 +54,12 @@ final class ArmorMotionTest {
         ArmorMotion motion = walking(.1);
         for (int i = 0; i < 100; i++) {
             motion.tick(.1, 0);
-            var pose = motion.next(ring, 0).pose();
+            var pose = motion.next(ring, 0, false).pose();
             assertEquals(off, Math.hypot(pose.x(), pose.z()), 1e-6);
         }
-        double calm = motion.next(ring, 0).pose().size();
+        double calm = motion.next(ring, 0, false).pose().size();
         motion.flare();
-        assertTrue(motion.next(ring, 0).pose().size() > calm * 1.3);
+        assertTrue(motion.next(ring, 0, false).pose().size() > calm * 1.3);
     }
 
     @Test
@@ -71,7 +71,7 @@ final class ArmorMotionTest {
         for (int i = 0, next = 0; i < 400; i++) {
             motion.tick(0, 0);
             if (i < next) continue;
-            var step = motion.next(ring, 0);
+            var step = motion.next(ring, 0, false);
             next = i + step.rest();
             if (step.pose().y() < height) {
                 falls++;
@@ -88,11 +88,11 @@ final class ArmorMotionTest {
         Mount blade = mount(ArmorSet.NOX, "blade");
         assertEquals(6, blade.copies());
         ArmorMotion motion = walking(0);
-        double calm =
-                motion.next(blade, 5).pose().x() - motion.next(blade, 0).pose().x();
+        double calm = motion.next(blade, 5, false).pose().x()
+                - motion.next(blade, 0, false).pose().x();
         motion.flare();
-        double open =
-                motion.next(blade, 5).pose().x() - motion.next(blade, 0).pose().x();
+        double open = motion.next(blade, 5, false).pose().x()
+                - motion.next(blade, 0, false).pose().x();
         assertTrue(calm > 5 && open > calm * 1.5, calm + " then " + open);
     }
 }

@@ -99,8 +99,8 @@ Sześć zestawów po cztery części: głowa, tors z rękawicami, nogi i buty. K
 - Klik w część zakłada ją, zdejmuje albo wykuwa. Po prawej stronie okna manekin pokazuje to, co masz na sobie.
 - Zbroję zmieniasz tylko w Koloseum, nie w trakcie wyprawy. W duecie życie obu graczy to jedna pula, więc bonusy do HP się sumują.
 - Kupione kosmetyki są ważniejsze od wyglądu zbroi: czapka, rękawice, buty, peleryna i plecak zostają na wierzchu, a bonusy zbroi działają dalej.
-- Przy pustym slocie widzisz z własnych oczu swoją dłoń w rękawicy zbroi albo w kupionych rękawicach. Kompan wybrany na pasku stoi na niej jako mała figurka.
-- Na dole okna są dwa przyciski, a wybór na obu zapisuje się na stałe. „Zdejmij zbroję” chowa całą zbroję: widać tylko skin i rzeczy ze sklepu, a bonusy zostają. „Zdejmij rzeczy ze sklepu” chowa wszystko, co gracz nosi za mcoiny (czapka, peleryna, rękawice, buty, aura, pety, ślady), i widać samą zbroję. Drugi klik zakłada to z powrotem.
+- Przy pustym slocie widzisz z własnych oczu swoją dłoń w rękawicy zbroi albo w kupionych rękawicach. Kompan wybrany na pasku stoi na niej jako mała figurka. Reszta zbroi nigdy nie wchodzi w kadr, także przy najszerszym kącie widzenia. W F5 i u innych graczy widać ją całą.
+- Na dole okna są dwa przyciski, a wybór na obu zapisuje się na stałe. „Zdejmij zbroję” chowa całą zbroję: widać tylko skin i rzeczy ze sklepu, a bonusy zostają. „Zdejmij rzeczy ze sklepu” chowa wszystko, co gracz nosi za mcoiny (czapka, peleryna, rękawice, buty, aura, pety, ślady), i widać samą zbroję. Drugi klik zakłada to z powrotem, a gra za każdym razem pisze o tym na czacie. Zdjęta zbroja wraca też sama, gdy założysz albo wykujesz dowolną część. Póki jest zdjęta, przypomina o tym napis przy wejściu do Legend i ciemny napierśnik w ekwipunku.
 - Rzeczy ze sklepu znikają tylko w Legendach, w hubie i innych grach zostają. Gdy gracz założy w sklepie coś nowego, wszystko pokazuje się znowu. Przymierzanie w sklepie widać zawsze.
 - Kto wygrał lochy, zanim pojawiły się zbroje, dostaje fragmenty za nie przy pierwszym wejściu.
 
@@ -123,10 +123,26 @@ Alchemik stoi po lewej stronie drogi od wejścia na plac, naprzeciwko Zbrojmistr
 - Ceny są w `legendy/src/main/resources/alchemik/ceny.yml`. Mikstury i jajka: 20, 60, 180, 540 i 1600 mcoinów za kolejne sztuki tego samego dnia, każdy towar liczy się osobno, o północy od nowa. Talizmany: 100, 300, 900, 2000 i 4000 mcoinów za kolejne poziomy albo 3000, 12 000, 35 000, 65 000 i 99 000 kryształów.
 - Wszystko da się zdobyć grą: talizmany za kryształy, a jedna mikstura dziennie jest za darmo w zleceniu dnia (codziennie inna).
 - Sklep pokazuje tylko mcoiny i kryształy, nigdy złotówki. Karta towaru pokazuje od razu wszystkie pięć cen, ile gracz ma i ile zostanie. Pierwszy klik pyta, drugi kupuje. Po zakupie na czacie jest potwierdzenie, a „Twoje zakupy” pokazuje 20 ostatnich i sumę. Każdy zakup jest też w konsoli serwera.
+- Klik w saldo mcoinów z zielonym plusem (u góry sklepu i na każdej karcie towaru) otwiera okno „Doładuj mcoiny”. Przycisk „Otwórz sklep” prowadzi na mchosting.pl/mcoiny, a Minecraft najpierw pyta, czy otworzyć stronę. „Wróć” cofa do sklepu albo na kartę. To samo okno otwiera się po kliknięciu „Kup”, gdy brakuje mcoinów, i mówi, ilu brakuje. Ten sam link jest też na czacie.
+- Mcoiny stoją pod kryształami, bo górny pasek okna nie ma pól do klikania.
 - Mikstura zaczyna działać przy wejściu na arenę lochu z mapy i liczy się także przegrana wyprawa. W Próbach Mistrzów mikstury nie działają i nic z nich nie ubywa, a talizmany działają.
 - Szczęście nie działa na Tęczowe jajko, a jajko z gwarancji nie zużywa mikstury. Nic u Alchemika nie jest losowane.
 
-Kod: `Ware` (towary), `WarePrices` (ceny), `Satchel` (co ma gracz, zapis w danych gracza), `Alchemy` (kupowanie i napisy), `AlchemistScreen` i `WareScreen` (okna), `Alchemist` i `AlchemistMotion` (postać). Obrazki okien rysuje `resourcepack/legendy_gui_alchemist.py`, postać `resourcepack/legendy_alchemist.py`, więc plugin i paczkę trzeba wgrać razem. Do sprawdzania: `/legendyadmin alchemik <towar|zero>`.
+Kod: `Ware` (towary), `WarePrices` (ceny), `Satchel` (co ma gracz, zapis w danych gracza), `Alchemy` (kupowanie i napisy), `AlchemistScreen` i `WareScreen` (okna), `TopUp` (droga do sklepu z mcoinami), `Alchemist` i `AlchemistMotion` (postać). Obrazki okien rysuje `resourcepack/legendy_gui_alchemist.py`, postać `resourcepack/legendy_alchemist.py`, więc plugin i paczkę trzeba wgrać razem. Do sprawdzania: `/legendyadmin alchemik <towar|zero>`.
+
+## Odrodzenie za mcoiny (24.12.2026)
+
+Gdy drużyna padnie w zwykłym lochu, walka staje w miejscu i otwiera się okno „Odrodzenie”. Jest 20 sekund na decyzję.
+
+- „Wstań” kosztuje 20 mcoinów, a kolejne odrodzenia tego samego dnia 60, 180, 540 i 1600. O północy liczenie zaczyna się od nowa. Pierwszy klik tylko pyta i pokazuje, ile mcoinów zostanie, dopiero drugi kupuje.
+- Po zakupie wstaje cała drużyna z pełnym życiem. Wrogowie mają te same rany co przedtem i przez 3 sekundy stoją zamrożeni.
+- W duecie płaci jedna osoba, a wstają obie. Gdy jedna kliknie „Zakończ”, druga może jeszcze zdecydować.
+- „Zakończ” albo koniec czasu kończy wyprawę jak dotąd. Esc tylko chowa okno, a PPM otwiera je znowu. Nic nie kupuje się samo.
+- Gdy nikt w drużynie nie ma dość mcoinów, okna nie ma: wyprawa się kończy, a czat podaje cenę.
+- Za darmo to samo daje pióro feniksa z ogniska albo od kupca: podnosi raz, z 35 ❤.
+- Odrodzenia nie ma w samouczku ani w Próbach Mistrzów, bo tam nie działają też mikstury.
+
+Ceny są w `legendy/src/main/resources/alchemik/ceny.yml` pod `odrodzenie`. Kod: `Revival` (zasady i czas), `RevivalScreen` (okno), `Expedition.fall` i dalej (pauza, zakup, koniec). Okno rysuje `resourcepack/legendy_gui_revival.py`, więc plugin i paczkę trzeba wgrać razem. Zakup widać u Alchemika w „Zakupy”.
 
 ## Przejścia między mapami (23.12.2026)
 
@@ -150,7 +166,7 @@ Pierwszy loch ma nowy układ, pozostałe 49 działa po staremu (10 sal po kolei)
 - W salach walki wrogowie przychodzą w 2–4 falach. Kolejna fala wychodzi z fioletowych gniazd przy ścianach, gdy w sali zostanie mało wrogów albo minie 15 sekund. Półtorej sekundy wcześniej gniazda zaczynają świecić.
 - Sala elity: w dwóch dalszych rogach stoją gniazda z paskiem życia. Kolejne fale wychodzą tylko z nich. Zniszcz oba, a pozostałe fale nie przyjdą. Po ostatniej fali gniazda gasną same.
 - Skarbiec: podejdź do skrzyni. Zwykle daje kryształy, raz na cztery razy wyskakuje z niej mimik z obstawą.
-- Ognisko: stań przy jednej z trzech rzeczy (+35 ❤, +25 osłony albo pióro feniksa), żeby ją wybrać. Wybierasz jedną.
+- Ognisko: życie samo się nie odnawia, tutaj je odzyskasz. Stań przy jednej z trzech rzeczy (+35 ❤, +25 osłony albo pióro feniksa), żeby ją wybrać. Drużyna wybiera jedną, a dwie pozostałe znikają, także w duecie. Napis nad ogniskiem mówi potem, co zostało wybrane.
 - Kupiec: stań przy towarze, żeby kupić go za kryształy (mikstura, tarcza, pióro feniksa). Każdy towar raz.
 - Drzwi za Tobą zamykają się na czas walki i otwierają po wyczyszczeniu sali.
 
@@ -159,9 +175,10 @@ Pierwszy loch ma nowy układ, pozostałe 49 działa po staremu (10 sal po kolei)
 Po walce przejdź przez świetlistą bramę. Po ośmiu sekundach cała drużyna przechodzi automatycznie. W zwykłych salach walczy od 5 do 15 stworzeń. Celuj w konkretnego wroga. Trzeci cios w zwarciu obejmuje sąsiadów w promieniu 3 bloków, moc broni sięga 5 bloków od celu, a ultimate uderza w całą grupę. Pomocnicy dalej atakują samodzielnie.
 
 - W sali 4 podejdź do skrzyni przed zakończeniem walki. W jednej na cztery próby wyskoczy z niej mimik.
-- W sali 5 wyeliminuj wrogów celujących w kryształ i odciągaj pozostałych. Jeśli kryształ przetrwa, każdy otrzyma dodatkowe kryształy. Rozbicie go nie przerywa wyprawy.
+- Sala z kryształem: na środku stoi wielki kryształ w kolorze krainy. Fale wychodzą z czterech stron naraz, a strzałki na podłodze pokazują, skąd idą. Część wrogów biegnie prosto na kryształ i rzuca się na gracza dopiero, gdy ten podejdzie blisko. Trafienie wroga przerywa jego cios w kryształ. Pasek u góry pokazuje, ile życia zostało, a kryształ po drodze pęka i gubi kamienie. Jeśli przetrwa, każdy dostaje dodatkowe kryształy. Rozbicie go nie przerywa wyprawy, przepada tylko ta premia.
+  Do sprawdzania: `/legendyadmin krysztal [loch]` zaczyna samą obronę kryształu, bez całej wyprawy i bez nagród.
 - W sali 7 omijaj pas między rzędami płomieni. W sali 8 przeciwnicy mają więcej zdrowia.
-- Skarbnik ucieka z łupem. Pokonanie go daje dodatkową nagrodę.
+- Skarbnik biega po całej sali i omija graczy. Co 5 sekund gubi mieszek kryształów (ma cztery, widać je jako ◆ nad jego głową), a z pustym workiem znika w dymie. Mieszek podnosisz, wchodząc na niego. Leży 15 sekund, przez ostatnie 3 mruga. Kto dogoni i pokona skarbnika, dostaje od razu wszystko, czego jeszcze nie zgubił. Mieszki, które leżą na koniec walki, same lecą do graczy. Zasady ruchu są w `Runaway`, mieszki w `Loot`, a ich model robi `resourcepack/legendy_loot.py`.
 - Wynik od D do SSS zależy od czasu wyprawy i obrażeń poniesionych po uwzględnieniu tarczy.
 
 ## Koloseum
@@ -170,7 +187,8 @@ Wybierz slot 9 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Klik
 
 - Kuźnia pozwala wybrać jedną z ośmiu broni przed wyprawą.
 - Ewolucje otwierają okno Twoja drużyna. Targ duetu i okno Duet otwierają wymianę: każdy daje jedną zapasową kopię, a zamiana rusza, gdy zgodzą się oboje. Wymiana wymaga partnera.
-- Bestiariusz pokazuje role przeciwników i podpowiedzi do ataków drugiej fazy.
+- Mapa lochów ma stronę dla każdej krainy: krajobraz z pięcioma lochami i bossem przed cytadelą. Zielony znaczek to loch ukończony, złoty to następny cel, kłódka to loch zamknięty. Klikasz loch (znaczek, budynek albo nazwę), a zielony przycisk na dole mówi, dokąd wejdziesz.
+- Bestiariusz ma stronę dla każdej krainy: duży boss, dziesięciu przeciwników z ich rolami i podpowiedź, jak uniknąć najgroźniejszego ataku. Kliknięcie bossa pokazuje jego loch na mapie.
 - Plac treningowy mierzy obrażenia podstawowych ataków bronią przez 10 sekund. Celuj w manekina i klikaj LPM na slocie 1. Trening nie daje nagród ani rang.
 - Zlecenie dnia daje 150 kryształów i jedną miksturę Alchemika za pokonanie dowolnego głównego bossa. Wróć do pawilonu i kliknij skrzynię przed północą czasu polskiego. Każdy gracz odbiera własną nagrodę.
 - Sala rekordów zapisuje osobisty najlepszy czas każdego lochu od tej aktualizacji. Wynik obejmuje przejścia przez bramy.
@@ -323,7 +341,7 @@ Po wykorzystaniu ewentualnego odrodzenia Feniksa pierwszy śmiertelny cios powal
 
 ## Wyzwania po kampanii
 
-Każdy uczestnik potrzebuje wyniku 50. lochu w Sali rekordów. Otwórz kafelek Próby Mistrzów w menu Legend, kliknij kartę próby, sprawdź zasady i nagrody, a potem kliknij „Rozpocznij”.
+Każdy uczestnik potrzebuje wyniku 50. lochu w Sali rekordów. Otwórz kafelek Próby Mistrzów w menu Legend i wybierz próbę z listy po lewej. Zasady pokazuje najechanie na duży obrazek, a nagrody najechanie na skrzynię. Potem kliknij „Rozpocznij”.
 
 - Koszmar pozwala wybrać loch z dwukrotnym zdrowiem przeciwników.
 - Boss Rush prowadzi przez 10 kolejnych bossów. Pomiędzy walkami wraca 10 ❤.

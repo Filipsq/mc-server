@@ -1,6 +1,6 @@
-"""Legends menus of the area "menu" (2026-12 rebuild): main menu, compass, statistics, dungeon map,
-Masters' Trials, hatchery and egg window; the Colosseum stations are in legendy_gui_stations.py, the armour window is in
-legendy_gui_armor.py.
+"""Legends menus of the area "menu" (2026-12 rebuild): main menu, compass, statistics, hatchery and egg window; the
+dungeon map is in legendy_gui_maps.py, the Colosseum stations are in legendy_gui_stations.py, the armour window is in
+legendy_gui_armor.py, the Masters' Trials in legendy_gui_trials.py.
 
 Font block U+E000..U+E3FF of ``mchosting:legendy_gui`` (see legendy_gui.py), item icons
 ``mchosting:legendy/ui/menu/<name>``. The Java side mirrors every number here in ``MenuArt``:
@@ -35,13 +35,13 @@ BASE = 0xE000
 
 # Window indices (MenuArt.java).
 HOME, COMPASS, STATS = 0, 1, 2
-MAP_FIRST = 3                     # 3..12: one page per region
-CHALLENGES, EGG, HATCHERY = 13, 14, 15
-BESTIARY, RECORDS, DAILY, GALLERY, TRADE = 17, 18, 19, 20, 21   # legendy_gui_stations.py
+# 3..12: the dungeon map, a window for each region (legendy_gui_maps.py)
+EGG, HATCHERY = 14, 15                    # 13 is free, the trials are in legendy_gui_trials.py
+RECORDS, DAILY, GALLERY, TRADE = 18, 19, 20, 21   # legendy_gui_stations.py
 ARMOR = 23                        # legendy_gui_armor.py
 HATCH_TRAVEL, HATCH_RESULT = 30, 31   # compass: where to go in the hatchery; result of a hatch
 # 32: the rainbow egg (legendy_gui_rainbow.py); 33..42: the alchemist and his wares (legendy_gui_alchemist.py)
-# 43..46: playing in two (legendy_gui_duo.py)
+# 43..46: playing in two (legendy_gui_duo.py); 47: the fallen party (legendy_gui_revival.py)
 
 # Live digit lines: y of the top of the 7 px digits, in GUI pixels from the window top (MenuArt.LINES).
 LINES = [9, 23, 41, 59, 77, 95, 113, 45, 63, 81, 99, 16, 6]
@@ -54,9 +54,6 @@ DIGITS_BASE = 0xE300                  # line k uses DIGITS_BASE + LINE_STRIDE * 
 # Overlays, counted down from the end of the block (MenuArt): char, file, top y, image size (GUI px).
 OVERLAY = {
     "lock": 0xE2FF,           # padlock badge on a main menu tile
-    "card": 0xE2FE,           # gold frame around the selected trial card
-    "sealed": 0xE2FD,         # "complete dungeon 50" seal over the trial cards
-    "nightmare": 0xE2FC,      # red ribbon on the map header in nightmare mode
     "pip": 0xE2FB,            # one filled segment of the egg guarantee bar
     "pip_gold": 0xE2FA,       # the last (guaranteed) segment
     "here": 0xE2F9,           # "you are here" marker on the compass map
@@ -123,16 +120,6 @@ def rounded_mask(size, radius):
     mask = Image.new("L", size, 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, size[0] - 1, size[1] - 1), radius=radius, fill=255)
     return mask
-
-
-def paste_rounded(image, picture, box, radius=3):
-    """Pastes ``picture`` (texture pixels) into GUI ``box`` with rounded corners."""
-    x0, y0, x1, y1 = box
-    size = (s(x1) - s(x0), s(y1) - s(y0))
-    picture = picture.resize(size, Image.LANCZOS) if picture.size != size else picture
-    layer = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    layer.paste(picture, (s(x0), s(y0)), rounded_mask(size, s(radius)))
-    image.alpha_composite(layer)
 
 
 def glow(image, center, radius, color, alpha=90):
@@ -360,17 +347,6 @@ def pic_door():
     return render(sc)
 
 
-def pic_crown():
-    sc = Scene()
-    gold = "#F6C453"
-    sc.box(0, 0, 0, 8, 8, 2, gold)
-    for x, y in ((0, 0), (7, 0), (0, 7), (7, 7), (3, 0), (0, 3), (7, 4), (4, 7)):
-        sc.box(x, y, 2, 1, 1, 2, "#ffe58a")
-    for x, y, c in ((3, 0, "#ff4466"), (0, 4, "#20D6C7"), (7, 3, "#64E99B")):
-        sc.box(x, y, 1, 1, 1, 1, c, glow=True)
-    return render(sc)
-
-
 def pic_book(cover="#2a8f6a"):
     sc = Scene()
     sc.box(0, 0, 0, 8, 10, 1, cover)
@@ -508,24 +484,6 @@ def stat_pills(image, pills, width=58):
         put(image, picture, (x0 + 7, y0 + 6.5), 9, 9)
         if label:
             text(image, (x0 + 13, y0 + 6.7), label, 4.6, "#9AA8C4", anchor="lm")
-
-
-def compact_header(image, title, emblem=None, pill=None, accent="#20D6C7", note=None):
-    """A low title bar over the title line only (y 3..16), for windows that need row 0.
-    ``pill``: width of a counter box on the right (Java writes on LINES[12], right-aligned at W - 11)."""
-    plate(image, (4, 2, W - 4, 16), fill="#123548", edge=accent, radius=3)
-    x = 9
-    if emblem is not None:
-        put(image, emblem, (14, 9), 12, 10)
-        x = 23
-    text(image, (x, 9.3), title, 7, "#F1F5FF", anchor="lm")
-    if note:
-        nx = x + text_width(title, 7) + 5
-        limit = W - 8 - (pill + 3 if pill else 0)
-        if nx + text_width(note, 4.8) <= limit:
-            text(image, (nx, 9.6), note, 4.8, "#9AA8C4", anchor="lm")
-    if pill:
-        pill_box(image, (W - 8 - pill, 4, W - 8, 14.5))
 
 
 def pill_box(image, box, edge="#F6C453"):
@@ -688,61 +646,11 @@ def window_home():
 
 
 # ---------------------------------------------------------------------------------------------
-# Dungeon map: one painted page per region, five nodes on a path (MenuArt.MAP_NODES mirrors these).
+# Regions and the five rooms of each (the dungeon map itself is in legendy_gui_maps.py).
 
 REGIONS = ["Zielona Dolina", "Złote Wydmy", "Kraina Lodu", "Koralowa Rafa", "Grzybowy Las",
            "Kuźnia Magmy", "Bambusowy Gaj", "Kryształowe Groty", "Wyspy Burz", "Astralne Ruiny"]
 ROOMS = ["Brama", "Krypta", "Labirynt", "Skarbiec", "Cytadela"]
-MAP_TEMPLATES = [[28, 12, 31, 15, 34], [10, 29, 13, 32, 16], [28, 11, 31, 14, 34]]
-
-
-def map_nodes(region):
-    return MAP_TEMPLATES[region % len(MAP_TEMPLATES)]
-
-
-# sky top, sky bottom, ground, ground 2, road, road edge, accent (label edge), horizon y (GUI, None = no sky)
-THEMES = [
-    ("#6fb7ea", "#cdeeff", "#5cb043", "#3f8f2f", "#e0c98f", "#9c7a44", "#64E99B", 40),
-    ("#f2a65a", "#ffe2a6", "#e8c47c", "#cfa55c", "#fff0c8", "#a77d42", "#F6C453", 40),
-    ("#8fb8e6", "#e8f4ff", "#eef6fd", "#cfe1f0", "#9cc0dc", "#5d86ad", "#5AA9FF", 40),
-    ("#0f4f78", "#2a9cc0", "#e6cf96", "#cdb27a", "#f6ead0", "#a8905a", "#20D6C7", None),
-    ("#2b1d3d", "#6b4a7a", "#5f6e4f", "#566446", "#d3b7d8", "#7a5a80", "#ff8ad8", 40),
-    ("#1a0808", "#6e2414", "#3b3535", "#272222", "#7a4f35", "#3a2214", "#FF6464", 40),
-    ("#b6e3a4", "#f3fde6", "#71c152", "#57a23e", "#e2cc93", "#9c7a44", "#64E99B", 40),
-    ("#0e0a22", "#2a1f4a", "#3a3352", "#2b2640", "#8f7fd0", "#4a3f80", "#c08bff", None),
-    ("#1e2840", "#4a5878", "#2a5a7a", "#21496a", "#a07a4a", "#5a4026", "#5AA9FF", 38),
-    ("#06061a", "#1d1a48", "#2f2a5a", "#241f48", "#c9bcff", "#6a5ab8", "#c08bff", None),
-]
-
-SCENE = (7, 17, 169, 107)   # GUI box of rows 0..4
-
-
-def _p(x, y):
-    """GUI point -> texture point of the scene image."""
-    return (s(x - SCENE[0]), s(y - SCENE[1]))
-
-
-def _r(x0, y0, x1, y1):
-    return (s(x0 - SCENE[0]), s(y0 - SCENE[1]), s(x1 - SCENE[0]) - 1, s(y1 - SCENE[1]) - 1)
-
-
-def _spline(points, steps=24):
-    out = []
-    pts = [points[0]] + points + [points[-1]]
-    for i in range(1, len(pts) - 2):
-        p0, p1, p2, p3 = pts[i - 1], pts[i], pts[i + 1], pts[i + 2]
-        for k in range(steps):
-            u = k / steps
-            out.append(tuple(0.5 * ((2 * p1[j]) + (-p0[j] + p2[j]) * u + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * u * u
-                                    + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * u ** 3) for j in range(2)))
-    out.append(points[-1])
-    return out
-
-
-def _near_path(x, y, path, distance):
-    return any((x - px) ** 2 + (y - py) ** 2 < distance * distance for px, py in path[::2])
-
-
 def _ground_texture(size, a, b, seed, block=3):
     rnd = random.Random(seed)
     image = Image.new("RGBA", size, rgb(a))
@@ -759,441 +667,56 @@ def _ground_texture(size, a, b, seed, block=3):
 
 # Props: drawn on the scene image with GUI coordinates (bottom centre at x, y).
 
-def _tree(d, x, y, h, leaf="#2f8f3a", trunk="#6b4423"):
-    d.rectangle(_r(x - 1, y - h * .45, x + 1, y), fill=rgb(trunk))
-    r = h * .38
-    for dx, dy, k in ((0, -h * .62, 1), (-r * .6, -h * .5, .8), (r * .6, -h * .5, .8)):
-        d.ellipse(_r(x + dx - r * k, y + dy - r * k, x + dx + r * k, y + dy + r * k), fill=mix(leaf, "#000000", .1))
-    d.ellipse(_r(x - r * .7, y - h * .78, x + r * .3, y - h * .5), fill=mix(leaf, "#FFFFFF", .18))
-
-
-def _pine(d, x, y, h, leaf="#2a6b3a", snow=None):
-    d.rectangle(_r(x - .8, y - 2, x + .8, y), fill=rgb("#5a3a22"))
-    for i in range(3):
-        top = y - h + i * h * .25
-        w = h * (.22 + i * .1)
-        d.polygon([_p(x, top), _p(x - w, top + h * .38), _p(x + w, top + h * .38)], fill=rgb(leaf))
-        if snow:
-            d.polygon([_p(x, top), _p(x - w * .5, top + h * .16), _p(x + w * .5, top + h * .16)], fill=rgb(snow))
-
-
-def _bush(d, x, y, r, color):
-    d.ellipse(_r(x - r, y - r * 1.4, x + r, y), fill=rgb(color))
-    d.ellipse(_r(x - r * .6, y - r * 1.4, x + r * .2, y - r * .7), fill=mix(color, "#FFFFFF", .2))
-
-
-def _rock(d, x, y, r, color="#8d93a0"):
-    d.polygon([_p(x - r, y), _p(x - r * .6, y - r), _p(x + r * .4, y - r * 1.1), _p(x + r, y)], fill=rgb(color))
-    d.polygon([_p(x - r * .6, y - r), _p(x + r * .4, y - r * 1.1), _p(x, y - r * .5)], fill=mix(color, "#FFFFFF", .25))
-
-
-def _cactus(d, x, y, h):
-    c = rgb("#3f9a4a")
-    d.rectangle(_r(x - 1.2, y - h, x + 1.2, y), fill=c)
-    d.rectangle(_r(x - 4, y - h * .7, x - 2.6, y - h * .35), fill=c)
-    d.rectangle(_r(x - 4, y - h * .4, x, y - h * .32), fill=c)
-    d.rectangle(_r(x + 2.6, y - h * .85, x + 4, y - h * .5), fill=c)
-    d.rectangle(_r(x, y - h * .55, x + 4, y - h * .47), fill=c)
-
-
-def _pyramid(d, x, y, w, color="#d9b066"):
-    d.polygon([_p(x - w, y), _p(x, y - w * .9), _p(x + w, y)], fill=rgb(color))
-    d.polygon([_p(x, y - w * .9), _p(x + w, y), _p(x + w * .2, y)], fill=mix(color, "#000000", .25))
-    for i in range(1, 4):
-        yy = y - w * .9 * i / 4
-        d.line([_p(x - w * (1 - i / 4), yy), _p(x + w * (1 - i / 4), yy)], fill=mix(color, "#000000", .15), width=1)
-
-
-def _palm(d, x, y, h):
-    for i in range(int(h)):
-        d.rectangle(_r(x - 1 + i * .15, y - i - 1, x + 1 + i * .15, y - i), fill=rgb("#8a6236" if i % 2 else "#a07646"))
-    tx = x + h * .15
-    for a in (-2.6, -1.9, -1.2, -0.5, 0.2):
-        d.line([_p(tx, y - h), _p(tx + math.cos(a) * 7, y - h + math.sin(a) * 4 + 3)], fill=rgb("#3fae4a"), width=s(1.4))
-
-
-def _ice_spike(d, x, y, h):
-    d.polygon([_p(x - 2.5, y), _p(x, y - h), _p(x + 2.5, y)], fill=rgb("#a8d8ff"))
-    d.polygon([_p(x, y - h), _p(x + 2.5, y), _p(x + .6, y)], fill=rgb("#6fb0e8"))
-
-
-def _coral(d, x, y, h, color):
-    d.line([_p(x, y), _p(x, y - h)], fill=rgb(color), width=s(1.6))
-    for k, side in ((.5, -1), (.7, 1), (.35, 1)):
-        d.line([_p(x, y - h * k), _p(x + side * h * .3, y - h * (k + .25))], fill=rgb(color), width=s(1.3))
-    d.ellipse(_r(x - 1.2, y - h - 1.2, x + 1.2, y - h + 1.2), fill=mix(color, "#FFFFFF", .3))
-
-
-def _seaweed(d, x, y, h):
-    pts = [_p(x + math.sin(i * .9) * 1.2, y - i) for i in range(int(h))]
-    d.line(pts, fill=rgb("#2f9a5a"), width=s(1.2))
-
-
-def _mushroom(d, x, y, h, cap="#d03a3a"):
-    d.rectangle(_r(x - 1.3, y - h * .6, x + 1.3, y), fill=rgb("#efe3c8"))
-    w = h * .45
-    d.pieslice(_r(x - w, y - h, x + w, y - h * .2), 180, 360, fill=rgb(cap))
-    for dx in (-w * .5, 0, w * .45):
-        d.ellipse(_r(x + dx - .8, y - h * .85, x + dx + .8, y - h * .7), fill=rgb("#fff4e0"))
-
-
-def _basalt(d, x, y, h):
-    for i, (dx, k) in enumerate(((-2.5, .7), (0, 1), (2.5, .8))):
-        d.rectangle(_r(x + dx - 1.2, y - h * k, x + dx + 1.2, y), fill=rgb("#4a4a52" if i % 2 else "#3a3a42"))
-        d.rectangle(_r(x + dx - 1.2, y - h * k, x + dx + 1.2, y - h * k + 1), fill=rgb("#6a6a72"))
-
-
-def _lava(d, x, y, w):
-    d.ellipse(_r(x - w, y - w * .35, x + w, y + w * .35), fill=rgb("#ff6a1a"))
-    d.ellipse(_r(x - w * .6, y - w * .2, x + w * .5, y + w * .15), fill=rgb("#ffc23a"))
-
-
-def _bamboo(d, x, y, h):
-    for i in range(int(h // 3)):
-        d.rectangle(_r(x - .9, y - (i + 1) * 3 + .4, x + .9, y - i * 3), fill=rgb("#8fcf4a" if i % 2 else "#7abf3a"))
-    d.line([_p(x, y - h + 2), _p(x + 3, y - h)], fill=rgb("#4f9f2a"), width=s(1))
-    d.line([_p(x, y - h * .6), _p(x - 3, y - h * .6 - 2)], fill=rgb("#4f9f2a"), width=s(1))
-
-
-def _pagoda(d, x, y, w):
-    for i in range(3):
-        ww = w * (1 - i * .25)
-        yy = y - i * 6
-        d.rectangle(_r(x - ww * .6, yy - 5, x + ww * .6, yy), fill=rgb("#c0392b"))
-        d.polygon([_p(x - ww, yy - 4), _p(x, yy - 8), _p(x + ww, yy - 4)], fill=rgb("#2f2f3a"))
-    d.line([_p(x, y - 20), _p(x, y - 24)], fill=rgb("#F6C453"), width=s(1))
-
-
-def _cherry(d, x, y, h):
-    d.rectangle(_r(x - 1, y - h * .5, x + 1, y), fill=rgb("#5a3a2a"))
-    for dx, dy, r in ((0, -h * .7, h * .32), (-h * .25, -h * .55, h * .24), (h * .25, -h * .55, h * .24)):
-        d.ellipse(_r(x + dx - r, y + dy - r, x + dx + r, y + dy + r), fill=rgb("#f6a5c8"))
-    d.ellipse(_r(x - h * .2, y - h * .9, x, y - h * .7), fill=rgb("#ffd1e4"))
-
-
-def _crystal(d, x, y, h, color):
-    for dx, k, lean in ((-2.2, .6, -1), (0, 1, 0), (2.2, .75, 1)):
-        top = (x + dx + lean * h * .15, y - h * k)
-        d.polygon([_p(x + dx - 1.4, y), _p(*top), _p(x + dx + 1.4, y)], fill=rgb(color))
-        d.polygon([_p(*top), _p(x + dx + 1.4, y), _p(x + dx + .2, y)], fill=mix(color, "#000000", .3))
-
-
-def _stalactite(d, x, y, h, color="#4a4266"):
-    d.polygon([_p(x - 2, y), _p(x, y + h), _p(x + 2, y)], fill=rgb(color))
-
-
-def _island(d, x, y, w):
-    d.polygon([_p(x - w, y), _p(x + w, y), _p(x + w * .3, y + w * .7), _p(x - w * .4, y + w * .6)], fill=rgb("#5a4632"))
-    d.ellipse(_r(x - w, y - w * .25, x + w, y + w * .2), fill=rgb("#4fa83a"))
-
-
-def _bolt(d, x, y, h):
-    pts = [_p(x, y - h), _p(x - 2, y - h * .55), _p(x + 1, y - h * .5), _p(x - 1.5, y)]
-    d.line(pts, fill=rgb("#fff6a0"), width=s(1.2))
-
-
-def _pillar(d, x, y, h, broken=True):
-    d.rectangle(_r(x - 2.2, y - h, x + 2.2, y), fill=rgb("#8a86b8"))
-    d.rectangle(_r(x - 3, y - 1.5, x + 3, y), fill=rgb("#6f6aa0"))
-    if broken:
-        d.polygon([_p(x - 2.2, y - h), _p(x + 2.2, y - h - 2), _p(x + 2.2, y - h)], fill=rgb("#8a86b8"))
-    else:
-        d.rectangle(_r(x - 3, y - h - 1.5, x + 3, y - h), fill=rgb("#6f6aa0"))
-
-
-def _star(d, x, y, r, color="#ffffff"):
-    d.line([_p(x - r, y), _p(x + r, y)], fill=rgb(color, 220), width=1)
-    d.line([_p(x, y - r), _p(x, y + r)], fill=rgb(color, 220), width=1)
-
-
-def _mountains(d, horizon, color, seed, height=10):
-    rnd = random.Random(seed)
-    x = SCENE[0] - 5
-    pts = [_p(x, horizon)]
-    while x < SCENE[2] + 5:
-        x += rnd.uniform(10, 22)
-        pts.append(_p(x - rnd.uniform(4, 9), horizon - rnd.uniform(height * .5, height)))
-        pts.append(_p(x, horizon))
-    pts.append(_p(SCENE[2] + 5, horizon + 2))
-    pts.append(_p(SCENE[0] - 5, horizon + 2))
-    d.polygon(pts, fill=rgb(color))
-
-
-def _region_props(region, d, image, path, nodes, rnd, horizon):
-    """Background silhouettes (before the road) and a function for foreground props."""
-    x0, y0, x1, y1 = SCENE
-    ground_top = horizon if horizon else y0
-
-    def spots(n, margin=9, top=None):
-        out = []
-        tries = 0
-        while len(out) < n and tries < n * 60:
-            tries += 1
-            x = rnd.uniform(x0 + 3, x1 - 3)
-            y = rnd.uniform((top or ground_top) + 6, y1 - 2)
-            if _near_path(x, y, path, margin) or any(math.hypot(x - nx, y - ny) < 15 for nx, ny in nodes):
-                continue
-            if any(math.hypot(x - a, y - b) < 7 for a, b in out) or (y < SCENE[1] + 6):
-                continue
-            out.append((x, y))
-        return sorted(out, key=lambda p: p[1])
-
-    if region == 0:    # green valley: river, trees, bushes
-        _mountains(d, horizon, "#7fae7a", 1, 9)
-        d.line([_p(x0, y0 + 30), _p(x0 + 40, y0 + 26), _p(x0 + 60, y1)], fill=rgb("#4aa6d8"), width=s(4))
-        for x, y in spots(18):
-            (_tree if rnd.random() < .6 else _bush)(d, x, y, rnd.uniform(9, 14) if rnd.random() < .6 else 0, "#2f8f3a") \
-                if False else (_tree(d, x, y, rnd.uniform(9, 13)) if rnd.random() < .6 else _bush(d, x, y, 2.5, "#3a9a3a"))
-        for x, y in spots(14, 5):
-            d.point(_p(x, y), fill=rgb(rnd.choice(["#ff6b8a", "#ffe066", "#ffffff"])))
-    elif region == 1:  # golden dunes
-        for i, color in enumerate(("#f0c070", "#e8b862")):
-            _mountains(d, horizon + i * 3, color, 10 + i, 7)
-        _pyramid(d, x0 + 30, horizon + 2, 12)
-        _pyramid(d, x1 - 38, horizon + 1, 9, "#e2bd74")
-        for x, y in spots(12):
-            (_cactus(d, x, y, rnd.uniform(6, 9)) if rnd.random() < .6 else _palm(d, x, y, rnd.uniform(8, 11)))
-    elif region == 2:  # ice land
-        _mountains(d, horizon, "#b9cfe6", 20, 14)
-        _mountains(d, horizon + 2, "#d9e8f6", 21, 8)
-        for x, y in spots(16):
-            (_pine(d, x, y, rnd.uniform(9, 13), "#2f5f4a", "#ffffff") if rnd.random() < .65 else _ice_spike(d, x, y, rnd.uniform(6, 10)))
-    elif region == 3:  # coral reef, under water
-        for i in range(10):
-            yy = y0 + 3 + i * 7
-            d.line([_p(x0, yy), _p(x1, yy + 2)], fill=rgb("#ffffff", 14), width=s(1))
-        d.polygon([_p(x0, y1 - 22), _p(x0 + 50, y1 - 28), _p(x0 + 110, y1 - 24), _p(x1, y1 - 30), _p(x1, y1), _p(x0, y1)],
-                  fill=rgb("#d9bf86"))
-        for x, y in spots(16, top=y0 + 26):
-            (_coral(d, x, y, rnd.uniform(5, 9), rnd.choice(["#ff6f91", "#ff9a3a", "#c06bff"])) if rnd.random() < .6
-             else _seaweed(d, x, y, rnd.uniform(6, 10)))
-        for _ in range(16):
-            x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
-            d.ellipse(_r(x - .8, y - .8, x + .8, y + .8), outline=rgb("#cfefff", 140), width=1)
-        for _ in range(4):
-            x, y = rnd.uniform(x0 + 10, x1 - 10), rnd.uniform(y0 + 4, y0 + 20)
-            d.ellipse(_r(x - 2.5, y - 1.2, x + 2.5, y + 1.2), fill=rgb("#ffb43c"))
-            d.polygon([_p(x + 2.5, y), _p(x + 4.5, y - 1.5), _p(x + 4.5, y + 1.5)], fill=rgb("#ff8a1a"))
-    elif region == 4:  # mushroom forest
-        _mountains(d, horizon, "#4a3560", 40, 10)
-        for x, y in spots(14):
-            _mushroom(d, x, y, rnd.uniform(8, 14), rnd.choice(["#d03a3a", "#b0703a", "#c84ab0"]))
-        for _ in range(24):
-            x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
-            d.point(_p(x, y), fill=rgb("#ffd6f8", 200))
-    elif region == 5:  # magma forge
-        d.polygon([_p(x1 - 50, horizon), _p(x1 - 30, y0 + 2), _p(x1 - 22, y0 + 2), _p(x1 - 2, horizon)], fill=rgb("#2a1c1c"))
-        d.polygon([_p(x1 - 30, y0 + 2), _p(x1 - 26, y0 + 8), _p(x1 - 22, y0 + 2)], fill=rgb("#ff7a1a"))
-        _mountains(d, horizon, "#3a2020", 50, 8)
-        for x, y in spots(8, 11):
-            _lava(d, x, y, rnd.uniform(4, 7))
-        for x, y in spots(10):
-            _basalt(d, x, y, rnd.uniform(6, 10))
-        for _ in range(30):
-            x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
-            d.point(_p(x, y), fill=rgb("#ffb43c", 220))
-    elif region == 6:  # bamboo grove
-        _mountains(d, horizon, "#9fcf8a", 60, 12)
-        _pagoda(d, x1 - 24, horizon + 4, 10)
-        for x, y in spots(18):
-            (_bamboo(d, x, y, rnd.uniform(10, 16)) if rnd.random() < .7 else _cherry(d, x, y, rnd.uniform(9, 12)))
-    elif region == 7:  # crystal caves
-        for i in range(16):
-            x = x0 + 4 + i * 10.5
-            _stalactite(d, x, y0, rnd.uniform(4, 9))
-        for x, y in spots(14):
-            _crystal(d, x, y, rnd.uniform(6, 11), rnd.choice(["#b06bff", "#3fe0e0", "#ff7ad8"]))
-        for _ in range(20):
-            x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
-            d.point(_p(x, y), fill=rgb("#d8c8ff", 200))
-    elif region == 8:  # storm isles
-        for i in range(5):
-            cx = x0 + 15 + i * 34
-            d.ellipse(_r(cx - 14, y0 - 2, cx + 14, y0 + 7), fill=rgb("#3a4560"))
-        _bolt(d, x0 + 40, y0 + 18, 16)
-        _bolt(d, x1 - 30, y0 + 16, 14)
-        for _ in range(40):
-            x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
-            d.line([_p(x, y), _p(x - 1, y + 3)], fill=rgb("#9fb8e0", 90), width=1)
-        for x, y in spots(10, 12):
-            _island(d, x, y, rnd.uniform(6, 9))
-            if rnd.random() < .6:
-                _tree(d, x, y - 1, rnd.uniform(6, 8), "#3f8f4a")
-        for nx, ny in nodes:   # every dungeon stands on its own island
-            d.ellipse(_r(nx - 13, ny - 5, nx + 13, ny + 9), fill=rgb("#4fa83a"))
-            d.ellipse(_r(nx - 13, ny - 6, nx + 13, ny + 6), fill=rgb("#63bf48"))
-    elif region == 9:  # astral ruins
-        for _ in range(50):
-            x, y = rnd.uniform(x0, x1), rnd.uniform(y0, y1)
-            d.point(_p(x, y), fill=rgb("#ffffff", rnd.randint(90, 255)))
-        for _ in range(6):
-            _star(d, rnd.uniform(x0, x1), rnd.uniform(y0, y1 - 20), 1.5)
-        d.ellipse(_r(x1 - 30, y0 + 3, x1 - 16, y0 + 17), fill=rgb("#e8e4ff"))
-        d.ellipse(_r(x1 - 27, y0 + 2, x1 - 15, y0 + 14), fill=rgb(THEMES[9][0]))
-        for x, y in spots(10):
-            _pillar(d, x, y, rnd.uniform(7, 13), rnd.random() < .6)
-
-
-def map_scene(region):
-    top, bottom, g1, g2, road, edge, accent, horizon = THEMES[region]
-    x0, y0, x1, y1 = SCENE
-    size = (s(x1 - x0), s(y1 - y0))
-    image = gradient(size, top, bottom)
-    if horizon and region == 8:
-        sea = gradient((size[0], size[1] - s(horizon - y0)), g1, mix(g2, "#000000", .2))
-        sd = ImageDraw.Draw(sea)
-        wr = random.Random(88)
-        for _ in range(60):
-            wx, wy = wr.uniform(0, sea.width), wr.uniform(0, sea.height)
-            sd.arc((wx, wy, wx + s(6), wy + s(2)), 200, 340, fill=rgb("#9fd0f0", 110), width=2)
-        image.alpha_composite(sea, (0, s(horizon - y0)))
-    elif horizon:
-        ground = _ground_texture((size[0], size[1] - s(horizon - y0)), g1, g2, region)
-        image.alpha_composite(ground, (0, s(horizon - y0)))
-    elif region in (7, 9):
-        ground = _ground_texture((size[0], s(22)), g1, g2, region)
-        mask = Image.new("L", ground.size, 0)
-        ImageDraw.Draw(mask).polygon([(0, s(8)), (s(40), 0), (s(100), s(6)), (size[0], 0), (size[0], s(22)), (0, s(22))], fill=255)
-        layer = Image.new("RGBA", size, (0, 0, 0, 0))
-        layer.paste(ground, (0, size[1] - s(22)), mask)
-        image.alpha_composite(layer)
-    d = ImageDraw.Draw(image)
-    nodes = [slot_center(sl) for sl in map_nodes(region)]
-    first, last = nodes[0], nodes[-1]
-    path = _spline([(x0 - 4, first[1] + 4)] + nodes + [(x1 + 4, last[1] - 4)])
-    rnd = random.Random(1000 + region)
-    _region_props(region, d, image, path, nodes, rnd, horizon or y0)
-    # The road: dark edge, the road, then a dashed centre line.
-    pts = [_p(x, y) for x, y in path]
-    d.line(pts, fill=rgb(edge), width=s(7), joint="curve")
-    d.line(pts, fill=rgb(road), width=s(5), joint="curve")
-    for i in range(0, len(path) - 1, 6):
-        a, b = path[i], path[min(i + 2, len(path) - 1)]
-        d.line([_p(*a), _p(*b)], fill=mix(road, "#000000", .25), width=s(1))
-    return image, nodes, accent
-
-
-def node_pedestal(image, center, boss, accent):
-    cx, cy = center
-    d = ImageDraw.Draw(image)
-    if boss:
-        glow(image, center, 15, "#FF6464", 110)
-        for i in range(10):
-            a = i * math.pi / 5
-            d.polygon([(s(cx + 10 * math.cos(a - .22)), s(cy + 10 * math.sin(a - .22))),
-                       (s(cx + 13.5 * math.cos(a)), s(cy + 13.5 * math.sin(a))),
-                       (s(cx + 10 * math.cos(a + .22)), s(cy + 10 * math.sin(a + .22)))], fill=rgb("#F6C453"))
-        d.ellipse((s(cx - 11), s(cy - 11), s(cx + 11), s(cy + 11)), fill=rgb("#4a1018"), outline=rgb("#F6C453"), width=s(1))
-        d.ellipse((s(cx - 9), s(cy - 9), s(cx + 9), s(cy + 9)), outline=rgb("#FF6464"), width=s(1))
-    else:
-        d.ellipse((s(cx - 10), s(cy - 9) + s(1.5), s(cx + 10), s(cy + 10) + s(1.5)), fill=rgb("#0A1020", 150))
-        d.ellipse((s(cx - 10), s(cy - 10), s(cx + 10), s(cy + 10)), fill=rgb("#1b2a40"), outline=rgb(accent), width=s(1))
-        d.ellipse((s(cx - 8.5), s(cy - 8.5), s(cx + 8.5), s(cy + 8.5)), outline=rgb("#F6C453", 160), width=1)
-
-
-def node_label(image, center, number, room, below, boss):
-    cx, cy = center
-    label = f"{number} {room}"
-    w = text_width(label, 4.6) + 6
-    y = cy + 10.5 if below else cy - 17.5
-    box = (cx - w / 2, y, cx + w / 2, y + 7)
-    d = ImageDraw.Draw(image)
-    d.rounded_rectangle((s(box[0]), s(box[1]), s(box[2]), s(box[3])), radius=s(2),
-                        fill=rgb("#4a1018" if boss else "#0A1020", 220), outline=rgb("#F6C453" if boss else "#20D6C7", 200), width=1)
-    text(image, (cx, y + 3.7), label, 4.6, "#F6C453" if boss else "#F1F5FF")
-
-
-def window_map(region):
-    image = base_window()
-    compact_header(image, REGIONS[region], pic_scroll(), pill=40, note=f"kraina {region + 1}/10")
-    scene, nodes, accent = map_scene(region)
-    x0, y0, x1, y1 = SCENE
-    full = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    full.paste(scene, (s(x0), s(y0)))
-    vign = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    mask = Image.new("L", image.size, 0)
-    ImageDraw.Draw(mask).rounded_rectangle((s(x0), s(y0), s(x1) - 1, s(y1) - 1), radius=s(3), fill=255)
-    vign.paste(full, (0, 0), mask)
-    image.alpha_composite(vign)
-    d = ImageDraw.Draw(image)
-    for i in range(6):
-        d.rounded_rectangle((s(x0) + i, s(y0) + i, s(x1) - 1 - i, s(y1) - 1 - i), radius=s(3),
-                            outline=(10, 16, 32, 120 - i * 20), width=1)
-    d.rounded_rectangle((s(x0) - 2, s(y0) - 2, s(x1) + 1, s(y1) + 1), radius=s(4), outline=rgb("#F6C453"), width=s(1))
-    slots = map_nodes(region)
-    for i, (slot, center) in enumerate(zip(slots, nodes)):
-        node_pedestal(image, center, i == 4, accent)
-    for i, (slot, center) in enumerate(zip(slots, nodes)):
-        below = slot // 9 >= 3
-        node_label(image, center, region * 5 + i + 1, ROOMS[i], below, i == 4)
-    wide_button(image, 48, 50, "Wejdź", pic_swords(), fill="#1d5a3a", edge="#F6C453", color="#F6C453", size=7)
-    for slot, label in ((47, "‹"), (51, "›")):
-        pass
-    return image
-
-
-def region_banner(image, region, accent):
-    label = f"{region + 1}/10  {REGIONS[region]}"
-    w = text_width(label, 5.6) + 12
-    box = (10, 19.5, 10 + w, 29.5)
-    plate(image, box, fill="#0A1020", edge="#F6C453", radius=3, light=False)
-    text(image, (box[0] + 6, 24.7), label, 5.6, "#F6C453", anchor="lm")
-
-
-def _map_painter(region):
-    def paint():
-        return window_map(region)
-    paint.__name__ = f"window_map_{region + 1:02d}"
-    return paint
-
-
 # ---------------------------------------------------------------------------------------------
 # Item icons (mchosting:legendy/ui/menu/<name>), 32x32.
 
-def _badge(fill, edge, glow_color=None):
-    image = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    if glow_color:
-        layer = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-        ImageDraw.Draw(layer).ellipse((0, 0, 31, 31), fill=rgb(glow_color, 170))
-        image.alpha_composite(layer.filter(ImageFilter.GaussianBlur(2.5)))
-    d.ellipse((3, 4, 28, 29), fill=rgb("#0A1020", 200))
-    d.ellipse((3, 3, 28, 28), fill=rgb(fill), outline=rgb(edge), width=2)
-    d.arc((6, 6, 25, 25), 200, 320, fill=rgb("#FFFFFF", 90), width=2)
-    return image, d
-
-
 def icon_node(state):
+    """A round sign as large as a slot: a dungeon that is done, next, closed for the partner or locked."""
+    import legendy_gui_look as look
+    rim, top, low = {"done": ("#A5F7C4", "#35B877", "#156A45"), "next": ("#FFF0AE", "#FFC23C", "#C4720F"),
+                     "blocked": ("#FFD9A0", "#F08A2C", "#9A4510"), "locked": ("#8C9BC4", "#45517A", "#232C4C")}[state]
+    k = 8
+    image = Image.new("RGBA", (64 * k, 64 * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(image)
+
+    def disc(r, fill):
+        d.ellipse(((32 - r) * k, (32 - r) * k, (32 + r) * k - 1, (32 + r) * k - 1), fill=fill)
+
+    def shape(points, fill):
+        d.polygon([(x * k, y * k) for x, y in points], fill=fill)
+    disc(31, rgb("#070D20"))
+    disc(29.5, rgb(rim))
+    disc(26, rgb(look.mix(low, "#070D20", .45)))
+    face = Image.new("L", image.size, 0)
+    ImageDraw.Draw(face).ellipse(((32 - 24.5) * k, (32 - 24.5) * k, (32 + 24.5) * k - 1, (32 + 24.5) * k - 1), fill=255)
+    image.paste(gradient(image.size, top, low), (0, 0), face)
+    light = Image.new("RGBA", image.size, (0, 0, 0, 0))                     # the upper half shines like enamel
+    ImageDraw.Draw(light).ellipse((13 * k, 9.5 * k, 51 * k, 33 * k), fill=(255, 255, 255, 58))
+    image.alpha_composite(light)
+    dark = rgb(look.mix(low, "#070D20", .55))
     if state == "done":
-        image, d = _badge("#1d6b45", "#64E99B")
-        d.line((9, 16, 14, 21, 23, 10), fill=rgb("#F1F5FF"), width=4, joint="curve")
+        for dy, color, width in ((2.5, dark, 9), (0, rgb("#FFFFFF"), 8.4)):
+            points = [(x * k, (y + dy) * k) for x, y in ((18.5, 32.5), (28.2, 42), (45.5, 22))]
+            d.line(points, fill=color, width=round(width * k), joint="curve")
+            for x, y in points:
+                d.ellipse((x - width * k / 2, y - width * k / 2, x + width * k / 2, y + width * k / 2), fill=color)
     elif state == "next":
-        image, d = _badge("#8a5a12", "#F6C453", "#F6C453")
-        pts = []
-        for i in range(10):
-            r = 9 if i % 2 == 0 else 4
-            a = -math.pi / 2 + i * math.pi / 5
-            pts.append((15.5 + r * math.cos(a), 16 + r * math.sin(a)))
-        d.polygon(pts, fill=rgb("#FFF2B8"))
-    elif state == "selected":
-        image, d = _badge("#0f5a5a", "#20D6C7", "#20D6C7")
-        for flip in (1, -1):
-            def p(x, y):
-                return (15.5 + flip * (x - 15.5), y)
-            d.line([p(9, 23), p(22, 9)], fill=rgb("#F1F5FF"), width=3)
-            d.line([p(8, 18), p(14, 24)], fill=rgb("#F6C453"), width=2)
+        for dy, grow, color in ((2.4, 1.6, dark), (0, 0, rgb("#FFFFFF"))):
+            shape([(32 + ((19 if i % 2 == 0 else 8.2) + grow) * math.cos(-math.pi / 2 + i * math.pi / 5),
+                    33 + dy + ((19 if i % 2 == 0 else 8.2) + grow) * math.sin(-math.pi / 2 + i * math.pi / 5)) for i in range(10)], color)
     elif state == "blocked":
-        image, d = _badge("#6a3a12", "#FFB454")
-        d.rectangle((14, 8, 17, 19), fill=rgb("#FFB454"))
-        d.rectangle((14, 21, 17, 24), fill=rgb("#FFB454"))
-    else:  # locked
-        image, d = _badge("#2a3040", "#505A70")
-        d.rounded_rectangle((10, 14, 21, 24), radius=2, fill=rgb("#9AA8C4"))
-        d.arc((11, 7, 20, 20), 180, 360, fill=rgb("#9AA8C4"), width=2)
-        d.line((11, 13, 11, 15), fill=rgb("#9AA8C4"), width=2)
-        d.line((20, 13, 20, 15), fill=rgb("#9AA8C4"), width=2)
-        d.rectangle((15, 17, 16, 21), fill=rgb("#2a3040"))
-    return image
+        for dy, color in ((2.2, dark), (0, rgb("#FFFFFF"))):
+            shape(((26.5, 14 + dy), (37.5, 14 + dy), (35, 37 + dy), (29, 37 + dy)), color)
+            d.ellipse((27 * k, (40.5 + dy) * k, 37 * k, (50.5 + dy) * k), fill=color)
+    else:
+        for dy, color in ((2.2, dark), (0, rgb("#DDE6FF"))):
+            d.arc((22.5 * k, (12.5 + dy) * k, 41.5 * k, (33 + dy) * k), 180, 360, fill=color, width=round(5 * k))
+            for x in (22.5, 36.5):
+                d.rectangle((x * k, (22.5 + dy) * k, (x + 5) * k, (30 + dy) * k), fill=color)
+            d.rounded_rectangle((17.5 * k, (28 + dy) * k, 46.5 * k, (48.5 + dy) * k), radius=4 * k, fill=color)
+        d.ellipse((28.4 * k, 32.4 * k, 35.6 * k, 39.6 * k), fill=dark)
+        d.rectangle((30 * k, 37 * k, 34 * k, 44.5 * k), fill=dark)
+    return image.convert("RGBa").resize((64, 64), Image.LANCZOS).convert("RGBA")
 
 
 def icon_egg_locked():
@@ -1246,15 +769,83 @@ def icon_tale():
     return big.convert("RGBa").resize((64, 64), Image.LANCZOS).convert("RGBA")
 
 
+def icon_sight(player, companion):
+    """Whom the player sees (Java: Sight): somebody with a creature at their side, both grey and crossed out when hidden."""
+    k = 8
+    big = Image.new("RGBA", (64 * k, 64 * k), (0, 0, 0, 0))
+
+    def shape(paint, fill, light, edge):
+        """A figure with a dark edge and light from above; ``paint(draw, colour, grow)`` draws it."""
+        layer = Image.new("RGBA", big.size, (0, 0, 0, 0))
+        paint(ImageDraw.Draw(layer), rgb(edge), 2.4)
+        paint(ImageDraw.Draw(layer), rgb(fill), 0)
+        shine = Image.new("RGBA", big.size, (0, 0, 0, 0))
+        paint(ImageDraw.Draw(shine), rgb(light), -2)
+        cut = Image.new("L", big.size, 0)
+        ImageDraw.Draw(cut).polygon([(0, 0), (big.width, 0), (0, big.height)], fill=255)
+        layer.paste(shine, (0, 0), Image.composite(shine.getchannel("A"), Image.new("L", big.size, 0), cut))
+        big.alpha_composite(layer)
+
+    def oval(d, colour, grow, x, y, w, h):
+        d.ellipse([v * k for v in (x - w - grow, y - h - grow, x + w + grow, y + h + grow)], fill=colour)
+
+    middle = 24 if companion or not player else 32
+
+    def body(d, colour, grow):
+        d.rounded_rectangle([v * k for v in (middle - 19 - grow, 33 - grow, middle + 19 + grow, 59 + grow)], radius=(8 + grow) * k, fill=colour)
+
+    def head(d, colour, grow):
+        d.rounded_rectangle([v * k for v in (middle - 13 - grow, 5 - grow, middle + 13 + grow, 31 + grow)], radius=(3 + max(0, grow)) * k, fill=colour)
+
+    def face(hair, eyes):
+        """A square head like every player of the game has: hair over it and two eyes."""
+        d = ImageDraw.Draw(big)
+        for box in ((-13, 5, 13, 12), (-13, 5, -9, 17), (9, 5, 13, 17)):
+            d.rounded_rectangle([(middle + box[0]) * k, box[1] * k, (middle + box[2]) * k, box[3] * k], radius=2 * k, fill=rgb(hair))
+        for x in (-8, 3):
+            d.rectangle([(middle + x) * k, 18 * k, (middle + x + 5) * k, 23 * k], fill=rgb("#F4F8FF" if player else "#A9B2C6"))
+            d.rectangle([(middle + x + (2.4 if x < 0 else 0)) * k, 18 * k, (middle + x + (5 if x < 0 else 2.6)) * k, 23 * k], fill=rgb(eyes))
+
+    def creature(d, colour, grow):
+        for side in (-1, 1):
+            d.polygon([(v * k, w * k) for v, w in ((47 + side * (12 + grow), 31 - 2 * grow), (47 + side * (1 - min(0, grow)), 39), (47 + side * (12.5 + grow), 46))],
+                      fill=colour)
+        oval(d, colour, grow, 47, 47, 13, 11.5)
+
+    if player:
+        shape(body, "#1FA7D6", "#74DEFF", "#0B2338")
+        shape(head, "#E9B48C", "#FFD2AE", "#0B2338")
+        face("#6B4022", "#2A4FB8")
+    else:
+        shape(body, "#525C73", "#7C87A0", "#161C2A")
+        shape(head, "#858EA3", "#A3ACC0", "#161C2A")
+        face("#474F62", "#3A4154")
+    if companion or not player:
+        shape(creature, *(("#F2A93B", "#FFD98A", "#3A1F08") if companion else ("#6F6A60", "#938E84", "#1E1A14")))
+        d = ImageDraw.Draw(big)
+        for x in (42, 52):
+            oval(d, rgb("#24150A"), 0, x, 45, 2.1, 3)
+        oval(d, rgb("#24150A"), 0, 47, 51.5, 2, 1.4)
+    if not player:
+        d = ImageDraw.Draw(big)
+        for width, colour in ((13, "#3A0C12"), (7.5, "#FF5A5F")):
+            d.line([v * k for v in (9, 55, 55, 9)], fill=rgb(colour), width=round(width * k))
+            for x, y in ((9, 55), (55, 9)):
+                oval(d, rgb(colour), 0, x, y, width / 2, width / 2)
+    return big.convert("RGBa").resize((64, 64), Image.LANCZOS).convert("RGBA")
+
+
 ICONS = {
     "node_done": lambda: icon_node("done"),
     "node_next": lambda: icon_node("next"),
-    "node_selected": lambda: icon_node("selected"),
     "node_blocked": lambda: icon_node("blocked"),
     "node_locked": lambda: icon_node("locked"),
     "egg_locked": icon_egg_locked,
     "compass": icon_compass,
     "tale": icon_tale,
+    "sight_all": lambda: icon_sight(True, True),
+    "sight_players": lambda: icon_sight(True, False),
+    "sight_nobody": lambda: icon_sight(False, False),
     "help": lambda: fit_square(pic_book("#3a5aa8")),
 }
 
@@ -1298,18 +889,6 @@ def pic_tower():
     sc.box(0, 0, 14, 1, 1, 1, stone)
     sc.box(3, 0, 14, 1, 1, 1, stone)
     sc.box(1, 1, 15, 2, 2, 2, "#F6C453", glow=True)
-    return render(sc)
-
-
-def pic_chest(open_=True):
-    sc = Scene()
-    sc.box(0, 0, 0, 8, 5, 4, "#8a5a2e", jitter=.15)
-    sc.box(0, 0, 3, 8, 5, 1, "#6b4423")
-    sc.box(3, 0, 2, 2, 1, 2, "#F6C453")
-    if open_:
-        sc.box(0, 4, 4, 8, 1, 5, "#8a5a2e")
-        for x in range(1, 7):
-            sc.box(x, 1, 4, 1, 3, 1, "#ffd35a", glow=True)
     return render(sc)
 
 
@@ -1525,124 +1104,11 @@ def window_stats():
 
 
 # ---------------------------------------------------------------------------------------------
-# Masters' Trials.
-
-TRIAL_CARDS = [(9, "Koszmar", "50 lochów"), (11, "Boss Rush", "10 bossów"), (14, "Wieża", "bez końca"),
-               (16, "Rajd świata", "Nox • cel 30")]   # MenuArt.TRIAL_SLOTS
-
-
-def _card_art(kind, size):
-    w, h = size
-    if kind == 0:   # nightmare: blood moon over a dark gate
-        image = gradient(size, "#2a0610", "#5a1020")
-        d = ImageDraw.Draw(image)
-        d.ellipse((w * .55, h * .08, w * .9, h * .08 + w * .35), fill=rgb("#ff4a4a"))
-        d.ellipse((w * .6, h * .1, w * .88, h * .1 + w * .26), fill=rgb("#ff8a7a"))
-        d.polygon([(0, h), (0, h * .62), (w * .3, h * .5), (w * .6, h * .66), (w, h * .55), (w, h)], fill=rgb("#14040a"))
-        sk = fit_picture(pic_skull(), w / SCALE * .62, h / SCALE * .5)
-        image.alpha_composite(sk, (int(w * .2), int(h * .42)))
-    elif kind == 1:  # boss rush: horned skulls in a row on fire
-        image = gradient(size, "#3a1206", "#a8320e")
-        d = ImageDraw.Draw(image)
-        for i in range(14):
-            x = (i * 37) % w
-            d.polygon([(x, h), (x + 6, h * .55 + (i % 3) * 8), (x + 12, h)], fill=rgb("#ffb43c", 180))
-        for i, (fx, fy, k) in enumerate(((.05, .28, .38), (.57, .28, .38), (.22, .12, .62))):
-            sk = fit_picture(pic_skull("#ffd35a" if i < 2 else "#FF6464"), w / SCALE * k, h / SCALE * k)
-            image.alpha_composite(sk, (int(w * fx), int(h * fy)))
-    elif kind == 2:  # tower: a lit tower into the clouds
-        image = gradient(size, "#0f1a40", "#3a5a9a")
-        d = ImageDraw.Draw(image)
-        for i in range(20):
-            d.point((random.Random(i).random() * w, random.Random(i + 50).random() * h * .5), fill=(255, 255, 255, 200))
-        d.polygon([(w * .44, 0), (w * .56, 0), (w * .6, h * .3), (w * .4, h * .3)], fill=rgb("#ffe58a", 90))
-        tw = fit_picture(pic_tower(), w / SCALE * .7, h / SCALE * .8)
-        image.alpha_composite(tw, (int(w / 2 - tw.width / 2), int(h - tw.height)))
-        d.ellipse((-w * .3, h * .2, w * .5, h * .42), fill=rgb("#c8d4f0", 150))
-        d.ellipse((w * .5, h * .3, w * 1.3, h * .5), fill=rgb("#c8d4f0", 130))
-    else:            # raid: a void portal with Nox's eyes
-        image = gradient(size, "#120826", "#3a1a6a")
-        d = ImageDraw.Draw(image)
-        cx, cy = w / 2, h * .48
-        for i in range(9, 0, -1):
-            rr = w * .06 * i
-            d.ellipse((cx - rr, cy - rr * 1.2, cx + rr, cy + rr * 1.2),
-                      fill=mix("#c08bff", "#1a0a3a", i / 9), outline=rgb("#e0b0ff", 60))
-        d.polygon([(cx - w * .16, cy + h * .3), (cx, cy - h * .12), (cx + w * .16, cy + h * .3)], fill=rgb("#08040f"))
-        d.ellipse((cx - w * .1, cy - h * .16, cx + w * .1, cy + h * .02), fill=rgb("#08040f"))
-        d.rectangle((cx - w * .07, cy - h * .09, cx - w * .02, cy - h * .06), fill=rgb("#20D6C7"))
-        d.rectangle((cx + w * .02, cy - h * .09, cx + w * .07, cy - h * .06), fill=rgb("#20D6C7"))
-        for i in range(30):
-            rr = random.Random(i)
-            d.point((rr.random() * w, rr.random() * h), fill=(255, 255, 255, 180))
-    return image
-
-
-def window_trials():
-    image = base_window()
-    header(image, "Próby Mistrzów", "Wyzwania po ukończeniu 50 lochów", emblem=pic_swords(), pill=40)
-    for kind, (first, name, sub) in enumerate(TRIAL_CARDS):
-        x0, y0, x1, y1 = box_of(first, first + 19)
-        x0, y0, x1, y1 = x0 + 1, y0 + 1, x1 - 1, y1 - 1
-        plate(image, (x0, y0, x1, y1), fill="#18304a", edge="#20D6C7", radius=4)
-        art = (x0 + 2, y0 + 2, x1 - 2, y1 - 17)
-        paste_rounded(image, _card_art(kind, (s(art[2] - art[0]), s(art[3] - art[1]))), art, 3)
-        fit(image, (x0, y1 - 16, x1, y1 - 8), name, 5.8, "#F6C453")
-        fit(image, (x0, y1 - 9, x1, y1 - 2), sub, 4.4, "#9AA8C4")
-    # The centre column: crossed swords between laurels.
-    cx = 88
-    put(image, pic_swords(), (cx, 62), 14, 14)
-    put(image, pic_crown(), (cx, 44), 11, 9)
-    for y in (78, 84):
-        diamond(image, (cx, y), 1.6)
-    wide_button(image, 36, 37, "Zasady", pic_book("#3a5aa8"), size=5.5)
-    wide_button(image, 38, 39, "Nagrody", pic_chest(), size=5.5)
-    x0, y0, x1, y1 = box_of(40, 40)
-    plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#123548", edge="#F6C453", radius=4)
-    put(image, pic_trophy(), ((x0 + x1) / 2, (y0 + y1) / 2), 12, 12)
-    wide_button(image, 41, 44, "Rozpocznij", None, fill="#1d6b45", edge="#64E99B", color="#F1F5FF", size=7)
-    return image
-
-
-def overlay_card():
-    w, h = 38, 56
-    image = Image.new("RGBA", (s(w), s(h)), (0, 0, 0, 0))
-    glow_layer = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    ImageDraw.Draw(glow_layer).rounded_rectangle((2, 2, s(w) - 3, s(h) - 3), radius=s(4), outline=rgb("#F6C453", 200), width=6)
-    image.alpha_composite(glow_layer.filter(ImageFilter.GaussianBlur(2)))
-    ImageDraw.Draw(image).rounded_rectangle((1, 1, s(w) - 2, s(h) - 2), radius=s(4), outline=rgb("#F6C453"), width=s(1))
-    ImageDraw.Draw(image).rounded_rectangle((4, 4, s(w) - 5, s(h) - 5), radius=s(3), outline=rgb("#FFF2B8", 160), width=1)
-    _force_width(image)
-    return image
-
-
-def overlay_sealed():
-    w, h = 150, 22
-    image = Image.new("RGBA", (s(w), s(h)), (0, 0, 0, 0))
-    plate(image_wrap := Image.new("RGBA", (s(w), s(h)), (0, 0, 0, 0)), (0, 0, w, h), fill="#2a1018", edge="#FF6464", radius=5)
-    image.alpha_composite(image_wrap)
-    lock = icon_node("locked")
-    image.alpha_composite(lock.resize((s(14), s(14)), Image.LANCZOS), (s(4), s(4)))
-    G.text(ImageDraw.Draw(image), (22, 7.5), "Zablokowane", 6, "#FF6464", anchor="lm")
-    G.text(ImageDraw.Draw(image), (22, 15), "Ukończ 50. loch, aby rozpocząć próby", 4.6, "#F1F5FF", anchor="lm")
-    _force_width(image)
-    return image
-
+# Overlays.
 
 def overlay_lock():
     image = Image.new("RGBA", (s(12), s(12)), (0, 0, 0, 0))
     image.alpha_composite(icon_node("locked").resize((s(12), s(12)), Image.LANCZOS))
-    _force_width(image)
-    return image
-
-
-def overlay_nightmare():
-    """Covers the map's "Wejdź" button (slots 48..50) in nightmare mode."""
-    w, h = 52, 16
-    image = Image.new("RGBA", (s(w), s(h)), (0, 0, 0, 0))
-    plate(image, (0, 0, w, h), fill="#6a1020", edge="#FF6464", radius=4)
-    image.alpha_composite(fit_picture(pic_skull(), 11, 11), (s(4), s(2.5)))
-    G.text(ImageDraw.Draw(image), (32, 8.3), "Koszmar", 6.5, "#FFD6D6")
     _force_width(image)
     return image
 
@@ -1665,9 +1131,6 @@ def _force_width(image):
 # Overlay glyphs: name -> (painter, top y in GUI px). Widths: MenuArt.OVERLAY_* mirror image width / 2.
 OVERLAYS = {
     "lock": (overlay_lock, 71),
-    "card": (overlay_card, 34),
-    "sealed": (overlay_sealed, 52),
-    "nightmare": (overlay_nightmare, 108),
     "pip": (overlay_pip, 82),
     "pip_gold": (lambda: overlay_pip("#F6C453"), 82),
 }
@@ -1975,9 +1438,7 @@ def build_digits():
 WINDOWS = {
     HOME: window_home,
 }
-for _region in range(10):
-    WINDOWS[MAP_FIRST + _region] = _map_painter(_region)
-WINDOWS.update({COMPASS: window_compass, STATS: window_stats, CHALLENGES: window_trials, EGG: window_egg,
+WINDOWS.update({COMPASS: window_compass, STATS: window_stats, EGG: window_egg,
                 HATCHERY: window_hatchery, HATCH_TRAVEL: window_hatch_travel,
                 HATCH_RESULT: window_hatch_result})
 
@@ -1988,8 +1449,10 @@ def register():
     import legendy_gui_armor
     import legendy_gui_duo
     import legendy_gui_rainbow
+    import legendy_gui_revival
     import legendy_gui_stations
-    for area in (legendy_gui_stations, legendy_gui_armor, legendy_gui_rainbow, legendy_gui_alchemist, legendy_gui_duo):
+    for area in (legendy_gui_stations, legendy_gui_armor, legendy_gui_rainbow, legendy_gui_alchemist, legendy_gui_duo,
+                 legendy_gui_revival):
         area.register(sys.modules[__name__])
 
 
@@ -2003,6 +1466,15 @@ def build(gui):
     build_digits()
     for name, painter in ICONS.items():
         G.icon(AREA, name, painter())
+    # The next dungeon calls for a click: its sign gets brighter and darker again.
+    sign = icon_node("next")
+    strip = Image.new("RGBA", (sign.width, 2 * sign.height))
+    strip.paste(sign, (0, 0))
+    strip.paste(Image.merge("RGBA", [*(band.point(lambda v: min(255, round(v * 1.22 + 26))) for band in sign.split()[:3]),
+                                     sign.getchannel("A")]), (0, sign.height))
+    path = "textures", "item", "legendy", "ui", AREA
+    G._save(strip, *path, "node_next.png")
+    G._json({"animation": {"frametime": 14, "interpolate": True}}, *path, "node_next.png.mcmeta")
     for name, (painter, top) in OVERLAYS.items():
         image = painter()
         G.glyph(AREA, OVERLAY[name], "overlay_" + name, image, image.height // SCALE, 13 - top)
@@ -2014,16 +1486,15 @@ def build(gui):
 def preview(folder):
     import legendy_gui as gui
     import legendy_gui_alchemist
+    import legendy_gui_revival
     global G
     G = gui
     register()
     os.makedirs(folder, exist_ok=True)
     shots = [(index, painter.__name__[7:], painter, PREVIEW_FILL.get(index, [])) for index, painter in sorted(WINDOWS.items())]
-    shots.append((CHALLENGES, "trials_locked", window_trials, [_trials_locked]))
-    shots.append((MAP_FIRST + 6, "map_nightmare", _map_painter(6), [_nightmare_fill]))
     shots.append((EGG, "egg_locked", window_egg, [lambda image: _egg_fill(image, "need")]))
     shots.append((EGG, "egg_ready", window_egg, [lambda image: _egg_fill(image, "ready")]))
-    shots += [(index, name, WINDOWS[index], [fill]) for index, name, fill in legendy_gui_alchemist.SHOTS]
+    shots += [(index, name, WINDOWS[index], [fill]) for index, name, fill in legendy_gui_alchemist.SHOTS + legendy_gui_revival.SHOTS]
     for index, name, painter, fills in shots:
         image = painter()
         for fill in fills:
@@ -2049,18 +1520,6 @@ def item(image, slot, picture):
     image.alpha_composite(pic, (s(x + 1), s(y + 1)))
 
 
-def _map_fill(region, done, selected=None):
-    def fill(image):
-        for i, slot in enumerate(map_nodes(region)):
-            n = region * 5 + i
-            state = "done" if n < done else "next" if n == done else "locked"
-            if n == selected:
-                state = "selected"
-            item(image, slot, icon_node(state))
-        draw_digits(image, f"{done}/50", W - 11, 12, "#64E99B", "right")
-    return fill
-
-
 def overlay(image, name, x):
     painter, top = OVERLAYS[name]
     image.alpha_composite(painter(), (s(x), s(top)))
@@ -2071,16 +1530,6 @@ def _stats_fill(image):
     for (first, label, picture), value in zip(STAT_CARDS, values):
         x1 = box_of(first, first + 3)[2]
         draw_small(image, value, x1 - 5, 3 + first // 9, "#F6C453" if "\u25c6" in value else "#F1F5FF", "right")
-
-
-def _trials_fill(image):
-    draw_digits(image, "50/50", W - 11, 11, "#64E99B", "right")
-    overlay(image, "card", 6 + 36)
-
-
-def _trials_locked(image):
-    draw_digits(image, "37/50", W - 11, 11, "#FFB454", "right")
-    overlay(image, "sealed", 13)
 
 
 def _egg_fill(image, state="short"):
@@ -2142,17 +1591,9 @@ def _hatchery_fill(image):
         draw_small(image, "116", x, 8 if i < 5 else 9, "#64E99B" if i < 4 else "#9AA8C4")
 
 
-def _nightmare_fill(image):
-    _map_fill(6, 50, 33)(image)
-    overlay(image, "nightmare", 62)
-
-
-PREVIEW_FILL = {HOME: [_home_fill], STATS: [_stats_fill], CHALLENGES: [_trials_fill], EGG: [_egg_fill],
+PREVIEW_FILL = {HOME: [_home_fill], STATS: [_stats_fill], EGG: [_egg_fill],
                 HATCHERY: [_hatchery_fill], HATCH_TRAVEL: [_travel_fill],
                 HATCH_RESULT: [_result_fill]}
-for _region, _done, _sel in ((0, 3, 1), (1, 7, None), (2, 7, None), (3, 50, 17), (4, 0, None), (5, 27, None),
-                             (6, 34, None), (7, 39, None), (8, 44, 42), (9, 49, None)):
-    PREVIEW_FILL[MAP_FIRST + _region] = [_map_fill(_region, _done, _sel)]
 
 if __name__ == "__main__":
     if len(sys.argv) >= 3 and sys.argv[1] == "preview":

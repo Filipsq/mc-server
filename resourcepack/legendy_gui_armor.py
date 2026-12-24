@@ -16,7 +16,9 @@ ROWS = (1, 2, 3, 4)                         # head, chest, legs, feet
 FRAGMENTS = 4                               # Wardrobe.FRAGMENTS: marks under the sign of a set
 MARK_TOP, MARKS_WIDTH = 31, 14              # MenuArt.FRAGMENTS_WIDTH
 STAT_TOPS, STAT = (92, 99), 7               # the two lines under the dummy, the size of a sign (MenuArt.STAT_WIDTH)
-ARMOR, SHOP = (46, 48), (49, 51)            # first and last slot of the two buttons under the parts (ArmorScreen.java)
+# First and last slot of the two buttons under the parts (ArmorScreen.java). The book between them is under the pointer
+# when the window comes up: a second click on the Armourer must not take anything off.
+ARMOR, SHOP = (46, 48), (50, 52)
 HIDDEN_WIDTH = 32                           # MenuArt.ARMOR_HIDDEN_WIDTH
 
 
@@ -226,7 +228,7 @@ def overlay_hidden():
     image = Image.new("RGBA", (M.s(HIDDEN_WIDTH), M.s(8)), (0, 0, 0, 0))
     M.plate(image, (0, 0, HIDDEN_WIDTH, 7.5), fill="#241a3c", edge="#C79BFF", radius=2, light=False)
     M.put(image, pic_shut_eye(), (5.5, 3.8), 6, 6)
-    M.text(image, (20, 3.9), "ukryta", 4.8, "#E9DCFF")
+    M.text(image, (20, 3.6), "zdjęta", 4.8, "#E9DCFF")
     M._force_width(image)
     return image
 

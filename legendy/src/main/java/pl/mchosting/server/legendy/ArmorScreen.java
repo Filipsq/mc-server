@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
@@ -25,8 +26,12 @@ import pl.mchosting.server.legendy.combat.Wardrobe;
  * the armour, and all that the player bought in the shop.
  */
 final class ArmorScreen extends MenuScreen {
-    static final int HELP = 52;
-    static final int[] ARMOR = {46, 47, 48}, SHOP = {49, 50, 51};
+    static final int[] ARMOR = {46, 47, 48}, SHOP = {50, 51, 52};
+    /** Under the pointer when the window comes up: a click there must not take anything off. */
+    static final int HELP = 49;
+    /** Ticks in which a double click on the Armourer, or on the armour in the main menu, is over. */
+    private static final int CALM = 8;
+
     /** The dummy stands over these slots; its item is in the middle one. */
     static final int[] DUMMY = rect(6, 35);
 
@@ -42,8 +47,9 @@ final class ArmorScreen extends MenuScreen {
         NOTHING
     }
 
-    /** Whether the dummy shows its back. */
-    private boolean turned;
+    private final int since = Bukkit.getCurrentTick();
+    /** Whether the dummy shows its back, and whether the armour was hidden when the window was drawn. */
+    private boolean turned, hidden;
 
     ArmorScreen(Menus menus, Member member) {
         super(menus, member);
@@ -59,7 +65,7 @@ final class ArmorScreen extends MenuScreen {
         Wardrobe wardrobe = member.wardrobe;
         int gems = member.roster.gems;
         var title = new MenuArt.Title(MenuArt.ARMOR)
-                .digits(String.valueOf(gems), MenuArt.COMPACT_PILL, MenuArt.RIGHT, Align.RIGHT, "#F6C453");
+                .balance(String.valueOf(gems), MenuArt.COMPACT_PILL, 125, MenuArt.RIGHT, "#F6C453");
         for (ArmorSet set : ArmorSet.values()) {
             int filled = Math.min(Wardrobe.FRAGMENTS, wardrobe.fragments(set));
             if (filled > 0)
@@ -91,7 +97,7 @@ final class ArmorScreen extends MenuScreen {
         if (armor != Worn.ON)
             title.overlay(armor == Worn.OFF ? MenuArt.ARMOR_OFF : MenuArt.ARMOR_NONE, MenuArt.BUTTON_WIDTH, 26);
         if (bought != Worn.ON)
-            title.overlay(bought == Worn.OFF ? MenuArt.SHOP_OFF : MenuArt.SHOP_NONE, MenuArt.BUTTON_WIDTH, 80);
+            title.overlay(bought == Worn.OFF ? MenuArt.SHOP_OFF : MenuArt.SHOP_NONE, MenuArt.BUTTON_WIDTH, 98);
         if (wardrobe.hidden())
             title.overlay(
                     MenuArt.ARMOR_HIDDEN, MenuArt.ARMOR_HIDDEN_WIDTH, DUMMY_MIDDLE - MenuArt.ARMOR_HIDDEN_WIDTH / 2);
@@ -147,7 +153,13 @@ final class ArmorScreen extends MenuScreen {
     }
 
     @Override
+    boolean early() {
+        return Bukkit.getCurrentTick() - since < CALM;
+    }
+
+    @Override
     void fill() {
+        hidden = member.wardrobe.hidden();
         for (ArmorSet set : ArmorSet.values()) {
             put(set.ordinal(), sign(set), () -> wearAll(set));
             for (ArmorPart part : ArmorPart.values())
@@ -213,6 +225,11 @@ final class ArmorScreen extends MenuScreen {
                 .action("LPM", off ? "załóż rzeczy ze sklepu" : "zdejmij rzeczy ze sklepu");
         area(SHOP, item.hidden(player).build(), () -> {
             member.wardrobe.strip(!off);
+            member.tell(
+                    off
+                            ? SUCCESS + "Rzeczy ze sklepu założone" + MUTED + " • znowu je widać."
+                            : WARNING + "Rzeczy ze sklepu zdjęte" + MUTED
+                                    + " • tylko w Legendach. Założysz je tym samym przyciskiem.");
             changed(Sound.ITEM_ARMOR_EQUIP_LEATHER, off ? 1.2f : .8f);
         });
     }
@@ -230,9 +247,14 @@ final class ArmorScreen extends MenuScreen {
             item.line("Fragmenty: " + TEXT + wardrobe.fragments(set) + MUTED + " • część kosztuje "
                             + Wardrobe.FRAGMENTS)
                     .line("Skąd: " + TEXT + ArmorItems.source(set));
-        if (owned(set) > 0 && wardrobe.worn(set) < owned(set))
+        if (owned(set) > 0 && !dressed(set))
             item.action("LPM", owned(set) == 4 ? "załóż cały komplet" : "załóż wszystkie części, które masz");
         return item.hidden(player).build();
+    }
+
+    /** Whether the player has on all they own of a set, for everybody to see. */
+    private boolean dressed(ArmorSet set) {
+        return !member.wardrobe.hidden() && member.wardrobe.worn(set) == owned(set);
     }
 
     private int owned(ArmorSet set) {
@@ -256,11 +278,11 @@ final class ArmorScreen extends MenuScreen {
         item.line("Komplet " + TEXT + wardrobe.worn(set) + "/4" + MUTED + ": "
                 + (wardrobe.worn(set) == 4 ? SUCCESS : MUTED) + String.join(", ", set.full.lines()));
         item.blank();
-        if (worn) item.line(SUCCESS + "Masz to na sobie.").action("LPM", "zdejmij");
+        if (worn && wardrobe.hidden()) item.line(ArmorItems.UNSEEN).action("LPM", "załóż zbroję z powrotem");
+        else if (worn) item.line(SUCCESS + "Masz to na sobie.").action("LPM", "zdejmij");
         else if (has) item.action("LPM", "załóż");
         else forging(item, set, part);
-        if (owned(set) > 1 && wardrobe.worn(set) < owned(set))
-            item.action("Shift+klik", "załóż wszystko z tego zestawu");
+        if (owned(set) > 1 && !dressed(set)) item.action("Shift+klik", "załóż wszystko z tego zestawu");
         return item.model(ArmorItems.icon(set, part, !has)).build();
     }
 
@@ -310,7 +332,7 @@ final class ArmorScreen extends MenuScreen {
             wearAll(set);
             return;
         }
-        if (wardrobe.worn(part) == set) {
+        if (wardrobe.worn(part) == set && !wardrobe.hidden()) {
             wardrobe.takeOff(part);
             changed(Sound.ITEM_ARMOR_EQUIP_GENERIC, .8f);
         } else if (wardrobe.wear(set, part)) changed(Sound.ITEM_ARMOR_EQUIP_NETHERITE, 1.1f);
@@ -318,7 +340,7 @@ final class ArmorScreen extends MenuScreen {
     }
 
     private void wearAll(ArmorSet set) {
-        if (member.wardrobe.worn(set) == owned(set)) return;
+        if (dressed(set)) return;
         if (member.wardrobe.wearAll(set)) changed(Sound.ITEM_ARMOR_EQUIP_NETHERITE, 1);
     }
 
@@ -348,6 +370,12 @@ final class ArmorScreen extends MenuScreen {
 
     /** The armour is different: it counts, shows on the player and is saved at once. */
     private void changed(Sound sound, float pitch) {
+        if (member.wardrobe.hidden() != hidden)
+            member.tell(
+                    hidden
+                            ? SUCCESS + "Zbroja założona" + MUTED + " • znowu ją widać."
+                            : WARNING + "Zbroja zdjęta" + MUTED
+                                    + " • nikt jej nie widzi, a bonusy działają. Założysz ją tym samym przyciskiem.");
         member.armorChanged();
         member.save();
         player.playSound(player.getLocation(), sound, .8f, pitch);

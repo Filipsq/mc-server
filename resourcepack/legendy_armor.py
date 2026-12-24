@@ -12,8 +12,9 @@ armour shapes, but it can put models on a player in four places, and together th
              around (ArmorLook.java)
     legs     nothing can be hung there, so trousers and boots stay pictures of the armour layers (two depths)
 
-The breastplate sits right under the eyes of its wearer and would fill their view. They get a copy of it (_own) without
-the sides that can be seen from above: nothing is in their way, yet with F5 the suit is whole.
+What hangs on the body is right below, beside and behind the eyes of its wearer, and with a wide view (Fiq plays at 110
+degrees) a collar fills a quarter of their screen. So they get a copy of every part (_own) without the sides that ever look
+at their eyes: nothing is in their way wherever they turn, yet with F5 the suit is whole.
 
 Shapes: legendy_armor_sets.py, tools: legendy_armor_kit.py, icons and the figure of the armour window:
 legendy_armor_icons.py. Build only this part:
@@ -153,7 +154,9 @@ ROOT = "item/legendy/zbroja/"
 MOUNTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "legendy", "src", "main", "resources", "zbroja",
                       "modele.txt")
 SHORT = "_krotki"               # an arm without its gauntlet, for players who bought gloves
-EYES = np.array([0, 27.65, 0])  # of the wearer, in pixels of the skin above the ground
+# Where the eyes of the wearer can be, in pixels of the skin: standing, sneaking (seen from the body, which leans then), and
+# shaken by their steps.
+EYES = np.array([(0, 27.65, 0), (0, 26.63, 1.44), (.85, 28.5, 0), (-.85, 28.5, 0), (0, 29.35, 0), (0, 28.85, 1.2), (0, 28.85, -1.2)])
 HEAD, TRUNK, ARM = ((0, 4, 0), (8, 8, 8)), ((0, 18, 0), (8, 12, 4)), ((1, -4, 0), (4, 12, 4))
 
 
@@ -168,26 +171,54 @@ def _chosen(piece, wanted):
     return out
 
 
+def _left(boxes):
+    """The same for the other hand."""
+    out = kit.Piece()
+    out.boxes = [b.mirrored() for b in boxes]
+    return out
+
+
 def pieces(name):
     """All models of a set: the place or the name of a moving part -> its boxes and what is under them."""
     s = sculptures.SETS[name]()
-    left = kit.Piece()
-    left.boxes = [b.mirrored() for b in (s.arm if s.arm_l is None else s.arm_l).boxes]
-    bare_l = [b.mirrored() for b in _body(ARM)]
     front, back = (_chosen(s.body, lambda b: (b.at[2] > 2.9) == behind) for behind in (False, True))
     trunk = _body(TRUNK, ((0, 28, 0), HEAD[1]))
     out = {"head": (s.head, _body(HEAD)), "front": (front, trunk), "back": (back, trunk + front.boxes)}
-    for side, piece, bare, cuff in (("r", s.arm, _body(ARM), s.cuff), ("l", left, bare_l, s.cuff_l or s.cuff)):
-        out["arm_" + side] = piece, bare
-        short, hand = kit.Piece(), kit.Piece()
-        short.boxes = piece.boxes[:cuff]
-        hand.box(s.sleeve, bare[0].at * (1, 1.375, 1), (4.5, 7, 4.5)).boxes += piece.boxes[cuff:]
-        out["arm_" + side + SHORT], out["hand_" + side] = (short, bare), (hand, [])
+    for side, arm, hand, cuff in (("r", s.arm, s.hand, s.cuff), ("l", s.arm_l or s.arm, s.hand_l or s.hand, s.cuff_l or s.cuff)):
+        short, bare = kit.Piece(), _body(ARM)
+        short.boxes = arm.boxes[:cuff]
+        own = kit.Piece().box(s.sleeve, (1, -5.5, 0), (4.2, 7, 4.2)).extend(hand)
+        if side == "l":
+            arm, short, own, bare = _left(arm.boxes), _left(short.boxes), _left(own.boxes), _left(bare).boxes
+        out["arm_" + side], out["arm_" + side + SHORT], out["hand_" + side] = (arm, bare), (short, bare), (own, [])
     return {**out, **{k: (v, []) for k, v in s.floats.items()}}
 
 
-OWN = {"front", "heart", "crystals", "spores1", "spores2"}      # the wearer has a copy that does not block the view
 BEHIND = {"back", "tails", "ribbon", "ends", "cape", "blade"}   # gives way to a cape, wings or a backpack
+
+
+def moves(part):
+    """Everywhere the wearer's copy of a part goes, as (its turn, the point of the figure it turns about, where that point
+    is then, its size). ArmorMotion.java moves it, and ArmorMotionTest looks whether that ever brings a side before the eyes."""
+    def turn(x=0., y=0., z=0.):                                 # radians, the order of Outfit.Pose
+        return kit._axis("x", math.degrees(x)) @ kit._axis("y", math.degrees(y)) @ kit._axis("z", math.degrees(z))
+    if part in ("tails", "cape", "ends"):
+        y, z, reach = {"tails": (12.8, 3.4, .15), "cape": (23.4, 3.6, .36), "ends": (22, 6, 1.1)}[part]
+        return [(turn(-reach * i / 12), (0, y, z), (0, y, z), 1) for i in range(-1 if part == "ends" else 0, 13)]
+    if part == "ribbon":
+        return [(turn(x), (0, 0, 0), (0, y, 0), 1) for x in (-.03, .03) for y in (-.45, .45)]
+    if part == "heart":
+        return [(turn(), (0, 19.7, -4), (0, 19.7, -4), size) for size in (1, 1.45)]
+    if part == "crystals":
+        return [(turn(0, g * math.pi / 60), (0, 14, 0), (0, 14 + up, 0), size)
+                for g in range(40) for up in (-.8, 1.5, 3.8) for size in (1, 1.35)]
+    if part.startswith("spores"):
+        return [(turn(0, g * math.pi / 30), (0, 0, 0), (0, 2 + 15 * way, 0), size * math.sin(way * math.pi) ** .6)
+                for g in range(60) for way in (.02, .1, .3, .5, .7, .9, .98) for size in (1, 1.3)]
+    if part == "blade":
+        return [(turn(-.1, 0, -k * (.2 + .21 * out)), (0, -8.2 - 3.4 * out + up, 0), (0, 19, 7.4 - .5 * abs(k)), 1)
+                for k in (-2.5, -1.5, -.5, .5, 1.5, 2.5) for out in (.3, .65, 1) for up in (-.5, .5)]
+    return [(turn(), (0, 0, 0), (0, 0, 0), 1)]
 
 
 def fit(piece):
@@ -226,18 +257,19 @@ def _pose(place, middle, size):
     return {}
 
 
-def _in_the_way(box, side):
-    """Whether the wearer could look at a side of a box that hangs on their own body, if they moved their eyes a little."""
+def _in_the_way(box, side, places):
+    """Whether a side of a box that hangs on the body ever looks at the eyes of its wearer."""
     middle, normal, _ = box.side(side, own=True)
-    return normal @ (EYES - middle) > -2
+    return any((m @ normal @ (EYES - m @ (middle - about) * size - to).T).max() > -.05 for m, about, to, size in places)
 
 
 def model(place, piece, quads, picture, own=False, at=None):
-    """A Minecraft model of a baked piece. at: its middle and the units for one pixel, where the piece turns about a point."""
+    """A Minecraft model of a baked piece. own: the copy for the wearer's eyes; at: its middle and the units for one pixel,
+    where the piece turns about a point."""
     middle, size = at or fit(piece)
-    names, faces = {"all": picture, "particle": picture}, {}
+    names, faces, places = {"all": picture, "particle": picture}, {}, moves(place) if own else ()
     for _, uv, _, mat, _, (i, side) in quads:
-        if own and _in_the_way(piece.boxes[i], side):
+        if own and _in_the_way(piece.boxes[i], side, places):
             continue
         if mat:
             names[mat] = "mchosting:" + ROOT + mat
@@ -302,7 +334,7 @@ def hands(g):
 
     legendy/zbroja/rekaw is in the other hand: the armour's icon next to the hotbar. legendy/pasek is anything on the
     hotbar but the weapon; the second name says what it is: a companion (as in the folder items/legendy), "kompas",
-    "gwiazda", "szmaragd", or nothing at all for a slot that looks empty. There the players see their own hand, and a companion stands
+    "gwiazda", "szmaragd", "sight_…" (whom the player sees), or nothing at all for a slot that looks empty. There the players see their own hand, and a companion stands
     on it (HELD in v2/build.py); the others are held like any item of the game."""
     icon = looks(0, [(name + short, plain(ROOT + "ikona/" + name + "_chest")) for name in SETS for short in ("", SHORT)])
     g.write_json({"model": composite(select("display_context", [("gui", icon)]), sleeve())},
@@ -311,6 +343,7 @@ def hands(g):
     companions = sorted(f[:-5] for f in os.listdir(folder) if re.fullmatch(r"h\d+(_s\d)?\.json", f))
     items = [("kompas", plain("item/legendy/ui/menu/compass")), ("gwiazda", plain("minecraft:item/nether_star")),
              ("szmaragd", plain("minecraft:item/emerald"))]
+    items += [(name, plain("item/legendy/ui/menu/" + name)) for name in ("sight_all", "sight_players", "sight_nobody")]
     things = [(name, plain("item/legendy/" + name)) for name in companions] + items
     g.write_json({"model": composite(looks(1, things), looks(1, [(name, EMPTY) for name, _ in items], own()), sleeve())},
                  "items", "legendy", "pasek.json", compact=True)
@@ -341,19 +374,21 @@ def build(g):
             g.write_json({"model": item}, "items", *(ref[5:] + ".json").split("/"))
             if place != "head":
                 middle, size = fit(piece)
-                flags = ["own"] * (place in OWN) + ["behind"] * (place in BEHIND)
+                own = not place.startswith("spark")         # they turn their only side to whoever looks at them from outside
+                flags = ["own"] * own + ["behind"] * (place in BEHIND)
                 mounts.append(" ".join([name, place, *("%.3f" % (v + 0.) for v in middle), "%.5f" % (.9375 / size), *flags]))
-            if place in OWN:
-                g.write_json(model(place, piece, quads, "mchosting:" + ref, True), "models", *(ref + "_own.json").split("/"),
-                             compact=True)
-                g.write_json({"model": plain(ref + "_own")}, "items", *(ref[5:] + "_own.json").split("/"))
+                if own:
+                    g.write_json(model(place, piece, quads, "mchosting:" + ref, True), "models", *(ref + "_own.json").split("/"),
+                                 compact=True)
+                    g.write_json({"model": plain(ref + "_own")}, "items", *(ref[5:] + "_own.json").split("/"))
         for part, im in zip(("humanoid", "humanoid_leggings"), layers(name)):
             g.save(im, "textures", "entity", "equipment", part, "legendy_" + name + ".png")
         ref = [{"texture": "mchosting:legendy_" + name}]
         g.write_json({"layers": {"humanoid": ref, "humanoid_leggings": ref}}, "equipment", "legendy_" + name + ".json")
     import legendy_armorer
     import legendy_alchemist
-    used |= legendy_armorer.build(g) | legendy_alchemist.build(g)
+    import legendy_loot
+    used |= legendy_armorer.build(g) | legendy_alchemist.build(g) | legendy_loot.build(g)
     for mat in sorted(used):
         file = "textures", *(ROOT + mat + ".png").split("/")
         frames, ticks = kit.MOVING.get(mat, (None, 0))

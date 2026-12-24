@@ -173,12 +173,17 @@ final class PackModelsTest {
             for (var limb : pl.mchosting.server.legendy.rig.Limb.values())
                 if (Pack.rig(foe).has(limb)) model("legendy/foe" + foe + "_" + limb.key(), "limb");
         }
+        for (int region = 0; region < 10; region++) {
+            for (int cracks = 0; cracks <= Siege.cracks(0); cracks++)
+                model("legendy/krysztal/rdzen_" + region + "_" + cracks, "crystal to guard");
+            for (String part : new String[] {"odlamek_", "cokol_", "krag_"})
+                model("legendy/krysztal/" + part + region, "crystal to guard");
+        }
+        model("legendy/krysztal/strzalka", "way of a wave to the crystal");
         for (String layer : Portal.LAYERS) model("legendy/portal/" + layer, "portal");
         for (String bone : RigBoss.models()) model(bone, "boss with a skeleton");
         for (int zone = 0; zone < 10; zone++) {
             model("legendy/phase" + zone + "_head", "bestiary boss");
-            model("legendy/phase" + zone + "_right", "boss attack");
-            model("legendy/boss" + zone + "_right", "boss attack");
         }
         for (var weapon : CombatData.armory().all()) {
             model(weapon.model(), "weapon " + weapon.id());
@@ -257,6 +262,19 @@ final class PackModelsTest {
         try (Stream<Path> files = Files.list(ITEMS.resolve("legendy"))) {
             List<String> absent = files.map(p -> p.getFileName().toString().replace(".json", ""))
                     .filter(name -> name.matches("h\\d+(_s\\d)?") && !belt.contains('"' + name + '"'))
+                    .sorted()
+                    .toList();
+            assertEquals(List.of(), absent, "build legendy_armor.py again");
+        }
+    }
+
+    /** Out of their own eyes players see gloves they bought or were given, too. */
+    @Test
+    void everyGloveIsOnTheOwnHandOfAPlayer() throws IOException {
+        String belt = Files.readString(ITEMS.resolve("legendy/pasek.json"));
+        try (Stream<Path> files = Files.list(PACK.resolve("models/item/kosmetyki/reka"))) {
+            List<String> absent = files.map(p -> p.getFileName().toString().replace(".json", ""))
+                    .filter(name -> !belt.contains("kosmetyki/reka/" + name + '"'))
                     .sorted()
                     .toList();
             assertEquals(List.of(), absent, "build legendy_armor.py again");
@@ -427,10 +445,16 @@ final class PackModelsTest {
         }
         List<Integer> needed = new ArrayList<>();
         IntStream menus = IntStream.concat(
-                IntStream.rangeClosed(MenuArt.HOME, MenuArt.HATCHERY),
-                IntStream.rangeClosed(MenuArt.BESTIARY, MenuArt.TRADE));
+                IntStream.concat(
+                        IntStream.range(MenuArt.HOME, MenuArt.MAP_FIRST + Atlas.REGIONS.length),
+                        IntStream.rangeClosed(MenuArt.EGG, MenuArt.HATCHERY)),
+                IntStream.rangeClosed(MenuArt.RECORDS, MenuArt.TRADE));
         for (int window : IntStream.concat(menus, IntStream.of(MenuArt.ARMOR)).toArray())
             LegendStyle.panel(LegendStyle.MENU + 4 * window).chars().forEach(needed::add);
+        for (int page = 0; page < BestiaryScreen.PAGES; page++)
+            LegendStyle.panel(BestiaryScreen.window(page)).chars().forEach(needed::add);
+        for (int trial = 0; trial < TrialsScreen.TRIALS; trial++)
+            LegendStyle.panel(TrialsScreen.window(trial)).chars().forEach(needed::add);
         for (int window = 0; window <= WeaponArt.EFFECTS; window++)
             LegendStyle.panel(LegendStyle.TEAM + 4 * window).chars().forEach(needed::add);
         for (int window = 0; window <= GuildArt.MANAGE; window++)

@@ -16,7 +16,15 @@ final class AlchemistTest {
 
     private static Map<String, Object> prices(List<Integer> potions) {
         List<Integer> rest = List.of(1, 2, 3, 4, 5);
-        return Map.of("mikstury", potions, "jajka", rest, "talizmany", Map.of("mcoiny", rest, "krysztaly", rest));
+        return Map.of(
+                "mikstury",
+                potions,
+                "jajka",
+                rest,
+                "odrodzenie",
+                rest,
+                "talizmany",
+                Map.of("mcoiny", rest, "krysztaly", rest));
     }
 
     @Test
@@ -210,6 +218,36 @@ final class AlchemistTest {
     }
 
     @Test
+    void theWindowThatLeadsToTheShopSaysWhatIsMissing() {
+        // A nick is never read as tags.
+        var enough = plain(TopUp.words("<red>Kupiec", 59628, 0));
+        assertTrue(enough.contains("Masz 59628 mcoinów."), enough);
+        assertTrue(enough.contains("Wpisz tam swój nick: <red>Kupiec."), enough);
+        assertTrue(plain(TopUp.words("Kupiec", 7, 93)).contains("Masz 7 mcoinów, brakuje Ci 93 mcoiny."));
+        assertEquals("mchosting.pl/mcoiny", TopUp.ADDRESS);
+        assertFalse(enough.matches("(?s).*(zł\\b|PLN).*"), enough);
+    }
+
+    private static String plain(java.util.List<net.kyori.adventure.text.Component> lines) {
+        return lines.stream()
+                .map(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()::serialize)
+                .collect(java.util.stream.Collectors.joining("\n"));
+    }
+
+    @Test
+    void longBalancesStayBesideTheirSigns() {
+        // Fiq 2026-12-24: 1000493386 crystals ran over the crystal. This many is the most there can be.
+        String most = String.valueOf(Integer.MAX_VALUE);
+        int width = MenuArt.Letters.SMALL.width(most) - 1;
+        assertTrue(width <= MenuArt.RIGHT - AlchemistScreen.PURSE_LEFT);
+        assertTrue(width <= WareScreen.GEMS_LONG_ROOM);
+        assertTrue(MenuArt.Letters.SMALL.width("12345678") - 1
+                <= AlchemistScreen.MCOINS_RIGHT - AlchemistScreen.PURSE_LEFT);
+        assertFalse(WareScreen.longRest("99999"));
+        assertTrue(WareScreen.longRest("120456"));
+    }
+
+    @Test
     void theButtonsOfTheWindowsDoNotOverlap() {
         distinct(
                 AlchemistScreen.WHILE,
@@ -217,8 +255,9 @@ final class AlchemistTest {
                 AlchemistScreen.HISTORY,
                 AlchemistScreen.MCOINS,
                 flat(AlchemistScreen.TILES));
-        distinct(WareScreen.ABOUT, WareScreen.STEPS, WareScreen.WIDE);
+        distinct(WareScreen.ABOUT, WareScreen.STEPS, WareScreen.WIDE, AlchemistScreen.MCOINS);
         distinct(WareScreen.COINS, WareScreen.GEMS);
+        assertEquals(AlchemistScreen.TILES.length, Ware.STALL.size(), "a tile for every ware on the stall");
         distinct(
                 HomeScreen.MAP,
                 HomeScreen.WEAPONS,

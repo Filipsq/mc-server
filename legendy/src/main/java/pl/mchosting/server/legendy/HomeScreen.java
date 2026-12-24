@@ -107,16 +107,15 @@ final class HomeScreen extends MenuScreen {
         long worn = Arrays.stream(ArmorPart.values())
                 .filter(part -> member.wardrobe.worn(part) != null)
                 .count();
+        var armor = item(Material.IRON_CHESTPLATE)
+                .name(TURQUOISE + "Zbroja")
+                .line("Sześć zestawów, każdy z innymi bonusami.")
+                .line(TEXT + "Założone części: " + SUCCESS + worn + "/" + ArmorPart.values().length);
+        if (member.wardrobe.hidden()) armor.line(ArmorItems.UNSEEN);
         tile(
                 Door.REST,
                 ARMOR,
-                item(Material.IRON_CHESTPLATE)
-                        .name(TURQUOISE + "Zbroja")
-                        .line("Sześć zestawów, każdy z innymi bonusami.")
-                        .line(TEXT + "Założone części: " + SUCCESS + worn + "/" + ArmorPart.values().length)
-                        .action("LPM", "otwórz okno zbroi")
-                        .hidden(player)
-                        .build(),
+                armor.action("LPM", "otwórz okno zbroi").hidden(player).build(),
                 click -> menus.armor(member));
         tile(
                 Door.REST,
@@ -192,7 +191,7 @@ final class HomeScreen extends MenuScreen {
                         .line("Czerwone pole: tu zaraz uderzy wróg, wyjdź z niego.")
                         .line("Złota poświata bossa: Twoje ciosy ×1,5.")
                         .line("Sloty 2–4: pomocnicy (PPM w walce).")
-                        .line("Slot 7: to menu • 8: sklep • 9: kompas.")
+                        .line("Slot 6: kogo widzisz • 7: to menu • 8: sklep • 9: kompas.")
                         .model(player, "menu", "help")
                         .build(),
                 (Runnable) null);

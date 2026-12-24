@@ -31,6 +31,8 @@ final class WindowFontTest {
 
     private static final Map<Integer, Glyph> glyphs = new HashMap<>();
     private static final Map<Integer, Integer> spaces = new HashMap<>();
+    /** Top of the first character of every strip of digits, in GUI pixels. */
+    private static final Map<Integer, Integer> strips = new HashMap<>();
 
     @BeforeAll
     static void font() throws IOException {
@@ -45,7 +47,12 @@ final class WindowFontTest {
                 continue;
             }
             var rows = provider.getAsJsonArray("chars");
-            if (rows.size() != 1 || rows.get(0).getAsString().length() != 1) continue; // strips of digits
+            if (rows.size() != 1 || rows.get(0).getAsString().length() != 1) {
+                strips.put(
+                        rows.get(0).getAsString().codePointAt(0),
+                        13 - provider.get("ascent").getAsInt());
+                continue;
+            }
             String name = provider.get("file").getAsString();
             BufferedImage image = ImageIO.read(PACK.resolve("textures")
                     .resolve(name.substring(name.indexOf(':') + 1))
@@ -100,7 +107,13 @@ final class WindowFontTest {
 
     @Test
     void theSixteenTilesCoverTheWholeWindow() {
-        for (int window : new int[] {LegendStyle.MENU, LegendStyle.TEAM + 4, LegendStyle.GUILD}) {
+        for (int window : new int[] {
+            LegendStyle.MENU,
+            LegendStyle.TEAM + 4,
+            LegendStyle.GUILD,
+            MenuArt.window(MenuArt.REVIVAL),
+            MenuArt.window(MenuArt.MAP_FIRST + 9)
+        }) {
             List<int[]> tiles = draw(LegendStyle.panel(window));
             assertEquals(177, tiles.removeLast()[0], "the pen ends one pixel right of the window");
             assertEquals(16, tiles.size());
@@ -116,9 +129,19 @@ final class WindowFontTest {
     }
 
     @Test
+    void theLinesOfDigitsAreWhereThePackHasThem() {
+        for (int line = 0; line < MenuArt.LINE_Y.length; line++) assertEquals(MenuArt.LINE_Y[line], top(line, false));
+        for (int line = 0; line < MenuArt.SMALL_Y.length; line++) assertEquals(MenuArt.SMALL_Y[line], top(line, true));
+    }
+
+    private static Integer top(int line, boolean small) {
+        return strips.get((int) MenuArt.chars("0", line, small).charAt(0));
+    }
+
+    @Test
     void wideGlyphsAreWrittenInPartsSideBySide() {
         int[][] wide = {
-            {MenuArt.SEALED, MenuArt.SEALED_WIDTH},
+            {TrialsScreen.LOCKED, TrialsScreen.LOCKED_WIDTH},
             {MenuArt.EGG_READY, MenuArt.EGG_STATUS_WIDTH},
             {MenuArt.HATCH_1, MenuArt.BUTTON_WIDTH},
             {MenuArt.HATCH_4, MenuArt.BUTTON_WIDTH},
@@ -151,11 +174,15 @@ final class WindowFontTest {
             {MenuArt.BUY_COIN + 1, MenuArt.BUY_COIN_WIDTH},
             {MenuArt.BUY_GEM, MenuArt.BUY_GEM_WIDTH},
             {MenuArt.BUY_GEM + 1, MenuArt.BUY_GEM_WIDTH},
+            {MenuArt.BUY_GEM_LONG, MenuArt.BUY_GEM_WIDTH},
             {MenuArt.BUY_WIDE, MenuArt.BUY_WIDE_WIDTH},
             {MenuArt.BUY_WIDE + 1, MenuArt.BUY_WIDE_WIDTH},
             {MenuArt.CARD_MAX, MenuArt.BUY_WIDE_WIDTH},
             {MenuArt.CARD_SOLD, MenuArt.BUY_WIDE_WIDTH},
-            {MenuArt.CARD_BADGE, MenuArt.CARD_BADGE_WIDTH}
+            {MenuArt.CARD_BADGE, MenuArt.CARD_BADGE_WIDTH},
+            {MenuArt.RISE_ON, MenuArt.RISE_WIDTH},
+            {MenuArt.RISE_ASK, MenuArt.RISE_WIDTH},
+            {MenuArt.RISE_SOLD, MenuArt.RISE_WIDTH}
         };
         for (int[] w : wide) {
             List<int[]> parts = draw(LegendStyle.wide((char) w[0], w[1]));

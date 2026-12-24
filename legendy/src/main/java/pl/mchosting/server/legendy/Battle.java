@@ -96,6 +96,9 @@ final class Battle {
         return (int) ((boss() ? 240L : mini() ? 85 + wave * 10 : 28 + wave * 7) * factor * difficulty / 1000);
     }
 
+    /** The mini bosses of halls 3, 6 and 9; every region has its own three. */
+    static final String[] MINIS = {"Strażnik bramy", "Egzekutor", "Czempion"};
+
     /** Replaces the "room out of ten" part of names in dungeons that are not ten rooms in a row. */
     String progress;
 
@@ -104,13 +107,7 @@ final class Battle {
     }
 
     String name() {
-        if (mini())
-            return switch (wave) {
-                        case 3 -> "Strażnik bramy";
-                        case 6 -> "Egzekutor";
-                        default -> "Czempion";
-                    }
-                    + " • " + tag();
+        if (mini()) return MINIS[wave / 3 - 1] + " • " + tag();
         return boss()
                 ? BOSSES[zone] + " • " + tag()
                 : new String[] {
@@ -152,6 +149,17 @@ final class Battle {
 
     int shield, fire, burn, regen, marks, reflection;
     boolean phoenix, revived;
+    /** The feather of the phoenix has just been used up: the party has to see that. */
+    boolean rose;
+
+    /** Health the feather of the phoenix gives back. */
+    static final int FEATHER = 35;
+
+    /** The fallen party was brought back (see {@link Revival}): whole again, and the enemies hold their breath. */
+    void rise() {
+        health = vigor;
+        freeze = Math.max(freeze, Revival.CALM);
+    }
 
     void hurt(int amount) {
         if (lesson) amount = Math.max(1, amount / 3);
@@ -171,9 +179,10 @@ final class Battle {
             return;
         }
         if (health <= 0 && phoenix) {
-            health = 35;
+            health = FEATHER;
             phoenix = false;
             revived = true;
+            rose = true;
         }
     }
 

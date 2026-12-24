@@ -1,0 +1,1 @@
+{"textures":{"t":"mchosting:item/legendy/scena/zaslona0"},"elements":[{"from":[-8.0,-8.0,8],"to":[24.0,24.0,8],"light_emission":15,"rotation":{"origin":[8,8,8],"x":50,"y":0,"z":0},"faces":{"north":{"texture":"#t","uv":[0,0,16,16],"tintindex":0}}}]}

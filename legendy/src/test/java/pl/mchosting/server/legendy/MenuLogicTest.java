@@ -10,19 +10,21 @@ import pl.mchosting.server.legendy.DungeonMap.Node;
 
 final class MenuLogicTest {
     @Test
-    void everyDungeonHasItsOwnNodeOnItsRegionPage() {
-        Set<String> seen = new HashSet<>();
-        for (int dungeon = 0; dungeon < DungeonMap.DUNGEONS; dungeon++) {
-            int region = dungeon / DungeonMap.PER_REGION;
-            int slot = DungeonMap.slotOf(dungeon);
-            assertTrue(slot >= 9 && slot < 45, "nodes stay in rows 1..4");
-            assertEquals(dungeon, DungeonMap.dungeonAt(region, slot));
-            assertTrue(seen.add(region + ":" + slot));
+    void everyDungeonHasItsOwnPlaceOnTheMapOfItsRegion() {
+        for (int region = 0; region < DungeonMap.REGIONS; region++) {
+            Set<Integer> taken = new HashSet<>(Set.of(MapScreen.COUNTER));
+            for (int i = 0; i < DungeonMap.PER_REGION; i++) {
+                int dungeon = region * DungeonMap.PER_REGION + i;
+                int[] area = DungeonMap.area(dungeon);
+                assertEquals(DungeonMap.slotOf(dungeon), area[0]);
+                assertTrue(area[0] >= 9 && area[0] < 36, "the ring is drawn for rows 1 to 3");
+                for (int slot : area) {
+                    assertTrue(slot < 45, "the last row is for buttons");
+                    assertEquals(0, Math.abs(slot % 9 - area[0] % 9) / 2, "nothing goes over the edge of the window");
+                    assertTrue(taken.add(slot), "dungeon " + dungeon + " shares slot " + slot);
+                }
+            }
         }
-        assertEquals(-1, DungeonMap.dungeonAt(0, 49));
-        assertEquals(-1, DungeonMap.dungeonAt(10, 28));
-        for (int[] template : DungeonMap.TEMPLATES)
-            for (int slot : template) for (int enter : MapScreen.ENTER) assertNotEquals(enter, slot);
     }
 
     @Test
@@ -134,7 +136,7 @@ final class MenuLogicTest {
     @Test
     void stationTitlesFitTheirBar() {
         for (int page = 0; page < 11; page++) {
-            for (int station : new int[] {StationScreen.BESTIARY, StationScreen.RECORDS, StationScreen.GALLERY}) {
+            for (int station : new int[] {StationScreen.RECORDS, StationScreen.GALLERY}) {
                 if (page == 10 && station != StationScreen.GALLERY) continue;
                 String label = StationScreen.label(station, page);
                 assertTrue(Tooltip.width(label) <= StationScreen.LABEL_WIDTH, label);

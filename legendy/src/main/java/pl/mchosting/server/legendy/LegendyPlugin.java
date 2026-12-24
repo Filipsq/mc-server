@@ -280,6 +280,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                             Outfits outfits = getServer().getServicesManager().load(Outfits.class);
                             for (Expedition room : new HashSet<>(rooms.values()))
                                 alone(() -> {
+                                    Sight.keep(room);
                                     room.fray.tick();
                                     room.animate();
                                     if (room.bossModel != null) room.bossModel.tick();
@@ -453,10 +454,13 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         members.put(id, m);
         guilds.remember(m);
         m.page = m.roster.unlocked / 5;
-        if (!learner) m.tell("<aqua>Slot 7 • menu Legend   Slot 8 • sklep   Slot 9 • kompas Koloseum");
+        if (!learner)
+            m.tell("<aqua>Slot 6 • kogo widzisz   Slot 7 • menu Legend   Slot 8 • sklep   Slot 9 • kompas Koloseum");
         if (m.armorNews)
             m.tell("<gold>Nowość • zbroje zamiast Siły i Skupienia! <gray>Za wygrane wcześniej lochy masz już pierwsze"
                     + " części. Zmienisz je u Zbrojmistrza, po prawej stronie drogi od wejścia.");
+        if (m.wardrobe.hidden())
+            m.tell("<yellow>Zbroję masz zdjętą <gray>• nikt jej nie widzi. Założysz ją z powrotem u Zbrojmistrza.");
         if (m.wardrobe.bare()) m.tell("<gray>Rzeczy ze sklepu masz tu zdjęte. Założysz je z powrotem u Zbrojmistrza.");
         for (int hero : m.roster.benched)
             m.tell("<gold>Nowość • w walce są teraz 3 miejsca dla pomocników, a każdy z nich jest silniejszy. <gray>"
@@ -513,6 +517,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         if (outfits != null) m.look.clear(outfits);
         m.player.resetPlayerTime();
         m.stand();
+        Sight.leave(m, room);
         room.party.remove(m);
         room.clear();
         if (!room.party.isEmpty()) {
@@ -687,12 +692,23 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             if (slot == Menus.COMPASS_SLOT) menus.compass(m);
             else if (slot == Menus.MENU_SLOT) open(id);
             else if (slot == Menus.SHOP_SLOT) menus.shop(m);
+            else if (slot == Sight.SLOT) look(m, room);
             else if (slot == 0 && m.player.isSneaking() && Plaza.near(m, room) >= 0 && Plaza.near(m, room) != 4) {
                 openStation(m, Plaza.near(m, room));
             } else room.preview(m);
-        } else if (members.get(id).player.getInventory().getHeldItemSlot() == Menus.MENU_SLOT)
-            room.retreat(members.get(id));
-        else room.cast(members.get(id));
+        } else {
+            Member m = members.get(id);
+            switch (m.player.getInventory().getHeldItemSlot()) {
+                case Menus.MENU_SLOT -> room.retreat(m);
+                case Sight.SLOT -> look(m, room);
+                default -> room.cast(m);
+            }
+        }
+    }
+
+    /** A click with the eye of the hotbar, if it is there. */
+    private static void look(Member m, Expedition room) {
+        if (Sight.item(m, room.battle == null) != null) Sight.press(m, room);
     }
 
     @EventHandler
