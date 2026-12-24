@@ -419,3 +419,33 @@ w tle znak krainy (wielki dąb, piramida, wulkan, brama torii...), a w skarpie j
 - `Pack.round(...)` to walka falami w okrągłej sali (kryształ), `Pack` decyduje, kto idzie na kryształ, a kto na gracza.
 - Modele robi `resourcepack/legendy_heart.py`: `legendy/krysztal/rdzen_<kraina>_<pęknięcie>`, `odlamek_`, `cokol_`, `krag_`
   i wspólna `strzalka`. Kraina od 0 do 9, pęknięcie od 0 do 3. Zmiana wymaga wgrania paczki.
+
+## Walka z bossem w jego legowisku: Skeld (24.12, „każdy boss ma mieć swoją mechanikę i styl walki”)
+
+Pierwszy boss na próbę: Skeld, Smok Szronu (kraina 2, lochy 11–15). Pozostali dalej walczą po staremu w okrągłej sali.
+
+- `Duel` to umowa między salą a bossem, który walczy po swojemu: jakie części ciała można trafić (`Limb`), ile życia zabiera
+  trafienie w każdą z nich, co mówi pasek u góry i kiedy walka się kończy. `Expedition`, `Fray` i kompani znają tylko ją.
+  Następny boss z własną walką to kolejna klasa z `implements Duel`.
+- `WyrmFight` to cała walka co tick, bez Bukkit: ciosy, popisy, kto obrywa, kiedy smoka można zranić. **Liczby do strojenia
+  trudności są tutaj** (obrażenia `*_HURTS`, czasy, progi życia). `WyrmFightTest` gra w to na sucho: kto robi to, o co prosi popis,
+  ma wyjść cały, kto stoi w miejscu, ma oberwać.
+- `WyrmMotion` rusza smokiem, `WyrmBody` pokazuje go jako 35 modeli, `WyrmProps` rysuje resztę (czerwone pola, głazy, serca,
+  ogniska, lawinę, zionięcie), a `WyrmStage` spina to z grą: zadaje obrażenia, gra dźwięki, liczy trafienia.
+- Zwykłe ciosy: łapa w ziemię, zamach łapą wzdłuż krawędzi, kłapnięcie, odłamki z góry. Łapa albo głowa, która chybi, zostaje
+  w lodzie, świeci na złoto i przyjmuje trafienia razy 1,5. Głowy uniesionej nad areną nie da się trafić.
+- Popisy (życie smoka stoi, dopóki trwają):
+
+| Popis | Przy życiu | Co zrobić | Kara |
+| --- | --- | --- | --- |
+| Lodowy Oddech | 80% | schować się za głazem, który spadł | 34 |
+| Przemiana i Lodowy Pancerz | 50% | rozbić trzy serca w 16 sekund | wybuch na całą arenę (40) i smok odzyskuje 6% życia |
+| Zamieć | 32% | stać przy ognisku i uciec, gdy smok nad nim przelatuje | 5 co pół sekundy, przelot 26 |
+| Lawina | 14% | stanąć w przerwie w ścianie śniegu | 26 za każdą falę |
+
+- Po udanym popisie smok leży ogłuszony i wtedy zadaje się najwięcej. Popisów nie da się przeturlać (`Blow.dodge`).
+- `Wilds.Shape.LAIR` i `Lair` to nowy kształt sali: szeroka półka nad przepaścią, `FrostLair` układa jej bloki.
+  `Vault.lair(level)` mówi, które lochy mają legowisko. Nowe legowisko = przesunąć `Vault.ORIGIN`.
+- Długą szyję ustawia `Stance.reach`: mówi, gdzie ma być głowa, a `Rig` sam wygina ogniwa szyi.
+- Modele, skóry i tabelę kości robi `resourcepack/legendy_lair.py` (`python3 legendy_lair.py` tylko je). Zmiana wymaga wgrania paczki.
+- Boss Rush, Wieża, Rajd i `/legendyadmin boss` pokazują na razie dawnego, małego Skelda w okrągłej sali.

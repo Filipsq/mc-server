@@ -117,16 +117,31 @@ final class Delve {
         return at(Vault.roomX(floor, lane), 65, Vault.middle(floor));
     }
 
+    /** The shape of the room the party is in. */
+    Shape shape() {
+        return Vault.shape(level, floor);
+    }
+
     Location spawn() {
         if (floor < 0) return start(center());
-        Location at = center().add(0, 0, Vault.shape(floor) == Shape.HALL ? 13 : 6);
+        double south = switch (shape()) {
+            case HALL -> 13;
+            case LAIR -> Lair.ENTRY;
+            default -> 6;
+        };
+        Location at = center().add(0, 0, south);
         at.setYaw(180);
         return at;
     }
 
     /** How far from the middle of the room companions may wander: into the caves too once it is won. */
     double reach() {
-        return open ? 38 : Vault.shape(floor) == Shape.HALL ? 20 : 12;
+        if (open) return 38;
+        return switch (shape()) {
+            case HALL -> 20;
+            case LAIR -> 24;
+            default -> 12;
+        };
     }
 
     /** Whether a player is still in the part of the dungeon the party may be in right now. */
@@ -135,7 +150,7 @@ final class Delve {
         double x = p.getX() - center.getX(), z = p.getZ() - center.getZ();
         // The party leaves a room only through its portals.
         if (open) return Math.abs(x) <= WildCanvas.HALF_X && Math.abs(z) <= WildCanvas.HALF_Z;
-        return Vault.shape(floor).edge(x, z) <= (Vault.shape(floor) == Shape.HALL ? 4 : 1);
+        return shape().edge(x, z) <= (shape() == Shape.HALL ? 4 : 1);
     }
 
     void begin() {
@@ -425,7 +440,7 @@ final class Delve {
     private void caves(boolean open) {
         Location center = center();
         Material wall = open ? Material.AIR : Material.BARRIER;
-        for (Cave cave : Vault.shape(floor).dens())
+        for (Cave cave : shape().dens())
             for (int side = -2; side <= 2; side++)
                 for (int y = 65; y <= 68; y++) {
                     Block block = room.world.getBlockAt(
@@ -441,7 +456,7 @@ final class Delve {
 
     /** Puts what this room hides into the chambers of its caves. */
     private void hide() {
-        List<Cave> dens = Vault.shape(floor).dens();
+        List<Cave> dens = shape().dens();
         List<Finds.Find> finds = Finds.draw(site, dens.size(), ThreadLocalRandom.current());
         hidden = finds.size();
         for (Finds.Find find : finds) {

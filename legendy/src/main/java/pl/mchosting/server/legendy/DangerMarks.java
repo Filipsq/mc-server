@@ -50,6 +50,17 @@ final class DangerMarks {
         }
     }
 
+    /** Wipes the marks off the ground the danger has left behind. */
+    void wipe(DangerShape.Ground safe) {
+        wipe(fields, shape.fields(), safe);
+        wipe(rim, shape.rim(), safe);
+    }
+
+    private static void wipe(List<ItemDisplay> signs, List<Patch> patches, DangerShape.Ground safe) {
+        for (int i = 0; i < signs.size(); i++)
+            if (safe.hits(patches.get(i).x(), patches.get(i).z())) signs.get(i).remove();
+    }
+
     void remove() {
         fields.forEach(ItemDisplay::remove);
         rim.forEach(ItemDisplay::remove);
@@ -80,11 +91,16 @@ final class DangerMarks {
 
         /** Grows the disc over this frame; it fills the circle when the blow lands in frame {@code hit}. */
         void step(int now, int hit) {
-            float next = Math.clamp((now + 1 - start) / (float) Math.max(1, hit - start), .05f, 1);
+            grow((now + 1 - start) / (float) Math.max(1, hit - start), Puppet.FRAME);
+        }
+
+        /** Grows the disc to this share of the circle within so many ticks. */
+        void grow(float share, int ticks) {
+            float next = Math.clamp(share, .05f, 1);
             if (next == full) return;
             full = next;
             disc.setInterpolationDelay(0);
-            disc.setInterpolationDuration(Puppet.FRAME);
+            disc.setInterpolationDuration(ticks);
             disc.setTransformationMatrix(new Matrix4f().scale(size * full, 1, size * full));
         }
 

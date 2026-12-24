@@ -16,7 +16,9 @@ final class Wilds {
         /** The round arena of a mini-boss or a boss, and the entrance glade. */
         ARENA(1),
         /** A round room of the ten-room challenges; they stand close together, so their caves lead only sideways. */
-        ROUND(2);
+        ROUND(2),
+        /** The shelf over an abyss where a giant boss is fought (see {@link Lair}); nothing comes out of its walls. */
+        LAIR(0);
 
         /** How many caves a room of this shape has. */
         final int caves;
@@ -29,6 +31,7 @@ final class Wilds {
         double edge(double x, double z) {
             if (this == ARENA) return Math.hypot(x, z) - 13.6;
             if (this == ROUND) return Math.hypot(x, z) - 12.4;
+            if (this == LAIR) return Lair.edge(x, z);
             double qx = Math.abs(x) - (Vault.HALF_X + .5 - CORNER), qz = Math.abs(z) - (Vault.HALF_Z + .5 - CORNER);
             return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - CORNER;
         }
@@ -38,6 +41,7 @@ final class Wilds {
                 case HALL -> HALL_CAVES;
                 case ARENA -> ARENA_CAVES;
                 case ROUND -> ROUND_CAVES;
+                case LAIR -> List.of();
             };
         }
     }

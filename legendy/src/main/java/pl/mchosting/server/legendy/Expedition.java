@@ -613,6 +613,7 @@ final class Expedition {
 
     /** Whether a boss winds up its blow right now: then the floor and the view are its own (Fiq 2026-12-23). */
     boolean threatened() {
+        if (duel != null) return open() && duel.blow() >= 0;
         // The one of a boss that has fallen meanwhile threatens nobody.
         return open() && warning != null && battle.freeze <= 0;
     }
@@ -630,6 +631,8 @@ final class Expedition {
      * sets out a little before that, so that its own first hit lands right after the blow and next to no time is lost.
      */
     private boolean held(Member m, int hero) {
+        // Nothing hurts the boss now: the blow would be wasted.
+        if (duel != null && !Battle.guards(hero) && open() && duel.limbs().isEmpty()) return true;
         if (!threatened() || Battle.guards(hero)) return false;
         var act = CombatData.acts().of(hero, m.roster.stars[hero], 0);
         return act.charges()
@@ -647,7 +650,7 @@ final class Expedition {
 
     /** Ticks until the blow the boss winds up lands. */
     private int untilBlow() {
-        return 5 * (impactFrame - frame);
+        return duel != null ? duel.blow() : 5 * (impactFrame - frame);
     }
 
     /** Whether there is a fight in which companions can use their abilities, also while the boss changes its form. */
@@ -737,11 +740,18 @@ final class Expedition {
             gauge = null;
         }
         show.clear();
+        dismiss();
+        resetRoom();
+    }
+
+    /** Takes the boss out of the world, and the enemy the others look at. */
+    private void dismiss() {
         if (bossModel != null) bossModel.remove();
         bossModel = null;
+        if (duel != null) duel.remove();
+        duel = null;
         if (target != null) target.remove();
         target = null;
-        resetRoom();
     }
 
     /** The room is won and it was not the last one: the way on opens. */
@@ -885,6 +895,9 @@ final class Expedition {
     }
 
     BossModel bossModel;
+    /** The boss who fights in a way of his own, or null; then there is no {@link #bossModel}. */
+    Duel duel;
+
     private final AttackShow show = new AttackShow();
     private int victoryFrames;
     private float aim;
@@ -914,7 +927,7 @@ final class Expedition {
     Location spawn() {
         if (delve != null && battle != null) return delve.spawn();
         if (battle == null) return at(Colosseum.spot(Colosseum.Stand.SPAWN));
-        Location at = center().add(0, 0, hall ? 13 : 6);
+        Location at = center().add(0, 0, hall == null ? 6 : hall == Wilds.Shape.LAIR ? Lair.ENTRY : 13);
         at.setYaw(180);
         return at;
     }
@@ -958,10 +971,7 @@ final class Expedition {
         transientDisplays.keySet().forEach(Entity::remove);
         transientDisplays.clear();
         removeCompanions();
-        if (bossModel != null) bossModel.remove();
-        bossModel = null;
-        if (target != null) target.remove();
-        target = null;
+        dismiss();
     }
 
     void refresh() {
@@ -1083,8 +1093,8 @@ final class Expedition {
 
     /** Middle of the admin's test arena while it runs, otherwise null. */
     private Location arena;
-    /** Test arena only: it is a wide hall of a mapped dungeon and not a round room. */
-    private boolean hall;
+    /** Test arena only: which room of a mapped dungeon it is, or null for a round room of old. */
+    private Wilds.Shape hall;
 
     /** The test of the crystal is played as hard as on this floor, the third room of a dungeon. */
     private static final int SIEGE_FLOOR = 2;
@@ -1105,7 +1115,7 @@ final class Expedition {
      * are summoned. Nothing is won there and a knockout only refills the health.
      */
     void practice(int level) {
-        if (!practice(level, new Location(world, x + .5, 65, Route.z(level, 1) + .5), null)) return;
+        if (!practice(level, new Location(world, x + .5, 65, Route.z(level, 1) + .5), null, null, null)) return;
         for (Member m : party) {
             m.player.showTitle(Title.title(text("<gold>Arena testowa"), text("<aqua>" + Atlas.dungeon(level))));
             m.tell("<gold>Arena testowa • <gray>/legendy admin moby <rodzaj> [ile] [kraina], /legendy admin boss,"
@@ -1118,7 +1128,7 @@ final class Expedition {
      * the test already, the fight starts over.
      */
     void practiceSiege(int level) {
-        if (practising() && hall && battle.level == level) {
+        if (practising() && hall == Wilds.Shape.HALL && battle.level == level) {
             // On its way there it begins by itself.
             if (arrival == null) besiege();
             return;
@@ -1126,7 +1136,32 @@ final class Expedition {
         Location middle = new Location(world, x + .5, 65, Vault.originZ(level) - Vault.middle(SIEGE_FLOOR) + .5);
         CrystalHeart.sweep(middle);
         // Enemies that appear before the hall is loaded would never move.
-        practice(level, middle, this::besiege);
+        practice(level, middle, Wilds.Shape.HALL, "<aqua>Kryształ", this::besiege);
+    }
+
+    /** What the boss of a {@link Lair} shows first in a test, or null. */
+    private WyrmFight.Act feat;
+
+    /**
+     * Test of a boss with a fight of his own, in his lair. In the test already, the fight starts over.
+     *
+     * @param first the feat he begins with, or null
+     */
+    void practiceDuel(int level, WyrmFight.Act first) {
+        feat = first;
+        if (practising() && hall == Wilds.Shape.LAIR && battle.level == level) {
+            if (arrival == null) duel();
+            return;
+        }
+        Location middle = new Location(world, x + .5, 65, Vault.originZ(level) - Vault.middle(Chart.BOSS_FLOOR) + .5);
+        practice(level, middle, Wilds.Shape.LAIR, "<aqua>" + Battle.BOSSES[level / 5], this::duel);
+    }
+
+    private void duel() {
+        battle.health = battle.vigor;
+        summonBoss(false);
+        for (Member m : party)
+            m.tell("<gold>Test bossa • <gray>/legendyadmin smok zaczyna od nowa, /legendyadmin koniec wraca na plac");
     }
 
     /** The test of the crystal begins, or begins again. */
@@ -1159,9 +1194,11 @@ final class Expedition {
     /**
      * Moves the party to an empty test arena. False if it could not get there.
      *
-     * @param siege what happens in the hall of the crystal once everybody sees it, or null in the usual round room
+     * @param shape the room of a mapped dungeon it is, or null for one of the round rooms of old
+     * @param label what the loading screen says, for a room of a mapped dungeon
+     * @param then what happens there once everybody sees it
      */
-    private boolean practice(int level, Location middle, Runnable siege) {
+    private boolean practice(int level, Location middle, Wilds.Shape shape, String label, Runnable then) {
         plaza.hatchery.close();
         theatre.close();
         clear();
@@ -1172,7 +1209,7 @@ final class Expedition {
         battle.practice = true;
         battle.progress = "trening";
         arena = middle;
-        hall = siege != null;
+        hall = shape;
         started = frame;
         for (Member m : party) {
             m.player.closeInventory();
@@ -1180,12 +1217,12 @@ final class Expedition {
             java.util.Arrays.fill(m.ready, 0);
             m.stand();
             m.chain = new Arsenal.Chain();
-            if (siege == null && !m.player.teleport(spawn())) {
+            if (shape == null && !m.player.teleport(spawn())) {
                 finish("<red>Nie udało się wejść na arenę testową.");
                 return false;
             }
         }
-        if (siege != null && !arrive("<aqua>Kryształ", spawn(), siege)) {
+        if (shape != null && !arrive(label, spawn(), then)) {
             finish("<red>Nie udało się wejść na arenę testową.");
             return false;
         }
@@ -1202,10 +1239,7 @@ final class Expedition {
         warning = null;
         transformStart = -1;
         counterUntil = 0;
-        if (bossModel != null) bossModel.remove();
-        bossModel = null;
-        if (target != null) target.remove();
-        target = null;
+        dismiss();
         resetRoom();
         battle.wave = 1;
         battle.awakened = false;
@@ -1384,9 +1418,7 @@ final class Expedition {
         scene++;
         battle.shield = Math.max(
                 battle.shield, party.stream().mapToInt(m -> 3 * m.armor).max().orElse(0));
-        if (bossModel != null) bossModel.remove();
-        bossModel = null;
-        if (target != null) target.remove();
+        dismiss();
         show.clear();
         warning = null;
         nextWarning = frame + 8;
@@ -1409,6 +1441,13 @@ final class Expedition {
             for (Member m : party)
                 m.player.showTitle(
                         Title.title(text("<gold>" + name), text("<aqua>Sala " + battle.wave + "/10 • " + pack.hint())));
+            return;
+        }
+        if (boss && (delve != null ? delve.shape() : hall) == Wilds.Shape.LAIR) {
+            duel = new WyrmStage(this, feat);
+            feat = null;
+            target = duel.mark();
+            gauge(org.bukkit.boss.BarColor.RED);
             return;
         }
         Class<? extends Mob> type = switch (battle.zone) {
@@ -1455,16 +1494,18 @@ final class Expedition {
             breach = new Breach(world, battle.zone);
             breach.burst(target.getLocation(), boss ? 3 : 2, frame);
             aim = 0;
-            if (gauge != null) gauge.removeAll();
-            gauge = org.bukkit.Bukkit.createBossBar(
-                    battle.name(),
-                    boss ? org.bukkit.boss.BarColor.RED : org.bukkit.boss.BarColor.YELLOW,
-                    org.bukkit.boss.BarStyle.SEGMENTED_10);
-            for (Member m : party) gauge.addPlayer(m.player);
-            if (!boss) return;
-            if (battle.awakened) bossModel.awaken();
-            party.forEach(m -> m.player.showTitle(Title.title(text("<red>BOSS"), text("<gold>" + battle.name()))));
+            gauge(boss ? org.bukkit.boss.BarColor.RED : org.bukkit.boss.BarColor.YELLOW);
+            if (boss && battle.awakened) bossModel.awaken();
         }
+    }
+
+    /** Puts the bar of a boss over the fight; the lord of the region is announced as well. */
+    private void gauge(org.bukkit.boss.BarColor color) {
+        if (gauge != null) gauge.removeAll();
+        gauge = org.bukkit.Bukkit.createBossBar(battle.name(), color, org.bukkit.boss.BarStyle.SEGMENTED_10);
+        for (Member m : party) gauge.addPlayer(m.player);
+        if (battle.boss())
+            party.forEach(m -> m.player.showTitle(Title.title(text("<red>BOSS"), text("<gold>" + battle.name()))));
     }
 
     private org.bukkit.boss.BossBar gauge;
@@ -1499,6 +1540,7 @@ final class Expedition {
     }
 
     private boolean phaseStep() {
+        if (duel != null && gauge != null) duel.tell(gauge);
         if (battle == null || gate > 0 || bossModel == null) return false;
         boolean changing = battle.boss() && shifting();
         if (gauge != null) {
@@ -1517,17 +1559,7 @@ final class Expedition {
             sequence = 0;
             bossModel.prepare(0);
             if (gauge != null) gauge.setColor(org.bukkit.boss.BarColor.PURPLE);
-            for (Member m : party) {
-                m.chain.perfect = 0;
-                m.player.showTitle(Title.title(
-                        text("<light_purple><bold>FAZA II"),
-                        text("<gold>" + Hazard.FORMS[battle.zone]),
-                        Title.Times.times(
-                                java.time.Duration.ofMillis(150),
-                                java.time.Duration.ofMillis(1200),
-                                java.time.Duration.ofMillis(350))));
-            }
-            world.playSound(center(), Sound.BLOCK_BEACON_ACTIVATE, 1, .65f);
+            secondPhase();
         }
         int elapsed = frame - transformStart;
         if (elapsed < 8) {
@@ -1555,6 +1587,21 @@ final class Expedition {
         nextWarning = frame;
         transformStart = -1;
         return false;
+    }
+
+    /** Everybody hears and reads that the boss changes his form. */
+    void secondPhase() {
+        for (Member m : party) {
+            m.chain.perfect = 0;
+            m.player.showTitle(Title.title(
+                    text("<light_purple><bold>FAZA II"),
+                    text("<gold>" + Hazard.FORMS[battle.zone]),
+                    Title.Times.times(
+                            java.time.Duration.ofMillis(150),
+                            java.time.Duration.ofMillis(1200),
+                            java.time.Duration.ofMillis(350))));
+        }
+        world.playSound(center(), Sound.BLOCK_BEACON_ACTIVATE, 1, .65f);
     }
 
     private Hazard warning;
@@ -1689,6 +1736,13 @@ final class Expedition {
 
     private Entity companionTarget(Location owner, int index) {
         if (battle == null || gate > 0 || battle.enemy <= 0) return null;
+        if (duel != null)
+            return duel.limbs().stream()
+                    .filter(limb -> limb.feet().distanceSquared(owner) <= 24 * 24)
+                    .min(java.util.Comparator.comparingDouble(
+                            limb -> limb.feet().distanceSquared(owner)))
+                    .map(Duel.Limb::mark)
+                    .orElse(null);
         if (pack == null) return target != null && target.isValid() ? target : null;
         var nearby = pack.units.stream()
                 .filter(u -> u.hp > 0 && pack.shows(u) && u.model.getLocation().distanceSquared(owner) <= 18 * 18)
@@ -1774,9 +1828,10 @@ final class Expedition {
     private boolean inTheWay(Member owner, ItemDisplay model, Size size, CompanionAttack attack, boolean was) {
         Location at = model.getLocation();
         boolean threat = threatened();
+        double east = at.getX() - center().getX(), south = at.getZ() - center().getZ();
         // The marks on the floor are to be seen through whoever still stands on them.
         if (threat
-                && warning.hits(at.getX() - center().getX(), at.getZ() - center().getZ())
+                && (duel != null ? duel.threatens(east, south) : warning.hits(east, south))
                 && party.stream().anyMatch(m -> m.settings.yields(m == owner))) return true;
         // Everybody around: in the Colosseum also those of other parties run into it.
         for (Player player : world.getPlayers()) {
@@ -1879,7 +1934,7 @@ final class Expedition {
                 place = CompanionFlank.beside(eyes, foe, BREADTH, half, post.side(), threatened());
             } else if (post.style().shy()) place = CompanionFlank.clear(place, foe);
         }
-        double reach = delve != null ? delve.reach() : hall ? 20 : 12;
+        double reach = delve != null ? delve.reach() : hall == null ? 12 : hall == Wilds.Shape.LAIR ? 24 : 20;
         Vec middle = new Vec(center().getX(), place.y(), center().getZ()), radial = place.sub(middle);
         return radial.length() > reach ? middle.add(radial.unit().mul(reach)) : place;
     }
@@ -2300,6 +2355,10 @@ final class Expedition {
     }
 
     private void bossAttack() {
+        if (duel != null) {
+            duel.frame();
+            return;
+        }
         if ((!battle.mini() && bossModel == null) || battle.enemy <= 0) return;
         Location origin = center();
         boolean shadow = battle.boss() && battle.zone == 9;
@@ -2382,15 +2441,7 @@ final class Expedition {
                     Location pos = m.player.getLocation();
                     if (m.fallen != null) continue;
                     if (frame <= m.chain.evade) {
-                        if (m.chain.perfect == frame) {
-                            m.chain.charge(25);
-                            if (m.aegis) battle.shield = Math.min(35, battle.shield + 12);
-                            m.fighter.energize(40);
-                            m.player.playSound(pos, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 1.8f);
-                            m.tell("<aqua>Perfekcyjny unik!"
-                                    + (Perk.ULTIMATE.open(m.weaponLevel()) ? " +25% ultimate •" : "")
-                                    + (Perk.SKILL1.open(m.weaponLevel()) ? " +40 energii" : ""));
-                        }
+                        if (m.chain.perfect == frame) flawless(m);
                         continue;
                     }
                     if (struck.covers(pos.getX() - origin.getX(), pos.getZ() - origin.getZ())) {
@@ -2426,6 +2477,17 @@ final class Expedition {
             }
         }
         if (bossModel != null) bossModel.pose(aim, warning == null ? 0 : tempo.windup(warnedAt, frame), 0);
+    }
+
+    /** Somebody rolled under a blow at the last moment. */
+    void flawless(Member m) {
+        m.chain.charge(25);
+        if (m.aegis) battle.shield = Math.min(35, battle.shield + 12);
+        m.fighter.energize(40);
+        m.player.playSound(m.player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 1.8f);
+        m.tell("<aqua>Perfekcyjny unik!"
+                + (Perk.ULTIMATE.open(m.weaponLevel()) ? " +25% ultimate •" : "")
+                + (Perk.SKILL1.open(m.weaponLevel()) ? " +40 energii" : ""));
     }
 
     private final Retreat retreat = new Retreat();
@@ -2802,7 +2864,8 @@ final class Expedition {
             return;
         }
         if (victoryFrames > 0) {
-            bossModel.pose(aim, 0, 1 - victoryFrames / 7f);
+            if (duel != null) duel.frame();
+            else bossModel.pose(aim, 0, 1 - victoryFrames / 7f);
             if (--victoryFrames == 0) {
                 if (battle.mode.continues(floor)) floorWon();
                 else finish("<gold>Zwycięstwo!");
@@ -2867,8 +2930,10 @@ final class Expedition {
         }
         if (pack == null) {
             if (!target.isValid()) enemy();
-            target.setFireTicks(0);
-            world.spawnParticle(Particle.CRIT, target.getLocation().add(0, 1, 0), 12, 0.4, 0.4, 0.4, 0.1);
+            if (duel == null) {
+                target.setFireTicks(0);
+                world.spawnParticle(Particle.CRIT, target.getLocation().add(0, 1, 0), 12, 0.4, 0.4, 0.4, 0.1);
+            }
         }
         boolean mini = battle.mini();
         Battle.Result result = battle.tick(
@@ -2894,6 +2959,8 @@ final class Expedition {
                 return;
             }
             if (pack == null && battle.enemy <= 0) {
+                // He takes his time to fall.
+                if (duel != null && !duel.over()) return;
                 restArena();
                 party.forEach(m -> m.tell("<gold>Pokonany • arena znów jest pusta"));
                 return;
@@ -2948,10 +3015,11 @@ final class Expedition {
                             .log(java.util.logging.Level.SEVERE, "Could not save guild rewards", ex);
                     party.forEach(m -> m.tell("<red>Błąd zapisu punktów gildii. Zgłoś to administracji."));
                 }
-                bossModel.clearEchoes();
+                if (bossModel != null) bossModel.clearEchoes();
                 show.clear();
                 if (gauge != null) gauge.setProgress(0);
-                victoryFrames = 6;
+                // A giant needs longer to fall.
+                victoryFrames = duel != null ? 14 : 6;
                 world.playSound(center(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1, 1);
                 return;
             }
@@ -3017,10 +3085,9 @@ final class Expedition {
                             ? !Colosseum.contains(p.getX() - x - .5, p.getZ() - .5)
                             : delve != null
                                     ? !delve.contains(p)
-                                    : hall
-                                            ? Wilds.Shape.HALL.edge(
-                                                            p.getX() - center().getX(), p.getZ() - center().getZ())
-                                                    > 4
+                                    : hall != null
+                                            ? hall.edge(p.getX() - center().getX(), p.getZ() - center().getZ())
+                                                    > (hall == Wilds.Shape.HALL ? 4 : 1)
                                             : p.distanceSquared(center()) > 225)
                     || p.getY() < 64) m.player.teleport(spawn());
             stride(m.player, battle == null);
@@ -3096,7 +3163,7 @@ final class Expedition {
     void finish(String title) {
         theatre.close();
         arena = null;
-        hall = false;
+        hall = null;
         solo = false;
         retreat.clear();
         leaveDelve();

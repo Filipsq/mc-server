@@ -32,7 +32,7 @@ final class CrossingTest {
                     // The frame covers three blocks across; players walk in from the south.
                     for (int dx = -1; dx <= 1; dx++)
                         for (int dz = 0; dz <= 1; dz++) {
-                            WildCanvas room = Wilds.room(0, Vault.shape(floor), Vault.variant(floor, lane));
+                            WildCanvas room = Wilds.room(0, Vault.shape(0, floor), Vault.variant(floor, lane));
                             int x = (int) Crossing.offset(exit) + dx, z = dz - Crossing.DEPTH;
                             assertTrue(
                                     WildsTest.walkable(room.get(x, 1, z)) && WildsTest.walkable(room.get(x, 2, z)),

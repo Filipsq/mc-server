@@ -68,14 +68,24 @@ final class Fray {
     /** A projectile that is seen to leave the weapon has joined its real flight after this many blocks at the most. */
     private static final double JOIN = 8;
 
-    /** An enemy as the fight sees it: a unit of a wave, the boss, or the training dummy. */
+    /** An enemy as the fight sees it: a unit of a wave, the boss, a part of one ({@link Duel}), or the training dummy. */
     private final class Foe {
         final Pack.Unit unit;
         final Entity entity;
+        final Duel.Limb limb;
 
         Foe(Pack.Unit unit, Entity entity) {
+            this(unit, entity, null);
+        }
+
+        Foe(Duel.Limb limb) {
+            this(null, limb.mark(), limb);
+        }
+
+        private Foe(Pack.Unit unit, Entity entity, Duel.Limb limb) {
             this.unit = unit;
             this.entity = entity;
+            this.limb = limb;
         }
 
         boolean dummy() {
@@ -83,19 +93,22 @@ final class Fray {
         }
 
         boolean boss() {
-            return unit == null && entity != null;
+            return unit == null && entity != null && (limb == null || limb.flesh());
         }
 
         Location feet() {
             if (dummy()) return dummySpot();
+            if (limb != null) return limb.feet();
             return unit != null ? unit.model.getLocation() : entity.getLocation();
         }
 
         double radius() {
+            if (limb != null) return limb.radius();
             return unit != null ? unit.size * 0.35 : boss() ? 1.3 : 0.6;
         }
 
         double height() {
+            if (limb != null) return limb.height();
             return unit != null ? unit.size * 1.2 : boss() ? 3 : 2;
         }
 
@@ -109,19 +122,27 @@ final class Fray {
             return feet().add(0, height() * 0.55, 0);
         }
 
-        /** The same object for the same enemy every time; this record of it is made anew in every tick. */
+        /**
+         * The same object for the same enemy every time, also for all parts of one body; this record of it is made anew in
+         * every tick.
+         */
         Object id() {
-            return dummy() ? Fray.this : unit != null ? unit : entity;
+            return dummy() ? Fray.this : unit != null ? unit : bearer();
+        }
+
+        private Entity bearer() {
+            return limb != null ? limb.bearer() : entity;
         }
 
         Afflictions state() {
             if (dummy()) return dummyState;
-            return states.computeIfAbsent(unit != null ? unit.model : entity, e -> new Afflictions(boss() ? 0.7 : 0));
+            return states.computeIfAbsent(unit != null ? unit.model : bearer(), e -> new Afflictions(boss() ? 0.7 : 0));
         }
 
         boolean alive() {
             if (dummy()) return true;
             if (unit != null) return unit.hp > 0 && room.pack != null && room.pack.units.contains(unit);
+            if (limb != null && limb.share() <= 0) return false;
             return entity.isValid() && room.battle != null && room.battle.enemy > 0;
         }
 
@@ -310,6 +331,10 @@ final class Fray {
             hint(m, "<light_purple>Zachowaj ultimate na walkę");
             return;
         }
+        if (slot == Slot.ULTIMATE && m.chain.energy >= 100 && shut()) {
+            LegendsHud.whisper(m.player, "<light_purple>Zachowaj ultimate, teraz nic go nie zrani", 24);
+            return;
+        }
         if (slot != Slot.ULTIMATE && m.player.getInventory().getHeldItemSlot() != 0) return;
         boolean open = Perk.open(slot, m.weaponLevel());
         if (!open && room.battle != null) {
@@ -331,6 +356,14 @@ final class Fray {
             case NOT_CHARGED -> hint(m, "<light_purple>Ultimate " + m.chain.energy + "%");
             default -> {}
         }
+    }
+
+    /** Whether the boss has a moment in which nothing can hurt him. */
+    private boolean shut() {
+        return room.duel != null
+                && room.battle != null
+                && room.battle.enemy > 0
+                && room.duel.limbs().isEmpty();
     }
 
     /** How often at most a player hears that a move is still locked, in ticks: the button may be held. */
@@ -654,13 +687,15 @@ final class Fray {
             }
         int hits = 0;
         boolean critical = false;
+        reached = once(reached, foes);
         for (int index : reached) {
             Foe foe = foes.get(index);
             if (!foe.alive()) continue;
             critical |= strike(m, foe, move, slot, step, hits == 0, middle);
             hits++;
         }
-        if (hits == 0) sfx.miss(m, move, here);
+        // A swing that only reached the hard scales of a boss is heard on them.
+        if (hits == 0 && !glances(m, move)) sfx.miss(m, move, here);
         landed(
                 m,
                 move,
@@ -669,6 +704,26 @@ final class Fray {
                 critical,
                 hits > 0 ? foes.get(reached.getFirst()).chest() : here);
         return hits > 0 || move.shape() == Move.Shape.BLAST || move.shape() == Move.Shape.CHAIN;
+    }
+
+    /** A blow that reaches several parts of one body hurts it once, where it feels it the most. */
+    private static List<Integer> once(List<Integer> reached, List<Foe> foes) {
+        if (reached.size() < 2 || foes.getFirst().limb == null) return reached;
+        Map<Object, Integer> best = new java.util.LinkedHashMap<>();
+        for (int index : reached)
+            best.merge(
+                    foes.get(index).id(),
+                    index,
+                    (one, other) ->
+                            foes.get(other).limb.share() > foes.get(one).limb.share() ? other : one);
+        return List.copyOf(best.values());
+    }
+
+    private boolean glances(Member m, Move move) {
+        if (room.duel == null || !m.fighter.weapon().kind().melee) return false;
+        Location eye = m.player.getEyeLocation();
+        Location end = eye.clone().add(eye.getDirection().multiply(Math.max(2, move.range())));
+        return room.duel.wards(eye, end, .8);
     }
 
     /** Lightning: picks the aimed enemy, jumps on to its neighbours and draws the bolts between them. */
@@ -754,7 +809,13 @@ final class Fray {
                     : wall.getHitPosition().toLocation(room.world);
             int hits = 0;
             boolean critical = false;
-            for (int index : Targeting.sweep(vec(from), vec(to), move.radius(), bodies)) {
+            boolean stopped = room.duel != null && !missile.redirected && room.duel.wards(from, to, move.radius());
+            if (stopped) {
+                missile.pierce = -1;
+                missile.dead = true;
+            }
+            for (int index :
+                    stopped ? List.<Integer>of() : Targeting.sweep(vec(from), vec(to), move.radius(), bodies)) {
                 Foe foe = foes.get(index);
                 if (!foe.alive() || !missile.struck.add(foe.id())) continue;
                 critical |= strike(missile.owner, foe, move, missile.slot, missile.step, hits == 0, to);
@@ -851,7 +912,7 @@ final class Fray {
         Move move = missile.move;
         int hits = 0;
         boolean critical = false;
-        for (int index : Targeting.circle(vec(missile.at), move.explode(), bodies)) {
+        for (int index : once(Targeting.circle(vec(missile.at), move.explode(), bodies), foes)) {
             Foe foe = foes.get(index);
             if (!foe.alive() || !missile.struck.add(foe.id())) continue;
             critical |= strike(missile.owner, foe, move, missile.slot, missile.step, false, missile.at);
@@ -956,6 +1017,12 @@ final class Fray {
         }
         Battle battle = room.battle;
         if (battle == null || !foe.alive()) return 0;
+        if (foe.limb != null) {
+            int felt = room.duel.struck(foe.limb, amount);
+            // A thing of his was hit and not he himself: the number shows that the blow counted.
+            if (felt == 0) return amount;
+            amount = felt;
+        }
         int before = battle.enemy;
         if (weaponRules) battle.weaponHit(amount, false);
         else battle.enemy -= amount;
@@ -998,10 +1065,10 @@ final class Fray {
         Location feet = foe.feet();
         int bonus = (int) Math.round(base * reaction.power);
         List<Foe> all = foes();
-        for (int index : Targeting.circle(vec(feet), reaction.radius, bodies(all))) {
+        for (int index : once(Targeting.circle(vec(feet), reaction.radius, bodies(all)), all)) {
             Foe other = all.get(index);
             if (!other.alive()) continue;
-            boolean main = other.unit == foe.unit && other.entity == foe.entity;
+            boolean main = other.id() == foe.id();
             int dealt = deal(m, other, main ? bonus : bonus / 2, false);
             if (dealt > 0) number(other.chest(), dealt, Tone.REACTION, 0);
             if (reaction.leaves != null && other.alive()) afflict(other, reaction.leaves, 80, dealt);
@@ -1067,7 +1134,10 @@ final class Fray {
     private void linger() {
         if (states.isEmpty() && dummyState.active(now).isEmpty()) return;
         boolean frameTick = now % 5 == 0;
+        Set<Object> done = new HashSet<>();
         for (Foe foe : foes()) {
+            // Parts of one body burn and freeze together.
+            if (foe.limb != null && !done.add(foe.id())) continue;
             Afflictions state = foe.state();
             int burn = state.tick(now);
             if (burn > 0 && foe.alive()) {
@@ -1365,8 +1435,11 @@ final class Fray {
      */
     void companionBlow(
             Member owner, Object attack, Act act, Location at, int damage, Location from, VfxStage.Palette palette) {
-        List<Foe> reached = new ArrayList<>();
-        for (Foe foe : foes()) if (foe.alive() && foe.intersects(at, act.radius())) reached.add(foe);
+        List<Foe> all = foes(), reached = new ArrayList<>();
+        List<Integer> near = new ArrayList<>();
+        for (int i = 0; i < all.size(); i++)
+            if (all.get(i).alive() && all.get(i).intersects(at, act.radius())) near.add(i);
+        for (int index : once(near, all)) reached.add(all.get(index));
         reached.sort(java.util.Comparator.comparingDouble(foe -> foe.feet().distanceSquared(at)));
         int shown = 0;
         for (Foe foe : reached) {
@@ -1387,6 +1460,8 @@ final class Fray {
 
     /** Everything weapons and companions can hit now. */
     private List<Foe> foes() {
+        if (room.battle != null && room.duel != null)
+            return room.duel.limbs().stream().map(Foe::new).toList();
         List<Foe> wave = room.pack == null
                 ? null
                 : room.pack.units.stream()

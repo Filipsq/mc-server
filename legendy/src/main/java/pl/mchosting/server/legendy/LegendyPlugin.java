@@ -284,6 +284,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                                     room.fray.tick();
                                     room.animate();
                                     if (room.bossModel != null) room.bossModel.tick();
+                                    if (room.duel != null) room.duel.tick();
                                     if (outfits != null)
                                         for (Member member : room.party) member.look.tick(outfits, room.battle == null);
                                 });

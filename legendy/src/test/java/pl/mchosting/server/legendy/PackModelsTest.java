@@ -181,6 +181,7 @@ final class PackModelsTest {
         model("legendy/krysztal/strzalka", "way of a wave to the crystal");
         for (String layer : Portal.LAYERS) model("legendy/portal/" + layer, "portal");
         for (String bone : RigBoss.models()) model(bone, "boss with a skeleton");
+        for (String model : WyrmStage.models()) model(model, "fight in the lair");
         for (int zone = 0; zone < 10; zone++) {
             model("legendy/phase" + zone + "_head", "bestiary boss");
         }

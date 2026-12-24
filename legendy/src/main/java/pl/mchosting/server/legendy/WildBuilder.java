@@ -25,7 +25,11 @@ final class WildBuilder {
         seed = level * 100 + shape.ordinal() * 40 + variant;
     }
 
+    /** The lowest layer under the ground of an ordinary room. */
+    static final int FLOOR = -4;
+
     static WildCanvas build(int level, Shape shape, int variant) {
+        if (shape == Shape.LAIR) return FrostLair.build(level);
         WildBuilder b = new WildBuilder(level, shape, variant);
         b.land();
         b.landmark();
@@ -79,7 +83,7 @@ final class WildBuilder {
             for (int z = -WildCanvas.HALF_Z; z < WildCanvas.HALF_Z; z++) {
                 if (shape == Shape.ROUND && Math.abs(z) > 24) continue;
                 int top = height(x, z);
-                c.fill(WildCanvas.LOW, -1, x, z, "stone");
+                c.fill(FLOOR, -1, x, z, "stone");
                 if (top == 0) {
                     c.set(x, 0, z, ground(x, z));
                     continue;

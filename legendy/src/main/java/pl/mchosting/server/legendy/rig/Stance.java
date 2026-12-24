@@ -15,7 +15,7 @@ import org.joml.Vector3f;
 public final class Stance {
     /** Where an ankle is, in model units from the middle of the creature on the floor, and how the foot is turned. */
     public record Foot(float x, float y, float z, float pitch, float yaw) {
-        Foot towards(Foot to, float t) {
+        public Foot towards(Foot to, float t) {
             return new Foot(
                     x + (to.x - x) * t,
                     y + (to.y - y) * t,
@@ -54,6 +54,11 @@ public final class Stance {
     public Grip gripRight, gripLeft;
     /** The middle feet of a creature on six legs; null for the others. */
     public Foot midRight, midLeft;
+    /**
+     * Where the joint of the head is held, in model units from the feet of the creature, or null when the head goes
+     * wherever the turns of the neck carry it. Those turns then only say which way the neck bends.
+     */
+    public Vector3f reach;
 
     /** Bones whose turn is seen from the whole creature and not from their parent: a lance keeps its aim. */
     private final Set<String> free = new HashSet<>();
@@ -82,6 +87,7 @@ public final class Stance {
         s.gripLeft = gripLeft;
         s.midRight = midRight;
         s.midLeft = midLeft;
+        s.reach = reach == null ? null : new Vector3f(reach);
         s.free.addAll(free);
         turns.forEach((bone, turn) -> s.turns.put(bone, turn.clone()));
         return s;
@@ -135,6 +141,14 @@ public final class Stance {
         return this;
     }
 
+    /** Shifts the hips from where they are. */
+    public Stance move(double dx, double dy, double dz) {
+        x += (float) dx;
+        y += (float) dy;
+        z += (float) dz;
+        return this;
+    }
+
     public Stance spin(double angle) {
         spin = (float) angle;
         return this;
@@ -155,6 +169,11 @@ public final class Stance {
     public Stance hold(Grip right, Grip left) {
         gripRight = right;
         gripLeft = left;
+        return this;
+    }
+
+    public Stance reach(double x, double y, double z) {
+        reach = new Vector3f((float) x, (float) y, (float) z);
         return this;
     }
 
@@ -200,6 +219,7 @@ public final class Stance {
             s.midRight = midRight.towards(to.midRight, t);
             s.midLeft = midLeft.towards(to.midLeft, t);
         }
+        if (reach != null && to.reach != null) s.reach.lerp(to.reach, t);
         for (String bone : to.turns.keySet()) s.turns.putIfAbsent(bone, new float[6]);
         s.turns.forEach((bone, turn) -> {
             float[] goal = to.angles(bone);

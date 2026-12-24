@@ -185,8 +185,7 @@ final class WildFlora {
     }
 
     /** A crystal or a rock needle that leans a little. */
-    private static void spike(
-            WildCanvas c, int x, int h, int z, int tall, double r, String block, String vein, int seed) {
+    static void spike(WildCanvas c, int x, int h, int z, int tall, double r, String block, String vein, int seed) {
         double lx = (random(x, z, seed + 3) - .5) * .5, lz = (random(z, x, seed + 4) - .5) * .5;
         for (int y = -1; y <= tall; y++) {
             double now = r * (1 - Math.pow(Math.max(0, y) / (tall + 1.0), 1.4));

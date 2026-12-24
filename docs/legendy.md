@@ -181,6 +181,12 @@ Po walce przejdź przez świetlistą bramę. Po ośmiu sekundach cała drużyna 
 - Skarbnik biega po całej sali i omija graczy. Co 5 sekund gubi mieszek kryształów (ma cztery, widać je jako ◆ nad jego głową), a z pustym workiem znika w dymie. Mieszek podnosisz, wchodząc na niego. Leży 15 sekund, przez ostatnie 3 mruga. Kto dogoni i pokona skarbnika, dostaje od razu wszystko, czego jeszcze nie zgubił. Mieszki, które leżą na koniec walki, same lecą do graczy. Zasady ruchu są w `Runaway`, mieszki w `Loot`, a ich model robi `resourcepack/legendy_loot.py`.
 - Wynik od D do SSS zależy od czasu wyprawy i obrażeń poniesionych po uwzględnieniu tarczy.
 
+## Skeld w swoim legowisku (lochy 11–15)
+
+Skeld nie wchodzi do sali. Wisi na skraju przepaści, a walczy łapami, szyją i zionięciem. Bije się go po łapach i po głowie, gdy utkną w lodzie i zaświecą na złoto. Cztery razy w walce robi popis, który trzeba przeżyć inaczej niż samym unikiem: schować się za głazem przed oddechem, rozbić trzy lodowe serca, zanim pancerz wybuchnie, stanąć w przerwie lawiny i trzymać się ognia w zamieci. Po udanym popisie smok leży przez chwilę ogłuszony.
+
+Do sprawdzania: `/legendyadmin smok [loch 11–15] [oddech|lawina|pancerz|zamiec]` zaczyna samą walkę ze Skeldem, bez wyprawy i bez nagród. Z nazwą popisu smok zaczyna od niego.
+
 ## Koloseum
 
 Wybierz slot 9 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Kliknij stanowisko: Wylęgarnię, Broń, Zbroję, Alchemika, Pomocników, Gildię, Próby Mistrzów, Ranking, plac albo wejście. LPM otwiera okno od razu, PPM przenosi na miejsce. Po przeniesieniu patrzysz na stanowisko, a przy Pomocnikach od razu otwiera się Twoja drużyna. Kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 7 otwiera menu Legend, a slot 8 (szmaragd) sklep mcoin. Kompas przenosi tylko osobę, która go używa, działa poza walką i nie częściej niż co 2 sekundy.
