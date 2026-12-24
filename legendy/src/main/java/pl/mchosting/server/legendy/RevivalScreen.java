@@ -59,7 +59,8 @@ final class RevivalScreen extends MenuScreen {
     @Override
     Component title() {
         int step = member.satchel.step(WARE, Plaza.today()), price = price();
-        var title = AlchemistScreen.purse(new MenuArt.Title(MenuArt.REVIVAL), member);
+        // No way to the shop from here: mcoins need up to a minute to arrive, the party has 20 seconds.
+        var title = AlchemistScreen.purse(new MenuArt.Title(MenuArt.REVIVAL), member, false);
         for (int k = 0; k < Ware.STEPS; k++) {
             int x = WareScreen.STEPS_LEFT + MenuArt.STEP_WIDTH * k;
             if (k < step) {

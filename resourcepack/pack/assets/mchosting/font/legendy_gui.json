@@ -6527,6 +6527,15 @@
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_buy_gem_long.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/legendy_gui/menu_overlay_card_badge.png",
       "height": 9,
       "ascent": -47,

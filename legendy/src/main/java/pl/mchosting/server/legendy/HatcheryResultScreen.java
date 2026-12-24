@@ -117,7 +117,7 @@ final class HatcheryResultScreen extends MenuScreen {
         if (egg.ready()) title.overlay(MenuArt.AGAIN, MenuArt.BUTTON_WIDTH, 44);
         title.digits(String.valueOf(r.power(hero())), MenuArt.PEDESTAL, 57, Align.RIGHT, "#F6C453")
                 .small(egg.price(), MenuArt.SMALL_ROW + 4, 70, Align.CENTER, egg.ready() ? "#F1F5FF" : "#FF6464")
-                .digits(String.valueOf(r.gems), MenuArt.ROW5, 127, Align.RIGHT, "#F6C453");
+                .balance(String.valueOf(r.gems), MenuArt.ROW5, 76, 127, "#F6C453");
         if (pointed()) TutorialArt.over(title, TutorialArt.Spot.LIT_RESULT, COMPANIONS[0]);
         int rank = Roster.rank(hero());
         title.label(LegendStyle.text("<" + Roster.COLORS[rank] + ">" + Roster.NAMES[hero()]), 10);

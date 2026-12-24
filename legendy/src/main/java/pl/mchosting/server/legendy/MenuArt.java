@@ -35,11 +35,16 @@ final class MenuArt {
     // Digit lines (index into LINES of the Python side).
     static final int PILL_TOP = 0, PILL_BOTTOM = 1, ODDS = 3, PEDESTAL = 4, ROW4 = 5, ROW5 = 6;
     static final int COMPACT_PILL = 12;
+    /** Top of the digits of every line, in GUI pixels (LINES of the Python side). */
+    static final int[] LINE_Y = {9, 23, 41, 59, 77, 95, 113, 45, 63, 81, 99, 16, 6};
     // Small digit lines (SMALL_LINES). SMALL_ROW + r: the lower half of row r (1..4).
     static final int SMALL_GUARANTEE = 1, SMALL_SHELF_TOP = 2, SMALL_SHELF_BOTTOM = 3, SMALL_ROW = 3;
     static final int SMALL_PRICE_TOP = 8, SMALL_PRICE_BOTTOM = 9, SMALL_ROW5 = 10;
     /** The upper of the two prices of a talisman. */
     static final int SMALL_STEP = 11;
+
+    /** Top of the small digits of every line (SMALL_LINES of the Python side). */
+    static final int[] SMALL_Y = {58, 75, 57, 93, 44, 62, 80, 98, 64, 100, 116, 89};
 
     static final String CHARSET = "0123456789/%.:+-x◆s";
     private static final int DIGITS = 0xE300, SMALL = 0xE100, STRIDE = 0x13;
@@ -78,6 +83,9 @@ final class MenuArt {
     static final char STEP_DONE = '\uE1F0', STEP_NEXT = '\uE1F1';
     static final char BUY_COIN = '\uE1F2', BUY_GEM = '\uE1F4', BUY_WIDE = '\uE1F6';
     static final char CARD_MAX = '\uE1F8', CARD_SOLD = '\uE1F9', CARD_BADGE = '\uE1FA';
+    /** {@code BUY_GEM + 1} with the whole lower line for a long number. */
+    static final char BUY_GEM_LONG = '\uE1FB';
+
     static final int STEP_WIDTH = 32, BUY_COIN_WIDTH = 72, BUY_GEM_WIDTH = 54, BUY_WIDE_WIDTH = 126;
     static final int CARD_BADGE_WIDTH = 18;
     // A fallen party: the button that brings it back when it can be paid, waiting for the second click, and sold out.
@@ -260,6 +268,34 @@ final class MenuArt {
 
         Title small(String value, int line, int x, Align align, String hex) {
             return write(value, line, x, align, hex, true);
+        }
+
+        /**
+         * Writes {@code value} on digit line {@code line} so that it ends at {@code right} and never begins before
+         * {@code left}, where something is painted: in the normal digits, else in the largest letters that fit there.
+         */
+        Title balance(String value, int line, int left, int right, String hex) {
+            if (MenuArt.width(value, false) <= right - left) return digits(value, line, right, Align.RIGHT, hex);
+            boolean medium = Letters.MEDIUM.width(value) - 1 <= right - left;
+            return letters(value, medium ? Letters.MEDIUM : Letters.SMALL, LINE_Y[line], left, right, hex);
+        }
+
+        /** Like {@link #balance}, in the small digits of line {@code line}. */
+        Title smallBalance(String value, int line, int left, int right, String hex) {
+            if (MenuArt.width(value, true) <= right - left) return small(value, line, right, Align.RIGHT, hex);
+            return letters(value, Letters.SMALL, SMALL_Y[line], left, right, hex);
+        }
+
+        private Title letters(String value, Letters letters, int digitsTop, int left, int right, String hex) {
+            // The advance of the last letter has a free pixel at its end.
+            String shown = GuildCanvas.fit(letters.size(), value, right - left + 1);
+            int width = letters.width(shown), top = digitsTop - (letters == Letters.MEDIUM ? 1 : 0);
+            return stamp(
+                    GuildCanvas.font(letters.size(), top),
+                    shown,
+                    right + 1 - width,
+                    width,
+                    TextColor.fromHexString(hex));
         }
 
         private Title write(String value, int line, int x, Align align, String hex, boolean small) {

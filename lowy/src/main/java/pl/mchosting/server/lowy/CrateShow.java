@@ -1,86 +1,65 @@
 package pl.mchosting.server.lowy;
 
-import java.time.Duration;
+import com.destroystokyo.paper.event.player.PlayerStopSpectatingEntityEvent;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
-import java.util.function.IntConsumer;
-import net.kyori.adventure.key.Key;
-import net.kyori.adventure.sound.Sound;
+import java.util.function.Supplier;
+import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.ShadowColor;
-import net.kyori.adventure.title.Title;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
-import org.bukkit.Particle;
 import org.bukkit.Server;
-import org.bukkit.block.Block;
-import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.TextDisplay;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
-import org.bukkit.util.Vector;
-import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
- * A crate opened in the world: a 3D chest from the server resource pack drops in front of the
- * player and opens with the steps of {@link CrateAnimation}. Only that player sees it. Sneaking
- * skips to the end; leaving the server or walking far away gives the reward at once, so a crate
- * is never lost. Without the resource pack the crate spins on the {@link CrateWheel} instead.
- * Main thread only.
+ * Opening crates in the world: the hunter looks through a camera before the crate on the square and sees a {@link
+ * CrateOpening}, which nobody else sees. Sneaking skips to what they won, and then to the end. The rewards were drawn
+ * before; they are given when the cards show them, or at once when the show ends in any other way, so a crate is never
+ * lost. Main thread only.
  */
 final class CrateShow implements Listener {
 
-    /** Crates with their own look in the pack; others look like the wooden one. */
-    private static final Set<String> LOOKS = Set.of("drewniana", "zlota", "diamentowa");
+    /** Ticks for the hunter's game to get the camera and the map around it; after that there is no show. */
+    private static final int PATIENCE = 60;
+    /** The camera flies to the crate from as far as this; for hunters farther away it is there at once. */
+    private static final double FLIES = 24;
+    /** Ticks in which it flies back to the hunter's eyes. */
+    private static final int BACK = 10;
+    /** The camera still carries the last sounds. */
+    private static final long LAST_SOUNDS = 50;
 
-    /** The chest is this many times bigger than one block of the model. */
-    private static final float SIZE = 1.6f;
-    /** The lid hinge in the display's space before scaling: top back edge of the body. */
-    private static final float HINGE_Y = 9 / 16f - 0.5f;
+    private static final int HINT_EVERY = 40;
+    /** Things that others put between the camera and the crate are looked for every so many ticks. */
+    private static final int TIDY_EVERY = 4;
+    /** And in this box, as {@link CratePose} counts it. */
+    private static final Vector3f LOW = new Vector3f(-11, -3, -2.6f);
 
-    private static final float HINGE_Z = -(14 / 16f - 0.5f);
-    /** Top of the body above the ground, before scaling. */
-    private static final float BODY_TOP = 9 / 16f;
-
-    private static final double MAX_DISTANCE = 24;
-    private static final Display.Brightness FULL = new Display.Brightness(15, 15);
-
-    private static final Sound LAND = sound("block.chest.close", 0.6f, 0.9f);
-    private static final Sound KNOCK = sound("block.wood.hit", 1f, 1f);
-    private static final Sound HAT = sound("block.note_block.hat", 0.7f, 1f);
-    private static final Sound SPRING = sound("entity.slime.jump", 0.8f, 1.4f);
-    private static final Sound SLAM_OPEN = sound("block.chest.open", 1f, 0.7f);
-    private static final Sound SLAM_BOOM = sound("entity.generic.explode", 0.45f, 1.6f);
-    private static final Sound SLAM_BLAST = sound("entity.firework_rocket.blast", 1f, 1f);
-    private static final Sound SHIMMER = sound("block.amethyst_block.chime", 1f, 1f);
-    private static final Sound POP = sound("block.bubble_column.bubble_pop", 1f, 1.4f);
-    private static final Sound EPIC = sound("entity.firework_rocket.twinkle", 1f, 1f);
+    private static final Vector3f HIGH = new Vector3f(11, 11, 9.5f);
 
     private final Plugin plugin;
+    private final HuntGame game;
     private final Map<UUID, Show> shows = new HashMap<>();
 
-    CrateShow(Plugin plugin) {
+    CrateShow(Plugin plugin, HuntGame game) {
         this.plugin = plugin;
+        this.game = game;
     }
 
-    /** The 3D chest needs the resource pack on every player; without it the wheel spins. */
+    /** The things of the resource pack need it on every player. */
     static boolean available(Server server) {
         String url = server.getResourcePack();
         return url != null && !url.isBlank() && server.isResourcePackRequired();
@@ -90,38 +69,33 @@ final class CrateShow implements Listener {
         return shows.containsKey(player.getUniqueId());
     }
 
-    /** Opens {@code crate} in front of the player; the reward is drawn and paid for already. */
-    void start(Player player, Hunter hunter, Crate crate, Crate.Entry won) {
-        start(player, hunter, crate, won, place(player), null, () -> {});
-    }
-
     /**
-     * Opens {@code crate} on {@code ground} (a crate on the square), facing the player; {@code
-     * after} runs when the show ends in any way.
+     * Shows how crates are opened on their place on the square.
+     *
+     * @param crate which kind; it stands on the place for as long as the show lasts
+     * @param won what was in them
+     * @param others gives cards that run by without being won
+     * @param reward gives the rewards to the hunter; runs once, whatever happens to the show
      */
     void start(
             Player player,
-            Hunter hunter,
-            Crate crate,
-            Crate.Entry won,
-            Location ground,
-            IntConsumer strip,
-            Runnable after) {
+            CrateStands.Stand stand,
+            String crate,
+            List<CrateCard> won,
+            Supplier<CrateCard> others,
+            Runnable reward) {
         player.closeInventory();
-        Show show = new Show(player, hunter, crate, won, ground, strip, after);
+        Location back = player.getLocation();
+        Show show = new Show(player, stand.ground(), crate, CrateOpening.of(crate, won, others), reward, back);
+        if (running(player) || !game.startWatching(player, show::finish)) {
+            reward.run();
+            return;
+        }
         shows.put(player.getUniqueId(), show);
         show.start();
     }
 
-    /** Ends the player's show now and gives the reward if it was not given yet. */
-    void finish(Player player) {
-        Show show = shows.get(player.getUniqueId());
-        if (show != null) {
-            show.finish();
-        }
-    }
-
-    /** Server stopping: every running show gives its reward. */
+    /** Server stopping: every running show gives its rewards. */
     void finishAll() {
         List.copyOf(shows.values()).forEach(Show::finish);
     }
@@ -129,177 +103,204 @@ final class CrateShow implements Listener {
     /** Before the game saves and forgets the player. */
     @EventHandler(priority = EventPriority.LOWEST)
     void onQuit(PlayerQuitEvent event) {
-        finish(event.getPlayer());
+        Show show = shows.get(event.getPlayer().getUniqueId());
+        if (show != null) {
+            show.finish();
+        }
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.MONITOR)
     void onSneak(PlayerToggleSneakEvent event) {
-        if (event.isSneaking()) {
-            finish(event.getPlayer());
+        Show show = shows.get(event.getPlayer().getUniqueId());
+        if (show != null && event.isSneaking()) {
+            show.skip();
+        }
+    }
+
+    /** Sneaking would leave the camera. A new game mode does too, and that ends the show. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    void onLeaveCamera(PlayerStopSpectatingEntityEvent event) {
+        Show show = shows.get(event.getPlayer().getUniqueId());
+        if (show != null
+                && event.getPlayer().getGameMode() == GameMode.SPECTATOR
+                && show.camera.equals(event.getSpectatorTarget())) {
+            event.setCancelled(true);
         }
     }
 
     private final class Show {
 
         private final Player player;
-        private final Hunter hunter;
-        private final Crate crate;
-        private final Crate.Entry won;
-        private final CrateAnimation.Tier tier;
-        private final IntConsumer strip;
-        private final float chestSize;
-        private final Runnable after;
-        private final List<Entity> spawned = new ArrayList<>();
-        private final List<ItemDisplay> stars = new ArrayList<>();
         private final Location ground;
-        private ItemDisplay body;
-        private ItemDisplay lid;
-        private ItemDisplay rays;
-        private ItemDisplay ring;
-        private ItemDisplay reward;
-        private TextDisplay label;
+        private final CrateOpening opening;
+        private final Runnable reward;
+        /** Where the hunter was, and comes back to. */
+        private final Location back;
+
+        private final boolean flies;
+        private final CrateDisplays stage;
+        private final CrateDraw draw;
+        private final Location view;
+        /** Entities that are out of the picture for as long as the show lasts. */
+        private final List<Entity> away = new ArrayList<>();
+
+        private ItemDisplay camera;
+        private SteadyDisplay<ItemDisplay> flight;
         private BukkitTask task;
-        private int tick;
+        /** Ticks spent waiting for the camera, and then the tick of the show. */
+        private int waited;
+
+        private int tick = -1;
+        private boolean looking;
         private boolean given;
         private boolean done;
 
-        Show(
-                Player player,
-                Hunter hunter,
-                Crate crate,
-                Crate.Entry won,
-                Location ground,
-                IntConsumer strip,
-                Runnable after) {
+        Show(Player player, Location ground, String crate, CrateOpening opening, Runnable reward, Location back) {
             this.player = player;
-            this.hunter = hunter;
-            this.crate = crate;
-            this.won = won;
-            this.tier = CrateAnimation.Tier.of(crate.chance(won));
             this.ground = ground;
-            this.strip = strip;
-            this.chestSize = strip == null ? SIZE : CrateStands.SIZE;
-            this.after = after;
+            this.opening = opening;
+            this.reward = reward;
+            this.back = back;
+            this.flies = back.getWorld().equals(ground.getWorld())
+                    && back.distanceSquared(ground) < FLIES * FLIES
+                    && !game.isAiming(player);
+            this.stage = new CrateDisplays(plugin, player, ground);
+            this.draw = new CrateDraw(stage, crate);
+            this.view = CrateDisplays.world(ground, CrateOpening.CAMERA);
+            view.setDirection(
+                    CrateDisplays.world(ground, CrateOpening.LOOK).toVector().subtract(view.toVector()));
         }
 
-        private final RollMusic music = new RollMusic();
-
         void start() {
-            music.start(player);
-            String look = LOOKS.contains(crate.id()) ? crate.id() : "drewniana";
-            body = display(model(look + "_korpus"), false);
-            lid = display(model(look + "_wieko"), false);
-            pose(0);
+            player.setGameMode(GameMode.SPECTATOR);
+            if (!flies) {
+                player.teleport(view);
+            }
+            Location from = flies ? player.getEyeLocation() : view;
+            camera = from.getWorld().spawn(from, ItemDisplay.class, display -> {
+                display.setPersistent(false);
+                display.setVisibleByDefault(false);
+            });
+            player.showEntity(plugin, camera);
+            flight = new SteadyDisplay<>(camera);
             task = plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, 1L, 1L);
         }
 
         private void tick() {
-            if (done) {
-                return;
+            try {
+                if (!player.getWorld().equals(ground.getWorld())
+                        || player.getGameMode() != GameMode.SPECTATOR
+                        || !camera.isValid()) {
+                    finish();
+                } else if (!looking) {
+                    look();
+                } else {
+                    play();
+                }
+            } catch (RuntimeException failure) {
+                // The hunter gets the reward and plays on.
+                plugin.getLogger().log(Level.SEVERE, "The crate of " + player.getName() + " had to end", failure);
+                finish();
+            }
+        }
+
+        /** The hunter's game must have the camera before it can look through it. */
+        private void look() {
+            if (camera.isTrackedBy(player)) {
+                player.setSpectatorTarget(camera);
+                looking = true;
+            } else if (!player.canSee(camera)) {
+                player.showEntity(plugin, camera);
+            }
+            if (++waited > PATIENCE) {
+                finish();
+            }
+        }
+
+        private void play() {
+            if (player.getSpectatorTarget() == null) {
+                player.setSpectatorTarget(camera);
             }
             tick++;
-            if (strip != null && tick <= CrateAnimation.REVEAL) strip.accept(tick);
-            if (!player.isOnline()
-                    || !player.getWorld().equals(ground.getWorld())
-                    || player.getLocation().distanceSquared(ground) > MAX_DISTANCE * MAX_DISTANCE) {
-                finish();
+            if (tick > opening.end()) {
+                leave();
                 return;
             }
-            events();
-            pose(tick);
-            if (tick >= CrateAnimation.END) {
+            if (tick % TIDY_EVERY == 0) {
+                tidy();
+            }
+            fly(tick, CrateOpening.ARRIVES, back.clone().add(0, eyes(), 0), view);
+            stage.begin(2);
+            opening.draw(draw, tick);
+            stage.end();
+            if (tick >= opening.known()) {
+                give();
+            } else if (tick % HINT_EVERY == 0) {
+                player.sendActionBar(Text.text("<white>Shift</white> <gray>• pomiń"));
+            }
+        }
+
+        private double eyes() {
+            // A spectator's eyes are where they were; sneaking is over when the hunter comes back.
+            return player.getEyeHeight(true);
+        }
+
+        private void fly(int at, int whole, Location from, Location to) {
+            if (!flies) {
+                return;
+            }
+            float way = CrateDraw.smooth(CrateDraw.way(at, 0, whole));
+            Location now = from.clone().add(to.clone().subtract(from).multiply(way));
+            now.setYaw((float) (from.getYaw() + Math.IEEEremainder(to.getYaw() - from.getYaw(), 360) * way));
+            now.setPitch(from.getPitch() + (to.getPitch() - from.getPitch()) * way);
+            flight.move(now);
+        }
+
+        /** The show is over: everything is as it was, and the camera goes back to the hunter's eyes. */
+        private void leave() {
+            int since = tick - opening.end();
+            if (since == 1) {
+                stage.clear();
+                untidy();
+            }
+            fly(since, BACK, view, back.clone().add(0, eyes(), 0));
+            if (!flies || since > BACK) {
                 finish();
             }
         }
 
-        /** Sounds, particles and new displays at their moments. */
-        private void events() {
-            if (tick < CrateAnimation.REVEAL && tick % 20 == 1) {
-                player.sendActionBar(Text.text("<gray>Kucnij (<white>Shift</white>), żeby od razu odebrać"));
-            }
-            if (tick == CrateAnimation.LAND) {
-                player.playSound(LAND, ground.getX(), ground.getY(), ground.getZ());
-                player.spawnParticle(Particle.CLOUD, ground.clone().add(0, 0.1, 0), 10, 0.6, 0.05, 0.6, 0.02);
-            }
-            if (CrateAnimation.knock(tick)) {
-                player.playSound(KNOCK, ground.getX(), ground.getY(), ground.getZ());
-                player.playSound(Sound.sound(HAT.name(), HAT.source(), HAT.volume(), CrateAnimation.knockPitch(tick)));
-            }
-            if (tick == CrateAnimation.JUMP) {
-                player.playSound(SPRING, ground.getX(), ground.getY(), ground.getZ());
-            }
-            if (tick == CrateAnimation.SLAM) {
-                music.drop(player);
-                slam();
-            }
-            if (tick == CrateAnimation.UNFREEZE) {
-                rays = display(model("promienie_" + tierName()), true);
-            }
-            if (ring != null && tick > CrateAnimation.SLAM && CrateAnimation.ring(tick) == 0) {
-                ring.remove();
-                ring = null;
-            }
-            if (tick == CrateAnimation.STARS) {
-                for (int i = 0; i < tier.stars(); i++) {
-                    stars.add(display(model("gwiazdka"), true));
-                }
-                player.playSound(SHIMMER, ground.getX(), ground.getY(), ground.getZ());
-            }
-            for (int i = 0; i < stars.size(); i++) {
-                if (tick == CrateAnimation.popTick(i)) {
-                    CrateAnimation.Star star = CrateAnimation.star(i, stars.size(), tick);
-                    Location at = topOfChest().add(star.x(), star.y(), star.z());
-                    player.spawnParticle(Particle.FIREWORK, at, 6, 0.05, 0.05, 0.05, 0.08);
-                    player.playSound(Sound.sound(POP.name(), POP.source(), POP.volume(), 1.2f + 0.08f * i));
-                }
-            }
-            if (tick == CrateAnimation.REVEAL) {
-                reveal();
-            }
-            if (CrateAnimation.dust(tick)) {
-                ThreadLocalRandom random = ThreadLocalRandom.current();
-                Location at = topOfChest().add(random.nextDouble(-0.5, 0.5), 0.1, random.nextDouble(-0.4, 0.4));
-                player.spawnParticle(Particle.END_ROD, at, 0, 0, 1, 0, 0.04);
-                player.spawnParticle(
-                        tier == CrateAnimation.Tier.EPICKA ? Particle.WITCH : Particle.WAX_OFF, at, 1, 0.3, 0.3, 0.3);
+        void skip() {
+            if (looking && tick <= opening.end()) {
+                tick = Math.max(tick, opening.skip(tick));
             }
         }
 
-        private void slam() {
-            player.playSound(SLAM_OPEN, ground.getX(), ground.getY(), ground.getZ());
-            player.playSound(SLAM_BOOM, ground.getX(), ground.getY(), ground.getZ());
-            player.playSound(SLAM_BLAST, ground.getX(), ground.getY(), ground.getZ());
-            if (tier == CrateAnimation.Tier.EPICKA) {
-                player.playSound(EPIC, ground.getX(), ground.getY(), ground.getZ());
+        /** Takes everything out of the picture that stands before the crate. */
+        private void tidy() {
+            Location middle = CrateDisplays.world(ground, new Vector3f(0, 4, 3));
+            for (Entity entity : middle.getNearbyEntities(HIGH.x + 1, HIGH.y, HIGH.x + 1)) {
+                Vector3f at = CrateDisplays.local(ground, entity.getLocation());
+                boolean before =
+                        at.x > LOW.x && at.x < HIGH.x && at.y > LOW.y && at.y < HIGH.y && at.z > LOW.z && at.z < HIGH.z;
+                if (before
+                        && !entity.equals(player)
+                        && !entity.equals(camera)
+                        && !(entity instanceof Interaction)
+                        && !stage.owns(entity)
+                        && player.canSee(entity)) {
+                    player.hideEntity(plugin, entity);
+                    away.add(entity);
+                }
             }
-            // No camera shake in Minecraft: a short white flash instead.
-            player.showTitle(Title.title(
-                    Component.text("", NamedTextColor.WHITE)
-                            .font(Key.key("mchosting", "blysk"))
-                            .shadowColor(ShadowColor.none()),
-                    Component.empty(),
-                    Title.Times.times(Duration.ZERO, Duration.ofMillis(50), Duration.ofMillis(300))));
-            body.setBrightness(FULL);
-            lid.setBrightness(FULL);
-            ring = display(model("fala_" + tierName()), true);
-            Location top = topOfChest();
-            player.spawnParticle(Particle.END_ROD, top, 30, 0.2, 0.2, 0.2, 0.25);
-            player.spawnParticle(Particle.FIREWORK, top, 20, 0.3, 0.3, 0.3, 0.15);
-            player.spawnParticle(Particle.ELECTRIC_SPARK, top, 20, 0.6, 0.4, 0.6, 0.3);
         }
 
-        private void reveal() {
-            give();
-            reward = display(new ItemStack(CrateLook.rewardIcon(won.reward())), true);
-            label = ground.getWorld()
-                    .spawn(ground.clone().add(0, BODY_TOP * chestSize + 2.15, 0), TextDisplay.class, text -> {
-                        setUp(text);
-                        text.setBillboard(Display.Billboard.CENTER);
-                        text.text(Text.text(
-                                won.reward().displayName() + "\n<gray>szansa " + CrateLook.percent(crate.chance(won))));
-                        text.setBrightness(FULL);
-                    });
-            spawned.add(label);
+        private void untidy() {
+            for (Entity entity : away) {
+                if (entity.isValid() && player.isOnline()) {
+                    player.showEntity(plugin, entity);
+                }
+            }
+            away.clear();
         }
 
         private void give() {
@@ -307,10 +308,8 @@ final class CrateShow implements Listener {
                 return;
             }
             given = true;
-            hunter.receive(won.reward());
-            if (player.isOnline()) {
-                CrateWheel.announce(player, crate, won);
-            }
+            player.sendActionBar(Component.empty());
+            reward.run();
         }
 
         void finish() {
@@ -318,143 +317,20 @@ final class CrateShow implements Listener {
                 return;
             }
             done = true;
-            music.end(player);
             shows.remove(player.getUniqueId());
             if (task != null) {
                 task.cancel();
             }
+            stage.clear();
+            // Showing and waiting need a running plugin, and with the server stopping nobody looks any more.
+            if (plugin.isEnabled()) {
+                untidy();
+                plugin.getServer().getScheduler().runTaskLater(plugin, camera::remove, LAST_SOUNDS);
+            } else {
+                camera.remove();
+            }
+            game.stopWatching(player, back);
             give();
-            spawned.forEach(Entity::remove);
-            after.run();
         }
-
-        /** Moves every display to its place for this tick. */
-        private void pose(int at) {
-            CrateAnimation.Body pose = CrateAnimation.body(strip == null ? at : Math.max(at, CrateAnimation.SHAKE));
-            float size = chestSize * pose.size();
-            Matrix4f chest = new Matrix4f()
-                    .translate(0, pose.lift(), 0)
-                    .rotateZ((float) Math.toRadians(pose.tilt()))
-                    .scale(size * pose.scaleX(), size * pose.scaleY(), size * pose.scaleX())
-                    .translate(0, 0.5f, 0);
-            move(body, new Matrix4f(chest));
-            move(
-                    lid,
-                    chest.translate(0, HINGE_Y, HINGE_Z)
-                            .rotateX((float) Math.toRadians(-pose.lid()))
-                            .translate(0, -HINGE_Y, -HINGE_Z));
-            float top = BODY_TOP * chestSize * pose.scaleY() * pose.size();
-            if (rays != null) {
-                float scale = 0.8f * SIZE * CrateAnimation.rays(at);
-                move(
-                        rays,
-                        new Matrix4f()
-                                .translate(0, top - 0.1f, 0)
-                                .rotateY((float) Math.toRadians(CrateAnimation.raysSpin(at)))
-                                .scale(scale)
-                                .translate(0, 0.5f, 0));
-            }
-            if (ring != null) {
-                float radius = CrateAnimation.ring(at);
-                move(
-                        ring,
-                        new Matrix4f()
-                                .translate(0, 0.05f, 0)
-                                .scale(radius, CrateAnimation.ringThickness(at), radius)
-                                .translate(0, 0.5f, 0));
-            }
-            for (int i = 0; i < stars.size(); i++) {
-                CrateAnimation.Star star = CrateAnimation.star(i, stars.size(), at);
-                move(
-                        stars.get(i),
-                        new Matrix4f()
-                                .translate(star.x(), top + star.y(), star.z())
-                                .rotateY((float) Math.toRadians(at * 12 + i * 30))
-                                .scale(star.size() * pose.size()));
-            }
-            if (reward != null) {
-                CrateAnimation.Reward up = CrateAnimation.reward(at);
-                move(
-                        reward,
-                        new Matrix4f()
-                                .translate(0, top + up.lift(), 0)
-                                .rotateY((float) Math.toRadians(up.spin()))
-                                .scale(0.9f * up.size()));
-            }
-            if (label != null && at >= CrateAnimation.FADE) {
-                label.remove();
-            }
-        }
-
-        private Location topOfChest() {
-            return ground.clone().add(0, BODY_TOP * chestSize, 0);
-        }
-
-        private String tierName() {
-            return tier.name().toLowerCase(Locale.ROOT);
-        }
-
-        private ItemDisplay display(ItemStack stack, boolean glowing) {
-            ItemDisplay display = ground.getWorld().spawn(ground, ItemDisplay.class, item -> {
-                setUp(item);
-                item.setItemStack(stack);
-                item.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-                item.setTransformationMatrix(new Matrix4f().scale(0));
-                if (glowing) {
-                    item.setBrightness(FULL);
-                }
-            });
-            spawned.add(display);
-            return display;
-        }
-
-        /** Seen only by this player, gone after a restart. */
-        private void setUp(Display display) {
-            display.setPersistent(false);
-            display.setVisibleByDefault(false);
-            display.setViewRange(2f);
-            display.setInterpolationDuration(2);
-            player.showEntity(plugin, display);
-        }
-    }
-
-    private static void move(ItemDisplay display, Matrix4f matrix) {
-        display.setInterpolationDelay(0);
-        display.setTransformationMatrix(matrix);
-    }
-
-    /**
-     * Where the chest stands: a little in front of the player on their feet's level, turned to
-     * face them, closer if a wall is in the way.
-     */
-    private static Location place(Player player) {
-        Location feet = player.getLocation();
-        Vector ahead = feet.getDirection().setY(0);
-        if (ahead.lengthSquared() < 1e-6) {
-            ahead = new Vector(0, 0, 1);
-        }
-        ahead.normalize();
-        Location spot = feet.clone();
-        for (double distance : new double[] {3, 2.5, 2, 1.5}) {
-            spot = feet.clone().add(ahead.clone().multiply(distance));
-            Block block = spot.getBlock();
-            if (block.isPassable() && block.getRelative(0, 1, 0).isPassable()) {
-                break;
-            }
-        }
-        // Facing the player: the lock is on the side the display faces.
-        spot.setDirection(ahead.multiply(-1));
-        spot.setPitch(0);
-        return spot;
-    }
-
-    private static ItemStack model(String name) {
-        ItemStack stack = new ItemStack(Material.PAPER);
-        stack.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "lowy/skrzynia/" + name)));
-        return stack;
-    }
-
-    private static Sound sound(String key, float volume, float pitch) {
-        return Sound.sound(Key.key(key), Sound.Source.MASTER, volume, pitch);
     }
 }

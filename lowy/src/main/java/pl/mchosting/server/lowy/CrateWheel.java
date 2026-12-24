@@ -7,8 +7,6 @@ import java.util.UUID;
 import java.util.random.RandomGenerator;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import net.kyori.adventure.title.Title;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -22,7 +20,7 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 
 /**
- * Opening a crate with a key: a ring of rewards in a chest menu with a lit field running around it, slower
+ * Opening a crate without the resource pack: a ring of rewards in a chest menu with a lit field running around it, slower
  * and slower, until it stops on the reward. The reward is drawn first ({@link Crate#roll}); the
  * wheel only shows it. Closing the menu or leaving the server gives the reward at once, so a
  * crate is never lost. Main thread only.
@@ -35,68 +33,30 @@ final class CrateWheel implements Listener {
     private static final int ROWS = 5;
     private static final int CENTER = 22;
     private static final int POINTER = 13;
-    /** Rewards rarer than this are announced to everyone. */
-    private static final double ANNOUNCE_BELOW = 0.01;
-
     private static final Sound TICK = sound("block.note_block.hat", 0.6f);
     private static final Sound WIN = sound("entity.player.levelup", 1.0f);
-    private static final Sound BIG_WIN = sound("ui.toast.challenge_complete", 1.0f);
 
     private final Plugin plugin;
     private final RandomGenerator random;
-    private final CrateShow show;
-    private final CrateRoll roll;
     private final Map<UUID, Spin> spins = new HashMap<>();
 
-    CrateWheel(Plugin plugin, RandomGenerator random, CrateShow show, CrateRoll roll) {
+    CrateWheel(Plugin plugin, RandomGenerator random) {
         this.plugin = plugin;
         this.random = random;
-        this.show = show;
-        this.roll = roll;
     }
 
-    /** Whether a crate of the player is still opening, on the wheel or in the world. */
     boolean spinning(Player player) {
-        return spins.containsKey(player.getUniqueId()) || show.running(player);
+        return spins.containsKey(player.getUniqueId());
     }
 
     /**
-     * Uses one key and opens the crate on its spot on the square: the strip of rewards over it,
-     * then the 3D chest; without the resource pack the wheel spins. False if the player has no key.
+     * Spins the wheel of a crate until it stops on what was won.
+     *
+     * @param reward gives it to the player; runs once, whatever happens to the wheel
      */
-    boolean openAt(Player player, Hunter hunter, Crate crate, CrateStands.Stand stand) {
-        if (spinning(player) || !hunter.takeKey(crate.id())) {
-            return false;
-        }
-        if (CrateShow.available(player.getServer())) {
-            roll.start(player, hunter, crate, stand.ground(), stand.parts());
-        } else {
-            spin(player, hunter, crate);
-        }
-        return true;
-    }
-
-    /**
-     * Uses one key and opens the crate: as a 3D chest in the world when every player has the
-     * resource pack, else on the wheel. False if the player has no key to this crate.
-     */
-    boolean open(Player player, Hunter hunter, Crate crate) {
-        if (spinning(player) || !hunter.takeKey(crate.id())) {
-            return false;
-        }
-        if (CrateShow.available(player.getServer())) {
-            show.start(player, hunter, crate, crate.roll(random));
-        } else {
-            spin(player, hunter, crate);
-        }
-        return true;
-    }
-
-    /** Spins the wheel of {@code crate}, already paid for by the caller (the banker's wheel). */
-    void spin(Player player, Hunter hunter, Crate crate) {
-        Crate.Entry won = crate.roll(random);
+    void spin(Player player, Crate crate, Crate.Entry won, Runnable reward) {
         WheelPlan plan = WheelPlan.plan(crate, won.reward(), RING.length, random);
-        Spin spin = new Spin(player, hunter, crate, won, plan);
+        Spin spin = new Spin(player, crate, won, plan, reward);
         spins.put(player.getUniqueId(), spin);
         spin.start();
     }
@@ -112,7 +72,6 @@ final class CrateWheel implements Listener {
     /** Server stopping: every running spin gives its reward. */
     void finishAll() {
         List.copyOf(spins.values()).forEach(spin -> spin.finish(false));
-        show.finishAll();
     }
 
     /** Before the game saves and forgets the player. */
@@ -134,22 +93,22 @@ final class CrateWheel implements Listener {
     private final class Spin {
 
         private final Player player;
-        private final Hunter hunter;
         private final Crate crate;
         private final Crate.Entry won;
         private final WheelPlan plan;
+        private final Runnable reward;
         private final Menu menu;
         private BukkitTask task;
         private int step;
         private int wait;
         private boolean done;
 
-        Spin(Player player, Hunter hunter, Crate crate, Crate.Entry won, WheelPlan plan) {
+        Spin(Player player, Crate crate, Crate.Entry won, WheelPlan plan, Runnable reward) {
             this.player = player;
-            this.hunter = hunter;
             this.crate = crate;
             this.won = won;
             this.plan = plan;
+            this.reward = reward;
             this.menu = new Menu(
                     ROWS,
                     WindowGlyphs.dynamicTitle(
@@ -215,36 +174,17 @@ final class CrateWheel implements Listener {
             if (task != null) {
                 task.cancel();
             }
-            hunter.receive(won.reward());
-            CrateReward reward = won.reward();
             if (landed) {
                 light(plan.stop(), -1);
                 menu.set(
                         POINTER,
-                        Menus.icon(Material.LIME_STAINED_GLASS_PANE, "<green>Wygrana!", List.of(reward.displayName())));
+                        Menus.icon(
+                                Material.LIME_STAINED_GLASS_PANE,
+                                "<green>Wygrana!",
+                                List.of(won.reward().displayName())));
             }
-            if (player.isOnline()) {
-                announce(player, crate, won);
-            }
-        }
-    }
-
-    /** The win: sound, title, chat line, and for very rare rewards a line to everyone. */
-    static void announce(Player player, Crate crate, Crate.Entry won) {
-        CrateReward reward = won.reward();
-        double chance = crate.chance(won);
-        boolean rare = chance < ANNOUNCE_BELOW;
-        player.playSound(rare ? BIG_WIN : WIN);
-        player.showTitle(Title.title(Text.text(reward.displayName()), Text.text(crate.displayName())));
-        player.sendMessage(Text.text(
-                "<green>Wygrana: " + reward.displayName() + " <dark_gray>(szansa " + CrateLook.percent(chance) + ")"));
-        if (rare) {
-            player.getServer()
-                    .broadcast(Text.text(
-                            "<gold>★ <white><player></white> trafia " + reward.displayName() + " <gold>w "
-                                    + crate.displayName() + "<gold>! <dark_gray>(szansa "
-                                    + CrateLook.percent(chance) + ")",
-                            Placeholder.unparsed("player", player.getName())));
+            player.playSound(WIN);
+            reward.run();
         }
     }
 
