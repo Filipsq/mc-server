@@ -238,11 +238,11 @@ final class AlchemistTest {
     void longBalancesStayBesideTheirSigns() {
         // Fiq 2026-12-24: 1000493386 crystals ran over the crystal. This many is the most there can be.
         String most = String.valueOf(Integer.MAX_VALUE);
-        int width = MenuArt.Letters.SMALL.width(most) - 1;
+        int width = Letters.width(Letters.Size.S, most);
         assertTrue(width <= MenuArt.RIGHT - AlchemistScreen.PURSE_LEFT);
         assertTrue(width <= WareScreen.GEMS_LONG_ROOM);
-        assertTrue(MenuArt.Letters.SMALL.width("12345678") - 1
-                <= AlchemistScreen.MCOINS_RIGHT - AlchemistScreen.PURSE_LEFT);
+        assertTrue(
+                Letters.width(Letters.Size.S, "12345678") <= AlchemistScreen.MCOINS_RIGHT - AlchemistScreen.PURSE_LEFT);
         assertFalse(WareScreen.longRest("99999"));
         assertTrue(WareScreen.longRest("120456"));
     }

@@ -1,8 +1,5 @@
 package pl.mchosting.server.legendy;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.IntStream;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -173,70 +170,6 @@ final class MenuArt {
         RIGHT
     }
 
-    /** A part of a heading in its own colour ("#RRGGBB" or the name of one, as in {@link Roster#COLORS}). */
-    record Words(String text, String colour) {
-        TextColor value() {
-            return colour.startsWith("#") ? TextColor.fromHexString(colour) : NamedTextColor.NAMES.value(colour);
-        }
-    }
-
-    /** The letters a heading can have, the most readable first. */
-    enum Letters {
-        /** The game's own. */
-        GAME,
-        /** Those of the painted windows (the fonts of the guild windows), two sizes. */
-        MEDIUM,
-        SMALL;
-
-        private GuildCanvas.Size size() {
-            return this == MEDIUM ? GuildCanvas.Size.M : GuildCanvas.Size.S;
-        }
-
-        int width(String text) {
-            return this == GAME ? Tooltip.width(text) : GuildCanvas.width(size(), text);
-        }
-
-        String printable(String text) {
-            return this == GAME ? text : GuildCanvas.printable(size(), text);
-        }
-
-        /** The font that puts these letters on the line of the painted title. */
-        Key font() {
-            return this == GAME ? DEFAULT : GuildCanvas.font(size(), this == MEDIUM ? 4 : 6);
-        }
-    }
-
-    /** A heading as it is written: its letters and its parts, cut with "…" where there is no room. */
-    record Heading(Letters letters, List<Words> words) {
-        /**
-         * The first {@link Letters} in which all parts together are at most {@code max} pixels wide. What is too wide
-         * even in the smallest loses its end, the widest part first.
-         */
-        static Heading fit(int max, Words... parts) {
-            for (var letters : Letters.values()) {
-                var all = new Heading(letters, List.of(parts));
-                if (all.width() <= max) return all;
-            }
-            var words = new ArrayList<>(List.of(parts));
-            var cut = new Heading(Letters.SMALL, words);
-            while (cut.width() > max) {
-                int widest = 0;
-                for (int i = 1; i < parts.length; i++) if (cut.width(i) > cut.width(widest)) widest = i;
-                String shorter = GuildCanvas.fit(Letters.SMALL.size(), parts[widest].text(), cut.width(widest) - 1);
-                words.set(widest, new Words(shorter, parts[widest].colour()));
-            }
-            return cut;
-        }
-
-        private int width(int part) {
-            return letters.width(words.get(part).text());
-        }
-
-        int width() {
-            return IntStream.range(0, words.size()).map(this::width).sum();
-        }
-    }
-
     /** The window's title: the painted window plus live digits, overlays and one text label. */
     static final class Title {
         private final int window;
@@ -276,26 +209,23 @@ final class MenuArt {
          */
         Title balance(String value, int line, int left, int right, String hex) {
             if (MenuArt.width(value, false) <= right - left) return digits(value, line, right, Align.RIGHT, hex);
-            boolean medium = Letters.MEDIUM.width(value) - 1 <= right - left;
-            return letters(value, medium ? Letters.MEDIUM : Letters.SMALL, LINE_Y[line], left, right, hex);
+            boolean medium = Letters.width(Letters.Size.M, value) <= right - left;
+            return letters(value, medium ? Letters.Size.M : Letters.Size.S, LINE_Y[line], left, right, hex);
         }
 
         /** Like {@link #balance}, in the small digits of line {@code line}. */
         Title smallBalance(String value, int line, int left, int right, String hex) {
             if (MenuArt.width(value, true) <= right - left) return small(value, line, right, Align.RIGHT, hex);
-            return letters(value, Letters.SMALL, SMALL_Y[line], left, right, hex);
+            return letters(value, Letters.Size.S, SMALL_Y[line], left, right, hex);
         }
 
-        private Title letters(String value, Letters letters, int digitsTop, int left, int right, String hex) {
-            // The advance of the last letter has a free pixel at its end.
-            String shown = GuildCanvas.fit(letters.size(), value, right - left + 1);
-            int width = letters.width(shown), top = digitsTop - (letters == Letters.MEDIUM ? 1 : 0);
-            return stamp(
-                    GuildCanvas.font(letters.size(), top),
-                    shown,
-                    right + 1 - width,
-                    width,
-                    TextColor.fromHexString(hex));
+        private Title letters(String value, Letters.Size size, int digitsTop, int left, int right, String hex) {
+            String shown = Letters.fit(size, value, right - left);
+            int width = Letters.width(size, shown);
+            Key font = Letters.font(size, digitsTop - (size == Letters.Size.M ? 1 : 0));
+            StringBuilder chars = new StringBuilder();
+            for (var run : Letters.runs(size, shown)) chars.append(run.chars());
+            return stamp(font, chars.toString(), right - width, width, TextColor.fromHexString(hex));
         }
 
         private Title write(String value, int line, int x, Align align, String hex, boolean small) {
@@ -334,20 +264,6 @@ final class MenuArt {
         /** A small green tick in the corner of {@code slot}: owned, done, in use. */
         Title tick(int slot) {
             return overlay((char) (TICK + slot / 9), TICK_WIDTH, 7 + slot % 9 * 18 + 11);
-        }
-
-        /** A heading on the title bar, its end at {@code right}. */
-        Title heading(int right, Heading heading) {
-            var letters = heading.letters();
-            int x = right - heading.width();
-            for (Words words : heading.words()) {
-                String text = letters.printable(words.text());
-                parts = parts.append(Component.text(LegendStyle.move(x - pen)).font(FONT))
-                        .append(Component.text(text, words.value()).font(letters.font()));
-                x += letters.width(text);
-                pen = x;
-            }
-            return this;
         }
 
         /** Text in the normal font on the title line, starting at {@code x} (only one, written last). */

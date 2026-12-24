@@ -1,780 +1,813 @@
-"""Guild menus of Legends (area ``guild``: font U+E800..U+EBFF, icons ``legendy/ui/guild/*``).
+"""The windows of the guild (area "guild" of legendy_gui.py) and everything that is laid over them, the font
+``mchosting:legendy_gildia`` (Java: GuildArt and the screens it names). The look is that of legendy_gui_look.py, the
+pictures are in legendy_gui_guild_art.py.
 
-Windows (Java: ``GuildArt``; window ``i`` = characters ``0xE800 + 4*i``):
+Names, numbers and sentences are written by the plugin with the live letters of legendy_letters.py; words that never
+change are painted here. Buttons that are not always there, signs and nodes are the sheets of SHEETS
+(legendy_gui_sheets.py), which GuildArt.Sheet counts in the same order (GuildFontTest compares the two).
 
-    0 panel (leader/deputy)   1 panel (member)   2 no guild      3 upgrade tree   4 upgrade details
-    5 treasury                6 deposit confirm  7 ranking       8 chronicle      9 members
-    10 member profile         11 invite          12 statistics   13 bosses        14 confirm
-    15 management
+Until 2026-12-24 these windows were drawn at half the size. Fiq: "menu gildii text low quality oraz ikonki".
 
-Overlay glyphs (counted down from U+EBFF): progress segments and the lit lines of the tree.
-Live text (names, numbers) uses the fonts ``legendy_guild/<size><y>`` (legendy_gui_guild_text.py).
-Positions here and in ``GuildArt.java`` must match.
-
-Preview with example data: ``python3 legendy_gui_guild.py preview <folder>``.
+Preview of the windows and of all sheets: python3 legendy_gui_guild.py <folder>
 """
-import math
 import os
 import sys
 
-from PIL import Image, ImageDraw, ImageEnhance
+from PIL import Image, ImageDraw
 
-import legendy_gui_guild_sprites as sp
-import legendy_gui_guild_text as live
+import legendy_figures as figures
+import legendy_gui as G
+import legendy_gui_duo as duo
+import legendy_gui_guild_art as art
+import legendy_gui_look as L
+import legendy_gui_sheets as sheets
+import legendy_gui_squad as squad
+import legendy_letters
 
-AREA = "guild"
-FIRST = 0xE800
-TOP = 0xEBFF
-# Overlay glyphs (Java: GuildArt).
-SEG_HOME, SEG_GOAL, SEG_RAID, ROW_MINE = TOP, TOP - 1, TOP - 2, TOP - 3
-EDGE_FIRST = TOP - 0x10           # 8 glyphs: shape "\" / "/" x level 0..3 -> EDGE_FIRST + 2*level + (shape == "/")
+FONT, FIRST = "legendy_gildia", 0xE000
+(HOME_MANAGER, HOME_MEMBER, NO_GUILD, TREE, NODE, TREASURY, DEPOSIT, RANKING, CHRONICLE, MEMBERS, PROFILE, INVITE, STATS, BOSSES,
+ CONFIRM, MANAGE) = range(16)                               # GuildArt
 
-BRANCH_COLORS = ("#FF7A45", "#5AA9FF", "#2FBF8F")
-BRANCH_DARK = ("#5A2418", "#1A3560", "#124A3A")
-BRANCH_NAMES = ("Furia", "Bastion", "Więź")
-OFFSET = (37, 27, 29, 19, 9, 11, 1)          # slot of node n in branch 0 (+3 per branch)
-EDGES = ((0, 1), (0, 2), (1, 3), (2, 3), (3, 4), (3, 5), (4, 6), (5, 6))
-
-g = None   # legendy_gui, set by build()
-
-
-# ---------------------------------------------------------------------------------------------
-# Small drawing helpers (GUI pixel coordinates, images at 2x).
-
-def S(v):
-    return round(v * 2)
+GREEN, GREY, RED, AMBER, BLUE = duo.GREEN, duo.GREY, duo.RED, duo.AMBER, duo.BLUE
+TREE_TONE, GOLD_TONE, BOOK_TONE = ("#23603A", "#7CE88F"), ("#7A5A1C", "#F6C453"), ("#7B4D35", "#FFC070")
+PLATE, WELL, STRIP = ("#22335F", "#121C38", "#4C6BAA"), ("#17264A", "#101B36", "#34507F"), ("#1B2B50", "#121D38", "#34507F")
+MUTED, PALE, DIM = "#A9B9DD", "#C9D6F5", "#7F8DB0"
+# The branches of the tree (GuildTree.BRANCH_NAMES): name, colours, what each upgrade adds to.
+BRANCHES = (("Furia", ("#7A2F1C", "#FF9A5A"), ("obrażeń", "broni")),
+            ("Bastion", ("#264E95", "#7DB4FF"), ("osłony", "na start sali")),
+            ("Więź", ("#1B6B49", "#6BE0A6"), ("mocy", "kompanów")))
 
 
-def C(value, alpha=255):
-    """A colour given as "#RRGGBB" or an RGBA tuple."""
-    return g.rgb(value, alpha) if isinstance(value, str) else tuple(value[:3]) + (alpha,)
+def s(v):
+    return L.s(v)
 
 
-def slot_center(slot):
-    x, y = g.slot_xy(slot)
-    return x + 9, y + 9
+def box_of(first, last):
+    return L.box_of(first, last)
 
 
-def node_slot(index):
-    return OFFSET[index % 7] + 3 * (index // 7)
+def row_y(row):
+    return 17 + 18 * row
 
 
-def paste(image, picture, x, y):
-    """Pastes a 2x picture with its top-left at GUI pixel (x, y)."""
-    image.alpha_composite(picture, (S(x), S(y)))
+def middle(box):
+    return (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
 
 
-def art(name, factor, gem=None):
-    """A sprite scaled for a 2x image: ``factor`` GUI pixels per art pixel."""
-    return sp.scaled(name, factor * 2, gem)
+# ---- pieces -------------------------------------------------------------------------------------------------------------
 
 
-def glow(image, cx, cy, radius, color, strength=110):
-    layer = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    for i in range(12, 0, -1):
-        r = radius * i / 12
-        a = round(strength * (1 - i / 12) ** 1.6)
-        d.ellipse((S(cx - r), S(cy - r), S(cx + r), S(cy + r)), fill=g.rgb(color, a))
-    image.alpha_composite(layer)
-
-
-def gradient_panel(image, box, top, bottom, outline=None, radius=3, width=1):
-    """A rounded panel with a vertical gradient."""
-    x0, y0, x1, y1 = box
-    w, h = S(x1 - x0), S(y1 - y0)
-    grad = Image.new("RGBA", (w, h))
-    gd = ImageDraw.Draw(grad)
-    for yy in range(h):
-        gd.line((0, yy, w, yy), fill=g.mix(top, bottom, yy / max(1, h - 1)))
-    mask = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 1, h - 1), radius=S(radius), fill=255)
-    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    layer.paste(grad, (0, 0), mask)
-    image.alpha_composite(layer, (S(x0), S(y0)))
-    if outline:
-        ImageDraw.Draw(image).rounded_rectangle((S(x0), S(y0), S(x1) - 1, S(y1) - 1), radius=S(radius),
-                                                outline=C(outline), width=S(width) if width >= 1 else 1)
-
-
-def slot_box(first, last, pad=0):
-    x0, y0, x1, y1 = g.slots_box(first, last)
-    return x0 + pad, y0 + pad, x1 + 1 - pad, y1 + 1 - pad
-
-
-def well(image, slot, outline="#2A3F5C", fill=None):
-    x, y = g.slot_xy(slot)
-    d = ImageDraw.Draw(image)
-    d.rounded_rectangle((S(x + 1), S(y + 1), S(x + 17) - 1, S(y + 17) - 1), radius=S(2.5),
-                        fill=g.rgb(fill or g.BG_DEEP, 235), outline=g.rgb(outline), width=2)
-
-
-def label(image, xy, value, size=6, color=None, anchor="lm", shadow=True):
-    g.text(ImageDraw.Draw(image), xy, value, size, color or g.TEXT, anchor=anchor, shadow=shadow)
-
-
-def fit_label(image, box, value, size=6, color=None):
-    g.fit_text(ImageDraw.Draw(image), box, value, size, color or g.TEXT)
-
-
-def divider(image, y, x0=8, x1=168, color=None):
-    d = ImageDraw.Draw(image)
-    color = color or g.GOLD_DARK
-    d.line((S(x0), S(y), S(x1), S(y)), fill=g.rgb(color), width=2)
-    cx = (x0 + x1) / 2
-    d.polygon([(S(cx), S(y - 2)), (S(cx + 2), S(y)), (S(cx), S(y + 2)), (S(cx - 2), S(y))], fill=g.rgb(g.GOLD))
-
-
-def title_strip(image, title=None, accent=None):
-    """The header over the title line (y 2..16). ``title``: painted text (None: Java writes it live)."""
-    gradient_panel(image, (4, 2, 172, 16), "#1B4A5F", "#123548", outline=accent or g.TURQUOISE)
-    d = ImageDraw.Draw(image)
-    for x in (9, 167):
-        d.polygon([(S(x), S(6)), (S(x + 3), S(9)), (S(x), S(12)), (S(x - 3), S(9))], fill=g.rgb(g.GOLD))
+def base(title=None, picture=None):
+    """The window with its slim bar; the plugin writes at the right end of the bar."""
+    image = L.window()
+    top, low, edge = (L.mix(c, L.GUILD[0], t) for c, t in ((L.HEAD, .5), (L.HEAD_LOW, .28), (L.HEAD_EDGE, .6)))
+    L.panel(image, (4, 3.5, G.W - 4, 16.5), top, low, edge, 2.8)
+    if picture is not None:
+        L.put(image, picture, (17, 10), 19, 12)
     if title:
-        g.text(d, (88, 9.2), title, 7.5, g.TEXT)
-
-
-def bottom_bar(image, slots=(45, 49, 53), extra=()):
-    """Row 5: a dark bar with wells for the navigation buttons."""
-    gradient_panel(image, (5, 106, 171, 126), "#14223C", "#0E1830", outline="#24405C", radius=3)
-    for slot in slots:
-        well(image, slot, outline=g.GOLD_DARK if slot in (45, 49) else "#3A4E6E")
-    for first, last, text, color in extra:
-        button_wide(image, first, last, text, color)
-
-
-def button_wide(image, first, last, text, color=None, sub=None):
-    """A wide painted button on row 5 (or any row)."""
-    color = color or g.TURQUOISE
-    box = slot_box(first, last, 1)
-    gradient_panel(image, box, g.PANEL_HI, g.PANEL, outline=color, radius=3)
-    x0, y0, x1, y1 = box
-    if sub:
-        fit_label(image, (x0, y0 + 1, x1, y0 + 9), text, 5.5, g.TEXT)
-        fit_label(image, (x0, y0 + 8, x1, y1 - 1), sub, 4.5, g.MUTED)
-    else:
-        fit_label(image, (x0, y0, x1, y1), text, 6, g.TEXT)
-
-
-def tile(image, first, last, text=None, accent=None, icon=True, sub=None, fill=None):
-    """A menu tile over slots ``first..last``: icon well in the first slot, label right of it."""
-    accent = accent or g.TURQUOISE
-    box = slot_box(first, last)
-    top, bottom = fill or ("#1D5168", "#123548")
-    gradient_panel(image, (box[0] + 0.5, box[1] + 0.5, box[2] - 0.5, box[3] - 0.5), top, bottom, outline=accent)
-    if icon:
-        well(image, first, outline=accent)
-    if text:
-        x0 = g.slot_xy(first)[0] + (19 if icon else 3)
-        x1 = box[2] - 2
-        y0, y1 = box[1], box[3]
-        if sub is None and (y1 - y0) < 20:
-            fit_label(image, (x0, y0 + 1, x1, y0 + 9), text, 6, g.TEXT)
-        elif sub is None:
-            fit_label(image, (x0, y0, x1, y1), text, 6.5, g.TEXT)
-        else:
-            fit_label(image, (x0, y0 + 1, x1, y0 + 9), text, 6, g.TEXT)
-            fit_label(image, (x0, y0 + 9, x1, y0 + 17), sub, 4.6, g.MUTED)
-
-
-def info_pill(image, box, text, color=None):
-    gradient_panel(image, box, "#10273A", "#0C1C2E", outline="#24405C", radius=2)
-    x0, y0, x1, y1 = box
-    label(image, (x0 + 4, (y0 + y1) / 2), text, 5, color or g.MUTED)
-
-
-def background(image, accent="#0F2540"):
-    """A soft vignette behind the content (rows 0..4)."""
-    glow(image, 88, 62, 80, accent, 90)
-
-
-def laurel(image, cx, cy, side, color=None, size=1.0):
-    d = ImageDraw.Draw(image)
-    color = g.rgb(color or g.GOLD)
-    for i in range(5):
-        a = math.radians(200 + i * 26) if side < 0 else math.radians(-20 - i * 26)
-        x = cx + side * 0 + math.cos(a) * 6 * size
-        y = cy - math.sin(a) * 6 * size
-        d.ellipse((S(x - 1.4 * size), S(y - 0.8 * size), S(x + 1.4 * size), S(y + 0.8 * size)), fill=color)
-
-
-# ---------------------------------------------------------------------------------------------
-# Upgrade node badges (item icons, 32x32; available ones animated).
-
-def badge(index, state, frame=0, frames=1):
-    size = 32
-    image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    branch = index // 7
-    ring = {"owned": g.SUCCESS, "maxed": g.GOLD, "available": g.GOLD, "short": g.WARNING,
-            "locked": g.LOCKED}[state]
-    fill = {"owned": "#123E36", "maxed": "#3A2C10", "available": "#1B3A50", "short": "#3A2A18",
-            "locked": "#161E30"}[state]
-    if state == "available":
-        t = 0.5 - 0.5 * math.cos(2 * math.pi * frame / frames)
-        halo = g.rgb(g.GOLD, round(40 + 110 * t))
-        d.ellipse((0, 0, 31, 31), fill=halo)
-        ring = g.mix(g.GOLD_DARK, "#FFF0B0", 0.35 + 0.65 * t)
-    if state == "maxed":
-        d.ellipse((0, 0, 31, 31), fill=g.rgb(g.GOLD, 90))
-    d.ellipse((1, 1, 30, 30), fill=g.rgb(fill), outline=g.rgb(ring) if isinstance(ring, str) else ring, width=3)
-    d.ellipse((4, 4, 27, 27), outline=g.rgb(BRANCH_COLORS[branch], 70 if state != "locked" else 30), width=1)
-    picture = sp.node_sprite(index).resize((24, 24), Image.NEAREST)
-    if state == "locked":
-        gray = ImageEnhance.Color(picture).enhance(0.15)
-        gray = ImageEnhance.Brightness(gray).enhance(0.55)
-        picture = gray
-    elif state == "short":
-        picture = ImageEnhance.Brightness(picture).enhance(0.85)
-    image.alpha_composite(picture, (4, 4))
-    if state in ("owned", "maxed"):
-        mark = sp.sprite("check").crop((1, 2, 15, 14)).resize((12, 10), Image.NEAREST)
-        d.ellipse((19, 19, 31, 31), fill=g.rgb(g.SUCCESS if state == "owned" else g.GOLD), outline=g.rgb(g.BG_DEEP))
-        d.line((22, 25, 24, 28, 29, 21), fill=g.rgb(g.BG_DEEP), width=2)
-        del mark
-    if state == "maxed":
-        for x, y in ((3, 4), (27, 3), (2, 22)):
-            d.line((x - 2, y, x + 2, y), fill=g.rgb("#FFF6C8"), width=1)
-            d.line((x, y - 2, x, y + 2), fill=g.rgb("#FFF6C8"), width=1)
-    if state == "locked":
-        lock = sp.sprite("lock").crop((3, 2, 13, 14)).resize((10, 12), Image.NEAREST)
-        image.alpha_composite(lock, (21, 19))
-    if state == "short":
-        d.ellipse((20, 20, 31, 31), fill=g.rgb(g.WARNING), outline=g.rgb(g.BG_DEEP))
-        d.rectangle((25, 22, 26, 27), fill=g.rgb(g.BG_DEEP))
-        d.rectangle((25, 29, 26, 29), fill=g.rgb(g.BG_DEEP))
+        L.text(image, (29.5, 10.4), title, 7.6, L.WHITE, "lm")
     return image
 
 
-def node_icons():
-    frames = 12
-    for i in range(21):
-        crown = i % 7 == 6
-        for state in ("owned" if not crown else "maxed", "short", "locked"):
-            g.icon(AREA, f"node_{i}_{state}", badge(i, state))
-        strip = Image.new("RGBA", (32, 32 * frames), (0, 0, 0, 0))
-        for f in range(frames):
-            strip.alpha_composite(badge(i, "available", f, frames), (0, 32 * f))
-        g.icon(AREA, f"node_{i}_available", strip)
-        g._json({"animation": {"frametime": 2, "interpolate": True, "width": 32, "height": 32}},
-                "textures", "item", "legendy", "ui", AREA, f"node_{i}_available.png.mcmeta")
+def _faded(picture, part=.5, color=0.):
+    """A picture of something that cannot be used now: grey (but for a part of its colour) and half transparent."""
+    grey = Image.blend(picture.convert("LA").convert("RGBA"), picture, color)
+    grey.putalpha(picture.getchannel("A").point(lambda v: round(v * part)))
+    return grey
 
 
-def node_picture(index, state):
-    """Badge for previews (first frame)."""
-    return badge(index, state, 3, 12)
+def tile(image, slot, name, picture, tone, under=None, seed=0, off=False, size=5.8, pic=(32, 17.5)):
+    """A big button of 3 x 2 slots: a picture, its name and a small line (painted, or live from the plugin)."""
+    x0, y0, x1, y1 = box_of(slot, slot + 11)
+    top, edge = GREY if off else tone
+    L.panel(image, (x0, y0, x1, y1), top if not off else "#1A2542", L.TILE_LOW, edge if not off else "#3B4A70", 2.6)
+    if not off:
+        for x, y, r in (((x0 + 5, y0 + 6, 1.2), (x1 - 5, y0 + 14.5, 1.1)), ((x1 - 5, y0 + 5.4, 1.2), (x0 + 5, y0 + 15, 1.1)))[seed % 2]:
+            L.spark(image, x, y, r, edge, 220)
+    mid = (x0 + x1) / 2
+    L.put(image, _faded(picture) if off else picture, (mid, y0 + 10.5), *pic, None if off else edge,
+          inside=(x0 + .5, y0 + .5, x1 - .5, y1 - .5))
+    L.text(image, (mid, y0 + 23), name, L.fitting(name, x1 - x0 - 3.5, size), DIM if off else L.WHITE)
+    if under:
+        L.text(image, (mid, y0 + 29.8), under, L.fitting(under, x1 - x0 - 3, 4.7), "#66749A" if off else MUTED)
 
 
-def plain_icon(name, gem=None, plate=None):
-    """A 16x16 sprite as a 32x32 icon, optionally on a round plate."""
-    image = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    if plate:
-        d = ImageDraw.Draw(image)
-        d.ellipse((1, 1, 30, 30), fill=g.rgb(plate[0]), outline=g.rgb(plate[1]), width=2)
-    image.alpha_composite(sp.scaled(name, 2, gem))
-    return image
+def bar(image, first, last, words, tone, picture=None, size=5.6, pic=(11, 10.5), color=L.WHITE):
+    """A button one row high, the picture and the words together in its middle."""
+    x0, y0, x1, y1 = box = box_of(first, last)
+    L.panel(image, box, tone[0], L.mix(tone[0], L.TILE_LOW, .55), tone[1], 2.4)
+    room = x1 - x0 - 4 - (pic[0] + 2.5 if picture is not None else 0)
+    size = L.fitting(words, room, size)
+    wide = L.width_of(words, size) + (pic[0] + 2.5 if picture is not None else 0)
+    left, y = (x0 + x1 - wide) / 2, (y0 + y1) / 2
+    if picture is not None:
+        L.put(image, picture, (left + pic[0] / 2, y), *pic)
+        left += pic[0] + 2.5
+    L.text(image, (left, y + .3), words, size, color, "lm")
 
 
-ICONS = {
-    # name: (sprite, plate)
-    "members": ("members", None), "invite": ("invite", None), "ranking": ("ranking", None),
-    "treasury": ("treasury", None), "stats": ("stats", None), "bosses": ("bosses", None),
-    "chronicle": ("chronicle", None), "tree": ("tree", None), "manage": ("manage", None),
-    "leave": ("leave", None), "profile": ("profile", None), "help": ("help", None),
-    "banner": ("banner", None), "coins_1": ("coins_1", None), "coins_2": ("coins_2", None),
-    "coins_3": ("coins_3", None), "coins_4": ("coins_4", None), "sack": ("sack", None),
-    "quill": ("quill", None), "check": ("check", None), "cross": ("cross", None),
-    "medal_1": ("medal_1", None), "medal_2": ("medal_2", None), "medal_3": ("medal_3", None),
-    "role_leader": ("role_leader", None), "role_officer": ("role_officer", None),
-    "role_member": ("role_member", None), "flag": ("flag", None), "flag_done": ("flag_done", None),
-    "filter": ("filter", None), "search": ("search", None), "lock": ("lock", None),
-    "hourglass": ("hourglass", None), "door": ("door", None), "upgrade": ("upgrade", None),
-    "demote": ("demote", None), "scroll": ("scroll", None),
-    "event_founded": ("banner", None), "event_deposit": ("coins_3", None),
-    "event_join": ("person_plus", None), "event_leave": ("person_minus", None),
-    "event_kick": ("person_x", None), "event_leader": ("role_leader", None),
-    "event_officer": ("role_officer", None), "event_demote": ("demote", None),
-    "event_upgrade": ("upgrade", None), "event_boss": ("bosses", None), "event_goal": ("flag", None),
-    "event_goal_done": ("flag_done", None), "event_other": ("scroll", None),
-}
+def question(image):
+    """The button in the last but one slot that says how it all works."""
+    box = box_of(52, 52)
+    L.panel(image, box, L.SLATE[0], L.mix(L.SLATE[0], L.TILE_LOW, .55), L.SLATE[1], 2.4)
+    x, y = middle(box)
+    L.text(image, (x, y + .3), "?", 9.4, "#BFE4FF")
 
 
-def menu_icons():
-    for name, (sprite_name, plate) in ICONS.items():
-        g.icon(AREA, name, plain_icon(sprite_name, plate=plate))
-    for b in range(3):
-        g.icon(AREA, f"branch_{b}", branch_emblem(b))
-    g.icon(AREA, "coins_off", ImageEnhance.Color(plain_icon("coins_2")).enhance(0.1))
-    frames = 10
-    strip = Image.new("RGBA", (32, 32 * frames), (0, 0, 0, 0))
-    for f in range(frames):
-        strip.alpha_composite(sparkle(f, frames), (0, 32 * f))
-    g.icon(AREA, "sparkle", strip)
-    g._json({"animation": {"frametime": 2, "interpolate": False, "width": 32, "height": 32}},
-            "textures", "item", "legendy", "ui", AREA, "sparkle.png.mcmeta")
+def plate(image, box, tone=PLATE, radius=2.6):
+    L.panel(image, box, *tone, radius)
 
 
-def sparkle(frame, frames):
-    """Coins jumping out of the treasury with twinkles (after a deposit)."""
-    image = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    coin = sp.sprite("coins_1").crop((4, 7, 12, 15))
-    for i, (x0, phase) in enumerate(((5, 0.0), (14, 0.33), (23, 0.66))):
-        t = (frame / frames + phase) % 1.0
-        y = 26 - 34 * t + 26 * t * t
-        if 0 <= t < 0.9:
-            image.alpha_composite(coin, (round(x0 + (i - 1) * 4 * t), max(0, min(24, round(y)))))
-    for i, (x, y) in enumerate(((4, 5), (26, 8), (16, 2), (9, 15), (24, 20))):
-        a = 0.5 + 0.5 * math.sin(2 * math.pi * (frame / frames + i * 0.27))
-        if a > 0.35:
-            r = 1 + round(2 * a)
-            col = g.rgb("#FFF6C8", round(255 * a))
-            d.line((x - r, y, x + r, y), fill=col, width=1)
-            d.line((x, y - r, x, y + r), fill=col, width=1)
-    return image
+def label(image, xy, words, size=5, color=PALE, anchor="mm", width=None):
+    L.text(image, xy, words, L.fitting(words, width, size) if width else size, color, anchor)
 
 
-def branch_emblem(branch):
-    """Round emblem of a branch: its colour and its first node's art."""
-    image = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    d.regular_polygon((16, 16, 15), 6, rotation=30, fill=g.rgb(BRANCH_DARK[branch]), outline=g.rgb(BRANCH_COLORS[branch]))
-    d.regular_polygon((16, 16, 13), 6, rotation=30, outline=g.rgb(BRANCH_COLORS[branch], 120))
-    picture = sp.node_sprite(branch * 7 + (3 if branch != 1 else 3)).resize((24, 24), Image.NEAREST)
-    image.alpha_composite(picture, (4, 4))
-    return image
+def list_panel(image, first=0, last=4):
+    """The ground of a list: rows ``first`` to ``last``. The lines between the rows come with the rows (LINE)."""
+    L.panel(image, (6.5, row_y(first) + .6, 169.5, row_y(last) + 17.9), *WELL, 2.8)
 
 
-# ---------------------------------------------------------------------------------------------
-# Overlay glyphs.
-
-def overlay(char, name, width, height, top, draw):
-    """Registers glyph ``char`` (``width`` x ``height`` GUI px, top at y=``top``); advance = width + 1."""
-    image = Image.new("RGBA", (S(width), S(height)), (0, 0, 0, 0))
-    draw(ImageDraw.Draw(image), image)
-    r, gg, b, a = image.getpixel((image.width - 1, image.height - 1))
-    image.putpixel((image.width - 1, image.height - 1), (r, gg, b, max(a, 1)))
-    g.glyph(AREA, char, name, image, height, 13 - top)
+def pager(image):
+    """The ground of the page number between its two arrows, slots 46 to 48."""
+    box = box_of(46, 48)
+    L.panel(image, box, "#0D1833", "#0D1833", "#26385F", 2.4)
 
 
-HOME_BAR_Y, GOAL_BAR_Y, RAID_BAR_Y = 45, 63, 63
+_seen = {}
 
 
-def overlays():
-    def segment(d, image):
-        d.rectangle((0, 0, image.width - 1, image.height - 1), fill=(255, 255, 255, 255))
-        d.rectangle((0, 0, image.width - 1, 1), fill=(255, 255, 255, 255))
-        d.rectangle((0, image.height - 2, image.width - 1, image.height - 1), fill=(190, 190, 190, 255))
-    overlay(SEG_HOME, "seg_home", 2, 4, HOME_BAR_Y, segment)
-    overlay(SEG_GOAL, "seg_goal", 2, 4, GOAL_BAR_Y, segment)
-    overlay(SEG_RAID, "seg_raid", 2, 4, RAID_BAR_Y + 0, segment)
-    for level in range(4):
-        for shape in ("\\", "/"):
-            char = EDGE_FIRST + 2 * level + (shape == "/")
-
-            def line(d, image, shape=shape):
-                w, h = image.size
-                if shape == "\\":
-                    d.line((S(1), S(1), w - S(1), h - S(1)), fill=(255, 255, 255, 255), width=4)
-                else:
-                    d.line((S(1), h - S(1), w - S(1), S(1)), fill=(255, 255, 255, 255), width=4)
-            overlay(char, f"edge_{level}_{'a' if shape == chr(92) else 'b'}", 20, 20, 26 + 18 * level - 1, line)
+def boss(zone, w, h):
+    """A boss of the game (legendy_figures.py)."""
+    key = zone, w, h
+    if key not in _seen:
+        _seen[key] = figures.figure(figures.boss(zone, figures.PORTRAIT[zone]), s(w), s(h))
+    return _seen[key]
 
 
-def edge_geometry(branch, parent, child):
-    """(x of the glyph's left edge, level, shape) of the line between two nodes of ``branch``."""
-    (px, py), (cx, cy) = slot_center(node_slot(branch * 7 + parent)), slot_center(node_slot(branch * 7 + child))
-    level = (min(py, cy) - 26) // 18
-    shape = "\\" if (cx - px) * (cy - py) > 0 else "/"
-    return min(px, cx) - 1, level, shape
-
-
-# ---------------------------------------------------------------------------------------------
-# Windows.
-
-def base(title=None, accent="#0F2540"):
-    image = g.canvas()
-    background(image, accent)
-    title_strip(image, title)
-    return image
-
-
-def crest(image, x, y, scale=2):
-    """The guild banner hanging from a golden rod (GUI px top-left)."""
-    picture = art("banner", scale)
-    glow(image, x + 8 * scale, y + 8 * scale, 12 * scale, g.GOLD, 60)
-    paste(image, picture, x, y)
+# ---- windows ------------------------------------------------------------------------------------------------------------
 
 
 def window_home(manager):
-    image = base(None, "#123B5A")
-    # Banner and info (rows 0..1).
-    gradient_panel(image, (6, 18, 170, 52), "#163E57", "#10283E", outline="#2A5A74", radius=3)
-    crest(image, 9, 18.5, 2)
-    d = ImageDraw.Draw(image)
-    # Development bar frame (live segments: 3 branches x 7, x = 48 + branch*25 + i*3).
-    for b in range(3):
-        x0 = 47 + b * 25
-        d.rounded_rectangle((S(x0), S(HOME_BAR_Y - 1.5), S(x0 + 22), S(HOME_BAR_Y + 5)), radius=S(1.5),
-                            fill=g.rgb(g.BG_DEEP), outline=g.rgb(BRANCH_DARK[b]), width=2)
-        for i in range(7):
-            x = x0 + 1 + i * 3
-            d.rectangle((S(x), S(HOME_BAR_Y), S(x + 2) - 1, S(HOME_BAR_Y + 4) - 1), fill=g.rgb("#22304A"))
-    # Chronicle (slots 7, 8, 16, 17).
-    box = slot_box(7, 17)
-    gradient_panel(image, (box[0] + 0.5, box[1] + 0.5, box[2] - 0.5, box[3] - 0.5), "#24405E", "#162A44",
-                   outline=g.GOLD_DARK)
-    paste(image, art("chronicle", 1.5), 139, 18.5)
-    fit_label(image, (box[0], 43, box[2], 51), "Kronika", 6, g.TEXT)
-    # Tiles rows 2..4.
-    tile(image, 18, 20, "Członkowie")
-    tile(image, 27, 29, "Zaproś gracza" if manager else "Mój profil")
-    tile(image, 36, 38, "Ranking wpłat")
-    tile(image, 24, 26, "Skarbiec", accent=g.GOLD_DARK)
-    tile(image, 33, 35, "Statystyki")
-    tile(image, 42, 44, "Bossowie", accent="#8E2230")
-    # The tree: big central tile.
-    box = slot_box(21, 41)
-    gradient_panel(image, (box[0] + 0.5, box[1] + 0.5, box[2] - 0.5, box[3] - 0.5), "#1F5A4A", "#123548",
-                   outline=g.GOLD, radius=4)
-    glow(image, 88, 70, 22, "#6BCB4B", 70)
-    paste(image, art("tree", 2), 72, 52)
-    fit_label(image, (box[0], 85, box[2], 93), "Drzewko rozwoju", 6.2, g.GOLD)
-    bottom_bar(image, (45, 49, 53), extra=[
-        (46, 47, "Zarządzanie" if manager else "Opuść gildię", g.GOLD_DARK if manager else "#8E2230"),
-        (51, 52, "Jak to działa?", "#3A4E6E")])
+    """The guild: its parts, the actions of the player and the bonuses. The plugin writes the name and all numbers."""
+    image = base(None, L.shield())
+    tile(image, 0, "Drzewko", art.tree(), TREE_TONE)
+    tile(image, 3, "Skarbiec", art.vault(), GOLD_TONE, seed=1)
+    tile(image, 6, "Członkowie", art.people(), L.MAP)
+    tile(image, 18, "Ranking", art.cup(), L.EGGS, seed=1)
+    tile(image, 21, "Bossowie", boss(6, 40, 26), L.TRIALS, pic=(34, 19))
+    tile(image, 24, "Kronika", art.chronicle(), BOOK_TONE, seed=1)
+    if manager:
+        bar(image, 36, 38, "Zaproś", GREEN, art.handshake())
+        bar(image, 39, 41, "Statystyki", L.SLATE, L.chart())
+        bar(image, 42, 44, "Zarządzaj", AMBER, duo.gear())
+    else:
+        bar(image, 36, 38, "Mój profil", BLUE, duo.pic_person())
+        bar(image, 39, 41, "Statystyki", L.SLATE, L.chart())
+        bar(image, 42, 44, "Opuść", RED, duo.door())
+    bonuses(image)
+    question(image)
     return image
 
 
-def window_noguild():
-    image = base("Gildie Legend", "#123B5A")
-    gradient_panel(image, (6, 18, 97, 52), "#163E57", "#10283E", outline="#2A5A74", radius=3)
-    crest(image, 9, 18.5, 2)
-    for i, (icon, text) in enumerate((("coins_3", "Wspólny skarbiec"), ("tree", "Premie w walce"),
-                                      ("ranking", "Ranking, kronika"))):
-        paste(image, art(icon, 0.5), 44, 20 + i * 10.5)
-        fit_label(image, (52, 20 + i * 10.5, 97, 28 + i * 10.5), text, 5.2, g.TEXT)
-    # Invitations panel header (cols 5..8, rows 0..1).
-    gradient_panel(image, (99, 18, 170, 52), "#1D3B5A", "#122840", outline=g.TURQUOISE, radius=3)
-    paste(image, art("scroll", 1), 103, 20)
-    label(image, (122, 27), "Zaproszenia", 6.2, g.TEXT)
-    # Create button (cols 0..3, rows 2..3).
-    box = slot_box(18, 30)
-    gradient_panel(image, (box[0] + 0.5, box[1] + 0.5, box[2] - 0.5, box[3] - 0.5), "#2B6A4E", "#174430",
-                   outline=g.SUCCESS, radius=4)
-    paste(image, art("banner", 1), 10, 55)
-    paste(image, art("person_plus", 1), 27, 55)
-    fit_label(image, (box[0] + 1, 72, box[2] - 1, 80), "Załóż gildię", 6.6, g.TEXT)
-    fit_label(image, (box[0] + 1, 80, box[2] - 1, 87), "nazwa: 3–16 znaków", 4.6, g.MUTED)
-    tile(image, 36, 39, None, icon=True, accent="#3A4E6E")
-    # Invitation rows (cols 4..8, rows 2..4).
-    for row in range(3):
-        first = 22 + row * 9
-        tile(image, first, first + 2, None, accent="#2A5A74", icon=False)
-        well(image, first + 3, outline=g.SUCCESS)
-        well(image, first + 4, outline=g.ERROR)
-    bottom_bar(image, (45, 49, 53), extra=[(51, 52, "Jak to działa?", "#3A4E6E")])
+BONUS_SIGNS = (L.crossed, L.shield, lambda: L.emblem("paw", 64, "#9BF0C0"))
+BONUS_X = (34, 70, 105)                                     # middle of the three signs; the numbers begin 6 px further
+
+
+def bonuses(image):
+    """The three bonuses of the guild at the bottom; they lead to the tree."""
+    plate(image, box_of(46, 51), STRIP)
+    for x, sign in zip(BONUS_X, BONUS_SIGNS):
+        L.put(image, sign(), (x, 116.2), 11, 10.5)
+
+
+def window_none():
+    """Without a guild: what it is good for, the invitations and the way to a guild of one's own."""
+    image = base("Gildie", L.shield())
+    tile(image, 0, "Bonusy w walce", L.crossed(), L.WEAPONS, "dla całej gildii", size=5.4)
+    tile(image, 3, "Wspólny skarbiec", art.vault(), GOLD_TONE, "kupuje ulepszenia", 1, size=5.4)
+    tile(image, 6, "Razem na bossów", boss(6, 40, 26), L.TRIALS, "rajd i ranking", size=5.4, pic=(34, 19))
+    list_panel(image, 2, 4)
+    bar(image, 46, 51, "Załóż gildię", GREEN, art.banner(), 6.6, (12, 12.5))
+    question(image)
     return image
+
+
+# ---- the tree
+
+NODE_COLUMNS = (1, 0, 2, 1, 0, 2, 1)                        # of the seven upgrades of a branch (GuildArt.OFFSET)
+NODE_ROWS = (4, 3, 3, 2, 1, 1, 0)
+EDGES = ((0, 1), (0, 2), (1, 3), (2, 3), (3, 4), (3, 5), (4, 6), (5, 6))        # GuildTree.EDGES
+
+
+def node_center(branch, node):
+    return 16 + 18 * (3 * branch + NODE_COLUMNS[node]), 26 + 18 * NODE_ROWS[node]
 
 
 def window_tree():
-    image = g.canvas()
-    background(image, "#0F2540")
-    # Branch columns.
-    for b in range(3):
+    image = L.window()
+    for b, (name, (top, edge), _) in enumerate(BRANCHES):
         x0 = 7 + 54 * b
-        gradient_panel(image, (x0 + 0.5, 17.5, x0 + 53.5, 106), g.mix(BRANCH_DARK[b], g.BG, 0.25),
-                       g.mix(BRANCH_DARK[b], g.BG, 0.75), outline=g.mix(BRANCH_COLORS[b], g.BG, 0.45), radius=3)
-        # Laurels around the crown and a faint emblem in the upper diamond.
-        cx, cy = slot_center(1 + 3 * b)
-        glow(image, cx, cy, 13, g.GOLD, 70)
-        cx2, cy2 = slot_center(10 + 3 * b)
-        em = branch_emblem(b)
-        em = em.resize((S(14), S(14)), Image.NEAREST)
-        em.putalpha(em.getchannel("A").point(lambda a: a * 0.35))
-        image.alpha_composite(em, (S(cx2 - 7), S(cy2 - 7)))
-    # Header: the three branch names (rank written live at the right).
-    gradient_panel(image, (4, 2, 172, 16), "#1B4A5F", "#123548", outline=g.TURQUOISE)
-    for b in range(3):
-        x0 = 7 + 54 * b
-        label(image, (x0 + 4, 9.4), BRANCH_NAMES[b], 6, BRANCH_COLORS[b])
-    d = ImageDraw.Draw(image)
-    # Dim lines of the graph (lit ones are overlay glyphs).
-    for b in range(3):
+        L.panel(image, (x0 + .75, 3.5, x0 + 53.25, 16.5), top, L.mix(top, L.TILE_LOW, .4), edge, 2.8)
+        L.put(image, BONUS_SIGNS[b](), (x0 + 7.4, 10), 10.5, 9.5)
+        L.text(image, (x0 + 13.4, 10.4), name, 5.8, L.WHITE, "lm")
+        L.panel(image, (x0 + .75, 17.6, x0 + 53.25, 106.7), L.mix(top, "#0E1730", .62), L.mix(top, "#0C1428", .82), L.mix(edge, "#16244A", .62), 2.8)
+        d = ImageDraw.Draw(image)
         for parent, child in EDGES:
-            (px, py), (cx, cy) = slot_center(node_slot(b * 7 + parent)), slot_center(node_slot(b * 7 + child))
-            d.line((S(px), S(py), S(cx), S(cy)), fill=g.rgb(g.LOCKED), width=4)
-    bottom_bar(image, (45, 49, 53))
-    for first, last in ((46, 48), (50, 52)):
-        gradient_panel(image, slot_box(first, last, 1), "#10273A", "#0C1C2E", outline="#24405C", radius=2)
-    label(image, (29, 111.5), "Skarbiec", 4.6, g.MUTED)
-    label(image, (102, 111.5), "Wspólny cel", 4.6, g.MUTED)
+            (ax, ay), (bx, by) = node_center(b, parent), node_center(b, child)
+            for color, wide in (("#070D1E", 3.2), (L.mix(edge, "#1A2748", .68), 1.6)):
+                d.line((s(ax), s(ay), s(bx), s(by)), fill=G.rgb(color), width=s(wide))
+    bar_plain(image, 46, 48, GOLD_TONE, art.vault(), (13, 11))
+    bar_plain(image, 49, 51, L.EGGS, art.flag(), (10, 11))
+    question(image)
     return image
 
 
-BRANCH_ICON = ("node_3", "node_10", "node_17")
+def bar_plain(image, first, last, tone, picture, pic):
+    """A button whose words the plugin writes behind the picture, from 17 px on."""
+    x0, y0, x1, y1 = box = box_of(first, last)
+    L.panel(image, box, tone[0], L.mix(tone[0], L.TILE_LOW, .55), tone[1], 2.4)
+    L.put(image, picture, (x0 + 9, (y0 + y1) / 2), *pic)
+
+
+NODE_LOOKS = 4                                              # bought, affordable, too expensive, closed (GuildArt.look)
+
+
+def node_plate(image, branch, node, look, box):
+    """An upgrade as it stands in the tree."""
+    x0, y0, x1, y1 = box
+    top, edge = BRANCHES[branch][1]
+    picture = art.node(7 * branch + node)
+    if look == 0:
+        L.panel(image, box, L.mix(top, edge, .38), L.mix(top, edge, .02), edge, 3, .75)
+    elif look == 1:
+        L.panel(image, box, "#6A5220", "#33291A", "#FFD25A", 3, .75)
+    elif look == 2:
+        L.panel(image, box, "#2A3A68", "#17223F", "#8494BE", 3)
+    else:
+        L.panel(image, box, L.mix("#141D38", edge, .06), "#0F172D", L.mix("#2C3A5E", edge, .16), 3)
+        picture = _faded(picture, .58, .62)
+    size = (x1 - x0) * .7
+    L.put(image, picture, ((x0 + x1) / 2, (y0 + y1) / 2), size, size, shadow=look < 3)
+    if look == 0:
+        _tick(image, x1 - 3.1, y1 - 3.1, 2.9)
+
+
+def _tick(image, x, y, r):
+    d = ImageDraw.Draw(image)
+    d.ellipse((s(x - r), s(y - r), s(x + r), s(y + r)), fill=G.rgb("#1F7A4C"), outline=G.rgb("#A8FFC9"), width=2)
+    d.line([(s(x + a * r), s(y + b * r)) for a, b in ((-.5, .02), (-.12, .42), (.52, -.38))], fill=G.rgb(L.WHITE), width=s(.75), joint="curve")
+
+
+# ---- one upgrade
+
+LEFT, CENTER, RIGHT = box_of(0, 20), box_of(3, 23), box_of(6, 26)       # three cards, three rows high
+
+
+def _cards(image):
+    for box, edge in ((LEFT, "#3E568C"), (CENTER, "#5D7FBF"), (RIGHT, "#3E568C")):
+        L.panel(image, box, "#22335F", "#121C38", edge, 3)
 
 
 def window_node():
-    image = base("Ulepszenie", "#123B5A")
-    box = slot_box(0, 20)
-    gradient_panel(image, (box[0] + 0.5, box[1] + 0.5, 60.5, box[3] - 0.5), "#163E57", "#10283E",
-                   outline="#2A5A74", radius=4)
-    glow(image, 34, 44, 20, g.GOLD, 50)
-    d = ImageDraw.Draw(image)
-    d.ellipse((S(34 - 13), S(44 - 13), S(34 + 13), S(44 + 13)), outline=g.rgb(g.GOLD_DARK), width=2)
-    gradient_panel(image, (62, 17.5, 169.5, 70.5), "#163E57", "#10283E", outline="#2A5A74", radius=4)
-    for i, name in enumerate(("Koszt", "Skarbiec", "Brakuje")):
-        x0 = 7 + 54 * i
-        gradient_panel(image, (x0 + 1, 72, x0 + 53, 88), "#10273A", "#0C1C2E", outline="#24405C", radius=3)
-        label(image, (x0 + 27, 76.5), name, 4.6, g.MUTED, anchor="mm")
-    gradient_panel(image, (8, 90, 168, 105), "#10273A", "#0C1C2E", outline="#24405C", radius=3)
-    bottom_bar(image, (45, 46, 53))
-    box = slot_box(47, 51, 1)
-    gradient_panel(image, box, "#1D5168", "#123548", outline=g.GOLD, radius=3)
+    """One upgrade: what the guild has now, the upgrade, what it will have."""
+    image = base()
+    _cards(image)
+    label(image, (middle(LEFT)[0], LEFT[1] + 6.4), "Teraz", 5.6)
+    label(image, (middle(RIGHT)[0], RIGHT[1] + 6.4), "Po zakupie", 5.6, "#A5F7C4")
+    plate(image, box_of(27, 35), STRIP)
+    bar_plain(image, 46, 52, GOLD_TONE, art.vault(), (13, 11))
+    label(image, (43, 116.3), "W skarbcu", 5.4, "#FFE9B0", "lm")
     return image
+
+
+# ---- money
+
+AMOUNTS = ("100", "500", "1 000", "5 000", "Wszystko")      # GuildMoneyScreens.AMOUNTS
+AMOUNT_SLOTS = (18, 21, 24, 27, 30, 33)
+
+
+def _amount(image, k, slot, off=False):
+    picture = art.gift(k) if k < 4 else art.sack()
+    if off:
+        bar(image, slot, slot + 2, AMOUNTS[k], ("#1A2542", "#33415F"), _faded(picture), 6 if k < 4 else 5.4, (13, 11), DIM)
+    else:
+        bar(image, slot, slot + 2, AMOUNTS[k], GOLD_TONE, picture, 6.4 if k < 4 else 5.6, (13, 11))
 
 
 def window_treasury():
-    image = base("Skarbiec gildii", "#2A3A20")
-    gradient_panel(image, (6, 18, 170, 52), "#2A3A2E", "#13283A", outline=g.GOLD_DARK, radius=3)
-    glow(image, 30, 36, 22, g.GOLD, 120)
-    paste(image, art("treasury", 2), 13, 19)
-    for x, y in ((8, 44), (42, 46), (46, 40)):
-        paste(image, art("coins_1", 0.5), x, y)
-    for x, y in ((15, 20), (44, 24), (12, 34)):
-        d = ImageDraw.Draw(image)
-        d.line((S(x - 1.5), S(y), S(x + 1.5), S(y)), fill=g.rgb("#FFF6C8"), width=2)
-        d.line((S(x), S(y - 1.5), S(x), S(y + 1.5)), fill=g.rgb("#FFF6C8"), width=2)
-    label(image, (58, 21.5), "Saldo gildii", 4.8, g.MUTED)
-    paste(image, art("coins_2", 0.5), 57, 26)
-    d = ImageDraw.Draw(image)
-    d.line((S(58), S(37.5), S(166), S(37.5)), fill=g.rgb("#2A5A74"), width=1)
-    label(image, (58, 40.5), "Twoje PG", 4.6, g.MUTED)
-    label(image, (112, 40.5), "Twój wkład", 4.6, g.MUTED)
-    # Goal row (row 2): text and bar.
-    gradient_panel(image, (6, 54, 170, 70), "#10273A", "#0C1C2E", outline="#24405C", radius=3)
-    paste(image, art("flag", 0.5), 9, 55.5)
-    bar = (10, GOAL_BAR_Y - 1.5, 166, GOAL_BAR_Y + 5.5)
-    d.rounded_rectangle(tuple(S(v) for v in bar), radius=S(1.5), fill=g.rgb(g.BG_DEEP), outline=g.rgb(g.GOLD_DARK),
-                        width=2)
-    # Deposit buttons (rows 3..4).
-    amounts = ("100", "500", "1 000", "5 000", "Całe saldo", "Inna kwota")
-    for i, text in enumerate(amounts):
-        first = 27 + 9 * (i // 3) + 3 * (i % 3)
-        tile(image, first, first + 2, text + (" PG" if i < 4 else ""), accent=g.GOLD_DARK,
-             sub=None if i < 4 else None, fill=("#2A3F2E", "#162C2A"))
-    bottom_bar(image, (45, 49, 53), extra=[(46, 47, "Ranking wpłat", "#3A4E6E"), (51, 52, "Kronika", "#3A4E6E")])
+    image = base("Skarbiec", art.vault())
+    left, right = box_of(0, 12), box_of(4, 17)
+    L.panel(image, left, "#6A4E1A", "#1E1C2A", GOLD_TONE[1], 2.8)
+    L.put(image, art.vault(), (left[0] + 17, middle(left)[1]), 30, 27, GOLD_TONE[1], inside=(left[0] + .5, left[1] + .5, left[2] - .5, left[3] - .5))
+    label(image, (left[0] + 35, left[1] + 10.6), "W skarbcu", 5, "#FFE9B0", "lm")
+    plate(image, right)
+    trough(image, GOAL_BAR)
+    for k in range(5):
+        _amount(image, k, AMOUNT_SLOTS[k])
+    bar(image, 33, 35, "Inna kwota", L.TEAL, art.quill(), 5.2, (10.5, 10.5))
+    plate(image, box_of(36, 44), STRIP)
+    bar(image, 46, 48, "Ranking", L.EGGS, art.cup(), pic=(12, 11))
+    bar(image, 49, 51, "Wpłaty", BOOK_TONE, art.chronicle(), pic=(13, 11))
+    question(image)
     return image
 
 
-def window_confirm(kind):
-    title = {"deposit": "Potwierdź wpłatę", "confirm": "Potwierdzenie"}[kind]
-    image = base(title, "#2A3A20" if kind == "deposit" else "#3A1A28")
-    gradient_panel(image, (6, 18, 170, 88), "#163E57", "#10283E", outline="#2A5A74", radius=4)
-    if kind == "deposit":
-        glow(image, 88, 34, 20, g.GOLD, 110)
-        paste(image, art("coins_4", 2), 72, 18)
-    else:
-        glow(image, 88, 32, 16, g.WARNING, 90)
-        d = ImageDraw.Draw(image)
-        d.regular_polygon((S(88), S(33), S(13)), 3, rotation=0, fill=g.rgb("#3A2A18"), outline=g.rgb(g.WARNING))
-        d.rectangle((S(87), S(27), S(89) - 1, S(36)), fill=g.rgb(g.WARNING))
-        d.rectangle((S(87), S(38.5), S(89) - 1, S(40.5)), fill=g.rgb(g.WARNING))
-    for first, last, text, color, fill in ((36, 39, "Potwierdź", g.SUCCESS, ("#2B6A4E", "#174430")),
-                                           (41, 44, "Anuluj", g.ERROR, ("#6A2B36", "#401720"))):
-        box = slot_box(first, last)
-        gradient_panel(image, (box[0] + 0.5, box[1] + 0.5, box[2] - 0.5, box[3] - 0.5), *fill, outline=color, radius=4)
-        well(image, first, outline=color)
-        fit_label(image, (box[0] + 18, box[1], box[2], box[3]), text, 7, g.TEXT)
-    bottom_bar(image, (45, 53))
+def window_deposit():
+    """What the player and the treasury have before and after."""
+    image = base("Wpłata do skarbca", art.vault())
+    for box, words, picture, tone in ((LEFT, "Twoje punkty", art.sack(), L.TEAL), (RIGHT, "Skarbiec gildii", art.vault(), GOLD_TONE)):
+        L.panel(image, box, L.mix(tone[0], "#22335F", .45), "#121C38", tone[1], 3)
+        x = middle(box)[0]
+        label(image, (x, box[1] + 6.4), words, 5.2, L.WHITE, width=box[2] - box[0] - 4)
+        L.put(image, picture, (x, box[1] + 18.2), 22, 15.4, tone[1])
+    x, y = middle(CENTER)
+
+    def arrow(d, u):
+        L.poly(d, u, ((0, 32), (112, 32), (112, 6), (168, 50), (112, 94), (112, 68), (0, 68)), "#2FA96B")
+        L.poly(d, u, ((0, 32), (112, 32), (112, 6), (168, 50), (0, 50)), "#7CF0B0")
+    L.put(image, L._drawing(168, 100, arrow), (x, y - 2), 28, 17, "#64E99B")
+    plate(image, box_of(27, 35), STRIP)
+    box = box_of(36, 44)
+    L.panel(image, box, L.mix(GREEN[0], "#FFFFFF", .06), L.mix(GREEN[0], L.TILE_LOW, .4), GREEN[1], 2.8, .75)
+    box = box_of(46, 52)
+    L.text(image, (middle(box)[0], middle(box)[1] + .3), "Wpłaty nie da się cofnąć.", 5.4, "#FFC98A")
     return image
 
 
-def list_rows(image, rows=5, head=True, accent="#2A5A74"):
-    for r in range(rows):
-        box = slot_box(9 * r, 9 * r + 8)
-        gradient_panel(image, (box[0] + 0.5, box[1] + 0.5, box[2] - 0.5, box[3] - 0.5), "#173F55", "#10283E",
-                       outline=accent, radius=3)
-        if head:
-            well(image, 9 * r, outline=accent)
-
-
-def page_pill(image):
-    gradient_panel(image, (26, 126.5, 150, 137.5), "#14223C", "#0E1830", outline="#24405C", radius=3)
+# ---- lists
 
 
 def window_ranking():
-    image = g.canvas()
-    background(image, "#2A2A10")
-    gradient_panel(image, (4, 2, 172, 16), "#1B4A5F", "#123548", outline=g.GOLD)
-    laurel(image, 46, 9, -1)
-    laurel(image, 112, 9, 1)
-    g.text(ImageDraw.Draw(image), (79, 9.2), "Ranking wpłat", 7.5, g.TEXT)
-    gradient_panel(image, (126, 4.5, 169, 13.5), "#0E2A3A", "#0A1E2C", outline=g.TURQUOISE, radius=3)
-    label(image, (147.5, 9.2), "od aktualizacji", 4.3, g.TURQUOISE, anchor="mm")
-    list_rows(image)
-    for r in range(5):
-        well(image, 9 * r + 1, outline=g.GOLD_DARK)
-    bottom_bar(image, (45, 47, 49, 51, 53))
-    page_pill(image)
-    return image
-
-
-def window_chronicle():
-    image = g.canvas()
-    background(image, "#1A2440")
-    gradient_panel(image, (4, 2, 172, 16), "#1B4A5F", "#123548", outline=g.TURQUOISE)
-    paste(image, art("chronicle", 0.5), 40, 5)
-    paste(image, art("chronicle", 0.5), 128, 5)
-    g.text(ImageDraw.Draw(image), (88, 9.2), "Kronika gildii", 7.5, g.TEXT)
-    list_rows(image)
-    bottom_bar(image, (45, 46, 47, 49, 51, 53))
-    page_pill(image)
+    image = base("Ranking wpłat", art.cup())
+    list_panel(image)
+    pager(image)
+    bar(image, 49, 51, "Wpłać", GOLD_TONE, art.point(), 6, (10.5, 10.5))
+    question(image)
     return image
 
 
 def window_members():
-    image = base("Członkowie gildii", "#123B5A")
-    list_rows(image)
-    bottom_bar(image, (45, 46, 47, 49, 51, 53))
-    page_pill(image)
-    return image
-
-
-def window_profile():
-    image = base("Profil członka", "#123B5A")
-    gradient_panel(image, (6, 18, 170, 52), "#163E57", "#10283E", outline="#2A5A74", radius=3)
-    glow(image, 34, 30, 16, g.TURQUOISE, 70)
-    well(image, 1, outline=g.GOLD)
-    well(image, 10, outline="#2A5A74")
-    for i, name in enumerate(("Wpłaty", "Zwycięstwa", "Ostatnia wygrana")):
-        x0 = 7 + 54 * i
-        gradient_panel(image, (x0 + 1, 54, x0 + 53, 70), "#10273A", "#0C1C2E", outline="#24405C", radius=3)
-        label(image, (x0 + 27, 58.5), name, 4.6, g.MUTED, anchor="mm")
-    for i in range(3):
-        first = 27 + 3 * i
-        tile(image, first, first + 11, None, accent="#2A5A74")
-    bottom_bar(image, (45, 49, 53))
+    image = base("Członkowie", art.people())
+    list_panel(image)
+    pager(image)
+    question(image)
     return image
 
 
 def window_invite():
-    image = base("Zaproś gracza", "#123B5A")
-    box = slot_box(0, 35)
-    gradient_panel(image, (box[0], box[1], box[2], box[3]), "#132E44", "#0E2034", outline="#2A5A74", radius=3)
-    for slot in range(36):
-        well(image, slot, outline="#243A56")
-    tile(image, 36, 39, "Szukaj po nicku", accent=g.TURQUOISE, sub="wpisz nick na czacie")
-    gradient_panel(image, (79.5, 89.5, 169.5, 106), "#10273A", "#0C1C2E", outline="#24405C", radius=3)
-    bottom_bar(image, (45, 47, 49, 51, 53))
-    page_pill(image)
+    image = base("Zaproś gracza", art.handshake())
+    list_panel(image)
+    pager(image)
+    bar(image, 49, 51, "Wpisz nick", L.TEAL, duo.glass(), 5.4, (10, 10))
+    question(image)
     return image
 
 
-STATS_ROWS_NOW = (("coins_3", "Wpłaty graczy (ranking)"), ("members", "Wpłacający gracze"),
-                  ("bosses", "Zwycięstwa członków"))
-STATS_ROWS_ALL = (("treasury", "Saldo skarbca"), ("upgrade", "Kupione ulepszenia"),
-                  ("coins_4", "Łączne wpłaty"), ("scroll", "W tym wcześniejsze środki"))
-STATS_Y_NOW = (27, 37, 47)
-STATS_Y_ALL = (67, 77, 87, 97)
+TABS = (("Wszystko", 0, 3), ("Skarbiec", 3, 2), ("Skład", 5, 2), ("Bossowie", 7, 2))       # Chronicle.Filter: words, slot, slots
 
 
-def section(image, y, text):
+def _tab(image, k, on, x=None):
+    words, first, slots = TABS[k]
+    x0, y0, x1, y1 = box_of(first, first + slots - 1)
+    if x is not None:
+        x0, x1 = x + .75, x + .75 + x1 - x0
+    top, low, edge = ((L.mix(BOOK_TONE[0], "#FFFFFF", .06), L.mix(BOOK_TONE[0], L.TILE_LOW, .45), BOOK_TONE[1]) if on
+                      else ("#1B2A50", "#142040", "#304775"))
+    L.panel(image, (x0, y0, x1, y1), top, low, edge, 2.4)
+    L.text(image, ((x0 + x1) / 2, (y0 + y1) / 2 + .3), words, L.fitting(words, x1 - x0 - 3.4, 5.6), L.WHITE if on else MUTED)
+
+
+def window_chronicle():
+    image = base("Kronika", art.chronicle())
+    for k in range(len(TABS)):
+        _tab(image, k, False)
+    list_panel(image, 1, 4)
+    pager(image)
+    return image
+
+
+# ---- a member
+
+ROWS = ((art.point, "Wpłaty"), (L.crossed, "Wygrane walki"), (L.clock, "Ostatnia"))
+
+
+def window_profile():
+    image = base(None, None)
+    x0, y0, x1, y1 = LEFT
+    L.panel(image, LEFT, "#2A4684", "#121C38", L.GUILD[1], 3)
+    soft = Image.new("RGBA", image.size, (0, 0, 0, 0))
+    ImageDraw.Draw(soft).ellipse((s(x0 + 9), s(y0 + 34), s(x1 - 9), s(y0 + 43)), fill=G.rgb("#0A1226", 190))
+    image.alpha_composite(soft)
+    for x, y, r in ((x0 + 6, y0 + 9, 1.3), (x1 - 6, y0 + 13, 1.2), (x0 + 7, y0 + 29, 1), (x1 - 7, y0 + 31, 1.1)):
+        L.spark(image, x, y, r, L.GUILD[1], 220)
+    for row, (picture, words) in enumerate(ROWS):
+        box = box_of(3 + 9 * row, 8 + 9 * row)
+        plate(image, box)
+        L.put(image, picture(), (box[0] + 9, middle(box)[1]), 11.5, 11)
+        label(image, (box[0] + 18, middle(box)[1] + .3), words, 5.4, PALE, "lm")
+    plate(image, box_of(46, 52), STRIP)
+    return image
+
+
+# ---- numbers
+
+
+def _sum(image, slot, words, picture, tone):
+    """A tile with a number: the plugin writes it under the picture and over the words."""
+    x0, y0, x1, y1 = box = box_of(slot, slot + 11)
+    L.panel(image, box, L.mix(tone[0], "#22335F", .3), "#121C38", tone[1], 2.6)
+    mid = (x0 + x1) / 2
+    L.put(image, picture, (mid, y0 + 8.6), 26, 13, inside=(x0 + .5, y0 + .5, x1 - .5, y1 - .5))
+    label(image, (mid, y0 + 30), words, 5, PALE, width=x1 - x0 - 4)
+
+
+def _between(image, x, sign):
+    """A plus or an equals sign on the edge of two tiles."""
     d = ImageDraw.Draw(image)
-    w = d.textlength(text, font=g.font(5.6)) / 2
-    d.line((S(10), S(y), S(88 - w / 2 - 5), S(y)), fill=g.rgb(g.TURQUOISE), width=2)
-    d.line((S(88 + w / 2 + 5), S(y), S(166), S(y)), fill=g.rgb(g.TURQUOISE), width=2)
-    g.text(d, (88, y), text, 5.6, g.TURQUOISE)
+    y = 35.5
+    d.ellipse((s(x - 5), s(y - 5), s(x + 5), s(y + 5)), fill=G.rgb("#0C1530"), outline=G.rgb("#7DA9FF"), width=3)
+    if sign == "+":
+        d.rectangle((s(x - 2.6), s(y - .6), s(x + 2.6), s(y + .6)), fill=G.rgb(L.WHITE))
+        d.rectangle((s(x - .6), s(y - 2.6), s(x + .6), s(y + 2.6)), fill=G.rgb(L.WHITE))
+    else:
+        for dy in (-1.5, 1.5):
+            d.rectangle((s(x - 2.4), s(y + dy - .6), s(x + 2.4), s(y + dy + .6)), fill=G.rgb(L.WHITE))
 
 
 def window_stats():
-    image = base("Statystyki gildii", "#123B5A")
-    section(image, 21.5, "Od aktualizacji panelu")
-    for (icon, text), y in zip(STATS_ROWS_NOW, STATS_Y_NOW):
-        gradient_panel(image, (8, y, 168, y + 9.5), "#173F55", "#10283E", outline="#2A5A74", radius=2)
-        paste(image, art(icon, 0.5), 10, y + 0.7)
-        label(image, (20, y + 4.9), text, 5.2, g.TEXT)
-    section(image, 61.5, "Cała historia gildii")
-    for (icon, text), y in zip(STATS_ROWS_ALL, STATS_Y_ALL):
-        gold = icon == "coins_4"
-        gradient_panel(image, (8, y, 168, y + 9.5), "#2E3A24" if gold else "#173F55", "#10283E",
-                       outline=g.GOLD_DARK if gold else "#2A5A74", radius=2)
-        paste(image, art(icon, 0.5), 10, y + 0.7)
-        label(image, (20, y + 4.9), text, 5.2, g.GOLD if gold else g.TEXT)
-    bottom_bar(image, (45, 47, 49, 53))
-    page_pill(image)
+    image = base("Statystyki", L.chart())
+    _sum(image, 0, "w skarbcu", art.vault(), GOLD_TONE)
+    _sum(image, 3, "wydane na drzewko", art.tree(), TREE_TONE)
+    _sum(image, 6, "razem wpłacone", art.gift(3), BLUE)
+    _between(image, 61.5, "+")
+    _between(image, 115.5, "=")
+    _sum(image, 18, "kupione ulepszenia", art.node(6), L.WEAPONS)
+    _sum(image, 21, "wygrane walki", L.crossed(), L.TRIALS)
+    _sum(image, 24, "osoby z wpłatą", art.people(), L.MAP)
+    plate(image, box_of(36, 44), STRIP)
+    bar(image, 46, 48, "Ranking", L.EGGS, art.cup(), pic=(12, 11))
+    bar(image, 49, 51, "Kronika", BOOK_TONE, art.chronicle(), pic=(13, 11))
+    question(image)
     return image
 
 
 def window_bosses():
-    image = base("Bossowie gildii", "#3A1A28")
-    gradient_panel(image, (6, 18, 170, 52), "#3A1E2E", "#1C1A30", outline="#8E2230", radius=3)
-    glow(image, 24, 35, 16, "#E0483C", 80)
-    paste(image, art("bosses", 2), 8, 19)
-    # Raid (row 2).
-    gradient_panel(image, (6, 54, 170, 70), "#2A1E40", "#181A34", outline="#5B3A9E", radius=3)
-    d = ImageDraw.Draw(image)
-    d.rounded_rectangle((S(10), S(RAID_BAR_Y - 1.5), S(103), S(RAID_BAR_Y + 5.5)), radius=S(1.5),
-                        fill=g.rgb(g.BG_DEEP), outline=g.rgb("#5B3A9E"), width=2)
-    # Top hunters (rows 3..4): 3 per row.
-    for r in range(2):
-        for i in range(3):
-            first = 27 + 9 * r + 3 * i
-            tile(image, first, first + 2, None, accent="#5A2A3A")
-    bottom_bar(image, (45, 49, 53), extra=[(46, 48, "Próby mistrzów", "#8E2230")])
+    image = base("Bossowie", L.crossed())
+    x0, y0, x1, y1 = box = box_of(0, 17)
+
+    def back(p):
+        L.spikes(p, "#B8324E")
+    L.panel(image, box, "#6A2440", "#1A1428", L.TRIALS[1], 2.8, picture=back)
+    inside = (x0 + .5, y0 + .5, x1 - .5, y1 - .5)
+    for zone, x, w, h, drop in ((3, 100, 40, 30, 4), (8, 152, 40, 34, 3), (6, 127, 44, 36, 2)):
+        L.put(image, boss(zone, w, h), (x, middle(box)[1] + drop), w, h, inside=inside)
+    label(image, (x0 + 5, y0 + 6.6), "Wygrane walki", 5.4, "#FFD0D6", "lm")
+    x0, y0, x1, y1 = box = box_of(18, 26)
+    L.panel(image, box, "#3A2468", "#171738", "#B98AFF", 2.6)
+    label(image, (x0 + 4, y0 + 5.6), "Rajd świata: Nox", 5.2, L.WHITE, "lm")
+    trough(image, RAID_BAR)
+    for place, tone in enumerate((("#5A4520", "#F6C453"), ("#3B4A6C", "#C9D6F5"), ("#573522", "#E79A63"))):
+        _hunter(image, 27 + 3 * place, place + 1, tone)
+    bar(image, 46, 51, "Próby Mistrzów", L.TRIALS, L.crossed(), 6.2, (13, 12))
+    question(image)
     return image
+
+
+def _hunter(image, slot, place, tone):
+    """The tile of one of the three best hunters: the medal; the head stands in the middle slot, the plugin writes below."""
+    x0, y0, x1, y1 = box = box_of(slot, slot + 11)
+    L.panel(image, box, tone[0], "#141E3C", L.mix(tone[1], "#22335F", .25), 2.6)
+    L.put(image, art.place(place), (x0 + 9.5, y0 + 9.5), 13, 14)
+    d = ImageDraw.Draw(image)
+    d.rounded_rectangle((s(x0 + 17.5), s(y0 + .8), s(x0 + 35.5), s(y0 + 18.4)), radius=s(2), fill=G.rgb("#0C1530", 150))
+
+
+GOAL_BAR, RAID_BAR = (104, 37, 62), (11, 64, 72)            # left, top and width of what fills the bars (GuildArt)
+BAR_HIGH = 5
+
+
+def trough(image, bar_of):
+    x, y, wide = bar_of
+    L.panel(image, (x - 1, y - 1, x + wide + 1, y + BAR_HIGH + 1), "#070D1E", "#0B1329", "#3A5080", 1.8)
+
+
+# ---- questions and duties
+
+
+def window_confirm():
+    image = base()
+    plate(image, box_of(0, 26))
+    wide(image, 27, "Nie, wróć", L.SLATE)
+    return image
+
+
+def wide(image, slot, words, tone, size=6.8):
+    """A button of 4 x 2 slots."""
+    x0, y0, x1, y1 = box = box_of(slot, slot + 12)
+    L.panel(image, box, L.mix(tone[0], "#FFFFFF", .04), L.mix(tone[0], L.TILE_LOW, .5), tone[1], 2.8)
+    x, y = middle(box)
+    L.text(image, (x, y + .3), words, L.fitting(words, x1 - x0 - 6, size))
 
 
 def window_manage():
-    image = base("Zarządzanie gildią", "#2A3A20")
-    tiles = (("Zaproś gracza", "lista online i nick"), ("Członkowie i rangi", "zastępcy, usuwanie"),
-             ("Wspólny cel", "wybierz w drzewku"), ("Kup ulepszenia", "tylko lider"),
-             ("Zmiany w składzie", "kronika: skład"), ("Opuść gildię", "lider: najpierw przekaż"))
-    for i, (text, sub) in enumerate(tiles):
-        first = 9 * (i // 2) + 5 * (i % 2)
-        tile(image, first, first + 3, text, sub=sub, accent="#8E2230" if i == 5 else g.TURQUOISE)
-    gradient_panel(image, (6, 72, 170, 105), "#10273A", "#0C1C2E", outline="#24405C", radius=3)
-    label(image, (10, 77), "Twoje uprawnienia", 5, g.MUTED)
-    bottom_bar(image, (45, 49, 53))
+    image = base("Zarządzanie", duo.gear())
+    tile(image, 0, "Zaproś gracza", art.handshake(), GREEN, "albo wpisz nick", size=5.6, pic=(26, 17))
+    tile(image, 3, "Członkowie", art.people(), L.MAP, "rangi i usuwanie", 1)
+    tile(image, 6, "Wspólny cel", art.flag(), L.EGGS, "wybierz w drzewku")
+    _manage_buy(image)
+    tile(image, 21, "Zmiany w składzie", art.chronicle(), BOOK_TONE, "kto doszedł i odszedł", size=5.4)
+    _manage_leave(image)
+    plate(image, box_of(36, 44), STRIP)
     return image
 
 
-WINDOWS = [
-    ("home_manager", lambda: window_home(True)),
-    ("home_member", lambda: window_home(False)),
-    ("noguild", window_noguild),
-    ("tree", window_tree),
-    ("node", window_node),
-    ("treasury", window_treasury),
-    ("deposit", lambda: window_confirm("deposit")),
-    ("ranking", window_ranking),
-    ("chronicle", window_chronicle),
-    ("members", window_members),
-    ("profile", window_profile),
-    ("invite", window_invite),
-    ("stats", window_stats),
-    ("bosses", window_bosses),
-    ("confirm", lambda: window_confirm("confirm")),
-    ("manage", window_manage),
+def _manage_buy(image, slot=18, off=False):
+    tile(image, slot, "Ulepszenia", art.tree(), TREE_TONE, "kupuje lider" if off else "kup w drzewku", 1, off)
+
+
+def _manage_leave(image, slot=24, off=False):
+    tile(image, slot, "Opuść gildię", duo.door(), RED, "lider nie może" if off else "wpłaty zostają", 1, off, 5.6, (20, 17))
+
+
+WINDOWS = {HOME_MANAGER: lambda: window_home(True), HOME_MEMBER: lambda: window_home(False), NO_GUILD: window_none, TREE: window_tree,
+           NODE: window_node, TREASURY: window_treasury, DEPOSIT: window_deposit, RANKING: window_ranking, CHRONICLE: window_chronicle,
+           MEMBERS: window_members, PROFILE: window_profile, INVITE: window_invite, STATS: window_stats, BOSSES: window_bosses,
+           CONFIRM: window_confirm, MANAGE: window_manage}
+
+# ---- what is laid over them ---------------------------------------------------------------------------------------------
+
+
+def _line(image):
+    ImageDraw.Draw(image).line((s(10), s(35) + 1, s(166), s(35) + 1), fill=G.rgb("#2C4270"), width=2)
+
+
+def _mine(image):
+    """The row of the player."""
+    L.panel(image, (7.4, 18, 168.6, 35), "#234A78", "#1A3158", "#4FC3E8", 2.2)
+
+
+def _empty(picture):
+    return lambda image: L.put(image, picture(), (88, 44), 36, 20, "#5F86D8")
+
+
+def _row_button(words, tone, picture):
+    def paint(image):
+        x0, y0, x1, y1 = 116, 18, 168, 34
+        L.panel(image, (x0, y0, x1, y1), tone[0], L.mix(tone[0], L.TILE_LOW, .5), tone[1], 2.6)
+        size = L.fitting(words, 37, 5.8)
+        left = (x0 + x1 - L.width_of(words, size) - 11) / 2
+        L.put(image, picture(), (left + 4.5, 26), 9, 8)
+        L.text(image, (left + 11, 26.3), words, size, L.WHITE, "lm")
+    return paint
+
+
+def _refuse(image):
+    L.panel(image, (98, 54, 114, 70), RED[0], L.mix(RED[0], L.TILE_LOW, .5), RED[1], 2.6)
+    L.put(image, duo.cross(), (106, 62), 7, 7)
+
+
+def _event(picture, color):
+    def paint(image):
+        L.panel(image, (8.5, 36.5, 23.5, 51.5), color, L.mix(color, "#0C1428", .5), L.mix(color, "#FFFFFF", .42), 2.6)
+        L.put(image, picture(), (16, 44), 11.4, 11.4)
+    return paint
+
+
+def _place(n):
+    return lambda image: L.put(image, art.place(n), (16, 26.2), 14, 15.2)
+
+
+def _node(row, branch, node, look):
+    y = row_y(row)
+    return lambda image: node_plate(image, branch, node, look, (7.5, y + .5, 24.5, y + 17.5))
+
+
+def _nodes(row):
+    """The upgrades of a row of the tree: branch after branch, node after node, look after look (GuildArt.node)."""
+    return [_node(row, b, n, look) for b in range(3) for n in range(7) if NODE_ROWS[n] == row for look in range(NODE_LOOKS)]
+
+
+def _edge(rising):
+    """A lit line between two upgrades, coloured by the plugin."""
+    def paint(image):
+        a, b = ((16, 98), (34, 80)) if rising else ((16, 80), (34, 98))
+        for wide, alpha in ((4, 70), (2.2, 255)):
+            layer = Image.new("RGBA", image.size, (255, 255, 255, 0))
+            ImageDraw.Draw(layer).line((s(a[0]), s(a[1]), s(b[0]), s(b[1])), fill=(255, 255, 255, alpha), width=s(wide))
+            image.alpha_composite(layer)
+    return paint
+
+
+def _goal_flag(image):
+    """The upgrade the guild saves for."""
+    d = ImageDraw.Draw(image)
+    d.ellipse((s(15.4), s(17.2), s(25), s(26.8)), fill=G.rgb("#5D3C8F"), outline=G.rgb("#E3C8FF"), width=3)
+    L.put(image, art.flag(), (20.6, 21.9), 5.8, 6, shadow=False)
+
+
+def _branch(b):
+    return lambda image: L.put(image, BONUS_SIGNS[b](), (17, 10), 19, 12.5)
+
+
+def _picture(index):
+    """The upgrade large in its window."""
+    def paint(image):
+        x, y = middle(CENTER)
+        edge = BRANCHES[index // 7][1][1]
+        L.put(image, art.node(index), (x, y - 3), 32, 32, edge, inside=(CENTER[0] + .5, CENTER[1] + .5, CENTER[2] - .5, CENTER[3] - 8))
+    return paint
+
+
+def _words(b):
+    def paint(image):
+        for i, words in enumerate(BRANCHES[b][2]):
+            squad.ink(image, (middle(LEFT)[0], LEFT[1] + 38.6 + 6.6 * i), words, L.fitting(words, 48, 5.2), PALE)
+    return paint
+
+
+def _bought(image):
+    """In place of the right card: nothing left to buy here."""
+    L.panel(image, RIGHT, "#1F6A46", "#122B2E", "#64E99B", 3)
+    x, y = middle(RIGHT)
+    L.put(image, art.tick("#8FF5B8"), (x, y - 6), 22, 19, "#64E99B")
+    L.text(image, (x, y + 11), "Kupione", 6.6)
+    L.text(image, (x, y + 18), "działa zawsze", 4.8, "#BFF2D3")
+
+
+def _goal(words, tone, done, color=L.WHITE, faded=False):
+    def paint(image):
+        flag = art.flag("#35B877", "#A5F7C4", True) if done else art.flag()
+        bar(image, 36, 38, words, tone, _faded(flag) if faded else flag, 5.4, (9.5, 10.5), color)
+    return paint
+
+
+def _buy(tone, glow=False):
+    def paint(image):
+        L.panel(image, box_of(39, 44), L.mix(tone[0], "#FFFFFF", .16 if glow else .04), L.mix(tone[0], L.TILE_LOW, .15 if glow else .45),
+                L.mix(tone[1], "#FFFFFF", .5) if glow else tone[1], 2.8, 1 if glow else .5)
+    return paint
+
+
+def _aim(index):
+    """The upgrade the guild saves for, in the treasury."""
+    return lambda image: node_plate(image, index // 7, index % 7, 1, (82.5, 25.5, 101.5, 44.5))
+
+
+def _amount_off(k):
+    if k < 5:
+        return lambda image: _amount(image, k, 18, True)
+    return lambda image: bar(image, 18, 20, "Inna kwota", ("#1A2542", "#33415F"), _faded(art.quill()), 5.2, (10.5, 10.5), DIM)
+
+
+def _fill(k):
+    """A piece of a bar, 1, 2, 4 ... 64 px long, coloured by the plugin."""
+    def paint(image):
+        wide = 1 << k
+        d = ImageDraw.Draw(image)
+        d.rectangle((0, 0, s(wide) - 1, s(BAR_HIGH) - 1), fill=(222, 222, 222, 255))
+        d.rectangle((0, 0, s(wide) - 1, s(1.75) - 1), fill=(255, 255, 255, 255))
+        d.rectangle((0, s(BAR_HIGH - 1), s(wide) - 1, s(BAR_HIGH) - 1), fill=(168, 168, 168, 255))
+    return paint
+
+
+def _act(name, under, picture, tone=GREEN, off=False, pic=(24, 17)):
+    """What one can do with a member, at the place of the first of the three tiles."""
+    return lambda image: tile(image, 27, name, picture(), tone, under, 0, off, 5.8, pic)
+
+
+ACTS = [                                                    # GuildArt.Act
+    _act("Awansuj", "na zastępcę", art.star, BLUE), _act("Odbierz rangę", "zostanie członkiem", art._demoted, AMBER),
+    _act("Ranga", "nadaje ją lider", art.star, off=True), _act("Przekaż władzę", "zostanie liderem", art.crown, GOLD_TONE),
+    _act("Przekaż władzę", "może tylko lider", art.crown, off=True),
+    _act("Usuń z gildii", "wpłaty zostają", lambda: art._person("#FFE1E4", "x", "#FF7C86"), RED),
+    _act("Usuń z gildii", "nie możesz", lambda: art._person("#FFFFFF", "x"), off=True),
+    _act("Ranking", "Twoje miejsce", art.cup, L.EGGS), _act("Lista", "wszyscy w gildii", art.people, L.MAP, pic=(32, 17.5)),
+    _act("Opuść gildię", "wpłaty zostają", duo.door, RED), _act("Opuść gildię", "lider nie może", duo.door, off=True),
 ]
 
 
-def build(gui):
-    global g
-    g = gui
-    for index, (name, draw) in enumerate(WINDOWS):
-        g.window(AREA, index, draw())
-    overlays()
-    node_icons()
-    menu_icons()
-    live.build(g)
+def _asked(picture):
+    return lambda image: L.put(image, picture(), (31, 44), 36, 36, "#7DA9FF", inside=(8.25, 18.25, 60, 70))
+
+
+QUESTIONS = [_asked(p) for p in (duo.door, lambda: art._person("#FFE1E4", "x", "#FF7C86"), art.crown, art.star, art._demoted)]
+YES = [lambda image, w=w, tone=tone: wide(image, 32, w, tone) for w, tone in (
+    ("Opuść gildię", RED), ("Usuń z gildii", RED), ("Przekaż władzę", GOLD_TONE), ("Mianuj zastępcą", GREEN), ("Odbierz rangę", AMBER))]
+
+
+def _raid(words, tone, color=L.WHITE):
+    def paint(image):
+        x0, y0, x1, y1 = 116, 54, 168, 70
+        L.panel(image, (x0, y0, x1, y1), tone[0], L.mix(tone[0], L.TILE_LOW, .5), tone[1], 2.6)
+        L.text(image, ((x0 + x1) / 2, 62.3), words, L.fitting(words, 47, 5.6), color)
+    return paint
+
+
+ROWS5, ROWS4 = tuple(18 * r for r in range(1, 5)), tuple(18 * r for r in range(1, 4))
+# name, box (left, top, width, height), painters, how much lower they are drawn again; the order of GuildArt.Sheet.
+SHEETS = (
+    # The lists: lines, the row of the player, what is there when nobody is, buttons and signs of a row.
+    ("line", (10, 35, 156, 1), [_line], ROWS4),
+    ("mine", (7, 18, 162, 17), [_mine], ROWS5),
+    ("nobody", (68, 33, 40, 22), [_empty(p) for p in (art.handshake, art.cup, art.people, art.chronicle)], (18, 21)),
+    ("button", (116, 18, 52, 16), [_row_button("Dołącz", BLUE, duo.arrow), _row_button("Zaproś", GREEN, duo.letter),
+                                   _row_button("Wysłane", AMBER, L.clock)], ROWS5),
+    ("refuse", (98, 54, 16, 16), [_refuse], (18, 36)),
+    ("tab", (7, 17, 54, 18), [lambda image, k=k: _tab(image, k, True, 7) for k in range(4)], ()),
+    ("event", (8, 36, 16, 16), [_event(p, c) for p, c in art.EVENTS], ROWS4),
+    ("medal", (8, 18, 16, 16), [_place(n) for n in (1, 2, 3)], (18, 36)),
+    ("invite", (79, 107, 54, 18), [lambda image: bar(image, 49, 51, "Zaproś", GREEN, art.handshake())], ()),
+    # The tree.
+    *((f"node_{row}", (7, row_y(row), 18, 18), _nodes(row), ()) for row in range(5)),
+    ("edge", (14, 78, 22, 22), [_edge(False), _edge(True)], (-18, -36, -54)),
+    ("goal_flag", (15, 17, 11, 10), [_goal_flag], ROWS5),
+    # One upgrade.
+    ("branch", (7, 3, 20, 14), [_branch(b) for b in range(3)], ()),
+    ("upgrade", (62, 18, 52, 44), [_picture(i) for i in range(21)], ()),
+    ("bonus", (9, 51, 50, 17), [_words(b) for b in range(3)], ()),
+    ("bought", (115, 17, 54, 54), [_bought], ()),
+    ("goal", (7, 89, 54, 18), [_goal("Ustaw cel", L.EGGS, False), _goal("To jest cel", L.EGGS, True),
+                               _goal("Cel", ("#1A2542", "#33415F"), False, DIM, True)], ()),
+    ("buy", (61, 89, 108, 18), [_buy(GREEN), _buy(GREEN, True), _buy(("#4A2A2A", "#C98A6A")), _buy(("#1F2A48", "#3E4E74"))], ()),
+    # The treasury and the bars.
+    ("target", (82, 25, 20, 20), [_aim(i) for i in range(21)], ()),
+    ("amount_off", (7, 53, 54, 18), [_amount_off(k) for k in range(6)], (18,)),
+    ("fill", (0, 0, 64, BAR_HIGH), [_fill(k) for k in range(7)], (GOAL_BAR[1], RAID_BAR[1])),
+    # A member, the questions, the duties, the raid.
+    ("act", (7, 71, 54, 36), ACTS, ()),
+    ("question", (8, 18, 52, 53), QUESTIONS, ()),
+    ("yes", (97, 71, 72, 36), YES, ()),
+    ("duty_off", (7, 53, 54, 36), [lambda image: _manage_buy(image, 18, True), lambda image: _manage_leave(image, 18, True)], ()),
+    ("raid", (116, 54, 52, 16), [_raid("Dołącz", BLUE), _raid("Bierzesz udział", GREEN), _raid("Odbierz nagrodę", GOLD_TONE),
+                                 _raid("Odebrane", ("#1D4A3A", "#4C9A74"), "#BFF2D3"), _raid("Cel zdobyty", GREY, MUTED)], ()),
+)
+
+
+def _cells():
+    for name, box, painters, further in SHEETS:
+        if name == "fill":
+            yield name, box, painters, further              # painted at the edge of the window, used only further down
+        else:
+            yield name, box, painters, (box[1], *(box[1] + move for move in further))
+
+
+# ---- build --------------------------------------------------------------------------------------------------------------
+
+
+RING = 10                                                   # pictures of the ring around an upgrade that can be bought
+HEAD_SCALE, HEAD_UP = 2.6, 15                               # the head on the card of a member; an ordinary one: 1 and 3
+
+
+def _ring(k):
+    """A golden ring that swells and fades (an item, because only items can move)."""
+    import math
+    t = .5 - .5 * math.cos(2 * math.pi * k / RING)
+    image = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    big = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    for grow, wide, alpha in ((0, 14, 60 + 60 * t), (4, 7, 150 + 105 * t)):
+        d.rounded_rectangle((grow, grow, 255 - grow, 255 - grow), radius=44, outline=G.rgb(L.mix("#FFC23D", "#FFF6CF", t), round(alpha)), width=wide)
+    image.alpha_composite(big.resize((64, 64), Image.LANCZOS))
+    return image
+
+
+def _ring_item():
+    strip = Image.new("RGBA", (64, 64 * RING), (0, 0, 0, 0))
+    for k in range(RING):
+        strip.paste(_ring(k), (0, 64 * k))
+    G.icon("guild", "ring", strip)
+    G._json({"animation": {"frametime": 2}}, "textures", "item", "legendy", "ui", "guild", "ring.png.mcmeta")
+
+
+def _head_item():
+    """The head of a member as large as the card of the profile (slot 10): the game draws it with the skin of the player."""
+    G._json({"model": {"type": "minecraft:special", "base": "mchosting:item/legendy/ui/guild/head", "model": {"type": "minecraft:player_head"}},
+             "oversized_in_gui": True}, "items", "legendy", "ui", "guild", "head.json")
+    G._json({"parent": "minecraft:item/template_skull",
+             "display": {"gui": {"rotation": [30, 45, 0], "translation": [0, HEAD_UP, 0], "scale": [HEAD_SCALE] * 3}}},
+            "models", "item", "legendy", "ui", "guild", "head.json")
+
+
+def build(_=None):
+    for index, painter in WINDOWS.items():
+        G.window("guild", index, painter())
+    G._json({"providers": sheets.font(FONT, FIRST, _cells(), G._save)}, "font", FONT + ".json")
+    legendy_letters.build()
+    _ring_item()
+    _head_item()
+
+
+def preview(folder):
+    os.makedirs(folder, exist_ok=True)
+    for index, painter in WINDOWS.items():
+        painter().save(os.path.join(folder, f"window_{index:02}.png"))
+
+    def save(image, *path):
+        ground = Image.new("RGBA", image.size, G.rgb("#17264A"))
+        ground.alpha_composite(image)
+        ground.save(os.path.join(folder, path[-1]))
+    sheets.font(FONT, FIRST, _cells(), save)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) >= 3 and sys.argv[1] == "preview":
-        import legendy_gui_guild_preview
-        legendy_gui_guild_preview.main(sys.argv[2])
-    else:
-        print(__doc__)
+    preview(sys.argv[1])

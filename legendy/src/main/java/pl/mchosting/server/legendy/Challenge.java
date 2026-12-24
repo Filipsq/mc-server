@@ -113,24 +113,24 @@ enum Challenge {
             case NORMAL -> List.of();
             case NIGHTMARE ->
                 List.of(
-                        "Punkty gildii za bossa: 200 + 10 × (nr lochu − 1)",
-                        "(od " + guildPoints(0) + " do " + guildPoints(49) + " PG)",
+                        "Za bossa: od " + guildPoints(0) + " do " + guildPoints(49) + " punktów gildii,",
+                        "im dalszy loch, tym więcej",
                         "Kryształy za sale i bossa jak w lochu",
                         "Szansa na broń z bossa");
             case RUSH ->
                 List.of(
-                        "Za każdego bossa: " + guildPoints(4) + "–" + guildPoints(49) + " PG",
+                        "Za każdego bossa: " + guildPoints(4) + "–" + guildPoints(49) + " punktów gildii",
                         "i kryształy jak za bossa danej krainy",
                         "Szansa na broń z każdego bossa");
             case TOWER ->
                 List.of(
-                        "Za każde piętro: " + guildPoints(4) + "–" + guildPoints(49) + " PG",
+                        "Za każde piętro: " + guildPoints(4) + "–" + guildPoints(49) + " punktów gildii",
                         "i kryształy jak za bossa danej krainy",
                         "Szansa na broń z każdego bossa");
             case RAID ->
                 List.of(
-                        "Za zwycięstwo: " + guildPoints(49) + " PG",
-                        "Po osiągnięciu celu serwera: 1000 PG",
+                        "Za zwycięstwo: " + Chronicle.points(guildPoints(49)),
+                        "Po osiągnięciu celu serwera: " + Chronicle.points(1000),
                         "(raz dziennie, kliknij Rozpocznij ponownie)");
         };
     }

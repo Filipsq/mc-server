@@ -123,7 +123,7 @@ final class GuildLedger {
         NO_GUILD("Nie należysz do gildii"),
         NOT_POSITIVE("Kwota musi być większa od zera"),
         TOO_LARGE("Za duża kwota naraz"),
-        NOT_ENOUGH("Masz za mało PG"),
+        NOT_ENOUGH("Masz za mało punktów gildii"),
         OVERFLOW("Skarbiec nie pomieści takiej kwoty");
 
         final String message;

@@ -33,17 +33,6 @@ import pl.mchosting.server.legendy.Expedition.Member;
  * adds to the treasury together); the file is written by the writer thread, newest state last.
  */
 final class Guilds {
-    // Kept for older callers; the tree logic lives in GuildTree.
-    static final int[] COST = GuildTree.COST;
-    static final String[] BRANCH = {
-        "Furia • +3% obrażeń broni", "Bastion • +3 osłony na salę", "Więź • +5% mocy aktywnej pomocników"
-    };
-    static final String[] CROWNS = {
-        "Rozpęd • krytyk daje 10 energii",
-        "Aegis • perfekcyjny unik daje 12 osłony",
-        "Rezonans • kombinacja odnawia moc broni"
-    };
-    static final String[] TITLES = GuildTree.TITLES;
     /** How long an invitation stays valid. */
     static final long INVITE_MILLIS = 5 * 60_000L;
 
@@ -364,7 +353,7 @@ final class Guilds {
         return GuildLedger.deposit(exists(g), value, wallet(id), bank(g), given(g, id));
     }
 
-    /** Moves {@code value} PG from the player's wallet to the guild treasury in one step. */
+    /** Moves {@code value} points from the player's wallet to the guild treasury in one step. */
     boolean donate(UUID id, long value) {
         if (checkDeposit(id, value) != GuildLedger.Check.OK) return false;
         String g = guild(id), wallet = "points." + id, bank = "bank." + g;
@@ -449,6 +438,11 @@ final class Guilds {
                                 net.kyori.adventure.text.event.ClickEvent.runCommand("/legendy gildia odrzuc " + g)))
                 .append(LegendStyle.text(" <#9AA8C4>• ważne 5 min, przyjmij w Legendach")));
         return null;
+    }
+
+    /** Whether an invitation of guild {@code g} still waits for the answer of {@code id}. */
+    boolean invited(UUID id, String g) {
+        return invites(id).stream().anyMatch(invite -> invite.guild().equals(g));
     }
 
     /** Valid invitations of a player, newest first (expired ones are dropped). */
@@ -620,7 +614,8 @@ final class Guilds {
                 0,
                 boss,
                 new HashMap<>()));
-        for (Member m : party) m.tell("<#F6C453>+" + points + " PG • wpłać je w skarbcu gildii (/legendy gildia)");
+        for (Member m : party)
+            m.tell("<#F6C453>+" + Chronicle.points(points) + " • wpłać je w skarbcu (/legendy gildia)");
     }
 
     boolean raidReady(Member m) {
@@ -629,7 +624,7 @@ final class Guilds {
         UUID id = m.player.getUniqueId();
         if (amount("raidPlayer." + id) == day && amount("claimed." + id) != day) {
             commit(Map.of("points." + id, "" + (amount("points." + id) + 1000), "claimed." + id, "" + day));
-            m.tell("<green>Premia rajdowa • 1000 PG");
+            m.tell("<green>Premia rajdowa • " + Chronicle.points(1000));
         } else m.tell("<yellow>Rajd zakończony. Nowy cel o północy.");
         return false;
     }

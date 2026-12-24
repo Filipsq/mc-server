@@ -92,7 +92,7 @@ final class WareScreen extends MenuScreen {
 
     /** Whether {@code rest} crystals have no room after the word on the button that asks. */
     static boolean longRest(String rest) {
-        return MenuArt.Letters.SMALL.width(rest) - 1 > GEMS_ROOM;
+        return Letters.width(Letters.Size.S, rest) > GEMS_ROOM;
     }
 
     /** A button: grey with a red price when the player has too little, else green, or asking for the second click. */

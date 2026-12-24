@@ -96,10 +96,8 @@ final class PackModelsTest {
     void everyItemModelUsedInTheCodeIsInThePack() throws IOException {
         missing.clear();
         // Literal ids in the sources.
-        Pattern modelCall = Pattern.compile("\\.model\\(\\s*player,\\s*\"(\\w+)\",\\s*\"(\\w+)\"\\s*\\)");
+        Pattern modelCall = Pattern.compile("\\.model\\(\\s*(?:ui\\.)?player,\\s*\"(\\w+)\",\\s*\"(\\w+)\"\\s*\\)");
         Pattern styleIcon = Pattern.compile("LegendStyle\\.icon\\(\\s*\"(\\w+)\",\\s*\"(\\w+)\"\\s*\\)");
-        Pattern guildIcon = Pattern.compile("icon\\([^;]*?,\\s*\"(\\w+)\"\\)");
-        Pattern guildAction = Pattern.compile("new Action\\(\\s*\"[^\"]*\",\\s*\"[^\"]*\",\\s*\"(\\w+)\"");
         Pattern literal = Pattern.compile("\"(legendy/[\\w/]*\\w)\"\\s*\\)");
         Pattern mapNode = Pattern.compile("\"(node_\\w+)\"");
         int found = 0;
@@ -113,12 +111,6 @@ final class PackModelsTest {
             }
             m = styleIcon.matcher(text);
             while (m.find()) ui(m.group(1), m.group(2), name);
-            if (name.startsWith("Guild")) {
-                for (Pattern p : List.of(guildIcon, guildAction)) {
-                    m = p.matcher(text);
-                    while (m.find()) ui("guild", m.group(1), name);
-                }
-            }
             if (name.equals("MapScreen.java")) {
                 m = mapNode.matcher(text);
                 while (m.find()) ui("menu", m.group(1), name);
@@ -210,18 +202,8 @@ final class PackModelsTest {
         }
         for (var piece : Colosseum.SHOWPIECES) model("legendy/plaza/" + piece.model(), "Colosseum showpiece");
         model("legendy/plaza/crystal", "the great crystal of the square");
-        for (var role : Guilds.Role.values()) ui("guild", GuildMenu.roleIcon(role), "role");
-        for (var type : Chronicle.Type.values()) ui("guild", "event_" + type.icon, "chronicle");
-        for (int i = 0; i < GuildTree.SIZE; i++)
-            for (var state : GuildTree.State.values()) {
-                // A bought node is OWNED, a bought crown MAXED (GuildTree.state).
-                boolean crown = GuildTree.node(i) == GuildTree.CROWN;
-                if (state == (crown ? GuildTree.State.OWNED : GuildTree.State.MAXED)) continue;
-                ui("guild", GuildTreeScreens.stateIcon(i, state), "tree");
-            }
-        for (int place = 1; place <= 3; place++) ui("guild", "medal_" + place, "ranking");
-        for (String coins : new String[] {"coins_1", "coins_2", "coins_3", "coins_4", "sack", "quill", "coins_off"})
-            ui("guild", coins, "treasury");
+        for (String arrow : new String[] {"previous", "next", "previous_off", "next_off"})
+            ui("common", arrow, "pages of a list");
 
         // Showpieces: every part of the dragon and the guardians, over a few moments of their animation.
         Skyline sky = Skyline.lobby();
@@ -392,10 +374,9 @@ final class PackModelsTest {
         Path fonts = PACK.resolve("font");
         List<Path> files = new ArrayList<>();
         files.add(fonts.resolve("legendy_gui.json"));
-        if (Files.isDirectory(fonts.resolve("legendy_guild")))
-            try (Stream<Path> guild = Files.list(fonts.resolve("legendy_guild"))) {
-                guild.filter(p -> p.toString().endsWith(".json")).sorted().forEach(files::add);
-            }
+        try (Stream<Path> letters = Files.list(fonts.resolve("legendy_litery"))) {
+            letters.filter(p -> p.toString().endsWith(".json")).sorted().forEach(files::add);
+        }
         Pattern provider = Pattern.compile("\\{[^{}]*\"type\"\\s*:\\s*\"bitmap\"[^{}]*}");
         Pattern file = Pattern.compile("\"file\"\\s*:\\s*\"([^\"]+)\"");
         Pattern ascent = Pattern.compile("\"ascent\"\\s*:\\s*(-?[\\d.]+)");
@@ -459,11 +440,6 @@ final class PackModelsTest {
             LegendStyle.panel(LegendStyle.TEAM + 4 * window).chars().forEach(needed::add);
         for (int window = 0; window <= GuildArt.MANAGE; window++)
             LegendStyle.panel(LegendStyle.GUILD + 4 * window).chars().forEach(needed::add);
-        for (int branch = 0; branch < GuildTree.BRANCHES; branch++)
-            for (int[] edge : GuildTree.EDGES) needed.add(GuildArt.edge(branch, edge[0], edge[1])[1]);
-        needed.add((int) GuildArt.SEG_HOME);
-        needed.add((int) GuildArt.SEG_GOAL);
-        needed.add((int) GuildArt.SEG_RAID);
         for (int bit = 0; bit < 9; bit++) {
             needed.add(0xF801 + bit);
             needed.add(0xF811 + bit);
