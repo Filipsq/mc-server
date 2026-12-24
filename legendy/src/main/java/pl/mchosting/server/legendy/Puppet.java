@@ -461,7 +461,8 @@ final class Puppet {
 
     /**
      * Frame {@code k} of the death: three frames of falling in the creature's own way, a frame lying there and a
-     * last one shrinking away, so removing the model afterwards is not seen.
+     * last one shrinking away, so removing the model afterwards is not seen. Whatever happens to it, a creature keeps
+     * its proportions: stretched by one side it looks like cardboard, and its turned limbs come out skewed.
      */
     Pose death(int k) {
         float f = Math.min(1, (k + 1) / 3f);
@@ -469,29 +470,27 @@ final class Puppet {
         int turns = Math.min(k, 2) + 1;
         Pose pose = strike == Strike.FUSE
                 // A bomber bursts.
-                ? k == 0 ? new Pose(0, 0, 0, 0, 0, 0, 1.6f, 1.5f, 1.6f) : new Pose(0, 0, 0, 0, 0, 0, .01f, .01f, .01f)
+                ? k == 0 ? even(0, 0, 0, 0, 1.55f) : even(0, 0, 0, 0, .01f)
                 : switch (breed.death) {
-                    case SPIN_SINK -> new Pose(0, 0, 0, 0, 1.2f * turns, 0, 1 + .15f * f, 1 - .6f * f, 1 + .15f * f);
+                    case SPIN_SINK -> even(-.6f * f, .25f * f, 1.2f * turns, 0, 1 - .1f * f);
                     case FORWARD -> new Pose(0, 0, .15f * f, 1.5f * f, 0, 0, 1, 1, 1);
                     case SIDE -> new Pose(0, k == 1 ? .12f : 0, 0, 0, 0, 1.5f * f, 1, 1, 1);
-                    case FLATTEN -> new Pose(0, 0, 0, 0, 0, 0, 1 + .5f * f, 1 - .85f * f, 1 + .5f * f);
-                    case BURN_UP ->
-                        new Pose(0, .9f * f, 0, 0, .9f * turns, 0, 1 - .75f * f, 1 - .75f * f, 1 - .75f * f);
+                    // Sways to one side, then tips over to the other.
+                    case TOPPLE -> even(h, 0, 0, k == 0 ? .35f : k == 1 ? -.75f : -1.5f, 1);
+                    case BURN_UP -> even(.9f * f, 0, .9f * turns, 0, 1 - .75f * f);
                     case BACKFLIP ->
-                        k == 0
-                                ? new Pose(0, .7f, 0, -1.4f, 0, 0, 1, 1, 1)
-                                : new Pose(0, k == 1 ? .2f : 0, 0, -2.8f, 0, 0, 1.05f, .9f, 1.05f);
+                        k == 0 ? new Pose(0, .7f, 0, -1.4f, 0, 0, 1, 1, 1) : even(k == 1 ? .2f : 0, -2.8f, 0, 0, 1);
                     case CRUMBLE -> {
                         float s = k == 0 ? 1.12f : k == 1 ? .7f : .35f;
                         yield new Pose(0, 0, 0, 0, 0, k == 0 ? 0 : .3f, s, s, s);
                     }
                     case SPIRAL -> new Pose(0, h, 0, .4f * f, 1.3f * turns, .7f * f, 1, 1, 1);
-                    case ASCEND -> new Pose(0, hover() + .6f * f, 0, 0, 0, 0, 1 - .7f * f, 1 + .7f * f, 1 - .7f * f);
+                    case ASCEND -> even(hover() + .7f * f, -.3f * f, .8f * turns, 0, 1 - .65f * f);
                     // Rolls onto its back in two half turns, so no frame turns half a circle at once.
                     case FLIP -> new Pose(0, k == 0 ? .15f : 0, 0, 0, 0, k == 0 ? 1.4f : 2.8f, 1, 1, 1);
                     case FLARE -> {
                         float s = k == 0 ? 1.35f : k == 1 ? .8f : .25f;
-                        yield new Pose(0, h + .25f * f, 0, 0, .8f * turns, 0, s, s * 1.2f, s);
+                        yield even(h + .25f * f, 0, .8f * turns, 0, s);
                     }
                     case BACKWARD -> new Pose(0, h, -.1f * f, -1.45f * f, 0, 0, 1, 1, 1);
                 };
@@ -506,6 +505,11 @@ final class Puppet {
                 pose.sx() * .05f,
                 pose.sy() * .05f,
                 pose.sz() * .05f);
+    }
+
+    /** A pose of the same size every way. */
+    private static Pose even(float y, float pitch, float yaw, float roll, float size) {
+        return new Pose(0, y, 0, pitch, yaw, roll, size, size, size);
     }
 
     // ---------------------------------------------------------------- limbs
