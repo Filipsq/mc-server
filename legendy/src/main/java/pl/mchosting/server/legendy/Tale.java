@@ -71,9 +71,10 @@ record Tale(
 
     record Sound(int at, String key) {}
 
-    /** The day ends between these ticks. */
+    /** It gets dark between these ticks. */
     record Night(int from, int to) {
-        private static final long TIME = 18000;
+        /** The time of day at which the light begins to fade, and at which nothing is left of it. */
+        private static final long DUSK = 11000, DARK = 14000;
     }
 
     /**
@@ -131,6 +132,7 @@ record Tale(
     long time(int t, long day) {
         if (after(t) || t <= night.from) return day;
         double k = Math.min(1, (t - night.from) / (double) (night.to - night.from));
-        return Math.round(day + (Night.TIME - day) * k * k * (3 - 2 * k));
+        // The hours before would pass without a trace; where it is night already, it stays as it is.
+        return Math.max(day, Math.round(Night.DUSK + (Night.DARK - Night.DUSK) * k));
     }
 }

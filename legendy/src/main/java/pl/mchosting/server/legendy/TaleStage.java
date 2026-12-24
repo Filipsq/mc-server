@@ -333,28 +333,23 @@ final class TaleStage {
             case FIREFLIES -> {
                 if (since % 5 == 0) puff(Particle.FIREFLY, at, 1, 2.5, 1, 0, null);
             }
+            // The camera is near: a few of each are enough, and none may hide a face for long.
             case WONDER -> {
-                puff(Particle.WAX_ON, at, 5, .3, .35, 2, null);
-                puff(Particle.END_ROD, at, 2, .25, .3, .02, null);
+                if (since % 2 == 0) puff(Particle.WAX_ON, at, 1, .6, .4, 2, null);
+                else puff(Particle.END_ROD, at, 1, .35, .3, .02, null);
             }
             case SMOKE -> {
-                puff(Particle.LARGE_SMOKE, at, 4, .7, .1, .02, null);
-                puff(Particle.WITCH, at, 3, .8, .3, 0, null);
-                if (since % 3 == 0) puff(Particle.SCULK_SOUL, at, 1, .7, .1, .03, null);
+                if (since % 2 == 0) puff(Particle.LARGE_SMOKE, at, 1, .9, .05, .02, null);
+                puff(Particle.WITCH, at, 1, .8, .3, 0, null);
+                puff(Particle.REVERSE_PORTAL, at, 2, .7, .1, .04, null);
             }
-            case GLINT -> {
-                puff(Particle.WAX_OFF, at, 8, .3, .15, 3, null);
-                puff(Particle.END_ROD, at, 3, .15, .1, .04, null);
-            }
-            case JOLT -> {
-                puff(Particle.BLOCK, at, 26, .6, .05, 1, ground());
-                puff(Particle.CRIT, at.add(0, .8, 0), 10, .5, .4, .2, null);
-            }
+            case GLINT -> puff(Particle.WAX_OFF, at, 6, .4, .15, 3, null);
+            case JOLT -> puff(Particle.BLOCK, at, 30, .6, .05, 1, ground());
             case BURST -> {
                 puff(Particle.FLASH, at, 1, 0, 0, 0, Color.fromRGB(0xffe2a0));
-                puff(Particle.EXPLOSION, at, 7, .9, .8, 0, null);
-                puff(Particle.LARGE_SMOKE, at, 45, 1, .8, .08, null);
-                puff(Particle.TOTEM_OF_UNDYING, at, 40, .5, .6, .5, null);
+                puff(Particle.EXPLOSION, at, 5, 1.1, .8, 0, null);
+                puff(Particle.LARGE_SMOKE, at, 14, 1.2, .5, .08, null);
+                puff(Particle.TOTEM_OF_UNDYING, at, 36, .5, .6, .5, null);
             }
         }
     }

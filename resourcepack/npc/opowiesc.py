@@ -307,7 +307,7 @@ RISES = 82          # the tick of the scene at which it begins to rise out of th
 
 def _shadow_hands(tick):
     """Where the shadow holds its present: the middle between its hands, in pixels of its own figure, at a tick of the scene."""
-    keys = ((0, 27, -9), (18, 27, -9.5), (20, 27.6, -10), (32, 17.6, -19), (36, 17.2, -19.4), (60, 17.2, -19.4))
+    keys = ((0, 18.6, -10), (14, 19.4, -11), (20, 21, -13), (32, 17.6, -19), (36, 17.2, -19.4), (60, 17.2, -19.4))      # before its chest, so that its eyes are seen above it
     t = tick - RISES
     for (t0, y0, z0), (t1, y1, z1) in zip(keys, keys[1:]):
         if t <= t1:

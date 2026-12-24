@@ -58,14 +58,22 @@ final class TaleFace {
 
     /** The strip at the top, with the name of the land. */
     static Component top(Tale tale) {
-        return picture(row(TOP, STRIP, STRIPS)
+        return picture(topChars(tale));
+    }
+
+    static String topChars(Tale tale) {
+        return row(TOP, STRIP, STRIPS)
                 + row(TOP_LINE, LINE, LINES)
-                + middle((char) (LANDS + tale.region() * LAND_PARTS), LegendStyle.PART, LAND_PARTS));
+                + middle((char) (LANDS + tale.region() * LAND_PARTS), LegendStyle.PART, LAND_PARTS);
     }
 
     /** The name of the boss, for a title: titles are drawn four times larger. */
     static Component boss(Tale tale) {
-        return picture(middle((char) (BOSSES + tale.region() * SENTENCE), BOSS_PART, BOSS_PARTS));
+        return picture(bossChars(tale));
+    }
+
+    static String bossChars(Tale tale) {
+        return middle((char) (BOSSES + tale.region() * SENTENCE), BOSS_PART, BOSS_PARTS);
     }
 
     /** At most how wide a sentence is. */

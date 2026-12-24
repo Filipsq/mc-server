@@ -27,6 +27,19 @@ Optional<Figures.Figure> figure = figures.place(
 
 `place` zwraca pusty wynik, gdy serwer nie wymaga paczki zasobów. Wtedy gra stawia zwykłego wieśniaka, żeby sklep dalej działał.
 
+## Postacie, które grają scenę
+
+Postać z wpisem `once=True` (w rozpisce słowo `raz`) nie powtarza ruchu w kółko: stoi w pierwszej pozie, gra raz od początku do końca i zostaje w ostatniej. Tak działają `legendy/wedrowiec`, `legendy/goblinek` i `legendy/cien` ze scenki o bossie krainy ([legendy.md](legendy.md), „Opowieść wędrowca”).
+
+```java
+Optional<Figures.Actor> actor = figures.act("legendy/cien", place, Figures.Style.of(1.5f).shadowless(), widzowie);
+actor.get().play();         // zaczyna grać
+actor.get().grow(2f, 5);    // w 5 ticków urośnie dwa razy
+actor.get().remove();
+```
+
+`widzowie` to lista graczy, którzy ją widzą (inni nie widzą jej wcale, można ją zmieniać w trakcie). Taka postać nie patrzy na graczy.
+
 ## Nowa postać
 
 1. Dodaj funkcję w `resourcepack/npc/<gra>.py` (wzór: `drwal`) i wpis w `FIGURES` na dole pliku.
