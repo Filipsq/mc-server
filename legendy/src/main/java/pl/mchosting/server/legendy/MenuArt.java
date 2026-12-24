@@ -26,6 +26,8 @@ final class MenuArt {
     static final int ALCHEMIST = 33, WARE = 34;
     /** Playing in two (legendy_gui_duo.py): the lists, the switches, the two players, how it works. */
     static final int DUO_LIST = 43, DUO_SETTINGS = 44, DUO_PAIR = 45, DUO_HELP = 46;
+    /** The window of a party that has fallen (legendy_gui_revival.py). */
+    static final int REVIVAL = 47;
 
     /** Width of the window in GUI pixels; header counters are right-aligned at {@code RIGHT}. */
     static final int RIGHT = 176 - 11;
@@ -78,6 +80,9 @@ final class MenuArt {
     static final char CARD_MAX = '\uE1F8', CARD_SOLD = '\uE1F9', CARD_BADGE = '\uE1FA';
     static final int STEP_WIDTH = 32, BUY_COIN_WIDTH = 72, BUY_GEM_WIDTH = 54, BUY_WIDE_WIDTH = 126;
     static final int CARD_BADGE_WIDTH = 18;
+    // A fallen party: the button that brings it back when it can be paid, waiting for the second click, and sold out.
+    static final char RISE_ON = '\uE1FC', RISE_ASK = '\uE1FD', RISE_SOLD = '\uE1FE';
+    static final int RISE_WIDTH = 72;
     // Playing in two. In rows 1..4: the button for a state of somebody (DuoState), the small signs before it (a new
     // friend, "no", a friend) and in rows 1..3 the switches. Then the tabs (DuoScreen.Tab), idle and active, the circle
     // of the number of invitations and the two states of the button "friend" of the pair window.

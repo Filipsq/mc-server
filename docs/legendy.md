@@ -128,6 +128,20 @@ Alchemik stoi po lewej stronie drogi od wejścia na plac, naprzeciwko Zbrojmistr
 
 Kod: `Ware` (towary), `WarePrices` (ceny), `Satchel` (co ma gracz, zapis w danych gracza), `Alchemy` (kupowanie i napisy), `AlchemistScreen` i `WareScreen` (okna), `Alchemist` i `AlchemistMotion` (postać). Obrazki okien rysuje `resourcepack/legendy_gui_alchemist.py`, postać `resourcepack/legendy_alchemist.py`, więc plugin i paczkę trzeba wgrać razem. Do sprawdzania: `/legendyadmin alchemik <towar|zero>`.
 
+## Odrodzenie za mcoiny (24.12.2026)
+
+Gdy drużyna padnie w zwykłym lochu, walka staje w miejscu i otwiera się okno „Odrodzenie”. Jest 20 sekund na decyzję.
+
+- „Wstań” kosztuje 20 mcoinów, a kolejne odrodzenia tego samego dnia 60, 180, 540 i 1600. O północy liczenie zaczyna się od nowa. Pierwszy klik tylko pyta i pokazuje, ile mcoinów zostanie, dopiero drugi kupuje.
+- Po zakupie wstaje cała drużyna z pełnym życiem. Wrogowie mają te same rany co przedtem i przez 3 sekundy stoją zamrożeni.
+- W duecie płaci jedna osoba, a wstają obie. Gdy jedna kliknie „Zakończ”, druga może jeszcze zdecydować.
+- „Zakończ” albo koniec czasu kończy wyprawę jak dotąd. Esc tylko chowa okno, a PPM otwiera je znowu. Nic nie kupuje się samo.
+- Gdy nikt w drużynie nie ma dość mcoinów, okna nie ma: wyprawa się kończy, a czat podaje cenę.
+- Za darmo to samo daje pióro feniksa z ogniska albo od kupca: podnosi raz, z 35 ❤.
+- Odrodzenia nie ma w samouczku ani w Próbach Mistrzów, bo tam nie działają też mikstury.
+
+Ceny są w `legendy/src/main/resources/alchemik/ceny.yml` pod `odrodzenie`. Kod: `Revival` (zasady i czas), `RevivalScreen` (okno), `Expedition.fall` i dalej (pauza, zakup, koniec). Okno rysuje `resourcepack/legendy_gui_revival.py`, więc plugin i paczkę trzeba wgrać razem. Zakup widać u Alchemika w „Zakupy”.
+
 ## Przejścia między mapami (23.12.2026)
 
 - Po każdym piętrze Wieży, każdym bossie Boss Rusha i każdej sali Koszmaru stoją dwa portale: po lewej „Wyjdź”, po prawej „Dalej”. Tablica nad nimi mówi, co wygrałeś i co czeka dalej. Nic nie dzieje się samo.
@@ -150,7 +164,7 @@ Pierwszy loch ma nowy układ, pozostałe 49 działa po staremu (10 sal po kolei)
 - W salach walki wrogowie przychodzą w 2–4 falach. Kolejna fala wychodzi z fioletowych gniazd przy ścianach, gdy w sali zostanie mało wrogów albo minie 15 sekund. Półtorej sekundy wcześniej gniazda zaczynają świecić.
 - Sala elity: w dwóch dalszych rogach stoją gniazda z paskiem życia. Kolejne fale wychodzą tylko z nich. Zniszcz oba, a pozostałe fale nie przyjdą. Po ostatniej fali gniazda gasną same.
 - Skarbiec: podejdź do skrzyni. Zwykle daje kryształy, raz na cztery razy wyskakuje z niej mimik z obstawą.
-- Ognisko: stań przy jednej z trzech rzeczy (+35 ❤, +25 osłony albo pióro feniksa), żeby ją wybrać. Wybierasz jedną.
+- Ognisko: życie samo się nie odnawia, tutaj je odzyskasz. Stań przy jednej z trzech rzeczy (+35 ❤, +25 osłony albo pióro feniksa), żeby ją wybrać. Drużyna wybiera jedną, a dwie pozostałe znikają, także w duecie. Napis nad ogniskiem mówi potem, co zostało wybrane.
 - Kupiec: stań przy towarze, żeby kupić go za kryształy (mikstura, tarcza, pióro feniksa). Każdy towar raz.
 - Drzwi za Tobą zamykają się na czas walki i otwierają po wyczyszczeniu sali.
 

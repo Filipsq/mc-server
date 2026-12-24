@@ -5618,6 +5618,150 @@
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_47_0_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䋰"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_47_0_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䋱"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_47_0_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䋲"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_47_0_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䋳"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_47_1_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䋴"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_47_1_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "䋵"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_47_1_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䋶"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_47_1_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "䋷"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_47_2_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䋸"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_47_2_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䋹"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_47_2_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䋺"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_47_2_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䋻"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_47_3_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䋼"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_47_3_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "䋽"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_47_3_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䋾"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_47_3_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "䋿"
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/legendy_gui/menu_small_0.png",
       "height": 6,
       "ascent": -45,
@@ -7243,6 +7387,60 @@
       "ascent": -59,
       "chars": [
         ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_rise_on.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_rise_on_p1.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        "蟰"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_rise_ask.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_rise_ask_p1.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        "蟴"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_rise_sold.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/menu_overlay_rise_sold_p1.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        "蟸"
       ]
     },
     {

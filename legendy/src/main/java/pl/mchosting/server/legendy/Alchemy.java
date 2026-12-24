@@ -126,13 +126,15 @@ final class Alchemy {
     /** What a ware gives the player at this moment, for example "Działa: +5%, na stałe". */
     static String works(Member m, Ware ware) {
         int amount = m.satchel.left(ware);
-        if (amount == 0) return talisman(ware) ? "Jeszcze go nie masz." : "Teraz nic z tego nie masz.";
+        if (amount == 0 && ware.kind != Ware.Kind.REVIVAL)
+            return talisman(ware) ? "Jeszcze go nie masz." : "Teraz nic z tego nie masz.";
         return switch (ware.kind) {
             case TALISMAN -> "Działa: " + SUCCESS + "+" + ArmorStat.percent(ware.share(amount)) + MUTED + ", na stałe";
             case POTION ->
                 "Masz: " + SUCCESS + "+" + ArmorStat.percent(ware.share(0)) + " na " + ware.amount(amount) + MUTED
                         + (ware == Ware.LUCK ? "" : ", od następnego lochu");
             case EGGS -> "Masz: " + SUCCESS + ware.amount(amount) + " za darmo" + MUTED + ", otworzysz je w Wylęgarni";
+            case REVIVAL -> ware.effect + ".";
         };
     }
 
@@ -142,6 +144,7 @@ final class Alchemy {
             case TALISMAN -> "+" + ArmorStat.percent(ware.share(step + 1)) + " na stałe";
             case POTION -> "+" + ArmorStat.percent(ware.share(0)) + " na " + ware.amount(ware.uses);
             case EGGS -> ware.amount(ware.uses) + " do otwarcia";
+            case REVIVAL -> ware.effect;
         };
     }
 

@@ -152,6 +152,17 @@ final class Battle {
 
     int shield, fire, burn, regen, marks, reflection;
     boolean phoenix, revived;
+    /** The feather of the phoenix has just been used up: the party has to see that. */
+    boolean rose;
+
+    /** Health the feather of the phoenix gives back. */
+    static final int FEATHER = 35;
+
+    /** The fallen party was brought back (see {@link Revival}): whole again, and the enemies hold their breath. */
+    void rise() {
+        health = vigor;
+        freeze = Math.max(freeze, Revival.CALM);
+    }
 
     void hurt(int amount) {
         if (lesson) amount = Math.max(1, amount / 3);
@@ -171,9 +182,10 @@ final class Battle {
             return;
         }
         if (health <= 0 && phoenix) {
-            health = 35;
+            health = FEATHER;
             phoenix = false;
             revived = true;
+            rose = true;
         }
     }
 

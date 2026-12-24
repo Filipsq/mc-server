@@ -40,9 +40,14 @@ abstract class MenuScreen implements Screen {
         return inventory;
     }
 
+    /** Whether the member may look at this menu now: in the Colosseum, unless a menu is made for another place. */
+    boolean allowed() {
+        return menus.idle(member);
+    }
+
     /** Opens (or re-opens, showing the current state) this menu. */
     final void open() {
-        if (!menus.idle(member)) return;
+        if (!allowed()) return;
         inventory = Bukkit.createInventory(null, 54, title());
         actions.clear();
         fill();
@@ -52,7 +57,7 @@ abstract class MenuScreen implements Screen {
     @Override
     public final void click(Click click) {
         if (!click.mouse()) return;
-        if (!menus.idle(member)) {
+        if (!allowed()) {
             player.closeInventory();
             return;
         }

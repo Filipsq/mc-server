@@ -15,7 +15,7 @@ final class Chart {
         FIGHT("Walka", "Potwory nadchodzą falami", "<white>"),
         ELITE("Sala elity", "Trudniej • podwójne kryształy", "<red>"),
         TREASURE("Skarbiec", "Skrzynia kryształów… albo mimik", "<gold>"),
-        REST("Ognisko", "Odpocznij lub wzmocnij drużynę", "<green>"),
+        REST("Ognisko", "Odzyskaj życie albo wzmocnij drużynę, 1 z 3", "<green>"),
         MERCHANT("Kupiec", "Wsparcie za kryształy", "<aqua>"),
         MYSTERY("Niewiadoma", "Może tu być wszystko", "<yellow>"),
         GUARDIAN("Mini-boss", "Strażnik połowy drogi", "<gold>"),

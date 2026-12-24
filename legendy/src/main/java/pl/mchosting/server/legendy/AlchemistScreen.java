@@ -79,7 +79,7 @@ final class AlchemistScreen extends MenuScreen {
     @Override
     Component title() {
         var title = purse(new MenuArt.Title(MenuArt.ALCHEMIST), member);
-        for (Ware ware : Ware.values()) {
+        for (Ware ware : Ware.STALL) {
             int price = Alchemy.price(member, ware, Money.MCOINS);
             if (ware == Ware.EGGS) {
                 if (price < 0) title.overlay(MenuArt.EGGS_SOLD, MenuArt.EGGS_SOLD_WIDTH, 81);
@@ -110,7 +110,7 @@ final class AlchemistScreen extends MenuScreen {
 
     @Override
     void fill() {
-        for (Ware ware : Ware.values())
+        for (Ware ware : Ware.STALL)
             area(TILES[ware.ordinal()], tile(ware).hidden(player).build(), () -> menus.ware(member, ware));
         area(
                 MCOINS,
