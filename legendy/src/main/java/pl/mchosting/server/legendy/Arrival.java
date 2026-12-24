@@ -35,20 +35,25 @@ final class Arrival {
     private final String label;
     private final Location goal;
     private final int reachX, reachZ;
+    /** Whether the screen stays up at the end, for {@link #then} to take it away. */
+    private final boolean dark;
+
     private final Runnable then;
     private int age, settled;
 
     /**
      * @param goal the middle of the new place
      * @param reachX how many blocks to the east and west of it have to be there, and {@code reachZ} north and south
-     * @param then what happens once the party sees the place
+     * @param dark whether the screen is still there when the place is
+     * @param then what happens once the party sees the place, or could see it if it was not {@code dark}
      */
-    Arrival(List<Member> party, String label, Location goal, int reachX, int reachZ, Runnable then) {
+    Arrival(List<Member> party, String label, Location goal, int reachX, int reachZ, boolean dark, Runnable then) {
         this.party = party;
         this.label = label;
         this.goal = goal;
         this.reachX = reachX;
         this.reachZ = reachZ;
+        this.dark = dark;
         this.then = then;
     }
 
@@ -76,6 +81,10 @@ final class Arrival {
         if (settled <= DRAW) {
             for (Member m : party) sheet(m.player, 1);
             return false;
+        }
+        if (dark) {
+            then.run();
+            return true;
         }
         if (settled == DRAW + 1) for (Member m : party) show(m.player, 1, 0, 450);
         if (settled <= DRAW + FADE) return false;
@@ -119,13 +128,15 @@ final class Arrival {
     }
 
     private void show(Player player, double share, int stay, int fade) {
-        Component sheet = player.hasResourcePack()
-                ? Component.text(SHEET, TextColor.color(0x0e1026)).font(FONT).shadowColor(ShadowColor.none())
-                : Component.empty();
         player.showTitle(Title.title(
-                sheet,
+                player.hasResourcePack() ? sheet() : Component.empty(),
                 text(label + "  " + bar(share)),
                 Title.Times.times(Duration.ZERO, Duration.ofMillis(stay), Duration.ofMillis(fade))));
+    }
+
+    /** A dark sheet over the whole screen, for a title. */
+    static Component sheet() {
+        return Component.text(SHEET, TextColor.color(0x0e1026)).font(FONT).shadowColor(ShadowColor.none());
     }
 
     /** Ten marks that fill up as the map arrives. */

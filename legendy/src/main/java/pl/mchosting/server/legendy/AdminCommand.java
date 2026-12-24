@@ -84,6 +84,11 @@ final class AdminCommand {
                 .then(Commands.literal("samouczek")
                         .executes(this::tutorial)
                         .then(Commands.literal("koniec").executes(this::endTutorial)))
+                .then(Commands.literal("scenka")
+                        .executes(c -> tale(c, 1))
+                        .then(Commands.literal("zapomnij").executes(this::forgetTales))
+                        .then(Commands.argument("kraina", IntegerArgumentType.integer(1, 10))
+                                .executes(c -> tale(c, IntegerArgumentType.getInteger(c, "kraina")))))
                 .then(Commands.literal(ALL).executes(this::everything))
                 .then(Commands.literal("arena")
                         .executes(c -> arena(c, 1))
@@ -137,6 +142,9 @@ final class AdminCommand {
         p.sendMessage(
                 text(
                         "<yellow>/legendyadmin samouczek <gray>• zaczyna go od nowa   <yellow>samouczek koniec <gray>• kończy"));
+        p.sendMessage(
+                text(
+                        "<yellow>/legendyadmin scenka <gray>• opowieść o bossie   <yellow>scenka zapomnij <gray>• znowu przy wejściu"));
         p.sendMessage(text("<yellow>/legendyadmin wszystko <gray>• wszystko naraz"));
         p.sendMessage(text("<gold>Arena testowa: <yellow>/legendyadmin arena [loch] <gray>• wejście (z placu Legend)"));
         p.sendMessage(
@@ -297,7 +305,11 @@ final class AdminCommand {
         Player p = player(c);
         Member m = members.get(p.getUniqueId());
         Expedition room = rooms.get(p.getUniqueId());
-        if (m == null || room.battle != null || room.party.size() > 1 || room.plaza.hatchery.busy(m)) {
+        if (m == null
+                || room.battle != null
+                || room.party.size() > 1
+                || room.plaza.hatchery.busy(m)
+                || room.theatre.staged(m)) {
             p.sendMessage(text("<yellow>Użyj na placu Legend (/legendy), bez partnera."));
             return 0;
         }
@@ -319,6 +331,35 @@ final class AdminCommand {
         if (room.battle != null) room.finish("<gold>Koniec samouczka");
         Tutorial.stop(m);
         m.tell("<gold>Samouczek zakończony bez nagrody.");
+        return Command.SINGLE_SUCCESS;
+    }
+
+    /** The tale of a region, as somebody sees it who comes there for the first time. */
+    private int tale(CommandContext<CommandSourceStack> c, int region) {
+        Player p = player(c);
+        Member m = members.get(p.getUniqueId());
+        Expedition room = rooms.get(p.getUniqueId());
+        if (m == null || room.battle != null || room.plaza.hatchery.busy(m)) {
+            p.sendMessage(text("<yellow>Użyj na placu Legend (/legendy)."));
+            return 0;
+        }
+        if (Tale.of(region - 1) == null) {
+            p.sendMessage(text("<yellow>Ta kraina nie ma jeszcze swojej scenki."));
+            return 0;
+        }
+        room.theatre.visit(m, region - 1);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    private int forgetTales(CommandContext<CommandSourceStack> c) {
+        Player p = player(c);
+        Member m = members.get(p.getUniqueId());
+        if (m == null) {
+            p.sendMessage(text("<yellow>Użyj na placu Legend (/legendy)."));
+            return 0;
+        }
+        Theatre.forget(m);
+        m.tell("<gold>Scenki zapomniane. <gray>Każda pokaże się znowu przy najbliższym wejściu do swojej krainy.");
         return Command.SINGLE_SUCCESS;
     }
 

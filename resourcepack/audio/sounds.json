@@ -10886,5 +10886,41 @@
         "name": "mchosting:lowy/paser_3"
       }
     ]
+  },
+  "legendy.opowiesc.wedrowiec": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/opowiesc_wedrowiec",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.opowiesc.cien": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/opowiesc_cien",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.opowiesc.krol": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/opowiesc_krol",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
+  },
+  "legendy.opowiesc.koniec": {
+    "sounds": [
+      {
+        "name": "mchosting:legendy/opowiesc_koniec",
+        "pitch": 1.0,
+        "volume": 1.0
+      }
+    ]
   }
 }

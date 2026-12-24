@@ -70,6 +70,12 @@ final class SfxPlan {
     static final String STAGE_BURST_RARE = PACK + "scena.odslona_rzadka";
     static final String STAGE_BURST_ULTIMATE = PACK + "scena.odslona_ultimate";
     static final String STAGE_RESULT = PACK + "scena.wynik";
+    /** The tale of a region ({@code resourcepack/legendy_opowiesc_dzwieki.py}): the wanderer, the Shadow, the boss, the end. */
+    static final String TALE_BEGINS = PACK + "opowiesc.wedrowiec";
+
+    static final String TALE_SHADOW = PACK + "opowiesc.cien";
+    static final String TALE_BOSS = PACK + "opowiesc.krol";
+    static final String TALE_ENDS = PACK + "opowiesc.koniec";
     /** Reveal stingers, {@code odslona.0} (modest) to {@code odslona.4} (grand). */
     static final int EGG_TIERS = 5;
 

@@ -253,7 +253,7 @@ final class Tutorial {
     // --------------------------------------------------------------------- every frame
 
     void step() {
-        if (room.arriving() || room.plaza.hatchery.staged(member)) {
+        if (room.arriving() || room.watching(member)) {
             hideBar();
             guide.hide();
             laidTo = null;

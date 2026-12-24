@@ -263,6 +263,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                             for (Expedition room : new HashSet<>(rooms.values())) alone(room::step);
                             members.values().forEach(sidebar::update);
                             for (Member member : members.values()) {
+                                sidebar.show(member.player, !staged(member.player.getUniqueId()));
                                 if (CompanionScreen.isOpen(member)) ((CompanionScreen) member.screen).spin();
                                 if (member.screen instanceof DuoScreen screen) screen.tick();
                             }
@@ -501,6 +502,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         if (room == null) return;
         Member m = members.remove(id);
         room.plaza.hatchery.leave(m);
+        room.theatre.leave(m);
         if (m.tutorial != null) m.tutorial.leave();
         room.fray.forget(m);
         sidebar.remove(m.player);
@@ -577,20 +579,24 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         member.updateOffhand(event.getNewSlot());
     }
 
-    /** Whether the player opens eggs on the stage now: then nothing they press reaches the lobby. */
+    /** Whether the player opens eggs on the stage or watches a tale: then nothing they press reaches the game. */
     private boolean staged(UUID id) {
         Expedition room = rooms.get(id);
-        return room != null && room.plaza.hatchery.staged(members.get(id));
+        return room != null && room.watching(members.get(id));
     }
 
-    /** Shift would let go of the camera of the hatching stage; there it skips. */
+    /** Shift would let go of the camera of the hatching stage or of a tale; there it skips. */
     @EventHandler(ignoreCancelled = true)
     public void keepCamera(PlayerStopSpectatingEntityEvent event) {
         UUID id = event.getPlayer().getUniqueId();
-        if (staged(id) && rooms.get(id).plaza.hatchery.stage(members.get(id)).holds()) event.setCancelled(true);
+        if (!staged(id)) return;
+        Expedition room = rooms.get(id);
+        Member member = members.get(id);
+        HatchStage eggs = room.plaza.hatchery.stage(member);
+        if (eggs != null ? eggs.holds() : room.theatre.holds(member)) event.setCancelled(true);
     }
 
-    /** The keys of a spectator would take the player to others from the hatching stage. */
+    /** The keys of a spectator would take the player to others from the hatching stage or from a tale. */
     @EventHandler(ignoreCancelled = true)
     public void stay(PlayerTeleportEvent event) {
         if (event.getCause() == PlayerTeleportEvent.TeleportCause.SPECTATE

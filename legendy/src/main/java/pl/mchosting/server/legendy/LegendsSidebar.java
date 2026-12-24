@@ -94,7 +94,9 @@ final class LegendsSidebar {
     /** Takes the board off the screen for a while and puts it back. */
     void show(Player player, boolean shown) {
         Board board = boards.get(player.getUniqueId());
-        if (board != null) board.objective().setDisplaySlot(shown ? DisplaySlot.SIDEBAR : null);
+        DisplaySlot slot = shown ? DisplaySlot.SIDEBAR : null;
+        if (board != null && board.objective().getDisplaySlot() != slot)
+            board.objective().setDisplaySlot(slot);
     }
 
     /** The lines of the board, top first, as MiniMessage text. */

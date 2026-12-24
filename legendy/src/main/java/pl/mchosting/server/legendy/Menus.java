@@ -58,10 +58,10 @@ final class Menus {
         return hooks.rooms().apply(player);
     }
 
-    /** True while the member is in the Colosseum lobby (not in a fight, a trial or the test arena). */
+    /** True while the member is in the Colosseum lobby (not in a fight, a trial, the test arena or at a tale). */
     boolean idle(Member member) {
         Expedition room = room(member);
-        return room != null && room.battle == null && room.party.contains(member);
+        return room != null && room.battle == null && room.party.contains(member) && !room.theatre.staged(member);
     }
 
     void home(Member m) {
@@ -208,6 +208,14 @@ final class Menus {
         if (room.battle == null) return false;
         hooks.started().accept(room);
         return true;
+    }
+
+    /** Tells somebody the tale of a region once more; their partner stays in the lobby. */
+    void tale(Member m, int region) {
+        if (Tutorial.shut(m, Door.DUNGEONS)) return;
+        if (!idle(m)) m.tell(LegendStyle.WARNING + "Opowieści wędrowca posłuchasz tylko z Koloseum, poza walką.");
+        else if (room(m).plaza.hatchery.busy(m)) m.tell(LegendStyle.WARNING + "Poczekaj na koniec wykluwania.");
+        else room(m).theatre.visit(m, region);
     }
 
     /** The compass item of the hotbar. */

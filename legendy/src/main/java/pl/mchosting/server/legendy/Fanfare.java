@@ -59,7 +59,7 @@ final class Fanfare {
         boolean fight = room.battle != null && !room.resting();
         return !fight
                 && !room.arriving()
-                && !room.plaza.hatchery.staged(m)
+                && !room.watching(m)
                 && !room.fray.revealing(m)
                 && m.fallen == null
                 && !window(m);

@@ -321,6 +321,7 @@ final class Expedition {
     }
 
     final Plaza plaza = new Plaza();
+    final Theatre theatre = new Theatre(this);
     /** Weapon combat of this room; ticks 20 times a second, the room itself 4 times. */
     final Fray fray = new Fray(this);
 
@@ -562,6 +563,7 @@ final class Expedition {
             if (walk.gesture() != null) CompanionAir.breathe(model, walk);
         });
         if (battle == null) plaza.hatchery.animate(this);
+        theatre.tick();
     }
 
     private final java.util.Map<ItemDisplay, Walk> walks = new java.util.HashMap<>();
@@ -835,6 +837,11 @@ final class Expedition {
      * @return false when somebody could not be moved
      */
     boolean arrive(String label, Location to, Runnable then) {
+        return arrive(label, to, false, then);
+    }
+
+    /** @param dark whether it is still dark when {@code then} runs, because a {@link Tale} begins there */
+    private boolean arrive(String label, Location to, boolean dark, Runnable then) {
         boolean lobby = battle == null;
         arrival = new Arrival(
                 List.copyOf(party),
@@ -842,8 +849,9 @@ final class Expedition {
                 to,
                 lobby ? PLAZA_REACH : WildCanvas.HALF_X,
                 lobby ? PLAZA_REACH : WildCanvas.HALF_Z,
+                dark,
                 then);
-        if (!arrival.seamless()) arrival.cover();
+        if (dark || !arrival.seamless()) arrival.cover();
         for (Member m : party)
             if (!m.player.teleport(to)) {
                 arrival.drop();
@@ -1067,6 +1075,7 @@ final class Expedition {
      */
     void practice(int level) {
         plaza.hatchery.close();
+        theatre.close();
         clear();
         resetOffers();
         leaveDelve();
@@ -1179,6 +1188,7 @@ final class Expedition {
             return;
         }
         plaza.hatchery.close();
+        theatre.close();
         clear();
         resetOffers();
         battle = new Battle(zone, party.size(), mode, floor);
@@ -1204,17 +1214,34 @@ final class Expedition {
             m.bond = guilds.rank(id, 2);
             m.chain = new Arsenal.Chain();
             countGame(id);
-            // The bar of the tutorial names one button at a time.
-            if (lesson) continue;
-            m.tell("<gold>" + mode.title + " • Furia " + m.fury + " • Bastion " + m.armor + " • Więź " + m.bond);
-            m.tell(controls(m));
         }
         String place = mode == Challenge.NORMAL || mode == Challenge.NIGHTMARE ? Atlas.dungeon(zone) : mode.title;
+        // The bar of the tutorial names one button at a time.
+        Runnable rules = () -> {
+            for (Member m : party) {
+                m.tell("<gold>" + mode.title + " • Furia " + m.fury + " • Bastion " + m.armor + " • Więź " + m.bond);
+                m.tell(controls(m));
+            }
+        };
         Runnable begin = delve != null ? delve::begin : this::enemy;
-        boolean there = arrive("<gold>" + place, spawn(), () -> {
+        Runnable start = () -> {
             if (!lesson) brew();
             begin.run();
-        });
+        };
+        boolean tale = mode == Challenge.NORMAL && !lesson && theatre.due(zone / 5);
+        if (!tale && !lesson) rules.run();
+        boolean there = arrive(
+                "<gold>" + place,
+                spawn(),
+                tale,
+                !tale
+                        ? start
+                        : () -> theatre.tell(zone / 5, () -> {
+                            // The time of the dungeon runs from its first fight on.
+                            started = frame;
+                            rules.run();
+                            start.run();
+                        }));
         if (!there) {
             finish("<red>Nie udało się wejść na arenę.");
             return;
@@ -1623,6 +1650,8 @@ final class Expedition {
             double away = player.getLocation().distance(model.getLocation());
             // The Colosseum of another party.
             if (away > CompanionSettings.GONE) continue;
+            // Whoever watches a tale sees nothing but the tale.
+            if (party.stream().anyMatch(m -> m.player == player && theatre.staged(m))) continue;
             boolean was = !player.canSee(model);
             CompanionSettings settings = settings(player);
             boolean hidden = !settings.shows(player == owner.player, casts, away, was)
@@ -2525,6 +2554,12 @@ final class Expedition {
             if (now.step() && arrival == now) arrival = null;
             return;
         }
+        theatre.step();
+        if (theatre.telling()) {
+            escort();
+            theatre.veil();
+            return;
+        }
         if (victoryFrames > 0) {
             bossModel.pose(frame, aim, 0, 1 - victoryFrames / 7f);
             if (--victoryFrames == 0) {
@@ -2578,6 +2613,7 @@ final class Expedition {
                     m.player.sendActionBar(text(plaza.hatchery.stage(m).hint()));
                     continue;
                 }
+                if (theatre.staged(m)) continue;
                 if (plaza.hatchery.rainbow.busy(m)) {
                     m.player.sendActionBar(text(plaza.hatchery.rainbow.hint()));
                     continue;
@@ -2729,6 +2765,11 @@ final class Expedition {
     private void escort() {
         int n = 0;
         for (Member m : party) {
+            // Whoever watches a tale is not here; their companions wait.
+            if (theatre.staged(m)) {
+                n += heroes(m).size();
+                continue;
+            }
             Location p = m.player.getLocation();
             if ((battle == null
                             ? !Colosseum.contains(p.getX() - x - .5, p.getZ() - .5)
@@ -2805,6 +2846,7 @@ final class Expedition {
     }
 
     void finish(String title) {
+        theatre.close();
         arena = null;
         solo = false;
         retreat.clear();
@@ -2830,6 +2872,11 @@ final class Expedition {
         refresh();
     }
 
+    /** Whether a player looks at the hatching stage or at a tale: nothing they press means anything else then. */
+    boolean watching(Member m) {
+        return plaza.hatchery.staged(m) || theatre.staged(m);
+    }
+
     /** Whether the loading screen is up: nothing else may write on the screen. */
     boolean arriving() {
         return arrival != null;
@@ -2839,6 +2886,7 @@ final class Expedition {
     private void lesson(Member m) {
         if (m.lessonAt == 0 || frame < m.lessonAt || m.reveal != null || fray.revealing(m)) return;
         if (plaza.hatchery.busy(m)
+                || theatre.staged(m)
                 || m.player.getOpenInventory().getType() != org.bukkit.event.inventory.InventoryType.CRAFTING) return;
         m.lessonAt = 0;
         Endgame.show(m);

@@ -3,6 +3,7 @@ package pl.mchosting.server.lowy;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Display;
+import pl.mchosting.server.api.SteadyGlide;
 
 /** A display entity that moves smoothly and exactly ({@link SteadyGlide}): a camera, or a caption before it. */
 final class SteadyDisplay<T extends Display> {

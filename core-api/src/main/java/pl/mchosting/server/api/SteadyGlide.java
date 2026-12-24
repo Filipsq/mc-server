@@ -1,4 +1,4 @@
-package pl.mchosting.server.lowy;
+package pl.mchosting.server.api;
 
 /**
  * Where to send a display entity so that the players see it exactly where it should be. Their games learn its turn
@@ -7,12 +7,12 @@ package pl.mchosting.server.lowy;
  * should go in the tick, and a step of 1.4 degrees moves the picture by not more than .07 degrees from its place. When
  * a message comes late, the display flies on by itself.
  */
-final class SteadyGlide {
+public final class SteadyGlide {
 
     /** Ticks of the glide; the display entity must have it as its teleport duration. */
-    static final int TICKS = 10;
+    public static final int TICKS = 10;
     /** Minecraft sends an angle as one of 256 steps. */
-    static final double STEP = 360.0 / 256;
+    public static final double STEP = 360.0 / 256;
     /** Sent farther than half a circle, a display would turn the other way. */
     private static final double FARTHEST_TURN = 170;
     /**
@@ -22,7 +22,7 @@ final class SteadyGlide {
     private static final double FARTHEST = 24;
 
     /** A place and a turn. */
-    record Pose(double x, double y, double z, double yaw, double pitch) {}
+    public record Pose(double x, double y, double z, double yaw, double pitch) {}
 
     private Pose seen;
     private Pose sent;
@@ -30,7 +30,7 @@ final class SteadyGlide {
     private int left = 1;
 
     /** The display rests at {@code at}. */
-    SteadyGlide(Pose at) {
+    public SteadyGlide(Pose at) {
         seen = new Pose(at.x(), at.y(), at.z(), told(at.yaw()), told(at.pitch()));
         sent = seen;
     }
@@ -41,12 +41,12 @@ final class SteadyGlide {
     }
 
     /** Where the players see the display. */
-    Pose seen() {
+    public Pose seen() {
         return seen;
     }
 
     /** Where to send the display, so that it is seen at {@code to} in this tick. For every tick, also when it rests. */
-    Pose next(Pose to) {
+    public Pose next(Pose to) {
         double x = to.x() - seen.x();
         double y = to.y() - seen.y();
         double z = to.z() - seen.z();

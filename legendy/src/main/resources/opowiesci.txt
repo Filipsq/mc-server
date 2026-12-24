@@ -1,0 +1,7 @@
+# What the wanderer says about the boss of a region, at the first visit there (Tale.java).
+# region (from 0), first and last tick of the scene, the sentence; *golden*, ~violet~
+# After a change: cd resourcepack && python3 legendy_opowiesc.py (the sentences are pictures).
+0 10 74 Mieszkał tu kiedyś *najmniejszy goblin* w całej dolinie.
+0 78 152 Pewnej nocy ~Cień~ dał mu *koronę*. I goblin zaczął rosnąć.
+0 164 209 Dziś drży przed nim cała dolina.
+0 222 284 Strąć mu tę *koronę*. Ja idę dalej, po śladach ~Cienia~.

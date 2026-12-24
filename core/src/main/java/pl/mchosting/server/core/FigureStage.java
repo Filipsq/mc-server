@@ -7,22 +7,16 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import org.bukkit.Color;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Supplier;
 import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.World;
-import org.bukkit.entity.Display;
-import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.util.Transformation;
-import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import pl.mchosting.server.api.Figures;
 
@@ -41,6 +35,7 @@ final class FigureStage implements Figures {
     private final JavaPlugin plugin;
     private final Map<String, Optional<FigurePlan>> plans = new HashMap<>();
     private final List<Stand> stands = new ArrayList<>();
+    private final List<FigureActor> actors = new ArrayList<>();
     private int age;
 
     FigureStage(JavaPlugin plugin) {
@@ -58,6 +53,18 @@ final class FigureStage implements Figures {
             Stand stand = new Stand(name, plan, place, style);
             stands.add(stand);
             return stand;
+        });
+    }
+
+    @Override
+    public Optional<Actor> act(String name, Place place, Style style, Supplier<Set<UUID>> audience) {
+        World world = plugin.getServer().getWorld(place.world());
+        if (world == null || !plugin.getServer().isResourcePackRequired()) return Optional.empty();
+        return plans.computeIfAbsent(name, this::plan).map(plan -> {
+            var body = new FigureBody(name, plan, place, style);
+            FigureActor actor = new FigureActor(plugin, plan, body, world, audience, actors::remove);
+            actors.add(actor);
+            return actor;
         });
     }
 
@@ -80,19 +87,20 @@ final class FigureStage implements Figures {
         age++;
         // A copy: a game may take its figures away while they are drawn.
         for (Stand stand : List.copyOf(stands)) stand.tick();
+        for (FigureActor actor : List.copyOf(actors)) actor.tick();
     }
 
     /** Takes all figures away, when the server stops. */
     void clear() {
         for (Stand stand : List.copyOf(stands)) stand.remove();
+        for (FigureActor actor : List.copyOf(actors)) actor.remove();
     }
 
     private final class Stand implements Figure {
-        private final String name;
         private final FigurePlan plan;
         private final Place place;
         private final Style style;
-        private final Map<FigurePlan.Part, ItemDisplay> parts = new LinkedHashMap<>();
+        private final FigureBody body;
         private final FigureGaze gaze = new FigureGaze();
         private List<Player> near = List.of();
         /** Ticks until it may move; 0 when it does already. */
@@ -101,27 +109,22 @@ final class FigureStage implements Figures {
         private boolean looked;
 
         Stand(String name, FigurePlan plan, Place place, Style style) {
-            this.name = name;
             this.plan = plan;
             this.place = place;
             this.style = style;
+            body = new FigureBody(name, plan, place, style);
         }
 
         @Override
         public void remove() {
             stands.remove(this);
-            hide();
-        }
-
-        private void hide() {
-            parts.values().forEach(ItemDisplay::remove);
-            parts.clear();
+            body.hide();
         }
 
         private void tick() {
             // Not all of them in the same tick.
             if (Math.floorMod(age + System.identityHashCode(this), LOOKS) == 0) look();
-            if (parts.isEmpty()) return;
+            if (!body.shown()) return;
             if (near.isEmpty()) {
                 waits = 1;
                 return;
@@ -137,18 +140,18 @@ final class FigureStage implements Figures {
             if (step) gaze.step(nearest());
             boolean back = looked && gaze.idle();
             looked = !gaze.idle();
-            parts.forEach((part, shown) -> {
+            body.each((part, shown) -> {
                 boolean neck = part.head() || part.withHead();
                 if (neck && looked) {
-                    if (step) move(shown, plan.looking(part, tick + HEAD_STEP, gaze), HEAD_STEP);
+                    if (step) body.move(shown, plan.looking(part, tick + HEAD_STEP, gaze), HEAD_STEP);
                     return;
                 }
                 FigurePlan.Order order = part.begins(tick);
                 if (order == null && (wakes || neck && back)) order = plan.rest(part, tick);
-                if (order != null) move(shown, new FigurePlan.Pose(order.at(), order.turn()), order.ticks());
+                if (order != null) body.move(shown, new FigurePlan.Pose(order.at(), order.turn()), order.ticks());
             });
             for (FigurePlan.Event event : plan.events)
-                if (event.tick() == tick) FigureEffects.play(event.what(), at(event.at()), near);
+                if (event.tick() == tick) FigureEffects.play(event.what(), body.at(event.at()), near);
         }
 
         /** Who is here; the figure appears for them, or goes when nobody is left. */
@@ -165,54 +168,14 @@ final class FigureStage implements Figures {
                     if (far < MOVES * MOVES) close.add(player);
                 }
             near = close;
-            boolean gone = parts.values().stream().anyMatch(shown -> !shown.isValid());
-            if (!seen || gone) hide();
+            if (!seen || body.broken()) body.hide();
             if (seen
-                    && parts.isEmpty()
-                    && world.isChunkLoaded((int) Math.floor(place.x()) >> 4, (int) Math.floor(place.z()) >> 4))
-                show(world);
-        }
-
-        private void show(World world) {
-            Location feet = new Location(world, place.x(), place.y(), place.z(), place.yaw(), 0);
-            for (FigurePlan.Part part : plan.parts) {
-                if (style.without().contains(part.name())) continue;
-                ItemStack item = ItemStack.of(Material.PAPER);
-                item.editMeta(meta ->
-                        meta.setItemModel(new NamespacedKey("mchosting", "postac/" + name + "/" + part.name())));
-                FigurePlan.Pose pose = plan.pose(part, age);
-                parts.put(part, world.spawn(feet, ItemDisplay.class, e -> {
-                    e.setPersistent(false);
-                    e.setItemStack(item);
-                    e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
-                    e.setBrightness(new Display.Brightness(style.light(), style.light()));
-                    e.setTransformation(transformation(pose));
-                    if (style.outline() != Style.NO_OUTLINE) {
-                        e.setGlowing(true);
-                        e.setGlowColorOverride(Color.fromRGB(style.outline()));
-                    }
-                    if (parts.isEmpty()) {
-                        e.setShadowRadius(.42f * style.scale());
-                        e.setShadowStrength(.7f);
-                    }
-                }));
+                    && !body.shown()
+                    && world.isChunkLoaded((int) Math.floor(place.x()) >> 4, (int) Math.floor(place.z()) >> 4)) {
+                body.show(world, age, part -> {});
+                waits = SETTLES;
+                looked = false;
             }
-            waits = SETTLES;
-            looked = false;
-        }
-
-        private Transformation transformation(FigurePlan.Pose pose) {
-            return new Transformation(
-                    new Vector3f(pose.at()).mul(style.scale() / 16),
-                    new Quaternionf(pose.turn()),
-                    new Vector3f(style.scale()),
-                    new Quaternionf());
-        }
-
-        private void move(ItemDisplay shown, FigurePlan.Pose pose, int ticks) {
-            shown.setInterpolationDelay(0);
-            shown.setInterpolationDuration(ticks);
-            shown.setTransformation(transformation(pose));
         }
 
         /** From its eyes to those of the nearest player, as it sees it: to its left, up, forward. In blocks. */
@@ -230,13 +193,6 @@ final class FigureStage implements Figures {
                 if (best == null || to.lengthSquared() < best.lengthSquared()) best = to;
             }
             return best;
-        }
-
-        /** A point of the figure in the world. */
-        private Location at(Vector3f point) {
-            Vector3f p = new Vector3f(point).mul(style.scale() / 16).rotateY((float) -Math.toRadians(place.yaw()));
-            return new Location(
-                    parts.values().iterator().next().getWorld(), place.x() + p.x, place.y() + p.y, place.z() + p.z);
         }
     }
 }

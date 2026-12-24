@@ -1,4 +1,4 @@
-package pl.mchosting.server.lowy;
+package pl.mchosting.server.api;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
