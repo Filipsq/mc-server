@@ -172,6 +172,13 @@ final class PackModelsTest {
             for (var limb : pl.mchosting.server.legendy.rig.Limb.values())
                 if (Pack.rig(foe).has(limb)) model("legendy/foe" + foe + "_" + limb.key(), "limb");
         }
+        for (int region = 0; region < 10; region++) {
+            for (int cracks = 0; cracks <= Siege.cracks(0); cracks++)
+                model("legendy/krysztal/rdzen_" + region + "_" + cracks, "crystal to guard");
+            for (String part : new String[] {"odlamek_", "cokol_", "krag_"})
+                model("legendy/krysztal/" + part + region, "crystal to guard");
+        }
+        model("legendy/krysztal/strzalka", "way of a wave to the crystal");
         for (String layer : Portal.LAYERS) model("legendy/portal/" + layer, "portal");
         for (String bone : RigBoss.models()) model(bone, "boss with a skeleton");
         for (int zone = 0; zone < 10; zone++) {

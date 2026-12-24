@@ -385,3 +385,13 @@ w tle znak krainy (wielki dąb, piramida, wulkan, brama torii...), a w skarpie j
 - `MapBoard` to pergamin nad portalami.
 - Mapa z wyborem drogi (`Delve`) jest we wszystkich 50 lochach. Próby dalej mają 10 sal pod rząd, w nowym wyglądzie.
 - `Solid` ustawia obracające się bloki tak, żeby gra nie przekręcała ich między klatkami.
+
+## Obrona kryształu (24.12, „kryształ ma być większy, a fale z każdej strony”)
+
+- `Siege` to same zasady, bez Bukkit: z której strony wychodzi który wróg, kto idzie na kryształ, ile zabiera cios,
+  kiedy kryształ pęka, ile jest fal i jaka jest premia. Liczby do strojenia trudności są na górze tej klasy i w `damage`.
+- `CrystalHeart` pokazuje kryształ: cokół, wielki kamień, pięć małych, krąg, pasek u góry, strzałki, pękanie i rozbicie.
+  Cokół zatrzymuje graczy niewidocznymi blokami `BARRIER`, `remove()` oddaje to, co stało tam wcześniej.
+- `Pack.round(...)` to walka falami w okrągłej sali (kryształ), `Pack` decyduje, kto idzie na kryształ, a kto na gracza.
+- Modele robi `resourcepack/legendy_heart.py`: `legendy/krysztal/rdzen_<kraina>_<pęknięcie>`, `odlamek_`, `cokol_`, `krag_`
+  i wspólna `strzalka`. Kraina od 0 do 9, pęknięcie od 0 do 3. Zmiana wymaga wgrania paczki.

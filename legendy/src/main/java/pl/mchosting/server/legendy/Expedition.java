@@ -900,7 +900,7 @@ final class Expedition {
     Location spawn() {
         if (delve != null && battle != null) return delve.spawn();
         if (battle == null) return at(Colosseum.spot(Colosseum.Stand.SPAWN));
-        Location at = center().add(0, 0, 6);
+        Location at = center().add(0, 0, hall ? 13 : 6);
         at.setYaw(180);
         return at;
     }
@@ -1067,6 +1067,11 @@ final class Expedition {
 
     /** Middle of the admin's test arena while it runs, otherwise null. */
     private Location arena;
+    /** Test arena only: it is a wide hall of a mapped dungeon and not a round room. */
+    private boolean hall;
+
+    /** The test of the crystal is played as hard as on this floor, the third room of a dungeon. */
+    private static final int SIEGE_FLOOR = 2;
     /** Test arena only: the party fights without its companions. */
     boolean solo;
 
@@ -1084,6 +1089,63 @@ final class Expedition {
      * are summoned. Nothing is won there and a knockout only refills the health.
      */
     void practice(int level) {
+        if (!practice(level, new Location(world, x + .5, 65, Route.z(level, 1) + .5), null)) return;
+        for (Member m : party) {
+            m.player.showTitle(Title.title(text("<gold>Arena testowa"), text("<aqua>" + Atlas.dungeon(level))));
+            m.tell("<gold>Arena testowa • <gray>/legendy admin moby <rodzaj> [ile] [kraina], /legendy admin boss,"
+                    + " /legendy admin kompani, /legendy admin wyczysc, /legendy admin koniec");
+        }
+    }
+
+    /**
+     * Test of the room with the crystal: a hall as on the third floor of that dungeon, and the whole fight for it. In
+     * the test already, the fight starts over.
+     */
+    void practiceSiege(int level) {
+        if (practising() && hall && battle.level == level) {
+            // On its way there it begins by itself.
+            if (arrival == null) besiege();
+            return;
+        }
+        Location middle = new Location(world, x + .5, 65, Vault.originZ(level) - Vault.middle(SIEGE_FLOOR) + .5);
+        CrystalHeart.sweep(middle);
+        // Enemies that appear before the hall is loaded would never move.
+        practice(level, middle, this::besiege);
+    }
+
+    /** The test of the crystal begins, or begins again. */
+    private void besiege() {
+        restArena();
+        // The old crystal does not take its leave where the new one stands.
+        if (graveyard != null) graveyard.remove();
+        graveyard = null;
+        battle.health = battle.vigor;
+        pack.remove();
+        battle.wave = 5;
+        pack = Delve.siege(center(), battle, SIEGE_FLOOR, party.size(), frame);
+        target = pack.units.getFirst().model;
+        for (Member m : party) {
+            m.player.showTitle(Title.title(text("<aqua>Kryształ"), text("<white>" + Siege.HINT)));
+            m.tell("<gold>Test kryształu • <gray>/legendyadmin krysztal zaczyna od nowa, /legendyadmin koniec wraca"
+                    + " na plac");
+        }
+    }
+
+    /** The test of the crystal is over: says how it went and leaves the hall empty. */
+    private void siegeOver() {
+        int left = pack.crystal();
+        restArena();
+        for (Member m : party)
+            m.tell((left > 0 ? "<green>Kryształ obroniony • zostało " + left + "%" : "<red>Kryształ rozbity")
+                    + " <gray>• jeszcze raz: /legendyadmin krysztal");
+    }
+
+    /**
+     * Moves the party to an empty test arena. False if it could not get there.
+     *
+     * @param siege what happens in the hall of the crystal once everybody sees it, or null in the usual round room
+     */
+    private boolean practice(int level, Location middle, Runnable siege) {
         plaza.hatchery.close();
         theatre.close();
         clear();
@@ -1093,7 +1155,8 @@ final class Expedition {
         battle.wear(armor());
         battle.practice = true;
         battle.progress = "trening";
-        arena = new Location(world, x + .5, 65, Route.z(level, 1) + .5);
+        arena = middle;
+        hall = siege != null;
         started = frame;
         for (Member m : party) {
             m.player.closeInventory();
@@ -1101,18 +1164,18 @@ final class Expedition {
             java.util.Arrays.fill(m.ready, 0);
             m.stand();
             m.chain = new Arsenal.Chain();
-            if (!m.player.teleport(spawn())) {
+            if (siege == null && !m.player.teleport(spawn())) {
                 finish("<red>Nie udało się wejść na arenę testową.");
-                return;
+                return false;
             }
+        }
+        if (siege != null && !arrive("<aqua>Kryształ", spawn(), siege)) {
+            finish("<red>Nie udało się wejść na arenę testową.");
+            return false;
         }
         refresh();
         restArena();
-        for (Member m : party) {
-            m.player.showTitle(Title.title(text("<gold>Arena testowa"), text("<aqua>" + Atlas.dungeon(level))));
-            m.tell("<gold>Arena testowa • <gray>/legendy admin moby <rodzaj> [ile] [kraina], /legendy admin boss,"
-                    + " /legendy admin kompani, /legendy admin wyczysc, /legendy admin koniec");
-        }
+        return true;
     }
 
     /** Removes the enemies and any boss of the test arena and leaves it empty, ready for the next summon. */
@@ -1324,7 +1387,7 @@ final class Expedition {
                 target = pack.units.getFirst().model;
                 return;
             }
-            pack = new Pack(center(), battle, party.size(), frame);
+            pack = Pack.round(center(), battle, party.size(), frame);
             target = pack.units.getFirst().model;
             String name = (battle.zone == 0 ? Route.FOREST : Route.SITES)[battle.wave - 1];
             for (Member m : party)
@@ -1408,8 +1471,9 @@ final class Expedition {
         for (Member m : party) crowdBar.addPlayer(m.player);
         crowdPeak = Math.max(crowdPeak, left);
         crowdBar.setProgress((double) left / crowdPeak);
-        crowdBar.setTitle((delve != null ? "Fala" + pack.progress().substring(4) : "Sala " + battle.wave)
-                + " • wrogowie: " + left);
+        crowdBar.setTitle(
+                (delve != null || pack.guarded() ? "Fala" + pack.progress().substring(4) : "Sala " + battle.wave)
+                        + " • wrogowie: " + left);
     }
 
     private int transformStart = -1;
@@ -1799,7 +1863,7 @@ final class Expedition {
                 place = CompanionFlank.beside(eyes, foe, BREADTH, half, post.side(), threatened());
             } else if (post.style().shy()) place = CompanionFlank.clear(place, foe);
         }
-        double reach = delve != null ? delve.reach() : 12;
+        double reach = delve != null ? delve.reach() : hall ? 20 : 12;
         Vec middle = new Vec(center().getX(), place.y(), center().getZ()), radial = place.sub(middle);
         return radial.length() > reach ? middle.add(radial.unit().mul(reach)) : place;
     }
@@ -2807,6 +2871,10 @@ final class Expedition {
                 party.forEach(
                         m -> m.tell("<red>Padłeś <gray>• na arenie testowej życie wraca do " + battle.vigor + " ❤"));
             }
+            if (pack != null && pack.guarded() && pack.units.isEmpty() && !pack.pending()) {
+                siegeOver();
+                return;
+            }
             if (pack == null && battle.enemy <= 0) {
                 restArena();
                 party.forEach(m -> m.tell("<gold>Pokonany • arena znów jest pusta"));
@@ -2817,9 +2885,9 @@ final class Expedition {
             // The last blow may have been a companion's, a moment ago.
             if (pack != null) spoils(true);
             for (Member m : party) {
-                if (pack != null && battle.wave == 6 && pack.crystal > 0) {
-                    int reward = 15 * (battle.zone + 1);
-                    m.tell("<aqua>Ocalono kryształ • +" + m.earn(reward) + " ◆");
+                if (pack != null && pack.crystal() > 0) {
+                    int reward = Siege.reward(battle.zone, Roster.prize(battle.level, false));
+                    m.tell("<aqua>Kryształ obroniony • zostało " + pack.crystal() + "% • +" + m.earn(reward) + " ◆");
                 }
                 // The battle has given the prize itself already.
                 int prize =
@@ -2893,8 +2961,8 @@ final class Expedition {
                     ? battle.name()
                     : seen != null
                             ? seen.name()
-                            : (delve != null ? pack.progress() : "Sala " + battle.wave) + " • " + pack.units.size()
-                                    + " wrogów";
+                            : (delve != null || pack.guarded() ? pack.progress() : "Sala " + battle.wave) + " • "
+                                    + pack.units.size() + " wrogów";
             m.player.sendActionBar(text("<gold>" + targetName + " <red>"
                     + (seen != null ? seen.hp + "/" + seen.max : battle.enemy) + " ❤   <aqua>×"
                     + m.fighter.streak(fray.now) + "  Q " + remaining(m.chain.dash)
@@ -2929,7 +2997,13 @@ final class Expedition {
             Location p = m.player.getLocation();
             if ((battle == null
                             ? !Colosseum.contains(p.getX() - x - .5, p.getZ() - .5)
-                            : delve != null ? !delve.contains(p) : p.distanceSquared(center()) > 225)
+                            : delve != null
+                                    ? !delve.contains(p)
+                                    : hall
+                                            ? Wilds.Shape.HALL.edge(
+                                                            p.getX() - center().getX(), p.getZ() - center().getZ())
+                                                    > 4
+                                            : p.distanceSquared(center()) > 225)
                     || p.getY() < 64) m.player.teleport(spawn());
             stride(m.player, battle == null);
             hurry(m.player, m.wardrobe.bonus().get(ArmorStat.SPEED));
@@ -3004,6 +3078,7 @@ final class Expedition {
     void finish(String title) {
         theatre.close();
         arena = null;
+        hall = false;
         solo = false;
         retreat.clear();
         leaveDelve();
