@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/legendy/h144_s2",
+  "display": {
+    "gui": {
+      "rotation": [
+        15,
+        -25,
+        0
+      ],
+      "translation": [
+        -0.0,
+        -1.633,
+        0
+      ],
+      "scale": [
+        2.7068,
+        2.7068,
+        2.7068
+      ]
+    }
+  }
+}

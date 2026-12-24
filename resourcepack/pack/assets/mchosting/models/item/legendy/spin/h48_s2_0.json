@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/legendy/h48_s2",
+  "display": {
+    "gui": {
+      "rotation": [
+        15,
+        -25,
+        0
+      ],
+      "translation": [
+        -0.0,
+        1.007,
+        0
+      ],
+      "scale": [
+        2.7616,
+        2.7616,
+        2.7616
+      ]
+    }
+  }
+}

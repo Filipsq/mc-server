@@ -46,7 +46,7 @@ final class TutorialArt {
         LIT_ENTER(0xE058, 4, 62),
         LIT_EGG(0xE05C, 4, 62),
         LIT_RESULT(0xE060, 4, 44),
-        LIT_CARD(0xE064, 4, 80),
+        LIT_CARD(0xE064, 4, 134),
         LIT_FORGE(0xE068, 4, 170);
 
         private final int glyph;

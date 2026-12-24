@@ -2,108 +2,129 @@ package pl.mchosting.server.legendy;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import pl.mchosting.server.legendy.SynergyView.Bond;
 
 /**
- * "Dobierz drużynę" (Fiq 2026-12-20): a recommended team of up to {@link Roster#TEAM_MAX} owned companions. It weighs each companion's
- * power and the synergies the team turns on (trios of one element, element pairs), so a trio can win over the
- * strongest. It is an approximation (seeds and swaps, not every combination), so the menu calls it a recommendation.
- * Pure: it works on a snapshot and can run off the server thread.
+ * How strong a team is, and the strongest one a player can have ("Najlepsi"). The strength is one number for all
+ * windows: the power of the companions and what their bonuses are worth. A bonus has no power of its own, so its worth
+ * is a share of the power of those who bring it. Pure.
  */
 final class TeamPlanner {
-    /** One owned companion: its id, power and elements. */
-    record Candidate(int id, int power, List<Affinity> elements) {
-        Candidate(int id, int power, Affinity element) {
-            this(id, power, List.of(element));
-        }
-    }
+    /** One owned companion: its id, power and elements (as a set of bits, the search looks at them all the time). */
+    record Candidate(int id, int power, EnumSet<Affinity> elements) {}
 
-    /** Share of the members' power a trio adds (it fires with every ability of the element). */
-    static final double TRIO_SHARE = .6;
-    /** Share of the weaker partner's power a pair adds (both abilities within 4 s). */
-    static final double PAIR_SHARE = .8;
+    /** Percent of their power that the bonus of three with one element is worth: it fires with every ability. */
+    private static final int TRIO_SHARE = 60;
+    /** The same for two elements, of the weaker companion's power: both abilities have to come within 4 s. */
+    private static final int PAIR_SHARE = 80;
 
     private TeamPlanner() {}
 
-    /** Score of a team: power plus the value of its synergies. */
-    static double score(List<Candidate> team) {
-        double power = 0;
-        Map<Affinity, List<Candidate>> by = new EnumMap<>(Affinity.class);
-        for (Candidate c : team) {
-            power += c.power();
-            for (Affinity element : c.elements())
-                by.computeIfAbsent(element, k -> new ArrayList<>()).add(c);
+    /** The power of a team with the worth of its bonuses. */
+    static int strength(List<Candidate> team) {
+        int all = 0;
+        for (Candidate c : team) all += c.power();
+        for (Bond bond : Bond.ALL) all += worth(team, bond);
+        return all;
+    }
+
+    /** What a bonus adds to the strength of a team, 0 when the team does not have it. */
+    static int worth(List<Candidate> team, Bond bond) {
+        if (bond.pair() == null) {
+            int members = 0, power = 0;
+            for (Candidate c : team)
+                if (c.elements().contains(bond.element())) {
+                    members++;
+                    power += c.power();
+                }
+            return members < SynergyView.TRIO ? 0 : power * TRIO_SHARE / 100;
         }
-        double bonus = 0;
-        for (var e : by.entrySet())
-            if (e.getValue().size() >= SynergyView.TRIO)
-                bonus += TRIO_SHARE
-                        * e.getValue().stream().mapToInt(Candidate::power).sum();
-        for (Affinity.Pair p : Affinity.Pair.values()) bonus += PAIR_SHARE * pair(by.get(p.a), by.get(p.b));
-        return power + bonus;
+        int weaker = 0;
+        for (Candidate a : team)
+            for (Candidate b : team)
+                if (a != b
+                        && a.elements().contains(bond.pair().a)
+                        && b.elements().contains(bond.pair().b))
+                    weaker = Math.max(weaker, Math.min(a.power(), b.power()));
+        return weaker * PAIR_SHARE / 100;
     }
 
-    /** The weaker one of the strongest two companions that make a pair, or 0. */
-    private static int pair(List<Candidate> a, List<Candidate> b) {
-        int best = 0;
-        if (a != null && b != null)
-            for (Candidate x : a)
-                for (Candidate y : b) if (x != y) best = Math.max(best, Math.min(x.power(), y.power()));
-        return best;
+    /**
+     * The strongest team of up to {@link Roster#TEAM_MAX} companions, those who are in it now on their old places. It is
+     * another one than {@code now} only when it is stronger.
+     *
+     * @param with a bonus the team has to have, or null
+     * @return the team, or an empty list when nobody has the bonus
+     */
+    static List<Integer> best(List<Candidate> owned, List<Integer> now, Bond with) {
+        List<Candidate> pool = strongest(owned);
+        var search = new Search(pool, Math.min(Roster.TEAM_MAX, owned.size()), with);
+        search.look(owned.stream().filter(c -> now.contains(c.id())).toList());
+        search.extend(0, new ArrayList<>());
+        List<Integer> ids = search.best.stream().map(Candidate::id).toList();
+        return seated(now, ids);
     }
 
-    /** The recommended team (ids, strongest first), at most {@code size} of the owned companions. */
-    static List<Integer> recommend(List<Candidate> owned, int size) {
-        if (owned.isEmpty()) return List.of();
+    /**
+     * The three strongest of all that have the same elements, the strongest first: nobody else can be in the best team,
+     * as the stronger one of two with the same elements never does worse.
+     */
+    private static List<Candidate> strongest(List<Candidate> owned) {
         List<Candidate> sorted = new ArrayList<>(owned);
         sorted.sort(Comparator.comparingInt(Candidate::power).reversed().thenComparingInt(Candidate::id));
-        int n = Math.min(size, sorted.size());
-        List<List<Candidate>> seeds = new ArrayList<>();
-        seeds.add(new ArrayList<>(sorted.subList(0, n)));
-        // One seed per element that can make a trio: its three strongest, the rest by power.
-        for (Affinity element : Affinity.values()) {
-            List<Candidate> of =
-                    sorted.stream().filter(c -> c.elements().contains(element)).toList();
-            if (of.size() < SynergyView.TRIO || n < SynergyView.TRIO) continue;
-            List<Candidate> seed = new ArrayList<>(of.subList(0, SynergyView.TRIO));
-            for (Candidate c : sorted) if (seed.size() < n && !seed.contains(c)) seed.add(c);
-            seeds.add(seed);
-        }
-        List<Candidate> best = null;
-        double bestScore = -1;
-        for (List<Candidate> seed : seeds) {
-            List<Candidate> team = improve(seed, sorted);
-            double s = score(team);
-            if (s > bestScore + 1e-9) {
-                best = team;
-                bestScore = s;
-            }
-        }
-        List<Candidate> result = new ArrayList<>(best);
-        result.sort(Comparator.comparingInt(Candidate::power).reversed().thenComparingInt(Candidate::id));
-        return result.stream().map(Candidate::id).toList();
+        Map<Set<Affinity>, Integer> seen = new HashMap<>();
+        sorted.removeIf(c -> seen.merge(c.elements(), 1, Integer::sum) > Roster.TEAM_MAX);
+        return sorted;
     }
 
-    /** Swaps one member at a time for a better candidate until no single swap helps (at most 50 rounds). */
-    private static List<Candidate> improve(List<Candidate> start, List<Candidate> pool) {
-        List<Candidate> team = new ArrayList<>(start);
-        double current = score(team);
-        for (int round = 0; round < 50; round++) {
-            boolean better = false;
-            for (int i = 0; i < team.size(); i++)
-                for (Candidate c : pool) {
-                    if (team.contains(c)) continue;
-                    Candidate old = team.set(i, c);
-                    double s = score(team);
-                    if (s > current + 1e-9) {
-                        current = s;
-                        better = true;
-                    } else team.set(i, old);
-                }
-            if (!better) break;
+    /** {@code next} with everyone who stays on their old place, and on their old key; the others fill the rest. */
+    static List<Integer> seated(List<Integer> now, List<Integer> next) {
+        List<Integer> coming = new ArrayList<>(next), seats = new ArrayList<>();
+        for (int place = 0; place < next.size(); place++) {
+            Integer old = place < now.size() ? now.get(place) : null;
+            seats.add(coming.remove(old) ? old : null);
         }
-        return team;
+        seats.replaceAll(id -> id != null ? id : coming.removeFirst());
+        return List.copyOf(seats);
+    }
+
+    /** Goes through all teams of one size. */
+    private static final class Search {
+        private final List<Candidate> pool;
+        private final int size;
+        private final Bond with;
+        private List<Candidate> best = List.of();
+        private int strength = -1;
+
+        Search(List<Candidate> pool, int size, Bond with) {
+            this.pool = pool;
+            this.size = size;
+            this.with = with;
+        }
+
+        void look(List<Candidate> team) {
+            if (with != null && worth(team, with) == 0) return;
+            int now = strength(team);
+            if (now <= strength) return;
+            strength = now;
+            best = List.copyOf(team);
+        }
+
+        void extend(int from, List<Candidate> team) {
+            if (team.size() == size) {
+                look(team);
+                return;
+            }
+            for (int i = from; i < pool.size(); i++) {
+                team.add(pool.get(i));
+                extend(i + 1, team);
+                team.removeLast();
+            }
+        }
     }
 }

@@ -70,14 +70,14 @@ final class HomeScreen extends MenuScreen {
                 HELPERS,
                 item(Material.AMETHYST_SHARD)
                         .name(TURQUOISE + "Pomocnicy")
-                        .line("Twoja drużyna, kolekcja i synergie.")
+                        .line("Twoja drużyna, kolekcja i bonusy.")
                         .line(TEXT + "Drużyna: " + SUCCESS + r.team.size() + "/" + Roster.TEAM_MAX)
                         .action("LPM", "otwórz pomocników")
                         .action("PPM", "ustawienia kompanów")
                         .hidden(player)
                         .build(),
                 click -> {
-                    if (click.right()) menus.companionSettings(member);
+                    if (click.right()) menus.companionSettings(member, new SquadScreen.Way("menu Legend", this::open));
                     else menus.companions(member);
                 });
         tile(

@@ -388,7 +388,7 @@ final class HatchAnimation {
             Affinity element = Affinity.of(pull.hero);
             label.text(text("<" + Roster.COLORS[rank] + "><bold>" + Roster.NAMES[pull.hero] + "</bold><newline>"
                     + "<" + Roster.COLORS[rank] + ">" + Roster.RANKS[rank] + " <gray>• "
-                    + CompanionScreen.ELEMENT_COLORS[element.ordinal()] + element.label + "<newline>"
+                    + CompanionItems.element(element) + "<newline>"
                     + (pull.fresh
                             ? "<#64E99B>✦ NOWY POMOCNIK"
                             : "<#9AA8C4>Kopia • masz " + opener.roster.copies[pull.hero])));

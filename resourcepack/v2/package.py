@@ -105,10 +105,10 @@ def package(rows):
             for key in keys:
                 for folder in ("models/item/legendy","items/legendy"):
                     add(NS/folder/(key+".json"))
-                    if not key.startswith("shadow"):
+                    if key==r["key"]:
                         add(NS/folder/"big"/(key+".json"))
     with ZipFile(overlay) as z:
-        assert len(z.namelist())==4787 and z.testzip() is None
+        assert len(z.namelist())==3797 and z.testzip() is None
     archive = ROOT/"build/Legendy-Pomocnicy-V2.1.zip"
     extra = gallery(rows)
     with ZipFile(archive,"w",ZIP_DEFLATED) as z:

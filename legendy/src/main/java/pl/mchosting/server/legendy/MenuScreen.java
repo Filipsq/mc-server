@@ -12,9 +12,9 @@ import org.bukkit.inventory.ItemStack;
 import pl.mchosting.server.legendy.Expedition.Member;
 
 /**
- * Base of the menus of the area "menu": a 6 row window whose slots map to actions. Only plain
- * mouse clicks in the window run an action; everything else (hotbar, number keys) is ignored. A
- * menu re-opens itself to show changes, so its title (live numbers) is always current.
+ * Base of the menus of the area "menu": a 6 row window whose slots map to actions. Only plain mouse
+ * clicks run an action; everything else (number keys, drops) is ignored. A menu re-opens itself to
+ * show changes, so its title (live numbers) is always current.
  */
 abstract class MenuScreen implements Screen {
     final Menus menus;
@@ -51,14 +51,21 @@ abstract class MenuScreen implements Screen {
 
     @Override
     public final void click(Click click) {
-        if (!click.top() || !click.mouse()) return;
+        if (!click.mouse()) return;
         if (!menus.idle(member)) {
             player.closeInventory();
+            return;
+        }
+        if (!click.top()) {
+            below(click);
             return;
         }
         Consumer<Click> action = actions.get(click.slot());
         if (action != null) action.accept(click);
     }
+
+    /** A click on the player's own things under the window; most menus have no use for it. */
+    void below(Click click) {}
 
     final void put(int slot, ItemStack item, Consumer<Click> action) {
         inventory.setItem(slot, item);

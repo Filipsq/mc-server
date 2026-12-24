@@ -1,106 +1,80 @@
 package pl.mchosting.server.legendy;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.IntStream;
 
 /**
- * The collection part of the companion menu without Bukkit: which companions a filter shows, in which order, how
- * they split into pages, and where an undiscovered one can be hatched.
+ * The collection of companions without Bukkit: whom the player has and in which order, who could come onto the team and
+ * what that changes, the album of all, and where an undiscovered one hatches.
  */
 final class CompanionBook {
     private CompanionBook() {}
 
-    /** Companions on one page of the collection (three rows of nine). */
-    static final int PER_PAGE = 27;
+    /** Companions on one page of the collection (four rows of three) and of the album (five rows). */
+    static final int PAGE = 12, ALBUM_PAGE = Roster.GROUP;
 
-    enum Filter {
-        ALL("Wszyscy", null),
-        MINE("Moje", null),
-        FIRE("Ogień", Affinity.FIRE),
-        WIND("Wiatr", Affinity.WIND),
-        WATER("Woda", Affinity.WATER),
-        STORM("Piorun", Affinity.STORM),
-        ICE("Lód", Affinity.ICE),
-        SHADOW("Cień", Affinity.SHADOW),
-        ULTIMATE("Ultimate", null),
-        MISSING("Nieodkryci", null);
+    /** Pages of the album: the first fifteen companions, the ten regions and the ultimate ones. */
+    static final int ALBUM_PAGES = pages(Roster.NAMES.length, ALBUM_PAGE);
 
-        final String label;
-        final Affinity element;
-
-        Filter(String label, Affinity element) {
-            this.label = label;
-            this.element = element;
-        }
-
-        boolean shows(Roster r, int id) {
-            return switch (this) {
-                case ALL -> true;
-                case MINE -> r.owns(id);
-                case MISSING -> !r.owns(id);
-                case ULTIMATE -> Ultimate.of(id) != null;
-                default -> element.in(id);
-            };
-        }
-
-        Filter step(int by) {
-            Filter[] all = values();
-            return all[Math.floorMod(ordinal() + by, all.length)];
-        }
+    /** The companions of the player that have an element ({@code null}: all of them), the strongest first. */
+    static List<Integer> owned(Roster r, Affinity element) {
+        return IntStream.range(0, Roster.NAMES.length)
+                .boxed()
+                .filter(id -> r.owns(id) && (element == null || element.in(id)))
+                .sorted(Comparator.comparingInt(r::power).reversed().thenComparingInt(id -> id))
+                .toList();
     }
 
-    enum Sort {
-        OWNED("Posiadani najpierw"),
-        POWER("Największa siła"),
-        RARITY("Najrzadsi"),
-        NUMBER("Numer i kraina");
-
-        final String label;
-
-        Sort(String label) {
-            this.label = label;
-        }
-
-        Sort step(int by) {
-            Sort[] all = values();
-            return all[Math.floorMod(ordinal() + by, all.length)];
-        }
-    }
-
-    /** The companions a filter shows, sorted. Owned ones always come before undiscovered ones, except by number. */
-    static List<Integer> list(Roster r, Filter filter, Sort sort) {
-        List<Integer> ids = new ArrayList<>();
-        for (int id = 0; id < Roster.NAMES.length; id++) if (filter.shows(r, id)) ids.add(id);
-        Comparator<Integer> owned = Comparator.comparing(id -> !r.owns(id));
-        Comparator<Integer> order = switch (sort) {
-            case OWNED -> owned;
-            case POWER ->
-                owned.thenComparing(Comparator.comparingInt((Integer id) -> r.owns(id) ? r.power(id) : 0)
-                        .reversed());
-            case RARITY ->
-                owned.thenComparing(
-                        Comparator.comparingInt((Integer id) -> Roster.rank(id)).reversed());
-            case NUMBER -> Comparator.comparingInt(id -> 0);
-        };
-        ids.sort(order.thenComparingInt(id -> id));
+    /** The collection as the player looks at it: the team in its order, then all others. */
+    static List<Integer> mine(Roster r, Affinity element) {
+        List<Integer> ids = new ArrayList<>(r.team);
+        ids.removeIf(id -> element != null && !element.in(id));
+        for (int id : owned(r, element)) if (!r.team.contains(id)) ids.add(id);
         return ids;
     }
 
-    static int pages(int count) {
-        return Math.max(1, (count + PER_PAGE - 1) / PER_PAGE);
+    /** Those with a copy to give away. */
+    static List<Integer> spare(Roster r, Affinity element) {
+        return owned(r, element).stream().filter(id -> r.copies[id] > 0).toList();
     }
 
-    /** The companions on {@code page} (clamped to the existing pages). */
-    static List<Integer> page(List<Integer> ids, int page) {
-        int p = Math.clamp(page, 0, pages(ids.size()) - 1);
-        return ids.subList(p * PER_PAGE, Math.min(ids.size(), (p + 1) * PER_PAGE));
+    /** Somebody who could come onto the team, and how much stronger that makes it. */
+    record Choice(int hero, int gain) {}
+
+    /**
+     * Who could come onto the team in place of {@code out} (-1: onto a free place), the one who helps it most first.
+     */
+    static List<Choice> choices(Roster r, int out, Affinity element) {
+        // Sorted by the change, and by the power where that is the same.
+        return owned(r, element).stream()
+                .filter(id -> !r.team.contains(id))
+                .map(id -> new Choice(id, r.gain(id, out)))
+                .sorted(Comparator.comparingInt(Choice::gain).reversed())
+                .toList();
     }
 
-    /** The page that shows {@code id}, or 0. */
-    static int pageOf(List<Integer> ids, int id) {
-        int index = ids.indexOf(id);
-        return index < 0 ? 0 : index / PER_PAGE;
+    static int pages(int count, int each) {
+        return Math.max(1, (count + each - 1) / each);
+    }
+
+    /** What stands on {@code page} (from 0) with {@code each} on every one. */
+    static <T> List<T> page(List<T> all, int page, int each) {
+        return all.subList(Math.min(page * each, all.size()), Math.min((page + 1) * each, all.size()));
+    }
+
+    /** The companions on a page of the album. */
+    static List<Integer> album(int page) {
+        return IntStream.range(page * ALBUM_PAGE, Math.min((page + 1) * ALBUM_PAGE, Roster.NAMES.length))
+                .boxed()
+                .toList();
+    }
+
+    /** How many of these companions the player has. */
+    static int found(Roster r, Collection<Integer> ids) {
+        return (int) ids.stream().filter(r::owns).count();
     }
 
     /** Where to hatch a companion: the first egg that can give it, and its chance there in thousandths of a percent. */

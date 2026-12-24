@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/legendy/h72_s4",
+  "display": {
+    "gui": {
+      "rotation": [
+        15,
+        -25,
+        0
+      ],
+      "translation": [
+        -0.0,
+        0.662,
+        0
+      ],
+      "scale": [
+        2.7352,
+        2.7352,
+        2.7352
+      ]
+    }
+  }
+}

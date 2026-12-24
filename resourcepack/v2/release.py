@@ -34,7 +34,8 @@ def validate(rows):
         span = max(ys)-min(ys)
         for star in range(2*r["form"]-2,2*r["form"]):
             alias = "h"+str(r["id"])+(f"_s{star}" if star else "")
-            for prefix in ("","big/"):
+            # The portraits of a form are shared by its two stars (legendy_portraits.py).
+            for prefix in ("","big/") if star%2==0 else ("",):
                 item = json.loads((NS/"items/legendy"/(prefix+alias+".json")).read_text())
                 resolved = render3d.load_model(item["model"]["model"])
                 assert resolved["elements"]==elements and resolved["textures"]==model["textures"]

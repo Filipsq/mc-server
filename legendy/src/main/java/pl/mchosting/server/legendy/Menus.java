@@ -24,7 +24,6 @@ final class Menus {
     record Hooks(
             Function<UUID, Expedition> rooms,
             Consumer<Member> lobby,
-            Consumer<Member> companions,
             BiPredicate<Member, Integer> hatch,
             BiPredicate<Member, Integer> rainbow,
             Consumer<Expedition> started) {}
@@ -40,6 +39,7 @@ final class Menus {
     private final Hooks hooks;
     final Guilds guilds;
     final Duos duos;
+    final Squad squad = new Squad(this);
     private final TeleportCooldown cooldown = new TeleportCooldown(TeleportCooldown.DEFAULT_MILLIS);
 
     Menus(Plugin plugin, Guilds guilds, Duos duos, Hooks hooks) {
@@ -153,9 +153,9 @@ final class Menus {
     }
 
     /** How the player wants to see companions. */
-    void companionSettings(Member m) {
+    void companionSettings(Member m, SquadScreen.Way out) {
         if (Tutorial.shut(m, Door.HELPERS)) return;
-        new CompanionSettingsScreen(this, m).open();
+        new CompanionSettingsScreen(this, m, out).open();
     }
 
     /** Playing in two: whom to invite, the invitations, or the partner. */
@@ -164,11 +164,24 @@ final class Menus {
         new DuoScreen(this, m, duos).open();
     }
 
+    /** The team, and from there the collection. The tutorial goes straight to the companion that is to join it. */
     void companions(Member m) {
+        if (Tutorial.at(m, TutorialStep.TEAM)) companion(m, Tutorial.hero(m));
+        else if (!Tutorial.shut(m, Door.HELPERS)) new TeamScreen(this, m).open();
+    }
+
+    /** The card of a companion the player has; its door leads to the team. */
+    void companion(Member m, int hero) {
         if (Tutorial.shut(m, Door.HELPERS)) return;
-        // Straight to the companion that is to join the team.
-        if (Tutorial.at(m, TutorialStep.TEAM)) m.companions.focus = Tutorial.hero(m);
-        hooks.companions().accept(m);
+        var team = new TeamScreen(this, m);
+        if (m.roster.owns(hero)) new CompanionCard(this, m, team.here(), hero).open();
+        else team.open();
+    }
+
+    /** Trading copies of companions with the partner of a duo. */
+    void trade(Member m, SquadScreen.Way out) {
+        if (Tutorial.shut(m, Door.REST)) return;
+        new TradeScreen(this, m, out).open();
     }
 
     void lobby(Member m) {

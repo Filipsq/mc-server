@@ -174,7 +174,7 @@ final class RainbowScreen extends MenuScreen {
         var item = item(owned ? Material.AMETHYST_SHARD : Material.GRAY_DYE)
                 .name(colour + ultimate.label + GOLD + (owned ? " " + Roster.upgrade(r.stars[id]) : ""))
                 .line(TEXT + ultimate.title)
-                .line(CompanionScreen.element(id))
+                .line(CompanionItems.element(id))
                 .skills(id);
         if (owned)
             item.line(SUCCESS + "✓ Masz tę postać • siła " + r.power(id))
@@ -184,15 +184,7 @@ final class RainbowScreen extends MenuScreen {
             item.line(WARNING + "○ Jeszcze jej nie masz")
                     .line("Wykluwa się na poziomie 30, z ulepszeniem " + Roster.upgrade(Ultimate.STARS) + ".")
                     .model(new NamespacedKey("mchosting", "legendy/shadow_h" + id));
-        put(
-                slot,
-                item.build(),
-                !owned
-                        ? null
-                        : () -> {
-                            member.companions.focus = id;
-                            menus.companions(member);
-                        });
+        put(slot, item.build(), !owned ? null : () -> menus.companion(member, id));
     }
 
     private void prizes(Roster r) {

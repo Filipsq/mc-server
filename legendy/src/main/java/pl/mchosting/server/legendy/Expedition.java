@@ -182,8 +182,6 @@ final class Expedition {
 
         /** The last opened menu (see {@link Screen}); stale once the player closed it. */
         Screen screen;
-        /** Filter, order and page of the companion menu. */
-        final CompanionScreen.View companions = new CompanionScreen.View();
         /** How the player wants to see companions; saved on the player. */
         CompanionSettings settings;
 

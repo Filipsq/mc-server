@@ -186,17 +186,21 @@ final class StationScreen extends MenuScreen {
                         .hidden(player)
                         .build(),
                 () -> menus.duo(member));
-        step(18, "2. Każdy wybiera kopię do oddania", "Shift+PPM na pomocniku w kolekcji.");
+        step(18, "2. Każdy wybiera kopię do oddania", "Kliknij lewą kartę w oknie wymiany.");
         step(27, "3. Sprawdźcie oferty i potwierdźcie", "Wymiana działa, gdy oboje klikniecie.");
         area(
                 BUTTON,
                 item(Material.EMERALD)
-                        .name(GOLD + "Otwórz pomocników")
-                        .line("Tu wybierasz kopię na wymianę.")
-                        .action("LPM", "otwórz kolekcję")
+                        .name(GOLD + "Otwórz wymianę")
+                        .line("Tu wybierasz kopię i widzisz, co daje partner.")
+                        .action("LPM", "otwórz")
                         .hidden(player)
                         .build(),
-                () -> menus.companions(member));
+                () -> {
+                    if (menus.squad.partner(member) == null)
+                        deny(WARNING + "Najpierw zaproś kogoś do duetu, to krok 1.");
+                    else menus.trade(member, new SquadScreen.Way("Targ duetu", this::open));
+                });
     }
 
     private void step(int first, String what, String how) {
