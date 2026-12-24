@@ -14,7 +14,7 @@ import pl.mchosting.server.api.ShopSection;
 final class LowyShopSection implements ShopSection {
 
     enum Kind {
-        SKRZYNKI("Skrzynki Łowców", List.of("Koło losujące: mnożniki i pieniądze.", "Otwierasz kluczem.")),
+        SKRZYNKI("Skrzynki Łowców", List.of("Mnożniki i worki monet.", "Otwierasz po 1, 5 albo 10 naraz.")),
         DODATKI("Dodatki do strzału", List.of("Iskierki, Wstęga i Finał: sam wygląd,", "działa z każdą bronią.")),
         KLASY("Klasy łowców", List.of("Więcej monet, zasięgu lub szczęścia", "albo tańsza broń. Nosisz jedną naraz."));
 
@@ -67,7 +67,7 @@ final class LowyShopSection implements ShopSection {
         }
         game.hunter(player).ifPresent(hunter -> {
             switch (kind) {
-                case SKRZYNKI -> shop.crates(player, hunter);
+                case SKRZYNKI -> shop.crates(player, hunter, Optional.of(back -> back.performCommand("kosmetyki")));
                 case DODATKI -> shop.extras(player, hunter, back -> back.performCommand("kosmetyki"));
                 case KLASY -> shop.classes(player, hunter, Optional.of(back -> back.performCommand("kosmetyki")));
             }

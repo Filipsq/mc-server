@@ -22,6 +22,8 @@ public final class LowyPlugin extends JavaPlugin {
     private GameWorld gameWorld;
     private HuntGame game;
     private CrateWheel wheel;
+    private CrateShow show;
+    private CrateBoards boards;
 
     @Override
     public void onEnable() {
@@ -30,10 +32,10 @@ public final class LowyPlugin extends JavaPlugin {
         gameWorld.loadIfBuilt();
         RandomGenerator random = RandomGenerator.getDefault();
         game = new HuntGame(this, store, gameWorld, random);
-        CrateShow show = new CrateShow(this);
-        CrateRoll roll = new CrateRoll(this, random, show);
-        wheel = new CrateWheel(this, random, show, roll);
-        McoinShop shop = new McoinShop(this, game, wheel, random);
+        show = new CrateShow(this, game);
+        wheel = new CrateWheel(this, random);
+        McoinShop shop = new McoinShop(this, game, show, wheel, random);
+        boards = new CrateBoards(this, game, shop);
         shop.reload();
         game.afterCatch(shop::afterCatch);
         Menus menus = new Menus(game, shop);
@@ -63,12 +65,14 @@ public final class LowyPlugin extends JavaPlugin {
         getServer()
                 .getPluginManager()
                 .registerEvents(
-                        new GameListener(this, game, menus, panel, new MachineMenus(this, game, shop, random)), this);
+                        new GameListener(this, game, menus, panel, new MachineMenus(this, game, shop, random), boards),
+                        this);
         getServer().getPluginManager().registerEvents(new Menu.Clicks(), this);
         getServer().getPluginManager().registerEvents(wheel, this);
         getServer().getPluginManager().registerEvents(show, this);
         getServer().getScheduler().runTaskTimer(this, game::tickSecond, SECOND, SECOND);
         getServer().getScheduler().runTaskTimer(this, game::tickFast, 1L, 1L);
+        getServer().getScheduler().runTaskTimer(this, boards::tick, 1L, 1L);
         getServer().getScheduler().runTaskTimer(this, panel::tick, SECOND / 2, SECOND / 2);
         Tutorial tutorial = new Tutorial(this, game);
         game.onSignal(tutorial::signal);
@@ -94,9 +98,11 @@ public final class LowyPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        if (wheel != null) {
-            // Rewards of wheels still spinning go to the players before saving.
+        if (boards != null) {
+            // Rewards of crates still opening go to the players before saving.
+            show.finishAll();
             wheel.finishAll();
+            boards.closeAll();
         }
         if (game != null) {
             game.shutdown();

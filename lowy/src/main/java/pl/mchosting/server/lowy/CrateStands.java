@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -24,14 +25,19 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * The crates floating on the corners of the shooting stand ({@link CrateSpots}): a 3D chest from
- * the resource pack bobbing up and down, its name and what the clicks do above it, and a click
- * box. A right click opens the crate there, a left click shows what it can give. Main thread only.
+ * The crates floating on the square ({@link CrateSpots}): a 3D chest from the resource pack bobbing up and down, its
+ * name above it, and a click box. Any click opens the window of the crates ({@link CratesScreen}). Who looks at a crate
+ * sees a board with its rewards instead of the name ({@link CrateBoards}). Main thread only.
  */
 final class CrateStands {
 
-    /** One floating crate: its crate id, where it floats and its parts (hidden while it opens). */
-    record Stand(String crate, Location ground, List<Entity> parts) {}
+    /** One floating crate: its crate id, where it floats and its parts (hidden from who sees more of it). */
+    record Stand(String crate, Location ground, List<Entity> parts) {
+
+        boolean valid() {
+            return parts.stream().allMatch(Entity::isValid);
+        }
+    }
 
     /** Size of the floating chest. */
     static final float SIZE = 4.2f;
@@ -41,6 +47,9 @@ final class CrateStands {
     private static final int BOB_SECONDS = 2;
 
     private static final Display.Brightness FULL = new Display.Brightness(15, 15);
+
+    /** What to do with a crate, for hunters without the board. */
+    private static final String HINT = "\n<yellow>Kliknij</yellow><gray>, aby zobaczyć nagrody i otworzyć";
 
     private static final Map<String, String> NAMES = Map.of(
             "drewniana", "<#c08040><b>Drewniana skrzynia",
@@ -60,6 +69,10 @@ final class CrateStands {
     private final Map<UUID, Stand> stands = new HashMap<>();
     /** The chests that bob. */
     private final List<ItemDisplay> chests = new ArrayList<>();
+    /** Where the chests bob to, and the server's tick when they set off. */
+    private float goal;
+
+    private int since;
 
     /**
      * Places the crates of one copy of the map, {@code offset} blocks east of map 0. Gives every
@@ -87,8 +100,7 @@ final class CrateStands {
                 text.setPersistent(false);
                 text.addScoreboardTag(tag);
                 text.setBillboard(Display.Billboard.CENTER);
-                text.text(Text.text(NAMES.getOrDefault(spot.crate(), spot.crate())
-                        + "\n<yellow>PPM</yellow> <gray>otwórz <dark_gray>• <yellow>LPM</yellow> <gray>co wypada"));
+                text.text(Text.text(NAMES.getOrDefault(spot.crate(), spot.crate()) + (pack ? "" : HINT)));
                 text.setShadowed(true);
                 text.setBackgroundColor(Color.fromARGB(110, 0, 0, 0));
                 text.setTransformation(new Transformation(
@@ -114,6 +126,14 @@ final class CrateStands {
         return Optional.ofNullable(stands.get(clicked.getUniqueId()));
     }
 
+    /** The place of a crate by its id; crates without one are opened where the first one is. */
+    Optional<Stand> of(String crate) {
+        return stands.values().stream()
+                .filter(stand -> stand.crate().equals(crate))
+                .findFirst()
+                .or(() -> stands.values().stream().findFirst());
+    }
+
     /** The nearest crate within {@code distance} of {@code at}. */
     Optional<Stand> near(Location at, double distance) {
         Stand best = null;
@@ -135,10 +155,11 @@ final class CrateStands {
         chests.removeIf(chest -> !chest.isValid());
         stands.values().removeIf(stand -> stand.parts().stream().noneMatch(Entity::isValid));
         if (second % BOB_SECONDS == 0) {
-            float lift = (second / BOB_SECONDS) % 2 == 0 ? BOB : 0f;
+            goal = (second / BOB_SECONDS) % 2 == 0 ? BOB : 0f;
+            since = Bukkit.getCurrentTick();
             for (ItemDisplay chest : chests) {
                 chest.setInterpolationDelay(0);
-                chest.setTransformationMatrix(pose(lift));
+                chest.setTransformationMatrix(pose(goal));
             }
         }
         for (Stand stand : stands.values()) {
@@ -154,6 +175,17 @@ final class CrateStands {
                             0.45,
                             new Particle.DustOptions(color, 0.9f));
         }
+    }
+
+    /** How high the chests are now. */
+    float lift() {
+        float way = Math.clamp((Bukkit.getCurrentTick() - since) / (BOB_SECONDS * 20f), 0f, 1f);
+        return goal * way + (BOB - goal) * (1 - way);
+    }
+
+    /** Where the chests bob to: there a player sees them who was not shown them until now. */
+    float goal() {
+        return goal;
     }
 
     /** Forgets every crate (the arenas remove the entities). */
