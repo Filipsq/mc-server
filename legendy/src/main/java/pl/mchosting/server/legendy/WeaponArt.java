@@ -34,9 +34,9 @@ final class WeaponArt {
         // The title bar.
         NAME(9, 60, WEAPONS),
         TITLE(9, 120, WEAPONS),
-        // The upgrade.
+        // The upgrade: the level as a number and as a bar.
         LEVEL(9, 51, WeaponSpec.MAX_LEVEL),
-        BAR(9, 51, WeaponBook.BAR + 1),
+        BAR(9, 51, WeaponSpec.MAX_LEVEL),
         FREE(9, 50, 1),
         HITS_OR(0, 14, 1),
         HITS_DIGIT(0, 6, 13),

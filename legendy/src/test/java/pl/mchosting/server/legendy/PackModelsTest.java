@@ -424,10 +424,16 @@ final class PackModelsTest {
         }
         List<Integer> needed = new ArrayList<>();
         IntStream menus = IntStream.concat(
-                IntStream.rangeClosed(MenuArt.HOME, MenuArt.HATCHERY),
-                IntStream.rangeClosed(MenuArt.BESTIARY, MenuArt.TRADE));
+                IntStream.concat(
+                        IntStream.range(MenuArt.HOME, MenuArt.MAP_FIRST + Atlas.REGIONS.length),
+                        IntStream.rangeClosed(MenuArt.EGG, MenuArt.HATCHERY)),
+                IntStream.rangeClosed(MenuArt.RECORDS, MenuArt.TRADE));
         for (int window : IntStream.concat(menus, IntStream.of(MenuArt.ARMOR)).toArray())
             LegendStyle.panel(LegendStyle.MENU + 4 * window).chars().forEach(needed::add);
+        for (int page = 0; page < BestiaryScreen.PAGES; page++)
+            LegendStyle.panel(BestiaryScreen.window(page)).chars().forEach(needed::add);
+        for (int trial = 0; trial < TrialsScreen.TRIALS; trial++)
+            LegendStyle.panel(TrialsScreen.window(trial)).chars().forEach(needed::add);
         for (int window = 0; window <= WeaponArt.EFFECTS; window++)
             LegendStyle.panel(LegendStyle.TEAM + 4 * window).chars().forEach(needed::add);
         for (int window = 0; window <= GuildArt.MANAGE; window++)

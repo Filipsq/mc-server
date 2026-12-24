@@ -120,7 +120,7 @@ final class WindowFontTest {
     @Test
     void wideGlyphsAreWrittenInPartsSideBySide() {
         int[][] wide = {
-            {MenuArt.SEALED, MenuArt.SEALED_WIDTH},
+            {TrialsScreen.LOCKED, TrialsScreen.LOCKED_WIDTH},
             {MenuArt.EGG_READY, MenuArt.EGG_STATUS_WIDTH},
             {MenuArt.HATCH_1, MenuArt.BUTTON_WIDTH},
             {MenuArt.HATCH_4, MenuArt.BUTTON_WIDTH},
