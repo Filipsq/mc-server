@@ -1,15 +1,26 @@
 package pl.mchosting.server.kosmetyki;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class ShopFontTest {
 
-    /** Where every picture of a title lands: the character and the x of its left edge, in writing order. */
+    private static Map<Character, PackFont.Glyph> font;
+
+    @BeforeAll
+    static void readThePack() throws IOException {
+        font = PackFont.read("sklep3");
+    }
+
+    /** Where the game draws every picture of a title: the character and the x of its left edge, in writing order. */
     private static List<int[]> positions(String title) {
         List<int[]> out = new ArrayList<>();
         int pen = 8;
@@ -21,76 +32,16 @@ class ShopFontTest {
                 pen += 1 << (c - 0xF811);
             } else {
                 out.add(new int[] {c, pen});
-                pen += width(c) + 1;
+                pen += glyph(c).advance();
             }
         }
         return out;
     }
 
-    /** Widths of the pictures as shop3.py draws them. */
-    private static int width(char c) {
-        if (c >= ShopFont.FIRST_WINDOW && c < ShopFont.FIRST_WINDOW + 0x100) {
-            return 44;
-        }
-        if ((c >= ShopFont.SUB_DIGITS && c < ShopFont.DIGITS + 10)
-                || (c >= ShopFont.BIG_PRICE_DIGITS && c < ShopFont.BIG_PRICE_DIGITS + 10)
-                || (c >= ShopFont.AFTER_DIGITS && c < ShopFont.AFTER_DIGITS + 10)) {
-            return 5;
-        }
-        if (c >= ShopFont.EFFECTS_SWITCH && c < ShopFont.EFFECTS_SWITCH + 2) {
-            return 54;
-        }
-        if ((c >= ShopFont.BUTTON && c < ShopFont.CHIP + 2 && c < ShopFont.TILE_ON)
-                || (c >= ShopFont.BIG && c < ShopFont.BIG + 0x100)) {
-            return 64;
-        }
-        if (c >= ShopFont.TILE_ON && c < ShopFont.TILE_ON + 2) {
-            return 18;
-        }
-        if (c >= ShopFont.SMALL && c < ShopFont.SMALL + 0x200) {
-            return 16;
-        }
-        if (c >= ShopFont.NAME && c < ShopFont.NAME + 0x200) {
-            return (c - ShopFont.NAME) % 2 == 0 ? 64 : 16;
-        }
-        if (c >= ShopFont.PAGE_DIGITS && c < ShopFont.PRICE_DIGITS + 10) {
-            return 4;
-        }
-        if (c >= ShopFont.CARD && c < ShopFont.CARD + 3) {
-            return 36;
-        }
-        if (c >= ShopFont.FILTER_ON && c < ShopFont.NO_FILTER + 2) {
-            return 18;
-        }
-        if (c >= ShopFont.OWN_OUTFIT && c < ShopFont.OWN_OUTFIT + 2) {
-            return 44;
-        }
-        if (c == ShopFont.GIVEN_CARD) {
-            return 36;
-        }
-        if (c == ShopFont.GIVEN_CHIP) {
-            return 64;
-        }
-        if (c >= ShopFont.EMBLEM && c <= ShopFont.EMBLEM + ShopFont.GIVEN) {
-            return 16;
-        }
-        if (c >= ShopFont.TITLE && c < ShopFont.TITLE + 10) {
-            return 64;
-        }
-        if (c >= ShopFont.COLLECTION_NAME && c < ShopFont.COLLECTION_CARD) {
-            return (c - ShopFont.COLLECTION_NAME) % 2 == 0 ? 64 : 16;
-        }
-        if (c >= ShopFont.COLLECTION_HINT && c < ShopFont.COLLECTION_HINT + 9) {
-            return 54;
-        }
-        if ((c >= ShopFont.COLLECTION_BIG && c < ShopFont.COLLECTION_NAME)
-                || (c >= ShopFont.COLLECTION_PARTS && c < ShopFont.COLLECTION_HINT)) {
-            return 64;
-        }
-        if (c >= ShopFont.TAB && c < ShopFont.TAB + 64) {
-            return ((c - ShopFont.TAB) / 8 == 1 || (c - ShopFont.TAB) / 8 == 5) ? 36 : 54;
-        }
-        return 30;
+    private static PackFont.Glyph glyph(int character) {
+        PackFont.Glyph glyph = font.get((char) character);
+        assertNotNull(glyph, "no picture for " + Integer.toHexString(character));
+        return glyph;
     }
 
     private static int at(List<int[]> positions, char c) {
@@ -98,6 +49,69 @@ class ShopFontTest {
                 .filter(p -> p[0] == c)
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("no " + Integer.toHexString(c)))[1];
+    }
+
+    /** The windows are put together by the widths of the pictures, the game goes by their last pixel that is not clear. */
+    @Test
+    void theGameTakesEveryPictureForAsWideAsItIs() {
+        font.forEach((character, glyph) ->
+                assertEquals(glyph.cell() - (isDigit(character) ? 1 : 0), glyph.reach(), glyph.file()));
+    }
+
+    /** Digits (and the slash of the page numbers) leave the last pixel of their cells free. */
+    private static boolean isDigit(char c) {
+        return (c >= ShopFont.PAGE_DIGITS && c < ShopFont.DIGITS + 10)
+                || (c >= ShopFont.BIG_PRICE_DIGITS && c < ShopFont.BIG_PRICE_DIGITS + 10)
+                || (c >= ShopFont.AFTER_DIGITS && c < ShopFont.AFTER_DIGITS + 10);
+    }
+
+    /** They lie on cards, tiles and buttons: what is not clear around them would be a box. */
+    @Test
+    void thingsFiguresAndNamesHaveNoBackgroundOfTheirOwn() {
+        List<Integer> pictures = new ArrayList<>();
+        for (Cosmetic cosmetic : Cosmetic.values()) {
+            int i = cosmetic.ordinal();
+            pictures.addAll(List.of(ShopFont.PRODUCT + i, ShopFont.BIG + i, ShopFont.SMALL + i));
+            pictures.addAll(List.of(ShopFont.SMALL + 0x100 + i, ShopFont.NAME + 2 * i, ShopFont.NAME + 2 * i + 1));
+        }
+        for (Collection collection : Collection.values()) {
+            int i = collection.ordinal();
+            pictures.addAll(List.of(ShopFont.COLLECTION_BIG + i, ShopFont.COLLECTION_CARD + i));
+            pictures.addAll(List.of(ShopFont.COLLECTION_NAME + 2 * i, ShopFont.COLLECTION_NAME + 2 * i + 1));
+        }
+        for (int picture : pictures) {
+            assertTrue(glyph(picture).clear(), glyph(picture).file());
+        }
+    }
+
+    /** Whatever thing or collection a window shows, what comes after its pictures lies where it belongs. */
+    @Test
+    void everyThingAndCollectionLeavesTheRestOfItsWindowInPlace() {
+        for (Cosmetic cosmetic : Cosmetic.values()) {
+            int i = cosmetic.ordinal();
+            String name = cosmetic.name();
+            List<int[]> own = positions(ShopFont.product(0, i, 450, ShopFont.State.SALE, false, true, 5_000));
+            assertEquals(101, at(own, (char) (ShopFont.BUTTON + ShopFont.STAR_OFF)), name);
+            List<ShopFont.Card> cards = List.of(
+                    new ShopFont.Card(i, 450, ShopFont.State.SALE), new ShopFont.Card(i, 0, ShopFont.State.OWNED));
+            List<int[]> list = positions(ShopFont.category(1, 36, List.of(0), 0, cards, 1, 1, true, true, 5_000));
+            assertEquals(7 + 90, at(list, (char) (ShopFont.FILTER_ON + 1)), name);
+            int[] worn = {i, i, i, i, i, i, i, i};
+            List<int[]> wardrobe = positions(ShopFont.wardrobe(worn, false, true, 5_000));
+            assertEquals(8 + 18 * 8, wardrobe.getLast()[1], name);
+        }
+        for (Collection collection : Collection.values()) {
+            int i = collection.ordinal();
+            String name = collection.name();
+            List<int[]> own = positions(ShopFont.collection(i, true, 1299, ShopFont.State.SALE, 5_000));
+            assertEquals(101, at(own, (char) (ShopFont.COLLECTION_PARTS + i)), name);
+            List<ShopFont.Card> cards = List.of(
+                    new ShopFont.Card(i, 1299, ShopFont.State.SALE), new ShopFont.Card(i, 0, ShopFont.State.WORN));
+            List<int[]> list = positions(ShopFont.collections(cards, 1, 3, true, 5_000));
+            assertEquals(7 + 90, at(list, (char) (ShopFont.NO_FILTER + 1)), name);
+            List<int[]> confirm = positions(ShopFont.confirmCollection(i, 1299, 5_000));
+            assertEquals(161, confirm.getLast()[1] + 6, name);
+        }
     }
 
     @Test

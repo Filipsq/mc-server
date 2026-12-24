@@ -185,4 +185,21 @@ final class PuppetTest {
                 }
             }
     }
+
+    @Test
+    void nobodyGoesFlatWhileDying() {
+        for (int region = 0; region < 10; region++)
+            for (int role = 0; role < 10; role++) {
+                Puppet puppet = new Puppet(region, role, 3);
+                puppet.step(10, 0, 0, SIZE, false);
+                puppet.step(11, 0, 0, SIZE, false);
+                Pose pose = puppet.die();
+                for (int k = 0; k < Puppet.DEATH_FRAMES; k++) {
+                    if (k > 0) pose = puppet.step(11 + k, 0, 0, SIZE, false);
+                    String who = "enemy " + (region * 10 + role) + ", frame " + k;
+                    assertEquals(pose.sx(), pose.sy(), 1e-4, who);
+                    assertEquals(pose.sx(), pose.sz(), 1e-4, who);
+                }
+            }
+    }
 }
