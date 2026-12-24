@@ -30,7 +30,7 @@ SLOT_W, SLOT_H = 24, 48
 SHUT = {"wide_top": (0xE040, 3, 1, 2), "wide_low": (0xE042, 3, 3, 2), "top": (0xE044, 2, 1, 2), "low": (0xE046, 2, 3, 2),
         "small": (0xE048, 2, 5, 1)}
 LIT = {"map": (0xE050, 3, 1, 2), "tile": (0xE054, 2, 3, 2), "enter": (0xE058, 3, 5, 1), "egg": (0xE05C, 3, 4, 1),
-       "result": (0xE060, 2, 4, 1), "card": (0xE064, 4, 4, 1), "forge": (0xE068, 9, 4, 1)}
+       "result": (0xE060, 2, 4, 1), "card": (0xE064, 7, 5, 1), "forge": (0xE068, 9, 4, 1)}
 MARGIN = 4
 PART = 64
 BOUNCE = 8              # pictures of the moving arrow

@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/legendy/h100",
+  "display": {
+    "gui": {
+      "rotation": [
+        15,
+        -25,
+        0
+      ],
+      "translation": [
+        -0.0,
+        0.601,
+        0
+      ],
+      "scale": [
+        2.5863,
+        2.5863,
+        2.5863
+      ]
+    }
+  }
+}

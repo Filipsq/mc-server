@@ -117,7 +117,7 @@ final class MenuArt {
         return (char) (DUO + 46 + 2 * tab + (active ? 1 : 0));
     }
 
-    /** The green tick of row r is TICK + r (area "team"). */
+    /** The green tick of row r is TICK + r (legendy_gui_squad.py). */
     private static final char TICK = '\uE600';
 
     private static final int TICK_WIDTH = 7;
@@ -286,8 +286,13 @@ final class MenuArt {
 
         /** Draws characters of another font, {@code width} pixels of the pen wide, with their left edge at {@code x}. */
         Title stamp(Key font, String chars, int x, int width) {
+            return stamp(font, chars, x, width, NamedTextColor.WHITE);
+        }
+
+        /** Like {@link #stamp(Key, String, int, int)}, white pictures drawn in {@code color}. */
+        Title stamp(Key font, String chars, int x, int width, TextColor color) {
             parts = parts.append(Component.text(LegendStyle.move(x - pen)).font(FONT))
-                    .append(Component.text(chars, NamedTextColor.WHITE).font(font));
+                    .append(Component.text(chars, color).font(font));
             pen = x + width;
             return this;
         }

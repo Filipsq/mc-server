@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/legendy/h88_s4",
+  "display": {
+    "gui": {
+      "rotation": [
+        15,
+        -25,
+        0
+      ],
+      "translation": [
+        -0.0,
+        0.475,
+        0
+      ],
+      "scale": [
+        2.6287,
+        2.6287,
+        2.6287
+      ]
+    }
+  }
+}

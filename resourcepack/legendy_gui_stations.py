@@ -191,7 +191,7 @@ def window_gallery():
 
 
 TRADE_STEPS = [("Zaproś partnera do duetu", "kliknij tutaj i wybierz gracza"),
-               ("Każdy wybiera kopię do oddania", "Shift+PPM na pomocniku w kolekcji"),
+               ("Każdy wybiera kopię do oddania", "kliknij lewą kartę w oknie wymiany"),
                ("Sprawdźcie oferty i potwierdźcie", "wymiana działa, gdy oboje klikniecie")]
 
 
@@ -207,7 +207,7 @@ def window_trade():
         M.text(image, (18, y0 + 9.3), str(row + 1), 7, "#F6C453")
         M.text(image, (29, y0 + 6.2), what, 5.6, "#F1F5FF", anchor="lm")
         M.text(image, (29, y0 + 12.6), how, 4.6, "#B9C6DE", anchor="lm")
-    _wide_plate(image, (8, 90, 168, 106), "Otwórz pomocników", "#1d6b45", "#64E99B", "#F1F5FF", center=True)
+    _wide_plate(image, (8, 90, 168, 106), "Otwórz wymianę", "#1d6b45", "#64E99B", "#F1F5FF", center=True)
     return image
 
 

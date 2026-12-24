@@ -55,7 +55,7 @@ Kolor nigdy nie jest jedyną informacją: zawsze też symbol (✓ ○ ✗ 🔒 �
 | Obszar | Moduł Pythona | Znaki | Modele ikon |
 |---|---|---|---|
 | menu (menu główne, kompas, mapa lochów, Próby Mistrzów, zbrojownia, wylęgarnia, statystyki) | `legendy_gui_menu.py` | U+E000–E3FF | `legendy/ui/menu/*` |
-| team (pomocnicy, synergie) | `legendy_gui_team.py` | U+E400–E7FF | `legendy/ui/team/*` |
+| team (okna kompanów) | `legendy_gui_squad.py`, ustawienia `legendy_gui_companions.py` | U+E400–E7FF, reszta w czcionce `legendy_druzyna` | brak, tylko portrety |
 | guild (gildia) | `legendy_gui_guild.py` | U+E800–EBFF | `legendy/ui/guild/*` |
 | common (nawigacja, ramki stanów) | `legendy_gui.py` | U+EC00–EFFF | `legendy/ui/common/*` |
 
@@ -186,18 +186,32 @@ nieznane pokazujemy ogólną ikoną bez dopisywania danych). Zapis pliku: zmiana
 w głównym wątku (wpłata = zdjęcie z portfela i dodanie do skarbca w jednym kroku), a plik zapisuje
 osobny wątek (`guilds.tmp` + atomowa zamiana), najnowszy stan wygrywa; przy wyłączeniu pluginu czekamy na zapis.
 
-## Menu Pomocników v2 (20.12, brief „UX pomocników”)
+## Okna kompanów od nowa (24.12, „zaprojektować od nowa”)
 
-- `CompanionScreen` ma tryby MOJE, POSTAĆ (panel z prawej: duży portret `legendy/big/h<id>`, siła, WYPOSAŻ/ZAMIEŃ/ZDEJMIJ), KATALOG, SYNERGIE (karty: aktywne, brakuje 1–2, nie masz; klik podświetla pasujących), ZAMIANA (podgląd bez zmiany drużyny) i DOBIERZ (rekomendowany skład).
-- Okna to `team` 0–5 w `legendy_gui_team.py` (sekcja „windows v2”); nakładki: `CHECK_ROWS` 0xE600, `ACTIONS` 0xE608, `BOND_NAMES` 0xE610, `BOND_STATES` 0xE640, `BANNERS` 0xE660; liczby przez `MenuArt` (linia 12 = nagłówek).
-- `TeamPlanner` (czysta klasa, testy): siła + premie trio/par, ziarna + zamiany lokalne; liczony asynchronicznie, wynik wraca do głównego wątku.
+Zastępują Menu Pomocników v2 z 20.12 (`CompanionScreen` z sześcioma trybami w jednym oknie). Wzór wyglądu: okno Duet.
+
+- Każde okno to osobna klasa z bazą `SquadScreen`: `TeamScreen` (Twoja drużyna), `CompanionCard`, `CollectionScreen`
+  (kolekcja, „Kogo bierzesz?”, „Którą kopię dajesz?”), `AlbumScreen`, `SwapScreen`, `WhomScreen` („Za kogo?”), `PlanScreen`
+  (najlepszy skład albo skład z bonusem), `BonusScreen`, `TradeScreen`. Drzwi cofają o jeden krok (`Way`), po zmianie
+  drużyny wraca się do Twojej drużyny.
+- `Squad` robi wszystko, co zmienia dane: drużyna, ulepszenia, wymiana kopii w duecie. Okna tylko go wołają.
+- Siła drużyny to jedna liczba we wszystkich oknach (`TeamPlanner.strength`): siła kompanów i to, ile warte są bonusy
+  (trio 60% siły trójki, para 80% siły słabszego z dwóch). `TeamPlanner.best` sprawdza wszystkie sensowne trójki.
+- Rysunki: `resourcepack/legendy_gui_squad.py`. Imiona, liczby i przyciski to obrazki czcionki `legendy_druzyna`; tabela
+  `SHEETS` musi mieć tę samą kolejność co `SquadArt.Sheet` (pilnuje `SquadFontTest`). Podgląd bez gry:
+  `python3 legendy_gui_squad.py FOLDER`.
+- Portrety: `resourcepack/legendy_portraits.py` (`legendy/big` na kartach, `legendy/spin` obraca się w 12 krokach na karcie
+  kompana, `legendy/show` w oknie wyklucia), po trzy wyglądy na postać.
+
+## Kompas i plan placu
+
 - Kompas: LPM na stanowisku otwiera menu na miejscu, PPM teleportuje. Tabliczki na planie to miejsca na placu (rząd 4:
   Alchemik 36–38, Wejście 39–41, Zbroja 42–44), a pod planem stoją Ranking (46–48) i Lochy (50–52).
 
 ## Czytelność okien (23.12, „przejrzeć menusy w Legendach”)
 
-- Podgląd pomocnika: LPM na postaci albo przycisk ⏸ (slot 26) zatrzymuje obracanie, PPM albo ⟳ (slot 23) obraca o krok.
-  Wybór zapisuje się na stałe obok rosteru (`Plaza`, klucz `portrait_still`), ustawienie obrotu pamięta `View.turn`.
+- Podgląd kompana na jego karcie: LPM na postaci zatrzymuje obracanie, PPM obraca o krok. Wybór zapisuje się na stałe obok
+  rosteru (`Plaza`, klucz `portrait_still`).
 - Stanowiska i Kowadło mają własne okna (`legendy_gui_stations.py`, indeksy menu 17–22) zamiast wspólnej pustej tablicy.
 - Zasada przycisków: tło namalowane jest szare, a zielona nakładka (`HATCH_*`, `AGAIN`, `FORGE_ON`, `DAILY_CLAIM`) pojawia
   się tylko wtedy, gdy kliknięcie naprawdę zadziała. Cena stoi na przycisku, czerwona, gdy brakuje kryształów.
@@ -206,11 +220,10 @@ osobny wątek (`guilds.tmp` + atomowa zamiana), najnowszy stan wygrywa; przy wy�
   kosmetyków, więc `ArmorLook` prosi go o to przez `Outfits.hideBought` z `core-api`, tylko na czas gry w Legendach. Gdy gracz
   założy w sklepie coś innego, plugin kosmetyków pokazuje wszystko znowu (`Suits.boughtHidden`), a Legendy zapisują to u siebie.
 - Strzałki są tylko od stron (Fiq 23.12: dwie strzałki w lewo były „nie intuicyjne”). „Wróć” to otwarte drzwi (`common/back`),
-  zawsze w lewym dolnym rogu. W Pomocnikach rząd 5 to: drzwi (45), poprzednia strona (46), MOJE, KATALOG, SYNERGIE,
-  następna strona (53). Na pierwszej i ostatniej stronie strzałka jest wygaszona (`previous_off`, `next_off`).
+  zawsze w lewym dolnym rogu. W kolekcji i albumie kompanów strony zmieniają strzałki na slotach 46 i 49. Na pierwszej
+  i ostatniej stronie strzałka jest wygaszona (`previous_off`, `next_off`).
 - Imiona na belce tytułu pisze `MenuArt.Heading`: zwykłymi literami gry, a gdy się nie mieszczą, literami okien gildii (dwa
-  rozmiary). W oknie zamiany za długie imię kończy się „…” (całe jest po najechaniu). Poziom ulepszenia stoi w rogu
-  przycisku ulepszenia.
+  rozmiary). Okna kompanów mają imiona narysowane w czcionce `legendy_druzyna`.
 - Cyfry na żywo to pogrubione cyfry z ciemną krawędzią: duże (`LINES`, 6 px na znak) i małe (`SMALL_LINES`, 5 px, U+E100).
 - Duże modele jednego slotu (`oversized_in_gui`): `legendy/big/egg<id>`, `legendy/big/bron/<id>`, `legendy/show/h<id>[_s2|_s4]`.
 - Opisy po najechaniu: `Tooltip` zawija linie do 220 px i usuwa podwójne puste linie; działa w każdym `LegendStyle.item`.

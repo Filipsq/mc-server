@@ -164,8 +164,8 @@ Shift pomija do pęknięcia. Byty znikają po animacji, przy wyjściu gracza, st
 
 Po animacji otwiera się `HatcheryResultScreen` (jeśli gracz nie ma otwartego innego okna): pomocnik, rzadkość,
 moc, synergie (`SynergyView`), porównanie z drużyną (`HatcheryResult`), przyciski WYPOSAŻ (`Roster.equip`; pełna
-drużyna → kolekcja na stronie tego pomocnika, tam istniejąca zamiana), OTWÓRZ PONOWNIE (jedno kliknięcie = jedno
-płatne jajko), POMOCNICY (`menus.companions`), WRÓĆ DO JAJKA.
+drużyna → okno „Za kogo?”, `WhomScreen`), OTWÓRZ PONOWNIE (jedno kliknięcie = jedno płatne jajko), POMOCNICY
+(karta tego pomocnika, `menus.companion`), WRÓĆ DO JAJKA.
 
 ### Wydajność
 

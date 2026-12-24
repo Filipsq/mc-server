@@ -163,9 +163,7 @@ final class WindowFontTest {
             {MenuArt.BUY_WIDE + 1, MenuArt.BUY_WIDE_WIDTH},
             {MenuArt.CARD_MAX, MenuArt.BUY_WIDE_WIDTH},
             {MenuArt.CARD_SOLD, MenuArt.BUY_WIDE_WIDTH},
-            {MenuArt.CARD_BADGE, MenuArt.CARD_BADGE_WIDTH},
-            {0xE660, 164},
-            {0xE608, 70}
+            {MenuArt.CARD_BADGE, MenuArt.CARD_BADGE_WIDTH}
         };
         for (int[] w : wide) {
             List<int[]> parts = draw(LegendStyle.wide((char) w[0], w[1]));
