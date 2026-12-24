@@ -320,18 +320,10 @@ final class Tutorial {
                 && type != org.bukkit.event.inventory.InventoryType.CREATIVE;
     }
 
-    /** The window of the game the player looks at, or null. */
-    private Screen screen() {
-        Screen screen = member.screen;
-        return screen != null && member.player.getOpenInventory().getTopInventory() == screen.inventory()
-                ? screen
-                : null;
-    }
-
     /** What the player should do right now. */
     private TutorialCue cue() {
         if (room.battle != null) return inside();
-        Screen screen = screen();
+        Screen screen = Screens.open(member);
         return switch (step) {
             case WALK -> TutorialCue.WALK;
             case HATCH -> {
@@ -342,11 +334,14 @@ final class Tutorial {
             }
             case TEAM -> {
                 if (room.plaza.hatchery.busy(member)) yield TutorialCue.EGG_BUSY;
-                yield screen instanceof CompanionScreen
-                        ? TutorialCue.EQUIP
-                        : screen instanceof HatcheryResultScreen || screen instanceof HomeScreen
-                                ? TutorialCue.HELPERS
-                                : TutorialCue.BOOK;
+                yield switch (screen) {
+                    case CompanionCard card -> TutorialCue.EQUIP;
+                    case CollectionScreen collection -> TutorialCue.PICK;
+                    case SquadScreen other -> TutorialCue.ADD;
+                    case HatcheryResultScreen result -> TutorialCue.HELPERS;
+                    case HomeScreen home -> TutorialCue.HELPERS;
+                    case null, default -> TutorialCue.BOOK;
+                };
             }
             case FIGHT -> {
                 if (hits == HITS) yield TutorialCue.DODGE;
@@ -357,7 +352,7 @@ final class Tutorial {
                 screen instanceof MapScreen
                         ? TutorialCue.ENTER
                         : screen instanceof HomeScreen ? TutorialCue.MAP : TutorialCue.MENU;
-            case FORGE -> screen instanceof ForgeScreen ? TutorialCue.FORGE : TutorialCue.ANVIL;
+            case FORGE -> screen instanceof WeaponScreen ? TutorialCue.FORGE : TutorialCue.ANVIL;
         };
     }
 

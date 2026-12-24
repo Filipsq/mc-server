@@ -6,12 +6,16 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
+import pl.mchosting.server.legendy.combat.Damage;
 import pl.mchosting.server.legendy.combat.Fighter;
 import pl.mchosting.server.legendy.combat.Loadout;
 import pl.mchosting.server.legendy.combat.Move;
 import pl.mchosting.server.legendy.combat.Rarity;
+import pl.mchosting.server.legendy.combat.Status;
 import pl.mchosting.server.legendy.combat.Targeting;
 import pl.mchosting.server.legendy.combat.Vec;
 import pl.mchosting.server.legendy.combat.WeaponSpec;
@@ -226,6 +230,32 @@ class CombatDataTest {
         assertTrue(Rarity.MYTHIC.power > Rarity.EPIC.power);
     }
 
+    /** Counted by hand: the hits of the combo with every critical one at its average, and what it leaves on the enemy. */
+    @Test
+    void theStrengthOfAWeaponIsWhatItsComboDoesInASecond() {
+        for (WeaponSpec weapon : CombatData.armory().all()) {
+            double hits = 0;
+            int ticks = 0;
+            Set<Status> left = EnumSet.noneOf(Status.class);
+            for (int step = 0; step < weapon.combo().size(); step++) {
+                Move attack = weapon.combo().get(step);
+                double chance = weapon.crit() + (step == weapon.combo().size() - 1 ? Damage.FINISHER_CRIT : 0);
+                hits += attack.total() * (1 + chance * (weapon.critMult() - 1));
+                ticks += attack.duration() + attack.hits() * attack.hitstop();
+                if (attack.status() != null) left.add(attack.status());
+            }
+            double weakness = left.stream().mapToDouble(Status::vulnerability).sum();
+            double plain = weapon.damage() * weapon.rarity().power * hits / ticks * 20;
+            int strength = weapon.strength(1);
+            // Burning, bleeding and freezing come and go in their own time.
+            if (left.contains(Status.CHILL) || left.stream().anyMatch(status -> status.pulse > 0))
+                assertTrue(strength > plain && strength < plain * 1.25, weapon.id() + " " + strength + " " + plain);
+            else assertEquals(plain * (1 + weakness), strength, .8, weapon.id());
+            for (int level = 1; level < WeaponSpec.MAX_LEVEL; level++)
+                assertTrue(weapon.strength(level + 1) > weapon.strength(level), weapon.id() + " " + level);
+        }
+    }
+
     @Test
     void theAnvilForgesOneLevelAtATimeUpToTheTop() {
         var armory = CombatData.armory();
@@ -238,7 +268,5 @@ class CombatDataTest {
         assertEquals(WeaponSpec.MAX_LEVEL, loadout.state(id).level());
         assertEquals(false, loadout.forge(id));
         assertTrue(Loadout.forgePrice(19) > Loadout.forgePrice(1));
-        assertEquals(0, ForgeScreen.filled(Loadout.needed(3), 3, 5));
-        assertEquals(5, ForgeScreen.filled(0, WeaponSpec.MAX_LEVEL, 5));
     }
 }

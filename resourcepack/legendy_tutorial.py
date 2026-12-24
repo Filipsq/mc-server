@@ -26,11 +26,12 @@ CHEVRON, LEFT, RIGHT, PIECE, LABEL, LIGHTS, SLOT = 0xE000, 0xE001, 0xE002, 0xE00
 CHEVRON_SIZE, CHEVRON_ASCENT = 32, 13
 SLOT_W, SLOT_H = 24, 48
 
-# name: (code, columns, first row, rows); a lit frame is MARGIN pixels larger than its slots on every side.
+# name: (code, columns, first row, rows); a lit frame is MARGIN pixels larger than its slots on every side. The button on
+# the card of a weapon ("forge") begins two pixels under the edge of its slots and is one pixel higher than they are.
 SHUT = {"wide_top": (0xE040, 3, 1, 2), "wide_low": (0xE042, 3, 3, 2), "top": (0xE044, 2, 1, 2), "low": (0xE046, 2, 3, 2),
         "small": (0xE048, 2, 5, 1)}
 LIT = {"map": (0xE050, 3, 1, 2), "tile": (0xE054, 2, 3, 2), "enter": (0xE058, 3, 5, 1), "egg": (0xE05C, 3, 4, 1),
-       "result": (0xE060, 2, 4, 1), "card": (0xE064, 4, 4, 1), "forge": (0xE068, 9, 4, 1)}
+       "result": (0xE060, 2, 4, 1), "card": (0xE064, 7, 5, 1), "forge": (0xE068, 3, 2 + 2 / 18, 19 / 18)}
 MARGIN = 4
 PART = 64
 BOUNCE = 8              # pictures of the moving arrow
@@ -198,7 +199,7 @@ def shut(columns, rows):
 def lit(columns, rows):
     """A golden frame around a button, brighter in its corners."""
     k = S * 2
-    w, h = columns * 18 + 2 * MARGIN, rows * 18 + 2 * MARGIN
+    w, h = columns * 18 + 2 * MARGIN, round(rows * 18) + 2 * MARGIN
     size = (w * k, h * k)
 
     def ring(outset, width):
@@ -256,7 +257,7 @@ def build(g):
         image = lit(columns, rows)
         for part in range(0, math.ceil(image.width / (PART * S))):
             piece = image.crop((part * PART * S, 0, min(image.width, (part + 1) * PART * S), image.height))
-            sprite(f"lit_{name}_{part}", piece, char + part, 13 - (17 + 18 * row - MARGIN))
+            sprite(f"lit_{name}_{part}", piece, char + part, 13 - (17 + round(18 * row) - MARGIN))
     advances = {chr(base + bit): sign * (1 << bit) for base, sign in ((0xF801, -1), (0xF811, 1)) for bit in range(9)}
     providers.append({"type": "space", "advances": advances})
     g.write_json({"providers": providers}, "font", "legendy_samouczek.json")

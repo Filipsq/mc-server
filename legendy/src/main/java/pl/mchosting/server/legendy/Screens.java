@@ -13,6 +13,14 @@ final class Screens {
         member.player.openInventory(screen.inventory());
     }
 
+    /** The screen {@code member} looks at now, or null. */
+    static Screen open(Expedition.Member member) {
+        Screen screen = member.screen;
+        return screen != null && member.player.getOpenInventory().getTopInventory() == screen.inventory()
+                ? screen
+                : null;
+    }
+
     /** The screen of {@code member} if the click happened in it, else null. */
     static Screen target(Expedition.Member member, InventoryClickEvent event) {
         Screen screen = member.screen;

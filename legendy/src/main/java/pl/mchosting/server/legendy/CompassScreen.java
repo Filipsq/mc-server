@@ -42,7 +42,7 @@ final class CompassScreen extends MenuScreen {
             case SPAWN -> "Brama Koloseum, miejsce startu.";
             case CENTER -> "Środek placu, miejsce spotkań.";
             case HATCHERY -> "Sto jajek w dziesięciu regionach.";
-            case ARMORY -> "Kuźnia: wybór broni i trening.";
+            case ARMORY -> "Kuźnia: broń, ulepszanie i trening.";
             case ARMOR -> "Zbrojmistrz: zbroje, a także zdejmowanie rzeczy ze sklepu.";
             case ALCHEMIST -> "Mikstury, talizmany i jajka bez kryształów.";
             case COMPANIONS -> "Druid: kolekcja i drużyna pomocników.";
@@ -109,7 +109,7 @@ final class CompassScreen extends MenuScreen {
      */
     private void station(int[] slots, Stand stand) {
         Runnable manage = switch (stand) {
-            case ARMORY -> () -> menus.armory(member);
+            case ARMORY -> () -> menus.weapons(member);
             case ARMOR -> () -> menus.armor(member);
             case ALCHEMIST -> () -> menus.alchemist(member);
             case COMPANIONS -> () -> menus.companions(member);

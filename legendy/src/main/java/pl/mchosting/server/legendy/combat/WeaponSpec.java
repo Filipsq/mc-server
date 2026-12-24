@@ -67,6 +67,14 @@ public record WeaponSpec(
 
     public static final int MAX_LEVEL = 20;
 
+    /**
+     * One number that says how strong the weapon is: the damage its combo alone does to one enemy in a second. A fight
+     * scales it like all damage and adds what is not in the number: the streak, the player's armour and potions.
+     */
+    public int strength(int level) {
+        return (int) Math.round(Sparring.damage(this) * levelPower(level));
+    }
+
     @SuppressWarnings("unchecked")
     static WeaponSpec parse(String id, Map<String, Object> raw) {
         List<Move> combo = new ArrayList<>();

@@ -124,22 +124,14 @@ final class WindowFontTest {
             {MenuArt.HATCH_4, MenuArt.BUTTON_WIDTH},
             {MenuArt.HATCH_10, MenuArt.BUTTON_WIDTH},
             {MenuArt.AGAIN, MenuArt.BUTTON_WIDTH},
-            {MenuArt.FORGE_ON, MenuArt.WIDE_WIDTH},
-            {MenuArt.FORGE_MAX, MenuArt.WIDE_WIDTH},
             {MenuArt.DAILY_CLAIM, MenuArt.WIDE_WIDTH},
             {MenuArt.DAILY_DONE, MenuArt.WIDE_WIDTH},
-            {MenuArt.FORGE_PIP, MenuArt.PIP_WIDTH},
-            {MenuArt.GROWS, MenuArt.GROWS_WIDTH},
             {MenuArt.ARMOR_FRAME, MenuArt.SLOT_WIDTH},
             {MenuArt.ARMOR_FRAME + 3, MenuArt.SLOT_WIDTH},
             {MenuArt.FRAGMENTS, MenuArt.FRAGMENTS_WIDTH},
             {MenuArt.FRAGMENTS + 3, MenuArt.FRAGMENTS_WIDTH},
             {MenuArt.STAT, MenuArt.STAT_WIDTH},
             {MenuArt.STAT + 17, MenuArt.STAT_WIDTH},
-            {MenuArt.RARITY + 1, MenuArt.SLOT_WIDTH},
-            {MenuArt.RARITY + 3, MenuArt.SLOT_WIDTH},
-            {MenuArt.QUALITY, MenuArt.QUALITY_WIDTH},
-            {MenuArt.QUALITY + 2, MenuArt.QUALITY_WIDTH},
             {MenuArt.CLOVER_ASK, MenuArt.CLOVER_WIDTH},
             {MenuArt.CLOVER_ON, MenuArt.CLOVER_WIDTH},
             {MenuArt.RAINBOW_OPEN, MenuArt.RAINBOW_WIDTH},
@@ -163,9 +155,7 @@ final class WindowFontTest {
             {MenuArt.BUY_WIDE + 1, MenuArt.BUY_WIDE_WIDTH},
             {MenuArt.CARD_MAX, MenuArt.BUY_WIDE_WIDTH},
             {MenuArt.CARD_SOLD, MenuArt.BUY_WIDE_WIDTH},
-            {MenuArt.CARD_BADGE, MenuArt.CARD_BADGE_WIDTH},
-            {0xE660, 164},
-            {0xE608, 70}
+            {MenuArt.CARD_BADGE, MenuArt.CARD_BADGE_WIDTH}
         };
         for (int[] w : wide) {
             List<int[]> parts = draw(LegendStyle.wide((char) w[0], w[1]));

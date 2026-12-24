@@ -2306,150 +2306,6 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_16_0_0.png",
-      "height": 56,
-      "ascent": 13,
-      "chars": [
-        "䄀"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_16_0_1.png",
-      "height": 56,
-      "ascent": 13,
-      "chars": [
-        "䄁"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_16_0_2.png",
-      "height": 55,
-      "ascent": -43,
-      "chars": [
-        "䄂"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_16_0_3.png",
-      "height": 55,
-      "ascent": -43,
-      "chars": [
-        "䄃"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_16_1_0.png",
-      "height": 56,
-      "ascent": 13,
-      "chars": [
-        "䄄"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_16_1_1.png",
-      "height": 56,
-      "ascent": 13,
-      "chars": [
-        "䄅"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_16_1_2.png",
-      "height": 55,
-      "ascent": -43,
-      "chars": [
-        "䄆"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_16_1_3.png",
-      "height": 55,
-      "ascent": -43,
-      "chars": [
-        "䄇"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_16_2_0.png",
-      "height": 56,
-      "ascent": -98,
-      "chars": [
-        "䄈"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_16_2_1.png",
-      "height": 56,
-      "ascent": -98,
-      "chars": [
-        "䄉"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_16_2_2.png",
-      "height": 55,
-      "ascent": -154,
-      "chars": [
-        "䄊"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_16_2_3.png",
-      "height": 55,
-      "ascent": -154,
-      "chars": [
-        "䄋"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_16_3_0.png",
-      "height": 56,
-      "ascent": -98,
-      "chars": [
-        "䄌"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_16_3_1.png",
-      "height": 56,
-      "ascent": -98,
-      "chars": [
-        "䄍"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_16_3_2.png",
-      "height": 55,
-      "ascent": -154,
-      "chars": [
-        "䄎"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_16_3_3.png",
-      "height": 55,
-      "ascent": -154,
-      "chars": [
-        "䄏"
-      ]
-    },
-    {
-      "type": "bitmap",
       "file": "mchosting:font/legendy_gui/menu_17_0_0.png",
       "height": 56,
       "ascent": 13,
@@ -3166,150 +3022,6 @@
       "ascent": -154,
       "chars": [
         "䅟"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_22_0_0.png",
-      "height": 56,
-      "ascent": 13,
-      "chars": [
-        "䅠"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_22_0_1.png",
-      "height": 56,
-      "ascent": 13,
-      "chars": [
-        "䅡"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_22_0_2.png",
-      "height": 55,
-      "ascent": -43,
-      "chars": [
-        "䅢"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_22_0_3.png",
-      "height": 55,
-      "ascent": -43,
-      "chars": [
-        "䅣"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_22_1_0.png",
-      "height": 56,
-      "ascent": 13,
-      "chars": [
-        "䅤"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_22_1_1.png",
-      "height": 56,
-      "ascent": 13,
-      "chars": [
-        "䅥"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_22_1_2.png",
-      "height": 55,
-      "ascent": -43,
-      "chars": [
-        "䅦"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_22_1_3.png",
-      "height": 55,
-      "ascent": -43,
-      "chars": [
-        "䅧"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_22_2_0.png",
-      "height": 56,
-      "ascent": -98,
-      "chars": [
-        "䅨"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_22_2_1.png",
-      "height": 56,
-      "ascent": -98,
-      "chars": [
-        "䅩"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_22_2_2.png",
-      "height": 55,
-      "ascent": -154,
-      "chars": [
-        "䅪"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_22_2_3.png",
-      "height": 55,
-      "ascent": -154,
-      "chars": [
-        "䅫"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_22_3_0.png",
-      "height": 56,
-      "ascent": -98,
-      "chars": [
-        "䅬"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_22_3_1.png",
-      "height": 56,
-      "ascent": -98,
-      "chars": [
-        "䅭"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_22_3_2.png",
-      "height": 55,
-      "ascent": -154,
-      "chars": [
-        "䅮"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_22_3_3.png",
-      "height": 55,
-      "ascent": -154,
-      "chars": [
-        "䅯"
       ]
     },
     {
@@ -6383,132 +6095,6 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_overlay_rarity1.png",
-      "height": 18,
-      "ascent": -22,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_overlay_rarity2.png",
-      "height": 18,
-      "ascent": -40,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_overlay_rarity3.png",
-      "height": 18,
-      "ascent": -58,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_overlay_quality0.png",
-      "height": 8,
-      "ascent": -81,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_overlay_quality1.png",
-      "height": 8,
-      "ascent": -81,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_overlay_quality2.png",
-      "height": 8,
-      "ascent": -81,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_overlay_forge_on.png",
-      "height": 16,
-      "ascent": -77,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_overlay_forge_on_p1.png",
-      "height": 16,
-      "ascent": -77,
-      "chars": [
-        "茈"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_overlay_forge_on_p2.png",
-      "height": 16,
-      "ascent": -77,
-      "chars": [
-        "茉"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_overlay_forge_max.png",
-      "height": 16,
-      "ascent": -77,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_overlay_forge_max_p1.png",
-      "height": 16,
-      "ascent": -77,
-      "chars": [
-        "茌"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_overlay_forge_max_p2.png",
-      "height": 16,
-      "ascent": -77,
-      "chars": [
-        "茍"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_overlay_grows.png",
-      "height": 6,
-      "ascent": -49,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/menu_overlay_forge_pip.png",
-      "height": 4,
-      "ascent": -41,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
       "file": "mchosting:font/legendy_gui/menu_overlay_daily_claim.png",
       "height": 16,
       "ascent": -77,
@@ -8525,6 +8111,150 @@
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/team_7_0_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "偰"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/team_7_0_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "偱"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/team_7_0_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "偲"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/team_7_0_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "偳"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/team_7_1_0.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "側"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/team_7_1_1.png",
+      "height": 56,
+      "ascent": 13,
+      "chars": [
+        "偵"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/team_7_1_2.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "偶"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/team_7_1_3.png",
+      "height": 55,
+      "ascent": -43,
+      "chars": [
+        "偷"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/team_7_2_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "偸"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/team_7_2_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "偹"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/team_7_2_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "偺"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/team_7_2_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "偻"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/team_7_3_0.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "偼"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/team_7_3_1.png",
+      "height": 56,
+      "ascent": -98,
+      "chars": [
+        "偽"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/team_7_3_2.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "偾"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_gui/team_7_3_3.png",
+      "height": 55,
+      "ascent": -154,
+      "chars": [
+        "偿"
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/legendy_gui/team_6_0_0.png",
       "height": 56,
       "ascent": 13,
@@ -8831,970 +8561,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_dg_0.png",
-      "height": 8,
-      "ascent": 8,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_dg_1.png",
-      "height": 8,
-      "ascent": 8,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_dg_2.png",
-      "height": 8,
-      "ascent": 8,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_dg_3.png",
-      "height": 8,
-      "ascent": 8,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_dg_4.png",
-      "height": 8,
-      "ascent": 8,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_dg_5.png",
-      "height": 8,
-      "ascent": 8,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_dg_6.png",
-      "height": 8,
-      "ascent": 8,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_dg_7.png",
-      "height": 8,
-      "ascent": 8,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_dg_8.png",
-      "height": 8,
-      "ascent": 8,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_dg_9.png",
-      "height": 8,
-      "ascent": 8,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_dg_10.png",
-      "height": 8,
-      "ascent": 8,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_dw_0.png",
-      "height": 8,
-      "ascent": 8,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_dw_1.png",
-      "height": 8,
-      "ascent": 8,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_dw_2.png",
-      "height": 8,
-      "ascent": 8,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_dw_3.png",
-      "height": 8,
-      "ascent": 8,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_dw_4.png",
-      "height": 8,
-      "ascent": 8,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_dw_5.png",
-      "height": 8,
-      "ascent": 8,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_dw_6.png",
-      "height": 8,
-      "ascent": 8,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_dw_7.png",
-      "height": 8,
-      "ascent": 8,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_dw_8.png",
-      "height": 8,
-      "ascent": 8,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_dw_9.png",
-      "height": 8,
-      "ascent": 8,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_dw_10.png",
-      "height": 8,
-      "ascent": 8,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_ds_0.png",
-      "height": 7,
-      "ascent": -100,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_ds_1.png",
-      "height": 7,
-      "ascent": -100,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_ds_2.png",
-      "height": 7,
-      "ascent": -100,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_ds_3.png",
-      "height": 7,
-      "ascent": -100,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_ds_4.png",
-      "height": 7,
-      "ascent": -100,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_ds_5.png",
-      "height": 7,
-      "ascent": -100,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_ds_6.png",
-      "height": 7,
-      "ascent": -100,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_ds_7.png",
-      "height": 7,
-      "ascent": -100,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_ds_8.png",
-      "height": 7,
-      "ascent": -100,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_ds_9.png",
-      "height": 7,
-      "ascent": -100,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_ds_10.png",
-      "height": 7,
-      "ascent": -100,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_check.png",
-      "height": 8,
-      "ascent": -15,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_equipped_0.png",
-      "height": 20,
-      "ascent": -3,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_equipped_1.png",
-      "height": 20,
-      "ascent": -21,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_equipped_2.png",
-      "height": 20,
-      "ascent": -39,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_equipped_3.png",
-      "height": 20,
-      "ascent": -57,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_equipped_4.png",
-      "height": 20,
-      "ascent": -75,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_selected_0.png",
-      "height": 20,
-      "ascent": -3,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_selected_1.png",
-      "height": 20,
-      "ascent": -21,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_selected_2.png",
-      "height": 20,
-      "ascent": -39,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_selected_3.png",
-      "height": 20,
-      "ascent": -57,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_selected_4.png",
-      "height": 20,
-      "ascent": -75,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_swap_0.png",
-      "height": 20,
-      "ascent": -3,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_swap_1.png",
-      "height": 20,
-      "ascent": -21,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_swap_2.png",
-      "height": 20,
-      "ascent": -39,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_swap_3.png",
-      "height": 20,
-      "ascent": -57,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_swap_4.png",
-      "height": 20,
-      "ascent": -75,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_loss_0.png",
-      "height": 20,
-      "ascent": -3,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_loss_1.png",
-      "height": 20,
-      "ascent": -21,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_loss_2.png",
-      "height": 20,
-      "ascent": -39,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_loss_3.png",
-      "height": 20,
-      "ascent": -57,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_loss_4.png",
-      "height": 20,
-      "ascent": -75,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_gain_0.png",
-      "height": 20,
-      "ascent": -3,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_gain_1.png",
-      "height": 20,
-      "ascent": -21,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_gain_2.png",
-      "height": 20,
-      "ascent": -39,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_gain_3.png",
-      "height": 20,
-      "ascent": -57,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_gain_4.png",
-      "height": 20,
-      "ascent": -75,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_match_0.png",
-      "height": 20,
-      "ascent": -3,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_match_1.png",
-      "height": 20,
-      "ascent": -21,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_match_2.png",
-      "height": 20,
-      "ascent": -39,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_match_3.png",
-      "height": 20,
-      "ascent": -57,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_match_4.png",
-      "height": 20,
-      "ascent": -75,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_available_0.png",
-      "height": 20,
-      "ascent": -3,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_available_1.png",
-      "height": 20,
-      "ascent": -21,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_available_2.png",
-      "height": 20,
-      "ascent": -39,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_available_3.png",
-      "height": 20,
-      "ascent": -57,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_available_4.png",
-      "height": 20,
-      "ascent": -75,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_unknown_0.png",
-      "height": 20,
-      "ascent": -3,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_unknown_1.png",
-      "height": 20,
-      "ascent": -21,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_unknown_2.png",
-      "height": 20,
-      "ascent": -39,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_unknown_3.png",
-      "height": 20,
-      "ascent": -57,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_frame_unknown_4.png",
-      "height": 20,
-      "ascent": -75,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_chip_fire_0.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_chip_fire_1.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_chip_fire_2.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_plate_fire.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_chip_wind_0.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_chip_wind_1.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_chip_wind_2.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_plate_wind.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_chip_water_0.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_chip_water_1.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_chip_water_2.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_plate_water.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_chip_storm_0.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_chip_storm_1.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_chip_storm_2.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_plate_storm.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_chip_ice_0.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_chip_ice_1.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_chip_ice_2.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_plate_ice.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_chip_shadow_0.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_chip_shadow_1.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_chip_shadow_2.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_plate_shadow.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_pair_tornado.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_pair_chain.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_pair_eclipse.png",
-      "height": 14,
-      "ascent": -24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_state_0_active.png",
-      "height": 14,
-      "ascent": -42,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_state_0_available.png",
-      "height": 14,
-      "ascent": -42,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_state_0_locked.png",
-      "height": 14,
-      "ascent": -42,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_state_1_active.png",
-      "height": 14,
-      "ascent": -60,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_state_1_available.png",
-      "height": 14,
-      "ascent": -60,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_state_1_locked.png",
-      "height": 14,
-      "ascent": -60,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_check_r0.png",
+      "file": "mchosting:font/legendy_gui/team_tick_r0.png",
       "height": 7,
       "ascent": -15,
       "chars": [
@@ -9803,7 +8570,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_check_r1.png",
+      "file": "mchosting:font/legendy_gui/team_tick_r1.png",
       "height": 7,
       "ascent": -33,
       "chars": [
@@ -9812,7 +8579,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_check_r2.png",
+      "file": "mchosting:font/legendy_gui/team_tick_r2.png",
       "height": 7,
       "ascent": -51,
       "chars": [
@@ -9821,7 +8588,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_check_r3.png",
+      "file": "mchosting:font/legendy_gui/team_tick_r3.png",
       "height": 7,
       "ascent": -69,
       "chars": [
@@ -9830,7 +8597,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_check_r4.png",
+      "file": "mchosting:font/legendy_gui/team_tick_r4.png",
       "height": 7,
       "ascent": -87,
       "chars": [
@@ -9839,7 +8606,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_check_r5.png",
+      "file": "mchosting:font/legendy_gui/team_tick_r5.png",
       "height": 7,
       "ascent": -105,
       "chars": [
@@ -9848,767 +8615,434 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_action_0.png",
-      "height": 16,
-      "ascent": -77,
+      "file": "mchosting:font/legendy_gui/team_8_0_0.png",
+      "height": 56,
+      "ascent": 13,
       "chars": [
-        ""
+        "傀"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_action_0_p1.png",
-      "height": 16,
-      "ascent": -77,
+      "file": "mchosting:font/legendy_gui/team_8_0_1.png",
+      "height": 56,
+      "ascent": 13,
       "chars": [
-        "頠"
+        "傁"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_action_1.png",
-      "height": 16,
-      "ascent": -77,
+      "file": "mchosting:font/legendy_gui/team_8_0_2.png",
+      "height": 55,
+      "ascent": -43,
       "chars": [
-        ""
+        "傂"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_action_1_p1.png",
-      "height": 16,
-      "ascent": -77,
+      "file": "mchosting:font/legendy_gui/team_8_0_3.png",
+      "height": 55,
+      "ascent": -43,
       "chars": [
-        "頤"
+        "傃"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_action_2.png",
-      "height": 16,
-      "ascent": -77,
+      "file": "mchosting:font/legendy_gui/team_8_1_0.png",
+      "height": 56,
+      "ascent": 13,
       "chars": [
-        ""
+        "傄"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_action_2_p1.png",
-      "height": 16,
-      "ascent": -77,
+      "file": "mchosting:font/legendy_gui/team_8_1_1.png",
+      "height": 56,
+      "ascent": 13,
       "chars": [
-        "頨"
+        "傅"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_action_3.png",
-      "height": 16,
-      "ascent": -77,
+      "file": "mchosting:font/legendy_gui/team_8_1_2.png",
+      "height": 55,
+      "ascent": -43,
       "chars": [
-        ""
+        "傆"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_action_3_p1.png",
-      "height": 16,
-      "ascent": -77,
+      "file": "mchosting:font/legendy_gui/team_8_1_3.png",
+      "height": 55,
+      "ascent": -43,
       "chars": [
-        "頬"
+        "傇"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_0_0.png",
-      "height": 14,
-      "ascent": -6,
+      "file": "mchosting:font/legendy_gui/team_8_2_0.png",
+      "height": 56,
+      "ascent": -98,
       "chars": [
-        ""
+        "傈"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_0_1.png",
-      "height": 14,
-      "ascent": -6,
+      "file": "mchosting:font/legendy_gui/team_8_2_1.png",
+      "height": 56,
+      "ascent": -98,
       "chars": [
-        ""
+        "傉"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_0_2.png",
-      "height": 14,
-      "ascent": -6,
+      "file": "mchosting:font/legendy_gui/team_8_2_2.png",
+      "height": 55,
+      "ascent": -154,
       "chars": [
-        ""
+        "傊"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_0_3.png",
-      "height": 14,
-      "ascent": -6,
+      "file": "mchosting:font/legendy_gui/team_8_2_3.png",
+      "height": 55,
+      "ascent": -154,
       "chars": [
-        ""
+        "傋"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_0_4.png",
-      "height": 14,
-      "ascent": -6,
+      "file": "mchosting:font/legendy_gui/team_8_3_0.png",
+      "height": 56,
+      "ascent": -98,
       "chars": [
-        ""
+        "傌"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_0_5.png",
-      "height": 14,
-      "ascent": -6,
+      "file": "mchosting:font/legendy_gui/team_8_3_1.png",
+      "height": 56,
+      "ascent": -98,
       "chars": [
-        ""
+        "傍"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_0_6.png",
-      "height": 14,
-      "ascent": -6,
+      "file": "mchosting:font/legendy_gui/team_8_3_2.png",
+      "height": 55,
+      "ascent": -154,
       "chars": [
-        ""
+        "傎"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_0_7.png",
-      "height": 14,
-      "ascent": -6,
+      "file": "mchosting:font/legendy_gui/team_8_3_3.png",
+      "height": 55,
+      "ascent": -154,
       "chars": [
-        ""
+        "傏"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_0_8.png",
-      "height": 14,
-      "ascent": -6,
+      "file": "mchosting:font/legendy_gui/team_9_0_0.png",
+      "height": 56,
+      "ascent": 13,
       "chars": [
-        ""
+        "傐"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bstate_0_0.png",
-      "height": 14,
-      "ascent": -6,
+      "file": "mchosting:font/legendy_gui/team_9_0_1.png",
+      "height": 56,
+      "ascent": 13,
       "chars": [
-        ""
+        "傑"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bstate_0_1.png",
-      "height": 14,
-      "ascent": -6,
+      "file": "mchosting:font/legendy_gui/team_9_0_2.png",
+      "height": 55,
+      "ascent": -43,
       "chars": [
-        ""
+        "傒"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bstate_0_2.png",
-      "height": 14,
-      "ascent": -6,
+      "file": "mchosting:font/legendy_gui/team_9_0_3.png",
+      "height": 55,
+      "ascent": -43,
       "chars": [
-        ""
+        "傓"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bstate_0_3.png",
-      "height": 14,
-      "ascent": -6,
+      "file": "mchosting:font/legendy_gui/team_9_1_0.png",
+      "height": 56,
+      "ascent": 13,
       "chars": [
-        ""
+        "傔"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_1_0.png",
-      "height": 14,
-      "ascent": -24,
+      "file": "mchosting:font/legendy_gui/team_9_1_1.png",
+      "height": 56,
+      "ascent": 13,
       "chars": [
-        ""
+        "傕"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_1_1.png",
-      "height": 14,
-      "ascent": -24,
+      "file": "mchosting:font/legendy_gui/team_9_1_2.png",
+      "height": 55,
+      "ascent": -43,
       "chars": [
-        ""
+        "傖"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_1_2.png",
-      "height": 14,
-      "ascent": -24,
+      "file": "mchosting:font/legendy_gui/team_9_1_3.png",
+      "height": 55,
+      "ascent": -43,
       "chars": [
-        ""
+        "傗"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_1_3.png",
-      "height": 14,
-      "ascent": -24,
+      "file": "mchosting:font/legendy_gui/team_9_2_0.png",
+      "height": 56,
+      "ascent": -98,
       "chars": [
-        ""
+        "傘"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_1_4.png",
-      "height": 14,
-      "ascent": -24,
+      "file": "mchosting:font/legendy_gui/team_9_2_1.png",
+      "height": 56,
+      "ascent": -98,
       "chars": [
-        ""
+        "備"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_1_5.png",
-      "height": 14,
-      "ascent": -24,
+      "file": "mchosting:font/legendy_gui/team_9_2_2.png",
+      "height": 55,
+      "ascent": -154,
       "chars": [
-        ""
+        "傚"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_1_6.png",
-      "height": 14,
-      "ascent": -24,
+      "file": "mchosting:font/legendy_gui/team_9_2_3.png",
+      "height": 55,
+      "ascent": -154,
       "chars": [
-        ""
+        "傛"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_1_7.png",
-      "height": 14,
-      "ascent": -24,
+      "file": "mchosting:font/legendy_gui/team_9_3_0.png",
+      "height": 56,
+      "ascent": -98,
       "chars": [
-        ""
+        "傜"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_1_8.png",
-      "height": 14,
-      "ascent": -24,
+      "file": "mchosting:font/legendy_gui/team_9_3_1.png",
+      "height": 56,
+      "ascent": -98,
       "chars": [
-        ""
+        "傝"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bstate_1_0.png",
-      "height": 14,
-      "ascent": -24,
+      "file": "mchosting:font/legendy_gui/team_9_3_2.png",
+      "height": 55,
+      "ascent": -154,
       "chars": [
-        ""
+        "傞"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bstate_1_1.png",
-      "height": 14,
-      "ascent": -24,
+      "file": "mchosting:font/legendy_gui/team_9_3_3.png",
+      "height": 55,
+      "ascent": -154,
       "chars": [
-        ""
+        "傟"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bstate_1_2.png",
-      "height": 14,
-      "ascent": -24,
+      "file": "mchosting:font/legendy_gui/team_10_0_0.png",
+      "height": 56,
+      "ascent": 13,
       "chars": [
-        ""
+        "傠"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bstate_1_3.png",
-      "height": 14,
-      "ascent": -24,
+      "file": "mchosting:font/legendy_gui/team_10_0_1.png",
+      "height": 56,
+      "ascent": 13,
       "chars": [
-        ""
+        "傡"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_2_0.png",
-      "height": 14,
-      "ascent": -42,
+      "file": "mchosting:font/legendy_gui/team_10_0_2.png",
+      "height": 55,
+      "ascent": -43,
       "chars": [
-        ""
+        "傢"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_2_1.png",
-      "height": 14,
-      "ascent": -42,
+      "file": "mchosting:font/legendy_gui/team_10_0_3.png",
+      "height": 55,
+      "ascent": -43,
       "chars": [
-        ""
+        "傣"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_2_2.png",
-      "height": 14,
-      "ascent": -42,
+      "file": "mchosting:font/legendy_gui/team_10_1_0.png",
+      "height": 56,
+      "ascent": 13,
       "chars": [
-        ""
+        "傤"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_2_3.png",
-      "height": 14,
-      "ascent": -42,
+      "file": "mchosting:font/legendy_gui/team_10_1_1.png",
+      "height": 56,
+      "ascent": 13,
       "chars": [
-        ""
+        "傥"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_2_4.png",
-      "height": 14,
-      "ascent": -42,
+      "file": "mchosting:font/legendy_gui/team_10_1_2.png",
+      "height": 55,
+      "ascent": -43,
       "chars": [
-        ""
+        "傦"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_2_5.png",
-      "height": 14,
-      "ascent": -42,
+      "file": "mchosting:font/legendy_gui/team_10_1_3.png",
+      "height": 55,
+      "ascent": -43,
       "chars": [
-        ""
+        "傧"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_2_6.png",
-      "height": 14,
-      "ascent": -42,
+      "file": "mchosting:font/legendy_gui/team_10_2_0.png",
+      "height": 56,
+      "ascent": -98,
       "chars": [
-        ""
+        "储"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_2_7.png",
-      "height": 14,
-      "ascent": -42,
+      "file": "mchosting:font/legendy_gui/team_10_2_1.png",
+      "height": 56,
+      "ascent": -98,
       "chars": [
-        ""
+        "傩"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_2_8.png",
-      "height": 14,
-      "ascent": -42,
+      "file": "mchosting:font/legendy_gui/team_10_2_2.png",
+      "height": 55,
+      "ascent": -154,
       "chars": [
-        ""
+        "傪"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bstate_2_0.png",
-      "height": 14,
-      "ascent": -42,
+      "file": "mchosting:font/legendy_gui/team_10_2_3.png",
+      "height": 55,
+      "ascent": -154,
       "chars": [
-        ""
+        "傫"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bstate_2_1.png",
-      "height": 14,
-      "ascent": -42,
+      "file": "mchosting:font/legendy_gui/team_10_3_0.png",
+      "height": 56,
+      "ascent": -98,
       "chars": [
-        ""
+        "催"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bstate_2_2.png",
-      "height": 14,
-      "ascent": -42,
+      "file": "mchosting:font/legendy_gui/team_10_3_1.png",
+      "height": 56,
+      "ascent": -98,
       "chars": [
-        ""
+        "傭"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bstate_2_3.png",
-      "height": 14,
-      "ascent": -42,
+      "file": "mchosting:font/legendy_gui/team_10_3_2.png",
+      "height": 55,
+      "ascent": -154,
       "chars": [
-        ""
+        "傮"
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_3_0.png",
-      "height": 14,
-      "ascent": -60,
+      "file": "mchosting:font/legendy_gui/team_10_3_3.png",
+      "height": 55,
+      "ascent": -154,
       "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_3_1.png",
-      "height": 14,
-      "ascent": -60,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_3_2.png",
-      "height": 14,
-      "ascent": -60,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_3_3.png",
-      "height": 14,
-      "ascent": -60,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_3_4.png",
-      "height": 14,
-      "ascent": -60,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_3_5.png",
-      "height": 14,
-      "ascent": -60,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_3_6.png",
-      "height": 14,
-      "ascent": -60,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_3_7.png",
-      "height": 14,
-      "ascent": -60,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_3_8.png",
-      "height": 14,
-      "ascent": -60,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bstate_3_0.png",
-      "height": 14,
-      "ascent": -60,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bstate_3_1.png",
-      "height": 14,
-      "ascent": -60,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bstate_3_2.png",
-      "height": 14,
-      "ascent": -60,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bstate_3_3.png",
-      "height": 14,
-      "ascent": -60,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_4_0.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_4_1.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_4_2.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_4_3.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_4_4.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_4_5.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_4_6.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_4_7.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bond_4_8.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bstate_4_0.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bstate_4_1.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bstate_4_2.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_bstate_4_3.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_banner_0.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_banner_0_p1.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        "馀"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_banner_0_p2.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        "馁"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_banner_1.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_banner_1_p1.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        "馄"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_banner_1_p2.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        "馅"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_banner_2.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_banner_2_p1.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        "馈"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_banner_2_p2.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        "馉"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_banner_3.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_banner_3_p1.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        "馌"
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/legendy_gui/team_banner_3_p2.png",
-      "height": 14,
-      "ascent": -78,
-      "chars": [
-        "馍"
+        "傯"
       ]
     },
     {

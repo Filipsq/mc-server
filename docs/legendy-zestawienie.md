@@ -164,8 +164,8 @@ zamachu i uderzenia; do tego każda broń ma dźwięki swojego żywiołu.
 10. **Efekty ataków.** Każdy atak ma 5 taktów: przygotowanie, ruch, kontakt, trafienie, wygaszanie. Uderz manekina
     na Placu treningowym każdą bronią; uderz też w powietrze (pudło: bez błysku trafienia i bez dźwięku trafienia).
 11. **Dźwięki.** Każda rodzina broni brzmi inaczej, krytyk ma dodatkowy akcent, pokonanie wroga ma swój dźwięk.
-12. **Ustawienia.** Zbrojownia → „Jakość efektów”: LPM NISKIE / STANDARDOWE / WYSOKIE, PPM efekty innych graczy
-    (pełne / uproszczone / ukryte).
+12. **Ustawienia.** Okno Broń, zębatka „Efekty i dźwięk”: efekty Twojej broni (niskie / standard / wysokie), efekty innych
+    graczy (pełne / proste / ukryte) i głośność.
 
 ## Co da się ocenić tylko w grze
 

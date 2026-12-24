@@ -1,14 +1,11 @@
-"""Windows of the Colosseum stations and the anvil (area "menu", indices 17..22 of legendy_gui_menu.py).
+"""Windows of the Colosseum stations (area "menu", indices 17..21 of legendy_gui_menu.py).
 
 Until 2026-12-23 they shared one plain board with bare vanilla items; Fiq asked for readable menus. Now each has its own
 painted window: labels under everything, prices on the buttons, and a button that cannot be used is grey. Everything
-that changes (numbers, the state of a button) is written over the window by Java: MenuArt, StationScreen, ForgeScreen.
+that changes (numbers, the state of a button) is written over the window by Java: MenuArt, StationScreen.
 
-register(menu) adds the windows, the overlays and the large weapon models to the menu module before it builds.
+register(menu) adds the windows and the overlays to the menu module before it builds.
 """
-import json
-import os
-
 from PIL import Image, ImageDraw
 
 M = None  # legendy_gui_menu, set by register()
@@ -18,7 +15,6 @@ RECORD_ROWS = 5
 FOES = [11, 12, 13, 14, 15, 20, 21, 22, 23, 24]
 GALLERY_SLOTS = [11, 12, 13, 14, 15, 20, 21, 22, 23, 24, 29, 30, 31, 32, 33]
 LIGHT_WELL = "#33456A"      # behind dark figures
-BIG_WEAPON = 2.1
 
 
 def _row_y(row):
@@ -39,39 +35,6 @@ def _wells(image, slots, outline, fill=LIGHT_WELL):
         M.G.well(d, *M.G.slot_xy(slot), fill=fill, outline=outline)
 
 
-# ---------------------------------------------------------------------------------------------
-# The anvil.
-
-def window_forge():
-    """Header: name of the weapon (live) and the crystals. Left: the weapon and its level. Right: progress to the next
-    level, damage now and then. Row 3: to the armour. Row 4: the price button. Row 5: back, help, armoury, close."""
-    image = M.base_window()
-    M.header(image, "", None, emblem=M.pic_anvil(), accent="#F6C453")
-    M.text(image, (40, 26), "Ulepszanie broni", 5.5, "#B9C6DE", anchor="lm")
-    M.pill_box(image, (111, 12, 168, 27))
-    M.put(image, M.pic_gem(), (118, 19.5), 8, 8)
-    d = ImageDraw.Draw(image)
-    x0, y0, x1, y1 = M.box_of(9, 29)
-    M.plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#14324a", edge="#F6C453", radius=4)
-    M.glow(image, (34, 57), 18, "#20D6C7", 110)
-    d.ellipse((M.s(18), M.s(67), M.s(50), M.s(74)), fill=M.rgb("#5a6478"), outline=M.rgb("#9AA8C4"), width=M.s(.75))
-    M.text(image, (11.5, 82.6), "Poziom", 4.8, "#F6C453", anchor="lm")
-    x0, y0, x1, y1 = M.box_of(12, 26)
-    M.plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#123548", edge="#20D6C7", radius=4)
-    M.text(image, (66, 46.8), "Następny poziom", 4.8, "#F1F5FF", anchor="lm")
-    d = ImageDraw.Draw(image)
-    d.rounded_rectangle((M.s(65), M.s(53), M.s(166), M.s(59)), radius=M.s(2), fill=M.rgb("#0A1020"),
-                        outline=M.rgb("#2b6a7f"), width=1)
-    for k in range(1, 10):
-        x = 65.5 + k * 10
-        d.line((M.s(x), M.s(54), M.s(x), M.s(58)), fill=M.rgb("#24324F"), width=1)
-    M.text(image, (66, 64.8), "Obrażenia", 4.8, "#F1F5FF", anchor="lm")
-    M.wide_button(image, 30, 35, "Zbroja i jej bonusy", M.pic_armor(), fill="#5a4a1d", edge="#F6C453", size=6)
-    _wide_plate(image, (8, 90, 168, 106), "Przekuj na wyższy poziom", "#242C3E", "#505A70", "#9AA8C4")
-    M.wide_button(image, 49, 51, "Broń", M.pic_swords(), size=5.4)
-    return image
-
-
 def _wide_plate(image, box, label, fill, edge, color, center=False):
     x0, y0, x1, y1 = box
     M.plate(image, box, fill=fill, edge=edge, radius=4)
@@ -89,40 +52,6 @@ def overlay_wide(label, fill="#1d6b45", edge="#64E99B", color="#F1F5FF", center=
         M._force_width(image)
         return image
     return paint
-
-
-def overlay_grows():
-    """The arrow between the damage now and the damage of the next level."""
-    image = Image.new("RGBA", (M.s(8), M.s(6)), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    d.line((M.s(.5), M.s(3), M.s(5), M.s(3)), fill=M.rgb("#64E99B"), width=M.s(1))
-    d.polygon([(M.s(8) - 1, M.s(3)), (M.s(4.5), M.s(.5)), (M.s(4.5), M.s(5.5))], fill=M.rgb("#64E99B"))
-    M._force_width(image)
-    return image
-
-
-def big_weapons():
-    """Models ``mchosting:legendy/big/bron/<id>``: the weapon of the anvil, twice as large as an item in a slot."""
-    folder = os.path.join(M.G._ns(), "items", "legendy", "bron")
-    if not os.path.isdir(folder):
-        return
-    for file in sorted(os.listdir(folder)):
-        name = file[:-5]
-        path = os.path.join(M.G._ns(), "models", "item", "legendy", "bron", file)
-        if not os.path.exists(path):
-            continue
-        with open(path, encoding="utf-8") as f:
-            gui = json.load(f).get("display", {}).get("gui")
-        if gui is None:
-            continue
-        x, y, z = gui["translation"]
-        M.G._json({"parent": f"mchosting:item/legendy/bron/{name}", "display": {"gui": {
-            "rotation": gui["rotation"],
-            "translation": [round(x * BIG_WEAPON, 3), round(y * BIG_WEAPON + 4.5, 3), z],
-            "scale": [round(v * BIG_WEAPON, 4) for v in gui["scale"]]}}},
-            "models", "item", "legendy", "big", "bron", file)
-        M.G._json({"model": {"type": "minecraft:model", "model": f"mchosting:item/legendy/big/bron/{name}"},
-                   "oversized_in_gui": True}, "items", "legendy", "big", "bron", file)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -191,7 +120,7 @@ def window_gallery():
 
 
 TRADE_STEPS = [("Zaproś partnera do duetu", "kliknij tutaj i wybierz gracza"),
-               ("Każdy wybiera kopię do oddania", "Shift+PPM na pomocniku w kolekcji"),
+               ("Każdy wybiera kopię do oddania", "kliknij lewą kartę w oknie wymiany"),
                ("Sprawdźcie oferty i potwierdźcie", "wymiana działa, gdy oboje klikniecie")]
 
 
@@ -207,7 +136,7 @@ def window_trade():
         M.text(image, (18, y0 + 9.3), str(row + 1), 7, "#F6C453")
         M.text(image, (29, y0 + 6.2), what, 5.6, "#F1F5FF", anchor="lm")
         M.text(image, (29, y0 + 12.6), how, 4.6, "#B9C6DE", anchor="lm")
-    _wide_plate(image, (8, 90, 168, 106), "Otwórz pomocników", "#1d6b45", "#64E99B", "#F1F5FF", center=True)
+    _wide_plate(image, (8, 90, 168, 106), "Otwórz wymianę", "#1d6b45", "#64E99B", "#F1F5FF", center=True)
     return image
 
 
@@ -215,14 +144,10 @@ def register(menu):
     global M
     M = menu
     menu.WINDOWS.update({menu.BESTIARY: window_bestiary, menu.RECORDS: window_records, menu.DAILY: window_daily,
-                         menu.GALLERY: window_gallery, menu.TRADE: window_trade, menu.FORGE: window_forge})
-    menu.OVERLAY.update({"forge_on": 0xE0C2, "forge_max": 0xE0C3, "grows": 0xE0C4, "forge_pip": 0xE0C5,
-                         "daily_claim": 0xE0C6, "daily_done": 0xE0C7})
+                         menu.GALLERY: window_gallery, menu.TRADE: window_trade})
+    menu.OVERLAY.update({"daily_claim": 0xE0C6, "daily_done": 0xE0C7})
     gold = {"fill": "#5a4a1d", "edge": "#F6C453", "color": "#FFE9B0"}
     menu.OVERLAYS.update({
-        "forge_on": (overlay_wide("Przekuj na wyższy poziom"), 90),
-        "forge_max": (overlay_wide("Najwyższy poziom • gotowe", center=True, **gold), 90),
-        "grows": (overlay_grows, 62), "forge_pip": (menu.overlay_pip, 54),
         "daily_claim": (overlay_wide("Odbierz nagrodę"), 90),
         "daily_done": (overlay_wide("Odebrano • wróć jutro", **gold), 90),
     })

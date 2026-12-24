@@ -70,14 +70,15 @@ final class HomeScreen extends MenuScreen {
                 HELPERS,
                 item(Material.AMETHYST_SHARD)
                         .name(TURQUOISE + "Pomocnicy")
-                        .line("Twoja drużyna, kolekcja i synergie.")
+                        .line("Twoja drużyna, kolekcja i bonusy.")
                         .line(TEXT + "Drużyna: " + SUCCESS + r.team.size() + "/" + Roster.TEAM_MAX)
                         .action("LPM", "otwórz pomocników")
                         .action("PPM", "ustawienia kompanów")
                         .hidden(player)
                         .build(),
                 click -> {
-                    if (click.right()) menus.companionSettings(member);
+                    if (click.right())
+                        menus.companionSettings(member, new PaintedScreen.Way("menu Legend", this::open));
                     else menus.companions(member);
                 });
         tile(
@@ -99,10 +100,10 @@ final class HomeScreen extends MenuScreen {
                         .line("20 broni z własnymi atakami i mocami.")
                         .line(TEXT + "W ręce: " + SUCCESS + weapon.name() + TEXT + " • poziom "
                                 + member.loadout.state(weapon.id()).level())
-                        .action("LPM", "wybierz broń")
+                        .action("LPM", "ulepsz albo zmień broń")
                         .hidden(player)
                         .build(),
-                click -> menus.armory(member));
+                click -> menus.weapons(member));
         long worn = Arrays.stream(ArmorPart.values())
                 .filter(part -> member.wardrobe.worn(part) != null)
                 .count();

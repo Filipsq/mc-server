@@ -4,34 +4,54 @@
       "id": "01_feniks",
       "pluginKey": "FENIKS",
       "name": "Kolekcja Feniksa",
-      "price": 899,
+      "price": 1299,
       "currency": "mcoin",
+      "website": "01_feniks/outfit.webp",
       "products": [
         {
-          "id": "buty.ogniste",
-          "pluginKey": "BUTY_OGNISTE",
-          "name": "Ogniste buty",
-          "category": "boots",
-          "price": 150,
+          "id": "glowa.helm_feniksa",
+          "pluginKey": "GLOWA_HELM_FENIKSA",
+          "name": "Hełm Feniksa",
+          "category": "helmet",
+          "price": 250,
           "models": [
-            "buty_ogniste.json"
+            "glowa_helm_feniksa.json",
+            "glowa_helm_feniksa_ikona.json"
+          ],
+          "equipmentLayers": [],
+          "textures": [
+            "glowa_helm_feniksa_3d.png",
+            "glowa_helm_feniksa_ikona.png"
+          ],
+          "animation": "01_feniks/animations/glowa_helm_feniksa.json",
+          "preview": "01_feniks/previews/glowa_helm_feniksa.png",
+          "website": "01_feniks/previews/glowa_helm_feniksa.webp",
+          "source": "resourcepack/gear3d_phoenix.py"
+        },
+        {
+          "id": "zbroja.feniksa",
+          "pluginKey": "ZBROJA_FENIKSA",
+          "name": "Zbroja Feniksa",
+          "category": "armour",
+          "price": 400,
+          "models": [
+            "zbroja_feniksa.json",
+            "zbroja_feniksa_ikona.json",
+            "zbroja_feniksa_own.json",
+            "zbroja_feniksa_own_low.json"
           ],
           "equipmentLayers": [
-            "buty_ogniste.json"
+            "zbroja_feniksa.json"
           ],
           "textures": [
-            "buty_ogniste_dark.png",
-            "buty_ogniste_gem.png",
-            "buty_ogniste_glow.png",
-            "buty_ogniste_main.png",
-            "buty_ogniste_shine.png",
-            "buty_ogniste_trim.png",
-            "buty_ogniste.png"
+            "zbroja_feniksa_3d.png",
+            "zbroja_feniksa_ikona.png",
+            "zbroja_feniksa.png"
           ],
-          "animation": "01_feniks/animations/buty_ogniste.json",
-          "preview": "01_feniks/previews/buty_ogniste.png",
-          "website": "01_feniks/previews/buty_ogniste.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "animation": "01_feniks/animations/zbroja_feniksa.json",
+          "preview": "01_feniks/previews/zbroja_feniksa.png",
+          "website": "01_feniks/previews/zbroja_feniksa.webp",
+          "source": "resourcepack/gear3d_phoenix.py"
         },
         {
           "id": "rekawice.ogniste",
@@ -40,24 +60,52 @@
           "category": "gloves",
           "price": 200,
           "models": [
-            "rekawice_ogniste.json"
+            "rekawice_ogniste.json",
+            "rekawice_ogniste_ikona.json",
+            "rekawice_ogniste_l.json",
+            "rekawice_ogniste_l_own.json",
+            "rekawice_ogniste_p.json",
+            "rekawice_ogniste_p_own.json"
           ],
           "equipmentLayers": [
             "rekawice_ogniste.json"
           ],
           "textures": [
-            "rekawice_ogniste_dark.png",
-            "rekawice_ogniste_gem.png",
-            "rekawice_ogniste_glow.png",
-            "rekawice_ogniste_main.png",
-            "rekawice_ogniste_shine.png",
-            "rekawice_ogniste_trim.png",
+            "rekawice_ogniste_3d.png",
+            "rekawice_ogniste_ikona.png",
             "rekawice_ogniste.png"
           ],
           "animation": "01_feniks/animations/rekawice_ogniste.json",
           "preview": "01_feniks/previews/rekawice_ogniste.png",
           "website": "01_feniks/previews/rekawice_ogniste.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_phoenix.py"
+        },
+        {
+          "id": "buty.ogniste",
+          "pluginKey": "BUTY_OGNISTE",
+          "name": "Ogniste buty",
+          "category": "boots",
+          "price": 150,
+          "models": [
+            "buty_ogniste.json",
+            "buty_ogniste_ikona.json",
+            "buty_ogniste_l.json",
+            "buty_ogniste_p.json"
+          ],
+          "equipmentLayers": [
+            "buty_ogniste.json"
+          ],
+          "textures": [
+            "buty_ogniste_3d.png",
+            "buty_ogniste_3d_live.png",
+            "buty_ogniste_3d_live.png.mcmeta",
+            "buty_ogniste_ikona.png",
+            "buty_ogniste.png"
+          ],
+          "animation": "01_feniks/animations/buty_ogniste.json",
+          "preview": "01_feniks/previews/buty_ogniste.png",
+          "website": "01_feniks/previews/buty_ogniste.webp",
+          "source": "resourcepack/gear3d_phoenix.py"
         },
         {
           "id": "peleryna.feniksa",
@@ -66,17 +114,23 @@
           "category": "cape",
           "price": 300,
           "models": [
-            "peleryna_feniksa.json"
+            "peleryna_feniksa.json",
+            "peleryna_feniksa_1.json",
+            "peleryna_feniksa_2.json",
+            "peleryna_feniksa_3.json",
+            "peleryna_feniksa_ikona.json"
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_feniksa.png",
-            "peleryna_feniksa.png.mcmeta"
+            "peleryna_feniksa_3d.png",
+            "peleryna_feniksa_3d_live.png",
+            "peleryna_feniksa_3d_live.png.mcmeta",
+            "peleryna_feniksa_ikona.png"
           ],
           "animation": "01_feniks/animations/peleryna_feniksa.json",
           "preview": "01_feniks/previews/peleryna_feniksa.png",
           "website": "01_feniks/previews/peleryna_feniksa.webp",
-          "sources": "resourcepack/capes2.py"
+          "source": "resourcepack/gear3d_phoenix.py"
         },
         {
           "id": "peleryna.skrzydla_feniksa",
@@ -99,7 +153,7 @@
           "animation": "01_feniks/animations/skrzydla_feniksa.json",
           "preview": "01_feniks/previews/skrzydla_feniksa.png",
           "website": "01_feniks/previews/skrzydla_feniksa.webp",
-          "sources": "resourcepack/wings3d.py"
+          "source": "resourcepack/wings3d.py"
         }
       ]
     },
@@ -107,34 +161,56 @@
       "id": "02_lodowiec",
       "pluginKey": "LODOWIEC",
       "name": "Kolekcja Lodowca",
-      "price": 899,
+      "price": 1299,
       "currency": "mcoin",
+      "website": "02_lodowiec/outfit.webp",
       "products": [
         {
-          "id": "buty.lodowe",
-          "pluginKey": "BUTY_LODOWE",
-          "name": "Lodowe buty",
-          "category": "boots",
-          "price": 150,
+          "id": "glowa.helm_lodowca",
+          "pluginKey": "GLOWA_HELM_LODOWCA",
+          "name": "Hełm Lodowca",
+          "category": "helmet",
+          "price": 250,
           "models": [
-            "buty_lodowe.json"
+            "glowa_helm_lodowca.json",
+            "glowa_helm_lodowca_ikona.json"
+          ],
+          "equipmentLayers": [],
+          "textures": [
+            "glowa_helm_lodowca_3d.png",
+            "glowa_helm_lodowca_3d_live.png",
+            "glowa_helm_lodowca_3d_live.png.mcmeta",
+            "glowa_helm_lodowca_ikona.png"
+          ],
+          "animation": "02_lodowiec/animations/glowa_helm_lodowca.json",
+          "preview": "02_lodowiec/previews/glowa_helm_lodowca.png",
+          "website": "02_lodowiec/previews/glowa_helm_lodowca.webp",
+          "source": "resourcepack/gear3d_glacier.py"
+        },
+        {
+          "id": "zbroja.lodowca",
+          "pluginKey": "ZBROJA_LODOWCA",
+          "name": "Zbroja Lodowca",
+          "category": "armour",
+          "price": 400,
+          "models": [
+            "zbroja_lodowca.json",
+            "zbroja_lodowca_ikona.json",
+            "zbroja_lodowca_own.json",
+            "zbroja_lodowca_own_low.json"
           ],
           "equipmentLayers": [
-            "buty_lodowe.json"
+            "zbroja_lodowca.json"
           ],
           "textures": [
-            "buty_lodowe_dark.png",
-            "buty_lodowe_gem.png",
-            "buty_lodowe_glow.png",
-            "buty_lodowe_main.png",
-            "buty_lodowe_shine.png",
-            "buty_lodowe_trim.png",
-            "buty_lodowe.png"
+            "zbroja_lodowca_3d.png",
+            "zbroja_lodowca_ikona.png",
+            "zbroja_lodowca.png"
           ],
-          "animation": "02_lodowiec/animations/buty_lodowe.json",
-          "preview": "02_lodowiec/previews/buty_lodowe.png",
-          "website": "02_lodowiec/previews/buty_lodowe.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "animation": "02_lodowiec/animations/zbroja_lodowca.json",
+          "preview": "02_lodowiec/previews/zbroja_lodowca.png",
+          "website": "02_lodowiec/previews/zbroja_lodowca.webp",
+          "source": "resourcepack/gear3d_glacier.py"
         },
         {
           "id": "rekawice.lodowe",
@@ -143,24 +219,50 @@
           "category": "gloves",
           "price": 200,
           "models": [
-            "rekawice_lodowe.json"
+            "rekawice_lodowe.json",
+            "rekawice_lodowe_ikona.json",
+            "rekawice_lodowe_l.json",
+            "rekawice_lodowe_l_own.json",
+            "rekawice_lodowe_p.json",
+            "rekawice_lodowe_p_own.json"
           ],
           "equipmentLayers": [
             "rekawice_lodowe.json"
           ],
           "textures": [
-            "rekawice_lodowe_dark.png",
-            "rekawice_lodowe_gem.png",
-            "rekawice_lodowe_glow.png",
-            "rekawice_lodowe_main.png",
-            "rekawice_lodowe_shine.png",
-            "rekawice_lodowe_trim.png",
+            "rekawice_lodowe_3d.png",
+            "rekawice_lodowe_ikona.png",
             "rekawice_lodowe.png"
           ],
           "animation": "02_lodowiec/animations/rekawice_lodowe.json",
           "preview": "02_lodowiec/previews/rekawice_lodowe.png",
           "website": "02_lodowiec/previews/rekawice_lodowe.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_glacier.py"
+        },
+        {
+          "id": "buty.lodowe",
+          "pluginKey": "BUTY_LODOWE",
+          "name": "Lodowe buty",
+          "category": "boots",
+          "price": 150,
+          "models": [
+            "buty_lodowe.json",
+            "buty_lodowe_ikona.json",
+            "buty_lodowe_l.json",
+            "buty_lodowe_p.json"
+          ],
+          "equipmentLayers": [
+            "buty_lodowe.json"
+          ],
+          "textures": [
+            "buty_lodowe_3d.png",
+            "buty_lodowe_ikona.png",
+            "buty_lodowe.png"
+          ],
+          "animation": "02_lodowiec/animations/buty_lodowe.json",
+          "preview": "02_lodowiec/previews/buty_lodowe.png",
+          "website": "02_lodowiec/previews/buty_lodowe.webp",
+          "source": "resourcepack/gear3d_glacier.py"
         },
         {
           "id": "peleryna.lodowego_straznika",
@@ -169,16 +271,23 @@
           "category": "cape",
           "price": 300,
           "models": [
-            "peleryna_lodowego_straznika.json"
+            "peleryna_lodowego_straznika.json",
+            "peleryna_lodowego_straznika_1.json",
+            "peleryna_lodowego_straznika_2.json",
+            "peleryna_lodowego_straznika_3.json",
+            "peleryna_lodowego_straznika_ikona.json"
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_lodowego_straznika.png"
+            "peleryna_lodowego_straznika_3d.png",
+            "peleryna_lodowego_straznika_3d_live.png",
+            "peleryna_lodowego_straznika_3d_live.png.mcmeta",
+            "peleryna_lodowego_straznika_ikona.png"
           ],
           "animation": "02_lodowiec/animations/peleryna_lodowego_straznika.json",
           "preview": "02_lodowiec/previews/peleryna_lodowego_straznika.png",
           "website": "02_lodowiec/previews/peleryna_lodowego_straznika.webp",
-          "sources": "resourcepack/capes2.py"
+          "source": "resourcepack/gear3d_glacier.py"
         },
         {
           "id": "peleryna.skrzydla_krysztalowe",
@@ -201,7 +310,7 @@
           "animation": "02_lodowiec/animations/skrzydla_krysztalowe.json",
           "preview": "02_lodowiec/previews/skrzydla_krysztalowe.png",
           "website": "02_lodowiec/previews/skrzydla_krysztalowe.webp",
-          "sources": "resourcepack/wings3d.py"
+          "source": "resourcepack/wings3d.py"
         }
       ]
     },
@@ -209,35 +318,58 @@
       "id": "03_zorza",
       "pluginKey": "ZORZA",
       "name": "Kolekcja Zorzy",
-      "price": 899,
+      "price": 1299,
       "currency": "mcoin",
+      "website": "03_zorza/outfit.webp",
       "products": [
         {
-          "id": "buty.zorzy",
-          "pluginKey": "BUTY_ZORZY",
-          "name": "Buty Zorzy",
-          "category": "boots",
-          "price": 150,
+          "id": "glowa.helm_zorzy",
+          "pluginKey": "GLOWA_HELM_ZORZY",
+          "name": "Hełm Zorzy",
+          "category": "helmet",
+          "price": 250,
           "models": [
-            "buty_zorzy.json"
+            "glowa_helm_zorzy.json",
+            "glowa_helm_zorzy_ikona.json"
+          ],
+          "equipmentLayers": [],
+          "textures": [
+            "glowa_helm_zorzy_3d.png",
+            "glowa_helm_zorzy_3d_live.png",
+            "glowa_helm_zorzy_3d_live.png.mcmeta",
+            "glowa_helm_zorzy_ikona.png"
+          ],
+          "animation": "03_zorza/animations/glowa_helm_zorzy.json",
+          "preview": "03_zorza/previews/glowa_helm_zorzy.png",
+          "website": "03_zorza/previews/glowa_helm_zorzy.webp",
+          "source": "resourcepack/gear3d_aurora.py"
+        },
+        {
+          "id": "zbroja.zorzy",
+          "pluginKey": "ZBROJA_ZORZY",
+          "name": "Zbroja Zorzy",
+          "category": "armour",
+          "price": 400,
+          "models": [
+            "zbroja_zorzy.json",
+            "zbroja_zorzy_ikona.json",
+            "zbroja_zorzy_own.json",
+            "zbroja_zorzy_own_low.json"
           ],
           "equipmentLayers": [
-            "buty_zorzy.json"
+            "zbroja_zorzy.json"
           ],
           "textures": [
-            "buty_zorzy_dark.png",
-            "buty_zorzy_gem.png",
-            "buty_zorzy_glow.png",
-            "buty_zorzy_main.png",
-            "buty_zorzy_shine.png",
-            "buty_zorzy_trim.png",
-            "buty_zorzy_violet.png",
-            "buty_zorzy.png"
+            "zbroja_zorzy_3d.png",
+            "zbroja_zorzy_3d_live.png",
+            "zbroja_zorzy_3d_live.png.mcmeta",
+            "zbroja_zorzy_ikona.png",
+            "zbroja_zorzy.png"
           ],
-          "animation": "03_zorza/animations/buty_zorzy.json",
-          "preview": "03_zorza/previews/buty_zorzy.png",
-          "website": "03_zorza/previews/buty_zorzy.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "animation": "03_zorza/animations/zbroja_zorzy.json",
+          "preview": "03_zorza/previews/zbroja_zorzy.png",
+          "website": "03_zorza/previews/zbroja_zorzy.webp",
+          "source": "resourcepack/gear3d_aurora.py"
         },
         {
           "id": "rekawice.zorzy",
@@ -246,25 +378,54 @@
           "category": "gloves",
           "price": 200,
           "models": [
-            "rekawice_zorzy.json"
+            "rekawice_zorzy.json",
+            "rekawice_zorzy_ikona.json",
+            "rekawice_zorzy_l.json",
+            "rekawice_zorzy_l_own.json",
+            "rekawice_zorzy_p.json",
+            "rekawice_zorzy_p_own.json"
           ],
           "equipmentLayers": [
             "rekawice_zorzy.json"
           ],
           "textures": [
-            "rekawice_zorzy_dark.png",
-            "rekawice_zorzy_gem.png",
-            "rekawice_zorzy_glow.png",
-            "rekawice_zorzy_main.png",
-            "rekawice_zorzy_shine.png",
-            "rekawice_zorzy_trim.png",
-            "rekawice_zorzy_violet.png",
+            "rekawice_zorzy_3d.png",
+            "rekawice_zorzy_3d_live.png",
+            "rekawice_zorzy_3d_live.png.mcmeta",
+            "rekawice_zorzy_ikona.png",
             "rekawice_zorzy.png"
           ],
           "animation": "03_zorza/animations/rekawice_zorzy.json",
           "preview": "03_zorza/previews/rekawice_zorzy.png",
           "website": "03_zorza/previews/rekawice_zorzy.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_aurora.py"
+        },
+        {
+          "id": "buty.zorzy",
+          "pluginKey": "BUTY_ZORZY",
+          "name": "Buty Zorzy",
+          "category": "boots",
+          "price": 150,
+          "models": [
+            "buty_zorzy.json",
+            "buty_zorzy_ikona.json",
+            "buty_zorzy_l.json",
+            "buty_zorzy_p.json"
+          ],
+          "equipmentLayers": [
+            "buty_zorzy.json"
+          ],
+          "textures": [
+            "buty_zorzy_3d.png",
+            "buty_zorzy_3d_live.png",
+            "buty_zorzy_3d_live.png.mcmeta",
+            "buty_zorzy_ikona.png",
+            "buty_zorzy.png"
+          ],
+          "animation": "03_zorza/animations/buty_zorzy.json",
+          "preview": "03_zorza/previews/buty_zorzy.png",
+          "website": "03_zorza/previews/buty_zorzy.webp",
+          "source": "resourcepack/gear3d_aurora.py"
         },
         {
           "id": "peleryna.zorzy_polarnej",
@@ -273,17 +434,23 @@
           "category": "cape",
           "price": 300,
           "models": [
-            "peleryna_zorzy_polarnej.json"
+            "peleryna_zorzy_polarnej.json",
+            "peleryna_zorzy_polarnej_1.json",
+            "peleryna_zorzy_polarnej_2.json",
+            "peleryna_zorzy_polarnej_3.json",
+            "peleryna_zorzy_polarnej_ikona.json"
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_zorzy_polarnej.png",
-            "peleryna_zorzy_polarnej.png.mcmeta"
+            "peleryna_zorzy_polarnej_3d.png",
+            "peleryna_zorzy_polarnej_3d_live.png",
+            "peleryna_zorzy_polarnej_3d_live.png.mcmeta",
+            "peleryna_zorzy_polarnej_ikona.png"
           ],
           "animation": "03_zorza/animations/peleryna_zorzy_polarnej.json",
           "preview": "03_zorza/previews/peleryna_zorzy_polarnej.png",
           "website": "03_zorza/previews/peleryna_zorzy_polarnej.webp",
-          "sources": "resourcepack/capes2.py"
+          "source": "resourcepack/gear3d_aurora.py"
         },
         {
           "id": "peleryna.skrzydla_zorzy",
@@ -306,7 +473,7 @@
           "animation": "03_zorza/animations/skrzydla_zorzy.json",
           "preview": "03_zorza/previews/skrzydla_zorzy.png",
           "website": "03_zorza/previews/skrzydla_zorzy.webp",
-          "sources": "resourcepack/wings3d.py"
+          "source": "resourcepack/wings3d.py"
         }
       ]
     },
@@ -314,36 +481,54 @@
       "id": "04_nietoperz",
       "pluginKey": "NIETOPERZ",
       "name": "Kolekcja Nietoperza",
-      "price": 899,
+      "price": 1299,
       "currency": "mcoin",
+      "website": "04_nietoperz/outfit.webp",
       "products": [
         {
-          "id": "buty.otchlani",
-          "pluginKey": "BUTY_OTCHLANI",
-          "name": "Buty Nietoperza",
-          "category": "boots",
-          "price": 150,
+          "id": "glowa.helm_nietoperza",
+          "pluginKey": "GLOWA_HELM_NIETOPERZA",
+          "name": "Hełm Nietoperza",
+          "category": "helmet",
+          "price": 250,
           "models": [
-            "buty_otchlani.json"
+            "glowa_helm_nietoperza.json",
+            "glowa_helm_nietoperza_ikona.json"
+          ],
+          "equipmentLayers": [],
+          "textures": [
+            "glowa_helm_nietoperza_3d.png",
+            "glowa_helm_nietoperza_ikona.png"
+          ],
+          "animation": "04_nietoperz/animations/glowa_helm_nietoperza.json",
+          "preview": "04_nietoperz/previews/glowa_helm_nietoperza.png",
+          "website": "04_nietoperz/previews/glowa_helm_nietoperza.webp",
+          "source": "resourcepack/gear3d_bat.py"
+        },
+        {
+          "id": "zbroja.nietoperza",
+          "pluginKey": "ZBROJA_NIETOPERZA",
+          "name": "Zbroja Nietoperza",
+          "category": "armour",
+          "price": 400,
+          "models": [
+            "zbroja_nietoperza.json",
+            "zbroja_nietoperza_ikona.json",
+            "zbroja_nietoperza_own.json",
+            "zbroja_nietoperza_own_low.json"
           ],
           "equipmentLayers": [
-            "buty_otchlani.json"
+            "zbroja_nietoperza.json"
           ],
           "textures": [
-            "buty_otchlani_bone.png",
-            "buty_otchlani_dark.png",
-            "buty_otchlani_gem.png",
-            "buty_otchlani_glow.png",
-            "buty_otchlani_main.png",
-            "buty_otchlani_shine.png",
-            "buty_otchlani_trim.png",
-            "buty_otchlani_violet.png",
-            "buty_otchlani.png"
+            "zbroja_nietoperza_3d.png",
+            "zbroja_nietoperza_ikona.png",
+            "zbroja_nietoperza.png"
           ],
-          "animation": "04_nietoperz/animations/buty_otchlani.json",
-          "preview": "04_nietoperz/previews/buty_otchlani.png",
-          "website": "04_nietoperz/previews/buty_otchlani.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "animation": "04_nietoperz/animations/zbroja_nietoperza.json",
+          "preview": "04_nietoperz/previews/zbroja_nietoperza.png",
+          "website": "04_nietoperz/previews/zbroja_nietoperza.webp",
+          "source": "resourcepack/gear3d_bat.py"
         },
         {
           "id": "rekawice.otchlani",
@@ -352,26 +537,50 @@
           "category": "gloves",
           "price": 200,
           "models": [
-            "rekawice_otchlani.json"
+            "rekawice_otchlani.json",
+            "rekawice_otchlani_ikona.json",
+            "rekawice_otchlani_l.json",
+            "rekawice_otchlani_l_own.json",
+            "rekawice_otchlani_p.json",
+            "rekawice_otchlani_p_own.json"
           ],
           "equipmentLayers": [
             "rekawice_otchlani.json"
           ],
           "textures": [
-            "rekawice_otchlani_bone.png",
-            "rekawice_otchlani_dark.png",
-            "rekawice_otchlani_gem.png",
-            "rekawice_otchlani_glow.png",
-            "rekawice_otchlani_main.png",
-            "rekawice_otchlani_shine.png",
-            "rekawice_otchlani_trim.png",
-            "rekawice_otchlani_violet.png",
+            "rekawice_otchlani_3d.png",
+            "rekawice_otchlani_ikona.png",
             "rekawice_otchlani.png"
           ],
           "animation": "04_nietoperz/animations/rekawice_otchlani.json",
           "preview": "04_nietoperz/previews/rekawice_otchlani.png",
           "website": "04_nietoperz/previews/rekawice_otchlani.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_bat.py"
+        },
+        {
+          "id": "buty.otchlani",
+          "pluginKey": "BUTY_OTCHLANI",
+          "name": "Buty Nietoperza",
+          "category": "boots",
+          "price": 150,
+          "models": [
+            "buty_otchlani.json",
+            "buty_otchlani_ikona.json",
+            "buty_otchlani_l.json",
+            "buty_otchlani_p.json"
+          ],
+          "equipmentLayers": [
+            "buty_otchlani.json"
+          ],
+          "textures": [
+            "buty_otchlani_3d.png",
+            "buty_otchlani_ikona.png",
+            "buty_otchlani.png"
+          ],
+          "animation": "04_nietoperz/animations/buty_otchlani.json",
+          "preview": "04_nietoperz/previews/buty_otchlani.png",
+          "website": "04_nietoperz/previews/buty_otchlani.webp",
+          "source": "resourcepack/gear3d_bat.py"
         },
         {
           "id": "peleryna.nocnego_nietoperza",
@@ -380,16 +589,23 @@
           "category": "cape",
           "price": 300,
           "models": [
-            "peleryna_nocnego_nietoperza.json"
+            "peleryna_nocnego_nietoperza.json",
+            "peleryna_nocnego_nietoperza_1.json",
+            "peleryna_nocnego_nietoperza_2.json",
+            "peleryna_nocnego_nietoperza_3.json",
+            "peleryna_nocnego_nietoperza_ikona.json"
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_nocnego_nietoperza.png"
+            "peleryna_nocnego_nietoperza_3d.png",
+            "peleryna_nocnego_nietoperza_3d_live.png",
+            "peleryna_nocnego_nietoperza_3d_live.png.mcmeta",
+            "peleryna_nocnego_nietoperza_ikona.png"
           ],
           "animation": "04_nietoperz/animations/peleryna_nocnego_nietoperza.json",
           "preview": "04_nietoperz/previews/peleryna_nocnego_nietoperza.png",
           "website": "04_nietoperz/previews/peleryna_nocnego_nietoperza.webp",
-          "sources": "resourcepack/capes2.py"
+          "source": "resourcepack/gear3d_bat.py"
         },
         {
           "id": "peleryna.skrzydla_nietoperza",
@@ -410,7 +626,7 @@
           "animation": "04_nietoperz/animations/skrzydla_nietoperza.json",
           "preview": "04_nietoperz/previews/skrzydla_nietoperza.png",
           "website": "04_nietoperz/previews/skrzydla_nietoperza.webp",
-          "sources": "resourcepack/wings3d.py"
+          "source": "resourcepack/wings3d.py"
         }
       ]
     },
@@ -418,40 +634,54 @@
       "id": "05_niebiosa",
       "pluginKey": "NIEBIOSA",
       "name": "Kolekcja Niebios",
-      "price": 899,
+      "price": 1299,
       "currency": "mcoin",
+      "website": "05_niebiosa/outfit.webp",
       "products": [
         {
-          "id": "buty.niebios",
-          "pluginKey": "BUTY_NIEBIOS",
-          "name": "Buty Niebios",
-          "category": "boots",
-          "price": 150,
+          "id": "glowa.helm_niebios",
+          "pluginKey": "GLOWA_HELM_NIEBIOS",
+          "name": "Hełm Niebios",
+          "category": "helmet",
+          "price": 250,
           "models": [
-            "buty_niebios.json",
-            "buty_niebios_skrzydelko.json"
+            "glowa_helm_niebios.json",
+            "glowa_helm_niebios_ikona.json"
+          ],
+          "equipmentLayers": [],
+          "textures": [
+            "glowa_helm_niebios_3d.png",
+            "glowa_helm_niebios_ikona.png"
+          ],
+          "animation": "05_niebiosa/animations/glowa_helm_niebios.json",
+          "preview": "05_niebiosa/previews/glowa_helm_niebios.png",
+          "website": "05_niebiosa/previews/glowa_helm_niebios.webp",
+          "source": "resourcepack/gear3d_heaven.py"
+        },
+        {
+          "id": "zbroja.niebios",
+          "pluginKey": "ZBROJA_NIEBIOS",
+          "name": "Zbroja Niebios",
+          "category": "armour",
+          "price": 400,
+          "models": [
+            "zbroja_niebios.json",
+            "zbroja_niebios_ikona.json",
+            "zbroja_niebios_own.json",
+            "zbroja_niebios_own_low.json"
           ],
           "equipmentLayers": [
-            "buty_niebios.json"
+            "zbroja_niebios.json"
           ],
           "textures": [
-            "buty_niebios_dark.png",
-            "buty_niebios_gem.png",
-            "buty_niebios_glow.png",
-            "buty_niebios_gold.png",
-            "buty_niebios_main.png",
-            "buty_niebios_shine.png",
-            "buty_niebios_skrzydelko_gem.png",
-            "buty_niebios_skrzydelko_gold.png",
-            "buty_niebios_skrzydelko_white.png",
-            "buty_niebios_trim.png",
-            "buty_niebios_white.png",
-            "buty_niebios.png"
+            "zbroja_niebios_3d.png",
+            "zbroja_niebios_ikona.png",
+            "zbroja_niebios.png"
           ],
-          "animation": "05_niebiosa/animations/buty_niebios.json",
-          "preview": "05_niebiosa/previews/buty_niebios.png",
-          "website": "05_niebiosa/previews/buty_niebios.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "animation": "05_niebiosa/animations/zbroja_niebios.json",
+          "preview": "05_niebiosa/previews/zbroja_niebios.png",
+          "website": "05_niebiosa/previews/zbroja_niebios.webp",
+          "source": "resourcepack/gear3d_heaven.py"
         },
         {
           "id": "rekawice.niebios",
@@ -460,26 +690,50 @@
           "category": "gloves",
           "price": 200,
           "models": [
-            "rekawice_niebios.json"
+            "rekawice_niebios.json",
+            "rekawice_niebios_ikona.json",
+            "rekawice_niebios_l.json",
+            "rekawice_niebios_l_own.json",
+            "rekawice_niebios_p.json",
+            "rekawice_niebios_p_own.json"
           ],
           "equipmentLayers": [
             "rekawice_niebios.json"
           ],
           "textures": [
-            "rekawice_niebios_dark.png",
-            "rekawice_niebios_gem.png",
-            "rekawice_niebios_glow.png",
-            "rekawice_niebios_gold.png",
-            "rekawice_niebios_main.png",
-            "rekawice_niebios_shine.png",
-            "rekawice_niebios_trim.png",
-            "rekawice_niebios_white.png",
+            "rekawice_niebios_3d.png",
+            "rekawice_niebios_ikona.png",
             "rekawice_niebios.png"
           ],
           "animation": "05_niebiosa/animations/rekawice_niebios.json",
           "preview": "05_niebiosa/previews/rekawice_niebios.png",
           "website": "05_niebiosa/previews/rekawice_niebios.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_heaven.py"
+        },
+        {
+          "id": "buty.niebios",
+          "pluginKey": "BUTY_NIEBIOS",
+          "name": "Buty Niebios",
+          "category": "boots",
+          "price": 150,
+          "models": [
+            "buty_niebios.json",
+            "buty_niebios_ikona.json",
+            "buty_niebios_l.json",
+            "buty_niebios_p.json"
+          ],
+          "equipmentLayers": [
+            "buty_niebios.json"
+          ],
+          "textures": [
+            "buty_niebios_3d.png",
+            "buty_niebios_ikona.png",
+            "buty_niebios.png"
+          ],
+          "animation": "05_niebiosa/animations/buty_niebios.json",
+          "preview": "05_niebiosa/previews/buty_niebios.png",
+          "website": "05_niebiosa/previews/buty_niebios.webp",
+          "source": "resourcepack/gear3d_heaven.py"
         },
         {
           "id": "peleryna.niebios",
@@ -488,16 +742,23 @@
           "category": "cape",
           "price": 300,
           "models": [
-            "peleryna_niebios.json"
+            "peleryna_niebios.json",
+            "peleryna_niebios_1.json",
+            "peleryna_niebios_2.json",
+            "peleryna_niebios_3.json",
+            "peleryna_niebios_ikona.json"
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_niebios.png"
+            "peleryna_niebios_3d.png",
+            "peleryna_niebios_3d_live.png",
+            "peleryna_niebios_3d_live.png.mcmeta",
+            "peleryna_niebios_ikona.png"
           ],
           "animation": "05_niebiosa/animations/peleryna_niebios.json",
           "preview": "05_niebiosa/previews/peleryna_niebios.png",
           "website": "05_niebiosa/previews/peleryna_niebios.webp",
-          "sources": "resourcepack/capes2.py"
+          "source": "resourcepack/gear3d_heaven.py"
         },
         {
           "id": "peleryna.skrzydla_aniola",
@@ -518,7 +779,7 @@
           "animation": "05_niebiosa/animations/skrzydla_aniola.json",
           "preview": "05_niebiosa/previews/skrzydla_aniola.png",
           "website": "05_niebiosa/previews/skrzydla_aniola.webp",
-          "sources": "resourcepack/wings3d.py"
+          "source": "resourcepack/wings3d.py"
         }
       ]
     },
@@ -526,37 +787,56 @@
       "id": "06_sakura",
       "pluginKey": "SAKURA",
       "name": "Kolekcja Sakury",
-      "price": 899,
+      "price": 1299,
       "currency": "mcoin",
+      "website": "06_sakura/outfit.webp",
       "products": [
         {
-          "id": "buty.sakury",
-          "pluginKey": "BUTY_SAKURY",
-          "name": "Buty Sakury",
-          "category": "boots",
-          "price": 150,
+          "id": "glowa.helm_sakury",
+          "pluginKey": "GLOWA_HELM_SAKURY",
+          "name": "Hełm Sakury",
+          "category": "helmet",
+          "price": 250,
           "models": [
-            "buty_sakury.json"
+            "glowa_helm_sakury.json",
+            "glowa_helm_sakury_ikona.json"
+          ],
+          "equipmentLayers": [],
+          "textures": [
+            "glowa_helm_sakury_3d.png",
+            "glowa_helm_sakury_3d_live.png",
+            "glowa_helm_sakury_3d_live.png.mcmeta",
+            "glowa_helm_sakury_ikona.png"
+          ],
+          "animation": "06_sakura/animations/glowa_helm_sakury.json",
+          "preview": "06_sakura/previews/glowa_helm_sakury.png",
+          "website": "06_sakura/previews/glowa_helm_sakury.webp",
+          "source": "resourcepack/gear3d_sakura.py"
+        },
+        {
+          "id": "zbroja.sakury",
+          "pluginKey": "ZBROJA_SAKURY",
+          "name": "Zbroja Sakury",
+          "category": "armour",
+          "price": 400,
+          "models": [
+            "zbroja_sakury.json",
+            "zbroja_sakury_ikona.json",
+            "zbroja_sakury_own.json",
+            "zbroja_sakury_own_low.json"
           ],
           "equipmentLayers": [
-            "buty_sakury.json"
+            "zbroja_sakury.json"
           ],
           "textures": [
-            "buty_sakury_dark.png",
-            "buty_sakury_gem.png",
-            "buty_sakury_glow.png",
-            "buty_sakury_main.png",
-            "buty_sakury_petal.png",
-            "buty_sakury_pollen.png",
-            "buty_sakury_shine.png",
-            "buty_sakury_trim.png",
-            "buty_sakury_white.png",
-            "buty_sakury.png"
+            "zbroja_sakury_3d.png",
+            "zbroja_sakury_ikona.png",
+            "zbroja_sakury.png"
           ],
-          "animation": "06_sakura/animations/buty_sakury.json",
-          "preview": "06_sakura/previews/buty_sakury.png",
-          "website": "06_sakura/previews/buty_sakury.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "animation": "06_sakura/animations/zbroja_sakury.json",
+          "preview": "06_sakura/previews/zbroja_sakury.png",
+          "website": "06_sakura/previews/zbroja_sakury.webp",
+          "source": "resourcepack/gear3d_sakura.py"
         },
         {
           "id": "rekawice.sakury",
@@ -565,26 +845,50 @@
           "category": "gloves",
           "price": 200,
           "models": [
-            "rekawice_sakury.json"
+            "rekawice_sakury.json",
+            "rekawice_sakury_ikona.json",
+            "rekawice_sakury_l.json",
+            "rekawice_sakury_l_own.json",
+            "rekawice_sakury_p.json",
+            "rekawice_sakury_p_own.json"
           ],
           "equipmentLayers": [
             "rekawice_sakury.json"
           ],
           "textures": [
-            "rekawice_sakury_dark.png",
-            "rekawice_sakury_gem.png",
-            "rekawice_sakury_glow.png",
-            "rekawice_sakury_main.png",
-            "rekawice_sakury_petal.png",
-            "rekawice_sakury_pollen.png",
-            "rekawice_sakury_shine.png",
-            "rekawice_sakury_trim.png",
+            "rekawice_sakury_3d.png",
+            "rekawice_sakury_ikona.png",
             "rekawice_sakury.png"
           ],
           "animation": "06_sakura/animations/rekawice_sakury.json",
           "preview": "06_sakura/previews/rekawice_sakury.png",
           "website": "06_sakura/previews/rekawice_sakury.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_sakura.py"
+        },
+        {
+          "id": "buty.sakury",
+          "pluginKey": "BUTY_SAKURY",
+          "name": "Buty Sakury",
+          "category": "boots",
+          "price": 150,
+          "models": [
+            "buty_sakury.json",
+            "buty_sakury_ikona.json",
+            "buty_sakury_l.json",
+            "buty_sakury_p.json"
+          ],
+          "equipmentLayers": [
+            "buty_sakury.json"
+          ],
+          "textures": [
+            "buty_sakury_3d.png",
+            "buty_sakury_ikona.png",
+            "buty_sakury.png"
+          ],
+          "animation": "06_sakura/animations/buty_sakury.json",
+          "preview": "06_sakura/previews/buty_sakury.png",
+          "website": "06_sakura/previews/buty_sakury.webp",
+          "source": "resourcepack/gear3d_sakura.py"
         },
         {
           "id": "peleryna.sakury",
@@ -593,16 +897,23 @@
           "category": "cape",
           "price": 300,
           "models": [
-            "peleryna_sakury.json"
+            "peleryna_sakury.json",
+            "peleryna_sakury_1.json",
+            "peleryna_sakury_2.json",
+            "peleryna_sakury_3.json",
+            "peleryna_sakury_ikona.json"
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_sakury.png"
+            "peleryna_sakury_3d.png",
+            "peleryna_sakury_3d_live.png",
+            "peleryna_sakury_3d_live.png.mcmeta",
+            "peleryna_sakury_ikona.png"
           ],
           "animation": "06_sakura/animations/peleryna_sakury.json",
           "preview": "06_sakura/previews/peleryna_sakury.png",
           "website": "06_sakura/previews/peleryna_sakury.webp",
-          "sources": "resourcepack/capes2.py"
+          "source": "resourcepack/gear3d_sakura.py"
         },
         {
           "id": "peleryna.skrzydla_motyla",
@@ -625,7 +936,7 @@
           "animation": "06_sakura/animations/skrzydla_motyla.json",
           "preview": "06_sakura/previews/skrzydla_motyla.png",
           "website": "06_sakura/previews/skrzydla_motyla.webp",
-          "sources": "resourcepack/wings3d.py"
+          "source": "resourcepack/wings3d.py"
         }
       ]
     },
@@ -633,36 +944,58 @@
       "id": "07_burza",
       "pluginKey": "BURZA",
       "name": "Kolekcja Burzy",
-      "price": 899,
+      "price": 1299,
       "currency": "mcoin",
+      "website": "07_burza/outfit.webp",
       "products": [
         {
-          "id": "buty.cyber",
-          "pluginKey": "BUTY_CYBER",
-          "name": "Buty Burzy",
-          "category": "boots",
-          "price": 150,
+          "id": "glowa.helm_burzy",
+          "pluginKey": "GLOWA_HELM_BURZY",
+          "name": "Hełm Burzy",
+          "category": "helmet",
+          "price": 250,
           "models": [
-            "buty_cyber.json"
+            "glowa_helm_burzy.json",
+            "glowa_helm_burzy_ikona.json"
+          ],
+          "equipmentLayers": [],
+          "textures": [
+            "glowa_helm_burzy_3d.png",
+            "glowa_helm_burzy_3d_live.png",
+            "glowa_helm_burzy_3d_live.png.mcmeta",
+            "glowa_helm_burzy_ikona.png"
+          ],
+          "animation": "07_burza/animations/glowa_helm_burzy.json",
+          "preview": "07_burza/previews/glowa_helm_burzy.png",
+          "website": "07_burza/previews/glowa_helm_burzy.webp",
+          "source": "resourcepack/gear3d_storm.py"
+        },
+        {
+          "id": "zbroja.burzy",
+          "pluginKey": "ZBROJA_BURZY",
+          "name": "Zbroja Burzy",
+          "category": "armour",
+          "price": 400,
+          "models": [
+            "zbroja_burzy.json",
+            "zbroja_burzy_ikona.json",
+            "zbroja_burzy_own.json",
+            "zbroja_burzy_own_low.json"
           ],
           "equipmentLayers": [
-            "buty_cyber.json"
+            "zbroja_burzy.json"
           ],
           "textures": [
-            "buty_cyber_bolt.png",
-            "buty_cyber_dark.png",
-            "buty_cyber_gem.png",
-            "buty_cyber_glow.png",
-            "buty_cyber_gold.png",
-            "buty_cyber_main.png",
-            "buty_cyber_shine.png",
-            "buty_cyber_trim.png",
-            "buty_cyber.png"
+            "zbroja_burzy_3d.png",
+            "zbroja_burzy_3d_live.png",
+            "zbroja_burzy_3d_live.png.mcmeta",
+            "zbroja_burzy_ikona.png",
+            "zbroja_burzy.png"
           ],
-          "animation": "07_burza/animations/buty_cyber.json",
-          "preview": "07_burza/previews/buty_cyber.png",
-          "website": "07_burza/previews/buty_cyber.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "animation": "07_burza/animations/zbroja_burzy.json",
+          "preview": "07_burza/previews/zbroja_burzy.png",
+          "website": "07_burza/previews/zbroja_burzy.webp",
+          "source": "resourcepack/gear3d_storm.py"
         },
         {
           "id": "rekawice.cyber",
@@ -671,26 +1004,54 @@
           "category": "gloves",
           "price": 200,
           "models": [
-            "rekawice_cyber.json"
+            "rekawice_cyber.json",
+            "rekawice_cyber_ikona.json",
+            "rekawice_cyber_l.json",
+            "rekawice_cyber_l_own.json",
+            "rekawice_cyber_p.json",
+            "rekawice_cyber_p_own.json"
           ],
           "equipmentLayers": [
             "rekawice_cyber.json"
           ],
           "textures": [
-            "rekawice_cyber_bolt.png",
-            "rekawice_cyber_dark.png",
-            "rekawice_cyber_gem.png",
-            "rekawice_cyber_glow.png",
-            "rekawice_cyber_gold.png",
-            "rekawice_cyber_main.png",
-            "rekawice_cyber_shine.png",
-            "rekawice_cyber_trim.png",
+            "rekawice_cyber_3d.png",
+            "rekawice_cyber_3d_live.png",
+            "rekawice_cyber_3d_live.png.mcmeta",
+            "rekawice_cyber_ikona.png",
             "rekawice_cyber.png"
           ],
           "animation": "07_burza/animations/rekawice_cyber.json",
           "preview": "07_burza/previews/rekawice_cyber.png",
           "website": "07_burza/previews/rekawice_cyber.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_storm.py"
+        },
+        {
+          "id": "buty.cyber",
+          "pluginKey": "BUTY_CYBER",
+          "name": "Buty Burzy",
+          "category": "boots",
+          "price": 150,
+          "models": [
+            "buty_cyber.json",
+            "buty_cyber_ikona.json",
+            "buty_cyber_l.json",
+            "buty_cyber_p.json"
+          ],
+          "equipmentLayers": [
+            "buty_cyber.json"
+          ],
+          "textures": [
+            "buty_cyber_3d.png",
+            "buty_cyber_3d_live.png",
+            "buty_cyber_3d_live.png.mcmeta",
+            "buty_cyber_ikona.png",
+            "buty_cyber.png"
+          ],
+          "animation": "07_burza/animations/buty_cyber.json",
+          "preview": "07_burza/previews/buty_cyber.png",
+          "website": "07_burza/previews/buty_cyber.webp",
+          "source": "resourcepack/gear3d_storm.py"
         },
         {
           "id": "peleryna.burzy",
@@ -699,17 +1060,23 @@
           "category": "cape",
           "price": 300,
           "models": [
-            "peleryna_burzy.json"
+            "peleryna_burzy.json",
+            "peleryna_burzy_1.json",
+            "peleryna_burzy_2.json",
+            "peleryna_burzy_3.json",
+            "peleryna_burzy_ikona.json"
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_burzy.png",
-            "peleryna_burzy.png.mcmeta"
+            "peleryna_burzy_3d.png",
+            "peleryna_burzy_3d_live.png",
+            "peleryna_burzy_3d_live.png.mcmeta",
+            "peleryna_burzy_ikona.png"
           ],
           "animation": "07_burza/animations/peleryna_burzy.json",
           "preview": "07_burza/previews/peleryna_burzy.png",
           "website": "07_burza/previews/peleryna_burzy.webp",
-          "sources": "resourcepack/capes2.py"
+          "source": "resourcepack/gear3d_storm.py"
         },
         {
           "id": "peleryna.skrzydla_cyber",
@@ -732,7 +1099,7 @@
           "animation": "07_burza/animations/skrzydla_cyber.json",
           "preview": "07_burza/previews/skrzydla_cyber.png",
           "website": "07_burza/previews/skrzydla_cyber.webp",
-          "sources": "resourcepack/wings3d.py"
+          "source": "resourcepack/wings3d.py"
         }
       ]
     },
@@ -740,36 +1107,58 @@
       "id": "08_galaktyka",
       "pluginKey": "GALAKTYKA",
       "name": "Kolekcja Galaktyki",
-      "price": 899,
+      "price": 1299,
       "currency": "mcoin",
+      "website": "08_galaktyka/outfit.webp",
       "products": [
         {
-          "id": "buty.galaktyki",
-          "pluginKey": "BUTY_GALAKTYKI",
-          "name": "Buty Galaktyki",
-          "category": "boots",
-          "price": 150,
+          "id": "glowa.helm_galaktyki",
+          "pluginKey": "GLOWA_HELM_GALAKTYKI",
+          "name": "Hełm Galaktyki",
+          "category": "helmet",
+          "price": 250,
           "models": [
-            "buty_galaktyki.json"
+            "glowa_helm_galaktyki.json",
+            "glowa_helm_galaktyki_ikona.json"
+          ],
+          "equipmentLayers": [],
+          "textures": [
+            "glowa_helm_galaktyki_3d.png",
+            "glowa_helm_galaktyki_3d_live.png",
+            "glowa_helm_galaktyki_3d_live.png.mcmeta",
+            "glowa_helm_galaktyki_ikona.png"
+          ],
+          "animation": "08_galaktyka/animations/glowa_helm_galaktyki.json",
+          "preview": "08_galaktyka/previews/glowa_helm_galaktyki.png",
+          "website": "08_galaktyka/previews/glowa_helm_galaktyki.webp",
+          "source": "resourcepack/gear3d_galaxy.py"
+        },
+        {
+          "id": "zbroja.galaktyki",
+          "pluginKey": "ZBROJA_GALAKTYKI",
+          "name": "Zbroja Galaktyki",
+          "category": "armour",
+          "price": 400,
+          "models": [
+            "zbroja_galaktyki.json",
+            "zbroja_galaktyki_ikona.json",
+            "zbroja_galaktyki_own.json",
+            "zbroja_galaktyki_own_low.json"
           ],
           "equipmentLayers": [
-            "buty_galaktyki.json"
+            "zbroja_galaktyki.json"
           ],
           "textures": [
-            "buty_galaktyki_dark.png",
-            "buty_galaktyki_gem.png",
-            "buty_galaktyki_glow.png",
-            "buty_galaktyki_gold.png",
-            "buty_galaktyki_main.png",
-            "buty_galaktyki_shine.png",
-            "buty_galaktyki_trim.png",
-            "buty_galaktyki_white.png",
-            "buty_galaktyki.png"
+            "zbroja_galaktyki_3d.png",
+            "zbroja_galaktyki_3d_live.png",
+            "zbroja_galaktyki_3d_live.png.mcmeta",
+            "zbroja_galaktyki_ikona.png",
+            "zbroja_galaktyki.png"
           ],
-          "animation": "08_galaktyka/animations/buty_galaktyki.json",
-          "preview": "08_galaktyka/previews/buty_galaktyki.png",
-          "website": "08_galaktyka/previews/buty_galaktyki.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "animation": "08_galaktyka/animations/zbroja_galaktyki.json",
+          "preview": "08_galaktyka/previews/zbroja_galaktyki.png",
+          "website": "08_galaktyka/previews/zbroja_galaktyki.webp",
+          "source": "resourcepack/gear3d_galaxy.py"
         },
         {
           "id": "rekawice.galaktyki",
@@ -778,26 +1167,54 @@
           "category": "gloves",
           "price": 200,
           "models": [
-            "rekawice_galaktyki.json"
+            "rekawice_galaktyki.json",
+            "rekawice_galaktyki_ikona.json",
+            "rekawice_galaktyki_l.json",
+            "rekawice_galaktyki_l_own.json",
+            "rekawice_galaktyki_p.json",
+            "rekawice_galaktyki_p_own.json"
           ],
           "equipmentLayers": [
             "rekawice_galaktyki.json"
           ],
           "textures": [
-            "rekawice_galaktyki_dark.png",
-            "rekawice_galaktyki_gem.png",
-            "rekawice_galaktyki_glow.png",
-            "rekawice_galaktyki_gold.png",
-            "rekawice_galaktyki_main.png",
-            "rekawice_galaktyki_shine.png",
-            "rekawice_galaktyki_trim.png",
-            "rekawice_galaktyki_white.png",
+            "rekawice_galaktyki_3d.png",
+            "rekawice_galaktyki_3d_live.png",
+            "rekawice_galaktyki_3d_live.png.mcmeta",
+            "rekawice_galaktyki_ikona.png",
             "rekawice_galaktyki.png"
           ],
           "animation": "08_galaktyka/animations/rekawice_galaktyki.json",
           "preview": "08_galaktyka/previews/rekawice_galaktyki.png",
           "website": "08_galaktyka/previews/rekawice_galaktyki.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_galaxy.py"
+        },
+        {
+          "id": "buty.galaktyki",
+          "pluginKey": "BUTY_GALAKTYKI",
+          "name": "Buty Galaktyki",
+          "category": "boots",
+          "price": 150,
+          "models": [
+            "buty_galaktyki.json",
+            "buty_galaktyki_ikona.json",
+            "buty_galaktyki_l.json",
+            "buty_galaktyki_p.json"
+          ],
+          "equipmentLayers": [
+            "buty_galaktyki.json"
+          ],
+          "textures": [
+            "buty_galaktyki_3d.png",
+            "buty_galaktyki_3d_live.png",
+            "buty_galaktyki_3d_live.png.mcmeta",
+            "buty_galaktyki_ikona.png",
+            "buty_galaktyki.png"
+          ],
+          "animation": "08_galaktyka/animations/buty_galaktyki.json",
+          "preview": "08_galaktyka/previews/buty_galaktyki.png",
+          "website": "08_galaktyka/previews/buty_galaktyki.webp",
+          "source": "resourcepack/gear3d_galaxy.py"
         },
         {
           "id": "peleryna.galaktyki",
@@ -806,16 +1223,23 @@
           "category": "cape",
           "price": 300,
           "models": [
-            "peleryna_galaktyki.json"
+            "peleryna_galaktyki.json",
+            "peleryna_galaktyki_1.json",
+            "peleryna_galaktyki_2.json",
+            "peleryna_galaktyki_3.json",
+            "peleryna_galaktyki_ikona.json"
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_galaktyki.png"
+            "peleryna_galaktyki_3d.png",
+            "peleryna_galaktyki_3d_live.png",
+            "peleryna_galaktyki_3d_live.png.mcmeta",
+            "peleryna_galaktyki_ikona.png"
           ],
           "animation": "08_galaktyka/animations/peleryna_galaktyki.json",
           "preview": "08_galaktyka/previews/peleryna_galaktyki.png",
           "website": "08_galaktyka/previews/peleryna_galaktyki.webp",
-          "sources": "resourcepack/capes2.py"
+          "source": "resourcepack/gear3d_galaxy.py"
         },
         {
           "id": "peleryna.skrzydla_galaktyki",
@@ -838,7 +1262,7 @@
           "animation": "08_galaktyka/animations/skrzydla_galaktyki.json",
           "preview": "08_galaktyka/previews/skrzydla_galaktyki.png",
           "website": "08_galaktyka/previews/skrzydla_galaktyki.webp",
-          "sources": "resourcepack/wings3d.py"
+          "source": "resourcepack/wings3d.py"
         }
       ]
     },
@@ -846,41 +1270,58 @@
       "id": "09_tecza",
       "pluginKey": "TECZA",
       "name": "Kolekcja Tęczy",
-      "price": 899,
+      "price": 1299,
       "currency": "mcoin",
+      "website": "09_tecza/outfit.webp",
       "products": [
         {
-          "id": "buty.teczowe",
-          "pluginKey": "BUTY_TECZOWE",
-          "name": "Tęczowe buty",
-          "category": "boots",
-          "price": 150,
+          "id": "glowa.helm_teczy",
+          "pluginKey": "GLOWA_HELM_TECZY",
+          "name": "Hełm Tęczy",
+          "category": "helmet",
+          "price": 250,
           "models": [
-            "buty_teczowe.json"
+            "glowa_helm_teczy.json",
+            "glowa_helm_teczy_ikona.json"
+          ],
+          "equipmentLayers": [],
+          "textures": [
+            "glowa_helm_teczy_3d.png",
+            "glowa_helm_teczy_3d_live.png",
+            "glowa_helm_teczy_3d_live.png.mcmeta",
+            "glowa_helm_teczy_ikona.png"
+          ],
+          "animation": "09_tecza/animations/glowa_helm_teczy.json",
+          "preview": "09_tecza/previews/glowa_helm_teczy.png",
+          "website": "09_tecza/previews/glowa_helm_teczy.webp",
+          "source": "resourcepack/gear3d_rainbow.py"
+        },
+        {
+          "id": "zbroja.teczy",
+          "pluginKey": "ZBROJA_TECZY",
+          "name": "Zbroja Tęczy",
+          "category": "armour",
+          "price": 400,
+          "models": [
+            "zbroja_teczy.json",
+            "zbroja_teczy_ikona.json",
+            "zbroja_teczy_own.json",
+            "zbroja_teczy_own_low.json"
           ],
           "equipmentLayers": [
-            "buty_teczowe.json"
+            "zbroja_teczy.json"
           ],
           "textures": [
-            "buty_teczowe_dark.png",
-            "buty_teczowe_gem.png",
-            "buty_teczowe_glow.png",
-            "buty_teczowe_main.png",
-            "buty_teczowe_r0.png",
-            "buty_teczowe_r1.png",
-            "buty_teczowe_r2.png",
-            "buty_teczowe_r3.png",
-            "buty_teczowe_r4.png",
-            "buty_teczowe_r5.png",
-            "buty_teczowe_shine.png",
-            "buty_teczowe_trim.png",
-            "buty_teczowe_white.png",
-            "buty_teczowe.png"
+            "zbroja_teczy_3d.png",
+            "zbroja_teczy_3d_live.png",
+            "zbroja_teczy_3d_live.png.mcmeta",
+            "zbroja_teczy_ikona.png",
+            "zbroja_teczy.png"
           ],
-          "animation": "09_tecza/animations/buty_teczowe.json",
-          "preview": "09_tecza/previews/buty_teczowe.png",
-          "website": "09_tecza/previews/buty_teczowe.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "animation": "09_tecza/animations/zbroja_teczy.json",
+          "preview": "09_tecza/previews/zbroja_teczy.png",
+          "website": "09_tecza/previews/zbroja_teczy.webp",
+          "source": "resourcepack/gear3d_rainbow.py"
         },
         {
           "id": "rekawice.teczowe",
@@ -889,30 +1330,54 @@
           "category": "gloves",
           "price": 200,
           "models": [
-            "rekawice_teczowe.json"
+            "rekawice_teczowe.json",
+            "rekawice_teczowe_ikona.json",
+            "rekawice_teczowe_l.json",
+            "rekawice_teczowe_l_own.json",
+            "rekawice_teczowe_p.json",
+            "rekawice_teczowe_p_own.json"
           ],
           "equipmentLayers": [
             "rekawice_teczowe.json"
           ],
           "textures": [
-            "rekawice_teczowe_dark.png",
-            "rekawice_teczowe_gem.png",
-            "rekawice_teczowe_glow.png",
-            "rekawice_teczowe_main.png",
-            "rekawice_teczowe_r0.png",
-            "rekawice_teczowe_r1.png",
-            "rekawice_teczowe_r2.png",
-            "rekawice_teczowe_r3.png",
-            "rekawice_teczowe_r4.png",
-            "rekawice_teczowe_r5.png",
-            "rekawice_teczowe_shine.png",
-            "rekawice_teczowe_trim.png",
+            "rekawice_teczowe_3d.png",
+            "rekawice_teczowe_3d_live.png",
+            "rekawice_teczowe_3d_live.png.mcmeta",
+            "rekawice_teczowe_ikona.png",
             "rekawice_teczowe.png"
           ],
           "animation": "09_tecza/animations/rekawice_teczowe.json",
           "preview": "09_tecza/previews/rekawice_teczowe.png",
           "website": "09_tecza/previews/rekawice_teczowe.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_rainbow.py"
+        },
+        {
+          "id": "buty.teczowe",
+          "pluginKey": "BUTY_TECZOWE",
+          "name": "Tęczowe buty",
+          "category": "boots",
+          "price": 150,
+          "models": [
+            "buty_teczowe.json",
+            "buty_teczowe_ikona.json",
+            "buty_teczowe_l.json",
+            "buty_teczowe_p.json"
+          ],
+          "equipmentLayers": [
+            "buty_teczowe.json"
+          ],
+          "textures": [
+            "buty_teczowe_3d.png",
+            "buty_teczowe_3d_live.png",
+            "buty_teczowe_3d_live.png.mcmeta",
+            "buty_teczowe_ikona.png",
+            "buty_teczowe.png"
+          ],
+          "animation": "09_tecza/animations/buty_teczowe.json",
+          "preview": "09_tecza/previews/buty_teczowe.png",
+          "website": "09_tecza/previews/buty_teczowe.webp",
+          "source": "resourcepack/gear3d_rainbow.py"
         },
         {
           "id": "peleryna.teczy",
@@ -921,16 +1386,23 @@
           "category": "cape",
           "price": 300,
           "models": [
-            "peleryna_teczy.json"
+            "peleryna_teczy.json",
+            "peleryna_teczy_1.json",
+            "peleryna_teczy_2.json",
+            "peleryna_teczy_3.json",
+            "peleryna_teczy_ikona.json"
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_teczy.png"
+            "peleryna_teczy_3d.png",
+            "peleryna_teczy_3d_live.png",
+            "peleryna_teczy_3d_live.png.mcmeta",
+            "peleryna_teczy_ikona.png"
           ],
           "animation": "09_tecza/animations/peleryna_teczy.json",
           "preview": "09_tecza/previews/peleryna_teczy.png",
           "website": "09_tecza/previews/peleryna_teczy.webp",
-          "sources": "resourcepack/capes2.py"
+          "source": "resourcepack/gear3d_rainbow.py"
         },
         {
           "id": "peleryna.skrzydla_teczy",
@@ -953,7 +1425,7 @@
           "animation": "09_tecza/animations/skrzydla_teczy.json",
           "preview": "09_tecza/previews/skrzydla_teczy.png",
           "website": "09_tecza/previews/skrzydla_teczy.webp",
-          "sources": "resourcepack/wings3d.py"
+          "source": "resourcepack/wings3d.py"
         }
       ]
     },
@@ -961,38 +1433,58 @@
       "id": "10_drzewo_zycia",
       "pluginKey": "DRZEWO_ZYCIA",
       "name": "Kolekcja Drzewa Życia",
-      "price": 899,
+      "price": 1299,
       "currency": "mcoin",
+      "website": "10_drzewo_zycia/outfit.webp",
       "products": [
         {
-          "id": "buty.natury",
-          "pluginKey": "BUTY_NATURY",
-          "name": "Buty Drzewa Życia",
-          "category": "boots",
-          "price": 150,
+          "id": "glowa.helm_drzewa_zycia",
+          "pluginKey": "GLOWA_HELM_DRZEWA_ZYCIA",
+          "name": "Hełm Drzewa Życia",
+          "category": "helmet",
+          "price": 250,
           "models": [
-            "buty_natury.json"
+            "glowa_helm_drzewa_zycia.json",
+            "glowa_helm_drzewa_zycia_ikona.json"
+          ],
+          "equipmentLayers": [],
+          "textures": [
+            "glowa_helm_drzewa_zycia_3d.png",
+            "glowa_helm_drzewa_zycia_3d_live.png",
+            "glowa_helm_drzewa_zycia_3d_live.png.mcmeta",
+            "glowa_helm_drzewa_zycia_ikona.png"
+          ],
+          "animation": "10_drzewo_zycia/animations/glowa_helm_drzewa_zycia.json",
+          "preview": "10_drzewo_zycia/previews/glowa_helm_drzewa_zycia.png",
+          "website": "10_drzewo_zycia/previews/glowa_helm_drzewa_zycia.webp",
+          "source": "resourcepack/gear3d_tree.py"
+        },
+        {
+          "id": "zbroja.drzewa_zycia",
+          "pluginKey": "ZBROJA_DRZEWA_ZYCIA",
+          "name": "Zbroja Drzewa Życia",
+          "category": "armour",
+          "price": 400,
+          "models": [
+            "zbroja_drzewa_zycia.json",
+            "zbroja_drzewa_zycia_ikona.json",
+            "zbroja_drzewa_zycia_own.json",
+            "zbroja_drzewa_zycia_own_low.json"
           ],
           "equipmentLayers": [
-            "buty_natury.json"
+            "zbroja_drzewa_zycia.json"
           ],
           "textures": [
-            "buty_natury_dark.png",
-            "buty_natury_gem.png",
-            "buty_natury_glow.png",
-            "buty_natury_gold.png",
-            "buty_natury_leaf.png",
-            "buty_natury_main.png",
-            "buty_natury_pollen.png",
-            "buty_natury_shine.png",
-            "buty_natury_trim.png",
-            "buty_natury_white.png",
-            "buty_natury.png"
+            "zbroja_drzewa_zycia_3d.png",
+            "zbroja_drzewa_zycia_3d_live.png",
+            "zbroja_drzewa_zycia_3d_live.png.mcmeta",
+            "zbroja_drzewa_zycia_ikona.png",
+            "zbroja_drzewa_zycia.png"
           ],
-          "animation": "10_drzewo_zycia/animations/buty_natury.json",
-          "preview": "10_drzewo_zycia/previews/buty_natury.png",
-          "website": "10_drzewo_zycia/previews/buty_natury.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "animation": "10_drzewo_zycia/animations/zbroja_drzewa_zycia.json",
+          "preview": "10_drzewo_zycia/previews/zbroja_drzewa_zycia.png",
+          "website": "10_drzewo_zycia/previews/zbroja_drzewa_zycia.webp",
+          "source": "resourcepack/gear3d_tree.py"
         },
         {
           "id": "rekawice.natury",
@@ -1001,25 +1493,54 @@
           "category": "gloves",
           "price": 200,
           "models": [
-            "rekawice_natury.json"
+            "rekawice_natury.json",
+            "rekawice_natury_ikona.json",
+            "rekawice_natury_l.json",
+            "rekawice_natury_l_own.json",
+            "rekawice_natury_p.json",
+            "rekawice_natury_p_own.json"
           ],
           "equipmentLayers": [
             "rekawice_natury.json"
           ],
           "textures": [
-            "rekawice_natury_dark.png",
-            "rekawice_natury_gem.png",
-            "rekawice_natury_glow.png",
-            "rekawice_natury_leaf.png",
-            "rekawice_natury_main.png",
-            "rekawice_natury_shine.png",
-            "rekawice_natury_trim.png",
+            "rekawice_natury_3d.png",
+            "rekawice_natury_3d_live.png",
+            "rekawice_natury_3d_live.png.mcmeta",
+            "rekawice_natury_ikona.png",
             "rekawice_natury.png"
           ],
           "animation": "10_drzewo_zycia/animations/rekawice_natury.json",
           "preview": "10_drzewo_zycia/previews/rekawice_natury.png",
           "website": "10_drzewo_zycia/previews/rekawice_natury.webp",
-          "sources": "resourcepack/wearables.py, toys.py"
+          "source": "resourcepack/gear3d_tree.py"
+        },
+        {
+          "id": "buty.natury",
+          "pluginKey": "BUTY_NATURY",
+          "name": "Buty Drzewa Życia",
+          "category": "boots",
+          "price": 150,
+          "models": [
+            "buty_natury.json",
+            "buty_natury_ikona.json",
+            "buty_natury_l.json",
+            "buty_natury_p.json"
+          ],
+          "equipmentLayers": [
+            "buty_natury.json"
+          ],
+          "textures": [
+            "buty_natury_3d.png",
+            "buty_natury_3d_live.png",
+            "buty_natury_3d_live.png.mcmeta",
+            "buty_natury_ikona.png",
+            "buty_natury.png"
+          ],
+          "animation": "10_drzewo_zycia/animations/buty_natury.json",
+          "preview": "10_drzewo_zycia/previews/buty_natury.png",
+          "website": "10_drzewo_zycia/previews/buty_natury.webp",
+          "source": "resourcepack/gear3d_tree.py"
         },
         {
           "id": "peleryna.drzewa_zycia",
@@ -1028,16 +1549,23 @@
           "category": "cape",
           "price": 300,
           "models": [
-            "peleryna_drzewa_zycia.json"
+            "peleryna_drzewa_zycia.json",
+            "peleryna_drzewa_zycia_1.json",
+            "peleryna_drzewa_zycia_2.json",
+            "peleryna_drzewa_zycia_3.json",
+            "peleryna_drzewa_zycia_ikona.json"
           ],
           "equipmentLayers": [],
           "textures": [
-            "peleryna_drzewa_zycia.png"
+            "peleryna_drzewa_zycia_3d.png",
+            "peleryna_drzewa_zycia_3d_live.png",
+            "peleryna_drzewa_zycia_3d_live.png.mcmeta",
+            "peleryna_drzewa_zycia_ikona.png"
           ],
           "animation": "10_drzewo_zycia/animations/peleryna_drzewa_zycia.json",
           "preview": "10_drzewo_zycia/previews/peleryna_drzewa_zycia.png",
           "website": "10_drzewo_zycia/previews/peleryna_drzewa_zycia.webp",
-          "sources": "resourcepack/capes2.py"
+          "source": "resourcepack/gear3d_tree.py"
         },
         {
           "id": "peleryna.skrzydla_drzewa_zycia",
@@ -1060,7 +1588,7 @@
           "animation": "10_drzewo_zycia/animations/skrzydla_drzewa_zycia.json",
           "preview": "10_drzewo_zycia/previews/skrzydla_drzewa_zycia.png",
           "website": "10_drzewo_zycia/previews/skrzydla_drzewa_zycia.webp",
-          "sources": "resourcepack/wings3d.py"
+          "source": "resourcepack/wings3d.py"
         }
       ]
     }

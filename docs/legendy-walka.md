@@ -43,7 +43,7 @@ Legendarna, Mityczna, Sekretna, Boska (zarezerwowana, na razie bez broni). Rzads
 (od ×1,00 do ×1,58).
 
 Skąd się biorą: każdy pokonany boss na końcu lochu losuje jedną broń (im dalszy loch, tym większa szansa na rzadką).
-Nowa broń trafia do Zbrojowni, duplikat zamienia się w 150 doświadczenia tej broni. Broń ma poziomy 1–20 (+4%
+Nowa broń trafia na listę „Twoje bronie”, duplikat zamienia się w 150 doświadczenia tej broni. Broń ma poziomy 1–20 (+4%
 obrażeń na poziom), doświadczenie rośnie też od trafień w lochach. Nagroda jest zapisywana przed animacją.
 Gracze, którzy mieli bronie ze starego arsenału, dostają ich odpowiedniki. Każdy zaczyna z Kazenem.
 

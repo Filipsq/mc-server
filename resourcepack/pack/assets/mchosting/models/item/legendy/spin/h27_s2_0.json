@@ -1,0 +1,22 @@
+{
+  "parent": "mchosting:item/legendy/h27_s2",
+  "display": {
+    "gui": {
+      "rotation": [
+        15,
+        -25,
+        0
+      ],
+      "translation": [
+        -0.0,
+        0.138,
+        0
+      ],
+      "scale": [
+        2.6722,
+        2.6722,
+        2.6722
+      ]
+    }
+  }
+}

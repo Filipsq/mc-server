@@ -133,14 +133,25 @@ final class CompanionTeamTest {
         r.team.addAll(team);
         assertTrue(Affinity.ICE.trio(r));
         assertFalse(Affinity.SHADOW.trio(r));
-        var chips = SynergyView.chips(team, 3);
-        assertEquals(Affinity.ICE, chips.get(0).element());
-        assertTrue(chips.get(0).active());
-        assertEquals(Affinity.Pair.ECLIPSE, chips.get(1).pair());
-        assertEquals(Affinity.SHADOW, chips.get(2).element());
-        assertEquals(1, chips.get(2).count());
-        assertFalse(chips.get(2).active());
-        assertTrue(SynergyView.chips(List.of(0), 0).isEmpty());
+        assertEquals(Set.of(), SynergyView.active(List.of(0)));
+    }
+
+    @Test
+    void theStrengthOfATeamCountsExactlyItsBonuses() {
+        assertEquals(9, Bond.ALL.size());
+        for (Bond bond : Bond.ALL) assertEquals(bond, Bond.ALL.get(bond.number()));
+        Roster r = new Roster();
+        for (int id = 0; id < Roster.NAMES.length; id++) r.xp[id] = 1 + id % 9 * 40;
+        // Every team of neighbours, the ultimate ones with two and three elements among them.
+        for (int first = 0; first < Roster.NAMES.length - 2; first++) {
+            List<Integer> team = List.of(first, first + 1, first + 2);
+            Set<Bond> active = SynergyView.active(team);
+            for (Bond bond : Bond.ALL)
+                assertEquals(active.contains(bond), r.worth(team, bond) > 0, () -> team + " " + bond.name());
+            int power = team.stream().mapToInt(r::power).sum();
+            int worth = Bond.ALL.stream().mapToInt(b -> r.worth(team, b)).sum();
+            assertEquals(power + worth, r.strength(team));
+        }
     }
 
     @Test
@@ -199,32 +210,57 @@ final class CompanionTeamTest {
     }
 
     @Test
-    void collectionFiltersSortsAndPages() {
-        Roster r = owning(20, 100, 3);
+    void theCollectionStartsWithTheTeamAndThenTheStrongest() {
+        Roster r = owning(20, 100, 3, 10);
         r.stars[100] = 5;
-        var all = CompanionBook.list(r, CompanionBook.Filter.ALL, CompanionBook.Sort.OWNED);
-        assertEquals(Roster.NAMES.length, all.size());
-        assertEquals(List.of(0, 3, 20, 100), all.subList(0, 4));
-        assertEquals(7, CompanionBook.pages(all.size()));
-        assertEquals(Roster.NAMES.length - 6 * 27, CompanionBook.page(all, 99).size());
-        assertEquals(27, CompanionBook.page(all, -3).size());
-        var power = CompanionBook.list(r, CompanionBook.Filter.MINE, CompanionBook.Sort.POWER);
-        assertEquals(100, power.getFirst());
-        assertEquals(4, power.size());
-        var number = CompanionBook.list(r, CompanionBook.Filter.ALL, CompanionBook.Sort.NUMBER);
-        assertEquals(0, number.get(0));
-        assertEquals(1, number.get(1));
+        r.stars[20] = 3;
+        r.team.clear();
+        r.team.addAll(List.of(3, 0));
+        assertEquals(List.of(3, 0, 100, 20, 10), CompanionBook.mine(r, null));
         assertEquals(
-                Roster.NAMES.length - 4,
-                CompanionBook.list(r, CompanionBook.Filter.MISSING, CompanionBook.Sort.OWNED)
-                        .size());
-        for (var f : CompanionBook.Filter.values()) {
-            if (f.element != null)
-                for (int id : CompanionBook.list(r, f, CompanionBook.Sort.RARITY)) assertTrue(f.element.in(id));
-            assertEquals(f, f.step(1).step(-1));
-        }
-        assertEquals(3, CompanionBook.pageOf(all, all.get(3 * 27 + 5)));
-        assertEquals(1, CompanionBook.pages(0));
+                CompanionBook.owned(r, null).size(), CompanionBook.mine(r, null).size());
+        assertEquals(100, CompanionBook.owned(r, null).getFirst());
+        assertEquals(List.of(3, 100, 10), CompanionBook.mine(r, Affinity.FIRE));
+        assertEquals(List.of(), CompanionBook.spare(r, null));
+        r.copies[10] = 2;
+        assertEquals(List.of(10), CompanionBook.spare(r, null));
+        assertEquals(List.of(), CompanionBook.spare(r, Affinity.ICE));
+    }
+
+    @Test
+    void theChoiceStartsWithWhoHelpsTheTeamMost() {
+        // Two of ice and one of fire: the third of ice helps more than a stronger one of water.
+        Roster r = owning(2, 3, 14, 6);
+        while (r.power(6) <= r.power(14)) r.xp[6] += 10;
+        r.team.clear();
+        r.team.addAll(List.of(0, 2, 3));
+        var choices = CompanionBook.choices(r, 3, null);
+        assertEquals(
+                List.of(14, 6), choices.stream().map(CompanionBook.Choice::hero).toList());
+        for (var choice : choices)
+            assertEquals(r.strength(SynergyView.after(r.team, choice.hero(), 3)) - r.strength(r.team), choice.gain());
+        assertEquals(1, CompanionBook.choices(r, 3, Affinity.WATER).size());
+        // Onto a free place anybody is a gain.
+        r.team.remove(Integer.valueOf(3));
+        for (var choice : CompanionBook.choices(r, -1, null)) assertTrue(choice.gain() >= r.power(choice.hero()));
+    }
+
+    @Test
+    void pagesHoldEverythingOnce() {
+        List<Integer> ids = java.util.stream.IntStream.range(0, 31).boxed().toList();
+        assertEquals(3, CompanionBook.pages(ids.size(), CompanionBook.PAGE));
+        assertEquals(1, CompanionBook.pages(0, CompanionBook.PAGE));
+        assertEquals(1, CompanionBook.pages(12, CompanionBook.PAGE));
+        assertEquals(7, CompanionBook.page(ids, 2, CompanionBook.PAGE).size());
+        assertEquals(List.of(), CompanionBook.page(ids, 5, CompanionBook.PAGE));
+        // The album: the fifteen of the beginning, ten regions, the ultimate ones.
+        assertEquals(12, CompanionBook.ALBUM_PAGES);
+        Set<Integer> seen = new HashSet<>();
+        for (int page = 0; page < CompanionBook.ALBUM_PAGES; page++)
+            for (int id : CompanionBook.album(page)) assertTrue(seen.add(id));
+        assertEquals(Roster.NAMES.length, seen.size());
+        assertEquals(Roster.ULTIMATE, CompanionBook.album(11).getFirst());
+        assertEquals(2, CompanionBook.found(owning(7), List.of(0, 7, 9)));
     }
 
     @Test
@@ -242,17 +278,5 @@ final class CompanionTeamTest {
         assertEquals("0,9%", CompanionBook.percent(900));
         assertEquals("0,001%", CompanionBook.percent(1));
         assertEquals("13,4%", CompanionBook.percent(13400));
-    }
-
-    @Test
-    void collectionPagesShowEveryCompanionOnce() {
-        Roster r = owning(7, 44, 164);
-        for (var sort : CompanionBook.Sort.values()) {
-            var ids = CompanionBook.list(r, CompanionBook.Filter.ALL, sort);
-            Set<Integer> seen = new HashSet<>();
-            for (int page = 0; page < CompanionBook.pages(ids.size()); page++)
-                for (int id : CompanionBook.page(ids, page)) assertTrue(seen.add(id));
-            assertEquals(Roster.NAMES.length, seen.size());
-        }
     }
 }

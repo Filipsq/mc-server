@@ -123,11 +123,12 @@ final class CosmeticLook {
         };
     }
 
-    /** Flying pets of three models: a body and two wings that the plugin flaps. */
-    static boolean winged(Cosmetic flyer) {
-        return flyer == Cosmetic.LATAJACY_SMOK
-                || flyer == Cosmetic.LATAJACY_LODOWY_SMOK
-                || flyer == Cosmetic.LATAJACY_FENIKS;
+    /** Whether a flying pet has such a span that it keeps further away from its player. */
+    static boolean bigPet(Cosmetic flyer) {
+        return switch (flyer) {
+            case LATAJACY_SMOK, LATAJACY_LODOWY_SMOK, LATAJACY_FENIKS, LATAJACY_WIELORYB -> true;
+            default -> false;
+        };
     }
 
     /** What falls off a flying pet of ours now and then; null for none. */
@@ -419,18 +420,20 @@ final class CosmeticLook {
                     BUTY_NATURY,
                     BUTY_NIEBIOS,
                     BUTY_TECZOWE -> Material.LEATHER_BOOTS;
+            case GLOWA_HELM_FENIKSA, GLOWA_HELM_BURZY -> Material.GOLDEN_HELMET;
+            case ZBROJA_FENIKSA, ZBROJA_BURZY -> Material.GOLDEN_CHESTPLATE;
+            case GLOWA_HELM_LODOWCA, GLOWA_HELM_ZORZY, GLOWA_HELM_TECZY -> Material.DIAMOND_HELMET;
+            case ZBROJA_LODOWCA, ZBROJA_ZORZY, ZBROJA_TECZY -> Material.DIAMOND_CHESTPLATE;
+            case GLOWA_HELM_NIETOPERZA, GLOWA_HELM_GALAKTYKI -> Material.NETHERITE_HELMET;
+            case ZBROJA_NIETOPERZA, ZBROJA_GALAKTYKI -> Material.NETHERITE_CHESTPLATE;
+            case GLOWA_HELM_NIEBIOS, GLOWA_HELM_SAKURY -> Material.IRON_HELMET;
+            case ZBROJA_NIEBIOS, ZBROJA_SAKURY -> Material.IRON_CHESTPLATE;
+            case GLOWA_HELM_DRZEWA_ZYCIA -> Material.CHAINMAIL_HELMET;
+            case ZBROJA_DRZEWA_ZYCIA -> Material.CHAINMAIL_CHESTPLATE;
+            case GLOWA_KORONA_WLASCICIELA -> Material.GOLDEN_HELMET;
+            case ZBROJA_WLASCICIELA, REKAWICE_WLASCICIELA -> Material.NETHERITE_CHESTPLATE;
+            case BUTY_WLASCICIELA -> Material.NETHERITE_BOOTS;
         };
-    }
-
-    /** Whether the resource pack has a model for this cosmetic (capes, floating ornaments, headwear). */
-    static boolean hasModel(Cosmetic cosmetic) {
-        return cosmetic.slot() == Slot.PELERYNA
-                || cosmetic.slot() == Slot.NAKRYCIE
-                || cosmetic.slot() == Slot.GLOWA
-                || cosmetic.slot() == Slot.REKAWICE
-                || cosmetic.slot() == Slot.BUTY
-                || cosmetic == Cosmetic.PET_DINOZAUR
-                || (cosmetic.slot() == Slot.LATAJACY && pet(cosmetic).isEmpty());
     }
 
     /** What flies off gloves at a hit and off boots at a step; null for other cosmetics. */
@@ -438,7 +441,7 @@ final class CosmeticLook {
         return switch (worn) {
             case REKAWICE_OGNISTE, BUTY_OGNISTE -> Particle.FLAME;
             case REKAWICE_LODOWE, BUTY_LODOWE -> Particle.SNOWFLAKE;
-            case REKAWICE_ZLOTE, BUTY_ZLOTE -> Particle.WAX_ON;
+            case REKAWICE_ZLOTE, BUTY_ZLOTE, REKAWICE_WLASCICIELA, BUTY_WLASCICIELA -> Particle.WAX_ON;
             case REKAWICE_OTCHLANI, BUTY_OTCHLANI -> Particle.WITCH;
             case REKAWICE_ZORZY, BUTY_ZORZY -> Particle.GLOW;
             case REKAWICE_SAKURY, BUTY_SAKURY -> Particle.CHERRY_LEAVES;
@@ -623,17 +626,28 @@ final class CosmeticLook {
                             false);
                 }
             }
+            case REKAWICE_WLASCICIELA, BUTY_WLASCICIELA -> {
+                if (time % 3 == 0) { // bits of data climb around: gold ones and blue ones
+                    int bit = time % 2 == 0 ? 0xffc83c : 0x46e0ff;
+                    world.spawnParticle(
+                            Particle.DUST,
+                            ax,
+                            y - 0.05 + (time % 18) * 0.015,
+                            az,
+                            1,
+                            0,
+                            0,
+                            0,
+                            0,
+                            dust(bit, 0.55f),
+                            false);
+                }
+                if (time % 21 == 0) {
+                    world.spawnParticle(Particle.WAX_ON, x, y, z, 1, 0.1, 0.08, 0.1, 0, null, false);
+                }
+            }
             default -> {}
         }
-    }
-
-    /**
-     * The 3D ornament that a pair of boots carries at each ankle (a model of the pack), or null.
-     * A trial with one pair: the game draws boots as a flat armour layer, so what stands out of the
-     * leg has to be a display of its own (see Wearers.updateAnkles).
-     */
-    static String ankleModel(Cosmetic boots) {
-        return boots == Cosmetic.BUTY_NIEBIOS ? "kosmetyki/buty_niebios_skrzydelko" : null;
     }
 
     /** Floating ornaments that hover over the head; the others circle around it. */
@@ -641,7 +655,7 @@ final class CosmeticLook {
         return cosmetic == Cosmetic.AUREOLA || cosmetic == Cosmetic.KORONA;
     }
 
-    /** The Minecraft animal of a pet; empty for the ones drawn in our pack (dragon, fish bowl). */
+    /** The Minecraft animal that stands for a pet where the resource pack is off; empty for one without any. */
     static Optional<EntityType> pet(Cosmetic pet) {
         return Optional.ofNullable(
                 switch (pet) {

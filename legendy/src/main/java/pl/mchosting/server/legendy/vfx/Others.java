@@ -5,9 +5,9 @@ package pl.mchosting.server.legendy.vfx;
  * always shown; damage numbers and enemy telegraphs are not effects and never depend on this.
  */
 public enum Others {
-    NORMAL("Pełne"),
-    SIMPLE("Uproszczone"),
-    HIDDEN("Ukryte");
+    NORMAL("pełne"),
+    SIMPLE("proste"),
+    HIDDEN("ukryte");
 
     public final String label;
 
@@ -18,10 +18,6 @@ public enum Others {
     /** Reads a stored value; anything unknown is the default. */
     public static Others stored(int value) {
         return value >= 0 && value < values().length ? values()[value] : NORMAL;
-    }
-
-    public Others next() {
-        return values()[(ordinal() + 1) % values().length];
     }
 
     /** Whether a viewer with these settings gets a layer. {@code mine} is true for the viewer's own effect. */

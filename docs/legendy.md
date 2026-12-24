@@ -5,7 +5,7 @@ Wybierz fioletowy portal w hubie, kafelek Legend w kompasie albo wpisz `/legendy
 ## Pierwsza wyprawa
 
 - Zaczynasz z Kamiennym Strażnikiem i 150 kryształami. Pierwsze jajko kosztuje 50 kryształów. Kolejne kosztują o 3 więcej. Nowy bohater trafia do drużyny, jeśli jest w niej miejsce. Duplikaty zbierasz do wymiany lub łączenia.
-- W Koloseum PPM na slocie 7 otwiera menu Legend, a na slocie 9 kompas. W menu Pomocników lewy przycisk na własnym pomocniku zawsze otwiera jego kartę (synergie, ulepszenie), a prawy zdejmuje go z drużyny albo do niej dodaje. W drużynie musi być od 1 do 3 postaci.
+- W Koloseum PPM na slocie 7 otwiera menu Legend, a na slocie 9 kompas. W menu Pomocników lewy przycisk na własnym pomocniku zawsze otwiera jego kartę (ulepszenie, siła, żywioł), a prawy zdejmuje go z drużyny albo do niej dodaje. W drużynie musi być od 1 do 3 postaci.
 - Aby zagrać w duecie, otwórz w Koloseum okno Duet (menu Legend → Duet albo `/legendy duet`, zobacz [Duety](#duety)) i kliknij „Zaproś” przy znajomym lub graczu z serwera. Oboje musicie mieć odblokowaną wybraną krainę. Wyjście jednego gracza kończy wspólną wyprawę. Nagrody za ukończone fale zostają.
 - Otwórz Mapę lochów (menu Legend, slot 7), wybierz loch i kliknij „Wejdź”. W walce trzymaj broń w pierwszym slocie, a zmieniasz ją na placu w oknie Broń. LPM wykonuje atak (Shift + LPM: ciężki cios), PPM aktywuje moc broni, a Shift + PPM drugą moc. Q albo dwa szybkie wciśnięcia A, S lub D to unik, F aktywuje ultimate przy 100% energii. Rangi broni zdobywasz po 12, 24 i 36 trafieniach.
 - Wybierz pomocnika na slocie 2–4 i użyj PPM, aby aktywować jego zdolność. Każdy pomocnik ma osobny czas odnowienia. Po aktywacji gra przywraca broń do ręki. Zdolności lecą po kolei: wywołana w trakcie innej czeka na swoją kolej (cień i liczba na slocie pokazują ile), a jej efekt przychodzi razem z atakiem. Czas czekania wlicza się do odnowienia. Przerwanie ataku bossa (Władca Gromu i Golemy krain) działa od razu, poza kolejką.
@@ -95,7 +95,7 @@ Sześć zestawów po cztery części: głowa, tors z rękawicami, nogi i buty. K
 | Całun Noxa | Astralne Ruiny, lochy 46–50 | +4% szansy na krytyk | krytyk bije ×2 zamiast ×1,6 |
 
 - Za każdy wygrany loch krainy dostajesz fragment jej zbroi, a za ostatni w krainie dwa. Cztery fragmenty i kryształy zamieniasz w jedną część.
-- Zbroją zajmuje się Zbrojmistrz: stoi po prawej stronie drogi od wejścia na plac, kuje napierśnik, a manekin obok niego pokazuje po kolei wszystkie zestawy. PPM na nim, na pniu albo na manekinie otwiera okno zbroi. To samo okno otwiera „Zbroja” w kompasie, przycisk „Zbroja” w oknie Broń i przy Kowadle oraz klik w napierśnik w ekwipunku (E).
+- Zbroją zajmuje się Zbrojmistrz: stoi po prawej stronie drogi od wejścia na plac, kuje napierśnik, a manekin obok niego pokazuje po kolei wszystkie zestawy. PPM na nim, na pniu albo na manekinie otwiera okno zbroi. To samo okno otwiera „Zbroja” w menu Legend i w kompasie oraz klik w napierśnik w ekwipunku (E).
 - Klik w część zakłada ją, zdejmuje albo wykuwa. Po prawej stronie okna manekin pokazuje to, co masz na sobie.
 - Zbroję zmieniasz tylko w Koloseum, nie w trakcie wyprawy. W duecie życie obu graczy to jedna pula, więc bonusy do HP się sumują.
 - Kupione kosmetyki są ważniejsze od wyglądu zbroi: czapka, rękawice, buty, peleryna i plecak zostają na wierzchu, a bonusy zbroi działają dalej.
@@ -166,10 +166,10 @@ Po walce przejdź przez świetlistą bramę. Po ośmiu sekundach cała drużyna 
 
 ## Koloseum
 
-Wybierz slot 9 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Kliknij stanowisko: Wylęgarnię, Broń, Zbroję, Alchemika, Pomocników, Gildię, Próby Mistrzów, Ranking, plac albo wejście. LPM otwiera okno od razu, PPM przenosi na miejsce. Po przeniesieniu patrzysz na stanowisko, a przy Pomocnikach od razu otwiera się kolekcja. Kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 7 otwiera menu Legend, a slot 8 (szmaragd) sklep mcoin. Kompas przenosi tylko osobę, która go używa, działa poza walką i nie częściej niż co 2 sekundy.
+Wybierz slot 9 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Kliknij stanowisko: Wylęgarnię, Broń, Zbroję, Alchemika, Pomocników, Gildię, Próby Mistrzów, Ranking, plac albo wejście. LPM otwiera okno od razu, PPM przenosi na miejsce. Po przeniesieniu patrzysz na stanowisko, a przy Pomocnikach od razu otwiera się Twoja drużyna. Kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 7 otwiera menu Legend, a slot 8 (szmaragd) sklep mcoin. Kompas przenosi tylko osobę, która go używa, działa poza walką i nie częściej niż co 2 sekundy.
 
 - Kuźnia pozwala wybrać jedną z ośmiu broni przed wyprawą.
-- Ewolucje i Targ duetu korzystają ze wspólnego menu kolekcji. Wymiana wymaga partnera.
+- Ewolucje otwierają okno Twoja drużyna. Targ duetu i okno Duet otwierają wymianę: każdy daje jedną zapasową kopię, a zamiana rusza, gdy zgodzą się oboje. Wymiana wymaga partnera.
 - Bestiariusz pokazuje role przeciwników i podpowiedzi do ataków drugiej fazy.
 - Plac treningowy mierzy obrażenia podstawowych ataków bronią przez 10 sekund. Celuj w manekina i klikaj LPM na slocie 1. Trening nie daje nagród ani rang.
 - Zlecenie dnia daje 150 kryształów i jedną miksturę Alchemika za pokonanie dowolnego głównego bossa. Wróć do pawilonu i kliknij skrzynię przed północą czasu polskiego. Każdy gracz odbiera własną nagrodę.
@@ -217,15 +217,17 @@ Plugin tworzy nowy świat `legendy_koloseum_v8` dla przebudowanego Koloseum. Sta
 
 ## Kolekcja
 
-Menu Pomocników ma trzy części. Na górze **Twoja drużyna** (do 3 miejsc z numerem i ✓; numer + 1 to klawisz na pasku), pod nią **Synergie** drużyny (np. „Ogień 2/3” albo aktywna para), niżej **kolekcja** po 27 postaci na stronę.
+Pomocnicy w menu Legend otwierają okno **Twoja drużyna**: trzy karty (żywioł w lewym rogu, ulepszenie ▲ w prawym, siła pod imieniem), pod nimi bonus drużyny, a w prawym górnym rogu siła całej drużyny razem z bonusami.
 
-- LPM na pomocniku z kolekcji dodaje go do drużyny. Gdy drużyna jest pełna, wybierz w górnym rzędzie, kogo zastąpić (opis pokazuje, co zyskasz ✓ i co stracisz ✗). Kliknięcie gdzie indziej anuluje zamianę.
-- Gdy to menu jest otwarte, kliknięcie pomocnika na własnym pasku (sloty 2–4) albo w górnym rzędzie zdejmuje go z drużyny. Ostatni pomocnik zostaje.
-- LPM otwiera kartę pomocnika: ulepszenie (po lewej), siła (w środku), żywioł (po prawej), trio, para, pasujący pomocnicy z kolekcji, łączenie kopii, oferta w duecie i jajko, z którego go wyklujesz.
-- Zębatka po prawej stronie paska synergii otwiera Ustawienia kompanów.
-- Lejek filtruje kolekcję (Wszyscy, Moje, żywioły, Nieodkryci), komparator zmienia kolejność (posiadani najpierw, moc, rzadkość, numer). Nieodkryci mają sylwetkę i opis, z którego jajka pochodzą.
+- **Zmień** pod kartą pokazuje, kogo możesz wziąć za tę postać i o ile drużyna będzie wtedy silniejsza albo słabsza. Potem widzisz porównanie i dopiero **Zamień** coś zmienia. **Dodaj** wstawia postać na wolne miejsce od razu.
+- LPM na swoim pomocniku otwiera jego kartę, PPM zdejmuje go z drużyny albo do niej wkłada. Tak samo działa klik na własnym pasku (sloty 2–4), gdy okno jest otwarte. Ostatni pomocnik zostaje. Gdy drużyna jest pełna, okno **Za kogo?** pyta, kogo zastąpić.
+- **Karta**: po lewej ulepszenie i jego cena (kryształy albo 2 kopie), w środku obracająca się postać i siła, po prawej żywioł i bonus, który do niego należy. Klik w postać zatrzymuje obracanie.
+- **Najlepsi** układa najsilniejszą drużynę z tych, których masz, i pokazuje zmianę siły. Nic się nie zmienia, dopóki nie klikniesz **Ustaw ten skład**. Szara korona znaczy, że masz już najlepszą.
+- **Kolekcja** pokazuje tylko tych, których masz, po 12 na stronie: najpierw drużyna, potem od najsilniejszych. U góry wybierasz żywioł. **Album** to wszyscy pomocnicy gry, strona na dzielnicę; przy nieodkrytych stoi numer jajka, a klik je otwiera.
+- Klik w pasek bonusu pokazuje wszystkie dziewięć bonusów. Klik w bonus układa najsilniejszy skład, który go ma.
+- Zębatka otwiera Ustawienia kompanów.
 
-Każdy nowy pomocnik ma zdolność swojej klasy i premię z biomu. Po wykluciu menu przechodzi na stronę znalezionej postaci.
+Każdy nowy pomocnik ma zdolność swojej klasy i premię z biomu. Przycisk Pomocnicy w oknie wyklucia otwiera kartę nowej postaci.
 
 | Dzielnica | Boss | Atak |
 |---|---|---|
@@ -246,7 +248,7 @@ Strażnik Bramy zaznacza koło wokół gracza, Egzekutor uderza po przekątnej, 
 
 ## Ulepszenia pomocników (dawniej ewolucje)
 
-Każdy z 165 pomocników zaczyna w formie Normal. W grze formy nazywają się teraz poziomami ulepszenia 1–6 ze strzałką ▲. Kolejny poziom kupisz na karcie pomocnika (LPM w kolekcji), a Shift + LPM w kolekcji zużywa dwie zapasowe kopie zamiast kryształów. Dotychczasowy Diament staje się Rainbow, a Pryzmat staje się Awakened. Liczba gwiazdek zostaje bez zmian. Każda gwiazdka zwiększa moc o połowę wartości bazowej. Premie aktywowane przy użyciu umiejętności pomocnika sumują się.
+Każdy z 165 pomocników zaczyna w formie Normal. W grze formy nazywają się teraz poziomami ulepszenia 1–6 ze strzałką ▲. Kolejny poziom kupisz na karcie pomocnika (LPM na nim) za kryształy albo za dwie zapasowe kopie, przyciskiem pod ceną. Dotychczasowy Diament staje się Rainbow, a Pryzmat staje się Awakened. Liczba gwiazdek zostaje bez zmian. Każda gwiazdka zwiększa moc o połowę wartości bazowej. Premie aktywowane przy użyciu umiejętności pomocnika sumują się.
 
 | Forma | Cena w kryształach | Dodatkowa premia |
 |---|---:|---|
@@ -262,9 +264,9 @@ Od 23.12.2026 w walce jest najwyżej 3 pomocników (wcześniej 4), żeby przy ic
 
 O kolejności dużych ataków decyduje `CastQueue`. Następny rusza po końcu poprzedniego. Długie ataki (od ▲3, a najbardziej ▲5 i ▲6) wpuszczają następny trochę wcześniej, gdy ktoś czeka, żeby drużyna nie traciła przez czekanie siły. Zwykle widać wtedy najwyżej dwa ataki naraz.
 
-## Synergie
+## Bonusy drużyny (synergie)
 
-Żywioł znajdziesz na karcie pomocnika. Pasek Synergie w menu Pomocników pokazuje aktywne trio i pary, a karta pomocnika (PPM) liczy ich prawdziwe efekty z jego mocy. W jednej sali aktywuj kolejno dwie pasujące zdolności w odstępie do 4 sekund. Kolejność jest dowolna. Po udanej kombinacji zacznij nową parę. Każdy gracz ma własne kombinacje.
+Żywioł znajdziesz na karcie pomocnika. Pasek pod kartami w oknie Twoja drużyna mówi, jaki bonus działa i ile siły jest wart, a po najechaniu widać jego prawdziwy efekt. W jednej sali aktywuj kolejno dwie pasujące zdolności w odstępie do 4 sekund. Kolejność jest dowolna. Po udanej kombinacji zacznij nową parę. Każdy gracz ma własne kombinacje.
 
 - Ogień + Wiatr wywołują Ogniste tornado. Zadaje dodatkowo trzykrotność mocy drugiego pomocnika.
 - Woda + Piorun tworzą Łańcuch burzy. Zadaje dodatkowo dwukrotność mocy i nakłada trzy znaki. Oba ataki obszarowe rażą także pobliskich wrogów w promieniu 6 bloków.
@@ -330,6 +332,6 @@ Każdy uczestnik potrzebuje wyniku 50. lochu w Sali rekordów. Otwórz kafelek P
 
 ## Sterowanie i wylęgarnia
 
-W Koloseum slot 9 otwiera kompas Koloseum, a slot 7 menu Legend z Mapą lochów, Pomocnikami, Wylęgarnią, Zbrojownią, Gildią, Próbami Mistrzów, Statystykami i powrotem do lobby. Otwórz Wylęgarnię w menu albo podejdź do jajka i kliknij PPM z bronią. Po wybraniu jajka zobaczysz pięć możliwych wyników, ich szanse i oznaczenia odkrytych pomocników. Przyciski ×1, ×4 i ×10 wykluwają za kryształy.
+W Koloseum slot 9 otwiera kompas Koloseum, a slot 7 menu Legend z Mapą lochów, Pomocnikami, Wylęgarnią, Bronią, Zbroją, Gildią, Próbami Mistrzów, Statystykami i powrotem do lobby. Otwórz Wylęgarnię w menu albo podejdź do jajka i kliknij PPM z bronią. Po wybraniu jajka zobaczysz pięć możliwych wyników, ich szanse i oznaczenia odkrytych pomocników. Przyciski ×1, ×4 i ×10 wykluwają za kryształy.
 
 LPM z bronią dystansową pokazuje strzał także poza placem treningowym. PPM na broni lub pomocniku pozwala obejrzeć efekt umiejętności w lobby. Próby nie dają kryształów ani doświadczenia.

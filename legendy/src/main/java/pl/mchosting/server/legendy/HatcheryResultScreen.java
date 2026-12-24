@@ -133,14 +133,14 @@ final class HatcheryResultScreen extends MenuScreen {
         var card = item(Material.AMETHYST_SHARD)
                 .name("<" + Roster.COLORS[rank] + ">" + Roster.NAMES[hero] + GOLD + " " + Roster.upgrade(r.stars[hero]))
                 .line("<" + Roster.COLORS[rank] + ">" + Roster.RANKS[rank] + MUTED + " • "
-                        + CompanionScreen.element(hero))
+                        + CompanionItems.element(hero))
                 .line(TEXT + "Siła: " + GOLD + r.power(hero) + MUTED + " • poziom " + r.level(hero))
                 .skills(hero)
                 .line(
                         drop.fresh()
                                 ? SUCCESS + "✦ Nowy pomocnik w kolekcji"
                                 : MUTED + "○ Kopia • masz ich " + TEXT + r.copies[hero] + MUTED
-                                        + " (łączysz je w kolekcji)")
+                                        + " (łączysz je na karcie)")
                 .model(portrait(hero));
         large(rect(9, 29), HERO, card, null);
         for (int i = 0; i < DROPS.length && i < drops.size(); i++) {
@@ -199,14 +199,11 @@ final class HatcheryResultScreen extends MenuScreen {
                 COMPANIONS,
                 item(Material.BOOK)
                         .name(GOLD + "Pomocnicy")
-                        .line("Kolekcja i drużyna, na stronie tego pomocnika.")
-                        .action("LPM", "otwórz kolekcję")
+                        .line("Karta tego pomocnika, a stamtąd drużyna i kolekcja.")
+                        .action("LPM", "otwórz jego kartę")
                         .hidden(player)
                         .build(),
-                () -> {
-                    member.companions.focus = hero;
-                    menus.companions(member);
-                });
+                () -> menus.companion(member, hero));
         if (pointed()) point(COMPANIONS[0]);
         area(
                 EGG,
@@ -261,12 +258,12 @@ final class HatcheryResultScreen extends MenuScreen {
         if (c.room()) item.line("Dodaje pomocnika na wolne miejsce w drużynie.").action("LPM", "dodaj do drużyny");
         else
             item.line(WARNING + "Drużyna jest pełna (" + Roster.TEAM_MAX + "/" + Roster.TEAM_MAX + ").")
-                    .line("W kolekcji wybierzesz, kogo zastąpić.")
-                    .action("LPM", "otwórz kolekcję i zamień");
+                    .line("Wybierzesz, kogo zastąpi.")
+                    .action("LPM", "wybierz, za kogo wchodzi");
         area(EQUIP, item.hidden(player).build(), () -> equip(hero));
     }
 
-    /** Equips with the rules of the collection; a full team goes to the collection's own replace flow. */
+    /** Puts the companion on the team; when that is full, the player says for whom it comes. */
     private void equip(int hero) {
         Expedition room = menus.room(member);
         if (room == null) return;
@@ -285,10 +282,8 @@ final class HatcheryResultScreen extends MenuScreen {
                 open();
             }
             case FULL -> {
-                member.tell(
-                        WARNING + "Drużyna jest pełna (3/3). Kliknij nowego pomocnika, a potem miejsce do zamiany.");
-                member.companions.focus = hero;
-                menus.companions(member);
+                ping();
+                new WhomScreen(menus, member, new PaintedScreen.Way("wynik wyklucia", this::open), hero).open();
             }
             default -> open();
         }

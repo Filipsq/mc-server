@@ -15,6 +15,7 @@ import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import pl.mchosting.server.api.Outfits;
 import pl.mchosting.server.api.ProfileService;
+import pl.mchosting.server.api.RankService;
 
 /**
  * Cosmetics for mcoins on every server of the network: the shop ({@code /kosmetyki}) and showing
@@ -36,14 +37,16 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
         if (profiles == null) {
             throw new IllegalStateException("MchostingCore did not register ProfileService");
         }
+        Accounts accounts =
+                new Accounts(profiles, () -> getServer().getServicesManager().load(RankService.class));
         TryOns tryOns = new TryOns();
         hideOthersKey = new NamespacedKey(this, "ukryj_efekty_innych");
         looks = new LookStore(this);
         favourites = new FavouriteStore(this);
-        Suits suits = new Suits(this, profiles, tryOns);
+        Suits suits = new Suits(this, accounts, tryOns);
         wearers = new Wearers(this, tryOns, Riders.create(getServer(), getLogger()), suits, effects);
         wearers.removeLeftovers();
-        shop = new ShopMenu(getServer(), profiles, tryOns, looks, favourites, effects, this::saveEffects);
+        shop = new ShopMenu(getServer(), accounts, tryOns, looks, favourites, effects, this::saveEffects);
         getServer().getServicesManager().register(Outfits.class, suits, this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(wearers, this);
         getServer().getPluginManager().registerEvents(new Menu.Clicks(), this);
@@ -73,7 +76,7 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
                                                     return Command.SINGLE_SUCCESS;
                                                 }))
                                                 .build(),
-                                        "Sklep za mcoiny: aury, peleryny, ozdoby, pety, czapki",
+                                        "Sklep za mcoiny: stroje, czapki, aury, ozdoby i pety",
                                         List.of("sklep", "mcoin", "mcoiny")));
     }
 

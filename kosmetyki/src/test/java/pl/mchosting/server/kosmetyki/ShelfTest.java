@@ -27,6 +27,8 @@ class ShelfTest {
         // The font keeps 256 characters for the pictures of the products and 512 for their names.
         assertTrue(Cosmetic.values().length <= 256);
         assertTrue(ShopFont.NAME - ShopFont.SMALL >= 512 && ShopFont.BIG - ShopFont.PRODUCT >= 256);
+        // Two characters for the name of a collection.
+        assertTrue(2 * Collection.values().length <= ShopFont.COLLECTION_CARD - ShopFont.COLLECTION_NAME);
     }
 
     /**
@@ -44,6 +46,9 @@ class ShelfTest {
         for (Cosmetic cosmetic : Cosmetic.values()) {
             expected.add("product " + cosmetic.ordinal() + " " + cosmetic.name() + " "
                     + Shelf.of(cosmetic).number());
+        }
+        for (Collection collection : Collection.values()) {
+            expected.add("collection " + collection.ordinal() + " " + collection.name());
         }
         Path layout = Path.of("..", "resourcepack", "shop3-layout.txt");
         assertEquals(expected, Files.readAllLines(layout, StandardCharsets.UTF_8));

@@ -198,7 +198,7 @@ final class Plaza {
                         e.text(text(label));
                     }));
         }
-        // A label over the forge's anvil: a right click on it opens the weapon upgrades (ForgeScreen).
+        // A label over the forge's anvil: a right click on it opens the weapon in hand (WeaponCard).
         showcase.add(
                 room.center().add(Colosseum.ANVIL[0] + .5, Colosseum.ANVIL[1] + 1.1, Colosseum.ANVIL[2] + .5),
                 where -> room.world.spawn(where, TextDisplay.class, e -> {

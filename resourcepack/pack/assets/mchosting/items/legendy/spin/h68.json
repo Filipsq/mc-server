@@ -83,7 +83,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "mchosting:item/legendy/big/h68"
+      "model": "mchosting:item/legendy/spin/h68_0"
     }
   },
   "oversized_in_gui": true

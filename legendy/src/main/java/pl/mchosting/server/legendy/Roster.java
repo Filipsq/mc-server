@@ -1,6 +1,7 @@
 package pl.mchosting.server.legendy;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.StringJoiner;
 import java.util.random.RandomGenerator;
@@ -226,10 +227,13 @@ final class Roster {
         return (Ultimate.of(mine) != null) == (Ultimate.of(theirs) != null);
     }
 
+    /** Whether two companions can change hands for each other (-1: none is offered yet). */
+    static boolean tradable(int mine, int theirs) {
+        return mine >= 0 && theirs >= 0 && mine != theirs && fair(mine, theirs);
+    }
+
     boolean trade(int mine, Roster other, int theirs) {
-        if (other == this || mine == theirs || mine < 0 || theirs < 0 || copies[mine] < 1 || other.copies[theirs] < 1)
-            return false;
-        if (!fair(mine, theirs)) return false;
+        if (other == this || !tradable(mine, theirs) || copies[mine] < 1 || other.copies[theirs] < 1) return false;
         copies[mine]--;
         other.copies[theirs]--;
         receive(theirs);
@@ -316,13 +320,9 @@ final class Roster {
     /** A team that is too big keeps the companions that are the strongest together, in the order they stood in. */
     private void shrink() {
         while (team.size() > TEAM_MAX) {
-            int out = -1;
-            double best = -1;
+            int out = -1, best = -1;
             for (int id : team) {
-                double left = TeamPlanner.score(team.stream()
-                        .filter(other -> other != id)
-                        .map(this::candidate)
-                        .toList());
+                int left = strength(SynergyView.after(team, -1, id));
                 if (left >= best) {
                     best = left;
                     out = id;
@@ -333,8 +333,33 @@ final class Roster {
         }
     }
 
-    TeamPlanner.Candidate candidate(int id) {
-        return new TeamPlanner.Candidate(id, power(id), Affinity.all(id));
+    private List<TeamPlanner.Candidate> candidates(List<Integer> ids) {
+        return ids.stream()
+                .map(id -> new TeamPlanner.Candidate(id, power(id), EnumSet.copyOf(Affinity.all(id))))
+                .toList();
+    }
+
+    /** How strong these companions are as a team: their power and what their bonuses are worth. */
+    int strength(List<Integer> ids) {
+        return TeamPlanner.strength(candidates(ids));
+    }
+
+    /** What a bonus adds to the strength of these companions, 0 when they do not have it. */
+    int worth(List<Integer> ids, SynergyView.Bond bond) {
+        return TeamPlanner.worth(candidates(ids), bond);
+    }
+
+    /** How much stronger the team gets with {@code in} in place of {@code out} (-1: on a free place). */
+    int gain(int in, int out) {
+        return strength(SynergyView.after(team, in, out)) - strength(team);
+    }
+
+    /**
+     * The strongest team of the companions the player has, with a bonus it has to have or null. It is the team of now
+     * when nobody else makes that stronger, and empty when nobody has the bonus.
+     */
+    List<Integer> best(SynergyView.Bond with) {
+        return TeamPlanner.best(candidates(CompanionBook.owned(this, null)), team, with);
     }
 
     boolean toggle(int id) {
@@ -353,7 +378,16 @@ final class Roster {
     }
 
     int power(int id) {
-        return Math.round(growth(id) * (2 + stars[id]) * 2 / 3f);
+        return power(id, stars[id]);
+    }
+
+    /** Its power after the next upgrade. */
+    int upgraded(int id) {
+        return power(id, stars[id] + 1);
+    }
+
+    private int power(int id, int upgrades) {
+        return Math.round(growth(id) * (2 + upgrades) * 2 / 3f);
     }
 
     private int growth(int id) {

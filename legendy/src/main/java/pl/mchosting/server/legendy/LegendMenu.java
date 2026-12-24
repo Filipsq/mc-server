@@ -43,7 +43,7 @@ final class LegendMenu {
         int rank = Roster.rank(id);
         int place = r.team.indexOf(id);
         List<String> lines = new ArrayList<>(List.of(
-                CompanionScreen.element(id) + "<gray> • " + Roster.RANKS[rank] + " • siła " + r.power(id) + " • "
+                CompanionItems.element(id) + "<gray> • " + Roster.RANKS[rank] + " • siła " + r.power(id) + " • "
                         + Affinity.cooldown(r, id) / 4 + " s",
                 "<aqua>" + Technique.of(id).name(),
                 "<gray>" + Technique.of(id).description(r.stars[id])));

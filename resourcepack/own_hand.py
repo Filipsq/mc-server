@@ -11,16 +11,12 @@ would turn over and show its other end.
     cd resourcepack && python3 -c "import generator, own_hand; own_hand.build(generator)"
 """
 
-import json
 import math
-import re
 
 import numpy as np
 
 FOLDER = "item/kosmetyki/reka/"         # the gloves, as <glove>_r and <glove>_l
 FLIP = np.diag([-1., -1., 1.])          # from the arm as we measure it (x outwards of the right hand, y up) to the game's
-FINGERS = (8.4, 15.3, 7.9)              # of the shop's glove: the middle of its hand, at the tips of the fingers
-GLOVE = .68                             # pixels of the skin for a unit of that glove
 
 
 def _turn(axis, degrees):
@@ -66,27 +62,27 @@ def display(at, size, left, turn=np.eye(3)):
 
 def gloves():
     """The names of all gloves of the shop."""
-    import wearables
-    return [name for name, _, boot in wearables.names() if not boot]
+    import gear3d
+    return [name for name, (_, place) in gear3d.PIECES.items() if place == "arm"]
+
+
+def _write(g, name, left, model):
+    g.write_json(model, "models", *f"{FOLDER}{name}_{'l' if left else 'r'}.json".split("/"), compact=True)
+
+
+def gauntlet(g, name):
+    """One glove. It is drawn on the arm itself (gear3d.py), so it is measured from the shoulder joint already."""
+    import gear3d
+    import gear3d_pack
+    piece = gear3d.baked(name)
+    at, size = piece.fit()
+    refs = [f"mchosting:item/kosmetyki/{name}_3d" if piece.still else None, f"mchosting:item/kosmetyki/{name}_3d_live" if piece.live else None]
+    for left, model in ((False, piece.model(*refs, (at, size))), (True, gear3d_pack.left_model(piece, *refs, (at, size)))):
+        model["display"] = display(at * (-1 if left else 1, 1, 1), size, left)
+        _write(g, name, left, model)
 
 
 def build(g):
-    """The gloves of the shop on the player's own hand. Their pictures are already in the pack (toys.py)."""
-    import headwear
-    import toys
-    import wearables
-    for name, theme, boot in wearables.names():
-        if boot:
-            continue
-        right = toys.single(g, theme, False)
-        for left, parts in ((False, right), (True, [headwear.mirror(e) for e in right])):
-            side = -1 if left else 1
-            # The shop's glove stands on its cuff with the back of the hand to -z; here the fingers point away from the
-            # shoulder, the back of the hand looks outwards and the thumb to the front.
-            turn = np.array([[0., 0., -side], [0., -1., 0.], [-side, 0., 0.]])
-            middle = np.array([8., 8., 8.]) - (FINGERS if not left else (16 - FINGERS[0], *FINGERS[1:]))
-            at = np.array([side, -11.2, 0.]) + turn @ middle * GLOVE
-            keys = sorted(set(re.findall(r'"#(\w+)"', json.dumps(parts))))
-            refs = {key: f"mchosting:item/kosmetyki/{name}_{key}" for key in keys}
-            g.write_json({"textures": {**refs, "particle": refs[keys[0]]}, "display": display(at, 1 / GLOVE, left, turn),
-                          "elements": parts}, "models", *f"{FOLDER}{name}_{'l' if left else 'r'}.json".split("/"), compact=True)
+    """The gloves of the shop on the player's own hand. Their pictures are already in the pack (gear3d_pack.py)."""
+    for name in gloves():
+        gauntlet(g, name)

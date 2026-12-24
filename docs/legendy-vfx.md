@@ -191,13 +191,13 @@ obejrzeniu młota: „To jest ta animacja, świetnie to wygląda. Robimy resztę
   (`setPersistent(false)`), więc restart serwera też ich nie zostawi. Zmiana świata = wyjście z pokoju.
 - Modele efektów widać z 80% zwykłej odległości encji.
 
-Ustawienia gracza (Zbrojownia, ikona „Jakość efektów”):
+Ustawienia gracza (okno Broń, zębatka „Efekty i dźwięk”):
 
-- **LPM: jakość NISKIE / STANDARDOWE / WYSOKIE.** Zapis jak dotąd w `Loadout.quality` (0, 2, 3). Stare zapisy
-  działają: dawna „Średnia” (1) czyta się jako STANDARDOWE, dawna „Ultra” (3) jako WYSOKIE.
-- **PPM: efekty innych graczy: pełne / uproszczone / ukryte.** Zapis w `Loadout.others`, w tym samym tekście co
+- **Efekty Twojej broni: niskie / standard / wysokie.** Zapis jak dotąd w `Loadout.quality` (0, 2, 3). Stare zapisy
+  działają: dawna „Średnia” (1) czyta się jako standard, dawna „Ultra” (3) jako wysokie.
+- **Efekty innych graczy: pełne / proste / ukryte.** Zapis w `Loadout.others`, w tym samym tekście co
   bronie (pole `@inni:<n>`; starsza wersja pluginu je pomija, więc zapis czyta się w obie strony).
-  „Uproszczone” = tylko podstawowe warstwy i mniej cząsteczek, „ukryte” = nic poza błyskiem trafienia.
+  „Proste” = tylko podstawowe warstwy i mniej cząsteczek, „ukryte” = nic poza błyskiem trafienia.
   Błysk trafienia, liczby obrażeń, paski życia i ostrzeżenia wrogów widać zawsze.
 - Każdy gracz dostaje swoją wersję: warstwy są ukrywane per gracz (`hideEntity`), cząsteczki wysyłane per gracz.
 

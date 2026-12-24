@@ -488,13 +488,13 @@ final class DuoScreen extends MenuScreen {
         area(
                 TRADE,
                 item(Material.EMERALD)
-                        .name(TURQUOISE + "Wymiana pomocników")
+                        .name(TURQUOISE + "Wymiana kompanów")
                         .line("Zapasowe kopie zamienisz z partnerem:")
-                        .line("wybierz kopię przez Shift+PPM i potwierdźcie.")
-                        .action("LPM", "otwórz pomocników")
+                        .line("każdy daje jedną, a potem oboje się zgadzacie.")
+                        .action("LPM", "otwórz wymianę")
                         .hidden(player)
                         .build(),
-                () -> menus.companions(member));
+                () -> menus.trade(member, new PaintedScreen.Way("Duet", this::open)));
         boolean friends = duos.areFriends(player, other);
         area(
                 BEFRIEND,

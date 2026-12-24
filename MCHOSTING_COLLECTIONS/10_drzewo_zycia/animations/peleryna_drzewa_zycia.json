@@ -1,6 +1,6 @@
 {
   "type": "cape_swing",
-  "texture_frames": 1,
+  "texture_frames": 8,
   "states": [
     "IDLE",
     "RUN",

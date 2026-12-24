@@ -46,7 +46,6 @@ THEMES = {
     "kuznia_mlot": ("7a3a0c", "ffd24a", "anvil"),
     "zlobek": ("14613a", "8dffa8", "nursery"),
     "zlobek_czas": ("14613a", "8dffa8", "nursery"),
-    "sklep": ("481785", "ee7cff", "crown"),
     "menu": ("19376b", "4ccfff", "island"),
 }
 
@@ -407,22 +406,11 @@ def inventory(g,image,bottom,light):
 def main_panel(g, key, original):
     image = original.resize((352,444),Image.Resampling.LANCZOS)
     d = ImageDraw.Draw(image)
-    light = g.hexrgb(THEMES[key][1])
-    d.rounded_rectangle((0,0,351,443),radius=10,outline=light,width=2)
-    if key == "sklep":
-        d.rounded_rectangle((3,3,348,250),radius=8, fill="#1e103c")
-        image.alpha_composite(banner(g,key,"Sklep mcoin","Aury, peleryny i zwierzaki",288),(14,36))
-        for i in range(8):
-            x,y = 15+i%4*72,107+i//4*72
-            d.rounded_rectangle((x,y,x+69,y+69),radius=8,fill="#311959",outline="#764ab2",width=2)
-        for i in range(3):
-            stamp(image,illustration(g,("lis","panda","papuga")[i]), 219+i*30, 18, 30,26)
-        inventory(g,image,248,light)
-    else:
-        d.rounded_rectangle((4,4,347,31),radius=7,fill="#18325f")
-        stamp(image,illustration(g,"island"),314,17,48,30)
-        for top in g.TILE_ROW_TOPS:
-            for i,c in enumerate(("#56ecef","#ffbd46","#fd79c9")):
-                x,y = 14+i*108,top*2
-                d.rounded_rectangle((x,y,x+107,y+71),radius=8,outline=c,width=2)
+    d.rounded_rectangle((0,0,351,443),radius=10,outline=g.hexrgb(THEMES[key][1]),width=2)
+    d.rounded_rectangle((4,4,347,31),radius=7,fill="#18325f")
+    stamp(image,illustration(g,"island"),314,17,48,30)
+    for top in g.TILE_ROW_TOPS:
+        for i,c in enumerate(("#56ecef","#ffbd46","#fd79c9")):
+            x,y = 14+i*108,top*2
+            d.rounded_rectangle((x,y,x+107,y+71),radius=8,outline=c,width=2)
     return image

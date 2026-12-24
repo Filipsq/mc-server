@@ -123,7 +123,6 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                 new Menus.Hooks(
                         rooms::get,
                         m -> lobby.sendToLobby(m.player.getUniqueId()),
-                        m -> openCompanions(m, rooms.get(m.player.getUniqueId())),
                         (m, count) -> hatch(m, rooms.get(m.player.getUniqueId()), count),
                         (m, count) -> openRainbow(m, rooms.get(m.player.getUniqueId()), count),
                         duos::closed));
@@ -264,7 +263,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
                             members.values().forEach(sidebar::update);
                             for (Member member : members.values()) {
                                 sidebar.show(member.player, !staged(member.player.getUniqueId()));
-                                if (CompanionScreen.isOpen(member)) ((CompanionScreen) member.screen).spin();
+                                if (Screens.open(member) instanceof CompanionCard card) card.spin();
                                 if (member.screen instanceof DuoScreen screen) screen.tick();
                             }
                             gallery.update();
@@ -666,7 +665,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             int slot = m.player.getInventory().getHeldItemSlot();
             if (e.getClickedBlock() != null
                     && e.getClickedBlock().getType().name().endsWith("ANVIL")) {
-                menus.forge(m);
+                menus.weapons(m);
                 return;
             }
             // The magic book of the companions' station (Colosseum.STATIONS) opens the companions without the druid.
@@ -724,7 +723,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             Member m = members.get(player.getUniqueId());
             if (event.getHand() == EquipmentSlot.HAND && m != null) {
                 switch (keeper) {
-                    case Colosseum.FORGE_STATION -> menus.forge(m);
+                    case Colosseum.FORGE_STATION -> menus.weapons(m);
                     case Colosseum.ARMOR_STATION -> menus.armor(m);
                     case Colosseum.ALCHEMIST_STATION -> menus.alchemist(m);
                     default -> menus.companions(m);
@@ -805,53 +804,6 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         else m.tell("<yellow>Zbroję zmienisz w Koloseum, po wyprawie.");
     }
 
-    private void updateOffers(Expedition room, Member actor) {
-        for (Member m : room.party) {
-            if (m == actor || CompanionScreen.isOpen(m)) openCompanions(m, room);
-            else m.tell("<aqua>Zmiana oferty • otwórz menu Legend.");
-        }
-    }
-
-    private final CompanionScreen.Host companionHost = new CompanionScreen.Host() {
-        @Override
-        public void home(Member member) {
-            open(member.player.getUniqueId());
-        }
-
-        @Override
-        public void offersChanged(Expedition room, Member actor) {
-            updateOffers(room, actor);
-        }
-
-        @Override
-        public void evolved(Member member, int hero) {
-            LegendyPlugin.this.evolved(member, hero);
-        }
-
-        @Override
-        public void settings(Member member) {
-            menus.companionSettings(member);
-        }
-
-        @Override
-        public org.bukkit.plugin.Plugin plugin() {
-            return LegendyPlugin.this;
-        }
-    };
-
-    private void openCompanions(Member m, Expedition room) {
-        if (room == null || room.battle != null) return;
-        CompanionScreen.open(m, room, companionHost);
-    }
-
-    private void evolved(Member m, int id) {
-        int stars = m.roster.stars[id];
-        m.tell("<gold>✦ " + Roster.NAMES[id] + " • ulepszenie " + (stars + 1) + " • siła " + m.roster.power(id));
-        m.player.playSound(m.player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, .75f + stars * .18f);
-        m.player.spawnParticle(
-                org.bukkit.Particle.END_ROD, m.player.getLocation().add(0, 1, 0), stars * 12, .65, .7, .65, .06);
-    }
-
     private boolean hatch(Member m, Expedition room, int count) {
         Player player = m.player;
         Roster roster = m.roster;
@@ -886,7 +838,6 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         m.save();
         room.refresh();
         player.closeInventory();
-        m.companions.focus = featured;
         int hatched = m.egg, best = featured;
         Runnable news = () -> {
             if (count > 1) {
@@ -1011,12 +962,6 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         room.companionsChanged(m);
         if (!free) return;
         if (heroes.isEmpty()) menus.rainbow(m);
-        else {
-            m.companions.focus = heroes.stream()
-                    .map(UltimateEgg.Drop::hero)
-                    .max(Comparator.comparingInt(Roster::rank))
-                    .orElseThrow();
-            HatcheryResultScreen.rainbow(menus, m, heroes).open();
-        }
+        else HatcheryResultScreen.rainbow(menus, m, heroes).open();
     }
 }

@@ -13,8 +13,11 @@ final class CompanionSettingsScreen extends MenuScreen {
 
     private static final int[] RESET = {48, 49, 50};
 
-    CompanionSettingsScreen(Menus menus, Member member) {
+    private final PaintedScreen.Way out;
+
+    CompanionSettingsScreen(Menus menus, Member member, PaintedScreen.Way out) {
         super(menus, member);
+        this.out = out;
     }
 
     @Override
@@ -52,7 +55,7 @@ final class CompanionSettingsScreen extends MenuScreen {
                         .hidden(player)
                         .build(),
                 () -> choose(CompanionSettings.USUAL));
-        back("Pomocnicy", () -> menus.companions(member));
+        back(out.where(), out.open());
         close();
     }
 

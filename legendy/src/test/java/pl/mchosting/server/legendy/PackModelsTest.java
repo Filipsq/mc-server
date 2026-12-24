@@ -16,6 +16,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -125,17 +126,16 @@ final class PackModelsTest {
             m = literal.matcher(text);
             while (m.find()) model(m.group(1), name);
         }
-        assertTrue(found > 15, "the scan finds the menu icons (" + found + ")");
+        assertTrue(found > 5, "the scan finds the menu icons (" + found + ")");
 
         // Ids built at run time.
         for (int id = 0; id < Roster.NAMES.length; id++) {
             model("legendy/h" + id, "companion");
             model("legendy/shadow_h" + id, "undiscovered companion");
-            model("legendy/big/h" + id, "companion portrait");
-            for (int stars = 1; stars <= Roster.MAX_STARS; stars++) {
-                model("legendy/h" + id + "_s" + stars, "form");
-                model("legendy/big/h" + id + "_s" + stars, "form portrait");
-            }
+            for (int stars = 1; stars <= Roster.MAX_STARS; stars++) model("legendy/h" + id + "_s" + stars, "form");
+            for (int stars = 0; stars <= Roster.MAX_STARS; stars++)
+                for (String kind : new String[] {"big", "spin"})
+                    model(CompanionItems.portrait(kind, id, stars).getKey(), "companion portrait");
         }
         for (int egg = 0; egg < HatcheryInfo.EGGS; egg++) {
             model("legendy/egg" + egg, "egg");
@@ -149,8 +149,8 @@ final class PackModelsTest {
         for (int id = 0; id < Roster.NAMES.length; id++)
             for (String form : new String[] {"", "_s2", "_s4"})
                 model("legendy/show/h" + id + form, "hatched companion");
-        for (String button : new String[] {"spin_pause", "spin_play", "spin_step"}) ui("team", button, "portrait");
-        for (var weapon : CombatData.armory().all()) model(ForgeScreen.portrait(weapon), "weapon on the anvil");
+        for (var weapon : CombatData.armory().all())
+            model(WeaponArt.portrait(weapon).getKey(), "weapon on its card");
         for (int region = 0; region < HatcheryLayout.REGIONS; region++) {
             model(HatcheryDecor.bannerModel(region).substring("mchosting:".length()), "region banner");
             model(HatcheryDecor.sigilModel(region).substring("mchosting:".length()), "region symbol");
@@ -204,11 +204,6 @@ final class PackModelsTest {
         }
         for (var piece : Colosseum.SHOWPIECES) model("legendy/plaza/" + piece.model(), "Colosseum showpiece");
         model("legendy/plaza/crystal", "the great crystal of the square");
-        for (String e : CompanionScreen.ELEMENT_ICONS) ui("team", "el_" + e, "element");
-        for (String p : CompanionScreen.PAIR_ICONS) ui("team", "pair_" + p, "pair");
-        for (var f : CompanionBook.Filter.values()) ui("team", "filter_" + CompanionScreen.filterIcon(f), "filter");
-        for (var s : CompanionBook.Sort.values())
-            ui("team", "sort_" + s.name().toLowerCase(java.util.Locale.ROOT), "sort");
         for (var role : Guilds.Role.values()) ui("guild", GuildMenu.roleIcon(role), "role");
         for (var type : Chronicle.Type.values()) ui("guild", "event_" + type.icon, "chronicle");
         for (int i = 0; i < GuildTree.SIZE; i++)
@@ -430,9 +425,12 @@ final class PackModelsTest {
             while (key.find()) unescape(key.group(1)).codePoints().forEach(gui::add);
         }
         List<Integer> needed = new ArrayList<>();
-        for (int window = 0; window <= MenuArt.ARMOR; window++)
+        IntStream menus = IntStream.concat(
+                IntStream.rangeClosed(MenuArt.HOME, MenuArt.HATCHERY),
+                IntStream.rangeClosed(MenuArt.BESTIARY, MenuArt.TRADE));
+        for (int window : IntStream.concat(menus, IntStream.of(MenuArt.ARMOR)).toArray())
             LegendStyle.panel(LegendStyle.MENU + 4 * window).chars().forEach(needed::add);
-        for (int window = 0; window < 2; window++)
+        for (int window = 0; window <= WeaponArt.EFFECTS; window++)
             LegendStyle.panel(LegendStyle.TEAM + 4 * window).chars().forEach(needed::add);
         for (int window = 0; window <= GuildArt.MANAGE; window++)
             LegendStyle.panel(LegendStyle.GUILD + 4 * window).chars().forEach(needed::add);

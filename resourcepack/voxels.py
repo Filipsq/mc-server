@@ -107,21 +107,6 @@ def soft_shadow(size, box, opacity=110, blur=10):
     return layer.filter(ImageFilter.GaussianBlur(blur))
 
 
-def rays(size, center, color, count=12, opacity=60, spread=0.12):
-    """Light rays from a point (behind treasures and prizes)."""
-    w, h = size
-    layer = Image.new("RGBA", size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    r = math.hypot(w, h)
-    c = rgb(color)
-    for i in range(count):
-        ang = i * 2 * math.pi / count
-        p1 = (center[0] + r * math.cos(ang - spread), center[1] + r * math.sin(ang - spread))
-        p2 = (center[0] + r * math.cos(ang + spread), center[1] + r * math.sin(ang + spread))
-        d.polygon([center, p1, p2], fill=c + (opacity,))
-    return layer.filter(ImageFilter.GaussianBlur(3))
-
-
 def vignette(image, strength=120):
     w, h = image.size
     mask = Image.new("L", (w, h), 0)

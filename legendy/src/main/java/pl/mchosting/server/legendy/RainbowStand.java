@@ -550,7 +550,7 @@ final class RainbowStand {
         String colour = "<" + Roster.COLORS[rank] + ">";
         return List.of(
                 colour + "<bold>" + Roster.NAMES[hero] + "</bold>",
-                colour + Roster.RANKS[rank] + " <gray>• " + CompanionScreen.element(hero),
+                colour + Roster.RANKS[rank] + " <gray>• " + CompanionItems.element(hero),
                 drop.fresh() ? "<#64E99B>✦ NOWY POMOCNIK" : "<#9AA8C4>Kopia • masz " + roster.copies[hero]);
     }
 
