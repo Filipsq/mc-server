@@ -99,9 +99,9 @@ def lay(picture, layer, x, y):
     """alpha_composite that lets the layer stand partly outside."""
     x, y = round(x), round(y)
     left, top = max(0, -x), max(0, -y)
-    layer = layer.crop((left, top, min(layer.width, picture.width - x), min(layer.height, picture.height - y)))
-    if layer.width > 0 and layer.height > 0:
-        picture.alpha_composite(layer, (x + left, y + top))
+    right, low = min(layer.width, picture.width - x), min(layer.height, picture.height - y)
+    if left < right and top < low:
+        picture.alpha_composite(layer.crop((left, top, right, low)), (x + left, y + top))
 
 
 def actor(picture, faces, x, feet, tall, yaw=-26, tint=(1., 1., 1.), light=None, edge=1, shadow=110, pitch=STEEP, lift=1.12):

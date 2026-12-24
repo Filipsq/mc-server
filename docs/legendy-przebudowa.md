@@ -54,7 +54,7 @@ Kolor nigdy nie jest jedyną informacją: zawsze też symbol (✓ ○ ✗ 🔒 �
 
 | Obszar | Moduł Pythona | Znaki | Modele ikon |
 |---|---|---|---|
-| menu (menu główne, kompas, mapa lochów, wylęgarnia, statystyki) | `legendy_gui_menu.py` | U+E000–E3FF | `legendy/ui/menu/*` |
+| menu (menu główne, kompas, mapa lochów, wylęgarnia, statystyki) | `legendy_gui_menu.py`, mapa lochów (okna 3–12) `legendy_gui_maps.py` | U+E000–E3FF, nakładki mapy w czcionce `legendy_mapa` | `legendy/ui/menu/*` |
 | team (okna kompanów i broni) | `legendy_gui_squad.py`, ustawienia `legendy_gui_companions.py`, broń `legendy_gui_weapons.py` | U+E400–E7FF, reszta w czcionkach `legendy_druzyna` i `legendy_bron` | brak, tylko portrety |
 | guild (gildia) | `legendy_gui_guild.py` | U+E800–EBFF | `legendy/ui/guild/*` |
 | common (nawigacja, ramki stanów) | `legendy_gui.py`, okna 0–9 `legendy_gui_bestiary.py`, okna 10–13 `legendy_gui_trials.py` | U+EC00–EFFF | `legendy/ui/common/*` |
@@ -234,6 +234,22 @@ okno: `Menus.weapons`.
   Dopóki gracz nie ukończy 50 lochów, zielony przycisk przykrywa szary z jego wynikiem.
 - Małe litery: przy skali 3 gra pomija co czwarty rząd obrazka, więc kropka nad „i” potrafiła zniknąć. `G.steady` przesuwa
   napis o najwyżej dwa rzędy tak, żeby kropki i kreski zostały.
+
+## Mapa lochów od nowa (24.12, „mapki też do poprawy”)
+
+- Każda z 10 krain to mały świat z klocków (`legendy_maps.py`, światło z `legendy_voxels.py`): droga prowadzi przez pięć
+  miejsc, które wyglądają jak ich nazwy (brama z portalem, krypta między grobami, labirynt, skarbiec ze złotą kopułą,
+  cytadela), a przed cytadelą stoi boss krainy. Podgląd: `python3 legendy_maps.py FOLDER [krainy]`.
+- Okno i to, co na nim leży, rysuje `legendy_gui_maps.py` (podgląd całych okien: `python3 legendy_gui_maps.py FOLDER`).
+  Nakładki są w czcionce `legendy_mapa`: złoty pierścień, złota nazwa, przycisk z nazwą wybranego lochu, Koszmar
+  (`MapArt`, kolejność arkuszy pilnuje `MapFontTest`).
+- Miejsca lochów: `TEMPLATES` w `legendy_maps.py` i te same w `DungeonMap`. Do lochu należą też pola nad nim (budynek) i pod
+  nim (nazwa), a do cytadeli jeszcze boss obok (`DungeonMap.area`).
+- Okrągłe znaczki to przedmioty 64×64 (`icon_node` w `legendy_gui_menu.py`): zielony ukończony, złoty następny (miga),
+  szary zamknięty, pomarańczowy, gdy partner w duecie jest niżej. Drzwi, X i strzałki (`legendy_gui.nav_icon`) też są
+  teraz 64×64, we wszystkich oknach.
+- Rysunek na obrazku RGBA przez `ImageDraw` zastępuje przezroczystość zamiast ją mieszać, więc pół widoczne płatki śniegu
+  robiły w oknie dziury. Takie rzeczy rysować na osobnej warstwie; `legendy_maps.scene` sprawdza, że mapa jest pełna.
 
 ## Kompas i plan placu
 
