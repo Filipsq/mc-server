@@ -4,7 +4,7 @@ models, textures and equipment files the resource pack uses for them.
     python3 resourcepack/export_cosmetics.py        # run from the repository's root or anywhere
 
 The catalog is made from the Cosmetic enum of the plugin (ids, names, prices never change here), so the
-shop in the game, the website and the web store show the same things.
+shop in the game, the website and the web store show the same things. What is not for sale is not in it.
 """
 import json
 import os
@@ -124,8 +124,9 @@ def main():
     for folder in ("previews", "gui/products", "website", "models", "textures", "equipment"):
         shutil.rmtree(os.path.join(OUT, folder), ignore_errors=True)
     catalog = []
-    pictures = products.pictures([name for name, *_ in products.cosmetics()])
-    for index, (name, slot, title, price) in enumerate(products.cosmetics()):
+    sold = [(index, *one) for index, one in enumerate(products.cosmetics()) if one[-1] is not None]
+    pictures = products.pictures([name for _, name, *_ in sold])
+    for index, name, slot, title, price in sold:
         pid = product_id(name, slot)
         low = name.lower()
         file = pid.replace(".", "_")

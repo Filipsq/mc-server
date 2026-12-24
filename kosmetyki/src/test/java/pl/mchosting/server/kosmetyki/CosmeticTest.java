@@ -31,6 +31,24 @@ class CosmeticTest {
                 Arrays.stream(Cosmetic.values()).map(Cosmetic::id).distinct().count());
     }
 
+    /** Everything has a price, but what comes with a rank: that has none, and stands at the end of the list. */
+    @Test
+    void onlyTheThingsOfTheOwnerAreNotForSale() {
+        List<Cosmetic> given = Arrays.stream(Cosmetic.values())
+                .filter(cosmetic -> !cosmetic.forSale())
+                .toList();
+        assertEquals(
+                List.of(
+                        Cosmetic.GLOWA_KORONA_WLASCICIELA,
+                        Cosmetic.ZBROJA_WLASCICIELA,
+                        Cosmetic.REKAWICE_WLASCICIELA,
+                        Cosmetic.BUTY_WLASCICIELA),
+                given);
+        for (Cosmetic cosmetic : Cosmetic.values()) {
+            assertEquals(cosmetic.forSale(), cosmetic.price() > 0, cosmetic.name());
+        }
+    }
+
     /** Every slot is sold in one of the shop's eight categories, and the game shops' page lays out its tiles. */
     @Test
     void slotsBelongToTheShopsCategories() {

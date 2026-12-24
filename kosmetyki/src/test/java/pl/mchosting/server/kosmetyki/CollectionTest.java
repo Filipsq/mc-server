@@ -14,7 +14,9 @@ class CollectionTest {
     @Test
     void everyCollectionIsAWholeOutfitAndNoPartIsShared() {
         Set<Cosmetic> seen = new HashSet<>();
-        for (Collection collection : Collection.values()) {
+        assertEquals(10, Collection.sold().size());
+        for (Collection collection : Collection.sold()) {
+            assertTrue(collection.winged(), collection.name());
             List<Cosmetic> parts = collection.parts();
             assertEquals(
                     List.of(Slot.GLOWA, Slot.ZBROJA, Slot.REKAWICE, Slot.BUTY, Slot.PELERYNA, Slot.PELERYNA),
@@ -24,13 +26,38 @@ class CollectionTest {
             assertTrue(parts.get(5).name().startsWith("SKRZYDLA_"));
             for (Cosmetic part : parts) {
                 assertTrue(seen.add(part), part.name());
-                assertEquals(collection, Collection.of(part).orElseThrow());
+                assertEquals(collection, Collection.of(part, c -> false).orElseThrow());
             }
             long apart = parts.stream().mapToLong(Cosmetic::price).sum();
             assertEquals(250 + 400 + 200 + 150 + 300 + 500, apart, collection.name());
             assertTrue(Collection.PRICE < apart);
         }
-        assertTrue(Collection.of(Cosmetic.AUREOLA).isEmpty());
+        assertTrue(Collection.of(Cosmetic.AUREOLA, c -> true).isEmpty());
+    }
+
+    /** The shop never shows the owner's outfit, also not behind its cape, which everybody can buy. */
+    @Test
+    void theOutfitOfTheOwnerShowsOnlyToWhoHasIt() {
+        Collection own = Collection.WLASCICIEL;
+        assertFalse(own.forSale());
+        assertFalse(own.winged());
+        assertFalse(Collection.sold().contains(own));
+        assertEquals(
+                List.of(Slot.GLOWA, Slot.ZBROJA, Slot.REKAWICE, Slot.BUTY, Slot.PELERYNA),
+                own.parts().stream().map(Cosmetic::slot).toList());
+        Set<Cosmetic> all = Set.copyOf(own.parts());
+        for (Cosmetic part : own.parts()) {
+            assertTrue(Collection.of(part, c -> false).isEmpty(), part.name());
+            assertTrue(Collection.of(part, Set.of(part)::contains).isEmpty(), part.name());
+            assertEquals(own, Collection.of(part, all::contains).orElseThrow());
+        }
+        assertEquals(own, Collection.given(all::contains).orElseThrow());
+        assertTrue(
+                Collection.given(Set.of(Cosmetic.PELERYNA_MCHOSTING)::contains).isEmpty());
+        // On at once and whole: there is only one thing for the back.
+        assertEquals(all, Set.copyOf(own.outfit(c -> false)));
+        assertTrue(own.worn(all::contains));
+        assertEquals(0, own.priceOfTheRest(all::contains));
     }
 
     @Test
@@ -70,7 +97,7 @@ class CollectionTest {
 
     @Test
     void theSharesOfTheMissingPartsMakeThePriceOfTheRest() {
-        for (Collection collection : Collection.values()) {
+        for (Collection collection : Collection.sold()) {
             assertEquals(List.of(0L, 149L, 200L, 150L, 300L, 500L), collection.shares(c -> false));
             List<Cosmetic> parts = collection.parts();
             // Every choice of parts someone may have already.

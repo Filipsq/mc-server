@@ -22,8 +22,6 @@ import org.bukkit.inventory.ItemStack;
 import pl.mchosting.server.api.CosmeticPurchase;
 import pl.mchosting.server.api.Cosmetics;
 import pl.mchosting.server.api.Mcoins;
-import pl.mchosting.server.api.PlayerProfile;
-import pl.mchosting.server.api.ProfileService;
 import pl.mchosting.server.api.ShopSection;
 
 /**
@@ -78,7 +76,7 @@ final class ShopMenu {
     private static final int[] SUB_BALANCE_SLOTS = {5, 6, 7, 8};
 
     private final Server server;
-    private final ProfileService profiles;
+    private final Accounts accounts;
     /** Who has the "do you really buy it?" window open, and for what: one purchase per window. */
     private final Confirmations<Cosmetic> confirming = new Confirmations<>();
 
@@ -99,7 +97,7 @@ final class ShopMenu {
 
     ShopMenu(
             Server server,
-            ProfileService profiles,
+            Accounts accounts,
             TryOns tryOns,
             LookStore looks,
             FavouriteStore favourites,
@@ -108,11 +106,11 @@ final class ShopMenu {
         this.server = server;
         this.effects = effects;
         this.saveEffects = saveEffects;
-        this.profiles = profiles;
+        this.accounts = accounts;
         this.tryOns = tryOns;
         this.looks = looks;
         this.favourites = favourites;
-        this.collections = new CollectionShop(server, profiles, tryOns, this);
+        this.collections = new CollectionShop(server, accounts, tryOns, this);
     }
 
     void open(Player player) {
@@ -283,7 +281,7 @@ final class ShopMenu {
     }
 
     long mcoins(Player player) {
-        return profiles.profile(player.getUniqueId()).map(PlayerProfile::mcoins).orElse(0L);
+        return accounts.mcoins(player.getUniqueId());
     }
 
     private List<Entry> entries() {
@@ -370,10 +368,13 @@ final class ShopMenu {
         Slot slot = wanted.slot();
         List<Shelf> shelves = slot == null ? List.of() : Shelf.filled(slot);
         int tab = shelves.isEmpty() ? 0 : Math.clamp(wanted.tab(), 0, shelves.size() - 1);
+        // What the shop does not sell is not in its lists, only among the player's own things.
+        boolean mine = slot == null || wanted.onlyMine();
         List<Cosmetic> items = (slot == null ? List.of(Cosmetic.values()) : Cosmetic.inCategory(slot))
                 .stream()
                         .filter(cosmetic -> slot == null || Shelf.of(cosmetic) == shelves.get(tab))
                         .filter(cosmetic -> !wanted.onlyMine() || cosmetics.owns(cosmetic.id()))
+                        .filter(cosmetic -> cosmetic.forSale() || mine && cosmetics.owns(cosmetic.id()))
                         .filter(cosmetic -> !(slot == null || wanted.onlyFavourites()) || favourites.has(id, cosmetic))
                         .toList();
         int pages = Math.max(1, (items.size() + CARDS - 1) / CARDS);
@@ -473,15 +474,28 @@ final class ShopMenu {
         int[] pictures = worn.stream()
                 .mapToInt(here -> here.isEmpty() ? -1 : here.getFirst().ordinal())
                 .toArray();
+        Optional<Collection> given = Collection.given(CollectionShop.owns(cosmetics));
         Menu menu = new Menu(
                 SIZE,
                 pack
                         ? Component.text(
                                         ShopFont.wardrobe(
-                                                pictures, effects.hidesOthers(player.getUniqueId()), mcoins(player)),
+                                                pictures,
+                                                effects.hidesOthers(player.getUniqueId()),
+                                                given.isPresent(),
+                                                mcoins(player)),
                                         NamedTextColor.WHITE)
                                 .font(ShopFont.KEY)
                         : Text.text("<dark_aqua>Garderoba"));
+        given.ifPresent(outfit -> fill(
+                menu,
+                pack,
+                pack ? OWN_OUTFIT : new int[] {OWN_OUTFIT[OWN_OUTFIT.length / 2]},
+                CollectionShop.icon(cosmetics, outfit, "Kliknij, aby zobaczyć"),
+                (clicked, click) -> {
+                    clicked.playSound(CLICK);
+                    collections.openGiven(clicked, outfit);
+                }));
         fill(menu, pack, SUB_BALANCE_SLOTS, mcoinIcon(player), (clicked, click) -> buyMcoins(clicked));
         fill(
                 menu,
@@ -529,8 +543,7 @@ final class ShopMenu {
                 clicked.playSound(CLICK);
                 if (click.isRightClick()) {
                     for (Cosmetic cosmetic : here) {
-                        profiles.wearCosmetic(
-                                clicked.getUniqueId(), cosmetic.slot().id(), Optional.empty());
+                        accounts.wear(clicked.getUniqueId(), cosmetic.slot(), Optional.empty());
                     }
                     wardrobe(clicked);
                 } else {
@@ -545,7 +558,7 @@ final class ShopMenu {
                 icon(Material.BUCKET, "<red><b>Zdejmij wszystko", List.of("<gray>Rzeczy zostają Twoje.")),
                 (clicked, click) -> {
                     for (Slot slot : Slot.values()) {
-                        profiles.wearCosmetic(clicked.getUniqueId(), slot.id(), Optional.empty());
+                        accounts.wear(clicked.getUniqueId(), slot, Optional.empty());
                     }
                     clicked.playSound(CLICK);
                     wardrobe(clicked);
@@ -603,6 +616,9 @@ final class ShopMenu {
 
     private static final int[] EFFECTS_BUTTON = {48, 49, 50};
 
+    /** The middle of the wardrobe, where the outfit stands that came with the player's rank. */
+    private static final int[] OWN_OUTFIT = {20, 21, 22, 23, 24, 29, 30, 31, 32, 33, 38, 39, 40, 41, 42};
+
     /** Hides or shows other players' cosmetic effects for this player and says which it is now. */
     void toggleEffects(Player player) {
         boolean hidden = effects.toggle(player.getUniqueId());
@@ -622,11 +638,11 @@ final class ShopMenu {
         if (worn(cosmetics, cosmetic)) {
             lore.add("<aqua>Masz na sobie");
         } else if (cosmetics.owns(cosmetic.id())) {
-            lore.add("<green>Kupione");
+            lore.add(cosmetic.forSale() ? "<green>Kupione" : "<gold>Masz z rangą, nie ma tego w sklepie");
         } else {
             lore.add("<gray>Cena: <gold>" + Text.number(cosmetic.price()) + " mcoin");
         }
-        Collection.of(cosmetic).ifPresent(collection -> {
+        CollectionShop.of(cosmetics, cosmetic).ifPresent(collection -> {
             lore.add("");
             lore.add("<gold>" + collection.title());
             lore.addAll(CollectionShop.progress(cosmetics, collection));
@@ -642,9 +658,12 @@ final class ShopMenu {
     }
 
     private static ShopFont.State stateOf(Cosmetics cosmetics, Cosmetic cosmetic) {
-        return worn(cosmetics, cosmetic)
-                ? ShopFont.State.WORN
-                : cosmetics.owns(cosmetic.id()) ? ShopFont.State.OWNED : ShopFont.State.SALE;
+        if (worn(cosmetics, cosmetic)) {
+            return ShopFont.State.WORN;
+        }
+        return !cosmetics.owns(cosmetic.id())
+                ? ShopFont.State.SALE
+                : cosmetic.forSale() ? ShopFont.State.OWNED : ShopFont.State.GIVEN;
     }
 
     /** Slots of the product windows: the picture, the price line and the three buttons. */
@@ -658,6 +677,10 @@ final class ShopMenu {
     /** A product's own window: try it on, buy it (asks once more), put it on or off, star it. */
     void product(Player player, Cosmetic cosmetic) {
         Cosmetics cosmetics = cosmetics(player);
+        if (gone(cosmetics, cosmetic)) {
+            wardrobe(player);
+            return;
+        }
         UUID id = player.getUniqueId();
         confirming.forget(id);
         productOpened.put(id, System.currentTimeMillis());
@@ -685,7 +708,7 @@ final class ShopMenu {
                         Material.GOLD_INGOT,
                         "<gold><b>Kup za " + Text.number(cosmetic.price()) + " mcoin",
                         List.of("<gray>Zapytamy jeszcze raz przed zakupem."));
-            case OWNED -> icon(Material.LIME_DYE, "<green><b>Załóż", List.of());
+            case OWNED, GIVEN -> icon(Material.LIME_DYE, "<green><b>Załóż", List.of());
             case WORN -> icon(Material.BUCKET, "<white><b>Zdejmij", List.of());
         };
         fill(menu, pack, SECOND_BUTTON, action, (clicked, click) -> {
@@ -710,7 +733,7 @@ final class ShopMenu {
                     product(clicked, cosmetic);
                 });
         door(menu, pack, "Wróć", clicked -> back(clicked, cosmetic));
-        Collection.of(cosmetic)
+        CollectionShop.of(cosmetics, cosmetic)
                 .ifPresent(collection -> fill(
                         menu,
                         pack,
@@ -724,6 +747,11 @@ final class ShopMenu {
     }
 
     private static final int[] COLLECTION_BUTTON = {48, 49, 50};
+
+    /** Whether it came with a rank that the player lost while its window was open. */
+    private static boolean gone(Cosmetics cosmetics, Cosmetic cosmetic) {
+        return !cosmetic.forSale() && !cosmetics.owns(cosmetic.id());
+    }
 
     /**
      * Whether a click comes so soon after its window opened that it is the second one of the double click that opened
@@ -753,7 +781,7 @@ final class ShopMenu {
                                 cosmetic.price(),
                                 stateOf(cosmetics(player), cosmetic),
                                 favourites.has(player.getUniqueId(), cosmetic),
-                                Collection.of(cosmetic).isPresent(),
+                                CollectionShop.of(cosmetics(player), cosmetic).isPresent(),
                                 mcoins),
                 (confirm ? "Kupić: " : "") + cosmetic.displayName());
     }
@@ -761,13 +789,16 @@ final class ShopMenu {
     /** The middle button: put an owned thing on or off, or go and ask before buying. */
     private void act(Player player, Cosmetic cosmetic) {
         Cosmetics cosmetics = cosmetics(player);
-        Slot slot = cosmetic.slot();
         if (cosmetics.owns(cosmetic.id())) {
-            profiles.wearCosmetic(
+            accounts.wear(
                     player.getUniqueId(),
-                    slot.id(),
+                    cosmetic.slot(),
                     worn(cosmetics, cosmetic) ? Optional.empty() : Optional.of(cosmetic.id()));
             player.playSound(CLICK);
+            product(player, cosmetic);
+            return;
+        }
+        if (gone(cosmetics, cosmetic)) {
             product(player, cosmetic);
             return;
         }
@@ -820,14 +851,14 @@ final class ShopMenu {
         if (!confirming.confirm(player.getUniqueId(), cosmetic, System.currentTimeMillis())) {
             return;
         }
-        CosmeticPurchase result = profiles.buyCosmetic(player.getUniqueId(), cosmetic.id(), cosmetic.price());
+        CosmeticPurchase result = accounts.buy(player.getUniqueId(), cosmetic, cosmetic.price());
         switch (result) {
             case BOUGHT -> {
                 // A bought thing is no longer tried on: no "end of the fitting, buy it" after buying it.
                 if (tryOns.only(player.getUniqueId(), List.of(cosmetic))) {
                     tryOns.stop(player.getUniqueId());
                 }
-                profiles.wearCosmetic(player.getUniqueId(), cosmetic.slot().id(), Optional.of(cosmetic.id()));
+                accounts.wear(player.getUniqueId(), cosmetic.slot(), Optional.of(cosmetic.id()));
                 player.playSound(BUY);
                 player.sendMessage(
                         Text.text("<green>Kupiono: " + cosmetic.fancyName() + "<green>! Masz to już na sobie."));
@@ -844,6 +875,10 @@ final class ShopMenu {
 
     /** Puts the cosmetic on for a short while, without buying it, and closes the menu to look. */
     private void tryOn(Player player, Cosmetic cosmetic) {
+        if (gone(cosmetics(player), cosmetic)) {
+            product(player, cosmetic);
+            return;
+        }
         tryOns.start(player.getUniqueId(), List.of(cosmetic), System.currentTimeMillis());
         player.closeInventory();
         player.playSound(CLICK);
@@ -892,7 +927,7 @@ final class ShopMenu {
                     LookSets current = looks.get(clicked.getUniqueId());
                     Cosmetics mine = cosmetics(clicked);
                     for (Slot slot : Slot.values()) {
-                        profiles.wearCosmetic(clicked.getUniqueId(), slot.id(), current.wornIn(index, slot.id(), mine));
+                        accounts.wear(clicked.getUniqueId(), slot, current.wornIn(index, slot.id(), mine));
                     }
                     clicked.playSound(BUY);
                     clicked.sendMessage(Text.text("<green>Założono zestaw " + (index + 1) + "."));
@@ -903,7 +938,7 @@ final class ShopMenu {
         menu.set(45, backToShop(), (clicked, click) -> open(clicked));
         menu.set(53, icon(Material.BUCKET, "<gray>Zdejmij wszystko", List.of()), (clicked, click) -> {
             for (Slot slot : Slot.values()) {
-                profiles.wearCosmetic(clicked.getUniqueId(), slot.id(), Optional.empty());
+                accounts.wear(clicked.getUniqueId(), slot, Optional.empty());
             }
             clicked.playSound(CLICK);
             looks(clicked);
@@ -945,9 +980,7 @@ final class ShopMenu {
     }
 
     Cosmetics cosmetics(Player player) {
-        return profiles.profile(player.getUniqueId())
-                .map(PlayerProfile::cosmetics)
-                .orElse(Cosmetics.NONE);
+        return accounts.of(player.getUniqueId());
     }
 
     private ItemStack mcoinIcon(Player player) {

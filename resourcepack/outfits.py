@@ -24,9 +24,13 @@ SOURCE = os.path.join(HERE, "..", "kosmetyki", "src", "main", "java", "pl", "mch
 SIZE = 640
 BLOCK = 1 / 0.9375    # wings3d counts in sixteenths of a block, the figure in pixels of the skin
 
+# The owner's outfit is made for the owner's own skin, so its figure has the colours of that one.
+FIGURES = {"WLASCICIEL": {"shirt": "#1D2536", "legs": "#171D2B", "skin": "#F0B32A", "eyes": "#15100A"}}
+
 
 def collections():
-    """(ENUM NAME, title, [helmet, armour, gloves, boots, cape, wings]) of every collection, in the order of the enum."""
+    """(ENUM NAME, title, [helmet, armour, gloves, boots, cape, wings]) of every collection, in the order of the enum;
+    the one that comes with a rank has no wings."""
     with open(SOURCE, encoding="utf-8") as f:
         found = re.findall(r'(\w+)\(\s*"([^"]+)",((?:\s*Cosmetic\.\w+,?)+)\)', f.read())
     return [(name, title, re.findall(r"Cosmetic\.(\w+)", parts)) for name, title, parts in found]
@@ -55,9 +59,10 @@ def coat(name):
         limb(low, -4, 4, 0, 0.5, 0, True), limb(low, -4, 8, 16, 0.5)]}, glow_from=99)
 
 
-def dressed(parts, wings):
+def dressed(parts, wings, figure=None):
     """The faces of a figure in all of it: with the wings or with the cape, which take the same place."""
-    out = sparks.body()
+    out = sparks.body(**(figure or {}))
+    wings = wings and any(part.lower() in wings3d.WINGS for part in parts)
     for name in (part.lower() for part in parts):
         if name in wings3d.WINGS:
             if wings:
@@ -73,9 +78,9 @@ def dressed(parts, wings):
     return out
 
 
-def picture(parts, wings, size=SIZE):
+def picture(parts, wings, size=SIZE, figure=None):
     """The figure from the front, cut to what there is of it."""
-    out = render3d.render(dressed(parts, wings), size, 205, 10, 0.01, 2, lamp=(0.62, 0.46))[0]
+    out = render3d.render(dressed(parts, wings, figure), size, 205, 10, 0.01, 2, lamp=(0.62, 0.46))[0]
     return out.crop(out.getbbox())
 
 
@@ -83,15 +88,16 @@ def _draw(job):
     return picture(*job)
 
 
-def pictures(wings=True, size=SIZE):
-    """Every collection on its figure, in the order of the enum."""
-    return cores.each(_draw, [(parts, wings, size) for _, _, parts in collections()])
+def pictures(which=None, wings=True, size=SIZE):
+    """These collections, or every one in the order of the enum, each on its figure."""
+    return cores.each(_draw, [(parts, wings, size, FIGURES.get(name)) for name, _, parts in which or collections()])
 
 
 def board(path, cell=360):
-    out = Image.new("RGB", (5 * cell, 4 * cell), (16, 36, 58))
+    lines = -(-len(collections()) // 5)
+    out = Image.new("RGB", (5 * cell, 2 * lines * cell), (16, 36, 58))
     for row, wings in enumerate((True, False)):
-        for i, one in enumerate(pictures(wings, cell)):
+        for i, one in enumerate(pictures(None, wings, cell)):
             out.paste(one, (i % 5 * cell + (cell - one.width) // 2, (2 * (i // 5) + row) * cell + (cell - one.height) // 2), one)
     out.save(path)
 

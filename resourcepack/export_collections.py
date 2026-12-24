@@ -43,9 +43,10 @@ def main():
             shutil.rmtree(entry.path)
     known = {name: (slot, label, cost) for name, slot, label, cost in products.cosmetics()}
     catalog = []
-    collections = outfits.collections()
+    # Without the outfit that comes with a rank: the shop does not sell it.
+    collections = [one for one in outfits.collections() if all(known[name][2] is not None for name in one[2])]
     pictures = products.pictures([name for _, _, parts in collections for name in parts])
-    for folder, (key, title, parts), figure in zip(FOLDERS, collections, outfits.pictures()):
+    for folder, (key, title, parts), figure in zip(FOLDERS, collections, outfits.pictures(collections), strict=True):
         base = os.path.join(OUT, folder)
         os.makedirs(base)
         figure.save(os.path.join(base, "outfit.webp"), quality=90)

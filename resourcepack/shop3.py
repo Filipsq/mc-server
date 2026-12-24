@@ -387,13 +387,17 @@ FAVOURITES = 8          # the "category" of the favourites list, for its name an
 TILE_ON = 0xE36C        # a lit tile of the wardrobe: upper row, lower row
 SMALL = 0xEC00          # + number of the cosmetic: its small picture on an upper tile; + 0x100 on a lower one
 COLLECTIONS = 9         # the "category" of the list of collections, for its name and emblem
+GIVEN = 10              # the "category" of an outfit that came with a rank, for its emblem
 NO_FILTER = 0xE3B5      # empty window over the "only mine" and "favourites" buttons, for lists without them
 COLLECTION_BIG = 0xEB00     # + number of the collection in the Collection enum: a figure that wears all of it
 COLLECTION_NAME = 0xEB20    # + 2 * the same number: its name, in two pieces
 COLLECTION_CARD = 0xEB40    # + the same number: the figure on a card
-COLLECTION_PARTS = 0xEB60   # + the same number: the button with its six things
+COLLECTION_PARTS = 0xEB60   # + the same number: the button with its things
 COLLECTION_HINT = 0xEB80    # + 3 * which list: a line of text in the place of the tabs, in three pieces
-HINTS = ("Cały strój naraz, taniej niż osobno", "Każdą rzecz kupisz też osobno")
+HINTS = ("Cały strój naraz, taniej niż osobno", "Każdą rzecz kupisz też osobno", "Dostajesz z rangą, nie ma tego w sklepie")
+OWN_OUTFIT = 0xEB90         # the middle of the wardrobe of someone whose rank came with an outfit, in two pieces
+GIVEN_CARD = 0xEB92         # a card of something that came with a rank
+GIVEN_CHIP = 0xEB93         # the same in place of the price
 
 # Tiles of the wardrobe, in the order of the categories of the main window: column and row of each.
 WARDROBE_TILES = [(1, 2), (0, 2), (0, 3), (1, 3), (7, 2), (8, 2), (7, 3), (8, 3)]
@@ -636,14 +640,14 @@ def collection_button():
     return done(image)
 
 
-def chip(worn):
-    """"Owned" or "worn", laid over the price pill."""
-    color = ACTIVE if worn else OWNED
+def chip(state):
+    """"Owned", "worn" or "with the rank", laid over the price pill."""
+    label, color = STATES[state]
     image = piece((64, 13))
     panel(image, (0, 0, 64, 13), 6.5, mix(color, "#0A1626", 0.68), mix(color, "#081220", 0.8), color, 0.7)
     d = ImageDraw.Draw(image)
     d.line((s(13), s(6.7), s(15.4), s(9.1), s(19.4), s(4.3)), fill=rgb(color), width=s(1.3), joint="curve")
-    text(image, (36, 6.6), "Założone" if worn else "Kupione", 5.2, "#FFFFFF", anchor="mm")
+    text(image, (36, 6.6), label, 5.2, "#FFFFFF", anchor="mm")
     return done(image)
 
 
@@ -679,6 +683,15 @@ def collections_emblem():
     return done(image)
 
 
+def given_emblem(headwear):
+    import products
+    image = piece((16, 16))
+    glow(image, (8, 8), 10, PRICE, 140)
+    pic = products.picture(headwear, 256, margin=0.02)
+    place(image, pic.crop(pic.getbbox()), (0.5, 0.5, 15.5, 15.5), shadow=False)
+    return done(image)
+
+
 def collection_big(figure):
     image = piece((64, 64))
     place(image, figure, (1, 0.5, 63, 60))
@@ -696,10 +709,34 @@ def collection_parts(parts):
     import products
     image = piece((64, 14))
     panel(image, (0, 0, 64, 14), 4, "#16395A", "#0E2740", None, 0.5, rgb("#FFFFFF", 110))
+    left = 32.1 - 5.1 * len(parts)
     for i, name in enumerate(parts):
         pic = products.picture(name, 128, margin=0.02)
-        place(image, pic.crop(pic.getbbox()), (1.5 + 10.2 * i, 2, 11.5 + 10.2 * i, 12), shadow=False)
+        place(image, pic.crop(pic.getbbox()), (left + 10.2 * i, 2, left + 10 + 10.2 * i, 12), shadow=False)
     return done(image)
+
+
+def own_outfit(figure, title):
+    """The middle of the wardrobe of someone whose rank came with an outfit: a figure in it on a golden stage, its name and
+    a button. Two pieces side by side, laid over the stage of everybody else."""
+    image = piece((88, 52))
+    panel(image, (0, 0, 88, 52), 5, "#24405C", "#0B1828", PRICE, 1.0, rgb("#FFF3C4", 200))
+    glow(image, (23, 24), 30, PRICE, 90)
+    glow(image, (23, 40), 26, ACTIVE, 80)
+    d = ImageDraw.Draw(image)
+    d.ellipse((s(4), s(40), s(42), s(50)), outline=rgb(PRICE, 150), width=max(1, s(0.5)))
+    d.ellipse((s(9), s(42), s(37), s(48.6)), outline=rgb("#FFE9A8", 90), width=max(1, s(0.4)))
+    place(image, figure, (3, 1.5, 43, 47.5))
+    first, last = title.split(" ", 1)
+    text(image, (64, 13), first, 5.4, "#FFFFFF", anchor="mm")
+    size = 7
+    while font(size).getlength(last) > 40 * U:
+        size -= 0.2
+    text(image, (64, 20.5), last, size, PRICE, anchor="mm")
+    panel(image, (47, 29, 81, 41), 5, "#FFCB45", "#E89A1E", "#FFE9A8", 0.6, rgb("#FFFFFF", 150))
+    text(image, (64, 35.1), "Otwórz", 5.2, "#3A2200", anchor="mm", shadow=False)
+    out = done(image)
+    return [out.crop((44 * OUT * i, 0, 44 * OUT * (i + 1), out.height)) for i in range(2)]
 
 
 def hint(label):
@@ -739,8 +776,12 @@ def cards_window():
     return finish(image)
 
 
+STATES = {"owned": ("Kupione", OWNED), "worn": ("Założone", ACTIVE), "given": ("Z rangą", PRICE)}
+
+
 def card(state):
-    """A product's card, 36x54: for sale (a price pill), owned (a green pill) or worn (lit, turquoise)."""
+    """A product's card, 36x54: for sale (a price pill), owned (a green pill), worn (lit, turquoise) or got with a rank
+    (a golden pill without a price)."""
     image = piece((36, 54))
     worn = state == "worn"
     panel(image, (1, 1, 35, 53), 4.5, "#1B4468" if worn else "#17395A", "#0C1E33", ACTIVE if worn else BORDER,
@@ -750,11 +791,11 @@ def card(state):
         panel(image, (3, 40, 33, 51), 5.5, "#0A1626", "#081220", PRICE, 0.6)
         image.alpha_composite(coin(7), s(4.5, 42))
     else:
-        color = ACTIVE if worn else OWNED
+        label, color = STATES[state]
         panel(image, (3, 40, 33, 51), 5.5, mix(color, "#0A1626", 0.72), mix(color, "#081220", 0.82), color, 0.6)
         d = ImageDraw.Draw(image)
         d.line((s(6.5), s(45.6), s(8.5), s(47.6), s(11.8), s(43.6)), fill=rgb(color), width=s(1.2), joint="curve")
-        text(image, (22.5, 45.4), "Założone" if worn else "Kupione", 4.1, "#FFFFFF", anchor="mm")
+        text(image, (22.5, 45.4), label, 4.1, "#FFFFFF", anchor="mm")
     return done(image)
 
 
@@ -847,8 +888,10 @@ def build(kit, with_products=True):
     add(collection_button(), "przycisk_kolekcja.png", 108, COLLECTION_BUTTON)
     add(effects_switch(False), "efekty_innych_widoczne.png", 107, EFFECTS_SWITCH)
     add(effects_switch(True), "efekty_innych_ukryte.png", 107, EFFECTS_SWITCH + 1)
-    add(chip(False), "plakietka_kupione.png", 38, CHIP)
-    add(chip(True), "plakietka_zalozone.png", 38, CHIP + 1)
+    add(chip("owned"), "plakietka_kupione.png", 38, CHIP)
+    add(chip("worn"), "plakietka_zalozone.png", 38, CHIP + 1)
+    add(chip("given"), "plakietka_z_ranga.png", 38, GIVEN_CHIP)
+    add(card("given"), "karta_given.png", CARD_TOP, GIVEN_CARD)
     for row in (0, 1):
         add(tile_on(), f"kafel_garderoby_{row}.png", 53 + 18 * row, TILE_ON + row)
     add(star_emblem(), "znak_ulubione.png", 7, EMBLEM + FAVOURITES)
@@ -883,6 +926,7 @@ def build(kit, with_products=True):
             for half, part in enumerate(words):
                 add(part, f"nazwa_{name.lower()}_{half}.png", 8, NAME + 2 * i + half)
             layout.append(f"product {i} {name} {export_cosmetics.shelf(name, _slot)}")
+        prices = {name: price for name, _slot, _label, price in everything}
         for i, ((name, title, parts), figure) in enumerate(zip(outfits.collections(), outfits.pictures())):
             low = name.lower()
             add(fewer(collection_big(figure)), f"kolekcja_{low}.png", 40, COLLECTION_BIG + i)
@@ -890,6 +934,10 @@ def build(kit, with_products=True):
             add(fewer(collection_parts(parts)), f"kolekcja_{low}_rzeczy.png", BUTTON_TOPS[-1], COLLECTION_PARTS + i)
             for half, part in enumerate(name_pieces(title)):
                 add(fewer(part), f"kolekcja_{low}_nazwa_{half}.png", 8, COLLECTION_NAME + 2 * i + half)
+            if any(prices[part] is None for part in parts):
+                add(fewer(given_emblem(parts[0])), "znak_z_ranga.png", 7, EMBLEM + GIVEN)
+                for half, part in enumerate(own_outfit(figure, title)):
+                    add(fewer(part), f"garderoba_wlasny_{half}.png", 54, OWN_OUTFIT + half)
             layout.append(f"collection {i} {name}")
     advances = {}
     for bit in range(9):
@@ -963,9 +1011,9 @@ def product_shot(key, name, label, price, state, favourite, amount):
     if state == "sale":
         number(shot, digits(), str(price), 161, BIG_PRICE_TOP, DIGIT_ADVANCE)
     else:
-        put(shot, chip(state == "worn"), 101, 38)
+        put(shot, chip(state), 101, 38)
     put(shot, button_label(0), 101, 55)
-    put(shot, button_label({"sale": 1, "owned": 2, "worn": 3}[state]), 101, 73)
+    put(shot, button_label({"sale": 1, "owned": 2, "given": 2, "worn": 3}[state]), 101, 73)
     put(shot, button_label(5 if favourite else 4), 101, 91)
     return shot
 

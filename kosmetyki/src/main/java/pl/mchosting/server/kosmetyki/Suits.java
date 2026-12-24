@@ -17,8 +17,6 @@ import org.joml.Vector3f;
 import pl.mchosting.server.api.Cosmetics;
 import pl.mchosting.server.api.Outfit;
 import pl.mchosting.server.api.Outfits;
-import pl.mchosting.server.api.PlayerProfile;
-import pl.mchosting.server.api.ProfileService;
 
 /**
  * The suits games put on players ({@link Outfits}): the parts that hang on the body are item displays which ride the
@@ -59,15 +57,15 @@ final class Suits implements Outfits {
     }
 
     private final Plugin plugin;
-    private final ProfileService profiles;
+    private final Accounts accounts;
     private final TryOns tryOns;
     private final Map<UUID, Suit> suits = new HashMap<>();
     /** The players whose bought cosmetics a game hides, and what they wore then. */
     private final Map<UUID, Map<String, String>> hidden = new HashMap<>();
 
-    Suits(Plugin plugin, ProfileService profiles, TryOns tryOns) {
+    Suits(Plugin plugin, Accounts accounts, TryOns tryOns) {
         this.plugin = plugin;
-        this.profiles = profiles;
+        this.accounts = accounts;
         this.tryOns = tryOns;
     }
 
@@ -112,7 +110,7 @@ final class Suits implements Outfits {
 
     @Override
     public void hideBought(UUID player, boolean hide) {
-        if (hide) hidden.put(player, bought(player).equipped());
+        if (hide) hidden.put(player, accounts.of(player).equipped());
         else hidden.remove(player);
     }
 
@@ -120,7 +118,7 @@ final class Suits implements Outfits {
     public boolean boughtHidden(UUID player) {
         Map<String, String> then = hidden.get(player);
         if (then == null) return false;
-        if (then.equals(bought(player).equipped())) return true;
+        if (then.equals(accounts.of(player).equipped())) return true;
         // Whoever puts on something new in the shop wants to see it.
         hidden.remove(player);
         return false;
@@ -128,18 +126,14 @@ final class Suits implements Outfits {
 
     @Override
     public boolean wearsBought(UUID player) {
-        Cosmetics bought = bought(player);
+        Cosmetics bought = accounts.of(player);
         return Arrays.stream(Slot.values())
                 .anyMatch(slot -> Wearers.wearing(bought, slot).isPresent());
     }
 
     /** What shows on a player: what they bought and wear, unless a game hides it, and what they are trying on. */
     Cosmetics shown(UUID player, List<Cosmetic> tried) {
-        return TryOns.apply(boughtHidden(player) ? Cosmetics.NONE : bought(player), tried);
-    }
-
-    private Cosmetics bought(UUID player) {
-        return profiles.profile(player).map(PlayerProfile::cosmetics).orElse(Cosmetics.NONE);
+        return TryOns.apply(boughtHidden(player) ? Cosmetics.NONE : accounts.of(player), tried);
     }
 
     /** What a player wears, {@link Outfit#NONE} when no game dressed them. */

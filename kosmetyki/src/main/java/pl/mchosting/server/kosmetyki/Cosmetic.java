@@ -9,9 +9,10 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * Every cosmetic for sale, with its mcoin price. Only looks: nothing here changes a game. The look of each one is in {@link
- * CosmeticLook}; their 3D models ({@code mchosting:kosmetyki/<id with _>}) are drawn by {@code resourcepack/gear3d.py}, the
- * wings by {@code resourcepack/wings3d.py}.
+ * Every cosmetic, with its mcoin price; the few without one are not for sale and come with a rank ({@link RankGifts}).
+ * Only looks: nothing here changes a game. The look of each one is in {@link CosmeticLook}; their 3D models
+ * ({@code mchosting:kosmetyki/<id with _>}) are drawn by {@code resourcepack/gear3d.py}, the wings by
+ * {@code resourcepack/wings3d.py}.
  */
 enum Cosmetic {
     AURA_ZIELONA(Slot.AURA, "Mała zielona aura", "<green>", 40),
@@ -193,18 +194,33 @@ enum Cosmetic {
     GLOWA_HELM_TECZY(Slot.GLOWA, "Hełm Tęczy", "<light_purple>", 250),
     ZBROJA_TECZY(Slot.ZBROJA, "Zbroja Tęczy", "<light_purple>", 400),
     GLOWA_HELM_DRZEWA_ZYCIA(Slot.GLOWA, "Hełm Drzewa Życia", "<green>", 250),
-    ZBROJA_DRZEWA_ZYCIA(Slot.ZBROJA, "Zbroja Drzewa Życia", "<green>", 400);
+    ZBROJA_DRZEWA_ZYCIA(Slot.ZBROJA, "Zbroja Drzewa Życia", "<green>", 400),
+    GLOWA_KORONA_WLASCICIELA(Slot.GLOWA, "Korona Właściciela", "<gold>"),
+    ZBROJA_WLASCICIELA(Slot.ZBROJA, "Garnitur Właściciela", "<gold>"),
+    REKAWICE_WLASCICIELA(Slot.REKAWICE, "Rękawice Właściciela", "<gold>"),
+    BUTY_WLASCICIELA(Slot.BUTY, "Buty Właściciela", "<gold>");
 
     private final Slot slot;
     private final String displayName;
     private final String color;
     private final long price;
+    private final boolean forSale;
 
     Cosmetic(Slot slot, String displayName, String color, long price) {
+        this(slot, displayName, color, price, true);
+    }
+
+    /** Something nobody can buy: it comes with a rank. */
+    Cosmetic(Slot slot, String displayName, String color) {
+        this(slot, displayName, color, 0, false);
+    }
+
+    Cosmetic(Slot slot, String displayName, String color, long price, boolean forSale) {
         this.slot = slot;
         this.displayName = displayName;
         this.color = color;
         this.price = price;
+        this.forSale = forSale;
     }
 
     Slot slot() {
@@ -220,9 +236,14 @@ enum Cosmetic {
         return color + displayName;
     }
 
-    /** Mcoins. */
+    /** Mcoins; nothing for what is not for sale. */
     long price() {
         return price;
+    }
+
+    /** Whether the shop sells it. What it does not sell shows only to those whose rank gives it to them. */
+    boolean forSale() {
+        return forSale;
     }
 
     /** Id in the player's account: "skrzydla.aniola". */
@@ -249,7 +270,7 @@ enum Cosmetic {
         return name.startsWith("PLECAK_") ? BackMount.PACK : BackMount.CAPE;
     }
 
-    /** Everything sold in a shop category: for the auras also the trails and the teleports. */
+    /** Everything in a shop category: for the auras also the trails and the teleports. */
     static List<Cosmetic> inCategory(Slot category) {
         return Arrays.stream(values())
                 .filter(c -> c.slot.category() == category)
