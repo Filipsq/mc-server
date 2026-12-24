@@ -16,7 +16,7 @@ import pl.mchosting.server.legendy.MenuArt.Align;
  */
 final class MapScreen extends MenuScreen {
     static final int[] ENTER = {48, 49, 50};
-    static final int COUNTER = 8;
+    static final int COUNTER = 8, TALE = 46;
 
     private int region;
     private int selected;
@@ -75,6 +75,16 @@ final class MapScreen extends MenuScreen {
             put(DungeonMap.slots(region)[i], node(dungeon, state, partner), () -> select(dungeon, state));
         }
         area(ENTER, enter(partner), () -> enter());
+        if (!nightmare && Tale.of(region) != null && Theatre.seen(member, region))
+            put(
+                    TALE,
+                    item(Material.WRITTEN_BOOK)
+                            .name(GOLD + "Opowieść wędrowca")
+                            .line("Kim był kiedyś " + Battle.BOSSES[region] + "?")
+                            .action("LPM", "posłuchaj jeszcze raz")
+                            .model(player, "menu", "tale")
+                            .build(),
+                    () -> menus.tale(member, region));
         if (Tutorial.active(member)) point(ENTER[1]);
         back(nightmare ? "Próby Mistrzów" : "menu Legend", () -> {
             if (nightmare) menus.trials(member);

@@ -94,12 +94,29 @@ final class Delve {
         return originZ + .5 - p.getZ();
     }
 
+    /** The middle of the glade where a dungeon begins. */
+    static Location glade(Expedition room, int level) {
+        return new Location(
+                room.world,
+                room.x + Vault.roomX(Chart.ENTRANCE, Chart.MIDDLE) + .5,
+                65,
+                Vault.originZ(level) - Vault.middle(Chart.ENTRANCE) + .5);
+    }
+
+    /** Where the party stands in the glade at first. */
+    static Location start(Location glade) {
+        Location at = glade.clone().add(0, 0, 8);
+        at.setYaw(180);
+        return at;
+    }
+
     Location center() {
         return at(Vault.roomX(floor, lane), 65, Vault.middle(floor));
     }
 
     Location spawn() {
-        Location at = center().add(0, 0, Vault.shape(floor) == Shape.HALL ? 13 : floor < 0 ? 8 : 6);
+        if (floor < 0) return start(center());
+        Location at = center().add(0, 0, Vault.shape(floor) == Shape.HALL ? 13 : 6);
         at.setYaw(180);
         return at;
     }

@@ -91,6 +91,7 @@ final class SfxPackTest {
                 SfxPlan.STAGE_BURST_RARE,
                 SfxPlan.STAGE_BURST_ULTIMATE,
                 SfxPlan.STAGE_RESULT));
+        for (Tale tale : Tales.ALL) for (Tale.Sound sound : tale.sounds()) keys.add(sound.key());
         for (SfxPlan.Vanilla vanilla : SfxPlan.VANILLA.values())
             keys.addAll(List.of(vanilla.skill(), vanilla.ultimate()));
         return keys;

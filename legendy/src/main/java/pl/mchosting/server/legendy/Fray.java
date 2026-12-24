@@ -469,7 +469,7 @@ final class Fray {
             }
             // The lobby is where weapons are tried out; a fight starts with a new, empty bar.
             // Neither a hint nor sparks of the weapon come between a player and the eggs they are hatching.
-            boolean watching = room.plaza.hatchery.staged(m);
+            boolean watching = room.watching(m);
             if (room.battle == null && !room.arriving() && !watching && m.chain.rest(now) && !Tutorial.active(m))
                 hint(m, "<light_purple><bold>Ultimate gotowy</bold> <white>• naciśnij F");
             if (now % 2 == 0) hud(m);
@@ -1598,7 +1598,7 @@ final class Fray {
         if (m.player.hasResourcePack()) {
             if (m.hud != null) m.player.hideBossBar(m.hud);
             m.hud = null;
-            if (room.battle != null) LegendsHud.skills(m, now);
+            if (room.battle != null && !room.watching(m)) LegendsHud.skills(m, now);
             return;
         }
         WeaponSpec weapon = m.fighter.weapon();

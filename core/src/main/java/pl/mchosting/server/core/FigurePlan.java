@@ -9,7 +9,8 @@ import org.joml.Vector3f;
 /**
  * How a figure moves, read from its file in postacie/ (written by resourcepack/npc/build.py). A figure is a set of parts;
  * every part gets orders: at a tick, go to a place and a turn, and take that many ticks. After {@link #beat} ticks it all
- * starts again.
+ * starts again, unless the figure plays only {@link #once}: then its first orders say how it stands before it begins, and it
+ * stays as the last ones left it.
  *
  * <p>The file counts in pixels of the model, whose face looks to -z. An item display draws its model turned half around, so
  * here everything is turned too: x to the figure's left hand, y up, z to where it faces.
@@ -50,14 +51,16 @@ final class FigurePlan {
     }
 
     final int beat;
+    final boolean once;
     /** How high the eyes are, in pixels. */
     final float eyes;
 
     final List<Part> parts;
     final List<Event> events;
 
-    private FigurePlan(int beat, float eyes, List<Part> parts, List<Event> events) {
+    private FigurePlan(int beat, boolean once, float eyes, List<Part> parts, List<Event> events) {
         this.beat = beat;
+        this.once = once;
         this.eyes = eyes;
         this.parts = List.copyOf(parts);
         this.events = List.copyOf(events);
@@ -65,6 +68,7 @@ final class FigurePlan {
 
     static FigurePlan read(Stream<String> lines) {
         int beat = 0;
+        boolean once = false;
         float eyes = 0;
         List<Part> parts = new ArrayList<>();
         List<Event> events = new ArrayList<>();
@@ -75,6 +79,7 @@ final class FigurePlan {
                 case "figura" -> {
                     beat = Integer.parseInt(word[1]);
                     eyes = Float.parseFloat(word[2]);
+                    once = word.length > 3 && word[3].equals("raz");
                 }
                 case "czesc" ->
                     parts.add(new Part(word[1], word.length > 2 && word[2].equals(HEAD), new ArrayList<>()));
@@ -96,7 +101,7 @@ final class FigurePlan {
         }
         if (beat < 1 || parts.isEmpty() || parts.stream().anyMatch(part -> part.orders.isEmpty()))
             throw new IllegalArgumentException("Not a figure");
-        return new FigurePlan(beat, eyes, parts, events);
+        return new FigurePlan(beat, once, eyes, parts, events);
     }
 
     private static Vector3f turned(String[] word, int from) {
@@ -104,10 +109,16 @@ final class FigurePlan {
                 -Float.parseFloat(word[from]), Float.parseFloat(word[from + 1]), -Float.parseFloat(word[from + 2]));
     }
 
+    /** The tick of the plan at any tick of the clock. */
+    private int now(int tick) {
+        return once ? Math.clamp(tick, 0, beat) : Math.floorMod(tick, beat);
+    }
+
     /** Where a part is at a tick, as a player sees it. */
     Pose pose(Part part, int tick) {
-        int now = Math.floorMod(tick, beat), i = part.last(now);
-        Order order = part.orders.get(i), before = part.orders.get(Math.floorMod(i - 1, part.orders.size()));
+        int now = now(tick), i = part.last(now);
+        Order order = part.orders.get(i),
+                before = part.orders.get(once ? Math.max(0, i - 1) : Math.floorMod(i - 1, part.orders.size()));
         float done = Math.min(1, Math.floorMod(now - order.tick, beat) / (float) order.ticks);
         return new Pose(
                 new Vector3f(before.at).lerp(order.at, done), new Quaternionf(before.turn).slerp(order.turn, done));
@@ -115,7 +126,7 @@ final class FigurePlan {
 
     /** The order a part follows at a tick, with the ticks that are left of it. For a part that did not move so far. */
     Order rest(Part part, int tick) {
-        int now = Math.floorMod(tick, beat);
+        int now = now(tick);
         Order order = part.orders.get(part.last(now));
         return new Order(now, Math.max(1, order.ticks - Math.floorMod(now - order.tick, beat)), order.at, order.turn);
     }

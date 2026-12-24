@@ -8,15 +8,17 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Supplier;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.World;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
@@ -47,6 +49,9 @@ final class RigBoss {
     private final Rig rig;
     private final BossMotion motion;
     private final Location base;
+    /** Who sees the dust he raises; null: everybody near, and they hear him too. */
+    private final Supplier<List<Player>> audience;
+
     private final List<ItemDisplay> bones = new ArrayList<>();
 
     private int clock, allowed;
@@ -86,6 +91,16 @@ final class RigBoss {
 
     /** @param still a figure for the gallery: it stands ready at once and never moves */
     RigBoss(Location at, int zone, boolean still) {
+        this(at, zone, still, null);
+    }
+
+    /** The boss of a {@link Tale}: nobody sees his bones until they are shown to them, and the tale has his voice. */
+    RigBoss(Location at, int zone, Supplier<List<Player>> audience) {
+        this(at, zone, false, audience);
+    }
+
+    private RigBoss(Location at, int zone, boolean still, Supplier<List<Player>> audience) {
+        this.audience = audience;
         key = KEYS[zone];
         rig = load(key);
         motion = switch (key) {
@@ -105,6 +120,7 @@ final class RigBoss {
         for (Rig.Bone bone : rig.bones())
             bones.add(base.getWorld().spawn(base, ItemDisplay.class, e -> {
                 e.setPersistent(false);
+                e.setVisibleByDefault(audience == null);
                 e.setItemStack(item(bone.name(), false));
                 e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
                 e.setBrightness(new Display.Brightness(15, 15));
@@ -113,6 +129,15 @@ final class RigBoss {
                         new Vector3f(), new Quaternionf(), new Vector3f(still ? 1 : .01f), new Quaternionf()));
             }));
         if (still) show(motion.tick(), 0);
+    }
+
+    /** Ticks from his first move to the moment he touches the ground. */
+    int drop() {
+        return motion.drop();
+    }
+
+    List<ItemDisplay> bones() {
+        return List.copyOf(bones);
     }
 
     private ItemStack item(String bone, boolean fury) {
@@ -253,8 +278,7 @@ final class RigBoss {
         }
         if (motion.swinging() && motion.edge() != null) {
             Vector3f edge = place(placed, motion.edge(), body, scale);
-            base.getWorld()
-                    .spawnParticle(Particle.CRIT, base.clone().add(edge.x, edge.y, edge.z), 6, .25, .25, .25, .05);
+            dust(Particle.CRIT, base.clone().add(edge.x, edge.y, edge.z), 6, .25, .25, .05, null);
         }
         if (motion.breath() != null) breathe(placed, motion.breath(), body, scale);
     }
@@ -384,30 +408,43 @@ final class RigBoss {
     }
 
     private void play(BossMotion.Cue cue) {
-        World world = base.getWorld();
         Voice voice = Voice.of(key);
         var floor = base.clone().subtract(0, 1, 0).getBlock().getBlockData();
         switch (cue) {
             case STEP -> {
-                world.playSound(base, voice.step, .9f, voice.pitch);
-                world.spawnParticle(Particle.BLOCK, base.clone().add(0, .1, 0), 8, .6, .05, .6, floor);
+                sound(voice.step, .9f, voice.pitch);
+                dust(Particle.BLOCK, base.clone().add(0, .1, 0), 8, .6, .05, 1, floor);
             }
             case LAND -> {
-                world.playSound(base, voice.land, 1.4f, voice.pitch);
-                world.spawnParticle(Particle.EXPLOSION, base.clone().add(0, .3, 0), 3, 1.2, .1, 1.2, 0);
-                world.spawnParticle(Particle.BLOCK, base.clone().add(0, .2, 0), 90, 2, .2, 2, floor);
+                sound(voice.land, 1.4f, voice.pitch);
+                dust(Particle.EXPLOSION, base.clone().add(0, .3, 0), 3, 1.2, .1, 0, null);
+                dust(Particle.BLOCK, base.clone().add(0, .2, 0), 90, 2, .2, 1, floor);
             }
-            case ROAR -> world.playSound(base, voice.roar, 1.6f, voice.pitch);
+            case ROAR -> sound(voice.roar, 1.6f, voice.pitch);
             case WINGS -> {
-                world.playSound(base, Sound.ENTITY_ENDER_DRAGON_FLAP, 1.1f, voice.pitch);
-                world.spawnParticle(Particle.CLOUD, base.clone().add(0, .2, 0), 14, 2, .1, 2, .08);
+                sound(Sound.ENTITY_ENDER_DRAGON_FLAP, 1.1f, voice.pitch);
+                dust(Particle.CLOUD, base.clone().add(0, .2, 0), 14, 2, .1, .08, null);
             }
             case FALL -> {
-                world.playSound(base, voice.fall, 1.4f, voice.pitch);
-                world.playSound(base, Sound.ITEM_MACE_SMASH_GROUND, 1.2f, .6f);
-                world.spawnParticle(Particle.BLOCK, base.clone().add(0, .2, 0), 60, 1.8, .2, 1.8, floor);
+                sound(voice.fall, 1.4f, voice.pitch);
+                sound(Sound.ITEM_MACE_SMASH_GROUND, 1.2f, .6f);
+                dust(Particle.BLOCK, base.clone().add(0, .2, 0), 60, 1.8, .2, 1, floor);
             }
         }
+    }
+
+    private void sound(Sound sound, float volume, float pitch) {
+        if (audience == null) base.getWorld().playSound(base, sound, volume, pitch);
+    }
+
+    /** @param wide how far around the place it spreads, and {@code high} up and down */
+    private void dust(
+            Particle particle, Location at, int count, double wide, double high, double speed, BlockData data) {
+        List<Player> who = audience == null ? null : audience.get();
+        base.getWorld()
+                .spawnParticle(
+                        particle, who, null, at.getX(), at.getY(), at.getZ(), count, wide, high, wide, speed, data,
+                        false);
     }
 
     private static float wrap(float angle) {

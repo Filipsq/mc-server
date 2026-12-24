@@ -1218,6 +1218,34 @@ def icon_compass():
     return pic_compass(32)
 
 
+def icon_tale():
+    """The open book of the wanderer's tales: a crown on one page, words on the other, and it can be played again."""
+    k = 8
+    big = Image.new("RGBA", (64 * k, 64 * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+
+    def p(*points):
+        return [(x * k, y * k) for x, y in points]
+    d.polygon(p((3, 15), (30, 20), (34, 20), (61, 15), (61, 51), (34, 57), (30, 57), (3, 51)), fill=rgb("#24124a"))
+    d.polygon(p((4.5, 16.5), (31, 21.5), (33, 21.5), (59.5, 16.5), (59.5, 49.5), (33, 55), (31, 55), (4.5, 49.5)), fill=rgb("#7a4fd0"))
+    for side in (-1, 1):
+        def q(*points):
+            return [((32 + side * x) * k, y * k) for x, y in points]
+        d.polygon(q((0, 18), (6, 12.5), (15, 11), (25, 13), (25, 45), (15, 43.5), (6, 45), (0, 50)), fill=rgb("#c9ab72"))
+        d.polygon(q((0, 17), (6, 11.5), (15, 10), (24, 12), (24, 43), (15, 41.5), (6, 43), (0, 48)), fill=rgb("#fbf1d4" if side < 0 else "#f3e4bd"))
+        d.polygon(q((0, 17), (4, 13), (4, 44.5), (0, 48)), fill=rgb("#dcc592"))
+    d.polygon(p((11, 33), (9.5, 21), (14.5, 25.5), (18.5, 18.5), (22.5, 25.5), (27, 21), (26, 33)), fill=rgb("#8a4d16"))
+    d.polygon(p((12.4, 31.6), (11.3, 24), (15, 27.6), (18.5, 21.6), (22, 27.6), (25.4, 24), (24.6, 31.6)), fill=rgb("#ffc83e"))
+    d.rectangle((12.4 * k, 34.5 * k, 24.6 * k, 37 * k), fill=rgb("#8a4d16"))
+    for y, x in ((19, 53), (24, 51), (29, 53), (34, 47)):
+        d.rounded_rectangle((38 * k, y * k, x * k, (y + 2.4) * k), radius=k, fill=rgb("#a78a5c"))
+    d.ellipse((38 * k, 36 * k, 64 * k - 1, 62 * k), fill=rgb("#0f3a24"))
+    d.ellipse((39.5 * k, 37.5 * k, 62.5 * k, 60.5 * k), fill=rgb("#ffd35a"))
+    d.ellipse((41.5 * k, 39.5 * k, 60.5 * k, 58.5 * k), fill=rgb("#1f9a5a"))
+    d.polygon(p((47.5, 42.8), (47.5, 55.2), (58, 49)), fill=rgb("#ffffff"))
+    return big.convert("RGBa").resize((64, 64), Image.LANCZOS).convert("RGBA")
+
+
 ICONS = {
     "node_done": lambda: icon_node("done"),
     "node_next": lambda: icon_node("next"),
@@ -1226,6 +1254,7 @@ ICONS = {
     "node_locked": lambda: icon_node("locked"),
     "egg_locked": icon_egg_locked,
     "compass": icon_compass,
+    "tale": icon_tale,
     "help": lambda: fit_square(pic_book("#3a5aa8")),
 }
 

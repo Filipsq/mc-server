@@ -44,6 +44,26 @@ Kto wchodzi do Legend pierwszy raz, przechodzi najpierw samouczek: siedem krokó
 - `/legendyadmin samouczek` zaczyna go od nowa (tylko obsługa), `/legendyadmin samouczek koniec` kończy bez nagrody.
 - Drogę po placu liczy `Trail` z bloków placu (omija fontannę, drzewa i ściany), więc po zmianie mapy nie trzeba niczego poprawiać. Obrazki rysuje `resourcepack/legendy_tutorial.py`.
 
+## Opowieść wędrowca (24.12.2026)
+
+Pomysł Fiqa: gdy ktoś wchodzi do nowej krainy pierwszy raz, zanim zacznie walczyć, ogląda krótką scenkę o jej bossie. Na razie ma ją tylko Zielona Dolina (Król Goblinów), na próbę.
+
+- **Historia:** opowiada ją Wędrowiec, ten sam we wszystkich krainach. Nie ma cienia, bo Cień od niego uciekł i chodzi po krainach z prezentami dla tych, którzy chcą być wielcy. Każdy boss dostał jeden z nich. W ostatniej krainie okazuje się, że Nox to właśnie Cień.
+- **Przebieg:** 14,5 sekundy, cztery zdania. Kamera leci od Wędrowca do małego goblina, zapada noc, Cień daje mu koronę i goblin wyrasta na Króla. Potem gracz wraca na swoje miejsce i zaczyna się zwykły loch.
+- **Raz:** scenka gra przy pierwszym wejściu do krainy, do dowolnego z jej pięciu lochów, w zwykłym trybie (nie w Próbach Mistrzów ani w samouczku). Shift ją pomija i też liczy się jako obejrzana. Jeszcze raz można ją zobaczyć w Mapie lochów, przyciskiem z książką.
+- **Duet:** gra, gdy choć jedno z dwojga jej nie widziało. Kto pominie, pomija tylko dla siebie i czeka, aż partner skończy.
+- Kto nie ma paczki zasobów, od razu zaczyna loch.
+- `/legendyadmin scenka [kraina 1–10]` pokazuje scenkę od razu, `/legendyadmin scenka zapomnij` sprawia, że przy następnym wejściu do krain zagra znowu.
+
+Nowa scenka dla krainy to:
+
+1. zdania w `legendy/src/main/resources/opowiesci.txt` (`*złote*`, `~fioletowe~`) i `python3 legendy_opowiesc.py` w `resourcepack` (zdania są obrazkami, czcionka `legendy_opowiesc`),
+2. postacie w `resourcepack/npc/opowiesc.py` ([jak grają](postacie.md#postacie-które-grają-scenę)),
+3. rozpiska w `Tales`: kamera, noc, kto kiedy wchodzi, iskry, dźwięki. Wszystko w tickach scenki i w kratkach od środka polany,
+4. muzyka w `resourcepack/legendy_opowiesc_dzwieki.py`.
+
+Kod: `Tale` (co w niej jest), `TaleCamera` (lot kamery), `TaleFace` (napisy i czarne pasy), `TaleStage` (gra scenkę), `Theatre` (komu i kiedy). Plugin i paczkę trzeba wgrać razem.
+
 ## Duety
 
 Okno Duet (`DuoScreen`, malowane w `resourcepack/legendy_gui_duo.py`) ma zakładki:

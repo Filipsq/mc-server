@@ -394,13 +394,15 @@ final class Duos {
                     player.getName());
     }
 
-    /** True (and the player is told) while an egg opens for them: the show would be left behind. */
+    /** True (and the player is told) while an egg opens or a tale is told for them: the show would be left behind. */
     private boolean busy(Player player, Expedition room) {
-        for (Member member : room.party)
-            if (member.player.equals(player) && room.plaza.hatchery.busy(member)) {
-                tell(player, WARNING + "Poczekaj na koniec wykluwania.", "");
-                return true;
-            }
+        for (Member member : room.party) {
+            if (!member.player.equals(player)) continue;
+            boolean tale = room.theatre.staged(member);
+            if (!tale && !room.plaza.hatchery.busy(member)) continue;
+            tell(player, WARNING + "Poczekaj na koniec " + (tale ? "opowieści." : "wykluwania."), "");
+            return true;
+        }
         return false;
     }
 

@@ -19,10 +19,11 @@ EASE = {"smooth": lambda t: .5 - .5 * math.cos(math.pi * t), "lin": lambda t: t,
 
 class Figure:
     """name: the folder of its models, also what the plugins ask for. beat: ticks until it starts again. eyes: their height,
-    for looking at a player."""
+    for looking at a player. once: it does not start again, an actor of a scene: before its first key and after its last one a
+    part stands still."""
 
-    def __init__(self, name, title, beat, eyes=28.):
-        self.name, self.title, self.beat, self.eyes = name, title, beat, eyes
+    def __init__(self, name, title, beat, eyes=28., once=False):
+        self.name, self.title, self.beat, self.eyes, self.once = name, title, beat, eyes, once
         self.parts, self.keys, self.events = {}, {}, []
 
     def part(self, name, piece, joint=(0, 0, 0), on=None):
@@ -59,6 +60,10 @@ class Figure:
         keys = self.keys[name]
         if not keys:
             return np.zeros(3), np.zeros(3)
+        if self.once:
+            t = min(max(t, keys[0][0]), keys[-1][0])
+            if t == keys[-1][0]:
+                return keys[-1][1], keys[-1][2]
         t %= self.beat
         later = next((i for i, k in enumerate(keys) if k[0] > t), None)
         b = keys[0] if later is None else keys[later]
@@ -95,7 +100,8 @@ class Figure:
         return self.parts[name][0].moved(-self.middle(name))
 
     def orders(self, name):
-        """[(tick, ticks it takes, the middle, quaternion)]: what to tell the display of a part, and when."""
+        """[(tick, ticks it takes, the middle, quaternion)]: what to tell the display of a part, and when. The first order of a
+        figure that plays once says where the part is before it all begins."""
         reach = max([8.] + [float(np.linalg.norm(b.at)) + float(np.max(b.half)) for b in self.local(name).boxes])
         probes = np.concatenate([np.eye(3), -np.eye(3), np.zeros((1, 3))]) * reach
         off = self.middle(name) - self.parts[name][1]
@@ -106,6 +112,8 @@ class Figure:
         if still:
             return [(0, 1, at[0][1], quats[0])]
         out, t = [], 0
+        if self.once:
+            out, t = [(0, 1, at[1][1], quats[1])], 1
         while t < self.beat:
             best = t + 1
             for end in range(t + 2, min(self.beat, t + LONGEST) + 1):

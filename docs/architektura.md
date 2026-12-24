@@ -19,7 +19,8 @@ core-api  ←  core (implementacja, rejestruje usługi)
 
 - `core-api`: rekordy i interfejsy (`PlayerProfile`, `ProfileService`, `LevelCurve`, `StatKey`/`Stats`, `DailyReward`, `MatchRewards`). Bez zależności od Paper, w pełni testowany.
 - `core`: implementacje usług. Klasy `core-api` są wbudowane w jar `core`, więc inne pluginy dostają je w czasie działania przez `join-classpath`.
-- `Figures` (`core-api`): ruchome postacie sprzedawców z paczki zasobów, rysuje je `core`. Opis: [postacie.md](postacie.md).
+- `Figures` (`core-api`): ruchome postacie z paczki zasobów (sprzedawcy i aktorzy scenek), rysuje je `core`. Opis: [postacie.md](postacie.md).
+- `SteadyGlide` (`core-api`): czysta logika płynnego lotu obiektów i kamer, używają jej Łowcy i Legendy.
 - Pluginy gier: `compileOnly(project(":core-api"))` i zależność `MchostingCore` w `paper-plugin.yml`.
 
 ## Serwery klientów: /hub i /wroc (mchosting-link)
