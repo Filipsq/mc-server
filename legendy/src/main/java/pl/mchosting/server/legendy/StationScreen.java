@@ -10,12 +10,12 @@ import pl.mchosting.server.legendy.Expedition.Member;
 import pl.mchosting.server.legendy.MenuArt.Align;
 
 /**
- * Windows of the smaller Colosseum stations (index of {@link Plaza#NAMES}): bestiary (2), duo
- * trade (3), daily quest (5), hall of records (6) and the Eclipse gallery (7). Each has its own painted window
+ * Windows of the smaller Colosseum stations (index of {@link Plaza#NAMES}): duo trade (3), daily quest (5), hall of
+ * records (6) and the Eclipse gallery (7); the bestiary is a {@link BestiaryScreen}. Each has its own painted window
  * (legendy_gui_stations.py) with labels in place; the numbers and the state of the button are written over it.
  */
 final class StationScreen extends MenuScreen {
-    static final int BESTIARY = 2, TRADE = 3, DAILY = 5, RECORDS = 6, GALLERY = 7;
+    static final int TRADE = 3, DAILY = 5, RECORDS = 6, GALLERY = 7;
     static final int DAILY_REWARD = 150;
     /** Where the title starts in its bar, and the room it has there. */
     static final int LABEL_X = 8, LABEL_WIDTH = 163;
@@ -36,13 +36,12 @@ final class StationScreen extends MenuScreen {
     }
 
     private boolean paged() {
-        return station == BESTIARY || station == RECORDS || station == GALLERY;
+        return station == RECORDS || station == GALLERY;
     }
 
     /** The title of a window over {@code page}; short enough for the bar with every region's name. */
     static String label(int station, int page) {
         return switch (station) {
-            case BESTIARY -> "Bestiariusz • " + Atlas.REGIONS[page];
             case RECORDS -> "Rekordy • " + Atlas.REGIONS[page];
             case GALLERY ->
                 "Galeria • "
@@ -56,7 +55,6 @@ final class StationScreen extends MenuScreen {
     /** The painted window of a station. */
     private static int window(int station) {
         return switch (station) {
-            case BESTIARY -> MenuArt.BESTIARY;
             case TRADE -> MenuArt.TRADE;
             case DAILY -> MenuArt.DAILY;
             case RECORDS -> MenuArt.RECORDS;
@@ -134,7 +132,6 @@ final class StationScreen extends MenuScreen {
     @Override
     void fill() {
         switch (station) {
-            case BESTIARY -> bestiary();
             case TRADE -> trade();
             case DAILY -> daily();
             case RECORDS -> records();
@@ -153,27 +150,6 @@ final class StationScreen extends MenuScreen {
         page = Math.clamp(page + step, 0, pages() - 1);
         ping();
         open();
-    }
-
-    private void bestiary() {
-        for (int i = 0; i < 10; i++)
-            put(
-                    11 + i % 5 + i / 5 * 9,
-                    item(Material.ZOMBIE_HEAD)
-                            .name(SUCCESS + Pack.NAMES[i])
-                            .line(Plaza.ROLES[i])
-                            .model(new NamespacedKey("mchosting", "legendy/foe" + (10 * page + i)))
-                            .build(),
-                    (Runnable) null);
-        put(
-                31,
-                item(Material.DRAGON_HEAD)
-                        .name(GOLD + Battle.BOSSES[page])
-                        .line(Hazard.FORMS[page])
-                        .line(MUTED + Hazard.advice(page))
-                        .model(new NamespacedKey("mchosting", "legendy/phase" + page + "_head"))
-                        .build(),
-                (Runnable) null);
     }
 
     private void trade() {

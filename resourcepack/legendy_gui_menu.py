@@ -1,6 +1,6 @@
 """Legends menus of the area "menu" (2026-12 rebuild): main menu, compass, statistics, dungeon map,
-Masters' Trials, hatchery and egg window; the Colosseum stations are in legendy_gui_stations.py, the armour window is in
-legendy_gui_armor.py.
+hatchery and egg window; the Colosseum stations are in legendy_gui_stations.py, the armour window is in
+legendy_gui_armor.py, the Masters' Trials in legendy_gui_trials.py.
 
 Font block U+E000..U+E3FF of ``mchosting:legendy_gui`` (see legendy_gui.py), item icons
 ``mchosting:legendy/ui/menu/<name>``. The Java side mirrors every number here in ``MenuArt``:
@@ -36,8 +36,8 @@ BASE = 0xE000
 # Window indices (MenuArt.java).
 HOME, COMPASS, STATS = 0, 1, 2
 MAP_FIRST = 3                     # 3..12: one page per region
-CHALLENGES, EGG, HATCHERY = 13, 14, 15
-BESTIARY, RECORDS, DAILY, GALLERY, TRADE = 17, 18, 19, 20, 21   # legendy_gui_stations.py
+EGG, HATCHERY = 14, 15                    # 13 is free, the trials are in legendy_gui_trials.py
+RECORDS, DAILY, GALLERY, TRADE = 18, 19, 20, 21   # legendy_gui_stations.py
 ARMOR = 23                        # legendy_gui_armor.py
 HATCH_TRAVEL, HATCH_RESULT = 30, 31   # compass: where to go in the hatchery; result of a hatch
 # 32: the rainbow egg (legendy_gui_rainbow.py); 33..42: the alchemist and his wares (legendy_gui_alchemist.py)
@@ -54,8 +54,6 @@ DIGITS_BASE = 0xE300                  # line k uses DIGITS_BASE + LINE_STRIDE * 
 # Overlays, counted down from the end of the block (MenuArt): char, file, top y, image size (GUI px).
 OVERLAY = {
     "lock": 0xE2FF,           # padlock badge on a main menu tile
-    "card": 0xE2FE,           # gold frame around the selected trial card
-    "sealed": 0xE2FD,         # "complete dungeon 50" seal over the trial cards
     "nightmare": 0xE2FC,      # red ribbon on the map header in nightmare mode
     "pip": 0xE2FB,            # one filled segment of the egg guarantee bar
     "pip_gold": 0xE2FA,       # the last (guaranteed) segment
@@ -123,16 +121,6 @@ def rounded_mask(size, radius):
     mask = Image.new("L", size, 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, size[0] - 1, size[1] - 1), radius=radius, fill=255)
     return mask
-
-
-def paste_rounded(image, picture, box, radius=3):
-    """Pastes ``picture`` (texture pixels) into GUI ``box`` with rounded corners."""
-    x0, y0, x1, y1 = box
-    size = (s(x1) - s(x0), s(y1) - s(y0))
-    picture = picture.resize(size, Image.LANCZOS) if picture.size != size else picture
-    layer = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    layer.paste(picture, (s(x0), s(y0)), rounded_mask(size, s(radius)))
-    image.alpha_composite(layer)
 
 
 def glow(image, center, radius, color, alpha=90):
@@ -357,17 +345,6 @@ def pic_door():
     for z in (2, 5, 8):
         sc.box(1, 1, z, 6, 1, 1, "#6b4423")
     sc.box(5, 2, 4, 1, 1, 1, "#F6C453")
-    return render(sc)
-
-
-def pic_crown():
-    sc = Scene()
-    gold = "#F6C453"
-    sc.box(0, 0, 0, 8, 8, 2, gold)
-    for x, y in ((0, 0), (7, 0), (0, 7), (7, 7), (3, 0), (0, 3), (7, 4), (4, 7)):
-        sc.box(x, y, 2, 1, 1, 2, "#ffe58a")
-    for x, y, c in ((3, 0, "#ff4466"), (0, 4, "#20D6C7"), (7, 3, "#64E99B")):
-        sc.box(x, y, 1, 1, 1, 1, c, glow=True)
     return render(sc)
 
 
@@ -1370,18 +1347,6 @@ def pic_tower():
     return render(sc)
 
 
-def pic_chest(open_=True):
-    sc = Scene()
-    sc.box(0, 0, 0, 8, 5, 4, "#8a5a2e", jitter=.15)
-    sc.box(0, 0, 3, 8, 5, 1, "#6b4423")
-    sc.box(3, 0, 2, 2, 1, 2, "#F6C453")
-    if open_:
-        sc.box(0, 4, 4, 8, 1, 5, "#8a5a2e")
-        for x in range(1, 7):
-            sc.box(x, 1, 4, 1, 3, 1, "#ffd35a", glow=True)
-    return render(sc)
-
-
 def pic_skull(eyes="#FF6464", bone="#e9e2cf"):
     image = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
     d = ImageDraw.Draw(image)
@@ -1594,109 +1559,7 @@ def window_stats():
 
 
 # ---------------------------------------------------------------------------------------------
-# Masters' Trials.
-
-TRIAL_CARDS = [(9, "Koszmar", "50 lochów"), (11, "Boss Rush", "10 bossów"), (14, "Wieża", "bez końca"),
-               (16, "Rajd świata", "Nox • cel 30")]   # MenuArt.TRIAL_SLOTS
-
-
-def _card_art(kind, size):
-    w, h = size
-    if kind == 0:   # nightmare: blood moon over a dark gate
-        image = gradient(size, "#2a0610", "#5a1020")
-        d = ImageDraw.Draw(image)
-        d.ellipse((w * .55, h * .08, w * .9, h * .08 + w * .35), fill=rgb("#ff4a4a"))
-        d.ellipse((w * .6, h * .1, w * .88, h * .1 + w * .26), fill=rgb("#ff8a7a"))
-        d.polygon([(0, h), (0, h * .62), (w * .3, h * .5), (w * .6, h * .66), (w, h * .55), (w, h)], fill=rgb("#14040a"))
-        sk = fit_picture(pic_skull(), w / SCALE * .62, h / SCALE * .5)
-        image.alpha_composite(sk, (int(w * .2), int(h * .42)))
-    elif kind == 1:  # boss rush: horned skulls in a row on fire
-        image = gradient(size, "#3a1206", "#a8320e")
-        d = ImageDraw.Draw(image)
-        for i in range(14):
-            x = (i * 37) % w
-            d.polygon([(x, h), (x + 6, h * .55 + (i % 3) * 8), (x + 12, h)], fill=rgb("#ffb43c", 180))
-        for i, (fx, fy, k) in enumerate(((.05, .28, .38), (.57, .28, .38), (.22, .12, .62))):
-            sk = fit_picture(pic_skull("#ffd35a" if i < 2 else "#FF6464"), w / SCALE * k, h / SCALE * k)
-            image.alpha_composite(sk, (int(w * fx), int(h * fy)))
-    elif kind == 2:  # tower: a lit tower into the clouds
-        image = gradient(size, "#0f1a40", "#3a5a9a")
-        d = ImageDraw.Draw(image)
-        for i in range(20):
-            d.point((random.Random(i).random() * w, random.Random(i + 50).random() * h * .5), fill=(255, 255, 255, 200))
-        d.polygon([(w * .44, 0), (w * .56, 0), (w * .6, h * .3), (w * .4, h * .3)], fill=rgb("#ffe58a", 90))
-        tw = fit_picture(pic_tower(), w / SCALE * .7, h / SCALE * .8)
-        image.alpha_composite(tw, (int(w / 2 - tw.width / 2), int(h - tw.height)))
-        d.ellipse((-w * .3, h * .2, w * .5, h * .42), fill=rgb("#c8d4f0", 150))
-        d.ellipse((w * .5, h * .3, w * 1.3, h * .5), fill=rgb("#c8d4f0", 130))
-    else:            # raid: a void portal with Nox's eyes
-        image = gradient(size, "#120826", "#3a1a6a")
-        d = ImageDraw.Draw(image)
-        cx, cy = w / 2, h * .48
-        for i in range(9, 0, -1):
-            rr = w * .06 * i
-            d.ellipse((cx - rr, cy - rr * 1.2, cx + rr, cy + rr * 1.2),
-                      fill=mix("#c08bff", "#1a0a3a", i / 9), outline=rgb("#e0b0ff", 60))
-        d.polygon([(cx - w * .16, cy + h * .3), (cx, cy - h * .12), (cx + w * .16, cy + h * .3)], fill=rgb("#08040f"))
-        d.ellipse((cx - w * .1, cy - h * .16, cx + w * .1, cy + h * .02), fill=rgb("#08040f"))
-        d.rectangle((cx - w * .07, cy - h * .09, cx - w * .02, cy - h * .06), fill=rgb("#20D6C7"))
-        d.rectangle((cx + w * .02, cy - h * .09, cx + w * .07, cy - h * .06), fill=rgb("#20D6C7"))
-        for i in range(30):
-            rr = random.Random(i)
-            d.point((rr.random() * w, rr.random() * h), fill=(255, 255, 255, 180))
-    return image
-
-
-def window_trials():
-    image = base_window()
-    header(image, "Próby Mistrzów", "Wyzwania po ukończeniu 50 lochów", emblem=pic_swords(), pill=40)
-    for kind, (first, name, sub) in enumerate(TRIAL_CARDS):
-        x0, y0, x1, y1 = box_of(first, first + 19)
-        x0, y0, x1, y1 = x0 + 1, y0 + 1, x1 - 1, y1 - 1
-        plate(image, (x0, y0, x1, y1), fill="#18304a", edge="#20D6C7", radius=4)
-        art = (x0 + 2, y0 + 2, x1 - 2, y1 - 17)
-        paste_rounded(image, _card_art(kind, (s(art[2] - art[0]), s(art[3] - art[1]))), art, 3)
-        fit(image, (x0, y1 - 16, x1, y1 - 8), name, 5.8, "#F6C453")
-        fit(image, (x0, y1 - 9, x1, y1 - 2), sub, 4.4, "#9AA8C4")
-    # The centre column: crossed swords between laurels.
-    cx = 88
-    put(image, pic_swords(), (cx, 62), 14, 14)
-    put(image, pic_crown(), (cx, 44), 11, 9)
-    for y in (78, 84):
-        diamond(image, (cx, y), 1.6)
-    wide_button(image, 36, 37, "Zasady", pic_book("#3a5aa8"), size=5.5)
-    wide_button(image, 38, 39, "Nagrody", pic_chest(), size=5.5)
-    x0, y0, x1, y1 = box_of(40, 40)
-    plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#123548", edge="#F6C453", radius=4)
-    put(image, pic_trophy(), ((x0 + x1) / 2, (y0 + y1) / 2), 12, 12)
-    wide_button(image, 41, 44, "Rozpocznij", None, fill="#1d6b45", edge="#64E99B", color="#F1F5FF", size=7)
-    return image
-
-
-def overlay_card():
-    w, h = 38, 56
-    image = Image.new("RGBA", (s(w), s(h)), (0, 0, 0, 0))
-    glow_layer = Image.new("RGBA", image.size, (0, 0, 0, 0))
-    ImageDraw.Draw(glow_layer).rounded_rectangle((2, 2, s(w) - 3, s(h) - 3), radius=s(4), outline=rgb("#F6C453", 200), width=6)
-    image.alpha_composite(glow_layer.filter(ImageFilter.GaussianBlur(2)))
-    ImageDraw.Draw(image).rounded_rectangle((1, 1, s(w) - 2, s(h) - 2), radius=s(4), outline=rgb("#F6C453"), width=s(1))
-    ImageDraw.Draw(image).rounded_rectangle((4, 4, s(w) - 5, s(h) - 5), radius=s(3), outline=rgb("#FFF2B8", 160), width=1)
-    _force_width(image)
-    return image
-
-
-def overlay_sealed():
-    w, h = 150, 22
-    image = Image.new("RGBA", (s(w), s(h)), (0, 0, 0, 0))
-    plate(image_wrap := Image.new("RGBA", (s(w), s(h)), (0, 0, 0, 0)), (0, 0, w, h), fill="#2a1018", edge="#FF6464", radius=5)
-    image.alpha_composite(image_wrap)
-    lock = icon_node("locked")
-    image.alpha_composite(lock.resize((s(14), s(14)), Image.LANCZOS), (s(4), s(4)))
-    G.text(ImageDraw.Draw(image), (22, 7.5), "Zablokowane", 6, "#FF6464", anchor="lm")
-    G.text(ImageDraw.Draw(image), (22, 15), "Ukończ 50. loch, aby rozpocząć próby", 4.6, "#F1F5FF", anchor="lm")
-    _force_width(image)
-    return image
-
+# Overlays.
 
 def overlay_lock():
     image = Image.new("RGBA", (s(12), s(12)), (0, 0, 0, 0))
@@ -1734,8 +1597,6 @@ def _force_width(image):
 # Overlay glyphs: name -> (painter, top y in GUI px). Widths: MenuArt.OVERLAY_* mirror image width / 2.
 OVERLAYS = {
     "lock": (overlay_lock, 71),
-    "card": (overlay_card, 34),
-    "sealed": (overlay_sealed, 52),
     "nightmare": (overlay_nightmare, 108),
     "pip": (overlay_pip, 82),
     "pip_gold": (lambda: overlay_pip("#F6C453"), 82),
@@ -2046,7 +1907,7 @@ WINDOWS = {
 }
 for _region in range(10):
     WINDOWS[MAP_FIRST + _region] = _map_painter(_region)
-WINDOWS.update({COMPASS: window_compass, STATS: window_stats, CHALLENGES: window_trials, EGG: window_egg,
+WINDOWS.update({COMPASS: window_compass, STATS: window_stats, EGG: window_egg,
                 HATCHERY: window_hatchery, HATCH_TRAVEL: window_hatch_travel,
                 HATCH_RESULT: window_hatch_result})
 
@@ -2091,7 +1952,6 @@ def preview(folder):
     register()
     os.makedirs(folder, exist_ok=True)
     shots = [(index, painter.__name__[7:], painter, PREVIEW_FILL.get(index, [])) for index, painter in sorted(WINDOWS.items())]
-    shots.append((CHALLENGES, "trials_locked", window_trials, [_trials_locked]))
     shots.append((MAP_FIRST + 6, "map_nightmare", _map_painter(6), [_nightmare_fill]))
     shots.append((EGG, "egg_locked", window_egg, [lambda image: _egg_fill(image, "need")]))
     shots.append((EGG, "egg_ready", window_egg, [lambda image: _egg_fill(image, "ready")]))
@@ -2143,16 +2003,6 @@ def _stats_fill(image):
     for (first, label, picture), value in zip(STAT_CARDS, values):
         x1 = box_of(first, first + 3)[2]
         draw_small(image, value, x1 - 5, 3 + first // 9, "#F6C453" if "\u25c6" in value else "#F1F5FF", "right")
-
-
-def _trials_fill(image):
-    draw_digits(image, "50/50", W - 11, 11, "#64E99B", "right")
-    overlay(image, "card", 6 + 36)
-
-
-def _trials_locked(image):
-    draw_digits(image, "37/50", W - 11, 11, "#FFB454", "right")
-    overlay(image, "sealed", 13)
 
 
 def _egg_fill(image, state="short"):
@@ -2219,7 +2069,7 @@ def _nightmare_fill(image):
     overlay(image, "nightmare", 62)
 
 
-PREVIEW_FILL = {HOME: [_home_fill], STATS: [_stats_fill], CHALLENGES: [_trials_fill], EGG: [_egg_fill],
+PREVIEW_FILL = {HOME: [_home_fill], STATS: [_stats_fill], EGG: [_egg_fill],
                 HATCHERY: [_hatchery_fill], HATCH_TRAVEL: [_travel_fill],
                 HATCH_RESULT: [_result_fill]}
 for _region, _done, _sel in ((0, 3, 1), (1, 7, None), (2, 7, None), (3, 50, 17), (4, 0, None), (5, 27, None),
