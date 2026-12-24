@@ -94,6 +94,10 @@ final class AdminCommand {
                         .executes(c -> arena(c, 1))
                         .then(Commands.argument("loch", IntegerArgumentType.integer(1, AdminTools.DUNGEONS))
                                 .executes(c -> arena(c, IntegerArgumentType.getInteger(c, "loch")))))
+                .then(Commands.literal("krysztal")
+                        .executes(c -> siege(c, 0))
+                        .then(Commands.argument("loch", IntegerArgumentType.integer(1, AdminTools.DUNGEONS))
+                                .executes(c -> siege(c, IntegerArgumentType.getInteger(c, "loch")))))
                 .then(Commands.literal("moby")
                         .then(Commands.argument("rodzaj", StringArgumentType.word())
                                 .suggests((c, builder) -> {
@@ -149,6 +153,8 @@ final class AdminCommand {
         p.sendMessage(text("<gold>Arena testowa: <yellow>/legendyadmin arena [loch] <gray>• wejście (z placu Legend)"));
         p.sendMessage(
                 text("<yellow>/legendyadmin moby <rodzaj|wszystkie> [ile] [kraina 1–10] <gray>• przyzywa wrogów"));
+        p.sendMessage(
+                text("<yellow>/legendyadmin krysztal [loch] <gray>• sama obrona kryształu (z placu albo z areny)"));
         p.sendMessage(text("<yellow>/legendyadmin boss <gray>| <yellow>miniboss <gray>• przyzywa bossa lochu"));
         p.sendMessage(text("<yellow>/legendyadmin kompani <gray>• chowa lub przywraca pomocników"));
         p.sendMessage(
@@ -395,6 +401,18 @@ final class AdminCommand {
             return 0;
         }
         room.practice(dungeon - 1);
+        return Command.SINGLE_SUCCESS;
+    }
+
+    /** The fight for the crystal alone, from the plaza or from the test arena; 0 stays in the same dungeon. */
+    private int siege(CommandContext<CommandSourceStack> c, int dungeon) {
+        Player p = player(c);
+        Expedition room = rooms.get(p.getUniqueId());
+        if (room == null || room.battle != null && !room.practising()) {
+            p.sendMessage(text("<yellow>Użyj na placu Legend (/legendy) albo na arenie testowej."));
+            return 0;
+        }
+        room.practiceSiege(dungeon > 0 ? dungeon - 1 : room.battle == null ? 0 : room.battle.level);
         return Command.SINGLE_SUCCESS;
     }
 

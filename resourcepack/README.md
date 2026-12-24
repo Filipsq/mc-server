@@ -60,6 +60,7 @@ Opis: `docs/lowcy-ataki-broni.md`.
   `legendy_weapons`, bo modele w dłoni powstają z modeli broni.
 - `legendy_attack_sfx.py` + `legendy_attack_sfx_<broń>.py`: dźwięki tych ataków do `audio/legendy/atak/`.
 - `legendy_danger.py`: czerwone pola i koła na podłodze, które pokazują, gdzie i kiedy uderzy przeciwnik.
+- `legendy_heart.py`: wielki kryształ do obrony w lochach (kamienie, cokół, krąg, strzałki), po jednym w kolorze każdej krainy.
 - `legendy_fx.py`: wspólne białe kształty (reakcje żywiołów, broń bez własnych ataków).
 - `legendy_sfx.py`: wspólne dźwięki walki do `audio/legendy/` i zdarzenia w `audio/sounds.json`.
 - `legendy_preview.py`: osiem klatek jednego wspólnego efektu: `python3 legendy_preview.py effect <nazwa> plik.png`.

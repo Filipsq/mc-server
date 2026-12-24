@@ -227,6 +227,7 @@ final class Delve {
             return;
         }
         caves(false);
+        CrystalHeart.sweep(center());
         ahead.release();
         room.battle.progress = "pokój " + chart.number(floor) + "/" + chart.length();
         room.world.playSound(entry, Sound.BLOCK_PORTAL_TRAVEL, .25f, 1.6f);
@@ -244,7 +245,7 @@ final class Delve {
                 battle.wave = site == Site.ELITE ? 8 : floor <= 1 ? floor + 1 : (floor + lane) % 2 == 0 ? 7 : 5;
                 room.engage();
                 String hint = switch (battle.wave) {
-                    case 5 -> "Obroń kryształ przed czerwonymi znakami";
+                    case 5 -> Siege.HINT;
                     case 7 -> "Unikaj płonących pasów";
                     case 8 -> "Zniszcz oba gniazda, aby przerwać posiłki";
                     default -> site.hint;
@@ -295,13 +296,34 @@ final class Delve {
         lair = -1;
     }
 
-    /** Builds the enemies of the hall the party has just entered. */
-    Pack muster() {
-        Battle battle = room.battle;
+    /** Health of all enemies of a hall on this floor. */
+    private static int budget(Battle battle, int floor) {
         int variant = battle.wave;
         battle.wave = Surge.strength(floor);
         int budget = battle.maxEnemy();
         battle.wave = variant;
+        return budget;
+    }
+
+    /** The fight of a hall with a crystal in its middle (see {@link Siege}). */
+    static Pack siege(Location center, Battle battle, int floor, int players, int frame) {
+        return new Pack(
+                center,
+                battle,
+                frame,
+                Surge.roles(battle.level, Site.FIGHT, floor, players),
+                Surge.health(budget(battle, floor), Site.FIGHT, floor),
+                new Location[0],
+                false,
+                Vault.HALF_X - 1,
+                Vault.HALF_Z - 1);
+    }
+
+    /** Builds the enemies of the hall the party has just entered. */
+    Pack muster() {
+        Battle battle = room.battle;
+        if (battle.wave == 5) return siege(center(), battle, floor, room.party.size(), room.frame);
+        int budget = budget(battle, floor);
         Location center = center();
         // An elite hall sends its waves out of two spawners in the far corners, which can be destroyed.
         boolean elite = site == Site.ELITE && !ambush;

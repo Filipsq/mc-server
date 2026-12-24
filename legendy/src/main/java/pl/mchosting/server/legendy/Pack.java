@@ -179,6 +179,8 @@ final class Pack {
         int held;
 
         Location mark;
+        /** Whether it is after the crystal of the room and not after a player, and whether its blow is meant for it. */
+        private boolean raider, atCrystal;
         /** The red circle where its blow will land, while it winds up. */
         private DangerMarks.Circle circle;
         /** Moves the model: walking, winding up, flinching, dying. Spawners do not move. */
@@ -333,6 +335,12 @@ final class Pack {
             circle = new DangerMarks.Circle(at, Pack.reach(this), now);
         }
 
+        /** Prepares a blow at the crystal: nobody has to leave the ground there, so nothing turns red. */
+        void aimAtCrystal(Location heart) {
+            mark = heart;
+            atCrystal = true;
+        }
+
         /** Fills the circle a bit more. */
         void warn(int now) {
             if (circle != null) circle.step(now, ready);
@@ -341,6 +349,7 @@ final class Pack {
         /** The blow has fallen, or never will. */
         void lower() {
             mark = null;
+            atCrystal = false;
             if (circle != null) circle.remove();
             circle = null;
         }
@@ -508,10 +517,13 @@ final class Pack {
 
     final Location center;
     final Battle battle;
-    int treasure, crystal = 5;
+    int treasure;
     final int born;
     final boolean mimic = java.util.concurrent.ThreadLocalRandom.current().nextInt(4) == 0;
-    ItemDisplay relic;
+    private ItemDisplay relic;
+    /** The crystal the party guards in this room (see {@link Siege}), or null. */
+    private CrystalHeart heart;
+
     // Waves that have not arrived yet (mapped dungeons). Their health counts towards the room from the start.
     private final java.util.ArrayDeque<int[]> reserve = new java.util.ArrayDeque<>();
     private Location[] nests = {};
@@ -534,7 +546,7 @@ final class Pack {
     String hint() {
         return switch (battle.wave) {
             case 4 -> "Podejdź do skrzyni • uwaga na mimika!";
-            case 5 -> "Obroń kryształ przed czerwonymi znakami";
+            case 5 -> Siege.HINT;
             case 7 -> "Unikaj płonących pasów";
             case 8 -> "Pokonaj elitarną gwardię";
             default -> units.size() + " wrogów";
@@ -559,14 +571,7 @@ final class Pack {
                 } else treasure += 10 * (battle.zone + 1);
             }
         }
-        if (battle.wave == 5 && relic != null) {
-            relic.customName(text("<aqua>Kryształ • " + crystal + "/5"));
-            if (crystal <= 0) {
-                relic.remove();
-                relic = null;
-                party.forEach(m -> m.tell("<red>Kryształ rozbity • premia przepadła"));
-            }
-        }
+        if (heart != null) heart.step(players(party), now);
         if (battle.wave == 7) {
             int elapsed = now - born, phase = elapsed % 16;
             if (phase < 10) return;
@@ -600,11 +605,11 @@ final class Pack {
         battle = b;
         breach = new Breach(center.getWorld(), b.zone);
         born = clock = frame;
-        if (b.wave == 4 || b.wave == 5) {
-            relic = center.getWorld().spawn(center.clone().add(b.wave == 4 ? 5 : 0, .6, 0), ItemDisplay.class, e -> {
+        if (b.wave == 4) {
+            relic = center.getWorld().spawn(center.clone().add(5, .6, 0), ItemDisplay.class, e -> {
                 e.setPersistent(false);
                 e.setGlowing(true);
-                e.setItemStack(new ItemStack(b.wave == 4 ? Material.CHEST : Material.AMETHYST_CLUSTER));
+                e.setItemStack(new ItemStack(Material.CHEST));
                 e.setTransformationMatrix(new Matrix4f().scale(1.7f));
                 e.setCustomNameVisible(true);
                 e.customName(text("<gold>Skarb"));
@@ -630,6 +635,17 @@ final class Pack {
         b.enemy = total();
     }
 
+    /**
+     * A room of a trial of ten rooms, all of its enemies at once; in the fifth the party guards a crystal, and they
+     * come in three waves.
+     */
+    static Pack round(Location center, Battle b, int players, int frame) {
+        if (b.wave != 5) return new Pack(center, b, players, frame);
+        int count = Route.size(b.level, b.wave, players);
+        int health = Math.max(8, b.maxEnemy() * 2 / count);
+        return new Pack(center, b, frame, Siege.waves(b.level, b.wave, count), health, new Location[0], false, -1, 0);
+    }
+
     /** A hall of a mapped dungeon: the first wave stands in the room, later ones step out of the nests. */
     Pack(
             Location center,
@@ -645,7 +661,7 @@ final class Pack {
         battle = b;
         breach = new Breach(center.getWorld(), b.zone);
         born = waveBorn = clock = frame;
-        shape = Wilds.Shape.HALL;
+        shape = halfX < 0 ? Wilds.Shape.ROUND : Wilds.Shape.HALL;
         this.nests = nests;
         this.spawners = spawners;
         this.halfX = halfX;
@@ -653,14 +669,15 @@ final class Pack {
         unitHealth = health;
         waves = roles.length;
         waveSize = roles[0].length;
-        if (b.wave == 5)
-            relic = center.getWorld().spawn(center.clone().add(0, .6, 0), ItemDisplay.class, e -> {
-                e.setPersistent(false);
-                e.setGlowing(true);
-                e.setItemStack(new ItemStack(Material.AMETHYST_CLUSTER));
-                e.setTransformationMatrix(new Matrix4f().scale(1.7f));
-                e.setCustomNameVisible(true);
-            });
+        if (b.wave == 5) {
+            heart = new CrystalHeart(center, b.zone);
+            for (int i = 1; i < waves; i++) {
+                reserve.add(roles[i]);
+                for (int role : roles[i]) reserveHealth += health(role);
+            }
+            march(roles[0], frame);
+            return;
+        }
         for (int i = 0; i < waveSize; i++) {
             double angle = i * 2 * Math.PI / waveSize;
             double ring = waveSize > 8 && i % 2 == 1 ? .65 : 1;
@@ -807,7 +824,34 @@ final class Pack {
         return "fala " + wave + "/" + waves;
     }
 
+    /** A wave sets out for the crystal from all four sides at once; until it is in, arrows show the ways. */
+    private void march(int[] roles, int now) {
+        heart.call(shape == Wilds.Shape.HALL ? 9.6 : 8, now + Siege.WARNING);
+        for (int i = 0; i < roles.length; i++) {
+            Entrance way = Siege.entrance(shape, battle.zone, battle.level + wave, i, now + Siege.WARNING);
+            Unit unit = unit(center.clone().add(way.x(way.end), 0, way.z(way.end)), roles[i], way.end + 2);
+            unit.enter(way);
+            join(unit);
+        }
+        waveSize = roles.length;
+        waveBorn = now;
+        battle.enemy = total();
+    }
+
+    private static List<Player> players(List<Expedition.Member> party) {
+        return party.stream().map(m -> m.player).toList();
+    }
+
     private void reinforce(List<Expedition.Member> party, int now) {
+        if (heart != null) {
+            if (reserve.isEmpty() || !Siege.due(units.size(), waveSize, now - waveBorn)) return;
+            int[] next = reserve.poll();
+            for (int role : next) reserveHealth -= health(role);
+            wave++;
+            for (var m : party) LegendsHud.notice(m.player, text("<red>Nadchodzi fala " + wave + "/" + waves), 30);
+            march(next, now);
+            return;
+        }
         List<Location> gates = gates();
         var world = center.getWorld();
         if (spawners && gates.isEmpty()) {
@@ -880,6 +924,24 @@ final class Pack {
                 : Math.abs(at.getX() - center.getX()) > halfX || Math.abs(at.getZ() - center.getZ()) > halfZ;
     }
 
+    /** The step of an enemy in a room with a crystal: past the base, and past a pillar on the way to it. */
+    private Location round(Unit u, Location at, Location next) {
+        double x = at.getX() - center.getX(), z = at.getZ() - center.getZ();
+        double[] to = Siege.around(x, z, next.getX() - center.getX(), next.getZ() - center.getZ());
+        next = center.clone().add(to[0], next.getY() - center.getY(), to[1]);
+        if (!blocked(next) || blocked(at)) return next;
+        // It bears off further and further to its side, and to the other one if there is no way there.
+        var step = next.toVector().subtract(at.toVector());
+        for (double turn = .5; turn < 2.2; turn += .5)
+            for (int side : new int[] {u.flank, -u.flank}) {
+                Location past = at.clone().add(step.clone().rotateAroundY(turn * side));
+                if (blocked(past) || outside(past)) continue;
+                u.flank = side;
+                return past;
+            }
+        return next;
+    }
+
     private static boolean blocked(Location at) {
         return !at.getBlock().isPassable()
                 || !at.clone().add(0, 1, 0).getBlock().isPassable();
@@ -889,8 +951,20 @@ final class Pack {
         return units.stream().mapToInt(u -> u.hp).sum() + reserveHealth;
     }
 
+    /** Whether the party has a crystal to guard here. */
+    boolean guarded() {
+        return heart != null;
+    }
+
+    /** What is left of the crystal, in percent. */
+    int crystal() {
+        return heart == null ? 0 : heart.health();
+    }
+
     void remove() {
         if (relic != null) relic.remove();
+        if (heart != null) heart.remove();
+        heart = null;
         if (belt != null) belt.remove();
         loot.clear();
         breach.clear();
@@ -930,20 +1004,32 @@ final class Pack {
     }
 
     /**
-     * Removes the living enemies and the room's props but lets the fallen finish their death. Returns this pack while
-     * deaths still play (keep calling {@link #fade}), or null when nothing is left.
+     * Removes the living enemies and the room's props but lets the fallen finish their death, and the crystal its
+     * farewell. Returns this pack while they still play (keep calling {@link #fade}), or null when nothing is left.
      */
     Pack retire() {
         List<Unit> dying = new ArrayList<>(fallen);
+        CrystalHeart leaving = heart;
         fallen.clear();
+        heart = null;
         remove();
         fallen.addAll(dying);
-        return fallen.isEmpty() ? null : this;
+        heart = leaving;
+        if (heart != null) heart.leave(clock);
+        retired = true;
+        return heart == null && fallen.isEmpty() ? null : this;
     }
 
-    /** Plays the deaths on; runs every frame, also after the last enemy of a room fell. Returns whether any is left. */
+    /** Whether the room is over and only {@link #fade} still runs. */
+    private boolean retired;
+
+    /**
+     * Plays the deaths on; runs every frame, also after the last enemy of a room fell. Returns whether anything is left
+     * to play.
+     */
     boolean fade(int now) {
         breach.step(now);
+        if (retired && heart != null && !heart.fade(now)) heart = null;
         fallen.removeIf(u -> {
             if (u.escaped > 0) {
                 if (now < u.escaped) return false;
@@ -958,7 +1044,7 @@ final class Pack {
             u.remove();
             return true;
         });
-        return !fallen.isEmpty();
+        return heart != null || !fallen.isEmpty();
     }
 
     Entity aim(Location eye, double reach) {
@@ -1009,7 +1095,14 @@ final class Pack {
 
             units.removeIf(u -> {
                 if (u.hp > 0) {
-                    if (u.hp < u.seen) u.flinch();
+                    if (u.hp < u.seen) {
+                        u.flinch();
+                        // Whoever is hit while it strikes the crystal has to start over.
+                        if (u.atCrystal && Siege.staggers(u.role)) {
+                            u.lower();
+                            u.ready = clock + Siege.STAGGER;
+                        }
+                    }
                     u.label();
                     return false;
                 }
@@ -1061,7 +1154,7 @@ final class Pack {
             Runaway.Spot to =
                     u.thief.run(spot(at), hunters, halfX < 0 ? 9.4 : halfX, halfX < 0 ? 9.4 : halfZ, (x, z) -> {
                         Location there = center.clone().add(x, 0, z);
-                        return !outside(there) && !blocked(there);
+                        return !outside(there) && !blocked(there) && (heart == null || Math.hypot(x, z) >= Siege.KEEP);
                     });
             next.setX(center.getX() + to.x());
             next.setZ(center.getZ() + to.z());
@@ -1111,7 +1204,10 @@ final class Pack {
                 flee(u, party, now);
                 continue;
             }
-            Location goal = battle.wave == 5 && crystal > 0 && u.role % 2 == 1 ? center : victim.player.getLocation();
+            u.raider = heart != null
+                    && heart.whole()
+                    && Siege.raids(u.role, victim.player.getLocation().distance(at), u.raider);
+            Location goal = u.raider ? center : victim.player.getLocation();
             var dir = goal.toVector().subtract(at.toVector()).setY(0);
             double distance = dir.length();
             if (distance > .001) dir.normalize();
@@ -1142,10 +1238,14 @@ final class Pack {
                     } else if (u.role == 2 || u.role == 7)
                         center.getWorld()
                                 .spawnParticle(Particle.WITCH, u.mark.clone().add(0, 1.5, 0), 25, .3, 1.2, .3, 0);
-                    if (battle.wave == 5 && crystal > 0 && u.mark.distanceSquared(center) < 4.5) crystal--;
+                    if (u.atCrystal) {
+                        heart.hit(Siege.damage(u.role), at, players(party), now);
+                        if (!heart.whole())
+                            party.forEach(m -> m.tell("<red>Kryształ rozbity • premia przepadła, pokonaj resztę"));
+                    }
                     center.getWorld().playSound(u.mark, impact(u.role), .6f, .9f + .2f * (float) Math.random());
                     for (var m : party)
-                        if (m.player.getLocation().distanceSquared(u.mark) < reach * reach) {
+                        if (!u.atCrystal && m.player.getLocation().distanceSquared(u.mark) < reach * reach) {
                             if (now <= m.chain.evade) {
                                 m.chain.charge(12);
                                 continue;
@@ -1153,10 +1253,10 @@ final class Pack {
                             m.damage(battle, u.role == 4 ? 6 : u.role == 5 ? 4 : 2, now, party.size());
                             m.player.playHurtAnimation(0);
                         }
-                    center.getWorld().spawnParticle(Particle.CRIT, u.mark, 15, .8, .2, .8, .1);
+                    if (!u.atCrystal) center.getWorld().spawnParticle(Particle.CRIT, u.mark, 15, .8, .2, .8, .1);
                     // A melee blow lunges as far as the prey stood, so the strike pose meets the circle it hits.
                     double gap = Math.hypot(u.mark.getX() - at.getX(), u.mark.getZ() - at.getZ());
-                    u.puppet.strike(now, (float) Math.max(0, gap - .9) / u.size);
+                    u.puppet.strike(now, (float) Math.max(0, gap - (u.atCrystal ? Siege.KEEP : .9)) / u.size);
                     u.lower();
                     u.ready = now + 12 + u.role % 4;
                     if (u.role == 4) {
@@ -1202,13 +1302,17 @@ final class Pack {
             boolean ranged = u.role == 1 || u.role == 7 || u.role == 2;
             // Only a few strike at once; the others wait for their turn.
             boolean turn = units.stream()
-                            .filter(o -> o.mark != null && (o.role == 1 || o.role == 7 || o.role == 2) == ranged)
+                            .filter(o -> o.mark != null
+                                    && !o.atCrystal
+                                    && (o.role == 1 || o.role == 7 || o.role == 2) == ranged)
                             .count()
                     < Crowd.turns(party.size());
-            if (turn && now >= u.ready && distance < (ranged ? 12 : 2.7)) {
+            double close = ranged ? 12 : u.raider ? Siege.REACH : 2.7;
+            if ((turn || u.raider) && now >= u.ready && distance < close) {
                 goal = goal.clone();
                 goal.setY(center.getY());
-                u.aim(goal, now);
+                if (u.raider) u.aimAtCrystal(goal);
+                else u.aim(goal, now);
                 u.ready = now + (u.role == 3 ? 3 : 5);
                 u.puppet.windup(now, u.ready);
                 u.cry(.7f);
@@ -1228,7 +1332,8 @@ final class Pack {
                 case 5 -> distance > 5 ? 1.2 : .5;
                 default -> .57;
             };
-            if (u.role == 3 && goal != center) {
+            if (u.raider && distance > 5) speed *= Siege.HURRY;
+            if (u.role == 3) {
                 if (now >= u.leap
                         && distance > 3
                         && distance < 6.5
@@ -1246,9 +1351,9 @@ final class Pack {
                 }
             }
             if (ranged && distance < 5) speed = -speed;
-            else if (distance < (ranged ? 7 : 1.6)) speed = 0;
+            else if (distance < (ranged ? 7 : u.raider ? Siege.HOLD : 1.6)) speed = 0;
             boolean waiting = Crowd.waits(u.role)
-                    && goal != center
+                    && !u.raider
                     && distance < Crowd.NEAR
                     && distance > .3
                     && (!turn || now < u.ready - 2);
@@ -1270,6 +1375,7 @@ final class Pack {
                                 .subtract(at.toVector())
                                 .normalize()
                                 .multiply(.7));
+            if (heart != null) next = round(u, at, next);
             if (blocked(next) && !blocked(at)) {
                 // Slide along a pillar or wall instead of stopping in front of it. A unit that somehow stands
                 // inside a block is let through, so it can walk out again.

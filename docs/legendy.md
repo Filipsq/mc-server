@@ -175,7 +175,8 @@ Pierwszy loch ma nowy układ, pozostałe 49 działa po staremu (10 sal po kolei)
 Po walce przejdź przez świetlistą bramę. Po ośmiu sekundach cała drużyna przechodzi automatycznie. W zwykłych salach walczy od 5 do 15 stworzeń. Celuj w konkretnego wroga. Trzeci cios w zwarciu obejmuje sąsiadów w promieniu 3 bloków, moc broni sięga 5 bloków od celu, a ultimate uderza w całą grupę. Pomocnicy dalej atakują samodzielnie.
 
 - W sali 4 podejdź do skrzyni przed zakończeniem walki. W jednej na cztery próby wyskoczy z niej mimik.
-- W sali 5 wyeliminuj wrogów celujących w kryształ i odciągaj pozostałych. Jeśli kryształ przetrwa, każdy otrzyma dodatkowe kryształy. Rozbicie go nie przerywa wyprawy.
+- Sala z kryształem: na środku stoi wielki kryształ w kolorze krainy. Fale wychodzą z czterech stron naraz, a strzałki na podłodze pokazują, skąd idą. Część wrogów biegnie prosto na kryształ i rzuca się na gracza dopiero, gdy ten podejdzie blisko. Trafienie wroga przerywa jego cios w kryształ. Pasek u góry pokazuje, ile życia zostało, a kryształ po drodze pęka i gubi kamienie. Jeśli przetrwa, każdy dostaje dodatkowe kryształy. Rozbicie go nie przerywa wyprawy, przepada tylko ta premia.
+  Do sprawdzania: `/legendyadmin krysztal [loch]` zaczyna samą obronę kryształu, bez całej wyprawy i bez nagród.
 - W sali 7 omijaj pas między rzędami płomieni. W sali 8 przeciwnicy mają więcej zdrowia.
 - Skarbnik biega po całej sali i omija graczy. Co 5 sekund gubi mieszek kryształów (ma cztery, widać je jako ◆ nad jego głową), a z pustym workiem znika w dymie. Mieszek podnosisz, wchodząc na niego. Leży 15 sekund, przez ostatnie 3 mruga. Kto dogoni i pokona skarbnika, dostaje od razu wszystko, czego jeszcze nie zgubił. Mieszki, które leżą na koniec walki, same lecą do graczy. Zasady ruchu są w `Runaway`, mieszki w `Loot`, a ich model robi `resourcepack/legendy_loot.py`.
 - Wynik od D do SSS zależy od czasu wyprawy i obrażeń poniesionych po uwzględnieniu tarczy.
