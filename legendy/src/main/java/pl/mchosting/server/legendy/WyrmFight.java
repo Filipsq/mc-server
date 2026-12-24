@@ -568,7 +568,8 @@ final class WyrmFight {
                 sweepAt = ROCKS + INHALE;
                 for (int i = -1; i <= 1; i++)
                     falls.add(new Fall(
-                            i * 12 + 3 * (random.nextDouble() - .5),
+                            // The middle one never lies where everybody comes in, or nobody would have to move.
+                            i == 0 ? sweepWay * (3 + 2 * random.nextDouble()) : i * 13 + 3 * (random.nextDouble() - .5),
                             (i == 0 ? 6 : 2.5) + 2.5 * (random.nextDouble() - .5),
                             Rock.RADIUS + .7,
                             now,
@@ -711,7 +712,7 @@ final class WyrmFight {
     // ---------------------------------------------------------------- feats
 
     /** Ticks: the rocks come down, he draws breath, one sweep of it and the breath before the second. */
-    static final int ROCKS = 32, INHALE = 54, SWEEP = 58, AGAIN = 42;
+    static final int ROCKS = 32, INHALE = 54, SWEEP = 58, AGAIN = 56;
     /** How far to both sides the breath goes, and half its width. */
     static final double WIDE = 1.56, BEAM = .13;
 
@@ -726,14 +727,23 @@ final class WyrmFight {
 
     /** How far the breath gets that way, counted from the nape: to the first rock or to the end of the arena. */
     double reach(double way) {
+        Rock rock = stopping(way);
+        if (rock != null) return Math.hypot(rock.x - MOUTH_X, rock.z - MOUTH_Z) - Rock.RADIUS * .6;
         double sin = Math.abs(Math.sin(way)), cos = Math.cos(way);
-        double far = Math.min((Lair.SIDE + 1) / Math.max(1e-6, sin), (Lair.SOUTH + 1 - MOUTH_Z) / Math.max(1e-6, cos));
+        return Math.min((Lair.SIDE + 1) / Math.max(1e-6, sin), (Lair.SOUTH + 1 - MOUTH_Z) / Math.max(1e-6, cos));
+    }
+
+    /** The first rock that stands in the middle of the breath when it goes that way, or null. */
+    Rock stopping(double way) {
+        Rock first = null;
+        double least = Double.MAX_VALUE;
         for (Rock rock : rocks) {
             double away = Math.hypot(rock.x - MOUTH_X, rock.z - MOUTH_Z);
-            if (Math.abs(angle(rock.x, rock.z) - way) < Math.asin(Rock.RADIUS / away))
-                far = Math.min(far, away - Rock.RADIUS * .6);
+            if (away >= least || Math.abs(angle(rock.x, rock.z) - way) >= Math.asin(Rock.RADIUS / away)) continue;
+            first = rock;
+            least = away;
         }
-        return far;
+        return first;
     }
 
     /** The start of the inhale before the breath under way or the next one, in ticks of the act. */

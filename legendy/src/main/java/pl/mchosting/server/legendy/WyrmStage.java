@@ -45,8 +45,8 @@ final class WyrmStage implements Duel {
     private static final double SHARED = .65;
     /** The share of his whole health that one heart of the armour stands. */
     private static final double HEART = .028;
-    /** How fast a blow throws somebody, and how gently he makes room for himself. */
-    private static final double THROW = .85, NUDGE = .24;
+    /** How fast a blow throws somebody, and how fast he makes room for himself: gently, and when he comes down on them. */
+    private static final double THROW = .85, NUDGE = .24, SHOVE = .7;
 
     private static final int FROST = 0x9fe6ff, SHOCK = 0xd8f4ff;
     /** The time of day in the blizzard. */
@@ -381,20 +381,17 @@ final class WyrmStage implements Duel {
         return fight.threatens(x, z);
     }
 
-    /** A head or a paw that lies on the ice gently pushes away whoever is where it is. */
+    /** A head or a paw that is down on the ice pushes away whoever is where it is. */
     private void makeRoom() {
-        for (Piece piece : pieces) {
-            if (piece.feet.getY() > middle.getY() + .5) continue;
-            for (Member m : room.party) {
-                if (m.fallen != null) continue;
-                Location at = m.player.getLocation();
-                Vector out = at.toVector().subtract(piece.feet.toVector()).setY(0);
-                double away = out.length();
-                if (away > piece.radius - .45 || at.getY() > middle.getY() + piece.height) continue;
-                if (away < .05) out = new Vector(0, 0, 1);
-                Vector now = m.player.getVelocity();
-                m.player.setVelocity(out.normalize().multiply(NUDGE).setY(now.getY()));
-            }
+        for (Member m : room.party) {
+            Location at = m.player.getLocation();
+            if (m.fallen != null || at.getY() > middle.getY() + 2.5) continue;
+            Vector3f out = body.wayOut(at.getX() - middle.getX(), at.getZ() - middle.getZ());
+            // Somebody who only leans on him is left alone, or the view would tremble.
+            if (out == null || out.length() < .15) continue;
+            double fast = Math.clamp(out.length() * .5, NUDGE, SHOVE);
+            out.normalize((float) fast);
+            m.player.setVelocity(new Vector(out.x, m.player.getVelocity().getY(), out.z));
         }
     }
 
@@ -659,6 +656,7 @@ final class WyrmStage implements Duel {
             thump(-REST, REST_Z, 9, 40);
         }
         Swoop swoop = fight.swoop;
+        body.loom(night && swoop != null);
         if (swoop == null) return;
         int now = fight.now();
         if (now == swoop.born() + 1)
@@ -668,8 +666,9 @@ final class WyrmStage implements Duel {
         double far = swoop.flown(now);
         if (Math.abs(far) > 24) return;
         Location under = props.at(swoop.x() + far * swoop.wayX(), .4, swoop.z() + far * swoop.wayZ());
-        props.crumbs(under, 40, 1.6);
-        world.spawnParticle(Particle.CLOUD, under, 30, 2.4, .3, 2.4, .2);
+        // Little enough that whoever he flies over still sees him.
+        props.crumbs(under, 24, 1.6);
+        if (now % 2 == 0) world.spawnParticle(Particle.CLOUD, under, 10, 2.4, .1, 2.4, .2);
         if (now % 4 == 0) world.playSound(under, Sound.ENTITY_ENDER_DRAGON_FLAP, 3, .6f);
     }
 
@@ -689,15 +688,13 @@ final class WyrmStage implements Duel {
                 m.player.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 60, 0, false, false, false));
             m.player.setFreezeTicks((int) (fight.chill(i) * (m.player.getMaxFreezeTicks() - 5)));
             Location at = m.player.getLocation();
-            for (int n = 0; n < 12; n++)
+            for (int n = 0; n < 12; n++) {
+                double x = 18 * (Math.random() - .6), z = 18 * (Math.random() - .5);
+                // Not right before somebody's eyes.
+                if (Math.hypot(x, z) < 3) continue;
                 m.player.spawnParticle(
-                        Particle.SNOWFLAKE,
-                        at.clone().add(18 * (Math.random() - .6), 6 * Math.random(), 18 * (Math.random() - .5)),
-                        0,
-                        1,
-                        -.12,
-                        .25,
-                        .55);
+                        Particle.SNOWFLAKE, at.clone().add(x, 6 * Math.random(), z), 0, 1, -.12, .25, .55);
+            }
             if (t % 24 == 0) m.player.playSound(at, Sound.ENTITY_BREEZE_IDLE_GROUND, 1.6f, .5f);
         }
         night = true;
@@ -705,6 +702,7 @@ final class WyrmStage implements Duel {
 
     private void day() {
         night = false;
+        body.loom(false);
         for (Member m : room.party) {
             m.player.removePotionEffect(PotionEffectType.DARKNESS);
             if (room.battle != null) m.player.setPlayerTime(Wilds.time(room.battle.zone), false);

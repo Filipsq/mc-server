@@ -34,6 +34,8 @@ final class WyrmBody {
     private static final float GROWS = 14;
     /** Ticks a part flashes when it is hit. */
     private static final int FLASH = 5;
+    /** The outline by which he is seen in the dark. */
+    private static final int LOOMING = 0x8fdcff;
 
     private static final Map<Part, List<String>> PARTS = Map.of(
             Part.HEAD, List.of("head", "jaw", "horn_r", "horn_l", "horn2_r", "horn2_l"),
@@ -48,7 +50,7 @@ final class WyrmBody {
     /** How much of them has grown, 0 to 1. */
     private float ice;
 
-    private boolean shut, furious;
+    private boolean shut, furious, looms;
     /** Where every bone is, in blocks from {@link #base}, and how it is turned. */
     private final Vector3f[] at;
 
@@ -187,12 +189,54 @@ final class WyrmBody {
     }
 
     private void light(Part part, int color) {
-        for (String bone : PARTS.get(part)) {
-            ItemDisplay display = bones.get(rig.index(bone));
-            if (color != 0) display.setGlowColorOverride(Color.fromRGB(color));
-            display.setGlowing(color != 0);
-        }
+        for (String bone : PARTS.get(part)) light(bones.get(rig.index(bone)), color);
     }
+
+    private static void light(ItemDisplay display, int color) {
+        if (color != 0) display.setGlowColorOverride(Color.fromRGB(color));
+        display.setGlowing(color != 0);
+    }
+
+    /** Darkness hides him, but not his outline: whoever looks sees from where he comes. */
+    void loom(boolean on) {
+        if (looms == on) return;
+        looms = on;
+        bones.forEach(bone -> light(bone, on ? LOOMING : 0));
+        if (!on) glow.forEach(this::light);
+    }
+
+    /**
+     * The way out for somebody who stands in his head or in one of his paws.
+     *
+     * @param x in blocks from the middle of the arena, like {@code z}
+     * @return how far to go in both directions, or null when nothing of him is there
+     */
+    Vector3f wayOut(double x, double z) {
+        Vector3f out = beside(x, z, point("head", 0, -1, 0), 2.5f, point("head", 0, -1, 21), 1.5f);
+        for (String paw : List.of("paw_r", "paw_l"))
+            if (out == null) out = beside(x, z, point(paw, 0, -2, -3), 1.9f, point(paw, 0, -2, 8), 2.1f);
+        return out;
+    }
+
+    /** The same for a limb between two points of its middle, with half its width at each of them. */
+    private static Vector3f beside(double x, double z, Vector3f from, float wide, Vector3f to, float thin) {
+        double dx = to.x - from.x, dz = to.z - from.z, all = dx * dx + dz * dz;
+        double k = all < .01 ? 0 : Math.clamp(((x - from.x) * dx + (z - from.z) * dz) / all, 0, 1);
+        double half = wide + (thin - wide) * k;
+        if (from.y + (to.y - from.y) * k - half > MAN) return null;
+        double outX = x - from.x - dx * k, outZ = z - from.z - dz * k, away = Math.hypot(outX, outZ);
+        if (away >= half) return null;
+        if (away < .05) {
+            // In the very middle: to its side.
+            outX = dz;
+            outZ = -dx;
+            away = Math.max(.05, Math.hypot(outX, outZ));
+        }
+        return new Vector3f((float) (outX / away), 0, (float) (outZ / away)).mul((float) (half - away));
+    }
+
+    /** What hangs higher than this does not touch anybody. */
+    private static final double MAN = 1.6;
 
     void remove() {
         bones.forEach(ItemDisplay::remove);

@@ -36,7 +36,7 @@ final class WyrmProps {
     /** What the models are called after {@code lair_}. */
     static final List<String> MODELS = List.of(
             "rock", "rock_c", "shard", "snow_a", "snow_b", "snow_c", "heart", "heart_c", "fire", "flame", "tongue",
-            "ring");
+            "ring", "beam");
 
     /** Blocks to a side of a model that is one block large, for everything in the lair. */
     private static final float ROCK = 1.5f, SHARD = 1.5f, HEART = 1.3f, FIRE = 1.1f, SNOW = 2.6f;
@@ -46,6 +46,10 @@ final class WyrmProps {
     private static final float SKY = 24;
     /** The colours of his breath, from its heart outwards. */
     private static final int CORE = 0xf4fdff, BREATH = 0x9fe6ff, HALO = 0x4cb4f2;
+    /** The outline of a fire that burns. */
+    private static final int EMBER = 0xffa038;
+    /** What flows from the hearts of his armour to him, in the colour of the hearts. */
+    private static final int BLOOD = 0xf08cff;
     /** How many clouds of it are on their way at once. */
     private static final int PUFFS = 16, TONGUES = 7;
 
@@ -58,7 +62,7 @@ final class WyrmProps {
     private final Map<Rock, ItemDisplay> rocks = new IdentityHashMap<>();
     private final Map<Heart, ItemDisplay> hearts = new IdentityHashMap<>();
     private final Map<Fire, Hearth> fires = new IdentityHashMap<>();
-    private final List<ItemDisplay> puffs = new ArrayList<>(), tongues = new ArrayList<>();
+    private final List<ItemDisplay> puffs = new ArrayList<>(), tongues = new ArrayList<>(), beams = new ArrayList<>();
     private final List<Splash> splashes = new ArrayList<>();
     /** The rocks and hearts whose cracks show already. */
     private final Set<Object> torn = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -70,8 +74,12 @@ final class WyrmProps {
     /** Marks on the floor and how many ticks they warn. */
     private record Drawn(DangerMarks signs, int born, int hit) {
         void step(int now) {
-            int left = frames(hit - now), warn = frames(hit - born);
-            signs.step(left, warn);
+            signs.step(frames(hit - now), frames(hit - born));
+        }
+
+        /** Fills like the others, but does not flash at the end: what is coming still has a way to go. */
+        void announce(int now) {
+            signs.step(Math.max(2, frames(hit - now)), frames(hit - born));
         }
 
         private static int frames(int ticks) {
@@ -92,11 +100,20 @@ final class WyrmProps {
     /** A bowl of embers, and what is to be seen of it while it burns. */
     private record Hearth(ItemDisplay bowl, List<ItemDisplay> blaze) {}
 
+    /** How a sheet of snow leans: how far before the wall its foot is and how high, how steep it is and how long. */
+    private record Lean(float out, float low, float steep, float tall) {}
+
+    /** At the foot of the wall, at its crest, and the slope behind it. */
+    private static final List<Lean> LEANS = List.of(
+            new Lean(2.3f, -.1f, .8f, 3.5f), new Lean(.75f, 1.75f, 1, 3.5f), new Lean(-4.7f, -.1f, 1.03f, 4.5f));
+
     /** The wall of snow: its marks until it comes, then its yards. */
     private static final class Snow {
         final Wave wave;
         final Drawn marks;
         final List<ItemDisplay> yards = new ArrayList<>();
+        /** Painted snow that leans against the wall: every {@link #LEANS} for each two yards. */
+        final List<ItemDisplay> sheets = new ArrayList<>();
 
         Snow(Wave wave, Drawn marks) {
             this.wave = wave;
@@ -106,6 +123,7 @@ final class WyrmProps {
         void remove() {
             marks.signs.remove();
             yards.forEach(ItemDisplay::remove);
+            sheets.forEach(ItemDisplay::remove);
         }
     }
 
@@ -234,7 +252,11 @@ final class WyrmProps {
         int now = fight.now();
         for (Heart heart : fight.hearts)
             if (heart.whole() && !hearts.containsKey(heart)) {
-                hearts.put(heart, prop("lair_heart", heart.x, -2.6f, heart.z, 0, HEART));
+                ItemDisplay body = prop("lair_heart", heart.x, -2.6f, heart.z, 0, HEART);
+                // Golden like everything that is to be hit, and to be seen from everywhere.
+                body.setGlowColorOverride(Color.fromRGB(RigBoss.OPEN));
+                body.setGlowing(true);
+                hearts.put(heart, body);
                 crumbs(at(heart.x, .2, heart.z), 30, .6);
                 world.playSound(at(heart.x, 0, heart.z), Sound.BLOCK_AMETHYST_CLUSTER_PLACE, 1.6f, .5f);
             }
@@ -252,7 +274,7 @@ final class WyrmProps {
             Location spot = at(heart.x, 1.5, heart.z);
             crumbs(spot, 60, .6);
             world.spawnParticle(Particle.END_ROD, spot, 26, .3, .4, .3, .16);
-            world.spawnParticle(Particle.FLASH, spot, 1, 0, 0, 0, 0, Color.fromRGB(BREATH));
+            world.spawnParticle(Particle.FLASH, spot, 1, 0, 0, 0, 0, Color.fromRGB(BLOOD));
             world.playSound(spot, Sound.BLOCK_AMETHYST_CLUSTER_BREAK, 2, .6f);
             world.playSound(spot, Sound.BLOCK_GLASS_BREAK, 1.6f, .7f);
             body.remove();
@@ -284,7 +306,7 @@ final class WyrmProps {
                     .2,
                     .2,
                     .2,
-                    new Particle.Trail(chest, Color.fromRGB(BREATH), 16));
+                    new Particle.Trail(chest, Color.fromRGB(BLOOD), 16));
     }
 
     private void fires() {
@@ -319,6 +341,9 @@ final class WyrmProps {
         ItemDisplay flame = prop("lair_flame", fire.x, 1.4f, fire.z, 0, 1);
         flame.setBillboard(Display.Billboard.VERTICAL);
         shape(flame, 0, 1.4f, 0, 0, 1.8f, 2, 1.8f, 0);
+        // Darkness ends all sight fifteen blocks away, but not that of an outline: the next fire can be found.
+        flame.setGlowColorOverride(Color.fromRGB(EMBER));
+        flame.setGlowing(true);
         ItemDisplay ring = prop("lair_ring", fire.x, .06f, fire.z, 0, 1);
         // Its line lies 22 of 16 units from its middle.
         float wide = (float) Fire.WARM * 16 / 22;
@@ -347,7 +372,7 @@ final class WyrmProps {
             world.playSound(cliff, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, .5f, .6f);
         }
         if (now < wave.start) {
-            snow.marks.step(now);
+            snow.marks.announce(now);
             // Snow that comes loose up there says from where it comes.
             for (int i = 0; i < 6; i++) {
                 Location cliff = at(-wave.way * (Lair.SIDE + 1), 7, Lair.NORTH + 26 * Math.random());
@@ -356,13 +381,17 @@ final class WyrmProps {
             return;
         }
         if (snow.yards.isEmpty())
-            for (int side = -1; side <= 1; side += 2)
+            for (int side = -1; side <= 1; side += 2) {
                 for (double z = wave.gap + side * (Wave.GAP + SNOW / 2);
                         z > Lair.NORTH - 1 && z < Lair.SOUTH + 1;
                         z += side * SNOW) {
                     String model = "lair_snow_" + "abc".charAt(Math.floorMod((int) Math.round(z), 3));
                     snow.yards.add(prop(model, 0, 0, z, 0, SNOW));
                 }
+                for (double z = wave.gap + side * (Wave.GAP + SNOW);
+                        z > Lair.NORTH - SNOW && z < Lair.SOUTH + SNOW;
+                        z += side * 2 * SNOW) for (int i = 0; i < LEANS.size(); i++) snow.sheets.add(sheet(z));
+            }
         int step = now - wave.start;
         if (step % 5 == 0 || step == 1) {
             // Where it will be when the client is there: a wall that jerks does not frighten anybody.
@@ -372,6 +401,14 @@ final class WyrmProps {
                 float yaw = (float) (wave.way * Math.PI / 2);
                 shape(snow.yards.get(i), (float) x, high, 0, yaw, SNOW, high, SNOW, step == 0 ? 0 : 5);
             }
+            for (int i = 0; i < snow.sheets.size(); i++)
+                lean(
+                        snow.sheets.get(i),
+                        LEANS.get(i % LEANS.size()),
+                        (float) x,
+                        wave.way,
+                        step * .9 + i * 1.7,
+                        step == 0 ? 0 : 5);
         }
         double x = wave.x(now);
         snow.marks.signs.wipe((px, pz) -> px * wave.way < x * wave.way);
@@ -389,6 +426,31 @@ final class WyrmProps {
         }
     }
 
+    private ItemDisplay sheet(double z) {
+        return world.spawn(at(0, 0, z), ItemDisplay.class, e -> {
+            e.setPersistent(false);
+            e.setItemStack(WeaponItems.shape("zima_lawina", 0xffffff));
+            e.setBrightness(new Display.Brightness(15, 15));
+        });
+    }
+
+    /** @param x where the wall is, with the snow in front of it on the side of {@code way} */
+    private static void lean(ItemDisplay sheet, Lean lean, float x, int way, double phase, int blend) {
+        float tall = lean.tall + .35f * (float) Math.sin(phase), side = way * Math.signum(lean.out);
+        // The picture lies flat with its lower edge towards +z and is two blocks wide and one deep.
+        Quaternionf turn = new Quaternionf().rotateY(side * (float) Math.PI / 2).rotateX(lean.steep);
+        Vector3f foot = new Vector3f(0, 0, tall / 2);
+        turn.transform(foot);
+        sheet.setInterpolationDelay(0);
+        sheet.setInterpolationDuration(blend);
+        sheet.setTransformation(new Transformation(
+                new Vector3f(x + way * lean.out, lean.low, 0).sub(foot),
+                turn,
+                new Vector3f(SNOW * 1.04f, 1, tall),
+                // An item display draws its item turned half a circle.
+                new Quaternionf().rotateY((float) Math.PI)));
+    }
+
     // ---------------------------------------------------------------- his breath
 
     /**
@@ -402,6 +464,8 @@ final class WyrmProps {
             puffs.clear();
             tongues.forEach(ItemDisplay::remove);
             tongues.clear();
+            beams.forEach(ItemDisplay::remove);
+            beams.clear();
             return;
         }
         double sin = Math.sin(fight.breath), cos = Math.cos(fight.breath);
@@ -409,10 +473,17 @@ final class WyrmProps {
         double fromX = mouth.x, fromZ = mouth.z;
         double endX = WyrmFight.MOUTH_X + far * sin, endZ = WyrmFight.MOUTH_Z + far * cos;
         boolean first = puffs.isEmpty();
+        // It drops from his jaws to the floor in the first third and then runs along it.
+        Vector3f lands =
+                new Vector3f((float) (fromX + (endX - fromX) * LANDS), .5f, (float) (fromZ + (endZ - fromZ) * LANDS));
+        Vector3f end = new Vector3f((float) endX, .5f, (float) endZ);
+        beam(0, mouth, lands, 1.5f, 1.5f);
+        beam(1, mouth, lands, 2.6f, 2.6f);
+        beam(2, lands, end, 2.7f, 1.7f);
+        beam(3, lands, end, 4.4f, 2.6f);
         for (int i = 0; i < PUFFS; i++) {
-            // It drops from his jaws to the floor in the first third and then runs along it.
-            double k = (i + Math.random() * .8) / PUFFS, drop = Math.min(1, k * 2.6);
-            float size = (float) (1.1 + 2.3 * k + .5 * Math.random());
+            double k = (i + Math.random() * .8) / PUFFS, drop = Math.min(1, k / LANDS);
+            float size = (float) (1.5 + 2.9 * k + .6 * Math.random());
             Location spot = at(
                     fromX + (endX - fromX) * k + (Math.random() - .5) * .5,
                     mouth.y + (size * .3 - mouth.y) * drop * (2 - drop) + (Math.random() - .5) * .3,
@@ -443,9 +514,35 @@ final class WyrmProps {
             tongues.get(i).teleport(spot);
             shape(tongues.get(i), 0, 0, 0, 0, size, size * 1.15f, size, first ? 0 : 2);
         }
-        Location end = at(endX, .6, endZ);
-        world.spawnParticle(Particle.SNOWFLAKE, end, 8, .8, .6, .8, .12);
-        world.spawnParticle(Particle.CLOUD, end, 3, .7, .4, .7, .06);
+        Location spray = at(endX, .6, endZ);
+        world.spawnParticle(Particle.SNOWFLAKE, spray, 8, .8, .6, .8, .12);
+        world.spawnParticle(Particle.CLOUD, spray, 3, .7, .4, .7, .06);
+        Rock rock = fight.stopping(fight.breath);
+        if (rock != null)
+            // It parts on the rock and rushes past whoever hides behind it.
+            for (int side = -1; side <= 1; side += 2) {
+                double wide = side * (Rock.RADIUS + .5);
+                for (int i = 0; i < 4; i++)
+                    world.spawnParticle(
+                            i == 0 ? Particle.CLOUD : Particle.SNOWFLAKE,
+                            at(rock.x + cos * wide, .3 + 2.6 * Math.random(), rock.z - sin * wide),
+                            0,
+                            sin + side * cos * .12,
+                            .02,
+                            cos - side * sin * .12,
+                            .9 + .4 * Math.random());
+            }
+        // Where it has been, the floor wears flowers of frost for a while.
+        if (++trail % 2 == 0)
+            for (double k = LANDS + .3 * Math.random(); k < 1; k += .33)
+                splash(
+                        "lod_szron",
+                        fromX + (endX - fromX) * k,
+                        fromZ + (endZ - fromZ) * k,
+                        2.6 + 1.6 * Math.random(),
+                        3,
+                        34,
+                        0xffffff);
         for (int i = 0; i < 5; i++) {
             double speed = .7 + .5 * Math.random();
             world.spawnParticle(
@@ -457,6 +554,30 @@ final class WyrmProps {
                     cos + (Math.random() - .5) * .2,
                     speed);
         }
+    }
+
+    /** The share of its way after which the breath is down on the floor. */
+    private static final float LANDS = .36f;
+
+    private int trail;
+
+    /** One stretch of the breath, turned about its own middle at random, so that it never stands still. */
+    private void beam(int index, Vector3f from, Vector3f to, float wide, float high) {
+        boolean first = beams.size() <= index;
+        if (first) beams.add(prop("lair_beam", 0, 0, 0, 0, 1));
+        ItemDisplay display = beams.get(index);
+        Vector3f way = new Vector3f(to).sub(from);
+        float far = way.length(), swell = .85f + .3f * (float) Math.random();
+        Quaternionf turn = new Quaternionf().rotationTo(new Vector3f(0, 0, 1), way.normalize());
+        if (wide == high) turn.rotateZ((float) (Math.random() * Math.PI / 4));
+        display.setInterpolationDelay(0);
+        display.setInterpolationDuration(first ? 0 : 2);
+        display.setTransformation(new Transformation(
+                new Vector3f(from).lerp(to, .5f),
+                turn.rotateY((float) Math.PI),
+                // The model is three blocks long.
+                new Vector3f(wide * swell, high * swell, far / 3),
+                new Quaternionf()));
     }
 
     // ---------------------------------------------------------------- shapes

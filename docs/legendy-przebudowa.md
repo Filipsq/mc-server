@@ -462,5 +462,10 @@ Pierwszy boss na próbę: Skeld, Smok Szronu (kraina 2, lochy 11–15). Pozostal
 - `Wilds.Shape.LAIR` i `Lair` to nowy kształt sali: szeroka półka nad przepaścią, `FrostLair` układa jej bloki.
   `Vault.lair(level)` mówi, które lochy mają legowisko. Nowe legowisko = przesunąć `Vault.ORIGIN`.
 - Długą szyję ustawia `Stance.reach`: mówi, gdzie ma być głowa, a `Rig` sam wygina ogniwa szyi.
+- W zamieci gracz widzi na 15 kratek, więc ogniska i nadlatujący smok mają świecący obrys (`WyrmBody.loom`), bo obrys widać
+  też w ciemności. Serca pancerza mają złoty obrys, jak wszystko, co trzeba uderzyć.
+- Kto wejdzie w głowę albo łapę smoka, tego gra wypycha na bok (`WyrmBody.wayOut`), żeby kamera nie była w środku modelu.
+- Gra oświetla przedmioty z góry, więc pionowa ściana ze śniegu jest szara. Dlatego lawina ma pochylone, malowane płaty
+  (`WyrmProps.LEANS`), a promień zionięcia składa się z arkuszy ustawionych pod kątem.
 - Modele, skóry i tabelę kości robi `resourcepack/legendy_lair.py` (`python3 legendy_lair.py` tylko je). Zmiana wymaga wgrania paczki.
 - Boss Rush, Wieża, Rajd i `/legendyadmin boss` pokazują na razie dawnego, małego Skelda w okrągłej sali.

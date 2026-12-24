@@ -2929,7 +2929,9 @@ final class Expedition {
             return;
         }
         if (pack == null) {
-            if (!target.isValid()) enemy();
+            // While the map still loads, what stands there counts as invalid; a duel waits for it and does not begin
+            // anew.
+            if (duel == null ? !target.isValid() : target.isDead()) enemy();
             if (duel == null) {
                 target.setFireTicks(0);
                 world.spawnParticle(Particle.CRIT, target.getLocation().add(0, 1, 0), 12, 0.4, 0.4, 0.4, 0.1);

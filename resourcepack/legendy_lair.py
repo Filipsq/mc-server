@@ -548,27 +548,21 @@ def props():
     b("shard", "wyrm_i", -7, 9, 0, 4, 11, 4, ("z", 22.5))
     b("shard", "wyrm_s", -6, 18.6, -6, 12, 3, 12)
 
-    # A yard of the avalanche, rolling towards +z: a foot of broken snow, a hollow face and a crest that falls over.
+    # A yard of the avalanche, rolling towards +z. It is as good as grey from the front, because the game lights an item
+    # from above; so painted snow leans against it (WyrmProps), and only its lumps look out of that.
     for bone, seed in (("snow_a", 1), ("snow_b", 2), ("snow_c", 3)):
         rng = random.Random(seed)
-        b(bone, "wyrm_s", -8.1, y - 1, -14, 16.2, 13, 22)
-        b(bone, "wyrm_s", -8.1, y + 11, -12, 16.2, 9, 17)
-        b(bone, "wyrm_s", -8.1, y + 19, -9, 16.2, 7, 15)
-        b(bone, "wyrm_s", -8.1, y + 21, -1, 16.2, 6.5, 12, ("x", 22.5))
-        for i in range(4):
-            w = rng.uniform(5, 8)
-            b(bone, "wyrm_s", rng.uniform(-9, 9 - w), y - 1, 5 + rng.uniform(0, 3), w, rng.uniform(5, 9), w,
-              ("y", rng.choice((-22.5, 22.5, 45))))
+        b(bone, "wyrm_s", -8.1, y - 1, -14, 16.2, 9, 16)
+        b(bone, "wyrm_s", -8.1, y + 7, -13.4, 16.2, 9, 11)
+        b(bone, "wyrm_s", -8.1, y + 15, -12.8, 16.2, 9, 5)
         for i in range(3):
-            w = rng.uniform(4, 6.5)
-            b(bone, "wyrm_i", rng.uniform(-8, 8 - w), y + rng.uniform(2, 14), 3 + rng.uniform(0, 3), w, w * 1.2, w,
-              (rng.choice("xz"), rng.choice((-22.5, 22.5, 45))))
+            w = rng.uniform(3.4, 5.4)
+            b(bone, "wyrm_s", rng.uniform(-8, 8 - w), y - 1, 8 + rng.uniform(0, 4), w, w, w,
+              ("x", rng.choice((-22.5, 22.5))))
         for i in range(3):
-            w = rng.uniform(4, 7)
-            b(bone, "wyrm_s", rng.uniform(-8.5, 8.5 - w), y + 23 + rng.uniform(0, 3), rng.uniform(-6, 7), w, w, w,
-              ("z", rng.choice((-22.5, 22.5, 45))))
-        if seed != 2:
-            b(bone, "rock_d", -6 if seed == 1 else 1, y + 6, 4, 6, 5, 6, ("y", 22.5))
+            w = rng.uniform(4, 6.4)
+            b(bone, "wyrm_s" if i else "wyrm_i", rng.uniform(-8.5, 8.5 - w), y + 21 + rng.uniform(0, 2),
+              rng.uniform(-13, -10), w, w, w, ("x", 22.5))
 
     # A heart of the armour beats between four claws of ice. Cracked, two of the claws are gone and the heart is torn.
     for bone in ("heart", "heart_c"):
@@ -583,11 +577,11 @@ def props():
         lift = y + 8
         for x, h, w, t, d in ((-10, 15, 9.4, 5, 8), (.6, 15, 9.4, 5, 8), (-11.6, 9, 23.2, 7, 10), (-9.4, 6, 18.8, 4, 9),
                               (-6.6, 3, 13.2, 4, 7.4), (-3.6, 0, 7.2, 4, 5.4)):
-            b(bone, "glow_i", x, lift + h, -d / 2, w, t, d)
+            b(bone, "ame", x, lift + h, -d / 2, w, t, d)
         # The light inside shows through on both faces.
-        m(bone, "star", 1.8, lift + 13, -5.6, 6, 5, 11.2)
-        b(bone, "star", -7, lift + 8, -5.8, 14, 6, 11.6)
-        b(bone, "star", -4, lift + 4, -5.2, 8, 5, 10.4)
+        m(bone, "glow_a", 1.8, lift + 13, -5.6, 6, 5, 11.2)
+        b(bone, "glow_a", -7, lift + 8, -5.8, 14, 6, 11.6)
+        b(bone, "glow_a", -4, lift + 4, -5.2, 8, 5, 10.4)
         if not whole:
             for x, h, l, a in ((-1, 12, 9, 22.5), (.4, 6, 8, -22.5), (-3.6, 9.6, 7, -45), (3, 8, 6, 45)):
                 b(bone, "hail_d", x, lift + h, -6.2, 1.5, l, 12.4, ("z", a))
@@ -628,6 +622,14 @@ def lights():
     # These always turn to whoever looks: the flame of a fire, a tongue of frost on the floor.
     for name, picture, w, h in (("flame", "feniks_plomien", 16, 16), ("tongue", "klasyka_plomien", 16, 20)):
         write(name, {"t": "mchosting:item/legendy/fx/" + picture}, [_plane("t", -w / 2, 0, 0, w, h, 0)])
+    # His breath: a stream that widens from his jaws on. Three sheets cross in its middle; a fourth, upright one would be
+    # as good as black, because the game lights an item from above.
+    beam = []
+    for i in range(4):
+        w, z = 4.6 + 2.2 * i, -24 + 12 * i
+        for a in (-45, 0, 45):
+            beam.append(_plane("t", -w / 2, 0, z, w, 0, 12, ("z", a)))
+    write("beam", {"t": "mchosting:item/legendy/fx/zima_dech"}, beam)
     # The ring round a fire inside which nobody freezes: sixteen bars, a turn of 22.5 degrees from one to the next.
     ring, r = [], 22
     half = r * math.tan(math.pi / 16)
