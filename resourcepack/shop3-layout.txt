@@ -1,10 +1,11 @@
 tab 0 0 Peleryny
 tab 0 1 Skrzydła
 tab 0 2 Plecaki
+tab 0 3 Zbroje
 tab 1 0 Czapki
-tab 1 1 Zwierzaki
-tab 1 2 Maski
-tab 1 3 Włosy
+tab 1 1 Hełmy
+tab 1 2 Zwierzaki
+tab 1 3 Dodatki
 tab 2 0 Klasyczne
 tab 2 1 Animowane
 tab 2 2 Specjalne
@@ -108,14 +109,14 @@ product 81 GLOWA_CYLINDER 0
 product 82 GLOWA_CZARODZIEJ 0
 product 83 GLOWA_IROKEZ 3
 product 84 GLOWA_AFRO 3
-product 85 GLOWA_KOCIE_USZY 1
-product 86 GLOWA_KROLICZE_USZY 1
-product 87 GLOWA_OKULARY 2
-product 88 GLOWA_MASKA_LISA 2
-product 89 GLOWA_KOTEK 1
-product 90 GLOWA_PIESEK 1
-product 91 GLOWA_SWINKA 1
-product 92 GLOWA_PTASZEK 1
+product 85 GLOWA_KOCIE_USZY 2
+product 86 GLOWA_KROLICZE_USZY 2
+product 87 GLOWA_OKULARY 3
+product 88 GLOWA_MASKA_LISA 3
+product 89 GLOWA_KOTEK 2
+product 90 GLOWA_PIESEK 2
+product 91 GLOWA_SWINKA 2
+product 92 GLOWA_PTASZEK 2
 product 93 GLOWA_CZAPKA_CZARNA 0
 product 94 GLOWA_CZAPKA_BIALA 0
 product 95 GLOWA_KAPTUR_KOTKA 0
@@ -172,3 +173,33 @@ product 145 PELERYNA_TECZY 0
 product 146 PELERYNA_DRZEWA_ZYCIA 0
 product 147 REKAWICE_TECZOWE 0
 product 148 BUTY_TECZOWE 2
+product 149 GLOWA_HELM_FENIKSA 1
+product 150 ZBROJA_FENIKSA 3
+product 151 GLOWA_HELM_LODOWCA 1
+product 152 ZBROJA_LODOWCA 3
+product 153 GLOWA_HELM_ZORZY 1
+product 154 ZBROJA_ZORZY 3
+product 155 GLOWA_HELM_NIETOPERZA 1
+product 156 ZBROJA_NIETOPERZA 3
+product 157 GLOWA_HELM_NIEBIOS 1
+product 158 ZBROJA_NIEBIOS 3
+product 159 GLOWA_HELM_SAKURY 1
+product 160 ZBROJA_SAKURY 3
+product 161 GLOWA_HELM_BURZY 1
+product 162 ZBROJA_BURZY 3
+product 163 GLOWA_HELM_GALAKTYKI 1
+product 164 ZBROJA_GALAKTYKI 3
+product 165 GLOWA_HELM_TECZY 1
+product 166 ZBROJA_TECZY 3
+product 167 GLOWA_HELM_DRZEWA_ZYCIA 1
+product 168 ZBROJA_DRZEWA_ZYCIA 3
+collection 0 FENIKS
+collection 1 LODOWIEC
+collection 2 ZORZA
+collection 3 NIETOPERZ
+collection 4 NIEBIOSA
+collection 5 SAKURA
+collection 6 BURZA
+collection 7 GALAKTYKA
+collection 8 TECZA
+collection 9 DRZEWO_ZYCIA

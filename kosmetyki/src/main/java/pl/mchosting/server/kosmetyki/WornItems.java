@@ -1,12 +1,12 @@
 package pl.mchosting.server.kosmetyki;
 
+import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
-import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.components.EquippableComponent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
@@ -14,8 +14,8 @@ import pl.mchosting.server.api.Outfit;
 import pl.mchosting.server.api.Outfits;
 
 /**
- * The items that carry worn headwear, gloves, boots and wings, and the pieces of suits: real items in the player's
- * armour slots, marked as ours and locked there by {@link Wearers}.
+ * The items that carry worn headwear, armour, gloves and boots, and the pieces of suits: real items in the
+ * player's armour slots, marked as ours and locked there by {@link Wearers}.
  *
  * <p>They are real on purpose. Items only shown with packets make the player's game disagree with
  * the server about the inventory, and anything that compares the two (an anticheat does, twice a
@@ -23,7 +23,7 @@ import pl.mchosting.server.api.Outfits;
  * the game shows them to everyone by itself.
  *
  * <p>They are paper, so they give no armour, and only look like something through the resource
- * pack: an item model on the head, an equipment layer on the arms, the feet or the back.
+ * pack: an item model on the head, an equipment layer on the body, the arms or the feet.
  */
 final class WornItems {
 
@@ -41,28 +41,19 @@ final class WornItems {
     }
 
     /**
-     * The item for a slot: headwear, gloves or boots, or (in the chest slot) wings with or without
-     * gloves. Wings are drawn by the game where an elytra would be, which needs the glider
-     * component; the item sits on its last point of durability, and such an item cannot glide.
+     * The item that shows these cosmetics in a slot: one on the head, the legs and the feet, up to two of them on the
+     * chest (armour and gloves). It is named after the first.
      */
-    ItemStack item(Cosmetic cosmetic, Cosmetic wings) {
-        Cosmetic named = wings != null ? wings : cosmetic;
+    ItemStack item(List<Cosmetic> worn, EquipmentSlot slot) {
+        Cosmetic named = worn.getFirst();
         ItemStack stack = ItemStack.of(Material.PAPER);
-        stack.editMeta(Damageable.class, meta -> {
+        stack.editMeta(meta -> {
             meta.setItemModel(new NamespacedKey(Pack.NAMESPACE, named.model()));
             meta.customName(Text.item(named.fancyName()));
             meta.getPersistentDataContainer().set(mark, PersistentDataType.BYTE, (byte) 1);
             meta.setMaxStackSize(1);
-            if (named.slot() != Slot.GLOWA) {
-                String layer =
-                        wings == null || cosmetic == null ? named.model() : Pack.glovesWithWings(cosmetic, wings);
-                EquipmentSlot slot = named.slot() == Slot.BUTY ? EquipmentSlot.FEET : EquipmentSlot.CHEST;
-                meta.setEquippable(worn(meta.getEquippable(), slot, layer));
-            }
-            if (wings != null) {
-                meta.setGlider(true);
-                meta.setMaxDamage(2);
-                meta.setDamage(1);
+            if (slot != EquipmentSlot.HEAD) {
+                meta.setEquippable(worn(meta.getEquippable(), slot, Pack.layers(worn)));
             }
         });
         return stack;

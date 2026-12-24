@@ -3,8 +3,11 @@ package pl.mchosting.server.kosmetyki;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import pl.mchosting.server.api.Cosmetics;
@@ -20,7 +23,7 @@ class CosmeticTest {
             assertEquals(cosmetic, Cosmetic.byId(cosmetic.id()).orElseThrow());
         }
         for (Slot slot : Slot.values()) {
-            assertTrue(Cosmetic.in(slot).size() >= 4);
+            assertTrue(Cosmetic.inCategory(slot.category()).size() >= 4, slot.name());
         }
         assertEquals(Cosmetic.values().length, ids.size());
         assertEquals(
@@ -42,26 +45,29 @@ class CosmeticTest {
     }
 
     @Test
-    void headwearHasModels() {
-        for (Cosmetic cosmetic : Cosmetic.in(Slot.GLOWA)) {
-            assertTrue(CosmeticLook.hasModel(cosmetic), cosmetic.name());
-            assertTrue(cosmetic.model().startsWith("kosmetyki/glowa_"), cosmetic.name());
+    void headwearAndPetsHaveModels() {
+        Path items = Path.of("..", "resourcepack", "pack", "assets", "mchosting", "items");
+        for (Slot slot : List.of(Slot.GLOWA, Slot.PET, Slot.LATAJACY)) {
+            for (Cosmetic cosmetic : Cosmetic.in(slot)) {
+                assertTrue(cosmetic.model().startsWith("kosmetyki/" + slot.id()), cosmetic.name());
+                assertTrue(Files.exists(items.resolve(cosmetic.model() + ".json")), cosmetic.name());
+            }
         }
     }
 
-    /** Capes swing, backpacks are stiff, wings and cloaks are drawn by the game; only the back has a mount. */
+    /** Capes swing, backpacks are stiff, wings beat; only the back has a mount. */
     @Test
     void backThingsKnowHowTheyAreWorn() {
         assertEquals(BackMount.CAPE, Cosmetic.PELERYNA_BOHATERA.mount());
         assertEquals(BackMount.CAPE, Cosmetic.PELERYNA_ZORZY_POLARNEJ.mount());
         assertEquals(BackMount.WINGS3D, Cosmetic.SKRZYDLA_FENIKSA.mount());
         assertEquals(BackMount.WINGS3D, Cosmetic.SKRZYDLA_ZORZY.mount());
-        assertEquals(BackMount.WINGS, Cosmetic.PLASZCZ_ZORZY.mount());
+        assertEquals(BackMount.CAPE, Cosmetic.PLASZCZ_ZORZY.mount());
         assertEquals(BackMount.PACK, Cosmetic.PLECAK_LISEK.mount());
         assertEquals("peleryna.skrzydla_feniksa", Cosmetic.SKRZYDLA_FENIKSA.id());
         assertEquals(
-                "kosmetyki/zestaw/rekawice_ogniste__skrzydla_feniksa",
-                Pack.glovesWithWings(Cosmetic.REKAWICE_OGNISTE, Cosmetic.SKRZYDLA_FENIKSA));
+                "kosmetyki/zestaw/zbroja_feniksa__rekawice_ogniste",
+                Pack.layers(List.of(Cosmetic.ZBROJA_FENIKSA, Cosmetic.REKAWICE_OGNISTE)));
         for (Cosmetic cosmetic : Cosmetic.values()) {
             assertEquals(cosmetic.slot() == Slot.PELERYNA, cosmetic.mount() != null, cosmetic.name());
         }

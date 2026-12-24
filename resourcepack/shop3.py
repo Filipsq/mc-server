@@ -7,6 +7,7 @@ the digits of the same font. Must match ``ShopGlyphs`` in the kosmetyki module.
 
     python3 resourcepack/shop3.py preview.png      # a board with the windows as the game shows them
 """
+import functools
 import math
 import os
 import random
@@ -14,6 +15,11 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+import cores
+import outfits
+import render3d
+import sparks
+from fewer import fewer
 from voxels import Scene
 
 W, H = 176, 222
@@ -38,7 +44,7 @@ FALLBACK = "arialbd.ttf" if os.name == "nt" else "/usr/share/fonts/truetype/deja
 
 # Categories of the main window in the order of their tiles: key, label, accent colour.
 CATEGORIES = [
-    ("plecy", "Na plecy", "#00E5D4"),
+    ("plecy", "Strój", "#00E5D4"),
     ("glowa", "Na głowę", "#FF6B6B"),
     ("rekawice", "Rękawice", "#FF9A3A"),
     ("buty", "Buty", "#4AC8FF"),
@@ -161,172 +167,7 @@ def render(scene, unit=24):
     return scene.render(unit)
 
 
-# ---- the pictures of the categories: small block models with light from the upper left ----------
-
-def ramp(colors, t):
-    t = max(0.0, min(1.0, t)) * (len(colors) - 1)
-    i = min(int(t), len(colors) - 2)
-    return mix(colors[i], colors[i + 1], t - i)[:3]
-
-
-def icon_wings():
-    """Two spread wings, one along each axis, so the picture is the same on both sides."""
-    sc = Scene()
-    colors = ["#C45CFF", "#7B5CFF", "#2F9BFF", "#00E5D4", "#7CFFE9"]
-    tops = [7, 9, 10, 11, 11, 11, 10, 9, 8, 6]
-    bottoms = [3, 2, 1, 0, 1, 2, 3, 5, 6, 5]
-    for i, (lo, hi) in enumerate(zip(bottoms, tops)):
-        lift = round(i * 0.8)
-        for z in range(lo, hi + 1):
-            t = (z - lo) / max(1, hi - lo) * 0.7 + 0.3 * (1 - i / 9)
-            lit = z == hi or z == lo
-            color = "#E8FFFF" if z == hi else ramp(colors, t)
-            sc.box(i + 1, 0, z + lift, 1, 1, 1, color, glow=lit)
-            sc.box(0, i + 1, z + lift, 1, 1, 1, color, glow=lit)
-    sc.box(0, 0, 3, 1, 1, 6, "#12506A")
-    return render(sc)
-
-
-def icon_cap():
-    sc = Scene()
-    red, dark = "#F0463E", "#B8262A"
-    sc.box(0, 0, 0, 7, 7, 3, red, jitter=0.05)
-    sc.box(1, 1, 3, 5, 5, 1, red, jitter=0.05)
-    sc.box(3, 3, 4, 1, 1, 1, "#FFFFFF")
-    sc.box(0, 0, 0, 7, 7, 1, dark)
-    sc.box(0, 7, 0, 7, 3, 1, dark)             # the visor
-    sc.box(1, 10, 0, 5, 1, 1, dark)
-    sc.box(2, 6, 1, 3, 1, 2, "#FFFFFF")        # the badge on the front
-    sc.box(3, 6, 2, 1, 1, 1, ACTIVE, glow=True)
-    return render(sc)
-
-
-def glove(sc, x, y, main, dark, light):
-    sc.box(x, y, 0, 4, 4, 1, dark)                 # the cuff
-    sc.box(x, y, 1, 4, 4, 1, PRICE)
-    sc.box(x, y, 2, 4, 4, 4, main)                 # the hand
-    sc.box(x, y, 6, 4, 4, 1, light)
-    for cx, cy in ((0, 0), (3, 0), (0, 3), (3, 3)):
-        sc.remove(x + cx, y + cy, 6)               # rounded finger tips
-    sc.box(x + 1, y + 4, 2, 2, 1, 3, light)        # the thumb, towards the viewer
-    sc.box(x + 3, y + 1, 4, 1, 2, 1, "#FFF3A0", glow=True)   # a glowing stripe on the back of the hand
-    sc.box(x + 1, y + 1, 7, 2, 2, 1, "#FFC23A", glow=True)   # a small flame
-
-
-def icon_gloves():
-    sc = Scene()
-    glove(sc, 0, 2, "#E8501E", "#7A1E10", "#FF8A3A")
-    glove(sc, 6, 0, "#E8501E", "#7A1E10", "#FF8A3A")
-    return render(sc)
-
-
-def boot(sc, x, y, main, dark, light):
-    sc.box(x, y, 0, 3, 7, 1, dark)                 # the sole
-    sc.box(x, y, 1, 3, 7, 2, main, jitter=0.05)    # the foot
-    sc.box(x, y, 3, 3, 4, 4, main, jitter=0.05)    # the leg
-    sc.box(x, y, 7, 3, 4, 1, "#F4FCFF")            # the fur
-    sc.box(x, y + 6, 1, 3, 1, 1, light)            # the toe cap
-    sc.box(x, y + 4, 3, 3, 1, 1, light)
-    sc.box(x + 1, y + 3, 4, 1, 1, 2, LIGHT, glow=True)
-
-
-def icon_boots():
-    sc = Scene()
-    boot(sc, 0, 0, "#2FA8E8", "#0E4A78", "#8AE0FF")
-    boot(sc, 5, 1, "#2FA8E8", "#0E4A78", "#8AE0FF")
-    return render(sc)
-
-
-def ring(sc, cx, cy, z, r, colors, step=10, part=(0, 360), glow=True):
-    seen = set()
-    for deg in range(part[0], part[1], step):
-        a = math.radians(deg)
-        p = (round(cx + r * math.cos(a)), round(cy + r * math.sin(a)))
-        if p not in seen:
-            seen.add(p)
-            sc.box(p[0], p[1], z, 1, 1, 1, ramp(colors, (deg % 360) / 360), glow=glow)
-
-
-def figure(sc, x, y, z, shirt="#2A5878", legs="#1C3A56", skin="#E8B98F", hair="#4A2E1C"):
-    sc.box(x, y, z, 2, 1, 3, legs)
-    sc.box(x, y, z + 3, 2, 1, 3, shirt)
-    sc.box(x - 1, y, z + 3, 1, 1, 3, skin)
-    sc.box(x + 2, y, z + 3, 1, 1, 3, skin)
-    sc.box(x, y, z + 6, 2, 2, 2, skin)
-    sc.box(x, y, z + 7, 2, 2, 1, hair)
-
-
-def icon_aura():
-    sc = Scene()
-    purple = ["#F0A0FF", "#C45CFF", "#7B5CFF", "#C45CFF", "#F0A0FF"]
-    figure(sc, 4, 4, 0, shirt="#00B8B0", legs="#1C4A6E")
-    ring(sc, 4.5, 4.5, 0, 4.4, purple, step=6)
-    for x, y, z, c in ((0, 8, 4, "#FFFFFF"), (9, 1, 5, "#F0A0FF"), (8, 8, 7, "#58FFFF"), (1, 1, 8, "#FFFFFF"),
-                       (9, 5, 2, "#C45CFF"), (5, 9, 9, "#F0A0FF"), (0, 4, 10, "#58FFFF")):
-        sc.box(x, y, z, 1, 1, 1, c, glow=True)
-    return render(sc)
-
-
-def icon_ornaments():
-    sc = Scene()
-    gold = ["#FFF3A0", "#FFCB45", "#F09A1E", "#FFCB45", "#FFF3A0"]
-    ring(sc, 4, 4, 9, 3.4, gold, step=8)
-    crystal = ["#E8FFFF", "#58FFFF", "#00C8D8", "#1E7ACD"]
-    for z, (lo, n) in enumerate(((3, 2), (2, 4), (2, 4), (2, 4), (3, 2), (3, 2))):
-        for i in range(n):
-            for j in range(n):
-                t = (z / 5) * 0.6 + (i + j) / (2 * n) * 0.5
-                sc.box(lo + i, lo + j, 1 + z, 1, 1, 1, ramp(crystal, 1 - t), glow=z in (1, 4) or (i + j) == 0)
-    sc.box(0, 6, 0, 1, 1, 1, "#FFFFFF", glow=True)
-    sc.box(7, 1, 4, 1, 1, 1, "#FFF3A0", glow=True)
-    return render(sc)
-
-
-def icon_fox():
-    sc = Scene()
-    fox, dark, white = "#F08A2A", "#3A2A24", "#FFF6E8"
-    for x, y in ((0, 1), (3, 1), (0, 5), (3, 5)):
-        sc.box(x, y, 0, 1, 1, 1, dark)                 # paws
-    sc.box(0, 0, 1, 4, 7, 3, fox, jitter=0.05)         # the body
-    sc.box(1, 0, 1, 2, 7, 1, white)                    # the belly
-    sc.box(1, -3, 3, 2, 3, 2, fox)                     # the tail, up behind
-    sc.box(1, -4, 4, 2, 1, 2, white)
-    sc.box(-1, 5, 3, 6, 4, 4, fox, jitter=0.05)        # the head
-    sc.box(0, 8, 3, 1, 1, 2, white)                    # cheeks
-    sc.box(3, 8, 3, 1, 1, 2, white)
-    sc.box(1, 9, 3, 2, 2, 2, white)                    # the snout
-    sc.box(1, 10, 4, 2, 1, 1, dark)                    # the nose
-    sc.box(0, 8, 5, 1, 1, 1, "#1A1414")                # eyes
-    sc.box(3, 8, 5, 1, 1, 1, "#1A1414")
-    for x in (-1, 3):
-        sc.box(x, 6, 7, 2, 2, 1, fox)                  # ears
-        sc.box(x, 6, 8, 2 if x < 0 else 2, 1, 1, dark)
-    return render(sc)
-
-
-def icon_dragon():
-    sc = Scene()
-    body, belly, wing = "#7A5CFF", "#C8B8FF", "#58FFFF"
-    for i in range(4):                                 # wings, raised behind on both sides
-        for side in (-1, 1):
-            x = 3 + i if side > 0 else -1 - i
-            for z in range(3 + i, 5 + 2 * i):
-                sc.box(x, 0, z, 1, 1, 1, ramp([wing, "#B48CFF"], (z - 3) / 8), glow=z == 3 + i)
-            sc.box(x, 0, 5 + 2 * i, 1, 1, 1, "#E8FFFF", glow=True)
-    sc.box(0, 0, 0, 3, 4, 3, body)                     # the body
-    sc.box(1, 3, 0, 1, 1, 2, belly)
-    sc.box(3, 0, 0, 2, 1, 1, body)                     # the tail, curled to the side
-    sc.box(5, 0, 0, 1, 1, 2, body)
-    sc.box(5, 0, 2, 1, 1, 1, PRICE, glow=True)
-    sc.box(-1, 1, 3, 5, 5, 4, body)                    # the head
-    sc.box(0, 6, 3, 3, 1, 2, "#9478FF")                # the snout
-    sc.box(-1, 5, 5, 1, 1, 1, "#FFF3A0", glow=True)    # eyes
-    sc.box(3, 5, 5, 1, 1, 1, "#FFF3A0", glow=True)
-    sc.box(-1, 2, 7, 1, 1, 2, "#FFFFFF")               # horns
-    sc.box(3, 2, 7, 1, 1, 2, "#FFFFFF")
-    sc.box(0, 0, 3, 3, 1, 1, body)
-    return render(sc)
-
+# ---- the pictures of the categories ------------------------------------------------------------------
 
 def icon_chest():
     sc = Scene()
@@ -343,8 +184,18 @@ def icon_chest():
     return render(sc)
 
 
-ICONS = {"plecy": icon_wings, "glowa": icon_cap, "rekawice": icon_gloves, "buty": icon_boots, "aury": icon_aura,
-         "ozdoby": icon_ornaments, "pety": icon_fox, "latajace": icon_dragon}
+# What shows a category: one of its things, from its model like on the cards.
+SHOWN = {"plecy": "ZBROJA_FENIKSA", "glowa": "GLOWA_CZARODZIEJ", "rekawice": "REKAWICE_NIEBIOS", "buty": "BUTY_LODOWE",
+         "ozdoby": "KORONA", "pety": "PET_LISEK", "latajace": "LATAJACY_SMOK", "aury": "AURA_GALAKTYKI"}
+
+
+@functools.lru_cache(None)
+def icon(key):
+    """The picture of a category."""
+    import products
+
+    pic = products.picture(SHOWN[key], 256, margin=0.02)
+    return pic.crop(pic.getbbox())
 
 
 # ---- small flat signs --------------------------------------------------------------------------
@@ -471,9 +322,13 @@ def frame(title, subtitle, emblem):
 
 
 def button(image, slot, kind, color, fill=("#143350", "#0C2136"), border=BORDER):
+    """A button one slot big. kind: its sign, or a picture."""
     x, y = slot_xy(slot)
     panel(image, (x + 0.5, y + 0.5, x + 17.5, y + 17.5), 4, fill[0], fill[1], border, 0.75, rgb("#FFFFFF", 70))
-    sign(image, kind, (x + 2, y + 2, x + 16, y + 16), color)
+    if isinstance(kind, str):
+        sign(image, kind, (x + 2, y + 2, x + 16, y + 16), color)
+    else:
+        place(image, kind, (x + 1.5, y + 1.5, x + 16.5, y + 16.5), shadow=False)
 
 
 def finish(image):
@@ -487,20 +342,19 @@ def main_window():
         y = 53 + 36 * (i // 4)
         panel(image, (x + 1, y + 1, x + 35, y + 35), 4.5, "#17395A", "#0C1E33", BORDER, 0.75, rgb(LIGHT, 170))
         glow(image, (x + 18, y + 15), 17, accent, 105)
-        pic, lit = ICONS[key]()
-        place(image, pic, (x + 3, y + 2.5, x + 33, y + 26.5), lit)
+        place(image, icon(key), (x + 3, y + 2.5, x + 33, y + 26.5))
         text(image, (x + 18, y + 30.6), label, 4.8, anchor="mm")
     button(image, 26, "hanger", LIGHT)
     button(image, 35, "star", PRICE)
-    button(image, 44, "sets", LIGHT)
+    button(image, 44, bust(), PRICE, ("#4A3A14", "#2A2210"), PRICE)
     button(image, 53, "close", "#FFFFFF", ("#FF5A5A", "#C8262E"), "#FF9A9A")
     return finish(image)
 
 
 # Shelves (tabs) of every category, in the order of the Shelf enum of the plugin.
 TABS = {
-    "plecy": ["Peleryny", "Skrzydła", "Plecaki"],
-    "glowa": ["Czapki", "Zwierzaki", "Maski", "Włosy"],
+    "plecy": ["Peleryny", "Skrzydła", "Plecaki", "Zbroje"],
+    "glowa": ["Czapki", "Hełmy", "Zwierzaki", "Dodatki"],
     "rekawice": ["Klasyczne", "Animowane", "Specjalne"],
     "buty": ["Klasyczne", "Animowane", "Ze śladami"],
     "aury": ["Aury", "Ślady", "Teleporty"],
@@ -508,7 +362,7 @@ TABS = {
     "pety": ["Zwierzęta", "Fantasy"],
     "latajace": ["Ptaki", "Smoki", "Magiczne"],
 }
-TITLES = {"plecy": "Na plecy", "glowa": "Na głowę", "rekawice": "Rękawice", "buty": "Buty", "aury": "Aury",
+TITLES = {"plecy": "Strój", "glowa": "Na głowę", "rekawice": "Rękawice", "buty": "Buty", "aury": "Aury",
           "ozdoby": "Ozdoby", "pety": "Chodzące pety", "latajace": "Latające pety"}
 
 # Characters of the smaller pictures (see ShopFont in the plugin).
@@ -532,6 +386,14 @@ AFTER_DIGITS = 0xE370       # the mcoins left after buying
 FAVOURITES = 8          # the "category" of the favourites list, for its name and emblem
 TILE_ON = 0xE36C        # a lit tile of the wardrobe: upper row, lower row
 SMALL = 0xEC00          # + number of the cosmetic: its small picture on an upper tile; + 0x100 on a lower one
+COLLECTIONS = 9         # the "category" of the list of collections, for its name and emblem
+NO_FILTER = 0xE3B5      # empty window over the "only mine" and "favourites" buttons, for lists without them
+COLLECTION_BIG = 0xEB00     # + number of the collection in the Collection enum: a figure that wears all of it
+COLLECTION_NAME = 0xEB20    # + 2 * the same number: its name, in two pieces
+COLLECTION_CARD = 0xEB40    # + the same number: the figure on a card
+COLLECTION_PARTS = 0xEB60   # + the same number: the button with its six things
+COLLECTION_HINT = 0xEB80    # + 3 * which list: a line of text in the place of the tabs, in three pieces
+HINTS = ("Cały strój naraz, taniej niż osobno", "Każdą rzecz kupisz też osobno")
 
 # Tiles of the wardrobe, in the order of the categories of the main window: column and row of each.
 WARDROBE_TILES = [(1, 2), (0, 2), (0, 3), (1, 3), (7, 2), (8, 2), (7, 3), (8, 3)]
@@ -658,18 +520,10 @@ def confirm_window():
 
 def mannequin():
     """A glowing figure for the middle of the wardrobe."""
-    sc = Scene()
-    body, light = "#16A8B8", "#58FFFF"
-    sc.box(0, 0, 0, 2, 2, 6, "#0E7C92")
-    sc.box(2, 0, 0, 2, 2, 6, "#0E7C92")
-    sc.box(0, 0, 6, 4, 2, 6, body)
-    sc.box(-2, 0, 6, 2, 2, 6, "#1290A4")
-    sc.box(4, 0, 6, 2, 2, 6, "#1290A4")
-    sc.box(0, -1, 12, 4, 4, 4, "#22C4D0")
-    sc.box(1, 2, 13, 1, 1, 1, light, glow=True)
-    sc.box(3, 2, 13, 1, 1, 1, light, glow=True)
-    sc.box(1, 1, 9, 2, 1, 1, light, glow=True)
-    return sc.render(40)
+    pic, lit = render3d.render(sparks.body(shirt="#16A8B8", legs="#1290A4", skin="#22C4D0", eyes="#D8FFFF"), 512, 205, 16, 0.02,
+                               lamp=(0.62, 0.44))
+    box = pic.getbbox()
+    return pic.crop(box), lit.crop(box)
 
 
 def wardrobe_window():
@@ -697,7 +551,7 @@ def wardrobe_window():
     for (key, _label, accent), (col, row) in zip(CATEGORIES, WARDROBE_TILES):
         x, y = 7 + 18 * col, 17 + 18 * row
         panel(image, (x + 0.5, y + 0.5, x + 17.5, y + 17.5), 4, "#122C46", "#0C1E33", "#17465E", 0.6)
-        pic, _lit = ICONS[key]()
+        pic = icon(key)
         ghost = pic.convert("LA").convert("RGBA")
         ghost.putalpha(pic.getchannel("A").point(lambda v: v * 70 // 255))
         place(image, ghost, (x + 3, y + 3, x + 15, y + 15), None, shadow=False)
@@ -811,6 +665,56 @@ def big_piece(name):
     return done(image)
 
 
+@functools.lru_cache(None)
+def bust():
+    """Helmet and shoulders of a figure in the first collection: the sign of "collections"."""
+    figure = outfits.picture(outfits.collections()[0][2], False)
+    return figure.crop((0, 0, figure.width, round(figure.height * 0.56)))
+
+
+def collections_emblem():
+    image = piece((16, 16))
+    glow(image, (8, 8), 10, PRICE, 120)
+    place(image, bust(), (0, 0, 16, 16), shadow=False)
+    return done(image)
+
+
+def collection_big(figure):
+    image = piece((64, 64))
+    place(image, figure, (1, 0.5, 63, 60))
+    return done(image)
+
+
+def collection_card(figure):
+    image = piece(PICTURE)
+    place(image, figure, (0.5, 0.5, PICTURE[0] - 0.5, PICTURE[1] - 1.5))
+    return done(image)
+
+
+def collection_parts(parts):
+    """A button like those of the product window, with the things of the collection side by side instead of words."""
+    import products
+    image = piece((64, 14))
+    panel(image, (0, 0, 64, 14), 4, "#16395A", "#0E2740", None, 0.5, rgb("#FFFFFF", 110))
+    for i, name in enumerate(parts):
+        pic = products.picture(name, 128, margin=0.02)
+        place(image, pic.crop(pic.getbbox()), (1.5 + 10.2 * i, 2, 11.5 + 10.2 * i, 12), shadow=False)
+    return done(image)
+
+
+def hint(label):
+    """A line over the cards of a list that has no tabs, cut in three because a character may be 64 wide."""
+    image = piece((162, 14))
+    text(image, (2, 7), label, 5.4, SUBTLE, anchor="lm")
+    return [done(image.crop((54 * U * i, 0, 54 * U * (i + 1), 14 * U))) for i in range(3)]
+
+
+def no_filter(slot):
+    """The window as it is where a list has no button."""
+    x, y = slot_xy(slot)
+    return finish(shell()).crop((x * OUT, y * OUT, (x + 18) * OUT, (y + 18) * OUT))
+
+
 def star_emblem():
     image = piece((16, 16))
     glow(image, (8, 8), 10, PRICE, 120)
@@ -888,8 +792,7 @@ def title_piece(label):
 def emblem(key, accent):
     image = piece((16, 16))
     glow(image, (8, 8), 10, accent, 120)
-    pic, lit = ICONS[key]()
-    place(image, pic, (0.5, 0.5, 15.5, 15), lit, shadow=False)
+    place(image, icon(key), (0.5, 0.5, 15.5, 15), shadow=False)
     return done(image)
 
 
@@ -900,6 +803,13 @@ def product_piece(name):
     box = pic.getbbox()
     place(image, pic.crop(box), (1, 1, PICTURE[0] - 1, PICTURE[1] - 2.5))
     return done(image)
+
+
+def product_pictures(product):
+    """Everything the shop shows of one product: its picture in three sizes and its name."""
+    name, _, label, _ = product
+    middle, big, small = (fewer(draw(name)) for draw in (product_piece, big_piece, small_piece))
+    return middle, big, small, [fewer(part) for part in name_pieces(label)]
 
 
 WINDOW_PICTURES = {"glowne": main_window, "karty": cards_window, "produkt": product_window,
@@ -943,6 +853,13 @@ def build(kit, with_products=True):
         add(tile_on(), f"kafel_garderoby_{row}.png", 53 + 18 * row, TILE_ON + row)
     add(star_emblem(), "znak_ulubione.png", 7, EMBLEM + FAVOURITES)
     add(title_piece("Ulubione"), "tytul_ulubione.png", 8, TITLE + FAVOURITES)
+    add(collections_emblem(), "znak_kolekcje.png", 7, EMBLEM + COLLECTIONS)
+    add(title_piece("Kolekcje"), "tytul_kolekcje.png", 8, TITLE + COLLECTIONS)
+    for i, slot in enumerate((48, 50)):
+        add(no_filter(slot), f"bez_filtra_{i}.png", slot_xy(slot)[1], NO_FILTER + i)
+    for i, label in enumerate(HINTS):
+        for third, part in enumerate(hint(label)):
+            add(part, f"kolekcje_opis_{i}_{third}.png", TAB_TOP, COLLECTION_HINT + 3 * i + third)
     layout = []
     for c, (key, _label, accent) in enumerate(CATEGORIES):
         add(emblem(key, accent), f"znak_{key}.png", 7, EMBLEM + c)
@@ -956,15 +873,24 @@ def build(kit, with_products=True):
     if with_products:
         import export_cosmetics
         import products
-        for i, (name, _slot, label, _price) in enumerate(products.cosmetics()):
-            add(product_piece(name), f"produkt_{name.lower()}.png", PICTURE_TOP, PRODUCT + i)
-            add(big_piece(name), f"duzy_{name.lower()}.png", 40, BIG + i)
-            small = small_piece(name)
+        everything = products.cosmetics()
+        drawn = cores.each(product_pictures, everything)
+        for i, ((name, _slot, label, _price), (middle, big, small, words)) in enumerate(zip(everything, drawn)):
+            add(middle, f"produkt_{name.lower()}.png", PICTURE_TOP, PRODUCT + i)
+            add(big, f"duzy_{name.lower()}.png", 40, BIG + i)
             for row in (0, 1):
                 add(small, f"maly_{name.lower()}_{row}.png", 54 + 18 * row, SMALL + 0x100 * row + i)
-            for half, part in enumerate(name_pieces(label)):
+            for half, part in enumerate(words):
                 add(part, f"nazwa_{name.lower()}_{half}.png", 8, NAME + 2 * i + half)
             layout.append(f"product {i} {name} {export_cosmetics.shelf(name, _slot)}")
+        for i, ((name, title, parts), figure) in enumerate(zip(outfits.collections(), outfits.pictures())):
+            low = name.lower()
+            add(fewer(collection_big(figure)), f"kolekcja_{low}.png", 40, COLLECTION_BIG + i)
+            add(fewer(collection_card(figure)), f"kolekcja_{low}_karta.png", PICTURE_TOP, COLLECTION_CARD + i)
+            add(fewer(collection_parts(parts)), f"kolekcja_{low}_rzeczy.png", BUTTON_TOPS[-1], COLLECTION_PARTS + i)
+            for half, part in enumerate(name_pieces(title)):
+                add(fewer(part), f"kolekcja_{low}_nazwa_{half}.png", 8, COLLECTION_NAME + 2 * i + half)
+            layout.append(f"collection {i} {name}")
     advances = {}
     for bit in range(9):
         advances[chr(0xF801 + bit)] = -(1 << bit)

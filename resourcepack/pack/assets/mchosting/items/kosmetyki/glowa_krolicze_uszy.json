@@ -1,6 +1,19 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "mchosting:item/kosmetyki/glowa_krolicze_uszy"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": "gui",
+        "model": {
+          "type": "minecraft:model",
+          "model": "mchosting:item/kosmetyki/glowa_krolicze_uszy_ikona"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "mchosting:item/kosmetyki/glowa_krolicze_uszy"
+    }
   }
 }

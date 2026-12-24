@@ -47,7 +47,7 @@ final class ArmorLook {
     /**
      * What is on both arms.
      *
-     * @param sleeves the name of the armour's part on everything the member may hold
+     * @param sleeves the name of the armour's part on everything the member may hold, or an empty text for none
      * @param gloves the model of bought gloves, or an empty text for the gauntlets of the armour
      */
     private record Arms(String sleeves, String gloves) {}
@@ -74,6 +74,8 @@ final class ArmorLook {
     private ArmorSet whole;
     /** Null for bare arms. */
     private Arms arms;
+    /** Whether armour the member bought hides that of the set. */
+    private boolean covered;
 
     /** Whether the things the member bought are hidden now. */
     private boolean bare;
@@ -113,8 +115,9 @@ final class ArmorLook {
             dress(outfits);
         }
         move(outfits);
-        if (whole == ArmorSet.KRAGOR) smoulder();
+        if (whole == ArmorSet.KRAGOR && !covered) smoulder();
         if (changed || now % GLOVES == 0) {
+            covered = outfits.armour(m.player.getUniqueId());
             Arms wanted = wanted(outfits);
             if (Objects.equals(wanted, arms)) return;
             arms = wanted;
@@ -153,7 +156,7 @@ final class ArmorLook {
     void stir(ArmorStat stat) {
         if (whole == null || whole.whole().get(stat) == 0) return;
         motion.flare();
-        if (whole == ArmorSet.KRAGOR) sparks(6);
+        if (whole == ArmorSet.KRAGOR && !covered) sparks(6);
     }
 
     private void dress(Outfits outfits) {
@@ -249,6 +252,8 @@ final class ArmorLook {
         ArmorSet chest = m.wardrobe.seen(ArmorPart.CHEST);
         if (chest == null || !m.player.hasResourcePack()) return null;
         String gloves = outfits.gloves(m.player.getUniqueId()).orElse("");
+        // Without the sleeves the member still sees their own hand in the gloves they bought.
+        if (covered) return gloves.isEmpty() ? null : new Arms("", gloves);
         return new Arms(chest.id() + (gloves.isEmpty() ? "" : SHORT), gloves);
     }
 
@@ -281,9 +286,9 @@ final class ArmorLook {
         return held;
     }
 
-    /** What the other hand holds when no weapon belongs there, so that both arms are dressed; null for bare arms. */
+    /** What the other hand holds when no weapon belongs there, so that both arms are dressed; null without sleeves. */
     ItemStack spare() {
-        if (arms == null) return null;
+        if (arms == null || arms.sleeves().isEmpty()) return null;
         ItemStack held = ArmorItems.button(m.player, m.wardrobe);
         held.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/zbroja/rekaw")));
         LegendStyle.looks(held, List.of(arms.sleeves()));

@@ -59,13 +59,23 @@ class ShopFontTest {
         if (c >= ShopFont.CARD && c < ShopFont.CARD + 3) {
             return 36;
         }
-        if (c >= ShopFont.FILTER_ON && c < ShopFont.FILTER_ON + 2) {
+        if (c >= ShopFont.FILTER_ON && c < ShopFont.NO_FILTER + 2) {
             return 18;
         }
-        if (c >= ShopFont.EMBLEM && c < ShopFont.EMBLEM + 9) {
+        if (c >= ShopFont.EMBLEM && c < ShopFont.EMBLEM + 10) {
             return 16;
         }
-        if (c >= ShopFont.TITLE && c < ShopFont.TITLE + 9) {
+        if (c >= ShopFont.TITLE && c < ShopFont.TITLE + 10) {
+            return 64;
+        }
+        if (c >= ShopFont.COLLECTION_NAME && c < ShopFont.COLLECTION_CARD) {
+            return (c - ShopFont.COLLECTION_NAME) % 2 == 0 ? 64 : 16;
+        }
+        if (c >= ShopFont.COLLECTION_HINT && c < ShopFont.COLLECTION_HINT + 6) {
+            return 54;
+        }
+        if ((c >= ShopFont.COLLECTION_BIG && c < ShopFont.COLLECTION_NAME)
+                || (c >= ShopFont.COLLECTION_PARTS && c < ShopFont.COLLECTION_HINT)) {
             return 64;
         }
         if (c >= ShopFont.TAB && c < ShopFont.TAB + 64) {
@@ -149,6 +159,57 @@ class ShopFontTest {
         assertEquals(101, at(worn, (char) (ShopFont.CHIP + 1)));
         assertEquals(101, at(worn, (char) (ShopFont.BUTTON + ShopFont.TAKE_OFF)));
         assertEquals(101, at(worn, (char) (ShopFont.BUTTON + ShopFont.STAR_ON)));
+    }
+
+    @Test
+    void theListOfCollectionsHasTheirFiguresAndNoFavourites() {
+        List<ShopFont.Card> cards =
+                List.of(new ShopFont.Card(4, 1299, ShopFont.State.SALE), new ShopFont.Card(5, 0, ShopFont.State.WORN));
+        List<int[]> at = positions(ShopFont.collections(cards, 2, 3, true, 75_602));
+        assertEquals(8, at(at, (char) (ShopFont.EMBLEM + ShopFont.COLLECTIONS)));
+        assertEquals(26, at(at, (char) (ShopFont.TITLE + ShopFont.COLLECTIONS)));
+        // One line of text over the cards, in three pieces side by side.
+        for (int i = 0; i < 3; i++) {
+            assertEquals(7 + 54 * i, at(at, (char) (ShopFont.COLLECTION_HINT + i)));
+        }
+        assertEquals(7 + 3, at(at, (char) (ShopFont.COLLECTION_CARD + 4)));
+        assertEquals(7 + 36 + 3, at(at, (char) (ShopFont.COLLECTION_CARD + 5)));
+        assertEquals(7 + 36, at(at, (char) (ShopFont.CARD + 2)));
+        assertEquals(7 + 32, at(at, (char) (ShopFont.PRICE_DIGITS + 9)) + 10);
+        // Slot 48 shows only the bought ones, slot 50 is empty.
+        assertEquals(7 + 54, at(at, ShopFont.FILTER_ON));
+        assertEquals(7 + 90, at(at, (char) (ShopFont.NO_FILTER + 1)));
+    }
+
+    @Test
+    void aCollectionHasAWindowLikeAProduct() {
+        List<int[]> sale = positions(ShopFont.collection(3, 1299, ShopFont.State.SALE, 5_000));
+        assertEquals(26, at(sale, (char) (ShopFont.COLLECTION_NAME + 6)));
+        assertEquals(90, at(sale, (char) (ShopFont.COLLECTION_NAME + 7)));
+        assertEquals(20, at(sale, (char) (ShopFont.COLLECTION_BIG + 3)));
+        assertEquals(161 - 4 * 6, at(sale, (char) (ShopFont.BIG_PRICE_DIGITS + 1)));
+        assertEquals(101, at(sale, (char) (ShopFont.BUTTON + ShopFont.TRY_ON)));
+        assertEquals(101, at(sale, (char) (ShopFont.BUTTON + ShopFont.BUY)));
+        assertEquals(101, at(sale, (char) (ShopFont.COLLECTION_PARTS + 3)));
+        List<int[]> owned = positions(ShopFont.collection(3, 0, ShopFont.State.OWNED, 5_000));
+        assertEquals(101, at(owned, ShopFont.CHIP));
+        assertEquals(101, at(owned, (char) (ShopFont.BUTTON + ShopFont.PUT_ON)));
+
+        List<int[]> confirm = positions(ShopFont.confirmCollection(3, 1299, 5_000));
+        assertEquals(20, at(confirm, (char) (ShopFont.COLLECTION_BIG + 3)));
+        // "3701" left.
+        assertEquals(161 - 4 * 6, at(confirm, (char) (ShopFont.AFTER_DIGITS + 3)));
+    }
+
+    @Test
+    void theThingsOfACollectionAreCardsUnderItsName() {
+        List<int[]> at = positions(
+                ShopFont.collectionParts(9, List.of(new ShopFont.Card(12, 250, ShopFont.State.SALE)), 1, 2, 5_000));
+        assertEquals(26, at(at, (char) (ShopFont.COLLECTION_NAME + 18)));
+        assertEquals(7, at(at, (char) (ShopFont.COLLECTION_HINT + 3)));
+        assertEquals(7 + 3, at(at, (char) (ShopFont.PRODUCT + 12)));
+        assertEquals(7 + 54, at(at, ShopFont.NO_FILTER));
+        assertEquals(7 + 90, at(at, (char) (ShopFont.NO_FILTER + 1)));
     }
 
     @Test

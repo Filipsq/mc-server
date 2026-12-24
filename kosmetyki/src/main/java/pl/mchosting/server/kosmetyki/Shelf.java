@@ -4,18 +4,18 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * The shelves of the shop: every category (a {@link Slot}) is split into a few tabs. The order inside a
- * category is the order of the tab pictures in the resource pack ({@code TABS} in shop3.py), so new shelves
- * of a category go after its last one.
+ * The shelves of the shop: every category (a {@link Slot}) is split into at most four tabs. The order inside a
+ * category is the order of the tab pictures in the resource pack ({@code TABS} in shop3.py).
  */
 enum Shelf {
     PELERYNY(Slot.PELERYNA, "Peleryny"),
     SKRZYDLA(Slot.PELERYNA, "Skrzydła"),
     PLECAKI(Slot.PELERYNA, "Plecaki"),
+    ZBROJE(Slot.PELERYNA, "Zbroje"),
     CZAPKI(Slot.GLOWA, "Czapki"),
+    HELMY(Slot.GLOWA, "Hełmy"),
     ZWIERZAKI(Slot.GLOWA, "Zwierzaki"),
-    MASKI(Slot.GLOWA, "Maski"),
-    WLOSY(Slot.GLOWA, "Włosy"),
+    DODATKI(Slot.GLOWA, "Dodatki"),
     REKAWICE_KLASYCZNE(Slot.REKAWICE, "Klasyczne"),
     REKAWICE_ANIMOWANE(Slot.REKAWICE, "Animowane"),
     REKAWICE_SPECJALNE(Slot.REKAWICE, "Specjalne"),
@@ -76,6 +76,7 @@ enum Shelf {
     static Shelf of(Cosmetic cosmetic) {
         String name = cosmetic.name();
         return switch (cosmetic.slot()) {
+            case ZBROJA -> ZBROJE;
             case PELERYNA -> name.startsWith("SKRZYDLA_") ? SKRZYDLA : name.startsWith("PLECAK_") ? PLECAKI : PELERYNY;
             case GLOWA ->
                 switch (cosmetic) {
@@ -85,9 +86,8 @@ enum Shelf {
                             GLOWA_PIESEK,
                             GLOWA_SWINKA,
                             GLOWA_PTASZEK -> ZWIERZAKI;
-                    case GLOWA_OKULARY, GLOWA_MASKA_LISA -> MASKI;
-                    case GLOWA_IROKEZ, GLOWA_AFRO -> WLOSY;
-                    default -> CZAPKI;
+                    case GLOWA_OKULARY, GLOWA_MASKA_LISA, GLOWA_IROKEZ, GLOWA_AFRO -> DODATKI;
+                    default -> name.startsWith("GLOWA_HELM_") ? HELMY : CZAPKI;
                 };
             case REKAWICE -> REKAWICE_KLASYCZNE;
             case BUTY -> BUTY_ZE_SLADAMI;

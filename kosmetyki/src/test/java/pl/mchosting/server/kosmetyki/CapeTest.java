@@ -27,4 +27,14 @@ class CapeTest {
         assertFalse(AuraPattern.hidePack(true, 60, 0));
         assertTrue(AuraPattern.hidePack(false, 0, 80));
     }
+
+    @Test
+    void theWearerSeesTheirWholeBackpackUntilTheyLookDownAtIt() {
+        assertFalse(AuraPattern.nearPack(false, 30, 0));
+        assertTrue(AuraPattern.nearPack(false, 50, 0));
+        assertTrue(AuraPattern.nearPack(true, 44, 0), "no trembling at the edge");
+        assertFalse(AuraPattern.nearPack(true, 40, 0));
+        assertTrue(AuraPattern.nearPack(false, 30, -50), "sooner with the head turned over a shoulder");
+        assertFalse(AuraPattern.nearPack(false, 0, 50));
+    }
 }
