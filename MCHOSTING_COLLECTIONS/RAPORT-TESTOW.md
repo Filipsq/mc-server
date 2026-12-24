@@ -4,7 +4,7 @@
 
 - 10 kolekcji (`01_feniks` … `10_drzewo_zycia`), w każdej: `boots/`, `gloves/`, `cape/`, `wings/` (modele i warstwy wyposażenia), `textures/`, `animations/` (ustawienia ruchu), `previews/` (PNG 512×512 z przezroczystym tłem i WEBP).
 - `catalog.json`: wszystkie 40 produktów ze stałymi id (takimi samymi jak w pluginie), cenami i plikami.
-- Źródła do edycji: `resourcepack/wings3d.py` (skrzydła), `capes2.py` (peleryny), `wearables.py` i `toys.py` (buty, rękawice). Folder odtwarza `python3 resourcepack/export_collections.py` (skrypt kasuje folder, więc ten raport trzeba potem przywrócić z gita).
+- Źródła do edycji: `resourcepack/wings3d.py` (skrzydła) i `gear3d*.py` (peleryny, buty, rękawice). Folder odtwarza `python3 resourcepack/export_collections.py` (ten raport zostaje).
 
 ## Sprawdzone automatycznie (build na GitHubie zielony)
 

@@ -94,35 +94,36 @@ def cat_ears():
     return p
 
 
+def long_ear(p, spine, wide, face, mat="plush", rim=0.6):
+    """An ear of a rabbit along a bent line: a soft back and a pink hollow. face: where the hollow looks at its root."""
+    spine = [np.array(q, float) for q in spine]
+    n = len(spine) - 1
+    backs, fronts, rims = [], [], ([], [])
+    for i, at in enumerate(spine):
+        t = i / n
+        way = unit(spine[min(i + 1, n)] - spine[max(i - 1, 0)])
+        side = unit(np.cross(way, face))
+        front = unit(np.cross(side, way))
+        half = wide * (0.62 + 0.55 * math.sin(math.pi * min(1, t * 1.05)) - 0.45 * t**5)
+        if i == n:
+            half = 0.2 * wide
+        backs.append([at + side * half * u - front * 0.43 * wide * math.cos(u * math.pi / 2) for u in (-1, -0.5, 0, 0.5, 1)])
+        fronts.append([at + side * half * u * 0.86 - front * 0.07 * wide * math.cos(u * math.pi / 2) for u in (1, 0, -1)])
+        rims[0].append(at - side * half)
+        rims[1].append(at + side * half)
+    skin(p, mat, backs, False, span=(0.7, 0.55))
+    skin(p, "rosy", fronts, False, span=(0.8, 0.5), light=3)
+    for i, (a, b) in enumerate(zip(rims[0] + rims[1][::-1], (rims[0] + rims[1][::-1])[1:])):
+        p.box(mat, (a + b) / 2, (rim, float(np.linalg.norm(b - a)) + 0.25, rim * 1.08), along(b - a, face), edge=0.3, ghost=True)
+
+
 def bunny_ears():
     """Long ears of a rabbit, one of them folded, with a wreath of flowers and a carrot stuck behind it."""
     p = Piece(403, "#40304c")
     hair_band(p, "plush")
 
-    def long_ear(spine, wide, face):
-        """An ear along a bent line: a soft back and a pink hollow. face: where the hollow looks at its root."""
-        spine = [np.array(q, float) for q in spine]
-        n = len(spine) - 1
-        backs, fronts, rims = [], [], ([], [])
-        for i, at in enumerate(spine):
-            t = i / n
-            way = unit(spine[min(i + 1, n)] - spine[max(i - 1, 0)])
-            side = unit(np.cross(way, face))
-            front = unit(np.cross(side, way))
-            half = wide * (0.62 + 0.55 * math.sin(math.pi * min(1, t * 1.05)) - 0.45 * t**5)
-            if i == n:
-                half = 0.35
-            backs.append([at + side * half * u - front * 0.75 * math.cos(u * math.pi / 2) for u in (-1, -0.5, 0, 0.5, 1)])
-            fronts.append([at + side * half * u * 0.86 - front * 0.12 * math.cos(u * math.pi / 2) for u in (1, 0, -1)])
-            rims[0].append(at - side * half)
-            rims[1].append(at + side * half)
-        skin(p, "plush", backs, False, span=(0.7, 0.55))
-        skin(p, "rosy", fronts, False, span=(0.8, 0.5), light=3)
-        for i, (a, b) in enumerate(zip(rims[0] + rims[1][::-1], (rims[0] + rims[1][::-1])[1:])):
-            p.box("plush", (a + b) / 2, (0.6, float(np.linalg.norm(b - a)) + 0.25, 0.65), along(b - a, face), edge=0.3, ghost=True)
-
-    long_ear(p.path(((2.3, 8.6, 0.6), (2.8, 13.0, 1.2), (3.9, 17.0, 1.4), (4.6, 20.4, 0.6)), 7), 1.75, (0.12, 0, -1))
-    long_ear(p.path(((-2.3, 8.6, 0.6), (-2.5, 15.4, 1.6), (-4.4, 19.4, 0.6), (-7.4, 15.0, -1.4), (-8.0, 13.0, -1.8)), 8), 1.75, (-0.15, 0, -1))
+    long_ear(p, p.path(((2.3, 8.6, 0.6), (2.8, 13.0, 1.2), (3.9, 17.0, 1.4), (4.6, 20.4, 0.6)), 7), 1.75, (0.12, 0, -1))
+    long_ear(p, p.path(((-2.3, 8.6, 0.6), (-2.5, 15.4, 1.6), (-4.4, 19.4, 0.6), (-7.4, 15.0, -1.4), (-8.0, 13.0, -1.8)), 8), 1.75, (-0.15, 0, -1))
     # the wreath
     ring = around(8.6, 4.9, 5, 32)
     rope(p, "bamboo", evenly(ring, 20), 0.55, 0.55, closed=True, edge=0.3)
@@ -267,8 +268,8 @@ def dragon_hood():
     return p
 
 
-def fox_fire(w=12, h=18, frames=16):
-    """A small blue flame that burns without wood."""
+def fox_fire(w=12, h=18, frames=16, tones=("#ffffff", "#a0f4ff", "#38b8ff", "#1c5cf0")):
+    """A small flame that burns without wood, blue for a fox. tones: from its heart to its edge."""
     out = []
     for i in range(frames):
         image = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -280,7 +281,7 @@ def fox_fire(w=12, h=18, frames=16):
                 d = abs(x + 0.5 - w / 2 - sway)
                 if d < half:
                     r = d / half
-                    c = "#ffffff" if r < 0.3 and t < 0.45 else "#a0f4ff" if r < 0.55 and t < 0.62 else "#38b8ff" if r < 0.82 else "#1c5cf0"
+                    c = tones[0 if r < 0.3 and t < 0.45 else 1 if r < 0.55 and t < 0.62 else 2 if r < 0.82 else 3]
                     image.putpixel((x, y), rgb(c) + (255,))
         out.append(image)
     return out

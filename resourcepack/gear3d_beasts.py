@@ -31,7 +31,8 @@ def orb(p, mat, at, size, n=12, rows=6, k=2.6, m=None, span=(0.72, 0.42), end=68
         y, r = math.copysign(abs(s) ** (2 / k), s) * size[1], c ** (2 / k)
         rings.append([at + m @ (x * size[0], y, z * size[2]) for x, z in (squircle(360 * i / n + 180 / n, r, k) for i in range(n))])
     skin(p, mat, rings, lids="az", span=span, **more)
-    solid(p, at, np.array(size) * 1.34, m, more.get("pair", False), mat if isinstance(mat, str) else None)
+    inner = 1.34 if k >= 2.5 else 1.94 * 3 ** (-1 / k)  # the corners of a box must stay inside a ball
+    solid(p, at, np.array(size) * inner, m, more.get("pair", False), mat if isinstance(mat, str) else None)
     return rings
 
 
@@ -76,8 +77,9 @@ def ear(p, mat, inner, at, way, wide, long, deep=1.0, face=(0, 0, -1), rim=0.45,
     return m
 
 
-def gaze(w=6, h=7, iris="#50c850", dark="#0a0a14", closed=False, slit=False):
-    """An eye: dark, with a coloured lower half and two lights in it. closed: a smiling line."""
+def gaze(w=6, h=7, iris="#50c850", dark="#0a0a14", closed=False, slit=False, bright=0.35):
+    """An eye: dark, with a coloured lower half and two lights in it. closed: a smiling line; bright: how much of its colour
+    the middle of the eye has."""
     image = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     for y in range(h):
         for x in range(w):
@@ -91,7 +93,7 @@ def gaze(w=6, h=7, iris="#50c850", dark="#0a0a14", closed=False, slit=False):
                 continue
             c = rgb(dark)
             if r < 0.86:
-                c = mix(dark, iris, max(0, min(1, 0.35 + 0.75 * v)))
+                c = mix(dark, iris, max(0, min(1, bright + 0.75 * v)))
                 if (abs(u) < 0.24 if slit else math.hypot(u, v * 0.9) < 0.42):
                     c = rgb(dark)
             image.putpixel((x, y), tuple(int(q) for q in c) + (255,))

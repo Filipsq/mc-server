@@ -26,6 +26,8 @@ import gear3d_glacier
 import gear3d_heaven
 import gear3d_hats
 import gear3d_hoods
+import gear3d_ornaments
+import gear3d_packs
 import gear3d_perched
 import gear3d_pets
 import gear3d_phoenix
@@ -39,7 +41,7 @@ from gear3d_kit import Baked, Box, turned
 
 FILES = (gear3d_phoenix, gear3d_glacier, gear3d_aurora, gear3d_bat, gear3d_heaven, gear3d_sakura, gear3d_storm, gear3d_galaxy,
          gear3d_rainbow, gear3d_tree, gear3d_hats, gear3d_hoods, gear3d_perched,
-         gear3d_capes, gear3d_cloaks, gear3d_royal, gear3d_pets, gear3d_critters, gear3d_flyers, gear3d_skies)
+         gear3d_capes, gear3d_cloaks, gear3d_royal, gear3d_packs, gear3d_ornaments, gear3d_pets, gear3d_critters, gear3d_flyers, gear3d_skies)
 
 
 def _all(what):
@@ -47,7 +49,7 @@ def _all(what):
 
 
 PIECES = _all("PIECES")  # name -> the function that draws it, where it is worn
-JOINTS = _all("JOINTS")  # where moving parts join: those of a cape, each with the one over it; those of a pet (Pet, gear3d_beasts.py)
+JOINTS = _all("JOINTS")  # where moving parts join: those of a cape, each with the one over it; those of a pet or a backpack by name
 SIZES = _all("SIZES")  # how big a pet is, 1 being drawn in pixels of the skin
 COATS = _all("COATS")  # name of an armour -> the painted layer under its plates
 
@@ -57,6 +59,8 @@ BARE = {
     "arm": (((1, -4, 0), (4, 12, 4)),),
     "leg": (((0, 6, 0), (4, 12, 4)),),
     "cape": (),
+    "pack": (((0, -6, -2), (8, 12, 4)),),
+    "ornament": (),
     "pet": (),
 }
 

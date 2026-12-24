@@ -73,7 +73,8 @@ def glass(p, rings, tint="#c8f0ff", clear=46, frames=16, light=6, sides="s"):
 
 def skin(p, mat, rings, closed=True, span=(0.66, 0.46), tone=None, lids="", **more):
     """A skin over rings of points, from the first ring to the last. Every ring has the same number of points and runs with
-    the clock when one looks at it from the side of the last ring; closed: whether the last point joins the first one.
+    the clock when one looks at it from the side of the last ring; closed: whether the last point joins the first one. For
+    the inner side of something hollow turn the order of the rings around, or their points, but not both.
     mat: a material or a function of the row and the column; tone: the same for how light a plate is; lids: "a" closes the
     first ring, "z" the last one."""
     rings = [[np.array(q, float) for q in ring] for ring in rings]

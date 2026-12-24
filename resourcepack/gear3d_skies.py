@@ -194,7 +194,7 @@ def kind_ghost():
     at = np.array((-0.7, 4.45, -0.1))
     ring = lambda y, r, n=12: [at + m @ np.array(q) for q in around(y, r, 2.1, n)]  # noqa: E731
     skin(p, "satin", [ring(0.1, 2.1), ring(0.36, 2.05), ring(0.4, 1.2)], lids="", span=(0.7, 0.6))
-    plate(p, "satin", ring(0.08, 2.1)[::-1], span=(0.4, 0.4))
+    plate(p, "satin", ring(0.08, 2.1), span=(0.4, 0.4))
     skin(p, "satin", [ring(0.3, 1.2), ring(2.5, 1.4)], lids="z", span=(0.85, 0.5))
     rope(p, "iris", ring(0.62, 1.28), 0.62, 0.34, m[:, 1], closed=True, edge=0.5)
     p.gem(at + m @ (0.2, 0.7, -1.4), 0.95, m, "amethyst", light=12)

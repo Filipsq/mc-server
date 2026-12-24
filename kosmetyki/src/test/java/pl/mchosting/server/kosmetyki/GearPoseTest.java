@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import org.bukkit.util.Transformation;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
@@ -60,6 +61,24 @@ class GearPoseTest {
         assertEquals(BOOT.size() * GearPose.CLOSED, closed.getScale().x, 1e-6);
         Vector3f middle = middle(closed, false);
         assertTrue(Math.abs(middle.x - 1.9) < .5 && middle.y > 4 && middle.y < 8, middle.toString());
+    }
+
+    @Test
+    void theHeadInABackpackTurnsOnItsNeckAndLeansWithTheTrunk() {
+        GearPart head =
+                new GearPart("head", GearPart.Hold.FRIEND, new Vector3f(0, 2, 1), .5f, new Vector3f(0, 24, 6), true);
+        Quaternionf ahead = new Quaternionf();
+        assertEquals(0, middle(GearPose.pack(head, ahead, 0, 0, false), false).distance(new Vector3f(0, 26, 7)), 1e-3);
+        assertEquals(0, middle(GearPose.pack(head, ahead, 2, 1, false), false).distance(new Vector3f(0, 24, 8)), 1e-3);
+        Vector3f aside = middle(GearPose.pack(head, new Quaternionf().rotateY(1), 0, 0, false), false);
+        assertTrue(aside.x > .5 && Math.abs(aside.y - 26) < 1e-3, "around its neck: " + aside);
+        Vector3f sneaking = middle(GearPose.pack(head, ahead, 0, 0, true), true);
+        Vector3f body = middle(
+                GearPose.body(
+                        new GearPart("neck", GearPart.Hold.BODY, new Vector3f(0, 24, 0), .5f, new Vector3f(), true),
+                        true),
+                true);
+        assertTrue(sneaking.y > body.y + 4 && sneaking.z < 7, "over a back that leans forward: " + sneaking);
     }
 
     @Test

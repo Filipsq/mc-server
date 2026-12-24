@@ -354,14 +354,15 @@ def crystal(p, foot, way, r, long, mat, face=(0, 0, 1), light=10, sides=6, shoul
     return foot + m @ (lean, long, 0)
 
 
-def dragonfly():
-    """A dragonfly shut in amber, a picture seen from above, its head up."""
+def dragonfly(body=("#3c1404", "#702c08", "#5c2008"), wings=("#a04c08", "#ffd880")):
+    """A dragonfly (as it is: one shut in amber), a picture seen from above, its head up. body: its dark rings, its light ones,
+    its eyes and its tail; wings: they and their glints."""
     rows = ("......oo......", ".....oxxo.....", "ww....xx....ww", "wwwww.xx.wwwww", ".wwwwwxxwwwww.", "....wwxxww....", ".wwwwwxxwwwww.", "wwwww.xx.wwwww", "ww....xx....ww", "......xx......", "......xx......", "......xx......", "......xx......", "......xx......", "......oo......")
     image = Image.new("RGBA", (14, len(rows)), (0, 0, 0, 0))
     for y, row in enumerate(rows):
         for x, c in enumerate(row):
             if c != ".":
-                colour = {"x": "#3c1404" if y % 3 else "#702c08", "o": "#5c2008", "w": "#a04c08" if (x + y) % 3 else "#ffd880"}[c]
+                colour = {"x": body[0 if y % 3 else 1], "o": body[2], "w": wings[0 if (x + y) % 3 else 1]}[c]
                 image.putpixel((x, y), rgb(colour) + (255,))
     return image
 

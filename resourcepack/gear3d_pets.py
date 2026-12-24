@@ -55,6 +55,29 @@ def tube_ring(ring, k):
     return [middle + (q - middle) * k for q in ring]
 
 
+# Cats by their fur: the fur of their muzzle, their eyes and how bright they shine, the hair in their ears and on their cheeks.
+CATS = {
+    "ginger": ("snowy", "#58e838", 7, ("#ffd8a8", "#fff0d8", "#ffffff"), ("#f08c28", "#ffb85c", "#fff0d8")),
+    "inky": ("inky", "#c0ff30", 13, ("#50507c", "#8484b4", "#c0c0e8"), ("#1a1a28", "#30304a", "#5c5c88")),
+}
+
+
+def cat_head(p, head, fur="ginger"):
+    """The head of a cat; a ginger one has stripes and a white muzzle."""
+    muzzle, iris, shine, tuft, cheek = CATS[fur]
+    face = [("#ffffff", lambda x, y, z: ((y < head[1] - 0.5 - 0.3 * np.abs(x)) & (z < head[2] - 0.8)) * 1.0),
+            ("#ffffff", lambda x, y, z: ((np.abs(x) < 0.45 + 0.12 * (head[1] + 0.8 - y)) & (z < head[2] - 1.5) & (y < head[1] + 1.4)) * 1.0),
+            ("#a84408", lambda x, y, z: ((y > head[1] + 0.9) & (np.abs(np.abs(x) - 0.9) < 0.28)) * 0.9),
+            ("#a84408", lambda x, y, z: ((np.abs(x) > 2.0) & (np.abs(np.abs(y - head[1] + 0.1) - 0.6) < 0.22) & (z < head[2] + 1.2)) * 0.8)]
+    orb(p, fur, head, (3.2, 2.7, 2.7), 12, 6, 2.8, paint=coat_of(face, 135) if fur == "ginger" else None)
+    snout(p, muzzle, head + (0, -1.05, -2.5), (1.0, 0.76, 0.66), "rosy", (0.85, 0.55, 0.5))
+    eyes(p, head + (1.5, 0.3, -2.52), 1.7, gaze(7, 8, iris, slit=True), (0, -16, 0), light=shine)
+    whiskers(p, head + (1.6, -1.05, -2.8), 2.8)
+    ear(p, fur, "rosy", head + (2.1, 1.6, 0.1), (0.75, 1, 0.05), 2.4, 2.8, 0.9, (-0.12, 0, -1), 0.42, True, tuft=tuft)
+    for way, at in (((1, -0.55, -0.1), (2.9, -0.7, 0.0)), ((1, -0.95, -0.1), (2.6, -1.5, -0.1))):
+        p.slice(lock(1.8, 2.0, cheek), head + at, way, (0, 0, -1), 0.0, sides="ns", pair=True)
+
+
 def wizard_cat():
     """A ginger kitten that studies magic: a pointed hat with stars that glow, a collar with a crystal, and at the end of its
     striped tail a star that it caught."""
@@ -79,17 +102,7 @@ def wizard_cat():
     # the head
     p.part = "glowa"
     head = np.array((0, 9.0, -4.9))
-    face = [("#ffffff", lambda x, y, z: ((y < head[1] - 0.5 - 0.3 * np.abs(x)) & (z < head[2] - 0.8)) * 1.0),
-            ("#ffffff", lambda x, y, z: ((np.abs(x) < 0.45 + 0.12 * (head[1] + 0.8 - y)) & (z < head[2] - 1.5) & (y < head[1] + 1.4)) * 1.0),
-            ("#a84408", lambda x, y, z: ((y > head[1] + 0.9) & (np.abs(np.abs(x) - 0.9) < 0.28)) * 0.9),
-            ("#a84408", lambda x, y, z: ((np.abs(x) > 2.0) & (np.abs(np.abs(y - head[1] + 0.1) - 0.6) < 0.22) & (z < head[2] + 1.2)) * 0.8)]
-    orb(p, "ginger", head, (3.2, 2.7, 2.7), 12, 6, 2.8, paint=coat_of(face, 135))
-    snout(p, "snowy", head + (0, -1.05, -2.5), (1.0, 0.76, 0.66), "rosy", (0.85, 0.55, 0.5))
-    eyes(p, head + (1.5, 0.3, -2.52), 1.7, gaze(7, 8, "#58e838", slit=True), (0, -16, 0), light=7)
-    whiskers(p, head + (1.6, -1.05, -2.8), 2.8)
-    ear(p, "ginger", "rosy", head + (2.1, 1.6, 0.1), (0.75, 1, 0.05), 2.4, 2.8, 0.9, (-0.12, 0, -1), 0.42, True, tuft=("#ffd8a8", "#fff0d8", "#ffffff"))
-    for way, at in (((1, -0.55, -0.1), (2.9, -0.7, 0.0)), ((1, -0.95, -0.1), (2.6, -1.5, -0.1))):
-        p.slice(lock(1.8, 2.0, ("#f08c28", "#ffb85c", "#fff0d8")), head + at, way, (0, 0, -1), 0.0, sides="ns", pair=True)
+    cat_head(p, head)
     m = np.eye(3)
     tip = pointed_hat(p, head + (0, 2.35, -0.1), 2.35, ("velvet", "dark", "gold"), ((0, 0.1, 0), (0, 1.5, 0), (0, 2.9, 0.1), (0.2, 4.2, 0.6), (0.7, 5.3, 1.6), (1.3, 5.6, 2.8), (1.6, 5.0, 3.8)),
                       ((0, 0, 1.5), (1, 6, 1.2), (0, 3, 1.4), (2, 1, 1.0), (1, 4, 1.1), (3, 7, 0.9)), m)
@@ -140,6 +153,22 @@ def fires(p, frames, spots, size, joint=(0, 0, 0)):
             p.picture(frames[i * 5 :] + frames[: i * 5], np.array(joint, float) + (x, y, z), (k, k * frames[0].height / frames[0].width, 0.0), (0, g + 45 + turn, 0), light=15)
 
 
+def fox_head(p, head):
+    """The head of a fox with a red mark on its brow."""
+    face = [("#ffffff", lambda x, y, z: ((y < head[1] - 0.2 - 0.28 * np.abs(x)) & (z < head[2] - 0.2)) * 1.0),
+            ("#e0183c", lambda x, y, z: ((np.abs(x) < 0.62 * (1 - np.abs(y - head[1] - 1.35) / 1.15)) & (z < head[2] - 0.6)) * 1.0),
+            ("#e0183c", lambda x, y, z: ((np.abs(np.abs(x) - 1.05) < 0.4 * (1 - np.abs(y - head[1] - 1.6) / 0.6)) & (z < head[2] - 0.6)) * 1.0)]
+    orb(p, "ginger", head, (2.9, 2.35, 2.5), 12, 6, 2.7, paint=coat_of(face, 135))
+    top = ("#e8781c", lambda x, y, z: ((y > head[1] - 0.62 + 0.18 * (z - head[2] + 2) - 0.3 * np.abs(x))) * 0.95)
+    tube(p, "snowy", [head + (0, -0.6, -1.9), head + (0, -0.8, -3.0), head + (0, -0.95, -3.9), head + (0, -0.98, -4.35)], [(1.45, 1.0), (1.0, 0.76), (0.68, 0.54), (0.42, 0.34)], 8, k=2.5, paint=coat_of([top], 215))
+    orb(p, "inkblack", head + (0, -0.68, -4.4), (0.5, 0.4, 0.38), 6, 3, 2.3)
+    p.box("inkblack", head + (0, -1.52, -3.6), (0.9, 0.16, 0.9), (6, 0, 0), edge=0)
+    eyes(p, head + (1.42, 0.3, -2.36), 1.6, gaze(7, 8, "#38c8ff"), (0, -20, 0), light=8)
+    ear(p, "inky", "rosy", head + (1.75, 1.45, 0.3), (0.4, 1, 0.05), 2.7, 3.7, 0.9, (-0.1, 0, -1), 0.42, True, tuft=("#ffd8c0", "#fff4ec", "#ffffff"))
+    for way, at, long in (((1, -0.35, 0.05), (2.5, -0.4, -0.5), 2.4), ((1, -0.8, 0.0), (2.2, -1.2, -0.7), 2.2)):
+        p.slice(lock(2.1, long, ("#d8dcf0", "#ffffff", "#ffffff")), head + at, way, (0.2, 0, -1), 0.0, sides="ns", pair=True)
+
+
 def little_fox():
     """A young fox that already has five tails: blue fire burns at their tips and flies around it. A red cord with a bell, a
     red mark on its brow, black ears and socks."""
@@ -173,18 +202,7 @@ def little_fox():
     # the head
     p.part = "glowa"
     head = np.array((0, 9.9, -5.0))
-    face = [("#ffffff", lambda x, y, z: ((y < head[1] - 0.2 - 0.28 * np.abs(x)) & (z < head[2] - 0.2)) * 1.0),
-            ("#e0183c", lambda x, y, z: ((np.abs(x) < 0.62 * (1 - np.abs(y - head[1] - 1.35) / 1.15)) & (z < head[2] - 0.6)) * 1.0),
-            ("#e0183c", lambda x, y, z: ((np.abs(np.abs(x) - 1.05) < 0.4 * (1 - np.abs(y - head[1] - 1.6) / 0.6)) & (z < head[2] - 0.6)) * 1.0)]
-    orb(p, "ginger", head, (2.9, 2.35, 2.5), 12, 6, 2.7, paint=coat_of(face, 135))
-    top = ("#e8781c", lambda x, y, z: ((y > head[1] - 0.62 + 0.18 * (z - head[2] + 2) - 0.3 * np.abs(x))) * 0.95)
-    tube(p, "snowy", [head + (0, -0.6, -1.9), head + (0, -0.8, -3.0), head + (0, -0.95, -3.9), head + (0, -0.98, -4.35)], [(1.45, 1.0), (1.0, 0.76), (0.68, 0.54), (0.42, 0.34)], 8, k=2.5, paint=coat_of([top], 215))
-    orb(p, "inkblack", head + (0, -0.68, -4.4), (0.5, 0.4, 0.38), 6, 3, 2.3)
-    p.box("inkblack", head + (0, -1.52, -3.6), (0.9, 0.16, 0.9), (6, 0, 0), edge=0)
-    eyes(p, head + (1.42, 0.3, -2.36), 1.6, gaze(7, 8, "#38c8ff"), (0, -20, 0), light=8)
-    ear(p, "inky", "rosy", head + (1.75, 1.45, 0.3), (0.4, 1, 0.05), 2.7, 3.7, 0.9, (-0.1, 0, -1), 0.42, True, tuft=("#ffd8c0", "#fff4ec", "#ffffff"))
-    for way, at, long in (((1, -0.35, 0.05), (2.5, -0.4, -0.5), 2.4), ((1, -0.8, 0.0), (2.2, -1.2, -0.7), 2.2)):
-        p.slice(lock(2.1, long, ("#d8dcf0", "#ffffff", "#ffffff")), head + at, way, (0.2, 0, -1), 0.0, sides="ns", pair=True)
+    fox_head(p, head)
     p.part = ""
     front = collar(p, "cherryred", (0, 7.6, -4.3), 1.8, along((0, 1, -0.45)), 0.75, 0.5)
     bell(p, front + (0, -0.75, -0.45), 0.8)
@@ -271,6 +289,16 @@ def rune_wolf():
 MATERIALS["dusk"] = (("#0c1450", "#142488", "#2440c0", "#4470ec", "#88b0ff", "#e8f4ff"), "cloth", 0.2, 0.4)
 
 
+def rabbit_head(p, head, iris="#9a5cff"):
+    """The head of a white rabbit, without its ears."""
+    face = [("#ffd0e4", lambda x, y, z: np.clip(1.4 - np.hypot((np.abs(x) - 1.9) / 0.8, (y - head[1] + 0.75) / 0.5), 0, 1) * (z < head[2] - 1) * 0.9)]
+    orb(p, "snowy", head, (2.75, 2.45, 2.4), 12, 6, 2.6, paint=coat_of(face, 215))
+    snout(p, "snowy", head + (0, -0.95, -2.2), (0.9, 0.72, 0.62), "rosy", (0.8, 0.5, 0.45))
+    p.box("ivory", head + (0, -1.75, -2.5), (0.62, 0.6, 0.3), edge=0.3)
+    eyes(p, head + (1.35, 0.25, -2.24), 1.6, gaze(7, 8, iris), (0, -18, 0), light=9)
+    whiskers(p, head + (1.5, -0.95, -2.4), 2.0)
+
+
 def moon_rabbit():
     """The rabbit from the moon: ears that fade into the night sky, a crescent on its brow, a mantle sewn with stars and small
     stars that fly around it."""
@@ -307,12 +335,7 @@ def moon_rabbit():
     # the head
     p.part = "glowa"
     head = np.array((0, 8.9, -4.3))
-    face = [("#ffd0e4", lambda x, y, z: np.clip(1.4 - np.hypot((np.abs(x) - 1.9) / 0.8, (y - head[1] + 0.75) / 0.5), 0, 1) * (z < head[2] - 1) * 0.9)]
-    orb(p, "snowy", head, (2.75, 2.45, 2.4), 12, 6, 2.6, paint=coat_of(face, 215))
-    snout(p, "snowy", head + (0, -0.95, -2.2), (0.9, 0.72, 0.62), "rosy", (0.8, 0.5, 0.45))
-    p.box("ivory", head + (0, -1.75, -2.5), (0.62, 0.6, 0.3), edge=0.3)
-    eyes(p, head + (1.35, 0.25, -2.24), 1.6, gaze(7, 8, "#9a5cff"), (0, -18, 0), light=9)
-    whiskers(p, head + (1.5, -0.95, -2.4), 2.0)
+    rabbit_head(p, head)
     for s in (-1, 1):  # the ears: white at the root, the night sky at the tip
         line = [head + (s * x, y, z) for x, y, z in ((1.15, 1.9, 0.3), (1.5, 3.7, 0.35), (1.95, 5.6, 0.55), (2.5, 7.4, 1.0), (3.1, 8.9, 1.9), (3.5, 9.7, 2.9))]
         wide = [0.75, 1.0, 1.15, 1.1, 0.75, 0.12]
@@ -333,6 +356,21 @@ def moon_rabbit():
     return p
 
 
+def panda_head(p, head, ears=(2.35, 2.35, 0.7)):
+    """The head of a panda that chews on a stalk of bamboo. ears: the place of the right one."""
+    patch = lambda x, y, z: ((((np.abs(x) - 1.45) * 0.8 + (y - head[1] - 0.1) * 0.5) / 1.15) ** 2 + (((np.abs(x) - 1.45) * 0.5 - (y - head[1] - 0.1) * 0.85) / 0.9) ** 2 < 1) * (z < head[2] - 1.0) * 1.0  # noqa: E731
+    orb(p, "plush", head, (3.4, 2.8, 2.75), 12, 6, 2.6, paint=coat_of([("#1a1a26", patch)], 215))
+    snout(p, "plush", head + (0, -1.05, -2.5), (1.05, 0.82, 0.72), "inkblack", (1.05, 0.62, 0.5))
+    eyes(p, head + (1.42, 0.15, -2.6), 1.45, gaze(6, 7, "#a06830"), (0, -16, 0), light=6)
+    for s in (-1, 1):
+        orb(p, "inky", head + (s * ears[0], *ears[1:]), (1.25, 1.25, 0.75), 9, 4, 2.2, along((s * 0.6, 1, 0.1), (0, 0, -1)))
+    leaf = lock(0.8, 2.4, ("#2c7c18", "#58b030", "#b4f068"), 1)
+    stalk = [head + q for q in ((-1.7, -1.75, -3.3), (1.9, -1.55, -3.4))]
+    rope(p, "bamboo", stalk, 0.45, 0.45, (0, 0, -1), edge=0.5)
+    for way in ((1, 0.5, -0.2), (1, -0.4, -0.1), (0.7, 1, 0)):
+        p.slice(leaf, stalk[1], way, (0, 0, -1), 0.0, sides="ns")
+
+
 def panda_master():
     """A small master of the bamboo forest: a hat of straw, a red scarf, over its back a staff with a lantern and a bundle."""
     p = Piece(709, "#1c1824")
@@ -347,17 +385,7 @@ def panda_master():
     # the head
     p.part = "glowa"
     head = np.array((0, 9.9, -4.9))
-    patch = lambda x, y, z: ((((np.abs(x) - 1.45) * 0.8 + (y - head[1] - 0.1) * 0.5) / 1.15) ** 2 + (((np.abs(x) - 1.45) * 0.5 - (y - head[1] - 0.1) * 0.85) / 0.9) ** 2 < 1) * (z < head[2] - 1.0) * 1.0  # noqa: E731
-    orb(p, "plush", head, (3.4, 2.8, 2.75), 12, 6, 2.6, paint=coat_of([("#1a1a26", patch)], 215))
-    snout(p, "plush", head + (0, -1.05, -2.5), (1.05, 0.82, 0.72), "inkblack", (1.05, 0.62, 0.5))
-    eyes(p, head + (1.42, 0.15, -2.6), 1.45, gaze(6, 7, "#a06830"), (0, -16, 0), light=6)
-    for s in (-1, 1):
-        orb(p, "inky", head + (s * 2.7, 3.35, 0.9), (1.25, 1.25, 0.75), 9, 4, 2.2, along((s * 0.6, 1, 0.1), (0, 0, -1)))  # through its hat
-    leaf = lock(0.8, 2.4, ("#2c7c18", "#58b030", "#b4f068"), 1)
-    stalk = [head + q for q in ((-1.7, -1.75, -3.3), (1.9, -1.55, -3.4))]
-    rope(p, "bamboo", stalk, 0.45, 0.45, (0, 0, -1), edge=0.5)
-    for way in ((1, 0.5, -0.2), (1, -0.4, -0.1), (0.7, 1, 0)):
-        p.slice(leaf, stalk[1], way, (0, 0, -1), 0.0, sides="ns")
+    panda_head(p, head, (2.7, 3.35, 0.9))  # its ears look out through the hat
     # the hat
     brim = [around(1.05 + 0.18 * math.cos(math.radians(0)), 4.7, 2.2, 16), around(1.95, 3.0, 2.2, 16), around(2.95, 1.45, 2.2, 16), around(3.75, 0.25, 2.2, 16)]
     place = lambda ring, up=0.0: [head + turned(9, 0, 5) @ (np.array(q) + (0, up + 1.0, 0.3)) for q in ring]  # noqa: E731

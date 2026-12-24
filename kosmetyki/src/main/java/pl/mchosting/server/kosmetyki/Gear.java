@@ -18,11 +18,12 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Transformation;
 
 /**
- * The 3D armour, gloves, boots and capes of the shop on the players who wear them: every {@link GearPart} is a display
- * that rides the player ({@link Rider}). {@link Wearers} calls this for every player on every tick.
+ * The 3D armour, gloves, boots, capes and backpacks of the shop on the players who wear them: every {@link GearPart} is a
+ * display that rides the player ({@link Rider}). {@link Wearers} calls this for every player on every tick.
  *
  * <p>Armour stays on the trunk all the time. Gloves and boots are there while the limbs hang still ({@link Stance}); on
- * a moving limb the player's game shows the painted layer alone. A cape hangs in a few boards ({@link CapeFlow}).
+ * a moving limb the player's game shows the painted layer alone. A cape hangs in a few boards ({@link CapeFlow}), and an
+ * animal looks out of a backpack ({@link PackFriend}).
  */
 final class Gear {
 
@@ -64,15 +65,22 @@ final class Gear {
 
         boolean sneaking;
         boolean holding;
+        /** For a part of a backpack: whether it is in its place, and whether its wearer looks down at it. */
+        boolean placed;
+
+        boolean near;
 
         Hung(GearPart part, Rider.Eyes eyes) {
             this.part = part;
             this.rider = new Rider(eyes);
         }
 
-        /** The wearer's copy of armour has another picture for the way they look at it when they sneak. */
+        /**
+         * The wearer's copy leaves out what their eyes would see. Armour has another one for the way they look at it when
+         * they sneak, and a backpack is whole as long as it is behind them.
+         */
         String model() {
-            if (rider.eyes() != Rider.Eyes.WEARER) {
+            if (rider.eyes() != Rider.Eyes.WEARER || part.hold().pack() && !near) {
                 return part.model();
             }
             return part.model() + (sneaking && part.hold() == GearPart.Hold.BODY ? "_own_low" : "_own");
@@ -92,10 +100,16 @@ final class Gear {
         final Map<Slot, List<Hung>> hung = new EnumMap<>(Slot.class);
         final Stance stance = new Stance();
         CapeFlow cape = new CapeFlow();
+        /** The animal in the backpack, if there is one. */
+        PackFriend friend;
         /** Whether the wearer does not see their cape and their boots now, because they look down at them. */
         boolean capeAside;
 
         boolean bootsAside;
+        /** Whether they look down so far that their backpack could come into view. */
+        boolean packNear;
+        /** How much further from the back a backpack is now, in pixels, because there is armour under it. */
+        float packOut;
     }
 
     private final Plugin plugin;
@@ -103,11 +117,6 @@ final class Gear {
 
     Gear(Plugin plugin) {
         this.plugin = plugin;
-    }
-
-    /** Whether this thing for the back is a cape in a few boards. */
-    static boolean flows(Cosmetic back) {
-        return GearPart.of(back, GearPart.Hold.CAPE) != null;
     }
 
     /**
@@ -138,6 +147,10 @@ final class Gear {
             dress.worn.remove(slot);
             dress.hung.remove(slot);
             changed = true;
+            if (slot == Slot.PELERYNA) {
+                boolean pack = wanted != null && wanted.mount() == BackMount.PACK;
+                dress.friend = pack ? new PackFriend(player.getEntityId() * 31L + wanted.ordinal()) : null;
+            }
             if (wanted != null) {
                 dress.worn.put(slot, wanted);
                 dress.hung.put(slot, hang(player, wanted, seat));
@@ -169,6 +182,7 @@ final class Gear {
             }
         }
         cape(dress, player, moves, tick);
+        pack(dress, player, moves, turned);
         for (List<Hung> hung : dress.hung.values()) {
             for (Hung one : hung) {
                 boolean aside = one.part.hold() == GearPart.Hold.CAPE
@@ -198,7 +212,7 @@ final class Gear {
             one.open = !limb;
             one.rider.spawn(seat, limb ? null : one.model());
             one.rider.range(limb ? LIMB_RANGE : hold == GearPart.Hold.CAPE ? CAPE_RANGE : BODY_RANGE);
-            if (hold != GearPart.Hold.CAPE) {
+            if (hold != GearPart.Hold.CAPE && !hold.pack()) {
                 one.rider.pose(one.pose(limb ? GearPose.CLOSED : 1), 0);
             }
         }
@@ -252,7 +266,7 @@ final class Gear {
 
     private static void cape(Dress dress, Player player, Moves moves, long tick) {
         Cosmetic cape = dress.worn.get(Slot.PELERYNA);
-        if (cape == null) {
+        if (cape == null || cape.mount() != BackMount.CAPE) {
             return;
         }
         boolean sneaking = Wearers.sneaking(player);
@@ -272,6 +286,35 @@ final class Gear {
         for (int i = 0; i < boards.size(); i++) {
             boards.get(i).rider.pose(poses.get(i), CapeFlow.STEP);
         }
+    }
+
+    /** The bag stays on the back; its animal, a tail and wings are sent on their way when it is time. */
+    private static void pack(Dress dress, Player player, Moves moves, double turned) {
+        if (dress.friend == null) {
+            return;
+        }
+        boolean sneaking = Wearers.sneaking(player);
+        float out = dress.worn.containsKey(Slot.ZBROJA) ? (float) OVER_ARMOUR / GearPose.PIXEL : 0;
+        boolean near = AuraPattern.nearPack(dress.packNear, player.getPitch(), turned);
+        dress.friend.tick(moves.speed(), moves.rising(), moves.shaken(), player.getPitch());
+        for (Hung one : dress.hung.get(Slot.PELERYNA)) {
+            if (one.near != near) {
+                one.near = near;
+                if (one.rider.eyes() == Rider.Eyes.WEARER) {
+                    one.rider.show(one.model());
+                }
+            }
+            int ticks = sneaking != one.sneaking || out != dress.packOut ? BENDING : dress.friend.due(one.part.hold());
+            if (ticks > 0 || !one.placed) {
+                Transformation pose = GearPose.pack(
+                        one.part, dress.friend.turn(one.part), dress.friend.down(one.part), out, sneaking);
+                one.rider.pose(pose, one.placed ? ticks : 0);
+            }
+            one.placed = true;
+            one.sneaking = sneaking;
+        }
+        dress.packNear = near;
+        dress.packOut = out;
     }
 
     /** The parts that ride a player now, for everybody who may see them. */

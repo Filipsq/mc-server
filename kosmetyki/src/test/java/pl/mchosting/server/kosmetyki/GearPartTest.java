@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
@@ -68,11 +69,25 @@ class GearPartTest {
         }
     }
 
-    /** Every cape hangs in boards that swing one under the other. */
+    /** Every cape hangs in boards that swing one under the other, and out of every backpack looks an animal. */
     @Test
-    void everyCapeFlows() {
+    void everythingForTheBackMoves() {
         for (Cosmetic back : Cosmetic.in(Slot.PELERYNA)) {
-            assertEquals(back.mount() == BackMount.CAPE, Gear.flows(back), back.name());
+            List<GearPart.Hold> holds =
+                    GearPart.of(back).stream().map(GearPart::hold).toList();
+            switch (back.mount()) {
+                case CAPE -> {
+                    assertTrue(holds.size() > 1, back.name());
+                    assertEquals(Set.of(GearPart.Hold.CAPE), Set.copyOf(holds), back.name());
+                }
+                case PACK -> {
+                    assertEquals(GearPart.Hold.PACK, holds.getFirst(), back.name());
+                    assertTrue(holds.contains(GearPart.Hold.FRIEND), back.name());
+                    assertTrue(holds.stream().allMatch(GearPart.Hold::pack), back.name());
+                    assertTrue(GearPart.of(back).stream().allMatch(GearPart::own), "out of the wearer's eyes");
+                }
+                case WINGS3D -> assertEquals(List.of(), holds, back.name());
+            }
         }
     }
 

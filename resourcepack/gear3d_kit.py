@@ -669,10 +669,13 @@ class Baked:
         h, w = picture.shape[:2]
         close = walls.near(middle, r + REACH, skip)
         nu, nv = min(8, max(2, round(hu * 2) + 1)), min(8, max(2, round(hv * 2) + 1))
-        a, c = np.linspace(-0.9, 0.9, nu), np.linspace(-0.9, 0.9, nv)
-        spots = middle + np.outer(np.repeat(c * hv, nu), over) + np.outer(np.tile(a * hu, nv), across)
+        for reach in (0.9, 0.35):  # of a narrow band between two edgings only the middle can be seen
+            a, c = np.linspace(-reach, reach, nu), np.linspace(-reach, reach, nv)
+            spots = middle + np.outer(np.repeat(c * hv, nu), over) + np.outer(np.tile(a * hu, nv), across)
+            lost = walls.inside(spots + out * 0.03, close).reshape(nv, nu)
+            if not lost.all():
+                break
         sky = walls.open(spots, out, across, close).reshape(nv, nu)
-        lost = walls.inside(spots + out * 0.03, close).reshape(nv, nu)
         if lost.any() and not lost.all():  # a spot inside another box is seen by nobody: it takes the shade of those beside it
             row, column = np.indices((nv, nu)).reshape(2, -1)
             near = 1 / ((row[:, None] - row) ** 2 + (column[:, None] - column) ** 2 + 0.01) ** 2 * ~lost.ravel()

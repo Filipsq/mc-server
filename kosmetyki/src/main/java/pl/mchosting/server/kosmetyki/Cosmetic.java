@@ -9,9 +9,9 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * Every cosmetic for sale, with its mcoin price. Only looks: nothing here changes a game. The
- * look of each one is in {@link CosmeticLook}; the pictures of capes, the halo, the dragon and the fish bowl are drawn by
- * {@code resourcepack/generator.py}, the things worn on the head by {@code resourcepack/headwear.py} (models {@code mchosting:kosmetyki/<id with _>}).
+ * Every cosmetic for sale, with its mcoin price. Only looks: nothing here changes a game. The look of each one is in {@link
+ * CosmeticLook}; their 3D models ({@code mchosting:kosmetyki/<id with _>}) are drawn by {@code resourcepack/gear3d.py}, the
+ * wings by {@code resourcepack/wings3d.py}.
  */
 enum Cosmetic {
     AURA_ZIELONA(Slot.AURA, "Mała zielona aura", "<green>", 40),

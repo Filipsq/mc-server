@@ -90,6 +90,18 @@ final class GearPose {
     }
 
     /**
+     * A part of a backpack, which leans with the trunk.
+     *
+     * @param turn around its joint
+     * @param down how far it is down in the bag, and {@code out} how much further from the back than usual, in pixels
+     */
+    static Transformation pack(GearPart part, Quaternionf turn, float down, float out, boolean sneaking) {
+        Vector3f at =
+                turn.transform(new Vector3f(part.middle())).add(part.joint()).add(0, -down, out);
+        return place(turn, at, part.size(), sneaking, Sneak.LEANS);
+    }
+
+    /**
      * A part of a pet, whose display is at its zero.
      *
      * @param turn of the model, and {@code at} the place of its middle, on a pet that looks to -z

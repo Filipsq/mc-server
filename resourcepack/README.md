@@ -13,13 +13,27 @@ Co jest w środku (`assets/mchosting/`):
 | Tło menu, nagłówki zakładek, obrazki gier | `font/menu.json`, `textures/font/menu/` (znaki muszą się zgadzać z `hub/.../MenuGlyphs.java`) |
 | Przyciski menu (zakładki, zamknij, niewidoczny kafelek) | `items/gui/` |
 | Bronie Łowców (`mchosting:lowy/<nazwa z enuma Weapon>`) | `items/lowy/`, `models/item/lowy/`, `textures/item/lowy/` |
-| Sklep mcoin: tło, duże obrazki sekcji (`/kosmetyki`) | `font/sklep.json`, `textures/font/sklep/` (znaki muszą się zgadzać z `kosmetyki/.../ShopGlyphs.java`) |
-| Kosmetyki: peleryny (model 3D 10x16 jak w Minecrafcie, plugin buja nimi; ognista ma animację), aureola, smok Kresu (ciało + skrzydła `_skrzydlo_l/_p`) i akwarium z rybką (`_rybka`) jako modele 3D, `mchosting:kosmetyki/<nazwa z enuma Cosmetic>` | `items/kosmetyki/`, `models/item/kosmetyki/`, `textures/item/kosmetyki/` |
-| Kosmetyki na głowę (czapki, włosy, uszy, maski): modele 3D pokazywane w miejscu hełmu, `mchosting:kosmetyki/glowa_<nazwa>`; rysuje je `headwear.py` (`python3 resourcepack/headwear.py podglad.png` robi obrazek podglądu) | `items/kosmetyki/`, `models/item/kosmetyki/`, `textures/item/kosmetyki/` |
-| Rękawice i buty: warstwy wyposażenia rysowane przez grę na rękach i stopach (`mchosting:kosmetyki/rekawice_<nazwa>`, `buty_<nazwa>`), ikony do sklepu; rysuje je `wearables.py` (`python3 resourcepack/wearables.py podglad.png` robi podgląd) | `equipment/kosmetyki/`, `textures/entity/equipment/humanoid/kosmetyki/`, `items/kosmetyki/` |
+| Sklep mcoin (`/kosmetyki`): okna i zdjęcia produktów | `shop3.py`, `products.py`, `font/sklep3.json`, `textures/font/sklep3/` (znaki muszą się zgadzać z `kosmetyki/.../ShopFont.java`) |
+| Kosmetyki noszone przez graczy: modele 3D `mchosting:kosmetyki/<nazwa z enuma Cosmetic>`, ich części i warstwy malowane na ciele (opis niżej) | `gear3d*.py`, `wings3d*.py`, `items/kosmetyki/`, `models/item/kosmetyki/`, `textures/item/kosmetyki/`, `equipment/kosmetyki/` |
 | Hub: wielka piłka nad wejściem do Smeczu (`mchosting:hub/pilka`) | `hub_ball.py`, `items/hub/`, `models/item/hub/`, `textures/item/hub/` |
 | Smecz!: piłka, obrazki sklepu (`mchosting:smecz/sklep/<nazwa>`), rękawice w ręce (`mchosting:smecz/rekawice/<klucz>`), okno sklepu (`smecz_sklep` w `WINDOWS`) | `smecz_shop.py`, `smecz_art.py`, `items/smecz/`, `models/item/smecz/`, `textures/item/smecz/` |
 | Lista graczy pod Tab: logo MC Hosting (12 klatek błysku), plakietki rang, ikonki gier, puchar i korona (`tab_art.py`, znaki muszą się zgadzać z `tab/.../TabGlyphs.java`) | `font/tab.json`, `textures/font/tab/` |
+
+## Kosmetyki 3D
+
+- `gear3d.py` zbiera wszystkie rysunki (`PIECES`) i pokazuje je na graczu: `python3 resourcepack/gear3d.py podglad.png nazwa…`.
+  Rysunki są w osobnych plikach: zestawy (`gear3d_<zestaw>.py`), nakrycia głowy (`gear3d_hats.py`, `gear3d_hoods.py`,
+  `gear3d_perched.py`), peleryny (`gear3d_capes.py`, `gear3d_cloaks.py`), złote buty i rękawice (`gear3d_royal.py`), plecaki
+  (`gear3d_packs.py`), latające ozdoby (`gear3d_ornaments.py`) i pety (`gear3d_pets.py`, `gear3d_critters.py`,
+  `gear3d_flyers.py`, `gear3d_skies.py`).
+- Narzędzia do rysowania: `gear3d_kit.py` (klocki, materiały, światło), `gear3d_form.py` (blachy, tkaniny, rury, sznury),
+  `gear3d_parts.py` (pióra, liście, kryształy), `gear3d_beasts.py` (futro, oczy, łapy).
+- `gear3d_pack.py` zapisuje modele do paczki i listę `kosmetyki/src/main/resources/czesci3d.txt`: która część gdzie wisi i
+  wokół czego się obraca. Czyta ją plugin (`GearPart.java`). Same wybrane rzeczy:
+  `python3 -c "import generator, gear3d_pack; gear3d_pack.build(generator, ('nazwa',))"`.
+- Gotowe rysunki leżą w `build/gear3d/` i powstają od nowa, gdy zmieni się ich plik albo coś, czego używa.
+- `wings3d.py` + `wings3d_kit.py`: skrzydła. `own_hand.py`: rękawice na własnej dłoni gracza w Legendach.
+- Po zmianie wyglądu uruchom też `shop3.py` (zdjęcia w sklepie): `python3 -c "import generator, shop3; shop3.build(generator)"`.
 
 ## Łowcy: ataki broni i strzelnica
 

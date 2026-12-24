@@ -1,6 +1,6 @@
 """Pictures of every cosmetic for the shop's cards and for MCHOSTING-COSMETICS/previews (512x512, clear
-background). Things with a model in the pack are rendered from that model; particles and animals that the
-game draws itself get a small drawing of ours.
+background). Things with a model in the pack are rendered from that model; auras, trails and teleport effects,
+which are particles of the game, get a small drawing of ours.
 
     python3 resourcepack/products.py board.png     # all pictures on one board
 """
@@ -13,7 +13,6 @@ import sys
 from PIL import Image, ImageFilter
 
 import cores
-import creatures
 import gear3d
 import gear3d_pack
 import render3d
@@ -143,22 +142,8 @@ def raw(name):
         return trail(TRAILS[name])
     if name in BURSTS:
         return burst(BURSTS[name])
-    if low in creatures.MODELS:
-        return render3d.item(low, yaw=145, parts=creatures.winged(low))
-    if name.startswith(("PET_", "LATAJACY_", "REKAWICE_", "BUTY_")) and name not in ("LATAJACY_SMOK", "LATAJACY_AKWARIUM"):
-        return render3d.item(low, yaw=145)   # the toy models of toys.py
-    if name.startswith("GLOWA_"):
-        return render3d.item(low, yaw=145)
-    if name.startswith("PLECAK_"):
-        return render3d.item(low, yaw=215, pitch=16)
-    if name.startswith("SKRZYDLA_"):   # both wings of the pair, a little open towards the viewer
-        return render3d.item(low + "_p", yaw=18, pitch=8, parts=((low + "_l", (-16, 0, 0)),), glow_from=11,
-                             lamp=(0.74, 0.46))   # flat towards the viewer: the usual lamp leaves them dim
-    if name.startswith("PELERYNA_"):
-        return render3d.item(low, yaw=205, pitch=10)
-    if name == "LATAJACY_AKWARIUM":
-        return render3d.item(low, parts=(("latajacy_akwarium_rybka", (0, 0, 0)),))
-    return render3d.item(low)
+    # Both wings of the pair, a little open towards the viewer. They are flat: the usual lamp leaves them dim.
+    return render3d.item(low + "_p", yaw=18, pitch=8, parts=((low + "_l", (-16, 0, 0)),), glow_from=11, lamp=(0.74, 0.46))
 
 
 def pictures(names):

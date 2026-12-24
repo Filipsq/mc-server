@@ -129,6 +129,11 @@ final class Wearers implements Listener {
     /** How fast things follow their player: part of the way per tick (1 = glued). */
     private static final double FLOAT_FOLLOW = 0.5;
 
+    /** How much of the way after the body the path of a circling ornament turns in a tick, and how fast that one spins. */
+    private static final double FLOAT_TURN = 0.1;
+
+    private static final float FLOAT_SPIN = 2.5f;
+
     /**
      * How many ticks ahead of the player things are placed. The player sees themselves where they
      * are now, but a cosmetic arrives from the server a moment later and glides there over
@@ -190,6 +195,9 @@ final class Wearers implements Listener {
         Location leftFrom;
 
         AuraPattern.Offset floatingAt;
+        /** Which way the path of a circling ornament looks: it follows the body slowly. */
+        double around;
+
         AuraPattern.Offset lastFeet;
         AuraPattern.Offset velocity = new AuraPattern.Offset(0, 0, 0);
         double speed;
@@ -401,8 +409,9 @@ final class Wearers implements Listener {
         boolean lying = player.isGliding() || player.isSwimming() || player.isSleeping();
         Cosmetic back =
                 hidden || !pack ? null : wearing(cosmetics, Slot.PELERYNA).orElse(null);
-        boolean flows = ride && Gear.flows(back);
-        updateBack(player, state, lying || flows ? null : back);
+        // Capes and backpacks are made of parts that ride the player (Gear); in one piece they are for the others.
+        boolean parted = ride && !GearPart.of(back).isEmpty();
+        updateBack(player, state, lying || parted ? null : back);
         Cosmetic floating =
                 hidden || !pack ? null : wearing(cosmetics, Slot.NAKRYCIE).orElse(null);
         updateFloating(player, state, floating);
@@ -429,7 +438,7 @@ final class Wearers implements Listener {
         Map<Slot, Cosmetic> parts = new EnumMap<>(Slot.class);
         if (upright) {
             for (Slot slot : Gear.SLOTS) {
-                Cosmetic cosmetic = slot == Slot.PELERYNA ? (flows ? back : null) : state.shown(slot);
+                Cosmetic cosmetic = slot == Slot.PELERYNA ? back : state.shown(slot);
                 if (!GearPart.of(cosmetic).isEmpty()) {
                     parts.put(slot, cosmetic);
                 }
@@ -778,10 +787,6 @@ final class Wearers implements Listener {
             updateWings(player, state, back, yaw, sneaking, backX, backZ);
             return;
         }
-        if (state.rode) {
-            rideBack(player, state, back, AuraPattern.capeYaw(yaw, state.bodySpeed), sneaking, backX, backZ);
-            return;
-        }
         double top = sneaking ? CAPE_TOP_SNEAKING : CAPE_TOP;
         double behind =
                 (sneaking ? CAPE_BEHIND + 0.12 : CAPE_BEHIND) + (back.mount() == BackMount.PACK ? PACK_BEHIND : 0);
@@ -868,38 +873,6 @@ final class Wearers implements Listener {
         wing.setTransformation(new Transformation(shift, turn, new Vector3f(scale, scale, scale), new Quaternionf()));
     }
 
-    /**
-     * Riding cape: the display sits on top of the player turned like their body (see
-     * {@link AuraPattern#capeYaw}), and the cape is
-     * moved down and back from there in the display's own (turned) space: -z is behind.
-     */
-    private void rideBack(
-            Player player, Worn state, Cosmetic back, float yaw, boolean sneaking, double backX, double backZ) {
-        Location seat = seat(player, yaw);
-        state.backDisplay.teleport(seat);
-        if (tick % 2 == 0) {
-            boolean stiff = back.mount() == BackMount.PACK;
-            double swing = stiff
-                    ? (sneaking ? PACK_SNEAK_TILT : 0)
-                    : AuraPattern.capeSwing(state.speed, tick, sneaking, state.velocity.y());
-            double sway = stiff ? 0 : AuraPattern.capeSway(state.speed, tick);
-            Quaternionf turn = new Quaternionf().rotateZ((float) sway).rotateX((float) swing);
-            Vector3f topEdge = turn.transform(new Vector3f(0, CAPE_HALF_HEIGHT, 0));
-            double behind = (sneaking ? CAPE_BEHIND + 0.12 : CAPE_BEHIND)
-                    + AuraPattern.capeTurnGap(state.bodySpeed)
-                    + (stiff ? PACK_BEHIND : 0)
-                    + (state.shown(Slot.ZBROJA) == null ? 0 : Gear.OVER_ARMOUR);
-            double under = sneaking ? CAPE_UNDER_TOP_SNEAKING : CAPE_UNDER_TOP;
-            Vector3f shift = new Vector3f(0, (float) -under, (float) -behind).sub(topEdge);
-            state.backDisplay.setInterpolationDelay(0);
-            state.backDisplay.setTransformation(
-                    new Transformation(shift, turn, new Vector3f(1, 1, 1), new Quaternionf()));
-        }
-        if (tick % 5 == 0) {
-            capeSparks(player, back, backX, backZ);
-        }
-    }
-
     private void capeSparks(Player player, Cosmetic back, double backX, double backZ) {
         Location at = player.getLocation();
         double top = sneaking(player) ? CAPE_TOP_SNEAKING : CAPE_TOP;
@@ -918,19 +891,27 @@ final class Wearers implements Listener {
         if (tick % 2 != 0) {
             return;
         }
-        boolean hovers = CosmeticLook.hovers(floating);
-        boolean sneaking = sneaking(player);
-        AuraPattern.Offset offset = hovers ? AuraPattern.hover(tick, sneaking) : AuraPattern.orbit(tick, sneaking);
-        float spin = hovers ? player.getLocation().getYaw() : (tick * 4) % 360;
-        float scale = hovers ? 0.8f : 0.5f;
+        AuraPattern.Offset offset = floatingPlace(player, state, floating);
         Vector3f shift =
                 new Vector3f((float) offset.x(), (float) (offset.y() - player.getHeight()), (float) offset.z());
         state.floatingDisplay.setInterpolationDelay(0);
         state.floatingDisplay.setTransformation(new Transformation(
                 shift,
-                new Quaternionf().rotateY((float) Math.toRadians(-spin)),
-                new Vector3f(scale, scale, scale),
+                new Quaternionf().rotateY((float) Math.toRadians(-floatingYaw(player, floating))),
+                new Vector3f(1, 1, 1),
                 new Quaternionf()));
+    }
+
+    /** Where an ornament is now, from the feet of its player. */
+    private AuraPattern.Offset floatingPlace(Player player, Worn state, Cosmetic floating) {
+        return CosmeticLook.hovers(floating)
+                ? AuraPattern.hover(tick, sneaking(player))
+                : AuraPattern.orbit(tick, sneaking(player), state.around);
+    }
+
+    /** One over the head is turned like the head, one that circles spins. */
+    private float floatingYaw(Player player, Cosmetic floating) {
+        return CosmeticLook.hovers(floating) ? player.getLocation().getYaw() : tick * FLOAT_SPIN % 360;
     }
 
     /** A floating ornament flies after the player: over the head, or circling around it. */
@@ -940,8 +921,7 @@ final class Wearers implements Listener {
             remove(state.floatingDisplay);
             state.floatingDisplay = null;
             if (floating != null) {
-                ItemStack stack = model(floating.model());
-                state.floatingDisplay = display(at, stack, CosmeticLook.hovers(floating) ? 0.8f : 0.5f);
+                state.floatingDisplay = display(at, model(floating.model()), 1);
                 if (state.rode) {
                     state.floatingDisplay.setInterpolationDuration(2);
                     state.floatingDisplay.setTeleportDuration(1);
@@ -949,17 +929,17 @@ final class Wearers implements Listener {
             }
             state.floating = floating;
             state.floatingAt = null;
+            state.around = state.body;
         }
         if (state.floatingDisplay == null) {
             return;
         }
+        state.around += AuraPattern.turnBetween(state.around, state.body) * FLOAT_TURN;
         if (state.rode) {
             rideFloating(player, state, floating);
             return;
         }
-        boolean hovers = CosmeticLook.hovers(floating);
-        AuraPattern.Offset offset =
-                hovers ? AuraPattern.hover(tick, sneaking(player)) : AuraPattern.orbit(tick, sneaking(player));
+        AuraPattern.Offset offset = floatingPlace(player, state, floating);
         AuraPattern.Offset lead = ahead(state);
         AuraPattern.Offset target = new AuraPattern.Offset(
                 at.getX() + offset.x() + lead.x(),
@@ -967,8 +947,8 @@ final class Wearers implements Listener {
                 at.getZ() + offset.z() + lead.z());
         state.floatingAt = follow(state.floatingAt, target, FLOAT_FOLLOW);
         AuraPattern.Offset now = state.floatingAt;
-        float spin = hovers ? at.getYaw() : (tick * 4) % 360;
-        state.floatingDisplay.teleport(new Location(at.getWorld(), now.x(), now.y(), now.z(), spin, 0));
+        state.floatingDisplay.teleport(
+                new Location(at.getWorld(), now.x(), now.y(), now.z(), floatingYaw(player, floating), 0));
     }
 
     /** How far the player moves in {@link #LEAD_TICKS}, going on as they move now. */

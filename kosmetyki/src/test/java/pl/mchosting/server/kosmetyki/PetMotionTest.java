@@ -28,7 +28,10 @@ class PetMotionTest {
     }
 
     private static GearPart part(Cosmetic pet, GearPart.Hold hold) {
-        GearPart part = GearPart.of(pet, hold);
+        GearPart part = GearPart.of(pet).stream()
+                .filter(one -> one.hold() == hold)
+                .findFirst()
+                .orElse(null);
         assertNotNull(part, pet + " has no " + hold);
         return part;
     }

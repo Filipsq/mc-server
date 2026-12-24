@@ -120,6 +120,19 @@ def knight_hen():
     return p
 
 
+def frog_head(p, head):
+    """The head of a frog: a wide mouth, great eyes on top of it."""
+    chin = ("#fff4a8", lambda x, y, z: ((z < head[2] - 0.2) & (y < head[1] - 0.35)) * 1.0)
+    orb(p, "frog", head, (3.15, 1.95, 2.55), 12, 6, 2.5, paint=coat_of([chin], 105))
+    smile = [head + (3.02 * math.sin(a), -0.42 + 0.55 * (1 - math.cos(a * 0.9)), -2.56 * math.cos(a) - 0.05) for a in np.linspace(-1.15, 1.15, 9)]
+    rope(p, "inkblack", smile, 0.24, 0.2, (0, 0, -1), edge=0)
+    for s in (-1, 1):
+        orb(p, "frog", head + (s * 1.75, 1.9, -0.7), (1.3, 1.25, 1.25), 9, 5, 2.2)
+        p.picture(gaze(7, 7, "#f0b020"), head + (s * 1.95, 2.05, -1.9), (1.75, 1.75, 0.4), (0, -20 * s, 0), sides="n", light=8)
+        orb(p, "rosy", head + (s * 2.45, -0.15, -1.55), (0.42, 0.32, 0.3), 6, 3, 2.0)
+        p.box("inkblack", head + (s * 0.42, 0.45, -2.5), (0.26, 0.26, 0.2), edge=0)
+
+
 def frog_king():
     """The king of the pond: a golden crown, a purple robe with ermine and a sceptre with a lily of the water."""
     p = Piece(713, "#04240c")
@@ -151,24 +164,15 @@ def frog_king():
     trim(p, ring, 1.3, 1.5, roll=0.85, layers=1)
     p.gem((0, 2.9, -4.35), 1.5, (-14, 0, 0), "sapphire", light=12)
     rope(p, "gold", [ring[0][0] + (0.3, 0, -0.6), (-1.2, 3.0, -4.0), (0, 2.95, -4.25), (1.2, 3.0, -4.0), ring[-1][0] + (-0.3, 0, -0.6)], 0.4, 0.4, (0, 0, -1), edge=0.6)
-    # the head: a wide mouth, great eyes on top of it
     p.part = "glowa"
     head = np.array((0, 6.0, -3.9))
-    chin = ("#fff4a8", lambda x, y, z: ((z < head[2] - 0.2) & (y < head[1] - 0.35)) * 1.0)
-    orb(p, "frog", head, (3.15, 1.95, 2.55), 12, 6, 2.5, paint=coat_of([chin], 105))
-    smile = [head + (3.02 * math.sin(a), -0.42 + 0.55 * (1 - math.cos(a * 0.9)), -2.56 * math.cos(a) - 0.05) for a in np.linspace(-1.15, 1.15, 9)]
-    rope(p, "inkblack", smile, 0.24, 0.2, (0, 0, -1), edge=0)
-    for s in (-1, 1):
-        orb(p, "frog", head + (s * 1.75, 1.9, -0.7), (1.3, 1.25, 1.25), 9, 5, 2.2)
-        p.picture(gaze(7, 7, "#f0b020"), head + (s * 1.95, 2.05, -1.9), (1.75, 1.75, 0.4), (0, -20 * s, 0), sides="n", light=8)
-        orb(p, "rosy", head + (s * 2.45, -0.15, -1.55), (0.42, 0.32, 0.3), 6, 3, 2.0)
-        p.box("inkblack", head + (s * 0.42, 0.45, -2.5), (0.26, 0.26, 0.2), edge=0)
+    frog_head(p, head)
     # the crown between its eyes
     m = turned(-4, 0, 6)
     at = head + (0.1, 1.85, 0.35)
     ring = lambda r, y, n=16: [at + m @ np.array(q) for q in around(y, r, 2.0, n)]  # noqa: E731
     skin(p, "gold", [ring(1.75, 0), ring(1.85, 1.1)], span=(0.84, 0.5))
-    skin(p, "gold", [ring(1.6, 1.1)[::-1], ring(1.5, 0.2)[::-1]], span=(0.4, 0.4))
+    skin(p, "gold", [ring(1.6, 1.1), ring(1.5, 0.2)], span=(0.4, 0.4))
     skin(p, "royal", [ring(1.62, 0.7), ring(1.4, 1.9), ring(0.5, 2.5)], lids="z", span=(0.9, 0.5))
     for y in (0.08, 1.1):
         rope(p, "gold", ring(1.88, y), 0.42, 0.42, m[:, 1], True, edge=0.8)
@@ -224,12 +228,35 @@ def bubble(size=9, frames=8):
     return out
 
 
+def freckles(low):
+    """Dark spots on an axolotl, over this height."""
+    return "#e86ca8", lambda x, y, z: ((np.sin(x * 3.1 + z * 1.3) * np.sin(z * 2.7 - x) > 0.72) & (y > low)) * 0.8
+
+
+def axolotl_head(p, head):
+    """The head of an axolotl, its gills shine."""
+    face = [("#fff0f8", lambda x, y, z: ((y < head[1] - 0.75) & (z < head[2] + 0.6)) * 1.0),
+            ("#ff7cb4", lambda x, y, z: np.clip(1.5 - np.hypot((np.abs(x) - 2.3) / 0.75, (y - head[1] + 0.5) / 0.45), 0, 1) * (z < head[2] - 0.8))]
+    orb(p, "axolotl", head, (3.3, 2.2, 2.6), 12, 6, 2.5, paint=coat_of([freckles(head[1] - 1.5), *face], 205))
+    smile = [head + (1.9 * math.sin(a), -0.55 + 0.62 * (1 - math.cos(a)), -2.66 + 0.32 * abs(math.sin(a)) ** 2) for a in np.linspace(-1.2, 1.2, 9)]
+    rope(p, "cherryred", smile, 0.26, 0.2, (0, 0, -1), edge=0)
+    eyes(p, head + (2.0, 0.55, -2.2), 1.35, gaze(6, 7, "#ff50b0"), (0, -34, 0), light=8)
+    leaf = frond()
+    for i, (up, back, long) in enumerate(((0.9, 0.25, 4.6), (0.3, 0.45, 5.0), (-0.3, 0.55, 4.2))):
+        root = head + (2.75, 0.95 - 0.75 * i, 1.0)
+        way = np.array((1, up, back))
+        tip = p.horn("axolotl", (root, root + unit(way) * 0.9, root + unit(way) * 1.7), 1.0, 0.55, 2, True, tip=False)[-1]
+        for spin in (0, 62, -62):
+            face_ = along(way, (0, 0.2, -1)) @ turned(0, spin, 0)
+            p.picture(leaf, tip + unit(way) * (long / 2 - 1.2), (long * 0.6, long, 0.0), face_, True, "ns", 14)
+
+
 def bright_axolotl():
     """An axolotl from a cave where everything glows: gills like fans of light, a fin along its back and its tail, a star of
     the sea on its head, pearls around its neck, bubbles that rise around it."""
     p = Piece(715, "#5c1840")
     belly = ("#fff0f8", lambda x, y, z: np.clip((2.4 - y) * 1.6, 0, 1))
-    freckle = ("#e86ca8", lambda x, y, z: ((np.sin(x * 3.1 + z * 1.3) * np.sin(z * 2.7 - x) > 0.72) & (y > 3.2)) * 0.8)
+    freckle = freckles(3.2)
     tube(p, "axolotl", [(0, 3.4, -3.6), (0, 3.2, -2.4), (0, 3.0, -0.6), (0, 2.9, 1.2), (0, 2.9, 3.0), (0, 3.0, 4.2)],
          [(1.6, 1.4), (2.2, 1.9), (2.35, 2.0), (2.25, 1.95), (1.8, 1.7), (1.2, 1.3)], 10, k=2.3, paint=coat_of([belly, freckle], 205))
     solid(p, (0, 3.0, 0.0), (3.0, 2.6, 6.6))
@@ -257,20 +284,7 @@ def bright_axolotl():
     # the head
     p.part = "glowa"
     head = np.array((0, 4.7, -5.2))
-    face = [("#fff0f8", lambda x, y, z: ((y < head[1] - 0.75) & (z < head[2] + 0.6)) * 1.0),
-            ("#ff7cb4", lambda x, y, z: np.clip(1.5 - np.hypot((np.abs(x) - 2.3) / 0.75, (y - head[1] + 0.5) / 0.45), 0, 1) * (z < head[2] - 0.8))]
-    orb(p, "axolotl", head, (3.3, 2.2, 2.6), 12, 6, 2.5, paint=coat_of([freckle, *face], 205))
-    smile = [head + (1.9 * math.sin(a), -0.55 + 0.62 * (1 - math.cos(a)), -2.66 + 0.32 * abs(math.sin(a)) ** 2) for a in np.linspace(-1.2, 1.2, 9)]
-    rope(p, "cherryred", smile, 0.26, 0.2, (0, 0, -1), edge=0)
-    eyes(p, head + (2.0, 0.55, -2.2), 1.35, gaze(6, 7, "#ff50b0"), (0, -34, 0), light=8)
-    leaf = frond()
-    for i, (up, back, long) in enumerate(((0.9, 0.25, 4.6), (0.3, 0.45, 5.0), (-0.3, 0.55, 4.2))):
-        root = head + (2.75, 0.95 - 0.75 * i, 1.0)
-        way = np.array((1, up, back))
-        tip = p.horn("axolotl", (root, root + unit(way) * 0.9, root + unit(way) * 1.7), 1.0, 0.55, 2, True, tip=False)[-1]
-        for spin in (0, 62, -62):
-            face_ = along(way, (0, 0.2, -1)) @ turned(0, spin, 0)
-            p.picture(leaf, tip + unit(way) * (long / 2 - 1.2), (long * 0.6, long, 0.0), face_, True, "ns", 14)
+    axolotl_head(p, head)
     thick_star(p, head + (-1.5, 2.15, -0.4), 1.7, along((0.25, 0.1, -1), (-0.35, 1, -0.2)) @ turned(0, 180, 0), ("talon", "bloom"), deep=0.6, light=6)
     # pearls and a shell
     p.part = ""

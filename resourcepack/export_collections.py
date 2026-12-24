@@ -42,8 +42,9 @@ def copy(pattern, to):
 
 
 def main():
-    if os.path.isdir(OUT):
-        shutil.rmtree(OUT)
+    for entry in os.scandir(OUT) if os.path.isdir(OUT) else ():
+        if entry.is_dir():  # the report beside the folders is written by hand
+            shutil.rmtree(entry.path)
     known = {name: (slot, label, price) for name, slot, label, price in products.cosmetics()}
     catalog = []
     pictures = products.pictures([name for _, _, parts in collections() for name in parts])

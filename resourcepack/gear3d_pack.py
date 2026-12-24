@@ -7,12 +7,16 @@ What the game can do with a model decides how a thing is worn:
     arm, leg the game swings them and tells nobody when, so a model stays on them only while the player stands. On the
              run they show the painted layer alone, which is a picture of the same model from its four sides
     cape     three displays, one under the other, each hanging on the last one
-    pet      a body, and legs, wings, a head or a tail that ride on it and move (PetPose.java)
+    pack     a pack on the back, and an animal's head, a tail or wings that move on it (PackFriend.java); the wearer has a
+             copy (_own) of every part for when they look down
+    ornament one display that floats over the head
+    pet      a body, and legs, wings, a head or a tail that ride on it and move (PetMotion.java)
 
     cd resourcepack && python3 -c "import generator, gear3d_pack; gear3d_pack.build(generator)"
 """
 
 import functools
+import itertools
 import math
 import os
 import sys
@@ -166,6 +170,25 @@ def _eyes(place):
     return out
 
 
+# The zero of the drawing of a pack (gear3d_packs.py) on the figure: the back, as high as the shoulders.
+BACK = np.array((0.0, 24.0, 2.0))
+
+# How far the parts of a pack move, in radians around x, y and z and in pixels up and down (PackFriend.java stays within this).
+MOVES = {"pack": (0.0, 0.0, 0.0, ()), "friend": (0.3, 0.62, 0.24, (0.6, -2.5)), "wag": (0.36, 0.17, 0.18, ()), "flutter": (0.0, 0.21, 0.51, ())}
+
+
+def _eyes_before(hold, joint):
+    """Where the wearer's eyes are for a part of their backpack, wherever it is turned: standing and sneaking, with armour
+    under the pack and without."""
+    x, y, z, moved = MOVES[hold.split("_")[0]]
+    out = []
+    for eye in ((0, 27.65, 0), (0, 26.64, 1.44), (0, 27.65, -0.85), (0, 26.64, 0.59)):
+        for a, b, c, up in itertools.product((-x, 0, x), (-y, 0, y), (-z, 0, z), (0, *moved)):
+            m = render3d.rotation("y", math.degrees(b)) @ render3d.rotation("x", math.degrees(a)) @ render3d.rotation("z", math.degrees(c))
+            out.append(m.T @ (np.array(eye) - BACK - (0, up, 0) - joint) + joint)
+    return np.unique(np.round(out, 4), axis=0)
+
+
 # How far the picture of somebody who walks swings away from their eyes: to both sides and up.
 SWING = [np.array(way) for way in ((0, 0, 0), (0.9, 0, 0), (-0.9, 0, 0), (0, 1.7, 0))]
 
@@ -193,7 +216,8 @@ def for_wearer(piece, *eyes):
 
 
 # From where a thing is shown in the shop and in menus: its best side.
-VIEWS = {"head": (145, 22), "body": (155, 14), "arm": (145, 18), "leg": (145, 18), "cape": (205, 10), "pet": (145, 20)}
+VIEWS = {"head": (145, 22), "body": (155, 14), "arm": (145, 18), "leg": (145, 18), "cape": (332, 10), "pack": (335, 14),
+         "ornament": (150, 16), "pet": (145, 20)}
 
 # How far apart the two of a pair lie there, in pixels from the middle.
 APART = {"arm": 5.2, "leg": 3.4}
@@ -243,6 +267,8 @@ def item(kit, name, model, picture=None):
 def portrait(name, size, margin=0.02, oversample=2):
     """A product as the shop shows it, and the parts of the picture that give light: a glove or a boot as a pair."""
     place, piece = gear3d.PIECES[name][1], gear3d.baked(name)
+    if place == "pack":  # without the straps, which would hang in the air
+        piece = hidden_parts(piece, lambda b: b.at[2] > -1)
     if place in APART:
         faces = faces_of(piece, name, at=(APART[place], 0, 0)) + faces_of(piece, name, left=True, at=(-APART[place], 0, 0))
     else:
@@ -338,8 +364,7 @@ def build_one(kit, name):
         whole = piece.model(*refs, at)
         # For players whom nothing can ride the cape hangs in one piece, its hem half a block over the middle of the display
         # (Wearers.CAPE_HALF_HEIGHT).
-        whole["display"] = {"fixed": {"translation": rounded((0, 8, 0) - (joints[0] - at[0]) * 0.9375),
-                                      "scale": rounded([0.9375 / at[1]] * 3, 4)}}
+        whole["display"] = {"fixed": fixed((0, 8, 0) + (at[0] - joints[0]) * 0.9375, at[1])}
         item(kit, name, whole, icon(name))
         edges = [1e9, *(j[1] for j in joints[1:]), -1e9]
         for i, joint in enumerate(joints):
@@ -347,9 +372,24 @@ def build_one(kit, name):
             at = part.fit()
             item(kit, f"{name}_{i + 1}", part.model(*refs, at))
             lines.append(line(name, f"{name}_{i + 1}", "cape", at[0] - joint, at[1], joint=joint))
+    elif place == "pack":
+        whole = piece.model(*refs, at)
+        # In one piece it hangs like a cape does, a little further from the back (Wearers.CAPE_TOP, CAPE_BEHIND, PACK_BEHIND).
+        whole["display"] = {"fixed": fixed((0, 8, 0) + (at[0] - (0, 0.57, 1.5)) * 0.9375, at[1])}
+        item(kit, name, whole, icon(name))
+        for part, (hold, joint) in parts_of(piece, gear3d.JOINTS[name], "pack").items():
+            some, joint = hidden_parts(piece, lambda b, part=part: b.part == part), np.array(joint)
+            at, model = some.fit(), f"{name}_{part or 'plecy'}"
+            item(kit, model, some.model(*refs, at))
+            item(kit, model + "_own", some.model(*refs, at, *for_wearer(some, *_eyes_before(hold, joint))))
+            lines.append(line(name, model, hold, at[0] - joint, at[1], own=True, joint=BACK + joint))
+    elif place == "ornament":
+        model = piece.model(*refs, at)
+        model["display"] = {"fixed": fixed(at[0] * 0.9375, at[1])}
+        item(kit, name, model, icon(name))
     elif place == "pet":
         big = gear3d.SIZES.get(name, 1.0)
-        for part, (hold, joint) in pet_parts(piece, gear3d.JOINTS[name]).items():
+        for part, (hold, joint) in parts_of(piece, gear3d.JOINTS[name], "pet").items():
             some = hidden_parts(piece, lambda b, part=part: b.part == part)
             at, model = some.fit(), f"{name}_{part}" if part else name
             item(kit, model, some.model(*refs, at), None if part else icon(name))
@@ -357,9 +397,15 @@ def build_one(kit, name):
     return lines
 
 
-def pet_parts(piece, joints):
-    """What the parts of a pet hang on and where, its body first. The left ones are the mirror images of the right ones."""
-    out = {"": ("pet", (0.0, 0.0, 0.0))}
+def fixed(middle, size):
+    """How a display without any transformation of its own shows a model: as big as it is drawn, its middle there."""
+    return {"translation": rounded(middle), "scale": rounded([0.9375 / size] * 3, 4)}
+
+
+def parts_of(piece, joints, trunk):
+    """What the parts of a pet or a pack hang on and where, its trunk first. The left ones are the mirror images of the right
+    ones."""
+    out = {"": (trunk, (0.0, 0.0, 0.0))}
     for part, (hold, (x, y, z)) in joints.items():
         out[part] = hold, (x, y, z)
         if part.endswith("_p"):
@@ -387,11 +433,9 @@ def pair_model(piece, refs, apart):
 def together(kit):
     """One item on the chest shows armour and gloves at once: an equipment file for every pair of them (Pack.layers). The
     gloves lie over the sleeves of the armour."""
-    import wearables
-
-    gloves = [name for name, _, boot in wearables.names() if not boot]
-    for armour in (name for name, (_, place) in gear3d.PIECES.items() if place == "body"):
-        for glove in gloves:
+    worn = {at: [name for name, (_, place) in gear3d.PIECES.items() if place == at] for at in ("body", "arm")}
+    for armour in worn["body"]:
+        for glove in worn["arm"]:
             layers = {"humanoid": [{"texture": "mchosting:kosmetyki/" + name} for name in (armour, glove)]}
             kit.write_json({"layers": layers}, "equipment", "kosmetyki", "zestaw", f"{armour}__{glove}.json")
 
@@ -417,3 +461,6 @@ def build(kit, names=None):
     with open(PARTS, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     together(kit)
+    import own_hand
+
+    own_hand.build(kit)  # its models use the pictures of the gloves

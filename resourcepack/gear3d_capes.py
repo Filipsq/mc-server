@@ -496,7 +496,7 @@ def crown(p, at, r, m, size=1.0):
         return [at + m @ np.array((math.sin(a) * q, y * size, -math.cos(a) * q)) for a in np.linspace(0, 2 * math.pi, n, False)]
 
     skin(p, "gold", [ring(r, 0), ring(r * 1.05, 1.9)], span=(0.8, 0.5))
-    skin(p, "gold", [ring(r * 0.94, 1.9)[::-1], ring(r * 0.9, 0)[::-1]], span=(0.4, 0.4))
+    skin(p, "gold", [ring(r * 0.94, 1.9), ring(r * 0.9, 0)], span=(0.4, 0.4))
     solid(p, at + m @ (0, 0.9 * size, 0), (r * 1.34, 1.6 * size, r * 1.34), m)
     for q, y, wide in ((r * 1.03, 0.1, 0.8), (r * 1.08, 1.9, 0.6)):
         rope(p, "gold", ring(q, y), wide * size, wide * size, m[:, 1], True, edge=0.9)

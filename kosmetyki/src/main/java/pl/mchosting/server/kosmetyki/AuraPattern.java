@@ -129,14 +129,22 @@ final class AuraPattern {
 
     /** Where an ornament hovers over the head (the halo): a little bobbing. */
     static Offset hover(long tick, boolean sneaking) {
-        return new Offset(0, (sneaking ? 1.95 : 2.2) + Math.sin(tick * 0.1) * 0.06, 0);
+        return new Offset(0, (sneaking ? 1.96 : 2.26) + Math.sin(tick * 0.1) * 0.06, 0);
     }
 
-    /** Where a floating ornament circles over the head: high enough to stay out of the view. */
-    static Offset orbit(long tick, boolean sneaking) {
+    /**
+     * Where a floating ornament circles around the head. Its way is tilted like that of a moon: low behind the head, high
+     * and close before the eyes, so that it stays out of the view of a player who looks ahead.
+     *
+     * @param yaw which way the player faces, degrees
+     */
+    static Offset orbit(long tick, boolean sneaking, double yaw) {
         double angle = tick * 0.05;
-        double y = (sneaking ? 2.05 : 2.35) + Math.sin(tick * 0.13) * 0.1;
-        return new Offset(Math.cos(angle) * 0.65, y, Math.sin(angle) * 0.65);
+        double before = Math.cos(angle);
+        double y = (sneaking ? 2.2 : 2.5) + before * 0.25 + Math.sin(tick * 0.13) * 0.06;
+        double away = 0.6 - before * 0.15;
+        double way = angle + Math.toRadians(yaw);
+        return new Offset(-Math.sin(way) * away, y, Math.cos(way) * away);
     }
 
     /**
@@ -202,7 +210,15 @@ final class AuraPattern {
     }
 
     /**
-     * Like {@link #hideCape}, but for a backpack: it is short and sits high on the back, so in
+     * Whether the wearer looks down so far that something of their backpack could come into view, sooner when the head is
+     * turned away from the body. They see a copy then that leaves out whatever faces their eyes.
+     */
+    static boolean nearPack(boolean near, double pitch, double turn) {
+        return pitch >= (near ? 42 : 47) - 0.4 * Math.abs(turn);
+    }
+
+    /**
+     * Like {@link #hideCape}, but for a backpack in one piece: it is short and sits high on the back, so in
      * first person it only comes into view when looking almost straight down.
      */
     static boolean hidePack(boolean hidden, double pitch, double turn) {

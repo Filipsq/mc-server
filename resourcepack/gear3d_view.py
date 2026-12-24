@@ -10,7 +10,8 @@ import render3d
 from gear3d_kit import rgb, straight, turned
 
 # Where the zero of a place is on the figure, in pixels of the skin over the ground; the left limbs are mirror images.
-PLACES = {"head": (0, 24, 0), "body": (0, 0, 0), "arm": (5, 22, 0), "leg": (2, 0, 0), "cape": (0, 24.6, 3), "pet": (13, 0, 4)}
+PLACES = {"head": (0, 24, 0), "body": (0, 0, 0), "arm": (5, 22, 0), "leg": (2, 0, 0), "cape": (0, 24.6, 3), "pack": (0, 24, 2),
+          "ornament": (0, 40, 0), "pet": (13, 0, 4)}
 FLIP = np.diag([-1.0, 1.0, 1.0])
 
 HAIR, SKIN, SHIRT, TROUSERS = "#4a3222", "#d8a684", "#3f4660", "#2c3040"

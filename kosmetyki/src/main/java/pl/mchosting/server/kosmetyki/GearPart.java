@@ -39,6 +39,12 @@ record GearPart(String model, Hold hold, Vector3fc middle, float size, Vector3fc
         LEG_L,
         /** The shoulders behind the neck. */
         CAPE,
+        /** A backpack; its zero is that of the trunk. What moves on it: an animal's head, a tail or a scarf, small wings. */
+        PACK,
+        FRIEND,
+        WAG,
+        FLUTTER_P,
+        FLUTTER_L,
         /** The trunk of a pet; zero is on the ground between its feet, or in its middle if it flies. Its other parts: */
         PET,
         HEAD,
@@ -66,6 +72,11 @@ record GearPart(String model, Hold hold, Vector3fc middle, float size, Vector3fc
             return this == LEG_P || this == LEG_L;
         }
 
+        /** A part of a backpack. */
+        boolean pack() {
+            return this == PACK || this == FRIEND || this == WAG || this == FLUTTER_P || this == FLUTTER_L;
+        }
+
         /** 1 at the right side, -1 at the left one. */
         int side() {
             return name().endsWith("_L") ? -1 : 1;
@@ -77,14 +88,6 @@ record GearPart(String model, Hold hold, Vector3fc middle, float size, Vector3fc
     /** The 3D parts of a cosmetic, none for one that is worn another way. */
     static List<GearPart> of(Cosmetic cosmetic) {
         return cosmetic == null ? List.of() : ALL.getOrDefault(cosmetic, List.of());
-    }
-
-    /** The only part that hangs there. */
-    static GearPart of(Cosmetic cosmetic, Hold hold) {
-        return of(cosmetic).stream()
-                .filter(part -> part.hold == hold)
-                .findFirst()
-                .orElse(null);
     }
 
     private static Map<Cosmetic, List<GearPart>> load() {
