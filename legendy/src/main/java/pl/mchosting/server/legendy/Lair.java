@@ -1,5 +1,7 @@
 package pl.mchosting.server.legendy;
 
+import org.joml.Vector3f;
+
 /**
  * The open ground where a boss with a fight of his own is met. Each belongs to one region and has the shape his way of
  * fighting asks for. Coordinates are local to the middle of the room, x east and z south. Pure math.
@@ -21,6 +23,13 @@ enum Lair {
         double edge(double x, double z) {
             double rock = Math.hypot(x, z - south + side) - side, bay = BAY - Math.hypot(x, z - north);
             return Math.max(Math.max(rock, bay), north - z);
+        }
+    },
+    /** Veyra's: the flat summit of an island high over the clouds. She sits on any side of it, or on none. */
+    SUMMIT("veyra", 8, 20.5, -20.5, 20.5, 12) {
+        @Override
+        double edge(double x, double z) {
+            return Math.hypot(x, z) - side;
         }
     };
 
@@ -50,6 +59,23 @@ enum Lair {
 
     boolean inside(double x, double z) {
         return edge(x, z) <= 0;
+    }
+
+    /**
+     * Where somebody goes who is pushed: the same way, but where that leads into the wall they go along it and a little
+     * back, on the side that takes them away from whoever pushes them.
+     */
+    Vector3f along(double x, double z, Vector3f way, double fromX, double fromZ) {
+        if (edge(x + way.x, z + way.z) < -.4) return way;
+        Vector3f out = new Vector3f(
+                (float) (edge(x + .1, z) - edge(x - .1, z)), 0, (float) (edge(x, z + .1) - edge(x, z - .1)));
+        if (out.length() < 1e-3) return way;
+        out.normalize();
+        float far = way.length();
+        Vector3f side = new Vector3f(out.z, 0, -out.x);
+        double turn = side.dot(way);
+        if (Math.abs(turn) < .3 * far) turn = side.x * (x - fromX) + side.z * (z - fromZ);
+        return side.mul(turn < 0 ? -1 : 1).sub(out.mul(.4f)).normalize(far);
     }
 
     /** The lair of a region, or null when its lord is fought in the round arena. */

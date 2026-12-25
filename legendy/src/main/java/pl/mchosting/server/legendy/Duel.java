@@ -42,6 +42,7 @@ interface Duel {
         return switch (lair) {
             case SHELF -> new WyrmStage(room, feat);
             case CRATER -> new KragorStage(room, feat);
+            case SUMMIT -> new VeyraStage(room, feat);
         };
     }
 
@@ -50,6 +51,7 @@ interface Duel {
         return switch (lair) {
             case SHELF -> DuelFight.words(WyrmFight.Act.class);
             case CRATER -> DuelFight.words(KragorFight.Act.class);
+            case SUMMIT -> DuelFight.words(VeyraFight.Act.class);
         };
     }
 

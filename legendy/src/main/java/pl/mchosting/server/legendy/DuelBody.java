@@ -114,7 +114,10 @@ final class DuelBody {
 
     private void place(Stance stance, DuelMotion<?> motion) {
         Rig.Placed[] placed = rig.solve(stance);
-        Quaternionf body = new Quaternionf().rotateY((float) motion.yaw);
+        Quaternionf body = new Quaternionf()
+                .rotateY((float) motion.yaw)
+                .rotateX((float) motion.pitch)
+                .rotateZ((float) motion.roll);
         for (int i = 0; i < placed.length; i++) {
             at[i] = body.transform(new Vector3f(placed[i].at()))
                     .mul(rig.scale() / 16)

@@ -106,7 +106,7 @@ final class ColosseumTest {
             s.put("open", BOOL);
             s.put("powered", BOOL);
             s.put("waterlogged", BOOL);
-        } else if (name.equals("lightning_rod")) {
+        } else if (name.endsWith("lightning_rod")) {
             s.put("facing", ALL_SIDES);
             s.put("powered", BOOL);
             s.put("waterlogged", BOOL);

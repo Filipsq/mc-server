@@ -101,6 +101,7 @@ final class AdminCommand {
                                 .executes(c -> siege(c, IntegerArgumentType.getInteger(c, "loch")))))
                 .then(duel(Lair.SHELF))
                 .then(duel(Lair.CRATER))
+                .then(duel(Lair.SUMMIT))
                 .then(Commands.literal("moby")
                         .then(Commands.argument("rodzaj", StringArgumentType.word())
                                 .suggests((c, builder) -> {
