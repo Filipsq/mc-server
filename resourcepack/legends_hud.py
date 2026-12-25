@@ -35,6 +35,12 @@ LEARN_RIBBON = 0xE354  # + number in LEARNED
 LEARN_HALO = 0xE358   # + turn
 LEARN_H, LEARN_HALO_H = 14, 20
 
+#: The party's shield over the hearts: + points (0: broken), then its flash. As wide as the row of hearts.
+GUARD, GUARD_FLASH, GUARD_MAX = 0xE290, 0xE2B4, 35
+GUARD_W, GUARD_H = 81, 13
+#: Its texture pixels per GUI pixel: at S it would be wider than the 256 pixels the game allows a picture.
+GUARD_S = 3
+
 GOLD_DARK, GOLD, GOLD_LIGHT = (122, 70, 16), (238, 178, 58), (255, 238, 160)
 OUTLINE, CREAM = (34, 18, 30), (255, 251, 236)
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
@@ -752,6 +758,60 @@ def halo(turn):
     return shrink(image)
 
 
+def guard(value):
+    """What is left of the party's shield, over the hearts: an emblem, a bar and the number. 0: it just broke."""
+    u = S * SS
+    w, h = GUARD_W * u, GUARD_H * u
+    image = Image.new("RGBA", (w, h))
+    d = ImageDraw.Draw(image)
+
+    def bar(inset, right, fill):
+        d.rounded_rectangle((5 * u + inset * u, (2 + inset) * u, right - inset * u - 1, h - (2 + inset) * u - 1),
+                            radius=(4.5 - inset) * u, fill=fill)
+
+    broken = value == 0
+    bar(0, w, OUTLINE)
+    bar(.8, w, (170, 60, 60) if broken else GOLD)
+    bar(1.8, w, (30, 26, 58))
+    if value:
+        # The fill is cut from a full bar, so its left end keeps the round shape at any length.
+        full = Image.new("L", (w, h))
+        ImageDraw.Draw(full).rounded_rectangle((6.8 * u, 3.8 * u, w - 1.8 * u - 1, h - 3.8 * u - 1), radius=2.7 * u,
+                                               fill=255)
+        full.paste(0, (round((13 + (GUARD_W - 14.8) * value / GUARD_MAX) * u), 0, w, h))
+        image.paste(gradient(h, (176, 236, 255), (52, 124, 226)).resize((w, h)), (0, 0), full)
+    crest = Image.new("L", (h, h))
+    k = h / 100
+    outline = ((50, 2), (92, 15), (90, 54), (76, 80), (50, 98), (24, 80), (10, 54), (8, 15))
+    ImageDraw.Draw(crest).polygon([(x * k, y * k) for x, y in outline], fill=255)
+    inner = crest.filter(ImageFilter.MinFilter(2 * round(.8 * u) + 1))
+    core = crest.filter(ImageFilter.MinFilter(2 * round(1.8 * u) + 1))
+    image.paste(OUTLINE + (255,), (0, 0), crest)
+    image.paste(gradient(h, GOLD_LIGHT, mix(GOLD, GOLD_DARK, .4)), (0, 0), inner)
+    colours = ((150, 140, 160), (84, 74, 100)) if broken else ((150, 226, 255), (38, 100, 206))
+    image.paste(gradient(h, *colours), (0, 0), core)
+    if broken:
+        d.line([(x * k, y * k) for x, y in ((58, 4), (42, 34), (60, 52), (40, 74), (50, 96))], fill=OUTLINE,
+               width=round(1.3 * u), joint="curve")
+    else:
+        d.polygon([polar(h / 2, h * .47, h * (.24 if i % 2 == 0 else .09), 45 * i - 90) for i in range(8)], fill=CREAM)
+        font = ImageFont.truetype(FONT, round(7.6 * u))
+        d.text(((GUARD_W + 13) / 2 * u, h / 2), str(value), font=font, anchor="mm", fill=(255, 255, 255),
+               stroke_width=round(1.1 * u), stroke_fill=(20, 16, 48))
+    return image.resize((GUARD_W * GUARD_S, GUARD_H * GUARD_S), Image.LANCZOS)
+
+
+def guard_flash():
+    """Light over the shield bar for the moment it changes."""
+    u = S * SS
+    w, h = GUARD_W * u, GUARD_H * u
+    mask = Image.new("L", (w, h))
+    ImageDraw.Draw(mask).rounded_rectangle((2 * u, 2 * u, w - u, h - 2 * u), radius=4 * u, fill=150)
+    image = Image.new("RGBA", (w, h))
+    image.paste((226, 248, 255), (0, 0), mask.filter(ImageFilter.GaussianBlur(.6 * u)))
+    return image.resize((GUARD_W * GUARD_S, GUARD_H * GUARD_S), Image.LANCZOS)
+
+
 def states(index, weapon):
     """The eight pictures of a weapon in the order of the characters."""
     light, dark = rgb(weapon[0]), rgb(weapon[1])
@@ -821,13 +881,13 @@ def build(g):
         providers.append({"type": "bitmap", "file": f"mchosting:font/legendy_hud/{name}.png", "height": height,
                           "ascent": ascent, "chars": [chr(first)]})
 
-    def sprite(name, image, first, bottom):
+    def sprite(name, image, first, bottom, scale=S):
         """``bottom``: how far above the lower edge of the screen the picture ends, in GUI pixels."""
         for x in (0, image.width - 1):  # the game measures a picture up to its last painted column
             if image.getpixel((x, 0))[3] == 0:
                 image.putpixel((x, 0), (0, 0, 0, 1))
         g.save(image, "textures", "font", "legendy_hud", name + ".png")
-        height = image.height // S
+        height = image.height // scale
         provider(name, height, height + bottom - 63, first)
 
     small, big = RIBBON_H - 4, RIBBON_H - 4
@@ -866,6 +926,9 @@ def build(g):
     sprite("flash_1", flash(BIG), FLASH + 1, big)
     for turn in range(2):
         sprite(f"halo_{turn}", halo(turn), HALO + turn, big - (GLOW - BIG) // 2)
+    for value in range(GUARD_MAX + 1):
+        sprite(f"guard_{value}", guard(value), GUARD + value, 41, GUARD_S)
+    sprite("guard_flash", guard_flash(), GUARD_FLASH, 41, GUARD_S)
     advances = {chr(base + bit): sign * (1 << bit) for base, sign in ((0xF801, -1), (0xF811, 1)) for bit in range(9)}
     providers.append({"type": "space", "advances": advances})
     g.write_json({"providers": providers}, "font", "legendy_hud.json")

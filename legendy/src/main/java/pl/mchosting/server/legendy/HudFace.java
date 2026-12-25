@@ -88,6 +88,42 @@ final class HudFace {
         }
     }
 
+    /** The party's shield: its picture for every number of points (0 is the broken one), then its flash. */
+    private static final int GUARD = 0xE290, GUARD_FLASH = 0xE2B4;
+
+    /** Its middle and width: right over the row of hearts, which goes from -91 to -10. */
+    private static final int GUARD_CENTER = -51, GUARD_WIDTH = 81;
+    /** The most points the pictures show; {@link Battle} never gives more. */
+    static final int GUARD_MAX = 35;
+    /** How long the broken shield stays, in ticks. */
+    static final int BREAK = 16;
+
+    /** The party's shield as one player's HUD follows it: when it last changed. */
+    static final class Guard {
+        private int points, changedAt = -100;
+
+        void update(int shield, int now) {
+            if (shield != points) changedAt = now;
+            points = shield;
+        }
+
+        /** Another fight: a shield left over from the last one did not break. */
+        void restart() {
+            points = 0;
+            changedAt = -100;
+        }
+    }
+
+    /** The shield over the hearts as text of the font {@code mchosting:legendy_hud}; empty without a shield. */
+    static String guard(Guard guard, int now) {
+        int since = now - guard.changedAt;
+        if (guard.points <= 0 && since >= BREAK) return "";
+        Pen pen = new Pen(0);
+        pen.put(GUARD + Math.clamp(guard.points, 0, GUARD_MAX), GUARD_CENTER, GUARD_WIDTH);
+        if (since < SHINE) pen.put(GUARD_FLASH, GUARD_CENTER, GUARD_WIDTH);
+        return pen.end();
+    }
+
     /** Puts characters at fixed places of a line: the text goes back and forth, and ends where it began. */
     private static final class Pen {
         private final StringBuilder line = new StringBuilder();

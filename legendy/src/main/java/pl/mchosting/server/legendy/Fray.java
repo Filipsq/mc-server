@@ -1674,7 +1674,7 @@ final class Fray {
         if (m.player.hasResourcePack()) {
             if (m.hud != null) m.player.hideBossBar(m.hud);
             m.hud = null;
-            if (room.battle != null && !room.watching(m)) LegendsHud.skills(m, now);
+            if (room.battle != null && !room.watching(m)) LegendsHud.skills(m, room.battle, now);
             return;
         }
         WeaponSpec weapon = m.fighter.weapon();
@@ -1690,6 +1690,7 @@ final class Fray {
                         : m.chain.energy >= 100
                                 ? "<light_purple><bold>F • ULTIMATE!</bold>"
                                 : "<dark_purple>F " + m.chain.energy + "%")
+                + (room.battle != null && room.battle.shield > 0 ? "   <aqua>osłona " + room.battle.shield : "")
                 + (streak > 1 ? "   <yellow><bold>×" + streak : "");
         float energy = Math.clamp(m.fighter.energy() / (float) Fighter.ENERGY_MAX, 0, 1);
         if (m.hud == null) {

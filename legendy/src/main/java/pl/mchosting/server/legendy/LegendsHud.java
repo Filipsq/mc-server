@@ -31,6 +31,8 @@ final class LegendsHud {
         private final int[] ready = new int[Roster.TEAM_MAX];
         private final int[] helpers = new int[Roster.TEAM_MAX];
         private final HudFace.Clock[] clocks = {new HudFace.Clock(), new HudFace.Clock()};
+        private final HudFace.Guard guard = new HudFace.Guard();
+        private Battle battle;
         private String weapon = "";
 
         Shown() {
@@ -101,7 +103,7 @@ final class LegendsHud {
     }
 
     /** The weapon's attacks on both sides of the hotbar; needs the resource pack. */
-    static void skills(Member m, int now) {
+    static void skills(Member m, Battle battle, int now) {
         Fighter fighter = m.fighter;
         Shown shown = m.shown;
         String weapon = fighter.weapon().id();
@@ -113,9 +115,13 @@ final class LegendsHud {
             affordable[i] =
                     fighter.energy() >= fighter.weapon().move(SKILLS[i], 0).cost();
         }
+        if (battle != shown.battle) shown.guard.restart();
+        shown.battle = battle;
+        shown.guard.update(battle.shield, now);
         Component beside = Tutorial.active(m) ? m.tutorial.beside(now) : Component.empty();
         m.player.sendActionBar(Component.text(
-                        HudFace.skills(weapon, m.weaponLevel(), shown.clocks, affordable, m.chain.energy, now),
+                        HudFace.skills(weapon, m.weaponLevel(), shown.clocks, affordable, m.chain.energy, now)
+                                + HudFace.guard(shown.guard, now),
                         NamedTextColor.WHITE)
                 .font(FONT)
                 .shadowColor(ShadowColor.none())

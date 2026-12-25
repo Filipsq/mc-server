@@ -3889,6 +3889,339 @@
       ]
     },
     {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_0.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_1.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_2.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_3.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_4.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_5.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_6.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_7.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_8.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_9.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_10.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_11.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_12.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_13.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_14.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_15.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_16.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_17.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_18.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_19.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_20.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_21.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_22.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_23.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_24.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_25.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_26.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_27.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_28.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_29.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_30.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_31.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_32.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_33.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_34.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_35.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/legendy_hud/guard_flash.png",
+      "height": 13,
+      "ascent": -9,
+      "chars": [
+        ""
+      ]
+    },
+    {
       "type": "space",
       "advances": {
         "": -1,
