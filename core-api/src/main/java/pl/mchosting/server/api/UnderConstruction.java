@@ -14,7 +14,7 @@ public final class UnderConstruction {
     /** Permission to go into a closed game: Owners and Admins have it. */
     public static final String ENTER = "mchosting.budowa.wejscie";
 
-    private static final Set<String> GAMES = Set.of("las");
+    private static final Set<String> GAMES = Set.of("las", "lowisko");
 
     private UnderConstruction() {}
 

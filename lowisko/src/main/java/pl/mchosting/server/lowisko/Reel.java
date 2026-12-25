@@ -1,0 +1,182 @@
+package pl.mchosting.server.lowisko;
+
+import java.util.random.RandomGenerator;
+
+/**
+ * The fight with a fish on the bar. The fish dashes along the bar from place to place and rests in between. The
+ * player's field floats right while the button is held and back left when it is let go. While the fish is inside the
+ * field the player wins ground, outside they lose it.
+ *
+ * <p>All places are parts of the bar, from 0 (left) to 1 (right). One {@link #tick} is one tick of the server.
+ */
+final class Reel {
+
+    enum State {
+        FIGHTING,
+        CAUGHT,
+        LOST
+    }
+
+    static final double START = 0.30;
+
+    /** The start after a quick reaction to the bite. */
+    static final double QUICK_START = 0.45;
+
+    private static final double PUSH = 0.0045;
+    private static final double DRAG = 0.85;
+    private static final double BOUNCE = 0.35;
+    private static final double GAIN = 0.0095;
+    private static final double LOSS = 0.0062;
+
+    /** Nothing moves before the first press, but the fish does not wait longer than this. */
+    private static final int PATIENCE = 60;
+
+    /** Ticks the fish can be outside before it costs anything: the answer of a player needs that long to arrive. */
+    private static final int SLACK = 4;
+
+    /** Ticks before a dash in which the fish shows where it is about to go. */
+    private static final int WARNING = 6;
+
+    private static final double EDGE = 0.04;
+    private static final double ARRIVED = 0.03;
+
+    private final Rarity.Fight fight;
+    private final FightLevel level;
+    private final boolean lesson;
+    private final RandomGenerator random;
+
+    private double field;
+    private double drift;
+    private double fish = 0.5;
+    private double target = 0.5;
+    private double next = 0.5;
+    private double swim;
+    private boolean right = true;
+    private int rest;
+    private int waited;
+    private int outside;
+    private boolean begun;
+    private boolean slipped;
+    private double progress;
+    private State state = State.FIGHTING;
+
+    /**
+     * @param quick whether the player reacted to the bite quickly
+     * @param lesson the first fight of a player, which cannot be lost
+     */
+    Reel(Rarity.Fight fight, FightLevel level, boolean quick, boolean lesson, RandomGenerator random) {
+        this.fight = fight;
+        this.level = level;
+        this.lesson = lesson;
+        this.random = random;
+        this.field = 0.5 - level.field / 2;
+        this.progress = quick ? QUICK_START : START;
+        this.rest = fight.restMin();
+    }
+
+    State tick(boolean held) {
+        if (state != State.FIGHTING) {
+            return state;
+        }
+        if (!begun) {
+            begun = held || ++waited > PATIENCE;
+            if (!begun) {
+                return state;
+            }
+        }
+        moveField(held);
+        moveFish();
+        if (inside()) {
+            outside = 0;
+            progress += GAIN * fight.gain();
+        } else {
+            slipped = true;
+            if (++outside > SLACK && !lesson) {
+                progress -= LOSS * level.loss;
+            }
+        }
+        progress = Math.clamp(progress, 0, 1);
+        if (progress >= 1) {
+            state = State.CAUGHT;
+        } else if (progress <= 0) {
+            state = State.LOST;
+        }
+        return state;
+    }
+
+    private void moveField(boolean held) {
+        drift = (drift + (held ? PUSH : -PUSH)) * DRAG;
+        field += drift;
+        double end = 1 - level.field;
+        if (field < 0 || field > end) {
+            field = Math.clamp(field, 0, end);
+            drift *= -BOUNCE;
+        }
+    }
+
+    private void moveFish() {
+        if (rest > 0) {
+            rest--;
+            if (rest == WARNING) {
+                next = place();
+                right = next > fish;
+            } else if (rest == 0) {
+                target = next;
+            }
+        } else if (Math.abs(target - fish) < ARRIVED) {
+            rest = random.nextInt(fight.restMin(), fight.restMax() + 1);
+        }
+        double speed = fight.speed() * level.speed;
+        double wanted = Math.clamp((target - fish) * 0.12, -speed, speed);
+        swim += (wanted - swim) * 0.25;
+        fish = Math.clamp(fish + swim, EDGE, 1 - EDGE);
+    }
+
+    /** Where the fish goes next: anywhere on the bar that is not too near and not too far. */
+    private double place() {
+        double leftRoom = Math.max(0, Math.min(fish - EDGE, fight.dashMax()) - fight.dashMin());
+        double rightRoom = Math.max(0, Math.min(1 - EDGE - fish, fight.dashMax()) - fight.dashMin());
+        double way = random.nextDouble() * (leftRoom + rightRoom);
+        return way < leftRoom ? fish - fight.dashMin() - way : fish + fight.dashMin() + way - leftRoom;
+    }
+
+    boolean inside() {
+        return fish >= field && fish <= field + level.field;
+    }
+
+    double field() {
+        return field;
+    }
+
+    double width() {
+        return level.field;
+    }
+
+    double fish() {
+        return fish;
+    }
+
+    /** Which way the fish looks; before a dash already where it is about to go. */
+    boolean looksRight() {
+        return right;
+    }
+
+    /** True in the moment before a dash. */
+    boolean nervous() {
+        return rest > 0 && rest <= WARNING;
+    }
+
+    double progress() {
+        return progress;
+    }
+
+    /** False until the player presses the button for the first time. */
+    boolean begun() {
+        return begun;
+    }
+
+    /** The fish was never outside the field. */
+    boolean perfect() {
+        return !slipped;
+    }
+}

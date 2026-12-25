@@ -1,0 +1,136 @@
+package pl.mchosting.server.lowisko;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Random;
+import org.junit.jupiter.api.Test;
+
+final class ReelTest {
+
+    /** A tenth of a second of the connection both ways and a quarter of a second to react. */
+    private static final int USUAL = 9;
+
+    /** Whether to hold the button, decided from what is on the screen. */
+    private interface Hand {
+        boolean holds(Reel reel, double moving, int tick);
+    }
+
+    private static Reel reel(Rarity rarity, FightLevel level, Random random) {
+        return new Reel(rarity.fight, level, false, false, random);
+    }
+
+    /** Plays one fight; what the hand does arrives a number of ticks late. */
+    private static Reel play(Reel reel, int late, Hand hand) {
+        Deque<Boolean> hands = new ArrayDeque<>();
+        for (int i = 0; i < late; i++) hands.add(false);
+        double before = reel.field();
+        for (int tick = 0; tick < 6000; tick++) {
+            double moving = reel.field() - before;
+            before = reel.field();
+            hands.add(hand.holds(reel, moving, tick));
+            if (reel.tick(hands.remove()) != Reel.State.FIGHTING) break;
+        }
+        return reel;
+    }
+
+    /** Follows the fish and slows the field down before it gets there. */
+    private static double won(Rarity rarity, FightLevel level, int late) {
+        int won = 0;
+        for (int i = 0; i < 1000; i++) {
+            Random random = new Random(i);
+            Reel reel = play(reel(rarity, level, random), late, (bar, moving, tick) -> {
+                double middle = bar.field() + bar.width() / 2;
+                return bar.fish() > middle + moving * 6 + random.nextGaussian() * 0.03;
+            });
+            if (reel.progress() == 1) won++;
+        }
+        return won / 1000.0;
+    }
+
+    @Test
+    void everyFishCanBeCaughtWithAUsualConnection() {
+        for (Rarity rarity : Rarity.values()) {
+            double won = won(rarity, FightLevel.SREDNI, USUAL);
+            assertTrue(won > 0.9, rarity + " " + won);
+        }
+        assertTrue(won(Rarity.MITYCZNA, FightLevel.SREDNI, USUAL + 4) > 0.5, "a slow connection");
+    }
+
+    @Test
+    void aHarderLevelIsHarder() {
+        int late = USUAL + 3;
+        assertTrue(won(Rarity.MITYCZNA, FightLevel.LATWY, late) > won(Rarity.MITYCZNA, FightLevel.TRUDNY, late) + 0.1);
+    }
+
+    @Test
+    void tappingWithoutLookingDoesNotCatchRareFish() {
+        int won = 0;
+        for (int i = 0; i < 500; i++) {
+            Reel reel = reel(Rarity.MITYCZNA, FightLevel.SREDNI, new Random(i));
+            if (play(reel, 0, (bar, moving, tick) -> tick % 4 < 2).progress() == 1) won++;
+        }
+        assertTrue(won < 125, "won " + won);
+    }
+
+    @Test
+    void nothingMovesBeforeTheFirstPress() {
+        Reel reel = reel(Rarity.MITYCZNA, FightLevel.SREDNI, new Random(3));
+        for (int i = 0; i < 50; i++) reel.tick(false);
+        assertEquals(0.5, reel.fish());
+        assertEquals(0.34, reel.field(), 1e-9);
+        assertEquals(Reel.START, reel.progress());
+        reel.tick(true);
+        assertTrue(reel.field() > 0.34);
+    }
+
+    @Test
+    void whoDoesNothingLosesTheFishButNotInTheFirstFight() {
+        int lost = 0;
+        for (int i = 0; i < 200; i++) {
+            if (play(reel(Rarity.ZWYKLA, FightLevel.SREDNI, new Random(i)), 0, (bar, moving, tick) -> false)
+                            .progress()
+                    == 0) lost++;
+            Reel first = new Reel(Rarity.MITYCZNA.fight, FightLevel.TRUDNY, false, true, new Random(i));
+            play(first, 0, (bar, moving, tick) -> false);
+            assertTrue(first.progress() >= Reel.START);
+        }
+        assertTrue(lost > 120, "lost " + lost);
+    }
+
+    @Test
+    void theFishLooksWhereItIsAboutToGo() {
+        Reel reel = reel(Rarity.EPICKA, FightLevel.SREDNI, new Random(8));
+        int dashes = 0;
+        for (int i = 0; i < 400; i++) {
+            boolean ready = reel.nervous();
+            double from = reel.fish();
+            // Following it keeps the fight going without an end.
+            reel.tick(reel.fish() > reel.field() + reel.width() / 2);
+            if (ready && !reel.nervous()) {
+                boolean right = reel.looksRight();
+                for (int j = 0; j < 6; j++) reel.tick(reel.fish() > reel.field() + reel.width() / 2);
+                if (reel.progress() == 1) break;
+                assertEquals(right, reel.fish() > from);
+                dashes++;
+            }
+        }
+        assertTrue(dashes >= 2, "dashes " + dashes);
+    }
+
+    @Test
+    void theBarAlwaysTakesTheSameWidth() {
+        for (FightLevel level : FightLevel.values()) {
+            Reel reel = reel(Rarity.MITYCZNA, level, new Random(4));
+            for (int i = 0; i < 400; i++) {
+                int pen = 0;
+                for (ReelBar.Piece piece : ReelBar.draw(reel, 0)) {
+                    for (char glyph : piece.glyphs().toCharArray()) pen += ReelBar.advance(glyph);
+                }
+                assertEquals(ReelBar.FRAME, pen);
+                reel.tick(i / 20 % 2 == 0);
+            }
+        }
+    }
+}

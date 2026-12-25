@@ -55,7 +55,7 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v5
-      - run: ./gradlew :core:build :hub:build :minigry:build :lowy:build :smecz:build :legendy:build :las:build :znajomi:build :kosmetyki:build :rangi:build :tab:build --console=plain
+      - run: ./gradlew :core:build :hub:build :minigry:build :lowy:build :smecz:build :legendy:build :las:build :lowisko:build :znajomi:build :kosmetyki:build :rangi:build :tab:build --console=plain
 
       - name: Sprawdź wspólną wersję Legend i Łowców
         if: github.ref_name == 'codex/legendy' || github.ref_name == 'codex/lowy-tunele-test'
@@ -95,6 +95,7 @@ jobs:
           upload smecz MchostingSmecz
           upload legendy MchostingLegendy
           upload las MchostingLas
+          upload lowisko MchostingLowisko
           upload znajomi MchostingZnajomi
           upload kosmetyki MchostingKosmetyki
           upload rangi MchostingRangi
@@ -157,7 +158,7 @@ jobs:
           if grep -E 'Error occurred while enabling Mchosting|Could not load .*Mchosting|Exception' new.txt; then
             echo "::error::W konsoli są błędy (wyżej)"; exit 1
           fi
-          for p in MchostingCore MchostingHub MchostingMinigry MchostingLowy MchostingSmecz MchostingLegendy MchostingZnajomi; do
+          for p in MchostingCore MchostingHub MchostingMinigry MchostingLowy MchostingSmecz MchostingLegendy MchostingLowisko MchostingZnajomi; do
             grep -q "Enabling $p" new.txt || echo "::warning::Nie widzę w konsoli włączania $p (mogło się nie zmieścić w 200 liniach). Sprawdź /plugins w grze."
           done
           if grep -iE 'GeoIp|MaxMind|requires PacketEvents' new.txt; then
