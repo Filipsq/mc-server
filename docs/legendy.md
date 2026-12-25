@@ -227,6 +227,14 @@ Kitsune ma trzy popisy. Gdy siada wokół Ciebie dziewięć jednakowych lisic, u
 
 Do sprawdzania: `/legendyadmin kitsune [loch 31–35] [odbicia|plomienie|lampiony]` zaczyna samą walkę, bez wyprawy i bez nagród. Z nazwą popisu Kitsune zaczyna od niego.
 
+## Geodowy Strażnik we wnętrzu geody (lochy 36–40)
+
+W środku ogromnej geody, pod kryształowym sklepieniem, przez które wpada słońce, leży kamienna kula wysoka na sześć kratek. Gdy podchodzisz, pęka i rozkłada się w latającą twierdzę z jednym okiem, dwiema pięściami, czterema skorupami pełnymi kryształów i sześcioma kryształowymi działami. Zamknięty w kuli toczy się po jaskini i odbija od ścian, a nic go wtedy nie rani: zejdź z czerwonej drogi. Otwarty strzela. Jego oko sunie tuż nad ziemią i świeci promieniem, który trzeba przeskoczyć. Działa ustawiają się w rzędzie i strzelają co drugie, a potem te pomiędzy, więc przechodź tam, gdzie właśnie błysnęło. Pięściami wbija w ziemię kryształy, które wybuchają jak gwiazdy. Po każdym takim ciosie stygnie i świeci na złoto: wtedy się go bije.
+
+Strażnik ma trzy popisy. W Labiryncie promieni wisi pod stropem i puszcza promień, który odbija się od kryształów przy ścianach: najpierw widać całą jego drogę, a potem płonie ona naraz, więc stań między pasami. Na koniec spada na środek jaskini. W Geodzie zamyka się w kuli, a z podłogi wyrastają trzy kryształy. Posłuchaj, w jakiej kolejności grają, i rozbij je w tej samej; gdy trafisz w zły, pieśń zaczyna się od nowa. W Zawale uderza w strop, z którego lecą kamienne kolce: uskocz, a gdy ładuje działo, schowaj się za takim kolcem. Każdy wytrzymuje tylko jeden strzał. Po udanym popisie jest pęknięty i leży. W drugiej fazie w jaskini robi się noc, skorupa wybucha, a pod nią jest czarny i świeci na niebiesko. Otwiera się wtedy jak kwiat i kręci krzyżem z czterech promieni. Po wygranej rozpada się na kawałki, z jego serca wyrasta różowe kryształowe drzewo, a każdy kawałek zamienia się w jego kwiat.
+
+Do sprawdzania: `/legendyadmin straznik [loch 36–40] [labirynt|geoda|zawal]` zaczyna samą walkę, bez wyprawy i bez nagród. Z nazwą popisu Strażnik zaczyna od niego.
+
 ## Veyra na szczycie latającej wyspy (lochy 41–45)
 
 Veyra siada na krawędzi wyspy i bije dziobem oraz skrzydłami. Dziób, który utknie w posadzce, i skrzydło, które właśnie spadło, świecą na złoto: wtedy się je bije. Co kilka ciosów odlatuje, krąży wokół wyspy i spada po innej stronie, obok gracza. W powietrzu nic jej nie zrani. Cztery razy w walce robi popis: w huraganie biegnie się pod wiatr od skały do skały, przed przelotem schodzi się ze świecącego pasa, a piorun, który goni gracza, trzeba zaprowadzić do trzech masztów. Naładowane maszty strącają ją na ziemię i zaczyna się druga faza. Po udanym popisie Veyra leży ogłuszona i odsłania głowę.

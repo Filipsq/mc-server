@@ -456,8 +456,9 @@ w tle znak krainy (wielki dąb, piramida, wulkan, brama torii...), a w skarpie j
 Skeld (kraina 2, lochy 11–15), Kragor (kraina 5, lochy 26–30) i Veyra (kraina 8, lochy 41–45) to kolosy: stoją na skraju
 areny, a gracz bije ich po głowie i po łapach. Król Goblinów (kraina 0, lochy 1–5), Avar (kraina 1, lochy 6–10), Koronowany
 Krab (kraina 3, lochy 16–20) i Jadeitowa Kitsune (kraina 6, lochy 31–35) chodzą po tej samej podłodze co gracz i biją się z
-nim wręcz. Matka Zarodników (kraina 4, lochy 21–25) rośnie na środku polany i nie rusza się z miejsca. Pozostali bossowie
-dalej walczą po staremu w okrągłej sali.
+nim wręcz. Matka Zarodników (kraina 4, lochy 21–25) rośnie na środku polany i nie rusza się z miejsca. Geodowy Strażnik
+(kraina 7, lochy 36–40) toczy się po jaskini jako kula albo wisi nad podłogą i strzela. Ostatni boss, Nox (lochy 46–50),
+dalej walczy po staremu w okrągłej sali.
 
 ### Co jest wspólne
 
@@ -475,14 +476,14 @@ dalej walczą po staremu w okrągłej sali.
 - Kto wejdzie w głowę, łapę albo ramię, tego gra wypycha na bok (`DuelStage.solids`), a przy ścianie wzdłuż niej
   (`Lair.along`), żeby kamera nie była w środku modelu.
 - Testy grają w to na sucho (`WyrmFightTest`, `KragorFightTest`, `VeyraFightTest`, `WarlordFightTest`, `LancerFightTest`,
-  `EmperorFightTest`, `MatronFightTest`, `VixenFightTest`): kto robi to, o co prosi popis, ma wyjść cały, kto stoi w
-  miejscu, ma oberwać.
+  `EmperorFightTest`, `MatronFightTest`, `VixenFightTest`, `CitadelFightTest`): kto robi to, o co prosi popis, ma wyjść
+  cały, kto stoi w miejscu, ma oberwać.
 - Po wygranej w lochu sala czeka, aż boss skończy upadać (`Duel.over`), dopiero potem pokazuje wynik.
 
 ### Jak dodać następnego
 
 1. Wpis w `Lair` i w `Wilds.Shape`, klasa układająca bloki (jak `FrostLair`, `CraterLair`, `SummitLair`, `CampLair`,
-   `CourtLair`, `ReefLair`, `GladeLair`, `ShrineLair`). Potem przesunąć `Vault.ORIGIN`.
+   `CourtLair`, `ReefLair`, `GladeLair`, `ShrineLair`, `CavernLair`). Potem przesunąć `Vault.ORIGIN`.
 2. `<Boss>Fight` (zasady i liczby trudności), `<Boss>Motion` (ruch), `<Boss>Props` (rzeczy na arenie), `<Boss>Stage`
    (dźwięki, iskry, gdzie ciało jest twarde). Dopisać go w `Duel.in` i `Duel.feats`; komenda powstaje sama.
 3. Model w `resourcepack/` na wzór `legendy_crater.py`; `legendy_giants.py` ma skóry 64 × 64 dla kolosów.
@@ -493,7 +494,10 @@ dalej walczą po staremu w okrągłej sali.
    Krab. Bossa, który stoi pośrodku i sięga daleko pnączami, a po podłodze coś się od niego rozrasta, ma za wzór Matka
    Zarodników (`Vine` to pnącze z pięścią na końcu, `Mold` to plama na podłodze, `Carpet` pokazuje ją blokami tylko graczom).
    Bossa, który znika i pojawia się gdzie indziej, ma za wzór Kitsune. Rzecz, w którą też można uderzyć, choć to nie on, to
-   `Limb.riddle`: kompani w nią nie celują i nie zepsują graczowi zagadki.
+   `Limb.riddle`: kompani w nią nie celują i nie zepsują graczowi zagadki. Bossa z luźnych kawałków, które nie są ze sobą
+   połączone, i promienie światła ma za wzór Geodowy Strażnik (`CitadelMotion.Stone`, `CitadelProps.Beam`).
+5. Bardzo mocny gracz przechodzi od popisu do popisu i prawie nie widzi zwykłych ciosów. `DuelFight.between` mówi, ile ich
+   ma być między popisami co najmniej (na razie używa tego tylko Geodowy Strażnik: jeden).
 
 ### Skeld, Smok Szronu
 
@@ -696,6 +700,46 @@ dalej walczą po staremu w okrągłej sali.
 - Ruchu pilnuje `VixenMotionTest`: żadna kość nie skacze i nie wchodzi w podłogę, ogony leżą na czerwonych pasach dokładnie
   wtedy, gdy zadają obrażenia.
 - Modele, skóry i tabele kości robi `resourcepack/legendy_shrine.py`. Druga postać to te same modele w innych kolorach.
+
+### Geodowy Strażnik
+
+- Kula o średnicy prawie 6 kratek, a po otwarciu latająca twierdza wysoka na 12. Mieszka w jaskini wewnątrz geody
+  (`CavernLair`), w której dookoła stoi dwanaście kryształów (`CitadelFight.PRISMS`). Nie ma nóg ani stawów: rusza się każdy
+  kawałek osobno (`CitadelMotion.Stone`), a kto patrzy, ten widzi, że to jedna skorupa, która się zamyka i otwiera.
+- Zamkniętego nic nie rani. Otwarty przyjmuje trafienia normalnie, gdy strzela, a gdy skorupy krążą wokół niego, o jedną
+  czwartą słabiej.
+- Zwykłe ciosy: toczenie się i odbijanie od ścian (w drugiej fazie o jedno odbicie więcej), oko z promieniem przy ziemi, który się
+  przeskakuje (w drugiej fazie wraca), salwy z dział na przemian w sąsiednie pasy (trzy, potem pięć), pięści i kryształy,
+  które wybuchają jak gwiazdy (trzy, potem cztery) i, tylko w drugiej fazie, krzyż z czterech promieni. Zaczyna zawsze od
+  toczenia, a po przemianie od krzyża, bo te ciosy sięgają każdego. Reszta ma w każdej walce inną kolejność
+  (`CitadelFight.choose`), a między popisami jest zawsze co najmniej jeden zwykły cios (`between`). Liczby do strojenia
+  trudności są w `CitadelFight`.
+
+| Popis | Przy życiu | Co zrobić | Kara |
+| --- | --- | --- | --- |
+| Labirynt promieni | 80%, w drugiej fazie przy 14% | stanąć między pasami, zanim zapłoną, trzy razy; za każdym razem droga promienia ma o jeden odcinek więcej | 26 za pas, 10 za wejście w to, co jeszcze płonie; na koniec spada: 22 na środku i 12 za krąg, który trzeba przeskoczyć |
+| Geoda | 50% | rozbić trzy kryształy w tej kolejności, w jakiej grały, w 26 sekund | 14 za zły i pieśń od nowa, 16 za strzał ze szczeliny; po czasie wybuch na całą jaskinię (40) i 6% życia dla niego |
+| Zawał | 32% | uskakiwać przed kolcami ze stropu, a przed strzałem z działa stanąć za kolcem, trzy razy | 20 za kolec, 34 za strzał |
+
+- Po każdym zwykłym ciosie stygnie przez około 2,5 sekundy, świeci na złoto i przyjmuje trafienia razy 1,5. Po Labiryncie i po
+  Zawale jest pęknięty, też razy 1,5, a po Geodzie razy 1,6, i zaraz potem wybucha mu skorupa: zaczyna się druga faza.
+- Promień oka i krzyż ranią tylko wtedy, gdy się kręcą. Gdy stają, żeby zawrócić, są cienkie jak na początku i nic nie robią
+  (`CitadelFight.waits`). Blisko bossa promień idzie wolno, więc gra wybacza tam trochę więcej (`spares`). Tych dwóch ciosów
+  nie zatrzymuje mróz kompanów (`DuelFight.steady`): promień, który staje w pół obrotu i nagle rusza, byłby nie do
+  przeskoczenia. Dopóki trzeba skakać, u każdego wielkiego bossa ciosy gracza nie szarpią go też do przodu
+  (`Duel.leaping`), bo ściągałyby go z powietrza prosto w promień albo w falę.
+- Drogę promienia układa `CitadelFight.weaves`: idzie przez miejsca, w których stoją gracze, i zostawia każdemu miejsce, do
+  którego zdąży dojść.
+- Kryształ w Geodzie to `Limb.riddle`. Trafienie liczy się jako część życia całego bossa, więc kryształ ma go tyle, ile mówi
+  `CitadelStage.TOUGH`. Kto właśnie rozbił dobry i zahaczy o następny, temu gra to wybacza.
+- Zielone światło pokazuje, gdzie stanąć za kolcem. W to miejsce nic nie spada, bo czerwone i zielone w jednym miejscu
+  mówiłyby dwie rzeczy naraz (`CitadelFight.spike`).
+- Wszystkie promienie rysuje jedno miejsce (`CitadelProps`): co tick powstaje lista promieni, które mają być widoczne, a
+  istniejące przesuwają się do nich. Każdy to dwa modele: poświata i jasna nitka w środku.
+- W pierwszej fazie w jaskini jest dzień, w drugiej noc, a po wygranej znowu dzień, tylko u graczy (`DuelStage.turns`).
+- Ruchu pilnuje `CitadelMotionTest`: żaden kawałek nie skacze, oko jest tam, gdzie zaczyna się jego promień, a działa stoją
+  naprzeciwko swoich pasów.
+- Modele i tabele kości robi `resourcepack/legendy_citadel.py`. Druga postać to te same modele w innych kolorach.
 
 ### O czym pamiętać
 

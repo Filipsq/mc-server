@@ -68,6 +68,13 @@ enum Lair {
             return Math.max(Math.abs(z), Math.sqrt(3) / 2 * Math.abs(x) + Math.abs(z) / 2) - south;
         }
     },
+    /** The guardian of the geode's: the round floor of a cavern that is the inside of a giant geode. */
+    CAVERN("straznik", 7, 20.5, -20.5, 20.5, 12) {
+        @Override
+        double edge(double x, double z) {
+            return Math.hypot(x, z) - side;
+        }
+    },
     /** Kragor's: a horseshoe of rock around a bay of lava, in which he stands up to his waist. */
     CRATER("kragor", 5, 21, -14, 19, 12) {
         @Override

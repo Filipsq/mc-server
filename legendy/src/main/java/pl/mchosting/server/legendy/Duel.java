@@ -53,6 +53,7 @@ interface Duel {
             case REEF -> new EmperorStage(room, feat);
             case GLADE -> new MatronStage(room, feat);
             case SHRINE -> new VixenStage(room, feat);
+            case CAVERN -> new CitadelStage(room, feat);
         };
     }
 
@@ -67,6 +68,7 @@ interface Duel {
             case REEF -> DuelFight.words(EmperorFight.Act.class);
             case GLADE -> DuelFight.words(MatronFight.Act.class);
             case SHRINE -> DuelFight.words(VixenFight.Act.class);
+            case CAVERN -> DuelFight.words(CitadelFight.Act.class);
         };
     }
 
@@ -91,6 +93,9 @@ interface Duel {
 
     /** Whether whoever stays at a spot, relative to the arena, will be hurt. */
     boolean threatens(double x, double z);
+
+    /** Whether something goes over the floor now that everybody has to leap over. */
+    boolean leaping();
 
     /** How high over the floor of the arena companions walk there: they do not wade through what has flooded it. */
     default double surface(double x, double z) {
