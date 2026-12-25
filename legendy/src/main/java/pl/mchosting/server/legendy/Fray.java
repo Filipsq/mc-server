@@ -608,7 +608,8 @@ final class Fray {
             }
             case BLINK -> blink(m, move, foes, here);
             default -> {
-                if (move.lunge() > 0)
+                // A lunge would end the leap of whoever strikes in the air, and pull him down into what he leaps over.
+                if (move.lunge() > 0 && (room.duel == null || !room.duel.leaping()))
                     m.player.setVelocity(
                             flat.clone().multiply(move.lunge() * 0.5).setY(0.08));
             }

@@ -230,7 +230,7 @@ abstract class DuelStage<
     public final void frame() {
         Battle battle = room.battle;
         // Frost holds him in his blows, but nothing stops a feat that has begun.
-        if (battle.freeze > 0 && battle.enemy > 0 && !fight.immune()) {
+        if (battle.freeze > 0 && battle.enemy > 0 && !fight.steady()) {
             frozen();
             return;
         }
@@ -395,6 +395,11 @@ abstract class DuelStage<
     @Override
     public final boolean threatens(double x, double z) {
         return fight.threatens(x, z);
+    }
+
+    @Override
+    public final boolean leaping() {
+        return fight.leaping();
     }
 
     /** What is down on the floor of him pushes away whoever is where it is. */

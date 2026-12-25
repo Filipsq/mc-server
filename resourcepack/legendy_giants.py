@@ -4,7 +4,7 @@ of legendy_rigs.py would show as blocks on him.
 
 Skeld is drawn by legendy_lair.py, Kragor by legendy_crater.py, Veyra by legendy_summit.py, the goblin king by
 legendy_camp.py, Avar by legendy_court.py, the Crowned Crab by legendy_bay.py, the Mother of Spores by legendy_glade.py,
-the Jade Kitsune by legendy_shrine.py.
+the Jade Kitsune by legendy_shrine.py, the Geode Guardian by legendy_citadel.py.
 """
 
 import math

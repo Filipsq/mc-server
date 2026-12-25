@@ -127,6 +127,10 @@ abstract class DuelFight<A extends Enum<A> & DuelFight.Step> {
     final RandomGenerator random;
     private final A enter, watch, stun;
     private final List<Gate<A>> gates = new ArrayList<>();
+    /** How many common blows have to come before the next feat, and whether he does one of them now. */
+    private int owes;
+
+    private boolean common;
     private final Set<A> shown = new TreeSet<>();
 
     /** Ticks of the whole fight and of the act under way, and how long that act takes. */
@@ -264,6 +268,19 @@ abstract class DuelFight<A extends Enum<A> & DuelFight.Step> {
         return act == enter || act.feat();
     }
 
+    /**
+     * Whether frost cannot hold him now. It holds him in his common blows, but one that has to be leapt over as it comes
+     * round must not stop halfway and start again: nobody could tell when to leap.
+     */
+    boolean steady() {
+        return immune();
+    }
+
+    /** Whether something goes over the floor now that everybody has to leap over. */
+    boolean leaping() {
+        return !rings.isEmpty();
+    }
+
     /** The share of health the last failure gave back to him; asking for it takes it. */
     final double healed() {
         double got = healed;
@@ -347,9 +364,16 @@ abstract class DuelFight<A extends Enum<A> & DuelFight.Step> {
         return true;
     }
 
+    /** How many common blows come at least between two feats: whoever is very strong would see nothing but feats. */
+    int between() {
+        return 0;
+    }
+
     /** What he does now. */
     private void next(double health) {
         if (act.feat()) shown(act);
+        if (common) owes--;
+        common = false;
         clear();
         if (then != null) {
             A what = then;
@@ -357,7 +381,7 @@ abstract class DuelFight<A extends Enum<A> & DuelFight.Step> {
             begin(what);
             return;
         }
-        if (!gates.isEmpty() && health <= gates.getFirst().share + 1e-9) {
+        if (!gates.isEmpty() && owes <= 0 && health <= gates.getFirst().share + 1e-9) {
             A feat = gates.removeFirst().feat;
             // Whoever comes back into a fight that was nearly over does not see everything at once.
             while (!gates.isEmpty() && health < gates.getFirst().share - 1e-9) feat = gates.removeFirst().feat;
@@ -378,6 +402,7 @@ abstract class DuelFight<A extends Enum<A> & DuelFight.Step> {
         }
         focus();
         begin(choose());
+        common = true;
     }
 
     /** From now on he looks at the next one of the party who is up. */
@@ -413,6 +438,7 @@ abstract class DuelFight<A extends Enum<A> & DuelFight.Step> {
     /** He has shown a feat: the time until he may show one again begins. */
     final void shown(A feat) {
         lastFeat = now;
+        owes = between();
         shown.add(feat);
     }
 
