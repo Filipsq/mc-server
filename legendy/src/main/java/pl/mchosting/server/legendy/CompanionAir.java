@@ -25,18 +25,15 @@ final class CompanionAir {
                 for (Player player : near(model, HEARD))
                     if (player.canSee(model))
                         player.playSound(
-                                model.getLocation(),
-                                noise.play(),
-                                SoundCategory.NEUTRAL,
-                                (float) noise.volume(),
-                                (float) noise.pitch());
+                                walk.middle(model), noise.play(), SoundCategory.NEUTRAL, (float) noise.volume(), (float)
+                                        noise.pitch());
     }
 
     private static void puff(ItemDisplay model, Expedition.Walk walk, Gesture.Puff puff, int tick) {
         Size size = walk.shown();
         double[] place = puff.place(tick);
         double high = size.height();
-        Location at = model.getLocation();
+        Location at = walk.middle(model);
         // The display looks the other way than the companion.
         double yaw = Math.toRadians(at.getYaw() - 180), ahead = place[2] * high, right = place[0] * high;
         at.add(
