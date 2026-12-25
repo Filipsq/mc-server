@@ -2876,6 +2876,8 @@ final class Expedition {
         if (victoryFrames > 0) {
             if (duel != null) duel.frame();
             else bossModel.pose(aim, 0, 1 - victoryFrames / 7f);
+            // A giant takes as long to fall as he needs.
+            if (duel != null && victoryFrames == 1 && !duel.over()) return;
             if (--victoryFrames == 0) {
                 if (battle.mode.continues(floor)) floorWon();
                 else finish("<gold>Zwycięstwo!");
