@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw
 
 import legendy_rigs
 from legendy_attack_kit import UPRIGHT, standing
-from legendy_giants import FOOT, SIZE, Giant, noise, picture, plane, skins
+from legendy_giants import FOOT, SIZE, Giant, blocks, noise, picture, plane, skins
 from legendy_lair import _horn
 from legendy_rigs import PACK, _mix, _rgb
 
@@ -405,41 +405,8 @@ def wave():
 # ---------------------------------------------------------------- the king
 
 
-class Brute(Giant):
-    """A giant with horns and with signs painted on cloth."""
-
-    def __init__(self, scale):
-        super().__init__(scale)
-        self.painted = []
-
-    def bow(self, bone, mat, x, y, z, links, both=True):
-        """A horn: links of (angle from the ground, length, thickness, step ahead), each where the last one ended."""
-        put = self.m if both else self.b
-        for angle, long, thick, ahead in links:
-            a = math.radians(angle)
-            u, v, w = x + math.cos(a) * long / 2, y + math.sin(a) * long / 2, z + ahead / 2
-            if abs(angle) <= 45:
-                put(bone, mat, u - long / 2 - .4, v - thick / 2, w - thick / 2, long + .8, thick, thick,
-                    ("z", angle) if angle else None)
-            else:
-                put(bone, mat, u - thick / 2, v - long / 2 - .4, w - thick / 2, thick, long + .8, thick,
-                    ("z", angle - 90) if angle != 90 else None)
-            x, y, z = x + math.cos(a) * long, y + math.sin(a) * long, z + ahead
-
-    def paint(self, bone, texture, lo, hi, faces):
-        """A picture on a sheet without thickness."""
-        e = {"from": [round(v + 8, 3) for v in lo], "to": [round(v + 8, 3) for v in hi],
-             "faces": {side: {"uv": [0, 0, 16, 16], "texture": "#" + texture} for side in faces}}
-        self.painted.append((bone, e))
-
-    def write(self, key, table=True):
-        for bone, e in self.painted:
-            self.boxes[bone].append(e)
-        super().write(key, table)
-
-
 def draw(fury):
-    k = Brute(SCALE)
+    k = Giant(SCALE)
     b, m, p = k.b, k.m, k.p
     if fury:
         k.swap = FURY
@@ -824,15 +791,6 @@ def goblin(k, bone, z, arms, vest, hat, holds=None, low=0.0, cheers=True):
             b("bone", s * x - 1.4, y + 5.2, w - 1.4, 2.8, 3.2, 2.8)
 
 
-def _round(k, bone, mat, y, r, z, deep):
-    """A thick eight-sided disc that looks along z."""
-    s = r * .4142
-    k.b(bone, mat, -r, y - s, z, 2 * r, 2 * s, deep)
-    k.b(bone, mat, -s, y - r, z, 2 * s, 2 * r, deep)
-    for a in (45, -45):
-        k.b(bone, mat, -r, y - s, z, 2 * r, 2 * s, deep, ("z", a))
-
-
 def _wheel(k, bone, x, y, z, r, wide):
     """The same, looking along x."""
     s = r * .4142
@@ -845,7 +803,7 @@ def _wheel(k, bone, x, y, z, r, wide):
 
 def props():
     """What stands and flies in his camp. The plugin gives each its size (WarlordProps)."""
-    k = Brute(1)
+    k = Giant(1)
     b, m = k.b, k.m
     y = FOOT
 
@@ -858,11 +816,11 @@ def props():
         b(bone, "war_wa", -7, y, -22, 14, 11, 9)
         b(bone, "war_l", -7.3, y + 8, -22.3, 14.6, 2, 9.6)
     mid = y + 18
-    _round(k, "drum", "war_w", mid, 13, -8.4, 16.4)
-    _round(k, "drum", "war_c", mid, 14, -4.4, 8.6)
-    _round(k, "drum", "war_id", mid, 13.7, -8.8, 2)
-    _round(k, "drum", "war_id", mid, 13.7, 6, 2)
-    _round(k, "drum", "war_g", mid, 14.3, -.9, 1.8)
+    k.disc("drum", "war_w", mid, 13, -8.4, 16.4)
+    k.disc("drum", "war_c", mid, 14, -4.4, 8.6)
+    k.disc("drum", "war_id", mid, 13.7, -8.8, 2)
+    k.disc("drum", "war_id", mid, 13.7, 6, 2)
+    k.disc("drum", "war_g", mid, 14.3, -.9, 1.8)
     for z, side in ((8.3, "south"), (-9.1, "north")):
         k.paint("drum", "war_drum", (-13.4, mid - 13.4, z), (13.4, mid + 13.4, z), (side,))
     b("drum", "war_o", -3, y + 31.4, -2.6, 6, 5, 5.6)
@@ -1004,33 +962,14 @@ def wood(i, dx, h, dz):
     return "stripped_oak_log" if bare else "oak_log"
 
 
-def _blocks(name, at, low, tall, wide):
-    """A model of real blocks, four units large each; only what one can see of them."""
-    near = {"west": (-1, 0, 0), "east": (1, 0, 0), "down": (0, -1, 0), "up": (0, 1, 0), "north": (0, 0, -1), "south": (0, 0, 1)}
-    elements, used = [], set()
-    for x in range(-wide, wide + 1):
-        for z in range(-wide, wide + 1):
-            for h in range(low, tall + 1):
-                mat = at(x, h, z)
-                faces = {} if mat is None else {
-                    side: {"uv": [0, 0, 16, 16], "texture": "#" + mat} for side, (dx, dh, dz) in near.items()
-                    if not low <= h + dh <= tall or at(x + dx, h + dh, z + dz) is None}
-                if not faces:
-                    continue
-                used.add(mat)
-                base = [4 * x + 6, 4 * (h - low) - 16, 4 * z + 6]
-                elements.append({"from": base, "to": [v + 4 for v in base], "faces": faces})
-    picture(name, {m: "minecraft:block/" + m for m in sorted(used)}, elements)
-
-
 def trunk(i):
     """The part of a trunk that comes down when he fells it, block for block as it stood there."""
-    _blocks("camp_trunk%d" % i, lambda x, h, z: wood(i, x, h, z), STUMP + 1, TALL[i], 2)
+    blocks("camp_trunk%d" % i, lambda x, h, z: wood(i, x, h, z), STUMP + 1, TALL[i], 2)
 
 
 def log():
     """A piece of a trunk that has burst."""
-    _blocks("camp_log", lambda x, h, z: "oak_log" if abs(x) + abs(z) < 2 and h > 1 or x == z == 0 else None, 1, 4, 1)
+    blocks("camp_log", lambda x, h, z: "oak_log" if abs(x) + abs(z) < 2 and h > 1 or x == z == 0 else None, 1, 4, 1)
 
 
 def build():

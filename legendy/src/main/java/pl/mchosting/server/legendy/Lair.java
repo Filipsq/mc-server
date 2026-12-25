@@ -20,10 +20,26 @@ enum Lair {
     /** The goblin king's: the round yard of his war camp, in which four old trunks stand. */
     CAMP("krol", 0, 20.5, -20.5, 20.5, 12) {
         @Override
+        double wall(double x, double z) {
+            return Math.hypot(x, z) - side;
+        }
+
+        @Override
         double edge(double x, double z) {
-            double edge = Math.hypot(x, z) - side;
-            for (double[] trunk : TRUNKS) edge = Math.max(edge, TRUNK - Math.hypot(x - trunk[0], z - trunk[1]));
-            return edge;
+            return around(x, z, TRUNKS, TRUNK);
+        }
+    },
+    /** Avar's: the square court of a temple of the sun with an obelisk in every quarter; its corners are cut off. */
+    COURT("avar", 1, 20.5, -20.5, 20.5, 12) {
+        @Override
+        double wall(double x, double z) {
+            double far = Math.max(Math.abs(x), Math.abs(z)) - side;
+            return Math.max(far, (Math.abs(x) + Math.abs(z) - 32) / Math.sqrt(2));
+        }
+
+        @Override
+        double edge(double x, double z) {
+            return around(x, z, OBELISKS, OBELISK);
         }
     },
     /** Kragor's: a horseshoe of rock around a bay of lava, in which he stands up to his waist. */
@@ -48,6 +64,10 @@ enum Lair {
     static final double[][] TRUNKS = {{-10, -7}, {10, -7}, {-10, 8}, {10, 8}};
 
     static final double TRUNK = 2.6;
+    /** The middles of the obelisks in the court of the sun, and how far each reaches around its own. */
+    static final double[][] OBELISKS = {{-8, -8}, {8, -8}, {-8, 8}, {8, 8}};
+
+    static final double OBELISK = 2.4;
 
     /** What the test command calls the fight here. */
     final String word;
@@ -72,6 +92,31 @@ enum Lair {
 
     boolean inside(double x, double z) {
         return edge(x, z) <= 0;
+    }
+
+    /** The same as {@link #edge}, whatever stands in the middle of the open ground. */
+    double wall(double x, double z) {
+        return edge(x, z);
+    }
+
+    /** The distance from the wall or from one of the things that stand before it, whichever is nearer. */
+    final double around(double x, double z, double[][] middles, double radius) {
+        double edge = wall(x, z);
+        for (double[] at : middles) edge = Math.max(edge, radius - Math.hypot(x - at[0], z - at[1]));
+        return edge;
+    }
+
+    /** The nearest spot to this one, or nearly, from which the wall is at least so far away. */
+    final double[] within(double x, double z, double shy) {
+        for (int i = 0; i < 8; i++) {
+            double over = wall(x, z) + shy;
+            if (over < 1e-6) break;
+            double outX = wall(x + .01, z) - wall(x - .01, z), outZ = wall(x, z + .01) - wall(x, z - .01);
+            double far = Math.max(1e-9, Math.hypot(outX, outZ));
+            x -= outX / far * over;
+            z -= outZ / far * over;
+        }
+        return new double[] {x, z};
     }
 
     /**

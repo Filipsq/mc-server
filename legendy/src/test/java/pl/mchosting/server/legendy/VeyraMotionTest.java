@@ -7,7 +7,6 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
-import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 import pl.mchosting.server.legendy.DuelFight.Prey;
@@ -21,15 +20,7 @@ class VeyraMotionTest {
 
     /** A point of a bone in blocks from the middle of the summit. */
     private Vector3f point(VeyraMotion motion, Rig.Placed[] placed, String bone, float x, float y, float z) {
-        Rig.Placed p = placed[rig.index(bone)];
-        Vector3f at = p.turn().transform(new Vector3f(x, y, z)).add(p.at());
-        return new Quaternionf()
-                .rotateY((float) motion.yaw)
-                .rotateX((float) motion.pitch)
-                .rotateZ((float) motion.roll)
-                .transform(at)
-                .mul(rig.scale() / 16)
-                .add((float) motion.x, (float) motion.y, (float) motion.z);
+        return RigPoints.point(rig, motion, placed, bone, x, y, z);
     }
 
     private Vector3f beak(VeyraMotion motion, Rig.Placed[] placed) {

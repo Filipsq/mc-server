@@ -13,8 +13,6 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.block.Block;
-import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.inventory.ItemStack;
@@ -32,7 +30,7 @@ import pl.mchosting.server.legendy.WarlordFight.Trunk;
  * beat them, the catapults and what they throw, his bombs, the wall of shields before his throne and the goblins who watch
  * all of it. The models are made by {@code resourcepack/legendy_camp.py}.
  */
-final class WarlordProps extends DuelProps {
+final class WarlordProps extends LooseProps {
     /** What the models are called after {@code camp_}. */
     static final List<String> MODELS = List.of(
             "drum",
@@ -76,6 +74,8 @@ final class WarlordProps extends DuelProps {
             BOMB = 1.2f;
     /** The same for what is made of real blocks, for splinters and for what belongs to the king. */
     private static final float WOOD = 4, SPLINTER = 1.5f, CROWN = 2.35f;
+    /** How long a trunk is without its stump. */
+    private static final double TRUNK = 12;
 
     private final WarlordFight fight;
     /** Where his left hand is, from which the bombs fly, and the spot over his head round which stars go when he is dazed. */
@@ -85,15 +85,12 @@ final class WarlordProps extends DuelProps {
     private final List<Engine> engines = new ArrayList<>();
     private final List<Fan> crowd = new ArrayList<>();
     private final List<Guard> guards = new ArrayList<>();
-    private final List<Flight> flights = new ArrayList<>();
     private final Map<Drum, Kettle> drums = new IdentityHashMap<>();
     private final Map<Fall, Bomb> bombs = new IdentityHashMap<>();
     /** Boulders that are in the air or have come down. */
     private final Set<Boulder> thrown = Collections.newSetFromMap(new IdentityHashMap<>());
 
-    private final List<ItemDisplay> stars = new ArrayList<>(), fires = new ArrayList<>();
-    /** What shrinks away, and the tick in which it begins to; what is as good as gone, and when it is taken away. */
-    private final Map<ItemDisplay, Integer> lying = new IdentityHashMap<>(), leaving = new IdentityHashMap<>();
+    private final List<ItemDisplay> fires = new ArrayList<>();
     /** The ring that goes with him while he whirls, and the dust in it. */
     private ItemDisplay reach, whirl;
     /** Until when the crowd is wild, and when it is heard again. */
@@ -118,7 +115,7 @@ final class WarlordProps extends DuelProps {
         boulders();
         bombs();
         whirls();
-        stars();
+        stars(fight.act() == Act.STUN && fight.at() > 16 && fight.at() < fight.length() - 14 || fight.sticks(), brow);
         burns();
         boolean walled = walled();
         guards.forEach(guard -> guard.step(walled));
@@ -127,151 +124,12 @@ final class WarlordProps extends DuelProps {
 
     /** What goes on also when he has fallen. */
     private void lives() {
-        List<Flight> down = flights.stream().filter(Flight::over).toList();
-        flights.removeAll(down);
-        down.forEach(Flight::lands);
+        flies();
         engines.forEach(Engine::step);
         crowd.forEach(Fan::step);
-        lying.entrySet().removeIf(entry -> {
-            if (clock < entry.getValue()) return false;
-            shrinks(entry.getKey());
-            return true;
-        });
-        leaving.entrySet().removeIf(entry -> {
-            if (clock < entry.getValue()) return false;
-            entry.getKey().remove();
-            return true;
-        });
-    }
-
-    // ---------------------------------------------------------------- models that are held any way
-
-    private static double some(double most) {
-        return most * (2 * Math.random() - 1);
-    }
-
-    /** How a model is held; {@code turn} is the way it is turned seen from the way it was drawn. */
-    private static Transformation held(Vector3f at, Quaternionf turn, float size) {
-        // An item display draws its item turned half a circle.
-        return new Transformation(
-                at, new Quaternionf(turn).rotateY((float) Math.PI), new Vector3f(size), new Quaternionf());
-    }
-
-    private static Quaternionf facing(double yaw) {
-        return new Quaternionf().rotateY((float) yaw);
-    }
-
-    private ItemDisplay model(String name, Transformation first) {
-        return model(name, middle, first);
-    }
-
-    private ItemDisplay model(String name, Location foot, Transformation first) {
-        return world.spawn(foot, ItemDisplay.class, e -> {
-            e.setPersistent(false);
-            e.setItemStack(item(name));
-            e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-            e.setBrightness(new Display.Brightness(15, 15));
-            e.setTransformation(first);
-        });
-    }
-
-    private ItemDisplay paint(String shape, int color, double x, double y, double z, Transformation how) {
-        return world.spawn(at(x, y, z), ItemDisplay.class, e -> {
-            e.setPersistent(false);
-            e.setItemStack(WeaponItems.shape(shape, color));
-            e.setBrightness(new Display.Brightness(15, 15));
-            e.setTransformation(how);
-        });
-    }
-
-    /** It becomes smaller until nothing is left of it. */
-    private void shrinks(ItemDisplay display) {
-        Transformation was = display.getTransformation();
-        glide(
-                display,
-                new Transformation(
-                        was.getTranslation().sub(0, .4f, 0),
-                        was.getLeftRotation(),
-                        was.getScale().mul(.02f),
-                        was.getRightRotation()),
-                9);
-        leaving.put(display, clock + 10);
-    }
-
-    /** Something that flies in an arc and lies there for a while. */
-    private final class Flight {
-        private static final int STEP = 2;
-
-        private final String model;
-        private final Vector3f from, to;
-        private final int born = clock, ends;
-        private final float size, arc;
-        private final Vector3f axis = new Vector3f((float) some(1), .3f, (float) some(1)).normalize();
-        /** How it is held when it comes down, and how far it turns in a tick on its way there. */
-        private Quaternionf last = new Quaternionf();
-
-        private float spin;
-        private int stays;
-        private Runnable then = () -> {};
-        private ItemDisplay body;
-
-        /** @param arc how high it flies over the straight line */
-        Flight(String model, float size, Vector3f from, Vector3f to, int ticks, double arc) {
-            this.model = model;
-            this.size = size;
-            this.from = from;
-            this.to = to;
-            this.arc = (float) arc;
-            ends = clock + ticks;
-        }
-
-        Flight turned(Quaternionf last, double spin) {
-            this.last = last;
-            this.spin = (float) spin;
-            return this;
-        }
-
-        /** It stays there for so many ticks before it shrinks away. */
-        Flight stays(int ticks) {
-            stays = ticks;
-            return this;
-        }
-
-        Flight then(Runnable then) {
-            this.then = then;
-            return this;
-        }
-
-        void flies() {
-            body = model(model, where(clock));
-            flights.add(this);
-        }
-
-        private Transformation where(int now) {
-            float k = Math.clamp((now - born) / (float) (ends - born), 0, 1);
-            Vector3f at = new Vector3f(from).lerp(to, k).add(0, 4 * arc * k * (1 - k), 0);
-            return held(
-                    at, new Quaternionf().rotateAxis(spin * (now - ends), axis).mul(last), size);
-        }
-
-        boolean over() {
-            if (clock < ends && (clock - born) % STEP == 1) glide(body, where(Math.min(ends, clock + STEP)), STEP);
-            return clock >= ends;
-        }
-
-        void lands() {
-            if (stays > 0) lying.put(body, clock + stays);
-            else body.remove();
-            then.run();
-        }
     }
 
     // ---------------------------------------------------------------- dust and splinters
-
-    /** Splinters of the ground, of wood or of rock. */
-    void rubble(double x, double y, double z, Material what, int count, double wide) {
-        world.spawnParticle(Particle.BLOCK, at(x, y, z), count, wide, wide * .35, wide, what.createBlockData());
-    }
 
     /** A cloud of dust that rises from the yard. */
     void dust(double x, double z, double size) {
@@ -292,47 +150,41 @@ final class WarlordProps extends DuelProps {
 
     // ---------------------------------------------------------------- the trunks
 
-    /** One of the old trunks: real blocks as long as it stands, because shots have to stop at it, then a model that falls. */
+    /** How a trunk falls. */
+    private static final FallingColumn.Way FALLS =
+            new FallingColumn.Way(WOOD, 2.4, TRUNK / 2, CampLair.STUMP, WarlordFight.TOPPLES);
+
+    /** One of the old trunks. */
     private final class Timber {
-        /** How far from its middle the edge is over which it falls, and how high over the stump the middle of its model is. */
-        private static final float EDGE = 2.4f, MIDDLE = 6;
-        /** How long it is, how high the palisade on which it comes to lie, and how far that is from the middle of the yard. */
-        private static final double LONG = 12, FENCE = 5.4, RIM = 21;
+        /** How high the palisade is on which it comes to lie, and how far that is from the middle of the yard. */
+        private static final double FENCE = 5.4, RIM = 21;
 
         private final int which;
         private final Trunk trunk;
+        private final FallingColumn column;
         private final List<ItemDisplay> lights = new ArrayList<>();
-        private ItemDisplay body;
         private boolean felled;
-        /** How far it falls. */
-        private double over;
 
         Timber(int which) {
             this.which = which;
             trunk = fight.trunks.get(which);
-            // A server that stopped in the middle of a fight has left it the way it was then.
-            build(true);
-        }
-
-        private void build(boolean stands) {
-            Block foot = at(trunk.x, 0, trunk.z).getBlock();
-            for (int dx = -2; dx <= 2; dx++)
-                for (int dz = -2; dz <= 2; dz++)
-                    for (int h = 1; CampLair.round(dx, dz) && h <= CampLair.TALL[which]; h++) {
-                        Block block = foot.getRelative(dx, h - 1, dz);
-                        BlockData wood = Islands.state(CampLair.column(which, dx, h, dz, stands));
-                        if (!block.getBlockData().equals(wood)) block.setBlockData(wood, false);
-                    }
+            column = new FallingColumn(
+                    WarlordProps.this,
+                    FALLS,
+                    "camp_trunk" + which,
+                    (dx, h, dz, stands) -> CampLair.round(dx, dz) ? CampLair.column(which, dx, h, dz, stands) : null,
+                    CampLair.TALL[which],
+                    trunk.x,
+                    trunk.z,
+                    trunk.wayX,
+                    trunk.wayZ);
         }
 
         void step() {
             lights(trunk.stands() && fight.leads());
             if (trunk.stands()) return;
-            int t = fight.now() - trunk.fell;
             if (!felled) cuts();
-            if (body == null) return;
-            if (t % 2 == 1) glide(body, leans(Math.min(WarlordFight.TOPPLES, t + 2)), 2);
-            if (t >= WarlordFight.TOPPLES + 2) bursts();
+            if (column.step(fight.now() - trunk.fell)) bursts();
         }
 
         /** A golden light over it and a ring round it: this is where he has to be led. */
@@ -351,49 +203,25 @@ final class WarlordProps extends DuelProps {
         private void cuts() {
             felled = true;
             // It lies down flat, or on the palisade when that is in its way.
-            double px = trunk.x + EDGE * trunk.wayX,
-                    pz = trunk.z + EDGE * trunk.wayZ,
-                    in = -(px * trunk.wayX + pz * trunk.wayZ);
+            double px = column.edgeX(), pz = column.edgeZ(), in = -(px * trunk.wayX + pz * trunk.wayZ);
             double far = in + Math.sqrt(Math.max(0, in * in + RIM * RIM - px * px - pz * pz));
-            over = Math.PI / 2
-                    + (far < LONG ? -Math.atan2(FENCE - CampLair.STUMP, far) : Math.asin(CampLair.STUMP / LONG));
-            body = model("camp_trunk" + which, leans(0));
-            build(false);
-        }
-
-        private Quaternionf turn(int t) {
-            double k = Math.pow(t / (double) WarlordFight.TOPPLES, 2.3);
-            return new Quaternionf().rotateAxis((float) (over * k), (float) trunk.wayZ, 0, (float) -trunk.wayX);
-        }
-
-        /** Where a spot of the line through its middle is that was so high over the stump. */
-        private Vector3f spot(Quaternionf turn, double high) {
-            return turn.transform(
-                            new Vector3f((float) (-EDGE * trunk.wayX), (float) high, (float) (-EDGE * trunk.wayZ)))
-                    .add((float) (trunk.x + EDGE * trunk.wayX), CampLair.STUMP, (float) (trunk.z + EDGE * trunk.wayZ));
-        }
-
-        private Transformation leans(int t) {
-            Quaternionf turn = turn(t);
-            return held(spot(turn, MIDDLE), turn, WOOD);
+            column.falls(Math.PI / 2
+                    + (far < TRUNK ? -Math.atan2(FENCE - CampLair.STUMP, far) : Math.asin(CampLair.STUMP / TRUNK)));
         }
 
         private void bursts() {
-            body.remove();
-            body = null;
-            Quaternionf lies = turn(WarlordFight.TOPPLES);
             for (int i = 0; i < 4; i++) {
-                Vector3f at = spot(lies, 1.6 + 2.9 * i);
+                Vector3f at = column.lies(1.6 + 2.9 * i);
                 Vector3f to = new Vector3f(at.x + (float) some(2.2), 1.1f, at.z + (float) some(2.2));
                 new Flight("camp_log", WOOD, at, to, 8 + 2 * i, 1.4)
-                        .turned(facing(some(1.4)).mul(lies), some(.16))
+                        .turned(facing(some(1.4)).mul(column.lies()), some(.16))
                         .stays(20)
                         .flies();
                 dust(at.x, at.z, 4.6);
                 rubble(at.x, 1, at.z, Material.OAK_WOOD, 40, 1.4);
                 splash("tytan_rysy", at.x, at.z, 5, 2, 44, PLAIN);
             }
-            Vector3f middle = spot(lies, MIDDLE);
+            Vector3f middle = column.lies(TRUNK / 2);
             splinters(middle.x, 1.5, middle.z, 7, 7);
             Location spot = at(middle.x, 1, middle.z);
             world.playSound(spot, Sound.ENTITY_ZOMBIE_BREAK_WOODEN_DOOR, 3, .5f);
@@ -403,8 +231,7 @@ final class WarlordProps extends DuelProps {
 
         void remove() {
             lights(false);
-            if (body != null) body.remove();
-            body = null;
+            column.remove();
         }
     }
 
@@ -793,33 +620,6 @@ final class WarlordProps extends DuelProps {
         return how;
     }
 
-    /** Stars go round his head as long as he does not know where he is. */
-    private void stars() {
-        boolean dazed =
-                fight.act() == Act.STUN && fight.at() > 16 && fight.at() < fight.length() - 14 || fight.sticks();
-        if (!dazed) {
-            stars.forEach(ItemDisplay::remove);
-            stars.clear();
-            return;
-        }
-        if (stars.isEmpty())
-            for (int i = 0; i < 5; i++) {
-                ItemDisplay star = glow(star(i), "star", 0xffe45c);
-                star.setTransformation(sized(.62, .62, .62, 0));
-                star.setTeleportDuration(3);
-                stars.add(star);
-            }
-        if (clock % 2 == 0) for (int i = 0; i < stars.size(); i++) stars.get(i).teleport(star(i));
-    }
-
-    private Location star(int i) {
-        double angle = clock * .13 + i * 2 * Math.PI / 5;
-        return at(
-                brow.x + 1.7 * Math.sin(angle),
-                brow.y + .22 * Math.sin(2 * angle + clock * .05),
-                brow.z + 1.7 * Math.cos(angle));
-    }
-
     // ---------------------------------------------------------------- the wall of shields
 
     /** Whether the way to his throne is shut. */
@@ -1093,12 +893,8 @@ final class WarlordProps extends DuelProps {
         bombs.values().forEach(Bomb::remove);
         bombs.clear();
         thrown.clear();
-        flights.forEach(flight -> flight.body.remove());
-        flights.clear();
         trunks.forEach(Timber::remove);
         guards.forEach(Guard::remove);
-        stars.forEach(ItemDisplay::remove);
-        stars.clear();
         if (reach != null) {
             reach.remove();
             whirl.remove();
@@ -1108,12 +904,11 @@ final class WarlordProps extends DuelProps {
 
     @Override
     void leave() {
-        for (Timber timber : trunks) timber.build(true);
+        super.leave();
+        for (Timber timber : trunks) timber.column.build(true);
         engines.forEach(Engine::remove);
         crowd.forEach(fan -> fan.body.remove());
         fires.forEach(ItemDisplay::remove);
-        lying.keySet().forEach(ItemDisplay::remove);
-        leaving.keySet().forEach(ItemDisplay::remove);
         if (runt != null) runt.remove();
     }
 }

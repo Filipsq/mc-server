@@ -189,6 +189,12 @@ To także pierwszy boss w samouczku. Tam ma mniej życia, bije trzy razy słabie
 
 Do sprawdzania: `/legendyadmin krol [loch 1–5] [szarza|bebny|katapulty]` zaczyna samą walkę, bez wyprawy i bez nagród. Z nazwą popisu król zaczyna od niego.
 
+## Avar na dziedzińcu świątyni słońca (lochy 6–10)
+
+Na cokole przed świątynią stoi posąg z lancą. Gdy wejdziesz, kamień pęka, a Avar zeskakuje na dziedziniec i wita Cię jak szermierz. Jest szybki: trzy razy rusza z lancą przez całą arenę, prosto tam, gdzie stoisz, kręci nią dookoła, strzela wachlarzem promieni i spada z samego słońca. Lanca, która utknie w kamieniu, świeci na złoto: wtedy się go bije. Za obeliskiem nie dosięgnie Cię ani lanca, ani promień. Avar ma trzy popisy. Gdy wzywa burzę piaskową, stajesz na zielonym pasie, bo tylko tam ściana piasku ma przerwę. Gdy osłania go kula światła, nic go nie rani, dopóki nie obrócisz trzech luster: wystarczy chwilę przy każdym postać, a oślepi go jego własny promień. Gdy promień słońca okrąża arenę jak wskazówka zegara, biegniesz w cieniu obelisków, a obelisk, który Cię osłonił, pęka i pada. Po udanym popisie Avar klęczy ogłuszony. W drugiej fazie rozpala się, unosi nad ziemią i sypie świetlistymi piórami. Na koniec znów jest z kamienia i rozsypuje się w piasek.
+
+Do sprawdzania: `/legendyadmin avar [loch 6–10] [burza|lustra|promien]` zaczyna samą walkę, bez wyprawy i bez nagród. Z nazwą popisu Avar zaczyna od niego.
+
 ## Skeld w swoim legowisku (lochy 11–15)
 
 Skeld nie wchodzi do sali. Wisi na skraju przepaści, a walczy łapami, szyją i zionięciem. Bije się go po łapach i po głowie, gdy utkną w lodzie i zaświecą na złoto. Cztery razy w walce robi popis, który trzeba przeżyć inaczej niż samym unikiem: schować się za głazem przed oddechem, rozbić trzy lodowe serca, zanim pancerz wybuchnie, stanąć w przerwie lawiny i trzymać się ognia w zamieci. Po udanym popisie smok leży przez chwilę ogłuszony.

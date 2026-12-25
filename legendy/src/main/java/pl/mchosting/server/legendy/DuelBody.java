@@ -208,7 +208,19 @@ final class DuelBody {
     void rage() {
         if (furious) return;
         furious = true;
-        for (int i = 0; i < bones.size(); i++) bones.get(i).setItemStack(item("fury_" + name(i)));
+        wears(null, List.of());
+    }
+
+    /**
+     * He looks like something else for a while.
+     *
+     * @param state what the models are called before the names of the bones, or null for what he is now
+     * @param but the bones that stay as they are
+     */
+    void wears(String state, List<String> but) {
+        String look = state != null ? state + "_" : furious ? "fury_" : "";
+        for (int i = 0; i < bones.size(); i++)
+            if (!but.contains(name(i))) bones.get(i).setItemStack(item(look + name(i)));
     }
 
     /** A bone is not to be seen any more. */

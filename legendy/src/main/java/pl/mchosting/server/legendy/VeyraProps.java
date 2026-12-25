@@ -117,15 +117,6 @@ final class VeyraProps extends DuelProps {
         return paint(shape, PLAIN, (from.x + to.x) / 2, (from.y + to.y) / 2, (from.z + to.z) / 2, how);
     }
 
-    private ItemDisplay paint(String shape, int color, double x, double y, double z, Transformation how) {
-        return world.spawn(at(x, y, z), ItemDisplay.class, e -> {
-            e.setPersistent(false);
-            e.setItemStack(WeaponItems.shape(shape, color));
-            e.setBrightness(new Display.Brightness(15, 15));
-            e.setTransformation(how);
-        });
-    }
-
     /** Dust and splinters of the floor. */
     void rubble(double x, double z, int count, double wide) {
         world.spawnParticle(
