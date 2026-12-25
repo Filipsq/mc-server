@@ -41,27 +41,17 @@ final class FallingColumn {
     private final String model;
     private final Blocks blocks;
     private final int high;
-    private final double x, z, wayX, wayZ;
+    private final double x, z;
 
     private ItemDisplay body;
-    /** How far it falls. */
-    private double over;
+    /** Which way it falls, and how far. That is not always known before something brings it down. */
+    private double wayX, wayZ, over;
 
     /**
      * @param model the model of all that is over its stump
      * @param high how many blocks high it is
-     * @param wayX which way it falls
      */
-    FallingColumn(
-            LooseProps props,
-            Way how,
-            String model,
-            Blocks blocks,
-            int high,
-            double x,
-            double z,
-            double wayX,
-            double wayZ) {
+    FallingColumn(LooseProps props, Way how, String model, Blocks blocks, int high, double x, double z) {
         this.props = props;
         this.how = how;
         this.model = model;
@@ -69,8 +59,6 @@ final class FallingColumn {
         this.high = high;
         this.x = x;
         this.z = z;
-        this.wayX = wayX;
-        this.wayZ = wayZ;
         // A server that stopped in the middle of a fight has left it the way it was then.
         build(true);
     }
@@ -89,17 +77,15 @@ final class FallingColumn {
                 }
     }
 
-    /** Where the edge is over which it falls. */
-    double edgeX() {
-        return x + how.edge * wayX;
-    }
-
-    double edgeZ() {
-        return z + how.edge * wayZ;
-    }
-
-    /** It is cut off its stump. */
-    void falls(double over) {
+    /**
+     * It is cut off its stump.
+     *
+     * @param wayX which way it falls, a step of one block
+     * @param over how far it falls
+     */
+    void falls(double wayX, double wayZ, double over) {
+        this.wayX = wayX;
+        this.wayZ = wayZ;
         this.over = over;
         body = props.model(model, leans(0));
         build(false);
@@ -135,8 +121,10 @@ final class FallingColumn {
     }
 
     private Vector3f spot(Quaternionf turn, double high) {
-        return turn.transform(new Vector3f((float) (-how.edge * wayX), (float) high, (float) (-how.edge * wayZ)))
-                .add((float) edgeX(), how.stump, (float) edgeZ());
+        // It turns round the edge of its stump.
+        float edgeX = (float) (how.edge * wayX), edgeZ = (float) (how.edge * wayZ);
+        return turn.transform(new Vector3f(-edgeX, (float) high, -edgeZ))
+                .add((float) x + edgeX, how.stump, (float) z + edgeZ);
     }
 
     private Transformation leans(int t) {

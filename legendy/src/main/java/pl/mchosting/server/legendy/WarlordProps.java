@@ -175,9 +175,7 @@ final class WarlordProps extends LooseProps {
                     (dx, h, dz, stands) -> CampLair.round(dx, dz) ? CampLair.column(which, dx, h, dz, stands) : null,
                     CampLair.TALL[which],
                     trunk.x,
-                    trunk.z,
-                    trunk.wayX,
-                    trunk.wayZ);
+                    trunk.z);
         }
 
         void step() {
@@ -203,10 +201,16 @@ final class WarlordProps extends LooseProps {
         private void cuts() {
             felled = true;
             // It lies down flat, or on the palisade when that is in its way.
-            double px = column.edgeX(), pz = column.edgeZ(), in = -(px * trunk.wayX + pz * trunk.wayZ);
+            double px = trunk.x + FALLS.edge() * trunk.wayX, pz = trunk.z + FALLS.edge() * trunk.wayZ;
+            double in = -(px * trunk.wayX + pz * trunk.wayZ);
             double far = in + Math.sqrt(Math.max(0, in * in + RIM * RIM - px * px - pz * pz));
-            column.falls(Math.PI / 2
-                    + (far < TRUNK ? -Math.atan2(FENCE - CampLair.STUMP, far) : Math.asin(CampLair.STUMP / TRUNK)));
+            column.falls(
+                    trunk.wayX,
+                    trunk.wayZ,
+                    Math.PI / 2
+                            + (far < TRUNK
+                                    ? -Math.atan2(FENCE - CampLair.STUMP, far)
+                                    : Math.asin(CampLair.STUMP / TRUNK)));
         }
 
         private void bursts() {
