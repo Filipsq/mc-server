@@ -112,6 +112,10 @@ final class ColosseumTest {
             s.put("waterlogged", BOOL);
         } else if (name.equals("end_rod")) {
             s.put("facing", ALL_SIDES);
+        } else if (name.equals("chorus_plant")) {
+            for (String side : ALL_SIDES) s.put(side, BOOL);
+        } else if (name.equals("chorus_flower")) {
+            s.put("age", Set.of("0", "1", "2", "3", "4", "5"));
         } else if (name.equals("amethyst_cluster") || name.endsWith("_amethyst_bud")) {
             s.put("facing", ALL_SIDES);
             s.put("waterlogged", BOOL);

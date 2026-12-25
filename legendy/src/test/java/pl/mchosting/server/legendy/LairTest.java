@@ -27,9 +27,14 @@ class LairTest {
                 continue;
             }
             turned++;
-            double step = .1 / far;
+            // In the middle of a nook every way leads to some wall: then it has to be the one that gets there last.
+            double step = .1 / far, least = Double.MAX_VALUE;
+            for (int j = 0; j < 36; j++) {
+                double turn = j * Math.PI / 18;
+                least = Math.min(least, lair.edge(x + .1 * Math.sin(turn), z + .1 * Math.cos(turn)));
+            }
             assertTrue(
-                    lair.edge(x + goes.x * step, z + goes.z * step) < lair.edge(x, z) + .01,
+                    lair.edge(x + goes.x * step, z + goes.z * step) < Math.max(least, lair.edge(x, z)) + .01,
                     lair + ": from " + x + " " + z + " into the wall");
         }
         assertTrue(turned > 100, lair + " turns " + turned);

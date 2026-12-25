@@ -241,6 +241,16 @@ Veyra siada na krawędzi wyspy i bije dziobem oraz skrzydłami. Dziób, który u
 
 Do sprawdzania: `/legendyadmin veyra [loch 41–45] [huragan|piorun|przelot]` zaczyna samą walkę, bez wyprawy i bez nagród. Z nazwą popisu Veyra zaczyna od niego.
 
+## Nox w ruinach pod zaćmieniem (lochy 46–50)
+
+Ruiny świątyni wiszą wśród gwiazd, a nad nimi świeci słońce. Gdy wchodzisz, nasuwa się na nie księżyc, robi się noc, a Twój cień odrywa się od stóp i płynie na środek. Wstaje z niego Nox: zabójca w kapturze, z maską w połowie jasną, w połowie ciemną, i z dwoma zakrzywionymi sztyletami. Umie wtopić się w posadzkę. Sunie wtedy do Ciebie jako ciemna plama i wyrasta za Twoimi plecami, więc zejdź z czerwonego półkola. Rzuca wachlarz noży, które wbijają się w posadzkę, a po chwili do niego wracają: za każdym razem zejdź im z drogi. Puszcza po ziemi sierpy księżyca, które trzeba przeskoczyć. Znika i pięcioma cięciami rysuje wokół Ciebie gwiazdę: zostań w jej środku, bo tam nic nie tnie, a potem uciekaj, bo właśnie w środek spada. Po każdym takim ciosie sztylety więzną mu w posadzce albo łapie oddech i świeci na złoto: wtedy się go bije.
+
+Nox ma trzy popisy. W Ciemnicy gaśnie wszystko poza jedną gwiazdą, która wędruje nad areną. Trzymaj się jej zielonego kręgu, bo w ciemności coś tnie w plecy. Gdy w mroku błysną oczy, a przez krąg pobiegnie czerwona smuga, zejdź z niej, ale nie wychodź ze światła. W Zniczach jest samym cieniem i nic go nie rani. Weź płomień ze środka areny i zanieś go po kolei do trzech zniczy; cień goni tego, kto niesie, i go gasi. Od płonącego znicza też można wziąć ogień. Trzy znicze oddają Noxowi ciało i zaczyna się druga faza. W Oku nocy z nieba spada pięć filarów, a na księżycu otwiera się oko i strzela promieniem prosto w Ciebie. Schowaj się za filarem, w zielonym polu. Gdy filar się rozżarzy, uciekaj, bo zaraz pęknie i oślepi oko. Tak trzeba zrobić trzy razy. Po udanym popisie Nox klęczy oślepiony.
+
+W drugiej fazie pokazuje dwie pozostałe twarze, śmiejącą się i płaczącą. Latają obok niego i tną razem z nim: ciosów w plecy jest trzy, noży siedem, a gwiazdy dwie. Dochodzi szachownica, w której czerwone pola zapadają się w pustkę. Po wygranej księżyc zsuwa się ze słońca i wraca dzień, a z Noxa zostaje mały cień w kapeluszu i z laską, który idzie do domu.
+
+Do sprawdzania: `/legendyadmin nox [loch 46–50] [ciemnica|znicze|oko]` zaczyna samą walkę, bez wyprawy i bez nagród. Z nazwą popisu Nox zaczyna od niego.
+
 ## Koloseum
 
 Wybierz slot 9 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Kliknij stanowisko: Wylęgarnię, Broń, Zbroję, Alchemika, Pomocników, Gildię, Próby Mistrzów, Ranking, plac albo wejście. LPM otwiera okno od razu, PPM przenosi na miejsce. Po przeniesieniu patrzysz na stanowisko, a przy Pomocnikach od razu otwiera się Twoja drużyna. Kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 7 otwiera menu Legend, a slot 8 (szmaragd) sklep mcoin. Kompas przenosi tylko osobę, która go używa, działa poza walką i nie częściej niż co 2 sekundy.

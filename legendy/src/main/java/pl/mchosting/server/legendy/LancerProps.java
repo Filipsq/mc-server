@@ -174,9 +174,7 @@ final class LancerProps extends LooseProps {
                     (dx, h, dz, stands) -> CourtLair.round(dx, dz) ? CourtLair.column(dx, h, dz, stands) : null,
                     CourtLair.TALL,
                     obelisk.x,
-                    obelisk.z,
-                    obelisk.wayX,
-                    obelisk.wayZ);
+                    obelisk.z);
         }
 
         void step() {
@@ -221,7 +219,7 @@ final class LancerProps extends LooseProps {
         private void cuts() {
             felled = true;
             // Its tip comes to lie on the ground behind the edge of the court, which is a block higher.
-            column.falls(Math.PI / 2 + Math.asin((CourtLair.STUMP - 1) / SHAFT));
+            column.falls(obelisk.wayX, obelisk.wayZ, Math.PI / 2 + Math.asin((CourtLair.STUMP - 1) / SHAFT));
             rubble(obelisk.x, 2.4, obelisk.z, Material.POLISHED_GRANITE, 120, 1.6);
             puff(
                     at(obelisk.x - 2.4 * obelisk.wayX, 2.4, obelisk.z - 2.4 * obelisk.wayZ),

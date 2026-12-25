@@ -54,6 +54,7 @@ interface Duel {
             case GLADE -> new MatronStage(room, feat);
             case SHRINE -> new VixenStage(room, feat);
             case CAVERN -> new CitadelStage(room, feat);
+            case RUINS -> new NoxStage(room, feat);
         };
     }
 
@@ -69,6 +70,7 @@ interface Duel {
             case GLADE -> DuelFight.words(MatronFight.Act.class);
             case SHRINE -> DuelFight.words(VixenFight.Act.class);
             case CAVERN -> DuelFight.words(CitadelFight.Act.class);
+            case RUINS -> DuelFight.words(NoxFight.Act.class);
         };
     }
 

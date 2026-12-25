@@ -75,6 +75,19 @@ enum Lair {
             return Math.hypot(x, z) - side;
         }
     },
+    /** Nox's: the floor of a temple among the stars, a star with eight points itself; a brazier stands in three of them. */
+    RUINS("nox", 9, 22.5, -22.5, 22.5, 13) {
+        @Override
+        double wall(double x, double z) {
+            double square = Math.max(Math.abs(x), Math.abs(z)), turned = (Math.abs(x) + Math.abs(z)) / Math.sqrt(2);
+            return Math.min(square, turned) - STAR;
+        }
+
+        @Override
+        double edge(double x, double z) {
+            return around(x, z, HEARTHS, HEARTH);
+        }
+    },
     /** Kragor's: a horseshoe of rock around a bay of lava, in which he stands up to his waist. */
     CRATER("kragor", 5, 21, -14, 19, 12) {
         @Override
@@ -105,6 +118,13 @@ enum Lair {
     static final double[][] PARASOLS = {{6, -10}, {12, 0}, {6, 10}, {-6, 10}, {-12, 0}, {-6, -10}};
 
     static final double STEM = 1.5;
+
+    /** How far the sides of the two squares are from the middle that make up the star of the ruins. */
+    static final double STAR = 16;
+    /** The middles of the braziers in the ruins, in the north, west and east, and how far each reaches around its own. */
+    static final double[][] HEARTHS = {{0, -19}, {-19, 0}, {19, 0}};
+
+    static final double HEARTH = 1.4;
 
     /** What the test command calls the fight here. */
     final String word;
@@ -172,13 +192,22 @@ enum Lair {
         if (Math.abs(turn) < .3 * far) turn = side.x * (x - fromX) + side.z * (z - fromZ);
         if (turn < 0) side.negate();
         // In a corner the way along one wall leads into the next one: then the other way, or farther away from both.
-        Vector3f goes = way;
         for (float back = .4f; back < 1; back += .4f)
             for (int i = 0; i < 2; i++, side.negate()) {
-                goes = new Vector3f(side).sub(new Vector3f(out).mul(back)).normalize(far);
+                Vector3f goes =
+                        new Vector3f(side).sub(new Vector3f(out).mul(back)).normalize(far);
                 if (edge(x + goes.x * .1 / far, z + goes.z * .1 / far) < edge(x, z)) return goes;
             }
-        return goes;
+        // In the middle of a nook every way leads to some wall: then the one that gets there last.
+        Vector3f best = way;
+        double least = Double.MAX_VALUE;
+        for (int i = 0; i < 16; i++) {
+            double turned = i * Math.PI / 8, after = edge(x + .1 * Math.sin(turned), z + .1 * Math.cos(turned));
+            if (after >= least) continue;
+            least = after;
+            best = new Vector3f((float) (far * Math.sin(turned)), 0, (float) (far * Math.cos(turned)));
+        }
+        return best;
     }
 
     /** The lair of a region, or null when its lord is fought in the round arena. */
