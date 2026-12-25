@@ -20,7 +20,7 @@ final class Vault {
      * World z of row 0 of the first dungeon, north of every old hall; each dungeon gets its own stretch. Move it
      * whenever the layout changes: chunks a server already generated keep the old layout forever.
      */
-    static final int ORIGIN = -396000, SPAN = 9 * PITCH + 8;
+    static final int ORIGIN = -437000, SPAN = 9 * PITCH + 8;
 
     /** Spawn points of later waves, as offsets from the middle of a hall: east and north. */
     static final int[][] NESTS = {{-15, -10}, {15, -10}, {-15, 10}, {15, 10}, {0, 12}};

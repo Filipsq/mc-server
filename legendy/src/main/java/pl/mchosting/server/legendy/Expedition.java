@@ -631,8 +631,11 @@ final class Expedition {
      * sets out a little before that, so that its own first hit lands right after the blow and next to no time is lost.
      */
     private boolean held(Member m, int hero) {
-        // Nothing hurts the boss now: the blow would be wasted.
-        if (duel != null && !Battle.guards(hero) && open() && duel.limbs().isEmpty()) return true;
+        // Nothing hurts the boss now, or nobody may tell the party what does: the blow would be wasted.
+        if (duel != null
+                && !Battle.guards(hero)
+                && open()
+                && duel.limbs().stream().allMatch(Duel.Limb::riddle)) return true;
         if (!threatened() || Battle.guards(hero)) return false;
         var act = CombatData.acts().of(hero, m.roster.stars[hero], 0);
         return act.charges()
@@ -1741,7 +1744,7 @@ final class Expedition {
         if (battle == null || gate > 0 || battle.enemy <= 0) return null;
         if (duel != null)
             return duel.limbs().stream()
-                    .filter(limb -> limb.feet().distanceSquared(owner) <= 24 * 24)
+                    .filter(limb -> !limb.riddle() && limb.feet().distanceSquared(owner) <= 24 * 24)
                     .min(java.util.Comparator.comparingDouble(
                             limb -> limb.feet().distanceSquared(owner)))
                     .map(Duel.Limb::mark)

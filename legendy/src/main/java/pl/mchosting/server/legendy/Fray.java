@@ -134,6 +134,11 @@ final class Fray {
             return limb != null ? limb.bearer() : entity;
         }
 
+        /** Whether companions leave it alone. */
+        boolean riddle() {
+            return limb != null && limb.riddle();
+        }
+
         Afflictions state() {
             if (dummy()) return dummyState;
             return states.computeIfAbsent(unit != null ? unit.model : bearer(), e -> new Afflictions(boss() ? 0.7 : 0));
@@ -735,7 +740,10 @@ final class Fray {
             if (near.isEmpty()) return near;
             first = near.getFirst();
         }
-        List<Integer> struck = Targeting.chain(first, move.pierce() > 0 ? move.pierce() : 4, move.radius() + 3, bodies);
+        // Lightning that leapt on from one of many who look the same would solve a riddle all by itself.
+        List<Integer> struck = foes.get(first).riddle()
+                ? List.of(first)
+                : Targeting.chain(first, move.pierce() > 0 ? move.pierce() : 4, move.radius() + 3, bodies);
         Vector muzzle = Hands.muzzle(m, move, 0);
         Location from = eye.clone().add(muzzle == null ? new Vector(0, -0.4, 0) : muzzle);
         Timeline drawn = CombatData.leap(move);
@@ -1437,8 +1445,10 @@ final class Fray {
             Member owner, Object attack, Act act, Location at, int damage, Location from, VfxStage.Palette palette) {
         List<Foe> all = foes(), reached = new ArrayList<>();
         List<Integer> near = new ArrayList<>();
-        for (int i = 0; i < all.size(); i++)
-            if (all.get(i).alive() && all.get(i).intersects(at, act.radius())) near.add(i);
+        for (int i = 0; i < all.size(); i++) {
+            Foe foe = all.get(i);
+            if (foe.alive() && !foe.riddle() && foe.intersects(at, act.radius())) near.add(i);
+        }
         for (int index : once(near, all)) reached.add(all.get(index));
         reached.sort(java.util.Comparator.comparingDouble(foe -> foe.feet().distanceSquared(at)));
         int shown = 0;

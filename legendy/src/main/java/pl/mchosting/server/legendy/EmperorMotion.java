@@ -13,7 +13,7 @@ import pl.mchosting.server.legendy.rig.Stance;
 import pl.mchosting.server.legendy.rig.Stance.Foot;
 
 /**
- * How the crowned crab moves: his feet stand on the sand and not under him (see {@link SixLegs}), his eyes follow
+ * How the crowned crab moves: his feet stand on the sand and not under him (see {@link PlantedFeet}), his eyes follow
  * whoever he is after wherever the rest of him looks, and his claws are never quite still. Under the sand only his crown
  * and his eyes are left of him, and in his shell not even those. The {@link EmperorFight} says what he does and when.
  *
@@ -56,7 +56,7 @@ final class EmperorMotion extends DuelMotion<Act> {
     static final double FAST = 1.15, FROM = -28;
 
     private final EmperorFight fight;
-    private final SixLegs legs = new SixLegs(UNITS, REST);
+    private final PlantedFeet legs = new PlantedFeet(UNITS, 1.05, REST);
 
     /** The way he looked a tick ago, and what he still has to turn. */
     private double faced, late;

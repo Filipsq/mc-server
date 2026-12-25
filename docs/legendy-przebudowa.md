@@ -454,9 +454,10 @@ w tle znak krainy (wielki dąb, piramida, wulkan, brama torii...), a w skarpie j
 ## Walka z bossem w jego legowisku (24.12, „każdy boss ma mieć swoją mechanikę i styl walki”)
 
 Skeld (kraina 2, lochy 11–15), Kragor (kraina 5, lochy 26–30) i Veyra (kraina 8, lochy 41–45) to kolosy: stoją na skraju
-areny, a gracz bije ich po głowie i po łapach. Król Goblinów (kraina 0, lochy 1–5), Avar (kraina 1, lochy 6–10) i Koronowany
-Krab (kraina 3, lochy 16–20) chodzą po tej samej podłodze co gracz i biją się z nim wręcz. Matka Zarodników (kraina 4, lochy
-21–25) rośnie na środku polany i nie rusza się z miejsca. Pozostali bossowie dalej walczą po staremu w okrągłej sali.
+areny, a gracz bije ich po głowie i po łapach. Król Goblinów (kraina 0, lochy 1–5), Avar (kraina 1, lochy 6–10), Koronowany
+Krab (kraina 3, lochy 16–20) i Jadeitowa Kitsune (kraina 6, lochy 31–35) chodzą po tej samej podłodze co gracz i biją się z
+nim wręcz. Matka Zarodników (kraina 4, lochy 21–25) rośnie na środku polany i nie rusza się z miejsca. Pozostali bossowie
+dalej walczą po staremu w okrągłej sali.
 
 ### Co jest wspólne
 
@@ -474,13 +475,14 @@ Krab (kraina 3, lochy 16–20) chodzą po tej samej podłodze co gracz i biją s
 - Kto wejdzie w głowę, łapę albo ramię, tego gra wypycha na bok (`DuelStage.solids`), a przy ścianie wzdłuż niej
   (`Lair.along`), żeby kamera nie była w środku modelu.
 - Testy grają w to na sucho (`WyrmFightTest`, `KragorFightTest`, `VeyraFightTest`, `WarlordFightTest`, `LancerFightTest`,
-  `EmperorFightTest`, `MatronFightTest`): kto robi to, o co prosi popis, ma wyjść cały, kto stoi w miejscu, ma oberwać.
+  `EmperorFightTest`, `MatronFightTest`, `VixenFightTest`): kto robi to, o co prosi popis, ma wyjść cały, kto stoi w
+  miejscu, ma oberwać.
 - Po wygranej w lochu sala czeka, aż boss skończy upadać (`Duel.over`), dopiero potem pokazuje wynik.
 
 ### Jak dodać następnego
 
 1. Wpis w `Lair` i w `Wilds.Shape`, klasa układająca bloki (jak `FrostLair`, `CraterLair`, `SummitLair`, `CampLair`,
-   `CourtLair`, `ReefLair`, `GladeLair`). Potem przesunąć `Vault.ORIGIN`.
+   `CourtLair`, `ReefLair`, `GladeLair`, `ShrineLair`). Potem przesunąć `Vault.ORIGIN`.
 2. `<Boss>Fight` (zasady i liczby trudności), `<Boss>Motion` (ruch), `<Boss>Props` (rzeczy na arenie), `<Boss>Stage`
    (dźwięki, iskry, gdzie ciało jest twarde). Dopisać go w `Duel.in` i `Duel.feats`; komenda powstaje sama.
 3. Model w `resourcepack/` na wzór `legendy_crater.py`; `legendy_giants.py` ma skóry 64 × 64 dla kolosów.
@@ -490,6 +492,8 @@ Krab (kraina 3, lochy 16–20) chodzą po tej samej podłodze co gracz i biją s
    to rzeczy, które odpadają i leżą. Wielkie zwierzę na sześciu nogach, które bije się po szczypcach i po głowie, to Koronowany
    Krab. Bossa, który stoi pośrodku i sięga daleko pnączami, a po podłodze coś się od niego rozrasta, ma za wzór Matka
    Zarodników (`Vine` to pnącze z pięścią na końcu, `Mold` to plama na podłodze, `Carpet` pokazuje ją blokami tylko graczom).
+   Bossa, który znika i pojawia się gdzie indziej, ma za wzór Kitsune. Rzecz, w którą też można uderzyć, choć to nie on, to
+   `Limb.riddle`: kompani w nią nie celują i nie zepsują graczowi zagadki.
 
 ### Skeld, Smok Szronu
 
@@ -625,7 +629,8 @@ Krab (kraina 3, lochy 16–20) chodzą po tej samej podłodze co gracz i biją s
   najwyżej 11,5 kratki (`EmperorFight.grow`, `NEXT`).
 - Woda w wirze ciągnie słabiej, niż gracz idzie (`flowsX`, `flowsZ`), więc na wszystkie trzy popisy wystarcza samo chodzenie.
   Przy brzegu ciągnie mocniej (`SHORE`, `UNDERTOW`), żeby nikt nie przeczekał wiru z dala od wraków.
-- Sześć nóg stawia `SixLegs`: trzy stoją, trzy idą, a stopa na piasku się nie ślizga. Kolana nad grzbietem to `Stance.knees`.
+- Sześć nóg stawia `PlantedFeet`: trzy stoją, trzy idą, a stopa na piasku się nie ślizga. Kolana nad grzbietem to
+  `Stance.knees`.
 - Żeby kamera nie wpadała w model, przed biegiem trzyma szczypce wysoko nad graczem, a pod piaskiem chowa także koronę, gdy
   ktoś jest blisko (`EmperorMotion.seeks`, `hides`).
 - Fala to `bay_wave`, czyli fala Nereusa bez ścianek od spodu (duże przezroczyste płaty gra układa po ich środkach i tył
@@ -662,6 +667,35 @@ Krab (kraina 3, lochy 16–20) chodzą po tej samej podłodze co gracz i biją s
 - Dwa pnącza to łańcuchy po 11 ogniw liczone w `Vine`, a kapelusz składa się z ośmiu płatów (`MatronMotion`).
 - Ruchu pilnuje `MatronMotionTest`: żadna kość nie skacze, pięści trafiają w czerwone pola.
 - Modele, skóry i tabelę kości robi `resourcepack/legendy_glade.py`.
+
+### Jadeitowa Kitsune
+
+- Lisica z dziewięcioma ogonami, wysoka na 4 kratki w kłębie, a z uszami prawie na 8. Mieszka w nocnej świątyni w
+  bambusowym gaju i walczy na jej żwirowym dziedzińcu (`ShrineLair`). Dookoła stoi sześć czerwonych bram
+  (`VixenFight.GATEWAYS`): na belce północnej, najwyższej, czeka na graczy, a w drugiej fazie wybiega z nich wszystkich.
+- Zwykłe ciosy: skok z liści (w drugiej fazie dwa pod rząd), ogony bijące w pięć pasów, między którymi się staje (w drugiej
+  fazie zaraz potem w cztery następne), wir, talizmany z jedną przerwą (w drugiej fazie dwa kręgi po kolei) i, tylko w
+  drugiej fazie, bieg przez bramy razem z odbiciami. Zaczyna zawsze od skoku, a po przemianie od bram, bo te ciosy sięgają
+  każdego. Reszta ma w każdej walce inną kolejność (`VixenFight.choose`). Liczby do strojenia trudności są w `VixenFight`.
+
+| Popis | Przy życiu | Co zrobić | Kara |
+| --- | --- | --- | --- |
+| Dziewięć odbić | 80%, w drugiej fazie przy 14% | uderzyć lisicę, która rzuca cień, trzy razy; za drugim razem księżyc świeci tylko co jakiś czas, za trzecim lisice zamieniają się miejscami | 16 za fałszywą, 30, gdy minie czas; po trzech nieudanych 3% życia dla niej |
+| Straż ogni | 50% | przebiec przez dziewięć ogników w 27 sekund | 12 za krąg ognia, który trzeba przeskoczyć; po czasie wybuch na cały dziedziniec (40) i 6% życia dla niej |
+| Taniec lampionów | 32% | przebiec pod lampionami w tej kolejności, w jakiej je zapaliła, najpierw po trzech, potem po pięciu | 14 za zły, 30, gdy minie czas; po dwóch nieudanych 3% życia dla niej |
+
+- Po każdym zwykłym ciosie traci dech na około 2,5 sekundy, świeci na złoto i przyjmuje trafienia razy 1,5. Po odbiciach i po tańcu
+  jest oszołomiona, też razy 1,5, a po zgaszeniu ogników razy 1,6, i zaraz potem staje w płomieniach.
+- Odbicia to nie ona, tylko `VixenFight.Fox`: siedzą, ruszają się tak samo jak ona i różnią się wyłącznie cieniem, który jest
+  osobnym modelem (`shrine_shadow`), bo obiekty z modeli same cienia nie rzucają. Pilnuje tego `VixenMotionTest`. Jeden
+  zamach, który dosięga prawdziwej i fałszywej, trafia prawdziwą.
+- Kto zgubi się w tańcu, temu po 5,5 sekundy podpowiada następny lampion. Lisica patrzy wtedy na niego ze swojej bramy.
+- Ogony liczy `VixenMotion.tails`: każdy to trzy ogniwa, które płyną za sobą, a to, co wpadłoby pod podłogę, kładzie się na
+  niej (`lies`). Ogony leżące na ziemi nie wypychają gracza, wyższe tak (`VixenStage.solids`).
+- Noc, księżyc i świt na końcu są tylko u graczy (`DuelStage.turns`). Po walce każdy dostaje z powrotem swoją porę dnia.
+- Ruchu pilnuje `VixenMotionTest`: żadna kość nie skacze i nie wchodzi w podłogę, ogony leżą na czerwonych pasach dokładnie
+  wtedy, gdy zadają obrażenia.
+- Modele, skóry i tabele kości robi `resourcepack/legendy_shrine.py`. Druga postać to te same modele w innych kolorach.
 
 ### O czym pamiętać
 
