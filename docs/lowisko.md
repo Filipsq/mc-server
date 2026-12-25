@@ -11,6 +11,8 @@
 
 Złowiona ryba wyskakuje z wody i obraca się przed graczem z kartą: rzadkość, waga, mutacja, nowy gatunek albo rekord. W etapie 1 nic się nie zapisuje, rekordy znikają po wyjściu.
 
+Do huba wraca się drzwiami z ostatniego pola paska, komendą `/lowisko wyjdz` albo `/spawn`.
+
 ## Ryby
 
 24 gatunki Portu są w `Species.java`, szanse w `Rarity.java`: zwykła 55%, niezwykła 27%, rzadka 12%, epicka 4,8%, legendarna 1%, mityczna 0,2%. Mutacje (`Mutation.java`): Błyszcząca 1 na 15, Lodowa 1 na 60, Złota 1 na 200, Widmowa 1 na 1000.
