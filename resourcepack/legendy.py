@@ -104,6 +104,8 @@ def bosses(g):
     legendy_camp.build()
     import legendy_court
     legendy_court.build()
+    import legendy_bay
+    legendy_bay.build()
     # The stiff bosses of old: their heads are pictures in the bestiary.
     for index in range(20):
         awake, biome = divmod(index, 10)

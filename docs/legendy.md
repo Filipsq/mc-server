@@ -201,6 +201,12 @@ Skeld nie wchodzi do sali. Wisi na skraju przepaści, a walczy łapami, szyją i
 
 Do sprawdzania: `/legendyadmin smok [loch 11–15] [oddech|lawina|pancerz|zamiec]` zaczyna samą walkę ze Skeldem, bez wyprawy i bez nagród. Z nazwą popisu smok zaczyna od niego.
 
+## Koronowany Krab na plaży laguny (lochy 16–20)
+
+Na plaży widać tylko koronę w piasku. Gdy wejdziesz, wyrasta pod nią krab szeroki na 12 kratek, z ogrodem koralowym na grzbiecie. Chodzi bokiem i bokiem biega: czerwony pas pokazuje, którędy zaraz przebiegnie. Szczypce zamyka za Twoimi plecami, więc wtedy bezpiecznie jest tuż przy nim. Szczypce, które utkną w piasku, świecą na złoto: wtedy się go bije. Czasem zakopuje się i goni Cię pod piaskiem, a gdy wyskoczy, jest zasapany i odsłania głowę. Krab ma trzy popisy. Gdy przychodzi przypływ, wskakujesz na skałę koralową, a że każda wytrzyma tylko jedną falę, przed następną biegniesz na inną. Gdy zamknie się w skorupie, nic go nie rani, dopóki nie zwabisz go nad złoty gejzer, a drugi gejzer przewraca go na plecy. Gdy robi z plaży wir, biegniesz pod prąd i omijasz beczki, wraki i miny. Po udanym popisie krab jest oszołomiony. W drugiej fazie zapada noc, pancerz robi się granatowy, korale świecą, a z pyska lecą bańki. Na koniec zabiera go fala, a na piasku zostaje korona.
+
+Do sprawdzania: `/legendyadmin krab [loch 16–20] [przyplyw|skorupa|wir]` zaczyna samą walkę, bez wyprawy i bez nagród. Z nazwą popisu krab zaczyna od niego.
+
 ## Kragor w swoim kraterze (lochy 26–30)
 
 Kragor stoi po pas w lawie i bije w skałę pięściami większymi od gracza. Pięść, która uderzy, na chwilę więźnie i świeci na złoto: wtedy się ją bije. Uderzenie obiema pięściami wysyła falę ognia, którą trzeba przeskoczyć. Cztery razy w walce robi popis: przed deszczem bomb staje się w zielonym świetle, przed rosnącą lawą skacze się z kolumny na kolumnę, a gdy zastygnie w skorupie, trzeba stanąć na złotym pęknięciu i odskoczyć, żeby uderzył w nie własną pięścią. Trzy pęknięcia rozbijają skorupę. Po udanym popisie Kragor leży ogłuszony i odsłania głowę.

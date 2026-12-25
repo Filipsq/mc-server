@@ -25,8 +25,9 @@ final class DistrictBiomes extends BiomeProvider {
             Biome.WARM_OCEAN,
             Biome.LUKEWARM_OCEAN,
             Biome.DEEP_LUKEWARM_OCEAN,
-            Biome.BEACH,
-            Biome.OCEAN,
+            // The lagoon of the crowned crab is turquoise in all five dungeons of the reef.
+            Biome.WARM_OCEAN,
+            Biome.LUKEWARM_OCEAN,
             Biome.MUSHROOM_FIELDS,
             Biome.DARK_FOREST,
             Biome.SWAMP,

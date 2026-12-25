@@ -454,8 +454,9 @@ w tle znak krainy (wielki dąb, piramida, wulkan, brama torii...), a w skarpie j
 ## Walka z bossem w jego legowisku (24.12, „każdy boss ma mieć swoją mechanikę i styl walki”)
 
 Skeld (kraina 2, lochy 11–15), Kragor (kraina 5, lochy 26–30) i Veyra (kraina 8, lochy 41–45) to kolosy: stoją na skraju
-areny, a gracz bije ich po głowie i po łapach. Król Goblinów (kraina 0, lochy 1–5) i Avar (kraina 1, lochy 6–10) chodzą po
-tej samej podłodze co gracz i biją się z nim wręcz. Pozostali bossowie dalej walczą po staremu w okrągłej sali.
+areny, a gracz bije ich po głowie i po łapach. Król Goblinów (kraina 0, lochy 1–5), Avar (kraina 1, lochy 6–10) i Koronowany
+Krab (kraina 3, lochy 16–20) chodzą po tej samej podłodze co gracz i biją się z nim wręcz. Pozostali bossowie dalej walczą po
+staremu w okrągłej sali.
 
 ### Co jest wspólne
 
@@ -472,20 +473,21 @@ tej samej podłodze co gracz i biją się z nim wręcz. Pozostali bossowie dalej
 - Łapa, pięść albo głowa, która utknęła, świeci na złoto i przyjmuje trafienia razy 1,5.
 - Kto wejdzie w głowę, łapę albo ramię, tego gra wypycha na bok (`DuelStage.solids`), a przy ścianie wzdłuż niej
   (`Lair.along`), żeby kamera nie była w środku modelu.
-- Testy grają w to na sucho (`WyrmFightTest`, `KragorFightTest`, `VeyraFightTest`, `WarlordFightTest`, `LancerFightTest`):
-  kto robi to, o co prosi popis, ma wyjść cały, kto stoi w miejscu, ma oberwać.
+- Testy grają w to na sucho (`WyrmFightTest`, `KragorFightTest`, `VeyraFightTest`, `WarlordFightTest`, `LancerFightTest`,
+  `EmperorFightTest`): kto robi to, o co prosi popis, ma wyjść cały, kto stoi w miejscu, ma oberwać.
 
 ### Jak dodać następnego
 
 1. Wpis w `Lair` i w `Wilds.Shape`, klasa układająca bloki (jak `FrostLair`, `CraterLair`, `SummitLair`, `CampLair`,
-   `CourtLair`). Potem przesunąć `Vault.ORIGIN`.
+   `CourtLair`, `ReefLair`). Potem przesunąć `Vault.ORIGIN`.
 2. `<Boss>Fight` (zasady i liczby trudności), `<Boss>Motion` (ruch), `<Boss>Props` (rzeczy na arenie), `<Boss>Stage`
    (dźwięki, iskry, gdzie ciało jest twarde). Dopisać go w `Duel.in` i `Duel.feats`; komenda powstaje sama.
 3. Model w `resourcepack/` na wzór `legendy_crater.py`; `legendy_giants.py` ma skóry 64 × 64 dla kolosów.
 4. Boss, który chodzi po arenie, a nie stoi na jej skraju: wzorem są Król Goblinów i Avar. Trafia się w całe ciało, a nie w
-   jego części (`DuelStage.whole`). `FootFight` umie chodzić i omijać to, co stoi na arenie, `FootMotion` stawia mu nogi na
-   ziemi i trzyma broń w dłoniach, `FallingColumn` to pień albo obelisk, który można powalić, a `LooseProps` to rzeczy, które
-   odpadają i leżą.
+   jego części (`DuelStage.whole`). `FootFight` umie chodzić, krążyć wokół gracza i omijać to, co stoi na arenie, `FootMotion`
+   stawia mu nogi na ziemi i trzyma broń w dłoniach, `FallingColumn` to pień albo obelisk, który można powalić, a `LooseProps`
+   to rzeczy, które odpadają i leżą. Wielkie zwierzę na sześciu nogach, które bije się po szczypcach i po głowie, to Koronowany
+   Krab.
 
 ### Skeld, Smok Szronu
 
@@ -597,6 +599,38 @@ tej samej podłodze co gracz i biją się z nim wręcz. Pozostali bossowie dalej
 - Ruchu pilnuje `LancerMotionTest`: żadna kość nie skacze, grot lancy idzie środkiem czerwonego pasa i wbija się w podstawę
   obelisku, promień słońca wychodzi z grotu, a gdy Avar znów jest z kamienia, nic się nie rusza.
 - Modele, skóry i tabelę kości robi `resourcepack/legendy_court.py`.
+
+### Koronowany Krab
+
+- Ostatni król zatopionego miasta, 12 kratek od nogi do nogi. Chodzi po plaży w zatoce (`ReefLair`): na północy laguna z wielką
+  muszlą i kolumnami pałacu, na zachodzie wrak, na wschodzie korale jak stoły, a w piasku sześć gejzerów
+  (`EmperorFight.VENTS`). Do kogoś daleko biegnie bokiem, a z bliska krąży przodem do niego.
+- Zwykłe ciosy: szczypce, które zamykają się za plecami gracza (bezpiecznie jest tuż przy krabie), obie szczypce w piasek, po
+  których biją trzy najbliższe gejzery, bieg bokiem przez całą plażę dwa razy, polowanie pod piaskiem, gdy widać samą koronę.
+  W drugiej fazie biegnie trzy razy, zamknięte szczypce przyciągają do niego wszystko, co było w środku, po uderzeniu rozlewa
+  się fala do przeskoczenia, a z pyska lecą bańki, które płyną za graczem. Liczby do strojenia trudności są w `EmperorFight`.
+
+| Popis | Przy życiu | Co zrobić | Kara |
+| --- | --- | --- | --- |
+| Przypływ | 80%, w drugiej fazie przy 14% | wskoczyć na skałę, zanim przyjdzie fala, a przed następną przebiec na inną (trzy fale, przy 14% cztery) | 26 za każdą falę |
+| Skorupa | 50% | stanąć tak, żeby krab wlazł za graczem na złoty gejzer, dwa razy w 23 sekundy | 14 za jego podskok, 16 za gejzer; po czasie wybuch na całą plażę (40) i 6% życia dla niego |
+| Wir | 32% | biec pod prąd przez 12 sekund i omijać to, co niesie woda | 14 za beczkę, wrak albo minę, 18 za szczypce w środku wiru |
+
+- Szczypce w piasku świecą na złoto i przyjmują trafienia razy 1,5, tak samo głowa, gdy zasapany wychodzi spod ziemi. Poza tym
+  osłania go pancerz: razy 0,75. Drugi gejzer przewraca go na plecy i to jest najlepsza chwila: razy 1,6.
+- Skały przypływu są na czas popisu prawdziwymi blokami, bo tylko na blokach da się stać. Skała, która rośnie, odsuwa od siebie
+  graczy (`SPREADS`), a po fali pęka. Całych skał jest zawsze o jedną więcej niż graczy, a z pękniętej do następnej jest
+  najwyżej 11,5 kratki (`EmperorFight.grow`, `NEXT`).
+- Woda w wirze ciągnie słabiej, niż gracz idzie (`flowsX`, `flowsZ`), więc na wszystkie trzy popisy wystarcza samo chodzenie.
+  Przy brzegu ciągnie mocniej (`SHORE`, `UNDERTOW`), żeby nikt nie przeczekał wiru z dala od wraków.
+- Sześć nóg stawia `SixLegs`: trzy stoją, trzy idą, a stopa na piasku się nie ślizga. Kolana nad grzbietem to `Stance.knees`.
+- Żeby kamera nie wpadała w model, przed biegiem trzyma szczypce wysoko nad graczem, a pod piaskiem chowa także koronę, gdy
+  ktoś jest blisko (`EmperorMotion.seeks`, `hides`).
+- Fala to `bay_wave`, czyli fala Nereusa bez ścianek od spodu (duże przezroczyste płaty gra układa po ich środkach i tył
+  rysował się na przodzie), i płat wody za nią, który zalewa plażę i wraca do morza (`EmperorProps.Surf`). Ostatnia zabiera
+  go po walce, a na piasku zostaje korona.
+- Ruchu pilnuje `EmperorMotionTest`: żadna kość nie skacze, szczypce trafiają w czerwone pola, stopy się nie ślizgają.
+- Modele, skóry i tabelę kości robi `resourcepack/legendy_bay.py`.
 
 ### O czym pamiętać
 

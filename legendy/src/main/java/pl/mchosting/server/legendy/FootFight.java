@@ -83,6 +83,27 @@ abstract class FootFight<A extends Enum<A> & DuelFight.Step> extends DuelFight<A
         return around(goal, 8);
     }
 
+    /** Which way round he goes: 1 or -1. */
+    private int circling = 1;
+
+    /**
+     * Sideways round whoever he looks at, and never with his back to them.
+     *
+     * @param keeps how far from them he likes to be
+     */
+    final void circles(double keeps, double pace) {
+        Prey prey = prey();
+        double way = way(prey), off = far(prey) - keeps;
+        turns(way, .14);
+        if (at == 1) circling = random.nextBoolean() ? 1 : -1;
+        // The farther he is from where he likes to be, the more directly he goes there or back.
+        double goal = way + circling * Math.PI / 2 * (1 - Math.clamp(off / 3, -1, 1));
+        double fast = pace * (off > 3 ? 1.5 : 1), beforeX = x, beforeZ = z;
+        moves(around(goal), fast, fast);
+        // Whatever is in his way, he goes back the way he came.
+        if (Math.hypot(x - beforeX, z - beforeZ) < .4 * fast) circling = -circling;
+    }
+
     /** The same for somebody who goes only so far. */
     private double around(double goal, double ahead) {
         for (Pillar pillar : pillars) {
