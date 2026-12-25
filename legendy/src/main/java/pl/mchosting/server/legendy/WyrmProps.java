@@ -1,5 +1,7 @@
 package pl.mchosting.server.legendy;
 
+import static pl.mchosting.server.legendy.Lair.SHELF;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -10,29 +12,25 @@ import java.util.Set;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.World;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import pl.mchosting.server.legendy.WyrmFight.Fall;
+import pl.mchosting.server.legendy.DuelFight.Fall;
+import pl.mchosting.server.legendy.DuelFight.Mark;
 import pl.mchosting.server.legendy.WyrmFight.Fire;
 import pl.mchosting.server.legendy.WyrmFight.Heart;
-import pl.mchosting.server.legendy.WyrmFight.Mark;
 import pl.mchosting.server.legendy.WyrmFight.Rock;
 import pl.mchosting.server.legendy.WyrmFight.Wave;
 
 /**
- * Everything in the {@link Lair} that is not Skeld himself: the red marks, shards and rocks that come down, the hearts of
- * his armour, the fires, the wall of snow and his breath. After every tick it looks what the {@link WyrmFight} has there
- * now, so nothing is left behind when an act ends. The models are made by {@code resourcepack/legendy_lair.py}.
+ * What there is in the lair besides Skeld himself: shards and rocks that come down, the hearts of his armour, the fires,
+ * the wall of snow and his breath. The models are made by {@code resourcepack/legendy_lair.py}.
  */
-final class WyrmProps {
+final class WyrmProps extends DuelProps {
     /** What the models are called after {@code lair_}. */
     static final List<String> MODELS = List.of(
             "rock", "rock_c", "shard", "snow_a", "snow_b", "snow_c", "heart", "heart_c", "fire", "flame", "tongue",
@@ -53,39 +51,17 @@ final class WyrmProps {
     /** How many clouds of it are on their way at once. */
     private static final int PUFFS = 16, TONGUES = 7;
 
-    private final World world;
-    private final Location middle;
     private final WyrmFight fight;
 
-    private final Map<Mark, Drawn> marks = new IdentityHashMap<>();
     private final Map<Fall, Falling> falls = new IdentityHashMap<>();
     private final Map<Rock, ItemDisplay> rocks = new IdentityHashMap<>();
     private final Map<Heart, ItemDisplay> hearts = new IdentityHashMap<>();
     private final Map<Fire, Hearth> fires = new IdentityHashMap<>();
     private final List<ItemDisplay> puffs = new ArrayList<>(), tongues = new ArrayList<>(), beams = new ArrayList<>();
-    private final List<Splash> splashes = new ArrayList<>();
     /** The rocks and hearts whose cracks show already. */
     private final Set<Object> torn = Collections.newSetFromMap(new IdentityHashMap<>());
 
     private Snow snow;
-    /** Ticks this has been here: shapes fade also when the fight is over. */
-    private int clock;
-
-    /** Marks on the floor and how many ticks they warn. */
-    private record Drawn(DangerMarks signs, int born, int hit) {
-        void step(int now) {
-            signs.step(frames(hit - now), frames(hit - born));
-        }
-
-        /** Fills like the others, but does not flash at the end: what is coming still has a way to go. */
-        void announce(int now) {
-            signs.step(Math.max(2, frames(hit - now)), frames(hit - born));
-        }
-
-        private static int frames(int ticks) {
-            return Math.max(0, (ticks + 4) / 5);
-        }
-    }
 
     /** A shard or a rock on its way, and the circle it comes down in. */
     private static final class Falling {
@@ -121,55 +97,25 @@ final class WyrmProps {
         }
 
         void remove() {
-            marks.signs.remove();
+            marks.signs().remove();
             yards.forEach(ItemDisplay::remove);
             sheets.forEach(ItemDisplay::remove);
         }
     }
 
-    /** A flat shape that spreads over the floor, stays for a while and fades away. */
-    private record Splash(ItemDisplay display, String model, int color, int born, int stays) {}
-
     /** @param middle the middle of the arena, on the floor */
     WyrmProps(Location middle, WyrmFight fight) {
-        this.middle = middle.clone();
-        this.middle.setYaw(0);
-        this.middle.setPitch(0);
-        world = middle.getWorld();
+        super(middle, fight);
         this.fight = fight;
     }
 
-    Location at(double x, double y, double z) {
-        return middle.clone().add(x, y, z);
-    }
-
-    // ---------------------------------------------------------------- every tick
-
-    void tick() {
-        clock++;
-        marks();
+    @Override
+    void follow() {
         falls();
         rocks();
         hearts();
         fires();
         snow();
-        splashes.removeIf(this::fades);
-    }
-
-    private void marks() {
-        int now = fight.now();
-        for (Mark mark : fight.marks) marks.computeIfAbsent(mark, m -> draw(m.ground(), m.order(), m.born(), m.hit()));
-        marks.entrySet().removeIf(entry -> {
-            boolean gone = !fight.marks.contains(entry.getKey());
-            if (gone) entry.getValue().signs.remove();
-            else entry.getValue().step(now);
-            return gone;
-        });
-    }
-
-    private Drawn draw(DangerShape.Ground ground, DangerShape.Order order, int born, int hit) {
-        int waves = Math.max(1, Drawn.frames(hit - born) - 2);
-        return new Drawn(new DangerMarks(middle, DangerShape.of(ground, order, Lair.SIDE, waves)), born, hit);
     }
 
     private void falls() {
@@ -184,13 +130,13 @@ final class WyrmProps {
             int left = fall.hit() - now;
             if (left % 5 == 0 && left > 0) falling.circle.grow(1 - (left - 5) / (float) (fall.hit() - fall.born()), 5);
             if (falling.body == null && left <= FLIGHT + 1)
-                falling.body = fall.rock()
+                falling.body = fall.big()
                         ? prop("lair_rock", fall.x(), SKY, fall.z(), turned(fall), ROCK)
                         : prop("lair_shard", fall.x(), SKY, fall.z(), turned(fall), SHARD);
             else if (left == FLIGHT) {
-                float size = fall.rock() ? ROCK : SHARD;
+                float size = fall.big() ? ROCK : SHARD;
                 // The tip of a shard goes into the ice.
-                move(falling.body, 0, fall.rock() ? 0 : -.35f, 0, turned(fall), size, FLIGHT - 1);
+                move(falling.body, 0, fall.big() ? 0 : -.35f, 0, turned(fall), size, FLIGHT - 1);
             }
             if (left > 0 && fight.falls.contains(fall)) continue;
             falling.circle.remove();
@@ -216,10 +162,10 @@ final class WyrmProps {
 
     private void landed(Fall fall) {
         Location spot = at(fall.x(), .3, fall.z());
-        crumbs(spot, fall.rock() ? 70 : 26, fall.rock() ? 1.2 : .5);
-        world.spawnParticle(Particle.SNOWFLAKE, spot, fall.rock() ? 40 : 14, 1, .5, 1, .08);
-        world.playSound(spot, Sound.BLOCK_GLASS_BREAK, 1.3f, fall.rock() ? .5f : 1.1f);
-        if (fall.rock()) {
+        crumbs(spot, fall.big() ? 70 : 26, fall.big() ? 1.2 : .5);
+        world.spawnParticle(Particle.SNOWFLAKE, spot, fall.big() ? 40 : 14, 1, .5, 1, .08);
+        world.playSound(spot, Sound.BLOCK_GLASS_BREAK, 1.3f, fall.big() ? .5f : 1.1f);
+        if (fall.big()) {
             splash("zima_pekniecia", fall.x(), fall.z(), 6, 3, 60, BREATH);
             world.playSound(spot, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.6f, .7f);
             world.spawnParticle(Particle.CLOUD, spot, 24, 1.4, .2, 1.4, .06);
@@ -366,8 +312,12 @@ final class WyrmProps {
         if (snow == null) {
             snow = new Snow(
                     wave,
-                    draw((x, z) -> Lair.inside(x, z) && wave.hits(z), (x, z) -> wave.way * x, wave.born, wave.start));
-            Location cliff = at(-wave.way * Lair.SIDE, 6, 2);
+                    draw(new Mark(
+                            (x, z) -> SHELF.inside(x, z) && wave.hits(z),
+                            (x, z) -> wave.way * x,
+                            wave.born,
+                            wave.start)));
+            Location cliff = at(-wave.way * SHELF.side, 6, 2);
             world.playSound(cliff, Sound.BLOCK_POWDER_SNOW_BREAK, 4, .5f);
             world.playSound(cliff, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, .5f, .6f);
         }
@@ -375,7 +325,7 @@ final class WyrmProps {
             snow.marks.announce(now);
             // Snow that comes loose up there says from where it comes.
             for (int i = 0; i < 6; i++) {
-                Location cliff = at(-wave.way * (Lair.SIDE + 1), 7, Lair.NORTH + 26 * Math.random());
+                Location cliff = at(-wave.way * (SHELF.side + 1), 7, SHELF.north + 26 * Math.random());
                 world.spawnParticle(Particle.CLOUD, cliff, 0, wave.way * .2, -.5, 0, .5);
             }
             return;
@@ -383,13 +333,13 @@ final class WyrmProps {
         if (snow.yards.isEmpty())
             for (int side = -1; side <= 1; side += 2) {
                 for (double z = wave.gap + side * (Wave.GAP + SNOW / 2);
-                        z > Lair.NORTH - 1 && z < Lair.SOUTH + 1;
+                        z > SHELF.north - 1 && z < SHELF.south + 1;
                         z += side * SNOW) {
                     String model = "lair_snow_" + "abc".charAt(Math.floorMod((int) Math.round(z), 3));
                     snow.yards.add(prop(model, 0, 0, z, 0, SNOW));
                 }
                 for (double z = wave.gap + side * (Wave.GAP + SNOW);
-                        z > Lair.NORTH - SNOW && z < Lair.SOUTH + SNOW;
+                        z > SHELF.north - SNOW && z < SHELF.south + SNOW;
                         z += side * 2 * SNOW) for (int i = 0; i < LEANS.size(); i++) snow.sheets.add(sheet(z));
             }
         int step = now - wave.start;
@@ -411,7 +361,7 @@ final class WyrmProps {
                         step == 0 ? 0 : 5);
         }
         double x = wave.x(now);
-        snow.marks.signs.wipe((px, pz) -> px * wave.way < x * wave.way);
+        snow.marks.signs().wipe((px, pz) -> px * wave.way < x * wave.way);
         for (ItemDisplay yard : snow.yards) {
             double z = yard.getZ() - middle.getZ();
             if (Math.random() < .5)
@@ -580,56 +530,6 @@ final class WyrmProps {
                 new Quaternionf()));
     }
 
-    // ---------------------------------------------------------------- shapes
-
-    /** Cracks, a shock or a ring on the floor, spreading over {@code grows} ticks to {@code size} blocks. */
-    void splash(String shape, double x, double z, double size, int grows, int stays, int color) {
-        Location spot = at(x, .07 + .03 * Math.random(), z);
-        ItemDisplay display = world.spawn(spot, ItemDisplay.class, e -> {
-            e.setPersistent(false);
-            e.setItemStack(WeaponItems.shape(shape, color));
-            e.setBrightness(new Display.Brightness(15, 15));
-            e.setTransformation(sized((float) size * .2f, 0));
-        });
-        splashes.add(new Splash(display, shape, color, clock, stays));
-        later(display, sized((float) size, 0), grows);
-    }
-
-    private static Transformation sized(float size, float yaw) {
-        return new Transformation(
-                new Vector3f(), new Quaternionf().rotateY(yaw), new Vector3f(size, 1, size), new Quaternionf());
-    }
-
-    /** Something the server moves right after it has put it into the world: the client needs a tick in between. */
-    private final List<Runnable> soon = new ArrayList<>();
-
-    private void later(ItemDisplay display, Transformation to, int ticks) {
-        soon.add(() -> {
-            display.setInterpolationDelay(0);
-            display.setInterpolationDuration(ticks);
-            display.setTransformation(to);
-        });
-    }
-
-    /** Moves on what was spawned in the last tick. */
-    void settle() {
-        List<Runnable> due = List.copyOf(soon);
-        soon.clear();
-        due.forEach(Runnable::run);
-    }
-
-    private boolean fades(Splash splash) {
-        int left = splash.born + splash.stays - clock;
-        if (left <= 0) {
-            splash.display.remove();
-            return true;
-        }
-        // Every shape has three paler pictures of itself.
-        if (left % 3 == 0 && left <= 9)
-            splash.display.setItemStack(WeaponItems.shape(splash.model + "_" + (4 - left / 3), splash.color));
-        return false;
-    }
-
     /** Pieces of ice fly about. */
     void crumbs(Location spot, int count, double wide) {
         world.spawnParticle(Particle.BLOCK, spot, count, wide, wide * .6, wide, Material.PACKED_ICE.createBlockData());
@@ -637,54 +537,10 @@ final class WyrmProps {
                 Particle.BLOCK, spot, count / 3, wide, wide * .6, wide, Material.SNOW_BLOCK.createBlockData());
     }
 
-    private static ItemStack item(String model) {
-        ItemStack item = new ItemStack(Material.CARVED_PUMPKIN);
-        item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/" + model)));
-        return item;
-    }
-
-    private ItemDisplay glow(Location spot, String shape, int color) {
-        return world.spawn(spot, ItemDisplay.class, e -> {
-            e.setPersistent(false);
-            e.setItemStack(WeaponItems.shape(shape, color));
-            e.setBillboard(Display.Billboard.CENTER);
-            e.setBrightness(new Display.Brightness(15, 15));
-        });
-    }
-
-    /** One of the models of the lair, its foot {@code y} blocks over a spot of the floor. */
-    private ItemDisplay prop(String model, double x, double y, double z, float yaw, float size) {
-        return world.spawn(at(x, 0, z), ItemDisplay.class, e -> {
-            e.setPersistent(false);
-            e.setItemStack(item(model));
-            e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-            e.setBrightness(new Display.Brightness(15, 15));
-            shape(e, 0, (float) y + size, 0, yaw, size, size, size, 0);
-        });
-    }
-
-    /** The same for one that is there already; {@code x} and {@code z} from where it stands. */
-    private static void move(ItemDisplay display, float x, float y, float z, float yaw, float size, int blend) {
-        shape(display, x, y + size, z, yaw, size, size, size, blend);
-    }
-
-    private static void shape(
-            ItemDisplay display, float x, float y, float z, float yaw, float wide, float high, float deep, int blend) {
-        display.setInterpolationDelay(0);
-        display.setInterpolationDuration(blend);
-        display.setTransformation(new Transformation(
-                new Vector3f(x, y, z),
-                // An item display draws its item turned half a circle.
-                new Quaternionf().rotateY(yaw + (float) Math.PI),
-                new Vector3f(wide, high, deep),
-                new Quaternionf()));
-    }
-
-    /** The fight is over: only what lies on the floor fades away on its own. */
+    @Override
     void clear() {
+        super.clear();
         breathe(null);
-        marks.values().forEach(drawn -> drawn.signs.remove());
-        marks.clear();
         falls.values().forEach(falling -> {
             falling.circle.remove();
             if (falling.body != null) falling.body.remove();
@@ -702,18 +558,5 @@ final class WyrmProps {
         if (snow != null) snow.remove();
         snow = null;
         torn.clear();
-    }
-
-    /** One tick after the end of the fight. */
-    void fade() {
-        clock++;
-        splashes.removeIf(this::fades);
-    }
-
-    void remove() {
-        clear();
-        splashes.forEach(splash -> splash.display.remove());
-        splashes.clear();
-        soon.clear();
     }
 }

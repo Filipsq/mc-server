@@ -109,14 +109,14 @@ public final class Rig {
         boolean six = legs[4][0] >= 0;
         for (int i = 0; i < legs.length; i++)
             if (legs[i][0] >= 0) {
-                if (i == 2 && s.gripRight != null) hold(out, legs[2], s.gripRight, null, s.x);
+                if (i == 2 && s.gripRight != null) hold(out, legs[2], s.gripRight, null, s);
                 else if (i == 3 && s.gripLeft != null) {
                     // Whatever the left hand pulls closer, the right one follows if it holds the same thing.
                     boolean shared = s.gripRight != null && s.gripRight.bone().equals(s.gripLeft.bone());
                     for (int k = 0;
-                            k < 6 && hold(out, legs[3], s.gripLeft, shared ? s.gripRight : null, s.x) && shared;
-                            k++) hold(out, legs[2], s.gripRight, null, s.x);
-                } else leg(out, legs[i], feet[i], !six && (i == 2 || i == 3), s.arms, s.x);
+                            k < 6 && hold(out, legs[3], s.gripLeft, shared ? s.gripRight : null, s) && shared;
+                            k++) hold(out, legs[2], s.gripRight, null, s);
+                } else leg(out, legs[i], feet[i], !six && (i == 2 || i == 3), s.arms, s);
             }
         // What hangs from a leg or is held in a hand goes where the hand went.
         for (int i = 0; i < out.length; i++) if (carried[i]) out[i] = place(out, i, s);
@@ -184,10 +184,9 @@ public final class Rig {
      * second hand first slides along the handle towards the other one.
      *
      * @param first what the other hand holds, if it is the same handle
-     * @param x how far the whole body leans to the side
      * @return whether it had to be pulled closer
      */
-    private boolean hold(Placed[] out, int[] arm, Stance.Grip grip, Stance.Grip first, float x) {
+    private boolean hold(Placed[] out, int[] arm, Stance.Grip grip, Stance.Grip first, Stance s) {
         int index = index(grip.bone());
         Placed held = out[index];
         Vector3f shoulder = out[arm[0]].at;
@@ -209,7 +208,7 @@ public final class Rig {
             held.at.add(back);
             hand.wrist.add(back);
         }
-        leg(out, arm, new Stance.Foot(hand.wrist.x, hand.wrist.y, hand.wrist.z, 0, 0), true, true, x);
+        leg(out, arm, new Stance.Foot(hand.wrist.x, hand.wrist.y, hand.wrist.z, 0, 0), true, true, s);
         out[arm[2]] = new Placed(out[arm[2]].at, hand.turn);
         return pulled;
     }
@@ -225,11 +224,10 @@ public final class Rig {
 
     /**
      * @param front a front leg: its elbow points backwards, where a knee points ahead
-     * @param free the limb may reach any way (arms, a kneeling leg): an elbow hangs down, back and outwards, and the
-     *     bones turn with the bend of the limb
-     * @param x how far the whole body leans to the side: outwards is away from its middle
+     * @param free the limb may reach any way (arms, a kneeling leg): an elbow points where the stance says, and
+     *     the bones turn with the bend of the limb
      */
-    private void leg(Placed[] out, int[] leg, Stance.Foot goal, boolean front, boolean free, float x) {
+    private void leg(Placed[] out, int[] leg, Stance.Foot goal, boolean front, boolean free, Stance s) {
         Placed hip = out[leg[0]];
         float upper = bones.get(leg[1]).joint.length();
         float lower = bones.get(leg[2]).joint.length();
@@ -240,7 +238,8 @@ public final class Rig {
         Vector3f ahead = new Vector3f((float) Math.sin(goal.yaw()), 0, (float) Math.cos(goal.yaw()));
         Vector3f knee = new Vector3f(ahead).fma(-ahead.dot(way), way).normalize();
         if (free && front) {
-            Vector3f hang = new Vector3f(Math.signum(hip.at.x - x) * .5f, -.8f, -.5f);
+            // Outwards is away from the middle of the body, which may lean to the side.
+            Vector3f hang = new Vector3f(Math.signum(hip.at.x - s.x) * s.elbowX, s.elbowY, s.elbowZ);
             knee = hang.fma(-hang.dot(way), way).normalize();
             ahead = new Vector3f(knee).negate();
         } else if (free) {

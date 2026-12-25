@@ -50,6 +50,8 @@ public final class Stance {
     public Foot foreRight, foreLeft;
     /** The front feet are hands: the arms may point ahead and up, which no leg does. */
     public boolean arms;
+    /** Which way the elbows of such arms point: outwards, up and ahead. As a rule they hang down, back and outwards. */
+    public float elbowX = .5f, elbowY = -.8f, elbowZ = -.5f;
     /** What the hands hold, or null. A hand that holds something goes wherever that goes, its front foot is not used. */
     public Grip gripRight, gripLeft;
     /** The middle feet of a creature on six legs; null for the others. */
@@ -83,6 +85,7 @@ public final class Stance {
         s.foreRight = foreRight;
         s.foreLeft = foreLeft;
         s.arms = arms;
+        s.elbows(elbowX, elbowY, elbowZ);
         s.gripRight = gripRight;
         s.gripLeft = gripLeft;
         s.midRight = midRight;
@@ -172,6 +175,13 @@ public final class Stance {
         return this;
     }
 
+    public Stance elbows(double out, double up, double ahead) {
+        elbowX = (float) out;
+        elbowY = (float) up;
+        elbowZ = (float) ahead;
+        return this;
+    }
+
     public Stance reach(double x, double y, double z) {
         reach = new Vector3f((float) x, (float) y, (float) z);
         return this;
@@ -209,6 +219,10 @@ public final class Stance {
         s.y += (to.y - y) * t;
         s.z += (to.z - z) * t;
         s.spin += (to.spin - spin) * t;
+        s.elbows(
+                elbowX + (to.elbowX - elbowX) * t,
+                elbowY + (to.elbowY - elbowY) * t,
+                elbowZ + (to.elbowZ - elbowZ) * t);
         s.right = right.towards(to.right, t);
         s.left = left.towards(to.left, t);
         if (foreRight != null) {

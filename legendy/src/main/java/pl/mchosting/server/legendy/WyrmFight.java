@@ -1,70 +1,52 @@
 package pl.mchosting.server.legendy;
 
+import static pl.mchosting.server.legendy.Lair.SHELF;
+
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.random.RandomGenerator;
-import pl.mchosting.server.legendy.DangerShape.Ground;
-import pl.mchosting.server.legendy.DangerShape.Order;
 
 /**
- * The fight with Skeld in his {@link Lair}, tick by tick. He stands in the abyss, so nobody walks up to him: he comes to
- * the party. A paw or a jaw that missed stays stuck in the ice for a moment, and that is when he is hit.
+ * The fight with Skeld on his {@link Lair#SHELF}. He stands in the abyss, so nobody walks up to him: he comes to the
+ * party. A paw or a jaw that missed stays stuck in the ice for a moment, and that is when he is hit.
  *
- * <p>Between those blows he has four great feats, each at its own share of health so that no weapon can skip one. A feat
- * asks for something else than running out of the red: hide from the breath behind a rock, stand in the gap of the
- * avalanche, break the hearts that keep his armour of ice whole, stay by a fire while the blizzard blows.
+ * <p>Between those blows he has four great feats: hide from the breath behind a rock, stand in the gap of the avalanche,
+ * break the hearts that keep his armour of ice whole, stay by a fire while the blizzard blows.
  *
- * <p>Spots are local to the middle of the arena, x east and z south. Pure logic without Bukkit: {@link WyrmStage} shows
- * it and {@link WyrmMotion} moves the dragon.
+ * <p>{@link WyrmStage} shows it and {@link WyrmMotion} moves the dragon.
  */
-final class WyrmFight {
+final class WyrmFight extends DuelFight<WyrmFight.Act> {
     /** What he is doing. */
-    enum Act {
+    enum Act implements Step {
         ENTER,
         WATCH,
         SLAM,
         SWEEP,
         BITE,
         SHARDS,
-        BREATH,
-        AVALANCHE,
+        BREATH("oddech"),
+        AVALANCHE("lawina"),
         RAGE,
-        ARMOUR,
-        BLIZZARD,
+        ARMOUR("pancerz"),
+        BLIZZARD("zamiec"),
         STUN;
 
-        /** One of the great feats: his health holds while it lasts. */
-        boolean feat() {
-            return this == BREATH || this == AVALANCHE || this == ARMOUR || this == BLIZZARD;
+        private final String word;
+
+        Act() {
+            this(null);
+        }
+
+        Act(String word) {
+            this.word = word;
+        }
+
+        @Override
+        public String word() {
+            return word;
         }
     }
-
-    /** The parts of him that weapons reach. */
-    enum Part {
-        HEAD,
-        RIGHT,
-        LEFT
-    }
-
-    /** Somebody of the party. */
-    record Prey(double x, double z, boolean up) {}
-
-    /**
-     * A blow that reaches somebody.
-     *
-     * @param who the index in the party
-     * @param dodge whether a well timed roll goes under it; the great feats cannot be rolled through
-     * @param pushX which way it throws them
-     */
-    record Blow(int who, int damage, boolean dodge, double pushX, double pushZ) {}
-
-    /** Dangerous ground that is marked on the floor from tick {@code born} until the blow in tick {@code hit}. */
-    record Mark(Ground ground, Order order, int born, int hit) {}
-
-    /** A shard of ice on its way down, or a rock that stays where it fell. */
-    record Fall(double x, double z, double radius, int born, int hit, boolean rock) {}
 
     /** A rock to hide behind. */
     static final class Rock {
@@ -197,32 +179,6 @@ final class WyrmFight {
     static final int LIFT = 44, GRACE = 50, SWOOPS = 92;
     /** Ticks he takes to come down again after the blizzard. */
     static final int LANDING = 40;
-    /** The longest time without a feat once he has shown one. */
-    private static final int PATIENCE = 900;
-
-    /** A feat and the share of health at which it comes. */
-    private record Gate(double share, Act feat) {}
-
-    private final RandomGenerator random;
-    private final List<Gate> gates = new ArrayList<>();
-    private final EnumSet<Act> shown = EnumSet.noneOf(Act.class);
-
-    /** Ticks of the whole fight and of the act under way, and how long that act takes. */
-    private int now, at, length;
-
-    private Act act = Act.ENTER;
-    /** What he does next, whatever his health is, or null. */
-    private Act then;
-
-    private boolean awakened;
-    private int turn, focus, lastFeat;
-
-    /** The paw or side of the act, 1 for the one at +x; where it aims. */
-    private int side = 1;
-
-    private double goalX, goalZ;
-    /** Ticks from the start of the act to its blow, and how long he stays open after it. */
-    private int impact, open;
     /** The second paw of a double slam: where it aims; its blow comes {@link #ECHO} ticks after the first. */
     private boolean twice;
 
@@ -231,13 +187,6 @@ final class WyrmFight {
     /** How long before the first paw comes down the second is marked. */
     static final int EARLY = 8;
 
-    /** How much he is hurt while he lies stunned. */
-    private double dazed;
-
-    private double healed;
-
-    final List<Mark> marks = new ArrayList<>();
-    final List<Fall> falls = new ArrayList<>();
     final List<Rock> rocks = new ArrayList<>();
     final List<Heart> hearts = new ArrayList<>();
     final List<Fire> fires = new ArrayList<>();
@@ -247,60 +196,24 @@ final class WyrmFight {
     double breath = Double.NaN;
 
     private int sweeps, sweepAt, sweepWay;
-    private final Set<Integer> caught = new java.util.HashSet<>();
     /** How long everybody has been in the cold. */
     private final int[] cold = new int[8];
-
-    private boolean clean;
-    private List<Prey> party = List.of();
-    private final List<Blow> blows = new ArrayList<>();
 
     /**
      * @param threshold the share of health at which the second phase begins
      * @param awakened the fight goes on in the second phase
      */
     WyrmFight(RandomGenerator random, double threshold, boolean awakened) {
-        this.random = random;
-        this.awakened = awakened;
+        super(SHELF, random, awakened, Act.ENTER, Act.WATCH, Act.STUN, ENTRANCE);
         if (!awakened) {
-            gates.add(new Gate(threshold + (1 - threshold) * .6, Act.BREATH));
-            gates.add(new Gate(threshold, Act.RAGE));
+            gate(threshold + (1 - threshold) * .6, Act.BREATH);
+            gate(threshold, Act.RAGE);
         }
-        gates.add(new Gate(threshold * .64, Act.BLIZZARD));
-        gates.add(new Gate(threshold * .28, Act.AVALANCHE));
-        length = ENTRANCE;
+        gate(threshold * .64, Act.BLIZZARD);
+        gate(threshold * .28, Act.AVALANCHE);
     }
 
     // ---------------------------------------------------------------- what the others ask
-
-    Act act() {
-        return act;
-    }
-
-    /** Ticks since this act began. */
-    int at() {
-        return at;
-    }
-
-    int now() {
-        return now;
-    }
-
-    int length() {
-        return length;
-    }
-
-    int side() {
-        return side;
-    }
-
-    double goalX() {
-        return goalX;
-    }
-
-    double goalZ() {
-        return goalZ;
-    }
 
     double secondX() {
         return secondX;
@@ -314,56 +227,21 @@ final class WyrmFight {
         return twice;
     }
 
-    /** Ticks from the start of the act to its blow. */
-    int impact() {
-        return impact;
-    }
-
-    int open() {
-        return open;
-    }
-
-    boolean awakened() {
-        return awakened;
-    }
-
-    /** Whom he looks at. */
-    Prey prey() {
-        return party.isEmpty() ? new Prey(0, 0, true) : party.get(Math.min(focus, party.size() - 1));
-    }
-
-    /** The share of health he does not fall below now. */
-    double hold() {
-        return gates.isEmpty() ? 0 : gates.getFirst().share;
-    }
-
-    /** He shows this as soon as he can, whatever his health is (tests). */
-    void next(Act feat) {
-        then = feat;
-    }
-
-    /** Whether nothing hurts him now, whatever hits him. */
+    @Override
     boolean immune() {
-        return act == Act.ENTER || act == Act.RAGE || act.feat();
+        return super.immune() || act() == Act.RAGE;
     }
 
-    /** The share of health the last failure gave back to him; asking for it takes it. */
-    double healed() {
-        double got = healed;
-        healed = 0;
-        return got;
-    }
-
-    /** How much of a blow a part takes: 0 when it cannot be reached at all. */
+    @Override
     double share(Part part) {
-        return switch (act) {
+        return switch (act()) {
             case STUN -> part == Part.HEAD ? dazed : 1;
             case SLAM -> {
-                boolean first = part == paw(side), second = twice && part == paw(-side);
+                boolean first = part == arm(side), second = twice && part == arm(-side);
                 if (first && stuck(impact) || second && stuck(impact + ECHO)) yield 1.5;
                 yield part == Part.HEAD || first || second ? 0 : RESTING;
             }
-            case SWEEP -> part == paw(side) ? stuck(impact + ACROSS) ? 1.5 : 0 : 0;
+            case SWEEP -> part == arm(side) ? stuck(impact + ACROSS) ? 1.5 : 0 : 0;
             case BITE -> part == Part.HEAD ? stuck(impact) ? 1.5 : 0 : RESTING;
             case WATCH, SHARDS -> part == Part.HEAD ? 0 : RESTING;
             default -> 0;
@@ -376,29 +254,19 @@ final class WyrmFight {
     /** Ticks a sweep takes from one side to the other. */
     static final int ACROSS = 14;
 
-    static Part paw(int side) {
-        return side > 0 ? Part.RIGHT : Part.LEFT;
-    }
-
-    /** Whether what hit the floor {@code from} ticks into the act is still stuck there. */
-    private boolean stuck(int from) {
-        return at >= from && at < from + open;
-    }
-
-    /** Whether somebody at this spot will be hurt if they stay. */
+    @Override
     boolean threatens(double x, double z) {
-        for (Mark mark : marks) if (now <= mark.hit && mark.ground.hits(x, z)) return true;
-        for (Fall fall : falls) if (now <= fall.hit && Math.hypot(x - fall.x, z - fall.z) <= fall.radius) return true;
+        if (super.threatens(x, z)) return true;
         // A paw that sweeps takes a moment to get to the other side.
-        if (act == Act.SWEEP && at >= impact && at < impact + ACROSS && swept(side, x, z))
+        if (act() == Act.SWEEP && at >= impact && at < impact + ACROSS && swept(side, x, z))
             if (side * x < side * sweeping(side, at - impact) + 1.6) return true;
         if (wave != null && wave.hits(z) && (wave.x(now) - x) * wave.way < 1) return true;
         return swoop != null && now <= swoop.hit + Swoop.PASS / 2 && swoop.hits(x, z);
     }
 
-    /** What the bar over the fight says, or null when it only needs his name. */
+    @Override
     String hint() {
-        return switch (act) {
+        return switch (act()) {
             case BREATH -> rocks.isEmpty() ? "LODOWY ODDECH" : "LODOWY ODDECH • schowaj się za skałą";
             case AVALANCHE -> "LAWINA • stań w przerwie";
             case ARMOUR ->
@@ -410,28 +278,16 @@ final class WyrmFight {
         };
     }
 
-    /** How much time is left to break the hearts, 1 to 0; negative when there is no such clock. */
+    @Override
     double clock() {
-        return act == Act.ARMOUR ? Math.clamp(1 - at / (double) ARMOUR, 0, 1) : -1;
+        return act() == Act.ARMOUR ? Math.clamp(1 - at / (double) ARMOUR, 0, 1) : -1;
     }
 
     // ---------------------------------------------------------------- the clock
 
-    /**
-     * One tick of the fight.
-     *
-     * @param party everybody, always in the same order
-     * @param health the share of health he has left
-     * @return who was hit
-     */
-    List<Blow> tick(List<Prey> party, double health) {
-        this.party = party;
-        blows.clear();
-        now++;
-        at++;
-        marks.removeIf(mark -> now > mark.hit);
-        fall();
-        switch (act) {
+    @Override
+    void play() {
+        switch (act()) {
             case SLAM -> slam();
             case SWEEP -> sweep();
             case BITE -> bite();
@@ -443,16 +299,10 @@ final class WyrmFight {
             case BLIZZARD -> blizzard();
             default -> {}
         }
-        if (at >= length) next(health);
-        return List.copyOf(blows);
     }
 
-    /** What he does now. */
-    private void next(double health) {
-        if (act.feat()) {
-            lastFeat = now;
-            shown.add(act);
-        }
+    @Override
+    void clear() {
         rocks.clear();
         hearts.clear();
         fires.clear();
@@ -460,77 +310,41 @@ final class WyrmFight {
         swoop = null;
         breath = Double.NaN;
         twice = false;
-        if (then != null) {
-            Act what = then;
-            then = null;
-            begin(what);
-            return;
-        }
-        if (!gates.isEmpty() && health <= gates.getFirst().share + 1e-9) {
-            Act feat = gates.removeFirst().feat;
-            // Whoever comes back into a fight that was nearly over does not see everything at once.
-            while (!gates.isEmpty() && health < gates.getFirst().share - 1e-9) feat = gates.removeFirst().feat;
-            // The armour is what he does in the middle of the fight, as soon as he has changed.
-            if (feat == Act.RAGE) then = Act.ARMOUR;
-            begin(feat);
-            return;
-        }
-        if (act != Act.WATCH && act != Act.STUN) {
-            watch(awakened ? 9 : 16);
-            return;
-        }
-        if (now - lastFeat > PATIENCE && !shown.isEmpty()) {
-            List<Act> known = shown.stream().filter(feat -> feat != Act.ARMOUR).toList();
-            if (!known.isEmpty()) {
-                begin(known.get(random.nextInt(known.size())));
-                return;
-            }
-        }
-        focus();
+    }
+
+    /** The armour is what he does in the middle of the fight, as soon as he has changed. */
+    @Override
+    Act after(Act feat) {
+        return feat == Act.RAGE ? Act.ARMOUR : null;
+    }
+
+    @Override
+    boolean repeats(Act feat) {
+        return feat != Act.ARMOUR;
+    }
+
+    @Override
+    Act choose() {
         Prey prey = prey();
         Act[] turns = awakened
                 ? new Act[] {Act.SLAM, Act.BITE, Act.SWEEP, Act.SHARDS, Act.BITE}
                 : new Act[] {Act.SLAM, Act.BITE, Act.SHARDS, Act.SLAM, Act.SWEEP, Act.BITE};
         Act what = turns[turn++ % turns.length];
         // A paw does not reach those who keep their distance.
-        if (what == Act.SLAM && prey.z > REACH_Z + 2.4 || what == Act.SWEEP && prey.z > 1) what = Act.BITE;
+        if (what == Act.SLAM && prey.z() > REACH_Z + 2.4 || what == Act.SWEEP && prey.z() > 1) what = Act.BITE;
         // Nor do his jaws reach the far end: from there one only waits for the next shards.
-        if (what == Act.BITE && turn % 2 == 0 && Math.hypot(prey.x, prey.z - NECK_Z) > BITE + 1) what = Act.SHARDS;
-        begin(what);
+        if (what == Act.BITE && turn % 2 == 0 && Math.hypot(prey.x(), prey.z() - NECK_Z) > BITE + 1) what = Act.SHARDS;
+        return what;
     }
 
-    private void focus() {
-        for (int i = 0; i < party.size(); i++) {
-            focus = (focus + 1) % party.size();
-            if (prey().up) return;
-        }
-    }
-
-    private void watch(int ticks) {
-        act = Act.WATCH;
-        at = 0;
-        length = ticks;
-    }
-
-    /** He falls on the ice and lies there. */
-    private void stun(int ticks, double share) {
-        act = Act.STUN;
-        at = 0;
-        length = ticks;
-        dazed = share;
-    }
-
-    void begin(Act what) {
-        act = what;
-        at = 0;
-        clean = true;
-        caught.clear();
+    @Override
+    void start(Act what) {
         Prey prey = prey();
         switch (what) {
             case SLAM -> {
-                side = Math.abs(prey.x) < 1.5 ? (turn % 2 == 0 ? 1 : -1) : prey.x > 0 ? 1 : -1;
-                goalX = pawX(side, prey.x);
-                goalZ = Math.clamp(prey.z, -7, REACH_Z);
+                side = Math.abs(prey.x()) < 1.5 ? (turn % 2 == 0 ? 1 : -1) : prey.x() > 0 ? 1 : -1;
+                goalX = pawX(side, prey.x());
+                goalZ = Math.clamp(prey.z(), -7, REACH_Z);
                 impact = awakened ? 21 : 27;
                 open = awakened ? 46 : 62;
                 twice = awakened;
@@ -538,24 +352,24 @@ final class WyrmFight {
                 length = impact + (twice ? ECHO : 0) + open + 14;
             }
             case SWEEP -> {
-                side = prey.x > 0 ? 1 : -1;
+                side = prey.x() > 0 ? 1 : -1;
                 impact = awakened ? 22 : 28;
                 open = awakened ? 34 : 44;
                 int from = side;
                 marks.add(new Mark(
-                        (x, z) -> Lair.inside(x, z) && swept(from, x, z), (x, z) -> -from * x, now, now + impact));
+                        (x, z) -> SHELF.inside(x, z) && swept(from, x, z), (x, z) -> -from * x, now, now + impact));
                 length = impact + ACROSS + open + 16;
             }
             case BITE -> {
-                double angle = Math.clamp(Math.atan2(prey.x, prey.z - NECK_Z), -.72, .72);
-                double far = Math.clamp(Math.hypot(prey.x, prey.z - NECK_Z) + 3, 13, BITE);
+                double angle = Math.clamp(Math.atan2(prey.x(), prey.z() - NECK_Z), -.72, .72);
+                double far = Math.clamp(Math.hypot(prey.x(), prey.z() - NECK_Z) + 3, 13, BITE);
                 goalX = far * Math.sin(angle);
                 goalZ = NECK_Z + far * Math.cos(angle);
                 impact = awakened ? 23 : 30;
                 open = awakened ? 44 : 58;
                 double gx = goalX, gz = goalZ;
                 marks.add(new Mark(
-                        (x, z) -> Lair.inside(x, z) && lane(gx, gz, x, z),
+                        (x, z) -> SHELF.inside(x, z) && lane(gx, gz, x, z),
                         (x, z) -> Math.hypot(x, z - NECK_Z),
                         now,
                         now + impact));
@@ -608,31 +422,11 @@ final class WyrmFight {
         return side * Math.clamp(side * x, -2, 14.5);
     }
 
-    private void circle(double x, double z, double radius, int warn) {
-        marks.add(new Mark(
-                (px, pz) -> Lair.inside(px, pz) && Math.hypot(px - x, pz - z) <= radius,
-                (px, pz) -> Math.hypot(px - x, pz - z),
-                now,
-                now + warn));
-    }
-
-    private void hit(int who, int damage, boolean dodge, double fromX, double fromZ) {
-        Prey prey = party.get(who);
-        double x = prey.x - fromX, z = prey.z - fromZ, far = Math.max(.1, Math.hypot(x, z));
-        blows.add(new Blow(who, damage, dodge, x / far, z / far));
-        clean = false;
-    }
-
-    private void strike(Ground ground, int damage, boolean dodge, double fromX, double fromZ) {
-        for (int i = 0; i < party.size(); i++)
-            if (party.get(i).up && ground.hits(party.get(i).x, party.get(i).z)) hit(i, damage, dodge, fromX, fromZ);
-    }
-
     private void slam() {
         if (twice && at == impact - EARLY) {
             Prey prey = prey();
-            secondX = pawX(-side, prey.x);
-            secondZ = Math.clamp(prey.z, -7, REACH_Z);
+            secondX = pawX(-side, prey.x());
+            secondZ = Math.clamp(prey.z(), -7, REACH_Z);
             // Two paws need two places.
             if (Math.hypot(secondX - goalX, secondZ - goalZ) < 5) secondX = goalX - side * 5;
             circle(secondX, secondZ, PAW, ECHO + EARLY);
@@ -657,10 +451,10 @@ final class WyrmFight {
         double from = sweeping(side, at - impact), to = sweeping(side, at - impact + 1);
         for (int i = 0; i < party.size(); i++) {
             Prey prey = party.get(i);
-            if (!prey.up || caught.contains(i) || !swept(side, prey.x, prey.z)) continue;
-            if (side * prey.x > side * from + 1.6 || side * prey.x < side * to - 1.6) continue;
+            if (!prey.up() || caught.contains(i) || !swept(side, prey.x(), prey.z())) continue;
+            if (side * prey.x() > side * from + 1.6 || side * prey.x() < side * to - 1.6) continue;
             caught.add(i);
-            hit(i, SWEEP_HURTS, true, prey.x + side, prey.z - .5);
+            hit(i, SWEEP_HURTS, true, prey.x() + side, prey.z() - .5);
         }
     }
 
@@ -676,37 +470,17 @@ final class WyrmFight {
 
     private void shards() {
         int volleys = awakened ? 4 : 3;
-        if (at % 16 == 1 && at / 16 < volleys) volley(awakened ? 6 : 4, 24);
+        if (at % 16 == 1 && at / 16 < volleys) volley(awakened ? 6 : 4, 24, SHARD);
     }
 
-    /** One shard for everybody and some more around them. */
-    private void volley(int more, int warn) {
-        for (Prey prey : party) if (prey.up) shard(prey.x, prey.z, warn);
-        for (int i = 0; i < more; i++) {
-            Prey prey = party.get(random.nextInt(party.size()));
-            double angle = random.nextDouble() * 2 * Math.PI, far = 3.4 + 5 * random.nextDouble();
-            shard(prey.x + far * Math.cos(angle), prey.z + far * Math.sin(angle), warn);
-        }
+    @Override
+    int hurts(Fall fall) {
+        return fall.big() ? ROCK_HURTS : SHARD_HURTS;
     }
 
-    private void shard(double x, double z, int warn) {
-        if (Lair.edge(x, z) > -.8) return;
-        for (Fall fall : falls) if (now < fall.hit && Math.hypot(fall.x - x, fall.z - z) < 2 * SHARD) return;
-        falls.add(new Fall(x, z, SHARD, now, now + warn, false));
-    }
-
-    private void fall() {
-        for (Fall fall : falls) {
-            if (fall.hit != now) continue;
-            strike(
-                    (x, z) -> Math.hypot(x - fall.x, z - fall.z) <= fall.radius,
-                    fall.rock ? ROCK_HURTS : SHARD_HURTS,
-                    true,
-                    fall.x,
-                    fall.z);
-            if (fall.rock && act == Act.BREATH) rocks.add(new Rock(fall.x, fall.z));
-        }
-        falls.removeIf(fall -> now > fall.hit + 1);
+    @Override
+    void landed(Fall fall) {
+        if (fall.big() && act() == Act.BREATH) rocks.add(new Rock(fall.x(), fall.z()));
     }
 
     // ---------------------------------------------------------------- feats
@@ -730,7 +504,7 @@ final class WyrmFight {
         Rock rock = stopping(way);
         if (rock != null) return Math.hypot(rock.x - MOUTH_X, rock.z - MOUTH_Z) - Rock.RADIUS * .6;
         double sin = Math.abs(Math.sin(way)), cos = Math.cos(way);
-        return Math.min((Lair.SIDE + 1) / Math.max(1e-6, sin), (Lair.SOUTH + 1 - MOUTH_Z) / Math.max(1e-6, cos));
+        return Math.min((SHELF.side + 1) / Math.max(1e-6, sin), (SHELF.south + 1 - MOUTH_Z) / Math.max(1e-6, cos));
     }
 
     /** The first rock that stands in the middle of the breath when it goes that way, or null. */
@@ -763,7 +537,7 @@ final class WyrmFight {
             List<Rock> shelter = List.copyOf(rocks);
             int way = sweepWay;
             marks.add(new Mark(
-                    (x, z) -> Lair.inside(x, z) && shelter.stream().noneMatch(rock -> rock.shades(x, z)),
+                    (x, z) -> SHELF.inside(x, z) && shelter.stream().noneMatch(rock -> rock.shades(x, z)),
                     (x, z) -> way * angle(x, z),
                     now,
                     now + sweepAt - at));
@@ -773,15 +547,16 @@ final class WyrmFight {
         breath = sweepWay * (-WIDE + 2 * WIDE * t / SWEEP);
         for (int i = 0; i < party.size(); i++) {
             Prey prey = party.get(i);
-            if (!prey.up || caught.contains(i) || Math.abs(angle(prey.x, prey.z) - breath) > BEAM) continue;
-            if (shaded(prey.x, prey.z)) continue;
+            if (!prey.up() || caught.contains(i) || Math.abs(angle(prey.x(), prey.z()) - breath) > BEAM) continue;
+            if (shaded(prey.x(), prey.z())) continue;
             caught.add(i);
             hit(i, BREATH_HURTS, false, MOUTH_X, MOUTH_Z);
         }
         if (t < SWEEP) return;
         breath = Double.NaN;
         // A rock that saved somebody is gone; the others only crack.
-        boolean used = rocks.removeIf(rock -> party.stream().anyMatch(prey -> prey.up && rock.shades(prey.x, prey.z)));
+        boolean used =
+                rocks.removeIf(rock -> party.stream().anyMatch(prey -> prey.up() && rock.shades(prey.x(), prey.z())));
         if (!used && !rocks.isEmpty()) rocks.remove(random.nextInt(rocks.size()));
         rocks.forEach(rock -> rock.cracked = true);
         caught.clear();
@@ -793,14 +568,6 @@ final class WyrmFight {
         }
         sweepWay = -sweepWay;
         sweepAt = at + AGAIN;
-    }
-
-    /** A feat took a lot out of him: the longer the better the party did. */
-    private void tire() {
-        lastFeat = now;
-        shown.add(act);
-        boolean well = clean;
-        stun(well ? 84 : 50, 1.5);
     }
 
     private int warning() {
@@ -820,7 +587,7 @@ final class WyrmFight {
             return;
         }
         if (t == 0) {
-            double before = wave == null ? prey().z : wave.gap;
+            double before = wave == null ? prey().z() : wave.gap;
             double gap;
             int tries = 0;
             do gap = -7 + 19 * random.nextDouble();
@@ -832,11 +599,11 @@ final class WyrmFight {
         double from = wave.x(now - 1), to = wave.x(now);
         for (int i = 0; i < party.size(); i++) {
             Prey prey = party.get(i);
-            if (!prey.up || wave.struck.contains(i) || !wave.hits(prey.z)) continue;
-            double ahead = (prey.x - from) * wave.way, behind = (prey.x - to) * wave.way;
+            if (!prey.up() || wave.struck.contains(i) || !wave.hits(prey.z())) continue;
+            double ahead = (prey.x() - from) * wave.way, behind = (prey.x() - to) * wave.way;
             if (behind > .9 || ahead < -.4) continue;
             wave.struck.add(i);
-            hit(i, WAVE_HURTS, false, prey.x - wave.way, prey.z);
+            hit(i, WAVE_HURTS, false, prey.x() - wave.way, prey.z());
         }
     }
 
@@ -845,23 +612,21 @@ final class WyrmFight {
     private void armour() {
         if (hearts.stream().noneMatch(Heart::whole)) {
             falls.clear();
-            lastFeat = now;
-            shown.add(act);
+            shown(act());
             hearts.clear();
             stun(120, 2);
             return;
         }
         if (at < ARMOUR) {
-            if (at > 50 && at % 44 == 0) volley(1, 26);
+            if (at > 50 && at % 44 == 0) volley(1, 26, SHARD);
             return;
         }
-        if (at == ARMOUR) marks.add(new Mark(Lair::inside, Math::hypot, now, now + NOVA));
+        if (at == ARMOUR) marks.add(new Mark(SHELF::inside, Math::hypot, now, now + NOVA));
         if (at == ARMOUR + NOVA) {
             strike((x, z) -> true, NOVA_HURTS, false, 0, NECK_Z);
-            healed = .06;
+            heals(.06);
             hearts.clear();
-            lastFeat = now;
-            shown.add(act);
+            shown(act());
             watch(30);
         }
     }
@@ -886,7 +651,7 @@ final class WyrmFight {
             Prey prey = prey();
             Fire goal = fires.stream()
                     .filter(fire -> fire.lit)
-                    .min(java.util.Comparator.comparingDouble(fire -> Math.hypot(fire.x - prey.x, fire.z - prey.z)))
+                    .min(java.util.Comparator.comparingDouble(fire -> Math.hypot(fire.x - prey.x(), fire.z - prey.z())))
                     .orElseThrow();
             // Slanted away from the middle, so he takes this fire and no other.
             double angle = .25 + .2 * random.nextDouble(), out = goal.z > FIRE_Z ? 1 : -1;
@@ -897,16 +662,18 @@ final class WyrmFight {
             swoop = new Swoop(goal.x, goal.z, back * wayX, back * wayZ, now, now + 48);
             Swoop s = swoop;
             caught.clear();
-            marks.add(new Mark((x, z) -> Lair.inside(x, z) && s.hits(x, z), s::along, now, s.hit + Swoop.PASS / 2 - 1));
+            marks.add(
+                    new Mark((x, z) -> SHELF.inside(x, z) && s.hits(x, z), s::along, now, s.hit + Swoop.PASS / 2 - 1));
         }
         if (swoop == null) return;
         Swoop s = swoop;
         for (int i = 0; now > s.hit && i < party.size(); i++) {
             Prey prey = party.get(i);
-            if (!prey.up || caught.contains(i) || !s.hits(prey.x, prey.z)) continue;
-            if (s.along(prey.x, prey.z) > s.flown(now) + 2) continue;
+            if (!prey.up() || caught.contains(i) || !s.hits(prey.x(), prey.z())) continue;
+            if (s.along(prey.x(), prey.z()) > s.flown(now) + 2) continue;
             caught.add(i);
-            if (s.along(prey.x, prey.z) > s.flown(now) - 4) hit(i, SWOOP_HURTS, true, prey.x - s.wayX, prey.z - s.wayZ);
+            if (s.along(prey.x(), prey.z()) > s.flown(now) - 4)
+                hit(i, SWOOP_HURTS, true, prey.x() - s.wayX, prey.z() - s.wayZ);
         }
         if (now == s.hit + Swoop.PASS / 2) {
             for (Fire fire : fires) if (s.hits(fire.x, fire.z)) fire.lit = false;
@@ -924,17 +691,16 @@ final class WyrmFight {
     private void freeze() {
         for (int i = 0; i < party.size(); i++) {
             Prey prey = party.get(i);
-            boolean warm = !prey.up || fires.stream().anyMatch(fire -> fire.warms(prey.x, prey.z));
+            boolean warm = !prey.up() || fires.stream().anyMatch(fire -> fire.warms(prey.x(), prey.z()));
             cold[i] = warm ? 0 : cold[i] + 1;
             if (cold[i] > GRACE && cold[i] % 10 == 0) {
-                blows.add(new Blow(i, COLD_HURTS, false, 0, 0));
-                clean = false;
+                hit(new Blow(i, COLD_HURTS, false, 0, 0, 0));
             }
         }
     }
 
     /** How cold somebody is, 0 to 1: at 1 it begins to hurt. */
     double chill(int who) {
-        return act == Act.BLIZZARD ? Math.min(1, cold[who] / (double) GRACE) : 0;
+        return act() == Act.BLIZZARD ? Math.min(1, cold[who] / (double) GRACE) : 0;
     }
 }

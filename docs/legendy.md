@@ -187,6 +187,12 @@ Skeld nie wchodzi do sali. Wisi na skraju przepaści, a walczy łapami, szyją i
 
 Do sprawdzania: `/legendyadmin smok [loch 11–15] [oddech|lawina|pancerz|zamiec]` zaczyna samą walkę ze Skeldem, bez wyprawy i bez nagród. Z nazwą popisu smok zaczyna od niego.
 
+## Kragor w swoim kraterze (lochy 26–30)
+
+Kragor stoi po pas w lawie i bije w skałę pięściami większymi od gracza. Pięść, która uderzy, na chwilę więźnie i świeci na złoto: wtedy się ją bije. Uderzenie obiema pięściami wysyła falę ognia, którą trzeba przeskoczyć. Cztery razy w walce robi popis: przed deszczem bomb staje się w zielonym świetle, przed rosnącą lawą skacze się z kolumny na kolumnę, a gdy zastygnie w skorupie, trzeba stanąć na złotym pęknięciu i odskoczyć, żeby uderzył w nie własną pięścią. Trzy pęknięcia rozbijają skorupę. Po udanym popisie Kragor leży ogłuszony i odsłania głowę.
+
+Do sprawdzania: `/legendyadmin kragor [loch 26–30] [bomby|skorupa|lawa]` zaczyna samą walkę, bez wyprawy i bez nagród. Z nazwą popisu Kragor zaczyna od niego.
+
 ## Koloseum
 
 Wybierz slot 9 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Kliknij stanowisko: Wylęgarnię, Broń, Zbroję, Alchemika, Pomocników, Gildię, Próby Mistrzów, Ranking, plac albo wejście. LPM otwiera okno od razu, PPM przenosi na miejsce. Po przeniesieniu patrzysz na stanowisko, a przy Pomocnikach od razu otwiera się Twoja drużyna. Kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 7 otwiera menu Legend, a slot 8 (szmaragd) sklep mcoin. Kompas przenosi tylko osobę, która go używa, działa poza walką i nie częściej niż co 2 sekundy.

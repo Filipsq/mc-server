@@ -20,7 +20,7 @@ final class Vault {
      * World z of row 0 of the first dungeon, north of every old hall; each dungeon gets its own stretch. Move it
      * whenever the layout changes: chunks a server already generated keep the old layout forever.
      */
-    static final int ORIGIN = -150000, SPAN = 9 * PITCH + 8;
+    static final int ORIGIN = -191000, SPAN = 9 * PITCH + 8;
 
     /** Spawn points of later waves, as offsets from the middle of a hall: east and north. */
     static final int[][] NESTS = {{-15, -10}, {15, -10}, {-15, 10}, {15, 10}, {0, 12}};
@@ -69,16 +69,9 @@ final class Vault {
         return floor < 0 || arena(floor);
     }
 
-    /** The region whose lord is too big for the round arena and waits in a lair of his own. */
-    static final int GIANT = 2;
-
-    /** Whether the boss of this dungeon is fought in a {@link Lair}. */
-    static boolean lair(int level) {
-        return level / 5 == GIANT;
-    }
-
     static Shape shape(int level, int floor) {
-        if (floor == Chart.BOSS_FLOOR && lair(level)) return Shape.LAIR;
+        Lair lair = floor == Chart.BOSS_FLOOR ? Lair.of(level / 5) : null;
+        if (lair != null) return Shape.of(lair);
         return single(floor) ? Shape.ARENA : Shape.HALL;
     }
 

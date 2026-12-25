@@ -927,7 +927,7 @@ final class Expedition {
     Location spawn() {
         if (delve != null && battle != null) return delve.spawn();
         if (battle == null) return at(Colosseum.spot(Colosseum.Stand.SPAWN));
-        Location at = center().add(0, 0, hall == null ? 6 : hall == Wilds.Shape.LAIR ? Lair.ENTRY : 13);
+        Location at = center().add(0, 0, hall == null ? 6 : hall.lair != null ? hall.lair.entry : 13);
         at.setYaw(180);
         return at;
     }
@@ -1139,29 +1139,31 @@ final class Expedition {
         practice(level, middle, Wilds.Shape.HALL, "<aqua>Kryształ", this::besiege);
     }
 
-    /** What the boss of a {@link Lair} shows first in a test, or null. */
-    private WyrmFight.Act feat;
+    /** The word of what the boss of a {@link Lair} shows first in a test, or null. */
+    private String feat;
 
     /**
      * Test of a boss with a fight of his own, in his lair. In the test already, the fight starts over.
      *
-     * @param first the feat he begins with, or null
+     * @param first the word of the feat he begins with, or null
      */
-    void practiceDuel(int level, WyrmFight.Act first) {
+    void practiceDuel(int level, String first) {
         feat = first;
-        if (practising() && hall == Wilds.Shape.LAIR && battle.level == level) {
+        Wilds.Shape lair = Vault.shape(level, Chart.BOSS_FLOOR);
+        if (practising() && hall == lair && battle.level == level) {
             if (arrival == null) duel();
             return;
         }
         Location middle = new Location(world, x + .5, 65, Vault.originZ(level) - Vault.middle(Chart.BOSS_FLOOR) + .5);
-        practice(level, middle, Wilds.Shape.LAIR, "<aqua>" + Battle.BOSSES[level / 5], this::duel);
+        practice(level, middle, lair, "<aqua>" + Battle.BOSSES[level / 5], this::duel);
     }
 
     private void duel() {
         battle.health = battle.vigor;
         summonBoss(false);
         for (Member m : party)
-            m.tell("<gold>Test bossa • <gray>/legendyadmin smok zaczyna od nowa, /legendyadmin koniec wraca na plac");
+            m.tell("<gold>Test bossa • <gray>/legendyadmin " + hall.lair.word
+                    + " zaczyna od nowa, /legendyadmin koniec wraca na plac");
     }
 
     /** The test of the crystal begins, or begins again. */
@@ -1443,8 +1445,9 @@ final class Expedition {
                         Title.title(text("<gold>" + name), text("<aqua>Sala " + battle.wave + "/10 • " + pack.hint())));
             return;
         }
-        if (boss && (delve != null ? delve.shape() : hall) == Wilds.Shape.LAIR) {
-            duel = new WyrmStage(this, feat);
+        Wilds.Shape here = delve != null ? delve.shape() : hall;
+        if (boss && here != null && here.lair != null) {
+            duel = Duel.in(here.lair, this, feat);
             feat = null;
             target = duel.mark();
             gauge(org.bukkit.boss.BarColor.RED);
@@ -1934,7 +1937,7 @@ final class Expedition {
                 place = CompanionFlank.beside(eyes, foe, BREADTH, half, post.side(), threatened());
             } else if (post.style().shy()) place = CompanionFlank.clear(place, foe);
         }
-        double reach = delve != null ? delve.reach() : hall == null ? 12 : hall == Wilds.Shape.LAIR ? 24 : 20;
+        double reach = delve != null ? delve.reach() : hall == null ? 12 : hall.lair != null ? 24 : 20;
         Vec middle = new Vec(center().getX(), place.y(), center().getZ()), radial = place.sub(middle);
         return radial.length() > reach ? middle.add(radial.unit().mul(reach)) : place;
     }
@@ -1951,7 +1954,7 @@ final class Expedition {
             return place.add(new Vec(0, size.foot(), 0));
         }
         double ground = CompanionGround.at(world, place.x(), place.y(), place.z());
-        return Double.isNaN(ground) ? place : new Vec(place.x(), ground, place.z());
+        return Double.isNaN(ground) ? place : new Vec(place.x(), afloat(place.x(), ground, place.z()), place.z());
     }
 
     /**
@@ -2181,9 +2184,16 @@ final class Expedition {
             if (distance > 5) walk.stuck += distance > 8 ? 2 : 1;
             if (walk.stuck >= 8) walk.ghost = true;
         } else walk.stuck = 0;
-        double rise = ground - feet;
+        double rise = afloat(here.getX(), ground, here.getZ()) - feet;
         if (Math.abs(rise) > .001) here.setY(before.getY() + (Math.abs(rise) < 2.5 ? rise : rise * .6));
         return held;
+    }
+
+    /** The height of the ground there, or of what has flooded it. */
+    private double afloat(double x, double ground, double z) {
+        if (duel == null) return ground;
+        Location middle = center();
+        return Math.max(ground, middle.getY() + duel.surface(x - middle.getX(), z - middle.getZ()));
     }
 
     /** From how near an enemy companions run to it for a plain blow. */

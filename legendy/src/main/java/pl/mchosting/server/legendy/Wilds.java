@@ -17,21 +17,36 @@ final class Wilds {
         ARENA(1),
         /** A round room of the ten-room challenges; they stand close together, so their caves lead only sideways. */
         ROUND(2),
-        /** The shelf over an abyss where a giant boss is fought (see {@link Lair}); nothing comes out of its walls. */
-        LAIR(0);
+        /** Where a boss with a fight of his own waits; nothing else comes out of its walls. */
+        SHELF(Lair.SHELF),
+        CRATER(Lair.CRATER);
 
         /** How many caves a room of this shape has. */
         final int caves;
+        /** The lair it is, or null. */
+        final Lair lair;
 
         Shape(int caves) {
             this.caves = caves;
+            lair = null;
+        }
+
+        Shape(Lair lair) {
+            caves = 0;
+            this.lair = lair;
+        }
+
+        /** The room of a lair. */
+        static Shape of(Lair lair) {
+            for (Shape shape : values()) if (shape.lair == lair) return shape;
+            throw new IllegalArgumentException(lair + " has no room");
         }
 
         /** Distance from the edge of the open ground: negative on it, positive in the cliffs. */
         double edge(double x, double z) {
             if (this == ARENA) return Math.hypot(x, z) - 13.6;
             if (this == ROUND) return Math.hypot(x, z) - 12.4;
-            if (this == LAIR) return Lair.edge(x, z);
+            if (lair != null) return lair.edge(x, z);
             double qx = Math.abs(x) - (Vault.HALF_X + .5 - CORNER), qz = Math.abs(z) - (Vault.HALF_Z + .5 - CORNER);
             return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - CORNER;
         }
@@ -41,7 +56,7 @@ final class Wilds {
                 case HALL -> HALL_CAVES;
                 case ARENA -> ARENA_CAVES;
                 case ROUND -> ROUND_CAVES;
-                case LAIR -> List.of();
+                case SHELF, CRATER -> List.of();
             };
         }
     }

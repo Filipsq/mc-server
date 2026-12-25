@@ -33,6 +33,26 @@ interface Duel {
         double share();
     }
 
+    /**
+     * The fight that belongs to a lair.
+     *
+     * @param feat the word of the feat he shows as soon as he has come, or null (tests)
+     */
+    static Duel in(Lair lair, Expedition room, String feat) {
+        return switch (lair) {
+            case SHELF -> new WyrmStage(room, feat);
+            case CRATER -> new KragorStage(room, feat);
+        };
+    }
+
+    /** The words of the great feats of the boss of a lair. */
+    static List<String> feats(Lair lair) {
+        return switch (lair) {
+            case SHELF -> DuelFight.words(WyrmFight.Act.class);
+            case CRATER -> DuelFight.words(KragorFight.Act.class);
+        };
+    }
+
     /** What can be hurt now; empty while nothing hurts him. */
     List<Limb> limbs();
 
@@ -54,6 +74,11 @@ interface Duel {
 
     /** Whether whoever stays at a spot, relative to the arena, will be hurt. */
     boolean threatens(double x, double z);
+
+    /** How high over the floor of the arena companions walk there: they do not wade through what has flooded it. */
+    default double surface(double x, double z) {
+        return 0;
+    }
 
     /** His time goes on by a frame of five ticks; without this he stands still. */
     void frame();
