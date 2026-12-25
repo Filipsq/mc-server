@@ -457,8 +457,8 @@ Skeld (kraina 2, lochy 11–15), Kragor (kraina 5, lochy 26–30) i Veyra (krain
 areny, a gracz bije ich po głowie i po łapach. Król Goblinów (kraina 0, lochy 1–5), Avar (kraina 1, lochy 6–10), Koronowany
 Krab (kraina 3, lochy 16–20) i Jadeitowa Kitsune (kraina 6, lochy 31–35) chodzą po tej samej podłodze co gracz i biją się z
 nim wręcz. Matka Zarodników (kraina 4, lochy 21–25) rośnie na środku polany i nie rusza się z miejsca. Geodowy Strażnik
-(kraina 7, lochy 36–40) toczy się po jaskini jako kula albo wisi nad podłogą i strzela. Ostatni boss, Nox (lochy 46–50),
-dalej walczy po staremu w okrągłej sali.
+(kraina 7, lochy 36–40) toczy się po jaskini jako kula albo wisi nad podłogą i strzela. Nox (kraina 9, lochy 46–50) znika w
+posadzce i wyrasta graczowi za plecami. Okrągła sala i dawni, mali bossowie zostali w Boss Rushu, w Wieży i w Rajdzie.
 
 ### Co jest wspólne
 
@@ -476,14 +476,14 @@ dalej walczy po staremu w okrągłej sali.
 - Kto wejdzie w głowę, łapę albo ramię, tego gra wypycha na bok (`DuelStage.solids`), a przy ścianie wzdłuż niej
   (`Lair.along`), żeby kamera nie była w środku modelu.
 - Testy grają w to na sucho (`WyrmFightTest`, `KragorFightTest`, `VeyraFightTest`, `WarlordFightTest`, `LancerFightTest`,
-  `EmperorFightTest`, `MatronFightTest`, `VixenFightTest`, `CitadelFightTest`): kto robi to, o co prosi popis, ma wyjść
-  cały, kto stoi w miejscu, ma oberwać.
+  `EmperorFightTest`, `MatronFightTest`, `VixenFightTest`, `CitadelFightTest`, `NoxFightTest`): kto robi to, o co prosi
+  popis, ma wyjść cały, kto stoi w miejscu, ma oberwać.
 - Po wygranej w lochu sala czeka, aż boss skończy upadać (`Duel.over`), dopiero potem pokazuje wynik.
 
 ### Jak dodać następnego
 
 1. Wpis w `Lair` i w `Wilds.Shape`, klasa układająca bloki (jak `FrostLair`, `CraterLair`, `SummitLair`, `CampLair`,
-   `CourtLair`, `ReefLair`, `GladeLair`, `ShrineLair`, `CavernLair`). Potem przesunąć `Vault.ORIGIN`.
+   `CourtLair`, `ReefLair`, `GladeLair`, `ShrineLair`, `CavernLair`, `RuinsLair`). Potem przesunąć `Vault.ORIGIN`.
 2. `<Boss>Fight` (zasady i liczby trudności), `<Boss>Motion` (ruch), `<Boss>Props` (rzeczy na arenie), `<Boss>Stage`
    (dźwięki, iskry, gdzie ciało jest twarde). Dopisać go w `Duel.in` i `Duel.feats`; komenda powstaje sama.
 3. Model w `resourcepack/` na wzór `legendy_crater.py`; `legendy_giants.py` ma skóry 64 × 64 dla kolosów.
@@ -495,9 +495,10 @@ dalej walczy po staremu w okrągłej sali.
    Zarodników (`Vine` to pnącze z pięścią na końcu, `Mold` to plama na podłodze, `Carpet` pokazuje ją blokami tylko graczom).
    Bossa, który znika i pojawia się gdzie indziej, ma za wzór Kitsune. Rzecz, w którą też można uderzyć, choć to nie on, to
    `Limb.riddle`: kompani w nią nie celują i nie zepsują graczowi zagadki. Bossa z luźnych kawałków, które nie są ze sobą
-   połączone, i promienie światła ma za wzór Geodowy Strażnik (`CitadelMotion.Stone`, `CitadelProps.Beam`).
+   połączone, i promienie światła ma za wzór Geodowy Strażnik (`CitadelMotion.Stone`, `CitadelProps.Beam`). Niebo nad areną,
+   które bierze udział w walce, i pomocników bossa, którzy biją razem z nim, ma za wzór Nox (`NoxSky`, `NoxFaces`).
 5. Bardzo mocny gracz przechodzi od popisu do popisu i prawie nie widzi zwykłych ciosów. `DuelFight.between` mówi, ile ich
-   ma być między popisami co najmniej (na razie używa tego tylko Geodowy Strażnik: jeden).
+   ma być między popisami co najmniej (na razie używają tego Geodowy Strażnik i Nox: jeden).
 
 ### Skeld, Smok Szronu
 
@@ -740,6 +741,44 @@ dalej walczy po staremu w okrągłej sali.
 - Ruchu pilnuje `CitadelMotionTest`: żaden kawałek nie skacze, oko jest tam, gdzie zaczyna się jego promień, a działa stoją
   naprzeciwko swoich pasów.
 - Modele i tabele kości robi `resourcepack/legendy_citadel.py`. Druga postać to te same modele w innych kolorach.
+
+### Nox, Skoczek Cienia
+
+- Zabójca wysoki na około 7 kratek, w płaszczu z nocnego nieba. Mieszka w ruinach, które wiszą w kosmosie (`RuinsLair`): na
+  posadzce jest ośmioramienna gwiazda, na północy stoi kamienny sierp księżyca, a na brzegu trzy znicze (`Lair.HEARTHS`),
+  które są z bloków i zostają na całą walkę.
+- Znika w posadzce (`NoxFight.gone`) i wyrasta z niej gdzie indziej (`back`). Schowanego nic nie rani i nikogo nie wypycha,
+  a na podłodze widać plamę, która sunie tam, gdzie wstanie (`NoxProps.pool`).
+- Zwykłe ciosy: cięcie zza pleców (w drugiej fazie trzy pod rząd), wachlarz noży, który wbija się w posadzkę i wraca (pięć
+  noży, potem siedem i jeszcze jeden rzut), sierpy księżyca do przeskoczenia (trzy, potem pięć), gwiazda z pięciu cięć, w
+  której bezpieczny jest środek, a na koniec tylko on nie (w drugiej fazie dwie gwiazdy) i, tylko w drugiej fazie,
+  szachownica: cztery razy zapadają się inne pola. Zaczyna zawsze od cięcia zza pleców, a po przemianie od szachownicy, bo te
+  ciosy sięgają każdego. Reszta ma w każdej walce inną kolejność (`NoxFight.choose`), a między popisami jest zawsze co
+  najmniej jeden zwykły cios (`between`). Liczby do strojenia trudności są w `NoxFight`.
+
+| Popis | Przy życiu | Co zrobić | Kara |
+| --- | --- | --- | --- |
+| Ciemnica | 80%, w drugiej fazie przy 14% | trzymać się światła gwiazdy, która wędruje, i schodzić z drogi jego skoków | 14 co sekundę w ciemności, 18 za skok; gdy na koniec nikogo nie ma w świetle, gwiazda gaśnie: 30 i 3% życia dla niego |
+| Znicze | 50% | zanieść płomień ze środka do trzech zniczy w 32 sekundy | dotknięty cieniem gasi płomień: 10, a jego skokiem 16; po czasie noc spada na całą arenę: 40 i 6% życia dla niego |
+| Oko nocy | 32% | trzy razy zwabić promień na filar, stojąc za nim, i odejść, zanim filar pęknie | 6 co pół sekundy w promieniu, 16 za wybuch filaru; po pięciu spojrzeniach oko pali wszystko: 36 i 3% życia dla niego |
+
+- Po każdym zwykłym ciosie przez około 2,5 sekundy nie ma sił, świeci na złoto i przyjmuje trafienia razy 1,5. Po Ciemnicy i po
+  Oku nocy klęczy oślepiony, też razy 1,5, a po Zniczach razy 1,6, i zaraz potem zaczyna się druga faza.
+- Droga gwiazdy w Ciemnicy jest ustalona od początku (`NoxFight.wanders`), żeby skok mógł iść przez miejsce, w którym
+  gwiazda dopiero będzie. Podczas ostrzeżenia prawie stoi, a między skokami idzie wolniej niż gracz. Ciemność to zwykły efekt
+  gry (`DARKNESS`), w którym widać na jakieś 15 kratek, dlatego oczy, które się w niej zapalają, mają obrys.
+- W Zniczach cień goni tego, kto niesie płomień, ale nie wchodzi tam, gdzie jest jasno: do ogniska na środku i do zniczy,
+  które już płoną (`NoxFight.glows`). Ogień można wziąć także z nich. Kto niesie płomień, ma nad głową światełko, a zielony
+  słup pokazuje, dokąd iść.
+- Promień oka sunie wolniej, niż gracz chodzi. Filar zatrzymuje go tylko wtedy, gdy ktoś się za nim chowa
+  (`NoxFight.shades`), po innych promień się po prostu ześlizguje. Zielony pas za filarem pokazuje, dokąd promień nie sięga.
+- Słońce, księżyc, korona i oko to modele zawieszone nad areną (`NoxSky`). Pora dnia u graczy zmienia się razem z nimi
+  (`DuelStage.turns`), a po wygranej wraca dzień.
+- Dwie pozostałe twarze (`NoxFaces`) nie mają własnego życia ani miejsca w zasadach walki poza numerem przy ciosie (`who`).
+  Nie da się w nie trafić, ale wypychają gracza jak on sam.
+- Ruchu pilnuje `NoxMotionTest`: sztylety są na czerwonym polu w ticku ciosu, a nic nie skacze poza tym, gdy jest schowany.
+- Modele, skóry i tabele kości robi `resourcepack/legendy_eclipse.py`. Druga postać (`eclipse_fury`) to te same modele w innych
+  kolorach, więc obie mają te same kości.
 
 ### O czym pamiętać
 

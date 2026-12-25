@@ -112,6 +112,8 @@ def bosses(g):
     legendy_shrine.build()
     import legendy_citadel
     legendy_citadel.build()
+    import legendy_eclipse
+    legendy_eclipse.build()
     # The stiff bosses of old: their heads are pictures in the bestiary.
     for index in range(20):
         awake, biome = divmod(index, 10)

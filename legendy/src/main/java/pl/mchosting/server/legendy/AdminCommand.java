@@ -105,6 +105,7 @@ final class AdminCommand {
                 .then(duel(Lair.GLADE))
                 .then(duel(Lair.SHRINE))
                 .then(duel(Lair.CAVERN))
+                .then(duel(Lair.RUINS))
                 .then(duel(Lair.SHELF))
                 .then(duel(Lair.CRATER))
                 .then(duel(Lair.SUMMIT))
