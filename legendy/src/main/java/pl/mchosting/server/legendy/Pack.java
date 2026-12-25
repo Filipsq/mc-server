@@ -235,11 +235,11 @@ final class Pack {
             voice = pitch(region) * (size > 2 ? .85f : 1) * (float) (.92 + Math.random() * .16);
             skeleton = rig(id);
             Matrix4f first = matrix(nest ? Puppet.Pose.REST : puppet.start());
-            model = part(at, nest ? null : "legendy/foe" + id + "_body", first);
+            model = part(at, nest ? null : "legendy/foe" + id + "_body", first, size);
             if (!nest) {
                 for (Limb limb : Limb.values()) {
                     if (limb != Limb.BODY && skeleton.has(limb)) {
-                        limbs[limb.ordinal()] = part(at, "legendy/foe" + id + "_" + limb.key(), first);
+                        limbs[limb.ordinal()] = part(at, "legendy/foe" + id + "_" + limb.key(), first, size);
                     }
                 }
             }
@@ -265,8 +265,14 @@ final class Pack {
             return entrance != null && entrance.hidden(now);
         }
 
+        /**
+         * How far a unit reaches to every side and up from its feet in anything it does, in model heights. Whoever
+         * looks another way does not have to draw it ({@link Plaza#inSight}).
+         */
+        static final float ROOM = 3;
+
         /** One piece of the model; a spawner block without an item model. */
-        private static ItemDisplay part(Location at, String itemModel, Matrix4f matrix) {
+        private static ItemDisplay part(Location at, String itemModel, Matrix4f matrix, float size) {
             ItemStack item = new ItemStack(itemModel == null ? Material.SPAWNER : Material.CARVED_PUMPKIN);
             if (itemModel != null) item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", itemModel)));
             return at.getWorld().spawn(at, ItemDisplay.class, e -> {
@@ -277,6 +283,7 @@ final class Pack {
                 e.setBrightness(new Display.Brightness(15, 15));
                 e.setInterpolationDuration(Puppet.FRAME);
                 e.setTransformationMatrix(matrix);
+                Plaza.inSight(e, ROOM * size, ROOM * size);
             });
         }
 

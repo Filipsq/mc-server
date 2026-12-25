@@ -142,7 +142,7 @@ final class CompanionAttack implements VfxStage.Performer {
                 CombatData.acts().of(hero, owner.roster.stars[hero], outcome),
                 room.fray.focus(
                         owner,
-                        model.getLocation(),
+                        room.middle(model),
                         CombatData.acts().range(hero, owner.roster.stars[hero]),
                         1.35
                                 + CombatData.acts()
@@ -196,7 +196,8 @@ final class CompanionAttack implements VfxStage.Performer {
         pose = new CompanionPose(walk == null ? null : walk.rig, full, scale, act);
         if (walk != null) pose.alive(walk.seconds(), walk.strides(), walk.motion);
         palette = Fray.palette(hero, act);
-        home = model.getLocation();
+        home = room.middle(model);
+        if (walk != null) walk.roam(model);
         rest = new Vec(home.getX(), home.getY() + size.foot(), home.getZ());
         side = vec(owner.player.getLocation());
         feet = spot = returns = rest;
@@ -497,11 +498,10 @@ final class CompanionAttack implements VfxStage.Performer {
 
     private boolean finish(Location to) {
         duration(5);
-        model.teleport(to);
         if (walk != null) {
             walk.resume(pose.seconds(), pose.strides(), pose.walking());
-            for (ItemDisplay part : walk.legs) part.teleport(to);
-        }
+            walk.stand(model, to);
+        } else model.teleport(to);
         room.heroPose(model, stars, false);
         return false;
     }
@@ -509,17 +509,19 @@ final class CompanionAttack implements VfxStage.Performer {
     // ------------------------------------------------------------------ displays
 
     private void show(double stride) {
-        Location at = entity(feet);
-        model.teleport(at);
-        transform(model, pose.body(age, stride).scaleLocal((float) grown));
-        if (walk == null) return;
-        for (int i = 0; i < walk.legs.length; i++) {
-            walk.legs[i].teleport(at);
-            transform(walk.legs[i], pose.part(i).scaleLocal((float) grown));
+        Matrix4f body = pose.body(age, stride).scaleLocal((float) grown);
+        if (walk == null) {
+            model.teleport(entity(feet));
+            transform(model, body);
+            return;
         }
+        walk.stand(model, entity(feet));
+        transform(model, walk.raised(body));
+        for (int i = 0; i < walk.legs.length; i++)
+            transform(walk.legs[i], walk.raised(pose.part(i).scaleLocal((float) grown)));
     }
 
-    /** Where its displays are when its feet are at {@code feet}. Their models look the other way round. */
+    /** Where its middle is when its feet are at {@code feet}. Its models look the other way round. */
     private Location entity(Vec feet) {
         return new Location(room.world, feet.x(), feet.y() - size.foot(), feet.z(), Facing.wrap(yaw + 180), 0);
     }

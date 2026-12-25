@@ -393,6 +393,13 @@ final class Expedition {
         /** The colour of its magic. */
         int color = 0xFFFFFF;
 
+        /** Ticks until all of it is surely back from whatever it did. */
+        private static final int CALM = 10;
+
+        private CompanionRoom room = CompanionRoom.ANY;
+        /** For how many ticks it is still drawn wherever it reaches; 0 while it keeps to its room. */
+        private int roams = CALM;
+
         /** Its life in ticks and the strides its legs have made. */
         private int age;
 
@@ -412,8 +419,9 @@ final class Expedition {
         }
 
         /** The companion it belongs to, as big as it is shown; everybody has a rhythm of their own. */
-        void built(int hero, Size shown) {
+        void built(int hero, Size shown, CompanionRoom room) {
             this.shown = shown;
+            this.room = room;
             build = CompanionBuild.of(hero, shown);
             foot = (float) shown.foot();
             height = (float) shown.height();
@@ -450,6 +458,34 @@ final class Expedition {
             return mood.busy() ? mood.gesture() : null;
         }
 
+        /** Where its middle is. */
+        Location middle(ItemDisplay model) {
+            return room.middle(model);
+        }
+
+        /** Puts all of it where its middle is to be. */
+        void stand(ItemDisplay model, Location middle) {
+            Location at = room.below(middle);
+            model.teleport(at);
+            for (ItemDisplay leg : legs) leg.teleport(at);
+        }
+
+        /** It does more than walk and stand, so for now it is drawn wherever it reaches. */
+        void roam(ItemDisplay model) {
+            if (roams == 0) {
+                CompanionRoom.leave(model);
+                for (ItemDisplay leg : legs) CompanionRoom.leave(leg);
+            }
+            roams = CALM;
+        }
+
+        /** A tick after that: soon it is back in its own room. */
+        private void calm(ItemDisplay model) {
+            if (roams == 0 || --roams > 0 || room == CompanionRoom.ANY) return;
+            room.keep(model);
+            for (ItemDisplay leg : legs) room.keep(leg);
+        }
+
         /** How big it is as it is shown. */
         Size shown() {
             return shown;
@@ -474,6 +510,8 @@ final class Expedition {
 
         /** Shows it when it is time to. */
         void step(ItemDisplay model) {
+            if (mood.gesture() != null) roam(model);
+            else calm(model);
             if (age % every() == 0) show(model, whole() ? every() + 1 : every());
         }
 
@@ -503,7 +541,7 @@ final class Expedition {
         }
 
         /** The body and then every part as it walks or stands. */
-        private org.joml.Matrix4f[] walking() {
+        org.joml.Matrix4f[] walking() {
             var all = new org.joml.Matrix4f[legs.length + 1];
             if (whole()) {
                 all[0] = lean == 0
@@ -546,7 +584,12 @@ final class Expedition {
         private void send(int index, ItemDisplay display, org.joml.Matrix4f at, int ticks) {
             if (sent[index] != null && sent[index].equals(at, 5e-4f)) return;
             sent[index] = at;
-            place(display, at, ticks);
+            place(display, raised(at), ticks);
+        }
+
+        /** The displays stand below the companion ({@link CompanionRoom}), so they draw it that much higher. */
+        org.joml.Matrix4f raised(org.joml.Matrix4f at) {
+            return at.translateLocal(0, room.low(), 0, new org.joml.Matrix4f());
         }
 
         static void place(ItemDisplay display, org.joml.Matrix4f at, int ticks) {
@@ -584,6 +627,12 @@ final class Expedition {
     private final java.util.Map<ItemDisplay, Walk> walks = new java.util.HashMap<>();
 
     private final java.util.Map<ItemDisplay, CompanionAttack> attacks = new java.util.HashMap<>();
+
+    /** The middle of a companion; its displays may stand lower ({@link CompanionRoom}). */
+    Location middle(ItemDisplay model) {
+        Walk walk = walks.get(model);
+        return walk == null ? model.getLocation() : walk.middle(model);
+    }
 
     private ItemDisplay companion(Member owner, int slot) {
         int offset = 0;
@@ -674,8 +723,8 @@ final class Expedition {
         CompanionAttack attack = attacks.get(model);
         if (attack != null) return attack.plain();
         Location at = owner.player.getLocation();
-        if (model.getLocation().distanceSquared(at) > 16 * 16) escort();
-        return model.getLocation().distanceSquared(at) <= 16 * 16;
+        if (middle(model).distanceSquared(at) > 16 * 16) escort();
+        return middle(model).distanceSquared(at) <= 16 * 16;
     }
 
     private void startAttack(Member owner, ItemDisplay model, int hero, int outcome, int damage) {
@@ -1024,8 +1073,10 @@ final class Expedition {
                         * (float) CompanionScale.of(id, stars, battle != null, m.settings.bulk().share);
                 // An ultimate companion shines by itself: an outline would hide its shape.
                 boolean outline = stars > 0 && Ultimate.of(id) == null && m.settings.outline();
+                CompanionRoom room =
+                        rig == null ? CompanionRoom.ANY : CompanionRoom.of(m.size(id, battle != null), stars > 0);
                 java.util.function.Function<ItemStack, ItemDisplay> spawn =
-                        item -> world.spawn(pos, ItemDisplay.class, e -> {
+                        item -> world.spawn(room.below(pos), ItemDisplay.class, e -> {
                             e.setPersistent(false);
                             e.setItemStack(item);
                             e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
@@ -1042,7 +1093,9 @@ final class Expedition {
                                             default -> 0xf094ff;
                                         }));
                             }
-                            e.setTransformationMatrix(new org.joml.Matrix4f().scale(size));
+                            e.setTransformationMatrix(new org.joml.Matrix4f()
+                                    .translate(0, room.low(), 0)
+                                    .scale(size));
                         });
                 // A companion is its body and every moving part of its skeleton as a model of its own (CompanionGait).
                 ItemDisplay model = spawn.apply(cut ? part(CompanionGait.model(id, stars, -1)) : icon);
@@ -1061,7 +1114,7 @@ final class Expedition {
                     walk.owner = m;
                     walk.outlined = outline;
                     walk.color = CombatData.acts().of(id, stars).color();
-                    walk.built(id, m.size(id, battle != null));
+                    walk.built(id, m.size(id, battle != null), room);
                     walks.put(model, walk);
                     // Nobody is to see for a moment what they do not want to see.
                     conceal(m, model, walk, null);
@@ -1783,8 +1836,8 @@ final class Expedition {
     }
 
     /** The body of a companion as {@code player} sees it from their eyes. */
-    private static CompanionVeil.Body seen(ItemDisplay model, Size size, Player player) {
-        Location at = model.getLocation();
+    private CompanionVeil.Body seen(ItemDisplay model, Size size, Player player) {
+        Location at = middle(model);
         return new CompanionVeil.Body(
                 at.getX() - player.getX(),
                 at.getY() + size.foot() + size.height() / 2 - player.getY() - player.getEyeHeight(),
@@ -1803,7 +1856,7 @@ final class Expedition {
         Size size = attack != null ? attack.size() : walk.shown();
         boolean casts = attack != null && !attack.plain();
         for (Player player : world.getPlayers()) {
-            double away = player.getLocation().distance(model.getLocation());
+            double away = player.getLocation().distance(walk.middle(model));
             // The Colosseum of another party.
             if (away > CompanionSettings.GONE) continue;
             // Whoever watches a tale sees nothing but the tale.
@@ -1832,7 +1885,7 @@ final class Expedition {
     }
 
     private boolean inTheWay(Member owner, ItemDisplay model, Size size, CompanionAttack attack, boolean was) {
-        Location at = model.getLocation();
+        Location at = middle(model);
         boolean threat = threatened();
         double east = at.getX() - center().getX(), south = at.getZ() - center().getZ();
         // The marks on the floor are to be seen through whoever still stands on them.
@@ -1968,7 +2021,7 @@ final class Expedition {
      */
     private Location moveCompanion(
             Member member, ItemDisplay model, int index, int hero, double[] place, List<double[]> others) {
-        Location owner = member.player.getLocation(), before = model.getLocation();
+        Location owner = member.player.getLocation(), before = middle(model);
         Walk walk = walks.get(model);
         if (walk == null) return before;
         Entity enemy = member.fallen == null ? companionTarget(owner, index) : null;
@@ -2119,10 +2172,7 @@ final class Expedition {
         }
         here.setYaw(Facing.wrap(facing + 180));
         here.setPitch(0);
-        if (!here.equals(before)) {
-            model.teleport(here);
-            for (ItemDisplay part : walk.legs) part.teleport(here);
-        }
+        if (!here.equals(before)) walk.stand(model, here);
         float turned = Facing.delta(before.getYaw(), here.getYaw());
         // A bird never hangs quite still.
         walk.still = member.settings.idle()
@@ -2225,7 +2275,7 @@ final class Expedition {
                 // The floor and the view belong to a boss that winds up its blow.
                 ? index != striker
                         || threatened()
-                        || model.getLocation().distanceSquared(victim.getLocation()) > CHARGE * CHARGE
+                        || walk.middle(model).distanceSquared(victim.getLocation()) > CHARGE * CHARGE
                 // Whoever is on its way to its place does not stop for a throw.
                 : walk.speed > .1) return null;
         Fray.Focus enemy = fray.focus(victim);
@@ -2245,7 +2295,7 @@ final class Expedition {
             for (int i = 0; i < team.size(); i++) {
                 ItemDisplay model = models.get(modelIndex++);
                 boolean performing = attacks.containsKey(model);
-                Location from = model.getLocation();
+                Location from = middle(model);
                 if (member.fallen != null || battle.enemy <= 0) continue;
                 Entity victim = companionTarget(member.player.getLocation(), i);
                 if (victim == null) continue;
@@ -2298,6 +2348,7 @@ final class Expedition {
             model.setTransformationMatrix(base);
             return;
         }
+        if (cast) walk.roam(model);
         walk.base = base;
         // With a full skeleton its own moves take this over in a moment (animate).
         if (!whole) walk.show(model, cast ? 2 : 4);
