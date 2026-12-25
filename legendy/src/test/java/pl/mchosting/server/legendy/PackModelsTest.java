@@ -180,6 +180,7 @@ final class PackModelsTest {
         for (String model : WarlordStage.models()) model(model, "fight in the lair");
         for (String model : LancerStage.models()) model(model, "fight in the lair");
         for (String model : EmperorStage.models()) model(model, "fight in the lair");
+        for (String model : MatronStage.models()) model(model, "fight in the lair");
         for (int zone = 0; zone < 10; zone++) {
             model("legendy/phase" + zone + "_head", "bestiary boss");
         }

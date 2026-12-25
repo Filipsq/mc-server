@@ -1,0 +1,1 @@
+{"textures":{"glade_hair":"mchosting:item/legendy/r_glade_hair"},"elements":[{"from":[8,-13,1],"to":[8,8.4,14],"faces":{"east":{"uv":[0,0,16,16],"texture":"#glade_hair"},"west":{"uv":[0,0,16,16],"texture":"#glade_hair"}}},{"from":[6.2,-9,3.4],"to":[6.2,8.4,14.4],"faces":{"east":{"uv":[0,0,16,16],"texture":"#glade_hair"},"west":{"uv":[0,0,16,16],"texture":"#glade_hair"}}}]}

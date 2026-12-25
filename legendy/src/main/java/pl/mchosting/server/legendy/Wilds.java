@@ -23,7 +23,8 @@ final class Wilds {
         SUMMIT(Lair.SUMMIT),
         CAMP(Lair.CAMP),
         COURT(Lair.COURT),
-        REEF(Lair.REEF);
+        REEF(Lair.REEF),
+        GLADE(Lair.GLADE);
 
         /** How many caves a room of this shape has. */
         final int caves;
@@ -60,7 +61,7 @@ final class Wilds {
                 case HALL -> HALL_CAVES;
                 case ARENA -> ARENA_CAVES;
                 case ROUND -> ROUND_CAVES;
-                case SHELF, CRATER, SUMMIT, CAMP, COURT, REEF -> List.of();
+                case SHELF, CRATER, SUMMIT, CAMP, COURT, REEF, GLADE -> List.of();
             };
         }
     }

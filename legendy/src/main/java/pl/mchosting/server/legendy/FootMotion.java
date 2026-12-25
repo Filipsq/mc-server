@@ -25,6 +25,11 @@ abstract class FootMotion<A extends Enum<A> & DuelFight.Step> extends DuelMotion
             at += speed;
             return at;
         }
+
+        /** Something has hit it. */
+        void kicked(double by) {
+            speed += by;
+        }
     }
 
     private final FootFight<A> fight;

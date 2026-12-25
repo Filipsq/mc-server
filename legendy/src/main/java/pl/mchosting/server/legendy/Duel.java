@@ -46,6 +46,7 @@ interface Duel {
             case CAMP -> new WarlordStage(room, feat);
             case COURT -> new LancerStage(room, feat);
             case REEF -> new EmperorStage(room, feat);
+            case GLADE -> new MatronStage(room, feat);
         };
     }
 
@@ -58,6 +59,7 @@ interface Duel {
             case CAMP -> DuelFight.words(WarlordFight.Act.class);
             case COURT -> DuelFight.words(LancerFight.Act.class);
             case REEF -> DuelFight.words(EmperorFight.Act.class);
+            case GLADE -> DuelFight.words(MatronFight.Act.class);
         };
     }
 

@@ -49,6 +49,18 @@ enum Lair {
             return Math.max(Math.hypot(x, z) - side, north - z);
         }
     },
+    /** The mother of spores': a round glade with six toadstools as tall as parasols. She has taken root in its middle. */
+    GLADE("matka", 4, 20.5, -20.5, 20.5, 12) {
+        @Override
+        double wall(double x, double z) {
+            return Math.hypot(x, z) - side;
+        }
+
+        @Override
+        double edge(double x, double z) {
+            return around(x, z, PARASOLS, STEM);
+        }
+    },
     /** Kragor's: a horseshoe of rock around a bay of lava, in which he stands up to his waist. */
     CRATER("kragor", 5, 21, -14, 19, 12) {
         @Override
@@ -75,6 +87,10 @@ enum Lair {
     static final double[][] OBELISKS = {{-8, -8}, {8, -8}, {-8, 8}, {8, 8}};
 
     static final double OBELISK = 2.4;
+    /** The middles of the tall toadstools in the glade of the mother of spores, and how thick their stems are. */
+    static final double[][] PARASOLS = {{6, -10}, {12, 0}, {6, 10}, {-6, 10}, {-12, 0}, {-6, -10}};
+
+    static final double STEM = 1.5;
 
     /** What the test command calls the fight here. */
     final String word;
