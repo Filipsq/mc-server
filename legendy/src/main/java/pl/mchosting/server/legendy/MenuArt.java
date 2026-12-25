@@ -13,8 +13,8 @@ import org.bukkit.entity.Player;
 final class MenuArt {
     // Window indices (legendy_gui_menu.py: HOME, COMPASS, ...).
     static final int HOME = 0, COMPASS = 1, STATS = 2, MAP_FIRST = 3, EGG = 14, HATCHERY = 15;
-    /** The Colosseum stations (legendy_gui_stations.py) and the armour (legendy_gui_armor.py). */
-    static final int RECORDS = 18, DAILY = 19, GALLERY = 20, TRADE = 21, ARMOR = 23;
+    /** The Colosseum stations (legendy_gui_stations.py). */
+    static final int RECORDS = 18, DAILY = 19, GALLERY = 20, TRADE = 21;
     /** Windows of the hatchery rebuild: where to go in the hatchery (compass) and the result of a hatch. */
     static final int HATCH_TRAVEL = 30, HATCH_RESULT = 31;
     /** The rainbow egg of the ultimate companions (legendy_gui_rainbow.py). */
@@ -31,7 +31,6 @@ final class MenuArt {
 
     // Digit lines (index into LINES of the Python side).
     static final int PILL_TOP = 0, PILL_BOTTOM = 1, ODDS = 3, PEDESTAL = 4, ROW4 = 5, ROW5 = 6;
-    static final int COMPACT_PILL = 12;
     /** Top of the digits of every line, in GUI pixels (LINES of the Python side). */
     static final int[] LINE_Y = {9, 23, 41, 59, 77, 95, 113, 45, 63, 81, 99, 16, 6};
     // Small digit lines (SMALL_LINES). SMALL_ROW + r: the lower half of row r (1..4).
@@ -57,13 +56,6 @@ final class MenuArt {
     static final char HATCH_1 = '\uE2E9', HATCH_4 = '\uE2EA', HATCH_10 = '\uE2EB', AGAIN = '\uE2EC';
     static final char DAILY_CLAIM = '\uE0C6', DAILY_DONE = '\uE0C7';
     static final int BUTTON_WIDTH = 52, WIDE_WIDTH = 160;
-    // Armour: the white frame of part p is ARMOR_FRAME + p, n fragments of a set FRAGMENTS + n - 1, and the sign of a
-    // bonus STAT + 9 * line + the number of the stat. The two buttons for the armour and for the things from the shop
-    // while these are taken off, and grey while there is nothing to take off; the note over a dummy in hidden armour.
-    static final char ARMOR_FRAME = '\uE0C8', FRAGMENTS = '\uE0CC', STAT = '\uE0D0';
-    static final char ARMOR_OFF = '\uE0E2', ARMOR_HIDDEN = '\uE0E3', ARMOR_NONE = '\uE0E4';
-    static final char SHOP_OFF = '\uE0E5', SHOP_NONE = '\uE0E6';
-    static final int SLOT_WIDTH = 18, FRAGMENTS_WIDTH = 14, STAT_WIDTH = 7, ARMOR_HIDDEN_WIDTH = 32;
     // Rainbow egg: the clover while it waits for the second click and while it works, the button that opens the egg
     // when that can be done and before dungeon 50, and one of ten steps to the sure companion.
     static final char CLOVER_ASK = '\uE0F0', CLOVER_ON = '\uE0F1', RAINBOW_OPEN = '\uE0F2', RAINBOW_CLOSED = '\uE0F3';
@@ -167,7 +159,16 @@ final class MenuArt {
     enum Align {
         LEFT,
         CENTER,
-        RIGHT
+        RIGHT;
+
+        /** Where something {@code width} pixels wide begins that has its left end, middle or right end at {@code x}. */
+        int start(int x, int width) {
+            return switch (this) {
+                case LEFT -> x;
+                case CENTER -> x - width / 2;
+                case RIGHT -> x - width;
+            };
+        }
     }
 
     /** The window's title: the painted window plus live digits, overlays and one text label. */
@@ -220,32 +221,39 @@ final class MenuArt {
         }
 
         private Title letters(String value, Letters.Size size, int digitsTop, int left, int right, String hex) {
-            String shown = Letters.fit(size, value, right - left);
-            int width = Letters.width(size, shown);
-            Key font = Letters.font(size, digitsTop - (size == Letters.Size.M ? 1 : 0));
-            StringBuilder chars = new StringBuilder();
-            for (var run : Letters.runs(size, shown)) chars.append(run.chars());
-            return stamp(font, chars.toString(), right - width, width, TextColor.fromHexString(hex));
+            int top = digitsTop - (size == Letters.Size.M ? 1 : 0);
+            return text(
+                    size,
+                    Letters.fit(size, value, right - left),
+                    right,
+                    top,
+                    Align.RIGHT,
+                    TextColor.fromHexString(hex));
+        }
+
+        /**
+         * Writes {@code value} in live letters with their upper edge at {@code top} of the window, its left end, middle or
+         * right end at {@code x}. A {@link Letters.Sign} keeps its own colours.
+         */
+        Title text(Letters.Size size, String value, int x, int top, Align align, TextColor color) {
+            int width = Letters.width(size, value), start = align.start(x, width);
+            Key font = Letters.font(size, top);
+            parts = parts.append(Component.text(LegendStyle.move(start - pen)).font(FONT));
+            for (Letters.Run run : Letters.runs(size, value))
+                parts = parts.append(Component.text(run.chars(), run.sign() ? NamedTextColor.WHITE : color)
+                        .font(font));
+            pen = start + width;
+            return this;
         }
 
         private Title write(String value, int line, int x, Align align, String hex, boolean small) {
             int width = width(value, small);
-            int start = switch (align) {
-                case LEFT -> x;
-                case CENTER -> x - width / 2;
-                case RIGHT -> x - width;
-            };
-            return glyphs(chars(value, line, small), start, width + 1, TextColor.fromHexString(hex));
+            return glyphs(chars(value, line, small), align.start(x, width), width + 1, TextColor.fromHexString(hex));
         }
 
         /** Draws overlay {@code glyph} ({@code width} pixels wide) with its left edge at {@code x}. */
         Title overlay(char glyph, int width, int x) {
             return glyphs(LegendStyle.wide(glyph, width), x, width + 1, NamedTextColor.WHITE);
-        }
-
-        /** Like {@link #overlay(char, int, int)}, a white picture drawn in {@code color}. */
-        Title overlay(char glyph, int width, int x, TextColor color) {
-            return glyphs(LegendStyle.wide(glyph, width), x, width + 1, color);
         }
 
         /** Draws characters of another font, {@code width} pixels of the pen wide, with their left edge at {@code x}. */

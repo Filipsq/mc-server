@@ -45,6 +45,8 @@ def curve(points, steps=26):
 class Map(Stage):
     """The ground of one region and what is free on it."""
 
+    lord = True                             # whether the boss of the region stands before his citadel
+
     def __init__(self, region, seed=1):
         super().__init__(WIDTH, HEIGHT, N, TALL, GROUND, (WIDTH / 2, HEIGHT / 2), seed + 100 * region)
         self.region = region
@@ -370,6 +372,8 @@ def places(w, st, moved=()):
 
 def boss(picture, w, at=(66, 14), tall=86, pose="stand", tint=(1., 1., 1.), light="#FFE9C0"):
     """The lord of the region before his citadel."""
+    if not w.lord:
+        return
     px, py = w.nodes[-1]
     actor(picture, figures.boss(w.region, pose), px + at[0], py + at[1], tall, yaw=-24, pitch=14, tint=tint, light=(light, 90), shadow=130)
 
@@ -1341,7 +1345,9 @@ def astral():
 MAPS = (valley, dunes, ice, reef, mushrooms, magma, grove, caves, storm, astral)
 
 
-def scene(region):
+def scene(region, lord=True):
+    """The land; ``lord``: whether its boss stands before his citadel."""
+    Map.lord = lord
     picture = MAPS[region]()
     assert picture.getchannel("A").getextrema() == (255, 255), "the world would show through the map"
     return picture

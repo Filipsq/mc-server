@@ -189,9 +189,8 @@ final class PackModelsTest {
         }
         for (var set : ArmorSet.values()) {
             model("legendy/zbroja/" + set.id() + "_head", "helmet");
-            for (var part : ArmorPart.values())
-                for (boolean dark : new boolean[] {false, true})
-                    model(ArmorItems.icon(set, part, dark).getKey(), "armour in the window");
+            for (var part : ArmorPart.values()) model(ArmorItems.icon(set, part).getKey(), "armour in the inventory");
+            model(ArmorItems.shadow(set).getKey(), "no armour in the inventory");
             for (var mount : ArmorLook.load().get(set)) {
                 model(mount.model(), "armour on the body");
                 if (mount.own()) model(mount.model() + "_own", "armour on the own body");
@@ -431,13 +430,13 @@ final class PackModelsTest {
                         IntStream.range(MenuArt.HOME, MenuArt.MAP_FIRST + Atlas.REGIONS.length),
                         IntStream.rangeClosed(MenuArt.EGG, MenuArt.HATCHERY)),
                 IntStream.rangeClosed(MenuArt.RECORDS, MenuArt.TRADE));
-        for (int window : IntStream.concat(menus, IntStream.of(MenuArt.ARMOR)).toArray())
+        for (int window : menus.toArray())
             LegendStyle.panel(LegendStyle.MENU + 4 * window).chars().forEach(needed::add);
         for (int page = 0; page < BestiaryScreen.PAGES; page++)
             LegendStyle.panel(BestiaryScreen.window(page)).chars().forEach(needed::add);
         for (int trial = 0; trial < TrialsScreen.TRIALS; trial++)
             LegendStyle.panel(TrialsScreen.window(trial)).chars().forEach(needed::add);
-        for (int window = 0; window <= WeaponArt.EFFECTS; window++)
+        for (int window = 0; window < ArmorArt.CARD + ArmorSet.values().length; window++)
             LegendStyle.panel(LegendStyle.TEAM + 4 * window).chars().forEach(needed::add);
         for (int window = 0; window <= GuildArt.MANAGE; window++)
             LegendStyle.panel(LegendStyle.GUILD + 4 * window).chars().forEach(needed::add);

@@ -130,7 +130,7 @@ final class Menus {
     /** The armour of the player: what they wear, have and can forge. */
     void armor(Member m) {
         if (Tutorial.shut(m, Door.REST)) return;
-        new ArmorScreen(this, m).open();
+        new ArmorSets(this, m, new PaintedScreen.Way("menu Legend", () -> home(m))).open();
     }
 
     /** The alchemist's shop. */

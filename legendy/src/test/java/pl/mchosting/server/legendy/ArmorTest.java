@@ -2,7 +2,6 @@ package pl.mchosting.server.legendy;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import pl.mchosting.server.legendy.combat.ArmorPart;
@@ -89,14 +88,6 @@ final class ArmorTest {
     }
 
     @Test
-    void nothingIsTakenOffUnderThePointer() {
-        // A window comes up with the pointer over the middle of its lowest row.
-        assertEquals(49, ArmorScreen.HELP);
-        for (int[] button : List.of(ArmorScreen.ARMOR, ArmorScreen.SHOP, ArmorScreen.DUMMY))
-            assertTrue(Arrays.stream(button).noneMatch(slot -> slot == ArmorScreen.HELP));
-    }
-
-    @Test
     void theThingsFromTheShopStayOffAfterASaveWithoutTheArmour() {
         Wardrobe wardrobe = new Wardrobe();
         AdminTools.armor(wardrobe, ArmorSet.VEYRA);
@@ -121,20 +112,6 @@ final class ArmorTest {
         battle.enemy = 0;
         assertEquals(Battle.Result.CLEAR, battle.tick(List.of(roster)));
         assertEquals(74, battle.health);
-    }
-
-    @Test
-    void theBonusesOfEveryWholeSetFitUnderTheDummy() {
-        for (ArmorSet set : ArmorSet.values()) {
-            List<ArmorScreen.Sum> sums = ArmorScreen.sums(set.whole());
-            assertEquals(set.whole().lines().size(), sums.size(), set.title);
-            for (int i = 0; i < sums.size(); i++) {
-                ArmorScreen.Sum sum = sums.get(i);
-                assertTrue(sum.end() <= ArmorScreen.SUM_RIGHT && sum.line() < ArmorScreen.SUM_LINES, set.title);
-                if (i > 0 && sums.get(i - 1).line() == sum.line())
-                    assertTrue(sums.get(i - 1).end() < sum.x(), set.title);
-            }
-        }
     }
 
     @Test
