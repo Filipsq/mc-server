@@ -192,6 +192,9 @@ abstract class DuelStage<
     /** What is drawn after he has moved, for whatever comes out of his mouth or his hands. */
     void moved() {}
 
+    /** A part of him was hit; its bones flash by themselves. */
+    void bruised(Part part) {}
+
     /** Things his strength hangs on, which can be hit now. */
     abstract List<Limb> things();
 
@@ -328,6 +331,7 @@ abstract class DuelStage<
             if (piece != limb) continue;
             motion.hurt();
             body.flash(piece.part);
+            bruised(piece.part);
             return Math.max(1, (int) Math.round(amount * piece.share()));
         }
         struck(limb, (double) amount / room.battle.maxEnemy());

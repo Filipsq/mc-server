@@ -455,8 +455,8 @@ w tle znak krainy (wielki dąb, piramida, wulkan, brama torii...), a w skarpie j
 
 Skeld (kraina 2, lochy 11–15), Kragor (kraina 5, lochy 26–30) i Veyra (kraina 8, lochy 41–45) to kolosy: stoją na skraju
 areny, a gracz bije ich po głowie i po łapach. Król Goblinów (kraina 0, lochy 1–5), Avar (kraina 1, lochy 6–10) i Koronowany
-Krab (kraina 3, lochy 16–20) chodzą po tej samej podłodze co gracz i biją się z nim wręcz. Pozostali bossowie dalej walczą po
-staremu w okrągłej sali.
+Krab (kraina 3, lochy 16–20) chodzą po tej samej podłodze co gracz i biją się z nim wręcz. Matka Zarodników (kraina 4, lochy
+21–25) rośnie na środku polany i nie rusza się z miejsca. Pozostali bossowie dalej walczą po staremu w okrągłej sali.
 
 ### Co jest wspólne
 
@@ -474,12 +474,13 @@ staremu w okrągłej sali.
 - Kto wejdzie w głowę, łapę albo ramię, tego gra wypycha na bok (`DuelStage.solids`), a przy ścianie wzdłuż niej
   (`Lair.along`), żeby kamera nie była w środku modelu.
 - Testy grają w to na sucho (`WyrmFightTest`, `KragorFightTest`, `VeyraFightTest`, `WarlordFightTest`, `LancerFightTest`,
-  `EmperorFightTest`): kto robi to, o co prosi popis, ma wyjść cały, kto stoi w miejscu, ma oberwać.
+  `EmperorFightTest`, `MatronFightTest`): kto robi to, o co prosi popis, ma wyjść cały, kto stoi w miejscu, ma oberwać.
+- Po wygranej w lochu sala czeka, aż boss skończy upadać (`Duel.over`), dopiero potem pokazuje wynik.
 
 ### Jak dodać następnego
 
 1. Wpis w `Lair` i w `Wilds.Shape`, klasa układająca bloki (jak `FrostLair`, `CraterLair`, `SummitLair`, `CampLair`,
-   `CourtLair`, `ReefLair`). Potem przesunąć `Vault.ORIGIN`.
+   `CourtLair`, `ReefLair`, `GladeLair`). Potem przesunąć `Vault.ORIGIN`.
 2. `<Boss>Fight` (zasady i liczby trudności), `<Boss>Motion` (ruch), `<Boss>Props` (rzeczy na arenie), `<Boss>Stage`
    (dźwięki, iskry, gdzie ciało jest twarde). Dopisać go w `Duel.in` i `Duel.feats`; komenda powstaje sama.
 3. Model w `resourcepack/` na wzór `legendy_crater.py`; `legendy_giants.py` ma skóry 64 × 64 dla kolosów.
@@ -487,7 +488,8 @@ staremu w okrągłej sali.
    jego części (`DuelStage.whole`). `FootFight` umie chodzić, krążyć wokół gracza i omijać to, co stoi na arenie, `FootMotion`
    stawia mu nogi na ziemi i trzyma broń w dłoniach, `FallingColumn` to pień albo obelisk, który można powalić, a `LooseProps`
    to rzeczy, które odpadają i leżą. Wielkie zwierzę na sześciu nogach, które bije się po szczypcach i po głowie, to Koronowany
-   Krab.
+   Krab. Bossa, który stoi pośrodku i sięga daleko pnączami, a po podłodze coś się od niego rozrasta, ma za wzór Matka
+   Zarodników (`Vine` to pnącze z pięścią na końcu, `Mold` to plama na podłodze, `Carpet` pokazuje ją blokami tylko graczom).
 
 ### Skeld, Smok Szronu
 
@@ -631,6 +633,35 @@ staremu w okrągłej sali.
   go po walce, a na piasku zostaje korona.
 - Ruchu pilnuje `EmperorMotionTest`: żadna kość nie skacze, szczypce trafiają w czerwone pola, stopy się nie ślizgają.
 - Modele, skóry i tabelę kości robi `resourcepack/legendy_bay.py`.
+
+### Matka Zarodników
+
+- Muchomor wysoki na 13 kratek z twarzą kobiety, zapuścił korzenie na środku polany (`GladeLair`). Dookoła stoi sześć grzybów
+  jak parasole (`Lair.PARASOLS`), przy brzegu sześć źródełek (`MatronFight.SPRINGS`), a na północy martwe drzewo z wodospadem.
+  Na początku śpi w jaju, które pęka.
+- Zwykłe ciosy: pięści-muchomory na pnączach (dwa, w drugiej fazie trzy razy; ostatnia więźnie w ziemi), kaszel w pasie, który
+  się rozszerza (w drugiej fazie dwa razy), kolce z korzeni wokół niej i czarci krąg. W drugiej fazie kolce idą trzema
+  pierścieniami na zewnątrz, a czarci krąg po wybuchu w środku wybucha jeszcze raz wokół, więc trzeba wrócić do środka.
+- Jej córki skaczą z kapelusza, zakopują się i rozrasta się wokół nich grzybnia (najwyżej 5,2 kratki). Parzy ona po 5 tickach
+  stania. Rozbita córka zabiera swoją grzybnię ze sobą, a przed każdym popisem i w chwili przemiany grzybnia usycha sama.
+  Liczby do strojenia trudności są w `MatronFight`.
+
+| Popis | Przy życiu | Co zrobić | Kara |
+| --- | --- | --- | --- |
+| Deszcz zarodników | 80%, w drugiej fazie przy 14% | stać pod otwartym kapeluszem; ten, który kogoś osłonił, składa się na następną ulewę; w ostatniej składają się wszystkie i sucho jest tylko pod jej własnym (trzy ulewy, przy 14% cztery) | 8 co pół sekundy |
+| Korzenie | 50% | przeciąć cztery złote węzły w 26 sekund; przecięty odrasta po 17 | po czasie wybuch na całą polanę (40) i 6% życia dla niej; purchawki pod nogami po 12 |
+| Zaraza | 32% | zanieść zarodnik do źródła, które tryska, trzy razy (we dwóch cztery) | 30 dla chorego, 15 dla kogoś obok i 2% życia dla niej |
+
+- Pięść w ziemi i zakasłana głowa świecą na złoto i przyjmują trafienia razy 1,5. Poza tym pień jest twardy: razy 0,75. Po
+  przecięciu korzeni leży zwiędła i wtedy przyjmuje najwięcej, razy 1,6, a zaraz potem rozkwita w drugą fazę.
+- Do źródła jest zawsze tyle czasu, ile trwa droga zwykłym krokiem dookoła grzybni, i jeszcze trochę (`Mold.ways`). Gdyby
+  grzybnia kogoś zamknęła, usycha. Za chorym rośnie smuga nowej.
+- Kapelusze parasoli to prawdziwe bloki, dopóki są otwarte, a gdy się składają, zastępuje je model `glade_cap`
+  (`GladeRain.Cap`). Dwóch północnych po wygranej nie ma, bo tam stają portale. Odbudowuje je następna walka.
+- Grzybnia i kwiaty na końcu są tylko u graczy (`Carpet`, `sendMultiBlockChange`), na serwerze nic się nie zmienia.
+- Dwa pnącza to łańcuchy po 11 ogniw liczone w `Vine`, a kapelusz składa się z ośmiu płatów (`MatronMotion`).
+- Ruchu pilnuje `MatronMotionTest`: żadna kość nie skacze, pięści trafiają w czerwone pola.
+- Modele, skóry i tabelę kości robi `resourcepack/legendy_glade.py`.
 
 ### O czym pamiętać
 

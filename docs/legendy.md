@@ -207,6 +207,12 @@ Na plaży widać tylko koronę w piasku. Gdy wejdziesz, wyrasta pod nią krab sz
 
 Do sprawdzania: `/legendyadmin krab [loch 16–20] [przyplyw|skorupa|wir]` zaczyna samą walkę, bez wyprawy i bez nagród. Z nazwą popisu krab zaczyna od niego.
 
+## Matka Zarodników na polanie (lochy 21–25)
+
+Na środku polany, między muchomorami wielkimi jak wieże, stoi jajo. Gdy podejdziesz, pęka i wyrasta z niego Matka: czerwony muchomor wysoki na 13 kratek, z twarzą i z dwiema pięściami na pnączach. Nie rusza się z miejsca, ale zarasta coraz więcej polany. Z kapelusza skaczą jej córki, zakopują się, a wokół każdej rośnie czerwona grzybnia, która parzy. Rozbij córkę, a grzybnia uschnie. Pięść, która utkwi w ziemi, i głowa, gdy się zakaszle, świecą na złoto: wtedy się ją bije. Matka ma trzy popisy. Gdy pada deszcz zarodników, stajesz pod kapeluszem jednego z sześciu grzybów, a że ten, który Cię osłonił, zaraz się składa, przed następną ulewą biegniesz pod inny. Ostatnią ulewę przeczekasz tylko pod kapeluszem samej Matki. Gdy zamknie się jak pąk, nic jej nie rani, dopóki nie przetniesz czterech korzeni, które ją karmią, zanim odrosną. Gdy ktoś złapie zarazę, musi zanieść zarodnik do źródła, które akurat tryska, zanim pęknie. Po udanym popisie Matka więdnie na chwilę. W drugiej fazie rozkwita na fioletowo i zapada noc. Na koniec usycha, a cała polana zarasta kwiatami.
+
+Do sprawdzania: `/legendyadmin matka [loch 21–25] [deszcz|korzenie|zaraza]` zaczyna samą walkę, bez wyprawy i bez nagród. Z nazwą popisu Matka zaczyna od niego.
+
 ## Kragor w swoim kraterze (lochy 26–30)
 
 Kragor stoi po pas w lawie i bije w skałę pięściami większymi od gracza. Pięść, która uderzy, na chwilę więźnie i świeci na złoto: wtedy się ją bije. Uderzenie obiema pięściami wysyła falę ognia, którą trzeba przeskoczyć. Cztery razy w walce robi popis: przed deszczem bomb staje się w zielonym świetle, przed rosnącą lawą skacze się z kolumny na kolumnę, a gdy zastygnie w skorupie, trzeba stanąć na złotym pęknięciu i odskoczyć, żeby uderzył w nie własną pięścią. Trzy pęknięcia rozbijają skorupę. Po udanym popisie Kragor leży ogłuszony i odsłania głowę.

@@ -168,6 +168,11 @@ abstract class LooseProps extends DuelProps {
 
     /** Stars go round his head as long as he does not know where he is. */
     final void stars(boolean dazed, Vector3f brow) {
+        stars(dazed, brow, 1.7);
+    }
+
+    /** The same for a head that is so wide. */
+    final void stars(boolean dazed, Vector3f brow, double wide) {
         if (!dazed) {
             stars.forEach(ItemDisplay::remove);
             stars.clear();
@@ -175,20 +180,21 @@ abstract class LooseProps extends DuelProps {
         }
         if (stars.isEmpty())
             for (int i = 0; i < 5; i++) {
-                ItemDisplay star = glow(star(i, brow), "star", 0xffe45c);
-                star.setTransformation(sized(.62, .62, .62, 0));
+                ItemDisplay star = glow(star(i, brow, wide), "star", 0xffe45c);
+                double size = .4 + .13 * wide;
+                star.setTransformation(sized(size, size, size, 0));
                 star.setTeleportDuration(3);
                 stars.add(star);
             }
-        if (clock % 2 == 0) for (int i = 0; i < stars.size(); i++) stars.get(i).teleport(star(i, brow));
+        if (clock % 2 == 0) for (int i = 0; i < stars.size(); i++) stars.get(i).teleport(star(i, brow, wide));
     }
 
-    private Location star(int i, Vector3f brow) {
+    private Location star(int i, Vector3f brow, double wide) {
         double angle = clock * .13 + i * 2 * Math.PI / 5;
         return at(
-                brow.x + 1.7 * Math.sin(angle),
+                brow.x + wide * Math.sin(angle),
                 brow.y + .22 * Math.sin(2 * angle + clock * .05),
-                brow.z + 1.7 * Math.cos(angle));
+                brow.z + wide * Math.cos(angle));
     }
 
     // ---------------------------------------------------------------- the end
