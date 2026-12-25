@@ -45,6 +45,7 @@ interface Duel {
             case SUMMIT -> new VeyraStage(room, feat);
             case CAMP -> new WarlordStage(room, feat);
             case COURT -> new LancerStage(room, feat);
+            case REEF -> new EmperorStage(room, feat);
         };
     }
 
@@ -56,6 +57,7 @@ interface Duel {
             case SUMMIT -> DuelFight.words(VeyraFight.Act.class);
             case CAMP -> DuelFight.words(WarlordFight.Act.class);
             case COURT -> DuelFight.words(LancerFight.Act.class);
+            case REEF -> DuelFight.words(EmperorFight.Act.class);
         };
     }
 

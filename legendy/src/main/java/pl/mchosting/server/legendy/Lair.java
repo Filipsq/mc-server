@@ -42,6 +42,13 @@ enum Lair {
             return around(x, z, OBELISKS, OBELISK);
         }
     },
+    /** The crowned crab's: the beach of a lagoon, round but for the north, where the water begins. */
+    REEF("krab", 3, 20.5, -14.5, 20.5, 12) {
+        @Override
+        double edge(double x, double z) {
+            return Math.max(Math.hypot(x, z) - side, north - z);
+        }
+    },
     /** Kragor's: a horseshoe of rock around a bay of lava, in which he stands up to his waist. */
     CRATER("kragor", 5, 21, -14, 19, 12) {
         @Override

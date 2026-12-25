@@ -168,7 +168,7 @@ final class ColosseumTest {
             s.put("thickness", Set.of("tip", "tip_merge", "frustum", "middle", "base"));
             s.put("vertical_direction", Set.of("up", "down"));
             s.put("waterlogged", BOOL);
-        } else if (name.equals("lava")) {
+        } else if (name.equals("lava") || name.equals("water")) {
             // 0 is a source, 8 falls straight down.
             s.put("level", Set.of("0", "8"));
         }

@@ -83,6 +83,8 @@ public final class Stance {
     public Grip gripRight, gripLeft;
     /** The middle feet of a creature on six legs; null for the others. */
     public Foot midRight, midLeft;
+    /** How much the knees of a creature on six legs point up, and not only to where its feet look. */
+    public float knees;
     /**
      * Where the joint of the head is held, in model units from the feet of the creature, or null when the head goes
      * wherever the turns of the neck carry it. Those turns then only say which way the neck bends.
@@ -117,6 +119,7 @@ public final class Stance {
         s.gripLeft = gripLeft;
         s.midRight = midRight;
         s.midLeft = midLeft;
+        s.knees = knees;
         s.reach = reach == null ? null : new Vector3f(reach);
         s.free.addAll(free);
         turns.forEach((bone, turn) -> s.turns.put(bone, turn.clone()));
@@ -220,6 +223,11 @@ public final class Stance {
         return this;
     }
 
+    public Stance knees(double up) {
+        knees = (float) up;
+        return this;
+    }
+
     /** From now on the turn of this bone is seen from the whole creature, however its parent is turned. */
     public Stance free(String bone) {
         free.add(bone);
@@ -259,6 +267,7 @@ public final class Stance {
         if (midRight != null) {
             s.midRight = midRight.towards(to.midRight, t);
             s.midLeft = midLeft.towards(to.midLeft, t);
+            s.knees = knees + (to.knees - knees) * t;
         }
         if (reach != null && to.reach != null) s.reach.lerp(to.reach, t);
         for (String bone : to.turns.keySet()) s.turns.putIfAbsent(bone, new float[6]);

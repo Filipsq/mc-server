@@ -234,9 +234,10 @@ public final class Rig {
         Vector3f way = new Vector3f(goal.x(), goal.y(), goal.z()).sub(hip.at);
         float far = Math.clamp(way.length(), Math.abs(upper - lower) + .1f, (upper + lower) * .998f);
         way.normalize();
-        // A knee points forward and a little to the side the foot is turned to.
+        // A knee points forward and a little to the side the foot is turned to; on six legs it may also point up.
         Vector3f ahead = new Vector3f((float) Math.sin(goal.yaw()), 0, (float) Math.cos(goal.yaw()));
-        Vector3f knee = new Vector3f(ahead).fma(-ahead.dot(way), way).normalize();
+        Vector3f bends = new Vector3f(ahead).add(0, s.knees, 0);
+        Vector3f knee = bends.fma(-bends.dot(way), way).normalize();
         if (free && front) {
             // Outwards is away from the middle of the body, which may lean to the side.
             Vector3f hang = new Vector3f(Math.signum(hip.at.x - s.x) * s.elbowX, s.elbowY, s.elbowZ);

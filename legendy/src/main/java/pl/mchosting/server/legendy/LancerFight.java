@@ -309,7 +309,7 @@ final class LancerFight extends FootFight<LancerFight.Act> {
         rays.removeIf(ray -> now > shot + 6);
         switch (act()) {
             case ENTER -> glide(JUMPS, ALIGHTS, 0, FOOT, 0);
-            case WATCH -> circles();
+            case WATCH -> circles(KEEPS_AWAY, awakened ? GLIDES : WALKS);
             case LUNGE -> lunges();
             case WHEEL -> wheels();
             case FAN -> fans();
@@ -395,25 +395,6 @@ final class LancerFight extends FootFight<LancerFight.Act> {
     private static final double KEEPS_AWAY = 6.2;
 
     private static final double WALKS = .16, GLIDES = .21;
-
-    /** Which way round he goes: 1 or -1. */
-    private int circling = 1;
-
-    /** Sideways round whoever he looks at, and never with his back to them. */
-    private void circles() {
-        Prey prey = prey();
-        double far = far(prey), way = way(prey), off = far - KEEPS_AWAY;
-        turns(way, .14);
-        if (at == 1) circling = random.nextBoolean() ? 1 : -1;
-        // The farther he is from where he likes to be, the more directly he goes there or back.
-        double goal = way + circling * Math.PI / 2 * (1 - Math.clamp(off / 3, -1, 1));
-        double fast = (awakened ? GLIDES : WALKS) * (off > 3 ? 1.5 : 1);
-        double beforeX = x, beforeZ = z;
-        moves(around(goal), fast, fast);
-        // Whatever is in his way, he goes back the way he came.
-        if (Math.hypot(x - beforeX, z - beforeZ) < .4 * fast) circling = -circling;
-        if (off < 3 && at >= (awakened ? 12 : 18)) length = Math.min(length, rests());
-    }
 
     /** The lane from somewhere one way, as far as light or a lance gets; what is left of an obelisk ends it too. */
     private Lane lane(double fromX, double fromZ, double way, double longest) {
