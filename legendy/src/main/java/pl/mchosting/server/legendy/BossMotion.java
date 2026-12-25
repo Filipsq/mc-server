@@ -289,22 +289,7 @@ abstract class BossMotion {
 
     /** A foot at one point of the step cycle: it stands while the body passes over it, then swings to the front. */
     protected Foot step(Foot rest, double cycle, float amount, double height) {
-        double c = cycle - Math.floor(cycle);
-        float stands = stands(), stride = stride();
-        if (c < stands) {
-            double k = c / stands;
-            // It lands on the heel and leaves on the toes.
-            double pitch = k < .15 ? -.25 * (1 - k / .15) : k > .75 ? .5 * (k - .75) / .25 : 0;
-            double heel = k > .75 ? 1.1 * (k - .75) / .25 : 0;
-            return rest.move(0, (float) (heel * amount), (float) (stride * (.5 - k) * amount))
-                    .pitched((float) pitch * amount);
-        }
-        double k = (c - stands) / (1 - stands);
-        double glide = k * k * (3 - 2 * k);
-        double lift = Math.sin(Math.PI * k) * height + 1.1 * (1 - k);
-        double pitch = .5 * (1 - k) * (1 - k) - .25 * k;
-        return rest.move(0, (float) (lift * amount), (float) (stride * (glide - .5) * amount))
-                .pitched((float) pitch * amount);
+        return rest.step(cycle, stride(), stands(), amount, height);
     }
 
     /** Moves the step cycle on by one tick; the first thing {@link #loose} does. */

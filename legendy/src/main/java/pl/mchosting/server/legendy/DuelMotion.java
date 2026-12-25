@@ -35,12 +35,21 @@ abstract class DuelMotion<A extends Enum<A> & DuelFight.Step> {
 
     private float jolt, joltSpeed;
 
+    private static final int NONE = Integer.MIN_VALUE;
+    /** The part of a long act he is in, the tick in which it began, and how he stood then. */
+    private int part = NONE, began;
+
+    private Stance left;
+
     /** Where he is besides his place, in blocks, and the way he faces. */
     double x, y, z, yaw;
     /** How far a flying one dips his nose and leans to his right side. */
     double pitch, roll;
+    /** How large he is, 1 for as large as he was made. */
+    double size = 1;
 
-    private double lastX, lastY, lastZ;
+    /** Where he was a tick ago. */
+    double lastX, lastY, lastZ;
 
     DuelMotion(Rig rig, DuelFight<A> fight, double home, int ends) {
         units = 16 / rig.scale();
@@ -100,6 +109,26 @@ abstract class DuelMotion<A extends Enum<A> & DuelFight.Step> {
     /** A blow shakes him by so much. */
     abstract void shake(Stance s, float jolt);
 
+    /** A stance on the way from one to another. */
+    Stance blend(Stance from, Stance to, float k) {
+        return from.towards(to, k);
+    }
+
+    /**
+     * Leads from the last stance of one part of a long act into the next part.
+     *
+     * @param next any number that no neighbouring part has
+     * @param ticks how long it takes to get there
+     */
+    final Stance part(int next, int t, double ticks, Stance s) {
+        if (next != part) {
+            part = next;
+            began = t;
+            left = shown;
+        }
+        return left == null || t - began >= ticks ? s : blend(left, s, soft((t - began) / ticks));
+    }
+
     /** Before every stance: where he is besides his place, unless the act moves him. */
     void place(A act) {
         x = y = z = yaw = pitch = roll = 0;
@@ -117,6 +146,7 @@ abstract class DuelMotion<A extends Enum<A> & DuelFight.Step> {
         if (act != fight.act() || t < since) {
             before = shown;
             act = fight.act();
+            part = NONE;
         }
         since = t;
         place(act);
@@ -124,7 +154,7 @@ abstract class DuelMotion<A extends Enum<A> & DuelFight.Step> {
         if (died >= 0) s = falls(Math.min(ends, died++));
         else {
             s = hold(act, t);
-            if (before != null && t < BLENDS) s = before.towards(s, soft(t / BLENDS));
+            if (before != null && t < BLENDS) s = blend(before, s, soft(t / BLENDS));
             shown = s.copy();
         }
         joltSpeed = (joltSpeed - jolt * .30f) * .72f;

@@ -50,10 +50,6 @@ final class VeyraStage extends DuelStage<Act, VeyraFight, VeyraMotion, VeyraProp
     /** Where everybody was a tick ago, for the storm that pushes them. */
     private final Map<UUID, Vector> last = new HashMap<>();
 
-    private final long day;
-    /** The hour everybody sees now. */
-    private long hour;
-
     private boolean rains;
     /** The tick of the fight in which lightning is seen in the clouds next. */
     private int flashes;
@@ -65,7 +61,6 @@ final class VeyraStage extends DuelStage<Act, VeyraFight, VeyraMotion, VeyraProp
 
     private VeyraStage(Expedition room, Rig rig, VeyraFight fight) {
         super(room, fight, rig, new VeyraMotion(rig, fight), LOOK, new VeyraProps(room.center(), fight));
-        day = hour = Wilds.time(room.battle.zone);
         parts(2.7, 6.4, 2.8, 4.4);
     }
 
@@ -91,8 +86,8 @@ final class VeyraStage extends DuelStage<Act, VeyraFight, VeyraMotion, VeyraProp
     List<Solid> solids() {
         List<Solid> out = new ArrayList<>();
         // Nobody walks through what they hide behind.
-        for (Rock rock : fight.rocks) out.add(stands(rock.x, rock.z, Rock.RADIUS - .1));
-        for (Mast mast : fight.masts) out.add(stands(mast.x, mast.z, .8));
+        for (Rock rock : fight.rocks) out.add(Solid.round(rock.x, rock.z, Rock.RADIUS - .1));
+        for (Mast mast : fight.masts) out.add(Solid.round(mast.x, mast.z, .8));
         if (fight.airborne()) return out;
         out.add(new Solid(body.point("head", 0, 1, -5), 2.9, body.point("head", 0, 0, 9), 2.4));
         out.add(new Solid(body.point("head", 0, 0, 9), 2.4, body.point("head", 0, -2, 21), 1.7));
@@ -104,11 +99,6 @@ final class VeyraStage extends DuelStage<Act, VeyraFight, VeyraMotion, VeyraProp
             out.add(new Solid(body.point("upper" + side, 0, -20, 0), 2.4, body.point("upper" + side, 0, 0, 0), 2.6));
         }
         return out;
-    }
-
-    private static Solid stands(double x, double z, double wide) {
-        Vector3f at = new Vector3f((float) x, 1, (float) z);
-        return new Solid(at, wide, at, wide);
     }
 
     @Override
@@ -426,19 +416,12 @@ final class VeyraStage extends DuelStage<Act, VeyraFight, VeyraMotion, VeyraProp
 
     private void sky() {
         boolean dark = fight.awakened() || act == Act.THUNDER, stormy = act == Act.GALE && fight.lands < 0;
-        turns(dark ? NIGHT : stormy ? DUSK : day);
+        turns(dark ? NIGHT : stormy ? DUSK : day, FALLS);
         rains(dark || stormy);
         if (!rains || --flashes > 0) return;
         flashes = 50 + (int) (90 * Math.random());
         lightning(2 * Math.PI * Math.random(), 40 + 14 * Math.random(), -8, false);
         noise(0, 20, 0, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.4, .5 + .3 * Math.random());
-    }
-
-    /** The sun moves on or back to an hour, a little every tick. */
-    private void turns(long to) {
-        if (hour == to) return;
-        hour = hour < to ? Math.min(to, hour + FALLS) : Math.max(to, hour - FALLS);
-        for (Member m : room.party) m.player.setPlayerTime(hour, false);
     }
 
     private void rains(boolean now) {
@@ -498,14 +481,13 @@ final class VeyraStage extends DuelStage<Act, VeyraFight, VeyraMotion, VeyraProp
                     Particle.CLOUD, props.at(34 * Math.sin(angle), -8, 34 * Math.cos(angle)), 160, 9, 4, 9, .2);
         }
         // The storm goes with her.
-        if (dead > VeyraMotion.STRUCK) turns(day);
+        if (dead > VeyraMotion.STRUCK) turns(day, FALLS);
         if (dead == 50) rains(false);
     }
 
     @Override
     public void remove() {
         rains(false);
-        if (hour != day) for (Member m : room.party) m.player.setPlayerTime(day, false);
         super.remove();
     }
 

@@ -31,6 +31,33 @@ public final class Stance {
         public Foot pitched(float add) {
             return new Foot(x, y, z, pitch + add, yaw);
         }
+
+        /**
+         * Where it is in a walk: it stays where it has come down while the body goes on over it, then it swings ahead.
+         *
+         * @param cycle steps gone so far, a whole number in the moment it comes down
+         * @param stride units the body goes while it stands
+         * @param stands the share of a step in which it does
+         * @param amount how much of the walk is seen, 0 to 1
+         * @param height units it is lifted
+         */
+        public Foot step(double cycle, float stride, float stands, float amount, double height) {
+            double c = cycle - Math.floor(cycle);
+            if (c < stands) {
+                double k = c / stands;
+                // It lands on the heel and leaves on the toes.
+                double pitch = k < .15 ? -.25 * (1 - k / .15) : k > .75 ? .5 * (k - .75) / .25 : 0;
+                double heel = k > .75 ? 1.1 * (k - .75) / .25 : 0;
+                return move(0, (float) (heel * amount), (float) (stride * (.5 - k) * amount))
+                        .pitched((float) pitch * amount);
+            }
+            double k = (c - stands) / (1 - stands);
+            double glide = k * k * (3 - 2 * k);
+            double lift = Math.sin(Math.PI * k) * height + 1.1 * (1 - k);
+            double pitch = .5 * (1 - k) * (1 - k) - .25 * k;
+            return move(0, (float) (lift * amount), (float) (stride * (glide - .5) * amount))
+                    .pitched((float) pitch * amount);
+        }
     }
 
     /** A hand closed around the handle of what it holds: the bone held and the point of its z axis inside the fist. */

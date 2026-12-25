@@ -32,6 +32,7 @@ final class WildBuilder {
         if (shape == Shape.SHELF) return FrostLair.build(level);
         if (shape == Shape.CRATER) return CraterLair.build(level);
         if (shape == Shape.SUMMIT) return SummitLair.build(level);
+        if (shape == Shape.CAMP) return CampLair.build(level);
         WildBuilder b = new WildBuilder(level, shape, variant);
         b.land();
         b.landmark();

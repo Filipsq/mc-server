@@ -63,6 +63,11 @@ abstract class DuelStage<
     /** Ticks since he died. */
     int dead;
 
+    /** The hour of the day here, and the one everybody sees now. */
+    final long day;
+
+    private long hour;
+
     /** A part of his body: a cylinder round the head or a hand. */
     final class Piece implements Limb {
         final Part part;
@@ -135,6 +140,7 @@ abstract class DuelStage<
         this.motion = motion;
         this.props = props;
         act = fight.act();
+        day = hour = Wilds.time(room.battle.zone);
         body = new DuelBody(rig, look, middle, motion.tick(), motion);
         Battle battle = room.battle;
         if (battle.awakened) body.rage();
@@ -144,9 +150,15 @@ abstract class DuelStage<
 
     /** What weapons can reach of him: a cylinder round the head and one round each hand. */
     final void parts(double head, double tall, double hand, double thick) {
-        pieces.add(new Piece(Part.HEAD, head, tall));
+        whole(head, tall);
         pieces.add(new Piece(Part.RIGHT, hand, thick));
         pieces.add(new Piece(Part.LEFT, hand, thick));
+        pieces.forEach(Piece::follow);
+    }
+
+    /** For somebody who is no larger than that: one cylinder round all of him, which counts as his head. */
+    final void whole(double radius, double height) {
+        pieces.add(new Piece(Part.HEAD, radius, height));
         pieces.forEach(Piece::follow);
     }
 
@@ -409,6 +421,13 @@ abstract class DuelStage<
         world.playSound(face(), sound, (float) volume, (float) pitch);
     }
 
+    /** The sun moves on or back to an hour, by no more than {@code fast} of its ticks. */
+    final void turns(long to, long fast) {
+        if (hour == to) return;
+        hour = hour < to ? Math.min(to, hour + fast) : Math.max(to, hour - fast);
+        for (Member m : room.party) m.player.setPlayerTime(hour, false);
+    }
+
     @Override
     public final boolean over() {
         return motion.gone();
@@ -432,6 +451,7 @@ abstract class DuelStage<
     @Override
     public void remove() {
         if (room.battle != null) room.battle.held = 0;
+        turns(day, Long.MAX_VALUE / 2);
         body.remove();
         props.remove();
         mark.remove();

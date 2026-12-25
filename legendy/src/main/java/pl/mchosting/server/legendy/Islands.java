@@ -74,13 +74,14 @@ final class Islands extends ChunkGenerator {
     private static final java.util.Map<String, org.bukkit.block.data.BlockData> STATES =
             new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** The block a state string means, like {@code oak_log[axis=y]}. */
+    static org.bukkit.block.data.BlockData state(String block) {
+        return STATES.computeIfAbsent(block, state -> org.bukkit.Bukkit.createBlockData("minecraft:" + state));
+    }
+
     /** Puts block-state strings into one column of a chunk. */
     private static Lobby.Column into(ChunkData data, int i, int j) {
-        return (y, block) -> data.setBlock(
-                i,
-                y,
-                j,
-                STATES.computeIfAbsent(block, state -> org.bukkit.Bukkit.createBlockData("minecraft:" + state)));
+        return (y, block) -> data.setBlock(i, y, j, state(block));
     }
 
     private void arena(ChunkData data, int i, int j, int x, int z, int level) {

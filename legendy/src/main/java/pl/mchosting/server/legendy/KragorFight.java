@@ -49,21 +49,6 @@ final class KragorFight extends DuelFight<KragorFight.Act> {
         }
     }
 
-    /** A ring of fire that runs over the floor, away from him. */
-    static final class Ring {
-        final int born;
-        /** For how long it has touched everybody; -1 once it has hurt them. */
-        private final int[] touches = new int[8];
-
-        Ring(int born) {
-            this.born = born;
-        }
-
-        double radius(double now) {
-            return 1.5 + SPEED * (now - born);
-        }
-    }
-
     /** What a small bomb leaves behind. */
     record Puddle(double x, double z, int born, int ends) {
         static final double RADIUS = 1.6;
@@ -141,9 +126,8 @@ final class KragorFight extends DuelFight<KragorFight.Act> {
     static final int ENTRANCE = 88, ROAR = 60;
 
     /** Everything that is stuck, burns or stands on the floor now. */
-    final List<Ring> rings = new ArrayList<>();
-
     final List<Puddle> puddles = new ArrayList<>();
+
     final List<Crack> cracks = new ArrayList<>();
     final List<Column> columns = new ArrayList<>();
     Salvo salvo;
@@ -365,8 +349,8 @@ final class KragorFight extends DuelFight<KragorFight.Act> {
 
     /** Where both fists come down at once, and the middle of the rings of fire they send out. */
     static final double POUND_X = 3.2, POUND_Z = -2, RING_Z = -2;
-    /** Blocks a ring runs in a tick, and half its width. */
-    static final double SPEED = .5, BAND = .9;
+    /** Blocks a ring runs in a tick. */
+    static final double SPEED = .5;
     /** Ticks between two rings, and until the last one has left the crater. */
     static final int AGAIN = 18, RUNS = 48;
 
@@ -376,20 +360,8 @@ final class KragorFight extends DuelFight<KragorFight.Act> {
 
     private void pound() {
         if (at == impact) strike(KragorFight::pounded, POUND_HURTS, true, 0, POUND_Z - 1);
-        if (at == impact || awakened && at == impact + AGAIN) rings.add(new Ring(now));
-        rings.removeIf(ring -> now - ring.born > RUNS);
-        for (Ring ring : rings)
-            for (int i = 0; i < party.size(); i++) {
-                Prey prey = party.get(i);
-                if (!prey.up() || ring.touches[i] < 0) continue;
-                boolean touched =
-                        prey.y() < .42 && Math.abs(Math.hypot(prey.x(), prey.z() - RING_Z) - ring.radius(now)) < BAND;
-                ring.touches[i] = touched ? ring.touches[i] + 1 : 0;
-                // Whoever leaps a moment too late or lands a moment too early gets away with it.
-                if (ring.touches[i] < 2) continue;
-                ring.touches[i] = -1;
-                hit(i, RING_HURTS, true, 0, RING_Z);
-            }
+        if (at == impact || awakened && at == impact + AGAIN)
+            rings.add(new Ring(0, RING_Z, SPEED, now, now + RUNS, RING_HURTS));
     }
 
     /** How far from him the fists sweep when he claps, and half the width of their way. */

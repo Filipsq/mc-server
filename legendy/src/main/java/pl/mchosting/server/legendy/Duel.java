@@ -43,6 +43,7 @@ interface Duel {
             case SHELF -> new WyrmStage(room, feat);
             case CRATER -> new KragorStage(room, feat);
             case SUMMIT -> new VeyraStage(room, feat);
+            case CAMP -> new WarlordStage(room, feat);
         };
     }
 
@@ -52,6 +53,7 @@ interface Duel {
             case SHELF -> DuelFight.words(WyrmFight.Act.class);
             case CRATER -> DuelFight.words(KragorFight.Act.class);
             case SUMMIT -> DuelFight.words(VeyraFight.Act.class);
+            case CAMP -> DuelFight.words(WarlordFight.Act.class);
         };
     }
 

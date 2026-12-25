@@ -181,6 +181,14 @@ Po walce przejdź przez świetlistą bramę. Po ośmiu sekundach cała drużyna 
 - Skarbnik biega po całej sali i omija graczy. Co 5 sekund gubi mieszek kryształów (ma cztery, widać je jako ◆ nad jego głową), a z pustym workiem znika w dymie. Mieszek podnosisz, wchodząc na niego. Leży 15 sekund, przez ostatnie 3 mruga. Kto dogoni i pokona skarbnika, dostaje od razu wszystko, czego jeszcze nie zgubił. Mieszki, które leżą na koniec walki, same lecą do graczy. Zasady ruchu są w `Runaway`, mieszki w `Loot`, a ich model robi `resourcepack/legendy_loot.py`.
 - Wynik od D do SSS zależy od czasu wyprawy i obrażeń poniesionych po uwzględnieniu tarczy.
 
+## Król Goblinów w swoim obozie (lochy 1–5)
+
+Król Goblinów siedzi na tronie nad placem obozu wojennego. Gdy wejdziesz, zeskakuje na dół i dalej chodzi po tej samej ziemi co Ty. Walczy toporem i byczymi rogami. Topór, który utknie w ziemi, i rogi, które wbiją się w pień, świecą na złoto: wtedy się go bije. Ma trzy popisy. Przed szarżą staje się przed jednym z czterech pni i odskakuje w ostatniej chwili, żeby rozpędzony wbił w niego rogi. Gdy wraca na tron i chowa się za murem tarcz, trzeba przeskakiwać fale i rozbić trzy bębny wojenne, bo dopóki biją, nic go nie rani. Gdy strzelają katapulty, bezpiecznie jest tam, gdzie głazy właśnie spadły, a ostatni głaz trafia prosto w tron. Po udanym popisie król leży ogłuszony. W drugiej fazie rogi i korona płoną, a topór wiruje.
+
+To także pierwszy boss w samouczku. Tam ma mniej życia, bije trzy razy słabiej i z popisów robi tylko szarżę.
+
+Do sprawdzania: `/legendyadmin krol [loch 1–5] [szarza|bebny|katapulty]` zaczyna samą walkę, bez wyprawy i bez nagród. Z nazwą popisu król zaczyna od niego.
+
 ## Skeld w swoim legowisku (lochy 11–15)
 
 Skeld nie wchodzi do sali. Wisi na skraju przepaści, a walczy łapami, szyją i zionięciem. Bije się go po łapach i po głowie, gdy utkną w lodzie i zaświecą na złoto. Cztery razy w walce robi popis, który trzeba przeżyć inaczej niż samym unikiem: schować się za głazem przed oddechem, rozbić trzy lodowe serca, zanim pancerz wybuchnie, stanąć w przerwie lawiny i trzymać się ognia w zamieci. Po udanym popisie smok leży przez chwilę ogłuszony.
