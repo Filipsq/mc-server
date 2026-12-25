@@ -124,12 +124,8 @@ final class Delve {
 
     Location spawn() {
         if (floor < 0) return start(center());
-        double south = switch (shape()) {
-            case HALL -> 13;
-            case SHELF, CRATER, SUMMIT -> shape().lair.entry;
-            default -> 6;
-        };
-        Location at = center().add(0, 0, south);
+        Lair lair = shape().lair;
+        Location at = center().add(0, 0, lair != null ? lair.entry : shape() == Shape.HALL ? 13 : 6);
         at.setYaw(180);
         return at;
     }
@@ -137,11 +133,8 @@ final class Delve {
     /** How far from the middle of the room companions may wander: into the caves too once it is won. */
     double reach() {
         if (open) return 38;
-        return switch (shape()) {
-            case HALL -> 20;
-            case SHELF, CRATER, SUMMIT -> 24;
-            default -> 12;
-        };
+        if (shape().lair != null) return 24;
+        return shape() == Shape.HALL ? 20 : 12;
     }
 
     /** Whether a player is still in the part of the dungeon the party may be in right now. */

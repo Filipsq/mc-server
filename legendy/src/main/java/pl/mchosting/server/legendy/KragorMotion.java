@@ -29,10 +29,6 @@ final class KragorMotion extends DuelMotion<Act> {
 
     private final KragorFight fight;
     private final Rig rig;
-    /** The part of a long act he is in, the tick in which it began, and how he stood then. */
-    private int part, began;
-
-    private Stance left;
 
     KragorMotion(Rig rig, KragorFight fight) {
         super(rig, fight, KragorFight.HOME, FALL);
@@ -342,26 +338,17 @@ final class KragorMotion extends DuelMotion<Act> {
                     : back(s, .10 + .12 * a, .17 + .2 * a, 0, 0);
         }
         if (fight.flooded >= 0)
-            return after(ducked(t).towards(watching(t), soft((t - fight.flooded - 6) / 18.0)), -1, t);
+            return part(-1, t, 10, ducked(t).towards(watching(t), soft((t - fight.flooded - 6) / 18.0)));
         int k = t - KragorFight.SMASHES;
         // He lifts the lava with both arms.
-        if (k < 0) return after(lifting(t), 1, t);
+        if (k < 0) return part(1, t, 10, lifting(t));
         int each = k % KragorFight.NEXT;
         boolean far = KragorFight.far(fight.goalX(), fight.goalZ()) > KragorFight.LONGEST;
-        return after(
-                far ? hurling(t, each) : punching(watching(t), each, KragorFight.WARNS, 5, 1),
+        return part(
                 2 + k / KragorFight.NEXT,
-                t);
-    }
-
-    /** Leads from the last stance of one part of a long act into the next part. */
-    private Stance after(Stance s, int next, int t) {
-        if (next != part || t < began) {
-            part = next;
-            began = t;
-            left = shown;
-        }
-        return left == null ? s : left.towards(s, soft((t - began) / 10.0));
+                t,
+                10,
+                far ? hurling(t, each) : punching(watching(t), each, KragorFight.WARNS, 5, 1));
     }
 
     private Stance lifting(int t) {

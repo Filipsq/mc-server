@@ -14,10 +14,10 @@ import org.junit.jupiter.params.provider.EnumSource;
 import pl.mchosting.server.legendy.DuelFight.Blow;
 import pl.mchosting.server.legendy.DuelFight.Part;
 import pl.mchosting.server.legendy.DuelFight.Prey;
+import pl.mchosting.server.legendy.DuelFight.Ring;
 import pl.mchosting.server.legendy.KragorFight.Act;
 import pl.mchosting.server.legendy.KragorFight.Column;
 import pl.mchosting.server.legendy.KragorFight.Crack;
-import pl.mchosting.server.legendy.KragorFight.Ring;
 
 /** Kragor's fight has to be fair: whoever does what a feat asks for walks out of it whole, whoever does not pays. */
 class KragorFightTest {

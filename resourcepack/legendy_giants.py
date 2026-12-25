@@ -2,7 +2,8 @@
 size of a man at the head alone, so he has skins of his own, 64 x 64 texels with two texels to a unit; the 16 x 16 tiles
 of legendy_rigs.py would show as blocks on him.
 
-Skeld is drawn by legendy_lair.py, Kragor by legendy_crater.py, Veyra by legendy_summit.py.
+Skeld is drawn by legendy_lair.py, Kragor by legendy_crater.py, Veyra by legendy_summit.py, the goblin king by
+legendy_camp.py.
 """
 
 import os
@@ -121,8 +122,9 @@ def plane(texture, x, y, z, w, h, d, turn=None, uv=(0, 0, 16, 16)):
     return e
 
 
-def picture(name, textures, elements):
+def picture(name, textures, elements, display=None):
     """Something that glows, drawn on sheets (see plane)."""
-    _json({"textures": textures, "elements": elements}, "models", "item", "legendy", name + ".json")
+    model = {"textures": textures, "elements": elements, **({"display": display} if display else {})}
+    _json(model, "models", "item", "legendy", name + ".json")
     _json({"model": {"type": "minecraft:model", "model": "mchosting:item/legendy/" + name}},
           "items", "legendy", name + ".json")

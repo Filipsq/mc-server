@@ -99,6 +99,7 @@ final class AdminCommand {
                         .executes(c -> siege(c, 0))
                         .then(Commands.argument("loch", IntegerArgumentType.integer(1, AdminTools.DUNGEONS))
                                 .executes(c -> siege(c, IntegerArgumentType.getInteger(c, "loch")))))
+                .then(duel(Lair.CAMP))
                 .then(duel(Lair.SHELF))
                 .then(duel(Lair.CRATER))
                 .then(duel(Lair.SUMMIT))

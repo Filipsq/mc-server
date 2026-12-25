@@ -75,6 +75,46 @@ abstract class DuelFight<A extends Enum<A> & DuelFight.Step> {
     /** Something on its way down; what a big one does where it lands is up to the boss. */
     record Fall(double x, double z, double radius, int born, int hit, boolean big) {}
 
+    /** A ring that runs over the floor, away from where something has struck it: whoever is in the air lets it pass. */
+    static final class Ring {
+        /** Half its width, and how high over the floor the feet of somebody are who has leapt over it. */
+        private static final double BAND = .9, OVER = .42;
+
+        final double x, z;
+        final int born;
+        private final int ends, hurts;
+        private final double speed;
+        /** For how long it has touched everybody; -1 once it has hurt them. */
+        private final int[] touches = new int[8];
+
+        /**
+         * @param speed blocks it runs in a tick
+         * @param born when it sets out; until then it only rises where it is
+         */
+        Ring(double x, double z, double speed, int born, int ends, int hurts) {
+            this.x = x;
+            this.z = z;
+            this.speed = speed;
+            this.born = born;
+            this.ends = ends;
+            this.hurts = hurts;
+        }
+
+        double radius(double now) {
+            return 1.5 + speed * Math.max(0, now - born);
+        }
+
+        private boolean touches(int who, Prey prey, int now) {
+            if (touches[who] < 0 || now < born) return false;
+            boolean touched = prey.y < OVER && Math.abs(Math.hypot(prey.x - x, prey.z - z) - radius(now)) < BAND;
+            touches[who] = touched ? touches[who] + 1 : 0;
+            // Whoever leaps a moment too late or lands a moment too early gets away with it.
+            if (touches[who] < 2) return false;
+            touches[who] = -1;
+            return true;
+        }
+    }
+
     /** A feat and the share of health at which it comes. */
     private record Gate<A>(double share, A feat) {}
 
@@ -119,6 +159,7 @@ abstract class DuelFight<A extends Enum<A> & DuelFight.Step> {
 
     final List<Mark> marks = new ArrayList<>();
     final List<Fall> falls = new ArrayList<>();
+    final List<Ring> rings = new ArrayList<>();
     /** Whom the blow under way has hit already. */
     final Set<Integer> caught = new HashSet<>();
 
@@ -273,6 +314,7 @@ abstract class DuelFight<A extends Enum<A> & DuelFight.Step> {
         at++;
         marks.removeIf(mark -> now > mark.hit);
         fall();
+        roll();
         play();
         if (at >= length) next(health);
         return List.copyOf(blows);
@@ -289,6 +331,11 @@ abstract class DuelFight<A extends Enum<A> & DuelFight.Step> {
 
     /** Takes away what the last act has left on the floor. */
     abstract void clear();
+
+    /** For how long he only watches between two acts. */
+    int rests() {
+        return awakened ? 9 : 16;
+    }
 
     /** What follows at once after a feat that has just begun, or null. */
     A after(A feat) {
@@ -319,7 +366,7 @@ abstract class DuelFight<A extends Enum<A> & DuelFight.Step> {
             return;
         }
         if (act != watch && act != stun) {
-            watch(awakened ? 9 : 16);
+            watch(rests());
             return;
         }
         if (now - lastFeat > PATIENCE && !shown.isEmpty()) {
@@ -435,6 +482,14 @@ abstract class DuelFight<A extends Enum<A> & DuelFight.Step> {
             landed(fall);
         }
         falls.removeIf(fall -> now > fall.hit + 1);
+    }
+
+    /** All rings run on and hurt whoever stands where they are. */
+    private void roll() {
+        rings.removeIf(ring -> now > ring.ends);
+        for (Ring ring : rings)
+            for (int i = 0; i < party.size(); i++)
+                if (party.get(i).up && ring.touches(i, party.get(i), now)) hit(i, ring.hurts, true, ring.x, ring.z);
     }
 
     /** The damage of something that falls on somebody. */

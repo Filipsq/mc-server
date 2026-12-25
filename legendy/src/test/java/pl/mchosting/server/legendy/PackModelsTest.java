@@ -177,6 +177,7 @@ final class PackModelsTest {
         for (String model : WyrmStage.models()) model(model, "fight in the lair");
         for (String model : KragorStage.models()) model(model, "fight in the lair");
         for (String model : VeyraStage.models()) model(model, "fight in the lair");
+        for (String model : WarlordStage.models()) model(model, "fight in the lair");
         for (int zone = 0; zone < 10; zone++) {
             model("legendy/phase" + zone + "_head", "bestiary boss");
         }

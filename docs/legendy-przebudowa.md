@@ -454,7 +454,8 @@ w tle znak krainy (wielki dąb, piramida, wulkan, brama torii...), a w skarpie j
 ## Walka z bossem w jego legowisku (24.12, „każdy boss ma mieć swoją mechanikę i styl walki”)
 
 Skeld (kraina 2, lochy 11–15), Kragor (kraina 5, lochy 26–30) i Veyra (kraina 8, lochy 41–45) to kolosy: stoją na skraju
-areny, a gracz bije ich po głowie i po łapach. Pozostali bossowie dalej walczą po staremu w okrągłej sali.
+areny, a gracz bije ich po głowie i po łapach. Król Goblinów (kraina 0, lochy 1–5) chodzi po tej samej podłodze co gracz
+i bije się go wręcz. Pozostali bossowie dalej walczą po staremu w okrągłej sali.
 
 ### Co jest wspólne
 
@@ -471,15 +472,18 @@ areny, a gracz bije ich po głowie i po łapach. Pozostali bossowie dalej walcz�
 - Łapa, pięść albo głowa, która utknęła, świeci na złoto i przyjmuje trafienia razy 1,5.
 - Kto wejdzie w głowę, łapę albo ramię, tego gra wypycha na bok (`DuelStage.solids`), a przy ścianie wzdłuż niej
   (`Lair.along`), żeby kamera nie była w środku modelu.
-- Testy grają w to na sucho (`WyrmFightTest`, `KragorFightTest`, `VeyraFightTest`): kto robi to, o co prosi popis, ma wyjść
-  cały, kto stoi w miejscu, ma oberwać.
+- Testy grają w to na sucho (`WyrmFightTest`, `KragorFightTest`, `VeyraFightTest`, `WarlordFightTest`): kto robi to, o co
+  prosi popis, ma wyjść cały, kto stoi w miejscu, ma oberwać.
 
 ### Jak dodać następnego
 
-1. Wpis w `Lair` i w `Wilds.Shape`, klasa układająca bloki (jak `FrostLair`, `CraterLair`, `SummitLair`). Potem przesunąć `Vault.ORIGIN`.
+1. Wpis w `Lair` i w `Wilds.Shape`, klasa układająca bloki (jak `FrostLair`, `CraterLair`, `SummitLair`, `CampLair`). Potem
+   przesunąć `Vault.ORIGIN`.
 2. `<Boss>Fight` (zasady i liczby trudności), `<Boss>Motion` (ruch), `<Boss>Props` (rzeczy na arenie), `<Boss>Stage`
    (dźwięki, iskry, gdzie ciało jest twarde). Dopisać go w `Duel.in` i `Duel.feats`; komenda powstaje sama.
 3. Model w `resourcepack/` na wzór `legendy_crater.py`; `legendy_giants.py` ma skóry 64 × 64 dla kolosów.
+4. Boss, który chodzi po arenie, a nie stoi na jej skraju: wzorem jest Król Goblinów (`DuelStage.whole`: trafia się w całe
+   ciało, a nie w jego części, `WarlordMotion`: nogi, które stają na ziemi).
 
 ### Skeld, Smok Szronu
 
@@ -542,7 +546,32 @@ areny, a gracz bije ich po głowie i po łapach. Pozostali bossowie dalej walcz�
 - Burza przynosi zmierzch, a piorun noc, która zostaje do końca walki. Gdy Veyra spada w chmury, wraca dzień.
 - Modele, skóry i tabelę kości robi `resourcepack/legendy_summit.py`.
 
+### Król Goblinów
+
+- Chodzi po placu swojego obozu wojennego (`CampLair`): okrągła palisada, tron nad bramą i cztery stare pnie (`Lair.TRUNKS`).
+  Jest trzy razy wyższy od gracza, walczy toporem i rogami.
+- Zwykłe ciosy: dwa uderzenia toporem w ziemię (w drugiej fazie trzy), zamach dookoła, krótka szarża, skok na gracza, bomby
+  z zapalonym lontem. Od drugiej fazy także wirujący topór, a po każdym skoku fala po ziemi. Kto stanie za pniem, ten sprawi,
+  że szarża i wirujący topór skończą się w pniu. Liczby do strojenia trudności są w `WarlordFight`.
+
+| Popis | Przy życiu | Co zrobić | Kara |
+| --- | --- | --- | --- |
+| Szarża | 80%, w drugiej fazie przy 14% dwa razy | stanąć przed pniem i odskoczyć, żeby wbił w niego rogi | 26 za stratowanie, 18 za padający pień; gdy nic go nie zatrzyma, wybuch na cały plac (40) i 6% życia dla niego |
+| Bębny wojenne | 50% | przeskakiwać fale i rozbić trzy bębny w 23 sekundy | 10 za falę; po czasie wybuch na cały plac (40) i 6% życia dla niego |
+| Katapulty | 32% | stawać tam, gdzie głazy właśnie spadły, siedem razy | 24 za każdą salwę |
+
+- Topór w ziemi i rogi w pniu świecą na złoto i przyjmują trafienia razy 1,5. Poza tym skóra jest gruba: razy 0,75.
+- Pień, w który wbiegnie podczas popisu, pada w stronę, w którą biegł (`WarlordFight.Trunk.crushes`). Pnie są prawdziwymi
+  blokami. Gdy pień pada, bloki znikają, a po walce plac wraca do dawnego kształtu (`WarlordStage`).
+- Szarża idzie przez miejsce, w którym stoi gracz, i nigdy nie ociera się o pień: albo w niego trafia, albo go mija (`heads`).
+- W samouczku (`lesson`) król ma tylko jeden popis, szarżę, i nie ma drugiej fazy.
+- Gobliny na palisadzie, dobosze i strażnicy z tarczami to modele, które tylko grają swoją scenę (`WarlordProps`).
+- Ruchu pilnuje `WarlordMotionTest`: żadna kość nie skacze, stopy stoją na ziemi, topór spada na czerwone pole, rogi sięgają pnia.
+- Modele, skóry i tabelę kości robi `resourcepack/legendy_camp.py`.
+
 ### O czym pamiętać
 
 - Zmiana modeli albo obrazków wymaga wgrania paczki.
+- Model, który stoi w miejscu (gobliny na palisadzie, katapulty), dostaje pudełko (`DuelProps.within`). Bez niego gra rysuje go
+  także wtedy, gdy gracz patrzy w inną stronę.
 - Boss Rush, Wieża, Rajd i `/legendyadmin boss` pokazują na razie dawnych, małych bossów w okrągłej sali.

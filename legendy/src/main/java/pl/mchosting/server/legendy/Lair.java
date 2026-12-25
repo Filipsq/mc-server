@@ -17,6 +17,15 @@ enum Lair {
             return Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - corner;
         }
     },
+    /** The goblin king's: the round yard of his war camp, in which four old trunks stand. */
+    CAMP("krol", 0, 20.5, -20.5, 20.5, 12) {
+        @Override
+        double edge(double x, double z) {
+            double edge = Math.hypot(x, z) - side;
+            for (double[] trunk : TRUNKS) edge = Math.max(edge, TRUNK - Math.hypot(x - trunk[0], z - trunk[1]));
+            return edge;
+        }
+    },
     /** Kragor's: a horseshoe of rock around a bay of lava, in which he stands up to his waist. */
     CRATER("kragor", 5, 21, -14, 19, 12) {
         @Override
@@ -35,6 +44,10 @@ enum Lair {
 
     /** How far the bay of the crater reaches around the one who stands in it. */
     static final double BAY = 9.5;
+    /** The middles of the trunks in the camp of the goblins, and how far each reaches around its own. */
+    static final double[][] TRUNKS = {{-10, -7}, {10, -7}, {-10, 8}, {10, 8}};
+
+    static final double TRUNK = 2.6;
 
     /** What the test command calls the fight here. */
     final String word;

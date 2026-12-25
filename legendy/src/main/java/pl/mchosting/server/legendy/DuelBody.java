@@ -68,6 +68,8 @@ final class DuelBody {
     private final Vector3f[] at;
 
     private final Quaternionf[] turn;
+    /** How large he is drawn, see {@link DuelMotion#size}. */
+    private float size = 1;
     /** The colour every part glows in, 0 for none, and how long it still flashes. */
     private final Map<Part, Integer> glow = new EnumMap<>(Part.class), flash = new EnumMap<>(Part.class);
 
@@ -114,13 +116,14 @@ final class DuelBody {
 
     private void place(Stance stance, DuelMotion<?> motion) {
         Rig.Placed[] placed = rig.solve(stance);
+        size = (float) motion.size;
         Quaternionf body = new Quaternionf()
                 .rotateY((float) motion.yaw)
                 .rotateX((float) motion.pitch)
                 .rotateZ((float) motion.roll);
         for (int i = 0; i < placed.length; i++) {
             at[i] = body.transform(new Vector3f(placed[i].at()))
-                    .mul(rig.scale() / 16)
+                    .mul(size * rig.scale() / 16)
                     .add((float) motion.x, (float) motion.y, (float) motion.z);
             turn[i] = new Quaternionf(body).mul(placed[i].turn());
         }
@@ -131,7 +134,7 @@ final class DuelBody {
         return new Transformation(
                 new Vector3f(at[bone]),
                 new Quaternionf(turn[bone]).rotateY((float) Math.PI),
-                new Vector3f(scale),
+                new Vector3f(scale * size),
                 new Quaternionf());
     }
 
@@ -156,7 +159,7 @@ final class DuelBody {
     Vector3f point(String bone, double x, double y, double z) {
         int i = rig.index(bone);
         return turn[i].transform(new Vector3f((float) x, (float) y, (float) z))
-                .mul(rig.scale() / 16)
+                .mul(size * rig.scale() / 16)
                 .add(at[i])
                 .add(0, 0, home);
     }
@@ -213,6 +216,11 @@ final class DuelBody {
         bones.get(rig.index(bone)).setItemStack(null);
     }
 
+    /** Nothing of him is to be seen any more. */
+    void vanish() {
+        bones.forEach(bone -> bone.setItemStack(null));
+    }
+
     /** A part was hit. */
     void flash(Part part) {
         flash.put(part, FLASH);
@@ -256,6 +264,12 @@ final class DuelBody {
     record Solid(Vector3f from, double wide, Vector3f to, double thin) {
         /** What hangs higher than this does not touch anybody, and how far a limb reaches down from its middle. */
         private static final double MAN = 1.6, DEEP = 2.1;
+
+        /** Something round that stands on the floor. */
+        static Solid round(double x, double z, double wide) {
+            Vector3f at = new Vector3f((float) x, 1, (float) z);
+            return new Solid(at, wide, at, wide);
+        }
 
         /**
          * The way out for somebody who stands in it.

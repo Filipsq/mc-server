@@ -7,6 +7,7 @@ import java.util.Map;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
@@ -15,6 +16,7 @@ import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import pl.mchosting.server.legendy.DuelFight.Mark;
+import pl.mchosting.server.legendy.DuelFight.Ring;
 
 /**
  * Everything in a {@link Lair} that is not the boss himself, above all the red marks on the floor. After every tick it
@@ -26,6 +28,7 @@ abstract class DuelProps {
     private final DuelFight<?> fight;
 
     private final Map<Mark, Drawn> marks = new IdentityHashMap<>();
+    private final Map<Ring, Wall> rings = new IdentityHashMap<>();
     private final List<Splash> splashes = new ArrayList<>();
     /** Something the server moves right after it has put it into the world: the client needs a tick in between. */
     private final List<Runnable> soon = new ArrayList<>();
@@ -93,6 +96,84 @@ abstract class DuelProps {
         return new Drawn(new DangerMarks(at(0, mark.high(), 0), shape), mark.born(), mark.hit());
     }
 
+    // ---------------------------------------------------------------- rings that run over the floor
+
+    /** A ring as it is seen: sheets side by side that run away from each other. */
+    private final class Wall {
+        private static final int SHEETS = 26, STEP = 4;
+
+        final Ring ring;
+        final List<ItemDisplay> sheets = new ArrayList<>();
+        private final float high;
+        private final Particle spark;
+
+        Wall(Ring ring, ItemStack sheet, float high, Particle spark) {
+            this.ring = ring;
+            this.high = high;
+            this.spark = spark;
+            int rises = ring.born - fight.now();
+            for (int i = 0; i < SHEETS; i++) {
+                Transformation first = held(i, ring.born, rises > 0 ? .05f : 1);
+                sheets.add(world.spawn(at(ring.x, .03, ring.z), ItemDisplay.class, e -> {
+                    e.setPersistent(false);
+                    e.setItemStack(sheet);
+                    e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+                    e.setBrightness(new Display.Brightness(15, 15));
+                    e.setTransformation(first);
+                }));
+            }
+            // Until it sets out it rises where it is, so that everybody sees from where it will come.
+            if (rises > 0)
+                later(() -> {
+                    for (int i = 0; i < sheets.size(); i++) glide(sheets.get(i), held(i, ring.born, 1), rises - 1);
+                });
+        }
+
+        private double way(int i) {
+            return (i + .5) * 2 * Math.PI / SHEETS;
+        }
+
+        private Transformation held(int i, int now, float risen) {
+            double r = ring.radius(now), x = r * Math.sin(way(i)), z = r * Math.cos(way(i));
+            // Beyond the edge of the arena there is nothing to run over.
+            boolean there = fight.lair.edge(ring.x + x, ring.z + z) < 1;
+            float wide = there ? (float) (2 * Math.PI * r / SHEETS * 1.12) : .01f;
+            return new Transformation(
+                    new Vector3f((float) x, 0, (float) z),
+                    new Quaternionf().rotateY((float) way(i)),
+                    new Vector3f(wide, there ? high * risen : .01f, 1),
+                    new Quaternionf());
+        }
+
+        void step(int now) {
+            if ((now - ring.born) % STEP == 1)
+                for (int i = 0; i < SHEETS; i++) glide(sheets.get(i), held(i, now + STEP, 1), STEP);
+            for (int i = 0; i < 5; i++) {
+                double angle = 2 * Math.PI * Math.random(), r = ring.radius(now);
+                double x = ring.x + r * Math.sin(angle), z = ring.z + r * Math.cos(angle);
+                if (fight.lair.inside(x, z)) world.spawnParticle(spark, at(x, .3, z), 1, .2, .2, .2, .02);
+            }
+        }
+    }
+
+    /**
+     * Shows the rings that run over the floor now.
+     *
+     * @param model the picture on every sheet of them
+     * @param high how high they are: everybody has to see that one can leap over it
+     */
+    final void rings(String model, float high, Particle spark) {
+        for (Ring ring : fight.rings) rings.computeIfAbsent(ring, r -> new Wall(r, item(model), high, spark));
+        rings.values().removeIf(wall -> {
+            if (fight.rings.contains(wall.ring)) {
+                if (fight.now() > wall.ring.born) wall.step(fight.now());
+                return false;
+            }
+            wall.sheets.forEach(ItemDisplay::remove);
+            return true;
+        });
+    }
+
     // ---------------------------------------------------------------- shapes
 
     /** Cracks, a shock or a ring on the floor, spreading over {@code grows} ticks to {@code size} blocks. */
@@ -111,6 +192,19 @@ abstract class DuelProps {
                 sized(wide * .2, 1, deep * .2, yaw),
                 sized(wide, 1, deep, yaw),
                 grows,
+                stays);
+    }
+
+    /** The trail of a weapon: a picture that lies in the air and turns until its bright end points the way of {@code yaw}. */
+    final void slash(Location spot, String shape, double wide, double yaw, int stays, int color) {
+        swells(
+                spot,
+                shape,
+                color,
+                Display.Billboard.FIXED,
+                sized(wide * .92, 1, wide * .92, yaw + .8),
+                sized(wide, 1, wide, yaw),
+                3,
                 stays);
     }
 
@@ -224,6 +318,13 @@ abstract class DuelProps {
         shape(display, x, y + size, z, yaw, size, size, size, blend);
     }
 
+    /** It never leaves a box that wide and that high over its foot: whoever looks another way does not have to draw it. */
+    static ItemDisplay within(ItemDisplay display, float wide, float high) {
+        display.setDisplayWidth(wide);
+        display.setDisplayHeight(high);
+        return display;
+    }
+
     static void shape(
             ItemDisplay display, float x, float y, float z, float yaw, float wide, float high, float deep, int blend) {
         // An item display draws its item turned half a circle.
@@ -240,6 +341,8 @@ abstract class DuelProps {
     void clear() {
         marks.values().forEach(drawn -> drawn.signs.remove());
         marks.clear();
+        rings.values().forEach(wall -> wall.sheets.forEach(ItemDisplay::remove));
+        rings.clear();
     }
 
     /** One tick after the end of the fight. */
@@ -248,8 +351,12 @@ abstract class DuelProps {
         splashes.removeIf(this::fades);
     }
 
+    /** Everybody goes: what belongs to the place itself is taken away too. */
+    void leave() {}
+
     final void remove() {
         clear();
+        leave();
         splashes.forEach(splash -> splash.display.remove());
         splashes.clear();
         soon.clear();

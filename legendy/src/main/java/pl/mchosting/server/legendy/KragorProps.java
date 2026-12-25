@@ -28,7 +28,6 @@ import pl.mchosting.server.legendy.KragorFight.Column;
 import pl.mchosting.server.legendy.KragorFight.Crack;
 import pl.mchosting.server.legendy.KragorFight.Isle;
 import pl.mchosting.server.legendy.KragorFight.Puddle;
-import pl.mchosting.server.legendy.KragorFight.Ring;
 import pl.mchosting.server.legendy.KragorFight.Salvo;
 
 /**
@@ -53,7 +52,6 @@ final class KragorProps extends DuelProps {
     private final List<Flight> flights = new ArrayList<>();
 
     private final Set<Puddle> puddles = Collections.newSetFromMap(new IdentityHashMap<>());
-    private final Map<Ring, Blaze> rings = new IdentityHashMap<>();
     private final Map<Crack, Sore> cracks = new IdentityHashMap<>();
     private final Map<Column, Pillar> columns = new IdentityHashMap<>();
     private final List<ItemDisplay> isles = new ArrayList<>(), tide = new ArrayList<>();
@@ -76,7 +74,7 @@ final class KragorProps extends DuelProps {
             return flight.over();
         });
         puddles();
-        rings();
+        rings("fx/bazalt_sciana", 1.05f, Particle.FLAME);
         salvo();
         cracks();
         columns();
@@ -221,69 +219,6 @@ final class KragorProps extends DuelProps {
                 splash("bazalt_jezioro", puddle.x(), puddle.z(), 2.1 * Puddle.RADIUS, 4, puddle.ends() - now, PLAIN);
             if (Math.random() < .12) world.spawnParticle(Particle.LAVA, at(puddle.x(), .2, puddle.z()), 1, .8, 0, .8);
         }
-    }
-
-    /** A ring of fire: sheets of flames side by side that run away from each other. */
-    private final class Blaze {
-        private static final int SHEETS = 26, STEP = 4;
-        /** Everybody has to see that one can leap over it. */
-        private static final float HIGH = 1.05f;
-
-        final Ring ring;
-        final List<ItemDisplay> sheets = new ArrayList<>();
-
-        Blaze(Ring ring, int now) {
-            this.ring = ring;
-            for (int i = 0; i < SHEETS; i++) {
-                Transformation first = held(i, now);
-                sheets.add(world.spawn(at(0, .03, KragorFight.RING_Z), ItemDisplay.class, e -> {
-                    e.setPersistent(false);
-                    e.setItemStack(WeaponItems.shape("bazalt_sciana", PLAIN));
-                    e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-                    e.setBrightness(new Display.Brightness(15, 15));
-                    e.setTransformation(first);
-                }));
-            }
-        }
-
-        private double way(int i) {
-            return (i + .5) * 2 * Math.PI / SHEETS;
-        }
-
-        private Transformation held(int i, int now) {
-            double r = ring.radius(now), x = r * Math.sin(way(i)), z = r * Math.cos(way(i));
-            // Over the lava and in the walls there is nothing to burn.
-            boolean there = CRATER.edge(x, KragorFight.RING_Z + z) < 1;
-            float wide = there ? (float) (2 * Math.PI * r / SHEETS * 1.12) : .01f;
-            return new Transformation(
-                    new Vector3f((float) x, 0, (float) z),
-                    new Quaternionf().rotateY((float) way(i)),
-                    new Vector3f(wide, there ? HIGH : .01f, 1),
-                    new Quaternionf());
-        }
-
-        void step(int now) {
-            if ((now - ring.born) % STEP == 1)
-                for (int i = 0; i < SHEETS; i++) glide(sheets.get(i), held(i, now + STEP), STEP);
-            for (int i = 0; i < 5; i++) {
-                double angle = 2 * Math.PI * Math.random(), r = ring.radius(now);
-                double x = r * Math.sin(angle), z = KragorFight.RING_Z + r * Math.cos(angle);
-                if (CRATER.inside(x, z)) world.spawnParticle(Particle.FLAME, at(x, .3, z), 1, .2, .2, .2, .02);
-            }
-        }
-    }
-
-    private void rings() {
-        int now = fight.now();
-        for (Ring ring : fight.rings) rings.computeIfAbsent(ring, r -> new Blaze(r, now));
-        rings.values().removeIf(blaze -> {
-            if (fight.rings.contains(blaze.ring)) {
-                if (now > blaze.ring.born) blaze.step(now);
-                return false;
-            }
-            blaze.sheets.forEach(ItemDisplay::remove);
-            return true;
-        });
     }
 
     /** Where the rock splits behind his fist: a lane from there to the wall. */
@@ -642,8 +577,6 @@ final class KragorProps extends DuelProps {
         flights.forEach(Flight::remove);
         flights.clear();
         puddles.clear();
-        rings.values().forEach(blaze -> blaze.sheets.forEach(ItemDisplay::remove));
-        rings.clear();
         cracks.values().forEach(Sore::remove);
         cracks.clear();
         columns.values().forEach(Pillar::remove);
