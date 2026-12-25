@@ -27,6 +27,8 @@ import pl.mchosting.server.legendy.Colosseum.Spot;
 final class Alchemist {
     /** How large he and his stand are: a pixel of a model is this many sixteenths of a block. */
     private static final float SCALE = 1.6f, STAND_SCALE = 1.6f;
+    /** How far he and his kettle reach from his feet, to any side and up, in blocks. */
+    static final float AROUND = 4, TALL = 5.6f;
     /** The height of his eyes over the ground, in blocks. */
     private static final double EYES = 32 * SCALE / 16;
     /** The middle of the stand's model over the ground, in its pixels (SHELF in legendy_alchemist.py). */
@@ -95,6 +97,7 @@ final class Alchemist {
                 // An outline like the other keepers have, so that he is found from afar.
                 shown.setGlowing(part.his());
                 shown.setGlowColorOverride(Color.fromRGB(0x64E99B));
+                Plaza.inSight(shown, AROUND, TALL);
                 return shown;
             }));
         }

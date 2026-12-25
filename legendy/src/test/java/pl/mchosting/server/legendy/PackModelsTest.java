@@ -132,6 +132,7 @@ final class PackModelsTest {
         for (int egg = 0; egg < HatcheryInfo.EGGS; egg++) {
             model("legendy/egg" + egg, "egg");
             model("legendy/big/egg" + egg, "egg on its pedestal");
+            model("legendy/daleko/egg" + egg, "egg seen from afar");
         }
         for (Ultimate ultimate : Ultimate.values())
             for (int stars : new int[] {Ultimate.STARS, Roster.MAX_STARS})

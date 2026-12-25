@@ -183,7 +183,7 @@ final class Plaza {
         var dummy = Colosseum.DUMMY;
         Location dummyAt = room.center().add(dummy.x(), 1.6, dummy.z());
         dummyAt.setYaw(90); // model front (+z in the file) turned east, towards the yard's gate
-        showcase.add(dummyAt, where -> display(room, where, model("foe0", "Manekin"), 3.2f));
+        showcase.add(dummyAt, where -> floating(room, where, model("foe0", "Manekin"), 3.2f));
         for (int i = 0; i < Colosseum.SIGNS.length; i++) {
             var sign = Colosseum.SIGNS[i];
             String label = SIGN_TEXT[i];
@@ -236,7 +236,7 @@ final class Plaza {
         showcase.add(
                 room.center().add(0, 10.4, 0),
                 where -> {
-                    ItemDisplay gem = display(room, where, jewel, 7);
+                    ItemDisplay gem = floating(room, where, jewel, 7);
                     gem.setViewRange(1.5f);
                     return gem;
                 },
@@ -263,7 +263,7 @@ final class Plaza {
             ItemStack item = model("plaza/" + piece.model(), piece.model());
             var shown = showcase.add(
                     at,
-                    where -> display(room, where, item, piece.scale()),
+                    where -> floating(room, where, item, piece.scale()),
                     new Hover(.35f, piece.spin(), piece.spin() == 0 ? 14 : 0, index++ * 1.7f),
                     piece.scale(),
                     -1,
@@ -283,7 +283,7 @@ final class Plaza {
             ItemStack item = model("plaza/" + prop.model(), prop.model());
             showcase.add(
                     at,
-                    where -> display(room, where, item, prop.scale()),
+                    where -> floating(room, where, item, prop.scale()),
                     new Hover(.06f, 0, 8, index++ * 1.3f),
                     prop.scale(),
                     -1,
@@ -307,7 +307,7 @@ final class Plaza {
             // brings its front to the rose.
             at.setYaw(banner.yaw() + 180);
             ItemStack item = model("region/banner" + banner.region(), HatcheryDecor.name(banner.region()));
-            showcase.add(at, where -> display(room, where, item, banner.scale()));
+            showcase.add(at, where -> spread(room, where, item, banner.scale(), BANNER, 0));
         }
         for (var name : HatcheryDecor.names()) {
             Location at = room.center().add(name.x(), name.y(), name.z());
@@ -330,7 +330,8 @@ final class Plaza {
         }
         for (int id = 0; id < HatcheryInfo.EGGS; id++) {
             int egg = id;
-            showcase.add(eggAt(room, id), where -> display(room, where, LegendMenu.shell(egg), EGG_SCALE));
+            showcase.add(eggAt(room, id), where -> floating(room, where, LegendMenu.shell(egg), EGG_SCALE)).plain =
+                    LegendMenu.plainShell(egg);
         }
         double middle = (HatcheryLayout.RADIUS[0] + HatcheryLayout.FRONT) / 2 + .45;
         for (int column = 0; column < HatcheryInfo.COLUMN_COUNT; column++) {
@@ -401,6 +402,45 @@ final class Plaza {
             e.setViewRange(1.5f);
             e.setTransformationMatrix(new Matrix4f().scale(scale));
         });
+    }
+
+    /**
+     * How far a model of the square reaches from the middle of its cube, in blocks at scale 1: to every side and up or down.
+     * PackRoomTest measures them all.
+     */
+    static final float AROUND = .72f, REACH = .8f;
+    /** The same for a banner, which hangs down from the middle of its cube. */
+    static final float BANNER = 1.55f;
+
+    /** A model that is drawn around {@code at} and only while it is in sight. */
+    static ItemDisplay floating(Expedition room, Location at, ItemStack item, float scale) {
+        return spread(room, at, item, scale, REACH, REACH);
+    }
+
+    /** As {@link #floating}, for a model that reaches {@code down} and {@code up} from {@code at}, in blocks at scale 1. */
+    private static ItemDisplay spread(Expedition room, Location at, ItemStack item, float scale, float down, float up) {
+        // The room of a display begins at its feet: it stands as low as the model reaches and draws it that much
+        // higher.
+        float foot = down * scale;
+        ItemDisplay shown = display(room, at.clone().add(0, -foot, 0), item, scale);
+        shown.setTransformationMatrix(new Matrix4f().translate(0, foot, 0).scale(scale));
+        inSight(shown, AROUND * scale, foot + up * scale + BOB);
+        return shown;
+    }
+
+    /** The highest a floating model rises over its place ({@link Hover#bob}). */
+    static final float BOB = .35f;
+
+    /**
+     * Tells the player's game how much room a display takes, so that it does not draw it behind their back or past the edge
+     * of the screen. Without this every display of the square is drawn in every frame, wherever the player looks.
+     *
+     * @param around how far it ever reaches to any side of its place, in blocks
+     * @param up how far it ever reaches over its place; what is under it does not count as in sight
+     */
+    static void inSight(Display shown, float around, float up) {
+        shown.setDisplayWidth(2 * around);
+        shown.setDisplayHeight(up);
     }
 
     void step(Expedition room) {

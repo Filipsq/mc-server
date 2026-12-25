@@ -31,6 +31,13 @@ final class LegendMenu {
         return shell;
     }
 
+    /** An egg of the hatchery as it is drawn from afar: the same to the eye, with a fifth of the work for the game. */
+    static ItemStack plainShell(int egg) {
+        ItemStack shell = new ItemStack(Material.DRAGON_EGG);
+        shell.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "legendy/daleko/egg" + egg)));
+        return shell;
+    }
+
     private static final String[] FINISH = {
         "<white> ", "<gold> ", "<aqua> ", "<light_purple> ", "<yellow> ", "<dark_purple> "
     };

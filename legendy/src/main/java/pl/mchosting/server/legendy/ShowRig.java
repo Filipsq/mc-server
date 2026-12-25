@@ -31,7 +31,20 @@ final class ShowRig {
     private final List<String> models = new ArrayList<>();
     private final List<Transformation> sent = new ArrayList<>();
 
-    ShowRig(Location centre, double ax, double ay, double az, List<ShowPart> pose, float viewRange) {
+    /**
+     * @param around how far the parts ever get from the anchor to any side, in blocks, so that the player's game can leave
+     *     the rig out while it is out of sight; 0 for one that flies everywhere and is always drawn
+     * @param tall the same, up from the anchor
+     */
+    ShowRig(
+            Location centre,
+            double ax,
+            double ay,
+            double az,
+            List<ShowPart> pose,
+            float viewRange,
+            float around,
+            float tall) {
         this.ax = ax;
         this.ay = ay;
         this.az = az;
@@ -49,6 +62,7 @@ final class ShowRig {
                 e.setBrightness(LIGHT);
                 e.setViewRange(viewRange);
                 e.setShadowRadius(0);
+                Plaza.inSight(e, around, tall);
                 e.setTransformation(t);
             });
             Showpieces.LIVE.add(display.getUniqueId());

@@ -18,7 +18,7 @@ import org.joml.Vector3f;
  * instance is near it, so far chunks may unload freely and nothing is drawn for nobody. Floating pieces share one
  * cheap animation: once per second their display transformation gets the next {@link Hover} sample and the client
  * interpolates the second in between. The hundred exhibit eggs of the hatchery have no {@link Hover}: they are spawned
- * once and never touched again.
+ * once and only change between their full model and the plain one for players who are far away.
  *
  * <p>All entities are non-persistent and carry {@link #TAG}, so a leftover from a crash is recognised and removed.
  */
@@ -26,6 +26,11 @@ final class Showcase {
     static final String TAG = "legendy_lobby";
     /** Pieces appear when a player comes this close. */
     static final double VIEW = 76;
+    /**
+     * A piece with a plain model gets its full one when a player comes this close, and gives it back a few steps further
+     * away, so that it does not change to and fro.
+     */
+    static final double FINE = 26, PLAIN = 30;
     /** Floating pieces only move while a player is this close (far ones keep their last pose). */
     static final double ANIMATE = 32;
     /** At most this many pieces appear per sample, so a fresh lobby does not spawn ~300 entities in one tick. */
@@ -44,9 +49,15 @@ final class Showcase {
         final boolean egg;
         /** Items shown one per animation sample in turn (a book leafing through itself), or null. */
         List<ItemStack> pages;
+        /** A simpler model of the same thing for players who are far from it, or null. */
+        ItemStack plain;
+        /** The model for players who are close, while {@link #plain} is shown. */
+        private ItemStack fine;
 
         Entity entity;
         float turn;
+        /** How high over the entity the spawner draws the model. */
+        private float foot;
 
         Piece(
                 Location at,
@@ -89,6 +100,8 @@ final class Showcase {
 
     /** Spawns pieces near the viewers, removes the far ones and moves the floating ones. */
     void tick(Collection<Location> viewers, int frame) {
+        for (Piece piece : pieces)
+            if (piece.plain != null && piece.entity instanceof ItemDisplay shown) detail(piece, shown, viewers);
         if (frame % FRAMES_PER_SAMPLE != 0) return;
         int second = frame / FRAMES_PER_SAMPLE;
         int spawns = 0;
@@ -105,7 +118,10 @@ final class Showcase {
                 piece.entity = piece.spawner.apply(piece.at.clone());
                 piece.entity.setPersistent(false);
                 piece.entity.addScoreboardTag(TAG);
+                piece.fine = null;
+                if (piece.plain != null && piece.entity instanceof ItemDisplay shown) detail(piece, shown, viewers);
                 if (piece.hover != null && piece.entity instanceof Display display) {
+                    piece.foot = display.getTransformation().getTranslation().y;
                     piece.turn = piece.hover.turn(second);
                     display.setTransformation(transform(piece, second));
                 }
@@ -124,9 +140,18 @@ final class Showcase {
         }
     }
 
+    /** Gives a piece the model that suits how far the nearest player is. */
+    private static void detail(Piece piece, ItemDisplay shown, Collection<Location> viewers) {
+        boolean plain = piece.fine != null;
+        if (plain != near(piece.at, viewers, plain ? FINE : PLAIN)) return;
+        ItemStack fine = plain ? piece.fine : shown.getItemStack();
+        shown.setItemStack(plain ? fine : piece.plain);
+        piece.fine = plain ? null : fine;
+    }
+
     private static Transformation transform(Piece piece, int second) {
         return new Transformation(
-                new Vector3f(0, piece.hover.lift(second), 0),
+                new Vector3f(0, piece.foot + piece.hover.lift(second), 0),
                 new Quaternionf().rotateY(piece.turn),
                 new Vector3f(piece.scale),
                 new Quaternionf());
