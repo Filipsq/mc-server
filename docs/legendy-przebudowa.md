@@ -453,8 +453,8 @@ w tle znak krainy (wielki dąb, piramida, wulkan, brama torii...), a w skarpie j
 
 ## Walka z bossem w jego legowisku (24.12, „każdy boss ma mieć swoją mechanikę i styl walki”)
 
-Skeld (kraina 2, lochy 11–15) i Kragor (kraina 5, lochy 26–30) to kolosy: stoją na skraju areny, a gracz bije ich po głowie
-i po łapach. Pozostali bossowie dalej walczą po staremu w okrągłej sali.
+Skeld (kraina 2, lochy 11–15), Kragor (kraina 5, lochy 26–30) i Veyra (kraina 8, lochy 41–45) to kolosy: stoją na skraju
+areny, a gracz bije ich po głowie i po łapach. Pozostali bossowie dalej walczą po staremu w okrągłej sali.
 
 ### Co jest wspólne
 
@@ -463,18 +463,20 @@ i po łapach. Pozostali bossowie dalej walczą po staremu w okrągłej sali.
 - `Lair` to lista legowisk: kształt areny, kraina i słowo w komendzie. Która sala jest legowiskiem, wynika z krainy (`Lair.of`).
 - `DuelFight` prowadzi walkę co tick, bez Bukkit: kolejność ciosów, progi życia, przy których boss robi popis, ogłuszenie po
   udanym popisie, znaki na podłodze. Boss dokłada swoje ciosy i popisy.
-- `DuelMotion` płynnie przechodzi z ruchu w ruch, `DuelBody` pokazuje ciało i płyty, które na nim rosną, `DuelProps` rysuje
-  czerwone pola i obrazki, a `DuelStage` spina to z grą: zadaje obrażenia, liczy trafienia, odsuwa gracza od ciała.
+- `DuelMotion` płynnie przechodzi z ruchu w ruch (kto lata, ten przechyla się przez `pitch` i `roll`), `DuelBody` pokazuje
+  ciało i płyty, które na nim rosną, `DuelProps` rysuje czerwone pola i obrazki, a `DuelStage` spina to z grą: zadaje
+  obrażenia, liczy trafienia, odsuwa gracza od ciała.
 - Popisy (życie bossa stoi, dopóki trwają) mają jedno rozwiązanie i nie da się ich przeturlać (`Blow.dodge`). Po udanym popisie
   boss leży ogłuszony i wtedy zadaje się najwięcej.
 - Łapa, pięść albo głowa, która utknęła, świeci na złoto i przyjmuje trafienia razy 1,5.
-- Kto wejdzie w głowę, łapę albo ramię, tego gra wypycha na bok (`DuelStage.solids`), żeby kamera nie była w środku modelu.
-- Testy grają w to na sucho (`WyrmFightTest`, `KragorFightTest`): kto robi to, o co prosi popis, ma wyjść cały, kto stoi
-  w miejscu, ma oberwać.
+- Kto wejdzie w głowę, łapę albo ramię, tego gra wypycha na bok (`DuelStage.solids`), a przy ścianie wzdłuż niej
+  (`Lair.along`), żeby kamera nie była w środku modelu.
+- Testy grają w to na sucho (`WyrmFightTest`, `KragorFightTest`, `VeyraFightTest`): kto robi to, o co prosi popis, ma wyjść
+  cały, kto stoi w miejscu, ma oberwać.
 
 ### Jak dodać następnego
 
-1. Wpis w `Lair` i w `Wilds.Shape`, klasa układająca bloki (jak `FrostLair`, `CraterLair`). Potem przesunąć `Vault.ORIGIN`.
+1. Wpis w `Lair` i w `Wilds.Shape`, klasa układająca bloki (jak `FrostLair`, `CraterLair`, `SummitLair`). Potem przesunąć `Vault.ORIGIN`.
 2. `<Boss>Fight` (zasady i liczby trudności), `<Boss>Motion` (ruch), `<Boss>Props` (rzeczy na arenie), `<Boss>Stage`
    (dźwięki, iskry, gdzie ciało jest twarde). Dopisać go w `Duel.in` i `Duel.feats`; komenda powstaje sama.
 3. Model w `resourcepack/` na wzór `legendy_crater.py`; `legendy_giants.py` ma skóry 64 × 64 dla kolosów.
@@ -515,6 +517,30 @@ i po łapach. Pozostali bossowie dalej walczą po staremu w okrągłej sali.
 - Kolumna, w którą zaraz uderzy, świeci na czerwono dookoła (`crater_alarm`), kruszy się i trzeszczy coraz wyżej.
 - Kompani chodzą po powierzchni lawy (`Duel.surface`), a leżący partner jest przenoszony na najbliższą kolumnę.
 - Modele, skóry i tabelę kości robi `resourcepack/legendy_crater.py`.
+
+### Veyra, Smok Burzy
+
+- Lata. Arena to okrągły szczyt wyspy nad morzem chmur (`SummitLair`), a ona siada na krawędzi w jednym z ośmiu miejsc
+  (`VeyraFight.perch`) i co kilka ciosów przenosi się na inne, bliżej gracza. Wszystkie jej ciosy liczą się od miejsca, w którym
+  siedzi: `aside` w bok, `ahead` w głąb areny.
+- Zwykłe ciosy: trzy dziobnięcia (po ostatnim dziób więźnie), skrzydło położone na arenie, pióra wbite w posadzkę i piorun,
+  który po nich skacze, nurkowanie z lądowaniem na graczu. Od drugiej fazy po bokach leżącego skrzydła biją pioruny. Liczby
+  do strojenia trudności są w `VeyraFight`.
+
+| Popis | Przy życiu | Co zrobić | Kara |
+| --- | --- | --- | --- |
+| Huragan | 80% i 14% | biec pod wiatr od skały do skały i stać w zielonym polu za skałą, gdy idzie podmuch (trzy, przy 14% cztery) | 24 za każdy podmuch, 6 co pół sekundy przy krawędzi pod prądem |
+| Piorun | 50% | zaprowadzić kulę, która goni gracza, do trzech masztów w 26 sekund | 18 za dotknięcie kuli; po czasie wybuch na całą arenę (40) i 6% życia dla niej |
+| Przelot | 32% | zejść ze świecącego pasa, cztery razy; przy dwóch ostatnich piorun tnie w poprzek | 26 za przelot, 5 co pół sekundy na pasie, który jeszcze się iskrzy |
+
+- Wiatr dodaje prędkość tylko temu, kto stoi na ziemi i nie jest za skałą (`VeyraStage.storm`). Marsz pod wiatr wystarcza,
+  żeby zdążyć za następną skałę, a gdy żadnej nie ma w zasięgu, spada nowa (`VeyraFight.offers`).
+- Kula pioruna jest ciężka: skręca powoli (`AGILE`), więc da się ją obejść i ustawić maszt między nią a sobą. We dwóch każdy ma
+  swoją.
+- W locie ruch jest krzywą z prędkością na obu końcach (`VeyraMotion.Curve`), dlatego skok, krążenie i lądowanie łączą się bez
+  szarpnięcia. Pilnuje tego `VeyraMotionTest`: żadna część ciała nie skacze, dziób, skrzydło i szpony trafiają tam, gdzie boli.
+- Burza przynosi zmierzch, a piorun noc, która zostaje do końca walki. Gdy Veyra spada w chmury, wraca dzień.
+- Modele, skóry i tabelę kości robi `resourcepack/legendy_summit.py`.
 
 ### O czym pamiętać
 

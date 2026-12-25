@@ -387,13 +387,14 @@ abstract class DuelStage<
                 Vector3f way = solid.wayOut(x, z);
                 if (way == null) continue;
                 // Between two of them the way is away from him, or each would push into the other.
-                double far = Math.max(1, Math.hypot(x, z - motion.home));
-                out = out == null ? way : out.add(way).add((float) (x / far), 0, (float) ((z - motion.home) / far));
+                double fromX = x - motion.x, fromZ = z - motion.home - motion.z;
+                double far = Math.max(1, Math.hypot(fromX, fromZ));
+                out = out == null ? way : out.add(way).add((float) (fromX / far), 0, (float) (fromZ / far));
             }
             // Somebody who only leans on him is left alone, or the view would tremble.
             if (out == null || out.length() < .15) continue;
             double fast = Math.clamp(out.length() * .5, NUDGE, SHOVE);
-            out.normalize((float) fast);
+            out = fight.lair.along(x, z, out, motion.x, motion.home + motion.z).normalize((float) fast);
             m.player.setVelocity(new Vector(out.x, m.player.getVelocity().getY(), out.z));
         }
     }

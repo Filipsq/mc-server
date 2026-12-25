@@ -19,7 +19,8 @@ final class Wilds {
         ROUND(2),
         /** Where a boss with a fight of his own waits; nothing else comes out of its walls. */
         SHELF(Lair.SHELF),
-        CRATER(Lair.CRATER);
+        CRATER(Lair.CRATER),
+        SUMMIT(Lair.SUMMIT);
 
         /** How many caves a room of this shape has. */
         final int caves;
@@ -56,7 +57,7 @@ final class Wilds {
                 case HALL -> HALL_CAVES;
                 case ARENA -> ARENA_CAVES;
                 case ROUND -> ROUND_CAVES;
-                case SHELF, CRATER -> List.of();
+                case SHELF, CRATER, SUMMIT -> List.of();
             };
         }
     }

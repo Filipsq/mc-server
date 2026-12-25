@@ -37,6 +37,8 @@ abstract class DuelMotion<A extends Enum<A> & DuelFight.Step> {
 
     /** Where he is besides his place, in blocks, and the way he faces. */
     double x, y, z, yaw;
+    /** How far a flying one dips his nose and leans to his right side. */
+    double pitch, roll;
 
     private double lastX, lastY, lastZ;
 
@@ -100,7 +102,7 @@ abstract class DuelMotion<A extends Enum<A> & DuelFight.Step> {
 
     /** Before every stance: where he is besides his place, unless the act moves him. */
     void place(A act) {
-        x = y = z = yaw = 0;
+        x = y = z = yaw = pitch = roll = 0;
     }
 
     /** One tick later. */

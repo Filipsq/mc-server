@@ -193,6 +193,12 @@ Kragor stoi po pas w lawie i bije w skałę pięściami większymi od gracza. Pi
 
 Do sprawdzania: `/legendyadmin kragor [loch 26–30] [bomby|skorupa|lawa]` zaczyna samą walkę, bez wyprawy i bez nagród. Z nazwą popisu Kragor zaczyna od niego.
 
+## Veyra na szczycie latającej wyspy (lochy 41–45)
+
+Veyra siada na krawędzi wyspy i bije dziobem oraz skrzydłami. Dziób, który utknie w posadzce, i skrzydło, które właśnie spadło, świecą na złoto: wtedy się je bije. Co kilka ciosów odlatuje, krąży wokół wyspy i spada po innej stronie, obok gracza. W powietrzu nic jej nie zrani. Cztery razy w walce robi popis: w huraganie biegnie się pod wiatr od skały do skały, przed przelotem schodzi się ze świecącego pasa, a piorun, który goni gracza, trzeba zaprowadzić do trzech masztów. Naładowane maszty strącają ją na ziemię i zaczyna się druga faza. Po udanym popisie Veyra leży ogłuszona i odsłania głowę.
+
+Do sprawdzania: `/legendyadmin veyra [loch 41–45] [huragan|piorun|przelot]` zaczyna samą walkę, bez wyprawy i bez nagród. Z nazwą popisu Veyra zaczyna od niego.
+
 ## Koloseum
 
 Wybierz slot 9 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Kliknij stanowisko: Wylęgarnię, Broń, Zbroję, Alchemika, Pomocników, Gildię, Próby Mistrzów, Ranking, plac albo wejście. LPM otwiera okno od razu, PPM przenosi na miejsce. Po przeniesieniu patrzysz na stanowisko, a przy Pomocnikach od razu otwiera się Twoja drużyna. Kliknij opiekuna prawym przyciskiem lub użyj Shift + PPM na slocie 1. Slot 7 otwiera menu Legend, a slot 8 (szmaragd) sklep mcoin. Kompas przenosi tylko osobę, która go używa, działa poza walką i nie częściej niż co 2 sekundy.

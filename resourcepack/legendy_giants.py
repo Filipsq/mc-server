@@ -2,7 +2,7 @@
 size of a man at the head alone, so he has skins of his own, 64 x 64 texels with two texels to a unit; the 16 x 16 tiles
 of legendy_rigs.py would show as blocks on him.
 
-Skeld is drawn by legendy_lair.py, Kragor by legendy_crater.py.
+Skeld is drawn by legendy_lair.py, Kragor by legendy_crater.py, Veyra by legendy_summit.py.
 """
 
 import os
@@ -95,6 +95,8 @@ def hide(boxes):
         for side, (axis, end) in SIDES.items():
             if len(e["faces"]) == 1:
                 break
+            if side not in e["faces"]:
+                continue
             at = e["to" if end else "from"][axis]
             for o in boxes:
                 if o is e or "rotation" in o or not o["from"][axis] + .05 < at < o["to"][axis] - .05:
