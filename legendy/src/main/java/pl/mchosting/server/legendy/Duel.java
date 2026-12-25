@@ -31,6 +31,11 @@ interface Duel {
 
         /** How much of a blow it feels; 0 while nothing hurts it. */
         double share();
+
+        /** Whether it is up to the party to find out if this is the right one: then companions leave it alone. */
+        default boolean riddle() {
+            return false;
+        }
     }
 
     /**
@@ -47,6 +52,7 @@ interface Duel {
             case COURT -> new LancerStage(room, feat);
             case REEF -> new EmperorStage(room, feat);
             case GLADE -> new MatronStage(room, feat);
+            case SHRINE -> new VixenStage(room, feat);
         };
     }
 
@@ -60,6 +66,7 @@ interface Duel {
             case COURT -> DuelFight.words(LancerFight.Act.class);
             case REEF -> DuelFight.words(EmperorFight.Act.class);
             case GLADE -> DuelFight.words(MatronFight.Act.class);
+            case SHRINE -> DuelFight.words(VixenFight.Act.class);
         };
     }
 

@@ -61,6 +61,13 @@ enum Lair {
             return around(x, z, PARASOLS, STEM);
         }
     },
+    /** The jade kitsune's: the courtyard of a shrine with six sides and a gate in the middle of each. */
+    SHRINE("kitsune", 6, 22.5, -19.5, 19.5, 12) {
+        @Override
+        double edge(double x, double z) {
+            return Math.max(Math.abs(z), Math.sqrt(3) / 2 * Math.abs(x) + Math.abs(z) / 2) - south;
+        }
+    },
     /** Kragor's: a horseshoe of rock around a bay of lava, in which he stands up to his waist. */
     CRATER("kragor", 5, 21, -14, 19, 12) {
         @Override
@@ -156,7 +163,15 @@ enum Lair {
         Vector3f side = new Vector3f(out.z, 0, -out.x);
         double turn = side.dot(way);
         if (Math.abs(turn) < .3 * far) turn = side.x * (x - fromX) + side.z * (z - fromZ);
-        return side.mul(turn < 0 ? -1 : 1).sub(out.mul(.4f)).normalize(far);
+        if (turn < 0) side.negate();
+        // In a corner the way along one wall leads into the next one: then the other way, or farther away from both.
+        Vector3f goes = way;
+        for (float back = .4f; back < 1; back += .4f)
+            for (int i = 0; i < 2; i++, side.negate()) {
+                goes = new Vector3f(side).sub(new Vector3f(out).mul(back)).normalize(far);
+                if (edge(x + goes.x * .1 / far, z + goes.z * .1 / far) < edge(x, z)) return goes;
+            }
+        return goes;
     }
 
     /** The lair of a region, or null when its lord is fought in the round arena. */

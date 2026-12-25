@@ -26,6 +26,13 @@ abstract class FootMotion<A extends Enum<A> & DuelFight.Step> extends DuelMotion
             return at;
         }
 
+        /** It is held there and nothing swings. */
+        double held(double to) {
+            at = to;
+            speed = 0;
+            return at;
+        }
+
         /** Something has hit it. */
         void kicked(double by) {
             speed += by;

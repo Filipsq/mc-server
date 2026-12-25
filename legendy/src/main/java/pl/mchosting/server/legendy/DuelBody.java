@@ -223,6 +223,11 @@ final class DuelBody {
             if (!but.contains(name(i))) bones.get(i).setItemStack(item(look + name(i)));
     }
 
+    /** One bone looks like something else until all of him changes its look again. */
+    void changes(String bone, String state) {
+        bones.get(rig.index(bone)).setItemStack(item(state + "_" + bone));
+    }
+
     /** A bone is not to be seen any more. */
     void hide(String bone) {
         bones.get(rig.index(bone)).setItemStack(null);

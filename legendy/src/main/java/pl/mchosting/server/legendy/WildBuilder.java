@@ -36,6 +36,7 @@ final class WildBuilder {
         if (shape == Shape.COURT) return CourtLair.build(level);
         if (shape == Shape.REEF) return ReefLair.build(level);
         if (shape == Shape.GLADE) return GladeLair.build(level);
+        if (shape == Shape.SHRINE) return ShrineLair.build(level);
         WildBuilder b = new WildBuilder(level, shape, variant);
         b.land();
         b.landmark();

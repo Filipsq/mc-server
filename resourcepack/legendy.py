@@ -108,6 +108,8 @@ def bosses(g):
     legendy_bay.build()
     import legendy_glade
     legendy_glade.build()
+    import legendy_shrine
+    legendy_shrine.build()
     # The stiff bosses of old: their heads are pictures in the bestiary.
     for index in range(20):
         awake, biome = divmod(index, 10)

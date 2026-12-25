@@ -219,6 +219,14 @@ Kragor stoi po pas w lawie i bije w skałę pięściami większymi od gracza. Pi
 
 Do sprawdzania: `/legendyadmin kragor [loch 26–30] [bomby|skorupa|lawa]` zaczyna samą walkę, bez wyprawy i bez nagród. Z nazwą popisu Kragor zaczyna od niego.
 
+## Jadeitowa Kitsune w nocnej świątyni (lochy 31–35)
+
+Na belce najwyższej z sześciu czerwonych bram siedzi lisica i patrzy na Ciebie, a za nią wschodzi księżyc. Ma dziewięć ogonów i jadeitową maskę, jest trzy razy wyższa od Ciebie i nigdy nie jest tam, gdzie się jej szuka. Rozsypuje się w liście, a ślady łap na ziemi zdradzają, skąd zaraz wyskoczy: zejdź z czerwonego pasa. Uderza wszystkimi ogonami naraz, więc stań między pasami. Kręci się w kółko, więc odsuń się na kilka kroków. Rzuca wokół Ciebie krąg talizmanów, z którego trzeba wyjść jedyną przerwą, zanim się zamknie. Po każdym takim ciosie na chwilę traci dech i świeci na złoto: wtedy się ją bije.
+
+Kitsune ma trzy popisy. Gdy siada wokół Ciebie dziewięć jednakowych lisic, uderz tę, która rzuca cień; fałszywa wybucha. Za drugim razem księżyc co chwilę zachodzi za chmurę, a za trzecim lisice zamieniają się miejscami i trzeba pilnować prawdziwej wzrokiem. Gdy pilnuje jej dziewięć ogników, nic jej nie rani, dopóki ktoś nie przebiegnie przez każdy z nich, a z każdym gaśnie jeden ogon. Gdy tańczy po lampionach, zapamiętaj kolejność i przebiegnij pod nimi tak samo. Po udanym popisie jest oszołomiona. W drugiej fazie jej futro i ogony stają w płomieniach i lisica wybiega także z bram. Po wygranej księżyc zachodzi, ze świątyni odlatują lampiony, robi się świt, a do lasu ucieka mały lis.
+
+Do sprawdzania: `/legendyadmin kitsune [loch 31–35] [odbicia|plomienie|lampiony]` zaczyna samą walkę, bez wyprawy i bez nagród. Z nazwą popisu Kitsune zaczyna od niego.
+
 ## Veyra na szczycie latającej wyspy (lochy 41–45)
 
 Veyra siada na krawędzi wyspy i bije dziobem oraz skrzydłami. Dziób, który utknie w posadzce, i skrzydło, które właśnie spadło, świecą na złoto: wtedy się je bije. Co kilka ciosów odlatuje, krąży wokół wyspy i spada po innej stronie, obok gracza. W powietrzu nic jej nie zrani. Cztery razy w walce robi popis: w huraganie biegnie się pod wiatr od skały do skały, przed przelotem schodzi się ze świecącego pasa, a piorun, który goni gracza, trzeba zaprowadzić do trzech masztów. Naładowane maszty strącają ją na ziemię i zaczyna się druga faza. Po udanym popisie Veyra leży ogłuszona i odsłania głowę.

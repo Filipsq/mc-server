@@ -192,6 +192,11 @@ abstract class DuelStage<
     /** What is drawn after he has moved, for whatever comes out of his mouth or his hands. */
     void moved() {}
 
+    /** Whether nothing of him is there now, so that no blow can glance off him either. */
+    boolean gone() {
+        return false;
+    }
+
     /** A part of him was hit; its bones flash by themselves. */
     void bruised(Part part) {}
 
@@ -340,6 +345,7 @@ abstract class DuelStage<
 
     @Override
     public final boolean wards(Location from, Location to, double radius) {
+        if (gone()) return false;
         for (Piece piece : pieces) {
             if (piece.share() > 0
                     || Targeting.sweep(vec(from), vec(to), radius, List.of(piece.shape()))

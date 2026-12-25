@@ -5,11 +5,12 @@ import java.util.List;
 import pl.mchosting.server.legendy.rig.Stance.Foot;
 
 /**
- * Six feet that stand on the floor and not under the body: each stays where it has come down until the body has gone too
- * far from it. Three of them always stand, the first and the last one of a side with the middle one of the other side,
- * while the other three swing to where they are needed next. Spots are in blocks, in the arena. Pure logic, no Bukkit.
+ * Four or six feet that stand on the floor and not under the body: each stays where it has come down until the body has
+ * gone too far from it. Half of them always stand while the others swing to where they are needed next: on six legs the
+ * first and the last one of a side with the middle one of the other side, on four legs the two across from each other.
+ * Spots are in blocks, in the arena. Pure logic, no Bukkit.
  */
-final class SixLegs {
+final class PlantedFeet {
     /** Ticks a foot swings: when he takes his time, and when he runs. */
     private static final int SLOW = 6, QUICK = 3;
     /** Blocks the body goes while a foot stands. */
@@ -18,8 +19,6 @@ final class SixLegs {
     private static final double LAZY = .35, STRETCH = 2.6;
     /** No foot is set down farther ahead of where it should be than this. */
     private static final double REACHES = 2.4;
-    /** How high a foot is lifted, in blocks. */
-    private static final double LIFT = 1.05;
     /** Whoever goes farther than this in a tick has not walked there. */
     private static final double LEAP = 3;
 
@@ -50,10 +49,12 @@ final class SixLegs {
         }
     }
 
-    /** The feet in the order of the rig: hind, middle and front ones, of each pair the right one first. */
+    /** The feet, pair after pair from behind to the front, of each pair the right one first. */
     private final List<Leg> legs = new ArrayList<>();
 
     private final double units;
+    /** How high a foot is lifted, in blocks. */
+    private final double lift;
 
     private double lastX, lastZ, lastYaw;
     /** How fast he goes and turns, a little smoothed. */
@@ -63,10 +64,12 @@ final class SixLegs {
 
     /**
      * @param units units of his model to a block
+     * @param lift how high a foot is lifted, in blocks
      * @param rest for each pair: units to the side and ahead of his middle, and which way its knees look
      */
-    SixLegs(double units, double[][] rest) {
+    PlantedFeet(double units, double lift, double[][] rest) {
         this.units = units;
+        this.lift = lift;
         for (int pair = 0; pair < rest.length; pair++)
             for (int side = 1; side >= -1; side -= 2)
                 legs.add(new Leg(
@@ -142,7 +145,7 @@ final class SixLegs {
         leg.x = leg.fromX + (toX - leg.fromX) * glide;
         leg.z = leg.fromZ + (toZ - leg.fromZ) * glide;
         double far = Math.hypot(toX - leg.fromX, toZ - leg.fromZ);
-        leg.high = LIFT * Math.min(1, .35 + far * .5) * Math.sin(Math.PI * k);
+        leg.high = lift * Math.min(1, .35 + far * .5) * Math.sin(Math.PI * k);
         if (leg.swung < leg.takes) return;
         leg.takes = 0;
         leg.high = 0;
