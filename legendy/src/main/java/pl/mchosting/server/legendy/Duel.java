@@ -44,6 +44,7 @@ interface Duel {
             case CRATER -> new KragorStage(room, feat);
             case SUMMIT -> new VeyraStage(room, feat);
             case CAMP -> new WarlordStage(room, feat);
+            case COURT -> new LancerStage(room, feat);
         };
     }
 
@@ -54,6 +55,7 @@ interface Duel {
             case CRATER -> DuelFight.words(KragorFight.Act.class);
             case SUMMIT -> DuelFight.words(VeyraFight.Act.class);
             case CAMP -> DuelFight.words(WarlordFight.Act.class);
+            case COURT -> DuelFight.words(LancerFight.Act.class);
         };
     }
 

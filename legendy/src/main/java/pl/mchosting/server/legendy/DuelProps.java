@@ -302,6 +302,16 @@ abstract class DuelProps {
         });
     }
 
+    /** One of the pictures of the attacks, held any way. */
+    final ItemDisplay paint(String shape, int color, double x, double y, double z, Transformation how) {
+        return world.spawn(at(x, y, z), ItemDisplay.class, e -> {
+            e.setPersistent(false);
+            e.setItemStack(WeaponItems.shape(shape, color));
+            e.setBrightness(new Display.Brightness(15, 15));
+            e.setTransformation(how);
+        });
+    }
+
     /** One of the models of a lair, its foot {@code y} blocks over a spot of the floor. */
     final ItemDisplay prop(String model, double x, double y, double z, float yaw, float size) {
         return world.spawn(at(x, 0, z), ItemDisplay.class, e -> {

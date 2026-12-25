@@ -18,7 +18,7 @@ import pl.mchosting.server.legendy.DangerShape.Ground;
  *
  * <p>{@link WarlordStage} shows it and {@link WarlordMotion} moves him.
  */
-final class WarlordFight extends DuelFight<WarlordFight.Act> {
+final class WarlordFight extends FootFight<WarlordFight.Act> {
     /** What he is doing. */
     enum Act implements Step {
         ENTER,
@@ -161,13 +161,12 @@ final class WarlordFight extends DuelFight<WarlordFight.Act> {
     /** He does not come nearer than this to the wall or to the middle of a trunk. */
     private static final double SHY = 3.6, KEEPS = Lair.TRUNK + 1.5;
 
+    private static final List<Pillar> PILLARS = Arrays.stream(Lair.TRUNKS)
+            .map(at -> new Pillar(at[0], at[1], KEEPS))
+            .toList();
+
     /** A blow that lands on him while nothing is wrong with him: his hide is thick. */
     static final double HIDE = .75;
-
-    /** Where he is and which way he looks: 0 is south, a quarter turn east. */
-    double x, z = THRONE, faces;
-    /** Where the act or the step under way began. */
-    double fromX, fromZ = THRONE, fromFaces;
 
     final List<Trunk> trunks =
             Arrays.stream(Lair.TRUNKS).map(at -> new Trunk(at[0], at[1])).toList();
@@ -184,7 +183,7 @@ final class WarlordFight extends DuelFight<WarlordFight.Act> {
      * @param lesson the fight of the tutorial: one feat, and he never gets to his second phase
      */
     WarlordFight(RandomGenerator random, double threshold, boolean awakened, boolean lesson) {
-        super(CAMP, random, awakened, Act.ENTER, Act.WATCH, Act.STUN, ENTRANCE);
+        super(CAMP, random, awakened, Act.ENTER, Act.WATCH, Act.STUN, ENTRANCE, SHY, PILLARS, 0, THRONE);
         this.lesson = lesson;
         if (lesson) {
             gate(.6, Act.BULL);
@@ -354,9 +353,7 @@ final class WarlordFight extends DuelFight<WarlordFight.Act> {
             case CHOP, SWEEP, WHIRL, RUSH, BOMBS, BULL -> z = Math.max(z, FOOT);
             default -> {}
         }
-        fromX = x;
-        fromZ = z;
-        fromFaces = faces;
+        setsOut();
         rush = null;
         leapt = again = -1;
         impact = NEVER;
@@ -411,38 +408,7 @@ final class WarlordFight extends DuelFight<WarlordFight.Act> {
         }
     }
 
-    /** Longer than any act takes. */
-    private static final int NEVER = 100000;
-
     // ---------------------------------------------------------------- how he gets about
-
-    private double far(Prey prey) {
-        return Math.hypot(prey.x() - x, prey.z() - z);
-    }
-
-    private double way(Prey prey) {
-        return far(prey) < .1 ? faces : Math.atan2(prey.x() - x, prey.z() - z);
-    }
-
-    private static double between(double from, double to) {
-        return Math.IEEEremainder(to - from, 2 * Math.PI);
-    }
-
-    private void turns(double goal, double fast) {
-        faces += Math.clamp(between(faces, goal), -fast, fast);
-    }
-
-    /** Which way to go so as not to run into a trunk. */
-    private double around(double goal) {
-        for (Trunk trunk : trunks) {
-            double far = Math.hypot(trunk.x - x, trunk.z - z);
-            if (far > 8) continue;
-            double off = between(Math.atan2(trunk.x - x, trunk.z - z), goal);
-            double half = Math.asin(Math.min(1, KEEPS / far));
-            if (Math.abs(off) < half) return goal + (off < 0 ? -1 : 1) * (half - Math.abs(off));
-        }
-        return goal;
-    }
 
     /** A step of so many blocks, as good as he can turn. */
     private void walks(double goal, double step, double fast) {
@@ -450,40 +416,6 @@ final class WarlordFight extends DuelFight<WarlordFight.Act> {
         turns(goal, fast);
         double k = Math.max(0, Math.cos(between(faces, goal)));
         moves(faces, step * k, step);
-    }
-
-    /** Goes so many blocks one way, or as near to that as he has room, but never faster than that. */
-    private void moves(double way, double step, double most) {
-        double[] to = free(x + step * Math.sin(way), z + step * Math.cos(way));
-        double far = Math.hypot(to[0] - x, to[1] - z), k = far > 1.2 * most ? 1.2 * most / far : 1;
-        x += (to[0] - x) * k;
-        z += (to[1] - z) * k;
-    }
-
-    /** The nearest place where he has room to stand. */
-    private double[] free(double px, double pz) {
-        for (Trunk trunk : trunks) {
-            double dx = px - trunk.x, dz = pz - trunk.z, far = Math.hypot(dx, dz);
-            if (far >= KEEPS) continue;
-            if (far < .05) {
-                dx = -trunk.x;
-                dz = -trunk.z;
-                far = Math.hypot(dx, dz);
-            }
-            px = trunk.x + dx / far * KEEPS;
-            pz = trunk.z + dz / far * KEEPS;
-        }
-        double out = Math.hypot(px, pz), most = CAMP.side - SHY;
-        return out <= most ? new double[] {px, pz} : new double[] {px / out * most, pz / out * most};
-    }
-
-    /** He is on his way from where the act began to somewhere, and turns meanwhile. */
-    private void glide(int from, int to, double goalX, double goalZ, double goalFaces) {
-        if (at < from || at > to) return;
-        double k = (at - from) / (double) (to - from);
-        x = fromX + (goalX - fromX) * k;
-        z = fromZ + (goalZ - fromZ) * k;
-        faces = fromFaces + between(fromFaces, goalFaces) * Math.min(1, 1.4 * k);
     }
 
     /** So near he comes to somebody before he strikes, and blocks he walks in a tick. */
@@ -515,9 +447,7 @@ final class WarlordFight extends DuelFight<WarlordFight.Act> {
         impact = at + warn;
         // Whoever gets round him in time is safe there.
         double goal = faces + Math.clamp(between(faces, way(prey())), -1.5, 1.5);
-        fromFaces = faces;
-        fromX = x;
-        fromZ = z;
+        setsOut();
         double step = Math.clamp(far(prey()) - NEAR, 0, 2.4);
         double[] to = free(x + step * Math.sin(goal), z + step * Math.cos(goal));
         goalX = to[0];
@@ -652,7 +582,7 @@ final class WarlordFight extends DuelFight<WarlordFight.Act> {
     /** The lane through somebody, as far as he can run. */
     Rush lane(Prey prey) {
         double way = heads(prey), wayX = Math.sin(way), wayZ = Math.cos(way);
-        double far = Math.max(.2, room(wayX, wayZ, CAMP.side - REACHES - .2));
+        double far = Math.max(.2, room(x, z, wayX, wayZ, REACHES + .2));
         Trunk into = null;
         for (Trunk trunk : trunks) {
             double along = (trunk.x - x) * wayX + (trunk.z - z) * wayZ;
@@ -665,12 +595,6 @@ final class WarlordFight extends DuelFight<WarlordFight.Act> {
         }
         int leaves = now + waits;
         return new Rush(x, z, wayX, wayZ, far, into, leaves, leaves + Rush.takes(far));
-    }
-
-    /** How far it is from him to a circle round the middle of the yard, going one way. */
-    private double room(double wayX, double wayZ, double radius) {
-        double in = -(x * wayX + z * wayZ);
-        return Math.max(0, in + Math.sqrt(Math.max(0, in * in + radius * radius - x * x - z * z)));
     }
 
     /** Blocks he slides on at most when nothing has stopped him, and for how long. */
@@ -695,8 +619,7 @@ final class WarlordFight extends DuelFight<WarlordFight.Act> {
         }
         if (now <= rush.leaves) return;
         double run = rush.run(now), slid = 0;
-        if (now == rush.ends)
-            slides = rush.into != null ? 0 : Math.min(SLIDES, room(rush.wayX, rush.wayZ, CAMP.side - 2));
+        if (now == rush.ends) slides = rush.into != null ? 0 : Math.min(SLIDES, room(x, z, rush.wayX, rush.wayZ, 2));
         if (now > rush.ends) {
             double k = Math.min(1, (now - rush.ends) / (double) SLIDING);
             slid = slides * k * (2 - k);
@@ -771,9 +694,7 @@ final class WarlordFight extends DuelFight<WarlordFight.Act> {
             return;
         }
         if (at == leapt) {
-            fromX = x;
-            fromZ = z;
-            fromFaces = faces;
+            setsOut();
             impact = at + NOVA;
             everywhere(NOVA);
         }

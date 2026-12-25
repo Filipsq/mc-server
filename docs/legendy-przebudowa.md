@@ -454,8 +454,8 @@ w tle znak krainy (wielki dąb, piramida, wulkan, brama torii...), a w skarpie j
 ## Walka z bossem w jego legowisku (24.12, „każdy boss ma mieć swoją mechanikę i styl walki”)
 
 Skeld (kraina 2, lochy 11–15), Kragor (kraina 5, lochy 26–30) i Veyra (kraina 8, lochy 41–45) to kolosy: stoją na skraju
-areny, a gracz bije ich po głowie i po łapach. Król Goblinów (kraina 0, lochy 1–5) chodzi po tej samej podłodze co gracz
-i bije się go wręcz. Pozostali bossowie dalej walczą po staremu w okrągłej sali.
+areny, a gracz bije ich po głowie i po łapach. Król Goblinów (kraina 0, lochy 1–5) i Avar (kraina 1, lochy 6–10) chodzą po
+tej samej podłodze co gracz i biją się z nim wręcz. Pozostali bossowie dalej walczą po staremu w okrągłej sali.
 
 ### Co jest wspólne
 
@@ -472,18 +472,20 @@ i bije się go wręcz. Pozostali bossowie dalej walczą po staremu w okrągłej 
 - Łapa, pięść albo głowa, która utknęła, świeci na złoto i przyjmuje trafienia razy 1,5.
 - Kto wejdzie w głowę, łapę albo ramię, tego gra wypycha na bok (`DuelStage.solids`), a przy ścianie wzdłuż niej
   (`Lair.along`), żeby kamera nie była w środku modelu.
-- Testy grają w to na sucho (`WyrmFightTest`, `KragorFightTest`, `VeyraFightTest`, `WarlordFightTest`): kto robi to, o co
-  prosi popis, ma wyjść cały, kto stoi w miejscu, ma oberwać.
+- Testy grają w to na sucho (`WyrmFightTest`, `KragorFightTest`, `VeyraFightTest`, `WarlordFightTest`, `LancerFightTest`):
+  kto robi to, o co prosi popis, ma wyjść cały, kto stoi w miejscu, ma oberwać.
 
 ### Jak dodać następnego
 
-1. Wpis w `Lair` i w `Wilds.Shape`, klasa układająca bloki (jak `FrostLair`, `CraterLair`, `SummitLair`, `CampLair`). Potem
-   przesunąć `Vault.ORIGIN`.
+1. Wpis w `Lair` i w `Wilds.Shape`, klasa układająca bloki (jak `FrostLair`, `CraterLair`, `SummitLair`, `CampLair`,
+   `CourtLair`). Potem przesunąć `Vault.ORIGIN`.
 2. `<Boss>Fight` (zasady i liczby trudności), `<Boss>Motion` (ruch), `<Boss>Props` (rzeczy na arenie), `<Boss>Stage`
    (dźwięki, iskry, gdzie ciało jest twarde). Dopisać go w `Duel.in` i `Duel.feats`; komenda powstaje sama.
 3. Model w `resourcepack/` na wzór `legendy_crater.py`; `legendy_giants.py` ma skóry 64 × 64 dla kolosów.
-4. Boss, który chodzi po arenie, a nie stoi na jej skraju: wzorem jest Król Goblinów (`DuelStage.whole`: trafia się w całe
-   ciało, a nie w jego części, `WarlordMotion`: nogi, które stają na ziemi).
+4. Boss, który chodzi po arenie, a nie stoi na jej skraju: wzorem są Król Goblinów i Avar. Trafia się w całe ciało, a nie w
+   jego części (`DuelStage.whole`). `FootFight` umie chodzić i omijać to, co stoi na arenie, `FootMotion` stawia mu nogi na
+   ziemi i trzyma broń w dłoniach, `FallingColumn` to pień albo obelisk, który można powalić, a `LooseProps` to rzeczy, które
+   odpadają i leżą.
 
 ### Skeld, Smok Szronu
 
@@ -568,6 +570,33 @@ i bije się go wręcz. Pozostali bossowie dalej walczą po staremu w okrągłej 
 - Gobliny na palisadzie, dobosze i strażnicy z tarczami to modele, które tylko grają swoją scenę (`WarlordProps`).
 - Ruchu pilnuje `WarlordMotionTest`: żadna kość nie skacze, stopy stoją na ziemi, topór spada na czerwone pole, rogi sięgają pnia.
 - Modele, skóry i tabelę kości robi `resourcepack/legendy_camp.py`.
+
+### Avar, Złota Lanca
+
+- Szybki szermierz na dziedzińcu świątyni słońca (`CourtLair`): kwadrat ze ściętymi rogami, cztery obeliski
+  (`Lair.OBELISKS`), schody i ciemna brama za cokołem, na którym stoi jako posąg, dopóki nikt nie wejdzie.
+- Zwykłe ciosy: trzy pchnięcia lancą przez całą arenę, za każdym razem tam, gdzie stoi gracz (po ostatnim lanca więźnie),
+  lanca dookoła i zaraz potem trzonkiem w ziemię (raz bezpiecznie jest przy nim, a raz dalej od niego), wachlarz pięciu
+  promieni, skok pod samo słońce i lądowanie na graczu. W drugiej fazie unosi się nad ziemią, a z jego skrzydeł sypią się
+  świetliste pióra. Pchnięcia i promienie kończą się na obelisku. Kto za nim stanie, jest bezpieczny. Liczby do strojenia
+  trudności są w `LancerFight`.
+
+| Popis | Przy życiu | Co zrobić | Kara |
+| --- | --- | --- | --- |
+| Burza piaskowa | 80%, w drugiej fazie przy 14% | stać na zielonym pasie, gdy przechodzi ściana piasku (trzy razy, przy 14% cztery) | 26 za każdą ścianę, 10 co 0,6 sekundy przy samym Avarze |
+| Lustra | 50% | postać chwilę przy każdym z trzech luster, aż się obróci, w 22 sekundy | 18 za promień, który leci w gracza co 2 sekundy; po czasie wybuch na całą arenę (40) i 6% życia dla niego |
+| Promień słońca | 32% | biec w cieniu obelisków przed promieniem, który okrąża arenę trzy razy | 32 za promień, 10 co 0,6 sekundy przy samym Avarze, 18 za padający obelisk |
+
+- Lanca w kamieniu świeci na złoto i przyjmuje trafienia razy 1,5. Poza tym osłania go pancerz: razy 0,75.
+- Obelisk, który osłonił kogoś przed promieniem słońca, pęka i pada na zewnątrz (`LancerFight.Obelisk.crushes`). Cień
+  każdego działa więc tylko raz. Obeliski są prawdziwymi blokami, a po walce wracają na swoje miejsca (`LancerStage`).
+- Przerwa w ścianie piasku jest zawsze tam, dokąd da się dojść piechotą, i nigdy w cieniu obelisku (`LancerFight.gap`). We
+  dwóch każdy ma swoją przerwę i swój promień przy lustrach.
+- Między ciosami krąży wokół gracza z wycelowaną lancą i omija obeliski (`FootFight.rounds`). Pchnięcie nigdy nie ociera się
+  o obelisk: albo w niego trafia, albo go mija (`LancerFight.thrust`).
+- Ruchu pilnuje `LancerMotionTest`: żadna kość nie skacze, grot lancy idzie środkiem czerwonego pasa i wbija się w podstawę
+  obelisku, promień słońca wychodzi z grotu, a gdy Avar znów jest z kamienia, nic się nie rusza.
+- Modele, skóry i tabelę kości robi `resourcepack/legendy_court.py`.
 
 ### O czym pamiętać
 

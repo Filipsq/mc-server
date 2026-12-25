@@ -298,15 +298,6 @@ final class KragorProps extends DuelProps {
         return paint(shape, SAFE, x, y, z, how);
     }
 
-    private ItemDisplay paint(String shape, int color, double x, double y, double z, Transformation how) {
-        return world.spawn(at(x, y, z), ItemDisplay.class, e -> {
-            e.setPersistent(false);
-            e.setItemStack(WeaponItems.shape(shape, color));
-            e.setBrightness(new Display.Brightness(15, 15));
-            e.setTransformation(how);
-        });
-    }
-
     // ---------------------------------------------------------------- the cracks
 
     /** A crack as it is seen: the blister of lava, the ring in which one has to stand, and the light over it. */
