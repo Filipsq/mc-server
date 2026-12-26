@@ -321,6 +321,42 @@
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/panel/baner_5_0.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_5_1.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_5_2.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/panel/baner_5_3.png",
+      "height": 24,
+      "ascent": 23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/panel/litery.png",
       "height": 13,
       "ascent": 10,
@@ -340,7 +376,7 @@
       "height": 10,
       "ascent": 8,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -349,7 +385,7 @@
       "height": 18,
       "ascent": 8,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -358,7 +394,7 @@
       "height": 18,
       "ascent": 8,
       "chars": [
-        ""
+        ""
       ]
     },
     {
