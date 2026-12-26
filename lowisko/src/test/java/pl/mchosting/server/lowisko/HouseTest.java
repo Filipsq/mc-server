@@ -212,7 +212,7 @@ final class HouseTest {
             if (palace) {
                 double behind = house.tank().orElseThrow().middleZ()
                         + house.tank().orElseThrow().x1()
-                        + 1;
+                        + 2;
                 if (reach.stream().noneMatch(stand -> stand.x == 0 && stand.z == (int) behind)) {
                     wrong.add("no way around the glass");
                 }
