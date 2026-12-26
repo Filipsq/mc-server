@@ -21,6 +21,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import lowisko_charms
 import lowisko_skills
+import lowisko_treasure
 
 K = 4
 W, H = 176, 222
@@ -28,7 +29,7 @@ FONT = "lowisko_okna"
 FACE = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
 TABLE = os.path.join("..", "lowisko", "src", "main", "resources", "lowisko_okna.txt")
 LETTERS = ("ABCDEFGHIJKLMNOPQRSTUVWXYZĄĆĘŁŃÓŚŹŻabcdefghijklmnopqrstuvwxyząćęłńóśźż0123456789"
-           ".,:;!?+-–/%()×„”'=")
+           ".,:;!?+-–/%()×„”'=_")
 # Size of the letters, air above the capitals for accents, height of the cell; all in pixels of the window but the first.
 SIZES = {"s": (28, 2, 9), "m": (34, 2, 11), "l": (45, 3, 15)}
 # The upper edge of the capitals, where the windows write. Every one more costs memory of the player's game.
@@ -450,6 +451,7 @@ def pictures():
     for name, picture in {"muszelki": shell(12), "wiedza": lowisko_charms.knowledge(big, 12, rgb, INK), "ryba": lowisko_charms.unknown(big, 12, rgb, INK)}.items():
         all_[f"znak_{name}"] = (picture, [top + 1 for top in wishes])
     all_ |= lowisko_skills.pictures()
+    all_ |= lowisko_treasure.pictures()
     return all_
 
 

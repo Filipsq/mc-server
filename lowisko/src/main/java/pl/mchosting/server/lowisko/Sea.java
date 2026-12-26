@@ -61,6 +61,11 @@ final class Sea {
         plan.each(visitor);
     }
 
+    /** What was built or planted at a place, or null where there is only the plain ground, water or air. */
+    String drawn(int x, int y, int z) {
+        return plan.drawn(x, y, z);
+    }
+
     /** The block at a place, written the way the commands of the game write it. */
     String at(int x, int y, int z) {
         return plan.at(x, y, z);

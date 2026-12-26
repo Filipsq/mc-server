@@ -262,6 +262,12 @@ picture umie_skarby 72 E240,0,17
 picture umie_mewa 54 E241,0,17
 picture umie_rybka 36 E242,0,17
 picture umie_korona 36 E243,0,17
+picture gablota 34 E244,0,65 E245,0,65 E246,64,65 E247,64,65 E248,128,35 E249,128,35
+picture wybrana_polka 35 E24A,0,19
+picture wybrana_polka 53 E24B,0,19
+picture wybrana_polka 71 E24C,0,19
+picture wybrana_polka 89 E24D,0,19
+picture komplet 107 E24E,0,19
 letter s 41 5.387 -0.75 8
 letter s 42 4.652 -0.75 7
 letter s 43 5.207 -0.75 8
@@ -360,6 +366,7 @@ letter s 201E 3.820 -0.75 6
 letter s 201D 3.984 -0.75 6
 letter s 27 2.480 -0.75 5
 letter s 3D 4.801 -0.75 7
+letter s 5F 3.391 -0.75 6
 letter s 20 1.531 0 0
 tops s 23 41 59 69 78 87 96 110 146 156 166 176
 letter m 41 6.543 -0.75 9
@@ -460,6 +467,7 @@ letter m 201E 4.641 -0.75 7
 letter m 201D 4.840 -0.75 7
 letter m 27 3.012 -0.75 5
 letter m 3D 5.828 -0.75 8
+letter m 5F 4.117 -0.75 7
 letter m 20 1.859 0 0
 tops m 11 58 77 95 113 133
 letter l 41 8.656 -0.75 11
@@ -560,5 +568,6 @@ letter l 201E 6.141 -0.75 8
 letter l 201D 6.406 -0.75 9
 letter l 27 3.988 -0.75 6
 letter l 3D 7.711 -0.75 9
+letter l 5F 5.449 -0.75 8
 letter l 20 2.461 0 0
 tops l 10 40 56

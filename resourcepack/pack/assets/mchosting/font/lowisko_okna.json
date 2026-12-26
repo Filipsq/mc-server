@@ -2941,6 +2941,105 @@
       "chars": [
         ""
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/gablota_0.png",
+      "height": 64,
+      "ascent": -21,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/gablota_1.png",
+      "height": 28,
+      "ascent": -85,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/gablota_2.png",
+      "height": 64,
+      "ascent": -21,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/gablota_3.png",
+      "height": 28,
+      "ascent": -85,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/gablota_4.png",
+      "height": 64,
+      "ascent": -21,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/gablota_5.png",
+      "height": 28,
+      "ascent": -85,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/wybrana_polka_0.png",
+      "height": 17,
+      "ascent": -22,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/wybrana_polka_0.png",
+      "height": 17,
+      "ascent": -40,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/wybrana_polka_0.png",
+      "height": 17,
+      "ascent": -58,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/wybrana_polka_0.png",
+      "height": 17,
+      "ascent": -76,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/komplet_0.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
     }
   ]
 }

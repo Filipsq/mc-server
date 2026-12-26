@@ -252,18 +252,20 @@ MARKS = {
 
 def build(g):
     import lowisko_charms
+    import lowisko_treasure
     import lowisko_upgrades
     import lowisko_windows
 
     lowisko_windows.build(g)
     lowisko_charms.items(g, turned)
     lowisko_upgrades.build(g)
+    lowisko_treasure.build(g)
     icons(g)
     things(g)
     marks(g)
     folder = os.path.join(g.OUT, "assets", "minecraft", "textures", "map", "decorations")
     os.makedirs(folder, exist_ok=True)
-    for name, draw in MARKS.items():
+    for name, draw in (MARKS | {"blue_marker": lowisko_treasure.walker, "target_point": lowisko_treasure.towards}).items():
         draw().save(os.path.join(folder, name + ".png"))
 
 

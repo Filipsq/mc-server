@@ -170,13 +170,15 @@ final class Panel implements Part {
                 pack));
         lines.add(SidebarPanel.row(
                 SidebarPanel.indent(pack)
-                        + (journal.album.species(island) >= Island.SPECIES
-                                ? SidebarPanel.GOLD + "★ " + island.title
-                                : SidebarPanel.LABEL
-                                        + (known
-                                                ? "Album " + SidebarPanel.WHITE + journal.album.species(island)
-                                                        + SidebarPanel.LABEL + "/" + Island.SPECIES
-                                                : "nieznane wody")),
+                        + (!there && journal.hoard.complete()
+                                ? SidebarPanel.GOLD + "★ " + Loot.TITLE
+                                : journal.album.species(island) >= Island.SPECIES
+                                        ? SidebarPanel.GOLD + "★ " + island.title
+                                        : SidebarPanel.LABEL
+                                                + (known
+                                                        ? "Album " + SidebarPanel.WHITE + journal.album.species(island)
+                                                                + SidebarPanel.LABEL + "/" + Island.SPECIES
+                                                        : "nieznane wody")),
                 pack));
         lines.add(SidebarPanel.row(
                 SidebarPanel.icon(Icon.ROD, pack) + SidebarPanel.WHITE + journal.rod.label.replace("Wędka ", ""),

@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 /** Walks, casts, sails and looks over the map of the whole sea the way the game would, without a server. */
 final class HarbourTest {
 
-    private static final Sea MAP = new Sea();
+    static final Sea MAP = new Sea();
     private static final double EYES = 1.62;
     private static final Pattern STATE = Pattern.compile("[a-z_]+(\\[[a-z_]+=[a-z0-9_]+(,[a-z_]+=[a-z0-9_]+)*])?");
 
@@ -108,9 +108,9 @@ final class HarbourTest {
             "orange_tulip",
             "pink_tulip");
 
-    private record Stand(int x, int z, double feet) {}
+    record Stand(int x, int z, double feet) {}
 
-    private static String id(String block) {
+    static String id(String block) {
         int cut = block.indexOf('[');
         return cut < 0 ? block : block.substring(0, cut);
     }
@@ -128,7 +128,7 @@ final class HarbourTest {
         return id.endsWith("_slab") && block.contains("type=bottom") ? 0.5 : 1;
     }
 
-    private static boolean free(int x, int y, int z) {
+    static boolean free(int x, int y, int z) {
         String block = MAP.at(x, y, z);
         return tall(block) == 0 && !block.equals("water");
     }
@@ -152,7 +152,7 @@ final class HarbourTest {
     }
 
     /** Everything that can be walked to from a place with steps of at most one block and no gaps. */
-    private static Set<Stand> reach(double fromX, double fromY, double fromZ) {
+    static Set<Stand> reach(double fromX, double fromY, double fromZ) {
         Stand start = new Stand((int) Math.floor(fromX), (int) Math.floor(fromZ), fromY);
         Map<Long, List<Double>> columns = new HashMap<>();
         Set<Stand> seen = new HashSet<>(Set.of(start));
@@ -239,7 +239,7 @@ final class HarbourTest {
             for (Isle.Stand stand : Sea.stands()) {
                 Harbour.Place feet =
                         new Harbour.Place(stand.role().name(), stand.x(), (int) stand.y(), stand.z(), stand.yaw());
-                if (stand.island() == dock.island() && !reached(reach, feet)) {
+                if (stand.role() != Isle.Role.PIRAT && stand.island() == dock.island() && !reached(reach, feet)) {
                     wrong.add(dock.island() + ", " + feet.name());
                 }
             }

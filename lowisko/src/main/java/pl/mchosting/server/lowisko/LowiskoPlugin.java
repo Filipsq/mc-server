@@ -67,13 +67,15 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private final Levels levels = new Levels(this);
     private final Charms charms = new Charms(this);
     private final Occasions occasions = new Occasions(this);
+    private final Chart chart = new Chart(this);
     private final Treasures treasures = new Treasures(this);
+    private final Crown crown = new Crown(this);
     private final List<Part> parts = List.of(
             new Mood(this),
             new Tackle(this),
             boats,
             giants,
-            new Chart(this),
+            chart,
             new Market(this),
             new Panel(this),
             levels,
@@ -81,6 +83,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             new Pet(this),
             occasions,
             treasures,
+            crown,
             cheers);
     private JournalStore store;
     private int ticks;
@@ -269,8 +272,21 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return occasions;
     }
 
+    Chart chart() {
+        return chart;
+    }
+
     Treasures treasures() {
         return treasures;
+    }
+
+    Crown crown() {
+        return crown;
+    }
+
+    /** Whether a player is in the hub itself; see {@link Crown}. */
+    boolean inLobby(Player player) {
+        return lobby.isInLobby(player.getUniqueId());
     }
 
     Shoal shoal() {
