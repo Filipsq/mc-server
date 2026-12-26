@@ -1,6 +1,7 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.Locale;
+import java.util.random.RandomGenerator;
 
 /**
  * The big fish. Their shadow swims under the open water, they pull the boat behind them and need several rounds. Nobody
@@ -21,6 +22,12 @@ enum Giant {
     PLETWAL("Płetwal Błękitny", null, 80_000, 150_000, 4, 14, 12_000),
     /** Comes to the Abyss now and then, for everybody at once. */
     LEWIATAN("Lewiatan", null, 200_000, 400_000, 6, 18, 40_000);
+
+    /** A rod is weak for a fish that is this many times heavier than what it carries. */
+    private static final int HEAVY = 400;
+
+    /** How much slower a weak rod tires it out. */
+    private static final double WEAK = 0.6;
 
     final String label;
 
@@ -47,6 +54,61 @@ enum Giant {
         this.rounds = rounds;
         this.length = length;
         this.shells = shells;
+    }
+
+    /** How hard it fights compared to the others, 0 to 1. */
+    private double might() {
+        return switch (this) {
+            case SUM_OLBRZYM -> 0;
+            case TUNCZYK -> 0.1;
+            case MANTA -> 0.2;
+            case REKIN_MLOT -> 0.3;
+            case NARWAL -> 0.4;
+            case ORKA, PLETWAL -> 0.5;
+            case MURENA -> 0.58;
+            case REKIN_ZAR -> 0.64;
+            case KALAMARNICA -> 0.72;
+            case MEGALODON -> 0.8;
+            case LEWIATAN -> 0.85;
+        };
+    }
+
+    /**
+     * How it swims on the bar in one round of the fight, a little wilder every time.
+     *
+     * @param won rounds it has already lost
+     * @param tires how many times faster the angler tires it out, see {@link #tires}
+     */
+    Rarity.Fight fight(int won, double tires) {
+        double hard = Math.min(1, might() + 0.05 * won);
+        return new Rarity.Fight(
+                0.010 + 0.008 * hard,
+                (int) (24 - 9 * hard),
+                (int) (48 - 20 * hard),
+                0.16 + 0.10 * hard,
+                0.42 + 0.32 * hard,
+                (0.74 - 0.08 * hard) * tires);
+    }
+
+    /** What the winch of the boat and the harpoon add to the strength of an angler, and what a weak rod takes away. */
+    double tires(Journal journal) {
+        double winch = 1 + 0.1 * journal.level(Upgrade.WYCIAGARKA) + (journal.rod.power == Power.HARPUN ? 0.5 : 0);
+        return strains(journal.rod) ? winch * WEAK : winch;
+    }
+
+    /** The whale and Lewiatan are too much for a small rod: they can be won with it, but it takes much longer. */
+    boolean strains(Rod rod) {
+        return rod.carries < lightest / HEAVY;
+    }
+
+    /** The weight of one of them in kilograms; very heavy ones are rare. */
+    int weigh(RandomGenerator random) {
+        return (int) Math.round(lightest + (heaviest - lightest) * Math.pow(random.nextDouble(), 1.8));
+    }
+
+    /** The colour of the fish on the bar: of its island, and gold in the open sea. */
+    int colour() {
+        return island == null ? 0xFFC93C : island.colour;
     }
 
     String id() {

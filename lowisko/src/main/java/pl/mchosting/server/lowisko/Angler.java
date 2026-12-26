@@ -2,6 +2,7 @@ package pl.mchosting.server.lowisko;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
 import org.bukkit.Input;
 import org.bukkit.Location;
@@ -21,7 +22,9 @@ final class Angler {
         IDLE,
         WAITING,
         BITE,
-        FIGHT
+        FIGHT,
+        /** A big fish has seen the float, see {@link Duel}. */
+        BIG
     }
 
     private static final int WAIT_MIN = 60;
@@ -45,6 +48,9 @@ final class Angler {
     /** The colour in which a fish blinks before it dashes. */
     private static final int NERVOUS = 0x5A6472;
 
+    /** The colour of a fish frozen by {@link Power#MROZ}. */
+    private static final int FROZEN = 0x7DE8FF;
+
     /** How far to each side a fish pulls the float, in blocks. */
     private static final double SWAY = 2.6;
 
@@ -61,6 +67,7 @@ final class Angler {
     private Fish fish;
     private Fish ordered;
     private Reel reel;
+    private Duel duel;
     private Vector cast;
     private FightLevel level = FightLevel.SREDNI;
     private int fights;
@@ -72,7 +79,17 @@ final class Angler {
     private boolean grounded;
     private boolean wasInside;
     private boolean wasNervous;
+    private boolean wasFrozen;
+    private boolean wasSaved;
+    private boolean called;
+    private final Knack knack = new Knack();
+    private Knack.Bite bite;
     private FishShow show;
+
+    /** The second fish of two hooks is shown when the first one is gone. */
+    private Supplier<FishShow> next;
+
+    private ChestShow chest;
 
     Angler(LowiskoPlugin game, Player player, Journal journal) {
         this.game = game;
@@ -98,7 +115,7 @@ final class Angler {
 
     /** Whether the rod has to stay in the hand: without it the line would be gone together with the fish. */
     boolean busy() {
-        return phase == Phase.BITE || phase == Phase.FIGHT;
+        return phase == Phase.BITE || phase == Phase.FIGHT || phase == Phase.BIG && !duel.loose();
     }
 
     /** A button went down; even a tap shorter than a tick counts. */
@@ -108,10 +125,7 @@ final class Angler {
 
     void cast(FishHook thrown) {
         stop();
-        if (show != null) {
-            show.remove();
-            show = null;
-        }
+        endShow();
         hook = thrown;
         dry = 0;
         // The game's own fish never bite: everything that happens on the line comes from here.
@@ -127,6 +141,12 @@ final class Angler {
     private void wait(boolean again) {
         phase = Phase.WAITING;
         left = journal.rod.wait(random.nextInt(WAIT_MIN, WAIT_MAX + 1)) + (again ? 20 : 0);
+        called = !again && knack.calls(journal.rod.power);
+        if (called) {
+            left /= 2;
+            Sounds.siren(player);
+            player.sendActionBar(Texts.text("<#5fe0c8><b>Śpiew syreny</b> <white>woła następną rybę"));
+        }
         trailAngle = random.nextDouble() * Math.PI * 2;
     }
 
@@ -144,13 +164,17 @@ final class Angler {
         if (phase == Phase.FIGHT) {
             return true;
         }
+        if (phase == Phase.BIG && !duel.loose()) {
+            strike();
+            return true;
+        }
         stop();
         return false;
     }
 
     /** Takes the line out of the water by itself, unless a fish is on it: the boat wants to move. */
     void reelIn() {
-        if (phase == Phase.WAITING) {
+        if (phase == Phase.WAITING || phase == Phase.BIG && duel.loose()) {
             hook.remove();
             stop();
         }
@@ -158,11 +182,20 @@ final class Angler {
 
     private void hooked(boolean quick) {
         phase = Phase.FIGHT;
-        reel = new Reel(fish.species().rarity.fight, level, journal.rod.field(level.field), quick, fights == 0, random);
+        reel = new Reel(
+                fish.species().rarity.fight,
+                level,
+                journal.rod.field(level.field),
+                quick,
+                fights == 0,
+                journal.rod.power,
+                random);
         cast = hook.getLocation().toVector();
         pressed = false;
         wasInside = true;
         wasNervous = false;
+        wasFrozen = false;
+        wasSaved = false;
         jumping(false);
         Sounds.hook(player, quick);
         String above = quick ? "<gradient:#6beb6b:#c9ffb0><b>Szybkie zacięcie!" : "";
@@ -178,18 +211,25 @@ final class Angler {
         ticks++;
         Sounds.ambience(player);
         // Only when the space bar is up again, or the player would hop at the end of every fight.
-        if (grounded && phase != Phase.FIGHT && !player.getCurrentInput().isJump()) {
+        if (grounded
+                && phase != Phase.FIGHT
+                && phase != Phase.BIG
+                && !player.getCurrentInput().isJump()) {
             jumping(true);
         }
         if (show != null && !show.tick()) {
-            show = null;
+            show = next == null ? null : next.get();
+            next = null;
+        }
+        if (chest != null && !chest.tick()) {
+            chest = null;
         }
         if (phase == Phase.IDLE) {
             return;
         }
         // Not isValid: that is false also for a moment after the player arrived in this world.
         if (hook.isDead()) {
-            boolean lost = phase == Phase.FIGHT;
+            boolean lost = busy();
             stop();
             if (lost) {
                 escaped("Żyłka wróciła do wędki");
@@ -200,6 +240,7 @@ final class Angler {
             case WAITING -> waiting();
             case BITE -> biting();
             case FIGHT -> fighting();
+            case BIG -> big();
             case IDLE -> {}
         }
     }
@@ -216,6 +257,18 @@ final class Angler {
             landed = true;
             Sounds.land(player, surface());
         }
+        if (left > TRAIL && ticks % 10 == 0) {
+            duel = game.giants().tempt(this, player, journal, level, hook).orElse(null);
+            if (duel != null) {
+                phase = Phase.BIG;
+                return;
+            }
+        }
+        if (called && ticks % 8 == 0) {
+            surface()
+                    .getWorld()
+                    .spawnParticle(Particle.NOTE, surface().add(0, 0.5, 0), 0, random.nextDouble(), 0, 0, 1);
+        }
         if (--left > 0) {
             if (left == TRAIL) {
                 Sounds.trail(player, surface());
@@ -229,9 +282,13 @@ final class Angler {
             }
             return;
         }
-        fish = ordered != null ? ordered : swimming();
+        bite = ordered != null ? new Knack.Bite(ordered, Optional.empty(), 0, false) : swimming();
+        fish = bite.fish();
         ordered = null;
         phase = Phase.BITE;
+        if (bite.sign()) {
+            spark(Knack.sign(journal.rod.power));
+        }
         left = BITE;
         splash(14);
         Sounds.bite(player);
@@ -239,10 +296,63 @@ final class Angler {
     }
 
     /** What takes the hook here: the luck of the player says how rare it is, the place says which fish. */
-    private Fish swimming() {
+    private Knack.Bite swimming() {
         Location at = hook.getLocation();
-        Island island = Sea.zone(at.getX(), at.getZ());
-        return Fish.roll(island, journal.bite(island, random), random);
+        return knack.bite(Sea.zone(at.getX(), at.getZ()), journal, random);
+    }
+
+    /** The power of the rod did something: a line for the angler and sparks over the water. */
+    private void spark(String words) {
+        player.sendActionBar(Texts.text(words));
+        Sounds.power(player);
+        if (hook != null) {
+            surface()
+                    .getWorld()
+                    .spawnParticle(Particle.ELECTRIC_SPARK, surface().add(0, 0.4, 0), 24, 0.4, 0.4, 0.4, 0.3);
+        }
+    }
+
+    /** A big fish took the hook and the player clicked. */
+    private void strike() {
+        if (duel.struck) {
+            return;
+        }
+        duel.struck = true;
+        pressed = false;
+        wasInside = true;
+        wasNervous = false;
+        jumping(false);
+        Sounds.hook(player, true);
+        title("", "<white>Trzymaj <yellow><b>SPACJĘ</b></yellow>, żeby ją zmęczyć", 40);
+    }
+
+    /** The {@link Beast} leads the fight; here is only the hand of the player on the bar. */
+    private void big() {
+        Input input = player.getCurrentInput();
+        boolean held = pressed || input.isJump() || input.isSneak();
+        pressed = false;
+        Reel round = duel.reel;
+        if (duel.pulls()) {
+            round.tick(held);
+            showBar(round, duel.beast.giant.colour());
+            if (round.begun()) {
+                fightSounds(round);
+            }
+        }
+        if (duel.word == Duel.Word.MISSED) {
+            duel = null;
+            player.clearTitle();
+            player.sendActionBar(Texts.text("<gray>Odpłynęła. Gdy spławik zniknie, klikaj od razu!"));
+            wait(true);
+        } else if (duel.word == Duel.Word.OVER) {
+            hook.remove();
+            stop();
+        }
+    }
+
+    private void showBar(Reel round, int colour) {
+        boolean blink = round.nervous() && ticks / 2 % 2 == 0;
+        Texts.bar(player, round, round.frozen() ? FROZEN : blink ? NERVOUS : colour);
     }
 
     private void biting() {
@@ -262,30 +372,32 @@ final class Angler {
         Input input = player.getCurrentInput();
         Reel.State state = reel.tick(pressed || input.isJump() || input.isSneak());
         pressed = false;
-        boolean blink = reel.nervous() && ticks / 2 % 2 == 0;
-        Texts.bar(player, reel, blink ? NERVOUS : fish.species().rarity.colour);
+        showBar(reel, fish.species().rarity.colour);
         drag();
         if (state == Reel.State.FIGHTING) {
             if (reel.begun()) {
-                fightSounds();
+                fightSounds(reel);
             }
             return;
         }
         Location water = surface();
         boolean caught = state == Reel.State.CAUGHT;
         boolean perfect = reel.perfect();
-        Fish prize = fish;
+        Knack.Bite prize = bite;
         hook.remove();
         stop();
-        if (caught) {
-            caught(prize, water, perfect);
+        if (caught && prize.chest() > 0) {
+            treasure(prize.chest(), water);
+        } else if (caught) {
+            caught(prize.fish(), water, perfect);
+            prize.second().ifPresent(other -> second(other, water));
         } else {
             escaped("Ryba się zerwała");
         }
     }
 
     /** The fight can be heard: the reel, the fish leaving and coming back, and that it is about to dash. */
-    private void fightSounds() {
+    private void fightSounds(Reel reel) {
         boolean inside = reel.inside();
         if (inside != wasInside) {
             if (inside) {
@@ -300,7 +412,20 @@ final class Angler {
         }
         if (reel.nervous() && !wasNervous) {
             Sounds.warn(player);
+            if (journal.rod.power == Power.SWIATLO) {
+                surface().getWorld().spawnParticle(Particle.END_ROD, surface().add(0, 0.3, 0), 6, 0.2, 0.2, 0.2, 0.05);
+            }
         }
+        if (reel.frozen() && !wasFrozen) {
+            Sounds.frost(player);
+            surface().getWorld().spawnParticle(Particle.SNOWFLAKE, surface().add(0, 0.2, 0), 30, 0.5, 0.2, 0.5, 0.05);
+        }
+        if (reel.saved() && !wasSaved) {
+            Sounds.holds(player);
+            title("", "<#b48cff><b>Obsydianowa żyłka</b> <white>trzyma!", 26);
+        }
+        wasFrozen = reel.frozen();
+        wasSaved = reel.saved();
         wasInside = inside;
         wasNervous = reel.nervous();
     }
@@ -328,17 +453,90 @@ final class Angler {
 
     private void caught(Fish prize, Location water, boolean perfect) {
         Species species = prize.species();
+        boolean strained = journal.rod.strains(prize);
+        Fish landed = journal.rod.land(prize);
         Catch note = journal.land(species.island, prize);
         boolean first = note.first();
         boolean record = note.best() && !first;
         water.getWorld().spawnParticle(Particle.SPLASH, water, 40, 0.4, 0.1, 0.4, 0.1);
         Sounds.caught(player, water, species.rarity, prize.mutation().isPresent(), first, perfect);
         player.sendActionBar(Texts.text(""));
-        show = new FishShow(game, player, prize, water, Texts.card(prize, first, record, perfect));
+        show = new FishShow(
+                game, player, landed, water, Texts.card(landed, first, record, perfect, note.value(), strained));
+        reward(knack.caught(journal.rod.power, note, perfect));
+        if (journal.rod.power == Power.ZAR) {
+            water.getWorld().spawnParticle(Particle.FLAME, water, 30, 0.3, 0.3, 0.3, 0.06);
+            water.getWorld().spawnParticle(Particle.LARGE_SMOKE, water, 8, 0.3, 0.2, 0.3, 0.02);
+        }
+        if (knack.storm(journal.rod.power)) {
+            water.getWorld().strikeLightningEffect(water);
+            title("<#c9b6ff><b>BURZA!", "<white>Rzuć jeszcze raz: czeka coś <#c77dff><b>epickiego", 60);
+        }
         game.caught(player, note);
+        everything();
+    }
+
+    private void reward(Knack.Bonus bonus) {
+        if (bonus.shells() > 0) {
+            journal.purse = journal.purse.plus(bonus.shells());
+        }
+        if (!bonus.words().isEmpty()) {
+            spark(bonus.words());
+        }
+    }
+
+    /** The fish on the other of two hooks. */
+    private void second(Fish other, Location water) {
+        boolean strained = journal.rod.strains(other);
+        Fish landed = journal.rod.land(other);
+        Catch note = journal.land(other.species().island, other);
+        game.caught(player, note);
+        boolean first = note.first();
+        boolean record = note.best() && !first;
+        next = () -> new FishShow(
+                game, player, landed, water, Texts.card(landed, first, record, false, note.value(), strained));
+        spark("<#ff7fa8><b>Dwa haczyki!</b> <white>Druga ryba: <b>" + landed.species().label + "</b>, "
+                + Fish.weight(landed.kilograms()));
+    }
+
+    /** The magnetic rod pulled out a chest. */
+    private void treasure(long shells, Location water) {
+        journal.purse = journal.purse.plus(shells);
+        water.getWorld().spawnParticle(Particle.SPLASH, water, 40, 0.4, 0.1, 0.4, 0.1);
+        player.sendActionBar(Texts.text(""));
+        chest = new ChestShow(game, player, water, shells);
+        game.save(player);
+    }
+
+    /** Every fish of every island is in the album: the rainbow rod. */
+    private void everything() {
+        for (Island island : Island.values()) {
+            if (journal.album.species(island) < Island.SPECIES) {
+                return;
+            }
+        }
+        if (journal.rods.contains(Rod.TECZOWA)) {
+            return;
+        }
+        Shop.give(journal, Rod.TECZOWA);
+        game.save(player);
+        title("<rainbow><b>Cały album!", "<white>Nagroda: " + Tackle.coloured(Rod.TECZOWA), 90);
+    }
+
+    private void endShow() {
+        if (show != null) {
+            show.remove();
+            show = null;
+        }
+        next = null;
+        if (chest != null) {
+            chest.remove();
+            chest = null;
+        }
     }
 
     private void escaped(String why) {
+        knack.lost();
         Sounds.lost(player);
         player.sendActionBar(Texts.text(""));
         title("", "<#ff8a8a>" + why, 24);
@@ -355,7 +553,7 @@ final class Angler {
         surface().getWorld().spawnParticle(Particle.SPLASH, surface(), drops, 0.15, 0, 0.15, 0.05);
     }
 
-    private void title(String above, String below, int length) {
+    void title(String above, String below, int length) {
         Texts.title(player, above, below, length);
         titled = ticks + length + 8;
     }
@@ -378,8 +576,13 @@ final class Angler {
         if (hook != null) {
             game.deck().free(player);
         }
+        if (duel != null) {
+            duel.end();
+            duel = null;
+        }
         hook = null;
         fish = null;
+        bite = null;
         reel = null;
     }
 
@@ -389,10 +592,7 @@ final class Angler {
             hook.remove();
         }
         stop();
-        if (show != null) {
-            show.remove();
-            show = null;
-        }
+        endShow();
         jumping(true);
         Sounds.silence(player);
         player.sendActionBar(Texts.text(""));
