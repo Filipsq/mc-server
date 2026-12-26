@@ -39,10 +39,10 @@ final class Beast {
     /** Ticks to click after it took the hook: it is a big moment, nobody may miss it by a blink. */
     static final int BITE = 50;
 
-    /** Ticks it needs to roll over beside the boat, and until the picture is gone. */
-    private static final int ROLL = 44;
+    /** Ticks it needs to roll over beside the boat, and until it leaves after the picture. */
+    private static final int ROLL = 34;
 
-    private static final int PICTURE = ROLL + 100;
+    private static final int PICTURE = 105;
 
     /** Ticks after a fight in which it does not bite. */
     private static final int TIRED = 20 * 100;
@@ -533,10 +533,12 @@ final class Beast {
             Sounds.round(each.player);
         }
         Vector middle = anglers();
-        double swing = random.nextBoolean() ? 1 : -1;
         double near = 5.5 + giant.length * 0.5;
         double from = Math.atan2(swim.x - middle.getX(), swim.z - middle.getZ());
-        bearing = from + swing * 1.05;
+        // To the side on which the angler looks, so that nobody misses the leap.
+        double look = Math.toRadians(-duel.player.getYaw());
+        double swing = Math.IEEEremainder(look - from, Math.PI * 2);
+        bearing = from + (swing + (random.nextDouble() - 0.5) * 0.2 > 0 ? 1.05 : -1.05);
         aim(middle.getX() + Math.sin(bearing) * near, middle.getZ() + Math.cos(bearing) * near, 1);
         away = near;
         turnTo(State.LEAPS);
@@ -628,11 +630,12 @@ final class Beast {
         }
         Player first = duels.getFirst().player;
         double look = Math.toRadians(-first.getYaw());
-        double far = 3.2 + giant.length * 0.55;
-        toX = first.getX() + Math.sin(look) * far;
-        toZ = first.getZ() + Math.cos(look) * far;
-        fromX = swim.x;
-        fromZ = swim.z;
+        // Around the boat, never under it: from where it is to where the angler looks.
+        fromX = Math.atan2(swim.x - first.getX(), swim.z - first.getZ());
+        toX = fromX + Math.IEEEremainder(look - fromX, Math.PI * 2);
+        fromZ = Math.hypot(swim.x - first.getX(), swim.z - first.getZ());
+        toZ = 3.2 + giant.length * 0.55;
+        flight = (int) Math.clamp((Math.abs(toX - fromX) * toZ + Math.abs(toZ - fromZ)) / 0.5, 22, 70);
         // Seen from the side, like on a photograph.
         double left = look + Math.PI / 2;
         double right = look - Math.PI / 2;
@@ -642,16 +645,23 @@ final class Beast {
     }
 
     private void pose() {
-        double part = Math.min(1, clock / 26.0);
+        double part = Math.min(1, clock / (double) flight);
         double soft = part * part * (3 - 2 * part);
-        swim.x = fromX + (toX - fromX) * soft;
-        swim.z = fromZ + (toZ - fromZ) * soft;
+        if (!duels.isEmpty() && part < 1) {
+            Player first = duels.getFirst().player;
+            double angle = fromX + (toX - fromX) * soft;
+            double far = fromZ + (toZ - fromZ) * soft;
+            double x = first.getX() + Math.sin(angle) * far;
+            double z = first.getZ() + Math.cos(angle) * far;
+            swim.x += Math.clamp(x - swim.x, -0.9, 0.9);
+            swim.z += Math.clamp(z - swim.z, -0.9, 0.9);
+        }
         double off = Math.IEEEremainder(bearing - swim.heading, Math.PI * 2);
         swim.heading += Math.clamp(off * 0.14, -0.12, 0.12);
         effort += (0.7 - effort) * 0.1;
         y += (SURFACE + rig.bottom * 0.2 + Math.sin(age * 0.08) * 0.08 - y) * 0.1;
         // It rolls over once, slow at both ends.
-        double over = Math.clamp((clock - 14) / (double) (ROLL - 14), 0, 1);
+        double over = Math.clamp((clock - flight) / (double) ROLL, 0, 1);
         roll = over * over * (3 - 2 * over) * Math.PI * 2;
         for (Duel duel : List.copyOf(duels)) {
             lead(duel, SURFACE);
@@ -659,15 +669,16 @@ final class Beast {
         if (clock % 5 == 0) {
             wake();
         }
-        if (clock == ROLL + 4) {
+        if (clock == flight + ROLL + 4) {
             giants.flash(this);
         }
-        if (clock >= PICTURE) {
+        if (clock >= flight + ROLL + PICTURE) {
             for (Duel duel : List.copyOf(duels)) {
                 duels.remove(duel);
                 duel.word = Duel.Word.OVER;
             }
             roll = 0;
+            flight = 0;
             rest = TIRED;
             turnTo(State.LEAVES);
         }
@@ -839,6 +850,8 @@ final class Beast {
         show = 200;
         out = false;
         flight = 0;
+        roll = 0;
+        pitch = 0;
         turnTo(State.ROAMS);
         hide();
     }

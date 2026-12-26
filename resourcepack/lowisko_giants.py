@@ -127,7 +127,7 @@ def sum_olbrzym():
     def c(t, v, s, x, y, z):
         if v < -.45: return "#e9dcb4" if t < .45 else "#c9bd92"
         if v > .62: return "#2f3524"
-        return "#4a5133" if blotch(x, y, z, 5, 1) < .4 else "#5d6640" if v > -.1 else "#7d8258"
+        return "#4a5133" if blotch(x, y, z, 7, 1) < .4 else "#5d6640" if v > -.1 else "#7d8258"
     g.hull([(0, 2), (.08, 6), (.25, 9), (.45, 8), (.75, 5), (1, 3)], [(0, -4), (.1, -7), (.3, -8), (.5, -6), (.75, -4), (1, -3)],
            [(0, 9), (.06, 12), (.2, 12), (.4, 9), (.7, 4), (1, 1.4)], c, 2.6)
     g.put(-10, -2, -36, 9, -2, -34, "#1c1a16")
@@ -228,7 +228,7 @@ def shark(long, back, side, belly, fin, head=None, cuts=(-14, 14), fat=1.0, teet
     f = fat * k
     g.hull([(0, 2 * f), (.14, 8 * f), (.36, 13 * f), (.62, 8 * f), (.86, 3 * f), (1, 2 * f)],
            [(0, -1 * f), (.14, -7 * f), (.36, -10 * f), (.62, -7 * f), (.86, -2.6 * f), (1, -1.6 * f)],
-           [(0, 3 * f), (.14, 8 * f), (.36, 11 * f), (.62, 7 * f), (.86, 2.6 * f), (1, 1.4 * f)], c)
+           [(0, 3 * f), (.14, 8 * f), (.36, 11 * f), (.62, 7 * f), (.86, 2.6 * f), (1, 1.4 * f)], c, grain=3)
     s = lambda *points: [(a * k, b * k) for a, b in points]
     g.upright(s((-12, 10), (-2, 29), (2, 28), (1, 18), (5, 9)), fin)
     g.upright(s((22, 4), (27, 11), (28, 4)), fin)
@@ -257,7 +257,7 @@ def rekin_mlot():
 def whale(long, top, bottom, wide, colour, cuts, swing=(.03, .1, .26), fluke=1.0, tint="#000000"):
     g = Giant(long)
     g.chain(cuts, "x", swing)
-    g.hull(top, bottom, wide, colour, 2.4)
+    g.hull(top, bottom, wide, colour, 2.4, 3)
     e = long / 2
     f = fluke
     g.flat([(0, e - 8 * f), (6 * f, e - 6 * f), (20 * f, e + 2 * f), (21 * f, e + 5 * f), (10 * f, e + 3 * f), (0, e)], tint, lambda out: 0, 2)
@@ -267,7 +267,7 @@ def whale(long, top, bottom, wide, colour, cuts, swing=(.03, .1, .26), fluke=1.0
 def narwal():
     def c(t, v, s, x, y, z):
         if v < -.4: return "#f4f7f6"
-        spot = blotch(x, y, z, 3, 5)
+        spot = blotch(x, y, z, 6, 5)
         if v > .2: return "#5c7486" if spot < .45 else "#7f97a8"
         return "#a9bcc8" if spot < .4 else "#d3dfe5"
     g = whale(72, [(0, 3), (.07, 8), (.2, 10), (.45, 10), (.75, 5), (1, 1.6)], [(0, -4), (.1, -8), (.35, -10), (.6, -7), (.8, -3), (1, -1)],
@@ -310,10 +310,11 @@ def orka():
 
 def lava(t, v, s, x, y, z):
     """Black stone with glowing cracks: along the borders of big patches."""
-    crack = (z + (y * 2 if y > 0 else y)) % 11 == 0 and blotch(x, y, z, 6, 9) < .75
+    # In steps of two cubes: single glowing cubes would cost many faces and look like dust from afar.
+    crack = (z // 2 + (y // 2 if y > 0 else -(y // 2))) % 7 == 0 and blotch(x, y, z, 8, 9) < .8
     if crack: return LAVA if v < .4 else EMBER
     if v < -.45: return "#7a2a18"
-    return "#2a2024" if blotch(x, y, z, 5, 10) < .5 else "#3a2c30"
+    return "#2a2024" if blotch(x, y, z, 9, 10) < .5 else "#3a2c30"
 
 
 def murena():
@@ -348,7 +349,7 @@ def kalamarnica():
     red, dark, pale = "#b8323f", "#7f1f34", "#f0a08f"
     def c(t, v, s, x, y, z):
         if v < -.5: return pale
-        return dark if v > .55 or blotch(x, y, z, 4, 13) < .3 else red
+        return dark if v > .55 or blotch(x, y, z, 7, 13) < .35 else red
     g.hull([(0, 1), (.1, 6), (.25, 10), (.42, 10), (.47, 8), (.6, 9)], [(0, -1), (.1, -6), (.25, -10), (.42, -10), (.47, -8), (.6, -8)],
            [(0, 1), (.1, 6), (.25, 10), (.42, 10), (.47, 8), (.6, 9)], c, 2.2, end=.62)
     g.flat([(2, -58), (22, -40), (19, -32), (8, -24)], lambda out, z: dark if out > 15 else red, lambda out: 0, 2)
@@ -373,7 +374,10 @@ def megalodon():
     g = shark(104, "#39444c", "#55636c", "#e4e8e4", "#2f3940", cuts=(-18, 16), fat=1.2, skin=scars)
     # The open mouth with two rows of teeth.
     g.put(-10, -9, -50, 9, -5, -36, lambda x, y, z: "#6d1f26" if z < -38 else "#3d1016", part="c0")
-    g.put(-11, -12, -48, 10, -10, -30, "#d5dad6", part="c0")
+    for z in range(-48, -26):
+        low = -12 + max(0, (z + 38) // 4)
+        g.put(-11, low, z, 10, -10, z, "#d5dad6", part="c0")
+        g.put(-12, -11, z, 11, -9 if z < -36 else -6, z, "#c3cac8", part="c0") if z > -46 else None
     g.put(-9, -9, -47, 8, -9, -38, "#a83a42", part="c0")
     for x in range(-10, 10, 3):
         g.put(x, -6, -51, x + 1, -4, -51, "#ffffff", part="c0")
@@ -391,7 +395,7 @@ def pletwal():
     def c(t, v, s, x, y, z):
         if t < .55 and v < -.3: return "#9fc1d6" if abs(x) % 3 else "#5d86a3"
         if v < -.5: return "#8fb4cb"
-        spot = blotch(x, y, z, 5, 17)
+        spot = blotch(x, y, z, 9, 17)
         return "#3a6d92" if spot < .5 else "#4a80a6" if spot < .85 else "#6b9dbd"
     g = whale(132, [(0, 2), (.06, 6), (.2, 10), (.45, 12), (.75, 6), (1, 2)], [(0, -3), (.05, -9), (.2, -14), (.45, -12), (.75, -5), (1, -1.4)],
               [(0, 5), (.05, 10), (.2, 14), (.45, 13), (.75, 6), (1, 1.6)], c, (-24, 6, 36), (.02, .05, .12, .24), 1.45, "#2f5b7c")
@@ -408,11 +412,11 @@ def lewiatan():
     g.chain((-66, -34, -2, 30, 64), swing=(.08, .16, .22, .26, .3, .34), lag=.85)
     deep, scale, light, gold = "#0f3a4a", "#176074", "#2b8f98", "#e6b64a"
     def c(t, v, s, x, y, z):
-        if v < -.45: return "#d8c98e" if (z // 3) % 2 else "#bfae74"
-        if (z // 4 + y // 3) % 7 == 0 and .15 < v < .5: return GLOW
-        return deep if v > .55 else scale if (z // 4 + (y + 40) // 4) % 2 else light if v < .1 else deep
+        if v < -.45: return "#d8c98e" if (z // 4) % 2 else "#bfae74"
+        if z % 16 < 4 and .2 < v < .5: return GLOW
+        return deep if v > .55 else scale if (z // 8 + (y + 40) // 6) % 2 else light if v < .1 else deep
     g.hull([(0, 6), (.03, 9), (.1, 13), (.16, 10), (.3, 12), (.55, 11), (.8, 7), (1, 2)], [(0, 1), (.03, -2), (.1, -8), (.16, -9), (.3, -12), (.55, -10), (.8, -6), (1, -2)],
-           [(0, 5), (.04, 8), (.1, 11), (.16, 8), (.3, 11), (.55, 10), (.8, 6), (1, 1.6)], c, 2.5, 2)
+           [(0, 5), (.04, 8), (.1, 11), (.16, 8), (.3, 11), (.55, 10), (.8, 6), (1, 1.6)], c, 2.5, 4)
     # Its head: a jaw, teeth, horns, eyes that glow.
     g.put(-7, -7, -96, 6, -4, -78, lambda x, y, z: scale if y > -7 else "#d8c98e", part="c0")
     g.put(-6, -3, -95, 5, -3, -80, "#7a1f3a", part="c0")
@@ -434,6 +438,21 @@ def lewiatan():
 
 GIANTS = {"sum_olbrzym": sum_olbrzym, "tunczyk": tunczyk, "manta": manta, "rekin_mlot": rekin_mlot, "narwal": narwal, "orka": orka,
           "murena": murena, "rekin_zar": rekin_zar, "kalamarnica": kalamarnica, "megalodon": megalodon, "pletwal": pletwal, "lewiatan": lewiatan}
+
+
+def plugs(giant):
+    """When the body bends, a gap opens at the outside of every joint. Each part of the chain reaches a little into the one
+    before it, one cube under the skin, so that there is flesh in the gap and not air."""
+    for i, cut in enumerate(getattr(giant, "cuts", ())):
+        front, back = giant.parts[f"c{i}"], giant.parts[f"c{i + 1}"]
+        for z in range(cut - 6, cut):
+            slab = {(x, y): colour for (x, y, zz), colour in front.items() if zz == z}
+            for (x, y), colour in slab.items():
+                if all((x + a, y + b) in slab for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    # Only its shell: nobody ever sees the inside.
+                    deep = all((x + a, y + b) in slab for a, b in ((3, 0), (-3, 0), (0, 3), (0, -3)))
+                    if not deep or z == cut - 6:
+                        back.setdefault((x, y, z), colour)
 
 
 def split(giant):
@@ -466,6 +485,7 @@ def build(g):
     table = {}
     for name, sculpt in GIANTS.items():
         giant = sculpt()
+        plugs(giant)
         split(giant)
         parts, faces = [], 0
         names = [entry["name"] for entry in giant.rig]
