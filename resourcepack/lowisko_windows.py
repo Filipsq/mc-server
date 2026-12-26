@@ -25,11 +25,11 @@ FONT = "lowisko_okna"
 FACE = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
 TABLE = os.path.join("..", "lowisko", "src", "main", "resources", "lowisko_okna.txt")
 LETTERS = ("ABCDEFGHIJKLMNOPQRSTUVWXYZĄĆĘŁŃÓŚŹŻabcdefghijklmnopqrstuvwxyząćęłńóśźż0123456789"
-           ".,:;!?+-–/%()×„”'")
+           ".,:;!?+-–/%()×„”'=")
 # Size of the letters, air above the capitals for accents, height of the cell; all in pixels of the window but the first.
 SIZES = {"s": (28, 2, 9), "m": (34, 2, 11), "l": (45, 3, 15)}
 # The upper edge of the capitals, where the windows write. Every one more costs memory of the player's game.
-TOPS = {"s": [23, 41, 59, 69, 77, 79, 89, 95, 99, 146, 156, 166, 176, 186], "m": [11, 58, 113, 133], "l": [10, 40, 56]}
+TOPS = {"s": [23, 41, 59, 69, 78, 87, 96, 146, 156, 166, 176], "m": [11, 58, 113, 133], "l": [10, 40, 56]}
 
 GOLD, GOLD_DARK, INK = "#ffc93c", "#8a5a14", "#071422"
 RARITY = {"zwykla": "#9fb0bd", "niezwykla": "#6beb6b", "rzadka": "#5cb8ff", "epicka": "#c77dff", "legendarna": "#ffc93c", "mityczna": "#ff5c8a"}
@@ -360,9 +360,9 @@ def pictures():
     all_["nisza"] = (niche(), [54])
     all_["opis"] = (simple(106, 52, "#113c58", "#0a2538", "#3f9cc4", 4, .7), [54])
     all_["notatka"] = (simple(162, 65, "#113c58", "#0a2538", "#3f9cc4", 4, .7), [128])
-    all_["tor"] = (simple(42, 6, "#061524", "#0a2236", "#28536e", 2, .5), [69, 79, 89, 99])
+    all_["tor"] = (simple(42, 6, "#061524", "#0a2236", "#28536e", 2, .5), [69, 78, 87])
     for bit in range(6):
-        all_[f"pasek_{1 << bit}"] = (strip(1 << bit, 4), [70, 80, 90, 100])
+        all_[f"pasek_{1 << bit}"] = (strip(1 << bit, 4), [70, 79, 88])
     all_["tor_strony"] = (simple(150, 8, "#061524", "#0a2236", "#28536e", 2.6, .6), [146])
     for bit in range(7):
         all_[f"strona_{1 << bit}"] = (strip(1 << bit, 6), [147])
@@ -374,7 +374,7 @@ def pictures():
     for name in ("latarnia", "koral", "snieg", "ogien", "burza", "wielka", "miejsca"):
         all_[f"znak_{name}"] = (sign(14, name, True), [rows[4] + 2])
         all_[f"szary_{name}"] = (sign(14, name, False), [rows[4] + 2])
-    all_["osoba"] = (person(9), [78])
+    all_["osoba"] = (person(9), [77])
     all_["muszelka"] = (shell(11), [55, 110])
     all_["mam"] = (tick(8), [r + 10 for r in rows[1:5]])
     all_["w_rece"] = (hook(8), [r + 10 for r in rows[1:5]])

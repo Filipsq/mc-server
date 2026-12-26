@@ -94,7 +94,7 @@ final class AlbumWindow extends Window {
             art.picture(done ? "karta_legendarna" : "karta", top, 151.25);
             art.middle(
                     WindowArt.Size.S,
-                    top + 6,
+                    top + (top < 70 ? 6 : 7),
                     160,
                     String.valueOf(reward.species),
                     done ? WindowArt.GOLD : WindowArt.SOFT);

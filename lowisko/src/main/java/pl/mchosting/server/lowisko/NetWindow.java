@@ -11,8 +11,8 @@ import org.bukkit.entity.Player;
 /** The fisherman buys fish: one big button for all ordinary ones, below it everything that is in the net. */
 final class NetWindow extends Window {
 
-    private static final int FIRST = 18;
-    private static final int SHOWN = 27;
+    private static final int FIRST = 27;
+    private static final int SHOWN = 18;
 
     /** Whether the player has just asked to sell the special fish; the next click does it. */
     private final boolean sure;
@@ -48,7 +48,7 @@ final class NetWindow extends Window {
         }
         List<Catch> net = sorted();
         for (int i = 0; i < SHOWN; i++) {
-            int top = 53 + i / 9 * 18;
+            int top = 71 + i / 9 * 18;
             String card =
                     i < net.size() ? "karta_" + net.get(i).rarity().name().toLowerCase(java.util.Locale.ROOT) : "pusta";
             art.picture(card, top, 7.25 + i % 9 * 18);
@@ -65,9 +65,17 @@ final class NetWindow extends Window {
                         : "Wyjątkowe: " + special + " za " + Market.number(Shop.special(journal));
         art.middle(WindowArt.Size.M, 113, 97, words, WindowArt.WHITE);
         art.picture("notatka", 128, 7);
-        art.text(WindowArt.Size.M, 133, 13, "Gwiazdka = wyjątkowa ryba", WindowArt.GOLD);
+        art.text(WindowArt.Size.M, 133, 13, "Z gwiazdką: wyjątkowe ryby", WindowArt.GOLD);
         art.text(WindowArt.Size.S, 146, 13, "Nowe gatunki, rekordy i mutacje", WindowArt.WHITE);
         art.text(WindowArt.Size.S, 156, 13, "zostają w siatce, aż zdecydujesz.", WindowArt.WHITE);
+        if (net.size() > SHOWN) {
+            art.text(
+                    WindowArt.Size.S,
+                    166,
+                    13,
+                    "W siatce jest jeszcze " + Words.fish(net.size() - SHOWN) + ".",
+                    WindowArt.SOFT);
+        }
         int hold = journal.level(Upgrade.LADOWNIA);
         art.text(
                 WindowArt.Size.S,
@@ -85,7 +93,7 @@ final class NetWindow extends Window {
                 : List.of(
                         "<white>" + Words.fish(count) + " <#ffc93c>za " + Words.shells(Shop.ordinary(journal)),
                         "<gray>Wyjątkowe ryby zostają w siatce.");
-        button(9, 17, Material.EMERALD, "<#6beb6b><b>Sprzedaj wszystko", lore, count == 0 ? null : () -> sell(false));
+        button(9, 26, Material.EMERALD, "<#6beb6b><b>Sprzedaj wszystko", lore, count == 0 ? null : () -> sell(false));
         List<Catch> net = sorted();
         for (int i = 0; i < Math.min(SHOWN, net.size()); i++) {
             put(FIRST + i, fish(this, net.get(i)), null);

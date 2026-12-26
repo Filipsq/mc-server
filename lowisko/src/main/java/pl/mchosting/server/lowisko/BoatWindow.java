@@ -71,16 +71,14 @@ final class BoatWindow extends Window {
             boolean here = place >= 0 && place < count;
             double x = 7.25 + i * 18;
             boolean chosen = here && (boat != null ? BOATS.get(place) == boat : Upgrade.values()[place] == upgrade);
-            art.picture(chosen ? "wybrana" : here ? "karta" : "pusta", 35, x);
-            if (here && boat != null) {
+            if (!here) {
+                art.picture("pusta", 35, x);
+            } else if (boat != null) {
                 Boat one = BOATS.get(place);
-                if (one == journal.boat) {
-                    art.picture("w_rece", 45, x + 9);
-                } else if (journal.boats.contains(one)) {
-                    art.picture("mam", 45, x + 9);
-                }
-            } else if (here && journal.level(Upgrade.values()[place]) == Upgrade.values()[place].most()) {
-                art.picture("mam", 45, x + 9);
+                RodWindow.card(art, x, chosen, one == journal.boat, journal.boats.contains(one));
+            } else {
+                Upgrade one = Upgrade.values()[place];
+                RodWindow.card(art, x, chosen, false, journal.level(one) == one.most());
             }
         }
         art.picture("nisza", 54, 7).picture("opis", 54, 63).picture("pol_niebieski", 107, 25);
@@ -101,9 +99,9 @@ final class BoatWindow extends Window {
         int own = (int) Math.round(boat.speed * 40 / FASTEST);
         art.bar("pasek", 70, 108, Math.min(now, own), 0x4FC4F5);
         art.bar("pasek", 70, 108 + Math.min(now, own), Math.abs(own - now), own > now ? 0x5FE06B : 0x8A3A34);
-        art.text(WindowArt.Size.S, 79, 68, "Miejsca", WindowArt.SOFT);
+        art.text(WindowArt.Size.S, 78, 68, "Miejsca", WindowArt.SOFT);
         for (int i = 0; i < boat.seats; i++) {
-            art.picture("osoba", 78, 107 + i * 10);
+            art.picture("osoba", 77, 107 + i * 10);
         }
         for (Water water : Water.values()) {
             String sign = "woda_" + water.name().toLowerCase(Locale.ROOT) + (boat.sails(water) ? "_tak" : "_nie");

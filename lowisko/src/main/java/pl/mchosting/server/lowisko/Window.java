@@ -65,7 +65,7 @@ abstract class Window implements InventoryHolder {
         if (pictures) {
             art.picture("okno", 0, 0);
             art.text(WindowArt.Size.L, 10, 10, name(), WindowArt.WHITE);
-            art.text(WindowArt.Size.S, 23, 10, under(), 0x0B3350);
+            art.text(WindowArt.Size.S, 23, 10, under(), 0xFFF3B0);
             art.right(WindowArt.Size.M, 11, 165, Market.number(journal.purse.shells()), WindowArt.GOLD);
             paint(art);
             art.picture("maly", 107, 7);

@@ -56,82 +56,75 @@ picture nisza 54 E153,0,55
 picture opis 54 E154,0,65 E155,64,43
 picture notatka 128 E156,0,65 E157,0,65 E158,64,65 E159,64,65 E15A,128,35 E15B,128,35
 picture tor 69 E15C,0,43
-picture tor 79 E15D,0,43
-picture tor 89 E15E,0,43
-picture tor 99 E15F,0,43
-picture pasek_1 70 E160,0,2
-picture pasek_1 80 E161,0,2
-picture pasek_1 90 E162,0,2
-picture pasek_1 100 E163,0,2
-picture pasek_2 70 E164,0,3
-picture pasek_2 80 E165,0,3
-picture pasek_2 90 E166,0,3
-picture pasek_2 100 E167,0,3
-picture pasek_4 70 E168,0,5
-picture pasek_4 80 E169,0,5
-picture pasek_4 90 E16A,0,5
-picture pasek_4 100 E16B,0,5
-picture pasek_8 70 E16C,0,9
-picture pasek_8 80 E16D,0,9
-picture pasek_8 90 E16E,0,9
-picture pasek_8 100 E16F,0,9
-picture pasek_16 70 E170,0,17
-picture pasek_16 80 E171,0,17
-picture pasek_16 90 E172,0,17
-picture pasek_16 100 E173,0,17
-picture pasek_32 70 E174,0,33
-picture pasek_32 80 E175,0,33
-picture pasek_32 90 E176,0,33
-picture pasek_32 100 E177,0,33
-picture tor_strony 146 E178,0,65 E179,64,65 E17A,128,23
-picture strona_1 147 E17B,0,2
-picture strona_2 147 E17C,0,3
-picture strona_4 147 E17D,0,5
-picture strona_8 147 E17E,0,9
-picture strona_16 147 E17F,0,17
-picture strona_32 147 E180,0,33
-picture strona_64 147 E181,0,65
-picture stopien_tak 79 E182,0,18
-picture stopien_nie 79 E183,0,18
-picture woda_calm_tak 89 E184,0,15
-picture woda_calm_nie 89 E185,0,15
-picture woda_ice_tak 89 E186,0,15
-picture woda_ice_nie 89 E187,0,15
-picture woda_hot_tak 89 E188,0,15
-picture woda_hot_nie 89 E189,0,15
-picture woda_storm_tak 89 E18A,0,15
-picture woda_storm_nie 89 E18B,0,15
-picture znak_latarnia 91 E18C,0,15
-picture szary_latarnia 91 E18D,0,15
-picture znak_koral 91 E18E,0,15
-picture szary_koral 91 E18F,0,15
-picture znak_snieg 91 E190,0,15
-picture szary_snieg 91 E191,0,15
-picture znak_ogien 91 E192,0,15
-picture szary_ogien 91 E193,0,15
-picture znak_burza 91 E194,0,15
-picture szary_burza 91 E195,0,15
-picture znak_wielka 91 E196,0,15
-picture szary_wielka 91 E197,0,15
-picture znak_miejsca 91 E198,0,15
-picture szary_miejsca 91 E199,0,15
-picture osoba 78 E19A,0,10
-picture muszelka 55 E19B,0,12
-picture muszelka 110 E19C,0,12
-picture mam 45 E19D,0,9
-picture mam 63 E19E,0,9
-picture mam 81 E19F,0,9
-picture mam 99 E1A0,0,9
-picture w_rece 45 E1A1,0,9
-picture w_rece 63 E1A2,0,9
-picture w_rece 81 E1A3,0,9
-picture w_rece 99 E1A4,0,9
-picture zamek 45 E1A5,0,9
-picture zamek 63 E1A6,0,9
-picture zamek 81 E1A7,0,9
-picture zamek 99 E1A8,0,9
-picture w_lewo 109 E1A9,0,14
-picture w_prawo 109 E1AA,0,14
+picture tor 78 E15D,0,43
+picture tor 87 E15E,0,43
+picture pasek_1 70 E15F,0,2
+picture pasek_1 79 E160,0,2
+picture pasek_1 88 E161,0,2
+picture pasek_2 70 E162,0,3
+picture pasek_2 79 E163,0,3
+picture pasek_2 88 E164,0,3
+picture pasek_4 70 E165,0,5
+picture pasek_4 79 E166,0,5
+picture pasek_4 88 E167,0,5
+picture pasek_8 70 E168,0,9
+picture pasek_8 79 E169,0,9
+picture pasek_8 88 E16A,0,9
+picture pasek_16 70 E16B,0,17
+picture pasek_16 79 E16C,0,17
+picture pasek_16 88 E16D,0,17
+picture pasek_32 70 E16E,0,33
+picture pasek_32 79 E16F,0,33
+picture pasek_32 88 E170,0,33
+picture tor_strony 146 E171,0,65 E172,64,65 E173,128,23
+picture strona_1 147 E174,0,2
+picture strona_2 147 E175,0,3
+picture strona_4 147 E176,0,5
+picture strona_8 147 E177,0,9
+picture strona_16 147 E178,0,17
+picture strona_32 147 E179,0,33
+picture strona_64 147 E17A,0,65
+picture stopien_tak 79 E17B,0,18
+picture stopien_nie 79 E17C,0,18
+picture woda_calm_tak 89 E17D,0,15
+picture woda_calm_nie 89 E17E,0,15
+picture woda_ice_tak 89 E17F,0,15
+picture woda_ice_nie 89 E180,0,15
+picture woda_hot_tak 89 E181,0,15
+picture woda_hot_nie 89 E182,0,15
+picture woda_storm_tak 89 E183,0,15
+picture woda_storm_nie 89 E184,0,15
+picture znak_latarnia 91 E185,0,15
+picture szary_latarnia 91 E186,0,15
+picture znak_koral 91 E187,0,15
+picture szary_koral 91 E188,0,15
+picture znak_snieg 91 E189,0,15
+picture szary_snieg 91 E18A,0,15
+picture znak_ogien 91 E18B,0,15
+picture szary_ogien 91 E18C,0,15
+picture znak_burza 91 E18D,0,15
+picture szary_burza 91 E18E,0,15
+picture znak_wielka 91 E18F,0,15
+picture szary_wielka 91 E190,0,15
+picture znak_miejsca 91 E191,0,15
+picture szary_miejsca 91 E192,0,15
+picture osoba 77 E193,0,10
+picture muszelka 55 E194,0,12
+picture muszelka 110 E195,0,12
+picture mam 45 E196,0,9
+picture mam 63 E197,0,9
+picture mam 81 E198,0,9
+picture mam 99 E199,0,9
+picture w_rece 45 E19A,0,9
+picture w_rece 63 E19B,0,9
+picture w_rece 81 E19C,0,9
+picture w_rece 99 E19D,0,9
+picture zamek 45 E19E,0,9
+picture zamek 63 E19F,0,9
+picture zamek 81 E1A0,0,9
+picture zamek 99 E1A1,0,9
+picture w_lewo 109 E1A2,0,14
+picture w_prawo 109 E1A3,0,14
 letter s 41 5.387 -0.75 8
 letter s 42 4.652 -0.75 7
 letter s 43 5.207 -0.75 8
@@ -229,8 +222,9 @@ letter s D7 4.801 -0.75 7
 letter s 201E 3.820 -0.75 6
 letter s 201D 3.984 -0.75 6
 letter s 27 2.480 -0.75 5
+letter s 3D 4.801 -0.75 7
 letter s 20 1.531 0 0
-tops s 23 41 59 69 77 79 89 95 99 146 156 166 176 186
+tops s 23 41 59 69 78 87 96 146 156 166 176
 letter m 41 6.543 -0.75 9
 letter m 42 5.648 -0.75 8
 letter m 43 6.320 -0.75 9
@@ -328,6 +322,7 @@ letter m D7 5.828 -0.75 8
 letter m 201E 4.641 -0.75 7
 letter m 201D 4.840 -0.75 7
 letter m 27 3.012 -0.75 5
+letter m 3D 5.828 -0.75 8
 letter m 20 1.859 0 0
 tops m 11 58 113 133
 letter l 41 8.656 -0.75 11
@@ -427,5 +422,6 @@ letter l D7 7.711 -0.75 10
 letter l 201E 6.141 -0.75 8
 letter l 201D 6.406 -0.75 9
 letter l 27 3.988 -0.75 6
+letter l 3D 7.711 -0.75 9
 letter l 20 2.461 0 0
 tops l 10 40 56

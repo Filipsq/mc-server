@@ -74,26 +74,23 @@ final class RodWindow extends Window {
         for (int i = 0; i < 9; i++) {
             boolean here = i >= left && i < left + rods.size();
             double x = 7.25 + i * 18;
-            art.picture(here && rods.get(i - left) == chosen ? "wybrana" : here ? "karta" : "pusta", 35, x);
             if (here) {
                 Rod rod = rods.get(i - left);
-                if (rod == journal.rod) {
-                    art.picture("w_rece", 45, x + 9);
-                } else if (journal.rods.contains(rod)) {
-                    art.picture("mam", 45, x + 9);
-                }
+                card(art, x, rod == chosen, rod == journal.rod, journal.rods.contains(rod));
+            } else {
+                art.picture("pusta", 35, x);
             }
         }
         art.picture("nisza", 54, 7).picture("opis", 54, 63);
         art.text(WindowArt.Size.M, 58, 68, chosen.label.replace("Wędka ", ""), chosen.island.colour);
         Rod now = journal.rod;
         trait(art, 69, "Szybkość", chosen.speed, now.speed, 65);
-        trait(art, 79, "Szczęście", chosen.luck, now.luck, 60);
-        trait(art, 89, "Kontrola", chosen.control, now.control, 45);
-        art.text(WindowArt.Size.S, 99, 68, "Udźwig", WindowArt.SOFT);
+        trait(art, 78, "Szczęście", chosen.luck, now.luck, 60);
+        trait(art, 87, "Kontrola", chosen.control, now.control, 45);
+        art.text(WindowArt.Size.S, 96, 68, "Udźwig", WindowArt.SOFT);
         art.right(
                 WindowArt.Size.S,
-                99,
+                96,
                 165,
                 chosen.carries >= 100_000 ? "bez końca" : "do " + Market.number(chosen.carries) + " kg",
                 chosen.carries > now.carries
@@ -116,6 +113,14 @@ final class RodWindow extends Window {
                 13,
                 chosen == now ? "Ta wędka jest teraz w ręce." : "Zielone: lepsza niż wędka w ręce.",
                 WindowArt.SOFT);
+    }
+
+    /** The card behind a thing to choose: bright for the chosen one, green for what the player has, golden for what they use. */
+    static void card(WindowArt art, double x, boolean chosen, boolean used, boolean owned) {
+        art.picture(chosen ? "wybrana" : used ? "karta_legendarna" : owned ? "karta_niezwykla" : "karta", 35, x);
+        if (used || owned) {
+            art.picture(used ? "w_rece" : "mam", 45, x + 9.5);
+        }
     }
 
     /** A bar with what the rod can do; green is what it does better than the one in the hand, red what is missing. */
