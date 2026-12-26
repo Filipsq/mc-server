@@ -76,7 +76,7 @@ record Tank(boolean round, double x0, int y0, double z0, double x1, int y1, doub
 
     /** The longest a fish may be, in blocks, so that it can turn in here. */
     double longest() {
-        return round ? 3.2 : Math.min(3, Math.min((x1 - x0 + 1) * 0.46, (y1 - y0 + 1) * 0.62));
+        return round ? Math.max(3.2, x1 * 0.62) : Math.min(3, Math.min((x1 - x0 + 1) * 0.46, (y1 - y0 + 1) * 0.62));
     }
 
     /**

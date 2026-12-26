@@ -57,7 +57,7 @@ final class Hut {
         for (int x = -6; x <= 5; x++) {
             for (int z = 0; z <= 9; z++) {
                 boolean rim = x == -6 || x == 5 || z == 0 || z == 9;
-                if (!rim || Math.abs(x) <= 1 || Draft.chance(x, z, 3) > 0.17) {
+                if (!rim || Math.abs(x) <= 1 || x == 5 || Draft.chance(x, z, 3) > 0.17) {
                     draft.set(x, DECK, z, board(x, z));
                 }
             }
@@ -94,9 +94,10 @@ final class Hut {
         draft.set(-1, FLOOR, 4, Draft.coral(3));
         draft.set(-1, FLOOR + 1, 4, "fire_coral[waterlogged=true]");
         thatch(draft);
-        draft.set(5, FLOOR, 3, BARREL);
-        draft.set(5, FLOOR, 4, BARREL);
-        draft.set(5, FLOOR + 1, 4, BARREL);
+        // On the left, because the way to the boat goes around the right side.
+        draft.set(-6, FLOOR, 4, BARREL);
+        draft.set(-6, FLOOR, 5, BARREL);
+        draft.set(-6, FLOOR + 1, 5, BARREL);
         draft.box(-6, FLOOR, 0, -6, FLOOR + 2, 0, FENCE);
         draft.set(-5, FLOOR + 2, 0, FENCE);
         draft.set(-5, FLOOR + 1, 0, Draft.lantern(true));

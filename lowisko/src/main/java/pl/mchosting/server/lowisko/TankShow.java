@@ -30,12 +30,12 @@ final class TankShow {
     /** Nobody closer than this: no fish at all. */
     static final double FAR = 100;
 
-    private static final int FEW = 8;
+    private static final int FEW = 14;
 
     /** Ticks between two poses, near and far. */
     private static final int BEAT = 10;
 
-    private static final int SLOW = 40;
+    private static final int SLOW = 20;
 
     private static final Display.Brightness LIGHT = new Display.Brightness(15, 15);
 

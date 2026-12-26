@@ -50,9 +50,12 @@ record Palace(
             } else {
                 pergola(draft, side);
             }
-            draft.box(side * 5, FLOOR, -1, side * 5, FLOOR + 1, -1, PILLAR);
-            draft.set(side * 5, FLOOR + 2, -1, trim);
-            draft.set(side * 5, FLOOR + 3, -1, "ochre_froglight[axis=y]");
+            // The corners of the smaller terrace are cut off right beside the steps.
+            int x = side * (stage == 8 ? 4 : 5);
+            int z = stage == 8 ? 0 : -1;
+            draft.box(x, FLOOR, z, x, FLOOR + 1, z, PILLAR);
+            draft.set(x, FLOOR + 2, z, trim);
+            draft.set(x, FLOOR + 3, z, "ochre_froglight[axis=y]");
         }
         rear(draft);
         pedestals(draft);
@@ -104,9 +107,11 @@ record Palace(
             }
         }
         for (int side : new int[] {-1, 1}) {
-            draft.set(side * 6, FLOOR, 0, Draft.leaves(true));
-            draft.set(side * 7, FLOOR, 0, Draft.leaves(false));
-            draft.set(side * 7, FLOOR, 1, Draft.leaves(true));
+            if (stage > 8) {
+                draft.set(side * 6, FLOOR, 0, Draft.leaves(true));
+                draft.set(side * 7, FLOOR, 0, Draft.leaves(false));
+                draft.set(side * 7, FLOOR, 1, Draft.leaves(true));
+            }
         }
     }
 
@@ -223,7 +228,11 @@ record Palace(
                                 x + dx,
                                 y,
                                 z + dz,
-                                away < radius - 1.05 && y > DECK ? "air" : band ? trim : rib ? PILLAR : WHITE);
+                                away == 0
+                                        ? WHITE
+                                        : away < radius - 1.05 && y > DECK
+                                                ? "air"
+                                                : band ? trim : rib ? PILLAR : WHITE);
                     }
                 }
             }
@@ -245,7 +254,6 @@ record Palace(
                         GLASS);
             }
             draft.set(x, FLOOR + low, z, "shroomlight");
-            draft.set(x, FLOOR + low - 1, z, WHITE);
         }
         int top = FLOOR + tall;
         draft.ring(x, top, z, 0, radius + 0.1, WHITE);

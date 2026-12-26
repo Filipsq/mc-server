@@ -19,7 +19,7 @@ record FishSize(double ahead, double up, double aside) {
     private static final FishSize USUAL = new FishSize(1, 0.6, 0.5);
 
     /** No fish is drawn larger than this, or its pixels would look coarse behind the glass. */
-    private static final double MOST = 2;
+    private static final double MOST = 2.4;
 
     private static final Map<String, FishSize> ALL = new HashMap<>();
 

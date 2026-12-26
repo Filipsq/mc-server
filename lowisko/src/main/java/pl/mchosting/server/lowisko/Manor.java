@@ -390,7 +390,7 @@ record Manor(
                                         ? band
                                                 ? trim.equals(BEAM) ? Draft.log(BEAM, 'y') : trim
                                                 : y < FLOOR + 2 ? "stone_bricks" : WALL
-                                        : "air");
+                                        : dx == 0 && dz == 0 ? Draft.log(BEAM, 'y') : "air");
                     }
                 }
             }
@@ -467,7 +467,7 @@ record Manor(
             draft.set(x, FLOOR, -1, Draft.leaves(x % 2 == 0));
         }
         int[][] places = {
-            {right, 1},
+            {right, 0},
             {tankLeft - 1, 1},
             {-half + 1, back - 1},
             {half - 2, back - 1},
