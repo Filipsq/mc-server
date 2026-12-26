@@ -31,7 +31,7 @@ final class FishShow {
     /** How high the jump goes above the straight way, and how much more for every step of {@link Fanfare}. */
     private static final double HIGH = 1.6;
 
-    private static final double HIGHER = 0.7;
+    private static final double HIGHER = 0.45;
 
     private static final int SHOWN = 80;
     private static final int LEAVE = 8;
@@ -86,7 +86,13 @@ final class FishShow {
         this.fanfare = above == 0
                 ? null
                 : new Fanfare(
-                        rarity, this.from, stage, jump, end, plugin.getServer().isResourcePackRequired());
+                        rarity,
+                        this.from,
+                        stage,
+                        player.getEyeLocation(),
+                        jump,
+                        end,
+                        plugin.getServer().isResourcePackRequired());
         this.body = part("cialo");
         this.tail = part("ogon");
     }
@@ -140,7 +146,8 @@ final class FishShow {
         // One beat ahead: the game needs that long to get there.
         int now = ticks + BEAT;
         double way = Math.min(1, now / (double) jump);
-        double eased = 1 - (1 - way) * (1 - way);
+        // A very rare fish first rises in its light and comes to the angler then, so that nobody loses sight of it.
+        double eased = fanfare == null ? 1 - (1 - way) * (1 - way) : way * way * (3 - 2 * way);
         Location at = from.clone();
         at.add(stage.clone().subtract(from).toVector().multiply(eased));
         at.add(0, Math.sin(Math.PI * way) * high + (way >= 1 ? Math.sin(now * 0.12) * 0.05 : 0), 0);

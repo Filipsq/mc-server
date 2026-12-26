@@ -18,7 +18,8 @@ import org.joml.Matrix4f;
 
 /**
  * What a very rare fish brings out of the water with it: a column of light, rings that run over the water and, for the
- * two rarest kinds, a wheel of light that turns behind the fish while it is shown. Everyone around sees it.
+ * two rarest kinds, a wheel of light that turns behind the fish while it is shown; a mythic one has two of them.
+ * Everyone around sees it.
  *
  * <p>The models are made by resourcepack/lowisko.py. The game itself draws everything between two poses, so each of
  * them is only told where to go.
@@ -36,14 +37,18 @@ final class Fanfare {
     private static final int CLOSE = 12;
 
     /** The model of the column is three blocks high; it is stretched so many times. */
-    private static final float TALL = 3.4f;
+    private static final float TALL = 2.5f;
 
-    /** The wheel is told where to turn this often. */
+    /** Blocks from the middle of the fish to the wheel, so that no fish pokes through it. */
+    private static final double BEHIND = 1.5;
+
+    /** A wheel is told where to turn this often. */
     private static final int BEAT = 4;
 
     private final Rarity rarity;
     private final int rings;
     private final Location water;
+    private final Location stage;
     private final Location behind;
     private final int jump;
     private final int end;
@@ -51,20 +56,23 @@ final class Fanfare {
     private final List<Entity> all = new ArrayList<>();
     private final List<ItemDisplay> ripples = new ArrayList<>();
     private ItemDisplay beam;
-    private ItemDisplay wheel;
+    private final List<ItemDisplay> wheels = new ArrayList<>();
 
     /**
+     * @param stage where the fish is shown
+     * @param eye the eye of the angler: the wheel turns behind the fish as they see it
      * @param jump the tick in which the fish reaches its place
      * @param end the tick in which it goes away
      * @param models false when players do not have to use the pack: then there are only particles
      */
-    Fanfare(Rarity rarity, Location water, Location stage, int jump, int end, boolean models) {
+    Fanfare(Rarity rarity, Location water, Location stage, Location eye, int jump, int end, boolean models) {
         this.rarity = rarity;
         this.rings = 3 + rarity.ordinal() - Rarity.EPICKA.ordinal();
         this.water = water.clone();
         this.water.setPitch(0);
-        double yaw = Math.toRadians(stage.getYaw());
-        this.behind = stage.clone().add(new Vector(-Math.sin(yaw), 0, Math.cos(yaw)).multiply(1.35));
+        this.stage = stage.clone();
+        Vector sight = stage.toVector().subtract(eye.toVector()).normalize();
+        this.behind = stage.clone().add(sight.multiply(BEHIND));
         this.jump = jump;
         this.end = end;
         this.models = models;
@@ -77,6 +85,8 @@ final class Fanfare {
     void tick(int now) {
         if (now < jump) {
             sparks(now);
+        } else if (now == jump) {
+            stage.getWorld().spawnParticle(Particle.FIREWORK, stage, 10 * rings, 0.3, 0.3, 0.3, 0.12);
         }
         if (!models) {
             return;
@@ -141,17 +151,26 @@ final class Fanfare {
         }
     }
 
+    /** The wheels open while the fish comes, breathe behind it and close when it goes. */
     private void turn(int now) {
         if (now == jump - 8) {
-            wheel = spawn("aureola", behind, wheel(now, 0.05f));
-        } else if (wheel != null && now > jump - 8 && now % BEAT == 0) {
-            float size = now < jump ? 0.7f : now >= end ? 0.02f : 1.3f + 0.05f * (float) Math.sin(now * 0.15);
-            glide(wheel, wheel(now + BEAT, size), BEAT);
+            for (int i = 0; i < (rarity == Rarity.MITYCZNA ? 2 : 1); i++) {
+                wheels.add(spawn("aureola", behind, wheel(i, now, 0.05f)));
+            }
+        } else if (now % BEAT == 0) {
+            float size = now < jump ? 0.9f : now >= end ? 0.02f : 1.85f + 0.08f * (float) Math.sin(now * 0.15);
+            for (int i = 0; i < wheels.size(); i++) {
+                glide(wheels.get(i), wheel(i, now + BEAT, size), BEAT);
+            }
         }
     }
 
-    private static Matrix4f wheel(int now, float size) {
-        return new Matrix4f().rotateZ(now * 0.035f).scale(size);
+    /** The second wheel is smaller and turns the other way, a little behind the first. */
+    private static Matrix4f wheel(int which, int now, float size) {
+        return new Matrix4f()
+                .translation(0, 0, 0.12f * which)
+                .rotateZ(now * (which == 0 ? 0.035f : -0.05f))
+                .scale(which == 0 ? size : size * 0.7f);
     }
 
     private ItemDisplay spawn(String model, Location at, Matrix4f pose) {
