@@ -28,7 +28,7 @@ def box(cubes, x1, y1, z1, x2, y2, z2, colour):
 def glint(palette):
     """Nothing but a few slanting strips of light: a whole pane would hide the water behind it. Three blocks wide and high."""
     strips = []
-    for x, y, long, wide, light in ((-1, 25, 21, 2.2, 74), (4.6, 24, 15, .9, 58), (19, 1, 17, 1.6, 62), (23, .5, 9, .7, 50)):
+    for x, y, long, wide, light in ((-4.5, 21.5, 21, 2.2, 74), (4.6, 24, 15, .9, 58), (19, 1, 17, 1.6, 62), (23, .5, 9, .7, 50)):
         uv = palette.uv(f"#ffffff~{light}")
         strips.append({"from": [x, y - long / 2, 7.95], "to": [x + wide, y + long / 2, 8.05],
                        "rotation": {"origin": [x, y, 8], "axis": "z", "angle": -45},
@@ -190,6 +190,8 @@ def build(g):
     for name, shape in things.items():
         faces = sum(len(e["faces"]) for e in shape["elements"])
         assert faces <= 850, f"{name}: {faces} faces"
+        # The game refuses a model that reaches further.
+        assert all(-16 <= v <= 32 for e in shape["elements"] for v in e["from"] + e["to"]), name
         g.write_json(shape, "models", "item", FOLDER, name + ".json", compact=True)
         g.write_json({"model": {"type": "minecraft:model", "model": f"mchosting:item/{FOLDER}/{name}"}},
                      "items", FOLDER, name + ".json", compact=True)

@@ -90,9 +90,9 @@ sealed interface Act permits ShoalAct, WreckAct, StarsAct, WhirlAct {
         double open = 0.3 * rise(age, CALL, CALL + 200) + 0.7 * rise(age, 0, 160);
         double shut = 1 - rise(age, END - 700, END - 60);
         double wide = open * shut * (4.2 + 0.35 * Math.sin(age * 0.05));
-        // The model is three blocks high and stands around its middle; its foot hangs over the masts.
-        double high = 23 * (0.4 + 0.6 * open);
-        return pose(place(0, 1.5 * high + 9, 0), heading(age * 0.004), wide, high);
+        // The model is three blocks high and stands around its middle; its tip nearly touches the sea.
+        double high = 24 * (0.4 + 0.6 * open);
+        return pose(place(0, 1.5 * high + 2, 0), heading(age * 0.004), wide, high);
     }
 
     /** A ring that runs over the water: how far it is on its way after so many ticks, up to a radius in blocks. */

@@ -103,25 +103,20 @@ final class Treasures implements Part {
     /** The player pulled a bottle with a map out of the water. */
     void bottle(Player player, Journal journal) {
         Optional<Spot> spot = Loot.map(journal, ThreadLocalRandom.current());
+        String inside;
         if (spot.isPresent()) {
-            game.cheers()
-                    .say(
-                            player,
-                            "<#ffb35c><b>Mapa skarbu!",
-                            "<white>" + spot.get().island().label + ". <gray>Weź mapę do ręki i kliknij",
-                            80,
-                            Cheers.Size.BIG);
+            String island = spot.get().island().label;
+            inside = "<white>Skarb leży tutaj: <#ffb35c>" + island;
+            player.sendMessage(
+                    Texts.text(
+                            "<#ffb35c>Masz mapę skarbu: <white>" + island
+                                    + "</white>.</#ffb35c> <gray>Weź mapę do ręki i <yellow>kliknij prawym</yellow>, żeby ją obejrzeć."));
         } else {
             long shells = Loot.worth(journal, Loot.SPARE);
             journal.purse = journal.purse.plus(shells);
-            game.cheers()
-                    .say(
-                            player,
-                            "<#ffc93c><b>+" + Market.number(shells) + " muszelek",
-                            "<white>Masz już trzy mapy, więc czwarta idzie na sprzedaż",
-                            70,
-                            Cheers.Size.SMALL);
+            inside = "<#ffc93c>+" + Words.shells(shells) + "<white>, bo masz już trzy mapy";
         }
+        game.cheers().now(player, "<gradient:#ffe27a:#ff9a3c><b>Butelka z mapą!", inside, 90, Cheers.Size.HUGE);
         game.save(player);
     }
 
@@ -258,7 +253,7 @@ final class Treasures implements Part {
 
     static String words(Spot spot, double x, double y, double z, int strokes) {
         double away = spot.away(x, z);
-        if (Sea.zone(x, z) != spot.island() || Sea.open(x, z)) {
+        if (Sea.zone(x, z) != spot.island() || Sea.open(x, z) || Lagoon.here(x)) {
             return "<gray>Ten skarb leży tutaj: <white>" + spot.island().label;
         }
         if (away > WARM) {

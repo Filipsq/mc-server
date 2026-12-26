@@ -18,6 +18,7 @@ from lowisko import FOLDER, SIDES, noise
 
 PICTURE = "paleta_eventy"
 MOST = 850  # faces of one model
+FAINT = 26  # what is fainter than this the game does not draw at all
 COLOURS = {"lawica": ("#fff3c0", "#ffc93c"), "galeon": ("#ffe0b0", "#ff7a2c"), "gwiazdy": ("#f0e6ff", "#a47cff"), "wir": ("#dcfff6", "#3fd8c0")}
 
 palette = lowisko.Palette()
@@ -63,15 +64,17 @@ WALLS = ("north", "south", "east", "west")
 
 
 def column(light, deep):
-    """Light that hangs in the sky above the place, to be seen from the next island: three shells of glass that fade to
-    both ends, so that it covers nothing of what goes on below."""
-    elements = []
+    """Light that hangs in the sky above the place, to be seen from the next island: three shells of glass, thin as a needle
+    where they touch the sea, so that they cover nothing of what goes on there, and faint at the top."""
+    elements, steps, high = [], 16, 3
     for half, colour, solid in ((2, "#ffffff", 165), (4.5, light, 85), (8, deep, 50)):
-        for step in range(12):
-            part = (step + .5) / 12
-            shine = round(solid * min(1, part / .3) * min(1, (1 - part) / .55) / 12) * 12
-            if shine > 4:
-                elements.append(piece((-half, -24 + step * 4, -half), (half, -20 + step * 4, half), f"{colour}~{shine}*15", WALLS))
+        for step in range(steps):
+            part = (step + .5) / steps
+            wide = round(half * (.07 + .93 * min(1, part / .62) ** 1.6), 2)
+            shine = round(solid * min(1, (1 - part) / .5) / 12) * 12
+            if shine >= FAINT:
+                low = step * high - 24
+                elements.append(piece((-wide, low, -wide), (wide, low + high, wide), f"{colour}~{shine}*15", WALLS))
     return elements
 
 
@@ -88,7 +91,7 @@ def disc(light, deep, solid, reach=24, ring=False):
             else:
                 part = (1 - r) ** 1.2 * (1 if noise(x // 2, 0, z // 2, 6) < .75 else .7)
             shine = round(part * 6) / 6 * solid
-            if shine > 4:
+            if shine >= FAINT:
                 squares[x, z] = (0, f"{light if ring and r > .82 or r < .35 else deep}~{round(shine)}*15")
     return sheet(squares)
 
@@ -320,7 +323,7 @@ def tail():
         for step in range(12):
             left = 1 - step / 12
             shine = round(solid * left ** 1.4)
-            if shine < 7:
+            if shine < FAINT:
                 continue
             r = half * (.25 + .75 * left)
             elements.append(piece((-r, -r, -24 + step * 4), (r, r, -20 + step * 4), f"{colour}~{shine}*15", ("up", "down", "east", "west") + (("north",) if step == 0 else ())))
@@ -350,7 +353,7 @@ def shaft():
     elements = []
     for step in range(8):
         shine = round(130 * (1 - step / 8) ** 1.6 / 8) * 8
-        if shine < 6:
+        if shine < FAINT:
             continue
         for turn in (0, 45):
             for sx, sz, wx, wz in ((-9.6, 23.2, 19.2, 0), (-9.6, -23.2, 19.2, 0), (23.2, -9.6, 0, 19.2), (-23.2, -9.6, 0, 19.2)):
@@ -444,7 +447,7 @@ def mist(seed):
             a = math.radians(angle)
             # The band looks outwards, and a box may only turn around one axis, so the turn is the angle itself.
             elements.append(piece((r * math.cos(a) - 2.6, y, r * math.sin(a) - .3), (r * math.cos(a) + 2.6, y + 5 + 3 * thin, r * math.sin(a) + .3),
-                                  f"{'#f2fffc' if noise(step, arm, 0, seed) < .5 else '#b8f3e8'}~{max(12, shine)}*8", ("north", "south"),
+                                  f"{'#f2fffc' if noise(step, arm, 0, seed) < .5 else '#b8f3e8'}~{max(FAINT, shine)}*8", ("north", "south"),
                                   ((r * math.cos(a), y, r * math.sin(a)), "y", round((90 - angle) % 180 - 90, 2))))
     return elements
 

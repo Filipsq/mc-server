@@ -25,9 +25,11 @@ final class Notices {
         double wayX = entry.spot().x() - x;
         double wayZ = entry.spot().z() - z;
         long far = Math.round(Math.hypot(wayX, wayZ) / 10) * 10;
-        String way = far <= Almanac.REACH
-                ? "To właśnie tutaj!"
-                : "Płyń <yellow>" + Tide.way(wayX, wayZ) + "</yellow>, to " + far + " kratek stąd.";
+        String way = Lagoon.here(x)
+                ? "Najpierw przepłyń <yellow>przez bramę</yellow> do portu."
+                : far <= Almanac.REACH
+                        ? "To właśnie tutaj!"
+                        : "Płyń <yellow>" + Tide.way(wayX, wayZ) + "</yellow>, to " + far + " kratek stąd.";
         return name(entry.occasion()) + " <white>" + when + "! Miejsce: "
                 + entry.spot().where() + ". " + way + "\n<gray>" + entry.occasion().hint;
     }

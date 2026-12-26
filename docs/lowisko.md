@@ -2,11 +2,11 @@
 
 Gra nazywa się „Jak złowić Lewiatana” (nazwa od Fiqa z 26.12.2026, wcześniej roboczo „Wielkie Łowisko”). Nazwa jest zapisana w jednym miejscu, w `core-api/.../FishingGame.java`; biorą ją stamtąd gra, hub i obrazki paczki (`resourcepack/game_names.py`). Po zmianie nazwy uruchom `python3 resourcepack/sidebar_art.py`. W kodzie, komendach i plikach zostaje krótkie `lowisko`.
 
-**W budowie od 25.12.2026.** Etap 1 (Port i samo łowienie) i etap 2 (otwarte morze z pięcioma wyspami, łódki, 20 wędek, wielkie ryby i mapa) są na serwerze testowym od 26.12.2026. Etap 3 to drzewko postaci. Wchodzą tylko Właściciel i Admin (uprawnienie `mchosting.budowa.wejscie`), komendą `/lowisko`, kafelkiem w menu gier albo bramą w hubie (głowa Lewiatana na końcu alejki). Pozostali gracze widzą tam „Otwarcie wkrótce”. Żeby otworzyć ją dla wszystkich, usuń `"lowisko"` ze zbioru `GAMES` w `core-api/.../UnderConstruction.java`.
+**W budowie od 25.12.2026.** Etap 1 (Port i samo łowienie) i etap 2 (otwarte morze z pięcioma wyspami, łódki, 20 wędek, wielkie ryby i mapa) są na serwerze testowym od 26.12.2026. Etap 3 to drzewko postaci (26.12.2026). Etap 4 to powody, żeby wracać na morze: eventy, skarby, klaser, korona i dom z akwarium. Wchodzą tylko Właściciel i Admin (uprawnienie `mchosting.budowa.wejscie`), komendą `/lowisko`, kafelkiem w menu gier albo bramą w hubie (głowa Lewiatana na końcu alejki). Pozostali gracze widzą tam „Otwarcie wkrótce”. Żeby otworzyć ją dla wszystkich, usuń `"lowisko"` ze zbioru `GAMES` w `core-api/.../UnderConstruction.java`.
 
 ## Na czym polega gra
 
-Łowisz ryby, sprzedajesz je za muszelki, kupujesz lepszą wędkę i łódkę, a łódką dopływasz tam, gdzie ryby są więcej warte. Biletów nie ma: na każdą wyspę płynie się samemu. Muszelki zdobywa się tylko grą, za mcoiny nic tu nie kupisz.
+Łowisz ryby, sprzedajesz je za muszelki, kupujesz lepszą wędkę i łódkę, a łódką dopływasz tam, gdzie ryby są więcej warte. Biletów nie ma: na każdą wyspę płynie się samemu. Co pół godziny na morzu jest event, na wyspach leżą zakopane skarby, a za muszelki rośnie własny dom z akwarium. Muszelki zdobywa się tylko grą, za mcoiny nic tu nie kupisz.
 
 Na pasku są: wędka (1), łódka (2), mapa morza (3), album (4), drzewko postaci (5) i drzwi do huba (9). Między nimi pojawiają się z czasem róg (6), mewa (7) i Złota Rybka (8). Do huba wraca się drzwiami, komendą `/lowisko wyjdz` albo `/spawn`. Postęp zapisuje się sam.
 
@@ -58,6 +58,21 @@ Trzy wędki sprzedaje wędkarz na każdej wyspie (Port ma jeszcze Bambusową na 
 
 Ceny są w `Rod.java`: Port 1 200 do 2 600, Zatoka 3 000 do 4 500, Fiord 11 000 do 17 000, Wulkan 40 000 do 58 000, Miasto 140 000 do 200 000.
 
+### Przynęta
+
+Przynętę kupuje się u wędkarza (okno wędek, przycisk „Przynęta”), za muszelki, po kolei. Nie zużywa się. Widać ją na wędce („Na haczyku: Ser Śmierdziuszek”) i po kolorze plusku przy zarzucaniu (`Lure`).
+
+| Przynęta | Cena | Krótsze czekanie na branie | Szczęście | Szansa na cięższe ryby |
+|---|---|---|---|---|
+| Kulka chleba | na start | 0% | 0% | 0% |
+| Robak Zbyszek | 450 | +3% | +2% | +10% |
+| Ser Śmierdziuszek | 3 200 | +6% | +4% | +20% |
+| Krewetka Disco | 14 000 | +9% | +6% | +30% |
+| Kiełbasa Kapitana | 52 000 | +12% | +8% | +40% |
+| Pączek Neptuna | 180 000 | +15% | +10% | +50% |
+
+To coś innego niż świeża przynęta, którą rybak daje codziennie na 30 brań (`Bait`). Obie działają razem. Z przynętą droga do Zatopionego Miasta jest krótsza najwyżej o 10%, pilnuje tego `GrowthTest`.
+
 ## Drzewko postaci
 
 Gracz ma poziom, widać go na pasku doświadczenia. XP dostaje za ryby (im rzadsza, tym więcej), nowe gatunki, idealne hole, skrzynie, odkryte miejsca, ćwiartki mapy i wielkie ryby (`Practice`). Każdy poziom to jeden punkt do wydania w drzewku. Całe drzewko to 33 punkty, czyli poziom 34, dla zwykłego gracza ok. 10 godzin gry. Za poziomy powyżej są muszelki. Za mcoiny nie ma ani punktów, ani XP.
@@ -86,33 +101,190 @@ Dwanaście rodzajów (`Giant.java`), od Suma Olbrzyma do Lewiatana. Łowi się j
 
 Płetwal i Lewiatan pływają po otwartym morzu, więc ich nagroda zależy od najdalszej wyspy, na której był gracz (`Giant.pays`). Lewiatan przypływa do Czarnej Otchłani o każdej pełnej godzinie i wpół do, na 8 minut. Zapowiedź jest 3 minuty i minutę wcześniej. Każdy, kto wygra z nim choć jedną rundę, dostaje łuskę.
 
+## Eventy na morzu
+
+Co pół godziny, kwadrans po pełnej i kwadrans przed pełną, na morzu dzieje się coś, na co warto popłynąć. Event trwa 8 minut i zawsze wypada z dala od godziny Lewiatana. Miejsc jest dziesięć, po dwa przy każdej wyspie, i na każde da się dopłynąć nawet tratwą z najbliższej przystani (najdłużej około 2 minut).
+
+| Event | Co się dzieje | Goście (ryby tylko stąd) |
+|---|---|---|
+| Złota Ławica | ryby biorą po około pół sekundy, co szesnasta jest złota, co czwarte branie daje dwie ryby naraz | co czwarte branie |
+| Tonący Galeon | co czwarte branie wyciąga dużą skrzynię z muszelkami | co czwarte branie |
+| Deszcz Gwiazd | spławik w kręgu światła gwiazdy: branie po około sekundzie i ryba co najmniej epicka | co czwarte branie |
+| Wielki Wir | trzy wielkie ryby (łatwa, średnia i trudna) krążą 14–20 kratek od środka i wracają, dopóki wir trwa; zwykłe ryby są cięższe | co czwarte branie |
+
+- **Zapowiedź.** Dwie minuty wcześniej każdy w grze dostaje wiadomość: co, gdzie („110 kratek na zachód od Portu Latarnia”), w którą stronę płynąć i jak daleko. Potem wiadomość na początku i na końcu, z godziną następnego eventu. Kto wejdzie do gry w trakcie, też się dowie. Wszystko wynika z zegara (`Almanac`, `Herald`), więc nic nie przychodzi dwa razy, także po restarcie serwera.
+- **Jak trafić.** Gwiazdka na mapie morza, strzałka z odległością nad paskiem przedmiotów w łódce, a od 150 kratek pasek u góry: nazwa, ile zostało i „do mapy 9/15”.
+- **Kto bierze udział.** Liczy się spławik, który wpadnie do wody najdalej 26 kratek od środka (`Almanac.REACH`), gdy event trwa.
+- **Zapłata.** Ryby są z wód dookoła, ale ich cena jest jak na najdalszej wyspie, którą gracz zna. Dzięki temu event przy Porcie opłaca się też komuś z Miasta. Skrzynie i ryby przy wirze liczą się tak samo.
+- **Butelka z mapą.** Po 15 punktach na jednym evencie gracz dostaje butelkę z mapą skarbu, raz na event. Ryba to 1 punkt, skrzynia 2, wielka ryba 4. Licznik jest zapisany: wyjście z gry i restart go nie zerują.
+
+Event daje średnio 2,5–3 razy tyle, co zwykłe łowienie przez te same 8 minut. Liczy to symulacja (`FeastSim`, wynik w `lowisko/build/rozwoj/eventy.txt`). Dla pojedynczej wędki bywa od 2 do 3,6 raza. Zwykłe 8 minut to około 700 muszelek w Porcie, 3 500 w Zatoce, 10 000 w Fiordzie, 30 000 przy Wulkanie i 80 000 w Mieście.
+
+Zasady są w czystych klasach: `Feast` (brania, punkty, nagrody), `Herald` (komu co powiedzieć), `Notices` (teksty). `Occasions` łączy je z grą, `Whirl` prowadzi trzy ryby przy wirze.
+
+### Ryby z eventów
+
+Dwanaście gości, po trzech na każdy event: rzadki, epicki i legendarny. Biorą tylko podczas swojego eventu i mają własną stronę albumu. Rzeźby są w `resourcepack/lowisko_fish_goscie.py`.
+
+| Event | Ryby |
+| --- | --- |
+| Złota Ławica | Rybka Sztabka, Rybka Skarbonka, Złoty Midas |
+| Tonący Galeon | Rybka Pirat, Krab Armata, Rekin Korsarz |
+| Deszcz Gwiazd | Rybka Kosmonauta, Meduza UFO, Księżycowy Wieloryb |
+| Wielki Wir | Rybka Bączek, Konik Cyklon, Mała Charybda |
+
+UFO, Bączek, Cyklon i Charybda zamiast machać ogonem kręcą się wokół własnej osi (`Species.spins`).
+
+### Jak wyglądają eventy na morzu
+
+Każdy event ma swoją scenę na wodzie. Zaczyna się dwie minuty wcześniej, kiedy morze dopiero się budzi, przez pierwsze pół minuty rośnie, a w ostatniej minucie ładnie się kończy i nic po niej nie zostaje. Wszyscy widzą to samo, także ktoś, kto dopłynie w połowie.
+
+| Event | Z daleka | Przy łódce | Koniec |
+|---|---|---|---|
+| Złota Ławica | złoty słup światła, mewy, wielkie wyskoki | około 300 złotych rybek krążących pod wodą, ryby skaczące łukiem, co 64 sekundy skacze ogromna Matka Ławicy | ryby schodzą w głąb, mewy odlatują |
+| Tonący Galeon | płonące żagle, słup dymu, błyski wybuchów | piracki statek na 22 kratki tonie rufą w dół, z ładowni wypadają skrzynie, beczki i kufry, dzwoni dzwon, w połowie łamie się główny maszt | dziób staje pionowo i znika pod wodą w wirze piany |
+| Deszcz Gwiazd | noc, świecąca galaktyka nad wodą, spadające gwiazdy | gwiazda wpada do wody co 6 sekund i zostawia świecący krąg; krąg na wodzie to dokładnie miejsce, w którym liczy się zarzut | galaktyka się zwija, wraca zwykła pora dnia |
+| Wielki Wir | wysoki słup wody i mgły | prawdziwy lej w wodzie: 16 kratek szerokości i 6 głębokości, w nim kręcą się deski, beczki i skrzynie | lej się zamyka, woda się wyrównuje |
+
+- **Skąd widać.** Całą scenę widać do 128 kratek (tyle pozwala serwer) i tylko tak daleko, jak gracz ma ustawioną odległość widzenia. Dalej, do 240 kratek, co chwilę błyska światło w kolorze eventu (`Beacon`).
+- **Wir niesie łódki.** Z 19 kratek zaczyna lekko ciągnąć i obraca wokół leja, ale do dziury nie wpuszcza: łódka krąży około 9 kratek od środka. Tratwa zawsze może odpłynąć. Kto stoi i łowi, tego wir nie rusza, a spławik w leju płynie z wodą.
+- **Lej jest tylko na ekranie.** Serwer wysyła wodę z lejem graczom bliżej niż 100 kratek, a w świecie nic się nie zmienia (`WhirlShow`, `Funnel`). Nie trzeba więc po nim niczego naprawiać, nawet po nagłym wyłączeniu serwera.
+- **Noc jest osobno dla każdego gracza.** Zapada łagodnie w kilkanaście sekund przy zbliżaniu się do Deszczu Gwiazd i tak samo znika (`Climate.GWIAZDY`, `Mood`).
+
+Ruch jest policzony w czystych klasach bez Bukkit (`Act` i `ShoalAct`, `WreckAct`, `StarsAct`, `WhirlAct`): z numeru eventu i sekundy wychodzi miejsce każdej rzeczy. `Cast` pokazuje je jako modele, `Crowd` rozdaje cząsteczki i dźwięki, a klasy `…Show` dokładają wybuchy, pluski i dzwon. Żaden event nie ma więcej niż 70 modeli. Dźwięki są z samego Minecrafta, więc paczka nie urosła o nowe nagrania.
+
+Testy (`ActTest`, `FunnelTest`) pilnują, że: każdy model jest w paczce, scena nigdy nie ma ponad 70 rzeczy, nic nie przeskakuje, na końcu nie zostaje nic, świecący krąg leży tam, gdzie naprawdę liczy się gwiazda, a prąd wiru jest słabszy od tratwy.
+
 ## Mapa morza
 
 Na początku całe morze jest pod chmurami. Chmury odsuwają się tam, gdzie gracz przepłynie, a z Latarnią na łódce szerzej. Znak „?” pokazuje, że w pobliżu coś jest. Za każde z 27 miejsc są muszelki, tak samo za 25, 50, 75 i 100% mapy (`Voyage`). Obrazek mapy powstaje z tego samego kodu co wyspy (`ChartArt`), więc po zmianie wyspy sam się zgadza.
 
 Mapa wzięta do ręki jest duża, a z wędką w ręce mała kopia leży w drugiej dłoni. Widać na niej innych graczy, a z Echosondą także wielkie ryby.
 
+## Album i klaser
+
+Album (`AlbumWindow`) ma dziewięć zakładek: pięć wysp, „Ryby z eventów”, wielkie ryby (`GiantsWindow`), odkryte miejsca (`PlacesWindow`) i skarby. Strony z rybami rysuje `PageWindow`.
+
+**Klaser** to zbieranie każdej ryby w pięciu wersjach (`Version`): zwykłej, błyszczącej, lodowej, złotej i widmowej. Razem 132 ryby razy 5, czyli 660.
+
+- **Karta ryby** ma na dole pięć małych klejnotów w kolorach wersji. Ciemny klejnot to wersja, której brakuje.
+- **Kliknięcie w rybę** otwiera jej stronę (`SpeciesWindow`): pięć dużych obrazków (brakujące jako cienie), ile razy droższa jest wersja, rekord i gdzie ryba żyje albo podczas jakiego eventu bierze.
+- **Prawa kolumna** liczy wersje na całej stronie. Gdy wszystkie ryby strony są w jednej wersji, na zakładce pojawia się klejnot w jej kolorze.
+- **Złoty przycisk „Klaser”** pokazuje całość: wersje razy strony i nagrody (`KlaserWindow`).
+
+Za każdą nową wersję są muszelki od razu i jedna linijka na czacie. W Porcie za zwykłą wersję jest od 1 (zwykła ryba) do 100 (mityczna), razy to, ile razy droższa jest wersja, razy wartość najdalszej wyspy gracza. Do tego siedem progów (`Klaser.Step`), muszelki też razy wartość najdalszej wyspy:
+
+| Wersje | Muszelki | Oprócz tego | Po ilu godzinach gry (połowa graczy) |
+| --- | --- | --- | --- |
+| 40 | 100 | | 0,4 |
+| 100 | 300 | +3% szczęścia, tytuł Zbieracz Ryb | 2,1 |
+| 180 | 600 | tytuł Łowca Okazów | 5,9 |
+| 280 | 1 500 | tytuł Kolekcjoner | 11,9 |
+| 400 | 4 000 | +5% szczęścia, tytuł Znawca Głębin | 27 |
+| 520 | 8 000 | tytuł Kustosz Morza | 56 |
+| 660 | 40 000 | tytuł **Mistrz Klasera** | 271 |
+
+Godziny liczy `KlaserSim` podczas testów i zapisuje w `lowisko/build/rozwoj/klaser.txt`. Żeby ostatnie wersje w ogóle dało się złapać, znana już ryba czasem bierze w najczęstszej wersji, której graczowi brakuje: zwykła raz na 100 brań, mityczna raz na 3 (`Klaser.helps`).
+
+Strona gości płaci za 4, 8, 11 i 12 ryb, a pełna daje tytuł Kapitan Przygody.
+
+W zapisie gracza są dwa klucze: `klaser` (jakie wersje ma) i `klaserPaid` (za co już zapłacono). Drugi tylko rośnie, więc po uszkodzeniu pliku nic nie wypłaci się dwa razy. W zapisie sprzed klasera każda złowiona ryba liczy się jako zwykła wersja, a ryby leżące w siatce dodają swoje.
+
+## Skarby
+
+Na każdej wyspie zakopanych jest 12 skrzyń (`Spot.java`, razem 60 miejsc). Znajdzie je tylko ten, kto ma mapę skarbu.
+
+- **Skąd mapa:** z butelki wyłowionej na evencie (`Treasures.bottle`) albo od Pirata. Naraz można mieć trzy; czwarta od razu zamienia się w muszelki. Mapa prowadzi na wyspę, którą gracz już zna, najpierw tam, gdzie brakuje mu skarbów.
+- **Jak wygląda:** stary pergamin, kawałek wyspy 64 × 64 kratki, brzeg, drzewa, domy, czerwony krzyżyk i kropki od czegoś, co łatwo rozpoznać (sprzedawca, przystań, ciekawe miejsce). Obrazek rysuje się raz po starcie, poza głównym wątkiem (`Survey`, `Trail`, `TreasureArt`). Miejsca pod dachem i w grocie mapa pokazuje bez dachu.
+- **Jak się jej używa:** leży w tym samym miejscu paska co mapa morza (3). Prawy przycisk przekłada kartki. Niebieska strzałka to gracz, a gdy jest poza kartką, czerwona strzałka przy brzegu pokazuje kierunek. Nad paskiem widać „Zimno”, „Ciepło” (do 32 kratek), „Gorąco!” (do 12), a na miejscu „Kop!”.
+- **Kopanie:** do 2,5 kratki od krzyżyka sześć kliknięć mapą. Dziura, ziemia i skrzynia to modele, bloków świata nikt nie rusza (`DigShow`). Widzą to wszyscy obok, a zawartość dostaje tylko kopiący, od razu przy ostatnim uderzeniu, więc wyjście z gry niczego nie zabiera.
+- **W skrzyni** (`Loot.java`, liczby dla Portu, dalej razy wartość najdalszej wyspy gracza): 900 muszelek ± 15% (około 7 minut łowienia), 150 XP i w 60% jeden z brakujących skarbów wyspy (jeszcze 100 XP). Po dwóch skrzyniach bez skarbu trzecia ma go na pewno. Gdy wyspa jest już wybrana, muszelek jest o 60% więcej.
+
+Skarbów jest 20, po cztery na wyspę (`Relic.java`). Kolekcję otwiera `/lowisko skarby`, przycisk u Pirata i ostatnia zakładka albumu. Cztery z jednej wyspy dają 1 500, a wszystkie 8 000 muszelek (też razy wartość wyspy) i tytuł **Łowca Skarbów**, który tablica pokazuje na otwartym morzu.
+
+**Pirat** (postać `lowisko/pirat`, `resourcepack/npc/lowisko.py`) stoi na Tratwie Piratów za Koralową Zatoką. Mapa kosztuje u niego 3 000 razy wartość najdalszej wyspy, dużo więcej, niż przeciętnie jest w skrzyni, więc na samym kupowaniu nie da się zarobić. Za mcoiny nic tu nie ma.
+
+## Korona Piratów
+
+Nosi ją ten, kto ma teraz najwięcej muszelek, także spośród graczy, których nie ma na serwerze (`Fortune.java`). Jeśli najbogatszy jest na serwerze, złota korona z czaszką kręci się nad jego nickiem w grze i w hubie; w innych grach jej nie ma (`Crown.java`). On sam jej nie widzi, bo zasłaniałaby mu obraz.
+
+- Żeby ją przejąć, trzeba mieć o 2% więcej niż obecny właściciel. Poniżej 500 muszelek korony nie ma nikt.
+- O zmianie dowiadują się wszyscy w hubie i w grze, najwyżej raz na 10 minut. Dopóki gra jest w budowie, piszemy tylko do tych, którzy mogą do niej wejść.
+- Kto ją nosi i ile brakuje, pisze u Pirata.
+- Lista (najwyżej 100 osób) jest w `plugins/MchostingLowisko/korona.json`. Ktoś, kto grał przed tą zmianą, trafia na nią przy pierwszym wejściu do gry.
+
+## Osada i dom z akwarium
+
+Każdy gracz ma własny dom na morzu, a w nim akwarium. Ryby wpuszczone za szybę pływają naprawdę i zarabiają muszelki co sekundę, trochę też wtedy, gdy gracza nie ma. Inni mogą przypłynąć i wszystko obejrzeć.
+
+**Jak się tam dostać**
+
+- Brama „Osada graczy” na morzu obok Portu: dwa słupy z latarniami i baner. Kto przez nią przepłynie, wypływa przed własnym pomostem. Z osady wraca się tak samo, bramą „Port Latarnia” (jest z każdej z czterech stron). Strzałka nad paskiem przedmiotów pokazuje w osadzie drogę do najbliższej bramy.
+- Komenda `/lowisko dom` albo Gospodarz osady na pomoście w Porcie (okno „Mój dom”, przycisk z domkiem w prawym rogu).
+- `/lowisko odwiedz` albo przycisk „Odwiedź”: lista domów, znajomi na początku w złotych ramkach. Jedno kliknięcie i stoisz przed domem tego gracza. Gość tylko ogląda.
+
+**Osada** (`Lagoon`, `Plot`, `PlotPool`)
+
+- Ciepła laguna daleko na wschód od starego morza: rynek z fontanną, wspólny pomost i 12 działek. Pierwsza ma środek w x=1024, z=0, każda następna jest 512 kratek dalej. Gdy zabraknie miejsca, otwiera się sama, więc zmieści się każdy.
+- Działka nie jest na stałe. Kto wchodzi do gry, dostaje wolną, a jego zapisany dom staje na niej od nowa. Trzy minuty po wyjściu działka wraca do puli, chyba że ktoś ją właśnie ogląda. W osadzie, w której nikogo nie ma, nic nie działa i nic nie obciąża serwera.
+- Łowi się tam ryby z Portu. Stare morze się nie zmieniło.
+
+**Dziesięć etapów** (`Stage`, wygląd w `Hut`, `Manor` i `Palace`)
+
+| Etap | Cena | Ryby | Skarby | Zarabia bez gracza | Zwykły gracz ma go po |
+|---|---|---|---|---|---|
+| 1. Szopa na palach | 900 | 3 | 1 | 1 h | 0,6 h |
+| 2. Chata rybaka | 5 000 | 5 | 2 | 1 h 10 min | 1,7 h |
+| 3. Domek z werandą | 12 000 | 7 | 3 | 1 h 20 min | 3,3 h |
+| 4. Dom na dwa piętra | 30 000 | 9 | 4 | 1 h 30 min | 3,8 h |
+| 5. Dom z wielką szybą | 70 000 | 12 | 6 | 1 h 40 min | 6,2 h |
+| 6. Dwór z wieżą | 150 000 | 15 | 8 | 1 h 55 min | 7,6 h |
+| 7. Rezydencja z wysokim akwarium | 300 000 | 18 | 10 | 2 h 10 min | 8,7 h |
+| 8. Willa nad rafą | 500 000 | 22 | 13 | 2 h 25 min | 9,6 h |
+| 9. Zamek na wodzie | 800 000 | 26 | 16 | 2 h 40 min | 10,9 h |
+| 10. Pałac na wodzie | 1 200 000 | 30 | 20 | 3 h | 12,6 h |
+
+Dom buduje się na oczach gracza w cztery i pół sekundy, od dołu do góry, z kurzem i stukaniem (`Mason`). Od etapu 3 da się wejść do środka. Czas w ostatniej kolumnie policzyła próba `HomeSim` na zwykłym graczu, który kupuje też wędki i łódki. Wynik zapisuje się w `lowisko/build/rozwoj/dom.txt`.
+
+**Akwarium** (`Aquarium`, `Tank`, `TankShow`, okno `TankWindow`)
+
+- Kliknij szybę własnego domu albo przycisk „Akwarium”. Po lewej siatka, po prawej woda, kliknięcie przenosi rybę. Przycisk „Najlepsze” sam wybiera te, które razem zarabiają najwięcej.
+- Ryba zarabia na sekundę: zwykła 0,10, niezwykła 0,15, rzadka 0,23, epicka 0,35, legendarna 0,52, mityczna 0,80 muszelki. Ryby z dalszych wysp dają do 60% więcej, mutacje od 20% (Błyszcząca) do 80% (Widmowa) więcej. Pełny pałac daje zwykle od 8 do 20 muszelek na sekundę.
+- To od 6 do 19% tego, co ten sam gracz zarabia łowieniem. Łowienie ma zostać najważniejsze, pilnuje tego `HomeSimTest`.
+- Najcenniejsza ryba pływa zawsze tuż za szybą na wysokości oczu, a rzadkie są większe.
+- Po powrocie do gry: „Twoje rybki zarobiły …”.
+
+**Skarby** gracza stoją na postumentach w domu. Na tabliczce przed domem widać, czyj jest, ile ma ryb i ile zarabia.
+
 ## Sprzedawcy i okna
 
-Rybak skupuje ryby (`NetWindow`), wędkarz sprzedaje wędki (`RodWindow`), szkutnik łódki i ulepszenia (`BoatWindow`), kronikarz pokazuje album (`AlbumWindow`), ten sam, co na pasku. Album ma pięć stron wysp, stronę wielkich ryb i stronę odkrytych miejsc. Tablica z boku (`Panel`) podpowiada następny cel (`Tasks`).
+Rybak skupuje ryby (`NetWindow`), wędkarz sprzedaje wędki i przynętę (`RodWindow`, `LureWindow`), szkutnik łódki i ulepszenia (`BoatWindow`), kronikarz pokazuje album (`AlbumWindow`), ten sam, co na pasku. Pirat na tratwie sprzedaje mapy skarbów (`PirateWindow`), a Gospodarz osady na pomoście w Porcie prowadzi do własnego domu (`HomeWindow`). Tablica z boku (`Panel`) podpowiada następny cel (`Tasks`).
 
 ## Ceny i tempo
 
-Ceny są sprawdzone na udawanych graczach (`GrowthSim`, wynik w `lowisko/build/rozwoj/rozwoj.txt`). Zwykły gracz dopływa na Zatokę po ok. 10 minutach, na Fiord po 1,5 godziny, na Wulkan po 3,5 godziny i do Miasta po 6 godzinach. Pierwszy punkt do drzewka ma po 2 do 3 minutach, poziom 10 po godzinie. `GrowthTest` nie przepuści zmiany cen, która to zepsuje.
+Ceny są sprawdzone na udawanych graczach (`GrowthSim`, wynik w `lowisko/build/rozwoj/rozwoj.txt`). Zwykły gracz dopływa na Zatokę po ok. 10 minutach, na Fiord po 1,5 godziny, na Wulkan po 3,5 godziny i do Miasta po 6 godzinach. Pierwszy punkt do drzewka ma po 2 do 3 minutach, poziom 10 po godzinie. `GrowthTest` nie przepuści zmiany cen, która to zepsuje. Eventy, klaser i dom mają własne próby: `FeastSim`, `KlaserSim` i `HomeSim`.
+
+Ryby z danej wyspy biorą tylko u tych, którzy tę wyspę już odkryli (stanęli na niej). Pozostałym biorą tam ryby z najdalszej wyspy, którą znają (`Voyage.waters`). Bez tego gracz z tratwą mógłby łowić ryby z Miasta zaraz po starcie.
 
 ## Świat
 
 Świat `lowisko_morze_v1` powstaje z kodu przy starcie serwera: `Sea` zna wszystkie wyspy, a każda wyspa (`Isle`) podaje swój ląd, budynki, przystań, sprzedawców i miejsca do odkrycia. Po zmianie lądu albo budynków podnieś numer w nazwie świata w `LowiskoPlugin`, bo gotowe kawałki świata nie budują się same od nowa. Pod wulkanem i w grotach `Sea.floor` to szczyt skały, więc o głębokość pytaj bloki świata.
 
+Osady graczy leżą w tym samym świecie, daleko na wschód (od x=768), i powstają dopiero wtedy, gdy ktoś do nich wpłynie. Domy stawia i zmienia gra (`Mason`), więc wygląd domu można zmienić bez nowego świata, ale zmiana samej osady (`Lagoon`) wymaga podniesienia numeru.
+
 ## Paczka zasobów
 
-Skrypty uruchamiaj w tej kolejności, bo ostatni robi ikony do okien z gotowych modeli:
+Skrypty uruchamiaj w tej kolejności, bo późniejsze korzystają z gotowych modeli:
 
 1. `python3 resourcepack/lowisko.py`: ryby (rzeźby w `lowisko_fish*.py`), pasek holu i światła wyjścia z wody. Każda wyspa ma jedną wspólną paletę 16 na 16 kolorów, a mutacja to ta sama ryba z inną paletą.
 2. `python3 resourcepack/lowisko_boats.py`: łódki z ulepszeniami i plik `lodki.json` (miejsca do siedzenia).
 3. `python3 resourcepack/lowisko_rods.py`: wędki.
 4. `python3 resourcepack/lowisko_giants.py`: wielkie ryby, ich cienie i plik `wielkie.json` (ruch części).
-5. `python3 resourcepack/lowisko_map.py`: znaki na mapie, okna i ikony, także drzewko (`lowisko_skills.py`) oraz mewa i Złota Rybka (`lowisko_charms.py`).
+5. `python3 resourcepack/lowisko_events.py`: rzeczy z eventów (galeon, ogień, mewy, złote ryby, gwiazdy, wir, słupy światła), wszystkie z jedną paletą. Głębokość i szerokość leja są zapisane i tu, i w `Funnel.java`; muszą być takie same. Kolory słabsze niż 26 z 255 gra pomija, więc nie ma sensu ich rysować.
+6. `python3 resourcepack/lowisko_map.py`: znaki na mapie, okna i ikony, także drzewko (`lowisko_skills.py`), mewa i Złota Rybka (`lowisko_charms.py`), przynęty (`lowisko_lures.py`) oraz skarby, skrzynia i korona (`lowisko_treasure.py`).
+7. `python3 resourcepack/lowisko_home.py`: obrazki domów, słup i baner bramy. Ten sam skrypt mierzy modele ryb i zapisuje `lowisko_rozmiary.txt`, więc trzeba go puścić po dodaniu nowych ryb.
+
+Małe ikony ryb do okien używają tych samych modeli, które pływają w wodzie. Skarb `lowisko/skarb_<id>` stoi na dole swojego bloku i patrzy na południe, więc można go postawić na postumencie.
 
 Modele przedmiotów używają tylko małych palet, bo wspólny obrazek przedmiotów jest prawie pełny (`ItemAtlasTest`). Dźwięki: `resourcepack/lowisko_sfx.py`, opis w [lowisko-dzwieki.md](lowisko-dzwieki.md).
 
@@ -125,6 +297,12 @@ Drzewko otwiera też komenda `/lowisko drzewko`. Komendy do prób, tylko dla Wł
 - `/lowisko ryba <ryba> [mutacja]`: następna złowiona ryba,
 - `/lowisko wielka <ryba>`: cień wielkiej ryby 14 kratek przed graczem, także przy pomoście; `lewiatan` woła Lewiatana,
 - `/lowisko wedka <wędka>`: dowolna wędka do ręki,
-- `/lowisko poziom latwy|sredni|trudny`: trudność holu.
+- `/lowisko poziom latwy|sredni|trudny`: trudność holu,
+- `/lowisko event lawica|galeon|gwiazdy|wir [sekundy]`: event w miejscu najbliższym gracza. Zaczyna się po 5 sekundach albo po podanej liczbie sekund (0–120; `120` pokaże też zapowiedź). Przesuwa zegar eventów dla całego serwera do restartu,
+- `/lowisko event koniec`: kończy ten, który trwa,
+- `/lowisko mapa`: butelka z mapą skarbu, a `/lowisko mapa zaprowadz` przenosi na krzyżyk pierwszej mapy,
+- `/lowisko etap <0-10>`: etap domu za darmo.
 
-Testy pilnują między innymi, że: przy zwykłym internecie da się złowić każdą rybę (`ReelTest`), do każdego miejsca łowienia, sprzedawcy i odkrycia da się dojść, a statek przepłynie z Portu na każdą wyspę (`HarbourTest`), łódka nie przepływa przez pomosty (`HullTest`), znaki na mapie się nie zasłaniają (`ChartTest`; obrazki w `lowisko/build/mapa`), umiejętności działają tak, jak mówią ich opisy (`SkillTest`, `ReelTest`, `KnackTest`), a każda ryba, wędka i łódka ma model w paczce.
+Bez uprawnień działają `/lowisko dom`, `/lowisko odwiedz` i `/lowisko skarby`.
+
+Testy pilnują między innymi, że: przy zwykłym internecie da się złowić każdą rybę (`ReelTest`), do każdego miejsca łowienia, sprzedawcy i odkrycia da się dojść, a statek przepłynie z Portu na każdą wyspę (`HarbourTest`), łódka nie przepływa przez pomosty (`HullTest`), znaki na mapie się nie zasłaniają (`ChartTest`; obrazki w `lowisko/build/mapa`), umiejętności działają tak, jak mówią ich opisy (`SkillTest`, `ReelTest`, `KnackTest`), do każdego skarbu da się dojść i dokopać (`TreasureTest`), domy nie wchodzą na siebie, nic nie stoi na drodze do nich, a każda łódka z osady wypłynie (`LagoonTest`, `HouseTest`), a każda ryba, wędka i łódka ma model w paczce.

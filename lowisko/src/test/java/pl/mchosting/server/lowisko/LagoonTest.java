@@ -77,6 +77,32 @@ final class LagoonTest {
     }
 
     @Test
+    void nothingStandsOnTheWayToAHouse() {
+        for (int number = 0; number < Plot.PLACES; number++) {
+            Plot plot = new Plot(number);
+            for (int x = -1; x <= 1; x++) {
+                for (int z = -9; z < 0; z++) {
+                    for (int y = Harbour.DECK + 1; y <= Harbour.DECK + 3; y++) {
+                        assertEquals(
+                                "air",
+                                MAP.at(plot.x(x, z), y, plot.z(x, z)),
+                                "on the way to house " + number + " at " + x + " " + y + " " + z);
+                    }
+                }
+            }
+        }
+        // Neither on the piers between the square and the houses.
+        for (int along = 16; along <= Lagoon.RING; along++) {
+            for (int[] at : new int[][] {{0, along}, {0, -along}, {along, 0}, {-along, 0}}) {
+                assertEquals(
+                        "air",
+                        MAP.at(Lagoon.FIRST + at[0], Harbour.DECK + 1, at[1]),
+                        "from the square to " + at[0] + " " + at[1]);
+            }
+        }
+    }
+
+    @Test
     void everyBoatLiesFreeAndGetsOutToTheGates() {
         for (int number = 0; number < Plot.PLACES; number++) {
             Isle.Dock dock = new Plot(number).dock();

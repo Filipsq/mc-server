@@ -2,7 +2,7 @@ package pl.mchosting.server.lowisko;
 
 /** The ten stages of a house, bought one after the other. How each one looks is in {@link House}. */
 enum Stage {
-    SZOPA("Szopa na palach", 1_500, 3, 60, 1),
+    SZOPA("Szopa na palach", 900, 3, 60, 1),
     CHATA("Chata rybaka", 5_000, 5, 70, 2),
     DOMEK("Domek z werandą", 12_000, 7, 80, 3),
     KAMIENICZKA("Dom na dwa piętra", 30_000, 9, 90, 4),

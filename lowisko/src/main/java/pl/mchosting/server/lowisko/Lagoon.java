@@ -76,6 +76,14 @@ final class Lagoon implements Isle {
         return here(x) && away(x, z) < STEP / 2.0 - 40;
     }
 
+    /** The nearest gate to the port, as x and z: the only way from here to everything else. */
+    static double[] gate(double x, double z) {
+        double beside = x - middle(number(x));
+        return Math.abs(beside) > Math.abs(z)
+                ? new double[] {x - beside + Math.copySign(GATE, beside), 0}
+                : new double[] {x - beside, Math.copySign(GATE, z)};
+    }
+
     /** The quiet water between the piers: no boat gets out of there. */
     static boolean pond(double x, double z) {
         return here(x) && Math.max(Math.abs(x - middle(number(x))), Math.abs(z)) < RING;
@@ -183,7 +191,8 @@ final class Lagoon implements Isle {
                         x, DECK, z, rim ? BEAM + (along ? "[axis=x]" : "[axis=z]") : plank(x + site.x(), z + site.z()));
                 if (rim && Math.floorMod(step, 8) == 0) {
                     site.pile(x, z, DECK - 1, "spruce_log[axis=y]");
-                    if (Math.floorMod(step, 16) == 0) {
+                    // Never in the middle of a side: there the way to a house and the one to the square begin.
+                    if (Math.floorMod(step, 16) == 8) {
                         lamp(site.plan(), site.x() + x, site.z() + z);
                     }
                 }

@@ -72,7 +72,7 @@ final class HomeWindow extends Window {
                 167,
                 home.stage == 0 ? "-" : Aquarium.shown(Aquarium.rate(home)) + " na s",
                 WindowArt.GOLD);
-        art.text(WindowArt.Size.S, 96, 103, "Bez Ciebie", WindowArt.SOFT);
+        art.text(WindowArt.Size.S, 96, 103, "Offline", WindowArt.SOFT);
         art.right(
                 WindowArt.Size.S,
                 96,

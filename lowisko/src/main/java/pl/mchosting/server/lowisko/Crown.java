@@ -18,6 +18,7 @@ import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.joml.Matrix4f;
+import pl.mchosting.server.api.UnderConstruction;
 
 /**
  * The pirate crown over the head of the richest player ({@link Fortune}), in the game and in the hub, but not in the worlds
@@ -145,7 +146,8 @@ final class Crown implements Part {
                         + Words.shells(rich.shells()) + "</#ffc93c>!",
                 Placeholder.unparsed("imie", rich.name()));
         for (Player player : game.getServer().getOnlinePlayers()) {
-            if (here(player)) {
+            // Whoever cannot play the game yet does not have to read about it in the lobby.
+            if (here(player) && UnderConstruction.mayEnter(LowiskoPlugin.ID, player::hasPermission)) {
                 player.sendMessage(words);
             }
         }

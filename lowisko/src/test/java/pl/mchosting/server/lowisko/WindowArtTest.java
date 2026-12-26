@@ -151,6 +151,21 @@ final class WindowArtTest {
     }
 
     @Test
+    void theHouseFitsItsPlates() {
+        // A word on the left and a number on the right of the small plate, with some room between them.
+        double plate = 64 - 4;
+        for (Stage stage : Stage.values()) {
+            fits(WindowArt.Size.S, "Ryby" + stage.fish + " z " + stage.fish, plate);
+            fits(WindowArt.Size.S, "Offline" + stage.minutes + " min", plate);
+            fits(WindowArt.Size.M, stage.label, PLATE);
+            fits(WindowArt.Size.S, "Zarabiają też do " + HomeWindow.hours(stage.minutes) + " bez Ciebie", PLATE);
+            fits(WindowArt.Size.S, "Brakuje " + Words.shells(stage.price) + ".", PLATE);
+        }
+        // Thirty of the best fish there are.
+        fits(WindowArt.Size.S, "Zarobek" + Aquarium.shown(30 * 2_304) + " na s", plate);
+    }
+
+    @Test
     void anyPurseFitsTheCorner() {
         assertEquals("999 999", Window.purse(999_999).replace('\u00a0', ' '));
         assertEquals("2,2 mln", Window.purse(2_289_999));

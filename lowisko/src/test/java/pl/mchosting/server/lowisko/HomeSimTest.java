@@ -22,7 +22,7 @@ final class HomeSimTest {
         List<HomeSim> runs = HomeSim.runs(PLAYERS, GrowthSim.USUAL, 20);
         for (int half = 2; half < 40; half++) {
             double share = HomeSim.share(runs, half);
-            assertTrue(share >= 7 && share <= 25, "half hour " + half + ": " + share + "%");
+            assertTrue(share >= 5 && share <= 25, "half hour " + half + ": " + share + "%");
         }
     }
 

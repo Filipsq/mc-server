@@ -147,6 +147,7 @@ final class TreasureTest {
         assertTrue(Treasures.words(spot, x - 20, spot.y(), z, 0).contains("Ciepło"));
         assertTrue(Treasures.words(spot, x - 45, spot.y(), z, 0).contains("Zimno"));
         assertTrue(Treasures.words(spot, -280, 64, 181, 0).contains(Island.PORT.label));
+        assertTrue(Treasures.words(spot, Lagoon.middle(0), 64, 60, 0).contains(Island.PORT.label));
     }
 
     // ---- the chests

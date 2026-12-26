@@ -95,14 +95,6 @@ final class Occasions implements Part {
             return;
         }
         game.treasures().bottle(player, journal);
-        game.cheers()
-                .now(
-                        player,
-                        "<gradient:#ffe27a:#ff9a3c><b>Butelka z mapą!",
-                        "<white>W środku jest droga do skarbu",
-                        70,
-                        Cheers.Size.HUGE);
-        game.save(player);
     }
 
     @Override

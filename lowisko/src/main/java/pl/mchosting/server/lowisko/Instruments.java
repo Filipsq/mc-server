@@ -18,7 +18,7 @@ final class Instruments {
 
     private static final int[] RANGES = {60, 110, 180};
 
-    /** What the sonar found, or an event. */
+    /** What the sonar found, an event or a gate. */
     record Fish(String label, double x, double z) {}
 
     private Instruments() {}
@@ -59,6 +59,12 @@ final class Instruments {
                         + shadow.label() + " " + Math.round(Math.hypot(shadow.x() - x, shadow.z() - z)) + " m")
                 .orElse("");
         return speed + land + deep;
+    }
+
+    /** The way out of a settlement. */
+    static Fish gate(double x, double z) {
+        double[] gate = Lagoon.gate(x, z);
+        return new Fish("Brama do portu", gate[0], gate[1]);
     }
 
     /** What the captain knows about the next sprint; at the end of the line. */
