@@ -59,15 +59,25 @@ final class HomeWindow extends Window {
             art.picture(card, top, 7.25 + (stage - 1) % WIDE * 18);
         }
         art.text(WindowArt.Size.S, 78, 103, "Ryby", WindowArt.SOFT);
-        art.right(WindowArt.Size.S, 78, 167, home.fish.size() + " z " + home.room(), WindowArt.WHITE);
+        art.right(
+                WindowArt.Size.S,
+                78,
+                167,
+                home.stage == 0 ? "-" : home.fish.size() + " z " + home.room(),
+                WindowArt.WHITE);
         art.text(WindowArt.Size.S, 87, 103, "Zarobek", WindowArt.SOFT);
-        art.right(WindowArt.Size.S, 87, 167, Aquarium.shown(Aquarium.rate(home)) + " na s", WindowArt.GOLD);
-        art.text(WindowArt.Size.S, 96, 103, "Gdy Cię nie ma", WindowArt.SOFT);
+        art.right(
+                WindowArt.Size.S,
+                87,
+                167,
+                home.stage == 0 ? "-" : Aquarium.shown(Aquarium.rate(home)) + " na s",
+                WindowArt.GOLD);
+        art.text(WindowArt.Size.S, 96, 103, "Bez Ciebie", WindowArt.SOFT);
         art.right(
                 WindowArt.Size.S,
                 96,
                 167,
-                home.stage == 0 ? "-" : hours(Stage.of(home.stage).minutes),
+                home.stage == 0 ? "-" : Stage.of(home.stage).minutes + " min",
                 WindowArt.WHITE);
         art.picture(home.stage > 0 ? "pol_niebieski" : "pol_szary", 107, 25);
         art.middle(WindowArt.Size.M, 113, 51.5, "Akwarium", WindowArt.WHITE);
@@ -88,7 +98,12 @@ final class HomeWindow extends Window {
         }
         Stage stage = next.get();
         art.text(WindowArt.Size.M, 133, 13, stage.label, WindowArt.GOLD);
-        art.text(WindowArt.Size.S, 146, 13, "Miejsca na ryby: " + home.room() + " > " + stage.fish, WindowArt.WHITE);
+        art.text(
+                WindowArt.Size.S,
+                146,
+                13,
+                "Miejsca na ryby: " + stage.fish + (home.stage > 0 ? ", teraz " + home.room() : ""),
+                WindowArt.WHITE);
         art.text(
                 WindowArt.Size.S, 156, 13, "Zarabiają też do " + hours(stage.minutes) + " bez Ciebie", WindowArt.WHITE);
         art.text(WindowArt.Size.S, 166, 13, "Miejsca na skarby: " + stage.relics, WindowArt.WHITE);
