@@ -47,8 +47,8 @@ final class StiltVillage {
                 "jungle_planks",
                 "jungle_planks",
                 "jungle_planks",
-                "stripped_jungle_log[axis=x]",
-                "bamboo_planks");
+                "jungle_planks",
+                "stripped_jungle_log[axis=x]");
     }
 
     /** A walk of planks three blocks wide along x, on piles, with lights on posts beside it. */

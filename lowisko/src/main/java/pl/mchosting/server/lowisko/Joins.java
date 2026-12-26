@@ -37,6 +37,14 @@ final class Joins {
             "smoker",
             "_table",
             "ice",
+            "bamboo_mosaic",
+            "smooth_quartz",
+            "calcite",
+            "tuff",
+            "obsidian",
+            "copper",
+            "_powder",
+            "glass",
             "composter");
 
     private Joins() {}

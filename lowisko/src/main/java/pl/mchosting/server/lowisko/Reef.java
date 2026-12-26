@@ -303,8 +303,8 @@ final class Reef implements Isle {
     public List<Harbour.Place> fishing() {
         return List.of(
                 new Harbour.Place("end of the plank pier", X + 38.5, DECK + 1, Z + 0.5, -90),
-                new Harbour.Place("west side of the market deck", X - 6.5, DECK + 1, Z + 7.5, 45),
-                new Harbour.Place("porch of the hut in the north", X + 8.5, DECK + 1, Z - 31.5, 180),
+                new Harbour.Place("south side of the market deck", X + 6.5, DECK + 1, Z + 7.5, -45),
+                new Harbour.Place("porch of the hut in the north", X + 8.5, DECK + 1, Z - 30.5, 180),
                 new Harbour.Place("beach by the fire", X - 21.5, SEA + 1, Z + 31.5, 125));
     }
 

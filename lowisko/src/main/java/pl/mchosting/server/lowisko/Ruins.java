@@ -11,7 +11,7 @@ final class Ruins implements Isle {
     @Override
     public int height(int x, int z) {
         double away = Math.hypot(x - X, z - Z);
-        return away > 60 ? NONE : Sea.LEVEL + (int) Math.floor(4 - away * 0.2);
+        return away > 60 ? NONE : Sea.LEVEL + (int) Math.floor(away < 20 ? 4 - away * 0.2 : (20 - away) * 0.6);
     }
 
     @Override
