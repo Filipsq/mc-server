@@ -1,0 +1,385 @@
+package pl.mchosting.server.lowisko;
+
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.random.RandomGenerator;
+import org.bukkit.Input;
+import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.entity.FishHook;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.util.Vector;
+
+/** One player with a rod: waiting for a bite, the bite, the fight and the caught fish. */
+final class Angler {
+
+    private enum Phase {
+        IDLE,
+        WAITING,
+        BITE,
+        FIGHT
+    }
+
+    private static final int WAIT_MIN = 60;
+    private static final int WAIT_MAX = 160;
+
+    /** Ticks in which the trail of a fish comes to the float. */
+    private static final int TRAIL = 28;
+
+    /** Ticks to click after the float went under. */
+    private static final int BITE = 32;
+
+    /** A click this fast gives a better start. */
+    private static final int QUICK = 13;
+
+    /** What the first fights explain on the screen. */
+    private static final List<String> LESSONS = List.of(
+            "<white>Trzymaj <yellow><b>SPACJĘ</b></yellow>: w prawo, puść: w lewo",
+            "<white>Ryba <yellow>mruga</yellow>, zanim skoczy",
+            "<white>Nie zgub jej ani razu: <#8fe9ff>idealny hol");
+
+    /** The colour in which a fish blinks before it dashes. */
+    private static final int NERVOUS = 0x5A6472;
+
+    /** How far to each side a fish pulls the float, in blocks. */
+    private static final double SWAY = 2.6;
+
+    private final Plugin plugin;
+    private final Player player;
+    private final RandomGenerator random = RandomGenerator.getDefault();
+    private final NamespacedKey still;
+    private final Map<Species, Double> records = new EnumMap<>(Species.class);
+
+    private Phase phase = Phase.IDLE;
+    private FishHook hook;
+    private int left;
+    private double trailAngle;
+    private Fish fish;
+    private Fish ordered;
+    private Reel reel;
+    private Vector cast;
+    private FightLevel level = FightLevel.SREDNI;
+    private int fights;
+    private int ticks;
+    private int dry;
+    private boolean landed;
+    private int titled;
+    private boolean pressed;
+    private boolean grounded;
+    private boolean wasInside;
+    private boolean wasNervous;
+    private FishShow show;
+
+    Angler(Plugin plugin, Player player) {
+        this.plugin = plugin;
+        this.player = player;
+        this.still = new NamespacedKey(plugin, "hol");
+        // Left behind when the server stopped in the middle of a fight.
+        jumping(true);
+    }
+
+    /** The next fish that bites, for trying them out. */
+    void order(Species species, Optional<Mutation> mutation) {
+        ordered = Fish.of(species, mutation, random);
+    }
+
+    void level(FightLevel chosen) {
+        level = chosen;
+    }
+
+    void welcome() {
+        title("<gradient:#8fe9ff:#4fb4ec><b>Wielkie Łowisko", "<white>Zarzuć wędkę <yellow>prawym przyciskiem", 60);
+    }
+
+    /** Whether the rod has to stay in the hand: without it the line would be gone together with the fish. */
+    boolean busy() {
+        return phase == Phase.BITE || phase == Phase.FIGHT;
+    }
+
+    /** A button went down; even a tap shorter than a tick counts. */
+    void press() {
+        pressed = true;
+    }
+
+    void cast(FishHook thrown) {
+        stop();
+        if (show != null) {
+            show.remove();
+            show = null;
+        }
+        hook = thrown;
+        dry = 0;
+        // The game's own fish never bite: everything that happens on the line comes from here.
+        hook.setMaxWaitTime(Integer.MAX_VALUE / 2);
+        hook.setMinWaitTime(Integer.MAX_VALUE / 2);
+        hook.setApplyLure(false);
+        landed = false;
+        Sounds.cast(player);
+        wait(false);
+    }
+
+    private void wait(boolean again) {
+        phase = Phase.WAITING;
+        left = random.nextInt(WAIT_MIN, WAIT_MAX + 1) + (again ? 20 : 0);
+        trailAngle = random.nextDouble() * Math.PI * 2;
+    }
+
+    /**
+     * The player pulls the line.
+     *
+     * @return true if the line has to stay in the water
+     */
+    boolean pull() {
+        if (phase == Phase.BITE) {
+            // The click of a player with a slow connection comes later.
+            hooked(BITE - left <= QUICK + Math.min(4, player.getPing() / 50));
+            return true;
+        }
+        if (phase == Phase.FIGHT) {
+            return true;
+        }
+        stop();
+        return false;
+    }
+
+    private void hooked(boolean quick) {
+        phase = Phase.FIGHT;
+        reel = new Reel(fish.species().rarity.fight, level, quick, fights == 0, random);
+        cast = hook.getLocation().toVector();
+        pressed = false;
+        wasInside = true;
+        wasNervous = false;
+        jumping(false);
+        Sounds.hook(player, quick);
+        String above = quick ? "<gradient:#6beb6b:#c9ffb0><b>Szybkie zacięcie!" : "";
+        if (fights < LESSONS.size()) {
+            title(above, LESSONS.get(fights), 60);
+        } else if (quick) {
+            title("", above, 16);
+        }
+        fights++;
+    }
+
+    void tick() {
+        ticks++;
+        Sounds.ambience(player);
+        // Only when the space bar is up again, or the player would hop at the end of every fight.
+        if (grounded && phase != Phase.FIGHT && !player.getCurrentInput().isJump()) {
+            jumping(true);
+        }
+        if (show != null && !show.tick()) {
+            show = null;
+        }
+        if (phase == Phase.IDLE) {
+            return;
+        }
+        // Not isValid: that is false also for a moment after the player arrived in this world.
+        if (hook.isDead()) {
+            boolean lost = phase == Phase.FIGHT;
+            stop();
+            if (lost) {
+                escaped("Żyłka wróciła do wędki");
+            }
+            return;
+        }
+        switch (phase) {
+            case WAITING -> waiting();
+            case BITE -> biting();
+            case FIGHT -> fighting();
+            case IDLE -> {}
+        }
+    }
+
+    private void waiting() {
+        if (hook.getState() != FishHook.HookState.BOBBING) {
+            if (hook.isOnGround() && ++dry == 15) {
+                player.sendActionBar(
+                        Texts.text("<yellow>Spławik musi wpaść do wody.</yellow> <gray>Kliknij i rzuć dalej."));
+            }
+            return;
+        }
+        if (!landed) {
+            landed = true;
+            Sounds.land(player, surface());
+        }
+        if (--left > 0) {
+            if (left == TRAIL) {
+                Sounds.trail(player, surface());
+            }
+            if (left <= TRAIL) {
+                double away = 0.3 + 4.2 * left / TRAIL;
+                double angle = trailAngle + Math.sin(left * 0.35) * 0.35;
+                Location at = surface().add(Math.cos(angle) * away, 0, Math.sin(angle) * away);
+                at.getWorld().spawnParticle(Particle.FISHING, at, 3, 0.08, 0, 0.08, 0.01);
+                at.getWorld().spawnParticle(Particle.BUBBLE, at.subtract(0, 0.15, 0), 1, 0.05, 0, 0.05, 0);
+            }
+            return;
+        }
+        fish = ordered != null ? ordered : Fish.roll(random);
+        ordered = null;
+        phase = Phase.BITE;
+        left = BITE;
+        splash(14);
+        Sounds.bite(player);
+        title("<yellow><b>!", "<white>Bierze! Kliknij <yellow><b>prawym", BITE - 6);
+    }
+
+    private void biting() {
+        // The float is held under water, and lets go now and then.
+        if (left % 9 > 2) {
+            hook.setVelocity(new Vector(0, -0.12, 0));
+        }
+        if (--left <= 0) {
+            fish = null;
+            player.clearTitle();
+            player.sendActionBar(Texts.text("<gray>Ryba odpłynęła. Klikaj od razu, gdy spławik zniknie."));
+            wait(true);
+        }
+    }
+
+    private void fighting() {
+        Input input = player.getCurrentInput();
+        Reel.State state = reel.tick(pressed || input.isJump() || input.isSneak());
+        pressed = false;
+        boolean blink = reel.nervous() && ticks / 2 % 2 == 0;
+        Texts.bar(player, reel, blink ? NERVOUS : fish.species().rarity.colour);
+        drag();
+        if (state == Reel.State.FIGHTING) {
+            if (reel.begun()) {
+                fightSounds();
+            }
+            return;
+        }
+        Location water = surface();
+        boolean caught = state == Reel.State.CAUGHT;
+        boolean perfect = reel.perfect();
+        Fish prize = fish;
+        hook.remove();
+        stop();
+        if (caught) {
+            caught(prize, water, perfect);
+        } else {
+            escaped("Ryba się zerwała");
+        }
+    }
+
+    /** The fight can be heard: the reel, the fish leaving and coming back, and that it is about to dash. */
+    private void fightSounds() {
+        boolean inside = reel.inside();
+        if (inside != wasInside) {
+            if (inside) {
+                Sounds.back(player);
+            } else {
+                Sounds.away(player);
+            }
+        } else if (inside && ticks % 3 == 0) {
+            Sounds.click(player, reel.progress());
+        } else if (!inside && ticks % 6 == 0) {
+            Sounds.slack(player);
+        }
+        if (reel.nervous() && !wasNervous) {
+            Sounds.warn(player);
+        }
+        wasInside = inside;
+        wasNervous = reel.nervous();
+    }
+
+    /** The float follows the fish on the bar to both sides and comes closer with the progress. */
+    private void drag() {
+        Vector way = cast.clone().subtract(player.getLocation().toVector()).setY(0);
+        if (way.lengthSquared() < 1) {
+            return;
+        }
+        Vector side = new Vector(-way.getZ(), 0, way.getX()).normalize().multiply((reel.fish() - 0.5) * 2 * SWAY);
+        Vector goal = cast.clone()
+                .subtract(way.clone().multiply(0.45 * reel.progress()))
+                .add(side);
+        Vector pull = goal.subtract(hook.getLocation().toVector()).multiply(0.22);
+        hook.setVelocity(new Vector(
+                Math.clamp(pull.getX(), -0.4, 0.4), hook.getVelocity().getY(), Math.clamp(pull.getZ(), -0.4, 0.4)));
+        if (ticks % 3 == 0) {
+            splash(2);
+        }
+        if (ticks % 14 == 0) {
+            Sounds.struggle(player, surface());
+        }
+    }
+
+    private void caught(Fish prize, Location water, boolean perfect) {
+        Species species = prize.species();
+        Double best = records.get(species);
+        boolean record = best != null && prize.kilograms() > best;
+        records.merge(species, prize.kilograms(), Math::max);
+        water.getWorld().spawnParticle(Particle.SPLASH, water, 40, 0.4, 0.1, 0.4, 0.1);
+        Sounds.caught(player, water, species.rarity, prize.mutation().isPresent(), best == null, perfect);
+        player.sendActionBar(Texts.text(""));
+        show = new FishShow(plugin, player, prize, water, Texts.card(prize, best == null, record, perfect));
+    }
+
+    private void escaped(String why) {
+        Sounds.lost(player);
+        player.sendActionBar(Texts.text(""));
+        title("", "<#ff8a8a>" + why, 24);
+    }
+
+    /** The water right above the float. */
+    private Location surface() {
+        Location at = hook.getLocation();
+        at.setY(Harbour.SEA + 0.95);
+        return at;
+    }
+
+    private void splash(int drops) {
+        surface().getWorld().spawnParticle(Particle.SPLASH, surface(), drops, 0.15, 0, 0.15, 0.05);
+    }
+
+    private void title(String above, String below, int length) {
+        Texts.title(player, above, below, length);
+        titled = ticks + length + 8;
+    }
+
+    /** Whether the space bar jumps; in a fight it only moves the field. */
+    private void jumping(boolean on) {
+        AttributeInstance jump = player.getAttribute(Attribute.JUMP_STRENGTH);
+        if (jump == null) {
+            return;
+        }
+        jump.removeModifier(still);
+        grounded = !on;
+        if (!on) {
+            jump.addTransientModifier(new AttributeModifier(still, -1, AttributeModifier.Operation.MULTIPLY_SCALAR_1));
+        }
+    }
+
+    private void stop() {
+        phase = Phase.IDLE;
+        hook = null;
+        fish = null;
+        reel = null;
+    }
+
+    /** The player leaves the game. */
+    void leave() {
+        if (hook != null) {
+            hook.remove();
+        }
+        stop();
+        if (show != null) {
+            show.remove();
+            show = null;
+        }
+        jumping(true);
+        Sounds.silence(player);
+        player.sendActionBar(Texts.text(""));
+        if (ticks < titled) {
+            player.clearTitle();
+        }
+    }
+}

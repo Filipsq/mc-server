@@ -1,0 +1,280 @@
+package pl.mchosting.server.lowisko;
+
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
+import org.bukkit.Location;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
+import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
+
+/**
+ * Everything the angler hears. With the resource pack these are our own sounds (resourcepack/lowisko_sfx.py,
+ * docs/lowisko-dzwieki.md); a player without it hears the sounds of the game that were here before.
+ *
+ * <p>Sounds with a tune are never played higher or lower: they are in the key of the music. Only noises (water, the
+ * reel) get a little chance in their pitch, so that they do not sound like a machine.
+ */
+final class Sounds {
+
+    /** Our events in sounds.json; the six catches are in {@link #catchKey}. */
+    enum Cue {
+        CAST("rzut"),
+        LAND("plusk"),
+        TRAIL("podplywa"),
+        BITE("branie"),
+        HOOK("zaciecie"),
+        QUICK("szybkie"),
+        CLICK("kolowrotek"),
+        SLACK("luz"),
+        AWAY("ucieka"),
+        BACK("wraca"),
+        WARN("skok"),
+        LOST("zerwana"),
+        LEAP("wyskok"),
+        MUTATION("mutacja"),
+        FIRST("nowa"),
+        PERFECT("idealny"),
+        SEA("morze"),
+        MUSIC("muzyka");
+
+        final String key;
+
+        Cue(String name) {
+            key = "mchosting:lowisko." + name;
+        }
+    }
+
+    /**
+     * After this many seconds the sea and the music are started again. Their files are 3 s longer: the end of one
+     * run fades under the start of the next, so nobody hears where it repeats.
+     */
+    static final int SEA_SECONDS = 48;
+
+    static final int MUSIC_SECONDS = 72;
+
+    /** The music comes in a moment after the sea. */
+    private static final int MUSIC_WAITS = 4;
+
+    private static final float SEA_VOLUME = 0.3f;
+    private static final float MUSIC_VOLUME = 0.2f;
+
+    /** A sound at the float is played at most this far from the ear: 16 blocks away the game plays nothing at all. */
+    private static final double NEAR = 4;
+
+    /** When the sea and the music of a player start next, by System.nanoTime. */
+    private static final Map<UUID, long[]> NEXT = new HashMap<>();
+
+    private Sounds() {}
+
+    /** The game plays its own throw for everybody, so a player without the pack needs nothing here. */
+    static void cast(Player player) {
+        if (ours(player)) {
+            own(player, Cue.CAST, 0.5f, about(0.06));
+        }
+    }
+
+    /** The float falls into the water. */
+    static void land(Player player, Location water) {
+        if (ours(player)) {
+            at(player, water, Cue.LAND, 0.55f, about(0.08));
+        }
+    }
+
+    /** A fish comes to the float. */
+    static void trail(Player player, Location water) {
+        if (ours(player)) {
+            at(player, water, Cue.TRAIL, 0.4f, about(0.08));
+        } else {
+            vanilla(player, Sound.ENTITY_FISH_SWIM, 0.5f, 1.4f);
+        }
+    }
+
+    /** At the player and not at the float: nobody may miss it, however far the cast was. */
+    static void bite(Player player) {
+        if (ours(player)) {
+            own(player, Cue.BITE, 0.9f, 1);
+        } else {
+            vanilla(player, Sound.ENTITY_FISHING_BOBBER_SPLASH, 0.7f, 1.1f);
+            vanilla(player, Sound.BLOCK_NOTE_BLOCK_BELL, 0.8f, 1.5f);
+        }
+    }
+
+    static void hook(Player player, boolean quick) {
+        if (!ours(player)) {
+            vanilla(player, Sound.ITEM_TRIDENT_HIT, 0.5f, 1.6f);
+            return;
+        }
+        own(player, Cue.HOOK, 0.7f, 1);
+        if (quick) {
+            own(player, Cue.QUICK, 0.5f, 1);
+        }
+    }
+
+    /** One click of the reel while the fish is in the field; it climbs with the progress of the fight, 0 to 1. */
+    static void click(Player player, double progress) {
+        float pitch = (float) (0.9 + progress);
+        if (ours(player)) {
+            own(player, Cue.CLICK, 0.5f, pitch * about(0.015));
+        } else {
+            vanilla(player, Sound.BLOCK_TRIPWIRE_CLICK_ON, 0.25f, pitch);
+        }
+    }
+
+    /** The line hangs loose while the fish is outside the field. */
+    static void slack(Player player) {
+        if (ours(player)) {
+            own(player, Cue.SLACK, 0.38f, about(0.06));
+        } else {
+            vanilla(player, Sound.BLOCK_WOODEN_BUTTON_CLICK_OFF, 0.35f, 0.6f);
+        }
+    }
+
+    /** The fish has just left the field. */
+    static void away(Player player) {
+        if (ours(player)) {
+            own(player, Cue.AWAY, 0.45f, 1);
+        } else {
+            vanilla(player, Sound.BLOCK_NOTE_BLOCK_BASS, 0.4f, 0.7f);
+        }
+    }
+
+    /** The fish is in the field again. */
+    static void back(Player player) {
+        if (ours(player)) {
+            own(player, Cue.BACK, 0.45f, 1);
+        } else {
+            vanilla(player, Sound.BLOCK_NOTE_BLOCK_PLING, 0.4f, 1.6f);
+        }
+    }
+
+    /** The fish is about to dash. */
+    static void warn(Player player) {
+        if (ours(player)) {
+            own(player, Cue.WARN, 0.55f, about(0.04));
+        } else {
+            vanilla(player, Sound.ENTITY_FISH_SWIM, 0.6f, 1.7f);
+        }
+    }
+
+    /** The fish pulls the float through the water during the fight: the bubbles of the trail, quiet and higher. */
+    static void struggle(Player player, Location water) {
+        if (ours(player)) {
+            at(player, water, Cue.TRAIL, 0.22f, 1.2f * about(0.08));
+        } else {
+            vanilla(player, Sound.ENTITY_FISH_SWIM, 0.8f, 1);
+        }
+    }
+
+    /** The line broke or came back empty. */
+    static void lost(Player player) {
+        if (ours(player)) {
+            own(player, Cue.LOST, 0.7f, 1);
+        } else {
+            vanilla(player, Sound.ENTITY_ITEM_BREAK, 0.5f, 1.3f);
+        }
+    }
+
+    /**
+     * The fish jumps out of the water and its tune plays: longer, richer and louder the rarer it is. What is special
+     * about this catch lies on top; all of it is in one key, so any of them may sound together.
+     */
+    static void caught(Player player, Location water, Rarity rarity, boolean mutated, boolean first, boolean perfect) {
+        if (!ours(player)) {
+            vanilla(player, Sound.ENTITY_PLAYER_SPLASH, 0.6f, 1.2f);
+            vanilla(
+                    player,
+                    rarity.ordinal() >= Rarity.LEGENDARNA.ordinal()
+                            ? Sound.UI_TOAST_CHALLENGE_COMPLETE
+                            : rarity == Rarity.ZWYKLA
+                                    ? Sound.ENTITY_EXPERIENCE_ORB_PICKUP
+                                    : Sound.ENTITY_PLAYER_LEVELUP,
+                    0.7f,
+                    1.2f);
+            if (perfect) {
+                vanilla(player, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.8f, 1.8f);
+            }
+            return;
+        }
+        at(player, water, Cue.LEAP, 0.6f, about(0.06));
+        player.playSound(player, catchKey(rarity), SoundCategory.PLAYERS, 0.55f + 0.09f * rarity.ordinal(), 1);
+        if (mutated) {
+            own(player, Cue.MUTATION, 0.6f, 1);
+        }
+        if (first) {
+            own(player, Cue.FIRST, 0.6f, 1);
+        }
+        if (perfect) {
+            own(player, Cue.PERFECT, 0.6f, 1);
+        }
+    }
+
+    /** The event with the tune of a caught fish of this rarity. */
+    static String catchKey(Rarity rarity) {
+        return "mchosting:lowisko.zlowiona." + rarity.name().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * Call every tick while the player is at the lake: starts the sea, a moment later the music, and each of them
+     * again when its time is over. By the clock and not by ticks, so a slow server leaves no hole.
+     */
+    static void ambience(Player player) {
+        if (!ours(player)) {
+            return;
+        }
+        long now = System.nanoTime();
+        long[] next = NEXT.get(player.getUniqueId());
+        if (next == null) {
+            next = new long[] {now, now + TimeUnit.SECONDS.toNanos(MUSIC_WAITS)};
+            NEXT.put(player.getUniqueId(), next);
+            // Music that came along from the hub or that the game began itself must not play under ours.
+            player.stopSound(SoundCategory.MUSIC);
+        }
+        if (now - next[0] >= 0) {
+            next[0] = now + TimeUnit.SECONDS.toNanos(SEA_SECONDS);
+            player.playSound(player, Cue.SEA.key, SoundCategory.AMBIENT, SEA_VOLUME, 1);
+        }
+        if (now - next[1] >= 0) {
+            next[1] = now + TimeUnit.SECONDS.toNanos(MUSIC_SECONDS);
+            player.playSound(player, Cue.MUSIC.key, SoundCategory.MUSIC, MUSIC_VOLUME, 1);
+        }
+    }
+
+    /** The player leaves the lake: the sea and the music stop at once, and the next visit starts them anew. */
+    static void silence(Player player) {
+        if (NEXT.remove(player.getUniqueId()) != null) {
+            player.stopSound(Cue.SEA.key, SoundCategory.AMBIENT);
+            player.stopSound(Cue.MUSIC.key, SoundCategory.MUSIC);
+        }
+    }
+
+    private static boolean ours(Player player) {
+        return player.hasResourcePack();
+    }
+
+    private static void own(Player player, Cue cue, float volume, float pitch) {
+        player.playSound(player, cue.key, SoundCategory.PLAYERS, volume, pitch);
+    }
+
+    /** From the direction of the float, but near: the ear still tells where it is and a far cast is not silent. */
+    private static void at(Player player, Location water, Cue cue, float volume, float pitch) {
+        Location ear = player.getEyeLocation();
+        Vector way = water.toVector().subtract(ear.toVector());
+        double far = way.length();
+        Location from = far <= NEAR ? water : ear.add(way.multiply(NEAR / far));
+        player.playSound(from, cue.key, SoundCategory.PLAYERS, volume, pitch);
+    }
+
+    private static void vanilla(Player player, Sound sound, float volume, float pitch) {
+        player.playSound(player, sound, SoundCategory.PLAYERS, volume, pitch);
+    }
+
+    /** A pitch of 1, give or take the given part. */
+    private static float about(double part) {
+        return (float) (1 + (ThreadLocalRandom.current().nextDouble() * 2 - 1) * part);
+    }
+}

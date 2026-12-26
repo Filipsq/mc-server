@@ -1,0 +1,98 @@
+{
+  "plotka": {
+    "pivot": 8,
+    "faces": 485
+  },
+  "okon": {
+    "pivot": 8,
+    "faces": 470
+  },
+  "sledz": {
+    "pivot": 9,
+    "faces": 371
+  },
+  "pstrag": {
+    "pivot": 9,
+    "faces": 453
+  },
+  "najezka": {
+    "pivot": 6,
+    "faces": 692
+  },
+  "miecznik": {
+    "pivot": 10,
+    "faces": 581
+  },
+  "karp": {
+    "pivot": 8,
+    "faces": 814
+  },
+  "plaszczka": {
+    "pivot": 9,
+    "faces": 466
+  },
+  "makrela": {
+    "pivot": 10,
+    "faces": 324
+  },
+  "dorsz": {
+    "pivot": 11,
+    "faces": 432
+  },
+  "leszcz": {
+    "pivot": 8,
+    "faces": 477
+  },
+  "fladra": {
+    "pivot": 8,
+    "faces": 397
+  },
+  "ciernik": {
+    "pivot": 6,
+    "faces": 238
+  },
+  "krewetka": {
+    "pivot": 7,
+    "faces": 430
+  },
+  "wegorz": {
+    "pivot": 6,
+    "faces": 372
+  },
+  "szczupak": {
+    "pivot": 11,
+    "faces": 474
+  },
+  "sum": {
+    "pivot": 8,
+    "faces": 653
+  },
+  "krab": {
+    "pivot": -4,
+    "faces": 486
+  },
+  "meduza": {
+    "pivot": 0,
+    "faces": 457
+  },
+  "konik": {
+    "pivot": 1,
+    "faces": 368
+  },
+  "rekin": {
+    "pivot": 11,
+    "faces": 534
+  },
+  "osmiornica": {
+    "pivot": -1,
+    "faces": 740
+  },
+  "latarnik": {
+    "pivot": 7,
+    "faces": 554
+  },
+  "skarbnik": {
+    "pivot": -4,
+    "faces": 399
+  }
+}

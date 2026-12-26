@@ -1403,8 +1403,8 @@ def build_zip():
             with open(os.path.join(ROOT, "audio", filename), "rb") as f:
                 z.writestr(info, f.read())
         # Sounds of weapons in Legends (legendy_sfx.py, legendy_attack_sfx.py in the folder atak) and in Łowcy (lowy_sfx.py)
-        # also live outside the pack tree.
-        for folder in ("legendy", "lowy"):
+        # and of Wielkie Łowisko (lowisko_sfx.py) also live outside the pack tree.
+        for folder in ("legendy", "lowy", "lowisko"):
             home = os.path.join(ROOT, "audio", folder)
             for path in sorted(glob.glob(os.path.join(home, "**", "*.ogg"), recursive=True)):
                 name = os.path.relpath(path, home).replace(os.sep, "/")
@@ -1519,6 +1519,8 @@ def main():
                  "legendy_portal", "legendy_scena", "legendy_opowiesc", "hub_ball"):
         __import__(name).build(sys.modules[__name__])
     forest.build(sys.modules[__name__])
+    import lowisko
+    lowisko.build(sys.modules[__name__])
     import smecz_shop
 
     smecz_shop.build(sys.modules[__name__])

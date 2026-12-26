@@ -11093,5 +11093,238 @@
         "volume": 1.0
       }
     ]
+  },
+  "lowisko.rzut": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/rzut1"
+      },
+      {
+        "name": "mchosting:lowisko/rzut2"
+      },
+      {
+        "name": "mchosting:lowisko/rzut3"
+      }
+    ]
+  },
+  "lowisko.plusk": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/plusk1"
+      },
+      {
+        "name": "mchosting:lowisko/plusk2"
+      },
+      {
+        "name": "mchosting:lowisko/plusk3"
+      }
+    ]
+  },
+  "lowisko.podplywa": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/podplywa1"
+      },
+      {
+        "name": "mchosting:lowisko/podplywa2"
+      },
+      {
+        "name": "mchosting:lowisko/podplywa3"
+      }
+    ]
+  },
+  "lowisko.branie": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/branie1"
+      },
+      {
+        "name": "mchosting:lowisko/branie2"
+      },
+      {
+        "name": "mchosting:lowisko/branie3"
+      }
+    ]
+  },
+  "lowisko.zaciecie": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/zaciecie1"
+      },
+      {
+        "name": "mchosting:lowisko/zaciecie2"
+      },
+      {
+        "name": "mchosting:lowisko/zaciecie3"
+      }
+    ]
+  },
+  "lowisko.szybkie": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/szybkie"
+      }
+    ]
+  },
+  "lowisko.kolowrotek": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/kolowrotek1"
+      },
+      {
+        "name": "mchosting:lowisko/kolowrotek2"
+      },
+      {
+        "name": "mchosting:lowisko/kolowrotek3"
+      },
+      {
+        "name": "mchosting:lowisko/kolowrotek4"
+      },
+      {
+        "name": "mchosting:lowisko/kolowrotek5"
+      }
+    ]
+  },
+  "lowisko.luz": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/luz1"
+      },
+      {
+        "name": "mchosting:lowisko/luz2"
+      },
+      {
+        "name": "mchosting:lowisko/luz3"
+      }
+    ]
+  },
+  "lowisko.ucieka": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/ucieka"
+      }
+    ]
+  },
+  "lowisko.wraca": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/wraca"
+      }
+    ]
+  },
+  "lowisko.skok": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/skok1"
+      },
+      {
+        "name": "mchosting:lowisko/skok2"
+      },
+      {
+        "name": "mchosting:lowisko/skok3"
+      }
+    ]
+  },
+  "lowisko.zerwana": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/zerwana1"
+      },
+      {
+        "name": "mchosting:lowisko/zerwana2"
+      }
+    ]
+  },
+  "lowisko.wyskok": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/wyskok1"
+      },
+      {
+        "name": "mchosting:lowisko/wyskok2"
+      },
+      {
+        "name": "mchosting:lowisko/wyskok3"
+      }
+    ]
+  },
+  "lowisko.zlowiona.zwykla": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/zlowiona_zwykla"
+      }
+    ]
+  },
+  "lowisko.zlowiona.niezwykla": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/zlowiona_niezwykla"
+      }
+    ]
+  },
+  "lowisko.zlowiona.rzadka": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/zlowiona_rzadka"
+      }
+    ]
+  },
+  "lowisko.zlowiona.epicka": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/zlowiona_epicka"
+      }
+    ]
+  },
+  "lowisko.zlowiona.legendarna": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/zlowiona_legendarna"
+      }
+    ]
+  },
+  "lowisko.zlowiona.mityczna": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/zlowiona_mityczna"
+      }
+    ]
+  },
+  "lowisko.mutacja": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/mutacja"
+      }
+    ]
+  },
+  "lowisko.nowa": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/nowa"
+      }
+    ]
+  },
+  "lowisko.idealny": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/idealny"
+      }
+    ]
+  },
+  "lowisko.morze": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/morze",
+        "stream": true
+      }
+    ]
+  },
+  "lowisko.muzyka": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/muzyka",
+        "stream": true
+      }
+    ]
   }
 }

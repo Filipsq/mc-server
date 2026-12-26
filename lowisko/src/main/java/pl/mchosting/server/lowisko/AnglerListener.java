@@ -1,0 +1,135 @@
+package pl.mchosting.server.lowisko;
+
+import org.bukkit.entity.FishHook;
+import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.FoodLevelChangeEvent;
+import org.bukkit.event.entity.ProjectileHitEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.PlayerChangedWorldEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerFishEvent;
+import org.bukkit.event.player.PlayerInputEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerItemHeldEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+
+/** Hands what players do with the rod to their {@link Angler} and keeps everything else in the harbour calm. */
+final class AnglerListener implements Listener {
+
+    private final LowiskoPlugin game;
+
+    AnglerListener(LowiskoPlugin game) {
+        this.game = game;
+    }
+
+    @EventHandler
+    void onFish(PlayerFishEvent event) {
+        game.angler(event.getPlayer()).ifPresent(angler -> {
+            switch (event.getState()) {
+                case FISHING -> angler.cast(event.getHook());
+                case REEL_IN, IN_GROUND -> {
+                    if (angler.pull()) {
+                        event.setCancelled(true);
+                    }
+                }
+                // The game's own fish and hooked players.
+                case CAUGHT_FISH, CAUGHT_ENTITY, BITE, LURED -> event.setCancelled(true);
+                default -> {}
+            }
+        });
+    }
+
+    @EventHandler
+    void onInput(PlayerInputEvent event) {
+        if (event.getInput().isJump() || event.getInput().isSneak()) {
+            game.angler(event.getPlayer()).ifPresent(Angler::press);
+        }
+    }
+
+    @EventHandler
+    void onHeld(PlayerItemHeldEvent event) {
+        if (game.angler(event.getPlayer()).filter(Angler::busy).isPresent()) {
+            event.setCancelled(true);
+        }
+    }
+
+    /** The float flies through other players. */
+    @EventHandler
+    void onHit(ProjectileHitEvent event) {
+        if (event.getEntity() instanceof FishHook
+                && event.getHitEntity() != null
+                && game.isHere(event.getEntity().getWorld())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    void onInteract(PlayerInteractEvent event) {
+        Player player = event.getPlayer();
+        if (!game.isPlaying(player.getUniqueId())) {
+            return;
+        }
+        // Barrels stay shut, but the rod works also when the player looks at a block.
+        event.setUseInteractedBlock(Event.Result.DENY);
+        if (event.getAction() != Action.PHYSICAL
+                && player.getInventory().getHeldItemSlot() == LowiskoPlugin.DOOR_SLOT) {
+            event.setCancelled(true);
+            // One tick later: the click is not over yet, and in the hub another item would get it.
+            game.getServer().getScheduler().runTask(game, () -> game.exit(player));
+        }
+    }
+
+    @EventHandler
+    void onDamage(EntityDamageEvent event) {
+        if (game.isPlaying(event.getEntity().getUniqueId())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    void onHunger(FoodLevelChangeEvent event) {
+        if (game.isPlaying(event.getEntity().getUniqueId())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    void onDrop(PlayerDropItemEvent event) {
+        if (game.isPlaying(event.getPlayer().getUniqueId())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    void onSwap(PlayerSwapHandItemsEvent event) {
+        if (game.isPlaying(event.getPlayer().getUniqueId())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    void onClick(InventoryClickEvent event) {
+        if (game.isPlaying(event.getWhoClicked().getUniqueId())
+                && event.getWhoClicked().getInventory().equals(event.getClickedInventory())) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    void onQuit(PlayerQuitEvent event) {
+        game.leave(event.getPlayer().getUniqueId());
+    }
+
+    @EventHandler
+    void onChangedWorld(PlayerChangedWorldEvent event) {
+        if (game.isHere(event.getFrom())) {
+            game.leave(event.getPlayer().getUniqueId());
+        }
+    }
+}

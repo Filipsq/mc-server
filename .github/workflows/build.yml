@@ -31,6 +31,7 @@ jobs:
             smecz/build/libs/*.jar
             legendy/build/libs/*.jar
             las/build/libs/*.jar
+            lowisko/build/libs/*.jar
             znajomi/build/libs/*.jar
             rangi/build/libs/*.jar
             tab/build/libs/*.jar
