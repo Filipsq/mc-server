@@ -35,7 +35,9 @@ final class Panel implements Part {
     private static final String FREE = "lowisko_wolni";
 
     private static final class Board {
-        final Scoreboard before;
+        /** What the player gets back; the hub may bring a newer one while they already play. */
+        Scoreboard before;
+
         final Scoreboard own;
         final Objective lines;
         final List<String> shown = new ArrayList<>();
@@ -97,6 +99,11 @@ final class Panel implements Part {
         Board board = boards.get(player.getUniqueId());
         if (board == null) {
             return;
+        }
+        if (player.getScoreboard() != board.own) {
+            // The hub shows its board when the account has loaded, also to somebody who was quicker than that.
+            board.before = player.getScoreboard();
+            player.setScoreboard(board.own);
         }
         boolean pack = player.hasResourcePack();
         if (board.pack == null || board.pack != pack) {
