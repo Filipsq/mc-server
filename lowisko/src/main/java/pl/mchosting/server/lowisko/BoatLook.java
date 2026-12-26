@@ -39,8 +39,8 @@ record BoatLook(double length, double width, List<Vector3f> seats, List<Piece> p
         RUDDER,
         /** Rolls like the wheel of a mill. */
         WHEEL,
-        /** Turns around by itself all the time. */
-        SPIN
+        /** The white water, which grows with the speed. */
+        FOAM
     }
 
     /**

@@ -5,6 +5,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import org.bukkit.Input;
@@ -151,6 +152,7 @@ final class Boats implements Part, Deck, Listener {
             carrying = false;
         }
         vessel.captain().ifPresent(captain -> warn(vessel, captain));
+        Wake.of(vessel, crew.isEmpty());
     }
 
     private static Hull.Helm helm(Vessel vessel, Player captain) {
@@ -245,9 +247,38 @@ final class Boats implements Part, Deck, Listener {
             player.getInventory().setItem(Hotbar.BOAT, item(journal));
             refit(player, journal);
         }
-        if (sailor.vessel != null && !sailor.vessel.seated(player)) {
+        if (sailor.vessel == null) {
+            return;
+        }
+        if (!sailor.vessel.seated(player)) {
             sailor.vessel.seatAgain(player);
         }
+        if (ticks % 5 == 0 && ticks >= sailor.quiet && !sailor.line && !busy(player)) {
+            player.sendActionBar(Texts.text(instruments(player, journal, sailor.vessel)));
+        }
+    }
+
+    /** What the captain and the crew read while they sail. */
+    private String instruments(Player player, Journal journal, Vessel vessel) {
+        Hull hull = vessel.hull;
+        Journal owner = game.journal(Objects.requireNonNull(game.getServer().getPlayer(vessel.owner)))
+                .orElse(journal);
+        int level = owner.level(Upgrade.ECHOSONDA);
+        Optional<Instruments.Fish> fish = level == 0
+                ? Optional.empty()
+                : game.shoal().near(hull.x(), hull.z(), Instruments.range(level)).stream()
+                        .findFirst()
+                        .map(shadow -> new Instruments.Fish(
+                                level > 1 ? shadow.giant().label : "wielka ryba", shadow.x(), shadow.z()));
+        return Instruments.line(
+                hull.x(),
+                hull.z(),
+                hull.yaw(),
+                player.getYaw(),
+                hull.pace(),
+                journal.sights,
+                fish,
+                player.getUniqueId().equals(vessel.owner));
     }
 
     /** The shipwright has worked: shows it on the boat, or takes the old boat away. */

@@ -220,23 +220,42 @@ final class Vessel {
             BoatLook.Piece piece = look.pieces().get(i);
             Vector3f joint = turned.transform(new Vector3f(piece.joint()).sub(captain));
             Quaternionf own = new Quaternionf(turned).mul(motion(piece.motion()));
+            Vector3f size = new Vector3f(piece.scale());
+            if (piece.motion() == BoatLook.Motion.FOAM) {
+                // It lies flat on the water and does not rock with the boat.
+                own = new Quaternionf().rotateY((float) -Math.toRadians(hull.yaw() + hull.spin()));
+                joint = own.transform(new Vector3f(piece.joint())).sub(turned.transform(new Vector3f(captain)));
+                joint.y -= (float) heave();
+                float grown = (float) Math.clamp((hull.ahead() - 0.03) * 5, 0.001, 1);
+                size.mul(0.72f + 0.28f * grown, grown, grown * (1 + 0.06f * (float) Math.sin(ticks * 0.55)));
+            }
             ItemDisplay display = pieces.get(i);
             display.setInterpolationDelay(0);
-            display.setTransformation(new Transformation(joint, own, new Vector3f(piece.scale()), new Quaternionf()));
+            display.setTransformation(new Transformation(joint, own, size, new Quaternionf()));
         }
+    }
+
+    /** A place on the boat in the world: blocks to the left, up from the water, and ahead of the middle. */
+    Location at(double left, double up, double ahead) {
+        Vector3f at = turned(0).transform(new Vector3f((float) left, (float) up, (float) ahead));
+        return new Location(world, hull.x() + at.x, WATER + heave() + at.y, hull.z() + at.z);
+    }
+
+    /** How far the oars are in their round; it grows by 2π from stroke to stroke. */
+    double stroke() {
+        return stroke;
     }
 
     private Quaternionf motion(BoatLook.Motion motion) {
         Quaternionf own = new Quaternionf();
         double rows = Math.min(1, Math.abs(hull.ahead()) / Math.max(0.05, speed) * 1.6);
         return switch (motion) {
-            case STILL -> own;
+            case STILL, FOAM -> own;
             case SAIL -> own.rotateY((float) Math.toRadians(sail));
             case RUDDER ->
                 own.rotateY((float) Math.toRadians(Math.clamp(hull.spin() * 14, -40, 40) + 3 * Math.sin(ticks * 0.05)))
                         .rotateX(-0.42f);
             case WHEEL -> own.rotateX((float) Math.toRadians(roll));
-            case SPIN -> own.rotateY(ticks * 0.09f);
             // The blade goes back in the water and forward over it.
             case OAR_LEFT -> oar(own, 1, rows);
             case OAR_RIGHT -> oar(own, -1, rows);

@@ -169,6 +169,27 @@ class Ship:
         self.parts.append(part)
         return part
 
+    def foam(self):
+        """The white water around the bow and behind the stern, as flat pieces that grow with the speed."""
+        unit = self.length * self.unit / 30
+        half = self.width * self.unit / unit / 2
+        part = Part("piana")
+        for z in range(-16, 31):
+            t = (z + 15) / 30  # 0 at the bow, 1 at the stern
+            if t < 1:
+                edge = half * math.sin(math.pi / 2 * min(1, max(0, t) / .45)) ** .75
+                thick = 1.6 * (1 - t) + .5
+            else:
+                edge, thick = half * .7 + (t - 1) * 5.5, 1.7 - (t - 1) * 1.1
+            for x in range(-24, 24):
+                a = abs(x + .5)
+                near = noise(x // 1, 0, z // 2, 21)
+                if edge - .2 <= a <= edge + thick and near < 1.15 - max(0, t - .9) * .8:
+                    part.cubes[x, 0, z] = "#ffffff" if near < .5 else "#d8f1fb"
+                elif t >= 1 and a < edge and near < .34 - (t - 1) * .35:
+                    part.cubes[x, 0, z] = "#d8f1fb"
+        return part, unit
+
 
 # ---------------------------------------------------------------- colours that many boats share
 
@@ -415,13 +436,13 @@ def zaglowka():
     h.put(-6, 3, 7, 5, 3, 19, teak[1])
     h.both(4, 4, 7, 6, 6, 19, WHITE)
     h.both(4, 6, 7, 5, 6, 19, "#1f6fb5")
-    h.put(-3, 4, 14, 2, 7, 18, WHITE)
-    h.put(-3, 7, 14, 2, 7, 18, "#1f6fb5")
-    h.put(-1, 4, 8, 0, 8, 8, IRON)  # the wheel
-    h.put(-3, 9, 9, 2, 9, 9, GOLD)
-    h.put(-3, 14, 9, 2, 14, 9, GOLD)
-    h.both(2, 9, 9, 3, 14, 9, GOLD)
-    h.put(-1, 10, 9, 0, 13, 9, GOLD_DARK)
+    h.put(-3, 4, 12, 2, 7, 16, WHITE)
+    h.put(-3, 7, 12, 2, 7, 16, "#1f6fb5")
+    h.put(-1, 4, 7, 0, 7, 7, IRON)  # the wheel, low: the captain looks over it
+    h.put(-3, 6, 8, 2, 6, 8, GOLD)
+    h.put(-3, 10, 8, 2, 10, 8, GOLD)
+    h.both(2, 6, 8, 2, 10, 8, GOLD)
+    h.put(-1, 7, 8, 0, 9, 8, GOLD_DARK)
     h.both(6, 6, -14, 6, 8, -14, IRON_LIGHT)
     h.put(-1, 7, -22, 0, 9, -22, IRON_LIGHT)
     m = s.part("zagiel", (0, 33, -7), "SAIL")
@@ -442,8 +463,10 @@ def zaglowka():
         front, back = round(-22 + 14 * t), round(-10 + 2 * t)
         for z in range(front, back):
             j.put(-1, y, z, -1, y + 1, z, "#ffffff" if y % 12 else "#dfe9f0")
-    s.seats = [(0, 8, 16), (5, 7, 11)]
-    outfit(s, naped=(0, 7, 21), ladownia=(0, 5, -14), latarnia=(-4, 7, 20), echosonda=(3, 10, 2), wyciagarka=(0, 10, -3))
+    s.seats = [(0, 8, 14), (0, 7, 20)]
+    h.put(-4, 4, 18, 3, 6, 21, WHITE)
+    h.put(-4, 6, 18, 3, 6, 21, "#1f6fb5")
+    outfit(s, naped=(0, 7, 22), ladownia=(0, 5, -14), latarnia=(-5, 7, 19), echosonda=(3, 10, 2), wyciagarka=(0, 10, -3))
     return s
 
 
@@ -538,6 +561,9 @@ def parowiec():
     return s
 
 
+ANCHOR = ("....##....", "...#..#...", "....##....", "..######..", "#...##...#", "##..##..##", ".##.##.##.", "...####...")
+
+
 def galleon(name, hull, trim, cloth, mark, light, ghost=False):
     """Two masts, a castle at the stern and a figure under the bowsprit."""
     s = Ship(name, 11 / 46, 46, 17)
@@ -559,12 +585,12 @@ def galleon(name, hull, trim, cloth, mark, light, ghost=False):
         h.put(x, 4, 22, x, 6, 22, light)
     for z in (-10, -5, 0, 5):  # guns
         h.both(7, 4, z, 8, 4, z + 1, "#15181d")
-    h.put(1, 9, 16, 4, 9, 19, "#7d2b22" if not ghost else hull[3])
-    h.put(2, 9, 11, 3, 10, 11, DARK[2])
-    h.put(1, 11, 11, 4, 11, 11, trim)
-    h.put(1, 13, 11, 4, 13, 11, trim)
-    h.put(1, 12, 11, 1, 12, 11, trim)
-    h.put(4, 12, 11, 4, 12, 11, trim)
+    h.both(1, 9, 17, 5, 9, 20, "#7d2b22" if not ghost else hull[3])
+    h.put(2, 9, 12, 3, 9, 12, DARK[2])  # the wheel, low: the captain looks over it
+    h.put(1, 9, 13, 4, 9, 13, trim)
+    h.put(1, 11, 13, 4, 11, 13, trim)
+    h.put(1, 10, 13, 1, 10, 13, trim)
+    h.put(4, 10, 13, 4, 10, 13, trim)
     h.both(3, 4, -14, 5, 4, -11, hull[2])
     b = s.part("dziob", (0, 12, -28))
     b.put(-1, 11, -34, 0, 12, -19, hull[3])
@@ -584,10 +610,10 @@ def galleon(name, hull, trim, cloth, mark, light, ghost=False):
                     if ghost and (noise(x // 2, y // 2, z, 4) < .17 or y < low + 4 * noise(x // 2, 0, z, 5)):
                         continue
                     c = cloth[0] if x // 4 % 2 else cloth[1]
-                    if low == 16 and abs(math.hypot(x + .5, y - 20.5) - 3) < .8 or low == 16 and abs(x + .5) < 1 and abs(y - 20.5) < 2:
+                    if low == 16 and 17 <= y <= 24 and -5 <= x < 5 and ANCHOR[24 - y][x + 5] == "#":
                         c = mark
                     m.cubes[x, y, z - 3 - belly] = c
-    s.seats = [(3, 10, 17), (-4, 10, 17), (5, 5, -12), (-5, 5, -12)]
+    s.seats = [(3, 10, 18), (-4, 10, 18), (5, 5, -12), (-5, 5, -12)]
     outfit(s, naped=(0, 9, 21), ladownia=(0, 4, -4), latarnia=(-5, 11, 21), echosonda=(5, 9, 12), wyciagarka=(-4, 4, -1))
     return s
 
@@ -642,6 +668,18 @@ def build(g):
             row["parts"].append({"model": file, "motion": part.motion, "scale": round(16 * u, 4),
                                  "joint": [round(v * u, 4) for v in part.joint]})
         icon(g, ship, whole)
+        foam, size = ship.foam()
+        foam.joint = (0, 0, 7)
+        shape = foam.elements(size)
+        for box in shape:
+            box["from"][1], box["to"][1] = 8, round(8 + .12 / size, 3)
+        file = f"lodka_{ship.name}_piana"
+        g.write_json({"textures": {"p": f"mchosting:item/{FOLDER}/paleta_lodki"}, "elements": shape},
+                     "models", "item", FOLDER, file + ".json", compact=True)
+        g.write_json({"model": {"type": "minecraft:model", "model": f"mchosting:item/{FOLDER}/{file}"}}, "items", FOLDER,
+                     file + ".json", compact=True)
+        faces += sum(len(e["faces"]) for e in shape)
+        row["parts"].append({"model": file, "motion": "FOAM", "scale": round(16 * size, 4), "joint": [0, .02, round(7 * size, 4)]})
         print(f"{ship.name:10} {ship.length * u:5.1f} long  {faces:5} faces in {len(ship.parts)} parts")
     print(len(cells), "colours of 256")
     g.write_json(table, "lodki.json", base=os.path.join(HERE, "..", "lowisko", "src", "main", "resources"))
