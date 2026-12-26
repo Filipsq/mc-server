@@ -15,7 +15,7 @@ record Edge(double outX, double outZ, double depth, Optional<Water> water) {
     static final int RIM = 125;
 
     /** Blocks from where the current is felt to where it is as strong as any boat. */
-    private static final double SOFT = 20;
+    private static final double SOFT = 16;
 
     /** So far from the edge of the map the current is as strong as any boat. */
     private static final double SHORE = 14;

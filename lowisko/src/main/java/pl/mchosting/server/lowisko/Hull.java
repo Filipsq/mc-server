@@ -143,7 +143,7 @@ final class Hull {
 
     /** The soft edge: the way into it is taken away bit by bit, and at last the boat is carried back. */
     private void turnBack(Edge edge) {
-        double deep = Math.min(1, edge.depth());
+        double deep = Math.min(1, edge.depth() * edge.depth());
         double into = Math.max(0, -(vx * edge.outX() + vz * edge.outZ())) * deep;
         vx += edge.outX() * into;
         vz += edge.outZ() * into;

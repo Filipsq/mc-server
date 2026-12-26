@@ -245,7 +245,7 @@ final class Vessel {
 
     private Quaternionf oar(Quaternionf own, int side, double rows) {
         double swing = Math.sin(stroke) * 0.55 * rows;
-        double dip = -0.3 + (Math.cos(stroke) * 0.24 + 0.06) * rows;
+        double dip = -0.3 - (Math.cos(stroke) * 0.15 + 0.03) * rows;
         return own.rotateY((float) (side * (swing - 0.12))).rotateZ((float) (side * dip));
     }
 

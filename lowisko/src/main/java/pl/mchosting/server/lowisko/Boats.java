@@ -172,7 +172,7 @@ final class Boats implements Part, Deck, Listener {
     private void warn(Vessel vessel, Player captain) {
         Sailor sailor = sailors.get(captain.getUniqueId());
         Optional<Edge> edge = Edge.at(vessel.hull.x(), vessel.hull.z(), vessel.boat);
-        if (edge.isEmpty() || edge.get().depth() < 0.35 || ticks - sailor.warned < 160 || busy(captain)) {
+        if (edge.isEmpty() || edge.get().depth() < 0.12 || ticks - sailor.warned < 160 || busy(captain)) {
             return;
         }
         sailor.warned = ticks;
