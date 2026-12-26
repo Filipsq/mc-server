@@ -7,22 +7,67 @@ final class OpenSea implements Isle {
 
     private static final int SEA = Harbour.SEA;
 
+    /**
+     * A shoal that carries one of the places: its middle and half sizes, how high it rises above the water, how steeply
+     * it falls under it, and its material.
+     */
+    record Bank(int x, int z, double wide, double deep, double tall, double fall, String top) {}
+
+    private static final List<Bank> BANKS = List.of(NearSea.BONES, NearSea.LIGHT, NearSea.RING, NearSea.ICE);
+
+    private static Bank bank(int x, int z) {
+        for (Bank bank : BANKS) {
+            if (Math.abs(x - bank.x) < bank.wide * 2.6 + 8 && Math.abs(z - bank.z) < bank.deep * 2.6 + 8) {
+                return bank;
+            }
+        }
+        return null;
+    }
+
     @Override
     public int height(int x, int z) {
-        return NONE;
+        Bank bank = bank(x, z);
+        if (bank == null) {
+            return NONE;
+        }
+        double out = Math.hypot((x - bank.x) / bank.wide, (z - bank.z) / bank.deep)
+                + (Harbour.noise(x, z, 5, 301) - 0.5) * 0.3;
+        double rise = out < 1
+                ? bank.tall * Math.pow(1 - out * out, 0.8)
+                : (1 - out) * Math.min(bank.wide, bank.deep) * bank.fall;
+        return rise < -18 ? NONE : SEA + (int) Math.floor(rise);
+    }
+
+    @Override
+    public String ground(int x, int y, int z, int top) {
+        String kind = bank(x, z).top;
+        if (kind.equals("sand")) {
+            return y == top ? "sand" : "sandstone";
+        }
+        if (kind.equals("grass") && top > SEA) {
+            return y == top ? "grass_block[snowy=false]" : "dirt";
+        }
+        return kind.equals("ice") ? "packed_ice" : Plan.rock(x, z, y);
     }
 
     @Override
     public void build(Plan plan) {
         wreck(plan, -55, -22);
         arch(plan, -52, 27);
+        NearSea.build(plan);
     }
 
     @Override
     public List<Sight> sights() {
         return List.of(
                 new Sight("wrak_kutra", "Rozbity kuter", Mark.WRAK, -55, -22, 24, 40),
-                new Sight("luk", "Skalny Łuk", Mark.SKALA, -52, 27, 24, 40));
+                new Sight("luk", "Skalny Łuk", Mark.SKALA, -52, 27, 24, 40),
+                new Sight("szkielet", "Szkielet Olbrzyma", Mark.SKALA, NearSea.BONES.x, NearSea.BONES.z, 30, 60),
+                new Sight(
+                        "krzywa_latarnia", "Krzywa Latarnia", Mark.LATARNIA, NearSea.LIGHT.x, NearSea.LIGHT.z, 28, 70),
+                new Sight("trzy_siostry", "Trzy Siostry", Mark.SKALA, NearSea.SISTERS_X, NearSea.SISTERS_Z, 30, 60),
+                new Sight("kamienny_krag", "Szepczące Kamienie", Mark.RUINY, NearSea.RING.x, NearSea.RING.z, 28, 70),
+                new Sight("lodowa_gora", "Statek w Lodzie", Mark.WRAK, NearSea.ICE.x, NearSea.ICE.z, 32, 90));
     }
 
     /** A broken hull on a shoal north-west of the pier, its bow in the air. */
