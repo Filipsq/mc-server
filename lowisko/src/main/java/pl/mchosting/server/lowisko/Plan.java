@@ -30,7 +30,7 @@ final class Plan {
 
     /** A column that stands on the ground or the sea floor and ends at {@code top}. */
     void pile(int x, int z, int top, String block) {
-        box(x, Harbour.floor(x, z) + 1, z, x, top, z, block);
+        box(x, Sea.floor(x, z) + 1, z, x, top, z, block);
     }
 
     /** A round plate, or a ring when {@code inner} is above zero. */
@@ -77,8 +77,8 @@ final class Plan {
         if (block != null) {
             return block;
         }
-        int floor = Harbour.floor(x, z);
-        return y > floor ? y > Harbour.SEA ? "air" : "water" : y == floor ? "sand" : "stone";
+        Sea.Ground ground = Sea.ground(x, z);
+        return y > ground.top() ? y > Harbour.SEA ? "air" : "water" : ground.at(x, y, z);
     }
 
     void each(BiConsumer<Harbour.Spot, String> visitor) {

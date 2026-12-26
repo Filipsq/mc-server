@@ -1,0 +1,194 @@
+package pl.mchosting.server.lowisko;
+
+import io.papermc.paper.scoreboard.numbers.NumberFormat;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.bukkit.Location;
+import org.bukkit.entity.Player;
+import org.bukkit.scoreboard.Criteria;
+import org.bukkit.scoreboard.DisplaySlot;
+import org.bukkit.scoreboard.Objective;
+import org.bukkit.scoreboard.Score;
+import org.bukkit.scoreboard.Scoreboard;
+import org.bukkit.scoreboard.Team;
+import pl.mchosting.server.api.DailyReward;
+import pl.mchosting.server.api.PlayerProfile;
+import pl.mchosting.server.api.ProfileService;
+import pl.mchosting.server.api.SidebarPanel;
+import pl.mchosting.server.api.SidebarPanel.Banner;
+import pl.mchosting.server.api.SidebarPanel.Icon;
+import pl.mchosting.server.api.SidebarPanel.Picture;
+
+/**
+ * The board on the right: shells and the net, where the player is and the album of these waters, the rod, the boat and
+ * the map, then the part shared by every game. The board the player had before comes back when they leave.
+ */
+final class Panel implements Part {
+
+    /** Ticks between two looks at what changed. */
+    private static final int PACE = 10;
+
+    private static final String FREE = "lowisko_wolni";
+
+    private static final class Board {
+        /** What the player gets back; the hub may bring a newer one while they already play. */
+        Scoreboard before;
+
+        final Scoreboard own;
+        final Objective lines;
+        final List<String> shown = new ArrayList<>();
+        Boolean pack;
+
+        Board(Scoreboard before, Scoreboard own, Objective lines) {
+            this.before = before;
+            this.own = own;
+            this.lines = lines;
+        }
+    }
+
+    private final LowiskoPlugin game;
+    private final Map<UUID, Board> boards = new HashMap<>();
+    private int now;
+
+    Panel(LowiskoPlugin game) {
+        this.game = game;
+    }
+
+    @Override
+    public void join(Player player, Journal journal) {
+        Scoreboard own = game.getServer().getScoreboardManager().getNewScoreboard();
+        Objective lines = own.registerNewObjective(
+                "lowisko", Criteria.DUMMY, Texts.text(SidebarPanel.title(Banner.LOWISKO, false)));
+        lines.numberFormat(NumberFormat.blank());
+        lines.setDisplaySlot(DisplaySlot.SIDEBAR);
+        // Nobody pushes anybody off a pier or out of a boat: a player's own client asks the board it was given.
+        Team free = own.registerNewTeam(FREE);
+        free.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
+        free.addEntry(player.getName());
+        boards.put(player.getUniqueId(), new Board(player.getScoreboard(), own, lines));
+        player.setScoreboard(own);
+        update(player, journal);
+    }
+
+    @Override
+    public void tick() {
+        now++;
+    }
+
+    @Override
+    public void tick(Player player, Journal journal) {
+        // Everybody has their own tick, so a full sea does not write all boards at once.
+        if ((now + player.getEntityId()) % PACE == 0) {
+            update(player, journal);
+        }
+    }
+
+    @Override
+    public void leave(Player player) {
+        Board board = boards.remove(player.getUniqueId());
+        if (board != null && player.isOnline() && player.getScoreboard() == board.own) {
+            player.setScoreboard(board.before);
+        }
+    }
+
+    private void update(Player player, Journal journal) {
+        Board board = boards.get(player.getUniqueId());
+        if (board == null) {
+            return;
+        }
+        if (player.getScoreboard() != board.own) {
+            // The hub shows its board when the account has loaded, also to somebody who was quicker than that.
+            board.before = player.getScoreboard();
+            player.setScoreboard(board.own);
+        }
+        boolean pack = player.hasResourcePack();
+        if (board.pack == null || board.pack != pack) {
+            board.pack = pack; // the pack loads a moment after joining: then the frame comes in
+            board.lines.displayName(Texts.text(SidebarPanel.title(Banner.LOWISKO, pack)));
+        }
+        ProfileService profiles = game.getServer().getServicesManager().load(ProfileService.class);
+        PlayerProfile profile =
+                profiles == null ? null : profiles.profile(player.getUniqueId()).orElse(null);
+        Location at = player.getLocation();
+        List<String> lines = lines(
+                journal,
+                at.getX(),
+                at.getZ(),
+                profile,
+                game.getServer().getOnlinePlayers().size(),
+                LocalDate.now(DailyReward.NETWORK_ZONE),
+                pack);
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            if (i < board.shown.size() && board.shown.get(i).equals(line)) {
+                continue;
+            }
+            Score score = board.lines.getScore("line" + i);
+            score.setScore(100 - i); // by place only, so a line that comes or goes keeps the order
+            score.customName(Texts.text(line));
+            if (i < board.shown.size()) {
+                board.shown.set(i, line);
+            } else {
+                board.shown.add(line);
+            }
+        }
+        for (int i = board.shown.size() - 1; i >= lines.size(); i--) {
+            board.own.resetScores("line" + i);
+            board.shown.remove(i);
+        }
+    }
+
+    /** The lines of the board, top first, in the frame shared by every game. */
+    static List<String> lines(
+            Journal journal, double x, double z, PlayerProfile profile, int online, LocalDate today, boolean pack) {
+        List<String> lines = new ArrayList<>();
+        lines.add(SidebarPanel.row(
+                SidebarPanel.picture(Picture.SHELL, pack)
+                        + SidebarPanel.GOLD
+                        + SidebarPanel.number(journal.purse.shells()),
+                pack));
+        int fish = journal.net.size();
+        lines.add(SidebarPanel.row(
+                SidebarPanel.indent(pack)
+                        + (journal.full()
+                                ? "<#ff8f7a>Siatka pełna!"
+                                : SidebarPanel.LABEL + "Siatka " + SidebarPanel.WHITE + fish + SidebarPanel.LABEL + "/"
+                                        + journal.room()),
+                pack));
+        Island island = Sea.zone(x, z);
+        boolean there = !Sea.open(x, z);
+        // Out on the sea an island that nobody has seen yet keeps its name for itself.
+        boolean known = there || Voyage.knows(journal, island);
+        String colour = SidebarPanel.bright(String.format("#%06x", island.colour));
+        lines.add(SidebarPanel.row(
+                SidebarPanel.lowiskoLand(there ? island.ordinal() : Island.values().length, pack)
+                        + (there ? colour + island.label : SidebarPanel.BLUE + "Otwarte morze"),
+                pack));
+        lines.add(SidebarPanel.row(
+                SidebarPanel.indent(pack)
+                        + (journal.album.species(island) >= Island.SPECIES
+                                ? SidebarPanel.GOLD + "★ " + island.title
+                                : SidebarPanel.LABEL
+                                        + (known
+                                                ? "Album " + SidebarPanel.WHITE + journal.album.species(island)
+                                                        + SidebarPanel.LABEL + "/" + Island.SPECIES
+                                                : "nieznane wody")),
+                pack));
+        lines.add(SidebarPanel.row(
+                SidebarPanel.icon(Icon.ROD, pack) + SidebarPanel.WHITE + journal.rod.label.replace("Wędka ", ""),
+                pack));
+        lines.add(SidebarPanel.row(SidebarPanel.icon(Icon.BOAT, pack) + SidebarPanel.WHITE + journal.boat.label, pack));
+        lines.add(SidebarPanel.labelled(
+                Icon.MAP, SidebarPanel.GREEN + Voyage.percent(journal) + "%", pack, "Odkryte morze", "Odkryte"));
+        lines.add(SidebarPanel.divider(pack));
+        if (profile != null) {
+            lines.addAll(SidebarPanel.footer(profile, online, today, pack));
+        }
+        lines.add(SidebarPanel.bottom(pack));
+        return lines;
+    }
+}

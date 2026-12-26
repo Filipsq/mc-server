@@ -8,9 +8,16 @@ import java.util.random.RandomGenerator;
 /** One fish at the end of the line. */
 record Fish(Species species, double kilograms, Optional<Mutation> mutation) {
 
-    static Fish roll(RandomGenerator random) {
-        List<Species> swimming = Species.of(Rarity.of(random.nextInt(Rarity.ALL)));
-        return of(swimming.get(random.nextInt(swimming.size())), Mutation.roll(random), random);
+    /** A fish of the given rarity from the waters of an island. */
+    static Fish roll(Island island, Rarity rarity, RandomGenerator random) {
+        return roll(island, rarity, Power.BRAK, random);
+    }
+
+    /** The same for a rod with this power. */
+    static Fish roll(Island island, Rarity rarity, Power power, RandomGenerator random) {
+        // An island whose fish are not made yet has those of the port.
+        List<Species> swimming = Species.of(Species.of(island).isEmpty() ? Island.PORT : island, rarity);
+        return of(swimming.get(random.nextInt(swimming.size())), Mutation.roll(power, random), random);
     }
 
     /** A fish of the given kind; light ones are common, very heavy ones are rare. */

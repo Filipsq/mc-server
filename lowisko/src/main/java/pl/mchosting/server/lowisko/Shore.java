@@ -89,7 +89,7 @@ final class Shore {
         for (int x = WEST; x <= EAST; x++) {
             for (int z = NORTH; z <= SOUTH; z++) {
                 int top = height(x, z);
-                if (top < Harbour.floor(x, z)) {
+                if (top < Sea.floor(x, z)) {
                     continue;
                 }
                 if (top >= SEA) {
@@ -101,7 +101,7 @@ final class Shore {
         }
         quay(plan);
         for (int[] rock : new int[][] {{4, -30, 3}, {30, -42, 3}, {-2, 26, 2}, {41, 44, 3}, {3, 45, 2}, {7, -22, 2}}) {
-            plan.boulder(rock[0], SEA - 1, rock[1], rock[2], rock[2] + 0.5, Harbour.floor(rock[0], rock[1]), rock[2]);
+            plan.boulder(rock[0], SEA - 1, rock[1], rock[2], rock[2] + 0.5, Sea.floor(rock[0], rock[1]), rock[2]);
         }
     }
 
@@ -206,7 +206,7 @@ final class Shore {
     /** The wall of the quay, with stone steps down to the water for those who fell in. */
     private static void quay(Plan plan) {
         for (int z = -15; z <= 21; z++) {
-            for (int y = Harbour.floor(8, z); y < DECK; y++) {
+            for (int y = Sea.floor(8, z); y < DECK; y++) {
                 double moss = Harbour.chance(y, z, 71);
                 plan.set(
                         9,

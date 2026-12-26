@@ -11,12 +11,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.TreeSet;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
 final class FishTest {
@@ -44,17 +43,13 @@ final class FishTest {
     }
 
     @Test
-    void thePageOfTheHarbourHasTwentyFourFishSplitAsTheDesignSays() {
-        assertEquals(24, Species.values().length);
-        Map<Rarity, Integer> split = Map.of(
-                Rarity.ZWYKLA, 9,
-                Rarity.NIEZWYKLA, 6,
-                Rarity.RZADKA, 4,
-                Rarity.EPICKA, 3,
-                Rarity.LEGENDARNA, 1,
-                Rarity.MITYCZNA, 1);
-        for (Rarity rarity : Rarity.values()) {
-            assertEquals(split.get(rarity), Species.of(rarity).size(), rarity.label);
+    void thePageOfEveryIslandHasTwentyFourFishSplitAsTheDesignSays() {
+        for (Island island : Island.values()) {
+            assertEquals(Island.SPECIES, Species.of(island).size(), island.label);
+            for (Rarity rarity : Rarity.values()) {
+                assertEquals(
+                        Island.slots(rarity), Species.of(island, rarity).size(), island.label + ", " + rarity.label);
+            }
         }
         for (Species species : Species.values()) {
             assertTrue(species.lightest > 0 && species.lightest < species.heaviest, species.label);
@@ -65,6 +60,47 @@ final class FishTest {
                         .map(species -> species.label)
                         .distinct()
                         .count());
+    }
+
+    /** Whoever reads a name has to know whether it is a fish for the album or one of the big ones of the open sea. */
+    @Test
+    void noFishIsCalledLikeABigFish() {
+        for (Giant giant : Giant.values()) {
+            for (Species species : Species.values()) {
+                assertNotEquals(giant.id(), species.id());
+                assertNotEquals(giant.label, species.label);
+            }
+        }
+    }
+
+    /** The picture with the colours of a fish: every island has its own, and every mutation of it. */
+    private static String palette(Species species, String mutation) {
+        String island = species.island == Island.PORT ? "" : "_" + species.island.id();
+        return "mchosting:item/lowisko/paleta" + island + mutation;
+    }
+
+    @Test
+    void everyIslandHasItsOwnColours() throws IOException {
+        assumeTrue(Files.isDirectory(PACK), "resource pack not found next to the module");
+        Set<String> problems = new TreeSet<>();
+        for (Species species : Species.values()) {
+            for (String part : List.of("cialo", "ogon")) {
+                List<String> endings = new ArrayList<>(List.of(""));
+                for (Mutation mutation : Mutation.values()) endings.add("_" + mutation.id());
+                for (String ending : endings) {
+                    String id = species.id() + "_" + part + ending;
+                    JsonObject shape = read(PACK.resolve("models/item/lowisko/" + id + ".json"));
+                    String picture = shape.getAsJsonObject("textures").get("p").getAsString();
+                    if (!picture.equals(palette(species, ending))) problems.add(id + " is painted with " + picture);
+                    var image = ImageIO.read(PACK.resolve("textures")
+                            .resolve(picture.substring(picture.indexOf(':') + 1) + ".png")
+                            .toFile());
+                    // One pixel is one colour, so there are never more than 256.
+                    if (image.getWidth() != 16 || image.getHeight() != 16) problems.add(picture + " is not 16 by 16");
+                }
+            }
+        }
+        assertEquals(Set.of(), problems, "run python3 resourcepack/lowisko.py");
     }
 
     /** The game shows a purple and black cube for a model that is missing, and only to the player who caught it. */
@@ -100,44 +136,81 @@ final class FishTest {
         assertEquals(Set.of(), problems, "run python3 resourcepack/lowisko.py");
     }
 
+    /** The column, the rings and the wheel of light that come with an epic, a legendary and a mythic fish. */
+    @Test
+    void theLightOfTheRarestFishIsInThePack() throws IOException {
+        assumeTrue(Files.isDirectory(PACK), "resource pack not found next to the module");
+        Set<String> problems = new TreeSet<>();
+        int seen = 0;
+        for (Rarity rarity : Rarity.values()) {
+            if (!Fanfare.worth(rarity)) continue;
+            for (String part : Fanfare.PARTS) {
+                String id = Fanfare.model(part, rarity);
+                Path item = PACK.resolve("items").resolve(id + ".json");
+                if (!Files.isRegularFile(item)) {
+                    problems.add(id + " is missing");
+                    continue;
+                }
+                String shown = read(item).getAsJsonObject("model").get("model").getAsString();
+                if (!shown.equals("mchosting:item/" + id)) problems.add(id + " shows " + shown);
+                if (faces(id, problems) > MOST_FACES) problems.add(id + " has too many faces");
+                seen++;
+            }
+        }
+        assertEquals(Set.of(), problems, "run python3 resourcepack/lowisko.py");
+        assertEquals(9, seen);
+    }
+
+    /** Counts the faces of a model and notes everything that the game's own reader would refuse. */
+    private static int faces(String id, Set<String> problems) throws IOException {
+        JsonObject shape = read(PACK.resolve("models").resolve("item").resolve(id + ".json"));
+        String picture = shape.getAsJsonObject("textures").get("p").getAsString();
+        if (!Files.isRegularFile(
+                PACK.resolve("textures").resolve(picture.substring(picture.indexOf(':') + 1) + ".png"))) {
+            problems.add(id + " has no picture " + picture);
+        }
+        var boxes = shape.getAsJsonArray("elements");
+        if (boxes == null || boxes.isEmpty()) {
+            problems.add(id + " has no boxes");
+            return 0;
+        }
+        Set<String> sides = Set.of("down", "up", "north", "south", "west", "east");
+        int faces = 0;
+        for (JsonElement element : boxes) {
+            JsonObject box = element.getAsJsonObject();
+            for (String corner : List.of("from", "to"))
+                for (JsonElement at : box.getAsJsonArray(corner))
+                    if (at.getAsDouble() < -16 || at.getAsDouble() > 32)
+                        problems.add(id + " has a box too far out: " + box.get(corner));
+            for (int axis = 0; axis < 3; axis++)
+                if (box.getAsJsonArray("from").get(axis).getAsDouble()
+                        >= box.getAsJsonArray("to").get(axis).getAsDouble())
+                    problems.add(id + " has a box that is flat or inside out");
+            double light = box.has("light_emission") ? box.get("light_emission").getAsDouble() : 0;
+            if (light < 0 || light > 15 || light != Math.rint(light)) problems.add(id + " shines with " + light);
+            JsonObject shown = box.getAsJsonObject("faces");
+            if (shown == null || shown.isEmpty()) {
+                problems.add(id + " has a box without a face");
+                continue;
+            }
+            for (var face : shown.entrySet()) {
+                if (!sides.contains(face.getKey())
+                        || !face.getValue().getAsJsonObject().has("texture")) problems.add(id + " has a face " + face);
+                faces++;
+            }
+        }
+        return faces;
+    }
+
     /** The limits of the game's own reader, as in PackModelsTest of the other games, and ours for the number of faces. */
     @Test
     void theModelsOfTheFishAreOnesTheGameCanDraw() throws IOException {
         assumeTrue(Files.isDirectory(PACK), "resource pack not found next to the module");
-        Set<String> sides = Set.of("down", "up", "north", "south", "west", "east");
         Set<String> problems = new TreeSet<>();
         for (Species species : Species.values()) {
             int faces = 0;
             for (String part : List.of("cialo", "ogon")) {
-                String id = species.id() + "_" + part;
-                Path file = PACK.resolve("models")
-                        .resolve("item")
-                        .resolve("lowisko")
-                        .resolve(id + ".json");
-                if (!Files.isRegularFile(file)) continue;
-                var boxes = read(file).getAsJsonArray("elements");
-                if (boxes == null || boxes.isEmpty()) problems.add(id + " has no boxes");
-                else
-                    for (JsonElement element : boxes) {
-                        JsonObject box = element.getAsJsonObject();
-                        for (String corner : List.of("from", "to"))
-                            for (JsonElement at : box.getAsJsonArray(corner))
-                                if (at.getAsDouble() < -16 || at.getAsDouble() > 32)
-                                    problems.add(id + " has a box too far out: " + box.get(corner));
-                        for (int axis = 0; axis < 3; axis++)
-                            if (box.getAsJsonArray("from").get(axis).getAsDouble()
-                                    >= box.getAsJsonArray("to").get(axis).getAsDouble())
-                                problems.add(id + " has a box that is flat or inside out");
-                        JsonObject shown = box.getAsJsonObject("faces");
-                        if (shown == null || shown.isEmpty()) problems.add(id + " has a box without a face");
-                        else
-                            for (var face : shown.entrySet()) {
-                                if (!sides.contains(face.getKey())
-                                        || !face.getValue().getAsJsonObject().has("texture"))
-                                    problems.add(id + " has a face " + face);
-                                faces++;
-                            }
-                    }
+                faces += faces("lowisko/" + species.id() + "_" + part, problems);
             }
             if (faces > MOST_FACES) problems.add(species.id() + " has " + faces + " faces of " + MOST_FACES);
         }
@@ -164,22 +237,20 @@ final class FishTest {
         assertEquals(
                 Rarity.ALL,
                 Arrays.stream(Rarity.values()).mapToInt(rarity -> rarity.weight).sum());
-        for (Rarity rarity : Rarity.values()) assertFalse(Species.of(rarity).isEmpty(), rarity.label);
+        for (Rarity rarity : Rarity.values())
+            assertFalse(Species.of(Island.PORT, rarity).isEmpty(), rarity.label);
     }
 
     @Test
-    void fishBiteAsOftenAsTheirRaritySays() {
+    void aFishIsOfTheIslandAndTheRarityThatWereAskedFor() {
         Random random = new Random(1);
-        Map<Rarity, Integer> caught = new EnumMap<>(Rarity.class);
-        int all = 200_000;
-        for (int i = 0; i < all; i++) {
-            Fish fish = Fish.roll(random);
-            caught.merge(fish.species().rarity, 1, Integer::sum);
-            assertTrue(fish.share() >= 0 && fish.share() <= 1);
+        for (Island island : Island.values()) {
+            for (Rarity rarity : Rarity.values()) {
+                Fish fish = Fish.roll(island, rarity, random);
+                assertEquals(rarity, fish.species().rarity);
+                assertTrue(fish.share() >= 0 && fish.share() <= 1);
+            }
         }
-        assertEquals(0.55, caught.get(Rarity.ZWYKLA) / (double) all, 0.01);
-        assertEquals(0.01, caught.get(Rarity.LEGENDARNA) / (double) all, 0.002);
-        assertEquals(0.002, caught.get(Rarity.MITYCZNA) / (double) all, 0.0005);
     }
 
     @Test

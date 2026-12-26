@@ -1,0 +1,276 @@
+package pl.mchosting.server.lowisko;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerItemHeldEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.MapMeta;
+import org.bukkit.map.MapCanvas;
+import org.bukkit.map.MapCursor;
+import org.bukkit.map.MapCursorCollection;
+import org.bukkit.map.MapRenderer;
+import org.bukkit.map.MapView;
+import org.bukkit.persistence.PersistentDataType;
+
+/**
+ * The map of the sea, which uncovers itself where a player has been. In the hand it is big, held with both hands; with
+ * anything else in the hand it lies small in the other one. All players hold the same map of the game, but every one
+ * sees their own {@link ChartSheet} on it. Boats and big fish are the marks of the game, with pictures of our own
+ * (resourcepack/lowisko_map.py), so they move without the picture being sent again.
+ */
+final class Chart implements Part, Listener {
+
+    /** Ticks between two looks at where a player is, and between two steps of clouds that move. */
+    private static final int LOOK = 4;
+
+    private static final int STEP = 2;
+
+    /** How far the sonar shows big fish on the map, in blocks for every level. */
+    private static final int SONAR = 130;
+
+    /** One player with their map. */
+    private static final class Page {
+        private ChartSheet sheet;
+        private MapCanvas canvas;
+        private Location looked;
+    }
+
+    private final LowiskoPlugin game;
+    private final NamespacedKey key;
+    private final List<Isle.Sight> sights = Sea.sights();
+    private final Map<UUID, Page> pages = new HashMap<>();
+    private MapView view;
+
+    /** Drawn in the background after the start; until then the map stays empty. */
+    private ChartArt art;
+
+    private MapInk ink;
+
+    Chart(LowiskoPlugin game) {
+        this.game = game;
+        this.key = new NamespacedKey("lowisko", "mapa");
+    }
+
+    @Override
+    public void open(World world) {
+        view = view(world);
+        List.copyOf(view.getRenderers()).forEach(view::removeRenderer);
+        view.setTrackingPosition(false);
+        view.setUnlimitedTracking(false);
+        view.addRenderer(new Painter());
+        game.getServer().getScheduler().runTaskAsynchronously(game, () -> {
+            ChartArt drawn = new ChartArt(new Sea());
+            MapInk inks = new MapInk();
+            if (game.isEnabled()) {
+                game.getServer().getScheduler().runTask(game, () -> {
+                    art = drawn;
+                    ink = inks;
+                });
+            }
+        });
+    }
+
+    /** The game keeps every map for ever, so the same one is used again after a restart. */
+    private MapView view(World world) {
+        Integer known = world.getPersistentDataContainer().get(key, PersistentDataType.INTEGER);
+        MapView old = known == null ? null : map(known);
+        if (old != null) {
+            return old;
+        }
+        MapView made = game.getServer().createMap(world);
+        world.getPersistentDataContainer().set(key, PersistentDataType.INTEGER, made.getId());
+        return made;
+    }
+
+    // Maps have no other name than their number.
+    @SuppressWarnings("deprecation")
+    private MapView map(int number) {
+        return game.getServer().getMap(number);
+    }
+
+    @Override
+    public void join(Player player, Journal journal) {
+        pages.put(player.getUniqueId(), new Page());
+        player.getInventory().setItem(Hotbar.MAP, item());
+        hands(player, player.getInventory().getHeldItemSlot());
+    }
+
+    @Override
+    public void leave(Player player) {
+        pages.remove(player.getUniqueId());
+        player.getInventory().setItemInOffHand(null);
+        if (pages.isEmpty()) {
+            // The map of the game remembers a picture for everybody who ever held it, until its painter changes.
+            List.copyOf(view.getRenderers()).forEach(view::removeRenderer);
+            view.addRenderer(new Painter());
+        }
+    }
+
+    private ItemStack item() {
+        ItemStack item = ItemStack.of(Material.FILLED_MAP);
+        item.editMeta(MapMeta.class, meta -> {
+            meta.setMapView(view);
+            meta.customName(Texts.item("<#ffc93c><b>Mapa morza"));
+            meta.lore(List.of(
+                    Texts.item("<gray>Odkrywa się tam, gdzie pływasz."),
+                    Texts.item("<gray>Szukaj miejsc ze znakiem <yellow>?</yellow>.")));
+        });
+        return item;
+    }
+
+    /** Both hands hold the map only when the other one is empty. */
+    private void hands(Player player, int slot) {
+        player.getInventory().setItemInOffHand(slot == Hotbar.MAP ? null : item());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    void onHeld(PlayerItemHeldEvent event) {
+        if (pages.containsKey(event.getPlayer().getUniqueId())) {
+            hands(event.getPlayer(), event.getNewSlot());
+        }
+    }
+
+    @Override
+    public boolean click(Player player, Journal journal, int slot) {
+        return slot == Hotbar.MAP;
+    }
+
+    @Override
+    public void tick(Player player, Journal journal) {
+        Page page = pages.get(player.getUniqueId());
+        if (page == null || art == null) {
+            return;
+        }
+        Location at = player.getLocation();
+        if (page.sheet == null) {
+            page.sheet = new ChartSheet(art, ink, journal, sights);
+        }
+        int now = game.getServer().getCurrentTick() + player.getEntityId();
+        if (now % LOOK == 0 && (page.looked == null || page.looked.distanceSquared(at) > 4)) {
+            page.looked = at;
+            look(player, journal, page.sheet, at);
+        }
+        if (now % (page.sheet.moving() ? STEP : LOOK * 2) == 0) {
+            page.sheet.step(at.getX(), at.getZ()).ifPresent(box -> copy(page, box));
+        }
+    }
+
+    private void look(Player player, Journal journal, ChartSheet sheet, Location at) {
+        Voyage.News news = Voyage.look(journal, sights, at.getX(), at.getZ());
+        if (!news.squares().isEmpty()) {
+            sheet.uncover(at.getX(), at.getZ());
+        }
+        for (Isle.Sight sight : news.found()) {
+            sheet.found(sight);
+            boolean island = sight.mark() == Isle.Mark.WYSPA;
+            int colour = island ? Sea.zone(sight.x(), sight.z()).colour : 0xFFE04A;
+            game.cheers()
+                    .say(
+                            player,
+                            String.format("<#%06x><b>%s", colour, sight.label()),
+                            (island ? "<white>Nowa wyspa! " : "<white>Odkryte miejsce! ") + "<#ffc93c>+"
+                                    + Market.number(sight.shells()) + " muszelek",
+                            island ? 90 : 56,
+                            island ? Cheers.Size.HUGE : Cheers.Size.BIG);
+        }
+        for (Voyage.Quarter quarter : news.quarters()) {
+            game.cheers()
+                    .say(
+                            player,
+                            "<#8fe9ff><b>"
+                                    + (quarter.percent == 100 ? "Całe morze odkryte!" : quarter.percent + "% morza!"),
+                            "<white>Mapa coraz pełniejsza <#ffc93c>+" + Market.number(quarter.shells) + " muszelek",
+                            70,
+                            quarter.percent == 100 ? Cheers.Size.HUGE : Cheers.Size.BIG);
+        }
+        if (news.ship()) {
+            game.cheers()
+                    .say(
+                            player,
+                            "<#7dffd9><b>" + Boat.WIDMO.label,
+                            "<white>Wszystkie miejsca odkryte: okręt jest Twój!",
+                            100,
+                            Cheers.Size.HUGE);
+        }
+        if (!news.found().isEmpty() || !news.quarters().isEmpty()) {
+            game.save(player);
+        }
+    }
+
+    // A colour of a map is only a number for the game.
+    @SuppressWarnings("deprecation")
+    private static void copy(Page page, Clouds.Box box) {
+        if (page.canvas == null) {
+            return;
+        }
+        for (int y = box.top(); y <= box.low(); y++) {
+            for (int x = box.left(); x <= box.right(); x++) {
+                page.canvas.setPixel(x, y, page.sheet.ink(x, y));
+            }
+        }
+    }
+
+    /** Shows everybody their own sheet. The game asks for it four times a second and after every change. */
+    private final class Painter extends MapRenderer {
+
+        private Painter() {
+            super(true);
+        }
+
+        @Override
+        public void render(MapView map, MapCanvas canvas, Player player) {
+            Page page = pages.get(player.getUniqueId());
+            if (page == null || page.sheet == null) {
+                return;
+            }
+            if (page.canvas != canvas) {
+                page.canvas = canvas;
+                copy(page, Clouds.Box.ALL);
+            }
+            MapCursorCollection marks = new MapCursorCollection();
+            game.journal(player).ifPresent(journal -> {
+                int range = SONAR * journal.level(Upgrade.ECHOSONDA);
+                if (range > 0) {
+                    Location at = player.getLocation();
+                    for (Shoal.Shadow fish : game.shoal().near(at.getX(), at.getZ(), range)) {
+                        marks.addCursor(cursor(fish.x(), fish.z(), 180, MapCursor.Type.RED_MARKER));
+                    }
+                }
+            });
+            for (Player other : player.getWorld().getPlayers()) {
+                if (other != player && pages.containsKey(other.getUniqueId())) {
+                    marks.addCursor(cursor(other.getLocation(), MapCursor.Type.FRAME));
+                }
+            }
+            marks.addCursor(cursor(player.getLocation(), MapCursor.Type.PLAYER));
+            canvas.setCursors(marks);
+        }
+
+        private static MapCursor cursor(Location at, MapCursor.Type type) {
+            return cursor(at.getX(), at.getZ(), at.getYaw(), type);
+        }
+
+        /** The game counts the places of marks in half pixels from the middle, and sixteen ways to look. */
+        private static MapCursor cursor(double x, double z, float yaw, MapCursor.Type type) {
+            double halves = 2.0 / ChartArt.BLOCKS;
+            long across = Math.round((x - Sea.WEST) * halves) - ChartArt.SIDE;
+            long down = Math.round((z - Sea.NORTH) * halves) - ChartArt.SIDE;
+            return new MapCursor(
+                    (byte) Math.clamp(across, -120, 119),
+                    (byte) Math.clamp(down, -120, 119),
+                    (byte) Math.floorMod(Math.round(yaw * 16 / 360), 16),
+                    type,
+                    true);
+        }
+    }
+}

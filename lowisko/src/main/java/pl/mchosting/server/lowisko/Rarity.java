@@ -35,16 +35,4 @@ enum Rarity {
         this.weight = weight;
         this.fight = fight;
     }
-
-    /** The rarity for a roll from 0 to {@link #ALL} - 1. */
-    static Rarity of(int roll) {
-        int left = roll;
-        for (Rarity rarity : values()) {
-            left -= rarity.weight;
-            if (left < 0) {
-                return rarity;
-            }
-        }
-        throw new IllegalArgumentException("roll " + roll);
-    }
 }

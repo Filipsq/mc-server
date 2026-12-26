@@ -187,11 +187,11 @@ final class Pier {
     private static void jetty(Plan plan) {
         for (int x = -6; x <= 9; x++) {
             for (int z = 35; z <= 37; z++) {
-                if (Harbour.floor(x, z) < DECK) {
+                if (Sea.floor(x, z) < DECK) {
                     plan.set(x, DECK, z, Plan.slab(x % 3 == 0 ? "dark_oak" : "spruce", false));
                 }
             }
-            if (Math.floorMod(x, 4) == 2 && Harbour.floor(x, 34) < SEA) {
+            if (Math.floorMod(x, 4) == 2 && Sea.floor(x, 34) < SEA) {
                 plan.pile(x, 34, DECK, PILE);
                 plan.pile(x, 38, DECK, PILE);
             }
@@ -204,7 +204,7 @@ final class Pier {
 
     /** A rowing boat: its floor lies under the water line, so whoever stands in it is close to the water. */
     static void dinghy(Plan plan, int x, int z, boolean afloat) {
-        int keel = afloat ? SEA - 1 : Harbour.floor(x, z) + 1;
+        int keel = afloat ? SEA - 1 : Sea.floor(x, z) + 1;
         for (int dx = 0; dx <= 5; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 boolean inside = dz == 0 && dx >= 1 && dx <= 4;
@@ -214,7 +214,7 @@ final class Pier {
                 plan.set(x + dx, keel, z + dz, "dark_oak_planks");
                 plan.set(x + dx, keel + 1, z + dz, inside ? "air" : dx % 5 == 0 ? "dark_oak_planks" : "spruce_planks");
                 // A boat pulled up the beach lies in a hollow; no sand stays hanging over it.
-                for (int y = keel + 2; !afloat && y <= Harbour.floor(x + dx, z + dz) + 1; y++) {
+                for (int y = keel + 2; !afloat && y <= Sea.floor(x + dx, z + dz) + 1; y++) {
                     plan.set(x + dx, y, z + dz, "air");
                 }
             }
@@ -226,7 +226,7 @@ final class Pier {
     private static void sealife(Plan plan) {
         for (int x = -74; x <= -12; x++) {
             for (int z = -46; z <= 46; z++) {
-                int floor = Harbour.floor(x, z);
+                int floor = Sea.floor(x, z);
                 // The plants thin out in a ragged ring, so that from above no straight edge shows.
                 double away = Math.hypot((x + 34) / 32.0, z / 38.0) + Harbour.noise(x, z, 6, 56) * 0.35;
                 if (away > 1.1 || floor > SEA - 7 || plan.drawn(x, floor + 1, z) != null) {
@@ -249,7 +249,7 @@ final class Pier {
             int x = reef[0];
             int z = reef[1];
             int top = SEA - 3 - reef[2] % 2;
-            plan.boulder(x, top - 3, z, reef[2], 4, Harbour.floor(x, z) - 1, reef[2]);
+            plan.boulder(x, top - 3, z, reef[2], 4, Sea.floor(x, z) - 1, reef[2]);
             for (int dx = -2; dx <= 2; dx++) {
                 for (int dz = -2; dz <= 2; dz++) {
                     for (int y = top + 2; y > top - 4; y--) {

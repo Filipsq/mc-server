@@ -77,11 +77,11 @@ final class AnglerListener implements Listener {
         }
         // Barrels stay shut, but the rod works also when the player looks at a block.
         event.setUseInteractedBlock(Event.Result.DENY);
-        if (event.getAction() != Action.PHYSICAL
-                && player.getInventory().getHeldItemSlot() == LowiskoPlugin.DOOR_SLOT) {
+        int slot = player.getInventory().getHeldItemSlot();
+        if (event.getAction() != Action.PHYSICAL && slot != Hotbar.ROD) {
             event.setCancelled(true);
             // One tick later: the click is not over yet, and in the hub another item would get it.
-            game.getServer().getScheduler().runTask(game, () -> game.exit(player));
+            game.getServer().getScheduler().runTask(game, () -> game.click(player, slot));
         }
     }
 

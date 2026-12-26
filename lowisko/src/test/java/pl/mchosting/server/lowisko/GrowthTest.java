@@ -1,0 +1,46 @@
+package pl.mchosting.server.lowisko;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+/** How long a usual player needs for every boat; the tables go to {@code build/rozwoj/rozwoj.txt}. */
+final class GrowthTest {
+
+    private static final int PLAYERS = 60;
+
+    /** The first evening: the boat after a quarter of an hour, the second island in the first half hour. */
+    @Test
+    void theFirstHalfHourAlreadyBringsABoatAndASecondIsland() {
+        List<GrowthSim.Run> runs = GrowthSim.runs(PLAYERS, GrowthSim.USUAL, 1);
+        near(runs, "LODZ", 7, 15);
+        near(runs, "ZATOKA", 8, 25);
+        // Also for somebody who plays badly.
+        near(GrowthSim.runs(PLAYERS, GrowthSim.CLUMSY, 1), "ZATOKA", 8, 30);
+    }
+
+    /** All five islands take about seven hours. */
+    @Test
+    void thePricesOpenAnIslandWhenTheyShould() throws IOException {
+        StringBuilder out = new StringBuilder();
+        for (GrowthSim.Hands hands : List.of(GrowthSim.USUAL, GrowthSim.CLUMSY, GrowthSim.SKILLED)) {
+            out.append(GrowthSim.table(hands, PLAYERS));
+        }
+        Files.createDirectories(Path.of("build/rozwoj"));
+        Files.writeString(Path.of("build/rozwoj/rozwoj.txt"), out);
+
+        List<GrowthSim.Run> runs = GrowthSim.runs(PLAYERS, GrowthSim.USUAL, 10);
+        near(runs, "KUTER", 75, 110);
+        near(runs, "PAROWIEC", 180, 235);
+        near(runs, "FREGATA", 370, 450);
+    }
+
+    private static void near(List<GrowthSim.Run> runs, String what, int least, int most) {
+        double minutes = GrowthSim.middle(runs, what);
+        assertTrue(minutes >= least && minutes <= most, what + " after " + Math.round(minutes) + " minutes");
+    }
+}

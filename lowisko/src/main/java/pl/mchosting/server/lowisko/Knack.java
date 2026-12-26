@@ -1,0 +1,161 @@
+package pl.mchosting.server.lowisko;
+
+import java.util.Optional;
+import java.util.random.RandomGenerator;
+
+/**
+ * What the {@link Power} of a rod does with the fish that bite and with a fight that is over. It counts the fish and the
+ * perfect fights of one player since they came in; what the powers change during a fight is in {@link Reel}.
+ */
+final class Knack {
+
+    /** With {@link Power#KONICZYNA} every so many fish one is at least rare. */
+    static final int CLOVER = 7;
+
+    /** With {@link Power#GLEBIA} every so many fish one is at least epic. */
+    static final int DEPTH = 10;
+
+    /** With {@link Power#TECZA} every so many fish one has a mutation. */
+    static final int RAINBOW = 3;
+
+    /** With {@link Power#DWA_HACZYKI} every so many bites two fish hang on the line. */
+    static final int TWINS = 5;
+
+    /** With {@link Power#MAGNES} every so many bites on average it is a chest. */
+    static final int CHEST = 8;
+
+    /** With {@link Power#BURZA} so many perfect fights in a row call the lightning. */
+    static final int STORM = 3;
+
+    /** Percent of the price that a fish fried by {@link Power#ZAR} brings on top. */
+    static final int FRIED = 40;
+
+    /** Shells for the pearl of {@link Power#PERLA} in the port; more on richer islands. */
+    static final int PEARL = 25;
+
+    private static final long CHEST_LEAST = 60;
+    private static final long CHEST_MOST = 200;
+
+    /**
+     * What hangs on the line.
+     *
+     * @param second the fish on the other hook
+     * @param chest shells in a chest that came instead of a fish, or 0
+     * @param sign the power that did something for this bite
+     */
+    record Bite(Fish fish, Optional<Fish> second, long chest, boolean sign) {}
+
+    /**
+     * What a power gives for a fight that was won.
+     *
+     * @param shells on top of the fish
+     * @param words for the angler; empty when nothing happened
+     */
+    record Bonus(long shells, String words) {
+
+        static final Bonus NONE = new Bonus(0, "");
+    }
+
+    private int bites;
+    private int perfect;
+    private boolean stormy;
+    private boolean sings;
+
+    /** The next bite. Every rod counts on: who changes rods for one cast gains nothing. */
+    Bite bite(Island island, Journal journal, RandomGenerator random) {
+        bites++;
+        Power power = journal.rod.power;
+        Rarity rolled = journal.bite(island, random);
+        Rarity least = stormy || power == Power.GLEBIA && bites % DEPTH == 0
+                ? Rarity.EPICKA
+                : power == Power.KONICZYNA && bites % CLOVER == 0 ? Rarity.RZADKA : Rarity.ZWYKLA;
+        stormy = false;
+        Rarity rarity = rolled.compareTo(least) < 0 ? least : rolled;
+        boolean sign = rarity != rolled;
+        Fish fish = fish(island, rarity, power, random);
+        if (power == Power.TECZA && bites % RAINBOW == 0 && fish.mutation().isEmpty()) {
+            fish = new Fish(fish.species(), fish.kilograms(), Optional.of(Mutation.any(random)));
+            sign = true;
+        }
+        long chest = power == Power.MAGNES && random.nextInt(CHEST) == 0
+                ? random.nextLong(CHEST_LEAST, CHEST_MOST + 1) * island.worth / 100
+                : 0;
+        Optional<Fish> second = power == Power.DWA_HACZYKI && bites % TWINS == 0
+                ? Optional.of(fish(island, journal.bite(island, random), power, random))
+                : Optional.empty();
+        sign |= power == Power.KORAL && fish.mutation().isPresent()
+                || power == Power.DUCHY && fish.mutation().equals(Optional.of(Mutation.WIDMOWA));
+        return new Bite(fish, second, chest, sign || chest > 0 || second.isPresent());
+    }
+
+    private static Fish fish(Island island, Rarity rarity, Power power, RandomGenerator random) {
+        Fish fish = Fish.roll(island, rarity, power, random);
+        if (power != Power.TYTAN) {
+            return fish;
+        }
+        // The heavier one of two.
+        Fish other = Fish.of(fish.species(), fish.mutation(), random);
+        return other.kilograms() > fish.kilograms() ? other : fish;
+    }
+
+    /** The next fish comes twice as fast; asked once for every wait. */
+    boolean calls(Power power) {
+        boolean now = sings && power == Power.SPIEW;
+        sings = false;
+        return now;
+    }
+
+    /** A fish is out of the water. {@link #storm()} tells afterwards whether the lightning strikes. */
+    Bonus caught(Power power, Catch fish, boolean flawless) {
+        sings = true;
+        perfect = flawless ? perfect + 1 : 0;
+        return switch (power) {
+            case PERLA ->
+                flawless ? pays("<#ffe3f1><b>Perła!</b>", (long) PEARL * fish.island().worth / 100) : Bonus.NONE;
+            case TROJZAB ->
+                flawless ? pays("<#5fe0c8><b>Trójząb króla!</b> <white>Podwójna zapłata:", fish.value()) : Bonus.NONE;
+            case ZAR -> pays("<#ff7a3c><b>Usmażona!</b>", Math.max(1, fish.value() * FRIED / 100));
+            case BURZA ->
+                flawless && perfect < STORM
+                        ? new Bonus(
+                                0,
+                                "<#c9b6ff><b>Burza rośnie:</b> <white>" + perfect + " z " + STORM + " idealnych holi")
+                        : Bonus.NONE;
+            default -> Bonus.NONE;
+        };
+    }
+
+    private static Bonus pays(String words, long shells) {
+        return new Bonus(shells, words + " <#ffc93c>+" + Texts.shells(shells));
+    }
+
+    /** True once after the third perfect fight in a row; the next fish is then at least epic. */
+    boolean storm(Power power) {
+        if (power != Power.BURZA || perfect < STORM) {
+            return false;
+        }
+        perfect = 0;
+        stormy = true;
+        return true;
+    }
+
+    /** The fish got away. */
+    void lost() {
+        perfect = 0;
+    }
+
+    /** What the player reads when the power of the rod did something to the fish that bites. */
+    static String sign(Power power) {
+        return switch (power) {
+            case KONICZYNA -> "<#6beb6b><b>Czterolistna koniczyna!</b> <white>Coś rzadkiego";
+            case GLEBIA -> "<#5fe0c8><b>Gniew głębin!</b> <white>Coś wyjątkowego";
+            case BURZA -> "<#c9b6ff><b>Burza przyciągnęła coś wyjątkowego!";
+            case TECZA -> "<rainbow><b>Tęcza!</b></rainbow> <white>Ryba z mutacją";
+            case KORAL -> "<#ff7fa8><b>Koralowy blask!</b> <white>Ryba z mutacją";
+            case DUCHY -> "<#7dffd9><b>Duch w wodzie!</b> <white>Widmowa ryba";
+            case DWA_HACZYKI -> "<#ff7fa8><b>Dwa haczyki!</b> <white>Biorą dwie naraz";
+            case MAGNES -> "<#ff5c5c><b>Magnes!</b> <white>Coś ciężkiego i metalowego";
+            default -> "";
+        };
+    }
+}

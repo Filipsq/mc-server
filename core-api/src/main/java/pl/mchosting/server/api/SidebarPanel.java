@@ -3,6 +3,7 @@ package pl.mchosting.server.api;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * One look for the board on the right (the sidebar) in the hub and in every game: a banner on top, a
@@ -61,6 +62,13 @@ public final class SidebarPanel {
     private static final int LAND_FIRST = 0xE210;
     private static final int LOWY_LANDS = 16;
     private static final int LEGENDY_LANDS = 10;
+
+    /**
+     * The landscapes of the fishing game: the five islands in the order of their enum, then the open sea. The bay, the
+     * fjord and the volcano look like the reef, the ice and the magma of Legendy.
+     */
+    private static final int[] LOWISKO_LANDS = {26, 19, 18, 21, 27, 28};
+
     private static final int BIG_GAP = 2;
 
     /** The letters of the board's own font, in the order of LETTERS in sidebar_art.py. */
@@ -96,7 +104,8 @@ public final class SidebarPanel {
         LOWY("<gold><b>ŁOWCY OKAZÓW</b>"),
         LEGENDY("<gold><bold>✦ LEGENDY"),
         SMECZ("<aqua><bold>SMECZ!"),
-        LAS("<green><bold>PRZEKLĘTY LAS");
+        LAS("<green><bold>PRZEKLĘTY LAS"),
+        LOWISKO("<aqua><bold>" + FishingGame.NAME.toUpperCase(Locale.ROOT));
 
         private final String plain;
 
@@ -117,7 +126,11 @@ public final class SidebarPanel {
         RANGE("<aqua>➶"),
         PAW("<white>✿"),
         CLOVER("<green>☘"),
-        REBIRTH("<light_purple>✦");
+        REBIRTH("<light_purple>✦"),
+        ROD("<gold>⚓"),
+        BOAT("<aqua>⛵"),
+        MAP("<yellow>✎"),
+        NET("<green>◆");
 
         private final String plain;
 
@@ -129,7 +142,8 @@ public final class SidebarPanel {
     /** Big pictures beside two lines, in the order of BIG in sidebar_icons.py. */
     public enum Picture {
         COINS("<gold>⛁"),
-        CREST("<yellow>★");
+        CREST("<yellow>★"),
+        SHELL("<gold>◎");
 
         private final String plain;
 
@@ -217,6 +231,13 @@ public final class SidebarPanel {
     /** The landscape of a region of Legendy (its place in Atlas.REGIONS), big like {@link #picture}. */
     public static String legendyLand(int region, boolean pack) {
         return land(region, LOWY_LANDS, LEGENDY_LANDS, pack);
+    }
+
+    /** The landscape of an island of the fishing game (its place in Island), or of the open sea after the last one. */
+    public static String lowiskoLand(int place, boolean pack) {
+        return pack
+                ? big(LAND_FIRST + LOWISKO_LANDS[Math.clamp(place, 0, LOWISKO_LANDS.length - 1)])
+                : "<green>▲ <reset>";
     }
 
     private static String land(int index, int first, int count, boolean pack) {

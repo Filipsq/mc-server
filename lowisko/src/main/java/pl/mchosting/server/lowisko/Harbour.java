@@ -1,14 +1,12 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.List;
-import java.util.function.BiConsumer;
 
 /**
- * The map of Port Latarnia, block by block: a pier that reaches out to the west, where the sun sets, a small
- * fishing port with a lighthouse behind it and, far out, the shapes of the four islands that come later. Everything
- * else is sea. Blocks are written the way the game's commands write them.
+ * Port Latarnia, where the game begins: a pier that reaches out to the west, where the sun sets, and a small fishing
+ * port with a lighthouse behind it. Blocks are written the way the game's commands write them.
  */
-final class Harbour {
+final class Harbour implements Isle {
 
     /** One block of the map. */
     record Spot(int x, int y, int z) {}
@@ -36,37 +34,36 @@ final class Harbour {
             new Place("small jetty", -3.5, DECK + 1, 36.5, 90),
             new Place("rowing boat", -4.5, SEA, 39.5, 45));
 
-    /** Where the buyer of fish, the rod maker and the album will stand, in this order. */
-    static final List<Place> SELLERS = List.of(
-            new Place("buyer of fish", 15.5, DECK + 1, -6.5, 0),
-            new Place("rod maker", 17.5, DECK + 1, 8.5, 180),
-            new Place("album", 26.5, DECK + 1, 0.5, 90));
+    @Override
+    public int height(int x, int z) {
+        return Shore.height(x, z);
+    }
 
-    private static final int FLOOR = 47;
-
-    private final Plan plan = new Plan();
-
-    Harbour() {
+    @Override
+    public void build(Plan plan) {
         Shore.build(plan);
         Pier.build(plan);
         Town.build(plan);
         Lighthouse.build(plan);
-        FarIsles.build(plan);
-        Joins.connect(plan);
     }
 
-    void each(BiConsumer<Spot, String> visitor) {
-        plan.each(visitor);
+    @Override
+    public List<Dock> docks() {
+        return List.of(new Dock(Island.PORT, -14.5, DECK + 1, -2.5, 180, -14.5, -9.5, 90));
     }
 
-    String at(int x, int y, int z) {
-        return plan.at(x, y, z);
+    @Override
+    public List<Stand> stands() {
+        return List.of(
+                new Stand(Role.RYBAK, Island.PORT, 15.5, DECK + 1, -6.5, 0),
+                new Stand(Role.WEDKARZ, Island.PORT, 17.5, DECK + 1, 8.5, 180),
+                new Stand(Role.KRONIKARZ, Island.PORT, 26.5, DECK + 1, 0.5, 90),
+                new Stand(Role.SZKUTNIK, Island.PORT, -18.5, DECK + 1, -1.5, 90));
     }
 
-    /** The highest block of the ground: the sea floor, or the top of an island. */
-    static int floor(int x, int z) {
-        int deep = FLOOR + (int) (noise(x, z, 9, 7) * 5);
-        return Math.max(deep, Math.max(Shore.height(x, z), FarIsles.height(x, z)));
+    @Override
+    public List<Place> fishing() {
+        return FISHING;
     }
 
     /** The same number from 0 to 1 for the same place every time. */

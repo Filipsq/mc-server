@@ -13,10 +13,10 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
-/** Walks, casts and looks over the map of the port the way the game would, without a server. */
+/** Walks, casts, sails and looks over the map of the whole sea the way the game would, without a server. */
 final class HarbourTest {
 
-    private static final Harbour MAP = new Harbour();
+    private static final Sea MAP = new Sea();
     private static final double EYES = 1.62;
     private static final Pattern STATE = Pattern.compile("[a-z_]+(\\[[a-z_]+=[a-z0-9_]+(,[a-z_]+=[a-z0-9_]+)*])?");
 
@@ -50,6 +50,25 @@ final class HarbourTest {
             stone_brick_stairs:facing,half,shape,waterlogged stone_bricks stripped_dark_oak_log:axis
             stripped_spruce_log:axis tall_seagrass:half tube_coral:waterlogged tube_coral_block
             tube_coral_fan:waterlogged water_cauldron:level white_concrete white_wool
+            allium bamboo_block:axis bamboo_fence:east,north,south,waterlogged,west bamboo_mosaic bamboo_planks black_concrete chiseled_stone_bricks flowering_azalea_leaves:persistent green_concrete green_terracotta jungle_fence:east,north,south,waterlogged,west jungle_planks jungle_slab:type,waterlogged light_blue_carpet light_blue_wool lime_terracotta moss_block moss_carpet orange_carpet orange_tulip orange_wool pearlescent_froglight:axis pink_carpet pink_terracotta pink_tulip pink_wool cobblestone_slab:type,waterlogged mossy_cobblestone_slab:type,waterlogged smooth_quartz smooth_sandstone stripped_jungle_log:axis torch verdant_froglight:axis water white_concrete yellow_carpet yellow_wool
+            bone_block:axis soul_lantern:hanging,waterlogged soul_campfire:facing,lit,signal_fire,waterlogged
+            red_terracotta calcite tuff snow:layers ice brown_wool brown_terracotta red_wool polished_diorite diorite
+            cobbled_deepslate light_gray_concrete gilded_blackstone cracked_polished_blackstone_bricks shroomlight
+            polished_blackstone_brick_wall:east,north,south,up,waterlogged,west polished_deepslate anvil:facing
+            polished_basalt:axis polished_blackstone polished_blackstone_bricks black_wool cut_copper
+            cut_copper_stairs:facing,half,shape,waterlogged cut_copper_slab:type,waterlogged smithing_table
+            iron_chain:axis,waterlogged crying_obsidian obsidian black_concrete_powder gray_concrete_powder gold_block
+            polished_blackstone_brick_slab:type,waterlogged orange_stained_glass bubble_column:drag
+            oxidized_copper weathered_copper oxidized_cut_copper weathered_cut_copper cyan_wool cyan_terracotta
+            oxidized_cut_copper_stairs:facing,half,shape,waterlogged oxidized_cut_copper_slab:type,waterlogged
+            prismarine_wall:east,north,south,up,waterlogged,west prismarine_brick_slab:type,waterlogged
+            prismarine_brick_stairs:facing,half,shape,waterlogged dark_prismarine_slab:type,waterlogged
+            dark_prismarine_stairs:facing,half,shape,waterlogged stone_brick_slab:type,waterlogged
+            stone_brick_wall:east,north,south,up,waterlogged,west sculk cyan_stained_glass gray_wool
+            quartz_pillar:axis cherry_leaves:persistent cherry_log:axis stripped_oak_log:axis oak_log:axis
+            red_mushroom brown_mushroom red_mushroom_block brown_mushroom_block mushroom_stem warped_planks
+            stripped_warped_stem:axis light_gray_wool warped_fence:east,north,south,waterlogged,west emerald_block
+            diamond_block
             """;
 
     private static final Set<String> THIN = Set.of(
@@ -69,9 +88,25 @@ final class HarbourTest {
             "sea_pickle",
             "hanging_roots",
             "torch",
+            "allium",
+            "orange_tulip",
+            "pink_tulip",
+            "snow",
+            "red_mushroom",
+            "brown_mushroom",
             "wall_torch");
-    private static final Set<String> ROOTED =
-            Set.of("short_grass", "fern", "poppy", "cornflower", "oxeye_daisy", "dead_bush", "seagrass", "sea_pickle");
+    private static final Set<String> ROOTED = Set.of(
+            "short_grass",
+            "fern",
+            "poppy",
+            "cornflower",
+            "oxeye_daisy",
+            "dead_bush",
+            "seagrass",
+            "sea_pickle",
+            "allium",
+            "orange_tulip",
+            "pink_tulip");
 
     private record Stand(int x, int z, double feet) {}
 
@@ -116,9 +151,9 @@ final class HarbourTest {
         return found;
     }
 
-    /** Everything that can be walked to from the arrival point with steps of at most one block and no gaps. */
-    private static Set<Stand> reach() {
-        Stand start = new Stand((int) Math.floor(Harbour.START_X), (int) Math.floor(Harbour.START_Z), Harbour.DECK + 1);
+    /** Everything that can be walked to from a place with steps of at most one block and no gaps. */
+    private static Set<Stand> reach(double fromX, double fromY, double fromZ) {
+        Stand start = new Stand((int) Math.floor(fromX), (int) Math.floor(fromZ), fromY);
         Map<Long, List<Double>> columns = new HashMap<>();
         Set<Stand> seen = new HashSet<>(Set.of(start));
         Deque<Stand> open = new ArrayDeque<>(List.of(start));
@@ -127,7 +162,7 @@ final class HarbourTest {
             for (int[] way : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
                 int x = from.x + way[0];
                 int z = from.z + way[1];
-                if (Math.hypot(x, z) > 90) {
+                if (Math.hypot(x - fromX, z - fromZ) > 130) {
                     continue;
                 }
                 for (double feet : columns.computeIfAbsent(x * 4096L + z, key -> stands(x, z))) {
@@ -192,14 +227,210 @@ final class HarbourTest {
     }
 
     @Test
-    void oneCanWalkFromTheArrivalPointToEveryPlace() {
-        Set<Stand> reach = reach();
-        for (Harbour.Place place : Harbour.FISHING) {
-            assertTrue(reached(reach, place), place.name());
+    void oneCanWalkFromEveryDockToEveryPlaceOfItsIsland() {
+        List<String> wrong = new ArrayList<>();
+        for (Isle.Dock dock : Sea.docks()) {
+            Set<Stand> reach = reach(dock.x(), dock.y(), dock.z());
+            for (Harbour.Place place : Sea.fishing()) {
+                if (Sea.zone(place.x(), place.z()) == dock.island() && !reached(reach, place)) {
+                    wrong.add(dock.island() + ", " + place.name());
+                }
+            }
+            for (Isle.Stand stand : Sea.stands()) {
+                Harbour.Place feet =
+                        new Harbour.Place(stand.role().name(), stand.x(), (int) stand.y(), stand.z(), stand.yaw());
+                if (stand.island() == dock.island() && !reached(reach, feet)) {
+                    wrong.add(dock.island() + ", " + feet.name());
+                }
+            }
+            for (Isle.Sight sight : Sea.sights()) {
+                boolean ashore = Sea.ISLES.stream()
+                        .filter(isle -> !(isle instanceof OpenSea))
+                        .anyMatch(isle -> isle.sights().contains(sight));
+                boolean near = reach.stream()
+                        .anyMatch(at -> Math.hypot(at.x + 0.5 - sight.x(), at.z + 0.5 - sight.z()) <= sight.near());
+                if (ashore && Sea.zone(sight.x(), sight.z()) == dock.island() && !near) {
+                    wrong.add(dock.island() + ", " + sight.label());
+                }
+            }
+            if (dock.island() == Island.PORT) {
+                assertTrue(
+                        reach.contains(new Stand(
+                                (int) Math.floor(Harbour.START_X),
+                                (int) Math.floor(Harbour.START_Z),
+                                Harbour.DECK + 1)),
+                        "from the dock to the arrival point");
+            }
         }
-        for (Harbour.Place place : Harbour.SELLERS) {
-            assertTrue(reached(reach, place), place.name());
+        assertTrue(wrong.isEmpty(), "out of reach: " + wrong);
+    }
+
+    /** A column a boat may be in: three blocks of water and nothing above it as high as a mast. */
+    private static boolean deep(int x, int z) {
+        for (int y = Harbour.SEA - 2; y <= Harbour.SEA + 11; y++) {
+            String block = MAP.at(x, y, z);
+            boolean sea = block.equals("water")
+                    || id(block).equals("bubble_column")
+                    || y < Harbour.SEA
+                            && Set.of("seagrass", "kelp", "kelp_plant").contains(id(block));
+            if (y <= Harbour.SEA ? !sea : !block.equals("air")) {
+                return false;
+            }
         }
+        return true;
+    }
+
+    /** Whether a square boat gets from a dock out to the open sea. */
+    private static boolean out(Isle.Dock dock, int wide) {
+        Map<Long, Boolean> columns = new HashMap<>();
+        int startX = (int) Math.floor(dock.boatX());
+        int startZ = (int) Math.floor(dock.boatZ());
+        Set<Long> seen = new HashSet<>();
+        Deque<int[]> open = new ArrayDeque<>();
+        for (int dx = -12; dx <= 12; dx++) {
+            for (int dz = -12; dz <= 12; dz++) {
+                // A wide boat starts beside the dock, a narrow one at its berth.
+                if (wide > 5 || dx == 0 && dz == 0) {
+                    open.add(new int[] {startX + dx, startZ + dz});
+                }
+            }
+        }
+        while (!open.isEmpty()) {
+            int[] at = open.poll();
+            if (!seen.add(at[0] * 4096L + at[1])) {
+                continue;
+            }
+            boolean fits = true;
+            for (int dx = -wide / 2; dx <= wide / 2 && fits; dx++) {
+                for (int dz = -wide / 2; dz <= wide / 2 && fits; dz++) {
+                    int x = at[0] + dx;
+                    int z = at[1] + dz;
+                    fits = columns.computeIfAbsent(x * 4096L + z, key -> deep(x, z));
+                }
+            }
+            if (!fits) {
+                continue;
+            }
+            if (Sea.open(at[0], at[1])) {
+                return true;
+            }
+            for (int[] way : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                open.add(new int[] {at[0] + way[0], at[1] + way[1]});
+            }
+        }
+        return false;
+    }
+
+    @Test
+    void everyDockHasRoomForABoatAndAWayOut() {
+        List<String> wrong = new ArrayList<>();
+        for (Isle.Dock dock : Sea.docks()) {
+            double wayX = -Math.sin(Math.toRadians(dock.boatYaw()));
+            double wayZ = Math.cos(Math.toRadians(dock.boatYaw()));
+            for (int along = -6; along <= 6; along++) {
+                for (int side = -3; side <= 3; side++) {
+                    int x = (int) Math.floor(dock.boatX() + wayX * along - wayZ * side);
+                    int z = (int) Math.floor(dock.boatZ() + wayZ * along + wayX * side);
+                    if (!deep(x, z)) {
+                        wrong.add(dock.island() + " berth " + x + " " + z);
+                    }
+                }
+            }
+            if (!out(dock, 5)) {
+                wrong.add(dock.island() + ": no way out");
+            }
+            if (!out(dock, 11)) {
+                wrong.add(dock.island() + ": the way out is too narrow");
+            }
+        }
+        assertTrue(wrong.isEmpty(), wrong.toString());
+    }
+
+    /** Eleven blocks is the beam of a big ship; every way between the islands has to be as wide. */
+    @Test
+    void aBigShipGetsFromThePortToEveryIslandAndEveryPlaceOfTheSea() {
+        int size = Sea.EAST - Sea.WEST;
+        int[][] closed = new int[size + 1][size + 1];
+        MAP.each((spot, block) -> {
+            boolean free = Set.of("air", "water", "bubble_column", "seagrass", "kelp", "kelp_plant")
+                    .contains(id(block));
+            if (!free
+                    && spot.y() >= Harbour.SEA - 2
+                    && spot.y() <= Harbour.SEA + 11
+                    && Sea.inside(spot.x(), spot.z())) {
+                closed[spot.x() - Sea.WEST + 1][spot.z() - Sea.NORTH + 1] = 1;
+            }
+        });
+        for (int x = 1; x <= size; x++) {
+            for (int z = 1; z <= size; z++) {
+                int column = x - 1 + Sea.WEST;
+                int row = z - 1 + Sea.NORTH;
+                // Inside the volcano the ground is hollow, so ground above the water does not close the way yet.
+                if (Sea.floor(column, row) >= Harbour.SEA - 2 && !deep(column, row)) {
+                    closed[x][z] = 1;
+                }
+                // From here on the sum of all closed columns to the north-west.
+                closed[x][z] += closed[x - 1][z] + closed[x][z - 1] - closed[x - 1][z - 1];
+            }
+        }
+        int half = 5;
+        boolean[][] seen = new boolean[size][size];
+        Deque<int[]> open = new ArrayDeque<>();
+        Isle.Dock port = Sea.docks().getFirst();
+        for (int dx = -12; dx <= 12; dx++) {
+            for (int dz = -12; dz <= 12; dz++) {
+                open.add(new int[] {(int) port.boatX() + dx - Sea.WEST, (int) port.boatZ() + dz - Sea.NORTH});
+            }
+        }
+        while (!open.isEmpty()) {
+            int[] at = open.poll();
+            int x = at[0];
+            int z = at[1];
+            if (x < half || z < half || x + half >= size || z + half >= size || seen[x][z]) {
+                continue;
+            }
+            int inside = closed[x + half + 1][z + half + 1]
+                    - closed[x - half][z + half + 1]
+                    - closed[x + half + 1][z - half]
+                    + closed[x - half][z - half];
+            if (inside > 0) {
+                continue;
+            }
+            seen[x][z] = true;
+            for (int[] way : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                open.add(new int[] {x + way[0], z + way[1]});
+            }
+        }
+        List<String> wrong = new ArrayList<>();
+        for (Isle.Dock dock : Sea.docks()) {
+            if (!near(seen, dock.boatX(), dock.boatZ(), 12)) {
+                wrong.add("the dock of " + dock.island());
+            }
+        }
+        for (Isle.Sight sight : new OpenSea().sights()) {
+            if (!near(seen, sight.x(), sight.z(), sight.near() - 2)) {
+                wrong.add(sight.id());
+            }
+        }
+        assertTrue(wrong.isEmpty(), "no way for a big ship: " + wrong);
+    }
+
+    private static boolean near(boolean[][] seen, double x, double z, double reach) {
+        for (int dx = (int) -reach; dx <= reach; dx++) {
+            for (int dz = (int) -reach; dz <= reach; dz++) {
+                int column = (int) x + dx - Sea.WEST;
+                int row = (int) z + dz - Sea.NORTH;
+                if (Math.hypot(dx, dz) <= reach
+                        && column >= 0
+                        && row >= 0
+                        && column < seen.length
+                        && row < seen.length
+                        && seen[column][row]) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     @Test
@@ -226,7 +457,7 @@ final class HarbourTest {
 
     @Test
     void theCastingDirectionsOfAllFishingPlacesAreFree() {
-        for (Harbour.Place place : Harbour.FISHING) {
+        for (Harbour.Place place : Sea.fishing()) {
             double wayX = -Math.sin(Math.toRadians(place.yaw()));
             double wayZ = Math.cos(Math.toRadians(place.yaw()));
             int level = (int) Math.floor(place.y() + EYES);
@@ -263,11 +494,14 @@ final class HarbourTest {
                 held = firm(x, y + 1, z);
             } else if (id.equals("wall_torch")) {
                 held = false;
+            } else if (id.equals("torch")) {
+                held = Joins.solid(below)
+                        || id(below).endsWith("_fence")
+                        || id(below).endsWith("_wall");
             } else if (ROOTED.contains(id)
                     || id.endsWith("_coral")
                     || id.endsWith("_coral_fan")
-                    || id.endsWith("_carpet")
-                    || id.equals("torch")) {
+                    || id.endsWith("_carpet")) {
                 held = Joins.solid(below);
             } else if (id.equals("kelp") || id.equals("kelp_plant")) {
                 held = Joins.solid(below) || id(below).equals("kelp_plant");
@@ -275,7 +509,7 @@ final class HarbourTest {
                 held = block.contains("half=lower")
                         ? Joins.solid(below)
                         : id(below).equals(id);
-            } else if (id.equals("sand") || id.equals("gravel")) {
+            } else if (id.equals("sand") || id.equals("gravel") || id.endsWith("_powder")) {
                 held = tall(below) > 0;
             }
             if (!held) {
@@ -318,10 +552,10 @@ final class HarbourTest {
     }
 
     @Test
-    void theWholeMapIsBuiltInWellUnderASecond() {
+    void theWholeSeaIsBuiltInAMoment() {
         long start = System.nanoTime();
-        new Harbour();
+        new Sea();
         long took = (System.nanoTime() - start) / 1_000_000;
-        assertTrue(took < 700, took + " ms");
+        assertTrue(took < 5000, took + " ms");
     }
 }

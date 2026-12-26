@@ -1,0 +1,99 @@
+package pl.mchosting.server.lowisko;
+
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.Optional;
+import java.util.stream.Stream;
+
+/** The line above the hotbar while a player sails: the speed, the land ahead and what the sonar hears. */
+final class Instruments {
+
+    private static final String ARROWS = "⬆⬈➡⬊⬇⬋⬅⬉";
+
+    /** An island counts as ahead when it is not more than so many degrees off the bow. */
+    private static final double AHEAD = 40;
+
+    /** Knots in one block a tick: a block is a metre. */
+    private static final double KNOTS = 20 * 1.944;
+
+    private static final int[] RANGES = {60, 110, 180};
+
+    /** What the sonar found. */
+    record Fish(String label, double x, double z) {}
+
+    private Instruments() {}
+
+    /** How far the sonar of a level hears, in blocks. */
+    static int range(int level) {
+        return RANGES[level - 1];
+    }
+
+    /**
+     * The line as MiniMessage.
+     *
+     * @param bow where the boat points
+     * @param look where the player looks; the arrow of the sonar is meant from there
+     * @param pace blocks a tick
+     * @param found the sights the player knows: an island they have never seen has no name yet
+     */
+    static String line(
+            double x,
+            double z,
+            double bow,
+            double look,
+            double pace,
+            Collection<String> found,
+            Optional<Fish> fish,
+            boolean captain) {
+        int knots = (int) Math.round(pace * KNOTS);
+        String speed = knots == 0 && captain
+                ? "<yellow>W<white>: płyń   <yellow>Wędka<white>: łów"
+                : "<#8fe9ff>" + knots + " " + knots(knots);
+        String land = ahead(x, z, bow)
+                .map(island -> "   <white>"
+                        + (island == Island.PORT || found.contains(island.id()) ? island.label : "Nieznany ląd")
+                        + " <#aeb9c7>"
+                        + distance(island, x, z) + " m")
+                .orElse("");
+        String deep = fish.map(shadow -> "   <#ffc93c>" + arrow(x, z, look, shadow.x(), shadow.z()) + " "
+                        + shadow.label() + " " + Math.round(Math.hypot(shadow.x() - x, shadow.z() - z)) + " m")
+                .orElse("");
+        return speed + land + deep;
+    }
+
+    /** The nearest island in front of the bow. */
+    static Optional<Island> ahead(double x, double z, double bow) {
+        return Stream.of(Island.values())
+                .filter(island -> Math.abs(off(x, z, bow, island.x, island.z)) <= AHEAD)
+                .min(Comparator.comparingDouble(island -> island.away(x, z)));
+    }
+
+    /** Blocks to the nearest pier of an island. */
+    private static long distance(Island island, double x, double z) {
+        return Math.round(Sea.docks().stream()
+                .filter(dock -> dock.island() == island)
+                .mapToDouble(dock -> Math.hypot(dock.boatX() - x, dock.boatZ() - z))
+                .min()
+                .orElse(island.away(x, z)));
+    }
+
+    /** One of eight arrows: up is where the player looks. */
+    static char arrow(double x, double z, double look, double toX, double toZ) {
+        double off = off(x, z, look, toX, toZ);
+        return ARROWS.charAt(Math.floorMod((int) Math.round(off / 45), 8));
+    }
+
+    /** Degrees from a direction to a place, to the right more than 0. */
+    private static double off(double x, double z, double yaw, double toX, double toZ) {
+        return Math.IEEEremainder(Math.toDegrees(Math.atan2(x - toX, toZ - z)) - yaw, 360);
+    }
+
+    static String knots(int count) {
+        if (count == 1) {
+            return "węzeł";
+        }
+        int last = count % 10;
+        boolean teen = count % 100 >= 12 && count % 100 <= 14;
+        return last >= 2 && last <= 4 && !teen ? "węzły" : "węzłów";
+    }
+}

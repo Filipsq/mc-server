@@ -1,0 +1,163 @@
+package pl.mchosting.server.lowisko;
+
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.command.brigadier.Commands;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.kyori.adventure.text.Component;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemFlag;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import pl.mchosting.server.api.DailyReward;
+import pl.mchosting.server.api.UnderConstruction;
+
+/** The rod in the hand of every player: how it looks and what stands on it. What its {@link Power} does is in {@link Knack}. */
+final class Tackle implements Part {
+
+    /** Ticks between two looks at whether a new day has come. */
+    private static final int DAY = 20 * 30;
+
+    private final LowiskoPlugin game;
+
+    /** The rod every player holds now, to see when another one was chosen. */
+    private final Map<UUID, Rod> held = new HashMap<>();
+
+    Tackle(LowiskoPlugin game) {
+        this.game = game;
+    }
+
+    @Override
+    public void join(Player player, Journal journal) {
+        hand(player, journal.rod);
+        freshen(player, journal);
+    }
+
+    /** The fisherman gives everybody fresh bait on every new day, see {@link Bait}. */
+    private static void freshen(Player player, Journal journal) {
+        long today = LocalDate.now(DailyReward.NETWORK_ZONE).toEpochDay();
+        if (Bait.refresh(journal, today) > 0) {
+            player.sendMessage(Texts.text("<#6beb6b>★ <b>Świeża przynęta od rybaka!</b> <white>Przy następnych <yellow>"
+                    + journal.bait + "</yellow> braniach rzadkie ryby biorą częściej. Jutro dostaniesz nową."));
+        }
+    }
+
+    @Override
+    public void tick(Player player, Journal journal) {
+        if ((game.getServer().getCurrentTick() + player.getEntityId()) % DAY == 0) {
+            freshen(player, journal);
+        }
+        // A new rod waits until the fish of the old one is out of the water.
+        if (held.get(player.getUniqueId()) != journal.rod
+                && game.angler(player).filter(Angler::busy).isEmpty()) {
+            hand(player, journal.rod);
+            Sounds.rod(player);
+            player.sendActionBar(Texts.text("<white>W ręce: " + coloured(journal.rod)));
+        }
+    }
+
+    @Override
+    public void leave(Player player) {
+        held.remove(player.getUniqueId());
+    }
+
+    private void hand(Player player, Rod rod) {
+        held.put(player.getUniqueId(), rod);
+        player.getInventory().setItem(Hotbar.ROD, item(rod, game.getServer().isResourcePackRequired()));
+    }
+
+    /** The name of a rod in the colour of the island it comes from. */
+    static String coloured(Rod rod) {
+        return "<#" + "%06x".formatted(rod.island.colour) + "><b>" + rod.label + "</b></#"
+                + "%06x".formatted(rod.island.colour) + ">";
+    }
+
+    /** What the item of a rod looks like, in the hand and in the shop. */
+    static NamespacedKey model(Rod rod) {
+        return new NamespacedKey("mchosting", "lowisko/wedka_" + rod.id());
+    }
+
+    private static ItemStack item(Rod rod, boolean pictures) {
+        ItemStack item = new ItemStack(Material.FISHING_ROD);
+        item.editMeta(meta -> {
+            describe(meta, rod);
+            meta.setUnbreakable(true);
+            meta.addItemFlags(ItemFlag.HIDE_UNBREAKABLE);
+            if (pictures) {
+                meta.setItemModel(model(rod));
+            }
+        });
+        return item;
+    }
+
+    private static void describe(ItemMeta meta, Rod rod) {
+        meta.customName(Texts.item(coloured(rod)));
+        List<Component> lines = new ArrayList<>();
+        lines.add(Texts.item("<white>Szybkość <#8fe9ff>+" + rod.speed + "%</#8fe9ff>   Szczęście <#6beb6b>+" + rod.luck
+                + "%</#6beb6b>"));
+        lines.add(Texts.item("<white>Kontrola <#ffc93c>+" + rod.control + "%</#ffc93c>   Udźwig <#ff9e4a>"
+                + (rod.carries >= Rod.ANY ? "bez granic" : "do " + thousands(rod.carries) + " kg") + "</#ff9e4a>"));
+        if (rod.power != Power.BRAK) {
+            lines.add(Component.empty());
+            lines.add(Texts.item("<#ffc93c><b>" + rod.power.label));
+            lines.add(Texts.item("<white>" + rod.power.words));
+        }
+        lines.add(Component.empty());
+        lines.add(Texts.item("<yellow>Prawy przycisk</yellow><white>: zarzuć, a gdy spławik zniknie, zatnij."));
+        lines.add(Texts.item("<white>W czasie holu trzymaj <yellow>spację</yellow>."));
+        meta.lore(lines);
+    }
+
+    /** "1 200" and not "1200": easier to read for a child. */
+    static String thousands(long number) {
+        return "%,d".formatted(number).replace(',', ' ').replace('\u00a0', ' ').replace('.', ' ');
+    }
+
+    @Override
+    public List<LiteralArgumentBuilder<CommandSourceStack>> commands() {
+        return List.of(Commands.literal("wedka")
+                .requires(source -> source.getSender().hasPermission(UnderConstruction.ENTER))
+                .then(Commands.argument("wedka", StringArgumentType.word())
+                        .suggests((context, list) -> {
+                            Arrays.stream(Rod.values())
+                                    .map(Rod::id)
+                                    .filter(id -> id.startsWith(list.getRemainingLowerCase()))
+                                    .forEach(list::suggest);
+                            return list.buildFuture();
+                        })
+                        .executes(context -> {
+                            if (context.getSource().getExecutor() instanceof Player player) {
+                                take(player, StringArgumentType.getString(context, "wedka"));
+                            }
+                            return 1;
+                        })));
+    }
+
+    /** Puts a rod into the hand to try it out. */
+    private void take(Player player, String id) {
+        Journal journal = game.journal(player).orElse(null);
+        Rod rod = Arrays.stream(Rod.values())
+                .filter(each -> each.id().equalsIgnoreCase(id))
+                .findFirst()
+                .orElse(null);
+        if (journal == null) {
+            player.sendMessage(Texts.text("<red>Najpierw wejdź na łowisko: <yellow>/lowisko"));
+        } else if (rod == null) {
+            player.sendMessage(Texts.text("<red>Nie ma takiej wędki. Wybierz z podpowiedzi."));
+        } else {
+            journal.rods.add(rod);
+            journal.rod = rod;
+            player.sendMessage(Texts.text("<white>W ręce: " + coloured(rod)
+                    + (rod.power == Power.BRAK ? "" : "<white>. " + rod.power.words)));
+        }
+    }
+}
