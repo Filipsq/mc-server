@@ -22,7 +22,7 @@ final class ForgeVillage {
         int z = Volcano.Z;
         return List.of(
                 new Isle.Stand(Isle.Role.RYBAK, Island.WULKAN, x - 15.5, DECK + 1, z - 10.5, -60),
-                new Isle.Stand(Isle.Role.WEDKARZ, Island.WULKAN, x - 15.5, DECK + 1, z + 2.5, -90));
+                new Isle.Stand(Isle.Role.WEDKARZ, Island.WULKAN, x - 15.5, DECK + 1, z + 6.5, -90));
     }
 
     static void build(Site site, Hollow hollow) {
@@ -83,9 +83,9 @@ final class ForgeVillage {
                 for (int dx = WALL + 1; dx <= WALL + 6 && niche; dx++) {
                     site.set(dx, y, dz, "air");
                 }
-                site.box(WALL - 1, y, dz, WALL, y, dz, oval < 1 ? "smooth_basalt" : Volcano.rock(dz, y, 5));
+                site.box(WALL - 1, y, dz, WALL, y, dz, oval < 1 ? skin(WALL, y, dz) : Volcano.rock(dz, y, 5));
                 if (oval < 0.92 && y > SEA + 4) {
-                    site.set(WALL + 1, y, dz, "smooth_basalt");
+                    site.set(WALL + 1, y, dz, skin(WALL + 1, y, dz));
                 }
                 if (oval >= 0.92 && oval < 1.02) {
                     site.set(WALL + 1, y, dz, BRICKS);
@@ -95,17 +95,17 @@ final class ForgeVillage {
         for (int side : new int[] {-1, 1}) {
             // Eyes, brows and cheeks.
             for (int dz = 3; dz <= 6; dz++) {
-                for (int y = SEA + 11; y <= SEA + 12; y++) {
-                    site.set(WALL + 1, y, side * dz, dz == 4 || dz == 5 ? "shroomlight" : "black_concrete");
+                for (int y = SEA + 10; y <= SEA + 12; y++) {
+                    site.set(WALL + 1, y, side * dz, y == SEA + 10 && dz % 3 == 0 ? "black_concrete" : "shroomlight");
                     site.set(WALL + 2, y, side * dz, "air");
                 }
-                site.set(WALL + 2, SEA + 10, side * dz, BRICKS);
+                site.set(WALL + 2, SEA + 9, side * dz, "polished_andesite");
                 int brow = SEA + 13 + (dz >= 5 ? 1 : 0);
                 site.box(WALL + 2, brow, side * dz, WALL + 3, brow, side * dz, "deepslate_tiles");
             }
             site.box(WALL + 2, SEA + 13, side * 2, WALL + 3, SEA + 13, side * 2, "deepslate_tiles");
             site.box(WALL + 2, SEA + 14, side * 7, WALL + 3, SEA + 14, side * 7, "deepslate_tiles");
-            site.lump(WALL + 1.4, SEA + 8, side * 5.4, 1.6, 1.7, 2, Site.of("smooth_basalt"));
+            site.lump(WALL + 1.4, SEA + 8, side * 5.4, 1.6, 1.7, 2, ForgeVillage::skin);
             // The beard: pipes of basalt on both sides of the stream.
             for (int dz = 3; dz <= 9; dz++) {
                 int low = DECK + 1 + Math.max(0, dz - 6) * 2 + dz % 2;
@@ -116,17 +116,17 @@ final class ForgeVillage {
                 }
             }
         }
-        site.box(WALL + 2, SEA + 8, -1, WALL + 2, SEA + 14, 1, "smooth_basalt");
-        site.box(WALL + 3, SEA + 8, -1, WALL + 3, SEA + 9, 1, "smooth_basalt");
-        site.box(WALL + 3, SEA + 10, 0, WALL + 3, SEA + 13, 0, "smooth_basalt");
-        site.set(WALL + 4, SEA + 8, 0, "smooth_basalt");
+        site.box(WALL + 2, SEA + 8, -1, WALL + 2, SEA + 14, 1, "polished_andesite");
+        site.box(WALL + 3, SEA + 8, -1, WALL + 3, SEA + 9, 1, "polished_andesite");
+        site.box(WALL + 3, SEA + 10, 0, WALL + 3, SEA + 13, 0, "polished_andesite");
+        site.set(WALL + 4, SEA + 8, 0, "polished_andesite");
         site.box(WALL + 2, SEA + 15, -4, WALL + 2, SEA + 15, 4, "gilded_blackstone");
         for (int dz = -4; dz <= 4; dz += 2) {
             site.set(WALL + 2, SEA + 16, dz, "gilded_blackstone");
             site.set(WALL + 2, SEA + 17, dz, dz % 4 == 0 ? "gold_block" : "gilded_blackstone");
         }
         // The mouth and the fire.
-        site.box(WALL + 2, SEA + 7, -2, WALL + 3, SEA + 7, 2, "smooth_basalt");
+        site.box(WALL + 2, SEA + 7, -2, WALL + 3, SEA + 7, 2, "polished_andesite");
         site.box(WALL + 1, SEA + 5, -2, WALL + 1, SEA + 6, 2, "shroomlight");
         site.box(WALL + 2, DECK + 1, -2, WALL + 2, SEA + 6, 2, LAVA);
         for (int dx = WALL + 2; dx <= WALL + 5; dx++) {
@@ -149,35 +149,37 @@ final class ForgeVillage {
         }
     }
 
-    /** Anvils, a grindstone and a furnace: here the best rods are forged. */
+    private static String skin(int x, int y, int z) {
+        return Site.mix(x, y, z, 672, "andesite", "polished_andesite", "andesite", "stone");
+    }
+
+    /** Anvils, a grindstone and a furnace under a roof of copper: here the best rods are forged. */
     private static void forge(Site site) {
-        site.set(-17, DECK + 1, -2, "anvil[facing=north]");
-        site.set(-13, DECK + 1, 1, "smithing_table");
-        site.set(-13, DECK + 1, 2, "polished_blackstone");
-        site.set(-13, DECK + 1, 3, "polished_blackstone");
-        site.set(-13, DECK + 1, 4, "fletching_table");
-        site.set(-13, DECK + 2, 4, Plan.lantern(false));
-        site.set(-17, DECK + 1, 5, "grindstone[face=floor,facing=north]");
-        site.set(-17, DECK + 1, 6, BARREL);
-        site.box(-18, DECK + 1, 7, -18, DECK + 4, 7, "polished_basalt[axis=y]");
-        site.box(-18, DECK + 1, -5, -18, DECK + 4, -5, "polished_basalt[axis=y]");
-        site.box(-13, DECK + 1, 7, -13, DECK + 4, 7, "polished_basalt[axis=y]");
-        site.box(-13, DECK + 1, -5, -13, DECK + 4, -5, "polished_basalt[axis=y]");
-        // A roof on four pillars, open to the face behind it.
-        for (int dz = -6; dz <= 8; dz++) {
-            for (int dx = -19; dx <= -12; dx++) {
-                boolean edge = dx == -19 || dx == -12;
-                boolean second = dx == -18 || dx == -13;
-                if (edge) {
-                    site.set(dx, DECK + 5, dz, Plan.stairs("cut_copper", dx == -19 ? "east" : "west", false, false));
-                } else if (second) {
-                    site.set(dx, DECK + 5, dz, "cut_copper");
-                    site.set(dx, DECK + 6, dz, Plan.stairs("cut_copper", dx == -18 ? "east" : "west", false, false));
-                }
+        site.set(-17, DECK + 1, -1, "anvil[facing=north]");
+        site.set(-17, DECK + 1, 1, "smithing_table");
+        site.set(-13, DECK + 1, 5, BARREL);
+        site.set(-13, DECK + 1, 6, "smithing_table");
+        site.set(-13, DECK + 1, 7, "fletching_table");
+        site.set(-13, DECK + 1, 8, BARREL);
+        site.set(-13, DECK + 2, 8, Plan.lantern(false));
+        site.set(-18, DECK + 1, 6, "grindstone[face=floor,facing=east]");
+        site.set(-18, DECK + 1, 8, BARREL);
+        site.set(-18, DECK + 2, 8, BARREL);
+        for (int dx : new int[] {-19, -12}) {
+            for (int dz : new int[] {4, 10}) {
+                site.box(dx, DECK + 1, dz, dx, DECK + 3, dz, "polished_basalt[axis=y]");
             }
         }
-        site.set(-13, DECK + 4, 1, Plan.lantern(true));
-        site.set(-18, DECK + 4, 1, Plan.lantern(true));
+        for (int dx = -20; dx <= -11; dx++) {
+            for (int step = 0; step <= 3; step++) {
+                int y = DECK + 4 + step;
+                site.set(dx, y, 3 + step, Plan.stairs("cut_copper", "south", false, false));
+                site.set(dx, y, 11 - step, Plan.stairs("cut_copper", "north", false, false));
+            }
+            site.set(dx, DECK + 8, 7, "cut_copper_slab[type=bottom,waterlogged=false]");
+        }
+        site.set(-15, DECK + 6, 7, "polished_blackstone_brick_wall");
+        site.set(-15, DECK + 5, 7, Plan.lantern(true));
     }
 
     /** A small house of black brick with a copper roof and orange windows. */
@@ -268,13 +270,8 @@ final class ForgeVillage {
                 site.set(dx, DECK, dz, beam ? "polished_basalt[axis=z]" : dz == -8 ? "polished_deepslate" : BRICKS);
             }
             if (Math.floorMod(dx, 4) == 0 && dx > -11) {
-                for (int dz : new int[] {-10, -6}) {
-                    if (dz == -10 || dx < -8 || dx > 4) {
-                        pillar(site, dx, dz, DECK);
-                    } else {
-                        pillar(site, dx, dz, DECK);
-                    }
-                }
+                pillar(site, dx, -10, DECK);
+                pillar(site, dx, -6, DECK);
                 site.set(dx, DECK + 1, -10, "polished_blackstone_brick_wall");
                 site.set(dx, DECK + 2, -10, Plan.lantern(false));
             }
@@ -282,7 +279,7 @@ final class ForgeVillage {
         for (int[] ladder : new int[][] {{6, -8}, {-9, 14}}) {
             site.ladder(ladder[0], ladder[1], "east", SEA - 2, DECK);
             for (int y = SEA - 2; y <= DECK; y++) {
-                if (site.at(ladder[0] - 1, y, ladder[1]).equals("water")) {
+                if (!Joins.solid(site.at(ladder[0] - 1, y, ladder[1]))) {
                     site.set(ladder[0] - 1, y, ladder[1], "polished_basalt[axis=y]");
                 }
             }

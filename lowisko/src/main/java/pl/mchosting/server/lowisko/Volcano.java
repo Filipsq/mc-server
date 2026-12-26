@@ -75,7 +75,9 @@ final class Volcano implements Isle {
                 * Site.smooth((MOUTH + 1.5 - dx + rough * 3) / 5)
                 * Site.smooth((27 - beside + rough * 7) / 13)
                 * (dx > 20 ? 1 : 0);
-        rise = Math.max(rise, spur);
+        if (spur > 1) {
+            rise = Math.max(rise, spur);
+        }
         return rise < -20 ? NONE : SEA + (int) Math.floor(rise);
     }
 
@@ -183,7 +185,7 @@ final class Volcano implements Isle {
                     site.set(dx + way, top + tall - 1, dz, "stripped_dark_oak_log[axis=x]");
                     site.set(dx + 2 * way, top + tall, dz, "stripped_dark_oak_log[axis=y]");
                     site.set(dx, top + tall - 2, dz + way, "stripped_dark_oak_log[axis=z]");
-                } else if (top < SEA - 2 && top > SEA - 14 && roll > 0.985) {
+                } else if (top < SEA - 2 && top > SEA - 14 && roll > 0.985 && Math.abs(dz) > 30) {
                     site.set(dx, top + 1, dz, "sea_pickle[pickles=3,waterlogged=true]");
                 }
             }
@@ -276,7 +278,7 @@ final class Volcano implements Isle {
     public List<Harbour.Place> fishing() {
         return List.of(
                 new Harbour.Place("end of the iron pier", X + 4.5, DECK + 1, Z - 7.5, -70),
-                new Harbour.Place("south shore of the lagoon", X - 11.5, DECK + 1, Z + 10.5, -60),
+                new Harbour.Place("south shore of the lagoon", X - 11.5, DECK + 1, Z + 12.5, -60),
                 new Harbour.Place("path in the tunnel", X + 45.5, DECK + 1, Z - 4.5, -20));
     }
 

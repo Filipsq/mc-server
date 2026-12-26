@@ -131,9 +131,11 @@ final class Sea {
 
     /** The plain sea floor: shallow around the islands, deeper outside and very deep in the Abyss. */
     private static int deep(int x, int z) {
-        double shallow = 47 + Harbour.noise(x, z, 9, 7) * 5;
+        Island zone = zone(x, z);
+        // The drowned city lies so deep that ships pass over its roofs.
+        double shallow = (zone == Island.MIASTO ? 35 : 47) + Harbour.noise(x, z, 9, 7) * 5;
         double far = 34 + Harbour.noise(x, z, 21, 11) * 10;
-        double out = Math.clamp((zone(x, z).away(x, z) - 95) / 50, 0, 1);
+        double out = Math.clamp((zone.away(x, z) - 95) / 50, 0, 1);
         double floor = shallow + (far - shallow) * out;
         double hole = 1 - Math.hypot(x - ABYSS_X, z - ABYSS_Z) / ABYSS;
         return (int) (hole > 0 ? floor - Math.min(1, hole * 1.6) * (floor - 6) : floor);

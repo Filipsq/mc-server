@@ -70,6 +70,103 @@ final class Statue {
         snow(site, 7, SEA + 12, SEA + 33);
     }
 
+    private static String copper(int x, int y, int z) {
+        return Site.mix(
+                x,
+                y,
+                z,
+                511,
+                "oxidized_copper",
+                "oxidized_copper",
+                "prismarine",
+                "oxidized_cut_copper",
+                "weathered_copper");
+    }
+
+    /**
+     * The king of the drowned city, who stands on the bottom of the sea up to his waist in water. He looks to the east,
+     * from where the ships come, one hand with the trident high in the storm; the other arm has broken off.
+     */
+    static void king(Site site) {
+        int foot = site.floor(0, 0);
+        site.box(-8, foot + 1, -8, 8, foot + 3, 8, "stone_bricks");
+        for (int side : new int[] {-1, 1}) {
+            site.beam(0, foot + 3, side * 3.4, 0, SEA - 1, side * 2.8, 2.9, Statue::copper);
+        }
+        // The cloth around his hips, the chest and the shoulders.
+        site.lump(0, SEA + 1, 0, 5.2, 4.4, 6.6, Statue::copper);
+        for (int y = SEA + 3; y <= SEA + 17; y++) {
+            double part = (y - SEA - 3) / 14.0;
+            double wide = 5.4 + 2.6 * Math.sin(part * Math.PI * 0.62);
+            double deep = 3.6 + 1.3 * Math.sin(part * Math.PI * 0.8);
+            for (int dx = -6; dx <= 6; dx++) {
+                for (int dz = -9; dz <= 9; dz++) {
+                    if (Math.pow(Math.abs(dx) / deep, 2.4) + Math.pow(Math.abs(dz) / wide, 2.4) <= 1) {
+                        boolean belt = y <= SEA + 4;
+                        site.set(dx, y, dz, belt ? "gold_block" : copper(dx, y, dz));
+                    }
+                }
+            }
+        }
+        for (int side : new int[] {-1, 1}) {
+            site.lump(2.6, SEA + 14.4, side * 3.4, 2.6, 2.2, 3, Statue::copper);
+            site.lump(0, SEA + 17, side * 7.4, 3.2, 3, 3.2, Statue::copper);
+        }
+        // The arm with the trident.
+        site.beam(0, SEA + 17, 8, 2, SEA + 19, 14, 2.2, Statue::copper);
+        site.beam(2, SEA + 19, 14, 5, SEA + 27, 14, 1.9, Statue::copper);
+        site.lump(5, SEA + 28, 14, 2.4, 2.4, 2.4, Statue::copper);
+        site.beam(5, SEA - 2, 14, 5, SEA + 42, 14, 0.8, Site.of("oxidized_cut_copper"));
+        site.box(5, SEA + 40, 9, 5, SEA + 41, 19, "gold_block");
+        for (int dz : new int[] {9, 14, 19}) {
+            int tall = dz == 14 ? 51 : 48;
+            site.box(5, SEA + 41, dz, 5, SEA + tall, dz, "gold_block");
+            site.set(5, SEA + tall + 1, dz, "lightning_rod[facing=up,powered=false,waterlogged=false]");
+            site.box(4, SEA + tall - 2, dz, 6, SEA + tall - 2, dz, "gold_block");
+        }
+        // The stump of the other arm; the hand lies on the bottom.
+        site.beam(
+                0,
+                SEA + 17,
+                -8,
+                0,
+                SEA + 13,
+                -11,
+                2,
+                (x, y, z) -> Harbour.chance(x + y, z, 512) < 0.85 ? copper(x, y, z) : null);
+        site.beam(6, foot + 2, -14, 14, foot + 2, -18, 1.9, Statue::copper);
+        site.lump(16, foot + 2, -19, 3, 2, 3, Statue::copper);
+        // The head with hair, beard and crown.
+        site.beam(0, SEA + 18, 0, 0.6, SEA + 21, 0, 2.2, Statue::copper);
+        site.lump(0.6, SEA + 24, 0, 4, 4.6, 3.8, Statue::copper);
+        site.lump(-1.6, SEA + 23, 0, 4, 5, 4.6, Site.of("dark_prismarine"));
+        for (int y = SEA + 14; y <= SEA + 22; y++) {
+            int half = Math.min(3, (y - SEA - 12) / 2);
+            for (int dz = -half; dz <= half; dz++) {
+                int out = y > SEA + 19 ? 4 : 5;
+                site.box(3, y, dz, out, y, dz, Math.floorMod(dz * 2 + y, 3) == 0 ? "prismarine" : "dark_prismarine");
+            }
+        }
+        site.box(5, SEA + 22, 0, 5, SEA + 25, 0, "oxidized_copper");
+        for (int side : new int[] {-1, 1}) {
+            site.box(4, SEA + 24, side * 2, 4, SEA + 25, side * 2, "sea_lantern");
+            site.box(4, SEA + 26, side, 5, SEA + 26, side * 3, "dark_prismarine");
+        }
+        for (int step = 0; step < 40; step++) {
+            double angle = step * Math.PI / 20;
+            int dx = (int) Math.round(0.2 + Math.cos(angle) * 4.6);
+            int dz = (int) Math.round(Math.sin(angle) * 4.6);
+            boolean lost = step >= 24 && step < 29;
+            site.set(dx, SEA + 28, dz, "gold_block");
+            if (!lost) {
+                site.set(dx, SEA + 29, dz, "gold_block");
+                if (step % 5 == 0) {
+                    site.box(dx, SEA + 30, dz, dx, SEA + 32, dz, "gold_block");
+                }
+            }
+        }
+    }
+
     /** Snow on everything that lies open to the sky. */
     private static void snow(Site site, int reach, int low, int high) {
         for (int dx = -reach; dx <= reach; dx++) {

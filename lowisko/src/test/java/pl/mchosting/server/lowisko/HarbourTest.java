@@ -53,7 +53,18 @@ final class HarbourTest {
             allium bamboo_block:axis bamboo_fence:east,north,south,waterlogged,west bamboo_mosaic bamboo_planks black_concrete chiseled_stone_bricks flowering_azalea_leaves:persistent green_concrete green_terracotta jungle_fence:east,north,south,waterlogged,west jungle_planks jungle_slab:type,waterlogged light_blue_carpet light_blue_wool lime_terracotta moss_block moss_carpet orange_carpet orange_tulip orange_wool pearlescent_froglight:axis pink_carpet pink_terracotta pink_tulip pink_wool cobblestone_slab:type,waterlogged mossy_cobblestone_slab:type,waterlogged smooth_quartz smooth_sandstone stripped_jungle_log:axis torch verdant_froglight:axis water white_concrete yellow_carpet yellow_wool
             bone_block:axis soul_lantern:hanging,waterlogged soul_campfire:facing,lit,signal_fire,waterlogged
             red_terracotta calcite tuff snow:layers ice brown_wool brown_terracotta red_wool polished_diorite diorite
-            cobbled_deepslate light_gray_concrete
+            cobbled_deepslate light_gray_concrete gilded_blackstone cracked_polished_blackstone_bricks shroomlight
+            polished_blackstone_brick_wall:east,north,south,up,waterlogged,west polished_deepslate anvil:facing
+            polished_basalt:axis polished_blackstone polished_blackstone_bricks black_wool cut_copper
+            cut_copper_stairs:facing,half,shape,waterlogged cut_copper_slab:type,waterlogged smithing_table
+            iron_chain:axis,waterlogged crying_obsidian obsidian black_concrete_powder gray_concrete_powder gold_block
+            polished_blackstone_brick_slab:type,waterlogged orange_stained_glass bubble_column:drag
+            oxidized_copper weathered_copper oxidized_cut_copper weathered_cut_copper cyan_wool cyan_terracotta
+            oxidized_cut_copper_stairs:facing,half,shape,waterlogged oxidized_cut_copper_slab:type,waterlogged
+            prismarine_wall:east,north,south,up,waterlogged,west prismarine_brick_slab:type,waterlogged
+            prismarine_brick_stairs:facing,half,shape,waterlogged dark_prismarine_slab:type,waterlogged
+            dark_prismarine_stairs:facing,half,shape,waterlogged stone_brick_slab:type,waterlogged
+            stone_brick_wall:east,north,south,up,waterlogged,west sculk cyan_stained_glass gray_wool
             """;
 
     private static final Set<String> THIN = Set.of(
@@ -253,6 +264,7 @@ final class HarbourTest {
         for (int y = Harbour.SEA - 2; y <= Harbour.SEA + 11; y++) {
             String block = MAP.at(x, y, z);
             boolean sea = block.equals("water")
+                    || id(block).equals("bubble_column")
                     || y < Harbour.SEA
                             && Set.of("seagrass", "kelp", "kelp_plant").contains(id(block));
             if (y <= Harbour.SEA ? !sea : !block.equals("air")) {
