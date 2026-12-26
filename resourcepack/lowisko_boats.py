@@ -284,20 +284,20 @@ def lamp(level):
 
 
 def sonar(level):
-    """A box with a green picture of the deep, and a dish."""
+    """A low box with a green picture of the deep, later with a dish; the captain looks over it."""
     def draw(p):
         body = ("#46515e", "#38465c", "#2d3a66")[level]
-        p.put(-1, 0, -1, 0, 4, 0, IRON_DARK)
+        p.put(-1, 0, -1, 0, 1, 0, IRON_DARK)
         w = 3 + level
-        p.put(-w, 5, -2, w - 1, 9 + level, 0, body)
-        p.put(-w + 1, 6, 1, w - 2, 8 + level, 1, "#0d3b2e")
+        p.put(-w, 2, -2, w - 1, 5 + level, 0, body)
+        p.put(-w + 1, 3, 1, w - 2, 4 + level, 1, "#0d3b2e")
         green = lit("#59f7a1")
         for i in range(-w + 1, w - 1):
-            p.put(i, 6 + (i * i) % (2 + level), 1, i, 6 + (i * i) % (2 + level), 1, green)
+            p.put(i, 3 + (i * i) % (2 + level), 1, i, 3 + (i * i) % (2 + level), 1, green)
         if level:
-            p.put(-1, 10 + level, -1, 0, 12 + level, 0, IRON)
-            p.put(-3 - level, 13 + level, -1, 2 + level, 14 + level * 2, -1, GOLD if level == 2 else WHITE)
-            p.put(-1, 13 + level, 0, 0, 13 + level, 1, "#d8402f")
+            p.put(-1, 6 + level, -1, 0, 6 + level, 0, IRON)
+            p.put(-2 - level, 7 + level, -1, 1 + level, 8 + level, -1, GOLD if level == 2 else WHITE)
+            p.put(-1, 7 + level, 0, 0, 7 + level, 0, "#d8402f")
     return thing(draw)
 
 
@@ -412,7 +412,7 @@ def lodz():
         bar(26, 9, -1, 33, 9, 1, WHITE)
         bar(30, 9, -1, 31, 9, 1, "#d8402f")
     s.seats = [(0, 7, 4), (0, 7, 16)]
-    outfit(s, naped=(0, 9, 20), ladownia=(0, 2, -6), latarnia=(0, 9, -20), echosonda=(5, 7, -10), wyciagarka=(-5, 7, -9))
+    outfit(s, naped=(0, 9, 20), ladownia=(0, 2, -6), latarnia=(0, 9, -20), echosonda=(5, 7, -9), wyciagarka=(-5, 7, 11))
     return s
 
 
@@ -466,7 +466,7 @@ def zaglowka():
     s.seats = [(0, 8, 14), (0, 7, 20)]
     h.put(-4, 4, 18, 3, 6, 21, WHITE)
     h.put(-4, 6, 18, 3, 6, 21, "#1f6fb5")
-    outfit(s, naped=(0, 7, 22), ladownia=(0, 5, -14), latarnia=(-5, 7, 19), echosonda=(3, 10, 2), wyciagarka=(0, 10, -3))
+    outfit(s, naped=(0, 7, 22), ladownia=(0, 5, -14), latarnia=(-5, 7, 19), echosonda=(4, 10, 2), wyciagarka=(0, 10, -3))
     return s
 
 
