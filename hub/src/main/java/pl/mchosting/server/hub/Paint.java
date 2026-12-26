@@ -20,12 +20,9 @@ final class Paint {
     static final String DIRT = "@dirt";
     static final String ROCK = "@rock";
     static final String BARK = "@bark";
-    static final String MURK = "@murk";
-    static final String DEAD_BARK = "@deadbark";
     static final String OAK_LEAVES = "@oakleaves";
     static final String ELF_LEAVES = "@elfleaves";
     static final String FOX = "@fox";
-    static final String FOX_DARK = "@foxdark";
     static final String CREAM = "@cream";
     static final String KNIGHT = "@knight";
 
@@ -74,6 +71,7 @@ final class Paint {
             "vine",
             "petals",
             "wildflowers",
+            "litter",
             "campfire",
             "anvil",
             "bell",
@@ -249,22 +247,6 @@ final class Paint {
                 double groove = Noise.soft(x * 1.1, h * .14, z * 1.1, 23, 1.7);
                 yield pick(groove, .42, log("dark_oak_wood", "y"), .6, log("spruce_wood", "y"), log("oak_wood", "y"));
             }
-            case MURK ->
-                pick(
-                        grain * .55 + wide * .5,
-                        .3,
-                        log("dark_oak_wood", "y"),
-                        .42,
-                        "mossy_cobblestone",
-                        .56,
-                        "moss_block",
-                        .66,
-                        "podzol",
-                        .74,
-                        "pale_moss_block",
-                        "moss_block");
-            case DEAD_BARK ->
-                pick(patch, .5, log("dark_oak_wood", "y"), .62, log("pale_oak_wood", "y"), log("dark_oak_wood", "y"));
             case OAK_LEAVES ->
                 pick(grain + (wide - .5) * .5, .2, leaves("azalea"), .3, leaves("flowering_azalea"), leaves("oak"));
             case ELF_LEAVES ->
@@ -278,7 +260,6 @@ final class Paint {
                         leaves("oak"),
                         leaves("jungle"));
             case FOX -> pick(grain, .5, "orange_wool", .72, "orange_concrete", "orange_terracotta");
-            case FOX_DARK -> pick(grain, .6, "orange_terracotta", "terracotta");
             case CREAM -> pick(grain, .7, "white_wool", "white_concrete");
             case KNIGHT ->
                 pick(grain + (patch - .5) * .5, .55, "polished_andesite", .75, "stone", .9, "andesite", "smooth_stone");

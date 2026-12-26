@@ -21,27 +21,12 @@ final class ClosedGames {
 
     /** Tells the player why they cannot go into the game. */
     static void refuse(Player player, String gameId) {
-        String name =
-                HubDestination.byGameId(gameId).map(HubDestination::displayName).orElse("Ta gra");
+        String name = HubDestination.byGameId(gameId)
+                .map(game -> "Gra „" + game.displayName() + "”")
+                .orElse("Ta gra");
         player.sendActionBar(HubText.text(
                 "<yellow>⚠ <game> jest w budowie.</yellow> <gray>Na razie nie wpuszczamy graczy.",
                 Placeholder.unparsed("game", name)));
         player.playSound(REFUSED);
-    }
-
-    /**
-     * The name of a game for a menu, in MiniMessage; every third letter of a closed one is scrambled
-     * by the player's game. Our own text only, never something a player typed.
-     */
-    static String title(String gameId, String name) {
-        if (!UnderConstruction.includes(gameId)) {
-            return "<gold><b>" + name;
-        }
-        StringBuilder out = new StringBuilder("<gradient:#8dff5a:#35f0d0><b>");
-        for (int i = 0; i < name.length(); i++) {
-            char letter = name.charAt(i);
-            out.append(i % 3 == 2 && letter != ' ' ? "<obf>" + letter + "</obf>" : letter);
-        }
-        return out.append("</b></gradient>").toString();
     }
 }

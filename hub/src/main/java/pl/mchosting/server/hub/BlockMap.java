@@ -13,7 +13,7 @@ import java.util.Map;
 final class BlockMap {
 
     /** How far the map reaches to every side of the middle. */
-    static final int REACH = 74;
+    static final int REACH = 88;
 
     static final int LOW = -46;
     static final int HIGH = 78;

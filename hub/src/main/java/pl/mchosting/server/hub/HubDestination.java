@@ -2,6 +2,7 @@ package pl.mchosting.server.hub;
 
 import java.util.List;
 import java.util.Optional;
+import pl.mchosting.server.api.FishingGame;
 import pl.mchosting.server.api.Stats;
 
 /**
@@ -28,12 +29,12 @@ enum HubDestination {
             "NETHER_STAR",
             HubPoint.MINIGRY,
             List.of("Przywołaj bohaterów i pokonaj", "bossów solo lub w duecie!")),
-    LAS(
-            "las",
-            "Przeklęty Las",
-            "SPRUCE_SAPLING",
+    LOWISKO(
+            FishingGame.ID,
+            FishingGame.NAME,
+            "FISHING_ROD",
             HubPoint.MINIGRY,
-            List.of("Pilnuj ogniska przez 99 nocy,", "sam albo z drużyną.")),
+            List.of("Łów ryby, pływaj łódką po wyspach", "i spróbuj złowić potwora.")),
     SPLEEF(
             Stats.SPLEEF,
             "Spleef",

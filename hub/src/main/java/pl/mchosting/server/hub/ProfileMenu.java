@@ -13,6 +13,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
 import pl.mchosting.server.api.DailyReward;
+import pl.mchosting.server.api.FishingGame;
 import pl.mchosting.server.api.PlayableGame;
 import pl.mchosting.server.api.PlayerProfile;
 import pl.mchosting.server.api.ProfileService;
@@ -30,11 +31,10 @@ final class ProfileMenu {
     private static final int LOWY_SLOT = 28;
     private static final int SMECZ_SLOT = 30;
     private static final int LEGENDY_SLOT = 32;
-    private static final int LAS_SLOT = 34;
+    private static final int LOWISKO_SLOT = 34;
     private static final int CLOSE_SLOT = 53;
 
     private static final String LEGENDY = "legendy";
-    private static final String LAS = "las";
 
     private final ProfileService profiles;
     private final HubGames games;
@@ -80,11 +80,11 @@ final class ProfileMenu {
         gameCard(menu, LEGENDY_SLOT, player, LEGENDY, Material.NETHER_STAR, "<gold><b>Legendy", List.of());
         gameCard(
                 menu,
-                LAS_SLOT,
+                LOWISKO_SLOT,
                 player,
-                LAS,
-                Material.SPRUCE_SAPLING,
-                ClosedGames.title(LAS, "Przeklęty Las"),
+                FishingGame.ID,
+                Material.FISHING_ROD,
+                "<gold><b>" + FishingGame.NAME,
                 List.of());
         ItemStack close = item(Material.BARRIER, "<red>Zamknij", List.of());
         menu.set(

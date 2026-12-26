@@ -69,47 +69,6 @@ final class Shapes {
         }
     }
 
-    /** A bare, twisted tree with roots. */
-    static void deadTree(BlockMap map, Vec foot, double height, double lean, int seed) {
-        double angle = Noise.at(seed, 3, 8) * 6.28;
-        double dx = Math.cos(angle);
-        double dz = Math.sin(angle);
-        Vec b = foot.plus(-dx * 2, height * .35, -dz * 2);
-        Vec c = foot.plus(dx * lean, height * .6, dz * lean);
-        Vec tip = foot.plus(dx * lean, height, dz * lean);
-        tube(map, foot, b, c, tip, 1.5, .6, Paint.DEAD_BARK);
-        for (int i = 0; i < 6; i++) {
-            double way = angle + i * 2.2 + Noise.at(seed, i, 9);
-            double length = height * (.42 - i * .035);
-            Vec from = Vec.onCurve(foot, b, c, tip, .4 + .1 * i);
-            double sx = Math.cos(way) * length;
-            double sz = Math.sin(way) * length;
-            tube(
-                    map,
-                    from,
-                    from.plus(sx * .5, length * .1, sz * .5),
-                    from.plus(sx * .8, length * .3, sz * .8),
-                    from.plus(Math.cos(way + .4) * length, length * .75, Math.sin(way + .4) * length),
-                    .7,
-                    .4,
-                    Paint.DEAD_BARK);
-        }
-        for (int i = 0; i < 5; i++) {
-            double way = angle + i * 1.257;
-            double rx = Math.cos(way);
-            double rz = Math.sin(way);
-            tube(
-                    map,
-                    foot.plus(0, 1, 0),
-                    foot.plus(rx, .8, rz),
-                    foot.plus(rx * 2, 0, rz * 2),
-                    foot.plus(rx * 3, -1, rz * 3),
-                    .9,
-                    .5,
-                    Paint.DEAD_BARK);
-        }
-    }
-
     /** What a roof is made of: two kinds of stairs that mix in patches, and the full blocks behind them. */
     record Roof(String stairs, String otherStairs, String full, String otherFull) {
         static final Roof BRICK = new Roof("brick", "granite", "bricks", "granite");

@@ -14,12 +14,20 @@ final class Valley {
 
     static final int[] TOURNAMENT = {0, 18};
     static final int[] LEGENDS = {-26, 10};
-    static final int[] FOREST = {-36, -11};
     static final int[] RUIN = {36, -10};
-    private static final int[][] ENTRANCES = {HUNTERS, TOURNAMENT, LEGENDS, FOREST, RUIN};
+    private static final int[][] ENTRANCES = {HUNTERS, TOURNAMENT, LEGENDS, RUIN};
+
+    /** The entrance on the islet out in the void; the {@link Alley} leads there. */
+    static final int[] LAGOON = {-60, -11};
 
     /** z of the middle of the meadow; its x is 0. */
-    private static final int MEADOW_Z = -3;
+    static final int MEADOW_Z = -3;
+
+    /** x of the pool where the stream south of the alley begins. */
+    private static final int ALLEY_POOL = -20;
+
+    /** Ground without anything on it. */
+    private static final Set<String> GROUND = Set.of(Paint.GRASS, Paint.FOREST, "smooth_sandstone", Paint.COBBLE);
 
     private static final String[] FLOWERS = {
         "wildflowers",
@@ -52,13 +60,14 @@ final class Valley {
 
     /** The stream, the pond, cabins, woods and lamps, once the entrances and the great tree stand. */
     void furnish(Scene scene) {
-        stream();
+        streams();
         bridge();
         pond();
         hosts(scene);
         Shapes.cabin(new Frame(map, 15, 3, -33, Side.NORTH), Shapes.Roof.THATCH, 1);
         Shapes.cabin(new Frame(map, -16, 3, -33, Side.NORTH), Shapes.Roof.MOSSY, -1);
         woods();
+        Ways.lamps(map);
         lamps();
         hedge();
     }
@@ -67,6 +76,12 @@ final class Valley {
     void plant() {
         for (int x = -BlockMap.REACH; x <= BlockMap.REACH; x++) {
             for (int z = -BlockMap.REACH; z <= BlockMap.REACH; z++) {
+                if (map.top(x, z) == 0) {
+                    String prop = Ways.prop(x, z);
+                    if (prop != null && Paint.solid(map.get(x, 0, z))) {
+                        map.set(x, 1, z, prop);
+                    }
+                }
                 for (int h = 0; h < 16; h++) {
                     String soil = BlockMap.name(map.get(x, h, z));
                     boolean fertile = soil.equals("grass_block") || soil.equals("moss_block") || soil.equals("podzol");
@@ -79,6 +94,9 @@ final class Valley {
     }
 
     private void plant(int x, int h, int z, boolean forest) {
+        if (Noise.at(x, z, 54) > .25 + Ways.wild(x, z)) {
+            return;
+        }
         double chance = Noise.at(x, z, 51);
         boolean meadow = Noise.soft(x, 0, z, 52, 6) > .52;
         if (chance < .47) {
@@ -93,11 +111,18 @@ final class Valley {
 
     // ---- shape of the island ----------------------------------------------
 
-    /** 0 at the uneven edge of the island, about 1 in its middle, below 0 outside. */
+    /** 0 at the uneven edge of the ground, higher the further from it, below 0 outside. */
     static double inland(double x, double z) {
+        return Math.max(valley(x, z), LeviathanGate.islet(x, z));
+    }
+
+    /** {@link #inland} of the great island: about 1 in its middle. */
+    private static double valley(double x, double z) {
         double angle = Math.atan2(z - 5, x);
         double bays = Noise.soft(Math.cos(angle) * 30 + 50, 0, Math.sin(angle) * 30 + 50, 41, 9) - .5;
-        return 1 + bays * .22 - Math.hypot(x / 50, (z - 5) / 52);
+        // The bay that the bridge to the lagoon crosses.
+        double bay = Math.max(0, 1 - Math.hypot((x + 53) / 22, (z + 9) / 21));
+        return 1 + bays * .22 - Math.hypot(x / (x < 0 ? 48 : 50), (z - 5) / 52) - bay;
     }
 
     /** Distance from a point to the straight line between two others. */
@@ -108,35 +133,31 @@ final class Valley {
         return Math.hypot(x - ax - t * dx, z - az - t * dz);
     }
 
-    /** Distance to the nearest path. */
-    static double toPath(double x, double z) {
-        double nearest = toLine(x, z, 0, -24, 0, 0);
-        for (int[] entrance : ENTRANCES) {
-            boolean side = Math.abs(entrance[0]) > 30;
-            nearest = Math.min(nearest, toLine(x, z, 0, MEADOW_Z, entrance[0], side ? entrance[1] : entrance[1] - 4));
-        }
-        return Math.min(nearest, toLine(x, z, 5, -1, Climb.START_X, Climb.START_Z));
-    }
-
     /** Height of the ground: 0 in the open middle, hills around it, the highest under the great tree. */
     private static int height(int x, int z) {
-        double open = Math.min(Math.hypot(x, z - MEADOW_Z) - 19, toPath(x, z) - 5);
+        double valley = valley(x, z);
+        if (valley <= 0) {
+            return 0;
+        }
+        double open = Math.min(Math.hypot(x, z - MEADOW_Z) - 19, Ways.distance(x, z) - 5);
         for (int[] entrance : ENTRANCES) {
             double stretch = Math.abs(entrance[0]) > 30 ? 1 : 1.2;
             open = Math.min(open, Math.hypot(x - entrance[0], (z - entrance[1]) * stretch) - 13);
         }
         open = Math.min(open, Math.max(Math.abs(x) - 9, Math.abs(z + 25) - 8));
+        // The land on both sides of the alley is low, so that the lagoon is seen from the terrace.
+        open = Math.min(open, toLine(x, z, 0, -22, -44, -14) - 8);
+        open = Math.min(open, toLine(x, z, -14, -5, -44, -3) - 8);
         double rise = Math.clamp(open / 11, 0, 1);
-        double hills = rise * (2 + Noise.soft(x, 0, z, 31, 12) * 7) * Math.min(1, inland(x, z) * 5);
+        double hills = rise * (2 + Noise.soft(x, 0, z, 31, 12) * 7) * Math.min(1, valley * 5);
         double mound = Math.max(0, 1 - Math.hypot(x / 34.0, (z - 42) / 20.0));
         return (int) Math.round(hills + (z > 26 ? Math.min(8, mound * 18) : 0));
     }
 
     private static String cover(int x, int z, int height) {
-        double r = Math.hypot(x, z - MEADOW_Z);
-        boolean ring = r > 5.5 && r < 8.5 + Noise.at(x, z, 33);
-        if (ring || toPath(x, z) + (Noise.at(x, z, 32) - .5) * 1.2 < 2.4) {
-            return Paint.TRAIL;
+        String paving = Ways.paving(x, z);
+        if (paving != null) {
+            return paving;
         }
         return height > 2 && Noise.soft(x, 0, z, 34, 7) > .6 ? Paint.FOREST : Paint.GRASS;
     }
@@ -145,8 +166,11 @@ final class Valley {
     private void island(int x, int z) {
         double inland = inland(x, z);
         int top = height(x, z);
+        double thick = Math.max(
+                Math.pow(Math.clamp(valley(x, z) * 1.15, 0, 1), .8) * 30,
+                Math.pow(Math.clamp(LeviathanGate.islet(x, z) * 5, 0, 1), .7) * 22);
         double deep = 5
-                + Math.pow(Math.min(1, inland * 1.15), .8) * 30 * (.5 + Noise.soft(x, 0, z, 43, 8))
+                + thick * (.5 + Noise.soft(x, 0, z, 43, 8))
                 + Math.max(0, Noise.soft(x, 0, z, 45, 3.4) - .6) * 46 * Math.min(1, inland * 4);
         for (int h = top; h > -deep; h--) {
             boolean soil = h > -4 && (inland > .02 || h > top - 4);
@@ -200,44 +224,49 @@ final class Valley {
 
     // ---- water ------------------------------------------------------------
 
-    /** z of the middle of the stream. */
+    /** z of the middle of the stream. In the west it runs along the alley. */
     private static double streamZ(int x) {
         int far = Math.abs(x);
-        return -12.5 - far * .27 + Math.sin(x * .21) * 1.3 - Math.max(0, far - 20) * .12;
+        double middle = -12.5 - far * .27 + Math.sin(x * .21) * 1.3 - Math.max(0, far - 20) * .12;
+        return x < 0 ? Math.max(middle, -17.4 + Math.sin(x * .3) * .5) : middle;
     }
 
-    /** A stream across the valley in front of the terrace; it falls off the island on both sides. */
-    private void stream() {
+    /** The streams of the valley; they fall off the island at its edges. */
+    private void streams() {
         for (int x = -60; x <= 60; x++) {
-            double middle = streamZ(x);
-            for (int z = (int) middle - 5; z <= middle + 5; z++) {
-                double off = Math.abs(z - middle);
-                if (inland(x, z) <= 0 || off > 3.6) {
-                    continue;
-                }
-                for (int h = 1; h <= 9; h++) {
-                    if (map.get(x, h, z).startsWith("@")) {
-                        map.set(x, h, z, BlockMap.AIR);
-                    }
-                }
-                if (off > 2.2 + Noise.at(x, z, 5) * .8) {
-                    map.set(x, 0, z, Noise.at(x, z, 6) < .5 ? Paint.COBBLE : "moss_block");
-                    continue;
-                }
-                map.set(x, 0, z, "water");
-                map.set(x, -1, z, Noise.at(x, z, 7) < .12 ? "sea_lantern" : Paint.COBBLE);
-                map.set(x, -2, z, Paint.ROCK);
-                if (Noise.at(x, z, 8) < .06) {
-                    map.set(x, 1, z, "lily_pad");
+            stream(x, streamZ(x), 2.2);
+        }
+        // A second one on the other side of the alley, from a small pool.
+        for (int x = -60; x <= ALLEY_POOL; x++) {
+            stream(x, -5.4 + Math.sin(x * .4) * .4, Math.min(1.5, Math.sqrt(ALLEY_POOL - x)));
+        }
+    }
+
+    /** One row of blocks across a stream that is {@code half} blocks wide to each side of its middle. */
+    private void stream(int x, double middle, double half) {
+        double bank = half + 1.4;
+        for (int z = (int) (middle - bank); z <= middle + bank; z++) {
+            double off = Math.abs(z - middle);
+            if (valley(x, z) <= 0 || off > bank) {
+                continue;
+            }
+            for (int h = 1; h <= 9; h++) {
+                if (map.get(x, h, z).startsWith("@")) {
+                    map.set(x, h, z, BlockMap.AIR);
                 }
             }
-        }
-        for (int x = -BlockMap.REACH; x <= BlockMap.REACH; x++) {
-            for (int z = -45; z <= 0; z++) {
-                boolean mouth = Math.abs(x) > 24 && map.get(x, 0, z).equals("water") && inland(x, z) < .05;
-                if (mouth) {
-                    fall(x, z);
-                }
+            if (off > half + Noise.at(x, z, 5) * .8) {
+                map.set(x, 0, z, Noise.at(x, z, 6) < .5 ? Paint.COBBLE : "moss_block");
+                continue;
+            }
+            map.set(x, 0, z, "water");
+            map.set(x, -1, z, Noise.at(x, z, 7) < .12 ? "sea_lantern" : Paint.COBBLE);
+            map.set(x, -2, z, Paint.ROCK);
+            if (Noise.at(x, z, 8) < .06) {
+                map.set(x, 1, z, "lily_pad");
+            }
+            if (Math.abs(x) > 24 && valley(x, z) < .05) {
+                fall(x, z);
             }
         }
     }
@@ -245,7 +274,7 @@ final class Valley {
     private void fall(int x, int z) {
         int out = Integer.signum(x);
         int edge = x;
-        while (inland(edge, z) > 0) {
+        while (valley(edge, z) > 0) {
             map.set(edge, 0, z, "water");
             map.set(edge, 1, z, BlockMap.AIR);
             edge += out;
@@ -348,28 +377,22 @@ final class Valley {
     private void woods() {
         int[][] oaks = {
             {41, 8, 6},
-            {-43, 10, 7},
             {38, -24, 6},
-            {-37, -25, 6},
             {28, -33, 5},
-            {-28, -34, 5},
             {42, 20, 6},
             {-41, 24, 6},
+            {-43, 17, 5},
             {6, -40, 5},
-            {-8, -41, 6},
-            {43, -22, 5}
+            {-8, -41, 6}
         };
         for (int[] tree : oaks) {
             Shapes.tree(map, tree[0], soil(tree[0], tree[1], 9), tree[1], tree[2], 3.3, "oak_log", Paint.ELF_LEAVES);
         }
         String cherry = Paint.leaves("cherry");
-        for (int side : new int[] {-1, 1}) {
-            Shapes.tree(map, side * 15, soil(side * 15, -22, 9), -22, 5, 3.2, "cherry_log", cherry);
-            Shapes.tree(map, side * 46, soil(side * 46, 4, 6), 4, 6, 3.6, "cherry_log", cherry);
-        }
-        int[][] mushrooms = {
-            {44, -16, 5}, {-20, -23, 3}, {19, -22, 4}, {41, 14, 5}, {-41, 16, 5}, {22, -30, 7}, {-23, -31, 6}
-        };
+        Shapes.tree(map, 15, soil(15, -22, 9), -22, 5, 3.2, "cherry_log", cherry);
+        Shapes.tree(map, -27, soil(-27, -35, 9), -35, 5, 3.2, "cherry_log", cherry);
+        Shapes.tree(map, 46, soil(46, 4, 6), 4, 6, 3.6, "cherry_log", cherry);
+        int[][] mushrooms = {{41, -19, 5}, {19, -22, 4}, {41, 14, 5}, {22, -30, 7}};
         for (int[] m : mushrooms) {
             int ground = soil(m[0], m[1], 9);
             boolean big = m[2] > 4;
@@ -388,7 +411,7 @@ final class Valley {
             double angle = Math.PI * 2 * (k + .5) / 8;
             int x = (int) Math.round(Math.cos(angle) * 17.6);
             int z = (int) Math.round(MEADOW_Z + Math.sin(angle) * 17.6);
-            if (toPath(x, z) < 3 || z < -17) {
+            if (Ways.distance(x, z) < 3 || z < -17) {
                 continue;
             }
             Side inwards = Side.towards(-x, MEADOW_Z - z);
@@ -404,11 +427,8 @@ final class Valley {
             for (int z = -BlockMap.REACH; z <= BlockMap.REACH; z++) {
                 double inland = inland(x, z);
                 int top = map.top(x, z);
-                if (inland > .012
-                        && inland <= .034
-                        && top >= -2
-                        && top <= 12
-                        && !map.get(x, top, z).equals("water")) {
+                boolean bare = GROUND.contains(map.get(x, top, z));
+                if (bare && inland > .012 && inland <= .034) {
                     map.set(x, top + 1, z, Paint.OAK_LEAVES);
                 }
             }

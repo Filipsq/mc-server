@@ -638,7 +638,8 @@ HEADERS = {"polecane": "", "popularne": "", "wszystkie": ""}
 # Game pictures, 3 slots wide and 2 high. Tile kinds in this order; the picture of kind i in tile
 # row r is U+E010 + 0x10*r + i. Rows: two in the chest, two over the player's inventory (the hub
 # lends it to the menu while it is open).
-TILES = ["LOWY", "SPLEEF", "TNT_RUN", "PARKOUR", "DUELS", "UNKNOWN", "SMECZ", "LEGENDY", "LAS", "LAS_BUDOWA"]
+TILES = ["LOWY", "SPLEEF", "TNT_RUN", "PARKOUR", "DUELS", "UNKNOWN", "SMECZ", "LEGENDY", "LOWISKO",
+         "LOWISKO_BUDOWA"]
 TILE_ROW_TOPS = [35, 71, 138, 176]
 TILE_W, TILE_H = 54, 36  # pixels in the window
 TILE = TILE_H
@@ -852,30 +853,6 @@ def paint_duels(d, big):
     d.ellipse((20 * u, 14 * u, 28 * u, 22 * u), outline="#ffeb3b", width=int(u))
 
 
-def paint_las(d, big):
-    """Przeklęty Las: a pale crescent moon over spruces, a campfire and fireflies (above the name band)."""
-    u = big / 36
-    d.ellipse((21 * u, 1.5 * u, 31 * u, 11.5 * u), fill=(236, 244, 214, 255))
-    d.ellipse((24.5 * u, 0 * u, 33.5 * u, 9.5 * u), fill=(0, 0, 0, 0))
-    spruces = ((5, 27.5, 21, (22, 96, 54, 255)), (31, 27.5, 23, (18, 82, 46, 255)), (12.5, 27.5, 15, (34, 122, 68, 255)))
-    for cx, base, h, color in spruces:
-        for k in range(3):
-            top = base - h + k * h * 0.24
-            w = h * 0.13 * (k + 1.4)
-            d.polygon([(cx * u, top * u), ((cx - w) * u, (top + h * 0.4) * u), ((cx + w) * u, (top + h * 0.4) * u)],
-                      fill=color, outline=(8, 30, 18, 255))
-        d.rectangle(((cx - 0.9) * u, (base - 3) * u, (cx + 0.9) * u, base * u), fill=(74, 46, 26, 255))
-    # Campfire in the middle, its light on the ground.
-    d.ellipse((13 * u, 24.5 * u, 25 * u, 28 * u), fill=(255, 150, 60, 110))
-    d.line((15 * u, 26.6 * u, 23 * u, 25 * u), fill=(96, 60, 32, 255), width=int(1.3 * u))
-    d.line((15 * u, 25 * u, 23 * u, 26.6 * u), fill=(110, 70, 36, 255), width=int(1.3 * u))
-    d.polygon([(15.5 * u, 25.6 * u), (19 * u, 15 * u), (22.5 * u, 25.6 * u)], fill=(255, 104, 24, 255))
-    d.polygon([(16.8 * u, 25.6 * u), (19 * u, 18.5 * u), (21.2 * u, 25.6 * u)], fill=(255, 196, 64, 255))
-    d.polygon([(18 * u, 25.6 * u), (19 * u, 21.5 * u), (20 * u, 25.6 * u)], fill=(255, 246, 190, 255))
-    for x, y in ((10, 13), (26.5, 15), (34, 10), (2.5, 8), (24, 21), (7.5, 21.5)):
-        d.ellipse(((x - 0.8) * u, (y - 0.8) * u, (x + 0.8) * u, (y + 0.8) * u), fill=(220, 255, 120, 255))
-
-
 def paint_smecz(d, big):
     u = big / 48
     # The net across the bottom: two posts, the white tape and a grid.
@@ -896,57 +873,6 @@ def paint_smecz(d, big):
     d.arc((cx - r * 0.9, cy - r * 0.9, cx + r * 0.9, cy + r * 0.9), 200, 340, fill="#1e3a8a", width=int(0.8 * u))
 
 
-def tile_las_budowa():
-    """Przeklęty Las while it is a building site: the forest as a broken hologram, its name half decoded."""
-    import random
-
-    dice = random.Random(41)
-    W, H = TILE_W * K, TILE_H * K
-    u = H / 36
-    scene = gradient((W, H), "#0a1030", "#0d5a5c")
-    square = Image.new("RGBA", (H, H), (0, 0, 0, 0))
-    paint_las(ImageDraw.Draw(square), H)
-    scene.alpha_composite(square, ((W - H) // 2, 0))
-    # A hologram: one cold colour, with strips of the picture knocked sideways.
-    grey = scene.convert("L")
-    scene = Image.merge("RGBA", (grey.point(lambda v: int(v * 0.22)), grey.point(lambda v: min(255, int(v * 0.95 + 14))),
-                                 grey.point(lambda v: min(255, int(v * 0.9 + 44))), Image.new("L", (W, H), 255)))
-    for top, height, shift in ((4, 1.6, 3), (9.5, 1, -4), (13, 2.2, 2), (18.5, 1.2, -3)):
-        strip = scene.crop((0, int(top * u), W, int((top + height) * u)))
-        scene.paste(strip, (int(shift * u), int(top * u)))
-    lines = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(lines)
-    for y in range(0, 36, 2):
-        d.rectangle((0, y * u, W, (y + 0.7) * u), fill=(0, 8, 20, 90))
-    for _ in range(9):
-        x, y, long = dice.uniform(1, 50), dice.uniform(3, 21), dice.uniform(1.5, 5)
-        d.rectangle((x * u, y * u, (x + long) * u, (y + 0.8) * u), fill=dice.choice([(255, 60, 170, 230),
-                                                                                    (60, 245, 255, 230)]))
-    scene = Image.alpha_composite(scene, lines)
-    # The warning tape above, then the dark band with the name.
-    d = ImageDraw.Draw(scene)
-    d.rectangle((0, 21.5 * u, W, 26 * u), fill="#ffc81e")
-    for x in range(-6, 60, 6):
-        d.polygon([(x * u, 26 * u), ((x + 3) * u, 26 * u), ((x + 6) * u, 21.5 * u), ((x + 3) * u, 21.5 * u)],
-                  fill="#15151a")
-    small = font(int(4.4 * u))
-    label = "W BUDOWIE"
-    wide = small.getlength(label)
-    d.rectangle(((W - wide) / 2 - 1.6 * u, 21.5 * u, (W + wide) / 2 + 1.6 * u, 26 * u), fill="#ffc81e")
-    d.text(((W - wide) / 2, 21.1 * u), label, font=small, fill="#15151a")
-    d.rectangle((0, 26 * u, W, H), fill=(6, 10, 20, 255))
-    # The name with some letters still scrambled, and its cyan and pink ghosts.
-    name = "Pr#ek!ęty L$s"
-    f = font(int(6 * u))
-    x, y = (W - f.getlength(name)) / 2, 27 * u
-    d.text((x - 0.7 * u, y - 0.3 * u), name, font=f, fill="#ff2fa0")
-    d.text((x + 0.7 * u, y + 0.3 * u), name, font=f, fill="#19e6ff")
-    for i, letter in enumerate(name):
-        broken = letter in "#!$"
-        d.text((x + f.getlength(name[:i]), y), letter, font=f, fill="#5dffb0" if broken else "#ffffff")
-    return finish_tile(scene)
-
-
 TILE_LOOKS = {
     "LOWY": tile_lowy,
     "SPLEEF": lambda: tile("Spleef", "#4fc3f7", "#b3e5fc", paint_spleef),
@@ -956,8 +882,6 @@ TILE_LOOKS = {
     "UNKNOWN": tile_unknown,
     "LEGENDY": lambda: tile("Legendy", "#1a104b", "#aa41fc", legendy.crown),
     "SMECZ": lambda: tile("Smecz!", "#ffb02e", "#ff5a3c", paint_smecz),
-    "LAS": lambda: tile("Przeklęty Las", "#1c2b66", "#2f8f5b", paint_las),
-    "LAS_BUDOWA": tile_las_budowa,
 }
 
 

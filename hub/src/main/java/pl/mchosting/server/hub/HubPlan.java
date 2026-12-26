@@ -19,25 +19,17 @@ final class HubPlan {
     /** The inside of an entrance: walking into it joins the game. */
     record Gate(String gameId, int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {}
 
-    /**
-     * The entrance of a game that is still being built: the middle of its first row of blocks, at the
-     * height players stand on, and the way it faces. Its signs are put up by {@link SiteSigns}.
-     */
-    record Site(String gameId, double x, double y, double z, float yaw) {}
-
     /** On the terrace, looking over the bridge at the entrances and the tree. */
     static final Spot SPAWN = new Spot(0.5, FLOOR_Y + 3, -22.5, 0f, -8f);
 
     private final BlockMap map;
     private final Scene scene;
     private final List<Gate> gates;
-    private final List<Site> sites;
 
-    private HubPlan(BlockMap map, Scene scene, List<Gate> gates, List<Site> sites) {
+    private HubPlan(BlockMap map, Scene scene, List<Gate> gates) {
         this.map = map;
         this.scene = scene;
         this.gates = gates;
-        this.sites = sites;
     }
 
     static HubPlan create() {
@@ -46,18 +38,18 @@ final class HubPlan {
         Frame hunters = entrance(map, Valley.HUNTERS, Side.SOUTH);
         Frame tournament = entrance(map, Valley.TOURNAMENT, Side.SOUTH);
         Frame legends = entrance(map, Valley.LEGENDS, Side.SOUTH);
-        Frame forest = entrance(map, Valley.FOREST, Side.WEST);
-        boolean forestClosed = UnderConstruction.includes("las");
+        Frame lagoon = entrance(map, Valley.LAGOON, Side.WEST);
 
         Valley valley = new Valley(map);
         valley.ground();
         HuntersGate.build(hunters, scene);
         TournamentGate.build(tournament, scene);
         LegendsGate.build(legends, scene);
-        ForestGate.build(forest, scene, forestClosed);
+        LeviathanGate.build(lagoon, scene, UnderConstruction.includes(LeviathanGate.GAME));
         RuinGate.build(entrance(map, Valley.RUIN, Side.EAST), scene);
         WorldTree.build(map);
         valley.furnish(scene);
+        Alley.build(lagoon);
         Climb.build(map, scene);
         scene.label(new Vec(0, 38.5, 24), Scene.gradient("mchosting.pl", "#f4ffc0", "#8dffc0"), 11, 180f, false);
         Paint.finish(map);
@@ -68,9 +60,8 @@ final class HubPlan {
                 gate("lowy", hunters, 5),
                 gate("smecz", tournament, 4),
                 gate("legendy", legends, 5),
-                gate("las", forest, 5));
-        List<Site> sites = forestClosed ? List.of(site("las", forest)) : List.of();
-        return new HubPlan(map, scene, gates, sites);
+                gate(LeviathanGate.GAME, lagoon, 4));
+        return new HubPlan(map, scene, gates);
     }
 
     private static Frame entrance(BlockMap map, int[] at, Side into) {
@@ -94,10 +85,6 @@ final class HubPlan {
                 Math.max(z0, z1));
     }
 
-    private static Site site(String gameId, Frame l) {
-        return new Site(gameId, l.x0() + .5, FLOOR_Y + 1, l.z0() + .5, l.front().yaw());
-    }
-
     BlockMap map() {
         return map;
     }
@@ -108,9 +95,5 @@ final class HubPlan {
 
     List<Gate> gates() {
         return gates;
-    }
-
-    List<Site> sites() {
-        return sites;
     }
 }

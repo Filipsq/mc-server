@@ -41,8 +41,9 @@ final class SceneStage {
     /** Texts of this size and bigger are meant to be read from the other end of the island. */
     private static final float BIG_TEXT = 3f;
 
-    private static final float FAR = 4f;
     private static final float HOST_WIDTH = 2.3f;
+    /** The most that a model of an item can reach from its middle, in blocks. */
+    private static final float MODEL_REACH = 1.5f;
 
     private final Plugin plugin;
     private final World world;
@@ -52,7 +53,7 @@ final class SceneStage {
     private final List<Entity> entities = new ArrayList<>();
     private final List<Figures.Figure> figures = new ArrayList<>();
     private final Map<TextDisplay, String> counters = new HashMap<>();
-    private final Map<ItemDisplay, Float> turning = new HashMap<>();
+    private final Map<ItemDisplay, Scene.Model> moving = new HashMap<>();
     private final Map<UUID, Scene.Host> hosts = new HashMap<>();
     private int step;
 
@@ -85,11 +86,11 @@ final class SceneStage {
         entities.clear();
         figures.clear();
         counters.clear();
-        turning.clear();
+        moving.clear();
         hosts.clear();
     }
 
-    /** Turns the models, renews the numbers and puts up again what somebody removed. */
+    /** Moves the models, renews the numbers and puts up again what somebody removed. */
     void tick() {
         if (world.getPlayers().isEmpty()) {
             return;
@@ -99,8 +100,9 @@ final class SceneStage {
             open();
             return;
         }
-        turning.forEach((model, degrees) -> model.setRotation(model.getYaw() + degrees, 0));
-        if (++step % COUNT_STEPS == 0) {
+        step++;
+        moving.forEach((display, model) -> display.teleport(place(model)));
+        if (step % COUNT_STEPS == 0) {
             refreshCounters();
         }
     }
@@ -119,17 +121,20 @@ final class SceneStage {
     }
 
     private Location at(double x, double y, double z, float yaw) {
-        Location at = new Location(world, x, y, z, yaw, 0);
-        // The chunks of the plaza stay loaded, or its people would vanish whenever nobody is near.
-        world.addPluginChunkTicket(at.getBlockX() >> 4, at.getBlockZ() >> 4, plugin);
-        return at;
+        keepLoaded(x, z);
+        return new Location(world, x, y, z, yaw, 0);
+    }
+
+    /** The chunks of the plaza stay loaded, or its people would vanish whenever nobody is near. */
+    private void keepLoaded(double x, double z) {
+        world.addPluginChunkTicket((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4, plugin);
     }
 
     private void spawn(Scene.Label label) {
         boolean turns = label.yaw() == null;
         Location at = at(label.x(), label.y(), label.z(), turns ? 0 : label.yaw());
         TextDisplay display = world.spawn(at, TextDisplay.class, text -> {
-            prepare(text, label.scale(), label.scale() >= BIG_TEXT ? FAR : 1);
+            prepare(text, label.scale(), label.scale() >= BIG_TEXT ? Scene.FAR : 1);
             text.setBillboard(turns ? Display.Billboard.CENTER : Display.Billboard.FIXED);
             text.setLineWidth(1000);
             text.setAlignment(TextDisplay.TextAlignment.CENTER);
@@ -144,11 +149,28 @@ final class SceneStage {
         }
     }
 
-    private void spawn(Scene.Model model) {
+    /** Where the display of a model has to be at the end of this step. */
+    private Location place(Scene.Model model) {
+        Scene.Pose pose = model.after(step * STEP_TICKS);
         // An item in a display shows its back to where the display looks.
-        Location at = at(model.x(), model.y(), model.z(), model.yaw() + 180);
-        ItemDisplay display = world.spawn(at, ItemDisplay.class, item -> {
-            prepare(item, model.scale(), FAR);
+        return new Location(world, pose.x(), pose.y() - reach(model), pose.z(), pose.yaw() + 180, 0);
+    }
+
+    /** How far below the middle of its model a display is: the box that says when to draw it stands on the display. */
+    private static float reach(Scene.Model model) {
+        return MODEL_REACH * model.scale();
+    }
+
+    private void spawn(Scene.Model model) {
+        keepLoaded(model.x(), model.z());
+        ItemDisplay display = world.spawn(place(model), ItemDisplay.class, item -> {
+            prepare(item, model.scale(), model.range());
+            // With a box, players do not draw what is behind their back.
+            item.setDisplayWidth(2 * reach(model));
+            item.setDisplayHeight(2 * reach(model));
+            Transformation middle = item.getTransformation();
+            middle.getTranslation().set(0, reach(model), 0);
+            item.setTransformation(middle);
             ItemStack stack = ItemStack.of(Material.PAPER);
             stack.editMeta(meta -> meta.setItemModel(new NamespacedKey(HubPack.NAMESPACE, model.item())));
             item.setItemStack(stack);
@@ -156,8 +178,8 @@ final class SceneStage {
             item.setTeleportDuration((int) STEP_TICKS);
         });
         entities.add(display);
-        if (model.turnTicks() > 0) {
-            turning.put(display, 360f * STEP_TICKS / model.turnTicks());
+        if (!model.motion().equals(Scene.Motion.STILL)) {
+            moving.put(display, model);
         }
     }
 

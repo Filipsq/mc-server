@@ -268,10 +268,7 @@ final class ModeMenu {
         stack.editMeta(meta -> {
             boolean closed =
                     destination.gameId().filter(UnderConstruction::includes).isPresent();
-            meta.customName(HubText.item(destination
-                    .gameId()
-                    .map(id -> ClosedGames.title(id, destination.displayName()))
-                    .orElse("<gold><b>" + destination.displayName())));
+            meta.customName(HubText.item("<gold><b>" + destination.displayName()));
             List<Component> lore = new ArrayList<>();
             if (closed) {
                 lore.add(HubText.item("<yellow>⚠ W budowie"));

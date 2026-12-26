@@ -1,8 +1,8 @@
 # Przeklęty Las
 
-**W budowie od 23.12.2026.** Do Lasu wchodzą tylko Właściciel i Admin (uprawnienie `mchosting.budowa.wejscie`). Brama na spawnie wygląda jak plac budowy, a w menu gier jest kafelek „W budowie”. Aby otworzyć grę dla wszystkich, usuń `"las"` ze zbioru `GAMES` w `core-api/.../UnderConstruction.java`. Po restarcie serwera brama sama wróci do gotowego wyglądu.
+**W budowie od 23.12.2026.** Do Lasu wchodzą tylko Właściciel i Admin (uprawnienie `mchosting.budowa.wejscie`). Od 26.12.2026 nie ma go w hubie ani w menu gier: jego miejsce zajęła gra „Jak złowić Lewiatana”. Aby otworzyć Las dla wszystkich, usuń `"las"` ze zbioru `GAMES` w `core-api/.../UnderConstruction.java` i dodaj mu wejście w hubie oraz kafelek w menu (dawne, z sową, są w historii gita, PR 317).
 
-Wejdź z hubu przez zielony portal lub wpisz `/las`. W leśnym lobby kliknij PPM wełnę, żeby wybrać limit drużyny. Zielona oznacza grę solo, niebieska 2 osoby, żółta 4, czerwona 6. Ponowne kliknięcie opuszcza kolejkę. Start po 15 sekundach, przy komplecie za maksymalnie 5 sekund. Mniejszy skład też wystartuje.
+Wpisz `/las`. W leśnym lobby kliknij PPM wełnę, żeby wybrać limit drużyny. Zielona oznacza grę solo, niebieska 2 osoby, żółta 4, czerwona 6. Ponowne kliknięcie opuszcza kolejkę. Start po 15 sekundach, przy komplecie za maksymalnie 5 sekund. Mniejszy skład też wystartuje.
 
 Pierwsza osoba w kolejce może raz wpisać `/las zapros`. Zaproszenie trafia do wszystkich znajomych w hubie i wydłuża odliczanie do 30 sekund. Dołącz przez menu znajomych przed startem. Kolejki są publiczne. W lobby kliknij kupca, postać klasy lub pulpit z rankingiem. Za polami wyboru drużyny zobaczysz modele potworów.
 

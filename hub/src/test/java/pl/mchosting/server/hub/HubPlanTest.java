@@ -104,7 +104,7 @@ class HubPlanTest {
     @Test
     void everyGameHasOneEntrance() {
         List<String> games = PLAN.gates().stream().map(HubPlan.Gate::gameId).toList();
-        assertEquals(Set.of("lowy", "smecz", "legendy", "las"), Set.copyOf(games));
+        assertEquals(Set.of("lowy", "smecz", "legendy", LeviathanGate.GAME), Set.copyOf(games));
         assertEquals(4, games.size());
     }
 
@@ -113,9 +113,10 @@ class HubPlanTest {
         for (HubPlan.Gate gate : PLAN.gates()) {
             int wide = gate.maxX() - gate.minX();
             int deep = gate.maxZ() - gate.minZ();
-            // GateRegion.wayOut finds the way out of a closed gate by this.
-            assertEquals(gate.gameId().equals("las") ? 2 : 6, wide, gate.gameId());
-            assertEquals(gate.gameId().equals("las") ? 6 : 2, deep, gate.gameId());
+            // GateRegion.wayOut finds the way out of a closed gate by this. The tunnel of the lagoon goes west.
+            boolean west = gate.gameId().equals(LeviathanGate.GAME);
+            assertEquals(west ? 2 : 6, wide, gate.gameId());
+            assertEquals(west ? 6 : 2, deep, gate.gameId());
             for (int x = gate.minX(); x <= gate.maxX(); x++) {
                 for (int z = gate.minZ(); z <= gate.maxZ(); z++) {
                     for (int y = gate.minY(); y <= gate.maxY(); y++) {
@@ -144,38 +145,37 @@ class HubPlanTest {
     }
 
     @Test
-    void aGameThatIsBeingBuiltHasASiteAtItsGate() {
-        List<String> sites = PLAN.sites().stream().map(HubPlan.Site::gameId).toList();
-        for (HubPlan.Gate gate : PLAN.gates()) {
-            assertEquals(UnderConstruction.includes(gate.gameId()), sites.contains(gate.gameId()), gate.gameId());
+    void theFishOfTheLagoonSwimInWaterAllTheWayAround() {
+        int fish = 0;
+        for (Scene.Model model : PLAN.scene().models()) {
+            int turn = Math.abs(model.motion().turnTicks());
+            if (model.motion().radius() == 0) {
+                continue;
+            }
+            fish++;
+            for (int tick = 0; tick < turn; tick += 5) {
+                Scene.Pose at = model.after(tick);
+                int h = (int) Math.floor(at.y()) - HubPlan.FLOOR_Y;
+                String block = BlockMap.name(MAP.get((int) Math.floor(at.x()), h, (int) Math.floor(at.z())));
+                assertTrue(Set.of("water", "seagrass").contains(block), model.item() + " swims into " + block);
+            }
         }
-        for (HubPlan.Site site : PLAN.sites()) {
-            HubPlan.Gate gate = PLAN.gates().stream()
-                    .filter(one -> one.gameId().equals(site.gameId()))
-                    .findFirst()
-                    .orElseThrow();
-            // The signs face away from the inside of the gate.
-            double middleX = (gate.minX() + gate.maxX() + 1) / 2.0;
-            double middleZ = (gate.minZ() + gate.maxZ() + 1) / 2.0;
-            double angle = Math.toRadians(site.yaw());
-            double front = (middleX - site.x()) * -Math.sin(angle) + (middleZ - site.z()) * Math.cos(angle);
-            assertTrue(front < -4, "the signs of " + site.gameId() + " look into the tunnel");
-        }
+        assertTrue(fish > 0, "no fish in the lagoon");
     }
 
     @Test
-    void loosePixelsAndTheEyeOfTheOwlHangInFreeAir() {
-        Frame forest = new Frame(MAP, Valley.FOREST[0], 0, Valley.FOREST[1], Side.WEST);
-        assertFalse(ForestGate.pixels().isEmpty());
-        for (ForestGate.Cell cell : ForestGate.pixels()) {
-            assertTrue(free(forest.x(cell.u(), cell.d()), cell.h(), forest.z(cell.u(), cell.d())), cell.toString());
-        }
-        ForestGate.Cell hook = ForestGate.HOOK;
-        for (int u = -2; u <= 2; u++) {
-            for (int down = 1; down <= 5; down++) {
-                int x = forest.x(hook.u() + u, hook.d());
-                int z = forest.z(hook.u() + u, hook.d());
-                assertTrue(free(x, hook.h() - down, z), "the eye touches something " + u + " " + down);
+    void aFishLooksWhereItSwims() {
+        for (int turn : new int[] {400, -400}) {
+            Scene.Motion circle = new Scene.Motion(turn, 5, 0);
+            Scene.Model model = new Scene.Model("ryba", 10, 100, 20, 1, 30, circle, 1);
+            for (int tick = 0; tick < 400; tick += 50) {
+                Scene.Pose now = model.after(tick);
+                Scene.Pose next = model.after(tick + 1);
+                assertEquals(5, Math.hypot(now.x() - 10, now.z() - 20), 1e-6);
+                // The nose of a model points to the north when its south side looks to the south (yaw 0).
+                double angle = Math.toRadians(now.yaw() + 180);
+                double ahead = (next.x() - now.x()) * -Math.sin(angle) + (next.z() - now.z()) * Math.cos(angle);
+                assertEquals(Math.hypot(next.x() - now.x(), next.z() - now.z()), ahead, 1e-3, turn + " " + tick);
             }
         }
     }

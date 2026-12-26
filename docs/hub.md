@@ -1,6 +1,6 @@
 # Hub „Wielkie drzewo”
 
-Jedna wyspa z ogromnym drzewem, strumieniem i czterema wejściami do gier. Świat `hub_drzewo`, pusty dookoła, zawsze południe.
+Wyspa z ogromnym drzewem, strumieniem i czterema wejściami do gier. Jedno z nich stoi na osobnej wysepce, do której prowadzi most. Świat `hub_drzewo`, pusty dookoła, zawsze południe.
 
 ## Układ (patrząc od startu na południe)
 
@@ -10,11 +10,18 @@ Jedna wyspa z ogromnym drzewem, strumieniem i czterema wejściami do gier. Świa
 | Łowcy Okazów | po lewej, wielki lis | `HuntersGate` |
 | Smecz! | na wprost, puchar i piłka | `TournamentGate` |
 | Legendy | po prawej, zamek z rycerzami | `LegendsGate` |
-| Przeklęty Las | dalej w prawo, sowa | `ForestGate` |
+| Jak złowić Lewiatana | w prawo, na końcu alejki, na własnej wysepce (-60, -11): laguna, głowa Lewiatana i wędka | `LeviathanGate`, `Leviathan` |
+| Alejka do łowiska | pomost przez szkielet węża morskiego i most nad przepaścią | `Alley` |
 | Wolne miejsce na następną grę | dalej w lewo, ruina „Wkrótce” | `RuinGate` |
 | Parkour „Na szczyt drzewa” | start obok wejścia Łowców (12, 8), meta w koronie | `Climb` |
 
-Na placu stoją Herold (menu gier) i Kupiec (sklep mcoin), przy starcie parkouru Zegarmistrz.
+Na placu stoją Herold (menu gier) i Kupiec (sklep mcoin), przy starcie parkouru Zegarmistrz, na pomoście łowiska Rybak.
+
+Przeklęty Las nie ma już wejścia w hubie ani kafelka w menu (decyzja Fiqa z 26.12.2026), sam tryb zostaje: [las.md](las.md). Dawne wejście z sową jest w historii gita (PR 317).
+
+## Ścieżki
+
+Od placu do każdego wejścia idzie ścieżka (`Ways`). Przy stawie to zwykły bruk, a im bliżej wejścia, tym więcej kamieni tej gry: przy Legendach łupek i obsydian, przy Łowcach ziemia i ściółka, przy Smeczu piasek. Brzegi rozsypują się w trawę, żeby nigdzie nie było ostrej granicy. Palety i długość przejścia to stałe na górze `Ways`.
 
 ## Jak to działa
 
@@ -29,4 +36,4 @@ Trasa ma 55 stopni i 5 punktów kontrolnych: korzeń, grzyby wokół pnia, deski
 
 ## Zamknięta gra
 
-Przełącznik to `UnderConstruction.GAMES` w `core-api`. Dopóki jest tam `las`, wejście wygląda jak plac budowy (`ForestGate`, `SiteSigns`) i wchodzą tylko Właściciel i Admin. Po usunięciu wpisu i restarcie serwera wejście samo zmienia się w gotowe.
+Przełącznik to `UnderConstruction.GAMES` w `core-api`. Dopóki jest tam `lowisko`, na wejściu łowiska świeci „Otwarcie wkrótce”, kafelek w menu ma napis „W budowie” i wchodzą tylko Właściciel i Admin. Po usunięciu wpisu i restarcie serwera wejście i kafelek same zmieniają się w gotowe.
