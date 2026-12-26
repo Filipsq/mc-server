@@ -2,8 +2,12 @@ package pl.mchosting.server.lowisko;
 
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -49,8 +53,17 @@ final class Market implements Part, Listener {
         }
     }
 
+    /** The keeper of the settlements stands beside the way every new player takes in the port. */
+    static final Isle.Stand HOST = new Isle.Stand(Isle.Role.GOSPODARZ, Island.PORT, -26.5, Harbour.DECK + 1, 2.5, 180);
+
+    /** Everybody on the islands. */
+    private static final int SEA = -1;
+
     private final LowiskoPlugin game;
-    private final List<Stall> stalls = new ArrayList<>();
+
+    /** Those of the sea, and those of every settlement where somebody is. */
+    private final Map<Integer, List<Stall>> stalls = new HashMap<>();
+
     private World world;
 
     Market(LowiskoPlugin game) {
@@ -65,18 +78,44 @@ final class Market implements Part, Listener {
     @Override
     public void open(World opened) {
         world = opened;
+        List<Isle.Stand> stands = new ArrayList<>(Sea.stands());
+        stands.add(HOST);
+        stalls.put(SEA, stands.stream().map(this::stall).toList());
+    }
+
+    private Stall stall(Isle.Stand stand) {
+        Stall stall = new Stall(stand);
         Figures figures = game.getServer().getServicesManager().load(Figures.class);
-        for (Isle.Stand stand : Sea.stands()) {
-            Stall stall = new Stall(stand);
-            if (figures != null) {
-                stall.figure = figures.place(
-                                figure(stand.role()),
-                                new Figures.Place(world.getUID(), stand.x(), stand.y(), stand.z(), stand.yaw()),
-                                Figures.Style.of(TALL))
-                        .orElse(null);
-            }
-            stalls.add(stall);
+        if (figures != null) {
+            stall.figure = figures.place(
+                            figure(stand.role()),
+                            new Figures.Place(world.getUID(), stand.x(), stand.y(), stand.z(), stand.yaw()),
+                            Figures.Style.of(TALL))
+                    .orElse(null);
         }
+        return stall;
+    }
+
+    /** The sellers of a settlement come with the first visitor and go with the last. */
+    private void settlements(List<Player> players) {
+        Set<Integer> visited = new HashSet<>();
+        for (Player player : players) {
+            if (Lagoon.here(player.getX())) {
+                visited.add(Lagoon.number(player.getX()));
+            }
+        }
+        for (int settlement : visited) {
+            stalls.computeIfAbsent(
+                    settlement,
+                    key -> Lagoon.stands(key).stream().map(this::stall).toList());
+        }
+        stalls.entrySet().removeIf(entry -> {
+            boolean empty = entry.getKey() != SEA && !visited.contains(entry.getKey());
+            if (empty) {
+                entry.getValue().forEach(Market::close);
+            }
+            return empty;
+        });
     }
 
     private static String figure(Isle.Role role) {
@@ -86,6 +125,7 @@ final class Market implements Part, Listener {
             case SZKUTNIK -> "las/budowniczy";
             case KRONIKARZ -> "legendy/kronikarz";
             case PIRAT -> "lowisko/pirat";
+            case GOSPODARZ -> "lowcy/hodowca";
         };
     }
 
@@ -96,6 +136,7 @@ final class Market implements Part, Listener {
             case SZKUTNIK -> "<#ffb35c><b>Szkutnik</b>\n<white>łódki i ulepszenia";
             case KRONIKARZ -> "<#d9b8ff><b>Kronikarz</b>\n<white>album i nagrody";
             case PIRAT -> "<#ff8f5c><b>Pirat</b>\n<white>mapy skarbów";
+            case GOSPODARZ -> "<#ffd36b><b>Gospodarz osady</b>\n<white>Twój dom z akwarium";
         };
     }
 
@@ -105,7 +146,8 @@ final class Market implements Part, Listener {
             return;
         }
         List<Player> players = world.getPlayers();
-        for (Stall stall : stalls) {
+        settlements(players);
+        for (Stall stall : stalls.values().stream().flatMap(List::stream).toList()) {
             Location at = new Location(world, stall.stand.x(), stall.stand.y(), stall.stand.z(), stall.stand.yaw(), 0);
             boolean near =
                     players.stream().anyMatch(player -> player.getLocation().distanceSquared(at) < NEAR * NEAR);
@@ -152,13 +194,15 @@ final class Market implements Part, Listener {
 
     @Override
     public void close() {
-        for (Stall stall : stalls) {
-            clear(stall);
-            if (stall.figure != null) {
-                stall.figure.remove();
-            }
-        }
+        stalls.values().forEach(all -> all.forEach(Market::close));
         stalls.clear();
+    }
+
+    private static void close(Stall stall) {
+        clear(stall);
+        if (stall.figure != null) {
+            stall.figure.remove();
+        }
     }
 
     @Override
@@ -203,12 +247,14 @@ final class Market implements Part, Listener {
             case SZKUTNIK -> BoatWindow.boats(game, player, journal.get());
             case KRONIKARZ -> AlbumWindow.here(game, player, journal.get());
             case PIRAT -> new PirateWindow(game, player, journal.get());
+            case GOSPODARZ -> new HomeWindow(game, player, journal.get());
         };
         window.open();
     }
 
     private Optional<Isle.Stand> stand(Entity clicked) {
-        return stalls.stream()
+        return stalls.values().stream()
+                .flatMap(List::stream)
                 .filter(stall -> stall.things.contains(clicked))
                 .map(stall -> stall.stand)
                 .findFirst();

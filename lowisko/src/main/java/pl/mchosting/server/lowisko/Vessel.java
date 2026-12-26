@@ -40,6 +40,12 @@ final class Vessel {
     /** A new pose is sent this often. */
     private static final int BEAT = 2;
 
+    /** The same for a boat at its berth, which only rocks: fifty of them lie in a harbour. */
+    private static final int REST = 20;
+
+    /** Ticks at the berth until it lies still. */
+    private static final int CALM = 60;
+
     /** How far away a boat is seen, as a part of the usual 64 blocks. */
     private static final float SIGHT = 2.5f;
 
@@ -77,6 +83,8 @@ final class Vessel {
     private double pullZ;
     private double pull;
     private boolean seating;
+    private boolean moored;
+    private int calm;
 
     Vessel(Plugin plugin, World world, UUID owner, Boat boat, List<Float> fitted, Hull hull) {
         this.plugin = plugin;
@@ -113,7 +121,7 @@ final class Vessel {
             seats[i].addPassenger(boxes[i]);
         }
         fit(fitted);
-        pose();
+        pose(1);
     }
 
     private ItemDisplay show(BoatLook.Piece piece) {
@@ -158,13 +166,30 @@ final class Vessel {
         pull = blocks;
     }
 
-    void tick(Hull.Helm helm, boolean hold) {
-        ticks++;
+    /** @param most blocks a tick it may sail at most, however fast it is */
+    void tick(Hull.Helm helm, boolean hold, double most) {
         if (pull > 0) {
             hull.tow(pullX, pullZ, pull);
             pull = 0;
         }
-        hull.sail(helm, sprints ? speed * Sprint.FAST : speed, turn, hold, Edge.at(hull.x(), hull.z(), boat));
+        hull.sail(
+                helm,
+                Math.min(most, sprints ? speed * Sprint.FAST : speed),
+                turn,
+                hold,
+                Edge.at(hull.x(), hull.z(), boat));
+        follow();
+    }
+
+    /** It does not sail in this tick, it is brought to a place. */
+    void lead(Glide.Pose pose) {
+        hull.lead(pose.x(), pose.z(), pose.yaw());
+        follow();
+    }
+
+    /** Everything that shows the boat comes to where the hull is now. */
+    private void follow() {
+        ticks++;
         double fast = Math.clamp(hull.ahead() / speed, -1, Sprint.FAST);
         lean += (Math.clamp(hull.spin() * 1.9, -7, 7) - lean) * 0.12;
         rise += (fast * Math.abs(fast) * 2.6 - rise) * 0.08;
@@ -177,8 +202,46 @@ final class Vessel {
             seats[i].teleport(place(i));
         }
         if (ticks % BEAT == 0) {
-            pose();
+            pose(1);
         }
+    }
+
+    // ---------------------------------------------------------------- at the berth
+
+    /** The boat is tied up where it is. */
+    void moor() {
+        moored = true;
+        calm = 0;
+    }
+
+    boolean moored() {
+        return moored;
+    }
+
+    /** One tick at the berth: after a moment it only rocks a little, and that is shown once a second. */
+    void rest() {
+        if (calm < CALM) {
+            calm++;
+            lead(new Glide.Pose(hull.x(), hull.z(), hull.yaw()));
+            if (calm == CALM) {
+                pace(REST);
+            }
+            return;
+        }
+        ticks++;
+        if (ticks % REST == 0) {
+            pose(REST);
+        }
+    }
+
+    /** The captain sails on. */
+    void castOff() {
+        moored = false;
+        pace(GLIDE);
+    }
+
+    private void pace(int ticks) {
+        pieces.forEach(piece -> piece.setInterpolationDuration(ticks));
     }
 
     /** A sprint begins: the bow lifts and the boat leaps ahead. */
@@ -220,10 +283,10 @@ final class Vessel {
         return new Location(world, hull.x() + at.x, WATER + heave() + at.y, hull.z() + at.z, 0, 0);
     }
 
-    private void pose() {
+    private void pose(int ahead) {
         // The place is followed by a third of the way in every tick and the pose by thirds from beat to beat: one
         // tick ahead both are shown equally late.
-        Quaternionf turned = turned(1);
+        Quaternionf turned = turned(ahead);
         Vector3f captain = look.seats().getFirst();
         for (int i = 0; i < pieces.size(); i++) {
             BoatLook.Piece piece = look.pieces().get(i);

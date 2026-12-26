@@ -37,9 +37,12 @@ final class HouseTest {
         assertTrue(wrong.isEmpty(), String.join("\n", wrong));
     }
 
-    /** The house and in front of it and behind it the piers that are always there. */
+    /** The end of the jetty behind a house of the outer street. */
+    private static final int HEAD = Plot.straight().head();
+
+    /** The house and in front of it and behind it the ways that are always there. */
     private static String at(House house, int x, int y, int z) {
-        boolean pier = Math.abs(x) <= 1 && (z < 0 && z >= -5 || z >= Plot.PIER && z <= Plot.HEAD);
+        boolean pier = Math.abs(x) <= 1 && (z < 0 && z >= -5 || z >= Plot.PIER && z <= HEAD);
         String block = house.at(x, y, z);
         return block.equals("air") && pier && y == Harbour.DECK ? "spruce_planks" : block;
     }
@@ -69,7 +72,7 @@ final class HouseTest {
             for (int[] way : SIDES) {
                 int x = from.x + way[0];
                 int z = from.z + way[1];
-                if (Math.abs(x) > Plot.WIDE || z < -5 || z > Plot.HEAD) {
+                if (Math.abs(x) > Plot.WIDE || z < -5 || z > HEAD) {
                     continue;
                 }
                 for (int y = (int) Math.floor(from.feet) - 2; y <= from.feet + 1; y++) {
@@ -124,9 +127,16 @@ final class HouseTest {
             });
             while (!open.isEmpty()) {
                 Harbour.Spot from = open.poll();
-                for (int[] way : new int[][] {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}}) {
-                    var next = new Harbour.Spot(from.x() + way[0], from.y() + way[1], from.z() + way[2]);
-                    if (thing(house.blocks().getOrDefault(next, "air")) && firm.add(next)) {
+                for (int i = 0; i < 27; i++) {
+                    int dx = i % 3 - 1;
+                    int dy = i / 3 % 3 - 1;
+                    int dz = i / 9 - 1;
+                    var next = new Harbour.Spot(from.x() + dx, from.y() + dy, from.z() + dz);
+                    String block = house.blocks().getOrDefault(next, "air");
+                    // Only the leaves of a palm may hang on a corner.
+                    boolean holds = Math.abs(dx) + Math.abs(dy) + Math.abs(dz) == 1
+                            || Joins.id(block).endsWith("_leaves");
+                    if (holds && thing(block) && firm.add(next)) {
                         open.add(next);
                     }
                 }
@@ -179,8 +189,8 @@ final class HouseTest {
     void theWayLeadsToTheGlassTheDoorsAndThePier() {
         everyStage((house, wrong) -> {
             Set<Stand> reach = reach(house);
-            if (reach.stream().noneMatch(stand -> stand.z == Plot.HEAD && stand.feet == FEET)) {
-                wrong.add("no way to the pier with the boat");
+            if (reach.stream().noneMatch(stand -> stand.z == HEAD && stand.feet == FEET)) {
+                wrong.add("no way through to the jetty");
             }
             house.tank().ifPresent(tank -> {
                 double glass = tank.round() ? tank.z0() - tank.x1() : tank.z0();
@@ -216,7 +226,7 @@ final class HouseTest {
                 if (reach.stream().noneMatch(stand -> stand.x == 0 && stand.z == (int) behind)) {
                     wrong.add("no way around the glass");
                 }
-            } else if (house.stage() >= 3 && doors == 0) {
+            } else if (house.stage() >= 3 && house.stage() <= Stage.MOST && doors == 0) {
                 wrong.add("no door");
             }
         });
@@ -225,7 +235,10 @@ final class HouseTest {
     @Test
     void everyTreasureHasAPedestalOneCanWalkTo() {
         everyStage((house, wrong) -> {
-            if (house.stage() == 0) {
+            if (house.stage() == 0 || house.stage() > Stage.MOST) {
+                assertTrue(house.pedestals().isEmpty()
+                        && house.tank().isEmpty()
+                        && house.statue().isEmpty());
                 return;
             }
             Set<Stand> reach = reach(house);
@@ -244,6 +257,37 @@ final class HouseTest {
                 }
             }
         });
+    }
+
+    /** What stands on a plot is written into the saved chunks, together with the number of this drawing. */
+    @Test
+    void whoDrawsAnythingDifferentlyAlsoRaisesTheLook() {
+        long sum = 0;
+        for (House house : House.all()) {
+            for (Map.Entry<Harbour.Spot, String> entry : house.blocks().entrySet()) {
+                Harbour.Spot spot = entry.getKey();
+                sum += (31L * (31L * (31L * (31L * house.stage() + spot.x()) + spot.y()) + spot.z())
+                                + entry.getValue().hashCode())
+                        * 0x9E3779B97F4A7C15L;
+            }
+        }
+        assertEquals(
+                "look 1: b3869019da7ec824",
+                "look " + House.LOOK + ": " + Long.toHexString(sum),
+                "The houses look different: raise House.LOOK and write the new number here");
+    }
+
+    @Test
+    void neighboursHaveDifferentFreePlaces() {
+        for (int number = 0; number + 1 < Plot.PLACES; number++) {
+            assertTrue(House.free(new Plot(number)) != House.free(new Plot(number + 1)));
+            assertTrue(House.free(new Plot(number)) > Stage.MOST);
+        }
+    }
+
+    @Test
+    void everyBlockIsWrittenTheWayTheGameReadsIt() {
+        everyStage((house, wrong) -> wrong.addAll(HarbourTest.misspelled(house.blocks()::forEach)));
     }
 
     @Test

@@ -181,6 +181,19 @@ final class Hull {
         rotate(Math.clamp(off * 0.06, -turn, turn));
     }
 
+    /** In this tick the boat is brought to a place, whatever is in the way; it still knows how fast it goes and turns. */
+    void lead(double toX, double toZ, double toYaw) {
+        vx = toX - x;
+        vz = toZ - z;
+        spin = Math.IEEEremainder(toYaw - yaw, 360);
+        x = toX;
+        z = toZ;
+        yaw += spin;
+        pullX = 0;
+        pullZ = 0;
+        bump = 0;
+    }
+
     /** A push from behind, in blocks a tick. */
     void push(double by) {
         vx += aheadX() * by;

@@ -10,6 +10,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
@@ -51,7 +53,7 @@ final class HarbourTest {
             stone_brick_stairs:facing,half,shape,waterlogged stone_bricks stripped_dark_oak_log:axis
             stripped_spruce_log:axis tall_seagrass:half tube_coral:waterlogged tube_coral_block
             tube_coral_fan:waterlogged water_cauldron:level white_concrete white_wool
-            allium bamboo_block:axis bamboo_fence:east,north,south,waterlogged,west bamboo_mosaic bamboo_planks black_concrete chiseled_stone_bricks flowering_azalea_leaves:persistent green_concrete green_terracotta jungle_fence:east,north,south,waterlogged,west jungle_planks jungle_slab:type,waterlogged light_blue_carpet light_blue_wool lime_terracotta moss_block moss_carpet orange_carpet orange_tulip orange_wool pearlescent_froglight:axis pink_carpet pink_terracotta pink_tulip pink_wool cobblestone_slab:type,waterlogged mossy_cobblestone_slab:type,waterlogged smooth_quartz smooth_sandstone stripped_jungle_log:axis torch verdant_froglight:axis water white_concrete yellow_carpet yellow_wool
+            allium bamboo_block:axis bamboo_fence:east,north,south,waterlogged,west bamboo_mosaic bamboo_planks black_concrete chiseled_stone_bricks flowering_azalea_leaves:persistent green_concrete green_terracotta jungle_fence:east,north,south,waterlogged,west jungle_planks jungle_slab:type,waterlogged light_blue_carpet light_blue_wool lime_terracotta moss_block moss_carpet orange_carpet orange_tulip orange_wool pearlescent_froglight:axis pink_carpet pink_terracotta pink_tulip pink_wool cobblestone_slab:type,waterlogged mossy_cobblestone_slab:type,waterlogged smooth_quartz smooth_sandstone stripped_jungle_log:axis torch verdant_froglight:axis water:level white_concrete yellow_carpet yellow_wool
             bone_block:axis soul_lantern:hanging,waterlogged soul_campfire:facing,lit,signal_fire,waterlogged
             red_terracotta calcite tuff snow:layers ice brown_wool brown_terracotta red_wool polished_diorite diorite
             cobbled_deepslate light_gray_concrete gilded_blackstone cracked_polished_blackstone_bricks shroomlight
@@ -70,6 +72,22 @@ final class HarbourTest {
             red_mushroom brown_mushroom red_mushroom_block brown_mushroom_block mushroom_stem warped_planks
             stripped_warped_stem:axis light_gray_wool warped_fence:east,north,south,waterlogged,west emerald_block
             diamond_block
+            amethyst_block azalea_leaves:persistent azure_bluet barrier birch_fence:east,north,south,waterlogged,west
+            birch_planks blue_carpet brick_wall:east,north,south,up,waterlogged,west cherry_planks
+            cherry_stairs:facing,half,shape,waterlogged chest:facing,type,waterlogged chiseled_bookshelf
+            chiseled_quartz_block copper_block crafting_table cut_sandstone cut_sandstone_slab:type,waterlogged
+            cyan_carpet dark_oak_door:facing,half,hinge,open dark_oak_fence:east,north,south,waterlogged,west
+            dark_oak_stairs:facing,half,shape,waterlogged dark_oak_trapdoor:facing,half,open dirt_path end_rod:facing
+            light_blue_concrete lily_of_the_valley lime_stained_glass mangrove_slab:type,waterlogged
+            mangrove_stairs:facing,half,shape,waterlogged mud_brick_slab:type,waterlogged mud_bricks
+            oak_fence:east,north,south,waterlogged,west oak_planks oak_slab:type,waterlogged packed_mud
+            pink_petals:facing,flower_amount polished_andesite_slab:type,waterlogged potted_azalea_bush
+            potted_flowering_azalea_bush purple_wool quartz_block quartz_stairs:facing,half,shape,waterlogged
+            red_stained_glass sandstone_wall:east,north,south,up,waterlogged,west
+            scaffolding:bottom,distance,waterlogged smooth_sandstone_slab:type,waterlogged
+            spruce_pressure_plate:powered stripped_spruce_wood weathered_cut_copper_slab:type,waterlogged
+            weathered_cut_copper_stairs:facing,half,shape,waterlogged white_carpet white_terracotta
+            yellow_stained_glass
             """;
 
     private static final Set<String> THIN = Set.of(
@@ -111,6 +129,11 @@ final class HarbourTest {
 
     record Stand(int x, int z, double feet) {}
 
+    /** What is at a place of the old sea or of a settlement. */
+    static String at(int x, int y, int z) {
+        return Lagoon.here(x) ? Lagoon.at(x, y, z) : MAP.at(x, y, z);
+    }
+
     static String id(String block) {
         int cut = block.indexOf('[');
         return cut < 0 ? block : block.substring(0, cut);
@@ -130,21 +153,22 @@ final class HarbourTest {
     }
 
     static boolean free(int x, int y, int z) {
-        String block = MAP.at(x, y, z);
+        String block = at(x, y, z);
         return tall(block) == 0 && !block.equals("water");
     }
 
     private static boolean firm(int x, int y, int z) {
-        return Joins.solid(MAP.at(x, y, z));
+        return Joins.solid(at(x, y, z));
     }
 
     /** The heights at which one can stand in a column: firm ground with two free blocks above. */
     private static List<Double> stands(int x, int z) {
         List<Double> found = new ArrayList<>();
         for (int y = Harbour.SEA - 3; y <= Harbour.DECK + 40; y++) {
-            String block = MAP.at(x, y, z);
+            String block = at(x, y, z);
             String id = id(block);
-            boolean ground = Joins.solid(block) || id.endsWith("_slab") || id.endsWith("_stairs");
+            boolean ground =
+                    Joins.solid(block) || id.endsWith("_slab") || id.endsWith("_stairs") || id.equals("dirt_path");
             if (ground && free(x, y + 1, z) && free(x, y + 2, z)) {
                 found.add(y + tall(block));
             }
@@ -154,6 +178,10 @@ final class HarbourTest {
 
     /** Everything that can be walked to from a place with steps of at most one block and no gaps. */
     static Set<Stand> reach(double fromX, double fromY, double fromZ) {
+        return reach(fromX, fromY, fromZ, 130);
+    }
+
+    static Set<Stand> reach(double fromX, double fromY, double fromZ, double far) {
         Stand start = new Stand((int) Math.floor(fromX), (int) Math.floor(fromZ), fromY);
         Map<Long, List<Double>> columns = new HashMap<>();
         Set<Stand> seen = new HashSet<>(Set.of(start));
@@ -163,7 +191,7 @@ final class HarbourTest {
             for (int[] way : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
                 int x = from.x + way[0];
                 int z = from.z + way[1];
-                if (Math.hypot(x - fromX, z - fromZ) > 130) {
+                if (Math.hypot(x - fromX, z - fromZ) > far) {
                     continue;
                 }
                 for (double feet : columns.computeIfAbsent(x * 4096L + z, key -> stands(x, z))) {
@@ -202,13 +230,12 @@ final class HarbourTest {
                         new double[][] {{-0.125, -0.125}, {-0.125, 0.125}, {0.125, -0.125}, {0.125, 0.125}}) {
                     int blockX = (int) Math.floor(at[0] + corner[0]);
                     int blockZ = (int) Math.floor(at[2] + corner[1]);
-                    String block = MAP.at(blockX, level, blockZ);
+                    String block = at(blockX, level, blockZ);
                     if (at[1] - level < tall(block)) {
                         return block + " at " + blockX + " " + level + " " + blockZ;
                     }
                 }
-                if (MAP.at((int) Math.floor(at[0]), level, (int) Math.floor(at[2]))
-                        .equals("water")) {
+                if (at((int) Math.floor(at[0]), level, (int) Math.floor(at[2])).equals("water")) {
                     return null;
                 }
             }
@@ -223,7 +250,7 @@ final class HarbourTest {
     void theArrivalPointIsFreeAndOnSolidGround() {
         int x = (int) Math.floor(Harbour.START_X);
         int z = (int) Math.floor(Harbour.START_Z);
-        assertTrue(firm(x, Harbour.DECK, z), MAP.at(x, Harbour.DECK, z));
+        assertTrue(firm(x, Harbour.DECK, z), at(x, Harbour.DECK, z));
         assertTrue(free(x, Harbour.DECK + 1, z) && free(x, Harbour.DECK + 2, z));
     }
 
@@ -267,9 +294,9 @@ final class HarbourTest {
     }
 
     /** A column a boat may be in: three blocks of water and nothing above it as high as a mast. */
-    private static boolean deep(int x, int z) {
+    static boolean deep(int x, int z) {
         for (int y = Harbour.SEA - 2; y <= Harbour.SEA + 11; y++) {
-            String block = MAP.at(x, y, z);
+            String block = at(x, y, z);
             boolean sea = block.equals("water")
                     || id(block).equals("bubble_column")
                     || y < Harbour.SEA
@@ -477,8 +504,8 @@ final class HarbourTest {
             for (int side = -2; side <= 2; side++) {
                 int x = (int) Math.floor(Harbour.START_X) - ahead;
                 int z = (int) Math.floor(Harbour.START_Z) + side;
-                assertEquals("air", MAP.at(x, Harbour.DECK + 1, z), x + " " + z);
-                assertEquals("air", MAP.at(x, Harbour.DECK + 2, z), x + " " + z);
+                assertEquals("air", at(x, Harbour.DECK + 1, z), x + " " + z);
+                assertEquals("air", at(x, Harbour.DECK + 2, z), x + " " + z);
             }
         }
     }
@@ -492,9 +519,9 @@ final class HarbourTest {
             for (double away = 1; away <= 8; away += 0.25) {
                 int x = (int) Math.floor(place.x() + wayX * away);
                 int z = (int) Math.floor(place.z() + wayZ * away);
-                assertEquals("air", MAP.at(x, level, z), place.name() + ", " + away + " ahead");
+                assertEquals("air", at(x, level, z), place.name() + ", " + away + " ahead");
                 if (away >= 5) {
-                    assertEquals("water", MAP.at(x, Harbour.SEA, z), place.name() + ", water " + away + " ahead");
+                    assertEquals("water", at(x, Harbour.SEA, z), place.name() + ", water " + away + " ahead");
                 }
             }
         }
@@ -502,13 +529,22 @@ final class HarbourTest {
 
     @Test
     void nothingHangsInTheAir() {
+        List<String> wrong = loose(MAP::each);
+        assertTrue(
+                wrong.isEmpty(),
+                wrong.size() + " loose blocks, such as "
+                        + wrong.stream().limit(12).toList());
+    }
+
+    /** What would fall or break off as soon as somebody touches it. */
+    static List<String> loose(Consumer<BiConsumer<Harbour.Spot, String>> blocks) {
         List<String> wrong = new ArrayList<>();
-        MAP.each((spot, block) -> {
+        blocks.accept((spot, block) -> {
             int x = spot.x();
             int y = spot.y();
             int z = spot.z();
             String id = id(block);
-            String below = MAP.at(x, y - 1, z);
+            String below = at(x, y - 1, z);
             boolean held = true;
             if (id.equals("ladder")) {
                 held = block.contains("facing=north")
@@ -517,7 +553,7 @@ final class HarbourTest {
                                 ? firm(x, y, z - 1)
                                 : block.contains("facing=west") ? firm(x + 1, y, z) : firm(x - 1, y, z);
             } else if (id.equals("lantern")) {
-                held = block.contains("hanging=true") ? tall(MAP.at(x, y + 1, z)) > 0 : tall(below) == 1;
+                held = block.contains("hanging=true") ? tall(at(x, y + 1, z)) > 0 : tall(below) == 1;
             } else if (id.equals("hanging_roots")) {
                 held = firm(x, y + 1, z);
             } else if (id.equals("wall_torch")) {
@@ -544,21 +580,22 @@ final class HarbourTest {
                 wrong.add(block + " at " + x + " " + y + " " + z + " over " + below);
             }
         });
-        assertTrue(
-                wrong.isEmpty(),
-                wrong.size() + " loose blocks, such as "
-                        + wrong.stream().limit(12).toList());
+        return wrong;
     }
 
     @Test
     void everyBlockIsWrittenTheWayTheGameReadsIt() {
+        assertEquals(Set.of(), misspelled(MAP::each));
+    }
+
+    static Set<String> misspelled(Consumer<BiConsumer<Harbour.Spot, String>> blocks) {
         Map<String, Set<String>> known = new HashMap<>();
         for (String entry : KNOWN.trim().split("\\s+")) {
             String[] parts = entry.split(":");
             known.put(parts[0], parts.length > 1 ? Set.of(parts[1].split(",")) : Set.of());
         }
         Set<String> wrong = new HashSet<>();
-        MAP.each((spot, block) -> {
+        blocks.accept((spot, block) -> {
             Set<String> properties = known.get(id(block));
             if (block.equals("air")) {
                 return;
@@ -576,7 +613,7 @@ final class HarbourTest {
                 }
             }
         });
-        assertTrue(wrong.isEmpty(), wrong.toString());
+        return wrong;
     }
 
     @Test
