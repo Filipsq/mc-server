@@ -25,7 +25,7 @@ class PenViewTest {
         }
         for (Plot plot : Layout.plots()) {
             for (PenStyle style : PenStyle.values()) {
-                for (PenBuild.Cell cell : PenBuild.of(style, style.level() >= 8).keySet()) {
+                for (PenBuild.Cell cell : PenBuild.of(style).keySet()) {
                     TAKEN.add(new PenBuild.Cell(
                             plot.minX() + cell.x(), Layout.STAND_Y + cell.y(), plot.penMinZ() + cell.z()));
                 }

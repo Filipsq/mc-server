@@ -1228,6 +1228,7 @@ WINDOWS = [
     ("zlobek_czas", "Żłobek", "Na jak długo zostawić?", "#6bff8f"),
     ("mieszalnik_wynik", "Mieszalnik", "Ile zarabia nowe zwierzę?", "#c070ff"),
     ("kompas", "Kompas teleportacji", "Kliknij miejsce, a od razu tam będziesz", "#4fe3ff"),
+    ("wyglad_zagrody", "Wygląd zagrody", "Miejsca zostają z najlepszego poziomu", "#28ef9e"),
 ]
 
 

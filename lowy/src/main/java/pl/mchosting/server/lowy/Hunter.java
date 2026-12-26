@@ -61,6 +61,9 @@ final class Hunter {
 
     private TargetTier target = TargetTier.SLOMA;
     private int slots = PenUpgrade.BASE_SLOTS;
+    /** The building of an earlier level the player chose for their pen, or null for the one of their level. */
+    private PenStyle chosenLook;
+
     private final List<OwnedAnimal> animals = new ArrayList<>();
     private final Map<Upgrade, Integer> upgrades = new EnumMap<>(Upgrade.class);
     private final Map<String, Integer> keys = new TreeMap<>();
@@ -273,6 +276,7 @@ final class Hunter {
         team.clear();
         nursery.clear();
         slots = PenUpgrade.BASE_SLOTS;
+        chosenLook = null;
         return true;
     }
 
@@ -585,6 +589,32 @@ final class Hunter {
         return true;
     }
 
+    /** The level of the pen: the best one bought. Its places count, whatever the pen looks like. */
+    PenStyle penLevel() {
+        return PenStyle.forSlots(slots);
+    }
+
+    /** The building that stands on the player's base: the one of their level, or an earlier one they chose. */
+    PenStyle penLook() {
+        return chosenLook == null ? penLevel() : chosenLook;
+    }
+
+    boolean owns(PenStyle look) {
+        return look.compareTo(penLevel()) <= 0;
+    }
+
+    /**
+     * Gives the pen the building of a level bought before, or of the best one again. Only the look
+     * changes: the places and the income stay. False for a level not bought yet.
+     */
+    boolean usePenLook(PenStyle look) {
+        if (!owns(look)) {
+            return false;
+        }
+        chosenLook = look == penLevel() ? null : look;
+        return true;
+    }
+
     TargetTier target() {
         return target;
     }
@@ -889,6 +919,8 @@ final class Hunter {
             return Purchase.TOO_POOR;
         }
         slots = next.get().slots();
+        // A bigger pen shows the building that was just paid for.
+        chosenLook = null;
         fillPen();
         return Purchase.BOUGHT;
     }

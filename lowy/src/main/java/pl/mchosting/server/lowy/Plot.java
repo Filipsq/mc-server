@@ -27,6 +27,9 @@ record Plot(int index, int minX, int yardMinZ, int penMinZ, boolean opensNorth) 
     /** Blocks from the ground to the top of the board. */
     static final int BOARD_HEIGHT = 4;
 
+    /** Places between the ground spots of a section, from its corner: the emptiest ones first. */
+    private static final int[][] BETWEEN = {{2, 2}, {2, 4}, {4, 2}, {0, 4}, {0, 2}};
+
     int maxX() {
         return minX + WIDTH - 1;
     }
@@ -103,6 +106,21 @@ record Plot(int index, int minX, int yardMinZ, int penMinZ, boolean opensNorth) 
         int x = minX + columns[k % columns.length];
         int z = penMinZ + 2 + (k / columns.length) * 3;
         return new Point(x + 0.5, Layout.STAND_Y + UPPER_FLOOR + 1, z + 0.5);
+    }
+
+    /**
+     * Like {@link #slot(int)} for a building with or without the second floor: without it the animals
+     * of the second floor stand between the others on the ground.
+     */
+    Point slot(int spot, boolean upperFloor) {
+        if (upperFloor || spot < GROUND_SPOTS) {
+            return slot(spot);
+        }
+        int k = spot - GROUND_SPOTS;
+        int section = k % SECTIONS;
+        int[] between = BETWEEN[k / SECTIONS];
+        return new Point(
+                sectionMinX(section) + between[0] + 0.5, Layout.STAND_Y + 1, sectionMinZ(section) + between[1] + 0.5);
     }
 
     /** The section a ground spot is in (0 to 3), or -1 on the second floor. */

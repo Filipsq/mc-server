@@ -129,6 +129,7 @@ enum PenStyle {
         this.accent = accent;
     }
 
+    /** The building a pen of this size gets when it is bought. */
     static PenStyle forSlots(int slots) {
         int stage = 0;
         for (PenUpgrade step : PenUpgrade.ALL) {
@@ -140,8 +141,18 @@ enum PenStyle {
         return values()[stage];
     }
 
+    /** True if this building has the second floor. The ones without it have all the animals on the ground. */
+    boolean upperFloor() {
+        return compareTo(KRYSZTAL) >= 0;
+    }
+
     String label() {
         return "Poz. " + (ordinal() + 1) + " · " + title;
+    }
+
+    /** The name in the colour of the building, for a line of text. */
+    String fancyName() {
+        return "<" + color + ">" + title + "</" + color + ">";
     }
 
     /** The name in the colour of the building, for the big title. */
