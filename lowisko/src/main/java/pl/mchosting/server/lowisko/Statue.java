@@ -51,6 +51,13 @@ final class Statue {
         }
         site.box(6, SEA + 3, -1, 6, SEA + 12, 1, "polished_andesite");
         site.box(6, SEA + 3, 0, 6, SEA + 12, 0, "packed_ice");
+        for (int y = SEA + 5; y <= SEA + 11; y += 3) {
+            site.set(6, y, 0, "sea_lantern");
+        }
+        // Cold fires at his feet light him up in the night of the fjord.
+        for (int side : new int[] {-5, 5}) {
+            site.set(5, SEA + 3, side, "soul_campfire[facing=east,lit=true,signal_fire=false,waterlogged=false]");
+        }
         site.box(6, SEA + 13, -3, 6, SEA + 13, 3, "deepslate_tiles");
         site.box(6, SEA + 14, 0, 6, SEA + 16, 0, "deepslate_tiles");
         site.lump(0, SEA + 22.5, 0, 3, 3.4, 3, Statue::stone);

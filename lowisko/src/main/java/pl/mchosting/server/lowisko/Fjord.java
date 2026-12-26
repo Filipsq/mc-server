@@ -121,6 +121,32 @@ final class Fjord implements Isle {
         FjordVillage.build(site);
         Statue.guard(site.moved(95, -34));
         Statue.guard(site.moved(95, 27));
+        lamps(site);
+    }
+
+    /** Lanterns on both banks show the way in at night. */
+    private static void lamps(Site site) {
+        for (int dx = 14; dx <= 82; dx += 17) {
+            for (int side : new int[] {-1, 1}) {
+                int out = 3;
+                while (out < 40 && !Joins.solid(site.at(dx, SEA, bank(dx, side, out)))) {
+                    out++;
+                }
+                int dz = bank(dx, side, out);
+                int top = SEA;
+                while (top < SEA + 5 && !site.at(dx, top + 1, dz).equals("air")) {
+                    top++;
+                }
+                if (out < 40 && site.at(dx, top + 1, dz).equals("air")) {
+                    site.set(dx, top + 1, dz, "spruce_fence");
+                    site.set(dx, top + 2, dz, Plan.lantern(false));
+                }
+            }
+        }
+    }
+
+    private static int bank(int dx, int side, int out) {
+        return (int) Math.round(middle(dx)) + side * out;
     }
 
     /** Grey rock in bands, ledges of snow, and ice that runs down the walls. */
