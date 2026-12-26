@@ -5,8 +5,12 @@
 # - Classic login: after joining, /register <haslo> <haslo> and /login <haslo> in chat,
 #   no window before or after joining (AuthMe 6 dialogs off).
 # - No GeoIP database: it needs a MaxMind account and we don't block countries.
-# - No PacketEvents: inventory hiding and tab-complete blocking before login are off
-#   (players still can't move, use items or type commands until they log in).
+# - Premium: a player with a bought Minecraft account types /premium once (after /login), rejoins
+#   and never needs the password again; /freemium turns it off. AuthMe checks the account with
+#   Mojang, and it needs the PacketEvents plugin for that (the workflow puts it on the server).
+#   Player UUIDs stay the same, so nobody loses progress.
+# - Inventory hiding and tab-complete blocking before login stay off (players still can't
+#   move, use items or type commands until they log in).
 # - Per-address limits and temp bans off: they'd lock out players who share an address.
 # - Sessions on for 24 hours: a player who logged in comes back without /login, but only
 #   from the same address. This needs the panel's router to pass real addresses on
@@ -17,6 +21,7 @@
 #   the same address either.
 settings:
   messagesLanguage: pl
+  enablePremium: true
   perPlayerLocale: false
   useWelcomeMessage: false
   sessions:

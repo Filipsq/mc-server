@@ -25,7 +25,7 @@ class PenBuildTest {
     }
 
     private static Map<PenBuild.Cell, String> build(PenStyle style) {
-        return PenBuild.of(style, PenUpgrade.upperFloor(slots(style)));
+        return PenBuild.of(style);
     }
 
     private static boolean free(Map<PenBuild.Cell, String> plan, int x, int y, int z) {
@@ -55,8 +55,9 @@ class PenBuildTest {
     void animalsAndPlayersHaveRoom(PenStyle style) {
         Map<PenBuild.Cell, String> plan = build(style);
         Plot plot = Layout.plot(2);
-        for (int spot = 0; spot < slots(style); spot++) {
-            Point at = plot.slot(spot);
+        // Also the animals of the best pen, when its owner went back to this look.
+        for (int spot = 0; spot < PenUpgrade.maxSlots(); spot++) {
+            Point at = plot.slot(spot, style.upperFloor());
             int x = (int) Math.floor(at.x()) - plot.minX();
             int y = (int) at.y() - Layout.STAND_Y;
             int z = (int) Math.floor(at.z()) - plot.penMinZ();
@@ -82,6 +83,16 @@ class PenBuildTest {
             int x = (int) Math.floor(sign.x()) - plot.minX();
             int z = (int) Math.floor(sign.z()) - plot.penMinZ();
             assertTrue(free(plan, x, 1, z) && free(plan, x, 2, z), "sign " + x);
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(PenStyle.class)
+    void everyAnimalOfTheBestPenHasItsOwnSpot(PenStyle style) {
+        assertEquals(PenUpgrade.upperFloor(slots(style)), style.upperFloor());
+        Set<Point> spots = new HashSet<>();
+        for (int spot = 0; spot < PenUpgrade.maxSlots(); spot++) {
+            assertTrue(spots.add(Layout.plot(2).slot(spot, style.upperFloor())), "spot " + spot);
         }
     }
 

@@ -90,8 +90,8 @@ final class Pens {
     private final Map<Integer, PenUpgradeEffect> effects = new HashMap<>();
     private final List<Entity> fixtures = new ArrayList<>();
     private final GlowTeams glow;
-    /** The size of the pen that stands on each base now, so it is only rebuilt when it changes. */
-    private final Map<Integer, Integer> sizes = new HashMap<>();
+    /** The building that stands on each base now, so it is only rebuilt when it changes. */
+    private final Map<Integer, PenStyle> looks = new HashMap<>();
     /** The spot of each shown animal, in the order of {@link #animals}. */
     private final Map<Integer, List<Integer>> spotsShown = new HashMap<>();
     /** East offset of this map copy. */
@@ -174,7 +174,7 @@ final class Pens {
         stopEffect(index);
         owners[index] = null;
         despawn(index);
-        rebuild(world, index, PenUpgrade.BASE_SLOTS);
+        rebuild(world, index, PenStyle.LAKA);
         label(index, Text.text(FREE_LABEL));
         board(world, index, TargetTier.SLOMA);
         sign(targetSigns, index, Text.text(RANGE_SIGN));
@@ -222,7 +222,7 @@ final class Pens {
         clear();
         // Pens keep what the last owners built until the world is rebuilt: back to plain ones.
         for (int i = 0; i < owners.length; i++) {
-            rebuild(world, i, PenUpgrade.BASE_SLOTS);
+            rebuild(world, i, PenStyle.LAKA);
         }
         for (Plot plot : Layout.plots()) {
             labels.put(plot.index(), text(world, plot.label(PenStyle.LAKA.labelY), Text.text(FREE_LABEL), 2.5f));
@@ -333,7 +333,7 @@ final class Pens {
                         .map(next -> "<aqua>" + target.displayName() + " <white>→</white> " + next.displayName() + "\n"
                                 + Text.coins(next.price()) + "\n<yellow>Kliknij, aby kupić")
                         .orElse("<aqua>" + target.displayName() + "\n<green>Najlepsza tarcza!")));
-        String current = "<gold>" + PenStyle.forSlots(hunter.slots()).label();
+        String current = "<gold>" + hunter.penLevel().label();
         String offer = PenUpgrade.after(hunter.slots())
                 .map(next -> {
                     var missing = next.price().subtract(hunter.money());
@@ -343,18 +343,19 @@ final class Pens {
                             + next.slots() + "\n" + Text.coins(next.price())
                             + " <dark_gray>· " + action;
                 })
-                .orElse("<green>Największa zagroda · " + hunter.slots() + " miejsca");
+                .orElse("<green>Największa zagroda · " + PenUpgrade.places(hunter.slots())
+                        + "\n<yellow>Kliknij, aby zmienić wygląd");
         sign(penSigns, plot, Text.text(current + "\n" + offer));
     }
 
     /**
-     * Rebuilds the owner's pen for its new size and plays the wave over it: the blocks that
+     * Rebuilds the owner's pen in this look and plays the wave over it: the blocks that
      * changed turn into their new look row by row, starting at the gate.
      *
      * @param wait steps of two ticks before the wave starts, so a camera can get there first
      * @param viewer the owner when a camera shows them the wave, or null
      */
-    void celebrate(World world, UUID owner, int slots, int wait, PenUpgradeEffect.Viewer viewer) {
+    void celebrate(World world, UUID owner, PenStyle look, int wait, PenUpgradeEffect.Viewer viewer) {
         plotOf(owner).ifPresent(index -> {
             stopEffect(index);
             Plot plot = Layout.plot(index);
@@ -367,14 +368,20 @@ final class Pens {
                 }
             }
             List<BlockData> before = blocks.stream().map(Block::getBlockData).toList();
-            rebuild(world, index, slots);
-            effects.put(index, new PenUpgradeEffect(world, plot, offsetX, slots, blocks, before, wait, viewer));
+            rebuild(world, index, look);
+            effects.put(index, new PenUpgradeEffect(world, plot, offsetX, look, blocks, before, wait, viewer));
         });
     }
 
-    /** Height of the building that stands on this base now, for the camera that shows it. */
-    static int height(int slots) {
-        return PenBuild.of(PenStyle.forSlots(slots), PenUpgrade.upperFloor(slots)).keySet().stream()
+    /** True while a wave still runs over this player's pen. */
+    boolean changing(UUID owner) {
+        OptionalInt plot = plotOf(owner);
+        return plot.isPresent() && effects.containsKey(plot.getAsInt());
+    }
+
+    /** Height of a building, for the camera that shows it. */
+    static int height(PenStyle look) {
+        return PenBuild.of(look).keySet().stream()
                 .mapToInt(PenBuild.Cell::y)
                 .max()
                 .orElse(0);
@@ -403,20 +410,19 @@ final class Pens {
 
     /** True when the pen that stands on this base now has the second floor. */
     private boolean upper(int plot) {
-        return PenUpgrade.upperFloor(sizes.getOrDefault(plot, PenUpgrade.BASE_SLOTS));
+        return looks.getOrDefault(plot, PenStyle.LAKA).upperFloor();
     }
 
-    /** Builds the base for a pen of this size, see {@link PenBuild}. Does nothing if it already stands. */
-    void rebuild(World world, int plot, int slots) {
-        if (sizes.getOrDefault(plot, 0) == slots) {
+    /** Builds the base in this look, see {@link PenBuild}. Does nothing if it already stands. */
+    void rebuild(World world, int plot, PenStyle style) {
+        if (looks.get(plot) == style) {
             return;
         }
         // A wave still running here would hand out blocks of the look that is being replaced.
         stopEffect(plot);
-        sizes.put(plot, slots);
+        looks.put(plot, style);
         Plot base = Layout.plot(plot);
-        PenStyle style = PenStyle.forSlots(slots);
-        Map<PenBuild.Cell, String> plan = PenBuild.of(style, PenUpgrade.upperFloor(slots));
+        Map<PenBuild.Cell, String> plan = PenBuild.of(style);
         BlockData air = Material.AIR.createBlockData();
         for (int x = 0; x < PenBuild.WIDTH; x++) {
             for (int z = 0; z < PenBuild.DEPTH; z++) {
@@ -562,7 +568,10 @@ final class Pens {
         OwnedAnimal champion = placed.stream()
                 .max(java.util.Comparator.comparing(animal -> animal.specimen().income()))
                 .orElse(null);
-        int[] spots = PenSpots.assign(placed.stream().map(OwnedAnimal::section).toList(), false, upper(index));
+        boolean upper = upper(index);
+        // The look may be of an earlier level: every animal is still here, see Plot.slot.
+        boolean many = upper || placed.size() > Plot.GROUND_SPOTS;
+        int[] spots = PenSpots.assign(placed.stream().map(OwnedAnimal::section).toList(), false, many);
         List<Entity> spawned = new ArrayList<>();
         List<Specimen> specimens = new ArrayList<>();
         List<Integer> used = new ArrayList<>();
@@ -571,7 +580,7 @@ final class Pens {
                 continue;
             }
             Specimen specimen = placed.get(i).specimen();
-            Point point = plot.slot(spots[i]);
+            Point point = plot.slot(spots[i], upper);
             // Face the yard and the path.
             float yaw = plot.opensNorth() ? 180f : 0f;
             double height = point.y() + SpeciesLook.hover(specimen.species());
@@ -630,7 +639,7 @@ final class Pens {
                 }
                 int spot = spots.get(i);
                 Location at = entity.getLocation();
-                Point slot = base.slot(spot);
+                Point slot = base.slot(spot, upper);
                 double hover = SpeciesLook.hover(specimens.get(i).species());
                 // A big bat grows from its middle, also down to the floor, and flies up from there.
                 boolean low = hover > 0 && at.getY() < slot.y() + hover - 0.05;
@@ -651,7 +660,7 @@ final class Pens {
 
     private static boolean inPlace(Plot base, int spot, boolean upper, double x, double y, double z) {
         boolean inPen = x > base.minX() + 1 && x < base.maxX() && z > base.penMinZ() + 1 && z < base.penMaxZ();
-        if (spot >= Plot.GROUND_SPOTS) {
+        if (upper && spot >= Plot.GROUND_SPOTS) {
             boolean byStairs = x > base.stairsX() - 1.2 && x < base.stairsX() + 2 && z > base.middleZ() + 0.5;
             double floor = Layout.STAND_Y + Plot.UPPER_FLOOR + 1;
             return inPen && !byStairs && y > floor - 0.5 && y < floor + 5;
@@ -745,7 +754,7 @@ final class Pens {
         penSigns.clear();
         boards.clear();
         training.clear();
-        sizes.clear();
+        looks.clear();
         spotsShown.clear();
     }
 }

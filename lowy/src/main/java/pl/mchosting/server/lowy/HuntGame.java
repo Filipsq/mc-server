@@ -1466,7 +1466,7 @@ final class HuntGame {
         arena(player).ifPresent(arena -> {
             arena.pens
                     .plotOf(player.getUniqueId())
-                    .ifPresent(plot -> arena.pens.rebuild(gameWorld.world(), plot, hunter.slots()));
+                    .ifPresent(plot -> arena.pens.rebuild(gameWorld.world(), plot, hunter.penLook()));
             arena.pens.refresh(gameWorld.world(), player.getUniqueId(), hunter.placedAnimals());
             arena.pens.plotOf(player.getUniqueId()).ifPresent(plot -> {
                 arena.pens.update(plot, player.getName(), hunter);
@@ -1491,19 +1491,35 @@ final class HuntGame {
             // The show waits until its owner can see it; its steps have two ticks.
             int wait = view == null ? 0 : (int) (view.flight.start() - ticks) / 2;
             var viewer = view == null ? null : new PenUpgradeEffect.Viewer(player, view.camera);
-            arena.pens.celebrate(gameWorld.world(), playerId, hunter.slots(), wait, viewer);
+            arena.pens.celebrate(gameWorld.world(), playerId, hunter.penLook(), wait, viewer);
         });
+    }
+
+    /**
+     * Gives the player's pen the building of a level they bought, with the wave but without the
+     * camera. False if the last change still runs.
+     */
+    boolean changePenLook(Player player, Hunter hunter, PenStyle look) {
+        UUID playerId = player.getUniqueId();
+        Optional<Arena> found = arena(player);
+        if (found.isPresent() && found.get().pens.changing(playerId)) {
+            return false;
+        }
+        if (hunter.usePenLook(look) && gameWorld.ready()) {
+            found.ifPresent(arena -> arena.pens.celebrate(gameWorld.world(), playerId, look, 0, null));
+            refreshPen(player, hunter);
+        }
+        return true;
     }
 
     /** Sends the player's view on a short flight over their pen and back. */
     private Follow watchPen(Player player, Hunter hunter, Arena arena, Plot plot) {
-        int height = Pens.height(hunter.slots());
+        int height = Pens.height(hunter.penLook());
         Location from = player.getLocation();
         double distance = from.distance(arena.at(plot.label(0)));
         boolean far = distance > PEN_NEAR;
         int lead = far ? PEN_FAR_LEAD_TICKS : PEN_LEAD_TICKS;
-        PenFlight flight = new PenFlight(
-                plot, arena, PenStyle.forSlots(hunter.slots()), hunter.slots(), height, ticks + lead, far);
+        PenFlight flight = new PenFlight(plot, arena, hunter.penLook(), hunter.slots(), height, ticks + lead, far);
         Follow follow = new Follow(camera(flight.at(0)), null, from, ticks);
         follow.flight = flight;
         follow.steady = new SteadyDisplay<>(follow.camera);
@@ -2443,7 +2459,7 @@ final class HuntGame {
         hunter(player).ifPresent(hunter -> {
             switch (click.kind()) {
                 case TARGET -> menus.buyTarget(player, hunter);
-                case PEN -> menus.buySlots(player, hunter);
+                case PEN -> menus.penSign(player, hunter);
             }
         });
         return true;

@@ -79,7 +79,7 @@ final class PenUpgradeEffect {
             World world,
             Plot plot,
             int offsetX,
-            int slots,
+            PenStyle style,
             List<Block> blocks,
             List<BlockData> before,
             int wait,
@@ -89,7 +89,7 @@ final class PenUpgradeEffect {
         this.plot = plot;
         this.offsetX = offsetX;
         frame = -1 - wait;
-        style = PenStyle.forSlots(slots);
+        this.style = style;
         gateZ = plot.opensNorth() ? plot.penMinZ() : plot.penMaxZ();
         trail = switch (style) {
             case LAKA, LAS -> Particle.HAPPY_VILLAGER;
@@ -102,7 +102,7 @@ final class PenUpgradeEffect {
             case KOSMOS -> Particle.REVERSE_PORTAL;
             case AURORA -> Particle.TOTEM_OF_UNDYING;
         };
-        int height = PenUpgrade.upperFloor(slots) ? Plot.UPPER_FLOOR : 0;
+        int height = style.upperFloor() ? Plot.UPPER_FLOOR : 0;
         center =
                 new Location(world, plot.aisleX() + offsetX + 0.5, Layout.STAND_Y + height + 1.5, plot.middleZ() + 0.5);
         int highest = Layout.STAND_Y;

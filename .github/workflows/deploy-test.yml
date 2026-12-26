@@ -101,7 +101,18 @@ jobs:
           upload rangi MchostingRangi
           upload tab MchostingTab
 
-          # AuthMe's settings: classic /register and /login after joining, no GeoIP, no PacketEvents.
+          # PacketEvents: AuthMe checks bought accounts with it (/premium). Without it /premium does nothing.
+          # A fixed version and checksum, so a deploy never brings in a file nobody has tried.
+          curl -fsSL --retry 3 -o packetevents.jar \
+            https://cdn.modrinth.com/data/HYKaKraK/versions/qayhOCO2/packetevents-spigot-2.15.1.jar
+          echo "778350591da94d0bfe81641310a0707c66d5965dd42af65f92ceaedd079266c40a79afb3736968e18bd045b578fce79f692663cff69438e0d00fc945dd8545ae  packetevents.jar" | sha512sum -c
+          echo "packetevents 2.15.1 -> plugins/PacketEvents.jar"
+          curl -fsS --retry 3 -X PUT -H "Authorization: Bearer $KEY" \
+            --data-binary @packetevents.jar -H "Content-Type: application/octet-stream" \
+            "$PANEL/api/deploy/files?path=plugins/PacketEvents.jar"
+          echo
+
+          # AuthMe's settings: classic /register and /login after joining, /premium, no GeoIP.
           echo "serwer-testowy/plugins/AuthMe/config.yml -> plugins/AuthMe/config.yml"
           curl -fsS --retry 3 -X PUT -H "Authorization: Bearer $KEY" \
             --data-binary @serwer-testowy/plugins/AuthMe/config.yml -H "Content-Type: application/octet-stream" \
@@ -155,7 +166,9 @@ jobs:
           # Only what came after the newest "[init]" line (the container starting again) counts.
           # A start longer than 200 lines has pushed its [init] lines out: then it's all new.
           awk '/^\[init\]/{buf=""} {buf=buf $0 "\n"} END{printf "%s", buf}' log.txt > new.txt
-          if grep -E 'Error occurred while enabling Mchosting|Could not load .*Mchosting|Exception' new.txt; then
+          # PacketEvents asks GitHub for its newest version and logs an error when GitHub refuses: harmless.
+          if grep -vE 'Failed to parse packetevents version|api\.github\.com/repos/retrooper/packetevents' new.txt \
+            | grep -E 'Error occurred while enabling (Mchosting|AuthMe|packetevents)|Could not load .*(Mchosting|AuthMe|PacketEvents)|Exception'; then
             echo "::error::W konsoli są błędy (wyżej)"; exit 1
           fi
           for p in MchostingCore MchostingHub MchostingMinigry MchostingLowy MchostingSmecz MchostingLegendy MchostingLowisko MchostingZnajomi; do
