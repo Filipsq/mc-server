@@ -148,7 +148,8 @@ final class Hull {
         vx += edge.outX() * into;
         vz += edge.outZ() * into;
         double drawn = Math.max(0, -(pullX * edge.outX() + pullZ * edge.outZ())) * deep;
-        double carry = 0.035 * edge.depth() * edge.depth();
+        // Deep inside, where only a changed boat can be, it must not be thrown out like a ball.
+        double carry = 0.035 * Math.pow(Math.min(1.6, edge.depth()), 2);
         pullX += edge.outX() * (drawn + carry);
         pullZ += edge.outZ() * (drawn + carry);
     }

@@ -1,0 +1,303 @@
+{
+  "tratwa": {
+    "length": 4.0,
+    "width": 3.0,
+    "seats": [
+      [
+        0.0,
+        1.25,
+        0.75
+      ]
+    ],
+    "parts": [
+      {
+        "model": "lodka_tratwa_kadlub",
+        "motion": "STILL",
+        "scale": 1.3333,
+        "joint": [
+          0.0,
+          0.75,
+          0.0
+        ]
+      },
+      {
+        "model": "lodka_tratwa_zagiel",
+        "motion": "SAIL",
+        "scale": 1.3333,
+        "joint": [
+          -0.5833,
+          2.5,
+          -0.6667
+        ]
+      },
+      {
+        "model": "lodka_tratwa_ster",
+        "motion": "RUDDER",
+        "scale": 1.3333,
+        "joint": [
+          0.0,
+          1.1667,
+          2.0
+        ]
+      }
+    ]
+  },
+  "lodz": {
+    "length": 4.0,
+    "width": 3.0,
+    "seats": [
+      [
+        0.0,
+        1.25,
+        0.75
+      ]
+    ],
+    "parts": [
+      {
+        "model": "lodka_tratwa_kadlub",
+        "motion": "STILL",
+        "scale": 1.3333,
+        "joint": [
+          0.0,
+          0.75,
+          0.0
+        ]
+      },
+      {
+        "model": "lodka_tratwa_zagiel",
+        "motion": "SAIL",
+        "scale": 1.3333,
+        "joint": [
+          -0.5833,
+          2.5,
+          -0.6667
+        ]
+      },
+      {
+        "model": "lodka_tratwa_ster",
+        "motion": "RUDDER",
+        "scale": 1.3333,
+        "joint": [
+          0.0,
+          1.1667,
+          2.0
+        ]
+      }
+    ]
+  },
+  "zaglowka": {
+    "length": 4.0,
+    "width": 3.0,
+    "seats": [
+      [
+        0.0,
+        1.25,
+        0.75
+      ]
+    ],
+    "parts": [
+      {
+        "model": "lodka_tratwa_kadlub",
+        "motion": "STILL",
+        "scale": 1.3333,
+        "joint": [
+          0.0,
+          0.75,
+          0.0
+        ]
+      },
+      {
+        "model": "lodka_tratwa_zagiel",
+        "motion": "SAIL",
+        "scale": 1.3333,
+        "joint": [
+          -0.5833,
+          2.5,
+          -0.6667
+        ]
+      },
+      {
+        "model": "lodka_tratwa_ster",
+        "motion": "RUDDER",
+        "scale": 1.3333,
+        "joint": [
+          0.0,
+          1.1667,
+          2.0
+        ]
+      }
+    ]
+  },
+  "kuter": {
+    "length": 4.0,
+    "width": 3.0,
+    "seats": [
+      [
+        0.0,
+        1.25,
+        0.75
+      ]
+    ],
+    "parts": [
+      {
+        "model": "lodka_tratwa_kadlub",
+        "motion": "STILL",
+        "scale": 1.3333,
+        "joint": [
+          0.0,
+          0.75,
+          0.0
+        ]
+      },
+      {
+        "model": "lodka_tratwa_zagiel",
+        "motion": "SAIL",
+        "scale": 1.3333,
+        "joint": [
+          -0.5833,
+          2.5,
+          -0.6667
+        ]
+      },
+      {
+        "model": "lodka_tratwa_ster",
+        "motion": "RUDDER",
+        "scale": 1.3333,
+        "joint": [
+          0.0,
+          1.1667,
+          2.0
+        ]
+      }
+    ]
+  },
+  "parowiec": {
+    "length": 4.0,
+    "width": 3.0,
+    "seats": [
+      [
+        0.0,
+        1.25,
+        0.75
+      ]
+    ],
+    "parts": [
+      {
+        "model": "lodka_tratwa_kadlub",
+        "motion": "STILL",
+        "scale": 1.3333,
+        "joint": [
+          0.0,
+          0.75,
+          0.0
+        ]
+      },
+      {
+        "model": "lodka_tratwa_zagiel",
+        "motion": "SAIL",
+        "scale": 1.3333,
+        "joint": [
+          -0.5833,
+          2.5,
+          -0.6667
+        ]
+      },
+      {
+        "model": "lodka_tratwa_ster",
+        "motion": "RUDDER",
+        "scale": 1.3333,
+        "joint": [
+          0.0,
+          1.1667,
+          2.0
+        ]
+      }
+    ]
+  },
+  "fregata": {
+    "length": 4.0,
+    "width": 3.0,
+    "seats": [
+      [
+        0.0,
+        1.25,
+        0.75
+      ]
+    ],
+    "parts": [
+      {
+        "model": "lodka_tratwa_kadlub",
+        "motion": "STILL",
+        "scale": 1.3333,
+        "joint": [
+          0.0,
+          0.75,
+          0.0
+        ]
+      },
+      {
+        "model": "lodka_tratwa_zagiel",
+        "motion": "SAIL",
+        "scale": 1.3333,
+        "joint": [
+          -0.5833,
+          2.5,
+          -0.6667
+        ]
+      },
+      {
+        "model": "lodka_tratwa_ster",
+        "motion": "RUDDER",
+        "scale": 1.3333,
+        "joint": [
+          0.0,
+          1.1667,
+          2.0
+        ]
+      }
+    ]
+  },
+  "widmo": {
+    "length": 4.0,
+    "width": 3.0,
+    "seats": [
+      [
+        0.0,
+        1.25,
+        0.75
+      ]
+    ],
+    "parts": [
+      {
+        "model": "lodka_tratwa_kadlub",
+        "motion": "STILL",
+        "scale": 1.3333,
+        "joint": [
+          0.0,
+          0.75,
+          0.0
+        ]
+      },
+      {
+        "model": "lodka_tratwa_zagiel",
+        "motion": "SAIL",
+        "scale": 1.3333,
+        "joint": [
+          -0.5833,
+          2.5,
+          -0.6667
+        ]
+      },
+      {
+        "model": "lodka_tratwa_ster",
+        "motion": "RUDDER",
+        "scale": 1.3333,
+        "joint": [
+          0.0,
+          1.1667,
+          2.0
+        ]
+      }
+    ]
+  }
+}

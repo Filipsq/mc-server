@@ -1,0 +1,362 @@
+package pl.mchosting.server.lowisko;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.Stream;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Interaction;
+import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.util.Transformation;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/**
+ * One boat in the world: the {@link Hull} on the water, the displays that show it and who sits in it.
+ *
+ * <p>The captain rides the display of the hull, and every other piece rides it too, so nothing of the boat can shake
+ * against anything else. That display is sent to a new place every tick and never turned: turning, rocking and leaning
+ * are transformations, which have exact angles. Both are made so that the players' games show them with the same delay.
+ */
+final class Vessel {
+
+    /** The top of still water. */
+    static final double WATER = Sea.LEVEL + 0.889;
+
+    /** Ticks in which the games of the players follow the place and the pose. */
+    private static final int GLIDE = 3;
+
+    /** A new pose is sent this often. */
+    private static final int BEAT = 2;
+
+    /** How far away a boat is seen, as a part of the usual 64 blocks. */
+    private static final float SIGHT = 2.5f;
+
+    private final Plugin plugin;
+    private final World world;
+    private final List<ItemDisplay> pieces = new ArrayList<>();
+    private final ItemDisplay[] seats;
+    private final Interaction[] boxes;
+    private final UUID[] riders;
+
+    final UUID owner;
+    final Boat boat;
+    final BoatLook look;
+    final Hull hull;
+
+    /** How fast it is with everything that is fitted to it, in blocks a tick, and how quickly it turns, in degrees. */
+    double speed;
+
+    double turn;
+
+    /** Ticks the captain has held a key while a line was out. */
+    int pushing;
+
+    private int ticks;
+    private double lean;
+    private double rise;
+    private double shake;
+    private double sail;
+    private double roll;
+    private double stroke;
+    private double pullX;
+    private double pullZ;
+    private double pull;
+    private boolean seating;
+
+    Vessel(Plugin plugin, World world, UUID owner, Boat boat, List<Float> fitted, Hull hull) {
+        this.plugin = plugin;
+        this.world = world;
+        this.owner = owner;
+        this.boat = boat;
+        this.look = BoatLook.of(boat);
+        this.hull = hull;
+        // Not all boats rock in step.
+        this.ticks = (owner.hashCode() & 0xFF) * 2;
+        seats = new ItemDisplay[look.seats().size()];
+        boxes = new Interaction[seats.length];
+        riders = new UUID[seats.length];
+        for (BoatLook.Piece piece : look.pieces()) {
+            pieces.add(show(piece));
+        }
+        seats[0] = pieces.getFirst();
+        for (int i = 1; i < pieces.size(); i++) {
+            seats[0].addPassenger(pieces.get(i));
+        }
+        for (int i = 0; i < seats.length; i++) {
+            if (i > 0) {
+                seats[i] = world.spawn(place(i), ItemDisplay.class, seat -> {
+                    seat.setPersistent(false);
+                    seat.setTeleportDuration(GLIDE);
+                });
+            }
+            boxes[i] = world.spawn(place(i), Interaction.class, box -> {
+                box.setPersistent(false);
+                box.setInteractionWidth((float) Math.min(2.4, look.width()));
+                box.setInteractionHeight(1.6f);
+                box.setResponsive(true);
+            });
+            seats[i].addPassenger(boxes[i]);
+        }
+        fit(fitted);
+        pose();
+    }
+
+    private ItemDisplay show(BoatLook.Piece piece) {
+        return world.spawn(place(0), ItemDisplay.class, display -> {
+            display.setPersistent(false);
+            display.setItemStack(item(plugin, piece.model()));
+            // Some light of its own, so that it is not black at night, and the sky for the rest.
+            display.setBrightness(new Display.Brightness(6, 15));
+            display.setTeleportDuration(GLIDE);
+            display.setInterpolationDuration(GLIDE);
+            display.setViewRange(SIGHT);
+            // Around the whole boat, measured from the captain's seat, so that it is not drawn behind the players.
+            display.setDisplayWidth((float) look.length() * 2);
+            display.setDisplayHeight(8);
+        });
+    }
+
+    static ItemStack item(Plugin plugin, String model) {
+        ItemStack item = new ItemStack(Material.OAK_BOAT);
+        if (plugin.getServer().isResourcePackRequired()) {
+            item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "lowisko/" + model)));
+        }
+        return item;
+    }
+
+    /** Shows how far every {@link Upgrade} is, in the order of its constants. */
+    void fit(List<Float> fitted) {
+        ItemStack item = item(plugin, look.pieces().getFirst().model());
+        item.editMeta(meta -> {
+            var data = meta.getCustomModelDataComponent();
+            data.setFloats(fitted);
+            meta.setCustomModelDataComponent(data);
+        });
+        pieces.getFirst().setItemStack(item);
+    }
+
+    /** A fish pulls the boat in the next tick. */
+    void tow(double x, double z, double blocks) {
+        pullX = x;
+        pullZ = z;
+        pull = blocks;
+    }
+
+    void tick(Hull.Helm helm, boolean hold) {
+        ticks++;
+        if (pull > 0) {
+            hull.tow(pullX, pullZ, pull);
+            pull = 0;
+        }
+        hull.sail(helm, speed, turn, hold, Edge.at(hull.x(), hull.z(), boat));
+        double fast = Math.clamp(hull.ahead() / speed, -1, 1);
+        lean += (Math.clamp(hull.spin() * 1.9, -7, 7) - lean) * 0.12;
+        rise += (fast * Math.abs(fast) * 2.6 - rise) * 0.08;
+        shake = hull.bump() > 0.08 ? Math.min(3, hull.bump() * 6) : shake * 0.88;
+        sail += (Math.clamp(-hull.spin() * 9, -38, 38) + 7 * Math.sin(ticks * 0.021) - sail) * 0.06;
+        roll += hull.ahead() * 38;
+        stroke += Math.abs(hull.ahead()) * 0.55 + (Math.abs(hull.spin()) > 0.4 ? 0.06 : 0);
+        for (int i = 0; i < seats.length; i++) {
+            // Whoever rides it stays on it.
+            seats[i].teleport(place(i));
+        }
+        if (ticks % BEAT == 0) {
+            pose();
+        }
+    }
+
+    private double waves() {
+        return switch (Sea.zone(hull.x(), hull.z()).water) {
+            case STORM -> 2.1;
+            case HOT, CALM -> 1;
+            case ICE -> 0.7;
+        };
+    }
+
+    /** How high the waves lift it. */
+    private double heave() {
+        return waves() * (0.035 * Math.sin(ticks * 0.071) + 0.02 * Math.sin(ticks * 0.113 + 2));
+    }
+
+    /** The turn of the boat with its rocking; {@code ahead} ticks from now. */
+    private Quaternionf turned(int ahead) {
+        double time = ticks + ahead;
+        // The longer the boat, the calmer it lies.
+        double small = waves() * 5 / (2 + look.length());
+        double nose = small * (0.8 * Math.sin(time * 0.053 + 1) + 0.4 * Math.sin(time * 0.09))
+                + rise
+                + shake * Math.sin(ticks * 1.1);
+        double side = small * (1.2 * Math.sin(time * 0.061) + 0.5 * Math.sin(time * 0.1 + 0.7)) + lean;
+        return new Quaternionf()
+                .rotateY((float) -Math.toRadians(hull.yaw() + hull.spin() * ahead))
+                .rotateX((float) -Math.toRadians(nose))
+                .rotateZ((float) Math.toRadians(side));
+    }
+
+    /** Where a seat is now. */
+    private Location place(int seat) {
+        Vector3f at = turned(0).transform(new Vector3f(look.seats().get(seat)));
+        return new Location(world, hull.x() + at.x, WATER + heave() + at.y, hull.z() + at.z, 0, 0);
+    }
+
+    private void pose() {
+        // The place is followed by a third of the way in every tick and the pose by thirds from beat to beat: one
+        // tick ahead both are shown equally late.
+        Quaternionf turned = turned(1);
+        Vector3f captain = look.seats().getFirst();
+        for (int i = 0; i < pieces.size(); i++) {
+            BoatLook.Piece piece = look.pieces().get(i);
+            Vector3f joint = turned.transform(new Vector3f(piece.joint()).sub(captain));
+            Quaternionf own = new Quaternionf(turned).mul(motion(piece.motion()));
+            ItemDisplay display = pieces.get(i);
+            display.setInterpolationDelay(0);
+            display.setTransformation(new Transformation(joint, own, new Vector3f(piece.scale()), new Quaternionf()));
+        }
+    }
+
+    private Quaternionf motion(BoatLook.Motion motion) {
+        Quaternionf own = new Quaternionf();
+        double rows = Math.min(1, Math.abs(hull.ahead()) / Math.max(0.05, speed) * 1.6);
+        return switch (motion) {
+            case STILL -> own;
+            case SAIL -> own.rotateY((float) Math.toRadians(sail));
+            case RUDDER ->
+                own.rotateY((float) Math.toRadians(Math.clamp(hull.spin() * 14, -40, 40) + 3 * Math.sin(ticks * 0.05)))
+                        .rotateX(-0.42f);
+            case WHEEL -> own.rotateX((float) Math.toRadians(roll));
+            case SPIN -> own.rotateY(ticks * 0.09f);
+            // The blade goes back in the water and forward over it.
+            case OAR_LEFT -> oar(own, 1, rows);
+            case OAR_RIGHT -> oar(own, -1, rows);
+        };
+    }
+
+    private Quaternionf oar(Quaternionf own, int side, double rows) {
+        double swing = Math.sin(stroke) * 0.55 * rows;
+        double dip = -0.3 + (Math.cos(stroke) * 0.24 + 0.06) * rows;
+        return own.rotateY((float) (side * (swing - 0.12))).rotateZ((float) (side * dip));
+    }
+
+    /** Puts a player into a seat; false if that did not work. */
+    boolean board(Player player, int seat) {
+        // The player looks through the boxes for clicks while aboard, or they would catch every cast.
+        for (Interaction box : boxes) {
+            player.hideEntity(plugin, box);
+        }
+        riders[seat] = player.getUniqueId();
+        if (!sit(player, seat)) {
+            unboard(player);
+            return false;
+        }
+        return true;
+    }
+
+    private boolean sit(Player player, int seat) {
+        seating = true;
+        try {
+            return seats[seat].addPassenger(player);
+        } finally {
+            seating = false;
+        }
+    }
+
+    /** Whether somebody is being put into a seat right now. */
+    boolean seating() {
+        return seating;
+    }
+
+    /** Takes a player out of the seat; where they stand then is up to the caller. */
+    void unboard(Player player) {
+        for (int i = 0; i < riders.length; i++) {
+            if (player.getUniqueId().equals(riders[i])) {
+                riders[i] = null;
+                seats[i].removePassenger(player);
+            }
+        }
+        for (Interaction box : boxes) {
+            player.showEntity(plugin, box);
+        }
+    }
+
+    boolean seated(Player player) {
+        return seats[seat(player.getUniqueId())].getPassengers().contains(player);
+    }
+
+    /** Puts a player back who fell out of the seat by a mistake of the game. */
+    void seatAgain(Player player) {
+        sit(player, seat(player.getUniqueId()));
+    }
+
+    private int seat(UUID rider) {
+        for (int i = 0; i < riders.length; i++) {
+            if (rider.equals(riders[i])) {
+                return i;
+            }
+        }
+        throw new IllegalStateException("not aboard");
+    }
+
+    boolean isSeat(Entity entity) {
+        return Arrays.asList(seats).contains(entity);
+    }
+
+    boolean isBox(Entity entity) {
+        return entity instanceof Interaction && Arrays.asList(boxes).contains(entity);
+    }
+
+    /** The first seat nobody sits in; the captain's is only for the owner. */
+    Optional<Integer> free(UUID player) {
+        if (player.equals(owner)) {
+            return riders[0] == null ? Optional.of(0) : Optional.empty();
+        }
+        for (int i = 1; i < riders.length; i++) {
+            if (riders[i] == null) {
+                return Optional.of(i);
+            }
+        }
+        return Optional.empty();
+    }
+
+    Optional<Player> captain() {
+        return Optional.ofNullable(riders[0]).map(plugin.getServer()::getPlayer);
+    }
+
+    List<Player> crew() {
+        return Stream.of(riders)
+                .filter(Objects::nonNull)
+                .map(plugin.getServer()::getPlayer)
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
+    /** Whether the entities are still there; a chunk that went away takes them along. */
+    boolean whole() {
+        return Stream.concat(pieces.stream(), Stream.of(seats)).noneMatch(Entity::isDead);
+    }
+
+    Location middle() {
+        return new Location(world, hull.x(), WATER, hull.z());
+    }
+
+    int age() {
+        return ticks;
+    }
+
+    void remove() {
+        Stream.of(seats).forEach(Entity::eject);
+        Stream.concat(Stream.concat(pieces.stream(), Stream.of(seats)), Stream.of(boxes))
+                .forEach(Entity::remove);
+    }
+}
