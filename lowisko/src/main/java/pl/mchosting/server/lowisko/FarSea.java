@@ -233,7 +233,10 @@ final class FarSea {
                     for (int y = SEA - 1; y <= SEA + 3 + lift; y++) {
                         boolean hole =
                                 Harbour.noise(along + 40, y * 2 + (across > 0 ? 90 : 0), 3, 832) > 0.74 && y > SEA;
-                        if (!hole) {
+                        if (y == SEA + 1 && Math.floorMod(along, 4) == 2) {
+                            // Something still burns behind the portholes.
+                            site.set(along, y, across, "verdant_froglight[axis=y]");
+                        } else if (!hole) {
                             site.set(
                                     along,
                                     y,
@@ -280,6 +283,9 @@ final class FarSea {
                     if (side != 0 && rags > 0) {
                         site.set(mast[0] + 1, yard, side, "gray_wool");
                     }
+                }
+                for (int end : new int[] {-half, half}) {
+                    site.set(mast[0], yard - 1, end, "soul_lantern[hanging=true,waterlogged=false]");
                 }
             }
         }
@@ -399,6 +405,18 @@ final class FarSea {
                 double here =
                         y < SEA ? wide * (1.3 - 0.3 * (y - SEA + 24) / 24) : wide * (1 - Math.pow(over, 1.5) * 0.86);
                 site.lump(wayX * (away - bend), y, wayZ * (away - bend), here, 1.2, here, black);
+            }
+            // Green eyes up each of them, inside and outside, or they would be lost in the night.
+            for (int up = 3; up < tall; up += 4) {
+                double over = up / tall;
+                double middle = away - 10 * over * over;
+                double here = wide * (1 - Math.pow(over, 1.5) * 0.86) - 0.6;
+                double out = up % 8 == 3 ? middle - here : middle + here;
+                site.set(
+                        (int) Math.round(wayX * out),
+                        SEA + up,
+                        (int) Math.round(wayZ * out),
+                        up % 3 == 0 ? "crying_obsidian" : "verdant_froglight[axis=y]");
             }
             if (tooth % 2 == 0) {
                 int lampX = (int) Math.round(wayX * (away - wide - 0.4));
