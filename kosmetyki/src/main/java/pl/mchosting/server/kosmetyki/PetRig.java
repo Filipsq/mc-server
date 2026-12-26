@@ -64,7 +64,7 @@ final class PetRig {
      * One tick later.
      *
      * @param to where its zero is now, and which way it looks
-     * @param moved how far it went sideways since the last tick, in blocks
+     * @param moved how far it went since the last tick, in blocks: one that walks over the ground, one that flies ahead
      */
     void tick(Location to, double moved) {
         motion.tick(moved);
@@ -88,9 +88,7 @@ final class PetRig {
             }
             int ticks = motion.due(parts.get(i).hold());
             if (ticks > 0) {
-                display.setInterpolationDelay(0);
-                display.setInterpolationDuration(ticks);
-                display.setTransformation(motion.pose(parts.get(i)));
+                Glide.to(display, motion.pose(parts.get(i)), ticks);
             }
         }
     }
