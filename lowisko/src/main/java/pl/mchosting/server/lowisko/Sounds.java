@@ -170,6 +170,11 @@ final class Sounds {
         }
     }
 
+    /** Another rod is in the hand. */
+    static void rod(Player player) {
+        vanilla(player, Sound.ITEM_ARMOR_EQUIP_CHAIN, 0.7f, 1.4f);
+    }
+
     /** The line broke or came back empty. */
     static void lost(Player player) {
         if (ours(player)) {

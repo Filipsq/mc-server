@@ -29,6 +29,9 @@ enum Rod {
     LEWIATANA("Wędka Lewiatana", Island.MIASTO, Power.GLEBIA, 65, 55, 40, 100_000, 0),
     TECZOWA("Wędka Tęczowa", Island.PORT, Power.TECZA, 65, 60, 45, 100_000, 0);
 
+    /** From this many kilograms on a rod pulls out everything that swims. */
+    static final int ANY = 100_000;
+
     final String label;
 
     /** Where it is sold. */

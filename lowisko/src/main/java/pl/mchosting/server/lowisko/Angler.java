@@ -328,13 +328,16 @@ final class Angler {
 
     private void caught(Fish prize, Location water, boolean perfect) {
         Species species = prize.species();
+        boolean strained = journal.rod.strains(prize);
+        Fish landed = journal.rod.land(prize);
         Catch note = journal.land(species.island, prize);
         boolean first = note.first();
         boolean record = note.best() && !first;
         water.getWorld().spawnParticle(Particle.SPLASH, water, 40, 0.4, 0.1, 0.4, 0.1);
         Sounds.caught(player, water, species.rarity, prize.mutation().isPresent(), first, perfect);
         player.sendActionBar(Texts.text(""));
-        show = new FishShow(game, player, prize, water, Texts.card(prize, first, record, perfect));
+        show = new FishShow(
+                game, player, landed, water, Texts.card(landed, first, record, perfect, note.value(), strained));
         game.caught(player, note);
     }
 
