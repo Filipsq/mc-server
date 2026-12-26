@@ -32,8 +32,7 @@ record Palace(
             case 9 ->
                 new Palace(9, 5.9, 12, 13, 7, 14, true, new String[] {"dark_prismarine", "prismarine_bricks"}, GOLD);
             default ->
-                new Palace(
-                        10, 6.9, 16, 13, 7, 21, true, new String[] {"oxidized_copper", "oxidized_cut_copper"}, GOLD);
+                new Palace(10, 6.9, 16, 13, 7, 21, true, new String[] {"oxidized_copper", "oxidized_cut_copper"}, GOLD);
         };
     }
 
@@ -132,7 +131,8 @@ record Palace(
                 int tall = (int) Math.max(2, high * (0.62 - 0.22 * away) + dz);
                 for (int h = 0; h < Math.min(tall, high - 2); h++) {
                     boolean lamp = away < 1 && h % 4 == 2 || Math.floorMod(h * 3 + dx * 5 + dz * 7, 11) == 0;
-                    draft.set(dx, FLOOR + h, MIDDLE + dz, lamp ? "sea_lantern" : Draft.coral((h + dx * 2 + dz * 3) / 2));
+                    draft.set(
+                            dx, FLOOR + h, MIDDLE + dz, lamp ? "sea_lantern" : Draft.coral((h + dx * 2 + dz * 3) / 2));
                 }
                 if (Draft.chance(dx, dz, 61) < 0.7) {
                     draft.set(
@@ -146,10 +146,16 @@ record Palace(
         for (int dx = -7; dx <= 7; dx++) {
             for (int dz = -7; dz <= 7; dz++) {
                 double away = Math.hypot(dx, dz);
-                if (away <= inner && away > reef && draft.at(dx, FLOOR, MIDDLE + dz).equals("water")) {
+                if (away <= inner
+                        && away > reef
+                        && draft.at(dx, FLOOR, MIDDLE + dz).equals("water")) {
                     double kind = Draft.chance(dx, dz, 63);
                     if (kind < 0.3) {
-                        draft.set(dx, FLOOR, MIDDLE + dz, kind < 0.16 ? "seagrass" : "sea_pickle[pickles=4,waterlogged=true]");
+                        draft.set(
+                                dx,
+                                FLOOR,
+                                MIDDLE + dz,
+                                kind < 0.16 ? "seagrass" : "sea_pickle[pickles=4,waterlogged=true]");
                     }
                 }
             }
@@ -229,7 +235,14 @@ record Palace(
         int wall = (int) Math.round(radius - 0.2);
         for (int low = 1; low + 2 < tall; low += 6) {
             for (int[] way : new int[][] {{0, -1}, {1, 0}, {-1, 0}, {0, 1}}) {
-                draft.box(x + way[0] * wall, FLOOR + low, z + way[1] * wall, x + way[0] * wall, FLOOR + low + 1, z + way[1] * wall, GLASS);
+                draft.box(
+                        x + way[0] * wall,
+                        FLOOR + low,
+                        z + way[1] * wall,
+                        x + way[0] * wall,
+                        FLOOR + low + 1,
+                        z + way[1] * wall,
+                        GLASS);
             }
             draft.set(x, FLOOR + low, z, "shroomlight");
             draft.set(x, FLOOR + low - 1, z, WHITE);
@@ -237,8 +250,9 @@ record Palace(
         int top = FLOOR + tall;
         draft.ring(x, top, z, 0, radius + 0.1, WHITE);
         draft.ring(x, top, z, radius + 0.1 + 1e-6, radius + 0.9, trim);
-        double[] cone =
-                radius > 2.5 ? new double[] {3.6, 3.1, 2.7, 2.3, 2, 1.6, 1.2, 0.9, 0.5, 0.5} : new double[] {3, 2.5, 2.1, 1.6, 1.1, 0.6, 0.4};
+        double[] cone = radius > 2.5
+                ? new double[] {3.6, 3.1, 2.7, 2.3, 2, 1.6, 1.2, 0.9, 0.5, 0.5}
+                : new double[] {3, 2.5, 2.1, 1.6, 1.1, 0.6, 0.4};
         for (int i = 0; i < cone.length; i++) {
             draft.ring(x, top + 1 + i, z, 0, cone[i], dome[i % 3 == 1 ? 1 : 0]);
         }
@@ -286,23 +300,22 @@ record Palace(
         }
     }
 
-    /** The wall behind, with a gate to the pier. */
+    /** Open arches behind, so that who comes with a boat sees the fish from the pier. */
     private void rear(Draft draft) {
         int z = MIDDLE + plate - 3;
         int half = rear > 0 ? 7 : 5;
-        int tall = rear > 0 ? high - 3 : high - 2;
+        int tall = 5;
         for (int x = -half; x <= half; x++) {
-            boolean pillar = Math.abs(x) % 3 == 0 && x != 0 || Math.abs(x) == half;
+            boolean pillar = x != 0 && Math.abs(x) % 3 == 0 || Math.abs(x) == half;
             for (int h = 0; h < tall; h++) {
-                boolean gate = Math.abs(x) <= 1 && h < 3;
-                draft.set(x, FLOOR + h, z, gate ? "air" : pillar ? PILLAR : h % 6 > 1 && h % 6 < 5 ? GLASS : WHITE);
+                draft.set(x, FLOOR + h, z, pillar ? PILLAR : "air");
             }
-            draft.set(x, FLOOR + tall, z, trim);
-            draft.set(x, FLOOR + tall, z - 1, WHITE);
+            draft.set(x, FLOOR + tall, z, WHITE);
+            draft.set(x, FLOOR + tall + 1, z, pillar ? Draft.leaves(x % 2 == 0) : trim);
         }
         for (int side : new int[] {-1, 1}) {
-            draft.set(side * 2, FLOOR + 2, z + 1, "quartz_block");
-            draft.set(side * 2, FLOOR + 3, z + 1, Draft.lantern(false));
+            draft.set(side * 3, FLOOR, z + 1, "quartz_block");
+            draft.set(side * 3, FLOOR + 1, z + 1, Draft.lantern(false));
         }
     }
 
@@ -316,7 +329,8 @@ record Palace(
             {6, 19}, {-6, 19}, {11, 9}, {-11, 9}, {11, 13}, {-11, 13}, {10, 5}, {-10, 5}
         };
         int[][] small = {
-            {3, 1}, {-3, 1}, {7, 7}, {-7, 7}, {7, 15}, {-7, 15}, {7, 11}, {-7, 11}, {3, 18}, {-3, 18}, {5, 4}, {-5, 4}, {5, 17}
+            {3, 1}, {-3, 1}, {7, 7}, {-7, 7}, {7, 15}, {-7, 15}, {7, 11}, {-7, 11}, {3, 18}, {-3, 18}, {5, 4}, {-5, 4},
+            {5, 17}
         };
         for (int[] place : stage == 8 ? small : places) {
             if (done++ < count) {

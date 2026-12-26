@@ -330,16 +330,7 @@ final class Journal {
         out.add("mutations", ids(album.mutations()));
         JsonArray fishes = new JsonArray();
         for (Catch fish : net) {
-            JsonObject one = new JsonObject();
-            one.addProperty("species", fish.species());
-            one.addProperty("island", id(fish.island()));
-            one.addProperty("rarity", id(fish.rarity()));
-            one.addProperty("grams", fish.grams());
-            one.addProperty("share", fish.share());
-            fish.mutation().ifPresent(kind -> one.addProperty("mutation", id(kind)));
-            one.addProperty("first", fish.first());
-            one.addProperty("best", fish.best());
-            fishes.add(one);
+            fishes.add(written(fish));
         }
         out.add("net", fishes);
         JsonObject since = new JsonObject();
@@ -366,6 +357,20 @@ final class Journal {
         out.add("hoard", hoard.write());
         out.add("home", home.write());
         return out.toString();
+    }
+
+    /** A fish as it is saved; {@link Parts#fish} reads it. */
+    static JsonObject written(Catch fish) {
+        JsonObject one = new JsonObject();
+        one.addProperty("species", fish.species());
+        one.addProperty("island", id(fish.island()));
+        one.addProperty("rarity", id(fish.rarity()));
+        one.addProperty("grams", fish.grams());
+        one.addProperty("share", fish.share());
+        fish.mutation().ifPresent(kind -> one.addProperty("mutation", id(kind)));
+        one.addProperty("first", fish.first());
+        one.addProperty("best", fish.best());
+        return one;
     }
 
     static Read read(String json) {

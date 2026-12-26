@@ -133,7 +133,11 @@ final class Hut {
         for (int x = -8; x <= 7; x++) {
             for (int z = -1; z <= 11; z++) {
                 boolean rim = x == -8 || x == 7;
-                draft.set(x, DECK, z, rim ? Draft.log(beam, 'z') : z == -1 || z == 11 ? Draft.log(beam, 'x') : board(x, z));
+                draft.set(
+                        x,
+                        DECK,
+                        z,
+                        rim ? Draft.log(beam, 'z') : z == -1 || z == 11 ? Draft.log(beam, 'x') : board(x, z));
             }
         }
         for (int x : new int[] {-8, -1, 7}) {
@@ -153,7 +157,11 @@ final class Hut {
                                 z,
                                 side && front || side && z == 6
                                         ? Draft.log(LOG, 'y')
-                                        : y == FLOOR ? "cobblestone" : y == FLOOR + 3 ? Draft.log(beam, front ? 'x' : 'z') : "white_terracotta");
+                                        : y == FLOOR
+                                                ? "cobblestone"
+                                                : y == FLOOR + 3
+                                                        ? Draft.log(beam, front ? 'x' : 'z')
+                                                        : "white_terracotta");
                     }
                 }
             }

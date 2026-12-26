@@ -91,7 +91,8 @@ record Tank(boolean round, double x0, int y0, double z0, double x1, int y1, doub
         double room = Math.max(0, top() - 0.25 - tall - low);
         // The first swims at the height of the eyes of who stands in front, the others above and below.
         double level = fish == 0 ? Math.min(0.42, 1.2 / high()) : (fish * 0.618034 + 0.2) % 1;
-        double y = low + Math.clamp(level, 0, 1) * room + Math.sin(second * 0.55 + fish * 1.7) * Math.min(0.12, room / 6);
+        double y =
+                low + Math.clamp(level, 0, 1) * room + Math.sin(second * 0.55 + fish * 1.7) * Math.min(0.12, room / 6);
         y = Math.clamp(y, low, low + room);
         double pace = (0.17 + 0.09 * ((fish * 0.37) % 1)) * (fish % 2 == 0 ? 1 : -1);
         return round ? ring(fish, size, y, pace * 0.8, second) : oval(fish, count, size, y, pace, second);

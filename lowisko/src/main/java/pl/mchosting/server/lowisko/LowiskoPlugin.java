@@ -68,6 +68,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private final Charms charms = new Charms(this);
     private final Occasions occasions = new Occasions(this);
     private final Treasures treasures = new Treasures(this);
+    private final Homes homes = new Homes(this);
     private final List<Part> parts = List.of(
             new Mood(this),
             new Tackle(this),
@@ -81,6 +82,9 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             new Pet(this),
             occasions,
             treasures,
+            homes,
+            new Gates(this),
+            new Host(this),
             cheers);
     private JournalStore store;
     private int ticks;
@@ -271,6 +275,10 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
 
     Treasures treasures() {
         return treasures;
+    }
+
+    Homes homes() {
+        return homes;
     }
 
     Shoal shoal() {

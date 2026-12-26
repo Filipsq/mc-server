@@ -112,7 +112,8 @@ final class Draft {
                     continue;
                 }
                 if (chance < much) {
-                    String coral = CORALS[(int) (chance(Math.floorDiv(x, 2), Math.floorDiv(z, 2), seed + 1) * 5)] + "_coral";
+                    String coral =
+                            CORALS[(int) (chance(Math.floorDiv(x, 2), Math.floorDiv(z, 2), seed + 1) * 5)] + "_coral";
                     int high = 1 + (int) (chance(x, z, seed + 2) * tall);
                     box(x, y, z, x, y + high - 1, z, coral + "_block");
                     if (chance(x, z, seed + 3) < 0.6 && at(x, y + high, z).equals("water")) {
@@ -182,6 +183,10 @@ final class Draft {
         plan.each((spot, block) ->
                 blocks.put(new Harbour.Spot(spot.x() - site.x(), spot.y(), spot.z() - site.z()), block));
         return new House(
-                stage, Map.copyOf(blocks), Optional.ofNullable(tank), List.copyOf(pedestals), Optional.ofNullable(statue));
+                stage,
+                Map.copyOf(blocks),
+                Optional.ofNullable(tank),
+                List.copyOf(pedestals),
+                Optional.ofNullable(statue));
     }
 }

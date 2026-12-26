@@ -64,7 +64,16 @@ record Manor(
     void build(Draft draft) {
         deck(draft);
         ground(draft);
-        draft.tank(tankLeft, FLOOR, 3, tankRight, FLOOR + tankHigh - 1, 2 + tankDeep, stage < 5 ? 1 : 2, BEAM, "dark_prismarine");
+        draft.tank(
+                tankLeft,
+                FLOOR,
+                3,
+                tankRight,
+                FLOOR + tankHigh - 1,
+                2 + tankDeep,
+                stage < 5 ? 1 : 2,
+                BEAM,
+                "dark_prismarine");
         draft.reef(tankLeft, tankRight, FLOOR, 2 + tankDeep, 2 + tankDeep, 0.62, Math.min(4, tankHigh - 2), 3);
         if (stage >= 5) {
             draft.reef(tankLeft, tankRight, FLOOR, 1 + tankDeep, 1 + tankDeep, 0.3, 2, 8);
@@ -111,7 +120,9 @@ record Manor(
                                 ? Draft.log(BEAM, 'z')
                                 : front
                                         ? Draft.log(BEAM, 'x')
-                                        : Draft.chance(x, Math.floorDiv(z, 4), 3) > 0.18 ? "oak_planks" : "birch_planks");
+                                        : Draft.chance(x, Math.floorDiv(z, 4), 3) > 0.18
+                                                ? "oak_planks"
+                                                : "birch_planks");
             }
         }
         for (int x : new int[] {-wide, -4, 4, wide}) {
@@ -375,7 +386,11 @@ record Manor(
                                 x + dx,
                                 y,
                                 z + dz,
-                                wall ? band ? trim.equals(BEAM) ? Draft.log(BEAM, 'y') : trim : y < FLOOR + 2 ? "stone_bricks" : WALL : "air");
+                                wall
+                                        ? band
+                                                ? trim.equals(BEAM) ? Draft.log(BEAM, 'y') : trim
+                                                : y < FLOOR + 2 ? "stone_bricks" : WALL
+                                        : "air");
                     }
                 }
             }
@@ -452,8 +467,16 @@ record Manor(
             draft.set(x, FLOOR, -1, Draft.leaves(x % 2 == 0));
         }
         int[][] places = {
-            {right, 1}, {tankLeft - 1, 1}, {-half + 1, back - 1}, {half - 2, back - 1}, {right + 1, -1}, {-half + 1, 5 + tankDeep},
-            {-9, 0}, {9, 0}, {-10, 8}, {10, 8}
+            {right, 1},
+            {tankLeft - 1, 1},
+            {-half + 1, back - 1},
+            {half - 2, back - 1},
+            {right + 1, -1},
+            {-half + 1, 5 + tankDeep},
+            {-9, 0},
+            {9, 0},
+            {-10, 8},
+            {10, 8}
         };
         for (int i = 0; i < Stage.of(stage).relics; i++) {
             draft.pedestal(places[i][0], FLOOR, places[i][1], stone);

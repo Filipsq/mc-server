@@ -102,8 +102,7 @@ final class Lagoon implements Isle {
         double shallow = 51.5 + 3.5 * Harbour.noise(dx, z, 22, 1201) + 1.6 * Harbour.noise(dx, z, 7, 1202);
         double floor = shallow - 14 * Site.smooth((away - 135) / 70);
         for (int[] islet : ISLETS) {
-            double beside =
-                    Math.hypot(dx - islet[0], z - islet[1]) + 3 * Harbour.noise(dx, z, 6, 1203) - 1.5;
+            double beside = Math.hypot(dx - islet[0], z - islet[1]) + 3 * Harbour.noise(dx, z, 6, 1203) - 1.5;
             if (beside < islet[2] * 2.1) {
                 floor = Math.max(
                         floor,
@@ -181,10 +180,7 @@ final class Lagoon implements Isle {
                 boolean rim = along ? z == z1 || z == z2 : x == x1 || x == x2;
                 int step = along ? x : z;
                 site.set(
-                        x,
-                        DECK,
-                        z,
-                        rim ? BEAM + (along ? "[axis=x]" : "[axis=z]") : plank(x + site.x(), z + site.z()));
+                        x, DECK, z, rim ? BEAM + (along ? "[axis=x]" : "[axis=z]") : plank(x + site.x(), z + site.z()));
                 if (rim && Math.floorMod(step, 8) == 0) {
                     site.pile(x, z, DECK - 1, "spruce_log[axis=y]");
                     if (Math.floorMod(step, 16) == 0) {
@@ -224,13 +220,17 @@ final class Lagoon implements Isle {
         }
         site.round(0, DECK + 1, 0, 4, 5, "quartz_block");
         site.round(0, DECK + 1, 0, 0, 3.99, "water");
-        site.box(0, DECK + 1, 0, 0, DECK + 3, 0, "prismarine_bricks");
-        site.set(0, DECK + 4, 0, "sea_lantern");
+        site.box(0, DECK + 1, 0, 0, DECK + 2, 0, "prismarine_bricks");
+        site.set(0, DECK + 3, 0, "sea_lantern");
         for (int i = 0; i < 6; i++) {
             double angle = i * Math.PI / 3 + 0.5;
             int x = (int) Math.round(9.6 * Math.cos(angle));
             int z = (int) Math.round(9.6 * Math.sin(angle));
-            site.set(x, DECK + 1, z, i % 2 == 0 ? "azalea_leaves[persistent=true]" : "flowering_azalea_leaves[persistent=true]");
+            site.set(
+                    x,
+                    DECK + 1,
+                    z,
+                    i % 2 == 0 ? "azalea_leaves[persistent=true]" : "flowering_azalea_leaves[persistent=true]");
             site.set(x, DECK + 2, z, "flowering_azalea_leaves[persistent=true]");
         }
     }
