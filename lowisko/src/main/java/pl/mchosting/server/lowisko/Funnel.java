@@ -58,8 +58,8 @@ final class Funnel {
      */
     static double[] current(double away, double strength) {
         double near = Math.clamp((RIM + 11 - away) / 8, 0, 1) * strength;
-        double around = 0.1 * near;
-        double out = away < RIM + 1.5 ? 0.13 * Math.clamp((RIM + 1.5 - away) / 3, 0, 1) * strength : -0.025 * near;
+        double around = 0.09 * near;
+        double out = away < RIM + 1.5 ? 0.11 * Math.clamp((RIM + 1.5 - away) / 3, 0, 1) * strength : -0.025 * near;
         return new double[] {out, around};
     }
 }

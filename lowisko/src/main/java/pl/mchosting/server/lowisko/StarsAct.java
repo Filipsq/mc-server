@@ -18,6 +18,7 @@ final class StarsAct implements Act {
     private static final int PARTS = 5;
     private static final int METEORS = 14;
     private static final int MOTES = 6;
+    private static final int QUARTERS = 4;
 
     private static final int STAR = 1;
     private static final int METEOR = STAR + SLOTS * PARTS;
@@ -55,7 +56,9 @@ final class StarsAct implements Act {
         for (int i = 0; i < MOTES; i++) {
             roles.add(new Role("event_pyl_gwiazdy", 10, 2));
         }
-        roles.add(new Role("event_galaktyka", 10, 6));
+        for (int i = 0; i < QUARTERS; i++) {
+            roles.add(new Role("event_galaktyka", 10, 6));
+        }
     }
 
     @Override
@@ -74,7 +77,7 @@ final class StarsAct implements Act {
         if (role < MOTE) {
             return meteor(role - METEOR, age);
         }
-        return role < GALAXY ? mote(role - MOTE, age) : galaxy(age);
+        return role < GALAXY ? mote(role - MOTE, age) : galaxy(role - GALAXY, age);
     }
 
     /** The star that a slot shows at an age. */
@@ -178,13 +181,15 @@ final class StarsAct implements Act {
     }
 
     /** The wheel of stars the rain comes from. It is tilted, so that one sees into it from everywhere. */
-    private Optional<Pose> galaxy(double age) {
+    private Optional<Pose> galaxy(int quarter, double age) {
         double open = 0.25 * Act.rise(age, CALL, -500) + 0.75 * Act.rise(age, -200, 700);
-        double wide = 27 * open * (1 - Act.rise(age, END - 600, END - 30));
+        double wide = 14 * open * (1 - Act.rise(age, END - 600, END - 30));
         Quaternionf turn = Act.heading(sky)
                 .rotateX(0.42f + 0.05f * (float) Math.sin(age * 0.01))
-                .rotateY((float) (-age * 0.006));
-        return Act.pose(Act.place(0, 50, 0), turn, wide, 3);
+                .rotateY((float) (-age * 0.006 + quarter * Math.PI / 2));
+        // The model has its middle in the middle of the quarter; the game draws it turned around by half a circle.
+        Vector3f middle = turn.transform(Act.place(-1.5 * wide, 0, -1.5 * wide)).add(0, 50, 0);
+        return Act.pose(middle, turn, wide, 3);
     }
 
     /** Dust of stars that hangs over the water and climbs slowly. */

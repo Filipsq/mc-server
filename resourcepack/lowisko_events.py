@@ -283,27 +283,34 @@ def star():
 
 
 def galaxy():
-    """The wheel of stars that turns high above the rain: a bright heart and two arms that fade to their ends."""
+    """A quarter of the wheel of stars that turns high above the rain, only seen from below: a bright heart and an arm that
+    fades to its end. Four of them, turned against each other, are the whole of it."""
     squares = {}
-    for x in range(-24, 24):
-        for z in range(-24, 24):
-            r = math.hypot(x + .5, z + .5)
-            if r > 23.8:
+    for x in range(48):
+        for z in range(48):
+            r = math.hypot(x + .5, z + .5) / 48
+            if r > .99:
                 continue
-            angle = math.atan2(z + .5, x + .5) + 2.5 * math.log(max(2, r) / 24)
-            arm = abs(math.cos(angle))
-            spark = noise(x, 1, z, 95)
-            if r < 3.4:
-                squares[x, z] = (0, "#ffffff~250*15")
-            elif r < 6:
-                squares[x, z] = (0, "#fff2c4~225*15")
-            elif spark > .975:
-                squares[x, z] = (0, "#ffffff~235*15")
-            elif arm > .93 - .03 * (r < 12) and noise(x // 2, 0, z // 2, 96) < .9:
-                squares[x, z] = (0, "#efe4ff~210*15" if r < 13 else "#c4a8ff~175*15" if r < 19 else "#8f6cff~120*15")
-            elif arm > .78 and noise(x // 2, 0, z // 2, 97) < .72:
-                squares[x, z] = (0, "#a47cff~120*15" if r < 14 else "#6a50e0~85*15" if r < 21 else "#4a3cc0~50*15")
-    return sheet(squares, 1.2)
+            angle = math.atan2(z + .5, x + .5) + 2.3 * math.log(max(.08, r))
+            arm = abs(math.cos(angle * 2))
+            spark, cloud = noise(x, 1, z, 95), noise(x // 3, 0, z // 3, 96) * .6 + noise(x // 6, 1, z // 6, 97) * .4
+            thin = 1 - r * .28
+            if r < .11:
+                colour = "#ffffff~250"
+            elif r < .17 + .04 * cloud:
+                colour = "#fff2c4~225"
+            elif spark > .982:
+                colour = "#ffffff~235"
+            elif arm > 1.0 - .1 * thin * (.4 + cloud):
+                colour = "#efe4ff~210" if r < .5 else "#c4a8ff~175" if r < .78 else "#8f6cff~120"
+            elif arm > 1.06 - .42 * thin * (.35 + cloud):
+                colour = "#a47cff~120" if r < .55 else "#6a50e0~85" if r < .85 else "#4a3cc0~50"
+            elif r < .3:
+                colour = "#6a50e0~85"
+            else:
+                continue
+            squares[x - 24, z - 24] = (0, colour + "*15")
+    return sheet(squares, 1.2, ("down",))
 
 
 def tail():
@@ -368,8 +375,8 @@ def wave(light, deep):
     for x in range(-24, 24):
         for z in range(-24, 24):
             r = math.hypot(x + .5, z + .5)
-            if 19 <= r <= 23.6:
-                squares[x, z] = (0, f"{light}~230*15" if r > 21.5 else f"{deep}~120*15")
+            if 20.6 <= r <= 23.6:
+                squares[x, z] = (0, f"{light}~215*15" if r > 22.4 else f"{deep}~95*15")
     return sheet(squares)
 
 
