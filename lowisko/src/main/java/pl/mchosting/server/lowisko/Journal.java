@@ -34,6 +34,9 @@ final class Journal {
 
     static final int HOLD = 50;
 
+    /** The most fish a net ever holds. Special ones are not sold to make room, so there can be more than fit. */
+    static final int MOST = NET + HOLD * Upgrade.LADOWNIA.most();
+
     /**
      * A journal as it was read.
      *
@@ -182,8 +185,8 @@ final class Journal {
     }
 
     /**
-     * A fish is out of the water: it goes into the album and the net. Nothing special is ever sold here: if the net
-     * is full, an ordinary fish is sold at once for its full price to make room.
+     * A fish is out of the water: it goes into the album and the net. If the net is full, an ordinary fish is sold at
+     * once for its full price to make room.
      */
     Catch land(Island island, String species, Rarity rarity, double kilograms, int share, Optional<Mutation> mutation) {
         int grams = Math.clamp(Math.round(kilograms * 1000), 1, Integer.MAX_VALUE);
@@ -208,14 +211,22 @@ final class Journal {
         dry.put(island, rarity == Rarity.MITYCZNA ? 0 : dry.getOrDefault(island, 0) + 1);
         net.add(fish);
         if (net.size() > room()) {
-            for (int place = 0; place < net.size(); place++) {
-                if (!net.get(place).kept()) {
-                    Shop.sell(this, place);
-                    break;
-                }
-            }
+            makeRoom();
         }
         return fish;
+    }
+
+    /** Sells the oldest ordinary fish. A special one goes only from a net with {@link #MOST} of them. */
+    private void makeRoom() {
+        for (int place = 0; place < net.size(); place++) {
+            if (!net.get(place).kept()) {
+                Shop.sell(this, place);
+                return;
+            }
+        }
+        if (net.size() > MOST) {
+            Shop.sell(this, 0);
+        }
     }
 
     String write() {
@@ -345,7 +356,7 @@ final class Journal {
         parts.repaired += since.repaired + given.repaired;
         parts.all("mutations", Mutation.class).forEach(journal.album::restore);
         for (JsonElement one : parts.list("net")) {
-            Optional<Catch> fish = journal.net.size() < NET * 2 ? parts.fish(one) : Optional.empty();
+            Optional<Catch> fish = journal.net.size() < MOST ? parts.fish(one) : Optional.empty();
             fish.ifPresent(journal.net::add);
             if (fish.isEmpty()) {
                 parts.repaired++;

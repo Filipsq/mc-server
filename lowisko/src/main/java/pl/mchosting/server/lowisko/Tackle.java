@@ -4,6 +4,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -17,10 +18,14 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import pl.mchosting.server.api.DailyReward;
 import pl.mchosting.server.api.UnderConstruction;
 
 /** The rod in the hand of every player: how it looks and what stands on it. What its {@link Power} does is in {@link Knack}. */
 final class Tackle implements Part {
+
+    /** Ticks between two looks at whether a new day has come. */
+    private static final int DAY = 20 * 30;
 
     private final LowiskoPlugin game;
 
@@ -34,10 +39,23 @@ final class Tackle implements Part {
     @Override
     public void join(Player player, Journal journal) {
         hand(player, journal.rod);
+        freshen(player, journal);
+    }
+
+    /** The fisherman gives everybody fresh bait on every new day, see {@link Bait}. */
+    private static void freshen(Player player, Journal journal) {
+        long today = LocalDate.now(DailyReward.NETWORK_ZONE).toEpochDay();
+        if (Bait.refresh(journal, today) > 0) {
+            player.sendMessage(Texts.text("<#6beb6b>★ <b>Świeża przynęta od rybaka!</b> <white>Przy następnych <yellow>"
+                    + journal.bait + "</yellow> braniach rzadkie ryby biorą częściej. Jutro dostaniesz nową."));
+        }
     }
 
     @Override
     public void tick(Player player, Journal journal) {
+        if ((game.getServer().getCurrentTick() + player.getEntityId()) % DAY == 0) {
+            freshen(player, journal);
+        }
         // A new rod waits until the fish of the old one is out of the water.
         if (held.get(player.getUniqueId()) != journal.rod
                 && game.angler(player).filter(Angler::busy).isEmpty()) {

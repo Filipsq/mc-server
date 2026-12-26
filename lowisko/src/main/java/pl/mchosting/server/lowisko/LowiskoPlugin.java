@@ -438,7 +438,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         if (angler == null) {
             return;
         }
-        angler.leave();
+        guard("wyjście z łowienia", angler::leave);
         Player player = Objects.requireNonNull(getServer().getPlayer(playerId));
         for (Part part : parts) {
             guard("wyjście gracza", () -> part.leave(player));

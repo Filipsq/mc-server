@@ -107,6 +107,25 @@ final class JournalTest {
     }
 
     @Test
+    void aNetWithNothingButSpecialFishIsSavedWhole() {
+        Journal journal = new Journal();
+        for (int i = 0; i < Journal.MOST + 20; i++) {
+            journal.land(Island.PORT, "plotka", Rarity.ZWYKLA, 0.5, 300, Optional.of(Mutation.LODOWA));
+        }
+        // Far more than fit, but the player has to decide about every one of them, until there are too many.
+        assertEquals(Journal.MOST, journal.net.size());
+        assertEquals(20, journal.sold);
+        assertTrue(journal.purse.shells() > 0);
+        Journal.Read read = Journal.read(journal.write());
+        assertFalse(read.damaged());
+        assertEquals(journal.net, read.journal().net);
+        // An ordinary fish goes first.
+        journal.land(Island.PORT, "plotka", Rarity.ZWYKLA, 0.4, 200, Optional.empty());
+        assertEquals(Journal.MOST, journal.net.size());
+        assertTrue(journal.net.stream().allMatch(Catch::kept));
+    }
+
+    @Test
     void anOlderFileWithFewerPartsIsRead() {
         Journal.Read read = Journal.read("{\"version\":1,\"shells\":120,\"rods\":[\"bambusowa\"]}");
         assertFalse(read.damaged());

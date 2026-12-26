@@ -16,6 +16,7 @@ Na pasku są: wędka (1), łódka (2), mapa morza (3), album (4) i drzwi do huba
 2. Gdy spławik zniknie i pojawi się „!”, kliknij prawym. Masz na to 1,6 sekundy. Kliknięcie w pierwszych 0,65 sekundy to szybkie zacięcie: pasek zaczyna od 45% zamiast 30%.
 3. Na pasku trzymaj rybę w swoim polu. Spacja (albo Shift) przesuwa pole w prawo, puszczenie w lewo. Ryba stoi, mruga i patrzy tam, gdzie zaraz skoczy, a potem skacze. Ryba w polu: pasek rośnie. Poza polem: spada, ale dopiero po 0,2 sekundy.
 4. Pierwszej ryby nie da się zgubić, a hol rusza dopiero po pierwszym naciśnięciu. Kto ani razu nie wypuści ryby z pola, dostaje na karcie „Idealny hol!”.
+5. Każdego dnia (liczy się czas w Polsce) rybak daje świeżą przynętę: przy następnych 30 braniach szczęście jest większe o 20%. Przynęta czeka do trzech dni, więc dzień przerwy niczego nie zabiera (`Bait`).
 
 Na każdej wyspie żyją 24 gatunki, razem 120 (`Species.java`). Szanse są w `Rarity.java`: zwykła 55%, niezwykła 27%, rzadka 12%, epicka 4,8%, legendarna 1%, mityczna 0,2%. Mutacje (`Mutation.java`): Błyszcząca 1 na 15, Lodowa 1 na 60, Złota 1 na 200, Widmowa 1 na 1000. Ryby od epickiej wzwyż wychodzą z wody ze słupem światła (`Fanfare`).
 
@@ -43,7 +44,7 @@ Zbyt słabą łódkę prąd zawraca na granicy wód, a napis mówi, która da ra
 | Fregata | 4 | 11,5 | 125 000 |
 | Widmowy Okręt | 4 | 14 | za wszystkie 27 miejsc na mapie |
 
-- Kliknij łódką przy wodzie albo pomoście. W płynie tam, gdzie patrzysz, S cofa, Shift wysadza na brzeg. Drugi gracz wsiada kliknięciem w łódkę. Dwa kliknięcia łódką na wodzie wołają holownik do Portu.
+- Kliknij łódką przy wodzie albo pomoście. W płynie tam, gdzie patrzysz, S cofa, Shift wysadza na brzeg. Drugi gracz wsiada kliknięciem w łódkę. Dwa kliknięcia łódką na wodzie wołają holownik do Portu. Tak samo wraca ktoś, kogo kolega zostawił na wyspie, na którą nie dopłynie żadna jego łódka.
 - Łowi się z pokładu tak samo jak z brzegu. Łódka stoi, dopóki żyłka jest w wodzie.
 - Szkutnik sprzedaje pięć ulepszeń: Napęd, Ładownia z lodem, Latarnia, Echosonda i Wyciągarka (`Upgrade.java`). Widać je na łódce i zostają po zmianie łódki na lepszą.
 

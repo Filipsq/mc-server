@@ -67,7 +67,8 @@ final class JournalStore {
                     }
                 }
                 return Optional.of(read.journal());
-            } catch (IOException e) {
+            } catch (IOException | RuntimeException e) {
+                // Whatever it was: without an answer the player could never come in again.
                 plugin.getLogger().log(Level.SEVERE, "Nie udało się przeczytać " + file, e);
                 return Optional.empty();
             }

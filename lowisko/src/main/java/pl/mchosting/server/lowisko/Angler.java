@@ -72,6 +72,7 @@ final class Angler {
     private Vector cast;
     private FightLevel level = FightLevel.SREDNI;
     private int fights;
+    private boolean baited;
     private int ticks;
     private int dry;
     private boolean landed;
@@ -97,6 +98,8 @@ final class Angler {
         this.player = player;
         this.journal = journal;
         this.still = new NamespacedKey(game, "hol");
+        // Whoever has caught fish before knows the fight and gets no more help with it.
+        this.fights = Math.min(journal.caught, LESSONS.size());
         // Left behind when the server stopped in the middle of a fight.
         jumping(true);
     }
@@ -148,8 +151,20 @@ final class Angler {
             left /= 2;
             Sounds.siren(player);
             player.sendActionBar(Texts.text("<#5fe0c8><b>Śpiew syreny</b> <white>woła następną rybę"));
+        } else if (!again) {
+            bait();
         }
         trailAngle = random.nextDouble() * Math.PI * 2;
+    }
+
+    /** Says how much fresh bait is left, and once that there is no more. */
+    private void bait() {
+        if (journal.bait > 0) {
+            player.sendActionBar(Texts.text("<#6beb6b>Świeża przynęta: <white>jeszcze " + Words.fish(journal.bait)));
+        } else if (baited) {
+            player.sendActionBar(Texts.text("<gray>Świeża przynęta się skończyła. Jutro rybak da nową."));
+        }
+        baited = journal.bait > 0;
     }
 
     /**

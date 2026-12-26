@@ -49,6 +49,8 @@ final class Boats implements Part, Deck, Listener {
     /** Blocks a tick a big fish makes with a boat. */
     private static final double TOW = 0.35;
 
+    private static final String TUG = "<yellow>Kliknij jeszcze raz, a holownik zabierze Cię do Portu.";
+
     /** The sea hurts nobody here, so a reach over the rail is worth more than the usual three blocks. */
     private static final double REACH = 3;
 
@@ -374,7 +376,7 @@ final class Boats implements Part, Deck, Listener {
             towHome(player);
         } else {
             sailor.asked = ticks;
-            tell(player, "<yellow>Kliknij jeszcze raz, a holownik zabierze Cię do Portu.");
+            tell(player, TUG);
         }
         return true;
     }
@@ -392,15 +394,14 @@ final class Boats implements Part, Deck, Listener {
             board(player, own, 0);
             return;
         }
-        Water water = Sea.zone(player.getX(), player.getZ()).water;
-        Boat boat = journal.boat.sails(water)
+        Boat boat = sails(journal.boat, player)
                 ? journal.boat
                 : journal.boats.stream()
-                        .filter(other -> other.sails(water))
+                        .filter(other -> sails(other, player))
                         .max(Comparator.naturalOrder())
                         .orElse(null);
         if (boat == null) {
-            Texts.title(player, "", "<white>Tu da radę dopiero <#ffd36b>" + Edge.helps(water).label, 50);
+            stranded(player);
             return;
         }
         if (own != null) {
@@ -418,6 +419,24 @@ final class Boats implements Part, Deck, Listener {
         board(player, vessel, 0);
         // The first press of W has to lead out to the sea.
         player.setRotation((float) vessel.hull.yaw(), 8);
+    }
+
+    /** Whether the current lets a boat be where a player stands. */
+    private static boolean sails(Boat boat, Player player) {
+        return Edge.at(player.getX(), player.getZ(), boat).flatMap(Edge::water).isEmpty();
+    }
+
+    /** Somebody came here in the boat of a friend, and none of their own sails here: the tug fetches them. */
+    private void stranded(Player player) {
+        Sailor sailor = sailors.get(player.getUniqueId());
+        if (ticks - sailor.asked <= SURE) {
+            toPort(player);
+            return;
+        }
+        sailor.asked = ticks;
+        Boat helps = Edge.helps(Sea.zone(player.getX(), player.getZ()).water);
+        Texts.title(player, "", "<white>Tu da radę dopiero <#ffd36b>" + helps.label, 50);
+        tell(player, TUG);
     }
 
     /** Free water for a boat: at the nearest pier, or in front of a player on any beach. */
@@ -585,20 +604,20 @@ final class Boats implements Part, Deck, Listener {
         for (Player rider : crew) {
             game.angler(rider).ifPresent(Angler::reelIn);
             leaveSeat(rider);
-            rider.teleport(port());
-            Texts.title(rider, "", "<white>Holownik odstawił Cię do Portu", 50);
+            toPort(rider);
         }
         if (captain) {
             scrap(vessel);
         }
     }
 
-    private Location port() {
+    private void toPort(Player player) {
         Isle.Dock dock = Sea.docks().stream()
                 .filter(each -> each.island() == Island.PORT)
                 .findFirst()
                 .orElseThrow();
-        return new Location(world, dock.x(), dock.y(), dock.z(), dock.yaw(), 10);
+        player.teleport(new Location(world, dock.x(), dock.y(), dock.z(), dock.yaw(), 10));
+        Texts.title(player, "", "<white>Holownik odstawił Cię do Portu", 50);
     }
 
     /** Takes a boat out of the world. Guests who are still in it come to the nearest land or pier. */
