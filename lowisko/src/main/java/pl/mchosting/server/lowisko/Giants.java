@@ -300,7 +300,7 @@ final class Giants implements Part, Shoal {
     /** Lets one appear in front of a player, to try it out. */
     private void call(Player player, String id) {
         Giant giant = Arrays.stream(Giant.values())
-                .filter(each -> each.id().equals(id))
+                .filter(each -> each.id().equalsIgnoreCase(id))
                 .findFirst()
                 .orElse(null);
         if (!game.isPlaying(player.getUniqueId())) {

@@ -128,7 +128,7 @@ final class Tackle implements Part {
     private void take(Player player, String id) {
         Journal journal = game.journal(player).orElse(null);
         Rod rod = Arrays.stream(Rod.values())
-                .filter(each -> each.id().equals(id))
+                .filter(each -> each.id().equalsIgnoreCase(id))
                 .findFirst()
                 .orElse(null);
         if (journal == null) {
