@@ -546,7 +546,7 @@ def parowiec():
     h.put(-1, 8, -22, 0, 10, -21, GOLD)
     w = s.part("kola", (0, 3, 2), "WHEEL")
     for k in (1, -1):
-        for x in (9, 11):
+        for x in (10,):
             for a in range(8):
                 for r in range(1, 9):
                     y, z = round(math.sin(a * math.pi / 4) * r), round(math.cos(a * math.pi / 4) * r)
@@ -673,6 +673,7 @@ def build(g):
         shape = foam.elements(size)
         for box in shape:
             box["from"][1], box["to"][1] = 8, round(8 + .12 / size, 3)
+            box["faces"].pop("down", None)
         file = f"lodka_{ship.name}_piana"
         g.write_json({"textures": {"p": f"mchosting:item/{FOLDER}/paleta_lodki"}, "elements": shape},
                      "models", "item", FOLDER, file + ".json", compact=True)

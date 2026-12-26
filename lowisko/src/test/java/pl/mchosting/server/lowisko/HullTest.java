@@ -125,6 +125,16 @@ class HullTest {
     }
 
     @Test
+    void theBowLooksOutToSea() {
+        // A pier ahead and one on the left: the way out is on the right.
+        Hull hull = hull((x, z) -> z >= 15 || x >= 6, 0, 0, 0);
+        hull.faceTheSea(45);
+        assertTrue(hull.yaw() > 60 && hull.yaw() < 120, "looks to " + hull.yaw());
+        sail(hull, 200, hull.yaw(), 1, 0.4);
+        assertTrue(hull.x() < -40);
+    }
+
+    @Test
     void holdStopsSoon() {
         Hull hull = hull(SEA, 0, 0, 0);
         sail(hull, 100, 0, 1, 0.5);

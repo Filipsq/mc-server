@@ -117,8 +117,6 @@ final class Vessel {
         return world.spawn(place(0), ItemDisplay.class, display -> {
             display.setPersistent(false);
             display.setItemStack(item(plugin, piece.model()));
-            // Some light of its own, so that it is not black at night, and the sky for the rest.
-            display.setBrightness(new Display.Brightness(6, 15));
             display.setTeleportDuration(GLIDE);
             display.setInterpolationDuration(GLIDE);
             display.setViewRange(SIGHT);
@@ -145,6 +143,9 @@ final class Vessel {
             meta.setCustomModelDataComponent(data);
         });
         pieces.getFirst().setItemStack(item);
+        // Some light of its own, so that it is not black at night, more with a better lamp; the sky gives the rest.
+        int lamp = Math.min(15, 6 + 3 * fitted.get(Upgrade.LATARNIA.ordinal()).intValue());
+        pieces.forEach(piece -> piece.setBrightness(new Display.Brightness(lamp, 15)));
     }
 
     /** A fish pulls the boat in the next tick. */

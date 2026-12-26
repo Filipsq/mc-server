@@ -12,6 +12,8 @@ import org.bukkit.Input;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
@@ -34,6 +36,9 @@ final class Boats implements Part, Deck, Listener {
 
     /** So far from an empty boat its owner has left it for good. */
     private static final double LEFT = 48;
+
+    /** Blocks of open water a boat gets before its bow. */
+    private static final double CLEAR = 45;
 
     /** Ticks for the second click that calls the tug. */
     private static final int SURE = 60;
@@ -124,6 +129,7 @@ final class Boats implements Part, Deck, Listener {
     @Override
     public void tick() {
         ticks++;
+        apart();
         for (Vessel vessel : List.copyOf(fleet.values())) {
             Player owner = game.getServer().getPlayer(vessel.owner);
             List<Player> crew = vessel.crew();
@@ -134,6 +140,26 @@ final class Boats implements Part, Deck, Listener {
                 continue;
             }
             sail(vessel, crew);
+        }
+    }
+
+    /** Boats that touch push each other away softly. */
+    private void apart() {
+        List<Vessel> all = List.copyOf(fleet.values());
+        for (int i = 0; i < all.size(); i++) {
+            for (int j = i + 1; j < all.size(); j++) {
+                Hull one = all.get(i).hull;
+                Hull other = all.get(j).hull;
+                double x = one.x() - other.x();
+                double z = one.z() - other.z();
+                double room = all.get(i).look.room() + all.get(j).look.room();
+                double away = Math.hypot(x, z);
+                if (away < room && away > 0.01) {
+                    double push = (room - away) / room * 0.03 / away;
+                    one.nudge(x * push, z * push);
+                    other.nudge(-x * push, -z * push);
+                }
+            }
         }
     }
 
@@ -258,6 +284,14 @@ final class Boats implements Part, Deck, Listener {
         }
     }
 
+    /** The sonar calls faster the nearer the big fish is. */
+    private void ping(Player player, double away) {
+        int every = Math.clamp(5 * Math.round(away / 14), 10, 60);
+        if (ticks % every == 0) {
+            player.playSound(player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.25f, 1.6f);
+        }
+    }
+
     /** What the captain and the crew read while they sail. */
     private String instruments(Player player, Journal journal, Vessel vessel) {
         Hull hull = vessel.hull;
@@ -270,6 +304,7 @@ final class Boats implements Part, Deck, Listener {
                         .findFirst()
                         .map(shadow -> new Instruments.Fish(
                                 level > 1 ? shadow.giant().label : "wielka ryba", shadow.x(), shadow.z()));
+        fish.ifPresent(found -> ping(player, Math.hypot(found.x() - hull.x(), found.z() - hull.z())));
         return Instruments.line(
                 hull.x(),
                 hull.z(),
@@ -372,6 +407,7 @@ final class Boats implements Part, Deck, Listener {
             scrap(own);
         }
         Optional<Hull> berth = berth(player, boat);
+        berth.ifPresent(hull -> hull.faceTheSea(CLEAR));
         if (berth.isEmpty()) {
             tell(player, "<yellow>Tu nie ma miejsca na łódkę. Podejdź do wody albo do pomostu.");
             return;
@@ -380,6 +416,8 @@ final class Boats implements Part, Deck, Listener {
         tune(vessel, journal);
         fleet.put(player.getUniqueId(), vessel);
         board(player, vessel, 0);
+        // The first press of W has to lead out to the sea.
+        player.setRotation((float) vessel.hull.yaw(), 8);
     }
 
     /** Free water for a boat: at the nearest pier, or in front of a player on any beach. */
@@ -452,7 +490,7 @@ final class Boats implements Part, Deck, Listener {
                     70);
         }
         tell(player, "<yellow>Shift<gray>: wysiadasz przy brzegu");
-        world.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_BOAT_PADDLE_WATER, 0.7f, 0.9f);
+        world.playSound(player.getLocation(), Sound.ENTITY_BOAT_PADDLE_WATER, 0.7f, 0.9f);
     }
 
     /** Out of the boat; the player hangs in the air until they are put somewhere. */

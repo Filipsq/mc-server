@@ -176,6 +176,36 @@ final class Hull {
         rotate(Math.clamp(off * 0.06, -turn, turn));
     }
 
+    /** Another boat is in the way and pushes this one aside, in blocks a tick. */
+    void nudge(double byX, double byZ) {
+        pullX += byX;
+        pullZ += byZ;
+    }
+
+    /** Points the bow where the way out is free, as near to where it looks now as possible. */
+    void faceTheSea(double far) {
+        double first = yaw;
+        for (int side = 0; side < 24; side++) {
+            double turned = first + (side % 2 == 0 ? 1 : -1) * ((side + 1) / 2) * 15;
+            if (stuck(x, z, turned) == 0 && open(turned, far)) {
+                yaw = turned;
+                return;
+            }
+        }
+    }
+
+    /** Whether the boat could sail that far straight ahead. */
+    private boolean open(double turned, double far) {
+        double sin = Math.sin(Math.toRadians(turned));
+        double cos = Math.cos(Math.toRadians(turned));
+        for (double way = 1; way <= far; way++) {
+            if (stuck(x - sin * way, z + cos * way, turned) > 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private void rotate(double by) {
         if (Math.abs(by) < 1e-4) {
             return;

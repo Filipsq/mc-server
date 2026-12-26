@@ -53,6 +53,11 @@ record BoatLook(double length, double width, List<Vector3f> seats, List<Piece> p
 
     private static final Map<Boat, BoatLook> ALL = read();
 
+    /** The radius of the water a boat wants for itself. */
+    double room() {
+        return (length + width) / 4;
+    }
+
     static BoatLook of(Boat boat) {
         return Objects.requireNonNull(ALL.get(boat));
     }
