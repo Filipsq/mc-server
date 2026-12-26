@@ -65,6 +65,7 @@ final class HarbourTest {
             prismarine_brick_stairs:facing,half,shape,waterlogged dark_prismarine_slab:type,waterlogged
             dark_prismarine_stairs:facing,half,shape,waterlogged stone_brick_slab:type,waterlogged
             stone_brick_wall:east,north,south,up,waterlogged,west sculk cyan_stained_glass gray_wool
+            quartz_pillar:axis cherry_leaves:persistent cherry_log:axis
             """;
 
     private static final Set<String> THIN = Set.of(

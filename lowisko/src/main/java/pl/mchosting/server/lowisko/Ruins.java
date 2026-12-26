@@ -211,7 +211,7 @@ final class Ruins implements Isle {
 
     @Override
     public List<Dock> docks() {
-        return List.of(new Dock(Island.MIASTO, X + 21.5, DECK + 1, Z + 1.5, 0, X + 21.5, Z + 8.5, -90));
+        return List.of(new Dock(Island.MIASTO, X + 23.5, DECK + 1, Z + 1.5, 0, X + 23.5, Z + 8.5, -90));
     }
 
     @Override
