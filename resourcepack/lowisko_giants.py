@@ -436,6 +436,19 @@ GIANTS = {"sum_olbrzym": sum_olbrzym, "tunczyk": tunczyk, "manta": manta, "rekin
           "murena": murena, "rekin_zar": rekin_zar, "kalamarnica": kalamarnica, "megalodon": megalodon, "pletwal": pletwal, "lewiatan": lewiatan}
 
 
+def split(giant):
+    """A model holds 48 cubes in a row: a longer part becomes two that move as one."""
+    for entry in giant.rig:
+        cubes = giant.parts[entry["name"]]
+        for i in range(3):
+            low, high = min(p[i] for p in cubes), max(p[i] for p in cubes)
+            if high - low >= 48:
+                cut, more = (low + high) // 2, entry["name"] + "b"
+                giant.rig.append({"name": more, "parent": entry["name"], "pivot": (0, 0, 0), "axis": "y", "swing": 0, "phase": 0})
+                giant.parts[more] = {p: colour for p, colour in cubes.items() if p[i] > cut}
+                giant.parts[entry["name"]] = cubes = {p: colour for p, colour in cubes.items() if p[i] <= cut}
+
+
 def shadow(colour, rgb):
     r, g, b = rgb(colour)
     if colour in SHINING:
@@ -453,6 +466,7 @@ def build(g):
     table = {}
     for name, sculpt in GIANTS.items():
         giant = sculpt()
+        split(giant)
         parts, faces = [], 0
         names = [entry["name"] for entry in giant.rig]
         every = [p for cubes in giant.parts.values() for p in cubes]
