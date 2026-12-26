@@ -1,0 +1,456 @@
+"""Jak złowić Lewiatana: everything that is drawn during the four events out at sea (Java: Scenery.java and the Acts).
+
+Złota Ławica: a crowd of little golden fish that swims as one, the gulls above it. Tonący Galeon: the frigate as an old ship
+on fire, its flames and what floats around it. Deszcz Gwiazd: a star, its tail and the light on the water. Wielki Wir: foam
+that lies on the slope of the funnel (Funnel.java has the same formula), the dark below it and the mist above.
+
+All of them share one picture of 16 by 16 colours. Things that go somewhere point to -z here, which the game turns to +z.
+
+Run it alone (python3 resourcepack/lowisko_events.py) to make only these files again.
+"""
+import math
+import os
+import sys
+
+import lowisko
+import lowisko_boats as boats
+from lowisko import FOLDER, SIDES, noise
+
+PICTURE = "paleta_eventy"
+MOST = 850  # faces of one model
+COLOURS = {"lawica": ("#fff3c0", "#ffc93c"), "galeon": ("#ffe0b0", "#ff7a2c"), "gwiazdy": ("#f0e6ff", "#a47cff"), "wir": ("#dcfff6", "#3fd8c0")}
+
+palette = lowisko.Palette()
+
+
+def put(cubes, x1, y1, z1, x2, y2, z2, colour):
+    for x in range(x1, x2 + 1):
+        for y in range(y1, y2 + 1):
+            for z in range(z1, z2 + 1):
+                cubes[x, y, z] = colour(x, y, z) if callable(colour) else colour
+
+
+def piece(low, high, colour, sides=tuple(SIDES), turn=None):
+    """One box, counted in cubes from the middle of the model."""
+    box = {"from": [round(8 + v, 3) for v in low], "to": [round(8 + v, 3) for v in high],
+           "faces": {side: {"texture": "#p", "uv": palette.uv(colour)} for side in sides}}
+    if "*" in colour:
+        box["light_emission"] = int(colour.partition("*")[2])
+    if turn:
+        box["rotation"] = {"origin": [8 + v for v in turn[0]], "axis": turn[1], "angle": turn[2]}
+    return box
+
+
+def sheet(squares, thick=.25, sides=("up", "down")):
+    """Squares that lie flat, each at its own height: {(x, z): (y, colour)}. Nobody sees their edges."""
+    elements, left = [], dict(squares)
+    for x, z in sorted(left):
+        if (x, z) not in left:
+            continue
+        look, long, wide = left[x, z], 1, 1
+        while left.get((x, z + long)) == look:
+            long += 1
+        while all(left.get((x + wide, z + i)) == look for i in range(long)):
+            wide += 1
+        for a in range(wide):
+            for i in range(long):
+                del left[x + a, z + i]
+        elements.append(piece((x, look[0], z), (x + wide, look[0] + thick, z + long), look[1], sides))
+    return elements
+
+
+WALLS = ("north", "south", "east", "west")
+
+
+def column(light, deep):
+    """Light that stands on the sea, to be seen from the next island: three shells of glass that fade to the top."""
+    elements = []
+    for half, colour, solid in ((2, "#ffffff", 150), (4.5, light, 80), (8, deep, 46)):
+        for step in range(8):
+            shine = round(solid * (1 - step / 8) ** .8)
+            elements.append(piece((-half, -24 + step * 6, -half), (half, -18 + step * 6, half), f"{colour}~{max(6, shine)}*15", WALLS))
+    return elements
+
+
+def disc(light, deep, solid, reach=24, ring=False):
+    """Light on the water: brightest in the middle, or a ring with only a little of it inside."""
+    squares = {}
+    for x in range(-reach, reach):
+        for z in range(-reach, reach):
+            r = math.hypot(x + .5, z + .5) / reach
+            if r > 1:
+                continue
+            if ring:
+                part = 1 if r > .9 else .5 if r > .82 else .22 + .12 * (int(r * 8) % 2)
+            else:
+                part = (1 - r) ** 1.2 * (1 if noise(x // 2, 0, z // 2, 6) < .75 else .7)
+            shine = round(part * 6) / 6 * solid
+            if shine > 4:
+                squares[x, z] = (0, f"{light if ring and r > .82 or r < .35 else deep}~{round(shine)}*15")
+    return sheet(squares)
+
+
+# ---------------------------------------------------------------- Złota Ławica
+
+GOLD = ("#ffd65a*15", "#ffb21f*15", "#ffe78a*15")
+
+
+def crowd(seed, many=15):
+    """Many little fish that swim the same way."""
+    cubes, spots, n = {}, [], 0
+    while len(spots) < many:
+        n += 1
+        x, y, z = (round((noise(n, axis, 0, seed) - .5) * reach) for axis, reach in ((1, 40), (2, 24), (3, 38)))
+        if any(abs(x - a) < 5 and abs(y - b) < 5 and abs(z - c) < 9 for a, b, c in spots):
+            continue
+        spots.append((x, y, z))
+        body = GOLD[n % 3]
+        put(cubes, x, y - 1, z - 2, x + 1, y + 1, z + 2, body)
+        put(cubes, x, y, z - 4, x + 1, y, z - 3, "#fff6c8*15")
+        put(cubes, x, y - 1, z - 1, x + 1, y - 1, z + 1, "#fff6c8*15")
+        put(cubes, x, y - 1, z + 4, x, y + 1, z + 4, "#ff9a1c*15")
+        put(cubes, x, y, z + 3, x, y, z + 3, "#ff9a1c*15")
+    return lowisko.model(cubes, palette, PICTURE)["elements"]
+
+
+def gull(side):
+    """Half a gull with its wing: both halves roll against each other, and it flies."""
+    white, low, wing, tip = "#ffffff", "#d3dee7", "#9fb3c4", "#26323f"
+    a, b = (0, 1) if side > 0 else (-2, -1)
+    cubes = {}
+    put(cubes, a, 0, -5, b, 2, 5, lambda x, y, z: low if y == 0 else white)
+    put(cubes, a, 1, -8, b, 3, -6, white)
+    put(cubes, a if side < 0 else a + 1, 2, -8, b if side > 0 else b - 1, 2, -8, tip)
+    inner = 0 if side > 0 else -1
+    put(cubes, inner, 1, -10, inner, 1, -9, "#ffb02e")
+    put(cubes, a, 1, 6, b, 1, 8, white)
+    for out in range(2, 19):
+        x = out if side > 0 else -1 - out
+        start = -4 + (out > 9) * (out - 9) // 2
+        for z in range(start, start + (6 if out < 8 else 5 if out < 13 else 3)):
+            cubes[x, 2 + (out > 5) + (out > 10), z] = tip if out > 15 else wing if z < start + 3 else white
+    return lowisko.model(cubes, palette, PICTURE)["elements"]
+
+
+# ---------------------------------------------------------------- Tonący Galeon
+
+CHAR = ("#17110f", "#221814", "#2e201a")
+EMBER = ("#ff7a1c*15", "#ffb03a*15", "#e0441a*15")
+BROWN = ["#2a1a12", "#4a2f1d", "#57391f", "#644325"]
+
+
+def shining(colour):
+    return colour + "*15" if colour in boats.GLOW else colour
+
+
+def burnt(name, cubes):
+    """What years at sea and an hour of fire leave: rags, holes with glowing rims and black wood."""
+    sail = name in ("fok", "grot")
+    cloth = {"#cdbb92", "#b7a47a"}
+    gone = set()
+    for x, y, z in cubes:
+        if sail and cubes[x, y, z] in cloth:
+            rag = noise(x // 2, y // 2, 0, 41) * .5 + noise(x // 4, y // 4, 0, 42) * .5
+            hem = min((y - 16) % 12, 9) / 9
+            if rag < .3 + .16 * (1 - hem) + (.14 if name == "grot" and x > 2 else 0):
+                gone.add((x, y, z))
+    out = {}
+    for (x, y, z), colour in cubes.items():
+        if (x, y, z) in gone:
+            continue
+        if sail and colour in cloth:
+            rim = any((x + a, y + b, c) in gone for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)) for c in range(z - 1, z + 2))
+            wide = any((x + a, y + b, c) in gone for a in range(-2, 3) for b in range(-2, 3) for c in range(z - 1, z + 2))
+            colour = EMBER[int(noise(x, y, 0, 43) * 3)] if rim and noise(x // 3, y // 3, 0, 44) < .55 else CHAR[2] if rim else "#7d6a4c" if wide else colour
+        elif not colour.endswith("*15"):
+            hot = noise(x // 3, y // 3, z // 4, 45)
+            # The fire sits in the middle of the ship and at its stern.
+            if hot < (.42 if -6 < z < 14 else .2):
+                colour = CHAR[int(noise(0, y // 2, z // 4, 46) * 3)] if noise(x, y, z // 2, 47) > .025 else EMBER[int(noise(x, y, z, 48) * 3)]
+        out[x, y, z] = colour
+    return out
+
+
+def wreck():
+    """The frigate again, older; the joints are those of BoatLook, in cubes of the ship."""
+    ship = boats.galleon("galeon", BROWN, "#a8792c", ("#cdbb92", "#b7a47a"), "#15131a", boats.WARM)
+    models = {}
+    for part in ship.parts:
+        cubes = {p: shining(colour) for p, colour in part.cubes.items()}
+        cubes = burnt(part.name, cubes)
+        if part.name == "kadlub":
+            # Two shots went through its side, and a piece of the rail is gone.
+            for x, y, z in [p for p in cubes]:
+                if abs(x + .5) > 5 and (math.hypot(y - 2, z + 1) < 3.2 or math.hypot(y - 5, z - 15) < 2.6) or y > 5 and x > 0 and -4 < z < 3:
+                    del cubes[x, y, z]
+            put(cubes, -6, 3, -3, 5, 3, 2, lambda x, y, z: EMBER[int(noise(x, z, 0, 49) * 3)] if noise(x, z, 1, 50) < .3 else CHAR[1])
+        if part.name == "grot":  # the black flag
+            put(cubes, 0, 39, 7, 0, 46, 17, "#1c1922")
+            put(cubes, 0, 38, 6, 0, 47, 6, BROWN[0])
+            for y, row in enumerate((".#...#.", "..#.#..", "...#...", "..###..", ".#####.", ".#.#.#.", ".#####.", "..###..")):
+                for z, mark in enumerate(row):
+                    if mark == "#":
+                        cubes[0, 39 + y, 8 + z] = "#f1ead8"
+        cubes = {tuple(p[i] - part.joint[i] for i in range(3)): colour for p, colour in cubes.items()}
+        # The hull has too many faces for one model: its front and its back are two that move as one.
+        halves = {"kadlub": lambda z: z < 0, "rufa": lambda z: z >= 0} if part.name == "kadlub" else {part.name: lambda z: True}
+        for name, mine in halves.items():
+            models[f"event_galeon_{name}"] = lowisko.model({p: c for p, c in cubes.items() if mine(p[2])}, palette, PICTURE)["elements"]
+    return models
+
+
+def flame(seed):
+    cubes = {}
+    for x in range(-6, 6):
+        for z in range(-6, 6):
+            r = math.hypot(x + .5, z + .5)
+            high = 21 * max(0, 1 - r / 6.2) ** .8 * (.55 + .75 * noise(x // 2, 0, z // 2, seed))
+            for y in range(int(high)):
+                up = y / 21
+                hot = r / 6 + up * .9
+                cubes[x, y, z] = "#fff3b0~235*15" if hot < .42 else "#ffc83c~215*15" if hot < .72 else "#ff8a1e~190*15" if hot < 1.02 else "#e8431a~150*15"
+    return lowisko.model(cubes, palette, PICTURE)["elements"]
+
+
+def cask():
+    cubes = {}
+    for z in range(-7, 7):
+        fat = 5.2 - .028 * z * z
+        for x in range(-6, 6):
+            for y in range(-6, 6):
+                if math.hypot(x + .5, y + .5) <= fat:
+                    iron = z in (-5, 4) or z in (-2, 1)
+                    lid = z in (-7, 6)
+                    cubes[x, y, z] = "#4b535f" if iron else "#a67a44" if lid else ("#7a4d28", "#8a5a30", "#6d4422")[int(noise(x // 2, y // 2, 0, 51) * 3)]
+    return lowisko.model(cubes, palette, PICTURE)["elements"]
+
+
+def crate():
+    cubes = {}
+    def wood(x, y, z):
+        edge = sum(v in (-6, 5) for v in (x, y, z))
+        return "#5f3d20" if edge >= 2 else ("#a97b45", "#b98a50", "#9c6f3c")[(y + 6) // 4]
+    put(cubes, -6, -6, -6, 5, 5, 5, wood)
+    return lowisko.model(cubes, palette, PICTURE)["elements"]
+
+
+def coffer():
+    """A chest with an open lid and gold that shines."""
+    cubes = {}
+    def side(x, y, z):
+        return "#e8b23a" if abs(x + .5) > 6 or y in (-5, 0) or abs(z + .5) > 4 and abs(x + .5) < 1.6 else "#6b3a1e" if (y + z) % 3 else "#7c4624"
+    put(cubes, -8, -5, -5, 7, 0, 4, side)
+    put(cubes, -7, 0, -4, 6, 0, 3, lambda x, y, z: GOLD[int(noise(x, z, 0, 52) * 3)])
+    put(cubes, -5, 1, -3, 4, 1, 2, lambda x, y, z: GOLD[int(noise(x, z, 1, 52) * 3)])
+    put(cubes, -2, 2, -2, 2, 2, 1, "#fff6c8*15")
+    put(cubes, -8, 1, 4, 7, 7, 6, lambda x, y, z: "#e8b23a" if abs(x + .5) > 6 or y in (1, 7) else "#6b3a1e")
+    return lowisko.model(cubes, palette, PICTURE)["elements"]
+
+
+def planks():
+    elements = []
+    for x, long, tone, angle in ((-6, 17, "#7c5430", 3), (-1.6, 21, "#8f6338", -4), (3, 14, "#6a4526", 7)):
+        elements.append(piece((x, -1, -long), (x + 4, .6, long - 4), tone, turn=((x, 0, 0), "y", angle)))
+    elements.append(piece((-7, .6, -6), (8, 1.8, -3), "#54361d"))
+    elements.append(piece((-2, .6, 2), (0, 5, 3.4), CHAR[1], turn=((-1, 0, 2), "z", 15)))
+    return elements
+
+
+def spar():
+    """A broken mast with a rag of its sail."""
+    elements = [piece((-1.6, -1.6, -23), (1.6, 1.6, 20), "#5b3a22"), piece((-.8, -1, 20), (1, .6, 23.5), "#a67a44"), piece((-14, -.8, -12), (13, .8, -10.4), "#4a2f1d")]
+    for x, long in ((-11, 14), (-7, 19), (-3, 11), (4, 17), (8, 9)):
+        elements.append(piece((x, -.5, -10.4), (x + 4, 0, -10.4 + long), "#cdbb92" if long % 2 else "#b7a47a"))
+    return elements
+
+
+# ---------------------------------------------------------------- Deszcz Gwiazd
+
+def star():
+    """A star with six long rays and eight short ones around a core of light."""
+    cubes = {}
+    for x in range(-14, 14):
+        for y in range(-14, 14):
+            for z in range(-14, 14):
+                a, b, c = sorted((abs(x + .5), abs(y + .5), abs(z + .5)))
+                if a + b < 3.4 - c * .22 or a + b + c < 9 and c < 5:
+                    cubes[x, y, z] = "#ffffff*15" if c < 5 else "#fff2c4*15" if c < 9 else "#d9c2ff*15"
+    return lowisko.model(cubes, palette, PICTURE)["elements"]
+
+
+def tail():
+    """The light behind a falling star. The star is at its front end (-z), 24 cubes before the middle."""
+    elements = []
+    for half, colour, solid in ((1.5, "#ffffff", 235), (3.2, "#e6d4ff", 130), (5.6, "#9a78ff", 70)):
+        for step in range(12):
+            left = 1 - step / 12
+            shine = round(solid * left ** 1.4)
+            if shine < 7:
+                continue
+            r = half * (.25 + .75 * left)
+            elements.append(piece((-r, -r, -24 + step * 4), (r, r, -20 + step * 4), f"{colour}~{shine}*15", ("up", "down", "east", "west") + (("north",) if step == 0 else ())))
+    return elements
+
+
+def circle():
+    """Where a star has fallen: 'cast here'. The outer rim is 23.5 cubes from the middle, which is Stars.WIDE."""
+    squares = {}
+    for x in range(-24, 24):
+        for z in range(-24, 24):
+            r, angle = math.hypot(x + .5, z + .5), math.atan2(z + .5, x + .5)
+            ray = abs(math.sin(angle * 4))
+            if 21 <= r <= 23.6:
+                squares[x, z] = (0, "#ffffff~245*15" if r < 22.4 else "#c4a8ff~215*15")
+            elif 16.4 <= r <= 17.6 and int((angle + math.pi) / math.pi * 12) % 2:
+                squares[x, z] = (0, "#fff2c4~220*15")
+            elif r < 15.5 - 9 * ray ** .55:
+                squares[x, z] = (0, "#fff2c4~190*15" if r < 5 else "#d9c2ff~150*15")
+            elif r < 21:
+                squares[x, z] = (0, f"#8f6cff~{round(38 + 8 * (r // 7)) }*15")
+    return sheet(squares)
+
+
+def shaft():
+    """A veil of light that stands on the circle of a star."""
+    elements = []
+    for step in range(8):
+        shine = round(92 * (1 - step / 8) ** 1.5)
+        if shine < 6:
+            continue
+        for turn in (0, 45):
+            for sx, sz, wx, wz in ((-9.6, 23.2, 19.2, 0), (-9.6, -23.2, 19.2, 0), (23.2, -9.6, 0, 19.2), (-23.2, -9.6, 0, 19.2)):
+                elements.append(piece((sx, step * 3, sz), (sx + wx, step * 3 + 3, sz + wz), f"{'#efe4ff' if step < 2 else '#b08cff'}~{shine}*15",
+                                      ("north", "south") if wx else ("east", "west"), ((0, 0, 0), "y", turn)))
+    return elements
+
+
+def dust(seed, colours, many=26):
+    """Little lights in the air."""
+    elements = []
+    for i in range(many):
+        x, y, z = ((noise(i, axis, 0, seed) - .5) * 46 for axis in (1, 2, 3))
+        half = .28 + .3 * noise(i, 4, 0, seed)
+        elements.append(piece((x - half, y - half, z - half), (x + half, y + half, z + half), colours[i % len(colours)] + "*15"))
+    return elements
+
+
+def wave(light, deep):
+    """A ring that runs over the water."""
+    squares = {}
+    for x in range(-24, 24):
+        for z in range(-24, 24):
+            r = math.hypot(x + .5, z + .5)
+            if 19 <= r <= 23.6:
+                squares[x, z] = (0, f"{light}~230*15" if r > 21.5 else f"{deep}~120*15")
+    return sheet(squares)
+
+
+# ---------------------------------------------------------------- Wielki Wir
+
+RIM, DEEP, POWER = 8.0, 6.5, 1.9  # the funnel, in blocks: the same numbers as in Funnel.java
+
+
+def slope(r):
+    return -DEEP * max(0, 1 - r / RIM) ** POWER
+
+
+def foam(inner, outer, middle, arms, wind, thick, seed):
+    """Arms of foam that lie on the slope of the funnel. The model is for a scale of outer / 1.5
+    and has its middle so many blocks under the still water."""
+    k = outer / 24  # blocks in one cube
+    squares = {}
+    for x in range(-24, 24):
+        for z in range(-24, 24):
+            r = math.hypot(x + .5, z + .5) * k
+            if not inner <= r <= outer:
+                continue
+            part = (r - inner) / (outer - inner)
+            angle = math.atan2(z + .5, x + .5) + wind * math.log(max(.3, r) / outer)
+            place = (angle / (2 * math.pi) * arms) % 1
+            wide = thick * (1 - abs(part * 2 - 1) ** 3 * .75)
+            speck = noise(x, 0, z, seed)
+            if place < wide * .45 and speck < .93:
+                colour = "#ffffff~245*10"
+            elif place < wide and speck < .72:
+                colour = "#e2fbf7~215*8"
+            elif place < wide * 1.7 and speck < .34:
+                colour = "#a9efe4~170*6"
+            else:
+                continue
+            squares[x, z] = (round((slope(r) + middle + .16) / k * 2) / 2, colour)
+    return sheet(squares, .5, ("up",))
+
+
+def throat():
+    """The dark under the funnel, which one sees through its water: rings that go down and get blacker."""
+    k, elements = RIM / 24, []
+    for ring, (r, colour) in enumerate(((7.2, "#0a5a66~95"), (5.6, "#07454f~130"), (4.2, "#053640~165"), (3.0, "#03262e~205"), (2.0, "#011419~240"), (1.2, "#00080b"))):
+        y = (slope(r) - .55) / k
+        squares = {}
+        for x in range(-24, 24):
+            for z in range(-24, 24):
+                if (r - 1.7) * (ring < 5) <= math.hypot(x + .5, z + .5) * k <= r:
+                    squares[x, z] = (round(y * 2) / 2, colour)
+        elements += sheet(squares, sides=("up",))
+    return elements
+
+
+def mist(seed):
+    """Two bands of mist that wind upwards, wider at the top: the height of the model is one storey of the spout."""
+    elements = []
+    for step in range(32):
+        part = step / 32
+        r = 10 + 10 * part
+        for arm in range(2):
+            angle = part * 300 + arm * 180
+            thin = math.sin(math.pi * min(1, (part + .04) * 1.0)) ** .5
+            shine = round((95 if arm else 70) * (.35 + .65 * thin) / 12) * 12
+            y = -24 + part * 41
+            a = math.radians(angle)
+            # The band looks outwards, and a box may only turn around one axis, so the turn is the angle itself.
+            elements.append(piece((r * math.cos(a) - 2.6, y, r * math.sin(a) - .3), (r * math.cos(a) + 2.6, y + 5 + 3 * thin, r * math.sin(a) + .3),
+                                  f"{'#f2fffc' if noise(step, arm, 0, seed) < .5 else '#b8f3e8'}~{max(12, shine)}*8", ("north", "south"),
+                                  ((r * math.cos(a), y, r * math.sin(a)), "y", round((90 - angle) % 180 - 90, 2))))
+    return elements
+
+
+def sculptures():
+    models = {f"event_slup_{name}": column(*pair) for name, pair in COLOURS.items()}
+    models |= {f"event_fala_{name}": wave(*pair) for name, pair in COLOURS.items()}
+    models |= {"event_blask_lawica": disc("#fff0a8", "#ffb52e", 150), "event_blask_galeon": disc("#ffc070", "#ff6a1c", 130)}
+    models |= {f"event_lawica_{i}": crowd(60 + i) for i in (1, 2)}
+    models |= {"event_mewa_lewa": gull(1), "event_mewa_prawa": gull(-1)}
+    models |= wreck()
+    models |= {f"event_ogien_{i}": flame(70 + i) for i in (1, 2)}
+    models |= {"event_beczka": cask(), "event_skrzynka": crate(), "event_kufer": coffer(), "event_deski": planks(), "event_maszt": spar()}
+    models |= {"event_gwiazda": star(), "event_ogon": tail(), "event_krag": circle(), "event_zaslona": shaft()}
+    models |= {"event_pyl_gwiazdy": dust(80, ("#ffffff", "#d9c2ff", "#fff2c4", "#a47cff")), "event_pyl_lawica": dust(81, ("#fff6c8", "#ffd65a", "#ffb21f"))}
+    models |= {"event_wir_1": foam(5.2, 11.5, 0, 5, 2.2, .3, 90), "event_wir_2": foam(2.6, 6.4, 2, 4, 2.6, .34, 91), "event_wir_3": foam(.6, 3.2, 4, 3, 2.4, .42, 92),
+               "event_gardziel": throat(), "event_mgla": mist(93)}
+    return models
+
+
+def build(g):
+    from PIL import Image
+
+    palette.cells.clear()
+    for name, elements in sculptures().items():
+        faces = sum(len(e["faces"]) for e in elements)
+        print(f"{name:22} {faces:4} faces")
+        assert faces <= MOST, f"{name} has {faces} faces"
+        assert all(-16 <= v <= 32 for e in elements for v in e["from"] + e["to"]), f"{name} is too big for a model"
+        elements.sort(key=lambda e: any("~" in c for c, i in palette.cells.items() if [i % 16 + .25, i // 16 + .25] == next(iter(e["faces"].values()))["uv"][:2]))
+        g.write_json({"textures": {"p": f"mchosting:item/{FOLDER}/{PICTURE}"}, "elements": elements}, "models", "item", FOLDER, name + ".json", compact=True)
+        g.write_json({"model": {"type": "minecraft:model", "model": f"mchosting:item/{FOLDER}/{name}"}}, "items", FOLDER, name + ".json", compact=True)
+    print(len(palette.cells), "colours of 256")
+    image = Image.new("RGBA", (16, 16), (0, 0, 0, 255))
+    for colour, i in palette.cells.items():
+        image.putpixel((i % 16, i // 16), lowisko.recolour(colour, None))
+    g.save(image, "textures", "item", FOLDER, PICTURE + ".png")
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import generator
+
+    build(generator)
