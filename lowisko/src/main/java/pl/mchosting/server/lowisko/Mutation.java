@@ -31,6 +31,11 @@ enum Mutation {
         return name().toLowerCase(Locale.ROOT);
     }
 
+    /** With a rod that has no power over it. */
+    static Optional<Mutation> roll(RandomGenerator random) {
+        return roll(Power.BRAK, random);
+    }
+
     /** Every fish has at most one; the rarest is tried first. */
     static Optional<Mutation> roll(Power power, RandomGenerator random) {
         for (int i = values().length - 1; i >= 0; i--) {
