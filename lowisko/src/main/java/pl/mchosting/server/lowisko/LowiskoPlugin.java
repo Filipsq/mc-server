@@ -239,11 +239,11 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return boats;
     }
 
-    Shoal shoal() {
+    Giants giants() {
         return giants;
     }
 
-    Giants giants() {
+    Shoal shoal() {
         return giants;
     }
 
