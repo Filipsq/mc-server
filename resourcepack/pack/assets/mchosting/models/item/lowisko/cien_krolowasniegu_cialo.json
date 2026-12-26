@@ -1,1 +1,1 @@
-{"parent":"mchosting:item/lowisko/krolowasniegu_cialo","display":{"gui":{"rotation":[14,-62,0],"translation":[1.63,-0.28,0],"scale":[0.336,0.336,0.336]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
+{"parent":"mchosting:item/lowisko/krolowasniegu_cialo","textures":{"p":"mchosting:item/lowisko/paleta_cien"}}

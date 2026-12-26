@@ -74,6 +74,73 @@ final class JournalTest {
         assertEquals(0, Bait.refresh(back, 20_812));
     }
 
+    /** Journals from before the klaser: nothing that was caught is lost, and nothing is paid for it again. */
+    @Test
+    void anOldAlbumCountsAsOrdinaryFishAndTheNetShowsTheRest() {
+        Journal journal = new Journal();
+        journal.land(Island.PORT, "plotka", Rarity.ZWYKLA, 0.5, 300, Optional.empty());
+        journal.land(Island.PORT, "okon", Rarity.ZWYKLA, 0.5, 300, Optional.of(Mutation.ZLOTA));
+        journal.net.clear();
+        journal.land(Island.PORT, "okon", Rarity.ZWYKLA, 0.4, 300, Optional.of(Mutation.WIDMOWA));
+        journal.land(
+                Island.FIORD,
+                "sztabka",
+                Rarity.RZADKA,
+                4,
+                300,
+                Optional.of(Mutation.BLYSZCZACA)); // a guest: its page is its own
+        Tasks.settle(journal);
+        String old = journal.write()
+                .replaceAll(",\"klaser\":.*?,\"klaserPaid\":\\{[^}]*}", "")
+                .replace("\"fiord\":{\"sztabka\":4000}", "\"fiord\":{}")
+                .replace("\"goscie\":{}", "\"goscie\":{\"sztabka\":4000}");
+        assertFalse(old.contains("klaser"), old);
+        Journal.Read read = Journal.read(old);
+        assertFalse(read.damaged());
+        Journal back = read.journal();
+        assertEquals(Set.of(Version.ZWYKLA), back.album.versions(Species.PLOTKA));
+        assertEquals(Set.of(Version.WIDMOWA), back.album.versions(Species.OKON));
+        assertEquals(Set.of(Version.BLYSZCZACA), back.album.versions(Species.SZTABKA));
+        assertEquals(3, back.album.count());
+        assertEquals(3, back.klaser.paid);
+        assertTrue(Tasks.settle(back).isEmpty());
+        assertEquals(journal.purse, back.purse);
+    }
+
+    /** Versions and what was paid for them are apart: whichever of them is lost, nothing is paid twice. */
+    @Test
+    void aDamagedKlaserNeverPaysTwice() {
+        Journal journal = new Journal();
+        for (Species species : Species.of(Page.PORT)) {
+            for (Version version : Version.values()) {
+                journal.land(
+                        Island.PORT, Fish.of(species, Optional.ofNullable(version.mutation), new java.util.Random(1)));
+            }
+        }
+        Tasks.settle(journal);
+        assertEquals(120, journal.album.count());
+        assertEquals(2, journal.klaser.steps);
+        for (String broken : new String[] {
+            journal.write().replaceFirst("\"klaser\":\\{\"port\":\\{.*?}", "\"klaser\":{\"port\":7"),
+            journal.write().replaceFirst("\"klaserPaid\":\\{[^}]*}", "\"klaserPaid\":[]"),
+            journal.write().replaceFirst("\"steps\":2", "\"steps\":-3")
+        }) {
+            Journal.Read read = Journal.read(broken);
+            assertTrue(read.damaged(), broken);
+            Journal back = read.journal();
+            assertEquals(journal.purse, back.purse);
+            assertEquals(2, back.klaser.steps);
+            assertTrue(back.album.count() >= Island.SPECIES);
+            back.net.clear();
+            for (Species species : Species.of(Page.PORT)) {
+                back.land(Island.PORT, Fish.of(species, Optional.of(Mutation.ZLOTA), new java.util.Random(1)));
+            }
+            back.caught = journal.caught; // without the order of the fisherman
+            Tasks.settle(back);
+            assertEquals(journal.purse, back.purse);
+        }
+    }
+
     /** Journals from before the tree of skills: what the player had done is worth its levels. */
     @Test
     void anOldJournalGetsItsLevels() {

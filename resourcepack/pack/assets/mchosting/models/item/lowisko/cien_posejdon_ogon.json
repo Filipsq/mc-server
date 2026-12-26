@@ -1,1 +1,1 @@
-{"parent":"mchosting:item/lowisko/posejdon_ogon","display":{"gui":{"rotation":[14,-62,0],"translation":[0.29,-0.6,0],"scale":[0.329,0.329,0.329]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
+{"parent":"mchosting:item/lowisko/posejdon_ogon","textures":{"p":"mchosting:item/lowisko/paleta_cien"}}

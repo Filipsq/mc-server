@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * All fish, 24 for every {@link Island}. The name in lower case is also the name of its models
+ * All fish: 24 for every {@link Island} and three guests for every {@link Occasion}. The name in lower case is also the name of its models
  * (resourcepack/lowisko.py), and it is saved for the players, so it stays.
  */
 enum Species {
@@ -141,9 +141,27 @@ enum Species {
     KRAKENEK(Island.MIASTO, "Mały Kraken", Rarity.EPICKA, 20, 180, 0),
     KAPITAN(Island.MIASTO, "Kapitan Widmo", Rarity.EPICKA, 30, 240, 9),
     POSEJDON(Island.MIASTO, "Król Posejdon", Rarity.LEGENDARNA, 200, 1_600, 10),
-    ATLANTYDA(Island.MIASTO, "Ostatnia Atlantyda", Rarity.MITYCZNA, 900, 6_000, 12);
+    ATLANTYDA(Island.MIASTO, "Ostatnia Atlantyda", Rarity.MITYCZNA, 900, 6_000, 12),
 
+    SZTABKA(Occasion.LAWICA, "Rybka Sztabka", Rarity.RZADKA, 2, 12, 8),
+    SKARBONKA(Occasion.LAWICA, "Rybka Skarbonka", Rarity.EPICKA, 1, 8, 7),
+    MIDAS(Occasion.LAWICA, "Złoty Midas", Rarity.LEGENDARNA, 15, 90, 8),
+    PIRAT(Occasion.GALEON, "Rybka Pirat", Rarity.RZADKA, 0.8, 7, 9),
+    ARMATA(Occasion.GALEON, "Krab Armata", Rarity.EPICKA, 4, 35, -6),
+    KORSARZ(Occasion.GALEON, "Rekin Korsarz", Rarity.LEGENDARNA, 60, 420, 11),
+    KOSMONAUTA(Occasion.GWIAZDY, "Rybka Kosmonauta", Rarity.RZADKA, 0.5, 4.5, 9),
+    UFO(Occasion.GWIAZDY, "Meduza UFO", Rarity.EPICKA, 3, 40, 0),
+    KSIEZYC(Occasion.GWIAZDY, "Księżycowy Wieloryb", Rarity.LEGENDARNA, 500, 4_000, 9),
+    BACZEK(Occasion.WIR, "Rybka Bączek", Rarity.RZADKA, 0.2, 1.8, 0),
+    CYKLON(Occasion.WIR, "Konik Cyklon", Rarity.EPICKA, 2, 18, 0),
+    CHARYBDA(Occasion.WIR, "Mała Charybda", Rarity.LEGENDARNA, 300, 2_400, 0);
+
+    /** Where it lives; null for a guest. */
     final Island island;
+
+    /** What it comes with; null for a fish that always lives here. */
+    final Occasion occasion;
+
     final String label;
     final Rarity rarity;
     final double lightest;
@@ -163,7 +181,24 @@ enum Species {
     }
 
     Species(Island island, String label, Rarity rarity, double lightest, double heaviest, int tail, boolean flat) {
+        this(island, null, label, rarity, lightest, heaviest, tail, flat);
+    }
+
+    Species(Occasion occasion, String label, Rarity rarity, double lightest, double heaviest, int tail) {
+        this(null, occasion, label, rarity, lightest, heaviest, tail, false);
+    }
+
+    Species(
+            Island island,
+            Occasion occasion,
+            String label,
+            Rarity rarity,
+            double lightest,
+            double heaviest,
+            int tail,
+            boolean flat) {
         this.island = island;
+        this.occasion = occasion;
         this.label = label;
         this.rarity = rarity;
         this.lightest = lightest;
@@ -174,6 +209,25 @@ enum Species {
 
     String id() {
         return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** What is joined to it turns round and round instead of wagging. */
+    boolean spins() {
+        return this == UFO || this == BACZEK || this == CYKLON || this == CHARYBDA;
+    }
+
+    Page page() {
+        return island == null ? Page.GOSCIE : Page.of(island);
+    }
+
+    /** The guests of an event, from the commonest to the rarest. */
+    static List<Species> of(Occasion occasion) {
+        return Arrays.stream(values()).filter(fish -> fish.occasion == occasion).toList();
+    }
+
+    /** The fish on a page of the album, from the commonest to the rarest. */
+    static List<Species> of(Page page) {
+        return Arrays.stream(values()).filter(fish -> fish.page() == page).toList();
     }
 
     /** The fish of one rarity that live around an island. */

@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_butelkowiec_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_butelkowiec_ogon"}]}}
+{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/butelkowiec_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/butelkowiec_ogon"}]}}

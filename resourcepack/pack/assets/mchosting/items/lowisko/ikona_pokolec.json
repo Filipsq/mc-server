@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_pokolec_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_pokolec_ogon"}]}}
+{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/pokolec_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/pokolec_ogon"}]}}

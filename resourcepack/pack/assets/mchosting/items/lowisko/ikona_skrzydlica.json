@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_skrzydlica_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_skrzydlica_ogon"}]}}
+{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/skrzydlica_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/skrzydlica_ogon"}]}}

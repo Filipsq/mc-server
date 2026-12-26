@@ -13,13 +13,13 @@ from PIL import Image
 
 import legendy_armor_kit as kit
 
-from . import hub, las, legendy, lowcy, opowiesc, smecz
+from . import hub, las, legendy, lowcy, lowisko, opowiesc, smecz
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PACK = os.path.join(HERE, "..", "pack", "assets", "mchosting")
 TIMELINES = os.path.join(HERE, "..", "..", "core", "src", "main", "resources", "postacie")
 LIGHTS = "item/postac/swiatlo/"
-FIGURES = {**legendy.FIGURES, **lowcy.FIGURES, **las.FIGURES, **smecz.FIGURES, **opowiesc.FIGURES, **hub.FIGURES}
+FIGURES = {**legendy.FIGURES, **lowcy.FIGURES, **lowisko.FIGURES, **las.FIGURES, **smecz.FIGURES, **opowiesc.FIGURES, **hub.FIGURES}
 
 
 def rounded(values, n=3):

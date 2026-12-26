@@ -67,6 +67,25 @@ def shadow():
     return image.resize((SIZE, SIZE), Image.LANCZOS)
 
 
+def star():
+    """An event: a golden star in a ring, seen from far."""
+    from PIL import Image, ImageDraw
+    import math
+
+    image = Image.new("RGBA", (SIZE * SHARP, SIZE * SHARP), (0, 0, 0, 0))
+    d = ImageDraw.Draw(image)
+
+    def points(out, low):
+        return [((16 + math.sin(i * math.pi / 5) * (low if i % 2 else out)) * SHARP, (16.6 - math.cos(i * math.pi / 5) * (low if i % 2 else out)) * SHARP)
+                for i in range(10)]
+
+    d.polygon(points(16.4, 8.6), fill=hexrgb("#3a1c08"))
+    d.polygon(points(12.8, 6), fill=hexrgb("#ff8a1c"))
+    d.polygon(points(10.2, 4.7), fill=hexrgb("#ffe14a"))
+    d.polygon(points(4.8, 2.3), fill=hexrgb("#fffbe0"))
+    return image.resize((SIZE, SIZE), Image.LANCZOS)
+
+
 def turned(shapes, tilt, turn, room):
     """How the game has to turn, move and scale a model of several parts so that it fills ``room`` pixels of a slot."""
     import math
@@ -149,6 +168,8 @@ def things(g):
         thing(g, f"lodz_{boat}", [[f"lodz_{boat}"], [f"lodka_{boat}"], hull], "minecraft:item/oak_boat", 24, -40)
     for upgrade in names("Upgrade"):
         thing(g, f"dodatek_{upgrade}", [[f"czesc_{upgrade}"]], "minecraft:item/chest_minecart", 20, -32)
+    for lure in names("Lure"):
+        thing(g, f"przyneta_{lure}", [[f"haczyk_{lure}"]], "minecraft:item/bread", 10, -20)
     for giant in names("Giant"):
         parts = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(models, f"wielka_{giant}_*.json")))
         for look, dark in (("ikona", False), ("cien", True)):
@@ -190,75 +211,26 @@ def marks(g):
                      f"znak_{name}.json", compact=True)
 
 
-def icons(g):
-    """Every fish as one picture for a slot: the body and the tail together, and a dark shadow of it until it is caught.
-
-    Made from whatever fish are in the pack, so run this after lowisko.py.
-    """
-    import glob
-    import json
-    import math
-
-    from PIL import Image
-
-    models = os.path.join(g.NS, "models", "item", "lowisko")
-    for body in sorted(glob.glob(os.path.join(models, "*_cialo.json"))):
-        name = os.path.basename(body)[:-len("_cialo.json")]
-        parts = []
-        for part in ("cialo", "ogon"):
-            file = os.path.join(models, f"{name}_{part}.json")
-            if os.path.exists(file):
-                with open(file, encoding="utf-8") as f:
-                    parts.append((part, json.load(f)))
-        corners = [e[end] for _, shape in parts for e in shape.get("elements", []) for end in ("from", "to")]
-        if not corners or name.startswith(("ikona_", "cien_")):
-            continue
-        long = max(c[2] for c in corners) - min(c[2] for c in corners)
-        high = max(c[1] for c in corners) - min(c[1] for c in corners)
-        wide = max(c[0] for c in corners) - min(c[0] for c in corners)
-        middle = [(max(c[i] for c in corners) + min(c[i] for c in corners)) / 2 - 8 for i in range(3)]
-        flat = wide > high * 1.6                    # flat fish and crabs are shown more from above
-        tilt, turn = (52 if flat else 14), -62
-        # What the turned shape takes on the screen, so that every fish fills its slot.
-        a = math.radians(turn)
-        across = abs(long * math.sin(a)) + abs(wide * math.cos(a))
-        up = high * math.cos(math.radians(tilt)) + (abs(long * math.cos(a)) + abs(wide * math.sin(a))) * math.sin(math.radians(tilt))
-        size = round(min(15.5 / across, 15.5 / up, 1.6), 3)
-        # The shape is moved so that its own middle is in the middle of the slot.
-        x = middle[0] * math.cos(a) + middle[2] * math.sin(a)
-        z = -middle[0] * math.sin(a) + middle[2] * math.cos(a)
-        t = math.radians(tilt)
-        y = middle[1] * math.cos(t) - z * math.sin(t)
-        gui = {"rotation": [tilt, turn, 0], "translation": [round(-x * size, 2), round(-y * size, 2), 0], "scale": [size] * 3}
-        for look, extra in (("ikona", {}), ("cien", {"textures": {"p": "mchosting:item/lowisko/paleta_cien"}})):
-            pieces = []
-            for part, _ in parts:
-                g.write_json({"parent": f"mchosting:item/lowisko/{name}_{part}", "display": {"gui": gui}} | extra,
-                             "models", "item", "lowisko", f"{look}_{name}_{part}.json", compact=True)
-                pieces.append({"type": "minecraft:model", "model": f"mchosting:item/lowisko/{look}_{name}_{part}"})
-            g.write_json({"model": {"type": "minecraft:composite", "models": pieces}}, "items", "lowisko", f"{look}_{name}.json", compact=True)
-    dark = Image.new("RGBA", (16, 16), hexrgb("#0b2030"))
-    for i in range(256):
-        dark.putpixel((i % 16, i // 16), hexrgb(("#0a1c2b", "#0d2436", "#102a3e")[i % 3]))
-    g.save(dark, "textures", "item", "lowisko", "paleta_cien.png")
-
-
 MARKS = {
     "player": lambda: boat("#d8452e", "#c08a4a", "#fff8e6", "#ffffff"),
     "frame": lambda: boat("#2f8f4e", "#c08a4a", "#bff5a8", "#e6ffdc"),
     "red_marker": shadow,
+    "target_point": star,
 }
 
 
 def build(g):
     import lowisko_charms
+    import lowisko_lures
+    import lowisko_treasure
     import lowisko_upgrades
     import lowisko_windows
 
     lowisko_windows.build(g)
     lowisko_charms.items(g, turned)
     lowisko_upgrades.build(g)
-    icons(g)
+    lowisko_lures.build(g)
+    lowisko_treasure.build(g)
     things(g)
     marks(g)
     folder = os.path.join(g.OUT, "assets", "minecraft", "textures", "map", "decorations")

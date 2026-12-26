@@ -237,7 +237,7 @@ final class SkillTest {
     void theWindowOfTheGoldenFishCanBePaintedEverywhere() {
         Journal full = new Journal();
         for (Species species : Species.values()) {
-            full.land(species.island, Fish.of(species, Optional.empty(), new Random(1)));
+            full.land(Island.PORT, Fish.of(species, Optional.empty(), new Random(1)));
         }
         for (Journal journal : List.of(new Journal(), full)) {
             for (Island island : Island.values()) {

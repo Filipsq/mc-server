@@ -117,7 +117,10 @@ final class GrowthSim {
 
     /** Ticks of one fight for a hand that follows the fish and slows the field down before it gets there. */
     static int fight(Rarity rarity, Grip grip, boolean quick, Random random) {
-        Reel reel = new Reel(rarity.fight, FightLevel.SREDNI, grip, quick, false, Power.BRAK, random);
+        return fight(new Reel(rarity.fight, FightLevel.SREDNI, grip, quick, false, Power.BRAK, random), random);
+    }
+
+    static int fight(Reel reel, Random random) {
         boolean[] hand = new boolean[LATE];
         double before = reel.field();
         int ticks = 0;
@@ -158,9 +161,13 @@ final class GrowthSim {
         private int quarter;
         private final Knack knack = new Knack();
 
-        Run(long seed, Hands hands) {
+        /** Whether the player buys better bait. */
+        private final boolean gourmet;
+
+        Run(long seed, Hands hands, boolean gourmet) {
             this.random = new Random(seed);
             this.hands = hands;
+            this.gourmet = gourmet;
             places();
         }
 
@@ -269,7 +276,8 @@ final class GrowthSim {
             // Every island has as many fish of a rarity as the port; their weights are close enough for prices.
             int slot = random.nextInt(Island.slots(rarity));
             List<Species> alike = Species.of(Island.PORT, rarity);
-            Fish fish = journal.rod.land(Fish.of(alike.get(slot % alike.size()), Mutation.roll(random), random));
+            Fish fish = journal.rod.land(
+                    Fish.of(alike.get(slot % alike.size()), Mutation.roll(random), journal.lure.heft, random));
             Catch caught = journal.land(
                     at,
                     at.id() + "-" + rarity.ordinal() + "-" + slot,
@@ -367,10 +375,14 @@ final class GrowthSim {
                         .filter(rod -> !journal.rods.contains(rod) && rod.price <= most)
                         .forEach(rod -> things.putIfAbsent(rod.price, rod));
             }
+            // Small things on the way, not instead of the boat.
+            journal.lure
+                    .next()
+                    .filter(lure -> gourmet && lure.price <= most / 2)
+                    .ifPresent(lure -> things.putIfAbsent(lure.price, lure));
             if (journal.boat != Boat.TRATWA) {
                 for (Upgrade upgrade : Upgrade.values()) {
                     int next = journal.level(upgrade) + 1;
-                    // Small things on the way, not instead of the boat.
                     if (next <= upgrade.most() && upgrade.price(next) <= most / 2) {
                         things.putIfAbsent(upgrade.price(next), upgrade);
                     }
@@ -411,6 +423,7 @@ final class GrowthSim {
                         journal.boats.add(boat);
                         journal.boat = boat;
                     }
+                    case Lure lure -> journal.lure = lure;
                     case Upgrade upgrade -> journal.upgrades.merge(upgrade, 1, Integer::sum);
                     default -> throw new IllegalStateException();
                 }
@@ -450,9 +463,13 @@ final class GrowthSim {
     }
 
     static List<Run> runs(int count, Hands hands, int hours) {
+        return runs(count, hands, hours, true);
+    }
+
+    static List<Run> runs(int count, Hands hands, int hours, boolean gourmet) {
         List<Run> runs = new ArrayList<>();
         for (int seed = 0; seed < count; seed++) {
-            runs.add(new Run(seed, hands).play(60L * MINUTE * hours));
+            runs.add(new Run(seed, hands, gourmet).play(60L * MINUTE * hours));
         }
         return runs;
     }
@@ -488,6 +505,11 @@ final class GrowthSim {
                 "FREGATA",
                 "MIASTO",
                 "WIDMOWA",
+                "ROBAK",
+                "SER",
+                "KREWETKA",
+                "KIELBASA",
+                "PACZEK",
                 "poziom 5",
                 "poziom 10",
                 "pierwszy szczyt",

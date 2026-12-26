@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_fladra_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_fladra_ogon"}]}}
+{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/fladra_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/fladra_ogon"}]}}

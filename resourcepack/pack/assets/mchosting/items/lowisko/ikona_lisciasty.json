@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_lisciasty_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_lisciasty_ogon"}]}}
+{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/lisciasty_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/lisciasty_ogon"}]}}

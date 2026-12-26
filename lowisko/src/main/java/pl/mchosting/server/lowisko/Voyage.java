@@ -53,6 +53,15 @@ final class Voyage {
         return island == Island.PORT || journal.sights.contains(island.id());
     }
 
+    /**
+     * Whose fish bite for a player at a place: those of the waters around it, but only for who has been to their island.
+     * Otherwise a line thrown over the border from a raft would bring fish worth forty times more.
+     */
+    static Island waters(Journal journal, double x, double z) {
+        Island zone = Sea.zone(x, z);
+        return knows(journal, zone) ? zone : journal.farthest();
+    }
+
     /** The uncovered part of the sea in percent, 100 only when nothing is left. */
     static int percent(Journal journal) {
         return journal.chart.cardinality() * 100 / ALL;

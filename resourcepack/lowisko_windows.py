@@ -21,6 +21,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import lowisko_charms
 import lowisko_skills
+import lowisko_treasure
 
 K = 4
 W, H = 176, 222
@@ -28,11 +29,11 @@ FONT = "lowisko_okna"
 FACE = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
 TABLE = os.path.join("..", "lowisko", "src", "main", "resources", "lowisko_okna.txt")
 LETTERS = ("ABCDEFGHIJKLMNOPQRSTUVWXYZĄĆĘŁŃÓŚŹŻabcdefghijklmnopqrstuvwxyząćęłńóśźż0123456789"
-           ".,:;!?+-–/%()×„”'=")
+           ".,:;!?+-–/%()×„”'=_")
 # Size of the letters, air above the capitals for accents, height of the cell; all in pixels of the window but the first.
 SIZES = {"s": (28, 2, 9), "m": (34, 2, 11), "l": (45, 3, 15)}
 # The upper edge of the capitals, where the windows write. Every one more costs memory of the player's game.
-TOPS = {"s": [23, 41, 59, 69, 78, 87, 96, 110, 146, 156, 166, 176], "m": [11, 58, 77, 95, 113, 133], "l": [10, 40, 56]}
+TOPS = {"s": [23, 41, 50, 54, 59, 64, 69, 78, 87, 96, 110, 113, 123, 132, 146, 156, 166, 176], "m": [11, 58, 77, 95, 113, 133], "l": [10, 40, 56]}
 
 GOLD, GOLD_DARK, INK = "#ffc93c", "#8a5a14", "#071422"
 RARITY = {"zwykla": "#9fb0bd", "niezwykla": "#6beb6b", "rzadka": "#5cb8ff", "epicka": "#c77dff", "legendarna": "#ffc93c", "mityczna": "#ff5c8a"}
@@ -268,7 +269,8 @@ def sign(size, name, on):
     """The tabs of the album."""
     if name in ("snieg", "ogien", "burza"):
         return water(size, {"snieg": "ice", "ogien": "hot", "burza": "storm"}[name], on)
-    tone = {"latarnia": "#3a8fe0", "koral": "#1fb8a6", "wielka": "#1d3f8a", "miejsca": "#c98414"}[name] if on else "#33475a"
+    tone = {"latarnia": "#3a8fe0", "koral": "#1fb8a6", "wielka": "#1d3f8a", "miejsca": "#c98414", "goscie": "#7a3fd0",
+            "skarby": "#2b7a4a"}[name] if on else "#33475a"
     white, red, gold = ("#ffffff", "#ff5a46", "#ffe45a") if on else ("#8a9cab", "#6f8496", "#8a9cab")
 
     def paint(d, u):
@@ -291,6 +293,21 @@ def sign(size, name, on):
             d.polygon([(64 * u, 51 * u), (90 * u, 28 * u), (84 * u, 51 * u), (90 * u, 74 * u)], fill=rgb(white))
             d.polygon([(36 * u, 36 * u), (52 * u, 16 * u), (56 * u, 38 * u)], fill=rgb(white))
             d.ellipse((24 * u, 44 * u, 32 * u, 52 * u), fill=rgb(INK))
+        elif name == "goscie":
+            for x, y in ((30, 12), (12, 38), (22, 22)):
+                d.line((60 * u, 58 * u, x * u, y * u), fill=rgb("#c8a4ff" if on else "#51677a"), width=round(8 * u))
+            points = [((58 + r * math.cos(a)) * u, (58 + r * math.sin(a)) * u)
+                      for a, r in ((-math.pi / 2 + i * math.pi / 5, 33 if i % 2 == 0 else 14) for i in range(10))]
+            d.polygon(points, fill=rgb(gold))
+        elif name == "skarby":
+            brown, lid = ("#8a4f22", "#b8703a") if on else ("#51677a", "#6f8496")
+            d.rounded_rectangle((15 * u, 24 * u, 85 * u, 82 * u), radius=9 * u, fill=rgb(INK))
+            d.rounded_rectangle((20 * u, 29 * u, 80 * u, 50 * u), radius=7 * u, fill=rgb(lid))
+            d.rectangle((20 * u, 53 * u, 80 * u, 77 * u), fill=rgb(brown))
+            for x in (27, 66):
+                d.rectangle((x * u, 29 * u, (x + 7) * u, 77 * u), fill=rgb(gold))
+            d.rounded_rectangle((42 * u, 43 * u, 58 * u, 63 * u), radius=3 * u, fill=rgb(INK))
+            d.rounded_rectangle((45 * u, 46 * u, 55 * u, 60 * u), radius=2 * u, fill=rgb(gold))
         else:
             points = []
             for i in range(8):
@@ -304,6 +321,32 @@ def sign(size, name, on):
 def simple(w, h, *args, **kw):
     image = sheet(w, h)
     plate(image, (0, 0, w, h), *args, **kw)
+    return image
+
+
+def gem(size, found):
+    """A cut stone for a version of a fish: white, for the game to colour, or the empty place of one that is missing."""
+    outline = ((50, 2), (96, 38), (50, 98), (4, 38))
+
+    def paint(d, u):
+        def f(points):
+            return [(x * u, y * u) for x, y in points]
+        d.polygon(f(outline), fill=rgb(INK) if found else rgb("#04101b", 210))
+        if found:
+            rim = 14 if size > 5 else 8
+            d.polygon(f(((50, rim), (96 - rim, 39), (50, 98 - rim * 1.25), (4 + rim, 39))), fill=(225, 225, 225, 255))
+            d.polygon(f(((50, rim), (68, 39), (50, 98 - rim * 1.25), (32, 39))), fill=(255, 255, 255, 255))
+            d.polygon(f(((68, 39), (96 - rim, 39), (50, 98 - rim * 1.25))), fill=(178, 178, 178, 255))
+        else:
+            d.line(f(outline + outline[:1]), fill=rgb("#4d6b80", 150), width=round((7 if size > 5 else 9) * u), joint="curve")
+    return big(size, paint)
+
+
+def group():
+    """A frame around the guests of one event, for the game to give it the colour of the event."""
+    image = sheet(71.5, 26.5)
+    d = ImageDraw.Draw(image)
+    d.rounded_rectangle((0, 0, image.width - 1, image.height - 1), radius=s(3), fill=(255, 255, 255, 46), outline=(255, 255, 255, 225), width=s(.6))
     return image
 
 
@@ -410,11 +453,11 @@ def pictures():
         top, low, edge = button[name]
         all_[f"wielki_{name}"] = (simple(162, 34, top, low, edge, 5, 1, .2), [rows[1]])
     all_["maly"] = (simple(17.5, 18, "#1f5f86", "#123c58", "#4fa9d4", 3, .7, .1), [rows[5]])
-    all_["karta"] = (simple(17.5, 17.5, "#17496a", "#0d2d44", "#2f7aa0", 2.4, .6), rows[1:5])
+    all_["karta"] = (simple(17.5, 17.5, "#17496a", "#0d2d44", "#2f7aa0", 2.4, .6), rows[1:6])
     all_["wybrana"] = (simple(17.5, 17.5, "#d99a1e", "#7a4e0c", "#fff0b0", 2.4, .9), [rows[1], rows[4]])
     all_["pusta"] = (simple(17.5, 17.5, "#0b2538", "#081b2b", "#17405a", 2.4, .5), rows[1:5])
     for name, tone in RARITY.items():
-        all_[f"karta_{name}"] = (simple(17.5, 17.5, mix(tone, "#0d2d44", .52), mix(tone, "#0a2236", .8), tone, 2.4, .7), rows[1:5])
+        all_[f"karta_{name}"] = (simple(17.5, 17.5, mix(tone, "#0d2d44", .52), mix(tone, "#0a2236", .8), tone, 2.4, .7), rows[1:6] if name == "legendarna" else rows[1:5])
     all_["nisza"] = (niche(), [54])
     all_["opis"] = (simple(106, 52, "#113c58", "#0a2538", "#3f9cc4", 4, .7), [54])
     all_["notatka"] = (simple(162, 65, "#113c58", "#0a2538", "#3f9cc4", 4, .7), [128])
@@ -432,6 +475,24 @@ def pictures():
     for name in ("latarnia", "koral", "snieg", "ogien", "burza", "wielka", "miejsca"):
         all_[f"znak_{name}"] = (sign(14, name, True), [rows[4] + 2])
         all_[f"szary_{name}"] = (sign(14, name, False), [rows[4] + 2])
+    # The album: nine tabs, the gems of the versions, a page for every fish and one for the whole klaser.
+    for name in ("goscie", "skarby"):
+        all_[f"znak_{name}"] = (sign(14, name, True), [rows[4] + 2])
+    for name in ("latarnia", "koral", "snieg", "ogien", "burza", "goscie"):
+        all_[f"strona_znak_{name}"] = (sign(14, name, True), [rows[1] + 2])
+    all_["gem"] = (gem(3.75, True), [r + 13 for r in rows[1:5]])
+    all_["gem_brak"] = (gem(3.75, False), [r + 13 for r in rows[1:4]])
+    lines = [41, 50, 59, 69, 78, 87, 96, 123]
+    all_["klejnot"] = (gem(6, True), lines)
+    all_["klejnot_brak"] = (gem(6, False), [59, 69, 123])
+    all_["grupa"] = (group(), [35, 62])
+    all_["licznik"] = (simple(17.5, 53.5, "#0f3a56", "#0a2236", "#3f9cc4", 2.4, .6), [35])
+    all_["tablica"] = (simple(162, 71.5, "#113c58", "#0a2538", "#3f9cc4", 4, .7), [35])
+    all_["o_rybie"] = (simple(162, 44, "#113c58", "#0a2538", "#3f9cc4", 4, .7), [143])
+    all_["cela_brak"] = (simple(53.5, 53.5, "#0d2a3f", "#081b2b", "#24506c", 4, .6), [35, 89])
+    looks = {"zwykla": ("#8fa6b8", 35), "blyszczaca": ("#ff8fd8", 35), "lodowa": ("#5cc8ff", 35), "zlota": ("#ffb52e", 89), "widmowa": ("#4ff0b8", 89)}
+    for name, (tone, top) in looks.items():
+        all_[f"cela_{name}"] = (simple(53.5, 53.5, mix(tone, "#0d2d44", .5), mix(tone, "#0a2236", .82), tone, 4, .8), [top])
     all_["osoba"] = (person(9), [77])
     all_["muszelka"] = (shell(11), [55, 110])
     all_["mam"] = (tick(8), [r + 10 for r in rows[1:5]])
@@ -450,6 +511,7 @@ def pictures():
     for name, picture in {"muszelki": shell(12), "wiedza": lowisko_charms.knowledge(big, 12, rgb, INK), "ryba": lowisko_charms.unknown(big, 12, rgb, INK)}.items():
         all_[f"znak_{name}"] = (picture, [top + 1 for top in wishes])
     all_ |= lowisko_skills.pictures()
+    all_ |= lowisko_treasure.pictures()
     return all_
 
 

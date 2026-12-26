@@ -66,17 +66,28 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private final Cheers cheers = new Cheers(this);
     private final Levels levels = new Levels(this);
     private final Charms charms = new Charms(this);
+    private final Occasions occasions = new Occasions(this);
+    private final Chart chart = new Chart(this);
+    private final Treasures treasures = new Treasures(this);
+    private final Crown crown = new Crown(this);
+    private final Homes homes = new Homes(this);
     private final List<Part> parts = List.of(
             new Mood(this),
             new Tackle(this),
             boats,
             giants,
-            new Chart(this),
+            chart,
             new Market(this),
             new Panel(this),
             levels,
             charms,
             new Pet(this),
+            occasions,
+            treasures,
+            crown,
+            homes,
+            new Gates(this),
+            new Host(this),
             cheers);
     private JournalStore store;
     private int ticks;
@@ -261,6 +272,31 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return giants;
     }
 
+    Occasions occasions() {
+        return occasions;
+    }
+
+    Chart chart() {
+        return chart;
+    }
+
+    Treasures treasures() {
+        return treasures;
+    }
+
+    Crown crown() {
+        return crown;
+    }
+
+    /** Whether a player is in the hub itself; see {@link Crown}. */
+    boolean inLobby(Player player) {
+        return lobby.isInLobby(player.getUniqueId());
+    }
+
+    Homes homes() {
+        return homes;
+    }
+
     Shoal shoal() {
         return giants;
     }
@@ -318,7 +354,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             swimming.remove(player.getUniqueId());
         }
         Location at = player.getLocation();
-        boolean far = !Sea.inside(at.getX(), at.getZ()) || at.getY() < 0;
+        boolean far = !Sea.sailed(at.getX(), at.getZ()) || at.getY() < 0;
         if (!boats.aboard(player) && (wet > SWIM || far)) {
             swimming.remove(player.getUniqueId());
             player.teleport(ashore(at));
@@ -327,7 +363,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
 
     /** The nearest pier. */
     private Location ashore(Location from) {
-        return Sea.docks().stream()
+        return Sea.docks(from.getX()).stream()
                 .min(Comparator.comparingDouble(dock -> Math.hypot(dock.x() - from.getX(), dock.z() - from.getZ())))
                 .map(dock -> new Location(world, dock.x(), dock.y(), dock.z(), dock.yaw(), 10))
                 .orElseGet(this::start);
@@ -407,6 +443,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         Journal journal = journals.get(player.getUniqueId());
         // The card of the fish comes first.
         cheers.hush(player, 60);
+        journal.klaser.news().forEach(find -> cheers.version(player, find));
         Tasks.settle(journal).forEach(prize -> cheers.prize(player, prize));
         if (Wish.comes(journal)) {
             charms.golden(player);

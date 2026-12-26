@@ -60,6 +60,11 @@ final class OpenSea implements Isle {
     }
 
     @Override
+    public List<Stand> stands() {
+        return List.of(FarSea.PIRATE);
+    }
+
+    @Override
     public List<Sight> sights() {
         return List.of(
                 new Sight("wrak_kutra", "Rozbity kuter", Mark.WRAK, -55, -22, 24, 40),

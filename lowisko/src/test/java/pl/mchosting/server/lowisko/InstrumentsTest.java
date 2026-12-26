@@ -44,6 +44,18 @@ class InstrumentsTest {
     }
 
     @Test
+    void theWayOutOfASettlementIsTheNearestGate() {
+        double middle = Lagoon.middle(3);
+        assertEquals(
+                new Instruments.Fish("Brama do portu", middle + Lagoon.GATE, 0), Instruments.gate(middle + 60, 40));
+        assertEquals(new Instruments.Fish("Brama do portu", middle, -Lagoon.GATE), Instruments.gate(middle + 60, -75));
+        String line =
+                Instruments.line(middle, 100, 0, 0, 0, Set.of(), Optional.of(Instruments.gate(middle, 100)), true);
+        assertTrue(line.contains("⬆ Brama do portu 26 m"), line);
+        assertFalse(line.contains("Nieznany ląd"), line);
+    }
+
+    @Test
     void knotsAreCountedAsInPolish() {
         assertEquals("węzeł", Instruments.knots(1));
         assertEquals("węzły", Instruments.knots(3));

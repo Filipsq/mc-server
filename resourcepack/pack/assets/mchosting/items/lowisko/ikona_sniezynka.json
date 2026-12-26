@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_sniezynka_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_sniezynka_ogon"}]}}
+{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/sniezynka_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/sniezynka_ogon"}]}}

@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_kapitan_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_kapitan_ogon"}]}}
+{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/kapitan_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/kapitan_ogon"}]}}

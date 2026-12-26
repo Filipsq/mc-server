@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_zolwik_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_zolwik_ogon"}]}}
+{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/zolwik_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/zolwik_ogon"}]}}

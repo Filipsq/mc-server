@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_grzanka_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_grzanka_ogon"}]}}
+{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/grzanka_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/grzanka_ogon"}]}}

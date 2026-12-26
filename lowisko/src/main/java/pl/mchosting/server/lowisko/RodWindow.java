@@ -97,6 +97,14 @@ final class RodWindow extends Window {
                         ? WindowArt.GREEN
                         : chosen.carries < now.carries ? WindowArt.RED : WindowArt.WHITE);
         art.picture(button(), 107, 79);
+        if (island != null) {
+            boolean better = journal.lure
+                    .next()
+                    .filter(lure -> journal.purse.minus(lure.price).isPresent())
+                    .isPresent();
+            art.picture(better ? "pol_zloty" : "pol_niebieski", 107, 25.25);
+            art.middle(WindowArt.Size.M, 113, 51.5, "Przynęta", WindowArt.WHITE);
+        }
         words(art);
         art.picture("notatka", 128, 7);
         boolean power = chosen.power != Power.BRAK;
@@ -124,7 +132,7 @@ final class RodWindow extends Window {
     }
 
     /** A bar with what the rod can do; green is what it does better than the one in the hand, red what is missing. */
-    private static void trait(WindowArt art, int top, String label, int value, int now, int most) {
+    static void trait(WindowArt art, int top, String label, int value, int now, int most) {
         art.text(WindowArt.Size.S, top, 68, label, WindowArt.SOFT);
         art.picture("tor", top, 107);
         int both = Math.min(value, now) * 40 / most;
@@ -190,6 +198,18 @@ final class RodWindow extends Window {
                                 lore(chosen)),
                         null);
             }
+        }
+        if (island != null) {
+            button(
+                    46,
+                    48,
+                    Material.BREAD,
+                    "<#ffc93c><b>Przynęta",
+                    List.of("<gray>Na haczyku: " + journal.lure.coloured(), "<gray>Na lepszą ryby biorą szybciej."),
+                    () -> {
+                        sound(Sound.UI_BUTTON_CLICK, 1.2f);
+                        new LureWindow(game, player, journal, null, this).open();
+                    });
         }
         boolean mine = journal.rods.contains(chosen);
         button(

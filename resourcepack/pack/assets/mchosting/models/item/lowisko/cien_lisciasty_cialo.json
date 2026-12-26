@@ -1,1 +1,1 @@
-{"parent":"mchosting:item/lowisko/lisciasty_cialo","display":{"gui":{"rotation":[14,-62,0],"translation":[-0.15,-0.87,0],"scale":[0.35,0.35,0.35]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
+{"parent":"mchosting:item/lowisko/lisciasty_cialo","textures":{"p":"mchosting:item/lowisko/paleta_cien"}}

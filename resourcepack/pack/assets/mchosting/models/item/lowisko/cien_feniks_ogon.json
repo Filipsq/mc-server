@@ -1,1 +1,1 @@
-{"parent":"mchosting:item/lowisko/feniks_ogon","display":{"gui":{"rotation":[14,-62,0],"translation":[1.26,-0.7,0],"scale":[0.357,0.357,0.357]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
+{"parent":"mchosting:item/lowisko/feniks_ogon","textures":{"p":"mchosting:item/lowisko/paleta_cien"}}

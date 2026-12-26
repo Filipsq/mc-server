@@ -22,7 +22,9 @@ interface Isle {
         /** Sells boats and their upgrades. */
         SZKUTNIK,
         /** Keeps the album and the tasks. */
-        KRONIKARZ
+        KRONIKARZ,
+        /** Sells treasure maps, on his raft. */
+        PIRAT
     }
 
     /** Where somebody stands: the middle of the feet and where they look. */

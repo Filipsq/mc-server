@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_langusta_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_langusta_ogon"}]}}
+{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/langusta_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/langusta_ogon"}]}}

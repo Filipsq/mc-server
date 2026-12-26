@@ -1,1 +1,1 @@
-{"parent":"mchosting:item/lowisko/gladiator_ogon","display":{"gui":{"rotation":[14,-62,0],"translation":[-0.2,-1.89,0],"scale":[0.324,0.324,0.324]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
+{"parent":"mchosting:item/lowisko/gladiator_ogon","textures":{"p":"mchosting:item/lowisko/paleta_cien"}}

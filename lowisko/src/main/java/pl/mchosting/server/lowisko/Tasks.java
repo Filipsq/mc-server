@@ -8,8 +8,8 @@ import java.util.Set;
 
 /**
  * What the game gives besides the price of fish: the three first tasks of a new player, the order of the fisherman
- * that comes back for ever, the rewards of the album and of the first catch of every mutation. Everything here is
- * given once for something that was really caught, so it cannot be asked for twice.
+ * that comes back for ever, the rewards of the album, of the first catch of every mutation and of the {@link Klaser}.
+ * Everything here is given once for something that was really caught, so it cannot be asked for twice.
  */
 final class Tasks {
 
@@ -73,16 +73,16 @@ final class Tasks {
             journal.orders++;
             prizes.add(pay(journal, "Zlecenie rybaka: " + ORDER + " ryb", ORDER_PAYS, Optional.empty(), 0, false));
         }
-        for (Island island : Island.values()) {
-            Set<PageReward> paid = journal.paid.computeIfAbsent(island, key -> EnumSet.noneOf(PageReward.class));
+        for (Page page : Page.values()) {
+            Set<PageReward> paid = journal.paid.computeIfAbsent(page, key -> EnumSet.noneOf(PageReward.class));
             for (PageReward reward : PageReward.values()) {
-                if (journal.album.species(island) >= reward.species && paid.add(reward)) {
+                if (journal.album.species(page) >= reward.species(page) && paid.add(reward)) {
                     prizes.add(pay(
                             journal,
                             reward.title()
-                                    ? "Cała strona pełna. Twój tytuł: " + island.title
-                                    : island.label + ": " + reward.species + " ryb w albumie",
-                            reward.shells(island),
+                                    ? "Cała strona pełna. Twój tytuł: " + page.title
+                                    : page.label + ": " + reward.species(page) + " ryb w albumie",
+                            reward.shells(page, journal),
                             Optional.empty(),
                             reward.luck,
                             reward.title()));
@@ -98,6 +98,19 @@ final class Tasks {
                         Optional.empty(),
                         0,
                         journal.oddities.size() == Mutation.values().length));
+            }
+        }
+        for (Klaser.Step[] steps = Klaser.Step.values();
+                journal.klaser.steps < steps.length
+                        && journal.album.count() >= steps[journal.klaser.steps].versions; ) {
+            Klaser.Step step = steps[journal.klaser.steps++];
+            String what = "Klaser: " + step.versions + " wersji";
+            prizes.add(pay(journal, what, step.shells(journal), Optional.empty(), 0, false));
+            if (step.luck > 0) {
+                prizes.add(pay(journal, what, 0, Optional.empty(), step.luck, false));
+            }
+            if (!step.title.isEmpty()) {
+                prizes.add(pay(journal, "Klaser. Twój tytuł: " + step.title, 0, Optional.empty(), 0, true));
             }
         }
         return prizes;

@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_trabka_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_trabka_ogon"}]}}
+{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/trabka_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/trabka_ogon"}]}}

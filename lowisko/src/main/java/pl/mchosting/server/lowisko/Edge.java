@@ -21,6 +21,9 @@ record Edge(double outX, double outZ, double depth, Optional<Water> water) {
     private static final double SHORE = 14;
 
     static Optional<Edge> at(double x, double z, Boat boat) {
+        if (Lagoon.here(x)) {
+            return Lagoon.edge(x, z, SOFT);
+        }
         Island near = Sea.zone(x, z);
         double away = near.away(x, z);
         if (!boat.sails(near.water) && away < RIM + SOFT) {

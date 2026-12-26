@@ -75,7 +75,8 @@ final class FishTest {
 
     /** The picture with the colours of a fish: every island has its own, and every mutation of it. */
     private static String palette(Species species, String mutation) {
-        String island = species.island == Island.PORT ? "" : "_" + species.island.id();
+        String island =
+                species.island == Island.PORT ? "" : "_" + species.page().id();
         return "mchosting:item/lowisko/paleta" + island + mutation;
     }
 

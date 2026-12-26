@@ -1,1 +1,1 @@
-{"parent":"mchosting:item/lowisko/kranik_ogon","display":{"gui":{"rotation":[14,-62,0],"translation":[-0.5,1.03,0],"scale":[0.377,0.377,0.377]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
+{"parent":"mchosting:item/lowisko/kranik_ogon","textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
