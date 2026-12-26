@@ -29,8 +29,11 @@ final class Tackle implements Part {
 
     private final LowiskoPlugin game;
 
-    /** The rod every player holds now, to see when another one was chosen. */
-    private final Map<UUID, Rod> held = new HashMap<>();
+    /** A rod with its bait. */
+    private record Hand(Rod rod, Lure lure) {}
+
+    /** What every player holds now, to see when something else was chosen. */
+    private final Map<UUID, Hand> held = new HashMap<>();
 
     Tackle(LowiskoPlugin game) {
         this.game = game;
@@ -38,7 +41,7 @@ final class Tackle implements Part {
 
     @Override
     public void join(Player player, Journal journal) {
-        hand(player, journal.rod);
+        hand(player, new Hand(journal.rod, journal.lure));
         freshen(player, journal);
     }
 
@@ -57,11 +60,15 @@ final class Tackle implements Part {
             freshen(player, journal);
         }
         // A new rod waits until the fish of the old one is out of the water.
-        if (held.get(player.getUniqueId()) != journal.rod
-                && game.angler(player).filter(Angler::busy).isEmpty()) {
-            hand(player, journal.rod);
+        Hand now = new Hand(journal.rod, journal.lure);
+        Hand old = held.get(player.getUniqueId());
+        if (!now.equals(old) && game.angler(player).filter(Angler::busy).isEmpty()) {
+            hand(player, now);
             Sounds.rod(player);
-            player.sendActionBar(Texts.text("<white>W ręce: " + coloured(journal.rod)));
+            player.sendActionBar(Texts.text(
+                    now.rod == old.rod
+                            ? "<white>Na haczyku: " + now.lure.coloured()
+                            : "<white>W ręce: " + coloured(now.rod)));
         }
     }
 
@@ -70,9 +77,9 @@ final class Tackle implements Part {
         held.remove(player.getUniqueId());
     }
 
-    private void hand(Player player, Rod rod) {
-        held.put(player.getUniqueId(), rod);
-        player.getInventory().setItem(Hotbar.ROD, item(rod, game.getServer().isResourcePackRequired()));
+    private void hand(Player player, Hand hand) {
+        held.put(player.getUniqueId(), hand);
+        player.getInventory().setItem(Hotbar.ROD, item(hand, game.getServer().isResourcePackRequired()));
     }
 
     /** The name of a rod in the colour of the island it comes from. */
@@ -86,22 +93,23 @@ final class Tackle implements Part {
         return new NamespacedKey("mchosting", "lowisko/wedka_" + rod.id());
     }
 
-    private static ItemStack item(Rod rod, boolean pictures) {
+    private static ItemStack item(Hand hand, boolean pictures) {
         ItemStack item = new ItemStack(Material.FISHING_ROD);
         item.editMeta(meta -> {
-            describe(meta, rod);
+            describe(meta, hand.rod, hand.lure);
             meta.setUnbreakable(true);
             meta.addItemFlags(ItemFlag.HIDE_UNBREAKABLE);
             if (pictures) {
-                meta.setItemModel(model(rod));
+                meta.setItemModel(model(hand.rod));
             }
         });
         return item;
     }
 
-    private static void describe(ItemMeta meta, Rod rod) {
+    private static void describe(ItemMeta meta, Rod rod, Lure lure) {
         meta.customName(Texts.item(coloured(rod)));
         List<Component> lines = new ArrayList<>();
+        lines.add(Texts.item("<white>Na haczyku: " + lure.coloured()));
         lines.add(Texts.item("<white>Szybkość <#8fe9ff>+" + rod.speed + "%</#8fe9ff>   Szczęście <#6beb6b>+" + rod.luck
                 + "%</#6beb6b>"));
         lines.add(Texts.item("<white>Kontrola <#ffc93c>+" + rod.control + "%</#ffc93c>   Udźwig <#ff9e4a>"
