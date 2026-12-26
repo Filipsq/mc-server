@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -63,39 +64,45 @@ final class Chart implements Part, Listener {
 
     @Override
     public void open(World world) {
-        view = view(world);
-        List.copyOf(view.getRenderers()).forEach(view::removeRenderer);
-        view.setTrackingPosition(false);
-        view.setUnlimitedTracking(false);
+        view = view(world, key);
         view.addRenderer(new Painter());
         game.getServer().getScheduler().runTaskAsynchronously(game, () -> {
-            ChartArt drawn = new ChartArt(new Sea());
+            Sea sea = new Sea();
+            ChartArt drawn = new ChartArt(sea);
             MapInk inks = new MapInk();
-            if (game.isEnabled()) {
-                game.getServer().getScheduler().runTask(game, () -> {
-                    art = drawn;
-                    ink = inks;
-                });
-            }
+            later(() -> {
+                art = drawn;
+                ink = inks;
+            });
+            Map<Spot, byte[]> treasures = new HashMap<>();
+            Spot.ALL.forEach(spot -> treasures.put(spot, TreasureArt.draw(sea, spot, inks)));
+            later(() -> game.treasures().drawn(treasures));
         });
     }
 
+    /** Back on the main thread, unless the server stops meanwhile. */
+    private void later(Runnable work) {
+        if (game.isEnabled()) {
+            game.getServer().getScheduler().runTask(game, work);
+        }
+    }
+
     /** The game keeps every map for ever, so the same one is used again after a restart. */
-    private MapView view(World world) {
+    static MapView view(World world, NamespacedKey key) {
         Integer known = world.getPersistentDataContainer().get(key, PersistentDataType.INTEGER);
         MapView old = known == null ? null : map(known);
-        if (old != null) {
-            return old;
-        }
-        MapView made = game.getServer().createMap(world);
-        world.getPersistentDataContainer().set(key, PersistentDataType.INTEGER, made.getId());
-        return made;
+        MapView view = old != null ? old : Bukkit.createMap(world);
+        world.getPersistentDataContainer().set(key, PersistentDataType.INTEGER, view.getId());
+        List.copyOf(view.getRenderers()).forEach(view::removeRenderer);
+        view.setTrackingPosition(false);
+        view.setUnlimitedTracking(false);
+        return view;
     }
 
     // Maps have no other name than their number.
     @SuppressWarnings("deprecation")
-    private MapView map(int number) {
-        return game.getServer().getMap(number);
+    private static MapView map(int number) {
+        return Bukkit.getMap(number);
     }
 
     @Override
@@ -116,7 +123,8 @@ final class Chart implements Part, Listener {
         }
     }
 
-    private ItemStack item() {
+    /** The map of the sea for a hand; {@link Treasures} puts the maps of treasures into its place and back. */
+    ItemStack item() {
         ItemStack item = ItemStack.of(Material.FILLED_MAP);
         item.editMeta(MapMeta.class, meta -> {
             meta.setMapView(view);
@@ -138,11 +146,6 @@ final class Chart implements Part, Listener {
         if (pages.containsKey(event.getPlayer().getUniqueId())) {
             hands(event.getPlayer(), event.getNewSlot());
         }
-    }
-
-    @Override
-    public boolean click(Player player, Journal journal, int slot) {
-        return slot == Hotbar.MAP;
     }
 
     @Override

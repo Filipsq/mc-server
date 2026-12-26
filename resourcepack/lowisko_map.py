@@ -222,6 +222,7 @@ MARKS = {
 def build(g):
     import lowisko_charms
     import lowisko_lures
+    import lowisko_treasure
     import lowisko_upgrades
     import lowisko_windows
 
@@ -229,6 +230,7 @@ def build(g):
     lowisko_charms.items(g, turned)
     lowisko_upgrades.build(g)
     lowisko_lures.build(g)
+    lowisko_treasure.build(g)
     things(g)
     marks(g)
     folder = os.path.join(g.OUT, "assets", "minecraft", "textures", "map", "decorations")

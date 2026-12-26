@@ -9,6 +9,7 @@ final class FarSea {
     static final int BALLOON_Z = 232;
     static final int PIRATES_X = -452;
     static final int PIRATES_Z = 166;
+
     static final int GHOST_X = -520;
     static final int GHOST_Z = -272;
     static final int HAND_X = -588;
@@ -17,6 +18,11 @@ final class FarSea {
     static final int SMOKERS_Z = 52;
 
     private static final int SEA = Harbour.SEA;
+
+    /** Beside his treasure, on the free part of the deck. */
+    static final Isle.Stand PIRATE =
+            new Isle.Stand(Isle.Role.PIRAT, Island.ZATOKA, PIRATES_X - 1.5, SEA + 1, PIRATES_Z + 3.5, 0);
+
     private static final String BARREL = "barrel[facing=up,open=false]";
 
     private FarSea() {}
