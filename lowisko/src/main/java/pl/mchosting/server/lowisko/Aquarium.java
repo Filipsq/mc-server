@@ -16,12 +16,12 @@ import java.util.Set;
 final class Aquarium {
 
     /** Thousandths of a shell a second for a fish of the port, by rarity. */
-    private static final int[] BASE = {100, 160, 260, 420, 700, 1200};
+    private static final int[] BASE = {100, 150, 230, 350, 520, 800};
 
     /** Percent of that for a fish of every island, and for one with every mutation. */
-    private static final int[] FAR = {100, 115, 130, 150, 175};
+    private static final int[] FAR = {100, 110, 125, 140, 160};
 
-    private static final int[] ODD = {125, 150, 180, 250};
+    private static final int[] ODD = {120, 135, 150, 180};
 
     /** The dearest first. */
     static final Comparator<Catch> DEAREST = Comparator.<Catch>comparingInt(Aquarium::rate)

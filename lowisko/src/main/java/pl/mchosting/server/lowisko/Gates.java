@@ -165,7 +165,7 @@ final class Gates implements Part {
         } else if (now > way.rest) {
             for (Gate gate : gates(x)) {
                 if (gate.crossed(way.x, way.z, x, z)) {
-                    way.rest = now + REST * 3;
+                    way.rest = now + REST;
                     pass(player, vessel);
                 }
             }

@@ -22,6 +22,7 @@ import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -43,6 +44,9 @@ final class Homes implements Part, Listener {
 
     /** Places looked at in one tick for all houses that are put up quickly. */
     private static final int ROOM = 6000;
+
+    /** How far away the glass of the own aquarium can be clicked. */
+    private static final int GLASS = 14;
 
     /** Ticks after which a way that does not get ready is given up. */
     private static final int LATE = 20 * 20;
@@ -364,9 +368,15 @@ final class Homes implements Part, Listener {
             event.setCancelled(true);
             return;
         }
-        boolean glass = event.getAction() == Action.RIGHT_CLICK_BLOCK
-                && Objects.requireNonNull(event.getClickedBlock()).getType() == Material.BARRIER;
-        if (!glass || !athome(player) || player.getInventory().getHeldItemSlot() != Hotbar.ROD) {
+        if (!event.getAction().isRightClick()
+                || player.getInventory().getHeldItemSlot() != Hotbar.ROD
+                || !athome(player)
+                || game.angler(player).filter(Angler::busy).isPresent()) {
+            return;
+        }
+        // Also from the path in front of the house, where the glass is out of the reach of the hand.
+        Block seen = player.getTargetBlockExact(GLASS);
+        if (seen == null || seen.getType() != Material.BARRIER) {
             return;
         }
         clicked.put(player.getUniqueId(), now);
