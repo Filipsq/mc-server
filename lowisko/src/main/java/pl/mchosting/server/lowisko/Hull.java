@@ -182,28 +182,32 @@ final class Hull {
         pullZ += byZ;
     }
 
-    /** Points the bow where the way out is free, as near to where it looks now as possible. */
+    /**
+     * Points the bow where the way out is free, as near to where it looks now as possible. In a bay where no way is
+     * free that far, the longest one.
+     */
     void faceTheSea(double far) {
         double first = yaw;
-        for (int side = 0; side < 24; side++) {
+        double longest = -1;
+        for (int side = 0; side < 24 && longest < far; side++) {
             double turned = first + (side % 2 == 0 ? 1 : -1) * ((side + 1) / 2) * 15;
-            if (stuck(x, z, turned) == 0 && open(turned, far)) {
+            double way = open(turned, far);
+            if (way > longest) {
+                longest = way;
                 yaw = turned;
-                return;
             }
         }
     }
 
-    /** Whether the boat could sail that far straight ahead. */
-    private boolean open(double turned, double far) {
+    /** How far the boat could sail straight ahead, at most {@code far}; -1 where it cannot even turn that way. */
+    double open(double turned, double far) {
         double sin = Math.sin(Math.toRadians(turned));
         double cos = Math.cos(Math.toRadians(turned));
-        for (double way = 1; way <= far; way++) {
-            if (stuck(x - sin * way, z + cos * way, turned) > 0) {
-                return false;
-            }
+        double way = -1;
+        while (way < far && stuck(x - sin * (way + 1), z + cos * (way + 1), turned) == 0) {
+            way++;
         }
-        return true;
+        return way;
     }
 
     private void rotate(double by) {

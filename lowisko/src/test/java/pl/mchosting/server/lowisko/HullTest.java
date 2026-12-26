@@ -135,6 +135,14 @@ class HullTest {
     }
 
     @Test
+    void inABayTheBowTakesTheLongestWay() {
+        // Rocks all around: ten blocks of water behind and on the left, thirty on the right.
+        Hull hull = hull((x, z) -> Math.abs(z) >= 15 || x >= 15 || x <= -35, 0, 0, 0);
+        hull.faceTheSea(45);
+        assertTrue(hull.yaw() > 60 && hull.yaw() < 120, "looks to " + hull.yaw());
+    }
+
+    @Test
     void holdStopsSoon() {
         Hull hull = hull(SEA, 0, 0, 0);
         sail(hull, 100, 0, 1, 0.5);
