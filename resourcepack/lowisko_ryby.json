@@ -478,5 +478,53 @@
   "atlantyda": {
     "pivot": 12,
     "faces": 849
+  },
+  "sztabka": {
+    "pivot": 8,
+    "faces": 483
+  },
+  "skarbonka": {
+    "pivot": 6,
+    "faces": 686
+  },
+  "midas": {
+    "pivot": 8,
+    "faces": 814
+  },
+  "pirat": {
+    "pivot": 9,
+    "faces": 443
+  },
+  "armata": {
+    "pivot": -4,
+    "faces": 479
+  },
+  "korsarz": {
+    "pivot": 11,
+    "faces": 525
+  },
+  "kosmonauta": {
+    "pivot": 9,
+    "faces": 324
+  },
+  "ufo": {
+    "pivot": 0,
+    "faces": 457
+  },
+  "ksiezyc": {
+    "pivot": 6,
+    "faces": 681
+  },
+  "baczek": {
+    "pivot": 6,
+    "faces": 238
+  },
+  "cyklon": {
+    "pivot": 1,
+    "faces": 362
+  },
+  "charybda": {
+    "pivot": 0,
+    "faces": 718
   }
 }

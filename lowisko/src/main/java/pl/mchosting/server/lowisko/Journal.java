@@ -82,7 +82,9 @@ final class Journal {
             "skills",
             "golden",
             "wishes",
-            "horn");
+            "horn",
+            "hoard",
+            "home");
 
     Purse purse = Purse.EMPTY;
 
@@ -132,7 +134,7 @@ final class Journal {
     int orders;
 
     /** Rewards of the album that were given. */
-    final Map<Island, Set<PageReward>> paid = new EnumMap<>(Island.class);
+    final Map<Page, Set<PageReward>> paid = new EnumMap<>(Page.class);
 
     /** Mutations whose first catch was rewarded. */
     final Set<Mutation> oddities = EnumSet.noneOf(Mutation.class);
@@ -163,6 +165,12 @@ final class Journal {
 
     /** When the horn can be blown again, in seconds since 1970; see {@link Skill#ROG}. */
     long horn;
+
+    /** Treasure maps and what was dug up. */
+    Hoard hoard = new Hoard();
+
+    /** The house with the aquarium. */
+    Home home = new Home();
 
     private int version = VERSION;
     private JsonObject unknown = new JsonObject();
@@ -217,11 +225,16 @@ final class Journal {
         return net.size() >= room();
     }
 
-    /** A fish of this game is out of the water. */
-    Catch land(Island island, Fish fish) {
+    /**
+     * A fish of this game is out of the water.
+     *
+     * @param market the island whose prices are paid for it; not always the one where it lives
+     */
+    Catch land(Island market, Fish fish) {
         Fish landed = rod.land(fish);
         return land(
-                island,
+                market,
+                landed.species().page(),
                 landed.species().id(),
                 landed.species().rarity,
                 landed.kilograms(),
@@ -234,26 +247,38 @@ final class Journal {
      * once for its full price to make room.
      */
     Catch land(Island island, String species, Rarity rarity, double kilograms, int share, Optional<Mutation> mutation) {
+        return land(island, Page.of(island), species, rarity, kilograms, share, mutation);
+    }
+
+    private Catch land(
+            Island market,
+            Page page,
+            String species,
+            Rarity rarity,
+            double kilograms,
+            int share,
+            Optional<Mutation> mutation) {
         int grams = Math.clamp(Math.round(kilograms * 1000), 1, Integer.MAX_VALUE);
-        Album.Note note = album.add(island, species, grams, mutation);
+        Album.Note note = album.add(page, species, grams, mutation);
         if (note.best()) {
             // The record before this one is an ordinary fish again.
-            net.replaceAll(
-                    old -> old.best() && old.island() == island && old.species().equals(species)
-                            ? new Catch(
-                                    old.species(),
-                                    old.island(),
-                                    old.rarity(),
-                                    old.grams(),
-                                    old.share(),
-                                    old.mutation(),
-                                    old.first(),
-                                    false)
-                            : old);
+            net.replaceAll(old -> old.best() && old.species().equals(species)
+                    ? new Catch(
+                            old.species(),
+                            old.island(),
+                            old.rarity(),
+                            old.grams(),
+                            old.share(),
+                            old.mutation(),
+                            old.first(),
+                            false)
+                    : old);
         }
-        Catch fish = new Catch(species, island, rarity, grams, share, mutation, note.first(), note.best());
+        Catch fish = new Catch(species, market, rarity, grams, share, mutation, note.first(), note.best());
         caught++;
-        dry.put(island, rarity == Rarity.MITYCZNA ? 0 : dry.getOrDefault(island, 0) + 1);
+        if (page.island != null) {
+            dry.put(page.island, rarity == Rarity.MITYCZNA ? 0 : dry.getOrDefault(page.island, 0) + 1);
+        }
         net.add(fish);
         if (net.size() > room()) {
             makeRoom();
@@ -296,10 +321,10 @@ final class Journal {
         out.add("giants", heaviest);
         out.addProperty("scales", scales);
         JsonObject pages = new JsonObject();
-        for (Island island : Island.values()) {
-            JsonObject page = new JsonObject();
-            album.page(island).forEach(page::addProperty);
-            pages.add(id(island), page);
+        for (Page page : Page.values()) {
+            JsonObject species = new JsonObject();
+            album.page(page).forEach(species::addProperty);
+            pages.add(id(page), species);
         }
         out.add("album", pages);
         out.add("mutations", ids(album.mutations()));
@@ -326,7 +351,7 @@ final class Journal {
         out.addProperty("tasks", tasks);
         out.addProperty("orders", orders);
         JsonObject given = new JsonObject();
-        paid.forEach((island, rewards) -> given.add(id(island), ids(rewards)));
+        paid.forEach((page, rewards) -> given.add(id(page), ids(rewards)));
         out.add("paid", given);
         out.add("oddities", ids(oddities));
         out.addProperty("bait", bait);
@@ -338,6 +363,8 @@ final class Journal {
         out.addProperty("golden", golden);
         out.addProperty("wishes", wishes);
         out.addProperty("horn", horn);
+        out.add("hoard", hoard.write());
+        out.add("home", home.write());
         return out.toString();
     }
 
@@ -393,17 +420,17 @@ final class Journal {
                         journal.rods.stream().max(Comparator.naturalOrder()).orElse(Rod.PATYK));
         Parts since = new Parts(parts.object("dry"));
         Parts given = new Parts(parts.object("paid"));
-        for (Island island : Island.values()) {
+        for (Page page : Page.values()) {
             for (Map.Entry<String, JsonElement> fish :
-                    parts.inside("album", id(island)).entrySet()) {
+                    parts.inside("album", id(page)).entrySet()) {
                 journal.album.restore(
-                        island, fish.getKey(), (int) parts.number(fish.getValue(), 0, Integer.MAX_VALUE, 1));
+                        page, fish.getKey(), (int) parts.number(fish.getValue(), 0, Integer.MAX_VALUE, 1));
             }
-            if (since.in.has(id(island))) {
-                journal.dry.put(island, (int) since.whole(id(island), 0, Luck.PITY, 0));
+            if (page.island != null && since.in.has(id(page))) {
+                journal.dry.put(page.island, (int) since.whole(id(page), 0, Luck.PITY, 0));
             }
-            journal.paid.put(island, EnumSet.noneOf(PageReward.class));
-            journal.paid.get(island).addAll(given.all(id(island), PageReward.class));
+            journal.paid.put(page, EnumSet.noneOf(PageReward.class));
+            journal.paid.get(page).addAll(given.all(id(page), PageReward.class));
         }
         parts.repaired += since.repaired + given.repaired;
         parts.all("mutations", Mutation.class).forEach(journal.album::restore);
@@ -434,6 +461,11 @@ final class Journal {
         journal.golden = (int) parts.whole("golden", 0, Integer.MAX_VALUE, 0);
         journal.wishes = (int) parts.whole("wishes", 0, Integer.MAX_VALUE, 0);
         journal.horn = parts.whole("horn", 0, Long.MAX_VALUE, 0);
+        Parts hoard = new Parts(parts.object("hoard"));
+        journal.hoard = Hoard.read(hoard);
+        Parts home = new Parts(parts.object("home"));
+        journal.home = Home.read(home);
+        parts.repaired += hoard.repaired + home.repaired;
         for (Map.Entry<String, JsonElement> other : in.entrySet()) {
             if (!KNOWN.contains(other.getKey())) {
                 journal.unknown.add(other.getKey(), other.getValue());
@@ -459,10 +491,12 @@ final class Journal {
     }
 
     /** Reads the parts of a saved journal one by one and counts those that were missing their shape. */
-    private static final class Parts {
+    static final class Parts {
 
-        private final JsonObject in;
-        private int repaired;
+        final JsonObject in;
+
+        /** Raise it for every piece that could not be read. */
+        int repaired;
 
         Parts(JsonObject in) {
             this.in = in;

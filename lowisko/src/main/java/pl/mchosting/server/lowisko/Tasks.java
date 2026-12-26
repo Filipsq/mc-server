@@ -73,16 +73,16 @@ final class Tasks {
             journal.orders++;
             prizes.add(pay(journal, "Zlecenie rybaka: " + ORDER + " ryb", ORDER_PAYS, Optional.empty(), 0, false));
         }
-        for (Island island : Island.values()) {
-            Set<PageReward> paid = journal.paid.computeIfAbsent(island, key -> EnumSet.noneOf(PageReward.class));
+        for (Page page : Page.values()) {
+            Set<PageReward> paid = journal.paid.computeIfAbsent(page, key -> EnumSet.noneOf(PageReward.class));
             for (PageReward reward : PageReward.values()) {
-                if (journal.album.species(island) >= reward.species && paid.add(reward)) {
+                if (journal.album.species(page) >= reward.species(page) && paid.add(reward)) {
                     prizes.add(pay(
                             journal,
                             reward.title()
-                                    ? "Cała strona pełna. Twój tytuł: " + island.title
-                                    : island.label + ": " + reward.species + " ryb w albumie",
-                            reward.shells(island),
+                                    ? "Cała strona pełna. Twój tytuł: " + page.title
+                                    : page.label + ": " + reward.species(page) + " ryb w albumie",
+                            reward.shells(page, journal),
                             Optional.empty(),
                             reward.luck,
                             reward.title()));

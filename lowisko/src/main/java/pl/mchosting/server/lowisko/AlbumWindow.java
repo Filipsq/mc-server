@@ -87,7 +87,7 @@ final class AlbumWindow extends Window {
             String card = known ? "karta_" + all.get(i).rarity.name().toLowerCase(java.util.Locale.ROOT) : "pusta";
             art.picture(card, 35 + i / ACROSS * 18, 7.25 + i % ACROSS * 18);
         }
-        Set<PageReward> paid = journal.paid.getOrDefault(island(), Set.of());
+        Set<PageReward> paid = journal.paid.getOrDefault(Page.of(island()), Set.of());
         for (PageReward reward : PageReward.values()) {
             int top = 35 + reward.ordinal() * 18;
             boolean done = paid.contains(reward);
@@ -261,7 +261,7 @@ final class AlbumWindow extends Window {
                             lore),
                     null);
         }
-        Set<PageReward> paid = journal.paid.getOrDefault(island(), Set.of());
+        Set<PageReward> paid = journal.paid.getOrDefault(Page.of(island()), Set.of());
         for (PageReward reward : PageReward.values()) {
             List<String> lore = new ArrayList<>();
             lore.add("<white>" + gift(reward));

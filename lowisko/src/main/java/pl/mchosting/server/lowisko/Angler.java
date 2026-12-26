@@ -552,7 +552,7 @@ final class Angler {
         Species species = prize.species();
         boolean strained = journal.rod.strains(prize);
         Fish landed = journal.rod.land(prize);
-        Catch note = journal.land(species.island, prize);
+        Catch note = journal.land(market(species), prize);
         boolean first = note.first();
         boolean record = note.best() && !first;
         water.getWorld().spawnParticle(Particle.SPLASH, water, 40, 0.4, 0.1, 0.4, 0.1);
@@ -579,6 +579,11 @@ final class Angler {
         everything();
     }
 
+    /** Whose prices are paid for a fish: those of its island, for a guest those of the farthest waters the player knows. */
+    private Island market(Species species) {
+        return species.island == null ? journal.farthest() : species.island;
+    }
+
     private void reward(Knack.Bonus bonus) {
         if (bonus.shells() > 0) {
             journal.purse = journal.purse.plus(bonus.shells());
@@ -592,7 +597,7 @@ final class Angler {
     private void second(Fish other, Location water) {
         boolean strained = journal.rod.strains(other);
         Fish landed = journal.rod.land(other);
-        Catch note = journal.land(other.species().island, other);
+        Catch note = journal.land(market(other.species()), other);
         game.caught(player, note);
         boolean first = note.first();
         boolean record = note.best() && !first;

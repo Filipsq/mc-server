@@ -66,6 +66,8 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private final Cheers cheers = new Cheers(this);
     private final Levels levels = new Levels(this);
     private final Charms charms = new Charms(this);
+    private final Occasions occasions = new Occasions(this);
+    private final Treasures treasures = new Treasures(this);
     private final List<Part> parts = List.of(
             new Mood(this),
             new Tackle(this),
@@ -77,6 +79,8 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             levels,
             charms,
             new Pet(this),
+            occasions,
+            treasures,
             cheers);
     private JournalStore store;
     private int ticks;
@@ -259,6 +263,14 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
 
     Giants giants() {
         return giants;
+    }
+
+    Occasions occasions() {
+        return occasions;
+    }
+
+    Treasures treasures() {
+        return treasures;
     }
 
     Shoal shoal() {

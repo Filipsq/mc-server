@@ -550,6 +550,7 @@ def build(g):
     page(g, "", SPECIES | MORE, table)
     for island in ISLANDS:
         page(g, island, importlib.import_module(f"lowisko_fish_{island}").FISH, table)
+    page(g, "goscie", importlib.import_module("lowisko_fish_goscie").FISH, table)
     # FishTest compares the joints with Species.java.
     g.write_json(table, "lowisko_ryby.json", base=os.path.dirname(os.path.abspath(__file__)))
     lights(g)
