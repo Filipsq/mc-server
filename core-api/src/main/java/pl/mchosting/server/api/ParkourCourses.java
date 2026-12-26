@@ -1,6 +1,7 @@
 package pl.mchosting.server.api;
 
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Parkour courses that are part of another plugin's world, like the climb on the great tree of the hub. The other
@@ -41,4 +42,7 @@ public interface ParkourCourses {
 
     /** The record board of a course, the best time first; empty when nobody finished it. */
     List<Best> best(String courseId);
+
+    /** True while the player is on a run, on any course. */
+    boolean isRunning(UUID playerId);
 }

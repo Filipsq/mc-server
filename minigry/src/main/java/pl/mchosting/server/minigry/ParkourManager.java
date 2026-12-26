@@ -137,7 +137,8 @@ final class ParkourManager implements ParkourCourses {
         return !readyCourses().isEmpty();
     }
 
-    boolean isRunning(UUID playerId) {
+    @Override
+    public boolean isRunning(UUID playerId) {
         return runs.containsKey(playerId);
     }
 
