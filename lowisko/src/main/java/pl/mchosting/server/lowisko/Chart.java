@@ -255,6 +255,10 @@ final class Chart implements Part, Listener {
                 }
             }
             marks.addCursor(cursor(player.getLocation(), MapCursor.Type.PLAYER));
+            game.occasions()
+                    .told()
+                    .ifPresent(event -> marks.addCursor(
+                            cursor(event.spot().x(), event.spot().z(), 180, MapCursor.Type.TARGET_POINT)));
             canvas.setCursors(marks);
         }
 

@@ -10,6 +10,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
@@ -282,6 +283,10 @@ final class HarbourTest {
 
     /** Whether a square boat gets from a dock out to the open sea. */
     private static boolean out(Isle.Dock dock, int wide) {
+        return leads(dock, wide, at -> false, at -> Sea.open(at[0], at[1]));
+    }
+
+    private static boolean leads(Isle.Dock dock, int wide, Predicate<int[]> closed, Predicate<int[]> goal) {
         Map<Long, Boolean> columns = new HashMap<>();
         int startX = (int) Math.floor(dock.boatX());
         int startZ = (int) Math.floor(dock.boatZ());
@@ -308,10 +313,10 @@ final class HarbourTest {
                     fits = columns.computeIfAbsent(x * 4096L + z, key -> deep(x, z));
                 }
             }
-            if (!fits) {
+            if (!fits || closed.test(at)) {
                 continue;
             }
-            if (Sea.open(at[0], at[1])) {
+            if (goal.test(at)) {
                 return true;
             }
             for (int[] way : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
@@ -341,6 +346,29 @@ final class HarbourTest {
             }
             if (!out(dock, 11)) {
                 wrong.add(dock.island() + ": the way out is too narrow");
+            }
+        }
+        assertTrue(wrong.isEmpty(), wrong.toString());
+    }
+
+    /** The dearest boat sails anywhere; who has only a raft must not be left out. */
+    @Test
+    void aRaftReachesEveryEventFromEachDockItCanUse() {
+        List<String> wrong = new ArrayList<>();
+        for (Isle.Dock dock : Sea.docks()) {
+            if (!Boat.TRATWA.sails(dock.island().water)) {
+                continue;
+            }
+            for (Almanac.Spot spot : Almanac.SPOTS) {
+                if (!leads(
+                        dock,
+                        5,
+                        at -> Edge.at(at[0], at[1], Boat.TRATWA)
+                                .filter(edge -> edge.depth() > 0.3)
+                                .isPresent(),
+                        at -> Math.hypot(at[0] - spot.x(), at[1] - spot.z()) < Almanac.REACH / 2.0)) {
+                    wrong.add(dock.island() + " to " + spot);
+                }
             }
         }
         assertTrue(wrong.isEmpty(), wrong.toString());

@@ -16,6 +16,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.random.RandomGenerator;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
@@ -51,6 +52,7 @@ final class Giants implements Part, Shoal {
     private final Set<UUID> trying = new HashSet<>();
 
     private final Tide tide = new Tide();
+    private final Whirl whirl;
 
     /** Lewiatan is here until the clock sends it away; one that was only called to try it out swims off when it is done. */
     private boolean staying;
@@ -60,6 +62,7 @@ final class Giants implements Part, Shoal {
 
     Giants(LowiskoPlugin game) {
         this.game = game;
+        this.whirl = new Whirl(game, this);
     }
 
     @Override
@@ -104,6 +107,7 @@ final class Giants implements Part, Shoal {
                 beasts.set(i, born(beast.giant));
             }
         }
+        whirl.tick(world);
         lewiatan();
         if (++ticks % THIN == 0) {
             thin();
@@ -124,17 +128,21 @@ final class Giants implements Part, Shoal {
     public void close() {
         beasts.forEach(Beast::clear);
         beasts.clear();
+        whirl.close();
         photos.values().forEach(Photo::remove);
         photos.clear();
     }
 
     @Override
     public List<Shadow> near(double x, double z, double range) {
-        return beasts.stream()
-                .filter(beast -> Math.hypot(beast.x() - x, beast.z() - z) <= range)
+        return all().filter(beast -> Math.hypot(beast.x() - x, beast.z() - z) <= range)
                 .sorted(Comparator.comparingDouble(beast -> Math.hypot(beast.x() - x, beast.z() - z)))
                 .map(beast -> new Shadow(beast.giant, beast.x(), beast.z()))
                 .toList();
+    }
+
+    private Stream<Beast> all() {
+        return Stream.concat(beasts.stream(), whirl.beasts());
     }
 
     /** A float lies in the water: has a big fish seen it? Only from a boat; at the pier they never come so near. */
@@ -143,18 +151,13 @@ final class Giants implements Part, Shoal {
             return Optional.empty();
         }
         Location at = hook.getLocation();
-        Beast nearest = null;
-        for (Beast beast : beasts) {
-            if (beast.notices(at.getX(), at.getZ()) && (nearest == null || away(beast, at) < away(nearest, at))) {
-                nearest = beast;
-            }
-        }
-        if (nearest == null) {
-            return Optional.empty();
-        }
-        Duel duel = new Duel(angler, player, journal, hook, level, nearest);
-        nearest.lure(duel);
-        return Optional.of(duel);
+        return all().filter(beast -> beast.notices(at.getX(), at.getZ()))
+                .min(Comparator.comparingDouble(beast -> away(beast, at)))
+                .map(beast -> {
+                    Duel duel = new Duel(angler, player, journal, hook, level, beast);
+                    beast.lure(duel);
+                    return duel;
+                });
     }
 
     private static double away(Beast beast, Location at) {
@@ -169,7 +172,11 @@ final class Giants implements Part, Shoal {
                         "<#5fe0c8><b>Lewiatan zmęczony!", "<white>Łuskę dostaje każdy, kto wygra choć jedną rundę", 70);
                 continue;
             }
-            reward(beast.giant, duel.player, duel.journal);
+            long shells = whirl.holds(beast) ? Feast.pays(beast.giant, duel.journal) : beast.giant.pays(duel.journal);
+            reward(beast.giant, duel.player, duel.journal, shells);
+            duel.angler
+                    .feast()
+                    .ifPresent(event -> game.occasions().took(duel.player, duel.journal, event, Feast.GIANT));
         }
         if (beast.giant != Giant.LEWIATAN) {
             return;
@@ -184,7 +191,7 @@ final class Giants implements Part, Shoal {
             // Somebody whose line broke before the end has helped too.
             if (beast.duels().stream().noneMatch(duel -> duel.player.equals(player))) {
                 game.journal(player).ifPresent(journal -> {
-                    reward(beast.giant, player, journal);
+                    reward(beast.giant, player, journal, beast.giant.pays(journal));
                     photos.get(id).show(beast.middle());
                 });
             }
@@ -194,12 +201,11 @@ final class Giants implements Part, Shoal {
                 Placeholder.unparsed("names", String.join(", ", names))));
     }
 
-    private void reward(Giant giant, Player player, Journal journal) {
+    private void reward(Giant giant, Player player, Journal journal, long shells) {
         int kilograms = giant.weigh(random);
         Integer before = journal.giants.get(giant);
         boolean first = before == null;
         boolean record = !first && kilograms > before;
-        long shells = giant.pays(journal);
         journal.giants.merge(giant, kilograms, Math::max);
         journal.purse = journal.purse.plus(shells);
         int learned = giant == Giant.LEWIATAN ? Practice.LEWIATAN : first ? Practice.FIRST_GIANT : Practice.GIANT;

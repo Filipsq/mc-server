@@ -67,6 +67,25 @@ def shadow():
     return image.resize((SIZE, SIZE), Image.LANCZOS)
 
 
+def star():
+    """An event: a golden star in a ring, seen from far."""
+    from PIL import Image, ImageDraw
+    import math
+
+    image = Image.new("RGBA", (SIZE * SHARP, SIZE * SHARP), (0, 0, 0, 0))
+    d = ImageDraw.Draw(image)
+
+    def points(out, low):
+        return [((16 + math.sin(i * math.pi / 5) * (low if i % 2 else out)) * SHARP, (16.6 - math.cos(i * math.pi / 5) * (low if i % 2 else out)) * SHARP)
+                for i in range(10)]
+
+    d.polygon(points(16.4, 8.6), fill=hexrgb("#3a1c08"))
+    d.polygon(points(12.8, 6), fill=hexrgb("#ff8a1c"))
+    d.polygon(points(10.2, 4.7), fill=hexrgb("#ffe14a"))
+    d.polygon(points(4.8, 2.3), fill=hexrgb("#fffbe0"))
+    return image.resize((SIZE, SIZE), Image.LANCZOS)
+
+
 def turned(shapes, tilt, turn, room):
     """How the game has to turn, move and scale a model of several parts so that it fills ``room`` pixels of a slot."""
     import math
@@ -149,6 +168,8 @@ def things(g):
         thing(g, f"lodz_{boat}", [[f"lodz_{boat}"], [f"lodka_{boat}"], hull], "minecraft:item/oak_boat", 24, -40)
     for upgrade in names("Upgrade"):
         thing(g, f"dodatek_{upgrade}", [[f"czesc_{upgrade}"]], "minecraft:item/chest_minecart", 20, -32)
+    for lure in names("Lure"):
+        thing(g, f"przyneta_{lure}", [[f"haczyk_{lure}"]], "minecraft:item/bread", 10, -20)
     for giant in names("Giant"):
         parts = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(models, f"wielka_{giant}_*.json")))
         for look, dark in (("ikona", False), ("cien", True)):
@@ -247,17 +268,20 @@ MARKS = {
     "player": lambda: boat("#d8452e", "#c08a4a", "#fff8e6", "#ffffff"),
     "frame": lambda: boat("#2f8f4e", "#c08a4a", "#bff5a8", "#e6ffdc"),
     "red_marker": shadow,
+    "target_point": star,
 }
 
 
 def build(g):
     import lowisko_charms
+    import lowisko_lures
     import lowisko_upgrades
     import lowisko_windows
 
     lowisko_windows.build(g)
     lowisko_charms.items(g, turned)
     lowisko_upgrades.build(g)
+    lowisko_lures.build(g)
     icons(g)
     things(g)
     marks(g)

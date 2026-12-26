@@ -41,6 +41,15 @@ final class WindowArtTest {
                 told(rod.power.words);
             }
         }
+        for (Lure lure : Lure.values()) {
+            fits(WindowArt.Size.M, lure.label, NAME);
+            fits(WindowArt.Size.M, "Na haczyku: " + lure.label, PLATE);
+            told(lure.words);
+        }
+        for (String word : List.of("Na haczyku", "Masz lepszą", "Najpierw tańsza")) {
+            fits(WindowArt.Size.M, word, 86);
+        }
+        fits(WindowArt.Size.M, "Przynęta", 50);
         for (Boat boat : Boat.values()) {
             fits(WindowArt.Size.M, boat.label, NAME);
         }

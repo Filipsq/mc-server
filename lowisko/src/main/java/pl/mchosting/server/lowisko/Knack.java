@@ -48,8 +48,9 @@ final class Knack {
      * @param second the fish on the other hook
      * @param chest shells in a chest that came instead of a fish, or 0
      * @param sign whether the power of the rod or a skill did something for this bite
+     * @param market the island whose prices are paid for the fish
      */
-    record Bite(Fish fish, Optional<Fish> second, long chest, boolean sign) {}
+    record Bite(Fish fish, Optional<Fish> second, long chest, boolean sign, Island market) {}
 
     /**
      * What a power gives for a fight that was won.
@@ -68,18 +69,32 @@ final class Knack {
     private boolean sings;
     private int swarm;
 
-    /** The next bite. Every rod counts on: who changes rods for one cast gains nothing. */
+    /** The next bite in the waters of an island, paid with its own prices. */
     Bite bite(Island island, Journal journal, RandomGenerator random) {
+        return bite(island, island, Rarity.ZWYKLA, 0, journal, random);
+    }
+
+    /**
+     * The next bite. Every rod counts on: who changes rods for one cast gains nothing.
+     *
+     * @param island whose fish swim there
+     * @param market whose prices are paid
+     * @param place nothing less rare bites at this place
+     * @param heft how much likelier heavy fish are there, on top of the bait; see {@link Fish#of}
+     */
+    Bite bite(Island island, Island market, Rarity place, int heft, Journal journal, RandomGenerator random) {
         bites++;
         Power power = journal.rod.power;
-        Rarity rolled = journal.bite(island, random);
+        int pull = heft + journal.lure.heft;
+        Rarity swims = journal.bite(island, random);
+        Rarity rolled = swims.compareTo(place) < 0 ? place : swims;
         Rarity least = stormy || power == Power.GLEBIA && bites % DEPTH == 0
                 ? Rarity.EPICKA
                 : power == Power.KONICZYNA && bites % CLOVER == 0 ? Rarity.RZADKA : Rarity.ZWYKLA;
         stormy = false;
         Rarity rarity = rolled.compareTo(least) < 0 ? least : rolled;
         boolean sign = rarity != rolled;
-        Fish fish = fish(island, rarity, power, random);
+        Fish fish = fish(island, rarity, power, pull, random);
         if (power == Power.TECZA && bites % RAINBOW == 0 && fish.mutation().isEmpty()) {
             fish = new Fish(fish.species(), fish.kilograms(), Optional.of(Mutation.any(random)));
             sign = true;
@@ -87,23 +102,28 @@ final class Knack {
         int sunken = journal.value(Skill.SKARBY);
         boolean heavy = power == Power.MAGNES && random.nextInt(CHEST) == 0;
         long chest = heavy || sunken > 0 && random.nextInt(sunken) == 0
-                ? random.nextLong(CHEST_LEAST, CHEST_MOST + 1) * island.worth / 100
+                ? random.nextLong(CHEST_LEAST, CHEST_MOST + 1) * market.worth / 100
                 : 0;
         Optional<Fish> second = power == Power.DWA_HACZYKI && bites % TWINS == 0
-                ? Optional.of(fish(island, journal.bite(island, random), power, random))
+                ? Optional.of(fish(island, journal.bite(island, random), power, pull, random))
                 : Optional.empty();
         sign |= power == Power.KORAL && fish.mutation().isPresent()
                 || power == Power.DUCHY && fish.mutation().equals(Optional.of(Mutation.WIDMOWA));
-        return new Bite(fish, second, chest, sign || chest > 0 || second.isPresent());
+        return new Bite(fish, second, chest, sign || chest > 0 || second.isPresent(), market);
     }
 
-    private static Fish fish(Island island, Rarity rarity, Power power, RandomGenerator random) {
+    private static Fish fish(Island island, Rarity rarity, Power power, int heft, RandomGenerator random) {
         Fish fish = Fish.roll(island, rarity, power, random);
+        return pull(fish.species(), fish.mutation(), power, heft, random);
+    }
+
+    /** One of a kind as this rod brings it: with {@link Power#TYTAN} the heavier one of two. */
+    static Fish pull(Species species, Optional<Mutation> mutation, Power power, int heft, RandomGenerator random) {
+        Fish fish = Fish.of(species, mutation, heft, random);
         if (power != Power.TYTAN) {
             return fish;
         }
-        // The heavier one of two.
-        Fish other = Fish.of(fish.species(), fish.mutation(), random);
+        Fish other = Fish.of(species, mutation, heft, random);
         return other.kilograms() > fish.kilograms() ? other : fish;
     }
 

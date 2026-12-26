@@ -468,8 +468,7 @@ final class Beast {
     private int open(Vector from, double towards) {
         int steps = 0;
         while (steps < 3
-                && Swim.free(
-                        giant,
+                && swim.free(
                         from.getX() + Math.sin(towards) * (12 + steps * 12),
                         from.getZ() + Math.cos(towards) * (12 + steps * 12))) {
             steps++;
@@ -840,6 +839,11 @@ final class Beast {
         turnTo(State.SHOWS);
         double far = 5 + giant.length * 0.9;
         aim(swim.x + Math.sin(swim.heading) * far, swim.z + Math.cos(swim.heading) * far, 0.9);
+    }
+
+    /** Whether it has been caught or has torn itself loose, and nobody sees it go any more. */
+    boolean gone() {
+        return state == State.ROAMS && rest > 0 && duels.isEmpty();
     }
 
     /** Puts it beside somebody, ready to bite. */

@@ -48,6 +48,14 @@ final class GrowthTest {
         near(runs, "całe drzewko", 540, 690);
     }
 
+    /** Better bait is nice to have, but it must not shorten the voyage. */
+    @Test
+    void baitDoesNotMakeTheWayToTheLastIslandMuchShorter() {
+        double with = GrowthSim.middle(GrowthSim.runs(PLAYERS, GrowthSim.USUAL, 10), "MIASTO");
+        double without = GrowthSim.middle(GrowthSim.runs(PLAYERS, GrowthSim.USUAL, 10, false), "MIASTO");
+        assertTrue(with > without * 0.9 && with < without * 1.05, with + " minutes, without bait " + without);
+    }
+
     private static void near(List<GrowthSim.Run> runs, String what, int least, int most) {
         double minutes = GrowthSim.middle(runs, what);
         assertTrue(minutes >= least && minutes <= most, what + " after " + Math.round(minutes) + " minutes");

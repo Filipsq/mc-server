@@ -4,7 +4,7 @@ import java.util.random.RandomGenerator;
 
 /**
  * Luck is one number: by how many percent rare, epic, legendary and mythic fish bite more often. It is the sum of
- * the luck of the rod, of the pages of the album, of fresh bait and of {@link Skill#HACZYK}, and never more than
+ * the luck of the rod, of the {@link Lure}, of the pages of the album, of fresh bait and of {@link Skill#HACZYK}, and never more than
  * {@link #MOST}, which doubles those chances. What they gain is taken from the common fish; uncommon fish stay as they
  * are.
  */
@@ -28,8 +28,8 @@ final class Luck {
     private Luck() {}
 
     /** @param skill what the player has learned, in percent */
-    static int of(Rod rod, int pages, boolean bait, int skill) {
-        return Math.clamp(rod.luck + (long) pages * PAGE + (bait ? BAIT : 0) + skill, 0, MOST);
+    static int of(Rod rod, Lure lure, int pages, boolean bait, int skill) {
+        return Math.clamp(rod.luck + lure.luck + (long) pages * PAGE + (bait ? BAIT : 0) + skill, 0, MOST);
     }
 
     /** The chance of a rarity with this much luck, in parts of {@link #ALL}. */
