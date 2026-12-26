@@ -14,6 +14,7 @@ import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
+import pl.mchosting.server.api.FishingGame;
 
 /** One player with a rod: waiting for a bite, the bite, the fight and the caught fish. */
 final class Angler {
@@ -110,7 +111,8 @@ final class Angler {
     }
 
     void welcome() {
-        title("<gradient:#8fe9ff:#4fb4ec><b>Wielkie Łowisko", "<white>Zarzuć wędkę <yellow>prawym przyciskiem", 60);
+        // Not bold: with the biggest interface the letters of a title only just fit the screen.
+        title("<gradient:#8fe9ff:#4fb4ec>" + FishingGame.NAME, "<white>Zarzuć wędkę <yellow>prawym przyciskiem", 60);
     }
 
     /** Whether the rod has to stay in the hand: without it the line would be gone together with the fish. */

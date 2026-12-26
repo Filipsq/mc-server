@@ -120,6 +120,18 @@ final class ChartMarks {
         }
     }
 
+    /** A small golden mark for a place on an island. */
+    static void gem(MapLetters.Pen pen, int middleX, int middleY) {
+        for (int y = -3; y <= 3; y++) {
+            for (int x = -3; x <= 3; x++) {
+                int away = Math.abs(x) + Math.abs(y);
+                if (away <= 3) {
+                    pen.dot(middleX + x, middleY + y, away == 3 ? INK : x + y < 0 ? 0xFFF3A0 : 0xFFC93C);
+                }
+            }
+        }
+    }
+
     /** A question mark: somewhere there is something nobody told you about. */
     static void question(MapLetters.Pen pen, int middleX, int middleY, boolean big, int colour) {
         String[] rows = big ? BIG_QUESTION : QUESTION;

@@ -79,7 +79,9 @@ final class Tasks {
                 if (journal.album.species(island) >= reward.species && paid.add(reward)) {
                     prizes.add(pay(
                             journal,
-                            island.label + ": " + reward.species + " ryb w albumie",
+                            reward.title()
+                                    ? "Cała strona pełna. Twój tytuł: " + island.title
+                                    : island.label + ": " + reward.species + " ryb w albumie",
                             reward.shells(island),
                             Optional.empty(),
                             reward.luck,

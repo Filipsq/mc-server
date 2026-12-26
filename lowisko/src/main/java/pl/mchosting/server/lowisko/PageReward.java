@@ -26,7 +26,7 @@ enum PageReward {
         return shells * island.worth / 100;
     }
 
-    /** The full page gives a title and something to wear: {@link Island#title} and {@link Island#wear}. */
+    /** The full page gives {@link Island#title}. */
     boolean title() {
         return this == KOMPLET;
     }

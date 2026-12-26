@@ -2,7 +2,7 @@ name: MchostingLowisko
 version: '${version}'
 main: pl.mchosting.server.lowisko.LowiskoPlugin
 api-version: '26.3'
-description: Wielkie Łowisko – łowienie ryb na sieci mchosting.pl
+description: Jak złowić Lewiatana – łowienie ryb na sieci mchosting.pl
 authors: [mchosting.pl]
 dependencies:
   server:

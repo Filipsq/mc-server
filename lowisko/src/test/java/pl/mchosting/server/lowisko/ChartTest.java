@@ -9,7 +9,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.BeforeAll;
@@ -59,6 +58,18 @@ class ChartTest {
     }
 
     @Test
+    void theLastPlaceBringsTheGhostShipOnce() {
+        Journal journal = new Journal();
+        for (Isle.Sight sight : SIGHTS) {
+            assertFalse(journal.boats.contains(Boat.WIDMO), "too early, before " + sight.label());
+            Voyage.look(journal, SIGHTS, sight.x(), sight.z());
+        }
+        assertEquals(Boat.WIDMO, journal.boat);
+        Isle.Sight last = SIGHTS.getLast();
+        assertFalse(Voyage.look(journal, SIGHTS, last.x(), last.z()).ship());
+    }
+
+    @Test
     void aLanternUncoversMore() {
         Journal plain = new Journal();
         Journal bright = new Journal();
@@ -70,8 +81,43 @@ class ChartTest {
     @Test
     void theNamesOfAllIslandsCanBeWritten() {
         for (Island island : Island.values()) {
-            for (char letter : island.label.toUpperCase(Locale.ROOT).toCharArray()) {
-                assertTrue(MapLetters.knows(letter), island.label + ": " + letter);
+            for (char letter : island.name().toCharArray()) {
+                assertTrue(MapLetters.knows(letter), island.name() + ": " + letter);
+            }
+        }
+    }
+
+    @Test
+    void marksCoverNeitherEachOtherNorNames() {
+        ChartSheet sheet = new ChartSheet(sea, ink, new Journal(), SIGHTS);
+        for (int i = 0; i < SIGHTS.size(); i++) {
+            Isle.Sight sight = SIGHTS.get(i);
+            if (sight.mark() == Isle.Mark.WYSPA) {
+                continue;
+            }
+            int[] place = sheet.place(i);
+            int half = ChartSheet.small(sight) ? 3 : 4;
+            // Eight blocks are one pixel: a boat that sails to the mark sees the place itself.
+            int moved = Math.max(
+                    Math.abs(place[0] - ChartArt.pixelX(sight.x())), Math.abs(place[1] - ChartArt.pixelY(sight.z())));
+            assertTrue(moved <= 9, sight.id() + " moved " + moved);
+            for (int j = 0; j < i; j++) {
+                int[] other = sheet.place(j);
+                int apart = half + 1 + (ChartSheet.small(SIGHTS.get(j)) ? 3 : 4);
+                assertTrue(
+                        SIGHTS.get(j).mark() == Isle.Mark.WYSPA
+                                || Math.abs(place[0] - other[0]) >= apart
+                                || Math.abs(place[1] - other[1]) >= apart,
+                        sight.id() + " covers " + SIGHTS.get(j).id());
+            }
+            for (Island island : Island.values()) {
+                Clouds.Box name = sheet.name(island);
+                assertTrue(
+                        place[0] + half < name.left()
+                                || place[0] - half > name.right()
+                                || place[1] + half < name.top()
+                                || place[1] - half > name.low(),
+                        sight.id() + " covers the name of " + island);
             }
         }
     }
@@ -107,6 +153,7 @@ class ChartTest {
                 Voyage.look(journal, SIGHTS, wx, wz);
             }
         }
+        SIGHTS.forEach(sight -> journal.sights.add(sight.id()));
         ChartSheet whole = new ChartSheet(sea, ink, journal, SIGHTS);
         assertFalse(whole.step(0, 0).isPresent());
         save(whole, "4-cale");

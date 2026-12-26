@@ -1,31 +1,110 @@
-# Wielkie Łowisko
+# Jak złowić Lewiatana (Wielkie Łowisko)
 
-**W budowie od 25.12.2026, etap 1: próba samego łowienia.** Wchodzą tylko Właściciel i Admin (uprawnienie `mchosting.budowa.wejscie`), komendą `/lowisko` z huba. Gry nie ma jeszcze w menu ani na bramie w hubie. Żeby otworzyć ją dla wszystkich, usuń `"lowisko"` ze zbioru `GAMES` w `core-api/.../UnderConstruction.java`.
+Gra nazywa się „Jak złowić Lewiatana” (nazwa od Fiqa z 26.12.2026, wcześniej roboczo „Wielkie Łowisko”). Nazwa jest zapisana w jednym miejscu, w `core-api/.../FishingGame.java`; biorą ją stamtąd gra, hub i obrazki paczki (`resourcepack/game_names.py`). Po zmianie nazwy uruchom `python3 resourcepack/sidebar_art.py`. W kodzie, komendach i plikach zostaje krótkie `lowisko`.
+
+**W budowie od 25.12.2026.** Etap 1 (Port i samo łowienie) jest na serwerze testowym od 26.12.2026. Etap 2 to otwarte morze z pięcioma wyspami, łódki, 20 wędek, wielkie ryby i mapa. Wchodzą tylko Właściciel i Admin (uprawnienie `mchosting.budowa.wejscie`), komendą `/lowisko` z huba. Gry nie ma jeszcze w menu ani na bramie w hubie. Żeby otworzyć ją dla wszystkich, usuń `"lowisko"` ze zbioru `GAMES` w `core-api/.../UnderConstruction.java`.
+
+## Na czym polega gra
+
+Łowisz ryby, sprzedajesz je za muszelki, kupujesz lepszą wędkę i łódkę, a łódką dopływasz tam, gdzie ryby są więcej warte. Biletów nie ma: na każdą wyspę płynie się samemu. Muszelki zdobywa się tylko grą, za mcoiny nic tu nie kupisz.
+
+Na pasku są: wędka (1), łódka (2), mapa morza (3), album (4) i drzwi do huba (9). Do huba wraca się drzwiami, komendą `/lowisko wyjdz` albo `/spawn`. Postęp zapisuje się sam.
 
 ## Jak się łowi
 
-1. Zarzuć wędkę prawym przyciskiem. Po 3 do 8 sekundach podpływa ryba, widać i słychać bąbelki.
+1. Zarzuć wędkę prawym przyciskiem, z pomostu, brzegu albo pokładu łódki. Po 3 do 8 sekundach podpływa ryba, widać i słychać bąbelki.
 2. Gdy spławik zniknie i pojawi się „!”, kliknij prawym. Masz na to 1,6 sekundy. Kliknięcie w pierwszych 0,65 sekundy to szybkie zacięcie: pasek zaczyna od 45% zamiast 30%.
 3. Na pasku trzymaj rybę w swoim polu. Spacja (albo Shift) przesuwa pole w prawo, puszczenie w lewo. Ryba stoi, mruga i patrzy tam, gdzie zaraz skoczy, a potem skacze. Ryba w polu: pasek rośnie. Poza polem: spada, ale dopiero po 0,2 sekundy.
 4. Pierwszej ryby nie da się zgubić, a hol rusza dopiero po pierwszym naciśnięciu. Kto ani razu nie wypuści ryby z pola, dostaje na karcie „Idealny hol!”.
 
-Złowiona ryba wyskakuje z wody i obraca się przed graczem z kartą: rzadkość, waga, mutacja, nowy gatunek albo rekord. W etapie 1 nic się nie zapisuje, rekordy znikają po wyjściu.
+Na każdej wyspie żyją 24 gatunki, razem 120 (`Species.java`). Szanse są w `Rarity.java`: zwykła 55%, niezwykła 27%, rzadka 12%, epicka 4,8%, legendarna 1%, mityczna 0,2%. Mutacje (`Mutation.java`): Błyszcząca 1 na 15, Lodowa 1 na 60, Złota 1 na 200, Widmowa 1 na 1000. Ryby od epickiej wzwyż wychodzą z wody ze słupem światła (`Fanfare`).
 
-Do huba wraca się drzwiami z ostatniego pola paska, komendą `/lowisko wyjdz` albo `/spawn`.
+## Wyspy
 
-## Ryby
+| Wyspa | Wody | Ryby warte | Pierwsza łódka, która tam dopłynie | Tytuł za pełną stronę albumu |
+|---|---|---|---|---|
+| Port Latarnia | spokojne | 1 raz | Tratwa (na start) | Latarnik |
+| Koralowa Zatoka | spokojne | 3,5 raza | Tratwa | Poławiacz Pereł |
+| Zamarznięty Fiord | lodowe | 8 razy | Kuter | Władca Lodu |
+| Wulkaniczna Grota | gorące | 18 razy | Parowiec | Serce Wulkanu |
+| Zatopione Miasto | sztormowe | 40 razy | Fregata | Odkrywca Głębin |
 
-24 gatunki Portu są w `Species.java`, szanse w `Rarity.java`: zwykła 55%, niezwykła 27%, rzadka 12%, epicka 4,8%, legendarna 1%, mityczna 0,2%. Mutacje (`Mutation.java`): Błyszcząca 1 na 15, Lodowa 1 na 60, Złota 1 na 200, Widmowa 1 na 1000.
+Zbyt słabą łódkę prąd zawraca na granicy wód, a napis mówi, która da radę (`Edge`). Pomiędzy wyspami jest 15 małych miejsc: wraki, skały, ruiny, wyspa rozbitka, tratwa piratów i Czarna Otchłań. Każda okolica ma własną porę dnia, pogodę i dźwięki, osobno dla każdego gracza (`Climate`, `Mood`, `Aurora`).
 
-## Port
+## Łódki
 
-Świat `lowisko_port_v1` powstaje z kodu przy starcie serwera (`Harbour` i klasy obok). Miejsca do łowienia są w `Harbour.FISHING`, a miejsca dla przyszłych sprzedawców w `Harbour.SELLERS`. Po zmianie mapy zmień nazwę świata w `LowiskoPlugin`, bo gotowe kawałki świata nie budują się same od nowa.
+| Łódka | Miejsca | Kratek na sekundę | Cena |
+|---|---|---|---|
+| Tratwa | 1 | 5 | na start |
+| Łódź Wiosłowa | 2 | 7 | 900 |
+| Żaglówka | 2 | 10,5 | 3 200 |
+| Kuter | 3 | 8,5 | 5 500 |
+| Parowiec | 3 | 10 | 30 000 |
+| Fregata | 4 | 11,5 | 125 000 |
+| Widmowy Okręt | 4 | 14 | za wszystkie 27 miejsc na mapie |
+
+- Kliknij łódką przy wodzie albo pomoście. W płynie tam, gdzie patrzysz, S cofa, Shift wysadza na brzeg. Drugi gracz wsiada kliknięciem w łódkę. Dwa kliknięcia łódką na wodzie wołają holownik do Portu.
+- Łowi się z pokładu tak samo jak z brzegu. Łódka stoi, dopóki żyłka jest w wodzie.
+- Szkutnik sprzedaje pięć ulepszeń: Napęd, Ładownia z lodem, Latarnia, Echosonda i Wyciągarka (`Upgrade.java`). Widać je na łódce i zostają po zmianie łódki na lepszą.
+
+## Wędki
+
+Trzy wędki sprzedaje wędkarz na każdej wyspie (Port ma jeszcze Bambusową na start i patyk). Każda oprócz pierwszych trzech ma własną moc (`Power.java`, liczy ją `Knack`). Trzech nie da się kupić:
+
+- **Wędka Tęczowa** za cały album (120 ryb),
+- **Wędka Tytana** za 10 rodzajów wielkich ryb,
+- **Wędka Lewiatana** za 10 łusek Lewiatana.
+
+Ceny są w `Rod.java`: Port 1 200 do 2 600, Zatoka 3 000 do 4 500, Fiord 11 000 do 17 000, Wulkan 40 000 do 58 000, Miasto 140 000 do 200 000.
+
+## Wielkie ryby
+
+Dwanaście rodzajów (`Giant.java`), od Suma Olbrzyma do Lewiatana. Łowi się je tylko z łódki.
+
+1. Pod wodą pływa duży cień. Zarzuć spławik blisko niego.
+2. Po napisie „WIELKA RYBA!” kliknij prawym.
+3. Hol ma od 2 do 6 rund, pasek na górze pokazuje, ile zostało. Przez cały czas ryba ciągnie łódkę. Trzecia przegrana runda ją uwalnia.
+4. Na końcu ryba wyskakuje, dostajesz zdjęcie do albumu i muszelki, a ona odpływa. Za kolejne zdjęcie tego samego rodzaju jest piąta część nagrody.
+
+Płetwal i Lewiatan pływają po otwartym morzu, więc ich nagroda zależy od najdalszej wyspy, na której był gracz (`Giant.pays`). Lewiatan przypływa do Czarnej Otchłani o każdej pełnej godzinie i wpół do, na 8 minut. Zapowiedź jest 3 minuty i minutę wcześniej. Każdy, kto wygra z nim choć jedną rundę, dostaje łuskę.
+
+## Mapa morza
+
+Na początku całe morze jest pod chmurami. Chmury odsuwają się tam, gdzie gracz przepłynie, a z Latarnią na łódce szerzej. Znak „?” pokazuje, że w pobliżu coś jest. Za każde z 27 miejsc są muszelki, tak samo za 25, 50, 75 i 100% mapy (`Voyage`). Obrazek mapy powstaje z tego samego kodu co wyspy (`ChartArt`), więc po zmianie wyspy sam się zgadza.
+
+Mapa wzięta do ręki jest duża, a z wędką w ręce mała kopia leży w drugiej dłoni. Widać na niej innych graczy, a z Echosondą także wielkie ryby.
+
+## Sprzedawcy i okna
+
+Rybak skupuje ryby (`NetWindow`), wędkarz sprzedaje wędki (`RodWindow`), szkutnik łódki i ulepszenia (`BoatWindow`), kronikarz pokazuje album (`AlbumWindow`), ten sam, co na pasku. Album ma pięć stron wysp, stronę wielkich ryb i stronę odkrytych miejsc. Tablica z boku (`Panel`) podpowiada następny cel (`Tasks`).
+
+## Ceny i tempo
+
+Ceny są sprawdzone na udawanych graczach (`GrowthSim`, wynik w `lowisko/build/rozwoj/rozwoj.txt`). Zwykły gracz dopływa na Zatokę po ok. 10 minutach, na Fiord po 1,5 godziny, na Wulkan po 3,5 godziny i do Miasta po 7 godzinach. `GrowthTest` nie przepuści zmiany cen, która to zepsuje.
+
+## Świat
+
+Świat `lowisko_morze_v1` powstaje z kodu przy starcie serwera: `Sea` zna wszystkie wyspy, a każda wyspa (`Isle`) podaje swój ląd, budynki, przystań, sprzedawców i miejsca do odkrycia. Po zmianie lądu albo budynków podnieś numer w nazwie świata w `LowiskoPlugin`, bo gotowe kawałki świata nie budują się same od nowa. Pod wulkanem i w grotach `Sea.floor` to szczyt skały, więc o głębokość pytaj bloki świata.
 
 ## Paczka zasobów
 
-- Ryby i pasek holu: `python3 resourcepack/lowisko.py` (kształty także w `lowisko_fish.py`). Wszystkie ryby mają jedną wspólną paletę 16 na 16 kolorów, a mutacja to ta sama ryba z inną paletą. Zajęte są 182 z 256 kolorów.
-- Dźwięki: `resourcepack/lowisko_sfx.py`, opis w [lowisko-dzwieki.md](lowisko-dzwieki.md).
+Skrypty uruchamiaj w tej kolejności, bo ostatni robi ikony do okien z gotowych modeli:
+
+1. `python3 resourcepack/lowisko.py`: ryby (rzeźby w `lowisko_fish*.py`), pasek holu i światła wyjścia z wody. Każda wyspa ma jedną wspólną paletę 16 na 16 kolorów, a mutacja to ta sama ryba z inną paletą.
+2. `python3 resourcepack/lowisko_boats.py`: łódki z ulepszeniami i plik `lodki.json` (miejsca do siedzenia).
+3. `python3 resourcepack/lowisko_rods.py`: wędki.
+4. `python3 resourcepack/lowisko_giants.py`: wielkie ryby, ich cienie i plik `wielkie.json` (ruch części).
+5. `python3 resourcepack/lowisko_map.py`: znaki na mapie, okna i ikony.
+
+Modele przedmiotów używają tylko małych palet, bo wspólny obrazek przedmiotów jest prawie pełny (`ItemAtlasTest`). Dźwięki: `resourcepack/lowisko_sfx.py`, opis w [lowisko-dzwieki.md](lowisko-dzwieki.md).
 
 ## Próby
 
-`ReelTest` gra tysiące holi z opóźnioną ręką i pilnuje, że przy zwykłym internecie da się złowić każdą rybę. `HarbourTest` sprawdza, czy da się przejść do każdego miejsca łowienia i czy pierwszy rzut wpada do wody.
+Komendy do prób, tylko dla Właściciela i Admina:
+
+- `/lowisko ryba <ryba> [mutacja]`: następna złowiona ryba,
+- `/lowisko wielka <ryba>`: cień wielkiej ryby 14 kratek przed graczem, także przy pomoście; `lewiatan` woła Lewiatana,
+- `/lowisko wedka <wędka>`: dowolna wędka do ręki,
+- `/lowisko poziom latwy|sredni|trudny`: trudność holu.
+
+Testy pilnują między innymi, że: przy zwykłym internecie da się złowić każdą rybę (`ReelTest`), do każdego miejsca łowienia, sprzedawcy i odkrycia da się dojść, a statek przepłynie z Portu na każdą wyspę (`HarbourTest`), łódka nie przepływa przez pomosty (`HullTest`), znaki na mapie się nie zasłaniają (`ChartTest`; obrazki w `lowisko/build/mapa`), a każda ryba, wędka i łódka ma model w paczce.

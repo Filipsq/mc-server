@@ -16,6 +16,7 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFilter
 
+import game_names
 import sidebar_icons
 import sidebar_letters
 
@@ -51,7 +52,7 @@ BANNERS = [
     ("Legendy", "#4b2483", "#1b0d3a", "#d9b8ff"),
     ("Smecz!", "#1f5fa8", "#0c2448", "#9fd4ff"),
     ("Przeklęty Las", "#2d5a2a", "#0f2412", "#b5f08a"),
-    ("Łowisko", "#1286b4", "#0a2f5c", "#9ff2ff"),
+    (game_names.FISHING, "#1286b4", "#0a2f5c", "#9ff2ff"),
 ]
 
 # The letters of the board, same order as SidebarPanel.LETTERS. Every picture is CELL_W wide, so the game
@@ -229,10 +230,13 @@ def banner(text, top, low, glow):
     d.ellipse((cx - 4 * S, S, cx + 4 * S, 5 * S), fill=GOLD)
     gem(d, cx, 3 * S, 1.6 * S, glow_c)
     # The name.
-    block = S * 3 // 2  # one square of a title letter: one and a half GUI pixels
+    block = S * 3 // 2  # one square of a title letter: one and a half GUI pixels, less for a long name
     name = sidebar_letters.title(text, block)
-    assert name.width <= w - 26 * S, text
-    tx, ty = (w - name.width) // 2, 7 * S // 2
+    while name.width > w - 26 * S:
+        block -= 1
+        assert block >= S, text
+        name = sidebar_letters.title(text, block)
+    tx, ty = (w - name.width) // 2, 7 * S // 2 + 5 * (S * 3 // 2 - block)
     mask = Image.new("L", (w, h), 0)
     mask.paste(name, (tx, ty))
     glow_layer = Image.new("RGBA", (w, h), glow_c[:3] + (0,))

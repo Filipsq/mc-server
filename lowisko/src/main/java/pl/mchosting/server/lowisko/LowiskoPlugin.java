@@ -32,6 +32,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import pl.mchosting.server.api.ActivitySource;
+import pl.mchosting.server.api.FishingGame;
 import pl.mchosting.server.api.FollowResult;
 import pl.mchosting.server.api.LobbyService;
 import pl.mchosting.server.api.MinigameService;
@@ -40,12 +41,12 @@ import pl.mchosting.server.api.PlayerActivity;
 import pl.mchosting.server.api.UnderConstruction;
 
 /**
- * Wielkie Łowisko, a calm game about fishing on an open sea with five islands. Closed for players for now
+ * The game "Jak złowić Lewiatana" ({@link FishingGame}), a calm one about fishing on an open sea with five islands. Closed for players for now
  * ({@link UnderConstruction}). This class lets players in and out and calls the {@link Part}s, which do the rest.
  */
 public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, ActivitySource {
 
-    static final String ID = "lowisko";
+    static final String ID = FishingGame.ID;
 
     /** The evening, with the sun low over the sea. */
     private static final int SUNSET = 12200;
@@ -95,7 +96,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         getLifecycleManager()
                 .registerEventHandler(
                         LifecycleEvents.COMMANDS,
-                        event -> event.registrar().register(command(), "Wielkie Łowisko: łowienie ryb"));
+                        event -> event.registrar().register(command(), FishingGame.NAME + ": łowienie ryb"));
     }
 
     @Override
@@ -340,8 +341,8 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             return;
         }
         if (!UnderConstruction.mayEnter(ID, player::hasPermission)) {
-            player.sendMessage(Texts.text(
-                    "<yellow>⚠ Wielkie Łowisko jest w budowie.</yellow> <gray>Na razie nie wpuszczamy graczy."));
+            player.sendMessage(Texts.text("<yellow>⚠ Gra „" + FishingGame.NAME
+                    + "” jest w budowie.</yellow> <gray>Na razie nie wpuszczamy graczy."));
             return;
         }
         if (!lobby.isInLobby(playerId)) {
@@ -448,7 +449,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     @Override
     public Optional<PlayerActivity> activity(UUID playerId) {
         return isPlaying(playerId)
-                ? Optional.of(new PlayerActivity(ID, "Wielkie Łowisko", !UnderConstruction.includes(ID)))
+                ? Optional.of(new PlayerActivity(ID, FishingGame.NAME, !UnderConstruction.includes(ID)))
                 : Optional.empty();
     }
 

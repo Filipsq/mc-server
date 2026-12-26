@@ -193,6 +193,15 @@ final class Chart implements Part, Listener {
                             70,
                             quarter.percent == 100 ? Cheers.Size.HUGE : Cheers.Size.BIG);
         }
+        if (news.ship()) {
+            game.cheers()
+                    .say(
+                            player,
+                            "<#7dffd9><b>" + Boat.WIDMO.label,
+                            "<white>Wszystkie miejsca odkryte: okręt jest Twój!",
+                            100,
+                            Cheers.Size.HUGE);
+        }
         if (!news.found().isEmpty() || !news.quarters().isEmpty()) {
             game.save(player);
         }

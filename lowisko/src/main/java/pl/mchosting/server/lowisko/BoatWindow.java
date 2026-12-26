@@ -18,9 +18,6 @@ final class BoatWindow extends Window {
     /** The fastest boat with the best engine, for the length of the bar. */
     private static final double FASTEST = 14;
 
-    private static final List<Boat> BOATS =
-            Arrays.stream(Boat.values()).filter(boat -> boat != Boat.WIDMO).toList();
-
     private static final Material[] TOOLS = {
         Material.PRISMARINE_SHARD, Material.BARREL, Material.LANTERN, Material.HEART_OF_THE_SEA, Material.LEAD
     };
@@ -30,17 +27,23 @@ final class BoatWindow extends Window {
 
     private final Upgrade upgrade;
 
+    /** Those one can buy, and those the player was given. */
+    private final List<Boat> fleet;
+
     private BoatWindow(LowiskoPlugin game, Player player, Journal journal, Boat boat, Upgrade upgrade) {
         super(game, player, journal);
         this.boat = boat;
         this.upgrade = upgrade;
+        this.fleet = Arrays.stream(Boat.values())
+                .filter(one -> one.price > 0 || journal.boats.contains(one))
+                .toList();
     }
 
     static BoatWindow boats(LowiskoPlugin game, Player player, Journal journal) {
-        Boat next = BOATS.stream()
-                .filter(boat -> !journal.boats.contains(boat))
+        Boat next = Arrays.stream(Boat.values())
+                .filter(boat -> boat.price > 0 && !journal.boats.contains(boat))
                 .findFirst()
-                .orElse(journal.boat == Boat.WIDMO ? Boat.FREGATA : journal.boat);
+                .orElse(journal.boat);
         return new BoatWindow(game, player, journal, next, null);
     }
 
@@ -64,17 +67,17 @@ final class BoatWindow extends Window {
 
     @Override
     void paint(WindowArt art) {
-        int count = boat != null ? BOATS.size() : Upgrade.values().length;
+        int count = boat != null ? fleet.size() : Upgrade.values().length;
         int left = (9 - count) / 2;
         for (int i = 0; i < 9; i++) {
             int place = i - left;
             boolean here = place >= 0 && place < count;
             double x = 7.25 + i * 18;
-            boolean chosen = here && (boat != null ? BOATS.get(place) == boat : Upgrade.values()[place] == upgrade);
+            boolean chosen = here && (boat != null ? fleet.get(place) == boat : Upgrade.values()[place] == upgrade);
             if (!here) {
                 art.picture("pusta", 35, x);
             } else if (boat != null) {
-                Boat one = BOATS.get(place);
+                Boat one = fleet.get(place);
                 RodWindow.card(art, x, chosen, one == journal.boat, journal.boats.contains(one));
             } else {
                 Upgrade one = Upgrade.values()[place];
@@ -160,11 +163,11 @@ final class BoatWindow extends Window {
 
     @Override
     void fill() {
-        int count = boat != null ? BOATS.size() : Upgrade.values().length;
+        int count = boat != null ? fleet.size() : Upgrade.values().length;
         int left = (9 - count) / 2;
         for (int i = 0; i < count; i++) {
             if (boat != null) {
-                Boat one = BOATS.get(i);
+                Boat one = fleet.get(i);
                 put(
                         FIRST + left + i,
                         icon("lowisko/mala_lodz_" + one.id(), Material.OAK_BOAT, "<#8fe9ff><b>" + one.label, lore(one)),

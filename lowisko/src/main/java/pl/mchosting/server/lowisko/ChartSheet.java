@@ -1,8 +1,8 @@
 package pl.mchosting.server.lowisko;
 
+import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 
 /** The map of one player as it is drawn now: the sea, what they have found, and the clouds over all the rest. */
@@ -21,6 +21,15 @@ final class ChartSheet {
 
     /** An unknown place shows its question mark from this far, in blocks. */
     private static final int RUMOUR = 230;
+
+    /** Pixels that marks take, with a little sea around them. */
+    private static final int MARK = 10;
+
+    private static final int SMALL = 8;
+
+    /** The rose of the winds and the plate with the percents. */
+    private static final List<Clouds.Box> FURNITURE =
+            List.of(new Clouds.Box(100, 5, 122, 27), new Clouds.Box(36, 113, 91, 122));
 
     private final int[] art;
     private final ChartArt sea;
@@ -51,7 +60,11 @@ final class ChartSheet {
         this.ink = ink;
         this.journal = journal;
         this.sights = sights;
-        this.places = places(sights);
+        List<Clouds.Box> taken = new ArrayList<>(FURNITURE);
+        for (Island island : Island.values()) {
+            taken.add(name(island));
+        }
+        this.places = places(sights, taken);
         for (int i = 0; i < clouds.length; i++) {
             goal[i] = goal(Clouds.PUFFS.get(i));
             clouds[i] = goal[i];
@@ -59,33 +72,84 @@ final class ChartSheet {
         paint(Clouds.Box.ALL);
     }
 
-    /** Marks are bigger than the places they stand for: those that would cover each other move a little apart. */
-    private static int[][] places(List<Isle.Sight> sights) {
-        int[][] places = new int[sights.size()][];
+    /**
+     * Marks are bigger than the places they stand for. Those that would cover each other or something in {@code taken}
+     * move a little away.
+     */
+    private static int[][] places(List<Isle.Sight> sights, List<Clouds.Box> taken) {
+        double[][] places = new double[sights.size()][];
         for (int i = 0; i < places.length; i++) {
             Isle.Sight sight = sights.get(i);
-            places[i] = new int[] {
-                Math.clamp(ChartArt.pixelX(sight.x()), 9, ChartArt.SIDE - 10),
-                Math.clamp(ChartArt.pixelY(sight.z()), 9, ChartArt.SIDE - 10)
-            };
+            places[i] = new double[] {ChartArt.pixelX(sight.x()), ChartArt.pixelY(sight.z())};
         }
-        for (int round = 0; round < 12; round++) {
+        for (int round = 0; round < 60; round++) {
             for (int i = 0; i < places.length; i++) {
-                for (int j = 0; j < places.length; j++) {
-                    int dx = places[i][0] - places[j][0];
-                    int dy = places[i][1] - places[j][1];
-                    boolean fixed = sights.get(i).mark() == Isle.Mark.WYSPA;
-                    if (i != j && !fixed && Math.abs(dx) < 10 && Math.abs(dy) < 10) {
-                        if (Math.abs(dx) > Math.abs(dy)) {
-                            places[i][0] += dx > 0 ? 1 : -1;
-                        } else {
-                            places[i][1] += dy > 0 || dy == 0 && i > j ? 1 : -1;
-                        }
+                if (sights.get(i).mark() == Isle.Mark.WYSPA) {
+                    continue;
+                }
+                for (int j = 0; j < i; j++) {
+                    if (sights.get(j).mark() != Isle.Mark.WYSPA) {
+                        part(places[i], places[j], (size(sights.get(i)) + size(sights.get(j))) / 2.0);
                     }
                 }
+                for (Clouds.Box box : taken) {
+                    leave(places[i], box, size(sights.get(i)) / 2.0);
+                }
+                places[i][0] = Math.clamp(places[i][0], 9, ChartArt.SIDE - 10);
+                places[i][1] = Math.clamp(places[i][1], 9, ChartArt.SIDE - 10);
             }
         }
-        return places;
+        int[][] pixels = new int[places.length][];
+        for (int i = 0; i < places.length; i++) {
+            pixels[i] = new int[] {(int) Math.round(places[i][0]), (int) Math.round(places[i][1])};
+        }
+        return pixels;
+    }
+
+    /** Places on an island get a small mark, so that the island itself stays to be seen. */
+    static boolean small(Isle.Sight sight) {
+        return Sea.zone(sight.x(), sight.z()).away(sight.x(), sight.z()) < 100 && sight.near() < 20;
+    }
+
+    private static int size(Isle.Sight sight) {
+        return small(sight) ? SMALL : MARK;
+    }
+
+    /** Two marks that are too close go apart, each by half of the way. */
+    private static void part(double[] one, double[] other, double apart) {
+        double dx = one[0] - other[0];
+        double dy = one[1] - other[1];
+        double tooWide = apart - Math.abs(dx);
+        double tooTall = apart - Math.abs(dy);
+        if (tooWide <= 0 || tooTall <= 0) {
+            return;
+        }
+        int axis = tooWide < tooTall ? 0 : 1;
+        double step = Math.min(tooWide, tooTall) / 2 * ((axis == 0 ? dx : dy) < 0 ? -1 : 1);
+        one[axis] += step;
+        other[axis] -= step;
+    }
+
+    /** Moves a mark on its shortest way out of a box. */
+    private static void leave(double[] place, Clouds.Box box, double half) {
+        double left = place[0] + half - box.left();
+        double right = box.right() + 1 + half - place[0];
+        double up = place[1] + half - box.top();
+        double down = box.low() + 1 + half - place[1];
+        double way = Math.min(Math.min(left, right), Math.min(up, down));
+        if (way <= 0) {
+            return;
+        }
+        if (way == up || way == down) {
+            place[1] += way == up ? -way : way;
+        } else {
+            place[0] += way == left ? -way : way;
+        }
+    }
+
+    /** Where the mark of a sight is drawn, in pixels. */
+    int[] place(int sight) {
+        return places[sight].clone();
     }
 
     /** The number of a colour of the game for a pixel. */
@@ -207,7 +271,11 @@ final class ChartSheet {
         for (int i = 0; i < places.length; i++) {
             Isle.Sight sight = sights.get(i);
             if (journal.sights.contains(sight.id()) && sight.mark() != Isle.Mark.WYSPA) {
-                ChartMarks.mark(pen, sight.mark(), places[i][0], places[i][1]);
+                if (small(sight)) {
+                    ChartMarks.gem(pen, places[i][0], places[i][1]);
+                } else {
+                    ChartMarks.mark(pen, sight.mark(), places[i][0], places[i][1]);
+                }
             }
         }
         for (Island island : Island.values()) {
@@ -245,14 +313,20 @@ final class ChartSheet {
         }
     }
 
-    /** The name of an island below its land, a word in a line. */
-    private void name(MapLetters.Pen pen, Island island) {
+    /**
+     * The place of the name below the land of an island, with its dark edge. Names on the map are the one word that
+     * everybody says ("FIORD"): whole ones would cover half of the sea.
+     */
+    Clouds.Box name(Island island) {
+        int width = MapLetters.width(island.name());
+        int left = Math.clamp(ChartArt.pixelX(island.x) - width / 2, 6, ChartArt.SIDE - 6 - width);
         int top = sea.under(island, 2);
-        for (String word : island.label.toUpperCase(Locale.ROOT).split(" ")) {
-            int width = MapLetters.width(word);
-            int left = Math.clamp(ChartArt.pixelX(island.x) - width / 2, 6, ChartArt.SIDE - 6 - width);
-            MapLetters.write(pen, word, left, top, ChartArt.mix(island.colour, 0xFFFFFF, 0.25), 0x1A2036);
-            top += MapLetters.HEIGHT + 3;
-        }
+        return new Clouds.Box(left - 1, top - 1, left + width, top + MapLetters.HEIGHT);
+    }
+
+    private void name(MapLetters.Pen pen, Island island) {
+        Clouds.Box box = name(island);
+        int colour = ChartArt.mix(island.colour, 0xFFFFFF, 0.25);
+        MapLetters.write(pen, island.name(), box.left() + 1, box.top() + 1, colour, 0x1A2036);
     }
 }

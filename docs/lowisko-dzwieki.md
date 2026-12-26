@@ -1,4 +1,4 @@
-# Wielkie Łowisko: dźwięki
+# Jak złowić Lewiatana: dźwięki
 
 Własne dźwięki łowienia, szum morza i muzyka portu. Wszystko jest **policzone** w `resourcepack/lowisko_sfx.py`
 (numpy, stałe ziarno losowania): bez nagrań, bez pobierania, bez płatnych generatorów. Drugie uruchomienie daje

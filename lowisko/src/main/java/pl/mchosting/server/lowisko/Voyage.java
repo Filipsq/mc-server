@@ -39,8 +39,12 @@ final class Voyage {
         }
     }
 
-    /** What is new since the last look; everything in it was given already. */
-    record News(BitSet squares, List<Isle.Sight> found, List<Quarter> quarters) {}
+    /**
+     * What is new since the last look; everything in it was given already.
+     *
+     * @param ship the last of all places was found, and with it the ghost ship
+     */
+    record News(BitSet squares, List<Isle.Sight> found, List<Quarter> quarters, boolean ship) {}
 
     private Voyage() {}
 
@@ -70,9 +74,15 @@ final class Voyage {
                 around(squares, sight.x(), sight.z(), sight.mark() == Isle.Mark.WYSPA ? ISLAND : PLACE);
             }
         }
+        boolean ship = !found.isEmpty()
+                && sights.stream().allMatch(sight -> journal.sights.contains(sight.id()))
+                && journal.boats.add(Boat.WIDMO);
+        if (ship) {
+            journal.boat = Boat.WIDMO;
+        }
         squares.andNot(journal.chart);
         if (squares.isEmpty()) {
-            return new News(squares, found, List.of());
+            return new News(squares, found, List.of(), ship);
         }
         journal.chart.or(squares);
         lonely(journal.chart, squares);
@@ -83,7 +93,7 @@ final class Voyage {
             journal.purse = journal.purse.plus(quarter.shells);
             quarters.add(quarter);
         }
-        return new News(squares, found, quarters);
+        return new News(squares, found, quarters, ship);
     }
 
     /** The squares whose middle is within {@code reach} blocks, and the one the place itself is in. */

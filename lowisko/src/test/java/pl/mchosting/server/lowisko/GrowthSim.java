@@ -346,6 +346,7 @@ final class GrowthSim {
             double speed = journal.boat.speed * (1 + 0.08 * journal.level(Upgrade.NAPED));
             spend(BOARD + (at.away(best.x, best.z) + hands.curious) / speed * 20);
             at = best;
+            journal.sights.add(at.id());
             first(at.name());
             spend(LOOK);
             earn(SIGHTS.get(at));

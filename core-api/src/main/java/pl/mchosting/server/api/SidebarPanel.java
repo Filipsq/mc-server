@@ -3,6 +3,7 @@ package pl.mchosting.server.api;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * One look for the board on the right (the sidebar) in the hub and in every game: a banner on top, a
@@ -63,7 +64,7 @@ public final class SidebarPanel {
     private static final int LEGENDY_LANDS = 10;
 
     /**
-     * The landscapes of Wielkie Łowisko: the five islands in the order of their enum, then the open sea. The bay, the
+     * The landscapes of the fishing game: the five islands in the order of their enum, then the open sea. The bay, the
      * fjord and the volcano look like the reef, the ice and the magma of Legendy.
      */
     private static final int[] LOWISKO_LANDS = {26, 19, 18, 21, 27, 28};
@@ -104,7 +105,7 @@ public final class SidebarPanel {
         LEGENDY("<gold><bold>✦ LEGENDY"),
         SMECZ("<aqua><bold>SMECZ!"),
         LAS("<green><bold>PRZEKLĘTY LAS"),
-        LOWISKO("<aqua><bold>WIELKIE ŁOWISKO");
+        LOWISKO("<aqua><bold>" + FishingGame.NAME.toUpperCase(Locale.ROOT));
 
         private final String plain;
 
@@ -232,7 +233,7 @@ public final class SidebarPanel {
         return land(region, LOWY_LANDS, LEGENDY_LANDS, pack);
     }
 
-    /** The landscape of an island of Wielkie Łowisko (its place in Island), or of the open sea after the last one. */
+    /** The landscape of an island of the fishing game (its place in Island), or of the open sea after the last one. */
     public static String lowiskoLand(int place, boolean pack) {
         return pack
                 ? big(LAND_FIRST + LOWISKO_LANDS[Math.clamp(place, 0, LOWISKO_LANDS.length - 1)])

@@ -12,7 +12,7 @@ enum Boat {
     KUTER("Kuter", 8.5, 3, 5_500, Water.CALM, Water.ICE),
     PAROWIEC("Parowiec", 10, 3, 30_000, Water.CALM, Water.ICE, Water.HOT),
     FREGATA("Fregata", 11.5, 4, 125_000, Water.values()),
-    // Not for sale: for the full album of all islands.
+    // Not for sale: for everybody who has found all places of the map, see Voyage.
     WIDMO("Widmowy Okręt", 14, 4, 0, Water.values());
 
     final String label;

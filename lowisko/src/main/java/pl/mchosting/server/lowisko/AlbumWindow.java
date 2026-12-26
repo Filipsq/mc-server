@@ -108,7 +108,14 @@ final class AlbumWindow extends Window {
         if (all.isEmpty()) {
             art.text(WindowArt.Size.S, 166, 13, "Te ryby dopiero tu płyną.", WindowArt.SOFT);
         } else if (next == null) {
-            art.text(WindowArt.Size.S, 166, 13, "Cała strona pełna!", WindowArt.GREEN);
+            art.text(WindowArt.Size.S, 166, 13, "Cała strona pełna! Tytuł: " + island().title, WindowArt.GREEN);
+            boolean rainbow = journal.rods.contains(Rod.TECZOWA);
+            art.text(
+                    WindowArt.Size.S,
+                    176,
+                    13,
+                    rainbow ? "Cały album: masz Wędkę Tęczową." : "Za cały album: Wędka Tęczowa.",
+                    WindowArt.GOLD);
         } else {
             art.text(WindowArt.Size.S, 166, 13, "Za " + next.species + " gatunków:", WindowArt.SOFT);
             art.text(WindowArt.Size.S, 176, 13, gift(next), WindowArt.GOLD);
@@ -119,7 +126,7 @@ final class AlbumWindow extends Window {
         return switch (reward) {
             case PIETNASCIE, DZIEWIETNASCIE -> Words.shells(reward.shells(island()));
             case SZCZESCIE -> "+" + reward.luck + "% szczęścia na zawsze";
-            case KOMPLET -> "tytuł " + island().title;
+            case KOMPLET -> "Tytuł: " + island().title;
         };
     }
 
@@ -138,8 +145,27 @@ final class AlbumWindow extends Window {
                 journal.giants.size(),
                 all.length,
                 0x4FC4F5);
-        art.text(WindowArt.Size.S, 166, 13, "Szukaj cienia pod wodą i zarzuć", WindowArt.SOFT);
-        art.text(WindowArt.Size.S, 176, 13, "wędkę tuż przed wielką rybą.", WindowArt.SOFT);
+        if (journal.giants.isEmpty()) {
+            art.text(WindowArt.Size.S, 166, 13, "Szukaj cienia pod wodą i zarzuć", WindowArt.SOFT);
+            art.text(WindowArt.Size.S, 176, 13, "wędkę tuż przed wielką rybą.", WindowArt.SOFT);
+            return;
+        }
+        art.text(
+                WindowArt.Size.S,
+                166,
+                13,
+                journal.rods.contains(Rod.TYTANA)
+                        ? "Masz Wędkę Tytana!"
+                        : "Za " + Giants.KINDS + " rodzajów: Wędka Tytana.",
+                WindowArt.GOLD);
+        art.text(
+                WindowArt.Size.S,
+                176,
+                13,
+                journal.rods.contains(Rod.LEWIATANA)
+                        ? "Masz Wędkę Lewiatana!"
+                        : "Łuski Lewiatana: " + journal.scales + " z " + Giants.SCALES + " na jego wędkę.",
+                WindowArt.GOLD);
     }
 
     private void places(WindowArt art) {
@@ -154,7 +180,13 @@ final class AlbumWindow extends Window {
                     7.25 + i % 9 * 18);
         }
         progress(art, "Mapa odkryta w " + Voyage.percent(journal) + "%", Voyage.percent(journal), 100, 0x5CDBD5);
-        art.text(WindowArt.Size.S, 166, 13, "Znalezione miejsca: " + found + " z " + all.size(), WindowArt.WHITE);
+        art.text(
+                WindowArt.Size.S,
+                166,
+                13,
+                found + " z " + all.size()
+                        + (journal.boats.contains(Boat.WIDMO) ? "" : ". Za wszystkie: " + Boat.WIDMO.label),
+                WindowArt.WHITE);
         if (journal.charted < Voyage.Quarter.values().length) {
             Voyage.Quarter next = Voyage.Quarter.values()[journal.charted];
             art.text(
@@ -232,10 +264,7 @@ final class AlbumWindow extends Window {
         Set<PageReward> paid = journal.paid.getOrDefault(island(), Set.of());
         for (PageReward reward : PageReward.values()) {
             List<String> lore = new ArrayList<>();
-            lore.add("<white>"
-                    + (reward == PageReward.KOMPLET
-                            ? "Tytuł " + island().title + " i " + island().wear
-                            : gift(reward)));
+            lore.add("<white>" + gift(reward));
             lore.add(paid.contains(reward) ? "<#6beb6b>✔ Odebrane" : "<gray>Przychodzi sama, gdy uzbierasz.");
             put(
                     FIRST + reward.ordinal() * 9 + ACROSS,
