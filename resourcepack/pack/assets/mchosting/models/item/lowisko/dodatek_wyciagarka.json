@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/lead","display":{"gui":{"rotation":[0,0,0],"translation":[0,0,0],"scale":[0.98,0.98,0.98]}}}
+{"parent":"mchosting:item/lowisko/czesc_wyciagarka","display":{"gui":{"rotation":[20,-32,0],"translation":[-0.82,1.03,0],"scale":[0.674,0.674,0.674]}}}

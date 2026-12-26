@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/heart_of_the_sea","display":{"gui":{"rotation":[0,0,0],"translation":[0,0,0],"scale":[0.98,0.98,0.98]}}}
+{"parent":"mchosting:item/lowisko/czesc_echosonda","display":{"gui":{"rotation":[20,-32,0],"translation":[-0.0,-1.15,0],"scale":[0.679,0.679,0.679]}}}

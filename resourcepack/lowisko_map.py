@@ -147,11 +147,8 @@ def things(g):
         parts = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(models, f"lodka_{boat}_*.json")))
         hull = [p for p in parts if p.endswith("_kadlub")]
         thing(g, f"lodz_{boat}", [[f"lodz_{boat}"], [f"lodka_{boat}"], hull], "minecraft:item/oak_boat", 24, -40)
-    plain = {"naped": "prismarine_shard", "ladownia": "ice", "latarnia": "lantern", "echosonda": "heart_of_the_sea", "wyciagarka": "lead"}
     for upgrade in names("Upgrade"):
-        block = upgrade == "ladownia"
-        thing(g, f"dodatek_{upgrade}", [[f"czesc_{upgrade}"]], f"minecraft:{'block' if block else 'item'}/{plain[upgrade]}",
-              30 if block else 0, 225 if block else 0)
+        thing(g, f"dodatek_{upgrade}", [[f"czesc_{upgrade}"]], "minecraft:item/chest_minecart", 20, -32)
     for giant in names("Giant"):
         parts = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(models, f"wielka_{giant}_*.json")))
         for look, dark in (("ikona", False), ("cien", True)):
@@ -254,9 +251,11 @@ MARKS = {
 
 
 def build(g):
+    import lowisko_upgrades
     import lowisko_windows
 
     lowisko_windows.build(g)
+    lowisko_upgrades.build(g)
     icons(g)
     things(g)
     marks(g)

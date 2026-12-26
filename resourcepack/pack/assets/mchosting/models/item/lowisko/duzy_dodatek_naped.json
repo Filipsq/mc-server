@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/prismarine_shard","display":{"gui":{"rotation":[0,0,0],"translation":[0,0,0],"scale":[2.9083870967741934,2.9083870967741934,2.9083870967741934]}}}
+{"parent":"mchosting:item/lowisko/czesc_naped","display":{"gui":{"rotation":[20,-32,0],"translation":[-1.0,-0.55,0],"scale":[1.89,1.89,1.89]}}}

@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/lantern","display":{"gui":{"rotation":[0,0,0],"translation":[0,0,0],"scale":[2.9083870967741934,2.9083870967741934,2.9083870967741934]}}}
+{"parent":"mchosting:item/lowisko/czesc_latarnia","display":{"gui":{"rotation":[20,-32,0],"translation":[-0.0,-2.05,0],"scale":[2.184,2.184,2.184]}}}
