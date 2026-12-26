@@ -23,8 +23,17 @@ import org.joml.Matrix4f;
  */
 final class FishShow {
 
+    /** Ticks until a fish has jumped to its place; a very rare one flies higher and needs longer. */
     private static final int JUMP = 16;
-    private static final int END = JUMP + 80;
+
+    private static final int LONGER = 6;
+
+    /** How high the jump goes above the straight way, and how much more for every step of {@link Fanfare}. */
+    private static final double HIGH = 1.6;
+
+    private static final double HIGHER = 0.45;
+
+    private static final int SHOWN = 80;
     private static final int LEAVE = 8;
 
     /** How big the letters of the card are, and how many blocks one pixel of the font is then wide. */
@@ -32,8 +41,8 @@ final class FishShow {
 
     private static final double PIXEL = LETTERS / 40;
 
-    /** Blocks from the middle of the fish to the edge of its card, so that the card never covers it. */
-    private static final double GAP = 1.15;
+    /** Blocks from the middle of the fish to the edge of its card, so that the card never covers it: some are long. */
+    private static final double GAP = 1.45;
 
     /** The model is moved this often; the player's game draws everything between. */
     private static final int BEAT = 2;
@@ -45,6 +54,10 @@ final class FishShow {
     private final Location stage;
     private final Component words;
     private final float size;
+    private final int jump;
+    private final int end;
+    private final double high;
+    private final Fanfare fanfare;
     private final ItemDisplay body;
     private final ItemDisplay tail;
     private TextDisplay card;
@@ -65,6 +78,21 @@ final class FishShow {
         stage.setPitch(0);
         this.from.setYaw(player.getYaw());
         this.from.setPitch(0);
+        Rarity rarity = fish.species().rarity;
+        int above = Fanfare.worth(rarity) ? rarity.ordinal() - Rarity.EPICKA.ordinal() + 1 : 0;
+        this.jump = JUMP + LONGER * above;
+        this.end = jump + SHOWN;
+        this.high = HIGH + HIGHER * above;
+        this.fanfare = above == 0
+                ? null
+                : new Fanfare(
+                        rarity,
+                        this.from,
+                        stage,
+                        player.getEyeLocation(),
+                        jump,
+                        end,
+                        plugin.getServer().isResourcePackRequired());
         this.body = part("cialo");
         this.tail = part("ogon");
     }
@@ -91,20 +119,23 @@ final class FishShow {
 
     /** False when the show is over and everything is gone. */
     boolean tick() {
-        if (ticks > END + LEAVE || !player.isOnline() || player.getWorld() != stage.getWorld()) {
+        if (ticks > end + LEAVE || !player.isOnline() || player.getWorld() != stage.getWorld()) {
             remove();
             return false;
         }
         if (ticks % BEAT == 0) {
             move();
         }
-        if (ticks == JUMP) {
+        if (fanfare != null) {
+            fanfare.tick(ticks);
+        }
+        if (ticks == jump) {
             showCard();
         }
-        if (ticks == END && card != null) {
+        if (ticks == end && card != null) {
             card.remove();
         }
-        if (ticks >= JUMP && ticks < END) {
+        if (ticks >= jump && ticks < end) {
             sparkle();
         }
         ticks++;
@@ -114,16 +145,17 @@ final class FishShow {
     private void move() {
         // One beat ahead: the game needs that long to get there.
         int now = ticks + BEAT;
-        double way = Math.min(1, now / (double) JUMP);
-        double eased = 1 - (1 - way) * (1 - way);
+        double way = Math.min(1, now / (double) jump);
+        // A very rare fish first rises in its light and comes to the angler then, so that nobody loses sight of it.
+        double eased = fanfare == null ? 1 - (1 - way) * (1 - way) : way * way * (3 - 2 * way);
         Location at = from.clone();
         at.add(stage.clone().subtract(from).toVector().multiply(eased));
-        at.add(0, Math.sin(Math.PI * way) * 1.6 + (way >= 1 ? Math.sin(now * 0.12) * 0.05 : 0), 0);
+        at.add(0, Math.sin(Math.PI * way) * high + (way >= 1 ? Math.sin(now * 0.12) * 0.05 : 0), 0);
         body.teleport(at);
         tail.teleport(at);
         float grown = (float) Math.min(1, 0.3 + way * 0.7);
-        if (now > END) {
-            grown = Math.max(0.02f, 1 - (now - END) / (float) LEAVE);
+        if (now > end) {
+            grown = Math.max(0.02f, 1 - (now - end) / (float) LEAVE);
         }
         // Seen from the side, it slowly swings to both sides; in the air it turns over once.
         float turn = (float) (Math.PI / 2 + Math.sin(now * 0.05) * 0.55 + (1 - way) * Math.PI * 2);
@@ -181,6 +213,9 @@ final class FishShow {
     }
 
     void remove() {
+        if (fanfare != null) {
+            fanfare.remove();
+        }
         List.<Entity>of(body, tail).forEach(Entity::remove);
         if (card != null) {
             card.remove();

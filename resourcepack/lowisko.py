@@ -1,21 +1,28 @@
-"""Wielkie Łowisko: the fish of the harbour and the bar of a fight.
+"""Wielkie Łowisko: the fish of all islands and the bar of a fight.
 
 A fish is sculpted out of small cubes by a rule that says which colour is where, and cubes of one colour are joined into
-bigger boxes. Its nose looks north (-z). It has two models, "cialo" and "ogon", so that the game can wag the tail. All
-fish share one picture of 16 by 16 pixels, every pixel is a colour: the big picture of all items is almost full. A
-mutation is the same fish with other colours, so it only brings another such picture.
+bigger boxes. Its nose looks north (-z). It has two models, "cialo" and "ogon", so that the game can wag the tail. The
+fish of one island share one picture of 16 by 16 pixels, every pixel is a colour: the big picture of all items is almost
+full. A mutation is the same fish with other colours, so it only brings another such picture.
 
-The first eight fish are here, the other sixteen of Port Latarnia in lowisko_fish.py. The joint of every fish is also
-written to lowisko_ryby.json, which FishTest compares with Species.java.
+A colour is "#rrggbb". With "~120" behind it one can look through the cube (0 is nothing, 255 is solid), and with "*15"
+behind that it shines in the dark (1 to 15).
+
+The first eight fish of Port Latarnia are here and the other sixteen in lowisko_fish.py; every other island has its own
+file, lowisko_fish_<island>.py. The joint of every fish is also written to lowisko_ryby.json, which FishTest compares
+with Species.java.
 
 Run it alone (python3 resourcepack/lowisko.py) to make only these files again.
 """
 import colorsys
+import importlib
+import itertools
 import math
 import os
 import sys
 
 FOLDER = "lowisko"
+ISLANDS = ("zatoka", "fiord", "wulkan", "miasto")  # besides the port; the same names as in Island.java
 MUTATIONS = ("blyszczaca", "lodowa", "zlota", "widmowa")
 EYE, SHINE = "#10131f", "#ffffff"
 
@@ -267,7 +274,7 @@ class Palette:
         self.cells = {}
 
     def uv(self, colour):
-        i = self.cells.setdefault(colour, len(self.cells))
+        i = self.cells.setdefault(colour.partition("*")[0], len(self.cells))
         assert i < 256, "too many colours for one picture"
         x, y = i % 16, i // 16
         return [x + .25, y + .25, x + .75, y + .75]
@@ -276,43 +283,56 @@ class Palette:
 SIDES = {"west": (-1, 0, 0), "east": (1, 0, 0), "down": (0, -1, 0), "up": (0, 1, 0), "north": (0, 0, -1), "south": (0, 0, 1)}
 
 
-def boxes(cubes):
-    """Joins cubes of one colour into boxes: first along the fish, then up, then across."""
-    left = dict(cubes)
-    for start in sorted(cubes, key=lambda p: (p[1], p[0], p[2])):
+def boxes(cubes, inner, axes):
+    """Joins cubes of one colour into boxes, first along the first axis. The inner ones fit to every colour."""
+    left = {p: colour for p, colour in cubes.items() if p not in inner}
+    for start in sorted(left, key=lambda p: (p[1], p[0], p[2])):
         if start not in left:
             continue
-        colour, (x, y, z) = left[start], start
-        end = [x, y, z]
-        for axis in (2, 1, 0):
+        colour, low, high = left[start], list(start), list(start)
+        for axis in axes:
             while True:
-                low, high = [x, y, z], list(end)
-                low[axis] = high[axis] = end[axis] + 1
-                layer = [(a, b, c) for a in range(low[0], high[0] + 1) for b in range(low[1], high[1] + 1)
-                         for c in range(low[2], high[2] + 1)]
-                if any(left.get(p) != colour for p in layer):
+                flat = [range(low[i], high[i] + 1) for i in range(3)]
+                flat[axis] = (high[axis] + 1,)
+                layer = [(a, b, c) for a in flat[0] for b in flat[1] for c in flat[2]]
+                if all(p in inner for p in layer) or any(p not in inner and left.get(p) != colour for p in layer):
                     break
-                end[axis] += 1
-        for a in range(x, end[0] + 1):
-            for b in range(y, end[1] + 1):
-                for c in range(z, end[2] + 1):
-                    del left[a, b, c]
-        yield start, tuple(end), colour
+                high[axis] += 1
+        for p in [(a, b, c) for a in range(low[0], high[0] + 1) for b in range(low[1], high[1] + 1)
+                  for c in range(low[2], high[2] + 1)]:
+            left.pop(p, None)
+        yield tuple(low), tuple(high), colour
 
 
-def model(cubes, palette):
-    elements = []
-    for low, high, colour in boxes(cubes):
-        faces = {}
+def shape(cubes, solid, inner, axes):
+    """The boxes of a model with the sides that can be seen: (low, high, colour, sides)."""
+    found = []
+    for low, high, colour in boxes(cubes, inner, axes):
+        hides, seen = cubes if "~" in colour else solid, []
         for side, step in SIDES.items():
             axis = next(i for i in range(3) if step[i])
             flat = [range(low[i], high[i] + 1) for i in range(3)]
             flat[axis] = [(high if step[axis] > 0 else low)[axis] + step[axis]]
-            if any((a, b, c) not in cubes for a in flat[0] for b in flat[1] for c in flat[2]):
-                faces[side] = {"texture": "#p", "uv": palette.uv(colour)}
-        if faces:  # a box without any face would make the game refuse the whole model
-            elements.append({"from": [v + 8 for v in low], "to": [v + 9 for v in high], "faces": faces})
-    return {"textures": {"p": f"mchosting:item/{FOLDER}/paleta"}, "elements": elements}
+            if any((a, b, c) not in hides for a in flat[0] for b in flat[1] for c in flat[2]):
+                seen.append(side)
+        if seen:  # a box without any face would make the game refuse the whole model
+            found.append((low, high, colour, seen))
+    return found
+
+
+def model(cubes, palette, picture):
+    solid = {p for p, colour in cubes.items() if "~" not in colour}
+    unseen = {p for p in solid if all((p[0] + a, p[1] + b, p[2] + c) in solid for a, b, c in SIDES.values())}
+    best = min((shape(cubes, solid, inner, axes) for axes in itertools.permutations(range(3)) for inner in (unseen, set())),
+               key=lambda found: sum(len(box[3]) for box in found))
+    elements = []
+    # Glass comes last: the game draws a model in this order, and what is behind the glass has to be there first.
+    for low, high, colour, seen in sorted(best, key=lambda box: "~" in box[2]):
+        box = {"from": [v + 8 for v in low], "to": [v + 9 for v in high],
+               "faces": {side: {"texture": "#p", "uv": palette.uv(colour)} for side in seen}}
+        light = int(colour.partition("*")[2] or 0)
+        elements.append(box | {"light_emission": light} if light else box)
+    return {"textures": {"p": f"mchosting:item/{FOLDER}/{picture}"}, "elements": elements}
 
 
 def rgb(colour):
@@ -328,18 +348,19 @@ def ramp(light, stops):
 
 def recolour(colour, mutation):
     r, g, b = rgb(colour)
+    solid = int(colour.partition("~")[2] or 255)
     if colour == EYE or mutation is None:
-        return r, g, b, 255
+        return r, g, b, solid
     h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
     light = (.3 * r + .59 * g + .11 * b) / 255
     if mutation == "lodowa":
-        return *ramp(light, ("#1c5fb0", "#4fb4ec", "#a5ecff", "#ffffff")), 255
+        return *ramp(light, ("#1c5fb0", "#4fb4ec", "#a5ecff", "#ffffff")), solid
     if mutation == "zlota":
-        return *ramp(light, ("#8a4a08", "#e08a12", "#ffc93c", "#fff6b8")), 255
+        return *ramp(light, ("#8a4a08", "#e08a12", "#ffc93c", "#fff6b8")), solid
     if mutation == "widmowa":
-        return *ramp(light, ("#0f5a63", "#25b39a", "#7dffd9", "#f0fffb")), 150
+        return *ramp(light, ("#0f5a63", "#25b39a", "#7dffd9", "#f0fffb")), min(150, solid)
     r, g, b = colorsys.hsv_to_rgb(h, min(1, s * 1.35 + (.05 if s > .1 else 0)), min(1, v * .75 + .35))
-    return round(r * 255), round(g * 255), round(b * 255), 255
+    return round(r * 255), round(g * 255), round(b * 255), solid
 
 
 # The bar of a fight. The numbers are the same as in ReelBar.java.
@@ -416,40 +437,122 @@ def bar(g, Image, ImageDraw):
     g.write_json({"providers": providers}, "font", FOLDER + ".json")
 
 
+def page(g, name, fish, table):
+    """All fish of one island with the pictures that hold their colours."""
+    from PIL import Image
+
+    palette, picture = Palette(), "paleta" + (f"_{name}" if name else "")
+    for species, sculpt in fish.items():
+        assert species not in table, f"two fish are called {species}"
+        animal = sculpt()
+        table[species] = {"pivot": animal.pivot, "faces": 0}
+        for part, cubes in (("cialo", animal.body), ("ogon", animal.tail)):
+            assert cubes, f"{species} has no {part}"
+            assert all(-24 <= v <= 23 for cube in cubes for v in cube), f"{species} is too big for a model"
+            sculpture = model(cubes, palette, picture)
+            file = f"{species}_{part}"
+            table[species]["faces"] += sum(len(e["faces"]) for e in sculpture["elements"])
+            g.write_json(sculpture, "models", "item", FOLDER, file + ".json", compact=True)
+            for mutation in (None, *MUTATIONS):
+                own = file + (f"_{mutation}" if mutation else "")
+                if mutation:
+                    g.write_json({"parent": f"mchosting:item/{FOLDER}/{file}",
+                                  "textures": {"p": f"mchosting:item/{FOLDER}/{picture}_{mutation}"}},
+                                 "models", "item", FOLDER, own + ".json", compact=True)
+                g.write_json({"model": {"type": "minecraft:model", "model": f"mchosting:item/{FOLDER}/{own}"}},
+                             "items", FOLDER, own + ".json", compact=True)
+        row = table[species]
+        print(f"{species:14} joint {row['pivot']:3}  {row['faces']:4} faces")
+    print(f"{picture}: {len(palette.cells)} colours of 256")
+    for mutation in (None, *MUTATIONS):
+        image = Image.new("RGBA", (16, 16), (0, 0, 0, 255))
+        for colour, i in palette.cells.items():
+            image.putpixel((i % 16, i // 16), recolour(colour, mutation))
+        g.save(image, "textures", "item", FOLDER, picture + (f"_{mutation}" if mutation else "") + ".png")
+
+
+# What a rare fish brings out of the water with it (Java: Fanfare.java): the light and the deep tone of every rarity.
+LIGHTS = {"epicka": ("#e3c2ff", "#b45cff"), "legendarna": ("#fff0b0", "#ffb51f"), "mityczna": ("#ffc9da", "#ff4f86")}
+
+
+def beam(palette, light, deep):
+    """A column of light: two shells of glass and a bright core, fading to the top. Only its sides are drawn."""
+    elements = []
+    for half, colour, solid in ((3, "#ffffff", 210), (7, light, 120), (12, deep, 70)):
+        for step in range(8):
+            shine = round(solid * (1 - step / 8) ** 1.3)
+            if shine < 8:
+                continue
+            uv = palette.uv(f"{colour}~{shine}")
+            elements.append({"from": [8 - half, -16 + step * 6, 8 - half], "to": [8 + half, -10 + step * 6, 8 + half], "light_emission": 15,
+                             "faces": {side: {"texture": "#p", "uv": uv} for side in ("north", "south", "east", "west")}})
+    return elements
+
+
+def ripple(light, deep):
+    """A ring that lies on the water."""
+    cubes = {}
+    for x in range(-24, 24):
+        for z in range(-24, 24):
+            r = math.hypot(x + .5, z + .5)
+            if 20 <= r <= 23.4:
+                cubes[x, 0, z] = f"{light}~200*15" if r < 22 else f"{deep}~150*15"
+    return cubes
+
+
+def halo(palette, light, deep):
+    """A wheel that turns behind the fish: a ring, twelve rays that fade to their ends, and a bead before every other."""
+    elements = []
+
+    def bar(angle, low, high, half, thick, colour):
+        elements.append({"from": [8 - half, 8 + low, 8 - thick], "to": [8 + half, 8 + high, 8 + thick], "light_emission": 15,
+                         "rotation": {"origin": [8, 8, 8], "axis": "z", "angle": angle},
+                         "faces": {side: {"texture": "#p", "uv": palette.uv(colour)} for side in ("north", "south", "east", "west", "up", "down")}})
+
+    for i in range(12):
+        long = i % 2 == 0
+        for step, solid in enumerate((200, 170, 130, 80) if long else (170, 130, 80)):
+            start = 5 + step * 4.75
+            bar(i * 30, start, start + 4.75, 1.2 + step * .35, .35, f"{light if long else deep}~{solid}")
+        if long:
+            bar(i * 30 + 15, 13.4, 16.6, 1.6, 1.3, light)
+    for i in range(24):
+        bar(i * 15, 14.4, 15.6, 2.06, .7, deep)
+    return elements
+
+
+def lights(g):
+    from PIL import Image
+
+    palette, picture = Palette(), "paleta_blask"
+    for rarity, (light, deep) in LIGHTS.items():
+        picked = {"p": f"mchosting:item/{FOLDER}/{picture}"}
+        for name, sculpture in (("blask", {"textures": picked, "elements": beam(palette, light, deep)}),
+                                ("krag", model(ripple(light, deep), palette, picture)),
+                                ("aureola", {"textures": picked, "elements": halo(palette, light, deep)})):
+            file = f"{name}_{rarity}"
+            g.write_json(sculpture, "models", "item", FOLDER, file + ".json", compact=True)
+            g.write_json({"model": {"type": "minecraft:model", "model": f"mchosting:item/{FOLDER}/{file}"}},
+                         "items", FOLDER, file + ".json", compact=True)
+            print(f"{file:20} {sum(len(e['faces']) for e in sculpture['elements']):4} faces")
+    image = Image.new("RGBA", (16, 16), (0, 0, 0, 255))
+    for colour, i in palette.cells.items():
+        image.putpixel((i % 16, i // 16), recolour(colour, None))
+    g.save(image, "textures", "item", FOLDER, picture + ".png")
+
+
 def build(g):
     from PIL import Image, ImageDraw
 
     from lowisko_fish import MORE
 
-    palette = Palette()
     table = {}
-    for name, sculpt in (SPECIES | MORE).items():
-        fish = sculpt()
-        table[name] = {"pivot": fish.pivot, "faces": 0}
-        for part, cubes in (("cialo", fish.body), ("ogon", fish.tail)):
-            assert all(-24 <= v <= 23 for cube in cubes for v in cube), f"{name} is too big for a model"
-            shape = model(cubes, palette)
-            file = f"{name}_{part}"
-            table[name]["faces"] += sum(len(e["faces"]) for e in shape["elements"])
-            g.write_json(shape, "models", "item", FOLDER, file + ".json", compact=True)
-            for mutation in (None, *MUTATIONS):
-                own = file + (f"_{mutation}" if mutation else "")
-                if mutation:
-                    g.write_json({"parent": f"mchosting:item/{FOLDER}/{file}",
-                                  "textures": {"p": f"mchosting:item/{FOLDER}/paleta_{mutation}"}},
-                                 "models", "item", FOLDER, own + ".json", compact=True)
-                g.write_json({"model": {"type": "minecraft:model", "model": f"mchosting:item/{FOLDER}/{own}"}},
-                             "items", FOLDER, own + ".json", compact=True)
-    for name, row in table.items():
-        print(f"{name:11} joint {row['pivot']:3}  {row['faces']:4} faces")
-    print(len(palette.cells), "colours of 256")
+    page(g, "", SPECIES | MORE, table)
+    for island in ISLANDS:
+        page(g, island, importlib.import_module(f"lowisko_fish_{island}").FISH, table)
     # FishTest compares the joints with Species.java.
     g.write_json(table, "lowisko_ryby.json", base=os.path.dirname(os.path.abspath(__file__)))
-    for mutation in (None, *MUTATIONS):
-        image = Image.new("RGBA", (16, 16), (0, 0, 0, 255))
-        for colour, i in palette.cells.items():
-            image.putpixel((i % 16, i // 16), recolour(colour, mutation))
-        g.save(image, "textures", "item", FOLDER, "paleta" + (f"_{mutation}" if mutation else "") + ".png")
+    lights(g)
     bar(g, Image, ImageDraw)
 
 

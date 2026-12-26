@@ -1,7 +1,7 @@
 {
   "plotka": {
     "pivot": 8,
-    "faces": 485
+    "faces": 483
   },
   "okon": {
     "pivot": 8,
@@ -13,11 +13,11 @@
   },
   "pstrag": {
     "pivot": 9,
-    "faces": 453
+    "faces": 443
   },
   "najezka": {
     "pivot": 6,
-    "faces": 692
+    "faces": 686
   },
   "miecznik": {
     "pivot": 10,
@@ -45,7 +45,7 @@
   },
   "fladra": {
     "pivot": 8,
-    "faces": 397
+    "faces": 388
   },
   "ciernik": {
     "pivot": 6,
@@ -57,19 +57,19 @@
   },
   "wegorz": {
     "pivot": 6,
-    "faces": 372
+    "faces": 367
   },
   "szczupak": {
     "pivot": 11,
-    "faces": 474
+    "faces": 455
   },
   "sum": {
     "pivot": 8,
-    "faces": 653
+    "faces": 649
   },
   "krab": {
     "pivot": -4,
-    "faces": 486
+    "faces": 479
   },
   "meduza": {
     "pivot": 0,
@@ -77,22 +77,406 @@
   },
   "konik": {
     "pivot": 1,
-    "faces": 368
+    "faces": 362
   },
   "rekin": {
     "pivot": 11,
-    "faces": 534
+    "faces": 525
   },
   "osmiornica": {
     "pivot": -1,
-    "faces": 740
+    "faces": 713
   },
   "latarnik": {
     "pivot": 7,
-    "faces": 554
+    "faces": 553
   },
   "skarbnik": {
     "pivot": -4,
+    "faces": 391
+  },
+  "blazenek": {
+    "pivot": 7,
+    "faces": 453
+  },
+  "pokolec": {
+    "pivot": 9,
+    "faces": 324
+  },
+  "chetonik": {
+    "pivot": 7,
+    "faces": 438
+  },
+  "kosterka": {
+    "pivot": 7,
+    "faces": 230
+  },
+  "trabka": {
+    "pivot": 13,
+    "faces": 501
+  },
+  "rozgwiazda": {
+    "pivot": -5,
+    "faces": 540
+  },
+  "jezowiec": {
+    "pivot": 0,
+    "faces": 718
+  },
+  "rogatnica": {
+    "pivot": 10,
+    "faces": 691
+  },
+  "ananasek": {
+    "pivot": 8,
+    "faces": 718
+  },
+  "papugoryba": {
+    "pivot": 11,
+    "faces": 693
+  },
+  "zolwik": {
+    "pivot": -8,
+    "faces": 748
+  },
+  "langusta": {
+    "pivot": 4,
+    "faces": 761
+  },
+  "osmiorniczka": {
+    "pivot": 0,
+    "faces": 737
+  },
+  "wstaznik": {
+    "pivot": 5,
+    "faces": 408
+  },
+  "ustnik": {
+    "pivot": 8,
+    "faces": 671
+  },
+  "skrzydlica": {
+    "pivot": 8,
+    "faces": 667
+  },
+  "mandaryn": {
+    "pivot": 7,
+    "faces": 695
+  },
+  "lisciasty": {
+    "pivot": 7,
+    "faces": 802
+  },
+  "bokser": {
+    "pivot": -2,
+    "faces": 702
+  },
+  "perloplaw": {
+    "pivot": -2,
+    "faces": 807
+  },
+  "samoglow": {
+    "pivot": 6,
+    "faces": 681
+  },
+  "bojownik": {
+    "pivot": 8,
+    "faces": 814
+  },
+  "rafogrzbiet": {
+    "pivot": 12,
+    "faces": 844
+  },
+  "perlowysmok": {
+    "pivot": 9,
+    "faces": 810
+  },
+  "karmazyn": {
+    "pivot": 9,
+    "faces": 493
+  },
+  "tasza": {
+    "pivot": 7,
+    "faces": 500
+  },
+  "igla": {
+    "pivot": 13,
+    "faces": 292
+  },
+  "szprotka": {
+    "pivot": 8,
+    "faces": 487
+  },
+  "kostka": {
+    "pivot": 7,
+    "faces": 362
+  },
+  "golec": {
+    "pivot": 10,
+    "faces": 383
+  },
+  "soplowka": {
+    "pivot": 9,
+    "faces": 658
+  },
+  "szklana": {
+    "pivot": 8,
+    "faces": 596
+  },
+  "lyzwiarka": {
+    "pivot": 8,
+    "faces": 490
+  },
+  "lodowka": {
+    "pivot": 7,
+    "faces": 349
+  },
+  "zebacz": {
+    "pivot": 7,
+    "faces": 641
+  },
+  "krabsniezny": {
+    "pivot": -5,
+    "faces": 789
+  },
+  "kalmar": {
+    "pivot": 5,
+    "faces": 581
+  },
+  "futrzak": {
+    "pivot": 9,
+    "faces": 597
+  },
+  "balwanek": {
+    "pivot": 9,
+    "faces": 713
+  },
+  "aniolek": {
+    "pivot": 0,
+    "faces": 600
+  },
+  "renifer": {
+    "pivot": 11,
+    "faces": 577
+  },
+  "pingwin": {
+    "pivot": 0,
+    "faces": 643
+  },
+  "sniezynka": {
+    "pivot": 0,
+    "faces": 704
+  },
+  "mamut": {
+    "pivot": 12,
+    "faces": 779
+  },
+  "lampion": {
+    "pivot": 0,
+    "faces": 558
+  },
+  "lodolamacz": {
+    "pivot": 13,
+    "faces": 668
+  },
+  "krolowasniegu": {
+    "pivot": 9,
+    "faces": 847
+  },
+  "rumak": {
+    "pivot": 9,
+    "faces": 848
+  },
+  "wegielek": {
+    "pivot": 7,
     "faces": 399
+  },
+  "papryczka": {
+    "pivot": 9,
+    "faces": 540
+  },
+  "zapalka": {
+    "pivot": 14,
+    "faces": 285
+  },
+  "grzanka": {
+    "pivot": 8,
+    "faces": 370
+  },
+  "iskierka": {
+    "pivot": 4,
+    "faces": 222
+  },
+  "swieczka": {
+    "pivot": 8,
+    "faces": 461
+  },
+  "smierdziuszek": {
+    "pivot": 8,
+    "faces": 604
+  },
+  "petarda": {
+    "pivot": 9,
+    "faces": 482
+  },
+  "dymek": {
+    "pivot": 7,
+    "faces": 424
+  },
+  "salamandra": {
+    "pivot": 5,
+    "faces": 668
+  },
+  "kominiarz": {
+    "pivot": 9,
+    "faces": 505
+  },
+  "szaszlyk": {
+    "pivot": 12,
+    "faces": 532
+  },
+  "bazaltowiec": {
+    "pivot": 9,
+    "faces": 525
+  },
+  "obsydianek": {
+    "pivot": 9,
+    "faces": 548
+  },
+  "kociolek": {
+    "pivot": -9,
+    "faces": 837
+  },
+  "skorpion": {
+    "pivot": 7,
+    "faces": 731
+  },
+  "kometa": {
+    "pivot": 4,
+    "faces": 606
+  },
+  "smoczek": {
+    "pivot": 7,
+    "faces": 637
+  },
+  "nietoperek": {
+    "pivot": 6,
+    "faces": 792
+  },
+  "kowal": {
+    "pivot": -4,
+    "faces": 389
+  },
+  "zolwwulkan": {
+    "pivot": -9,
+    "faces": 834
+  },
+  "samuraj": {
+    "pivot": 10,
+    "faces": 617
+  },
+  "smokwawelski": {
+    "pivot": 8,
+    "faces": 847
+  },
+  "feniks": {
+    "pivot": 6,
+    "faces": 772
+  },
+  "starybut": {
+    "pivot": 8,
+    "faces": 233
+  },
+  "osciak": {
+    "pivot": 9,
+    "faces": 264
+  },
+  "moneciak": {
+    "pivot": 9,
+    "faces": 462
+  },
+  "klucznik": {
+    "pivot": 6,
+    "faces": 237
+  },
+  "kranik": {
+    "pivot": 9,
+    "faces": 466
+  },
+  "siekiernik": {
+    "pivot": 5,
+    "faces": 278
+  },
+  "smutas": {
+    "pivot": 9,
+    "faces": 560
+  },
+  "swietlik": {
+    "pivot": 6,
+    "faces": 548
+  },
+  "ogorek": {
+    "pivot": 9,
+    "faces": 613
+  },
+  "polykacz": {
+    "pivot": 8,
+    "faces": 299
+  },
+  "zmijowiec": {
+    "pivot": 9,
+    "faces": 430
+  },
+  "duszek": {
+    "pivot": 6,
+    "faces": 420
+  },
+  "lodzik": {
+    "pivot": -6,
+    "faces": 500
+  },
+  "amfornik": {
+    "pivot": 0,
+    "faces": 606
+  },
+  "butelkowiec": {
+    "pivot": 9,
+    "faces": 380
+  },
+  "nurek": {
+    "pivot": 9,
+    "faces": 689
+  },
+  "mimik": {
+    "pivot": -2,
+    "faces": 334
+  },
+  "gorgona": {
+    "pivot": 0,
+    "faces": 520
+  },
+  "nakrecana": {
+    "pivot": 9,
+    "faces": 718
+  },
+  "gladiator": {
+    "pivot": 5,
+    "faces": 696
+  },
+  "krakenek": {
+    "pivot": 0,
+    "faces": 674
+  },
+  "kapitan": {
+    "pivot": 9,
+    "faces": 811
+  },
+  "posejdon": {
+    "pivot": 10,
+    "faces": 839
+  },
+  "atlantyda": {
+    "pivot": 12,
+    "faces": 849
   }
 }

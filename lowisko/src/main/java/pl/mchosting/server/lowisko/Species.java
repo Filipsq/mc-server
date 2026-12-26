@@ -6,7 +6,7 @@ import java.util.Locale;
 
 /**
  * All fish, 24 for every {@link Island}. The name in lower case is also the name of its models
- * (resourcepack/lowisko.py).
+ * (resourcepack/lowisko.py), and it is saved for the players, so it stays.
  */
 enum Species {
     PLOTKA(Island.PORT, "Płotka", Rarity.ZWYKLA, 0.1, 1.6, 8),
@@ -33,7 +33,115 @@ enum Species {
     LATARNIK(Island.PORT, "Latarnik", Rarity.EPICKA, 4, 38, 7),
     SKARBNIK(Island.PORT, "Krab Skarbnik", Rarity.EPICKA, 2.5, 14, -4),
     KARP(Island.PORT, "Kryształowy Karp", Rarity.LEGENDARNA, 6, 32, 8),
-    PLASZCZKA(Island.PORT, "Gwiezdna Płaszczka", Rarity.MITYCZNA, 90, 480, 9, true);
+    PLASZCZKA(Island.PORT, "Gwiezdna Płaszczka", Rarity.MITYCZNA, 90, 480, 9, true),
+
+    BLAZENEK(Island.ZATOKA, "Błazenek", Rarity.ZWYKLA, 0.02, 0.15, 7),
+    POKOLEC(Island.ZATOKA, "Pokolec Królewski", Rarity.ZWYKLA, 0.1, 0.6, 9),
+    CHETONIK(Island.ZATOKA, "Chetonik", Rarity.ZWYKLA, 0.05, 0.4, 7),
+    KOSTERKA(Island.ZATOKA, "Kosterka", Rarity.ZWYKLA, 0.1, 0.9, 7),
+    TRABKA(Island.ZATOKA, "Rybka Trąbka", Rarity.ZWYKLA, 0.2, 1.4, 13),
+    // It waves with the arm in front.
+    ROZGWIAZDA(Island.ZATOKA, "Rozgwiazda", Rarity.ZWYKLA, 0.1, 1.2, -5, true),
+    // Only its hat turns.
+    JEZOWIEC(Island.ZATOKA, "Jeżowiec w Kapeluszu", Rarity.ZWYKLA, 0.1, 0.9, 0),
+    ROGATNICA(Island.ZATOKA, "Rogatnica", Rarity.ZWYKLA, 0.4, 3.5, 10),
+    ANANASEK(Island.ZATOKA, "Ananasek", Rarity.ZWYKLA, 0.5, 2.5, 8),
+    PAPUGORYBA(Island.ZATOKA, "Papugoryba", Rarity.NIEZWYKLA, 1.5, 14, 11),
+    ZOLWIK(Island.ZATOKA, "Żółwik", Rarity.NIEZWYKLA, 2, 18, -8, true),
+    LANGUSTA(Island.ZATOKA, "Langusta", Rarity.NIEZWYKLA, 0.5, 5, 4),
+    OSMIORNICZKA(Island.ZATOKA, "Ośmiorniczka Uszatka", Rarity.NIEZWYKLA, 0.3, 2.4, 0),
+    WSTAZNIK(Island.ZATOKA, "Wstążnik Błękitny", Rarity.NIEZWYKLA, 0.2, 1.3, 5),
+    USTNIK(Island.ZATOKA, "Ustnik Cesarski", Rarity.NIEZWYKLA, 0.3, 2.2, 8),
+    SKRZYDLICA(Island.ZATOKA, "Skrzydlica", Rarity.RZADKA, 0.3, 1.5, 8),
+    MANDARYN(Island.ZATOKA, "Mandaryn", Rarity.RZADKA, 0.03, 0.2, 7),
+    LISCIASTY(Island.ZATOKA, "Konik Liściasty", Rarity.RZADKA, 0.04, 0.3, 7),
+    BOKSER(Island.ZATOKA, "Krab Bokser", Rarity.RZADKA, 0.3, 2.4, -2),
+    // The pearl in it has a face and looks around.
+    PERLOPLAW(Island.ZATOKA, "Perłopław", Rarity.EPICKA, 3, 28, -2),
+    SAMOGLOW(Island.ZATOKA, "Samogłów", Rarity.EPICKA, 180, 1_400, 6),
+    BOJOWNIK(Island.ZATOKA, "Pawi Bojownik", Rarity.EPICKA, 0.3, 2, 8),
+    RAFOGRZBIET(Island.ZATOKA, "Rafogrzbiet", Rarity.LEGENDARNA, 45, 380, 12),
+    PERLOWYSMOK(Island.ZATOKA, "Perłowy Smok", Rarity.MITYCZNA, 120, 900, 9),
+
+    KARMAZYN(Island.FIORD, "Karmazyn", Rarity.ZWYKLA, 0.4, 4.8, 9),
+    TASZA(Island.FIORD, "Tasza", Rarity.ZWYKLA, 0.5, 5.5, 7),
+    IGLA(Island.FIORD, "Lodowa Igła", Rarity.ZWYKLA, 0.05, 0.5, 13),
+    SZPROTKA(Island.FIORD, "Szprotka w Szaliku", Rarity.ZWYKLA, 0.01, 0.09, 8),
+    KOSTKA(Island.FIORD, "Rybka w Kostce Lodu", Rarity.ZWYKLA, 0.3, 2.4, 7),
+    GOLEC(Island.FIORD, "Golec", Rarity.ZWYKLA, 0.8, 9, 10),
+    SOPLOWKA(Island.FIORD, "Soplówka", Rarity.ZWYKLA, 0.3, 2.6, 9),
+    SZKLANA(Island.FIORD, "Szklana Rybka", Rarity.ZWYKLA, 0.02, 0.2, 8),
+    LYZWIARKA(Island.FIORD, "Rybka Łyżwiarka", Rarity.ZWYKLA, 0.2, 1.5, 8),
+    LODOWKA(Island.FIORD, "Ryba Lodówka", Rarity.NIEZWYKLA, 8, 60, 7),
+    ZEBACZ(Island.FIORD, "Zębacz", Rarity.NIEZWYKLA, 2, 20, 7),
+    KRABSNIEZNY(Island.FIORD, "Krab Śnieżny", Rarity.NIEZWYKLA, 0.8, 6, -5),
+    KALMAR(Island.FIORD, "Kalmar Mroźny", Rarity.NIEZWYKLA, 1, 8, 5),
+    FUTRZAK(Island.FIORD, "Pstrąg Futrzany", Rarity.NIEZWYKLA, 1, 9, 9),
+    BALWANEK(Island.FIORD, "Rybka Bałwanek", Rarity.NIEZWYKLA, 1.5, 12, 9),
+    ANIOLEK(Island.FIORD, "Morski Aniołek", Rarity.RZADKA, 0.01, 0.06, 0),
+    RENIFER(Island.FIORD, "Łosoś Renifer", Rarity.RZADKA, 3, 28, 11),
+    // Its head turns.
+    PINGWIN(Island.FIORD, "Pingwin Gapowicz", Rarity.RZADKA, 4, 22, 0),
+    SNIEZYNKA(Island.FIORD, "Śnieżynka", Rarity.RZADKA, 0.1, 0.8, 0, true),
+    MAMUT(Island.FIORD, "Rybi Mamut", Rarity.EPICKA, 90, 700, 12),
+    LAMPION(Island.FIORD, "Zimowy Lampion", Rarity.EPICKA, 2, 16, 0),
+    LODOLAMACZ(Island.FIORD, "Rekin Lodołamacz", Rarity.EPICKA, 150, 900, 13),
+    KROLOWASNIEGU(Island.FIORD, "Królowa Śniegu", Rarity.LEGENDARNA, 12, 80, 9),
+    RUMAK(Island.FIORD, "Zorzowy Rumak", Rarity.MITYCZNA, 140, 850, 9),
+
+    WEGIELEK(Island.WULKAN, "Węgielek", Rarity.ZWYKLA, 0.2, 1.8, 7),
+    PAPRYCZKA(Island.WULKAN, "Rybka Papryczka", Rarity.ZWYKLA, 0.05, 0.4, 9),
+    ZAPALKA(Island.WULKAN, "Rybka Zapałka", Rarity.ZWYKLA, 0.02, 0.2, 14),
+    GRZANKA(Island.WULKAN, "Rybka Grzanka", Rarity.ZWYKLA, 0.1, 0.8, 8),
+    ISKIERKA(Island.WULKAN, "Iskierka", Rarity.ZWYKLA, 0.01, 0.08, 4),
+    SWIECZKA(Island.WULKAN, "Rybka Świeczka", Rarity.ZWYKLA, 0.3, 2.2, 8),
+    SMIERDZIUSZEK(Island.WULKAN, "Śmierdziuszek", Rarity.ZWYKLA, 0.4, 3, 8),
+    PETARDA(Island.WULKAN, "Rybka Petarda", Rarity.ZWYKLA, 0.2, 1.6, 9),
+    DYMEK(Island.WULKAN, "Dymek", Rarity.ZWYKLA, 0.01, 0.1, 7),
+    SALAMANDRA(Island.WULKAN, "Ognista Salamandra", Rarity.NIEZWYKLA, 0.2, 1.8, 5, true),
+    KOMINIARZ(Island.WULKAN, "Kominiarz", Rarity.NIEZWYKLA, 1, 8, 9),
+    SZASZLYK(Island.WULKAN, "Rybi Szaszłyk", Rarity.NIEZWYKLA, 0.5, 4, 12),
+    BAZALTOWIEC(Island.WULKAN, "Bazaltowiec", Rarity.NIEZWYKLA, 6, 48, 9),
+    OBSYDIANEK(Island.WULKAN, "Obsydianowy Grot", Rarity.NIEZWYKLA, 2, 15, 9),
+    // It looks around from under its pot.
+    KOCIOLEK(Island.WULKAN, "Ślimak Kociołek", Rarity.NIEZWYKLA, 1.5, 12, -9),
+    SKORPION(Island.WULKAN, "Skorpion Żarowy", Rarity.RZADKA, 0.6, 5, 7),
+    KOMETA(Island.WULKAN, "Kometa", Rarity.RZADKA, 9, 70, 4),
+    SMOCZEK(Island.WULKAN, "Smoczek", Rarity.RZADKA, 4, 30, 7),
+    NIETOPEREK(Island.WULKAN, "Rybonietoperz", Rarity.RZADKA, 0.5, 4, 6),
+    KOWAL(Island.WULKAN, "Krab Kowal", Rarity.EPICKA, 5, 40, -4),
+    ZOLWWULKAN(Island.WULKAN, "Żółw Wulkan", Rarity.EPICKA, 80, 640, -9),
+    SAMURAJ(Island.WULKAN, "Obsydianowy Samuraj", Rarity.EPICKA, 14, 95, 10),
+    SMOKWAWELSKI(Island.WULKAN, "Smok Wawelski", Rarity.LEGENDARNA, 180, 1_200, 8),
+    FENIKS(Island.WULKAN, "Ognisty Feniks", Rarity.MITYCZNA, 25, 160, 6),
+
+    STARYBUT(Island.MIASTO, "Stary But", Rarity.ZWYKLA, 0.5, 3, 8),
+    OSCIAK(Island.MIASTO, "Ościak", Rarity.ZWYKLA, 0.1, 1, 9),
+    MONECIAK(Island.MIASTO, "Moneciak", Rarity.ZWYKLA, 0.05, 0.5, 9),
+    KLUCZNIK(Island.MIASTO, "Klucznik", Rarity.ZWYKLA, 0.2, 1.5, 6),
+    KRANIK(Island.MIASTO, "Kranik", Rarity.ZWYKLA, 0.6, 5, 9),
+    SIEKIERNIK(Island.MIASTO, "Siekiernik", Rarity.ZWYKLA, 0.02, 0.15, 5),
+    SMUTAS(Island.MIASTO, "Smutas", Rarity.ZWYKLA, 1, 9, 9),
+    SWIETLIK(Island.MIASTO, "Świetlik Głębinowy", Rarity.ZWYKLA, 0.01, 0.08, 6),
+    OGOREK(Island.MIASTO, "Ogórek Morski", Rarity.ZWYKLA, 0.2, 2, 9),
+    POLYKACZ(Island.MIASTO, "Połykacz", Rarity.NIEZWYKLA, 0.5, 5, 8),
+    ZMIJOWIEC(Island.MIASTO, "Żmijowiec", Rarity.NIEZWYKLA, 0.1, 1, 9),
+    DUSZEK(Island.MIASTO, "Rybi Duszek", Rarity.NIEZWYKLA, 0.01, 0.1, 6),
+    LODZIK(Island.MIASTO, "Łodzik", Rarity.NIEZWYKLA, 0.4, 3, -6),
+    // Who lives in the jar turns around, the jar stands still.
+    AMFORNIK(Island.MIASTO, "Amfornik", Rarity.NIEZWYKLA, 3, 25, 0),
+    BUTELKOWIEC(Island.MIASTO, "List w Butelce", Rarity.NIEZWYKLA, 0.4, 2.5, 9),
+    NUREK(Island.MIASTO, "Miedziany Nurek", Rarity.RZADKA, 12, 80, 9),
+    // It shows its tongue.
+    MIMIK(Island.MIASTO, "Skrzynia Mimik", Rarity.RZADKA, 10, 90, -2),
+    GORGONA(Island.MIASTO, "Gorgona", Rarity.RZADKA, 2, 18, 0),
+    NAKRECANA(Island.MIASTO, "Nakręcana Rybka", Rarity.RZADKA, 3, 20, 9),
+    GLADIATOR(Island.MIASTO, "Homar Gladiator", Rarity.EPICKA, 6, 45, 5),
+    // The ship in its arms rocks.
+    KRAKENEK(Island.MIASTO, "Mały Kraken", Rarity.EPICKA, 20, 180, 0),
+    KAPITAN(Island.MIASTO, "Kapitan Widmo", Rarity.EPICKA, 30, 240, 9),
+    POSEJDON(Island.MIASTO, "Król Posejdon", Rarity.LEGENDARNA, 200, 1_600, 10),
+    ATLANTYDA(Island.MIASTO, "Ostatnia Atlantyda", Rarity.MITYCZNA, 900, 6_000, 12);
 
     final Island island;
     final String label;
