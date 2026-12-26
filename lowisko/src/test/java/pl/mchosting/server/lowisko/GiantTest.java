@@ -55,6 +55,22 @@ final class GiantTest {
     }
 
     @Test
+    void theFishOfTheOpenSeaPayLikeTheFarthestIslandOfThePlayer() {
+        Journal journal = new Journal();
+        assertEquals(Island.PORT, journal.farthest());
+        long beginner = Giant.LEWIATAN.pays(journal);
+        assertTrue(beginner > Boat.LODZ.price && beginner < Boat.KUTER.price, "a gift, but not the next island");
+        long own = Giant.MANTA.pays(journal);
+        journal.sights.add(Island.FIORD.id());
+        journal.sights.add(Island.ZATOKA.id());
+        assertEquals(Island.FIORD, journal.farthest());
+        assertEquals(beginner * Island.FIORD.worth / Island.PORT.worth, Giant.LEWIATAN.pays(journal));
+        assertEquals(own, Giant.MANTA.pays(journal), "those of an island always pay the same");
+        journal.giants.put(Giant.MANTA, 600);
+        assertEquals(own / 5, Giant.MANTA.pays(journal));
+    }
+
+    @Test
     void theHarpoonAndTheWinchMakeItShorter() {
         Journal journal = new Journal();
         assertEquals(1, Giant.TUNCZYK.tires(journal));

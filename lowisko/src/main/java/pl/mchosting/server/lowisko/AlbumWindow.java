@@ -259,10 +259,14 @@ final class AlbumWindow extends Window {
                             best == null ? Material.GRAY_DYE : Material.TROPICAL_FISH,
                             best == null ? "<gray><b>???" : "<#ffc93c><b>" + giant.label,
                             best == null
-                                    ? List.of("<gray>Pływa tu: <white>" + where)
+                                    ? List.of(
+                                            "<gray>Pływa tu: <white>" + where,
+                                            "<gray>Za pierwsze zdjęcie: <#ffc93c>" + Words.shells(giant.pays(journal)))
                                     : List.of(
-                                            "<gray>Rekord: <white>" + Fish.weight(best),
-                                            "<gray>Pływa tu: <white>" + where)),
+                                            "<gray>Rekord: <white>" + Photo.weight(best),
+                                            "<gray>Pływa tu: <white>" + where,
+                                            "<gray>Za następne zdjęcie: <#ffc93c>"
+                                                    + Words.shells(giant.pays(journal)))),
                     null);
         }
     }

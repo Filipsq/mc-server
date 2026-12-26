@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/oak_boat","display":{"gui":{"rotation":[0,0,0],"translation":[0,0,0],"scale":[2.9083870967741934,2.9083870967741934,2.9083870967741934]}}}
+{"parent":"mchosting:item/lowisko/lodka_zaglowka","display":{"gui":{"rotation":[24,-40,0],"translation":[-0.0,-0.0,0],"scale":[2.392,2.392,2.392]}}}

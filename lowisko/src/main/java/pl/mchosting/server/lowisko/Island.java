@@ -5,10 +5,10 @@ import java.util.Locale;
 /** An island with its waters, its own 24 fish and its own page of the album. Nobody buys a ticket: players sail there. */
 enum Island {
     PORT("Port Latarnia", 0, 0, Water.CALM, 100, 0xFFC93C, "Latarnik", "Czapka latarnika"),
-    ZATOKA("Koralowa Zatoka", -270, 150, Water.CALM, 150, 0xFF7FA8, "Poławiacz Pereł", "Naszyjnik z koralu"),
-    FIORD("Zamarznięty Fiord", -330, -260, Water.ICE, 220, 0x8FE9FF, "Władca Lodu", "Futrzana czapa"),
-    WULKAN("Wulkaniczna Grota", -640, 130, Water.HOT, 320, 0xFF7A3C, "Serce Wulkanu", "Maska z obsydianu"),
-    MIASTO("Zatopione Miasto", -700, -220, Water.STORM, 450, 0x5FE0C8, "Odkrywca Głębin", "Korona głębin");
+    ZATOKA("Koralowa Zatoka", -270, 150, Water.CALM, 350, 0xFF7FA8, "Poławiacz Pereł", "Naszyjnik z koralu"),
+    FIORD("Zamarznięty Fiord", -330, -260, Water.ICE, 800, 0x8FE9FF, "Władca Lodu", "Futrzana czapa"),
+    WULKAN("Wulkaniczna Grota", -640, 130, Water.HOT, 1_800, 0xFF7A3C, "Serce Wulkanu", "Maska z obsydianu"),
+    MIASTO("Zatopione Miasto", -700, -220, Water.STORM, 4_000, 0x5FE0C8, "Odkrywca Głębin", "Korona głębin");
 
     /** Fish of every rarity on one island, from the commonest: together one page. */
     private static final int[] SLOTS = {9, 6, 4, 3, 1, 1};
@@ -25,7 +25,10 @@ enum Island {
 
     final Water water;
 
-    /** What fish are worth here, in percent of the prices of the port. */
+    /**
+     * What fish are worth here, in percent of the prices of the port. Every new island brings about two and a half times
+     * more, so that its boat and rods can be paid for in an hour or two; {@code GrowthTest} watches over that.
+     */
     final int worth;
 
     /** Its colour in texts and on the map. */

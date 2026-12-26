@@ -33,9 +33,6 @@ final class Giants implements Part, Shoal {
 
     private static final int AT_SEA = 3;
 
-    /** Every picture of a kind after the first brings this part of its shells. */
-    static final int AGAIN = 5;
-
     /** Kinds of big fish for the rod of the titan. */
     static final int KINDS = 10;
 
@@ -192,7 +189,7 @@ final class Giants implements Part, Shoal {
         Integer before = journal.giants.get(giant);
         boolean first = before == null;
         boolean record = !first && kilograms > before;
-        long shells = first ? giant.shells : giant.shells / AGAIN;
+        long shells = giant.pays(journal);
         journal.giants.merge(giant, kilograms, Math::max);
         journal.purse = journal.purse.plus(shells);
         String more = "";

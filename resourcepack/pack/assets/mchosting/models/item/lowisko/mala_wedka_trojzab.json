@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/fishing_rod","display":{"gui":{"rotation":[0,0,0],"translation":[0,0,0],"scale":[0.98,0.98,0.98]}}}
+{"parent":"mchosting:item/lowisko/wedka_trojzab","display":{"gui":{"rotation":[20,-50,0],"translation":[-1.32,1.56,0],"scale":[0.719,0.719,0.719]}}}

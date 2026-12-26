@@ -14,7 +14,7 @@ enum Power {
     ZAR("Żar magmy", "Ryby wychodzą usmażone: od razu dostajesz 40% ich ceny więcej."),
     OBSYDIAN("Obsydianowa żyłka", "Raz w każdym holu ratuje rybę, która już się zrywa."),
     BURZA("Burza", "Trzy idealne hole z rzędu przywołują piorun i epicką rybę."),
-    DUCHY("Łowca duchów", "Widmowe ryby trafiają się dziesięć razy częściej."),
+    DUCHY("Łowca duchów", "Widmowe ryby trafiają się dwadzieścia razy częściej."),
     SPIEW("Śpiew syreny", "Po złowionej rybie następna bierze dwa razy szybciej."),
     TROJZAB("Trójząb króla", "Za rybę z idealnego holu dostajesz podwójną zapłatę."),
     TYTAN("Siła tytana", "Żadna ryba nie jest za ciężka, a biorą same większe."),

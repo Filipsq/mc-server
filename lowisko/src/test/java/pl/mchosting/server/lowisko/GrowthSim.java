@@ -15,7 +15,7 @@ import java.util.function.ToLongFunction;
  * A player made of numbers: fishes, sells, saves for the next boat, buys the rod of every new island and small things on
  * the way, sails on as soon as the boat can. The rolls are those of the game ({@link Journal#bite}, {@link
  * Mutation#roll}, {@link Fish#of}); the times are those of {@code Angler} and of the careful hand of {@code ReelTest},
- * made longer for a child. {@link Prices2} holds the prices, so other tables can be tried without touching the game.
+ * made longer for a child.
  */
 final class GrowthSim {
 
@@ -34,66 +34,6 @@ final class GrowthSim {
     static final Hands USUAL = new Hands("zwykły gracz", 1.5, 80, 5, 5, 15, 120);
     static final Hands CLUMSY = new Hands("gra słabo (traci 30% ryb)", 2.0, 40, 30, 15, 30, 120);
     static final Hands SKILLED = new Hands("gra świetnie", 1.1, 95, 1, 1, 0, 60);
-
-    /** The prices and the worth of fish that are tried. */
-    record Prices2(String label, Map<Enum<?>, Long> changed, Map<Island, Integer> worth) {
-
-        static final Prices2 GAME = new Prices2("jak w grze", Map.of(), Map.of());
-
-        /** What the notes recommend. */
-        static final Prices2 BETTER = new Prices2(
-                "propozycja",
-                Map.ofEntries(
-                        Map.entry(Boat.ZAGLOWKA, 3_200L),
-                        Map.entry(Boat.KUTER, 5_500L),
-                        Map.entry(Boat.PAROWIEC, 30_000L),
-                        Map.entry(Boat.FREGATA, 125_000L),
-                        Map.entry(Rod.KORALOWA, 3_000L),
-                        Map.entry(Rod.PODWOJNA, 3_600L),
-                        Map.entry(Rod.PERLOWA, 4_500L),
-                        Map.entry(Rod.LODOWA, 11_000L),
-                        Map.entry(Rod.WIELORYBNIKA, 14_000L),
-                        Map.entry(Rod.MAGNETYCZNA, 17_000L),
-                        Map.entry(Rod.MAGMOWA, 40_000L),
-                        Map.entry(Rod.OBSYDIANOWA, 48_000L),
-                        Map.entry(Rod.BURZOWA, 58_000L),
-                        Map.entry(Rod.WIDMOWA, 140_000L),
-                        Map.entry(Rod.SYRENIA, 165_000L),
-                        Map.entry(Rod.TROJZAB, 200_000L),
-                        Map.entry(Giant.MANTA, 1_000L),
-                        Map.entry(Giant.REKIN_MLOT, 1_300L),
-                        Map.entry(Giant.NARWAL, 4_500L),
-                        Map.entry(Giant.ORKA, 5_500L),
-                        Map.entry(Giant.MURENA, 16_000L),
-                        Map.entry(Giant.REKIN_ZAR, 20_000L),
-                        Map.entry(Giant.KALAMARNICA, 55_000L),
-                        Map.entry(Giant.MEGALODON, 70_000L),
-                        Map.entry(Giant.PLETWAL, 30_000L),
-                        Map.entry(Giant.LEWIATAN, 150_000L)),
-                Map.of(Island.ZATOKA, 350, Island.FIORD, 800, Island.WULKAN, 1_800, Island.MIASTO, 4_000));
-
-        long rod(Rod rod) {
-            return changed.getOrDefault(rod, rod.price);
-        }
-
-        long boat(Boat boat) {
-            return changed.getOrDefault(boat, boat.price);
-        }
-
-        long upgrade(Upgrade upgrade, int level) {
-            // A changed first level moves the later ones by as much.
-            long first = changed.getOrDefault(upgrade, upgrade.price(1));
-            return upgrade.price(level) * first / upgrade.price(1);
-        }
-
-        long giant(Giant giant) {
-            return changed.getOrDefault(giant, giant.shells);
-        }
-
-        long value(Island island, long value) {
-            return value * worth.getOrDefault(island, island.worth) / island.worth;
-        }
-    }
 
     static final int MINUTE = 1200;
     static final long NEVER = Long.MAX_VALUE;
@@ -183,17 +123,15 @@ final class GrowthSim {
 
         private final Random random;
         private final Hands hands;
-        private final Prices2 prices;
         private Island at = Island.PORT;
         private long tick = ARRIVE;
         private long giant = 0;
         private long earned;
         private int quarter;
 
-        Run(long seed, Hands hands, Prices2 prices) {
+        Run(long seed, Hands hands) {
             this.random = new Random(seed);
             this.hands = hands;
-            this.prices = prices;
             earn(SIGHTS.get(Island.PORT));
         }
 
@@ -291,12 +229,12 @@ final class GrowthSim {
             giant = tick;
             spend(GIANT_FIGHT);
             if (random.nextInt(100) < 75) {
-                long pays = Arrays.stream(Giant.values())
+                List<Giant> here = Arrays.stream(Giant.values())
                         .filter(kind -> kind.island == at)
-                        .mapToLong(prices::giant)
-                        .min()
-                        .orElse(0);
-                earn(pays);
+                        .toList();
+                Giant met = here.get(random.nextInt(here.size()));
+                earn(met.pays(journal));
+                journal.giants.put(met, met.lightest);
                 first("wielka ryba");
             }
         }
@@ -330,7 +268,7 @@ final class GrowthSim {
         private Map.Entry<Long, Enum<?>> wanted() {
             TreeMap<Long, Enum<?>> things = new TreeMap<>();
             Boat goal = goal();
-            long most = goal == null ? NEVER : prices.boat(goal);
+            long most = goal == null ? NEVER : goal.price;
             if (goal != null) {
                 things.put(most, goal);
             }
@@ -339,15 +277,15 @@ final class GrowthSim {
                 Arrays.stream(Rod.values())
                         .filter(rod -> rod.island == island && rod.price > 0 && reaches(island))
                         .limit(RODS)
-                        .filter(rod -> !journal.rods.contains(rod) && prices.rod(rod) <= most)
-                        .forEach(rod -> things.putIfAbsent(prices.rod(rod), rod));
+                        .filter(rod -> !journal.rods.contains(rod) && rod.price <= most)
+                        .forEach(rod -> things.putIfAbsent(rod.price, rod));
             }
             if (journal.boat != Boat.TRATWA) {
                 for (Upgrade upgrade : Upgrade.values()) {
                     int next = journal.level(upgrade) + 1;
                     // Small things on the way, not instead of the boat.
-                    if (next <= upgrade.most() && prices.upgrade(upgrade, next) <= most / 2) {
-                        things.putIfAbsent(prices.upgrade(upgrade, next), upgrade);
+                    if (next <= upgrade.most() && upgrade.price(next) <= most / 2) {
+                        things.putIfAbsent(upgrade.price(next), upgrade);
                     }
                 }
             }
@@ -357,7 +295,7 @@ final class GrowthSim {
         private boolean affordable() {
             Map.Entry<Long, Enum<?>> thing = wanted();
             long net = journal.net.stream()
-                    .mapToLong(fish -> prices.value(fish.island(), Shop.pays(journal, fish)))
+                    .mapToLong(fish -> Shop.pays(journal, fish))
                     .sum();
             return thing != null && journal.purse.shells() + net >= thing.getKey();
         }
@@ -366,7 +304,7 @@ final class GrowthSim {
             spend(TRIP);
             long pays = 0;
             for (Catch fish : journal.net) {
-                pays += prices.value(fish.island(), Shop.pays(journal, fish));
+                pays += Shop.pays(journal, fish);
             }
             journal.sold += journal.net.size();
             journal.net.clear();
@@ -417,10 +355,10 @@ final class GrowthSim {
         }
     }
 
-    static List<Run> runs(int count, Hands hands, Prices2 prices, int hours) {
+    static List<Run> runs(int count, Hands hands, int hours) {
         List<Run> runs = new ArrayList<>();
         for (int seed = 0; seed < count; seed++) {
-            runs.add(new Run(seed, hands, prices).play(60L * MINUTE * hours));
+            runs.add(new Run(seed, hands).play(60L * MINUTE * hours));
         }
         return runs;
     }
@@ -436,12 +374,11 @@ final class GrowthSim {
         return minutes(runs, run -> run.when(what), 0.5);
     }
 
-    static String table(Hands hands, Prices2 prices, int count) {
-        List<Run> runs = runs(count, hands, prices, 12);
+    static String table(Hands hands, int count) {
+        List<Run> runs = runs(count, hands, 12);
         StringBuilder out = new StringBuilder();
         out.append(String.format(
-                "== %s, ceny: %s, %d prób; minuty: najszybsza 1/10 | środek | najwolniejsza 1/10%n",
-                hands.label, prices.label, count));
+                "== %s, %d prób; minuty: najszybsza 1/10 | środek | najwolniejsza 1/10%n", hands.label, count));
         for (String what : List.of(
                 "BAMBUSOWA",
                 "LODZ",

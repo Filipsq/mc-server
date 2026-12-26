@@ -25,7 +25,7 @@ final class EconomyTest {
         assertEquals(10, Prices.value(Island.PORT, Rarity.ZWYKLA, 334, PLAIN));
         assertEquals(20, Prices.value(Island.PORT, Rarity.ZWYKLA, 1000, PLAIN));
         assertEquals(1800, Prices.value(Island.PORT, Rarity.MITYCZNA, 1000, PLAIN));
-        assertEquals(30, Prices.value(Island.ZATOKA, Rarity.ZWYKLA, 1000, PLAIN));
+        assertEquals(70, Prices.value(Island.ZATOKA, Rarity.ZWYKLA, 1000, PLAIN));
         assertEquals(500, Prices.value(Island.PORT, Rarity.ZWYKLA, 1000, Optional.of(Mutation.WIDMOWA)));
         // Rounded down, but a fish is never worth nothing; a share outside 0 to 1000 changes nothing.
         assertEquals(
@@ -261,7 +261,7 @@ final class EconomyTest {
         assertEquals(1, journal.orders);
         assertEquals(0, orders);
         assertEquals(450 + Tasks.ORDER_PAYS, journal.purse.shells());
-        assertEquals(225, PageReward.PIETNASCIE.shells(Island.ZATOKA));
+        assertEquals(525, PageReward.PIETNASCIE.shells(Island.ZATOKA));
     }
 
     @Test

@@ -16,30 +16,27 @@ final class GrowthTest {
     /** The first evening: the boat after a quarter of an hour, the second island in the first half hour. */
     @Test
     void theFirstHalfHourAlreadyBringsABoatAndASecondIsland() {
-        List<GrowthSim.Run> runs = GrowthSim.runs(PLAYERS, GrowthSim.USUAL, GrowthSim.Prices2.GAME, 1);
+        List<GrowthSim.Run> runs = GrowthSim.runs(PLAYERS, GrowthSim.USUAL, 1);
         near(runs, "LODZ", 7, 15);
         near(runs, "ZATOKA", 8, 25);
         // Also for somebody who plays badly.
-        near(GrowthSim.runs(PLAYERS, GrowthSim.CLUMSY, GrowthSim.Prices2.GAME, 1), "ZATOKA", 8, 30);
+        near(GrowthSim.runs(PLAYERS, GrowthSim.CLUMSY, 1), "ZATOKA", 8, 30);
     }
 
-    /** The recommended prices lead through all five islands in about seven hours. */
+    /** All five islands take about seven hours. */
     @Test
-    void theRecommendedPricesOpenAnIslandWhenTheyShould() throws IOException {
-        List<GrowthSim.Run> runs = GrowthSim.runs(PLAYERS, GrowthSim.USUAL, GrowthSim.Prices2.BETTER, 10);
-        near(runs, "LODZ", 7, 15);
-        near(runs, "ZATOKA", 8, 25);
-        near(runs, "KUTER", 75, 110);
-        near(runs, "PAROWIEC", 180, 235);
-        near(runs, "FREGATA", 370, 450);
-
+    void thePricesOpenAnIslandWhenTheyShould() throws IOException {
         StringBuilder out = new StringBuilder();
         for (GrowthSim.Hands hands : List.of(GrowthSim.USUAL, GrowthSim.CLUMSY, GrowthSim.SKILLED)) {
-            out.append(GrowthSim.table(hands, GrowthSim.Prices2.GAME, PLAYERS));
-            out.append(GrowthSim.table(hands, GrowthSim.Prices2.BETTER, PLAYERS));
+            out.append(GrowthSim.table(hands, PLAYERS));
         }
         Files.createDirectories(Path.of("build/rozwoj"));
         Files.writeString(Path.of("build/rozwoj/rozwoj.txt"), out);
+
+        List<GrowthSim.Run> runs = GrowthSim.runs(PLAYERS, GrowthSim.USUAL, 10);
+        near(runs, "KUTER", 75, 110);
+        near(runs, "PAROWIEC", 180, 235);
+        near(runs, "FREGATA", 370, 450);
     }
 
     private static void near(List<GrowthSim.Run> runs, String what, int least, int most) {

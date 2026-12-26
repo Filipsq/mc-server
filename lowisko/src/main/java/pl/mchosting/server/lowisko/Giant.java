@@ -10,18 +10,18 @@ import java.util.random.RandomGenerator;
 enum Giant {
     SUM_OLBRZYM("Sum Olbrzym", Island.PORT, 160, 420, 2, 4.5, 350),
     TUNCZYK("Tuńczyk Błękitny", Island.PORT, 220, 680, 2, 4, 450),
-    MANTA("Królewska Manta", Island.ZATOKA, 500, 1_800, 2, 6, 900),
-    REKIN_MLOT("Rekin Młot", Island.ZATOKA, 230, 580, 3, 5, 1_100),
-    NARWAL("Narwal", Island.FIORD, 800, 1_600, 3, 6, 2_600),
-    ORKA("Orka", Island.FIORD, 3_000, 6_000, 3, 8, 3_200),
-    MURENA("Lawowa Murena", Island.WULKAN, 400, 900, 3, 7, 7_000),
-    REKIN_ZAR("Magmowy Rekin", Island.WULKAN, 1_200, 2_400, 4, 7, 8_500),
-    KALAMARNICA("Wielka Kałamarnica", Island.MIASTO, 300, 750, 4, 9, 18_000),
-    MEGALODON("Megalodon", Island.MIASTO, 20_000, 48_000, 4, 11, 22_000),
+    MANTA("Królewska Manta", Island.ZATOKA, 500, 1_800, 2, 6, 1_200),
+    REKIN_MLOT("Rekin Młot", Island.ZATOKA, 230, 580, 3, 5, 1_500),
+    NARWAL("Narwal", Island.FIORD, 800, 1_600, 3, 6, 4_500),
+    ORKA("Orka", Island.FIORD, 3_000, 6_000, 3, 8, 5_500),
+    MURENA("Lawowa Murena", Island.WULKAN, 400, 900, 3, 7, 14_000),
+    REKIN_ZAR("Magmowy Rekin", Island.WULKAN, 1_200, 2_400, 4, 7, 17_000),
+    KALAMARNICA("Wielka Kałamarnica", Island.MIASTO, 300, 750, 4, 9, 40_000),
+    MEGALODON("Megalodon", Island.MIASTO, 20_000, 48_000, 4, 11, 50_000),
     /** Swims between all islands. */
-    PLETWAL("Płetwal Błękitny", null, 80_000, 150_000, 4, 14, 12_000),
+    PLETWAL("Płetwal Błękitny", null, 80_000, 150_000, 4, 14, 30_000),
     /** Comes to the Abyss now and then, for everybody at once. */
-    LEWIATAN("Lewiatan", null, 200_000, 400_000, 6, 18, 40_000);
+    LEWIATAN("Lewiatan", null, 200_000, 400_000, 6, 18, 75_000);
 
     /** A rod is weak for a fish that is this many times heavier than what it carries. */
     private static final int HEAVY = 400;
@@ -43,8 +43,11 @@ enum Giant {
     /** From nose to tail in blocks. */
     final double length;
 
-    /** Shells for the first picture; later ones bring a fifth. */
-    final long shells;
+    /** Every picture of a kind after the first brings this part of its shells. */
+    private static final int AGAIN = 5;
+
+    /** Shells for the first picture, in the open sea for somebody who has been to the last island; see {@link #pays}. */
+    private final long shells;
 
     Giant(String label, Island island, int lightest, int heaviest, int rounds, double length, long shells) {
         this.label = label;
@@ -99,6 +102,15 @@ enum Giant {
     /** The whale and Lewiatan are too much for a small rod: they can be won with it, but it takes much longer. */
     boolean strains(Rod rod) {
         return rod.carries < lightest / HEAVY;
+    }
+
+    /**
+     * Shells for a picture with it now. The fish of the open sea come to beginners as well: they pay everybody like the
+     * farthest island they have been to, so that nobody gets the best boat for one lucky catch.
+     */
+    long pays(Journal journal) {
+        long first = island == null ? shells * journal.farthest().worth / Island.MIASTO.worth : shells;
+        return journal.giants.containsKey(this) ? first / AGAIN : first;
     }
 
     /** The weight of one of them in kilograms; very heavy ones are rare. */

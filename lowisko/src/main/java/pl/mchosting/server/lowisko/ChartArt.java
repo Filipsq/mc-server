@@ -133,7 +133,8 @@ final class ChartArt {
                     Sea.Ground ground = Sea.ground(wx, wz);
                     Kind seen = roof[place];
                     int level = Math.max(ground.top(), top[place]);
-                    if (seen == null && ground.top() >= Sea.LEVEL) {
+                    // The halls inside of a mountain are drawn too, but from above one sees its peak.
+                    if ((seen == null || ground.top() > top[place]) && ground.top() >= Sea.LEVEL) {
                         seen = kind(ground.at(wx, ground.top(), wz));
                     }
                     if (seen != null) {

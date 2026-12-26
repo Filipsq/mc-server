@@ -56,7 +56,7 @@ final class KnackTest {
         double usual = seen[Power.BRAK.ordinal()] / (double) fish;
         assertEquals(2, seen[Power.KORAL.ordinal()] / (double) fish / usual, 0.2);
         assertTrue(seen[Power.TECZA.ordinal()] / (double) fish > 1.0 / Knack.RAINBOW);
-        assertEquals(0.01, ghosts / (double) fish, 0.002);
+        assertEquals(0.02, ghosts / (double) fish, 0.003);
     }
 
     @Test
@@ -81,7 +81,7 @@ final class KnackTest {
             long shells = knack.bite(Island.FIORD, journal, random).chest();
             if (shells > 0) {
                 chests++;
-                assertTrue(shells >= 132 && shells <= 440, "shells " + shells);
+                assertTrue(shells >= 480 && shells <= 1600, "shells " + shells);
             }
         }
         assertEquals(1000, chests, 120);

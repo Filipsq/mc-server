@@ -8,10 +8,10 @@ import java.util.Set;
 enum Boat {
     TRATWA("Tratwa", 5, 1, 0, Water.CALM),
     LODZ("Łódź Wiosłowa", 7, 2, 900, Water.CALM),
-    ZAGLOWKA("Żaglówka", 10.5, 2, 4_000, Water.CALM),
-    KUTER("Kuter", 8.5, 3, 9_000, Water.CALM, Water.ICE),
-    PAROWIEC("Parowiec", 10, 3, 45_000, Water.CALM, Water.ICE, Water.HOT),
-    FREGATA("Fregata", 11.5, 4, 160_000, Water.values()),
+    ZAGLOWKA("Żaglówka", 10.5, 2, 3_200, Water.CALM),
+    KUTER("Kuter", 8.5, 3, 5_500, Water.CALM, Water.ICE),
+    PAROWIEC("Parowiec", 10, 3, 30_000, Water.CALM, Water.ICE, Water.HOT),
+    FREGATA("Fregata", 11.5, 4, 125_000, Water.values()),
     // Not for sale: for the full album of all islands.
     WIDMO("Widmowy Okręt", 14, 4, 0, Water.values());
 

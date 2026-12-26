@@ -283,7 +283,7 @@ class Palette:
 SIDES = {"west": (-1, 0, 0), "east": (1, 0, 0), "down": (0, -1, 0), "up": (0, 1, 0), "north": (0, 0, -1), "south": (0, 0, 1)}
 
 
-def boxes(cubes, inner, axes):
+def boxes(cubes, inner=frozenset(), axes=(2, 1, 0)):
     """Joins cubes of one colour into boxes, first along the first axis. The inner ones fit to every colour."""
     left = {p: colour for p, colour in cubes.items() if p not in inner}
     for start in sorted(left, key=lambda p: (p[1], p[0], p[2])):
@@ -320,7 +320,7 @@ def shape(cubes, solid, inner, axes):
     return found
 
 
-def model(cubes, palette, picture):
+def model(cubes, palette, picture="paleta"):
     solid = {p for p, colour in cubes.items() if "~" not in colour}
     unseen = {p for p in solid if all((p[0] + a, p[1] + b, p[2] + c) in solid for a, b, c in SIDES.values())}
     best = min((shape(cubes, solid, inner, axes) for axes in itertools.permutations(range(3)) for inner in (unseen, set())),

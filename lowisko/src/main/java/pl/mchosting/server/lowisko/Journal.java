@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.BitSet;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -127,6 +128,14 @@ final class Journal {
 
     /** Mutations whose first catch was rewarded. */
     final Set<Mutation> oddities = EnumSet.noneOf(Mutation.class);
+
+    /** The island with the dearest fish among those the player has been to. */
+    Island farthest() {
+        return Arrays.stream(Island.values())
+                .filter(island -> sights.contains(island.id()))
+                .max(Comparator.comparingInt(island -> island.worth))
+                .orElse(Island.PORT);
+    }
 
     /** Casts with fresh bait that are left, and the day the last ones were given; see {@link Bait}. */
     int bait;
