@@ -28,8 +28,10 @@ final class Journal {
 
     static final int VERSION = 1;
 
-    /** Fish the keepnet holds; a cast into a full net should be refused, see {@link #full()}. */
+    /** Fish the keepnet holds without {@link Upgrade#LADOWNIA}, and how many more with every level of it. */
     static final int NET = 250;
+
+    static final int HOLD = 50;
 
     /**
      * A journal as it was read.
@@ -149,8 +151,13 @@ final class Journal {
         return rarity;
     }
 
+    /** Fish that fit into the net. */
+    int room() {
+        return NET + HOLD * level(Upgrade.LADOWNIA);
+    }
+
     boolean full() {
-        return net.size() >= NET;
+        return net.size() >= room();
     }
 
     /** A fish of this game is out of the water. */
@@ -191,7 +198,7 @@ final class Journal {
         caught++;
         dry.put(island, rarity == Rarity.MITYCZNA ? 0 : dry.getOrDefault(island, 0) + 1);
         net.add(fish);
-        if (net.size() > NET) {
+        if (net.size() > room()) {
             for (int place = 0; place < net.size(); place++) {
                 if (!net.get(place).kept()) {
                     Shop.sell(this, place);

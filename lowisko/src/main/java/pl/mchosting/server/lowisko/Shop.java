@@ -23,7 +23,15 @@ final class Shop {
         NOT_SOLD
     }
 
+    /** With ice in the hold fish stay fresh: the fisherman pays so many percent more for every level. */
+    static final int ICE = 3;
+
     private Shop() {}
+
+    /** What the fisherman pays this player for a fish. */
+    static long pays(Journal journal, Catch fish) {
+        return fish.value() * (100 + ICE * journal.level(Upgrade.LADOWNIA)) / 100;
+    }
 
     /** "Sell all": every ordinary fish. First catches, records and mutations stay in the net. */
     static Receipt sellAll(Journal journal) {
@@ -49,16 +57,27 @@ final class Shop {
 
     /** One fish the player picked, whatever it is. */
     static long sell(Journal journal, int place) {
-        long shells = journal.net.remove(place).value();
+        long shells = pays(journal, journal.net.remove(place));
         journal.purse = journal.purse.plus(shells);
         journal.sold++;
         journal.earned = Math.min(Purse.MOST, journal.earned + shells);
         return shells;
     }
 
+    /** What "sell all" would bring now. */
+    static long ordinary(Journal journal) {
+        return journal.net.stream()
+                .filter(fish -> !fish.kept())
+                .mapToLong(fish -> pays(journal, fish))
+                .sum();
+    }
+
     /** What the special fish in the net would bring, to ask the player before they are sold. */
     static long special(Journal journal) {
-        return journal.net.stream().filter(Catch::kept).mapToLong(Catch::value).sum();
+        return journal.net.stream()
+                .filter(Catch::kept)
+                .mapToLong(fish -> pays(journal, fish))
+                .sum();
     }
 
     static Answer buy(Journal journal, Rod rod) {

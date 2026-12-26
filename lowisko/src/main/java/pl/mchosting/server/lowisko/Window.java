@@ -1,0 +1,156 @@
+package pl.mchosting.server.lowisko;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.SoundCategory;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemFlag;
+import org.bukkit.inventory.ItemStack;
+
+/**
+ * A window with six rows of slots. Everything that changes is painted anew by opening it again. The lower left corner is
+ * the same everywhere: a door leads back to the window before, a red cross closes the game's own windows.
+ */
+abstract class Window implements InventoryHolder {
+
+    /** Clicks this soon after the window came belong to the one before: the second half of a double click. */
+    private static final int EARLY = 5;
+
+    private static final int CORNER = 45;
+
+    final LowiskoPlugin game;
+    final Player player;
+    final Journal journal;
+    final boolean pictures;
+
+    private final Map<Integer, Runnable> clicks = new HashMap<>();
+    private Inventory inventory;
+    private int opened;
+
+    Window(LowiskoPlugin game, Player player, Journal journal) {
+        this.game = game;
+        this.player = player;
+        this.journal = journal;
+        this.pictures = player.hasResourcePack();
+    }
+
+    /** The name in the bar on top. */
+    abstract String name();
+
+    /** The small line under the name. */
+    abstract String under();
+
+    abstract void paint(WindowArt art);
+
+    /** Puts things into the slots. */
+    abstract void fill();
+
+    /** The window to go back to, or null: then this one is closed. */
+    Window back() {
+        return null;
+    }
+
+    @Override
+    public final Inventory getInventory() {
+        return inventory;
+    }
+
+    final void open() {
+        WindowArt art = new WindowArt();
+        if (pictures) {
+            art.picture("okno", 0, 0);
+            art.text(WindowArt.Size.L, 10, 10, name(), WindowArt.WHITE);
+            art.text(WindowArt.Size.S, 23, 10, under(), 0x0B3350);
+            art.right(WindowArt.Size.M, 11, 165, Market.number(journal.purse.shells()), WindowArt.GOLD);
+            paint(art);
+            art.picture("maly", 107, 7);
+        }
+        inventory = game.getServer().createInventory(this, 54, pictures ? art.title() : Texts.text("<b>" + name()));
+        clicks.clear();
+        fill();
+        Window before = back();
+        put(
+                CORNER,
+                icon(
+                        before == null ? "gui/close" : "gui/back",
+                        before == null ? Material.BARRIER : Material.OAK_DOOR,
+                        before == null ? "<red><b>Zamknij" : "<yellow><b>Wróć"),
+                () -> {
+                    if (before == null) {
+                        player.closeInventory();
+                    } else {
+                        before.open();
+                    }
+                });
+        opened = game.getServer().getCurrentTick();
+        player.openInventory(inventory);
+    }
+
+    final void click(int slot) {
+        Runnable action = clicks.get(slot);
+        if (action != null && game.getServer().getCurrentTick() - opened >= EARLY) {
+            action.run();
+        }
+    }
+
+    final void put(int slot, ItemStack item, Runnable action) {
+        inventory.setItem(slot, item);
+        if (action != null) {
+            clicks.put(slot, action);
+        }
+    }
+
+    /** One painted button over several slots in a row. */
+    final void button(int first, int last, Material plain, String name, List<String> lore, Runnable action) {
+        for (int slot = first; slot <= last; slot++) {
+            // Without the pack one thing in the middle is enough.
+            if (pictures || slot == (first + last) / 2) {
+                put(slot, icon("gui/blank", plain, name, lore), action);
+            }
+        }
+    }
+
+    final ItemStack icon(String model, Material plain, String name, String... lore) {
+        return icon(model, plain, name, List.of(lore));
+    }
+
+    final ItemStack icon(String model, Material plain, String name, List<String> lore) {
+        ItemStack item = ItemStack.of(plain);
+        item.editMeta(meta -> {
+            meta.customName(Texts.item(name));
+            meta.lore(lore.stream().map(Texts::item).toList());
+            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+            meta.setMaxStackSize(1);
+            if (pictures) {
+                meta.setItemModel(new NamespacedKey("mchosting", model));
+            }
+        });
+        return item;
+    }
+
+    final void sound(org.bukkit.Sound sound, float pitch) {
+        player.playSound(player, sound, SoundCategory.PLAYERS, 0.6f, pitch);
+    }
+
+    /** After something was bought: it is saved at once and the news is on the screen when the window is closed. */
+    final void bought(Shop.Answer answer, long price) {
+        switch (answer) {
+            case DONE -> {
+                sound(org.bukkit.Sound.ENTITY_PLAYER_LEVELUP, 1.4f);
+                game.save(player);
+            }
+            case POOR -> {
+                sound(org.bukkit.Sound.ENTITY_VILLAGER_NO, 1);
+                player.sendMessage(Texts.text("<#ffc93c>Brakuje jeszcze <white>"
+                        + Market.number(price - journal.purse.shells()) + "</white> muszelek."));
+            }
+            case OWNED, NOT_SOLD -> sound(org.bukkit.Sound.UI_BUTTON_CLICK, 0.8f);
+        }
+        open();
+    }
+}
