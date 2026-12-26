@@ -16,6 +16,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.random.RandomGenerator;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.FishHook;
@@ -37,6 +39,9 @@ final class Giants implements Part, Shoal {
     /** Kinds of big fish for the rod of the titan. */
     static final int KINDS = 10;
 
+    /** Scales of Lewiatan for its rod. */
+    static final int SCALES = 10;
+
     private final LowiskoPlugin game;
     private final RandomGenerator random = RandomGenerator.getDefault();
     private final List<Beast> beasts = new ArrayList<>();
@@ -44,6 +49,11 @@ final class Giants implements Part, Shoal {
 
     /** Staff who called a fish to try it out: for them it also comes to a float thrown from a pier. */
     private final Set<UUID> trying = new HashSet<>();
+
+    private final Tide tide = new Tide();
+
+    /** Lewiatan is here until the clock sends it away; one that was only called to try it out swims off when it is done. */
+    private boolean staying;
 
     private World world;
 
@@ -76,6 +86,9 @@ final class Giants implements Part, Shoal {
 
     @Override
     public void tick() {
+        if (world == null) {
+            return;
+        }
         for (int i = 0; i < beasts.size(); i++) {
             Beast beast = beasts.get(i);
             try {
@@ -87,6 +100,7 @@ final class Giants implements Part, Shoal {
                 beasts.set(i, born(beast.giant));
             }
         }
+        lewiatan();
         photos.values().removeIf(photo -> !photo.tick());
     }
 
@@ -143,27 +157,114 @@ final class Giants implements Part, Shoal {
     /** The fish is tired out: everybody on the line gets shells and their record, at once and for sure. */
     void reward(Beast beast) {
         for (Duel duel : beast.duels()) {
-            Journal journal = duel.journal;
-            int kilograms = beast.giant.weigh(random);
-            Integer before = journal.giants.get(beast.giant);
-            boolean first = before == null;
-            boolean record = !first && kilograms > before;
-            long shells = first ? beast.giant.shells : beast.giant.shells / AGAIN;
-            journal.giants.merge(beast.giant, kilograms, Math::max);
-            journal.purse = journal.purse.plus(shells);
-            Optional<Rod> rod = Optional.empty();
-            if (journal.giants.size() >= KINDS && !journal.rods.contains(Rod.TYTANA)) {
-                Shop.give(journal, Rod.TYTANA);
-                rod = Optional.of(Rod.TYTANA);
+            if (beast.giant == Giant.LEWIATAN && !beast.helpers().contains(duel.player.getUniqueId())) {
+                duel.angler.title(
+                        "<#5fe0c8><b>Lewiatan zmęczony!", "<white>Łuskę dostaje każdy, kto wygra choć jedną rundę", 70);
+                continue;
             }
-            game.save(duel.player);
-            Photo old = photos.put(
-                    duel.player.getUniqueId(),
-                    new Photo(game, duel.player, beast.giant, kilograms, first, record, shells, rod));
-            if (old != null) {
-                old.remove();
+            reward(beast.giant, duel.player, duel.journal);
+        }
+        if (beast.giant != Giant.LEWIATAN) {
+            return;
+        }
+        List<String> names = new ArrayList<>();
+        for (UUID id : beast.helpers()) {
+            Player player = game.getServer().getPlayer(id);
+            if (player == null || !game.isPlaying(id)) {
+                continue;
+            }
+            names.add(player.getName());
+            // Somebody whose line broke before the end has helped too.
+            if (beast.duels().stream().noneMatch(duel -> duel.player.equals(player))) {
+                game.journal(player).ifPresent(journal -> {
+                    reward(beast.giant, player, journal);
+                    photos.get(id).show(beast.middle());
+                });
             }
         }
+        tell(Texts.text(
+                "<#5fe0c8>★ <b>Lewiatan zmęczony!</b> <white>Łuski dla: <names>",
+                Placeholder.unparsed("names", String.join(", ", names))));
+    }
+
+    private void reward(Giant giant, Player player, Journal journal) {
+        int kilograms = giant.weigh(random);
+        Integer before = journal.giants.get(giant);
+        boolean first = before == null;
+        boolean record = !first && kilograms > before;
+        long shells = first ? giant.shells : giant.shells / AGAIN;
+        journal.giants.merge(giant, kilograms, Math::max);
+        journal.purse = journal.purse.plus(shells);
+        String more = "";
+        if (giant == Giant.LEWIATAN) {
+            journal.scales++;
+            more = "Łuska Lewiatana: " + journal.scales + (journal.scales <= SCALES ? " z " + SCALES : "");
+            if (journal.scales >= SCALES && !journal.rods.contains(Rod.LEWIATANA)) {
+                Shop.give(journal, Rod.LEWIATANA);
+                more = "Nagroda: " + Rod.LEWIATANA.label;
+            }
+        }
+        if (journal.giants.size() >= KINDS && !journal.rods.contains(Rod.TYTANA)) {
+            Shop.give(journal, Rod.TYTANA);
+            more = "Nagroda: " + Rod.TYTANA.label;
+        }
+        game.save(player);
+        Photo old = photos.put(
+                player.getUniqueId(), new Photo(game, player, giant, kilograms, first, record, shells, more));
+        if (old != null) {
+            old.remove();
+        }
+    }
+
+    /** Lewiatan keeps to the clock, see {@link Tide}. */
+    private void lewiatan() {
+        switch (tide.turn(System.currentTimeMillis() / 1000)) {
+            case CALLS -> call("za 3 minuty");
+            case SOON -> call("za minutę");
+            case COMES -> arrive();
+            case GOES -> staying = false;
+            case NOTHING -> {}
+        }
+        // It never leaves in the middle of a fight.
+        beasts.removeIf(beast -> {
+            boolean gone = beast.giant == Giant.LEWIATAN
+                    && !staying
+                    && beast.duels().isEmpty()
+                    && beast.state() == Beast.State.ROAMS;
+            if (gone) {
+                beast.clear();
+            }
+            return gone;
+        });
+    }
+
+    void arrive() {
+        staying = true;
+        Beast beast = born(Giant.LEWIATAN);
+        beasts.add(beast);
+        beast.appear();
+        call("właśnie się wynurzył");
+    }
+
+    /** Tells everybody in the game when it comes and which way to sail. */
+    private void call(String when) {
+        for (Player player : world.getPlayers()) {
+            if (!game.isPlaying(player.getUniqueId())) {
+                continue;
+            }
+            double x = Sea.ABYSS_X - player.getX();
+            double z = Sea.ABYSS_Z - player.getZ();
+            player.sendMessage(Texts.text("<#5fe0c8>★ <b>Lewiatan " + when + "</b> <white>w Otchłani! Płyń <yellow>"
+                    + Tide.way(x, z) + "</yellow>, to " + (int) Math.hypot(x, z) / 10 * 10
+                    + " kratek stąd. Walczcie razem: każdy pomocnik dostaje <#5fe0c8>łuskę</#5fe0c8>."));
+            Sounds.horn(player);
+        }
+    }
+
+    private void tell(Component words) {
+        world.getPlayers().stream()
+                .filter(player -> game.isPlaying(player.getUniqueId()))
+                .forEach(player -> player.sendMessage(words));
     }
 
     /** The camera clicks: now everybody sees their card. */
@@ -223,6 +324,7 @@ final class Giants implements Part, Shoal {
                     beasts.add(fresh);
                     return fresh;
                 });
+        staying |= giant == Giant.LEWIATAN;
         double look = Math.toRadians(-player.getYaw());
         double far = 11 + giant.length * 0.5;
         beast.place(player.getX() + Math.sin(look) * far, player.getZ() + Math.cos(look) * far, look + Math.PI / 2);

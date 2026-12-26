@@ -1,7 +1,10 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import java.util.random.RandomGenerator;
 import net.kyori.adventure.bossbar.BossBar;
 import org.bukkit.Location;
@@ -44,6 +47,9 @@ final class Beast {
     /** Ticks after a fight in which it does not bite. */
     private static final int TIRED = 20 * 100;
 
+    /** The longest line in blocks. */
+    private static final double LINE = 26;
+
     /** Blocks it can be seen from. */
     private static final double SEEN = 112;
 
@@ -55,6 +61,9 @@ final class Beast {
     private final World world;
     private final List<Duel> duels = new ArrayList<>();
     private final BossBar bar;
+
+    /** Everybody who has won a round of this fight, also those whose line is gone. */
+    private final Set<UUID> helpers = new HashSet<>();
 
     private State state = State.ROAMS;
     private GiantBody body;
@@ -115,6 +124,10 @@ final class Beast {
 
     List<Duel> duels() {
         return duels;
+    }
+
+    Set<UUID> helpers() {
+        return helpers;
     }
 
     /** Whether a float at this place makes it curious. */
@@ -201,7 +214,9 @@ final class Beast {
         if (--show <= 0 && body != null) {
             show = random.nextInt(260, 700);
             turnTo(State.SHOWS);
-            boolean leaps = giant.length <= 9 && giant != Giant.KALAMARNICA && random.nextInt(3) > 0;
+            boolean leaps = (giant.length <= 9 || giant == Giant.LEWIATAN)
+                    && giant != Giant.KALAMARNICA
+                    && random.nextInt(3) > 0;
             if (leaps) {
                 double far = 5 + giant.length * 0.9;
                 aim(swim.x + Math.sin(swim.heading) * far, swim.z + Math.cos(swim.heading) * far, 0.6);
@@ -324,6 +339,7 @@ final class Beast {
         }
         if (duel.struck) {
             bout = new Bout(giant);
+            helpers.clear();
             bearing = Math.atan2(swim.x - duel.player.getX(), swim.z - duel.player.getZ());
             away = Math.hypot(swim.x - duel.player.getX(), swim.z - duel.player.getZ());
             duel.player.showBossBar(bar);
@@ -339,11 +355,13 @@ final class Beast {
 
     // ---------------------------------------------------------------- the fight
 
-    /** All anglers begin a new round. */
+    /** The anglers begin a new round; who was in the middle of one goes on with it. */
     private void fight(boolean first) {
         turnTo(State.FIGHTS);
         for (Duel duel : duels) {
-            round(duel, first);
+            if (duel.reel == null) {
+                round(duel, first);
+            }
         }
         tell();
     }
@@ -389,7 +407,7 @@ final class Beast {
             pull += 1 - reel.progress();
             side += reel.fish() - 0.5;
             if (now == Reel.State.CAUGHT) {
-                duel.won++;
+                helpers.add(duel.player.getUniqueId());
                 score(duel, bout.win());
                 return;
             }
@@ -463,6 +481,12 @@ final class Beast {
                 swim.x + Math.sin(swim.heading) * rig.nose * 0.85 * Math.cos(pitch),
                 height,
                 swim.z + Math.cos(swim.heading) * rig.nose * 0.85 * Math.cos(pitch));
+        // The game takes a line away that is longer than 32 blocks.
+        Vector rod = duel.player.getLocation().toVector();
+        Vector line = mouth.clone().subtract(rod);
+        if (line.lengthSquared() > LINE * LINE) {
+            mouth = rod.add(line.normalize().multiply(LINE));
+        }
         Vector way = mouth.subtract(duel.hook.getLocation().toVector()).multiply(0.45);
         if (way.lengthSquared() > 4) {
             way.normalize().multiply(2);
@@ -472,7 +496,7 @@ final class Beast {
 
     private void score(Duel duel, Bout.Score score) {
         boolean won = duel.reel.state() == Reel.State.CAUGHT;
-        duels.forEach(each -> each.reel = null);
+        duel.reel = null;
         tell();
         if (score == Bout.Score.AWAY) {
             for (Duel each : List.copyOf(duels)) {
@@ -796,6 +820,13 @@ final class Beast {
     /** For the photograph: its middle, and how far to the side of it there is room for the card. */
     Location middle() {
         return here(y);
+    }
+
+    /** It comes up for everybody to see: a leap in the middle of its waters. */
+    void appear() {
+        turnTo(State.SHOWS);
+        double far = 5 + giant.length * 0.9;
+        aim(swim.x + Math.sin(swim.heading) * far, swim.z + Math.cos(swim.heading) * far, 0.9);
     }
 
     /** Puts it beside somebody, ready to bite. */

@@ -1,7 +1,6 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.Locale;
-import java.util.Optional;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.TextColor;
@@ -43,7 +42,7 @@ final class Photo {
             boolean first,
             boolean record,
             long shells,
-            Optional<Rod> rod) {
+            String more) {
         this.plugin = plugin;
         this.player = player;
         this.first = first;
@@ -61,9 +60,9 @@ final class Photo {
                             TextColor.color(first ? 0x6BEB6B : 0xFFC93C)));
         }
         text.appendNewline().append(Component.text("+" + Texts.shells(shells), TextColor.color(0xFFC93C)));
-        rod.ifPresent(won -> text.appendNewline()
-                .append(Component.text(
-                        "Nagroda: " + won.label, TextColor.color(won.island.colour), TextDecoration.BOLD)));
+        if (!more.isEmpty()) {
+            text.appendNewline().append(Component.text(more, TextColor.color(0x5FE0C8), TextDecoration.BOLD));
+        }
         this.words = text.build();
     }
 

@@ -332,7 +332,7 @@ final class Angler {
         boolean held = pressed || input.isJump() || input.isSneak();
         pressed = false;
         Reel round = duel.reel;
-        if (round != null) {
+        if (duel.pulls()) {
             round.tick(held);
             showBar(round, duel.beast.giant.colour());
             if (round.begun()) {

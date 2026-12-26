@@ -26,9 +26,6 @@ final class Duel {
 
     Word word = Word.ON;
 
-    /** Rounds this angler has won. */
-    int won;
-
     /** The click for the bite came. */
     boolean struck;
 
@@ -39,6 +36,11 @@ final class Duel {
         this.hook = hook;
         this.level = level;
         this.beast = beast;
+    }
+
+    /** Whether the hand of the angler moves something now; in a leap everybody only looks. */
+    boolean pulls() {
+        return reel != null && beast.state() == Beast.State.FIGHTS;
     }
 
     /** Before the bite the line may be pulled out as always. */

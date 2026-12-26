@@ -10,6 +10,7 @@ import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.title.Title;
 import org.bukkit.entity.Player;
 
@@ -23,6 +24,11 @@ final class Texts {
     /** Only for our own words, never for what a player typed. */
     static Component text(String miniMessage) {
         return miniMessage().deserialize(miniMessage);
+    }
+
+    /** With places for what a player typed, like a name. */
+    static Component text(String miniMessage, TagResolver... places) {
+        return miniMessage().deserialize(miniMessage, places);
     }
 
     /** The name or a line of an item: not in italics. */

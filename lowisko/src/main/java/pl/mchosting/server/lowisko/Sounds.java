@@ -238,6 +238,11 @@ final class Sounds {
         }
     }
 
+    /** Lewiatan is near or on its way: a horn over the sea. */
+    static void horn(Player player) {
+        vanilla(player, Sound.ITEM_GOAT_HORN_SOUND_3, 0.7f, 0.8f);
+    }
+
     /** The power of a rod did something: a small bright sound that lies well over the music. */
     static void power(Player player) {
         vanilla(player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 1.2f);
