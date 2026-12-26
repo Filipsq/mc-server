@@ -55,6 +55,7 @@ final class Journal {
             "boats",
             "upgrades",
             "chart",
+            "charted",
             "sights",
             "giants",
             "scales",
@@ -89,6 +90,9 @@ final class Journal {
 
     /** The uncovered squares of the map, by {@link Sea#cell}. */
     final BitSet chart = new BitSet(Sea.CELLS * Sea.CELLS);
+
+    /** How many of {@link Voyage.Quarter} are paid. */
+    int charted;
 
     /** The ids of the {@link Isle.Sight}s the player has found; also of some the game may not know any more. */
     final Set<String> sights = new LinkedHashSet<>();
@@ -211,6 +215,7 @@ final class Journal {
         upgrades.forEach((upgrade, level) -> fitted.addProperty(id(upgrade), level));
         out.add("upgrades", fitted);
         out.addProperty("chart", HexFormat.of().formatHex(chart.toByteArray()));
+        out.addProperty("charted", charted);
         JsonArray found = new JsonArray();
         sights.forEach(found::add);
         out.add("sights", found);
@@ -286,6 +291,7 @@ final class Journal {
             }
         }
         journal.chart.or(parts.squares("chart", Sea.CELLS * Sea.CELLS));
+        journal.charted = (int) parts.whole("charted", 0, Voyage.Quarter.values().length, 0);
         for (JsonElement sight : parts.list("sights")) {
             if (sight.isJsonPrimitive()) {
                 journal.sights.add(sight.getAsString());
