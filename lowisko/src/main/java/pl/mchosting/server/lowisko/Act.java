@@ -12,7 +12,7 @@ import org.joml.Vector3f;
  * <p>Places are in blocks from the middle of the event at the top of the water. Ages are in ticks since it began, below 0
  * while it is only announced.
  */
-interface Act {
+sealed interface Act permits ShoalAct, WreckAct, StarsAct, WhirlAct {
 
     /** How long an event lasts, in ticks. */
     int END = Almanac.STAYS * 20;
@@ -26,8 +26,15 @@ interface Act {
      * @param model its name in the pack, in the folder of the game
      * @param beat a new place is sent this often, in ticks; the games of the players draw everything between
      * @param sight how far away it is drawn, in the 64 blocks the game counts in
+     * @param light how bright it is by itself at night, up to 15; the sky gives the rest
      */
-    record Role(String model, int beat, float sight) {}
+    record Role(String model, int beat, float sight, int light) {
+
+        /** Something that shines. */
+        Role(String model, int beat, float sight) {
+            this(model, beat, sight, 15);
+        }
+    }
 
     /** Where a model is. What points north in its file points to +z here. */
     record Pose(Vector3f at, Quaternionf turn, Vector3f size) {}
@@ -83,9 +90,9 @@ interface Act {
         double open = 0.3 * rise(age, CALL, CALL + 200) + 0.7 * rise(age, 0, 160);
         double shut = 1 - rise(age, END - 700, END - 60);
         double wide = open * shut * (4.2 + 0.35 * Math.sin(age * 0.05));
-        // The model is three blocks high and stands around its middle; its foot is in the water.
-        double high = 22 * (0.4 + 0.6 * open);
-        return pose(place(0, 1.5 * high - 0.5, 0), heading(age * 0.004), wide, high);
+        // The model is three blocks high and stands around its middle; its foot hangs over the masts.
+        double high = 23 * (0.4 + 0.6 * open);
+        return pose(place(0, 1.5 * high + 9, 0), heading(age * 0.004), wide, high);
     }
 
     /** A ring that runs over the water: how far it is on its way after so many ticks, up to a radius in blocks. */

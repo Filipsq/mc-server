@@ -257,6 +257,11 @@ final class Boats implements Part, Deck, Listener {
         return vessel(player).isPresent();
     }
 
+    /** All boats in the water. */
+    List<Vessel> afloat() {
+        return List.copyOf(fleet.values());
+    }
+
     /** The boat a player steers. */
     Optional<Vessel> steered(Player player) {
         return vessel(player).filter(vessel -> vessel.owner.equals(player.getUniqueId()));

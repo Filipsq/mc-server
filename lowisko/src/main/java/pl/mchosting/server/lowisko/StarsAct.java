@@ -16,12 +16,13 @@ final class StarsAct implements Act {
     private static final int SLOTS = 6;
 
     private static final int PARTS = 5;
-    private static final int METEORS = 8;
+    private static final int METEORS = 14;
     private static final int MOTES = 6;
 
     private static final int STAR = 1;
     private static final int METEOR = STAR + SLOTS * PARTS;
     private static final int MOTE = METEOR + METEORS;
+    private static final int GALAXY = MOTE + MOTES;
 
     private static final int METEOR_TAKES = 26;
 
@@ -54,6 +55,7 @@ final class StarsAct implements Act {
         for (int i = 0; i < MOTES; i++) {
             roles.add(new Role("event_pyl_gwiazdy", 10, 2));
         }
+        roles.add(new Role("event_galaktyka", 10, 6));
     }
 
     @Override
@@ -69,7 +71,10 @@ final class StarsAct implements Act {
         if (role < METEOR) {
             return star((role - STAR) / PARTS, (role - STAR) % PARTS, age);
         }
-        return role < MOTE ? meteor(role - METEOR, age) : mote(role - MOTE, age);
+        if (role < MOTE) {
+            return meteor(role - METEOR, age);
+        }
+        return role < GALAXY ? mote(role - MOTE, age) : galaxy(age);
     }
 
     /** The star that a slot shows at an age. */
@@ -150,7 +155,7 @@ final class StarsAct implements Act {
     }
 
     private Optional<Pose> meteor(int meteor, double age) {
-        int every = 70 + 11 * meteor;
+        int every = 48 + 5 * meteor;
         double since = ((age + meteor * 37) % every + every) % every;
         int number = (int) Math.floor((age + meteor * 37) / every);
         double lively = 0.35 * Act.rise(age, CALL + 300, -300)
@@ -161,15 +166,25 @@ final class StarsAct implements Act {
         }
         double part = since / METEOR_TAKES;
         double angle = Harbour.chance(number, seed, 860 + meteor) * 2 * Math.PI;
-        double away = 12 + 34 * Harbour.chance(number, seed, 870 + meteor);
+        double away = 22 + 40 * Harbour.chance(number, seed, 870 + meteor);
         Vector3f way = Act.place(-Math.sin(sky) * 0.95, -0.62, -Math.cos(sky) * 0.95);
         Vector3f at = Act.place(
                         Math.sin(angle) * away,
-                        46 + 22 * Harbour.chance(number, seed, 880 + meteor),
+                        30 + 26 * Harbour.chance(number, seed, 880 + meteor),
                         Math.cos(angle) * away)
                 .add(new Vector3f(way).mul((float) (62 * (part - 0.3))));
         double shown = Math.sin(Math.PI * Math.clamp(part * 1.02 + 0.02, 0, 1));
-        return streak(at, way, 2.1 * shown, 8 * shown);
+        return streak(at, way, 2.6 * shown, 9 * shown);
+    }
+
+    /** The wheel of stars the rain comes from. It is tilted, so that one sees into it from everywhere. */
+    private Optional<Pose> galaxy(double age) {
+        double open = 0.25 * Act.rise(age, CALL, -500) + 0.75 * Act.rise(age, -200, 700);
+        double wide = 27 * open * (1 - Act.rise(age, END - 600, END - 30));
+        Quaternionf turn = Act.heading(sky)
+                .rotateX(0.42f + 0.05f * (float) Math.sin(age * 0.01))
+                .rotateY((float) (-age * 0.006));
+        return Act.pose(Act.place(0, 50, 0), turn, wide, 3);
     }
 
     /** Dust of stars that hangs over the water and climbs slowly. */

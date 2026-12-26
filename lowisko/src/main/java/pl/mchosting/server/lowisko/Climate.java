@@ -11,13 +11,18 @@ enum Climate {
     POZOGA(12900, false),
     SZTORM(18000, true),
     /** Over the Abyss: a night without rain, so that the water is all there is to look at. */
-    OTCHLAN(17000, false);
+    OTCHLAN(17000, false),
+    /** While stars fall, wherever that is: the darkest hour, and never a cloud. */
+    GWIAZDY(18000, false);
 
     /** Ticks of the day that go by in one tick on the way from one water to the next. */
     static final int SPEED = 8;
 
     /** How far around the city the storm reaches. */
     private static final int STORM = 215;
+
+    /** How far around falling stars it is night. */
+    private static final int NIGHT = 85;
 
     private static final int DAY = 24000;
 
@@ -43,6 +48,12 @@ enum Climate {
             case WULKAN -> POZOGA;
             case MIASTO -> zone.away(x, z) < STORM ? SZTORM : ZORZA;
         };
+    }
+
+    /** The light at a place while an event is on or announced. */
+    static Climate of(double x, double z, Almanac.Entry entry, long second) {
+        boolean night = entry.occasion() == Occasion.GWIAZDY && entry.told(second) && entry.away(x, z) < NIGHT;
+        return night ? GWIAZDY : of(x, z);
     }
 
     /** One tick on the way from one time of the day to another, the shorter way round. */

@@ -29,12 +29,9 @@ final class WhirlAct implements Act {
     private static final int THROAT = FOAM + WIDE.length;
     private static final int MIST = THROAT + 1;
     private static final int THING = MIST + STOREYS;
-    private static final int WAVE = THING + DEBRIS;
 
     /** Ticks a thing needs from the outside to the throat. */
     private static final int WAY = 620;
-
-    private static final int WAVES = 90;
 
     private final List<Role> roles = new ArrayList<>();
 
@@ -48,9 +45,8 @@ final class WhirlAct implements Act {
             roles.add(new Role("event_mgla", 4, 4));
         }
         for (int thing = 0; thing < DEBRIS; thing++) {
-            roles.add(new Role(FLOTSAM[thing % FLOTSAM.length], 4, 1.6f));
+            roles.add(new Role(FLOTSAM[thing % FLOTSAM.length], 4, 1.6f, 9));
         }
-        roles.add(new Role("event_fala_wir", 6, 2));
     }
 
     @Override
@@ -88,16 +84,7 @@ final class WhirlAct implements Act {
         if (role < THING) {
             return mist(role - MIST, age, strength);
         }
-        if (role < WAVE) {
-            return thing(role - THING, age, strength);
-        }
-        double part = (age % WAVES + WAVES) % WAVES / WAVES;
-        // The other way round than elsewhere: the water is drawn in.
-        return Act.pose(
-                Act.place(0, 0.07, 0),
-                Act.heading(age * 0.03),
-                (17 - 8 * part) / 1.5 * Math.sin(Math.PI * part) * strength,
-                1);
+        return thing(role - THING, age, strength);
     }
 
     /** One storey of the spout. The higher it is, the wider and slower, and the more it sways. */

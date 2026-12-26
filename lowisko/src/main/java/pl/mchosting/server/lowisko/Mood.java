@@ -95,12 +95,17 @@ final class Mood implements Part {
     }
 
     private void arrive(Player player, Sky sky) {
-        Climate climate = Climate.of(player.getX(), player.getZ());
+        Climate climate = climate(player);
         sky.time = climate.time;
         player.setPlayerTime(sky.time, false);
         rain(player, sky, climate.rain);
         sky.x = player.getX();
         sky.z = player.getZ();
+    }
+
+    private Climate climate(Player player) {
+        long second = Math.floorDiv(game.occasions().clock(), 1000L);
+        return Climate.of(player.getX(), player.getZ(), Almanac.next(second), second);
     }
 
     private static void rain(Player player, Sky sky, boolean rain) {
@@ -127,9 +132,13 @@ final class Mood implements Part {
         }
         sky.x = player.getX();
         sky.z = player.getZ();
-        Climate climate = Climate.of(sky.x, sky.z);
+        Climate climate = climate(player);
         if (sky.time != climate.time) {
             sky.time = Climate.step(sky.time, climate.time);
+            if (climate == Climate.GWIAZDY) {
+                // The night falls three times as fast, so that nobody misses the first stars.
+                sky.time = Climate.step(Climate.step(sky.time, climate.time), climate.time);
+            }
             player.setPlayerTime(sky.time, false);
         }
         if (sky.rain != climate.rain) {
@@ -172,6 +181,11 @@ final class Mood implements Part {
                 }
                 if (ticks % 3 == 0) {
                     player.spawnParticle(Particle.WHITE_ASH, at.add(0, 2, 0), 4, 9, 4, 9, 0);
+                }
+            }
+            case GWIAZDY -> {
+                if (ticks % 9 == 0) {
+                    player.spawnParticle(Particle.END_ROD, at.add(0, 4, 0), 1, 10, 3, 10, 0.004);
                 }
             }
             case SZTORM, OTCHLAN -> {

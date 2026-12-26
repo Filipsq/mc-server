@@ -63,12 +63,15 @@ WALLS = ("north", "south", "east", "west")
 
 
 def column(light, deep):
-    """Light that stands on the sea, to be seen from the next island: three shells of glass that fade to the top."""
+    """Light that hangs in the sky above the place, to be seen from the next island: three shells of glass that fade to
+    both ends, so that it covers nothing of what goes on below."""
     elements = []
-    for half, colour, solid in ((2, "#ffffff", 150), (4.5, light, 80), (8, deep, 46)):
-        for step in range(8):
-            shine = round(solid * (1 - step / 8) ** .8)
-            elements.append(piece((-half, -24 + step * 6, -half), (half, -18 + step * 6, half), f"{colour}~{max(6, shine)}*15", WALLS))
+    for half, colour, solid in ((2, "#ffffff", 165), (4.5, light, 85), (8, deep, 50)):
+        for step in range(12):
+            part = (step + .5) / 12
+            shine = round(solid * min(1, part / .3) * min(1, (1 - part) / .55) / 12) * 12
+            if shine > 4:
+                elements.append(piece((-half, -24 + step * 4, -half), (half, -20 + step * 4, half), f"{colour}~{shine}*15", WALLS))
     return elements
 
 
@@ -92,7 +95,7 @@ def disc(light, deep, solid, reach=24, ring=False):
 
 # ---------------------------------------------------------------- Złota Ławica
 
-GOLD = ("#ffd65a*15", "#ffb21f*15", "#ffe78a*15")
+GOLD = ("#ffc62e*15", "#ff9f12*15", "#ffdc5c*15")
 
 
 def crowd(seed, many=15):
@@ -267,15 +270,40 @@ def spar():
 # ---------------------------------------------------------------- Deszcz Gwiazd
 
 def star():
-    """A star with six long rays and eight short ones around a core of light."""
+    """A star with six long rays: white in the middle, violet at the tips."""
     cubes = {}
-    for x in range(-14, 14):
-        for y in range(-14, 14):
-            for z in range(-14, 14):
-                a, b, c = sorted((abs(x + .5), abs(y + .5), abs(z + .5)))
-                if a + b < 3.4 - c * .22 or a + b + c < 9 and c < 5:
-                    cubes[x, y, z] = "#ffffff*15" if c < 5 else "#fff2c4*15" if c < 9 else "#d9c2ff*15"
+    for x in range(-15, 15):
+        for y in range(-15, 15):
+            for z in range(-15, 15):
+                far = sum(abs(v + .5) ** .62 for v in (x, y, z))
+                if far < 14.5 ** .62 + 1.0:
+                    r = math.hypot(x + .5, y + .5, z + .5)
+                    cubes[x, y, z] = "#ffffff*15" if r < 5.5 else "#fff2c4*15" if r < 9.5 else "#c9a8ff*15"
     return lowisko.model(cubes, palette, PICTURE)["elements"]
+
+
+def galaxy():
+    """The wheel of stars that turns high above the rain: a bright heart and two arms that fade to their ends."""
+    squares = {}
+    for x in range(-24, 24):
+        for z in range(-24, 24):
+            r = math.hypot(x + .5, z + .5)
+            if r > 23.8:
+                continue
+            angle = math.atan2(z + .5, x + .5) + 2.5 * math.log(max(2, r) / 24)
+            arm = abs(math.cos(angle))
+            spark = noise(x, 1, z, 95)
+            if r < 3.4:
+                squares[x, z] = (0, "#ffffff~250*15")
+            elif r < 6:
+                squares[x, z] = (0, "#fff2c4~225*15")
+            elif spark > .975:
+                squares[x, z] = (0, "#ffffff~235*15")
+            elif arm > .93 - .03 * (r < 12) and noise(x // 2, 0, z // 2, 96) < .9:
+                squares[x, z] = (0, "#efe4ff~210*15" if r < 13 else "#c4a8ff~175*15" if r < 19 else "#8f6cff~120*15")
+            elif arm > .78 and noise(x // 2, 0, z // 2, 97) < .72:
+                squares[x, z] = (0, "#a47cff~120*15" if r < 14 else "#6a50e0~85*15" if r < 21 else "#4a3cc0~50*15")
+    return sheet(squares, 1.2)
 
 
 def tail():
@@ -300,13 +328,13 @@ def circle():
             r, angle = math.hypot(x + .5, z + .5), math.atan2(z + .5, x + .5)
             ray = abs(math.sin(angle * 4))
             if 21 <= r <= 23.6:
-                squares[x, z] = (0, "#ffffff~245*15" if r < 22.4 else "#c4a8ff~215*15")
+                squares[x, z] = (0, "#ffffff~250*15" if r < 22.4 else "#c4a8ff~235*15")
             elif 16.4 <= r <= 17.6 and int((angle + math.pi) / math.pi * 12) % 2:
                 squares[x, z] = (0, "#fff2c4~220*15")
             elif r < 15.5 - 9 * ray ** .55:
-                squares[x, z] = (0, "#fff2c4~190*15" if r < 5 else "#d9c2ff~150*15")
+                squares[x, z] = (0, "#fff2c4~235*15" if r < 5 else "#e6d4ff~200*15")
             elif r < 21:
-                squares[x, z] = (0, f"#8f6cff~{round(38 + 8 * (r // 7)) }*15")
+                squares[x, z] = (0, f"#8f6cff~{round(80 + 10 * (r // 7)) }*15")
     return sheet(squares)
 
 
@@ -314,7 +342,7 @@ def shaft():
     """A veil of light that stands on the circle of a star."""
     elements = []
     for step in range(8):
-        shine = round(92 * (1 - step / 8) ** 1.5)
+        shine = round(130 * (1 - step / 8) ** 1.6 / 8) * 8
         if shine < 6:
             continue
         for turn in (0, 45):
@@ -416,14 +444,14 @@ def mist(seed):
 
 def sculptures():
     models = {f"event_slup_{name}": column(*pair) for name, pair in COLOURS.items()}
-    models |= {f"event_fala_{name}": wave(*pair) for name, pair in COLOURS.items()}
-    models |= {"event_blask_lawica": disc("#fff0a8", "#ffb52e", 150), "event_blask_galeon": disc("#ffc070", "#ff6a1c", 130)}
+    models |= {f"event_fala_{name}": wave(*pair) for name, pair in COLOURS.items() if name in ("galeon", "gwiazdy")}
+    models |= {"event_blask_lawica": disc("#ffd65a", "#ff9f12", 120), "event_blask_galeon": disc("#ffc070", "#ff6a1c", 130)}
     models |= {f"event_lawica_{i}": crowd(60 + i) for i in (1, 2)}
     models |= {"event_mewa_lewa": gull(1), "event_mewa_prawa": gull(-1)}
     models |= wreck()
     models |= {f"event_ogien_{i}": flame(70 + i) for i in (1, 2)}
     models |= {"event_beczka": cask(), "event_skrzynka": crate(), "event_kufer": coffer(), "event_deski": planks(), "event_maszt": spar()}
-    models |= {"event_gwiazda": star(), "event_ogon": tail(), "event_krag": circle(), "event_zaslona": shaft()}
+    models |= {"event_gwiazda": star(), "event_ogon": tail(), "event_krag": circle(), "event_galaktyka": galaxy(), "event_zaslona": shaft()}
     models |= {"event_pyl_gwiazdy": dust(80, ("#ffffff", "#d9c2ff", "#fff2c4", "#a47cff")), "event_pyl_lawica": dust(81, ("#fff6c8", "#ffd65a", "#ffb21f"))}
     models |= {"event_wir_1": foam(5.2, 11.5, 0, 5, 2.2, .3, 90), "event_wir_2": foam(2.6, 6.4, 2, 4, 2.6, .34, 91), "event_wir_3": foam(.6, 3.2, 4, 3, 2.4, .42, 92),
                "event_gardziel": throat(), "event_mgla": mist(93)}

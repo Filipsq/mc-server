@@ -43,7 +43,7 @@ final class ShoalAct implements Act {
     private static final int RING_TAKES = 130;
 
     private static final int MOTHERS = 1280;
-    private static final int MOTHER_FIRST = 420;
+    private static final int MOTHER_FIRST = 750;
 
     private final int seed;
     private final List<Role> roles = new ArrayList<>();
@@ -60,8 +60,8 @@ final class ShoalAct implements Act {
             roles.add(new Role(species.id() + "_ogon_zlota", 2, 2.5f));
         }
         for (int i = 0; i < GULLS; i++) {
-            roles.add(new Role("event_mewa_lewa", 3, 2));
-            roles.add(new Role("event_mewa_prawa", 3, 2));
+            roles.add(new Role("event_mewa_lewa", 3, 2, 11));
+            roles.add(new Role("event_mewa_prawa", 3, 2, 11));
         }
         for (int i = 0; i < MOTES; i++) {
             roles.add(new Role("event_pyl_lawica", 10, 2));
@@ -108,7 +108,7 @@ final class ShoalAct implements Act {
         double along = part * 2 * Math.PI / CROWDS + age * 0.019;
         double angle = ribbon > 0.5 ? along : along + (round - along) * (1 - Act.rise(ribbon, 0, 0.5));
         double far = (4.2 + 1.7 * (part % 3)) * (1 - ribbon) + (10.5 + 2.8 * Math.sin(2 * along + 1)) * ribbon;
-        double deep = (-1.2 - 1.1 * (part % 4)) * (1 - ribbon) + (-1.25 + 0.85 * Math.sin(3 * along)) * ribbon;
+        double deep = (-0.9 - 1.1 * (part % 4)) * (1 - ribbon) + (-0.95 + 0.75 * Math.sin(3 * along)) * ribbon;
         return Act.place(Math.sin(angle) * far, deep - 7 * (1 - here(age)), Math.cos(angle) * far);
     }
 
@@ -123,7 +123,7 @@ final class ShoalAct implements Act {
         Quaternionf turn = Act.heading(Math.atan2(way.x, way.z))
                 .rotateX((float) -Math.atan2(way.y, Math.max(0.01, flat)))
                 .rotateZ((float) (0.25 * Math.sin(age * 0.03 + part)));
-        double size = (2.1 + 0.5 * (part % 3) / 2) * Math.min(1, here * 2);
+        double size = (2.5 + 0.3 * (part % 3)) * Math.min(1, here * 2);
         return Act.pose(at, turn, size, size);
     }
 

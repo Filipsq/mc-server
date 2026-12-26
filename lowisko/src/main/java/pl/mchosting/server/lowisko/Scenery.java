@@ -1,5 +1,7 @@
 package pl.mchosting.server.lowisko;
 
+import java.util.ArrayList;
+import java.util.List;
 import org.bukkit.World;
 
 /**
@@ -16,15 +18,34 @@ interface Scenery {
     void tick(int age);
 
     /** Takes everything out of the world again. */
-    void remove();
+    default void remove() {}
 
     static Scenery of(LowiskoPlugin game, World world, Almanac.Entry entry) {
+        Act act = Act.of(entry);
+        Crowd crowd = new Crowd(world, entry.spot());
+        List<Scenery> parts = new ArrayList<>();
+        if (game.getServer().isResourcePackRequired()) {
+            parts.add(new Cast(world, entry.spot(), act));
+        }
+        parts.add(crowd);
+        parts.add(new Beacon(crowd, entry.occasion()));
+        parts.add(
+                switch (act) {
+                    case ShoalAct shoal -> new ShoalShow(crowd, shoal);
+                    case WreckAct wreck -> new WreckShow(crowd, wreck);
+                    case StarsAct stars -> new StarsShow(crowd, entry);
+                    case WhirlAct whirl -> new WhirlShow(game, world, crowd, entry.spot());
+                });
         return new Scenery() {
             @Override
-            public void tick(int age) {}
+            public void tick(int age) {
+                parts.forEach(part -> part.tick(age));
+            }
 
             @Override
-            public void remove() {}
+            public void remove() {
+                parts.forEach(Scenery::remove);
+            }
         };
     }
 }

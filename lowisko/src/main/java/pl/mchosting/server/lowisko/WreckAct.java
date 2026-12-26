@@ -44,15 +44,15 @@ final class WreckAct implements Act {
     private record Fire(double right, double up, double back, double size, double from, int on) {}
 
     private static final List<Fire> FIRES = List.of(
-            new Fire(3, 9, 15, 2.6, CALL, 0),
-            new Fire(-4, 9, 19, 2.2, CALL + 500, 0),
-            new Fire(-1, 4, 3, 3, CALL + 900, 0),
-            new Fire(4, 4, -4, 2.2, 0, 0),
-            new Fire(-5, 6, 7, 2.4, 40, 0),
-            new Fire(5, 27, 4, 1.7, 40, MAINMAST),
-            new Fire(-4, 28, 4, 1.4, 900, MAINMAST),
+            new Fire(3, 9, 15, 3.4, CALL, 0),
+            new Fire(-4, 9, 19, 2.8, CALL + 500, 0),
+            new Fire(-1, 4, 3, 4, CALL + 900, 0),
+            new Fire(4, 4, -4, 3, 0, 0),
+            new Fire(-5, 6, 7, 3, 40, 0),
+            new Fire(5, 27, 4, 2.3, 40, MAINMAST),
+            new Fire(-4, 28, 4, 2, 900, MAINMAST),
             new Fire(-3, 5, -15, 2.4, 1800, 0),
-            new Fire(2, 26, -11, 1.6, 2700, FOREMAST),
+            new Fire(2, 26, -11, 2.2, 2700, FOREMAST),
             new Fire(0, 13, -27, 1.5, 3600, 0),
             new Fire(3, 5, 9, 3.2, 4500, 0));
 
@@ -83,12 +83,12 @@ final class WreckAct implements Act {
         from = Math.atan2(spot.x() - spot.near().x, spot.z() - spot.near().z);
         roles.add(Act.column(entry));
         roles.add(new Role("event_blask_galeon", 5, 3));
-        PIECES.forEach(piece -> roles.add(new Role(piece.model, 4, 4)));
+        PIECES.forEach(piece -> roles.add(new Role(piece.model, 4, 4, 9)));
         for (int i = 0; i < FIRES.size(); i++) {
             roles.add(new Role("event_ogien_" + (1 + i % 2), 4, 4));
         }
         for (int i = 0; i < CARGOES; i++) {
-            roles.add(new Role(CARGO[i % CARGO.length], 4, 1.6f));
+            roles.add(new Role(CARGO[i % CARGO.length], 4, 1.6f, 9));
         }
         for (int i = 0; i <= LASTS; i++) {
             roles.add(new Role("event_fala_galeon", 4, 2));
@@ -142,10 +142,10 @@ final class WreckAct implements Act {
     private Vector3f middle(double age) {
         double part = Math.clamp((age - CALL) / (-60.0 - CALL), 0, 1);
         double away = 52 * Math.pow(1 - part, 1.35);
-        double sunk = -0.35
-                - 1.1 * Act.rise(age, 300, 3600)
-                - 1.7 * Act.rise(age, 3600, 8000)
-                - 24 * Math.pow(Math.clamp((age - 8250) / (9450 - 8250), 0, 1), 1.5);
+        double sunk = 0.1
+                - 0.7 * Act.rise(age, 300, 3600)
+                - 1.3 * Act.rise(age, 3600, 8000)
+                - 28 * Math.pow(Math.clamp((age - 8250) / (9450 - 8250), 0, 1), 1.5);
         double waves = 0.12 * Math.sin(age * 0.045) * (1 - Act.rise(age, 7800, 8500));
         return Act.place(Math.sin(from) * away, sunk + waves, Math.cos(from) * away);
     }
