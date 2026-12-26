@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.TreeSet;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 
 final class FishTest {
@@ -44,9 +45,6 @@ final class FishTest {
     @Test
     void thePageOfEveryIslandHasTwentyFourFishSplitAsTheDesignSays() {
         for (Island island : Island.values()) {
-            if (Species.of(island).isEmpty()) {
-                continue; // Its fish are not made yet.
-            }
             assertEquals(Island.SPECIES, Species.of(island).size(), island.label);
             for (Rarity rarity : Rarity.values()) {
                 assertEquals(
@@ -62,6 +60,47 @@ final class FishTest {
                         .map(species -> species.label)
                         .distinct()
                         .count());
+    }
+
+    /** Whoever reads a name has to know whether it is a fish for the album or one of the big ones of the open sea. */
+    @Test
+    void noFishIsCalledLikeABigFish() {
+        for (Giant giant : Giant.values()) {
+            for (Species species : Species.values()) {
+                assertNotEquals(giant.id(), species.id());
+                assertNotEquals(giant.label, species.label);
+            }
+        }
+    }
+
+    /** The picture with the colours of a fish: every island has its own, and every mutation of it. */
+    private static String palette(Species species, String mutation) {
+        String island = species.island == Island.PORT ? "" : "_" + species.island.id();
+        return "mchosting:item/lowisko/paleta" + island + mutation;
+    }
+
+    @Test
+    void everyIslandHasItsOwnColours() throws IOException {
+        assumeTrue(Files.isDirectory(PACK), "resource pack not found next to the module");
+        Set<String> problems = new TreeSet<>();
+        for (Species species : Species.values()) {
+            for (String part : List.of("cialo", "ogon")) {
+                List<String> endings = new ArrayList<>(List.of(""));
+                for (Mutation mutation : Mutation.values()) endings.add("_" + mutation.id());
+                for (String ending : endings) {
+                    String id = species.id() + "_" + part + ending;
+                    JsonObject shape = read(PACK.resolve("models/item/lowisko/" + id + ".json"));
+                    String picture = shape.getAsJsonObject("textures").get("p").getAsString();
+                    if (!picture.equals(palette(species, ending))) problems.add(id + " is painted with " + picture);
+                    var image = ImageIO.read(PACK.resolve("textures")
+                            .resolve(picture.substring(picture.indexOf(':') + 1) + ".png")
+                            .toFile());
+                    // One pixel is one colour, so there are never more than 256.
+                    if (image.getWidth() != 16 || image.getHeight() != 16) problems.add(picture + " is not 16 by 16");
+                }
+            }
+        }
+        assertEquals(Set.of(), problems, "run python3 resourcepack/lowisko.py");
     }
 
     /** The game shows a purple and black cube for a model that is missing, and only to the player who caught it. */
@@ -125,6 +164,11 @@ final class FishTest {
                             if (box.getAsJsonArray("from").get(axis).getAsDouble()
                                     >= box.getAsJsonArray("to").get(axis).getAsDouble())
                                 problems.add(id + " has a box that is flat or inside out");
+                        double light = box.has("light_emission")
+                                ? box.get("light_emission").getAsDouble()
+                                : 0;
+                        if (light < 0 || light > 15 || light != Math.rint(light))
+                            problems.add(id + " shines with " + light);
                         JsonObject shown = box.getAsJsonObject("faces");
                         if (shown == null || shown.isEmpty()) problems.add(id + " has a box without a face");
                         else

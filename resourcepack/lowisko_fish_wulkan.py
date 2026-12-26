@@ -1,9 +1,9 @@
 """Wielkie Łowisko: the 24 animals of Wulkaniczna Grota: black rock with glowing cracks, embers, smoke and fire."""
 import math
 
-from lowisko import EYE, SHINE, Fish, bump, noise
-from lowisko_fish import both, ease, hump, loft, paint, rays, ridge, split, tube
-from lowisko_fish_kit import ball, cap, drum, fan, hang, lathe, look, poly, rod, spot, wing
+from lowisko import EYE, SHINE, Fish
+from lowisko_fish import both, paint, rays, ridge, tube
+from lowisko_fish_kit import ball, drum, fan, lathe, look, poly, rod, spot, wing
 
 ROCK, ROCK2, SOOT = "#3b3340", "#54495a", "#241f29"
 LAVA, FIRE, HOT = "#ff5a1f*15", "#ffa02e*15", "#ffe67a*15"
@@ -505,8 +505,10 @@ def smokwawelski():
     f.put(-3, 11, -21, 2, 14, -17, green)
     f.put(-3, 9, -20, 2, 10, -14, "#c4303a")
     f.put(-3, 8, -20, 2, 8, -13, green)
-    both(f, [(2, 10, -21), (2, 10, -19), (2, 10, -17), (1, 15, -20), (1, 15, -19)], "#ffffff")
-    both(f, [(3, 18, -9), (3, 18, -8), (3, 19, -7), (3, 20, -7), (3, 21, -6)], "#fff0c0")
+    both(f, [(2, 10, -21), (2, 10, -18), (1, 15, -20), (1, 15, -19)], "#ffffff")
+    for x in (-4, 3):
+        f.put(x, 18, -9, x, 19, -8, "#fff0c0")
+        f.put(x, 19, -7, x, 21, -6, "#fff0c0")
     for i, (r, tone) in enumerate(((1, HOT), (2, FIRE), (2, LAVA))):  # real fire
         f.put(-r, 10 - r, -22 - i // 2 - (i > 0), r - 1, 9 + r, -22 - i // 2 - (i > 0), tone)
     for z, y in ((-8, 18), (-5, 14), (-3, 9), (0, 6), (4, 6), (8, 4)):  # spikes down its back
@@ -514,7 +516,8 @@ def smokwawelski():
     poly(f, [(-2, 4), (-2, 20), (6, 15), (8, 22), (12, 13), (18, 14), (14, 6), (8, 3)], "#8fd05a", at=(7, 7), mirror=True, edge=dark, step=2)
     for z in (-5, 5):  # short legs
         both(f, [(x, y, z + d) for x in (4, 5, 6) for y in range(-12, -7) for d in range(4)], dark)
-        both(f, [(x, -12, z - 1) for x in (4, 6)], "#fff0c0")
+        f.put(-7, -12, z - 1, -5, -12, z - 1, "#fff0c0")
+        f.put(4, -12, z - 1, 6, -12, z - 1, "#fff0c0")
     ball(f, 0, -3, -12, 3.4, 3, 3.4, "#ffffff", power=5)  # a sheep that is not a sheep: do not eat it
     f.put(-2, -3, -18, 1, -1, -16, "#3a3340")
     both(f, [(2, -2, -17)], "#ffffff")
@@ -542,13 +545,13 @@ def feniks():
     for i, shape in enumerate(([(-4, 2), (-6, 11), (-4, 21), (-1, 14), (2, 23), (5, 14), (10, 22), (11, 13), (17, 17), (15, 9), (21, 9), (14, 3), (7, 1)],
                                [(-3, 2), (-5, 9), (-3, 16), (0, 10), (3, 18), (5, 10), (9, 16), (9, 9), (14, 11), (11, 4), (6, 1)],
                                [(-3, 2), (-4, 7), (-2, 11), (0, 7), (3, 12), (4, 6), (8, 10), (7, 3), (4, 1)])):
-        poly(f, shape, glow[i + (i > 0)], at=(4 + i, 4 + i), mirror=True)
+        poly(f, shape, glow[i + (i > 0)], at=(4 + i, 4 + i), mirror=True, step=1 if i == 2 else 2)
     for shape, k in (([(6, 2), (14, 3), (23, 8), (23, 5), (15, -1), (6, -1)], 1), ([(6, 1), (13, -2), (23, -1), (23, -5), (13, -6), (6, -2)], 3),
                      ([(6, 0), (12, -7), (20, -13), (23, -17), (17, -15), (10, -9), (6, -3)], 2)):  # a tail like a train
-        poly(f, shape, glow[k], f.tail, at=(-2, 1) if k == 3 else (-1, 0), keep=False)
+        poly(f, shape, glow[k], f.tail, at=(-2, 1) if k == 3 else (-1, 0), keep=False, step=2)
     for z, y in ((22, 6), (22, -3), (21, -15)):
-        ball(f, 0, y + .5, z, 2.6, 1.6, 1.6, "#4fd0ff*13", f.tail, power=4)
-        f.put(-3, y, z - 1, 2, y, z - 1, "#ffffff*15", f.tail)
+        f.put(-3, y - 1, z - 2, 2, y + 1, z + 1, "#4fd0ff*13", f.tail)
+        f.put(-4, y, z - 1, 3, y, z, "#ffffff*15", f.tail)
     both(f, [(1, -6, -1), (1, -7, -1), (1, -8, -2), (1, -8, -3), (1, -6, 2), (1, -7, 2), (1, -8, 1), (1, -8, 0)], "#5f3a2a")
     f.eyes(9, -12, 2, "#ffffff")
     return f

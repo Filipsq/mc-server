@@ -73,16 +73,17 @@ def inside(corners, u, v):
     return hit
 
 
-def poly(f, corners, colour, part=None, at=(-1, 0), axis="x", edge=None, mirror=False, keep=True, step=1):
+def poly(f, corners, colour, part=None, at=(-1, 0), axis="x", edge=None, mirror=False, keep=True, step=1,
+         rims=((1, 0), (-1, 0), (0, 1), (0, -1))):
     """A flat shape with corners: (z, y) for a fin, axis "y": (x, z) seen from above, "z": (x, y) from the front. It is
-    as thick as at says; edge is another colour for its rim. With step 2 its slopes have bigger stairs, which halves the
+    as thick as at says; edge is another colour for its rim, on the sides that rims names. With step 2 its slopes have bigger stairs, which halves the
     number of boxes of a big wing."""
     a, b, c = AXES[axis]
     us, vs = [p[0] for p in corners], [p[1] for p in corners]
     flat = {(u, v) for u in range(math.floor(min(us)), math.ceil(max(us)) + 1)
             for v in range(math.floor(min(vs)), math.ceil(max(vs)) + 1) if inside(corners, u // step * step + step / 2, v // step * step + step / 2)}
     for u, v in flat:
-        rim = edge and any(n not in flat for n in ((u + 1, v), (u - 1, v), (u, v + 1), (u, v - 1)))
+        rim = edge and any((u + d, v + e) not in flat for d, e in rims)
         for w in range(at[0], at[1] + 1):
             p = [0, 0, 0]
             p[a], p[b], p[c] = u, v, w
@@ -114,6 +115,20 @@ def rod(f, points, thick, colour, part=None, mirror=False, keep=True):
         cells(f, [p], tone(colour, s, *p) if callable(colour) else colour, part, mirror, keep)
 
 
+def limb(f, points, colour, part=None, mirror=False):
+    """An arm two cubes thick. It bends in steps of two, so it is much lighter to draw than a rod."""
+    whole, done = sum(math.dist(a, b) for a, b in zip(points, points[1:])), 0
+    for a, b in zip(points, points[1:]):
+        long = math.dist(a, b)
+        steps = max(1, math.ceil(long))
+        for i in range(steps + 1):
+            corner = [math.floor((a[k] + (b[k] - a[k]) * i / steps) / 2) * 2 for k in range(3)]
+            s = (done + long * i / steps) / whole
+            cells(f, [(corner[0] + x, corner[1] + y, corner[2] + z) for x in (0, 1) for y in (0, 1) for z in (0, 1)],
+                  colour(s) if callable(colour) else colour, part, mirror, True)
+        done += long
+
+
 def wing(f, x0, n, rule, colour, part=None, keep=True, mirror=True):
     """A thin wing that grows out of the side from x0 on, n cubes wide: rule(0..1) says how high it is there and from
     which z to which it goes; colour(i, z) with i counted from the body."""
@@ -139,12 +154,12 @@ def spot(f, y1, z1, y2, z2, colour, part=None):
                 part[max(xs), y, z] = part[min(xs), y, z] = tone(colour, 0, y, z)
 
 
-def fan(f, z, y, long, high, colour, edge=None, part=None, at=(-1, 0), notch=.0, start=.3):
+def fan(f, z, y, long, high, colour, edge=None, part=None, at=(-1, 0), notch=.0, start=.3, step=1):
     """A round tail fin that opens from (z, y) to the back; high is half of its height at the end."""
     n = 10
     rim = [(z + long * (1 - .28 * (v * v) - notch * (1 - abs(v))), y + high * v) for v in (1 - 2 * i / n for i in range(n + 1))]
     poly(f, [(z, y + high * start), *rim, (z, y - high * start)], colour, f.tail if part is None else part, at, edge=edge,
-         keep=False)
+         keep=False, step=step)
 
 
 def look(f, x, y, z, big=2, white=None, part=None):

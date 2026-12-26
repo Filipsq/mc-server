@@ -6,7 +6,7 @@ import java.util.Locale;
 
 /**
  * All fish, 24 for every {@link Island}. The name in lower case is also the name of its models
- * (resourcepack/lowisko.py).
+ * (resourcepack/lowisko.py), and it is saved for the players, so it stays.
  */
 enum Species {
     PLOTKA(Island.PORT, "Płotka", Rarity.ZWYKLA, 0.1, 1.6, 8),
@@ -63,7 +63,7 @@ enum Species {
     RAFOGRZBIET(Island.ZATOKA, "Rafogrzbiet", Rarity.LEGENDARNA, 45, 380, 12),
     PERLOWYSMOK(Island.ZATOKA, "Perłowy Smok", Rarity.MITYCZNA, 120, 900, 9),
 
-    KARMAZYN(Island.FIORD, "Karmazyn", Rarity.ZWYKLA, 0.4, 5, 9),
+    KARMAZYN(Island.FIORD, "Karmazyn", Rarity.ZWYKLA, 0.4, 4.8, 9),
     TASZA(Island.FIORD, "Tasza", Rarity.ZWYKLA, 0.5, 5.5, 7),
     IGLA(Island.FIORD, "Lodowa Igła", Rarity.ZWYKLA, 0.05, 0.5, 13),
     SZPROTKA(Island.FIORD, "Szprotka w Szaliku", Rarity.ZWYKLA, 0.01, 0.09, 8),

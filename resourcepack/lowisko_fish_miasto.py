@@ -1,9 +1,9 @@
 """Wielkie Łowisko: the 24 animals of Zatopione Miasto: the deep sea, old copper, treasure, ghosts and old gods."""
 import math
 
-from lowisko import EYE, SHINE, Fish, bump, noise
-from lowisko_fish import both, ease, hump, loft, paint, rays, ridge, split, tube
-from lowisko_fish_kit import ball, cap, drum, fan, hang, lathe, look, poly, rod, spot, wing
+from lowisko import EYE, SHINE, Fish, bump
+from lowisko_fish import both, hump, loft, ridge, split, tube
+from lowisko_fish_kit import ball, drum, fan, lathe, limb, look, poly, rod, spot, wing
 
 COPPER, COPPER2, GREEN, GREEN2, GOLD, GOLD2 = "#c8743c", "#e8a06a", "#4fae94", "#86dcc0", "#ffc93c", "#d9951f"
 DEEP, DEEP2, DOT = "#1b2f4f", "#2c4c78", "#5ff5e0*14"
@@ -209,7 +209,7 @@ def polykacz():
         f.put(-5, y - 1, z1, 4, y, z2, skin)
         f.put(-4, y + 1, z1 + 1, 3, y + 1, z2, mouth)
         for x in (-6, 5):
-            f.put(x, y, z1 + (i == 0), x, (-2, 0, 2, 4, 5)[i], z2, "#463a72")
+            f.put(x, y, z1 + (i == 0), x, (-6, -5, -4, -2, 5)[i], z2, "#463a72")
     f.put(-5, -7, -19, 4, -6, -18, skin)
     f.put(-5, -5, 0, 4, 7, 4, skin)
     for x in (-4, -2, 1, 3):
@@ -294,24 +294,20 @@ def lodzik():
 def amfornik():
     f = Fish(0)
     clay, black = "#d9804a", "#33262a"
-    def c(x, y, z):
-        if y in (-3, 3): return black
-        if -2 <= y <= 2 and (abs(x + .5) + abs(z + .5)) % 4 < 2: return "#ffe0b0"
-        return clay
-    lathe(f, 0, 0, -15, -14, lambda t: 4, black)
-    lathe(f, 0, 0, -13, 6, lambda t: 2.4 + 6.4 * bump(t * .86 + .1, .62, .8), c)
-    lathe(f, 0, 0, 7, 10, lambda t: 3.6, clay)
-    lathe(f, 0, 0, 11, 12, lambda t: 5, black)
-    for z in (-1, 1):  # two handles
-        for a, b, d, e in ((4, 8, 6, 9), (7, 3, 8, 8), (6, 1, 7, 2)):
-            zs = sorted((z * a, z * d))
-            f.put(-1, b, zs[0] - (z > 0), 0, e, zs[1] - (z > 0), black)
-    ball(f, 0, 16, 0, 4.4, 4.4, 4.4, "#8a6fe0", f.tail, power=3)  # who is at home?
-    look(f, 4, 16, -4, 2, "#ffffff", f.tail)
-    f.put(-1, 14, -5, 0, 14, -5, "#3a2a6e", f.tail)
-    for x, z, y in ((-6, -2, 8), (5, -2, 6), (-2, -6, 7), (1, 5, 8), (-6, 2, 10), (5, 2, 9)):  # arms over the rim
-        f.put(x, y, z, x, 13, z + 1, "#8a6fe0", f.tail)
-        f.put(min(x, 0), 13, min(z, 0) if abs(z) > 3 else z, max(x, 0), 13, max(z, 0) if abs(z) > 3 else z + 1, "#8a6fe0", f.tail)
+    for i, r in enumerate((3.4, 3, 4, 5.4, 6.8, 7.9, 8.6, 8.6, 7.8, 5.8, 3.6, 3.2, 4.8)):  # a jar as the old Greeks made them
+        tone = black if i in (0, 5, 8, 12) else clay
+        lathe(f, 0, 0, -16 + i * 2, -15 + i * 2, lambda t: r, tone)
+    for p in [p for p in f.body if p[1] in (-4, -3, -2, -1) and ((p[0] + 20) // 2 + (p[2] + 20) // 2 + p[1] // 2) % 3 == 0]:
+        f.body[p] = "#ffe0b0"
+    for z1, z2, y1, y2 in ((-9, -4, 6, 7), (-10, -9, 1, 7), (-9, -7, 0, 1)):  # two handles
+        f.put(-1, y1, z1, 0, y2, z2, black)
+        f.put(-1, y1, -1 - z2, 0, y2, -1 - z1, black)
+    ball(f, 0, 13, 0, 4.4, 4.4, 4.4, "#8a6fe0", f.tail, power=3)  # who is at home?
+    look(f, 4, 13, -4, 2, "#ffffff", f.tail)
+    f.put(-1, 11, -5, 0, 11, -5, "#3a2a6e", f.tail)
+    for x, z, y in ((-6, -2, 4), (5, -2, 2), (-2, -6, 3), (1, 5, 4), (-6, 2, 6), (5, 2, 5)):  # arms over the rim
+        f.put(x, y, z, x, 10, z + 1, "#8a6fe0", f.tail)
+        f.put(min(x, 0), 10, min(z, 0) if abs(z) > 3 else z, max(x, 0), 10, max(z, 0) if abs(z) > 3 else z + 1, "#8a6fe0", f.tail)
     return f
 
 
@@ -431,13 +427,13 @@ def nakrecana():
         if z in (-6, 2): return GOLD2
         return GREEN if up < -.45 else COPPER if up < .4 else COPPER2
     f.torso(22, 14, 9, .42, c, .5, .3)
-    for x, s in ((-6, -1), (5, 1)):  # wheels that turn inside
-        for z0, y0, r in ((-2, 0, 3.6), (5, 1, 2.6)):
-            for y in range(-6, 8):
-                for z in range(-8, 11):
-                    d, a = math.hypot(y + .5 - y0, z + .5 - z0), math.atan2(y + .5 - y0, z + .5 - z0)
-                    if 1.2 < d <= r + (.9 if int((a + 4) * 8 / math.tau * 1.0 * 2) % 2 else 0):
-                        f.body[x, y, z] = GOLD
+    for x in (-6, 5):  # a wheel that turns inside
+        drum(f, "x", x + .5, 0, 2, 3.6, .5, GOLD, hole=1.4)
+        f.put(x, -5, 1, x, 4, 2, GOLD)
+        f.put(x, -1, -3, x, 0, 6, GOLD)
+        f.put(x, -1, 1, x, 0, 2, "#5f2f1a")
+        for y, z in ((3, -2), (3, 5), (-4, -2), (-4, 5)):
+            f.put(x, y, z, x, y, z, GOLD)
     f.put(-1, 7, 0, 0, 11, 1, GOLD2)  # somebody has to wind it up
     drum(f, "x", 0, 14, -2.5, 3.4, 1, GOLD, hole=1.4)
     drum(f, "x", 0, 14, 3.5, 3.4, 1, GOLD, hole=1.4)
@@ -498,8 +494,8 @@ def krakenek():
     for s in (1, -1):  # it only wants to play with the ship
         for path in (((4, -10, -4), (9, -9, -9), (10, -2, -11), (7, 3, -9), (4, 5, -7)), ((6, -9, 2), (11, -7, 3), (12, 0, 3), (8, 5, 2), (5, 6, 1)),
                      ((4, -9, 7), (8, -8, 13), (9, 0, 14), (6, 4, 11), (4, 5, 9))):
-            rod(f, [(s * x, y, z) for x, y, z in path], 1, lambda t, x, y, z: belly if t > .8 else skin)
-        rod(f, [(s * 3, -12, -5), (s * 5, -14, -10), (s * 4, -12, -14)], 1, skin)
+            limb(f, [(s * x - (s < 0), y, z) for x, y, z in path], lambda t: belly if t > .75 else skin)
+        limb(f, [(s * 3 - (s < 0), -12, -5), (s * 5 - (s < 0), -14, -10), (s * 4 - (s < 0), -12, -14)], skin)
     wood, dark = "#a86f3f", "#6e4526"
     for y, z1, z2, w in ((4, -8, 8, 2), (5, -10, 9, 3), (6, -11, 10, 4), (7, -12, 11, 4)):
         f.put(-w, y, z1, w - 1, y, z2, dark if y == 6 else wood, f.tail)
@@ -550,7 +546,7 @@ def kapitan():
     poly(f, [(3, 4), (6, 12), (9, 9), (11, 11), (9, 3)], "#5fe0c8~150")
     f.put(-1, -1, 9, 0, 1, 11, bone, f.tail)
     for shape in ([(9, 2), (15, 11), (18, 9), (22, 12), (19, 4), (15, 0)], [(9, -1), (15, 0), (19, -4), (22, -11), (17, -8), (14, -10)]):
-        poly(f, shape, "#5fe0c8~140", f.tail, edge="#b8ffe8")
+        poly(f, shape, "#5fe0c8~140", f.tail, edge="#b8ffe8", step=2)
     return f
 
 
@@ -593,12 +589,12 @@ def atlantyda():
     f = Fish(12)
     size = lambda t: max(bump(round(t * 13) / 13, .36, .42), .28 if t > .36 else 0)
     def c(t, up, side, x, y, z):
-        if y < -8: return "#cfe4f0" if (x + 20) % 3 else "#9fc0d6"
+        if y < -8: return "#cfe4f0"
         if y == -5 and z % 5 == 0 and side > .5: return DOT
         return DEEP2 if y > -6 else "#3f6a9a"
-    loft(f, -21, 12, lambda t: -6, lambda t: 6.8 * size(t), lambda t: 8.4 * size(t), c, power=3)
+    loft(f, -21, 12, lambda t: -6, lambda t: 6.8 * size(t), lambda t: 8.4 * size(t), c, power=4)
     split(f)
-    ball(f, 0, -.5, -2, 8, 1.4, 10.4, "#e8d9a0", power=3)  # the ground of a whole town
+    ball(f, 0, -.5, -2, 8.4, 1.4, 10.4, "#e8d9a0", power=6)  # the ground of a whole town
     marble, roof = "#fff6df", GOLD
     f.put(-3, 1, -4, 2, 2, 2, marble)  # a temple
     for x in (-3, 2):
@@ -617,10 +613,10 @@ def atlantyda():
         f.put(x, high - 2, z + 1, x + 1, high - 1, z + 1, "#ffe36e*15")
     dome = "#a9f0ff~62"
     for y in range(1, 13):
-        k = math.sqrt(max(0, 1 - (y / 13) ** 2))
+        k = 1 if y < 5 else .9 if y < 8 else .74 if y < 11 else .46
         for x in range(-9, 9):
             for z in range(-14, 10):
-                r = math.hypot((x + .5) / (8.6 * k + .4), (z + 2) / (11 * k + .4))
+                r = abs((x + .5) / (8.8 * k)) ** 2.6 + abs((z + 2) / (11.6 * k)) ** 2.6
                 if r <= 1 and (x, y, z) not in f.body:
                     f.body[x, y, z] = dome
     for x in (-9, 8):
@@ -629,7 +625,7 @@ def atlantyda():
     f.eyes(-6, -16, 2, "#ffe36e*13")
     f.put(-6, -10, -21, 5, -10, -13, DEEP)
     poly(f, [(11, 2), (15, 4), (19, 12), (23, 13), (22, 6), (18, 0)], DEEP2, f.tail, at=(-3, 2), edge=DOT, step=2)
-    poly(f, [(4, 13), (12, 20), (12, 23), (2, 20)], DEEP2, f.tail, at=(4, 5), axis="y", mirror=True)
+    poly(f, [(2, 13), (12, 20), (12, 23), (2, 20)], DEEP2, f.tail, at=(4, 5), axis="y", mirror=True, step=2)
     f.put(-3, -8, 13, 2, -3, 18, DEEP2, f.tail)
     f.put(-2, -4, 16, 1, 5, 18, DEEP2, f.tail)
     return f

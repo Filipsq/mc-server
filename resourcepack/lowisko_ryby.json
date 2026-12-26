@@ -173,7 +173,7 @@
   },
   "perloplaw": {
     "pivot": -2,
-    "faces": 879
+    "faces": 848
   },
   "samoglow": {
     "pivot": 6,
@@ -185,11 +185,11 @@
   },
   "rafogrzbiet": {
     "pivot": 12,
-    "faces": 875
+    "faces": 844
   },
   "perlowysmok": {
     "pivot": 9,
-    "faces": 857
+    "faces": 810
   },
   "karmazyn": {
     "pivot": 9,
@@ -281,7 +281,7 @@
   },
   "krolowasniegu": {
     "pivot": 9,
-    "faces": 985
+    "faces": 907
   },
   "rumak": {
     "pivot": 9,
@@ -377,11 +377,11 @@
   },
   "smokwawelski": {
     "pivot": 8,
-    "faces": 895
+    "faces": 859
   },
   "feniks": {
     "pivot": 6,
-    "faces": 1180
+    "faces": 772
   },
   "starybut": {
     "pivot": 8,
@@ -437,7 +437,7 @@
   },
   "amfornik": {
     "pivot": 0,
-    "faces": 949
+    "faces": 606
   },
   "butelkowiec": {
     "pivot": 9,
@@ -457,7 +457,7 @@
   },
   "nakrecana": {
     "pivot": 9,
-    "faces": 725
+    "faces": 718
   },
   "gladiator": {
     "pivot": 5,
@@ -465,11 +465,11 @@
   },
   "krakenek": {
     "pivot": 0,
-    "faces": 1170
+    "faces": 674
   },
   "kapitan": {
     "pivot": 9,
-    "faces": 875
+    "faces": 811
   },
   "posejdon": {
     "pivot": 10,
@@ -477,6 +477,6 @@
   },
   "atlantyda": {
     "pivot": 12,
-    "faces": 1481
+    "faces": 939
   }
 }

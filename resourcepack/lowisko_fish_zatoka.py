@@ -398,8 +398,8 @@ def perloplaw():
         for x in range(-12, 12):  # the upper half stands open behind it
             for y in range(-3, 20):
                 if hole <= math.hypot(x + .5, y + .5 - 7.4) <= wide:
-                    f.body[x, y, z + max(0, y) // 5] = tone
-    ball(f, 0, 3, -2, 5.2, 5.2, 5.2, lambda x, y, z: "#ffffff*9" if y > 1 else "#ffdfee*8", f.tail, power=3)
+                    f.body[x, y, z + max(0, y) // 6] = tone
+    ball(f, 0, 3, -2, 5.2, 5.2, 5.2, "#fff4fa*9", f.tail, power=3)
     look(f, 5, 3, -5, 2, None, f.tail)
     both(f, [(4, 1, -5), (4, 1, -4)], "#ff8fb8", f.tail)
     f.put(-1, 1, -8, 0, 1, -7, "#c23a6e", f.tail)
@@ -481,7 +481,7 @@ def rafogrzbiet():
     f.put(1, 13, 2, 2, 16, 2, "#ff8f33")
     both(f, [(x + 1, 15, -3) for x in (1,)], EYE)
     f.body[3, 14, -3] = f.body[0, 14, -3] = EYE
-    fan(f, 12, 0, 9, 9, lambda z, y: "#d95fd0" if y % 3 else "#8f3fae", "#ffb3e6")
+    fan(f, 12, 0, 10, 10, lambda z, y: "#d95fd0" if y // 2 % 2 else "#8f3fae", "#ffb3e6", step=2)
     poly(f, [(2, -5), (4, -12), (9, -11), (10, -2)], lambda z, y: "#d95fd0", edge="#ffb3e6")
     wing(f, 6, 6, lambda s: (-2 - 2 * s, -4 + s, 3 + 3 * s), lambda i, z: "#ffb3e6" if i == 5 else "#d95fd0")
     for i, z in enumerate((-12, -10, -8)):  # a beard of seaweed
@@ -489,8 +489,6 @@ def rafogrzbiet():
     f.eyes(1, -11, 3, "#ffc93c")
     spot(f, 5, -12, 5, -8, "#4fa06a")
     f.put(-4, -3, -15, 3, -3, -13, "#5f4569")
-    for dy, dz in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
-        spot(f, -1 + dy, 3 + dz, -1 + dy, 3 + dz, "#ffb01f")
     return f
 
 
@@ -528,7 +526,7 @@ def perlowysmok():
     split(f)
     for shape, tone in (([(18, 1), (23, 6), (23, 10), (17, 6)], "#ffc93c"), ([(19, 1), (23, -1), (23, 4), (19, 3)], "#ff7fb2"),
                         ([(18, 0), (22, -8), (23, -4), (21, 1)], "#ffc93c")):
-        poly(f, shape, tone, f.tail, at=(-2, 1))
+        poly(f, shape, tone, f.tail, at=(-2, 1), step=2)
     return f
 
 

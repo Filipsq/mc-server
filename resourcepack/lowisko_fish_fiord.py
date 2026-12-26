@@ -2,7 +2,7 @@
 import math
 
 from lowisko import EYE, SHINE, Fish, bump, noise
-from lowisko_fish import both, ease, fin, hump, loft, paint, rays, ridge, split, tube
+from lowisko_fish import both, ease, fin, hump, loft, rays, ridge, split, tube
 from lowisko_fish_kit import ball, cap, drum, fan, hang, lathe, look, poly, rod, spot, wing
 
 ICE, SNOW = "#bfe9ff~120", "#ffffff"
@@ -504,10 +504,11 @@ def krolowasniegu():
         return "#c3efff" if up < .4 else "#6fc0f0"
     f.torso(22, 10, 7, .38, c, .55, .26)
     veil, frost = lambda z, y: "#ffffff*14" if z % 6 == 0 and y % 6 == 0 else "#b3e6ff~125", "#ffffff"
-    for shape in ([(-4, 4), (0, 14), (6, 20), (14, 22), (10, 14), (10, 7), (8, 2)], [(-4, -4), (0, -12), (6, -17), (12, -19), (10, -10), (8, -2)]):
-        poly(f, shape, veil, edge=frost, step=2)
-    for shape in ([(9, 2), (14, 9), (20, 17), (24, 19), (22, 10), (17, 4), (14, 0)], [(9, -2), (14, 0), (17, -4), (22, -10), (24, -19), (20, -16), (14, -8)]):
-        poly(f, shape, veil, f.tail, edge=frost, step=2)  # her long train
+    for s, part, shape in ((1, f.body, [(-3, 4), (0, 13), (6, 19), (13, 21), (10, 14), (9, 7), (8, 2)]),
+                           (-1, f.body, [(-3, 4), (0, 11), (6, 16), (12, 18), (9, 10), (8, 2)]),
+                           (1, f.tail, [(9, 1), (13, 8), (21, 16), (23, 17), (21, 10), (18, 4), (14, 0)]),
+                           (-1, f.tail, [(9, 1), (13, 8), (21, 16), (23, 17), (21, 10), (18, 4), (14, 0)])):  # veils, and her long train
+        poly(f, [(z, y * s) for z, y in shape], veil, part, edge=frost, rims=((-1, 0), (0, s)))
     f.put(-1, -1, 9, 0, 0, 21, frost, f.tail)
     drum(f, "z", 0, 0, -3, 5.6, 1.4, "#ffffff")  # a collar of fur
     for i, (z, high) in enumerate(((-10, 3), (-8, 5), (-6, 8), (-4, 5))):  # her crown of ice
