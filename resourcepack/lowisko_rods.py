@@ -494,16 +494,21 @@ def build(g):
     from PIL import Image
 
     import lowisko
+    from lowisko_map import turned
 
     palette = lowisko.Palette()
     for name, sculpt in RODS.items():
         rod = sculpt()
-        faces = []
+        faces, slot = [], None
         for own, rests in ((f"wedka_{name}", True), (f"wedka_{name}_rzut", False)):
             shape = slanted(lowisko.model(rod.cubes, palette))
             if rests:
                 shape["elements"] += line(palette, rod.hanging)
             shape["textures"]["p"] = f"mchosting:item/{FOLDER}/paleta_wedki"
+            # A slot cuts off what sticks out of it: the longest rods lie a little smaller there, cast or not.
+            slot = slot or turned([shape], 0, 0, 16)
+            if slot["scale"][0] < 1:
+                shape["display"] = {"gui": slot}
             faces.append(sum(len(e["faces"]) for e in shape["elements"]))
             # The places in the hands are those of the rod of the game: the client draws the line from its tip.
             g.write_json({"parent": "minecraft:item/handheld_rod", **shape}, "models", "item", FOLDER, own + ".json", compact=True)

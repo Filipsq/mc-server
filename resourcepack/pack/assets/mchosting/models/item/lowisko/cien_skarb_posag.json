@@ -1,1 +1,1 @@
-{"parent":"mchosting:item/lowisko/skarb_posag","display":{"gui":{"rotation":[16,-24,0],"translation":[0.54,-0.78,0],"scale":[0.623,0.623,0.623]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
+{"parent":"mchosting:item/lowisko/skarb_posag","display":{"gui":{"rotation":[16,-24,0],"translation":[1.09,-0.5,0],"scale":[0.717,0.717,0.717]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}

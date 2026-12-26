@@ -174,6 +174,7 @@ def build(g):
     from PIL import Image
 
     import lowisko
+    from lowisko_map import turned
 
     palette = lowisko.Palette()
     where = f"mchosting:item/{FOLDER}/{PICTURE}"
@@ -182,11 +183,8 @@ def build(g):
               "dom_baner": lowisko.model(banner(), palette, PICTURE)}
     for stage, look in enumerate(LOOKS, 1):
         cubes = house(*look)
-        size = max(max(p[0] for p in cubes) - min(p[0] for p in cubes), (max(p[1] for p in cubes) - min(p[1] for p in cubes)) * .95) + 7
-        middle = (max(p[1] for p in cubes) + min(p[1] for p in cubes)) / 2
-        scale = round(17 / size, 3)
-        things[f"dom_{stage}"] = lowisko.model(cubes, palette, PICTURE) | {
-            "display": {"gui": {"rotation": [24, 215, 0], "translation": [0, round(-middle * scale * .9, 2), 0], "scale": [scale] * 3}}}
+        shape = lowisko.model(cubes, palette, PICTURE)
+        things[f"dom_{stage}"] = shape | {"display": {"gui": turned([shape], 24, 215, 16)}}
     for name, shape in things.items():
         faces = sum(len(e["faces"]) for e in shape["elements"])
         assert faces <= 850, f"{name}: {faces} faces"
