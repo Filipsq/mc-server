@@ -87,7 +87,33 @@ enum Species {
     LAMPION(Island.FIORD, "Zimowy Lampion", Rarity.EPICKA, 2, 16, 0),
     LODOLAMACZ(Island.FIORD, "Rekin Lodołamacz", Rarity.EPICKA, 150, 900, 13),
     KROLOWASNIEGU(Island.FIORD, "Królowa Śniegu", Rarity.LEGENDARNA, 12, 80, 9),
-    RUMAK(Island.FIORD, "Zorzowy Rumak", Rarity.MITYCZNA, 140, 850, 9);
+    RUMAK(Island.FIORD, "Zorzowy Rumak", Rarity.MITYCZNA, 140, 850, 9),
+
+    WEGIELEK(Island.WULKAN, "Węgielek", Rarity.ZWYKLA, 0.2, 1.8, 7),
+    PAPRYCZKA(Island.WULKAN, "Rybka Papryczka", Rarity.ZWYKLA, 0.05, 0.4, 9),
+    ZAPALKA(Island.WULKAN, "Rybka Zapałka", Rarity.ZWYKLA, 0.02, 0.2, 14),
+    GRZANKA(Island.WULKAN, "Rybka Grzanka", Rarity.ZWYKLA, 0.1, 0.8, 8),
+    ISKIERKA(Island.WULKAN, "Iskierka", Rarity.ZWYKLA, 0.01, 0.08, 4),
+    SWIECZKA(Island.WULKAN, "Rybka Świeczka", Rarity.ZWYKLA, 0.3, 2.2, 8),
+    SMIERDZIUSZEK(Island.WULKAN, "Śmierdziuszek", Rarity.ZWYKLA, 0.4, 3, 8),
+    PETARDA(Island.WULKAN, "Rybka Petarda", Rarity.ZWYKLA, 0.2, 1.6, 9),
+    DYMEK(Island.WULKAN, "Dymek", Rarity.ZWYKLA, 0.01, 0.1, 7),
+    SALAMANDRA(Island.WULKAN, "Ognista Salamandra", Rarity.NIEZWYKLA, 0.2, 1.8, 5, true),
+    KOMINIARZ(Island.WULKAN, "Kominiarz", Rarity.NIEZWYKLA, 1, 8, 9),
+    SZASZLYK(Island.WULKAN, "Rybi Szaszłyk", Rarity.NIEZWYKLA, 0.5, 4, 12),
+    BAZALTOWIEC(Island.WULKAN, "Bazaltowiec", Rarity.NIEZWYKLA, 6, 48, 9),
+    OBSYDIANEK(Island.WULKAN, "Obsydianowy Grot", Rarity.NIEZWYKLA, 2, 15, 9),
+    // It looks around from under its pot.
+    KOCIOLEK(Island.WULKAN, "Ślimak Kociołek", Rarity.NIEZWYKLA, 1.5, 12, -9),
+    SKORPION(Island.WULKAN, "Skorpion Żarowy", Rarity.RZADKA, 0.6, 5, 7),
+    KOMETA(Island.WULKAN, "Kometa", Rarity.RZADKA, 9, 70, 4),
+    SMOCZEK(Island.WULKAN, "Smoczek", Rarity.RZADKA, 4, 30, 7),
+    NIETOPEREK(Island.WULKAN, "Rybonietoperz", Rarity.RZADKA, 0.5, 4, 6),
+    KOWAL(Island.WULKAN, "Krab Kowal", Rarity.EPICKA, 5, 40, -4),
+    ZOLWWULKAN(Island.WULKAN, "Żółw Wulkan", Rarity.EPICKA, 80, 640, -9),
+    SAMURAJ(Island.WULKAN, "Obsydianowy Samuraj", Rarity.EPICKA, 14, 95, 10),
+    SMOKWAWELSKI(Island.WULKAN, "Smok Wawelski", Rarity.LEGENDARNA, 180, 1_200, 8),
+    FENIKS(Island.WULKAN, "Ognisty Feniks", Rarity.MITYCZNA, 25, 160, 6);
 
     final Island island;
     final String label;

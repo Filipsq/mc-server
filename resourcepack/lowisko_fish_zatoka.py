@@ -392,19 +392,14 @@ def bokser():
 
 def perloplaw():
     f = Fish(-2)
-    for y, r, tone in ((-7, 7, "#7a4fa8"), (-6, 9.6, "#b08ad8"), (-5, 11, "#7a4fa8"), (-4, 11.6, "#b08ad8")):  # a bowl
+    for y, r, tone in ((-6, 8, "#7a4fa8"), (-5, 10.4, "#b08ad8"), (-4, 11.6, "#7a4fa8"), (-3, 10.4, "#ffc4da")):  # a bowl
         lathe(f, 0, -1, y, y, lambda t: r, tone)
-    lathe(f, 0, -1, -3, -3, lambda t: 11.6, lambda x, y, z: "#7a4fa8" if math.hypot(x + .5, z + 1.5) > 10 else "#ff9ec4")
-    lathe(f, 0, -1, -2, -2, lambda t: 9, "#ffc4da")
-    for z, wide, hole, tone in ((8, 11.6, 9.8, "#ff9ec4"), (9, 11, 8.6, "#7a4fa8"), (10, 10, 6.6, "#b08ad8"), (11, 8.4, 0, "#7a4fa8")):
+    for z, wide, hole, tone in ((8, 11.6, 9.6, "#b08ad8"), (9, 11, 8, "#ffb3d3"), (10, 10, 0, "#fff0f7"), (11, 9.4, 0, "#7a4fa8")):
         for x in range(-12, 12):  # the upper half stands open behind it
             for y in range(-3, 20):
-                r, lean = math.hypot(x + .5, y + .5 - 7.4), max(0, y) // 4
-                if hole <= r <= wide:
-                    f.body[x, y, z + lean] = tone
-                    if z == 11 or z == 10 and r < 8.6 or z == 9 and r < 9.8:
-                        f.body.setdefault((x, y, z + lean - 1), "#eaf6ff" if r < 6 else "#ffd3e6")
-    ball(f, 0, 3, -2, 5.2, 5.2, 5.2, lambda x, y, z: "#ffffff*9" if y > 1 else "#ffdfee*8", f.tail, power=2.3)
+                if hole <= math.hypot(x + .5, y + .5 - 7.4) <= wide:
+                    f.body[x, y, z + max(0, y) // 5] = tone
+    ball(f, 0, 3, -2, 5.2, 5.2, 5.2, lambda x, y, z: "#ffffff*9" if y > 1 else "#ffdfee*8", f.tail, power=3)
     look(f, 5, 3, -5, 2, None, f.tail)
     both(f, [(4, 1, -5), (4, 1, -4)], "#ff8fb8", f.tail)
     f.put(-1, 1, -8, 0, 1, -7, "#c23a6e", f.tail)
@@ -471,10 +466,9 @@ def rafogrzbiet():
     loft(f, -14, 13, lambda t: 0, lambda t: 7.4 * size(t), lambda t: 5.9 * size(t), c, power=3)
     split(f)
     red, blue = "#ff4f5f", "#4fa8ff"
-    for x, points in ((-3, [(-3, 6, -7), (-3, 12, -8)]), (-3, [(-3, 9, -7), (-5, 14, -4)]), (-3, [(-3, 10, -8), (-2, 15, -11)]),
-                      (-3, [(-3, 12, -8), (-4, 17, -8)])):  # red coral
-        rod(f, [(x + dx, y, z) for x, y, z in points for dx in (0,)], .5, red)
-        rod(f, [(x + 1, y, z) for x, y, z in points], .5, red)
+    for y1, z1, y2, z2 in ((5, -8, 16, -7), (10, -11, 10, -9), (11, -11, 15, -10), (8, -6, 8, -4), (9, -5, 13, -4), (13, -6, 13, -5),
+                           (14, -5, 18, -5)):  # red coral
+        f.put(-4, y1, z1, -3, y2, z2, red)
     ball(f, 3, 8, -3, 3.6, 3.4, 3.6, lambda x, y, z: "#ff9ed0" if x % 3 else "#d95fa0", power=3)  # brain coral
     for x, z, high, tone in ((-4, 2, 13, blue), (-1, 4, 16, "#7fc6ff"), (-4, 5, 10, "#7fc6ff")):  # sponges like chimneys
         f.put(x, 5, z, x + 2, high, z + 2, tone)
@@ -524,7 +518,7 @@ def perlowysmok():
         f.put(x, 1, -22, x, 1, -19, "#ffb01f")
     poly(f, [(-14, 12), (-11, 17), (-10, 13), (-7, 14), (-9, 9), (-6, 8), (-11, 5), (-14, 7)], "#ff7fb2", at=(-3, 2), edge="#ffc93c")
     f.eyes(9, -17, 2, "#3fe0c0")
-    ball(f, 0, -5, -14, 3.6, 3.6, 3.6, "#fff4fb*15", power=3)  # the pearl it guards
+    ball(f, 0, -5, -14, 3.2, 3.2, 3.2, "#fff4fb*15", power=2.5)  # the pearl it guards
     for x in (-4, 3):
         f.put(x, -2, -13, x, -1, -8, "#ffc9dc")
         f.put(x, -4, -14, x, -2, -14, "#ffb01f")

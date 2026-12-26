@@ -173,7 +173,7 @@
   },
   "perloplaw": {
     "pivot": -2,
-    "faces": 1058
+    "faces": 879
   },
   "samoglow": {
     "pivot": 6,
@@ -185,11 +185,11 @@
   },
   "rafogrzbiet": {
     "pivot": 12,
-    "faces": 910
+    "faces": 875
   },
   "perlowysmok": {
     "pivot": 9,
-    "faces": 949
+    "faces": 857
   },
   "karmazyn": {
     "pivot": 9,
@@ -237,7 +237,7 @@
   },
   "krabsniezny": {
     "pivot": -5,
-    "faces": 812
+    "faces": 789
   },
   "kalmar": {
     "pivot": 5,
@@ -249,7 +249,7 @@
   },
   "balwanek": {
     "pivot": 9,
-    "faces": 864
+    "faces": 713
   },
   "aniolek": {
     "pivot": 0,
@@ -269,11 +269,11 @@
   },
   "mamut": {
     "pivot": 12,
-    "faces": 1430
+    "faces": 779
   },
   "lampion": {
     "pivot": 0,
-    "faces": 710
+    "faces": 558
   },
   "lodolamacz": {
     "pivot": 13,
@@ -281,10 +281,106 @@
   },
   "krolowasniegu": {
     "pivot": 9,
-    "faces": 1187
+    "faces": 985
   },
   "rumak": {
     "pivot": 9,
     "faces": 848
+  },
+  "wegielek": {
+    "pivot": 7,
+    "faces": 399
+  },
+  "papryczka": {
+    "pivot": 9,
+    "faces": 540
+  },
+  "zapalka": {
+    "pivot": 14,
+    "faces": 285
+  },
+  "grzanka": {
+    "pivot": 8,
+    "faces": 370
+  },
+  "iskierka": {
+    "pivot": 4,
+    "faces": 222
+  },
+  "swieczka": {
+    "pivot": 8,
+    "faces": 461
+  },
+  "smierdziuszek": {
+    "pivot": 8,
+    "faces": 604
+  },
+  "petarda": {
+    "pivot": 9,
+    "faces": 482
+  },
+  "dymek": {
+    "pivot": 7,
+    "faces": 424
+  },
+  "salamandra": {
+    "pivot": 5,
+    "faces": 668
+  },
+  "kominiarz": {
+    "pivot": 9,
+    "faces": 486
+  },
+  "szaszlyk": {
+    "pivot": 12,
+    "faces": 441
+  },
+  "bazaltowiec": {
+    "pivot": 9,
+    "faces": 525
+  },
+  "obsydianek": {
+    "pivot": 9,
+    "faces": 548
+  },
+  "kociolek": {
+    "pivot": -9,
+    "faces": 828
+  },
+  "skorpion": {
+    "pivot": 7,
+    "faces": 677
+  },
+  "kometa": {
+    "pivot": 4,
+    "faces": 548
+  },
+  "smoczek": {
+    "pivot": 7,
+    "faces": 637
+  },
+  "nietoperek": {
+    "pivot": 6,
+    "faces": 792
+  },
+  "kowal": {
+    "pivot": -4,
+    "faces": 389
+  },
+  "zolwwulkan": {
+    "pivot": -9,
+    "faces": 975
+  },
+  "samuraj": {
+    "pivot": 10,
+    "faces": 574
+  },
+  "smokwawelski": {
+    "pivot": 8,
+    "faces": 978
+  },
+  "feniks": {
+    "pivot": 6,
+    "faces": 691
   }
 }

@@ -73,13 +73,14 @@ def inside(corners, u, v):
     return hit
 
 
-def poly(f, corners, colour, part=None, at=(-1, 0), axis="x", edge=None, mirror=False, keep=True):
+def poly(f, corners, colour, part=None, at=(-1, 0), axis="x", edge=None, mirror=False, keep=True, step=1):
     """A flat shape with corners: (z, y) for a fin, axis "y": (x, z) seen from above, "z": (x, y) from the front. It is
-    as thick as at says; edge is another colour for its rim."""
+    as thick as at says; edge is another colour for its rim. With step 2 its slopes have bigger stairs, which halves the
+    number of boxes of a big wing."""
     a, b, c = AXES[axis]
     us, vs = [p[0] for p in corners], [p[1] for p in corners]
     flat = {(u, v) for u in range(math.floor(min(us)), math.ceil(max(us)) + 1)
-            for v in range(math.floor(min(vs)), math.ceil(max(vs)) + 1) if inside(corners, u + .5, v + .5)}
+            for v in range(math.floor(min(vs)), math.ceil(max(vs)) + 1) if inside(corners, u // step * step + step / 2, v // step * step + step / 2)}
     for u, v in flat:
         rim = edge and any(n not in flat for n in ((u + 1, v), (u - 1, v), (u, v + 1), (u, v - 1)))
         for w in range(at[0], at[1] + 1):

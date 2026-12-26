@@ -94,7 +94,7 @@ def kostka():
             for z in range(-10, 7):
                 rim = (x in (-8, 7)) + (y in (-8, 7)) + (z in (-10, 6))
                 if rim and (x, y, z) not in f.body and not (z == 6 and -4 <= y <= 3 and -2 <= x <= 1):
-                    f.body[x, y, z] = "#f4fcff" if rim > 1 else "#bfe9ff~70"
+                    f.body[x, y, z] = "#f4fcff" if rim > 1 else "#bfe9ff~48"
     for x, y, z in ((-9, 3, -2), (8, -4, 1), (8, 4, -6)):
         f.put(x, y, z, x, y, z + 2, "#f4fcff")
     return f
@@ -144,7 +144,7 @@ def szklana():
         f.put(-1, -high, z, 0, high, z, bone)
     f.put(-1, -4, -4, 0, -2, -4, "#ff3f5a*13")
     f.put(-1, -3, -5, 0, -2, -5, "#ff3f5a*13")
-    ball(f, 0, 0, 0, 3.6, 8, 9.4, "#a9f0ff~75", keep=True)
+    ball(f, 0, 0, 0, 3.6, 8, 9.4, "#4fc4ff~62", keep=True)
     ball(f, 0, 0, -7, 3, 4, 3, "#dff9ff", power=2.4)
     for s in (1, -1):
         poly(f, [(-2, 7 * s), (3, 12 * s), (9, 11 * s), (8, 3 * s)], "#7fe0ff~120", edge="#dff9ff")
@@ -230,12 +230,12 @@ def krabsniezny():
     f = Fish(-5)
     ball(f, 0, 6, 1, 6.6, 3.6, 5.6, lambda x, y, z: "#ffe3cf" if y < 5 else "#ff8a4f", power=2.6)
     cap(f, lambda x, z: math.hypot(x + .5, z - .5) < 5 and noise(x // 2, 0, z // 2, 4) < .8, SNOW)
-    for i, z in enumerate((-3, 0, 3, 6)):  # very long legs
-        way = (-5, -1, 3, 7)[i]
-        rod(f, [(6, 6, z), (11, 10, z + way * .5)], .8, "#ff8a4f", mirror=True)
-        both(f, [(x, y, round(z + way * .5) + d) for x in (11, 12) for y in range(-2, 11) for d in (0, 1)], "#ff8a4f")
-        both(f, [(12, y, round(z + way * .5) + d) for y in range(-5, -2) for d in (0, 1)], "#ffffff")
-        both(f, [(12, y, round(z + way * .8)) for y in range(-14, -4)], "#d95f33")
+    for root, knee, foot in ((-3, -7, -13), (0, -2, -4), (3, 4, 6), (5, 9, 16)):  # very long legs
+        for i in range(4):  # up to the knee
+            both(f, [(6 + i, 7 + i, round(root + (knee - root) * i / 3) + d) for d in (0, 1)], "#ff8a4f")
+        for i in range(4):  # and far down
+            z = round(knee + (foot - knee) * (i + .5) / 4)
+            both(f, [(10 + i // 2, y, z + d) for y in range(5 - i * 6, 11 - i * 6) for d in (0, 1)], ("#ff8a4f", "#ff8a4f", "#ffffff", "#d95f33")[i])
     for x in (-4, 2):
         f.put(x, 7, -7, x + 1, 9, -5, "#ff8a4f")
         f.put(x, 10, -8, x + 1, 11, -6, EYE)
@@ -287,7 +287,7 @@ def futrzak():
 
 def balwanek():
     f = Fish(9)
-    snow = lambda x, y, z: "#ffffff" if y > -3 else "#cfe9fa"
+    snow = "#ffffff"
     ball(f, 0, -1, 4, 7, 7, 6.4, snow, power=2.3)
     ball(f, 0, 0, -4.5, 5.6, 5.6, 5, snow, power=2.3)
     ball(f, 0, 1, -11.5, 4.6, 4.6, 4.2, snow, power=2.3)
@@ -302,8 +302,11 @@ def balwanek():
     for z in (-5, -2, 3, 6):
         spot(f, 1, z, 1, z, "#23283a")
     for s in (1, -1):  # arms made of sticks
-        rod(f, [(s * 5.5, 0, -3), (s * 9, 5, -1), (s * 10, 10, 1)], .5, "#7a5a3a")
-        rod(f, [(s * 9, 6, -1), (s * 9, 9, -4)], .5, "#7a5a3a")
+        x = 6 if s > 0 else -7
+        f.put(x, 2, -2, x, 5, -1, "#7a5a3a")
+        f.put(x + s, 6, -2, x + s, 11, -1, "#7a5a3a")
+        f.put(x + s, 9, -5, x + s, 9, -3, "#7a5a3a")
+        f.put(x + s, 10, 0, x + s, 12, 0, "#7a5a3a")
     f.put(-2, -2, 9, 1, 1, 10, "#8fd4f7", f.tail)
     fan(f, 11, -.5, 8, 7, "#8fd4f7", "#f4fcff", notch=.3)
     return f
@@ -405,20 +408,23 @@ def sniezynka():
 
 def mamut():
     f = Fish(12)
-    fur = lambda x, y, z: "#5f3a24" if y > 6 else "#8a5636" if (z + 30) % 5 < 3 else "#a56c46"
-    ball(f, 0, 0, 2, 8, 9, 11, fur, power=2.5)
-    ball(f, 0, 5, -10, 6.4, 7, 6, fur, power=2.5)
-    hang(f, lambda x, z: -6 <= z <= 10 and abs(x + .5) > 3, lambda x, z: 3 + 5 * noise(x // 2, 0, z // 2, 22), lambda x, y, z: "#c08a5c" if z % 4 < 2 else "#a56c46")
+    fur = "#8a5636"
+    ball(f, 0, 0, 2, 8, 9, 11, fur, power=4)
+    ball(f, 0, 5, -10, 6.4, 7, 6, fur, power=4)
+    for i, z in enumerate(range(-8, 11, 3)):  # long fur down its sides
+        for x, out in ((-9, 0), (8, 0)):
+            f.put(x, -9 - (i * 5) % 4, z, x, 3 + (i * 3) % 4, z + 2, "#a56c46" if i % 2 else "#c08a5c")
+        f.put(-6, -13 + (i * 3) % 3, z, 5, -8, z + 2, "#a56c46" if i % 2 else "#c08a5c")
     f.put(-3, 11, -12, 2, 14, -7, "#5f3a24")
     f.put(-4, 12, -14, 3, 12, -10, "#5f3a24")
-    rod(f, [(0, 3, -15), (0, -3, -18), (0, -8, -18), (0, -10, -21), (0, -8, -22.4)], 1.7, lambda s, x, y, z: "#8a5636" if y % 3 else "#a56c46")
+    rod(f, [(0, 3, -15), (0, -3, -18), (0, -8, -18), (0, -10, -21), (0, -8, -22.4)], 1.7, "#a56c46")
     for x in (-6, 5):  # tusks
         f.put(x - (x > 0), -2, -16, x + (x < 0), 0, -13, "#fff6df")
         f.put(x - (x > 0), -7, -18, x + (x < 0), -2, -17, "#fff6df")
         f.put(x - (x > 0), -8, -22, x + (x < 0), -7, -18, "#fff6df")
         f.put(x - (x > 0), -7, -23, x + (x < 0), -3, -22, "#dff4ff")
     poly(f, [(-9, 8), (-4, 9), (-3, 3), (-6, 0), (-9, 3)], "#8a5636", at=(6, 7), mirror=True, edge="#c08a5c", keep=False)
-    cap(f, lambda x, z: z > -5 and noise(x // 3, 0, z // 3, 14) < .7, SNOW)
+    cap(f, lambda x, z: 0 < z < 9 and abs(x + .5) < 6, SNOW)
     ice = "#5fc4f5"
     poly(f, [(0, 9), (3, 17), (9, 16), (10, 6)], lambda z, y: ice if z % 3 else "#bff0ff")
     wing(f, 7, 6, lambda s: (-3 - 2 * s, -3 + s, 3 + 3 * s), lambda i, z: "#bff0ff" if i == 5 else ice)
@@ -452,13 +458,13 @@ def lampion():
     look(f, 6, -1, -5, 3, None)
     f.put(-1, -3, -8, 0, -3, -8, "#c23a4a")
     bulbs = ("#ff5a5a*15", "#ffe36e*15", "#5ff5a0*15", "#5fb4ff*15", "#ff86dc*15")
-    for i in range(8):  # chains of lights
-        a = (i + .5) * math.pi / 4
+    for i in range(6):  # chains of lights
+        a = (i + .5) * math.pi / 3
         x, z = math.floor(5 * math.cos(a)), math.floor(5 * math.sin(a))
         long = 9 + (i * 5) % 6
         f.put(x, -7 - long, z, x, -7, z, "#7f93b8", f.tail)
-        for k in range(2, long + 2, 3):
-            f.put(x - (x < 0), -7 - k, z - (z < 0), x + (x >= 0), -7 - k + 1, z + (z >= 0), bulbs[(i + k) % 5], f.tail)
+        for k in range(3, long + 2, 4):
+            f.put(x - (k // 4 % 2), -7 - k, z, x + 1 - (k // 4 % 2), -7 - k + 1, z + 1, bulbs[(i + k // 4) % 5], f.tail)
     return f
 
 
@@ -495,20 +501,19 @@ def krolowasniegu():
     f = Fish(9)
     def c(t, up, side, x, y, z):
         if up < -.45: return "#ffffff"
-        return "#8fdcff" if (y + z) % 4 == 0 else "#c3efff" if up < .4 else "#6fc0f0"
+        return "#c3efff" if up < .4 else "#6fc0f0"
     f.torso(22, 10, 7, .38, c, .55, .26)
-    veil, frost = "#b3e6ff~125", "#ffffff"
-    poly(f, [(-3, 4), (0, 13), (6, 19), (13, 21), (10, 14), (9, 7), (8, 2)], lambda z, y: "#ffffff*14" if (z * 3 + y * 5) % 23 == 0 else veil, edge=frost)
-    poly(f, [(-3, -4), (0, -11), (6, -16), (12, -18), (9, -10), (8, -2)], lambda z, y: "#ffffff*14" if (z * 3 + y * 5) % 23 == 0 else veil, edge=frost)
-    for shape in ([(9, 2), (14, 9), (21, 16), (23, 17), (21, 10), (17, 4), (14, 0)], [(9, -2), (14, 0), (17, -4), (21, -10), (23, -17), (20, -15), (14, -8)],
-                  [(9, 2), (14, 1), (23, 5), (20, 0), (23, -5), (14, -1), (9, -2)]):  # her long train
-        poly(f, shape, lambda z, y: "#ffffff*14" if (z * 3 + y * 5) % 23 == 0 else "#8fdcff~150", f.tail, edge=frost, at=(-1, 0))
+    veil, frost = lambda z, y: "#ffffff*14" if z % 6 == 0 and y % 6 == 0 else "#b3e6ff~125", "#ffffff"
+    for shape in ([(-4, 4), (0, 14), (6, 20), (14, 22), (10, 14), (10, 7), (8, 2)], [(-4, -4), (0, -12), (6, -17), (12, -19), (10, -10), (8, -2)]):
+        poly(f, shape, veil, edge=frost, step=2)
+    for shape in ([(9, 2), (14, 9), (20, 17), (24, 19), (22, 10), (17, 4), (14, 0)], [(9, -2), (14, 0), (17, -4), (22, -10), (24, -19), (20, -16), (14, -8)]):
+        poly(f, shape, veil, f.tail, edge=frost, step=2)  # her long train
+    f.put(-1, -1, 9, 0, 0, 21, frost, f.tail)
     drum(f, "z", 0, 0, -3, 5.6, 1.4, "#ffffff")  # a collar of fur
     for i, (z, high) in enumerate(((-10, 3), (-8, 5), (-6, 8), (-4, 5))):  # her crown of ice
         f.put(-1, 4, z, 0, 4 + high, z + 1, "#9ff0ff*13")
-        both(f, [(2, 4 + k, z) for k in range(high - 1)], "#dffaff*13")
     f.put(-1, 8, -6, 0, 9, -5, "#ff6fb8*15")
-    wing(f, 3, 8, lambda s: (-1 - 3 * s, -4 + 2 * s, 2 + 6 * s), lambda i, z: frost if i == 7 else veil)
+    wing(f, 3, 8, lambda s: (-1 - 3 * s, -4 + 2 * s, 2 + 6 * s), lambda i, z: frost if i == 7 else "#b3e6ff~125")
     f.eyes(0, -9, 2, "#ffffff")
     both(f, [(4, 2, -10), (4, 2, -8), (4, 3, -7)], "#5f4fb8")  # eyelashes
     spot(f, -2, -8, -2, -7, "#ff9ed0")
