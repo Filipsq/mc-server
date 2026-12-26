@@ -36,6 +36,10 @@ Od placu do każdego wejścia idzie ścieżka (`Ways`). Przy stawie to zwykły b
 
 Trasa ma 55 stopni i 5 punktów kontrolnych: korzeń, grzyby wokół pnia, deski na łańcuchach, drabina, korona. Wystarczy wejść na szmaragdowy blok. Kto spadnie przed pierwszym punktem, ląduje na ziemi i jest wolny; dalej wraca na ostatni punkt. Hub daje trasę przez `ParkourCourses` z `core-api`, a czas, rekordy i nagrody liczy `minigry`. `ClimbTest` pilnuje, żeby każdy skok dało się zrobić.
 
+## Skok do przodu
+
+Dwa razy spacja w hubie wyrzuca gracza ok. 9 kratek tam, gdzie patrzy (`LeapListener`, zasada w `AirJump`). Drugi raz można skoczyć dopiero po dotknięciu ziemi. Nie działa w czasie biegu parkouru, w wodzie, na drabinie i gdy ktoś ma włączone latanie (`/fly`, tryb kreatywny). W grach skoku nie ma.
+
 ## Zamknięta gra
 
 Przełącznik to `UnderConstruction.GAMES` w `core-api`. Dopóki jest tam `lowisko`, na wejściu łowiska świeci „Otwarcie wkrótce”, kafelek w menu ma napis „W budowie” i wchodzą tylko Właściciel i Admin. Po usunięciu wpisu i restarcie serwera wejście i kafelek same zmieniają się w gotowe.

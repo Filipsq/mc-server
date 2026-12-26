@@ -64,6 +64,7 @@ public final class HubPlugin extends JavaPlugin {
         plugins.registerEvents(
                 new HubItemListener(this, items, modeMenu, profileMenu, visibility, returns, settings), this);
         plugins.registerEvents(returns, this);
+        plugins.registerEvents(new LeapListener(getServer(), settings), this);
         plugins.registerEvents(new MenuListener(this), this);
         GateListener gateListener = new GateListener(getServer(), settings, games);
         plugins.registerEvents(gateListener, this);
