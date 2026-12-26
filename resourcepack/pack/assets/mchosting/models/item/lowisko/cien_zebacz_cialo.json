@@ -1,1 +1,1 @@
-{"parent":"mchosting:item/lowisko/zebacz_cialo","display":{"gui":{"rotation":[14,-62,0],"translation":[0.77,-0.41,0],"scale":[0.347,0.347,0.347]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
+{"parent":"mchosting:item/lowisko/zebacz_cialo","textures":{"p":"mchosting:item/lowisko/paleta_cien"}}

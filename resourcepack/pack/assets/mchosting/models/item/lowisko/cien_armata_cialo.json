@@ -1,1 +1,1 @@
-{"parent":"mchosting:item/lowisko/armata_cialo","display":{"gui":{"rotation":[14,-62,0],"translation":[-1.49,-2.37,0],"scale":[0.375,0.375,0.375]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
+{"parent":"mchosting:item/lowisko/armata_cialo","textures":{"p":"mchosting:item/lowisko/paleta_cien"}}

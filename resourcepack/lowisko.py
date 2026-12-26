@@ -437,6 +437,49 @@ def bar(g, Image, ImageDraw):
     g.write_json({"providers": providers}, "font", FOLDER + ".json")
 
 
+def shown(sculptures, wide, high, lift):
+    """How the game turns, moves and scales a fish for a window, so that its picture fills wide by high pixels; lift moves it
+    up from the middle of its slot. The body and the tail are shown the same way, so together they are the whole fish."""
+    corners = [[(box["from"], box["to"])[i >> k & 1][k] - 8 for k in range(3)]
+               for sculpture in sculptures for box in sculpture["elements"] for i in range(8)]
+    size = [max(c[i] for c in corners) - min(c[i] for c in corners) for i in range(3)]
+    tilt, turn = (52 if size[0] > size[1] * 1.6 else 14), -62  # flat fish and crabs are shown more from above
+    a, t = math.radians(turn), math.radians(tilt)
+    across = [x * math.cos(a) + z * math.sin(a) for x, _, z in corners]
+    up = [y * math.cos(t) - (z * math.cos(a) - x * math.sin(a)) * math.sin(t) for x, y, z in corners]
+    scale = min(wide / (max(across) - min(across)), high / (max(up) - min(up)), 4)
+    return {"gui": {"rotation": [tilt, turn, 0], "scale": [round(scale, 3)] * 3,
+                    "translation": [round(-(max(across) + min(across)) / 2 * scale, 2), round(lift - (max(up) + min(up)) / 2 * scale, 2), 0]}}
+
+
+def icons(g, species, large, picture):
+    """The pictures of a fish for the windows, plain, in every mutation and as a dark shadow: ikona_ for a slot, and duza_
+    for its own page of the klaser. The small one needs no models of its own, because how it is shown in a window is written
+    in the models that swim; the large one inherits their shape."""
+    parts, looks = ("cialo", "ogon"), {None: picture} | {m: f"{picture}_{m}" for m in MUTATIONS}
+    path = f"mchosting:item/{FOLDER}/"
+
+    def item(name, models, **more):
+        g.write_json({"model": {"type": "minecraft:composite", "models": [{"type": "minecraft:model", "model": path + m} for m in models]}} | more,
+                     "items", FOLDER, name + ".json", compact=True)
+
+    def child(name, parent, colours, **more):
+        g.write_json({"parent": path + parent, "textures": {"p": path + colours}} | more, "models", "item", FOLDER, name + ".json", compact=True)
+
+    for mutation, colours in looks.items():
+        end = f"_{mutation}" if mutation else ""
+        item(f"ikona_{species}{end}", [f"{species}_{part}{end}" for part in parts])
+        for part in parts:
+            child(f"duza_{species}_{part}{end}", f"duza_{species}_{part}" if mutation else f"{species}_{part}", colours,
+                  **({} if mutation else {"display": large}))
+        item(f"duza_{species}{end}", [f"duza_{species}_{part}{end}" for part in parts], oversized_in_gui=True)
+    for part in parts:
+        child(f"cien_{species}_{part}", f"{species}_{part}", "paleta_cien")
+        child(f"duzy_cien_{species}_{part}", f"duza_{species}_{part}", "paleta_cien")
+    item(f"cien_{species}", [f"cien_{species}_{part}" for part in parts])
+    item(f"duzy_cien_{species}", [f"duzy_cien_{species}_{part}" for part in parts], oversized_in_gui=True)
+
+
 def page(g, name, fish, table):
     """All fish of one island with the pictures that hold their colours."""
     from PIL import Image
@@ -446,10 +489,16 @@ def page(g, name, fish, table):
         assert species not in table, f"two fish are called {species}"
         animal = sculpt()
         table[species] = {"pivot": animal.pivot, "faces": 0}
+        sculptures = {}
         for part, cubes in (("cialo", animal.body), ("ogon", animal.tail)):
             assert cubes, f"{species} has no {part}"
             assert all(-24 <= v <= 23 for cube in cubes for v in cube), f"{species} is too big for a model"
-            sculpture = model(cubes, palette, picture)
+            sculptures[part] = model(cubes, palette, picture)
+        # In a slot there is room for the gems of the klaser below the fish; the large one is lower than its slot.
+        small, large = shown(sculptures.values(), 15.6, 13.2, 1.3), shown(sculptures.values(), 40, 27, -8.5)
+        icons(g, species, large, picture)
+        for part, sculpture in sculptures.items():
+            sculpture["display"] = small
             file = f"{species}_{part}"
             table[species]["faces"] += sum(len(e["faces"]) for e in sculpture["elements"])
             g.write_json(sculpture, "models", "item", FOLDER, file + ".json", compact=True)
@@ -541,6 +590,16 @@ def lights(g):
     g.save(image, "textures", "item", FOLDER, picture + ".png")
 
 
+def shadow(g):
+    """The colours of a fish that was not caught yet."""
+    from PIL import Image
+
+    image = Image.new("RGBA", (16, 16))
+    for i in range(256):
+        image.putpixel((i % 16, i // 16), (*rgb(("#1c4560", "#21506e", "#265a7b")[i % 3]), 255))
+    g.save(image, "textures", "item", FOLDER, "paleta_cien.png")
+
+
 def build(g):
     from PIL import Image, ImageDraw
 
@@ -553,6 +612,7 @@ def build(g):
     page(g, "goscie", importlib.import_module("lowisko_fish_goscie").FISH, table)
     # FishTest compares the joints with Species.java.
     g.write_json(table, "lowisko_ryby.json", base=os.path.dirname(os.path.abspath(__file__)))
+    shadow(g)
     lights(g)
     bar(g, Image, ImageDraw)
 

@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_charybda_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_charybda_ogon"}]}}
+{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/charybda_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/charybda_ogon"}]}}

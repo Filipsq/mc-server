@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 /** Everything that comes from a table fits its place in the windows and can be written with the letters of the pack. */
@@ -104,6 +106,51 @@ final class WindowArtTest {
             for (Island island : Island.values()) {
                 fits(WindowArt.Size.S, WishWindow.news(rich, wish, island), PLATE);
             }
+        }
+    }
+
+    @Test
+    void theAlbumAndTheKlaserFit() {
+        Journal journal = new Journal();
+        for (Island island : Island.values()) journal.sights.add(island.id());
+        for (int round = 0; round < 2; round++) {
+            for (Species species : Species.values()) {
+                fits(WindowArt.Size.M, species.label, Window.NAME);
+                SpeciesWindow.notes(journal, species).forEach(note -> fits(WindowArt.Size.S, note, PLATE));
+                journal.album.add(species.page(), species.id(), (int) (species.heaviest * 990), Optional.empty());
+            }
+        }
+        for (Page page : Page.values()) {
+            fits(WindowArt.Size.S, page.label, 95);
+            fits(WindowArt.Size.S, "Cała strona pełna! Tytuł: " + page.title, PLATE);
+        }
+        for (Version version : Version.values()) {
+            fits(WindowArt.Size.S, version.label, 43);
+            fits(WindowArt.Size.S, SpeciesWindow.worth(version), 50);
+        }
+        for (Occasion occasion : Occasion.values()) {
+            fits(WindowArt.Size.S, occasion.label, 66);
+        }
+        for (Klaser.Step step : Klaser.Step.values()) {
+            List<String> gift = KlaserWindow.gift(step, journal);
+            assertTrue(gift.size() <= LINES, step + " has too much to say");
+            gift.forEach(line -> fits(WindowArt.Size.S, line, PLATE));
+            fits(WindowArt.Size.S, step.title, 95);
+        }
+        double here = WindowArt.width(WindowArt.Size.S, "Wersje tutaj: 120 z 120");
+        fits(WindowArt.Size.S, KlaserWindow.total(journal).replace("132", "660"), PLATE - here - 4);
+    }
+
+    @Test
+    void everyFishHasItsOwnCard() {
+        for (Page page : Page.values()) {
+            assertEquals(
+                    page.species,
+                    IntStream.range(0, page.species)
+                            .map(fish -> PageWindow.place(page, fish))
+                            .filter(place -> place >= 0 && place < 24)
+                            .distinct()
+                            .count());
         }
     }
 

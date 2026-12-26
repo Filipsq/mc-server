@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_klucznik_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_klucznik_ogon"}]}}
+{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/klucznik_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/klucznik_ogon"}]}}

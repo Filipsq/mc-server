@@ -1,1 +1,1 @@
-{"parent":"mchosting:item/lowisko/kapitan_ogon","display":{"gui":{"rotation":[14,-62,0],"translation":[1.14,-1.29,0],"scale":[0.369,0.369,0.369]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
+{"parent":"mchosting:item/lowisko/kapitan_ogon","textures":{"p":"mchosting:item/lowisko/paleta_cien"}}

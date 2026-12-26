@@ -23,6 +23,9 @@ abstract class Window implements InventoryHolder {
 
     private static final int CORNER = 45;
 
+    /** Pixels for the name, up to the shells. */
+    static final int NAME = 100;
+
     final LowiskoPlugin game;
     final Player player;
     final Journal journal;
@@ -69,7 +72,9 @@ abstract class Window implements InventoryHolder {
         WindowArt art = new WindowArt();
         if (pictures) {
             art.picture("okno", 0, 0);
-            art.text(WindowArt.Size.L, 10, 10, name(), WindowArt.WHITE);
+            // Some fish have long names.
+            boolean fits = WindowArt.width(WindowArt.Size.L, name()) <= NAME;
+            art.text(fits ? WindowArt.Size.L : WindowArt.Size.M, fits ? 10 : 11, 10, name(), WindowArt.WHITE);
             art.text(WindowArt.Size.S, 23, 10, under(), 0xFFF3B0);
             corner(art);
             paint(art);

@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_skarbonka_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_skarbonka_ogon"}]}}
+{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/skarbonka_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/skarbonka_ogon"}]}}

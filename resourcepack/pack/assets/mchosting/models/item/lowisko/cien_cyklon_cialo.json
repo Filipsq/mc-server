@@ -1,1 +1,1 @@
-{"parent":"mchosting:item/lowisko/cyklon_cialo","display":{"gui":{"rotation":[14,-62,0],"translation":[-0.3,-0.27,0],"scale":[0.334,0.334,0.334]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
+{"parent":"mchosting:item/lowisko/cyklon_cialo","textures":{"p":"mchosting:item/lowisko/paleta_cien"}}

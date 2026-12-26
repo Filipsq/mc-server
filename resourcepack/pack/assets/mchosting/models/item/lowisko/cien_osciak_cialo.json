@@ -1,1 +1,1 @@
-{"parent":"mchosting:item/lowisko/osciak_cialo","display":{"gui":{"rotation":[14,-62,0],"translation":[0.87,-0.08,0],"scale":[0.396,0.396,0.396]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
+{"parent":"mchosting:item/lowisko/osciak_cialo","textures":{"p":"mchosting:item/lowisko/paleta_cien"}}

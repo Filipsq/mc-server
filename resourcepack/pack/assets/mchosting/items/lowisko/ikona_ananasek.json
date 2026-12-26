@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_ananasek_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_ananasek_ogon"}]}}
+{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/ananasek_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/ananasek_ogon"}]}}

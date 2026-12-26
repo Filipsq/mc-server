@@ -1,1 +1,1 @@
-{"parent":"mchosting:item/lowisko/baczek_ogon","display":{"gui":{"rotation":[14,-62,0],"translation":[0.82,-0.44,0],"scale":[0.373,0.373,0.373]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
+{"parent":"mchosting:item/lowisko/baczek_ogon","textures":{"p":"mchosting:item/lowisko/paleta_cien"}}

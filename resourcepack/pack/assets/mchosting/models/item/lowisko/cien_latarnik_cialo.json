@@ -1,1 +1,1 @@
-{"parent":"mchosting:item/lowisko/latarnik_cialo","display":{"gui":{"rotation":[14,-62,0],"translation":[0.49,-0.48,0],"scale":[0.558,0.558,0.558]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
+{"parent":"mchosting:item/lowisko/latarnik_cialo","textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
