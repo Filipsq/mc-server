@@ -1,6 +1,7 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.Locale;
+import java.util.random.RandomGenerator;
 
 /**
  * The big fish. Their shadow swims under the open water, they pull the boat behind them and need several rounds. Nobody
@@ -47,6 +48,55 @@ enum Giant {
         this.rounds = rounds;
         this.length = length;
         this.shells = shells;
+    }
+
+    /** How hard it fights compared to the others, 0 to 1. */
+    private double might() {
+        return switch (this) {
+            case SUM_OLBRZYM -> 0;
+            case TUNCZYK -> 0.1;
+            case MANTA -> 0.2;
+            case REKIN_MLOT -> 0.3;
+            case NARWAL -> 0.4;
+            case ORKA, PLETWAL -> 0.5;
+            case MURENA -> 0.58;
+            case REKIN_ZAR -> 0.64;
+            case KALAMARNICA -> 0.72;
+            case MEGALODON -> 0.8;
+            case LEWIATAN -> 0.85;
+        };
+    }
+
+    /**
+     * How it swims on the bar in one round of the fight, a little wilder every time.
+     *
+     * @param won rounds it has already lost
+     * @param tires how many times faster the angler tires it out, see {@link #tires}
+     */
+    Rarity.Fight fight(int won, double tires) {
+        double hard = Math.min(1, might() + 0.05 * won);
+        return new Rarity.Fight(
+                0.010 + 0.008 * hard,
+                (int) (24 - 9 * hard),
+                (int) (48 - 20 * hard),
+                0.16 + 0.10 * hard,
+                0.42 + 0.32 * hard,
+                (0.92 - 0.14 * hard) * tires);
+    }
+
+    /** What the winch of the boat and the harpoon add to the strength of an angler. */
+    static double tires(Journal journal) {
+        return 1 + 0.1 * journal.level(Upgrade.WYCIAGARKA) + (journal.rod.power == Power.HARPUN ? 0.5 : 0);
+    }
+
+    /** The weight of one of them in kilograms; very heavy ones are rare. */
+    int weigh(RandomGenerator random) {
+        return (int) Math.round(lightest + (heaviest - lightest) * Math.pow(random.nextDouble(), 1.8));
+    }
+
+    /** The colour of the fish on the bar: of its island, and gold in the open sea. */
+    int colour() {
+        return island == null ? 0xFFC93C : island.colour;
     }
 
     String id() {

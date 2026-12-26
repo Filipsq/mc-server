@@ -21,7 +21,9 @@ final class Angler {
         IDLE,
         WAITING,
         BITE,
-        FIGHT
+        FIGHT,
+        /** A big fish has seen the float, see {@link Duel}. */
+        BIG
     }
 
     private static final int WAIT_MIN = 60;
@@ -45,6 +47,9 @@ final class Angler {
     /** The colour in which a fish blinks before it dashes. */
     private static final int NERVOUS = 0x5A6472;
 
+    /** The colour of a fish frozen by {@link Power#MROZ}. */
+    private static final int FROZEN = 0x7DE8FF;
+
     /** How far to each side a fish pulls the float, in blocks. */
     private static final double SWAY = 2.6;
 
@@ -61,6 +66,7 @@ final class Angler {
     private Fish fish;
     private Fish ordered;
     private Reel reel;
+    private Duel duel;
     private Vector cast;
     private FightLevel level = FightLevel.SREDNI;
     private int fights;
@@ -98,7 +104,7 @@ final class Angler {
 
     /** Whether the rod has to stay in the hand: without it the line would be gone together with the fish. */
     boolean busy() {
-        return phase == Phase.BITE || phase == Phase.FIGHT;
+        return phase == Phase.BITE || phase == Phase.FIGHT || phase == Phase.BIG && !duel.loose();
     }
 
     /** A button went down; even a tap shorter than a tick counts. */
@@ -144,13 +150,17 @@ final class Angler {
         if (phase == Phase.FIGHT) {
             return true;
         }
+        if (phase == Phase.BIG && !duel.loose()) {
+            strike();
+            return true;
+        }
         stop();
         return false;
     }
 
     /** Takes the line out of the water by itself, unless a fish is on it: the boat wants to move. */
     void reelIn() {
-        if (phase == Phase.WAITING) {
+        if (phase == Phase.WAITING || phase == Phase.BIG && duel.loose()) {
             hook.remove();
             stop();
         }
@@ -158,7 +168,14 @@ final class Angler {
 
     private void hooked(boolean quick) {
         phase = Phase.FIGHT;
-        reel = new Reel(fish.species().rarity.fight, level, journal.rod.field(level.field), quick, fights == 0, random);
+        reel = new Reel(
+                fish.species().rarity.fight,
+                level,
+                journal.rod.field(level.field),
+                quick,
+                fights == 0,
+                journal.rod.power,
+                random);
         cast = hook.getLocation().toVector();
         pressed = false;
         wasInside = true;
@@ -178,7 +195,10 @@ final class Angler {
         ticks++;
         Sounds.ambience(player);
         // Only when the space bar is up again, or the player would hop at the end of every fight.
-        if (grounded && phase != Phase.FIGHT && !player.getCurrentInput().isJump()) {
+        if (grounded
+                && phase != Phase.FIGHT
+                && phase != Phase.BIG
+                && !player.getCurrentInput().isJump()) {
             jumping(true);
         }
         if (show != null && !show.tick()) {
@@ -189,7 +209,7 @@ final class Angler {
         }
         // Not isValid: that is false also for a moment after the player arrived in this world.
         if (hook.isDead()) {
-            boolean lost = phase == Phase.FIGHT;
+            boolean lost = busy();
             stop();
             if (lost) {
                 escaped("Żyłka wróciła do wędki");
@@ -200,6 +220,7 @@ final class Angler {
             case WAITING -> waiting();
             case BITE -> biting();
             case FIGHT -> fighting();
+            case BIG -> big();
             case IDLE -> {}
         }
     }
@@ -215,6 +236,13 @@ final class Angler {
         if (!landed) {
             landed = true;
             Sounds.land(player, surface());
+        }
+        if (left > TRAIL && ticks % 10 == 0) {
+            duel = game.giants().tempt(this, player, journal, level, hook).orElse(null);
+            if (duel != null) {
+                phase = Phase.BIG;
+                return;
+            }
         }
         if (--left > 0) {
             if (left == TRAIL) {
@@ -245,6 +273,49 @@ final class Angler {
         return Fish.roll(island, journal.bite(island, random), random);
     }
 
+    /** A big fish took the hook and the player clicked. */
+    private void strike() {
+        if (duel.struck) {
+            return;
+        }
+        duel.struck = true;
+        pressed = false;
+        wasInside = true;
+        wasNervous = false;
+        jumping(false);
+        Sounds.hook(player, true);
+        title("", "<white>Trzymaj <yellow><b>SPACJĘ</b></yellow>, żeby ją zmęczyć", 40);
+    }
+
+    /** The {@link Beast} leads the fight; here is only the hand of the player on the bar. */
+    private void big() {
+        Input input = player.getCurrentInput();
+        boolean held = pressed || input.isJump() || input.isSneak();
+        pressed = false;
+        Reel round = duel.reel;
+        if (round != null) {
+            round.tick(held);
+            showBar(round, duel.beast.giant.colour());
+            if (round.begun()) {
+                fightSounds(round);
+            }
+        }
+        if (duel.word == Duel.Word.MISSED) {
+            duel = null;
+            player.clearTitle();
+            player.sendActionBar(Texts.text("<gray>Odpłynęła. Gdy spławik zniknie, klikaj od razu!"));
+            wait(true);
+        } else if (duel.word == Duel.Word.OVER) {
+            hook.remove();
+            stop();
+        }
+    }
+
+    private void showBar(Reel round, int colour) {
+        boolean blink = round.nervous() && ticks / 2 % 2 == 0;
+        Texts.bar(player, round, round.frozen() ? FROZEN : blink ? NERVOUS : colour);
+    }
+
     private void biting() {
         // The float is held under water, and lets go now and then.
         if (left % 9 > 2) {
@@ -262,12 +333,11 @@ final class Angler {
         Input input = player.getCurrentInput();
         Reel.State state = reel.tick(pressed || input.isJump() || input.isSneak());
         pressed = false;
-        boolean blink = reel.nervous() && ticks / 2 % 2 == 0;
-        Texts.bar(player, reel, blink ? NERVOUS : fish.species().rarity.colour);
+        showBar(reel, fish.species().rarity.colour);
         drag();
         if (state == Reel.State.FIGHTING) {
             if (reel.begun()) {
-                fightSounds();
+                fightSounds(reel);
             }
             return;
         }
@@ -285,7 +355,7 @@ final class Angler {
     }
 
     /** The fight can be heard: the reel, the fish leaving and coming back, and that it is about to dash. */
-    private void fightSounds() {
+    private void fightSounds(Reel reel) {
         boolean inside = reel.inside();
         if (inside != wasInside) {
             if (inside) {
@@ -358,7 +428,7 @@ final class Angler {
         surface().getWorld().spawnParticle(Particle.SPLASH, surface(), drops, 0.15, 0, 0.15, 0.05);
     }
 
-    private void title(String above, String below, int length) {
+    void title(String above, String below, int length) {
         Texts.title(player, above, below, length);
         titled = ticks + length + 8;
     }
@@ -380,6 +450,10 @@ final class Angler {
         phase = Phase.IDLE;
         if (hook != null) {
             game.deck().free(player);
+        }
+        if (duel != null) {
+            duel.end();
+            duel = null;
         }
         hook = null;
         fish = null;

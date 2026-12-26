@@ -1,0 +1,814 @@
+package pl.mchosting.server.lowisko;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.random.RandomGenerator;
+import net.kyori.adventure.bossbar.BossBar;
+import org.bukkit.Location;
+import org.bukkit.Particle;
+import org.bukkit.World;
+import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
+
+/**
+ * One big fish of the sea. It always exists as numbers and roams its waters; only near players it also has a
+ * {@link GiantBody}: a dark shadow under the water that now and then comes up. A float beside it makes it turn and come,
+ * and then the fight goes in rounds: on the bar the angler tires it out while it tows the boat, after every won round it leaps
+ * out of the water. In the end it lies beside the boat for a picture, and swims away.
+ */
+final class Beast {
+
+    enum State {
+        ROAMS,
+        /** Shows its back, or leaps without anybody having called it. */
+        SHOWS,
+        COMES,
+        BITES,
+        FIGHTS,
+        LEAPS,
+        POSES,
+        LEAVES
+    }
+
+    /** How high the water stands. */
+    static final double SURFACE = Sea.LEVEL + 0.9;
+
+    /** Ticks to click after it took the hook: it is a big moment, nobody may miss it by a blink. */
+    static final int BITE = 50;
+
+    /** Ticks it needs to roll over beside the boat, and until the picture is gone. */
+    private static final int ROLL = 44;
+
+    private static final int PICTURE = ROLL + 100;
+
+    /** Ticks after a fight in which it does not bite. */
+    private static final int TIRED = 20 * 100;
+
+    /** Blocks it can be seen from. */
+    private static final double SEEN = 112;
+
+    private final Giants giants;
+    final Giant giant;
+    private final GiantRig rig;
+    private final RandomGenerator random;
+    private final Swim swim;
+    private final World world;
+    private final List<Duel> duels = new ArrayList<>();
+    private final BossBar bar;
+
+    private State state = State.ROAMS;
+    private GiantBody body;
+    private Bout bout;
+    private int age;
+    /** Ticks in this state. */
+    private int clock;
+
+    private int rest;
+    private int show;
+
+    private double y;
+    private double pitch;
+    private double roll;
+    private double arch;
+    private double beat;
+    private double effort = 1;
+
+    /** Where it is seen from the anglers during a fight: the direction, and how far away. */
+    private double bearing;
+
+    private double away;
+
+    /** A leap: from, to, how high, how long. */
+    private double fromX;
+
+    private double fromZ;
+    private double toX;
+    private double toZ;
+    private double high;
+    private int flight;
+    private boolean out;
+
+    Beast(Giants giants, World world, Giant giant, Swim swim, RandomGenerator random) {
+        this.giants = giants;
+        this.world = world;
+        this.giant = giant;
+        this.swim = swim;
+        this.random = random;
+        this.rig = GiantRig.of(giant);
+        this.y = deep();
+        this.show = random.nextInt(100, 500);
+        this.beat = random.nextDouble() * 6;
+        this.bar = BossBar.bossBar(Texts.text(giant.label), 1, BossBar.Color.BLUE, BossBar.Overlay.NOTCHED_12);
+    }
+
+    State state() {
+        return state;
+    }
+
+    double x() {
+        return swim.x;
+    }
+
+    double z() {
+        return swim.z;
+    }
+
+    List<Duel> duels() {
+        return duels;
+    }
+
+    /** Whether a float at this place makes it curious. */
+    boolean notices(double x, double z) {
+        boolean calm = state == State.ROAMS || state == State.SHOWS && out == false;
+        boolean joins = giant == Giant.LEWIATAN && state == State.FIGHTS;
+        return (calm && rest == 0 || joins) && Math.hypot(x - swim.x, z - swim.z) <= giant.length + 5;
+    }
+
+    /** It has seen the float of an angler. */
+    void lure(Duel duel) {
+        duels.add(duel);
+        if (state == State.FIGHTS) {
+            // Somebody fights it already: the next line goes straight into the fight.
+            duel.struck = true;
+            bout.anglers(duels.size());
+            duel.player.showBossBar(bar);
+            round(duel, false);
+            return;
+        }
+        turnTo(State.COMES);
+        duel.player.sendActionBar(Texts.text("<#8fe9ff><b>Coś wielkiego płynie do spławika…"));
+        Sounds.deep(duel.player, 0);
+    }
+
+    /** An angler goes. Without anybody on the line the fish swims off. */
+    void drop(Duel duel) {
+        if (!duels.remove(duel)) {
+            return;
+        }
+        duel.word = Duel.Word.OVER;
+        duel.player.hideBossBar(bar);
+        if (duels.isEmpty() && state != State.ROAMS && state != State.SHOWS && state != State.LEAVES) {
+            rest = state == State.COMES ? 100 : TIRED;
+            turnTo(State.LEAVES);
+        }
+    }
+
+    private void turnTo(State next) {
+        state = next;
+        clock = 0;
+    }
+
+    void tick() {
+        age++;
+        clock++;
+        rest = Math.max(0, rest - 1);
+        double before = y;
+        switch (state) {
+            case ROAMS -> roam();
+            case SHOWS -> shows();
+            case COMES -> come();
+            case BITES -> bite();
+            case FIGHTS -> fight();
+            case LEAPS -> leap();
+            case POSES -> pose();
+            case LEAVES -> leave();
+        }
+        beat += (0.55 / Math.sqrt(giant.length)) * (0.55 + 0.45 * effort);
+        if (state != State.LEAPS && !(state == State.SHOWS && flight > 0)) {
+            pitch += (Math.clamp((y - before) * 2.2, -0.5, 0.5) - pitch) * 0.2;
+            arch *= 0.85;
+        }
+        draw();
+    }
+
+    // ---------------------------------------------------------------- the calm life
+
+    /** The height of its middle when the highest fin is a good bit under the water. */
+    private double deep() {
+        return SURFACE - 0.7 - rig.top;
+    }
+
+    /** The height of its middle when its back cuts the water. */
+    private double back() {
+        return SURFACE - rig.top * 0.45;
+    }
+
+    private void roam() {
+        effort += (1 - effort) * 0.05;
+        swim.glide(0.075 + 0.012 * Math.sqrt(giant.length));
+        y += (deep() - y) * 0.06;
+        roll *= 0.9;
+        if (--show <= 0 && body != null) {
+            show = random.nextInt(260, 700);
+            turnTo(State.SHOWS);
+            boolean leaps = giant.length <= 9 && giant != Giant.KALAMARNICA && random.nextInt(3) > 0;
+            if (leaps) {
+                double far = 5 + giant.length * 0.9;
+                aim(swim.x + Math.sin(swim.heading) * far, swim.z + Math.cos(swim.heading) * far, 0.6);
+            } else {
+                flight = 0;
+            }
+        }
+    }
+
+    /** Once in a while it comes up, so that one sees from far where it is. */
+    private void shows() {
+        if (flight > 0) {
+            if (fly()) {
+                flight = 0;
+                turnTo(State.ROAMS);
+            }
+            return;
+        }
+        swim.glide(0.075 + 0.012 * Math.sqrt(giant.length));
+        boolean up = clock < 70;
+        y += ((up ? back() : deep()) - y) * 0.07;
+        boolean dry = y + rig.top > SURFACE + 0.1;
+        if (dry != out) {
+            out = dry;
+            foam(1);
+            if (dry && body != null) {
+                body.dye(false);
+            }
+        }
+        if (dry && clock % 3 == 0) {
+            wake();
+        }
+        boolean blows = giant == Giant.PLETWAL || giant == Giant.ORKA || giant == Giant.NARWAL;
+        if (blows && clock >= 34 && clock < 48) {
+            blow();
+        }
+        if (blows && clock == 34) {
+            Sounds.blow(world, here(SURFACE), giant.length);
+        }
+        if (clock >= 120 && !dry) {
+            out = false;
+            if (body != null) {
+                body.dye(true);
+            }
+            turnTo(State.ROAMS);
+        }
+    }
+
+    // ---------------------------------------------------------------- the hook
+
+    private void come() {
+        Duel duel = duels.getFirst();
+        Location float_ = duel.hook.getLocation();
+        double wayX = float_.getX() - swim.x;
+        double wayZ = float_.getZ() - swim.z;
+        double far = Math.hypot(wayX, wayZ);
+        double off = Math.IEEEremainder(Math.atan2(wayX, wayZ) - swim.heading, Math.PI * 2);
+        swim.heading += Math.clamp(off * 0.12, -0.075, 0.075);
+        double speed = 0.24 * Math.max(0.2, Math.cos(off));
+        double gap = far - rig.nose;
+        if (gap > 0.4) {
+            swim.x += Math.sin(swim.heading) * speed;
+            swim.z += Math.cos(swim.heading) * speed;
+        } else {
+            // It came from too near: a little back, so that the mouth is at the float and not its belly.
+            swim.x -= Math.sin(swim.heading) * 0.06;
+            swim.z -= Math.cos(swim.heading) * 0.06;
+        }
+        effort += (1.5 - effort) * 0.08;
+        y += (deep() + 0.35 - y) * 0.08;
+        double near = Math.clamp(1 - gap / 14, 0, 1);
+        int pulse = (int) (18 - 9 * near);
+        if (clock % pulse == 0) {
+            Sounds.deep(duel.player, near);
+        }
+        if (clock % 3 == 0) {
+            Location at = float_.clone();
+            at.setY(SURFACE);
+            world.spawnParticle(Particle.BUBBLE_POP, at, 2 + (int) (6 * near), 0.5, 0.02, 0.5, 0.01);
+            world.spawnParticle(Particle.BUBBLE, at.subtract(0, 0.6, 0), 4, 0.6, 0.3, 0.6, 0.02);
+        }
+        if (clock % 5 == 0) {
+            // The float trembles.
+            double shake = 0.05 + 0.08 * near;
+            duel.hook.setVelocity(
+                    new Vector((random.nextDouble() - 0.5) * shake, -0.04 * near, (random.nextDouble() - 0.5) * shake));
+        }
+        if (clock % 20 == 10) {
+            duel.player.sendActionBar(Texts.text("<#8fe9ff><b>Coś wielkiego płynie do spławika…"));
+        }
+        if (gap < 1.1 && Math.abs(off) < 0.5 && clock > 30) {
+            turnTo(State.BITES);
+            foam(1.2);
+            Sounds.bigBite(duel.player);
+            duel.player.sendActionBar(Texts.text(""));
+            duel.angler.title(
+                    "<gradient:#ffe27a:#ff7a3c><b>WIELKA RYBA!",
+                    "<white>Kliknij <yellow><b>prawym przyciskiem",
+                    BITE - 6);
+        } else if (clock > 260) {
+            miss(duel);
+        }
+    }
+
+    private void miss(Duel duel) {
+        duels.remove(duel);
+        duel.word = Duel.Word.MISSED;
+        rest = 200;
+        turnTo(State.LEAVES);
+    }
+
+    private void bite() {
+        Duel duel = duels.getFirst();
+        effort = 2;
+        duel.hook.setVelocity(new Vector(0, clock % 12 < 8 ? -0.16 : 0.1, 0));
+        if (clock % 4 == 0) {
+            Location at = duel.hook.getLocation();
+            at.setY(SURFACE);
+            world.spawnParticle(Particle.SPLASH, at, 20, 0.5, 0.1, 0.5, 0.1);
+        }
+        if (duel.struck) {
+            bout = new Bout(giant);
+            bearing = Math.atan2(swim.x - duel.player.getX(), swim.z - duel.player.getZ());
+            away = Math.hypot(swim.x - duel.player.getX(), swim.z - duel.player.getZ());
+            duel.player.showBossBar(bar);
+            if (body != null) {
+                body.dye(false);
+            }
+            Sounds.hooked(world, here(SURFACE), giant.length);
+            fight(true);
+        } else if (clock > BITE) {
+            miss(duel);
+        }
+    }
+
+    // ---------------------------------------------------------------- the fight
+
+    /** All anglers begin a new round. */
+    private void fight(boolean first) {
+        turnTo(State.FIGHTS);
+        for (Duel duel : duels) {
+            round(duel, first);
+        }
+        tell();
+    }
+
+    private void round(Duel duel, boolean first) {
+        double field = duel.journal.rod.field(duel.level.field);
+        duel.reel = new Reel(
+                giant.fight(bout.won(), Giant.tires(duel.journal)),
+                duel.level,
+                field,
+                first,
+                false,
+                duel.journal.rod.power,
+                random);
+    }
+
+    /** The bar on top: how much strength it has left, and in words how many rounds. */
+    private void tell() {
+        int left = bout.needed() - bout.won();
+        String rounds =
+                left == 1 ? "ostatnia runda!" : left < 5 ? "jeszcze " + left + " rundy" : "jeszcze " + left + " rund";
+        bar.name(Texts.text("<white><b>" + giant.label + "</b> <gray>•</gray> <yellow>" + rounds));
+        bar.progress((float) Math.clamp(bout.strength(), 0, 1));
+        bar.color(left == 1 ? BossBar.Color.RED : BossBar.Color.BLUE);
+    }
+
+    /** The middle of the anglers. */
+    private Vector anglers() {
+        Vector sum = new Vector();
+        duels.forEach(duel -> sum.add(duel.player.getLocation().toVector()));
+        return sum.multiply(1.0 / duels.size());
+    }
+
+    private void fight() {
+        double pull = 0;
+        double side = 0;
+        for (Duel duel : List.copyOf(duels)) {
+            Reel reel = duel.reel;
+            if (reel == null) {
+                continue;
+            }
+            Reel.State now = reel.state();
+            pull += 1 - reel.progress();
+            side += reel.fish() - 0.5;
+            if (now == Reel.State.CAUGHT) {
+                duel.won++;
+                score(duel, bout.win());
+                return;
+            }
+            if (now == Reel.State.LOST) {
+                score(duel, bout.lose());
+                return;
+            }
+        }
+        pull /= duels.size();
+        side /= duels.size();
+        Vector middle = anglers();
+        steer(middle);
+        effort += (2.1 - effort) * 0.1;
+        // Fresh it is far out, tired it comes closer; it swings to the side to which it swims on the bar.
+        double far = 7 + rig.nose * 0.9 + 4 * pull;
+        away += Math.clamp(far - away, -0.12, 0.12);
+        double seen = bearing - side * 0.85;
+        double goalX = middle.getX() + Math.sin(seen) * away;
+        double goalZ = middle.getZ() + Math.cos(seen) * away;
+        double stepX = Math.clamp((goalX - swim.x) * 0.14, -0.6, 0.6);
+        double stepZ = Math.clamp((goalZ - swim.z) * 0.14, -0.6, 0.6);
+        swim.x += stepX;
+        swim.z += stepZ;
+        // It pulls away from the boat, and turns where it swims.
+        double lookX = Math.sin(seen) * 0.16 + stepX;
+        double lookZ = Math.cos(seen) * 0.16 + stepZ;
+        double off = Math.IEEEremainder(Math.atan2(lookX, lookZ) - swim.heading, Math.PI * 2);
+        swim.heading += Math.clamp(off * 0.09, -0.07, 0.07);
+        y += (back() + Math.sin(age * 0.09) * 0.18 - y) * 0.09;
+        roll += (Math.clamp(-off * 0.5, -0.35, 0.35) - roll) * 0.08;
+        double strength = 0.35 + 0.65 * pull;
+        for (Duel duel : duels) {
+            giants.deck().tow(duel.player, swim.x, swim.z, strength);
+            lead(duel, SURFACE + 0.1);
+        }
+        if (clock % 2 == 0) {
+            wake();
+        }
+        if (clock % 26 == 0) {
+            foam(0.7);
+            Sounds.thrash(world, here(SURFACE), giant.length);
+        }
+    }
+
+    /** Pulls to the open sea: when land, shallows or strange waters lie ahead, it turns to the freer side. */
+    private void steer(Vector middle) {
+        if (clock % 5 != 0) {
+            return;
+        }
+        double ahead = open(middle, bearing);
+        if (ahead < 3) {
+            bearing += open(middle, bearing + 0.7) >= open(middle, bearing - 0.7) ? 0.07 : -0.07;
+        }
+    }
+
+    private int open(Vector from, double towards) {
+        int steps = 0;
+        while (steps < 3
+                && Swim.free(
+                        giant,
+                        from.getX() + Math.sin(towards) * (12 + steps * 12),
+                        from.getZ() + Math.cos(towards) * (12 + steps * 12))) {
+            steps++;
+        }
+        return steps;
+    }
+
+    /** The float goes where its mouth is. */
+    private void lead(Duel duel, double height) {
+        Vector mouth = new Vector(
+                swim.x + Math.sin(swim.heading) * rig.nose * 0.85 * Math.cos(pitch),
+                height,
+                swim.z + Math.cos(swim.heading) * rig.nose * 0.85 * Math.cos(pitch));
+        Vector way = mouth.subtract(duel.hook.getLocation().toVector()).multiply(0.45);
+        if (way.lengthSquared() > 4) {
+            way.normalize().multiply(2);
+        }
+        duel.hook.setVelocity(way);
+    }
+
+    private void score(Duel duel, Bout.Score score) {
+        boolean won = duel.reel.state() == Reel.State.CAUGHT;
+        duels.forEach(each -> each.reel = null);
+        tell();
+        if (score == Bout.Score.AWAY) {
+            for (Duel each : List.copyOf(duels)) {
+                duels.remove(each);
+                each.word = Duel.Word.OVER;
+                each.player.hideBossBar(bar);
+                each.player.sendActionBar(Texts.text(""));
+                Sounds.lost(each.player);
+                each.angler.title(
+                        "<#8fe9ff><b>" + giant.label, "<white>Uciekła tym razem. <yellow>Spróbuj jeszcze raz!", 60);
+            }
+            rest = TIRED / 4;
+            foam(2);
+            turnTo(State.LEAVES);
+            return;
+        }
+        if (score == Bout.Score.TIRED) {
+            tired();
+            return;
+        }
+        if (!won) {
+            Sounds.lost(duel.player);
+            int left = bout.chances();
+            duel.angler.title(
+                    "",
+                    "<#ff9e4a><b>Wyrwała się!</b> <white>"
+                            + (left == 1 ? "To ostatnia szansa" : "Jeszcze " + left + " szanse"),
+                    40);
+            fight(false);
+            return;
+        }
+        for (Duel each : duels) {
+            each.player.sendActionBar(Texts.text(""));
+            Sounds.round(each.player);
+        }
+        Vector middle = anglers();
+        double swing = random.nextBoolean() ? 1 : -1;
+        double near = 5.5 + giant.length * 0.5;
+        double from = Math.atan2(swim.x - middle.getX(), swim.z - middle.getZ());
+        bearing = from + swing * 1.05;
+        aim(middle.getX() + Math.sin(bearing) * near, middle.getZ() + Math.cos(bearing) * near, 1);
+        away = near;
+        turnTo(State.LEAPS);
+    }
+
+    // ---------------------------------------------------------------- the leap
+
+    private void aim(double x, double z, double power) {
+        fromX = swim.x;
+        fromZ = swim.z;
+        toX = x;
+        toZ = z;
+        high = (2.2 + giant.length * 0.42) * power + (SURFACE - deep());
+        flight = (int) (30 + giant.length * 1.1);
+        out = false;
+    }
+
+    /** One tick of a leap; true when it is over. */
+    private boolean fly() {
+        double part = Math.min(1, clock / (double) flight);
+        double low = SURFACE - rig.top - 0.9;
+        double wideX = toX - fromX;
+        double wideZ = toZ - fromZ;
+        double wide = Math.max(0.1, Math.hypot(wideX, wideZ));
+        swim.x = fromX + wideX * part;
+        swim.z = fromZ + wideZ * part;
+        double off = Math.IEEEremainder(Math.atan2(wideX, wideZ) - swim.heading, Math.PI * 2);
+        swim.heading += off * Math.min(1, 0.12 + part);
+        // From where it was, down for the run-up, and then the arc.
+        double arc = low + high * 4 * part * (1 - part);
+        y += (arc - y) * Math.min(1, 0.25 + part * 3);
+        double steep = Math.atan2(high * 4 * (1 - 2 * part), wide);
+        pitch += (steep - pitch) * 0.45;
+        arch = Math.sin(Math.PI * part) * 0.55;
+        roll = Math.sin(Math.PI * part) * 0.25;
+        effort = 1.4;
+        double tip = y + Math.sin(Math.abs(pitch)) * rig.nose;
+        if (!out && part < 0.5 && tip > SURFACE) {
+            out = true;
+            if (body != null) {
+                body.dye(false);
+            }
+            foam(2);
+            Sounds.leap(world, here(SURFACE), giant.length);
+        }
+        if (out && part > 0.5 && y - Math.sin(Math.abs(pitch)) * rig.nose < SURFACE) {
+            out = false;
+            splash();
+            Sounds.crash(world, here(SURFACE), giant.length);
+        }
+        if (out && clock % 2 == 0) {
+            // Water runs off it.
+            world.spawnParticle(
+                    Particle.FALLING_WATER,
+                    here(y),
+                    (int) (6 + giant.length * 2),
+                    giant.length * 0.25,
+                    0.4,
+                    giant.length * 0.25,
+                    0,
+                    null,
+                    true);
+        }
+        return part >= 1;
+    }
+
+    private void leap() {
+        boolean over = fly();
+        for (Duel duel : duels) {
+            lead(duel, y + Math.sin(pitch) * rig.nose * 0.85);
+        }
+        if (over) {
+            for (Duel duel : duels) {
+                int left = bout.needed() - bout.won();
+                duel.angler.title(
+                        "", left == 1 ? "<#ffc93c><b>Ostatnia runda!" : "<#ffc93c><b>Dobrze! Jeszcze " + left, 26);
+            }
+            fight(false);
+        }
+    }
+
+    // ---------------------------------------------------------------- the picture
+
+    /** It has no strength left: everybody who helped gets the picture. */
+    private void tired() {
+        for (Duel duel : duels) {
+            duel.player.hideBossBar(bar);
+            duel.player.sendActionBar(Texts.text(""));
+        }
+        Player first = duels.getFirst().player;
+        double look = Math.toRadians(-first.getYaw());
+        double far = 3.2 + giant.length * 0.55;
+        toX = first.getX() + Math.sin(look) * far;
+        toZ = first.getZ() + Math.cos(look) * far;
+        fromX = swim.x;
+        fromZ = swim.z;
+        // Seen from the side, like on a photograph.
+        double left = look + Math.PI / 2;
+        double right = look - Math.PI / 2;
+        bearing = Math.cos(left - swim.heading) > Math.cos(right - swim.heading) ? left : right;
+        turnTo(State.POSES);
+        giants.reward(this);
+    }
+
+    private void pose() {
+        double part = Math.min(1, clock / 26.0);
+        double soft = part * part * (3 - 2 * part);
+        swim.x = fromX + (toX - fromX) * soft;
+        swim.z = fromZ + (toZ - fromZ) * soft;
+        double off = Math.IEEEremainder(bearing - swim.heading, Math.PI * 2);
+        swim.heading += Math.clamp(off * 0.14, -0.12, 0.12);
+        effort += (0.7 - effort) * 0.1;
+        y += (SURFACE + rig.bottom * 0.2 + Math.sin(age * 0.08) * 0.08 - y) * 0.1;
+        // It rolls over once, slow at both ends.
+        double over = Math.clamp((clock - 14) / (double) (ROLL - 14), 0, 1);
+        roll = over * over * (3 - 2 * over) * Math.PI * 2;
+        for (Duel duel : List.copyOf(duels)) {
+            lead(duel, SURFACE);
+        }
+        if (clock % 5 == 0) {
+            wake();
+        }
+        if (clock == ROLL + 4) {
+            giants.flash(this);
+        }
+        if (clock >= PICTURE) {
+            for (Duel duel : List.copyOf(duels)) {
+                duels.remove(duel);
+                duel.word = Duel.Word.OVER;
+            }
+            roll = 0;
+            rest = TIRED;
+            turnTo(State.LEAVES);
+        }
+    }
+
+    /** Down and away. */
+    private void leave() {
+        roll *= 0.9;
+        effort += (1.7 - effort) * 0.1;
+        swim.glide(0.2);
+        y += (deep() - 1.2 - y) * 0.05;
+        if (clock == 1) {
+            foam(1.3);
+        }
+        if (y + rig.top < SURFACE - 0.2 && body != null) {
+            body.dye(true);
+        }
+        if (clock > 120) {
+            turnTo(State.ROAMS);
+        }
+    }
+
+    // ---------------------------------------------------------------- what is seen
+
+    private Location here(double height) {
+        return new Location(world, swim.x, height, swim.z);
+    }
+
+    /** White water along both sides of its back. */
+    private void wake() {
+        for (double part : new double[] {-0.35, 0, 0.35}) {
+            Location at = here(SURFACE + 0.05)
+                    .add(Math.sin(swim.heading) * giant.length * part, 0, Math.cos(swim.heading) * giant.length * part);
+            world.spawnParticle(Particle.SPLASH, at, 5, 0.3 + giant.length * 0.05, 0, 0.3 + giant.length * 0.05, 0.05);
+            world.spawnParticle(Particle.BUBBLE_POP, at, 2, 0.5, 0, 0.5, 0.01);
+        }
+    }
+
+    /** A push of white water, from 1 for a back that comes up. */
+    private void foam(double power) {
+        double wide = 0.4 + giant.length * 0.11;
+        int much = (int) ((10 + giant.length * 4) * power);
+        world.spawnParticle(Particle.SPLASH, here(SURFACE + 0.1), much * 4, wide, 0.1, wide, 0.2, null, true);
+        world.spawnParticle(Particle.CLOUD, here(SURFACE + 0.1), much / 3, wide, 0.05, wide, 0.03, null, true);
+    }
+
+    /** It falls back into the sea: a wall of water and a ring that runs outwards. */
+    private void splash() {
+        foam(4);
+        double wide = 0.5 + giant.length * 0.13;
+        world.spawnParticle(
+                Particle.DUST_PILLAR,
+                here(SURFACE),
+                (int) (30 + giant.length * 9),
+                wide,
+                0.1,
+                wide,
+                0.25,
+                org.bukkit.Material.WHITE_CONCRETE_POWDER.createBlockData(),
+                true);
+        world.spawnParticle(
+                Particle.DUST_PILLAR,
+                here(SURFACE),
+                (int) (20 + giant.length * 7),
+                wide * 1.2,
+                0.1,
+                wide * 1.2,
+                0.2,
+                org.bukkit.Material.LIGHT_BLUE_CONCRETE_POWDER.createBlockData(),
+                true);
+        int ring = 28;
+        for (int i = 0; i < ring; i++) {
+            double angle = Math.PI * 2 * i / ring;
+            world.spawnParticle(
+                    Particle.CLOUD,
+                    here(SURFACE + 0.1).add(Math.sin(angle) * wide, 0, Math.cos(angle) * wide),
+                    0,
+                    Math.sin(angle),
+                    0.05,
+                    Math.cos(angle),
+                    0.16 + giant.length * 0.012,
+                    null,
+                    true);
+        }
+    }
+
+    /** A whale breathes out. */
+    private void blow() {
+        Location at = here(y + rig.top * 0.5)
+                .add(Math.sin(swim.heading) * rig.nose * 0.55, 0, Math.cos(swim.heading) * rig.nose * 0.55);
+        double up = 0.25 + giant.length * 0.03;
+        for (int i = 0; i < 6; i++) {
+            world.spawnParticle(
+                    Particle.CLOUD,
+                    at,
+                    0,
+                    (random.nextDouble() - 0.5) * 0.12,
+                    up + random.nextDouble() * 0.12,
+                    (random.nextDouble() - 0.5) * 0.12,
+                    1,
+                    null,
+                    true);
+        }
+        world.spawnParticle(Particle.SPLASH, at.add(0, up * 5, 0), 20, 0.4, 0.8, 0.4, 0.1, null, true);
+    }
+
+    private void draw() {
+        if (age % 10 == 0 || body == null && !duels.isEmpty()) {
+            boolean seen = world.isChunkLoaded((int) Math.floor(swim.x) >> 4, (int) Math.floor(swim.z) >> 4)
+                    && world.getPlayers().stream()
+                            .anyMatch(player -> Math.hypot(player.getX() - swim.x, player.getZ() - swim.z) < SEEN);
+            if (body != null && (!seen || body.broken())) {
+                hide();
+            }
+            if (body == null && seen) {
+                boolean dark = state == State.ROAMS || state == State.COMES || state == State.LEAVES;
+                body = new GiantBody(giants.plugin(), world, giant, where(), dark);
+                return;
+            }
+        }
+        boolean lively = state != State.ROAMS && state != State.COMES && state != State.LEAVES;
+        int step = lively ? 2 : 4;
+        if (body != null && age % step == 0) {
+            body.pose(where(), step);
+        }
+    }
+
+    private GiantRig.Pose where() {
+        return new GiantRig.Pose(swim.x, y, swim.z, swim.heading, pitch, roll, arch, beat, effort);
+    }
+
+    /** Takes away what is in the world; the fish swims on as numbers. */
+    void hide() {
+        if (body != null) {
+            body.remove();
+            body = null;
+        }
+    }
+
+    /** The end of the game, or a mistake: nothing of it stays anywhere. */
+    void clear() {
+        for (Duel duel : List.copyOf(duels)) {
+            duels.remove(duel);
+            duel.word = Duel.Word.OVER;
+            duel.player.hideBossBar(bar);
+        }
+        hide();
+    }
+
+    /** For the photograph: its middle, and how far to the side of it there is room for the card. */
+    Location middle() {
+        return here(y);
+    }
+
+    /** Puts it beside somebody, ready to bite. */
+    void place(double x, double z, double heading) {
+        swim.x = x;
+        swim.z = z;
+        swim.heading = heading;
+        y = deep();
+        rest = 0;
+        show = 200;
+        out = false;
+        flight = 0;
+        turnTo(State.ROAMS);
+        hide();
+    }
+}

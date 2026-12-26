@@ -9,6 +9,7 @@ import java.util.concurrent.TimeUnit;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
+import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
@@ -167,6 +168,73 @@ final class Sounds {
             at(player, water, Cue.TRAIL, 0.22f, 1.2f * about(0.08));
         } else {
             vanilla(player, Sound.ENTITY_FISH_SWIM, 0.8f, 1);
+        }
+    }
+
+    /** Something big comes nearer, 0 to 1: a slow heart under the water. */
+    static void deep(Player player, double near) {
+        vanilla(player, Sound.ENTITY_WARDEN_HEARTBEAT, (float) (0.6 + 0.4 * near), (float) (0.7 + 0.5 * near));
+        if (near == 0) {
+            vanilla(player, Sound.AMBIENT_UNDERWATER_LOOP_ADDITIONS_ULTRA_RARE, 0.9f, 0.8f);
+        }
+    }
+
+    /** A big fish has the hook in its mouth. */
+    static void bigBite(Player player) {
+        bite(player);
+        vanilla(player, Sound.ENTITY_GENERIC_SPLASH, 0.9f, 0.5f);
+        vanilla(player, Sound.BLOCK_BELL_RESONATE, 0.7f, 0.8f);
+    }
+
+    /** From here on everybody near hears it: the bigger the fish, the deeper and the farther. */
+    static void hooked(World world, Location at, double length) {
+        big(world, at, Sound.ENTITY_GENERIC_SPLASH, length, 0.7f);
+        big(world, at, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, length, 0.9f);
+    }
+
+    static void thrash(World world, Location at, double length) {
+        big(world, at, Sound.ENTITY_DOLPHIN_SPLASH, length, 0.8f);
+    }
+
+    static void blow(World world, Location at, double length) {
+        big(world, at, Sound.ENTITY_BREEZE_INHALE, length, 0.7f);
+        big(world, at, Sound.AMBIENT_UNDERWATER_LOOP_ADDITIONS_RARE, length, 1.1f);
+    }
+
+    static void leap(World world, Location at, double length) {
+        big(world, at, Sound.ENTITY_DOLPHIN_JUMP, length, 0.8f);
+        big(world, at, Sound.ENTITY_PLAYER_SPLASH_HIGH_SPEED, length, 0.9f);
+    }
+
+    static void crash(World world, Location at, double length) {
+        big(world, at, Sound.ENTITY_PLAYER_SPLASH_HIGH_SPEED, length, 0.6f);
+        big(world, at, Sound.ENTITY_GENERIC_SPLASH, length, 0.5f);
+        big(world, at, Sound.ENTITY_GENERIC_EXPLODE, length * 0.3, 0.5f);
+    }
+
+    private static void big(World world, Location at, Sound sound, double length, float pitch) {
+        float lower = (float) Math.clamp(1.15 - length * 0.03, 0.6, 1.1);
+        world.playSound(at, sound, SoundCategory.PLAYERS, (float) (0.8 + length * 0.12), pitch * lower * about(0.05));
+    }
+
+    /** A round with a big fish is won. */
+    static void round(Player player) {
+        if (ours(player)) {
+            own(player, Cue.PERFECT, 0.7f, 1);
+        } else {
+            vanilla(player, Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.3f);
+        }
+    }
+
+    /** The camera, and the tune for a catch one tells everybody about. */
+    static void photo(Player player, boolean first) {
+        vanilla(player, Sound.BLOCK_WOODEN_TRAPDOOR_CLOSE, 0.8f, 2);
+        vanilla(player, Sound.ITEM_SPYGLASS_USE, 1, 1.6f);
+        if (ours(player)) {
+            player.playSound(
+                    player, catchKey(first ? Rarity.MITYCZNA : Rarity.LEGENDARNA), SoundCategory.PLAYERS, 0.9f, 1);
+        } else {
+            vanilla(player, Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1);
         }
     }
 

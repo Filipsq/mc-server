@@ -243,6 +243,10 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return giants;
     }
 
+    Giants giants() {
+        return giants;
+    }
+
     private void tick() {
         ticks++;
         for (Part part : parts) {

@@ -18,7 +18,7 @@ final class ReelTest {
     }
 
     private static Reel reel(Rarity rarity, FightLevel level, Random random) {
-        return new Reel(rarity.fight, level, level.field, false, false, random);
+        return new Reel(rarity.fight, level, level.field, false, false, Power.BRAK, random);
     }
 
     /** Plays one fight; what the hand does arrives a number of ticks late. */
@@ -35,16 +35,20 @@ final class ReelTest {
         return reel;
     }
 
-    /** Follows the fish and slows the field down before it gets there. */
+    /** One fight with a hand that follows the fish and slows the field down before it gets there. */
+    static boolean wins(Reel fight, int late, Random random) {
+        Reel reel = play(fight, late, (bar, moving, tick) -> {
+            double middle = bar.field() + bar.width() / 2;
+            return bar.fish() > middle + moving * 6 + random.nextGaussian() * 0.03;
+        });
+        return reel.progress() == 1;
+    }
+
     private static double won(Rarity rarity, FightLevel level, int late) {
         int won = 0;
         for (int i = 0; i < 1000; i++) {
             Random random = new Random(i);
-            Reel reel = play(reel(rarity, level, random), late, (bar, moving, tick) -> {
-                double middle = bar.field() + bar.width() / 2;
-                return bar.fish() > middle + moving * 6 + random.nextGaussian() * 0.03;
-            });
-            if (reel.progress() == 1) won++;
+            if (wins(reel(rarity, level, random), late, random)) won++;
         }
         return won / 1000.0;
     }
@@ -93,7 +97,13 @@ final class ReelTest {
                             .progress()
                     == 0) lost++;
             Reel first = new Reel(
-                    Rarity.MITYCZNA.fight, FightLevel.TRUDNY, FightLevel.TRUDNY.field, false, true, new Random(i));
+                    Rarity.MITYCZNA.fight,
+                    FightLevel.TRUDNY,
+                    FightLevel.TRUDNY.field,
+                    false,
+                    true,
+                    Power.BRAK,
+                    new Random(i));
             play(first, 0, (bar, moving, tick) -> false);
             assertTrue(first.progress() >= Reel.START);
         }
@@ -118,6 +128,59 @@ final class ReelTest {
             }
         }
         assertTrue(dashes >= 2, "dashes " + dashes);
+    }
+
+    /** Holds the field where the fish is, without a mistake of the hand. */
+    private static void follow(Reel reel) {
+        reel.tick(reel.fish() > reel.field() + reel.width() / 2);
+    }
+
+    @Test
+    void theLighthouseWarnsMuchEarlier() {
+        for (Rarity rarity : Rarity.values()) {
+            int[] nervous = new int[2];
+            for (int lamp = 0; lamp < 2; lamp++) {
+                Reel reel = new Reel(
+                        rarity.fight,
+                        FightLevel.SREDNI,
+                        1,
+                        false,
+                        true,
+                        lamp == 0 ? Power.BRAK : Power.SWIATLO,
+                        new Random(6));
+                for (int i = 0; i < 70; i++) {
+                    follow(reel);
+                    if (reel.nervous()) nervous[lamp]++;
+                }
+            }
+            assertTrue(nervous[1] > nervous[0] * 1.4, rarity + " " + nervous[0] + " " + nervous[1]);
+        }
+    }
+
+    @Test
+    void theFrostHoldsTheFishStill() {
+        Reel reel = new Reel(Rarity.MITYCZNA.fight, FightLevel.SREDNI, 0.3, false, true, Power.MROZ, new Random(2));
+        int frozen = 0;
+        for (int i = 0; i < Reel.FROST * 2 && reel.state() == Reel.State.FIGHTING; i++) {
+            double before = reel.fish();
+            reel.tick(i % 7 == 0);
+            if (reel.frozen()) {
+                frozen++;
+                assertEquals(before, reel.fish());
+                assertFalse(reel.nervous());
+            }
+        }
+        assertTrue(frozen > 15, "frozen " + frozen);
+    }
+
+    @Test
+    void theObsidianLineHoldsOnce() {
+        Reel reel =
+                new Reel(Rarity.MITYCZNA.fight, FightLevel.TRUDNY, 0.05, false, false, Power.OBSYDIAN, new Random(2));
+        assertFalse(reel.saved());
+        play(reel, 0, (bar, moving, tick) -> tick < 2);
+        assertTrue(reel.saved());
+        assertEquals(Reel.State.LOST, reel.state());
     }
 
     @Test

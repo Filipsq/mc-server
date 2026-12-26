@@ -37,6 +37,17 @@ final class Reel {
     /** Ticks before a dash in which the fish shows where it is about to go. */
     private static final int WARNING = 6;
 
+    /** The same in the light of {@link Power#SWIATLO}. */
+    private static final int LIGHT = 15;
+
+    /** {@link Power#MROZ}: so often the fish freezes, for so many ticks. */
+    static final int FROST = 80;
+
+    private static final int FROZEN = 24;
+
+    /** {@link Power#OBSYDIAN}: from here the fight goes on when it was lost. */
+    private static final double SAVED = 0.3;
+
     private static final double EDGE = 0.04;
     private static final double ARRIVED = 0.03;
 
@@ -44,6 +55,8 @@ final class Reel {
     private final FightLevel level;
     private final double width;
     private final boolean lesson;
+    private final Power power;
+    private final int warning;
     private final RandomGenerator random;
 
     private double field;
@@ -58,6 +71,9 @@ final class Reel {
     private int outside;
     private boolean begun;
     private boolean slipped;
+    private int fought;
+    private int frozen;
+    private boolean saved;
     private double progress;
     private State state = State.FIGHTING;
 
@@ -65,12 +81,23 @@ final class Reel {
      * @param width the width of the player's field, as a part of the bar
      * @param quick whether the player reacted to the bite quickly
      * @param lesson the first fight of a player, which cannot be lost
+     * @param power of the rod; some change the fight
      */
-    Reel(Rarity.Fight fight, FightLevel level, double width, boolean quick, boolean lesson, RandomGenerator random) {
+    Reel(
+            Rarity.Fight fight,
+            FightLevel level,
+            double width,
+            boolean quick,
+            boolean lesson,
+            Power power,
+            RandomGenerator random) {
         this.fight = fight;
         this.level = level;
         this.width = width;
         this.lesson = lesson;
+        this.power = power;
+        // Never longer than its shortest rest, or it would dash without a warning.
+        this.warning = power == Power.SWIATLO ? Math.min(LIGHT, fight.restMin() - 1) : WARNING;
         this.random = random;
         this.field = 0.5 - width / 2;
         this.progress = quick ? QUICK_START : START;
@@ -88,7 +115,15 @@ final class Reel {
             }
         }
         moveField(held);
-        moveFish();
+        if (power == Power.MROZ && ++fought % FROST == 0) {
+            frozen = FROZEN;
+            swim = 0;
+        }
+        if (frozen > 0) {
+            frozen--;
+        } else {
+            moveFish();
+        }
         if (inside()) {
             outside = 0;
             progress += GAIN * fight.gain();
@@ -99,6 +134,10 @@ final class Reel {
             }
         }
         progress = Math.clamp(progress, 0, 1);
+        if (progress <= 0 && power == Power.OBSYDIAN && !saved) {
+            saved = true;
+            progress = SAVED;
+        }
         if (progress >= 1) {
             state = State.CAUGHT;
         } else if (progress <= 0) {
@@ -120,7 +159,7 @@ final class Reel {
     private void moveFish() {
         if (rest > 0) {
             rest--;
-            if (rest == WARNING) {
+            if (rest == warning) {
                 next = place();
                 right = next > fish;
             } else if (rest == 0) {
@@ -166,11 +205,25 @@ final class Reel {
 
     /** True in the moment before a dash. */
     boolean nervous() {
-        return rest > 0 && rest <= WARNING;
+        return frozen == 0 && rest > 0 && rest <= warning;
     }
 
     double progress() {
         return progress;
+    }
+
+    State state() {
+        return state;
+    }
+
+    /** The fish is frozen by the rod and cannot move. */
+    boolean frozen() {
+        return frozen > 0;
+    }
+
+    /** The line of obsidian has held once and will not hold again. */
+    boolean saved() {
+        return saved;
     }
 
     /** False until the player presses the button for the first time. */
