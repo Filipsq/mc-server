@@ -1,0 +1,109 @@
+package pl.mchosting.server.lowisko;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import org.joml.Vector3f;
+
+/**
+ * What a boat is put together from. The numbers come from resourcepack/lowisko_boats.py, where the models are sculpted,
+ * so that the seats and the joints always fit them.
+ *
+ * <p>Places are in blocks from the middle of the boat at the water, turned the way the game draws the models: the bow
+ * looks to +z and the left side of the boat is +x.
+ *
+ * @param seats where players sit, the captain first
+ * @param smoke the top of the funnel
+ */
+record BoatLook(double length, double width, List<Vector3f> seats, List<Piece> pieces, Optional<Vector3f> smoke) {
+
+    /** How a piece moves against the hull. */
+    enum Motion {
+        STILL,
+        /** Swings with the turns and in the wind, around the mast. */
+        SAIL,
+        OAR_LEFT,
+        OAR_RIGHT,
+        /** The long oar at the stern that steers. */
+        RUDDER,
+        /** Rolls like the wheel of a mill. */
+        WHEEL,
+        /** The white water, which grows with the speed. */
+        FOAM
+    }
+
+    /**
+     * One model.
+     *
+     * @param joint the point it turns around
+     * @param scale how much bigger than in the file it is drawn
+     */
+    record Piece(String model, Motion motion, Vector3f joint, float scale) {}
+
+    private static final Map<Boat, BoatLook> ALL = read();
+
+    /** The radius of the water a boat wants for itself. */
+    double room() {
+        return (length + width) / 4;
+    }
+
+    static BoatLook of(Boat boat) {
+        return Objects.requireNonNull(ALL.get(boat));
+    }
+
+    private static Map<Boat, BoatLook> read() {
+        JsonObject table;
+        try (var in = Objects.requireNonNull(BoatLook.class.getResourceAsStream("/lodki.json"))) {
+            table = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+        } catch (IOException error) {
+            throw new UncheckedIOException(error);
+        }
+        Map<Boat, BoatLook> all = new EnumMap<>(Boat.class);
+        for (Boat boat : Boat.values()) {
+            all.put(boat, look(table.getAsJsonObject(boat.id())));
+        }
+        return all;
+    }
+
+    private static BoatLook look(JsonObject row) {
+        List<Vector3f> seats = new ArrayList<>();
+        for (JsonElement seat : row.getAsJsonArray("seats")) {
+            seats.add(place(seat.getAsJsonArray()));
+        }
+        List<Piece> pieces = new ArrayList<>();
+        for (JsonElement element : row.getAsJsonArray("parts")) {
+            JsonObject part = element.getAsJsonObject();
+            pieces.add(new Piece(
+                    part.get("model").getAsString(),
+                    Motion.valueOf(part.get("motion").getAsString()),
+                    place(part.getAsJsonArray("joint")),
+                    part.get("scale").getAsFloat()));
+        }
+        return new BoatLook(
+                row.get("length").getAsDouble(),
+                row.get("width").getAsDouble(),
+                List.copyOf(seats),
+                List.copyOf(pieces),
+                Optional.ofNullable(row.getAsJsonArray("smoke")).map(BoatLook::place));
+    }
+
+    /** The game draws an item turned around by half a circle, so both sides change. */
+    private static Vector3f place(JsonArray numbers) {
+        return new Vector3f(
+                -numbers.get(0).getAsFloat(),
+                numbers.get(1).getAsFloat(),
+                -numbers.get(2).getAsFloat());
+    }
+}

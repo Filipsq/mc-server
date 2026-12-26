@@ -1,0 +1,54 @@
+package pl.mchosting.server.lowisko;
+
+import java.util.BitSet;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+
+/** Where a boat can float, asked from the world once for every column and then remembered: the sea never changes. */
+final class Depths implements Hull.Land {
+
+    /** The boats are open above their rail; only what is lower than this over the water stops them. */
+    private static final int ROOM = 3;
+
+    private static final int WIDE = Sea.EAST - Sea.WEST;
+
+    private final World world;
+    private final BitSet known = new BitSet(WIDE * (Sea.SOUTH - Sea.NORTH));
+    private final BitSet land = new BitSet(WIDE * (Sea.SOUTH - Sea.NORTH));
+
+    Depths(World world) {
+        this.world = world;
+    }
+
+    @Override
+    public boolean at(int x, int z) {
+        if (!Sea.inside(x, z)) {
+            return false;
+        }
+        int place = (z - Sea.NORTH) * WIDE + x - Sea.WEST;
+        if (!known.get(place)) {
+            if (!world.isChunkLoaded(x >> 4, z >> 4)) {
+                // Never load a chunk here. Nobody sails this fast into the unknown, and next time it is there.
+                return false;
+            }
+            known.set(place);
+            land.set(place, !floats(x, z));
+        }
+        return land.get(place);
+    }
+
+    private boolean floats(int x, int z) {
+        Block water = world.getBlockAt(x, Sea.LEVEL, z);
+        if (water.getType() != Material.WATER
+                && !(water.isPassable() && !water.getType().isAir())) {
+            return false;
+        }
+        for (int y = 1; y <= ROOM; y++) {
+            if (!world.getBlockAt(x, Sea.LEVEL + y, z).isPassable()) {
+                return false;
+            }
+        }
+        return true;
+    }
+}
