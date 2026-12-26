@@ -220,7 +220,6 @@ final class Climb {
                 "spruce",
                 "legendy/zegarmistrz",
                 Set.of(),
-                2.9,
                 Scene.Errand.COURSES,
                 "",
                 "Zegarmistrz",

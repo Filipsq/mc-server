@@ -99,6 +99,17 @@ class Figure:
         """The boxes of a part around its middle."""
         return self.parts[name][0].moved(-self.middle(name))
 
+    def top(self):
+        """The highest place any part ever reaches: what floats over the figure, its name for example, starts above it."""
+        corners = np.array([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], float)
+        best = -math.inf
+        for name in self.parts:
+            points = np.concatenate([b.at + corners * b.half @ np.array(b.m).T for b in self.parts[name][0].boxes])
+            for t in range(self.beat + 1):
+                m, at = self.pose(name, t)
+                best = max(best, float(((points - self.parts[name][1]) @ m.T)[:, 1].max() + at[1]))
+        return best
+
     def orders(self, name):
         """[(tick, ticks it takes, the middle, quaternion)]: what to tell the display of a part, and when. The first order of a
         figure that plays once says where the part is before it all begins."""

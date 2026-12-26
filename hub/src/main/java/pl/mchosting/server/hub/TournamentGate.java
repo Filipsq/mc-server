@@ -24,7 +24,6 @@ final class TournamentGate {
                 "birch",
                 "smecz/sprzedawca",
                 Set.of("lada"),
-                3.2,
                 Scene.Errand.JOIN_GAME,
                 "smecz",
                 "Trenerka",

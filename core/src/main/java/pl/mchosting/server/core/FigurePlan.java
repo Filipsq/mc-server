@@ -54,14 +54,17 @@ final class FigurePlan {
     final boolean once;
     /** How high the eyes are, in pixels. */
     final float eyes;
+    /** How high any of its parts ever reaches, in pixels. */
+    final float top;
 
     final List<Part> parts;
     final List<Event> events;
 
-    private FigurePlan(int beat, boolean once, float eyes, List<Part> parts, List<Event> events) {
+    private FigurePlan(int beat, boolean once, float eyes, float top, List<Part> parts, List<Event> events) {
         this.beat = beat;
         this.once = once;
         this.eyes = eyes;
+        this.top = top;
         this.parts = List.copyOf(parts);
         this.events = List.copyOf(events);
     }
@@ -69,7 +72,7 @@ final class FigurePlan {
     static FigurePlan read(Stream<String> lines) {
         int beat = 0;
         boolean once = false;
-        float eyes = 0;
+        float eyes = 0, top = 0;
         List<Part> parts = new ArrayList<>();
         List<Event> events = new ArrayList<>();
         for (String line :
@@ -79,7 +82,8 @@ final class FigurePlan {
                 case "figura" -> {
                     beat = Integer.parseInt(word[1]);
                     eyes = Float.parseFloat(word[2]);
-                    once = word.length > 3 && word[3].equals("raz");
+                    top = Float.parseFloat(word[3]);
+                    once = word.length > 4 && word[4].equals("raz");
                 }
                 case "czesc" ->
                     parts.add(new Part(word[1], word.length > 2 && word[2].equals(HEAD), new ArrayList<>()));
@@ -101,7 +105,7 @@ final class FigurePlan {
         }
         if (beat < 1 || parts.isEmpty() || parts.stream().anyMatch(part -> part.orders.isEmpty()))
             throw new IllegalArgumentException("Not a figure");
-        return new FigurePlan(beat, once, eyes, parts, events);
+        return new FigurePlan(beat, once, eyes, top, parts, events);
     }
 
     private static Vector3f turned(String[] word, int from) {

@@ -42,6 +42,12 @@ final class Market implements Part, Listener {
     /** How tall the figures stand; see {@link Figures.Style#scale}. */
     private static final float TALL = 1;
 
+    /** Where a name is, in blocks over the feet; higher over a figure that reaches up to it. */
+    private static final double NAME = 2.75;
+
+    /** Free room between the highest place a figure reaches and its name. */
+    private static final double CLEAR = .2;
+
     /** One counter. */
     private static final class Stall {
         private final Isle.Stand stand;
@@ -167,7 +173,7 @@ final class Market implements Part, Listener {
             box.setInteractionHeight(2.5f);
             box.setResponsive(true);
         }));
-        stall.things.add(world.spawn(at.clone().add(0, 2.75, 0), TextDisplay.class, label -> {
+        stall.things.add(world.spawn(at.clone().add(0, name(stall.figure), 0), TextDisplay.class, label -> {
             label.setPersistent(false);
             label.text(Texts.text(name(stall.stand.role())));
             label.setBillboard(Display.Billboard.VERTICAL);
@@ -185,6 +191,11 @@ final class Market implements Part, Listener {
                 villager.setProfession(Villager.Profession.FISHERMAN);
             }));
         }
+    }
+
+    /** How high over the feet the name of a figure begins: never in its hat, however high it lifts it. */
+    static double name(Figures.Figure figure) {
+        return figure == null ? NAME : Math.max(NAME, figure.top() + CLEAR);
     }
 
     private static void clear(Stall stall) {

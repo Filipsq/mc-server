@@ -57,6 +57,12 @@ public interface Figures {
 
     /** A figure that stands somewhere. */
     interface Figure {
+        /**
+         * How high it reaches over its feet, in blocks, whatever it does: a ball it throws and a hat it raises count too. What
+         * floats over it, like its name, starts above that.
+         */
+        float top();
+
         /** Takes it away for good. */
         void remove();
     }

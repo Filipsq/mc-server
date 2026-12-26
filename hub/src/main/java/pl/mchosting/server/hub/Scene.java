@@ -20,8 +20,24 @@ final class Scene {
      * @param yaw where it faces, or null to turn to every player
      * @param plate whether it has a dark plate behind it
      * @param topic whose numbers it shows ({@link #PLAYERS} and a game id, {@link #RECORDS}), or ""
+     * @param nearer blocks it floats from its place towards whoever reads it, only when it turns to every player; it then
+     *     turns only left and right, so that looking up does not bring it down into what is under it
      */
-    record Label(double x, double y, double z, String text, float scale, Float yaw, boolean plate, String topic) {}
+    record Label(
+            double x,
+            double y,
+            double z,
+            String text,
+            float scale,
+            Float yaw,
+            boolean plate,
+            String topic,
+            float nearer) {
+
+        Label(double x, double y, double z, String text, float scale, Float yaw, boolean plate, String topic) {
+            this(x, y, z, text, scale, yaw, plate, topic, 0);
+        }
+    }
 
     /**
      * How a model moves.
@@ -76,21 +92,48 @@ final class Scene {
     /**
      * Somebody who stands in the hub.
      *
+     * @param line what stands under the name
+     * @param colour of the name, #RRGGBB
      * @param figure name for {@code Figures}, for example "legendy/herold"
      * @param without parts of the figure that are left out
-     * @param height blocks from the feet to the top of the head
      */
     record Host(
             String name,
+            String line,
+            String colour,
             String figure,
             Set<String> without,
             double x,
             double y,
             double z,
             float yaw,
-            double height,
             Errand errand,
-            String gameId) {}
+            String gameId) {
+
+        /** Free room between the highest place the figure reaches and its name, so that no hat hides it from below. */
+        private static final double CLEAR = .35;
+
+        /** The ball, the rod or the brim that a figure holds out is behind its name then, not before it. */
+        private static final float NEARER = 1.1f;
+
+        private static final double NAME_OVER_LINE = .5;
+
+        /**
+         * The name and the line under it, always over everything the figure does and before it.
+         *
+         * @param top how high the figure reaches over its feet, in blocks
+         */
+        List<Label> signs(double top) {
+            double over = y + top + CLEAR;
+            return List.of(
+                    sign(over + NAME_OVER_LINE, "<" + colour + "><b>" + name + "</b>", 1.9f),
+                    sign(over, "<white>" + line, 1.15f));
+        }
+
+        private Label sign(double over, String text, float scale) {
+            return new Label(x, over, z, text, scale, null, true, "", NEARER);
+        }
+    }
 
     /** Topic of a label that shows how many players are in the game whose id follows. */
     static final String PLAYERS = "players:";
@@ -152,7 +195,7 @@ final class Scene {
                 new Model(item, at.x() + .5, worldY(at.h()), at.z() + .5, (float) scale, (float) yaw, motion, range));
     }
 
-    /** Somebody on a low stand, with their name and one line over the head. */
+    /** Somebody on a low stand, with their name and one line over them. */
     void host(
             Frame l,
             int u,
@@ -161,7 +204,6 @@ final class Scene {
             String stand,
             String figure,
             Set<String> without,
-            double height,
             Errand errand,
             String gameId,
             String name,
@@ -181,10 +223,17 @@ final class Scene {
         Vec feet = l.at(u, 1.5, d);
         float yaw = (float) (l.front().yaw() + turn);
         hosts.add(new Host(
-                name, figure, without, feet.x() + .5, worldY(feet.h()), feet.z() + .5, yaw, height, errand, gameId));
-        Vec over = l.at(u, 1.5 + height + .35, d);
-        label(over.plus(0, .5, 0), "<" + colour + "><b>" + name + "</b>", 1.9, null, true);
-        label(over, "<white>" + line, 1.15, null, true);
+                name,
+                line,
+                colour,
+                figure,
+                without,
+                feet.x() + .5,
+                worldY(feet.h()),
+                feet.z() + .5,
+                yaw,
+                errand,
+                gameId));
     }
 
     static String gradient(String text, String from, String to) {

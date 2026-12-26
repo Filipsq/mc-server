@@ -210,15 +210,18 @@ final class Plaza {
                     e.text(text("<gold><bold>KOWADŁO</bold><newline><white>PPM • ulepsz broń z ręki"));
                 }));
         // Names over the two stations by the eggs (Fiq 2026-12-21): what their tools open.
+        // The hammer of the smith and the antlers of the druid pass under them.
         String[] labels = {
             "<gold><bold>KUŹNIA POLOWA</bold><newline><white>PPM na kowadło • ulepsz broń",
             "<light_purple><bold>KRĄG PRZYWOŁAŃ</bold><newline><white>PPM na księgę • pomocnicy"
         };
+        double[] heights = {4.6, 5.6};
         for (int i = 0; i < labels.length; i++) {
             Colosseum.Point stand = Colosseum.STATIONS[i];
+            double height = heights[i];
             String label = labels[i];
             showcase.add(
-                    room.center().add(stand.x() + .5, 4.2, stand.z() + .5),
+                    room.center().add(stand.x() + .5, height, stand.z() + .5),
                     where -> room.world.spawn(where, TextDisplay.class, e -> {
                         e.setPersistent(false);
                         e.setBillboard(Display.Billboard.CENTER);

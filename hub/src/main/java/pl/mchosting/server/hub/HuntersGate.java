@@ -117,7 +117,6 @@ final class HuntersGate {
                 "spruce",
                 "lowcy/rusznikarz",
                 Set.of("lada"),
-                3.7,
                 Scene.Errand.JOIN_GAME,
                 "lowy",
                 "Łowczy",
@@ -155,5 +154,7 @@ final class HuntersGate {
         // The tail hangs down beside the board.
         Shapes.tube(l.map(), l.at(4, 3, 8), l.at(9, 4, 8), l.at(9.5, 0, 2), l.at(7, -5, -1), 1.7, 2.1, Paint.FOX);
         Shapes.ellipsoid(l, new Vec(7, -6, -1.4), 1.7, 2.2, 1.7, Paint.CREAM);
+        // These two would stick into the name over the hunter.
+        l.box(7, -6, -3, 7, -5, -3, BlockMap.AIR);
     }
 }

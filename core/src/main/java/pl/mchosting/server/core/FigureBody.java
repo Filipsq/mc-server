@@ -86,6 +86,11 @@ final class FigureBody {
         parts.forEach(action);
     }
 
+    /** How high it ever reaches over its feet, in blocks. */
+    float top() {
+        return plan.top * style.scale() * size / 16;
+    }
+
     /** Tells a display where its part goes, and how long it takes. */
     void move(ItemDisplay shown, FigurePlan.Pose pose, int ticks) {
         shown.setInterpolationDelay(0);

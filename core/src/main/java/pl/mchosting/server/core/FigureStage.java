@@ -118,6 +118,11 @@ final class FigureStage implements Figures {
         }
 
         @Override
+        public float top() {
+            return body.top();
+        }
+
+        @Override
         public void remove() {
             stands.remove(this);
             body.hide();

@@ -32,6 +32,8 @@ final class Armourer {
     static final float SCALE = 1.8f, DUMMY_SCALE = 1.4f;
     /** How far he, his stump and his arm reach from his feet, to any side and up, in blocks; the same for his dummy. */
     static final float AROUND = 4, TALL = 5, DUMMY_AROUND = 2, DUMMY_TALL = 4;
+    /** Where his name begins, in blocks: his hammer goes up to 4.72. */
+    private static final double NAME = 4.95;
     /** The height of his eyes over the ground, in blocks. */
     private static final double EYES = 29 * SCALE / 16;
     /** The right arm swings in a plane turned towards the stump, in degrees (INWARDS in legendy_armorer.py). */
@@ -84,7 +86,7 @@ final class Armourer {
             }));
         }
         showcase.add(
-                feet.clone().add(0, 4.7, 0),
+                feet.clone().add(0, NAME, 0),
                 where -> room.world.spawn(where, TextDisplay.class, e -> {
                     e.setPersistent(false);
                     e.setBillboard(Display.Billboard.CENTER);
