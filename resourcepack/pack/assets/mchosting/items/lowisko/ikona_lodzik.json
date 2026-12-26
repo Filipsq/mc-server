@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_lodzik_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_lodzik_ogon"}]}}
+{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/lodzik_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/lodzik_ogon"}]}}

@@ -15,6 +15,9 @@ final class EconomyTest {
 
     private static final Optional<Mutation> PLAIN = Optional.empty();
 
+    /** What the klaser pays in the port for the first ordinary fish of a common kind. */
+    private static final long NEW = Klaser.pays(Rarity.ZWYKLA, Version.ZWYKLA, Island.PORT);
+
     private static Catch land(Journal journal, String species, double kilograms) {
         return journal.land(Island.PORT, species, Rarity.ZWYKLA, kilograms, 300, PLAIN);
     }
@@ -142,6 +145,7 @@ final class EconomyTest {
         journal.land(Island.PORT, "okon", Rarity.ZWYKLA, 1, 300, Optional.of(Mutation.ZLOTA));
         assertFalse(ordinary.kept());
         long special = Shop.special(journal);
+        journal.purse = Purse.EMPTY;
         Shop.Receipt receipt = Shop.sellAll(journal);
         assertEquals(new Shop.Receipt(1, ordinary.value(), 3), receipt);
         assertEquals(ordinary.value(), journal.purse.shells());
@@ -176,7 +180,7 @@ final class EconomyTest {
             worth += land(journal, "plotka", 0.5).value();
         assertEquals(Journal.NET, journal.net.size());
         assertTrue(journal.net.get(0).first());
-        assertEquals(worth / Journal.NET, journal.purse.shells());
+        assertEquals(worth / Journal.NET + NEW, journal.purse.shells());
         assertTrue(journal.full());
     }
 
@@ -262,7 +266,7 @@ final class EconomyTest {
         assertEquals(
                 List.of(Tasks.First.POLOW.label),
                 Tasks.settle(journal).stream().map(Tasks.Prize::what).toList());
-        assertEquals(20, journal.purse.shells());
+        assertEquals(20 + 3 * NEW, journal.purse.shells());
         Shop.sellSpecialToo(journal);
         long before = journal.purse.shells();
         assertEquals(1, Tasks.settle(journal).size());
@@ -300,7 +304,7 @@ final class EconomyTest {
         assertEquals(1, Tasks.settle(journal).size());
         assertEquals(1, journal.orders);
         assertEquals(0, orders);
-        assertEquals(450 + Tasks.ORDER_PAYS, journal.purse.shells());
+        assertEquals(450 + Tasks.ORDER_PAYS + Island.SPECIES * NEW, journal.purse.shells());
         assertEquals(525, PageReward.PIETNASCIE.shells(Island.ZATOKA));
     }
 

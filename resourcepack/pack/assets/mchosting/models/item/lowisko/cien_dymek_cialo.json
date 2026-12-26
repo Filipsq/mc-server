@@ -1,1 +1,1 @@
-{"parent":"mchosting:item/lowisko/dymek_cialo","display":{"gui":{"rotation":[14,-62,0],"translation":[1.82,0.23,0],"scale":[0.457,0.457,0.457]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
+{"parent":"mchosting:item/lowisko/dymek_cialo","textures":{"p":"mchosting:item/lowisko/paleta_cien"}}

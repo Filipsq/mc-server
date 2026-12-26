@@ -419,6 +419,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         Journal journal = journals.get(player.getUniqueId());
         // The card of the fish comes first.
         cheers.hush(player, 60);
+        journal.klaser.news().forEach(find -> cheers.version(player, find));
         Tasks.settle(journal).forEach(prize -> cheers.prize(player, prize));
         if (Wish.comes(journal)) {
             charms.golden(player);

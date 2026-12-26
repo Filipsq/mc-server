@@ -99,6 +99,7 @@ final class Knack {
             fish = new Fish(fish.species(), fish.kilograms(), Optional.of(Mutation.any(random)));
             sign = true;
         }
+        fish = Klaser.helps(fish, journal.album, random);
         int sunken = journal.value(Skill.SKARBY);
         boolean heavy = power == Power.MAGNES && random.nextInt(CHEST) == 0;
         long chest = heavy || sunken > 0 && random.nextInt(sunken) == 0

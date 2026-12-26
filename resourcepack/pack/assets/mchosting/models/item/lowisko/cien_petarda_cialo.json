@@ -1,1 +1,1 @@
-{"parent":"mchosting:item/lowisko/petarda_cialo","display":{"gui":{"rotation":[14,-62,0],"translation":[1.59,0.21,0],"scale":[0.361,0.361,0.361]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
+{"parent":"mchosting:item/lowisko/petarda_cialo","textures":{"p":"mchosting:item/lowisko/paleta_cien"}}

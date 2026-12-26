@@ -85,6 +85,8 @@ final class Journal {
             "horn",
             "lure",
             "feast",
+            "klaser",
+            "klaserPaid",
             "hoard",
             "home");
 
@@ -173,6 +175,8 @@ final class Journal {
 
     /** What the player has caught at the event they were at last. */
     final Feast feast = new Feast();
+    /** What was given for the versions of fish in the album. */
+    Klaser klaser = new Klaser();
 
     /** Treasure maps and what was dug up. */
     Hoard hoard = new Hoard();
@@ -201,7 +205,7 @@ final class Journal {
     }
 
     int luck() {
-        return Luck.of(rod, lure, album.lucky(), bait > 0, value(Skill.HACZYK));
+        return Luck.of(rod, lure, album.lucky(), bait > 0, value(Skill.HACZYK) + klaser.luck());
     }
 
     /** Ticks until the next bite, for this player with this rod. */
@@ -268,6 +272,9 @@ final class Journal {
             Optional<Mutation> mutation) {
         int grams = Math.clamp(Math.round(kilograms * 1000), 1, Integer.MAX_VALUE);
         Album.Note note = album.add(page, species, grams, mutation);
+        if (note.version()) {
+            klaser.found(this, species, rarity, Version.of(mutation));
+        }
         if (note.best()) {
             // The record before this one is an ordinary fish again.
             net.replaceAll(old -> old.best() && old.species().equals(species)
@@ -373,6 +380,8 @@ final class Journal {
         out.addProperty("horn", horn);
         out.addProperty("lure", id(lure));
         out.add("feast", feast.write());
+        out.add("klaser", Klaser.write(album));
+        out.add("klaserPaid", klaser.write());
         out.add("hoard", hoard.write());
         out.add("home", home.write());
         return out.toString();
@@ -474,6 +483,10 @@ final class Journal {
         journal.lure = parts.one("lure", Lure.class).orElse(Lure.CHLEB);
         Parts feast = new Parts(parts.object("feast"));
         journal.feast.read(feast);
+        Parts versions = new Parts(parts.object("klaser"));
+        Parts rewarded = new Parts(parts.object("klaserPaid"));
+        journal.klaser = Klaser.read(journal, versions, rewarded);
+        parts.repaired += versions.repaired + rewarded.repaired;
         Parts hoard = new Parts(parts.object("hoard"));
         journal.hoard = Hoard.read(hoard);
         Parts home = new Parts(parts.object("home"));

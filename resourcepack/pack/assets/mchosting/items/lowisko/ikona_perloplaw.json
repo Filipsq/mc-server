@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_perloplaw_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_perloplaw_ogon"}]}}
+{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/perloplaw_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/perloplaw_ogon"}]}}

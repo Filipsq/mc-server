@@ -112,12 +112,13 @@ final class Feast {
         // A mythic fish is better than every guest: the guest waits for the next bite.
         if (feast.waited >= GUEST && fish.species().rarity != Rarity.MITYCZNA) {
             feast.waited = 0;
-            fish = Knack.pull(
+            Fish guest = Knack.pull(
                     guest(occasion, fish.species().rarity, luck, random),
                     fish.mutation(),
                     journal.rod.power,
                     heft + journal.lure.heft,
                     random);
+            fish = Klaser.helps(guest, journal.album, random);
         }
         if (occasion == Occasion.LAWICA
                 && random.nextInt(GOLDEN) == 0

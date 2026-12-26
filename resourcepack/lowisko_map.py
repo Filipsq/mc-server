@@ -211,59 +211,6 @@ def marks(g):
                      f"znak_{name}.json", compact=True)
 
 
-def icons(g):
-    """Every fish as one picture for a slot: the body and the tail together, and a dark shadow of it until it is caught.
-
-    Made from whatever fish are in the pack, so run this after lowisko.py.
-    """
-    import glob
-    import json
-    import math
-
-    from PIL import Image
-
-    models = os.path.join(g.NS, "models", "item", "lowisko")
-    for body in sorted(glob.glob(os.path.join(models, "*_cialo.json"))):
-        name = os.path.basename(body)[:-len("_cialo.json")]
-        parts = []
-        for part in ("cialo", "ogon"):
-            file = os.path.join(models, f"{name}_{part}.json")
-            if os.path.exists(file):
-                with open(file, encoding="utf-8") as f:
-                    parts.append((part, json.load(f)))
-        corners = [e[end] for _, shape in parts for e in shape.get("elements", []) for end in ("from", "to")]
-        if not corners or name.startswith(("ikona_", "cien_")):
-            continue
-        long = max(c[2] for c in corners) - min(c[2] for c in corners)
-        high = max(c[1] for c in corners) - min(c[1] for c in corners)
-        wide = max(c[0] for c in corners) - min(c[0] for c in corners)
-        middle = [(max(c[i] for c in corners) + min(c[i] for c in corners)) / 2 - 8 for i in range(3)]
-        flat = wide > high * 1.6                    # flat fish and crabs are shown more from above
-        tilt, turn = (52 if flat else 14), -62
-        # What the turned shape takes on the screen, so that every fish fills its slot.
-        a = math.radians(turn)
-        across = abs(long * math.sin(a)) + abs(wide * math.cos(a))
-        up = high * math.cos(math.radians(tilt)) + (abs(long * math.cos(a)) + abs(wide * math.sin(a))) * math.sin(math.radians(tilt))
-        size = round(min(15.5 / across, 15.5 / up, 1.6), 3)
-        # The shape is moved so that its own middle is in the middle of the slot.
-        x = middle[0] * math.cos(a) + middle[2] * math.sin(a)
-        z = -middle[0] * math.sin(a) + middle[2] * math.cos(a)
-        t = math.radians(tilt)
-        y = middle[1] * math.cos(t) - z * math.sin(t)
-        gui = {"rotation": [tilt, turn, 0], "translation": [round(-x * size, 2), round(-y * size, 2), 0], "scale": [size] * 3}
-        for look, extra in (("ikona", {}), ("cien", {"textures": {"p": "mchosting:item/lowisko/paleta_cien"}})):
-            pieces = []
-            for part, _ in parts:
-                g.write_json({"parent": f"mchosting:item/lowisko/{name}_{part}", "display": {"gui": gui}} | extra,
-                             "models", "item", "lowisko", f"{look}_{name}_{part}.json", compact=True)
-                pieces.append({"type": "minecraft:model", "model": f"mchosting:item/lowisko/{look}_{name}_{part}"})
-            g.write_json({"model": {"type": "minecraft:composite", "models": pieces}}, "items", "lowisko", f"{look}_{name}.json", compact=True)
-    dark = Image.new("RGBA", (16, 16), hexrgb("#0b2030"))
-    for i in range(256):
-        dark.putpixel((i % 16, i // 16), hexrgb(("#0a1c2b", "#0d2436", "#102a3e")[i % 3]))
-    g.save(dark, "textures", "item", "lowisko", "paleta_cien.png")
-
-
 MARKS = {
     "player": lambda: boat("#d8452e", "#c08a4a", "#fff8e6", "#ffffff"),
     "frame": lambda: boat("#2f8f4e", "#c08a4a", "#bff5a8", "#e6ffdc"),
@@ -282,7 +229,6 @@ def build(g):
     lowisko_charms.items(g, turned)
     lowisko_upgrades.build(g)
     lowisko_lures.build(g)
-    icons(g)
     things(g)
     marks(g)
     folder = os.path.join(g.OUT, "assets", "minecraft", "textures", "map", "decorations")
