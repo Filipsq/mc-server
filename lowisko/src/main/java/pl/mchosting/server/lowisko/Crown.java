@@ -30,7 +30,7 @@ final class Crown implements Part {
     static final String MODEL = "skarb_korona";
 
     /** From the top of the head to the middle of the crown, in blocks: the name lies between. */
-    private static final double ABOVE = 1.15;
+    private static final double ABOVE = 1.35;
 
     private static final float SIZE = 0.75f;
 

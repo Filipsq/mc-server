@@ -102,7 +102,7 @@ final class TreasureTest {
 
     // ---- the maps
 
-    /** One map of every island is written to build/mapa, to look at. */
+    /** Two maps of every island are written to build/mapa, to look at. */
     @Test
     void everyMapHasAnXAndALineThatLeadsToIt() throws Exception {
         MapInk ink = new MapInk();
@@ -127,7 +127,7 @@ final class TreasureTest {
                 }
             }
             assertTrue(red > 25, spot.id() + " has no X: " + red);
-            if (spot.id().endsWith("_1")) {
+            if (spot.id().matches(".*_(1|7)")) {
                 ImageIO.write(
                         picture,
                         "png",

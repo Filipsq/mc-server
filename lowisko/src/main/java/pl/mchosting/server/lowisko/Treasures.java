@@ -174,7 +174,7 @@ final class Treasures implements Part {
         if (all == 0) {
             player.sendActionBar(
                     Texts.text(
-                            "<#ffb35c>Mapy skarbów</#ffb35c> <gray>pływają w butelkach na eventach, a drogo sprzedaje je Pirat"));
+                            "<#ffb35c>Mapy skarbów</#ffb35c> <gray>pływają w butelkach na eventach, a drogo sprzedaje je Pirat na tratwie"));
             return;
         }
         digger.page = (digger.page + 1) % (all + 1);

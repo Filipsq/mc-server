@@ -13,6 +13,10 @@ final class PirateWindow extends Window {
     private static final int FIRST = 12;
     private static final int[] BIG = {18, 19, 20, 27, 28, 29, 36, 37, 38};
     private static final int MIDDLE = 28;
+
+    static final String RULE = "Należy się temu, kto ma najwięcej.";
+    static final String TIP = "Taniej wyłowisz mapę z butelki na evencie.";
+
     private static final String MAP = "lowisko/ikona_mapa_skarbu";
 
     PirateWindow(LowiskoPlugin game, Player player, Journal journal) {
@@ -90,8 +94,8 @@ final class PirateWindow extends Window {
         if (!own) {
             art.text(WindowArt.Size.S, 156, 13, lacks(holder, game.crown().missing(player, journal)), WindowArt.GREEN);
         }
-        art.text(WindowArt.Size.S, 166, 13, "Nosi ją zawsze ten, kto ma najwięcej muszelek.", WindowArt.SOFT);
-        art.text(WindowArt.Size.S, 176, 13, "Taniej wyłowisz mapę z butelki na evencie.", WindowArt.SOFT);
+        art.text(WindowArt.Size.S, 166, 13, RULE, WindowArt.SOFT);
+        art.text(WindowArt.Size.S, 176, 13, TIP, WindowArt.SOFT);
     }
 
     @Override
