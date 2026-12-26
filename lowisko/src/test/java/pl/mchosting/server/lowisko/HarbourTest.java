@@ -346,6 +346,93 @@ final class HarbourTest {
         assertTrue(wrong.isEmpty(), wrong.toString());
     }
 
+    /** Eleven blocks is the beam of a big ship; every way between the islands has to be as wide. */
+    @Test
+    void aBigShipGetsFromThePortToEveryIslandAndEveryPlaceOfTheSea() {
+        int size = Sea.EAST - Sea.WEST;
+        int[][] closed = new int[size + 1][size + 1];
+        MAP.each((spot, block) -> {
+            boolean free = Set.of("air", "water", "bubble_column", "seagrass", "kelp", "kelp_plant")
+                    .contains(id(block));
+            if (!free
+                    && spot.y() >= Harbour.SEA - 2
+                    && spot.y() <= Harbour.SEA + 11
+                    && Sea.inside(spot.x(), spot.z())) {
+                closed[spot.x() - Sea.WEST + 1][spot.z() - Sea.NORTH + 1] = 1;
+            }
+        });
+        for (int x = 1; x <= size; x++) {
+            for (int z = 1; z <= size; z++) {
+                int column = x - 1 + Sea.WEST;
+                int row = z - 1 + Sea.NORTH;
+                // Inside the volcano the ground is hollow, so ground above the water does not close the way yet.
+                if (Sea.floor(column, row) >= Harbour.SEA - 2 && !deep(column, row)) {
+                    closed[x][z] = 1;
+                }
+                // From here on the sum of all closed columns to the north-west.
+                closed[x][z] += closed[x - 1][z] + closed[x][z - 1] - closed[x - 1][z - 1];
+            }
+        }
+        int half = 5;
+        boolean[][] seen = new boolean[size][size];
+        Deque<int[]> open = new ArrayDeque<>();
+        Isle.Dock port = Sea.docks().getFirst();
+        for (int dx = -12; dx <= 12; dx++) {
+            for (int dz = -12; dz <= 12; dz++) {
+                open.add(new int[] {(int) port.boatX() + dx - Sea.WEST, (int) port.boatZ() + dz - Sea.NORTH});
+            }
+        }
+        while (!open.isEmpty()) {
+            int[] at = open.poll();
+            int x = at[0];
+            int z = at[1];
+            if (x < half || z < half || x + half >= size || z + half >= size || seen[x][z]) {
+                continue;
+            }
+            int inside = closed[x + half + 1][z + half + 1]
+                    - closed[x - half][z + half + 1]
+                    - closed[x + half + 1][z - half]
+                    + closed[x - half][z - half];
+            if (inside > 0) {
+                continue;
+            }
+            seen[x][z] = true;
+            for (int[] way : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                open.add(new int[] {x + way[0], z + way[1]});
+            }
+        }
+        List<String> wrong = new ArrayList<>();
+        for (Isle.Dock dock : Sea.docks()) {
+            if (!near(seen, dock.boatX(), dock.boatZ(), 12)) {
+                wrong.add("the dock of " + dock.island());
+            }
+        }
+        for (Isle.Sight sight : new OpenSea().sights()) {
+            if (!near(seen, sight.x(), sight.z(), sight.near() - 2)) {
+                wrong.add(sight.id());
+            }
+        }
+        assertTrue(wrong.isEmpty(), "no way for a big ship: " + wrong);
+    }
+
+    private static boolean near(boolean[][] seen, double x, double z, double reach) {
+        for (int dx = (int) -reach; dx <= reach; dx++) {
+            for (int dz = (int) -reach; dz <= reach; dz++) {
+                int column = (int) x + dx - Sea.WEST;
+                int row = (int) z + dz - Sea.NORTH;
+                if (Math.hypot(dx, dz) <= reach
+                        && column >= 0
+                        && row >= 0
+                        && column < seen.length
+                        && row < seen.length
+                        && seen[column][row]) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     @Test
     void theFirstCastLandsInOpenWaterWhereverOneAims() {
         for (int side = -40; side <= 40; side += 10) {
