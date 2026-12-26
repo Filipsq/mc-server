@@ -103,7 +103,8 @@ final class Statue {
                 for (int dz = -9; dz <= 9; dz++) {
                     if (Math.pow(Math.abs(dx) / deep, 2.4) + Math.pow(Math.abs(dz) / wide, 2.4) <= 1) {
                         boolean belt = y <= SEA + 4;
-                        site.set(dx, y, dz, belt ? "gold_block" : copper(dx, y, dz));
+                        boolean gem = y == SEA + 4 && Math.floorMod(dz, 4) == 2;
+                        site.set(dx, y, dz, gem ? "sea_lantern" : belt ? "gold_block" : copper(dx, y, dz));
                     }
                 }
             }
@@ -111,11 +112,26 @@ final class Statue {
         for (int side : new int[] {-1, 1}) {
             site.lump(2.6, SEA + 14.4, side * 3.4, 2.6, 2.2, 3, Statue::copper);
             site.lump(0, SEA + 17, side * 7.4, 3.2, 3, 3.2, Statue::copper);
+            // Jewels that shine: without them nobody would see him in the night of the storm.
+            for (int front : new int[] {-3, 3}) {
+                site.set(front, SEA + 17, side * 7, "sea_lantern");
+                site.set(front, SEA - 5, side * 3, "sea_lantern");
+                site.set(front, SEA - 13, side * 3, "sea_lantern");
+            }
+        }
+        for (int dz = -2; dz <= 2; dz++) {
+            for (int dy = -2; dy <= 2; dy++) {
+                if (Math.abs(dz) + Math.abs(dy) < 4) {
+                    boolean stone = Math.abs(dz) < 2 && Math.abs(dy) < 2;
+                    site.box(4, SEA + 10 + dy, dz, 5, SEA + 10 + dy, dz, stone ? "sea_lantern" : "gold_block");
+                }
+            }
         }
         // The arm with the trident.
         site.beam(0, SEA + 17, 8, 2, SEA + 19, 14, 2.2, Statue::copper);
         site.beam(2, SEA + 19, 14, 5, SEA + 27, 14, 1.9, Statue::copper);
         site.lump(5, SEA + 28, 14, 2.4, 2.4, 2.4, Statue::copper);
+        site.set(7, SEA + 28, 14, "sea_lantern");
         site.beam(5, SEA - 2, 14, 5, SEA + 42, 14, 0.8, Site.of("oxidized_cut_copper"));
         site.box(5, SEA + 40, 9, 5, SEA + 41, 19, "gold_block");
         for (int dz : new int[] {9, 14, 19}) {
@@ -123,6 +139,7 @@ final class Statue {
             site.box(5, SEA + 41, dz, 5, SEA + tall, dz, "gold_block");
             site.set(5, SEA + tall + 1, dz, "lightning_rod[facing=up,powered=false,waterlogged=false]");
             site.box(4, SEA + tall - 2, dz, 6, SEA + tall - 2, dz, "gold_block");
+            site.set(5, SEA + 41, dz, "sea_lantern");
         }
         // The stump of the other arm; the hand lies on the bottom.
         site.beam(
@@ -161,6 +178,7 @@ final class Statue {
             if (!lost) {
                 site.set(dx, SEA + 29, dz, "gold_block");
                 if (step % 5 == 0) {
+                    site.set(dx, SEA + 29, dz, "sea_lantern");
                     site.box(dx, SEA + 30, dz, dx, SEA + 32, dz, "gold_block");
                 }
             }
