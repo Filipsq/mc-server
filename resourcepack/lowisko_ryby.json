@@ -329,11 +329,11 @@
   },
   "kominiarz": {
     "pivot": 9,
-    "faces": 486
+    "faces": 505
   },
   "szaszlyk": {
     "pivot": 12,
-    "faces": 441
+    "faces": 532
   },
   "bazaltowiec": {
     "pivot": 9,
@@ -345,15 +345,15 @@
   },
   "kociolek": {
     "pivot": -9,
-    "faces": 828
+    "faces": 837
   },
   "skorpion": {
     "pivot": 7,
-    "faces": 677
+    "faces": 731
   },
   "kometa": {
     "pivot": 4,
-    "faces": 548
+    "faces": 606
   },
   "smoczek": {
     "pivot": 7,
@@ -369,18 +369,114 @@
   },
   "zolwwulkan": {
     "pivot": -9,
-    "faces": 975
+    "faces": 834
   },
   "samuraj": {
     "pivot": 10,
-    "faces": 574
+    "faces": 617
   },
   "smokwawelski": {
     "pivot": 8,
-    "faces": 978
+    "faces": 895
   },
   "feniks": {
     "pivot": 6,
-    "faces": 691
+    "faces": 1180
+  },
+  "starybut": {
+    "pivot": 8,
+    "faces": 233
+  },
+  "osciak": {
+    "pivot": 9,
+    "faces": 264
+  },
+  "moneciak": {
+    "pivot": 9,
+    "faces": 462
+  },
+  "klucznik": {
+    "pivot": 6,
+    "faces": 237
+  },
+  "kranik": {
+    "pivot": 9,
+    "faces": 466
+  },
+  "siekiernik": {
+    "pivot": 5,
+    "faces": 278
+  },
+  "smutas": {
+    "pivot": 9,
+    "faces": 560
+  },
+  "swietlik": {
+    "pivot": 6,
+    "faces": 548
+  },
+  "ogorek": {
+    "pivot": 9,
+    "faces": 613
+  },
+  "polykacz": {
+    "pivot": 8,
+    "faces": 299
+  },
+  "zmijowiec": {
+    "pivot": 9,
+    "faces": 430
+  },
+  "duszek": {
+    "pivot": 6,
+    "faces": 420
+  },
+  "lodzik": {
+    "pivot": -6,
+    "faces": 500
+  },
+  "amfornik": {
+    "pivot": 0,
+    "faces": 949
+  },
+  "butelkowiec": {
+    "pivot": 9,
+    "faces": 380
+  },
+  "nurek": {
+    "pivot": 9,
+    "faces": 689
+  },
+  "mimik": {
+    "pivot": -2,
+    "faces": 334
+  },
+  "gorgona": {
+    "pivot": 0,
+    "faces": 520
+  },
+  "nakrecana": {
+    "pivot": 9,
+    "faces": 725
+  },
+  "gladiator": {
+    "pivot": 5,
+    "faces": 696
+  },
+  "krakenek": {
+    "pivot": 0,
+    "faces": 1170
+  },
+  "kapitan": {
+    "pivot": 9,
+    "faces": 875
+  },
+  "posejdon": {
+    "pivot": 10,
+    "faces": 839
+  },
+  "atlantyda": {
+    "pivot": 12,
+    "faces": 1481
   }
 }

@@ -113,7 +113,35 @@ enum Species {
     ZOLWWULKAN(Island.WULKAN, "Żółw Wulkan", Rarity.EPICKA, 80, 640, -9),
     SAMURAJ(Island.WULKAN, "Obsydianowy Samuraj", Rarity.EPICKA, 14, 95, 10),
     SMOKWAWELSKI(Island.WULKAN, "Smok Wawelski", Rarity.LEGENDARNA, 180, 1_200, 8),
-    FENIKS(Island.WULKAN, "Ognisty Feniks", Rarity.MITYCZNA, 25, 160, 6);
+    FENIKS(Island.WULKAN, "Ognisty Feniks", Rarity.MITYCZNA, 25, 160, 6),
+
+    STARYBUT(Island.MIASTO, "Stary But", Rarity.ZWYKLA, 0.5, 3, 8),
+    OSCIAK(Island.MIASTO, "Ościak", Rarity.ZWYKLA, 0.1, 1, 9),
+    MONECIAK(Island.MIASTO, "Moneciak", Rarity.ZWYKLA, 0.05, 0.5, 9),
+    KLUCZNIK(Island.MIASTO, "Klucznik", Rarity.ZWYKLA, 0.2, 1.5, 6),
+    KRANIK(Island.MIASTO, "Kranik", Rarity.ZWYKLA, 0.6, 5, 9),
+    SIEKIERNIK(Island.MIASTO, "Siekiernik", Rarity.ZWYKLA, 0.02, 0.15, 5),
+    SMUTAS(Island.MIASTO, "Smutas", Rarity.ZWYKLA, 1, 9, 9),
+    SWIETLIK(Island.MIASTO, "Świetlik Głębinowy", Rarity.ZWYKLA, 0.01, 0.08, 6),
+    OGOREK(Island.MIASTO, "Ogórek Morski", Rarity.ZWYKLA, 0.2, 2, 9),
+    POLYKACZ(Island.MIASTO, "Połykacz", Rarity.NIEZWYKLA, 0.5, 5, 8),
+    ZMIJOWIEC(Island.MIASTO, "Żmijowiec", Rarity.NIEZWYKLA, 0.1, 1, 9),
+    DUSZEK(Island.MIASTO, "Rybi Duszek", Rarity.NIEZWYKLA, 0.01, 0.1, 6),
+    LODZIK(Island.MIASTO, "Łodzik", Rarity.NIEZWYKLA, 0.4, 3, -6),
+    // Who lives in the jar turns around, the jar stands still.
+    AMFORNIK(Island.MIASTO, "Amfornik", Rarity.NIEZWYKLA, 3, 25, 0),
+    BUTELKOWIEC(Island.MIASTO, "List w Butelce", Rarity.NIEZWYKLA, 0.4, 2.5, 9),
+    NUREK(Island.MIASTO, "Miedziany Nurek", Rarity.RZADKA, 12, 80, 9),
+    // It shows its tongue.
+    MIMIK(Island.MIASTO, "Skrzynia Mimik", Rarity.RZADKA, 10, 90, -2),
+    GORGONA(Island.MIASTO, "Gorgona", Rarity.RZADKA, 2, 18, 0),
+    NAKRECANA(Island.MIASTO, "Nakręcana Rybka", Rarity.RZADKA, 3, 20, 9),
+    GLADIATOR(Island.MIASTO, "Homar Gladiator", Rarity.EPICKA, 6, 45, 5),
+    // The ship in its arms rocks.
+    KRAKENEK(Island.MIASTO, "Mały Kraken", Rarity.EPICKA, 20, 180, 0),
+    KAPITAN(Island.MIASTO, "Kapitan Widmo", Rarity.EPICKA, 30, 240, 9),
+    POSEJDON(Island.MIASTO, "Król Posejdon", Rarity.LEGENDARNA, 200, 1_600, 10),
+    ATLANTYDA(Island.MIASTO, "Ostatnia Atlantyda", Rarity.MITYCZNA, 900, 6_000, 12);
 
     final Island island;
     final String label;
