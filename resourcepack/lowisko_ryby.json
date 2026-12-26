@@ -145,7 +145,7 @@
   },
   "osmiorniczka": {
     "pivot": 0,
-    "faces": 675
+    "faces": 737
   },
   "wstaznik": {
     "pivot": 5,
@@ -157,7 +157,7 @@
   },
   "skrzydlica": {
     "pivot": 8,
-    "faces": 672
+    "faces": 667
   },
   "mandaryn": {
     "pivot": 7,

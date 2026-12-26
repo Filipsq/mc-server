@@ -3,7 +3,7 @@ import math
 
 from lowisko import EYE, SHINE, Fish, bump, noise
 from lowisko_fish import both, ease, hump, loft, paint, rays, ridge, split, tube
-from lowisko_fish_kit import ball, drum, fan, grain, lathe, look, poly, rod, spot, wing
+from lowisko_fish_kit import ball, drum, fan, lathe, limb, look, poly, rod, spot, wing
 
 
 def blazenek():
@@ -256,18 +256,20 @@ def langusta():
 def osmiorniczka():
     f = Fish(0)
     def c(x, y, z):
-        return "#ffd0e2" if y < -1 else "#ff7fb2" if noise(x // 3, y // 3, z // 3, 6) < .22 and y > 4 else "#ff9ec4"
-    ball(f, 0, 3, 0, 7.4, 7.2, 7.4, c, power=2.2)
-    drum(f, "x", 8, 8, 4, 5, 1, "#ff7fb2", mirror=True)
-    drum(f, "x", 9.5, 8, 4, 3.4, .5, "#ffd0e2", mirror=True)
-    lathe(f, 0, 0, -6, -4, lambda t: 8.6 - 2 * t, "#ff9ec4", f.tail)
-    for i in range(8):
-        a = (i + .5) * math.pi / 4
-        x, z = math.floor(6.6 * math.cos(a)), math.floor(6.6 * math.sin(a))
-        f.put(x - 1, -9, z - 1, x + 1, -7, z + 1, "#ffd0e2" if i % 2 else "#ff7fb2", f.tail)
-    f.eyes(1, -6, 3, "#ffffff")
-    spot(f, -1, -4, 0, -2, "#ff5a8f")
-    f.put(-1, -1, -8, 0, 0, -8, "#c23a6e")
+        return "#ffd0e2" if y < 0 else "#ff7fb2" if noise(x // 3, y // 3, z // 3, 6) < .22 and y > 5 else "#ff9ec4"
+    ball(f, 0, 4, 0, 7, 6.6, 7, c, power=2.2)
+    drum(f, "x", 8, 11, 3, 5.4, 1, "#ff7fb2", mirror=True)  # ears like those of an elephant
+    drum(f, "x", 9.5, 11, 3, 3.6, .5, "#ffd0e2", mirror=True)
+    lathe(f, 0, 0, -6, -3, lambda t: 8 - 2.4 * t, "#ff9ec4", f.tail)
+    for i in range(8):  # its arms roll up at their ends
+        x, z = math.cos((i + .5) * math.pi / 4), math.sin((i + .5) * math.pi / 4)
+        limb(f, [(6 * x, -5, 6 * z), (8 * x, -9, 8 * z), (11 * x, -9, 11 * z), (12 * x, -6, 12 * z)],
+             lambda t: "#ffd0e2" if t > .7 else "#ff7fb2", f.tail)
+    f.eyes(2, -6, 3, "#ffffff")
+    spot(f, 0, -4, 1, -2, "#ff5a8f")
+    f.put(-1, 0, -8, 0, 1, -8, "#c23a6e")
+    f.put(-1, 10, -4, 0, 11, -3, "#ffd23c")  # a bow on its head
+    both(f, [(1, 10, -4), (1, 11, -4)] + [(x, y, -4) for x, top in ((2, 12), (3, 13)) for y in range(21 - top, top + 1)], "#22c3b6")
     return f
 
 
@@ -312,15 +314,19 @@ def skrzydlica():
     f = Fish(8)
     stripes = ("#c4342a", "#c4342a", "#fff1e0", "#8a1f26", "#fff1e0")
     def c(t, up, side, x, y, z):
-        return "#ffd9bd" if up < -.75 else stripes[(z + (abs(y) > 2) + 20) % 5]
+        return "#ffd9bd" if up < -.75 else stripes[(z + 20) % 5]
     f.torso(18, 11, 6, .36, c, .6, .3)
     for i, (z, high) in enumerate(((-7, 9), (-5, 12), (-3, 13), (-1, 12), (1, 10), (3, 7))):  # poison spines
         f.put(-1, 3, z, 0, 3 + high, z, "#fff1e0" if i % 2 else "#e8553f")
         f.put(-1, 4 + high, z + 1, 0, 5 + high, z + 1, "#8a1f26")
     f.put(-1, 4, -6, 0, 7, 3, "#c4342a")
-    for up in (1, -1):  # two fans on every side
-        wing(f, 3, 9, lambda s: (up * 9 * s - 1, -3 + s * 4, 2 + s * 4 + 3 * (round(s * 8) % 2)),
-             lambda i, z: ("#c4342a", "#fff1e0")[i % 2])
+    for i in range(15):  # on every side a big striped fan with the tips of its rays standing out
+        x, z, long = 4 + i // 5, i - 4, round(6 + 7 * math.sin((i + 1) / 15 * math.pi))
+        ray = i % 2 == 0
+        both(f, [(x, 1, z)], "#8a1f26")
+        both(f, [(x, y, z) for y in range(0 - long + 3 * (not ray), 1)], "#fff1e0" if ray else "#e8553f")
+        if ray:
+            both(f, [(x, -long - 1, z)], "#8a1f26")
     poly(f, [(2, -4), (4, -10), (7, -9), (7, -2)], rays("#c4342a", "#fff1e0"))
     fan(f, 8, 0, 8, 6, rays("#fff1e0", "#e8553f"), "#8a1f26")
     both(f, [(2, 5, -7), (3, 6, -7), (3, 7, -8), (2, -4, -8), (2, -5, -9)], "#8a1f26")
