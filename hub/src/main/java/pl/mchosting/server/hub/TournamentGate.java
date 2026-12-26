@@ -32,18 +32,17 @@ final class TournamentGate {
                 "#8fd0ff");
     }
 
-    /** A piece of a sand court with white lines in front of the gate. */
+    /** The white lines of a court in front of the gate, and the sand inside. */
     private static void court(Frame l) {
         for (int d = -7; d <= 9; d++) {
             for (int u = -9; u <= 9; u++) {
-                boolean way = Math.abs(u) <= 3;
-                boolean yard = d >= -5 && d < 0 && Math.abs(u) <= 8;
-                if (!way && !yard) {
-                    continue;
+                boolean line = d < 0 && (Math.abs(u) == 6 && d >= -7 || d == -5 && Math.abs(u) <= 8);
+                boolean worn = Noise.at(l.x(u, d), l.z(u, d), 22) * 4 < Math.max(-5 - d, Math.abs(u) - 6);
+                if (line && !worn) {
+                    l.set(u, 0, d, "white_concrete");
+                } else if (d >= 0 && Math.abs(u) <= GateParts.HALF) {
+                    l.set(u, 0, d, Noise.at(l.x(u, d), l.z(u, d), 3) < .3 ? "sandstone" : "smooth_sandstone");
                 }
-                boolean line = d < 0 && (Math.abs(u) == 6 || d == -5 && Math.abs(u) <= 6);
-                String sand = Noise.at(l.x(u, d), l.z(u, d), 3) < .3 ? "sandstone" : "smooth_sandstone";
-                l.set(u, 0, d, line ? "white_concrete" : sand);
             }
         }
     }
@@ -100,8 +99,8 @@ final class TournamentGate {
         }
         l.box(-2, 11, 1, 2, 11, 5, Paint.STONE);
         l.box(-1, 12, 2, 1, 12, 4, "polished_andesite");
-        scene.model("legendy/plaza/trophy", l.at(0, 16.6, 3), 9, l.front().yaw() + 180, 0);
-        scene.model("hub/pilka", l.at(0, 23.9, 3), 6.2, l.front().yaw() + 28, 160);
+        scene.model("legendy/plaza/trophy", l.at(0, 16.6, 3), 9, l.front().yaw() + 180, Scene.Motion.STILL);
+        scene.model("hub/pilka", l.at(0, 23.9, 3), 6.2, l.front().yaw() + 28, Scene.Motion.turning(160));
         for (int side : new int[] {-1, 1}) {
             Shapes.flag(
                     l.map(),

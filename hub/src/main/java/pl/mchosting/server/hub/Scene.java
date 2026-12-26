@@ -10,6 +10,9 @@ import java.util.Set;
  */
 final class Scene {
 
+    /** The range of what is seen from the other end of the island. */
+    static final float FAR = 4;
+
     /**
      * A floating text.
      *
@@ -20,8 +23,46 @@ final class Scene {
      */
     record Label(double x, double y, double z, String text, float scale, Float yaw, boolean plate, String topic) {}
 
-    /** A model of the resource pack; {@code turnTicks} is the time of one full turn, 0 to stand still. */
-    record Model(String item, double x, double y, double z, float scale, float yaw, int turnTicks) {}
+    /**
+     * How a model moves.
+     *
+     * @param turnTicks time of one full turn, negative to turn the other way, 0 to look where it looks
+     * @param radius blocks it goes around its place while it turns, its north end first; 0 to turn on the spot
+     * @param swell blocks it goes up and down, like a boat on the water
+     */
+    record Motion(int turnTicks, double radius, double swell) {
+
+        static final Motion STILL = new Motion(0, 0, 0);
+
+        static Motion turning(int ticks) {
+            return new Motion(ticks, 0, 0);
+        }
+    }
+
+    /** Where a model is at one moment and where its south side looks. */
+    record Pose(double x, double y, double z, float yaw) {}
+
+    /**
+     * A model of the resource pack. Its place is the middle of what it does.
+     *
+     * @param range how far it is seen, 1 is 64 blocks
+     */
+    record Model(String item, double x, double y, double z, float scale, float yaw, Motion motion, float range) {
+
+        /** The time of one wave under a boat. */
+        private static final double WAVE_TICKS = 100;
+
+        Pose after(long ticks) {
+            int turn = motion.turnTicks();
+            double now = turn == 0 ? yaw : yaw + 360.0 * Math.floorMod(ticks, Math.abs(turn)) / turn;
+            // A quarter of the circle behind the way it looks, or a fish would not swim along the circle.
+            double around = Math.toRadians(now + 90 * Integer.signum(turn));
+            double up = motion.swell() * Math.sin(2 * Math.PI * ticks / WAVE_TICKS);
+            return new Pose(
+                    x - Math.sin(around) * motion.radius(), y + up, z + Math.cos(around) * motion.radius(), (float)
+                            now);
+        }
+    }
 
     /** What somebody in the hub does for a player who clicks them. */
     enum Errand {
@@ -101,8 +142,14 @@ final class Scene {
         labels.add(new Label(at.x() + .5, worldY(at.h()), at.z() + .5, "", (float) scale, yaw, true, RECORDS));
     }
 
-    void model(String item, Vec at, double scale, double yaw, int turnTicks) {
-        models.add(new Model(item, at.x() + .5, worldY(at.h()), at.z() + .5, (float) scale, (float) yaw, turnTicks));
+    /** A model whose south side looks to {@code yaw}, seen from the whole hub. */
+    void model(String item, Vec at, double scale, double yaw, Motion motion) {
+        model(item, at, scale, yaw, motion, FAR);
+    }
+
+    void model(String item, Vec at, double scale, double yaw, Motion motion, float range) {
+        models.add(
+                new Model(item, at.x() + .5, worldY(at.h()), at.z() + .5, (float) scale, (float) yaw, motion, range));
     }
 
     /** Somebody on a low stand, with their name and one line over the head. */

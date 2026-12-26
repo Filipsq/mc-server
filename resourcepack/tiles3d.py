@@ -8,6 +8,7 @@ import random
 
 from PIL import Image, ImageDraw, ImageFilter
 
+import game_names
 from voxels import Scene, rgb, soft_shadow, vignette
 
 SKIN, HAIR, JEANS = "#e8b98f", "#5a3a22", "#2a3a6a"
@@ -278,6 +279,66 @@ def tile_duels(kit):
     return kit.finish_tile(im, "Duels")
 
 
+def tile_lowisko(kit, soon=False):
+    """Jak złowić Lewiatana: the monster comes out of the sea and wants the golden fish on the hook."""
+    im = menu_canvas(kit, "#0b4f86", "#9ff0f4")
+    W, H = im.size
+    s = Scene()
+    s.box(0, 0, -1, 25, 13, 1, "#0d5a86", jitter=0.10, seed=4)
+    s.box(0, 0, 0, 25, 13, 1, "#22a4cf", jitter=0.14, seed=5)
+    scales, back, belly, gold, light = "#1fa0a4", "#0c4f60", "#ece0b4", "#ffc83a", "#8affea"
+    # The monster: neck, skull, an open mouth with teeth, eyes under dark brows, golden horns and spines.
+    s.box(15, 1, 1, 5, 4, 6, scales, jitter=0.12)
+    s.box(16, 5, 1, 3, 1, 6, belly, jitter=0.06)
+    s.box(13, 1, 7, 9, 5, 7, scales, jitter=0.12)
+    s.box(13, 1, 14, 9, 4, 1, back, jitter=0.12)
+    s.box(14, 6, 7, 7, 3, 1, scales, jitter=0.12)
+    s.box(14, 9, 7, 7, 1, 1, belly)
+    s.box(14, 6, 8, 7, 1, 2, "#b02a44")
+    s.box(14, 6, 10, 7, 4, 2, scales, jitter=0.12)
+    s.box(15, 6, 12, 5, 3, 1, back, jitter=0.12)
+    for x in (14, 16, 18, 20):
+        s.box(x, 9, 8, 1, 1, 1, "#ffffff")
+        s.box(x, 9, 9, 1, 1, 1, "#ffffff")
+    for x, pupil in ((13, 14), (20, 20)):
+        s.box(x, 6, 12, 2, 1, 2, light, glow=True)
+        s.box(pupil, 6, 12, 1, 1, 1, "#10181c")
+        s.box(x, 6, 14, 2, 1, 1, back)
+    for x in (13, 21):
+        s.box(x, 2, 15, 1, 1, 3, gold)
+    for y in (1, 3):
+        s.box(17, y, 15, 1, 1, 2, gold)
+    for z in (8, 10, 12):
+        s.box(22, 3, z, 2, 1, 1, gold)
+    s.box(22, 3, 9, 1, 1, 1, back)
+    s.box(22, 3, 11, 1, 1, 1, back)
+    # The tail far behind.
+    s.box(5, 0, 1, 2, 1, 4, scales, jitter=0.12)
+    for i in range(3):
+        s.box(4 - i, 0, 5 + i, 2, 1, 1, scales)
+        s.box(6 + i, 0, 5 + i, 2, 1, 1, scales)
+        s.box(3 - i, 0, 6 + i, 1, 1, 1, gold)
+        s.box(8 + i, 0, 6 + i, 1, 1, 1, gold)
+    # A fisherman in a yellow coat and hat sits in his red boat.
+    s.box(1, 8, 1, 9, 4, 1, "#c8402e")
+    s.box(1, 8, 2, 9, 4, 1, "#f6f2e6")
+    s.box(2, 9, 2, 7, 2, 1, "#8a5a2a")
+    person(s, 4, 9, 0, "#ffcf2e", pants="#e8b41e", hair="#ffcf2e")
+    s.box(3, 8, 8, 4, 4, 1, "#ffcf2e")
+    s.box(4, 9, 9, 2, 2, 1, "#e8b41e")
+    # His rod and the bait in front of the mouth.
+    for i in range(6):
+        s.box(7 + i, 9, 4 + i * 2, 1, 1, 2, "#a5432e" if i % 2 else "#d8583c")
+    s.box(13, 9, 10, 1, 1, 6, "#eef6f8")
+    s.box(12, 10, 8, 3, 1, 2, "#ffd84a", glow=True)
+    s.box(11, 10, 8, 1, 1, 2, "#ff9a2e", glow=True)
+    place(kit, im, s, H * 0.88, fit=(0.98, 0.86), glow_r=kit.K * 2, shadow=False)
+    im = vignette(im, 60)
+    if soon:
+        badge(kit, im, "Wkrótce!")
+    return kit.finish_tile(im, game_names.FISHING_SHORT)
+
+
 MENU = {
     "LOWY": tile_lowy,
     "SPLEEF": tile_spleef,
@@ -285,4 +346,6 @@ MENU = {
     "PARKOUR": tile_parkour,
     "DUELS": tile_duels,
     "SMECZ": tile_smecz,
+    "LOWISKO": tile_lowisko,
+    "LOWISKO_BUDOWA": lambda kit: tile_lowisko(kit, soon=True),
 }

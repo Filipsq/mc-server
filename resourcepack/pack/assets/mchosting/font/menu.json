@@ -353,7 +353,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/menu/tile_las.png",
+      "file": "mchosting:font/menu/tile_lowisko.png",
       "height": 36,
       "ascent": -22,
       "chars": [
@@ -362,7 +362,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/menu/tile_las.png",
+      "file": "mchosting:font/menu/tile_lowisko.png",
       "height": 36,
       "ascent": -58,
       "chars": [
@@ -371,7 +371,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/menu/tile_las.png",
+      "file": "mchosting:font/menu/tile_lowisko.png",
       "height": 36,
       "ascent": -125,
       "chars": [
@@ -380,7 +380,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/menu/tile_las.png",
+      "file": "mchosting:font/menu/tile_lowisko.png",
       "height": 36,
       "ascent": -163,
       "chars": [
@@ -389,7 +389,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/menu/tile_las_budowa.png",
+      "file": "mchosting:font/menu/tile_lowisko_budowa.png",
       "height": 36,
       "ascent": -22,
       "chars": [
@@ -398,7 +398,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/menu/tile_las_budowa.png",
+      "file": "mchosting:font/menu/tile_lowisko_budowa.png",
       "height": 36,
       "ascent": -58,
       "chars": [
@@ -407,7 +407,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/menu/tile_las_budowa.png",
+      "file": "mchosting:font/menu/tile_lowisko_budowa.png",
       "height": 36,
       "ascent": -125,
       "chars": [
@@ -416,7 +416,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/menu/tile_las_budowa.png",
+      "file": "mchosting:font/menu/tile_lowisko_budowa.png",
       "height": 36,
       "ascent": -163,
       "chars": [

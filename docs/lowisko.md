@@ -2,7 +2,7 @@
 
 Gra nazywa się „Jak złowić Lewiatana” (nazwa od Fiqa z 26.12.2026, wcześniej roboczo „Wielkie Łowisko”). Nazwa jest zapisana w jednym miejscu, w `core-api/.../FishingGame.java`; biorą ją stamtąd gra, hub i obrazki paczki (`resourcepack/game_names.py`). Po zmianie nazwy uruchom `python3 resourcepack/sidebar_art.py`. W kodzie, komendach i plikach zostaje krótkie `lowisko`.
 
-**W budowie od 25.12.2026.** Etap 1 (Port i samo łowienie) jest na serwerze testowym od 26.12.2026. Etap 2 to otwarte morze z pięcioma wyspami, łódki, 20 wędek, wielkie ryby i mapa. Wchodzą tylko Właściciel i Admin (uprawnienie `mchosting.budowa.wejscie`), komendą `/lowisko` z huba. Gry nie ma jeszcze w menu ani na bramie w hubie. Żeby otworzyć ją dla wszystkich, usuń `"lowisko"` ze zbioru `GAMES` w `core-api/.../UnderConstruction.java`.
+**W budowie od 25.12.2026.** Etap 1 (Port i samo łowienie) jest na serwerze testowym od 26.12.2026. Etap 2 to otwarte morze z pięcioma wyspami, łódki, 20 wędek, wielkie ryby i mapa. Wchodzą tylko Właściciel i Admin (uprawnienie `mchosting.budowa.wejscie`), komendą `/lowisko`, kafelkiem w menu gier albo bramą w hubie (głowa Lewiatana na końcu alejki). Pozostali gracze widzą tam „Otwarcie wkrótce”. Żeby otworzyć ją dla wszystkich, usuń `"lowisko"` ze zbioru `GAMES` w `core-api/.../UnderConstruction.java`.
 
 ## Na czym polega gra
 

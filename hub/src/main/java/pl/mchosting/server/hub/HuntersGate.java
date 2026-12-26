@@ -44,8 +44,11 @@ final class HuntersGate {
             for (int u = -4; u <= 4; u++) {
                 for (int h = 0; h <= 8; h++) {
                     if (GateParts.arch(u, h, GateParts.HALF, SPRING)) {
-                        String floor = Math.abs(u) == GateParts.HALF ? "moss_block" : Paint.TRAIL;
-                        l.set(u, h, d, h == 0 ? floor : BlockMap.AIR);
+                        if (h > 0) {
+                            l.set(u, h, d, BlockMap.AIR);
+                        } else if (d >= 0 || l.get(u, 0, d).equals(Paint.BARK)) {
+                            l.set(u, 0, d, Math.abs(u) == GateParts.HALF ? "moss_block" : Paint.TRAIL);
+                        }
                     } else if (h > 0
                             && GateParts.arch(u, h - 1, 4, 4)
                             && l.get(u, h, d).equals(Paint.BARK)) {
@@ -103,7 +106,7 @@ final class HuntersGate {
             l.set(side, 3, -4, Paint.LANTERN);
         }
         Shapes.mushroom(l.map(), l.x(-11, 1), l.h0(), l.z(-11, 1), 4, 2, "red_mushroom_block");
-        scene.model("legendy/plaza/bow", l.at(-7.4, 4.6, -3.4), 4.2, l.front().yaw(), 0);
+        scene.model("legendy/plaza/bow", l.at(-7.4, 4.6, -3.4), 4.2, l.front().yaw(), Scene.Motion.STILL);
         l.set(-6, 1, -5, "brown_mushroom");
         l.set(-10, 1, -4, "fern");
         scene.host(

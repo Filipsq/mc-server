@@ -20,7 +20,6 @@ public final class HubPlugin extends JavaPlugin {
     private static final long GATE_CHECK_TICKS = 4L;
 
     private RatingStore ratings;
-    private SiteSigns siteSigns;
     private SceneStage stage;
 
     @Override
@@ -71,8 +70,6 @@ public final class HubPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, gateListener::tick, GATE_CHECK_TICKS, GATE_CHECK_TICKS);
 
         getServer().getScheduler().runTaskTimer(this, sidebar::updateAll, SIDEBAR_REFRESH_TICKS, SIDEBAR_REFRESH_TICKS);
-        siteSigns = new SiteSigns(world, plan.sites());
-        getServer().getScheduler().runTaskTimer(this, siteSigns::tick, SiteSigns.STEP_TICKS, SiteSigns.STEP_TICKS);
         stage = new SceneStage(this, world, plan.scene(), games);
         plugins.registerEvents(new HostListener(stage, settings, gateListener, modeMenu), this);
         getServer().getScheduler().runTaskTimer(this, stage::tick, SceneStage.STEP_TICKS, SceneStage.STEP_TICKS);
@@ -116,9 +113,6 @@ public final class HubPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         BorrowedInventory.giveBackAll(getServer());
-        if (siteSigns != null) {
-            siteSigns.close();
-        }
         if (stage != null) {
             stage.close();
         }

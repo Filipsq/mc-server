@@ -6,6 +6,7 @@ import org.bukkit.GameRules;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
+import org.bukkit.block.Biome;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
@@ -20,6 +21,7 @@ final class HubWorld {
     static final String NAME = "hub_drzewo";
 
     private static final long NOON = 6000L;
+    private static final int CUBE = 4;
 
     private final Plugin plugin;
     private final NamespacedKey mapKey;
@@ -63,6 +65,7 @@ final class HubWorld {
             while (sync.hasNext()) {
                 sync.next();
             }
+            tintLagoon();
             remember(fingerprint);
             plugin.getLogger()
                     .info("Built the hub: " + sync.changed() + " blocks in " + (System.nanoTime() - start) / 1_000_000
@@ -102,12 +105,41 @@ final class HubWorld {
                             if (!sync.hasNext()) {
                                 task.cancel();
                                 building = false;
+                                tintLagoon();
                                 remember(map.fingerprint());
                                 done.accept(sync.changed());
                             }
                         },
                         1L,
                         1L);
+    }
+
+    /**
+     * Water has the colour of its biome: turquoise like a warm ocean in the lagoon of the fishing game and in its
+     * waterfalls, light blue everywhere else. A world keeps its biomes in cubes of four blocks.
+     */
+    private void tintLagoon() {
+        int reach = LeviathanGate.LAGOON_REACH;
+        for (int x = Valley.LAGOON[0] - reach & -CUBE; x <= Valley.LAGOON[0] + reach; x += CUBE) {
+            for (int z = Valley.LAGOON[1] - reach & -CUBE; z <= Valley.LAGOON[1] + reach; z += CUBE) {
+                Biome biome = touchesLagoon(x, z) ? Biome.WARM_OCEAN : EmptySky.BIOME;
+                for (int y = HubPlan.FLOOR_Y - LeviathanGate.LONGEST_FALL & -CUBE; y <= HubPlan.FLOOR_Y; y += CUBE) {
+                    if (!world.getBiome(x, y, z).equals(biome)) {
+                        world.setBiome(x, y, z, biome);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Whether any column of a cube holds water of the lagoon. */
+    private static boolean touchesLagoon(int cubeX, int cubeZ) {
+        for (int column = 0; column < CUBE * CUBE; column++) {
+            if (LeviathanGate.isLagoon(cubeX + column % CUBE, cubeZ + column / CUBE)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void remember(long fingerprint) {

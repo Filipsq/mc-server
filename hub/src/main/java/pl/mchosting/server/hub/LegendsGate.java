@@ -5,6 +5,9 @@ import java.util.Set;
 /** The way to Legendy: a dark gate with crystals behind it, guarded by two knights of stone. */
 final class LegendsGate {
 
+    /** How far the knights stand to both sides of the middle of the gate. */
+    static final int KNIGHTS = 10;
+
     private static final int SPRING = 5;
 
     private LegendsGate() {}
@@ -15,9 +18,9 @@ final class LegendsGate {
         crystals(l);
         GateParts.dig(l, 0, 7, SPRING);
         GateParts.whirl(l, 8, SPRING, "purple_concrete", "magenta_concrete", "pearlescent_froglight[axis=y]");
-        knight(l.moved(-10, 0, 2));
-        knight(l.moved(10, 0, 2));
-        scene.model("legendy/plaza/swords", l.at(0, 24.6, 1.5), 9, l.front().yaw(), 0);
+        knight(l.moved(-KNIGHTS, 0, 2));
+        knight(l.moved(KNIGHTS, 0, 2));
+        scene.model("legendy/plaza/swords", l.at(0, 24.6, 1.5), 9, l.front().yaw(), Scene.Motion.STILL);
         GateParts.board(l, 11, -2, 5, "polished_blackstone_bricks");
         scene.title(l, GateParts.onBoard(11, 6.0), -2.62, Scene.gradient("LEGENDY", "#ffe27a", "#ff9a2e"), 6.0);
         scene.players(l, 9.4, -2.4, "legendy");
@@ -43,16 +46,16 @@ final class LegendsGate {
                 "#ffcf5a");
     }
 
+    /** The floor of the tunnel; its lines run out of the gate and break up on the way to the meadow. */
     private static void road(Frame l) {
-        for (int d = -6; d <= 9; d++) {
-            for (int u = -9; u <= 9; u++) {
-                int side = Math.abs(u);
-                if (side > 3 && d >= 0) {
+        for (int d = -10; d <= 9; d++) {
+            for (int u = -GateParts.HALF; u <= GateParts.HALF; u++) {
+                if (d < 0 && Noise.at(l.x(u, d), l.z(u, d), 21) * 10 > d + 11) {
                     continue;
                 }
-                String stone = switch (side) {
+                String stone = switch (Math.abs(u)) {
                     case 0 -> "crying_obsidian";
-                    case 1 -> "purple_concrete";
+                    case 1 -> d < -5 ? "crying_obsidian" : "purple_concrete";
                     case 3 -> "gilded_blackstone";
                     default -> Paint.BLACK;
                 };

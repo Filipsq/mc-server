@@ -64,6 +64,10 @@ final class FigureEffects {
                 sound(at, near, Sound.BLOCK_WOOD_BREAK, .3f, .9f);
             }
             case "odbicie" -> sound(at, near, Sound.BLOCK_WOOL_HIT, .4f, 1.3f);
+            case "plusk" -> {
+                show(at, Particle.SPLASH, 8, .15, .1);
+                sound(at, near, Sound.ENTITY_FISHING_BOBBER_SPLASH, .06f, 1.5f);
+            }
             case "ziarno" ->
                 at.getWorld().spawnParticle(Particle.ITEM, at, 7, .1, .05, .1, .06, ItemStack.of(Material.WHEAT_SEEDS));
             default -> {}
