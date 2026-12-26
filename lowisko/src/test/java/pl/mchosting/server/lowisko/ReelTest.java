@@ -18,7 +18,7 @@ final class ReelTest {
     }
 
     private static Reel reel(Rarity rarity, FightLevel level, Random random) {
-        return new Reel(rarity.fight, level, false, false, random);
+        return new Reel(rarity.fight, level, level.field, false, false, random);
     }
 
     /** Plays one fight; what the hand does arrives a number of ticks late. */
@@ -92,7 +92,8 @@ final class ReelTest {
             if (play(reel(Rarity.ZWYKLA, FightLevel.SREDNI, new Random(i)), 0, (bar, moving, tick) -> false)
                             .progress()
                     == 0) lost++;
-            Reel first = new Reel(Rarity.MITYCZNA.fight, FightLevel.TRUDNY, false, true, new Random(i));
+            Reel first = new Reel(
+                    Rarity.MITYCZNA.fight, FightLevel.TRUDNY, FightLevel.TRUDNY.field, false, true, new Random(i));
             play(first, 0, (bar, moving, tick) -> false);
             assertTrue(first.progress() >= Reel.START);
         }

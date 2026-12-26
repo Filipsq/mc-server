@@ -47,7 +47,7 @@ final class BarFontTest {
     void everyPictureOfTheBarIsInThePackAndAsWideAsTheCodeThinks() throws IOException {
         Map<Character, Integer> font = advances();
         for (FightLevel level : FightLevel.values()) {
-            Reel reel = new Reel(Rarity.EPICKA.fight, level, false, true, new Random(2));
+            Reel reel = new Reel(Rarity.EPICKA.fight, level, level.field, false, true, new Random(2));
             for (int i = 0; i < 300; i++) {
                 for (ReelBar.Piece piece : ReelBar.draw(reel, 0)) {
                     for (char glyph : piece.glyphs().toCharArray()) {

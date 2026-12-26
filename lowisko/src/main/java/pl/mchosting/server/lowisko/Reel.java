@@ -42,6 +42,7 @@ final class Reel {
 
     private final Rarity.Fight fight;
     private final FightLevel level;
+    private final double width;
     private final boolean lesson;
     private final RandomGenerator random;
 
@@ -61,15 +62,17 @@ final class Reel {
     private State state = State.FIGHTING;
 
     /**
+     * @param width the width of the player's field, as a part of the bar
      * @param quick whether the player reacted to the bite quickly
      * @param lesson the first fight of a player, which cannot be lost
      */
-    Reel(Rarity.Fight fight, FightLevel level, boolean quick, boolean lesson, RandomGenerator random) {
+    Reel(Rarity.Fight fight, FightLevel level, double width, boolean quick, boolean lesson, RandomGenerator random) {
         this.fight = fight;
         this.level = level;
+        this.width = width;
         this.lesson = lesson;
         this.random = random;
-        this.field = 0.5 - level.field / 2;
+        this.field = 0.5 - width / 2;
         this.progress = quick ? QUICK_START : START;
         this.rest = fight.restMin();
     }
@@ -107,7 +110,7 @@ final class Reel {
     private void moveField(boolean held) {
         drift = (drift + (held ? PUSH : -PUSH)) * DRAG;
         field += drift;
-        double end = 1 - level.field;
+        double end = 1 - width;
         if (field < 0 || field > end) {
             field = Math.clamp(field, 0, end);
             drift *= -BOUNCE;
@@ -141,7 +144,7 @@ final class Reel {
     }
 
     boolean inside() {
-        return fish >= field && fish <= field + level.field;
+        return fish >= field && fish <= field + width;
     }
 
     double field() {
@@ -149,7 +152,7 @@ final class Reel {
     }
 
     double width() {
-        return level.field;
+        return width;
     }
 
     double fish() {

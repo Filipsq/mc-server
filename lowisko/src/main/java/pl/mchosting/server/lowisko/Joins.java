@@ -75,7 +75,7 @@ final class Joins {
             boolean south = meets(id, plan.at(at.x(), at.y(), at.z() + 1));
             boolean west = meets(id, plan.at(at.x() - 1, at.y(), at.z()));
             boolean east = meets(id, plan.at(at.x() + 1, at.y(), at.z()));
-            boolean wet = at.y() <= Harbour.SEA && Harbour.floor(at.x(), at.z()) < at.y();
+            boolean wet = at.y() <= Harbour.SEA && Sea.floor(at.x(), at.z()) < at.y();
             String state;
             if (id.endsWith("_wall")) {
                 boolean straight = north && south && !west && !east || west && east && !north && !south;

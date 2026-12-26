@@ -11,9 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.TreeSet;
@@ -44,17 +42,16 @@ final class FishTest {
     }
 
     @Test
-    void thePageOfTheHarbourHasTwentyFourFishSplitAsTheDesignSays() {
-        assertEquals(24, Species.values().length);
-        Map<Rarity, Integer> split = Map.of(
-                Rarity.ZWYKLA, 9,
-                Rarity.NIEZWYKLA, 6,
-                Rarity.RZADKA, 4,
-                Rarity.EPICKA, 3,
-                Rarity.LEGENDARNA, 1,
-                Rarity.MITYCZNA, 1);
-        for (Rarity rarity : Rarity.values()) {
-            assertEquals(split.get(rarity), Species.of(rarity).size(), rarity.label);
+    void thePageOfEveryIslandHasTwentyFourFishSplitAsTheDesignSays() {
+        for (Island island : Island.values()) {
+            if (Species.of(island).isEmpty()) {
+                continue; // Its fish are not made yet.
+            }
+            assertEquals(Island.SPECIES, Species.of(island).size(), island.label);
+            for (Rarity rarity : Rarity.values()) {
+                assertEquals(
+                        Island.slots(rarity), Species.of(island, rarity).size(), island.label + ", " + rarity.label);
+            }
         }
         for (Species species : Species.values()) {
             assertTrue(species.lightest > 0 && species.lightest < species.heaviest, species.label);
@@ -164,22 +161,20 @@ final class FishTest {
         assertEquals(
                 Rarity.ALL,
                 Arrays.stream(Rarity.values()).mapToInt(rarity -> rarity.weight).sum());
-        for (Rarity rarity : Rarity.values()) assertFalse(Species.of(rarity).isEmpty(), rarity.label);
+        for (Rarity rarity : Rarity.values())
+            assertFalse(Species.of(Island.PORT, rarity).isEmpty(), rarity.label);
     }
 
     @Test
-    void fishBiteAsOftenAsTheirRaritySays() {
+    void aFishIsOfTheIslandAndTheRarityThatWereAskedFor() {
         Random random = new Random(1);
-        Map<Rarity, Integer> caught = new EnumMap<>(Rarity.class);
-        int all = 200_000;
-        for (int i = 0; i < all; i++) {
-            Fish fish = Fish.roll(random);
-            caught.merge(fish.species().rarity, 1, Integer::sum);
-            assertTrue(fish.share() >= 0 && fish.share() <= 1);
+        for (Island island : Island.values()) {
+            for (Rarity rarity : Rarity.values()) {
+                Fish fish = Fish.roll(island, rarity, random);
+                assertEquals(rarity, fish.species().rarity);
+                assertTrue(fish.share() >= 0 && fish.share() <= 1);
+            }
         }
-        assertEquals(0.55, caught.get(Rarity.ZWYKLA) / (double) all, 0.01);
-        assertEquals(0.01, caught.get(Rarity.LEGENDARNA) / (double) all, 0.002);
-        assertEquals(0.002, caught.get(Rarity.MITYCZNA) / (double) all, 0.0005);
     }
 
     @Test

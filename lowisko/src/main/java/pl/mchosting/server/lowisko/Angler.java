@@ -1,8 +1,6 @@
 package pl.mchosting.server.lowisko;
 
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
 import org.bukkit.Input;
@@ -14,7 +12,6 @@ import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
 
 /** One player with a rod: waiting for a bite, the bite, the fight and the caught fish. */
@@ -51,11 +48,11 @@ final class Angler {
     /** How far to each side a fish pulls the float, in blocks. */
     private static final double SWAY = 2.6;
 
-    private final Plugin plugin;
+    private final LowiskoPlugin game;
     private final Player player;
+    private final Journal journal;
     private final RandomGenerator random = RandomGenerator.getDefault();
     private final NamespacedKey still;
-    private final Map<Species, Double> records = new EnumMap<>(Species.class);
 
     private Phase phase = Phase.IDLE;
     private FishHook hook;
@@ -77,10 +74,11 @@ final class Angler {
     private boolean wasNervous;
     private FishShow show;
 
-    Angler(Plugin plugin, Player player) {
-        this.plugin = plugin;
+    Angler(LowiskoPlugin game, Player player, Journal journal) {
+        this.game = game;
         this.player = player;
-        this.still = new NamespacedKey(plugin, "hol");
+        this.journal = journal;
+        this.still = new NamespacedKey(game, "hol");
         // Left behind when the server stopped in the middle of a fight.
         jumping(true);
     }
@@ -121,13 +119,14 @@ final class Angler {
         hook.setMinWaitTime(Integer.MAX_VALUE / 2);
         hook.setApplyLure(false);
         landed = false;
+        game.deck().hold(player);
         Sounds.cast(player);
         wait(false);
     }
 
     private void wait(boolean again) {
         phase = Phase.WAITING;
-        left = random.nextInt(WAIT_MIN, WAIT_MAX + 1) + (again ? 20 : 0);
+        left = journal.rod.wait(random.nextInt(WAIT_MIN, WAIT_MAX + 1)) + (again ? 20 : 0);
         trailAngle = random.nextDouble() * Math.PI * 2;
     }
 
@@ -149,9 +148,17 @@ final class Angler {
         return false;
     }
 
+    /** Takes the line out of the water by itself, unless a fish is on it: the boat wants to move. */
+    void reelIn() {
+        if (phase == Phase.WAITING) {
+            hook.remove();
+            stop();
+        }
+    }
+
     private void hooked(boolean quick) {
         phase = Phase.FIGHT;
-        reel = new Reel(fish.species().rarity.fight, level, quick, fights == 0, random);
+        reel = new Reel(fish.species().rarity.fight, level, journal.rod.field(level.field), quick, fights == 0, random);
         cast = hook.getLocation().toVector();
         pressed = false;
         wasInside = true;
@@ -222,13 +229,20 @@ final class Angler {
             }
             return;
         }
-        fish = ordered != null ? ordered : Fish.roll(random);
+        fish = ordered != null ? ordered : swimming();
         ordered = null;
         phase = Phase.BITE;
         left = BITE;
         splash(14);
         Sounds.bite(player);
         title("<yellow><b>!", "<white>Bierze! Kliknij <yellow><b>prawym", BITE - 6);
+    }
+
+    /** What takes the hook here: the luck of the player says how rare it is, the place says which fish. */
+    private Fish swimming() {
+        Location at = hook.getLocation();
+        Island island = Sea.zone(at.getX(), at.getZ());
+        return Fish.roll(island, journal.bite(island, random), random);
     }
 
     private void biting() {
@@ -314,13 +328,14 @@ final class Angler {
 
     private void caught(Fish prize, Location water, boolean perfect) {
         Species species = prize.species();
-        Double best = records.get(species);
-        boolean record = best != null && prize.kilograms() > best;
-        records.merge(species, prize.kilograms(), Math::max);
+        Catch note = journal.land(species.island, prize);
+        boolean first = note.first();
+        boolean record = note.best() && !first;
         water.getWorld().spawnParticle(Particle.SPLASH, water, 40, 0.4, 0.1, 0.4, 0.1);
-        Sounds.caught(player, water, species.rarity, prize.mutation().isPresent(), best == null, perfect);
+        Sounds.caught(player, water, species.rarity, prize.mutation().isPresent(), first, perfect);
         player.sendActionBar(Texts.text(""));
-        show = new FishShow(plugin, player, prize, water, Texts.card(prize, best == null, record, perfect));
+        show = new FishShow(game, player, prize, water, Texts.card(prize, first, record, perfect));
+        game.caught(player, note);
     }
 
     private void escaped(String why) {
@@ -360,6 +375,9 @@ final class Angler {
 
     private void stop() {
         phase = Phase.IDLE;
+        if (hook != null) {
+            game.deck().free(player);
+        }
         hook = null;
         fish = null;
         reel = null;

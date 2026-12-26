@@ -1520,7 +1520,12 @@ def main():
         __import__(name).build(sys.modules[__name__])
     forest.build(sys.modules[__name__])
     import lowisko
-    lowisko.build(sys.modules[__name__])
+    import lowisko_boats
+    import lowisko_giants
+    import lowisko_map
+    import lowisko_rods
+    for part in (lowisko, lowisko_boats, lowisko_rods, lowisko_giants, lowisko_map):
+        part.build(sys.modules[__name__])
     import smecz_shop
 
     smecz_shop.build(sys.modules[__name__])

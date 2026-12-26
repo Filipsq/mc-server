@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Biome;
@@ -13,38 +14,55 @@ import org.bukkit.generator.BiomeProvider;
 import org.bukkit.generator.ChunkGenerator;
 import org.bukkit.generator.WorldInfo;
 
-/** Fills a world with the sea and the {@link Harbour}. Chunks are made on several threads at once. */
+/** Fills a world with the {@link Sea}. Chunks are made on several threads at once. */
 final class SeaGenerator extends ChunkGenerator {
 
-    /** Stone reaches down to here, so that no cliff shows a hollow island. */
-    private static final int BASE = 40;
+    /** Stone reaches down to here, below the deepest place of the sea. */
+    private static final int BASE = 0;
+
+    /** How many of the highest blocks of the ground are asked for one by one; below them is stone. */
+    private static final int CRUST = 5;
 
     private record Placed(int x, int y, int z, BlockData block) {}
 
     private record Chunk(int x, int z) {}
 
-    private final Map<Chunk, List<Placed>> chunks = new HashMap<>();
+    private final Map<String, BlockData> known = new ConcurrentHashMap<>();
+    private Map<Chunk, List<Placed>> chunks;
 
-    SeaGenerator() {
-        Map<String, BlockData> known = new HashMap<>();
-        new Harbour().each((spot, name) -> {
-            BlockData block = known.computeIfAbsent(name, Bukkit::createBlockData);
-            chunks.computeIfAbsent(new Chunk(spot.x() >> 4, spot.z() >> 4), chunk -> new ArrayList<>())
-                    .add(new Placed(spot.x() & 15, spot.y(), spot.z() & 15, block));
-        });
+    /** Only when the first chunk is made: a finished world never needs it. */
+    private synchronized Map<Chunk, List<Placed>> chunks() {
+        if (chunks == null) {
+            Map<Chunk, List<Placed>> all = new HashMap<>();
+            new Sea()
+                    .each((spot, name) -> all.computeIfAbsent(
+                                    new Chunk(spot.x() >> 4, spot.z() >> 4), chunk -> new ArrayList<>())
+                            .add(new Placed(spot.x() & 15, spot.y(), spot.z() & 15, block(name))));
+            chunks = all;
+        }
+        return chunks;
+    }
+
+    private BlockData block(String name) {
+        return known.computeIfAbsent(name, Bukkit::createBlockData);
     }
 
     @Override
     public void generateNoise(WorldInfo world, Random random, int chunkX, int chunkZ, ChunkData data) {
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
-                int floor = Harbour.floor(chunkX * 16 + x, chunkZ * 16 + z);
-                data.setRegion(x, BASE, z, x + 1, floor, z + 1, Material.STONE);
-                data.setBlock(x, floor, z, Material.SAND);
-                data.setRegion(x, floor + 1, z, x + 1, Harbour.SEA + 1, z + 1, Material.WATER);
+                int worldX = chunkX * 16 + x;
+                int worldZ = chunkZ * 16 + z;
+                Sea.Ground ground = Sea.ground(worldX, worldZ);
+                int top = ground.top();
+                data.setRegion(x, BASE, z, x + 1, top - CRUST + 1, z + 1, Material.STONE);
+                for (int y = top - CRUST + 1; y <= top; y++) {
+                    data.setBlock(x, y, z, block(ground.at(worldX, y, worldZ)));
+                }
+                data.setRegion(x, top + 1, z, x + 1, Sea.LEVEL + 1, z + 1, Material.WATER);
             }
         }
-        for (Placed placed : chunks.getOrDefault(new Chunk(chunkX, chunkZ), List.of())) {
+        for (Placed placed : chunks().getOrDefault(new Chunk(chunkX, chunkZ), List.of())) {
             data.setBlock(placed.x, placed.y, placed.z, placed.block);
         }
     }

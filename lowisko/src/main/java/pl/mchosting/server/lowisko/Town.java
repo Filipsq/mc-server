@@ -215,14 +215,14 @@ final class Town {
         plan.set(14, DECK + 3, 24, Plan.lantern(true));
         for (int x = 2; x <= 10; x++) {
             for (int z : new int[] {26, 28}) {
-                if (Harbour.floor(x, z) < DECK) {
-                    plan.set(x, Harbour.floor(x, z) + 1, z, "stripped_spruce_log[axis=x]");
+                if (Sea.floor(x, z) < DECK) {
+                    plan.set(x, Sea.floor(x, z) + 1, z, "stripped_spruce_log[axis=x]");
                 }
             }
         }
         Pier.dinghy(plan, 11, 27, false);
-        plan.set(16, Harbour.floor(16, 25) + 1, 25, BARREL);
-        plan.set(16, Harbour.floor(16, 29) + 1, 29, BARREL);
+        plan.set(16, Sea.floor(16, 25) + 1, 25, BARREL);
+        plan.set(16, Sea.floor(16, 29) + 1, 29, BARREL);
     }
 
     /** Lamps, crates and nets on the square and the quay. */

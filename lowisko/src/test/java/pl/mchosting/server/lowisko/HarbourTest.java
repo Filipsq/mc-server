@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 /** Walks, casts and looks over the map of the port the way the game would, without a server. */
 final class HarbourTest {
 
-    private static final Harbour MAP = new Harbour();
+    private static final Sea MAP = new Sea();
     private static final double EYES = 1.62;
     private static final Pattern STATE = Pattern.compile("[a-z_]+(\\[[a-z_]+=[a-z0-9_]+(,[a-z_]+=[a-z0-9_]+)*])?");
 
@@ -197,8 +197,10 @@ final class HarbourTest {
         for (Harbour.Place place : Harbour.FISHING) {
             assertTrue(reached(reach, place), place.name());
         }
-        for (Harbour.Place place : Harbour.SELLERS) {
-            assertTrue(reached(reach, place), place.name());
+        for (Isle.Stand place : new Harbour().stands()) {
+            Harbour.Place feet =
+                    new Harbour.Place(place.role().name(), place.x(), (int) place.y(), place.z(), place.yaw());
+            assertTrue(reached(reach, feet), feet.name());
         }
     }
 
@@ -318,10 +320,10 @@ final class HarbourTest {
     }
 
     @Test
-    void theWholeMapIsBuiltInWellUnderASecond() {
+    void theWholeSeaIsBuiltInAMoment() {
         long start = System.nanoTime();
-        new Harbour();
+        new Sea();
         long took = (System.nanoTime() - start) / 1_000_000;
-        assertTrue(took < 700, took + " ms");
+        assertTrue(took < 5000, took + " ms");
     }
 }

@@ -1,17 +1,21 @@
 package pl.mchosting.server.lowisko;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Level;
 import org.bukkit.Difficulty;
@@ -23,6 +27,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -35,26 +40,32 @@ import pl.mchosting.server.api.PlayerActivity;
 import pl.mchosting.server.api.UnderConstruction;
 
 /**
- * Wielkie Łowisko, a calm game about fishing. For now only its first stage: one harbour, the fishing itself and eight
- * fish, closed for players ({@link UnderConstruction}).
+ * Wielkie Łowisko, a calm game about fishing on an open sea with five islands. Closed for players for now
+ * ({@link UnderConstruction}). This class lets players in and out and calls the {@link Part}s, which do the rest.
  */
 public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, ActivitySource {
 
     static final String ID = "lowisko";
-    static final int DOOR_SLOT = 8;
 
-    private static final String WORLD = "lowisko_port_v1";
     /** The evening, with the sun low over the sea. */
     private static final int SUNSET = 12200;
 
-    /** Ticks in the water after which a player is put back on the pier. */
+    /** Ticks in the water after which a player is put back on the nearest pier. */
     private static final int SWIM = 60;
 
-    /** How far from the pier the players can go, in blocks. */
-    private static final int REACH = 90;
+    /** Everything is saved this often, in ticks, besides after every purchase and when a player leaves. */
+    private static final int SAVE = 20 * 120;
 
     private final Map<UUID, Angler> anglers = new HashMap<>();
+    private final Map<UUID, Journal> journals = new HashMap<>();
+    private final Set<UUID> arriving = new HashSet<>();
     private final Map<UUID, Integer> swimming = new HashMap<>();
+    private final Boats boats = new Boats(this);
+    private final Giants giants = new Giants(this);
+    private final List<Part> parts = List.of(
+            new Mood(this), new Tackle(this), boats, giants, new Chart(this), new Market(this), new Panel(this));
+    private JournalStore store;
+    private int ticks;
     private World world;
     private LobbyService lobby;
 
@@ -62,9 +73,15 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     public void onEnable() {
         var services = getServer().getServicesManager();
         lobby = Objects.requireNonNull(services.load(LobbyService.class));
+        store = new JournalStore(this);
         services.register(PlayableGame.class, this, this, ServicePriority.Normal);
         services.register(ActivitySource.class, this, this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(new AnglerListener(this), this);
+        for (Part part : parts) {
+            if (part instanceof Listener listener) {
+                getServer().getPluginManager().registerEvents(listener, this);
+            }
+        }
         getServer().getScheduler().runTask(this, this::openWorld);
         getServer().getScheduler().runTaskTimer(this, this::tick, 1, 1);
         getLifecycleManager()
@@ -79,10 +96,12 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             leave(id);
             lobby.sendToLobby(id);
         }
+        parts.forEach(Part::close);
+        store.flush();
     }
 
     private LiteralCommandNode<CommandSourceStack> command() {
-        return Commands.literal(ID)
+        LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal(ID)
                 .requires(source -> source.getExecutor() instanceof Player player
                         && UnderConstruction.mayEnter(ID, player::hasPermission))
                 .executes(context -> {
@@ -124,8 +143,9 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
                                         })
                                         .executes(context -> order(
                                                 context,
-                                                Optional.of(StringArgumentType.getString(context, "mutacja")))))))
-                .build();
+                                                Optional.of(StringArgumentType.getString(context, "mutacja")))))));
+        parts.forEach(part -> part.commands().forEach(root::then));
+        return root.build();
     }
 
     private static Player player(CommandContext<CommandSourceStack> context) {
@@ -179,7 +199,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             return;
         }
         world = Objects.requireNonNull(
-                new WorldCreator(WORLD).generator(new SeaGenerator()).createWorld());
+                new WorldCreator(Sea.WORLD).generator(new SeaGenerator()).createWorld());
         world.setDifficulty(Difficulty.PEACEFUL);
         world.setGameRule(GameRules.SPAWN_MOBS, false);
         world.setGameRule(GameRules.ADVANCE_TIME, false);
@@ -189,6 +209,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         world.setThundering(false);
         world.setTime(SUNSET);
         world.setSpawnLocation(start());
+        parts.forEach(part -> part.open(world));
     }
 
     private Location start() {
@@ -204,7 +225,29 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return Optional.ofNullable(anglers.get(player.getUniqueId()));
     }
 
+    /** The journal of a player in the game. */
+    Optional<Journal> journal(Player player) {
+        return Optional.ofNullable(journals.get(player.getUniqueId()));
+    }
+
+    /** Saves the journal of a player now: after a purchase and everything else that must not get lost. */
+    void save(Player player) {
+        journal(player).ifPresent(journal -> store.save(player.getUniqueId(), journal));
+    }
+
+    Deck deck() {
+        return boats;
+    }
+
+    Shoal shoal() {
+        return giants;
+    }
+
     private void tick() {
+        ticks++;
+        for (Part part : parts) {
+            guard("ruch świata", part::tick);
+        }
         for (UUID id : List.copyOf(anglers.keySet())) {
             Player player = getServer().getPlayer(id);
             if (player == null) {
@@ -217,8 +260,24 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
                 // A mistake with one player must not stop the others.
                 getLogger().log(Level.SEVERE, "Błąd łowienia, zaczynam od nowa", error);
                 anglers.remove(id).leave();
-                anglers.put(id, new Angler(this, player));
+                anglers.put(id, new Angler(this, player, journals.get(id)));
             }
+            Journal journal = journals.get(id);
+            for (Part part : parts) {
+                guard("ruch gracza", () -> part.tick(player, journal));
+            }
+            if ((ticks + id.hashCode()) % SAVE == 0) {
+                save(player);
+            }
+        }
+    }
+
+    /** A mistake in one part must not stop the others. */
+    private void guard(String what, Runnable work) {
+        try {
+            work.run();
+        } catch (RuntimeException error) {
+            getLogger().log(Level.SEVERE, "Błąd: " + what, error);
         }
     }
 
@@ -228,11 +287,19 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             swimming.remove(player.getUniqueId());
         }
         Location at = player.getLocation();
-        boolean far = Math.hypot(at.getX(), at.getZ()) > REACH || at.getY() < Harbour.SEA - 20;
-        if (wet > SWIM || far) {
+        boolean far = !Sea.inside(at.getX(), at.getZ()) || at.getY() < 0;
+        if (!boats.aboard(player) && (wet > SWIM || far)) {
             swimming.remove(player.getUniqueId());
-            player.teleport(start());
+            player.teleport(ashore(at));
         }
+    }
+
+    /** The nearest pier. */
+    private Location ashore(Location from) {
+        return Sea.docks().stream()
+                .min(Comparator.comparingDouble(dock -> Math.hypot(dock.x() - from.getX(), dock.z() - from.getZ())))
+                .map(dock -> new Location(world, dock.x(), dock.y(), dock.z(), dock.yaw(), 10))
+                .orElseGet(this::start);
     }
 
     @Override
@@ -253,7 +320,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     @Override
     public void join(UUID playerId) {
         Player player = getServer().getPlayer(playerId);
-        if (player == null || isPlaying(playerId)) {
+        if (player == null || isPlaying(playerId) || arriving.contains(playerId)) {
             return;
         }
         if (!UnderConstruction.mayEnter(ID, player::hasPermission)) {
@@ -265,6 +332,22 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             player.sendMessage(Texts.text("<red>Najpierw wróć do huba: <yellow>/spawn"));
             return;
         }
+        arriving.add(playerId);
+        store.read(playerId, journal -> {
+            arriving.remove(playerId);
+            if (!player.isOnline() || !lobby.isInLobby(playerId)) {
+                return;
+            }
+            if (journal.isEmpty()) {
+                player.sendMessage(Texts.text("<red>Nie udało się wczytać Twojego dziennika. Spróbuj za chwilę."));
+                return;
+            }
+            enter(player, journal.get());
+        });
+    }
+
+    private void enter(Player player, Journal journal) {
+        UUID playerId = player.getUniqueId();
         MinigameService queues = getServer().getServicesManager().load(MinigameService.class);
         if (queues != null) {
             queues.leave(playerId);
@@ -274,27 +357,44 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         if (!player.teleport(start())) {
             return;
         }
-        Angler angler = new Angler(this, player);
+        Angler angler = new Angler(this, player, journal);
         anglers.put(playerId, angler);
+        journals.put(playerId, journal);
         player.setGameMode(GameMode.ADVENTURE);
         player.setAllowFlight(false);
         player.getInventory().clear();
-        player.getInventory().setItem(0, rod());
-        player.getInventory().setItem(DOOR_SLOT, door());
-        player.getInventory().setHeldItemSlot(0);
+        player.getInventory().setItem(Hotbar.DOOR, door());
+        player.getInventory().setHeldItemSlot(Hotbar.ROD);
+        for (Part part : parts) {
+            guard("wejście gracza", () -> part.join(player, journal));
+        }
         angler.welcome();
     }
 
-    private static ItemStack rod() {
-        ItemStack rod = new ItemStack(Material.FISHING_ROD);
-        rod.editMeta(meta -> {
-            meta.customName(Texts.item("<#8fe9ff><b>Wędka ucznia"));
-            meta.lore(List.of(
-                    Texts.item("<gray>PPM: zarzuć, a gdy spławik zniknie, zatnij."),
-                    Texts.item("<gray>W czasie holu trzymaj <yellow>spację</yellow>.")));
-            meta.setUnbreakable(true);
-        });
-        return rod;
+    /** A fish is out of the water: gives what is due for it. */
+    void caught(Player player, Catch fish) {
+        Journal journal = journals.get(player.getUniqueId());
+        for (Tasks.Prize prize : Tasks.settle(journal)) {
+            player.sendMessage(Texts.text("<#ffc93c>★ <white>" + prize.what()
+                    + (prize.shells() > 0 ? " <#ffc93c>+" + prize.shells() + " muszelek" : "")));
+        }
+    }
+
+    /** A click with something else than the rod in the hand. */
+    void click(Player player, int slot) {
+        Journal journal = journals.get(player.getUniqueId());
+        if (journal == null) {
+            return;
+        }
+        if (slot == Hotbar.DOOR) {
+            exit(player);
+            return;
+        }
+        for (Part part : parts) {
+            if (part.click(player, journal, slot)) {
+                return;
+            }
+        }
     }
 
     private ItemStack door() {
@@ -319,9 +419,15 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     void leave(UUID playerId) {
         swimming.remove(playerId);
         Angler angler = anglers.remove(playerId);
-        if (angler != null) {
-            angler.leave();
+        if (angler == null) {
+            return;
         }
+        angler.leave();
+        Player player = Objects.requireNonNull(getServer().getPlayer(playerId));
+        for (Part part : parts) {
+            guard("wyjście gracza", () -> part.leave(player));
+        }
+        store.save(playerId, journals.remove(playerId));
     }
 
     @Override
@@ -334,6 +440,6 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     @Override
     public FollowResult follow(UUID joinerId, UUID friendId) {
         join(joinerId);
-        return isPlaying(joinerId) ? FollowResult.JOINED : FollowResult.NOT_POSSIBLE;
+        return isPlaying(joinerId) || arriving.contains(joinerId) ? FollowResult.JOINED : FollowResult.NOT_POSSIBLE;
     }
 }
