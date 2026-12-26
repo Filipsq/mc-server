@@ -35,7 +35,8 @@ final class WindowGlyphs {
         ZLOBEK(35),
         ZLOBEK_CZAS(36),
         MIESZALNIK_WYNIK(37),
-        KOMPAS(38);
+        KOMPAS(38),
+        WYGLAD_ZAGRODY(39);
 
         private final int index;
 

@@ -234,7 +234,7 @@ final class Menus {
     private ItemStack upgradeIcon(Hunter hunter) {
         Optional<PenUpgrade> next = PenUpgrade.after(hunter.slots());
         List<String> lore = new ArrayList<>();
-        PenStyle current = PenStyle.forSlots(hunter.slots());
+        PenStyle current = hunter.penLevel();
         lore.add("<gold>" + current.label());
         lore.add(bar(current.ordinal() + 1, PenUpgrade.ALL.size() + 1));
         lore.add("<gray>Zajęte miejsca: <white>" + hunter.placedCount() + "/" + hunter.slots());
@@ -262,9 +262,8 @@ final class Menus {
                 game.bought(player);
                 game.celebratePen(player, hunter);
                 game.refreshPen(player, hunter);
-                player.sendMessage(
-                        Text.text("<gold>" + PenStyle.forSlots(hunter.slots()).label()
-                                + " <dark_gray>· <green>Miejsca w zagrodzie: <white>" + hunter.slots()));
+                player.sendMessage(Text.text("<gold>" + hunter.penLevel().label()
+                        + " <dark_gray>· <green>Miejsca w zagrodzie: <white>" + hunter.slots()));
                 return true;
             }
             case TOO_POOR -> {
@@ -276,6 +275,81 @@ final class Menus {
             case MAXED -> player.sendActionBar(Text.text("<gray>Zagroda jest już największa."));
         }
         return false;
+    }
+
+    /** A click on the sign of the player's own pen: the next level, or the looks when there is none. */
+    void penSign(Player player, Hunter hunter) {
+        if (PenUpgrade.after(hunter.slots()).isPresent()) {
+            buySlots(player, hunter);
+        } else {
+            penLooks(player, hunter, false);
+        }
+    }
+
+    private static ItemStack penLookIcon(Hunter hunter) {
+        return icon(
+                Material.PAINTING,
+                "<light_purple>Wygląd zagrody",
+                List.of(
+                        "<gray>Teraz: " + hunter.penLook().fancyName(),
+                        "<gray>Wróć do wyglądu z poprzedniego poziomu.",
+                        "<gray>Miejsca i zarobek się nie zmienią.",
+                        "",
+                        "<yellow>Kliknij, aby wybrać"));
+    }
+
+    /**
+     * The buildings of all levels: those bought before can stand on the base again, free and with
+     * the places of the best one.
+     *
+     * @param fromPen true if the window of the animals was open before, so the door leads back there
+     */
+    private void penLooks(Player player, Hunter hunter, boolean fromPen) {
+        Menu menu = new Menu(
+                WindowGlyphs.ROWS,
+                WindowGlyphs.title(
+                        player.getServer(), WindowGlyphs.Window.WYGLAD_ZAGRODY, "<dark_green>Wygląd zagrody"));
+        for (PenStyle look : PenStyle.values()) {
+            boolean owned = hunter.owns(look);
+            boolean used = look == hunter.penLook();
+            List<String> lore = new ArrayList<>();
+            lore.add("<gray>Wygląd z poziomu <white>" + look.level());
+            if (owned) {
+                lore.add("<gray>Miejsca: <white>" + hunter.slots() + " <dark_gray>(z Twojego najlepszego poziomu)");
+            }
+            lore.add("");
+            lore.add(
+                    used
+                            ? "<green>✔ Tak wygląda Twoja zagroda"
+                            : owned ? "<yellow>Kliknij, aby przebudować" : "<red>Najpierw rozbuduj zagrodę");
+            ItemStack icon = icon(owned ? look.accent : Material.GRAY_DYE, "<b>" + look.fancyName(), lore);
+            icon.setAmount(look.level());
+            // Two rows of five in the middle of the window.
+            int slot = 20 + look.ordinal() / 5 * 9 + look.ordinal() % 5;
+            menu.set(slot, used ? glint(icon) : icon, (clicked, click) -> {
+                if (look == hunter.penLook()) {
+                    return;
+                }
+                if (!hunter.owns(look)) {
+                    game.denied(clicked);
+                    clicked.sendActionBar(Text.text("<red>Ten wygląd odblokujesz, gdy rozbudujesz zagrodę."));
+                } else if (game.changePenLook(clicked, hunter, look)) {
+                    game.bought(clicked);
+                    clicked.closeInventory();
+                    clicked.sendMessage(Text.text("<gray>Nowy wygląd zagrody: " + look.fancyName()
+                            + "<gray>. Miejsca zostają: <white>" + hunter.slots()));
+                } else {
+                    game.denied(clicked);
+                    clicked.sendActionBar(Text.text("<gray>Poczekaj, zagroda jeszcze się zmienia."));
+                }
+            });
+        }
+        if (fromPen) {
+            menu.set(49, door(player, "<yellow>Wróć do zwierząt"), (clicked, click) -> pen(clicked, hunter));
+        } else {
+            menu.set(49, close(), (clicked, click) -> clicked.closeInventory());
+        }
+        menu.open(player);
     }
 
     void buyTarget(Player player, Hunter hunter) {
@@ -1205,6 +1279,7 @@ final class Menus {
                     }
                     pen(clicked, hunter);
                 });
+        menu.set(bottom + 7, penLookIcon(hunter), (clicked, click) -> penLooks(clicked, hunter, true));
         menu.set(bottom + 8, icon(Material.PAPER, "<yellow>Jak to działa?", howItWorks()));
         menu.open(player);
     }

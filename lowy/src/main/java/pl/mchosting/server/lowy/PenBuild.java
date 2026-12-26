@@ -38,7 +38,8 @@ final class PenBuild {
      * The blocks of a base as names with their state, like {@code "oak_log[axis=x]"}. Cells that are
      * not here are air.
      */
-    static Map<Cell, String> of(PenStyle style, boolean upper) {
+    static Map<Cell, String> of(PenStyle style) {
+        boolean upper = style.upperFloor();
         PenBuild build = new PenBuild(style, upper);
         build.yard();
         build.ground();

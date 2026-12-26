@@ -33,6 +33,7 @@ THEMES = {
     "smecz_sklep": ("922251", "ffad41", "ball"),
     "bankier": ("784019", "ffd246", "coins"),
     "kompas": ("0d5a70", "56ecff", "compass"),
+    "wyglad_zagrody": ("165445", "28ef9e", "island"),
     "handel": ("124f64", "47efdf", "coins"),
     "kolo": ("552591", "ffae49", "star"),
     "smecz_mecz": ("1a4c99", "ffbb39", "ball"),
@@ -242,6 +243,7 @@ CELLS = {
     "zlobek": {11,13,15} | set(range(18,54)),
     "zlobek_czas": {13,29,31,33,49},
     "mieszalnik_wynik": {29,31,33,49,53},
+    "wyglad_zagrody": set(range(20,25)) | set(range(29,34)) | {49},
 }
 
 

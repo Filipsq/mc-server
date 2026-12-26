@@ -40,6 +40,10 @@ final class HunterCodec {
                 hunter.weapon() == hunter.bestWeapon() ? "" : hunter.weapon().name());
         values.put("target", hunter.target().name());
         values.put("slots", Integer.toString(hunter.slots()));
+        // Only when the player went back to the building of an earlier level.
+        values.put(
+                "penLook",
+                hunter.penLook() == hunter.penLevel() ? "" : hunter.penLook().name());
         StringBuilder upgrades = new StringBuilder();
         for (Upgrade upgrade : Upgrade.values()) {
             if (hunter.level(upgrade) > 0) {
@@ -148,6 +152,10 @@ final class HunterCodec {
         Weapon used = constant(Weapon.class, values.get("weaponUsed"), null);
         if (used != null) {
             hunter.useWeapon(used);
+        }
+        PenStyle look = constant(PenStyle.class, values.get("penLook"), null);
+        if (look != null) {
+            hunter.usePenLook(look);
         }
         for (String entry : values.getOrDefault("upgrades", "").split(",")) {
             String[] parts = entry.split(":");
