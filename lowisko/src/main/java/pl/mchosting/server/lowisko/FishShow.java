@@ -168,7 +168,7 @@ final class FishShow {
         body.setTransformationMatrix(pose);
         // The game turns item models around, so what is behind the middle in the file is in front of it here.
         float joint = -fish.species().tail / 16f;
-        float wag = (float) Math.sin(now * (way < 1 ? 0.9 : 0.45)) * 0.4f;
+        float wag = fish.species().spins() ? now * 0.3f : (float) Math.sin(now * (way < 1 ? 0.9 : 0.45)) * 0.4f;
         tail.setInterpolationDelay(0);
         tail.setTransformationMatrix(
                 new Matrix4f(pose).translate(0, 0, joint).rotateY(wag).translate(0, 0, -joint));

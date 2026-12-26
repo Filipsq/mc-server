@@ -144,16 +144,16 @@ enum Species {
     ATLANTYDA(Island.MIASTO, "Ostatnia Atlantyda", Rarity.MITYCZNA, 900, 6_000, 12),
 
     SZTABKA(Occasion.LAWICA, "Rybka Sztabka", Rarity.RZADKA, 2, 12, 8),
-    SKARBONKA(Occasion.LAWICA, "Rybka Skarbonka", Rarity.EPICKA, 1, 8, 6),
+    SKARBONKA(Occasion.LAWICA, "Rybka Skarbonka", Rarity.EPICKA, 1, 8, 7),
     MIDAS(Occasion.LAWICA, "Złoty Midas", Rarity.LEGENDARNA, 15, 90, 8),
     PIRAT(Occasion.GALEON, "Rybka Pirat", Rarity.RZADKA, 0.8, 7, 9),
-    ARMATA(Occasion.GALEON, "Krab Armata", Rarity.EPICKA, 4, 35, -4),
+    ARMATA(Occasion.GALEON, "Krab Armata", Rarity.EPICKA, 4, 35, -6),
     KORSARZ(Occasion.GALEON, "Rekin Korsarz", Rarity.LEGENDARNA, 60, 420, 11),
     KOSMONAUTA(Occasion.GWIAZDY, "Rybka Kosmonauta", Rarity.RZADKA, 0.5, 4.5, 9),
     UFO(Occasion.GWIAZDY, "Meduza UFO", Rarity.EPICKA, 3, 40, 0),
-    KSIEZYC(Occasion.GWIAZDY, "Księżycowy Wieloryb", Rarity.LEGENDARNA, 500, 4_000, 6),
-    BACZEK(Occasion.WIR, "Rybka Bączek", Rarity.RZADKA, 0.2, 1.8, 6),
-    CYKLON(Occasion.WIR, "Konik Cyklon", Rarity.EPICKA, 2, 18, 1),
+    KSIEZYC(Occasion.GWIAZDY, "Księżycowy Wieloryb", Rarity.LEGENDARNA, 500, 4_000, 9),
+    BACZEK(Occasion.WIR, "Rybka Bączek", Rarity.RZADKA, 0.2, 1.8, 0),
+    CYKLON(Occasion.WIR, "Konik Cyklon", Rarity.EPICKA, 2, 18, 0),
     CHARYBDA(Occasion.WIR, "Mała Charybda", Rarity.LEGENDARNA, 300, 2_400, 0);
 
     /** Where it lives; null for a guest. */
@@ -209,6 +209,11 @@ enum Species {
 
     String id() {
         return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** What is joined to it turns round and round instead of wagging. */
+    boolean spins() {
+        return this == UFO || this == BACZEK || this == CYKLON || this == CHARYBDA;
     }
 
     Page page() {
