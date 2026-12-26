@@ -415,23 +415,29 @@ def lewiatan():
         if v < -.45: return "#d8c98e" if (z // 4) % 2 else "#bfae74"
         if z % 16 < 4 and .2 < v < .5: return GLOW
         return deep if v > .55 else scale if (z // 8 + (y + 40) // 6) % 2 else light if v < .1 else deep
-    g.hull([(0, 6), (.03, 9), (.1, 13), (.16, 10), (.3, 12), (.55, 11), (.8, 7), (1, 2)], [(0, 1), (.03, -2), (.1, -8), (.16, -9), (.3, -12), (.55, -10), (.8, -6), (1, -2)],
-           [(0, 5), (.04, 8), (.1, 11), (.16, 8), (.3, 11), (.55, 10), (.8, 6), (1, 1.6)], c, 2.5, 4)
+    g.hull([(0, 7), (.04, 12), (.1, 17), (.17, 10), (.3, 12), (.55, 11), (.8, 7), (1, 2)], [(0, 1), (.04, -2), (.1, -9), (.17, -8), (.3, -12), (.55, -10), (.8, -6), (1, -2)],
+           [(0, 8), (.04, 12), (.1, 15), (.17, 8), (.3, 11), (.55, 10), (.8, 6), (1, 1.6)], c, 2.5, 4)
     # Its head: a jaw, teeth, horns, eyes that glow.
-    g.put(-7, -7, -96, 6, -4, -78, lambda x, y, z: scale if y > -7 else "#d8c98e", part="c0")
-    g.put(-6, -3, -95, 5, -3, -80, "#7a1f3a", part="c0")
-    for z in range(-98, -80, 4):
-        g.put(6, -1, z, 7, 1, z + 1, "#fff8e0", True, "c0")
-        g.put(6, -3, z + 2, 6, -2, z + 3, "#fff8e0", True, "c0")
-    for i in range(22):
-        g.put(6 + i // 4, 11 + round(7 * math.sin(i / 14)), -86 + i, 8 + i // 4 - (i > 14), 13 + round(7 * math.sin(i / 14)) - (i > 14), -86 + i, gold if i % 5 else "#b98326", True, "c0")
-    g.put(9, 5, -90, 10, 8, -86, GLOW, True, "c0")
-    g.put(11, 5, -89, 11, 8, -88, EYE, True, "c0")
+    for z in range(-98, -74):
+        wide = 7 + min(4, (z + 98) // 3)
+        g.put(-wide, -9, z, wide - 1, -5, z, lambda x, y, z: scale if y > -9 else "#d8c98e", part="c0")
+        g.put(-wide + 1, -4, z, wide - 2, -3, z, "#7a1f3a", part="c0")
+        if z % 4 == 0 and z < -80:
+            g.put(wide - 1, -4, z, wide - 1, -1, z + 1, "#fff8e0", True, "c0")
+            g.put(wide + 1, -1, z + 2, wide + 1, 1, z + 3, "#fff8e0", True, "c0")
+    for i in range(30):
+        x, y = 8 + i // 4, 15 + round(9 * math.sin(i / 17))
+        g.put(x, y, -84 + i, x + (2 if i < 20 else 1), y + (2 if i < 20 else 1), -84 + i, gold if i % 6 < 4 else "#b98326", True, "c0")
+    side = max(x for (x, y, z) in g.parts["c0"] if y == 8 and z == -86)
+    g.put(side, 5, -89, side + 1, 10, -83, "#0f3a4a", True, "c0")
+    g.put(side + 1, 6, -88, side + 2, 9, -84, GLOW, True, "c0")
+    g.put(side + 2, 6, -87, side + 3, 9, -86, EYE, True, "c0")
+    g.put(-3, 9, -97, 2, 10, -92, "#0b2c38", part="c0")
     # The crest of golden spines and the fins at its neck.
     for z in range(-74, 92, 12):
         high = 11 * math.sin(math.pi * (z + 90) / 200) + 5
         g.upright([(z, 6), (z + 6, 10 + high), (z + 9, 9 + high), (z + 10, 6)], lambda a, b: gold if (a + b) % 5 else "#b98326", part=None)
-    g.flat([(8, -60), (34, -42), (38, -30), (28, -30), (22, -22), (8, -40)], lambda out, z: gold if (out + z) % 8 == 0 else light, lambda out: 2 + (out - 8) * .3, 2)
+    g.flat([(3, -62), (36, -44), (42, -30), (31, -31), (24, -20), (3, -38)], lambda out, z: gold if (out + z) % 8 == 0 else light, lambda out: 1 + out * .3, 2)
     g.upright([(78, 0), (92, 22), (104, 26), (98, 10), (101, 0), (98, -10), (104, -26), (92, -22)], lambda z, y: gold if abs(y) % 7 == 0 else light)
     return g
 

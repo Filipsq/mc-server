@@ -28,7 +28,7 @@ final class GiantTest {
             Bout.Score score = Bout.Score.GOES_ON;
             while (score == Bout.Score.GOES_ON) {
                 Reel reel = new Reel(
-                        giant.fight(bout.won(), Giant.tires(journal)),
+                        giant.fight(bout.won(), giant.tires(journal)),
                         FightLevel.SREDNI,
                         rod.field(FightLevel.SREDNI.field),
                         false,
@@ -47,18 +47,21 @@ final class GiantTest {
         assertTrue(caught(Giant.SUM_OLBRZYM, Rod.PATYK, USUAL) > 0.97);
         assertTrue(caught(Giant.TUNCZYK, Rod.PATYK, USUAL + 3) > 0.9, "a slow connection");
         for (Giant giant : Giant.values()) {
-            double caught = caught(giant, Rod.BAMBUSOWA, USUAL);
+            double caught = caught(giant, giant.strains(Rod.BAMBUSOWA) ? Rod.WIELORYBNIKA : Rod.BAMBUSOWA, USUAL);
             assertTrue(caught > 0.85, giant + " " + caught);
         }
+        assertTrue(Giant.PLETWAL.strains(Rod.PERLOWA) && !Giant.PLETWAL.strains(Rod.LODOWA));
+        assertTrue(caught(Giant.PLETWAL, Rod.PATYK, USUAL) > 0.5, "nobody is shut out");
     }
 
     @Test
     void theHarpoonAndTheWinchMakeItShorter() {
         Journal journal = new Journal();
-        assertEquals(1, Giant.tires(journal));
+        assertEquals(1, Giant.TUNCZYK.tires(journal));
+        assertEquals(0.6, Giant.PLETWAL.tires(journal), 1e-9);
         journal.upgrades.put(Upgrade.WYCIAGARKA, 4);
         journal.rod = Rod.WIELORYBNIKA;
-        assertEquals(1.9, Giant.tires(journal), 1e-9);
+        assertEquals(1.9, Giant.ORKA.tires(journal), 1e-9);
         assertTrue(Giant.ORKA.fight(0, 1.9).gain() > Giant.ORKA.fight(0, 1).gain() * 1.8);
     }
 

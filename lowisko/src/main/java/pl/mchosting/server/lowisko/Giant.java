@@ -23,6 +23,12 @@ enum Giant {
     /** Comes to the Abyss now and then, for everybody at once. */
     LEWIATAN("Lewiatan", null, 200_000, 400_000, 6, 18, 40_000);
 
+    /** A rod is weak for a fish that is this many times heavier than what it carries. */
+    private static final int HEAVY = 400;
+
+    /** How much slower a weak rod tires it out. */
+    private static final double WEAK = 0.6;
+
     final String label;
 
     /** In whose waters it swims; null for the open sea. */
@@ -84,9 +90,15 @@ enum Giant {
                 (0.74 - 0.08 * hard) * tires);
     }
 
-    /** What the winch of the boat and the harpoon add to the strength of an angler. */
-    static double tires(Journal journal) {
-        return 1 + 0.1 * journal.level(Upgrade.WYCIAGARKA) + (journal.rod.power == Power.HARPUN ? 0.5 : 0);
+    /** What the winch of the boat and the harpoon add to the strength of an angler, and what a weak rod takes away. */
+    double tires(Journal journal) {
+        double winch = 1 + 0.1 * journal.level(Upgrade.WYCIAGARKA) + (journal.rod.power == Power.HARPUN ? 0.5 : 0);
+        return strains(journal.rod) ? winch * WEAK : winch;
+    }
+
+    /** The whale and Lewiatan are too much for a small rod: they can be won with it, but it takes much longer. */
+    boolean strains(Rod rod) {
+        return rod.carries < lightest / HEAVY;
     }
 
     /** The weight of one of them in kilograms; very heavy ones are rare. */

@@ -347,6 +347,9 @@ final class Beast {
                 body.dye(false);
             }
             Sounds.hooked(world, here(SURFACE), giant.length);
+            if (giant.strains(duel.journal.rod)) {
+                duel.angler.title("<#ff9e4a><b>Ale olbrzym!", "<white>Z mocniejszą wędką pójdzie łatwiej", 40);
+            }
             fight(true);
         } else if (clock > BITE) {
             miss(duel);
@@ -369,7 +372,7 @@ final class Beast {
     private void round(Duel duel, boolean first) {
         double field = duel.journal.rod.field(duel.level.field);
         duel.reel = new Reel(
-                giant.fight(bout.won(), Giant.tires(duel.journal)),
+                giant.fight(bout.won(), giant.tires(duel.journal)),
                 duel.level,
                 field,
                 first,
