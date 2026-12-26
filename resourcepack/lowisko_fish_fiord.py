@@ -503,7 +503,7 @@ def krolowasniegu():
         if up < -.45: return "#ffffff"
         return "#c3efff" if up < .4 else "#6fc0f0"
     f.torso(22, 10, 7, .38, c, .55, .26)
-    veil, frost = lambda z, y: "#ffffff*14" if z % 6 == 0 and y % 6 == 0 else "#b3e6ff~125", "#ffffff"
+    veil, frost = lambda z, y: "#ffffff*14" if z in (4, 10) and y % 7 == 0 else "#b3e6ff~125", "#ffffff"
     for s, part, shape in ((1, f.body, [(-3, 4), (0, 13), (6, 19), (13, 21), (10, 14), (9, 7), (8, 2)]),
                            (-1, f.body, [(-3, 4), (0, 11), (6, 16), (12, 18), (9, 10), (8, 2)]),
                            (1, f.tail, [(9, 1), (13, 8), (21, 16), (23, 17), (21, 10), (18, 4), (14, 0)]),
@@ -514,9 +514,9 @@ def krolowasniegu():
     for i, (z, high) in enumerate(((-10, 3), (-8, 5), (-6, 8), (-4, 5))):  # her crown of ice
         f.put(-1, 4, z, 0, 4 + high, z + 1, "#9ff0ff*13")
     f.put(-1, 8, -6, 0, 9, -5, "#ff6fb8*15")
-    wing(f, 3, 8, lambda s: (-1 - 3 * s, -4 + 2 * s, 2 + 6 * s), lambda i, z: frost if i == 7 else "#b3e6ff~125")
+    wing(f, 3, 7, lambda s: (-2 - s, -4 + 2 * s, 2 + 6 * s), lambda i, z: frost if i == 6 else "#b3e6ff~125")
     f.eyes(0, -9, 2, "#ffffff")
-    both(f, [(4, 2, -10), (4, 2, -8), (4, 3, -7)], "#5f4fb8")  # eyelashes
+    both(f, [(4, 2, -10), (4, 2, -8)], "#5f4fb8")  # eyelashes
     spot(f, -2, -8, -2, -7, "#ff9ed0")
     f.put(-1, -2, -12, 0, -2, -11, "#ff5a8f")
     return f

@@ -281,7 +281,7 @@
   },
   "krolowasniegu": {
     "pivot": 9,
-    "faces": 907
+    "faces": 847
   },
   "rumak": {
     "pivot": 9,
@@ -377,7 +377,7 @@
   },
   "smokwawelski": {
     "pivot": 8,
-    "faces": 859
+    "faces": 847
   },
   "feniks": {
     "pivot": 6,
@@ -477,6 +477,6 @@
   },
   "atlantyda": {
     "pivot": 12,
-    "faces": 939
+    "faces": 849
   }
 }

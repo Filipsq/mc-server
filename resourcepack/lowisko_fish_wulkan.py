@@ -352,9 +352,10 @@ def kometa():
         return LAVA if min(d) < 3 and z > -9 else "#6a5d70" if min(d) < 8 and z > -9 else ROCK2 if y > 0 else ROCK
     ball(f, 0, 0, -7, 7.4, 7.4, 7.4, c, power=2.7)
     for half, tone, outer, inner in (
-            (3, LAVA, [(-6, 7), (0, 9), (4, 8)], [(4, 8), (9, 11), (8, 7), (16, 8), (12, 4), (19, 2), (12, -1), (17, -6), (9, -5), (10, -10), (4, -8)]),
-            (4, FIRE, [(-3, 6), (4, 6)], [(4, 6), (9, 6), (8, 3), (15, 4), (11, 0), (16, -3), (9, -3), (9, -7), (4, -6)]),
-            (5, HOT, [(-1, 4), (4, 4)], [(4, 4), (8, 3), (7, 1), (12, 0), (7, -2), (8, -5), (4, -4)])):  # what it leaves behind
+            (3, LAVA, [(-6, 7), (0, 9), (4, 8)], [(1, 8), (4, 8), (9, 11), (8, 7), (16, 8), (12, 4), (19, 2), (12, -1), (17, -6), (9, -5), (10, -10), (4, -8), (1, -8)]),
+            (4, FIRE, [(-3, 6), (4, 6)], [(1, 6), (9, 6), (8, 3), (15, 4), (11, 0), (16, -3), (9, -3), (9, -7), (4, -6), (1, -6)]),
+            (5, HOT, [(-1, 4), (4, 4)], [(1, 4), (4, 4), (8, 3), (7, 1), (12, 0), (7, -2), (8, -5), (4, -4), (1, -4)])):
+        # What it leaves behind. The tail begins inside the body, so that no gap opens when it wags.
         poly(f, [*outer, *((z, -y) for z, y in reversed(outer))], tone, at=(-half - 1, half))
         poly(f, inner, tone, f.tail, at=(-half - 1, half))
     f.put(-1, 0, 20, 0, 1, 21, FIRE, f.tail)
@@ -511,7 +512,7 @@ def smokwawelski():
         f.put(x, 19, -7, x, 21, -6, "#fff0c0")
     for i, (r, tone) in enumerate(((1, HOT), (2, FIRE), (2, LAVA))):  # real fire
         f.put(-r, 10 - r, -22 - i // 2 - (i > 0), r - 1, 9 + r, -22 - i // 2 - (i > 0), tone)
-    for z, y in ((-8, 18), (-5, 14), (-3, 9), (0, 6), (4, 6), (8, 4)):  # spikes down its back
+    for z, y in ((-8, 18), (-5, 13), (-1, 7), (4, 6)):  # spikes down its back
         f.put(-1, y, z, 0, y + 2, z + 1, "#ffb03a")
     poly(f, [(-2, 4), (-2, 20), (6, 15), (8, 22), (12, 13), (18, 14), (14, 6), (8, 3)], "#8fd05a", at=(7, 7), mirror=True, edge=dark, step=2)
     for z in (-5, 5):  # short legs

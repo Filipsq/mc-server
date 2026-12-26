@@ -590,7 +590,7 @@ def atlantyda():
     size = lambda t: max(bump(round(t * 13) / 13, .36, .42), .28 if t > .36 else 0)
     def c(t, up, side, x, y, z):
         if y < -8: return "#cfe4f0"
-        if y == -5 and z % 5 == 0 and side > .5: return DOT
+        if y == -5 and z % 7 == 0 and side > .5: return DOT
         return DEEP2 if y > -6 else "#3f6a9a"
     loft(f, -21, 12, lambda t: -6, lambda t: 6.8 * size(t), lambda t: 8.4 * size(t), c, power=4)
     split(f)
@@ -606,7 +606,7 @@ def atlantyda():
     f.put(-2, 9, -3, 1, 9, 1, roof)
     f.put(-1, 10, -2, 0, 14, 0, marble)
     f.put(-1, 15, -2, 0, 17, 0, "#ff86dc*15")
-    for x, z, high, tone in ((-6, -8, 7, GREEN), (4, -8, 5, roof), (-1, -10, 4, roof), (-6, 5, 6, roof), (4, 4, 8, GREEN), (-1, 6, 5, GREEN)):  # towers with lights in their windows
+    for x, z, high, tone in ((-6, -8, 7, GREEN), (4, -8, 5, roof), (-1, -10, 4, roof), (-6, 5, 6, roof), (4, 4, 8, GREEN)):  # towers with lights in their windows
         f.put(x, 1, z, x + 1, high, z + 2, marble)
         f.put(x, high + 1, z, x + 1, high + 1, z + 2, tone)
         f.put(x, high + 2, z + 1, x + 1, high + 2, z + 1, tone)
@@ -619,12 +619,11 @@ def atlantyda():
                 r = abs((x + .5) / (8.8 * k)) ** 2.6 + abs((z + 2) / (11.6 * k)) ** 2.6
                 if r <= 1 and (x, y, z) not in f.body:
                     f.body[x, y, z] = dome
-    for x in (-9, 8):
-        f.put(x, 0, -8, x, 0, 4, GOLD)
     wing(f, 7, 9, lambda s: (-9 - 4 * s, -9 + 4 * s, -3 + 6 * s), lambda i, z: "#3f6a9a" if i < 8 else DOT)
     f.eyes(-6, -16, 2, "#ffe36e*13")
     f.put(-6, -10, -21, 5, -10, -13, DEEP)
-    poly(f, [(11, 2), (15, 4), (19, 12), (23, 13), (22, 6), (18, 0)], DEEP2, f.tail, at=(-3, 2), edge=DOT, step=2)
+    poly(f, [(11, 2), (15, 4), (19, 12), (23, 13), (22, 6), (18, 0)], DEEP2, f.tail, at=(-3, 2), step=2)
+    f.put(-4, 8, 18, 3, 9, 19, DOT, f.tail)
     poly(f, [(2, 13), (12, 20), (12, 23), (2, 20)], DEEP2, f.tail, at=(4, 5), axis="y", mirror=True, step=2)
     f.put(-3, -8, 13, 2, -3, 18, DEEP2, f.tail)
     f.put(-2, -4, 16, 1, 5, 18, DEEP2, f.tail)
