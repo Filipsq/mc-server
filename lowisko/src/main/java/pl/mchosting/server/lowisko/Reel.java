@@ -115,7 +115,8 @@ final class Reel {
             }
         }
         moveField(held);
-        if (power == Power.MROZ && ++fought % FROST == 0) {
+        // The first time early: most fights are over in three to four seconds.
+        if (power == Power.MROZ && ++fought % FROST == FROST / 2) {
             frozen = FROZEN;
             swim = 0;
         }

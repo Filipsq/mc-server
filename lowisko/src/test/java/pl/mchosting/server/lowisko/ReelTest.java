@@ -161,16 +161,19 @@ final class ReelTest {
     void theFrostHoldsTheFishStill() {
         Reel reel = new Reel(Rarity.MITYCZNA.fight, FightLevel.SREDNI, 0.3, false, true, Power.MROZ, new Random(2));
         int frozen = 0;
+        int first = 0;
         for (int i = 0; i < Reel.FROST * 2 && reel.state() == Reel.State.FIGHTING; i++) {
             double before = reel.fish();
             reel.tick(i % 7 == 0);
             if (reel.frozen()) {
                 frozen++;
+                first = first == 0 ? i : first;
                 assertEquals(before, reel.fish());
                 assertFalse(reel.nervous());
             }
         }
         assertTrue(frozen > 15, "frozen " + frozen);
+        assertTrue(first <= 40, "even in a short fight, but it came after " + first);
     }
 
     @Test
