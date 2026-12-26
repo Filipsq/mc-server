@@ -72,7 +72,7 @@ final class Alley {
 
     /** The bones that carry the bridge. */
     private static void spine(Frame l) {
-        for (int d = START; d <= END + 2; d++) {
+        for (int d = JAWS - 1; d <= END + 2; d++) {
             l.box(0, -3, d, 0, -2, d, Paint.log("bone_block", l.axisD()));
             if (Math.floorMod(d, 3) == 0) {
                 l.box(-1, -3, d, 1, -2, d, Paint.log("bone_block", l.axisU()));
