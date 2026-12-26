@@ -23,7 +23,7 @@ final class GrowthTest {
         near(GrowthSim.runs(PLAYERS, GrowthSim.CLUMSY, 1), "ZATOKA", 8, 30);
     }
 
-    /** All five islands take about seven hours. */
+    /** All five islands take six to seven hours. */
     @Test
     void thePricesOpenAnIslandWhenTheyShould() throws IOException {
         StringBuilder out = new StringBuilder();
@@ -36,7 +36,16 @@ final class GrowthTest {
         List<GrowthSim.Run> runs = GrowthSim.runs(PLAYERS, GrowthSim.USUAL, 10);
         near(runs, "KUTER", 75, 110);
         near(runs, "PAROWIEC", 180, 235);
-        near(runs, "FREGATA", 370, 450);
+        near(runs, "FREGATA", 350, 450);
+    }
+
+    /** The first points of the tree come early, and the last one not before everything else has been seen. */
+    @Test
+    void theTreeOfSkillsGrowsAsLongAsTheGame() {
+        List<GrowthSim.Run> runs = GrowthSim.runs(PLAYERS, GrowthSim.USUAL, 12);
+        near(runs, "poziom 5", 7, 17);
+        near(runs, "poziom 10", 45, 80);
+        near(runs, "całe drzewko", 540, 690);
     }
 
     private static void near(List<GrowthSim.Run> runs, String what, int least, int most) {

@@ -61,6 +61,13 @@ final class Instruments {
         return speed + land + deep;
     }
 
+    /** What the captain knows about the next sprint; at the end of the line. */
+    static String sprint(Sprint sprint) {
+        return sprint.on()
+                ? "   <#6fc6ff><b>Zryw!"
+                : sprint.rest() > 0 ? "   <#aeb9c7>zryw za " + sprint.rest() + " s" : "   <yellow>Spacja<white>: zryw";
+    }
+
     /** The nearest island in front of the bow. */
     static Optional<Island> ahead(double x, double z, double bow) {
         return Stream.of(Island.values())

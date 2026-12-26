@@ -19,6 +19,9 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+import lowisko_charms
+import lowisko_skills
+
 K = 4
 W, H = 176, 222
 FONT = "lowisko_okna"
@@ -29,7 +32,7 @@ LETTERS = ("ABCDEFGHIJKLMNOPQRSTUVWXYZĄĆĘŁŃÓŚŹŻabcdefghijklmnopqrstuvwx
 # Size of the letters, air above the capitals for accents, height of the cell; all in pixels of the window but the first.
 SIZES = {"s": (28, 2, 9), "m": (34, 2, 11), "l": (45, 3, 15)}
 # The upper edge of the capitals, where the windows write. Every one more costs memory of the player's game.
-TOPS = {"s": [23, 41, 59, 69, 78, 87, 96, 146, 156, 166, 176], "m": [11, 58, 113, 133], "l": [10, 40, 56]}
+TOPS = {"s": [23, 41, 59, 69, 78, 87, 96, 110, 146, 156, 166, 176], "m": [11, 58, 77, 95, 113, 133], "l": [10, 40, 56]}
 
 GOLD, GOLD_DARK, INK = "#ffc93c", "#8a5a14", "#071422"
 RARITY = {"zwykla": "#9fb0bd", "niezwykla": "#6beb6b", "rzadka": "#5cb8ff", "epicka": "#c77dff", "legendarna": "#ffc93c", "mityczna": "#ff5c8a"}
@@ -338,7 +341,60 @@ def box(w, h, lit):
     return image
 
 
-# name: (picture, upper edges in the window). One character for every edge.
+def pearl(d, x, y, r):
+    """A point for the tree of skills."""
+    for more, tone, up in ((.7, INK, 0), (0, "#b98a2c", 0), (-.35, "#ffe9b0", -.12), (-r * .5, "#ffffff", -r * .3)):
+        q = r + more
+        d.ellipse((s(x + up - q), s(y + up - q), s(x + up + q), s(y + up + q)), fill=rgb(tone))
+
+
+def points():
+    """The upper right corner of the tree of skills: it lies over the shells."""
+    image = sheet(57, 14)
+    plate(image, (0, .5, 57, 13.5), "#0b2438", "#071827", GOLD, 3.4, .6)
+    d = ImageDraw.Draw(image)
+    pearl(d, 7.4, 7, 3.5)
+    face = ImageFont.truetype(FACE, 26)
+    d.text((s(13.5), s(9.4)), "Punkty", font=face, fill=rgb("#fff3b0"), anchor="ls")
+    return image
+
+
+def level():
+    """The level of the player, with a groove for the bar."""
+    image = simple(53.5, 18, "#17496a", "#0d2d44", "#2f7aa0", 3, .6)
+    plate(image, (3, 11, 51, 17 - .5), "#061524", "#0a2236", "#28536e", 2, .5)
+    return image
+
+
+def speech(w, h, tip, x):
+    """A bubble with its tip at the bottom, for somebody below."""
+    image = sheet(w, h + tip)
+    plate(image, (0, 0, w, h), "#3f9fe6", "#1d5fa4", "#d6f0ff", 5, .7, .16)
+    d = ImageDraw.Draw(image)
+    d.polygon([(s(x), s(h - .8)), (s(x + 9), s(h - .8)), (s(x + 2), s(h + tip - .4))], fill=rgb(INK))
+    d.polygon([(s(x + 1), s(h - .8)), (s(x + 7.6), s(h - .8)), (s(x + 2.5), s(h + tip - 2))], fill=rgb("#d6f0ff"))
+    d.polygon([(s(x + 1.9), s(h - 1.6)), (s(x + 6.6), s(h - 1.6)), (s(x + 3), s(h + tip - 3.4))], fill=rgb("#1d5fa4"))
+    return image
+
+
+def pot():
+    """What the tree grows out of: a ring of coral around the head of the player."""
+    image = sheet(18, 18)
+    d = ImageDraw.Draw(image)
+    for more, tone in ((0, INK), (-.75, "#1c8f86"), (-1.3, "#5fe0c8")):
+        for i in range(12):
+            a, r = i * math.pi / 6, 1.95 + more
+            x, y = 9 + 7. * math.cos(a), 9 + 7. * math.sin(a)
+            if r > 0:
+                d.ellipse((s(x - r), s(y - r), s(x + r), s(y + r)), fill=rgb(tone))
+        d.ellipse((s(9 - 7.6 - more), s(9 - 7.6 - more), s(9 + 7.6 + more), s(9 + 7.6 + more)), fill=rgb(tone))
+    d.ellipse((s(2.9), s(2.9), s(15.1), s(15.1)), fill=rgb(INK))
+    d.ellipse((s(3.4), s(3.4), s(14.6), s(14.6)), fill=rgb("#0e3a52"))
+    return image
+
+
+# name: (picture, upper edges in the window) and, if it does not begin where it is put, how far right and down of that. One
+# character for every edge.
 def pictures():
     rows = [17 + 18 * r for r in range(6)]
     all_ = {"okno": (ground(), [0])}
@@ -348,6 +404,8 @@ def pictures():
         all_[f"szeroki_{name}"] = (simple(144, 18, top, low, edge, 3.4, .8, .2), [rows[5]])
         all_[f"guzik_{name}"] = (simple(90, 18, top, low, edge, 3.4, .8, .2), [rows[5]])
         all_[f"pol_{name}"] = (simple(53, 18, top, low, edge, 3.4, .8, .2), [rows[5]])
+        if name in ("zielony", "szary", "zloty"):
+            all_[f"cztery_{name}"] = (simple(71.5, 18, top, low, edge, 3.4, .8, .2), [rows[5]])
     for name in ("zielony", "szary"):
         top, low, edge = button[name]
         all_[f"wielki_{name}"] = (simple(162, 34, top, low, edge, 5, 1, .2), [rows[1]])
@@ -362,7 +420,7 @@ def pictures():
     all_["notatka"] = (simple(162, 65, "#113c58", "#0a2538", "#3f9cc4", 4, .7), [128])
     all_["tor"] = (simple(42, 6, "#061524", "#0a2236", "#28536e", 2, .5), [69, 78, 87])
     for bit in range(6):
-        all_[f"pasek_{1 << bit}"] = (strip(1 << bit, 4), [70, 79, 88])
+        all_[f"pasek_{1 << bit}"] = (strip(1 << bit, 4), [70, 79, 88, 119])
     all_["tor_strony"] = (simple(150, 8, "#061524", "#0a2236", "#28536e", 2.6, .6), [146])
     for bit in range(7):
         all_[f"strona_{1 << bit}"] = (strip(1 << bit, 6), [147])
@@ -381,6 +439,17 @@ def pictures():
     all_["zamek"] = (lock(8), [r + 10 for r in rows[1:5]])
     all_["w_lewo"] = (arrow(13, True), [rows[5] + 2])
     all_["w_prawo"] = (arrow(13, False), [rows[5] + 2])
+    all_["punkty"] = (points(), [7])
+    all_["poziom"] = (level(), [rows[5]])
+    all_["glowa"] = (pot(), [rows[5]])
+    # What the golden fish says, and its three wishes one below the other.
+    all_["mowi"] = (speech(162, 14, 5, 24), [35])
+    wishes = [54, 73, 91]
+    for name, look in {"zwykle": ("#17496a", "#0d2d44", "#2f7aa0"), "wybrane": ("#d99a1e", "#7a4e0c", "#fff0b0"), "brak": ("#22384a", "#142634", "#48606f")}.items():
+        all_[f"zyczenie_{name}"] = (simple(106, 15, *look, 3.4, .8, .14), wishes)
+    for name, picture in {"muszelki": shell(12), "wiedza": lowisko_charms.knowledge(big, 12, rgb, INK), "ryba": lowisko_charms.unknown(big, 12, rgb, INK)}.items():
+        all_[f"znak_{name}"] = (picture, [top + 1 for top in wishes])
+    all_ |= lowisko_skills.pictures()
     return all_
 
 
@@ -399,7 +468,8 @@ def build(g):
     steps = {chr(0xE000 + bit): 1 << bit for bit in range(9)} | {chr(0xE010 + bit): -(1 << bit) for bit in range(9)}
     steps |= {chr(0xE020 + quarter): quarter / 4 for quarter in range(1, 4)}
     providers.append({"type": "space", "advances": steps})
-    for name, (picture, tops) in pictures().items():
+    for name, (picture, tops, *place) in pictures().items():
+        right, down = place[0] if place else (0, 0)
         parts = []
         # The game shows only pictures up to 256 pixels.
         for x in range(0, picture.width, 256):
@@ -419,9 +489,9 @@ def build(g):
         for top in tops:
             row = []
             for file, x, y, high, advance in parts:
-                providers.append({"type": "bitmap", "file": f"mchosting:font/{FONT}/{file}.png", "height": high, "ascent": 13 - top - y,
-                                  "chars": [chr(code)]})
-                row.append(f"{code:X},{x / K:g},{advance}")
+                providers.append({"type": "bitmap", "file": f"mchosting:font/{FONT}/{file}.png", "height": high,
+                                  "ascent": 13 - top - y - down, "chars": [chr(code)]})
+                row.append(f"{code:X},{x / K + right:g},{advance}")
                 code += 1
             lines.append(f"picture {name} {top} " + " ".join(row))
     for size, (points, air, high) in SIZES.items():
@@ -434,18 +504,21 @@ def build(g):
             cells.append((letter, left, right))
         columns = 16
         image = Image.new("RGBA", (widest * columns, high * K * math.ceil(len(cells) / columns)), (0, 0, 0, 0))
-        d = ImageDraw.Draw(image)
         rows = []
         for i, (letter, left, right) in enumerate(cells):
             x, y = i % columns * widest, i // columns * high * K
+            # Every letter in a cell of its own: the edge below a "g" must not hang over the letter in the next row.
+            cell = Image.new("RGBA", (widest, high * K), (0, 0, 0, 0))
+            d = ImageDraw.Draw(cell)
             # A dark edge, so that words can be read on every plate; the picture begins 3 pixels before the letter.
-            d.text((x + 3 - left, y + air * K + cap), letter, font=face, fill=(255, 255, 255, 255), anchor="ls", stroke_width=3,
+            d.text((3 - left, air * K + cap), letter, font=face, fill=(255, 255, 255, 255), anchor="ls", stroke_width=3,
                    stroke_fill=(7, 20, 34, 255))
-            d.text((x + 3 - left, y + air * K + cap), letter, font=face, fill=(255, 255, 255, 255), anchor="ls")
+            d.text((3 - left, air * K + cap), letter, font=face, fill=(255, 255, 255, 255), anchor="ls")
+            image.paste(cell, (x, y))
             if i % columns == 0:
                 rows.append("")
             rows[-1] += letter
-            wide = used(image.crop((x, y, x + widest, y + high * K)))
+            wide = used(cell)
             lines.append(f"letter {size} {ord(letter):X} {face.getlength(letter) / K:.3f} {(left - 3) / K:g} {int(.5 + wide / K) + 1}")
         lines.append(f"letter {size} 20 {face.getlength(' ') / K:.3f} 0 0")
         rows[-1] += "\0" * (columns - len(rows[-1]))

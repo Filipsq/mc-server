@@ -33,6 +33,9 @@ final class Giants implements Part, Shoal {
 
     private static final int AT_SEA = 3;
 
+    /** Ticks between two counts of the fish. */
+    private static final int THIN = 20 * 30;
+
     /** Kinds of big fish for the rod of the titan. */
     static final int KINDS = 10;
 
@@ -53,6 +56,7 @@ final class Giants implements Part, Shoal {
     private boolean staying;
 
     private World world;
+    private int ticks;
 
     Giants(LowiskoPlugin game) {
         this.game = game;
@@ -62,11 +66,14 @@ final class Giants implements Part, Shoal {
     public void open(World opened) {
         world = opened;
         for (Giant giant : Giant.values()) {
-            int many = giant == Giant.LEWIATAN ? 0 : giant.island == null ? AT_SEA : AT_AN_ISLAND;
-            for (int i = 0; i < many; i++) {
+            for (int i = 0; i < many(giant); i++) {
                 beasts.add(born(giant));
             }
         }
+    }
+
+    private static int many(Giant giant) {
+        return giant == Giant.LEWIATAN ? 0 : giant.island == null ? AT_SEA : AT_AN_ISLAND;
     }
 
     private Beast born(Giant giant) {
@@ -98,6 +105,9 @@ final class Giants implements Part, Shoal {
             }
         }
         lewiatan();
+        if (++ticks % THIN == 0) {
+            thin();
+        }
         photos.values().removeIf(photo -> !photo.tick());
     }
 
@@ -192,6 +202,8 @@ final class Giants implements Part, Shoal {
         long shells = giant.pays(journal);
         journal.giants.merge(giant, kilograms, Math::max);
         journal.purse = journal.purse.plus(shells);
+        int learned = giant == Giant.LEWIATAN ? Practice.LEWIATAN : first ? Practice.FIRST_GIANT : Practice.GIANT;
+        game.practise(player, learned);
         String more = "";
         if (giant == Giant.LEWIATAN) {
             journal.scales++;
@@ -207,7 +219,7 @@ final class Giants implements Part, Shoal {
         }
         game.save(player);
         Photo old = photos.put(
-                player.getUniqueId(), new Photo(game, player, giant, kilograms, first, record, shells, more));
+                player.getUniqueId(), new Photo(game, player, giant, kilograms, first, record, shells, learned, more));
         if (old != null) {
             old.remove();
         }
@@ -309,6 +321,81 @@ final class Giants implements Part, Shoal {
             place(player, giant);
             player.sendMessage(Texts.text(
                     "<#8fe9ff>" + giant.label + "</#8fe9ff> <white>pływa przed Tobą. Rzuć spławik blisko cienia."));
+        }
+    }
+
+    /**
+     * The horn of {@link Skill#ROG}: a big fish of these waters comes to the player, one they have no picture with if there
+     * is such a one.
+     *
+     * @return false if no big fish can swim here
+     */
+    boolean summon(Player player, Journal journal) {
+        Island here = Sea.zone(player.getX(), player.getZ());
+        List<Giant> kinds = Arrays.stream(Giant.values())
+                .filter(giant -> giant != Giant.LEWIATAN && (giant.island == null || giant.island == here))
+                .filter(giant -> water(player, giant).isPresent())
+                .toList();
+        List<Giant> fresh = kinds.stream()
+                .filter(giant -> !journal.giants.containsKey(giant))
+                .toList();
+        List<Giant> choice = fresh.isEmpty() ? kinds : fresh;
+        if (choice.isEmpty()) {
+            return false;
+        }
+        Giant giant = choice.get(random.nextInt(choice.size()));
+        double angle = water(player, giant).orElseThrow();
+        Beast beast = free(giant);
+        double far = 11 + giant.length * 0.5;
+        beast.place(player.getX() + Math.sin(angle) * far, player.getZ() + Math.cos(angle) * far, angle + Math.PI / 2);
+        return true;
+    }
+
+    /** The direction nearest to where the player looks in which this fish has its water, in radians. */
+    private static Optional<Double> water(Player player, Giant giant) {
+        double look = Math.toRadians(-player.getYaw());
+        double far = 11 + giant.length * 0.5;
+        for (int side = 0; side < 16; side++) {
+            double angle = look + (side % 2 == 0 ? 1 : -1) * ((side + 1) / 2) * Math.PI / 8;
+            if (Swim.free(giant, player.getX() + Math.sin(angle) * far, player.getZ() + Math.cos(angle) * far)) {
+                return Optional.of(angle);
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** One of a kind that nobody fights and nobody sees; if there is none, a new one is born. */
+    private Beast free(Giant giant) {
+        return beasts.stream()
+                .filter(each -> each.giant == giant && unseen(each))
+                .findFirst()
+                .orElseGet(() -> {
+                    Beast fresh = born(giant);
+                    beasts.add(fresh);
+                    return fresh;
+                });
+    }
+
+    private boolean unseen(Beast beast) {
+        return beast.duels().isEmpty()
+                && world.getPlayers().stream()
+                        .noneMatch(player ->
+                                Math.hypot(player.getX() - beast.x(), player.getZ() - beast.z()) < Beast.SEEN);
+    }
+
+    /** The horn may have called one more of a kind than there should be: it goes when nobody sees it. */
+    private void thin() {
+        for (Giant giant : Giant.values()) {
+            long more = beasts.stream().filter(beast -> beast.giant == giant).count() - many(giant);
+            if (giant == Giant.LEWIATAN || more <= 0) {
+                continue;
+            }
+            List<Beast> gone = beasts.stream()
+                    .filter(beast -> beast.giant == giant && unseen(beast))
+                    .limit(more)
+                    .toList();
+            gone.forEach(Beast::clear);
+            beasts.removeAll(gone);
         }
     }
 

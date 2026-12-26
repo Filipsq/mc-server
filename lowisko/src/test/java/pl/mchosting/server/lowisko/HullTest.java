@@ -1,6 +1,7 @@
 package pl.mchosting.server.lowisko;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Optional;
@@ -44,6 +45,44 @@ class HullTest {
             pace = hull.pace();
             spin = hull.spin();
         }
+    }
+
+    @Test
+    void aSprintIsShortAndNeedsARest() {
+        Sprint sprint = new Sprint();
+        assertFalse(sprint.tick(0, true, true), "nobody sprints who has not learned it");
+        sprint.tick(3, false, true);
+        assertTrue(sprint.tick(3, true, true));
+        int fast = 1;
+        for (int i = 1; i < Sprint.REST; i++) {
+            // Holding the key or tapping it does nothing before the rest is over.
+            assertFalse(sprint.tick(3, i % 5 > 1, true));
+            fast += sprint.on() ? 1 : 0;
+        }
+        assertEquals(60, fast);
+        sprint.tick(3, false, true);
+        assertEquals(0, sprint.rest());
+        assertFalse(sprint.tick(3, true, false), "not with a line in the water");
+        sprint.tick(3, false, true);
+        assertTrue(sprint.tick(3, true, true));
+        assertEquals(20, sprint.rest());
+        sprint.tick(3, false, false);
+        assertFalse(sprint.on(), "a cast ends it");
+    }
+
+    @Test
+    void aSprintPushesTheBoatAhead() {
+        Hull hull = hull(SEA, 0, 0, 0);
+        sail(hull, 200, 0, 1, 0.5);
+        double usual = hull.z();
+        sail(hull, 60, 0, 1, 0.5);
+        usual = hull.z() - usual;
+        double from = hull.z();
+        hull.push(0.5 * 0.45);
+        sail(hull, 60, 0, 1, 0.5 * Sprint.FAST);
+        assertTrue(hull.z() - from > usual * 1.45, "sprint " + (hull.z() - from) + ", usual " + usual);
+        sail(hull, 200, 0, 1, 0.5);
+        assertEquals(0.5, hull.pace(), 0.01);
     }
 
     @Test

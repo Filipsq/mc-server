@@ -67,9 +67,9 @@ final class EconomyTest {
             assertEquals(Luck.chance(rarity, Luck.MOST), Luck.chance(rarity, 5000));
         }
         assertEquals(Luck.chance(Rarity.NIEZWYKLA, 0), Luck.chance(Rarity.NIEZWYKLA, Luck.MOST));
-        assertEquals(Luck.MOST, Luck.of(Rod.LEWIATANA, 40, true));
-        assertEquals(Rod.LEWIATANA.luck + 2 * Luck.PAGE + Luck.BAIT, Luck.of(Rod.LEWIATANA, 2, true));
-        assertEquals(0, Luck.of(Rod.PATYK, 0, false));
+        assertEquals(Luck.MOST, Luck.of(Rod.LEWIATANA, 40, true, 15));
+        assertEquals(Rod.LEWIATANA.luck + 2 * Luck.PAGE + Luck.BAIT, Luck.of(Rod.LEWIATANA, 2, true, 0));
+        assertEquals(0, Luck.of(Rod.PATYK, 0, false, 0));
     }
 
     @Test

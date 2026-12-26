@@ -63,6 +63,7 @@ final class Boats implements Part, Deck, Listener {
         private int warned = -1000;
         private int quiet;
         private boolean taught;
+        private final Sprint sprint = new Sprint();
     }
 
     private final LowiskoPlugin game;
@@ -169,6 +170,7 @@ final class Boats implements Part, Deck, Listener {
         boolean fight = crew.stream().anyMatch(this::busy);
         boolean line = crew.stream().anyMatch(rider -> sailors.get(rider.getUniqueId()).line);
         Hull.Helm helm = vessel.captain().map(captain -> helm(vessel, captain)).orElse(Hull.Helm.NONE);
+        helm = sprint(vessel, helm, !line && !fight);
         vessel.pushing = line && helm.steers() ? vessel.pushing + 1 : 0;
         if (vessel.pushing > PUSH && !fight) {
             crew.forEach(rider -> game.angler(rider).ifPresent(Angler::reelIn));
@@ -181,6 +183,24 @@ final class Boats implements Part, Deck, Listener {
         }
         vessel.captain().ifPresent(captain -> warn(vessel, captain));
         Wake.of(vessel, crew.isEmpty());
+    }
+
+    /** The captain may tap the space bar, see {@link Sprint}. Without another key the boat goes where they look. */
+    private Hull.Helm sprint(Vessel vessel, Hull.Helm helm, boolean clear) {
+        Player captain = vessel.captain().orElse(null);
+        vessel.sprints = false;
+        if (captain == null) {
+            return helm;
+        }
+        Sprint sprint = sailors.get(captain.getUniqueId()).sprint;
+        int seconds =
+                game.journal(captain).map(journal -> journal.value(Skill.ZRYW)).orElse(0);
+        if (sprint.tick(seconds, captain.getCurrentInput().isJump(), clear)) {
+            vessel.sprint();
+            Wake.sprint(vessel);
+        }
+        vessel.sprints = sprint.on();
+        return vessel.sprints && !helm.steers() ? Hull.Helm.ahead(captain.getYaw()) : helm;
     }
 
     private static Hull.Helm helm(Vessel vessel, Player captain) {
@@ -237,6 +257,11 @@ final class Boats implements Part, Deck, Listener {
         return vessel(player).isPresent();
     }
 
+    /** The boat a player steers. */
+    Optional<Vessel> steered(Player player) {
+        return vessel(player).filter(vessel -> vessel.owner.equals(player.getUniqueId()));
+    }
+
     /** The boat a player sits in. */
     private Optional<Vessel> vessel(Player player) {
         return Optional.ofNullable(sailors.get(player.getUniqueId())).map(sailor -> sailor.vessel);
@@ -269,7 +294,7 @@ final class Boats implements Part, Deck, Listener {
     @Override
     public void tick(Player player, Journal journal) {
         Sailor sailor = sailors.get(player.getUniqueId());
-        String item = journal.boat + " " + journal.upgrades;
+        String item = journal.boat + " " + journal.upgrades + " " + journal.level(Skill.WIATR);
         if (!item.equals(sailor.item)) {
             sailor.item = item;
             player.getInventory().setItem(Hotbar.BOAT, item(journal));
@@ -307,15 +332,12 @@ final class Boats implements Part, Deck, Listener {
                         .map(shadow -> new Instruments.Fish(
                                 level > 1 ? shadow.giant().label : "wielka ryba", shadow.x(), shadow.z()));
         fish.ifPresent(found -> ping(player, Math.hypot(found.x() - hull.x(), found.z() - hull.z())));
+        boolean captain = player.getUniqueId().equals(vessel.owner);
         return Instruments.line(
-                hull.x(),
-                hull.z(),
-                hull.yaw(),
-                player.getYaw(),
-                hull.pace(),
-                journal.sights,
-                fish,
-                player.getUniqueId().equals(vessel.owner));
+                        hull.x(), hull.z(), hull.yaw(), player.getYaw(), hull.pace(), journal.sights, fish, captain)
+                + (captain && journal.can(Skill.ZRYW)
+                        ? Instruments.sprint(sailors.get(player.getUniqueId()).sprint)
+                        : "");
     }
 
     /** The shipwright has worked: shows it on the boat, or takes the old boat away. */
@@ -334,7 +356,7 @@ final class Boats implements Part, Deck, Listener {
 
     private static void tune(Vessel vessel, Journal journal) {
         double engine = journal.level(Upgrade.NAPED);
-        vessel.speed = vessel.boat.speed / 20 * (1 + 0.08 * engine);
+        vessel.speed = vessel.boat.speed / 20 * (1 + 0.08 * engine) * (100 + journal.value(Skill.WIATR)) / 100;
         // A long boat turns slowly, a small one nearly on the spot.
         vessel.turn = (6.4 - vessel.look.length() * 0.32) * (1 + 0.06 * engine);
     }

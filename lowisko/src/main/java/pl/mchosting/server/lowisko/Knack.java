@@ -4,8 +4,9 @@ import java.util.Optional;
 import java.util.random.RandomGenerator;
 
 /**
- * What the {@link Power} of a rod does with the fish that bite and with a fight that is over. It counts the fish and the
- * perfect fights of one player since they came in; what the powers change during a fight is in {@link Reel}.
+ * What the {@link Power} of a rod and the {@link Skill}s of the angler do with the fish that bite and with a fight that is
+ * over. It counts the fish and the perfect fights of one player since they came in; what changes during a fight is in
+ * {@link Reel}.
  */
 final class Knack {
 
@@ -33,6 +34,11 @@ final class Knack {
     /** Shells for the pearl of {@link Power#PERLA} in the port; more on richer islands. */
     static final int PEARL = 25;
 
+    /** With {@link Skill#LAWICA} one of so many perfect fights brings a shoal, and so many fish are in it. */
+    static final int SHOAL = 6;
+
+    static final int SWARM = 5;
+
     private static final long CHEST_LEAST = 60;
     private static final long CHEST_MOST = 200;
 
@@ -41,7 +47,7 @@ final class Knack {
      *
      * @param second the fish on the other hook
      * @param chest shells in a chest that came instead of a fish, or 0
-     * @param sign the power that did something for this bite
+     * @param sign whether the power of the rod or a skill did something for this bite
      */
     record Bite(Fish fish, Optional<Fish> second, long chest, boolean sign) {}
 
@@ -60,6 +66,7 @@ final class Knack {
     private int perfect;
     private boolean stormy;
     private boolean sings;
+    private int swarm;
 
     /** The next bite. Every rod counts on: who changes rods for one cast gains nothing. */
     Bite bite(Island island, Journal journal, RandomGenerator random) {
@@ -77,7 +84,9 @@ final class Knack {
             fish = new Fish(fish.species(), fish.kilograms(), Optional.of(Mutation.any(random)));
             sign = true;
         }
-        long chest = power == Power.MAGNES && random.nextInt(CHEST) == 0
+        int sunken = journal.value(Skill.SKARBY);
+        boolean heavy = power == Power.MAGNES && random.nextInt(CHEST) == 0;
+        long chest = heavy || sunken > 0 && random.nextInt(sunken) == 0
                 ? random.nextLong(CHEST_LEAST, CHEST_MOST + 1) * island.worth / 100
                 : 0;
         Optional<Fish> second = power == Power.DWA_HACZYKI && bites % TWINS == 0
@@ -139,13 +148,34 @@ final class Knack {
         return true;
     }
 
+    /** After every fish: whether a shoal comes now. There is never a second one before the first is gone. */
+    boolean gathers(Journal journal, boolean flawless, RandomGenerator random) {
+        if (!flawless || swarm > 0 || !journal.can(Skill.LAWICA) || random.nextInt(SHOAL) > 0) {
+            return false;
+        }
+        swarm = SWARM;
+        return true;
+    }
+
+    /**
+     * Asked once for every cast: takes one fish out of the shoal, and it bites at once.
+     *
+     * @return the fish of the shoal with this one, or 0 when there is none
+     */
+    int swarm() {
+        return swarm == 0 ? 0 : swarm--;
+    }
+
     /** The fish got away. */
     void lost() {
         perfect = 0;
     }
 
-    /** What the player reads when the power of the rod did something to the fish that bites. */
-    static String sign(Power power) {
+    /** What the player reads when something special bites. */
+    static String sign(Power power, Bite bite) {
+        if (bite.chest() > 0 && power != Power.MAGNES) {
+            return "<#ffd257><b>Skarb z dna!</b> <white>Coś ciężkiego na haczyku";
+        }
         return switch (power) {
             case KONICZYNA -> "<#6beb6b><b>Czterolistna koniczyna!</b> <white>Coś rzadkiego";
             case GLEBIA -> "<#5fe0c8><b>Gniew głębin!</b> <white>Coś wyjątkowego";

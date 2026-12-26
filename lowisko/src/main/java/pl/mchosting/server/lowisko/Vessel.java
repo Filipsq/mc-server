@@ -60,6 +60,9 @@ final class Vessel {
 
     double turn;
 
+    /** Whether it sprints now, see {@link Sprint}. */
+    boolean sprints;
+
     /** Ticks the captain has held a key while a line was out. */
     int pushing;
 
@@ -161,8 +164,8 @@ final class Vessel {
             hull.tow(pullX, pullZ, pull);
             pull = 0;
         }
-        hull.sail(helm, speed, turn, hold, Edge.at(hull.x(), hull.z(), boat));
-        double fast = Math.clamp(hull.ahead() / speed, -1, 1);
+        hull.sail(helm, sprints ? speed * Sprint.FAST : speed, turn, hold, Edge.at(hull.x(), hull.z(), boat));
+        double fast = Math.clamp(hull.ahead() / speed, -1, Sprint.FAST);
         lean += (Math.clamp(hull.spin() * 1.9, -7, 7) - lean) * 0.12;
         rise += (fast * Math.abs(fast) * 2.6 - rise) * 0.08;
         shake = hull.bump() > 0.08 ? Math.min(3, hull.bump() * 6) : shake * 0.88;
@@ -176,6 +179,11 @@ final class Vessel {
         if (ticks % BEAT == 0) {
             pose();
         }
+    }
+
+    /** A sprint begins: the bow lifts and the boat leaps ahead. */
+    void sprint() {
+        hull.push(speed * 0.45);
     }
 
     private double waves() {
@@ -227,7 +235,7 @@ final class Vessel {
                 own = new Quaternionf().rotateY((float) -Math.toRadians(hull.yaw() + hull.spin()));
                 joint = own.transform(new Vector3f(piece.joint())).sub(turned.transform(new Vector3f(captain)));
                 joint.y -= (float) heave();
-                float grown = (float) Math.clamp((hull.ahead() - 0.03) * 5, 0.001, 1);
+                float grown = (float) Math.clamp((hull.ahead() - 0.03) * 5, 0.001, sprints ? 1.35 : 1);
                 size.mul(0.72f + 0.28f * grown, grown, grown * (1 + 0.06f * (float) Math.sin(ticks * 0.55)));
             }
             ItemDisplay display = pieces.get(i);

@@ -30,7 +30,12 @@ final class Shop {
 
     /** What the fisherman pays this player for a fish. */
     static long pays(Journal journal, Catch fish) {
-        return fish.value() * (100 + ICE * journal.level(Upgrade.LADOWNIA)) / 100;
+        return fish.value() * (100 + extra(journal)) / 100;
+    }
+
+    /** What this player gets on top of every price, in percent: for ice in the hold and for a clever tongue. */
+    static int extra(Journal journal) {
+        return ICE * journal.level(Upgrade.LADOWNIA) + journal.value(Skill.TARGOWANIE);
     }
 
     /** "Sell all": every ordinary fish. First catches, records and mutations stay in the net. */

@@ -82,6 +82,11 @@ final class Hull {
         /** Nobody steers. */
         static final Helm NONE = new Helm(Double.NaN, 0);
 
+        /** Ahead, to where the player looks. */
+        static Helm ahead(double look) {
+            return new Helm(look, 1);
+        }
+
         /**
          * The keys, meant as they are for walking: ahead is where the player looks.
          *
@@ -174,6 +179,12 @@ final class Hull {
         double off = Math.IEEEremainder(Math.toDegrees(Math.atan2(-wayX, wayZ)) - yaw, 360);
         double turn = 4.5 * Math.min(1, pull / 0.35);
         rotate(Math.clamp(off * 0.06, -turn, turn));
+    }
+
+    /** A push from behind, in blocks a tick. */
+    void push(double by) {
+        vx += aheadX() * by;
+        vz += aheadZ() * by;
     }
 
     /** Another boat is in the way and pushes this one aside, in blocks a tick. */

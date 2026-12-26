@@ -30,7 +30,7 @@ final class GiantTest {
                 Reel reel = new Reel(
                         giant.fight(bout.won(), giant.tires(journal)),
                         FightLevel.SREDNI,
-                        rod.field(FightLevel.SREDNI.field),
+                        journal.grip(FightLevel.SREDNI),
                         false,
                         false,
                         rod.power,

@@ -190,7 +190,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/szeroki_szary_0.png",
+      "file": "mchosting:font/lowisko_okna/cztery_zielony_0.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -199,7 +199,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/szeroki_szary_1.png",
+      "file": "mchosting:font/lowisko_okna/cztery_zielony_1.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -208,7 +208,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/szeroki_szary_2.png",
+      "file": "mchosting:font/lowisko_okna/szeroki_szary_0.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -217,7 +217,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/guzik_szary_0.png",
+      "file": "mchosting:font/lowisko_okna/szeroki_szary_1.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -226,7 +226,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/guzik_szary_1.png",
+      "file": "mchosting:font/lowisko_okna/szeroki_szary_2.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -235,7 +235,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/pol_szary_0.png",
+      "file": "mchosting:font/lowisko_okna/guzik_szary_0.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -244,7 +244,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/szeroki_niebieski_0.png",
+      "file": "mchosting:font/lowisko_okna/guzik_szary_1.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -253,7 +253,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/szeroki_niebieski_1.png",
+      "file": "mchosting:font/lowisko_okna/pol_szary_0.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -262,7 +262,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/szeroki_niebieski_2.png",
+      "file": "mchosting:font/lowisko_okna/cztery_szary_0.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -271,7 +271,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/guzik_niebieski_0.png",
+      "file": "mchosting:font/lowisko_okna/cztery_szary_1.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -280,7 +280,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/guzik_niebieski_1.png",
+      "file": "mchosting:font/lowisko_okna/szeroki_niebieski_0.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -289,7 +289,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/pol_niebieski_0.png",
+      "file": "mchosting:font/lowisko_okna/szeroki_niebieski_1.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -298,7 +298,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/szeroki_czerwony_0.png",
+      "file": "mchosting:font/lowisko_okna/szeroki_niebieski_2.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -307,7 +307,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/szeroki_czerwony_1.png",
+      "file": "mchosting:font/lowisko_okna/guzik_niebieski_0.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -316,7 +316,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/szeroki_czerwony_2.png",
+      "file": "mchosting:font/lowisko_okna/guzik_niebieski_1.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -325,7 +325,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/guzik_czerwony_0.png",
+      "file": "mchosting:font/lowisko_okna/pol_niebieski_0.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -334,7 +334,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/guzik_czerwony_1.png",
+      "file": "mchosting:font/lowisko_okna/szeroki_czerwony_0.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -343,7 +343,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/pol_czerwony_0.png",
+      "file": "mchosting:font/lowisko_okna/szeroki_czerwony_1.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -352,7 +352,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/szeroki_zloty_0.png",
+      "file": "mchosting:font/lowisko_okna/szeroki_czerwony_2.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -361,7 +361,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/szeroki_zloty_1.png",
+      "file": "mchosting:font/lowisko_okna/guzik_czerwony_0.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -370,7 +370,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/szeroki_zloty_2.png",
+      "file": "mchosting:font/lowisko_okna/guzik_czerwony_1.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -379,7 +379,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/guzik_zloty_0.png",
+      "file": "mchosting:font/lowisko_okna/pol_czerwony_0.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -388,7 +388,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/guzik_zloty_1.png",
+      "file": "mchosting:font/lowisko_okna/szeroki_zloty_0.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -397,7 +397,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/pol_zloty_0.png",
+      "file": "mchosting:font/lowisko_okna/szeroki_zloty_1.png",
       "height": 18,
       "ascent": -94,
       "chars": [
@@ -406,11 +406,65 @@
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/szeroki_zloty_2.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/guzik_zloty_0.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/guzik_zloty_1.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/pol_zloty_0.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/cztery_zloty_0.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/cztery_zloty_1.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/lowisko_okna/wielki_zielony_0.png",
       "height": 34,
       "ascent": -22,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -419,7 +473,7 @@
       "height": 34,
       "ascent": -22,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -428,7 +482,7 @@
       "height": 34,
       "ascent": -22,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -437,7 +491,7 @@
       "height": 34,
       "ascent": -22,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -446,7 +500,7 @@
       "height": 34,
       "ascent": -22,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -455,7 +509,7 @@
       "height": 34,
       "ascent": -22,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -464,66 +518,12 @@
       "height": 18,
       "ascent": -94,
       "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/karta_0.png",
-      "height": 18,
-      "ascent": -22,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/karta_0.png",
-      "height": 18,
-      "ascent": -40,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/karta_0.png",
-      "height": 18,
-      "ascent": -58,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/karta_0.png",
-      "height": 18,
-      "ascent": -76,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/wybrana_0.png",
-      "height": 18,
-      "ascent": -22,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/wybrana_0.png",
-      "height": 18,
-      "ascent": -76,
-      "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/pusta_0.png",
+      "file": "mchosting:font/lowisko_okna/karta_0.png",
       "height": 18,
       "ascent": -22,
       "chars": [
@@ -532,7 +532,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/pusta_0.png",
+      "file": "mchosting:font/lowisko_okna/karta_0.png",
       "height": 18,
       "ascent": -40,
       "chars": [
@@ -541,7 +541,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/pusta_0.png",
+      "file": "mchosting:font/lowisko_okna/karta_0.png",
       "height": 18,
       "ascent": -58,
       "chars": [
@@ -550,7 +550,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/pusta_0.png",
+      "file": "mchosting:font/lowisko_okna/karta_0.png",
       "height": 18,
       "ascent": -76,
       "chars": [
@@ -559,7 +559,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/karta_zwykla_0.png",
+      "file": "mchosting:font/lowisko_okna/wybrana_0.png",
       "height": 18,
       "ascent": -22,
       "chars": [
@@ -568,155 +568,209 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/karta_zwykla_0.png",
+      "file": "mchosting:font/lowisko_okna/wybrana_0.png",
       "height": 18,
-      "ascent": -40,
+      "ascent": -76,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/karta_zwykla_0.png",
+      "file": "mchosting:font/lowisko_okna/pusta_0.png",
       "height": 18,
-      "ascent": -58,
+      "ascent": -22,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/karta_zwykla_0.png",
+      "file": "mchosting:font/lowisko_okna/pusta_0.png",
       "height": 18,
-      "ascent": -76,
+      "ascent": -40,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/karta_niezwykla_0.png",
+      "file": "mchosting:font/lowisko_okna/pusta_0.png",
       "height": 18,
-      "ascent": -22,
+      "ascent": -58,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/karta_niezwykla_0.png",
+      "file": "mchosting:font/lowisko_okna/pusta_0.png",
       "height": 18,
-      "ascent": -40,
+      "ascent": -76,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/karta_niezwykla_0.png",
+      "file": "mchosting:font/lowisko_okna/karta_zwykla_0.png",
       "height": 18,
-      "ascent": -58,
+      "ascent": -22,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/karta_niezwykla_0.png",
+      "file": "mchosting:font/lowisko_okna/karta_zwykla_0.png",
       "height": 18,
-      "ascent": -76,
+      "ascent": -40,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/karta_rzadka_0.png",
+      "file": "mchosting:font/lowisko_okna/karta_zwykla_0.png",
       "height": 18,
-      "ascent": -22,
+      "ascent": -58,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/karta_rzadka_0.png",
+      "file": "mchosting:font/lowisko_okna/karta_zwykla_0.png",
       "height": 18,
-      "ascent": -40,
+      "ascent": -76,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/karta_rzadka_0.png",
+      "file": "mchosting:font/lowisko_okna/karta_niezwykla_0.png",
       "height": 18,
-      "ascent": -58,
+      "ascent": -22,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/karta_rzadka_0.png",
+      "file": "mchosting:font/lowisko_okna/karta_niezwykla_0.png",
       "height": 18,
-      "ascent": -76,
+      "ascent": -40,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/karta_epicka_0.png",
+      "file": "mchosting:font/lowisko_okna/karta_niezwykla_0.png",
       "height": 18,
-      "ascent": -22,
+      "ascent": -58,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/karta_epicka_0.png",
+      "file": "mchosting:font/lowisko_okna/karta_niezwykla_0.png",
       "height": 18,
-      "ascent": -40,
+      "ascent": -76,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/karta_epicka_0.png",
+      "file": "mchosting:font/lowisko_okna/karta_rzadka_0.png",
       "height": 18,
-      "ascent": -58,
+      "ascent": -22,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/karta_epicka_0.png",
+      "file": "mchosting:font/lowisko_okna/karta_rzadka_0.png",
       "height": 18,
-      "ascent": -76,
+      "ascent": -40,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/karta_legendarna_0.png",
+      "file": "mchosting:font/lowisko_okna/karta_rzadka_0.png",
       "height": 18,
-      "ascent": -22,
+      "ascent": -58,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/karta_rzadka_0.png",
+      "height": 18,
+      "ascent": -76,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/karta_epicka_0.png",
+      "height": 18,
+      "ascent": -22,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/karta_epicka_0.png",
+      "height": 18,
+      "ascent": -40,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/karta_epicka_0.png",
+      "height": 18,
+      "ascent": -58,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/karta_epicka_0.png",
+      "height": 18,
+      "ascent": -76,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/karta_legendarna_0.png",
+      "height": 18,
+      "ascent": -22,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/lowisko_okna/karta_legendarna_0.png",
       "height": 18,
       "ascent": -40,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -725,7 +779,7 @@
       "height": 18,
       "ascent": -58,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -734,7 +788,7 @@
       "height": 18,
       "ascent": -76,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -743,7 +797,7 @@
       "height": 18,
       "ascent": -22,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -752,7 +806,7 @@
       "height": 18,
       "ascent": -40,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -761,7 +815,7 @@
       "height": 18,
       "ascent": -58,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -770,7 +824,7 @@
       "height": 18,
       "ascent": -76,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -779,7 +833,7 @@
       "height": 52,
       "ascent": -41,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -788,7 +842,7 @@
       "height": 52,
       "ascent": -41,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -797,7 +851,7 @@
       "height": 52,
       "ascent": -41,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -806,7 +860,7 @@
       "height": 64,
       "ascent": -115,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -815,7 +869,7 @@
       "height": 1,
       "ascent": -179,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -824,7 +878,7 @@
       "height": 64,
       "ascent": -115,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -833,7 +887,7 @@
       "height": 1,
       "ascent": -179,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -842,7 +896,7 @@
       "height": 64,
       "ascent": -115,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -851,7 +905,7 @@
       "height": 1,
       "ascent": -179,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -860,7 +914,7 @@
       "height": 6,
       "ascent": -56,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -869,7 +923,7 @@
       "height": 6,
       "ascent": -65,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -878,66 +932,12 @@
       "height": 6,
       "ascent": -74,
       "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/pasek_1_0.png",
-      "height": 4,
-      "ascent": -57,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/pasek_1_0.png",
-      "height": 4,
-      "ascent": -66,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/pasek_1_0.png",
-      "height": 4,
-      "ascent": -75,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/pasek_2_0.png",
-      "height": 4,
-      "ascent": -57,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/pasek_2_0.png",
-      "height": 4,
-      "ascent": -66,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/pasek_2_0.png",
-      "height": 4,
-      "ascent": -75,
-      "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/pasek_4_0.png",
+      "file": "mchosting:font/lowisko_okna/pasek_1_0.png",
       "height": 4,
       "ascent": -57,
       "chars": [
@@ -946,7 +946,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/pasek_4_0.png",
+      "file": "mchosting:font/lowisko_okna/pasek_1_0.png",
       "height": 4,
       "ascent": -66,
       "chars": [
@@ -955,7 +955,7 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/pasek_4_0.png",
+      "file": "mchosting:font/lowisko_okna/pasek_1_0.png",
       "height": 4,
       "ascent": -75,
       "chars": [
@@ -964,47 +964,137 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/pasek_8_0.png",
+      "file": "mchosting:font/lowisko_okna/pasek_1_0.png",
       "height": 4,
-      "ascent": -57,
+      "ascent": -106,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/pasek_8_0.png",
+      "file": "mchosting:font/lowisko_okna/pasek_2_0.png",
       "height": 4,
-      "ascent": -66,
+      "ascent": -57,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/pasek_8_0.png",
+      "file": "mchosting:font/lowisko_okna/pasek_2_0.png",
       "height": 4,
-      "ascent": -75,
+      "ascent": -66,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/pasek_16_0.png",
+      "file": "mchosting:font/lowisko_okna/pasek_2_0.png",
       "height": 4,
-      "ascent": -57,
+      "ascent": -75,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/pasek_2_0.png",
+      "height": 4,
+      "ascent": -106,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/pasek_4_0.png",
+      "height": 4,
+      "ascent": -57,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/pasek_4_0.png",
+      "height": 4,
+      "ascent": -66,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/pasek_4_0.png",
+      "height": 4,
+      "ascent": -75,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/pasek_4_0.png",
+      "height": 4,
+      "ascent": -106,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/pasek_8_0.png",
+      "height": 4,
+      "ascent": -57,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/pasek_8_0.png",
+      "height": 4,
+      "ascent": -66,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/pasek_8_0.png",
+      "height": 4,
+      "ascent": -75,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/pasek_8_0.png",
+      "height": 4,
+      "ascent": -106,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/pasek_16_0.png",
+      "height": 4,
+      "ascent": -57,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/lowisko_okna/pasek_16_0.png",
       "height": 4,
       "ascent": -66,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1013,7 +1103,16 @@
       "height": 4,
       "ascent": -75,
       "chars": [
-        ""
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/pasek_16_0.png",
+      "height": 4,
+      "ascent": -106,
+      "chars": [
+        ""
       ]
     },
     {
@@ -1022,7 +1121,7 @@
       "height": 4,
       "ascent": -57,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1031,7 +1130,7 @@
       "height": 4,
       "ascent": -66,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1040,7 +1139,16 @@
       "height": 4,
       "ascent": -75,
       "chars": [
-        ""
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/pasek_32_0.png",
+      "height": 4,
+      "ascent": -106,
+      "chars": [
+        ""
       ]
     },
     {
@@ -1049,7 +1157,7 @@
       "height": 8,
       "ascent": -133,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1058,7 +1166,7 @@
       "height": 8,
       "ascent": -133,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1067,7 +1175,7 @@
       "height": 8,
       "ascent": -133,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1076,7 +1184,7 @@
       "height": 6,
       "ascent": -134,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1085,7 +1193,7 @@
       "height": 6,
       "ascent": -134,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1094,7 +1202,7 @@
       "height": 6,
       "ascent": -134,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1103,7 +1211,7 @@
       "height": 6,
       "ascent": -134,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1112,7 +1220,7 @@
       "height": 6,
       "ascent": -134,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1121,7 +1229,7 @@
       "height": 6,
       "ascent": -134,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1130,7 +1238,7 @@
       "height": 6,
       "ascent": -134,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1139,7 +1247,7 @@
       "height": 11,
       "ascent": -66,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1148,7 +1256,7 @@
       "height": 11,
       "ascent": -66,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1157,7 +1265,7 @@
       "height": 14,
       "ascent": -76,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1166,7 +1274,7 @@
       "height": 14,
       "ascent": -76,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1175,7 +1283,7 @@
       "height": 14,
       "ascent": -76,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1184,7 +1292,7 @@
       "height": 14,
       "ascent": -76,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1193,7 +1301,7 @@
       "height": 14,
       "ascent": -76,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1202,7 +1310,7 @@
       "height": 14,
       "ascent": -76,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1211,7 +1319,7 @@
       "height": 14,
       "ascent": -76,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1220,7 +1328,7 @@
       "height": 14,
       "ascent": -76,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1229,7 +1337,7 @@
       "height": 14,
       "ascent": -78,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1238,7 +1346,7 @@
       "height": 14,
       "ascent": -78,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1247,7 +1355,7 @@
       "height": 14,
       "ascent": -78,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1256,7 +1364,7 @@
       "height": 14,
       "ascent": -78,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1265,7 +1373,7 @@
       "height": 14,
       "ascent": -78,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1274,7 +1382,7 @@
       "height": 14,
       "ascent": -78,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1283,7 +1391,7 @@
       "height": 14,
       "ascent": -78,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1292,7 +1400,7 @@
       "height": 14,
       "ascent": -78,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1301,7 +1409,7 @@
       "height": 14,
       "ascent": -78,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1310,7 +1418,7 @@
       "height": 14,
       "ascent": -78,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1319,7 +1427,7 @@
       "height": 14,
       "ascent": -78,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1328,7 +1436,7 @@
       "height": 14,
       "ascent": -78,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1337,7 +1445,7 @@
       "height": 14,
       "ascent": -78,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1346,7 +1454,7 @@
       "height": 14,
       "ascent": -78,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1355,7 +1463,7 @@
       "height": 9,
       "ascent": -64,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1364,7 +1472,7 @@
       "height": 11,
       "ascent": -42,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1373,115 +1481,115 @@
       "height": 11,
       "ascent": -97,
       "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/mam_0.png",
-      "height": 8,
-      "ascent": -32,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/mam_0.png",
-      "height": 8,
-      "ascent": -50,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/mam_0.png",
-      "height": 8,
-      "ascent": -68,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/mam_0.png",
-      "height": 8,
-      "ascent": -86,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/w_rece_0.png",
-      "height": 8,
-      "ascent": -32,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/w_rece_0.png",
-      "height": 8,
-      "ascent": -50,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/w_rece_0.png",
-      "height": 8,
-      "ascent": -68,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/w_rece_0.png",
-      "height": 8,
-      "ascent": -86,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/zamek_0.png",
-      "height": 8,
-      "ascent": -32,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/zamek_0.png",
-      "height": 8,
-      "ascent": -50,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/zamek_0.png",
-      "height": 8,
-      "ascent": -68,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_okna/zamek_0.png",
-      "height": 8,
-      "ascent": -86,
-      "chars": [
         ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/mam_0.png",
+      "height": 8,
+      "ascent": -32,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/mam_0.png",
+      "height": 8,
+      "ascent": -50,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/mam_0.png",
+      "height": 8,
+      "ascent": -68,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/mam_0.png",
+      "height": 8,
+      "ascent": -86,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/w_rece_0.png",
+      "height": 8,
+      "ascent": -32,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/w_rece_0.png",
+      "height": 8,
+      "ascent": -50,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/w_rece_0.png",
+      "height": 8,
+      "ascent": -68,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/w_rece_0.png",
+      "height": 8,
+      "ascent": -86,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/zamek_0.png",
+      "height": 8,
+      "ascent": -32,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/zamek_0.png",
+      "height": 8,
+      "ascent": -50,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/zamek_0.png",
+      "height": 8,
+      "ascent": -68,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/zamek_0.png",
+      "height": 8,
+      "ascent": -86,
+      "chars": [
+        ""
       ]
     },
     {
@@ -1490,7 +1598,7 @@
       "height": 13,
       "ascent": -96,
       "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -1499,7 +1607,1339 @@
       "height": 13,
       "ascent": -96,
       "chars": [
-        ""
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/punkty_0.png",
+      "height": 14,
+      "ascent": 6,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/poziom_0.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/glowa_0.png",
+      "height": 18,
+      "ascent": -94,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/mowi_0.png",
+      "height": 19,
+      "ascent": -22,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/mowi_1.png",
+      "height": 19,
+      "ascent": -22,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/mowi_2.png",
+      "height": 19,
+      "ascent": -22,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/zyczenie_zwykle_0.png",
+      "height": 15,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/zyczenie_zwykle_1.png",
+      "height": 15,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/zyczenie_zwykle_0.png",
+      "height": 15,
+      "ascent": -60,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/zyczenie_zwykle_1.png",
+      "height": 15,
+      "ascent": -60,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/zyczenie_zwykle_0.png",
+      "height": 15,
+      "ascent": -78,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/zyczenie_zwykle_1.png",
+      "height": 15,
+      "ascent": -78,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/zyczenie_wybrane_0.png",
+      "height": 15,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/zyczenie_wybrane_1.png",
+      "height": 15,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/zyczenie_wybrane_0.png",
+      "height": 15,
+      "ascent": -60,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/zyczenie_wybrane_1.png",
+      "height": 15,
+      "ascent": -60,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/zyczenie_wybrane_0.png",
+      "height": 15,
+      "ascent": -78,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/zyczenie_wybrane_1.png",
+      "height": 15,
+      "ascent": -78,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/zyczenie_brak_0.png",
+      "height": 15,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/zyczenie_brak_1.png",
+      "height": 15,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/zyczenie_brak_0.png",
+      "height": 15,
+      "ascent": -60,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/zyczenie_brak_1.png",
+      "height": 15,
+      "ascent": -60,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/zyczenie_brak_0.png",
+      "height": 15,
+      "ascent": -78,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/zyczenie_brak_1.png",
+      "height": 15,
+      "ascent": -78,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/znak_muszelki_0.png",
+      "height": 12,
+      "ascent": -42,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/znak_muszelki_0.png",
+      "height": 12,
+      "ascent": -61,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/znak_muszelki_0.png",
+      "height": 12,
+      "ascent": -79,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/znak_wiedza_0.png",
+      "height": 12,
+      "ascent": -42,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/znak_wiedza_0.png",
+      "height": 12,
+      "ascent": -61,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/znak_wiedza_0.png",
+      "height": 12,
+      "ascent": -79,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/znak_ryba_0.png",
+      "height": 12,
+      "ascent": -42,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/znak_ryba_0.png",
+      "height": 12,
+      "ascent": -61,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/znak_ryba_0.png",
+      "height": 12,
+      "ascent": -79,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/koral_0.png",
+      "height": 64,
+      "ascent": -17,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/koral_1.png",
+      "height": 34,
+      "ascent": -81,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/koral_2.png",
+      "height": 64,
+      "ascent": -17,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/koral_3.png",
+      "height": 34,
+      "ascent": -81,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/koral_4.png",
+      "height": 64,
+      "ascent": -17,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/koral_5.png",
+      "height": 34,
+      "ascent": -81,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_sila_1_0.png",
+      "height": 30,
+      "ascent": -76,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_sila_1_1.png",
+      "height": 30,
+      "ascent": -76,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_sila_2_0.png",
+      "height": 36,
+      "ascent": -58,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_sila_3_0.png",
+      "height": 36,
+      "ascent": -40,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_sila_4_0.png",
+      "height": 34,
+      "ascent": -23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_szczescie_1_0.png",
+      "height": 27,
+      "ascent": -76,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_szczescie_2_0.png",
+      "height": 36,
+      "ascent": -58,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_szczescie_3_0.png",
+      "height": 36,
+      "ascent": -40,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_szczescie_4_0.png",
+      "height": 34,
+      "ascent": -23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_zegluga_1_0.png",
+      "height": 27,
+      "ascent": -76,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_zegluga_2_0.png",
+      "height": 36,
+      "ascent": -58,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_zegluga_3_0.png",
+      "height": 36,
+      "ascent": -40,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_zegluga_4_0.png",
+      "height": 34,
+      "ascent": -23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_handel_1_0.png",
+      "height": 30,
+      "ascent": -76,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_handel_1_1.png",
+      "height": 30,
+      "ascent": -76,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_handel_2_0.png",
+      "height": 36,
+      "ascent": -58,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_handel_3_0.png",
+      "height": 36,
+      "ascent": -40,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_handel_4_0.png",
+      "height": 34,
+      "ascent": -23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_pien_1_0.png",
+      "height": 37,
+      "ascent": -68,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_pien_2_0.png",
+      "height": 53,
+      "ascent": -52,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_pien_3_0.png",
+      "height": 64,
+      "ascent": -37,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_pien_3_1.png",
+      "height": 4,
+      "ascent": -101,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_pien_4_0.png",
+      "height": 64,
+      "ascent": -22,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/galaz_pien_4_1.png",
+      "height": 19,
+      "ascent": -86,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_zamkniety_0.png",
+      "height": 22,
+      "ascent": -38,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_zamkniety_0.png",
+      "height": 22,
+      "ascent": -56,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_zamkniety_0.png",
+      "height": 22,
+      "ascent": -74,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/szczyt_zamkniety_0.png",
+      "height": 30,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_otwarty_sila_0.png",
+      "height": 22,
+      "ascent": -38,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_otwarty_sila_0.png",
+      "height": 22,
+      "ascent": -56,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_otwarty_sila_0.png",
+      "height": 22,
+      "ascent": -74,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_mam_sila_0.png",
+      "height": 22,
+      "ascent": -38,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_mam_sila_0.png",
+      "height": 22,
+      "ascent": -56,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_mam_sila_0.png",
+      "height": 22,
+      "ascent": -74,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_pelny_sila_0.png",
+      "height": 22,
+      "ascent": -38,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_pelny_sila_0.png",
+      "height": 22,
+      "ascent": -56,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_pelny_sila_0.png",
+      "height": 22,
+      "ascent": -74,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/szczyt_otwarty_sila_0.png",
+      "height": 30,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/szczyt_mam_sila_0.png",
+      "height": 30,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_otwarty_szczescie_0.png",
+      "height": 22,
+      "ascent": -38,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_otwarty_szczescie_0.png",
+      "height": 22,
+      "ascent": -56,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_otwarty_szczescie_0.png",
+      "height": 22,
+      "ascent": -74,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_mam_szczescie_0.png",
+      "height": 22,
+      "ascent": -38,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_mam_szczescie_0.png",
+      "height": 22,
+      "ascent": -56,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_mam_szczescie_0.png",
+      "height": 22,
+      "ascent": -74,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_pelny_szczescie_0.png",
+      "height": 22,
+      "ascent": -38,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_pelny_szczescie_0.png",
+      "height": 22,
+      "ascent": -56,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_pelny_szczescie_0.png",
+      "height": 22,
+      "ascent": -74,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/szczyt_otwarty_szczescie_0.png",
+      "height": 30,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/szczyt_mam_szczescie_0.png",
+      "height": 30,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_otwarty_zegluga_0.png",
+      "height": 22,
+      "ascent": -38,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_otwarty_zegluga_0.png",
+      "height": 22,
+      "ascent": -56,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_otwarty_zegluga_0.png",
+      "height": 22,
+      "ascent": -74,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_mam_zegluga_0.png",
+      "height": 22,
+      "ascent": -38,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_mam_zegluga_0.png",
+      "height": 22,
+      "ascent": -56,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_mam_zegluga_0.png",
+      "height": 22,
+      "ascent": -74,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_pelny_zegluga_0.png",
+      "height": 22,
+      "ascent": -38,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_pelny_zegluga_0.png",
+      "height": 22,
+      "ascent": -56,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_pelny_zegluga_0.png",
+      "height": 22,
+      "ascent": -74,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/szczyt_otwarty_zegluga_0.png",
+      "height": 30,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/szczyt_mam_zegluga_0.png",
+      "height": 30,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_otwarty_handel_0.png",
+      "height": 22,
+      "ascent": -38,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_otwarty_handel_0.png",
+      "height": 22,
+      "ascent": -56,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_otwarty_handel_0.png",
+      "height": 22,
+      "ascent": -74,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_mam_handel_0.png",
+      "height": 22,
+      "ascent": -38,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_mam_handel_0.png",
+      "height": 22,
+      "ascent": -56,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_mam_handel_0.png",
+      "height": 22,
+      "ascent": -74,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_pelny_handel_0.png",
+      "height": 22,
+      "ascent": -38,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_pelny_handel_0.png",
+      "height": 22,
+      "ascent": -56,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/medal_pelny_handel_0.png",
+      "height": 22,
+      "ascent": -74,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/szczyt_otwarty_handel_0.png",
+      "height": 30,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/szczyt_mam_handel_0.png",
+      "height": 30,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/szczyt_otwarty_korona_0.png",
+      "height": 30,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/szczyt_mam_korona_0.png",
+      "height": 30,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/wybor_0.png",
+      "height": 22,
+      "ascent": -38,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/wybor_0.png",
+      "height": 22,
+      "ascent": -56,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/wybor_0.png",
+      "height": 22,
+      "ascent": -74,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/wybor_szczyt_0.png",
+      "height": 30,
+      "ascent": -16,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/plus_0.png",
+      "height": 8,
+      "ascent": -21,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/plus_0.png",
+      "height": 8,
+      "ascent": -39,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/plus_0.png",
+      "height": 8,
+      "ascent": -57,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/plus_0.png",
+      "height": 8,
+      "ascent": -75,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/blysk_0.png",
+      "height": 36,
+      "ascent": -13,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/blysk_0.png",
+      "height": 36,
+      "ascent": -31,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/blysk_0.png",
+      "height": 36,
+      "ascent": -49,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/blysk_0.png",
+      "height": 36,
+      "ascent": -67,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/kropka_tak_0.png",
+      "height": 5,
+      "ascent": -54,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/kropka_tak_0.png",
+      "height": 5,
+      "ascent": -72,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/kropka_tak_0.png",
+      "height": 5,
+      "ascent": -90,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/kropka_nie_0.png",
+      "height": 5,
+      "ascent": -54,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/kropka_nie_0.png",
+      "height": 5,
+      "ascent": -72,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/kropka_nie_0.png",
+      "height": 5,
+      "ascent": -90,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/umie_chwyt_0.png",
+      "height": 16,
+      "ascent": -77,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/umie_zylka_0.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/umie_szarpniecie_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/umie_zaciecie_0.png",
+      "height": 16,
+      "ascent": -23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/umie_zaneta_0.png",
+      "height": 16,
+      "ascent": -77,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/umie_haczyk_0.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/umie_oko_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/umie_lawica_0.png",
+      "height": 16,
+      "ascent": -23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/umie_wiatr_0.png",
+      "height": 16,
+      "ascent": -77,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/umie_luneta_0.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/umie_zryw_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/umie_rog_0.png",
+      "height": 16,
+      "ascent": -23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/umie_targowanie_0.png",
+      "height": 16,
+      "ascent": -77,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/umie_skarby_0.png",
+      "height": 16,
+      "ascent": -59,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/umie_mewa_0.png",
+      "height": 16,
+      "ascent": -41,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/umie_rybka_0.png",
+      "height": 16,
+      "ascent": -23,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_okna/umie_korona_0.png",
+      "height": 16,
+      "ascent": -23,
+      "chars": [
+        ""
       ]
     }
   ]

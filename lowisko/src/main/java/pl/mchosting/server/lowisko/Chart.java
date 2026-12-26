@@ -173,6 +173,7 @@ final class Chart implements Part, Listener {
         for (Isle.Sight sight : news.found()) {
             sheet.found(sight);
             boolean island = sight.mark() == Isle.Mark.WYSPA;
+            game.practise(player, island ? Practice.ISLAND : Practice.SIGHT);
             int colour = island ? Sea.zone(sight.x(), sight.z()).colour : 0xFFE04A;
             game.cheers()
                     .say(
@@ -184,6 +185,7 @@ final class Chart implements Part, Listener {
                             island ? Cheers.Size.HUGE : Cheers.Size.BIG);
         }
         for (Voyage.Quarter quarter : news.quarters()) {
+            game.practise(player, Practice.QUARTER);
             game.cheers()
                     .say(
                             player,

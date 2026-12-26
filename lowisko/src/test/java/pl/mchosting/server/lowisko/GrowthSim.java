@@ -13,27 +13,38 @@ import java.util.function.ToLongFunction;
 
 /**
  * A player made of numbers: fishes, sells, saves for the next boat, buys the rod of every new island and small things on
- * the way, sails on as soon as the boat can. The rolls are those of the game ({@link Journal#bite}, {@link
- * Mutation#roll}, {@link Fish#of}); the times are those of {@code Angler} and of the careful hand of {@code ReelTest},
- * made longer for a child.
+ * the way, sails on as soon as the boat can and learns whatever the tree of skills offers. The rolls are those of the
+ * game ({@link Journal#bite}, {@link Mutation#roll}, {@link Fish#of}); the waits are those of {@code Angler}, and every
+ * fight is one of {@link Reel}, fought by a careful hand and made longer for a child.
  */
 final class GrowthSim {
 
     /**
      * How somebody plays.
      *
-     * @param fight how many times longer a fight takes than for the hand of {@code ReelTest}
+     * @param fight how many times longer a fight takes than for the careful hand
      * @param quick percent of bites answered fast enough for the better start
+     * @param snap percent of bites answered so fast that {@link Skill#ZACIECIE} works
+     * @param perfect percent of fights without a slip
      * @param lost percent of fights that are lost
      * @param missed percent of bites that are not answered at all
      * @param idle percent of extra time for talking, looking around and playing about
      * @param curious how many blocks away from the shortest way every trip goes, for things seen on the horizon
      */
-    record Hands(String label, double fight, int quick, int lost, int missed, int idle, int curious) {}
+    record Hands(
+            String label,
+            double fight,
+            int quick,
+            int snap,
+            int perfect,
+            int lost,
+            int missed,
+            int idle,
+            int curious) {}
 
-    static final Hands USUAL = new Hands("zwykły gracz", 1.5, 80, 5, 5, 15, 120);
-    static final Hands CLUMSY = new Hands("gra słabo (traci 30% ryb)", 2.0, 40, 30, 15, 30, 120);
-    static final Hands SKILLED = new Hands("gra świetnie", 1.1, 95, 1, 1, 0, 60);
+    static final Hands USUAL = new Hands("zwykły gracz", 1.5, 80, 25, 25, 5, 5, 15, 120);
+    static final Hands CLUMSY = new Hands("gra słabo (traci 30% ryb)", 2.0, 40, 5, 5, 30, 15, 30, 120);
+    static final Hands SKILLED = new Hands("gra świetnie", 1.1, 95, 70, 60, 1, 1, 0, 60);
 
     static final int MINUTE = 1200;
     static final long NEVER = Long.MAX_VALUE;
@@ -52,6 +63,9 @@ final class GrowthSim {
     private static final int AGAIN = 20;
     private static final int REACT = 8;
 
+    /** The wait for a fish of a shoal. */
+    private static final int SWARM = 10;
+
     /** Looking at the card of a fish, and longer at a new one. */
     private static final int SHOW = 50;
 
@@ -59,6 +73,9 @@ final class GrowthSim {
 
     /** Walking to the fisherman and back, one thing bought, getting into a boat and out again. */
     private static final int TRIP = 400;
+
+    /** The same with the gull, wherever one is. */
+    private static final int GULL = 80;
 
     private static final int BUY = 100;
     private static final int BOARD = 240;
@@ -77,35 +94,46 @@ final class GrowthSim {
 
     private static final int GIANT_FIGHT = 3 * MINUTE;
 
+    /** With the horn one comes sooner; nobody looks at the clock all the time. */
+    private static final int HORN_EVERY = 15 * MINUTE;
+
     /** Shells for the places to find on an island and on the way to it, as in the lists of sights. */
     private static final Map<Island, Integer> SIGHTS = new EnumMap<>(Map.of(
             Island.PORT, 170, Island.ZATOKA, 400, Island.FIORD, 1190, Island.WULKAN, 4600, Island.MIASTO, 13000));
 
+    /** How many places those are. */
+    private static final Map<Island, Integer> PLACES = new EnumMap<>(
+            Map.of(Island.PORT, 3, Island.ZATOKA, 4, Island.FIORD, 5, Island.WULKAN, 5, Island.MIASTO, 6));
+
     /** How much of the sea a player has uncovered after coming to an island, in the order of the enum. */
     private static final int[] QUARTERS = {0, 0, 1, 2, 3};
 
-    /** Field widths for which the fights were measured, and what a quick start saves. */
-    private static final double[] WIDTHS = {0.32, 0.34, 0.36, 0.38, 0.40};
+    /** Ticks until the hand answers what is on the screen, and how well it aims. */
+    private static final int LATE = 9;
 
-    static final double QUICK = 0.8;
-
-    /** Ticks of a won fight for the hand of {@code ReelTest}, by rarity and width, without the quick start. */
-    private static final int[][] FIGHT = {
-        {109, 106, 103, 100, 98},
-        {126, 121, 117, 114, 111},
-        {144, 137, 131, 126, 122},
-        {178, 164, 153, 144, 137},
-        {229, 205, 187, 172, 160},
-        {318, 269, 237, 212, 192}
-    };
+    private static final double AIM = 0.03;
 
     private GrowthSim() {}
 
-    static double fight(Rarity rarity, double width) {
-        int[] ticks = FIGHT[rarity.ordinal()];
-        double place = Math.clamp((width - WIDTHS[0]) / (WIDTHS[1] - WIDTHS[0]), 0, WIDTHS.length - 1);
-        int left = (int) Math.min(place, WIDTHS.length - 2);
-        return ticks[left] + (ticks[left + 1] - ticks[left]) * (place - left);
+    /** Ticks of one fight for a hand that follows the fish and slows the field down before it gets there. */
+    static int fight(Rarity rarity, Grip grip, boolean quick, Random random) {
+        Reel reel = new Reel(rarity.fight, FightLevel.SREDNI, grip, quick, false, Power.BRAK, random);
+        boolean[] hand = new boolean[LATE];
+        double before = reel.field();
+        int ticks = 0;
+        for (Reel.State state = Reel.State.FIGHTING; state == Reel.State.FIGHTING && ticks < 2000; ticks++) {
+            double moving = reel.field() - before;
+            before = reel.field();
+            boolean held = hand[ticks % LATE];
+            hand[ticks % LATE] =
+                    reel.fish() > reel.field() + reel.width() / 2 + moving * 6 + random.nextGaussian() * AIM;
+            state = reel.tick(held);
+            // The hard pull comes when there is a moment for it.
+            if (ticks > 40) {
+                reel.yank();
+            }
+        }
+        return ticks;
     }
 
     /** One player from the first cast on. */
@@ -128,11 +156,38 @@ final class GrowthSim {
         private long giant = 0;
         private long earned;
         private int quarter;
+        private final Knack knack = new Knack();
 
         Run(long seed, Hands hands) {
             this.random = new Random(seed);
             this.hands = hands;
-            earn(SIGHTS.get(Island.PORT));
+            places();
+        }
+
+        /** The places around an island, found one after the other. */
+        private void places() {
+            earn(SIGHTS.get(at));
+            learn(PLACES.get(at) * Practice.SIGHT);
+        }
+
+        /** Whatever comes next in the tree is learned at once, in no order: every player likes something else. */
+        private void learn(int practice) {
+            Practice.gain(journal, practice).ifPresent(rise -> {
+                earned += rise.shells();
+                for (int level = 5; level <= rise.level(); level += 5) {
+                    first("poziom " + level);
+                }
+            });
+            while (Skills.points(journal) > 0) {
+                List<Skill> open = Arrays.stream(Skill.values())
+                        .filter(skill -> Skills.open(journal, skill) && !Skills.full(journal, skill))
+                        .toList();
+                Skill next = open.get(random.nextInt(open.size()));
+                Skills.learn(journal, next);
+                if (Skills.full(journal, next) && next.top()) {
+                    first(next == Skill.KORONA ? "całe drzewko" : "pierwszy szczyt");
+                }
+            }
         }
 
         Run play(long until) {
@@ -178,8 +233,10 @@ final class GrowthSim {
         private void cast() {
             spend(CAST);
             boolean again = false;
+            boolean swarm = knack.swarm() > 0;
             while (true) {
-                spend(journal.rod.wait(random.nextInt(WAIT_MIN, WAIT_MAX + 1) + (again ? AGAIN : 0)));
+                int wait = journal.wait(random.nextInt(WAIT_MIN, WAIT_MAX + 1)) + (again ? AGAIN : 0);
+                spend(swarm && !again ? SWARM : wait);
                 if (random.nextInt(100) >= hands.missed) {
                     break;
                 }
@@ -188,15 +245,27 @@ final class GrowthSim {
             }
             spend(REACT);
             Rarity rarity = journal.bite(at, random);
-            double fight = fight(rarity, journal.rod.field(FightLevel.SREDNI.field))
-                    * (random.nextInt(100) < hands.quick ? QUICK : 1)
-                    * hands.fight;
-            // The first fight is a lesson that cannot be lost.
-            if (journal.caught > 0 && random.nextInt(100) < hands.lost) {
-                spend(fight * 0.7 + 30);
+            Grip grip = journal.grip(FightLevel.SREDNI);
+            boolean snap = journal.can(Skill.ZACIECIE)
+                    && rarity.compareTo(Rarity.RZADKA) <= 0
+                    && random.nextInt(100) < hands.snap;
+            if (!snap) {
+                double fight = fight(rarity, grip, random.nextInt(100) < hands.quick, random) * hands.fight;
+                // The first fight is a lesson that cannot be lost.
+                if (journal.caught > 0 && random.nextDouble() * 100 < hands.lost * grip.loss()) {
+                    spend(fight * 0.7 + 30);
+                    return;
+                }
+                spend(fight);
+            }
+            spend(SHOW);
+            int sunken = journal.value(Skill.SKARBY);
+            if (sunken > 0 && random.nextInt(sunken) == 0) {
+                earn(random.nextLong(60, 201) * at.worth / 100);
+                learn(Practice.CHEST);
                 return;
             }
-            spend(fight + SHOW);
+            boolean perfect = snap || random.nextInt(100) < hands.perfect;
             // Every island has as many fish of a rarity as the port; their weights are close enough for prices.
             int slot = random.nextInt(Island.slots(rarity));
             List<Species> alike = Species.of(Island.PORT, rarity);
@@ -211,6 +280,9 @@ final class GrowthSim {
             if (caught.first()) {
                 spend(NEW);
             }
+            learn(Practice.fish(rarity, caught.first(), perfect));
+            knack.gathers(journal, perfect, random);
+            wish();
             settle();
             if (journal.album.species(at) >= PageReward.SZCZESCIE.species) {
                 first("album " + at.id());
@@ -221,9 +293,23 @@ final class GrowthSim {
             }
         }
 
+        /** The golden fish; what players wish for is as different as they are. */
+        private void wish() {
+            if (!Wish.comes(journal)) {
+                return;
+            }
+            journal.wishes--;
+            switch (Wish.values()[random.nextInt(Wish.values().length)]) {
+                case MUSZELKI -> earn(Wish.shells(journal));
+                case WIEDZA -> learn(Wish.practice(journal));
+                case RYBA -> learn(Practice.fish(Rarity.ZWYKLA, true, false));
+            }
+        }
+
         /** Now and then a big fish swims by; it pays like those of the best waters the player fishes in. */
         private void giant() {
-            if (tick - giant < GIANT_EVERY || journal.boat == Boat.TRATWA) {
+            int every = journal.can(Skill.ROG) ? HORN_EVERY : GIANT_EVERY;
+            if (tick - giant < every || journal.boat == Boat.TRATWA) {
                 return;
             }
             giant = tick;
@@ -234,6 +320,7 @@ final class GrowthSim {
                         .toList();
                 Giant met = here.get(random.nextInt(here.size()));
                 earn(met.pays(journal));
+                learn(journal.giants.containsKey(met) ? Practice.GIANT : Practice.FIRST_GIANT);
                 journal.giants.put(met, met.lightest);
                 first("wielka ryba");
             }
@@ -301,7 +388,8 @@ final class GrowthSim {
         }
 
         private void trip() {
-            spend(TRIP);
+            // For things to buy one has to go to the sellers all the same.
+            spend(journal.can(Skill.MEWA) && !affordable() ? GULL : TRIP);
             long pays = 0;
             for (Catch fish : journal.net) {
                 pays += Shop.pays(journal, fish);
@@ -343,15 +431,20 @@ final class GrowthSim {
             if (best == at) {
                 return;
             }
-            double speed = journal.boat.speed * (1 + 0.08 * journal.level(Upgrade.NAPED));
+            double speed = journal.boat.speed
+                    * (1 + 0.08 * journal.level(Upgrade.NAPED))
+                    * (1 + journal.value(Skill.WIATR) / 100.0)
+                    * (1 + (Sprint.FAST - 1) * journal.value(Skill.ZRYW) * 20 / Sprint.REST);
             spend(BOARD + (at.away(best.x, best.z) + hands.curious) / speed * 20);
             at = best;
             journal.sights.add(at.id());
             first(at.name());
             spend(LOOK);
-            earn(SIGHTS.get(at));
+            learn(Practice.ISLAND);
+            places();
             while (quarter < QUARTERS[at.ordinal()]) {
                 earn(Voyage.Quarter.values()[quarter++].shells);
+                learn(Practice.QUARTER);
             }
         }
     }
@@ -394,9 +487,17 @@ final class GrowthSim {
                 "MAGMOWA",
                 "FREGATA",
                 "MIASTO",
-                "WIDMOWA")) {
+                "WIDMOWA",
+                "poziom 5",
+                "poziom 10",
+                "pierwszy szczyt",
+                "poziom 15",
+                "poziom 20",
+                "poziom 25",
+                "poziom 30",
+                "całe drzewko")) {
             out.append(String.format(
-                    "%-12s | %7.1f | %7.1f | %7.1f%n",
+                    "%-15s | %7.1f | %7.1f | %7.1f%n",
                     what,
                     minutes(runs, run -> run.when(what), 0.1),
                     middle(runs, what),
