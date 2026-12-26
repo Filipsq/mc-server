@@ -91,7 +91,7 @@ final class SeaGenerator extends ChunkGenerator {
             case ZORZA -> Biome.FROZEN_OCEAN;
             case POZOGA -> Biome.BASALT_DELTAS;
             case SZTORM -> Biome.MANGROVE_SWAMP;
-            case OTCHLAN -> Biome.DEEP_COLD_OCEAN;
+            case OTCHLAN, GWIAZDY -> Biome.DEEP_COLD_OCEAN;
         };
     }
 }
