@@ -1,6 +1,7 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -72,13 +73,25 @@ final class SeaGenerator extends ChunkGenerator {
         return new BiomeProvider() {
             @Override
             public Biome getBiome(WorldInfo info, int x, int y, int z) {
-                return Biome.WARM_OCEAN;
+                return biome(Climate.of(x, z));
             }
 
             @Override
             public List<Biome> getBiomes(WorldInfo info) {
-                return List.of(Biome.WARM_OCEAN);
+                return Arrays.stream(Climate.values()).map(SeaGenerator::biome).toList();
             }
+        };
+    }
+
+    /** The biome gives the water and the air their colour: turquoise in the bay, dark blue between the ice. */
+    private static Biome biome(Climate climate) {
+        return switch (climate) {
+            case WIECZOR -> Biome.LUKEWARM_OCEAN;
+            case POLUDNIE -> Biome.WARM_OCEAN;
+            case ZORZA -> Biome.FROZEN_OCEAN;
+            case POZOGA -> Biome.BASALT_DELTAS;
+            case SZTORM -> Biome.MANGROVE_SWAMP;
+            case OTCHLAN -> Biome.DEEP_COLD_OCEAN;
         };
     }
 }
