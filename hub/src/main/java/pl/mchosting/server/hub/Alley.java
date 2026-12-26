@@ -1,22 +1,23 @@
 package pl.mchosting.server.hub;
 
 /**
- * The way from the meadow to the lagoon: boards laid through the skeleton of an old sea serpent. It
- * begins between its jaws, runs between two streams and crosses the void to the islet on the
- * serpent's spine. All places are in the axes of the {@link LeviathanGate}.
+ * The bridge to the lagoon: boards laid through the skeleton of an old sea serpent. It begins between
+ * the jaws at the edge of the great island and crosses the void to the islet on the serpent's spine.
+ * On the way there is only an open path between two streams, so that from the terrace the bones hide
+ * nothing of the other entrances. All places are in the axes of the {@link LeviathanGate}.
  */
 final class Alley {
 
+    /** The row of the jaws: in line with the farther knight of the {@link LegendsGate}, no nearer to the spawn. */
+    private static final int JAWS = Valley.LAGOON[0] - Valley.LEGENDS[0] + LegendsGate.KNIGHTS;
+
     /** The first row of boards; the last one joins the pier of the lagoon. */
-    private static final int START = -41;
+    static final int START = JAWS - 2;
 
     private static final int END = -15;
 
-    /** The edge of the great island: from this row to the last one there is nothing under the boards. */
-    private static final int COAST = -25;
-
     /** Rows with a pair of ribs. */
-    private static final int[] RIBS = {-36, -31, -26, -21, -17};
+    private static final int[] RIBS = {JAWS + 3, JAWS + 6, JAWS + 9};
 
     private static final String BONE = "bone_block[axis=y]";
     private static final String TOOTH = "smooth_quartz";
@@ -26,6 +27,7 @@ final class Alley {
 
     static void build(Frame l) {
         l.box(-3, 1, START, 3, 6, END, BlockMap.AIR);
+        posts(l);
         boards(l);
         spine(l);
         for (int d : RIBS) {
@@ -36,15 +38,25 @@ final class Alley {
         jaws(l);
     }
 
+    /** Low posts with lanterns on both sides of the path to the bridge. */
+    private static void posts(Frame l) {
+        for (int d = START - 3; d >= START - 13; d -= 5) {
+            for (int side : new int[] {-1, 1}) {
+                l.box(side * 3, 0, d, side * 3, 1, d, Paint.log(BEAM, "y"));
+                l.set(side * 3, 2, d, Paint.LANTERN);
+            }
+        }
+    }
+
     private static void boards(Frame l) {
         for (int d = START; d <= END; d++) {
             for (int u = -2; u <= 2; u++) {
-                boolean broken = d < START + 3 && Noise.at(l.x(u, d), l.z(u, d), 96) * 3 > d - START + .8;
+                boolean broken = d == START && Noise.at(l.x(u, d), l.z(u, d), 96) < .4;
                 if (!broken) {
                     l.set(u, 1, d, Paint.slab(Math.floorMod(d, 4) == 0 ? "dark_oak" : "spruce"));
                 }
             }
-            if (d < COAST) {
+            if (d < JAWS) {
                 continue;
             }
             for (int side : new int[] {-1, 1}) {
@@ -60,7 +72,7 @@ final class Alley {
 
     /** The bones that carry the bridge. */
     private static void spine(Frame l) {
-        for (int d = COAST - 3; d <= END + 2; d++) {
+        for (int d = START; d <= END + 2; d++) {
             l.box(0, -3, d, 0, -2, d, Paint.log("bone_block", l.axisD()));
             if (Math.floorMod(d, 3) == 0) {
                 l.box(-1, -3, d, 1, -2, d, Paint.log("bone_block", l.axisU()));
@@ -99,14 +111,18 @@ final class Alley {
         }
     }
 
-    /** Two jaw bones that stand on both sides of the first boards, their teeth to the inside. */
+    /** Two jaw bones on both sides of the first boards, their teeth to the inside. */
     private static void jaws(Frame l) {
         for (int side : new int[] {-1, 1}) {
-            for (int d = START; d <= START + 1; d++) {
-                bone(l, d, side, 1.3, .6, 5, -1, 6.6, 2.5, 6.2, 6.5, 3.5, 8.6);
+            for (int d = JAWS - 1; d <= JAWS; d++) {
+                bone(l, d, side, .85, .45, 5.8, -1, 7.4, .8, 7.6, 4.6, 4, 5.6);
             }
-            for (int h = 2; h <= 6; h += 2) {
-                l.set(side * 4, h, START, TOOTH);
+            for (int h = 2; h <= 4; h += 2) {
+                int u = 3;
+                while (u < 8 && !l.get(side * (u + 1), h, JAWS - 1).equals(BONE)) {
+                    u++;
+                }
+                l.set(side * u, h, JAWS - 1, TOOTH);
             }
         }
     }

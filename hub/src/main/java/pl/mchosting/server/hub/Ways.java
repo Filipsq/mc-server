@@ -219,7 +219,7 @@ final class Ways {
             Way.to(at(9, -1), at(24, -4), at(Valley.HUNTERS, 0, -1), 9, HUNTERS),
             Way.to(at(0, 3), at(0, 8), at(Valley.TOURNAMENT, 0, -1), 9, TOURNAMENT),
             Way.to(at(-9, -1), at(-25, -4), at(Valley.LEGENDS, 0, -1), 10, LEGENDS),
-            Way.to(at(-8, -5), at(-11, -11), at(-18, -11), 3.8, LAGOON),
+            Way.to(at(-9, -3.5), at(-9, -11), at(Valley.LAGOON, 1 - Alley.START, 0), 3.2, LAGOON),
             Way.to(at(10, -4), at(22, -10), at(Valley.RUIN, -1, 0), 6, RUIN),
             Way.of(at(0, -24), at(0, -17), at(0, -10), at(0, Valley.MEADOW_Z), NARROW, NOTHING),
             Way.of(at(5, -1), at(8, 1), at(12, 3), at(Climb.START_X, Climb.START_Z), NARROW, NOTHING));

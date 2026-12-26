@@ -5,6 +5,9 @@ import java.util.Set;
 /** The way to Legendy: a dark gate with crystals behind it, guarded by two knights of stone. */
 final class LegendsGate {
 
+    /** How far the knights stand to both sides of the middle of the gate. */
+    static final int KNIGHTS = 10;
+
     private static final int SPRING = 5;
 
     private LegendsGate() {}
@@ -15,8 +18,8 @@ final class LegendsGate {
         crystals(l);
         GateParts.dig(l, 0, 7, SPRING);
         GateParts.whirl(l, 8, SPRING, "purple_concrete", "magenta_concrete", "pearlescent_froglight[axis=y]");
-        knight(l.moved(-10, 0, 2));
-        knight(l.moved(10, 0, 2));
+        knight(l.moved(-KNIGHTS, 0, 2));
+        knight(l.moved(KNIGHTS, 0, 2));
         scene.model("legendy/plaza/swords", l.at(0, 24.6, 1.5), 9, l.front().yaw(), Scene.Motion.STILL);
         GateParts.board(l, 11, -2, 5, "polished_blackstone_bricks");
         scene.title(l, GateParts.onBoard(11, 6.0), -2.62, Scene.gradient("LEGENDY", "#ffe27a", "#ff9a2e"), 6.0);

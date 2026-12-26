@@ -11,7 +11,7 @@ Wyspa z ogromnym drzewem, strumieniem i czterema wejściami do gier. Jedno z nic
 | Smecz! | na wprost, puchar i piłka | `TournamentGate` |
 | Legendy | po prawej, zamek z rycerzami | `LegendsGate` |
 | Jak złowić Lewiatana | w prawo, na końcu alejki, na własnej wysepce (-60, -11): laguna, głowa Lewiatana i wędka | `LeviathanGate`, `Leviathan` |
-| Alejka do łowiska | pomost przez szkielet węża morskiego i most nad przepaścią | `Alley` |
+| Mostek do łowiska | zaczyna się w linii z dalszym rycerzem Legend, prowadzi przez szkielet węża morskiego nad przepaścią | `Alley` |
 | Wolne miejsce na następną grę | dalej w lewo, ruina „Wkrótce” | `RuinGate` |
 | Parkour „Na szczyt drzewa” | start obok wejścia Łowców (12, 8), meta w koronie | `Climb` |
 
@@ -22,6 +22,8 @@ Przeklęty Las nie ma już wejścia w hubie ani kafelka w menu (decyzja Fiqa z 2
 ## Ścieżki
 
 Od placu do każdego wejścia idzie ścieżka (`Ways`). Przy stawie to zwykły bruk, a im bliżej wejścia, tym więcej kamieni tej gry: przy Legendach łupek i obsydian, przy Łowcach ziemia i ściółka, przy Smeczu piasek. Brzegi rozsypują się w trawę, żeby nigdzie nie było ostrej granicy. Palety i długość przejścia to stałe na górze `Ways`.
+
+Ścieżka do łowiska jest otwarta aż do mostku. Pierwsze kości stoją dopiero na wysokości rycerza Legend, który jest najdalej od środka wyspy (`Alley.JAWS`), i są niskie, żeby ze startu nie zasłaniały innych wejść ani napisu łowiska (uwaga Fiqa z 26.12.2026).
 
 ## Jak to działa
 

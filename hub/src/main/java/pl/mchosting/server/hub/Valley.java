@@ -228,7 +228,7 @@ final class Valley {
     private static double streamZ(int x) {
         int far = Math.abs(x);
         double middle = -12.5 - far * .27 + Math.sin(x * .21) * 1.3 - Math.max(0, far - 20) * .12;
-        return x < 0 ? Math.max(middle, -17.4 + Math.sin(x * .3) * .5) : middle;
+        return x < 0 ? Math.max(middle, -18.4 + Math.sin(x * .3) * .5) : middle;
     }
 
     /** The streams of the valley; they fall off the island at its edges. */
