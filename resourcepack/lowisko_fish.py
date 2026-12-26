@@ -26,7 +26,7 @@ def loft(f, z1, z2, mid, high, wide, colour, part=None, power=2.3):
                     part[x, y, z] = colour(t, up, abs(side), x, y, z)
 
 
-def tube(f, line, colour, part=None, at=0, keep=False):
+def tube(f, line, colour, part=None, at=0, keep=False, power=2):
     """A bent body. line: points (z, y, radius, half of the width); colour(along, towards the back, side, x, y, z)."""
     part = f.body if part is None else part
     whole = sum(math.dist(a[:2], b[:2]) for a, b in zip(line, line[1:]))
@@ -51,7 +51,7 @@ def tube(f, line, colour, part=None, at=0, keep=False):
             up = (near[5] * dy - near[6] * dz) / near[2]
             for x in range(-across, across):
                 side = (x + .5 - at) / near[3]
-                if off * off + side * side <= 1 and not (keep and (x, y, z) in part):
+                if off ** power + abs(side) ** power <= 1 and not (keep and (x, y, z) in part):
                     tone = colour(near[4], up, abs(side), x, y, z)
                     if tone:
                         part[x, y, z] = tone
