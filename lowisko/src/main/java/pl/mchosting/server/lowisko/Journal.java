@@ -83,6 +83,8 @@ final class Journal {
             "golden",
             "wishes",
             "horn",
+            "lure",
+            "feast",
             "hoard",
             "home");
 
@@ -166,6 +168,12 @@ final class Journal {
     /** When the horn can be blown again, in seconds since 1970; see {@link Skill#ROG}. */
     long horn;
 
+    /** What hangs on the hook. */
+    Lure lure = Lure.CHLEB;
+
+    /** What the player has caught at the event they were at last. */
+    final Feast feast = new Feast();
+
     /** Treasure maps and what was dug up. */
     Hoard hoard = new Hoard();
 
@@ -193,12 +201,12 @@ final class Journal {
     }
 
     int luck() {
-        return Luck.of(rod, album.lucky(), bait > 0, value(Skill.HACZYK));
+        return Luck.of(rod, lure, album.lucky(), bait > 0, value(Skill.HACZYK));
     }
 
     /** Ticks until the next bite, for this player with this rod. */
     int wait(int ticks) {
-        return rod.wait(ticks) * (100 - value(Skill.ZANETA)) / 100;
+        return Math.max(1, rod.wait(ticks) * (100 - value(Skill.ZANETA)) * (100 - lure.speed) / 10_000);
     }
 
     /** The hand of this player in a fight. */
@@ -363,6 +371,8 @@ final class Journal {
         out.addProperty("golden", golden);
         out.addProperty("wishes", wishes);
         out.addProperty("horn", horn);
+        out.addProperty("lure", id(lure));
+        out.add("feast", feast.write());
         out.add("hoard", hoard.write());
         out.add("home", home.write());
         return out.toString();
@@ -461,11 +471,14 @@ final class Journal {
         journal.golden = (int) parts.whole("golden", 0, Integer.MAX_VALUE, 0);
         journal.wishes = (int) parts.whole("wishes", 0, Integer.MAX_VALUE, 0);
         journal.horn = parts.whole("horn", 0, Long.MAX_VALUE, 0);
+        journal.lure = parts.one("lure", Lure.class).orElse(Lure.CHLEB);
+        Parts feast = new Parts(parts.object("feast"));
+        journal.feast.read(feast);
         Parts hoard = new Parts(parts.object("hoard"));
         journal.hoard = Hoard.read(hoard);
         Parts home = new Parts(parts.object("home"));
         journal.home = Home.read(home);
-        parts.repaired += hoard.repaired + home.repaired;
+        parts.repaired += feast.repaired + hoard.repaired + home.repaired;
         for (Map.Entry<String, JsonElement> other : in.entrySet()) {
             if (!KNOWN.contains(other.getKey())) {
                 journal.unknown.add(other.getKey(), other.getValue());

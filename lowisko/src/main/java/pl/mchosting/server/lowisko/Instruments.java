@@ -5,7 +5,7 @@ import java.util.Comparator;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-/** The line above the hotbar while a player sails: the speed, the land ahead and what the sonar hears. */
+/** The line above the hotbar while a player sails: the speed, the land ahead and what the sonar hears, or the way to an event. */
 final class Instruments {
 
     private static final String ARROWS = "⬆⬈➡⬊⬇⬋⬅⬉";
@@ -18,7 +18,7 @@ final class Instruments {
 
     private static final int[] RANGES = {60, 110, 180};
 
-    /** What the sonar found. */
+    /** What the sonar found, or an event. */
     record Fish(String label, double x, double z) {}
 
     private Instruments() {}

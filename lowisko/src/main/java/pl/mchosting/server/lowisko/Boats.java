@@ -332,9 +332,10 @@ final class Boats implements Part, Deck, Listener {
                         .map(shadow -> new Instruments.Fish(
                                 level > 1 ? shadow.giant().label : "wielka ryba", shadow.x(), shadow.z()));
         fish.ifPresent(found -> ping(player, Math.hypot(found.x() - hull.x(), found.z() - hull.z())));
+        Optional<Instruments.Fish> goal = fish.or(() -> game.occasions().ahead(hull.x(), hull.z()));
         boolean captain = player.getUniqueId().equals(vessel.owner);
         return Instruments.line(
-                        hull.x(), hull.z(), hull.yaw(), player.getYaw(), hull.pace(), journal.sights, fish, captain)
+                        hull.x(), hull.z(), hull.yaw(), player.getYaw(), hull.pace(), journal.sights, goal, captain)
                 + (captain && journal.can(Skill.ZRYW)
                         ? Instruments.sprint(sailors.get(player.getUniqueId()).sprint)
                         : "");

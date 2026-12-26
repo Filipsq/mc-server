@@ -20,7 +20,16 @@ final class Swim {
     /** The tightest curve, in radians for every block. */
     private static final double CURVE = 0.11;
 
+    /** A fish of the whirlpool swims in circles around it, between these distances from its middle. */
+    private static final double INNER = 14;
+
+    private static final double OUTER = 20;
+
     private final Giant giant;
+
+    /** The whirlpool it swims around; null for a fish that goes where it wants. */
+    private final Almanac.Spot leash;
+
     private final RandomGenerator random;
     double x;
     double z;
@@ -35,8 +44,9 @@ final class Swim {
     private double way;
     private int feel;
 
-    Swim(Giant giant, double x, double z, RandomGenerator random) {
+    private Swim(Giant giant, Almanac.Spot leash, double x, double z, RandomGenerator random) {
         this.giant = giant;
+        this.leash = leash;
         this.random = random;
         this.x = homeX = x;
         this.z = homeZ = z;
@@ -61,7 +71,24 @@ final class Swim {
                 break;
             }
         }
-        return new Swim(giant, x, z, random);
+        return new Swim(giant, null, x, z, random);
+    }
+
+    /** Around a whirlpool, for as long as it lives. */
+    static Swim around(Giant giant, Almanac.Spot leash, double angle, RandomGenerator random) {
+        double away = (INNER + OUTER) / 2;
+        Swim swim =
+                new Swim(giant, leash, leash.x() + Math.sin(angle) * away, leash.z() + Math.cos(angle) * away, random);
+        swim.heading = angle + Math.PI / 2;
+        return swim;
+    }
+
+    /** Whether it may be here: in its waters, or not too far from its whirlpool. */
+    boolean free(double x, double z) {
+        return leash == null
+                ? free(giant, x, z)
+                : Math.hypot(x - leash.x(), z - leash.z()) <= Almanac.REACH
+                        && Sea.floor((int) Math.floor(x), (int) Math.floor(z)) <= Sea.LEVEL - 6;
     }
 
     /** Whether it swims there: deep water of its own, far from everything it could bump into. */
@@ -83,6 +110,10 @@ final class Swim {
 
     /** One tick further. */
     void glide(double speed) {
+        if (leash != null) {
+            circle(speed);
+            return;
+        }
         way -= speed;
         if (way <= 0) {
             way = random.nextDouble(10, 40);
@@ -109,6 +140,20 @@ final class Swim {
         }
         turn += (wish - turn) * 0.12;
         heading += turn * speed;
+        x += Math.sin(heading) * speed;
+        z += Math.cos(heading) * speed;
+    }
+
+    /** Round and round, now a little nearer to the middle and now a little farther out. */
+    private void circle(double speed) {
+        double outX = x - leash.x();
+        double outZ = z - leash.z();
+        way += speed;
+        double wanted = (INNER + OUTER) / 2 + (OUTER - INNER) / 2 * Math.sin(way / 9);
+        double off = Math.clamp((wanted - Math.hypot(outX, outZ)) / 6, -1, 1);
+        double goal = Math.atan2(outX, outZ) + Math.PI / 2 - off;
+        double most = CURVE * speed * 2;
+        heading += Math.clamp(Math.IEEEremainder(goal - heading, Math.PI * 2), -most, most);
         x += Math.sin(heading) * speed;
         z += Math.cos(heading) * speed;
     }

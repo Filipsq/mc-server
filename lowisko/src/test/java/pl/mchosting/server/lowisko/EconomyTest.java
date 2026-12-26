@@ -67,9 +67,9 @@ final class EconomyTest {
             assertEquals(Luck.chance(rarity, Luck.MOST), Luck.chance(rarity, 5000));
         }
         assertEquals(Luck.chance(Rarity.NIEZWYKLA, 0), Luck.chance(Rarity.NIEZWYKLA, Luck.MOST));
-        assertEquals(Luck.MOST, Luck.of(Rod.LEWIATANA, 40, true, 15));
-        assertEquals(Rod.LEWIATANA.luck + 2 * Luck.PAGE + Luck.BAIT, Luck.of(Rod.LEWIATANA, 2, true, 0));
-        assertEquals(0, Luck.of(Rod.PATYK, 0, false, 0));
+        assertEquals(Luck.MOST, Luck.of(Rod.LEWIATANA, Lure.CHLEB, 40, true, 15));
+        assertEquals(Rod.LEWIATANA.luck + 2 * Luck.PAGE + Luck.BAIT, Luck.of(Rod.LEWIATANA, Lure.CHLEB, 2, true, 0));
+        assertEquals(0, Luck.of(Rod.PATYK, Lure.CHLEB, 0, false, 0));
     }
 
     @Test
@@ -203,6 +203,46 @@ final class EconomyTest {
         // A worse rod bought later does not leave the hand empty of the better one.
         Shop.give(journal, Rod.BAMBUSOWA);
         assertEquals(Rod.PORTOWA, journal.rod);
+    }
+
+    @Test
+    void baitIsBoughtStepByStepAndEveryStepIsBetter() {
+        Journal journal = new Journal();
+        assertEquals(Lure.CHLEB, journal.lure);
+        assertEquals(Shop.Answer.OWNED, Shop.buy(journal, Lure.CHLEB));
+        assertEquals(Shop.Answer.NOT_SOLD, Shop.buy(journal, Lure.SER));
+        assertEquals(Shop.Answer.POOR, Shop.buy(journal, Lure.ROBAK));
+        int wait = journal.wait(100);
+        Lure before = Lure.CHLEB;
+        for (Lure lure = Lure.ROBAK; ; lure = lure.next().get()) {
+            assertTrue(lure.price > before.price * 2, lure.label);
+            assertTrue(lure.speed > before.speed && lure.luck > before.luck && lure.heft > before.heft, lure.label);
+            journal.purse = new Purse(lure.price + 3);
+            assertEquals(Shop.Answer.DONE, Shop.buy(journal, lure));
+            assertEquals(3, journal.purse.shells());
+            assertEquals(lure.luck, journal.luck());
+            assertEquals(lure, Journal.read(journal.write()).journal().lure);
+            before = lure;
+            if (lure.next().isEmpty()) break;
+        }
+        assertTrue(Lure.ROBAK.price < 1000 && before.price > 100_000);
+        assertTrue(journal.wait(100) < wait);
+        assertEquals(Luck.MOST, Luck.of(Rod.TECZOWA, before, 6, true, 15));
+    }
+
+    @Test
+    void heavyFishAreLikelierWithBetterBait() {
+        double[] middle = new double[Lure.values().length];
+        for (Lure lure : Lure.values()) {
+            Random random = new Random(4);
+            for (int i = 0; i < 20_000; i++) {
+                middle[lure.ordinal()] +=
+                        Fish.of(Species.DORSZ, PLAIN, lure.heft, random).share() / 20_000;
+            }
+            if (lure != Lure.CHLEB) assertTrue(middle[lure.ordinal()] > middle[lure.ordinal() - 1]);
+        }
+        assertEquals(0.31, middle[0], 0.02);
+        assertTrue(middle[5] < 0.45);
     }
 
     @Test

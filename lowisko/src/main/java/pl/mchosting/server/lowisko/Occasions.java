@@ -1,12 +1,21 @@
 package pl.mchosting.server.lowisko;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.stream.LongStream;
+import net.kyori.adventure.bossbar.BossBar;
+import net.kyori.adventure.text.Component;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import pl.mchosting.server.api.UnderConstruction;
@@ -14,13 +23,27 @@ import pl.mchosting.server.api.UnderConstruction;
 /** The events of the {@link Almanac} in the game: who is told, what is shown and what a float there catches. */
 final class Occasions implements Part {
 
-    /** Players this near see the {@link Scenery}. */
-    private static final int NEAR = 150;
+    /** Players this near see the {@link Scenery} and the bar with the time. */
+    static final int NEAR = 150;
+
+    /** Seconds before the beginning when the trial command calls an event. */
+    private static final int SOON = 5;
+
+    /** Ticks between two looks at what a player has to be told. */
+    private static final int LOOK = 10;
 
     private final LowiskoPlugin game;
     private World world;
     private Almanac.Entry shown;
     private Scenery scenery;
+
+    /** What a player was told, and the bar on top of the screen while they are near. */
+    private static final class Guest {
+        private final Herald herald = new Herald();
+        private BossBar bar;
+    }
+
+    private final Map<UUID, Guest> guests = new HashMap<>();
 
     /** Seconds the clock of the events is ahead, for the trial command. */
     private long ahead;
@@ -39,10 +62,47 @@ final class Occasions implements Part {
         return System.currentTimeMillis() + ahead * 1000;
     }
 
+    private long second() {
+        return Math.floorDiv(clock(), 1000L);
+    }
+
     /** The event that is on now. */
     Optional<Almanac.Entry> now() {
-        long second = Math.floorDiv(clock(), 1000L);
+        long second = second();
         return Optional.of(Almanac.next(second)).filter(entry -> entry.on(second));
+    }
+
+    /** The event that is announced or on. */
+    Optional<Almanac.Entry> told() {
+        long second = second();
+        return Optional.of(Almanac.next(second)).filter(entry -> entry.told(second));
+    }
+
+    /** For the line above the hotbar of a sailor who is not there yet. */
+    Optional<Instruments.Fish> ahead(double x, double z) {
+        return told().filter(entry -> !entry.reaches(x, z))
+                .map(entry -> new Instruments.Fish(
+                        entry.occasion().label, entry.spot().x(), entry.spot().z()));
+    }
+
+    /**
+     * A player has caught something at an event; with enough of it comes the treasure map.
+     *
+     * @param worth for how many fish it counts, see {@link Feast}
+     */
+    void took(Player player, Journal journal, Almanac.Entry entry, int worth) {
+        if (!journal.feast.count(entry, worth)) {
+            return;
+        }
+        game.treasures().bottle(player, journal);
+        game.cheers()
+                .say(
+                        player,
+                        "<gradient:#ffe27a:#ff9a3c><b>Butelka z mapą!",
+                        "<white>W środku jest droga do skarbu",
+                        70,
+                        Cheers.Size.HUGE);
+        game.save(player);
     }
 
     @Override
@@ -66,6 +126,68 @@ final class Occasions implements Part {
         }
     }
 
+    @Override
+    public void join(Player player, Journal journal) {
+        guests.put(player.getUniqueId(), new Guest());
+    }
+
+    @Override
+    public void leave(Player player) {
+        Guest guest = guests.remove(player.getUniqueId());
+        if (guest != null) {
+            away(player, guest);
+        }
+    }
+
+    @Override
+    public void tick(Player player, Journal journal) {
+        Guest guest = guests.get(player.getUniqueId());
+        if (guest == null || (game.getServer().getCurrentTick() + player.getEntityId()) % LOOK != 0) {
+            return;
+        }
+        long second = second();
+        Almanac.Entry entry = Almanac.next(second);
+        switch (guest.herald.turn(entry, second)) {
+            case CALLS -> tell(player, entry, "za " + Notices.length(entry.begins() - second));
+            case BEGINS -> tell(player, entry, "już trwa, jeszcze " + Notices.length(entry.ends() - second));
+            case ENDS ->
+                player.sendMessage(Texts.text(Notices.over(guest.herald.entry().occasion(), entry, ahead)));
+            case NOTHING -> {}
+        }
+        if (entry.told(second) && entry.away(player.getX(), player.getZ()) < NEAR) {
+            if (guest.bar == null) {
+                guest.bar = BossBar.bossBar(Component.empty(), 1, BossBar.Color.WHITE, BossBar.Overlay.PROGRESS);
+                player.showBossBar(guest.bar);
+            }
+            guest.bar.color(colour(entry.occasion()));
+            guest.bar.name(Texts.text(Notices.bar(entry, second, journal.feast.points(entry))));
+            guest.bar.progress(Notices.part(entry, second));
+        } else {
+            away(player, guest);
+        }
+    }
+
+    private void tell(Player player, Almanac.Entry entry, String when) {
+        player.sendMessage(Texts.text(Notices.call(entry, when, player.getX(), player.getZ())));
+        Sounds.horn(player);
+    }
+
+    private static BossBar.Color colour(Occasion occasion) {
+        return switch (occasion) {
+            case LAWICA -> BossBar.Color.YELLOW;
+            case GALEON -> BossBar.Color.RED;
+            case GWIAZDY -> BossBar.Color.PURPLE;
+            case WIR -> BossBar.Color.GREEN;
+        };
+    }
+
+    private static void away(Player player, Guest guest) {
+        if (guest.bar != null) {
+            player.hideBossBar(guest.bar);
+            guest.bar = null;
+        }
+    }
+
     private void hide() {
         Scenery gone = scenery;
         scenery = null;
@@ -84,6 +206,10 @@ final class Occasions implements Part {
     public List<LiteralArgumentBuilder<CommandSourceStack>> commands() {
         return List.of(Commands.literal("event")
                 .requires(source -> source.getSender().hasPermission(UnderConstruction.ENTER))
+                .then(Commands.literal("koniec").executes(context -> {
+                    stop((Player) context.getSource().getExecutor());
+                    return 1;
+                }))
                 .then(Commands.argument("rodzaj", StringArgumentType.word())
                         .suggests((context, list) -> {
                             Arrays.stream(Occasion.values())
@@ -92,29 +218,48 @@ final class Occasions implements Part {
                                     .forEach(list::suggest);
                             return list.buildFuture();
                         })
-                        .executes(context -> {
-                            start(
-                                    (Player) context.getSource().getExecutor(),
-                                    StringArgumentType.getString(context, "rodzaj"));
-                            return 1;
-                        })));
+                        .executes(context -> start(context, SOON))
+                        .then(Commands.argument("sekundy", IntegerArgumentType.integer(0, Almanac.CALL))
+                                .executes(context ->
+                                        start(context, IntegerArgumentType.getInteger(context, "sekundy"))))));
     }
 
-    /** Sets the clock of the events to five seconds before the next one of this kind, until the server restarts. */
-    private void start(Player player, String kind) {
+    /**
+     * Sets the clock of the events, until the server restarts, to a few seconds before one of this kind: of those that
+     * come next the one nearest to the player.
+     */
+    private int start(CommandContext<CommandSourceStack> context, int seconds) {
+        Player player = (Player) context.getSource().getExecutor();
+        String kind = StringArgumentType.getString(context, "rodzaj");
         Optional<Occasion> wanted = Arrays.stream(Occasion.values())
                 .filter(each -> each.id().equals(kind))
                 .findFirst();
         if (wanted.isEmpty()) {
             player.sendMessage(Texts.text("<red>Nie ma takiego eventu. Wybierz z podpowiedzi."));
+            return 1;
+        }
+        long first = Almanac.next(second() + Almanac.STAYS).number();
+        int all = Occasion.values().length * Almanac.SPOTS.size();
+        Almanac.Entry entry = LongStream.range(first, first + all)
+                .mapToObj(Almanac::entry)
+                .filter(each -> each.occasion() == wanted.get())
+                .min(Comparator.comparingDouble(each -> each.away(player.getX(), player.getZ())))
+                .orElseThrow();
+        ahead += entry.begins() - seconds - second();
+        player.sendMessage(Texts.text("<green>Za " + seconds + " s: <white>" + entry.occasion().label + "</white>, "
+                + entry.spot().where() + " (x " + entry.spot().x() + ", z "
+                + entry.spot().z() + ")"));
+        return 1;
+    }
+
+    /** Sets the clock to the end of what is on or announced. */
+    private void stop(Player player) {
+        Optional<Almanac.Entry> entry = told();
+        if (entry.isEmpty()) {
+            player.sendMessage(Texts.text("<red>Teraz nie ma żadnego eventu."));
             return;
         }
-        Almanac.Entry entry = Almanac.next(Math.floorDiv(clock(), 1000L) + Almanac.STAYS);
-        while (entry.occasion() != wanted.get()) {
-            entry = Almanac.entry(entry.number() + 1);
-        }
-        ahead += entry.begins() - 5 - Math.floorDiv(clock(), 1000L);
-        player.sendMessage(Texts.text("<green>Za chwilę: <white>" + entry.occasion().label + "</white>, x "
-                + entry.spot().x() + ", z " + entry.spot().z()));
+        ahead += entry.get().ends() - second();
+        player.sendMessage(Texts.text("<green>Koniec eventu."));
     }
 }
