@@ -136,49 +136,81 @@ final class FishTest {
         assertEquals(Set.of(), problems, "run python3 resourcepack/lowisko.py");
     }
 
+    /** The column, the rings and the wheel of light that come with an epic, a legendary and a mythic fish. */
+    @Test
+    void theLightOfTheRarestFishIsInThePack() throws IOException {
+        assumeTrue(Files.isDirectory(PACK), "resource pack not found next to the module");
+        Set<String> problems = new TreeSet<>();
+        int seen = 0;
+        for (Rarity rarity : Rarity.values()) {
+            if (!Fanfare.worth(rarity)) continue;
+            for (String part : Fanfare.PARTS) {
+                String id = Fanfare.model(part, rarity);
+                Path item = PACK.resolve("items").resolve(id + ".json");
+                if (!Files.isRegularFile(item)) {
+                    problems.add(id + " is missing");
+                    continue;
+                }
+                String shown = read(item).getAsJsonObject("model").get("model").getAsString();
+                if (!shown.equals("mchosting:item/" + id)) problems.add(id + " shows " + shown);
+                if (faces(id, problems) > MOST_FACES) problems.add(id + " has too many faces");
+                seen++;
+            }
+        }
+        assertEquals(Set.of(), problems, "run python3 resourcepack/lowisko.py");
+        assertEquals(9, seen);
+    }
+
+    /** Counts the faces of a model and notes everything that the game's own reader would refuse. */
+    private static int faces(String id, Set<String> problems) throws IOException {
+        JsonObject shape = read(PACK.resolve("models").resolve("item").resolve(id + ".json"));
+        String picture = shape.getAsJsonObject("textures").get("p").getAsString();
+        if (!Files.isRegularFile(
+                PACK.resolve("textures").resolve(picture.substring(picture.indexOf(':') + 1) + ".png"))) {
+            problems.add(id + " has no picture " + picture);
+        }
+        var boxes = shape.getAsJsonArray("elements");
+        if (boxes == null || boxes.isEmpty()) {
+            problems.add(id + " has no boxes");
+            return 0;
+        }
+        Set<String> sides = Set.of("down", "up", "north", "south", "west", "east");
+        int faces = 0;
+        for (JsonElement element : boxes) {
+            JsonObject box = element.getAsJsonObject();
+            for (String corner : List.of("from", "to"))
+                for (JsonElement at : box.getAsJsonArray(corner))
+                    if (at.getAsDouble() < -16 || at.getAsDouble() > 32)
+                        problems.add(id + " has a box too far out: " + box.get(corner));
+            for (int axis = 0; axis < 3; axis++)
+                if (box.getAsJsonArray("from").get(axis).getAsDouble()
+                        >= box.getAsJsonArray("to").get(axis).getAsDouble())
+                    problems.add(id + " has a box that is flat or inside out");
+            double light = box.has("light_emission") ? box.get("light_emission").getAsDouble() : 0;
+            if (light < 0 || light > 15 || light != Math.rint(light)) problems.add(id + " shines with " + light);
+            JsonObject shown = box.getAsJsonObject("faces");
+            if (shown == null || shown.isEmpty()) {
+                problems.add(id + " has a box without a face");
+                continue;
+            }
+            for (var face : shown.entrySet()) {
+                if (!sides.contains(face.getKey())
+                        || !face.getValue().getAsJsonObject().has("texture")) problems.add(id + " has a face " + face);
+                faces++;
+            }
+        }
+        return faces;
+    }
+
     /** The limits of the game's own reader, as in PackModelsTest of the other games, and ours for the number of faces. */
     @Test
     void theModelsOfTheFishAreOnesTheGameCanDraw() throws IOException {
         assumeTrue(Files.isDirectory(PACK), "resource pack not found next to the module");
-        Set<String> sides = Set.of("down", "up", "north", "south", "west", "east");
         Set<String> problems = new TreeSet<>();
         for (Species species : Species.values()) {
             int faces = 0;
             for (String part : List.of("cialo", "ogon")) {
-                String id = species.id() + "_" + part;
-                Path file = PACK.resolve("models")
-                        .resolve("item")
-                        .resolve("lowisko")
-                        .resolve(id + ".json");
-                if (!Files.isRegularFile(file)) continue;
-                var boxes = read(file).getAsJsonArray("elements");
-                if (boxes == null || boxes.isEmpty()) problems.add(id + " has no boxes");
-                else
-                    for (JsonElement element : boxes) {
-                        JsonObject box = element.getAsJsonObject();
-                        for (String corner : List.of("from", "to"))
-                            for (JsonElement at : box.getAsJsonArray(corner))
-                                if (at.getAsDouble() < -16 || at.getAsDouble() > 32)
-                                    problems.add(id + " has a box too far out: " + box.get(corner));
-                        for (int axis = 0; axis < 3; axis++)
-                            if (box.getAsJsonArray("from").get(axis).getAsDouble()
-                                    >= box.getAsJsonArray("to").get(axis).getAsDouble())
-                                problems.add(id + " has a box that is flat or inside out");
-                        double light = box.has("light_emission")
-                                ? box.get("light_emission").getAsDouble()
-                                : 0;
-                        if (light < 0 || light > 15 || light != Math.rint(light))
-                            problems.add(id + " shines with " + light);
-                        JsonObject shown = box.getAsJsonObject("faces");
-                        if (shown == null || shown.isEmpty()) problems.add(id + " has a box without a face");
-                        else
-                            for (var face : shown.entrySet()) {
-                                if (!sides.contains(face.getKey())
-                                        || !face.getValue().getAsJsonObject().has("texture"))
-                                    problems.add(id + " has a face " + face);
-                                faces++;
-                            }
-                    }
+                faces += faces("lowisko/" + species.id() + "_" + part, problems);
             }
             if (faces > MOST_FACES) problems.add(species.id() + " has " + faces + " faces of " + MOST_FACES);
         }

@@ -392,14 +392,14 @@ def bokser():
 
 def perloplaw():
     f = Fish(-2)
-    for y, r, tone in ((-6, 8, "#7a4fa8"), (-5, 10.4, "#b08ad8"), (-4, 11.6, "#7a4fa8"), (-3, 10.4, "#ffc4da")):  # a bowl
+    for y, r, tone in ((-6, 8, "#7a4fa8"), (-5, 11, "#b08ad8"), (-4, 11, "#7a4fa8"), (-3, 10, "#ffc4da")):  # a bowl
         lathe(f, 0, -1, y, y, lambda t: r, tone)
     for z, wide, hole, tone in ((8, 11.6, 9.6, "#b08ad8"), (9, 11, 8, "#ffb3d3"), (10, 10, 0, "#fff0f7"), (11, 9.4, 0, "#7a4fa8")):
         for x in range(-12, 12):  # the upper half stands open behind it
             for y in range(-3, 20):
                 if hole <= math.hypot(x + .5, y + .5 - 7.4) <= wide:
                     f.body[x, y, z + max(0, y) // 6] = tone
-    ball(f, 0, 3, -2, 5.2, 5.2, 5.2, "#fff4fa*9", f.tail, power=3)
+    ball(f, 0, 3, -2, 5.4, 5.4, 5.4, "#fff4fa*9", f.tail, power=2.2)
     look(f, 5, 3, -5, 2, None, f.tail)
     both(f, [(4, 1, -5), (4, 1, -4)], "#ff8fb8", f.tail)
     f.put(-1, 1, -8, 0, 1, -7, "#c23a6e", f.tail)

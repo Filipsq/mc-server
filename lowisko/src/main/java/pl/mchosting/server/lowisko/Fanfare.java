@@ -26,6 +26,13 @@ import org.joml.Matrix4f;
  */
 final class Fanfare {
 
+    /** The models: the column of light, a ring on the water and the wheel behind the fish. */
+    private static final String BEAM = "blask";
+
+    private static final String RING = "krag";
+    private static final String WHEEL = "aureola";
+    static final List<String> PARTS = List.of(BEAM, RING, WHEEL);
+
     /** A ring runs over the water for this long, and the next one starts so much later. */
     private static final int RIPPLE = 26;
 
@@ -55,8 +62,8 @@ final class Fanfare {
     private final boolean models;
     private final List<Entity> all = new ArrayList<>();
     private final List<ItemDisplay> ripples = new ArrayList<>();
-    private ItemDisplay beam;
     private final List<ItemDisplay> wheels = new ArrayList<>();
+    private ItemDisplay beam;
 
     /**
      * @param stage where the fish is shown
@@ -76,6 +83,11 @@ final class Fanfare {
         this.jump = jump;
         this.end = end;
         this.models = models;
+    }
+
+    /** The model of a part in the colours of a rarity. */
+    static String model(String part, Rarity rarity) {
+        return "lowisko/" + part + "_" + rarity.name().toLowerCase(Locale.ROOT);
     }
 
     static boolean worth(Rarity rarity) {
@@ -121,7 +133,7 @@ final class Fanfare {
     /** The column grows out of the water, stands until the fish has arrived and closes again. */
     private void shine(int now) {
         if (now == 0) {
-            beam = spawn("blask", water, column(0.05f));
+            beam = spawn(BEAM, water, column(0.05f));
         } else if (now == 2) {
             glide(beam, column(1), OPEN);
         } else if (now == jump) {
@@ -137,7 +149,7 @@ final class Fanfare {
 
     private void ripple(int now) {
         if (now % NEXT_RIPPLE == 0 && now / NEXT_RIPPLE < rings) {
-            ripples.add(spawn("krag", water, new Matrix4f().scale(0.12f, 0.5f, 0.12f)));
+            ripples.add(spawn(RING, water, new Matrix4f().scale(0.12f, 0.5f, 0.12f)));
         }
         for (int i = 0; i < ripples.size(); i++) {
             int age = now - i * NEXT_RIPPLE;
@@ -155,7 +167,7 @@ final class Fanfare {
     private void turn(int now) {
         if (now == jump - 8) {
             for (int i = 0; i < (rarity == Rarity.MITYCZNA ? 2 : 1); i++) {
-                wheels.add(spawn("aureola", behind, wheel(i, now, 0.05f)));
+                wheels.add(spawn(WHEEL, behind, wheel(i, now, 0.05f)));
             }
         } else if (now % BEAT == 0) {
             float size = now < jump ? 0.9f : now >= end ? 0.02f : 1.85f + 0.08f * (float) Math.sin(now * 0.15);
@@ -173,10 +185,10 @@ final class Fanfare {
                 .scale(which == 0 ? size : size * 0.7f);
     }
 
-    private ItemDisplay spawn(String model, Location at, Matrix4f pose) {
+    private ItemDisplay spawn(String part, Location at, Matrix4f pose) {
         // Not a block: the game draws glass only for items, or for blocks that are glass themselves.
         ItemStack item = new ItemStack(Material.COD);
-        String name = "lowisko/" + model + "_" + rarity.name().toLowerCase(Locale.ROOT);
+        String name = model(part, rarity);
         item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", name)));
         ItemDisplay display = at.getWorld().spawn(at, ItemDisplay.class, made -> {
             made.setPersistent(false);
