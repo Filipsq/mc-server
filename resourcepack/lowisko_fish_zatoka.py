@@ -2,7 +2,7 @@
 import math
 
 from lowisko import EYE, SHINE, Fish, bump, noise
-from lowisko_fish import both, ease, hump, loft, paint, rays, ridge, split, tube
+from lowisko_fish import both, ease, loft, paint, rays, ridge, split, tube
 from lowisko_fish_kit import ball, drum, fan, lathe, limb, look, poly, rod, spot, wing
 
 
