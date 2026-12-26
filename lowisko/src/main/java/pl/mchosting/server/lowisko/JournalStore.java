@@ -77,7 +77,10 @@ final class JournalStore {
     /** Saves the journal as it is now. */
     void save(UUID player, Journal journal) {
         unsaved.put(player, journal.write());
-        plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> write(player));
+        // While the server stops no task may be started; then flush() writes everything that waits.
+        if (plugin.isEnabled()) {
+            plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> write(player));
+        }
     }
 
     /** Writes everything that still waits, on this thread: the server stops. */
