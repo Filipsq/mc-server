@@ -51,6 +51,9 @@ final class HarbourTest {
             stripped_spruce_log:axis tall_seagrass:half tube_coral:waterlogged tube_coral_block
             tube_coral_fan:waterlogged water_cauldron:level white_concrete white_wool
             allium bamboo_block:axis bamboo_fence:east,north,south,waterlogged,west bamboo_mosaic bamboo_planks black_concrete chiseled_stone_bricks flowering_azalea_leaves:persistent green_concrete green_terracotta jungle_fence:east,north,south,waterlogged,west jungle_planks jungle_slab:type,waterlogged light_blue_carpet light_blue_wool lime_terracotta moss_block moss_carpet orange_carpet orange_tulip orange_wool pearlescent_froglight:axis pink_carpet pink_terracotta pink_tulip pink_wool cobblestone_slab:type,waterlogged mossy_cobblestone_slab:type,waterlogged smooth_quartz smooth_sandstone stripped_jungle_log:axis torch verdant_froglight:axis water white_concrete yellow_carpet yellow_wool
+            bone_block:axis soul_lantern:hanging,waterlogged soul_campfire:facing,lit,signal_fire,waterlogged
+            red_terracotta calcite tuff snow:layers ice brown_wool brown_terracotta red_wool polished_diorite diorite
+            cobbled_deepslate light_gray_concrete
             """;
 
     private static final Set<String> THIN = Set.of(
@@ -73,6 +76,7 @@ final class HarbourTest {
             "allium",
             "orange_tulip",
             "pink_tulip",
+            "snow",
             "wall_torch");
     private static final Set<String> ROOTED = Set.of(
             "short_grass",

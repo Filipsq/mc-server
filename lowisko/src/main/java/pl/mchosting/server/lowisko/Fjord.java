@@ -119,6 +119,8 @@ final class Fjord implements Isle {
         cave(site);
         ice(site);
         FjordVillage.build(site);
+        Statue.guard(site.moved(95, -34));
+        Statue.guard(site.moved(95, 27));
     }
 
     /** Grey rock in bands, ledges of snow, and ice that runs down the walls. */
@@ -129,11 +131,17 @@ final class Fjord implements Isle {
         if (y < SEA - 1) {
             return roll < 0.5 ? "stone" : roll < 0.8 ? "andesite" : "packed_ice";
         }
-        if (y == top || y == top - 1 && roll < 0.6) {
-            return y > SEA ? "snow_block" : "packed_ice";
+        if (y == top && y <= SEA) {
+            return "packed_ice";
         }
-        if (run > 0.7 && top - y < 4 + (run - 0.7) * 60) {
-            return roll < 0.25 ? "blue_ice" : "packed_ice";
+        // Snow only lies where there is a ledge; in the middle of a wall the rock stays bare.
+        int above = Math.max(
+                Math.max(Sea.floor(x + 1, z), Sea.floor(x - 1, z)), Math.max(Sea.floor(x, z + 1), Sea.floor(x, z - 1)));
+        if (above - top <= 2 && y >= top - (roll < 0.5 ? 1 : 0)) {
+            return "snow_block";
+        }
+        if (run > 0.74) {
+            return Harbour.noise(x, z + y / 6, 3, 414) < 0.4 ? "blue_ice" : "packed_ice";
         }
         if (y <= SEA + 1) {
             return roll < 0.6 ? "packed_ice" : "blue_ice";
@@ -141,7 +149,7 @@ final class Fjord implements Isle {
         int band = Math.floorMod(y + (int) (Harbour.noise(x, z, 8, 413) * 5), 9);
         return band < 2
                 ? roll < 0.6 ? "andesite" : "tuff"
-                : band == 5 && roll < 0.35 ? "snow_block" : roll < 0.12 ? "cobblestone" : "stone";
+                : band == 5 && roll < 0.5 ? "tuff" : roll < 0.06 ? "cobblestone" : "stone";
     }
 
     private static void forest(Site site) {
@@ -324,7 +332,7 @@ final class Fjord implements Isle {
             int dz = (int) Math.round(middle(dx) + side * (half - 0.5 - Harbour.chance(at, 1, 453) * 2.5));
             floe(site, dx, dz, 1.2 + Harbour.chance(at, 2, 453) * 1.6);
         }
-        double[][] bergs = {{98, -34, 6, 10}, {108, 26, 5, 7}, {92, 46, 7, 13}, {78, -58, 5, 8}, {116, -8, 3, 4}};
+        double[][] bergs = {{104, -58, 6, 10}, {112, 48, 5, 7}, {88, 66, 7, 13}, {76, -70, 5, 8}, {122, -30, 3, 4}};
         for (double[] berg : bergs) {
             int cx = (int) berg[0];
             int cz = (int) berg[1];
@@ -374,7 +382,7 @@ final class Fjord implements Isle {
     public List<Harbour.Place> fishing() {
         return List.of(
                 new Harbour.Place("end of the pier in the fjord", X - 23.5, DECK + 1, Z - 7.5, 0),
-                new Harbour.Place("quay of the village", X - 40.5, DECK + 1, Z - 28.5, -20),
+                new Harbour.Place("quay of the village", X - 40.5, DECK + 1, Z - 31.5, -20),
                 new Harbour.Place("edge of the ice", X - 34.5, SEA + 1, Z + 9.5, 180));
     }
 
