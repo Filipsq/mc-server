@@ -44,6 +44,12 @@ final class Joins {
             "obsidian",
             "copper",
             "_powder",
+            "mushroom_stem",
+            "_pillar",
+            "_stem",
+            "sculk",
+            "mycelium",
+            "diorite",
             "glass",
             "composter");
 

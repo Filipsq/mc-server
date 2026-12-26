@@ -13,7 +13,8 @@ final class OpenSea implements Isle {
      */
     record Bank(int x, int z, double wide, double deep, double tall, double fall, String top) {}
 
-    private static final List<Bank> BANKS = List.of(NearSea.BONES, NearSea.LIGHT, NearSea.RING, NearSea.ICE);
+    private static final List<Bank> BANKS =
+            List.of(NearSea.BONES, NearSea.LIGHT, NearSea.RING, NearSea.ICE, FarSea.CASTAWAY, FarSea.MUSHROOMS);
 
     private static Bank bank(int x, int z) {
         for (Bank bank : BANKS) {
@@ -44,8 +45,8 @@ final class OpenSea implements Isle {
         if (kind.equals("sand")) {
             return y == top ? "sand" : "sandstone";
         }
-        if (kind.equals("grass") && top > SEA) {
-            return y == top ? "grass_block[snowy=false]" : "dirt";
+        if (top > SEA && (kind.equals("grass") || kind.equals("mycelium"))) {
+            return y < top ? "dirt" : kind.equals("grass") ? "grass_block[snowy=false]" : "mycelium[snowy=false]";
         }
         return kind.equals("ice") ? "packed_ice" : Plan.rock(x, z, y);
     }
@@ -55,6 +56,7 @@ final class OpenSea implements Isle {
         wreck(plan, -55, -22);
         arch(plan, -52, 27);
         NearSea.build(plan);
+        FarSea.build(plan);
     }
 
     @Override
@@ -67,7 +69,15 @@ final class OpenSea implements Isle {
                         "krzywa_latarnia", "Krzywa Latarnia", Mark.LATARNIA, NearSea.LIGHT.x, NearSea.LIGHT.z, 28, 70),
                 new Sight("trzy_siostry", "Trzy Siostry", Mark.SKALA, NearSea.SISTERS_X, NearSea.SISTERS_Z, 30, 60),
                 new Sight("kamienny_krag", "Szepczące Kamienie", Mark.RUINY, NearSea.RING.x, NearSea.RING.z, 28, 70),
-                new Sight("lodowa_gora", "Statek w Lodzie", Mark.WRAK, NearSea.ICE.x, NearSea.ICE.z, 32, 90));
+                new Sight("lodowa_gora", "Statek w Lodzie", Mark.WRAK, NearSea.ICE.x, NearSea.ICE.z, 32, 90),
+                new Sight("rozbitek", "Wyspa Rozbitka", Mark.SKALA, FarSea.CASTAWAY.x, FarSea.CASTAWAY.z, 26, 50),
+                new Sight("balon", "Rozbity Balon", Mark.WRAK, FarSea.BALLOON_X, FarSea.BALLOON_Z, 28, 80),
+                new Sight("piraci", "Tratwa Piratów", Mark.SKARB, FarSea.PIRATES_X, FarSea.PIRATES_Z, 26, 250),
+                new Sight("grzyby", "Grzybowa Wyspa", Mark.SKALA, FarSea.MUSHROOMS.x, FarSea.MUSHROOMS.z, 34, 200),
+                new Sight("dymiace_skaly", "Dymiące Kominy", Mark.SKALA, FarSea.SMOKERS_X, FarSea.SMOKERS_Z, 30, 350),
+                new Sight("otchlan", "Czarna Otchłań", Mark.WIR, Sea.ABYSS_X, Sea.ABYSS_Z, 62, 1500),
+                new Sight("reka", "Ręka z Głębin", Mark.RUINY, FarSea.HAND_X, FarSea.HAND_Z, 28, 700),
+                new Sight("statek_widmo", "Statek Widmo", Mark.WRAK, FarSea.GHOST_X, FarSea.GHOST_Z, 32, 800));
     }
 
     /** A broken hull on a shoal north-west of the pier, its bow in the air. */

@@ -1,7 +1,6 @@
 package pl.mchosting.server.lowisko;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Arrays;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -32,12 +31,18 @@ final class Aurora {
     /** As far as somebody has to be for the lights to go out again. */
     private static final double SEEN = 190;
 
+    /** A strip that has been gone for so many beats is lit anew: right after a teleport they are gone for a moment. */
+    private static final int GONE = 3;
+
     private final World world;
-    private final List<TextDisplay> strips = new ArrayList<>();
+    private final TextDisplay[] strips = new TextDisplay[STRIPS * COLOURS.length];
+    private final int[] gone = new int[strips.length];
+    private boolean lit;
     private int ticks;
 
     Aurora(World world) {
         this.world = world;
+        Arrays.fill(gone, GONE);
     }
 
     void tick() {
@@ -50,37 +55,41 @@ final class Aurora {
             close();
             return;
         }
-        // The pieces of the world they hang in may have been put away in the meantime.
-        if (strips.isEmpty() || strips.stream().anyMatch(strip -> !strip.isValid())) {
-            close();
-            light();
-        }
-        for (int at = 0; at < strips.size(); at++) {
-            strips.get(at).setInterpolationDelay(0);
-            strips.get(at).setInterpolationDuration(BEAT);
-            strips.get(at).setTransformation(shape(at / COLOURS.length, at % COLOURS.length));
+        lit = true;
+        for (int at = 0; at < strips.length; at++) {
+            TextDisplay strip = strips[at];
+            if (strip != null && strip.isValid()) {
+                gone[at] = 0;
+                strip.setInterpolationDelay(0);
+                strip.setInterpolationDuration(BEAT);
+                strip.setTransformation(shape(at / COLOURS.length, at % COLOURS.length));
+            } else if (++gone[at] > GONE) {
+                light(at);
+            }
         }
     }
 
-    private void light() {
-        for (int strip = 0; strip < STRIPS; strip++) {
-            double part = strip / (STRIPS - 1.0);
-            double x = Island.FIORD.x - 95 + part * 210;
-            double z = Island.FIORD.z - 8 + 26 * Math.sin(part * 7.5) + 8 * Math.sin(part * 19);
-            for (int height = 0; height < COLOURS.length; height++) {
-                int number = strip;
-                int layer = height;
-                strips.add(world.spawn(new Location(world, x, Harbour.SEA + 84, z), TextDisplay.class, text -> {
-                    text.setPersistent(false);
-                    text.text(Component.text(" "));
-                    text.setBillboard(Display.Billboard.VERTICAL);
-                    text.setBackgroundColor(Color.fromARGB(COLOURS[layer]));
-                    text.setBrightness(new Display.Brightness(15, 15));
-                    text.setViewRange(5);
-                    text.setTransformation(shape(number, layer));
-                }));
-            }
+    /** Only where the players have loaded the world; the ends of the curtain follow when somebody comes closer. */
+    private void light(int at) {
+        double part = at / COLOURS.length / (STRIPS - 1.0);
+        double x = Island.FIORD.x - 95 + part * 210;
+        double z = Island.FIORD.z - 8 + 26 * Math.sin(part * 7.5) + 8 * Math.sin(part * 19);
+        if (!world.isChunkLoaded((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4)) {
+            return;
         }
+        if (strips[at] != null) {
+            strips[at].remove();
+        }
+        gone[at] = 0;
+        strips[at] = world.spawn(new Location(world, x, Harbour.SEA + 84, z), TextDisplay.class, text -> {
+            text.setPersistent(false);
+            text.text(Component.text(" "));
+            text.setBillboard(Display.Billboard.VERTICAL);
+            text.setBackgroundColor(Color.fromARGB(COLOURS[at % COLOURS.length]));
+            text.setBrightness(new Display.Brightness(15, 15));
+            text.setViewRange(5);
+            text.setTransformation(shape(at / COLOURS.length, at % COLOURS.length));
+        });
     }
 
     /** Where a part of a strip is now: it grows, sinks and drifts with the wave that runs through the curtain. */
@@ -98,7 +107,16 @@ final class Aurora {
     }
 
     void close() {
-        strips.forEach(TextDisplay::remove);
-        strips.clear();
+        if (!lit) {
+            return;
+        }
+        lit = false;
+        for (int at = 0; at < strips.length; at++) {
+            if (strips[at] != null) {
+                strips[at].remove();
+            }
+            strips[at] = null;
+            gone[at] = GONE;
+        }
     }
 }

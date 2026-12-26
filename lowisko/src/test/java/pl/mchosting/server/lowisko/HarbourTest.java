@@ -65,7 +65,10 @@ final class HarbourTest {
             prismarine_brick_stairs:facing,half,shape,waterlogged dark_prismarine_slab:type,waterlogged
             dark_prismarine_stairs:facing,half,shape,waterlogged stone_brick_slab:type,waterlogged
             stone_brick_wall:east,north,south,up,waterlogged,west sculk cyan_stained_glass gray_wool
-            quartz_pillar:axis cherry_leaves:persistent cherry_log:axis
+            quartz_pillar:axis cherry_leaves:persistent cherry_log:axis stripped_oak_log:axis oak_log:axis
+            red_mushroom brown_mushroom red_mushroom_block brown_mushroom_block mushroom_stem warped_planks
+            stripped_warped_stem:axis light_gray_wool warped_fence:east,north,south,waterlogged,west emerald_block
+            diamond_block
             """;
 
     private static final Set<String> THIN = Set.of(
@@ -89,6 +92,8 @@ final class HarbourTest {
             "orange_tulip",
             "pink_tulip",
             "snow",
+            "red_mushroom",
+            "brown_mushroom",
             "wall_torch");
     private static final Set<String> ROOTED = Set.of(
             "short_grass",
