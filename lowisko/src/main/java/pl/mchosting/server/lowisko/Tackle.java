@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
@@ -53,7 +54,7 @@ final class Tackle implements Part {
 
     private void hand(Player player, Rod rod) {
         held.put(player.getUniqueId(), rod);
-        player.getInventory().setItem(Hotbar.ROD, item(rod));
+        player.getInventory().setItem(Hotbar.ROD, item(rod, game.getServer().isResourcePackRequired()));
     }
 
     /** The name of a rod in the colour of the island it comes from. */
@@ -62,12 +63,20 @@ final class Tackle implements Part {
                 + "%06x".formatted(rod.island.colour) + ">";
     }
 
-    private static ItemStack item(Rod rod) {
+    /** What the item of a rod looks like, in the hand and in the shop. */
+    static NamespacedKey model(Rod rod) {
+        return new NamespacedKey("mchosting", "lowisko/wedka_" + rod.id());
+    }
+
+    private static ItemStack item(Rod rod, boolean pictures) {
         ItemStack item = new ItemStack(Material.FISHING_ROD);
         item.editMeta(meta -> {
             describe(meta, rod);
             meta.setUnbreakable(true);
             meta.addItemFlags(ItemFlag.HIDE_UNBREAKABLE);
+            if (pictures) {
+                meta.setItemModel(model(rod));
+            }
         });
         return item;
     }

@@ -2,6 +2,8 @@ package pl.mchosting.server.lowisko;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Optional;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
@@ -153,6 +155,16 @@ final class KnackTest {
                     Texts.text(Knack.sign(rod.power));
                 }
             }
+        }
+    }
+
+    @Test
+    void everyRodHasItsTwoLooksInThePack() {
+        Path pack = Path.of("..", "resourcepack", "pack", "assets", "mchosting");
+        for (Rod rod : Rod.values()) {
+            assertTrue(Files.exists(pack.resolve("items/lowisko/wedka_" + rod.id() + ".json")), rod.label);
+            assertTrue(Files.exists(pack.resolve("models/item/lowisko/wedka_" + rod.id() + ".json")), rod.label);
+            assertTrue(Files.exists(pack.resolve("models/item/lowisko/wedka_" + rod.id() + "_rzut.json")), rod.label);
         }
     }
 
