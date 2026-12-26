@@ -45,6 +45,11 @@ abstract class Window implements InventoryHolder {
     /** The small line under the name. */
     abstract String under();
 
+    /** The upper right corner: the shells of the player. */
+    void corner(WindowArt art) {
+        art.right(WindowArt.Size.M, 11, 165, Market.number(journal.purse.shells()), WindowArt.GOLD);
+    }
+
     abstract void paint(WindowArt art);
 
     /** Puts things into the slots. */
@@ -66,7 +71,7 @@ abstract class Window implements InventoryHolder {
             art.picture("okno", 0, 0);
             art.text(WindowArt.Size.L, 10, 10, name(), WindowArt.WHITE);
             art.text(WindowArt.Size.S, 23, 10, under(), 0xFFF3B0);
-            art.right(WindowArt.Size.M, 11, 165, Market.number(journal.purse.shells()), WindowArt.GOLD);
+            corner(art);
             paint(art);
             art.picture("maly", 107, 7);
         }
@@ -89,6 +94,12 @@ abstract class Window implements InventoryHolder {
                 });
         opened = game.getServer().getCurrentTick();
         player.openInventory(inventory);
+    }
+
+    /** The same window painted anew, a moment after the player clicked in the one before: here nothing is too early. */
+    final void follow(Window before) {
+        open();
+        opened = before.opened;
     }
 
     final void click(int slot) {

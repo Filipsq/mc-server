@@ -54,6 +54,59 @@ final class WindowArtTest {
         }
     }
 
+    /** The plate has four lines below the name: the words, then what the skill gives, and in the last one also its branch. */
+    @Test
+    void theTreeOfSkillsFitsItsPlate() {
+        for (Skill skill : Skill.values()) {
+            fits(WindowArt.Size.M, skill.label, skill.most() > 1 ? 125 : PLATE);
+            List<String> words = WindowArt.lines(WindowArt.Size.S, skill.words, PLATE);
+            words.forEach(line -> fits(WindowArt.Size.S, line, PLATE));
+            double branch = skill.branch
+                    .map(each -> WindowArt.width(WindowArt.Size.S, each.label) + 4)
+                    .orElse(0.0);
+            for (int level = 0; level <= skill.most(); level++) {
+                Journal journal = new Journal();
+                // With and without points, closed and open.
+                for (int points = 0; points < 2; points++) {
+                    for (int below = 0; below < 2; below++) {
+                        journal.skills.clear();
+                        if (below > 0) for (Skill each : Skill.values()) journal.skills.put(each, each.most());
+                        journal.skills.put(skill, level);
+                        journal.practice = Practice.begins(Math.max(1, Skills.spent(journal)) + points);
+                        if (level > 0 && !Skills.open(journal, skill)) {
+                            continue; // nobody gets there
+                        }
+                        List<SkillWindow.Note> notes = SkillWindow.notes(journal, skill);
+                        assertTrue(words.size() + notes.size() <= 4, skill.label + " has too much to say");
+                        notes.forEach(note -> fits(WindowArt.Size.S, note.words(), PLATE));
+                        if (!notes.isEmpty()) {
+                            fits(WindowArt.Size.S, notes.getLast().words(), PLATE - branch);
+                        }
+                        fits(WindowArt.Size.M, SkillWindow.word(journal, skill), 66);
+                    }
+                }
+            }
+        }
+        fits(WindowArt.Size.S, "Poziom 199", 46);
+    }
+
+    @Test
+    void theWishesFitTheirRows() {
+        Journal rich = new Journal();
+        for (Island island : Island.values()) rich.sights.add(island.id());
+        rich.practice = Practice.begins(99);
+        for (Wish wish : Wish.values()) {
+            double brings = Math.max(
+                    WindowArt.width(WindowArt.Size.S, "+" + Market.number(Wish.shells(rich))),
+                    WindowArt.width(WindowArt.Size.S, "+" + Market.number(Wish.practice(rich)) + " XP"));
+            fits(WindowArt.Size.M, wish.label, 83 - (wish == Wish.RYBA ? 25 : brings));
+            told(wish.words);
+            for (Island island : Island.values()) {
+                fits(WindowArt.Size.S, WishWindow.news(rich, wish, island), PLATE);
+            }
+        }
+    }
+
     @Test
     void theLongestPricesFitTheirButton() {
         long most = 0;

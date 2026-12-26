@@ -42,6 +42,7 @@ final class Photo {
             boolean first,
             boolean record,
             long shells,
+            int learned,
             String more) {
         this.plugin = plugin;
         this.player = player;
@@ -60,6 +61,7 @@ final class Photo {
                             TextColor.color(first ? 0x6BEB6B : 0xFFC93C)));
         }
         text.appendNewline().append(Component.text("+" + Texts.shells(shells), TextColor.color(0xFFC93C)));
+        text.appendNewline().append(Component.text("+" + learned + " XP", TextColor.color(0x7BEB80)));
         if (!more.isEmpty()) {
             text.appendNewline().append(Component.text(more, TextColor.color(0x5FE0C8), TextDecoration.BOLD));
         }

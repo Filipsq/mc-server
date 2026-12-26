@@ -3,128 +3,265 @@ picture okno 0 E100,0,65 E101,0,65 E102,0,65 E103,0,65 E104,64,65 E105,64,65 E10
 picture szeroki_zielony 107 E10C,0,65 E10D,64,65 E10E,128,17
 picture guzik_zielony 107 E10F,0,65 E110,64,27
 picture pol_zielony 107 E111,0,54
-picture szeroki_szary 107 E112,0,65 E113,64,65 E114,128,17
-picture guzik_szary 107 E115,0,65 E116,64,27
-picture pol_szary 107 E117,0,54
-picture szeroki_niebieski 107 E118,0,65 E119,64,65 E11A,128,17
-picture guzik_niebieski 107 E11B,0,65 E11C,64,27
-picture pol_niebieski 107 E11D,0,54
-picture szeroki_czerwony 107 E11E,0,65 E11F,64,65 E120,128,17
-picture guzik_czerwony 107 E121,0,65 E122,64,27
-picture pol_czerwony 107 E123,0,54
-picture szeroki_zloty 107 E124,0,65 E125,64,65 E126,128,17
-picture guzik_zloty 107 E127,0,65 E128,64,27
-picture pol_zloty 107 E129,0,54
-picture wielki_zielony 35 E12A,0,65 E12B,64,65 E12C,128,35
-picture wielki_szary 35 E12D,0,65 E12E,64,65 E12F,128,35
-picture maly 107 E130,0,19
-picture karta 35 E131,0,19
-picture karta 53 E132,0,19
-picture karta 71 E133,0,19
-picture karta 89 E134,0,19
-picture wybrana 35 E135,0,19
-picture wybrana 89 E136,0,19
-picture pusta 35 E137,0,19
-picture pusta 53 E138,0,19
-picture pusta 71 E139,0,19
-picture pusta 89 E13A,0,19
-picture karta_zwykla 35 E13B,0,19
-picture karta_zwykla 53 E13C,0,19
-picture karta_zwykla 71 E13D,0,19
-picture karta_zwykla 89 E13E,0,19
-picture karta_niezwykla 35 E13F,0,19
-picture karta_niezwykla 53 E140,0,19
-picture karta_niezwykla 71 E141,0,19
-picture karta_niezwykla 89 E142,0,19
-picture karta_rzadka 35 E143,0,19
-picture karta_rzadka 53 E144,0,19
-picture karta_rzadka 71 E145,0,19
-picture karta_rzadka 89 E146,0,19
-picture karta_epicka 35 E147,0,19
-picture karta_epicka 53 E148,0,19
-picture karta_epicka 71 E149,0,19
-picture karta_epicka 89 E14A,0,19
-picture karta_legendarna 35 E14B,0,19
-picture karta_legendarna 53 E14C,0,19
-picture karta_legendarna 71 E14D,0,19
-picture karta_legendarna 89 E14E,0,19
-picture karta_mityczna 35 E14F,0,19
-picture karta_mityczna 53 E150,0,19
-picture karta_mityczna 71 E151,0,19
-picture karta_mityczna 89 E152,0,19
-picture nisza 54 E153,0,55
-picture opis 54 E154,0,65 E155,64,43
-picture notatka 128 E156,0,65 E157,0,65 E158,64,65 E159,64,65 E15A,128,35 E15B,128,35
-picture tor 69 E15C,0,43
-picture tor 78 E15D,0,43
-picture tor 87 E15E,0,43
-picture pasek_1 70 E15F,0,2
-picture pasek_1 79 E160,0,2
-picture pasek_1 88 E161,0,2
-picture pasek_2 70 E162,0,3
-picture pasek_2 79 E163,0,3
-picture pasek_2 88 E164,0,3
-picture pasek_4 70 E165,0,5
-picture pasek_4 79 E166,0,5
-picture pasek_4 88 E167,0,5
-picture pasek_8 70 E168,0,9
-picture pasek_8 79 E169,0,9
-picture pasek_8 88 E16A,0,9
-picture pasek_16 70 E16B,0,17
-picture pasek_16 79 E16C,0,17
-picture pasek_16 88 E16D,0,17
-picture pasek_32 70 E16E,0,33
-picture pasek_32 79 E16F,0,33
-picture pasek_32 88 E170,0,33
-picture tor_strony 146 E171,0,65 E172,64,65 E173,128,23
-picture strona_1 147 E174,0,2
-picture strona_2 147 E175,0,3
-picture strona_4 147 E176,0,5
-picture strona_8 147 E177,0,9
-picture strona_16 147 E178,0,17
-picture strona_32 147 E179,0,33
-picture strona_64 147 E17A,0,65
-picture stopien_tak 79 E17B,0,18
-picture stopien_nie 79 E17C,0,18
-picture woda_calm_tak 89 E17D,0,15
-picture woda_calm_nie 89 E17E,0,15
-picture woda_ice_tak 89 E17F,0,15
-picture woda_ice_nie 89 E180,0,15
-picture woda_hot_tak 89 E181,0,15
-picture woda_hot_nie 89 E182,0,15
-picture woda_storm_tak 89 E183,0,15
-picture woda_storm_nie 89 E184,0,15
-picture znak_latarnia 91 E185,0,15
-picture szary_latarnia 91 E186,0,15
-picture znak_koral 91 E187,0,15
-picture szary_koral 91 E188,0,15
-picture znak_snieg 91 E189,0,15
-picture szary_snieg 91 E18A,0,15
-picture znak_ogien 91 E18B,0,15
-picture szary_ogien 91 E18C,0,15
-picture znak_burza 91 E18D,0,15
-picture szary_burza 91 E18E,0,15
-picture znak_wielka 91 E18F,0,15
-picture szary_wielka 91 E190,0,15
-picture znak_miejsca 91 E191,0,15
-picture szary_miejsca 91 E192,0,15
-picture osoba 77 E193,0,10
-picture muszelka 55 E194,0,12
-picture muszelka 110 E195,0,12
-picture mam 45 E196,0,9
-picture mam 63 E197,0,9
-picture mam 81 E198,0,9
-picture mam 99 E199,0,9
-picture w_rece 45 E19A,0,9
-picture w_rece 63 E19B,0,9
-picture w_rece 81 E19C,0,9
-picture w_rece 99 E19D,0,9
-picture zamek 45 E19E,0,9
-picture zamek 63 E19F,0,9
-picture zamek 81 E1A0,0,9
-picture zamek 99 E1A1,0,9
-picture w_lewo 109 E1A2,0,14
-picture w_prawo 109 E1A3,0,14
+picture cztery_zielony 107 E112,0,65 E113,64,9
+picture szeroki_szary 107 E114,0,65 E115,64,65 E116,128,17
+picture guzik_szary 107 E117,0,65 E118,64,27
+picture pol_szary 107 E119,0,54
+picture cztery_szary 107 E11A,0,65 E11B,64,9
+picture szeroki_niebieski 107 E11C,0,65 E11D,64,65 E11E,128,17
+picture guzik_niebieski 107 E11F,0,65 E120,64,27
+picture pol_niebieski 107 E121,0,54
+picture szeroki_czerwony 107 E122,0,65 E123,64,65 E124,128,17
+picture guzik_czerwony 107 E125,0,65 E126,64,27
+picture pol_czerwony 107 E127,0,54
+picture szeroki_zloty 107 E128,0,65 E129,64,65 E12A,128,17
+picture guzik_zloty 107 E12B,0,65 E12C,64,27
+picture pol_zloty 107 E12D,0,54
+picture cztery_zloty 107 E12E,0,65 E12F,64,9
+picture wielki_zielony 35 E130,0,65 E131,64,65 E132,128,35
+picture wielki_szary 35 E133,0,65 E134,64,65 E135,128,35
+picture maly 107 E136,0,19
+picture karta 35 E137,0,19
+picture karta 53 E138,0,19
+picture karta 71 E139,0,19
+picture karta 89 E13A,0,19
+picture wybrana 35 E13B,0,19
+picture wybrana 89 E13C,0,19
+picture pusta 35 E13D,0,19
+picture pusta 53 E13E,0,19
+picture pusta 71 E13F,0,19
+picture pusta 89 E140,0,19
+picture karta_zwykla 35 E141,0,19
+picture karta_zwykla 53 E142,0,19
+picture karta_zwykla 71 E143,0,19
+picture karta_zwykla 89 E144,0,19
+picture karta_niezwykla 35 E145,0,19
+picture karta_niezwykla 53 E146,0,19
+picture karta_niezwykla 71 E147,0,19
+picture karta_niezwykla 89 E148,0,19
+picture karta_rzadka 35 E149,0,19
+picture karta_rzadka 53 E14A,0,19
+picture karta_rzadka 71 E14B,0,19
+picture karta_rzadka 89 E14C,0,19
+picture karta_epicka 35 E14D,0,19
+picture karta_epicka 53 E14E,0,19
+picture karta_epicka 71 E14F,0,19
+picture karta_epicka 89 E150,0,19
+picture karta_legendarna 35 E151,0,19
+picture karta_legendarna 53 E152,0,19
+picture karta_legendarna 71 E153,0,19
+picture karta_legendarna 89 E154,0,19
+picture karta_mityczna 35 E155,0,19
+picture karta_mityczna 53 E156,0,19
+picture karta_mityczna 71 E157,0,19
+picture karta_mityczna 89 E158,0,19
+picture nisza 54 E159,0,55
+picture opis 54 E15A,0,65 E15B,64,43
+picture notatka 128 E15C,0,65 E15D,0,65 E15E,64,65 E15F,64,65 E160,128,35 E161,128,35
+picture tor 69 E162,0,43
+picture tor 78 E163,0,43
+picture tor 87 E164,0,43
+picture pasek_1 70 E165,0,2
+picture pasek_1 79 E166,0,2
+picture pasek_1 88 E167,0,2
+picture pasek_1 119 E168,0,2
+picture pasek_2 70 E169,0,3
+picture pasek_2 79 E16A,0,3
+picture pasek_2 88 E16B,0,3
+picture pasek_2 119 E16C,0,3
+picture pasek_4 70 E16D,0,5
+picture pasek_4 79 E16E,0,5
+picture pasek_4 88 E16F,0,5
+picture pasek_4 119 E170,0,5
+picture pasek_8 70 E171,0,9
+picture pasek_8 79 E172,0,9
+picture pasek_8 88 E173,0,9
+picture pasek_8 119 E174,0,9
+picture pasek_16 70 E175,0,17
+picture pasek_16 79 E176,0,17
+picture pasek_16 88 E177,0,17
+picture pasek_16 119 E178,0,17
+picture pasek_32 70 E179,0,33
+picture pasek_32 79 E17A,0,33
+picture pasek_32 88 E17B,0,33
+picture pasek_32 119 E17C,0,33
+picture tor_strony 146 E17D,0,65 E17E,64,65 E17F,128,23
+picture strona_1 147 E180,0,2
+picture strona_2 147 E181,0,3
+picture strona_4 147 E182,0,5
+picture strona_8 147 E183,0,9
+picture strona_16 147 E184,0,17
+picture strona_32 147 E185,0,33
+picture strona_64 147 E186,0,65
+picture stopien_tak 79 E187,0,18
+picture stopien_nie 79 E188,0,18
+picture woda_calm_tak 89 E189,0,15
+picture woda_calm_nie 89 E18A,0,15
+picture woda_ice_tak 89 E18B,0,15
+picture woda_ice_nie 89 E18C,0,15
+picture woda_hot_tak 89 E18D,0,15
+picture woda_hot_nie 89 E18E,0,15
+picture woda_storm_tak 89 E18F,0,15
+picture woda_storm_nie 89 E190,0,15
+picture znak_latarnia 91 E191,0,15
+picture szary_latarnia 91 E192,0,15
+picture znak_koral 91 E193,0,15
+picture szary_koral 91 E194,0,15
+picture znak_snieg 91 E195,0,15
+picture szary_snieg 91 E196,0,15
+picture znak_ogien 91 E197,0,15
+picture szary_ogien 91 E198,0,15
+picture znak_burza 91 E199,0,15
+picture szary_burza 91 E19A,0,15
+picture znak_wielka 91 E19B,0,15
+picture szary_wielka 91 E19C,0,15
+picture znak_miejsca 91 E19D,0,15
+picture szary_miejsca 91 E19E,0,15
+picture osoba 77 E19F,0,10
+picture muszelka 55 E1A0,0,12
+picture muszelka 110 E1A1,0,12
+picture mam 45 E1A2,0,9
+picture mam 63 E1A3,0,9
+picture mam 81 E1A4,0,9
+picture mam 99 E1A5,0,9
+picture w_rece 45 E1A6,0,9
+picture w_rece 63 E1A7,0,9
+picture w_rece 81 E1A8,0,9
+picture w_rece 99 E1A9,0,9
+picture zamek 45 E1AA,0,9
+picture zamek 63 E1AB,0,9
+picture zamek 81 E1AC,0,9
+picture zamek 99 E1AD,0,9
+picture w_lewo 109 E1AE,0,14
+picture w_prawo 109 E1AF,0,14
+picture punkty 7 E1B0,0,58
+picture poziom 107 E1B1,0,55
+picture glowa 107 E1B2,0,19
+picture mowi 35 E1B3,0,65 E1B4,64,65 E1B5,128,35
+picture zyczenie_zwykle 54 E1B6,0,65 E1B7,64,43
+picture zyczenie_zwykle 73 E1B8,0,65 E1B9,64,43
+picture zyczenie_zwykle 91 E1BA,0,65 E1BB,64,43
+picture zyczenie_wybrane 54 E1BC,0,65 E1BD,64,43
+picture zyczenie_wybrane 73 E1BE,0,65 E1BF,64,43
+picture zyczenie_wybrane 91 E1C0,0,65 E1C1,64,43
+picture zyczenie_brak 54 E1C2,0,65 E1C3,64,43
+picture zyczenie_brak 73 E1C4,0,65 E1C5,64,43
+picture zyczenie_brak 91 E1C6,0,65 E1C7,64,43
+picture znak_muszelki 55 E1C8,0,13
+picture znak_muszelki 74 E1C9,0,13
+picture znak_muszelki 92 E1CA,0,13
+picture znak_wiedza 55 E1CB,0,13
+picture znak_wiedza 74 E1CC,0,13
+picture znak_wiedza 92 E1CD,0,13
+picture znak_ryba 55 E1CE,0,13
+picture znak_ryba 74 E1CF,0,13
+picture znak_ryba 92 E1D0,0,13
+picture koral 30 E1D1,0,65 E1D2,0,65 E1D3,64,65 E1D4,64,65 E1D5,128,35 E1D6,128,35
+picture galaz_sila_1 30 E1D7,18,65 E1D8,82,8
+picture galaz_sila_2 30 E1D9,0,38
+picture galaz_sila_3 30 E1DA,0,37
+picture galaz_sila_4 30 E1DB,0,37
+picture galaz_szczescie_1 30 E1DC,54,37
+picture galaz_szczescie_2 30 E1DD,36,38
+picture galaz_szczescie_3 30 E1DE,36,37
+picture galaz_szczescie_4 30 E1DF,36,37
+picture galaz_zegluga_1 30 E1E0,72,37
+picture galaz_zegluga_2 30 E1E1,89,38
+picture galaz_zegluga_3 30 E1E2,90,37
+picture galaz_zegluga_4 30 E1E3,90,37
+picture galaz_handel_1 30 E1E4,73,65 E1E5,137,8
+picture galaz_handel_2 30 E1E6,125,38
+picture galaz_handel_3 30 E1E7,126,37
+picture galaz_handel_4 30 E1E8,126,37
+picture galaz_pien_1 30 E1E9,70,25
+picture galaz_pien_2 30 E1EA,67,28
+picture galaz_pien_3 30 E1EB,67,29 E1EC,67,29
+picture galaz_pien_4 30 E1ED,67,29 E1EE,67,29
+picture medal_zamkniety 51 E1EF,0,23
+picture medal_zamkniety 69 E1F0,0,23
+picture medal_zamkniety 87 E1F1,0,23
+picture szczyt_zamkniety 29 E1F2,0,31
+picture medal_otwarty_sila 51 E1F3,0,23
+picture medal_otwarty_sila 69 E1F4,0,23
+picture medal_otwarty_sila 87 E1F5,0,23
+picture medal_mam_sila 51 E1F6,0,23
+picture medal_mam_sila 69 E1F7,0,23
+picture medal_mam_sila 87 E1F8,0,23
+picture medal_pelny_sila 51 E1F9,0,23
+picture medal_pelny_sila 69 E1FA,0,23
+picture medal_pelny_sila 87 E1FB,0,23
+picture szczyt_otwarty_sila 29 E1FC,0,31
+picture szczyt_mam_sila 29 E1FD,0,31
+picture medal_otwarty_szczescie 51 E1FE,0,23
+picture medal_otwarty_szczescie 69 E1FF,0,23
+picture medal_otwarty_szczescie 87 E200,0,23
+picture medal_mam_szczescie 51 E201,0,23
+picture medal_mam_szczescie 69 E202,0,23
+picture medal_mam_szczescie 87 E203,0,23
+picture medal_pelny_szczescie 51 E204,0,23
+picture medal_pelny_szczescie 69 E205,0,23
+picture medal_pelny_szczescie 87 E206,0,23
+picture szczyt_otwarty_szczescie 29 E207,0,31
+picture szczyt_mam_szczescie 29 E208,0,31
+picture medal_otwarty_zegluga 51 E209,0,23
+picture medal_otwarty_zegluga 69 E20A,0,23
+picture medal_otwarty_zegluga 87 E20B,0,23
+picture medal_mam_zegluga 51 E20C,0,23
+picture medal_mam_zegluga 69 E20D,0,23
+picture medal_mam_zegluga 87 E20E,0,23
+picture medal_pelny_zegluga 51 E20F,0,23
+picture medal_pelny_zegluga 69 E210,0,23
+picture medal_pelny_zegluga 87 E211,0,23
+picture szczyt_otwarty_zegluga 29 E212,0,31
+picture szczyt_mam_zegluga 29 E213,0,31
+picture medal_otwarty_handel 51 E214,0,23
+picture medal_otwarty_handel 69 E215,0,23
+picture medal_otwarty_handel 87 E216,0,23
+picture medal_mam_handel 51 E217,0,23
+picture medal_mam_handel 69 E218,0,23
+picture medal_mam_handel 87 E219,0,23
+picture medal_pelny_handel 51 E21A,0,23
+picture medal_pelny_handel 69 E21B,0,23
+picture medal_pelny_handel 87 E21C,0,23
+picture szczyt_otwarty_handel 29 E21D,0,31
+picture szczyt_mam_handel 29 E21E,0,31
+picture szczyt_otwarty_korona 29 E21F,0,31
+picture szczyt_mam_korona 29 E220,0,31
+picture wybor 51 E221,0,23
+picture wybor 69 E222,0,23
+picture wybor 87 E223,0,23
+picture wybor_szczyt 29 E224,0,31
+picture plus 34 E225,0,9
+picture plus 52 E226,0,9
+picture plus 70 E227,0,9
+picture plus 88 E228,0,9
+picture blysk 26 E229,0,37
+picture blysk 44 E22A,0,37
+picture blysk 62 E22B,0,37
+picture blysk 80 E22C,0,37
+picture kropka_tak 67 E22D,0,6
+picture kropka_tak 85 E22E,0,6
+picture kropka_tak 103 E22F,0,6
+picture kropka_nie 67 E230,0,6
+picture kropka_nie 85 E231,0,6
+picture kropka_nie 103 E232,0,6
+picture umie_chwyt 90 E233,0,17
+picture umie_zylka 72 E234,0,17
+picture umie_szarpniecie 54 E235,0,17
+picture umie_zaciecie 36 E236,0,17
+picture umie_zaneta 90 E237,0,17
+picture umie_haczyk 72 E238,0,17
+picture umie_oko 54 E239,0,17
+picture umie_lawica 36 E23A,0,17
+picture umie_wiatr 90 E23B,0,17
+picture umie_luneta 72 E23C,0,17
+picture umie_zryw 54 E23D,0,17
+picture umie_rog 36 E23E,0,17
+picture umie_targowanie 90 E23F,0,17
+picture umie_skarby 72 E240,0,17
+picture umie_mewa 54 E241,0,17
+picture umie_rybka 36 E242,0,17
+picture umie_korona 36 E243,0,17
 letter s 41 5.387 -0.75 8
 letter s 42 4.652 -0.75 7
 letter s 43 5.207 -0.75 8
@@ -167,9 +304,9 @@ letter s 64 4.465 -0.75 7
 letter s 65 4.203 -0.75 7
 letter s 66 2.867 -0.75 6
 letter s 67 4.473 -0.75 7
-letter s 68 4.445 -0.75 8
+letter s 68 4.445 -0.75 7
 letter s 69 1.984 -0.75 4
-letter s 6A 1.984 -1 7
+letter s 6A 1.984 -1 5
 letter s 6B 4.148 -0.75 7
 letter s 6C 1.984 -0.75 4
 letter s 6D 6.492 -0.75 9
@@ -224,7 +361,7 @@ letter s 201D 3.984 -0.75 6
 letter s 27 2.480 -0.75 5
 letter s 3D 4.801 -0.75 7
 letter s 20 1.531 0 0
-tops s 23 41 59 69 78 87 96 146 156 166 176
+tops s 23 41 59 69 78 87 96 110 146 156 166 176
 letter m 41 6.543 -0.75 9
 letter m 42 5.648 -0.75 8
 letter m 43 6.320 -0.75 9
@@ -324,7 +461,7 @@ letter m 201D 4.840 -0.75 7
 letter m 27 3.012 -0.75 5
 letter m 3D 5.828 -0.75 8
 letter m 20 1.859 0 0
-tops m 11 58 113 133
+tops m 11 58 77 95 113 133
 letter l 41 8.656 -0.75 11
 letter l 42 7.477 -0.75 10
 letter l 43 8.367 -0.75 11

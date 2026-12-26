@@ -251,10 +251,12 @@ MARKS = {
 
 
 def build(g):
+    import lowisko_charms
     import lowisko_upgrades
     import lowisko_windows
 
     lowisko_windows.build(g)
+    lowisko_charms.items(g, turned)
     lowisko_upgrades.build(g)
     icons(g)
     things(g)

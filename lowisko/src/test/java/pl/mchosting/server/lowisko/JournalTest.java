@@ -28,6 +28,11 @@ final class JournalTest {
         journal.sights.add("wrak_kutra");
         journal.giants.put(Giant.TUNCZYK, 312);
         journal.scales = 2;
+        journal.practice = 7_250;
+        journal.skills.putAll(Map.of(Skill.ZANETA, 3, Skill.HACZYK, 1));
+        journal.golden = 41;
+        journal.wishes = 2;
+        journal.horn = 1_798_300_000L;
         return journal;
     }
 
@@ -58,9 +63,42 @@ final class JournalTest {
         assertEquals(journal.dry, back.dry);
         assertEquals(journal.paid, back.paid);
         assertEquals(journal.bait, back.bait);
+        assertEquals(7_250, back.practice);
+        assertEquals(Map.of(Skill.ZANETA, 3, Skill.HACZYK, 1), back.skills);
+        assertEquals(18, back.value(Skill.ZANETA));
+        assertEquals(41, back.golden);
+        assertEquals(2, back.wishes);
+        assertEquals(1_798_300_000L, back.horn);
         // What was given stays given.
         assertTrue(Tasks.settle(back).isEmpty());
         assertEquals(0, Bait.refresh(back, 20_812));
+    }
+
+    /** Journals from before the tree of skills: what the player had done is worth its levels. */
+    @Test
+    void anOldJournalGetsItsLevels() {
+        Journal journal = played();
+        String old = journal.write()
+                .replaceAll(",\"practice\":\\d+", "")
+                .replaceAll(",\"skills\":\\{[^}]*}", "")
+                .replaceAll(",\"(golden|wishes|horn)\":\\d+", "");
+        assertFalse(old.contains("practice") || old.contains("skills") || old.contains("horn"), old);
+        Journal.Read read = Journal.read(old);
+        assertFalse(read.damaged());
+        Journal back = read.journal();
+        assertEquals(Practice.before(journal), back.practice);
+        assertTrue(Practice.level(back.practice) > 1);
+        assertEquals(Map.of(), back.skills);
+        assertEquals(Practice.level(back.practice) - 1, Skills.points(back));
+    }
+
+    /** More steps than levels cannot come from playing. */
+    @Test
+    void aDamagedTreeIsCutToWhatItCanBe() {
+        String saved = played().write().replace("\"zaneta\":3", "\"zaneta\":99");
+        Journal back = Journal.read(saved).journal();
+        assertTrue(back.level(Skill.ZANETA) <= Skill.ZANETA.most());
+        assertTrue(Skills.points(back) >= 0);
     }
 
     @Test

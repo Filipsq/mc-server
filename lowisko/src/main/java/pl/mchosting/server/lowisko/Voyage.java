@@ -65,7 +65,7 @@ final class Voyage {
             // The first look at the map already shows the island one starts on.
             around(squares, Island.PORT.x, Island.PORT.z, ISLAND);
         }
-        around(squares, x, z, SIGHT + LANTERN * journal.level(Upgrade.LATARNIA));
+        around(squares, x, z, SIGHT + LANTERN * journal.level(Upgrade.LATARNIA) + journal.value(Skill.LUNETA));
         List<Isle.Sight> found = new ArrayList<>();
         for (Isle.Sight sight : sights) {
             if (Math.hypot(sight.x() - x, sight.z() - z) <= sight.near() && journal.sights.add(sight.id())) {

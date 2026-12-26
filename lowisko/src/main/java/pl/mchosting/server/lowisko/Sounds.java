@@ -243,10 +243,23 @@ final class Sounds {
         vanilla(player, Sound.ITEM_GOAT_HORN_SOUND_3, 0.7f, 0.8f);
     }
 
+    /** The gull comes for the fish. */
+    static void gull(Player player) {
+        vanilla(player, Sound.ENTITY_PARROT_FLY, 1, 0.8f);
+        vanilla(player, Sound.ENTITY_DOLPHIN_AMBIENT, 0.5f, 1.9f);
+    }
+
     /** The power of a rod did something: a small bright sound that lies well over the music. */
     static void power(Player player) {
         vanilla(player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 1.2f);
         vanilla(player, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.5f, 1.6f);
+    }
+
+    /** One hard pull at the rod. */
+    static void yank(Player player) {
+        vanilla(player, Sound.ITEM_CROSSBOW_SHOOT, 0.7f, 0.8f);
+        vanilla(player, Sound.ENTITY_FISHING_BOBBER_RETRIEVE, 0.9f, 0.7f);
+        vanilla(player, Sound.ENTITY_DOLPHIN_SPLASH, 0.6f, 1.3f);
     }
 
     static void frost(Player player) {

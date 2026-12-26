@@ -76,13 +76,13 @@ final class NetWindow extends Window {
                     "W siatce jest jeszcze " + Words.fish(net.size() - SHOWN) + ".",
                     WindowArt.SOFT);
         }
-        int hold = journal.level(Upgrade.LADOWNIA);
+        int extra = Shop.extra(journal);
         art.text(
                 WindowArt.Size.S,
                 176,
                 13,
-                hold == 0 ? "Ładownia z lodem: lepsze ceny." : "Ładownia: ceny wyższe o " + hold * Shop.ICE + "%.",
-                hold == 0 ? WindowArt.SOFT : WindowArt.GREEN);
+                extra == 0 ? "Ładownia z lodem: lepsze ceny." : "Rybak płaci Ci o " + extra + "% więcej.",
+                extra == 0 ? WindowArt.SOFT : WindowArt.GREEN);
     }
 
     @Override

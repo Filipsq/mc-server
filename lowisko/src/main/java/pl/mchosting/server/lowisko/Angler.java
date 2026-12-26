@@ -40,6 +40,12 @@ final class Angler {
     /** A click this fast gives a better start. */
     private static final int QUICK = 13;
 
+    /** A click this fast pulls out the fish at once, for whoever has learned {@link Skill#ZACIECIE}. */
+    private static final int SNAP = 7;
+
+    /** Ticks until a fish of a shoal bites. */
+    private static final int SHOAL = 10;
+
     /** What the first fights explain on the screen. */
     private static final List<String> LESSONS = List.of(
             "<white>Trzymaj <yellow><b>SPACJĘ</b></yellow>: w prawo, puść: w lewo",
@@ -84,6 +90,8 @@ final class Angler {
     private boolean wasFrozen;
     private boolean wasSaved;
     private boolean called;
+    private boolean snapped;
+    private boolean yanked;
     private final Knack knack = new Knack();
     private Knack.Bite bite;
     private FishShow show;
@@ -145,9 +153,16 @@ final class Angler {
 
     private void wait(boolean again) {
         phase = Phase.WAITING;
-        left = journal.rod.wait(random.nextInt(WAIT_MIN, WAIT_MAX + 1)) + (again ? 20 : 0);
-        called = !again && knack.calls(journal.rod.power);
-        if (called) {
+        left = journal.wait(random.nextInt(WAIT_MIN, WAIT_MAX + 1)) + (again ? 20 : 0);
+        int shoal = again ? 0 : knack.swarm();
+        called = !again && shoal == 0 && knack.calls(journal.rod.power);
+        if (shoal > 0) {
+            left = SHOAL;
+            player.sendActionBar(Texts.text("<#7beb80><b>Ławica!</b> <white>"
+                    + (shoal == 1
+                            ? "To już ostatnia z niej"
+                            : "Bierze od razu, a po niej jeszcze " + Words.fish(shoal - 1))));
+        } else if (called) {
             left /= 2;
             Sounds.siren(player);
             player.sendActionBar(Texts.text("<#5fe0c8><b>Śpiew syreny</b> <white>woła następną rybę"));
@@ -175,18 +190,52 @@ final class Angler {
     boolean pull() {
         if (phase == Phase.BITE) {
             // The click of a player with a slow connection comes later.
-            hooked(BITE - left <= QUICK + Math.min(4, player.getPing() / 50));
+            int late = BITE - left - Math.min(4, player.getPing() / 50);
+            if (late <= SNAP
+                    && journal.can(Skill.ZACIECIE)
+                    && fish.species().rarity.compareTo(Rarity.RZADKA) <= 0) {
+                // In the next tick: the game is still busy with this click and its own line.
+                snapped = true;
+            } else {
+                hooked(late <= QUICK);
+            }
             return true;
         }
         if (phase == Phase.FIGHT) {
+            yank(reel);
             return true;
         }
         if (phase == Phase.BIG && !duel.loose()) {
-            strike();
+            if (duel.struck && duel.pulls()) {
+                yank(duel.reel);
+            } else {
+                strike();
+            }
             return true;
         }
         stop();
         return false;
+    }
+
+    /** One hard pull in the middle of a fight, see {@link Skill#SZARPNIECIE}. */
+    private void yank(Reel round) {
+        if (round.yank()) {
+            yanked = true;
+            Sounds.yank(player);
+            surface().getWorld().spawnParticle(Particle.SPLASH, surface(), 40, 0.5, 0.1, 0.5, 0.1);
+            surface().getWorld().spawnParticle(Particle.CRIT, surface().add(0, 0.5, 0), 14, 0.3, 0.3, 0.3, 0.3);
+        }
+    }
+
+    /** The golden fish brings one of this kind: it leaps out of the water in front of the player, wherever they are. */
+    void gift(Species species) {
+        reelIn();
+        endShow();
+        Location water = player.getLocation();
+        double yaw = Math.toRadians(water.getYaw());
+        water.add(-Math.sin(yaw) * 3, 0, Math.cos(yaw) * 3);
+        water.setY(Harbour.SEA + 0.95);
+        caught(Fish.of(species, Optional.empty(), random), water, false);
     }
 
     /** Takes the line out of the water by itself, unless a fish is on it: the boat wants to move. */
@@ -200,13 +249,7 @@ final class Angler {
     private void hooked(boolean quick) {
         phase = Phase.FIGHT;
         reel = new Reel(
-                fish.species().rarity.fight,
-                level,
-                journal.rod.field(level.field),
-                quick,
-                fights == 0,
-                journal.rod.power,
-                random);
+                fish.species().rarity.fight, level, journal.grip(level), quick, fights == 0, journal.rod.power, random);
         cast = hook.getLocation().toVector();
         pressed = false;
         wasInside = true;
@@ -218,6 +261,8 @@ final class Angler {
         String above = quick ? "<gradient:#6beb6b:#c9ffb0><b>Szybkie zacięcie!" : "";
         if (fights < LESSONS.size()) {
             title(above, LESSONS.get(fights), 60);
+        } else if (journal.can(Skill.SZARPNIECIE) && !yanked) {
+            title(above, "<white>W polu kliknij <yellow><b>prawym</b></yellow>: <#ff8a76>szarpnięcie", 40);
         } else if (quick) {
             title("", above, 16);
         }
@@ -303,13 +348,25 @@ final class Angler {
         fish = bite.fish();
         ordered = null;
         phase = Phase.BITE;
+        snapped = false;
         if (bite.sign()) {
-            spark(Knack.sign(journal.rod.power));
+            spark(Knack.sign(journal.rod.power, bite));
         }
         left = BITE;
         splash(14);
         Sounds.bite(player);
-        title("<yellow><b>!", "<white>Bierze! Kliknij <yellow><b>prawym", BITE - 6);
+        if (journal.can(Skill.OKO)) {
+            // The eye of the angler sees through the water.
+            Rarity rarity = fish.species().rarity;
+            String colour = String.format("<#%06x>", bite.chest() > 0 ? WindowArt.GOLD : rarity.colour);
+            title(
+                    colour + "<b>!",
+                    colour + (bite.chest() > 0 ? "Skrzynia!" : rarity.label + " ryba!")
+                            + " <white>Kliknij <yellow><b>prawym",
+                    BITE - 6);
+        } else {
+            title("<yellow><b>!", "<white>Bierze! Kliknij <yellow><b>prawym", BITE - 6);
+        }
     }
 
     /** What takes the hook here: the luck of the player says how rare it is, the place says which fish. */
@@ -373,6 +430,17 @@ final class Angler {
     }
 
     private void biting() {
+        if (snapped) {
+            snapped = false;
+            Location water = surface();
+            Knack.Bite prize = bite;
+            hook.remove();
+            stop();
+            Sounds.hook(player, true);
+            title("", "<#ff8a76><b>Błyskawiczne zacięcie!", 20);
+            land(prize, water, true);
+            return;
+        }
         // The float is held under water, and lets go now and then.
         if (left % 9 > 2) {
             hook.setVelocity(new Vector(0, -0.12, 0));
@@ -403,13 +471,25 @@ final class Angler {
         Knack.Bite prize = bite;
         hook.remove();
         stop();
-        if (caught && prize.chest() > 0) {
-            treasure(prize.chest(), water);
-        } else if (caught) {
-            caught(prize.fish(), water, perfect);
-            prize.second().ifPresent(other -> second(other, water));
+        if (caught) {
+            land(prize, water, perfect);
         } else {
             escaped("Ryba się zerwała");
+        }
+    }
+
+    /** Whatever was on the line is out of the water. */
+    private void land(Knack.Bite prize, Location water, boolean perfect) {
+        if (prize.chest() > 0) {
+            treasure(prize.chest(), water);
+            return;
+        }
+        caught(prize.fish(), water, perfect);
+        prize.second().ifPresent(other -> second(other, water));
+        if (knack.gathers(journal, perfect, random)) {
+            spark("<#7beb80><b>Ławica!</b> <white>Pięć następnych ryb bierze od razu");
+            water.getWorld().spawnParticle(Particle.FISHING, water, 60, 2.2, 0, 2.2, 0.05);
+            water.getWorld().spawnParticle(Particle.BUBBLE_POP, water, 40, 2, 0.05, 2, 0.02);
         }
     }
 
@@ -478,8 +558,14 @@ final class Angler {
         water.getWorld().spawnParticle(Particle.SPLASH, water, 40, 0.4, 0.1, 0.4, 0.1);
         Sounds.caught(player, water, species.rarity, prize.mutation().isPresent(), first, perfect);
         player.sendActionBar(Texts.text(""));
+        int learned = Practice.fish(species.rarity, first, perfect);
         show = new FishShow(
-                game, player, landed, water, Texts.card(landed, first, record, perfect, note.value(), strained));
+                game,
+                player,
+                landed,
+                water,
+                Texts.card(landed, first, record, perfect, note.value(), strained, learned));
+        game.practise(player, learned);
         reward(knack.caught(journal.rod.power, note, perfect));
         if (journal.rod.power == Power.ZAR) {
             water.getWorld().spawnParticle(Particle.FLAME, water, 30, 0.3, 0.3, 0.3, 0.06);
@@ -510,15 +596,18 @@ final class Angler {
         game.caught(player, note);
         boolean first = note.first();
         boolean record = note.best() && !first;
+        int learned = Practice.fish(landed.species().rarity, first, false);
+        game.practise(player, learned);
         next = () -> new FishShow(
-                game, player, landed, water, Texts.card(landed, first, record, false, note.value(), strained));
+                game, player, landed, water, Texts.card(landed, first, record, false, note.value(), strained, learned));
         spark("<#ff7fa8><b>Dwa haczyki!</b> <white>Druga ryba: <b>" + landed.species().label + "</b>, "
                 + Fish.weight(landed.kilograms()));
     }
 
-    /** The magnetic rod pulled out a chest. */
+    /** The magnetic rod or a lucky hand pulled out a chest. */
     private void treasure(long shells, Location water) {
         journal.purse = journal.purse.plus(shells);
+        game.practise(player, Practice.CHEST);
         water.getWorld().spawnParticle(Particle.SPLASH, water, 40, 0.4, 0.1, 0.4, 0.1);
         player.sendActionBar(Texts.text(""));
         chest = new ChestShow(game, player, water, shells);

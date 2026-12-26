@@ -130,6 +130,49 @@ final class KnackTest {
     }
 
     @Test
+    void treasuresFromTheSeaBedComeAsOftenAsTheWordsSay() {
+        for (int level = 1; level <= Skill.SKARBY.most(); level++) {
+            Journal journal = with(Rod.PATYK);
+            journal.skills.put(Skill.SKARBY, level);
+            Knack knack = new Knack();
+            Random random = new Random(12);
+            int chests = 0;
+            for (int i = 0; i < 40_000; i++) {
+                Knack.Bite bite = knack.bite(Island.ZATOKA, journal, random);
+                if (bite.chest() > 0) {
+                    chests++;
+                    assertFalse(Knack.sign(Power.BRAK, bite).isEmpty());
+                }
+            }
+            assertEquals(Skill.SKARBY.value(level), 40_000.0 / chests, 6);
+        }
+    }
+
+    @Test
+    void aShoalComesAfterPerfectFightsAndNeverInsideAnother() {
+        Journal journal = with(Rod.PATYK);
+        Random random = new Random(13);
+        Knack knack = new Knack();
+        for (int i = 0; i < 200; i++) assertFalse(knack.gathers(journal, true, random));
+        journal.skills.put(Skill.LAWICA, 1);
+        for (int i = 0; i < 200; i++) assertFalse(knack.gathers(journal, false, random));
+        int shoals = 0;
+        for (int i = 0; i < 6000; i++) {
+            if (!knack.gathers(journal, true, random)) {
+                assertEquals(0, knack.swarm());
+                continue;
+            }
+            shoals++;
+            for (int left = Knack.SWARM; left > 0; left--) {
+                assertEquals(left, knack.swarm());
+                if (left > 1) assertFalse(knack.gathers(journal, true, random));
+            }
+            assertEquals(0, knack.swarm());
+        }
+        assertEquals(6000.0 / Knack.SHOAL, shoals, 120);
+    }
+
+    @Test
     void theTitanPullsOutHeavierFish() {
         double[] sum = new double[2];
         for (int i = 0; i < 2; i++) {
@@ -150,9 +193,10 @@ final class KnackTest {
             Knack knack = new Knack();
             Random random = new Random(11);
             for (int i = 0; i < 3000; i++) {
-                if (knack.bite(Island.PORT, journal, random).sign()) {
-                    assertFalse(Knack.sign(rod.power).isEmpty(), rod.label);
-                    Texts.text(Knack.sign(rod.power));
+                Knack.Bite bite = knack.bite(Island.PORT, journal, random);
+                if (bite.sign()) {
+                    assertFalse(Knack.sign(rod.power, bite).isEmpty(), rod.label);
+                    Texts.text(Knack.sign(rod.power, bite));
                 }
             }
         }

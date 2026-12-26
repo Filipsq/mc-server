@@ -51,7 +51,7 @@ final class Beast {
     private static final double LINE = 26;
 
     /** Blocks it can be seen from. */
-    private static final double SEEN = 112;
+    static final double SEEN = 112;
 
     private final Giants giants;
     final Giant giant;
@@ -370,11 +370,10 @@ final class Beast {
     }
 
     private void round(Duel duel, boolean first) {
-        double field = duel.journal.rod.field(duel.level.field);
         duel.reel = new Reel(
                 giant.fight(bout.won(), giant.tires(duel.journal)),
                 duel.level,
-                field,
+                duel.journal.grip(duel.level),
                 first,
                 false,
                 duel.journal.rod.power,

@@ -64,6 +64,8 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private final Boats boats = new Boats(this);
     private final Giants giants = new Giants(this);
     private final Cheers cheers = new Cheers(this);
+    private final Levels levels = new Levels(this);
+    private final Charms charms = new Charms(this);
     private final List<Part> parts = List.of(
             new Mood(this),
             new Tackle(this),
@@ -72,6 +74,9 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             new Chart(this),
             new Market(this),
             new Panel(this),
+            levels,
+            charms,
+            new Pet(this),
             cheers);
     private JournalStore store;
     private int ticks;
@@ -248,6 +253,10 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return boats;
     }
 
+    Boats boats() {
+        return boats;
+    }
+
     Giants giants() {
         return giants;
     }
@@ -258,6 +267,11 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
 
     Cheers cheers() {
         return cheers;
+    }
+
+    /** The player has done something that teaches an angler; see {@link Practice}. */
+    void practise(Player player, int amount) {
+        journal(player).ifPresent(journal -> levels.gain(player, journal, amount));
     }
 
     private void tick() {
@@ -394,6 +408,9 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         // The card of the fish comes first.
         cheers.hush(player, 60);
         Tasks.settle(journal).forEach(prize -> cheers.prize(player, prize));
+        if (Wish.comes(journal)) {
+            charms.golden(player);
+        }
     }
 
     /** A click with something else than the rod in the hand. */

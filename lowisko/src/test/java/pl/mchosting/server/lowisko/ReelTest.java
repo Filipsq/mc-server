@@ -18,7 +18,7 @@ final class ReelTest {
     }
 
     private static Reel reel(Rarity rarity, FightLevel level, Random random) {
-        return new Reel(rarity.fight, level, level.field, false, false, Power.BRAK, random);
+        return new Reel(rarity.fight, level, Grip.of(level.field), false, false, Power.BRAK, random);
     }
 
     /** Plays one fight; what the hand does arrives a number of ticks late. */
@@ -99,7 +99,7 @@ final class ReelTest {
             Reel first = new Reel(
                     Rarity.MITYCZNA.fight,
                     FightLevel.TRUDNY,
-                    FightLevel.TRUDNY.field,
+                    Grip.of(FightLevel.TRUDNY.field),
                     false,
                     true,
                     Power.BRAK,
@@ -143,7 +143,7 @@ final class ReelTest {
                 Reel reel = new Reel(
                         rarity.fight,
                         FightLevel.SREDNI,
-                        1,
+                        Grip.of(1),
                         false,
                         true,
                         lamp == 0 ? Power.BRAK : Power.SWIATLO,
@@ -159,7 +159,8 @@ final class ReelTest {
 
     @Test
     void theFrostHoldsTheFishStill() {
-        Reel reel = new Reel(Rarity.MITYCZNA.fight, FightLevel.SREDNI, 0.3, false, true, Power.MROZ, new Random(2));
+        Reel reel = new Reel(
+                Rarity.MITYCZNA.fight, FightLevel.SREDNI, Grip.of(0.3), false, true, Power.MROZ, new Random(2));
         int frozen = 0;
         int first = 0;
         for (int i = 0; i < Reel.FROST * 2 && reel.state() == Reel.State.FIGHTING; i++) {
@@ -177,9 +178,46 @@ final class ReelTest {
     }
 
     @Test
+    void oneHardPullInAFightAndOnlyWithTheFishInTheField() {
+        Reel reel = new Reel(
+                Rarity.EPICKA.fight, FightLevel.SREDNI, new Grip(0.3, 1, 0.2), false, false, Power.BRAK, new Random(5));
+        assertFalse(reel.yank(), "the fight has not begun");
+        reel.tick(true);
+        while (reel.inside()) reel.tick(true);
+        assertFalse(reel.yank(), "the fish is outside");
+        while (!reel.inside()) reel.tick(reel.fish() > reel.field() + reel.width() / 2);
+        double before = reel.progress();
+        assertTrue(reel.yank());
+        assertEquals(before + 0.2, reel.progress(), 1e-9);
+        assertFalse(reel.yank(), "only once");
+        Reel plain = reel(Rarity.EPICKA, FightLevel.SREDNI, new Random(5));
+        plain.tick(true);
+        assertFalse(plain.yank(), "nobody pulls who has not learned it");
+    }
+
+    @Test
+    void aStrongLineLosesLess() {
+        double[] left = new double[2];
+        for (int strong = 0; strong < 2; strong++) {
+            Reel reel = new Reel(
+                    Rarity.EPICKA.fight,
+                    FightLevel.SREDNI,
+                    new Grip(0.05, strong == 0 ? 1 : 0.64, 0),
+                    true,
+                    false,
+                    Power.BRAK,
+                    new Random(6));
+            for (int i = 0; i < 40; i++) reel.tick(true);
+            left[strong] = reel.progress();
+        }
+        assertTrue(left[1] > left[0], left[0] + " " + left[1]);
+        assertEquals(0.64, (Reel.QUICK_START - left[1]) / (Reel.QUICK_START - left[0]), 0.12);
+    }
+
+    @Test
     void theObsidianLineHoldsOnce() {
-        Reel reel =
-                new Reel(Rarity.MITYCZNA.fight, FightLevel.TRUDNY, 0.05, false, false, Power.OBSYDIAN, new Random(2));
+        Reel reel = new Reel(
+                Rarity.MITYCZNA.fight, FightLevel.TRUDNY, Grip.of(0.05), false, false, Power.OBSYDIAN, new Random(2));
         assertFalse(reel.saved());
         play(reel, 0, (bar, moving, tick) -> tick < 2);
         assertTrue(reel.saved());

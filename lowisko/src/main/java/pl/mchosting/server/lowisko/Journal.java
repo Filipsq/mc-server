@@ -77,7 +77,12 @@ final class Journal {
             "paid",
             "oddities",
             "bait",
-            "baitDay");
+            "baitDay",
+            "practice",
+            "skills",
+            "golden",
+            "wishes",
+            "horn");
 
     Purse purse = Purse.EMPTY;
 
@@ -145,6 +150,20 @@ final class Journal {
 
     long baitDay = -1;
 
+    /** Experience, see {@link Practice}. */
+    long practice;
+
+    /** Steps learned in the tree of skills; none for what is not learned. See {@link #level(Skill)}. */
+    final Map<Skill, Integer> skills = new EnumMap<>(Skill.class);
+
+    /** Fish caught since the last golden one, and golden ones that still wait for a wish; see {@link Skill#RYBKA}. */
+    int golden;
+
+    int wishes;
+
+    /** When the horn can be blown again, in seconds since 1970; see {@link Skill#ROG}. */
+    long horn;
+
     private int version = VERSION;
     private JsonObject unknown = new JsonObject();
 
@@ -152,8 +171,34 @@ final class Journal {
         return upgrades.getOrDefault(upgrade, 0);
     }
 
+    int level(Skill skill) {
+        return skills.getOrDefault(skill, 0);
+    }
+
+    boolean can(Skill skill) {
+        return level(skill) > 0;
+    }
+
+    /** What the skill gives at the level the player has, 0 without it. */
+    int value(Skill skill) {
+        return skill.value(level(skill));
+    }
+
     int luck() {
-        return Luck.of(rod, album.lucky(), bait > 0);
+        return Luck.of(rod, album.lucky(), bait > 0, value(Skill.HACZYK));
+    }
+
+    /** Ticks until the next bite, for this player with this rod. */
+    int wait(int ticks) {
+        return rod.wait(ticks) * (100 - value(Skill.ZANETA)) / 100;
+    }
+
+    /** The hand of this player in a fight. */
+    Grip grip(FightLevel level) {
+        return new Grip(
+                rod.field(level.field) * (100 + value(Skill.CHWYT)) / 100,
+                1 - value(Skill.ZYLKA) / 100.0,
+                value(Skill.SZARPNIECIE) / 100.0);
     }
 
     /** The rarity of the fish that bites now on an island; uses up one fresh bait. */
@@ -286,6 +331,13 @@ final class Journal {
         out.add("oddities", ids(oddities));
         out.addProperty("bait", bait);
         out.addProperty("baitDay", baitDay);
+        out.addProperty("practice", practice);
+        JsonObject learned = new JsonObject();
+        skills.forEach((skill, level) -> learned.addProperty(id(skill), level));
+        out.add("skills", learned);
+        out.addProperty("golden", golden);
+        out.addProperty("wishes", wishes);
+        out.addProperty("horn", horn);
         return out.toString();
     }
 
@@ -370,6 +422,18 @@ final class Journal {
         journal.oddities.addAll(parts.all("oddities", Mutation.class));
         journal.bait = (int) parts.whole("bait", 0, Bait.MOST, 0);
         journal.baitDay = parts.whole("baitDay", -1, Long.MAX_VALUE, -1);
+        journal.practice = parts.whole("practice", 0, Practice.MOST, Practice.before(journal));
+        Parts learned = new Parts(parts.object("skills"));
+        for (Skill skill : Skill.values()) {
+            int level = (int) learned.whole(id(skill), 0, skill.most(), 0);
+            if (level > 0) {
+                journal.skills.put(skill, level);
+            }
+        }
+        parts.repaired += learned.repaired;
+        journal.golden = (int) parts.whole("golden", 0, Integer.MAX_VALUE, 0);
+        journal.wishes = (int) parts.whole("wishes", 0, Integer.MAX_VALUE, 0);
+        journal.horn = parts.whole("horn", 0, Long.MAX_VALUE, 0);
         for (Map.Entry<String, JsonElement> other : in.entrySet()) {
             if (!KNOWN.contains(other.getKey())) {
                 journal.unknown.add(other.getKey(), other.getValue());

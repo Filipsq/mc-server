@@ -29,6 +29,14 @@ final class Wake {
         if (pace > CALM) {
             water(vessel, world, fast, age, random);
         }
+        if (vessel.sprints) {
+            double half = vessel.look.length() / 2;
+            double side = vessel.look.width() / 2;
+            Location stern = vessel.at(random.nextDouble(-side, side), 0, -half - 0.4);
+            stern.setY(Vessel.WATER + 0.1);
+            world.spawnParticle(Particle.SPLASH, stern, 14, 0.4, 0.1, 0.4, 0.15);
+            world.spawnParticle(Particle.FISHING, stern, 4, 0.4, 0.02, 0.4, 0.06);
+        }
         if (vessel.hull.bump() > 0.1) {
             play(world, middle, Sound.ENTITY_BOAT_PADDLE_LAND, 0.7f, 0.65f);
             world.spawnParticle(Particle.SPLASH, vessel.at(0, 0.1, vessel.look.length() / 2), 20, 0.5, 0.1, 0.5, 0);
@@ -49,6 +57,19 @@ final class Wake {
         engine(vessel, world, middle, fast, age, random);
         if (age % 130 == vessel.owner.hashCode() % 60 + 60) {
             play(world, middle, Sound.BLOCK_BARREL_OPEN, 0.13f, 0.5f + random.nextFloat() * 0.2f);
+        }
+    }
+
+    /** A sprint begins. */
+    static void sprint(Vessel vessel) {
+        Location middle = vessel.middle();
+        World world = middle.getWorld();
+        play(world, middle, Sound.ITEM_TRIDENT_RIPTIDE_2, 0.4f, 0.9f);
+        play(world, middle, Sound.ENTITY_PLAYER_SPLASH_HIGH_SPEED, 0.35f, 0.8f);
+        for (int way = -1; way <= 1; way += 2) {
+            Location stern = vessel.at(way * vessel.look.width() / 2, 0, -vessel.look.length() / 2);
+            stern.setY(Vessel.WATER + 0.2);
+            world.spawnParticle(Particle.SPLASH, stern, 40, 0.5, 0.2, 0.5, 0.2);
         }
     }
 

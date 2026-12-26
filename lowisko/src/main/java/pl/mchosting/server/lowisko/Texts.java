@@ -77,8 +77,10 @@ final class Texts {
      *
      * @param worth its price in shells
      * @param strained the rod was too weak for the fish that bit and pulled out a smaller one
+     * @param learned the experience it brought
      */
-    static Component card(Fish fish, boolean first, boolean record, boolean perfect, long worth, boolean strained) {
+    static Component card(
+            Fish fish, boolean first, boolean record, boolean perfect, long worth, boolean strained, int learned) {
         Rarity rarity = fish.species().rarity;
         TextComponent.Builder card = Component.text()
                 .append(Component.text(
@@ -95,7 +97,10 @@ final class Texts {
                                 mutation.label + " ×" + mutation.worth, TextColor.color(mutation.colour))));
         card.appendNewline()
                 .append(Component.text("Wartość: ", TextColor.color(0xAEB9C7)))
-                .append(Component.text(shells(worth), TextColor.color(0xFFC93C)));
+                .append(Component.text(shells(worth), TextColor.color(0xFFC93C)))
+                .appendNewline()
+                .append(Component.text("Doświadczenie: ", TextColor.color(0xAEB9C7)))
+                .append(Component.text("+" + learned + " XP", TextColor.color(0x7BEB80)));
         if (strained) {
             card.appendNewline().append(Component.text("Za ciężka na tę wędkę:", TextColor.color(0xFF9E4A)));
             card.appendNewline().append(Component.text("wyciągnięto mniejszą", TextColor.color(0xFF9E4A)));

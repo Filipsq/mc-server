@@ -132,12 +132,17 @@ final class GiantRig {
      * @param raise how far above the place of the entity the middle is
      */
     List<Matrix4f> bend(Pose pose, double raise) {
+        return bend(pose, raise, 1);
+    }
+
+    /** The same for a fish that is {@code size} times as long. */
+    List<Matrix4f> bend(Pose pose, double raise, double size) {
         Matrix4f whole = new Matrix4f()
                 .translate(0, (float) raise, 0)
                 .rotateY((float) pose.heading())
                 .rotateX((float) -pose.pitch())
                 .rotateZ((float) pose.roll())
-                .scale(scale);
+                .scale((float) (scale * size));
         List<Matrix4f> joints = new ArrayList<>();
         List<Matrix4f> shown = new ArrayList<>();
         long links = parts.stream().filter(Part::link).count();

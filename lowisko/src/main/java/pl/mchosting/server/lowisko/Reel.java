@@ -53,7 +53,7 @@ final class Reel {
 
     private final Rarity.Fight fight;
     private final FightLevel level;
-    private final double width;
+    private final Grip grip;
     private final boolean lesson;
     private final Power power;
     private final int warning;
@@ -74,11 +74,12 @@ final class Reel {
     private int fought;
     private int frozen;
     private boolean saved;
+    private boolean yanked;
     private double progress;
     private State state = State.FIGHTING;
 
     /**
-     * @param width the width of the player's field, as a part of the bar
+     * @param grip the hand of the player: how wide the field is, and what they have learned
      * @param quick whether the player reacted to the bite quickly
      * @param lesson the first fight of a player, which cannot be lost
      * @param power of the rod; some change the fight
@@ -86,20 +87,20 @@ final class Reel {
     Reel(
             Rarity.Fight fight,
             FightLevel level,
-            double width,
+            Grip grip,
             boolean quick,
             boolean lesson,
             Power power,
             RandomGenerator random) {
         this.fight = fight;
         this.level = level;
-        this.width = width;
+        this.grip = grip;
         this.lesson = lesson;
         this.power = power;
         // Never longer than its shortest rest, or it would dash without a warning.
         this.warning = power == Power.SWIATLO ? Math.min(LIGHT, fight.restMin() - 1) : WARNING;
         this.random = random;
-        this.field = 0.5 - width / 2;
+        this.field = 0.5 - grip.width() / 2;
         this.progress = quick ? QUICK_START : START;
         this.rest = fight.restMin();
     }
@@ -131,7 +132,7 @@ final class Reel {
         } else {
             slipped = true;
             if (++outside > SLACK && !lesson) {
-                progress -= LOSS * level.loss;
+                progress -= LOSS * level.loss * grip.loss();
             }
         }
         progress = Math.clamp(progress, 0, 1);
@@ -147,10 +148,24 @@ final class Reel {
         return state;
     }
 
+    /**
+     * One hard pull ({@link Skill#SZARPNIECIE}): once in a fight and only while the fish is in the field.
+     *
+     * @return false if nothing happened; then it can still be done
+     */
+    boolean yank() {
+        if (yanked || grip.yank() == 0 || !begun || state != State.FIGHTING || !inside()) {
+            return false;
+        }
+        yanked = true;
+        progress = Math.min(1, progress + grip.yank());
+        return true;
+    }
+
     private void moveField(boolean held) {
         drift = (drift + (held ? PUSH : -PUSH)) * DRAG;
         field += drift;
-        double end = 1 - width;
+        double end = 1 - grip.width();
         if (field < 0 || field > end) {
             field = Math.clamp(field, 0, end);
             drift *= -BOUNCE;
@@ -184,7 +199,7 @@ final class Reel {
     }
 
     boolean inside() {
-        return fish >= field && fish <= field + width;
+        return fish >= field && fish <= field + grip.width();
     }
 
     double field() {
@@ -192,7 +207,7 @@ final class Reel {
     }
 
     double width() {
-        return width;
+        return grip.width();
     }
 
     double fish() {

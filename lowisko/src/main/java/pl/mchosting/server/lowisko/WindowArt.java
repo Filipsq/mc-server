@@ -110,6 +110,11 @@ final class WindowArt {
 
     /** A picture with its left edge at {@code x}; {@code top} has to be one of the heights it was made for. */
     WindowArt picture(String name, int top, double x) {
+        return picture(name, top, x, WHITE);
+    }
+
+    /** A picture that is tinted: only what is white in it gets the colour itself. */
+    WindowArt picture(String name, int top, double x, int colour) {
         List<Part> parts = PICTURES.get(name + "@" + top);
         if (parts == null) {
             throw new IllegalArgumentException("no picture " + name + " at " + top);
@@ -120,7 +125,7 @@ final class WindowArt {
             line.appendCodePoint(part.code);
             pen += part.advance;
         }
-        write(line, FONT, WHITE);
+        write(line, FONT, colour);
         return this;
     }
 
