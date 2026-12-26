@@ -42,10 +42,24 @@ final class SeaGenerator extends ChunkGenerator {
         return chunks;
     }
 
-    /** The chunks of the first {@link Lagoon}; all others are the same. */
+    /** The chunks of the first {@link Lagoon}; all others are the same. At first nobody has a plot, see {@link Vacant}. */
     private synchronized Map<Chunk, List<Placed>> settlement() {
         if (settlement == null) {
             settlement = sorted(Lagoon.plan()::each);
+            for (int place = 0; place < Plot.PLACES; place++) {
+                Plot plot = new Plot(place);
+                House.of(House.free(plot)).blocks().forEach((spot, name) -> {
+                    int x = plot.x(spot.x(), spot.z());
+                    int z = plot.z(spot.x(), spot.z());
+                    if (spot.y() > Sea.floor(x, z)) {
+                        BlockData block = block(name).clone();
+                        block.rotate(Mason.TURNS[plot.turn()]);
+                        settlement
+                                .computeIfAbsent(new Chunk(x >> 4, z >> 4), chunk -> new ArrayList<>())
+                                .add(new Placed(x & 15, spot.y(), z & 15, block));
+                    }
+                });
+            }
         }
         return settlement;
     }

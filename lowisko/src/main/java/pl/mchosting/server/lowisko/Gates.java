@@ -19,9 +19,9 @@ import org.bukkit.entity.TextDisplay;
 import org.joml.Matrix4f;
 
 /**
- * The gates between the port and the settlements: two poles in the water with a banner between them. Whoever sails through one
- * is in front of the pier of their own house, or back at the port. They are displays and not blocks, because the old sea
- * must not change, and they are there only while somebody can see them.
+ * The gates between the port and the settlements: a banner over the water, near the port between two poles and in a settlement between
+ * the towers of its harbour. Whoever sails through one is in the harbour of the settlement where they live, or back at the port. They
+ * are displays and not blocks, because the old sea must not change, and they are there only while somebody can see them.
  */
 final class Gates implements Part {
 
@@ -33,6 +33,9 @@ final class Gates implements Part {
     /** From the middle to a pole. */
     static final double HALF = 6;
 
+    /** From the middle of the canal to its walls. */
+    private static final double CANAL = Marina.CANAL + 0.5;
+
     private static final double SIGHT = 170;
 
     /** Ticks after a passage in which the next gate lets a boat through without doing anything. */
@@ -42,15 +45,16 @@ final class Gates implements Part {
      * One gate.
      *
      * @param east whether boats pass it to the east and west; else to the north and south
+     * @param half from its middle to both sides
      */
-    private record Gate(double x, double z, boolean east, String words) {
+    private record Gate(double x, double z, boolean east, double half, String words) {
 
         /** Whether the way from one place to the next leads between the poles. */
         boolean crossed(double fromX, double fromZ, double toX, double toZ) {
             double before = east ? fromX - x : fromZ - z;
             double after = east ? toX - x : toZ - z;
             double beside = east ? toZ - z : toX - x;
-            return before < 0 != after < 0 && Math.abs(beside) < HALF && Math.abs(after - before) < 5;
+            return before < 0 != after < 0 && Math.abs(beside) < half && Math.abs(after - before) < 5;
         }
     }
 
@@ -76,17 +80,13 @@ final class Gates implements Part {
         world = opened;
     }
 
-    private static List<Gate> gates(double x) {
+    /** The one gate that a boat at this place can go through. */
+    private static Gate gate(double x) {
         if (!Lagoon.here(x)) {
-            return List.of(new Gate(PORT_X, PORT_Z, true, "<#ffd36b><b>Osada graczy"));
+            return new Gate(PORT_X, PORT_Z, true, HALF, "<#ffd36b><b>Osada graczy");
         }
-        int middle = Lagoon.middle(Lagoon.number(x));
-        String words = "<#ffd36b><b>" + Island.PORT.label;
-        return List.of(
-                new Gate(middle - Lagoon.GATE, 0, true, words),
-                new Gate(middle + Lagoon.GATE, 0, true, words),
-                new Gate(middle, -Lagoon.GATE, false, words),
-                new Gate(middle, Lagoon.GATE, false, words));
+        double[] at = Lagoon.gate(x);
+        return new Gate(at[0], at[1], false, CANAL, "<#ffd36b><b>" + Island.PORT.label);
     }
 
     @Override
@@ -97,12 +97,11 @@ final class Gates implements Part {
         }
         List<Gate> seen = new ArrayList<>();
         for (Player player : world.getPlayers()) {
-            for (Gate gate : gates(player.getX())) {
-                if (Math.hypot(player.getX() - gate.x, player.getZ() - gate.z) < SIGHT
-                        && world.isChunkLoaded((int) gate.x >> 4, (int) gate.z >> 4)
-                        && !seen.contains(gate)) {
-                    seen.add(gate);
-                }
+            Gate gate = gate(player.getX());
+            if (Math.hypot(player.getX() - gate.x, player.getZ() - gate.z) < SIGHT
+                    && world.isChunkLoaded((int) gate.x >> 4, (int) gate.z >> 4)
+                    && !seen.contains(gate)) {
+                seen.add(gate);
             }
         }
         standing.entrySet().removeIf(entry -> {
@@ -119,25 +118,28 @@ final class Gates implements Part {
     private List<Entity> raise(Gate gate) {
         List<Entity> things = new ArrayList<>();
         float turn = gate.east ? (float) Math.PI / 2 : 0;
-        for (int side : new int[] {-1, 1}) {
-            things.add(
-                    piece(gate, gate.east ? 0 : side * HALF, 67.4, gate.east ? side * HALF : 0, "dom_slup", 4, turn));
+        if (gate.east) {
+            for (int side : new int[] {-1, 1}) {
+                things.add(piece(gate, 67.4, side * gate.half, "dom_slup", 4, turn));
+            }
         }
-        things.add(piece(gate, 0, 70.1, 0, "dom_baner", 4.17f, turn));
-        things.add(world.spawn(new Location(world, gate.x, 73.6, gate.z), TextDisplay.class, sign -> {
-            sign.setPersistent(false);
-            sign.text(Texts.text(gate.words));
-            sign.setBillboard(Display.Billboard.VERTICAL);
-            sign.setBrightness(new Display.Brightness(15, 15));
-            sign.setBackgroundColor(Color.fromARGB(120, 7, 20, 34));
-            sign.setViewRange(2.6f);
-            sign.setTransformationMatrix(new Matrix4f().scale(5));
-        }));
+        things.add(piece(gate, gate.east ? 70.1 : 72.4, 0, "dom_baner", (float) (4.17 * gate.half / HALF), turn));
+        things.add(
+                world.spawn(new Location(world, gate.x, gate.east ? 73.6 : 76.6, gate.z), TextDisplay.class, sign -> {
+                    sign.setPersistent(false);
+                    sign.text(Texts.text(gate.words));
+                    sign.setBillboard(Display.Billboard.VERTICAL);
+                    sign.setBrightness(new Display.Brightness(15, 15));
+                    sign.setBackgroundColor(Color.fromARGB(120, 7, 20, 34));
+                    sign.setViewRange(2.6f);
+                    sign.setTransformationMatrix(new Matrix4f().scale(5));
+                }));
         return things;
     }
 
-    private ItemDisplay piece(Gate gate, double x, double y, double z, String model, float size, float turn) {
-        return world.spawn(new Location(world, gate.x + x, y, gate.z + z), ItemDisplay.class, piece -> {
+    private ItemDisplay piece(Gate gate, double y, double side, String model, float size, float turn) {
+        Location at = new Location(world, gate.x + (gate.east ? 0 : side), y, gate.z + (gate.east ? side : 0));
+        return world.spawn(at, ItemDisplay.class, piece -> {
             piece.setPersistent(false);
             piece.setItemStack(Vessel.item(game, model));
             piece.setBrightness(new Display.Brightness(13, 15));
@@ -163,11 +165,9 @@ final class Gates implements Part {
             way.rest = now + REST;
             ways.put(player.getUniqueId(), way);
         } else if (now > way.rest) {
-            for (Gate gate : gates(x)) {
-                if (gate.crossed(way.x, way.z, x, z)) {
-                    way.rest = now + REST;
-                    pass(player, vessel);
-                }
+            if (gate(x).crossed(way.x, way.z, x, z)) {
+                way.rest = now + REST;
+                pass(player, vessel);
             }
         }
         way.x = x;
@@ -185,18 +185,31 @@ final class Gates implements Part {
                     .orElseThrow();
             Isle.Dock port =
                     new Isle.Dock(Island.PORT, pier.x(), pier.y(), pier.z(), pier.yaw(), PORT_X + 12, PORT_Z, -90);
-            UUID id = captain.getUniqueId();
-            world.getChunkAtAsync((int) port.boatX() >> 4, (int) port.boatZ() >> 4)
-                    .thenRun(() -> sail(id, port));
+            sail(captain.getUniqueId(), port);
             return;
         }
         Texts.title(captain, "", "<#ffd36b>Płyniesz do osady", 40);
+        // Everybody comes to the settlement where they have a house, and it stands before they are there.
         game.homes()
                 .plot(captain.getUniqueId())
-                .ifPresent(plot -> game.homes().send(captain, plot, ready -> sail(ready.getUniqueId(), plot.dock())));
+                .ifPresent(plot -> game.homes()
+                        .send(captain, plot, ready -> sail(ready.getUniqueId(), harbour(plot.settlement()))));
     }
 
+    /** Where boats come into the harbour of a settlement; whoever cannot stay in one stands on the bridge over the canal. */
+    private static Isle.Dock harbour(int settlement) {
+        double x = Lagoon.middle(settlement) + Marina.START_X;
+        return new Isle.Dock(Island.PORT, x, Harbour.DECK + 4, Lagoon.STREET + 0.5, 180, x, Marina.START_Z, 180);
+    }
+
+    /** As soon as the land around that place is there. */
     private void sail(UUID id, Isle.Dock to) {
+        int x = (int) Math.floor(to.boatX());
+        int z = (int) Math.floor(to.boatZ());
+        world.getChunksAtAsync(x - 16 >> 4, z - 16 >> 4, x + 16 >> 4, z + 16 >> 4, true, () -> arrive(id, to));
+    }
+
+    private void arrive(UUID id, Isle.Dock to) {
         Player captain = game.getServer().getPlayer(id);
         if (captain != null && game.isPlaying(id)) {
             game.boats().ferry(captain, to);

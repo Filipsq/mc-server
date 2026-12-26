@@ -87,7 +87,8 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             crown,
             homes,
             new Gates(this),
-            new Host(this),
+            new Boards(this),
+            new Benches(this),
             cheers);
     private JournalStore store;
     private int ticks;

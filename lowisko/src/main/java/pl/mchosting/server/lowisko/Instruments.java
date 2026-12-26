@@ -5,7 +5,7 @@ import java.util.Comparator;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-/** The line above the hotbar while a player sails: the speed, the land ahead and what the sonar hears, or the way to an event. */
+/** The line above the hotbar while a player sails: the speed, the land ahead and what the sonar hears, or the way to an event or a berth. */
 final class Instruments {
 
     private static final String ARROWS = "⬆⬈➡⬊⬇⬋⬅⬉";
@@ -18,7 +18,7 @@ final class Instruments {
 
     private static final int[] RANGES = {60, 110, 180};
 
-    /** What the sonar found, an event or a gate. */
+    /** What the sonar found, an event, a gate or a berth; the label is MiniMessage. */
     record Fish(String label, double x, double z) {}
 
     private Instruments() {}
@@ -62,9 +62,18 @@ final class Instruments {
     }
 
     /** The way out of a settlement. */
-    static Fish gate(double x, double z) {
-        double[] gate = Lagoon.gate(x, z);
+    static Fish gate(double x) {
+        double[] gate = Lagoon.gate(x);
         return new Fish("Brama do portu", gate[0], gate[1]);
+    }
+
+    /** The place in the harbour of a settlement where a boat belongs. */
+    static Fish berth(double x, Berth berth) {
+        double middle = Lagoon.middle(Lagoon.number(x));
+        return new Fish(
+                "Twoje miejsce: <white><b>" + berth.label() + "</b></white>,",
+                middle + berth.boatX(Berth.LONG - 4),
+                berth.boatZ(Berth.LONG - 4));
     }
 
     /** What the captain knows about the next sprint; at the end of the line. */

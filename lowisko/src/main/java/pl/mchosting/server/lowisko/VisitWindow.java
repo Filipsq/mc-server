@@ -59,6 +59,8 @@ final class VisitWindow extends Window {
                     at >= hosts.size() ? "pusta" : friends.contains(hosts.get(at).id) ? "karta_legendarna" : "karta";
             art.picture(card, 35 + i / 9 * 18, 7.25 + i % 9 * 18);
         }
+        art.picture("pol_niebieski", 107, 25);
+        art.middle(WindowArt.Size.M, 113, 51.5, "Rynek", WindowArt.WHITE);
         art.picture("maly", 107, 133).picture("w_lewo", 109, 135.25);
         art.picture("maly", 107, 151).picture("w_prawo", 109, 153.25);
         art.picture("notatka", 128, 7);
@@ -74,6 +76,13 @@ final class VisitWindow extends Window {
             Tenant host = hosts.get(page * SHOWN + i);
             put(FIRST + i, head(host), () -> game.homes().visit(player, host.id));
         }
+        button(
+                46,
+                48,
+                Material.BELL,
+                "<#ffd36b><b>Rynek osady",
+                List.of("<white>Tu wszyscy się spotykają.", "<#6beb6b>Kliknij, żeby tam iść"),
+                () -> game.homes().meet(player));
         turn(52, "Wcześniejsze", page - 1, page > 0);
         turn(53, "Dalsze", page + 1, (page + 1) * SHOWN < hosts.size());
     }
