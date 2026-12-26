@@ -1,0 +1,427 @@
+# made by resourcepack/lowisko_windows.py
+picture okno 0 E100,0,65 E101,0,65 E102,0,65 E103,0,65 E104,64,65 E105,64,65 E106,64,65 E107,64,65 E108,128,49 E109,128,49 E10A,128,49 E10B,128,49
+picture szeroki_zielony 107 E10C,0,65 E10D,64,65 E10E,128,17
+picture guzik_zielony 107 E10F,0,65 E110,64,27
+picture pol_zielony 107 E111,0,54
+picture szeroki_szary 107 E112,0,65 E113,64,65 E114,128,17
+picture guzik_szary 107 E115,0,65 E116,64,27
+picture pol_szary 107 E117,0,54
+picture szeroki_niebieski 107 E118,0,65 E119,64,65 E11A,128,17
+picture guzik_niebieski 107 E11B,0,65 E11C,64,27
+picture pol_niebieski 107 E11D,0,54
+picture szeroki_czerwony 107 E11E,0,65 E11F,64,65 E120,128,17
+picture guzik_czerwony 107 E121,0,65 E122,64,27
+picture pol_czerwony 107 E123,0,54
+picture szeroki_zloty 107 E124,0,65 E125,64,65 E126,128,17
+picture guzik_zloty 107 E127,0,65 E128,64,27
+picture pol_zloty 107 E129,0,54
+picture wielki_zielony 35 E12A,0,65 E12B,64,65 E12C,128,35
+picture wielki_szary 35 E12D,0,65 E12E,64,65 E12F,128,35
+picture maly 107 E130,0,19
+picture karta 35 E131,0,19
+picture karta 53 E132,0,19
+picture karta 71 E133,0,19
+picture karta 89 E134,0,19
+picture wybrana 35 E135,0,19
+picture wybrana 89 E136,0,19
+picture pusta 35 E137,0,19
+picture pusta 53 E138,0,19
+picture pusta 71 E139,0,19
+picture pusta 89 E13A,0,19
+picture karta_zwykla 35 E13B,0,19
+picture karta_zwykla 53 E13C,0,19
+picture karta_zwykla 71 E13D,0,19
+picture karta_zwykla 89 E13E,0,19
+picture karta_niezwykla 35 E13F,0,19
+picture karta_niezwykla 53 E140,0,19
+picture karta_niezwykla 71 E141,0,19
+picture karta_niezwykla 89 E142,0,19
+picture karta_rzadka 35 E143,0,19
+picture karta_rzadka 53 E144,0,19
+picture karta_rzadka 71 E145,0,19
+picture karta_rzadka 89 E146,0,19
+picture karta_epicka 35 E147,0,19
+picture karta_epicka 53 E148,0,19
+picture karta_epicka 71 E149,0,19
+picture karta_epicka 89 E14A,0,19
+picture karta_legendarna 35 E14B,0,19
+picture karta_legendarna 53 E14C,0,19
+picture karta_legendarna 71 E14D,0,19
+picture karta_legendarna 89 E14E,0,19
+picture karta_mityczna 35 E14F,0,19
+picture karta_mityczna 53 E150,0,19
+picture karta_mityczna 71 E151,0,19
+picture karta_mityczna 89 E152,0,19
+picture nisza 54 E153,0,55
+picture opis 54 E154,0,65 E155,64,43
+picture notatka 128 E156,0,65 E157,0,65 E158,64,65 E159,64,65 E15A,128,35 E15B,128,35
+picture tor 69 E15C,0,43
+picture tor 78 E15D,0,43
+picture tor 87 E15E,0,43
+picture pasek_1 70 E15F,0,2
+picture pasek_1 79 E160,0,2
+picture pasek_1 88 E161,0,2
+picture pasek_2 70 E162,0,3
+picture pasek_2 79 E163,0,3
+picture pasek_2 88 E164,0,3
+picture pasek_4 70 E165,0,5
+picture pasek_4 79 E166,0,5
+picture pasek_4 88 E167,0,5
+picture pasek_8 70 E168,0,9
+picture pasek_8 79 E169,0,9
+picture pasek_8 88 E16A,0,9
+picture pasek_16 70 E16B,0,17
+picture pasek_16 79 E16C,0,17
+picture pasek_16 88 E16D,0,17
+picture pasek_32 70 E16E,0,33
+picture pasek_32 79 E16F,0,33
+picture pasek_32 88 E170,0,33
+picture tor_strony 146 E171,0,65 E172,64,65 E173,128,23
+picture strona_1 147 E174,0,2
+picture strona_2 147 E175,0,3
+picture strona_4 147 E176,0,5
+picture strona_8 147 E177,0,9
+picture strona_16 147 E178,0,17
+picture strona_32 147 E179,0,33
+picture strona_64 147 E17A,0,65
+picture stopien_tak 79 E17B,0,18
+picture stopien_nie 79 E17C,0,18
+picture woda_calm_tak 89 E17D,0,15
+picture woda_calm_nie 89 E17E,0,15
+picture woda_ice_tak 89 E17F,0,15
+picture woda_ice_nie 89 E180,0,15
+picture woda_hot_tak 89 E181,0,15
+picture woda_hot_nie 89 E182,0,15
+picture woda_storm_tak 89 E183,0,15
+picture woda_storm_nie 89 E184,0,15
+picture znak_latarnia 91 E185,0,15
+picture szary_latarnia 91 E186,0,15
+picture znak_koral 91 E187,0,15
+picture szary_koral 91 E188,0,15
+picture znak_snieg 91 E189,0,15
+picture szary_snieg 91 E18A,0,15
+picture znak_ogien 91 E18B,0,15
+picture szary_ogien 91 E18C,0,15
+picture znak_burza 91 E18D,0,15
+picture szary_burza 91 E18E,0,15
+picture znak_wielka 91 E18F,0,15
+picture szary_wielka 91 E190,0,15
+picture znak_miejsca 91 E191,0,15
+picture szary_miejsca 91 E192,0,15
+picture osoba 77 E193,0,10
+picture muszelka 55 E194,0,12
+picture muszelka 110 E195,0,12
+picture mam 45 E196,0,9
+picture mam 63 E197,0,9
+picture mam 81 E198,0,9
+picture mam 99 E199,0,9
+picture w_rece 45 E19A,0,9
+picture w_rece 63 E19B,0,9
+picture w_rece 81 E19C,0,9
+picture w_rece 99 E19D,0,9
+picture zamek 45 E19E,0,9
+picture zamek 63 E19F,0,9
+picture zamek 81 E1A0,0,9
+picture zamek 99 E1A1,0,9
+picture w_lewo 109 E1A2,0,14
+picture w_prawo 109 E1A3,0,14
+letter s 41 5.387 -0.75 8
+letter s 42 4.652 -0.75 7
+letter s 43 5.207 -0.75 8
+letter s 44 5.059 -0.75 8
+letter s 45 4.270 -0.75 7
+letter s 46 4.098 -0.75 7
+letter s 47 5.266 -0.75 8
+letter s 48 5.238 -0.75 8
+letter s 49 2.000 -0.75 4
+letter s 4A 4.129 -0.75 6
+letter s 4B 5.168 -0.75 8
+letter s 4C 3.957 -0.75 6
+letter s 4D 6.605 -0.75 9
+letter s 4E 5.359 -0.75 8
+letter s 4F 5.410 -0.75 8
+letter s 50 4.562 -0.75 7
+letter s 51 5.473 -0.75 8
+letter s 52 4.637 -0.75 7
+letter s 53 4.621 -0.75 7
+letter s 54 4.738 -0.75 7
+letter s 55 5.090 -0.75 7
+letter s 56 5.387 -0.75 8
+letter s 57 7.410 -0.75 10
+letter s 58 5.328 -0.75 8
+letter s 59 5.266 -0.75 8
+letter s 5A 4.750 -0.75 7
+letter s 104 5.387 -0.75 8
+letter s 106 5.207 -0.75 8
+letter s 118 4.270 -0.75 7
+letter s 141 4.266 -0.75 7
+letter s 143 5.359 -0.75 8
+letter s D3 5.410 -0.75 8
+letter s 15A 4.621 -0.75 7
+letter s 179 4.750 -0.75 7
+letter s 17B 4.750 -0.75 7
+letter s 61 4.117 -0.75 6
+letter s 62 4.465 -0.75 7
+letter s 63 4.168 -0.75 7
+letter s 64 4.465 -0.75 7
+letter s 65 4.203 -0.75 7
+letter s 66 2.867 -0.75 6
+letter s 67 4.473 -0.75 7
+letter s 68 4.445 -0.75 8
+letter s 69 1.984 -0.75 4
+letter s 6A 1.984 -1 7
+letter s 6B 4.148 -0.75 7
+letter s 6C 1.984 -0.75 4
+letter s 6D 6.492 -0.75 9
+letter s 6E 4.445 -0.75 7
+letter s 6F 4.336 -0.75 7
+letter s 70 4.465 -0.75 7
+letter s 71 4.465 -0.75 7
+letter s 72 2.941 -0.75 6
+letter s 73 4.012 -0.75 7
+letter s 74 2.672 -0.75 5
+letter s 75 4.445 -0.75 7
+letter s 76 4.309 -0.75 7
+letter s 77 6.039 -0.75 9
+letter s 78 4.160 -0.75 7
+letter s 79 4.328 -0.75 7
+letter s 7A 4.066 -0.75 6
+letter s 105 4.117 -0.75 7
+letter s 107 4.168 -0.75 7
+letter s 119 4.203 -0.75 7
+letter s 142 1.984 -1 5
+letter s 144 4.445 -0.75 7
+letter s F3 4.336 -0.75 7
+letter s 15B 4.012 -0.75 7
+letter s 17A 4.066 -0.75 6
+letter s 17C 4.066 -0.75 6
+letter s 30 4.844 -0.75 7
+letter s 31 3.090 -0.75 5
+letter s 32 4.465 -0.75 7
+letter s 33 4.598 -0.75 7
+letter s 34 4.820 -0.75 7
+letter s 35 4.562 -0.75 7
+letter s 36 4.633 -0.75 7
+letter s 37 4.117 -0.75 7
+letter s 38 4.648 -0.75 7
+letter s 39 4.633 -0.75 7
+letter s 2E 2.469 -0.75 5
+letter s 2C 2.469 -0.75 5
+letter s 3A 2.469 -0.75 5
+letter s 3B 2.520 -0.75 5
+letter s 21 2.508 -0.75 5
+letter s 3F 4.055 -0.75 6
+letter s 2B 4.801 -0.75 7
+letter s 2D 3.297 -0.75 6
+letter s 2013 3.500 -0.75 6
+letter s 2F 2.801 -0.75 5
+letter s 25 7.207 -0.75 9
+letter s 28 2.676 -0.75 5
+letter s 29 2.676 -0.75 5
+letter s D7 4.801 -0.75 7
+letter s 201E 3.820 -0.75 6
+letter s 201D 3.984 -0.75 6
+letter s 27 2.480 -0.75 5
+letter s 3D 4.801 -0.75 7
+letter s 20 1.531 0 0
+tops s 23 41 59 69 78 87 96 146 156 166 176
+letter m 41 6.543 -0.75 9
+letter m 42 5.648 -0.75 8
+letter m 43 6.320 -0.75 9
+letter m 44 6.145 -0.75 9
+letter m 45 5.184 -0.75 8
+letter m 46 4.977 -0.75 7
+letter m 47 6.395 -0.75 9
+letter m 48 6.363 -0.75 9
+letter m 49 2.430 -0.75 5
+letter m 4A 5.016 -0.75 7
+letter m 4B 6.277 -0.75 9
+letter m 4C 4.805 -0.75 7
+letter m 4D 8.020 -0.75 10
+letter m 4E 6.508 -0.75 9
+letter m 4F 6.570 -0.75 9
+letter m 50 5.539 -0.75 8
+letter m 51 6.645 -0.75 9
+letter m 52 5.629 -0.75 8
+letter m 53 5.613 -0.75 8
+letter m 54 5.754 -0.75 8
+letter m 55 6.180 -0.75 8
+letter m 56 6.543 -0.75 9
+letter m 57 9.000 -0.75 12
+letter m 58 6.469 -0.75 9
+letter m 59 6.391 -0.75 9
+letter m 5A 5.770 -0.75 8
+letter m 104 6.543 -0.75 9
+letter m 106 6.320 -0.75 9
+letter m 118 5.184 -0.75 8
+letter m 141 5.180 -0.75 8
+letter m 143 6.508 -0.75 9
+letter m D3 6.570 -0.75 9
+letter m 15A 5.613 -0.75 8
+letter m 179 5.770 -0.75 8
+letter m 17B 5.770 -0.75 8
+letter m 61 5.000 -0.75 7
+letter m 62 5.422 -0.75 8
+letter m 63 5.059 -0.75 8
+letter m 64 5.422 -0.75 8
+letter m 65 5.105 -0.75 8
+letter m 66 3.480 -0.75 6
+letter m 67 5.434 -0.75 8
+letter m 68 5.398 -0.75 8
+letter m 69 2.406 -0.75 5
+letter m 6A 2.406 -1 5
+letter m 6B 5.039 -0.75 8
+letter m 6C 2.406 -0.75 5
+letter m 6D 7.883 -0.75 10
+letter m 6E 5.398 -0.75 8
+letter m 6F 5.262 -0.75 8
+letter m 70 5.422 -0.75 8
+letter m 71 5.422 -0.75 8
+letter m 72 3.570 -0.75 6
+letter m 73 4.871 -0.75 7
+letter m 74 3.246 -0.75 6
+letter m 75 5.398 -0.75 8
+letter m 76 5.230 -0.75 8
+letter m 77 7.332 -0.75 10
+letter m 78 5.051 -0.75 8
+letter m 79 5.254 -0.75 8
+letter m 7A 4.938 -0.75 7
+letter m 105 5.000 -0.75 7
+letter m 107 5.059 -0.75 8
+letter m 119 5.105 -0.75 8
+letter m 142 2.406 -1 5
+letter m 144 5.398 -0.75 8
+letter m F3 5.262 -0.75 8
+letter m 15B 4.871 -0.75 7
+letter m 17A 4.938 -0.75 7
+letter m 17C 4.938 -0.75 7
+letter m 30 5.883 -0.75 8
+letter m 31 3.754 -0.75 6
+letter m 32 5.422 -0.75 8
+letter m 33 5.582 -0.75 8
+letter m 34 5.852 -0.75 8
+letter m 35 5.539 -0.75 8
+letter m 36 5.625 -0.75 8
+letter m 37 4.996 -0.75 7
+letter m 38 5.645 -0.75 8
+letter m 39 5.625 -0.75 8
+letter m 2E 2.996 -0.75 5
+letter m 2C 2.996 -0.75 5
+letter m 3A 2.996 -0.75 5
+letter m 3B 3.059 -0.75 5
+letter m 21 3.047 -0.75 5
+letter m 3F 4.922 -0.75 7
+letter m 2B 5.828 -0.75 8
+letter m 2D 4.004 -0.75 6
+letter m 2013 4.250 -0.75 7
+letter m 2F 3.398 -0.75 6
+letter m 25 8.750 -0.75 11
+letter m 28 3.250 -0.75 6
+letter m 29 3.250 -0.75 5
+letter m D7 5.828 -0.75 8
+letter m 201E 4.641 -0.75 7
+letter m 201D 4.840 -0.75 7
+letter m 27 3.012 -0.75 5
+letter m 3D 5.828 -0.75 8
+letter m 20 1.859 0 0
+tops m 11 58 113 133
+letter l 41 8.656 -0.75 11
+letter l 42 7.477 -0.75 10
+letter l 43 8.367 -0.75 11
+letter l 44 8.129 -0.75 10
+letter l 45 6.859 -0.75 9
+letter l 46 6.586 -0.75 9
+letter l 47 8.465 -0.75 11
+letter l 48 8.422 -0.75 11
+letter l 49 3.215 -0.75 5
+letter l 4A 6.637 -0.75 9
+letter l 4B 8.305 -0.75 11
+letter l 4C 6.359 -0.75 9
+letter l 4D 10.613 -0.75 13
+letter l 4E 8.613 -0.75 11
+letter l 4F 8.695 -0.75 11
+letter l 50 7.332 -0.75 10
+letter l 51 8.793 -0.75 11
+letter l 52 7.449 -0.75 10
+letter l 53 7.426 -0.75 10
+letter l 54 7.613 -0.75 10
+letter l 55 8.180 -0.75 10
+letter l 56 8.656 -0.75 11
+letter l 57 11.910 -0.75 14
+letter l 58 8.562 -0.75 11
+letter l 59 8.461 -0.75 11
+letter l 5A 7.637 -0.75 10
+letter l 104 8.656 -0.75 11
+letter l 106 8.367 -0.75 11
+letter l 118 6.859 -0.75 9
+letter l 141 6.855 -0.75 9
+letter l 143 8.613 -0.75 11
+letter l D3 8.695 -0.75 11
+letter l 15A 7.426 -0.75 10
+letter l 179 7.637 -0.75 10
+letter l 17B 7.637 -0.75 10
+letter l 61 6.621 -0.75 9
+letter l 62 7.176 -0.75 10
+letter l 63 6.695 -0.75 9
+letter l 64 7.176 -0.75 9
+letter l 65 6.758 -0.75 9
+letter l 66 4.609 -0.75 7
+letter l 67 7.191 -0.75 9
+letter l 68 7.148 -0.75 9
+letter l 69 3.188 -0.75 5
+letter l 6A 3.188 -1.25 6
+letter l 6B 6.668 -0.75 9
+letter l 6C 3.188 -0.75 5
+letter l 6D 10.430 -0.75 13
+letter l 6E 7.148 -0.75 9
+letter l 6F 6.965 -0.75 9
+letter l 70 7.176 -0.75 10
+letter l 71 7.176 -0.75 9
+letter l 72 4.723 -0.75 7
+letter l 73 6.449 -0.75 9
+letter l 74 4.297 -0.75 7
+letter l 75 7.148 -0.75 9
+letter l 76 6.922 -0.75 10
+letter l 77 9.707 -0.75 12
+letter l 78 6.684 -0.75 9
+letter l 79 6.953 -0.75 10
+letter l 7A 6.535 -0.75 9
+letter l 105 6.621 -0.75 9
+letter l 107 6.695 -0.75 9
+letter l 119 6.758 -0.75 9
+letter l 142 3.188 -1 6
+letter l 144 7.148 -0.75 9
+letter l F3 6.965 -0.75 9
+letter l 15B 6.449 -0.75 9
+letter l 17A 6.535 -0.75 9
+letter l 17C 6.535 -0.75 9
+letter l 30 7.785 -0.75 10
+letter l 31 4.965 -0.75 7
+letter l 32 7.176 -0.75 9
+letter l 33 7.387 -0.75 10
+letter l 34 7.746 -0.75 10
+letter l 35 7.332 -0.75 10
+letter l 36 7.441 -0.75 10
+letter l 37 6.613 -0.75 9
+letter l 38 7.473 -0.75 10
+letter l 39 7.441 -0.75 10
+letter l 2E 3.965 -0.75 6
+letter l 2C 3.965 -0.75 6
+letter l 3A 3.965 -0.75 6
+letter l 3B 4.047 -0.75 6
+letter l 21 4.031 -0.75 6
+letter l 3F 6.516 -0.75 9
+letter l 2B 7.711 -0.75 9
+letter l 2D 5.301 -0.75 7
+letter l 2013 5.625 -0.75 8
+letter l 2F 4.500 -0.75 7
+letter l 25 11.578 -0.75 13
+letter l 28 4.301 -0.75 7
+letter l 29 4.301 -0.75 6
+letter l D7 7.711 -0.75 10
+letter l 201E 6.141 -0.75 8
+letter l 201D 6.406 -0.75 9
+letter l 27 3.988 -0.75 6
+letter l 3D 7.711 -0.75 9
+letter l 20 2.461 0 0
+tops l 10 40 56

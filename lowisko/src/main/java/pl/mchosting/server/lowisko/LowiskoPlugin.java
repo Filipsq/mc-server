@@ -62,8 +62,16 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private final Map<UUID, Integer> swimming = new HashMap<>();
     private final Boats boats = new Boats(this);
     private final Giants giants = new Giants(this);
+    private final Cheers cheers = new Cheers(this);
     private final List<Part> parts = List.of(
-            new Mood(this), new Tackle(this), boats, giants, new Chart(this), new Market(this), new Panel(this));
+            new Mood(this),
+            new Tackle(this),
+            boats,
+            giants,
+            new Chart(this),
+            new Market(this),
+            new Panel(this),
+            cheers);
     private JournalStore store;
     private int ticks;
     private World world;
@@ -247,6 +255,10 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return giants;
     }
 
+    Cheers cheers() {
+        return cheers;
+    }
+
     private void tick() {
         ticks++;
         for (Part part : parts) {
@@ -378,10 +390,9 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     /** A fish is out of the water: gives what is due for it. */
     void caught(Player player, Catch fish) {
         Journal journal = journals.get(player.getUniqueId());
-        for (Tasks.Prize prize : Tasks.settle(journal)) {
-            player.sendMessage(Texts.text("<#ffc93c>★ <white>" + prize.what()
-                    + (prize.shells() > 0 ? " <#ffc93c>+" + prize.shells() + " muszelek" : "")));
-        }
+        // The card of the fish comes first.
+        cheers.hush(player, 60);
+        Tasks.settle(journal).forEach(prize -> cheers.prize(player, prize));
     }
 
     /** A click with something else than the rod in the hand. */

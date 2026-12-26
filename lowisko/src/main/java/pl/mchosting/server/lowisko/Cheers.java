@@ -1,0 +1,106 @@
+package pl.mchosting.server.lowisko;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryType;
+
+/**
+ * Good news in the middle of the screen: big, short and one after another. They wait while a fish is on the line and while
+ * a window is open, so nothing is ever written over the bar of a fight.
+ */
+final class Cheers implements Part {
+
+    /** How big the news is; the sound tells it too. */
+    enum Size {
+        SMALL(Sounds.Cue.FIRST.key, Sound.ENTITY_EXPERIENCE_ORB_PICKUP),
+        BIG(Sounds.catchKey(Rarity.EPICKA), Sound.ENTITY_PLAYER_LEVELUP),
+        HUGE(Sounds.catchKey(Rarity.MITYCZNA), Sound.UI_TOAST_CHALLENGE_COMPLETE);
+
+        private final String key;
+        private final Sound plain;
+
+        Size(String key, Sound plain) {
+            this.key = key;
+            this.plain = plain;
+        }
+    }
+
+    private record Cheer(String above, String below, int ticks, Size size) {}
+
+    /** Ticks between two titles, so that the first is gone before the next comes. */
+    private static final int PAUSE = 8;
+
+    /** The most that waits; what a player misses is still in the album and on the board. */
+    private static final int MOST = 8;
+
+    private final LowiskoPlugin game;
+    private final Map<UUID, Deque<Cheer>> waiting = new HashMap<>();
+    private final Map<UUID, Integer> quiet = new HashMap<>();
+
+    Cheers(LowiskoPlugin game) {
+        this.game = game;
+    }
+
+    /** Only our own words, as MiniMessage. */
+    void say(Player player, String above, String below, int ticks, Size size) {
+        Deque<Cheer> line = waiting.computeIfAbsent(player.getUniqueId(), key -> new ArrayDeque<>());
+        if (line.size() < MOST) {
+            line.add(new Cheer(above, below, ticks, size));
+        }
+    }
+
+    /** "Złów 3 ryby" done, a page of the album paid and so on. */
+    void prize(Player player, Tasks.Prize prize) {
+        String below = "<white>" + prize.what();
+        if (prize.rod().isPresent()) {
+            say(player, "<#8fe9ff><b>" + prize.rod().get().label, below + " <#6beb6b>Nowa wędka!", 60, Size.BIG);
+        } else if (prize.shells() > 0) {
+            say(player, "<#ffc93c><b>+" + Market.number(prize.shells()) + " muszelek", below, 44, Size.SMALL);
+        } else if (prize.luck() > 0) {
+            say(player, "<#6beb6b><b>+" + prize.luck() + "% szczęścia", below, 60, Size.BIG);
+        } else if (prize.title()) {
+            say(player, "<#ffc93c><b>Komplet!", below, 70, Size.HUGE);
+        }
+    }
+
+    /** Something else has the screen for a while, like the card of a caught fish. */
+    void hush(Player player, int ticks) {
+        quiet.merge(player.getUniqueId(), now() + ticks, Math::max);
+    }
+
+    private int now() {
+        return game.getServer().getCurrentTick();
+    }
+
+    @Override
+    public void tick(Player player, Journal journal) {
+        Deque<Cheer> line = waiting.get(player.getUniqueId());
+        if (line == null
+                || line.isEmpty()
+                || now() < quiet.getOrDefault(player.getUniqueId(), 0)
+                || game.angler(player).filter(Angler::busy).isPresent()
+                || player.getOpenInventory().getType() != InventoryType.CRAFTING) {
+            return;
+        }
+        Cheer cheer = line.remove();
+        Texts.title(player, cheer.above, cheer.below, cheer.ticks);
+        if (player.hasResourcePack()) {
+            player.playSound(player, cheer.size.key, SoundCategory.PLAYERS, 0.7f, 1);
+        } else {
+            player.playSound(player, cheer.size.plain, SoundCategory.PLAYERS, 0.6f, 1);
+        }
+        hush(player, cheer.ticks + PAUSE);
+    }
+
+    @Override
+    public void leave(Player player) {
+        waiting.remove(player.getUniqueId());
+        quiet.remove(player.getUniqueId());
+    }
+}

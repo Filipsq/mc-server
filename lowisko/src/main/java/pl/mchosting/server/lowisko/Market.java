@@ -1,11 +1,249 @@
 package pl.mchosting.server.lowisko;
 
-/** The sellers in the harbours and their windows, and the album. */
-final class Market implements Part {
+import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import org.bukkit.Color;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Interaction;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.TextDisplay;
+import org.bukkit.entity.Villager;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import pl.mchosting.server.api.Figures;
+import pl.mchosting.server.api.SidebarPanel;
+
+/**
+ * The sellers in the harbours and their windows, and the album in the hotbar. The figures come and go by themselves; the
+ * name and the box to click on are put there when a player is near, because the game forgets them with the land around.
+ */
+final class Market implements Part, Listener {
+
+    private static final double NEAR = 64;
+
+    /** Ticks between two looks at whether everybody is at their counter. */
+    private static final int CHECK = 20;
+
+    /** How tall the figures stand; see {@link Figures.Style#scale}. */
+    private static final float TALL = 1;
+
+    /** One counter. */
+    private static final class Stall {
+        private final Isle.Stand stand;
+        private Figures.Figure figure;
+        private final List<Entity> things = new ArrayList<>();
+
+        private Stall(Isle.Stand stand) {
+            this.stand = stand;
+        }
+    }
 
     private final LowiskoPlugin game;
+    private final List<Stall> stalls = new ArrayList<>();
+    private World world;
 
     Market(LowiskoPlugin game) {
         this.game = game;
+    }
+
+    /** "12 500": big numbers are read faster in groups. */
+    static String number(long value) {
+        return SidebarPanel.number(value);
+    }
+
+    @Override
+    public void open(World opened) {
+        world = opened;
+        Figures figures = game.getServer().getServicesManager().load(Figures.class);
+        for (Isle.Stand stand : Sea.stands()) {
+            Stall stall = new Stall(stand);
+            if (figures != null) {
+                stall.figure = figures.place(
+                                figure(stand.role()),
+                                new Figures.Place(world.getUID(), stand.x(), stand.y(), stand.z(), stand.yaw()),
+                                Figures.Style.of(TALL))
+                        .orElse(null);
+            }
+            stalls.add(stall);
+        }
+    }
+
+    private static String figure(Isle.Role role) {
+        return switch (role) {
+            case RYBAK -> "las/kupiec";
+            case WEDKARZ -> "lowcy/optyk";
+            case SZKUTNIK -> "las/budowniczy";
+            case KRONIKARZ -> "legendy/kronikarz";
+        };
+    }
+
+    private static String name(Isle.Role role) {
+        return switch (role) {
+            case RYBAK -> "<#ffc93c><b>Rybak</b>\n<white>skupuje ryby";
+            case WEDKARZ -> "<#8fe9ff><b>Wędkarz</b>\n<white>sprzedaje wędki";
+            case SZKUTNIK -> "<#ffb35c><b>Szkutnik</b>\n<white>łódki i ulepszenia";
+            case KRONIKARZ -> "<#d9b8ff><b>Kronikarz</b>\n<white>album i nagrody";
+        };
+    }
+
+    @Override
+    public void tick() {
+        if (world == null || game.getServer().getCurrentTick() % CHECK != 0) {
+            return;
+        }
+        List<Player> players = world.getPlayers();
+        for (Stall stall : stalls) {
+            Location at = new Location(world, stall.stand.x(), stall.stand.y(), stall.stand.z(), stall.stand.yaw(), 0);
+            boolean near =
+                    players.stream().anyMatch(player -> player.getLocation().distanceSquared(at) < NEAR * NEAR);
+            // Not isValid: that is false for a while although everything is there, and then all would stand there
+            // twice.
+            if (near && (stall.things.isEmpty() || stall.things.stream().anyMatch(Entity::isDead))) {
+                clear(stall);
+                set(stall, at);
+            }
+        }
+    }
+
+    private void set(Stall stall, Location at) {
+        stall.things.add(world.spawn(at, Interaction.class, box -> {
+            box.setPersistent(false);
+            box.setInteractionWidth(1.7f);
+            box.setInteractionHeight(2.5f);
+            box.setResponsive(true);
+        }));
+        stall.things.add(world.spawn(at.clone().add(0, 2.75, 0), TextDisplay.class, label -> {
+            label.setPersistent(false);
+            label.text(Texts.text(name(stall.stand.role())));
+            label.setBillboard(Display.Billboard.VERTICAL);
+            label.setBrightness(new Display.Brightness(15, 15));
+            label.setBackgroundColor(Color.fromARGB(110, 7, 20, 34));
+            label.setViewRange(0.5f);
+        }));
+        if (stall.figure == null) {
+            stall.things.add(world.spawn(at, Villager.class, villager -> {
+                villager.setPersistent(false);
+                villager.setAI(false);
+                villager.setInvulnerable(true);
+                villager.setSilent(true);
+                villager.setCollidable(false);
+                villager.setProfession(Villager.Profession.FISHERMAN);
+            }));
+        }
+    }
+
+    private static void clear(Stall stall) {
+        stall.things.forEach(Entity::remove);
+        stall.things.clear();
+    }
+
+    @Override
+    public void close() {
+        for (Stall stall : stalls) {
+            clear(stall);
+            if (stall.figure != null) {
+                stall.figure.remove();
+            }
+        }
+        stalls.clear();
+    }
+
+    @Override
+    public void join(Player player, Journal journal) {
+        ItemStack album = ItemStack.of(Material.BOOK);
+        album.editMeta(meta -> {
+            meta.customName(Texts.item("<#d9b8ff><b>Album"));
+            meta.lore(List.of(
+                    Texts.item("<gray>Ryby, wielkie ryby i odkryte miejsca."),
+                    Texts.item("<gray>Tu też zmienisz wędkę.")));
+            meta.setEnchantmentGlintOverride(true);
+        });
+        player.getInventory().setItem(Hotbar.ALBUM, album);
+    }
+
+    @Override
+    public void leave(Player player) {
+        if (player.getOpenInventory().getTopInventory().getHolder(false) instanceof Window) {
+            player.closeInventory();
+        }
+    }
+
+    @Override
+    public boolean click(Player player, Journal journal, int slot) {
+        if (slot != Hotbar.ALBUM) {
+            return false;
+        }
+        AlbumWindow.here(game, player, journal).open();
+        return true;
+    }
+
+    /** A player came to a counter. */
+    void visit(Player player, Isle.Stand stand) {
+        Optional<Journal> journal = game.journal(player);
+        // With a fish on the line there is no time to shop.
+        if (journal.isEmpty() || game.angler(player).filter(Angler::busy).isPresent()) {
+            return;
+        }
+        Window window = switch (stand.role()) {
+            case RYBAK -> new NetWindow(game, player, journal.get(), false);
+            case WEDKARZ -> new RodWindow(game, player, journal.get(), stand.island(), null, null);
+            case SZKUTNIK -> BoatWindow.boats(game, player, journal.get());
+            case KRONIKARZ -> AlbumWindow.here(game, player, journal.get());
+        };
+        window.open();
+    }
+
+    private Optional<Isle.Stand> stand(Entity clicked) {
+        return stalls.stream()
+                .filter(stall -> stall.things.contains(clicked))
+                .map(stall -> stall.stand)
+                .findFirst();
+    }
+
+    @EventHandler
+    void onUse(PlayerInteractEntityEvent event) {
+        stand(event.getRightClicked()).ifPresent(stand -> {
+            event.setCancelled(true);
+            if (event.getHand() == EquipmentSlot.HAND) {
+                visit(event.getPlayer(), stand);
+            }
+        });
+    }
+
+    @EventHandler
+    void onHit(PrePlayerAttackEntityEvent event) {
+        stand(event.getAttacked()).ifPresent(stand -> {
+            event.setCancelled(true);
+            visit(event.getPlayer(), stand);
+        });
+    }
+
+    @EventHandler
+    void onClick(InventoryClickEvent event) {
+        if (event.getView().getTopInventory().getHolder(false) instanceof Window window) {
+            event.setCancelled(true);
+            boolean mouse = event.getClick().isLeftClick() || event.getClick().isRightClick();
+            if (mouse && event.getRawSlot() == event.getSlot() && game.isPlaying(window.player.getUniqueId())) {
+                window.click(event.getRawSlot());
+            }
+        }
+    }
+
+    @EventHandler
+    void onDrag(InventoryDragEvent event) {
+        if (event.getView().getTopInventory().getHolder(false) instanceof Window) {
+            event.setCancelled(true);
+        }
     }
 }

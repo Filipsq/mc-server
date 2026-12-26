@@ -51,6 +51,7 @@ BANNERS = [
     ("Legendy", "#4b2483", "#1b0d3a", "#d9b8ff"),
     ("Smecz!", "#1f5fa8", "#0c2448", "#9fd4ff"),
     ("Przeklęty Las", "#2d5a2a", "#0f2412", "#b5f08a"),
+    ("Łowisko", "#1286b4", "#0a2f5c", "#9ff2ff"),
 ]
 
 # The letters of the board, same order as SidebarPanel.LETTERS. Every picture is CELL_W wide, so the game

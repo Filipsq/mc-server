@@ -19,13 +19,16 @@ OUTLINE = (34, 18, 30)
 GOLD_LIGHT, GOLD, GOLD_DARK = "#fff0a8", "#f5b83c", "#b56a14"
 
 # Same order as SidebarPanel.Icon.
-SMALL = ["mcoin", "star", "online", "gift", "streak", "crystal", "guild", "range", "paw", "clover", "rebirth"]
+SMALL = ["mcoin", "star", "online", "gift", "streak", "crystal", "guild", "range", "paw", "clover", "rebirth",
+         "wedka", "lodka", "mapa", "siatka"]
 # Same order as SidebarPanel.Picture.
-BIG = ["coins", "crest"]
-# The zones of Łowcy (Zone.java), then the regions of Legendy (Atlas.REGIONS); SidebarPanel.land counts them.
+BIG = ["coins", "crest", "muszla"]
+# The zones of Łowcy (Zone.java), then the regions of Legendy (Atlas.REGIONS), then what Wielkie Łowisko adds;
+# SidebarPanel.land counts them.
 LANDS = ["laka", "las", "sawanna", "pustynia", "dzungla", "bagno", "grzyby", "tajga", "szczyty", "tundra",
          "jaskinie", "glebiny", "karmazynowy", "wypaczony", "dusze", "end",
-         "dolina", "wydmy", "lod", "rafa", "grzybowy_las", "magma", "bambus", "groty", "burze", "ruiny"]
+         "dolina", "wydmy", "lod", "rafa", "grzybowy_las", "magma", "bambus", "groty", "burze", "ruiny",
+         "latarnia", "zatopione", "morze"]
 
 
 def rgb(value):
@@ -255,6 +258,43 @@ def rebirth(b):
 
 # ---- big icons, 18 x 18 GUI pixels ---------------------------------------------------------------
 
+def wedka(b):
+    """A fishing rod with a float."""
+    b.paint(b.line(((10, 92), (80, 12)), 11), "#e89a4a", "#8a4a1c", .4, edge=.4)
+    b.paint(b.line(((10, 92), (28, 71)), 17), "#5a6a80", "#2a3448", .4, edge=.4)
+    b.paint(b.line(((80, 12), (84, 60)), 4), "#ffffff", "#d8ecfa", 0, edge=.3)
+    b.paint(b.oval(84, 72, 13), "#ffffff", "#e0e8f0", .3, edge=.4)
+    b.paint(b.poly((71, 70), (97, 70), (93, 60), (84, 57), (75, 60)), "#ff6a5a", "#d82a2a", 0)
+
+
+def lodka(b):
+    """A small boat with a sail on a wave."""
+    b.paint(b.box(46, 6, 54, 70), "#d8a060", "#8a5424", .3, edge=.4)
+    b.paint(b.poly((58, 10), (94, 60), (58, 60)), "#ffffff", "#c8dcf0", .4, edge=.45)
+    b.paint(b.poly((42, 20), (42, 60), (14, 60)), "#ff8a6a", "#d83c3c", .4, edge=.45)
+    b.paint(b.poly((6, 66), (96, 66), (80, 90), (22, 90)), "#e8a050", "#8a4c1c", .5, edge=.45)
+    b.paint(b.line(((4, 93), (26, 88), (50, 94), (74, 88), (98, 93)), 9), "#8ff0ff", "#38b4f0", .3, edge=.3)
+
+
+def mapa(b):
+    """A folded map with a way and a cross."""
+    b.paint(b.poly((4, 18), (34, 8), (34, 84), (4, 94)), "#fff0c4", "#e0b870", .4, edge=.45)
+    b.paint(b.poly((34, 8), (66, 20), (66, 96), (34, 84)), "#f0d090", "#c89448", .4, edge=.45)
+    b.paint(b.poly((66, 20), (97, 8), (97, 84), (66, 96)), "#fff0c4", "#e0b870", .4, edge=.45)
+    for x, y in ((16, 74), (30, 60), (46, 58)):
+        b.paint(b.oval(x, y, 5), "#2f8fe0", "#1a5cb0", 0)
+    for line in (((64, 34), (86, 56)), ((86, 34), (64, 56))):
+        b.paint(b.line(line, 10), "#ff5a4a", "#d02030", 0, edge=.25)
+
+
+def siatka(b):
+    """A fish in a landing net."""
+    b.paint(b.line(((8, 94), (36, 64)), 11), "#e89a4a", "#8a4a1c", .4, edge=.4)
+    b.paint(b.oval(60, 40, 38, 36), "#e8f4ff", "#8ab0d0", .5, edge=.45)
+    b.paint(b.oval(60, 40, 29, 27), "#1f5f90", "#0e3558", 0)
+    fish(b, 60, 41, 1.55, "#ffd75a", "#ff7a1e")
+
+
 def coins(b):
     """A pile of coins with a big one in front."""
     for x, y, count in ((27, 84, 5), (73, 86, 3)):
@@ -266,6 +306,19 @@ def coins(b):
     b.paint(b.poly(*star_points(60, 52, 18, 8, 5)), "#fff6c4", "#ffe07a", 0, edge=.25)
     b.shine(46, 30, 8, 4, 230)
     for x, y, r in ((14, 14, 11), (92, 12, 8)):
+        b.paint(b.poly(*star_points(x, y, r, r * .28, 4)), "#ffffff", "#fff3b0", 0)
+
+
+def muszla(b):
+    """A big shell with a pearl."""
+    b.paint(b.poly((34, 76), (66, 76), (74, 97), (26, 97)), "#ffb45a", "#d8702a", .4, edge=.4)
+    b.paint(b.join(b.oval(50, 48, 45, 41)), "#fff0cc", "#ff9a4a", .5, edge=.45)
+    for i, a in enumerate((-64, -39, -13, 13, 39, 64)):
+        x, y = 50 + 40 * math.sin(math.radians(a)), 49 - 36 * math.cos(math.radians(a))
+        b.paint(b.line(((50, 82), (x, y)), 7), "#ffffff" if i % 2 else "#ffe2a4", "#ffc47a", 0)
+    b.paint(b.oval(50, 80, 13), "#ffffff", "#d4e4ff", .4, edge=.4)
+    b.shine(45, 75, 4, 3, 255)
+    for x, y, r in ((10, 14, 11), (92, 12, 8)):
         b.paint(b.poly(*star_points(x, y, r, r * .28, 4)), "#ffffff", "#fff3b0", 0)
 
 
@@ -690,6 +743,47 @@ def ruiny(b, sky):
         b.paint(b.box(x - 9, 84, x + 9, 92, 1), "#e0d4f8", "#8a7cb8", .3, edge=.3)
     b.paint(b.poly((10, 44), (14, 34), (52, 34), (58, 44)), "#fbf4ff", "#a494cc", .4, edge=.35)
     b.paint(b.box(69, 57, 87, 64, 1), "#fbf4ff", "#a494cc", .4, edge=.35)
+
+
+def latarnia(b, sky):
+    sky("#6cc8ff", "#d4f2ff")
+    cloud(b, 24, 26, .8)
+    b.paint(b.poly((56, 24), (101, 6), (101, 44), (56, 34)), "#fff6a0", "#ffe45a", 0, alpha=150)
+    b.paint(b.curve(lambda x: 78 + 2.5 * math.sin(x / 7)), "#38b4f0", "#1668b8", .4)
+    b.paint(b.oval(50, 88, 38, 15), "#8fe05c", "#2f8a3a", .4, edge=.35)
+    b.paint(b.poly((40, 38), (60, 38), (66, 84), (34, 84)), "#ffffff", "#d0dcea", .3, edge=.4)
+    for top, half in ((48, 11.4), (68, 14)):
+        b.paint(b.poly((50 - half, top), (50 + half, top), (50 + half + 1.4, top + 10), (50 - half - 1.4, top + 10)),
+                "#ff6a5a", "#d02a30", 0)
+    b.paint(b.box(40, 24, 60, 38, 2), "#fff6a0", "#ffc93c", .3, edge=.4)
+    b.paint(b.poly((35, 25), (50, 9), (65, 25)), "#ff6a5a", "#c0222c", .4, edge=.4)
+
+
+def zatopione(b, sky):
+    sky("#2ab8b4", "#0a3a58")
+    rays(b)
+    hill(b, 86, 4, 1.5, .2, "#3a8a8c", "#123e54")
+    for x, top in ((20, 40), (42, 34), (64, 34), (86, 58)):
+        b.paint(b.box(x - 6, top, x + 6, 90), "#d8fff0", "#5aa89c", .3, edge=.35)
+        b.paint(b.line(((x, top + 4), (x, 88)), 2), "#8ad0c0", "#3a7c78", 0)
+    b.paint(b.poly((30, 34), (53, 14), (76, 34)), "#ffe9a0", "#d89a30", .4, edge=.4)
+    b.paint(b.oval(53, 27, 5), "#7cf0ff", "#2a9cd0", .3, edge=.3)
+    for x, h in ((9, 34), (94, 26)):
+        b.paint(b.line([(x + 4 * math.sin(i * 1.6), 94 - h * i / 5) for i in range(6)], 6), "#4ce0a4", "#127064", 0, edge=.3)
+    bubble(b, 30, 20, 4)
+    bubble(b, 84, 34, 3)
+
+
+def morze(b, sky):
+    sky("#5cc4ff", "#d8f4ff")
+    sun(b, 80, 22, 11)
+    cloud(b, 26, 22, .8)
+    b.paint(b.curve(lambda x: 60 + 3 * math.sin(x / 8)), "#3cc0f4", "#1c78c8", .4)
+    b.paint(b.box(47, 18, 52, 66), "#d8a060", "#8a5424", .3, edge=.3)
+    b.paint(b.poly((55, 22), (80, 60), (55, 60)), "#ffffff", "#c8dcf0", .4, edge=.35)
+    b.paint(b.poly((44, 28), (44, 60), (24, 60)), "#ff8a6a", "#d83c3c", .4, edge=.35)
+    b.paint(b.poly((18, 64), (84, 64), (72, 82), (30, 82)), "#e8a050", "#8a4c1c", .5, edge=.35)
+    b.paint(b.curve(lambda x: 80 + 3 * math.sin(x / 7 + 2)), "#2a9ce4", "#1258a8", .5)
 
 
 def land(name, size=18):
