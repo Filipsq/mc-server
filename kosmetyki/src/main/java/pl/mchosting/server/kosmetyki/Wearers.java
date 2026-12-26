@@ -173,8 +173,6 @@ final class Wearers implements Listener {
     /** How far over the middle of its model a wing's joint is, for a wing one block wide (wings3d.HINGE). */
     private static final float WING_HINGE_HEIGHT = 0.125f;
 
-    private static final int WING_MOVE_TICKS = 3;
-
     private static final class Worn {
         Cosmetic back;
         Cosmetic floating;
@@ -188,12 +186,17 @@ final class Wearers implements Listener {
         LivingEntity flyerEntity;
         AuraPattern.Offset petAt;
         AuraPattern.Offset flyerAt;
-        /** Which way the walking pet looks. */
+        /** Which way the walking and the flying pet look. */
         float petYaw;
+
+        float flyerYaw;
 
         ItemDisplay backDisplay;
         /** The second wing of a pair of 3D wings ({@code backDisplay} is the first). */
         ItemDisplay wingDisplay;
+
+        /** How the wings move; null for ones that were just put on. */
+        WingFlow wings;
 
         boolean capeHidden;
         ItemDisplay floatingDisplay;
@@ -207,9 +210,10 @@ final class Wearers implements Listener {
         AuraPattern.Offset lastFeet;
         AuraPattern.Offset velocity = new AuraPattern.Offset(0, 0, 0);
         double speed;
-        /** Which way the body faces ({@link BodyYaw}) and how fast it turns, degrees per tick (smoothed). */
+        /** Which way the body faces ({@link BodyYaw}), how far it turned in the last tick and how fast it turns, degrees. */
         float body = Float.NaN;
 
+        double bodyTurned;
         double bodySpeed;
 
         /** Ticks left of an arm swing: the body faces where the player looks meanwhile. */
@@ -369,7 +373,9 @@ final class Wearers implements Listener {
                 jumped ? 0 : feet.z() - state.lastFeet.z(),
                 state.swing > 0);
         double turned = AuraPattern.turnBetween(bodyBefore, state.body);
-        state.bodySpeed = jumped ? 0 : state.bodySpeed * 0.4 + turned * 0.6;
+        // Over two ticks: when the player's packets come unevenly, one tick knows of no turn and the next one of two.
+        state.bodySpeed = jumped ? 0 : (state.bodyTurned + turned) / 2;
+        state.bodyTurned = jumped ? 0 : turned;
         if (state.swing > 0) {
             state.swing--;
         }
@@ -690,7 +696,7 @@ final class Wearers implements Listener {
             return;
         }
         World world = at.getWorld();
-        AuraPattern.Offset offset = AuraPattern.walkTarget(player.getBodyYaw());
+        AuraPattern.Offset offset = AuraPattern.walkTarget(state.body);
         AuraPattern.Offset target = new AuraPattern.Offset(at.getX() + offset.x(), at.getY(), at.getZ() + offset.z());
         AuraPattern.Offset now = state.petAt;
         boolean jumps = now == null
@@ -736,7 +742,7 @@ final class Wearers implements Listener {
         return hit == null ? feetY : hit.getHitPosition().getY();
     }
 
-    /** A flying pet flies beside the player, a little late. */
+    /** A flying pet flies beside the player, a little late, and looks where they look. */
     private void updateFlyer(Player player, Worn state, Cosmetic flyer, boolean pack) {
         Location at = player.getLocation();
         if (flyer != state.flyer || !fits(state.flyerEntity, at) || state.flyerRig != null && state.flyerRig.lost(at)) {
@@ -747,18 +753,19 @@ final class Wearers implements Listener {
         if (flyer == null) {
             return;
         }
-        float yaw = player.getBodyYaw();
-        AuraPattern.Offset offset =
-                CosmeticLook.bigPet(flyer) ? AuraPattern.bigPet(yaw, tick) : AuraPattern.pet(yaw, tick);
+        AuraPattern.Offset before = state.flyerAt;
+        state.flyerYaw = before == null ? at.getYaw() : AuraPattern.petYaw(state.flyerYaw, at.getYaw());
+        AuraPattern.Offset offset = CosmeticLook.bigPet(flyer)
+                ? AuraPattern.bigPet(state.flyerYaw, tick)
+                : AuraPattern.pet(state.flyerYaw, tick);
         AuraPattern.Offset lead = ahead(state);
         AuraPattern.Offset target = new AuraPattern.Offset(
                 at.getX() + offset.x() + lead.x(),
                 at.getY() + offset.y() + lead.y(),
                 at.getZ() + offset.z() + lead.z());
-        AuraPattern.Offset before = state.flyerAt;
         state.flyerAt = follow(before, target, FLOAT_FOLLOW);
         AuraPattern.Offset now = state.flyerAt;
-        Location place = new Location(at.getWorld(), now.x(), now.y(), now.z(), yaw, 0);
+        Location place = new Location(at.getWorld(), now.x(), now.y(), now.z(), state.flyerYaw, 0);
         if (state.flyerRig == null && state.flyerEntity == null) {
             if (pack) state.flyerRig = new PetRig(flyer, place);
             else state.flyerEntity = animal(place, flyer);
@@ -769,7 +776,7 @@ final class Wearers implements Listener {
         if (state.flyerRig == null) {
             return;
         }
-        state.flyerRig.tick(place, before == null ? 0 : Math.hypot(now.x() - before.x(), now.z() - before.z()));
+        state.flyerRig.tick(place, before == null ? 0 : Math.max(0, AuraPattern.ahead(before, now, state.flyerYaw)));
         Particle falls = CosmeticLook.petParticle(flyer);
         if (falls != null && tick % 9 == 0) {
             viewers(player, at).spawnParticle(falls, now.x(), now.y(), now.z(), 1, 0.2, 0.1, 0.2, 0, null, true);
@@ -796,11 +803,9 @@ final class Wearers implements Listener {
                     float scale = CosmeticLook.wingScale(back);
                     state.backDisplay = display(at, model(back.model() + "_l"), scale);
                     state.wingDisplay = display(at, model(back.model() + "_p"), scale);
-                    state.wingDisplay.setInterpolationDuration(WING_MOVE_TICKS);
-                    state.backDisplay.setInterpolationDuration(WING_MOVE_TICKS);
+                    state.wings = null;
                 } else {
                     state.backDisplay = display(at, model(back.model()), 1);
-                    state.backDisplay.setInterpolationDuration(2);
                 }
                 if (state.rode) {
                     state.backDisplay.setTeleportDuration(1);
@@ -861,9 +866,10 @@ final class Wearers implements Listener {
             Quaternionf turn = new Quaternionf().rotateZ((float) sway).rotateX((float) swing);
             // Hang from the top edge: move the turned model so its top stays at the shoulders.
             Vector3f topEdge = turn.transform(new Vector3f(0, CAPE_HALF_HEIGHT, 0));
-            state.backDisplay.setInterpolationDelay(0);
-            state.backDisplay.setTransformation(
-                    new Transformation(topEdge.negate(), turn, new Vector3f(1, 1, 1), new Quaternionf()));
+            Glide.to(
+                    state.backDisplay,
+                    new Transformation(topEdge.negate(), turn, new Vector3f(1, 1, 1), new Quaternionf()),
+                    2);
         }
         if (tick % 5 == 0) {
             CosmeticLook.capeParticle(back, viewers(player, at), hook.clone().add(backX * 0.15, -0.6, backZ * 0.15));
@@ -872,7 +878,7 @@ final class Wearers implements Listener {
 
     /**
      * 3D wings: both wings sit at the same place (on top of the player when riding, else at the
-     * shoulder blades) and each is turned around its joint with the body by {@link WingPose}.
+     * shoulder blades) and each is turned around its joint with the body by {@link WingFlow}.
      */
     private void updateWings(
             Player player, Worn state, Cosmetic wings, float yaw, boolean sneaking, double backX, double backZ) {
@@ -899,11 +905,16 @@ final class Wearers implements Listener {
             state.wingDisplay.teleport(hook);
             base = new Vector3f();
         }
-        if (tick % 2 == 0) {
-            WingPose pose = WingPose.of(state.speed, state.velocity.y(), sneaking, player.isSprinting(), tick);
+        boolean fresh = state.wings == null;
+        if (fresh) {
+            state.wings = new WingFlow();
+        }
+        WingPose pose = state.wings.tick(state.speed, state.velocity.y(), sneaking, player.isSprinting());
+        if (fresh || tick % WingFlow.STEP == 0) {
             float scale = CosmeticLook.wingScale(wings);
-            poseWing(state.backDisplay, 1, pose, base, scale);
-            poseWing(state.wingDisplay, -1, pose, base, scale);
+            int ticks = fresh ? 0 : WingFlow.GLIDE;
+            poseWing(state.backDisplay, 1, pose, base, scale, ticks);
+            poseWing(state.wingDisplay, -1, pose, base, scale, ticks);
         }
         if (tick % 6 == 0) {
             double reach = CosmeticLook.wingScale(wings) * 0.6 * (tick % 12 == 0 ? 1 : -1);
@@ -915,15 +926,14 @@ final class Wearers implements Listener {
     }
 
     /**
-     * Turns one wing around its joint with the body. The wing with {@code side} 1 reaches towards the
-     * display's +x and its joint is the model's edge at -x; the other one is its mirror image.
+     * Turns one wing around its joint with the body, in this many ticks. The wing with {@code side} 1 reaches towards
+     * the display's +x and its joint is the model's edge at -x; the other one is its mirror image.
      */
-    private static void poseWing(ItemDisplay wing, int side, WingPose pose, Vector3f base, float scale) {
+    private static void poseWing(ItemDisplay wing, int side, WingPose pose, Vector3f base, float scale, int ticks) {
         Quaternionf turn = new Quaternionf().rotateY(side * pose.fold()).rotateZ(side * pose.lift());
         Vector3f joint = new Vector3f(-side * 0.5f * scale, WING_HINGE_HEIGHT * scale, 0);
         Vector3f shift = new Vector3f(base).add(side * WING_APART, 0, 0).sub(turn.transform(joint));
-        wing.setInterpolationDelay(0);
-        wing.setTransformation(new Transformation(shift, turn, new Vector3f(scale, scale, scale), new Quaternionf()));
+        Glide.to(wing, new Transformation(shift, turn, new Vector3f(scale, scale, scale), new Quaternionf()), ticks);
     }
 
     private void capeSparks(Player player, Cosmetic back, double backX, double backZ) {
@@ -947,12 +957,12 @@ final class Wearers implements Listener {
         AuraPattern.Offset offset = floatingPlace(player, state, floating);
         Vector3f shift =
                 new Vector3f((float) offset.x(), (float) (offset.y() - player.getHeight()), (float) offset.z());
-        state.floatingDisplay.setInterpolationDelay(0);
-        state.floatingDisplay.setTransformation(new Transformation(
+        Transformation pose = new Transformation(
                 shift,
                 new Quaternionf().rotateY((float) Math.toRadians(-floatingYaw(player, floating))),
                 new Vector3f(1, 1, 1),
-                new Quaternionf()));
+                new Quaternionf());
+        Glide.to(state.floatingDisplay, pose, 2);
     }
 
     /** Where an ornament is now, from the feet of its player. */
@@ -976,7 +986,6 @@ final class Wearers implements Listener {
             if (floating != null) {
                 state.floatingDisplay = display(at, model(floating.model()), 1);
                 if (state.rode) {
-                    state.floatingDisplay.setInterpolationDuration(2);
                     state.floatingDisplay.setTeleportDuration(1);
                 }
             }

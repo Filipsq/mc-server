@@ -85,6 +85,14 @@ final class PetMotion {
 
     private static final int GAZE_TURN = 8;
 
+    /** How far a flying pet turns its head when it glances aside, in radians. */
+    private static final float GLANCE = 0.3f;
+
+    /** How far its head goes up and down on its way, and how often. */
+    private static final float NOD = 0.06f;
+
+    private static final int NOD_EVERY = 10;
+
     private final PetHabit habit;
     private final Map<Limb, Integer> due = new EnumMap<>(Limb.class);
 
@@ -130,7 +138,7 @@ final class PetMotion {
                 .orElse(null);
     }
 
-    /** One tick later. @param moved how far it went sideways, in blocks */
+    /** One tick later. @param moved how far it went, in blocks: one that walks over the ground, one that flies ahead */
     void tick(double moved) {
         age++;
         speed += (moved - speed) * 0.4;
@@ -152,7 +160,9 @@ final class PetMotion {
             wag += TURN * TAIL_EVERY / habit.wag() * (moves && habit.legs() != null ? 1.6 : 1);
             due.putIfAbsent(Limb.TAIL, TAIL_EVERY);
         }
-        if (age % GAZE == 0 && (habit.legs() == null || !moves)) {
+        if (moves && habit.legs() == null) {
+            ahead();
+        } else if (age % GAZE == 0 && !moves) {
             gaze();
         }
         if (age % ORBIT_EVERY == 0) {
@@ -182,7 +192,7 @@ final class PetMotion {
             reach = (float) (habit.legs().reach() * (0.35 + 0.65 * pace));
             lead = -lead;
             look = 0;
-            nod = lead * 0.06f;
+            nod = lead * NOD;
             standing = false;
             due.put(Limb.LEGS, hops ? AIR / 2 : step);
             due.put(Limb.HEAD, step);
@@ -211,11 +221,29 @@ final class PetMotion {
         }
     }
 
-    /** Looks at its player now and then, else around. */
+    /** A pet that flies on looks ahead and nods a little. */
+    private void ahead() {
+        if (look != 0 || age % NOD_EVERY == 0) {
+            look = 0;
+            nod = nod > 0 ? -NOD : NOD;
+            due.put(Limb.HEAD, NOD_EVERY);
+        }
+    }
+
+    /**
+     * A pet on the ground looks at its player now and then, else around. One in the air looks the way its player does and
+     * only glances aside.
+     */
     private void gaze() {
         int choice = (int) (age / GAZE * 7 % 10);
-        look = choice < 5 ? 0 : (choice % 2 == 0 ? 1 : -1) * (0.2f + 0.08f * choice);
-        nod = choice < 5 ? gazeUp() : choice == 9 ? -0.25f : 0;
+        int side = choice % 2 == 0 ? 1 : -1;
+        if (habit.legs() == null) {
+            look = choice < 8 ? 0 : side * GLANCE;
+            nod = 0;
+        } else {
+            look = choice < 5 ? 0 : side * (0.2f + 0.08f * choice);
+            nod = choice < 5 ? gazeUp() : choice == 9 ? -0.25f : 0;
+        }
         due.put(Limb.HEAD, GAZE_TURN);
     }
 
