@@ -1335,7 +1335,9 @@ def build_zip():
                 info = zipfile.ZipInfo(f"assets/mchosting/sounds/{folder}/{name}", date_time=(2026, 1, 1, 0, 0, 0))
                 with open(path, "rb") as f:
                     z.writestr(info, f.read())
-        for rel in sorted(files):
+        # pack.mcmeta before the others: the pack has more than 65,535 files, more than the old end of a zip can count.
+        # The check of the panel at every upload reads only that many names and has to find this one among them.
+        for rel in sorted(files, key=lambda rel: (rel != "pack.mcmeta", rel)):
             info = zipfile.ZipInfo(rel.replace(os.sep, "/"), date_time=(2026, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             with open(os.path.join(OUT, rel), "rb") as f:
