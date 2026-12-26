@@ -65,7 +65,8 @@ final class Host implements Part, Listener {
                 box.setInteractionHeight(2.5f);
                 box.setResponsive(true);
             }));
-            things.add(place.getWorld().spawn(place.clone().add(0, 2.75, 0), TextDisplay.class, label -> {
+            Location over = place.clone().add(0, Market.name(figure), 0);
+            things.add(place.getWorld().spawn(over, TextDisplay.class, label -> {
                 label.setPersistent(false);
                 label.text(Texts.text("<#ffd36b><b>Gospodarz osady</b>\n<white>Twój dom z akwarium"));
                 label.setBillboard(Display.Billboard.VERTICAL);

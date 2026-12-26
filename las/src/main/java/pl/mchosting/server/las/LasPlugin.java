@@ -242,10 +242,9 @@ public final class LasPlugin extends JavaPlugin implements PlayableGame, Activit
      * Puts a host of the lodge: a figure of the resource pack with a box for the clicks and its name.
      *
      * @param figure its name in resourcepack/npc/las.py
-     * @param tall how high it is, in blocks
      * @return false when there are no figures without the resource pack
      */
-    private boolean host(int x, int z, float yaw, String figure, double tall, String name) {
+    private boolean host(int x, int z, float yaw, String figure, String name) {
         Figures service = getServer().getServicesManager().load(Figures.class);
         if (service == null) return false;
         Location feet = new Location(world, x + 0.5, 65, z + 0.5, yaw, 0);
@@ -255,15 +254,16 @@ public final class LasPlugin extends JavaPlugin implements PlayableGame, Activit
                 Figures.Style.of(HOST_SCALE).lit(HOST_LIGHT));
         if (placed.isEmpty()) return false;
         figures.add(placed.get());
+        float top = placed.get().top();
         var box = world.spawn(feet, org.bukkit.entity.Interaction.class, e -> {
             e.setPersistent(false);
             e.setInteractionWidth(2);
-            e.setInteractionHeight((float) tall);
+            e.setInteractionHeight(top);
             e.setResponsive(true);
         });
         hosts.put(box.getUniqueId(), name);
         decorations.add(box);
-        decorations.add(world.spawn(feet.clone().add(0, tall + 0.25, 0), org.bukkit.entity.TextDisplay.class, e -> {
+        decorations.add(world.spawn(feet.clone().add(0, top + 0.25, 0), org.bukkit.entity.TextDisplay.class, e -> {
             e.setPersistent(false);
             e.setBillboard(org.bukkit.entity.Display.Billboard.CENTER);
             e.text(net.kyori.adventure.text.Component.text(name));
@@ -287,10 +287,10 @@ public final class LasPlugin extends JavaPlugin implements PlayableGame, Activit
     private void decorate() {
         clearDecorations();
         // They look at the players: the merchant next to his chest at the middle, the three classes at the arrival.
-        if (host(-7, 0, -90, "kupiec", 3.2, "Sklep")
-                && host(-4, 10, 180, "drwal", 3.4, "Drwal")
-                && host(0, 10, 180, "budowniczy", 3, "Budowniczy")
-                && host(4, 10, 180, "straznik", 3.4, "Strażnik")) {
+        if (host(-7, 0, -90, "kupiec", "Sklep")
+                && host(-4, 10, 180, "drwal", "Drwal")
+                && host(0, 10, 180, "budowniczy", "Budowniczy")
+                && host(4, 10, 180, "straznik", "Strażnik")) {
             // The blocks for the classes stood before the villagers; here they would only be in the way.
             for (int x = -2; x <= 2; x += 2) world.getBlockAt(x, 65, 8).setType(Material.AIR);
         } else {

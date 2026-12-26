@@ -5,13 +5,18 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -24,7 +29,7 @@ class FigurePlanTest {
     /** A quarter turn to the figure's left at half of the beat, and back. */
     private static final String TEXT = """
             # a comment
-            figura 40 30
+            figura 40 30 34.5
             czesc glowa
             0 10 0 24 0 0 0 0 1
             20 10 0 24 0 0 0.70710678 0 0.70710678
@@ -42,6 +47,8 @@ class FigurePlanTest {
     void readsPartsAndTurnsThemToTheFront() {
         assertEquals(40, plan.beat);
         assertEquals(30, plan.eyes);
+        assertEquals(34.5f, plan.top);
+        assertFalse(plan.once);
         assertEquals(
                 List.of("glowa", "kucyk", "reka_p"),
                 plan.parts.stream().map(FigurePlan.Part::name).toList());
@@ -49,7 +56,7 @@ class FigurePlanTest {
         // The right hand, +x and in front at -z in the file, is at the figure's right (-x) and in front (+z) here.
         near(new Vector3f(-6, 20, 2), plan.parts.get(2).orders().getFirst().at());
         near(new Vector3f(-1, 2, 3), plan.events.getFirst().at());
-        assertThrows(IllegalArgumentException.class, () -> FigurePlan.read(Stream.of("figura 40 30")));
+        assertThrows(IllegalArgumentException.class, () -> FigurePlan.read(Stream.of("figura 40 30 34.5")));
     }
 
     @Test
@@ -129,7 +136,33 @@ class FigurePlanTest {
     /** The player's game stops drawing a figure when the room it was given is out of sight, so no part may reach out of it. */
     @Test
     void aFigureThatStandsSomewhereStaysInItsRoom() throws IOException {
-        var glances = new java.util.ArrayList<FigureGaze>();
+        // Those of the tales play their part once and are always drawn.
+        everywhere(figure -> !figure.once, (name, figure, at) -> {
+            if (Math.hypot(at.x, at.z) > FigureStage.AROUND || at.y > FigureStage.TALL || at.y <= -9)
+                fail(name + " reaches " + at);
+        });
+    }
+
+    /** The name over a figure starts above its top, so the top in its file has to be the highest place it really reaches. */
+    @Test
+    void aFigureReachesAsHighAsItsFileSays() throws IOException {
+        Map<String, Float> tops = new HashMap<>(), reached = new HashMap<>();
+        everywhere(figure -> true, (name, figure, at) -> {
+            tops.put(name, figure.top);
+            reached.merge(name, at.y, Math::max);
+        });
+        // The timeline cuts swings into straight pieces, and a head that looks up raises its hat a little.
+        tops.forEach((name, top) -> assertEquals(top, reached.get(name), .6f, name));
+    }
+
+    /** Somewhere a corner of a figure is during its movement. */
+    private interface Place {
+        void visited(String name, FigurePlan figure, Vector3f at);
+    }
+
+    /** Goes through all places of the figures while they work and while they look at somebody. */
+    private static void everywhere(Predicate<FigurePlan> which, Place place) throws IOException {
+        var glances = new ArrayList<FigureGaze>();
         for (Vector3f at : List.of(new Vector3f(3, 0, 1), new Vector3f(-3, 0, 1), new Vector3f(1, 4, 2))) {
             var gaze = new FigureGaze();
             for (int i = 0; i < 20; i++) gaze.step(at);
@@ -141,32 +174,28 @@ class FigurePlanTest {
         }
         for (Path file : files) {
             FigurePlan figure = FigurePlan.read(Files.readAllLines(file).stream());
-            // Those of the tales play their part once and are always drawn.
-            if (figure.once) continue;
+            if (!which.test(figure)) continue;
             String name = PLANS.relativize(file).toString().replace('\\', '/').replace(".txt", "");
             for (FigurePlan.Part part : figure.parts) {
                 List<Vector3f> corners = corners("models/item/postac/" + name + "/" + part.name() + ".json");
                 for (int tick = 0; tick < figure.beat; tick += 2) {
-                    inRoom(name, corners, figure.pose(part, tick));
-                    if (part.head() || part.withHead())
-                        for (FigureGaze gaze : glances) inRoom(name, corners, figure.looking(part, tick, gaze));
+                    var poses = new ArrayList<>(List.of(figure.pose(part, tick)));
+                    if (!figure.once && (part.head() || part.withHead()))
+                        for (FigureGaze gaze : glances) poses.add(figure.looking(part, tick, gaze));
+                    for (FigurePlan.Pose pose : poses)
+                        for (Vector3f corner : corners)
+                            place.visited(
+                                    name,
+                                    figure,
+                                    pose.turn().transform(new Vector3f(corner)).add(pose.at()));
                 }
             }
         }
     }
 
-    private static void inRoom(String name, List<Vector3f> corners, FigurePlan.Pose pose) {
-        for (Vector3f corner : corners) {
-            Vector3f at = pose.turn().transform(new Vector3f(corner)).add(pose.at());
-            assertTrue(
-                    Math.hypot(at.x, at.z) <= FigureStage.AROUND && at.y <= FigureStage.TALL && at.y > -9,
-                    () -> name + " reaches " + at);
-        }
-    }
-
     /** The corners of a model's boxes from the middle of its cube, turned like in an item display; in pixels. */
     private static List<Vector3f> corners(String model) throws IOException {
-        var out = new java.util.ArrayList<Vector3f>();
+        var out = new ArrayList<Vector3f>();
         var read =
                 JsonParser.parseString(Files.readString(MODELS.resolve(model))).getAsJsonObject();
         for (var element : read.getAsJsonArray("elements")) {

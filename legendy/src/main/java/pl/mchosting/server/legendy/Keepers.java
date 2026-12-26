@@ -2,6 +2,7 @@ package pl.mchosting.server.legendy;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -23,43 +24,40 @@ final class Keepers {
      * Somebody of the square.
      *
      * @param figure the name of the figure in resourcepack/npc/legendy.py
-     * @param tall how high the head reaches, in pixels of the figure
      * @param ahead how far before their place they stand, and how far to their left, in blocks: so that no arm and no tail
      *     goes into the furniture around them
      */
-    private record Who(String figure, float scale, double tall, double ahead, double left) {
-        double top() {
-            return tall * scale / 16;
-        }
-    }
+    private record Who(String figure, float scale, double ahead, double left) {}
 
-    private static Who host(String figure, double tall, double ahead, double left) {
-        return new Who(figure, 1.6f, tall, ahead, left);
+    private static Who host(String figure, double ahead, double left) {
+        return new Who(figure, 1.6f, ahead, left);
     }
 
     /** Behind the high counter of a hall: larger, so that one sees what they do, and a step back from it. */
-    private static Who behindCounter(String figure, double tall) {
-        return new Who(figure, 1.75f, tall, -.4, 0);
+    private static Who behindCounter(String figure) {
+        return new Who(figure, 1.75f, -.4, 0);
     }
 
     /** By station number (see {@link Plaza#NAMES}). */
     private static final Who[] HOSTS = {
-        behindCounter("bronie", 38.9),
-        behindCounter("opiekunka", 35.4),
-        host("kronikarz", 36.9, 0, 1),
-        host("kupiec", 43.5, 0, 0),
-        host("trener", 39.6, -.8, -1),
-        host("herold", 44.3, .6, 0),
-        host("zegarmistrz", 42.7, 0, 0),
-        host("kustosz", 42.4, 0, 0),
-        behindCounter("mistrz_gildii", 37.3),
-        host("straznik_prob", 44, .2, -.2)
+        behindCounter("bronie"),
+        behindCounter("opiekunka"),
+        host("kronikarz", 0, 1),
+        host("kupiec", 0, 0),
+        host("trener", -.8, -1),
+        host("herold", .6, 0),
+        host("zegarmistrz", 0, 0),
+        host("kustosz", 0, 0),
+        behindCounter("mistrz_gildii"),
+        host("straznik_prob", .2, -.2)
     };
 
     /** The two by the eggs, by the number of their stand (Colosseum.STATIONS), and the outline of each. */
-    private static final Who[] STANDS = {new Who("kowal", 1.9f, 43.3, 0, 0), new Who("druid", 1.8f, 48.6, 0, 0)};
+    private static final Who[] STANDS = {new Who("kowal", 1.9f, 0, 0), new Who("druid", 1.8f, 0, 0)};
 
     private static final int[] OUTLINES = {0xFFB454, 0xC08BFF};
+    /** How high a click by the eggs counts when nobody stands there, without the resource pack. */
+    private static final float NOBODY = 4;
     /** Where the smith's anvil stands, in front of him, in blocks. */
     private static final double ANVIL = 2.5;
 
@@ -84,15 +82,17 @@ final class Keepers {
             int station = host.station();
             Who who = HOSTS[station];
             Location feet = feet(room, host.x(), host.y(), host.z(), host.yaw(), who);
-            if (!place(feet, who, Figures.Style.NO_OUTLINE)) {
+            var figure = place(feet, who, Figures.Style.NO_OUTLINE);
+            if (figure.isEmpty()) {
                 villager(room, showcase, host);
                 continue;
             }
+            float top = figure.get().top();
             showcase.add(
                     feet,
                     where -> room.world.spawn(where, Interaction.class, e -> {
                         e.setInteractionWidth(2.1f);
-                        e.setInteractionHeight((float) who.top());
+                        e.setInteractionHeight(top);
                         e.setResponsive(true);
                     }),
                     null,
@@ -100,7 +100,7 @@ final class Keepers {
                     station,
                     false);
             showcase.add(
-                    feet.clone().add(0, who.top() + .25, 0),
+                    feet.clone().add(0, top + .25, 0),
                     where -> room.world.spawn(where, TextDisplay.class, e -> {
                         e.setBillboard(Display.Billboard.CENTER);
                         e.setViewRange(.5f);
@@ -113,8 +113,9 @@ final class Keepers {
             Spot spot = Colosseum.keeper(stand);
             Who who = STANDS[stand];
             Location feet = feet(room, spot.x(), spot.y(), spot.z(), spot.yaw(), who);
-            place(feet, who, OUTLINES[stand]);
-            Plaza.clickBox(showcase, feet, 2.4f, (float) who.top(), stand);
+            float top =
+                    place(feet, who, OUTLINES[stand]).map(Figures.Figure::top).orElse(NOBODY);
+            Plaza.clickBox(showcase, feet, 2.4f, top, stand);
             if (stand == Colosseum.FORGE_STATION) {
                 Location anvil = feet.clone().add(feet.getDirection().multiply(ANVIL));
                 Plaza.clickBox(showcase, anvil, 1.6f, 1.7f, stand);
@@ -139,14 +140,14 @@ final class Keepers {
                 ahead.getZ() * who.ahead - ahead.getX() * who.left);
     }
 
-    private boolean place(Location feet, Who who, int outline) {
+    private Optional<Figures.Figure> place(Location feet, Who who, int outline) {
         Figures service = Bukkit.getServicesManager().load(Figures.class);
-        if (service == null) return false;
+        if (service == null) return Optional.empty();
         var at = new Figures.Place(feet.getWorld().getUID(), feet.getX(), feet.getY(), feet.getZ(), feet.getYaw());
         var figure = service.place(
                 "legendy/" + who.figure, at, Figures.Style.of(who.scale).outlined(outline));
         figure.ifPresent(figures::add);
-        return figure.isPresent();
+        return figure;
     }
 
     private static void villager(Expedition room, Showcase showcase, Host host) {

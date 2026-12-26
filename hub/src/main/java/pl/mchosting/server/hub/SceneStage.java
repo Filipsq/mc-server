@@ -42,6 +42,9 @@ final class SceneStage {
     private static final float BIG_TEXT = 3f;
 
     private static final float HOST_WIDTH = 2.3f;
+    /** How high somebody reaches who stands there without the resource pack. */
+    private static final float VILLAGER = 1.95f;
+
     /** The most that a model of an item can reach from its middle, in blocks. */
     private static final float MODEL_REACH = 1.5f;
 
@@ -131,11 +134,11 @@ final class SceneStage {
     }
 
     private void spawn(Scene.Label label) {
-        boolean turns = label.yaw() == null;
-        Location at = at(label.x(), label.y(), label.z(), turns ? 0 : label.yaw());
+        Location at = at(label.x(), label.y(), label.z(), label.yaw() == null ? 0 : label.yaw());
         TextDisplay display = world.spawn(at, TextDisplay.class, text -> {
             prepare(text, label.scale(), label.scale() >= BIG_TEXT ? Scene.FAR : 1);
-            text.setBillboard(turns ? Display.Billboard.CENTER : Display.Billboard.FIXED);
+            move(text, new Vector3f(0, 0, label.nearer()));
+            text.setBillboard(billboard(label));
             text.setLineWidth(1000);
             text.setAlignment(TextDisplay.TextAlignment.CENTER);
             text.setShadowed(true);
@@ -147,6 +150,13 @@ final class SceneStage {
         if (!label.topic().isEmpty()) {
             counters.put(display, label.topic());
         }
+    }
+
+    private static Display.Billboard billboard(Scene.Label label) {
+        if (label.yaw() != null) {
+            return Display.Billboard.FIXED;
+        }
+        return label.nearer() > 0 ? Display.Billboard.VERTICAL : Display.Billboard.CENTER;
     }
 
     /** Where the display of a model has to be at the end of this step. */
@@ -168,9 +178,7 @@ final class SceneStage {
             // With a box, players do not draw what is behind their back.
             item.setDisplayWidth(2 * reach(model));
             item.setDisplayHeight(2 * reach(model));
-            Transformation middle = item.getTransformation();
-            middle.getTranslation().set(0, reach(model), 0);
-            item.setTransformation(middle);
+            move(item, new Vector3f(0, reach(model), 0));
             ItemStack stack = ItemStack.of(Material.PAPER);
             stack.editMeta(meta -> meta.setItemModel(new NamespacedKey(HubPack.NAMESPACE, model.item())));
             item.setItemStack(stack);
@@ -192,34 +200,44 @@ final class SceneStage {
                 base.getTranslation(), base.getLeftRotation(), new Vector3f(scale), base.getRightRotation()));
     }
 
-    private void spawn(Scene.Host host) {
-        Location at = at(host.x(), host.y(), host.z(), host.yaw());
-        Entity body = figure(host, at).orElseGet(() -> villager(at));
-        entities.add(body);
-        hosts.put(body.getUniqueId(), host);
+    /** Draws a display beside its place: to its right, up, and to where it looks. */
+    private static void move(Display display, Vector3f by) {
+        Transformation now = display.getTransformation();
+        display.setTransformation(
+                new Transformation(by, now.getLeftRotation(), now.getScale(), now.getRightRotation()));
     }
 
-    /** Our own figure and the box around it, if players see the resource pack. */
-    private Optional<Entity> figure(Scene.Host host, Location at) {
+    private void spawn(Scene.Host host) {
+        Location at = at(host.x(), host.y(), host.z(), host.yaw());
+        Optional<Figures.Figure> figure = figure(host, at);
+        figure.ifPresent(figures::add);
+        float top = figure.map(Figures.Figure::top).orElse(VILLAGER);
+        Entity body = figure.isPresent() ? box(at, top) : villager(at);
+        entities.add(body);
+        hosts.put(body.getUniqueId(), host);
+        host.signs(top).forEach(this::spawn);
+    }
+
+    /** Our own figure, if players see the resource pack. */
+    private Optional<Figures.Figure> figure(Scene.Host host, Location at) {
         Figures service = plugin.getServer().getServicesManager().load(Figures.class);
         if (service == null) {
             return Optional.empty();
         }
-        Figures.Style style =
-                Figures.Style.of(Scene.HOST_SCALE).leaving(host.without().toArray(String[]::new));
         return service.place(
-                        host.figure(),
-                        new Figures.Place(world.getUID(), at.getX(), at.getY(), at.getZ(), at.getYaw()),
-                        style)
-                .map(figure -> {
-                    figures.add(figure);
-                    return world.spawn(at, Interaction.class, box -> {
-                        box.setPersistent(false);
-                        box.setInteractionWidth(HOST_WIDTH);
-                        box.setInteractionHeight((float) host.height() + .3f);
-                        box.setResponsive(true);
-                    });
-                });
+                host.figure(),
+                new Figures.Place(world.getUID(), at.getX(), at.getY(), at.getZ(), at.getYaw()),
+                Figures.Style.of(Scene.HOST_SCALE).leaving(host.without().toArray(String[]::new)));
+    }
+
+    /** What takes the clicks on a figure. */
+    private Interaction box(Location at, float height) {
+        return world.spawn(at, Interaction.class, box -> {
+            box.setPersistent(false);
+            box.setInteractionWidth(HOST_WIDTH);
+            box.setInteractionHeight(height);
+            box.setResponsive(true);
+        });
     }
 
     private Villager villager(Location at) {

@@ -65,7 +65,6 @@ final class LeviathanGate {
                 DECK,
                 "hub/rybak",
                 Set.of(),
-                3.6,
                 Scene.Errand.JOIN_GAME,
                 GAME,
                 "Rybak",

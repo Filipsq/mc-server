@@ -27,6 +27,12 @@ Optional<Figures.Figure> figure = figures.place(
 
 `place` zwraca pusty wynik, gdy serwer nie wymaga paczki zasobów. Wtedy gra stawia zwykłego wieśniaka, żeby sklep dalej działał.
 
+## Imię nad postacią
+
+Imię stawia gra, zawsze trochę wyżej niż `figure.get().top()`. To najwyższe miejsce, do którego postać sięga w całym swoim ruchu (kapelusz, młot, podrzucona piłka), w kratkach od jej stóp. Liczy je generator i zapisuje w linii `figura` w rozpisce ruchu, a `FigurePlanTest` pilnuje, żeby zgadzało się z modelem.
+
+Nie wpisuj tej wysokości ręcznie: po następnej zmianie wyglądu albo ruchu imię znowu weszłoby postaci w głowę. W hubie napisy wiszą jeszcze o ponad kratkę bliżej gracza i obracają się tylko na boki, żeby nie zasłaniała ich wędka ani piłka (`Scene.Host.signs`).
+
 ## Postacie, które grają scenę
 
 Postać z wpisem `once=True` (w rozpisce słowo `raz`) nie powtarza ruchu w kółko: stoi w pierwszej pozie, gra raz od początku do końca i zostaje w ostatniej. Tak działają `legendy/wedrowiec`, `legendy/goblinek` i `legendy/cien` ze scenki o bossie krainy ([legendy.md](legendy.md), „Opowieść wędrowca”).
@@ -44,4 +50,4 @@ actor.get().remove();
 
 1. Dodaj funkcję w `resourcepack/npc/<gra>.py` (wzór: `drwal`) i wpis w `FIGURES` na dole pliku.
 2. `python3 -m npc.build <gra>/<nazwa>`. Test `FigurePlanTest` sprawdza, czy każda część ma model, a `PackModelsTest`, czy gra go przeczyta.
-3. Postaw ją przez `Figures.place` i dodaj pole do klikania.
+3. Postaw ją przez `Figures.place`, dodaj imię nad `top()` i pole do klikania.

@@ -38,7 +38,6 @@ final class LegendsGate {
                 "polished_blackstone_brick",
                 "legendy/straznik_prob",
                 Set.of(),
-                4.5,
                 Scene.Errand.JOIN_GAME,
                 "legendy",
                 "Strażnik Legend",

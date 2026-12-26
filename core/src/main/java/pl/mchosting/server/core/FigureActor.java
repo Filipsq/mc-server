@@ -63,6 +63,11 @@ final class FigureActor implements Figures.Actor {
     }
 
     @Override
+    public float top() {
+        return body.top();
+    }
+
+    @Override
     public void remove() {
         gone.accept(this);
         body.hide();
