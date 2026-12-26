@@ -471,6 +471,69 @@ def page(g, name, fish, table):
         g.save(image, "textures", "item", FOLDER, picture + (f"_{mutation}" if mutation else "") + ".png")
 
 
+# What a rare fish brings out of the water with it (Java: Fanfare.java): the light and the deep tone of every rarity.
+LIGHTS = {"epicka": ("#e3c2ff", "#b45cff"), "legendarna": ("#fff0b0", "#ffb51f"), "mityczna": ("#ffc9da", "#ff4f86")}
+
+
+def beam(palette, light, deep):
+    """A column of light: two shells of glass and a bright core, fading to the top. Only its sides are drawn."""
+    elements = []
+    for half, colour, solid in ((3, "#ffffff", 210), (7, light, 120), (12, deep, 70)):
+        for step in range(8):
+            shine = round(solid * (1 - step / 8) ** 1.3)
+            if shine < 8:
+                continue
+            uv = palette.uv(f"{colour}~{shine}")
+            elements.append({"from": [8 - half, -16 + step * 6, 8 - half], "to": [8 + half, -10 + step * 6, 8 + half], "light_emission": 15,
+                             "faces": {side: {"texture": "#p", "uv": uv} for side in ("north", "south", "east", "west")}})
+    return elements
+
+
+def ripple(light, deep):
+    """A ring that lies on the water."""
+    cubes = {}
+    for x in range(-24, 24):
+        for z in range(-24, 24):
+            r = math.hypot(x + .5, z + .5)
+            if 20 <= r <= 23.4:
+                cubes[x, 0, z] = f"{light}~200*15" if r < 22 else f"{deep}~150*15"
+    return cubes
+
+
+def halo(light, deep):
+    """A wheel that turns behind the fish: a ring with twelve rays and beads of light."""
+    cubes = {}
+    for x in range(-24, 24):
+        for y in range(-24, 24):
+            r, a = math.hypot(x + .5, y + .5), math.atan2(y + .5, x + .5) % (math.pi / 6)
+            off = r * math.sin(min(a, math.pi / 6 - a))
+            long = 23.4 if (math.atan2(y + .5, x + .5) + math.pi / 12) % (math.pi / 3) < math.pi / 6 else 19
+            if 13 <= r <= 14.6:
+                cubes[x, y, 0] = f"{light}*15"
+            elif 14.6 < r <= long and off <= 1.9 * (long + 1 - r) / (long - 13):
+                cubes[x, y, 0] = f"{deep}*15" if r > 17 else f"{light}*15"
+    return cubes
+
+
+def lights(g):
+    from PIL import Image
+
+    palette, picture = Palette(), "paleta_blask"
+    for rarity, (light, deep) in LIGHTS.items():
+        shaft = {"textures": {"p": f"mchosting:item/{FOLDER}/{picture}"}, "elements": beam(palette, light, deep)}
+        for name, sculpture in (("blask", shaft), ("krag", model(ripple(light, deep), palette, picture)),
+                                ("aureola", model(halo(light, deep), palette, picture))):
+            file = f"{name}_{rarity}"
+            g.write_json(sculpture, "models", "item", FOLDER, file + ".json", compact=True)
+            g.write_json({"model": {"type": "minecraft:model", "model": f"mchosting:item/{FOLDER}/{file}"}},
+                         "items", FOLDER, file + ".json", compact=True)
+            print(f"{file:20} {sum(len(e['faces']) for e in sculpture['elements']):4} faces")
+    image = Image.new("RGBA", (16, 16), (0, 0, 0, 255))
+    for colour, i in palette.cells.items():
+        image.putpixel((i % 16, i // 16), recolour(colour, None))
+    g.save(image, "textures", "item", FOLDER, picture + ".png")
+
+
 def build(g):
     from PIL import Image, ImageDraw
 
@@ -482,6 +545,7 @@ def build(g):
         page(g, island, importlib.import_module(f"lowisko_fish_{island}").FISH, table)
     # FishTest compares the joints with Species.java.
     g.write_json(table, "lowisko_ryby.json", base=os.path.dirname(os.path.abspath(__file__)))
+    lights(g)
     bar(g, Image, ImageDraw)
 
 
