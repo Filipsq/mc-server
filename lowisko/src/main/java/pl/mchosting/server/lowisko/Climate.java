@@ -32,6 +32,9 @@ enum Climate {
     }
 
     static Climate of(double x, double z) {
+        if (Lagoon.here(x)) {
+            return POLUDNIE;
+        }
         if (Math.hypot(x - Sea.ABYSS_X, z - Sea.ABYSS_Z) < Sea.ABYSS + 30) {
             return OTCHLAN;
         }

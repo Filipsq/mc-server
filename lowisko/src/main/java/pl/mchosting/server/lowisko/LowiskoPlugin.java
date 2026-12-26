@@ -330,7 +330,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             swimming.remove(player.getUniqueId());
         }
         Location at = player.getLocation();
-        boolean far = !Sea.inside(at.getX(), at.getZ()) || at.getY() < 0;
+        boolean far = !Sea.sailed(at.getX(), at.getZ()) || at.getY() < 0;
         if (!boats.aboard(player) && (wet > SWIM || far)) {
             swimming.remove(player.getUniqueId());
             player.teleport(ashore(at));
@@ -339,7 +339,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
 
     /** The nearest pier. */
     private Location ashore(Location from) {
-        return Sea.docks().stream()
+        return Sea.docks(from.getX()).stream()
                 .min(Comparator.comparingDouble(dock -> Math.hypot(dock.x() - from.getX(), dock.z() - from.getZ())))
                 .map(dock -> new Location(world, dock.x(), dock.y(), dock.z(), dock.yaw(), 10))
                 .orElseGet(this::start);

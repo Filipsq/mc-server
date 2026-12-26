@@ -39,6 +39,9 @@ final class Sea {
 
     private static final Harbour PORT = new Harbour();
 
+    /** The settlements of the players far in the east; they are not on the map. */
+    static final Lagoon LAGOON = new Lagoon();
+
     static final List<Isle> ISLES = List.of(PORT, new Reef(), new Fjord(), new Volcano(), new Ruins(), new OpenSea());
 
     /** The ground of a place: its highest block and the isle it belongs to, null for the plain sea floor. */
@@ -70,6 +73,11 @@ final class Sea {
         return all(Isle::docks);
     }
 
+    /** The piers a boat at this place can tie up at: those of the settlement, or those of the sea. */
+    static List<Isle.Dock> docks(double x) {
+        return Lagoon.here(x) ? Lagoon.docks(x) : docks();
+    }
+
     static List<Isle.Stand> stands() {
         return all(Isle::stands);
     }
@@ -97,9 +105,14 @@ final class Sea {
         return nearest;
     }
 
-    /** True outside the waters of every island. */
+    /** True outside the waters of every island. A settlement is no open sea: its fish are those of the port. */
     static boolean open(double x, double z) {
-        return zone(x, z).away(x, z) > WATERS;
+        return !Lagoon.here(x) && zone(x, z).away(x, z) > WATERS;
+    }
+
+    /** Whether players may be at a place: on the map or in a settlement. */
+    static boolean sailed(double x, double z) {
+        return inside(x, z) || Lagoon.inside(x, z);
     }
 
     static boolean inside(double x, double z) {
@@ -112,6 +125,9 @@ final class Sea {
     }
 
     static Ground ground(int x, int z) {
+        if (Lagoon.here(x)) {
+            return new Ground(LAGOON.height(x, z), LAGOON);
+        }
         int top = deep(x, z);
         Isle owner = null;
         for (Isle isle : ISLES) {
