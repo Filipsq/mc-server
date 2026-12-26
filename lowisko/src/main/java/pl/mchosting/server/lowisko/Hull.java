@@ -1,0 +1,327 @@
+package pl.mchosting.server.lowisko;
+
+import java.util.Optional;
+
+/**
+ * How a boat moves, tick by tick: it turns with some weight, glides on when nobody steers and stops at land. Only
+ * numbers, so that tests can sail it anywhere. Angles are those of the game: 0 looks south, 90 west.
+ */
+final class Hull {
+
+    /** Where no boat can be: ground, piers, posts. */
+    interface Land {
+        boolean at(int x, int z);
+    }
+
+    /** Longest way between two looks at the land, less than half a block: no pier is thin enough to slip through. */
+    private static final double STEP = 0.4;
+
+    /** Distance of the places on the rim that are looked at; less than a block, so that no post fits between them. */
+    private static final double RIM = 0.8;
+
+    /** The part of a sideways slide that is left after a tick. */
+    private static final double KEEL = 0.86;
+
+    private static final double GLIDE = 0.972;
+    private static final double HELD = 0.9;
+
+    private final Land land;
+
+    /** Places on the rim: how far ahead of the middle and how far to its right. */
+    private final double[][] rim;
+
+    private double x;
+    private double z;
+    private double yaw;
+    private double spin;
+
+    /** The boat's own way in blocks a tick. */
+    private double vx;
+
+    private double vz;
+
+    /** What comes on top of it from outside, from a fish or from the current. */
+    private double pullX;
+
+    private double pullZ;
+
+    private double bump;
+
+    Hull(double length, double width, Land land, double x, double z, double yaw) {
+        this.land = land;
+        this.x = x;
+        this.z = z;
+        this.yaw = yaw;
+        // Shorter and narrower than the picture, so that a bow touches the planks before it stops.
+        double half = length / 2 - 0.15;
+        double side = width / 2 - 0.1;
+        int along = (int) Math.ceil(half * 2 / RIM);
+        int across = (int) Math.ceil(side * 2 / RIM);
+        rim = new double[(along + 1) * 2 + (across - 1) * 2 + along - 1][];
+        int next = 0;
+        for (int i = 0; i <= along; i++) {
+            double ahead = -half + half * 2 * i / along;
+            // The bow is pointed: at its end the boat is less than half as wide.
+            double wide = side * Math.min(1, 0.4 + (half - ahead) / half);
+            rim[next++] = new double[] {ahead, wide};
+            rim[next++] = new double[] {ahead, -wide};
+            if (i > 0 && i < along) {
+                rim[next++] = new double[] {ahead, 0};
+            }
+        }
+        for (int i = 1; i < across; i++) {
+            double right = -side + side * 2 * i / across;
+            rim[next++] = new double[] {-half, right};
+            rim[next++] = new double[] {half, right * 0.4};
+        }
+    }
+
+    /** What the captain wants in this tick. */
+    record Helm(double way, double power) {
+
+        /** Nobody steers. */
+        static final Helm NONE = new Helm(Double.NaN, 0);
+
+        /**
+         * The keys, meant as they are for walking: ahead is where the player looks.
+         *
+         * @param look the yaw of the player
+         * @param bow the yaw of the boat
+         */
+        static Helm of(boolean ahead, boolean back, boolean left, boolean right, double look, double bow) {
+            int forth = (ahead ? 1 : 0) - (back ? 1 : 0);
+            int side = (right ? 1 : 0) - (left ? 1 : 0);
+            if (forth < 0) {
+                // Backwards the stern leads, and the keys to the side turn the bow.
+                return new Helm(side == 0 ? Double.NaN : bow + side * 50, -1);
+            }
+            if (forth == 0 && side == 0) {
+                return NONE;
+            }
+            return new Helm(look + Math.toDegrees(Math.atan2(side, forth)), 1);
+        }
+
+        boolean steers() {
+            return power != 0;
+        }
+    }
+
+    /**
+     * One tick.
+     *
+     * @param speed blocks a tick at full speed
+     * @param turn degrees a tick at most
+     * @param hold the line is out: the boat stops soon and stays
+     */
+    void sail(Helm helm, double speed, double turn, boolean hold, Optional<Edge> edge) {
+        bump = 0;
+        Helm wish = hold ? Helm.NONE : helm;
+        double off = Double.isNaN(wish.way) ? 0 : Math.IEEEremainder(wish.way - yaw, 360);
+        double wished = Math.clamp(off * 0.12, -turn, turn);
+        double weight = turn / 9;
+        spin += Math.clamp(wished - spin, -weight, weight);
+        rotate(spin);
+
+        double ahead = vx * aheadX() + vz * aheadZ();
+        double aside = (vx * rightX() + vz * rightZ()) * KEEL;
+        if (wish.power > 0) {
+            // While the bow still looks elsewhere, it turns more than it sails.
+            double aim = speed * (0.3 + 0.7 * Math.max(0, Math.cos(Math.toRadians(off))));
+            ahead += (aim - ahead) * 0.05;
+        } else if (wish.power < 0) {
+            ahead += (-speed * 0.3 - ahead) * 0.07;
+        } else {
+            ahead *= hold ? HELD : GLIDE;
+        }
+        vx = ahead * aheadX() + aside * rightX();
+        vz = ahead * aheadZ() + aside * rightZ();
+        pullX *= 0.9;
+        pullZ *= 0.9;
+        edge.ifPresent(this::turnBack);
+        move(vx + pullX, vz + pullZ);
+    }
+
+    /** The soft edge: the way into it is taken away bit by bit, and at last the boat is carried back. */
+    private void turnBack(Edge edge) {
+        double deep = Math.min(1, edge.depth());
+        double into = Math.max(0, -(vx * edge.outX() + vz * edge.outZ())) * deep;
+        vx += edge.outX() * into;
+        vz += edge.outZ() * into;
+        double drawn = Math.max(0, -(pullX * edge.outX() + pullZ * edge.outZ())) * deep;
+        double carry = 0.035 * edge.depth() * edge.depth();
+        pullX += edge.outX() * (drawn + carry);
+        pullZ += edge.outZ() * (drawn + carry);
+    }
+
+    /**
+     * A fish pulls for this tick; call it before {@link #sail}.
+     *
+     * @param pull blocks a tick, at the most
+     */
+    void tow(double toX, double toZ, double pull) {
+        double wayX = toX - x;
+        double wayZ = toZ - z;
+        double far = Math.hypot(wayX, wayZ);
+        if (far < 0.5) {
+            return;
+        }
+        // Slower on the last blocks, so that the boat does not jump over the fish.
+        double fast = Math.min(pull, far * 0.08);
+        // What is lost to the water in a tick comes on top.
+        pullX += (wayX / far * fast - pullX) * 0.12 + pullX * 0.1;
+        pullZ += (wayZ / far * fast - pullZ) * 0.12 + pullZ * 0.1;
+        double off = Math.IEEEremainder(Math.toDegrees(Math.atan2(-wayX, wayZ)) - yaw, 360);
+        double turn = 4.5 * Math.min(1, pull / 0.35);
+        rotate(Math.clamp(off * 0.06, -turn, turn));
+    }
+
+    private void rotate(double by) {
+        if (Math.abs(by) < 1e-4) {
+            return;
+        }
+        double turned = yaw + by;
+        int now = stuck(x, z, yaw);
+        int then = stuck(x, z, turned);
+        if (then <= now) {
+            yaw = turned;
+            return;
+        }
+        // The stern touches the pier: turning away pushes the whole boat off it.
+        double[] off = off(x, z, turned);
+        for (int i = 1; i <= 4; i++) {
+            double toX = x + off[0] * 0.12 * i;
+            double toZ = z + off[1] * 0.12 * i;
+            if (stuck(toX, toZ, turned) <= now) {
+                x = toX;
+                z = toZ;
+                yaw = turned;
+                return;
+            }
+        }
+        spin = 0;
+    }
+
+    private void move(double wayX, double wayZ) {
+        double far = Math.hypot(wayX, wayZ);
+        int steps = (int) Math.ceil(far / STEP);
+        int now = steps == 0 ? 0 : stuck(x, z, yaw);
+        for (int i = 0; i < steps; i++) {
+            double partX = wayX / steps;
+            double partZ = wayZ / steps;
+            if (stuck(x + partX, z + partZ, yaw) <= now) {
+                x += partX;
+                z += partZ;
+                continue;
+            }
+            // Along the pier it goes on; only what went into it is lost.
+            bump = Math.max(bump, far);
+            if (Math.abs(partX) > 1e-6 && stuck(x + partX, z, yaw) <= now) {
+                x += partX;
+                wayZ = 0;
+                vz = 0;
+                pullZ = 0;
+                vx *= 0.96;
+            } else if (Math.abs(partZ) > 1e-6 && stuck(x, z + partZ, yaw) <= now) {
+                z += partZ;
+                wayX = 0;
+                vx = 0;
+                pullX = 0;
+                vz *= 0.96;
+            } else {
+                vx = 0;
+                vz = 0;
+                pullX = 0;
+                pullZ = 0;
+                return;
+            }
+        }
+    }
+
+    /**
+     * How many places of the rim are on land. A boat that is stuck already may do whatever does not make it worse, so
+     * it always gets free.
+     */
+    private int stuck(double atX, double atZ, double turned) {
+        double sin = Math.sin(Math.toRadians(turned));
+        double cos = Math.cos(Math.toRadians(turned));
+        int count = 0;
+        for (double[] place : rim) {
+            if (land.at((int) Math.floor(atX - sin * place[0] - cos * place[1]), (int)
+                    Math.floor(atZ + cos * place[0] - sin * place[1]))) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /** The way off the land the boat would touch there, one block long. */
+    private double[] off(double atX, double atZ, double turned) {
+        double sin = Math.sin(Math.toRadians(turned));
+        double cos = Math.cos(Math.toRadians(turned));
+        double sumX = 0;
+        double sumZ = 0;
+        for (double[] place : rim) {
+            double dx = -sin * place[0] - cos * place[1];
+            double dz = cos * place[0] - sin * place[1];
+            if (land.at((int) Math.floor(atX + dx), (int) Math.floor(atZ + dz))) {
+                sumX -= dx;
+                sumZ -= dz;
+            }
+        }
+        double long_ = Math.max(1e-6, Math.hypot(sumX, sumZ));
+        return new double[] {sumX / long_, sumZ / long_};
+    }
+
+    /** Whether the whole boat is on open water. */
+    boolean afloat() {
+        return stuck(x, z, yaw) == 0;
+    }
+
+    double x() {
+        return x;
+    }
+
+    double z() {
+        return z;
+    }
+
+    double yaw() {
+        return yaw;
+    }
+
+    /** Degrees it turned in this tick; to the right is more than 0. */
+    double spin() {
+        return spin;
+    }
+
+    /** Blocks a tick over the water, however it is moved. */
+    double pace() {
+        return Math.hypot(vx + pullX, vz + pullZ);
+    }
+
+    /** Blocks a tick ahead by its own; less than 0 backwards. */
+    double ahead() {
+        return vx * aheadX() + vz * aheadZ();
+    }
+
+    /** How hard it ran into something in this tick, in blocks a tick; 0 if it did not. */
+    double bump() {
+        return bump;
+    }
+
+    double aheadX() {
+        return -Math.sin(Math.toRadians(yaw));
+    }
+
+    double aheadZ() {
+        return Math.cos(Math.toRadians(yaw));
+    }
+
+    double rightX() {
+        return -Math.cos(Math.toRadians(yaw));
+    }
+
+    double rightZ() {
+        return -Math.sin(Math.toRadians(yaw));
+    }
+}
