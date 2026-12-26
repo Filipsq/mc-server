@@ -128,7 +128,7 @@ final class TreasureMaps {
                     (byte) Math.round(nearX * 2 - TreasureArt.SIDE),
                     (byte) Math.round(nearY * 2 - TreasureArt.SIDE),
                     (byte) Math.floorMod(Math.round(yaw * 16 / 360), 16),
-                    here ? MapCursor.Type.BLUE_MARKER : MapCursor.Type.TARGET_POINT,
+                    here ? MapCursor.Type.BLUE_MARKER : MapCursor.Type.TARGET_X,
                     true);
         }
     }

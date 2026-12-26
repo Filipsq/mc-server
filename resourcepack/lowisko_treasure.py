@@ -5,8 +5,8 @@ richest player.
 Everything is put together from cubes like the fish, with the tools of lowisko_fish_kit.py, and shares one small palette. A
 relic stands on y = -8, the bottom of its block, and looks to +z, so it fits on a pedestal in a house as it is.
 
-Run it alone (python3 resourcepack/lowisko_treasure.py) to make only its models again; the pictures for the windows
-and the marks of the map are asked for by lowisko_windows.py and lowisko_map.py.
+Run it alone (python3 resourcepack/lowisko_treasure.py) to make only its files again; the pictures for the windows
+are asked for by lowisko_windows.py.
 """
 import math
 import os
@@ -819,6 +819,11 @@ def build(g):
     for colour, i in palette.cells.items():
         image.putpixel((i % 16, i // 16), recolour(colour, None))
     g.save(image, "textures", "item", "lowisko", PICTURE + ".png")
+    # Marks of the game that no other map here uses, with pictures of our own.
+    marks = os.path.join(g.OUT, "assets", "minecraft", "textures", "map", "decorations")
+    os.makedirs(marks, exist_ok=True)
+    walker().save(os.path.join(marks, "blue_marker.png"))
+    towards().save(os.path.join(marks, "target_x.png"))
 
 
 if __name__ == "__main__":

@@ -265,7 +265,7 @@ def build(g):
     marks(g)
     folder = os.path.join(g.OUT, "assets", "minecraft", "textures", "map", "decorations")
     os.makedirs(folder, exist_ok=True)
-    for name, draw in (MARKS | {"blue_marker": lowisko_treasure.walker, "target_point": lowisko_treasure.towards}).items():
+    for name, draw in MARKS.items():
         draw().save(os.path.join(folder, name + ".png"))
 
 
