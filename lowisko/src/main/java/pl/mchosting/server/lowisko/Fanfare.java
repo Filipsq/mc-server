@@ -163,14 +163,14 @@ final class Fanfare {
         }
     }
 
-    /** The wheels open while the fish comes, breathe behind it and close when it goes. */
+    /** The wheels burst open when the fish arrives, breathe behind it and close when it goes. */
     private void turn(int now) {
-        if (now == jump - 8) {
+        if (now == jump - 2) {
             for (int i = 0; i < (rarity == Rarity.MITYCZNA ? 2 : 1); i++) {
                 wheels.add(spawn(WHEEL, behind, wheel(i, now, 0.05f)));
             }
         } else if (now % BEAT == 0) {
-            float size = now < jump ? 0.9f : now >= end ? 0.02f : 1.85f + 0.08f * (float) Math.sin(now * 0.15);
+            float size = now >= end ? 0.02f : 1.85f + 0.08f * (float) Math.sin(now * 0.15);
             for (int i = 0; i < wheels.size(); i++) {
                 glide(wheels.get(i), wheel(i, now + BEAT, size), BEAT);
             }
