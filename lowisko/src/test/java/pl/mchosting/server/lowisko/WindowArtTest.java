@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 
 /** Everything that comes from a table fits its place in the windows and can be written with the letters of the pack. */
@@ -41,6 +43,15 @@ final class WindowArtTest {
                 told(rod.power.words);
             }
         }
+        for (Lure lure : Lure.values()) {
+            fits(WindowArt.Size.M, lure.label, NAME);
+            fits(WindowArt.Size.M, "Na haczyku: " + lure.label, PLATE);
+            told(lure.words);
+        }
+        for (String word : List.of("Na haczyku", "Masz lepszą", "Najpierw tańsza")) {
+            fits(WindowArt.Size.M, word, 86);
+        }
+        fits(WindowArt.Size.M, "Przynęta", 50);
         for (Boat boat : Boat.values()) {
             fits(WindowArt.Size.M, boat.label, NAME);
         }
@@ -104,6 +115,75 @@ final class WindowArtTest {
             for (Island island : Island.values()) {
                 fits(WindowArt.Size.S, WishWindow.news(rich, wish, island), PLATE);
             }
+        }
+    }
+
+    @Test
+    void theAlbumAndTheKlaserFit() {
+        Journal journal = new Journal();
+        for (Island island : Island.values()) journal.sights.add(island.id());
+        for (int round = 0; round < 2; round++) {
+            for (Species species : Species.values()) {
+                fits(WindowArt.Size.M, species.label, Window.NAME);
+                SpeciesWindow.notes(journal, species).forEach(note -> fits(WindowArt.Size.S, note, PLATE));
+                journal.album.add(species.page(), species.id(), (int) (species.heaviest * 990), Optional.empty());
+            }
+        }
+        for (Page page : Page.values()) {
+            fits(WindowArt.Size.S, page.label, 95);
+            fits(WindowArt.Size.S, "Cała strona pełna! Tytuł: " + page.title, PLATE);
+        }
+        for (Version version : Version.values()) {
+            fits(WindowArt.Size.S, version.label, 43);
+            fits(WindowArt.Size.S, SpeciesWindow.worth(version), 50);
+        }
+        for (Occasion occasion : Occasion.values()) {
+            fits(WindowArt.Size.S, occasion.label, 66);
+        }
+        for (Klaser.Step step : Klaser.Step.values()) {
+            List<String> gift = KlaserWindow.gift(step, journal);
+            assertTrue(gift.size() <= LINES, step + " has too much to say");
+            gift.forEach(line -> fits(WindowArt.Size.S, line, PLATE));
+            fits(WindowArt.Size.S, step.title, 95);
+        }
+        double here = WindowArt.width(WindowArt.Size.S, "Wersje tutaj: 120 z 120");
+        fits(WindowArt.Size.S, KlaserWindow.total(journal).replace("132", "660"), PLATE - here - 4);
+    }
+
+    @Test
+    void theHouseFitsItsPlates() {
+        // A word on the left and a number on the right of the small plate, with some room between them.
+        double plate = 64 - 4;
+        for (Stage stage : Stage.values()) {
+            fits(WindowArt.Size.S, "Ryby" + stage.fish + " z " + stage.fish, plate);
+            fits(WindowArt.Size.S, "Offline" + stage.minutes + " min", plate);
+            fits(WindowArt.Size.M, stage.label, PLATE);
+            fits(WindowArt.Size.S, "Zarabiają też do " + HomeWindow.hours(stage.minutes) + " bez Ciebie", PLATE);
+            fits(WindowArt.Size.S, "Brakuje " + Words.shells(stage.price) + ".", PLATE);
+        }
+        // Thirty of the best fish there are.
+        fits(WindowArt.Size.S, "Zarobek" + Aquarium.shown(30 * 2_304) + " na s", plate);
+    }
+
+    @Test
+    void anyPurseFitsTheCorner() {
+        assertEquals("999 999", Window.purse(999_999).replace('\u00a0', ' '));
+        assertEquals("2,2 mln", Window.purse(2_289_999));
+        for (long shells : new long[] {999_999, 88_888_888, 100_000_000, 9_999_999_999L}) {
+            fits(WindowArt.Size.M, Window.purse(shells), 42);
+        }
+    }
+
+    @Test
+    void everyFishHasItsOwnCard() {
+        for (Page page : Page.values()) {
+            assertEquals(
+                    page.species,
+                    IntStream.range(0, page.species)
+                            .map(fish -> PageWindow.place(page, fish))
+                            .filter(place -> place >= 0 && place < 24)
+                            .distinct()
+                            .count());
         }
     }
 

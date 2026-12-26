@@ -85,6 +85,7 @@ final class Market implements Part, Listener {
             case WEDKARZ -> "lowcy/optyk";
             case SZKUTNIK -> "las/budowniczy";
             case KRONIKARZ -> "legendy/kronikarz";
+            case PIRAT -> "lowisko/pirat";
         };
     }
 
@@ -94,6 +95,7 @@ final class Market implements Part, Listener {
             case WEDKARZ -> "<#8fe9ff><b>Wędkarz</b>\n<white>sprzedaje wędki";
             case SZKUTNIK -> "<#ffb35c><b>Szkutnik</b>\n<white>łódki i ulepszenia";
             case KRONIKARZ -> "<#d9b8ff><b>Kronikarz</b>\n<white>album i nagrody";
+            case PIRAT -> "<#ff8f5c><b>Pirat</b>\n<white>mapy skarbów";
         };
     }
 
@@ -200,6 +202,7 @@ final class Market implements Part, Listener {
             case WEDKARZ -> new RodWindow(game, player, journal.get(), stand.island(), null, null);
             case SZKUTNIK -> BoatWindow.boats(game, player, journal.get());
             case KRONIKARZ -> AlbumWindow.here(game, player, journal.get());
+            case PIRAT -> new PirateWindow(game, player, journal.get());
         };
         window.open();
     }

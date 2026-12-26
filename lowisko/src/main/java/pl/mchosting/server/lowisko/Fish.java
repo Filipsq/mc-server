@@ -22,7 +22,16 @@ record Fish(Species species, double kilograms, Optional<Mutation> mutation) {
 
     /** A fish of the given kind; light ones are common, very heavy ones are rare. */
     static Fish of(Species species, Optional<Mutation> mutation, RandomGenerator random) {
-        double share = Math.pow(random.nextDouble(), 2.2);
+        return of(species, mutation, 0, random);
+    }
+
+    /**
+     * The same with a push towards the heavy end.
+     *
+     * @param heft 0 for none; with 100 the middle one of many fish is about twice as far from the lightest
+     */
+    static Fish of(Species species, Optional<Mutation> mutation, int heft, RandomGenerator random) {
+        double share = Math.pow(random.nextDouble(), 2.2 * 100 / (100 + heft));
         return new Fish(species, species.lightest + (species.heaviest - species.lightest) * share, mutation);
     }
 

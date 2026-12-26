@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_kominiarz_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_kominiarz_ogon"}]}}
+{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/kominiarz_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/kominiarz_ogon"}]}}

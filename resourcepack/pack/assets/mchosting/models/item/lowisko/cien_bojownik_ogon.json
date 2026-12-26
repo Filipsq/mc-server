@@ -1,1 +1,1 @@
-{"parent":"mchosting:item/lowisko/bojownik_ogon","display":{"gui":{"rotation":[14,-62,0],"translation":[2.38,0.31,0],"scale":[0.415,0.415,0.415]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
+{"parent":"mchosting:item/lowisko/bojownik_ogon","textures":{"p":"mchosting:item/lowisko/paleta_cien"}}

@@ -142,6 +142,44 @@ final class Panel implements Part {
         }
     }
 
+    /** The island whose waters these are, and how much of its album is full. */
+    private static void waters(List<String> lines, Journal journal, double x, double z, boolean pack) {
+        Island island = Sea.zone(x, z);
+        boolean there = !Sea.open(x, z);
+        // Out on the sea an island that nobody has seen yet keeps its name for itself.
+        boolean known = there || Voyage.knows(journal, island);
+        String colour = SidebarPanel.bright(String.format("#%06x", island.colour));
+        lines.add(SidebarPanel.row(
+                SidebarPanel.lowiskoLand(there ? island.ordinal() : Island.values().length, pack)
+                        + (there ? colour + island.label : SidebarPanel.BLUE + "Otwarte morze"),
+                pack));
+        lines.add(SidebarPanel.row(
+                SidebarPanel.indent(pack)
+                        + (!there && journal.hoard.complete()
+                                ? SidebarPanel.GOLD + "★ " + Loot.TITLE
+                                : journal.album.species(island) >= Island.SPECIES
+                                        ? SidebarPanel.GOLD + "★ " + island.title
+                                        : SidebarPanel.LABEL
+                                                + (known
+                                                        ? "Album " + SidebarPanel.WHITE + journal.album.species(island)
+                                                                + SidebarPanel.LABEL + "/" + Island.SPECIES
+                                                        : "nieznane wody")),
+                pack));
+    }
+
+    /** In a settlement the album has nothing to say; the house has. */
+    private static void settlement(List<String> lines, Home home, boolean pack) {
+        lines.add(SidebarPanel.row(
+                SidebarPanel.lowiskoLand(Island.PORT.ordinal(), pack) + SidebarPanel.GOLD + "Osada graczy", pack));
+        lines.add(SidebarPanel.row(
+                SidebarPanel.indent(pack)
+                        + (home.stage == 0
+                                ? SidebarPanel.LABEL + "Działka bez domu"
+                                : SidebarPanel.LABEL + "Rybki " + SidebarPanel.WHITE
+                                        + Aquarium.shown(Aquarium.rate(home)) + SidebarPanel.LABEL + " na s"),
+                pack));
+    }
+
     /** The lines of the board, top first, in the frame shared by every game. */
     static List<String> lines(
             Journal journal, double x, double z, PlayerProfile profile, int online, LocalDate today, boolean pack) {
@@ -159,25 +197,11 @@ final class Panel implements Part {
                                 : SidebarPanel.LABEL + "Siatka " + SidebarPanel.WHITE + fish + SidebarPanel.LABEL + "/"
                                         + journal.room()),
                 pack));
-        Island island = Sea.zone(x, z);
-        boolean there = !Sea.open(x, z);
-        // Out on the sea an island that nobody has seen yet keeps its name for itself.
-        boolean known = there || Voyage.knows(journal, island);
-        String colour = SidebarPanel.bright(String.format("#%06x", island.colour));
-        lines.add(SidebarPanel.row(
-                SidebarPanel.lowiskoLand(there ? island.ordinal() : Island.values().length, pack)
-                        + (there ? colour + island.label : SidebarPanel.BLUE + "Otwarte morze"),
-                pack));
-        lines.add(SidebarPanel.row(
-                SidebarPanel.indent(pack)
-                        + (journal.album.species(island) >= Island.SPECIES
-                                ? SidebarPanel.GOLD + "★ " + island.title
-                                : SidebarPanel.LABEL
-                                        + (known
-                                                ? "Album " + SidebarPanel.WHITE + journal.album.species(island)
-                                                        + SidebarPanel.LABEL + "/" + Island.SPECIES
-                                                : "nieznane wody")),
-                pack));
+        if (Lagoon.here(x)) {
+            settlement(lines, journal.home, pack);
+        } else {
+            waters(lines, journal, x, z, pack);
+        }
         lines.add(SidebarPanel.row(
                 SidebarPanel.icon(Icon.ROD, pack) + SidebarPanel.WHITE + journal.rod.label.replace("Wędka ", ""),
                 pack));

@@ -5,7 +5,7 @@ import java.util.Comparator;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-/** The line above the hotbar while a player sails: the speed, the land ahead and what the sonar hears. */
+/** The line above the hotbar while a player sails: the speed, the land ahead and what the sonar hears, or the way to an event. */
 final class Instruments {
 
     private static final String ARROWS = "⬆⬈➡⬊⬇⬋⬅⬉";
@@ -18,7 +18,7 @@ final class Instruments {
 
     private static final int[] RANGES = {60, 110, 180};
 
-    /** What the sonar found. */
+    /** What the sonar found, an event or a gate. */
     record Fish(String label, double x, double z) {}
 
     private Instruments() {}
@@ -61,6 +61,12 @@ final class Instruments {
         return speed + land + deep;
     }
 
+    /** The way out of a settlement. */
+    static Fish gate(double x, double z) {
+        double[] gate = Lagoon.gate(x, z);
+        return new Fish("Brama do portu", gate[0], gate[1]);
+    }
+
     /** What the captain knows about the next sprint; at the end of the line. */
     static String sprint(Sprint sprint) {
         return sprint.on()
@@ -70,6 +76,9 @@ final class Instruments {
 
     /** The nearest island in front of the bow. */
     static Optional<Island> ahead(double x, double z, double bow) {
+        if (Lagoon.here(x)) {
+            return Optional.empty();
+        }
         return Stream.of(Island.values())
                 .filter(island -> Math.abs(off(x, z, bow, island.x, island.z)) <= AHEAD)
                 .min(Comparator.comparingDouble(island -> island.away(x, z)));

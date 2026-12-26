@@ -1,1 +1,1 @@
-{"parent":"mchosting:item/lowisko/nietoperek_ogon","display":{"gui":{"rotation":[14,-62,0],"translation":[1.7,-2.82,0],"scale":[0.482,0.482,0.482]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
+{"parent":"mchosting:item/lowisko/nietoperek_ogon","textures":{"p":"mchosting:item/lowisko/paleta_cien"}}

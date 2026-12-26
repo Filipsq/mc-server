@@ -1,0 +1,207 @@
+package pl.mchosting.server.lowisko;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import org.bukkit.Material;
+import org.bukkit.Sound;
+import org.bukkit.entity.Player;
+
+/** The house of the player: the next stage to build, all ten of them and the ways to the aquarium and to other houses. */
+final class HomeWindow extends Window {
+
+    /** The ten stages lie in two rows of five. */
+    private static final int FIRST = 27;
+
+    private static final int WIDE = 5;
+
+    HomeWindow(LowiskoPlugin game, Player player, Journal journal) {
+        super(game, player, journal);
+    }
+
+    @Override
+    String name() {
+        return "Mój dom";
+    }
+
+    @Override
+    String under() {
+        int stage = journal.home.stage;
+        return stage == 0 ? "Działka czeka na dom" : Stage.of(stage).label;
+    }
+
+    private static int slot(int stage) {
+        return FIRST + (stage - 1) / WIDE * 9 + (stage - 1) % WIDE;
+    }
+
+    @Override
+    void paint(WindowArt art) {
+        Home home = journal.home;
+        Optional<Stage> next = home.next();
+        boolean rich =
+                next.filter(stage -> journal.purse.shells() >= stage.price).isPresent();
+        art.picture(rich ? "wielki_zielony" : "wielki_szary", 35, 7);
+        if (next.isPresent()) {
+            art.middle(WindowArt.Size.L, 40, 88, home.stage == 0 ? "Kup dom" : "Rozbuduj dom", WindowArt.WHITE);
+            String price = Market.number(next.get().price);
+            double width = WindowArt.width(WindowArt.Size.L, price) + 13;
+            art.picture("muszelka", 55, 88 - width / 2);
+            art.text(WindowArt.Size.L, 56, 88 - width / 2 + 13, price, rich ? 0xFFF3B0 : 0xBFCBD6);
+        } else {
+            art.middle(WindowArt.Size.L, 40, 88, "Pałac gotowy!", WindowArt.WHITE);
+            art.middle(WindowArt.Size.L, 56, 88, "Pięknie", 0xFFF3B0);
+        }
+        for (int stage = 1; stage <= Stage.MOST; stage++) {
+            int top = 71 + (stage - 1) / WIDE * 18;
+            String card = stage == home.stage
+                    ? "karta_legendarna"
+                    : stage < home.stage ? "karta_niezwykla" : stage == home.stage + 1 ? "karta_rzadka" : "karta";
+            art.picture(card, top, 7.25 + (stage - 1) % WIDE * 18);
+        }
+        art.text(WindowArt.Size.S, 78, 103, "Ryby", WindowArt.SOFT);
+        art.right(
+                WindowArt.Size.S,
+                78,
+                167,
+                home.stage == 0 ? "-" : home.fish.size() + " z " + home.room(),
+                WindowArt.WHITE);
+        art.text(WindowArt.Size.S, 87, 103, "Zarobek", WindowArt.SOFT);
+        art.right(
+                WindowArt.Size.S,
+                87,
+                167,
+                home.stage == 0 ? "-" : Aquarium.shown(Aquarium.rate(home)) + " na s",
+                WindowArt.GOLD);
+        art.text(WindowArt.Size.S, 96, 103, "Offline", WindowArt.SOFT);
+        art.right(
+                WindowArt.Size.S,
+                96,
+                167,
+                home.stage == 0 ? "-" : Stage.of(home.stage).minutes + " min",
+                WindowArt.WHITE);
+        art.picture(home.stage > 0 ? "pol_niebieski" : "pol_szary", 107, 25);
+        art.middle(WindowArt.Size.M, 113, 51.5, "Akwarium", WindowArt.WHITE);
+        art.picture("pol_niebieski", 107, 79);
+        art.middle(WindowArt.Size.M, 113, 105.5, "Odwiedź", WindowArt.WHITE);
+        art.picture("maly", 107, 151);
+        art.picture("notatka", 128, 7);
+        notes(art, next);
+    }
+
+    private void notes(WindowArt art, Optional<Stage> next) {
+        Home home = journal.home;
+        if (next.isEmpty()) {
+            art.text(WindowArt.Size.M, 133, 13, "Najwspanialszy dom na morzu", WindowArt.GOLD);
+            art.text(WindowArt.Size.S, 146, 13, "Zaproś znajomych, niech zobaczą", WindowArt.WHITE);
+            art.text(WindowArt.Size.S, 156, 13, "Twoje najrzadsze ryby i skarby.", WindowArt.WHITE);
+            return;
+        }
+        Stage stage = next.get();
+        art.text(WindowArt.Size.M, 133, 13, stage.label, WindowArt.GOLD);
+        art.text(
+                WindowArt.Size.S,
+                146,
+                13,
+                "Miejsca na ryby: " + stage.fish + (home.stage > 0 ? ", teraz " + home.room() : ""),
+                WindowArt.WHITE);
+        art.text(
+                WindowArt.Size.S, 156, 13, "Zarabiają też do " + hours(stage.minutes) + " bez Ciebie", WindowArt.WHITE);
+        art.text(WindowArt.Size.S, 166, 13, "Miejsca na skarby: " + stage.relics, WindowArt.WHITE);
+        long missing = stage.price - journal.purse.shells();
+        art.text(
+                WindowArt.Size.S,
+                176,
+                13,
+                missing > 0 ? "Brakuje " + Words.shells(missing) + "." : "Kliknij u góry, a dom urośnie.",
+                missing > 0 ? WindowArt.SOFT : WindowArt.GREEN);
+    }
+
+    /** "1 h 40 min". */
+    static String hours(int minutes) {
+        return minutes < 60
+                ? minutes + " min"
+                : minutes / 60 + " h" + (minutes % 60 == 0 ? "" : " " + minutes % 60 + " min");
+    }
+
+    @Override
+    void fill() {
+        Home home = journal.home;
+        Optional<Stage> next = home.next();
+        button(
+                9,
+                26,
+                Material.EMERALD,
+                next.map(stage -> "<#6beb6b><b>" + stage.label).orElse("<#ffc93c><b>Pałac gotowy"),
+                next.map(stage -> List.of("<#ffc93c>" + Words.shells(stage.price)))
+                        .orElse(List.of()),
+                next.isEmpty() ? null : this::build);
+        for (Stage stage : Stage.values()) {
+            put(
+                    slot(stage.number()),
+                    icon("lowisko/dom_" + stage.number(), Material.OAK_DOOR, "<#ffd36b><b>" + stage.label, lore(stage)),
+                    null);
+        }
+        button(
+                46,
+                48,
+                Material.TROPICAL_FISH_BUCKET,
+                "<#8fe9ff><b>Akwarium",
+                List.of(home.stage == 0 ? "<gray>Najpierw kup dom." : "<gray>Wpuść ryby z siatki, niech zarabiają."),
+                home.stage == 0
+                        ? null
+                        : () -> {
+                            sound(Sound.UI_BUTTON_CLICK, 1.2f);
+                            new TankWindow(game, player, journal, 0, 0).open();
+                        });
+        button(49, 51, Material.SPYGLASS, "<#8fe9ff><b>Odwiedź innych", List.of("<gray>Zobacz domy graczy."), () -> {
+            sound(Sound.UI_BUTTON_CLICK, 1.2f);
+            new VisitWindow(game, player, journal, 0).open();
+        });
+        boolean there = game.homes().athome(player);
+        put(
+                53,
+                icon(
+                        there ? "lowisko/ikona_plotka" : "lowisko/dom_" + Math.max(1, home.stage),
+                        Material.OAK_BOAT,
+                        there ? "<yellow><b>Wróć do portu" : "<#6beb6b><b>Płyń do domu",
+                        there ? "<gray>Holownik już czeka." : "<gray>Od razu, bez łódki."),
+                () -> {
+                    if (there) {
+                        player.closeInventory();
+                        game.boats().home(player);
+                    } else {
+                        game.homes().visit(player, player.getUniqueId());
+                    }
+                });
+    }
+
+    private void build() {
+        Stage next = journal.home.next().orElseThrow();
+        if (journal.purse.shells() < next.price) {
+            bought(Shop.Answer.POOR, next.price);
+            return;
+        }
+        game.homes().build(player, journal);
+        sound(Sound.ENTITY_PLAYER_LEVELUP, 1.2f);
+        if (game.homes().athome(player)) {
+            // It grows now, and nobody should miss that behind a window.
+            player.closeInventory();
+        } else {
+            new HomeWindow(game, player, journal).open();
+        }
+    }
+
+    private List<String> lore(Stage stage) {
+        List<String> lore = new ArrayList<>();
+        lore.add("<gray>Miejsca na ryby: <white>" + stage.fish);
+        lore.add("<gray>Miejsca na skarby: <white>" + stage.relics);
+        lore.add("<gray>Zarabia bez Ciebie do: <white>" + hours(stage.minutes));
+        lore.add(
+                stage.number() == journal.home.stage
+                        ? "<#ffc93c>★ Tu teraz mieszkasz"
+                        : stage.number() < journal.home.stage
+                                ? "<#6beb6b>✔ Zbudowane"
+                                : "<#ffc93c>" + Words.shells(stage.price));
+        return lore;
+    }
+}

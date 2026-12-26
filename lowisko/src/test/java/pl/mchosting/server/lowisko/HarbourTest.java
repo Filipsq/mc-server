@@ -10,13 +10,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 /** Walks, casts, sails and looks over the map of the whole sea the way the game would, without a server. */
 final class HarbourTest {
 
-    private static final Sea MAP = new Sea();
+    static final Sea MAP = new Sea();
     private static final double EYES = 1.62;
     private static final Pattern STATE = Pattern.compile("[a-z_]+(\\[[a-z_]+=[a-z0-9_]+(,[a-z_]+=[a-z0-9_]+)*])?");
 
@@ -108,9 +109,9 @@ final class HarbourTest {
             "orange_tulip",
             "pink_tulip");
 
-    private record Stand(int x, int z, double feet) {}
+    record Stand(int x, int z, double feet) {}
 
-    private static String id(String block) {
+    static String id(String block) {
         int cut = block.indexOf('[');
         return cut < 0 ? block : block.substring(0, cut);
     }
@@ -128,7 +129,7 @@ final class HarbourTest {
         return id.endsWith("_slab") && block.contains("type=bottom") ? 0.5 : 1;
     }
 
-    private static boolean free(int x, int y, int z) {
+    static boolean free(int x, int y, int z) {
         String block = MAP.at(x, y, z);
         return tall(block) == 0 && !block.equals("water");
     }
@@ -152,7 +153,7 @@ final class HarbourTest {
     }
 
     /** Everything that can be walked to from a place with steps of at most one block and no gaps. */
-    private static Set<Stand> reach(double fromX, double fromY, double fromZ) {
+    static Set<Stand> reach(double fromX, double fromY, double fromZ) {
         Stand start = new Stand((int) Math.floor(fromX), (int) Math.floor(fromZ), fromY);
         Map<Long, List<Double>> columns = new HashMap<>();
         Set<Stand> seen = new HashSet<>(Set.of(start));
@@ -239,7 +240,7 @@ final class HarbourTest {
             for (Isle.Stand stand : Sea.stands()) {
                 Harbour.Place feet =
                         new Harbour.Place(stand.role().name(), stand.x(), (int) stand.y(), stand.z(), stand.yaw());
-                if (stand.island() == dock.island() && !reached(reach, feet)) {
+                if (stand.role() != Isle.Role.PIRAT && stand.island() == dock.island() && !reached(reach, feet)) {
                     wrong.add(dock.island() + ", " + feet.name());
                 }
             }
@@ -282,6 +283,10 @@ final class HarbourTest {
 
     /** Whether a square boat gets from a dock out to the open sea. */
     private static boolean out(Isle.Dock dock, int wide) {
+        return leads(dock, wide, at -> false, at -> Sea.open(at[0], at[1]));
+    }
+
+    private static boolean leads(Isle.Dock dock, int wide, Predicate<int[]> closed, Predicate<int[]> goal) {
         Map<Long, Boolean> columns = new HashMap<>();
         int startX = (int) Math.floor(dock.boatX());
         int startZ = (int) Math.floor(dock.boatZ());
@@ -308,10 +313,10 @@ final class HarbourTest {
                     fits = columns.computeIfAbsent(x * 4096L + z, key -> deep(x, z));
                 }
             }
-            if (!fits) {
+            if (!fits || closed.test(at)) {
                 continue;
             }
-            if (Sea.open(at[0], at[1])) {
+            if (goal.test(at)) {
                 return true;
             }
             for (int[] way : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
@@ -341,6 +346,29 @@ final class HarbourTest {
             }
             if (!out(dock, 11)) {
                 wrong.add(dock.island() + ": the way out is too narrow");
+            }
+        }
+        assertTrue(wrong.isEmpty(), wrong.toString());
+    }
+
+    /** The dearest boat sails anywhere; who has only a raft must not be left out. */
+    @Test
+    void aRaftReachesEveryEventFromEachDockItCanUse() {
+        List<String> wrong = new ArrayList<>();
+        for (Isle.Dock dock : Sea.docks()) {
+            if (!Boat.TRATWA.sails(dock.island().water)) {
+                continue;
+            }
+            for (Almanac.Spot spot : Almanac.SPOTS) {
+                if (!leads(
+                        dock,
+                        5,
+                        at -> Edge.at(at[0], at[1], Boat.TRATWA)
+                                .filter(edge -> edge.depth() > 0.3)
+                                .isPresent(),
+                        at -> Math.hypot(at[0] - spot.x(), at[1] - spot.z()) < Almanac.REACH / 2.0)) {
+                    wrong.add(dock.island() + " to " + spot);
+                }
             }
         }
         assertTrue(wrong.isEmpty(), wrong.toString());

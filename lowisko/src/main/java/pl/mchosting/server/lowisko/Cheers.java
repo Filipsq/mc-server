@@ -1,8 +1,10 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.ArrayDeque;
+import java.util.Arrays;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import org.bukkit.Sound;
@@ -65,7 +67,26 @@ final class Cheers implements Part {
         } else if (prize.luck() > 0) {
             say(player, "<#6beb6b><b>+" + prize.luck() + "% szczęścia", below, 60, Size.BIG);
         } else if (prize.title()) {
-            say(player, "<#ffc93c><b>Komplet!", below, 70, Size.HUGE);
+            say(player, "<#ffc93c><b>Nowy tytuł!", below, 70, Size.HUGE);
+        }
+    }
+
+    /** A fish in a look the player did not have yet: one line in the chat, so that it covers nothing. */
+    void version(Player player, Klaser.Find find) {
+        String name = Arrays.stream(Species.values())
+                .filter(species -> species.id().equals(find.species()))
+                .findFirst()
+                .map(species -> species.label)
+                .orElse("Ryba");
+        int colour = find.version().colour;
+        String look = find.version().label.toLowerCase(Locale.forLanguageTag("pl"));
+        player.sendMessage(Texts.text(String.format(
+                        "<white><#%06x>◆</#%06x> Nowe w klaserze: <b>%s</b>, <#%06x>%s</#%06x>",
+                        colour, colour, name, colour, look, colour)
+                + (find.paid() > 0 ? " <#ffc93c>+" + Words.shells(find.paid()) + "</#ffc93c>" : "")
+                + " <gray>(" + find.count() + " z " + Klaser.ALL + ")"));
+        if (find.version() != Version.ZWYKLA) {
+            player.playSound(player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1, 1.4f);
         }
     }
 
@@ -88,7 +109,15 @@ final class Cheers implements Part {
                 || player.getOpenInventory().getType() != InventoryType.CRAFTING) {
             return;
         }
-        Cheer cheer = line.remove();
+        show(player, line.remove());
+    }
+
+    /** News that cannot wait for a quiet moment: who fishes at an event has none. */
+    void now(Player player, String above, String below, int ticks, Size size) {
+        show(player, new Cheer(above, below, ticks, size));
+    }
+
+    private void show(Player player, Cheer cheer) {
         Texts.title(player, cheer.above, cheer.below, cheer.ticks);
         if (player.hasResourcePack()) {
             player.playSound(player, cheer.size.key, SoundCategory.PLAYERS, 0.7f, 1);

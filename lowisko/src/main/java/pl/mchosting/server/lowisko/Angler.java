@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
+import org.bukkit.Color;
 import org.bukkit.Input;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -83,6 +84,13 @@ final class Angler {
     private int dry;
     private boolean landed;
     private int titled;
+
+    /** The event the float fell into, null anywhere else; it counts for all that this cast brings. */
+    private Almanac.Entry feast;
+
+    /** The float lies in the light of a star, or did so while it waited. */
+    private boolean lit;
+
     private boolean pressed;
     private boolean grounded;
     private boolean wasInside;
@@ -126,6 +134,11 @@ final class Angler {
         title("<gradient:#8fe9ff:#4fb4ec>" + FishingGame.NAME, "<white>Zarzuć wędkę <yellow>prawym przyciskiem", 60);
     }
 
+    /** The event the line takes part in. */
+    Optional<Almanac.Entry> feast() {
+        return Optional.ofNullable(feast);
+    }
+
     /** Whether the rod has to stay in the hand: without it the line would be gone together with the fish. */
     boolean busy() {
         return phase == Phase.BITE || phase == Phase.FIGHT || phase == Phase.BIG && !duel.loose();
@@ -146,6 +159,7 @@ final class Angler {
         hook.setMinWaitTime(Integer.MAX_VALUE / 2);
         hook.setApplyLure(false);
         landed = false;
+        feast = null;
         game.deck().hold(player);
         Sounds.cast(player);
         wait(false);
@@ -153,6 +167,7 @@ final class Angler {
 
     private void wait(boolean again) {
         phase = Phase.WAITING;
+        lit = false;
         left = journal.wait(random.nextInt(WAIT_MIN, WAIT_MAX + 1)) + (again ? 20 : 0);
         int shoal = again ? 0 : knack.swarm();
         called = !again && shoal == 0 && knack.calls(journal.rod.power);
@@ -235,7 +250,7 @@ final class Angler {
         double yaw = Math.toRadians(water.getYaw());
         water.add(-Math.sin(yaw) * 3, 0, Math.cos(yaw) * 3);
         water.setY(Harbour.SEA + 0.95);
-        caught(Fish.of(species, Optional.empty(), random), water, false);
+        caught(Fish.of(species, Optional.empty(), random), water, false, market(species));
     }
 
     /** Takes the line out of the water by itself, unless a fish is on it: the boat wants to move. */
@@ -318,8 +333,13 @@ final class Angler {
         if (!landed) {
             landed = true;
             Sounds.land(player, surface());
+            arrive();
         }
-        if (left > TRAIL && ticks % 10 == 0) {
+        if (feast != null && ticks % 5 == 0) {
+            hurry();
+        }
+        boolean whirl = feast != null && feast.occasion() == Occasion.WIR;
+        if ((left > TRAIL || whirl) && ticks % 10 == 0) {
             duel = game.giants().tempt(this, player, journal, level, hook).orElse(null);
             if (duel != null) {
                 phase = Phase.BIG;
@@ -344,12 +364,16 @@ final class Angler {
             }
             return;
         }
-        bite = ordered != null ? new Knack.Bite(ordered, Optional.empty(), 0, false) : swimming();
+        bite = ordered != null
+                ? new Knack.Bite(ordered, Optional.empty(), 0, false, market(ordered.species()))
+                : swimming();
         fish = bite.fish();
         ordered = null;
         phase = Phase.BITE;
         snapped = false;
-        if (bite.sign()) {
+        if (feast != null && fish.species().occasion == feast.occasion() && bite.chest() == 0) {
+            spark(String.format("<#%06x><b>Gość!</b> <white>Taka ryba bierze tylko tutaj", feast.occasion().colour));
+        } else if (bite.sign()) {
             spark(Knack.sign(journal.rod.power, bite));
         }
         left = BITE;
@@ -369,10 +393,50 @@ final class Angler {
         }
     }
 
+    /** The float has fallen into the water: here it is decided whether it takes part in an event. */
+    private void arrive() {
+        Location at = hook.getLocation();
+        feast = game.occasions()
+                .now()
+                .filter(event -> event.reaches(at.getX(), at.getZ()))
+                .orElse(null);
+        // The bait falls into little pieces of its own colour.
+        surface()
+                .getWorld()
+                .spawnParticle(
+                        Particle.DUST,
+                        surface().add(0, 0.15, 0),
+                        12 + 4 * journal.lure.ordinal(),
+                        0.35,
+                        0.12,
+                        0.35,
+                        new Particle.DustOptions(Color.fromRGB(journal.lure.colour), 1.1f));
+        hurry();
+    }
+
+    /** At some events fish come faster. A star may also fall on a float that waits already. */
+    private void hurry() {
+        if (feast == null) {
+            return;
+        }
+        Location at = hook.getLocation();
+        if (!lit
+                && feast.occasion() == Occasion.GWIAZDY
+                && Stars.lit(feast, game.occasions().clock() / 1000.0 - feast.begins(), at.getX(), at.getZ())) {
+            lit = true;
+            spark(String.format(
+                    "<#%06x><b>Światło gwiazdy!</b> <white>Zaraz weźmie coś wyjątkowego", feast.occasion().colour));
+        }
+        left = Feast.wait(feast.occasion(), lit, left);
+    }
+
     /** What takes the hook here: the luck of the player says how rare it is, the place says which fish. */
     private Knack.Bite swimming() {
         Location at = hook.getLocation();
-        return knack.bite(Sea.zone(at.getX(), at.getZ()), journal, random);
+        Island waters = Voyage.waters(journal, at.getX(), at.getZ());
+        return feast == null
+                ? knack.bite(waters, journal, random)
+                : Feast.bite(feast.occasion(), lit, waters, journal, knack, random);
     }
 
     /** The power of the rod did something: a line for the angler and sparks over the water. */
@@ -482,14 +546,23 @@ final class Angler {
     private void land(Knack.Bite prize, Location water, boolean perfect) {
         if (prize.chest() > 0) {
             treasure(prize.chest(), water);
+            count(Feast.CHEST);
             return;
         }
-        caught(prize.fish(), water, perfect);
-        prize.second().ifPresent(other -> second(other, water));
+        caught(prize.fish(), water, perfect, prize.market());
+        prize.second().ifPresent(other -> second(other, water, prize.market()));
+        count(prize.second().isPresent() ? 2 : 1);
         if (knack.gathers(journal, perfect, random)) {
             spark("<#7beb80><b>Ławica!</b> <white>Pięć następnych ryb bierze od razu");
             water.getWorld().spawnParticle(Particle.FISHING, water, 60, 2.2, 0, 2.2, 0.05);
             water.getWorld().spawnParticle(Particle.BUBBLE_POP, water, 40, 2, 0.05, 2, 0.02);
+        }
+    }
+
+    /** What was caught at an event counts for the treasure map. */
+    private void count(int worth) {
+        if (feast != null) {
+            game.occasions().took(player, journal, feast, worth);
         }
     }
 
@@ -548,11 +621,11 @@ final class Angler {
         }
     }
 
-    private void caught(Fish prize, Location water, boolean perfect) {
+    private void caught(Fish prize, Location water, boolean perfect, Island market) {
         Species species = prize.species();
         boolean strained = journal.rod.strains(prize);
         Fish landed = journal.rod.land(prize);
-        Catch note = journal.land(species.island, prize);
+        Catch note = journal.land(market, prize);
         boolean first = note.first();
         boolean record = note.best() && !first;
         water.getWorld().spawnParticle(Particle.SPLASH, water, 40, 0.4, 0.1, 0.4, 0.1);
@@ -579,6 +652,11 @@ final class Angler {
         everything();
     }
 
+    /** Whose prices are paid for a fish: those of its island, for a guest those of the farthest waters the player knows. */
+    private Island market(Species species) {
+        return species.island == null ? journal.farthest() : species.island;
+    }
+
     private void reward(Knack.Bonus bonus) {
         if (bonus.shells() > 0) {
             journal.purse = journal.purse.plus(bonus.shells());
@@ -589,10 +667,10 @@ final class Angler {
     }
 
     /** The fish on the other of two hooks. */
-    private void second(Fish other, Location water) {
+    private void second(Fish other, Location water, Island market) {
         boolean strained = journal.rod.strains(other);
         Fish landed = journal.rod.land(other);
-        Catch note = journal.land(other.species().island, other);
+        Catch note = journal.land(market, other);
         game.caught(player, note);
         boolean first = note.first();
         boolean record = note.best() && !first;
@@ -600,7 +678,10 @@ final class Angler {
         game.practise(player, learned);
         next = () -> new FishShow(
                 game, player, landed, water, Texts.card(landed, first, record, false, note.value(), strained, learned));
-        spark("<#ff7fa8><b>Dwa haczyki!</b> <white>Druga ryba: <b>" + landed.species().label + "</b>, "
+        spark((journal.rod.power == Power.DWA_HACZYKI
+                        ? "<#ff7fa8><b>Dwa haczyki!</b>"
+                        : "<#ffc93c><b>Ławica pełna ryb!</b>")
+                + " <white>Druga ryba: <b>" + landed.species().label + "</b>, "
                 + Fish.weight(landed.kilograms()));
     }
 

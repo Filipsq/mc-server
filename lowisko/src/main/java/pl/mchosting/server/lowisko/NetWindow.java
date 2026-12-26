@@ -164,7 +164,7 @@ final class NetWindow extends Window {
                     + (fish.mutation().isPresent() ? "Mutacja" : fish.first() ? "Pierwsza taka" : "Rekord wagi"));
         }
         return window.icon(
-                "lowisko/ikona_" + species.orElse(Species.PLOTKA).id(),
+                Version.of(fish.mutation()).icon(species.orElse(Species.PLOTKA), false),
                 Material.COD,
                 String.format("<#%06x><b>%s", fish.rarity().colour, label),
                 lore);

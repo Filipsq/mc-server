@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_karp_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/ikona_karp_ogon"}]}}
+{"model":{"type":"minecraft:composite","models":[{"type":"minecraft:model","model":"mchosting:item/lowisko/karp_cialo"},{"type":"minecraft:model","model":"mchosting:item/lowisko/karp_ogon"}]}}

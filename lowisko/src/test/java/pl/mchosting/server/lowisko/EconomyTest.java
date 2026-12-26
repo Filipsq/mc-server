@@ -15,6 +15,9 @@ final class EconomyTest {
 
     private static final Optional<Mutation> PLAIN = Optional.empty();
 
+    /** What the klaser pays in the port for the first ordinary fish of a common kind. */
+    private static final long NEW = Klaser.pays(Rarity.ZWYKLA, Version.ZWYKLA, Island.PORT);
+
     private static Catch land(Journal journal, String species, double kilograms) {
         return journal.land(Island.PORT, species, Rarity.ZWYKLA, kilograms, 300, PLAIN);
     }
@@ -67,9 +70,9 @@ final class EconomyTest {
             assertEquals(Luck.chance(rarity, Luck.MOST), Luck.chance(rarity, 5000));
         }
         assertEquals(Luck.chance(Rarity.NIEZWYKLA, 0), Luck.chance(Rarity.NIEZWYKLA, Luck.MOST));
-        assertEquals(Luck.MOST, Luck.of(Rod.LEWIATANA, 40, true, 15));
-        assertEquals(Rod.LEWIATANA.luck + 2 * Luck.PAGE + Luck.BAIT, Luck.of(Rod.LEWIATANA, 2, true, 0));
-        assertEquals(0, Luck.of(Rod.PATYK, 0, false, 0));
+        assertEquals(Luck.MOST, Luck.of(Rod.LEWIATANA, Lure.CHLEB, 40, true, 15));
+        assertEquals(Rod.LEWIATANA.luck + 2 * Luck.PAGE + Luck.BAIT, Luck.of(Rod.LEWIATANA, Lure.CHLEB, 2, true, 0));
+        assertEquals(0, Luck.of(Rod.PATYK, Lure.CHLEB, 0, false, 0));
     }
 
     @Test
@@ -142,6 +145,7 @@ final class EconomyTest {
         journal.land(Island.PORT, "okon", Rarity.ZWYKLA, 1, 300, Optional.of(Mutation.ZLOTA));
         assertFalse(ordinary.kept());
         long special = Shop.special(journal);
+        journal.purse = Purse.EMPTY;
         Shop.Receipt receipt = Shop.sellAll(journal);
         assertEquals(new Shop.Receipt(1, ordinary.value(), 3), receipt);
         assertEquals(ordinary.value(), journal.purse.shells());
@@ -176,7 +180,7 @@ final class EconomyTest {
             worth += land(journal, "plotka", 0.5).value();
         assertEquals(Journal.NET, journal.net.size());
         assertTrue(journal.net.get(0).first());
-        assertEquals(worth / Journal.NET, journal.purse.shells());
+        assertEquals(worth / Journal.NET + NEW, journal.purse.shells());
         assertTrue(journal.full());
     }
 
@@ -206,6 +210,46 @@ final class EconomyTest {
     }
 
     @Test
+    void baitIsBoughtStepByStepAndEveryStepIsBetter() {
+        Journal journal = new Journal();
+        assertEquals(Lure.CHLEB, journal.lure);
+        assertEquals(Shop.Answer.OWNED, Shop.buy(journal, Lure.CHLEB));
+        assertEquals(Shop.Answer.NOT_SOLD, Shop.buy(journal, Lure.SER));
+        assertEquals(Shop.Answer.POOR, Shop.buy(journal, Lure.ROBAK));
+        int wait = journal.wait(100);
+        Lure before = Lure.CHLEB;
+        for (Lure lure = Lure.ROBAK; ; lure = lure.next().get()) {
+            assertTrue(lure.price > before.price * 2, lure.label);
+            assertTrue(lure.speed > before.speed && lure.luck > before.luck && lure.heft > before.heft, lure.label);
+            journal.purse = new Purse(lure.price + 3);
+            assertEquals(Shop.Answer.DONE, Shop.buy(journal, lure));
+            assertEquals(3, journal.purse.shells());
+            assertEquals(lure.luck, journal.luck());
+            assertEquals(lure, Journal.read(journal.write()).journal().lure);
+            before = lure;
+            if (lure.next().isEmpty()) break;
+        }
+        assertTrue(Lure.ROBAK.price < 1000 && before.price > 100_000);
+        assertTrue(journal.wait(100) < wait);
+        assertEquals(Luck.MOST, Luck.of(Rod.TECZOWA, before, 6, true, 15));
+    }
+
+    @Test
+    void heavyFishAreLikelierWithBetterBait() {
+        double[] middle = new double[Lure.values().length];
+        for (Lure lure : Lure.values()) {
+            Random random = new Random(4);
+            for (int i = 0; i < 20_000; i++) {
+                middle[lure.ordinal()] +=
+                        Fish.of(Species.DORSZ, PLAIN, lure.heft, random).share() / 20_000;
+            }
+            if (lure != Lure.CHLEB) assertTrue(middle[lure.ordinal()] > middle[lure.ordinal() - 1]);
+        }
+        assertEquals(0.31, middle[0], 0.02);
+        assertTrue(middle[5] < 0.45);
+    }
+
+    @Test
     void thePurseNeverGoesBelowZeroOrOverTheTop() {
         assertEquals(Optional.empty(), new Purse(5).minus(6));
         assertEquals(Optional.empty(), new Purse(5).minus(-1));
@@ -222,7 +266,7 @@ final class EconomyTest {
         assertEquals(
                 List.of(Tasks.First.POLOW.label),
                 Tasks.settle(journal).stream().map(Tasks.Prize::what).toList());
-        assertEquals(20, journal.purse.shells());
+        assertEquals(20 + 3 * NEW, journal.purse.shells());
         Shop.sellSpecialToo(journal);
         long before = journal.purse.shells();
         assertEquals(1, Tasks.settle(journal).size());
@@ -260,7 +304,7 @@ final class EconomyTest {
         assertEquals(1, Tasks.settle(journal).size());
         assertEquals(1, journal.orders);
         assertEquals(0, orders);
-        assertEquals(450 + Tasks.ORDER_PAYS, journal.purse.shells());
+        assertEquals(450 + Tasks.ORDER_PAYS + Island.SPECIES * NEW, journal.purse.shells());
         assertEquals(525, PageReward.PIETNASCIE.shells(Island.ZATOKA));
     }
 

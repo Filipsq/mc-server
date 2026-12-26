@@ -1,1 +1,1 @@
-{"parent":"mchosting:item/lowisko/soplowka_ogon","display":{"gui":{"rotation":[14,-62,0],"translation":[1.09,0.14,0],"scale":[0.494,0.494,0.494]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
+{"parent":"mchosting:item/lowisko/soplowka_ogon","textures":{"p":"mchosting:item/lowisko/paleta_cien"}}

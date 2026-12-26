@@ -1,1 +1,1 @@
-{"parent":"mchosting:item/lowisko/mimik_cialo","display":{"gui":{"rotation":[14,-62,0],"translation":[-0.93,-0.88,0],"scale":[0.525,0.525,0.525]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
+{"parent":"mchosting:item/lowisko/mimik_cialo","textures":{"p":"mchosting:item/lowisko/paleta_cien"}}

@@ -108,6 +108,22 @@ final class Shop {
         }
     }
 
+    /** Every bait is bought after the one before it. */
+    static Answer buy(Journal journal, Lure lure) {
+        if (lure.compareTo(journal.lure) <= 0) {
+            return Answer.OWNED;
+        }
+        if (journal.lure.next().filter(lure::equals).isEmpty()) {
+            return Answer.NOT_SOLD;
+        }
+        if (journal.purse.minus(lure.price).isEmpty()) {
+            return Answer.POOR;
+        }
+        journal.purse = journal.purse.minus(lure.price).get();
+        journal.lure = lure;
+        return Answer.DONE;
+    }
+
     static Answer buy(Journal journal, Boat boat) {
         if (journal.boats.contains(boat)) {
             return Answer.OWNED;
