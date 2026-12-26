@@ -471,23 +471,16 @@ final class Boats implements Part, Deck, Listener {
     private Optional<Hull> berth(Player player, Boat boat) {
         double x = player.getX();
         double z = player.getZ();
-        List<Isle.Dock> piers = Sea.docks().stream()
-                .filter(dock -> Math.hypot(dock.x() - x, dock.z() - z) <= DOCK)
+        // In a settlement the houses are between the players and the open water, so every pier is near enough.
+        double reach = Lagoon.here(x) ? Lagoon.STEP : DOCK;
+        List<Isle.Dock> piers = Sea.docks(x).stream()
+                .filter(dock -> Math.hypot(dock.x() - x, dock.z() - z) <= reach)
                 .sorted(Comparator.comparingDouble(dock -> Math.hypot(dock.x() - x, dock.z() - z)))
                 .toList();
         for (Isle.Dock dock : piers) {
-            for (int far = 0; far <= 16; far += 2) {
-                for (int side = 0; side < (far == 0 ? 1 : 12); side++) {
-                    double angle = side * Math.PI / 6;
-                    Hull hull = hull(
-                            boat,
-                            dock.boatX() + Math.cos(angle) * far,
-                            dock.boatZ() + Math.sin(angle) * far,
-                            dock.boatYaw());
-                    if (free(hull, boat)) {
-                        return Optional.of(hull);
-                    }
-                }
+            Optional<Hull> hull = berth(dock, boat);
+            if (hull.isPresent()) {
+                return hull;
             }
         }
         for (int far = 3; far <= 24; far++) {
@@ -495,6 +488,24 @@ final class Boats implements Part, Deck, Listener {
                 double yaw = player.getYaw() + (side % 2 == 0 ? 1 : -1) * (side + 1) / 2 * 20;
                 double angle = Math.toRadians(yaw);
                 Hull hull = hull(boat, x - Math.sin(angle) * far, z + Math.cos(angle) * far, yaw);
+                if (free(hull, boat)) {
+                    return Optional.of(hull);
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** Free water beside a pier. */
+    private Optional<Hull> berth(Isle.Dock dock, Boat boat) {
+        for (int far = 0; far <= 16; far += 2) {
+            for (int side = 0; side < (far == 0 ? 1 : 12); side++) {
+                double angle = side * Math.PI / 6;
+                Hull hull = hull(
+                        boat,
+                        dock.boatX() + Math.cos(angle) * far,
+                        dock.boatZ() + Math.sin(angle) * far,
+                        dock.boatYaw());
                 if (free(hull, boat)) {
                     return Optional.of(hull);
                 }
@@ -573,7 +584,7 @@ final class Boats implements Part, Deck, Listener {
     private Optional<Location> landing(Vessel vessel, Player player) {
         double reachOut = vessel.look.length() / 2 + 4.5;
         Location from = player.getLocation();
-        Optional<Location> pier = Sea.docks().stream()
+        Optional<Location> pier = Sea.docks(from.getX()).stream()
                 .filter(dock -> Math.hypot(dock.boatX() - vessel.hull.x(), dock.boatZ() - vessel.hull.z()) < 7
                         || Math.hypot(dock.x() - vessel.hull.x(), dock.z() - vessel.hull.z()) < reachOut)
                 .map(dock -> new Location(world, dock.x(), dock.y(), dock.z(), player.getYaw(), player.getPitch()))
@@ -639,6 +650,63 @@ final class Boats implements Part, Deck, Listener {
         }
     }
 
+    /** Back to the port from wherever a player is, with everybody in their boat. */
+    void home(Player player) {
+        if (busy(player)) {
+            return;
+        }
+        if (aboard(player)) {
+            towHome(player);
+        } else {
+            game.angler(player).ifPresent(Angler::reelIn);
+            toPort(player);
+        }
+    }
+
+    /** A house was built or taken away on a plot: the water around it is measured anew. */
+    void changed(Plot plot) {
+        depths.forget(
+                plot.x(-Plot.WIDE, Plot.FRONT),
+                plot.z(-Plot.WIDE, Plot.FRONT),
+                plot.x(Plot.WIDE, Plot.HEAD),
+                plot.z(Plot.WIDE, Plot.HEAD));
+    }
+
+    /**
+     * A gate takes the boat of a player with everybody in it to another place at once. The displays of a boat do not live
+     * through such a leap, so the old one goes and the same one is there again.
+     */
+    void ferry(Player captain, Isle.Dock to) {
+        Sailor sailor = sailors.get(captain.getUniqueId());
+        if (sailor == null || sailor.vessel == null || busy(captain)) {
+            return;
+        }
+        Vessel before = sailor.vessel;
+        Journal journal = game.journal(captain).orElseThrow();
+        Location there = new Location(world, to.x(), to.y(), to.z(), to.boatYaw(), 8);
+        List<Player> crew = new ArrayList<>(before.crew());
+        crew.remove(captain);
+        crew.addFirst(captain);
+        fleet.remove(before.owner, before);
+        for (Player rider : crew) {
+            game.angler(rider).ifPresent(Angler::reelIn);
+            leaveSeat(rider);
+            rider.teleport(there);
+        }
+        before.remove();
+        Optional<Hull> berth = berth(to, before.boat);
+        if (berth.isEmpty()) {
+            return; // everybody stands on the pier, and the next click finds a place
+        }
+        Vessel vessel = new Vessel(game, world, before.owner, before.boat, fitted(journal), berth.get());
+        tune(vessel, journal);
+        fleet.put(before.owner, vessel);
+        for (int seat = 0; seat < crew.size(); seat++) {
+            board(crew.get(seat), vessel, seat);
+            crew.get(seat).setRotation((float) vessel.hull.yaw(), 8);
+        }
+    }
+
     private void toPort(Player player) {
         Isle.Dock dock = Sea.docks().stream()
                 .filter(each -> each.island() == Island.PORT)
@@ -662,7 +730,7 @@ final class Boats implements Part, Deck, Listener {
     }
 
     private Location nearestDock(Location from) {
-        Isle.Dock dock = Sea.docks().stream()
+        Isle.Dock dock = Sea.docks(from.getX()).stream()
                 .min(Comparator.comparingDouble(each -> Math.hypot(each.x() - from.getX(), each.z() - from.getZ())))
                 .orElseThrow();
         return new Location(world, dock.x(), dock.y(), dock.z(), dock.yaw(), 10);

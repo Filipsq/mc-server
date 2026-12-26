@@ -70,6 +70,9 @@ final class Instruments {
 
     /** The nearest island in front of the bow. */
     static Optional<Island> ahead(double x, double z, double bow) {
+        if (Lagoon.here(x)) {
+            return Optional.empty();
+        }
         return Stream.of(Island.values())
                 .filter(island -> Math.abs(off(x, z, bow, island.x, island.z)) <= AHEAD)
                 .min(Comparator.comparingDouble(island -> island.away(x, z)));

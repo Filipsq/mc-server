@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Biome;
@@ -30,18 +32,30 @@ final class SeaGenerator extends ChunkGenerator {
 
     private final Map<String, BlockData> known = new ConcurrentHashMap<>();
     private Map<Chunk, List<Placed>> chunks;
+    private Map<Chunk, List<Placed>> settlement;
 
     /** Only when the first chunk is made: a finished world never needs it. */
     private synchronized Map<Chunk, List<Placed>> chunks() {
         if (chunks == null) {
-            Map<Chunk, List<Placed>> all = new HashMap<>();
-            new Sea()
-                    .each((spot, name) -> all.computeIfAbsent(
-                                    new Chunk(spot.x() >> 4, spot.z() >> 4), chunk -> new ArrayList<>())
-                            .add(new Placed(spot.x() & 15, spot.y(), spot.z() & 15, block(name))));
-            chunks = all;
+            chunks = sorted(new Sea()::each);
         }
         return chunks;
+    }
+
+    /** The chunks of the first {@link Lagoon}; all others are the same. */
+    private synchronized Map<Chunk, List<Placed>> settlement() {
+        if (settlement == null) {
+            settlement = sorted(Lagoon.plan()::each);
+        }
+        return settlement;
+    }
+
+    private Map<Chunk, List<Placed>> sorted(Consumer<BiConsumer<Harbour.Spot, String>> blocks) {
+        Map<Chunk, List<Placed>> all = new HashMap<>();
+        blocks.accept((spot, name) -> all.computeIfAbsent(
+                        new Chunk(spot.x() >> 4, spot.z() >> 4), chunk -> new ArrayList<>())
+                .add(new Placed(spot.x() & 15, spot.y(), spot.z() & 15, block(name))));
+        return all;
     }
 
     private BlockData block(String name) {
@@ -63,7 +77,11 @@ final class SeaGenerator extends ChunkGenerator {
                 data.setRegion(x, top + 1, z, x + 1, Sea.LEVEL + 1, z + 1, Material.WATER);
             }
         }
-        for (Placed placed : chunks().getOrDefault(new Chunk(chunkX, chunkZ), List.of())) {
+        int west = chunkX * 16;
+        List<Placed> here = Lagoon.here(west)
+                ? settlement().get(new Chunk(chunkX - Lagoon.number(west) * Lagoon.STEP / 16, chunkZ))
+                : chunks().get(new Chunk(chunkX, chunkZ));
+        for (Placed placed : here == null ? List.<Placed>of() : here) {
             data.setBlock(placed.x, placed.y, placed.z, placed.block);
         }
     }

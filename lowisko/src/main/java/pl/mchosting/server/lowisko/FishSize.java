@@ -1,0 +1,56 @@
+package pl.mchosting.server.lowisko;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * How big the model of a fish is, in blocks from its middle: half its length, height and width. Written by
+ * resourcepack/lowisko_home.py, which measures the models.
+ */
+record FishSize(double ahead, double up, double aside) {
+
+    /** For a fish that was not measured yet. */
+    private static final FishSize USUAL = new FishSize(1, 0.6, 0.5);
+
+    /** No fish is drawn larger than this, or its pixels would look coarse behind the glass. */
+    private static final double MOST = 2.4;
+
+    private static final Map<String, FishSize> ALL = new HashMap<>();
+
+    static {
+        var stream =
+                Objects.requireNonNull(FishSize.class.getClassLoader().getResourceAsStream("lowisko_rozmiary.txt"));
+        try (var in = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+            for (String line; (line = in.readLine()) != null; ) {
+                String[] words = line.split(" ");
+                if (!line.startsWith("#") && words.length == 4) {
+                    ALL.put(
+                            words[0],
+                            new FishSize(
+                                    Double.parseDouble(words[1]) / 16,
+                                    Double.parseDouble(words[2]) / 16,
+                                    Double.parseDouble(words[3]) / 16));
+                }
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    static FishSize of(String species) {
+        return ALL.getOrDefault(species, USUAL);
+    }
+
+    /** How many times larger or smaller than its model a fish is drawn in a tank: the rarer, the larger. */
+    double scale(Tank tank, Rarity rarity) {
+        double length = tank.longest() * (0.5 + 0.1 * rarity.ordinal());
+        double tall = tank.high() * (0.2 + 0.03 * rarity.ordinal());
+        return Math.min(MOST, Math.min(length / Math.max(ahead, aside) / 2, tall / up));
+    }
+}
