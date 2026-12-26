@@ -96,7 +96,7 @@ final class Occasions implements Part {
         }
         game.treasures().bottle(player, journal);
         game.cheers()
-                .say(
+                .now(
                         player,
                         "<gradient:#ffe27a:#ff9a3c><b>Butelka z mapą!",
                         "<white>W środku jest droga do skarbu",
@@ -160,7 +160,8 @@ final class Occasions implements Part {
                 player.showBossBar(guest.bar);
             }
             guest.bar.color(colour(entry.occasion()));
-            guest.bar.name(Texts.text(Notices.bar(entry, second, journal.feast.points(entry))));
+            guest.bar.name(Texts.text(
+                    Notices.bar(entry, second, journal.feast.points(entry), entry.away(player.getX(), player.getZ()))));
             guest.bar.progress(Notices.part(entry, second));
         } else {
             away(player, guest);

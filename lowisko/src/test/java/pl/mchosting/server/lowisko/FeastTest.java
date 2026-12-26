@@ -202,9 +202,11 @@ final class FeastTest {
         assertEquals("8 minut", Notices.length(480));
         Texts.text(Notices.call(HERE, "za 2 minuty", 0, 0));
         Texts.text(Notices.over(HERE.occasion(), HERE, 0));
-        assertTrue(Notices.bar(HERE, HERE.begins() + 1, 9).contains("jeszcze 7:59"));
-        assertTrue(Notices.bar(HERE, HERE.begins() + 1, 9).contains("do mapy 9/15"));
-        assertTrue(Notices.bar(HERE, HERE.begins() - 65, 0).contains("za 1:05"));
+        assertTrue(Notices.bar(HERE, HERE.begins() + 1, 9, 10).contains("jeszcze 7:59"));
+        assertTrue(Notices.bar(HERE, HERE.begins() + 1, 9, 10).contains("do mapy 9/15"));
+        assertTrue(Notices.bar(HERE, HERE.begins() - 65, 0, 10).contains("za 1:05"));
+        assertTrue(Notices.bar(HERE, HERE.begins(), 0, 90).contains("90 kratek stąd"));
+        assertFalse(Notices.bar(HERE, HERE.begins(), 0, 30).contains("stąd"));
         assertEquals(1, Notices.part(HERE, HERE.begins()));
         assertEquals(0, Notices.part(HERE, HERE.begins() - Almanac.CALL));
     }

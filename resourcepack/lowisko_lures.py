@@ -133,7 +133,7 @@ def krewetka():
     m.put(-5, -11, -2, -2, -9, 2, "#c93a9a")
     m.put(-7, -12, -3, -5, -10, 3, "#ff5fc4")
     m.ball(0, -1, 1, 3, lambda a, b, c: ("#ffffff", "#8fe9ff", "#ffe14a", "#b48cff")[(a // 2 + 2 * (b // 2) + c // 2) % 4])
-    for a, b in ((11, 9), (-13, -5), (12, -9)):
+    for a, b in ((11, 9), (12, -9)):
         m.put(a - 1, b, 0, a + 1, b, 0, "#fff6b8")
         m.put(a, b - 1, 0, a, b + 1, 0, "#fff6b8")
     return m

@@ -35,9 +35,9 @@ final class Whirl {
         return Arrays.stream(beasts).filter(Objects::nonNull);
     }
 
-    /** The event a fish belongs to; empty for all that swim elsewhere. */
-    Optional<Almanac.Entry> entry(Beast beast) {
-        return beasts().anyMatch(beast::equals) ? Optional.of(entry) : Optional.empty();
+    /** Whether a fish is one of these. */
+    boolean holds(Beast beast) {
+        return beasts().anyMatch(beast::equals);
     }
 
     void tick(World world) {

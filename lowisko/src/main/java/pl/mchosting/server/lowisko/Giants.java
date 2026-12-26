@@ -172,10 +172,11 @@ final class Giants implements Part, Shoal {
                         "<#5fe0c8><b>Lewiatan zmęczony!", "<white>Łuskę dostaje każdy, kto wygra choć jedną rundę", 70);
                 continue;
             }
-            Optional<Almanac.Entry> event = whirl.entry(beast);
-            long shells = event.isPresent() ? Feast.pays(beast.giant, duel.journal) : beast.giant.pays(duel.journal);
+            long shells = whirl.holds(beast) ? Feast.pays(beast.giant, duel.journal) : beast.giant.pays(duel.journal);
             reward(beast.giant, duel.player, duel.journal, shells);
-            event.ifPresent(entry -> game.occasions().took(duel.player, duel.journal, entry, Feast.GIANT));
+            duel.angler
+                    .feast()
+                    .ifPresent(event -> game.occasions().took(duel.player, duel.journal, event, Feast.GIANT));
         }
         if (beast.giant != Giant.LEWIATAN) {
             return;

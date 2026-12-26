@@ -88,7 +88,15 @@ final class Cheers implements Part {
                 || player.getOpenInventory().getType() != InventoryType.CRAFTING) {
             return;
         }
-        Cheer cheer = line.remove();
+        show(player, line.remove());
+    }
+
+    /** News that cannot wait for a quiet moment: who fishes at an event has none. */
+    void now(Player player, String above, String below, int ticks, Size size) {
+        show(player, new Cheer(above, below, ticks, size));
+    }
+
+    private void show(Player player, Cheer cheer) {
         Texts.title(player, cheer.above, cheer.below, cheer.ticks);
         if (player.hasResourcePack()) {
             player.playSound(player, cheer.size.key, SoundCategory.PLAYERS, 0.7f, 1);

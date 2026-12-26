@@ -134,6 +134,11 @@ final class Angler {
         title("<gradient:#8fe9ff:#4fb4ec>" + FishingGame.NAME, "<white>Zarzuć wędkę <yellow>prawym przyciskiem", 60);
     }
 
+    /** The event the line takes part in. */
+    Optional<Almanac.Entry> feast() {
+        return Optional.ofNullable(feast);
+    }
+
     /** Whether the rod has to stay in the hand: without it the line would be gone together with the fish. */
     boolean busy() {
         return phase == Phase.BITE || phase == Phase.FIGHT || phase == Phase.BIG && !duel.loose();

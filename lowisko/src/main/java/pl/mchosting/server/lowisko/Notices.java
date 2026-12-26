@@ -10,6 +10,9 @@ final class Notices {
     private static final DateTimeFormatter CLOCK =
             DateTimeFormatter.ofPattern("H:mm").withZone(DailyReward.NETWORK_ZONE);
 
+    /** How far a float flies at least. */
+    private static final int CAST = 8;
+
     private Notices() {}
 
     /**
@@ -45,8 +48,12 @@ final class Notices {
         return String.format("<#%06x>★ <b>%s</b></#%06x>", occasion.colour, occasion.label, occasion.colour);
     }
 
-    /** The bar on top for players who are near. */
-    static String bar(Almanac.Entry entry, long second, int points) {
+    /**
+     * The bar on top for players who are near.
+     *
+     * @param away blocks from the player to the middle; told until a float thrown from there takes part
+     */
+    static String bar(Almanac.Entry entry, long second, int points, double away) {
         String time = entry.on(second)
                 ? "jeszcze " + clock(entry.ends() - second)
                 : "zaczyna się za " + clock(entry.begins() - second);
@@ -58,7 +65,8 @@ final class Notices {
         return String.format(
                         "<#%06x><b>%s</b></#%06x>",
                         entry.occasion().colour, entry.occasion().label, entry.occasion().colour)
-                + " <gray>•</gray> <white>" + time + map;
+                + " <gray>•</gray> <white>" + time + map
+                + (away <= Almanac.REACH + CAST ? "" : " <gray>•</gray> <#8fe9ff>" + Math.round(away) + " kratek stąd");
     }
 
     /** How full the bar is: it fills until the event begins and then runs out. */
