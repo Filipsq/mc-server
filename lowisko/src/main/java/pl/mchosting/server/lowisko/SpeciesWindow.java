@@ -89,7 +89,7 @@ final class SpeciesWindow extends Window {
     static List<String> notes(Journal journal, Species species) {
         Set<Version> versions = journal.album.versions(species);
         String record = versions.isEmpty()
-                ? "Jeszcze nikt jej u Ciebie nie widział."
+                ? "Jeszcze nie trafiła na Twoją wędkę."
                 : "Rekord: " + Fish.weight(journal.album.page(species.page()).get(species.id()) / 1000.0) + ", waży do "
                         + Fish.weight(species.heaviest);
         String where = species.occasion == null

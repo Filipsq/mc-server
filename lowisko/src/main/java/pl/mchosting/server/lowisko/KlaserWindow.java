@@ -70,7 +70,7 @@ final class KlaserWindow extends Window {
         List<String> gift = journal.klaser
                 .next()
                 .map(step -> gift(step, journal))
-                .orElse(List.of("Masz wszystkie ryby we wszystkich wersjach."));
+                .orElse(List.of("Masz każdą rybę w każdej wersji!"));
         for (int i = 0; i < gift.size(); i++) {
             art.text(WindowArt.Size.S, 156 + i * 10, 13, gift.get(i), i == 0 ? WindowArt.SOFT : WindowArt.GOLD);
         }

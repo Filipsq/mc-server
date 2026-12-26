@@ -142,6 +142,15 @@ final class WindowArtTest {
     }
 
     @Test
+    void anyPurseFitsTheCorner() {
+        assertEquals("999 999", Window.purse(999_999).replace('\u00a0', ' '));
+        assertEquals("2,2 mln", Window.purse(2_289_999));
+        for (long shells : new long[] {999_999, 88_888_888, 100_000_000, 9_999_999_999L}) {
+            fits(WindowArt.Size.M, Window.purse(shells), 42);
+        }
+    }
+
+    @Test
     void everyFishHasItsOwnCard() {
         for (Page page : Page.values()) {
             assertEquals(

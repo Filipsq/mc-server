@@ -136,8 +136,8 @@ final class PageWindow extends AlbumWindow {
                 next.map(this::gift)
                         .orElse(
                                 journal.rods.contains(Rod.TECZOWA)
-                                        ? "Masz też Wędkę Tęczową za wszystkie wyspy."
-                                        : "Za strony wszystkich wysp: Wędka Tęczowa."),
+                                        ? "Masz Wędkę Tęczową za pięć wysp."
+                                        : "Za strony pięciu wysp: Wędka Tęczowa."),
                 WindowArt.GOLD);
     }
 

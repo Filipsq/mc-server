@@ -596,7 +596,7 @@ def shadow(g):
 
     image = Image.new("RGBA", (16, 16))
     for i in range(256):
-        image.putpixel((i % 16, i // 16), (*rgb(("#1c4560", "#21506e", "#265a7b")[i % 3]), 255))
+        image.putpixel((i % 16, i // 16), (*rgb(("#275a7a", "#2d6588", "#337096")[i % 3]), 255))
     g.save(image, "textures", "item", FOLDER, "paleta_cien.png")
 
 

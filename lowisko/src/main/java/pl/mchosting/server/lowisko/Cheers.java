@@ -78,10 +78,11 @@ final class Cheers implements Part {
                 .findFirst()
                 .map(species -> species.label)
                 .orElse("Ryba");
-        player.sendMessage(Texts.text(String.format("<#%06x>◆ <white>Nowe w klaserze: <b>", find.version().colour)
-                + name + "</b>, "
-                + String.format("<#%06x>", find.version().colour)
-                + find.version().label.toLowerCase(Locale.forLanguageTag("pl")) + "</color>"
+        int colour = find.version().colour;
+        String look = find.version().label.toLowerCase(Locale.forLanguageTag("pl"));
+        player.sendMessage(Texts.text(String.format(
+                        "<white><#%06x>◆</#%06x> Nowe w klaserze: <b>%s</b>, <#%06x>%s</#%06x>",
+                        colour, colour, name, colour, look, colour)
                 + (find.paid() > 0 ? " <#ffc93c>+" + Words.shells(find.paid()) + "</#ffc93c>" : "")
                 + " <gray>(" + find.count() + " z " + Klaser.ALL + ")"));
         if (find.version() != Version.ZWYKLA) {

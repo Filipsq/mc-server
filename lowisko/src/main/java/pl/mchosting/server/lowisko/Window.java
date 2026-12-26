@@ -50,7 +50,18 @@ abstract class Window implements InventoryHolder {
 
     /** The upper right corner: the shells of the player. */
     void corner(WindowArt art) {
-        art.right(WindowArt.Size.M, 11, 165, Market.number(journal.purse.shells()), WindowArt.GOLD);
+        art.right(WindowArt.Size.M, 11, 165, purse(journal.purse.shells()), WindowArt.GOLD);
+    }
+
+    /** From a million on there is no room for every digit: "2,2 mln", never more than there is. */
+    static String purse(long shells) {
+        if (shells < 1_000_000) {
+            return Market.number(shells);
+        }
+        long tenths = shells / 100_000;
+        return shells < 100_000_000
+                ? String.format("%d,%d mln", tenths / 10, tenths % 10)
+                : Market.number(tenths / 10) + " mln";
     }
 
     abstract void paint(WindowArt art);
