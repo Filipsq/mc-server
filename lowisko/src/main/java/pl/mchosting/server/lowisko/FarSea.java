@@ -104,12 +104,24 @@ final class FarSea {
             if (y == under && flat < wide - 1.6) {
                 return Math.abs(flat - wide * 0.55) < 0.6 ? "shroomlight" : "mushroom_stem";
             }
-            boolean dot = red
-                    && Harbour.chance(Math.floorDiv(x, 3), Math.floorDiv(z, 3), 812) < 0.3
-                    && Math.floorMod(x, 3) != 0
-                    && Math.floorMod(z, 3) != 0;
+            boolean dot = red && dotted(x - site.x() - cx, y - under, z - site.z() - cz, wide, high);
             return dot ? "white_wool" : cap;
         });
+    }
+
+    /** The white dots of a red cap, spread evenly from its rim to its top. */
+    private static boolean dotted(double dx, double dy, double dz, double wide, double high) {
+        int dots = (int) (wide * 2.2);
+        double size = wide > 6 ? 1.5 : 1.05;
+        for (int i = 0; i < dots; i++) {
+            double up = (i + 0.7) / dots;
+            double out = wide * Math.sqrt(1 - up * up);
+            double turn = i * 2.4;
+            if (Math.hypot(Math.hypot(dx - out * Math.cos(turn), dz - out * Math.sin(turn)), dy - up * high) < size) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** A balloon that came down here; its cloth still holds some air. */
