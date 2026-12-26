@@ -219,15 +219,26 @@ Każdy gracz ma własny dom na morzu, a w nim akwarium. Ryby wpuszczone za szyb�
 
 **Jak się tam dostać**
 
-- Brama „Osada graczy” na morzu obok Portu: dwa słupy z latarniami i baner. Kto przez nią przepłynie, wypływa przed własnym pomostem. Z osady wraca się tak samo, bramą „Port Latarnia” (jest z każdej z czterech stron). Strzałka nad paskiem przedmiotów pokazuje w osadzie drogę do najbliższej bramy.
-- Komenda `/lowisko dom` albo Gospodarz osady na pomoście w Porcie (okno „Mój dom”, przycisk z domkiem w prawym rogu).
+- Brama „Osada graczy” na morzu obok Portu: dwa słupy z latarniami i baner. Kto przez nią przepłynie, wpływa do portu osady, w której ma dom. Z osady wraca się tak samo, bramą „Port Latarnia” na południu portu. Strzałka nad paskiem przedmiotów pokazuje drogę do niej.
+- Komenda `/lowisko dom` albo Gospodarz osady: stoi na pomoście w Porcie i na rynku w osadzie (okno „Mój dom”, przycisk z domkiem w prawym rogu).
 - `/lowisko odwiedz` albo przycisk „Odwiedź”: lista domów, znajomi na początku w złotych ramkach. Jedno kliknięcie i stoisz przed domem tego gracza. Gość tylko ogląda.
+- `/lowisko rynek`: prosto na rynek osady, tam gdzie wszyscy się spotykają.
 
 **Osada** (`Lagoon`, `Plot`, `PlotPool`)
 
-- Ciepła laguna daleko na wschód od starego morza: rynek z fontanną, wspólny pomost i 12 działek. Pierwsza ma środek w x=1024, z=0, każda następna jest 512 kratek dalej. Gdy zabraknie miejsca, otwiera się sama, więc zmieści się każdy.
-- Działka nie jest na stałe. Kto wchodzi do gry, dostaje wolną, a jego zapisany dom staje na niej od nowa. Trzy minuty po wyjściu działka wraca do puli, chyba że ktoś ją właśnie ogląda. W osadzie, w której nikogo nie ma, nic nie działa i nic nie obciąża serwera.
+- Miasteczko na ciepłej lagunie daleko na wschód od starego morza: 50 działek w dwóch rzędach, a w środku port i rynek. 16 domów stoi przy samym porcie, 34 przy drugiej, zewnętrznej ulicy na palach. Pierwsza osada ma środek w x=4096, z=0, każda następna jest 640 kratek dalej. Gdy zabraknie miejsca, otwiera się sama, więc zmieści się każdy.
+- Rynek (`Square`, `Serpent`): fontanna z kamiennym Lewiatanem, stragany wszystkich sprzedawców, tawerna, ognisko, dwie tablice (`Boards`: pięć najlepszych akwariów osady i następny event). Na każdej ławce, stołku i pniu można usiąść prawym przyciskiem (`Benches`), jest ponad 100 miejsc. Po osadzie chodzi się o 30% szybciej, bo jest duża.
+- Na rogach (`Corners`) są cztery miejsca na spacer: latarnia, ogród, wrak i plaża.
+- Działka nie jest na stałe. Kto wchodzi do gry, dostaje wolną, najbliżej znajomego, który już tam mieszka, a jego zapisany dom staje na niej od nowa. Trzy minuty po wyjściu działka wraca do puli, chyba że ktoś ją właśnie ogląda. Na wolnej działce stoi jedna z pięciu małych scenek (`Vacant`), żeby osada z kilkoma domami nie była pusta. W osadzie, w której nikogo nie ma, nic nie działa i nic nie obciąża serwera.
 - Łowi się tam ryby z Portu. Stare morze się nie zmieniło.
+
+**Port osady** (`Marina`, `Berth`, `Moorings`, `Pilot`)
+
+- 54 miejsca na łódki: jedno na każdy dom i cztery dla gości. Numer miejsca to numer domu, a miejsca są dobrane tak, żeby droga do domu była krótka. Gość dostaje miejsce, którego nikt teraz nie potrzebuje.
+- Zaraz po wpłynięciu gra pokazuje „Twoje miejsce: 7”, strzałkę z odległością, słup zielonego światła, ramkę na wodzie i zielone światełka na trasie. Widzi to tylko załoga tej łódki (`Marks`), więc 50 łódek naraz nie miesza się nikomu.
+- Przy samym miejscu łódka wpływa sama, rufą do nabrzeża (`Glide`), i wysadza wszystkich na ląd. Kapitan widzi potem przez chwilę złoty słup światła nad własnym domem i strzałkę „Twój dom, nr 7”.
+- Kto puści klawisze na ponad trzy sekundy, tego łódka dowiezie sama. Łódka, z której wysiadł kapitan, też wraca na swoje miejsce.
+- Kliknięcie łódki na pasku z dowolnego miejsca w osadzie przenosi na pokład. **W** odpływa, a dziób zawsze patrzy na wolną wodę.
 
 **Dziesięć etapów** (`Stage`, wygląd w `Hut`, `Manor` i `Palace`)
 
@@ -256,9 +267,11 @@ Dom buduje się na oczach gracza w cztery i pół sekundy, od dołu do góry, z 
 
 **Skarby** gracza stoją na postumentach w domu. Na tabliczce przed domem widać, czyj jest, ile ma ryb i ile zarabia.
 
+**Dużo domów naraz.** Całe akwarium (wszystkie ryby, szyba i skarby) widzi tylko ten, kto stoi do 30 kratek od niego. Do 64 kratek widać dziesięć ryb, które ruszają się rzadziej, a dalej sam dom (`TankShow`). Łódka przy nabrzeżu tylko lekko się kołysze i wysyła to raz na sekundę. Co stoi na działce, jest zapisane w kawałkach świata (`Yard`), więc po restarcie gra nie musi sprawdzać osady klocek po klocku. Dlatego po każdej zmianie wyglądu domu albo wolnej działki trzeba podnieść `House.LOOK`; pilnuje tego `HouseTest`.
+
 ## Sprzedawcy i okna
 
-Rybak skupuje ryby (`NetWindow`), wędkarz sprzedaje wędki i przynętę (`RodWindow`, `LureWindow`), szkutnik łódki i ulepszenia (`BoatWindow`), kronikarz pokazuje album (`AlbumWindow`), ten sam, co na pasku. Pirat na tratwie sprzedaje mapy skarbów (`PirateWindow`), a Gospodarz osady na pomoście w Porcie prowadzi do własnego domu (`HomeWindow`). Tablica z boku (`Panel`) podpowiada następny cel (`Tasks`).
+Rybak skupuje ryby (`NetWindow`), wędkarz sprzedaje wędki i przynętę (`RodWindow`, `LureWindow`), szkutnik łódki i ulepszenia (`BoatWindow`), kronikarz pokazuje album (`AlbumWindow`), ten sam, co na pasku. Pirat na tratwie sprzedaje mapy skarbów (`PirateWindow`), a Gospodarz osady na pomoście w Porcie prowadzi do własnego domu (`HomeWindow`). Wszyscy oprócz Pirata mają też stragany na rynku każdej osady, w której ktoś jest (`Market`). Tablica z boku (`Panel`) podpowiada następny cel (`Tasks`).
 
 ## Ceny i tempo
 
@@ -270,7 +283,7 @@ Ryby z danej wyspy biorą tylko u tych, którzy tę wyspę już odkryli (stanęl
 
 Świat `lowisko_morze_v1` powstaje z kodu przy starcie serwera: `Sea` zna wszystkie wyspy, a każda wyspa (`Isle`) podaje swój ląd, budynki, przystań, sprzedawców i miejsca do odkrycia. Po zmianie lądu albo budynków podnieś numer w nazwie świata w `LowiskoPlugin`, bo gotowe kawałki świata nie budują się same od nowa. Pod wulkanem i w grotach `Sea.floor` to szczyt skały, więc o głębokość pytaj bloki świata.
 
-Osady graczy leżą w tym samym świecie, daleko na wschód (od x=768), i powstają dopiero wtedy, gdy ktoś do nich wpłynie. Domy stawia i zmienia gra (`Mason`), więc wygląd domu można zmienić bez nowego świata, ale zmiana samej osady (`Lagoon`) wymaga podniesienia numeru.
+Osady graczy leżą w tym samym świecie, daleko na wschód (od x=3776), i powstają dopiero wtedy, gdy ktoś do nich wpłynie. Domy stawia i zmienia gra (`Mason`), więc wygląd domu można zmienić bez nowego świata. Zmiana samej osady (`Lagoon` i wszystko, co ona rysuje) wymaga przesunięcia `Lagoon.FIRST` dalej na wschód albo podniesienia numeru świata. Tak było z pierwszymi, mniejszymi osadami na 12 działek: ich kawałki zostały między x=768 a 3776 i nikt tam już nie trafia.
 
 ## Paczka zasobów
 
@@ -303,6 +316,6 @@ Drzewko otwiera też komenda `/lowisko drzewko`. Komendy do prób, tylko dla Wł
 - `/lowisko mapa`: butelka z mapą skarbu, a `/lowisko mapa zaprowadz` przenosi na krzyżyk pierwszej mapy,
 - `/lowisko etap <0-10>`: etap domu za darmo.
 
-Bez uprawnień działają `/lowisko dom`, `/lowisko odwiedz` i `/lowisko skarby`.
+Bez uprawnień działają `/lowisko dom`, `/lowisko odwiedz`, `/lowisko rynek` i `/lowisko skarby`.
 
-Testy pilnują między innymi, że: przy zwykłym internecie da się złowić każdą rybę (`ReelTest`), do każdego miejsca łowienia, sprzedawcy i odkrycia da się dojść, a statek przepłynie z Portu na każdą wyspę (`HarbourTest`), łódka nie przepływa przez pomosty (`HullTest`), znaki na mapie się nie zasłaniają (`ChartTest`; obrazki w `lowisko/build/mapa`), umiejętności działają tak, jak mówią ich opisy (`SkillTest`, `ReelTest`, `KnackTest`), do każdego skarbu da się dojść i dokopać (`TreasureTest`), domy nie wchodzą na siebie, nic nie stoi na drodze do nich, a każda łódka z osady wypłynie (`LagoonTest`, `HouseTest`), a każda ryba, wędka i łódka ma model w paczce.
+Testy pilnują między innymi, że: przy zwykłym internecie da się złowić każdą rybę (`ReelTest`), do każdego miejsca łowienia, sprzedawcy i odkrycia da się dojść, a statek przepłynie z Portu na każdą wyspę (`HarbourTest`), łódka nie przepływa przez pomosty (`HullTest`), znaki na mapie się nie zasłaniają (`ChartTest`; obrazki w `lowisko/build/mapa`), umiejętności działają tak, jak mówią ich opisy (`SkillTest`, `ReelTest`, `KnackTest`), do każdego skarbu da się dojść i dokopać (`TreasureTest`), domy nie wchodzą na siebie, do każdego z nich da się dojść pieszo z rynku (`LagoonTest`, `HouseTest`), każda łódka dopływa z bramy na każde z 54 miejsc i niczego nie dotyka (`MarinaTest`), a każda ryba, wędka i łódka ma model w paczce.

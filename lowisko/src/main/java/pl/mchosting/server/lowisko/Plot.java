@@ -1,57 +1,113 @@
 package pl.mchosting.server.lowisko;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * One of the twelve places for a house in a {@link Lagoon}, three on every side of the pier. The houses are drawn in the blocks
- * of the plot: x to the right and z away from the middle of the settlement, for who comes from there. {@code turn} quarter
- * turns bring them into the world.
+ * One of the fifty places for a house in a {@link Lagoon}. Sixteen stand around the harbour and look at it, four on every side; the
+ * others stand behind them on a second street. They are counted along the streets, clockwise from the north-west, so that the first
+ * players live next to each other and right at the market. The houses are drawn in the blocks of the plot: x to the right and z away
+ * from the middle of the settlement, for who comes from there. {@code turn} quarter turns bring them into the world.
  *
  * @param number counts through all settlements
  */
 record Plot(int number) {
 
     /** Plots of one settlement. */
-    static final int PLACES = 12;
+    static final int PLACES = 50;
+
+    /** Those of them that stand around the harbour; they come first. */
+    static final int FIRST_ROW = 16;
 
     /** Blocks between two neighbours. */
     static final int APART = 30;
 
-    /** The blocks that belong to a plot, in its own directions; the boat lies beside {@link #HEAD}. */
+    /** The blocks that belong to a plot, in its own directions. */
     static final int WIDE = 14;
 
     static final int FRONT = -3;
     static final int BACK = 26;
 
-    /** The head of the pier behind the house is always there; the house brings the way to it. */
+    /** Behind the house begins a jetty that is always there; the house brings the way to it. */
     static final int PIER = 27;
-
-    static final int HEAD = 34;
 
     /** From here up to here is a house, piles and tower tops included. */
     static final int LOW = 50;
 
     static final int HIGH = 102;
 
+    /** From the middle of a street to the first block of a plot. */
+    private static final int SET_BACK = 7;
+
+    /** Where a plot lies: the side of the settlement, blocks to its right and blocks from the middle. */
+    private record Lot(int turn, int side, int away) {}
+
+    private static final List<Lot> LOTS = lots();
+
+    private static List<Lot> lots() {
+        List<Lot> lots = new ArrayList<>();
+        // North, east, south, west; to the left of who looks out from the middle first.
+        int[] turns = {2, 1, 0, 3};
+        for (int turn : turns) {
+            for (int side : new int[] {53, 23, -23, -53}) {
+                lots.add(new Lot(turn, side, Lagoon.STREET + SET_BACK));
+            }
+        }
+        for (int turn : turns) {
+            // In the south the canal goes through the middle; on both other sides the corners belong to the north and
+            // the south.
+            int count = turn % 2 == 0 ? 10 : 7;
+            for (int i = 0; i < count; i++) {
+                int side = (count - 1) * APART / 2 - i * APART;
+                lots.add(new Lot(turn, side + (turn == 0 ? Integer.signum(side) * 8 : 0), Lagoon.OUTER + SET_BACK));
+            }
+        }
+        return List.copyOf(lots);
+    }
+
+    /** The plot with a place of the first settlement whose directions are those of the world. */
+    static Plot straight() {
+        for (int number = 0; ; number++) {
+            if (LOTS.get(number).turn == 0) {
+                return new Plot(number);
+            }
+        }
+    }
+
+    private Lot lot() {
+        return LOTS.get(number % PLACES);
+    }
+
     int settlement() {
         return number / PLACES;
     }
 
+    /** The number on the post in front of it. */
+    int label() {
+        return number % PLACES + 1;
+    }
+
     int turn() {
-        return number % PLACES / 3;
+        return lot().turn;
     }
 
-    private int side() {
-        return (number % 3 - 1) * APART;
+    /** Whether it looks at the harbour. */
+    boolean firstRow() {
+        return number % PLACES < FIRST_ROW;
     }
 
-    private static final int AWAY = Lagoon.RING + 7;
+    /** The last block of the jetty: in the first row it leads to the second street, in the other one it ends over the open water. */
+    int head() {
+        return firstRow() ? Lagoon.OUTER - Lagoon.HALF_STREET - 1 - Lagoon.STREET - SET_BACK : 34;
+    }
 
     /** The block of the world that is block {@code x}, {@code z} of the plot. */
     int x(int x, int z) {
-        return Lagoon.middle(settlement()) + turned(x + side(), z + AWAY)[0];
+        return Lagoon.middle(settlement()) + turned(x + lot().side, z + lot().away)[0];
     }
 
     int z(int x, int z) {
-        return turned(x + side(), z + AWAY)[1];
+        return turned(x + lot().side, z + lot().away)[1];
     }
 
     private int[] turned(int x, int z) {
@@ -93,24 +149,16 @@ record Plot(int number) {
 
     /** Whether a place of the world is on the plot or right beside it. */
     boolean near(double x, double z, double margin) {
-        double middle = (Plot.FRONT + Plot.HEAD) / 2.0;
+        double middle = (Plot.FRONT + head()) / 2.0;
         double dx = x - worldX(0.5, middle);
         double dz = z - worldZ(0.5, middle);
         double along = turn() % 2 == 0 ? dz : dx;
         double across = turn() % 2 == 0 ? dx : dz;
-        return Math.abs(across) <= WIDE + margin && Math.abs(along) <= HEAD - middle + margin;
+        return Math.abs(across) <= WIDE + margin && Math.abs(along) <= head() - middle + margin;
     }
 
-    /** The pier behind the house, with the boat beside it and its bow to the open sea. */
-    Isle.Dock dock() {
-        return new Isle.Dock(
-                Island.PORT,
-                worldX(0.5, HEAD - 1.5),
-                Harbour.DECK + 1,
-                worldZ(0.5, HEAD - 1.5),
-                yaw(180),
-                worldX(6.5, HEAD - 1),
-                worldZ(6.5, HEAD - 1),
-                yaw(0));
+    /** Blocks from a place to the front of the house. */
+    double away(double x, double z) {
+        return Math.hypot(x - worldX(0.5, 0), z - worldZ(0.5, 0));
     }
 }

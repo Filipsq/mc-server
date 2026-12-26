@@ -44,15 +44,17 @@ class InstrumentsTest {
     }
 
     @Test
-    void theWayOutOfASettlementIsTheNearestGate() {
+    void inAHarbourTheCrewReadsTheWayToTheBerthOrToTheGate() {
         double middle = Lagoon.middle(3);
-        assertEquals(
-                new Instruments.Fish("Brama do portu", middle + Lagoon.GATE, 0), Instruments.gate(middle + 60, 40));
-        assertEquals(new Instruments.Fish("Brama do portu", middle, -Lagoon.GATE), Instruments.gate(middle + 60, -75));
-        String line =
-                Instruments.line(middle, 100, 0, 0, 0, Set.of(), Optional.of(Instruments.gate(middle, 100)), true);
-        assertTrue(line.contains("⬆ Brama do portu 26 m"), line);
-        assertFalse(line.contains("Nieznany ląd"), line);
+        Instruments.Fish gate = Instruments.gate(middle + 60);
+        assertEquals(new Instruments.Fish("Brama do portu", middle + 0.5, Marina.GATE_Z), gate);
+        String out = Instruments.line(middle + 0.5, 47.5, 0, 0, 0, Set.of(), Optional.of(gate), true);
+        assertTrue(out.contains("⬆ Brama do portu 26 m"), out);
+        assertFalse(out.contains("Nieznany ląd"), out);
+        Berth berth = Marina.BERTHS.get(6);
+        Instruments.Fish place = Instruments.berth(middle, berth);
+        String in = Instruments.line(place.x(), place.z() + 30, 0, 180, 0, Set.of(), Optional.of(place), true);
+        assertTrue(in.contains("⬆ Twoje miejsce: <white><b>7</b></white>, 30 m"), in);
     }
 
     @Test

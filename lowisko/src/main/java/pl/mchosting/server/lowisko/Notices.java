@@ -7,8 +7,7 @@ import pl.mchosting.server.api.DailyReward;
 /** What players read about an event, as MiniMessage. */
 final class Notices {
 
-    private static final DateTimeFormatter CLOCK =
-            DateTimeFormatter.ofPattern("H:mm").withZone(DailyReward.NETWORK_ZONE);
+    static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("H:mm").withZone(DailyReward.NETWORK_ZONE);
 
     /** How far a float flies at least. */
     private static final int CAST = 8;

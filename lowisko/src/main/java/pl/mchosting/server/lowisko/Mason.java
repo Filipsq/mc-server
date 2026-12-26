@@ -29,7 +29,8 @@ final class Mason {
     /** Ticks of the show. */
     static final int SHOW = 90;
 
-    private static final StructureRotation[] TURNS = {
+    /** What turns a block of a plot into one of the world, by {@link Plot#turn}. */
+    static final StructureRotation[] TURNS = {
         StructureRotation.NONE,
         StructureRotation.COUNTERCLOCKWISE_90,
         StructureRotation.CLOCKWISE_180,

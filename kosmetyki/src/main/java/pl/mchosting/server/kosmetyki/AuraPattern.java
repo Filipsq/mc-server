@@ -69,9 +69,24 @@ final class AuraPattern {
         return new Offset(-forwardZ * side - forwardX * back, 1.5 + bob, forwardX * side - forwardZ * back);
     }
 
+    /** How much of the way to where its player looks a flying pet turns in a tick. */
+    private static final double PET_FOLLOW = 0.4;
+
+    /** Which way a flying pet looks a tick later: it turns after its player until it looks the very same way. */
+    static float petYaw(float yaw, float playerYaw) {
+        return BodyYaw.wrap((float) (yaw + turnBetween(yaw, playerYaw) * PET_FOLLOW));
+    }
+
+    /** How far the way {@code from} one place {@code to} another goes ahead for somebody who looks along this yaw. */
+    static double ahead(Offset from, Offset to, double yawDegrees) {
+        double yaw = Math.toRadians(yawDegrees);
+        return (to.z() - from.z()) * Math.cos(yaw) - (to.x() - from.x()) * Math.sin(yaw);
+    }
+
     /**
      * Where a walking pet wants to be: on the ground, at the player's left and a bit behind (flying
-     * pets keep to the right, so the two never meet).
+     * pets keep to the right, so the two never meet). {@code yawDegrees} is the way the player's body faces
+     * ({@link BodyYaw}).
      */
     static Offset walkTarget(double yawDegrees) {
         double yaw = Math.toRadians(yawDegrees);
@@ -180,6 +195,9 @@ final class AuraPattern {
     /** How many ticks ahead a turning player's cape is turned, to make up for the delay. */
     static final double CAPE_YAW_LEAD = 1.5;
 
+    /** The furthest it is turned ahead, in degrees: a player who stops would see it swing past their back and return. */
+    static final double CAPE_YAW_AHEAD = 8;
+
     /** Angle from {@code from} to {@code to} in degrees, between -180 and 180. */
     static double turnBetween(double from, double to) {
         double d = (to - from) % 360;
@@ -196,7 +214,7 @@ final class AuraPattern {
      * how fast the body turns, because the cape's turn reaches the game a moment late.
      */
     static float capeYaw(double body, double bodySpeed) {
-        return (float) (body + bodySpeed * CAPE_YAW_LEAD);
+        return (float) (body + Math.clamp(bodySpeed * CAPE_YAW_LEAD, -CAPE_YAW_AHEAD, CAPE_YAW_AHEAD));
     }
 
     /**

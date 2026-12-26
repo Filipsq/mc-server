@@ -22,7 +22,7 @@ record Edge(double outX, double outZ, double depth, Optional<Water> water) {
 
     static Optional<Edge> at(double x, double z, Boat boat) {
         if (Lagoon.here(x)) {
-            return Lagoon.edge(x, z, SOFT);
+            return Optional.empty(); // the quays are the edge there
         }
         Island near = Sea.zone(x, z);
         double away = near.away(x, z);

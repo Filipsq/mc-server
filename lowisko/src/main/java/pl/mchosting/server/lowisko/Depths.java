@@ -8,8 +8,8 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 
 /**
- * Where a boat can float, asked from the world once for every column and then remembered: the sea never changes, and a
- * settlement only where a house is built, see {@link #forget}.
+ * Where a boat can float, asked from the world once for every column and then remembered: neither the sea nor the harbour of a
+ * settlement ever changes.
  */
 final class Depths implements Hull.Land {
 
@@ -32,8 +32,8 @@ final class Depths implements Hull.Land {
     @Override
     public boolean at(int x, int z) {
         if (Lagoon.here(x)) {
-            // No boat comes into the water between the piers: it would not get out again.
-            return Lagoon.pond(x, z) || settled(x, z);
+            // The water around the houses is only to look at.
+            return !Lagoon.harbour(x, z) || settled(x, z);
         }
         if (!Sea.inside(x, z)) {
             return false;
@@ -66,15 +66,6 @@ final class Depths implements Hull.Land {
 
     private static long chunk(int x, int z) {
         return (long) x << 32 | z & 0xFFFFFFFFL;
-    }
-
-    /** A house was built or taken away between these two corners. */
-    void forget(int x1, int z1, int x2, int z2) {
-        for (int x = Math.min(x1, x2) >> 4; x <= Math.max(x1, x2) >> 4; x++) {
-            for (int z = Math.min(z1, z2) >> 4; z <= Math.max(z1, z2) >> 4; z++) {
-                settled.remove(chunk(x, z));
-            }
-        }
     }
 
     private boolean floats(int x, int z) {

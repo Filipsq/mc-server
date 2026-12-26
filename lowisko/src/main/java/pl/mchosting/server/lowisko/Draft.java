@@ -15,7 +15,7 @@ final class Draft {
     private static final String[] CORALS = {"tube", "brain", "bubble", "fire", "horn"};
 
     /** The plot the houses are drawn on: its directions are those of the world. */
-    private static final Plot PLOT = new Plot(1);
+    private static final Plot PLOT = Plot.straight();
 
     private final Plan plan = new Plan();
     final Site site = new Site(plan, PLOT.x(0, 0), PLOT.z(0, 0));

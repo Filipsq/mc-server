@@ -19,10 +19,15 @@ import java.util.function.Consumer;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -31,6 +36,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import pl.mchosting.server.api.FriendService;
 import pl.mchosting.server.api.UnderConstruction;
 
 /**
@@ -45,6 +51,20 @@ final class Homes implements Part, Listener {
     /** Places looked at in one tick for all houses that are put up quickly. */
     private static final int ROOM = 6000;
 
+    /** Houses farther away than this from everybody are left as they are. */
+    private static final double SIGHT = 112;
+
+    /** What has to change is worked out for so many plots at once: a whole plot takes a few megabytes. */
+    private static final int PLANS = 3;
+
+    /** How much faster one walks in a settlement: it is large, and nobody can fall behind there. */
+    private static final double STEP = 0.3;
+
+    /** Ticks a light stands above the house of somebody who came by boat, and how near they have to come. */
+    private static final int GUIDE = 20 * 45;
+
+    private static final double FOUND = 12;
+
     /** How far away the glass of the own aquarium can be clicked. */
     private static final int GLASS = 14;
 
@@ -54,11 +74,19 @@ final class Homes implements Part, Listener {
     /** Somebody waits until the house they go to is there. */
     private record Arrival(UUID player, Plot plot, int since, Consumer<Player> then) {}
 
+    /** The light above a house that shows its owner the way. */
+    private record Guide(Plot plot, int until, Entity light) {}
+
+    /** A plot and who is around; {@code away} is less than 0 if somebody waits to come there. */
+    private record Look(Yard yard, double away, List<Player> near) {}
+
     private final LowiskoPlugin game;
     private final PlotPool pool = new PlotPool();
     private final Map<UUID, Tenant> tenants = new HashMap<>();
     private final Map<Integer, Yard> yards = new HashMap<>();
     private final List<Arrival> arrivals = new ArrayList<>();
+    private final Map<UUID, Guide> guides = new HashMap<>();
+    private final NamespacedKey step;
 
     /** Who clicked at glass or a post right now, so that the same click does not throw the line too. */
     private final Map<UUID, Integer> clicked = new HashMap<>();
@@ -68,6 +96,7 @@ final class Homes implements Part, Listener {
 
     Homes(LowiskoPlugin game) {
         this.game = game;
+        this.step = new NamespacedKey(game, "osada_krok");
     }
 
     @Override
@@ -88,7 +117,8 @@ final class Homes implements Part, Listener {
                 player.getUniqueId(), id -> new Tenant(id, player.getName(), player.getPlayerProfile(), journal.home));
         tenant.home = journal.home;
         tenant.here = true;
-        pool.take(player.getUniqueId());
+        FriendService friends = game.getServer().getServicesManager().load(FriendService.class);
+        pool.take(player.getUniqueId(), friends == null ? Set.of() : friends.friends(player.getUniqueId()));
         long shells = Aquarium.collect(journal, seconds());
         if (shells > 0) {
             game.cheers()
@@ -113,6 +143,8 @@ final class Homes implements Part, Listener {
         }
         arrivals.removeIf(one -> one.player.equals(player.getUniqueId()));
         clicked.remove(player.getUniqueId());
+        found(player.getUniqueId());
+        quicker(player, false);
     }
 
     private static long seconds() {
@@ -122,6 +154,11 @@ final class Homes implements Part, Listener {
     /** The plot of a player who is in the game or was a moment ago. */
     Optional<Plot> plot(UUID player) {
         return pool.of(player);
+    }
+
+    /** Whether a plot belongs to somebody who is in the game or was a moment ago. */
+    boolean taken(Plot plot) {
+        return pool.owner(plot.number()).isPresent();
     }
 
     /** Everybody with a house to look at. */
@@ -159,6 +196,7 @@ final class Homes implements Part, Listener {
         }
         look(visitors);
         arrive();
+        guides.keySet().removeIf(id -> game.getServer().getPlayer(id) == null);
         if (now % 100 == 0) {
             moveOut(visitors);
         }
@@ -176,16 +214,31 @@ final class Homes implements Part, Listener {
     private void look(Map<Integer, List<Player>> visitors) {
         Set<Integer> awaited = new HashSet<>();
         arrivals.forEach(one -> awaited.add(one.plot.number()));
-        List<Yard> all = new ArrayList<>(yards.values());
-        all.sort(Comparator.comparingInt(yard -> awaited.contains(yard.plot.number()) ? 0 : 1));
+        List<Look> looks = new ArrayList<>();
+        int plans = PLANS;
+        for (Yard yard : yards.values()) {
+            List<Player> near = new ArrayList<>();
+            double least = Double.MAX_VALUE;
+            for (Player player : visitors.getOrDefault(yard.plot.settlement(), List.of())) {
+                double away = yard.away(player);
+                least = Math.min(least, away);
+                if (away < SIGHT) {
+                    near.add(player);
+                }
+            }
+            looks.add(new Look(yard, awaited.contains(yard.plot.number()) ? -1 : least, near));
+            plans -= yard.planning() ? 1 : 0;
+        }
+        looks.sort(Comparator.comparingDouble(Look::away));
         int room = ROOM;
-        for (Yard yard : all) {
-            List<Player> near = visitors.getOrDefault(yard.plot.settlement(), List.of());
-            if (near.isEmpty() && !awaited.contains(yard.plot.number()) && !yard.busy()) {
-                yard.sleep(now);
+        for (Look look : looks) {
+            if (look.near.isEmpty() && look.away >= 0 && !look.yard.busy()) {
+                look.yard.sleep(now);
                 continue;
             }
-            room -= yard.tick(now, tenant(yard.plot), near, Math.max(0, room));
+            boolean planned = look.yard.planning();
+            room -= look.yard.tick(now, tenant(look.yard.plot), look.near, Math.max(0, room), plans > 0);
+            plans -= !planned && look.yard.planning() ? 1 : 0;
         }
     }
 
@@ -222,9 +275,11 @@ final class Homes implements Part, Listener {
 
     @Override
     public void tick(Player player, Journal journal) {
+        lead(player);
         if ((now + player.getEntityId()) % 20 != 0) {
             return;
         }
+        quicker(player, Lagoon.here(player.getX()));
         Aquarium.earn(journal, seconds());
         Tenant tenant = tenants.get(player.getUniqueId());
         if (!Set.copyOf(tenant.relics).equals(journal.hoard.relics)) {
@@ -247,7 +302,91 @@ final class Homes implements Part, Listener {
         });
     }
 
+    private void quicker(Player player, boolean there) {
+        AttributeInstance speed = player.getAttribute(Attribute.MOVEMENT_SPEED);
+        if (speed == null || there == (speed.getModifier(step) != null)) {
+            return;
+        }
+        if (there) {
+            speed.addTransientModifier(
+                    new AttributeModifier(step, STEP, AttributeModifier.Operation.MULTIPLY_SCALAR_1));
+        } else {
+            speed.removeModifier(step);
+        }
+    }
+
     // ---------------------------------------------------------------- on the way
+
+    /** A light above their own house that only this player sees, for who has just come by boat. */
+    void guide(Player player) {
+        found(player.getUniqueId());
+        Plot plot = pool.of(player.getUniqueId()).orElse(null);
+        if (plot == null || Lagoon.number(player.getX()) != plot.settlement()) {
+            return;
+        }
+        Location at = new Location(world, plot.worldX(0.5, 4.5), Harbour.DECK + 1, plot.worldZ(0.5, 4.5));
+        if (world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
+            Entity light = Marks.column(at, Material.YELLOW_STAINED_GLASS);
+            player.showEntity(game, light);
+            guides.put(player.getUniqueId(), new Guide(plot, now + GUIDE, light));
+        }
+    }
+
+    /** Says how far it is, until the player is there or sails away again. */
+    private void lead(Player player) {
+        Guide guide = guides.get(player.getUniqueId());
+        if (guide == null) {
+            return;
+        }
+        double away = guide.plot.away(player.getX(), player.getZ());
+        if (away < FOUND
+                || now > guide.until
+                || guide.light.isDead()
+                || !Lagoon.here(player.getX())
+                || game.boats().aboard(player)) {
+            found(player.getUniqueId());
+        } else if (now % 5 == 0) {
+            char arrow = Instruments.arrow(
+                    player.getX(),
+                    player.getZ(),
+                    player.getYaw(),
+                    guide.plot.worldX(0.5, 0),
+                    guide.plot.worldZ(0.5, 0));
+            player.sendActionBar(Texts.text("<#ffd36b>" + arrow + " Twój dom, nr " + guide.plot.label() + " <white>"
+                    + Math.round(away) + " m"));
+        }
+    }
+
+    private void found(UUID player) {
+        Guide guide = guides.remove(player);
+        if (guide != null) {
+            guide.light.remove();
+        }
+    }
+
+    /** The market of a settlement, with the fountain ahead. */
+    private Location market(int settlement) {
+        return new Location(world, Lagoon.middle(settlement) + 0.5, Harbour.DECK + 1, Marina.NORTH - 1.5, 180, -6);
+    }
+
+    /** Brings a player to where everybody meets: in the settlement where they are, or else where they live. */
+    void meet(Player player) {
+        if (game.angler(player).filter(Angler::busy).isPresent()) {
+            player.sendActionBar(Texts.text("<yellow>Najpierw wyciągnij rybę."));
+            return;
+        }
+        player.closeInventory();
+        int settlement = Lagoon.here(player.getX())
+                ? Lagoon.number(player.getX())
+                : pool.of(player.getUniqueId()).map(Plot::settlement).orElse(0);
+        game.angler(player).ifPresent(Angler::reelIn);
+        player.sendActionBar(Texts.text("<#8fe9ff>Idziemy na rynek..."));
+        player.teleportAsync(market(settlement)).thenAccept(there -> {
+            if (there) {
+                Texts.title(player, "", "<#ffd36b>Rynek osady", 40);
+            }
+        });
+    }
 
     /** In front of a house, looking at it; {@code aside} is a block to the left or right. */
     Location path(Plot plot, int aside) {
@@ -388,6 +527,7 @@ final class Homes implements Part, Listener {
     public void close() {
         yards.values().forEach(Yard::close);
         yards.clear();
+        List.copyOf(guides.keySet()).forEach(this::found);
     }
 
     // ---------------------------------------------------------------- commands
@@ -404,6 +544,16 @@ final class Homes implements Part, Listener {
                         window(player);
                     } else {
                         visit(player, player.getUniqueId());
+                    }
+                    return 1;
+                }),
+                Commands.literal("rynek").executes(context -> {
+                    Player player =
+                            (Player) Objects.requireNonNull(context.getSource().getExecutor());
+                    if (game.isPlaying(player.getUniqueId())) {
+                        meet(player);
+                    } else {
+                        player.sendMessage(Texts.text("<red>Najpierw wejdź na łowisko: <yellow>/lowisko"));
                     }
                     return 1;
                 }),

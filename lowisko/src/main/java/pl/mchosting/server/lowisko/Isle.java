@@ -24,7 +24,9 @@ interface Isle {
         /** Keeps the album and the tasks. */
         KRONIKARZ,
         /** Sells treasure maps, on his raft. */
-        PIRAT
+        PIRAT,
+        /** Knows everything about the houses in the settlements. */
+        GOSPODARZ
     }
 
     /** Where somebody stands: the middle of the feet and where they look. */
