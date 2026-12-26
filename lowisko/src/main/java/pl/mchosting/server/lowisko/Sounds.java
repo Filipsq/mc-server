@@ -238,6 +238,39 @@ final class Sounds {
         }
     }
 
+    /** The power of a rod did something: a small bright sound that lies well over the music. */
+    static void power(Player player) {
+        vanilla(player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 1.2f);
+        vanilla(player, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.5f, 1.6f);
+    }
+
+    static void frost(Player player) {
+        vanilla(player, Sound.BLOCK_GLASS_BREAK, 0.45f, 1.7f);
+        vanilla(player, Sound.BLOCK_POWDER_SNOW_BREAK, 0.9f, 1.2f);
+    }
+
+    /** The line of obsidian holds. */
+    static void holds(Player player) {
+        vanilla(player, Sound.ITEM_SHIELD_BLOCK, 0.8f, 0.8f);
+        vanilla(player, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.6f, 1.4f);
+    }
+
+    static void siren(Player player) {
+        vanilla(player, Sound.BLOCK_NOTE_BLOCK_HARP, 0.8f, 1.2f);
+        vanilla(player, Sound.BLOCK_NOTE_BLOCK_FLUTE, 0.6f, 1.8f);
+    }
+
+    /** Something knocks in the chest. */
+    static void knock(Player player) {
+        vanilla(player, Sound.BLOCK_CHEST_LOCKED, 0.7f, 1.2f);
+    }
+
+    static void treasure(Player player) {
+        vanilla(player, Sound.BLOCK_CHEST_OPEN, 0.9f, 1.1f);
+        vanilla(player, Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.4f);
+        vanilla(player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 0.9f);
+    }
+
     /** Another rod is in the hand. */
     static void rod(Player player) {
         vanilla(player, Sound.ITEM_ARMOR_EQUIP_CHAIN, 0.7f, 1.4f);

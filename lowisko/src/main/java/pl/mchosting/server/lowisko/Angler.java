@@ -2,6 +2,7 @@ package pl.mchosting.server.lowisko;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
 import org.bukkit.Input;
 import org.bukkit.Location;
@@ -78,7 +79,17 @@ final class Angler {
     private boolean grounded;
     private boolean wasInside;
     private boolean wasNervous;
+    private boolean wasFrozen;
+    private boolean wasSaved;
+    private boolean called;
+    private final Knack knack = new Knack();
+    private Knack.Bite bite;
     private FishShow show;
+
+    /** The second fish of two hooks is shown when the first one is gone. */
+    private Supplier<FishShow> next;
+
+    private ChestShow chest;
 
     Angler(LowiskoPlugin game, Player player, Journal journal) {
         this.game = game;
@@ -114,10 +125,7 @@ final class Angler {
 
     void cast(FishHook thrown) {
         stop();
-        if (show != null) {
-            show.remove();
-            show = null;
-        }
+        endShow();
         hook = thrown;
         dry = 0;
         // The game's own fish never bite: everything that happens on the line comes from here.
@@ -133,6 +141,12 @@ final class Angler {
     private void wait(boolean again) {
         phase = Phase.WAITING;
         left = journal.rod.wait(random.nextInt(WAIT_MIN, WAIT_MAX + 1)) + (again ? 20 : 0);
+        called = !again && knack.calls(journal.rod.power);
+        if (called) {
+            left /= 2;
+            Sounds.siren(player);
+            player.sendActionBar(Texts.text("<#5fe0c8><b>Śpiew syreny</b> <white>woła następną rybę"));
+        }
         trailAngle = random.nextDouble() * Math.PI * 2;
     }
 
@@ -180,6 +194,8 @@ final class Angler {
         pressed = false;
         wasInside = true;
         wasNervous = false;
+        wasFrozen = false;
+        wasSaved = false;
         jumping(false);
         Sounds.hook(player, quick);
         String above = quick ? "<gradient:#6beb6b:#c9ffb0><b>Szybkie zacięcie!" : "";
@@ -202,7 +218,11 @@ final class Angler {
             jumping(true);
         }
         if (show != null && !show.tick()) {
-            show = null;
+            show = next == null ? null : next.get();
+            next = null;
+        }
+        if (chest != null && !chest.tick()) {
+            chest = null;
         }
         if (phase == Phase.IDLE) {
             return;
@@ -244,6 +264,11 @@ final class Angler {
                 return;
             }
         }
+        if (called && ticks % 8 == 0) {
+            surface()
+                    .getWorld()
+                    .spawnParticle(Particle.NOTE, surface().add(0, 0.5, 0), 0, random.nextDouble(), 0, 0, 1);
+        }
         if (--left > 0) {
             if (left == TRAIL) {
                 Sounds.trail(player, surface());
@@ -257,9 +282,13 @@ final class Angler {
             }
             return;
         }
-        fish = ordered != null ? ordered : swimming();
+        bite = ordered != null ? new Knack.Bite(ordered, Optional.empty(), 0, false) : swimming();
+        fish = bite.fish();
         ordered = null;
         phase = Phase.BITE;
+        if (bite.sign()) {
+            spark(Knack.sign(journal.rod.power));
+        }
         left = BITE;
         splash(14);
         Sounds.bite(player);
@@ -267,10 +296,20 @@ final class Angler {
     }
 
     /** What takes the hook here: the luck of the player says how rare it is, the place says which fish. */
-    private Fish swimming() {
+    private Knack.Bite swimming() {
         Location at = hook.getLocation();
-        Island island = Sea.zone(at.getX(), at.getZ());
-        return Fish.roll(island, journal.bite(island, random), random);
+        return knack.bite(Sea.zone(at.getX(), at.getZ()), journal, random);
+    }
+
+    /** The power of the rod did something: a line for the angler and sparks over the water. */
+    private void spark(String words) {
+        player.sendActionBar(Texts.text(words));
+        Sounds.power(player);
+        if (hook != null) {
+            surface()
+                    .getWorld()
+                    .spawnParticle(Particle.ELECTRIC_SPARK, surface().add(0, 0.4, 0), 24, 0.4, 0.4, 0.4, 0.3);
+        }
     }
 
     /** A big fish took the hook and the player clicked. */
@@ -344,11 +383,14 @@ final class Angler {
         Location water = surface();
         boolean caught = state == Reel.State.CAUGHT;
         boolean perfect = reel.perfect();
-        Fish prize = fish;
+        Knack.Bite prize = bite;
         hook.remove();
         stop();
-        if (caught) {
-            caught(prize, water, perfect);
+        if (caught && prize.chest() > 0) {
+            treasure(prize.chest(), water);
+        } else if (caught) {
+            caught(prize.fish(), water, perfect);
+            prize.second().ifPresent(other -> second(other, water));
         } else {
             escaped("Ryba się zerwała");
         }
@@ -370,7 +412,20 @@ final class Angler {
         }
         if (reel.nervous() && !wasNervous) {
             Sounds.warn(player);
+            if (journal.rod.power == Power.SWIATLO) {
+                surface().getWorld().spawnParticle(Particle.END_ROD, surface().add(0, 0.3, 0), 6, 0.2, 0.2, 0.2, 0.05);
+            }
         }
+        if (reel.frozen() && !wasFrozen) {
+            Sounds.frost(player);
+            surface().getWorld().spawnParticle(Particle.SNOWFLAKE, surface().add(0, 0.2, 0), 30, 0.5, 0.2, 0.5, 0.05);
+        }
+        if (reel.saved() && !wasSaved) {
+            Sounds.holds(player);
+            title("", "<#b48cff><b>Obsydianowa żyłka</b> <white>trzyma!", 26);
+        }
+        wasFrozen = reel.frozen();
+        wasSaved = reel.saved();
         wasInside = inside;
         wasNervous = reel.nervous();
     }
@@ -408,10 +463,80 @@ final class Angler {
         player.sendActionBar(Texts.text(""));
         show = new FishShow(
                 game, player, landed, water, Texts.card(landed, first, record, perfect, note.value(), strained));
+        reward(knack.caught(journal.rod.power, note, perfect));
+        if (journal.rod.power == Power.ZAR) {
+            water.getWorld().spawnParticle(Particle.FLAME, water, 30, 0.3, 0.3, 0.3, 0.06);
+            water.getWorld().spawnParticle(Particle.LARGE_SMOKE, water, 8, 0.3, 0.2, 0.3, 0.02);
+        }
+        if (knack.storm(journal.rod.power)) {
+            water.getWorld().strikeLightningEffect(water);
+            title("<#c9b6ff><b>BURZA!", "<white>Rzuć jeszcze raz: czeka coś <#c77dff><b>epickiego", 60);
+        }
         game.caught(player, note);
+        everything();
+    }
+
+    private void reward(Knack.Bonus bonus) {
+        if (bonus.shells() > 0) {
+            journal.purse = journal.purse.plus(bonus.shells());
+        }
+        if (!bonus.words().isEmpty()) {
+            spark(bonus.words());
+        }
+    }
+
+    /** The fish on the other of two hooks. */
+    private void second(Fish other, Location water) {
+        boolean strained = journal.rod.strains(other);
+        Fish landed = journal.rod.land(other);
+        Catch note = journal.land(other.species().island, other);
+        game.caught(player, note);
+        boolean first = note.first();
+        boolean record = note.best() && !first;
+        next = () -> new FishShow(
+                game, player, landed, water, Texts.card(landed, first, record, false, note.value(), strained));
+        spark("<#ff7fa8><b>Dwa haczyki!</b> <white>Druga ryba: <b>" + landed.species().label + "</b>, "
+                + Fish.weight(landed.kilograms()));
+    }
+
+    /** The magnetic rod pulled out a chest. */
+    private void treasure(long shells, Location water) {
+        journal.purse = journal.purse.plus(shells);
+        water.getWorld().spawnParticle(Particle.SPLASH, water, 40, 0.4, 0.1, 0.4, 0.1);
+        player.sendActionBar(Texts.text(""));
+        chest = new ChestShow(game, player, water, shells);
+        game.save(player);
+    }
+
+    /** Every fish of every island is in the album: the rainbow rod. */
+    private void everything() {
+        for (Island island : Island.values()) {
+            if (journal.album.species(island) < Island.SPECIES) {
+                return;
+            }
+        }
+        if (journal.rods.contains(Rod.TECZOWA)) {
+            return;
+        }
+        Shop.give(journal, Rod.TECZOWA);
+        game.save(player);
+        title("<rainbow><b>Cały album!", "<white>Nagroda: " + Tackle.coloured(Rod.TECZOWA), 90);
+    }
+
+    private void endShow() {
+        if (show != null) {
+            show.remove();
+            show = null;
+        }
+        next = null;
+        if (chest != null) {
+            chest.remove();
+            chest = null;
+        }
     }
 
     private void escaped(String why) {
+        knack.lost();
         Sounds.lost(player);
         player.sendActionBar(Texts.text(""));
         title("", "<#ff8a8a>" + why, 24);
@@ -457,6 +582,7 @@ final class Angler {
         }
         hook = null;
         fish = null;
+        bite = null;
         reel = null;
     }
 
@@ -466,10 +592,7 @@ final class Angler {
             hook.remove();
         }
         stop();
-        if (show != null) {
-            show.remove();
-            show = null;
-        }
+        endShow();
         jumping(true);
         Sounds.silence(player);
         player.sendActionBar(Texts.text(""));

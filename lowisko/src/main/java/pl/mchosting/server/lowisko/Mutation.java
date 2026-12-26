@@ -32,12 +32,31 @@ enum Mutation {
     }
 
     /** Every fish has at most one; the rarest is tried first. */
-    static Optional<Mutation> roll(RandomGenerator random) {
+    static Optional<Mutation> roll(Power power, RandomGenerator random) {
         for (int i = values().length - 1; i >= 0; i--) {
-            if (random.nextInt(values()[i].oneIn) == 0) {
+            if (random.nextInt(values()[i].oneIn(power)) == 0) {
                 return Optional.of(values()[i]);
             }
         }
         return Optional.empty();
+    }
+
+    /** One fish in this many has it when it is caught with this power. */
+    int oneIn(Power power) {
+        return switch (power) {
+            case KORAL -> Math.max(1, oneIn / 2);
+            case DUCHY -> this == WIDMOWA ? oneIn / 10 : oneIn;
+            default -> oneIn;
+        };
+    }
+
+    /** One of them for certain, in the same proportion as otherwise. */
+    static Mutation any(RandomGenerator random) {
+        for (int i = values().length - 1; i > 0; i--) {
+            if (random.nextInt(values()[i].oneIn / BLYSZCZACA.oneIn + 1) == 0) {
+                return values()[i];
+            }
+        }
+        return BLYSZCZACA;
     }
 }

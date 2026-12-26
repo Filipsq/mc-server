@@ -81,7 +81,7 @@ enum Giant {
                 (int) (48 - 20 * hard),
                 0.16 + 0.10 * hard,
                 0.42 + 0.32 * hard,
-                (0.92 - 0.14 * hard) * tires);
+                (0.74 - 0.08 * hard) * tires);
     }
 
     /** What the winch of the boat and the harpoon add to the strength of an angler. */
