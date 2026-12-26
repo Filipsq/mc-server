@@ -208,6 +208,32 @@ class PetMotionTest {
         assertNotNull(before);
     }
 
+    /** How far a pet turns its head to the side, degrees. */
+    private static double aside(Cosmetic pet, PetMotion motion) {
+        Vector3f way =
+                motion.pose(part(pet, GearPart.Hold.HEAD)).getLeftRotation().transform(new Vector3f(0, 0, 1));
+        return Math.abs(Math.toDegrees(Math.atan2(way.x, way.z)));
+    }
+
+    @Test
+    void aFlyingPetLooksAheadAndOnlyGlancesAside() {
+        PetMotion dragon = motion(Cosmetic.LATAJACY_SMOK);
+        int ahead = 0;
+        double most = 0;
+        for (int i = 0; i < 2000; i++) {
+            dragon.tick(0);
+            double aside = aside(Cosmetic.LATAJACY_SMOK, dragon);
+            ahead += aside < 0.1 ? 1 : 0;
+            most = Math.max(most, aside);
+        }
+        assertTrue(ahead > 1400, "it looks ahead for " + ahead + " of 2000 ticks");
+        assertTrue(most > 10 && most < 20, "a glance of " + most + " degrees");
+        for (int i = 0; i < 2000; i++) {
+            dragon.tick(WALK);
+            assertTrue(i < 3 || aside(Cosmetic.LATAJACY_SMOK, dragon) < 0.1, "on its way it looks ahead");
+        }
+    }
+
     @Test
     void aPetThatFliesFastBendsForward() {
         PetMotion parrot = motion(Cosmetic.LATAJACY_PAPUGA);

@@ -1,5 +1,6 @@
 package pl.mchosting.server.kosmetyki;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -36,5 +37,14 @@ class CapeTest {
         assertFalse(AuraPattern.nearPack(true, 40, 0));
         assertTrue(AuraPattern.nearPack(false, 30, -50), "sooner with the head turned over a shoulder");
         assertFalse(AuraPattern.nearPack(false, 0, 50));
+    }
+
+    @Test
+    void aTurningCapeIsALittleAheadAndNeverFarPastTheBody() {
+        assertEquals(90, AuraPattern.capeYaw(90, 0), 1e-3);
+        assertEquals(93, AuraPattern.capeYaw(90, 2), 1e-3);
+        assertEquals(87, AuraPattern.capeYaw(90, -2), 1e-3);
+        assertEquals(98, AuraPattern.capeYaw(90, 45), 1e-3, "a quick turn that may end at any moment");
+        assertEquals(82, AuraPattern.capeYaw(90, -45), 1e-3);
     }
 }

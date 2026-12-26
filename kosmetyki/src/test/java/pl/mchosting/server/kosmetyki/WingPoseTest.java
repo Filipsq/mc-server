@@ -25,18 +25,19 @@ class WingPoseTest {
 
     @Test
     void standingWingsRestAndBeatOnceEveryFewSeconds() {
-        float widest = WingPose.RESTING;
+        float widest = 1;
         int moving = 0;
-        for (long tick = 0; tick < WingPose.IDLE_BEAT; tick++) {
-            WingPose pose = WingPose.of(0, 0, false, false, tick);
-            assertTrue(pose.fold() <= WingPose.RESTING + 1e-6 && pose.fold() > 0.1);
+        for (int still = 1; still <= WingPose.IDLE_BEAT; still++) {
+            WingPose pose = WingPose.resting(still);
+            assertTrue(pose.fold() <= WingPose.RESTING.fold() && pose.fold() > 0.1);
             widest = Math.min(widest, pose.fold());
-            if (pose.fold() < WingPose.RESTING - 0.01) {
+            if (!pose.equals(WingPose.RESTING)) {
                 moving++;
             }
+            assertTrue(still > WingPose.IDLE_BEAT / 2 || pose.equals(WingPose.RESTING), "still at first");
         }
-        assertTrue(widest < WingPose.RESTING - 0.15);
-        assertTrue(moving < WingPose.IDLE_BEAT / 2, "the wings are still for more than half of the time");
+        assertTrue(widest < WingPose.RESTING.fold() - 0.15);
+        assertTrue(moving <= WingPose.IDLE_BEAT / 2, "the wings are still for half of the time");
     }
 
     @Test

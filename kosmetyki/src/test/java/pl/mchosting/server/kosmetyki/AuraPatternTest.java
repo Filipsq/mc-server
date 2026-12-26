@@ -28,6 +28,27 @@ class AuraPatternTest {
         assertTrue(pet.z() < 0);
     }
 
+    @Test
+    void aFlyingPetTurnsUntilItLooksWhereItsPlayerDoes() {
+        float yaw = 170;
+        for (int tick = 0; tick < 30; tick++) {
+            float next = AuraPattern.petYaw(yaw, -100);
+            assertTrue(AuraPattern.turnBetween(yaw, next) >= 0, "the short way around");
+            yaw = next;
+        }
+        assertEquals(-100, yaw, 0.1);
+    }
+
+    @Test
+    void aheadIsWhereSomebodyLooks() {
+        var from = new AuraPattern.Offset(1, 5, 1);
+        // Yaw 0 looks along +z, yaw 90 along -x.
+        assertEquals(2, AuraPattern.ahead(from, new AuraPattern.Offset(1, 0, 3), 0), 1e-9);
+        assertEquals(2, AuraPattern.ahead(from, new AuraPattern.Offset(-1, 0, 1), 90), 1e-9);
+        assertEquals(-2, AuraPattern.ahead(from, new AuraPattern.Offset(3, 0, 1), 90), 1e-9);
+        assertEquals(0, AuraPattern.ahead(from, new AuraPattern.Offset(3, 0, 1), 0), 1e-9);
+    }
+
     /** A ball as big as an ornament on its way around the head never comes into the view of somebody who looks ahead. */
     @Test
     void anOrnamentCirclesOutOfTheView() {

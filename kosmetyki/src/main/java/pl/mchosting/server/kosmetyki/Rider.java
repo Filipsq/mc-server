@@ -90,9 +90,7 @@ final class Rider {
 
     /** Holds the model there, on its way for this many ticks. */
     void pose(Transformation pose, int ticks) {
-        display.setInterpolationDelay(0);
-        display.setInterpolationDuration(ticks);
-        display.setTransformation(pose);
+        Glide.to(display, pose, ticks);
     }
 
     /**
