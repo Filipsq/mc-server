@@ -57,7 +57,7 @@ def tratwa():
     m.slat((-8, 48, -9), (-6, 49.6, -7), GOLD, sides=kit.OPEN)
     m.slat((-7.15, 45.6, -7), (-6.85, 48, 1.6), "#d8402f", sides=("east", "west", "up", "down", "south"))
     spot = kit.cloth(m, lambda t: (-18.4, 3.4), (26, 43), 3.4, -10, lambda r, c: cloth[(r + c) % 2], back=cloth[2])
-    for x, wide, down in ((-16.6, 3.2, 1.6), (-10.4, 5, .8), (-3, 4, 2.2), (1.6, 2.6, .9)):  # its torn edge
+    for x, wide, down in ((-16.6, 3.2, 1.8), (-10.4, 5, .5), (-3, 4, .8), (1.6, 2.6, 1.6)):  # its torn edge
         m.slat((x - wide / 2, 26 - down, spot(x, 26)[2] + .02), (x + wide / 2, 26.8, spot(x, 26)[2] + .28), cloth[1], sides=("north", "south", "down"))
     for x, y, wide, high, tone, edge, roll in ((-13, 33.4, 6.4, 6.6, "#c8503a", "#8f3427", 4), (-1.4, 37.6, 5.4, 5.6, "#4a7fb5", "#31597f", -5), (-2.6, 29, 4.8, 3.6, "#e2b23e", "#a97f22", 7)):
         z = spot(x, y)[2] + .1
@@ -196,7 +196,7 @@ def kuter():
     s.coats = ["#d23c2e", "#f7f3e8", "#c8372b"]
     red, white, roof, black, yellow = coat(0, .7, .86, 1), coat(1, .8, .92, 1), coat(2, .8, 1), "#22262e", "#ffc93c"
     h = s.part("kadlub", (0, 9, -1))
-    stations = [(-22, .5, 13, 3), (-18, 4.6, 11.4, 4), (-12, 7.9, 9.6, 5), (-4, 9.7, 7.9, 5), (6, 10, 6.9, 5), (15, 9.7, 6.9, 5), (22, 8.5, 7.8, 4)]
+    stations = [(-22, .5, 11.6, 3), (-18, 4.6, 10.3, 4), (-12, 7.9, 8.9, 5), (-4, 9.7, 7.6, 5), (6, 10, 6.9, 5), (15, 9.7, 6.9, 5), (22, 8.5, 7.8, 4)]
     g = kit.lines(stations, [(-1, .4, -3), (0, .88, -.6), (.5, .96, .6), (1, 1, 1.8)])
     steel = [IRON_DARK, IRON, None]  # plates against the ice, only at the bow
     kit.skin(h, g, lambda j, i: steel[j] if i < 2 and j < 2 else (black, red[1], red[2])[j])
@@ -209,9 +209,9 @@ def kuter():
     kit.transom(h, g, [black, red[1], red[2]], post=white[1])
     h.slat((-8.4, 7.6, 21.8), (8.4, 8.6, 22.8), white[2])
     kit.deck(h, g, 4, -18.5, 22, tones("#c89a5a", .9, 1), DARK[3])
-    kit.deck(h, g, 7.4, -21.5, -14.6, tones("#c89a5a", 1, .9), DARK[3], inset=.9)
-    h.slat((-1, 12.6, -23.4), (1, 13.7, -21), white[1], (-8, 0, 0), sides=("up", "south"))
-    h.slat((-6.3, 4, -15), (6.3, 7.4, -14.6), white[1], sides=("south",))
+    kit.deck(h, g, 6.4, -21.5, -14.6, tones("#c89a5a", 1, .9), DARK[3], inset=.9)
+    h.slat((-1, 11.2, -23.4), (1, 12.3, -21), white[1], (-8, 0, 0), sides=("up", "south"))
+    h.slat((-6.3, 4, -15), (6.3, 6.4, -14.6), white[1], sides=("south",))
     # the wheelhouse, its windows lean forward under the roof
     h.slat((-6, 4, 8.6), (6, 14, 18), white[2], sides=kit.AROUND)
     h.slat((-6.1, 4, 8.5), (6.1, 5, 18.1), roof[0], sides=kit.AROUND)
@@ -255,11 +255,9 @@ def kuter():
     h.slat((4.8, 4, -7.2), (8.1, 6, -2.4), OAK[1], sides=kit.AROUND, mirror=True)
     h.slat((4.6, 6, -7.4), (8.3, 7, -2.2), "#3f86c6", sides=kit.OPEN, mirror=True)
     # the fore deck: an anchor winch with rope and two bollards; fish boxes at the stern
-    kit.rod(h, 0, (9.2, -17), -2, 2, 1.4, [ROPE, ROPE_DARK])
-    h.slat((2, 7.4, -18.4), (2.6, 10.8, -15.6), IRON_DARK, sides=smooth.SIDES, mirror=True)
-    for z, x in ((-19, 2.4),):
-        kit.rod(h, 1, (x, z), 7.4, 9.4, .7, yellow, yellow, edges=4)
-        kit.rod(h, 1, (-x, z), 7.4, 9.4, .7, yellow, yellow, edges=4)
+    kit.rod(h, 0, (8.2, -17), -2, 2, 1.4, [ROPE, ROPE_DARK])
+    h.slat((2, 6.4, -18.4), (2.6, 9.7, -15.6), IRON_DARK, sides=smooth.SIDES, mirror=True)
+    h.slat((1.6, 6.4, -20), (3, 8.6, -18.6), yellow, sides=kit.OPEN, mirror=True)
     for x, tone in ((-7.4, "#3f86c6"), (7.4, "#ff9a3c")):
         h.slat((x - 1.2, 4, 9), (x + 1.2, 6.2, 12.6), tone, sides=kit.OPEN)
     for z in (-9, .8, 10):  # old tyres soften the pier
@@ -268,11 +266,11 @@ def kuter():
         h.slat((x, 4, z - .6), (x + 1, 5.2, z + .6), IRON, sides=("east",), mirror=True)
     r = s.part("radar", (3, 17, 10), "RADAR")
     r.slat((2.6, 15.2, 9.6), (3.4, 16.6, 10.4), IRON, sides=kit.AROUND)
-    r.slat((.2, 16.5, 9.4), (5.8, 17.6, 10.4), WHITE, sides=kit.OPEN + ("down",))
-    r.slat((.4, 16.8, 9.3), (5.6, 17.3, 9.35), "#d8402f", sides=("north",))
+    r.slat((.8, 16.5, 9.4), (5.2, 17.6, 10.4), WHITE, sides=kit.OPEN + ("down",))
+    r.slat((1, 16.8, 9.3), (5, 17.3, 9.35), "#d8402f", sides=("north",))
     s.seats = [(0, 7, 4), (6.6, 7, -4.8), (-6.6, 7, -4.8)]
     s.places["smoke"] = (3, 22, 15)
-    outfit(s, naped=(0, 8, 22), ladownia=(0, 4, -8), latarnia=(0, 15, 8.4), echosonda=(5, 4, 4), wyciagarka=(-6, 4, 3))
+    outfit(s, naped=(0, 8, 22), ladownia=(0, 4, -8), latarnia=(-.7, 15, 8.4), echosonda=(5, 4, 4), wyciagarka=(-6, 4, 3))
     return s
 
 
@@ -369,7 +367,7 @@ def paddles(s, h, g, trim, red):
         w.slat((10.2, y - 6.8, z - .35), (10.9, y + 6.8, z + .35), "#f0dfae", (k * 45, 0, 0), sides=("east", "north", "south"), mirror=True)
     for k in range(8):
         turn = (k * 45, 0, 0)
-        w.slat((9, y + 5, z - .3), (12.1, y + 7.6, z + .3), "#c8553d", turn, about=(10.5, y, z), sides=("east", "up", "north", "south"), mirror=True)
+        w.slat((9.4, y + 5, z - .3), (12.1, y + 7.6, z + .3), "#c8553d", turn, about=(10.5, y, z), sides=("east", "up", "north", "south"), mirror=True)
         turn = (k * 45 + 22.5, 0, 0)
         w.slat((10, y + 4.7, z - 2.2), (11.1, y + 5.4, z + 2.2), "#8f3427", turn, about=(10.5, y, z), sides=("east", "up", "down"), mirror=True)
     kit.rod(w, 0, (y, z), 9, 11.6, 1.2, GOLD_DARK, GOLD, ends=("east",), mirror=True)
@@ -399,7 +397,7 @@ def paddles(s, h, g, trim, red):
         w.slat((10.2, y - 6.8, z - .35), (10.9, y + 6.8, z + .35), "#f0dfae", (k * 45, 0, 0), sides=("east", "north", "south"), mirror=True)
     for k in range(8):
         turn = (k * 45, 0, 0)
-        w.slat((9, y + 5, z - .3), (12.1, y + 7.6, z + .3), "#c8553d", turn, about=(10.5, y, z), sides=("east", "up", "north", "south"), mirror=True)
+        w.slat((9.4, y + 5, z - .3), (12.1, y + 7.6, z + .3), "#c8553d", turn, about=(10.5, y, z), sides=("east", "up", "north", "south"), mirror=True)
         turn = (k * 45 + 22.5, 0, 0)
         w.slat((10, y + 4.7, z - 2.2), (11.1, y + 5.4, z + 2.2), "#8f3427", turn, about=(10.5, y, z), sides=("east", "up", "down"), mirror=True)
     kit.rod(w, 0, (y, z), 9, 11.6, 1.2, GOLD_DARK, GOLD, ends=("east",), mirror=True)
@@ -537,7 +535,7 @@ def frigate(name, look):
             tone = (lambda r, c: cloths[1 if c == 1 else 0]) if not ghost else (lambda r, c: cloths[(3, 1, 0, 0)[r]])
             spot = kit.cloth(m, lambda t: (-below + (below - above) * t, below - (below - above) * t), (low, high - .2), belly, z - 1.5, tone,
                              rows=4 if ghost else 3 if sign else 2, cols=4 if ghost else 3, back=cloths[2], holes=torn)
-            for x, long in ((-.8, 2.6), (-.36, 1.2), (.1, 3), (.6, 1.6)) if ghost else ():  # rags
+            for x, long in ((-.8, 2.6), (-.36, 1.8), (.06, .9), (.7, 1.5)) if ghost else ():  # rags
                 m.slat((x * below - 1, low - long, spot(x * below, low)[2]), (x * below + 1, low + 2, spot(x * below, low)[2] + .3), cloths[3], (0, 0, 6 * x),
                        sides=("north", "south"))
             if sign:

@@ -439,8 +439,10 @@ def sonar(level):
         for k, (a, b, y) in enumerate(((-1, -.4, .3), (-.4, .2, .75), (.2, .66, .45), (.66, 1, .95))):  # the ground
             p.slat((a * far, 2.6, 0), (b * far, 2.8 + y, .2), deep, lean, sides=("south",), about=about)
         y = 2.6 + (high - 3.3) * .66
-        p.slat((-1.2, y - .5, 0), (.7, y + .5, .3), green, lean, sides=("south",), about=about)
-        p.slat((.7, y - .75, 0), (1.35, y + .75, .24), green, lean, sides=("south",), about=about)
+        p.slat((-1.7, y - .62, 0), (.6, y + .62, .3), green, lean, sides=("south",), about=about)
+        p.slat((-1.3, y + .1, 0), (-.95, y + .42, .36), "#0d3b2e", lean, sides=("south",), about=about)
+        p.slat((.5, y - .3, 0), (1, y + .3, .27), green, lean, sides=("south",), about=about)
+        p.slat((.9, y - .85, 0), (1.55, y + .85, .24), green, lean, sides=("south",), about=about)
         if level:
             p.slat((-.35, high - .3, -1.4), (.35, high + 1.2, -.8), IRON, sides=kit.AROUND)
             dish = GOLD if level == 2 else "#f8f4ea"

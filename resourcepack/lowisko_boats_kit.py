@@ -59,7 +59,7 @@ def transom(part, grid, colour, out=.4, post=None):
     for j, (a, b) in enumerate(zip(last, last[1:])):
         half = (a[0] + b[0]) / 2
         part.slat((-half, a[1], a[2] - .3), (half, b[1], a[2] + out), colour[j], sides=("south", "north", "up"))
-        if post:
+        if post and b[1] > .5:
             part.bar(a, b, .9, 1, post, over=.1, sides=("south", "east"), mirror=True)
 
 
