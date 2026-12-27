@@ -1,5 +1,9 @@
 package pl.mchosting.server.lowisko;
 
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.command.brigadier.Commands;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -8,6 +12,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.bukkit.Input;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -27,6 +32,7 @@ import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import pl.mchosting.server.api.UnderConstruction;
 
 /** The boats of the players: how they sail, what they look like and how one fishes from them. */
 final class Boats implements Part, Deck, Listener {
@@ -462,8 +468,10 @@ final class Boats implements Part, Deck, Listener {
                         .or(() -> game.occasions().ahead(hull.x(), hull.z()))
                         .or(() -> birds(journal, hull, vessel.boat));
         boolean captain = player.getUniqueId().equals(vessel.owner);
+        // Nobody fishes below, so there it does not say how.
+        boolean tips = captain && !vessel.dive.down();
         return Instruments.line(
-                        hull.x(), hull.z(), hull.yaw(), player.getYaw(), hull.pace(), journal.sights, goal, captain)
+                        hull.x(), hull.z(), hull.yaw(), player.getYaw(), hull.pace(), journal.sights, goal, tips)
                 + (captain ? Feats.words(vessel, vessel.crew().size()).orElse("") : "")
                 + (captain && journal.can(Skill.ZRYW)
                         ? Instruments.sprint(
@@ -1055,6 +1063,47 @@ final class Boats implements Part, Deck, Listener {
         // Taking a seat is a teleport too, and it is not over yet.
         if (vessel(event.getPlayer()).filter(vessel -> !vessel.seating()).isPresent()) {
             leaveSeat(event.getPlayer());
+        }
+    }
+
+    // ---------------------------------------------------------------- to try them out
+
+    @Override
+    public List<LiteralArgumentBuilder<CommandSourceStack>> commands() {
+        return List.of(Commands.literal("lodka")
+                .requires(source -> source.getSender().hasPermission(UnderConstruction.ENTER))
+                .then(Commands.argument("lodka", StringArgumentType.word())
+                        .suggests((context, list) -> {
+                            Stream.of(Boat.values())
+                                    .map(Boat::id)
+                                    .filter(id -> id.startsWith(list.getRemainingLowerCase()))
+                                    .forEach(list::suggest);
+                            return list.buildFuture();
+                        })
+                        .executes(context -> {
+                            if (context.getSource().getExecutor() instanceof Player player) {
+                                give(player, StringArgumentType.getString(context, "lodka"));
+                            }
+                            return 1;
+                        })));
+    }
+
+    /** Any boat for nothing; whoever sails gets it when they have stepped out of the old one. */
+    private void give(Player player, String id) {
+        Journal journal = game.journal(player).orElse(null);
+        Boat boat = Stream.of(Boat.values())
+                .filter(each -> each.id().equalsIgnoreCase(id))
+                .findFirst()
+                .orElse(null);
+        if (journal == null) {
+            player.sendMessage(Texts.text("<red>Najpierw wejdź na łowisko: <yellow>/lowisko"));
+        } else if (boat == null) {
+            player.sendMessage(Texts.text("<red>Nie ma takiej łódki. Wybierz z podpowiedzi."));
+        } else {
+            journal.boats.add(boat);
+            journal.boat = boat;
+            player.sendMessage(Texts.text(
+                    "<white>Twoja łódka: <#ffd36b><b>" + boat.label + "</b></#ffd36b>. " + boat.trait.words));
         }
     }
 }
