@@ -60,7 +60,7 @@ enum Track {
         {50, 6},
         {4, 6}
     }),
-    WULKAN(Island.WULKAN, "Ognista Paszcza", 73.2, 35_000, -7, -4, new double[][] {
+    WULKAN(Island.WULKAN, "Ognista Paszcza", 73.2, 35_000, -6, -3.5, new double[][] {
         {12, 4},
         {84, 0},
         {114, -66},

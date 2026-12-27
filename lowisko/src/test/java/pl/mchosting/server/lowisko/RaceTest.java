@@ -165,6 +165,17 @@ class RaceTest {
     }
 
     @Test
+    void theGhostNeverLiesInTheOwnBoat() {
+        assertFalse(RaceShow.clear(0, 0, 5), "right before the bow, to the south");
+        assertFalse(RaceShow.clear(0, 1, -6), "right behind");
+        assertTrue(RaceShow.clear(0, 0, 9), "a boat ahead");
+        assertTrue(RaceShow.clear(0, 3, 0), "side by side");
+        assertFalse(RaceShow.clear(90, -5, 1), "before the bow, to the west");
+        assertTrue(RaceShow.clear(90, -5, 3), "ahead and beside");
+        assertFalse(RaceShow.clear(90, -200, 0), "too far to be seen");
+    }
+
+    @Test
     void timesAreEasyToRead() {
         assertEquals("0:48,35", RaceRun.clock(48_359));
         assertEquals("1:05,02", RaceRun.clock(65_020));

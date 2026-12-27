@@ -227,7 +227,13 @@ final class Races implements Part, Listener {
         Vessel vessel = game.boats().lend(player, BOAT, track.lane(lane));
         racers.put(
                 player.getUniqueId(),
-                new Racer(track, lane, vessel, home, new RaceShow(game, world, player, track), journal.races));
+                new Racer(
+                        track,
+                        lane,
+                        vessel,
+                        home,
+                        new RaceShow(game, world, player, vessel.hull, track),
+                        journal.races));
     }
 
     /** The player has had enough and presses Shift. */

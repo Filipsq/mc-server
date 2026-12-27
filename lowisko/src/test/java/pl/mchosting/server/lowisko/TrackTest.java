@@ -110,7 +110,12 @@ class TrackTest {
     @ParameterizedTest
     @EnumSource
     void theStartBuoyFloatsBesideThePier(Track track) {
-        assertFalse(land((int) Math.floor(track.buoyX), (int) Math.floor(track.buoyZ)));
+        for (int degrees = 0; degrees < 360; degrees += 15) {
+            double angle = Math.toRadians(degrees);
+            int x = (int) Math.floor(track.buoyX + 1.4 * Math.cos(angle));
+            int z = (int) Math.floor(track.buoyZ + 1.4 * Math.sin(angle));
+            assertFalse(land(x, z), "it rubs against " + x + " " + z);
+        }
         double away = Sea.docks().stream()
                 .filter(dock -> dock.island() == track.island)
                 .mapToDouble(dock -> Math.hypot(dock.x() - track.buoyX, dock.z() - track.buoyZ))

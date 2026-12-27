@@ -58,9 +58,12 @@ final class RaceShow {
 
     private static final int GONE = 12;
 
-    /** So near the ghost would stand before the eyes, and so far nobody sees it. */
-    private static final double NEAR = 5;
+    /** Blocks before or behind the own boat, and beside it, within which the ghost would lie in it and hide the way. */
+    private static final double AHEAD = 8;
 
+    private static final double BESIDE = 2.7;
+
+    /** So far away nobody sees the ghost. */
     private static final double FAR = 110;
 
     /** Ticks between two places of the ghost. */
@@ -84,6 +87,7 @@ final class RaceShow {
     private final LowiskoPlugin game;
     private final World world;
     private final Player player;
+    private final Hull boat;
     private final Track track;
     private final Map<Integer, Shown> gates = new HashMap<>();
 
@@ -94,10 +98,12 @@ final class RaceShow {
     private ItemDisplay ghost;
     private int ticks;
 
-    RaceShow(LowiskoPlugin game, World world, Player player, Track track) {
+    /** @param boat the one the player sits in */
+    RaceShow(LowiskoPlugin game, World world, Player player, Hull boat, Track track) {
         this.game = game;
         this.world = world;
         this.player = player;
+        this.boat = boat;
         this.track = track;
     }
 
@@ -252,11 +258,8 @@ final class RaceShow {
     // ---------------------------------------------------------------- the ghost
 
     private void haunt(Optional<RaceGhost.Pose> pale) {
-        Location at = player.getLocation();
-        RaceGhost.Pose pose = pale.filter(place -> {
-                    double away = Math.hypot(place.x() - at.getX(), place.z() - at.getZ());
-                    return away > NEAR && away < FAR && loaded(place.x(), place.z());
-                })
+        RaceGhost.Pose pose = pale.filter(place -> clear(boat.yaw(), place.x() - boat.x(), place.z() - boat.z()))
+                .filter(place -> loaded(place.x(), place.z()))
                 .orElse(null);
         if (pose == null || ghost != null && ghost.isDead()) {
             exorcise();
@@ -277,6 +280,14 @@ final class RaceShow {
         ghost.teleport(new Location(world, pose.x(), Vessel.WATER, pose.z()));
         ghost.setInterpolationDelay(0);
         ghost.setTransformation(sails(pose.yaw()));
+    }
+
+    /** Whether a ghost so far to the east and to the south is in sight and not in the own boat: side by side is fine. */
+    static boolean clear(double bow, double east, double south) {
+        double yaw = Math.toRadians(bow);
+        double ahead = Math.abs(south * Math.cos(yaw) - east * Math.sin(yaw));
+        double beside = Math.abs(east * Math.cos(yaw) + south * Math.sin(yaw));
+        return Math.hypot(east, south) < FAR && (ahead > AHEAD || beside > BESIDE);
     }
 
     private static Transformation sails(double yaw) {
