@@ -172,7 +172,8 @@ def lyzwiarka():
     poly(f, [(-5, 4), (-4, 8), (-1, 9), (0, 4)], "#b98aff", edge="#ffe3f4")
     fan(f, 8, 0, 8, 7, "#cfa8ff", "#ffe3f4", notch=.3)
     f.eyes(1, -7, 2, "#ffffff")
-    both(f, [(4, 4, -8), (4, 4, -6)], "#5f3a9a")
+    for z in (-7.6, -6, -4.4):  # eyelashes
+        strip(f, f.body, (3, 3.8, z * .6 - 2.4), (4.4, 6, z), .8, .6, "#5f3a9a", (-1, 1, 0), mirror=True)
     spot(f, -1, -7, -1, -6, "#ff7fc0")
     return f
 
@@ -518,7 +519,7 @@ def krolowasniegu():
     wing(f, 3, 7, lambda s: (-2 - s, -4 + 2 * s, 2 + 6 * s), lambda i, z: frost if i == 6 else "#b9e6ff")
     f.eyes(0, -9, 2, "#ffffff")
     for z in (-9.4, -7.8, -6.2):  # eyelashes
-        strip(f, f.body, (3, 2, z * .5 - 4), (5, 4, z), .8, .6, "#5f4fb8", (-1, 1, 0), mirror=True)
+        strip(f, f.body, (2.4, 2.7, z * .6 - 3.1), (3.8, 4.7, z), .8, .6, "#5f4fb8", (-1, 1, 0), mirror=True)
     spot(f, -2, -8, -2, -7, "#ff9ed0")
     f.put(-1, -2, -12, 0, -2, -11, "#ff5a8f")
     return f
