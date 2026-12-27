@@ -15,8 +15,8 @@ final class Leap {
     /** The push ahead, as a part of the speed of the boat. */
     static final double PUSH = 0.5;
 
-    /** Degrees the bow points up when it leaves the water, and down when it comes back. */
-    private static final double NOSE = 16;
+    /** Degrees the bow points up on the way up, and down on the way down. */
+    private static final double NOSE = 14;
 
     /** Ticks since the last one began. */
     private int age = REST;
@@ -53,7 +53,7 @@ final class Leap {
 
     /** Degrees the bow points up. */
     double nose() {
-        return flies() ? NOSE * Math.cos(Math.PI * age / AIR) : 0;
+        return flies() ? NOSE * Math.sin(2 * Math.PI * age / AIR) : 0;
     }
 
     /** Seconds until the next one. */
