@@ -500,7 +500,7 @@ def frigate(name, look):
         h.slat((x - .3, 4.2, z - 1), (x + .22, 6.4, z + 1), trim[0], sides=("east", "up", "north", "south"), mirror=True)
         h.slat((x - .3, 4.55, z - .65), (x + 1.3, 5.85, z + .65), {"east": "#0c0e12", "": "#2a2f38"}, sides=("east", "up", "north", "south"), mirror=True)
     # the captain: a wheel that is low enough to look over it, and the bench
-    h.bar((2.9, 9, 12), (2.9, 11.2, 12), .8, .8, DARK[1], sides=kit.AROUND)
+    h.bar((2.9, 9, 12), (2.9, 11.2, 12), .8, .8, wood[0] if ghost else DARK[1], sides=kit.AROUND)
     for turn in (0, 45, 90, 135):
         h.slat((1.4, 11, 12.5), (4.4, 11.45, 12.9), trim[1] if turn % 90 else trim[0], (0, 0, turn), sides=("north", "south", "up", "down"))
     for x in (-3.8, 2.9):
@@ -518,6 +518,10 @@ def frigate(name, look):
         for t in (.14, .28, .42):
             at = x + (.4 - x) * t, y + (high - y) * t
             h.bar((*at, z + .8 - .4 * t), (*at, z + 3.6 - 3.2 * t), .22, .22, rope, sides=("up", "east", "west"), mirror=True)
+    if ghost:  # planks are missing, and there is something behind them that shines
+        for z, y, long, high, roll in ((-15, 5.4, 3.4, .9, 8), (-9.6, 1.6, 2.6, .8, -7), (-2.4, 2.2, 4, 1, 4), (3.4, 5.6, 2, .8, -9), (9.6, 2, 3, 1.1, 6), (13, 9.6, 3, 1, -6), (17.6, 5.4, 3.6, .9, 5)):
+            a, b = (7.75, 7.4) if y > 9 else (kit.beam(g, z, y) + .15, kit.beam(g, z + long, y) + .15)
+            h.bar((a, y, z), (b, y, z + long), .4, high, light, roll, sides=("east",), mirror=True)
     b = s.part("dziob", (0, 12, -28))
     b.bar((0, 9.6, -19), (0, 15.4, -35), 1.5, 1.5, wood[1], sides=("up", "down", "east", "west", "north"))
     b.bar((0, 14.9, -33.4), (0, 15.6, -35.4), 1.8, 1.8, trim[1])
@@ -530,9 +534,12 @@ def frigate(name, look):
         for low, high, below, above, belly, sign in ((16, 25.6, wide, wide, 3, True), (28, tall - 2.4, top, top, 2.2, False)):
             m.bar((-above - 1.4, high, z - 1.5), (above + 1.4, high, z - 1.5), 1.1, 1.2, wood[0] if ghost else DARK[3], sides=smooth.SIDES)
             torn = look["torn"].get((part, sign), ())
-            tone = (lambda r, c: cloths[1 if c == 1 else 0]) if not ghost else (lambda r, c: cloths[(r + c) % 2])
+            tone = (lambda r, c: cloths[1 if c == 1 else 0]) if not ghost else (lambda r, c: cloths[(3, 1, 0, 0)[r]])
             spot = kit.cloth(m, lambda t: (-below + (below - above) * t, below - (below - above) * t), (low, high - .2), belly, z - 1.5, tone,
-                             rows=3 if sign else 2, back=cloths[2], holes=torn)
+                             rows=4 if ghost else 3 if sign else 2, cols=4 if ghost else 3, back=cloths[2], holes=torn)
+            for x, long in ((-.8, 2.6), (-.36, 1.2), (.1, 3), (.6, 1.6)) if ghost else ():  # rags
+                m.slat((x * below - 1, low - long, spot(x * below, low)[2]), (x * below + 1, low + 2, spot(x * below, low)[2] + .3), cloths[3], (0, 0, 6 * x),
+                       sides=("north", "south"))
             if sign:
                 anchor(m, spot, mark, ghost)
         m.bar((0, tall, z), (0, tall + 3.6, z), .5, .5, trim[1], sides=kit.OPEN)
@@ -576,9 +583,12 @@ def fregata():
 
 def widmo():
     """The ghost ship: rotten planks with green light behind them and sails in rags."""
-    glow = lit("#5dffb0")
-    return galleon("widmo", ["#14201f", "#1b2c2b", "#233837", "#2c4644"], "#3f6f5f", (lit("#4fe3a4"), lit("#3cc78f")), lit("#c9ffe6"),
-                   glow, True)
+    glow, bright = lit("#5dffb0"), lit("#d6ffec")
+    return frigate("widmo", {
+        "hull": ["#142220", "#1f3532", "#274340", "#2e4f4a"], "trim": ["#3d7362", "#57a088"], "wood": ["#1d302e", "#233a37", "#2a4541", "#30504b"],
+        "sail": (lit("#4fe3a4"), lit("#41d398"), lit("#36b683"), lit("#33bd86")), "mark": bright, "light": glow, "rope": "#3d6a5e", "seat": "#24403b",
+        "torn": {("fok", True): {(0, 0), (1, 3), (2, 0)}, ("fok", False): {(0, 3), (1, 0), (3, 3)},
+                 ("grot", True): {(0, 3), (1, 0), (3, 3)}, ("grot", False): {(0, 0), (1, 0), (2, 3), (0, 2)}}, "ghost": True})
 
 
 SHIPS = (tratwa, lodz, zaglowka, kuter, parowiec, fregata, widmo)
