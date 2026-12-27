@@ -727,9 +727,8 @@ def build(g):
         for entry in giant.rig:
             slats = giant.parts[entry["name"]]
             low, high = room(slats)
-            at = [round((p + q) / 2) for p, q in zip(low, high)]
+            at = [round((p + q) / 2, 2) for p, q in zip(low, high)]
             assert all(q - p <= 48 for p, q in zip(low, high)), f"{name} {entry['name']} is too big for a model: {low} {high}"
-            at = [min(max(m, math.ceil(q - 24)), math.floor(p + 24)) for m, p, q in zip(at, low, high)]
             shape = {"textures": {"p": f"mchosting:item/{FOLDER}/paleta_wielkie"}, "elements": []}
             for slat in slats:
                 box = smooth.element(slat, lambda c: {"texture": "#p", "uv": palette.uv(c)}, move=[8 - v for v in at])
