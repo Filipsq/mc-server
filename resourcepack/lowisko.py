@@ -146,24 +146,25 @@ class Fish:
                  [(x + long * out, y - long * drop - s, z + long * (.8 - .12 * abs(i - rays / 2 + .2))) for i, s in enumerate(spread)],
                  wide, colour, edge, tail, True, .6)
 
-    def disc(self, x, y, z, radius, half, colour, axis="y", ends=2, tail=False, mirror=False, squash=1.0, turn=0):
+    def disc(self, x, y, z, radius, half, colour, axis="y", ends=2, tail=False, mirror=False, squash=1.0, turn=0, rims=True):
         """An eight-cornered plate or drum out of four crossed bars, round and light: half is half of its thickness along its
-        axis. ends: how many of its flat sides are seen (1 is the upper, front or outer one). squash makes it longer in x."""
+        axis. ends: how many of its flat sides are seen (1 is the upper, front or outer one). squash makes it longer in x. Without rims it is
+        only paint."""
         low, high = {"y": ("down", "up"), "x": ("west", "east"), "z": ("south", "north")}[axis]
         k = radius * math.tan(math.pi / 8)
         for i in range(4):
             if axis == "y":
-                size, spin, rims = (k * squash, half + i * .02, radius), (turn, i * 45, 0), ("north", "south")
+                size, spin, edges = (k, half + i * .02, radius), (turn, i * 45, 0), ("north", "south")
             elif axis == "x":
-                size, spin, rims = (half + i * .02, k, radius), (i * 45 + turn, 0, 0), ("north", "south")
+                size, spin, edges = (half + i * .02, k, radius), (i * 45 + turn, 0, 0), ("north", "south")
             else:
-                size, spin, rims = (k, radius, half + i * .02), (0, 0, i * 45 + turn), ("up", "down")
+                size, spin, edges = (k, radius, half + i * .02), (0, 0, i * 45 + turn), ("up", "down")
             if axis == "y" and squash != 1:  # an oval has no turned bars: three boxes with steps
                 if i == 3:
                     break
                 a, b = ((1, .5), (.5, 1), (.8, .8))[i]
-                size, spin, rims = (radius * squash * a, half + i * .02, radius * b), (turn, 0, 0), ("north", "south", "east", "west")
-            sides = rims + ((high, low) if ends == 2 else (high,) if ends else ())
+                size, spin, edges = (radius * squash * a, half + i * .02, radius * b), (turn, 0, 0), ("north", "south", "east", "west")
+            sides = (edges if rims else ()) + ((high, low) if ends == 2 else (high,) if ends else ())
             slat = smooth.Slat(tuple(p - q for p, q in zip((x, y, z), size)), tuple(p + q for p, q in zip((x, y, z), size)), colour, spin, sides)
             self.slats["ogon" if tail else "cialo"] += [slat, slat.mirrored()] if mirror else [slat]
 
@@ -177,7 +178,7 @@ class Fish:
         for i, (a, b) in enumerate(zip(dots, dots[1:])):
             high, wide = (line[i][3] + line[i + 1][3]) / 2, (line[i][4] + line[i + 1][4]) / 2
             bend = max((math.tan(math.acos(max(-1, min(1, smooth.dot(ways[k], ways[k + 1])))) / 2) for k in (i - 1, i) if 0 <= k < len(ways) - 1), default=0)
-            over, wag = min(bend, .8) * high / 2 + .05, tail if tail is not None else line[i][1] >= self.pivot
+            over, wag = min(bend, .9) * high / 2 + .12, tail if tail is not None else line[i][1] >= self.pivot
             way = ways[i]
             up = smooth.one(smooth.less((0, 1, 0), tuple(v * way[1] for v in way))) if abs(way[1]) < .95 else (0, 0, 1)
             if way[2] < 0 and abs(way[2]) > .01:  # over the back when the body turns round
