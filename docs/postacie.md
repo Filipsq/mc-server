@@ -8,6 +8,7 @@ Zamiast zwykłych wieśniaków w grach stoją nasze rzeźbione postacie. Każda 
 | Łowcy | `rusznikarz`, `optyk`, `platnerz`, `hodowca`, `bankier`, `paser` (typek w kapturze, sprzedaje klasy) |
 | Las | `kupiec`, `drwal`, `budowniczy`, `straznik` |
 | Smecz! | `sprzedawca` |
+| Jak złowić Lewiatana | własne: `pirat` (tratwa) i `karczmarz` (tawerna w osadzie, na ladzie wysokości jednej kratki stoi jego garnek). Pozostali to postacie z gier: Rybak = `las/kupiec`, Wędkarz = `lowcy/optyk`, Szkutnik = `las/budowniczy`, Kronikarz = `legendy/kronikarz`, Gospodarz osady = `lowcy/hodowca` |
 | Hub | własna: `rybak` (na pomoście łowiska). Pozostałe to postacie z gier: Łowczy = `lowcy/rusznikarz`, Trenerka = `smecz/sprzedawca`, Strażnik Legend = `legendy/straznik_prob`, Herold = `legendy/herold`, Kupiec = `legendy/kupiec`, Zegarmistrz = `legendy/zegarmistrz` |
 
 Zbrojmistrz w Legendach ma własny, starszy kod (`Armourer`).

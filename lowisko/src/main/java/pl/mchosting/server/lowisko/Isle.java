@@ -26,7 +26,9 @@ interface Isle {
         /** Sells treasure maps, on his raft. */
         PIRAT,
         /** Knows everything about the houses in the settlements. */
-        GOSPODARZ
+        GOSPODARZ,
+        /** Cooks in the tavern of a settlement and waits for fish. */
+        KARCZMARZ
     }
 
     /** Where somebody stands: the middle of the feet and where they look. */

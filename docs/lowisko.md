@@ -435,9 +435,30 @@ Dom buduje się na oczach gracza w cztery i pół sekundy, od dołu do góry, z 
 
 **Dużo domów naraz.** Całe akwarium (wszystkie ryby, szyba i skarby) widzi tylko ten, kto stoi do 30 kratek od niego. Do 64 kratek widać dziesięć ryb, które ruszają się rzadziej, a dalej sam dom (`TankShow`). Łódka przy nabrzeżu tylko lekko się kołysze i wysyła to raz na sekundę. Co stoi na działce, jest zapisane w kawałkach świata (`Yard`), więc po restarcie gra nie musi sprawdzać osady klocek po klocku. Dlatego po każdej zmianie wyglądu domu albo wolnej działki trzeba podnieść `House.LOOK`; pilnuje tego `HouseTest`.
 
+## Zamówienia w tawernie
+
+Na rynku każdej osady, za ladą tawerny, stoi Karczmarz (postać `lowisko/karczmarz`, `resourcepack/npc/lowisko.py`). Codziennie prosi o ryby na trzy dania. Zasady są w `Tavern.java`, dania w `Dish.java`, okno to `TavernWindow`, a resztę robi `Innkeeper`.
+
+| Danie | Co przynieść | Napiwek | XP |
+|---|---|---|---|
+| 1. Coś dla wszystkich (Zupa rybna, Gulasz rybaka…) | 5 dowolnych ryb z jednej wyspy | 20% | 40 |
+| 2. Jedna wybrana ryba („Leszcz z patelni”) | 2 zwykłe albo 1 niezwykła tego gatunku, z tej samej wyspy | 25% | 50 |
+| 3. Trudne, jedno z czterech | 3 rzadkie lub epickie, 1 epicka, 1 bardzo duży okaz albo 1 ryba z mutacją | 35% | 80 |
+
+Napiwek to część nagrody za złoto w wyścigu przy najdalszej wyspie, jaką gracz zna (`Track.prize`). Trzy dania razem dają 400 muszelek komuś, kto zna tylko Port, 9 600 komuś z Fiordu i 72 000 komuś z Zatopionego Miasta. To około 8 minut łowienia ekstra, więc warto, ale łowienia nie zastąpi (`TavernTest`). Za same ryby Karczmarz płaci tyle, co rybak.
+
+- **Zamówienia przychodzą same**, gdy gracz skończy pierwsze zadania, a potem codziennie o północy. Gracze, którzy znają te same wyspy, mają takie same zamówienia, więc mogą sobie pomagać.
+- **Dwa pierwsze dania** są zawsze z wyspy, którą gracz już zna, ale nie z najdalszej. Dzięki temu jest po co wracać na stare wody. Ryba z drugiego dania bierze wtedy częściej (co trzecia ryba tej rzadkości jest właśnie nią), ale rzadkości nikt nie zmienia.
+- **Ryby na dania czekają na pokładzie.** Złowiona ryba, której brakuje do dania, dostaje znaczek garnka i rybak jej nie kupi. Kliknięcie w oknie rybaka zdejmuje znaczek. Ryb z gwiazdką Karczmarz nie rusza, tylko ryby z mutacją bierze także z gwiazdką, bo każda taka ją ma.
+- **Oddaje się je przy ladzie**: guzikiem wszystkie gotowe dania naraz albo klikając jedno. Ryby lecą do garnka, a Karczmarz próbuje zupy (`Potluck`). Okno otwiera też `/lowisko tawerna`, a niebieski guzik prowadzi do lady (z rybami tylko z wyspy albo z osady, tak jak na rynek).
+- **Pieczątki:** każde danie to jedna. Dziewięć to mapa skarbu, czyli trzy pełne dni. Kto ma już trzy mapy, dostanie ją, gdy zrobi miejsce. Pieczątki nigdy nie przepadają, przepadają tylko niezrobione dania z wczoraj.
+- Tablica z boku pokazuje „Tawerna 1/3”, a gdy na pokładzie jest wszystko na jakieś danie, „Do tawerny!”.
+
+Za mcoiny nic tu nie ma. W zapisie gracza wszystko jest pod kluczem `tavern`, a znaczek garnka to `ordered` przy rybie.
+
 ## Sprzedawcy i okna
 
-Rybak skupuje ryby (`NetWindow`), sprzedaje plecaki (`BagWindow`) i zanęty (`GroundbaitWindow`), wędkarz sprzedaje wędki i przynętę (`RodWindow`, `LureWindow`), szkutnik łódki i ulepszenia, a obok maluje się łódkę (`BoatWindow`, `PaintWindow`), kronikarz pokazuje album (`AlbumWindow`), ten sam, co na pasku. Pirat na tratwie sprzedaje mapy skarbów (`PirateWindow`), a Gospodarz osady na pomoście w Porcie prowadzi do własnego domu (`HomeWindow`). Wszyscy oprócz Pirata mają też stragany na rynku każdej osady, w której ktoś jest (`Market`). Tablica z boku (`Panel`) pokazuje, ile jest ryb i ile się zmieści, co tu bierze, i podpowiada następny cel. Pierwsze pięć zadań (`Tasks.First`) uczy gry: złów 3 ryby, sprzedaj ryby, wypłyń na morze (za to 3 porcje Okruszków), rzuć zanętę, odkryj 7 gatunków (za to Wędka Bambusowa).
+Rybak skupuje ryby (`NetWindow`), sprzedaje plecaki (`BagWindow`) i zanęty (`GroundbaitWindow`), wędkarz sprzedaje wędki i przynętę (`RodWindow`, `LureWindow`), szkutnik łódki i ulepszenia, a obok maluje się łódkę (`BoatWindow`, `PaintWindow`), kronikarz pokazuje album (`AlbumWindow`), ten sam, co na pasku. Pirat na tratwie sprzedaje mapy skarbów (`PirateWindow`), a Gospodarz osady na pomoście w Porcie prowadzi do własnego domu (`HomeWindow`). Wszyscy oprócz Pirata mają też stragany na rynku każdej osady, w której ktoś jest (`Market`), a w tawernie obok gotuje Karczmarz (`TavernWindow`). Tablica z boku (`Panel`) pokazuje, ile jest ryb i ile się zmieści, co tu bierze, i podpowiada następny cel. Pierwsze pięć zadań (`Tasks.First`) uczy gry: złów 3 ryby, sprzedaj ryby, wypłyń na morze (za to 3 porcje Okruszków), rzuć zanętę, odkryj 7 gatunków (za to Wędka Bambusowa).
 
 ## Ceny i tempo
 
@@ -488,6 +509,6 @@ Drzewko otwiera też komenda `/lowisko drzewko`. Komendy do prób, tylko dla Wł
 - `/lowisko zaneta`: po 10 porcji każdej zanęty i cały sprzęt do rzucania,
 - `/lowisko ptaki`: gdzie krążą trzy najbliższe stada i jak długo jeszcze.
 
-Bez uprawnień działają `/lowisko dom`, `/lowisko odwiedz`, `/lowisko rynek`, `/lowisko skarby`, `/lowisko wyscig` i `/lowisko maluj`.
+Bez uprawnień działają `/lowisko dom`, `/lowisko odwiedz`, `/lowisko rynek`, `/lowisko skarby`, `/lowisko wyscig`, `/lowisko maluj` i `/lowisko tawerna`.
 
-Testy pilnują między innymi, że: przy zwykłym internecie da się złowić każdą rybę (`ReelTest`), do każdego miejsca łowienia, sprzedawcy i odkrycia da się dojść, a statek przepłynie z Portu na każdą wyspę (`HarbourTest`), łódka nie przepływa przez pomosty (`HullTest`), umiejętności łódek robią to, co mówią ich opisy, a sieć trawlera nie zarabia za dużo (`TraitTest`), każdą trasę wyścigu da się przepłynąć bez dotknięcia lądu, a czasy medali do niej pasują (`TrackTest`), znaki na mapie się nie zasłaniają (`ChartTest`; obrazki w `lowisko/build/mapa`), umiejętności działają tak, jak mówią ich opisy (`SkillTest`, `ReelTest`, `KnackTest`), do każdego skarbu da się dojść i dokopać (`TreasureTest`), stado ptaków nigdy nie krąży przy brzegu ani nad czymś, co wystaje z wody (`FlockTest`), każda zanęta opłaca się na swojej wyspie (`GroundbaitTest`), domy nie wchodzą na siebie, do każdego z nich da się dojść pieszo z rynku (`LagoonTest`, `HouseTest`), każda łódka dopływa z bramy na każde z 54 miejsc i niczego nie dotyka (`MarinaTest`), a każda ryba, wędka i łódka ma model w paczce.
+Testy pilnują między innymi, że: przy zwykłym internecie da się złowić każdą rybę (`ReelTest`), do każdego miejsca łowienia, sprzedawcy i odkrycia da się dojść, a statek przepłynie z Portu na każdą wyspę (`HarbourTest`), łódka nie przepływa przez pomosty (`HullTest`), umiejętności łódek robią to, co mówią ich opisy, a sieć trawlera nie zarabia za dużo (`TraitTest`), każdą trasę wyścigu da się przepłynąć bez dotknięcia lądu, a czasy medali do niej pasują (`TrackTest`), znaki na mapie się nie zasłaniają (`ChartTest`; obrazki w `lowisko/build/mapa`), umiejętności działają tak, jak mówią ich opisy (`SkillTest`, `ReelTest`, `KnackTest`), do każdego skarbu da się dojść i dokopać (`TreasureTest`), stado ptaków nigdy nie krąży przy brzegu ani nad czymś, co wystaje z wody (`FlockTest`), każda zanęta opłaca się na swojej wyspie (`GroundbaitTest`), zamówienia w tawernie da się zrobić w kilka minut łowienia (`TavernTest`), domy nie wchodzą na siebie, do każdego z nich da się dojść pieszo z rynku (`LagoonTest`, `HouseTest`), każda łódka dopływa z bramy na każde z 54 miejsc i niczego nie dotyka (`MarinaTest`), a każda ryba, wędka i łódka ma model w paczce.

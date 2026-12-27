@@ -29,7 +29,8 @@ final class Square {
             new Seller(Isle.Role.RYBAK, -34.5, STALLS + 0.5),
             new Seller(Isle.Role.WEDKARZ, -44.5, STALLS + 0.5),
             new Seller(Isle.Role.SZKUTNIK, 35.5, STALLS + 0.5),
-            new Seller(Isle.Role.KRONIKARZ, 45.5, STALLS + 0.5));
+            new Seller(Isle.Role.KRONIKARZ, 45.5, STALLS + 0.5),
+            Innkeeper.PLACE);
 
     /** The two boards: their middle, their row and what is written on them faces south. */
     static final int BOARD = 17;

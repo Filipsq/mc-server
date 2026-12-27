@@ -16,6 +16,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.IntFunction;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -389,8 +390,18 @@ final class Homes implements Part, Listener {
         return true;
     }
 
-    /** Brings a player to where everybody meets: in the settlement where they are, or else where they live. */
+    /** Brings a player to where everybody meets. */
     void meet(Player player) {
+        walk(player, this::market, "Idziemy na rynek...", "Rynek osady");
+    }
+
+    /** Brings a player to the cook of the tavern. */
+    void dine(Player player) {
+        walk(player, settlement -> Innkeeper.guest(world, settlement), "Idziemy do tawerny...", "Tawerna");
+    }
+
+    /** To a place in the settlement where the player is, or else where they live. */
+    private void walk(Player player, IntFunction<Location> place, String way, String name) {
         if (game.angler(player).filter(Angler::busy).isPresent()) {
             player.sendActionBar(Texts.text("<yellow>Najpierw wyciągnij rybę."));
             return;
@@ -403,10 +414,10 @@ final class Homes implements Part, Listener {
                 ? Lagoon.number(player.getX())
                 : pool.of(player.getUniqueId()).map(Plot::settlement).orElse(0);
         game.angler(player).ifPresent(Angler::reelIn);
-        player.sendActionBar(Texts.text("<#8fe9ff>Idziemy na rynek..."));
-        player.teleportAsync(market(settlement)).thenAccept(there -> {
+        player.sendActionBar(Texts.text("<#8fe9ff>" + way));
+        player.teleportAsync(place.apply(settlement)).thenAccept(there -> {
             if (there) {
-                Texts.title(player, "", "<#ffd36b>Rynek osady", 40);
+                Texts.title(player, "", "<#ffd36b>" + name, 40);
             }
         });
     }

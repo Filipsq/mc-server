@@ -106,7 +106,8 @@ final class Journal {
             "paintwork",
             "offshore",
             "left",
-            "races");
+            "races",
+            "tavern");
 
     Purse purse = Purse.EMPTY;
 
@@ -222,6 +223,9 @@ final class Journal {
     /** The races against the clock. */
     RaceLog races = new RaceLog();
 
+    /** The dishes of the day and the stamps for them. */
+    Tavern tavern = new Tavern();
+
     private int version = VERSION;
     private JsonObject unknown = new JsonObject();
 
@@ -307,7 +311,7 @@ final class Journal {
 
     /**
      * A fish is out of the water: it goes into the album and to the others on board. Without room for it the cheapest of all
-     * swims away again; one with a star only if every fish has one.
+     * swims away again; one that somebody wants to keep only if there is no other.
      */
     Haul land(Island island, String species, Rarity rarity, double kilograms, int share, Optional<Mutation> mutation) {
         return land(island, Page.of(island), species, rarity, kilograms, share, mutation);
@@ -330,7 +334,8 @@ final class Journal {
             // The record before this one is an ordinary fish again.
             net.replaceAll(old -> old.best() && old.species().equals(species) ? old.beaten() : old);
         }
-        Catch fish = new Catch(species, market, rarity, grams, share, mutation, note.first(), note.best());
+        Catch landed = new Catch(species, market, rarity, grams, share, mutation, note.first(), note.best());
+        Catch fish = landed.ordered(!landed.star() && Tavern.lacks(this, landed));
         caught++;
         if (page.island != null) {
             dry.put(page.island, rarity == Rarity.MITYCZNA ? 0 : dry.getOrDefault(page.island, 0) + 1);
@@ -342,8 +347,9 @@ final class Journal {
 
     /** The place of the fish that is missed least. */
     private int least() {
-        Comparator<Catch> dear =
-                Comparator.comparing((Catch fish) -> fish.star()).thenComparingLong(Catch::value);
+        Comparator<Catch> dear = Comparator.comparing((Catch fish) -> fish.star())
+                .thenComparing(fish -> fish.ordered())
+                .thenComparingLong(Catch::value);
         int least = 0;
         for (int place = 1; place < net.size(); place++) {
             if (dear.compare(net.get(place), net.get(least)) < 0) {
@@ -419,6 +425,7 @@ final class Journal {
         out.add("paintwork", paintwork.write());
         out.addProperty("offshore", offshore);
         out.add("races", races.write());
+        out.add("tavern", tavern.write());
         left.ifPresent(place -> {
             JsonObject at = new JsonObject();
             at.addProperty("x", place.x());
@@ -440,6 +447,9 @@ final class Journal {
         one.addProperty("first", fish.first());
         one.addProperty("best", fish.best());
         one.addProperty("star", fish.star());
+        if (fish.ordered()) {
+            one.addProperty("ordered", true);
+        }
         return one;
     }
 
@@ -569,7 +579,9 @@ final class Journal {
         parts.repaired += feast.repaired + hoard.repaired + home.repaired + pantry.repaired + paintwork.repaired;
         Parts races = new Parts(parts.object("races"));
         journal.races = RaceLog.read(races);
-        parts.repaired += races.repaired;
+        Parts tavern = new Parts(parts.object("tavern"));
+        journal.tavern = Tavern.read(tavern);
+        parts.repaired += races.repaired + tavern.repaired;
         for (Map.Entry<String, JsonElement> other : in.entrySet()) {
             if (!KNOWN.contains(other.getKey())) {
                 journal.unknown.add(other.getKey(), other.getValue());
@@ -709,6 +721,7 @@ final class Journal {
             int share = (int) fish.whole("share", 0, 1000, 0);
             boolean first = fish.flag("first");
             boolean best = fish.flag("best");
+            boolean ordered = fish.in.has("ordered") && fish.flag("ordered");
             // Fish from before the stars have none in the file.
             boolean star = fish.in.has("star")
                     ? fish.flag("star")
@@ -725,7 +738,8 @@ final class Journal {
                     mutation,
                     first,
                     best,
-                    star));
+                    star,
+                    ordered));
         }
 
         boolean flag(String key) {

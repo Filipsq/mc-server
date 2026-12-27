@@ -73,7 +73,7 @@ final class Aquarium {
     static boolean put(Journal journal, Catch fish) {
         return journal.home.fish.size() < journal.home.room()
                 && journal.net.remove(fish)
-                && journal.home.fish.add(fish);
+                && journal.home.fish.add(fish.ordered(false));
     }
 
     /** Puts a fish back into the net; false if the net is full or there is no such fish. */
@@ -99,7 +99,7 @@ final class Aquarium {
         boolean better = !out.isEmpty() || best.size() > tank.size();
         journal.net.removeIf(chosen::contains);
         tank.clear();
-        tank.addAll(best);
+        best.forEach(fish -> tank.add(fish.ordered(false)));
         out.forEach(fish -> journal.net.add(current(journal, fish)));
         return better;
     }

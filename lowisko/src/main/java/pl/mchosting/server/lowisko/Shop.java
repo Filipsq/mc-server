@@ -9,7 +9,7 @@ final class Shop {
     /**
      * What a sale brought.
      *
-     * @param kept fish that stayed on board because they have a star
+     * @param kept fish that stayed on board because they have a star or go to the tavern
      */
     record Receipt(int sold, long shells, int kept) {}
 
@@ -38,12 +38,12 @@ final class Shop {
         return ICE * journal.level(Upgrade.LADOWNIA) + journal.value(Skill.TARGOWANIE);
     }
 
-    /** "Sell all": every fish without a star. */
+    /** "Sell all": every fish that nobody wants to keep. */
     static Receipt sellAll(Journal journal) {
         int sold = 0;
         long shells = 0;
         for (int place = journal.net.size() - 1; place >= 0; place--) {
-            if (!journal.net.get(place).star()) {
+            if (!journal.net.get(place).stays()) {
                 shells += sell(journal, place);
                 sold++;
             }
@@ -51,11 +51,14 @@ final class Shop {
         return new Receipt(sold, shells, journal.net.size());
     }
 
-    /** Puts a star on a fish, so that it stays on board when all others are sold, or takes the star away. */
+    /**
+     * Puts a star on a fish, so that it stays on board when all others are sold, or takes the star away. One that was kept
+     * for the cook is only set free.
+     */
     static void star(Journal journal, Catch fish) {
         int place = journal.net.indexOf(fish);
         if (place >= 0) {
-            journal.net.set(place, fish.star(!fish.star()));
+            journal.net.set(place, fish.ordered() ? fish.ordered(false) : fish.star(!fish.star()));
         }
     }
 
@@ -71,7 +74,7 @@ final class Shop {
     /** What "sell all" would bring now. */
     static long worth(Journal journal) {
         return journal.net.stream()
-                .filter(fish -> !fish.star())
+                .filter(fish -> !fish.stays())
                 .mapToLong(fish -> pays(journal, fish))
                 .sum();
     }

@@ -45,6 +45,9 @@ final class Market implements Part, Listener {
     /** How tall the figures stand; see {@link Figures.Style#scale}. */
     private static final float TALL = 1;
 
+    /** How wide the box around the cook is: over his bar, too, or nobody could reach him. */
+    private static final float BAR = 3.4f;
+
     /** Where a name is, in blocks over the feet; higher over a figure that reaches up to it. */
     private static final double NAME = 2.75;
 
@@ -135,6 +138,7 @@ final class Market implements Part, Listener {
             case KRONIKARZ -> "legendy/kronikarz";
             case PIRAT -> "lowisko/pirat";
             case GOSPODARZ -> "lowcy/hodowca";
+            case KARCZMARZ -> "lowisko/karczmarz";
         };
     }
 
@@ -146,6 +150,7 @@ final class Market implements Part, Listener {
             case KRONIKARZ -> "<#d9b8ff><b>Kronikarz</b>\n<white>album i nagrody";
             case PIRAT -> "<#ff8f5c><b>Pirat</b>\n<white>mapy skarbów";
             case GOSPODARZ -> "<#ffd36b><b>Gospodarz osady</b>\n<white>Twój dom z akwarium";
+            case KARCZMARZ -> "<#ffb35c><b>Karczmarz</b>\n<white>zamówienia na dziś";
         };
     }
 
@@ -172,7 +177,7 @@ final class Market implements Part, Listener {
     private void set(Stall stall, Location at) {
         stall.things.add(world.spawn(at, Interaction.class, box -> {
             box.setPersistent(false);
-            box.setInteractionWidth(1.7f);
+            box.setInteractionWidth(stall.stand.role() == Isle.Role.KARCZMARZ ? BAR : 1.7f);
             box.setInteractionHeight(2.5f);
             box.setResponsive(true);
         }));
@@ -255,6 +260,10 @@ final class Market implements Part, Listener {
         if (journal.isEmpty() || fishing(player)) {
             return;
         }
+        if (stand.role() == Isle.Role.KARCZMARZ) {
+            game.innkeeper().open(player, journal.get());
+            return;
+        }
         Window window = switch (stand.role()) {
             case RYBAK -> new NetWindow(game, player, journal.get(), 0);
             case WEDKARZ -> new RodWindow(game, player, journal.get(), stand.island(), null, null);
@@ -262,6 +271,7 @@ final class Market implements Part, Listener {
             case KRONIKARZ -> AlbumWindow.here(game, player, journal.get());
             case PIRAT -> new PirateWindow(game, player, journal.get());
             case GOSPODARZ -> new HomeWindow(game, player, journal.get());
+            case KARCZMARZ -> new TavernWindow(game, player, journal.get());
         };
         window.open();
     }

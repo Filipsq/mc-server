@@ -3,9 +3,11 @@ package pl.mchosting.server.lowisko;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /** Everything that comes from a table fits its place in the windows and can be written with the letters of the pack. */
@@ -169,6 +171,49 @@ final class WindowArtTest {
                 fits(WindowArt.Size.S, WishWindow.news(rich, wish, island), PLATE);
             }
         }
+    }
+
+    /** Every dish that can be ordered, with what it takes and pays, and all that the cook says. */
+    @Test
+    void theOrdersOfTheTavernFitTheirRows() {
+        Journal rich = new Journal();
+        rich.tasks = Tasks.First.values().length;
+        for (Island island : Island.values()) rich.sights.add(island.id());
+        List<Tavern.Order> orders = new ArrayList<>();
+        for (Dish dish : Dish.values()) {
+            switch (dish.want) {
+                case WYSPA ->
+                    Stream.of(Island.values())
+                            .forEach(island -> orders.add(new Tavern.Order(dish, island, null, false)));
+                case GATUNEK ->
+                    Stream.of(Species.values())
+                            .filter(species -> species.island != null)
+                            .forEach(species -> orders.add(new Tavern.Order(dish, species.island, species, false)));
+                default -> orders.add(new Tavern.Order(dish, null, null, false));
+            }
+        }
+        for (Tavern.Order order : orders) {
+            fits(WindowArt.Size.S, TavernWindow.title(order), TavernWindow.WIDE);
+            fits(WindowArt.Size.S, TavernWindow.brief(order), TavernWindow.WIDE);
+            assertTrue(TavernWindow.asks(order).size() <= 2);
+        }
+        fits(WindowArt.Size.S, "+" + Window.purse(9_999_999), TavernWindow.RIGHT - TavernWindow.WORDS - 98);
+        fits(WindowArt.Size.M, "Oddaj ryby" + Market.number(9_999_999), 126 - 16);
+        for (int stamps = 0; stamps <= Tavern.CARD; stamps++) {
+            Journal journal = Journal.read("{\"tavern\": {\"stamps\": " + stamps + ", \"dishes\": 99999}}")
+                    .journal();
+            for (Tasks.First ignored : Tasks.First.values()) {
+                assertTrue(TavernWindow.says(journal).size() <= 4);
+                TavernWindow.says(journal).forEach(line -> fits(WindowArt.Size.S, line, PLATE));
+                fits(WindowArt.Size.M, TavernWindow.mood(journal), PLATE);
+                journal.tasks++;
+            }
+            Tavern.refresh(journal, 20_814);
+            TavernWindow.says(journal).forEach(line -> fits(WindowArt.Size.S, line, PLATE));
+            fits(WindowArt.Size.M, TavernWindow.mood(journal), PLATE);
+        }
+        fits(WindowArt.Size.S, NetWindow.COOK, PLATE);
+        fits(WindowArt.Size.S, TavernWindow.SOON, TavernWindow.RIGHT - TavernWindow.WORDS);
     }
 
     @Test

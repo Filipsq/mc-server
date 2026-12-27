@@ -2,9 +2,11 @@
 
 import math
 
-from legendy_armor_kit import Piece, along, turned, unit
+import numpy as np
 
-from .body import (arm, boot, braid, brim, buttons, feather, head, mirrored, rod, trunk, tube, v)
+from legendy_armor_kit import Piece, along, angles, turned, unit
+
+from .body import (arm, boot, braid, brim, buttons, feather, head, legs, mirrored, rod, trunk, tube, v)
 from .rig import Figure
 
 
@@ -153,4 +155,112 @@ def pirat():
     return f
 
 
-FIGURES = {"lowisko/pirat": pirat}
+# ---- the tavern of the settlement: a cook who fights with his own soup --------------------------------------------
+
+
+BAR = 16            # the top of the bar; its near edge is 14 pixels in front of him
+
+
+def upright(way, was):
+    """The turn that swings a ladle from one way to another and keeps its bowl open to the top."""
+    def frame(d):
+        d = unit(d)
+        up = unit(v(0, 1, 0) - d[1] * d)
+        return np.stack([d, up, np.cross(d, up)], 1)
+    return frame(way) @ frame(was).T
+
+
+def karczmarz():
+    f = Figure("lowisko/karczmarz", "Cook in the tavern of the settlement", 160, 29.4)
+    n = Piece()
+    boot(n, 3.1, mat="hide_k", sole="black", high=4.6, w=4.8)
+    legs(n, 3.1, 12, "denim", foot=4.8, w=5, d=5.4)
+    f.part("nogi", n)
+
+    t = Piece()
+    trunk(t, "stripes_h", 11.8, 23.6, 12.4, 7.6, 3.4)
+    # a white apron with an anchor, a red neckerchief, a checked cloth over the string
+    t.box("white", (0, 14.6, -5.9), (10.6, 7.6, 1.1)).box("white", (0, 9.4, -5.6), (11.2, 4.6, 1), (5, 0, 0)).box("white", (0, 19.8, -5.3), (7, 4.6, 1.1), (-4, 0, 0))
+    t.box("white_d", (0, 12, -.4), (13, 1.3, 11)).box("white_d", (0, 9.2, -6.2), (6.6, 3, .5), (5, 0, 0))
+    rod(t, "white", (3, 21.6, -5), (4.2, 24, -.6), 1.4, .8, pair=True)
+    t.box("blue_d", (0, 18.6, -6), (.8, 4.4, .5)).box("blue_d", (0, 19.8, -6), (2.8, .8, .5)).box("blue_d", (0, 21, -5.9), (1.5, 1.3, .5)).box("blue_d", (1.3, 17, -6), (2, .8, .5), (0, 0, 34), True)
+    t.box("red", (0, 23.3, -3.2), (7.6, 1.9, 2.2)).box("red", (0, 23.7, .6), (8, 1.7, 7)).box("red_d", (0, 22.8, -4.7), (1.8, 1.7, 1.1)).box("red", (1.4, 21.4, -5.3), (1.5, 3, .7), (0, 0, 24), True)
+    t.box("plaid", (-6.7, 10.4, -.8), (.9, 6, 4.6), (0, 0, -4)).box("plaid", (-6.4, 12.8, -.8), (1.6, 1, 4.8))
+    f.part("tulow", t, (0, 11.8, 0))
+
+    y = 24
+    h = head("peach", "i_blue", "h_red", smile=1.8, eye=(2.2, 5.2), nose=(3, 2.4, 2.6), size=(9.4, 8.6, 8.6), mouth=None, big=1.08)
+    h.box("peach_d", (3.2, 3, -4.5), (2, 1.5, .5), pair=True)
+    # a moustache like two waves
+    h.horn(["h_red"], ((.2, 3.1, -5.2), (3.4, 1.2, -7), (7.6, 2.2, -6.2), (7.8, 6, -5.2)), 2.7, .9, 7, True)
+    h.box("h_red_d", (0, 3, -5.4), (2, 1.6, 1.6)).box("black", (0, 1.3, -4.6), (2.6, .8, .5)).box("lips", (0, .8, -4.8), (1.8, .6, .5)).box("h_red", (0, -.7, -4.8), (2.2, 1.6, 1.2), (-10, 0, 0))
+    h.box("h_red", (0, 4.2, 4.3), (9.6, 5.6, 1.4)).box("h_red", (4.8, 4.6, 1.4), (1, 4.6, 5), pair=True)
+    f.part("glowa", h.moved((0, y, -.3)), (0, y, -.3), "tulow")
+
+    # the hat, as high as he is proud of it
+    c = Piece()
+    c.round("white", (0, 9.6, .1), 5.3, 4).round("white_d", (0, 7.9, .1), 5.5, 1)
+    c.round("white", (.4, 13.2, .4), 6.6, 3.8, (4, 0, -5)).round("white", (1, 16.2, .9), 7.2, 3, (7, 0, -9)).round("white", (1.4, 18.4, 1.2), 5.4, 2, (9, 0, -12))
+    for i in range(7):
+        a = math.radians(i * 30 - 90)
+        c.box("white_d", (math.sin(a) * 6.35, 12.6, .3 - math.cos(a) * 6.35), (.5, 3, .5), (0, -math.degrees(a), 0))
+    f.part("czapka", c.moved((0, y, -.3)), (0, y + 8.2, -.3), "glowa")
+
+    # his right hand stirs with a long ladle
+    pot, hand = v(4.6, BAR, -21.8), v(9.6, 26.9, -13.4)
+    tip = pot + (.4, 4.9, .2)
+    way, long = unit(tip - hand), float(np.linalg.norm(tip - hand))
+    r = arm((6.9, 21.6, 0), (12.6, 19.4, -5.6), hand, "stripes_h", skin="peach", grip=-way, w=5, rolled=True, k=1.05)
+    r.box("blue_d", (13.8, 23.2, -9), (.5, 2.4, .7), (0, 0, 14)).box("blue_d", (13.7, 22.4, -9), (.5, .7, 2), (0, 0, 14))
+    f.part("reka_p", r, (6.9, 21.6, 0), "tulow")
+    q = Piece()
+    tube(q, "plank", hand - way * 3.4, tip - way * 1.2, .75).round("plank_d", hand - way * 3.6, 1.1, 1, along(way))
+    q.round("ironly", tip, 2.3, 1.9).round("amber", tip + (0, 1, 0), 1.8, .3)
+    f.part("chochla", q, hand, "reka_p")
+
+    # the left one rests on his belly
+    l = arm((-6.9, 21.6, 0), (-13, 16.4, 1), (-7.6, 14.2, -7.6), "stripes_h", skin="peach", flat=(.5, 0, 1), left=True, w=5, rolled=True, k=1.05)
+    f.part("reka_l", l, (-6.9, 21.6, 0), "tulow")
+
+    # on the bar: the copper pot, a fish that waits for its turn, bowls
+    g = Piece()
+    g.round("ironly_d", pot + (0, .5, 0), 5.4, 1).round("coppery", pot + (0, 4.1, 0), 6.7, 6.4).round("coppery", pot + (0, 1.4, 0), 6.2, 1.2).round("ironly", pot + (0, 7.6, 0), 7.1, 1)
+    g.round("amber", pot + (0, 8.05, 0), 6, .4)
+    for x, z, m in ((-2.6, 1.8, "leafy"), (2.4, 2.6, "berry"), (-1.4, -3, "berry"), (3, -2.2, "leafy")):
+        g.box(m, pot + (x, 8.3, z), (1.5, .5, 1.3), (0, 40 * x, 8))
+    for s in (-1, 1):
+        g.box("ironly_d", pot + (7.4 * s, 5.8, 0), (1.4, 1, 4.6)).box("ironly_d", pot + (8.4 * s, 5.8, 0), (1, 1, 3))
+    board = v(-9.6, BAR + .5, -22)
+    g.box("plank", board, (10.6, 1, 6.4), (0, 8, 0))
+    g.box("teal", board + (.6, 1.5, 0), (5.6, 1.6, 2.6), (0, 8, 0)).box("white", board + (.6, .9, -.2), (4.8, .8, 2.4), (0, 8, 0)).box("teal_d", board + (4.4, 1.4, -.5), (2.2, .9, 3.4), (0, 8, 0)).box("teal_d", board + (-2.8, 1.5, .4), (1.6, 1.4, 2.2), (0, 8, 0)).box("black", board + (-2.6, 2.1, -.9), (.6, .5, .4), (0, 8, 0))
+    g.round("ball_y", board + (-1, 2.5, 1.4), 1.2, .5, (0, 0, 8)).round("ball_y", board + (1.8, 2.5, .2), 1.2, .5, (0, 0, -6))
+    f.part("lada", g, (0, BAR, -22))
+
+    # and one that does not want to wait
+    at, k = pot + (0, 4, 0), Piece()
+    k.box("ball_b", at, (2.2, 3, 5.2)).box("ball_w", at + (0, -.9, -.3), (2.3, 1.3, 4.4)).box("ball_b", at + (0, .1, -3), (1.7, 2, 1.2)).box("ball_y", at + (0, 1.9, .3), (.6, 1.4, 2.6), (-14, 0, 0))
+    k.box("ball_y", at + (0, .9, 3.6), (.7, 2.6, 2), (40, 0, 0)).box("ball_y", at + (0, -.9, 3.6), (.7, 2.6, 2), (-40, 0, 0)).box("white", at + (1.1, .6, -1.9), (.4, 1.2, 1.2), pair=False).box("black", at + (1.3, .6, -2), (.3, .7, .7))
+    k.box("white", at + (-1.1, .6, -1.9), (.4, 1.2, 1.2)).box("black", at + (-1.3, .6, -2), (.3, .7, .7))
+    f.part("rybka", k, at, "lada")
+
+    # He stirs, tastes, and the fish jumps for it: the hat flies up, the ladle sends the fish back.
+    sip = turned(2, -9, 0)
+    mouth = v(1.2, y + 2.2, -8.7)
+    lifted = v(6.9, 21.6, 0) + sip @ (hand - (6.9, 21.6, 0))
+    taste = angles(sip.T @ upright(mouth - lifted, tip - hand))
+    f.move("reka_p", *[(i * 8, *((((3, 0, 0),), ((0, 4, 0),), ((-3, 0, 0),), ((0, -4, 0),))[i % 4])) for i in range(8)],
+           (65, (9, -2, 0)), (74, (2, -9, 0)), (90, (2, -9, 0)), (97, (20, -4, 18), "out"), (102, (24, 2, 4)), (106, (4, -2, -4), "hit"), (114, (12, 0, 2)), (124, (16, 0, 6)), (134, (10, 0, 4)), (146, (3, 0, 0)))
+    f.move("chochla", (0, (0, 0, 0)), (64, (0, 0, 0)), (75, taste), (90, taste), (97, (60, 0, 0), "out"), (102, (78, 0, 0)), (106, (12, 0, 0), "hit"), (115, (50, 0, 0)), (124, (50, 0, 0)), (138, (0, 0, 0)))
+    f.move("glowa", (0, (-6, -8, 0)), (16, (-8, -14, 3)), (32, (-6, -8, 0)), (48, (-8, -14, -3)), (64, (-4, -8, 0)), (74, (8, -6, 0)), (82, (3, -4, 5)), (90, (0, 0, -4)),
+           (96, (12, -10, 8), "out"), (102, (10, -12, 6)), (106, (-10, -14, 0), "hit"), (117, (0, 10, 6)), (126, (0, 10, -6)), (138, (-4, 0, 0)))
+    f.move("czapka", (0, (0, 0, 0)), (92, (0, 0, 0)), (99, (-10, 0, 12), (0, 6.4, .6), "out"), (107, (0, 0, 0), (0, 0, 0), "hit"), (110, (0, 0, -3), (0, .7, 0), "out"), (114, (0, 0, 0)))
+    f.move("tulow", (0, (0, 0, 0)), (16, (-1, 0, 1), (0, -.2, 0)), (32, (0, 0, 0)), (48, (-1, 0, -1), (0, -.2, 0)), (64, (0, 0, 0)), (76, (2, 0, 0)), (90, (0, 0, 0)), (96, (7, -4, 0), (0, .4, 0), "out"), (102, (6, -4, 0)), (106, (-4, -6, 0), "hit"), (119, (1, 4, 0)), (140, (0, 0, 0)))
+    f.move("reka_l", (0, (0, 0, 0)), (32, (2, 0, -2)), (64, (0, 0, 0)), (92, (0, 0, 0)), (97, (14, 0, -34), "out"), (106, (8, 0, -24)), (118, (0, 0, 0)), (124, (6, 0, -3)), (130, (0, 0, 0)), (136, (6, 0, -3)), (142, (0, 0, 0)))
+    f.move("rybka", (0, (0, 0, 0)), (89, (0, 0, 0)), (92, (60, 0, 0), (0, 5, 0), "lin"), (99, (150, 0, 0), (0, 18, 0), "out"), (102, (190, 0, 0), (0, 17, 0)), (107, (360, 0, 0), (0, 0, 0), "hit"), (107.1, (0, 0, 0), "hold"))
+    for tick in (4, 44, 118, 146):
+        f.on(tick, "dym", pot + (0, 11, 0))
+    f.on(91, "plusk", pot + (0, 9, 0)).on(107, "plusk", pot + (0, 9, 0)).on(103, "stuk", pot + (0, 22, 0)).on(84, "blysk", (0, 30, -9))
+    return f
+
+
+FIGURES = {"lowisko/pirat": pirat, "lowisko/karczmarz": karczmarz}

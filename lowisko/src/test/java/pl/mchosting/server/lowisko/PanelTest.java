@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowisko;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -9,6 +10,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Random;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -61,6 +63,37 @@ class PanelTest {
         Path out = Path.of("build/mapa/tablica.txt");
         Files.createDirectories(out.getParent());
         Files.write(out, written);
+    }
+
+    /** After the first tasks the last line of the game tells about the tavern, as long as the cook waits for something. */
+    @Test
+    void theTavernTakesThePlaceOfTheFirstTasks() {
+        Journal journal = new Journal();
+        journal.tasks = Tasks.First.values().length;
+        int without = board(journal, false).size();
+        Tavern.refresh(journal, 20_814);
+        assertEquals(without + 1, board(journal, false).size());
+        assertTrue(tavern(journal).contains("Tawerna "), tavern(journal));
+        Species wanted = journal.tavern.orders().get(1).species();
+        for (int i = 0; i < 2; i++) {
+            journal.net.add(
+                    new Catch(wanted.id(), Island.PORT, wanted.rarity, 1000, 100, Optional.empty(), false, false));
+        }
+        assertTrue(tavern(journal).contains("Do tawerny!"), tavern(journal));
+        assertTrue(Tavern.give(journal, 1, new Random(1)).isPresent());
+        assertTrue(tavern(journal).contains("Tawerna "), tavern(journal));
+    }
+
+    private static List<String> board(Journal journal, boolean pack) {
+        return Panel.lines(journal, Island.PORT.x, Island.PORT.z, "", null, 12, TODAY, pack);
+    }
+
+    /** The last line above the shared part, which fits the frame also with the letters of the pack. */
+    private static String tavern(Journal journal) {
+        List<String> lines = board(journal, true);
+        String line = lines.get(lines.size() - 3);
+        assertTrue(SidebarPanel.fits(line), line);
+        return board(journal, false).get(lines.size() - 3);
     }
 
     @Test

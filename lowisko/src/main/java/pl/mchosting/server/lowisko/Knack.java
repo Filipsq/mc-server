@@ -84,7 +84,7 @@ final class Knack {
     /** Near an island bites a small fish, whatever rod it is. Powers and skills wait for the open sea and do not even count. */
     private static Bite small(Island island, Grounds grounds, Journal journal, RandomGenerator random) {
         Fish fish = Fish.small(island, journal.bite(island, grounds, random), random);
-        return new Bite(fish, Optional.empty(), 0, false, island);
+        return new Bite(Tavern.lures(journal, fish, random), Optional.empty(), 0, false, island);
     }
 
     /**
@@ -106,7 +106,7 @@ final class Knack {
         stormy = false;
         Rarity rarity = rolled.compareTo(least) < 0 ? least : rolled;
         boolean sign = rarity != rolled;
-        Fish fish = fish(island, rarity, power, pull, random);
+        Fish fish = Tavern.lures(journal, fish(island, rarity, power, pull, random), random);
         if (power == Power.TECZA && bites % RAINBOW == 0 && fish.mutation().isEmpty()) {
             fish = new Fish(fish.species(), fish.kilograms(), Optional.of(Mutation.any(random)));
             sign = true;
