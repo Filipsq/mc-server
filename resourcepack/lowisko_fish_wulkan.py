@@ -6,7 +6,7 @@ from lowisko import EYE, SHINE
 from lowisko_fish import both, rays
 from lowisko_fish_kit import look
 from lowisko_fish_soft import Soft as Fish
-from lowisko_fish_soft import ball, drum, eye, fan, lathe, poly, ridge, rings, rod, soft, spot, strip, tube, wing
+from lowisko_fish_soft import ball, drum, eye, fan, lathe, poly, ridge, rings, rod, soft, spot, strip, tube, vein, wing
 from lowisko_giants import curve
 
 ROCK, ROCK2, SOOT = "#3b3340", "#54495a", "#241f29"
@@ -26,8 +26,9 @@ def flame(f, z, y, high, part=None, lean=0, wide=2):
 def wegielek():
     f = Fish(7)
     ball(f, 0, 0, 0, 6.4, 6.6, 7.6, lambda x, y, z: ROCK2 if y > 0 or z < -5 else ROCK, power=3.4)
-    for y1, z1, y2, z2 in ((3, 0, 3, 2), (0, 2, 3, 2), (0, 2, 0, 4), (-4, -3, -4, 1), (-4, 1, -2, 1)):  # cracks that glow
-        spot(f, y1, z1, y2, z2, LAVA if y1 != 3 else FIRE)
+    for points, tone in ((((3.6, 1.4), (3.2, 4), (1, 5.4)), FIRE), (((3.6, 1.4), (.6, 2.2)), LAVA), (((1, 5.4), (-1.4, 4.6), (-3.4, 5.6)), LAVA),
+                         (((-2.6, -5.6), (-4.4, -3), (-3.6, 0), (-5, 2.4)), LAVA), (((-3.6, 0), (-1.6, 1.6)), FIRE)):  # cracks that glow
+        vein(f, points, tone, 1.1)
     flame(f, 1, 6, 6, wide=3, lean=2)
     f.put(-3, -4, -9, 2, -3, -8, FIRE)  # it grins
     f.put(-2, -3, -9, -2, -3, -9, ROCK)
@@ -466,11 +467,11 @@ def zolwwulkan():
 
 def samuraj():
     f = Fish(10)
-    dark, cord, gold = "#2a2140", "#e0303a", "#ffc93c"
+    dark, cord, gold, rows = "#2a2140", "#e0303a", "#ffc93c", (.24, .4, .56, .72)
     def c(t, up, side, x, y, z):
         if up < -.6: return "#8f86a8"
-        return cord if z % 4 == 0 else gold if y == 0 else dark if y > 0 else "#463a66"
-    f.torso(24, 12, 9, .4, c, .45, .28)
+        return cord if any(abs(t - row) < .02 for row in rows) else gold if y == 0 else dark if y > 0 else "#463a66"
+    f.torso(24, 12, 9, .4, c, .45, .28, sorted((0, .08, 1, .9, *(row + s * .019 for row in rows for s in (1, -1)))))
     ball(f, 0, 4, -8, 6, 4.4, 5, dark, power=3, where=lambda x, y, z: y > 1)  # a helmet
     f.put(-7, 1, -7, 6, 2, -3, cord)
     for s in (1, -1):  # with golden horns

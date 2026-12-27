@@ -552,7 +552,7 @@ def posejdon():
     f = Fish(10)
     size = lambda t: max(bump(round(t * 12) / 12, .4, .45), .3 if t > .4 else 0)
     def c(t, up, side, x, y, z):
-        return "#ffe3b8" if up < -.5 or z < -8 and y < 3 else GREEN2 if (y + z // 2 + 20) % 4 == 0 else GREEN if up < .55 else "#2f7a72"
+        return "#ffe3b8" if up < -.5 or z < -8 and y < 3 else "#2f7a72" if up > .7 else GREEN2 if int(t * 8) % 2 else GREEN
     loft(f, -14, 10, lambda t: 0, lambda t: 8 * size(t), lambda t: 6.4 * size(t), c, power=3)
     split(f)
     f.put(-5, 6, -12, 4, 8, -4, GOLD)  # his crown

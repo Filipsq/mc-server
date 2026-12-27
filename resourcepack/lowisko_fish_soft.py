@@ -154,12 +154,21 @@ class Soft(lowisko.Fish):
     def eyes(self, y, z, big=2, ring=None):
         for side in (-1, 1):
             found = facing(self, y + big / 2, z + big / 2, side)
-            if found:
-                (x, *_), out = found
-                x, out = x - out[0] * .4, smooth.one((side, 0, max(-.32, min(.2, out[2]))))
-            else:
-                x, out = surface(self, y + big / 2, z + big / 2, side), (side, 0, 0)
-            eye(self, side, x, y, z, big, ring, self.body, out)
+            if not found:
+                eye(self, side, surface(self, y + big / 2, z + big / 2, side), y, z, big, ring, self.body, (side, 0, 0))
+                continue
+            place, skin = (tuple(p - o * .4 for p, o in zip(found[0], found[1]))), found[1]
+            tilt = lambda v, low, high: max(low, min(high, v / abs(skin[0])))
+            out = smooth.one((side, tilt(skin[1], -.3, .45), tilt(skin[2], -.36, .2)))
+            back, up = square(side, out)
+            lift, half = 0, big / 2 + (.7 if ring else 0)
+            for u in (-half, 0, half):  # so far out that the head does not cover a corner of it
+                for v in (-half, 0, half):
+                    edge = facing(self, *(place[i] + back[i] * u + up[i] * v for i in (1, 2)), side)
+                    if edge:
+                        lift = max(lift, smooth.dot(smooth.less(edge[0], place), out) - .4 * smooth.dot(edge[1], out))
+            lift = min(lift, 1.1)
+            eye(self, side, place[0] + out[0] * lift, y + out[1] * lift, z + out[2] * lift, big, ring, self.body, out, more=lift)
 
     def fork(self, long, high, colour, hollow=.55):
         z, thick = self.pivot, 1.5
@@ -177,17 +186,26 @@ class Soft(lowisko.Fish):
                       colour if i != 1 else shade(colour, 1.14), (0, 1, 0))
 
 
-def eye(f, side, x, y, z, big, ring, part, out, glow=EYE):
-    """A square eye that looks to the side and a little to the front: what is around it, the eye and the light in it."""
-    back = smooth.cross((0, side, 0), out)  # along the fish, on its skin
-    def square(y1, z1, y2, z2, lift, colour, deep=1.6):
-        middle = (z1 + z2) / 2 - z - big / 2
-        a, b = ((x + out[0] * (lift - deep / 2) - back[0] * middle, v, z + big / 2 + out[2] * (lift - deep / 2) - back[2] * middle) for v in (y1, y2))
+def square(side, out):
+    """The two edges of a square on one side of the fish that looks out: one along the fish, one up."""
+    back = smooth.one(smooth.cross((0, side, 0), out))
+    return back, tuple(side * v for v in smooth.cross(out, back))
+
+
+def eye(f, side, x, y, z, big, ring, part, out, glow=EYE, more=0):
+    """A square eye that looks to the side, a little up and to the front: what is around it, the eye and the light in it.
+    more: how much deeper its pieces are, when it stands out of the head."""
+    out = smooth.one(out)
+    back, up = square(side, out)
+    middle = (x, y + big / 2, z + big / 2)
+    def piece(y1, z1, y2, z2, lift, colour, deep=1.6):
+        along, deep = big / 2 - (z1 + z2) / 2, deep + more
+        a, b = (tuple(m + o * (lift - deep / 2) + p * along + u * (v - big / 2) for m, o, p, u in zip(middle, out, back, up)) for v in (y1, y2))
         add(f, part, a, b, z2 - z1, deep, out, colour, PLATE)
     if ring:
-        square(y - .7, z - .7, y + big + .7, z + big + .7, .45, ring, 2.4)
-    square(y, z, y + big, z + big, .8, glow)
-    square(y + big * .5 + .1, z + .1, y + big - .1, z + big * .5 - .1, 1, SHINE)
+        piece(-.7, -.7, big + .7, big + .7, .45, ring, 2.4)
+    piece(0, 0, big, big, .8, glow)
+    piece(big * .5 + .1, .1, big - .1, big * .5 - .1, 1, SHINE)
 
 
 def shade(colour, much):
@@ -422,6 +440,16 @@ def spot(f, y1, z1, y2, z2, colour, part=None, lift=.3):
         half = tuple(v * (y2 + 1 - y1) / 2 for v in up)
         tone = kit.tone(colour, 0, y1, z1)
         add(f, f.body if part is None else part, smooth.less(place, half), tuple(p + h for p, h in zip(place, half)), z2 + 1 - z1, lift, out, tone, PLATE)
+
+
+def vein(f, points, colour, wide=1, part=None):
+    """A line on the skin of both sides, from point to point (y, z)."""
+    for side in (1, -1):
+        found = [facing(f, y, z, side, part) for y, z in points]
+        for a, b in zip(found, found[1:]):
+            if a and b:
+                out = smooth.one(tuple(p + q for p, q in zip(a[1], b[1])))
+                add(f, f.body if part is None else part, between(a[0], b[0], -.08), between(a[0], b[0], 1.08), wide, .6, out, colour, PLATE)
 
 
 def split(f, behind=None):
