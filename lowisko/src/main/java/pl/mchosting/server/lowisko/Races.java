@@ -417,19 +417,27 @@ final class Races implements Part, Listener {
         }
     }
 
-    /** The time, whether it is the best one, and what is missing to the next medal. */
+    /**
+     * The time, whether it is the best one, and what is missing to the next medal or, after the last one, to the best time. It
+     * has to fit on a small screen, and nothing breaks it into lines.
+     */
     static String under(RaceLog.Result result) {
-        String record = result.record() && result.before().isPresent() ? " <#6beb6b>Nowy rekord!" : "";
+        boolean better = result.record() && result.before().isPresent();
+        String missing = better ? " <gray>Do %s %s s" : " <gray>Do %s brakuje %s s";
         String next = RaceMedal.after(result.medal())
-                .map(medal -> String.format(
-                        " <gray>Do <#%06x>%s</#%06x> brakuje %s s",
-                        medal.colour,
-                        medal.to,
-                        medal.colour,
-                        RaceRun.difference(result.time() - medal.limit(result.track()))
-                                .substring(1)))
+                .map(medal -> missing.formatted(
+                        String.format("<#%06x>%s</#%06x>", medal.colour, medal.to, medal.colour),
+                        seconds(result.time() - medal.limit(result.track()))))
+                .or(() -> result.before()
+                        .filter(best -> !result.record())
+                        .map(best -> missing.formatted("rekordu", seconds(result.time() - best))))
                 .orElse("");
-        return "<white><b>" + RaceRun.clock(result.time()) + "</b>" + record + next;
+        return "<white><b>" + RaceRun.clock(result.time()) + "</b>" + (better ? " <#6beb6b>Nowy rekord!" : "") + next;
+    }
+
+    /** "1,25" for so many milliseconds too much. */
+    private static String seconds(int late) {
+        return RaceRun.difference(late).substring(1);
     }
 
     private void tell(Player player, RaceLog.Result result, Optional<Integer> place) {

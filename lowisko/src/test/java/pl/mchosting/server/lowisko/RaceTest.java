@@ -176,6 +176,24 @@ class RaceTest {
     }
 
     @Test
+    void theFinishTellsWhatIsMissing() {
+        Journal journal = new Journal();
+        Track track = Track.PORT;
+        int gold = RaceMedal.ZLOTO.limit(track);
+        assertEquals(
+                "<white><b>0:55,81</b> <gray>Do <#ffc93c>złota</#ffc93c> brakuje 1,25 s",
+                Races.under(finish(journal, track, gold + 1_250, DAY)));
+        assertEquals(
+                "<white><b>0:55,06</b> <#6beb6b>Nowy rekord! <gray>Do <#ffc93c>złota</#ffc93c> 0,50 s",
+                Races.under(finish(journal, track, gold + 500, DAY)));
+        assertEquals(
+                "<white><b>0:52,56</b> <#6beb6b>Nowy rekord!", Races.under(finish(journal, track, gold - 2_000, DAY)));
+        assertEquals(
+                "<white><b>0:53,56</b> <gray>Do rekordu brakuje 1,00 s",
+                Races.under(finish(journal, track, gold - 1_000, DAY)));
+    }
+
+    @Test
     void timesAreEasyToRead() {
         assertEquals("0:48,35", RaceRun.clock(48_359));
         assertEquals("1:05,02", RaceRun.clock(65_020));
