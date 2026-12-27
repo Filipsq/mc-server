@@ -104,7 +104,8 @@ final class Journal {
             "bag",
             "groundbait",
             "offshore",
-            "left");
+            "left",
+            "races");
 
     Purse purse = Purse.EMPTY;
 
@@ -213,6 +214,9 @@ final class Journal {
 
     /** The house with the aquarium. */
     Home home = new Home();
+
+    /** The races against the clock. */
+    RaceLog races = new RaceLog();
 
     private int version = VERSION;
     private JsonObject unknown = new JsonObject();
@@ -409,6 +413,7 @@ final class Journal {
         out.addProperty("bag", bag.id());
         out.add("groundbait", pantry.write());
         out.addProperty("offshore", offshore);
+        out.add("races", races.write());
         left.ifPresent(place -> {
             JsonObject at = new JsonObject();
             at.addProperty("x", place.x());
@@ -555,6 +560,9 @@ final class Journal {
             parts.repaired += at.repaired;
         }
         parts.repaired += feast.repaired + hoard.repaired + home.repaired + pantry.repaired;
+        Parts races = new Parts(parts.object("races"));
+        journal.races = RaceLog.read(races);
+        parts.repaired += races.repaired;
         for (Map.Entry<String, JsonElement> other : in.entrySet()) {
             if (!KNOWN.contains(other.getKey())) {
                 journal.unknown.add(other.getKey(), other.getValue());
