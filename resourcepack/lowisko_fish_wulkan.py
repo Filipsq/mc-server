@@ -279,7 +279,7 @@ def obsydianek():
         i = min(3, int(t * 4))
         return ("#b79aff", "#6a4fb8", "#8a6fe0", "#5a3fa0")[(i + (x > 0)) % 4] if up > 0 else ("#4a3590", "#33235e", "#1b1236", "#33235e")[(i + (x > 0)) % 4]
     marks = ((-23.6, .3, .3, 0), (-11, 1.8, 3.2, 0), (-3, 4.4, 7.6, .4), (3, 4.4, 8.4, .2), (9.6, 2.2, 3.4, 0))
-    rings(f, [((0, y, z), (1, 0, 0), (0, 1, 0), w, h, i / 4) for i, (z, w, h, y) in enumerate(marks)], c, power=2, sides=4, edge=True)
+    rings(f, [((0, y, z), (1, 0, 0), (0, 1, 0), w, h, i / 4) for i, (z, w, h, y) in enumerate(marks)], c, power=2, sides=4, edge=True, inner=True)
     for s in (1, -1):  # an edge as sharp as a knife
         poly(f, [(-4, 4 * s), (4, 13 * s), (7, 13 * s), (5, 4 * s)], "#33235e", edge="#ff5ad0*12", strips=3)
         strip(f, f.body, (0, 5 * s, -5), (0, 13.6 * s, 4), 1, 1.9, "#ff5ad0*12")
@@ -519,10 +519,9 @@ def smokwawelski():
     both(f, [(2, -2, -17)], "#ffffff")
     f.put(-1, 0, -13, 0, 2, -13, "#f0e6d0")
     f.put(-1, 3, -13, 0, 3, -13, HOT)
-    both(f, [(x, y, -7) for x in (3, 4) for y in (-3, -2)] + [(x, y, -8) for x in (3, 4) for y in (-3, -2)], dark)
+    both(f, [(x, y, z) for x in (3, 4) for y in (-3, -2) for z in (-9, -8, -7)], dark)
     f.eyes(14, -15, 2, "#ffc93c")
-    for z, y, r in ((9, -4, 4.4), (12, -3, 3.6), (15, -1, 2.8), (18, 2, 2)):
-        ball(f, 0, y, z, r * .9, r, 2.4, green, f.tail, power=4)
+    tube(f, [(7, -5, 4.4, 4.2), (11, -4, 3.7, 3.5), (15, -1.6, 2.8, 2.6), (18, 1.6, 2, 1.9), (20, 4.4, 1.6, 1.5)], lambda s, up, side, x, y, z: green, f.tail, more=0)
     poly(f, [(17, 3), (15, 9), (20, 14), (23, 7), (20, 2)], "#ffb03a", f.tail, at=(-2, 1), step=2)
     return f
 

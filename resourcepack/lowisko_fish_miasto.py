@@ -30,7 +30,7 @@ def starybut():
     both(f, [(3, 12, 0), (3, 13, 0), (3, 12, 1), (4, 12, 0)], EYE)
     f.put(-2, 14, 2, 1, 15, 4, "#5fc4e0")
     f.put(-2, -4, 8, 1, -1, 9, "#5fc4e0", f.tail)  # through the hole in its heel
-    fan(f, 10, -2.5, 7, 5.5, "#5fc4e0", "#c9f0fa", notch=.3, strips=4)
+    fan(f, 10, -2.5, 7, 5.5, "#5fc4e0", "#c9f0fa", strips=3)
     f.put(-6, 3, 5, -5, 9, 5, "#4f9a4a")
     f.put(5, -1, -4, 5, 3, -4, "#4f9a4a")
     return f
@@ -172,7 +172,7 @@ def swietlik():
     f.put(-1, -1, 6, 0, 0, 8, DEEP2, f.tail)
     fan(f, 8, 0, 6, 5, DEEP2, "#e8ff5a*13")
     f.eyes(0, -11, 3, "#ffffff")
-    f.put(-2, -3, -13, 1, -3, -12, "#ff8f9a")
+    f.put(-2, -3, -13, 1, -2, -11, "#ff8f9a")
     for z in (-7, -4):
         both(f, [(2, -5, z), (3, -6, z)], DEEP)
     return f

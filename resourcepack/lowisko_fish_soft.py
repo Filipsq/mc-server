@@ -44,9 +44,10 @@ def remember(f, sculpt, colour, part, keep=False):
             part[p] = c
 
 
-def rings(f, frames, colour, part=None, power=2.3, sides=None, caps=(True, True), high=.8, edge=False, slant=True):
+def rings(f, frames, colour, part=None, power=2.3, sides=None, caps=(True, True), high=.8, edge=False, slant=True, inner=False):
     """A skin around frames (middle, across, up, half of the width, half of the height, along 0..1). edge: with an edge on
-    its back and its belly instead of a flat side; slant: longer planks where the body is slanted, so that there is no hole between them."""
+    its back and its belly instead of a flat side; slant: longer planks where the body is slanted, so that there is no hole between
+    them; inner: one can see their inner side too."""
     part = f.body if part is None else part
     big = max(max(fr[3], fr[4]) for fr in frames)
     n = sides or (8 if big < 3.2 else 10 if big < 5 else 12)
@@ -80,7 +81,7 @@ def rings(f, frames, colour, part=None, power=2.3, sides=None, caps=(True, True)
             run = smooth.less(end, start)
             over = .02 + slant * min(.35, abs(smooth.dot(smooth.one(across), run)) / smooth.dot(run, run) * wide / 2 / 1.4)  # a slanted side needs more
             sunk = [tuple(v - o * high / 2 for v, o in zip(e, out)) for e in (between(start, end, -over), between(start, end, 1 + over))]
-            add(f, part, *sunk, wide, high, out, tint, ("out",), skin=True)
+            add(f, part, *sunk, wide, high, out, tint, ("out", "in") if inner else ("out",), skin=True)
     for frame, other, wanted in ((frames[0], frames[1], caps[0]), (frames[-1], frames[-2], caps[1])):
         if wanted and max(frame[3], frame[4]) > .3:
             middle, across, up, w, h, t = frame
@@ -433,6 +434,55 @@ def split(f, behind=None):
     f.skins = [("ogon" if s[1] in away else s[0], *s[1:]) for s in f.skins]
 
 
+GRID = [(u, v) for u in (-.96, 0, .96) for v in (-.96, 0, .96)]
+
+
+def close(slats, solid):
+    """Draws the ends of strips that one can see after all, and leaves out the sides that are inside of something."""
+    turned = [(slat, smooth.matrix(slat.turn)) for slat in slats]
+
+    def within(p, but):
+        if tuple(math.floor(v) for v in p) in solid:
+            return True
+        for slat, rows in turned:
+            if slat is not but and math.dist(p, slat.about) < 40:
+                off = smooth.less(p, slat.about)
+                local = [sum(rows[i][k] * off[i] for i in range(3)) + slat.about[k] for k in range(3)]
+                if all(low <= v <= high for low, v, high in zip(slat.low, local, slat.high)):
+                    return True
+        return False
+
+    seen = {}
+    for slat, rows in turned:
+        middle, half = between(slat.low, slat.high, .5), [(b - a) / 2 for a, b in zip(slat.low, slat.high)]
+        sides = []
+        for side in smooth.SIDES:
+            axis, way = looks(side)
+            others = [i for i in range(3) if i != axis]
+            def spots(far):
+                for u, v in GRID:
+                    local = list(middle)
+                    local[axis] += way * (half[axis] + far)
+                    for i, k in zip(others, (u, v)):
+                        local[i] += half[i] * k
+                    off = smooth.less(local, slat.about)
+                    yield tuple(sum(rows[i][k] * off[k] for k in range(3)) + slat.about[i] for i in range(3))
+            hidden = all(within(p, slat) for p in spots(.03))
+            if side in slat.sides:
+                if not (hidden and all(tuple(math.floor(v) for v in p) in solid for far in (0, .9) for p in spots(far))):
+                    sides.append(side)
+            elif not hidden:
+                sides.append(side)
+        seen[id(slat)] = sides
+    for slat, _ in turned:
+        slat.sides = tuple(seen[id(slat)])
+
+
+def looks(side):
+    """The axis that a side looks along, and in which direction."""
+    return {"west": (0, -1), "east": (0, 1), "down": (1, -1), "up": (1, 1), "north": (2, -1), "south": (2, 1)}[side]
+
+
 def finish(f):
     """Leaves out what is hidden in a body and turns the cubes that are left into boxes."""
     solid = {n: {p for p, c in cubes.items() if c != GLASS and "~" not in c} for n, cubes in (("cialo", f.body), ("ogon", f.tail))}
@@ -444,15 +494,17 @@ def finish(f):
                 _, _, a, b, wide, normal = skins[id(slat)]
                 flip = -1 if slat.about[0] * (a[0] + b[0]) < 0 else 1
                 side = smooth.one(smooth.cross(normal, smooth.less(b, a)))
-                spots = [tuple(p + o * 1.25 + s * wide * k for p, o, s in zip(between(a, b, t), smooth.one(normal), side)) for t in (.1, .5, .9) for k in (-.4, 0, .4)]
+                spots = [tuple(p + o * deep + s * wide * k for p, o, s in zip(between(a, b, t), smooth.one(normal), side)) for t in (0, .5, 1) for k in (-.5, 0, .5) for deep in (.6, 1.4)]
                 if all((math.floor(x * flip), math.floor(y), math.floor(z)) in solid[n] for x, y, z in spots):
                     continue
             shown.append(slat)
         f.slats[n] = shown
+        close([slat for slat in shown if id(slat) not in skins and "~" not in slat.tone(slat.sides[0])], solid[n])
     for n, cubes in (("cialo", f.body), ("ogon", f.tail)):
         cubes = {p: c for p, c in cubes.items() if c != GLASS}
         hollow = {p for p, c in cubes.items() if c == HOLLOW}
-        full = solid[n]
+        deep = {p for p in hollow if all((p[0], p[1] + v, p[2] + w) in solid[n] for v, w in ((0, 1), (0, -1), (1, 0), (-1, 0)))}
+        full = solid[n] - hollow | deep  # the outer cubes of a round body stick out of its skin
         unseen = {p for p in full if all(tuple(a + b for a, b in zip(p, step)) in full for step in lowisko.SIDES.values())}
         if len(hollow) < len(cubes):
             best = min((lowisko.shape(cubes, full, inner, axes) for axes in itertools.permutations(range(3)) for inner in (hollow | unseen, hollow)),
