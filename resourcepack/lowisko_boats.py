@@ -23,6 +23,7 @@ import os
 import sys
 
 import lowisko
+import lowisko_boats_kit as kit
 import lowisko_smooth as smooth
 from lowisko import SIDES, boxes, noise
 
@@ -200,15 +201,7 @@ class Part:
                 box["light_emission"] = 15
             out.append(box)
         if target:
-            for i in range(3):  # what stands out of the largest model is moved in, a cube or two
-                low, high = min(b["from"][i] for b in out), max(b["to"][i] for b in out)
-                move = min(0, 32 - high) + max(0, -16 - low)
-                assert abs(move) < 4, f"{self.name} is {move} too far out"
-                for b in out:
-                    b["from"][i] = round(b["from"][i] + move, 3)
-                    b["to"][i] = round(b["to"][i] + move, 3)
-                    if "rotation" in b:
-                        b["rotation"]["origin"][i] = round(b["rotation"]["origin"][i] + move, 3)
+            out = [smooth.within(box) for box in out]
         return out
 
 
@@ -324,94 +317,171 @@ def thing(draw):
 
 
 def engine(level):
-    """An outboard motor; the place is the top of the stern, it hangs behind it."""
+    """An outboard motor; the place is the top of the stern, it hangs behind it. A small one that is steered by hand, a strong
+    red one, and one out of a dream, in dark blue and gold with light in it."""
     def draw(p):
-        hood, stripe = (("#8a939e", "#5a636e"), ("#d8402f", WHITE), ("#2d3a66", GOLD))[level]
-        w = 2 + level
-        p.put(-1, -8, 0, 0, 0, 1, IRON_DARK)
-        p.put(-w, 1, -3, w - 1, 4 + level, 3 + level, hood)
-        p.put(-w, 3, -3, w - 1, 3, 3 + level, stripe)
-        p.put(-w + 1, 5 + level, -2, w - 2, 5 + level, 2 + level, shade(hood, 1.15))
-        p.put(-1, -7, 2, 0, -6, 3, IRON)
-        p.put(-3, -7, 3, 2, -6, 3, GOLD if level == 2 else IRON_LIGHT)
-        p.put(-1, -9, 3, 0, -4, 3, GOLD if level == 2 else IRON_LIGHT)
+        hood, stripe, metal = (("#98a3b0", "#e8b23a", IRON), ("#d8402f", "#fff8ea", IRON_LIGHT), ("#2d3f7a", GOLD, GOLD))[level]
+        w, high, back = 1.9 + level, 3.6 + level * 1.2, 2.8 + level
+        low, dark, bright = shade(hood, .72), shade(hood, .86), shade(hood, 1.14)
+        p.slat((-1.6, -3.6, -1.4), (1.6, 1, -.2), IRON_DARK, sides=kit.AROUND)  # the clamp and the leg
+        p.slat((-.8, -8.4, -.2), (.8, 1, 1.8), dark if level else IRON, sides=kit.AROUND)
+        p.slat((-1.5 - level * .3, -5.6, -.4), (1.5 + level * .3, -5, 3), metal)
+        kit.rod(p, 2, (0, -7.2), -.6, 2.6, .95, low, metal, ends=("north", "south"), edges=4)
+        p.slat((-.35, -10, -.2), (.35, -8, 1.8), IRON, (-14, 0, 0), sides=kit.AROUND)
+        blades = 3 if level else 2
+        for k in range(blades):  # the propeller
+            turn = k * 360 / blades + 20
+            p.slat((-.75, -7.2, 2.5), (.75, -4.7 - level * .1, 2.9), GOLD if level else IRON_LIGHT, (0, 0, turn), sides=("north", "south", "east", "west"), about=(0, -7.2, 2.7))
+        kit.rod(p, 2, (0, -7.2), 2.6, 3.5, .6, GOLD_DARK if level else IRON_DARK, GOLD if level else IRON, ends=("south",), edges=4)
+        # the hood: a dark tray, the body with a stripe, a top that slopes to the front
+        p.slat((-w, .8, -2.8), (w, 2, back), low, sides=kit.AROUND + ("down",))
+        p.slat((-w + .15, 2, -2.6), (w - .15, high, back - .2), hood, sides=kit.AROUND)
+        p.slat((-w + .02, 2.5, -2.72), (w - .02, 3.4, back - .06), stripe, sides=kit.AROUND)
+        p.slat((-w + .7, high - .5, -2.3), (w - .7, high + 1.1, back - .6), bright, (-7, 0, 0), sides=kit.OPEN)
+        for side in (-1, 1):  # its round edges
+            p.slat((side * (w - .75) - .75, high - .72, -2.55), (side * (w - .75) + .75, high + .78, back - .25), dark, (0, 0, 45), sides=("up", "east" if side > 0 else "west", "north", "south"))
+        if level == 0:
+            p.bar((0, 3, -2.4), (0, 4.4, -7), .8, .8, IRON_DARK)
+        else:
+            p.slat((-w + 1.1, high + .9, 0), (w - 1.1, high + 1.4, back - 1), stripe, (-7, 0, 0), sides=("up", "south"))
         if level == 2:
-            for x in (-w, w - 1):
-                p.put(x, 1, 1, x, 2, 3, lit("#6fe9ff"))
-            p.put(-1, 7, -1, 0, 8, 1, lit("#6fe9ff"))
+            glow = lit("#6fe9ff")
+            p.slat((-w - .1, 4.1, -1.6), (w + .1, 4.8, back - 1.2), glow, sides=("east", "west"))
+            p.slat((-1.6, 3.9, back - .25), (1.6, 4.9, back), glow, sides=("south",))
+            for x in (-1, 1):
+                p.bar((x * 2.6, high + .6, back - 1.6), (x * 3, high + 2.6, back + .8), .5, 1.2, GOLD, sides=("up", "south", "east", "west"))
     return thing(draw)
 
 
+def fish(p, x, y, z, colour, lean, size=1):
+    """A fish that stands on its head in the ice, so that one sees its tail."""
+    at, dark = (x, y, z), shade(colour, .74)
+    p.slat((x - size, y - 1, z - .55), (x + size, y + 2.6 * size, z + .55), {"": colour, "south": shade(colour, 1.12)}, (0, 0, lean), sides=kit.AROUND, about=at)
+    for way in (-1, 1):
+        p.slat((x - .55 + way * .5, y + 2.3 * size, z - .3 - way * .04), (x + .55 + way * .5, y + 4.2 * size, z + .3 + way * .04), dark,
+               (0, 0, lean - way * 22), sides=("north", "south", "up", "east" if way > 0 else "west"), about=at)
+
+
 def hold(level):
-    """A box for the catch: wood, then steel, then gold, with more and more fish on the ice."""
+    """A box for the catch: wood, then a cool box, then gold, with more and more fish on the ice."""
     def draw(p):
-        w, l = 4 + level, 3 + level // 2
-        wall, trim = ((OAK[1], DARK[2]), ("#dfe9f0", "#3f86c6"), ("#fff6dd", GOLD))[level]
-        p.put(-w, 0, -l, w - 1, 4 + level, l - 1, wall)
-        p.put(-w, 4 + level, -l, w - 1, 4 + level, l - 1, trim)
-        p.put(-w, 0, -l, w - 1, 0, l - 1, trim)
-        p.cut(-w + 1, 3 + level, -l + 1, w - 2, 4 + level, l - 2)
-        p.put(-w + 1, 3 + level, -l + 1, w - 2, 3 + level, l - 2, lambda x, y, z: "#c9f3ff" if (x + z) % 3 else "#ffffff")
-        fish = ("#5d8199", "#f56a8f", "#ffb52e", "#45c9f2")
-        for i in range(1 + level * 2):
-            x = -w + 2 + i * 2
-            if x < w - 2:
-                p.put(x, 4 + level, -1 + i % 2, x, 5 + level + i % 2, 0 + i % 2, fish[i % 4])
-                p.put(x, 6 + level + i % 2, -1, x, 6 + level + i % 2, 1, shade(fish[i % 4], .8))
+        w, l, high = 3.9 + level, 2.9 + level // 2, 4.4 + level
+        wall, low, trim = ((OAK[2], OAK[0], DARK[2]), ("#e6eef4", "#c9d6e0", "#3f86c6"), ("#fff6dd", "#e9d9ac", GOLD))[level]
+        p.slat((-w, 0, -l), (w, high, l), {"": wall}, sides=kit.AROUND)
+        p.slat((-w - .12, 0, -l - .12), (w + .12, 1.2, l + .12), low, sides=kit.AROUND)
+        p.slat((-w - .1, high * .5, -l - .1), (w + .1, high * .5 + .8, l + .1), trim if level else OAK[0], sides=kit.AROUND)
+        for x in (-w, w):  # corners and a rim
+            for z in (-l, l):
+                p.slat((x - .5, 0, z - .5), (x + .5, high + .1, z + .5), trim if level != 1 else low, sides=kit.AROUND)
+        for z in (-l, l):
+            p.slat((-w - .4, high, z - .55), (w + .4, high + .8, z + .55), trim, sides=("up", "east", "west", "south" if z > 0 else "north"))
+        for x in (-w, w):
+            p.slat((x - .55, high, -l), (x + .55, high + .8, l), trim, sides=("up", "east" if x > 0 else "west"))
+        p.slat((-w, high - .6, -l), (w, high - .1, l), "#c9f3ff", sides=("up",))
+        for k, (x, z, turn) in enumerate(((-.62, .3, 20), (.05, -.4, 50), (.6, .35, 10))):
+            p.slat((x * w - .9, high - .5, z * l - .9), (x * w + .9, high + .45, z * l + .9), "#ffffff" if k % 2 else "#e4faff", (0, turn, 0), sides=("up", "north", "south"))
+        some = (("#f56a8f", -14), ("#ffb52e", 12), ("#45c9f2", -4), ("#7fd06a", 16))[:(1, 3, 4)[level]]
+        for k, (colour, lean) in enumerate(some):
+            fish(p, (k + .5) / len(some) * (2 * w - 2.6) - w + 1.3, high, (.9 if k % 2 else -.7) * (len(some) > 1), colour, lean, .85 + .12 * (len(some) < 3))
+        if level:
+            p.slat((-1.1, high * .5 - .5, l + .1), (1.1, high * .5 + 1.4, l + .5), GOLD if level == 2 else IRON_LIGHT, sides=("south", "up", "east", "west", "down"))
     return thing(draw)
 
 
 def lamp(level):
-    """A lantern on a post, at last a small lighthouse."""
+    """A lantern on a post, a big one out of brass, at last a small lighthouse."""
     def draw(p):
         high = 9 + level * 4
-        metal = (IRON_DARK, GOLD_DARK, WHITE)[level]
-        p.put(-1, 0, -1, 0, high, 0, DARK[1] if level < 2 else lambda x, y, z: WHITE if y // 3 % 2 else "#d8402f")
-        w = 2 + (level > 0)
-        p.put(-w, high + 1, -w, w - 1, high + 1, w - 1, metal)
-        p.put(-w + 1, high + 2, -w + 1, w - 2, high + 4 + level, w - 2, WARM if level < 2 else lit("#fff3b0"))
-        for x in (-w, w - 1):
-            for z in (-w, w - 1):
-                p.put(x, high + 2, z, x, high + 4 + level, z, metal)
-        p.put(-w, high + 5 + level, -w, w - 1, high + 5 + level, w - 1, metal if level < 2 else "#d8402f")
-        p.put(-1, high + 6 + level, -1, 0, high + 6 + level, 0, GOLD)
+        if level < 2:
+            metal, light = (IRON_DARK, GOLD)[level], WARM
+            w = 1.7 + level * .7
+            p.slat((-.7, 0, -.7), (.7, high, .7), DARK[2 + level], sides=kit.AROUND)
+            p.slat((-1.3, 0, -1.3), (1.3, 1, 1.3), DARK[1], sides=kit.OPEN)
+            if level:
+                for y in (1, high * .5):
+                    p.slat((-.95, y, -.95), (.95, y + .8, .95), GOLD, sides=kit.OPEN)
+                for turn in (45, 135):
+                    p.slat((-.3, high - 2.4, -2.1), (.3, high - 1.8, 2.1), GOLD_DARK, (0, turn, 0))
+        else:
+            metal, light, w = "#f4f1e6", lit("#fff3b0"), 2.5
+            kit.rod(p, 1, (0, 0), 0, 1.4, 2.6, "#8a939e", "#98a3b0")
+            kit.rod(p, 1, (0, 0), 1.2, high, 1.75, ("#f8f4ea", "#dfdacb"))
+            for y in (3.6, 9.6):
+                kit.rod(p, 1, (0, 0), y, y + 3.2, 1.9, ("#d8402f", "#b8332a"))
+        tall = 3 + level * .8
+        p.slat((-w - .3, high, -w - .3), (w + .3, high + .8, w + .3), metal)
+        p.slat((-w + .5, high + .8, -w + .5), (w - .5, high + .8 + tall, w - .5), light, sides=kit.AROUND)
+        for x in (-w, w):
+            for z in (-w, w):
+                p.slat((x - .3, high + .8, z - .3), (x + .3, high + .8 + tall, z + .3), metal, sides=kit.AROUND)
+        roof = metal if level < 2 else "#d8402f"
+        top = high + .8 + tall
+        p.slat((-w - .5, top, -w - .5), (w + .5, top + .8, w + .5), roof)
+        p.slat((-w * .62, top + .8, -w * .62), (w * .62, top + 1.7, w * .62), shade(roof, 1.12), sides=kit.OPEN)
+        p.slat((-.5, top + 1.7, -.5), (.5, top + 2.6, .5), GOLD, sides=kit.OPEN)
     return thing(draw)
 
 
 def sonar(level):
-    """A low box with a green picture of the deep, later with a dish; the captain looks over it."""
+    """A low screen with a green picture of the deep and a fish on it, later with a dish; the captain looks over it."""
     def draw(p):
-        body = ("#46515e", "#38465c", "#2d3a66")[level]
-        p.put(-1, 0, -1, 0, 1, 0, IRON_DARK)
-        w = 3 + level
-        p.put(-w, 2, -2, w - 1, 5 + level, 0, body)
-        p.put(-w + 1, 3, 1, w - 2, 4 + level, 1, "#0d3b2e")
-        green = lit("#59f7a1")
-        for i in range(-w + 1, w - 1):
-            p.put(i, 3 + (i * i) % (2 + level), 1, i, 3 + (i * i) % (2 + level), 1, green)
+        body = ("#56626f", "#3f5674", "#2d3f7a")[level]
+        trim, w, high = (IRON_LIGHT, WHITE, GOLD)[level], 2.9 + level, 5.8 + level * .8
+        lean, about = (-14, 0, 0), (0, 2, 0)
+        p.slat((-1.6, 0, -1.6), (1.6, .7, 1), IRON_DARK, sides=kit.OPEN)
+        p.slat((-.7, .7, -.9), (.7, 2.6, .3), IRON, sides=kit.AROUND)
+        p.slat((-w, 2, -1.9), (w, high, 0), body, lean, about=about)
+        p.slat((-w - .1, high - .5, -2), (w + .1, high + .1, .25), trim, lean, about=about)
+        p.slat((-w - .1, 1.9, -2), (w + .1, 2.4, .25), trim, lean, about=about)
+        p.slat((-w + .5, 2.6, 0), (w - .5, high - .7, .12), "#0d3b2e", lean, sides=("south",), about=about)
+        green, deep = lit("#59f7a1"), lit("#1f9d6a")
+        far = w - .6
+        for k, (a, b, y) in enumerate(((-1, -.4, .3), (-.4, .2, .75), (.2, .66, .45), (.66, 1, .95))):  # the ground
+            p.slat((a * far, 2.6, 0), (b * far, 2.8 + y, .2), deep, lean, sides=("south",), about=about)
+        y = 2.6 + (high - 3.3) * .66
+        p.slat((-1.2, y - .5, 0), (.7, y + .5, .3), green, lean, sides=("south",), about=about)
+        p.slat((.7, y - .75, 0), (1.35, y + .75, .24), green, lean, sides=("south",), about=about)
         if level:
-            p.put(-1, 6 + level, -1, 0, 6 + level, 0, IRON)
-            p.put(-2 - level, 7 + level, -1, 1 + level, 8 + level, -1, GOLD if level == 2 else WHITE)
-            p.put(-1, 7 + level, 0, 0, 7 + level, 0, "#d8402f")
+            p.slat((-.35, high - .3, -1.4), (.35, high + 1.2, -.8), IRON, sides=kit.AROUND)
+            dish = GOLD if level == 2 else "#f8f4ea"
+            p.slat((-1.1, high + .9, -1.7), (1.1, high + 2.4, -1.3), dish, (18, 0, 0))
+            for way in (-1, 1):
+                p.slat((way * 1.8 - .8, high + 1, -1.95), (way * 1.8 + .8, high + 2.3, -1.55), dish, (18, way * 24, 0))
+            p.slat((-.3, high + 1.4, -3), (.3, high + 1.9, -1.6), "#ff5a46")
     return thing(draw)
 
 
 def winch(level):
-    """A drum with rope; then an arm with a hook."""
+    """A drum with rope; then an arm with a hook, at last a golden crane."""
     def draw(p):
-        frame = (DARK[2], IRON, GOLD_DARK)[level]
-        w = 3 + level
-        for x in (-w - 1, w):
-            p.put(x, 0, -2, x, 5 + level, 1, frame)
-        p.put(-w, 2, -2, w - 1, 4 + level, 1, lambda x, y, z: ROPE if x % 2 else ROPE_DARK)
-        p.put(w + 1, 3, -1, w + 2, 3, 0, IRON_DARK)
-        p.put(w + 2, 3, -1, w + 2, 6, 0, IRON_LIGHT)
+        frame, side = ((DARK[3], DARK[1]), ("#4f86b8", "#3a688f"), (GOLD, GOLD_DARK))[level]
+        w, r = 2.9 + level, 2 + level * .35
+        y = r + .9
+        p.slat((-w - 1, 0, -2.2), (w + 1, .7, 2.2), side, sides=kit.OPEN)
+        for x in (-w - .5, w + .5):  # two stands, like an A
+            for way in (-1, 1):
+                p.bar((x, .5, way * 1.7), (x, y + .5, way * .3), .7, .8, frame, sides=("east", "west", "south" if way > 0 else "north"))
+        kit.rod(p, 0, (y, 0), -w, w, r * .86, [ROPE, ROPE_DARK])
+        for x in (-w * .5, w * .4):
+            kit.rod(p, 0, (y, 0), x - .5, x + .5, r * .98, shade(ROPE, 1.05))
+        for x in (-w, w):  # two round cheeks
+            for turn in (0, 45, 90, 135):
+                p.slat((x - .15, y - r * 1.25, -r * .52), (x + .15, y + r * 1.25, r * .52), side, (turn, 0, 0), sides=("east", "west"))
+        p.bar((w + 1, y, 0), (w + 1.7, y, 0), .6, .6, IRON_DARK, sides=("up", "north", "south", "down"))
+        p.bar((w + 1.6, y - .3, 0), (w + 1.6, y + 2.6, 0), .6, .6, IRON_LIGHT)
+        p.slat((w + 1.2, y + 2.2, -.4), (w + 2.8, y + 3, .4), "#d8402f")
         if level:
-            high = 14 + level * 3
-            p.put(-1, 5 + level, -3, 0, high, -2, frame)
-            p.put(-1, high, -12 - level * 2, 0, high + 1, -2, frame)
-            p.put(-1, high - 5, -12 - level * 2, -1, high - 1, -12 - level * 2, ROPE)
-            p.put(-1, high - 7, -13 - level * 2, 0, high - 6, -12 - level * 2, IRON_LIGHT if level < 2 else GOLD_LIGHT)
+            high, far = 13 + level * 3, -10 - level * 2
+            p.bar((0, .6, -1.9), (0, high - 1, -3), 1.3, 1.3, frame, sides=kit.AROUND)
+            p.bar((0, high - 1.6, -2.6), (0, high + .4, far), 1.2, 1.2, frame)
+            p.bar((0, high * .5, -2.4), (0, high - .8, far * .62), .6, .6, side, sides=("east", "west", "north", "south"))
+            kit.rod(p, 0, (high - .4, far + .3), -.8, .8, 1, IRON, IRON_LIGHT, ends=("east", "west"), edges=4)
+            p.bar((0, high - 6, far - .5), (0, high - .6, far - .5), .35, .35, ROPE, sides=kit.AROUND)
+            hook = IRON_LIGHT if level < 2 else GOLD_LIGHT
+            p.slat((-.7, high - 7, far - 1.2), (.7, high - 5.8, far + .2), "#d8402f" if level > 1 else IRON_DARK)
+            p.slat((-.3, high - 8.6, far - .8), (.3, high - 7, far - .2), hook, sides=kit.AROUND + ("down",))
+            p.slat((-.3, high - 9.1, far - .8), (.3, high - 8.5, far + 1.2), hook)
+            p.slat((-.3, high - 8.6, far + .7), (.3, high - 7.7, far + 1.2), hook, sides=kit.OPEN)
     return thing(draw)
 
 
