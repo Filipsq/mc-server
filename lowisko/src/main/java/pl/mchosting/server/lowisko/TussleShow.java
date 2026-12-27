@@ -55,11 +55,32 @@ final class TussleShow {
     /** The head of the double above its feet. */
     private static final double HEAD = 1.6;
 
-    /** What one should see of it: its head, both arms, its hips and its feet, blocks to its right and above the ground. */
-    private static final double[][] BODY = {{0, HEAD}, {-0.35, 1.2}, {0.35, 1.2}, {0, 0.8}, {0, 0.25}};
+    /**
+     * On land something can be in the way there. The places behind the double, the best one first: times what theirs is behind and beside
+     * it, and how much speaks against one, in blocks. The left shoulder is a little worse than the right one.
+     */
+    private static final double[][] PLACES = {{1, 1, 0}, {0.87, 1.45, 0.25}, {1.05, 0.65, 0.35}};
+
+    private static final double LEFT = 0.3;
+
+    /** What one should see of it, blocks to its right and above the ground: head, arms, hips and feet, and a little more because it moves. */
+    private static final double[][] BODY = {
+        {-0.3, HEAD},
+        {0, HEAD},
+        {0.3, HEAD},
+        {-0.6, 1.2},
+        {-0.25, 1.2},
+        {0.25, 1.2},
+        {0.6, 1.2},
+        {-0.4, 0.8},
+        {0, 0.8},
+        {0.4, 0.8},
+        {-0.25, 0.25},
+        {0.25, 0.25}
+    };
 
     /** The eyes would rather be so many blocks nearer than not see one of these. */
-    private static final double SEES = 0.5;
+    private static final double SEES = 0.25;
 
     /** The eyes look past the double a little, and so many degrees higher than to the fish: below it is the bar with the line. */
     private static final float INWARD = 8;
@@ -214,6 +235,9 @@ final class TussleShow {
     /** Where the eyes are when nothing special happens. */
     private Location place;
 
+    /** The same, seen from the double. */
+    private Footing.Eyes usual;
+
     /** From where they see the double come running; null if they have been there or cannot be there. */
     private Location wide;
 
@@ -302,7 +326,8 @@ final class TussleShow {
             game.panel().show(player, false);
             game.occasions().quiet(player, true);
             reach(false);
-            place = eyes();
+            usual = footing.eyes() == null ? best() : footing.eyes();
+            place = eyes(usual);
             wide = wide();
             lens.look(wide == null ? place : wide, wide == null ? OUT : FARTHER);
         }
@@ -353,18 +378,31 @@ final class TussleShow {
         return 2;
     }
 
-    /** Behind the right shoulder of the double, or behind the left one if there is more room or less in the way there. */
-    private Location eyes() {
-        if (footing.eyes() != null) {
-            return eyes(footing.eyes());
+    /** Behind a shoulder of the double, where the eyes have room and see all of it. */
+    private Footing.Eyes best() {
+        Footing.Eyes best = null;
+        double most = Double.NEGATIVE_INFINITY;
+        for (double[] times : PLACES) {
+            for (int side = 1; side >= -1; side -= 2) {
+                Footing.Eyes at = new Footing.Eyes(BEHIND * times[0], BESIDE * times[1] * side, ABOVE);
+                Location eyes = eyes(at);
+                double worth = room(eyes) - far(at) - SEES * hidden(eyes) - times[2] - (side > 0 ? 0 : LEFT);
+                if (worth > most) {
+                    most = worth;
+                    best = at;
+                }
+            }
         }
-        Location right = eyes(new Footing.Eyes(BEHIND, BESIDE, ABOVE));
-        Location left = eyes(new Footing.Eyes(BEHIND, -BESIDE, ABOVE));
-        Vector head = stand.toVector().add(new Vector(0, HEAD, 0));
-        return right.toVector().distance(head) - SEES * hidden(right) + 0.3
-                        >= left.toVector().distance(head) - SEES * hidden(left)
-                ? right
-                : left;
+        return best;
+    }
+
+    /** Blocks from the head of the double to the eyes: as far as they should be, and as far as they are. */
+    private static double far(Footing.Eyes at) {
+        return Math.hypot(Math.hypot(at.behind(), at.beside()), at.above() - HEAD);
+    }
+
+    private double room(Location eyes) {
+        return eyes.toVector().distance(stand.toVector().add(new Vector(0, HEAD, 0)));
     }
 
     /** How many parts of the double cannot be seen from there, because a post or something else is in the way. */
@@ -391,7 +429,8 @@ final class TussleShow {
             return wide == null ? null : clear(wide);
         }
         for (double[] times : WIDER) {
-            Location eyes = clear(new Footing.Eyes(BEHIND * times[0], BESIDE * times[1] * side(), ABOVE + times[2]));
+            Location eyes = clear(
+                    new Footing.Eyes(usual.behind() * times[0], usual.beside() * times[1], usual.above() + times[2]));
             if (eyes != null && hidden(eyes) <= hidden(place)) {
                 return eyes;
             }
@@ -401,15 +440,14 @@ final class TussleShow {
 
     /** On which side of the double the eyes are: 1 on the right, -1 on the left. */
     private int side() {
-        return Lens.turn(place.getYaw(), stand.getYaw()) >= 0 ? 1 : -1;
+        return usual.beside() >= 0 ? 1 : -1;
     }
 
     /** A place for the eyes from which they can go to their usual one; null if they cannot be there. */
     private Location clear(Footing.Eyes at) {
         Location eyes = eyes(at);
-        double far = Math.hypot(Math.hypot(at.behind(), at.beside()), at.above() - HEAD);
         Vector way = place.toVector().subtract(eyes.toVector());
-        boolean free = eyes.toVector().distance(stand.toVector().add(new Vector(0, HEAD, 0))) > far - 0.01
+        boolean free = room(eyes) > far(at) - 0.01
                 && world.rayTraceBlocks(eyes, way, way.length(), FluidCollisionMode.NEVER, true) == null;
         return free ? eyes : null;
     }
