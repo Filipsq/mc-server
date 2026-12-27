@@ -25,6 +25,9 @@ final class RaceWindow extends Window {
 
     private static final int NONE = 0x5D7C90;
 
+    /** So wide may a name in the table be. */
+    static final double NAME = 103;
+
     private final Track track;
     private final boolean open;
 
@@ -63,7 +66,7 @@ final class RaceWindow extends Window {
                 journal.races.ghosts ? WindowArt.GREEN : WindowArt.SOFT);
         art.picture("nisza", 54, 7).picture("opis", 54, 63);
         art.text(WindowArt.Size.M, 58, 68, track.label, WindowArt.WHITE);
-        art.text(WindowArt.Size.S, 69, 68, best(), WindowArt.GREEN);
+        art.text(WindowArt.Size.S, 69, 68, best(), open ? WindowArt.GREEN : WindowArt.RED);
         for (RaceMedal medal : RaceMedal.values()) {
             int top = LINES[RaceMedal.values().length - 1 - medal.ordinal()];
             boolean has = has(medal);
@@ -104,8 +107,17 @@ final class RaceWindow extends Window {
                         ? RaceMedal.values()[RaceMedal.values().length - place].colour
                         : WindowArt.WHITE;
         art.text(WindowArt.Size.S, top, 13, place + ".", colour);
-        art.text(WindowArt.Size.S, top, 27, entry.name(), colour);
+        art.text(WindowArt.Size.S, top, 27, whole(entry.name()), colour);
         art.right(WindowArt.Size.S, top, 163, RaceRun.clock(entry.time()), colour);
+    }
+
+    /** A name that ends before the time begins; only one of many wide letters loses its end. */
+    static String whole(String name) {
+        String shown = name;
+        for (int length = name.length() - 1; WindowArt.width(WindowArt.Size.S, shown) > NAME; length--) {
+            shown = name.substring(0, length) + "...";
+        }
+        return shown;
     }
 
     private static void gem(WindowArt art, int top, double x, Optional<RaceMedal> medal) {
