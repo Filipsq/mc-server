@@ -33,7 +33,7 @@ LETTERS = ("ABCDEFGHIJKLMNOPQRSTUVWXYZĄĆĘŁŃÓŚŹŻabcdefghijklmnopqrstuvwx
 # Size of the letters, air above the capitals for accents, height of the cell; all in pixels of the window but the first.
 SIZES = {"s": (28, 2, 9), "m": (34, 2, 11), "l": (45, 3, 15)}
 # The upper edge of the capitals, where the windows write. Every one more costs memory of the player's game.
-TOPS = {"s": [23, 41, 50, 54, 59, 64, 69, 78, 87, 96, 110, 113, 123, 132, 146, 156, 166, 176], "m": [11, 24, 58, 77, 95, 113, 133], "l": [10, 40, 56]}
+TOPS = {"s": [23, 41, 50, 54, 56, 59, 63, 64, 69, 74, 78, 81, 87, 92, 96, 99, 110, 113, 123, 132, 146, 156, 166, 176], "m": [11, 24, 58, 77, 95, 113, 133], "l": [10, 40, 56]}
 
 GOLD, GOLD_DARK, INK = "#ffc93c", "#8a5a14", "#071422"
 RARITY = {"zwykla": "#9fb0bd", "niezwykla": "#6beb6b", "rzadka": "#5cb8ff", "epicka": "#c77dff", "legendarna": "#ffc93c", "mityczna": "#ff5c8a"}
@@ -488,6 +488,42 @@ def pot():
     return image
 
 
+def stamp(size, found):
+    """One stamp of the tavern: red ink with a fish in a ring, a little askew and worn; or the pale place for the next one."""
+    ink = "#ff6a5a" if found else "#5b88a3"
+
+    def paint(d, u):
+        if found:
+            d.ellipse((3 * u, 3 * u, 97 * u, 97 * u), fill=rgb("#fff1dc"))
+        d.ellipse((7 * u, 7 * u, 93 * u, 93 * u), outline=rgb(ink), width=round(9 * u))
+        d.ellipse((22 * u, 33 * u, 66 * u, 67 * u), fill=rgb(ink))
+        d.polygon([(58 * u, 50 * u), (80 * u, 33 * u), (76 * u, 50 * u), (80 * u, 67 * u)], fill=rgb(ink))
+        d.ellipse((31 * u, 42 * u, 39 * u, 50 * u), fill=rgb("#fff1dc" if found else "#0b2538"))
+        if found:
+            # Ink never covers everything.
+            chance = random.Random(3)
+            for _ in range(26):
+                x, y, r = 8 + chance.random() * 84, 8 + chance.random() * 84, 1 + chance.random() * 2.2
+                d.ellipse(((x - r) * u, (y - r) * u, (x + r) * u, (y + r) * u), fill=rgb("#fff1dc"))
+    image = big(size, paint)
+    if not found:
+        image.putalpha(image.getchannel("A").point(lambda a: a * 120 // 255))
+        return image
+    return image.rotate(16, Image.BICUBIC)
+
+
+def cooking(size):
+    """A fish that waits for the cook: a pot that steams, on orange."""
+    def paint(d, u):
+        d.ellipse((2 * u, 2 * u, 98 * u, 98 * u), fill=rgb(INK))
+        d.ellipse((8 * u, 8 * u, 92 * u, 92 * u), fill=rgb("#ff8a2e"))
+        d.rounded_rectangle((26 * u, 46 * u, 74 * u, 77 * u), radius=9 * u, fill=rgb("#ffffff"))
+        d.rounded_rectangle((16 * u, 40 * u, 84 * u, 50 * u), radius=4 * u, fill=rgb("#ffffff"))
+        for x in (38, 58):
+            d.line(((x + 3) * u, 33 * u, (x - 3) * u, 25 * u, (x + 3) * u, 17 * u), fill=rgb("#ffffff"), width=round(7 * u), joint="curve")
+    return big(size, paint)
+
+
 # name: (picture, upper edges in the window) and, if it does not begin where it is put, how far right and down of that. One
 # character for every edge.
 def pictures():
@@ -545,7 +581,8 @@ def pictures():
     for name in ("goscie", "skarby"):
         all_[f"znak_{name}"] = (sign(14, name, True), [rows[4] + 2])
     for name in ("latarnia", "koral", "snieg", "ogien", "burza", "goscie"):
-        all_[f"strona_znak_{name}"] = (sign(14, name, True), [rows[1] + 2])
+        # The islands are also the sign of the first dish in the tavern.
+        all_[f"strona_znak_{name}"] = (sign(14, name, True), [rows[1] + 2] if name == "goscie" else [rows[1] + 2, rows[2] + 2])
     all_["gem"] = (gem(3.75, True), [r + 13 for r in rows[1:5]])
     all_["gem_brak"] = (gem(3.75, False), [r + 13 for r in rows[1:4]])
     lines = [41, 50, 59, 69, 78, 87, 96, 123]
@@ -565,6 +602,13 @@ def pictures():
     all_["mam"] = (tick(8), [r + 10 for r in rows[1:5]])
     all_["w_rece"] = (hook(8), [r + 10 for r in rows[1:5]])
     all_["zamek"] = (lock(8), [r + 10 for r in rows[1:5]])
+    # The tavern: the card with the stamps, three dishes one below the other, and the sign of a fish that waits for the cook.
+    all_["pieczatka"] = (stamp(14, True), [rows[1] + 2])
+    all_["pieczatka_brak"] = (stamp(14, False), [rows[1] + 2])
+    for name, look in {"czeka": ("#17496a", "#0d2d44", "#2f7aa0"), "gotowe": ("#4fd06a", "#1f8a3c", "#b8ffb0"), "wydane": ("#12374f", "#0a2234", "#24506c")}.items():
+        all_[f"danie_{name}"] = (simple(143.5, 17.5, *look, 2.4, .7, .16 if name == "gotowe" else 0), rows[2:5])
+    all_["karta_mutacja"] = (simple(17.5, 17.5, mix("#ff8fd8", "#0d2d44", .52), mix("#ff8fd8", "#0a2236", .8), "#ff8fd8", 2.4, .7), [rows[4]])
+    all_["dla_kucharza"] = (cooking(8), [r + 10 for r in rows[3:5]])
     all_["w_lewo"] = (arrow(13, True), [rows[5] + 2])
     all_["w_prawo"] = (arrow(13, False), [rows[5] + 2])
     all_["punkty"] = (points(), [7])

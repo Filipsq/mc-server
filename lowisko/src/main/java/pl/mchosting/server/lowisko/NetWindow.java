@@ -19,6 +19,11 @@ final class NetWindow extends Window {
     private static final int FIRST = 27;
     private static final int SHOWN = 18;
 
+    /** About the fish with a pot on them. */
+    static final String COOK = "Te z garnkiem czekają na karczmarza.";
+
+    private static final int COOKS = 0xFFB35C;
+
     private final int page;
     private final List<Catch> fish;
 
@@ -49,13 +54,19 @@ final class NetWindow extends Window {
         return "Ryby: " + fish.size() + " z " + journal.room();
     }
 
-    private int stars() {
-        return (int) fish.stream().filter(Catch::star).count();
+    /** How many the fisherman does not get. */
+    private int stay() {
+        return (int) fish.stream().filter(Catch::stays).count();
+    }
+
+    /** Some of them wait for the cook of the tavern. */
+    private boolean ordered() {
+        return fish.stream().anyMatch(one -> one.ordered());
     }
 
     @Override
     void paint(WindowArt art) {
-        int count = fish.size() - stars();
+        int count = fish.size() - stay();
         art.picture(count > 0 ? "wielki_zielony" : "wielki_szary", 35, 7);
         art.middle(
                 WindowArt.Size.L,
@@ -69,7 +80,12 @@ final class NetWindow extends Window {
             art.picture("muszelka", 55, 88 - width / 2);
             art.text(WindowArt.Size.L, 56, 88 - width / 2 + 13, brings, 0xFFF3B0);
         } else {
-            art.middle(WindowArt.Size.L, 56, 88, fish.isEmpty() ? "Złów coś!" : "Same z gwiazdką", 0xBFCBD6);
+            art.middle(
+                    WindowArt.Size.L,
+                    56,
+                    88,
+                    fish.isEmpty() ? "Złów coś!" : ordered() ? "Reszta czeka" : "Same z gwiazdką",
+                    0xBFCBD6);
         }
         for (int i = 0; i < SHOWN; i++) {
             int at = page * SHOWN + i;
@@ -81,8 +97,8 @@ final class NetWindow extends Window {
             }
             Catch one = fish.get(at);
             art.picture("karta_" + one.rarity().name().toLowerCase(Locale.ROOT), top, x);
-            if (one.star()) {
-                art.picture("w_rece", top + 10, x + 8.75);
+            if (one.stays()) {
+                art.picture(one.ordered() ? "dla_kucharza" : "w_rece", top + 10, x + 8.75);
             }
         }
         art.picture(journal.bag.next().filter(this::rich).isPresent() ? "pol_zloty" : "pol_niebieski", 107, 25);
@@ -106,7 +122,11 @@ final class NetWindow extends Window {
         art.text(WindowArt.Size.S, 146, 13, "Ryb z gwiazdką rybak nie weźmie.", WindowArt.WHITE);
         art.text(WindowArt.Size.S, 156, 13, "Zostaną z Tobą, na przykład do akwarium.", WindowArt.WHITE);
         art.text(
-                WindowArt.Size.S, 166, 13, "Za bardzo duży okaz da o " + Prices.BIG_PAYS + "% więcej.", WindowArt.SOFT);
+                WindowArt.Size.S,
+                166,
+                13,
+                ordered() ? COOK : "Za bardzo duży okaz da o " + Prices.BIG_PAYS + "% więcej.",
+                ordered() ? COOKS : WindowArt.SOFT);
         int extra = Shop.extra(journal);
         art.text(
                 WindowArt.Size.S,
@@ -122,7 +142,7 @@ final class NetWindow extends Window {
 
     @Override
     void fill() {
-        int count = fish.size() - stars();
+        int count = fish.size() - stay();
         List<String> lore = count == 0
                 ? List.of("<gray>Zarzuć wędkę i wróć z rybami.")
                 : List.of(
@@ -154,7 +174,9 @@ final class NetWindow extends Window {
     }
 
     private static String star(Catch fish) {
-        return fish.star() ? "<yellow>Kliknij: zdejmij gwiazdkę" : "<yellow>Kliknij: daj gwiazdkę, zostanie z Tobą";
+        return fish.ordered()
+                ? "<yellow>Kliknij: sprzedasz ją z innymi"
+                : fish.star() ? "<yellow>Kliknij: zdejmij gwiazdkę" : "<yellow>Kliknij: daj gwiazdkę, zostanie z Tobą";
     }
 
     private void turn(int slot, String name, int to) {
@@ -172,7 +194,7 @@ final class NetWindow extends Window {
     /** Several clicks may follow quickly. */
     private void toggle(Catch one) {
         Shop.star(journal, one);
-        sound(one.star() ? Sound.UI_BUTTON_CLICK : Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.4f);
+        sound(one.stays() ? Sound.UI_BUTTON_CLICK : Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.4f);
         game.save(player);
         new NetWindow(game, player, journal, page).follow(this);
     }
@@ -215,6 +237,8 @@ final class NetWindow extends Window {
         }
         if (fish.star()) {
             lore.add("<#ffc93c>★ Zostaje z Tobą");
+        } else if (fish.ordered()) {
+            lore.add("<#ffb35c>◆ Czeka na karczmarza w tawernie");
         }
         lore.addAll(List.of(more));
         return icon(

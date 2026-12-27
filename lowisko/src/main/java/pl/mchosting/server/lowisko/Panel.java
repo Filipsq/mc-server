@@ -26,7 +26,7 @@ import pl.mchosting.server.api.SidebarPanel.Picture;
 
 /**
  * The board on the right: shells and the fish on board, where the player is, the album of these waters and what bites here,
- * the rod, the boat, the map and the task of a new player, then the part shared by every game. The board the player had
+ * the rod, the boat, the map and the task of a new player or later the tavern, then the part shared by every game. The board the player had
  * before comes back when they leave.
  */
 final class Panel implements Part {
@@ -248,8 +248,15 @@ final class Panel implements Part {
         lines.add(SidebarPanel.labelled(
                 Icon.MAP, SidebarPanel.GREEN + Voyage.percent(journal) + "%", pack, "Odkryte morze", "Odkryte"));
         Tasks.next(journal)
-                .ifPresent(task -> lines.add(
-                        SidebarPanel.row(SidebarPanel.icon(Icon.STAR, pack) + SidebarPanel.GOLD + task.brief, pack)));
+                .map(task -> SidebarPanel.GOLD + task.brief)
+                .or(() -> Optional.of(journal.tavern)
+                        .filter(tavern -> tavern.open() > 0)
+                        .map(tavern -> Tavern.ready(journal)
+                                ? SidebarPanel.GOLD + "Do tawerny!"
+                                : SidebarPanel.LABEL + "Tawerna " + SidebarPanel.WHITE
+                                        + (tavern.orders().size() - tavern.open()) + SidebarPanel.LABEL + "/"
+                                        + tavern.orders().size()))
+                .ifPresent(task -> lines.add(SidebarPanel.row(SidebarPanel.icon(Icon.STAR, pack) + task, pack)));
         lines.add(SidebarPanel.divider(pack));
         if (profile != null) {
             lines.addAll(SidebarPanel.footer(profile, online, today, pack));

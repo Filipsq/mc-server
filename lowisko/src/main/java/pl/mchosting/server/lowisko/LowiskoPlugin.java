@@ -78,6 +78,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private final Groundbaits groundbaits = new Groundbaits(this);
     private final Birds birds = new Birds(this);
     private final Races races = new Races(this);
+    private final Innkeeper innkeeper = new Innkeeper(this);
     private final List<Part> parts = List.of(
             new Mood(this),
             new Tackle(this),
@@ -97,6 +98,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             treasures,
             crown,
             homes,
+            innkeeper,
             new Gates(this),
             new Boards(this),
             new Benches(this),
@@ -321,6 +323,10 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return races;
     }
 
+    Innkeeper innkeeper() {
+        return innkeeper;
+    }
+
     /** How far out a place is. An event brings good fish along, also where only small ones live. */
     Reach reach(double x, double z) {
         Reach reach = Sea.reach(x, z);
@@ -499,6 +505,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         cheers.hush(player, 60);
         journal.klaser.news().forEach(find -> cheers.version(player, find));
         Tasks.settle(journal).forEach(prize -> cheers.prize(player, prize));
+        innkeeper.landed(player, journal, fish);
         if (Wish.comes(journal)) {
             charms.golden(player);
         }

@@ -83,6 +83,7 @@ kit.STILL.update({
     "denim": (_weave("4a6a9a", "30486e", "7c9ccc", 3), .24), "denim_d": (_weave("344e76", "20334f", "4a6a9a", 3), .24),
     "plaid": (_plaid("c43a30", "3c1c22", "f07c5c"), .24), "plaid_g": (_plaid("4f8c4a", "1f3a2c", "8cc878"), .24),
     "stripes": (_striped("f2ecdc", "3f7ac0", 3), .20), "stripes_r": (_striped("f2ecdc", "cc4440", 3), .20),
+    "stripes_h": (_striped("f2ecdc", "3f7ac0", 3, False), .20),
     # things
     "strawy": (_straw("e2bc62", "b48a38", "fbe49a"), .24), "strawy_d": (_straw("bc9444", "8a6826", "e2bc62"), .24),
     "paper": (_forged("f0e2c0", "d0bc90", "fffaea"), .14), "page": (_written("f4e8cc", "6a4a34"), .10),
@@ -111,7 +112,7 @@ kit.SOFT.update(name for name in kit.STILL if name[:2] in ("h_", "i_"))
 kit.SOFT.update(("peach", "peach_d", "tanned", "tanned_d", "umber", "umber_d", "gobl", "gobl_d", "lips", "red", "red_d", "blue", "blue_d",
                  "green", "green_d", "mossy", "mossy_d", "ochre", "ochre_d", "teal", "teal_d", "violet", "violet_d", "white", "white_d",
                  "sand", "sand_d", "grey", "grey_d", "dark", "dark_d", "denim", "denim_d", "plaid", "plaid_g", "stripes", "stripes_r",
-                 "ruby_c", "leafy", "leafy_d", "autumn", "berry", "chick", "owl", "owl_l", "raven", "wool", "ball_w", "ball_b", "ball_y"))
+                 "stripes_h", "ruby_c", "leafy", "leafy_d", "autumn", "berry", "chick", "owl", "owl_l", "raven", "wool", "ball_w", "ball_b", "ball_y"))
 
 
 def v(*a):
