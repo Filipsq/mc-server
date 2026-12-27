@@ -1005,7 +1005,7 @@ final class Boats implements Part, Deck, Listener {
             return;
         }
         Optional<Vessel> clicked = fleet.values().stream()
-                .filter(vessel -> vessel.isBox(event.getRightClicked()))
+                .filter(vessel -> vessel.isBox(event.getRightClicked()) && !vessel.dive.below())
                 .findFirst();
         if (clicked.isEmpty() || sailor.vessel != null || busy(player)) {
             return;
