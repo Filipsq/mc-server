@@ -117,10 +117,11 @@ class Giant:
         scale(z, angle, row): the colour of a pointed scale on this side, or None."""
         self.rings, self.power, self.sides = (top, bottom, wide), power, sides
         before = {name: len(slats) for name, slats in self.parts.items()}
-        # Where the fish bends, each part reaches a little into the one before, so that there is flesh in the gap and not air.
+        # Where the fish bends, each part reaches a little into the one before, so that there is flesh in the gap and not air. This
+        # flesh lies deeper in the part before and comes up to the skin of its own part, which leaves no slit between the two.
         rows = [(z0, z1, part or self.link((z0 + z1) / 2), lap, 0) for z0, z1 in zip(zs, zs[1:])]
         if part is None:
-            rows += [(cut - 6, cut + .5, f"c{i + 1}", 0, -1) for i, cut in enumerate(self.cuts) if zs[0] < cut < zs[-1]]
+            rows += [(cut - 6, cut + .2, f"c{i + 1}", -.08, -1) for i, cut in enumerate(self.cuts) if zs[0] < cut < zs[-1]]
         self.flesh += [(where, z0, z1, self.rings, power, grow) for z0, z1, where, _, grow in rows]
         x, y, z = self.at(zs[0], 0)
         high = curve(top, (z + self.long / 2) / self.long) - curve(bottom, (z + self.long / 2) / self.long)
@@ -130,8 +131,8 @@ class Giant:
             high = curve(top, (z + self.long / 2) / self.long) - curve(bottom, (z + self.long / 2) / self.long)
             self.add((0, y, z - .8), (0, y, z + .05), x * 1.8, high * .9, (0, 1, 0), tone(z, 0), ("end",), part or self.link(z))
         for row, (z0, z1, where, over, grow) in enumerate(rows):
-            near, far = [self.at(z0, a, grow) for a in sides], [self.at(z1, a, over + grow) for a in sides]
-            faces = ("out", "end") if over else ("out",)
+            near, far = [self.at(z0, a, grow) for a in sides], [self.at(z1, a, over) for a in sides]
+            faces = ("out", "end") if over > 0 else ("out",)
             for i, a in enumerate((sides[0] - 90) / 2 if j < 0 else (sides[j] + (sides[j + 1] if j + 1 < len(sides) else 90)) / 2
                                   for j in range(-1, len(sides))):
                 j = i - 1
@@ -144,13 +145,13 @@ class Giant:
                 colour = tone((z0 + z1) / 2, lone)
                 if colour is None:
                     continue
-                if over:
+                if over > 0:
                     colour = {"out": colour, "": lip((z0 + z1) / 2, lone)}
                 start, end = between(corner[0], corner[1], .5), between(corner[2], corner[3], .5)
                 across = tuple(q - p + s - r for p, q, r, s in zip(*corner))
                 out = smooth.cross(across, smooth.less(end, start))
                 broad = max(smooth.long(smooth.less(corner[1], corner[0])), smooth.long(smooth.less(corner[3], corner[2]))) + .2
-                thick = .8 if not over else over + .5
+                thick = over + .5 if over > 0 else .8
                 sunk = tuple(-v * thick / 2 for v in smooth.one(out))
                 start, end = (tuple(p + q for p, q in zip(v, sunk)) for v in (start, end))
                 self.add(between(start, end, -.02), between(start, end, 1.02), broad, thick, out, colour, faces, where, not middle)
