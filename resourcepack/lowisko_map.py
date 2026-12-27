@@ -11,6 +11,8 @@ Run it alone (python3 resourcepack/lowisko_map.py) to make only these files agai
 import os
 import sys
 
+import lowisko_smooth as smooth
+
 SIZE = 32  # pixels of a mark; it covers 8 pixels of the map
 SHARP = 8  # drawn this many times larger, then made smaller
 
@@ -86,29 +88,13 @@ def star():
     return image.resize((SIZE, SIZE), Image.LANCZOS)
 
 
-def corners(part):
-    """The eight corners of a part of a model where the game draws them: most parts of the rods are turned themselves."""
-    import math
-
-    out, own = [], part.get("rotation")
-    for i in range(8):
-        at = [part[("from", "to")[i >> k & 1]][k] for k in range(3)]
-        if own:
-            k = "xyz".index(own["axis"])
-            u, v, angle, middle = (k + 1) % 3, (k + 2) % 3, math.radians(own["angle"]), own["origin"]
-            p, q = at[u] - middle[u], at[v] - middle[v]
-            at[u], at[v] = middle[u] + p * math.cos(angle) - q * math.sin(angle), middle[v] + p * math.sin(angle) + q * math.cos(angle)
-        out.append(at)
-    return out
-
-
 def turned(shapes, tilt, turn, room):
     """How the game has to turn, move and scale a model of several parts so that it fills ``room`` pixels of a slot."""
     import math
 
     a, t = math.radians(turn), math.radians(tilt)
     seen = []
-    for x, y, z in (at for shape in shapes for part in shape.get("elements", []) for at in corners(part)):
+    for x, y, z in (at for shape in shapes for part in shape.get("elements", []) for at in smooth.corners(part)):
         x, y, z = x - 8, y - 8, z - 8
         x, z = x * math.cos(a) + z * math.sin(a), -x * math.sin(a) + z * math.cos(a)
         seen.append((x, y * math.cos(t) - z * math.sin(t)))
@@ -137,6 +123,18 @@ def whole(g, name):
     return shape
 
 
+def tints(g, name):
+    """What a player can paint is painted in this picture too."""
+    import json
+
+    path = os.path.join(g.NS, "items", "lowisko", f"{name}.json")
+    if not name or not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        found = json.load(f)["model"]
+    return {"tints": found["tints"]} if "tints" in found else {}
+
+
 def thing(g, name, candidates, plain, tilt, turn):
     """``mala_`` for a slot and ``duza_`` for the big picture of a window: our own model if it is there already, or one of the game."""
     for parts in candidates:
@@ -152,9 +150,18 @@ def thing(g, name, candidates, plain, tilt, turn):
             parent = f"mchosting:item/lowisko/{part}" if part else plain
             file = f"{look}{name}" + (f"_{len(pieces)}" if len(parts) > 1 else "")
             g.write_json({"parent": parent, "display": {"gui": gui}}, "models", "item", "lowisko", file + ".json", compact=True)
-            pieces.append({"type": "minecraft:model", "model": f"mchosting:item/lowisko/{file}"})
+            pieces.append({"type": "minecraft:model", "model": f"mchosting:item/lowisko/{file}"} | tints(g, part))
         shown = pieces[0] if len(pieces) == 1 else {"type": "minecraft:composite", "models": pieces}
         g.write_json({"model": shown} | ({"oversized_in_gui": True} if room > 16 else {}), "items", "lowisko", f"{look}{name}.json", compact=True)
+
+
+def shadow_of(g, name):
+    """The two pictures of a thing once more, all dark: for what a player can only dream of so far."""
+    for look, dark in (("mala_", "cien_"), ("duza_", "duzy_cien_")):
+        g.write_json({"parent": f"mchosting:item/lowisko/{look}{name}", "textures": {"p": "mchosting:item/lowisko/paleta_lodki_cien"}},
+                     "models", "item", "lowisko", f"{dark}{name}.json", compact=True)
+        g.write_json({"model": {"type": "minecraft:model", "model": f"mchosting:item/lowisko/{dark}{name}"}}
+                     | ({"oversized_in_gui": True} if look == "duza_" else {}), "items", "lowisko", f"{dark}{name}.json", compact=True)
 
 
 def names(table):
@@ -172,6 +179,8 @@ def names(table):
 def things(g):
     import glob
 
+    from PIL import Image
+
     import lowisko_bait
 
     models = os.path.join(g.NS, "models", "item", "lowisko")
@@ -181,6 +190,12 @@ def things(g):
         parts = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(models, f"lodka_{boat}_*.json")))
         hull = [p for p in parts if p.endswith("_kadlub")]
         thing(g, f"lodz_{boat}", [[f"lodz_{boat}"], [f"lodka_{boat}"], hull], "minecraft:item/oak_boat", 24, -40)
+    dark = Image.new("RGBA", (16, 16))
+    for i in range(256):
+        dark.putpixel((i % 16, i // 16), hexrgb(("#4f8cb4", "#5a99c0", "#457fa6")[i % 3]))
+    g.save(dark, "textures", "item", "lowisko", "paleta_lodki_cien.png")
+    for boat in ("scigacz", "piracki", "widmo"):  # those that are given for a deed, see Deed.java
+        shadow_of(g, f"lodz_{boat}")
     for upgrade in names("Upgrade"):
         thing(g, f"dodatek_{upgrade}", [[f"czesc_{upgrade}"]], "minecraft:item/chest_minecart", 20, -32)
     for lure in names("Lure"):
@@ -190,9 +205,9 @@ def things(g):
     for giant in names("Giant"):
         parts = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(models, f"wielka_{giant}_*.json")))
         for look, dark in (("ikona", False), ("cien", True)):
-            head = [p for p in parts if p.endswith("_cien") == dark and p.split(f"wielka_{giant}_")[1].split("_")[0] in ("c0", "glowa", "cialo")]
+            head = [p for kind in ("cala", "c0") for p in parts if p.endswith("_cien") == dark and p.split(f"wielka_{giant}_")[1].split("_")[0] == kind]
             shapes = [whole(g, head[0])] if head else []
-            gui = turned(shapes, 14, -62, 15.5) if head and shapes[0].get("elements") else None
+            gui = turned(shapes, 14, -122, 15.5) if head and shapes[0].get("elements") else None
             g.write_json({"parent": f"mchosting:item/lowisko/{head[0]}", "display": {"gui": gui}} if gui
                          else {"parent": "minecraft:item/" + ("ink_sac" if dark else "tropical_fish")},
                          "models", "item", "lowisko", f"{look}_wielka_{giant}.json", compact=True)

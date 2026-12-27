@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:model","model":"mchosting:item/lowisko/lodka_kuter_piana"}}
+{"model":{"type":"minecraft:model","model":"mchosting:item/lowisko/lodka_kuter_piana","tints":[{"type":"minecraft:custom_model_data","index":0,"default":13777966},{"type":"minecraft:custom_model_data","index":1,"default":16249832},{"type":"minecraft:custom_model_data","index":2,"default":13121323}]}}

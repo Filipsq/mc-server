@@ -77,12 +77,14 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private final Homes homes = new Homes(this);
     private final Groundbaits groundbaits = new Groundbaits(this);
     private final Birds birds = new Birds(this);
+    private final Races races = new Races(this);
     private final List<Part> parts = List.of(
             new Mood(this),
             new Tackle(this),
             groundbaits,
             new Creel(this),
             boats,
+            races,
             giants,
             chart,
             new Market(this),
@@ -315,6 +317,10 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return birds;
     }
 
+    Races races() {
+        return races;
+    }
+
     /** How far out a place is. An event brings good fish along, also where only small ones live. */
     Reach reach(double x, double z) {
         Reach reach = Sea.reach(x, z);
@@ -506,6 +512,9 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         }
         if (slot == Hotbar.DOOR) {
             exit(player);
+            return;
+        }
+        if (races.racing(player)) {
             return;
         }
         for (Part part : parts) {

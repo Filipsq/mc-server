@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:model","model":"mchosting:item/lowisko/lodka_parowiec_piana"}}
+{"model":{"type":"minecraft:model","model":"mchosting:item/lowisko/lodka_parowiec_piana","tints":[{"type":"minecraft:custom_model_data","index":0,"default":5465983},{"type":"minecraft:custom_model_data","index":1,"default":15249978},{"type":"minecraft:custom_model_data","index":2,"default":13121323}]}}

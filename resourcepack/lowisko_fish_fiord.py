@@ -1,9 +1,11 @@
 """Wielkie Łowisko: the 24 animals of Zamarznięty Fiord: ice, snow, fur and warm lights under the ice."""
 import math
 
-from lowisko import EYE, SHINE, Fish, bump, noise
-from lowisko_fish import both, ease, fin, hump, loft, rays, ridge, split, tube
-from lowisko_fish_kit import ball, cap, drum, fan, hang, lathe, look, poly, rod, spot, wing
+from lowisko import EYE, SHINE, bump, noise
+from lowisko_fish import both, ease, fin, rays
+from lowisko_fish_kit import cap, hang, look
+from lowisko_fish_soft import Soft as Fish
+from lowisko_fish_soft import ball, drum, fan, hump, lathe, loft, poly, ridge, rod, soft, split, spot, strip, tube, wing
 
 ICE, SNOW = "#bfe9ff~120", "#ffffff"
 AURORA = ("#5ff5a0*12", "#46e0d0*12", "#5fb0ff*12", "#9a86ff*12", "#ff86dc*12")
@@ -70,9 +72,9 @@ def szprotka():
         return "#2f5f9a" if up > .45 else "#ffffff" if up < -.5 else "#a9c8e6" if (y + z) % 3 else "#d9ebf9"
     f.torso(18, 9, 6, .4, c, .62, .24)
     ball(f, 0, -.5, -2.5, 4.4, 5.6, 1.6, lambda x, y, z: "#ffffff" if (abs(x) + y + 20) % 4 == 0 else "#e8323c", power=2.4)
-    poly(f, [(-3, 2), (1, 4), (6, 8), (13, 7), (13, 10), (5, 11), (-3, 6)], lambda z, y: "#ffffff" if z % 4 == 0 else "#e8323c", at=(2, 3))
-    f.put(2, 7, 13, 3, 7, 14, "#ffffff")
-    f.put(2, 9, 13, 3, 9, 14, "#ffffff")
+    end = [(3.4, 4.4, -2), (3.8, 6.8, 1), (3.4, 8.6, 4), (3.6, 9.2, 7), (3.2, 8.6, 10), (3.4, 7.4, 12.4), (3.2, 7, 14.4)]  # it flies behind it
+    for i, (a, b) in enumerate(zip(end, end[1:])):
+        strip(f, f.body, a, b, 3.4 - i * .1, 1.5 - i % 2 * .1, "#ffffff" if i % 2 else "#e8323c")
     poly(f, [(1, -3), (3, -7), (6, -6), (7, -2)], "#5f8fc4")
     f.fork(7, 6, rays("#2f5f9a", "#5f8fc4", 1), .6)
     f.eyes(0, -7, 2, "#ffe08a")
@@ -147,9 +149,9 @@ def szklana():
     ball(f, 0, 0, 0, 3.6, 8, 9.4, "#4fc4ff~62", keep=True)
     ball(f, 0, 0, -7, 3, 4, 3, "#dff9ff", power=2.4)
     for s in (1, -1):
-        poly(f, [(-2, 7 * s), (3, 12 * s), (9, 11 * s), (8, 3 * s)], "#7fe0ff~120", edge="#dff9ff")
+        poly(f, [(-2, 7 * s), (3, 12 * s), (9, 11 * s), (8, 3 * s)], "#a5ecff~175", edge="#dff9ff")
     f.put(-1, -1, 8, 0, 0, 9, bone, f.tail)
-    fan(f, 9, 0, 8, 7, "#7fe0ff~120", "#dff9ff")
+    fan(f, 9, 0, 8, 7, "#a5ecff~175", "#dff9ff")
     f.eyes(0, -8, 2, "#ffffff")
     return f
 
@@ -170,7 +172,8 @@ def lyzwiarka():
     poly(f, [(-5, 4), (-4, 8), (-1, 9), (0, 4)], "#b98aff", edge="#ffe3f4")
     fan(f, 8, 0, 8, 7, "#cfa8ff", "#ffe3f4", notch=.3)
     f.eyes(1, -7, 2, "#ffffff")
-    both(f, [(4, 4, -8), (4, 4, -6)], "#5f3a9a")
+    for z in (-7.6, -6, -4.4):  # eyelashes
+        strip(f, f.body, (3, 3.8, z * .6 - 2.4), (4.4, 6, z), .8, .6, "#5f3a9a", (-1, 1, 0), mirror=True)
     spot(f, -1, -7, -1, -6, "#ff7fc0")
     return f
 
@@ -216,6 +219,7 @@ def zebacz():
             f.body[x, -3, z + 1] = SNOW
     for x in (-3, -1, 0, 2):
         f.put(x, -4 + (x % 2), -18, x, -1, -17, SNOW)
+    f.put(-4, -4, -17, 3, -2, -15, "#5a1f2f")
     ridge(f, -8, [2, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2], rays("#4a6d8c", "#8fb0c8"))
     ridge(f, 2, [2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2], rays("#4a6d8c", "#8fb0c8"), True)
     wing(f, 4, 5, lambda s: (-3 - s, -8 + s, -4 + 2 * s), lambda i, z: "#8fb0c8")
@@ -231,11 +235,9 @@ def krabsniezny():
     ball(f, 0, 6, 1, 6.6, 3.6, 5.6, lambda x, y, z: "#ffe3cf" if y < 5 else "#ff8a4f", power=2.6)
     cap(f, lambda x, z: math.hypot(x + .5, z - .5) < 5 and noise(x // 2, 0, z // 2, 4) < .8, SNOW)
     for root, knee, foot in ((-3, -7, -13), (0, -2, -4), (3, 4, 6), (5, 9, 16)):  # very long legs
-        for i in range(4):  # up to the knee
-            both(f, [(6 + i, 7 + i, round(root + (knee - root) * i / 3) + d) for d in (0, 1)], "#ff8a4f")
-        for i in range(4):  # and far down
-            z = round(knee + (foot - knee) * (i + .5) / 4)
-            both(f, [(10 + i // 2, y, z + d) for y in range(5 - i * 6, 11 - i * 6) for d in (0, 1)], ("#ff8a4f", "#ff8a4f", "#ffffff", "#d95f33")[i])
+        way = [(5, 6.6, root + 1), (10, 11, knee + 1)] + [(10 + 2.4 * u, 11 - 24 * u, knee + 1 + (foot - knee) * u) for u in (.45, .72, 1)]
+        for i, (a, b) in enumerate(zip(way, way[1:])):
+            rod(f, [a, b], (1.05, 1, .95, .8)[i], ("#ff8a4f", "#ff9d66", "#ffffff", "#d95f33")[i], mirror=True)
     for x in (-4, 2):
         f.put(x, 7, -7, x + 1, 9, -5, "#ff8a4f")
         f.put(x, 10, -8, x + 1, 11, -6, EYE)
@@ -250,13 +252,14 @@ def krabsniezny():
 def kalmar():
     f = Fish(5)
     def c(t, up, side, x, y, z):
-        if side > .5 and (y + z * 2) % 7 == 0: return "#7ffcff*13"
         return "#ffffff" if up < -.5 else "#9a8fe8" if up > .35 else "#c3bcff"
     loft(f, -19, 2, lambda t: 0, lambda t: 1 + 4.4 * ease(t * 1.5), lambda t: 1 + 4 * ease(t * 1.5), c)
+    for y, z in ((1, -13), (-2, -10), (2, -8), (0, -5), (-2, -3), (2, -2)):  # it glows in the dark
+        spot(f, y, z, y, z, "#7ffcff*13")
     for s in (1, -1):  # an arrow
         poly(f, [(-20, 0), (-13, 10 * s), (-8, 9 * s), (-9, 3 * s)], "#9a8fe8", edge="#ffffff")
     ball(f, 0, 0, 3.4, 4.2, 4, 3, "#c3bcff", power=2.6)
-    f.eyes(-1, 2, 3, "#ffe08a")
+    f.eyes(-1, -.6, 3, "#ffe08a")
     for x, y, long in ((-3, 2, 11), (-1, 3, 13), (1, 2, 11), (-3, -1, 12), (2, -1, 14), (-2, -3, 12), (0, -3, 10)):
         f.put(x, y, 5, x + 1, y + 1, 5 + long, "#c3bcff" if x % 2 else "#9a8fe8", f.tail)
         f.put(x, y + (1 if y > 0 else -1), 5 + long, x + 1, y + (2 if y > 0 else 0), 7 + long, "#ffffff", f.tail)
@@ -320,14 +323,13 @@ def aniolek():
     lathe(f, 0, 0, -15, -6, lambda t: .8 + 2.6 * t, "#cdf3ff~95", f.tail)
     f.put(-1, -13, -1, 0, -6, 0, "#ffb03a*15", f.tail)
     ball(f, 0, 10, -.5, 4.2, 3.6, 4.2, "#e6fbff", power=2.4)
-    both(f, [(1, 14, -2), (2, 15, -2), (2, 16, -3), (2, 17, -3)], "#ff8a5a")
+    strip(f, f.body, (1.5, 12.8, -2), (3.6, 18, -4), 1, 1, "#ff8a5a", mirror=True)
     f.eyes(9, -3, 3, None)
     spot(f, 7, -2, 7, -1, "#ff9eb0")
     f.put(-1, 7, -5, 0, 7, -5, "#ff5a6e")
-    wing(f, 3, 12, lambda s: (3 + 9 * s * (1.35 - s) + 3 * s, -1 + 2 * s, 5 + 7 * s * (1.4 - s)), lambda i, z: "#ffffff" if i in (0, 11) or z > 8 else "#a9e9ff~130")
-    lathe(f, 0, 0, 20, 20, lambda t: 4.4, "#ffe36e*15")  # a halo, of course
-    for p in [p for p in f.body if p[1] == 20 and math.hypot(p[0] + .5, p[2] + .5) < 3]:
-        del f.body[p]
+    for i, (x, y, z) in enumerate(((8.6, 16, 11), (10.6, 11.4, 13.6), (10.8, 6.4, 14.8), (9, 1.8, 14))):  # wings with feathers
+        strip(f, f.body, (1.6, 5.2 - i * 1.4, 1 + i * .2), (x, y, z), 4, 1.5 - i * .16, "#8fdcff" if i % 2 else "#d3f5ff", (1, -.1, -.6), True, tip="#ffffff")
+    drum(f, "y", 0, 20.5, 0, 4.6, .5, "#ffe36e*15", hole=3)  # a halo, of course
     return f
 
 
@@ -503,20 +505,21 @@ def krolowasniegu():
         if up < -.45: return "#ffffff"
         return "#c3efff" if up < .4 else "#6fc0f0"
     f.torso(22, 10, 7, .38, c, .55, .26)
-    veil, frost = lambda z, y: "#ffffff*14" if z in (4, 10) and y % 7 == 0 else "#b3e6ff~125", "#ffffff"
-    for s, part, shape in ((1, f.body, [(-3, 4), (0, 13), (6, 19), (13, 21), (10, 14), (9, 7), (8, 2)]),
-                           (-1, f.body, [(-3, 4), (0, 11), (6, 16), (12, 18), (9, 10), (8, 2)]),
-                           (1, f.tail, [(9, 1), (13, 8), (21, 16), (23, 17), (21, 10), (18, 4), (14, 0)]),
-                           (-1, f.tail, [(9, 1), (13, 8), (21, 16), (23, 17), (21, 10), (18, 4), (14, 0)])):  # veils, and her long train
-        poly(f, [(z, y * s) for z, y in shape], veil, part, edge=frost, rims=((-1, 0), (0, s)))
-    f.put(-1, -1, 9, 0, 0, 21, frost, f.tail)
+    veil, frost = ("#8fd4ff~165", "#b9e6ff~165"), "#ffffff"
+    for s in (1, -1):  # veils, and her long train
+        for i, (root, tip, wide) in enumerate((((-1, 3), (0, 11), 4.6), ((2, 3), (5, 15), 5.6), ((5, 2), (11, 17.5), 6.2))):
+            strip(f, f.body, (0, root[1] * s, root[0]), (0, tip[1] * s, tip[0]), wide, 1.2 - i * .15, veil[i % 2], tip=frost)
+        for i, (tip, wide) in enumerate((((16.5, 16), 6.2), ((20, 11), 6), ((21.6, 5.6), 5.8))):
+            strip(f, f.tail, (0, .8 * s, 9), (0, tip[1] * s, tip[0]), wide, 1.3 - i * .15, veil[1 - i % 2], tip=frost)
+    strip(f, f.tail, (0, 0, 8.5), (0, 0, 22), 3, 1.5, frost)
     drum(f, "z", 0, 0, -3, 5.6, 1.4, "#ffffff")  # a collar of fur
     for i, (z, high) in enumerate(((-10, 3), (-8, 5), (-6, 8), (-4, 5))):  # her crown of ice
         f.put(-1, 4, z, 0, 4 + high, z + 1, "#9ff0ff*13")
     f.put(-1, 8, -6, 0, 9, -5, "#ff6fb8*15")
-    wing(f, 3, 7, lambda s: (-2 - s, -4 + 2 * s, 2 + 6 * s), lambda i, z: frost if i == 6 else "#b3e6ff~125")
+    wing(f, 3, 7, lambda s: (-2 - s, -4 + 2 * s, 2 + 6 * s), lambda i, z: frost if i == 6 else "#b9e6ff")
     f.eyes(0, -9, 2, "#ffffff")
-    both(f, [(4, 2, -10), (4, 2, -8)], "#5f4fb8")  # eyelashes
+    for z in (-9.4, -7.8, -6.2):  # eyelashes
+        strip(f, f.body, (2.4, 2.7, z * .6 - 3.1), (3.8, 4.7, z), .8, .6, "#5f4fb8", (-1, 1, 0), mirror=True)
     spot(f, -2, -8, -2, -7, "#ff9ed0")
     f.put(-1, -2, -12, 0, -2, -11, "#ff5a8f")
     return f
@@ -524,7 +527,6 @@ def krolowasniegu():
 
 def rumak():
     f = Fish(9)
-    aurora = lambda k: AURORA[max(0, min(4, int(k)))]
     def c(s, up, side, x, y, z):
         if s > .5: return "#7fd4ff" if (z + y) % 4 == 0 else "#ffffff" if up < -.3 else "#b3e6ff"
         return "#dff4ff" if up < -.2 else "#ffffff"
@@ -537,24 +539,22 @@ def rumak():
     both(f, [(1, 15, -9), (1, 16, -9), (1, 17, -9), (2, 15, -9), (2, 16, -9)], "#cfe4ff")
     for i in range(4):  # a horn of light
         f.put(-1, 15 + i * 2, -13 - i, 0, 16 + i * 2, -12 - i, "#fff6b0*15" if i % 2 else "#9ff5ff*15")
-    poly(f, [(-13, 15), (-10, 19), (-7, 17), (-4, 17), (-3, 13), (0, 12), (0, 8), (3, 7), (2, 3), (-2, 4), (-5, 8), (-7, 13)],
-         lambda z, y: aurora((y - 3) / 3.2), at=(-2, 1), keep=False)
-    poly(f, [(-2, 3), (1, 9), (4, 6), (6, 8), (8, 4), (7, 1)], lambda z, y: aurora((y - 1) / 1.7))
+    for i, (z, y) in enumerate(((-12, 14.4), (-9.6, 13.4), (-8, 11), (-6.6, 8.4), (-5, 6), (-3, 4.2), (0, 2.6))):  # its mane has all colours of the northern lights
+        strip(f, f.body, (0, y, z), (0, y + 4.6 - i * .5, z + 6.4 - i * .3), 3.4, 3.4 - i % 3 * .3, AURORA[4 - i % 5])
     for s, joints in ((1, ((-5, -2), (-12, 0), (-13, -6))), (-1, ((-5, -4), (-11, -5), (-14, -10)))):  # it gallops
         x = 3 if s > 0 else -4
         (z1, y1), (z2, y2), (z3, y3) = joints
         rod(f, [(x + .5, y1, z1), (x + .5, y2, z2), (x + .5, y3, z3)], 1.05, "#dff4ff")
         f.put(x - 1, y3 - 2, z3 - 1, x + 1, y3 - 1, z3 + 1, "#7ff0ff*13")
     split(f)
-    for shape in ([(17, 5), (18, 13), (22, 20), (23, 14), (21, 7), (19, 4)], [(18, 4), (22, 4), (23, 0), (20, 1)],
-                  [(18, 4), (19, -3), (22, -11), (23, -4), (21, 3)]):
-        poly(f, shape, lambda z, y: aurora((y + 10) / 6), f.tail, at=(-2, 1), keep=False)
+    for i, (z, y) in enumerate(((21.6, 18), (23, 12.6), (23.4, 6), (23, -.6), (21.6, -7), (19.4, -11.6))):
+        strip(f, f.tail, (0, 4.6 - i * .3, 17), (0, y, z), 3.6, 3 - i % 3 * .3, AURORA[i % 5])
     f.eyes(12, -13, 2, "#8ff5ff")
     return f
 
 
-FISH = {"karmazyn": karmazyn, "tasza": tasza, "igla": igla, "szprotka": szprotka, "kostka": kostka, "golec": golec,
+FISH = soft({"karmazyn": karmazyn, "tasza": tasza, "igla": igla, "szprotka": szprotka, "kostka": kostka, "golec": golec,
         "soplowka": soplowka, "szklana": szklana, "lyzwiarka": lyzwiarka, "lodowka": lodowka, "zebacz": zebacz,
         "krabsniezny": krabsniezny, "kalmar": kalmar, "futrzak": futrzak, "balwanek": balwanek, "aniolek": aniolek,
         "renifer": renifer, "pingwin": pingwin, "sniezynka": sniezynka, "mamut": mamut, "lampion": lampion,
-        "lodolamacz": lodolamacz, "krolowasniegu": krolowasniegu, "rumak": rumak}
+        "lodolamacz": lodolamacz, "krolowasniegu": krolowasniegu, "rumak": rumak})

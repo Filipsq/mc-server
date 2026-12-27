@@ -6,7 +6,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -46,6 +48,12 @@ final class Vessel {
     /** Ticks at the berth until it lies still. */
     private static final int CALM = 60;
 
+    /**
+     * Degrees a screw turns in a tick at most. The games of the players draw the shorter way from pose to pose, so with half a
+     * turn between two of them it would seem to run backwards.
+     */
+    private static final double WHIRL = 45;
+
     /** How far away a boat is seen, as a part of the usual 64 blocks. */
     private static final float SIGHT = 2.5f;
 
@@ -69,16 +77,42 @@ final class Vessel {
     /** Whether it sprints now, see {@link Sprint}. */
     boolean sprints;
 
+    /** Times its speed with what only this boat can do, see {@link Feats}. */
+    double boost = 1;
+
+    /** How far its oars swing, as a part of the most they can. */
+    double swing = 1;
+
+    /** What the {@link Trait}s of the boats remember; each boat uses only its own. */
+    final Leap leap = new Leap();
+
+    final Turbo turbo = new Turbo();
+    final Net net = new Net(RandomGenerator.getDefault());
+    final Dive dive = new Dive();
+    final Salute salute = new Salute();
+
+    /** Ticks until its {@link Engine} is heard again. */
+    int hummed;
+
+    /** Borrowed for a race: every water carries it, and nothing its captain has learned or bought makes it better. */
+    boolean lent;
+
+    /** Nobody can steer it yet: it waits for the start of a race. */
+    boolean held;
+
     /** Ticks the captain has held a key while a line was out. */
     int pushing;
 
     private int ticks;
     private double lean;
     private double rise;
+    private double lift;
     private double shake;
     private double sail;
     private double roll;
     private double stroke;
+    private double screw;
+    private double flown;
     private double pullX;
     private double pullZ;
     private double pull;
@@ -86,13 +120,16 @@ final class Vessel {
     private boolean moored;
     private int calm;
 
-    Vessel(Plugin plugin, World world, UUID owner, Boat boat, List<Float> fitted, Hull hull) {
+    Vessel(Plugin plugin, World world, UUID owner, Boat boat, List<Float> fitted, List<Integer> colours, Hull hull) {
         this.plugin = plugin;
         this.world = world;
         this.owner = owner;
         this.boat = boat;
         this.look = BoatLook.of(boat);
         this.hull = hull;
+        if (boat.trait == Trait.START) {
+            hull.lighten();
+        }
         // Not all boats rock in step.
         this.ticks = (owner.hashCode() & 0xFF) * 2;
         seats = new ItemDisplay[look.seats().size()];
@@ -120,7 +157,7 @@ final class Vessel {
             });
             seats[i].addPassenger(boxes[i]);
         }
-        fit(fitted);
+        fit(fitted, colours);
         pose(1);
     }
 
@@ -145,15 +182,33 @@ final class Vessel {
         return item;
     }
 
-    /** Shows how far every {@link Upgrade} is, in the order of its constants. */
-    void fit(List<Float> fitted) {
-        ItemStack item = item(plugin, look.pieces().getFirst().model());
+    /** The colours a boat is painted with, for those of its models that can be painted; see {@link Paintwork}. */
+    static void colour(ItemStack item, List<Integer> colours) {
         item.editMeta(meta -> {
             var data = meta.getCustomModelDataComponent();
-            data.setFloats(fitted);
+            data.setColors(colours.stream().map(Color::fromRGB).toList());
             meta.setCustomModelDataComponent(data);
         });
-        pieces.getFirst().setItemStack(item);
+    }
+
+    /**
+     * Shows what the shipwright and the painter have done to it.
+     *
+     * @param fitted how far every {@link Upgrade} is, in the order of its constants
+     */
+    void fit(List<Float> fitted, List<Integer> colours) {
+        for (int i = 0; i < pieces.size(); i++) {
+            ItemStack item = item(plugin, look.pieces().get(i).model());
+            colour(item, colours);
+            if (i == 0) {
+                item.editMeta(meta -> {
+                    var data = meta.getCustomModelDataComponent();
+                    data.setFloats(fitted);
+                    meta.setCustomModelDataComponent(data);
+                });
+            }
+            pieces.get(i).setItemStack(item);
+        }
         // Some light of its own, so that it is not black at night, more with a better lamp; the sky gives the rest.
         int lamp = Math.min(15, 6 + 3 * fitted.get(Upgrade.LATARNIA.ordinal()).intValue());
         pieces.forEach(piece -> piece.setBrightness(new Display.Brightness(lamp, 15)));
@@ -172,13 +227,13 @@ final class Vessel {
             hull.tow(pullX, pullZ, pull);
             pull = 0;
         }
-        hull.sail(
-                helm,
-                Math.min(most, sprints ? speed * Sprint.FAST : speed),
-                turn,
-                hold,
-                Edge.at(hull.x(), hull.z(), boat));
+        hull.sail(helm, Math.min(most, speed * Math.max(boost, sprints ? Sprint.FAST : 1)), turn, hold, edge());
         follow();
+    }
+
+    /** The current that turns it back here. The boats of the races come everywhere, like the one that sails all waters. */
+    private Optional<Edge> edge() {
+        return Edge.at(hull.x(), hull.z(), lent ? Boat.WIDMO : boat);
     }
 
     /** It does not sail in this tick, it is brought to a place. */
@@ -191,12 +246,15 @@ final class Vessel {
     private void follow() {
         ticks++;
         double fast = Math.clamp(hull.ahead() / speed, -1, Sprint.FAST);
-        lean += (Math.clamp(hull.spin() * 1.9, -7, 7) - lean) * 0.12;
-        rise += (fast * Math.abs(fast) * 2.6 - rise) * 0.08;
+        lean += (Trim.lean(boat, hull.spin()) - lean) * 0.12;
+        rise += (Trim.bow(boat, fast) - rise) * 0.08;
+        lift += (Trim.lift(boat, fast) - lift) * 0.08;
         shake = hull.bump() > 0.08 ? Math.min(3, hull.bump() * 6) : shake * 0.88;
         sail += (Math.clamp(-hull.spin() * 9, -38, 38) + 7 * Math.sin(ticks * 0.021) - sail) * 0.06;
         roll += hull.ahead() * 38;
-        stroke += Math.abs(hull.ahead()) * 0.55 + (Math.abs(hull.spin()) > 0.4 ? 0.06 : 0);
+        stroke += row();
+        screw += Math.clamp(hull.ahead() * 76, -WHIRL, WHIRL);
+        flown += Math.abs(hull.ahead()) * 0.4;
         for (int i = 0; i < seats.length; i++) {
             // Whoever rides it stays on it.
             seats[i].teleport(place(i));
@@ -244,9 +302,9 @@ final class Vessel {
         pieces.forEach(piece -> piece.setInterpolationDuration(ticks));
     }
 
-    /** A sprint begins: the bow lifts and the boat leaps ahead. */
+    /** A sprint begins: the bow lifts and the boat leaps ahead; with a turbo on it is not far to the speed of a sprint. */
     void sprint() {
-        hull.push(speed * 0.45);
+        hull.push(Math.clamp(speed * Sprint.FAST - hull.ahead(), 0, speed * 0.45));
     }
 
     private double waves() {
@@ -257,18 +315,38 @@ final class Vessel {
         };
     }
 
-    /** How high the waves lift it. */
-    private double heave() {
-        return waves() * (0.035 * Math.sin(ticks * 0.071) + 0.02 * Math.sin(ticks * 0.113 + 2));
+    /** How much of the waves is left where it is: below the water it is calm. */
+    private double swell() {
+        return waves() / (1 + dive.depth());
+    }
+
+    /** How high it is over its place on still water: on the waves, on its own bow wave, in a leap or below. */
+    private double height() {
+        return swell() * (0.035 * Math.sin(ticks * 0.071) + 0.02 * Math.sin(ticks * 0.113 + 2))
+                + lift
+                + leap.height()
+                - dive.depth();
+    }
+
+    /** Whether it lies in the water as boats do, and neither flies nor dives. */
+    boolean floats() {
+        return !leap.flies() && !dive.below();
+    }
+
+    /** Whether it goes faster than its engine alone can. */
+    boolean rushes() {
+        return sprints || turbo.on();
     }
 
     /** The turn of the boat with its rocking; {@code ahead} ticks from now. */
     private Quaternionf turned(int ahead) {
         double time = ticks + ahead;
         // The longer the boat, the calmer it lies.
-        double small = waves() * 5 / (2 + look.length());
+        double small = swell() * 5 / (2 + look.length());
         double nose = small * (0.8 * Math.sin(time * 0.053 + 1) + 0.4 * Math.sin(time * 0.09))
                 + rise
+                + leap.nose()
+                + dive.nose()
                 + shake * Math.sin(ticks * 1.1);
         double side = small * (1.2 * Math.sin(time * 0.061) + 0.5 * Math.sin(time * 0.1 + 0.7)) + lean;
         return new Quaternionf()
@@ -280,7 +358,7 @@ final class Vessel {
     /** Where a seat is now. */
     private Location place(int seat) {
         Vector3f at = turned(0).transform(new Vector3f(look.seats().get(seat)));
-        return new Location(world, hull.x() + at.x, WATER + heave() + at.y, hull.z() + at.z, 0, 0);
+        return new Location(world, hull.x() + at.x, WATER + height() + at.y, hull.z() + at.z, 0, 0);
     }
 
     private void pose(int ahead) {
@@ -297,8 +375,9 @@ final class Vessel {
                 // It lies flat on the water and does not rock with the boat.
                 own = new Quaternionf().rotateY((float) -Math.toRadians(hull.yaw() + hull.spin()));
                 joint = own.transform(new Vector3f(piece.joint())).sub(turned.transform(new Vector3f(captain)));
-                joint.y -= (float) heave();
-                float grown = (float) Math.clamp((hull.ahead() - 0.03) * 5, 0.001, sprints ? 1.35 : 1);
+                joint.y -= (float) height();
+                double most = floats() ? rushes() ? 1.35 : 1 : 0.001;
+                float grown = (float) Math.clamp((hull.ahead() - 0.03) * 5, 0.001, most);
                 size.mul(0.72f + 0.28f * grown, grown, grown * (1 + 0.06f * (float) Math.sin(ticks * 0.55)));
             }
             ItemDisplay display = pieces.get(i);
@@ -310,17 +389,23 @@ final class Vessel {
     /** A place on the boat in the world: blocks to the left, up from the water, and ahead of the middle. */
     Location at(double left, double up, double ahead) {
         Vector3f at = turned(0).transform(new Vector3f((float) left, (float) up, (float) ahead));
-        return new Location(world, hull.x() + at.x, WATER + heave() + at.y, hull.z() + at.z);
+        return new Location(world, hull.x() + at.x, WATER + height() + at.y, hull.z() + at.z);
     }
 
-    /** How far the oars are in their round; it grows by 2π from stroke to stroke. */
-    double stroke() {
-        return stroke;
+    /** Whether the oars go into the water in this tick. */
+    boolean pulls() {
+        double before = stroke - row();
+        return Math.floor(stroke / (Math.PI * 2)) > Math.floor(before / (Math.PI * 2));
+    }
+
+    /** How far the oars turn in a tick, in radians; a long boat has long oars and needs fewer strokes. */
+    private double row() {
+        return Math.abs(hull.ahead()) * (boat == Boat.SMOCZA ? 0.3 : 0.55) + (Math.abs(hull.spin()) > 0.4 ? 0.06 : 0);
     }
 
     private Quaternionf motion(BoatLook.Motion motion) {
         Quaternionf own = new Quaternionf();
-        double rows = Math.min(1, Math.abs(hull.ahead()) / Math.max(0.05, speed) * 1.6);
+        double rows = Math.min(1, Math.abs(hull.ahead()) / Math.max(0.05, speed) * 1.6) * swing;
         return switch (motion) {
             case STILL, FOAM -> own;
             case SAIL -> own.rotateY((float) Math.toRadians(sail));
@@ -328,6 +413,13 @@ final class Vessel {
                 own.rotateY((float) Math.toRadians(Math.clamp(hull.spin() * 14, -40, 40) + 3 * Math.sin(ticks * 0.05)))
                         .rotateX(-0.42f);
             case WHEEL -> own.rotateX((float) Math.toRadians(roll));
+            case SCREW -> own.rotateZ((float) Math.toRadians(screw));
+            case FLAG -> {
+                // The faster the boat, the faster it flutters.
+                double wind = ticks * 0.13 + flown;
+                yield own.rotateY((float) (0.12 + 0.2 * Math.sin(wind) + 0.1 * Math.sin(wind * 2.4)));
+            }
+            case RADAR -> own.rotateY((float) (ticks * 0.06));
             // The blade goes back in the water and forward over it.
             case OAR_LEFT -> oar(own, 1, rows);
             case OAR_RIGHT -> oar(own, -1, rows);
@@ -379,6 +471,10 @@ final class Vessel {
         for (Interaction box : boxes) {
             player.showEntity(plugin, box);
         }
+    }
+
+    boolean aboard(Player player) {
+        return Arrays.asList(riders).contains(player.getUniqueId());
     }
 
     boolean seated(Player player) {

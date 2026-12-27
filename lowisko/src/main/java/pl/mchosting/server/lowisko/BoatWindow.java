@@ -2,21 +2,32 @@ package pl.mchosting.server.lowisko;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
-/** The shipwright: boats, and on a second page what can be fitted to them. */
+/**
+ * The shipwright: a shelf for every {@link Boat.Kind}, and one with what can be fitted to all boats. The shelves are tabs in
+ * the first row; one thing is chosen below them and shown big. Another button leads to the painter.
+ */
 final class BoatWindow extends Window {
 
     private static final int FIRST = 9;
+    /** The first slots of the four shelves, and the end of the row. */
+    private static final int[] TABS = {0, 2, 5, 7, 9};
+
+    private static final int FITTINGS = Boat.Kind.values().length;
+
     private static final int[] BIG = {18, 19, 20, 27, 28, 29, 36, 37, 38};
     private static final int MIDDLE = 28;
 
     /** The fastest boat with the best engine, for the length of the bar. */
-    private static final double FASTEST = 14;
+    private static final double FASTEST = 15;
 
     private static final Material[] TOOLS = {
         Material.PRISMARINE_SHARD, Material.BARREL, Material.LANTERN, Material.HEART_OF_THE_SEA, Material.LEAD
@@ -27,7 +38,7 @@ final class BoatWindow extends Window {
 
     private final Upgrade upgrade;
 
-    /** Those one can buy, and those the player was given. */
+    /** The shelf the boat is on. */
     private final List<Boat> fleet;
 
     private BoatWindow(LowiskoPlugin game, Player player, Journal journal, Boat boat, Upgrade upgrade) {
@@ -35,16 +46,38 @@ final class BoatWindow extends Window {
         this.boat = boat;
         this.upgrade = upgrade;
         this.fleet = Arrays.stream(Boat.values())
-                .filter(one -> one.price > 0 || journal.boats.contains(one))
+                .filter(one -> boat == null || one.kind == boat.kind)
                 .toList();
     }
 
     static BoatWindow boats(LowiskoPlugin game, Player player, Journal journal) {
-        Boat next = Arrays.stream(Boat.values())
-                .filter(boat -> boat.price > 0 && !journal.boats.contains(boat))
-                .findFirst()
+        return new BoatWindow(game, player, journal, first(journal), null);
+    }
+
+    static BoatWindow boats(LowiskoPlugin game, Player player, Journal journal, Boat boat) {
+        return new BoatWindow(game, player, journal, boat, null);
+    }
+
+    /** What the player most likely came for: the best boat they can afford now, or the one they sail. */
+    static Boat first(Journal journal) {
+        return Arrays.stream(Boat.values())
+                .filter(boat -> boat.price > 0
+                        && !journal.boats.contains(boat)
+                        && journal.purse.minus(boat.price).isPresent())
+                .max(Comparator.comparingLong(boat -> boat.price))
                 .orElse(journal.boat);
-        return new BoatWindow(game, player, journal, next, null);
+    }
+
+    /** What one sees first on a shelf: the own boat, else the first one that is still missing. */
+    static Boat first(Journal journal, Boat.Kind kind) {
+        List<Boat> shelf =
+                Arrays.stream(Boat.values()).filter(boat -> boat.kind == kind).toList();
+        return shelf.contains(journal.boat)
+                ? journal.boat
+                : shelf.stream()
+                        .filter(boat -> !journal.boats.contains(boat))
+                        .findFirst()
+                        .orElse(shelf.getLast());
     }
 
     private BoatWindow with(Boat other) {
@@ -62,11 +95,18 @@ final class BoatWindow extends Window {
 
     @Override
     String under() {
-        return boat != null ? "Łódki na każde morze" : "Ulepszenia łódki";
+        return "";
     }
 
     @Override
     void paint(WindowArt art) {
+        for (int tab = 0; tab <= FITTINGS; tab++) {
+            int wide = TABS[tab + 1] - TABS[tab];
+            double x = 7.25 + TABS[tab] * 18;
+            boolean open = tab == (boat != null ? boat.kind.ordinal() : FITTINGS);
+            art.picture((wide > 2 ? "polka_szeroka_" : "polka_") + (open ? "tak" : "nie"), 21, x);
+            art.middle(WindowArt.Size.M, 24, x + wide * 9 - 0.25, shelf(tab), WindowArt.WHITE);
+        }
         int count = boat != null ? fleet.size() : Upgrade.values().length;
         int left = (9 - count) / 2;
         for (int i = 0; i < 9; i++) {
@@ -79,19 +119,38 @@ final class BoatWindow extends Window {
             } else if (boat != null) {
                 Boat one = fleet.get(place);
                 RodWindow.card(art, x, chosen, one == journal.boat, journal.boats.contains(one));
+                if (dream(one)) {
+                    art.picture("zamek", 45, x + 9.5);
+                }
             } else {
                 Upgrade one = Upgrade.values()[place];
                 RodWindow.card(art, x, chosen, false, journal.level(one) == one.most());
             }
         }
-        art.picture("nisza", 54, 7).picture("opis", 54, 63).picture("pol_niebieski", 107, 25);
-        art.middle(WindowArt.Size.M, 113, 51.5, boat != null ? "Dodatki" : "Łódki", WindowArt.WHITE);
+        art.picture("nisza", 54, 7).picture("opis", 54, 63);
+        boolean paints = canvas().isPresent();
+        art.picture(paints ? "pol_malarz" : "pol_szary", 107, 25);
+        art.middle(WindowArt.Size.M, 113, paints ? 58 : 51.5, "Maluj", WindowArt.WHITE);
         art.picture("notatka", 128, 7);
         if (boat != null) {
             boat(art);
         } else {
             upgrade(art);
         }
+    }
+
+    static String shelf(int tab) {
+        return tab == FITTINGS ? "Dodatki" : Boat.Kind.values()[tab].label;
+    }
+
+    /** Not there yet and not for sale: it is shown as a dark picture. */
+    private boolean dream(Boat one) {
+        return one.price == 0 && !journal.boats.contains(one);
+    }
+
+    /** What the painter would work on now. */
+    private Optional<Boat> canvas() {
+        return Paintwork.canvas(journal, boat != null ? boat : journal.boat);
     }
 
     private void boat(WindowArt art) {
@@ -118,7 +177,7 @@ final class BoatWindow extends Window {
             art.picture(sign, 89, 68 + water.ordinal() * 24);
         }
         boolean mine = journal.boats.contains(boat);
-        boolean rich = journal.purse.minus(boat.price).isPresent();
+        boolean rich = !dream(boat) && journal.purse.minus(boat.price).isPresent();
         art.picture(
                 mine
                         ? boat == journal.boat ? "guzik_szary" : "guzik_niebieski"
@@ -127,21 +186,55 @@ final class BoatWindow extends Window {
                 79);
         if (mine) {
             art.middle(WindowArt.Size.M, 113, 124, boat == journal.boat ? "Pływasz nią" : "Wybierz", WindowArt.WHITE);
+        } else if (dream(boat)) {
+            art.picture("zamek_duzy", 87, 43);
+            art.middle(WindowArt.Size.M, 113, 124, "Do zdobycia", WindowArt.WHITE);
         } else {
             RodWindow.price(art, 124, "Kup", boat.price, rich);
         }
-        art.text(WindowArt.Size.M, 133, 13, "Dokąd dopłynie?", WindowArt.GOLD);
-        List<String> where = new ArrayList<>();
-        for (Island island : Island.values()) {
-            if (boat.sails(island.water)) {
-                where.add(island.label);
-            }
+        Told told = told(boat, !mine);
+        art.text(WindowArt.Size.M, 133, 13, told.head(), WindowArt.GOLD);
+        for (int i = 0; i < told.lines().size(); i++) {
+            Line line = told.lines().get(i);
+            art.text(WindowArt.Size.S, 146 + i * 10, 13, line.words(), line.colour());
         }
-        List<String> lines = WindowArt.lines(WindowArt.Size.S, String.join(", ", where) + ".", 150);
-        int[] tops = {146, 156, 166, 176};
-        for (int i = 0; i < Math.min(tops.length, lines.size()); i++) {
-            art.text(WindowArt.Size.S, tops[i], 13, lines.get(i), WindowArt.WHITE);
+    }
+
+    record Line(String words, int colour) {}
+
+    /** What stands on the plate below: a headline and at most four lines. */
+    record Told(String head, List<Line> lines) {}
+
+    /** What only this boat can do and where it can go; for one that is given for a deed first of all how to get it. */
+    static Told told(Boat boat, boolean missing) {
+        Optional<Deed> deed = Deed.of(boat).filter(each -> missing);
+        boolean special = boat.trait != Trait.BRAK;
+        List<Line> lines = new ArrayList<>();
+        deed.ifPresent(each -> lines.addAll(lines(each.words, WindowArt.GREEN)));
+        if (special) {
+            lines.addAll(lines(
+                    deed.isPresent() ? boat.trait.label + ": " + boat.trait.words : boat.trait.words, WindowArt.WHITE));
         }
+        List<String> where = Arrays.stream(Island.values())
+                .filter(island -> boat.sails(island.water))
+                .map(island -> island.label)
+                .toList();
+        if (where.size() == Island.values().length) {
+            lines.addAll(lines("Dopłynie wszędzie.", special ? WindowArt.SOFT : WindowArt.WHITE));
+        } else if (special) {
+            lines.addAll(
+                    lines("Dopłynie na " + where.size() + " z " + Island.values().length + " wysp.", WindowArt.SOFT));
+        } else {
+            lines.addAll(lines(String.join(", ", where) + ".", WindowArt.WHITE));
+        }
+        String head = deed.isPresent() ? "Jak zdobyć?" : special ? boat.trait.label : "Dokąd dopłynie?";
+        return new Told(head, lines);
+    }
+
+    private static List<Line> lines(String words, int colour) {
+        return WindowArt.lines(WindowArt.Size.S, words, 150).stream()
+                .map(line -> new Line(line, colour))
+                .toList();
     }
 
     private void upgrade(WindowArt art) {
@@ -184,6 +277,20 @@ final class BoatWindow extends Window {
 
     @Override
     void fill() {
+        for (int tab = 0; tab <= FITTINGS; tab++) {
+            int number = tab;
+            button(
+                    TABS[tab],
+                    TABS[tab + 1] - 1,
+                    tab == FITTINGS ? Material.CHEST : Material.OAK_BOAT,
+                    "<#8fe9ff><b>" + shelf(tab),
+                    List.of(),
+                    () -> {
+                        sound(Sound.UI_BUTTON_CLICK, 1);
+                        (number == FITTINGS ? with(Upgrade.NAPED) : with(first(journal, Boat.Kind.values()[number])))
+                                .open();
+                    });
+        }
         int count = boat != null ? fleet.size() : Upgrade.values().length;
         int left = (9 - count) / 2;
         for (int i = 0; i < count; i++) {
@@ -191,7 +298,7 @@ final class BoatWindow extends Window {
                 Boat one = fleet.get(i);
                 put(
                         FIRST + left + i,
-                        icon("lowisko/mala_lodz_" + one.id(), Material.OAK_BOAT, "<#8fe9ff><b>" + one.label, lore(one)),
+                        picture((dream(one) ? "lowisko/cien_lodz_" : "lowisko/mala_lodz_") + one.id(), one),
                         () -> {
                             sound(Sound.UI_BUTTON_CLICK, 1.2f);
                             with(one).open();
@@ -207,29 +314,39 @@ final class BoatWindow extends Window {
                         });
             }
         }
-        String big = boat != null ? "lowisko/duza_lodz_" + boat.id() : "lowisko/duzy_dodatek_" + upgrade.id();
         for (int slot : BIG) {
             if (slot == MIDDLE || pictures) {
+                boolean blank = slot != MIDDLE;
                 put(
                         slot,
-                        icon(
-                                slot == MIDDLE ? big : "gui/blank",
-                                boat != null ? Material.OAK_BOAT : TOOLS[upgrade.ordinal()],
-                                "<#8fe9ff><b>" + (boat != null ? boat.label : upgrade.label),
-                                boat != null ? lore(boat) : lore(upgrade)),
+                        boat != null
+                                ? picture(
+                                        blank
+                                                ? "gui/blank"
+                                                : (dream(boat) ? "lowisko/duzy_cien_lodz_" : "lowisko/duza_lodz_")
+                                                        + boat.id(),
+                                        boat)
+                                : icon(
+                                        blank ? "gui/blank" : "lowisko/duzy_dodatek_" + upgrade.id(),
+                                        TOOLS[upgrade.ordinal()],
+                                        "<#8fe9ff><b>" + upgrade.label,
+                                        lore(upgrade)),
                         null);
             }
         }
         button(
                 46,
                 48,
-                Material.CHEST,
-                boat != null ? "<#8fe9ff><b>Ulepszenia łódki" : "<#8fe9ff><b>Łódki",
-                List.of(),
-                () -> {
-                    sound(Sound.UI_BUTTON_CLICK, 1);
-                    (boat != null ? with(Upgrade.NAPED) : boats(game, player, journal)).open();
-                });
+                Material.BRUSH,
+                "<#d9b8ff><b>Malarz łódek",
+                List.of(canvas().map(one -> "<gray>Pomaluj: <white>" + one.label)
+                        .orElse("<gray>Tej łódki nie da się pomalować.")),
+                () -> canvas().ifPresentOrElse(
+                                one -> {
+                                    sound(Sound.UI_BUTTON_CLICK, 1);
+                                    new PaintWindow(game, player, journal, PaintTrial.of(journal, one), this).open();
+                                },
+                                () -> sound(Sound.ENTITY_VILLAGER_NO, 1)));
         button(49, 53, Material.EMERALD, "<#6beb6b><b>" + action(), List.of(), this::press);
     }
 
@@ -239,6 +356,9 @@ final class BoatWindow extends Window {
             return level == upgrade.most()
                     ? "Najwyższy poziom"
                     : "Poziom " + (level + 1) + " za " + Words.shells(upgrade.price(level + 1));
+        }
+        if (dream(boat)) {
+            return "Do zdobycia";
         }
         return journal.boats.contains(boat)
                 ? boat == journal.boat ? "Tą łódką teraz pływasz" : "Pływaj tą łódką"
@@ -274,6 +394,13 @@ final class BoatWindow extends Window {
         bought(answer, boat.price);
     }
 
+    /** A boat in the colours its owner has given it. */
+    private ItemStack picture(String model, Boat one) {
+        ItemStack item = icon(model, Material.OAK_BOAT, "<#8fe9ff><b>" + one.label, lore(one));
+        Vessel.colour(item, journal.paintwork.colours(one));
+        return item;
+    }
+
     private List<String> lore(Boat one) {
         List<String> lore = new ArrayList<>();
         List<String> waters = new ArrayList<>();
@@ -284,6 +411,13 @@ final class BoatWindow extends Window {
         }
         lore.add("<gray>Pływa po: <white>" + String.join(", ", waters));
         lore.add("<gray>Załoga: <white>" + one.seats + "<gray>, ładownia: <white>" + Words.fish(journal.hold(one)));
+        if (one.trait != Trait.BRAK) {
+            lore.add("<#8fe9ff>" + one.trait.label + "<gray>: " + one.trait.words);
+        }
+        if (dream(one)) {
+            Deed.of(one).ifPresent(deed -> lore.add("<#ffc93c>" + deed.words));
+            return lore;
+        }
         lore.add(
                 journal.boats.contains(one)
                         ? one == journal.boat ? "<#ffc93c>★ Pływasz nią" : "<#6beb6b>✔ Masz ją"

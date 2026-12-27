@@ -17,6 +17,7 @@ import sys
 import lowisko
 import lowisko_boats as boats
 from lowisko import FOLDER, SIDES, noise
+from lowisko_boats import DARK, OAK, PINE, Ship
 
 PICTURE = "paleta_eventy"
 MOST = 850  # faces of one model
@@ -208,9 +209,62 @@ def burnt(name, cubes):
     return out
 
 
+ANCHOR = ("....##....", "...#..#...", "....##....", "..######..", "#...##...#", "##..##..##", ".##.##.##.", "...####...")
+
+
+def galleon():
+    """Two masts, a castle at the stern and a figure under the bowsprit, all out of cubes: a fire can eat them one by one."""
+    hull, trim, cloth, mark, light = BROWN, "#a8792c", ("#cdbb92", "#b7a47a"), "#15131a", boats.WARM
+    s = Ship("galeon", 11 / 46, 46, 17)
+    h = s.part("kadlub", (0, 9, 0))
+    def side(x, y, z, t):
+        if y <= -1: return hull[0]
+        if y in (3, 6): return trim
+        return hull[1 + int(noise(0, y, z // 7) * 3)]
+    h.hull(46, 8, lambda t: -4 + 4 * max(0, .3 - t) * 3, 3,
+           lambda t: 5 + 9 * max(0, .4 - t) + (5 if t > .72 else 0), side,
+           lambda x, y, z: PINE[x // 2 % 3], bow=.42, stern=.86, rail=trim)
+    h.put(-6, 4, 10, 5, 7, 21, hull[2])  # the castle, its deck and its lit windows
+    h.put(-6, 8, 10, 5, 8, 21, OAK[1])
+    for x in (-5, -2, 1, 4):
+        h.put(x, 5, 9, x, 6, 9, light)
+    h.put(-1, 4, 9, 0, 7, 9, DARK[1])
+    for x in (-5, -2, 1, 4):
+        h.put(x, 4, 22, x, 6, 22, light)
+    for z in (-10, -5, 0, 5):  # guns
+        h.both(7, 4, z, 8, 4, z + 1, "#15181d")
+    h.both(1, 9, 17, 5, 9, 20, "#7d2b22")
+    h.put(2, 9, 12, 3, 9, 12, DARK[2])  # the wheel, low: the captain looks over it
+    h.put(1, 9, 13, 4, 9, 13, trim)
+    h.put(1, 11, 13, 4, 11, 13, trim)
+    h.put(1, 10, 13, 1, 10, 13, trim)
+    h.put(4, 10, 13, 4, 10, 13, trim)
+    h.both(3, 4, -14, 5, 4, -11, hull[2])
+    b = s.part("dziob", (0, 12, -28))
+    b.put(-1, 11, -34, 0, 12, -19, hull[3])
+    b.put(-1, 6, -26, 0, 10, -22, trim)
+    b.put(-1, 11, -26, 0, 13, -24, trim)
+    b.put(0, 13, -34, 0, 16, -34, hull[3])
+    b.put(0, 14, -33, 0, 16, -30, mark)
+    for part, z, tall, wide in (("fok", -9, 36, 10), ("grot", 6, 40, 11)):
+        m = s.part(part, (0, 24, z), "SAIL")
+        m.put(-1, 4, z - 1, 0, tall, z, DARK[2])
+        m.put(-1, tall + 1, z, -1, tall + 3, z + 4, mark)
+        for low, high, half in ((16, 25, wide), (28, tall - 2, wide - 3)):
+            m.put(-half - 1, high + 1, z - 2, half, high + 1, z - 2, DARK[3])
+            for y in range(low, high + 1):
+                belly = round(2.4 * math.sin(math.pi * (y - low + 1) / (high - low + 3)))
+                for x in range(-half, half):
+                    c = cloth[0] if x // 4 % 2 else cloth[1]
+                    if low == 16 and 17 <= y <= 24 and -5 <= x < 5 and ANCHOR[24 - y][x + 5] == "#":
+                        c = mark
+                    m.cubes[x, y, z - 3 - belly] = c
+    return s
+
+
 def wreck():
-    """The frigate again, older; the joints are those of BoatLook, in cubes of the ship."""
-    ship = boats.galleon("galeon", BROWN, "#a8792c", ("#cdbb92", "#b7a47a"), "#15131a", boats.WARM)
+    """The galleon after the fire; the joints are those of WreckAct.java, in cubes of the ship."""
+    ship = galleon()
     models = {}
     for part in ship.parts:
         cubes = {p: shining(colour) for p, colour in part.cubes.items()}

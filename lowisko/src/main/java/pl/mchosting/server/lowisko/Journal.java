@@ -103,8 +103,10 @@ final class Journal {
             "home",
             "bag",
             "groundbait",
+            "paintwork",
             "offshore",
-            "left");
+            "left",
+            "races");
 
     Purse purse = Purse.EMPTY;
 
@@ -117,6 +119,9 @@ final class Journal {
     Boat boat = Boat.TRATWA;
 
     final Set<Boat> boats = EnumSet.of(Boat.TRATWA);
+
+    /** The paints of the player and the colours of the boats. */
+    Paintwork paintwork = new Paintwork();
 
     /** Levels of what is fitted to the boat; none for level 0. See {@link #level}. */
     final Map<Upgrade, Integer> upgrades = new EnumMap<>(Upgrade.class);
@@ -213,6 +218,9 @@ final class Journal {
 
     /** The house with the aquarium. */
     Home home = new Home();
+
+    /** The races against the clock. */
+    RaceLog races = new RaceLog();
 
     private int version = VERSION;
     private JsonObject unknown = new JsonObject();
@@ -408,7 +416,9 @@ final class Journal {
         out.add("home", home.write());
         out.addProperty("bag", bag.id());
         out.add("groundbait", pantry.write());
+        out.add("paintwork", paintwork.write());
         out.addProperty("offshore", offshore);
+        out.add("races", races.write());
         left.ifPresent(place -> {
             JsonObject at = new JsonObject();
             at.addProperty("x", place.x());
@@ -546,6 +556,8 @@ final class Journal {
             // Whoever had finished the first tasks before there was groundbait gets the first of it too.
             journal.pantry.add(Groundbait.OKRUSZKI, Tasks.GIFT);
         }
+        Parts paintwork = new Parts(parts.object("paintwork"));
+        journal.paintwork = Paintwork.read(paintwork);
         journal.offshore = (int) parts.whole("offshore", 0, Integer.MAX_VALUE, 0);
         if (in.has("left")) {
             Parts at = new Parts(parts.object("left"));
@@ -554,7 +566,10 @@ final class Journal {
             journal.left = Optional.of(new Place(x, z));
             parts.repaired += at.repaired;
         }
-        parts.repaired += feast.repaired + hoard.repaired + home.repaired + pantry.repaired;
+        parts.repaired += feast.repaired + hoard.repaired + home.repaired + pantry.repaired + paintwork.repaired;
+        Parts races = new Parts(parts.object("races"));
+        journal.races = RaceLog.read(races);
+        parts.repaired += races.repaired;
         for (Map.Entry<String, JsonElement> other : in.entrySet()) {
             if (!KNOWN.contains(other.getKey())) {
                 journal.unknown.add(other.getKey(), other.getValue());

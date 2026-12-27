@@ -16,6 +16,9 @@ final class Instruments {
     /** Knots in one block a tick: a block is a metre. */
     private static final double KNOTS = 20 * 1.944;
 
+    /** Squares of the gauge of the turbo. */
+    private static final int GAUGE = 6;
+
     private static final int[] RANGES = {60, 110, 180};
 
     /** What the sonar found, an event, a gate or a berth; the label is MiniMessage. */
@@ -76,11 +79,31 @@ final class Instruments {
                 berth.boatZ(Berth.LONG - 4));
     }
 
-    /** What the captain knows about the next sprint; at the end of the line. */
-    static String sprint(Sprint sprint) {
+    /**
+     * What the captain knows about the next sprint; at the end of the line.
+     *
+     * @param key the key for it
+     */
+    static String sprint(Sprint sprint, String key) {
         return sprint.on()
-                ? "   <#6fc6ff><b>Zryw!"
-                : sprint.rest() > 0 ? "   <#aeb9c7>zryw za " + sprint.rest() + " s" : "   <yellow>Spacja<white>: zryw";
+                ? "   <#6fc6ff><b>Zryw!</b>"
+                : sprint.rest() > 0
+                        ? "   <#aeb9c7>zryw za " + sprint.rest() + " s"
+                        : "   <yellow>" + key + "<white>: zryw";
+    }
+
+    /** What the space bar does on this boat, or in how many seconds it does it again. */
+    static String key(String does, int rest) {
+        return rest > 0 ? "   <#aeb9c7>" + does + " za " + rest + " s" : "   <yellow>Spacja<white>: " + does;
+    }
+
+    /** The gauge of the {@link Turbo}. */
+    static String turbo(Turbo turbo) {
+        if (turbo.on()) {
+            return "   <gradient:#ffe27a:#ff7a3c><b>TURBO!</b></gradient>";
+        }
+        int full = (int) Math.round(turbo.gauge() * GAUGE);
+        return "   <#aeb9c7>turbo <#ff9a3c>" + "■".repeat(full) + "<dark_gray>" + "■".repeat(GAUGE - full);
     }
 
     /** The nearest island in front of the bow. */

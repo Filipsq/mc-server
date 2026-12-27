@@ -31,6 +31,14 @@ final class AnglerListener implements Listener {
 
     @EventHandler
     void onFish(PlayerFishEvent event) {
+        if (event.getState() == PlayerFishEvent.State.FISHING && game.boats().below(event.getPlayer())) {
+            event.setCancelled(true);
+            game.boats()
+                    .tell(
+                            event.getPlayer(),
+                            "<#8fe9ff>Pod wodą nie łowimy. <white>Naciśnij <yellow>spację<white>, żeby wypłynąć.");
+            return;
+        }
         game.angler(event.getPlayer()).ifPresent(angler -> {
             switch (event.getState()) {
                 case FISHING -> angler.cast(event.getHook());

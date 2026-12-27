@@ -1,9 +1,12 @@
 """Wielkie Łowisko: the 24 animals of Zatopione Miasto: the deep sea, old copper, treasure, ghosts and old gods."""
 import math
 
-from lowisko import EYE, SHINE, Fish, bump
-from lowisko_fish import both, hump, loft, ridge, split, tube
-from lowisko_fish_kit import ball, drum, fan, lathe, limb, look, poly, rod, spot, wing
+import lowisko_smooth as smooth
+from lowisko import EYE, SHINE, bump
+from lowisko_fish import both
+from lowisko_fish_kit import look
+from lowisko_fish_soft import Soft as Fish
+from lowisko_fish_soft import PLATE, add, ball, drum, fan, hump, lathe, limb, loft, poly, ridge, rings, rod, soft, split, spot, strip, tube, wing
 
 COPPER, COPPER2, GREEN, GREEN2, GOLD, GOLD2 = "#c8743c", "#e8a06a", "#4fae94", "#86dcc0", "#ffc93c", "#d9951f"
 DEEP, DEEP2, DOT = "#1b2f4f", "#2c4c78", "#5ff5e0*14"
@@ -28,7 +31,7 @@ def starybut():
     both(f, [(3, 12, 0), (3, 13, 0), (3, 12, 1), (4, 12, 0)], EYE)
     f.put(-2, 14, 2, 1, 15, 4, "#5fc4e0")
     f.put(-2, -4, 8, 1, -1, 9, "#5fc4e0", f.tail)  # through the hole in its heel
-    fan(f, 10, -2.5, 7, 5.5, "#5fc4e0", "#c9f0fa", notch=.3)
+    fan(f, 10, -2.5, 7, 5.5, "#5fc4e0", "#c9f0fa", strips=3)
     f.put(-6, 3, 5, -5, 9, 5, "#4f9a4a")
     f.put(5, -1, -4, 5, 3, -4, "#4f9a4a")
     return f
@@ -50,8 +53,8 @@ def osciak():
     both(f, [(4, 2, -12)], "#8fff7a*15")
     f.put(-1, 0, 9, 0, 1, 12, shade, f.tail)
     for s in (1, -1):
-        for i in range(4):
-            f.put(-1, min(s * (2 * i + 1), s * (2 * i + 2)), 11 + i * 2, 0, max(s * (2 * i + 1), s * (2 * i + 2)), 15 + i * 2, bone, f.tail)
+        for far, up in ((21, 9), (19, 5)):
+            strip(f, f.tail, (0, .4 * s, 11), (0, up * s, far), 1.7, 1.8 - up * .06, bone)
     return f
 
 
@@ -119,22 +122,25 @@ def kranik():
 
 def siekiernik():
     f = Fish(5)
-    silver, back = "#c9d9e8", "#3a4f70"
-    for at, shape in (((-2, 1), [(-9, 5), (-10, -2), (-6, -10), (1, -13), (3, -9), (4, -2), (7, -1), (7, 3), (0, 5)]),
-                      ((-3, 2), [(-8, 4), (-8, -2), (-4, -8), (0, -9), (2, -3), (2, 3)])):
-        poly(f, shape, lambda z, y: back if y > 1 else "#f4fbff" if y > -4 else silver, at=at, keep=False)
-    for i, z in enumerate((-7, -4, -1, 2)):  # lamps along the blade
-        y = (-7, -10, -12, -11)[i]
-        f.put(-3, y, z, 2, y + 1, z + 1, DOT)
-    for z in (-3, 0, 3):
-        spot(f, -1, z, -1, z, DOT)
-    poly(f, [(-2, 4), (-1, 9), (2, 9), (4, 4)], back, edge=silver)
-    split(f)
+    silver, light, back, white = "#c3d5e6", "#d3e2f0", "#3a4f70", "#ffffff"
+    edge = [(-10.6, 2.6), (-10, -2.6), (-7.6, -7.4), (-3.6, -10.8), (.8, -10.8), (4, -6.6), (6.6, .4)]  # a flat body with a belly like an axe
+    for i, (a, b) in enumerate(zip(edge, edge[1:])):
+        way, long, thick = smooth.one((0, b[1] - a[1], b[0] - a[0])), math.dist(a, b), 5.7 - abs(i - 2.9) * .2
+        middle, inward = (0, (a[1] + b[1]) / 2, (a[0] + b[0]) / 2), (0, way[2], -way[1])
+        at = lambda deep: tuple(p + q * deep for p, q in zip(middle, inward))
+        strip(f, f.body, at((8, 8, 11, 14.6, 10, 8)[i]), at(1.2), long, thick, light if i % 2 else silver)
+        strip(f, f.body, tuple(p - q * (long / 2 + .5) for p, q in zip(middle, way)), tuple(p + q * (long / 2 + .5) for p, q in zip(middle, way)), 2.8, 3.4 + i % 2 * .16, white)  # its sharp side
+    for z, y, big in ((-7.2, -2.6, 1.9), (-4.6, -5.8, 1.9), (-1.4, -7.2, 1.9), (1.8, -5.6, 1.9), (-4.2, -1.4, 1.1), (-1.4, -2.4, 1.1), (1.4, -1.4, 1.1)):
+        add(f, f.body, (2.6, y - big / 2, z), (2.6, y + big / 2, z), big, 1, (1, 0, 0), DOT, PLATE, mirror=True)  # lamps along the blade
+    for i, (a, b) in enumerate((((4, -8), (5.4, -3)), ((5.4, -3.2), (3, 7)))):
+        strip(f, f.body, (0, *a), (0, *b), 6 + i * .2, 3, back, (0, 1, 0))
+    strip(f, f.tail, (0, .4, 2.4), (0, 1, 9), 6.4, 3, silver)
+    poly(f, [(-2, 4), (-1, 10), (2, 10), (4, 4)], back, edge=silver)
     fan(f, 7, 1, 8, 6, back, silver, notch=.4)
     f.put(-4, 2, -9, 3, 6, -5, "#ffffff")  # it always looks up
     both(f, [(4, y, z) for y in (4, 5, 6) for z in (-8, -7, -6)], EYE)
     both(f, [(4, 6, -8)], SHINE)
-    f.put(-2, 0, -11, 1, 0, -10, "#8a3f5f")
+    f.put(-2, -1, -11, 1, 0, -10, "#8a3f5f")
     return f
 
 
@@ -166,15 +172,15 @@ def swietlik():
     for z in (3,):
         f.put(-4, -4, z, 3, 3, z, "#b8e02a*13")
     f.put(-1, 0, 5, 0, 0, 5, DEEP)
-    both(f, [(1, 5, -10), (1, 6, -11), (2, 7, -12), (2, 8, -13)], DEEP2)  # feelers with lamps
+    strip(f, f.body, (1.4, 4, -9.4), (3, 9.4, -13.8), 1.1, 1.1, DEEP2, mirror=True)  # feelers with lamps
     both(f, [(x, y, z) for x in (2, 3) for y in (9, 10) for z in (-15, -14)], "#e8ff5a*15")
     poly(f, [(-4, 4), (-3, 12), (3, 14), (7, 11), (3, 6)], "#b9f0ff~120", at=(2, 2), mirror=True, edge="#dffaff")
     f.put(-1, -1, 6, 0, 0, 8, DEEP2, f.tail)
     fan(f, 8, 0, 6, 5, DEEP2, "#e8ff5a*13")
     f.eyes(0, -11, 3, "#ffffff")
-    f.put(-2, -3, -13, 1, -3, -12, "#ff8f9a")
+    f.put(-2, -3, -13, 1, -2, -11, "#ff8f9a")
     for z in (-7, -4):
-        both(f, [(2, -5, z), (3, -6, z)], DEEP)
+        strip(f, f.body, (2, -3.4, z + .5), (3.8, -6.4, z), 1.1, 1.1, DEEP, mirror=True)
     return f
 
 
@@ -215,9 +221,7 @@ def polykacz():
     for x in (-4, -2, 1, 3):
         f.put(x, 3, -19, x, 4, -19, "#ffffff")
         f.put(x, -5, -19, x, -4, -19, "#ffffff")
-    ball(f, 0, 1, 5, 4, 5, 3.4, skin, power=3)
-    for z1, y, r in ((8, 1, 3), (12, 2, 2), (16, 3, 1)):
-        f.put(-r, y - r, z1, r - 1, y + r - 1, z1 + 3, skin if r != 2 else "#463a72", f.tail)
+    tube(f, [(4.4, 1, 4.8, 3.9), (8, 1.2, 3.6, 3.1), (12, 1.6, 2.4, 2.2), (16, 2.6, 1.6, 1.5), (21, 3.6, 1, 1)], lambda s, up, side, x, y, z: "#463a72" if .3 < s < .65 else skin, f.tail, more=0)
     f.put(-2, 2, 20, 1, 5, 22, "#ff6fd0*15", f.tail)  # a light at the end of its tail
     for z in (-15, -11, -7):
         both(f, [(4, 6, z)], DOT)
@@ -275,19 +279,21 @@ def duszek():
 
 def lodzik():
     f = Fish(-6)
-    for r, half in ((9.4, 2), (8.4, 3), (6.6, 4), (3.6, 5)):
-        def c(x, y, z, r=r):
-            a = math.atan2(y - 1.5, z - 3.5)
-            if r < 4: return "#a8502a"
-            return "#a8502a" if int((a + 4) * 2.4) % 2 and (y > 0 or z > 4) else "#fff0d9"
-        drum(f, "x", 0, 1.5, 3.5, r, half, c)
-    f.put(-4, -6, -7, 3, 2, -4, "#fff0d9")
+    brown, cream = "#a8502a", "#fff0d9"
+    drum(f, "x", 0, 1.5, 3.5, 9.4, 2.4, lambda x, y, z: brown if int((math.atan2(y + .5 - 1.5, z + .5 - 3.5) + 4) / math.tau * 12) % 2 else cream)
+    drum(f, "x", 0, 1.5, 3.5, 7.8, 3.6, cream)
+    drum(f, "x", 0, 1.5, 3.5, 3.4, 5, brown)
+    for k in range(6):  # stripes that wind around the shell
+        a, b = k * math.tau / 6, k * math.tau / 6 + .45
+        strip(f, f.body, (3.3, 1.5 + 2.6 * math.sin(a), 3.5 + 2.6 * math.cos(a)), (3.3, 1.5 + 7.6 * math.sin(b), 3.5 + 7.6 * math.cos(b)), 2.9, 1.4 - k % 2 * .1, brown, mirror=True)
+    f.put(-4, -6, -7, 3, 2, -4, cream)
     f.put(-4, 3, -8, 3, 6, -3, "#d9703a")  # its hood
     f.put(-4, -5, -8, 3, 2, -7, "#ffb58a")
     look(f, 5, -1, -6, 3, "#ffe08a")
     for i, (x, y, long) in enumerate(((-4, 1, 9), (-2, 2, 12), (0, 1, 10), (2, 2, 11), (-3, -1, 12), (-1, -2, 14), (1, -1, 11), (3, -2, 9), (-2, -4, 10), (0, -4, 12), (2, -5, 8))):
-        f.put(x, y, -8 - long, x, y, -8, "#ffb58a" if i % 2 else "#ff8f6a", f.tail)
-        f.put(x, y - 1 if y < 0 else y + 1, -10 - long, x, y - 1 if y < 0 else y + 1, -8 - long, "#fff0d9", f.tail)
+        drop = (y + 1) * .35
+        rod(f, [(x + .5, y + .5, -7), (x + .5, y + .5 + drop, -8 - long * .6)], .55, "#ffb58a" if i % 2 else "#ff8f6a", f.tail)
+        rod(f, [(x + .5, y + .5 + drop, -8 - long * .6), (x + .5, y + .5 + drop * 2.4, -10 - long)], .5, cream, f.tail)
     return f
 
 
@@ -350,8 +356,7 @@ def nurek():
         f.put(x, 0, -11, x, 1, -10, EYE)
     drum(f, "z", 0, 0, -15, 3.4, 1, GOLD)
     f.put(-2, -2, -16, 1, 1, -16, "#a9f0ff*12")
-    for y, z in ((8, -8), (9, -8), (10, -7), (11, -6), (12, -6), (13, -5), (14, -4), (15, -4), (16, -3)):  # its hose
-        f.put(-1, y, z, 0, y, z + 1, "#c4503a")
+    rod(f, [(0, 8, -7.4), (0, 11.2, -6.6), (0, 14.2, -4.8), (0, 16.8, -2)], 1, "#c4503a")  # its hose
     f.put(-2, 6, -10, 1, 8, -7, GOLD)
     for x, y, z, r in ((2, 11, 1, 2), (-3, 15, 3, 1), (1, 19, 0, 2)):
         ball(f, x, y, z, r * .8, r * .8, r * .8, "#dffaff~150", power=4)
@@ -477,10 +482,8 @@ def gladiator():
         f.put(x, 1, -15, x, 2, -14, EYE)
     rod(f, [(2, 1, -14), (3, 4, -20), (4, 10, -23)], .5, light, mirror=True)
     split(f)
-    for turn in (-1, -.5, 0, .5, 1):
-        x, z = 5 * math.sin(turn), 5 * math.cos(turn)
-        for i in range(6):
-            f.put(math.floor(x * i / 5) - 1, -7 - i // 2, round(14 + z * i / 5), math.floor(x * i / 5) + 1, -6 - i // 2, round(14 + z * i / 5), "#ffb08a" if i == 5 else light if turn in (-.5, .5) else red, f.tail)
+    for i, turn in enumerate((-1, -.5, 0, .5, 1)):
+        strip(f, f.tail, (.6 * turn, -4.6, 12.4), (6.6 * math.sin(turn), -9, 13 + 7 * math.cos(turn)), 2.7, 1.6 - abs(turn) * .3, light if i % 2 else red, (0, 1, 0), tip="#ffb08a")
     return f
 
 
@@ -518,7 +521,7 @@ def kapitan():
         f.put(-1, -high, z, 0, high, z, bone)
     ball(f, 0, 0, -8, 4.6, 5.4, 5, bone, power=2.7)
     size = lambda t: max(bump(t, .42, .5), .3 if t > .42 else 0)
-    loft(f, -13, 8, lambda t: 0, lambda t: 7.4 * size(t), lambda t: 6 * size(t), lambda t, up, side, x, y, z: f.body.get((x, y, z), ghost), power=2.6)
+    loft(f, -13, 8, lambda t: 0, lambda t: 7.4 * size(t), lambda t: 6 * size(t), ghost, power=2.6)
     look(f, 6, 0, -9, 2, "#b8ffe8*14")
     both(f, [(5, 0, -8), (5, 1, -8)], "#2a2433")
     f.put(-7, -1, -11, -7, 2, -7, "#2a2433")  # an eyepatch
@@ -554,7 +557,7 @@ def posejdon():
     f = Fish(10)
     size = lambda t: max(bump(round(t * 12) / 12, .4, .45), .3 if t > .4 else 0)
     def c(t, up, side, x, y, z):
-        return "#ffe3b8" if up < -.5 or z < -8 and y < 3 else GREEN2 if (y + z // 2 + 20) % 4 == 0 else GREEN if up < .55 else "#2f7a72"
+        return "#ffe3b8" if up < -.5 or z < -8 and y < 3 else "#2f7a72" if up > .7 else GREEN2 if int(t * 8) % 2 else GREEN
     loft(f, -14, 10, lambda t: 0, lambda t: 8 * size(t), lambda t: 6.4 * size(t), c, power=3)
     split(f)
     f.put(-5, 6, -12, 4, 8, -4, GOLD)  # his crown
@@ -612,26 +615,19 @@ def atlantyda():
         f.put(x, high + 2, z + 1, x + 1, high + 2, z + 1, tone)
         f.put(x, high - 2, z + 1, x + 1, high - 1, z + 1, "#ffe36e*15")
     dome = "#a9f0ff~62"
-    for y in range(1, 13):
-        k = 1 if y < 5 else .9 if y < 8 else .74 if y < 11 else .46
-        for x in range(-9, 9):
-            for z in range(-14, 10):
-                r = abs((x + .5) / (8.8 * k)) ** 2.6 + abs((z + 2) / (11.6 * k)) ** 2.6
-                if r <= 1 and (x, y, z) not in f.body:
-                    f.body[x, y, z] = dome
+    rings(f, [((0, y, -2), (1, 0, 0), (0, 0, 1), 8.8 * k, 11.6 * k, y / 13) for y, k in ((.9, 1), (5, .97), (8, .86), (10.6, .66), (12.6, .36))], dome, power=2.6, caps=(False, True))
     wing(f, 7, 9, lambda s: (-9 - 4 * s, -9 + 4 * s, -3 + 6 * s), lambda i, z: "#3f6a9a" if i < 8 else DOT)
     f.eyes(-6, -16, 2, "#ffe36e*13")
     f.put(-6, -10, -21, 5, -10, -13, DEEP)
-    poly(f, [(11, 2), (15, 4), (19, 12), (23, 13), (22, 6), (18, 0)], DEEP2, f.tail, at=(-3, 2), step=2)
-    f.put(-4, 8, 18, 3, 9, 19, DOT, f.tail)
-    poly(f, [(2, 13), (12, 20), (12, 23), (2, 20)], DEEP2, f.tail, at=(4, 5), axis="y", mirror=True, step=2)
-    f.put(-3, -8, 13, 2, -3, 18, DEEP2, f.tail)
-    f.put(-2, -4, 16, 1, 5, 18, DEEP2, f.tail)
+    # The tail of a whale: it bends up behind the town.
+    tube(f, [(12, -6, 3, 3.4), (15.5, -5, 2.5, 2.8), (18, -1.5, 2, 2.2), (19, 2.4, 1.5, 1.6)], lambda t, up, side, x, y, z: DEEP2, f.tail)
+    for i, (x, y, z) in enumerate(((5, 4, 18.6), (8.6, 5.4, 19.6), (9.8, 7, 20.6))):
+        strip(f, f.tail, (.2, 2 + i * .5, 17.6 + i * .7), (x, y, z), 2.7, 1.5 - i * .15, "#3f6a9a" if i % 2 else DEEP2, (0, 1, -.45), mirror=True, tip=DOT if i == 2 else None)
     return f
 
 
-FISH = {"starybut": starybut, "osciak": osciak, "moneciak": moneciak, "klucznik": klucznik, "kranik": kranik,
+FISH = soft({"starybut": starybut, "osciak": osciak, "moneciak": moneciak, "klucznik": klucznik, "kranik": kranik,
         "siekiernik": siekiernik, "smutas": smutas, "swietlik": swietlik, "ogorek": ogorek, "polykacz": polykacz,
         "zmijowiec": zmijowiec, "duszek": duszek, "lodzik": lodzik, "amfornik": amfornik, "butelkowiec": butelkowiec,
         "nurek": nurek, "mimik": mimik, "gorgona": gorgona, "nakrecana": nakrecana, "gladiator": gladiator,
-        "krakenek": krakenek, "kapitan": kapitan, "posejdon": posejdon, "atlantyda": atlantyda}
+        "krakenek": krakenek, "kapitan": kapitan, "posejdon": posejdon, "atlantyda": atlantyda})

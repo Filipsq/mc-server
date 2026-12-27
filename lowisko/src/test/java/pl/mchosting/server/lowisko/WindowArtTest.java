@@ -65,6 +65,59 @@ final class WindowArtTest {
         }
     }
 
+    @Test
+    void theShipwrightAndThePainterFit() {
+        for (int tab = 0; tab <= Boat.Kind.values().length; tab++) {
+            fits(WindowArt.Size.M, BoatWindow.shelf(tab), tab == 1 ? 51 : 33);
+        }
+        for (Boat boat : Boat.values()) {
+            for (boolean missing : new boolean[] {true, false}) {
+                BoatWindow.Told told = BoatWindow.told(boat, missing);
+                fits(WindowArt.Size.M, told.head(), PLATE);
+                assertTrue(told.lines().size() <= 4, boat.label + ": " + told.lines());
+                told.lines().forEach(line -> fits(WindowArt.Size.S, line.words(), PLATE));
+            }
+            for (int coat = 0; coat < Paintwork.COATS; coat++) {
+                fits(WindowArt.Size.M, Paintwork.name(boat, coat), 38);
+            }
+            fits(WindowArt.Size.S, PaintWindow.canvas(boat), PLATE);
+        }
+        for (String word : List.of("Do zdobycia", "Pływasz nią")) {
+            fits(WindowArt.Size.M, word, 86);
+        }
+        fits(WindowArt.Size.M, "Ze stoczni", 50);
+        fits(WindowArt.Size.L, "Malarz łódek", Window.NAME);
+        Journal poor = new Journal();
+        Journal rich = new Journal();
+        rich.purse = new Purse(1_000_000);
+        for (Journal journal : List.of(poor, rich)) {
+            for (Paint paint : Paint.values()) {
+                Optional<Paint> one = Optional.of(paint);
+                fits(WindowArt.Size.M, PaintWindow.head(one), PLATE);
+                List<String> notes = PaintWindow.notes(journal, one);
+                assertTrue(notes.size() <= 2, notes.toString());
+                notes.forEach(note -> fits(WindowArt.Size.S, note, PLATE));
+            }
+            assertTrue(PaintWindow.notes(journal, Optional.empty()).size() <= 2);
+        }
+        fits(WindowArt.Size.S, "Twoje kolory widzą wszyscy na morzu.", PLATE);
+    }
+
+    @Test
+    void theRacesFitTheirWindow() {
+        for (Track track : Track.values()) {
+            fits(WindowArt.Size.M, track.label, NAME);
+            fits(WindowArt.Size.S, "Potrzebna łódka: " + Edge.helps(track.island.water).label, NAME);
+        }
+        Journal journal = new Journal();
+        fits(WindowArt.Size.S, RaceWindow.golds(journal), PLATE);
+        journal.boats.add(Boat.SCIGACZ);
+        fits(WindowArt.Size.S, RaceWindow.golds(journal), PLATE);
+        fits(WindowArt.Size.S, "Duch płynie", 50);
+        fits(WindowArt.Size.S, RaceWindow.whole("W".repeat(16)), RaceWindow.NAME);
+        assertEquals("NajdluzszyNick16", RaceWindow.whole("NajdluzszyNick16"));
+    }
+
     /** The plate has four lines below the name: the words, then what the skill gives, and in the last one also its branch. */
     @Test
     void theTreeOfSkillsFitsItsPlate() {

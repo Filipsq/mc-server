@@ -1,538 +1,532 @@
 """Wielkie Łowisko: the 24 animals of Koralowa Zatoka, a warm reef: bright, round and funny."""
 import math
 
-from lowisko import EYE, SHINE, Fish, bump, noise
-from lowisko_fish import both, ease, loft, paint, rays, ridge, split, tube
-from lowisko_fish_kit import ball, drum, fan, lathe, limb, look, poly, rod, spot, wing
+import lowisko_smooth as smooth
+from lowisko import EYE, SIDES, Fish
+
+
+def bands(*rows):
+    """A rule for the skin with stripes around the body: (from z, colour or bands from the top), the last one that fits."""
+    def colour(x, y, z):
+        tone = next(tone for at, tone in reversed(rows) if z >= at)
+        return tone if isinstance(tone, str) else next(c for at, c in tone if y >= at)
+    return colour
 
 
 def blazenek():
     f = Fish(7)
-    def c(t, up, side, x, y, z):
-        q = z + (abs(up) < .5)
-        if q in (-4, -3, 2, 3): return "#ffffff"
-        if q in (-5, -2, 1, 4): return "#3a1f2a"
-        return "#ff7a1f" if up > .4 else "#ffb15c" if up < -.6 else "#ff8f33"
-    f.torso(16, 12, 7, .42, c, .6, .34)
-    poly(f, [(-5, 4), (-4, 9), (0, 8), (2, 6), (4, 9), (7, 6), (7, 1)], "#ff8f33", edge="#3a1f2a")
-    poly(f, [(0, -3), (1, -9), (5, -8), (6, -1)], "#ff8f33", edge="#3a1f2a")
-    fan(f, 7, 0, 7, 6, "#ff8f33", "#3a1f2a")
-    wing(f, 3, 5, lambda s: (-2 - s, -3 + s, 2 + s), lambda i, z: "#3a1f2a" if i == 4 else "#ffb15c")
-    f.eyes(1, -7, 2, "#ffe08a")
-    spot(f, -3, -8, -3, -7, "#a8401a")
+    skin, white, dark = [(3, "#ff7a1f"), (-3, "#ff9636"), (-9, "#ffc070")], "#ffffff", "#4a2038"
+    f.hull([(-9, -3, 2, 2), (-8, -4, 4, 4), (-6, -5, 5, 5), (-2, -6, 6, 5), (3, -5, 5, 4), (5, -4, 4, 3), (7, -3, 3, 2)], 8,
+           bands((-9, skin), (-5, dark), (-4, white), (-2, dark), (-1, skin), (2, dark), (3, white), (5, dark), (6, skin)), soft=2)
+    fin = ("#ff8a2a", "#ffa040")
+    f.web([(-4, 5), (0, 5)], [(-4, 9.6), (-1.6, 10), (.8, 9)], 2.6, fin, dark)
+    f.web([(2, 5), (6, 3)], [(4, 9.6), (6.6, 8.6), (8.4, 6.6)], 2.6, fin, dark)
+    f.web([(1, -5.4), (5, -4)], [(3, -9.6), (6.4, -8)], 3.2, fin, dark)
+    f.web([(7, 2), (7, 0), (7, -2)], [(13, 5.4), (14, 0), (13, -5.4)], 5, fin, dark, True)
+    f.paddles(-2, -1, 6, 2.4, fin, dark, out=.8)
+    f.eye(-.4, -8, 4, "#ffe07a")
+    f.put(-1, -2, -10, 0, -2, -10, "#c4501f")
     return f
 
 
 def pokolec():
     f = Fish(9)
-    def c(t, up, side, x, y, z):
-        if z >= 5 and abs(y + .5) < (z - 4) * .9: return "#ffd83c"
-        if (y == 4 or z == -4 and 1 <= y <= 4) and -4 <= z <= 6 or y in (1, 2, 3) and 3 <= z <= 6: return "#1b2350"
-        return "#2459e0" if up > .6 else "#8fc4ff" if up < -.7 else "#2f7bff"
-    f.torso(18, 15, 5, .42, c, .62, .2)
-    dark = rays("#1f46c4", "#4f97ff")
-    ridge(f, -6, [1, 2, 3, 3, 4, 4, 4, 4, 4, 3, 3, 2], dark)
-    ridge(f, -3, [1, 2, 3, 3, 3, 3, 3, 3, 2], dark, True)
-    f.side_fins(-1, -4, 5, "#ffd83c", 3)
-    f.fork(6, 7, "#ffd83c", .4)
-    f.eyes(1, -7, 2, "#dff1ff")
+    blue, navy, gold = "#3a8bff", "#1f2f7a", "#ffd83c"
+    f.hull([(-9, -2, 2, 2), (-8, -4, 4, 3), (-6, -6, 6, 3), (-3, -7, 7, 3), (3, -6, 6, 3), (6, -4, 4, 2), (8, -2, 2, 2)], 10,
+           bands((-9, [(3, "#2f6cf0"), (-4, blue), (-9, "#a8d8ff")]), (6, [(-2, gold), (-9, blue)])), "#2450d0", soft=2)
+    f.mark(2.4, -3.4, 4.6, 5.6, navy)  # the palette of a painter is drawn on its side
+    f.mark(-1.4, 2.6, 2.6, 5.2, navy)
+    f.mark(1.4, -3.4, 2.6, -1.4, navy)
+    fin, tip = ("#2f6cf0", "#4a8cff"), "#9fd8ff"
+    f.web([(-5, 5.6), (6, 4)], [(-5, 9), (-2, 10.6), (1.6, 10.8), (5, 9.8), (8.4, 7)], 3.4, fin, tip)
+    f.web([(-2, -6.4), (6, -4)], [(-.4, -10.2), (3.4, -10), (7.6, -7.4)], 3.4, fin, tip)
+    f.web([(9, 1.4), (9, .3), (9, -.3), (9, -1.4)], [(16, 8), (13.6, 3.4), (13.6, -3.4), (16, -8)], 3, (gold, "#ffe680"), "#ffb52e", True)
+    f.paddles(-1.4, -3, 6, 2.2, gold, "#ffb52e", out=.8)
+    f.eye(-.4, -8, 3.8, "#e4f6ff")
+    f.put(-1, -2, -10, 0, -2, -10, "#a8d8ff")
     return f
 
 
 def chetonik():
     f = Fish(7)
-    def c(x, y, z):
-        eye = (y - 3.5) ** 2 + (z - 3.5) ** 2  # a painted eye at the wrong end: nobody knows where it will swim to
-        if eye < 3: return "#2b2230"
-        if eye < 7: return "#ffffff"
-        if z in (-4, -3): return "#2b2230"
-        if z >= 5: return "#ff9a2e"
-        if (abs(y) + z) % 4 == 0 and z > -3: return "#ffb52e"
-        return "#fff4b0" if y < -4 or z < -4 else "#ffe14a"
-    ball(f, 0, 0, 0, 2.7, 8, 7.5, c)
-    f.put(-1, -3, -13, 0, -2, -6, "#ffb52e")
-    f.put(-1, -3, -14, 0, -2, -14, "#2b2230")
-    poly(f, [(-5, 5), (-4, 10), (-2, 8), (-1, 11), (1, 9), (2, 11), (7, 9), (7, 2)], "#ffc93c", edge="#fff4b0")
-    poly(f, [(-2, -6), (2, -11), (7, -8), (7, -2)], "#ffc93c", edge="#fff4b0")
-    fan(f, 7, 0, 5, 4, "#ffe14a", "#2b2230")
-    f.eyes(1, -4, 2, "#ffffff")
-    f.side_fins(-2, -1, 3, "#fff4b0", 2)
+    sun, pale, dark = "#ffdc3c", "#fff6c0", "#3a2a48"
+    f.hull([(-7, -4, 4, 2), (-5, -6, 6, 3), (-2, -8, 8, 3), (4, -6, 6, 3), (6, -4, 4, 2)], 8,
+           bands((-7, pale), (-4, dark), (-2, [(3, "#ffc42e"), (-5, sun), (-9, pale)]), (6, "#ff9a2e")), soft=2)
+    f.ray((-5, -1.6), (-12.6, -2.4), 2.2, "#ffb52e", 2)
+    f.ray((-12.2, -2.4), (-14, -2.6), 2.3, dark, 2.1)
+    f.disc(3.05, 3.4, 3, 2.5, .1, "#ffffff", "x", 1, mirror=True)  # a painted eye at the wrong end: nobody knows where it will swim to
+    f.disc(3.2, 3.4, 3, 1.5, .1, dark, "x", 1, mirror=True, rims=False)
+    fin, tip = ("#ffc93c", "#ffd95e"), "#ff9a2e"
+    f.web([(-4, 6), (6, 5)], [(-4, 9.6), (-1, 11.4), (2.4, 11.8), (5.6, 11), (8.6, 8.4)], 3.4, fin, tip)
+    f.web([(-1, -7.4), (6, -4)], [(2, -11), (5.4, -10.8), (8.6, -8)], 3.4, fin, tip)
+    f.web([(7, 1.6), (7, 0), (7, -1.6)], [(12.6, 4), (12.8, 0), (12.6, -4)], 4, sun, dark, True)
+    f.paddles(-2.4, -1, 4.6, 2, pale, tip)
+    f.eye(-.6, -5.4, 3.6, "#ffffff")
     return f
 
 
 def kosterka():
     f = Fish(7)
-    def c(x, y, z):
-        row = (y + 8) // 4
-        if (y + 8) % 4 < 2 and (z + row * 2 + 8) % 4 < 2 and z > -5: return "#33263d"
-        return "#fff3b8" if y < -4 else "#ffd92e"
-    ball(f, 0, 0, 0, 6, 6.4, 7.4, c, power=7)
-    f.put(-2, -3, -10, 1, -1, -8, "#ff9f7a")
-    f.put(-1, -2, -10, 0, -2, -10, "#a8401a")
-    for s in (1, -1):
-        poly(f, [(1, 5 * s), (3, 10 * s), (6, 10 * s), (6, 5 * s)], "#ffed9c", edge="#ffb52e")
-    f.put(-1, -1, 7, 0, 0, 9, "#ffd92e", f.tail)
-    fan(f, 9, 0, 6, 4.5, "#ffed9c", "#ffb52e")
-    wing(f, 6, 4, lambda s: (-1, -1, 2 + s), lambda i, z: "#ffed9c")
-    f.eyes(1, -6, 3, "#ffffff")
+    f.hull([(-8, -6, 6, 6), (7, -5, 5, 5)], 8, [(5, "#ffee7a"), (-4, "#ffcf26"), (-9, "#fff3b8")], soft=0)
+    dark = "#3f2f56"
+    for y, z in ((3, -2.6), (3, 1), (3, 4.4), (.2, -.6), (.2, 2.8), (-2.8, -2.4), (-2.8, 1), (-2.8, 4.4)):  # one could play dice with it
+        f.mark(y, z, y + 1.8, z + 1.8, dark)
+    for x, z in ((1.6, -4.4), (1.6, 3.4)):
+        f.card((x, 6, z), (x + 2, 6.1, z + 2), dark, ("up",))
+    f.card((-2, -2.8, -9.6), (2, -.4, -8), "#ff9f8a", SIDES, mirror=False)
+    f.card((-1, -1.9, -9.7), (1, -1.3, -9.6), "#a8401a", ("north",), mirror=False)
+    f.card((5, -3.4, -8.1), (3.4, -2, -8), "#ffb0a0", ("north",))
+    fin, tip = ("#ffb52e", "#ffc654"), "#fff3b8"
+    f.web([(1, 5.6), (4, 5.6)], [(3.4, 9.6), (6.4, 8.8)], 2.8, fin, tip)
+    f.web([(1, -5.6), (4, -5.6)], [(3.4, -9.6), (6.4, -8.8)], 2.8, fin, tip)
+    f.ray((7, 0), (10, 0), 2.4, "#ffdc2e", 2.2, True)
+    f.web([(9.4, .8), (9.4, 0), (9.4, -.8)], [(14.4, 4.4), (15, 0), (14.4, -4.4)], 3.8, fin, tip, True)
+    f.paddles(-1.4, 0, 4.6, 2, fin, tip, out=.9)
+    f.eye(.2, -7.4, 4.4, "#ffffff")
     return f
 
 
 def trabka():
     f = Fish(13)
-    def c(t, up, side, x, y, z):
-        if z in (-4, 9): return "#b8741a"
-        return "#e8a020" if up > .4 else "#fff0a0" if up < -.4 else "#ffcf40"
-    loft(f, -15, 13, lambda t: 0, lambda t: 2.7, lambda t: 2.4, c)
-    for z, r, tone in ((-20, 6.3, "#fff0a0"), (-19, 5.6, "#ffcf40"), (-18, 4.5, "#ffcf40"), (-17, 3.7, "#e8a020"),
-                       (-16, 3.1, "#e8a020")):
-        drum(f, "z", 0, 0, z + .5, r, .5, tone, hole=r - 1.6 if z < -18 else 0)
-    paint(f, lambda x, y, z: z == -18 and math.hypot(x + .5, y + .5) < 3.6, "#8a4b12")
-    for i, z in enumerate((-2, 2, 6)):  # the three keys of a trumpet
-        f.put(-1, 2, z, 0, 5 - i % 2, z + 1, "#fff6df")
-        f.put(-1, 6 - i % 2, z, 0, 6 - i % 2, z + 1, "#ff5a5a")
-    poly(f, [(7, -1), (9, -7), (12, -6), (13, -1)], "#ff8f33", edge="#ffcf40")
-    fan(f, 13, 0, 7, 6, "#ff8f33", "#fff0a0")
-    f.side_fins(-1, -8, 4, "#ff8f33", 2)
-    f.eyes(0, -12, 2, "#ffffff")
+    gold, light, deep = "#ffcf40", "#fff0a0", "#e0901f"
+    f.disc(0, 0, -2, 2.8, 14, gold, "z", 0)
+    for z, r, tone in ((-15.4, 3.4, deep), (-17, 4.4, gold), (-18.4, 5.4, light), (-19.6, 6.6, gold)):  # the horn
+        f.disc(0, 0, z, r, .8, tone, "z")
+    f.disc(0, 0, -20.5, 4.8, .06, "#a8501a", "z", 1)
+    for z in (-6, 9):
+        f.disc(0, 0, z, 3.3, .7, deep, "z")
+    f.disc(0, 0, 12.4, 2, 1.4, gold, "z")
+    for i, z in enumerate((-2.6, .8, 4.2)):  # the three keys of a trumpet
+        f.card((-.7, 2, z), (.7, 5.4 - i % 2, z + 1.4), "#fff6df", SIDES, mirror=False)
+        f.disc(0, 5.9 - i % 2, z + .7, 1.4, .5, "#ff5a6a")
+    f.snake([(-4, -2.4, 1.6, 1.6), (-3, -5.4, 1.6, 1.6), (4, -5.4, 1.6, 1.6), (5, -2.4, 1.6, 1.6)], deep, first=False)
+    fin, tip = ("#ff8f3a", "#ffa858"), light
+    f.web([(8, -2)], [(11, -6)], 2.6, fin, tip)
+    f.web([(13, 1), (13, 0), (13, -1)], [(20, 5.6), (20.6, 0), (20, -5.6)], 5, fin, tip, True)
+    f.paddles(-1, -9, 5, 1.8, fin, tip, x=2.6)
+    f.eye(-1.2, -13.4, 3.6, "#ffffff", x=2.7)
     return f
 
 
 def rozgwiazda():
     f = Fish(-5)
-    for x in range(-17, 17):
-        for z in range(-17, 17):
-            r, a = math.hypot(x + .5, z + .5), math.atan2(x + .5, -z - .5)
-            d = abs((a / (math.tau / 5) + .5) % 1 - .5) * math.tau / 5
-            along, off = r * math.cos(d), r * math.sin(d)
-            wide = 1.4 + 4.6 * max(0, 1 - along / 14)
-            if along > 15 or off > wide:
-                continue
-            top = 1 + round(3.2 * (1 - off / wide) * (1 - along / 20))
-            for y in range(-1, top + 1):
-                f.body[x, y, z] = ("#ffd9a8" if y < 0 else "#ffe08a" if y == top and off < 1 and along > 4 and int(along) % 3 == 0
-                                   else "#e8402f" if top < 2 else "#ff6f47")
-    for x in (-5, 1):
-        f.put(x, 3, -5, x + 3, 6, -2, "#ffffff")
-        f.put(x + 1, 5, -6, x + 2, 7, -4, EYE)
-        f.body[x + 1, 7, -5] = SHINE
-    for p in [p for p in f.body if (abs(p[0] + .5), p[2]) in ((3.5, 1), (2.5, 2), (1.5, 3), (.5, 3)) and p[1] >= 2]:
-        f.body[p] = "#8a1f1a"  # a smile
-    for p in [p for p in f.body if p[2] < -5 and p[1] < 3]:  # the arm in front waves
-        f.tail[p] = f.body.pop(p)
+    deep, skin, light = "#e8433a", "#ff7a50", "#ffd27a"
+    for i in range(5):
+        a = i * math.tau / 5
+        sx, sz = math.sin(a), -math.cos(a)
+        at = lambda r, y=0.: (sx * r, y, sz * r)
+        front = i == 0  # the arm in front waves
+        near = 0 if not front else 4.4
+        for side in (-1, 1):  # two bars that meet at the tip make an arm that gets thinner
+            edge = lambda r, w, y: (sx * r - sz * w * side, y, sz * r + sx * w * side)
+            f.ray(edge(near, 3.4 - near * .14, .1 + side * .03), edge(15.6, .5, -.2 + side * .03), 3, deep, 2.8, front)
+            f.ray(edge(near, 1.9 - near * .08, 1 + side * .03), edge(13.4, .1, .5 + side * .03), 2.4, skin, 1.6, front)
+        for r, y in ((6.6, 2.1), (9.4, 2), (11.8, 1.8)):
+            f.disc(sx * r, y, sz * r, .9, .3, light, ends=1, tail=front)
+    f.disc(0, 1.6, 0, 6, 1.6, skin)
+    f.bulb(.6, 2.6, -4.6, 3.6)
+    f.ray((0, 3.2, 2.4), (2.4, 3.2, 1.6), .3, "#8a1f2a", .8, mirror=True)  # a smile
+    f.card((3.2, 3.1, .4), (4.8, 3.3, 1.8), "#ffb0c0", ("up",))
     return f
 
 
 def jezowiec():
     f = Fish(0)
-    ball(f, 0, -2, 0, 6.6, 6, 6.6, "#4a2a7a")
-    for a in range(-5, 6, 2):
-        for b in range(-5, 6, 2):
-            r = math.hypot(a, b)
-            if r > 5.6 or (a + b) % 4 or abs(a) == 5 and b == -1:
-                continue
-            out = round(6.4 * math.sqrt(1 - (r / 6.7) ** 2))
-            tip = out + round(5.4 - r * .4)
-            colour = "#d59bff" if (a + b) % 8 else "#8f5fd6"
-            if not (b <= -1 and abs(a) <= 3):  # its eyes need room
-                f.put(out, a - 2, b, tip, a - 2, b, colour)
-                f.put(-1 - tip, a - 2, b, -1 - out, a - 2, b, colour)
-            f.put(b, a - 2, out, b, a - 2, tip, colour)
-            if abs(a) > 2:
-                f.put(b, a - 2, -1 - tip, b, a - 2, -1 - out, colour)
-            f.put(a, -3 - tip + 1, b, a, -3 - out + 1, b, colour)
-    f.eyes(-2, -5, 3, "#ffffff")
-    lathe(f, 0, 0, 4, 4, lambda t: 8.4, lambda x, y, z: "#ffe08a" if math.hypot(x + .5, z + .5) < 7 else "#e8b84a", f.tail)
-    lathe(f, 0, 0, 5, 9, lambda t: 5 - .5 * t, lambda x, y, z: "#ff5a6e" if y in (5, 6) else "#ffe08a", f.tail)
-    for dy, dz in ((0, 1), (0, -1), (1, 0), (-1, 0)):  # a flower on the hat
-        both(f, [(5, 6 + dy, -2 + dz)], "#ffffff", f.tail)
-    both(f, [(5, 6, -2)], "#ffb52e", f.tail)
+    f.hull([(-7, -5, 1, 4), (-6, -7, 3, 6), (-4, -8, 4, 7), (4, -7, 3, 6), (6, -5, 1, 4)], 7, [(-2, "#7a48c8"), (-9, "#5f36a4")], "#8f5fe0", soft=2)
+    for i, (x, y, z) in enumerate(((1, .1, 0), (1, .5, .5), (1, -.6, .4), (.7, .2, .9), (.4, -.5, 1), (.8, -.8, -.4), (.35, -1, .3), (1, .6, -.35),
+                                   (.4, -1, -.5), (0, .1, 1.1), (1, 0, .9))):
+        size = math.sqrt(x * x + y * y + z * z)
+        a, b = (tuple(k * v / size + m for v, m in zip((x, y, z), (0, -2, 0))) for k in (5.4, 12.4 + i % 3 * .6))
+        slat = smooth.bar(a, b, 1.2, 1.2, "#d9a4ff" if i % 2 else "#b278f4")
+        f.slats["cialo"] += [slat, slat.mirrored()]
+    f.eye(-3.8, -6.8, 4.6, "#ffffff")
+    f.card((-1, -4.6, -7.1), (1, -4, -7), "#ffb0e0", ("north",), mirror=False)
+    straw, dark, red = "#ffe28a", "#f0bc4a", "#ff5a6e"
+    f.disc(0, 4.6, 0, 9, .5, dark, tail=True)  # its hat of straw
+    f.disc(0, 5, 0, 7.4, .4, straw, ends=1, tail=True)
+    f.disc(0, 6.4, 0, 5.3, 1.2, red, ends=0, tail=True)
+    f.disc(0, 8.4, 0, 5, 1.6, straw, ends=1, tail=True)
+    f.disc(0, 10.2, 0, 3.6, .5, dark, ends=1, tail=True)
+    f.disc(5.6, 6.6, -2, 1.8, .4, "#ffffff", "x", 1, True, True)  # a flower on the hat
+    f.disc(6.1, 6.6, -2, .8, .3, "#ffb52e", "x", 1, True, True)
     return f
 
 
 def rogatnica():
     f = Fish(10)
-    high = lambda t: 1.6 + 8.2 * (1 - abs(t - .46) / (.46 if t < .46 else .54)) ** .85
-    wide = lambda t: 1.4 + 2.6 * (1 - abs(t - .42) / (.42 if t < .42 else .58)) ** .6
-    def c(t, up, side, x, y, z):
-        if z <= -10: return "#ff8a2e"
-        if z in (-9, -8): return "#ffe98a"
-        if y > 2 and -3 <= z <= 3: return "#ffc233" if (y + z) % 3 else "#e89a1f"
-        if y < 0 and (y + 12) % 4 < 2 and (z + (y + 12) // 4 * 2 + 12) % 4 < 2: return "#f4fbff"
-        return "#ffc233" if z == 8 else "#33508f" if up > .3 else "#22305c"
-    loft(f, -12, 10, lambda t: 0, high, wide, c, power=1.9)
-    poly(f, [(-6, 5), (-4, 14), (-3, 14), (0, 8)], "#ffe98a", edge="#e89a1f")
-    for s in (1, -1):
-        poly(f, [(2, 5 * s), (5, 11 * s), (7, 11 * s), (10, 3 * s), (9, 0)], rays("#5fb4ff", "#9fdcff"))
-    fan(f, 10, 0, 7, 6, "#ffc233", "#33508f", notch=.25)
-    f.eyes(3, -5, 2, "#ffe98a")
-    f.side_fins(-1, -3, 3, "#ff8a2e", 2)
+    orange, gold, blue, navy = "#ff8a3a", "#ffc83c", "#3f6fd8", "#2c3f8f"
+    f.hull([(-12, -2, 2, 2), (-10, -4, 4, 3), (-8, -6, 6, 3), (-5, -8, 7, 4), (1, -7, 6, 4), (5, -5, 5, 3), (8, -3, 3, 2)], 11,
+           bands((-12, orange), (-8, "#fff0a8"), (-6, [(4, gold), (0, blue), (-9, navy)]), (5, [(0, blue), (-9, navy)]), (8, gold)), soft=2)
+    for y, z in ((-2.6, -2.6), (-2.6, .8), (-4.8, -4), (-4.8, -.8), (-4.6, 2.4)):  # big white dots under its belt
+        f.disc(4.05, y, z, 1.2, .08, "#ffffff", "x", 1, mirror=True, rims=False)
+    f.ray((-4.6, 6), (-3.2, 13), 1.8, gold, .9)
+    f.web([(-3, 6), (0, 6)], [(-.6, 11), (1.6, 8.6)], 2.6, ("#ffd86a", gold), "#ff8a3a")
+    fin, tip = ("#6fc4ff", "#9fdcff"), "#e4f8ff"
+    f.web([(2, 5.4), (8, 2.6)], [(5, 11), (7.6, 10), (10.4, 7)], 3, fin, tip)
+    f.web([(2, -6), (8, -2.6)], [(5, -11), (7.6, -10), (10.4, -7)], 3, fin, tip)
+    f.web([(10, 1.6), (10, 0), (10, -1.6)], [(17, 5.6), (16, 0), (17, -5.6)], 4.4, (gold, "#ffd86a"), navy, True)
+    f.paddles(-.6, -3, 4.6, 2, orange, "#fff0a8", out=.8)
+    f.eye(2, -7, 3.8, "#fff0a8")
+    f.card((-1.6, -1.4, -13), (1.6, .6, -11.8), "#ffb08a", SIDES, mirror=False)
     return f
 
 
 def ananasek():
     f = Fish(8)
-    def c(x, y, z):
-        if (y + z) % 5 == 0 or (y - z) % 5 == 0: return "#d1801c"
-        return "#ffd23c" if y > -4 else "#ffe88a"
-    ball(f, 0, 0, 0, 6.2, 6.8, 9, c, power=2.3)
-    for i, (z, y) in enumerate(((13, 12), (18, 9), (21, 1), (18, -8), (13, -11))):  # its crown is its tail
-        poly(f, [(8, 2.5), (z, y + (y > 0)), (z, y - (y < 0)), (8, -2.5), (10.5, y * .3)], "#2f9e44" if i % 2 else "#6fd44a", f.tail,
-             at=(-1, 0) if i % 2 else (-2, 1))
-    both(f, [(x, y, z) for x in range(1, 6) for y in (-1, 0) for z in range(8 + x, 11 + x)], "#2f9e44", f.tail)
-    f.put(-3, -3, 8, 2, 2, 9, "#2f9e44", f.tail)
-    poly(f, [(-2, 6), (1, 10), (4, 10), (3, 5)], "#6fd44a")
-    wing(f, 5, 4, lambda s: (-2 - s, -2 + s, 2 + s), lambda i, z: "#6fd44a")
-    f.eyes(1, -7, 2, "#ffffff")
-    spot(f, -2, -7, -1, -6, "#ff9e7a")
-    f.put(-2, -3, -9, 1, -3, -9, "#a8501a")
+    gold, deep = "#ffd23c", "#e8902a"
+    f.hull([(-9, -4, 3, 3), (-8, -5, 5, 5), (-5, -6, 6, 6), (3, -5, 5, 5), (6, -4, 4, 4)], 8, [(3, "#ffb52e"), (-4, gold), (-9, "#ffec9a")], "#f09f2a", soft=2)
+    for i in range(3):  # the net on its skin
+        f.mark(-3.4, -3 + i * 3.2, 3.6, -2.5 + i * 3.2, deep, 38)
+        f.mark(-3.4, -3 + i * 3.2, 3.6, -2.5 + i * 3.2, deep, -38, .16)
+    leaf, tip = ("#3fae4f", "#5fcf4a"), "#b4f06a"  # its crown is its tail
+    f.card((-3, -3, 7.6), (3, 3, 9), "#3fae4f", SIDES, True, False)
+    f.web([(8, 2), (8, 1), (8, 0), (8, -1), (8, -2)], [(13, 11), (17.4, 7), (19.4, 0), (17.4, -7), (13, -11)], 4, leaf, tip, True)
+    f.web([(1, 2, 8), (1, -2, 8)], [(6.4, 4.6, 15), (6.4, -4.6, 15)], 3.4, leaf, tip, True, True)
+    f.web([(-2, 5.6), (1, 5.6)], [(1, 9.6), (4, 9)], 2.6, leaf, tip)
+    f.paddles(-1.4, -1, 5.6, 2.2, leaf, tip, out=.8)
+    f.eye(-.4, -8, 4.2, "#ffffff")
+    f.card((-2, -2.8, -9.6), (2, -1.6, -8.8), "#ff9e7a", SIDES, mirror=False)
+    f.mark(-2.4, -6, -1, -4.4, "#ff9e7a")
     return f
 
 
 def papugoryba():
     f = Fish(11)
-    def c(t, up, side, x, y, z):
-        if z <= -8 and up < -.1: return "#ff8fb0"
-        if t < .3 and y in (0, -1): return "#ffd23c"
-        if up < -.55: return "#ff9f6a" if (z + y) % 3 else "#ffc08a"
-        return "#17a598" if (y + z // 2) % 3 == 0 else "#2fd6c0" if up < .5 else "#1fbcae"
-    f.torso(22, 14, 9, .38, c, .4, .3)
-    f.put(-2, -3, -13, 1, -1, -11, "#fff6df")  # a beak, to bite off coral
-    f.put(-1, -2, -13, 0, -2, -13, "#7a4a3a")
-    for i, tone in enumerate(("#ff5a5a", "#ffd23c", "#ff5a5a")):  # and a crest, like a real parrot
-        poly(f, [(-8 + i * 3, 5), (-5 + i * 3, 12 - i), (-3 + i * 3, 12 - i), (-5 + i * 3, 6)], tone)
-    ridge(f, 1, [2, 2, 3, 2, 3, 2, 2, 1], rays("#ff8fb0", "#5f7fff"))
-    ridge(f, 2, [2, 2, 3, 2, 2, 1], rays("#ff8fb0", "#5f7fff"), True)
-    wing(f, 4, 5, lambda s: (-1 - s, -4 + s, 1 + 2 * s), lambda i, z: "#ffd23c" if i > 2 else "#ff5a5a")
-    f.fork(8, 8, lambda z, y: "#ff8fb0" if abs(y + .5) > z - 8 else "#5f7fff", .5)
-    f.eyes(2, -8, 2, "#ffe98a")
+    pink, gold = "#ff8fb8", "#ffd84a"
+    f.hull([(-12, -3, 2, 3), (-11, -5, 4, 4), (-9, -6, 6, 5), (-5, -7, 7, 5), (2, -6, 6, 4), (6, -4, 4, 3), (9, -3, 3, 2)], 12,
+           [(3, "#1fc4b4"), (0, "#3fe4d0"), (-2, gold), (-9, pink)], "#169a9a", "#ffc4d8", soft=2)
+    for y, z in ((3.4, -3), (1.4, -1), (3.4, 1), (1.4, 3), (.8, 6)):
+        f.mark(y, z, y + 1, z + 1.8, "#a4fff0")
+    f.card((-2, -2, -14), (2, .6, -11.8), "#fff6df", SIDES, mirror=False)  # a beak, to bite off coral
+    f.card((-1.8, -2.8, -13.4), (1.8, -1.8, -11.8), "#ffdf9a", SIDES, mirror=False)
+    f.web([(-8, 5), (-6, 6), (-4, 6.6)], [(-6, 11.4), (-2.6, 12.4), (.4, 11.4)], 2.6, ("#ff5a6a", gold, "#ff5a6a"), "#fff0a0")  # and a crest, like a real parrot
+    fin, tip = ("#5f7fff", "#7f9bff"), pink
+    f.web([(0, 6.4), (8, 3)], [(4, 10), (7, 8.6), (10, 6)], 3.2, fin, tip)
+    f.web([(1, -6), (8, -3)], [(4, -9.6), (7, -8.4), (10, -6)], 3.2, fin, tip)
+    f.web([(11, 1.6), (11, .4), (11, -.4), (11, -1.6)], [(20, 9), (17, 3.6), (17, -3.6), (20, -9)], 3.4, fin, tip, True)
+    f.paddles(-1.4, -4, 8, 2.4, ("#ff5a6a", gold, "#ff5a6a"), "#fff0a0", rays=3, out=.7)
+    f.eye(.6, -10, 4, "#ffee9a")
     return f
 
 
 def zolwik():
     f = Fish(-8)
-    def c(x, y, z):
-        a = abs(x + .5)
-        if y < 1: return "#c98a3f"
-        if a in (3.5, 2.5) and a == 3.5 or (z + (2 if a > 3 else 0) + 10) % 5 == 0: return "#e9d98a"
-        return "#3f9a4a" if (z + (2 if a > 3 else 0) + 10) // 5 % 2 else "#58b85c"
-    ball(f, 0, 0, 1, 8.6, 6, 9.6, c, where=lambda x, y, z: y >= 0)
-    ball(f, 0, 0, 1, 7.6, 2.6, 8.6, "#fff0b8", where=lambda x, y, z: y < 0)
-    skin = lambda x, z: "#4fa858" if noise(x // 2, 0, z // 2, 5) < .3 else "#8fdc7a"
-    poly(f, [(6, -6), (17, -13), (19, -10), (16, -5), (9, 0)], skin, at=(0, 1), axis="y", mirror=True)
-    poly(f, [(4, 7), (11, 14), (10, 16), (4, 13), (1, 10)], skin, at=(0, 0), axis="y", mirror=True)
-    f.put(-1, 0, 10, 0, 0, 14, "#8fdc7a")
-    f.put(-2, 0, -11, 1, 2, -8, "#8fdc7a", f.tail)  # it looks around
-    ball(f, 0, 2, -13, 3.6, 3.4, 4, "#8fdc7a", f.tail, power=2.6)
-    look(f, 4, 2, -15, 2, None, f.tail)
-    both(f, [(3, 1, -15), (3, 1, -14)], "#ff9eb0", f.tail)
-    for x, z in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):  # a small starfish travels with it
-        f.body[x + 3, 6 if abs(x) < 1 else 5, z + 3] = "#ff5a6e"
+    skin, light, shell, deep, line = "#8fe87a", "#c4ff9a", "#3fb45a", "#2c8a4a", "#ffe49a"
+    f.disc(0, -.6, 1, 8, 1, "#fff0b8")
+    for y, r, half, tone in ((1, 9.4, .7, "#e0a050"), (2.6, 8.6, 1, deep), (4.2, 6.8, .9, shell), (5.6, 4.4, .6, "#6fd46a")):
+        f.disc(0, y, 1, r, half, tone, ends=1)
+    for x, z in ((0, -4.6), (0, 6.6), (5, -1.4), (5, 3.4)):  # plates of its shell
+        f.card((x - 1.3, 5.1, z - 1.3), (x + 1.3, 5.3, z + 1.3), line, ("up", "north", "south", "east", "west"), mirror=x > 0)
+        f.card((x - .8, 5.3, z - .8), (x + .8, 5.36, z + .8), shell, ("up",), mirror=x > 0)
+    f.web([(6, .4, -5), (7, .4, -3)], [(17, -.8, -9.4), (15.4, -.8, -5)], 4, (skin, "#7ad46a"), light, mirror=True, roll=90, thick=1)
+    f.web([(5, .4, 7)], [(10.4, -.6, 13.4)], 3.6, skin, light, mirror=True, roll=90, thick=1)
+    f.ray((9, .4), (13.6, 0), 1.2, skin, 1.4)
+    f.card((-2, .2, -11), (2, 3, -7), skin, SIDES, True, False)  # it looks around
+    f.hull([(-18, 0, 4, 3), (-17, -1, 5, 4), (-13, 0, 5, 3)], -11, [(-9, skin)], light, part=f.tail)
+    f.eye(1, -17.4, 3.4, "#ffffff", tail=True)
+    f.mark(-.4, -16, .6, -14.2, "#ff9eb8", tail=True)
+    f.card((-1.6, .5, -18.1), (1.6, 1, -18), "#3f8a4a", ("north",), True, False)
+    for i in range(5):  # a small starfish travels with it
+        a = i * math.tau / 5
+        f.ray((3, 6.2, 1), (3 + 2.2 * math.sin(a), 5.9, 1 - 2.2 * math.cos(a)), 1, "#ff6a7e", 1.2)
     return f
 
 
 def langusta():
     f = Fish(4)
-    def c(s, up, side, x, y, z):
-        if up < -.5: return "#ffcf9a"
-        if s > .45 and z % 4 == 0: return "#fff0b0"
-        return "#b32440" if up > .5 else "#e23a4a"
-    tube(f, [(-10, 1, 2.6, 2.4), (-5, 1.6, 3.8, 3.2), (1, 1.6, 3.6, 3.1), (6, 1.2, 3, 2.7), (11, 0, 2.5, 2.4), (15, -2.5, 2, 2)], c)
-    for turn, tone in ((-1.1, "#e23a4a"), (-.55, "#5f6fe0"), (0, "#e23a4a"), (.55, "#5f6fe0"), (1.1, "#e23a4a")):  # its fan
-        x, z = 6 * math.sin(turn), 6 * math.cos(turn)
-        for i in range(7):
-            f.put(math.floor(x * i / 6) - 1, -5 - i // 2, round(15 + z * i / 6), math.floor(x * i / 6) + 1, -4 - i // 2,
-                  round(15 + z * i / 6), "#fff0b0" if i == 6 else tone)
-    rod(f, [(2, 2, -10), (3, 6, -15), (5, 13, -23)], .5, "#ff9a5a", mirror=True)
-    rod(f, [(1.5, 0, -11), (2.5, -2, -19)], .5, "#ff9a5a", mirror=True)
-    both(f, [(1, 4, -11), (1, 5, -12), (1, 5, -13)], "#fff0b0")  # horns
-    for i, z in enumerate((-7, -4, -1, 2)):
-        rod(f, [(2, -1, z), (6, 0, z - 1 + i), (8, -6, z - 3 + i * 2)], .5, "#5f6fe0", mirror=True)
-    f.eyes(3, -10, 2)
-    split(f)
+    red, deep, pale, blue = ("#ff4f5a", "#ff6a68"), "#c42a48", "#ffd8a8", "#6f86ff"
+    f.snake([(-11, .6, 4, 4), (-7, 1.4, 6.6, 5.8), (-2, 2, 7, 6.2), (2, 2, 6.4, 5.8), (5, 1.6, 5.8, 5.2), (8, 1, 5.2, 4.8), (11, -.2, 4.6, 4.2),
+             (14, -2.2, 3.8, 3.6), (16, -4.4, 3, 3)], red, pale, share=.28)
+    for z, y, h, w, turn in ((2, 2, 7, 6.6, 4), (5, 1.6, 6.4, 5.9, 10), (8, 1, 5.8, 5.4, 16), (11, -.2, 5.2, 4.8, 28)):  # its rings
+        f.card((-w / 2, y - h / 2 + 1, z - .5), (w / 2, y + h / 2, z + .5), "#ffe49a", SIDES, z >= 4, False, turn)
+    f.web([(0, -4.6, 15.6)] * 5, [(-6.4, -7, 17), (-4, -7.8, 20), (0, -8.2, 21.4), (4, -7.8, 20), (6.4, -7, 17)], 3, ("#ff4f5a", blue), "#ffe49a", True, roll=90)
+    f.ray((2, 2, -10), (3.6, 6.4, -15), 1.2, "#ffa05a", 1.2, mirror=True)  # long feelers
+    f.ray((3.6, 6.4, -15), (6, 13.4, -22.4), .8, "#ffc07a", .8, mirror=True)
+    f.ray((1.6, -.4, -11), (3, -2.4, -18.6), .8, "#ffa05a", .8, mirror=True)
+    f.ray((1.2, 3.4, -10), (1.6, 5.8, -13), 1, "#ffe49a", 1, mirror=True)  # horns
+    f.card((-3.3, 3.8, -8), (3.3, 5, -1), deep, SIDES, mirror=False, turn=-4)
+    for i, z in enumerate((-7.4, -4.6, -1.8, 1)):
+        back = i * 1.6 - 2.4
+        f.ray((2, -.6, z), (7, .6, z + back * .6), 1.1, blue, 1.1, mirror=True)
+        f.ray((6.8, .8, z + back * .6), (8.4, -5.4, z + back), 1, "#93a6ff", 1, mirror=True)
+    f.bulb(1.2, 2.8, -11.4, 2.6)
     return f
 
 
 def osmiorniczka():
     f = Fish(0)
-    def c(x, y, z):
-        return "#ffd0e2" if y < 0 else "#ff7fb2" if noise(x // 3, y // 3, z // 3, 6) < .22 and y > 5 else "#ff9ec4"
-    ball(f, 0, 4, 0, 7, 6.6, 7, c, power=2.2)
-    drum(f, "x", 8, 11, 3, 5.4, 1, "#ff7fb2", mirror=True)  # ears like those of an elephant
-    drum(f, "x", 9.5, 11, 3, 3.6, .5, "#ffd0e2", mirror=True)
-    lathe(f, 0, 0, -6, -3, lambda t: 8 - 2.4 * t, "#ff9ec4", f.tail)
+    pink, light, deep = "#ff9ec8", "#ffd4e6", "#ff74ae"
+    f.hull([(-7, 0, 8, 5), (-6, -2, 10, 7), (-3, -2, 11, 7), (4, -1, 10, 6), (6, 1, 8, 4)], 7, [(-9, pink)], "#ffb8d8", light, soft=2)
+    f.disc(8.6, 11, 2.4, 5, .6, deep, "x", 2, mirror=True, turn=0)  # ears like those of an elephant
+    f.disc(9.3, 11, 2.4, 3.4, .25, light, "x", 1, mirror=True)
+    f.disc(0, -2.6, 0, 6, 1, deep, ends=1, tail=True)
+    f.disc(0, -4.2, 0, 7.4, .8, pink, tail=True)
     for i in range(8):  # its arms roll up at their ends
         x, z = math.cos((i + .5) * math.pi / 4), math.sin((i + .5) * math.pi / 4)
-        limb(f, [(6 * x, -5, 6 * z), (8 * x, -9, 8 * z), (11 * x, -9, 11 * z), (12 * x, -6, 12 * z)],
-             lambda t: "#ffd0e2" if t > .7 else "#ff7fb2", f.tail)
-    f.eyes(2, -6, 3, "#ffffff")
-    spot(f, 0, -4, 1, -2, "#ff5a8f")
-    f.put(-1, 0, -8, 0, 1, -8, "#c23a6e")
-    f.put(-1, 10, -4, 0, 11, -3, "#ffd23c")  # a bow on its head
-    both(f, [(1, 10, -4), (1, 11, -4)] + [(x, y, -4) for x, top in ((2, 12), (3, 13)) for y in range(21 - top, top + 1)], "#22c3b6")
+        if x > 0:
+            f.snake([(5 * x, 5 * z, -4.6, 2.8, 2.8), (8.4 * x, 8.4 * z, -8.4, 2.6, 2.6), (12 * x, 12 * z, -8.2, 2.2, 2.4)], deep, None, tail=True, mirror=True, first=False)
+            f.snake([(11.6 * x, 11.6 * z, -8.4, 2.2, 2.3), (12.6 * x, 12.6 * z, -5, 1.8, 2)], light, None, tail=True, mirror=True)
+    f.eye(.6, -5.6, 5, "#ffffff")
+    f.mark(-1.2, -3.6, .2, -1.4, "#ff6a9c")
+    f.card((-1, .6, -7.1), (1, 1.6, -7), "#c23a6e", ("north",), mirror=False)
+    f.card((-.9, 10, -4), (.9, 11.8, -2.4), "#ffd84a", SIDES, mirror=False)  # a bow on its head
+    f.web([(.6, 11, -3.2), (.6, 10.8, -3.2)], [(4.4, 12.8, -3.2), (4.4, 9.8, -3.2)], 2, ("#2fd4c4", "#22b8ac"), "#a4fff0", mirror=True, thick=1.2)
     return f
 
 
 def wstaznik():
     f = Fish(5)
-    dots = [(z, 5.2 * math.sin((z + 18) / 38 * math.tau * 1.35 + 2.4), 2.3 - 1.1 * ease((z + 4) / 24), 1.4) for z in range(-17, 21)]
-    def c(s, up, side, x, y, z):
-        if z < -14: return "#ffd23c"
-        return "#8fc8ff" if up < -.4 else "#1f47e0" if z % 6 == 0 else "#2f6bff"
-    tube(f, dots, c)
-    tube(f, [(z, y, r + 2, 1) for z, y, r, w in dots[4:]],
-         lambda s, up, side, x, y, z: None if up < .1 else "#ffd23c" if z % 2 else "#ffb01f", keep=True)
-    y = round(dots[0][1])
-    f.put(-2, y, -20, 1, y + 1, -17, "#ffd23c")  # an open mouth
-    f.put(-2, y - 3, -19, 1, y - 3, -16, "#ffd23c")
-    f.put(-1, y - 2, -17, 0, y - 1, -16, "#c23a4a")
-    both(f, [(1, y + 2, -20), (1, y + 3, -21), (2, y + 4, -21), (1, y + 4, -22)], "#fff0a0")  # leaves on its nose
-    f.eyes(y + 1, -15, 2, "#ffffff")
-    split(f)
+    line = [(-15, 3.6, 4.2, 3.4), (-12, .4, 4.6, 3.6), (-9, -3, 4.6, 3.4), (-5.4, -4.6, 4.4, 3.2), (-1, -2.4, 4, 3), (2.4, 1.6, 3.8, 2.8), (5.6, 4.6, 3.4, 2.6),
+            (9, 5.4, 3, 2.2), (13, 3, 2.6, 2), (16.4, 0, 2.2, 1.6), (20, -2, 1.4, 1.2)]
+    f.snake(line, ("#2f6bff", "#3f7cff"), "#a4d8ff", ("#ffd23c", 1.9))
+    f.card((-1.9, 4, -20), (1.9, 6.4, -13.6), "#ffd23c", SIDES, mirror=False)  # an open mouth, it is singing
+    f.card((-1.7, 1.2, -18.6), (1.7, 2.8, -14), "#ffe680", SIDES, mirror=False, turn=14)
+    f.card((-1.4, 2.6, -18), (1.4, 4, -15), "#e0455a", ("north", "east", "west"), mirror=False)
+    f.ray((.8, 6, -19.4), (1.8, 9, -21), .7, "#fff0a0", 1.4, mirror=True)  # leaves on its nose
+    f.eye(4.6, -16.4, 3.4, "#ffffff", x=1.9)
     return f
 
 
 def ustnik():
     f = Fish(8)
-    def c(x, y, z):
-        if z <= -7: return "#eaf8ff"
-        if z <= -4: return "#1b2347" if z < -4 or y > 2 else "#5fd0ff"
-        if z == -3: return "#5fd0ff"
-        return "#ffd93c" if (y * 3 - z + 60) % 9 < 4 else "#2f6fe8"
-    ball(f, 0, 0, 0, 3.3, 9.4, 8.8, c)
-    for s in (1, -1):  # fins like the ends of a scarf
-        poly(f, [(-3, 7 * s), (1, 11 * s), (8, 13 * s), (19, 19 * s), (13, 11 * s), (9, 7 * s), (7, 1 * s), (0, 5 * s)],
-             lambda z, y: "#2f6fe8" if (y * 3 - z + 60) % 9 < 5 else "#1f4bc0", edge="#ffb01f" if s > 0 else "#ff7a3c")
-    f.put(-1, -1, -11, 0, 0, -9, "#ffb01f")
-    fan(f, 8, 0, 7, 5, "#ffb01f", "#ffe98a")
-    f.side_fins(-2, -2, 5, "#ffd93c", 3)
-    f.eyes(2, -6, 2, "#ff9a2e")
+    blue, gold, navy, cyan = "#3f86ff", "#ffdc4a", "#26327a", "#7fe4ff"
+    f.hull([(-9, -4, 3, 2), (-7, -6, 6, 3), (-5, -8, 8, 3), (-3, -9, 9, 3), (3, -8, 8, 3), (6, -5, 5, 3)], 8,
+           bands((-9, "#ffffff"), (-6, navy), (-4, cyan), (-3, [(5, "#2f6fe8"), (-9, blue)])), "#2f6fe8", soft=2)
+    for i in range(4):  # yellow stripes that rise to the back
+        f.mark(-5.4 + i * 2.8, -2.4, -4.4 + i * 2.8, 6.6, gold, -20)
+    f.card((-1.2, -2, -11), (1.2, .4, -8.8), "#ffb52e", SIDES, mirror=False)
+    fin = (blue, "#5a9cff")
+    for s, tip in ((1, "#ffd23c"), (-1, "#ff8f4a")):  # fins like the ends of a scarf
+        f.web([(0, 7.4 * s), (2, 7 * s), (4, 6 * s), (6, 4 * s)], [(6, 13 * s), (18, 18.6 * s), (12.4, 10.6 * s), (11, 6 * s)], [3.6, 3.4, 3.6, 3], fin, tip)
+    f.web([(8, 1.6), (8, 0), (8, -1.6)], [(14, 4), (14.6, 0), (14, -4)], 4, ("#ffb52e", "#ffc95a"), "#fff0a0", True)
+    f.paddles(-2.4, -2, 5.6, 2, gold, "#ffb52e")
+    f.eye(-.4, -7.4, 3.8, "#ff9a3a")
     return f
 
 
 def skrzydlica():
     f = Fish(8)
-    stripes = ("#c4342a", "#c4342a", "#fff1e0", "#8a1f26", "#fff1e0")
-    def c(t, up, side, x, y, z):
-        return "#ffd9bd" if up < -.75 else stripes[(z + 20) % 5]
-    f.torso(18, 11, 6, .36, c, .6, .3)
-    for i, (z, high) in enumerate(((-7, 9), (-5, 12), (-3, 13), (-1, 12), (1, 10), (3, 7))):  # poison spines
-        f.put(-1, 3, z, 0, 3 + high, z, "#fff1e0" if i % 2 else "#e8553f")
-        f.put(-1, 4 + high, z + 1, 0, 5 + high, z + 1, "#8a1f26")
-    f.put(-1, 4, -6, 0, 7, 3, "#c4342a")
-    for i in range(15):  # on every side a big striped fan with the tips of its rays standing out
-        x, z, long = 4 + i // 5, i - 4, round(6 + 7 * math.sin((i + 1) / 15 * math.pi))
-        ray = i % 2 == 0
-        both(f, [(x, 1, z)], "#8a1f26")
-        both(f, [(x, y, z) for y in range(0 - long + 3 * (not ray), 1)], "#fff1e0" if ray else "#e8553f")
-        if ray:
-            both(f, [(x, -long - 1, z)], "#8a1f26")
-    poly(f, [(2, -4), (4, -10), (7, -9), (7, -2)], rays("#c4342a", "#fff1e0"))
-    fan(f, 8, 0, 8, 6, rays("#fff1e0", "#e8553f"), "#8a1f26")
-    both(f, [(2, 5, -7), (3, 6, -7), (3, 7, -8), (2, -4, -8), (2, -5, -9)], "#8a1f26")
-    f.eyes(1, -7, 2, "#ffc93c")
+    red, deep, pale = "#f0503f", "#a82a34", "#fff1e0"
+    f.hull([(-10, -2, 2, 2), (-9, -4, 4, 3), (-6, -5, 5, 4), (2, -4, 4, 4), (5, -3, 3, 3)], 9,
+           bands((-10, red), (-7, pale), (-6, red), (-3, pale), (-2, red), (1, pale), (2, red), (4, pale), (5, red), (7, pale)), soft=2)
+    for i, (z, high) in enumerate(((-6, 12), (-4, 14.4), (-2, 15.4), (0, 14.6), (2, 12.4), (4, 9))):  # poison spines
+        f.ray((z, 4), (z + 2, high), 1.2, pale if i % 2 else red)
+        f.ray((z + 1.9, high - .6), (z + 2.3, high + 1.4), 1.3, deep, 1)
+    f.ray((-6, 5.6), (4, 5), 3, deep, .5)
+    tips = [(9, -9, -4), (10, -12.6, 0), (10.4, -13, 4), (10, -11, 8.4), (9, -7, 12), (8, -2.6, 14)]
+    for i, tip in enumerate(tips):  # on every side a big striped fan with the tips of its rays standing out
+        root = (3.4, -.4, -4 + i * .7)
+        half = tuple(p + (q - p) * .52 for p, q in zip(root, tip))
+        near = tuple(p + (q - p) * .9 for p, q in zip(root, tip))
+        f.ray(root, half, 1.9, red, .7, mirror=True)
+        f.ray(half, near, 2, pale, .72, mirror=True)
+        f.ray(near, tip, 1.3, deep, .8, mirror=True)
+    f.web([(2, -3.6), (5, -2.6)], [(4, -9), (7, -7.4)], 2.8, (red, pale), deep)
+    f.web([(8, 1.6), (8, .6), (8, -.6), (8, -1.6)], [(14.6, 6), (15.6, 2), (15.6, -2), (14.6, -6)], 3, (pale, red), deep, True)
+    f.ray((2, 4, -8), (3.6, 8, -9.4), 1, deep, 1, mirror=True)
+    f.eye(-.4, -8.6, 3.8, "#ffd04a")
+    f.card((-1.6, -2, -11), (1.6, -.8, -9.8), "#ffb08a", SIDES, mirror=False)
     return f
 
 
 def mandaryn():
     f = Fish(7)
-    def wave(z, y):
-        v = math.sin(z * .75 + 1.9 * math.sin(y * .75 + 1))
-        return "#ff7a1f" if v > .45 else "#152a8f" if v > .1 else "#17c9a0" if v < -.7 else "#2f8fff"
-    def c(t, up, side, x, y, z):
-        return "#ffe14a" if t < .28 and up < -.2 else wave(z, y)
-    f.torso(16, 13, 9, .4, c, .5, .34)
-    poly(f, [(-4, 4), (-5, 13), (-3, 14), (0, 10), (3, 10), (7, 7), (7, 1)], lambda z, y: wave(y, z), edge="#ff7a1f")
-    poly(f, [(1, -4), (1, -9), (5, -9), (7, -1)], "#2f8fff", edge="#ff7a1f")
-    wing(f, 4, 6, lambda s: (-3 - 2 * s, -5 + s, 1 + 3 * s), lambda i, z: "#ff7a1f" if i == 5 or z == -4 else "#17c9a0")
-    poly(f, [(-6, -4), (-7, -9), (-2, -10), (-1, -4)], "#17c9a0", at=(2, 2), edge="#ff7a1f", mirror=True)
-    fan(f, 7, 0, 7, 6, lambda z, y: "#ff7a1f" if y % 3 == 0 else "#2f8fff", "#152a8f")
-    f.eyes(3, -6, 2, "#ff5a3c")
-    f.put(-2, -2, -9, 1, -2, -8, "#ff7a1f")
+    blue, orange, green, navy = "#3f9cff", "#ff8a2f", "#2fe0b0", "#2a3fb8"
+    f.hull([(-9, -3, 1, 3), (-8, -5, 4, 5), (-5, -6, 6, 5), (1, -5, 5, 5), (4, -4, 4, 4), (6, -3, 3, 3)], 8,
+           bands((-9, [(1, blue), (-9, "#ffe45a")]), (-5, [(3, "#2f7cf0"), (-3, blue), (-9, green)])), navy, soft=2)
+    for i, z in enumerate((-3.4, -.8, 1.8, 4.4)):  # wavy ribbons, as on a silk coat
+        f.mark(.6, z, 4.2, z + 1.1, orange, 32)
+        f.mark(-3, z, .8, z + 1.1, orange, -32, .16)
+    fin = (green, "#5ff4c8")
+    f.web([(-5, 5), (-3, 5.6), (-1, 5.6)], [(-5, 13), (-1.6, 12), (1, 9.6)], [2.4, 3, 2.8], (blue, "#66b4ff"), orange)
+    f.web([(1, 5), (5, 3.6)], [(4.4, 10), (7.4, 9), (9.4, 6.4)], 3.2, (blue, "#66b4ff"), orange)
+    f.web([(0, -5), (4, -4)], [(2.6, -8.6), (6, -8)], 3, (blue, "#66b4ff"), orange)
+    f.web([(2, -5, -6), (2, -5, -4)], [(3.6, -10, -5), (3.8, -9.4, -1.8)], 3, fin, orange, mirror=True)
+    f.paddles(-1.4, -2, 8.4, 2.8, fin, orange, rays=3, out=.85)
+    f.web([(7, 2), (7, 0), (7, -2)], [(13.6, 5.8), (14.6, 0), (13.6, -5.8)], 5, (blue, "#66b4ff"), orange, True)
+    f.eye(.8, -7.4, 4, "#ff6a4a")
+    f.card((-1.8, -2, -10), (1.8, -.6, -8.8), orange, SIDES, mirror=False)
     return f
 
 
 def lisciasty():
     f = Fish(7)
-    def c(s, up, side, x, y, z):
-        if up < -.3: return "#fff0a0"
-        return "#c98a1f" if int(s * 40) % 4 == 0 else "#a8c93c" if up > .35 else "#e0d048"
-    tube(f, [(-10, 8, 2, 1.8), (-7, 5, 1.9, 1.7), (-5, 1.5, 2.5, 2), (0, .5, 3.4, 2.6), (4, 0, 2.8, 2.2), (8, -1.5, 1.8, 1.5),
-             (13, -3.5, 1.3, 1), (17, -7, 1.1, 1), (15, -10.5, 1, 1), (12.5, -9.5, 1, 1)], c)
-    tube(f, [(-9, 8, 2.7, 2.4), (-13, 8.2, 2, 1.8), (-15, 8, 1.2, 1), (-21, 8, 1.2, 1), (-22, 8, 1.8, 1.2)],
-         lambda s, up, side, x, y, z: "#c98a1f" if s > .9 else "#e0d048")
-    leaf, vein = "#4fae4a", "#b7e05a"
-    for shape in ([(-9, 10), (-11, 15), (-8, 19), (-6, 14), (-7, 10)], [(-5, 4), (-2, 11), (3, 14), (1, 8), (-3, 3)],
-                  [(2, 3), (6, 9), (12, 10), (8, 5), (4, 1)], [(-6, 1), (-11, -3), (-13, -8), (-8, -7), (-4, -1)],
-                  [(-1, -2), (-3, -8), (1, -14), (3, -8), (2, -2)], [(8, 0), (12, 4), (18, 4), (13, 0), (10, -2)],
-                  [(8, -2), (6, -8), (9, -12), (11, -7), (10, -3)], [(16, -5), (21, -3), (23, -7), (18, -8)]):
-        poly(f, shape, lambda z, y: vein if (z + y) % 4 == 0 else leaf, edge="#2f8a44")
-    f.eyes(8, -11, 2, "#ffffff")
-    split(f)
+    skin, pale = ("#f0dc4a", "#e4cc3c"), "#fff6b0"
+    f.snake([(-9, 8, 4, 3.4), (-7, 4.6, 4, 3.4), (-4.4, 1.6, 5, 4), (0, .4, 6, 4.8), (4, 0, 5.2, 4.2), (8, -1.4, 3.8, 3.2), (12, -3.2, 3, 2.6), (15.6, -5.8, 2.4, 2.2),
+             (16, -9, 2, 2), (13.4, -10.6, 1.8, 1.8)], skin, pale, share=.28)
+    f.hull([(-13, 6, 10, 2), (-11, 5, 11, 3)], -7, [(-9, skin[0])], "#c9d84a")
+    f.ray((-12.6, 7.6), (-20.4, 7.2), 1.8, skin[0], 1.8)
+    f.disc(0, 7.2, -20.8, 1.6, .6, "#e09a2a", "z")
+    leaf, light = ("#3fae5a", "#58c45a"), "#c4f06a"
+    def branch(z, y, way, long, tail=False):
+        """A leaf like seaweed: a stem, the blade and its bright vein."""
+        a = math.radians(way)
+        at = lambda r: (z + r * math.cos(a), y + r * math.sin(a))
+        f.ray(at(0), at(long * .4), 1.2, leaf[0], .8, tail)
+        f.ray(at(long * .3), at(long * .86), 3.8, leaf[1], .9, tail)
+        f.ray(at(long * .8), at(long * 1.06), 2.4, leaf[0], .7, tail)
+        f.ray(at(long * .3), at(long * .9), .8, light, 1.1, tail)
+    for spot in ((-9, 10, 105, 8), (-4, 3, 62, 10), (2, 2.4, 52, 10), (-5, .6, -128, 9), (-1, -2, -100, 9.6), (5, -1.4, -66, 9)):
+        branch(*spot)
+    for spot in ((9, .4, 42, 9), (12, -4, -74, 7.4), (16, -5, 10, 7)):
+        branch(*spot, True)
+    f.eye(6.8, -12.4, 3.4, "#ffffff")
     return f
 
 
 def bokser():
     f = Fish(-2)
-    def c(x, y, z):
-        if y < -1: return "#fff1df"
-        return "#6e3a2a" if (z + abs(x) // 3) % 5 == 0 else "#ffb58a" if (z + abs(x) // 3) % 5 in (1, 2) else "#fff1df"
-    ball(f, 0, 0, 4, 8, 4.6, 6.4, c, power=2.4)
-    for x in (-5, 3):
-        f.put(x, 4, -1, x + 1, 6, 0, "#ffb58a")
-        f.put(x, 7, -2, x + 1, 8, 0, EYE)
-        f.body[x + (x > 0), 8, -2] = SHINE
+    skin, pale, brown = "#ffb98a", "#fff1df", "#a85a3a"
+    for y, wide, z1, z2, tone in ((-1, 7, -1, 9, pale), (0, 8, -3, 10, skin), (1, 8, -3, 10, skin), (2, 8, -2, 10, skin), (3, 6, -1, 8, "#ffd2a8")):
+        f.put(-wide, y, z1, wide - 1, y, z2 - 1, tone)
+    for z in (.4, 3.4, 6.2):  # its stripes
+        f.card((-6.1, 3.9, z), (6.1, 4.1, z + 1.3), brown, ("up", "east", "west", "north", "south"), mirror=False)
+        f.mark(-.2, z, 3, z + 1.3, brown)
+    f.card((-2, .1, -3.1), (2, .8, -3), "#8a2f2a", ("north",), mirror=False)
+    f.card((4.4, .4, -3.1), (6, 1.8, -3), "#ff9a8a", ("north",))
+    f.ray((3.2, 3, -1), (3.4, 6, -1.4), 1.6, skin, 1.6, mirror=True)
+    f.bulb(1.6, 5.6, -3.4, 3.8)
     for i, z in enumerate((2, 5, 8)):
-        both(f, [(x, 1, z + i) for x in range(7, 11)] + [(x, 2, z + i) for x in range(7, 11)], "#ffb58a")
-        both(f, [(x, y, z + i) for x in (11, 12) for y in range(-2, 3)], "#6e3a2a")
-        both(f, [(12, y, z + i) for y in range(-6, -2)], "#ffb58a")
+        f.ray((7, 1, z), (12, 2, z + i - .6), 1.6, skin, 1.6, mirror=True)
+        f.ray((11.7, 2.2, z + i - .6), (13.4, -5.6, z + i * 1.6 - .6), 1.4, brown, 1.4, mirror=True)
     for side, y, z in ((1, 7, -9), (-1, -1, -13)):  # one glove up, one in front: a boxer never lets go of them
-        x = side * 6.5
-        rod(f, [(x * .8, 0, -1), (side * 9, 0, -4), (x, y - 1, z + 5)], 1.3, "#ffb58a", f.tail)
-        ball(f, x, y, z, 3.8, 4.2, 4.6, "#e8232f", f.tail, power=3)
-        ball(f, x - side * 3.4, y + 1.4, z + 1, 1.6, 2, 2.4, "#c4141f", f.tail, power=4)
-        f.put(math.floor(x) - 1, math.floor(y) + 4, z - 3, math.floor(x) + 1, math.floor(y) + 4, z - 2, "#ff9a9a", f.tail)
-        drum(f, "z", x, y - .5, z + 4.8, 3, 1, "#ffffff", f.tail)
+        x = side * 6.6
+        f.ray((x * .9, .6, -1), (side * 9, y * .4, (z + 4) * .5), 2.4, skin, 2.4, True)
+        f.ray((side * 9, y * .4, (z + 4) * .5), (x, y - .4, z + 5), 2.4, skin, 2.4, True)
+        red, light = "#ff3a46", "#ff6a6a"
+        f.disc(x, y, z, 4.4, 2.6, red, "z", 2, True)
+        f.disc(x, y, z - 1.4, 3.4, 2.6, light, "z", 1, True)
+        f.card((x - side * 5.4, y - .4, z - 2.4), (x - side * 3.4, y + 2.6, z + 2), "#d9202f", SIDES, True, False)
+        f.disc(x, y, z + 3.8, 3.2, 1.3, "#ffffff", "z", 2, True)
+        f.card((x + side * 4.3, y + .2, z - 1.8), (x + side * 4.5, y + 1.6, z + .4), "#ffd0d0", ("east", "west"), True, False)
     return f
 
 
 def perloplaw():
     f = Fish(-2)
-    for y, r, tone in ((-6, 8, "#7a4fa8"), (-5, 11, "#b08ad8"), (-4, 11, "#7a4fa8"), (-3, 10, "#ffc4da")):  # a bowl
-        lathe(f, 0, -1, y, y, lambda t: r, tone)
-    for z, wide, hole, tone in ((8, 11.6, 9.6, "#b08ad8"), (9, 11, 8, "#ffb3d3"), (10, 10, 0, "#fff0f7"), (11, 9.4, 0, "#7a4fa8")):
-        for x in range(-12, 12):  # the upper half stands open behind it
-            for y in range(-3, 20):
-                if hole <= math.hypot(x + .5, y + .5 - 7.4) <= wide:
-                    f.body[x, y, z + max(0, y) // 6] = tone
-    ball(f, 0, 3, -2, 5.4, 5.4, 5.4, "#fff4fa*9", f.tail, power=2.2)
-    look(f, 5, 3, -5, 2, None, f.tail)
-    both(f, [(4, 1, -5), (4, 1, -4)], "#ff8fb8", f.tail)
-    f.put(-1, 1, -8, 0, 1, -7, "#c23a6e", f.tail)
+    rib, deep, pink = ("#b48ae0", "#c9a4f0"), "#8a5cc0", "#ffc4dc"
+    ways = [math.radians(v) for v in (-66, -44, -22, 0, 22, 44, 66)]
+    hinge, high = (0, -3.4, 9), 15  # two fans of ribs, one lies and the other stands open
+    f.web([hinge] * 7, [(high * math.sin(a), -4, 9 - 19.4 * math.cos(a) * (.94 + .06 * math.cos(a))) for a in ways], 6.4, rib, deep, thick=2.4, roll=90, tip=.12)
+    f.disc(0, -2.2, -1.4, 8.6, .5, pink, ends=1)
+    f.disc(0, -1.9, -1.4, 6.4, .5, "#fff0f7", ends=1)
+    f.web([(0, -3.4, 12.6)] * 7, [(high * math.sin(a), -3.4 + 21 * math.cos(a) * (.94 + .06 * math.cos(a)), 14.4) for a in ways], 6.4, rib, deep, thick=2, roll=90, tip=.12)
+    f.disc(0, 6.4, 11.4, 8, .5, pink, "z", 1)
+    f.disc(0, 6.4, 11, 6, .5, "#fff0f7", "z", 1)
+    f.ray((-5, -3.2, 11), (5, -3.2, 11), 3.4, deep, 5)
+    f.hull([(-7, 0, 6, 3), (-6, -2, 8, 5), (-4, -2, 8, 6), (0, -2, 8, 5), (2, 0, 6, 3)], 3, [(-9, "#fff6fc*8")], part=f.tail, soft=2)
+    f.eye(1.6, -6, 3.8, "#ffd9ea", tail=True)
+    f.mark(-.4, -5.4, .8, -3.4, "#ff9ec4", tail=True)
+    f.card((-1, 1.2, -7.1), (1, 2, -7), "#c23a6e", ("north",), True, False)
     return f
 
 
 def samoglow():
     f = Fish(6)
-    def c(x, y, z):
-        if y > 3 and noise(x, y // 2, z // 2, 13) < .16: return "#eaf6ff"
-        return "#4f7492" if y > 5 else "#7fa6c0" if y > -2 else "#b9d2e0" if y > -6 else "#eaf3f7"
-    ball(f, 0, 0, -2, 4, 11, 11, c, power=2.2, where=lambda x, y, z: z < 6)
+    f.hull([(-13, -4, 3, 2), (-12, -6, 6, 3), (-9, -9, 9, 4), (-5, -11, 11, 4), (3, -9, 9, 4), (5, -6, 6, 3)], 6,
+           [(4, "#5a9ce8"), (-2, "#8accff"), (-6, "#c0ecff"), (-12, "#f8ffff")], "#3f70c8", soft=2)
+    for y, z, big in ((5.6, -5, 1.8), (7, -1, 1.4), (4.4, 1, 1.6), (1.6, 3, 1.2), (.8, -.6, 1.3)):
+        f.mark(y, z, y + big, z + big, "#e4f6ff")
+    fin, tip = ("#4f88dc", "#639cec"), "#b4e4ff"
     for s in (1, -1):  # it swims with these two, it has no real tail
-        poly(f, [(2, 7 * s), (6, 21 * s), (9, 22 * s), (10, 18 * s), (9, 5 * s), (6, 3 * s)], "#5f86a4", f.tail, edge="#3f6480")
-    poly(f, [(6, 9), (9, 8), (8, 6), (10, 4), (9, 2), (11, 0), (9, -2), (10, -4), (8, -6), (9, -8), (6, -9)], "#7fa6c0", f.tail,
-         at=(-2, 1), edge="#4f7492")
-    f.put(-2, -2, -15, 1, 0, -13, "#b9d2e0")
-    f.put(-1, -1, -15, 0, -1, -15, "#7a2f3f")
-    f.side_fins(-1, -3, 5, "#4f7492", 4)
-    f.eyes(2, -8, 2, "#ffffff")
-    spot(f, 4, -9, 4, -6, "#3f6480")  # a sleepy eyelid
-    both(f, [(4, -5, z) for z in range(-3, 2)] + [(4, -4, z) for z in (-2, -1, 0)], "#ffd23c")  # a small friend cleans it
-    both(f, [(4, -4, 2), (4, -6, 2)], "#ff9a2e")
-    both(f, [(5, -4, -2)], EYE)
+        f.web([(1, 8 * s), (5, 6 * s)], [(6.6, 21 * s), (9.4, 19 * s)], [4, 4.4], fin, tip, True)
+    f.web([(5, 5), (5, 2.5), (5, 0), (5, -2.5), (5, -5)], [(9, 7), (10, 3.4), (10.4, 0), (10, -3.4), (9, -7)], 3.6, fin, tip, True, thick=2.4)
+    f.card((-1.8, -2, -15), (1.8, .6, -12.8), "#c0e2f4", SIDES, mirror=False)
+    f.card((-1, -1.1, -15.1), (1, -.3, -15), "#8a3f5a", ("north",), mirror=False)
+    f.paddles(-1.4, -2.6, 6, 2.6, fin, tip, out=.9)
+    f.eye(.4, -10.4, 4, "#ffffff")
+    f.mark(-2, -8, -.6, -5.6, "#ff9eb8")
+    f.mark(3.2, -10.6, 4.6, -6.2, "#3f70c8", out=.95)  # a sleepy eyelid
+    f.card((4.1, -6.4, -3), (5.1, -4.4, .4), "#ffd84a", SIDES)  # a small friend cleans it
+    f.card((4.3, -6.8, .4), (4.8, -4, 1.8), "#ff9a3a", SIDES)
+    f.card((5.1, -5.4, -2.4), (5.2, -4.6, -1.6), EYE, ("east",))
     return f
 
 
 def bojownik():
     f = Fish(8)
-    def c(t, up, side, x, y, z):
-        if t < .24: return "#1b3f6e"
-        return "#8ff5d8" if (y + z) % 4 == 0 else "#17a898" if up > .3 else "#1fcfb4" if up > -.5 else "#3f6fe0"
-    f.torso(20, 9, 6, .4, c, .62, .32)
-    def veil(z, y):
-        r, a = math.hypot(z - 6, y), math.degrees(math.atan2(y, z - 6))
-        k = abs((a / 27 + .5) % 1 - .5) * 27 * math.pi / 180 * r
-        if 8 < r < 13.4:  # the eyes of a peacock
-            d = math.hypot(k, r - 10.6)
-            if d < 1.1: return "#1b2a8f"
-            if d < 2.2: return "#3fb4ff"
-            if d < 3: return "#ffc93c"
-        if r > 15.4: return "#ffc93c"
-        return "#0f8f86" if int(a / 9 + 40) % 2 else "#1fbf9f"
-    rim = [(6 + 17 * math.cos(math.radians(a)), 17 * math.sin(math.radians(a))) for a in range(-78, 79, 13)]
-    poly(f, [(8, 2), *reversed(rim), (8, -2)], veil, f.tail)
-    poly(f, [(-3, 3), (-2, 10), (3, 14), (8, 13), (8, 2)], lambda z, y: "#3f6fe0" if z % 2 else "#1fbf9f", edge="#ffc93c")
-    poly(f, [(-4, -3), (-4, -9), (1, -14), (8, -14), (8, -1)], lambda z, y: "#3f6fe0" if z % 2 else "#1fbf9f", edge="#ffc93c")
-    rod(f, [(1.5, -3, -5), (2, -12, -3)], .5, "#ffc93c", mirror=True)
-    f.side_fins(-1, -4, 5, "#ffc93c", 3)
-    for i, z in enumerate((-7, -5, -3)):  # the little crown of a peacock
-        f.put(-1, 3, z + 1, 0, 6 + i % 2, z + 1, "#17a898")
-        f.put(-1, 7 + i % 2, z, 0, 8 + i % 2, z + 1, "#3fb4ff")
-    f.eyes(1, -8, 2, "#ffe98a")
+    teal, light, navy, gold = "#1fc4b0", "#5ff4dc", "#3a58d8", "#ffcf4a"
+    f.hull([(-12, -1, 1, 1), (-11, -2, 3, 3), (-8, -4, 4, 4), (-2, -4, 4, 4), (3, -3, 3, 3), (7, -2, 2, 2)], 9,
+           bands((-12, navy), (-6, [(1, teal), (-2, light), (-9, navy)])), "#148f9a", soft=1)
+    veil = ("#17a898", "#2fc8b0")
+    ways = [math.radians(v) for v in (-76, -52, -26, 0, 26, 52, 76)]
+    f.web([(7.4, 1.6 * math.sin(a)) for a in ways], [(6.6 + 16.6 * math.cos(a), 17 * math.sin(a)) for a in ways], 7, veil, gold, True, tip=.12)
+    for a in ways:  # the eyes of a peacock
+        z, y = 6.6 + 11.4 * math.cos(a), 11.6 * math.sin(a)
+        f.disc(.86, y, z, 2.2, .08, gold, "x", 1, True, True, rims=False)
+        f.disc(.96, y, z, 1.6, .08, "#5fc8ff", "x", 1, True, True, rims=False)
+        f.card((1, y - .7, z - .7), (1.18, y + .7, z + .7), "#2a2f9f", ("east",), True)
+    f.web([(-3, 3.6), (4, 2.6)], [(-3, 10), (.4, 13), (4, 13), (7, 11)], 4, (navy, "#5a7af0"), gold)
+    f.web([(-3, -3.6), (4, -2.6)], [(-3, -9), (.4, -12.6), (4, -13), (7, -11)], 4, (navy, "#5a7af0"), gold)
+    f.ray((1.6, -3, -5), (2.4, -11.6, -2), 1, gold, 1, mirror=True)
+    f.paddles(-1, -4, 6, 2.2, gold, "#fff0a0")
+    f.web([(-8, 3.4), (-6.4, 4), (-4.8, 4)], [(-9.4, 7.6), (-6.6, 9), (-3.8, 8.4)], 1.2, teal, "#5fc8ff")  # the little crown of a peacock
+    f.eye(-.6, -10.4, 3.8, "#ffee9a")
     return f
 
 
 def rafogrzbiet():
     f = Fish(12)
-    def c(t, up, side, x, y, z):
-        if y > 3: return "#4fa06a"
-        if y < -3: return "#ffe3b8"
-        return "#5ff5e0*12" if y in (0, 1) and z % 5 in (0, 1) and z > -5 and side > .5 else "#96749f"
-    size = lambda t: max(bump(round(t * 14) / 14, .38, .42), .3 if t > .38 else 0)
-    loft(f, -14, 13, lambda t: 0, lambda t: 7.4 * size(t), lambda t: 5.9 * size(t), c, power=3)
-    split(f)
-    red, blue = "#ff4f5f", "#4fa8ff"
-    for y1, z1, y2, z2 in ((5, -8, 16, -7), (10, -11, 10, -9), (11, -11, 15, -10), (8, -6, 8, -4), (9, -5, 13, -4), (13, -6, 13, -5),
-                           (14, -5, 18, -5)):  # red coral
-        f.put(-4, y1, z1, -3, y2, z2, red)
-    ball(f, 3, 8, -3, 3.6, 3.4, 3.6, lambda x, y, z: "#ff9ed0" if x % 3 else "#d95fa0", power=3)  # brain coral
-    for x, z, high, tone in ((-4, 2, 13, blue), (-1, 4, 16, "#7fc6ff"), (-4, 5, 10, "#7fc6ff")):  # sponges like chimneys
-        f.put(x, 5, z, x + 2, high, z + 2, tone)
-        f.body[x + 1, high, z + 1] = "#1b3f8f"
-    f.put(2, 5, 6, 3, 10, 7, "#e89a2f")
-    ball(f, 3, 11.5, 7, 4.6, .6, 4.6, "#ffc24a", power=3)  # table coral
-    for i, (x, z) in enumerate(((1, -10), (2, -9), (0, -8), (3, -7), (1, -6), (3, -9))):  # an anemone, and who lives in it
-        f.put(x, 5, z, x, 9 + i % 3, z, "#8ff06a" if i % 2 else "#ffb3e6")
-    f.put(1, 13, -3, 2, 15, 1, lambda x, y, z: "#ffffff" if z in (-2, 1) else "#ff8f33")
-    f.put(1, 13, 2, 2, 16, 2, "#ff8f33")
-    both(f, [(x + 1, 15, -3) for x in (1,)], EYE)
-    f.body[3, 14, -3] = f.body[0, 14, -3] = EYE
-    fan(f, 12, 0, 10, 10, lambda z, y: "#d95fd0" if y // 2 % 2 else "#8f3fae", "#ffb3e6", step=2)
-    poly(f, [(2, -5), (4, -12), (9, -11), (10, -2)], lambda z, y: "#d95fd0", edge="#ffb3e6")
-    wing(f, 6, 6, lambda s: (-2 - 2 * s, -4 + s, 3 + 3 * s), lambda i, z: "#ffb3e6" if i == 5 else "#d95fd0")
-    for i, z in enumerate((-12, -10, -8)):  # a beard of seaweed
-        both(f, [(1 + i, y, z) for y in range(-10 + i, -4)], "#4fa06a")
-    f.eyes(1, -11, 3, "#ffc93c")
-    spot(f, 5, -12, 5, -8, "#4fa06a")
-    f.put(-4, -3, -15, 3, -3, -13, "#5f4569")
+    f.hull([(-14, -4, 3, 4), (-12, -6, 5, 6), (-3, -5, 5, 6), (4, -4, 4, 5), (8, -3, 3, 3)], 12,
+           [(3, "#5fc47a"), (-3, "#a884c4"), (-9, "#ffe3b8")], "#46a868", "#ffe3b8", soft=1)
+    f.hull([(12, -2, 2, 2)], 14, [(-9, "#a884c4")], "#46a868", part=f.tail)
+    for z in (-3, 1, 5):
+        f.disc(6.05 if z < 4 else 5.05, .4, z, 1.1, .08, "#6ffff0*12", "x", 1, mirror=True, rims=False)
+    f.card((-4.4, -3, -15.4), (4.4, -1, -13), "#7f5f9f", SIDES, mirror=False)  # a good-natured mouth
+    red, blue = "#ff5a6a", ("#4fa8ff", "#7fc6ff")
+    for a, b in (((-3, 4, -7), (-3.4, 15, -8)), ((-3.2, 8, -7.4), (-5.6, 13.4, -10)), ((-3.2, 9, -7.4), (-2, 14.4, -4))):  # red coral
+        f.ray(a, b, 2, red, 2)
+    f.disc(3, 7, -3, 3.4, 2, "#ff9ed0")  # brain coral
+    f.disc(3, 9.4, -3, 2.2, .6, "#ffb8e0", ends=1)
+    for i, (x, z, high) in enumerate(((-3, 2, 12.4), (0, 4.6, 15.4), (-3.4, 6.4, 9.4))):  # sponges like chimneys
+        f.disc(x, (4 + high) / 2, z, 1.7, (high - 4) / 2, blue[i % 2], ends=1)
+        f.disc(x, high + .1, z, 1, .06, "#1f4a9f", ends=1)
+    f.ray((3, 4, 6.6), (3.4, 9.4, 7), 1.8, "#f0a83a", 1.8)
+    f.disc(3.4, 10, 7, 4.2, .6, "#ffcf5a")  # table coral
+    for i, (x, z) in enumerate(((1, -11), (3, -10), (.4, -9), (3, -7.6))):  # an anemone, and who lives in it
+        f.ray((x, 4, z), (x + (x - 1.7) * .5, 9.4 + i % 2 * 1.4, z + (z + 9.4) * .5), 1.1, "#9ff47a" if i % 2 else "#ffb8ea", 1.1)
+    f.card((1, 11, -5), (3, 13.6, .4), "#ff8f3a", SIDES, mirror=False)
+    f.card((.9, 10.9, -2.6), (3.1, 13.7, -1.4), "#ffffff", SIDES, mirror=False)
+    f.card((1.6, 11, .4), (2.4, 13.6, 2.4), "#ff8f3a", SIDES, mirror=False)
+    f.card((.85, 12.2, -4.4), (3.15, 13.1, -3.5), EYE, ("east", "west"), mirror=False)
+    fin, tip = ("#c86ad8", "#dc84ea"), "#ffc8f0"
+    f.web([(12, 2), (12, .7), (12, -.7), (12, -2)], [(20, 9), (21, 3.2), (21, -3.2), (20, -9)], 4.8, fin, tip, True, thick=1.2)
+    f.web([(3, -4), (8, -2.6)], [(6, -10), (10, -8)], 4, fin, tip)
+    f.paddles(-2.4, -5, 8.4, 3, fin, tip, out=.9, rays=3)
+    for i, z in enumerate((-12.6, -10.6, -8.6)):  # a beard of seaweed
+        f.ray((1.6 + i, -5, z), (1.4 + i, -10.6 + i * .8, z + 1), 1, "#46a868", 1, mirror=True)
+    f.eye(-.6, -11.6, 4.6, "#ffd24a")
+    f.mark(3.4, -12, 4.4, -7, "#46a868", 8, .9)
     return f
 
 
 def perlowysmok():
     f = Fish(9)
-    line = [(-14, 8, 2.6, 2.4), (-11, 5, 2.7, 2.5), (-8, 0, 3, 2.7), (-3, -4.5, 3.2, 2.9), (2, -4, 3.2, 2.8), (5, 0, 3, 2.6),
-            (8, 4.5, 2.7, 2.4), (13, 6, 2.2, 2), (17, 3, 1.7, 1.6), (20, -1, 1.2, 1.1)]
-    tube(f, line, lambda s, up, side, x, y, z: "#ffc9dc" if up < -.35 else "#ffffff", power=5)
-    tube(f, [(z, y, r + 1.9, 1) for z, y, r, w in line], lambda s, up, side, x, y, z: "#ff7fb2" if up > .45 else None, keep=True)
-    for z, y in ((-9, 7), (-6, 2), (-1, 1), (3, 3), (6, 9), (11, 11), (16, 9)):  # golden thorns along its back
-        f.put(-1, y, z, 0, y + 1, z + 1, "#ffc93c", f.tail if z > 8 else None)
-    ball(f, 0, 9, -16, 3.6, 3.6, 4.2, "#ffffff", power=5)  # its head
-    f.put(-3, 7, -22, 2, 9, -19, "#ffffff")
-    f.put(-3, 10, -23, 2, 10, -21, "#ffc9dc")
-    f.put(-2, 5, -21, 1, 5, -17, "#ffc9dc")
-    f.put(-2, 6, -21, 1, 6, -18, "#c23a5e")
-    both(f, [(2, 6, -21), (2, 6, -19)], "#ffffff")
-    for x in (-4, 3):  # antlers, and whiskers that hang from its nose
-        f.put(x, 12, -14, x, 20, -13, "#ffc93c")
-        f.put(x, 15, -17, x, 15, -15, "#ffc93c")
-        f.put(x, 16, -17, x, 17, -17, "#ffc93c")
-        f.put(x, 18, -12, x, 18, -10, "#ffc93c")
-        f.put(x, 19, -10, x, 21, -10, "#ffc93c")
-        f.put(x, 2, -23, x, 8, -23, "#ffb01f")
-        f.put(x, 1, -22, x, 1, -19, "#ffb01f")
-    poly(f, [(-14, 12), (-11, 17), (-10, 13), (-7, 14), (-9, 9), (-6, 8), (-11, 5), (-14, 7)], "#ff7fb2", at=(-3, 2), edge="#ffc93c")
-    f.eyes(9, -17, 2, "#3fe0c0")
-    ball(f, 0, -5, -14, 3.2, 3.2, 3.2, "#fff4fb*15", power=2.5)  # the pearl it guards
-    for x in (-4, 3):
-        f.put(x, -2, -13, x, -1, -8, "#ffc9dc")
-        f.put(x, -4, -14, x, -2, -14, "#ffb01f")
-        f.put(x, -4, -12, x, -3, -12, "#ffb01f")
-        f.put(x, -10, 2, x, -6, 3, "#ffc9dc")
-        f.put(x, -11, 0, x, -11, 3, "#ffb01f")
-    split(f)
-    for shape, tone in (([(18, 1), (23, 6), (23, 10), (17, 6)], "#ffc93c"), ([(19, 1), (23, -1), (23, 4), (19, 3)], "#ff7fb2"),
-                        ([(18, 0), (22, -8), (23, -4), (21, 1)], "#ffc93c")):
-        poly(f, shape, tone, f.tail, at=(-2, 1), step=2)
+    white, pink, rose, gold = ("#ffffff", "#f4f0ff"), "#ffc9de", "#ff7fb8", "#ffcb42"
+    line = [(-13, 8, 5.4, 5), (-10.4, 4, 5.8, 5.2), (-7, -1, 6, 5.4), (-2.4, -4.6, 6.2, 5.6), (2.4, -4, 6, 5.4), (6, -.4, 5.6, 5), (9, 3.4, 5.2, 4.6), (13, 5.6, 4.6, 4),
+            (17, 3.4, 3.6, 3.2), (20.4, -.4, 2.6, 2.4)]
+    f.snake(line, white, pink, (rose, 1.6), share=.3)
+    for z, y, turn, tail in ((-7.6, 4, -50, False), (-1.4, .4, -10, False), (4.6, 4, 50, False), (10.6, 9.4, 30, True), (16.6, 8, -30, True)):  # golden thorns along its back
+        a = math.radians(turn + 90)
+        f.ray((z, y - 1), (z + 2.6 * math.cos(a) + 1, y + 2.4 * math.sin(a)), 1.4, gold, 1.4, tail)
+    f.card((-3.6, 6, -19), (3.6, 12, -12), "#ffffff", SIDES, mirror=False)  # its head
+    f.card((-2.8, 7.4, -23), (2.8, 10, -18), "#ffffff", SIDES, mirror=False)
+    f.card((-2.9, 9.6, -23.4), (2.9, 10.8, -21), pink, SIDES, mirror=False)
+    f.card((-2.4, 5, -22), (2.4, 6.4, -17), pink, SIDES, mirror=False)
+    f.card((-2.2, 6.3, -21.6), (2.2, 7.5, -18), "#d9466e", ("north", "east", "west"), mirror=False)
+    f.ray((2.4, 11.4, -14.4), (3.6, 19.6, -12), 1.2, gold, 1.2, mirror=True)  # antlers
+    f.ray((2.9, 15, -13.4), (4, 18, -16.6), 1, gold, 1, mirror=True)
+    f.ray((3.2, 17, -12.8), (4.4, 20.6, -9.8), 1, gold, 1, mirror=True)
+    f.ray((2.6, 9, -22.6), (4.6, 5.4, -23), .7, "#ffb01f", .7, mirror=True)  # whiskers
+    f.ray((4.6, 5.4, -23), (5, 1.4, -20.6), .6, "#ffb01f", .6, mirror=True)
+    f.web([(2.8, 10.6, -13), (2.8, 9, -12.6), (2.8, 7.4, -12.4)], [(5, 14, -8), (5.6, 10.4, -6.6), (5, 6.8, -7)], 2.4, (rose, "#ff9cca"), gold, mirror=True)
+    f.eye(7.6, -18, 3.8, "#4ff0d0")
+    f.hull([(-18, -7, -3, 2), (-17, -8, -2, 3), (-13, -7, -3, 2)], -12, [(-24, "#fff4fb*15")])  # the pearl it guards
+    f.ray((2.4, -1.4, -7), (4.4, -3.4, -12), 1.6, pink, 1.6, mirror=True)
+    f.ray((4.2, -3.2, -11.6), (3, -4.4, -16), 1.1, gold, 1.1, mirror=True)
+    f.ray((2.4, -5, 2), (4, -10.4, 3), 1.8, pink, 1.8, mirror=True)
+    f.ray((4, -10.6, 3.4), (4, -10.8, -.4), 1.2, gold, 1.8, mirror=True)
+    f.web([(19.6, .4), (20, 0), (20, -.8)], [(22.6, 8), (23, 2.4), (22, -7)], [2.6, 3, 2.6], (gold, rose), "#fff0a0", True, thick=2)
     return f
 
 

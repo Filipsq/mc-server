@@ -8,6 +8,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Transformation;
@@ -95,6 +96,25 @@ final class GiantBody {
         shadow = dark;
         for (int i = 0; i < parts.size(); i++) {
             parts.get(i).setItemStack(look(rig.names().get(i)));
+        }
+    }
+
+    boolean dark() {
+        return shadow;
+    }
+
+    /** From now on only those see it who are shown it. */
+    void keepBack() {
+        parts.forEach(part -> part.setVisibleByDefault(false));
+    }
+
+    void show(Player player, boolean seen) {
+        for (ItemDisplay part : parts) {
+            if (seen) {
+                player.showEntity(plugin, part);
+            } else {
+                player.hideEntity(plugin, part);
+            }
         }
     }
 

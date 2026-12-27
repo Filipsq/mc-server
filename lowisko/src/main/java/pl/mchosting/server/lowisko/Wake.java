@@ -26,10 +26,11 @@ final class Wake {
         Location middle = vessel.middle();
         World world = middle.getWorld();
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        if (pace > CALM) {
+        boolean floats = vessel.floats();
+        if (pace > CALM && floats) {
             water(vessel, world, fast, age, random);
         }
-        if (vessel.sprints) {
+        if (vessel.rushes() && floats) {
             double half = vessel.look.length() / 2;
             double side = vessel.look.width() / 2;
             Location stern = vessel.at(random.nextDouble(-side, side), 0, -half - 0.4);
@@ -44,7 +45,7 @@ final class Wake {
         if (empty) {
             return;
         }
-        vessel.look.smoke().ifPresent(top -> {
+        vessel.look.smoke().filter(top -> floats).ifPresent(top -> {
             if (age % (fast > 0.3 ? 4 : 10) == 0) {
                 Location from = vessel.at(top.x, top.y, top.z);
                 world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, from, 0, 0.02, 0.09, 0.02, 0.6);
@@ -54,8 +55,13 @@ final class Wake {
             Location deck = vessel.at(random.nextDouble(-1.6, 1.6), 1, random.nextDouble(-5, 5));
             world.spawnParticle(Particle.SOUL_FIRE_FLAME, deck, 1, 0, 0, 0, 0.01);
         }
-        engine(vessel, world, middle, fast, age, random);
-        if (age % 130 == vessel.owner.hashCode() % 60 + 60) {
+        // Its own way only: when a fish tows the boat, the engine is off.
+        Engine.hum(vessel, Math.abs(vessel.hull.ahead()) / vessel.speed);
+        if ((vessel.boat == Boat.LODZ || vessel.boat == Boat.SMOCZA) && fast > 0.1 && vessel.pulls()) {
+            Engine.stroke(vessel);
+        }
+        boolean wooden = vessel.boat.kind != Boat.Kind.MOTOROWKA && vessel.boat != Boat.PODWODNA;
+        if (wooden && age % 130 == vessel.owner.hashCode() % 60 + 60) {
             play(world, middle, Sound.BLOCK_BARREL_OPEN, 0.13f, 0.5f + random.nextFloat() * 0.2f);
         }
     }
@@ -92,6 +98,15 @@ final class Wake {
                 world.spawnParticle(Particle.SPLASH, bow, drops, 0.2, 0.1, 0.2, 0);
             }
         }
+        if (vessel.boat.kind == Boat.Kind.MOTOROWKA && fast > 0.4) {
+            // The screw throws a white tail behind the boat, higher and longer the faster it goes.
+            Location tail = vessel.at(0, 0, -half - 0.3 - fast);
+            tail.setY(Vessel.WATER + 0.1);
+            world.spawnParticle(Particle.SPLASH, tail, (int) (fast * 8), 0.15 + side * 0.3, 0.25 * fast, 0.3, 0.1);
+            if (age % 2 == 0) {
+                world.spawnParticle(Particle.FISHING, tail, 2, 0.3, 0.02, 0.3, 0.05 * fast);
+            }
+        }
         if (age % 16 == 0) {
             play(
                     world,
@@ -99,29 +114,6 @@ final class Wake {
                     Sound.ENTITY_PLAYER_SWIM,
                     (float) (0.05 + 0.1 * fast),
                     random.nextFloat() * 0.2f + 0.6f);
-        }
-    }
-
-    private static void engine(
-            Vessel vessel, World world, Location middle, double fast, int age, ThreadLocalRandom random) {
-        switch (vessel.boat) {
-            case LODZ -> {
-                double before = vessel.stroke() - Math.abs(vessel.hull.ahead()) * 0.55;
-                if (fast > 0.1 && Math.floor(vessel.stroke() / (Math.PI * 2)) > Math.floor(before / (Math.PI * 2))) {
-                    play(world, middle, Sound.ENTITY_BOAT_PADDLE_WATER, 0.35f, 0.9f + random.nextFloat() * 0.2f);
-                }
-            }
-            case KUTER -> {
-                if (age % (fast > 0.6 ? 4 : fast > 0.1 ? 6 : 12) == 0) {
-                    play(world, middle, Sound.BLOCK_NOTE_BLOCK_BASEDRUM, 0.1f, (float) (0.5 + fast * 0.15));
-                }
-            }
-            case PAROWIEC -> {
-                if (age % (fast > 0.6 ? 10 : fast > 0.1 ? 15 : 34) == 0) {
-                    play(world, middle, Sound.BLOCK_FIRE_EXTINGUISH, 0.05f, 0.55f + random.nextFloat() * 0.1f);
-                }
-            }
-            case TRATWA, ZAGLOWKA, FREGATA, WIDMO -> {}
         }
     }
 
