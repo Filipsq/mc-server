@@ -85,6 +85,10 @@ final class Boats implements Part, Deck, Listener {
     private final NamespacedKey reach;
     private final Map<UUID, Sailor> sailors = new HashMap<>();
     private final Map<UUID, Vessel> fleet = new HashMap<>();
+
+    /** The boats of those who race right now, see {@link Races}; the own boat of a player is never among them. */
+    private final Map<UUID, Vessel> lent = new HashMap<>();
+
     private World world;
     private Depths depths;
     private Pilot pilot;
@@ -129,6 +133,7 @@ final class Boats implements Part, Deck, Listener {
         if (sailor.vessel != null) {
             leaveSeat(player);
         }
+        takeBack(player);
         sailors.remove(player.getUniqueId());
         Vessel own = fleet.get(player.getUniqueId());
         if (own != null) {
@@ -145,6 +150,8 @@ final class Boats implements Part, Deck, Listener {
     public void close() {
         List.copyOf(fleet.values()).forEach(Vessel::remove);
         fleet.clear();
+        List.copyOf(lent.values()).forEach(Vessel::remove);
+        lent.clear();
         if (pilot != null) {
             pilot.close();
         }
@@ -169,6 +176,7 @@ final class Boats implements Part, Deck, Listener {
                 again(owner);
             }
         }
+        lent.values().stream().filter(Vessel::whole).forEach(vessel -> sail(vessel, vessel.crew()));
     }
 
     /** Puts the boat of a player to its berth again, if the land there is loaded. */
@@ -220,7 +228,10 @@ final class Boats implements Part, Deck, Listener {
     private void sail(Vessel vessel, List<Player> crew) {
         boolean fight = crew.stream().anyMatch(this::busy);
         boolean line = crew.stream().anyMatch(rider -> sailors.get(rider.getUniqueId()).line);
-        Hull.Helm helm = vessel.captain().map(captain -> helm(vessel, captain)).orElse(Hull.Helm.NONE);
+        Hull.Helm helm = vessel.captain()
+                .filter(captain -> !vessel.held)
+                .map(captain -> helm(vessel, captain))
+                .orElse(Hull.Helm.NONE);
         vessel.pushing = line && helm.steers() ? vessel.pushing + 1 : 0;
         if (vessel.pushing > PUSH && !fight) {
             crew.forEach(rider -> game.angler(rider).ifPresent(Angler::reelIn));
@@ -231,7 +242,9 @@ final class Boats implements Part, Deck, Listener {
                 ? pilot.order(vessel, crew, fishing ? Hull.Helm.NONE : helm)
                 : new Pilot.Order.Steer(helm, Double.MAX_VALUE);
         boolean steered = order instanceof Pilot.Order.Steer && !fishing;
-        feats.tick(vessel, crew, space(vessel) && steered, steered && helm.power() > 0);
+        if (!vessel.lent) {
+            feats.tick(vessel, crew, space(vessel) && steered, steered && helm.power() > 0);
+        }
         if (order instanceof Pilot.Order.Steer(Hull.Helm wished, double most)) {
             order = new Pilot.Order.Steer(sprint(vessel, wished, !fishing), most);
         }
@@ -250,7 +263,7 @@ final class Boats implements Part, Deck, Listener {
             if (pilot.landed(vessel)) {
                 welcome(vessel, crew);
             }
-        } else {
+        } else if (!vessel.lent) {
             vessel.captain().ifPresent(captain -> warn(vessel, captain));
         }
         if (!vessel.moored()) {
@@ -290,7 +303,7 @@ final class Boats implements Part, Deck, Listener {
     private Hull.Helm sprint(Vessel vessel, Hull.Helm helm, boolean clear) {
         Player captain = vessel.captain().orElse(null);
         vessel.sprints = false;
-        if (captain == null) {
+        if (captain == null || vessel.lent) {
             return helm;
         }
         Sprint sprint = sailors.get(captain.getUniqueId()).sprint;
@@ -374,9 +387,9 @@ final class Boats implements Part, Deck, Listener {
         return vessel(player).filter(vessel -> vessel.dive.below()).isPresent();
     }
 
-    /** The boat a player steers. */
+    /** The boat of their own that a player steers. */
     Optional<Vessel> steered(Player player) {
-        return vessel(player).filter(vessel -> vessel.owner.equals(player.getUniqueId()));
+        return vessel(player).filter(vessel -> vessel.owner.equals(player.getUniqueId()) && !vessel.lent);
     }
 
     /** The boat a player sits in. */
@@ -427,7 +440,7 @@ final class Boats implements Part, Deck, Listener {
         if (!sailor.vessel.seated(player)) {
             sailor.vessel.seatAgain(player);
         }
-        if (ticks % 5 == 0 && ticks >= sailor.quiet && !sailor.line && !busy(player)) {
+        if (ticks % 5 == 0 && !sailor.vessel.lent && ticks >= sailor.quiet && !sailor.line && !busy(player)) {
             player.sendActionBar(Texts.text(reading(player, journal, sailor.vessel)));
         }
     }
@@ -1020,6 +1033,75 @@ final class Boats implements Part, Deck, Listener {
         return new Location(world, dock.x(), dock.y(), dock.z(), dock.yaw(), 10);
     }
 
+    // ---------------------------------------------------------------- borrowed boats
+
+    /** Puts a player into a boat that is theirs only for a race; nobody can steer it before it is no longer held. */
+    Vessel lend(Player player, Boat boat, Glide.Pose pose) {
+        Sailor sailor = sailors.get(player.getUniqueId());
+        game.angler(player).ifPresent(Angler::reelIn);
+        if (sailor.vessel != null) {
+            leaveSeat(player);
+        }
+        Journal nothing = new Journal();
+        Vessel vessel = new Vessel(
+                game,
+                world,
+                player.getUniqueId(),
+                boat,
+                fitted(nothing),
+                nothing.paintwork.colours(boat),
+                hull(boat, pose.x(), pose.z(), pose.yaw()));
+        tune(vessel, nothing);
+        vessel.lent = true;
+        vessel.held = true;
+        lent.put(player.getUniqueId(), vessel);
+        player.teleport(new Location(world, pose.x(), Vessel.WATER, pose.z(), (float) pose.yaw(), 8));
+        if (vessel.board(player, 0)) {
+            sailor.vessel = vessel;
+        }
+        return vessel;
+    }
+
+    /** Takes the borrowed boat out of the world; where its captain stands then is up to the caller. */
+    void takeBack(Player player) {
+        Vessel vessel = lent.remove(player.getUniqueId());
+        if (vessel == null) {
+            return;
+        }
+        if (sailors.get(player.getUniqueId()).vessel == vessel) {
+            leaveSeat(player);
+        }
+        vessel.remove();
+    }
+
+    /** Whether a player sits in this borrowed boat, and nothing of it is missing. */
+    boolean races(Player player, Vessel vessel) {
+        return vessel.whole()
+                && vessel(player).filter(vessel::equals).isPresent()
+                && lent.get(player.getUniqueId()) == vessel;
+    }
+
+    /** After a race a player sits in their own boat again: it still waits, or the same one is there anew. */
+    void aboardAgain(Player player, Journal journal, Boat boat, Glide.Pose pose) {
+        Vessel own = fleet.get(player.getUniqueId());
+        if (own == null || !own.whole()) {
+            if (own != null) {
+                scrap(own);
+            }
+            own = new Vessel(
+                    game,
+                    world,
+                    player.getUniqueId(),
+                    boat,
+                    fitted(journal),
+                    journal.paintwork.colours(boat),
+                    hull(boat, pose.x(), pose.z(), pose.yaw()));
+            tune(own, journal);
+            fleet.put(player.getUniqueId(), own);
+        }
+        board(player, own, 0);
+    }
+
     // ---------------------------------------------------------------- events
 
     @EventHandler
@@ -1057,7 +1139,9 @@ final class Boats implements Part, Deck, Listener {
                 && event.isCancellable()
                 && player.getCurrentInput().isSneak()) {
             event.setCancelled(true);
-            if (!busy(player)) {
+            if (vessel.get().lent) {
+                game.getServer().getScheduler().runTask(game, () -> game.races().quit(player));
+            } else if (!busy(player)) {
                 game.getServer().getScheduler().runTask(game, () -> ashore(player));
             }
         }

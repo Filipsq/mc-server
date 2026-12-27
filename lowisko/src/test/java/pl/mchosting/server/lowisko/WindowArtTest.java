@@ -103,6 +103,21 @@ final class WindowArtTest {
         fits(WindowArt.Size.S, "Twoje kolory widzą wszyscy na morzu.", PLATE);
     }
 
+    @Test
+    void theRacesFitTheirWindow() {
+        for (Track track : Track.values()) {
+            fits(WindowArt.Size.M, track.label, NAME);
+            fits(WindowArt.Size.S, "Potrzebna łódka: " + Edge.helps(track.island.water).label, NAME);
+        }
+        Journal journal = new Journal();
+        fits(WindowArt.Size.S, RaceWindow.golds(journal), PLATE);
+        journal.boats.add(Boat.SCIGACZ);
+        fits(WindowArt.Size.S, RaceWindow.golds(journal), PLATE);
+        fits(WindowArt.Size.S, "Duch płynie", 50);
+        fits(WindowArt.Size.S, RaceWindow.whole("W".repeat(16)), RaceWindow.NAME);
+        assertEquals("NajdluzszyNick16", RaceWindow.whole("NajdluzszyNick16"));
+    }
+
     /** The plate has four lines below the name: the words, then what the skill gives, and in the last one also its branch. */
     @Test
     void theTreeOfSkillsFitsItsPlate() {

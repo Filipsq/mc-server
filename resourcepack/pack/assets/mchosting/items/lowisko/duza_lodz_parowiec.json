@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:model","model":"mchosting:item/lowisko/duza_lodz_parowiec"},"oversized_in_gui":true}
+{"model":{"type":"minecraft:model","model":"mchosting:item/lowisko/duza_lodz_parowiec","tints":[{"type":"minecraft:custom_model_data","index":0,"default":5465983},{"type":"minecraft:custom_model_data","index":1,"default":15249978},{"type":"minecraft:custom_model_data","index":2,"default":13121323}]},"oversized_in_gui":true}

@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:model","model":"mchosting:item/lowisko/duza_lodz_piracki"},"oversized_in_gui":true}
+{"model":{"type":"minecraft:model","model":"mchosting:item/lowisko/duza_lodz_piracki","tints":[{"type":"minecraft:custom_model_data","index":0,"default":7619883},{"type":"minecraft:custom_model_data","index":1,"default":14722607},{"type":"minecraft:custom_model_data","index":2,"default":3355711}]},"oversized_in_gui":true}

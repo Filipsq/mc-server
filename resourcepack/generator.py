@@ -1449,11 +1449,12 @@ def main():
     import lowisko
     import lowisko_boats
     import lowisko_events
+    import lowisko_race
     import lowisko_giants
     import lowisko_home
     import lowisko_map
     import lowisko_rods
-    for part in (lowisko, lowisko_boats, lowisko_rods, lowisko_giants, lowisko_events, lowisko_map, lowisko_home):
+    for part in (lowisko, lowisko_boats, lowisko_rods, lowisko_giants, lowisko_events, lowisko_race, lowisko_map, lowisko_home):
         part.build(sys.modules[__name__])
     import smecz_shop
 

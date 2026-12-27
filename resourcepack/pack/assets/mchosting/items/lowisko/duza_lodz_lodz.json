@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:model","model":"mchosting:item/lowisko/duza_lodz_lodz"},"oversized_in_gui":true}
+{"model":{"type":"minecraft:model","model":"mchosting:item/lowisko/duza_lodz_lodz","tints":[{"type":"minecraft:custom_model_data","index":0,"default":3849393},{"type":"minecraft:custom_model_data","index":1,"default":7029543}]},"oversized_in_gui":true}

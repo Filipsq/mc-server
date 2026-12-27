@@ -1,1 +1,1 @@
-{"model":{"type":"minecraft:model","model":"mchosting:item/lowisko/lodka_lodz"}}
+{"model":{"type":"minecraft:model","model":"mchosting:item/lowisko/lodka_lodz","tints":[{"type":"minecraft:custom_model_data","index":0,"default":3849393},{"type":"minecraft:custom_model_data","index":1,"default":7029543}]}}
