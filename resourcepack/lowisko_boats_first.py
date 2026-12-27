@@ -3,9 +3,8 @@ import math
 
 import lowisko_boats_kit as kit
 import lowisko_smooth as smooth
-from lowisko import noise
-from lowisko_boats import (CREAM, DARK, GOLD, GOLD_DARK, IRON, IRON_DARK, IRON_LIGHT, OAK, PINE, ROPE, ROPE_DARK, WARM, WHITE, Ship, barrel, coat,
-                           lit, outfit, shade, tones)
+from lowisko_boats import (CREAM, DARK, GOLD, GOLD_DARK, IRON, IRON_DARK, IRON_LIGHT, OAK, PINE, ROPE, ROPE_DARK, WARM, WHITE, Ship,
+                           coat, lit, outfit, shade, tones)
 
 
 def tratwa():
@@ -59,11 +58,13 @@ def tratwa():
     spot = kit.cloth(m, lambda t: (-18.4, 3.4), (26, 43), 3.4, -10, lambda r, c: cloth[(r + c) % 2], back=cloth[2])
     for x, wide, down in ((-16.6, 3.2, 1.8), (-10.4, 5, .5), (-3, 4, .8), (1.6, 2.6, 1.6)):  # its torn edge
         m.slat((x - wide / 2, 26 - down, spot(x, 26)[2] + .02), (x + wide / 2, 26.8, spot(x, 26)[2] + .28), cloth[1], sides=("north", "south", "down"))
-    for x, y, wide, high, tone, edge, roll in ((-13, 33.4, 6.4, 6.6, "#c8503a", "#8f3427", 4), (-1.4, 37.6, 5.4, 5.6, "#4a7fb5", "#31597f", -5), (-2.6, 29, 4.8, 3.6, "#e2b23e", "#a97f22", 7)):
+    for x, y, wide, high, tone, edge, roll in ((-13, 33.4, 6.4, 6.6, "#c8503a", "#8f3427", 4), (-1.4, 37.6, 5.4, 5.6, "#4a7fb5", "#31597f", -5),
+                                               (-2.6, 29, 4.8, 3.6, "#e2b23e", "#a97f22", 7)):
         z = spot(x, y)[2] + .1
         lean = math.degrees(math.atan2(spot(x, y + 1)[2] - spot(x, y - 1)[2], 2))
         for grow, colour, thick in ((.45, edge, .6), (0, tone, .74)):
-            m.slat((x - wide / 2 - grow, y - high / 2 - grow, z - thick), (x + wide / 2 + grow, y + high / 2 + grow, z + thick), colour, (lean, 0, roll), sides=("north", "south"))
+            m.slat((x - wide / 2 - grow, y - high / 2 - grow, z - thick), (x + wide / 2 + grow, y + high / 2 + grow, z + thick), colour,
+                   (lean, 0, roll), sides=("north", "south"))
     for x in (-18, 3):
         m.bar((x, 26.6, spot(x, 27)[2] + .3), (x + (1 if x < 0 else -1), 9, -12), .5, .5, ROPE, sides=kit.AROUND)
     o = s.part("ster", (0, 13, 21), "RUDDER")
@@ -300,7 +301,8 @@ def parowiec():
     kit.window(h, 2, -4.6, (-1.1, 4.1), (1.1, 6.8), DARK[2], DARK[0])
     h.slat((-6.9, 7.1, -5.8), (6.9, 7.6, 7.2), trim[1], sides=kit.AROUND + ("down",))
     for k in range(7):
-        h.slat((-6.8 + k * 13.6 / 7, 7.2, -5.7), (-6.8 + (k + 1) * 13.6 / 7, 8, 7.1), OAK[1 + k % 3], sides=("up", "north", "south") + (("west",) if k == 0 else ("east",) if k == 6 else ()))
+        h.slat((-6.8 + k * 13.6 / 7, 7.2, -5.7), (-6.8 + (k + 1) * 13.6 / 7, 8, 7.1), OAK[1 + k % 3],
+               sides=("up", "north", "south") + (("west",) if k == 0 else ("east",) if k == 6 else ()))
     for z in (-5.3, .7, 6.7):
         h.bar((6.4, 8, z), (6.4, 11, z), .55, .55, trim[0], sides=kit.AROUND, mirror=True)
     h.bar((6.4, 11, -5.5), (6.4, 11, 6.9), .8, .5, trim[1], mirror=True)
@@ -336,7 +338,8 @@ def parowiec():
     f = s.part("flaga", (5.6, 13, 21), "FLAG")
     f.bar((5.6, 7.6, 21), (5.6, 16.4, 21), .5, .5, GOLD_DARK, sides=kit.OPEN)
     for k, tone in enumerate((WHITE, "#d8402f", WHITE)):
-        f.slat((5.45, 12.4 + k * 1.2, 21.2), (5.75, 13.6 + k * 1.2, 27), tone, sides=("east", "west", "south") + (("down",) if k == 0 else ("up",) if k == 2 else ()))
+        f.slat((5.45, 12.4 + k * 1.2, 21.2), (5.75, 13.6 + k * 1.2, 27), tone,
+               sides=("east", "west", "south") + (("down",) if k == 0 else ("up",) if k == 2 else ()))
     s.seats = [(0, 10, 3), (5.3, 6, -10), (-5.3, 6, -10)]
     s.places["smoke"] = (0, 30, 12)
     outfit(s, naped=(0, 8, 22), ladownia=(0, 4, -13), latarnia=(0, 10, -20.4), echosonda=(4, 8, -3), wyciagarka=(-3.4, 4, -7))
@@ -360,7 +363,8 @@ def paddles(s, h, g, trim, red):
     h.slat((12.2, y - .7, z - far - .4), (13.2, y + .4, z + far + .4), trim[1], sides=("up", "down", "east", "west"), mirror=True)
     for way in (-1, 1):  # the brackets before and behind the wheels
         a = z + way * far
-        h.bar((kit.beam(g, a + way * 5, 3) - .4, y - .1, a + way * 5.2), (12.7, y - .1, a), 1, .9, trim[1], over=.3, sides=("up", "down", "east", "west"), mirror=True)
+        h.bar((kit.beam(g, a + way * 5, 3) - .4, y - .1, a + way * 5.2), (12.7, y - .1, a), 1, .9, trim[1], over=.3,
+              sides=("up", "down", "east", "west"), mirror=True)
         h.slat((8, y - .3, a - .4), (12.6, y + .4, a + .4), trim[0], sides=("up", "down", "north", "south"), mirror=True)
     w = s.part("kola", (0, y, z), "WHEEL")
     for k in range(4):
@@ -371,93 +375,6 @@ def paddles(s, h, g, trim, red):
         turn = (k * 45 + 22.5, 0, 0)
         w.slat((10, y + 4.7, z - 2.2), (11.1, y + 5.4, z + 2.2), "#8f3427", turn, about=(10.5, y, z), sides=("east", "up", "down"), mirror=True)
     kit.rod(w, 0, (y, z), 9, 11.6, 1.2, GOLD_DARK, GOLD, ends=("east",), mirror=True)
-
-
-def paddles(s, h, g, trim, red):
-    """The two wheels, and over each of them an arch with golden rays, through which one sees it turn."""
-    y, z, far = 3, 2, 8.7
-    def round_about(part, radius, turns, wide, low, high, colour, sides):
-        """Slats side by side on a circle around the axle, like staves."""
-        for turn in turns:
-            part.slat((low, y + radius - wide[1], z - wide[0] / 2), (high, y + radius, z + wide[0] / 2), colour, (turn, 0, 0),
-                      about=((low + high) / 2, y, z), sides=sides, mirror=True)
-    arch = [-75 + 30 * k for k in range(6)]
-    stave = 2 * far * math.tan(math.radians(15))
-    round_about(h, far, arch, (stave, .7), 8, 12.6, {"up": red[1], "": red[0]}, ("up", "down"))
-    round_about(h, far + .3, arch, (stave + .15, 1.3), 12.4, 13.1, trim[1], ("up", "east", "down"))
-    round_about(h, far - .6, [-60, -30, 0, 30, 60], (.6, far - 2.6), 12.5, 12.9, trim[0], ("east", "north", "south"))
-    kit.rod(h, 0, (y, z), 12, 13.4, 2.1, trim[0], red[1], ends=("east",), mirror=True)
-    h.slat((12.2, y - .7, z - far - .4), (13.2, y + .4, z + far + .4), trim[1], sides=("up", "down", "east", "west"), mirror=True)
-    for way in (-1, 1):  # the brackets before and behind the wheels
-        a = z + way * far
-        h.bar((kit.beam(g, a + way * 5, 3) - .4, y - .1, a + way * 5.2), (12.7, y - .1, a), 1, .9, trim[1], over=.3, sides=("up", "down", "east", "west"), mirror=True)
-        h.slat((8, y - .3, a - .4), (12.6, y + .4, a + .4), trim[0], sides=("up", "down", "north", "south"), mirror=True)
-    w = s.part("kola", (0, y, z), "WHEEL")
-    for k in range(4):
-        w.slat((10.2, y - 6.8, z - .35), (10.9, y + 6.8, z + .35), "#f0dfae", (k * 45, 0, 0), sides=("east", "north", "south"), mirror=True)
-    for k in range(8):
-        turn = (k * 45, 0, 0)
-        w.slat((9.4, y + 5, z - .3), (12.1, y + 7.6, z + .3), "#c8553d", turn, about=(10.5, y, z), sides=("east", "up", "north", "south"), mirror=True)
-        turn = (k * 45 + 22.5, 0, 0)
-        w.slat((10, y + 4.7, z - 2.2), (11.1, y + 5.4, z + 2.2), "#8f3427", turn, about=(10.5, y, z), sides=("east", "up", "down"), mirror=True)
-    kit.rod(w, 0, (y, z), 9, 11.6, 1.2, GOLD_DARK, GOLD, ends=("east",), mirror=True)
-
-
-ANCHOR = ("....##....", "...#..#...", "....##....", "..######..", "#...##...#", "##..##..##", ".##.##.##.", "...####...")
-
-
-def galleon(name, hull, trim, cloth, mark, light, ghost=False):
-    """Two masts, a castle at the stern and a figure under the bowsprit."""
-    s = Ship(name, 11 / 46, 46, 17)
-    h = s.part("kadlub", (0, 9, 0))
-    def side(x, y, z, t):
-        if ghost and noise(x, y // 2, z // 2, 3) < .12: return light
-        if y <= -1: return hull[0]
-        if y in (3, 6): return trim
-        return hull[1 + int(noise(0, y, z // 7) * 3)]
-    h.hull(46, 8, lambda t: -4 + 4 * max(0, .3 - t) * 3, 3,
-           lambda t: 5 + 9 * max(0, .4 - t) + (5 if t > .72 else 0), side,
-           lambda x, y, z: hull[3] if ghost else PINE[x // 2 % 3], bow=.42, stern=.86, rail=trim)
-    h.put(-6, 4, 10, 5, 7, 21, hull[2])  # the castle, its deck and its lit windows
-    h.put(-6, 8, 10, 5, 8, 21, hull[3] if ghost else OAK[1])
-    for x in (-5, -2, 1, 4):
-        h.put(x, 5, 9, x, 6, 9, light)
-    h.put(-1, 4, 9, 0, 7, 9, DARK[1])
-    for x in (-5, -2, 1, 4):
-        h.put(x, 4, 22, x, 6, 22, light)
-    for z in (-10, -5, 0, 5):  # guns
-        h.both(7, 4, z, 8, 4, z + 1, "#15181d")
-    h.both(1, 9, 17, 5, 9, 20, "#7d2b22" if not ghost else hull[3])
-    h.put(2, 9, 12, 3, 9, 12, DARK[2])  # the wheel, low: the captain looks over it
-    h.put(1, 9, 13, 4, 9, 13, trim)
-    h.put(1, 11, 13, 4, 11, 13, trim)
-    h.put(1, 10, 13, 1, 10, 13, trim)
-    h.put(4, 10, 13, 4, 10, 13, trim)
-    h.both(3, 4, -14, 5, 4, -11, hull[2])
-    b = s.part("dziob", (0, 12, -28))
-    b.put(-1, 11, -34, 0, 12, -19, hull[3])
-    b.put(-1, 6, -26, 0, 10, -22, trim)
-    b.put(-1, 11, -26, 0, 13, -24, trim)
-    b.put(0, 13, -34, 0, 16, -34, hull[3])
-    b.put(0, 14, -33, 0, 16, -30, mark)
-    for part, z, tall, wide in (("fok", -9, 36, 10), ("grot", 6, 40, 11)):
-        m = s.part(part, (0, 24, z), "SAIL")
-        m.put(-1, 4, z - 1, 0, tall, z, hull[3] if ghost else DARK[2])
-        m.put(-1, tall + 1, z, -1, tall + 3, z + 4, mark)
-        for low, high, half in ((16, 25, wide), (28, tall - 2, wide - 3)):
-            m.put(-half - 1, high + 1, z - 2, half, high + 1, z - 2, hull[3] if ghost else DARK[3])
-            for y in range(low, high + 1):
-                belly = round(2.4 * math.sin(math.pi * (y - low + 1) / (high - low + 3)))
-                for x in range(-half, half):
-                    if ghost and (noise(x // 2, y // 2, z, 4) < .17 or y < low + 4 * noise(x // 2, 0, z, 5)):
-                        continue
-                    c = cloth[0] if x // 4 % 2 else cloth[1]
-                    if low == 16 and 17 <= y <= 24 and -5 <= x < 5 and ANCHOR[24 - y][x + 5] == "#":
-                        c = mark
-                    m.cubes[x, y, z - 3 - belly] = c
-    s.seats = [(3, 10, 18), (-4, 10, 18), (5, 5, -12), (-5, 5, -12)]
-    outfit(s, naped=(0, 9, 21), ladownia=(0, 4, -4), latarnia=(-5, 11, 21), echosonda=(5, 9, 12), wyciagarka=(-4, 4, -1))
-    return s
 
 
 def frigate(name, look):
@@ -517,7 +434,8 @@ def frigate(name, look):
             at = x + (.4 - x) * t, y + (high - y) * t
             h.bar((*at, z + .8 - .4 * t), (*at, z + 3.6 - 3.2 * t), .22, .22, rope, sides=("up", "east", "west"), mirror=True)
     if ghost:  # planks are missing, and there is something behind them that shines
-        for z, y, long, high, roll in ((-15, 5.4, 3.4, .9, 8), (-9.6, 1.6, 2.6, .8, -7), (-2.4, 2.2, 4, 1, 4), (3.4, 5.6, 2, .8, -9), (9.6, 2, 3, 1.1, 6), (13, 9.6, 3, 1, -6), (17.6, 5.4, 3.6, .9, 5)):
+        for z, y, long, high, roll in ((-15, 5.4, 3.4, .9, 8), (-9.6, 1.6, 2.6, .8, -7), (-2.4, 2.2, 4, 1, 4), (3.4, 5.6, 2, .8, -9),
+                                       (9.6, 2, 3, 1.1, 6), (13, 9.6, 3, 1, -6), (17.6, 5.4, 3.6, .9, 5)):
             a, b = (7.75, 7.4) if y > 9 else (kit.beam(g, z, y) + .15, kit.beam(g, z + long, y) + .15)
             h.bar((a, y, z), (b, y, z + long), .4, high, light, roll, sides=("east",), mirror=True)
     b = s.part("dziob", (0, 12, -28))
@@ -554,7 +472,8 @@ def figure(b, g, trim):
     b.slat((-1.05, 10.2, -27.2), (1.05, 12.2, -25), trim[1], (18, 0, 0))
     for k, (y, z, far) in enumerate(((9.2, -21.8, 5.4), (7.9, -21.4, 4), (6.6, -21, 2.8))):
         to = z + far
-        b.bar((kit.beam(g, z, y) + .3, y - .7, z), (kit.beam(g, to, y + .6) + .35, y + .5, to), .5, .9, trim[1 - k % 2], sides=("east", "up", "down", "south"), mirror=True)
+        b.bar((kit.beam(g, z, y) + .3, y - .7, z), (kit.beam(g, to, y + .6) + .35, y + .5, to), .5, .9, trim[1 - k % 2],
+              sides=("east", "up", "down", "south"), mirror=True)
 
 
 def anchor(m, spot, mark, ghost):

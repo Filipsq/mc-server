@@ -25,7 +25,7 @@ import sys
 import lowisko
 import lowisko_boats_kit as kit
 import lowisko_smooth as smooth
-from lowisko import SIDES, boxes, noise
+from lowisko import SIDES, boxes
 
 FOLDER = "lowisko"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -60,17 +60,6 @@ def shade(colour, by):
 
 def tones(colour, *by):
     return [shade(colour, k) for k in by]
-
-
-def planks(shades, long=8, seed=0, along=2):
-    """Rows of planks: every plank has one tone."""
-    def paint(x, y, z):
-        p = [x, y, z]
-        run = p[along]
-        p[along] = 0
-        row = p[0] * 3 + p[1] * 7 + p[2] * 5
-        return shades[int(noise(row, (run + row * 3) // long, 0, seed) * len(shades))]
-    return paint
 
 
 class Part:
@@ -121,23 +110,6 @@ class Part:
         """The same on both sides."""
         self.put(x1, y1, z1, x2, y2, z2, colour)
         self.put(-1 - x2, y1, z1, -1 - x1, y2, z2, colour)
-
-    def tube(self, axis, middle, low, high, radius, colour, hollow=0):
-        """A round thing along an axis; the colour may ask for the angle and the place along it."""
-        others = [i for i in range(3) if i != axis]
-        reach = math.ceil(radius) + 1
-        for a in range(-reach, reach + 1):
-            for b in range(-reach, reach + 1):
-                da, db = a + .5 - middle[0] % 1, b + .5 - middle[1] % 1
-                away = math.hypot(da, db)
-                if not hollow <= away <= radius:
-                    continue
-                for run in range(low, high + 1):
-                    p = [0, 0, 0]
-                    p[axis] = run
-                    p[others[0]] = math.floor(middle[0]) + a
-                    p[others[1]] = math.floor(middle[1]) + b
-                    self.cubes[tuple(p)] = colour(math.atan2(db, da), away / radius, run) if callable(colour) else colour
 
     def cut(self, x1, y1, z1, x2, y2, z2):
         for p in [p for p in self.cubes if x1 <= p[0] <= x2 and y1 <= p[1] <= y2 and z1 <= p[2] <= z2]:
@@ -260,7 +232,8 @@ class Ship:
                 streak((edge(a) + wave(a)) / 2, a, (edge(b) + wave(b)) / 2, b + .3, gap + 1.2, .5 if i < 3 else 0, pale if i < 3 else blue)
                 streak(edge(a) - .1, a + .4, edge(b) - .1, b + .4, (1.3, 1.2, .9, .7, .8)[i], 1.4, white, ("up", "east"))
             streak(wave(a), a, wave(b), b + .25, (1.3, 1.5, 1.3, 1.1, 1.3, 1.7, 1.4, .9)[i], 1.7 if i == 7 else 2.1, pale if i == 7 else white, ("up", "east"))
-        for z, far, wide, colour in ((-13, 4.6, .9, white), (-8.4, 5, .8, pale), (-2.6, 5.4, .75, white), (4.4, 5, .7, pale), (10.6, 5.4, .8, white), (17, 6, .9, pale)):
+        for z, far, wide, colour in ((-13, 4.6, .9, white), (-8.4, 5, .8, pale), (-2.6, 5.4, .75, white), (4.4, 5, .7, pale), (10.6, 5.4, .8, white),
+                                     (17, 6, .9, pale)):
             to = z + far  # tongues that break out of the wave
             streak(wave(z) + .3, z, wave(to) + .95, to, wide, 1, colour, ("up", "east"))
         for z, to, wide, colour, layer in ((14.8, 21.4, 1.5, pale, .7), (20.6, 26.6, 1.1, blue, .4)):
@@ -291,20 +264,6 @@ WHITE, CREAM = "#f4f1e6", "#efe2c2"
 WARM = lit("#ffd36b")
 
 
-def barrel(part, axis, middle, low, high, radius, wood=OAK):
-    """Staves with two hoops, in few big steps: a rounder one costs ten times as many faces."""
-    others = [i for i in range(3) if i != axis]
-    hoops = {low + max(1, (high - low) // 5), high - max(1, (high - low) // 5)}
-    layers = ((1, .42), (.8, .74), (.42, 1))
-    for wide, tall in layers:
-        for a in range(-round(radius * wide), round(radius * wide)):
-            for b in range(-round(radius * tall), round(radius * tall)):
-                for run in range(low, high + 1):
-                    p = [0, 0, 0]
-                    p[axis], p[others[0]], p[others[1]] = run, math.floor(middle[0]) + a, math.floor(middle[1]) + b
-                    part.cubes[tuple(p)] = IRON_DARK if run in hoops else wood[(b if axis == 2 else a) // 3 % len(wood)]
-
-
 # ---------------------------------------------------------------- what the shipwright fits
 
 THING = 1 / 12  # the size of a cube of these things, the same on every boat
@@ -331,7 +290,8 @@ def engine(level):
         blades = 3 if level else 2
         for k in range(blades):  # the propeller
             turn = k * 360 / blades + 20
-            p.slat((-.75, -7.2, 2.5), (.75, -4.7 - level * .1, 2.9), GOLD if level else IRON_LIGHT, (0, 0, turn), sides=("north", "south", "east", "west"), about=(0, -7.2, 2.7))
+            p.slat((-.75, -7.2, 2.5), (.75, -4.7 - level * .1, 2.9), GOLD if level else IRON_LIGHT, (0, 0, turn),
+                   sides=("north", "south", "east", "west"), about=(0, -7.2, 2.7))
         kit.rod(p, 2, (0, -7.2), 2.6, 3.5, .6, GOLD_DARK if level else IRON_DARK, GOLD if level else IRON, ends=("south",), edges=4)
         # the hood: a dark tray, the body with a stripe, a top that slopes to the front
         p.slat((-w, .8, -2.8), (w, 2, back), low, sides=kit.AROUND + ("down",))
@@ -339,7 +299,8 @@ def engine(level):
         p.slat((-w + .02, 2.5, -2.72), (w - .02, 3.4, back - .06), stripe, sides=kit.AROUND)
         p.slat((-w + .7, high - .5, -2.3), (w - .7, high + 1.1, back - .6), bright, (-7, 0, 0), sides=kit.OPEN)
         for side in (-1, 1):  # its round edges
-            p.slat((side * (w - .75) - .75, high - .72, -2.55), (side * (w - .75) + .75, high + .78, back - .25), dark, (0, 0, 45), sides=("up", "east" if side > 0 else "west", "north", "south"))
+            p.slat((side * (w - .75) - .75, high - .72, -2.55), (side * (w - .75) + .75, high + .78, back - .25), dark, (0, 0, 45),
+                   sides=("up", "east" if side > 0 else "west", "north", "south"))
         if level == 0:
             p.bar((0, 3, -2.4), (0, 4.4, -7), .8, .8, IRON_DARK)
         else:
@@ -379,7 +340,8 @@ def hold(level):
             p.slat((x - .55, high, -l), (x + .55, high + .8, l), trim, sides=("up", "east" if x > 0 else "west"))
         p.slat((-w, high - .6, -l), (w, high - .1, l), "#c9f3ff", sides=("up",))
         for k, (x, z, turn) in enumerate(((-.62, .3, 20), (.05, -.4, 50), (.6, .35, 10))):
-            p.slat((x * w - .9, high - .5, z * l - .9), (x * w + .9, high + .45, z * l + .9), "#ffffff" if k % 2 else "#e4faff", (0, turn, 0), sides=("up", "north", "south"))
+            p.slat((x * w - .9, high - .5, z * l - .9), (x * w + .9, high + .45, z * l + .9), "#ffffff" if k % 2 else "#e4faff", (0, turn, 0),
+                   sides=("up", "north", "south"))
         some = (("#f56a8f", -14), ("#ffb52e", 12), ("#45c9f2", -4), ("#7fd06a", 16))[:(1, 3, 4)[level]]
         for k, (colour, lean) in enumerate(some):
             fish(p, (k + .5) / len(some) * (2 * w - 2.6) - w + 1.3, high, (.9 if k % 2 else -.7) * (len(some) > 1), colour, lean, .85 + .12 * (len(some) < 3))

@@ -137,8 +137,9 @@ def rod(part, axis, middle, low, high, radius, colour, cap=None, ends=("up",), e
         turn = [0, 0, 0]
         turn[axis] = k * 360 / edges
         sides = names[a] if edges > 4 else names[a] + names[b]
-        part.slat(lo, hi, {side: colour[k % len(colour)] if isinstance(colour, (list, tuple)) else colour for side in sides}
-                  | {"": cap or (colour[-1] if isinstance(colour, (list, tuple)) else colour)}, tuple(turn), tuple(sides) + tuple(ends if cap or edges == 4 else ()), mirror=mirror)
+        many = isinstance(colour, (list, tuple))
+        tone = {side: colour[k % len(colour)] if many else colour for side in sides} | {"": cap or (colour[-1] if many else colour)}
+        part.slat(lo, hi, tone, tuple(turn), sides + tuple(ends if cap or edges == 4 else ()), mirror=mirror)
 
 
 def mast(part, x, z, low, high, thick, colour, thin=.65):

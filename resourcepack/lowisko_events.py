@@ -263,7 +263,7 @@ def galleon():
 
 
 def wreck():
-    """An old frigate; the joints are those of BoatLook, in cubes of the ship."""
+    """The galleon after the fire; the joints are those of WreckAct.java, in cubes of the ship."""
     ship = galleon()
     models = {}
     for part in ship.parts:
