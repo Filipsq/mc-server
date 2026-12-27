@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.logging.Level;
+import java.util.stream.IntStream;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -56,6 +57,9 @@ final class Races implements Part, Listener {
 
     private static final int FIRST = 14;
 
+    /** Ticks after which a boat has left the start line behind. */
+    private static final int CLEAR = 30;
+
     /** Ticks the boat glides on behind the finish. */
     private static final int GLIDE = 70;
 
@@ -85,6 +89,7 @@ final class Races implements Part, Listener {
 
     private static final class Racer {
         private final Track track;
+        private final int lane;
         private final Vessel vessel;
         private final Home home;
         private final RaceShow show;
@@ -95,8 +100,9 @@ final class Races implements Part, Listener {
         private State state = State.LINE_UP;
         private int ticks;
 
-        Racer(Track track, Vessel vessel, Home home, RaceShow show, RaceLog log) {
+        Racer(Track track, int lane, Vessel vessel, Home home, RaceShow show, RaceLog log) {
             this.track = track;
+            this.lane = lane;
             this.vessel = vessel;
             this.home = home;
             this.show = show;
@@ -104,6 +110,13 @@ final class Races implements Part, Listener {
             ghost = new RaceGhost(track);
             best = log.best(track);
             rival = best.filter(one -> log.ghosts).flatMap(one -> RaceGhost.read(track, one.ghost()));
+        }
+
+        /** Whether this boat is still in the way of the next one that comes to its place at the start line. */
+        private boolean fills(Track other, int number) {
+            return track == other
+                    && lane == number
+                    && (state == State.LINE_UP || state == State.SAILS && ticks < CLEAR);
         }
     }
 
@@ -206,11 +219,15 @@ final class Races implements Part, Listener {
                 own.map(vessel -> vessel.boat),
                 own.map(vessel -> new Glide.Pose(vessel.hull.x(), vessel.hull.z(), vessel.hull.yaw()))
                         .orElse(null));
-        Vessel vessel =
-                game.boats().lend(player, BOAT, new Glide.Pose(track.startX(), track.startZ(), track.start.yaw()));
+        // Friends who start together see each other side by side and not one inside the other.
+        int lane = IntStream.range(0, Track.LANES)
+                .filter(number -> racers.values().stream().noneMatch(racer -> racer.fills(track, number)))
+                .findFirst()
+                .orElse(0);
+        Vessel vessel = game.boats().lend(player, BOAT, track.lane(lane));
         racers.put(
                 player.getUniqueId(),
-                new Racer(track, vessel, home, new RaceShow(game, world, player, track), journal.races));
+                new Racer(track, lane, vessel, home, new RaceShow(game, world, player, track), journal.races));
     }
 
     /** The player has had enough and presses Shift. */

@@ -77,8 +77,8 @@ enum Track {
         {46, 7},
         {12, 4}
     }),
-    MIASTO(Island.MIASTO, "Taniec Wież", 46.9, 90_000, 18.5, 4.5, new double[][] {
-        {36, 9},
+    MIASTO(Island.MIASTO, "Taniec Wież", 46.6, 90_000, 18.5, 4.5, new double[][] {
+        {39, 12},
         {50, 48},
         {40, 66},
         {-24, 68},
@@ -92,7 +92,7 @@ enum Track {
         {8, -76},
         {12, -44},
         {29, -32},
-        {36, 9}
+        {39, 12}
     });
 
     /** Half the room between the two buoys of a gate, in blocks, where a track does not say anything else. */
@@ -100,6 +100,11 @@ enum Track {
 
     /** So far behind the start line the bow of the boat waits. */
     private static final double LINE_UP = 6;
+
+    /** So many boats wait for the start side by side, and so many blocks from each other. */
+    static final int LANES = 3;
+
+    private static final double LANE = 3;
 
     /**
      * Two buoys in the world.
@@ -198,7 +203,19 @@ enum Track {
         return values()[island.ordinal()];
     }
 
-    /** Where the middle of the boat waits for the start. */
+    /**
+     * Where a boat waits for the start: 0 in the middle, then left and right of it. All of them look at the first gate from
+     * equally far away, so no place is better than another.
+     */
+    Glide.Pose lane(int number) {
+        Gate first = gates.getFirst();
+        double far = Math.hypot(first.x - startX(), first.z - startZ());
+        double aside = number == 0 ? 0 : (number % 2 == 0 ? -LANE : LANE) / far;
+        double angle = Math.toRadians(start.yaw()) + aside;
+        return new Glide.Pose(first.x + Math.sin(angle) * far, first.z - Math.cos(angle) * far, Math.toDegrees(angle));
+    }
+
+    /** The place in the middle, where the way of every {@link RaceGhost} begins. */
     double startX() {
         return start.x - start.aheadX * LINE_UP;
     }

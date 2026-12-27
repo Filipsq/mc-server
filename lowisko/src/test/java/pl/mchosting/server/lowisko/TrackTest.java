@@ -35,8 +35,12 @@ class TrackTest {
     record Sailed(RaceRun run, RaceGhost ghost, boolean missed, double bump) {}
 
     static Sailed sail(Track track) {
-        Hull hull = new Hull(
-                LOOK.length(), LOOK.width(), TrackTest::land, track.startX(), track.startZ(), track.start.yaw());
+        return sail(track, 0);
+    }
+
+    private static Sailed sail(Track track, int lane) {
+        Glide.Pose waits = track.lane(lane);
+        Hull hull = new Hull(LOOK.length(), LOOK.width(), TrackTest::land, waits.x(), waits.z(), waits.yaw());
         assertTrue(hull.afloat(), "the start is on land");
         RaceRun run = new RaceRun(track);
         RaceGhost ghost = new RaceGhost(track);
@@ -66,6 +70,23 @@ class TrackTest {
         // The medals come from this time; after a change of a track or of the boats write the new one there.
         assertEquals(track.par, time, 1_000, "par of " + track);
         assertEquals(Optional.of(RaceMedal.ZLOTO), RaceMedal.of(track, time));
+    }
+
+    @ParameterizedTest
+    @EnumSource
+    void allPlacesAtTheStartLineAreAsGood(Track track) {
+        assertEquals(track.startX(), track.lane(0).x(), 1e-9);
+        assertEquals(track.startZ(), track.lane(0).z(), 1e-9);
+        int middle = sail(track, 0).run().time();
+        for (int lane = 1; lane < Track.LANES; lane++) {
+            Glide.Pose waits = track.lane(lane);
+            double aside = track.start.aside(waits.x(), waits.z());
+            assertEquals(lane == 1 ? -3 : 3, aside, 0.1, "blocks from the middle");
+            Sailed sailed = sail(track, lane);
+            assertEquals(0, sailed.bump(), "touches land");
+            assertFalse(sailed.missed(), "misses a gate");
+            assertEquals(middle, sailed.run().time(), 250, "place " + lane);
+        }
     }
 
     @ParameterizedTest
