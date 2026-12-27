@@ -1,9 +1,11 @@
 """Wielkie Łowisko: the 24 animals of Zamarznięty Fiord: ice, snow, fur and warm lights under the ice."""
 import math
 
-from lowisko import EYE, SHINE, Fish, bump, noise
-from lowisko_fish import both, ease, fin, hump, loft, rays, ridge, split, tube
-from lowisko_fish_kit import ball, cap, drum, fan, hang, lathe, look, poly, rod, spot, wing
+from lowisko import EYE, SHINE, bump, noise
+from lowisko_fish import both, ease, fin, rays
+from lowisko_fish_kit import cap, hang, look
+from lowisko_fish_soft import Soft as Fish
+from lowisko_fish_soft import ball, drum, fan, hump, lathe, loft, poly, ridge, rod, soft, split, spot, tube, wing
 
 ICE, SNOW = "#bfe9ff~120", "#ffffff"
 AURORA = ("#5ff5a0*12", "#46e0d0*12", "#5fb0ff*12", "#9a86ff*12", "#ff86dc*12")
@@ -553,8 +555,8 @@ def rumak():
     return f
 
 
-FISH = {"karmazyn": karmazyn, "tasza": tasza, "igla": igla, "szprotka": szprotka, "kostka": kostka, "golec": golec,
+FISH = soft({"karmazyn": karmazyn, "tasza": tasza, "igla": igla, "szprotka": szprotka, "kostka": kostka, "golec": golec,
         "soplowka": soplowka, "szklana": szklana, "lyzwiarka": lyzwiarka, "lodowka": lodowka, "zebacz": zebacz,
         "krabsniezny": krabsniezny, "kalmar": kalmar, "futrzak": futrzak, "balwanek": balwanek, "aniolek": aniolek,
         "renifer": renifer, "pingwin": pingwin, "sniezynka": sniezynka, "mamut": mamut, "lampion": lampion,
-        "lodolamacz": lodolamacz, "krolowasniegu": krolowasniegu, "rumak": rumak}
+        "lodolamacz": lodolamacz, "krolowasniegu": krolowasniegu, "rumak": rumak})

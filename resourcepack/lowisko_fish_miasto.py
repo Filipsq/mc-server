@@ -1,9 +1,11 @@
 """Wielkie Łowisko: the 24 animals of Zatopione Miasto: the deep sea, old copper, treasure, ghosts and old gods."""
 import math
 
-from lowisko import EYE, SHINE, Fish, bump
-from lowisko_fish import both, hump, loft, ridge, split, tube
-from lowisko_fish_kit import ball, drum, fan, lathe, limb, look, poly, rod, spot, wing
+from lowisko import EYE, SHINE, bump
+from lowisko_fish import both
+from lowisko_fish_kit import look
+from lowisko_fish_soft import Soft as Fish
+from lowisko_fish_soft import ball, drum, fan, hump, lathe, limb, loft, poly, ridge, rod, soft, split, spot, tube, wing
 
 COPPER, COPPER2, GREEN, GREEN2, GOLD, GOLD2 = "#c8743c", "#e8a06a", "#4fae94", "#86dcc0", "#ffc93c", "#d9951f"
 DEEP, DEEP2, DOT = "#1b2f4f", "#2c4c78", "#5ff5e0*14"
@@ -518,7 +520,7 @@ def kapitan():
         f.put(-1, -high, z, 0, high, z, bone)
     ball(f, 0, 0, -8, 4.6, 5.4, 5, bone, power=2.7)
     size = lambda t: max(bump(t, .42, .5), .3 if t > .42 else 0)
-    loft(f, -13, 8, lambda t: 0, lambda t: 7.4 * size(t), lambda t: 6 * size(t), lambda t, up, side, x, y, z: f.body.get((x, y, z), ghost), power=2.6)
+    loft(f, -13, 8, lambda t: 0, lambda t: 7.4 * size(t), lambda t: 6 * size(t), ghost, power=2.6)
     look(f, 6, 0, -9, 2, "#b8ffe8*14")
     both(f, [(5, 0, -8), (5, 1, -8)], "#2a2433")
     f.put(-7, -1, -11, -7, 2, -7, "#2a2433")  # an eyepatch
@@ -630,8 +632,8 @@ def atlantyda():
     return f
 
 
-FISH = {"starybut": starybut, "osciak": osciak, "moneciak": moneciak, "klucznik": klucznik, "kranik": kranik,
+FISH = soft({"starybut": starybut, "osciak": osciak, "moneciak": moneciak, "klucznik": klucznik, "kranik": kranik,
         "siekiernik": siekiernik, "smutas": smutas, "swietlik": swietlik, "ogorek": ogorek, "polykacz": polykacz,
         "zmijowiec": zmijowiec, "duszek": duszek, "lodzik": lodzik, "amfornik": amfornik, "butelkowiec": butelkowiec,
         "nurek": nurek, "mimik": mimik, "gorgona": gorgona, "nakrecana": nakrecana, "gladiator": gladiator,
-        "krakenek": krakenek, "kapitan": kapitan, "posejdon": posejdon, "atlantyda": atlantyda}
+        "krakenek": krakenek, "kapitan": kapitan, "posejdon": posejdon, "atlantyda": atlantyda})

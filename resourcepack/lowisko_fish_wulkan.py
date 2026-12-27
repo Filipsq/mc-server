@@ -1,9 +1,11 @@
 """Wielkie Łowisko: the 24 animals of Wulkaniczna Grota: black rock with glowing cracks, embers, smoke and fire."""
 import math
 
-from lowisko import EYE, SHINE, Fish
-from lowisko_fish import both, paint, rays, ridge, tube
-from lowisko_fish_kit import ball, drum, fan, lathe, look, poly, rod, spot, wing
+from lowisko import EYE, SHINE
+from lowisko_fish import both, paint, rays
+from lowisko_fish_kit import look
+from lowisko_fish_soft import Soft as Fish
+from lowisko_fish_soft import ball, drum, fan, lathe, poly, ridge, rod, soft, spot, tube, wing
 
 ROCK, ROCK2, SOOT = "#3b3340", "#54495a", "#241f29"
 LAVA, FIRE, HOT = "#ff5a1f*15", "#ffa02e*15", "#ffe67a*15"
@@ -548,7 +550,7 @@ def feniks():
                                [(-3, 2), (-4, 7), (-2, 11), (0, 7), (3, 12), (4, 6), (8, 10), (7, 3), (4, 1)])):
         poly(f, shape, glow[i + (i > 0)], at=(4 + i, 4 + i), mirror=True, step=1 if i == 2 else 2)
     for shape, k in (([(6, 2), (14, 3), (23, 8), (23, 5), (15, -1), (6, -1)], 1), ([(6, 1), (13, -2), (23, -1), (23, -5), (13, -6), (6, -2)], 3),
-                     ([(6, 0), (12, -7), (20, -13), (23, -17), (17, -15), (10, -9), (6, -3)], 2)):  # a tail like a train
+                     ([(6, 0), (12, -7), (20, -13), (22, -14.6), (17, -14), (10, -9), (6, -3)], 2)):  # a tail like a train
         poly(f, shape, glow[k], f.tail, at=(-2, 1) if k == 3 else (-1, 0), keep=False, step=2)
     for z, y in ((22, 6), (22, -3), (21, -15)):
         f.put(-3, y - 1, z - 2, 2, y + 1, z + 1, "#4fd0ff*13", f.tail)
@@ -558,8 +560,8 @@ def feniks():
     return f
 
 
-FISH = {"wegielek": wegielek, "papryczka": papryczka, "zapalka": zapalka, "grzanka": grzanka, "iskierka": iskierka,
+FISH = soft({"wegielek": wegielek, "papryczka": papryczka, "zapalka": zapalka, "grzanka": grzanka, "iskierka": iskierka,
         "swieczka": swieczka, "smierdziuszek": smierdziuszek, "petarda": petarda, "dymek": dymek, "salamandra": salamandra,
         "kominiarz": kominiarz, "szaszlyk": szaszlyk, "bazaltowiec": bazaltowiec, "obsydianek": obsydianek,
         "kociolek": kociolek, "skorpion": skorpion, "kometa": kometa, "smoczek": smoczek, "nietoperek": nietoperek,
-        "kowal": kowal, "zolwwulkan": zolwwulkan, "samuraj": samuraj, "smokwawelski": smokwawelski, "feniks": feniks}
+        "kowal": kowal, "zolwwulkan": zolwwulkan, "samuraj": samuraj, "smokwawelski": smokwawelski, "feniks": feniks})
