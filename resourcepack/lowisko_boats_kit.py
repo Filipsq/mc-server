@@ -50,7 +50,7 @@ def strake(part, grid, level, wide, thick, colour, lift=0, out=0, sides=("up", "
 def stem(part, grid, wide, thick, colour, over=.2):
     """The post at the very bow."""
     for a, b in zip(grid[0], grid[0][1:]):
-        part.bar((0, *a[1:]), (0, *b[1:]), wide, thick, colour, over=over, sides=("north", "east", "west", "up"))
+        part.bar((0, *a[1:]), (0, *b[1:]), wide, thick, colour, over=over, sides=OPEN)
 
 
 def transom(part, grid, colour, out=.4, post=None):
@@ -124,7 +124,7 @@ def cloth(part, across, up, belly, z, colour, rows=3, cols=3, back=None, holes=(
     return lambda x, y: (x, y, point((x - across((y - up[0]) / (up[1] - up[0]))[0]) / (across(.5)[1] - across(.5)[0]), (y - up[0]) / (up[1] - up[0]))[2])
 
 
-def rod(part, axis, middle, low, high, radius, colour, cap=None, ends=("up",), edges=8):
+def rod(part, axis, middle, low, high, radius, colour, cap=None, ends=("up",), edges=8, mirror=False):
     """A round thing along an axis (0 x, 1 y, 2 z) with eight or four sides; cap: the colour of its ends, ends: which are seen."""
     names = (("west", "east"), ("down", "up"), ("north", "south"))
     a, b = [i for i in range(3) if i != axis]
@@ -138,7 +138,7 @@ def rod(part, axis, middle, low, high, radius, colour, cap=None, ends=("up",), e
         turn[axis] = k * 360 / edges
         sides = names[a] if edges > 4 else names[a] + names[b]
         part.slat(lo, hi, {side: colour[k % len(colour)] if isinstance(colour, (list, tuple)) else colour for side in sides}
-                  | {"": cap or (colour[-1] if isinstance(colour, (list, tuple)) else colour)}, tuple(turn), tuple(sides) + tuple(ends if cap or edges == 4 else ()))
+                  | {"": cap or (colour[-1] if isinstance(colour, (list, tuple)) else colour)}, tuple(turn), tuple(sides) + tuple(ends if cap or edges == 4 else ()), mirror=mirror)
 
 
 def mast(part, x, z, low, high, thick, colour, thin=.65):
@@ -159,3 +159,43 @@ def window(part, axis, at, low, high, glass, frame, out=.12, rim=.35):
         way, side = (-1, "north") if axis > 0 else (1, "south")
         for grow, tone, step in ((rim, frame, out), (0, glass, out * 2)):
             part.slat((low[0] - grow, low[1] - grow, at - .2 * way), (high[0] + grow, high[1] + grow, at + step * way), tone, sides=(side,))
+
+
+def ring(part, axis, middle, low, high, radius, wide, colour, sides=None, edges=8):
+    """A thin ring around an axis: a steering wheel, a life belt. radius: to the middle of its rim."""
+    names = (("west", "east"), ("down", "up"), ("north", "south"))
+    a, b = [i for i in range(3) if i != axis]
+    half = (radius + wide / 2) * math.tan(math.pi / edges)
+    for k in range(edges):
+        lo, hi, about, turn = [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]
+        lo[axis], hi[axis], about[axis] = low, high, (low + high) / 2
+        lo[a], hi[a], about[a] = middle[0] - half, middle[0] + half, middle[0]
+        lo[b], hi[b], about[b] = middle[1] + radius - wide / 2, middle[1] + radius + wide / 2, middle[1]
+        turn[axis] = k * 360 / edges
+        part.slat(lo, hi, colour, tuple(turn), sides or names[axis] + names[b], tuple(about))
+
+
+def wing(part, tack, clew, head, bands, x=0, hem=2.8, most=4):
+    """A sail with three corners along the middle of the boat, given as (y, z): tack and clew are the lower ones in front and
+    behind. bands: (up to which height, colour). Rows of straight cloth, and along each slanted edge a hem that hides their steps."""
+    def edge(corner, y):
+        return corner[1] + (head[1] - corner[1]) * (y - corner[0]) / (head[0] - corner[0])
+    low = tack[0]
+    for k, (high, tone) in enumerate(bands):
+        rows = max(1, math.ceil((high - low) / most))
+        for r in range(rows):
+            a, b = low + (high - low) * r / rows, low + (high - low) * (r + 1) / rows
+            front, behind = max(edge(tack, a), edge(tack, b)), min(edge(clew, a), edge(clew, b))
+            if behind - front > .2:
+                part.slat((x - .22, a, front), (x + .22, b, behind), tone, sides=("east", "west"))
+        for corner, inside in ((tack, 1), (clew, -1)):
+            lean = abs(head[1] - corner[1]) / (head[0] - corner[0])
+            if lean < .05:
+                continue
+            a = low + (lean * hem * .7 if low == tack[0] else -lean * hem)
+            b = high - (hem / lean * .8 if high == head[0] else 0)
+            size = math.hypot(1, lean)
+            shift = inside * hem / 2 / size, -lean * hem / 2 / size  # half of the hem lies inside of the edge
+            part.bar((x, a + shift[1], edge(corner, a) + shift[0]), (x, b + shift[1], edge(corner, b) + shift[0]), .4 - k * .02, hem, tone,
+                     sides=("east", "west"))
+        low = high
