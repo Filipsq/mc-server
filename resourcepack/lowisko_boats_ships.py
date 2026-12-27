@@ -61,16 +61,19 @@ def floor(part, table, y, cuts, colours, thick=.5, spare=.35):
         part.slat((-wide, y - thick, a), (wide, y, b), colours[i % len(colours)], sides=("up",))
 
 
-def disc(part, middle, radius, thick, colour, axis=0, sides=("east",), rim=None, mirror=False, below=True):
-    """A round plate with eight corners, seen along an axis: a shield, a wheel, a lid. below: whether one sees its rim from below."""
+def disc(part, middle, radius, thick, colour, axis=0, sides=("east",), rim=None, mirror=False, below=True,
+         lean=(0, 0, 0)):
+    """A round plate with eight corners, seen along an axis: a shield, a wheel, a lid. below: whether one sees its
+    rim from below; lean: turned as a whole."""
     names = (("west", "east"), ("down", "up"), ("north", "south"))
     half = radius * math.tan(math.pi / 8)
     long, short = [k for k in range(3) if k != axis]
     for k in range(4):
         size = [0, 0, 0]
         size[axis], size[long], size[short] = thick / 2, radius, half
-        turn = [0, 0, 0]
-        turn[axis] = k * 45
+        spin = smooth.matrix([k * 45 if v == axis else 0 for v in range(3)])
+        tilt = smooth.matrix(lean)
+        turn = smooth.degrees(*(tuple(sum(tilt[r][v] * spin[v][c] for v in range(3)) for r in range(3)) for c in range(3)))
         ends = names[long][not below and k != 2:] if rim else ()
         part.slat([m - s for m, s in zip(middle, size)], [m + s for m, s in zip(middle, size)],
                   {"": rim or colour} | {s: colour for s in names[axis]}, turn, tuple(sides) + ends, mirror=mirror)
@@ -344,6 +347,81 @@ def piracki():
     return s
 
 
+# ---------------------------------------------------------------- the submarine
+
+def podwodna():
+    """A yellow submarine with a round window for a nose. Its riders sit in the hatch and on the deck, so they can fish."""
+    s = Ship("podwodna", 8.5 / 46, 45, 16.4)
+    s.coats = ["#ffc22e", "#e4512f"]
+    h = s.part("kadlub", (0, 9, 0))
+    tint = coat(0, .66, .74, .82, .9, .95, 1, 1, .97)
+    red = coat(1, .75, .88, 1)
+    heart, brass = 1.2, (GOLD_DARK, GOLD, GOLD_LIGHT)
+    lines = []
+    for z, r in ((-21.6, .62), (-19.6, .79), (-16, .93), (-11, 1), (-9.6, 1.01), (3, 1.01), (7.6, 1), (9, .98), (13.6, .82), (17.6, .58), (21, .3)):
+        lines.append([(8 * r * math.cos(math.radians(a)), heart + (1 - r) * 1.2 + 6.8 * r * math.sin(math.radians(a)), z)
+                      for a in (-90, -67.5, -45, -22.5, 0, 22.5, 45, 67.5, 90)])
+    skin(h, lines, lambda i, j: red[min(2, j // 2)] if i in (3, 6) else tint[j], .6, 0, 9)
+    # the big round window in the bow and the two lamps beside it, which look like a face
+    disc(h, (0, heart + .4, -21.6), 5.3, 1.2, brass[1], 2, ("north",), rim=brass[0])
+    disc(h, (0, heart + .4, -21.75), 4.2, 1.2, lit("#ffe39a"), 2, ("north",))
+    h.slat((-4.2, heart, -22.42), (4.2, heart + .8, -22), brass[1], sides=("north", "up", "down"))
+    h.slat((-.4, heart - 3.8, -22.4), (.4, heart + 4.6, -22), brass[1], sides=("north", "west", "east"))
+    pole(h, (5.4, 5.4, -19.4), (5.4, 5.4, -16), 1.35, IRON, mirror=True)
+    disc(h, (5.4, 5.4, -19.5), 1.6, .8, lit("#fff6cf"), 2, ("north",), rim=brass[1], mirror=True)
+    for z in (-5.4, .6, 6):  # the portholes
+        r = 8 if z < 5 else 7.9
+        x, y = r * math.cos(math.radians(22.5)), heart + 6.8 * math.sin(math.radians(22.5))
+        disc(h, (x - .2, y, z), 2.35, .9, brass[1], 0, ("east",), rim=brass[0], mirror=True, lean=(0, 0, 20))
+        disc(h, (x - .1, y + .04, z), 1.65, .9, WARM, 0, ("east",), mirror=True, lean=(0, 0, 20))
+    # the deck
+    h.slat((-4.4, 7.2, -17), (4.4, 7.9, 16.4), DARK[2], sides=("west", "east", "north", "south", "down"))
+    for i, x in enumerate((-4.4, -2.2, 0, 2.2)):
+        for a, b in ((-17, -5.4), (5.4, 16.4)):
+            h.slat((x, 7.3, a), (x + 2.2, 8, b), OAK[(i * 2 + (a > 0)) % 4], sides=("up",))
+    for a, b in ((-16.4, -6), (7, 15.8)):
+        for z in (a, b):
+            h.bar((4.1, 7.9, z), (4.1, 10.9, z), .5, .5, brass[0], sides=("west", "east", "north", "south"), mirror=True)
+        h.bar((4.1, 10.9, a), (4.1, 10.9, b), .6, .6, brass[2], over=.3, mirror=True)
+    for z in (-11, 14.4):
+        h.slat((-1.9, 8, z - 1.6), (1.9, 9, z + 1.8), red[2], sides=smooth.SIDES[:2] + smooth.SIDES[3:])
+    # the tower with the open hatch
+    wall = [[(x, 7, z), (x * .9, 13.4, z * .92 + .2)] for x, z in ((1.9, -5.6), (4.2, -3.2), (4.4, 2.8), (2.1, 5.4))]
+    skin(h, wall, lambda i, j: tint[(5, 6, 4)[i]], .6, 0, 0)
+    for (x, _, z), (u, _, w), side in ((*wall[0], "north"), (*wall[-1], "south")):
+        h.bar((0, 7, z), (0, 13.4, w), 2 * x, .6, tint[4], sides=("north", "south"))
+    edge = [(0, 13.5, wall[0][1][2])] + [w[1] for w in wall] + [(0, 13.5, wall[-1][1][2])]
+    path(h, edge, (1.1, 1.1), (.9, .9), red[2], over=.3, mirror=True)
+    disc(h, (0, 10.6, -5.6), 1.7, .7, brass[1], 2, ("north",), rim=brass[0])
+    disc(h, (0, 10.6, -5.7), 1.15, .7, WARM, 2, ("north",))
+    disc(h, (0, 14.6, 8.2), 3.7, .7, tint[5], 1, ("up", "down"), rim=red[1], lean=(-28, 0, 0))
+    h.slat((-.9, 14.7, 7.8), (.9, 15.5, 9.4), brass[1], (-28, 0, 0))
+    h.slat((-3.6, 9.4, -4.4), (3.6, 10, 4.4), DARK[1], sides=("up",))
+    # the periscope
+    pole(h, (-5.2, 6, 3.4), (-5.2, 21, 3.4), .6, IRON_LIGHT)
+    h.slat((-6.3, 12, 2.4), (-4, 13, 4.4), brass[1])
+    h.slat((-6.2, 20.6, 1.2), (-4.2, 22.8, 4.6), tint[5])
+    h.slat((-5.9, 20.9, .8), (-4.5, 22.5, 1.4), lit("#8fe9ff"), sides=("north", "west", "east", "up"))
+    h.bar((4.6, 9, 4), (4.6, 24, 5), .3, .3, IRON_DARK)
+    h.slat((4.2, 23.8, 4.6), (5, 24.6, 5.4), lit("#ff5a46"))
+    # the fins
+    for low, high, turn in (((-.45, 4, 14.8), (.45, 12.4, 19.6), -24), ((-.45, -8.6, 15), (.45, -1, 19.8), 20)):
+        h.slat(low, high, red[2], (turn, 0, 0))
+    h.slat((2, .8, 15.6), (9, 1.7, 20), red[1], (0, -20, 0), mirror=True)
+    h.slat((6.8, -1.4, -15), (9.6, -.7, -11.4), red[1], (0, -14, 0), mirror=True)
+    p = s.part("sruba", (0, heart + .9, 21.4), "SCREW")
+    c = heart + .9
+    pole(p, (0, c, 20.4), (0, c, 23), 1.3, brass[1], ("south",))
+    for k in range(4):
+        x, y = math.cos(k * math.pi / 2), math.sin(k * math.pi / 2)
+        low = (2.8 * x - (1.9 if x else 1), c + 2.8 * y - (1.9 if y else 1), 21.4)
+        high = (2.8 * x + (1.9 if x else 1), c + 2.8 * y + (1.9 if y else 1), 21.9)
+        p.slat(low, high, brass[2], (28 * x, 28 * y, 0))
+    s.seats = [(0, 10.9, .6), (0, 9, -11), (0, 9, 14.6)]
+    outfit(s, naped=(5, 2, 17.4), ladownia=(-.4, 8, 9), latarnia=(3.2, 8, 7.4), echosonda=(-3, 8, -7), wyciagarka=(-1.9, 8, -15))
+    return s
+
+
 def like(ship, name, unit, seats):
     """Only until the ship has a shape of its own."""
     ship.name, ship.unit, ship.seats = name, unit, seats
@@ -352,10 +430,6 @@ def like(ship, name, unit, seats):
 
 def trawler():
     return like(kuter(), "trawler", 10.5 / 46, [(0, 6, 4), (7, 6, -5), (-7, 6, -5)])
-
-
-def podwodna():
-    return like(kuter(), "podwodna", 8.5 / 46, [(0, 7, 4), (7, 7, -5), (-7, 7, -5)])
 
 
 SHIPS = (smocza, trawler, podwodna, piracki)
