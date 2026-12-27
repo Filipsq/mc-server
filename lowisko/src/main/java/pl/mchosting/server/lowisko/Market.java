@@ -1,5 +1,8 @@
 package pl.mchosting.server.lowisko;
 
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -139,7 +142,7 @@ final class Market implements Part, Listener {
         return switch (role) {
             case RYBAK -> "<#ffc93c><b>Rybak</b>\n<white>skupuje ryby";
             case WEDKARZ -> "<#8fe9ff><b>Wędkarz</b>\n<white>sprzedaje wędki";
-            case SZKUTNIK -> "<#ffb35c><b>Szkutnik</b>\n<white>łódki i ulepszenia";
+            case SZKUTNIK -> "<#ffb35c><b>Szkutnik</b>\n<white>łódki, motorówki, statki";
             case KRONIKARZ -> "<#d9b8ff><b>Kronikarz</b>\n<white>album i nagrody";
             case PIRAT -> "<#ff8f5c><b>Pirat</b>\n<white>mapy skarbów";
             case GOSPODARZ -> "<#ffd36b><b>Gospodarz osady</b>\n<white>Twój dom z akwarium";
@@ -249,7 +252,7 @@ final class Market implements Part, Listener {
     void visit(Player player, Isle.Stand stand) {
         Optional<Journal> journal = game.journal(player);
         // With a fish on the line there is no time to shop.
-        if (journal.isEmpty() || game.angler(player).filter(Angler::busy).isPresent()) {
+        if (journal.isEmpty() || fishing(player)) {
             return;
         }
         Window window = switch (stand.role()) {
@@ -261,6 +264,32 @@ final class Market implements Part, Listener {
             case GOSPODARZ -> new HomeWindow(game, player, journal.get());
         };
         window.open();
+    }
+
+    @Override
+    public List<LiteralArgumentBuilder<CommandSourceStack>> commands() {
+        return List.of(Commands.literal("maluj").executes(context -> {
+            if (context.getSource().getExecutor() instanceof Player player) {
+                game.journal(player)
+                        .ifPresentOrElse(
+                                journal -> paint(player, journal),
+                                () -> player.sendMessage(
+                                        Texts.text("<red>Najpierw wejdź na łowisko: <yellow>/lowisko")));
+            }
+            return 1;
+        }));
+    }
+
+    private void paint(Player player, Journal journal) {
+        if (fishing(player)) {
+            player.sendMessage(Texts.text("<yellow>Najpierw wyciągnij rybę."));
+        } else {
+            PaintWindow.open(game, player, journal);
+        }
+    }
+
+    private boolean fishing(Player player) {
+        return game.angler(player).filter(Angler::busy).isPresent();
     }
 
     private Optional<Isle.Stand> stand(Entity clicked) {

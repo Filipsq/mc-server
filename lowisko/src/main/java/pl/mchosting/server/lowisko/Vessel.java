@@ -7,6 +7,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -86,7 +87,7 @@ final class Vessel {
     private boolean moored;
     private int calm;
 
-    Vessel(Plugin plugin, World world, UUID owner, Boat boat, List<Float> fitted, Hull hull) {
+    Vessel(Plugin plugin, World world, UUID owner, Boat boat, List<Float> fitted, List<Integer> colours, Hull hull) {
         this.plugin = plugin;
         this.world = world;
         this.owner = owner;
@@ -120,7 +121,7 @@ final class Vessel {
             });
             seats[i].addPassenger(boxes[i]);
         }
-        fit(fitted);
+        fit(fitted, colours);
         pose(1);
     }
 
@@ -145,15 +146,33 @@ final class Vessel {
         return item;
     }
 
-    /** Shows how far every {@link Upgrade} is, in the order of its constants. */
-    void fit(List<Float> fitted) {
-        ItemStack item = item(plugin, look.pieces().getFirst().model());
+    /** The colours a boat is painted with, for those of its models that can be painted; see {@link Paintwork}. */
+    static void colour(ItemStack item, List<Integer> colours) {
         item.editMeta(meta -> {
             var data = meta.getCustomModelDataComponent();
-            data.setFloats(fitted);
+            data.setColors(colours.stream().map(Color::fromRGB).toList());
             meta.setCustomModelDataComponent(data);
         });
-        pieces.getFirst().setItemStack(item);
+    }
+
+    /**
+     * Shows what the shipwright and the painter have done to it.
+     *
+     * @param fitted how far every {@link Upgrade} is, in the order of its constants
+     */
+    void fit(List<Float> fitted, List<Integer> colours) {
+        for (int i = 0; i < pieces.size(); i++) {
+            ItemStack item = item(plugin, look.pieces().get(i).model());
+            colour(item, colours);
+            if (i == 0) {
+                item.editMeta(meta -> {
+                    var data = meta.getCustomModelDataComponent();
+                    data.setFloats(fitted);
+                    meta.setCustomModelDataComponent(data);
+                });
+            }
+            pieces.get(i).setItemStack(item);
+        }
         // Some light of its own, so that it is not black at night, more with a better lamp; the sky gives the rest.
         int lamp = Math.min(15, 6 + 3 * fitted.get(Upgrade.LATARNIA.ordinal()).intValue());
         pieces.forEach(piece -> piece.setBrightness(new Display.Brightness(lamp, 15)));
