@@ -2,7 +2,7 @@
 import math
 
 import lowisko_smooth as smooth
-from lowisko import EYE, SHINE, SIDES, Fish
+from lowisko import EYE, SIDES, Fish
 
 
 def bands(*rows):
@@ -67,7 +67,7 @@ def chetonik():
 
 def kosterka():
     f = Fish(7)
-    f.hull([(-8, -6, 6, 6), (7, -5, 5, 5)], 8, [(-4, "#ffdc2e"), (-9, "#fff3b8")], soft=0)
+    f.hull([(-8, -6, 6, 6), (7, -5, 5, 5)], 8, [(5, "#ffee7a"), (-4, "#ffcf26"), (-9, "#fff3b8")], soft=0)
     dark = "#3f2f56"
     for y, z in ((3, -2.6), (3, 1), (3, 4.4), (.2, -.6), (.2, 2.8), (-2.8, -2.4), (-2.8, 1), (-2.8, 4.4)):  # one could play dice with it
         f.mark(y, z, y + 1.8, z + 1.8, dark)

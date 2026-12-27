@@ -73,11 +73,12 @@ class Fish:
         z of the next one and the last one up to end. colour: bands from the top, [(from y, colour), ...], or a rule (x, y, z).
         back and belly colour the highest and the lowest row of every block. soft is how many rows are cut at its edges."""
         part = self.body if part is None else part
-        for (z1, low, high, half), z2 in zip(blocks, [b[0] for b in blocks[1:]] + [end]):
+        for i, ((z1, low, high, half), z2) in enumerate(zip(blocks, [b[0] for b in blocks[1:]] + [end])):
             for y in range(low, high):
                 rim = min(y - low, high - 1 - y)
                 w = max(1, half - max(0, soft - rim)) if high - low > 2 else half
-                tone = back if back and y == high - 1 and high - low > 3 else belly if belly and y == low else None
+                nose = high - low < 4 or i < 1 or i < 2 and w < min(3, half - 1)  # a dark spot in the middle of a face looks odd
+                tone = back if back and y == high - 1 and not nose else belly if belly and y == low else None
                 for z in range(z1, z2):
                     for x in range(-w, w):
                         part[x, y, z] = tone or (colour(x, y, z) if callable(colour) else next(c for at, c in colour if y >= at))
