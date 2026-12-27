@@ -62,11 +62,12 @@ def strip(part, p00, p01, p10, p11, colour, outside, over=.05, lift=0, thick=.2,
                          sides if both else (sides[sign > 0],)), mirror)
 
 
-def skin(part, ribs, colour, closed=False, lap=.04, over=.05, mirror=True, reach=.2, outside=None):
+def skin(part, ribs, colour, closed=False, lap=.04, over=.05, mirror=True, reach=.2, outside=None, both=lambda i, j: False):
     """A smooth hull or tube. ribs: from the bow to the stern, each a list of points (x, y, z), as many in every rib. Between two
     ribs and two points lies one plank; colour(i, j): i from the bow, j along the rib, None for no plank; closed: the last
     point meets the first; lap: every next plank stands out a little more, so that no two lie in one plane;
-    outside: where all of it looks, for a flat wall."""
+    outside: where all of it looks, for a flat wall;
+    both(i, j): which planks one also sees from behind, because they lean out and the rail does not hide them."""
     for i, (a, b) in enumerate(zip(ribs, ribs[1:])):
         count = len(a)
         middle = tuple(sum(p[k] for p in a + b) / count / 2 for k in range(3))
@@ -77,7 +78,8 @@ def skin(part, ribs, colour, closed=False, lap=.04, over=.05, mirror=True, reach
             corners = a[j], a[(j + 1) % count], b[j], b[(j + 1) % count]
             face = tuple(sum(v) / 4 for v in zip(*corners))
             out = outside or smooth.less(face, middle)
-            plank(part, *corners, tone, out, over, (j % 2 if closed else j) * lap, mirror=mirror, reach=reach)
+            plank(part, *corners, tone, out, over, (j % 2 if closed else j) * lap, mirror=mirror, reach=reach,
+                  both=both(i, j))
 
 
 def finer(ribs, by=2):
@@ -223,7 +225,7 @@ def motorowka():
     wood, trim = coat(0, .62, .74, .86, 1), coat(1, .82, 1)
     steps = (0, .035, .08, .14, .215, .31, .42, .55, .7, .85, 1)
     ribs = [runabout(t) for t in steps]
-    skin(h, ribs, lambda i, j: (BLACK[0], BLACK[0], trim[1], wood[1], wood[2], wood[3])[j])
+    skin(h, ribs, lambda i, j: (BLACK[0], BLACK[0], trim[1], wood[1], wood[2], wood[3])[j], both=lambda i, j: 3 < i < 8 and j > 2)
     rail = [r[-1] for r in ribs]
 
     def at(z):
@@ -232,7 +234,7 @@ def motorowka():
             if z <= b[2]:
                 break
         return between(a, b, (z - a[2]) / (b[2] - a[2]))[:2]
-    edge(h, [(x + .1, y + .1, z) for x, y, z in rail], .7, .8, trim[1], ("up", "east", "north", "south"))
+    edge(h, [(x + .1, y + .1, z) for x, y, z in rail], .7, .8, trim[1], ("up", "east", "west"))
     # the covering board along the rail and between them the planks of the deck
     for a, b in zip(rail, rail[1:]):
         w = 1.7 if b[2] < -16 else 1.9
@@ -250,7 +252,7 @@ def motorowka():
             if k and seams:
                 h.bar((x, y0 + .06, z0), (x, y1 + .06, z1), .22, .3, trim[0], sides=("up",))
     front, hatch, rear, back = -5.4, 5.4, 11.6, 19.6
-    for z0, z1 in ((-22.7, -21.6), (-21.6, -20), (-20, -18), (-18, -14), (-14, -10), (-10, front), (hatch, rear), (back, 22.6)):
+    for z0, z1 in ((-22.7, -21.6), (-21.6, -20), (-20, -18), (-18, -14), (-14, -10), (-10, front + .3), (hatch, rear), (back, 22.6)):
         deck(z0, z1)
     # the transom with its name plate
     w, y = at(22.6)
@@ -262,12 +264,13 @@ def motorowka():
     # the lining of the two cockpits
     for z0, z1 in ((front, hatch), (rear, back)):
         (w0, y0), (w1, y1) = at(z0), at(z1)
-        plank(h, (w0 - 1.6, 1, z0), (w0 - 1.6, y0, z0), (w1 - 1.6, 1, z1), (w1 - 1.6, y1, z1), wood[1], (-1, 0, 0))
+        plank(h, (w0 - 2.2, 1, z0), (w0 - 1.6, y0, z0), (w1 - 2.2, 1, z1), (w1 - 1.6, y1, z1), wood[1], (-1, 0, 0))
         plank(h, (w0 - 1.65, 3.6, z0), (w0 - 1.65, 5, z0), (w1 - 1.65, 3.6, z1), (w1 - 1.65, 5, z1), CREAM, (-1, 0, 0))
-        w = max(w0, w1) - 1.4
+        w = max(w0, w1) - 1.95
         h.slat((-w, .8, z0), (w, 1, z1), DARK[2], sides=("up",))
-        h.slat((-w, 1, z1), (w, y1 + .1, z1 + .2), wood[1], sides=("north",))
-        h.slat((-w, 1, z0 - .2), (w, y0 + .1, z0), wood[1], sides=("south",))
+        for low, far, k in ((1, w, 0), (3.4, w + .45, .02)):  # the hull is narrower below
+            h.slat((-far, low, z1 - k), (far, y1 + .1, z1 + .2), wood[1], sides=("north",))
+            h.slat((-far, low, z0 - .2), (far, y0 + .1, z0 + k), wood[1], sides=("south",))
     seat, seam, pipe = CREAM, shade(CREAM, .88), TEAL
     for z in (hatch, back):  # two benches: a cushion and a back, both quilted
         w = at(z)[0] - 1.8
@@ -296,7 +299,7 @@ def motorowka():
     w, y = at((hatch + rear) / 2)
     for x in (2, 4.3):
         for z in (6.4, 7.8, 9.2):
-            h.slat((x, y + .1, z), (x + 1.7, y + .75, z + .8), CHROME, (24, 0, 0), ("up", "north", "south"), mirror=True)
+            h.slat((x, y + .1, z), (x + 1.7, y + .75, z + .8), CHROME, (24, 0, 0), ("up", "south"), mirror=True)
     # chrome on the fore deck: a cleat, two lights, the horn
     h.slat((-.35, 9, -19.6), (.35, 9.7, -17.4), CHROME, sides=("up", "east", "west", "north", "south"))
     h.slat((-1.1, 9.5, -18.9), (1.1, 9.9, -18.2), CHROME_LIGHT)
@@ -306,7 +309,8 @@ def motorowka():
     h.slat((w - 2.1, y + .2, s_z - .15), (w - .9, y + 1.4, s_z + .1), lit("#ffe9a8"), sides=("north", "up", "east", "west"), mirror=True)
     pennant(s, (-5.4, 6.5, 21.2), 8.6, (TEAL, WHITE, TEAL))
     s.seats = [(3.4, 4.7, 2.6), (-3.4, 4.7, 2.6), (-3.2, 4.7, 16.6)]
-    outfit(s, naped=(0, 6.4, 23), ladownia=(3.1, 4.6, 16.6), latarnia=(5.2, 6.6, 21.2), echosonda=(-2.6, 7, -4.2), wyciagarka=(0, 7.9, -11))
+    outfit(s, naped=(0, 6.4, 23), ladownia=(3.1, 4.6, 16.6), latarnia=(5.2, 6.6, 21.2), echosonda=(-2.6, 7, -4.2), wyciagarka=(-2.4, 7.9, -12))
+    smaller(s, wyciagarka=.7)
     return s
 
 
@@ -329,7 +333,7 @@ def ponton():
          lambda i, j: trim[1])
     edge(h, around(path, -8, -.1), .7, 1.1, BLACK[1], ("east", "west", "up", "south", "north"), .1)
     # the floor of dark boards between them, and the bottom
-    for k, (z0, z1, w) in enumerate(((-14.6, -13, 3), (-13, -8, 5), (-8, 17, 5.6))):
+    for k, (z0, z1, w) in enumerate(((-14.6, -13, 3), (-13, -8, 6.2), (-8, 17, 7.4))):
         for n in range(4):
             h.slat((-w + w * n / 2, 1, z0), (-w + w * (n + 1) / 2, 1.4, z1), BLACK[1 + n % 2], sides=("up",))
     h.slat((-5.4, -.8, 16.6), (5.4, 7, 17.8), BLACK[2], sides=("north", "south", "up"))  # the flat stern
@@ -383,7 +387,7 @@ def ponton():
     propeller(screw, (0, .2, 22.4), 2.2, GOLD)
     s.seats = [(0, 6.4, 3.6), (0, 6.4, 13)]
     outfit(s, ladownia=(0, 1.4, -12.4), latarnia=(-5, 7, 17.4), echosonda=(0, 8.7, -9.4), wyciagarka=(0, 9.7, -17.4))
-    smaller(s, ladownia=.85, latarnia=.8, echosonda=.75, wyciagarka=.6)
+    smaller(s, ladownia=.85, latarnia=.8, echosonda=.75, wyciagarka=.5)
     s.fitted["naped"] = [(level, bigger(g, *look), s.unit, (0, 7, 18.4)) for level, g, *look in
                          ((1, 1.16, "#8a939e", "#3b444f"), (3, 1.32, "#d8352b", WHITE, CHROME), (5, 1.5, "#26305c", GOLD, GOLD))]
     return s
@@ -419,10 +423,10 @@ def skuter():
     plank(h, *(between(shape[i][1], shape[i][2], t) for i in (2, 4) for t in (.15, .8)), lit("#eaffff"), (1, 1, -1), 0, .3)  # head lights
     for low, high, w in ((4, 5.8, 9), (5.8, 7.8, 5.6), (7.8, 11.6, 2.9)):  # its back side
         h.slat((-w, low, -3.7), (w, high, -3.5), trim[0], sides=("south",))
-    for a, b, inside in ((0, 1, (-1.3, -1.7)), (1, 2, (-1.8, -1.2)), (2, 3, (-.7, -2.4))):
+    for a, b, inside in ((1, 2, (-1.8, -1.2)), (2, 3, (-.7, -2.4))):
         p, q = (hood[-1][a][0] - .3, hood[-1][a][1], -3.5), (hood[-1][b][0] - .3, hood[-1][b][1], -3.5)
         plank(h, p, (p[0] + inside[0], p[1] + inside[1], -3.5), q, (q[0] + inside[0], q[1] + inside[1], -3.5), trim[0], (0, 0, 1))
-    h.bar((-3.1, 11.2, -3.6), (0, 12.3, -3.6), .2, 1.6, trim[0], sides=("south",), mirror=True)
+    edge(h, [(x - .15, y - .55, -3.7) for x, y in hood[-1][1:]], 1.3, 1.3, trim[2], ("up", "down", "south", "west", "east"), .25)  # the rim of the hood
     h.slat((-.9, 3.6, -22.9), (.9, 7.4, -21.6), BLACK[1], sides=("north", "west", "east", "up"))
     for a, b in zip(hood[1:], hood[2:]):  # a white stripe over the hood
         h.bar((0, a[4][1] + .1, a[0]), (0, b[4][1] + .1, b[0]), 1.3, .3, WHITE, sides=("up",), over=.05)
@@ -438,7 +442,7 @@ def skuter():
     h.slat((3, 3.6, -5), (9.5, 4, 14.4), BLACK[0], sides=("up",), mirror=True)
     for z in (-1, 2, 5, 8, 11):
         h.slat((4.4, 4, z), (8.2, 4.25, z + .9), BLACK[2], sides=("up", "south"), mirror=True)
-    h.bar((9, 5.5, -4.2), (9, 5.1, 14.4), 1.2, 2.6, neon[2], sides=("up", "east", "west"), mirror=True)
+    h.bar((8.7, 5.5, -4.2), (8.7, 5.1, 14.4), 1.2, 2.6, neon[2], sides=("up", "east", "west"), mirror=True)
     h.slat((-9.6, 3.4, 14.4), (9.6, 5.6, 21.8), neon[3], sides=("up",))
     h.slat((-9.6, 3.4, 14.4), (9.6, 5.6, 14.5), neon[1], sides=("north",))
     for x in (-6.4, -2.2, 2):
@@ -564,7 +568,7 @@ def scigacz():
     h.slat((-.3, .6, 20.4), (.3, 3.2, 21.6), BLACK[1], sides=("west", "east", "south"))
     s.seats = [(0, 4.5, 1.8), (0, 4.5, 8.2)]
     outfit(s, naped=(0, 6, 21), ladownia=(5.8, 6, 5.4), latarnia=(-5.8, 6, 8.6), echosonda=(0, 8, -7), wyciagarka=(-5.8, 5.9, -5))
-    smaller(s, ladownia=.6, latarnia=.7, echosonda=.5, wyciagarka=.5)
+    smaller(s, ladownia=.6, latarnia=.7, echosonda=.42, wyciagarka=.5)
     return s
 
 
