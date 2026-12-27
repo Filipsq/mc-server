@@ -83,6 +83,11 @@ final class Giants implements Part, Shoal {
         return new Beast(this, world, giant, Swim.anywhere(giant, random), random);
     }
 
+    /** Whether it is so dark at a place that nobody would see a shadow there. */
+    boolean night(double x, double z) {
+        return game.night(x, z);
+    }
+
     Plugin plugin() {
         return game;
     }

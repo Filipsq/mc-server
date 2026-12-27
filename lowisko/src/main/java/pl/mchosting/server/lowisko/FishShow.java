@@ -18,7 +18,7 @@ import org.joml.Matrix4f;
 
 /**
  * A caught fish jumps out of the water, turns in front of the angler for a few seconds with its card beside it and
- * disappears. Everyone sees the fish, only the angler the card.
+ * disappears. Everyone sees the fish, only the angler the card. Until this moment it was nothing but a {@link Shade}.
  */
 final class FishShow {
 
@@ -31,6 +31,11 @@ final class FishShow {
     private static final double HIGH = 1.6;
 
     private static final double HIGHER = 0.45;
+
+    /** How far below the water it begins, so that it breaks through the top, and how steeply it looks up then, in radians. */
+    private static final double BELOW = 0.35;
+
+    private static final double STEEP = 1.15;
 
     private static final int SHOWN = 80;
     private static final int LEAVE = 8;
@@ -60,6 +65,9 @@ final class FishShow {
     /** The model is moved this often; the player's game draws everything between. */
     private static final int BEAT = 2;
 
+    /** Drops of water when it breaks through the top, and as many more for every block of its half. */
+    private static final int DROPS = 50;
+
     /** Ticks from one line of the price to the next. */
     private static final int COUNT = 5;
 
@@ -70,6 +78,11 @@ final class FishShow {
     private final Location stage;
     private final FishCard words;
     private final float size;
+
+    /** How many times larger it leaves the water: as large as its shadow was. */
+    private final double leaps;
+
+    private final double below;
     private final int jump;
     private int end;
     private final double high;
@@ -120,6 +133,8 @@ final class FishShow {
         this.fish = fish;
         this.words = words;
         this.size = (float) fish.size();
+        this.leaps = Shade.size(fish) / size;
+        this.below = BELOW + FishSize.of(fish.species().id()).up() * Shade.size(fish);
         this.from = from.clone();
         Location eyes = place.eyes;
         this.side = place.side;
@@ -222,6 +237,9 @@ final class FishShow {
         if (ticks % BEAT == 0) {
             move();
         }
+        if (ticks < jump) {
+            water();
+        }
         if (fanfare != null) {
             fanfare.tick(ticks);
         }
@@ -248,18 +266,21 @@ final class FishShow {
         Location at = from.clone();
         at.add(stage.clone().subtract(from).toVector().multiply(eased));
         at.add(0, Math.sin(Math.PI * way) * high + (way >= 1 ? Math.sin(now * 0.12) * 0.05 : 0), 0);
+        at.subtract(0, below * (1 - way) * (1 - way), 0);
         body.teleport(at);
         tail.teleport(at);
-        float grown = (float) Math.min(1, 0.3 + way * 0.7);
+        float grown = (float) (leaps + (1 - leaps) * way);
         if (now > end) {
             grown = Math.max(0.02f, 1 - (now - end) / (float) LEAVE);
         }
         // Seen from the side, it slowly swings to both sides; in the air it turns over once.
         float turn = (float) (Math.PI / 2 + Math.sin(now * 0.05) * 0.55 + (1 - way) * Math.PI * 2);
+        float nose = (float) (STEEP * Math.cos(Math.PI / 2 * Math.min(1, way * 1.3)));
         // Tilted so that the angler sees its back.
         Matrix4f pose = new Matrix4f()
                 .rotateX(fish.species().flat ? -0.75f : -0.12f)
                 .rotateY(turn)
+                .rotateX(-nose)
                 .scale(size * grown);
         body.setInterpolationDelay(0);
         body.setTransformationMatrix(pose);
@@ -269,6 +290,23 @@ final class FishShow {
         tail.setInterpolationDelay(0);
         tail.setTransformationMatrix(
                 new Matrix4f(pose).translate(0, 0, joint).rotateY(wag).translate(0, 0, -joint));
+    }
+
+    /** It breaks through the top of the water, and on its way some of that still runs down from it. */
+    private void water() {
+        double wide = half(fish);
+        if (ticks == 0) {
+            int drops = (int) Math.min(DROPS * 4, DROPS * (1 + wide));
+            from.getWorld().spawnParticle(Particle.SPLASH, from, drops, 0.2 + wide * 0.4, 0.12, 0.2 + wide * 0.4, 0.2);
+            from.getWorld()
+                    .spawnParticle(Particle.FISHING, from, drops / 2, 0.15 + wide * 0.2, 0, 0.15 + wide * 0.2, 0.09);
+            from.getWorld()
+                    .spawnParticle(
+                            Particle.BUBBLE_POP, from, drops / 3, 0.2 + wide * 0.4, 0.03, 0.2 + wide * 0.4, 0.02);
+        } else if (ticks % BEAT == 0) {
+            from.getWorld()
+                    .spawnParticle(Particle.FALLING_WATER, body.getLocation(), 5, wide * 0.5, 0.12, wide * 0.5, 0);
+        }
     }
 
     private void showCard() {

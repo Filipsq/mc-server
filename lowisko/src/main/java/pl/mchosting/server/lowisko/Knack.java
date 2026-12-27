@@ -63,11 +63,24 @@ final class Knack {
         static final Bonus NONE = new Bonus(0, "");
     }
 
+    /** What the rod has counted for the powers that bring something with every so many bites, see {@link #back}. */
+    record Count(int bites, boolean stormy) {}
+
     private int bites;
     private int perfect;
     private boolean stormy;
     private boolean sings;
     private int swarm;
+
+    Count count() {
+        return new Count(bites, stormy);
+    }
+
+    /** The fish that was on its way since then has not taken the hook: it does not count. */
+    void back(Count count) {
+        bites = count.bites;
+        stormy = count.stormy;
+    }
 
     /** The next bite on the open sea around an island, paid with its own prices. */
     Bite bite(Island island, Journal journal, RandomGenerator random) {

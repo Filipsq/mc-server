@@ -620,7 +620,8 @@ def shown(sculptures, wide, high, lift):
 def icons(g, species, large, picture, mutations):
     """The pictures of a fish for the windows, plain, in every mutation and as a dark shadow: ikona_ for a slot, and duza_
     for its own page of the klaser. The small one needs no models of its own, because how it is shown in a window is written
-    in the models that swim; the large one inherits their shape."""
+    in the models that swim; the large one inherits their shape. In the water the dark one swims in two parts, and the plugin
+    makes it darker the nearer it comes to the top (Java: Shade.java)."""
     parts, looks = ("cialo", "ogon"), {None: picture} | {m: f"{picture}_{m}" for m in mutations}
     path = f"mchosting:item/{FOLDER}/"
 
@@ -641,6 +642,9 @@ def icons(g, species, large, picture, mutations):
     for part in parts:
         child(f"cien_{species}_{part}", f"{species}_{part}", "paleta_cien")
         child(f"duzy_cien_{species}_{part}", f"duza_{species}_{part}", "paleta_cien")
+        g.write_json({"model": {"type": "minecraft:model", "model": path + f"cien_{species}_{part}",
+                                "tints": [{"type": "minecraft:custom_model_data", "index": 0, "default": 0xFFFFFF}]}},
+                     "items", FOLDER, f"cien_{species}_{part}.json", compact=True)
     item(f"cien_{species}", [f"cien_{species}_{part}" for part in parts])
     item(f"duzy_cien_{species}", [f"duzy_cien_{species}_{part}" for part in parts], oversized_in_gui=True)
 
@@ -661,6 +665,9 @@ def page(g, name, fish, table, mutations=MUTATIONS):
             assert all(-24 <= v <= 23 for cube in cubes for v in cube), f"{species} is too big for a model"
             sculptures[part] = model(cubes, palette, picture, slats)
             assert all(-16 <= v <= 32 for box in sculptures[part]["elements"] for v in box["from"] + box["to"]), f"{species} is too big"
+            for box in sculptures[part]["elements"]:
+                for face in box["faces"].values():
+                    face["tintindex"] = 0  # only the shadow in the water has a tint, see icons
         # In a slot there is room for the gems of the klaser below the fish; the large one is lower than its slot.
         small, large = shown(sculptures.values(), 15.6, 13.2, 1.3), shown(sculptures.values(), 40, 27, -8.5)
         icons(g, species, large, picture, mutations)

@@ -6,8 +6,9 @@ that can be seen, mostly one. Every plank belongs to one of the parts that the g
 head to the tail, and wings. Where the parts are and how they swing goes into lowisko/src/main/resources/wielkie.json, which
 GiantRig.java reads, so there is no second table that could differ.
 
-All of them share one picture of 16 by 16 colours. Their shadow under the water is the same model with a second picture:
-dark and a little see-through, only what glows still glows.
+All of them share one picture of 16 by 16 colours. Their shadow in the water is the same model with a second picture. That has
+the colours of the glow at night; by day they are made dark, and only what glows still glows. The plugin does both and presses
+it flat (Java: GiantBody.java, Shade.java).
 
 Run it alone (python3 resourcepack/lowisko_giants.py) to make only these files again.
 """
@@ -24,6 +25,7 @@ EYE, SHINE = "#0b0d16", "#ffffff"
 # Colours that still shine in the shadow. What ends with "*15" also gives light, see lowisko.py.
 LAVA, EMBER, GLOW, STAR = "#ff9a2e", "#ff5a1c", "#7dffe4", "#ffe27a"
 SHINING = {LAVA, EMBER, GLOW, STAR}
+DAY = 0x454962  # what the colours of a shadow are multiplied by as long as it is not night
 LIT = "*13"
 
 ALL = ("out", "in", "start", "end", "left", "right")
@@ -849,9 +851,9 @@ HEADS = ("murena", "lewiatan")  # so long and thin that a window shows only thei
 def shadow(colour, rgb):
     r, g, b = rgb(colour)
     if colour in SHINING:
-        return round(r * .75), round(g * .75), round(b * .75), 220
+        return round(r * .75), round(g * .75), round(b * .75), 255
     light = (.3 * r + .59 * g + .11 * b) / 255
-    return round(6 + 10 * light), round(20 + 18 * light), round(40 + 24 * light), 218
+    return round(28 + 24 * light), round(78 + 44 * light), round(106 + 54 * light), 255
 
 
 def write(g, file, shape):
@@ -859,8 +861,8 @@ def write(g, file, shape):
     picture = f"mchosting:item/{FOLDER}/paleta_wielkie"
     g.write_json({"textures": {"p": picture}, "elements": shape}, "models", "item", FOLDER, file + ".json", compact=True)
     g.write_json({"parent": f"mchosting:item/{FOLDER}/{file}", "textures": {"p": picture + "_cien"}}, "models", "item", FOLDER, file + "_cien.json", compact=True)
-    for own in (file, file + "_cien"):
-        g.write_json({"model": {"type": "minecraft:model", "model": f"mchosting:item/{FOLDER}/{own}"}}, "items", FOLDER, own + ".json", compact=True)
+    for own, tints in ((file, {}), (file + "_cien", {"tints": [{"type": "minecraft:custom_model_data", "index": 0, "default": DAY}]})):
+        g.write_json({"model": {"type": "minecraft:model", "model": f"mchosting:item/{FOLDER}/{own}", **tints}}, "items", FOLDER, own + ".json", compact=True)
 
 
 def build(g):
@@ -873,7 +875,8 @@ def build(g):
     def boxes(slats, k, move):
         for slat in slats:
             shine = max(int((slat.tone(side) or "").partition("*")[2] or 0) for side in slat.sides)
-            yield smooth.element(slat, lambda c: {"texture": "#p", "uv": palette.uv(c)}, k, move) | ({"light_emission": shine} if shine else {})
+            yield smooth.element(slat, lambda c: {"texture": "#p", "uv": palette.uv(c)} | ({} if c.partition("*")[0] in SHINING else {"tintindex": 0}),
+                                 k, move) | ({"light_emission": shine} if shine else {})
 
     table = {}
     for name, sculpt in GIANTS.items():

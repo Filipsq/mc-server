@@ -356,12 +356,9 @@ final class Sounds {
         click(player, turn / 7.0);
     }
 
-    /** A fish breaks through the top of the water, out of it or back into it. */
-    static void breaks(Location at, boolean out) {
-        around(at, Sound.ENTITY_DOLPHIN_SPLASH, out ? 0.9f : 0.7f, out ? 1.1f : 0.8f);
-        if (out) {
-            around(at, Sound.ENTITY_DOLPHIN_JUMP, 0.6f, 1);
-        }
+    /** A fish rushes up from the deep and turns right below the top of the water. */
+    static void rushes(Location at) {
+        around(at, Sound.ENTITY_DOLPHIN_SPLASH, 0.7f, 0.8f);
     }
 
     /** One hard pull at the rod. */

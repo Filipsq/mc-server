@@ -106,6 +106,32 @@ final class KnackTest {
         assertFalse(knack.storm(Power.BURZA), "it strikes once");
     }
 
+    /** What is going to bite is already on its way as a shadow, and it can still turn back. */
+    @Test
+    void aFishThatTurnsBackDoesNotCount() {
+        Random random = new Random(7);
+        Journal clover = with(Rod.SZCZESCIARZA);
+        Knack knack = new Knack();
+        for (int i = 1; i <= 40 * Knack.CLOVER; i++) {
+            Knack.Count before = knack.count();
+            knack.bite(Island.PORT, clover, random);
+            knack.back(before);
+            Knack.Bite bite = knack.bite(Island.PORT, clover, random);
+            if (i % Knack.CLOVER == 0) assertTrue(bite.fish().species().rarity.compareTo(Rarity.RZADKA) >= 0);
+        }
+        Journal thunder = with(Rod.BURZOWA);
+        for (int i = 0; i < 40; i++) {
+            Knack storm = new Knack();
+            for (int won = 0; won < 3; won++) storm.caught(Power.BURZA, fish(Rarity.ZWYKLA), true);
+            assertTrue(storm.storm(Power.BURZA));
+            Knack.Count before = storm.count();
+            storm.bite(Island.PORT, thunder, random);
+            storm.back(before);
+            Knack.Bite promised = storm.bite(Island.PORT, thunder, random);
+            assertTrue(promised.fish().species().rarity.compareTo(Rarity.EPICKA) >= 0, "the storm still owes it");
+        }
+    }
+
     @Test
     void whatIsPaidOnTop() {
         Knack knack = new Knack();

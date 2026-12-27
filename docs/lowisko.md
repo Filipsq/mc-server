@@ -12,21 +12,22 @@ Na pasku są: wędka (1), łódka (3), mapa morza (4), album (5), drzewko postac
 
 ## Jak się łowi
 
-1. Zarzuć wędkę prawym przyciskiem, z pomostu, brzegu albo pokładu łódki. Po 3 do 8 sekundach podpływa ryba, widać i słychać bąbelki.
+1. Zarzuć wędkę prawym przyciskiem, z pomostu, brzegu albo pokładu łódki. Po 3 do 8 sekundach podpływa ryba: widać jej cień i bąbelki.
 2. Gdy spławik zniknie i pojawi się „!”, kliknij prawym. Masz na to 1,6 sekundy. Kliknięcie w pierwszych 0,65 sekundy to szybkie zacięcie: pasek zaczyna od 45% zamiast 30%.
 3. Zwykłą i niezwykłą rybę holuje się na pasku: trzymaj ją w swoim polu. Spacja (albo Shift) przesuwa pole w prawo, puszczenie w lewo. Ryba stoi, mruga i patrzy tam, gdzie zaraz skoczy, a potem skacze. Ryba w polu: pasek rośnie. Poza polem: spada, ale dopiero po 0,2 sekundy. Od rzadkiej wzwyż zaczyna się prawdziwa walka, opisana niżej.
+   Haczyk wisi przy tym głęboko pod wodą, a ryby nie widać, tylko jej cień.
 4. Pierwszej ryby nie da się zgubić, a hol na pasku rusza dopiero po pierwszym naciśnięciu. Kto nie popełni ani jednego błędu, dostaje na karcie „Idealny hol!”.
 5. Każdego dnia (liczy się czas w Polsce) rybak daje świeżą przynętę: przy następnych 30 braniach szczęście jest większe o 20%. Przynęta czeka do trzech dni, więc dzień przerwy niczego nie zabiera (`Bait`).
 
 ### Walka z lepszą rybą
 
-Gdy weźmie ryba rzadka albo jeszcze rzadsza, kamera wylatuje za plecy gracza. Widać własną postać (z własnym skinem) i rybę na żyłce, a gra co chwilę każe coś zrobić. Znak na górze ekranu mówi co, a pierścień wokół niego, ile zostało czasu.
+Gdy weźmie ryba rzadka albo jeszcze rzadsza, kamera wylatuje za plecy gracza. Widać własną postać (z własnym skinem) i cień ryby na żyłce, a gra co chwilę każe coś zrobić. Znak na górze ekranu mówi co, a pierścień wokół niego, ile zostało czasu.
 
 | Ryba | Znak | Co zrobić |
 |---|---|---|
 | ucieka w bok | strzałka w lewo albo w prawo | szarpnij myszą w tę stronę, w którą pokazuje strzałka |
 | nurkuje | strzałka w górę | myszą w górę |
-| wyskakuje z wody | strzałka w dół | myszą w dół, żeby żyłka nie pękła |
+| chce wyskoczyć z wody | strzałka w dół | myszą w dół, żeby została pod wodą |
 | ciągnie z całej siły | SPACJA | trzymaj spację i puść, gdy łuk wokół znaku wejdzie na złote pole |
 | szarpie głową | lewy przycisk | kliknij, gdy pierścień dojdzie do znaku |
 | jest zmęczona | prawy przycisk | klikaj szybko |
@@ -34,13 +35,23 @@ Gdy weźmie ryba rzadka albo jeszcze rzadsza, kamera wylatuje za plecy gracza. W
 - **Idealnie, dobrze albo za późno.** Każdy ruch zabiera rybie siły, idealny półtora raza więcej. Za idealny ruch rośnie też mnożnik ceny: ×1, ×1,1, ×1,2, ×1,35, ×1,5, ×1,75, ×2. Błąd zabiera jeden haczyk z paska i cofa mnożnik o stopień. Bez haczyków żyłka pęka.
 - **Ile ruchów.** Rzadka ryba męczy się po 4 dobrych ruchach, bardzo rzadka po 5, epicka po 6, legendarna po 7, mityczna po 9, pradawna po 10, sekretna po 11. Haczyków jest 3, od legendarnej 4. Ostatni ruch zawsze wyrywa rybę z wody.
 - **Pierwsza walka** jest wolniejsza i błędy nie zabierają haczyków. Tak ma każdy, kto jeszcze żadnej nie wygrał, także ktoś, kto gra od dawna. Dopiero po 12 błędach ryba odpływa, żeby nikt w niej nie utknął.
-- **Charakter.** Każda ryba ma swój (`Temper`): Uciekinier ucieka na boki, Skoczek wyskakuje, Nurek schodzi w głąb, Siłacz ciągnie, Wariat szarpie głową. Kto zna rybę, wie, czego się spodziewać.
+- **Charakter.** Każda ryba ma swój (`Temper`): Uciekinier ucieka na boki, Skoczek chce wyskoczyć, Nurek schodzi w głąb, Siłacz ciągnie, Wariat szarpie głową. Kto zna rybę, wie, czego się spodziewać.
 - **Skrzynia na żyłce.** W 8 walkach na 100 obok ryby błyska skrzynia. Napis mówi wtedy „Skrzynia!” i każe ruszyć myszą w drugą stronę niż strzałka. Kto posłucha napisu, ma skrzynię, ale ryba zdąży trochę odpocząć. Kto pójdzie za strzałką, walczy dalej jak zwykle.
-- **Po wygranej** kamera obiega postać, ryba ląduje obok niej, a karta liczy cenę linijka po linijce (`FishShow`, `FishCard`). Ruch albo spacja kończy pokaz od razu.
+- **Po wygranej** ryba pierwszy raz wyskakuje z wody, kamera obiega postać, ryba ląduje obok niej, a karta liczy cenę linijka po linijce (`FishShow`, `FishCard`). Ruch albo spacja kończy pokaz od razu.
 - **Na łódce** postać staje przy burcie w miejscu, z którego nic nie zasłania widoku. Miejsca liczy z modeli `resourcepack/lowisko_boats_stands.py` i zapisuje w `miejsca.json`.
 - **Umiejętności i wędki** działają też tutaj: pewny chwyt poszerza złote pole, mocna żyłka daje haczyk więcej, a moce wędek robią to samo, co na pasku.
 
-Zasady są w czystej klasie `Tussle` (rozkazy: `Order`), bez żadnego kodu Minecrafta. `TussleShow` łączy je z grą, `Lens` zabiera i oddaje kamerę, `Twin` i `Stance` ruszają postacią, `Quarry` rybą, `TussleBar`, `TussleWords` i `Praise` piszą na ekranie. Skiny graczy wczytuje w tle `Skins`; kto żadnego nie ma, jest rybakiem w żółtym płaszczu.
+Zasady są w czystej klasie `Tussle` (rozkazy: `Order`), bez żadnego kodu Minecrafta. `TussleShow` łączy je z grą, `Lens` zabiera i oddaje kamerę, `Twin` i `Stance` ruszają postacią, `Quarry` cieniem ryby, `TussleBar`, `TussleWords` i `Praise` piszą na ekranie. Skiny graczy wczytuje w tle `Skins`; kto żadnego nie ma, jest rybakiem w żółtym płaszczu.
+
+### Cień zamiast ryby
+
+Dopóki ryba jest w wodzie, widać tylko jej cień, także na pasku i przy wielkich rybach. Jaka jest naprawdę, gracz widzi dopiero, gdy ją wyciągnie: wyskakuje wtedy z rozpryskiem, a woda jeszcze z niej kapie (`FishShow`).
+
+- **Cień coś mówi.** Ma kształt ryby i rośnie z jej wagą. Im głębiej ryba płynie, tym jest mniejszy i bledszy.
+- **Haczyk** wisi 1,2 kratki pod wodą, a gdy ryba nurkuje, schodzi z nią na 3,4 kratki. Żyłka wchodzi w wodę obok cienia.
+- **Przy zwykłej rybie** (`Lurker`) cień podpływa do haczyka, bierze go i ciągnie, a gdy się uda uciec, odpływa w głąb. Widzi go tylko ten, kto łowi. Cień ryby z dużej walki (`Quarry`) widzą wszyscy.
+- **W ciemnych wodach ryba świeci.** W Porcie i w Zatoce jest jasno, więc cień jest ciemny. Fiord, Wulkan, Miasto i Otchłań mają noc albo prawie noc (`Climate.night`). Ciemny cień by tam zginął, więc woda wokół ryby lekko świeci.
+- **Jak to jest zrobione** (`Shade`): cień to model ryby spłaszczony jak kartka, który leży 2 setne kratki nad wodą. Pod wodą być nie może, bo nasze morze jest tak ciemne, że nie widać w nim niczego ciemnego, nawet wieloryba.
 
 ### Ryby, rzadkości i wagi
 
@@ -318,10 +329,11 @@ Gracz ma poziom, widać go na pasku doświadczenia. XP dostaje za ryby (im rzads
 
 Dwanaście rodzajów (`Giant.java`), od Suma Olbrzyma do Lewiatana. Łowi się je tylko z łódki.
 
-1. Pod wodą pływa duży cień. Zarzuć spławik blisko niego.
+1. Pod wodą pływa duży cień, w ciemnych wodach świecący. Zarzuć spławik blisko niego.
 2. Po napisie „WIELKA RYBA!” kliknij prawym.
 3. Hol ma od 2 do 6 rund, pasek na górze pokazuje, ile zostało. Przez cały czas ryba ciągnie łódkę. Trzecia przegrana runda ją uwalnia.
-4. Na końcu ryba wyskakuje, dostajesz zdjęcie do albumu i muszelki, a ona odpływa. Za kolejne zdjęcie tego samego rodzaju jest piąta część nagrody.
+4. W holu widać tylko cień i ciemny grzbiet, który tnie wodę. Prawdziwe kolory ryba pokazuje w skokach i na końcu, gdy leży przy łódce (`Beast`).
+5. Na końcu ryba wyskakuje, dostajesz zdjęcie do albumu i muszelki, a ona odpływa. Za kolejne zdjęcie tego samego rodzaju jest piąta część nagrody.
 
 Płetwal i Lewiatan pływają po otwartym morzu, więc ich nagroda zależy od najdalszej wyspy, na której był gracz (`Giant.pays`). Lewiatan przypływa do Czarnej Otchłani o każdej pełnej godzinie i wpół do, na 8 minut. Zapowiedź jest 3 minuty i minutę wcześniej. Każdy, kto wygra z nim choć jedną rundę, dostaje łuskę.
 
@@ -534,10 +546,10 @@ Osady graczy leżą w tym samym świecie, daleko na wschód (od x=3776), i powst
 
 Skrypty uruchamiaj w tej kolejności, bo późniejsze korzystają z gotowych modeli:
 
-1. `python3 resourcepack/lowisko.py`: ryby (rzeźby w `lowisko_fish*.py`, najrzadsze w `lowisko_fish_pradawne.py`), pasek holu i światła wyjścia z wody. Każda strona albumu ma jedną wspólną paletę 16 na 16 kolorów, a mutacja to ta sama ryba z inną paletą.
+1. `python3 resourcepack/lowisko.py`: ryby (rzeźby w `lowisko_fish*.py`, najrzadsze w `lowisko_fish_pradawne.py`), pasek holu i światła wyjścia z wody. Każda strona albumu ma jedną wspólną paletę 16 na 16 kolorów, a mutacja to ta sama ryba z inną paletą. Cień ryby to ten sam model z jedną barwą, a jak jest jasny, mówi mu serwer (`cien_<ryba>_cialo` i `_ogon`, barwa w `custom_model_data`).
 2. `python3 resourcepack/lowisko_boats.py`: łódki z ulepszeniami i plik `lodki.json` (miejsca do siedzenia i ruchome części). Same łódki są w `lowisko_boats_first.py`, `lowisko_boats_fast.py` i `lowisko_boats_ships.py`.
 3. `python3 resourcepack/lowisko_rods.py`: wędki.
-4. `python3 resourcepack/lowisko_giants.py`: wielkie ryby, ich cienie i plik `wielkie.json` (ruch części).
+4. `python3 resourcepack/lowisko_giants.py`: wielkie ryby, ich cienie (ciemne w dzień, świecące w nocy, też z barwą w `custom_model_data`) i plik `wielkie.json` (ruch części).
 5. `python3 resourcepack/lowisko_events.py`: rzeczy z eventów (galeon, ogień, mewy, złote ryby, gwiazdy, wir, słupy światła), kółka zanęt i ptaków oraz srebrne ryby, wszystkie z jedną paletą. Głębokość i szerokość leja są zapisane i tu, i w `Funnel.java`; muszą być takie same. Kolory słabsze niż 26 z 255 gra pomija, więc nie ma sensu ich rysować.
 6. `python3 resourcepack/lowisko_race.py`: bramki, boje, strzałki i medale wyścigów.
 7. `python3 resourcepack/lowisko_map.py`: znaki na mapie, okna i ikony, także drzewko (`lowisko_skills.py`), mewa i Złota Rybka (`lowisko_charms.py`), przynęty (`lowisko_lures.py`), plecaki, zanęty i sprzęt do rzucania (`lowisko_bait.py`) oraz skarby, skrzynia i korona (`lowisko_treasure.py`).
@@ -571,4 +583,4 @@ Drzewko otwiera też komenda `/lowisko drzewko`. Komendy do prób, tylko dla Wł
 
 Bez uprawnień działają `/lowisko dom`, `/lowisko odwiedz`, `/lowisko rynek`, `/lowisko skarby`, `/lowisko wyscig`, `/lowisko maluj` i `/lowisko tawerna`.
 
-Testy pilnują między innymi, że: przy zwykłym internecie da się złowić każdą rybę (`ReelTest`, `TussleTest`), znaki walki mieszczą się na ekranie, a paczka ma je wszystkie (`TussleBarTest`), postać na łódce stoi na pokładzie (`BoatLookTest`), do każdego miejsca łowienia, sprzedawcy i odkrycia da się dojść, a statek przepłynie z Portu na każdą wyspę (`HarbourTest`), łódka nie przepływa przez pomosty (`HullTest`), umiejętności łódek robią to, co mówią ich opisy, a sieć trawlera nie zarabia za dużo (`TraitTest`), każdą trasę wyścigu da się przepłynąć bez dotknięcia lądu, a czasy medali do niej pasują (`TrackTest`), znaki na mapie się nie zasłaniają (`ChartTest`; obrazki w `lowisko/build/mapa`), umiejętności działają tak, jak mówią ich opisy (`SkillTest`, `ReelTest`, `KnackTest`), do każdego skarbu da się dojść i dokopać (`TreasureTest`), stado ptaków nigdy nie krąży przy brzegu ani nad czymś, co wystaje z wody (`FlockTest`), każda zanęta opłaca się na swojej wyspie (`GroundbaitTest`), zamówienia w tawernie da się zrobić w kilka minut łowienia (`TavernTest`), domy nie wchodzą na siebie, do każdego z nich da się dojść pieszo z rynku (`LagoonTest`, `HouseTest`), każda łódka dopływa z bramy na każde z 54 miejsc i niczego nie dotyka (`MarinaTest`), a każda ryba, wędka i łódka ma model w paczce.
+Testy pilnują między innymi, że: przy zwykłym internecie da się złowić każdą rybę (`ReelTest`, `TussleTest`), znaki walki mieszczą się na ekranie, a paczka ma je wszystkie (`TussleBarTest`), każda ryba ma cień, a cięższa większy (`ShadeTest`), postać na łódce stoi na pokładzie (`BoatLookTest`), do każdego miejsca łowienia, sprzedawcy i odkrycia da się dojść, a statek przepłynie z Portu na każdą wyspę (`HarbourTest`), łódka nie przepływa przez pomosty (`HullTest`), umiejętności łódek robią to, co mówią ich opisy, a sieć trawlera nie zarabia za dużo (`TraitTest`), każdą trasę wyścigu da się przepłynąć bez dotknięcia lądu, a czasy medali do niej pasują (`TrackTest`), znaki na mapie się nie zasłaniają (`ChartTest`; obrazki w `lowisko/build/mapa`), umiejętności działają tak, jak mówią ich opisy (`SkillTest`, `ReelTest`, `KnackTest`), do każdego skarbu da się dojść i dokopać (`TreasureTest`), stado ptaków nigdy nie krąży przy brzegu ani nad czymś, co wystaje z wody (`FlockTest`), każda zanęta opłaca się na swojej wyspie (`GroundbaitTest`), zamówienia w tawernie da się zrobić w kilka minut łowienia (`TavernTest`), domy nie wchodzą na siebie, do każdego z nich da się dojść pieszo z rynku (`LagoonTest`, `HouseTest`), każda łódka dopływa z bramy na każde z 54 miejsc i niczego nie dotyka (`MarinaTest`), a każda ryba, wędka i łódka ma model w paczce.

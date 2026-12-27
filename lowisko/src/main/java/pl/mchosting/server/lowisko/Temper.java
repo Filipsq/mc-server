@@ -8,7 +8,7 @@ import java.util.Set;
  */
 enum Temper {
     UCIEKINIER("Uciekinier", "Ucieka na boki. Ciągnij myszą w lewo i w prawo.", 7, 1, 1, 2, 1, 2),
-    SKOCZEK("Skoczek", "Często wyskakuje z wody. Wtedy myszą w dół.", 2, 1, 6, 1, 2, 2),
+    SKOCZEK("Skoczek", "Często chce wyskoczyć z wody. Wtedy myszą w dół.", 2, 1, 6, 1, 2, 2),
     NUREK("Nurek", "Nurkuje w głąb. Ciągnij myszą w górę.", 2, 6, 1, 2, 1, 2),
     SILACZ("Siłacz", "Ciągnie z całej siły. Zapieraj się spacją.", 2, 1, 1, 6, 2, 2),
     WARIAT("Wariat", "Robi wszystko naraz i szarpie głową. Pilnuj lewego przycisku.", 3, 2, 2, 1, 6, 1);
@@ -82,7 +82,7 @@ enum Temper {
 
     final String words;
 
-    /** How often it runs to a side, dives, leaps, pulls, shakes its head and gets tired, compared with each other. */
+    /** How often it runs to a side, dives, wants to leap, pulls, shakes its head and gets tired, compared with each other. */
     private final int runs;
 
     private final int dives;

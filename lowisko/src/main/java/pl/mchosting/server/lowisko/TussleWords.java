@@ -40,7 +40,7 @@ final class TussleWords {
         return switch (order) {
             case LEFT, RIGHT -> TussleBar.Line.small(white("Ucieka! Myszą "), yellow(way(order)));
             case UP -> TussleBar.Line.small(white("Nurkuje! Myszą "), yellow(way(order)));
-            case DOWN -> TussleBar.Line.small(white("Wyskakuje! Myszą "), yellow(way(order)));
+            case DOWN -> TussleBar.Line.small(white("Chce wyskoczyć! Myszą "), yellow(way(order)));
             case HOLD -> TussleBar.Line.small(white("Trzymaj "), yellow("SPACJĘ"), white(", puść na "), gold("złotym"));
             case STRIKE -> TussleBar.Line.small(yellow("Lewym"), white(", gdy kółko się zamknie"));
             case REEL -> TussleBar.Line.small(white("Zmęczona! Klikaj "), yellow("prawym"));

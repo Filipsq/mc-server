@@ -33,7 +33,8 @@ import org.bukkit.util.Vector;
 
 /**
  * A {@link Tussle} as its angler sees and plays it: their eyes fly behind their own double, which stands against the fish, and
- * the mouse, the space bar and both buttons go to the rod. Everybody else sees the angler sit with the rod and the fish leap.
+ * the mouse, the space bar and both buttons go to the rod. Everybody else sees the angler sit with the rod and the shadow of the
+ * fish.
  */
 final class TussleShow {
 
@@ -59,11 +60,10 @@ final class TussleShow {
 
     private static final float STEEPLY = 27;
 
-    /** Degrees that the eyes turn after the fish: to the side, down when it dives and up when it leaps. */
+    /** Degrees that the eyes turn after the fish: to the side, and down when it dives. */
     private static final float ASIDE = 7;
 
     private static final float DEEPER = 6;
-    private static final float HIGHER = 7;
 
     /** From beside: where the eyes are, counted from the double, and what they look at. */
     private static final double SIDE_BEHIND = 1.3;
@@ -72,7 +72,7 @@ final class TussleShow {
     private static final double SIDE_ABOVE = 1.7;
     private static final double SIDE_AHEAD = 2.4;
 
-    /** Blocks that they come nearer when it shakes its head, and the ticks for all that. */
+    /** Blocks that they come nearer when it rushes up or shakes its head, and the ticks for all that. */
     private static final double NEARER = 0.9;
 
     private static final int FOLLOWS = 12;
@@ -268,7 +268,7 @@ final class TussleShow {
         return Math.abs(Lens.turn(feet.getYaw(), goal.getYaw())) + STEP * feet.distance(home) + (wet ? 0 : 1000);
     }
 
-    /** Free water at a place, if a fish can also leap there: 0, 1 or 2 blocks. */
+    /** Free water at a place with nothing above it: 0, 1 or 2 blocks. */
     private double depth(double x, double z) {
         int blockX = (int) Math.floor(x);
         int blockZ = (int) Math.floor(z);
@@ -300,19 +300,19 @@ final class TussleShow {
     }
 
     /**
-     * The eyes follow what happens: a little to the side where the fish runs, up and down with it, and when both pull at the line
-     * they look at them from beside.
+     * The eyes follow what happens: a little to the side where the fish runs, down with it, nearer when it comes up, and when both
+     * pull at the line they look at them from beside.
      */
     private void follow() {
         Location eyes = place.clone();
         if (fight.phase() == Tussle.Phase.ASKS) {
             Order order = fight.order();
             eyes.setYaw(eyes.getYaw() - ASIDE * order.x);
-            eyes.setPitch(eyes.getPitch() + (order == Order.UP ? DEEPER : order == Order.DOWN ? -HIGHER : 0));
+            eyes.setPitch(eyes.getPitch() + (order == Order.UP ? DEEPER : 0));
             if (order == Order.HOLD) {
                 eyes = beside();
             }
-            if (order == Order.HOLD && eyes == null || order == Order.STRIKE) {
+            if (order == Order.HOLD && eyes == null || order == Order.DOWN || order == Order.STRIKE) {
                 eyes = place.clone();
                 Vector near =
                         quarry.place().toVector().subtract(eyes.toVector()).normalize();

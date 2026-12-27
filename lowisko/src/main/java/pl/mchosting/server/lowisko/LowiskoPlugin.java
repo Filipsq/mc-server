@@ -314,6 +314,12 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return giants;
     }
 
+    /** Whether it is night over a place in the sea, for whoever is there. */
+    boolean night(double x, double z) {
+        long second = Math.floorDiv(occasions.clock(), 1000L);
+        return Climate.of(x, z, Almanac.next(second), second).night();
+    }
+
     Occasions occasions() {
         return occasions;
     }

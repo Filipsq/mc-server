@@ -6,7 +6,7 @@ enum Order {
     RIGHT("W PRAWO", 1, 0),
     /** The fish dives. */
     UP("W GÓRĘ", 0, 1),
-    /** The fish leaps, and the line must not tear. */
+    /** The fish wants to leap, and the line must not tear. */
     DOWN("W DÓŁ", 0, -1),
     /** The fish pulls straight away: stand firm with the space bar and let go in the golden field. */
     HOLD("TRZYMAJ SPACJĘ", 0, 0),
