@@ -636,7 +636,7 @@ final class Angler {
         wasNervous = false;
         jumping(false);
         Sounds.hook(player, true);
-        title("", "<white>Trzymaj <yellow><b>SPACJĘ</b></yellow>, żeby ją zmęczyć", 40);
+        title("", "<white>Trzymaj <yellow><b>SPACJĘ</b></yellow> i zmęcz ją", 40);
     }
 
     /** The {@link Beast} leads the fight; here is only the hand of the player on the bar. */

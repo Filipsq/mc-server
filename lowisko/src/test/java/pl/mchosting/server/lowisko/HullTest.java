@@ -206,6 +206,18 @@ class HullTest {
     }
 
     @Test
+    void knowsWhatLiesBelowIt() {
+        // Eight long and three wide, and the bow looks west.
+        Hull hull = hull(SEA, 100, 50, 90);
+        assertTrue(hull.over(100, 50, 0));
+        assertTrue(hull.over(96.2, 51.3, 0), "below the bow");
+        assertFalse(hull.over(95.8, 50, 0), "ahead of the bow");
+        assertFalse(hull.over(100, 51.7, 0), "beside it");
+        assertTrue(hull.over(95.8, 50, 0.5), "near the bow");
+        assertTrue(hull.over(100, 51.7, 0.5), "near its side");
+    }
+
+    @Test
     void aFishCannotTowItOntoLand() {
         Hull hull = hull((x, z) -> x >= 20, 0, 0, 0);
         for (int i = 0; i < 300; i++) {

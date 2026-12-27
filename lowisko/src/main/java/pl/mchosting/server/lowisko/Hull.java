@@ -36,6 +36,8 @@ final class Hull {
     private static final double SPEEDS_AT_ONCE = 0.3;
     private static final double STOPS_AT_ONCE = 0.7;
 
+    private final double length;
+    private final double width;
     private final Land land;
 
     /** Places on the rim: how far ahead of the middle and how far to its right. */
@@ -62,6 +64,8 @@ final class Hull {
     private boolean light;
 
     Hull(double length, double width, Land land, double x, double z, double yaw) {
+        this.length = length;
+        this.width = width;
         this.land = land;
         this.x = x;
         this.z = z;
@@ -363,6 +367,14 @@ final class Hull {
                     Math.floor(atZ + cos * place[0] - sin * place[1])));
         }
         return least;
+    }
+
+    /** Whether a place on the water is below this boat, or nearer to it than so many blocks. */
+    boolean over(double placeX, double placeZ, double room) {
+        double wayX = placeX - x;
+        double wayZ = placeZ - z;
+        return Math.abs(wayX * aheadX() + wayZ * aheadZ()) < length / 2 + room
+                && Math.abs(wayX * rightX() + wayZ * rightZ()) < width / 2 + room;
     }
 
     /** Whether the whole boat is on open water. */

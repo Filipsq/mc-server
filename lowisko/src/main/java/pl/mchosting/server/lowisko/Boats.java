@@ -426,6 +426,11 @@ final class Boats implements Part, Deck, Listener {
         vessel(player).ifPresent(vessel -> vessel.tow(x, z, Math.clamp(strength, 0, 1) * TOW));
     }
 
+    @Override
+    public boolean above(double x, double z, double room) {
+        return fleet.values().stream().anyMatch(vessel -> vessel.hull.over(x, z, room));
+    }
+
     // ---------------------------------------------------------------- in and out
 
     @Override

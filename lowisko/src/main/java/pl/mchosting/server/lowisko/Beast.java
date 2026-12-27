@@ -44,6 +44,9 @@ final class Beast {
 
     private static final double GOES_DOWN = 0.3;
 
+    /** The part of the way down that it makes in a tick when a boat comes over it. */
+    private static final double DIVES = 0.25;
+
     /** How far below the water the hook hangs in its mouth. */
     private static final double HOOK = 1.2;
 
@@ -72,6 +75,7 @@ final class Beast {
     private final GiantRig rig;
     private final RandomGenerator random;
     private final Swim swim;
+    private final Clearance clearance;
     private final World world;
     private final List<Duel> duels = new ArrayList<>();
     private final BossBar bar;
@@ -113,6 +117,9 @@ final class Beast {
 
     private double away;
 
+    /** Where the middle of the anglers was a tick ago, in a fight. */
+    private Vector lastMiddle;
+
     /** A leap: from, to, how high, how long. */
     private double fromX;
 
@@ -130,6 +137,7 @@ final class Beast {
         this.swim = swim;
         this.random = random;
         this.rig = GiantRig.of(giant);
+        this.clearance = new Clearance(giant, (x, z, room) -> giants.deck().above(x, z, room));
         this.y = deep();
         this.show = random.nextInt(100, 500);
         this.beat = random.nextDouble() * 6;
@@ -195,6 +203,7 @@ final class Beast {
     private void turnTo(State next) {
         state = next;
         clock = 0;
+        lastMiddle = null;
     }
 
     void tick() {
@@ -232,19 +241,24 @@ final class Beast {
         return SURFACE - rig.top * 0.45;
     }
 
+    /** Whether a boat lies over it. Then it stays below the water, or its back would come through the planks. */
+    private boolean covered() {
+        return clearance.covered(swim.x, swim.z, swim.heading, 0);
+    }
+
     private void roam() {
         effort += (1 - effort) * 0.05;
         swim.glide(0.075 + 0.012 * Math.sqrt(giant.length));
         y += (deep() - y) * 0.06;
         roll *= 0.9;
-        if (--show <= 0 && shade != null) {
+        double far = 5 + giant.length * 0.9;
+        if (--show <= 0 && shade != null && !clearance.covered(swim.x, swim.z, swim.heading, far)) {
             show = random.nextInt(260, 700);
             turnTo(State.SHOWS);
             boolean leaps = (giant.length <= 9 || giant == Giant.LEWIATAN)
                     && giant != Giant.KALAMARNICA
                     && random.nextInt(3) > 0;
             if (leaps) {
-                double far = 5 + giant.length * 0.9;
                 aim(swim.x + Math.sin(swim.heading) * far, swim.z + Math.cos(swim.heading) * far, 0.6);
             } else {
                 flight = 0;
@@ -262,8 +276,8 @@ final class Beast {
             return;
         }
         swim.glide(0.075 + 0.012 * Math.sqrt(giant.length));
-        boolean up = clock < 70;
-        y += ((up ? back() : deep()) - y) * 0.07;
+        boolean covered = covered();
+        y += ((clock < 70 && !covered ? back() : deep()) - y) * (covered ? DIVES : 0.07);
         boolean dry = y + rig.top > SURFACE + 0.1;
         if (dry != out) {
             out = dry;
@@ -441,13 +455,18 @@ final class Beast {
         steer(middle);
         effort += (2.1 - effort) * 0.1;
         // Fresh it is far out, tired it comes closer; it swings to the side to which it swims on the bar.
-        double far = 7 + rig.nose * 0.9 + 4 * pull;
-        away += Math.clamp(far - away, -0.12, 0.12);
         double seen = bearing - side * 0.85;
+        double far = clearance.off(middle.getX(), middle.getZ(), seen, 6 + rig.nose * 0.9 + 2.4 * pull, seen);
+        boolean covered = covered();
+        // From below the boat it shoots away.
+        away += Math.clamp(far - away, -0.12, covered ? 0.35 : 0.12);
         double goalX = middle.getX() + Math.sin(seen) * away;
         double goalZ = middle.getZ() + Math.cos(seen) * away;
-        double stepX = Math.clamp((goalX - swim.x) * 0.14, -0.6, 0.6);
-        double stepZ = Math.clamp((goalZ - swim.z) * 0.14, -0.6, 0.6);
+        // The boat comes after it: without that way it would fall back, and be below the bow of a long one.
+        Vector towed = lastMiddle == null ? new Vector() : middle.clone().subtract(lastMiddle);
+        lastMiddle = middle;
+        double stepX = Math.clamp((goalX - swim.x) * 0.14 + towed.getX(), -0.7, 0.7);
+        double stepZ = Math.clamp((goalZ - swim.z) * 0.14 + towed.getZ(), -0.7, 0.7);
         swim.x += stepX;
         swim.z += stepZ;
         // It pulls away from the boat, and turns where it swims.
@@ -455,17 +474,17 @@ final class Beast {
         double lookZ = Math.cos(seen) * 0.16 + stepZ;
         double off = Math.IEEEremainder(Math.atan2(lookX, lookZ) - swim.heading, Math.PI * 2);
         swim.heading += Math.clamp(off * 0.09, -0.07, 0.07);
-        y += (back() + Math.sin(age * 0.09) * 0.18 - y) * 0.09;
+        y += covered ? (deep() - y) * DIVES : (back() + Math.sin(age * 0.09) * 0.18 - y) * 0.09;
         roll += (Math.clamp(-off * 0.5, -0.35, 0.35) - roll) * 0.08;
         double strength = 0.35 + 0.65 * pull;
         for (Duel duel : duels) {
             giants.deck().tow(duel.player, swim.x, swim.z, strength);
             lead(duel, SURFACE - HOOK);
         }
-        if (clock % 2 == 0) {
+        if (clock % 2 == 0 && !covered) {
             wake();
         }
-        if (clock % 26 == 0) {
+        if (clock % 26 == 0 && !covered) {
             foam(0.7);
             Sounds.thrash(world, here(SURFACE), giant.length);
         }
@@ -551,12 +570,14 @@ final class Beast {
             Sounds.round(each.player);
         }
         Vector middle = anglers();
-        double near = 5.5 + giant.length * 0.5;
         double from = Math.atan2(swim.x - middle.getX(), swim.z - middle.getZ());
         // To the side on which the angler looks, so that nobody misses the leap.
         double look = Math.toRadians(-duel.player.getYaw());
         double swing = Math.IEEEremainder(look - from, Math.PI * 2);
         bearing = from + (swing + (random.nextDouble() - 0.5) * 0.2 > 0 ? 1.05 : -1.05);
+        // It comes down there with its side to the boat.
+        double near =
+                clearance.off(middle.getX(), middle.getZ(), bearing, 5.5 + giant.length * 0.5, bearing + Math.PI / 2);
         aim(middle.getX() + Math.sin(bearing) * near, middle.getZ() + Math.cos(bearing) * near, 1);
         away = near;
         turnTo(State.LEAPS);
@@ -649,12 +670,12 @@ final class Beast {
         fromX = Math.atan2(swim.x - first.getX(), swim.z - first.getZ());
         toX = fromX + Math.IEEEremainder(look - fromX, Math.PI * 2);
         fromZ = Math.hypot(swim.x - first.getX(), swim.z - first.getZ());
-        toZ = 3.2 + giant.length * 0.55;
-        flight = (int) Math.clamp((Math.abs(toX - fromX) * toZ + Math.abs(toZ - fromZ)) / 0.5, 22, 70);
         // Seen from the side, like on a photograph.
         double left = look + Math.PI / 2;
         double right = look - Math.PI / 2;
         bearing = Math.cos(left - swim.heading) > Math.cos(right - swim.heading) ? left : right;
+        toZ = clearance.off(first.getX(), first.getZ(), look, 3.2 + giant.length * 0.55, bearing);
+        flight = (int) Math.clamp((Math.abs(toX - fromX) * toZ + Math.abs(toZ - fromZ)) / 0.5, 22, 70);
         turnTo(State.POSES);
         foam(1.5);
         giants.reward(this);
@@ -666,7 +687,7 @@ final class Beast {
         if (!duels.isEmpty() && part < 1) {
             Player first = duels.getFirst().player;
             double angle = fromX + (toX - fromX) * soft;
-            double far = fromZ + (toZ - fromZ) * soft;
+            double far = clearance.off(first.getX(), first.getZ(), angle, fromZ + (toZ - fromZ) * soft, swim.heading);
             double x = first.getX() + Math.sin(angle) * far;
             double z = first.getZ() + Math.cos(angle) * far;
             swim.x += Math.clamp(x - swim.x, -0.9, 0.9);
