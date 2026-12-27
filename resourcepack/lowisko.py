@@ -146,6 +146,65 @@ class Fish:
                  [(x + long * out, y - long * drop - s, z + long * (.8 - .12 * abs(i - rays / 2 + .2))) for i, s in enumerate(spread)],
                  wide, colour, edge, tail, True, .6)
 
+    def disc(self, x, y, z, radius, half, colour, axis="y", ends=2, tail=False, mirror=False, squash=1.0, turn=0):
+        """An eight-cornered plate or drum out of four crossed bars, round and light: half is half of its thickness along its
+        axis. ends: how many of its flat sides are seen (1 is the upper, front or outer one). squash makes it longer in x."""
+        low, high = {"y": ("down", "up"), "x": ("west", "east"), "z": ("south", "north")}[axis]
+        k = radius * math.tan(math.pi / 8)
+        for i in range(4):
+            if axis == "y":
+                size, spin, rims = (k * squash, half + i * .02, radius), (turn, i * 45, 0), ("north", "south")
+            elif axis == "x":
+                size, spin, rims = (half + i * .02, k, radius), (i * 45 + turn, 0, 0), ("north", "south")
+            else:
+                size, spin, rims = (k, radius, half + i * .02), (0, 0, i * 45 + turn), ("up", "down")
+            if axis == "y" and squash != 1:  # an oval has no turned bars: three boxes with steps
+                if i == 3:
+                    break
+                a, b = ((1, .5), (.5, 1), (.8, .8))[i]
+                size, spin, rims = (radius * squash * a, half + i * .02, radius * b), (turn, 0, 0), ("north", "south", "east", "west")
+            sides = rims + ((high, low) if ends == 2 else (high,) if ends else ())
+            slat = smooth.Slat(tuple(p - q for p, q in zip((x, y, z), size)), tuple(p + q for p, q in zip((x, y, z), size)), colour, spin, sides)
+            self.slats["ogon" if tail else "cialo"] += [slat, slat.mirrored()] if mirror else [slat]
+
+    def snake(self, line, colour, belly=None, crest=None, tail=None, x=0, mirror=False, first=True, share=.34):
+        """A smooth bent body or arm through points (z, y, height, width) or (x, z, y, height, width): one bar from point to point, belly
+        a pale strip under it, crest a fin on its back (colour, height). What begins behind the joint, or everything if tail
+        says so, is what the game wags."""
+        line = [(x, *p) if len(p) == 4 else p for p in line]
+        dots = [(p[0], p[2], p[1]) for p in line]
+        ways = [smooth.one(smooth.less(b, a)) for a, b in zip(dots, dots[1:])]
+        for i, (a, b) in enumerate(zip(dots, dots[1:])):
+            high, wide = (line[i][3] + line[i + 1][3]) / 2, (line[i][4] + line[i + 1][4]) / 2
+            bend = max((math.tan(math.acos(max(-1, min(1, smooth.dot(ways[k], ways[k + 1])))) / 2) for k in (i - 1, i) if 0 <= k < len(ways) - 1), default=0)
+            over, wag = min(bend, .8) * high / 2 + .05, tail if tail is not None else line[i][1] >= self.pivot
+            way = ways[i]
+            up = smooth.one(smooth.less((0, 1, 0), tuple(v * way[1] for v in way))) if abs(way[1]) < .95 else (0, 0, 1)
+            if way[2] < 0 and abs(way[2]) > .01:  # over the back when the body turns round
+                up = tuple(-v for v in up)
+            tone = colour[i % len(colour)] if isinstance(colour, (list, tuple)) else colour
+            ends = [w for w, seen in ((-1, i == 0 and first), (1, i == len(ways) - 1)) if seen]
+            strips = [(0, high, wide, tone, over)]
+            if belly:
+                strips.append((-high * (.5 - share / 2) - .06, high * share, wide + .12, belly, over * .8))
+            if crest:
+                strips.append((high / 2 + crest[1] / 2 - .1, crest[1], .8 + i % 2 * .1, crest[0], over * 1.2))
+            for off, h, w, c, o in strips:
+                p, q = (tuple(m + u * off for m, u in zip(v, up)) for v in (a, b))
+                slat = smooth.bar(p, q, w, h, c, 0, SIDES, o)
+                rows = smooth.matrix(slat.turn)
+                along = {side: smooth.dot(tuple(smooth.dot(row, step) for row in rows), way) for side, step in SIDES.items()}
+                slat.sides = tuple(side for side, t in along.items() if abs(t) < .7 or round(t) in ends)
+                self.slats["ogon" if wag else "cialo"] += [slat, slat.mirrored()] if mirror else [slat]
+
+    def bulb(self, x, y, z, size, white="#ffffff", tail=False, mirror=True, colour=EYE):
+        """An eye like a ball, on a stalk or on top of a head: it looks to the front and to its side."""
+        s = size
+        self.card((x, y, z), (x + s, y + s, z + s), white, SIDES, tail, mirror)
+        self.card((x + .3 * s, y + .2 * s, z - .15), (x + s + .15, y + .8 * s, z + .6 * s), colour, ("north", "east", "up"), tail, mirror)
+        self.card((x + s + .1, y + .5 * s, z + .05 * s), (x + s + .22, y + .75 * s, z + .3 * s), SHINE, ("east",), tail, mirror)
+        self.card((x + .7 * s, y + .5 * s, z - .22), (x + .95 * s, y + .75 * s, z), SHINE, ("north",), tail, mirror)
+
     def torso(self, length, high, wide, peak, colour, nose=.5, thin=.22):
         """The body from the nose (-length/2) to the joint; both sides are the same."""
         for z in range(-length // 2, length // 2):
