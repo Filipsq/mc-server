@@ -1,8 +1,10 @@
 """Wielkie Łowisko: the seven first boats, from the raft to the ghost ship. How they are made: lowisko_boats.py."""
 import math
 
+import lowisko_boats_kit as kit
+import lowisko_smooth as smooth
 from lowisko import noise
-from lowisko_boats import (CREAM, DARK, GOLD, GOLD_DARK, IRON, IRON_DARK, IRON_LIGHT, OAK, PINE, ROPE, ROPE_DARK, WARM, WHITE, Ship, barrel,
+from lowisko_boats import (CREAM, DARK, GOLD, GOLD_DARK, IRON, IRON_DARK, IRON_LIGHT, OAK, PINE, ROPE, ROPE_DARK, WARM, WHITE, Ship, barrel, coat,
                            lit, outfit, shade, tones)
 
 
@@ -292,8 +294,116 @@ def galleon(name, hull, trim, cloth, mark, light, ghost=False):
     return s
 
 
+def frigate(name, look):
+    """Two masts, a castle at the stern with lit windows and a figure under the bowsprit."""
+    s = Ship(name, 11 / 46, 46, 17)
+    hull, trim, wood, cloths, mark, light, rope, ghost = (look[k] for k in ("hull", "trim", "wood", "sail", "mark", "light", "rope", "ghost"))
+    h = s.part("kadlub", (0, 13, -1))
+    stations = [(-22.4, .4, 11, 2), (-18.6, 3.5, 9.8, 3), (-13, 6.3, 8.6, 4), (-6, 7.8, 7.7, 4), (3, 8.2, 7.2, 4), (12, 8, 7.4, 4), (22, 6.7, 8.6, 3.4)]
+    g = kit.lines(stations, [(-1, .45, -2), (0, .86, 0), (.45, .97, .6), (1, 1, 1.4)])
+    kit.skin(h, g, [hull[0], hull[2], hull[3], hull[1]])
+    kit.strake(h, g, 2, .5, .7, trim[1], sides=("up", "east"))
+    kit.strake(h, g, 3, 1.2, .8, trim[1], lift=.3)
+    kit.stem(h, g, 1, 1.2, trim[0])
+    # the castle: higher sides at the stern with a rail of their own
+    c = kit.lines([(9.6, 8.1, 11.6, 0), (15.6, 7.7, 11.9, 0), (22, 6.8, 12.8, 0)], [(.62, 1, 0), (1, .93, 0)])
+    kit.skin(h, c, [hull[2], hull[1]])
+    kit.strake(h, c, 1, 1.2, .8, trim[1], lift=.3)
+    h.bar(c[0][0], (c[0][1][0], c[0][1][1] + .6, c[0][1][2]), 1.2, 1.1, trim[1], sides=("north", "east", "west", "up"), mirror=True)
+    kit.transom(h, g, [hull[0], hull[2], hull[2]])
+    kit.transom(h, c, [hull[3]], post=trim[0])
+    h.slat((-6.7, 12.9, 21.8), (6.7, 13.7, 22.7), trim[1])
+    h.slat((-7, 7.6, 21.8), (7, 8.3, 22.7), trim[0])
+    for x in (-4.6, 0, 4.6):
+        kit.window(h, -2, 22.4, (x - 1.2, 9.2), (x + 1.2, 11.8), light, trim[0])
+    kit.deck(h, g, 4, -18, 10, wood, wood[0])
+    kit.deck(h, g, 6.6, -21, -15, wood[::-1], wood[0])  # a step up at the bow
+    h.slat((-5.6, 4, -15.4), (5.6, 6.6, -15), hull[2], sides=("south",))
+    kit.deck(h, c, 9, 9.7, 21.8, wood, wood[0])
+    h.slat((-7.7, 4, 9.6), (7.7, 9, 10), hull[2], sides=("north",))  # the wall of the castle: a door between two windows
+    h.slat((-7.7, 8.5, 9.2), (7.7, 9.1, 10), trim[1], sides=("north", "up", "south"))
+    kit.window(h, 2, 9.6, (-1.3, 4.1), (1.3, 7.6), DARK[1] if not ghost else light, trim[0])
+    for x in (-4.6, 4.6):
+        kit.window(h, 2, 9.6, (x - 1.2, 5.2), (x + 1.2, 7.3), light, trim[0])
+    for k in range(3):  # stairs to the captain
+        h.slat((4.4, 4, 6.4 + k), (7.2, 5.2 + k * 1.3, 7.4 + k), wood[2], sides=("up", "north", "west"))
+    for z in (-10.4, -5, .4, 5.8):  # guns behind their ports
+        x = kit.beam(g, z, 5.2)
+        h.slat((x - .3, 4.2, z - 1), (x + .22, 6.4, z + 1), trim[0], sides=("east", "up", "north", "south"), mirror=True)
+        h.slat((x - .3, 4.55, z - .65), (x + 1.3, 5.85, z + .65), {"east": "#0c0e12", "": "#2a2f38"}, sides=("east", "up", "north", "south"), mirror=True)
+    # the captain: a wheel that is low enough to look over it, and the bench
+    h.bar((2.9, 9, 12), (2.9, 11.2, 12), .8, .8, DARK[1], sides=kit.AROUND)
+    for turn in (0, 45, 90, 135):
+        h.slat((1.4, 11, 12.5), (4.4, 11.45, 12.9), trim[1] if turn % 90 else trim[0], (0, 0, turn), sides=("north", "south", "up", "down"))
+    for x in (-3.8, 2.9):
+        h.slat((x - 2, 9, 17), (x + 2, 10, 20.4), look["seat"], sides=("up", "north", "east", "west"))
+        h.slat((x - 2, 9, 20.4), (x + 2, 12.6, 21), look["seat"], (8, 0, 0), sides=("up", "north", "east", "west"))
+    for x in (-1, 1):  # the crew sits on chests, a hatch between them
+        h.slat((x * 4.4 - 1.3, 4, -13), (x * 4.4 + 1.3, 5, -9.6), wood[0], sides=kit.OPEN)
+    h.slat((-2.8, 4, -4.8), (2.8, 4.7, .4), wood[0], sides=kit.OPEN)
+    for k in range(3):
+        h.slat((-2.3, 4, -4.4 + k * 1.6), (2.3, 4.8, -3.3 + k * 1.6), hull[0], sides=("up",))
+    for z, high in ((-9, 33), (6, 36.4)):  # ropes from the rail to the masts, with steps to climb
+        x, y = kit.beam(g, z, 99), 7.6
+        for dz in (.8, 3.6):
+            h.bar((x, y, z + dz), (.4, high, z + .4), .28, .28, rope, sides=kit.AROUND, mirror=True)
+        for t in (.14, .28, .42):
+            at = x + (.4 - x) * t, y + (high - y) * t
+            h.bar((*at, z + .8 - .4 * t), (*at, z + 3.6 - 3.2 * t), .22, .22, rope, sides=("up", "east", "west"), mirror=True)
+    b = s.part("dziob", (0, 12, -28))
+    b.bar((0, 9.6, -19), (0, 15.4, -35), 1.5, 1.5, wood[1], sides=("up", "down", "east", "west", "north"))
+    b.bar((0, 14.9, -33.4), (0, 15.6, -35.4), 1.8, 1.8, trim[1])
+    figure(b, g, trim)
+    masts = (("fok", -9, 36.5, 10, 7), ("grot", 6, 40, 11, 8))
+    for part, z, tall, wide, top in masts:
+        m = s.part(part, (0, 24, z), "SAIL")
+        kit.mast(m, 0, z, 4, tall, 1.8, wood[0] if ghost else DARK[2])
+        m.slat((-1.7, 26.2, z - 1.7), (1.7, 27, z + 1.7), wood[1], sides=smooth.SIDES)  # the crow's nest
+        for low, high, below, above, belly, sign in ((16, 25.6, wide, wide, 3, True), (28, tall - 2.4, top, top, 2.2, False)):
+            m.bar((-above - 1.4, high, z - 1.5), (above + 1.4, high, z - 1.5), 1.1, 1.2, wood[0] if ghost else DARK[3], sides=smooth.SIDES)
+            torn = look["torn"].get((part, sign), ())
+            tone = (lambda r, c: cloths[1 if c == 1 else 0]) if not ghost else (lambda r, c: cloths[(r + c) % 2])
+            spot = kit.cloth(m, lambda t: (-below + (below - above) * t, below - (below - above) * t), (low, high - .2), belly, z - 1.5, tone,
+                             rows=3 if sign else 2, back=cloths[2], holes=torn)
+            if sign:
+                anchor(m, spot, mark, ghost)
+        m.bar((0, tall, z), (0, tall + 3.6, z), .5, .5, trim[1], sides=kit.OPEN)
+        m.slat((-.12, tall + .4, z + .2), (.12, tall + 3.2, z + 3.4), mark, sides=("east", "west", "up", "down"))
+        m.slat((-.1, tall + 1, z + 3.3), (.1, tall + 2.6, z + 6), mark, sides=("east", "west", "up", "down", "south"))
+    s.seats = [(3, 10, 18), (-4, 10, 18), (5, 5, -12), (-5, 5, -12)]
+    outfit(s, naped=(0, 9, 22), ladownia=(0, 4.8, -2), latarnia=(-5.6, 12.4, 21), echosonda=(5, 9, 12), wyciagarka=(-4, 4, 3.4))
+    return s
+
+
+def figure(b, g, trim):
+    """Under the bowsprit: a golden figure whose wings lie against the bow."""
+    b.bar((0, 4.4, -22.8), (0, 11.2, -25.6), 1.7, 1.6, trim[0], sides=("north", "east", "west"))
+    b.slat((-1.05, 10.2, -27.2), (1.05, 12.2, -25), trim[1], (18, 0, 0))
+    for k, (y, z, far) in enumerate(((9.2, -21.8, 5.4), (7.9, -21.4, 4), (6.6, -21, 2.8))):
+        to = z + far
+        b.bar((kit.beam(g, z, y) + .3, y - .7, z), (kit.beam(g, to, y + .6) + .35, y + .5, to), .5, .9, trim[1 - k % 2], sides=("east", "up", "down", "south"), mirror=True)
+
+
+def anchor(m, spot, mark, ghost):
+    """The sign on a sail: a shank with a ring, a stock and two arms."""
+    def line(x1, y1, x2, y2, wide):
+        (_, _, a), (_, _, b) = spot(x1, y1), spot(x2, y2)
+        m.bar((x1, y1, a - .3), (x2, y2, b - .3), *((wide, .3) if abs(y2 - y1) > abs(x2 - x1) else (.3, wide)), mark, sides=("north",))
+    line(0, 18.2, 0, 23, 1.1)
+    line(-2, 22, 2, 22, .9)
+    for x in (-1, 1):
+        line(0, 18.2, x * 2.6, 19.2, 1.1)
+        line(x * 2.6, 19, x * 3.8, 21, 1)
+        line(x * .1, 24.7, x * .95, 23.75, .5)
+        line(x * .1, 22.8, x * .95, 23.75, .5)
+
+
 def fregata():
-    return galleon("fregata", ["#1f2a3a", "#2c3a50", "#33435b", "#3b4d68"], GOLD, ("#f4efe0", "#e8e0c8"), "#c8372b", WARM)
+    s = frigate("fregata", {
+        "hull": [coat(0, .5), coat(0, .68), coat(0, .84), coat(0, 1)], "trim": coat(1, .74, 1), "wood": PINE, "sail": coat(2, .96, 1, .9),
+        "mark": "#c8372b", "light": WARM, "rope": "#7d6a4c", "seat": "#a8322a", "torn": {}, "ghost": False})
+    s.coats = ["#34507e", GOLD, "#fffaee"]
+    return s
 
 
 def widmo():
