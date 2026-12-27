@@ -462,7 +462,7 @@ def frigate(name, look):
         m.slat((-.12, tall + .4, z + .2), (.12, tall + 3.2, z + 3.4), mark, sides=("east", "west", "up", "down"))
         m.slat((-.1, tall + 1, z + 3.3), (.1, tall + 2.6, z + 6), mark, sides=("east", "west", "up", "down", "south"))
     s.seats = [(3, 10, 18), (-4, 10, 18), (5, 5, -12), (-5, 5, -12)]
-    outfit(s, naped=(0, 5.4, 22), ladownia=(0, 4.8, -2), latarnia=(-5.6, 12.4, 21), echosonda=(5, 9, 12), wyciagarka=(-4, 4, 3.4))
+    outfit(s, naped=(0, 5.4, 23.4), ladownia=(0, 4.8, -2), latarnia=(-5.6, 12.4, 21), echosonda=(5, 9, 12), wyciagarka=(-4, 4, 3.4))
     return s
 
 
