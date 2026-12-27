@@ -1,5 +1,9 @@
 package pl.mchosting.server.lowisko;
 
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.command.brigadier.Commands;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -8,6 +12,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.bukkit.Input;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -27,6 +32,7 @@ import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import pl.mchosting.server.api.UnderConstruction;
 
 /** The boats of the players: how they sail, what they look like and how one fishes from them. */
 final class Boats implements Part, Deck, Listener {
@@ -49,6 +55,9 @@ final class Boats implements Part, Deck, Listener {
     /** Blocks a tick a big fish makes with a boat. */
     private static final double TOW = 0.35;
 
+    /** So much faster a boat turns that turns nearly on the spot, see {@link Trait#START}. */
+    private static final double PIROUETTE = 2;
+
     private static final String TUG = "<yellow>Kliknij jeszcze raz, a holownik zabierze Cię do Portu.";
 
     /** The tug does not carry fish to the market for nothing: of those without a star it takes every so many. */
@@ -67,6 +76,9 @@ final class Boats implements Part, Deck, Listener {
         private int quiet;
         private boolean taught;
         private final Sprint sprint = new Sprint();
+
+        /** The space bar was down in the last tick. */
+        private boolean space;
     }
 
     private final LowiskoPlugin game;
@@ -76,6 +88,7 @@ final class Boats implements Part, Deck, Listener {
     private World world;
     private Depths depths;
     private Pilot pilot;
+    private Feats feats;
     private int ticks;
 
     /** Who is taken out of a boat by this class right now, so that nothing stops it. */
@@ -94,6 +107,7 @@ final class Boats implements Part, Deck, Listener {
         this.world = world;
         this.depths = new Depths(world);
         this.pilot = new Pilot(game, world);
+        this.feats = new Feats(game, this, depths);
     }
 
     @Override
@@ -187,6 +201,9 @@ final class Boats implements Part, Deck, Listener {
                 double z = one.z() - other.z();
                 double room = all.get(i).look.room() + all.get(j).look.room();
                 double away = Math.hypot(x, z);
+                if (all.get(i).dive.down() || all.get(j).dive.down()) {
+                    continue; // one is under the other
+                }
                 if (away < room && away > 0.01) {
                     double push = (room - away) / room * 0.03 / away;
                     if (!all.get(i).moored()) {
@@ -213,6 +230,8 @@ final class Boats implements Part, Deck, Listener {
         Pilot.Order order = settled && (vessel.moored() || !fishing)
                 ? pilot.order(vessel, crew, fishing ? Hull.Helm.NONE : helm)
                 : new Pilot.Order.Steer(helm, Double.MAX_VALUE);
+        boolean steered = order instanceof Pilot.Order.Steer && !fishing;
+        feats.tick(vessel, crew, space(vessel) && steered, steered && helm.power() > 0);
         if (order instanceof Pilot.Order.Steer(Hull.Helm wished, double most)) {
             order = new Pilot.Order.Steer(sprint(vessel, wished, !fishing), most);
         }
@@ -255,7 +274,19 @@ final class Boats implements Part, Deck, Listener {
         }
     }
 
-    /** The captain may tap the space bar, see {@link Sprint}. Without another key the boat goes where they look. */
+    /** Whether the captain has pressed the space bar just now; holding it does nothing more. */
+    private boolean space(Vessel vessel) {
+        return vessel.captain()
+                .filter(captain -> {
+                    Sailor sailor = sailors.get(captain.getUniqueId());
+                    boolean before = sailor.space;
+                    sailor.space = captain.getCurrentInput().isJump();
+                    return sailor.space && !before;
+                })
+                .isPresent();
+    }
+
+    /** The captain may tap the key for it, see {@link Sprint}. Without another key the boat goes where they look. */
     private Hull.Helm sprint(Vessel vessel, Hull.Helm helm, boolean clear) {
         Player captain = vessel.captain().orElse(null);
         vessel.sprints = false;
@@ -265,7 +296,8 @@ final class Boats implements Part, Deck, Listener {
         Sprint sprint = sailors.get(captain.getUniqueId()).sprint;
         int seconds =
                 game.journal(captain).map(journal -> journal.value(Skill.ZRYW)).orElse(0);
-        if (sprint.tick(seconds, captain.getCurrentInput().isJump(), clear)) {
+        Input keys = captain.getCurrentInput();
+        if (sprint.tick(seconds, vessel.boat.trait.takesSpace() ? keys.isSprint() : keys.isJump(), clear)) {
             vessel.sprint();
             Wake.sprint(vessel);
         }
@@ -335,6 +367,11 @@ final class Boats implements Part, Deck, Listener {
     /** All boats in the water. */
     List<Vessel> afloat() {
         return List.copyOf(fleet.values());
+    }
+
+    /** Whether the player is under the water with a submarine. */
+    boolean below(Player player) {
+        return vessel(player).filter(vessel -> vessel.dive.below()).isPresent();
     }
 
     /** The boat a player steers. */
@@ -431,10 +468,15 @@ final class Boats implements Part, Deck, Listener {
                         .or(() -> game.occasions().ahead(hull.x(), hull.z()))
                         .or(() -> birds(journal, hull, vessel.boat));
         boolean captain = player.getUniqueId().equals(vessel.owner);
+        // Nobody fishes below, so there it does not say how.
+        boolean tips = captain && !vessel.dive.down();
         return Instruments.line(
-                        hull.x(), hull.z(), hull.yaw(), player.getYaw(), hull.pace(), journal.sights, goal, captain)
+                        hull.x(), hull.z(), hull.yaw(), player.getYaw(), hull.pace(), journal.sights, goal, tips)
+                + (captain ? Feats.words(vessel, vessel.crew().size()).orElse("") : "")
                 + (captain && journal.can(Skill.ZRYW)
-                        ? Instruments.sprint(sailors.get(player.getUniqueId()).sprint)
+                        ? Instruments.sprint(
+                                sailors.get(player.getUniqueId()).sprint,
+                                vessel.boat.trait.takesSpace() ? "Ctrl" : "Spacja")
                         : "");
     }
 
@@ -484,6 +526,9 @@ final class Boats implements Part, Deck, Listener {
         vessel.speed = vessel.boat.speed / 20 * (1 + 0.08 * engine) * (100 + journal.value(Skill.WIATR)) / 100;
         // A long boat turns slowly, a small one nearly on the spot.
         vessel.turn = (6.4 - vessel.look.length() * 0.32) * (1 + 0.06 * engine);
+        if (vessel.boat.trait == Trait.START) {
+            vessel.turn *= PIROUETTE;
+        }
     }
 
     private static List<Float> fitted(Journal journal) {
@@ -567,7 +612,7 @@ final class Boats implements Part, Deck, Listener {
     }
 
     /** A line above the hotbar that the instruments leave alone for a while. */
-    private void tell(Player player, String words) {
+    void tell(Player player, String words) {
         sailors.get(player.getUniqueId()).quiet = ticks + SURE;
         player.sendActionBar(Texts.text(words));
     }
@@ -718,12 +763,20 @@ final class Boats implements Part, Deck, Listener {
         } finally {
             moving = null;
         }
+        if (vessel.boat.trait == Trait.NUREK) {
+            Feats.dry(player);
+        }
     }
 
     /** Steps onto the nearest dry place, if there is one. */
     private void ashore(Player player) {
         Optional<Vessel> vessel = vessel(player);
         if (vessel.isEmpty() || busy(player)) {
+            return;
+        }
+        if (vessel.get().dive.below()) {
+            vessel.get().dive.surface();
+            tell(player, "<#8fe9ff>Wypływamy na górę. <white>Potem wysiądziesz.");
             return;
         }
         Optional<Location> land = landing(vessel.get(), player);
@@ -960,7 +1013,7 @@ final class Boats implements Part, Deck, Listener {
             return;
         }
         Optional<Vessel> clicked = fleet.values().stream()
-                .filter(vessel -> vessel.isBox(event.getRightClicked()))
+                .filter(vessel -> vessel.isBox(event.getRightClicked()) && !vessel.dive.below())
                 .findFirst();
         if (clicked.isEmpty() || sailor.vessel != null || busy(player)) {
             return;
@@ -1010,6 +1063,47 @@ final class Boats implements Part, Deck, Listener {
         // Taking a seat is a teleport too, and it is not over yet.
         if (vessel(event.getPlayer()).filter(vessel -> !vessel.seating()).isPresent()) {
             leaveSeat(event.getPlayer());
+        }
+    }
+
+    // ---------------------------------------------------------------- to try them out
+
+    @Override
+    public List<LiteralArgumentBuilder<CommandSourceStack>> commands() {
+        return List.of(Commands.literal("lodka")
+                .requires(source -> source.getSender().hasPermission(UnderConstruction.ENTER))
+                .then(Commands.argument("lodka", StringArgumentType.word())
+                        .suggests((context, list) -> {
+                            Stream.of(Boat.values())
+                                    .map(Boat::id)
+                                    .filter(id -> id.startsWith(list.getRemainingLowerCase()))
+                                    .forEach(list::suggest);
+                            return list.buildFuture();
+                        })
+                        .executes(context -> {
+                            if (context.getSource().getExecutor() instanceof Player player) {
+                                give(player, StringArgumentType.getString(context, "lodka"));
+                            }
+                            return 1;
+                        })));
+    }
+
+    /** Any boat for nothing; whoever sails gets it when they have stepped out of the old one. */
+    private void give(Player player, String id) {
+        Journal journal = game.journal(player).orElse(null);
+        Boat boat = Stream.of(Boat.values())
+                .filter(each -> each.id().equalsIgnoreCase(id))
+                .findFirst()
+                .orElse(null);
+        if (journal == null) {
+            player.sendMessage(Texts.text("<red>Najpierw wejdź na łowisko: <yellow>/lowisko"));
+        } else if (boat == null) {
+            player.sendMessage(Texts.text("<red>Nie ma takiej łódki. Wybierz z podpowiedzi."));
+        } else {
+            journal.boats.add(boat);
+            journal.boat = boat;
+            player.sendMessage(Texts.text(
+                    "<white>Twoja łódka: <#ffd36b><b>" + boat.label + "</b></#ffd36b>. " + boat.trait.words));
         }
     }
 }

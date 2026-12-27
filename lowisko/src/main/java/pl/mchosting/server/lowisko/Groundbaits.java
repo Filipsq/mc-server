@@ -261,6 +261,9 @@ final class Groundbaits implements Part {
     private Optional<String> cast(Player player, Journal journal) {
         Pantry pantry = journal.pantry;
         Thrower thrower = pantry.thrower;
+        if (game.boats().below(player)) {
+            return Optional.of("<#8fe9ff>Zanętę rzuca się z góry. <white>Najpierw wypłyń.");
+        }
         if (!pantry.ready()) {
             return Optional.of(
                     pantry.left(pantry.chosen) == 0
