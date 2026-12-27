@@ -147,6 +147,11 @@ abstract class Window implements InventoryHolder {
     }
 
     final ItemStack icon(String model, Material plain, String name, List<String> lore) {
+        return icon(pictures, model, plain, name, lore);
+    }
+
+    /** One thing in a slot, with its own model for players who have the pack. */
+    static ItemStack icon(boolean pictures, String model, Material plain, String name, List<String> lore) {
         ItemStack item = ItemStack.of(plain);
         item.editMeta(meta -> {
             meta.customName(Texts.item(name));

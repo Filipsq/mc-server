@@ -69,24 +69,36 @@ final class Knack {
     private boolean sings;
     private int swarm;
 
-    /** The next bite in the waters of an island, paid with its own prices. */
+    /** The next bite on the open sea around an island, paid with its own prices. */
     Bite bite(Island island, Journal journal, RandomGenerator random) {
-        return bite(island, island, Rarity.ZWYKLA, 0, journal, random);
+        return bite(island, Grounds.of(Reach.MORZE), journal, random);
+    }
+
+    /** The next bite at a place in the waters of an island. */
+    Bite bite(Island island, Grounds grounds, Journal journal, RandomGenerator random) {
+        return grounds.small()
+                ? small(island, grounds, journal, random)
+                : bite(island, island, Rarity.ZWYKLA, grounds, journal, random);
+    }
+
+    /** Near an island bites a small fish, whatever rod it is. Powers and skills wait for the open sea and do not even count. */
+    private static Bite small(Island island, Grounds grounds, Journal journal, RandomGenerator random) {
+        Fish fish = Fish.small(island, journal.bite(island, grounds, random), random);
+        return new Bite(fish, Optional.empty(), 0, false, island);
     }
 
     /**
-     * The next bite. Every rod counts on: who changes rods for one cast gains nothing.
+     * The next bite away from the shore. Every rod counts on: who changes rods for one cast gains nothing.
      *
      * @param island whose fish swim there
      * @param market whose prices are paid
      * @param place nothing less rare bites at this place
-     * @param heft how much likelier heavy fish are there, on top of the bait; see {@link Fish#of}
      */
-    Bite bite(Island island, Island market, Rarity place, int heft, Journal journal, RandomGenerator random) {
+    Bite bite(Island island, Island market, Rarity place, Grounds grounds, Journal journal, RandomGenerator random) {
         bites++;
         Power power = journal.rod.power;
-        int pull = heft + journal.lure.heft;
-        Rarity swims = journal.bite(island, random);
+        int pull = grounds.heft() + journal.lure.heft;
+        Rarity swims = journal.bite(island, grounds, random);
         Rarity rolled = swims.compareTo(place) < 0 ? place : swims;
         Rarity least = stormy || power == Power.GLEBIA && bites % DEPTH == 0
                 ? Rarity.EPICKA
@@ -106,7 +118,7 @@ final class Knack {
                 ? random.nextLong(CHEST_LEAST, CHEST_MOST + 1) * market.worth / 100
                 : 0;
         Optional<Fish> second = power == Power.DWA_HACZYKI && bites % TWINS == 0
-                ? Optional.of(fish(island, journal.bite(island, random), power, pull, random))
+                ? Optional.of(fish(island, journal.bite(island, grounds, random), power, pull, random))
                 : Optional.empty();
         sign |= power == Power.KORAL && fish.mutation().isPresent()
                 || power == Power.DUCHY && fish.mutation().equals(Optional.of(Mutation.WIDMOWA));

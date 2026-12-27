@@ -369,10 +369,33 @@ final class Homes implements Part, Listener {
         return new Location(world, Lagoon.middle(settlement) + 0.5, Harbour.DECK + 1, Marina.NORTH - 1.5, 180, -6);
     }
 
+    /**
+     * Whether a player has to stay out on the sea: there is a fisherman in every settlement, and fish are brought to one in a
+     * boat. Says so. From an island, where one is too, everybody may go.
+     */
+    private boolean carries(Player player) {
+        Location at = player.getLocation();
+        boolean ashore = Lagoon.here(at.getX())
+                || !Sea.open(at.getX(), at.getZ()) && !game.boats().aboard(player);
+        if (ashore
+                || game.journal(player)
+                        .filter(journal -> !journal.net.isEmpty())
+                        .isEmpty()) {
+            return false;
+        }
+        player.closeInventory();
+        player.sendMessage(Texts.text(
+                "<yellow>Masz ryby na pokładzie. <white>Najpierw dopłyń na wyspę, potem ta komenda znowu działa."));
+        return true;
+    }
+
     /** Brings a player to where everybody meets: in the settlement where they are, or else where they live. */
     void meet(Player player) {
         if (game.angler(player).filter(Angler::busy).isPresent()) {
             player.sendActionBar(Texts.text("<yellow>Najpierw wyciągnij rybę."));
+            return;
+        }
+        if (carries(player)) {
             return;
         }
         player.closeInventory();
@@ -415,6 +438,9 @@ final class Homes implements Part, Listener {
         }
         if (game.angler(player).filter(Angler::busy).isPresent()) {
             player.sendActionBar(Texts.text("<yellow>Najpierw wyciągnij rybę."));
+            return;
+        }
+        if (carries(player)) {
             return;
         }
         player.closeInventory();

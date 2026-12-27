@@ -17,6 +17,8 @@ final class FeastTest {
 
     private static final Almanac.Entry HERE = Almanac.entry(1_000_000);
 
+    private static final Grounds SEA = Grounds.of(Reach.MORZE);
+
     /** An event is worth two and a half to three times ordinary fishing, wherever a player has got to. */
     @Test
     void everyEventIsWorthTheVoyage() throws IOException {
@@ -44,7 +46,7 @@ final class FeastTest {
             Set<Species> guests = new HashSet<>();
             int count = 0;
             for (int i = 1; i <= 4000; i++) {
-                Knack.Bite bite = Feast.bite(occasion, false, Island.PORT, journal, knack, random);
+                Knack.Bite bite = Feast.bite(occasion, false, Island.PORT, SEA, journal, knack, random);
                 assertEquals(Island.WULKAN, bite.market());
                 Species species = bite.fish().species();
                 if (species.island == null) {
@@ -72,19 +74,19 @@ final class FeastTest {
         int chests = 0;
         double[] heavy = new double[2];
         for (int i = 0; i < 8000; i++) {
-            Optional<Mutation> mutation = Feast.bite(Occasion.LAWICA, false, Island.PORT, journal, knack, random)
+            Optional<Mutation> mutation = Feast.bite(Occasion.LAWICA, false, Island.PORT, SEA, journal, knack, random)
                     .fish()
                     .mutation();
             golden += mutation.equals(Optional.of(Mutation.ZLOTA)) ? 1 : 0;
-            long chest = Feast.bite(Occasion.GALEON, false, Island.PORT, sailor, knack, random)
+            long chest = Feast.bite(Occasion.GALEON, false, Island.PORT, SEA, sailor, knack, random)
                     .chest();
             if (chest > 0) {
                 chests++;
                 assertTrue(chest >= Feast.CHEST_LEAST && chest <= Feast.CHEST_MOST);
             }
-            Knack.Bite star = Feast.bite(Occasion.GWIAZDY, true, Island.PORT, journal, knack, random);
+            Knack.Bite star = Feast.bite(Occasion.GWIAZDY, true, Island.PORT, SEA, journal, knack, random);
             assertTrue(star.fish().species().rarity.compareTo(Rarity.EPICKA) >= 0);
-            heavy[0] += Feast.bite(Occasion.WIR, false, Island.PORT, journal, knack, random)
+            heavy[0] += Feast.bite(Occasion.WIR, false, Island.PORT, SEA, journal, knack, random)
                     .fish()
                     .share();
             heavy[1] += knack.bite(Island.PORT, journal, random).fish().share();

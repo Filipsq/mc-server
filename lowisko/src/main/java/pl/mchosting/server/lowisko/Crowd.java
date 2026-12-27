@@ -10,8 +10,8 @@ import org.bukkit.entity.Player;
 import org.joml.Vector3f;
 
 /**
- * The players around an event, by how far away they are: who is near gets every spark, everybody on this part of the sea
- * only what can be seen from there. Places are in blocks from the middle of the event at the top of the water.
+ * The players around a scene on the water, by how far away they are: who is near gets every spark, everybody on this part of the sea
+ * only what can be seen from there. Places are in blocks from its middle at the top of the water.
  */
 final class Crowd implements Scenery {
 
@@ -24,14 +24,16 @@ final class Crowd implements Scenery {
     private static final int LOOK = 10;
 
     private final World world;
-    private final Almanac.Spot spot;
+    private final double x;
+    private final double z;
     private List<Player> near = List.of();
     private List<Player> far = List.of();
     private int ticks;
 
-    Crowd(World world, Almanac.Spot spot) {
+    Crowd(World world, double x, double z) {
         this.world = world;
-        this.spot = spot;
+        this.x = x;
+        this.z = z;
     }
 
     @Override
@@ -49,11 +51,11 @@ final class Crowd implements Scenery {
     }
 
     double away(Player player) {
-        return Math.hypot(player.getX() - spot.x(), player.getZ() - spot.z());
+        return Math.hypot(player.getX() - x, player.getZ() - z);
     }
 
     Location at(Vector3f place) {
-        return new Location(world, spot.x() + place.x, Vessel.WATER + place.y, spot.z() + place.z);
+        return new Location(world, x + place.x, Vessel.WATER + place.y, z + place.z);
     }
 
     /** Particles for those who are near. */

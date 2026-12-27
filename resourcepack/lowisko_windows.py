@@ -265,6 +265,17 @@ def person(size):
     return big(size, paint)
 
 
+def little_fish(size):
+    """How many fish there is room for."""
+    def paint(d, u):
+        for more, tone in ((0, INK), (7, "#9fe0ff")):
+            d.polygon([((64 + more) * u, 50 * u), ((99 - more) * u, (20 + more * 1.6) * u), ((99 - more) * u, (80 - more * 1.6) * u)],
+                      fill=rgb(tone))
+            d.ellipse(((1 + more) * u, (20 + more) * u, (77 - more * .6) * u, (80 - more) * u), fill=rgb(tone))
+        d.ellipse((20 * u, 38 * u, 32 * u, 50 * u), fill=rgb(INK))
+    return big(size, paint)
+
+
 def sign(size, name, on):
     """The tabs of the album."""
     if name in ("snieg", "ogien", "burza"):
@@ -462,6 +473,7 @@ def pictures():
     all_["opis"] = (simple(106, 52, "#113c58", "#0a2538", "#3f9cc4", 4, .7), [54])
     all_["notatka"] = (simple(162, 65, "#113c58", "#0a2538", "#3f9cc4", 4, .7), [128])
     all_["tor"] = (simple(42, 6, "#061524", "#0a2236", "#28536e", 2, .5), [69, 78, 87])
+    all_["tor_krotki"] = (simple(33, 6, "#061524", "#0a2236", "#28536e", 2, .5), [69, 78, 87])
     for bit in range(6):
         all_[f"pasek_{1 << bit}"] = (strip(1 << bit, 4), [70, 79, 88, 119])
     all_["tor_strony"] = (simple(150, 8, "#061524", "#0a2236", "#28536e", 2.6, .6), [146])
@@ -494,6 +506,7 @@ def pictures():
     for name, (tone, top) in looks.items():
         all_[f"cela_{name}"] = (simple(53.5, 53.5, mix(tone, "#0d2d44", .5), mix(tone, "#0a2236", .82), tone, 4, .8), [top])
     all_["osoba"] = (person(9), [77])
+    all_["rybka"] = (little_fish(9), [77])
     all_["muszelka"] = (shell(11), [55, 110])
     all_["mam"] = (tick(8), [r + 10 for r in rows[1:5]])
     all_["w_rece"] = (hook(8), [r + 10 for r in rows[1:5]])

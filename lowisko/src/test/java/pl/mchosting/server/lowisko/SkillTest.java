@@ -214,6 +214,7 @@ final class SkillTest {
             assertTrue(species.rarity.compareTo(last) >= 0);
             last = species.rarity;
             assertTrue(journal.land(Island.FIORD, Fish.of(species, Optional.empty(), new Random(i)))
+                    .fish()
                     .first());
         }
         assertFalse(Wish.RYBA.possible(journal, Island.FIORD));

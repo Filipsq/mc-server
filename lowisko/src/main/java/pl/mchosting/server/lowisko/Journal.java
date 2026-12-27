@@ -21,21 +21,33 @@ import java.util.Set;
 import java.util.random.RandomGenerator;
 
 /**
- * Everything the game remembers about one player: shells, rods, boats, the map, the album, the keepnet and the tasks. It is
+ * Everything the game remembers about one player: shells, rods, boats, the map, the album, the fish they carry and the tasks. It is
  * saved as JSON with a version number. Reading never throws: a part that cannot be read starts anew and the rest is
  * kept, and what a newer version of the game wrote and this one does not know is written back untouched.
  */
 final class Journal {
 
-    static final int VERSION = 1;
+    /** Before 2 there was no {@link Bag}: a net held hundreds of fish, and there were three first tasks. */
+    static final int VERSION = 2;
 
-    /** Fish the keepnet holds without {@link Upgrade#LADOWNIA}, and how many more with every level of it. */
-    static final int NET = 250;
+    /** No file has more fish than this. Those from before version 2 may be far more than fit into a bag. */
+    static final int MOST = 500;
 
-    static final int HOLD = 50;
+    /**
+     * A fish is out of the water.
+     *
+     * @param gone what swam away because there was no room for it: a cheaper one, or the new one itself
+     */
+    record Haul(Catch fish, Optional<Catch> gone) {
 
-    /** The most fish a net ever holds. Special ones are not sold to make room, so there can be more than fit. */
-    static final int MOST = NET + HOLD * Upgrade.LADOWNIA.most();
+        /** The new one is not on board. */
+        boolean lost() {
+            return gone.filter(one -> one == fish).isPresent();
+        }
+    }
+
+    /** Somewhere on the sea. */
+    record Place(int x, int z) {}
 
     /**
      * A journal as it was read.
@@ -88,7 +100,11 @@ final class Journal {
             "klaser",
             "klaserPaid",
             "hoard",
-            "home");
+            "home",
+            "bag",
+            "groundbait",
+            "offshore",
+            "left");
 
     Purse purse = Purse.EMPTY;
 
@@ -121,7 +137,21 @@ final class Journal {
     int scales;
 
     final Album album = new Album();
+
+    /** What the player carries fish in. */
+    Bag bag = Bag.TORBA;
+
+    /** The fish the player has with them, in the bag and in the hold of the boat; see {@link #room()}. */
     final List<Catch> net = new ArrayList<>();
+
+    /** Fish caught away from the islands, ever. */
+    int offshore;
+
+    /** Groundbait and what it is thrown with. */
+    Pantry pantry = new Pantry();
+
+    /** Where the player went out of the game with fish on board; they come back to the pier next to it. */
+    Optional<Place> left = Optional.empty();
 
     /** Fish caught on an island since the last mythic one. */
     final Map<Island, Integer> dry = new EnumMap<>(Island.class);
@@ -221,16 +251,29 @@ final class Journal {
                 value(Skill.SZARPNIECIE) / 100.0);
     }
 
-    /** The rarity of the fish that bites now on an island; uses up one fresh bait. */
+    /** The rarity of the fish that bites now on the open sea around an island. */
     Rarity bite(Island island, RandomGenerator random) {
-        Rarity rarity = Luck.roll(random, luck(), dry.getOrDefault(island, 0));
+        return bite(island, Grounds.of(Reach.MORZE), random);
+    }
+
+    /** The rarity of the fish that bites now. Away from the shore it uses up one fresh bait. */
+    Rarity bite(Island island, Grounds grounds, RandomGenerator random) {
+        if (grounds.small()) {
+            return Luck.small(random);
+        }
+        Rarity rarity = Luck.roll(random, luck() + grounds.luck(), dry.getOrDefault(island, 0));
         bait = Math.max(0, bait - 1);
         return rarity;
     }
 
-    /** Fish that fit into the net. */
+    /** Fish that fit into the bag and into the hold of the boat together. */
     int room() {
-        return NET + HOLD * level(Upgrade.LADOWNIA);
+        return bag.fish + hold(boat);
+    }
+
+    /** Fish that fit into the hold of a boat, with the ice this player has bought. */
+    int hold(Boat one) {
+        return one.holds(level(Upgrade.LADOWNIA));
     }
 
     boolean full() {
@@ -242,7 +285,7 @@ final class Journal {
      *
      * @param market the island whose prices are paid for it; not always the one where it lives
      */
-    Catch land(Island market, Fish fish) {
+    Haul land(Island market, Fish fish) {
         Fish landed = rod.land(fish);
         return land(
                 market,
@@ -255,14 +298,14 @@ final class Journal {
     }
 
     /**
-     * A fish is out of the water: it goes into the album and the net. If the net is full, an ordinary fish is sold at
-     * once for its full price to make room.
+     * A fish is out of the water: it goes into the album and to the others on board. Without room for it the cheapest of all
+     * swims away again; one with a star only if every fish has one.
      */
-    Catch land(Island island, String species, Rarity rarity, double kilograms, int share, Optional<Mutation> mutation) {
+    Haul land(Island island, String species, Rarity rarity, double kilograms, int share, Optional<Mutation> mutation) {
         return land(island, Page.of(island), species, rarity, kilograms, share, mutation);
     }
 
-    private Catch land(
+    private Haul land(
             Island market,
             Page page,
             String species,
@@ -277,41 +320,29 @@ final class Journal {
         }
         if (note.best()) {
             // The record before this one is an ordinary fish again.
-            net.replaceAll(old -> old.best() && old.species().equals(species)
-                    ? new Catch(
-                            old.species(),
-                            old.island(),
-                            old.rarity(),
-                            old.grams(),
-                            old.share(),
-                            old.mutation(),
-                            old.first(),
-                            false)
-                    : old);
+            net.replaceAll(old -> old.best() && old.species().equals(species) ? old.beaten() : old);
         }
         Catch fish = new Catch(species, market, rarity, grams, share, mutation, note.first(), note.best());
         caught++;
         if (page.island != null) {
             dry.put(page.island, rarity == Rarity.MITYCZNA ? 0 : dry.getOrDefault(page.island, 0) + 1);
         }
+        boolean full = full();
         net.add(fish);
-        if (net.size() > room()) {
-            makeRoom();
-        }
-        return fish;
+        return new Haul(fish, full ? Optional.of(net.remove(least())) : Optional.empty());
     }
 
-    /** Sells the oldest ordinary fish. A special one goes only from a net with {@link #MOST} of them. */
-    private void makeRoom() {
-        for (int place = 0; place < net.size(); place++) {
-            if (!net.get(place).kept()) {
-                Shop.sell(this, place);
-                return;
+    /** The place of the fish that is missed least. */
+    private int least() {
+        Comparator<Catch> dear =
+                Comparator.comparing((Catch fish) -> fish.star()).thenComparingLong(Catch::value);
+        int least = 0;
+        for (int place = 1; place < net.size(); place++) {
+            if (dear.compare(net.get(place), net.get(least)) < 0) {
+                least = place;
             }
         }
-        if (net.size() > MOST) {
-            Shop.sell(this, 0);
-        }
+        return least;
     }
 
     String write() {
@@ -375,6 +406,15 @@ final class Journal {
         out.add("klaserPaid", klaser.write());
         out.add("hoard", hoard.write());
         out.add("home", home.write());
+        out.addProperty("bag", bag.id());
+        out.add("groundbait", pantry.write());
+        out.addProperty("offshore", offshore);
+        left.ifPresent(place -> {
+            JsonObject at = new JsonObject();
+            at.addProperty("x", place.x());
+            at.addProperty("z", place.z());
+            out.add("left", at);
+        });
         return out.toString();
     }
 
@@ -389,6 +429,7 @@ final class Journal {
         fish.mutation().ifPresent(kind -> one.addProperty("mutation", id(kind)));
         one.addProperty("first", fish.first());
         one.addProperty("best", fish.best());
+        one.addProperty("star", fish.star());
         return one;
     }
 
@@ -405,7 +446,8 @@ final class Journal {
         }
         Journal journal = new Journal();
         Parts parts = new Parts(in);
-        journal.version = (int) Math.max(VERSION, parts.whole("version", 1, Integer.MAX_VALUE, VERSION));
+        int written = (int) parts.whole("version", 1, Integer.MAX_VALUE, VERSION);
+        journal.version = Math.max(VERSION, written);
         journal.purse = new Purse(parts.whole("shells", 0, Purse.MOST, 0));
         journal.rods.addAll(parts.all("rods", Rod.class));
         journal.boats.addAll(parts.all("boats", Boat.class));
@@ -468,7 +510,8 @@ final class Journal {
         journal.caught = (int) parts.whole("caught", 0, Integer.MAX_VALUE, 0);
         journal.sold = (int) parts.whole("sold", 0, Integer.MAX_VALUE, 0);
         journal.earned = parts.whole("earned", 0, Long.MAX_VALUE, 0);
-        journal.tasks = (int) parts.whole("tasks", 0, Tasks.First.values().length, 0);
+        int tasks = (int) parts.whole("tasks", 0, Tasks.First.values().length, 0);
+        journal.tasks = written < 2 && tasks == Tasks.BEFORE ? Tasks.First.values().length : tasks;
         journal.orders = (int) parts.whole("orders", 0, Integer.MAX_VALUE, 0);
         journal.oddities.addAll(parts.all("oddities", Mutation.class));
         journal.bait = (int) parts.whole("bait", 0, Bait.MOST, 0);
@@ -496,7 +539,22 @@ final class Journal {
         journal.hoard = Hoard.read(hoard);
         Parts home = new Parts(parts.object("home"));
         journal.home = Home.read(home);
-        parts.repaired += feast.repaired + hoard.repaired + home.repaired;
+        journal.bag = parts.one("bag", Bag.class).orElse(Bag.TORBA);
+        Parts pantry = new Parts(parts.object("groundbait"));
+        journal.pantry = Pantry.read(pantry);
+        if (!in.has("groundbait") && tasks == Tasks.BEFORE) {
+            // Whoever had finished the first tasks before there was groundbait gets the first of it too.
+            journal.pantry.add(Groundbait.OKRUSZKI, Tasks.GIFT);
+        }
+        journal.offshore = (int) parts.whole("offshore", 0, Integer.MAX_VALUE, 0);
+        if (in.has("left")) {
+            Parts at = new Parts(parts.object("left"));
+            int x = (int) at.whole("x", Sea.WEST, Sea.EAST, 0);
+            int z = (int) at.whole("z", Sea.NORTH, Sea.SOUTH, 0);
+            journal.left = Optional.of(new Place(x, z));
+            parts.repaired += at.repaired;
+        }
+        parts.repaired += feast.repaired + hoard.repaired + home.repaired + pantry.repaired;
         for (Map.Entry<String, JsonElement> other : in.entrySet()) {
             if (!KNOWN.contains(other.getKey())) {
                 journal.unknown.add(other.getKey(), other.getValue());
@@ -622,7 +680,7 @@ final class Journal {
             return Optional.empty();
         }
 
-        /** A fish of the net, or empty if its price can no longer be told. */
+        /** A caught fish, or empty if its price can no longer be told. */
         Optional<Catch> fish(JsonElement element) {
             if (!element.isJsonObject()) {
                 return Optional.empty();
@@ -636,6 +694,10 @@ final class Journal {
             int share = (int) fish.whole("share", 0, 1000, 0);
             boolean first = fish.flag("first");
             boolean best = fish.flag("best");
+            // Fish from before the stars have none in the file.
+            boolean star = fish.in.has("star")
+                    ? fish.flag("star")
+                    : rarity.map(kind -> Catch.precious(kind, mutation)).orElse(false);
             if (island.isEmpty() || rarity.isEmpty() || species == null || fish.repaired > 0) {
                 return Optional.empty();
             }
@@ -647,7 +709,8 @@ final class Journal {
                     share,
                     mutation,
                     first,
-                    best));
+                    best,
+                    star));
         }
 
         boolean flag(String key) {

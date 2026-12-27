@@ -23,7 +23,21 @@ final class FeastSim {
     /** Percent of casts that fall into the light of a star. */
     static final int LIT = 55;
 
+    /** The boat with which a player comes to every island. */
+    private static final List<Boat> BOATS = List.of(Boat.LODZ, Boat.LODZ, Boat.KUTER, Boat.PAROWIEC, Boat.FREGATA);
+
     private FeastSim() {}
+
+    /** Blocks from an event to the nearest pier, in the middle of all places where there are events. */
+    private static double way() {
+        return Almanac.SPOTS.stream()
+                .mapToDouble(spot -> Sea.docks().stream()
+                        .mapToDouble(dock -> Math.hypot(dock.boatX() - spot.x(), dock.boatZ() - spot.z()))
+                        .min()
+                        .orElseThrow())
+                .average()
+                .orElseThrow();
+    }
 
     /** A player who fishes at an island with the rods and the skills one has when one gets there. */
     static Journal player(Island island, Rod rod) {
@@ -35,7 +49,9 @@ final class FeastSim {
         // The first picture of every kind was taken long ago.
         for (Giant giant : Giant.values()) journal.giants.put(giant, giant.lightest);
         journal.lure = Lure.values()[island.ordinal()];
-        journal.boat = Boat.LODZ;
+        journal.boat = BOATS.get(island.ordinal());
+        journal.bag = Bag.values()[1 + Math.min(island.ordinal(), Bag.values().length - 2)];
+        if (island != Island.PORT) journal.upgrades.put(Upgrade.LADOWNIA, island.ordinal());
         journal.caught = 100;
         Random random = new Random(3);
         journal.practice = Practice.begins(6 + 6 * island.ordinal());
@@ -54,6 +70,10 @@ final class FeastSim {
      * @param occasion null for ordinary fishing
      */
     static double shells(Journal journal, GrowthSim.Hands hands, Occasion occasion, int runs) {
+        Grounds grounds = Grounds.of(Reach.MORZE);
+        double sale =
+                GrowthSim.sale(journal, occasion == null ? GrowthSim.way(journal.farthest(), Reach.MORZE) : way());
+        int aboard = 0;
         Random random = new Random(11);
         Knack knack = new Knack();
         double all = 0;
@@ -70,8 +90,8 @@ final class FeastSim {
                 }
                 boolean lit = occasion == Occasion.GWIAZDY && random.nextInt(100) < LIT;
                 Knack.Bite bite = occasion == null
-                        ? knack.bite(journal.farthest(), journal, random)
-                        : Feast.bite(occasion, lit, journal.farthest(), journal, knack, random);
+                        ? knack.bite(journal.farthest(), grounds, journal, random)
+                        : Feast.bite(occasion, lit, journal.farthest(), grounds, journal, knack, random);
                 Rarity rarity = bite.fish().species().rarity;
                 int wait = journal.wait(random.nextInt(60, 161));
                 tick += 24 + (occasion == null ? wait : Feast.wait(occasion, lit, wait)) + 8;
@@ -90,12 +110,17 @@ final class FeastSim {
                 all += paid(bite.fish(), bite.market(), journal, knack, random.nextInt(100) < hands.perfect());
                 Optional<Fish> second = bite.second();
                 if (second.isPresent()) all += paid(second.get(), bite.market(), journal, knack, false);
+                aboard += second.isPresent() ? 2 : 1;
+                if (aboard >= journal.room()) {
+                    tick += sale;
+                    aboard = 0;
+                }
             }
         }
         return all / runs * (100 - hands.idle()) / 100;
     }
 
-    private static double paid(Fish fish, Island market, Journal journal, Knack knack, boolean perfect) {
+    static double paid(Fish fish, Island market, Journal journal, Knack knack, boolean perfect) {
         Fish landed = journal.rod.land(fish);
         Catch note =
                 new Catch("x", market, fish.species().rarity, 1, Prices.share(landed), landed.mutation(), false, false);
@@ -135,7 +160,8 @@ final class FeastSim {
                 .orElseThrow();
     }
 
-    private static List<Rod> rods(Island island) {
+    /** All rods that are sold at an island. */
+    static List<Rod> rods(Island island) {
         return List.of(Rod.values()).stream()
                 .filter(rod -> rod.island == island && rod.price > 0)
                 .toList();

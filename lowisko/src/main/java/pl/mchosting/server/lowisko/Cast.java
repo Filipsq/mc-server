@@ -12,7 +12,7 @@ import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
 
 /**
- * Shows an {@link Act}. All its models are displays that stand in the middle of the event and never move: where they are
+ * Shows an {@link Act}. All its models are displays that stand in its middle and never move: where they are
  * seen is in their transformation, so one small message for every beat does it all.
  */
 final class Cast implements Scenery {
@@ -27,10 +27,10 @@ final class Cast implements Scenery {
 
     private int ticks;
 
-    Cast(World world, Almanac.Spot spot, Act act) {
+    Cast(World world, double x, double z, Act act) {
         this.world = world;
         this.act = act;
-        middle = new Location(world, spot.x(), Vessel.WATER, spot.z());
+        middle = new Location(world, x, Vessel.WATER, z);
         all = new ItemDisplay[act.roles().size()];
         sent = new int[all.length];
     }

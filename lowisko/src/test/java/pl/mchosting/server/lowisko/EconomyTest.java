@@ -19,17 +19,22 @@ final class EconomyTest {
     private static final long NEW = Klaser.pays(Rarity.ZWYKLA, Version.ZWYKLA, Island.PORT);
 
     private static Catch land(Journal journal, String species, double kilograms) {
-        return journal.land(Island.PORT, species, Rarity.ZWYKLA, kilograms, 300, PLAIN);
+        return journal.land(Island.PORT, species, Rarity.ZWYKLA, kilograms, 300, PLAIN)
+                .fish();
     }
 
     @Test
     void aFishIsWorthMoreWhenItIsHeavierRarerMutatedOrFromALaterIsland() {
         assertEquals(5, Prices.value(Island.PORT, Rarity.ZWYKLA, 0, PLAIN));
         assertEquals(10, Prices.value(Island.PORT, Rarity.ZWYKLA, 334, PLAIN));
-        assertEquals(20, Prices.value(Island.PORT, Rarity.ZWYKLA, 1000, PLAIN));
-        assertEquals(1800, Prices.value(Island.PORT, Rarity.MITYCZNA, 1000, PLAIN));
-        assertEquals(70, Prices.value(Island.ZATOKA, Rarity.ZWYKLA, 1000, PLAIN));
-        assertEquals(500, Prices.value(Island.PORT, Rarity.ZWYKLA, 1000, Optional.of(Mutation.WIDMOWA)));
+        assertEquals(17, Prices.value(Island.PORT, Rarity.ZWYKLA, 800, PLAIN));
+        assertEquals(1530, Prices.value(Island.PORT, Rarity.MITYCZNA, 800, PLAIN));
+        assertEquals(59, Prices.value(Island.ZATOKA, Rarity.ZWYKLA, 800, PLAIN));
+        assertEquals(425, Prices.value(Island.PORT, Rarity.ZWYKLA, 800, Optional.of(Mutation.WIDMOWA)));
+        // The very big ones bring something on top.
+        assertEquals(184, Prices.value(Island.PORT, Rarity.EPICKA, Prices.BIG - 1, PLAIN));
+        assertEquals(259, Prices.value(Island.PORT, Rarity.EPICKA, Prices.BIG, PLAIN));
+        assertEquals(28, Prices.value(Island.PORT, Rarity.ZWYKLA, 1000, PLAIN));
         // Rounded down, but a fish is never worth nothing; a share outside 0 to 1000 changes nothing.
         assertEquals(
                 Prices.value(Island.PORT, Rarity.NIEZWYKLA, 0, PLAIN),
@@ -55,8 +60,8 @@ final class EconomyTest {
     }
 
     @Test
-    void luckNeverMoreThanDoublesRareFishAndChancesAlwaysAddUp() {
-        for (int luck = 0; luck <= Luck.MOST; luck++) {
+    void luckOfAPlayerNeverMoreThanDoublesRareFishAndChancesAlwaysAddUp() {
+        for (int luck = 0; luck <= Luck.TOP; luck++) {
             int sum = 0;
             for (Rarity rarity : Rarity.values()) {
                 assertTrue(Luck.chance(rarity, luck) > 0);
@@ -67,7 +72,9 @@ final class EconomyTest {
         for (Rarity rarity : List.of(Rarity.RZADKA, Rarity.EPICKA, Rarity.LEGENDARNA, Rarity.MITYCZNA)) {
             assertEquals(rarity.weight * 100, Luck.chance(rarity, 0));
             assertEquals(2 * Luck.chance(rarity, 0), Luck.chance(rarity, Luck.MOST));
-            assertEquals(Luck.chance(rarity, Luck.MOST), Luck.chance(rarity, 5000));
+            // Only the best place of the sea does more.
+            assertEquals(4 * Luck.chance(rarity, 0), Luck.chance(rarity, Luck.TOP));
+            assertEquals(Luck.chance(rarity, Luck.TOP), Luck.chance(rarity, 5000));
         }
         assertEquals(Luck.chance(Rarity.NIEZWYKLA, 0), Luck.chance(Rarity.NIEZWYKLA, Luck.MOST));
         assertEquals(Luck.MOST, Luck.of(Rod.LEWIATANA, Lure.CHLEB, 40, true, 15));
@@ -137,24 +144,29 @@ final class EconomyTest {
     }
 
     @Test
-    void sellAllLeavesFirstCatchesRecordsAndMutations() {
+    void sellAllLeavesFishWithAStar() {
         Journal journal = new Journal();
-        land(journal, "plotka", 0.5);
-        Catch ordinary = land(journal, "plotka", 0.4);
-        land(journal, "plotka", 0.9);
-        journal.land(Island.PORT, "okon", Rarity.ZWYKLA, 1, 300, Optional.of(Mutation.ZLOTA));
-        assertFalse(ordinary.kept());
-        long special = Shop.special(journal);
+        Catch first = land(journal, "leszcz", 0.5);
+        Catch other = land(journal, "plotka", 0.9);
+        Catch golden = journal.land(Island.PORT, "okon", Rarity.ZWYKLA, 1, 300, Optional.of(Mutation.ZLOTA))
+                .fish();
+        Catch rare = journal.land(Island.PORT, "smok", Rarity.LEGENDARNA, 1, 300, PLAIN)
+                .fish();
+        // Mutations and the rarest fish get one from the game, all others from the player.
+        assertEquals(
+                List.of(false, false, true, true), List.of(first.star(), other.star(), golden.star(), rare.star()));
+        Shop.star(journal, first);
+        Shop.star(journal, golden);
         journal.purse = Purse.EMPTY;
-        Shop.Receipt receipt = Shop.sellAll(journal);
-        assertEquals(new Shop.Receipt(1, ordinary.value(), 3), receipt);
-        assertEquals(ordinary.value(), journal.purse.shells());
-        assertEquals(new Shop.Receipt(0, 0, 3), Shop.sellAll(journal));
-        // Only after the player said yes.
-        assertEquals(new Shop.Receipt(3, special, 0), Shop.sellSpecialToo(journal));
-        assertEquals(ordinary.value() + special, journal.purse.shells());
-        assertEquals(new Shop.Receipt(0, 0, 0), Shop.sellSpecialToo(journal));
-        assertEquals(4, journal.sold);
+        long worth = other.value() + golden.value();
+        assertEquals(worth, Shop.worth(journal));
+        assertEquals(new Shop.Receipt(2, worth, 2), Shop.sellAll(journal));
+        assertEquals(worth, journal.purse.shells());
+        assertEquals(new Shop.Receipt(0, 0, 2), Shop.sellAll(journal));
+        // One the player picked is sold, star or not.
+        assertEquals(first.value(), Shop.sell(journal, 0));
+        assertEquals(3, journal.sold);
+        assertEquals(List.of(rare), journal.net);
         // Sold fish stay in the album with their record.
         assertEquals(900, journal.album.page(Island.PORT).get("plotka"));
     }
@@ -166,22 +178,51 @@ final class EconomyTest {
         Shop.sell(journal, 0);
         assertTrue(land(journal, "plotka", 0.7).best());
         assertFalse(land(journal, "plotka", 0.6).best());
-        assertTrue(land(journal, "plotka", 0.9).kept());
-        assertEquals(2, Shop.sellAll(journal).sold());
-        assertEquals(900, journal.net.get(0).grams());
+        assertTrue(land(journal, "plotka", 0.9).best());
+        assertEquals(1, journal.net.stream().filter(Catch::best).count());
+        // Its star stays.
+        Shop.star(journal, journal.net.getLast());
+        land(journal, "plotka", 1.1);
+        assertEquals(3, Shop.sellAll(journal).sold());
+        assertEquals(900, journal.net.getFirst().grams());
+        assertFalse(journal.net.getFirst().best());
     }
 
     @Test
-    void aFullNetSellsAnOrdinaryFishForItsPriceAndNeverASpecialOne() {
+    void withoutRoomTheCheapestFishSwimsAwayAndOneWithAStarOnlyWhenAllHaveOne() {
         Journal journal = new Journal();
-        land(journal, "plotka", 1.5);
-        long worth = 0;
-        for (int i = 0; i < Journal.NET; i++)
-            worth += land(journal, "plotka", 0.5).value();
-        assertEquals(Journal.NET, journal.net.size());
-        assertTrue(journal.net.get(0).first());
-        assertEquals(worth / Journal.NET + NEW, journal.purse.shells());
+        assertEquals(Bag.TORBA.fish + Boat.TRATWA.hold, journal.room());
+        for (int i = 0; i < journal.room(); i++) {
+            assertFalse(journal.full());
+            assertTrue(land(journal, "plotka", 0.5).value() > 5);
+        }
         assertTrue(journal.full());
+        long shells = journal.purse.shells();
+        // A dearer one takes the place of a cheaper one.
+        Journal.Haul better = journal.land(Island.PORT, "okon", Rarity.RZADKA, 1, 300, PLAIN);
+        assertFalse(better.lost());
+        assertEquals("plotka", better.gone().orElseThrow().species());
+        assertTrue(journal.net.contains(better.fish()));
+        // One that is worth less than all others swims away itself, but the album has seen it.
+        Journal.Haul worse = journal.land(Island.PORT, "sum", Rarity.ZWYKLA, 1, 0, PLAIN);
+        assertTrue(worse.lost());
+        assertTrue(journal.album.page(Island.PORT).containsKey("sum"));
+        assertEquals(journal.room(), journal.net.size());
+        // Nothing is sold here: for that one has to sail to the fisherman.
+        assertEquals(0, journal.sold);
+        assertEquals(
+                shells + 2 * NEW + Klaser.pays(Rarity.RZADKA, Version.ZWYKLA, Island.PORT) - NEW,
+                journal.purse.shells());
+        for (Catch fish : List.copyOf(journal.net)) {
+            if (!fish.star()) {
+                Shop.star(journal, fish);
+            }
+        }
+        assertTrue(land(journal, "plotka", 0.6).value() > 0);
+        assertTrue(journal.net.stream().allMatch(Catch::star));
+        Journal.Haul mythic = journal.land(Island.PORT, "smok", Rarity.MITYCZNA, 100, 100, PLAIN);
+        assertTrue(mythic.gone().orElseThrow().star());
+        assertTrue(journal.net.contains(mythic.fish()));
     }
 
     @Test
@@ -267,16 +308,28 @@ final class EconomyTest {
                 List.of(Tasks.First.POLOW.label),
                 Tasks.settle(journal).stream().map(Tasks.Prize::what).toList());
         assertEquals(20 + 3 * NEW, journal.purse.shells());
-        Shop.sellSpecialToo(journal);
+        Shop.sellAll(journal);
         long before = journal.purse.shells();
         assertEquals(1, Tasks.settle(journal).size());
         assertEquals(before + 30, journal.purse.shells());
+        // The first good fish brings the first groundbait.
+        assertEquals(Optional.of(Tasks.First.MORZE), Tasks.next(journal));
+        journal.offshore++;
+        assertEquals(
+                List.of(0, Tasks.GIFT),
+                Tasks.settle(journal).stream().map(Tasks.Prize::portions).toList());
+        assertEquals(Tasks.GIFT, journal.pantry.left(Groundbait.OKRUSZKI));
+        assertTrue(journal.pantry.ready());
+        journal.pantry.take();
+        assertEquals(1, Tasks.settle(journal).size());
+        assertEquals(before + 30 + 40 + 60, journal.purse.shells());
         for (int i = 3; i < 7; i++) land(journal, "ryba" + i, 0.5);
         List<Tasks.Prize> prizes = Tasks.settle(journal);
-        assertEquals(Optional.of(Rod.BAMBUSOWA), prizes.get(0).rod());
+        assertEquals(Optional.of(Rod.BAMBUSOWA), prizes.getFirst().rod());
         assertEquals(Rod.BAMBUSOWA, journal.rod);
         assertTrue(Tasks.settle(journal).isEmpty());
-        assertEquals(3, journal.tasks);
+        assertEquals(Optional.empty(), Tasks.next(journal));
+        assertEquals(Tasks.First.values().length, journal.tasks);
     }
 
     @Test

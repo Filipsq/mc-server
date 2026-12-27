@@ -2,13 +2,13 @@
 
 Gra nazywa się „Jak złowić Lewiatana” (nazwa od Fiqa z 26.12.2026, wcześniej roboczo „Wielkie Łowisko”). Nazwa jest zapisana w jednym miejscu, w `core-api/.../FishingGame.java`; biorą ją stamtąd gra, hub i obrazki paczki (`resourcepack/game_names.py`). Po zmianie nazwy uruchom `python3 resourcepack/sidebar_art.py`. W kodzie, komendach i plikach zostaje krótkie `lowisko`.
 
-**W budowie od 25.12.2026.** Etap 1 (Port i samo łowienie) i etap 2 (otwarte morze z pięcioma wyspami, łódki, 20 wędek, wielkie ryby i mapa) są na serwerze testowym od 26.12.2026. Etap 3 to drzewko postaci (26.12.2026). Etap 4 to powody, żeby wracać na morze: eventy, skarby, klaser, korona i dom z akwarium. Wchodzą tylko Właściciel i Admin (uprawnienie `mchosting.budowa.wejscie`), komendą `/lowisko`, kafelkiem w menu gier albo bramą w hubie (głowa Lewiatana na końcu alejki). Pozostali gracze widzą tam „Otwarcie wkrótce”. Żeby otworzyć ją dla wszystkich, usuń `"lowisko"` ze zbioru `GAMES` w `core-api/.../UnderConstruction.java`.
+**W budowie od 25.12.2026.** Etap 1 (Port i samo łowienie) i etap 2 (otwarte morze z pięcioma wyspami, łódki, 20 wędek, wielkie ryby i mapa) są na serwerze testowym od 26.12.2026. Etap 3 to drzewko postaci (26.12.2026). Etap 4 to powody, żeby wracać na morze: eventy, skarby, klaser, korona i dom z akwarium. Etap 5 to wyprawy po ryby: plecak i ładownia, sprzedaż tylko na wyspie, zanęty i ptaki. Wchodzą tylko Właściciel i Admin (uprawnienie `mchosting.budowa.wejscie`), komendą `/lowisko`, kafelkiem w menu gier albo bramą w hubie (głowa Lewiatana na końcu alejki). Pozostali gracze widzą tam „Otwarcie wkrótce”. Żeby otworzyć ją dla wszystkich, usuń `"lowisko"` ze zbioru `GAMES` w `core-api/.../UnderConstruction.java`.
 
 ## Na czym polega gra
 
-Łowisz ryby, sprzedajesz je za muszelki, kupujesz lepszą wędkę i łódkę, a łódką dopływasz tam, gdzie ryby są więcej warte. Biletów nie ma: na każdą wyspę płynie się samemu. Co pół godziny na morzu jest event, na wyspach leżą zakopane skarby, a za muszelki rośnie własny dom z akwarium. Muszelki zdobywa się tylko grą, za mcoiny nic tu nie kupisz.
+Łowisz ryby, sprzedajesz je za muszelki, kupujesz lepszą wędkę i łódkę, a łódką dopływasz tam, gdzie ryby są więcej warte. Zabierzesz tylko tyle ryb, ile zmieści plecak i ładownia łódki, a sprzedasz je rybakowi na wyspie. Biletów nie ma: na każdą wyspę płynie się samemu. Co pół godziny na morzu jest event, na wyspach leżą zakopane skarby, a za muszelki rośnie własny dom z akwarium. Muszelki zdobywa się tylko grą, za mcoiny nic tu nie kupisz.
 
-Na pasku są: wędka (1), łódka (2), mapa morza (3), album (4), drzewko postaci (5) i drzwi do huba (9). Między nimi pojawiają się z czasem róg (6), mewa (7) i Złota Rybka (8). Do huba wraca się drzwiami, komendą `/lowisko wyjdz` albo `/spawn`. Postęp zapisuje się sam.
+Na pasku są: wędka (1), łódka (3), mapa morza (4), album (5), drzewko postaci (6) i drzwi do huba (9). Między nimi pojawiają się z czasem zanęta (2), róg (7) i Złota Rybka (8). Kto otworzy ekwipunek, widzi swój plecak i wszystkie ryby, które w nim ma (`Creel`). Do huba wraca się drzwiami, komendą `/lowisko wyjdz` albo `/spawn`. Postęp zapisuje się sam.
 
 ## Jak się łowi
 
@@ -19,6 +19,79 @@ Na pasku są: wędka (1), łódka (2), mapa morza (3), album (4), drzewko postac
 5. Każdego dnia (liczy się czas w Polsce) rybak daje świeżą przynętę: przy następnych 30 braniach szczęście jest większe o 20%. Przynęta czeka do trzech dni, więc dzień przerwy niczego nie zabiera (`Bait`).
 
 Na każdej wyspie żyją 24 gatunki, razem 120 (`Species.java`). Szanse są w `Rarity.java`: zwykła 55%, niezwykła 27%, rzadka 12%, epicka 4,8%, legendarna 1%, mityczna 0,2%. Mutacje (`Mutation.java`): Błyszcząca 1 na 15, Lodowa 1 na 60, Złota 1 na 200, Widmowa 1 na 1000. Ryby od epickiej wzwyż wychodzą z wody ze słupem światła (`Fanfare`).
+
+## Wyprawa po ryby
+
+Tak wygląda jedna wyprawa: wypływasz na otwarte morze, łowisz, aż zapełni się plecak i ładownia, wracasz na dowolną wyspę i sprzedajesz ryby rybakowi. Zwykły gracz robi tak co kwadrans, a droga i sprzedaż to około 10% czasu gry.
+
+### Ile ryb zabierzesz
+
+Miejsce to plecak plus ładownia łódki, na której się pływa (`Journal.room`). Na początku 8 + 4 = 12 ryb, na końcu gry 34 + 52 = 86. Tablica z boku pokazuje „Ryby 7/12”, a gdy zabraknie miejsca, czerwone „Pełno! Do rybaka” i strzałka na łódce prowadzi do najbliższego rybaka.
+
+**Plecak** (`Bag`, okno `BagWindow` u rybaka), kupowany po kolei:
+
+| Plecak | Ryby | Cena | Zwykły gracz ma go po |
+|---|---|---|---|
+| Torba u Pasa | 8 | na start | |
+| Blaszane Wiadro | 12 | 150 | 2 min |
+| Kosz Wiklinowy | 16 | 900 | 32 min |
+| Długa Siatka | 21 | 5 000 | 1,7 h |
+| Skrzynka z Lodem | 27 | 22 000 | 3,3 h |
+| Wielka Skrzynia | 34 | 90 000 | 5,2 h |
+
+**Ładownia** rośnie z każdą łódką (tabela w „Łódki”), a ulepszenie „Ładownia z lodem” u szkutnika powiększa ją o 20% na każdym z pięciu poziomów: skrzynki z lodem, ocieplona ładownia, zimna woda z kruszonym lodem, zbiornik na żywe ryby, prawdziwa mroźnia. Za świeższe ryby rybak płaci też trochę więcej.
+
+Gdy jest pełno, dalej można łowić: album, klaser i XP liczą się zawsze, a z ryb odpływa ta najtańsza bez gwiazdki.
+
+### Sprzedaż tylko na wyspie
+
+Ryby kupuje tylko rybak na pomoście albo na rynku osady, nic tego nie omija:
+
+- `/lowisko dom`, `/lowisko rynek` i `/lowisko odwiedz` nie działają na łódce i na morzu, dopóki na pokładzie są ryby (`Homes.carries`).
+- Holownik (dwa kliknięcia łódką na wodzie) bierze za kurs połowę ryb bez gwiazdki, te najtańsze. Przed drugim kliknięciem mówi, ile.
+- Kto wyjdzie z gry z rybami na morzu, wraca przy pomoście najbliższym miejsca, w którym skończył, razem z rybami (`Journal.left`).
+- Za bardzo duży okaz (najcięższe 10% swojego gatunku) rybak płaci o 40% więcej (`Prices.BIG`).
+
+### Trzy rodzaje wody
+
+Im dalej od wyspy, tym lepsze ryby (`Reach`). Tablica z boku mówi, co tu bierze.
+
+| Woda | Gdzie | Co bierze |
+|---|---|---|
+| Przy brzegu | do 130 kratek od środka wyspy i w osadzie | tylko małe, tanie ryby: 80% zwykłych, 20% niezwykłych, najwyżej trzecia część zwykłej wagi, bez mutacji; wędki, umiejętności i zanęta tu nie pomagają |
+| Otwarte morze | od 130 do 200 kratek | wszystko, tak jak mówią wędka i szczęście |
+| Głębina | dalej niż 200 kratek | jeszcze 20% szczęścia i większa szansa na ciężkie ryby |
+
+Podczas eventu przy brzegu też biorą dobre ryby.
+
+### Zanęty
+
+Zanętę kupuje się u rybaka (`GroundbaitWindow`), po 5 porcji, i rzuca na wodę prawym przyciskiem. Lewy przycisk zmienia rodzaj. Tam, gdzie spadnie, świeci kółko: każdy, kto wrzuci w nie spławik, ma lepsze ryby, także koledzy (`Groundbait`, `Patch`, `Groundbaits`). Jeden gracz może mieć jedno kółko naraz. Zanęta działa tylko na otwartym morzu i w głębinie.
+
+| Zanęta | Szczęście | Szybsze branie | Duże ryby | Cena porcji | Najlepsza koło |
+|---|---|---|---|---|---|
+| Okruszki Babci | +35% | | | 8 | Portu Latarnia |
+| Złote Konfetti | +55% | | | 60 | Koralowej Zatoki |
+| Krewetkowa Mgiełka | +80% | +15% | | 300 | Zamarzniętego Fiordu |
+| Kule Mocarza | +100% | +20% | +40% | 1 800 | Wulkanicznej Groty |
+| Tłusty Halibut | +130% | +25% | +60% | 9 000 | Zatopionego Miasta |
+
+Czym się rzuca (`Thrower`), też kupowane po kolei:
+
+| Sprzęt | Doleci na | Szerokość kółka | Działa | Porcje | Cena |
+|---|---|---|---|---|---|
+| Ręka | 10 kratek | 8 kratek | 2:00 | 1 | na start |
+| Proca | 18 | 11 | 2:30 | 1 | 700 |
+| Rakieta | 28 | 16 | 3:00 | 1 | 7 000 |
+| Łódka Zanętowa | 36 | 28 | 7:00 | 2 | 45 000 |
+
+Łódka Zanętowa (`BaitBoat`, droga w `Dinghy`) sama wypływa, sypie zanętę kołem i wraca do gracza.
+
+Dobra zanęta na swojej wyspie daje na czysto od kilku procent w Porcie do około 40% w Mieście, a za droga na daną wyspę przynosi stratę. Pilnuje tego `GroundbaitTest`, tabela jest w `lowisko/build/rozwoj/zaneta.txt`.
+
+### Ptaki
+
+Przy każdej wyspie krążą dwa stada mew (`Flock`, `Birds`, scena w `FlockAct`). Pod nimi pluskają małe srebrne ryby, a spławik wrzucony w białe kółko ma 25% więcej szczęścia i o 30% szybsze branie. Co 5 minut stado przelatuje w inne miejsce na otwartym morzu. Wszyscy widzą je tam samo, bo wszystko wynika z zegara. Kto zna umiejętność „Mewa zwiadowca”, ma na łódce strzałkę do najbliższego stada. Zanęta i ptaki się sumują.
 
 ## Wyspy
 
@@ -34,17 +107,17 @@ Zbyt słabą łódkę prąd zawraca na granicy wód, a napis mówi, która da ra
 
 ## Łódki
 
-| Łódka | Miejsca | Kratek na sekundę | Cena |
-|---|---|---|---|
-| Tratwa | 1 | 5 | na start |
-| Łódź Wiosłowa | 2 | 7 | 900 |
-| Żaglówka | 2 | 10,5 | 3 200 |
-| Kuter | 3 | 8,5 | 5 500 |
-| Parowiec | 3 | 10 | 30 000 |
-| Fregata | 4 | 11,5 | 150 000 |
-| Widmowy Okręt | 4 | 14 | za wszystkie 27 miejsc na mapie |
+| Łódka | Miejsca | Kratek na sekundę | Ryby w ładowni | z najlepszą ładownią | Cena |
+|---|---|---|---|---|---|
+| Tratwa | 1 | 5 | 4 | 8 | na start |
+| Łódź Wiosłowa | 2 | 7 | 6 | 12 | 700 |
+| Żaglówka | 2 | 10,5 | 8 | 16 | 3 200 |
+| Kuter | 3 | 8,5 | 12 | 24 | 5 500 |
+| Parowiec | 3 | 10 | 16 | 32 | 30 000 |
+| Fregata | 4 | 11,5 | 22 | 44 | 220 000 |
+| Widmowy Okręt | 4 | 14 | 26 | 52 | za wszystkie 27 miejsc na mapie |
 
-- Kliknij łódką przy wodzie albo pomoście. W płynie tam, gdzie patrzysz, S cofa, Shift wysadza na brzeg. Drugi gracz wsiada kliknięciem w łódkę. Dwa kliknięcia łódką na wodzie wołają holownik do Portu. Tak samo wraca ktoś, kogo kolega zostawił na wyspie, na którą nie dopłynie żadna jego łódka.
+- Kliknij łódką przy wodzie albo pomoście. W płynie tam, gdzie patrzysz, S cofa, Shift wysadza na brzeg. Drugi gracz wsiada kliknięciem w łódkę. Dwa kliknięcia łódką na wodzie wołają holownik do Portu (za połowę ryb). Tak samo wraca ktoś, kogo kolega zostawił na wyspie, na którą nie dopłynie żadna jego łódka.
 - Łowi się z pokładu tak samo jak z brzegu. Łódka stoi, dopóki żyłka jest w wodzie.
 - Szkutnik sprzedaje pięć ulepszeń: Napęd, Ładownia z lodem, Latarnia, Echosonda i Wyciągarka (`Upgrade.java`). Widać je na łódce i zostają po zmianie łódki na lepszą.
 
@@ -65,24 +138,24 @@ Przynętę kupuje się u wędkarza (okno wędek, przycisk „Przynęta”), za m
 | Przynęta | Cena | Krótsze czekanie na branie | Szczęście | Szansa na cięższe ryby |
 |---|---|---|---|---|
 | Kulka chleba | na start | 0% | 0% | 0% |
-| Robak Zbyszek | 450 | +3% | +2% | +10% |
+| Robak Zbyszek | 350 | +3% | +2% | +10% |
 | Ser Śmierdziuszek | 3 200 | +6% | +4% | +20% |
 | Krewetka Disco | 14 000 | +9% | +6% | +30% |
 | Kiełbasa Kapitana | 52 000 | +12% | +8% | +40% |
 | Pączek Neptuna | 180 000 | +15% | +10% | +50% |
 
-To coś innego niż świeża przynęta, którą rybak daje codziennie na 30 brań (`Bait`). Obie działają razem. Z przynętą droga do Zatopionego Miasta jest krótsza najwyżej o 10%, pilnuje tego `GrowthTest`.
+To coś innego niż świeża przynęta, którą rybak daje codziennie na 30 brań (`Bait`), i niż zanęta, którą rzuca się na wodę. Wszystkie działają razem. Z przynętą droga do Zatopionego Miasta jest krótsza najwyżej o 10%, pilnuje tego `GrowthTest`.
 
 ## Drzewko postaci
 
-Gracz ma poziom, widać go na pasku doświadczenia. XP dostaje za ryby (im rzadsza, tym więcej), nowe gatunki, idealne hole, skrzynie, odkryte miejsca, ćwiartki mapy i wielkie ryby (`Practice`). Każdy poziom to jeden punkt do wydania w drzewku. Całe drzewko to 33 punkty, czyli poziom 34, dla zwykłego gracza ok. 10 godzin gry. Za poziomy powyżej są muszelki. Za mcoiny nie ma ani punktów, ani XP.
+Gracz ma poziom, widać go na pasku doświadczenia. XP dostaje za ryby (im rzadsza, tym więcej), nowe gatunki, idealne hole, skrzynie, odkryte miejsca, ćwiartki mapy i wielkie ryby (`Practice`). Każdy poziom to jeden punkt do wydania w drzewku. Całe drzewko to 33 punkty, czyli poziom 34, dla zwykłego gracza ok. 9,5 godziny gry. Za poziomy powyżej są muszelki. Za mcoiny nie ma ani punktów, ani XP.
 
 | Gałąź | Pierwsza | Druga | Trzecia | Szczyt |
 |---|---|---|---|---|
 | Siła | Pewny chwyt: pole na pasku szersze o 5, 10, 15% | Mocna żyłka: straty mniejsze o 12, 24, 36% | Szarpnięcie: raz w holu prawy przycisk, pasek skacze o 12, 20% | Błyskawiczne zacięcie: klik w 0,35 sekundy od brania i zwykła, niezwykła albo rzadka ryba wyskakuje bez holu |
 | Szczęście | Dobra zanęta: czekanie krótsze o 6, 12, 18% | Szczęśliwy haczyk: 5, 10, 15% szczęścia | Bystre oko: wykrzyknik w kolorze ryby | Ławica: średnio po co szóstym idealnym holu pięć ryb bierze od razu |
 | Żegluga | Wiatr w plecy: łódki szybsze o 5, 10, 15% | Luneta: odsłania szerszy kawałek mapy | Zryw: spacja na łódce, 1,6 raza szybciej przez 3 albo 5 sekund, potem 20 sekund przerwy | Róg mórz: woła wielką rybę z tych wód, raz na 10 minut |
-| Handel | Targowanie: rybak płaci więcej o 3, 6, 9% | Skarby z dna: średnio co 80., potem co 50. branie to skrzynia | Mewa kurier: sprzedaż ryb z każdego miejsca | Złota Rybka: co setna ryba, jedno z trzech życzeń |
+| Handel | Targowanie: rybak płaci więcej o 3, 6, 9% | Skarby z dna: średnio co 80., potem co 50. branie to skrzynia | Mewa zwiadowca: strzałka na łódce pokazuje, gdzie krążą ptaki | Złota Rybka: co setna ryba, jedno z trzech życzeń |
 
 - Następna umiejętność otwiera się po pierwszym stopniu poprzedniej, szczyt po całej reszcie gałęzi, a korona po czterech szczytach. Koroną jest mały Lewiatan, który pływa przy łódce gracza (`Pet`, `Calf`) i nic nie ułatwia.
 - W końcu można mieć wszystko, więc nie ma złych wyborów i nic nie trzeba cofać.
@@ -244,24 +317,24 @@ Każdy gracz ma własny dom na morzu, a w nim akwarium. Ryby wpuszczone za szyb�
 
 | Etap | Cena | Ryby | Skarby | Zarabia bez gracza | Zwykły gracz ma go po |
 |---|---|---|---|---|---|
-| 1. Szopa na palach | 900 | 3 | 1 | 1 h | 0,6 h |
+| 1. Szopa na palach | 900 | 3 | 1 | 1 h | 0,4 h |
 | 2. Chata rybaka | 5 000 | 5 | 2 | 1 h 10 min | 1,7 h |
 | 3. Domek z werandą | 12 000 | 7 | 3 | 1 h 20 min | 3,3 h |
-| 4. Dom na dwa piętra | 30 000 | 9 | 4 | 1 h 30 min | 3,8 h |
-| 5. Dom z wielką szybą | 70 000 | 12 | 6 | 1 h 40 min | 6,2 h |
-| 6. Dwór z wieżą | 150 000 | 15 | 8 | 1 h 55 min | 7,6 h |
-| 7. Rezydencja z wysokim akwarium | 300 000 | 18 | 10 | 2 h 10 min | 8,7 h |
+| 4. Dom na dwa piętra | 30 000 | 9 | 4 | 1 h 30 min | 3,7 h |
+| 5. Dom z wielką szybą | 70 000 | 12 | 6 | 1 h 40 min | 6 h |
+| 6. Dwór z wieżą | 150 000 | 15 | 8 | 1 h 55 min | 8,5 h |
+| 7. Rezydencja z wysokim akwarium | 300 000 | 18 | 10 | 2 h 10 min | 8,9 h |
 | 8. Willa nad rafą | 500 000 | 22 | 13 | 2 h 25 min | 9,6 h |
-| 9. Zamek na wodzie | 800 000 | 26 | 16 | 2 h 40 min | 10,9 h |
-| 10. Pałac na wodzie | 1 200 000 | 30 | 20 | 3 h | 12,6 h |
+| 9. Zamek na wodzie | 800 000 | 26 | 16 | 2 h 40 min | 10,6 h |
+| 10. Pałac na wodzie | 1 200 000 | 30 | 20 | 3 h | 11,9 h |
 
 Dom buduje się na oczach gracza w cztery i pół sekundy, od dołu do góry, z kurzem i stukaniem (`Mason`). Od etapu 3 da się wejść do środka. Czas w ostatniej kolumnie policzyła próba `HomeSim` na zwykłym graczu, który kupuje też wędki i łódki. Wynik zapisuje się w `lowisko/build/rozwoj/dom.txt`.
 
 **Akwarium** (`Aquarium`, `Tank`, `TankShow`, okno `TankWindow`)
 
-- Kliknij szybę własnego domu albo przycisk „Akwarium”. Po lewej siatka, po prawej woda, kliknięcie przenosi rybę. Przycisk „Najlepsze” sam wybiera te, które razem zarabiają najwięcej.
+- Kliknij szybę własnego domu albo przycisk „Akwarium”. Po lewej ryby z plecaka, po prawej woda, kliknięcie przenosi rybę. Przycisk „Najlepsze” sam wybiera te, które razem zarabiają najwięcej.
 - Ryba zarabia na sekundę: zwykła 0,10, niezwykła 0,15, rzadka 0,23, epicka 0,35, legendarna 0,52, mityczna 0,80 muszelki. Ryby z dalszych wysp dają do 60% więcej, mutacje od 20% (Błyszcząca) do 80% (Widmowa) więcej. Pełny pałac daje zwykle od 8 do 20 muszelek na sekundę.
-- To od 6 do 19% tego, co ten sam gracz zarabia łowieniem. Łowienie ma zostać najważniejsze, pilnuje tego `HomeSimTest`.
+- To od 7 do 25% tego, co ten sam gracz zarabia łowieniem. Łowienie ma zostać najważniejsze, pilnuje tego `HomeSimTest`.
 - Najcenniejsza ryba pływa zawsze tuż za szybą na wysokości oczu, a rzadkie są większe.
 - Po powrocie do gry: „Twoje rybki zarobiły …”.
 
@@ -271,11 +344,11 @@ Dom buduje się na oczach gracza w cztery i pół sekundy, od dołu do góry, z 
 
 ## Sprzedawcy i okna
 
-Rybak skupuje ryby (`NetWindow`), wędkarz sprzedaje wędki i przynętę (`RodWindow`, `LureWindow`), szkutnik łódki i ulepszenia (`BoatWindow`), kronikarz pokazuje album (`AlbumWindow`), ten sam, co na pasku. Pirat na tratwie sprzedaje mapy skarbów (`PirateWindow`), a Gospodarz osady na pomoście w Porcie prowadzi do własnego domu (`HomeWindow`). Wszyscy oprócz Pirata mają też stragany na rynku każdej osady, w której ktoś jest (`Market`). Tablica z boku (`Panel`) podpowiada następny cel (`Tasks`).
+Rybak skupuje ryby (`NetWindow`), sprzedaje plecaki (`BagWindow`) i zanęty (`GroundbaitWindow`), wędkarz sprzedaje wędki i przynętę (`RodWindow`, `LureWindow`), szkutnik łódki i ulepszenia (`BoatWindow`), kronikarz pokazuje album (`AlbumWindow`), ten sam, co na pasku. Pirat na tratwie sprzedaje mapy skarbów (`PirateWindow`), a Gospodarz osady na pomoście w Porcie prowadzi do własnego domu (`HomeWindow`). Wszyscy oprócz Pirata mają też stragany na rynku każdej osady, w której ktoś jest (`Market`). Tablica z boku (`Panel`) pokazuje, ile jest ryb i ile się zmieści, co tu bierze, i podpowiada następny cel. Pierwsze pięć zadań (`Tasks.First`) uczy gry: złów 3 ryby, sprzedaj ryby, wypłyń na morze (za to 3 porcje Okruszków), rzuć zanętę, odkryj 7 gatunków (za to Wędka Bambusowa).
 
 ## Ceny i tempo
 
-Ceny są sprawdzone na udawanych graczach (`GrowthSim`, wynik w `lowisko/build/rozwoj/rozwoj.txt`). Zwykły gracz dopływa na Zatokę po ok. 10 minutach, na Fiord po 1,5 godziny, na Wulkan po 3,5 godziny i do Miasta po 6 godzinach. Pierwszy punkt do drzewka ma po 2 do 3 minutach, poziom 10 po godzinie. `GrowthTest` nie przepuści zmiany cen, która to zepsuje. Eventy, klaser i dom mają własne próby: `FeastSim`, `KlaserSim` i `HomeSim`.
+Ceny są sprawdzone na udawanych graczach (`GrowthSim`, wynik w `lowisko/build/rozwoj/rozwoj.txt`). Zwykły gracz kupuje Łódź Wiosłową po ok. 12 minutach, dopływa na Zatokę po 14 minutach, na Fiord po 1,5 godziny, na Wulkan po 3 godzinach i do Miasta po 6,5 godziny. Pierwszy punkt do drzewka ma po 2 do 3 minutach, poziom 10 po godzinie. Udawani gracze pływają naprawdę: liczy się droga na otwarte morze, powroty z pełnym plecakiem i zakupy zanęt. `GrowthTest` nie przepuści zmiany cen, która to zepsuje. Eventy, klaser, dom i zanęty mają własne próby: `FeastSim`, `KlaserSim`, `HomeSim` i `GroundbaitSim`.
 
 Ryby z danej wyspy biorą tylko u tych, którzy tę wyspę już odkryli (stanęli na niej). Pozostałym biorą tam ryby z najdalszej wyspy, którą znają (`Voyage.waters`). Bez tego gracz z tratwą mógłby łowić ryby z Miasta zaraz po starcie.
 
@@ -293,8 +366,8 @@ Skrypty uruchamiaj w tej kolejności, bo późniejsze korzystają z gotowych mod
 2. `python3 resourcepack/lowisko_boats.py`: łódki z ulepszeniami i plik `lodki.json` (miejsca do siedzenia).
 3. `python3 resourcepack/lowisko_rods.py`: wędki.
 4. `python3 resourcepack/lowisko_giants.py`: wielkie ryby, ich cienie i plik `wielkie.json` (ruch części).
-5. `python3 resourcepack/lowisko_events.py`: rzeczy z eventów (galeon, ogień, mewy, złote ryby, gwiazdy, wir, słupy światła), wszystkie z jedną paletą. Głębokość i szerokość leja są zapisane i tu, i w `Funnel.java`; muszą być takie same. Kolory słabsze niż 26 z 255 gra pomija, więc nie ma sensu ich rysować.
-6. `python3 resourcepack/lowisko_map.py`: znaki na mapie, okna i ikony, także drzewko (`lowisko_skills.py`), mewa i Złota Rybka (`lowisko_charms.py`), przynęty (`lowisko_lures.py`) oraz skarby, skrzynia i korona (`lowisko_treasure.py`).
+5. `python3 resourcepack/lowisko_events.py`: rzeczy z eventów (galeon, ogień, mewy, złote ryby, gwiazdy, wir, słupy światła), kółka zanęt i ptaków oraz srebrne ryby, wszystkie z jedną paletą. Głębokość i szerokość leja są zapisane i tu, i w `Funnel.java`; muszą być takie same. Kolory słabsze niż 26 z 255 gra pomija, więc nie ma sensu ich rysować.
+6. `python3 resourcepack/lowisko_map.py`: znaki na mapie, okna i ikony, także drzewko (`lowisko_skills.py`), mewa i Złota Rybka (`lowisko_charms.py`), przynęty (`lowisko_lures.py`), plecaki, zanęty i sprzęt do rzucania (`lowisko_bait.py`) oraz skarby, skrzynia i korona (`lowisko_treasure.py`).
 7. `python3 resourcepack/lowisko_home.py`: obrazki domów, słup i baner bramy. Ten sam skrypt mierzy modele ryb i zapisuje `lowisko_rozmiary.txt`, więc trzeba go puścić po dodaniu nowych ryb.
 
 Małe ikony ryb do okien używają tych samych modeli, które pływają w wodzie. Skarb `lowisko/skarb_<id>` stoi na dole swojego bloku i patrzy na południe, więc można go postawić na postumencie.
@@ -314,8 +387,10 @@ Drzewko otwiera też komenda `/lowisko drzewko`. Komendy do prób, tylko dla Wł
 - `/lowisko event lawica|galeon|gwiazdy|wir [sekundy]`: event w miejscu najbliższym gracza. Zaczyna się po 5 sekundach albo po podanej liczbie sekund (0–120; `120` pokaże też zapowiedź). Przesuwa zegar eventów dla całego serwera do restartu,
 - `/lowisko event koniec`: kończy ten, który trwa,
 - `/lowisko mapa`: butelka z mapą skarbu, a `/lowisko mapa zaprowadz` przenosi na krzyżyk pierwszej mapy,
-- `/lowisko etap <0-10>`: etap domu za darmo.
+- `/lowisko etap <0-10>`: etap domu za darmo,
+- `/lowisko zaneta`: po 10 porcji każdej zanęty i cały sprzęt do rzucania,
+- `/lowisko ptaki`: gdzie krążą trzy najbliższe stada i jak długo jeszcze.
 
 Bez uprawnień działają `/lowisko dom`, `/lowisko odwiedz`, `/lowisko rynek` i `/lowisko skarby`.
 
-Testy pilnują między innymi, że: przy zwykłym internecie da się złowić każdą rybę (`ReelTest`), do każdego miejsca łowienia, sprzedawcy i odkrycia da się dojść, a statek przepłynie z Portu na każdą wyspę (`HarbourTest`), łódka nie przepływa przez pomosty (`HullTest`), znaki na mapie się nie zasłaniają (`ChartTest`; obrazki w `lowisko/build/mapa`), umiejętności działają tak, jak mówią ich opisy (`SkillTest`, `ReelTest`, `KnackTest`), do każdego skarbu da się dojść i dokopać (`TreasureTest`), domy nie wchodzą na siebie, do każdego z nich da się dojść pieszo z rynku (`LagoonTest`, `HouseTest`), każda łódka dopływa z bramy na każde z 54 miejsc i niczego nie dotyka (`MarinaTest`), a każda ryba, wędka i łódka ma model w paczce.
+Testy pilnują między innymi, że: przy zwykłym internecie da się złowić każdą rybę (`ReelTest`), do każdego miejsca łowienia, sprzedawcy i odkrycia da się dojść, a statek przepłynie z Portu na każdą wyspę (`HarbourTest`), łódka nie przepływa przez pomosty (`HullTest`), znaki na mapie się nie zasłaniają (`ChartTest`; obrazki w `lowisko/build/mapa`), umiejętności działają tak, jak mówią ich opisy (`SkillTest`, `ReelTest`, `KnackTest`), do każdego skarbu da się dojść i dokopać (`TreasureTest`), stado ptaków nigdy nie krąży przy brzegu ani nad czymś, co wystaje z wody (`FlockTest`), każda zanęta opłaca się na swojej wyspie (`GroundbaitTest`), domy nie wchodzą na siebie, do każdego z nich da się dojść pieszo z rynku (`LagoonTest`, `HouseTest`), każda łódka dopływa z bramy na każde z 54 miejsc i niczego nie dotyka (`MarinaTest`), a każda ryba, wędka i łódka ma model w paczce.

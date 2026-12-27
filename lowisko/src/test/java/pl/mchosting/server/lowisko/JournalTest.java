@@ -2,6 +2,7 @@ package pl.mchosting.server.lowisko;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -17,7 +18,12 @@ final class JournalTest {
         }
         journal.land(Island.PORT, "ryba0", Rarity.ZWYKLA, 0.3, 100, Optional.empty());
         journal.land(Island.ZATOKA, "koralek", Rarity.EPICKA, 12.5, 870, Optional.of(Mutation.LODOWA));
+        Shop.star(journal, journal.net.getFirst());
         Shop.sellAll(journal);
+        journal.offshore = 12;
+        journal.pantry.add(Groundbait.KONFETTI, 4);
+        journal.pantry.chosen = Groundbait.KONFETTI;
+        journal.pantry.take();
         Tasks.settle(journal);
         journal.purse = journal.purse.plus(5000);
         Shop.buy(journal, Rod.PORTOWA);
@@ -57,6 +63,9 @@ final class JournalTest {
         assertEquals(Map.of(Giant.TUNCZYK, 312), back.giants);
         assertEquals(2, back.scales);
         assertEquals(journal.net, back.net);
+        assertEquals(List.of(true, true), back.net.stream().map(Catch::star).toList());
+        assertEquals(3, back.pantry.left(Groundbait.KONFETTI));
+        assertEquals(12, back.offshore);
         assertEquals(16, back.album.species(Island.PORT));
         assertEquals(12_500, back.album.page(Island.ZATOKA).get("koralek"));
         assertEquals(Set.of(Mutation.LODOWA), back.album.mutations());
@@ -190,7 +199,7 @@ final class JournalTest {
     void aDamagedFileNeverPaysARewardTwice() {
         Journal journal = played();
         String saved = journal.write()
-                .replace("\"tasks\":3", "\"tasks\":\"trzy\"")
+                .replace("\"tasks\":" + Tasks.First.values().length, "\"tasks\":\"trzy\"")
                 .replaceFirst("\"paid\":\\{[^}]*\\}", "\"paid\":7")
                 .replaceFirst("\"oddities\":\\[[^\\]]*\\]", "\"oddities\":{}");
         Journal.Read read = Journal.read(saved);
@@ -211,23 +220,80 @@ final class JournalTest {
         assertTrue(read.damaged());
     }
 
+    /** Before there were bags a net held hundreds of fish, without stars, and there were three first tasks. */
     @Test
-    void aNetWithNothingButSpecialFishIsSavedWhole() {
-        Journal journal = new Journal();
-        for (int i = 0; i < Journal.MOST + 20; i++) {
-            journal.land(Island.PORT, "plotka", Rarity.ZWYKLA, 0.5, 300, Optional.of(Mutation.LODOWA));
+    void fishFromBeforeTheBagsAreAllStillThere() {
+        Journal journal = played();
+        journal.net.clear();
+        for (int i = 0; i < 300; i++) {
+            boolean golden = i % 3 == 0;
+            journal.net.add(new Catch(
+                    "plotka",
+                    Island.PORT,
+                    Rarity.ZWYKLA,
+                    500,
+                    300,
+                    golden ? Optional.of(Mutation.ZLOTA) : Optional.empty(),
+                    false,
+                    false));
         }
-        // Far more than fit, but the player has to decide about every one of them, until there are too many.
-        assertEquals(Journal.MOST, journal.net.size());
-        assertEquals(20, journal.sold);
-        assertTrue(journal.purse.shells() > 0);
-        Journal.Read read = Journal.read(journal.write());
+        journal.tasks = Tasks.BEFORE;
+        String old = journal.write()
+                .replace("\"version\":" + Journal.VERSION, "\"version\":1")
+                .replaceAll(",\"star\":(true|false)", "")
+                .replaceAll(",\"bag\":.*}$", "}");
+        assertFalse(old.contains("groundbait") || old.contains("star\":") || old.contains("offshore"), old);
+        Journal.Read read = Journal.read(old);
         assertFalse(read.damaged());
         assertEquals(journal.net, read.journal().net);
-        // An ordinary fish goes first.
-        journal.land(Island.PORT, "plotka", Rarity.ZWYKLA, 0.4, 200, Optional.empty());
-        assertEquals(Journal.MOST, journal.net.size());
-        assertTrue(journal.net.stream().allMatch(Catch::kept));
+        assertEquals(Bag.TORBA, read.journal().bag);
+        assertEquals(Optional.empty(), Tasks.next(read.journal()));
+        assertEquals(Tasks.GIFT, read.journal().pantry.left(Groundbait.OKRUSZKI));
+        // They can be sold, but a new one finds no room before that.
+        Journal back = read.journal();
+        assertTrue(back.full());
+        int before = back.net.size();
+        Journal.Haul haul = back.land(Island.PORT, "okon", Rarity.EPICKA, 5, 500, Optional.empty());
+        assertTrue(haul.gone().isPresent() && !haul.lost());
+        assertEquals(before, back.net.size());
+        assertEquals(200, Shop.sellAll(back).sold());
+        // The gift comes once.
+        assertEquals(Tasks.GIFT, Journal.read(back.write()).journal().pantry.left(Groundbait.OKRUSZKI));
+    }
+
+    @Test
+    void theBagTheGroundbaitAndTheEndOfAVoyageAreSaved() {
+        Journal journal = new Journal();
+        journal.bag = Bag.SKRZYNKA;
+        journal.offshore = 41;
+        journal.left = Optional.of(new Journal.Place(-512, 77));
+        journal.pantry.add(Groundbait.KULE, 7);
+        journal.pantry.add(Groundbait.OKRUSZKI, 200);
+        journal.pantry.chosen = Groundbait.KULE;
+        journal.pantry.throwers.addAll(List.of(Thrower.PROCA, Thrower.RAKIETA));
+        journal.pantry.thrower = Thrower.PROCA;
+        journal.pantry.take();
+        Journal.Read read = Journal.read(journal.write());
+        assertFalse(read.damaged());
+        Journal back = read.journal();
+        assertEquals(Bag.SKRZYNKA, back.bag);
+        assertEquals(41, back.offshore);
+        assertEquals(Optional.of(new Journal.Place(-512, 77)), back.left);
+        assertEquals(6, back.pantry.left(Groundbait.KULE));
+        assertEquals(Pantry.MOST, back.pantry.left(Groundbait.OKRUSZKI));
+        assertEquals(Groundbait.KULE, back.pantry.chosen);
+        assertEquals(Thrower.PROCA, back.pantry.thrower);
+        assertEquals(Set.of(Thrower.REKA, Thrower.PROCA, Thrower.RAKIETA), back.pantry.throwers);
+        assertEquals(1, back.pantry.thrown);
+        // What cannot be read starts anew and takes nothing else with it.
+        for (String[] broken : new String[][] {
+            {"\"skrzynka\"", "\"worek\""}, {"\"kule\":6", "\"kule\":-1"}, {"\"x\":-512", "\"x\":99999"}
+        }) {
+            Journal.Read half = Journal.read(journal.write().replace(broken[0], broken[1]));
+            assertTrue(half.damaged(), broken[1]);
+            assertEquals(41, half.journal().offshore);
+            assertEquals(Pantry.MOST, half.journal().pantry.left(Groundbait.OKRUSZKI));
+        }
     }
 
     @Test
@@ -242,7 +308,8 @@ final class JournalTest {
 
     @Test
     void whatANewerGameWroteIsKeptAndWrittenBack() {
-        String newer = played().write().replace("\"version\":1", "\"version\":3,\"foki\":{\"imie\":\"Bolek\"}");
+        String newer = played().write()
+                .replace("\"version\":" + Journal.VERSION, "\"version\":3,\"foki\":{\"imie\":\"Bolek\"}");
         Journal.Read read = Journal.read(newer);
         assertTrue(read.newer());
         assertFalse(read.damaged());

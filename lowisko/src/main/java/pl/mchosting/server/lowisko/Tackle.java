@@ -49,8 +49,9 @@ final class Tackle implements Part {
     private static void freshen(Player player, Journal journal) {
         long today = LocalDate.now(DailyReward.NETWORK_ZONE).toEpochDay();
         if (Bait.refresh(journal, today) > 0) {
-            player.sendMessage(Texts.text("<#6beb6b>★ <b>Świeża przynęta od rybaka!</b> <white>Przy następnych <yellow>"
-                    + journal.bait + "</yellow> braniach rzadkie ryby biorą częściej. Jutro dostaniesz nową."));
+            player.sendMessage(Texts.text(
+                    "<#6beb6b>★ <b>Świeża przynęta od rybaka!</b> <white>Przy następnych <yellow>" + journal.bait
+                            + "</yellow> braniach na morzu rzadkie ryby biorą częściej. Jutro dostaniesz nową."));
         }
     }
 

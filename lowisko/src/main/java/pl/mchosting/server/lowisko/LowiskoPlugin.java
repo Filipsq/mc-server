@@ -61,6 +61,10 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private final Map<UUID, Journal> journals = new HashMap<>();
     private final Set<UUID> arriving = new HashSet<>();
     private final Map<UUID, Integer> swimming = new HashMap<>();
+
+    /** Where every player was a tick ago: whoever is taken to another world is there already when the game hears of it. */
+    private final Map<UUID, Location> lately = new HashMap<>();
+
     private final Boats boats = new Boats(this);
     private final Giants giants = new Giants(this);
     private final Cheers cheers = new Cheers(this);
@@ -71,9 +75,13 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private final Treasures treasures = new Treasures(this);
     private final Crown crown = new Crown(this);
     private final Homes homes = new Homes(this);
+    private final Groundbaits groundbaits = new Groundbaits(this);
+    private final Birds birds = new Birds(this);
     private final List<Part> parts = List.of(
             new Mood(this),
             new Tackle(this),
+            groundbaits,
+            new Creel(this),
             boats,
             giants,
             chart,
@@ -83,6 +91,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             charms,
             new Pet(this),
             occasions,
+            birds,
             treasures,
             crown,
             homes,
@@ -298,6 +307,33 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return homes;
     }
 
+    Groundbaits groundbaits() {
+        return groundbaits;
+    }
+
+    Birds birds() {
+        return birds;
+    }
+
+    /** How far out a place is. An event brings good fish along, also where only small ones live. */
+    Reach reach(double x, double z) {
+        Reach reach = Sea.reach(x, z);
+        return reach == Reach.BRZEG
+                        && occasions.now().filter(event -> event.reaches(x, z)).isPresent()
+                ? Reach.MORZE
+                : reach;
+    }
+
+    /** Everything that a place does right now for a float there. */
+    Grounds grounds(double x, double z) {
+        Grounds here = Grounds.of(reach(x, z));
+        Optional<Patch> patch = groundbaits.at(x, z);
+        if (patch.isPresent()) {
+            here = here.with(patch.get().kind());
+        }
+        return birds.over(x, z) ? here.flock() : here;
+    }
+
     Shoal shoal() {
         return giants;
     }
@@ -355,6 +391,9 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             swimming.remove(player.getUniqueId());
         }
         Location at = player.getLocation();
+        if (isHere(player.getWorld())) {
+            lately.put(player.getUniqueId(), at);
+        }
         boolean far = !Sea.sailed(at.getX(), at.getZ()) || at.getY() < 0;
         if (!boats.aboard(player) && (wet > SWIM || far)) {
             swimming.remove(player.getUniqueId());
@@ -422,9 +461,12 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         }
         player.closeInventory();
         openWorld();
-        if (!player.teleport(start())) {
+        // Fish on board are not carried to the port by leaving the game: the way goes on where it ended.
+        Optional<Location> pier = journal.left.map(place -> ashore(new Location(world, place.x(), 0, place.z())));
+        if (!player.teleport(pier.orElseGet(this::start))) {
             return;
         }
+        journal.left = Optional.empty();
         Angler angler = new Angler(this, player, journal);
         anglers.put(playerId, angler);
         journals.put(playerId, journal);
@@ -437,6 +479,11 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             guard("wejście gracza", () -> part.join(player, journal));
         }
         angler.welcome();
+        if (pier.isPresent()) {
+            player.sendMessage(
+                    Texts.text("<#8fe9ff>Jesteś przy pomoście najbliżej miejsca, gdzie skończyła się wyprawa. "
+                            + "<white>W plecaku czeka " + Words.fish(journal.net.size()) + "."));
+        }
     }
 
     /** A fish is out of the water: gives what is due for it. */
@@ -451,8 +498,8 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         }
     }
 
-    /** A click with something else than the rod in the hand. */
-    void click(Player player, int slot) {
+    /** A click with something else than the rod in the hand, with the right button or with the left one. */
+    void click(Player player, int slot, boolean left) {
         Journal journal = journals.get(player.getUniqueId());
         if (journal == null) {
             return;
@@ -462,7 +509,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             return;
         }
         for (Part part : parts) {
-            if (part.click(player, journal, slot)) {
+            if (left ? part.hit(player, journal, slot) : part.click(player, journal, slot)) {
                 return;
             }
         }
@@ -495,10 +542,21 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         }
         guard("wyjście z łowienia", angler::leave);
         Player player = Objects.requireNonNull(getServer().getPlayer(playerId));
+        Journal journal = journals.get(playerId);
+        journal.left = place(Optional.ofNullable(lately.remove(playerId)).orElseGet(player::getLocation), journal);
         for (Part part : parts) {
             guard("wyjście gracza", () -> part.leave(player));
         }
         store.save(playerId, journals.remove(playerId));
+    }
+
+    /** Where somebody with fish on board stops playing, if there is a way left to sail. */
+    private static Optional<Journal.Place> place(Location at, Journal journal) {
+        return journal.net.isEmpty()
+                        || !Sea.inside(at.getX(), at.getZ())
+                        || !Sea.open(at.getX(), at.getZ()) && Sea.zone(at.getX(), at.getZ()) == Island.PORT
+                ? Optional.empty()
+                : Optional.of(new Journal.Place(at.getBlockX(), at.getBlockZ()));
     }
 
     @Override

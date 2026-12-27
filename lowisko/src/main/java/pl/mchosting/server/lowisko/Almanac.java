@@ -29,14 +29,7 @@ final class Almanac {
         String where() {
             int dx = x - near.x;
             int dz = z - near.z;
-            String from = switch (near) {
-                case PORT -> "od Portu Latarnia";
-                case ZATOKA -> "od Koralowej Zatoki";
-                case FIORD -> "od Zamarzniętego Fiordu";
-                case WULKAN -> "od Wulkanicznej Groty";
-                case MIASTO -> "od Zatopionego Miasta";
-            };
-            return Math.round(Math.hypot(dx, dz) / 10) * 10 + " kratek " + Tide.way(dx, dz) + " " + from;
+            return Math.round(Math.hypot(dx, dz) / 10) * 10 + " kratek " + Tide.way(dx, dz) + " od " + near.of;
         }
     }
 

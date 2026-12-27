@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -24,8 +25,9 @@ import pl.mchosting.server.api.SidebarPanel.Icon;
 import pl.mchosting.server.api.SidebarPanel.Picture;
 
 /**
- * The board on the right: shells and the net, where the player is and the album of these waters, the rod, the boat and
- * the map, then the part shared by every game. The board the player had before comes back when they leave.
+ * The board on the right: shells and the fish on board, where the player is, the album of these waters and what bites here,
+ * the rod, the boat, the map and the task of a new player, then the part shared by every game. The board the player had
+ * before comes back when they leave.
  */
 final class Panel implements Part {
 
@@ -114,10 +116,16 @@ final class Panel implements Part {
         PlayerProfile profile =
                 profiles == null ? null : profiles.profile(player.getUniqueId()).orElse(null);
         Location at = player.getLocation();
+        Optional<Patch> patch = game.groundbaits().at(at.getX(), at.getZ());
         List<String> lines = lines(
                 journal,
                 at.getX(),
                 at.getZ(),
+                bites(
+                        game.reach(at.getX(), at.getZ()),
+                        patch,
+                        patch.map(game.groundbaits()::left).orElse(0),
+                        game.birds().over(at.getX(), at.getZ())),
                 profile,
                 game.getServer().getOnlinePlayers().size(),
                 LocalDate.now(DailyReward.NETWORK_ZONE),
@@ -151,7 +159,7 @@ final class Panel implements Part {
         String colour = SidebarPanel.bright(String.format("#%06x", island.colour));
         lines.add(SidebarPanel.row(
                 SidebarPanel.lowiskoLand(there ? island.ordinal() : Island.values().length, pack)
-                        + (there ? colour + island.label : SidebarPanel.BLUE + "Otwarte morze"),
+                        + (there ? colour + island.label : SidebarPanel.BLUE + Sea.reach(x, z).label),
                 pack));
         lines.add(SidebarPanel.row(
                 SidebarPanel.indent(pack)
@@ -180,9 +188,39 @@ final class Panel implements Part {
                 pack));
     }
 
-    /** The lines of the board, top first, in the frame shared by every game. */
+    /**
+     * What a player can expect of the water they are on.
+     *
+     * @param seconds how long the groundbait works
+     */
+    static String bites(Reach reach, Optional<Patch> patch, int seconds, boolean birds) {
+        if (reach == Reach.BRZEG) {
+            return SidebarPanel.LABEL + "Tu małe ryby";
+        }
+        if (patch.isPresent()) {
+            return SidebarPanel.bright(String.format("#%06x", patch.get().kind().colour)) + "Zanęta "
+                    + SidebarPanel.WHITE + Groundbaits.clock(seconds);
+        }
+        if (birds) {
+            return SidebarPanel.GOLD + "Ptaki! Łów tutaj";
+        }
+        return reach == Reach.GLEBIA ? SidebarPanel.GOLD + "Tu wielkie ryby" : SidebarPanel.GREEN + "Tu dobre ryby";
+    }
+
+    /**
+     * The lines of the board, top first, in the frame shared by every game.
+     *
+     * @param bites see {@link #bites}
+     */
     static List<String> lines(
-            Journal journal, double x, double z, PlayerProfile profile, int online, LocalDate today, boolean pack) {
+            Journal journal,
+            double x,
+            double z,
+            String bites,
+            PlayerProfile profile,
+            int online,
+            LocalDate today,
+            boolean pack) {
         List<String> lines = new ArrayList<>();
         lines.add(SidebarPanel.row(
                 SidebarPanel.picture(Picture.SHELL, pack)
@@ -193,14 +231,15 @@ final class Panel implements Part {
         lines.add(SidebarPanel.row(
                 SidebarPanel.indent(pack)
                         + (journal.full()
-                                ? "<#ff8f7a>Siatka pełna!"
-                                : SidebarPanel.LABEL + "Siatka " + SidebarPanel.WHITE + fish + SidebarPanel.LABEL + "/"
+                                ? "<#ff8f7a>Pełno! Do rybaka"
+                                : SidebarPanel.LABEL + "Ryby " + SidebarPanel.WHITE + fish + SidebarPanel.LABEL + "/"
                                         + journal.room()),
                 pack));
         if (Lagoon.here(x)) {
             settlement(lines, journal.home, pack);
         } else {
             waters(lines, journal, x, z, pack);
+            lines.add(SidebarPanel.row(SidebarPanel.icon(Icon.NET, pack) + bites, pack));
         }
         lines.add(SidebarPanel.row(
                 SidebarPanel.icon(Icon.ROD, pack) + SidebarPanel.WHITE + journal.rod.label.replace("Wędka ", ""),
@@ -208,6 +247,9 @@ final class Panel implements Part {
         lines.add(SidebarPanel.row(SidebarPanel.icon(Icon.BOAT, pack) + SidebarPanel.WHITE + journal.boat.label, pack));
         lines.add(SidebarPanel.labelled(
                 Icon.MAP, SidebarPanel.GREEN + Voyage.percent(journal) + "%", pack, "Odkryte morze", "Odkryte"));
+        Tasks.next(journal)
+                .ifPresent(task -> lines.add(
+                        SidebarPanel.row(SidebarPanel.icon(Icon.STAR, pack) + SidebarPanel.GOLD + task.brief, pack)));
         lines.add(SidebarPanel.divider(pack));
         if (profile != null) {
             lines.addAll(SidebarPanel.footer(profile, online, today, pack));

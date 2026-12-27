@@ -86,21 +86,34 @@ def star():
     return image.resize((SIZE, SIZE), Image.LANCZOS)
 
 
+def corners(part):
+    """The eight corners of a part of a model where the game draws them: most parts of the rods are turned themselves."""
+    import math
+
+    out, own = [], part.get("rotation")
+    for i in range(8):
+        at = [part[("from", "to")[i >> k & 1]][k] for k in range(3)]
+        if own:
+            k = "xyz".index(own["axis"])
+            u, v, angle, middle = (k + 1) % 3, (k + 2) % 3, math.radians(own["angle"]), own["origin"]
+            p, q = at[u] - middle[u], at[v] - middle[v]
+            at[u], at[v] = middle[u] + p * math.cos(angle) - q * math.sin(angle), middle[v] + p * math.sin(angle) + q * math.cos(angle)
+        out.append(at)
+    return out
+
+
 def turned(shapes, tilt, turn, room):
     """How the game has to turn, move and scale a model of several parts so that it fills ``room`` pixels of a slot."""
     import math
 
-    corners = [e[end] for shape in shapes for e in shape.get("elements", []) for end in ("from", "to")]
-    if not corners:
-        return None
     a, t = math.radians(turn), math.radians(tilt)
     seen = []
-    low, top = [min(c[i] for c in corners) for i in range(3)], [max(c[i] for c in corners) for i in range(3)]
-    for i in range(8):
-        x, y, z = (((low, top)[i >> k & 1][k]) - 8 for k in range(3))
+    for x, y, z in (at for shape in shapes for part in shape.get("elements", []) for at in corners(part)):
+        x, y, z = x - 8, y - 8, z - 8
         x, z = x * math.cos(a) + z * math.sin(a), -x * math.sin(a) + z * math.cos(a)
-        y = y * math.cos(t) - z * math.sin(t)
-        seen.append((x, y))
+        seen.append((x, y * math.cos(t) - z * math.sin(t)))
+    if not seen:
+        return None
     wide = max(p[0] for p in seen) - min(p[0] for p in seen)
     high = max(p[1] for p in seen) - min(p[1] for p in seen)
     size = min(room / max(wide, .1), room / max(high, .1), 4)
@@ -159,9 +172,11 @@ def names(table):
 def things(g):
     import glob
 
+    import lowisko_bait
+
     models = os.path.join(g.NS, "models", "item", "lowisko")
     for rod in names("Rod"):
-        thing(g, f"wedka_{rod}", [[f"wedka_{rod}"]], "minecraft:item/fishing_rod", 20, -50)
+        thing(g, f"wedka_{rod}", [[f"wedka_{rod}"]], "minecraft:item/fishing_rod", 10, -24)
     for boat in names("Boat"):
         parts = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(models, f"lodka_{boat}_*.json")))
         hull = [p for p in parts if p.endswith("_kadlub")]
@@ -170,6 +185,8 @@ def things(g):
         thing(g, f"dodatek_{upgrade}", [[f"czesc_{upgrade}"]], "minecraft:item/chest_minecart", 20, -32)
     for lure in names("Lure"):
         thing(g, f"przyneta_{lure}", [[f"haczyk_{lure}"]], "minecraft:item/bread", 10, -20)
+    for name in lowisko_bait.models():
+        thing(g, name, [[name]], "minecraft:item/bundle", *lowisko_bait.look(name))
     for giant in names("Giant"):
         parts = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(models, f"wielka_{giant}_*.json")))
         for look, dark in (("ikona", False), ("cien", True)):
@@ -220,6 +237,7 @@ MARKS = {
 
 
 def build(g):
+    import lowisko_bait
     import lowisko_charms
     import lowisko_lures
     import lowisko_treasure
@@ -230,6 +248,7 @@ def build(g):
     lowisko_charms.items(g, turned)
     lowisko_upgrades.build(g)
     lowisko_lures.build(g)
+    lowisko_bait.build(g, turned)
     lowisko_treasure.build(g)
     things(g)
     marks(g)

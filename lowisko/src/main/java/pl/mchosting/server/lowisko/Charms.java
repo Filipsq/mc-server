@@ -16,8 +16,7 @@ import org.bukkit.inventory.ItemStack;
 import pl.mchosting.server.api.UnderConstruction;
 
 /**
- * What the tree of skills puts into the hotbar: the horn that calls a big fish, the gull that carries fish to the market
- * and the golden fish with its wishes.
+ * What the tree of skills puts into the hotbar: the horn that calls a big fish and the golden fish with its wishes.
  */
 final class Charms implements Part {
 
@@ -48,16 +47,13 @@ final class Charms implements Part {
         }
         // Minutes are exact enough for a line on an item.
         long minutes = Math.max(0, Math.ceilDiv(journal.horn - now(), 60));
-        List<Object> look = List.of(journal.can(Skill.ROG), minutes, journal.can(Skill.MEWA), journal.wishes);
+        List<Object> look = List.of(journal.can(Skill.ROG), minutes, journal.wishes);
         List<Object> before = shown.put(player.getUniqueId(), look);
         if (look.equals(before)) {
             return;
         }
         if (journal.can(Skill.ROG)) {
             player.getInventory().setItem(Hotbar.HORN, horn(minutes));
-        }
-        if (journal.can(Skill.MEWA)) {
-            player.getInventory().setItem(Hotbar.GULL, gull());
         }
         player.getInventory().setItem(Hotbar.WISH, journal.wishes == 0 ? null : golden(journal.wishes));
     }
@@ -73,13 +69,6 @@ final class Charms implements Part {
         item.editMeta(meta -> meta.lore(List.of(
                 Texts.item("<gray>Zadmij na łódce, a przypłynie wielka ryba."),
                 Texts.item(minutes == 0 ? "<#7beb80>Gotowy!" : "<gray>Odpoczywa jeszcze <white>" + minutes + " min"))));
-        return item;
-    }
-
-    private ItemStack gull() {
-        ItemStack item = thing(Material.FEATHER, own("mewa"), "<#ffd257><b>Mewa kurier");
-        item.editMeta(
-                meta -> meta.lore(List.of(Texts.item("<gray>Zaniesie Twoje ryby do rybaka, gdziekolwiek jesteś."))));
         return item;
     }
 
@@ -119,13 +108,6 @@ final class Charms implements Part {
         if (slot == Hotbar.HORN && journal.can(Skill.ROG)) {
             if (!busy) {
                 blow(player, journal);
-            }
-            return true;
-        }
-        if (slot == Hotbar.GULL && journal.can(Skill.MEWA)) {
-            if (!busy) {
-                Sounds.gull(player);
-                new NetWindow(game, player, journal, false).open();
             }
             return true;
         }

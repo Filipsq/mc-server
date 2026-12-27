@@ -98,16 +98,23 @@ final class Feast {
      *
      * @param lit the float lies in the light of a star, see {@link Stars}
      * @param waters whose fish swim there, see {@link Voyage#waters}
+     * @param grounds never near an island: an event brings the fish of the open sea with it
      */
     static Knack.Bite bite(
-            Occasion occasion, boolean lit, Island waters, Journal journal, Knack knack, RandomGenerator random) {
+            Occasion occasion,
+            boolean lit,
+            Island waters,
+            Grounds grounds,
+            Journal journal,
+            Knack knack,
+            RandomGenerator random) {
         Feast feast = journal.feast;
         feast.waited++;
         Island market = journal.farthest();
         Rarity least = occasion == Occasion.GWIAZDY && lit ? Rarity.EPICKA : Rarity.ZWYKLA;
-        int heft = occasion == Occasion.WIR ? HEFT : 0;
-        int luck = journal.luck();
-        Knack.Bite bite = knack.bite(waters, market, least, heft, journal, random);
+        Grounds here = occasion == Occasion.WIR ? grounds.heavier(HEFT) : grounds;
+        int luck = journal.luck() + here.luck();
+        Knack.Bite bite = knack.bite(waters, market, least, here, journal, random);
         Fish fish = bite.fish();
         // A mythic fish is better than every guest: the guest waits for the next bite.
         if (feast.waited >= GUEST && fish.species().rarity != Rarity.MITYCZNA) {
@@ -116,7 +123,7 @@ final class Feast {
                     guest(occasion, fish.species().rarity, luck, random),
                     fish.mutation(),
                     journal.rod.power,
-                    heft + journal.lure.heft,
+                    here.heft() + journal.lure.heft,
                     random);
             fish = Klaser.helps(guest, journal.album, random);
         }
@@ -127,11 +134,11 @@ final class Feast {
         }
         // In the middle between two guests.
         long chest = occasion == Occasion.GALEON && feast.waited == GUEST / 2
-                ? random.nextLong(CHEST_LEAST, CHEST_MOST + 1) * market.worth * (100 + luck) / 10_000
+                ? random.nextLong(CHEST_LEAST, CHEST_MOST + 1) * market.worth * (100 + journal.luck()) / 10_000
                 : bite.chest();
         Optional<Fish> second = bite.second();
         if (occasion == Occasion.LAWICA && second.isEmpty() && random.nextInt(DENSE) == 0) {
-            second = Optional.of(knack.bite(waters, journal, random).fish());
+            second = Optional.of(knack.bite(waters, grounds, journal, random).fish());
         }
         return new Knack.Bite(fish, second, chest, bite.sign() || chest > 0, market);
     }

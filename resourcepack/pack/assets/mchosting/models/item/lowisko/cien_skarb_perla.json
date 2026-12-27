@@ -1,1 +1,1 @@
-{"parent":"mchosting:item/lowisko/skarb_perla","display":{"gui":{"rotation":[16,-24,0],"translation":[-0.3,0.87,0],"scale":[0.734,0.734,0.734]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}
+{"parent":"mchosting:item/lowisko/skarb_perla","display":{"gui":{"rotation":[16,-24,0],"translation":[-1.01,0.58,0],"scale":[0.83,0.83,0.83]}},"textures":{"p":"mchosting:item/lowisko/paleta_cien"}}

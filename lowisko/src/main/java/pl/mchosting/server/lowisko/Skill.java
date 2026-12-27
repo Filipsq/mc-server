@@ -58,7 +58,10 @@ enum Skill {
             "co %d. branie",
             80,
             50),
-    MEWA(Branch.HANDEL, "Mewa kurier", "Zawołaj mewę z paska na dole i sprzedaj ryby z każdego miejsca na morzu."),
+    MEWA(
+            Branch.HANDEL,
+            "Mewa zwiadowca",
+            "Na łódce strzałka pokazuje, gdzie krążą ptaki. Pod nimi ryby biorą szybciej i lepiej."),
     RYBKA(Branch.HANDEL, "Złota Rybka", "Co setna ryba to Złota Rybka. Spełni jedno z trzech życzeń."),
 
     KORONA("Mały Lewiatan", "Umiesz wszystko! Obok Twojej łódki pływa Twój własny mały Lewiatan.");
