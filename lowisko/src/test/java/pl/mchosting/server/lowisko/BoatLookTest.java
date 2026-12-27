@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -32,12 +33,11 @@ class BoatLookTest {
     }
 
     @Test
-    void aBetterBoatIsBigger() {
-        for (Boat boat : Boat.values()) {
-            if (boat.ordinal() > 0) {
-                assertTrue(BoatLook.of(boat).length()
-                        >= BoatLook.of(Boat.values()[boat.ordinal() - 1]).length());
-            }
+    void onTheWayThroughTheGameEveryBoatIsBigger() {
+        double before = 0;
+        for (Boat boat : List.of(Boat.TRATWA, Boat.LODZ, Boat.KUTER, Boat.PAROWIEC, Boat.FREGATA)) {
+            assertTrue(BoatLook.of(boat).length() > before, boat.label);
+            before = BoatLook.of(boat).length();
         }
     }
 

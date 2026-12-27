@@ -121,7 +121,7 @@ final class Wake {
                     play(world, middle, Sound.BLOCK_FIRE_EXTINGUISH, 0.05f, 0.55f + random.nextFloat() * 0.1f);
                 }
             }
-            case TRATWA, ZAGLOWKA, FREGATA, WIDMO -> {}
+            default -> {}
         }
     }
 

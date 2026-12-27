@@ -16,7 +16,7 @@ final class BoatWindow extends Window {
     private static final int MIDDLE = 28;
 
     /** The fastest boat with the best engine, for the length of the bar. */
-    private static final double FASTEST = 14;
+    private static final double FASTEST = 15;
 
     private static final Material[] TOOLS = {
         Material.PRISMARINE_SHARD, Material.BARREL, Material.LANTERN, Material.HEART_OF_THE_SEA, Material.LEAD
@@ -35,6 +35,7 @@ final class BoatWindow extends Window {
         this.boat = boat;
         this.upgrade = upgrade;
         this.fleet = Arrays.stream(Boat.values())
+                .filter(one -> boat == null || one.kind == boat.kind)
                 .filter(one -> one.price > 0 || journal.boats.contains(one))
                 .toList();
     }

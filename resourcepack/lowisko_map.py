@@ -11,6 +11,8 @@ Run it alone (python3 resourcepack/lowisko_map.py) to make only these files agai
 import os
 import sys
 
+import lowisko_smooth as smooth
+
 SIZE = 32  # pixels of a mark; it covers 8 pixels of the map
 SHARP = 8  # drawn this many times larger, then made smaller
 
@@ -86,29 +88,13 @@ def star():
     return image.resize((SIZE, SIZE), Image.LANCZOS)
 
 
-def corners(part):
-    """The eight corners of a part of a model where the game draws them: most parts of the rods are turned themselves."""
-    import math
-
-    out, own = [], part.get("rotation")
-    for i in range(8):
-        at = [part[("from", "to")[i >> k & 1]][k] for k in range(3)]
-        if own:
-            k = "xyz".index(own["axis"])
-            u, v, angle, middle = (k + 1) % 3, (k + 2) % 3, math.radians(own["angle"]), own["origin"]
-            p, q = at[u] - middle[u], at[v] - middle[v]
-            at[u], at[v] = middle[u] + p * math.cos(angle) - q * math.sin(angle), middle[v] + p * math.sin(angle) + q * math.cos(angle)
-        out.append(at)
-    return out
-
-
 def turned(shapes, tilt, turn, room):
     """How the game has to turn, move and scale a model of several parts so that it fills ``room`` pixels of a slot."""
     import math
 
     a, t = math.radians(turn), math.radians(tilt)
     seen = []
-    for x, y, z in (at for shape in shapes for part in shape.get("elements", []) for at in corners(part)):
+    for x, y, z in (at for shape in shapes for part in shape.get("elements", []) for at in smooth.corners(part)):
         x, y, z = x - 8, y - 8, z - 8
         x, z = x * math.cos(a) + z * math.sin(a), -x * math.sin(a) + z * math.cos(a)
         seen.append((x, y * math.cos(t) - z * math.sin(t)))
@@ -137,6 +123,18 @@ def whole(g, name):
     return shape
 
 
+def tints(g, name):
+    """What a player can paint is painted in this picture too."""
+    import json
+
+    path = os.path.join(g.NS, "items", "lowisko", f"{name}.json")
+    if not name or not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        found = json.load(f)["model"]
+    return {"tints": found["tints"]} if "tints" in found else {}
+
+
 def thing(g, name, candidates, plain, tilt, turn):
     """``mala_`` for a slot and ``duza_`` for the big picture of a window: our own model if it is there already, or one of the game."""
     for parts in candidates:
@@ -152,7 +150,7 @@ def thing(g, name, candidates, plain, tilt, turn):
             parent = f"mchosting:item/lowisko/{part}" if part else plain
             file = f"{look}{name}" + (f"_{len(pieces)}" if len(parts) > 1 else "")
             g.write_json({"parent": parent, "display": {"gui": gui}}, "models", "item", "lowisko", file + ".json", compact=True)
-            pieces.append({"type": "minecraft:model", "model": f"mchosting:item/lowisko/{file}"})
+            pieces.append({"type": "minecraft:model", "model": f"mchosting:item/lowisko/{file}"} | tints(g, part))
         shown = pieces[0] if len(pieces) == 1 else {"type": "minecraft:composite", "models": pieces}
         g.write_json({"model": shown} | ({"oversized_in_gui": True} if room > 16 else {}), "items", "lowisko", f"{look}{name}.json", compact=True)
 

@@ -25,8 +25,16 @@ import org.joml.Vector3f;
  *
  * @param seats where players sit, the captain first
  * @param smoke the top of the funnel
+ * @param coats the colours from the shipyard of what a player may paint: the hull, its trim and the sail or the roof; none for
+ *     a boat that cannot be painted
  */
-record BoatLook(double length, double width, List<Vector3f> seats, List<Piece> pieces, Optional<Vector3f> smoke) {
+record BoatLook(
+        double length,
+        double width,
+        List<Vector3f> seats,
+        List<Piece> pieces,
+        Optional<Vector3f> smoke,
+        List<Integer> coats) {
 
     /** How a piece moves against the hull. */
     enum Motion {
@@ -39,6 +47,12 @@ record BoatLook(double length, double width, List<Vector3f> seats, List<Piece> p
         RUDDER,
         /** Rolls like the wheel of a mill. */
         WHEEL,
+        /** Turns around the way ahead, the faster the boat, the faster too. */
+        SCREW,
+        /** A flag at its pole, which is its joint. */
+        FLAG,
+        /** Turns slowly around its post all the time. */
+        RADAR,
         /** The white water, which grows with the speed. */
         FOAM
     }
@@ -91,12 +105,19 @@ record BoatLook(double length, double width, List<Vector3f> seats, List<Piece> p
                     place(part.getAsJsonArray("joint")),
                     part.get("scale").getAsFloat()));
         }
+        List<Integer> coats = new ArrayList<>();
+        if (row.has("coats")) {
+            row.getAsJsonArray("coats")
+                    .forEach(colour ->
+                            coats.add(Integer.parseInt(colour.getAsString().substring(1), 16)));
+        }
         return new BoatLook(
                 row.get("length").getAsDouble(),
                 row.get("width").getAsDouble(),
                 List.copyOf(seats),
                 List.copyOf(pieces),
-                Optional.ofNullable(row.getAsJsonArray("smoke")).map(BoatLook::place));
+                Optional.ofNullable(row.getAsJsonArray("smoke")).map(BoatLook::place),
+                List.copyOf(coats));
     }
 
     /** The game draws an item turned around by half a circle, so both sides change. */

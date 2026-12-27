@@ -328,6 +328,9 @@ final class Vessel {
                 own.rotateY((float) Math.toRadians(Math.clamp(hull.spin() * 14, -40, 40) + 3 * Math.sin(ticks * 0.05)))
                         .rotateX(-0.42f);
             case WHEEL -> own.rotateX((float) Math.toRadians(roll));
+            case SCREW -> own.rotateZ((float) Math.toRadians(roll * 2));
+            case FLAG -> own.rotateY((float) (0.12 + 0.2 * Math.sin(ticks * 0.13) + 0.1 * Math.sin(ticks * 0.31)));
+            case RADAR -> own.rotateY((float) (ticks * 0.06));
             // The blade goes back in the water and forward over it.
             case OAR_LEFT -> oar(own, 1, rows);
             case OAR_RIGHT -> oar(own, -1, rows);

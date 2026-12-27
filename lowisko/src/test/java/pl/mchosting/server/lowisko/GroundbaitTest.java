@@ -62,14 +62,17 @@ final class GroundbaitTest {
     }
 
     @Test
-    void everyBoatHasMoreRoomAndIceMakesMoreOfIt() {
+    void onTheWayThroughTheGameEveryBoatHasMoreRoomAndIceMakesMoreOfIt() {
         int before = 0;
-        for (Boat boat : Boat.values()) {
+        for (Boat boat : List.of(Boat.TRATWA, Boat.LODZ, Boat.KUTER, Boat.PAROWIEC, Boat.FREGATA)) {
             assertTrue(boat.hold > before, boat.label);
             before = boat.hold;
+        }
+        for (Boat boat : Boat.values()) {
             assertEquals(boat.hold, boat.holds(0));
             for (int level = 1; level <= Upgrade.LADOWNIA.most(); level++) {
-                assertTrue(boat == Boat.TRATWA || boat.holds(level) > boat.holds(level - 1), boat.label + " " + level);
+                // A hold for three or four fish is too small to grow with every level.
+                assertTrue(boat.hold < 5 || boat.holds(level) > boat.holds(level - 1), boat.label + " " + level);
                 assertFalse(Upgrade.LADOWNIA.step(level).isEmpty());
             }
             assertEquals(2 * boat.hold, boat.holds(Upgrade.LADOWNIA.most()));

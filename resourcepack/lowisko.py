@@ -21,6 +21,8 @@ import math
 import os
 import sys
 
+import lowisko_smooth as smooth
+
 FOLDER = "lowisko"
 ISLANDS = ("zatoka", "fiord", "wulkan", "miasto")  # besides the port; the same names as in Island.java
 MUTATIONS = ("blyszczaca", "lodowa", "zlota", "widmowa")
@@ -45,6 +47,26 @@ class Fish:
     def __init__(self, pivot):
         self.pivot = pivot  # z of the joint of the tail, counted from the middle; the same number is in Species.java
         self.body, self.tail = {}, {}
+        self.slats = {"cialo": [], "ogon": []}  # turned boxes, see lowisko_smooth.py
+
+    def ray(self, a, b, wide, colour, thick=.8, tail=False, mirror=False, roll=0, sides=smooth.SIDES, over=0):
+        """A smooth stick or a strip of a fin between two points, (z, y) in the middle of the fish or (x, y, z) anywhere:
+        wide is its size in the plane of a middle fin, thick the other one. Give strips that lie over each other a
+        slightly different thick, or their colours flicker."""
+        a, b = ((0, p[1], p[0]) if len(p) == 2 else p for p in (a, b))
+        slat = smooth.bar(a, b, thick, wide, colour, roll, sides, over)
+        self.slats["ogon" if tail else "cialo"] += [slat, slat.mirrored()] if mirror else [slat]
+
+    def fan(self, roots, tips, wide, colour, edge=None, thick=.8, tail=False, mirror=False):
+        """A fin of rays: each goes from its place between the two roots to one of the tips; edge colours the last bit."""
+        for i, tip in enumerate(tips):
+            t = i / max(1, len(tips) - 1)
+            root = tuple(p + (q - p) * t for p, q in zip(*roots))
+            flat = thick + i % 3 * .04
+            self.ray(root, tip, wide, colour(i) if callable(colour) else colour, flat, tail, mirror)
+            if edge:
+                near = tuple(p + (q - p) * .82 for p, q in zip(root, tip))
+                self.ray(near, tuple(p + (q - p) * 1.04 for p, q in zip(root, tip)), wide * 1.02, edge, flat + .06, tail, mirror)
 
     def torso(self, length, high, wide, peak, colour, nose=.5, thin=.22):
         """The body from the nose (-length/2) to the joint; both sides are the same."""
@@ -320,18 +342,21 @@ def shape(cubes, solid, inner, axes):
     return found
 
 
-def model(cubes, palette, picture="paleta"):
+def model(cubes, palette, picture="paleta", slats=()):
     solid = {p for p, colour in cubes.items() if "~" not in colour}
     unseen = {p for p in solid if all((p[0] + a, p[1] + b, p[2] + c) in solid for a, b, c in SIDES.values())}
     best = min((shape(cubes, solid, inner, axes) for axes in itertools.permutations(range(3)) for inner in (unseen, set())),
                key=lambda found: sum(len(box[3]) for box in found))
     elements = []
-    # Glass comes last: the game draws a model in this order, and what is behind the glass has to be there first.
-    for low, high, colour, seen in sorted(best, key=lambda box: "~" in box[2]):
+    for low, high, colour, seen in best:
         box = {"from": [v + 8 for v in low], "to": [v + 9 for v in high],
                "faces": {side: {"texture": "#p", "uv": palette.uv(colour)} for side in seen}}
-        light = int(colour.partition("*")[2] or 0)
-        elements.append(box | {"light_emission": light} if light else box)
+        elements.append((colour, box))
+    for slat in slats:
+        elements.append((slat.tone(slat.sides[0]), smooth.element(slat, lambda c: {"texture": "#p", "uv": palette.uv(c)})))
+    # Glass comes last: the game draws a model in this order, and what is behind the glass has to be there first.
+    elements.sort(key=lambda found: "~" in found[0])
+    elements = [box | ({"light_emission": int(colour.partition("*")[2])} if "*" in colour else {}) for colour, box in elements]
     return {"textures": {"p": f"mchosting:item/{FOLDER}/{picture}"}, "elements": elements}
 
 
@@ -440,8 +465,8 @@ def bar(g, Image, ImageDraw):
 def shown(sculptures, wide, high, lift):
     """How the game turns, moves and scales a fish for a window, so that its picture fills wide by high pixels; lift moves it
     up from the middle of its slot. The body and the tail are shown the same way, so together they are the whole fish."""
-    corners = [[(box["from"], box["to"])[i >> k & 1][k] - 8 for k in range(3)]
-               for sculpture in sculptures for box in sculpture["elements"] for i in range(8)]
+    corners = [[v - 8 for v in corner] for sculpture in sculptures for box in sculpture["elements"]
+               for corner in smooth.corners(box)]
     size = [max(c[i] for c in corners) - min(c[i] for c in corners) for i in range(3)]
     tilt, turn = (52 if size[0] > size[1] * 1.6 else 14), -62  # flat fish and crabs are shown more from above
     a, t = math.radians(turn), math.radians(tilt)
@@ -491,9 +516,11 @@ def page(g, name, fish, table):
         table[species] = {"pivot": animal.pivot, "faces": 0}
         sculptures = {}
         for part, cubes in (("cialo", animal.body), ("ogon", animal.tail)):
-            assert cubes, f"{species} has no {part}"
+            slats = animal.slats[part]
+            assert cubes or slats, f"{species} has no {part}"
             assert all(-24 <= v <= 23 for cube in cubes for v in cube), f"{species} is too big for a model"
-            sculptures[part] = model(cubes, palette, picture)
+            sculptures[part] = model(cubes, palette, picture, slats)
+            assert all(-16 <= v <= 32 for box in sculptures[part]["elements"] for v in box["from"] + box["to"]), f"{species} is too big"
         # In a slot there is room for the gems of the klaser below the fish; the large one is lower than its slot.
         small, large = shown(sculptures.values(), 15.6, 13.2, 1.3), shown(sculptures.values(), 40, 27, -8.5)
         icons(g, species, large, picture)

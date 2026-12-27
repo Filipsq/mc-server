@@ -968,5 +968,955 @@
         "model": "lodka_widmo_wyciagarka_4"
       }
     ]
+  },
+  "ponton": {
+    "length": 4.6,
+    "width": 1.7,
+    "seats": [
+      [
+        0.0,
+        0.9,
+        0.4
+      ],
+      [
+        0.0,
+        0.9,
+        1.4
+      ]
+    ],
+    "parts": [
+      {
+        "model": "lodka_ponton_kadlub",
+        "motion": "STILL",
+        "scale": 1.6,
+        "joint": [
+          0.0,
+          0.9,
+          0.0
+        ]
+      },
+      {
+        "model": "lodka_ponton_piana",
+        "motion": "FOAM",
+        "scale": 2.4533,
+        "joint": [
+          0,
+          0.02,
+          1.0733
+        ]
+      }
+    ],
+    "coats": [
+      "#9a4320",
+      "#f4f1e6"
+    ],
+    "fitted": [
+      {
+        "name": "naped",
+        "level": 1,
+        "model": "lodka_ponton_naped_1"
+      },
+      {
+        "name": "naped",
+        "level": 3,
+        "model": "lodka_ponton_naped_3"
+      },
+      {
+        "name": "naped",
+        "level": 5,
+        "model": "lodka_ponton_naped_5"
+      },
+      {
+        "name": "ladownia",
+        "level": 1,
+        "model": "lodka_ponton_ladownia_1"
+      },
+      {
+        "name": "ladownia",
+        "level": 3,
+        "model": "lodka_ponton_ladownia_3"
+      },
+      {
+        "name": "ladownia",
+        "level": 5,
+        "model": "lodka_ponton_ladownia_5"
+      },
+      {
+        "name": "latarnia",
+        "level": 1,
+        "model": "lodka_ponton_latarnia_1"
+      },
+      {
+        "name": "latarnia",
+        "level": 2,
+        "model": "lodka_ponton_latarnia_2"
+      },
+      {
+        "name": "latarnia",
+        "level": 3,
+        "model": "lodka_ponton_latarnia_3"
+      },
+      {
+        "name": "echosonda",
+        "level": 1,
+        "model": "lodka_ponton_echosonda_1"
+      },
+      {
+        "name": "echosonda",
+        "level": 2,
+        "model": "lodka_ponton_echosonda_2"
+      },
+      {
+        "name": "echosonda",
+        "level": 3,
+        "model": "lodka_ponton_echosonda_3"
+      },
+      {
+        "name": "wyciagarka",
+        "level": 1,
+        "model": "lodka_ponton_wyciagarka_1"
+      },
+      {
+        "name": "wyciagarka",
+        "level": 3,
+        "model": "lodka_ponton_wyciagarka_3"
+      },
+      {
+        "name": "wyciagarka",
+        "level": 4,
+        "model": "lodka_ponton_wyciagarka_4"
+      }
+    ]
+  },
+  "skuter": {
+    "length": 3.4,
+    "width": 1.257,
+    "seats": [
+      [
+        0.0,
+        0.887,
+        0.443
+      ]
+    ],
+    "parts": [
+      {
+        "model": "lodka_skuter_kadlub",
+        "motion": "STILL",
+        "scale": 1.1826,
+        "joint": [
+          0.0,
+          0.6652,
+          0.0
+        ]
+      },
+      {
+        "model": "lodka_skuter_piana",
+        "motion": "FOAM",
+        "scale": 1.8133,
+        "joint": [
+          0,
+          0.02,
+          0.7933
+        ]
+      }
+    ],
+    "coats": [
+      "#9a4320",
+      "#f4f1e6"
+    ],
+    "fitted": []
+  },
+  "motorowka": {
+    "length": 7.0,
+    "width": 2.587,
+    "seats": [
+      [
+        0.396,
+        0.883,
+        0.913
+      ],
+      [
+        -0.396,
+        0.883,
+        0.913
+      ],
+      [
+        0.0,
+        0.883,
+        2.283
+      ]
+    ],
+    "parts": [
+      {
+        "model": "lodka_motorowka_kadlub",
+        "motion": "STILL",
+        "scale": 2.4348,
+        "joint": [
+          0.0,
+          1.3696,
+          0.0
+        ]
+      },
+      {
+        "model": "lodka_motorowka_piana",
+        "motion": "FOAM",
+        "scale": 3.7333,
+        "joint": [
+          0,
+          0.02,
+          1.6333
+        ]
+      }
+    ],
+    "coats": [
+      "#9a4320",
+      "#f4f1e6"
+    ],
+    "fitted": [
+      {
+        "name": "naped",
+        "level": 1,
+        "model": "lodka_motorowka_naped_1"
+      },
+      {
+        "name": "naped",
+        "level": 3,
+        "model": "lodka_motorowka_naped_3"
+      },
+      {
+        "name": "naped",
+        "level": 5,
+        "model": "lodka_motorowka_naped_5"
+      },
+      {
+        "name": "ladownia",
+        "level": 1,
+        "model": "lodka_motorowka_ladownia_1"
+      },
+      {
+        "name": "ladownia",
+        "level": 3,
+        "model": "lodka_motorowka_ladownia_3"
+      },
+      {
+        "name": "ladownia",
+        "level": 5,
+        "model": "lodka_motorowka_ladownia_5"
+      },
+      {
+        "name": "latarnia",
+        "level": 1,
+        "model": "lodka_motorowka_latarnia_1"
+      },
+      {
+        "name": "latarnia",
+        "level": 2,
+        "model": "lodka_motorowka_latarnia_2"
+      },
+      {
+        "name": "latarnia",
+        "level": 3,
+        "model": "lodka_motorowka_latarnia_3"
+      },
+      {
+        "name": "echosonda",
+        "level": 1,
+        "model": "lodka_motorowka_echosonda_1"
+      },
+      {
+        "name": "echosonda",
+        "level": 2,
+        "model": "lodka_motorowka_echosonda_2"
+      },
+      {
+        "name": "echosonda",
+        "level": 3,
+        "model": "lodka_motorowka_echosonda_3"
+      },
+      {
+        "name": "wyciagarka",
+        "level": 1,
+        "model": "lodka_motorowka_wyciagarka_1"
+      },
+      {
+        "name": "wyciagarka",
+        "level": 3,
+        "model": "lodka_motorowka_wyciagarka_3"
+      },
+      {
+        "name": "wyciagarka",
+        "level": 4,
+        "model": "lodka_motorowka_wyciagarka_4"
+      }
+    ]
+  },
+  "scigacz": {
+    "length": 8.0,
+    "width": 2.957,
+    "seats": [
+      [
+        0.0,
+        1.043,
+        1.043
+      ],
+      [
+        0.0,
+        1.043,
+        2.435
+      ]
+    ],
+    "parts": [
+      {
+        "model": "lodka_scigacz_kadlub",
+        "motion": "STILL",
+        "scale": 2.7826,
+        "joint": [
+          0.0,
+          1.5652,
+          0.0
+        ]
+      },
+      {
+        "model": "lodka_scigacz_piana",
+        "motion": "FOAM",
+        "scale": 4.2667,
+        "joint": [
+          0,
+          0.02,
+          1.8667
+        ]
+      }
+    ],
+    "coats": [
+      "#9a4320",
+      "#f4f1e6"
+    ],
+    "fitted": [
+      {
+        "name": "naped",
+        "level": 1,
+        "model": "lodka_scigacz_naped_1"
+      },
+      {
+        "name": "naped",
+        "level": 3,
+        "model": "lodka_scigacz_naped_3"
+      },
+      {
+        "name": "naped",
+        "level": 5,
+        "model": "lodka_scigacz_naped_5"
+      },
+      {
+        "name": "ladownia",
+        "level": 1,
+        "model": "lodka_scigacz_ladownia_1"
+      },
+      {
+        "name": "ladownia",
+        "level": 3,
+        "model": "lodka_scigacz_ladownia_3"
+      },
+      {
+        "name": "ladownia",
+        "level": 5,
+        "model": "lodka_scigacz_ladownia_5"
+      },
+      {
+        "name": "latarnia",
+        "level": 1,
+        "model": "lodka_scigacz_latarnia_1"
+      },
+      {
+        "name": "latarnia",
+        "level": 2,
+        "model": "lodka_scigacz_latarnia_2"
+      },
+      {
+        "name": "latarnia",
+        "level": 3,
+        "model": "lodka_scigacz_latarnia_3"
+      },
+      {
+        "name": "echosonda",
+        "level": 1,
+        "model": "lodka_scigacz_echosonda_1"
+      },
+      {
+        "name": "echosonda",
+        "level": 2,
+        "model": "lodka_scigacz_echosonda_2"
+      },
+      {
+        "name": "echosonda",
+        "level": 3,
+        "model": "lodka_scigacz_echosonda_3"
+      },
+      {
+        "name": "wyciagarka",
+        "level": 1,
+        "model": "lodka_scigacz_wyciagarka_1"
+      },
+      {
+        "name": "wyciagarka",
+        "level": 3,
+        "model": "lodka_scigacz_wyciagarka_3"
+      },
+      {
+        "name": "wyciagarka",
+        "level": 4,
+        "model": "lodka_scigacz_wyciagarka_4"
+      }
+    ]
+  },
+  "smocza": {
+    "length": 10.5,
+    "width": 4.565,
+    "seats": [
+      [
+        0.0,
+        1.37,
+        0.913
+      ],
+      [
+        0.913,
+        1.37,
+        -1.141
+      ],
+      [
+        -0.913,
+        1.37,
+        -1.141
+      ],
+      [
+        0.913,
+        1.37,
+        -2.283
+      ],
+      [
+        -0.913,
+        1.37,
+        -2.283
+      ]
+    ],
+    "parts": [
+      {
+        "model": "lodka_smocza_kadlub",
+        "motion": "STILL",
+        "scale": 3.6522,
+        "joint": [
+          0.0,
+          2.0543,
+          0.0
+        ]
+      },
+      {
+        "model": "lodka_smocza_piana",
+        "motion": "FOAM",
+        "scale": 5.6,
+        "joint": [
+          0,
+          0.02,
+          2.45
+        ]
+      }
+    ],
+    "smoke": [
+      0.685,
+      5.022,
+      3.424
+    ],
+    "fitted": [
+      {
+        "name": "naped",
+        "level": 1,
+        "model": "lodka_smocza_naped_1"
+      },
+      {
+        "name": "naped",
+        "level": 3,
+        "model": "lodka_smocza_naped_3"
+      },
+      {
+        "name": "naped",
+        "level": 5,
+        "model": "lodka_smocza_naped_5"
+      },
+      {
+        "name": "ladownia",
+        "level": 1,
+        "model": "lodka_smocza_ladownia_1"
+      },
+      {
+        "name": "ladownia",
+        "level": 3,
+        "model": "lodka_smocza_ladownia_3"
+      },
+      {
+        "name": "ladownia",
+        "level": 5,
+        "model": "lodka_smocza_ladownia_5"
+      },
+      {
+        "name": "latarnia",
+        "level": 1,
+        "model": "lodka_smocza_latarnia_1"
+      },
+      {
+        "name": "latarnia",
+        "level": 2,
+        "model": "lodka_smocza_latarnia_2"
+      },
+      {
+        "name": "latarnia",
+        "level": 3,
+        "model": "lodka_smocza_latarnia_3"
+      },
+      {
+        "name": "echosonda",
+        "level": 1,
+        "model": "lodka_smocza_echosonda_1"
+      },
+      {
+        "name": "echosonda",
+        "level": 2,
+        "model": "lodka_smocza_echosonda_2"
+      },
+      {
+        "name": "echosonda",
+        "level": 3,
+        "model": "lodka_smocza_echosonda_3"
+      },
+      {
+        "name": "wyciagarka",
+        "level": 1,
+        "model": "lodka_smocza_wyciagarka_1"
+      },
+      {
+        "name": "wyciagarka",
+        "level": 3,
+        "model": "lodka_smocza_wyciagarka_3"
+      },
+      {
+        "name": "wyciagarka",
+        "level": 4,
+        "model": "lodka_smocza_wyciagarka_4"
+      }
+    ]
+  },
+  "trawler": {
+    "length": 10.5,
+    "width": 4.565,
+    "seats": [
+      [
+        0.0,
+        1.37,
+        0.913
+      ],
+      [
+        1.598,
+        1.37,
+        -1.141
+      ],
+      [
+        -1.598,
+        1.37,
+        -1.141
+      ]
+    ],
+    "parts": [
+      {
+        "model": "lodka_trawler_kadlub",
+        "motion": "STILL",
+        "scale": 3.6522,
+        "joint": [
+          0.0,
+          2.0543,
+          0.0
+        ]
+      },
+      {
+        "model": "lodka_trawler_piana",
+        "motion": "FOAM",
+        "scale": 5.6,
+        "joint": [
+          0,
+          0.02,
+          2.45
+        ]
+      }
+    ],
+    "smoke": [
+      0.685,
+      5.022,
+      3.424
+    ],
+    "fitted": [
+      {
+        "name": "naped",
+        "level": 1,
+        "model": "lodka_trawler_naped_1"
+      },
+      {
+        "name": "naped",
+        "level": 3,
+        "model": "lodka_trawler_naped_3"
+      },
+      {
+        "name": "naped",
+        "level": 5,
+        "model": "lodka_trawler_naped_5"
+      },
+      {
+        "name": "ladownia",
+        "level": 1,
+        "model": "lodka_trawler_ladownia_1"
+      },
+      {
+        "name": "ladownia",
+        "level": 3,
+        "model": "lodka_trawler_ladownia_3"
+      },
+      {
+        "name": "ladownia",
+        "level": 5,
+        "model": "lodka_trawler_ladownia_5"
+      },
+      {
+        "name": "latarnia",
+        "level": 1,
+        "model": "lodka_trawler_latarnia_1"
+      },
+      {
+        "name": "latarnia",
+        "level": 2,
+        "model": "lodka_trawler_latarnia_2"
+      },
+      {
+        "name": "latarnia",
+        "level": 3,
+        "model": "lodka_trawler_latarnia_3"
+      },
+      {
+        "name": "echosonda",
+        "level": 1,
+        "model": "lodka_trawler_echosonda_1"
+      },
+      {
+        "name": "echosonda",
+        "level": 2,
+        "model": "lodka_trawler_echosonda_2"
+      },
+      {
+        "name": "echosonda",
+        "level": 3,
+        "model": "lodka_trawler_echosonda_3"
+      },
+      {
+        "name": "wyciagarka",
+        "level": 1,
+        "model": "lodka_trawler_wyciagarka_1"
+      },
+      {
+        "name": "wyciagarka",
+        "level": 3,
+        "model": "lodka_trawler_wyciagarka_3"
+      },
+      {
+        "name": "wyciagarka",
+        "level": 4,
+        "model": "lodka_trawler_wyciagarka_4"
+      }
+    ]
+  },
+  "podwodna": {
+    "length": 8.5,
+    "width": 3.696,
+    "seats": [
+      [
+        0.0,
+        1.293,
+        0.739
+      ],
+      [
+        1.293,
+        1.293,
+        -0.924
+      ],
+      [
+        -1.293,
+        1.293,
+        -0.924
+      ]
+    ],
+    "parts": [
+      {
+        "model": "lodka_podwodna_kadlub",
+        "motion": "STILL",
+        "scale": 2.9565,
+        "joint": [
+          0.0,
+          1.663,
+          0.0
+        ]
+      },
+      {
+        "model": "lodka_podwodna_piana",
+        "motion": "FOAM",
+        "scale": 4.5333,
+        "joint": [
+          0,
+          0.02,
+          1.9833
+        ]
+      }
+    ],
+    "smoke": [
+      0.554,
+      4.065,
+      2.772
+    ],
+    "fitted": [
+      {
+        "name": "naped",
+        "level": 1,
+        "model": "lodka_podwodna_naped_1"
+      },
+      {
+        "name": "naped",
+        "level": 3,
+        "model": "lodka_podwodna_naped_3"
+      },
+      {
+        "name": "naped",
+        "level": 5,
+        "model": "lodka_podwodna_naped_5"
+      },
+      {
+        "name": "ladownia",
+        "level": 1,
+        "model": "lodka_podwodna_ladownia_1"
+      },
+      {
+        "name": "ladownia",
+        "level": 3,
+        "model": "lodka_podwodna_ladownia_3"
+      },
+      {
+        "name": "ladownia",
+        "level": 5,
+        "model": "lodka_podwodna_ladownia_5"
+      },
+      {
+        "name": "latarnia",
+        "level": 1,
+        "model": "lodka_podwodna_latarnia_1"
+      },
+      {
+        "name": "latarnia",
+        "level": 2,
+        "model": "lodka_podwodna_latarnia_2"
+      },
+      {
+        "name": "latarnia",
+        "level": 3,
+        "model": "lodka_podwodna_latarnia_3"
+      },
+      {
+        "name": "echosonda",
+        "level": 1,
+        "model": "lodka_podwodna_echosonda_1"
+      },
+      {
+        "name": "echosonda",
+        "level": 2,
+        "model": "lodka_podwodna_echosonda_2"
+      },
+      {
+        "name": "echosonda",
+        "level": 3,
+        "model": "lodka_podwodna_echosonda_3"
+      },
+      {
+        "name": "wyciagarka",
+        "level": 1,
+        "model": "lodka_podwodna_wyciagarka_1"
+      },
+      {
+        "name": "wyciagarka",
+        "level": 3,
+        "model": "lodka_podwodna_wyciagarka_3"
+      },
+      {
+        "name": "wyciagarka",
+        "level": 4,
+        "model": "lodka_podwodna_wyciagarka_4"
+      }
+    ]
+  },
+  "piracki": {
+    "length": 11.0,
+    "width": 4.065,
+    "seats": [
+      [
+        0.717,
+        2.391,
+        4.304
+      ],
+      [
+        -0.957,
+        2.391,
+        4.304
+      ],
+      [
+        1.196,
+        1.196,
+        -2.87
+      ],
+      [
+        -1.196,
+        1.196,
+        -2.87
+      ],
+      [
+        1.196,
+        1.196,
+        -0.957
+      ],
+      [
+        -1.196,
+        1.196,
+        -0.957
+      ]
+    ],
+    "parts": [
+      {
+        "model": "lodka_piracki_kadlub",
+        "motion": "STILL",
+        "scale": 3.8261,
+        "joint": [
+          0.0,
+          2.1522,
+          0.0
+        ]
+      },
+      {
+        "model": "lodka_piracki_dziob",
+        "motion": "STILL",
+        "scale": 3.8261,
+        "joint": [
+          0.0,
+          2.8696,
+          -6.6957
+        ]
+      },
+      {
+        "model": "lodka_piracki_fok",
+        "motion": "SAIL",
+        "scale": 3.8261,
+        "joint": [
+          0.0,
+          5.7391,
+          -2.1522
+        ]
+      },
+      {
+        "model": "lodka_piracki_grot",
+        "motion": "SAIL",
+        "scale": 3.8261,
+        "joint": [
+          0.0,
+          5.7391,
+          1.4348
+        ]
+      },
+      {
+        "model": "lodka_piracki_piana",
+        "motion": "FOAM",
+        "scale": 5.8667,
+        "joint": [
+          0,
+          0.02,
+          2.5667
+        ]
+      }
+    ],
+    "fitted": [
+      {
+        "name": "naped",
+        "level": 1,
+        "model": "lodka_piracki_naped_1"
+      },
+      {
+        "name": "naped",
+        "level": 3,
+        "model": "lodka_piracki_naped_3"
+      },
+      {
+        "name": "naped",
+        "level": 5,
+        "model": "lodka_piracki_naped_5"
+      },
+      {
+        "name": "ladownia",
+        "level": 1,
+        "model": "lodka_piracki_ladownia_1"
+      },
+      {
+        "name": "ladownia",
+        "level": 3,
+        "model": "lodka_piracki_ladownia_3"
+      },
+      {
+        "name": "ladownia",
+        "level": 5,
+        "model": "lodka_piracki_ladownia_5"
+      },
+      {
+        "name": "latarnia",
+        "level": 1,
+        "model": "lodka_piracki_latarnia_1"
+      },
+      {
+        "name": "latarnia",
+        "level": 2,
+        "model": "lodka_piracki_latarnia_2"
+      },
+      {
+        "name": "latarnia",
+        "level": 3,
+        "model": "lodka_piracki_latarnia_3"
+      },
+      {
+        "name": "echosonda",
+        "level": 1,
+        "model": "lodka_piracki_echosonda_1"
+      },
+      {
+        "name": "echosonda",
+        "level": 2,
+        "model": "lodka_piracki_echosonda_2"
+      },
+      {
+        "name": "echosonda",
+        "level": 3,
+        "model": "lodka_piracki_echosonda_3"
+      },
+      {
+        "name": "wyciagarka",
+        "level": 1,
+        "model": "lodka_piracki_wyciagarka_1"
+      },
+      {
+        "name": "wyciagarka",
+        "level": 3,
+        "model": "lodka_piracki_wyciagarka_3"
+      },
+      {
+        "name": "wyciagarka",
+        "level": 4,
+        "model": "lodka_piracki_wyciagarka_4"
+      }
+    ]
   }
 }

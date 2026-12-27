@@ -16,6 +16,7 @@ import sys
 
 import lowisko
 import lowisko_boats as boats
+import lowisko_boats_first as first
 from lowisko import FOLDER, SIDES, noise
 
 PICTURE = "paleta_eventy"
@@ -210,7 +211,7 @@ def burnt(name, cubes):
 
 def wreck():
     """The frigate again, older; the joints are those of BoatLook, in cubes of the ship."""
-    ship = boats.galleon("galeon", BROWN, "#a8792c", ("#cdbb92", "#b7a47a"), "#15131a", boats.WARM)
+    ship = first.galleon("galeon", BROWN, "#a8792c", ("#cdbb92", "#b7a47a"), "#15131a", boats.WARM)
     models = {}
     for part in ship.parts:
         cubes = {p: shining(colour) for p, colour in part.cubes.items()}
