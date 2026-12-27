@@ -30,7 +30,7 @@ def starybut():
     both(f, [(3, 12, 0), (3, 13, 0), (3, 12, 1), (4, 12, 0)], EYE)
     f.put(-2, 14, 2, 1, 15, 4, "#5fc4e0")
     f.put(-2, -4, 8, 1, -1, 9, "#5fc4e0", f.tail)  # through the hole in its heel
-    fan(f, 10, -2.5, 7, 5.5, "#5fc4e0", "#c9f0fa", notch=.3)
+    fan(f, 10, -2.5, 7, 5.5, "#5fc4e0", "#c9f0fa", notch=.3, strips=4)
     f.put(-6, 3, 5, -5, 9, 5, "#4f9a4a")
     f.put(5, -1, -4, 5, 3, -4, "#4f9a4a")
     return f
@@ -52,8 +52,8 @@ def osciak():
     both(f, [(4, 2, -12)], "#8fff7a*15")
     f.put(-1, 0, 9, 0, 1, 12, shade, f.tail)
     for s in (1, -1):
-        for i in range(4):
-            f.put(-1, min(s * (2 * i + 1), s * (2 * i + 2)), 11 + i * 2, 0, max(s * (2 * i + 1), s * (2 * i + 2)), 15 + i * 2, bone, f.tail)
+        for far, up in ((21, 9), (19, 5)):
+            strip(f, f.tail, (0, .4 * s, 11), (0, up * s, far), 1.7, 1.8 - up * .06, bone)
     return f
 
 
@@ -215,9 +215,7 @@ def polykacz():
     for x in (-4, -2, 1, 3):
         f.put(x, 3, -19, x, 4, -19, "#ffffff")
         f.put(x, -5, -19, x, -4, -19, "#ffffff")
-    ball(f, 0, 1, 5, 4, 5, 3.4, skin, power=3)
-    for z1, y, r in ((8, 1, 3), (12, 2, 2), (16, 3, 1)):
-        f.put(-r, y - r, z1, r - 1, y + r - 1, z1 + 3, skin if r != 2 else "#463a72", f.tail)
+    tube(f, [(4.4, 1, 4.8, 3.9), (8, 1.2, 3.6, 3.1), (12, 1.6, 2.4, 2.2), (16, 2.6, 1.6, 1.5), (21, 3.6, 1, 1)], lambda s, up, side, x, y, z: "#463a72" if .3 < s < .65 else skin, f.tail, more=0)
     f.put(-2, 2, 20, 1, 5, 22, "#ff6fd0*15", f.tail)  # a light at the end of its tail
     for z in (-15, -11, -7):
         both(f, [(4, 6, z)], DOT)
@@ -479,10 +477,8 @@ def gladiator():
         f.put(x, 1, -15, x, 2, -14, EYE)
     rod(f, [(2, 1, -14), (3, 4, -20), (4, 10, -23)], .5, light, mirror=True)
     split(f)
-    for turn in (-1, -.5, 0, .5, 1):
-        x, z = 5 * math.sin(turn), 5 * math.cos(turn)
-        for i in range(6):
-            f.put(math.floor(x * i / 5) - 1, -7 - i // 2, round(14 + z * i / 5), math.floor(x * i / 5) + 1, -6 - i // 2, round(14 + z * i / 5), "#ffb08a" if i == 5 else light if turn in (-.5, .5) else red, f.tail)
+    for i, turn in enumerate((-1, -.5, 0, .5, 1)):
+        strip(f, f.tail, (.6 * turn, -4.6, 12.4), (6.6 * math.sin(turn), -9, 13 + 7 * math.cos(turn)), 2.7, 1.6 - abs(turn) * .3, light if i % 2 else red, (0, 1, 0), tip="#ffb08a")
     return f
 
 
@@ -618,11 +614,10 @@ def atlantyda():
     wing(f, 7, 9, lambda s: (-9 - 4 * s, -9 + 4 * s, -3 + 6 * s), lambda i, z: "#3f6a9a" if i < 8 else DOT)
     f.eyes(-6, -16, 2, "#ffe36e*13")
     f.put(-6, -10, -21, 5, -10, -13, DEEP)
-    poly(f, [(11, 2), (15, 4), (19, 12), (23, 13), (22, 6), (18, 0)], DEEP2, f.tail, at=(-3, 2), step=2)
-    f.put(-4, 8, 18, 3, 9, 19, DOT, f.tail)
-    poly(f, [(2, 13), (12, 20), (12, 23), (2, 20)], DEEP2, f.tail, at=(4, 5), axis="y", mirror=True, step=2)
-    f.put(-3, -8, 13, 2, -3, 18, DEEP2, f.tail)
-    f.put(-2, -4, 16, 1, 5, 18, DEEP2, f.tail)
+    # The tail of a whale: it bends up behind the town.
+    tube(f, [(12, -6, 3, 3.4), (15.5, -5, 2.5, 2.8), (18, -1.5, 2, 2.2), (19, 2.4, 1.5, 1.6)], lambda t, up, side, x, y, z: DEEP2, f.tail)
+    for i, (x, y, z) in enumerate(((5, 4, 18.6), (8.6, 5.4, 19.6), (9.8, 7, 20.6))):
+        strip(f, f.tail, (.2, 2 + i * .5, 17.6 + i * .7), (x, y, z), 2.7, 1.5 - i * .15, "#3f6a9a" if i % 2 else DEEP2, (0, 1, -.45), mirror=True, tip=DOT if i == 2 else None)
     return f
 
 

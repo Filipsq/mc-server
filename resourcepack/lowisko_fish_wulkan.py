@@ -2,7 +2,7 @@
 import math
 
 from lowisko import EYE, SHINE
-from lowisko_fish import both, paint, rays
+from lowisko_fish import both, rays
 from lowisko_fish_kit import look
 from lowisko_fish_soft import Soft as Fish
 from lowisko_fish_soft import ball, drum, eye, fan, lathe, poly, ridge, rings, rod, soft, spot, strip, tube, wing
@@ -22,14 +22,11 @@ def flame(f, z, y, high, part=None, lean=0, wide=2):
         ball(f, 0, y + i + .5, z + back, r, .5, r, colour, part, power=6)
 
 
-def cracked(x, y, z):
-    """Rock with lava in its cracks."""
-    return LAVA if (z + 2 * (y // 3) + 40) % 7 == 0 and y % 3 or y % 6 == 0 and (z + 40) % 9 < 5 else ROCK
-
-
 def wegielek():
     f = Fish(7)
-    ball(f, 0, 0, 0, 6.4, 6.6, 7.6, lambda x, y, z: cracked(x, y, z) if z > -5 else ROCK2, power=3.4)
+    ball(f, 0, 0, 0, 6.4, 6.6, 7.6, lambda x, y, z: ROCK2 if y > 0 or z < -5 else ROCK, power=3.4)
+    for y1, z1, y2, z2 in ((3, 0, 3, 2), (0, 2, 3, 2), (0, 2, 0, 4), (-4, -3, -4, 1), (-4, 1, -2, 1)):  # cracks that glow
+        spot(f, y1, z1, y2, z2, LAVA if y1 != 3 else FIRE)
     flame(f, 1, 6, 6, wide=3, lean=2)
     f.put(-3, -4, -9, 2, -3, -8, FIRE)  # it grins
     f.put(-2, -3, -9, -2, -3, -9, ROCK)
@@ -73,16 +70,19 @@ def zapalka():
 
 def grzanka():
     f = Fish(8)
-    def c(x, y, z):
-        rim = max(abs(z + .5) / 8, abs(y + .5) / 7.4) > .84 or y > 5 and abs(z + .5) > 5
-        return "#8a4a1f" if rim else "#f6cf8a"
-    ball(f, 0, -1, 0, 2.6, 6.6, 8, c, power=7, smoothly=False)
-    ball(f, 0, 4, 0, 2.6, 4.4, 8.4, c, power=3, smoothly=False)
-    paint(f, lambda x, y, z: (z - y + 40) % 6 < 2 and -5 <= y <= 5 and -5 <= z <= 5, "#c98a45")  # from the grill
-    for x in (-4, 3):  # butter that melts
-        f.put(x, 1, 1, x, 5, 5, "#ffe45a")
-        f.put(x, -3, 2, x, 0, 2, "#ffe45a")
-        f.put(x, -1, 4, x, 0, 4, "#ffe45a")
+    crust = "#8a4a1f"
+    f.put(-3, -8, -8, 2, 4, 7, crust)
+    f.put(-3, 5, -9, 2, 8, 8, crust)
+    f.put(-3, 9, -7, 2, 9, 6, crust)
+    for x in (-4, 3):
+        f.put(x, -6, -6, x, 7, 5, "#f6cf8a")
+    for y, z in ((-3, -3), (-.5, -.5), (2, 2)):  # from the grill
+        for side in (1, -1):
+            strip(f, f.body, (3.55 * side, y - 2.6, z + 2.6), (3.55 * side, y + 3, z - 3), 1.2, 1.2, "#c98a45")
+    for x in (-5, 4):  # butter that melts
+        f.put(x, 2, 0, x, 6, 4, "#ffe45a")
+        f.put(x, -2, 1, x, 1, 1, "#ffe45a")
+        f.put(x, 0, 3, x, 1, 3, "#ffe45a")
     for z in (-3, 3):  # steam
         f.put(-1, 10, z, 0, 12, z, "#ffffff~120")
         f.put(-1, 13, z + 1, 0, 15, z + 1, "#ffffff~90")
@@ -157,8 +157,8 @@ def petarda():
     def c(x, y, z):
         return "#ffd23c" if z in (-6, 7) else "#ffffff" if -1 <= z <= 2 else "#e8202a"
     drum(f, "z", 0, 0, 0, 5.4, 8.6, c)
-    for i, r in enumerate((4.8, 4, 3, 2, 1.2)):  # its nose
-        drum(f, "z", 0, 0, -9 - i, r, .5, "#2f5fd0" if i < 4 else "#ffd23c")
+    rings(f, [((0, 0, z), (1, 0, 0), (0, 1, 0), r, r, 0) for z, r in ((-14, 1.3), (-12.8, 2.3), (-10.8, 3.9), (-8.4, 5.3))], "#2f5fd0", power=2, sides=12)  # its nose
+    f.put(-1, -1, -15, 0, 0, -14, "#ffd23c")
     for x in (-6, 5):
         for dy, dz in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
             f.put(x, dy - 1, 1 + dz, x, dy, 1 + dz, "#ffd23c")
@@ -176,7 +176,7 @@ def petarda():
 
 def dymek():
     f = Fish(7)
-    for x, y, z, r, tone in ((0, -1, 0, 6.2, "#b4adbc"), (0, 4, -3, 4.8, "#d6d0dc"), (0, 5, 4, 4.4, "#c6bfcd"), (0, -2, -6, 4.6, "#d6d0dc"),
+    for x, y, z, r, tone in ((0, -1, 0, 6.2, "#b4adbc"), (0, 4, -3, 4.8, "#d6d0dc"), (0, 4.2, 3.4, 4.8, "#c6bfcd"), (0, -2, -6, 4.6, "#d6d0dc"),
                              (0, -3, 5, 4.2, "#a49cae")):
         ball(f, x, y, z, r, r * .9, r, tone, power=3)
     f.put(-3, -8, -4, 2, -7, 4, FIRE)  # there is no smoke without fire
@@ -224,9 +224,9 @@ def kominiarz():
         both(f, [(3, -1, z), (3, -1, z + 1)], "#ffd23c")
     rod(f, [(0, 4, 2), (0, 13, 10)], 1, "#c98a45")  # a brush for chimneys
     drum(f, "x", 0, 15, 12, 4.4, 1, "#6a5f70")
-    for a in range(12):
-        y, z = 15 + 6.4 * math.sin(a * math.pi / 6), 12 + 6.4 * math.cos(a * math.pi / 6)
-        f.put(-1, round(y) - 1, round(z) - 1, 0, round(y), round(z), SOOT)
+    for a in range(10):
+        way = (0, math.sin(a * math.pi / 5), math.cos(a * math.pi / 5))
+        strip(f, f.body, tuple(m + 3.6 * w for m, w in zip((0, 15, 12), way)), tuple(m + 7.4 * w for m, w in zip((0, 15, 12), way)), 1.7, 1.5, SOOT)
     drum(f, "x", 0, 15, 12, 1.6, 2, "#ffd23c")
     ball(f, 0, 0, -10, 1.4, 1.4, 1.4, "#c4503a", power=4)
     fan(f, 9, 0, 7, 6, "#2b2630", "#c4202a", notch=.2)

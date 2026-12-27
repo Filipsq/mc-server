@@ -149,9 +149,9 @@ def szklana():
     ball(f, 0, 0, 0, 3.6, 8, 9.4, "#4fc4ff~62", keep=True)
     ball(f, 0, 0, -7, 3, 4, 3, "#dff9ff", power=2.4)
     for s in (1, -1):
-        poly(f, [(-2, 7 * s), (3, 12 * s), (9, 11 * s), (8, 3 * s)], "#7fe0ff~120", edge="#dff9ff")
+        poly(f, [(-2, 7 * s), (3, 12 * s), (9, 11 * s), (8, 3 * s)], "#a5ecff~175", edge="#dff9ff")
     f.put(-1, -1, 8, 0, 0, 9, bone, f.tail)
-    fan(f, 9, 0, 8, 7, "#7fe0ff~120", "#dff9ff")
+    fan(f, 9, 0, 8, 7, "#a5ecff~175", "#dff9ff")
     f.eyes(0, -8, 2, "#ffffff")
     return f
 
