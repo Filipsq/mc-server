@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowisko;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -15,10 +16,11 @@ final class StanceTest {
     /** A fish in the water in front of a pier, in pixels. */
     private static final Vector3f FISH = new Vector3f(0, -12, 100);
 
-    /** Half of the length of the parts of an arm and of a leg. */
-    private static final float ARM = 3;
+    /** How far below its own joint every part of a limb ends: there the next one begins, or it is the fist or the sole. */
+    private static final float UPPER = 4;
 
-    private static final float LEG = 3;
+    private static final float LOWER = 5;
+    private static final float LEG = 6;
 
     /** Whole fights, with what the body does in every tick of them. */
     private static void fights(Consumer<Stance> look) {
@@ -56,8 +58,8 @@ final class StanceTest {
         }
     }
 
-    private static Vector3f at(Matrix4f part, float x, float y, float z) {
-        return part.transformPosition(new Vector3f(x, y, z).mul(Stance.PIXEL)).div(Stance.PIXEL);
+    static Vector3f at(Matrix4f part, float x, float y, float z) {
+        return part.transformPosition(new Vector3f(x, y, z).div(16)).div(Stance.PIXEL);
     }
 
     @Test
@@ -75,24 +77,55 @@ final class StanceTest {
     /** The upper and the lower half of every arm and leg meet, and the feet stay on the planks. */
     @Test
     void theLimbsHoldTogether() {
-        Skin.Limb[][] pairs = {
-            {Skin.Limb.RIGHT_ARM, Skin.Limb.RIGHT_HAND},
-            {Skin.Limb.LEFT_ARM, Skin.Limb.LEFT_HAND},
-            {Skin.Limb.RIGHT_THIGH, Skin.Limb.RIGHT_SHIN},
-            {Skin.Limb.LEFT_THIGH, Skin.Limb.LEFT_SHIN}
-        };
         fights(stance -> {
-            for (Skin.Limb[] pair : pairs) {
-                float half = pair[0].name().contains("ARM") ? ARM : LEG;
-                float gap = at(stance.limb(pair[0]), 0, -half, 0).distance(at(stance.limb(pair[1]), 0, half, 0));
-                // A limb is four pixels wide, so what is bent still touches.
-                assertTrue(gap < 4.6f, pair[0] + " is " + gap + " pixels away from " + pair[1]);
-            }
+            holdTogether(stance, "in a fight");
             for (Skin.Limb shin : new Skin.Limb[] {Skin.Limb.RIGHT_SHIN, Skin.Limb.LEFT_SHIN}) {
-                float sole = at(stance.limb(shin), 0, -LEG, 0).y;
-                assertTrue(sole > -1.5f && sole < 3.5f, shin + " stands at " + sole);
+                assertEquals(0, at(stance.limb(shin), 0, -LEG, 0).y, 1, shin + " does not stand on the ground");
             }
         });
+    }
+
+    static void holdTogether(Stance stance, String when) {
+        for (Skin.Limb[] pair : PAIRS) {
+            float length = pair[0].name().contains("ARM") ? UPPER : LEG;
+            float gap = at(stance.limb(pair[0]), 0, -length, 0).distance(at(stance.limb(pair[1]), 0, 0, 0));
+            assertTrue(gap < 0.1f, pair[0] + " is " + gap + " pixels away from " + pair[1] + " " + when);
+        }
+    }
+
+    private static final Skin.Limb[][] PAIRS = {
+        {Skin.Limb.RIGHT_ARM, Skin.Limb.RIGHT_HAND},
+        {Skin.Limb.LEFT_ARM, Skin.Limb.LEFT_HAND},
+        {Skin.Limb.RIGHT_THIGH, Skin.Limb.RIGHT_SHIN},
+        {Skin.Limb.LEFT_THIGH, Skin.Limb.LEFT_SHIN}
+    };
+
+    /** When it comes running over the deck, up and down steps and around corners, it stays in one piece, too, and ends at its place. */
+    @Test
+    void itAlsoHoldsTogetherWhenItRuns() {
+        for (Boat boat : Boat.values()) {
+            for (BoatLook.Place place : BoatLook.of(boat).places()) {
+                if (place.run().isEmpty()) {
+                    continue;
+                }
+                Runup way = new Runup(RunupTest.pixels(place.run()));
+                Stance stance = new Stance(false);
+                stance.comes(way, Moves.RUNS);
+                for (int i = 0; i < 80; i++) {
+                    if (stance.runs()) {
+                        stance.take(stance.brakes() ? Moves.BRAKES : Moves.RUNS);
+                    }
+                    stance.tick(FISH);
+                    for (Skin.Limb limb : Skin.Limb.values()) {
+                        assertTrue(stance.limb(limb).isFinite(), boat + " " + limb);
+                    }
+                    holdTogether(stance, "on the way over " + boat);
+                }
+                assertFalse(stance.runs(), boat + " still runs");
+                Vector3f body = at(stance.limb(Skin.Limb.BODY), 0, 0, 0);
+                assertTrue(Math.hypot(body.x, body.z) < 8, boat + ": it stands at " + body);
+            }
+        }
     }
 
     /** Both hands are at the rod all the time, one of them at the crank when it reels. */
@@ -101,7 +134,7 @@ final class StanceTest {
         fights(stance -> {
             Vector3f grip = at(stance.rod(0), 0, 0, 0);
             for (Skin.Limb hand : new Skin.Limb[] {Skin.Limb.RIGHT_HAND, Skin.Limb.LEFT_HAND}) {
-                float away = at(stance.limb(hand), 0, -ARM, 0).distance(grip);
+                float away = at(stance.limb(hand), 0, -LOWER, 0).distance(grip);
                 assertTrue(away < 16, hand + " is " + away + " pixels away from the rod");
             }
         });

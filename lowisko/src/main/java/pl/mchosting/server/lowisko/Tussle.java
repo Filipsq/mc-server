@@ -56,8 +56,8 @@ final class Tussle {
 
     static final int TOP = LADDER[LADDER.length - 1];
 
-    /** Ticks until the first order. */
-    static final int OPENING = 20;
+    /** Ticks until the first order: so long the eyes fly behind the double, which comes running and gets hold of the ground. */
+    static final int OPENING = 30;
 
     static final int ANSWER = 9;
 

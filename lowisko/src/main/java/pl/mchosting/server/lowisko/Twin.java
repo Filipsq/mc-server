@@ -27,6 +27,9 @@ final class Twin {
 
     private static final int SMOOTH = 3;
 
+    /** The same for legs that run, or half of their steps would be lost. */
+    private static final int QUICK = 2;
+
     private final Plugin plugin;
     private final Player player;
     private final Location feet;
@@ -37,6 +40,8 @@ final class Twin {
 
     /** The last pose of every part: one that is sent a second time would begin its way anew and never arrive. */
     private final Map<ItemDisplay, Matrix4f> poses = new IdentityHashMap<>();
+
+    private int smooth = SMOOTH;
 
     /**
      * @param feet between the feet of the double; it looks where this looks
@@ -85,6 +90,15 @@ final class Twin {
         return stance;
     }
 
+    /** The place between its feet, also while it is on its way. */
+    Location feet() {
+        Vector3f at = stance.at();
+        double yaw = Math.toRadians(feet.getYaw());
+        double cos = Math.cos(yaw);
+        double sin = Math.sin(yaw);
+        return feet.clone().add(at.x * cos - at.z * sin, at.y, at.z * cos + at.x * sin);
+    }
+
     /** A place of the world as the stance counts it, see {@link Stance}. */
     Vector3f local(Location place) {
         Vector way = place.toVector().subtract(feet.toVector());
@@ -99,14 +113,16 @@ final class Twin {
     /**
      * @param fish where the line ends
      * @param sway how far the ground under it has moved since the beginning: a boat rocks
+     * @param quick whether it moves as fast as somebody who runs
      */
-    void tick(int ticks, Location fish, Vector sway) {
+    void tick(int ticks, Location fish, Vector sway, boolean quick) {
         Vector3f moved = local(feet.clone().add(sway));
         Vector3f end = local(fish).sub(moved);
         stance.tick(end);
-        if (ticks % BEAT != 0) {
+        if (!quick && ticks % BEAT != 0) {
             return;
         }
+        smooth = quick ? QUICK : SMOOTH;
         moved.mul(Stance.PIXEL);
         limbs.forEach((limb, display) -> move(display, stance.limb(limb).translateLocal(moved)));
         for (int i = 0; i < rod.length; i++) {
@@ -131,7 +147,7 @@ final class Twin {
             return;
         }
         // It does not grow out of the ground: the first pose is simply there.
-        display.setInterpolationDuration(last == null ? 0 : SMOOTH);
+        display.setInterpolationDuration(last == null ? 0 : smooth);
         display.setInterpolationDelay(0);
         display.setTransformationMatrix(pose);
     }

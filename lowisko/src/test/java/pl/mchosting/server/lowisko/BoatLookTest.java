@@ -10,6 +10,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.StreamSupport;
 import java.util.zip.CRC32;
+import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -86,6 +87,41 @@ class BoatLookTest {
             assertTrue(Math.abs(place.at().x) <= look.width() / 2, boat + " " + place);
             assertTrue(place.at().y > 0 && place.at().y < 3.6, boat + " " + place);
             assertTrue(place.eyes().behind() > 2 && place.eyes().above() > 2, boat + " " + place);
+        }
+    }
+
+    /** The double comes running over the deck: the way ends where it fights, does not lead over the water and has no holes. */
+    @ParameterizedTest
+    @EnumSource(Boat.class)
+    void toEveryPlaceThereIsAWayToRun(Boat boat) {
+        BoatLook look = BoatLook.of(boat);
+        for (BoatLook.Place place : look.places()) {
+            List<Vector3f> run = place.run();
+            assertTrue(run.size() > 1, boat + " has no way to " + place.at());
+            assertTrue(run.getLast().length() < 0.02, boat + " ends at " + run.getLast());
+            assertTrue(
+                    run.getFirst().length() > 0.4 && run.getFirst().length() < 4,
+                    boat + " begins at " + run.getFirst());
+            Vector3f left = new Vector3f(place.way().z, 0, -place.way().x);
+            for (int i = 0; i < run.size(); i++) {
+                Vector3f point = run.get(i);
+                Vector3f there = new Vector3f(place.at())
+                        .fma(point.x, left)
+                        .fma(point.z, place.way())
+                        .add(0, point.y, 0);
+                // Some of them are a little wider than the water that they want for themselves.
+                assertTrue(Math.abs(there.z) <= look.length() / 2 + 0.7, boat + " leaves the deck at " + there);
+                assertTrue(Math.abs(there.x) <= look.width() / 2 + 0.3, boat + " leaves the deck at " + there);
+                assertTrue(there.y > 0 && there.y < 3.8, boat + " runs at " + there);
+                if (i > 0) {
+                    Vector3f before = run.get(i - 1);
+                    assertTrue(Math.hypot(point.x - before.x, point.z - before.z) < 0.5, boat + " jumps to " + there);
+                }
+            }
+            if (place.wide() != null) {
+                assertTrue(place.wide().behind() > place.eyes().behind(), boat + " " + place);
+                assertTrue(place.wide().beside() * place.eyes().beside() >= 0, boat + " " + place);
+            }
         }
     }
 

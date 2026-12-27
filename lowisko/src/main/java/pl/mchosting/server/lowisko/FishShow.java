@@ -15,6 +15,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
  * A caught fish jumps out of the water, turns in front of the angler for a few seconds with its card beside it and
@@ -32,10 +33,16 @@ final class FishShow {
 
     private static final double HIGHER = 0.45;
 
+    /** Blocks between a fish that flies to the double and the eyes, that go around them below it meanwhile. */
+    private static final double OVERHEAD = 1.5;
+
     /** How far below the water it begins, so that it breaks through the top, and how steeply it looks up then, in radians. */
     private static final double BELOW = 0.35;
 
     private static final double STEEP = 1.15;
+
+    /** How far a ray is tilted, in radians: one sees it best from above. */
+    static final float FLAT = 0.75f;
 
     private static final int SHOWN = 80;
     private static final int LEAVE = 8;
@@ -98,6 +105,7 @@ final class FishShow {
     private final double level;
 
     private final boolean own;
+    private final double heavy;
 
     /** How many times larger than usual the card is. */
     private final double large;
@@ -112,7 +120,7 @@ final class FishShow {
         this(
                 plugin,
                 player,
-                new Trophy(eyes, eyes.clone().add(flat(eyes).multiply(away(fish, words))), -1, SHOWN, true),
+                new Trophy(eyes, eyes.clone().add(flat(eyes).multiply(away(fish, words))), -1, SHOWN, true, 0),
                 fish,
                 from,
                 words);
@@ -123,9 +131,11 @@ final class FishShow {
      *
      * @param side of the fish on which the angler sees its card: 1 on the right, -1 on the left
      * @param shown ticks that it stays there
-     * @param own the angler looks with their own eyes, and the map in their left hand covers the lower half of what they see
+     * @param own the angler looks with their own eyes, and the map in their left hand covers the lower half of what they see;
+     *     otherwise their double holds the fish ({@link Cheer})
+     * @param heavy how heavy it is for the double, 0 to 1
      */
-    record Trophy(Location eyes, Location stage, int side, int shown, boolean own) {}
+    record Trophy(Location eyes, Location stage, int side, int shown, boolean own, double heavy) {}
 
     FishShow(Plugin plugin, Player player, Trophy place, Fish fish, Location from, FishCard words) {
         this.plugin = plugin;
@@ -140,6 +150,7 @@ final class FishShow {
         this.side = place.side;
         this.level = eyes.getY();
         this.own = place.own;
+        this.heavy = place.heavy;
         this.large = large(place, fish, words);
         this.stage = place.stage.clone();
         // Both look the way the angler looks; the turning is part of the transformation.
@@ -151,7 +162,10 @@ final class FishShow {
         int above = Fanfare.worth(rarity) ? rarity.ordinal() - Rarity.EPICKA.ordinal() + 1 : 0;
         this.jump = JUMP + LONGER * above;
         this.end = jump + place.shown;
-        this.high = HIGH + HIGHER * above;
+        // From a high deck it would fly right past the eyes and hide the double, so it goes over them and comes down
+        // then.
+        double over = eyes.getY() + OVERHEAD + FishSize.of(fish.species().id()).up() * size;
+        this.high = Math.max(HIGH + HIGHER * above, own ? 0 : over - (from.getY() + stage.getY()) / 2);
         this.fanfare = above == 0
                 ? null
                 : new Fanfare(
@@ -265,7 +279,7 @@ final class FishShow {
         double eased = fanfare == null ? 1 - (1 - way) * (1 - way) : way * way * (3 - 2 * way);
         Location at = from.clone();
         at.add(stage.clone().subtract(from).toVector().multiply(eased));
-        at.add(0, Math.sin(Math.PI * way) * high + (way >= 1 ? Math.sin(now * 0.12) * 0.05 : 0), 0);
+        at.add(0, Math.sin(Math.PI * way) * high + (way < 1 ? 0 : floats(now - jump)), 0);
         at.subtract(0, below * (1 - way) * (1 - way), 0);
         body.teleport(at);
         tail.teleport(at);
@@ -273,23 +287,45 @@ final class FishShow {
         if (now > end) {
             grown = Math.max(0.02f, 1 - (now - end) / (float) LEAVE);
         }
-        // Seen from the side, it slowly swings to both sides; in the air it turns over once.
-        float turn = (float) (Math.PI / 2 + Math.sin(now * 0.05) * 0.55 + (1 - way) * Math.PI * 2);
+        // Seen from the side, with its nose to the card, it slowly swings to both sides; in the air it turns over once.
+        double swings = own ? Math.sin(now * 0.05) * 0.55 : struggles(now - jump);
+        float turn = (float) (-side * (Math.PI / 2 + swings) + (1 - way) * Math.PI * 2);
         float nose = (float) (STEEP * Math.cos(Math.PI / 2 * Math.min(1, way * 1.3)));
-        // Tilted so that the angler sees its back.
-        Matrix4f pose = new Matrix4f()
-                .rotateX(fish.species().flat ? -0.75f : -0.12f)
-                .rotateY(turn)
-                .rotateX(-nose)
-                .scale(size * grown);
+        Matrix4f pose = seen(turn).rotateX(-nose).scale(size * grown);
+        if (!own) {
+            // Held at its tail it swings around the hand and not around its middle.
+            FishSize model = FishSize.of(fish.species().id());
+            Vector3f grip = new Vector3f(0, (float) model.under(), (float) -model.back());
+            Vector3f hand = seen((float) (-side * Math.PI / 2)).scale(size).transformPosition(new Vector3f(grip));
+            pose.translateLocal(hand.sub(pose.transformPosition(grip)).mul((float) Math.pow(way, 4)));
+        }
         body.setInterpolationDelay(0);
         body.setTransformationMatrix(pose);
         // The game turns item models around, so what is behind the middle in the file is in front of it here.
         float joint = -fish.species().tail / 16f;
-        float wag = fish.species().spins() ? now * 0.3f : (float) Math.sin(now * (way < 1 ? 0.9 : 0.45)) * 0.4f;
+        float wag = fish.species().spins()
+                ? now * 0.3f
+                : (float) Math.sin(now * (way < 1 ? 0.9 : 0.45)) * (own || way < 1 ? 0.4f : 0.12f);
         tail.setInterpolationDelay(0);
         tail.setTransformationMatrix(
                 new Matrix4f(pose).translate(0, 0, joint).rotateY(wag).translate(0, 0, -joint));
+    }
+
+    /** It is turned around and tilted, so that the angler sees its back. */
+    private Matrix4f seen(float turn) {
+        return new Matrix4f().rotateX(fish.species().flat ? -FLAT : -0.12f).rotateY(turn);
+    }
+
+    /** How far a fish that is held by its tail turns its nose to the eyes, in radians: first it struggles, then it gives in. */
+    private static double struggles(int since) {
+        return -0.06
+                + 0.2 * Math.sin(since * 0.05)
+                + (since < 0 ? 0 : 0.2 * Math.sin(since * 0.9) * Math.exp(-since / 14.0));
+    }
+
+    /** Blocks that it is higher than its place: it hangs in the air, or goes up and down with the hand that holds it. */
+    private double floats(int since) {
+        return own ? Math.sin(since * 0.12) * 0.05 : Cheer.lifts(heavy, since);
     }
 
     /** It breaks through the top of the water, and on its way some of that still runs down from it. */

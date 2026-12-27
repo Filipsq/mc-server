@@ -41,8 +41,14 @@ final class Stance {
     private static final float FORE = 13;
     private static final float REEL = 11.5f;
 
-    /** How far from the middle of the body the open hand is that shows a fish. */
-    static final float SHOWS = 14;
+    /** Where a hand holds it that has it alone. */
+    private static final float ALONE = 6;
+
+    /** Pixels from the hips to the ground when nothing is bent. */
+    private static final float LEGS = 12;
+
+    /** Degrees that the shoulders turn against the legs in a run. */
+    private static final float SHOULDERS = 9;
 
     /**
      * What the angler does with their body.
@@ -58,6 +64,8 @@ final class Stance {
      * @param bend degrees that the pull bends it
      * @param reach pixels that the rod is away from the belly
      * @param nod degrees that the head looks up
+     * @param aside pixels that the end of its grip is to the right of the middle
+     * @param look degrees that the head looks to the right, besides what the body and the rod do with it
      */
     record Pose(
             double lean,
@@ -70,10 +78,28 @@ final class Stance {
             double pitch,
             double bend,
             double reach,
-            double nod) {
+            double nod,
+            double aside,
+            double look) {
+
+        /** With the rod in front of the belly. */
+        Pose(
+                double lean,
+                double twist,
+                double tilt,
+                double drop,
+                double back,
+                double stride,
+                double yaw,
+                double pitch,
+                double bend,
+                double reach,
+                double nod) {
+            this(lean, twist, tilt, drop, back, stride, yaw, pitch, bend, reach, nod, 0, 0);
+        }
 
         private double[] all() {
-            return new double[] {lean, twist, tilt, drop, back, stride, yaw, pitch, bend, reach, nod};
+            return new double[] {lean, twist, tilt, drop, back, stride, yaw, pitch, bend, reach, nod, aside, look};
         }
     }
 
@@ -81,7 +107,7 @@ final class Stance {
     static final Pose READY = new Pose(8, 0, 0, 1.2, 1, 8, 0, 46, 22, 0, -8);
 
     /** How fast every number of a pose follows, and how soon it stops swinging. */
-    private static final double[] STIFF = {0.17, 0.26, 0.2, 0.22, 0.2, 0.2, 0.34, 0.34, 0.34, 0.24, 0.25};
+    private static final double[] STIFF = {0.17, 0.26, 0.2, 0.22, 0.2, 0.2, 0.34, 0.34, 0.34, 0.24, 0.25, 0.24, 0.2};
 
     private static final double CALM = 0.58;
 
@@ -98,10 +124,26 @@ final class Stance {
     private double onCrank;
     private boolean reels;
 
-    /** Which hand shows what was caught, 1 the right one, -1 the left one and 0 none, and how far it is on its way. */
-    private int shows;
+    /** Which hand is not at the rod, 1 the right one and -1 the left one, how far it is on its way and where it goes. */
+    private int free = 1;
 
-    private double shown;
+    private boolean lets;
+    private double away;
+    private final Vector3f open = new Vector3f();
+    private boolean holds;
+
+    /** Where that hand is, and where it was when it began to go with the body or stopped that; how much of this is left. */
+    private final Vector3f hand = new Vector3f();
+
+    private final Vector3f before = new Vector3f();
+    private double turns;
+
+    /** The way on which it comes running, or null when it stands. */
+    private Runup comes;
+
+    /** How high it is in the air. */
+    private double hop;
+
     private double trembles;
     private int ticks;
 
@@ -109,6 +151,9 @@ final class Stance {
     private final Matrix4f[] rod = new Matrix4f[PIECES];
     private final Vector3f tip = new Vector3f();
     private final Vector3f pull = new Vector3f(0, -0.3f, 1);
+
+    /** From the place between its feet to the one where the fight is. */
+    private final Matrix4f root = new Matrix4f();
 
     Stance(boolean slim) {
         shoulder = slim ? 5.5 : 6;
@@ -133,12 +178,76 @@ final class Stance {
     }
 
     /**
-     * One hand lets the rod go and shows what was caught.
+     * One hand lets the rod go and moves with the body.
+     *
+     * @param side 1 the right hand, -1 the left one
+     * @param place where it goes, counted from the neck
+     */
+    void opens(int side, Vector3fc place) {
+        lets(side, place, false);
+    }
+
+    /**
+     * One hand lets the rod go and stays at a place, whatever the body does.
      *
      * @param side 1 the right hand, -1 the left one
      */
-    void shows(int side) {
-        shows = side;
+    void holds(int side, Vector3fc place) {
+        lets(side, place, true);
+    }
+
+    private void lets(int side, Vector3fc place, boolean stays) {
+        if (side != free && away > 0.05) {
+            return; // the other one has to be back first
+        }
+        free = side;
+        // From one place to the other it goes, it does not jump.
+        boolean there = lets && away > 0.05;
+        if (there && stays != holds) {
+            before.set(hand);
+            turns = 1;
+        }
+        open.lerp(place, there && stays == holds ? 0.4f : 1);
+        holds = stays;
+        lets = true;
+    }
+
+    /** Both hands are at the rod. */
+    void grips() {
+        lets = false;
+    }
+
+    /** It is in the air, so many pixels. */
+    void hops(double high) {
+        hop = high;
+    }
+
+    /** From now on it comes running on this way, and it already runs like this. */
+    void comes(Runup way, Pose pose) {
+        comes = way;
+        take(pose);
+        System.arraycopy(goal, 0, now, 0, now.length);
+        lay();
+    }
+
+    /** The place between its feet, in blocks from the one where the fight is. */
+    Vector3f at() {
+        return root.getTranslation(new Vector3f());
+    }
+
+    /** Whether it is still on its way. */
+    boolean runs() {
+        return comes != null;
+    }
+
+    /** Whether it has its heels in the ground, at the end of its way. */
+    boolean brakes() {
+        return comes != null && comes.brakes();
+    }
+
+    /** Whether a foot has come down right now. */
+    boolean steps() {
+        return comes != null && comes.steps();
     }
 
     /** One click of the reel. */
@@ -163,10 +272,16 @@ final class Stance {
             now[i] += speed[i];
         }
         onCrank += ((reels ? 1 : 0) - onCrank) * 0.35;
-        shown += ((shows == 0 ? 0 : 1) - shown) * 0.2;
+        away += ((lets ? 1 : 0) - away) * 0.28;
+        turns *= 0.66;
         crank += owed * 0.3;
         owed *= 0.7;
-        pull.set(place).sub(tip);
+        if (comes != null && !comes.tick()) {
+            comes = null;
+            grips();
+        }
+        pull.set(place).mul(PIXEL);
+        new Matrix4f(root).invert().transformPosition(pull).div(PIXEL).sub(tip);
         if (pull.lengthSquared() < 1) {
             pull.set(0, 0, 1);
         }
@@ -180,19 +295,34 @@ final class Stance {
         float twist = (float) now[1];
         float tilt = (float) now[2];
         Vector3f hips = new Vector3f(
-                (float) (-now[2] * 0.06), (float) (12 - now[3] - shake * 0.12), (float) (-now[4] - now[5] * 0.05));
+                (float) (-now[2] * 0.06), (float) (LEGS - now[3] - shake * 0.12), (float) (-now[4] - now[5] * 0.05));
+        float runs = comes == null ? 0 : (float) comes.runs();
+        root.identity();
+        if (comes != null) {
+            Vector3f at = comes.at().mul(PIXEL);
+            root.translation(at).rotateY(-rad((float) comes.heading()));
+            hips.y += runs * (float) comes.bounce();
+            twist += runs * SHOULDERS * (float) comes.swing();
+            double swing = comes.swing();
+            opens(-1, new Vector3f(6.4f, (float) (-8 + 1.8 * swing), (float) (1 + 5.5 * swing)));
+            if (comes.brakes()) {
+                grips();
+            }
+        }
+        root.translateLocal(0, (float) hop * PIXEL, 0);
         // Turned to the side, bent back and hanging over, in this order from the outside in.
         Matrix3f body = new Matrix3f().rotateY(-rad(twist)).rotateX(-rad(lean)).rotateZ(rad(tilt));
         put(Skin.Limb.BODY, hips, body);
         Vector3f neck = body.transform(new Vector3f(0, 12, 0)).add(hips);
         Matrix3f look = new Matrix3f()
-                .rotateY(-rad((float) (twist * 0.35 + now[6] * 0.4)))
+                .rotateY(-rad((float) (twist * 0.35 + now[6] * 0.4 * (1 - away) + now[12])))
                 .rotateX(-rad((float) now[10]))
                 .rotateZ(rad(tilt * 0.35f));
         put(Skin.Limb.HEAD, neck, look);
 
         // The end of the grip sits against the belly.
-        Vector3f butt = body.transform(new Vector3f(0, 3, 3 + (float) now[9])).add(hips);
+        Vector3f butt = body.transform(new Vector3f((float) -now[11], 3, 3 + (float) now[9]))
+                .add(hips);
         float yaw = rad((float) (now[6] + shake * 0.8));
         float pitch = rad((float) (now[7] + shake * 1.6));
         Vector3f along =
@@ -220,18 +350,27 @@ final class Stance {
                 .fma(-4.5f + 2.2f * (float) java.lang.Math.sin(angle), new Vector3f(right).cross(straight));
         grip.lerp(wheel, (float) onCrank);
         Vector3f fore = new Vector3f(butt).fma(FORE, straight);
-        if (shows != 0) {
-            Vector3f open =
-                    body.transform(new Vector3f(-shows * SHOWS, -3.2f, 4.5f)).add(neck);
-            (shows > 0 ? grip : fore).lerp(open, (float) shown);
+        if (away > 1e-3) {
+            Vector3f alone = new Vector3f(butt).fma(ALONE, straight);
+            Vector3f goes = holds
+                    ? new Vector3f(open)
+                    : body.transform(new Vector3f(open)).add(neck);
+            hand.set(goes.lerp(before, (float) turns));
+            (free > 0 ? fore : grip).lerp(alone, (float) away);
+            (free > 0 ? grip : fore).lerp(goes, (float) away);
         }
         arm(false, body, neck, grip);
         arm(true, body, neck, fore);
 
-        float ahead = (float) (now[5] * 0.55);
-        float behind = (float) (-now[5] * 0.45);
-        leg(true, body, hips, new Vector3f(3.2f, 0, ahead));
-        leg(false, body, hips, new Vector3f(-3.4f, 0, behind));
+        // In the air the feet come up a little to the body, the one behind more.
+        Vector3f ahead = new Vector3f(3.2f, (float) (hop * 0.25), (float) (now[5] * 0.55));
+        Vector3f behind = new Vector3f(-3.4f, (float) (hop * 0.55), (float) (-now[5] * 0.45 - hop * 0.5));
+        if (comes != null) {
+            ahead.lerp(comes.foot(true), runs);
+            behind.lerp(comes.foot(false), runs);
+        }
+        leg(true, body, hips, ahead);
+        leg(false, body, hips, behind);
     }
 
     /** Turns a direction towards the pull by an angle, but never beyond it. */
@@ -357,15 +496,15 @@ final class Stance {
 
     /** Where a part of the body is, for a display between the feet that looks at the fish. */
     Matrix4f limb(Skin.Limb limb) {
-        return new Matrix4f(limbs.get(limb));
+        return new Matrix4f(root).mul(limbs.get(limb));
     }
 
     Matrix4f rod(int piece) {
-        return new Matrix4f(rod[piece]);
+        return new Matrix4f(root).mul(rod[piece]);
     }
 
     /** The tip of the rod, in pixels. */
     Vector3f tip() {
-        return new Vector3f(tip);
+        return root.transformPosition(new Vector3f(tip).mul(PIXEL)).div(PIXEL);
     }
 }

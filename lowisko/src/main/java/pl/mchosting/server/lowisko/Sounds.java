@@ -9,7 +9,9 @@ import java.util.concurrent.TimeUnit;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
+import org.bukkit.SoundGroup;
 import org.bukkit.World;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
@@ -303,6 +305,20 @@ final class Sounds {
     static void flies(Player player) {
         vanilla(player, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.35f, 0.6f);
         vanilla(player, Sound.ENTITY_DOLPHIN_SPLASH, 0.8f, 0.8f);
+    }
+
+    /**
+     * And the angler runs into the picture.
+     *
+     * @param ground on what
+     * @param stops with both heels in it
+     */
+    static void steps(Player player, BlockData ground, boolean stops) {
+        SoundGroup sounds = ground.getSoundGroup();
+        vanilla(player, sounds.getStepSound(), stops ? 0.8f : 0.4f, stops ? 0.6f : about(0.08));
+        if (stops) {
+            vanilla(player, sounds.getHitSound(), 0.7f, 0.7f);
+        }
     }
 
     /** The fish does something, and the angler has to answer. */

@@ -1,4 +1,4 @@
-"""Wielkie Łowisko: where an angler can fight on a boat (Java: lowisko/Footing.java).
+"""Jak złowić Lewiatana: where an angler can fight on a boat and how they run there (Java: lowisko/Footing.java).
 
 The angler sits, but in the fight with a better fish they look at their own double from behind, and it stands (TussleShow.java).
 This finds the places for that on every boat, out of its models: a piece of deck near the side, water in front of it, and behind it
@@ -7,13 +7,15 @@ enough free space for the eyes: no sail and no cabin between them, the double an
 The places go to lowisko/src/main/resources/miejsca.json. A place is [x, y, z] in blocks as everywhere in lodki.json, the way the
 double looks there [x, z], where the eyes are, counted from the double: [behind, beside, above], where beside is negative on the
 left, from which side one can see the double from beside: -1 from the left, 1 from the right, 0 from none, and whether one can see it
-from the front.
+from the front. The double comes running to its place: `run` is its way over the deck, and `wide` is from where the eyes look at
+that, if there is such a place farther back; otherwise they go to `eyes` at once.
 
-Run it alone after a change of a boat (python3 resourcepack/lowisko_boats_stands.py, about 25 seconds); BoatLookTest tells when the
+Run it alone after a change of a boat (python3 resourcepack/lowisko_boats_stands.py, about a minute); BoatLookTest tells when the
 models are newer than the places. With names of boats behind it, it only prints theirs.
 """
 import importlib
 import glob
+import heapq
 import json
 import math
 import multiprocessing
@@ -47,6 +49,31 @@ ENDING = 3  # points for a place where the caught fish can be shown from the fro
 BODY_OF_FISH = ((0, 0, .1), (0, -.8, .2), (0, .8, .2), (0, 0, .9), (1, 0, .1), (1, -.8, .2), (1, .8, .2))
 CLEAR = 1.2
 SECTORS = 8
+
+# The way on which the double comes running: blocks that it likes to have, with how many one sees that it runs, and the least.
+LONG, SEEN, SHORT = 3.8, 1.8, 1.1
+DOWNHILL = .8
+# How high a step may be and how much of the ground around a foot has to be there; with the second pair it leaps where there is no
+# good way without that, and so much worse such a way is.
+STEPS, LEAPS = ((.56, .62), (1.25, .3)), .5
+# What makes a way worse: every block up or down, every radian of a corner, to come from ahead, and to begin where the eyes look.
+STAIRS, CORNER, AHEAD, POPS = 1.5, .5, .03, 2
+# A foot over the water looks as if it ran beside the boat: how much of what is around its feet may be water, and what every block
+# with more of it is worth.
+RIM, WET = .25, 4
+# From where the eyes see it run, the best one first: times what `eyes` is behind and beside, and blocks higher.
+WIDE = ((1.55, 1.35, .5), (1.4, 1.2, .4), (1.25, 1.1, .3))
+# Ticks in which they fly there and on to `eyes`; when the double begins to run, and its blocks in a tick. TussleShow.java, Runup.java.
+OUT, ON, BEGINS, FAST = 12, 14, 4, 4.5 * .9375 / 16
+# So many ticks later the game of the player shows where the eyes and the double are. Lens.java, Twin.java.
+LATE_EYES, LATE = 3.5, 2
+LOOKS = np.arange(BEGINS, OUT + ON, .5)
+# Blocks between the eyes and the double that runs past them: the least, how many are good, and what every one less is worth.
+APART, ROOM, CROWDED = .75, 1.7, 1.2
+HIDDEN = 2.5  # for a way that they cannot see at all, because of a cabin or a sail
+# A way that is worth so much is good. Where the best place has none, so many other places are tried that are not worse by more than
+# this, and so much a way counts against what one sees from there.
+GOOD, TRIED, WORSE, FOR_THE_WAY = 3, 8, 2, .6
 
 
 class Shape:
@@ -106,8 +133,11 @@ class Shape:
         return best
 
 
-def shape(ship):
-    """The boat with everything that can be fitted to it, and its sails where the wind swings them."""
+def shape(ship, without=()):
+    """The boat with everything that can be fitted to it, and its sails where the wind swings them.
+
+    :param without: pieces that move like this are left out
+    """
     unit = ship.unit
     space = Shape(ship.length * unit, ship.width * unit)
     hull = ship.parts[0]
@@ -117,6 +147,8 @@ def shape(ship):
             joint = [hull.joint[i] - at[i] for i in range(3)]
             boxes += [(hull, box) for box in thing.elements(size, unit, joint)]
     for part, box in boxes:
+        if part.motion in without:
+            continue
         points = (np.array(smooth.corners(box)) - 8) * unit
         turns = {"SAIL": (-9, 0, 9), "RADAR": (0, 45, 90, 135)}.get(part.motion, (0,))
         for turn in turns:
@@ -243,8 +275,258 @@ def find(ship):
     found = search(ship, space, LESS)
     if len(found) < SECTORS:
         found = {**search(ship, space, 2 * LESS + CLEAR), **found}
-    return [{"at": [round(float(v), 2) for v in ground(space, *at, angle)], "way": [round(math.sin(angle), 3), round(-math.cos(angle), 3)],
-             "eyes": list(eyes), "beside": side, "front": front} for _, (points, at, angle, eyes, side, front) in sorted(found.items())]
+    rows = []
+    free, deck = shape(ship, LOOSE), shape(ship, MOVES)
+    for _, places in sorted(found.items()):
+        best = None
+        for points, at, angle, eyes, side, front in others(places):
+            feet = [round(float(v), 2) for v in ground(space, *at, angle)]
+            worth, way, wide = runs(space, free, deck, (float(at[0]), float(feet[1]), float(at[2])), angle, eyes,
+                                    [v * ship.unit for v in ship.seats[0]])
+            points += FOR_THE_WAY * min(worth, GOOD)
+            if best is None or points > best[0]:
+                best = points, {"at": feet, "way": [round(math.sin(angle), 3), round(-math.cos(angle), 3)], "eyes": list(eyes),
+                                "beside": side, "front": front, "wide": wide and [round(v, 2) for v in wide],
+                                "run": [[round(v, 2) for v in point] for point in way]}
+            if worth >= GOOD:
+                break
+        rows.append(best[1])
+    return rows
+
+
+def others(places):
+    """The best place of one side of a boat, and the next ones that are not almost the same."""
+    places.sort(key=lambda place: -place[0])
+    taken = []
+    for place in places:
+        if place[0] < places[0][0] - WORSE or len(taken) == TRIED:
+            break
+        if all(math.dist(place[1], one[1]) > .45 or place[2] != one[2] for one in taken):
+            taken.append(place)
+            yield place
+
+
+# Nothing to run on: an oar and whatever else moves, and what is as narrow as a rail.
+LOOSE = ("OAR_LEFT", "OAR_RIGHT", "RUDDER")
+MOVES = LOOSE + ("SAIL", "WHEEL", "SCREW", "FLAG", "RADAR", "FOAM")
+TREAD = round_about(.3, .1)
+AROUND = np.array([(.45 * math.cos(turn), h, .45 * math.sin(turn)) for turn in np.arange(16) * math.pi / 8 for h in np.arange(-1.2, .6, CELL)])
+RUNNER = np.array([(dx, h, dz) for dx, dz in round_about(.18, .09) for h in np.arange(.6, 1.8, CELL)])
+
+
+class Floor:
+    """The deck around a place, as far as one can run there from it."""
+
+    def __init__(self, space, deck, place, uphill, broad):
+        self.space, self.deck, self.known, self.wet = space, deck, {}, {}
+        self.uphill, self.broad = uphill, broad
+        self.start = place
+        self.steps = {(0, 0): (0, place[1], None)}
+        queue = [(0, 0, (0, 0))]
+        while queue:
+            cost, far, key = heapq.heappop(queue)
+            if cost > self.steps[key][0] or far > LONG:
+                continue
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+                to = key[0] + dx, key[1] + dz
+                height = self.near(to, self.steps[key][1])
+                if height is None:
+                    continue
+                step = math.hypot(dx, dz) * CELL
+                worse = cost + step * (1 + self.rim(to, height)) + STAIRS * abs(height - self.steps[key][1])
+                if to not in self.steps or worse < self.steps[to][0] - 1e-9:
+                    self.steps[to] = worse, height, key
+                    heapq.heappush(queue, (worse, far + step, to))
+
+    def floors(self, x, z):
+        """Heights on which somebody who runs can put a foot there."""
+        at, good = self.deck.index([x, 0, z])
+        if not good:
+            return
+        column = self.deck.full[at[0], :, at[2]]
+        for i in np.nonzero(column[:-1] & ~column[1:])[0]:
+            y = float(self.deck.low[1] + (i + 1) * CELL)
+            if not .1 < y < 3.7 or self.space.has(RUNNER + (x, y, z)).any():
+                continue
+            under = [self.deck.has([(x + dx, y + h, z + dz) for h in (-.25, -.15, -.05, .05, .15)]).any() for dx, dz in TREAD]
+            if np.mean(under) >= self.broad:
+                yield y
+
+    def near(self, key, height):
+        if key not in self.known:
+            self.known[key] = list(self.floors(self.start[0] + key[0] * CELL, self.start[2] + key[1] * CELL))
+        fit = [y for y in self.known[key] if -self.uphill <= y - height <= DOWNHILL]
+        return min(fit, key=lambda y: abs(y - height), default=None)
+
+    def rim(self, key, height):
+        """How much a cell is over the water beside the boat."""
+        at = key, round(height, 1)
+        if at not in self.wet:
+            boat = self.deck.has(AROUND + (self.start[0] + key[0] * CELL, height, self.start[2] + key[1] * CELL))
+            self.wet[at] = WET * max(0, 1 - boat.reshape(16, -1).any(1).mean() - RIM)
+        return self.wet[at]
+
+    def straight(self, a, b):
+        """The heights from one cell to another and what that costs, or nothing if one cannot run straight there."""
+        count = max(1, max(abs(b[0] - a[0]), abs(b[1] - a[1])))
+        step = math.hypot(b[0] - a[0], b[1] - a[1]) * CELL / count
+        heights, cost = [self.steps[a][1]], 0
+        for i in range(1, count + 1):
+            key = round(a[0] + (b[0] - a[0]) * i / count), round(a[1] + (b[1] - a[1]) * i / count)
+            height = self.near(key, heights[-1])
+            if height is None:
+                return None
+            cost += step * (1 + self.rim(key, height)) + STAIRS * abs(height - heights[-1])
+            heights.append(height)
+        return heights, cost
+
+    def way(self, key):
+        """Corners and heights from the place to a cell, with as few corners as there have to be."""
+        cells = [key]
+        while cells[-1] != (0, 0):
+            cells.append(self.steps[cells[-1]][2])
+        cells.reverse()
+        corners, heights, i = [cells[0]], [self.steps[cells[0]][1]], 0
+        while i < len(cells) - 1:
+            for j in range(len(cells) - 1, i, -1):
+                between = self.straight(cells[i], cells[j])
+                if between and between[1] < self.steps[cells[j]][0] - self.steps[cells[i]][0] + .1 or j == i + 1:
+                    heights += between[0][1:] if between else [self.steps[cells[j]][1]]
+                    corners.append(cells[j])
+                    i = j
+                    break
+        return corners, heights
+
+    def water(self, corners, heights):
+        """What it costs that a way goes along the edge."""
+        cells = [corners[0]]
+        for a, b in zip(corners, corners[1:]):
+            count = max(1, max(abs(b[0] - a[0]), abs(b[1] - a[1])))
+            cells += [(round(a[0] + (b[0] - a[0]) * i / count), round(a[1] + (b[1] - a[1]) * i / count)) for i in range(1, count + 1)]
+        return CELL * sum(self.rim(key, height) for key, height in zip(cells, heights))
+
+
+def soft(t):
+    t = min(1, max(0, t))
+    return t * t * (3 - 2 * t)
+
+
+def runs(space, free, deck, place, angle, eyes, seat):
+    """How the double comes to its place, as good as it can be on this deck: (how good, its way, from where the eyes see it)."""
+    feet = np.array(place, float)
+    ahead, right = np.array([math.sin(angle), 0, -math.cos(angle)]), np.array([math.cos(angle), 0, math.sin(angle)])
+    rest = feet - ahead * eyes[0] + right * eyes[1] + (0, eyes[2], 0)
+    wide = None
+    for behind, beside, above in WIDE:
+        at = eyes[0] * behind, eyes[1] * beside, eyes[2] + above
+        eye = feet - ahead * at[0] + right * at[1] + (0, at[2], 0)
+        must = [Way.around(eye), ray(eye, rest)] + [ray(eye, feet - ahead * far + (0, h, 0)) for far in (0, 1, 2) for h in (HEAD, HIPS)]
+        if not space.has(np.concatenate(must)).any():
+            wide = eye, at
+            break
+    head = np.array([seat[0], seat[1] + 1.02, seat[2]])
+
+    def eye(tick):
+        if wide is None:
+            return head + (rest - head) * soft(tick / (OUT + 4))
+        return head + (wide[0] - head) * soft(tick / OUT) if tick < OUT else wide[0] + (rest - wide[0]) * soft((tick - OUT) / ON)
+
+    worth, way = -1, []
+    for leaps, (uphill, broad) in enumerate(STEPS):
+        line = best_way(space, Floor(free, deck, place, uphill, broad), place, ahead, eye)
+        if line and (not way or line[0] - LEAPS * leaps > worth):
+            worth, way = line[0] - LEAPS * leaps, line[1]
+        if worth >= GOOD:
+            break
+    return worth, way, (wide[1] if wide else None)
+
+
+def worth_of(long):
+    """One step is hardly seen, so the first blocks of a way count twice."""
+    return min(long, LONG) + min(long, SEEN)
+
+
+def best_way(space, floor, place, ahead, eye):
+    best = None
+    eyes = np.array([eye(max(0, tick - LATE_EYES)) for tick in LOOKS])
+    for key, (cost, _, _) in floor.steps.items():
+        if key == (0, 0) or cost < SHORT:
+            continue
+        # The way as it is can only be worse than this.
+        if best and worth_of(cost) <= best[0]:
+            continue
+        corners, heights = floor.way(key)
+        points = [np.array([place[0] + x * CELL, 0, place[2] + z * CELL]) for x, z in corners]
+        legs = [b - a for a, b in zip(points, points[1:])]
+        long = sum(np.linalg.norm(leg) for leg in legs)
+        if long < SHORT:
+            continue
+        bends = sum(math.acos(max(-1, min(1, a @ b / np.linalg.norm(a) / np.linalg.norm(b)))) for a, b in zip(legs, legs[1:]))
+        front = math.degrees(math.acos(max(-1, min(1, -(legs[0] @ ahead) / np.linalg.norm(legs[0])))))
+        worth = worth_of(long) - STAIRS * .5 * sum(abs(b - a) for a, b in zip(heights, heights[1:])) - CORNER * bends - AHEAD * max(0, front - 60)
+        if best and worth <= best[0]:
+            continue
+        worth -= .5 * floor.water(corners, heights)
+        if best and worth <= best[0]:
+            continue
+        line = along(points, heights, place[1])
+        if pops(line[0], eye(BEGINS - LATE_EYES), ahead):
+            worth -= POPS
+        if best and worth <= best[0]:
+            continue
+        body, seen, near = watched(line, eyes, ahead)
+        worth -= CROWDED * max(0, ROOM - near)
+        if best and worth <= best[0] or near < APART:
+            continue
+        worth -= HIDDEN * hidden(space, eyes, body, seen)
+        if best and worth <= best[0]:
+            continue
+        best = worth, line
+    return best
+
+
+def along(points, heights, last):
+    """The way as points .3 blocks from each other; it goes up a little before a step and down a little after it."""
+    lengths = [0]
+    for a, b in zip(points, points[1:]):
+        lengths.append(lengths[-1] + float(np.linalg.norm(b - a)))
+    where = np.linspace(0, lengths[-1], len(heights))
+    high = np.array([max(h for w, h in zip(where, heights) if abs(w - at) <= .2) for at in where])
+    high = np.array([np.mean([h for w, h in zip(where, high) if abs(w - at) <= .25]) for at in where])
+    high += (last - high[0]) * np.clip(1 - where / .5, 0, 1)
+    out = []
+    for far in np.linspace(0, lengths[-1], max(2, round(lengths[-1] / .3) + 1)):
+        i = max(1, next((i for i, long in enumerate(lengths) if long >= far - 1e-9), len(lengths) - 1))
+        part = (far - lengths[i - 1]) / max(1e-9, lengths[i] - lengths[i - 1])
+        at = points[i - 1] + (points[i] - points[i - 1]) * part
+        out.append((float(at[0]), float(np.interp(far, where, high)), float(at[2])))
+    return out[::-1]
+
+
+def pops(begin, eye, ahead):
+    """Whether somebody who is suddenly there would be in the middle of the picture; it goes down a little to the water."""
+    way = np.array(begin) + (0, 1, 0) - eye
+    far = way @ ahead
+    aside = abs(way @ (-ahead[2], 0, ahead[0]))
+    return far > .3 and aside < far * 1.25 and -way[1] < far * 1.2
+
+
+def watched(line, eyes, ahead):
+    """The double on its way in the eyes, in every one of LOOKS: where it is, whether they see that place and how near it is."""
+    points = np.array(line)
+    far = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(points[:, [0, 2]], axis=0), axis=1))])
+    done = np.maximum(0, LOOKS - BEGINS - LATE) * FAST
+    body = np.stack([np.interp(done, far, points[:, k]) for k in range(3)], 1)
+    way = body - eyes
+    front, side = way @ ahead, abs(way @ (-ahead[2], 0, ahead[0]))
+    seen = (front > .1) & (side < front * 1.3 + .4)
+    return body, seen & (done < far[-1]), np.hypot(front, side)[seen].min(initial=9)
+
+
+def hidden(space, eyes, body, seen):
+    """For which part of the time in which they see that it runs something of the boat is between the eyes and the double."""
+    rays = [space.has(ray(a, b + (0, CHEST, 0))[2:]).any() for a, b in zip(eyes[seen], body[seen])]
+    return np.mean(rays) if rays else 0
 
 
 def search(ship, space, less):
@@ -266,8 +548,7 @@ def search(ship, space, less):
                         if good:
                             points = good[0] + flat * 6 - max(0, y - 1.6) * .8
                             sector = round(k / WAYS * SECTORS) % SECTORS
-                            if sector not in found or points > found[sector][0]:
-                                found[sector] = points, (place, y, z), angle, good[1], good[2], good[3]
+                            found.setdefault(sector, []).append((points, (place, y, z), angle, good[1], good[2], good[3]))
     return found
 
 

@@ -155,21 +155,42 @@ def house(half, floors, wall, roof, glass, towers, trim):
 
 
 def sizes(pack):
-    """Half the length, height and width of every fish around the middle of its model, in pixels, from both of its parts."""
+    """Half the length, height and width of every fish around the middle of its model, in pixels, from both of its parts; and its grip."""
     found = {}
     for file in sorted(glob.glob(os.path.join(pack, "models", "item", FOLDER, "*_cialo.json"))):
         name = os.path.basename(file)[: -len("_cialo.json")]
         if name.startswith(("ikona_", "wielka_")):
             continue
         low, high = [99] * 3, [-99] * 3
+        boxes = []
         for part in (file, file.replace("_cialo", "_ogon")):
             with open(part, encoding="utf-8") as model:
-                for corner in (p for element in json.load(model).get("elements", []) for p in smooth.corners(element)):
-                    for i in range(3):
-                        low[i] = min(low[i], corner[i] - 8)
-                        high[i] = max(high[i], corner[i] - 8)
-        found[name] = [max(-low[2], high[2]), max(-low[1], high[1]), max(-low[0], high[0])]
+                boxes += [[[v - 8 for v in p] for p in smooth.corners(element)] for element in json.load(model).get("elements", [])]
+        if not boxes:
+            continue  # a shadow: it has the shape of another model
+        for corner in (p for box in boxes for p in box):
+            for i in range(3):
+                low[i] = min(low[i], corner[i])
+                high[i] = max(high[i], corner[i])
+        found[name] = [max(-low[2], high[2]), max(-low[1], high[1]), max(-low[0], high[0]), *grip(boxes, high[2])]
     return found
+
+
+def grip(boxes, end):
+    """Where an angler holds a fish at the end of its tail: how far behind the middle of the model and how high, in pixels."""
+    lowest = 99
+    steps = [i / 8 for i in range(9)]
+    for a, b, c, _, d, *_ in boxes:
+        if max(a[2], b[2], c[2], d[2], b[2] + c[2] + d[2] - 2 * a[2]) < end - 5:
+            continue
+        sides = [[q - p for p, q in zip(a, far)] for far in (b, c, d)]
+        for i in steps:
+            for j in steps:
+                for k in steps:
+                    y, z = (a[n] + i * sides[0][n] + j * sides[1][n] + k * sides[2][n] for n in (1, 2))
+                    if end - 4.5 <= z <= end - 1:
+                        lowest = min(lowest, y)
+    return end - 2.5, lowest
 
 
 def build(g):
@@ -203,7 +224,8 @@ def build(g):
     here = os.path.dirname(os.path.abspath(__file__))
     found = sizes(g.NS)
     with open(os.path.join(here, "..", "lowisko", "src", "main", "resources", "lowisko_rozmiary.txt"), "w", encoding="utf-8") as out:
-        out.write("# fish, half its length, height and width in pixels (resourcepack/lowisko_home.py)\n")
+        out.write("# fish, half its length, height and width in pixels, and how far behind and above its middle a hand holds its tail "
+                  "(resourcepack/lowisko_home.py)\n")
         out.writelines(f"{name} {' '.join(str(round(v, 1)) for v in size)}\n" for name, size in found.items())
     print(len(palette.cells), "colours,", len(found), "fish measured")
 

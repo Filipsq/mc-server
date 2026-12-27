@@ -44,10 +44,19 @@ record BoatLook(
      * @param at between the feet
      * @param way where one looks from there, flat
      * @param eyes from where one sees who stands there
+     * @param wide from where one sees how they come running, or null
+     * @param run the way on which they come, see {@link Footing}
      * @param side from which side one can see them from beside, see {@link Footing}
      * @param front whether one can see them from the front
      */
-    record Place(Vector3f at, Vector3f way, Footing.Eyes eyes, int side, boolean front) {}
+    record Place(
+            Vector3f at,
+            Vector3f way,
+            Footing.Eyes eyes,
+            Footing.Eyes wide,
+            List<Vector3f> run,
+            int side,
+            boolean front) {}
 
     /** How a piece moves against the hull. */
     enum Motion {
@@ -145,17 +154,33 @@ record BoatLook(
     }
 
     private static Place stand(JsonObject row) {
-        JsonArray way = row.getAsJsonArray("way");
-        JsonArray eyes = row.getAsJsonArray("eyes");
+        JsonArray turned = row.getAsJsonArray("way");
+        Vector3f at = place(row.getAsJsonArray("at"));
+        Vector3f way =
+                new Vector3f(-turned.get(0).getAsFloat(), 0, -turned.get(1).getAsFloat()).normalize();
+        JsonElement wide = row.get("wide");
         return new Place(
-                place(row.getAsJsonArray("at")),
-                new Vector3f(-way.get(0).getAsFloat(), 0, -way.get(1).getAsFloat()),
-                new Footing.Eyes(
-                        eyes.get(0).getAsDouble(),
-                        eyes.get(1).getAsDouble(),
-                        eyes.get(2).getAsDouble()),
+                at,
+                way,
+                eyes(row.getAsJsonArray("eyes")),
+                wide.isJsonNull() ? null : eyes(wide.getAsJsonArray()),
+                row.getAsJsonArray("run").asList().stream()
+                        .map(point -> seen(place(point.getAsJsonArray()).sub(at), way))
+                        .toList(),
                 row.get("beside").getAsInt(),
                 row.get("front").getAsBoolean());
+    }
+
+    private static Footing.Eyes eyes(JsonArray numbers) {
+        return new Footing.Eyes(
+                numbers.get(0).getAsDouble(),
+                numbers.get(1).getAsDouble(),
+                numbers.get(2).getAsDouble());
+    }
+
+    /** Something as somebody has it before them who looks one way: to their left, up and ahead. */
+    private static Vector3f seen(Vector3f off, Vector3f way) {
+        return new Vector3f(off.x * way.z - off.z * way.x, off.y, off.x * way.x + off.z * way.z);
     }
 
     /** The game draws an item turned around by half a circle, so both sides change. */

@@ -1,7 +1,9 @@
 package pl.mchosting.server.lowisko;
 
 import java.time.Duration;
+import java.util.ArrayDeque;
 import java.util.Comparator;
+import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 import net.kyori.adventure.key.Key;
@@ -22,14 +24,17 @@ import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
+import org.joml.Vector3f;
 
 /**
  * A {@link Tussle} as its angler sees and plays it: their eyes fly behind their own double, which stands against the fish, and
@@ -49,6 +54,12 @@ final class TussleShow {
 
     /** The head of the double above its feet. */
     private static final double HEAD = 1.6;
+
+    /** What one should see of it: its head, both arms, its hips and its feet, blocks to its right and above the ground. */
+    private static final double[][] BODY = {{0, HEAD}, {-0.35, 1.2}, {0.35, 1.2}, {0, 0.8}, {0, 0.25}};
+
+    /** The eyes would rather be so many blocks nearer than not see one of these. */
+    private static final double SEES = 0.5;
 
     /** The eyes look past the double a little, and so many degrees higher than to the fish: below it is the bar with the line. */
     private static final float INWARD = 8;
@@ -82,11 +93,26 @@ final class TussleShow {
 
     private static final int BACK = 14;
 
+    /**
+     * How they see the double come running: first they fly farther back than their place, then on to it. The places for that, the best
+     * one first: times what their place is behind and beside the double, and blocks higher. On boats lowisko_boats_stands.py has looked
+     * for one with the same numbers.
+     */
+    private static final double[][] WIDER = {{1.55, 1.35, 0.5}, {1.4, 1.2, 0.4}, {1.25, 1.1, 0.3}};
+
+    private static final int FARTHER = 12;
+    private static final int CLOSER = 14;
+
     /** Ticks that they stay after a lost fight and see the fish swim away. */
     private static final int STAYS = 18;
 
     /** The double is there as soon as the eyes are so far out of its head, in blocks. */
     private static final double SEEN = 0.9;
+
+    /** How far above and below the ground one looks for the next piece of it, and half of what somebody who runs needs to both sides. */
+    private static final double HEADROOM = 1.2;
+
+    private static final double THIN = 0.25;
 
     /** On a boat a place that is a block farther away has to look so many degrees better to the float. */
     private static final double STEP = 7;
@@ -118,11 +144,19 @@ final class TussleShow {
     /** How much of its thickness the highest part of a fish is nearer to the eyes than its middle. */
     private static final double NEAR = 0.7;
 
-    /** Where the fish begins beside the double and how far it is ahead of it and, below it, above its feet. */
-    private static final double FISH_BESIDE = 0.5;
+    /** How far the fish is ahead of the double, how high its card is and how high its lower side at least, above their feet. */
+    private static final double FISH_AHEAD = 0.2;
 
-    private static final double FISH_AHEAD = 0.35;
-    private static final double FISH_ABOVE = 1.15;
+    private static final double CARD_ABOVE = 1.15;
+    private static final double FISH_ABOVE = 0.5;
+
+    /** Half the length of a fish that is no weight at all for the double, and of one that is as heavy as it gets, in blocks. */
+    private static final double LIGHT = 0.35;
+
+    private static final double HEAVY = 1.5;
+
+    /** The game of the player shows the double so many ticks later than the fish, which is moved ahead of its time. */
+    private static final int LATE = 3;
 
     /** Ticks in which the eyes fly around, and those in which they enjoy the fish; longer for every step of rarity. */
     private static final int AROUND = 18;
@@ -169,11 +203,20 @@ final class TussleShow {
     /** Where the eyes are when nothing special happens. */
     private Location place;
 
+    /** From where they see the double come running; null if they have been there or cannot be there. */
+    private Location wide;
+
     private Twin twin;
     private Entity seat;
     private boolean out;
     private boolean over;
     private int ticks;
+
+    /** Ticks since the eyes are out of the head. */
+    private int flies;
+
+    /** Where its heels were while it braked: the game of the player shows the double a little later than it moves here. */
+    private final Deque<Location> heels = new ArrayDeque<>();
 
     private float yaw;
     private float pitch;
@@ -196,6 +239,11 @@ final class TussleShow {
 
     /** After a fight that was won: the picture with the fish, the tick in which it is there and whether all keys were up. */
     private FishShow.Trophy trophy;
+
+    private Cheer cheer;
+
+    /** How high its hand holds the fish, in pixels. */
+    private double palm;
 
     private int arrives;
     private int won;
@@ -239,7 +287,8 @@ final class TussleShow {
             game.occasions().quiet(player, true);
             reach(false);
             place = eyes();
-            lens.look(place, OUT);
+            wide = wide();
+            lens.look(wide == null ? place : wide, wide == null ? OUT : FARTHER);
         }
         player.clearTitle();
         player.sendTitlePart(
@@ -288,7 +337,7 @@ final class TussleShow {
         return 2;
     }
 
-    /** Behind the right shoulder of the double, or behind the left one if something is in the way there. */
+    /** Behind the right shoulder of the double, or behind the left one if there is more room or less in the way there. */
     private Location eyes() {
         if (footing.eyes() != null) {
             return eyes(footing.eyes());
@@ -296,7 +345,94 @@ final class TussleShow {
         Location right = eyes(new Footing.Eyes(BEHIND, BESIDE, ABOVE));
         Location left = eyes(new Footing.Eyes(BEHIND, -BESIDE, ABOVE));
         Vector head = stand.toVector().add(new Vector(0, HEAD, 0));
-        return right.toVector().distance(head) + 0.3 >= left.toVector().distance(head) ? right : left;
+        return right.toVector().distance(head) - SEES * hidden(right) + 0.3
+                        >= left.toVector().distance(head) - SEES * hidden(left)
+                ? right
+                : left;
+    }
+
+    /** How many parts of the double cannot be seen from there, because a post or something else is in the way. */
+    private int hidden(Location eyes) {
+        Vector ahead = stand.getDirection();
+        Vector right = new Vector(-ahead.getZ(), 0, ahead.getX());
+        int hidden = 0;
+        for (double[] part : BODY) {
+            Vector way = stand.toVector()
+                    .add(right.clone().multiply(part[0]))
+                    .add(new Vector(0, part[1], 0))
+                    .subtract(eyes.toVector());
+            if (world.rayTraceBlocks(eyes, way, way.length(), FluidCollisionMode.NEVER, true) != null) {
+                hidden++;
+            }
+        }
+        return hidden;
+    }
+
+    /** Farther back than their place, with nothing between the two and the double; null if there is no such place. */
+    private Location wide() {
+        if (footing.eyes() != null) {
+            return footing.wide() == null ? null : clear(footing.wide());
+        }
+        for (double[] times : WIDER) {
+            Location eyes = clear(new Footing.Eyes(BEHIND * times[0], BESIDE * times[1] * side(), ABOVE + times[2]));
+            if (eyes != null && hidden(eyes) <= hidden(place)) {
+                return eyes;
+            }
+        }
+        return null;
+    }
+
+    /** On which side of the double the eyes are: 1 on the right, -1 on the left. */
+    private int side() {
+        return Lens.turn(place.getYaw(), stand.getYaw()) >= 0 ? 1 : -1;
+    }
+
+    /** A place for the eyes from which they can go to their usual one; null if they cannot be there. */
+    private Location clear(Footing.Eyes at) {
+        Location eyes = eyes(at);
+        double far = Math.hypot(Math.hypot(at.behind(), at.beside()), at.above() - HEAD);
+        Vector way = place.toVector().subtract(eyes.toVector());
+        boolean free = eyes.toVector().distance(stand.toVector().add(new Vector(0, HEAD, 0))) > far - 0.01
+                && world.rayTraceBlocks(eyes, way, way.length(), FluidCollisionMode.NEVER, true) == null;
+        return free ? eyes : null;
+    }
+
+    /** The way on which the double comes running, in the pixels of its {@link Stance}; null if there is none. */
+    private Runup runup() {
+        List<Vector3f> way = footing.eyes() == null ? Runway.find(this::under, side()) : footing.run();
+        return way.size() < 2
+                ? null
+                : new Runup(way.stream()
+                        .map(point -> new Vector3f(point).div(Stance.PIXEL))
+                        .toList());
+    }
+
+    /** See {@link Runway.Ground}. */
+    private double under(double left, double ahead, double height) {
+        Vector way = stand.getDirection();
+        Vector at = stand.toVector()
+                .add(new Vector(way.getZ(), 0, -way.getX()).multiply(left))
+                .add(way.multiply(ahead));
+        double top = stand.getY() + height + HEADROOM;
+        if (!world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
+            return Double.NaN;
+        }
+        RayTraceResult ground = world.rayTraceBlocks(
+                at.clone().setY(top).toLocation(world),
+                new Vector(0, -1, 0),
+                2 * HEADROOM,
+                FluidCollisionMode.ALWAYS,
+                true);
+        if (ground == null
+                || ground.getHitBlock() == null
+                || ground.getHitBlock().isLiquid()
+                || ground.getHitPosition().getY() > top - 0.01) {
+            return Double.NaN;
+        }
+        double feet = ground.getHitPosition().getY();
+        BoundingBox body = new BoundingBox(
+                at.getX() - THIN, feet + 0.1, at.getZ() - THIN, at.getX() + THIN, feet + 1.8, at.getZ() + THIN);
+        return world.hasCollisionsIn(body) ? Double.NaN : feet - stand.getY();
     }
 
     /**
@@ -324,7 +460,7 @@ final class TussleShow {
 
     /** From beside the double and the fish; null if something is in the way there. */
     private Location beside() {
-        int side = footing.eyes() == null ? Lens.turn(place.getYaw(), stand.getYaw()) >= 0 ? 1 : -1 : footing.side();
+        int side = footing.eyes() == null ? side() : footing.side();
         if (side == 0) {
             return null;
         }
@@ -595,19 +731,36 @@ final class TussleShow {
             out = true;
             sit();
         }
+        if (out && ++flies == FARTHER && wide != null) {
+            lens.look(place, CLOSER);
+            wide = null;
+        }
         if (out && ticks % HIDES == 0) {
             hideHands();
         }
         if (twin == null && lens.out() > SEEN) {
             twin = new Twin(game, player, game.skins().of(player), rod, stand);
+            Runup way = runup();
+            if (way != null) {
+                twin.stance().comes(way, Moves.RUNS);
+            }
         }
         if (twin != null) {
             Vector way = quarry.place().toVector().subtract(stand.toVector());
             double side = Lens.turn(stand.getYaw(), (float) Math.toDegrees(Math.atan2(-way.getX(), way.getZ())));
-            if (!over) {
+            boolean runs = twin.stance().runs();
+            if (runs) {
+                runs();
+            } else if (!over) {
                 twin.stance().take(Moves.of(fight, side));
+            } else if (cheer != null) {
+                cheer.tick(twin.stance());
             }
-            twin.tick(ticks, quarry.mouth(), footing.now().get().subtract(stand.toVector()));
+            twin.tick(
+                    ticks,
+                    quarry.mouth(),
+                    footing.now().get().subtract(stand.toVector()),
+                    runs || cheer != null && cheer.quick());
         }
         if (!hook.isDead()) {
             // For everybody else the float is where the fish is.
@@ -619,6 +772,27 @@ final class TussleShow {
                     Math.clamp(pull.getX(), -0.6, 0.6),
                     Math.clamp(pull.getY(), -0.4, 0.4),
                     Math.clamp(pull.getZ(), -0.6, 0.6)));
+        }
+    }
+
+    /** The double is on its way: its steps can be heard, and at the end it digs in its heels. */
+    private void runs() {
+        Stance stance = twin.stance();
+        stance.take(stance.brakes() ? Moves.BRAKES : Moves.RUNS);
+        BlockData ground = footing.eyes() == null
+                ? stand.clone().subtract(0, 0.2, 0).getBlock().getBlockData()
+                : Material.OAK_PLANKS.createBlockData();
+        if (stance.steps()) {
+            Sounds.steps(player, ground, false);
+        }
+        if (stance.brakes()) {
+            if (heels.isEmpty()) {
+                Sounds.steps(player, ground, true);
+            }
+            heels.add(twin.feet());
+            if (heels.size() > 1) {
+                player.spawnParticle(Particle.BLOCK, heels.remove(), 3, 0.15, 0.03, 0.15, 0.05, ground);
+            }
         }
     }
 
@@ -749,20 +923,27 @@ final class TussleShow {
             return null;
         }
         // On the side where the eyes already are, or they would fly through the double.
-        int side = Lens.turn(place.getYaw(), stand.getYaw()) >= 0 ? 1 : -1;
+        int side = side();
         FishSize size = FishSize.of(fish.species().id());
         double scale = fish.size();
-        double beside = FISH_BESIDE + size.ahead() * scale;
-        double middle = FISH_ABOVE + size.up() * scale;
+        double heavy = Math.clamp((size.ahead() * scale - LIGHT) / (HEAVY - LIGHT), 0, 1);
+        double up = scale
+                * (fish.species().flat
+                        ? size.up() * Math.cos(FishShow.FLAT) + size.aside() * Math.sin(FishShow.FLAT)
+                        : size.up());
+        // The hand holds the end of its tail, but a tall one would lie on the deck then.
+        double beside = Cheer.PALM * Stance.PIXEL + size.back() * scale;
+        double middle = Math.max(FISH_ABOVE + up, Cheer.lifted(heavy) * Stance.PIXEL - size.under() * scale);
+        palm = Math.min(Cheer.HIGHEST, (middle + size.under() * scale) / Stance.PIXEL);
         // A large fish needs more room to both sides and above; the eyes go back and up until they see all of it.
         double above = FRONT_ABOVE + Math.max(0, middle - LOW) * RISES;
         double wide = (size.ahead() * scale + CARD) / WIDE;
         // What is nearer than the middle of a thick fish looks higher.
-        double tall = (middle + size.up() * scale + SKY - above) / TALL + size.aside() * scale * NEAR;
+        double tall = (middle + up + SKY - above) / TALL + size.aside() * scale * NEAR;
         double front = FISH_AHEAD + Math.max(FRONT, Math.max(wide, tall));
         Location eyes = before(front, side * (beside + FRONT_BESIDE), above);
         Location stage = before(FISH_AHEAD, side * beside, middle);
-        Location card = before(FISH_AHEAD, side * beside * 2.2, FISH_ABOVE);
+        Location card = before(FISH_AHEAD, side * beside * 2.2, CARD_ABOVE);
         for (Location seen : List.of(before(0, 0, HEAD), stage, card)) {
             Vector way = seen.toVector().subtract(eyes.toVector());
             if (world.rayTraceBlocks(eyes, way, way.length(), FluidCollisionMode.ALWAYS, true) != null) {
@@ -771,9 +952,7 @@ final class TussleShow {
         }
         eyes.setYaw(stand.getYaw() + 180);
         eyes.setPitch(0);
-        twin.stance().take(Moves.shows(side));
-        twin.stance().shows(side);
-        return new FishShow.Trophy(eyes, stage, -side, ENJOYS + LONGER * fight.parts(), false);
+        return new FishShow.Trophy(eyes, stage, -side, ENJOYS + LONGER * fight.parts(), false, heavy);
     }
 
     /** A place in front of the double: blocks ahead, to its right and up. */
@@ -801,6 +980,7 @@ final class TussleShow {
     void celebrates(int ticks) {
         won = 0;
         arrives = ticks;
+        cheer = new Cheer(-trophy.side(), trophy.heavy(), palm, ticks - LATE);
     }
 
     /** One tick of the picture with the fish; false when it is over or the player wants to go on. */

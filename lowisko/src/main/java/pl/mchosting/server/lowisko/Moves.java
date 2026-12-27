@@ -9,10 +9,11 @@ final class Moves {
     /** The line is torn, and what pulled is gone. */
     static final Stance.Pose LOSES = new Stance.Pose(38, 14, 5, 5.5, 6, 11, 18, 74, 0, 1, 10);
 
-    /** With the fish in front of everybody: the rod out of the face and the body open to it. */
-    static Stance.Pose shows(int side) {
-        return new Stance.Pose(7, side * 16, 0, 0.4, 0.6, 8, -side * 48, 62, 5, 1.5, 7);
-    }
+    /** It comes running, the rod in one hand, and the line already pulls at it. */
+    static final Stance.Pose RUNS = new Stance.Pose(-15, 0, 0, 1.6, 0, 6, 14, 52, 26, 1, -4);
+
+    /** The heels in the ground. */
+    static final Stance.Pose BRAKES = new Stance.Pose(30, 0, 0, 4.6, 3.5, 14, 0, 66, 62, 0.5, -10);
 
     private Moves() {}
 
