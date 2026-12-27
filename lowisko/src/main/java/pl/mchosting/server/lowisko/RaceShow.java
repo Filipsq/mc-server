@@ -189,7 +189,7 @@ final class RaceShow {
     /** Something that floats leans a little to all sides, one after the other. */
     static Transformation rocks(int age, float size) {
         return new Transformation(
-                new Vector3f(0, FLOATS + 0.3f * size + 0.07f * (float) Math.sin(age * 0.09), 0),
+                new Vector3f(0, FLOATS + 0.1f * size + 0.07f * (float) Math.sin(age * 0.09), 0),
                 new Quaternionf()
                         .rotateX(0.09f * (float) Math.sin(age * 0.062))
                         .rotateZ(0.09f * (float) Math.sin(age * 0.047 + 1)),

@@ -54,6 +54,13 @@ final class RaceWindow extends Window {
         }
         double ghost = 7.25 + (GHOST - FIRST) * 18;
         art.picture(journal.races.ghosts ? "karta_rzadka" : "karta", 35, ghost);
+        art.right(WindowArt.Size.S, 41, 149, "Duch", WindowArt.SOFT);
+        art.right(
+                WindowArt.Size.S,
+                50,
+                149,
+                journal.races.ghosts ? "płynie" : "śpi",
+                journal.races.ghosts ? WindowArt.GREEN : WindowArt.SOFT);
         art.picture("nisza", 54, 7).picture("opis", 54, 63);
         art.text(WindowArt.Size.M, 58, 68, track.label, WindowArt.WHITE);
         art.text(WindowArt.Size.S, 69, 68, best(), WindowArt.GREEN);
@@ -119,7 +126,7 @@ final class RaceWindow extends Window {
         return journal.races
                 .best(track)
                 .map(best -> "Twój rekord: " + RaceRun.clock(best.time()))
-                .orElse("Płyń między bojami do mety!");
+                .orElse("Płyń między bojami!");
     }
 
     static String golds(Journal journal) {
@@ -151,7 +158,7 @@ final class RaceWindow extends Window {
                 icon(
                         "lowisko/lodka_" + Races.BOAT.id(),
                         Material.PHANTOM_MEMBRANE,
-                        "<#a9e4ff><b>Duch: " + (journal.races.ghosts ? "<#6beb6b>płynie" : "<gray>odpoczywa"),
+                        "<#a9e4ff><b>Duch: " + (journal.races.ghosts ? "<#6beb6b>płynie" : "<gray>śpi"),
                         "<white>Blada łódka powtarza Twój najlepszy przejazd.",
                         "<white>Widzisz ją tylko Ty.",
                         "<yellow>Kliknij: " + (journal.races.ghosts ? "wyłącz" : "włącz")),

@@ -506,7 +506,7 @@ final class Races implements Part, Listener {
     private static Transformation flag(int age) {
         Transformation rocks = RaceShow.rocks(age, 1);
         return new Transformation(
-                new Vector3f(0, 0.8f * FLAG + rocks.getTranslation().y, 0),
+                new Vector3f(0, 0.68f * FLAG + rocks.getTranslation().y, 0),
                 rocks.getLeftRotation(),
                 new Vector3f(FLAG),
                 new Quaternionf());
@@ -522,7 +522,7 @@ final class Races implements Part, Listener {
             flag.setInterpolationDuration(LOOK);
             flag.setTransformation(flag(now));
         }));
-        things.add(world.spawn(at.clone().add(0, 5.6, 0), TextDisplay.class, sign -> {
+        things.add(world.spawn(at.clone().add(0, 6.6, 0), TextDisplay.class, sign -> {
             sign.setPersistent(false);
             sign.text(Texts.text("<#ffc93c><b>Wyścig</b>\n<white>" + track.label + "\n<yellow>Kliknij"));
             sign.setBillboard(Display.Billboard.VERTICAL);
