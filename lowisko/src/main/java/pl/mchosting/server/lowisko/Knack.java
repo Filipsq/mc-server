@@ -114,15 +114,18 @@ final class Knack {
         fish = Klaser.helps(fish, journal.album, random);
         int sunken = journal.value(Skill.SKARBY);
         boolean heavy = power == Power.MAGNES && random.nextInt(CHEST) == 0;
-        long chest = heavy || sunken > 0 && random.nextInt(sunken) == 0
-                ? random.nextLong(CHEST_LEAST, CHEST_MOST + 1) * market.worth / 100
-                : 0;
+        long chest = heavy || sunken > 0 && random.nextInt(sunken) == 0 ? sunken(market, random) : 0;
         Optional<Fish> second = power == Power.DWA_HACZYKI && bites % TWINS == 0
                 ? Optional.of(fish(island, journal.bite(island, grounds, random), power, pull, random))
                 : Optional.empty();
         sign |= power == Power.KORAL && fish.mutation().isPresent()
                 || power == Power.DUCHY && fish.mutation().equals(Optional.of(Mutation.WIDMOWA));
         return new Bite(fish, second, chest, sign || chest > 0 || second.isPresent(), market);
+    }
+
+    /** The shells in a chest from the bottom of these waters. */
+    static long sunken(Island market, RandomGenerator random) {
+        return random.nextLong(CHEST_LEAST, CHEST_MOST + 1) * market.worth / 100;
     }
 
     private static Fish fish(Island island, Rarity rarity, Power power, int heft, RandomGenerator random) {

@@ -526,5 +526,29 @@
   "charybda": {
     "pivot": 0,
     "faces": 492
+  },
+  "paszcza": {
+    "pivot": 8,
+    "faces": 559
+  },
+  "plezjozaur": {
+    "pivot": -3,
+    "faces": 441
+  },
+  "trylobit": {
+    "pivot": 5,
+    "faces": 430
+  },
+  "ichtiozaur": {
+    "pivot": 9,
+    "faces": 479
+  },
+  "amonit": {
+    "pivot": -4,
+    "faces": 494
+  },
+  "kaczka": {
+    "pivot": -5,
+    "faces": 371
   }
 }

@@ -16,7 +16,7 @@ import java.util.Set;
 final class Aquarium {
 
     /** Thousandths of a shell a second for a fish of the port, by rarity. */
-    private static final int[] BASE = {100, 150, 230, 350, 520, 800};
+    private static final int[] BASE = {100, 150, 230, 290, 370, 520, 800, 1_200, 2_000};
 
     /** Percent of that for a fish of every island, and for one with every mutation. */
     private static final int[] FAR = {100, 110, 125, 140, 160};

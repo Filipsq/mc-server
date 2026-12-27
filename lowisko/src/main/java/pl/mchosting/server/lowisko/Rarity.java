@@ -2,15 +2,20 @@ package pl.mchosting.server.lowisko;
 
 /** How rare a fish is: how often it bites, how hard it fights and the colour it is shown in. */
 enum Rarity {
-    ZWYKLA("Zwykła", 0xE6EDF3, 550, new Fight(0.009, 24, 50, 0.15, 0.40, 1.0)),
-    NIEZWYKLA("Niezwykła", 0x6BEB6B, 270, new Fight(0.011, 20, 44, 0.18, 0.48, 0.93)),
-    RZADKA("Rzadka", 0x5CB8FF, 120, new Fight(0.013, 18, 38, 0.20, 0.56, 0.87)),
-    EPICKA("Epicka", 0xC77DFF, 48, new Fight(0.015, 16, 32, 0.22, 0.64, 0.82)),
-    LEGENDARNA("Legendarna", 0xFFC93C, 10, new Fight(0.017, 14, 28, 0.25, 0.72, 0.77)),
-    MITYCZNA("Mityczna", 0xFF5C8A, 2, new Fight(0.019, 12, 24, 0.28, 0.80, 0.73));
+    ZWYKLA("Zwykła", 0xE6EDF3, 5_200, new Fight(0.009, 24, 50, 0.15, 0.40, 1.0)),
+    NIEZWYKLA("Niezwykła", 0x6BEB6B, 2_700, new Fight(0.011, 20, 44, 0.18, 0.48, 0.93)),
+    RZADKA("Rzadka", 0x5CB8FF, 1_200, null),
+    BARDZO_RZADKA("Bardzo rzadka", 0x4BE3D0, 550, null),
+    EPICKA("Epicka", 0xC77DFF, 230, null),
+    LEGENDARNA("Legendarna", 0xFFC93C, 90, null),
+    MITYCZNA("Mityczna", 0xFF5C8A, 24, null),
+    /** Older than every island: one kind in the waters of each, and none of them ever has a mutation. */
+    PRADAWNA("Pradawna", 0xFF8A3C, 5, null),
+    /** One fish in ten thousand, the same in all waters. */
+    SEKRETNA("Sekretna", 0xF4F0FF, 1, null);
 
-    /** The weights of all rarities together. */
-    static final int ALL = 1000;
+    /** The chances of all rarities together. */
+    static final int ALL = 10_000;
 
     /**
      * How a fish swims while it is reeled in: it dashes to another place on the bar and rests there.
@@ -26,13 +31,17 @@ enum Rarity {
 
     final String label;
     final int colour;
-    final int weight;
+
+    /** So many fish of {@link #ALL} are as rare as this, for a player without any {@link Luck}. */
+    final int chance;
+
+    /** Null for a fish that is fought in a {@link Tussle} instead. */
     final Fight fight;
 
-    Rarity(String label, int colour, int weight, Fight fight) {
+    Rarity(String label, int colour, int chance, Fight fight) {
         this.label = label;
         this.colour = colour;
-        this.weight = weight;
+        this.chance = chance;
         this.fight = fight;
     }
 }

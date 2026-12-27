@@ -1,10 +1,11 @@
 package pl.mchosting.server.lowisko;
 
+import java.util.List;
 import java.util.Locale;
 
 /**
- * A page of the album with fish: one for every {@link Island}, and one for the guests that only bite during an
- * {@link Occasion}. The name in lower case is saved for the players, so it stays.
+ * A page of the album with fish: one for every {@link Island}, one for the guests that only bite during an {@link Occasion} and
+ * one for the kinds that are alone. The name in lower case is saved for the players, so it stays.
  */
 enum Page {
     PORT(Island.PORT),
@@ -12,9 +13,14 @@ enum Page {
     FIORD(Island.FIORD),
     WULKAN(Island.WULKAN),
     MIASTO(Island.MIASTO),
-    GOSCIE("Ryby z eventów", 0xFFE27A, "Kapitan Przygody", 12);
+    GOSCIE("Ryby z eventów", 0xFFE27A, "Kapitan Przygody", 12),
+    /** The oldest and rarest ones; they share the page of the big fish and are not in the {@link Klaser}. */
+    PRADAWNE("Pradawne ryby", 0xFF8A3C, "Strażnik Pradawnych", 6);
 
-    /** Whose fish these are; null for the guests. */
+    /** The pages of the {@link Klaser}: all fish that have versions. */
+    static final List<Page> KLASER = List.of(PORT, ZATOKA, FIORD, WULKAN, MIASTO, GOSCIE);
+
+    /** Whose fish these are; null for the last two pages. */
     final Island island;
 
     final String label;

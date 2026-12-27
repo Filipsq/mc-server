@@ -60,6 +60,14 @@ final class Panel implements Part {
         this.game = game;
     }
 
+    /** The board is away while a player looks at a fight ({@link TussleShow}). */
+    void show(Player player, boolean on) {
+        Board board = boards.get(player.getUniqueId());
+        if (board != null) {
+            board.lines.setDisplaySlot(on ? DisplaySlot.SIDEBAR : null);
+        }
+    }
+
     @Override
     public void join(Player player, Journal journal) {
         Scoreboard own = game.getServer().getScoreboardManager().getNewScoreboard();

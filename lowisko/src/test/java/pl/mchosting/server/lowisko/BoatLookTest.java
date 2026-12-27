@@ -3,9 +3,13 @@ package pl.mchosting.server.lowisko;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonObject;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.StreamSupport;
+import java.util.zip.CRC32;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -42,6 +46,51 @@ class BoatLookTest {
             // The eyes are 1.02 above the seat.
             assertTrue(seat.y > 0.6 && seat.y < 2.6, boat + " " + seat);
         });
+    }
+
+    /** The places come out of the models: whoever changes a boat has to let lowisko_boats_stands.py look at it again. */
+    @ParameterizedTest
+    @EnumSource(Boat.class)
+    void thePlacesForAFightBelongToTheseModels(Boat boat) throws IOException {
+        JsonObject places = BoatLook.table("/miejsca.json").getAsJsonObject(boat.id());
+        CRC32 models = new CRC32();
+        try (var files =
+                Files.newDirectoryStream(PACK.resolve("models/item/lowisko"), "lodka_" + boat.id() + "_*.json")) {
+            for (Path file : sorted(files)) {
+                models.update(Files.readAllBytes(file));
+            }
+        }
+        assertEquals(
+                models.getValue(), places.get("print").getAsLong(), "run resourcepack/lowisko_boats_stands.py again");
+    }
+
+    /**
+     * Whoever casts to any side fights at the nearest place, and that must not be on the other side of the boat. Only on the
+     * dragon boat nobody can stand at the bow: there the fish is brought to the side.
+     */
+    @ParameterizedTest
+    @EnumSource(Boat.class)
+    void onEveryBoatThereIsAPlaceToFightOnEverySide(Boat boat) {
+        BoatLook look = BoatLook.of(boat);
+        for (int degrees = 0; degrees < 360; degrees += 15) {
+            double angle = Math.toRadians(degrees);
+            double best = look.places().stream()
+                    .mapToDouble(place -> place.way().x * Math.sin(angle) + place.way().z * Math.cos(angle))
+                    .max()
+                    .orElseThrow();
+            assertTrue(best > (boat == Boat.SMOCZA ? -0.01 : 0.4), boat + " to " + degrees + ": " + best);
+        }
+        for (BoatLook.Place place : look.places()) {
+            assertEquals(1, place.way().length(), 0.01, boat + " " + place);
+            assertTrue(Math.abs(place.at().z) <= look.length() / 2 + 0.7, boat + " " + place);
+            assertTrue(Math.abs(place.at().x) <= look.width() / 2, boat + " " + place);
+            assertTrue(place.at().y > 0 && place.at().y < 3.6, boat + " " + place);
+            assertTrue(place.eyes().behind() > 2 && place.eyes().above() > 2, boat + " " + place);
+        }
+    }
+
+    private static List<Path> sorted(Iterable<Path> files) {
+        return StreamSupport.stream(files.spliterator(), false).sorted().toList();
     }
 
     @Test

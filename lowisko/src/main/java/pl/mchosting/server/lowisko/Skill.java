@@ -20,7 +20,7 @@ enum Skill {
     ZACIECIE(
             Branch.SILA,
             "Błyskawiczne zacięcie",
-            "Kliknij w ułamku sekundy, gdy spławik zniknie: zwykła, niezwykła i rzadka ryba wyskoczy od razu, bez holu."),
+            "Kliknij w ułamku sekundy, gdy spławik zniknie: zwykła i niezwykła ryba wyskoczy od razu, bez holu."),
 
     ZANETA(Branch.SZCZESCIE, "Dobra zanęta", "Na każdą rybę czekasz krócej.", "o %d%% krócej", 6, 12, 18),
     HACZYK(Branch.SZCZESCIE, "Szczęśliwy haczyk", "Rzadkie ryby biorą częściej.", "+%d%% szczęścia", 5, 10, 15),

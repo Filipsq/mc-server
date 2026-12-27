@@ -152,6 +152,12 @@ final class WindowArt {
             throw new IllegalArgumentException("no letters " + size + " at " + top);
         }
         StringBuilder line = new StringBuilder();
+        letters(line, size, x, words);
+        write(line, FONT + "/" + size.name().toLowerCase(Locale.ROOT) + top, colour);
+        return this;
+    }
+
+    private void letters(StringBuilder line, Size size, double x, String words) {
         double place = x;
         for (int code : words.codePoints().toArray()) {
             Letter letter = letter(size, code);
@@ -162,8 +168,16 @@ final class WindowArt {
             }
             place += letter.natural;
         }
-        write(line, FONT + "/" + size.name().toLowerCase(Locale.ROOT) + top, colour);
-        return this;
+    }
+
+    /** The characters of words for a font with the same letters somewhere else than in a window, see {@link TussleBar}. */
+    static String line(Size size, String words) {
+        WindowArt art = new WindowArt();
+        art.pen = 0;
+        StringBuilder line = new StringBuilder();
+        art.letters(line, size, 0, words);
+        art.move(line, width(size, words));
+        return line.toString();
     }
 
     WindowArt middle(Size size, int top, double middle, String words, int colour) {

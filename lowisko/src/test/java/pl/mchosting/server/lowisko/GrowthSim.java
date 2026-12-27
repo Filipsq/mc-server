@@ -15,8 +15,8 @@ import java.util.function.ToLongFunction;
  * A player made of numbers: sails out to where the good fish are, comes back to the fisherman when there is no more room, saves
  * for the next boat, buys the rod of every new island and small things on the way, sails on as soon as the boat can and
  * learns whatever the tree of skills offers. The rolls are those of the game ({@link Journal#bite}, {@link Mutation#roll},
- * {@link Fish#of}); the waits are those of {@code Angler}, and every fight is one of {@link Reel}, fought by a careful hand
- * and made longer for a child.
+ * {@link Fish#of}); the waits are those of {@code Angler}. A fight with a common fish is one of {@link Reel}, fought by a careful
+ * hand and made longer for a child, and one with a better fish is a {@link Tussle}, fought by {@link TussleSim}.
  */
 final class GrowthSim {
 
@@ -31,6 +31,7 @@ final class GrowthSim {
      * @param missed percent of bites that are not answered at all
      * @param idle percent of extra time for talking, looking around and playing about
      * @param curious how many blocks away from the shortest way every trip goes, for things seen on the horizon
+     * @param moves how they answer the orders of a better fish
      */
     record Hands(
             String label,
@@ -41,11 +42,21 @@ final class GrowthSim {
             int lost,
             int missed,
             int idle,
-            int curious) {}
+            int curious,
+            TussleSim.Hands moves) {}
 
-    static final Hands USUAL = new Hands("zwykły gracz", 1.5, 80, 25, 25, 5, 5, 15, 120);
-    static final Hands CLUMSY = new Hands("gra słabo (traci 30% ryb)", 2.0, 40, 5, 5, 30, 15, 30, 120);
-    static final Hands SKILLED = new Hands("gra świetnie", 1.1, 95, 70, 60, 1, 1, 0, 60);
+    static final Hands USUAL = new Hands("zwykły gracz", 1.5, 80, 25, 25, 5, 5, 15, 120, TussleSim.USUAL);
+    static final Hands CLUMSY =
+            new Hands("gra słabo (traci 30% ryb)", 2.0, 40, 5, 5, 30, 15, 30, 120, TussleSim.CLUMSY);
+    static final Hands SKILLED = new Hands("gra świetnie", 1.1, 95, 70, 60, 1, 1, 0, 60, TussleSim.SKILLED);
+
+    /**
+     * What came of a fight.
+     *
+     * @param ticks with everything that is seen afterwards, but without the card of the fish
+     * @param pays what the price is multiplied with, in percent
+     */
+    record Fought(double ticks, boolean lost, int pays, boolean perfect) {}
 
     static final int MINUTE = 1200;
     static final long NEVER = Long.MAX_VALUE;
@@ -71,6 +82,11 @@ final class GrowthSim {
     private static final int SHOW = 50;
 
     private static final int NEW = 60;
+
+    /** The eyes fly around the angler and look at a better fish for longer; or they see the line tear. */
+    private static final int ENJOYS = 50;
+
+    private static final int TEARS = 18;
 
     /** Walking to the fisherman and back, one thing bought, getting into a boat and out again. */
     private static final int TRIP = 400;
@@ -152,6 +168,26 @@ final class GrowthSim {
     /** Ticks for selling the fish on an island so many blocks away and coming back. */
     static double sale(Journal journal, double way) {
         return TRIP + 2 * 20 * way / speed(journal);
+    }
+
+    /**
+     * One fight with a fish.
+     *
+     * @param lesson it cannot be lost
+     */
+    static Fought fight(Hands hands, Rarity rarity, Grip grip, boolean lesson, Random random) {
+        boolean quick = random.nextInt(100) < hands.quick;
+        if (Tussle.fights(rarity)) {
+            Temper temper = Temper.values()[random.nextInt(Temper.values().length)];
+            Tussle tussle = new Tussle(
+                    Tussle.tough(rarity), temper, FightLevel.SREDNI, grip, Power.BRAK, quick, lesson, false, random);
+            TussleSim sim = new TussleSim(hands.moves, random);
+            boolean lost = sim.fight(tussle) != Tussle.State.CAUGHT;
+            return new Fought(sim.ticks + (lost ? TEARS : ENJOYS), lost, tussle.pays(), tussle.perfect());
+        }
+        double ticks = fight(rarity, grip, quick, random) * hands.fight;
+        boolean lost = !lesson && random.nextDouble() * 100 < hands.lost * grip.loss();
+        return new Fought(lost ? ticks * 0.7 + 30 : ticks, lost, Catch.PLAIN, random.nextInt(100) < hands.perfect);
     }
 
     /** Ticks of one fight for a hand that follows the fish and slows the field down before it gets there. */
@@ -353,18 +389,16 @@ final class GrowthSim {
             spend(REACT);
             Rarity rarity = journal.bite(at, here, random);
             Grip grip = journal.grip(FightLevel.SREDNI);
-            boolean snap = journal.can(Skill.ZACIECIE)
-                    && rarity.compareTo(Rarity.RZADKA) <= 0
-                    && random.nextInt(100) < hands.snap;
-            if (!snap) {
-                double fight = fight(rarity, grip, random.nextInt(100) < hands.quick, random) * hands.fight;
-                // The first fight is a lesson that cannot be lost.
-                if (journal.caught > 0 && random.nextDouble() * 100 < hands.lost * grip.loss()) {
-                    spend(fight * 0.7 + 30);
-                    return;
-                }
-                spend(fight);
+            boolean snap = journal.can(Skill.ZACIECIE) && !Tussle.fights(rarity) && random.nextInt(100) < hands.snap;
+            // The first fight of both kinds is a lesson that hardly anybody loses.
+            boolean better = Tussle.fights(rarity);
+            boolean lesson = better ? journal.tussles == 0 : journal.caught == 0;
+            Fought fought = snap ? new Fought(0, false, Catch.PLAIN, true) : fight(hands, rarity, grip, lesson, random);
+            spend(fought.ticks);
+            if (fought.lost) {
+                return;
             }
+            journal.tussles += better ? 1 : 0;
             spend(SHOW);
             int sunken = journal.value(Skill.SKARBY);
             if (!here.small() && sunken > 0 && random.nextInt(sunken) == 0) {
@@ -372,25 +406,9 @@ final class GrowthSim {
                 learn(Practice.CHEST);
                 return;
             }
-            boolean perfect = snap || random.nextInt(100) < hands.perfect;
-            // Every island has as many fish of a rarity as the port; their weights are close enough for prices.
-            int slot = random.nextInt(Island.slots(rarity));
-            List<Species> alike = Species.of(Island.PORT, rarity);
-            Fish fish = here.small()
-                    ? Fish.small(Island.PORT, rarity, random)
-                    : journal.rod.land(Fish.of(
-                            alike.get(slot % alike.size()),
-                            Mutation.roll(random),
-                            journal.lure.heft + here.heft(),
-                            random));
-            Catch caught = journal.land(
-                            at,
-                            at.id() + "-" + rarity.ordinal() + "-" + slot,
-                            rarity,
-                            fish.kilograms(),
-                            Prices.share(fish),
-                            fish.mutation())
-                    .fish();
+            boolean perfect = fought.perfect;
+            Catch caught = land(rarity, here);
+            journal.net.replaceAll(one -> one == caught ? one.paid(fought.pays) : one);
             journal.offshore += here.small() ? 0 : 1;
             if (caught.first()) {
                 spend(NEW);
@@ -407,6 +425,27 @@ final class GrowthSim {
             if (journal.net.size() >= most || journal.net.size() * 2 >= most && affordable()) {
                 trip();
             }
+        }
+
+        private Catch land(Rarity rarity, Grounds here) {
+            // Every island has as many fish of a rarity as the port; their weights are close enough for prices.
+            List<Species> alike = Species.of(Island.PORT, rarity);
+            int slot = random.nextInt(alike.size());
+            Fish fish = here.small()
+                    ? Fish.small(Island.PORT, rarity, random)
+                    : Fish.of(alike.get(slot), Mutation.roll(random), journal.lure.heft + here.heft(), random);
+            if (fish.species().alone()) {
+                return journal.land(at, fish).fish();
+            }
+            Fish landed = journal.rod.land(fish);
+            return journal.land(
+                            at,
+                            at.id() + "-" + rarity.ordinal() + "-" + slot,
+                            rarity,
+                            landed.kilograms(),
+                            Prices.share(landed),
+                            landed.mutation())
+                    .fish();
         }
 
         /** The golden fish; what players wish for is as different as they are. */

@@ -37,10 +37,11 @@ enum Dish {
         WYSPA(5, 20, 40),
         /** One kind of fish: two of a common one, and one is enough of an uncommon one. */
         GATUNEK(2, 25, 50),
-        /** Rare or epic ones, from anywhere. */
+        /** From a rare one to an epic one, from anywhere. */
         RZADKIE(3, 35, 80),
+        /** A very rare one or an epic one. */
         EPICKA(1, 35, 80),
-        /** A very big one, see {@link Prices#BIG}. */
+        /** A big one, see {@link Weight#WIELKA}, or a heavier one. */
         WIELKA(1, 35, 80),
         /** Any one with a mutation. */
         MUTACJA(1, 35, 80);

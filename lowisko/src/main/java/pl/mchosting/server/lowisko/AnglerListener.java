@@ -7,6 +7,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDismountEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -41,7 +42,14 @@ final class AnglerListener implements Listener {
         }
         game.angler(event.getPlayer()).ifPresent(angler -> {
             switch (event.getState()) {
-                case FISHING -> angler.cast(event.getHook());
+                case FISHING -> {
+                    // The player does not look where their head looks yet.
+                    if (angler.hurries()) {
+                        event.setCancelled(true);
+                    } else {
+                        angler.cast(event.getHook());
+                    }
+                }
                 case REEL_IN, IN_GROUND -> {
                     if (angler.pull()) {
                         event.setCancelled(true);
@@ -68,6 +76,17 @@ final class AnglerListener implements Listener {
         }
     }
 
+    /** Shift is a button of the fight and does not end it. */
+    @EventHandler
+    void onRise(EntityDismountEvent event) {
+        if (event.getEntity() instanceof Player player
+                && game.angler(player)
+                        .filter(angler -> angler.held(event.getDismounted()))
+                        .isPresent()) {
+            event.setCancelled(true);
+        }
+    }
+
     /** The float flies through other players. */
     @EventHandler
     void onHit(ProjectileHitEvent event) {
@@ -87,6 +106,9 @@ final class AnglerListener implements Listener {
         // Barrels stay shut, but the rod works also when the player looks at a block.
         event.setUseInteractedBlock(Event.Result.DENY);
         int slot = player.getInventory().getHeldItemSlot();
+        if (event.getAction().isLeftClick() && slot == Hotbar.ROD) {
+            game.angler(player).ifPresent(Angler::hit);
+        }
         if (event.getAction() != Action.PHYSICAL && slot != Hotbar.ROD) {
             event.setCancelled(true);
             // A click at a block comes a second time, for the empty other hand.

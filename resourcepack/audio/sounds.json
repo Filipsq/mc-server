@@ -11269,6 +11269,13 @@
       }
     ]
   },
+  "lowisko.zlowiona.bardzo_rzadka": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/zlowiona_bardzo_rzadka"
+      }
+    ]
+  },
   "lowisko.zlowiona.epicka": {
     "sounds": [
       {
@@ -11287,6 +11294,20 @@
     "sounds": [
       {
         "name": "mchosting:lowisko/zlowiona_mityczna"
+      }
+    ]
+  },
+  "lowisko.zlowiona.pradawna": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/zlowiona_pradawna"
+      }
+    ]
+  },
+  "lowisko.zlowiona.sekretna": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/zlowiona_sekretna"
       }
     ]
   },

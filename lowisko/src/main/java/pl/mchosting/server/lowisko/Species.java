@@ -6,8 +6,8 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * All fish: 24 for every {@link Island} and three guests for every {@link Occasion}. The name in lower case is also the name of its models
- * (resourcepack/lowisko.py), and it is saved for the players, so it stays.
+ * All fish: 24 for every {@link Island}, three guests for every {@link Occasion} and the six that hardly anybody has ever seen. The
+ * name in lower case is also the name of its models (resourcepack/lowisko.py), and it is saved for the players, so it stays.
  */
 enum Species {
     PLOTKA(Island.PORT, "Płotka", Rarity.ZWYKLA, 0.1, 1.6, 8),
@@ -28,10 +28,10 @@ enum Species {
     MEDUZA(Island.PORT, "Meduza", Rarity.NIEZWYKLA, 0.1, 2, 0),
     NAJEZKA(Island.PORT, "Najeżka", Rarity.RZADKA, 1.2, 9.0, 6),
     KONIK(Island.PORT, "Konik Morski", Rarity.RZADKA, 0.02, 0.3, 1),
-    REKIN(Island.PORT, "Rekin Koleń", Rarity.RZADKA, 2, 9.5, 11),
     OSMIORNICA(Island.PORT, "Ośmiornica", Rarity.RZADKA, 1.5, 12, -1),
+    REKIN(Island.PORT, "Rekin Koleń", Rarity.BARDZO_RZADKA, 2, 9.5, 11),
+    LATARNIK(Island.PORT, "Latarnik", Rarity.BARDZO_RZADKA, 4, 38, 7),
     MIECZNIK(Island.PORT, "Miecznik", Rarity.EPICKA, 40, 260, 10),
-    LATARNIK(Island.PORT, "Latarnik", Rarity.EPICKA, 4, 38, 7),
     SKARBNIK(Island.PORT, "Krab Skarbnik", Rarity.EPICKA, 2.5, 14, -4),
     KARP(Island.PORT, "Kryształowy Karp", Rarity.LEGENDARNA, 6, 32, 8),
     PLASZCZKA(Island.PORT, "Gwiezdna Płaszczka", Rarity.MITYCZNA, 90, 480, 9, true),
@@ -53,12 +53,12 @@ enum Species {
     OSMIORNICZKA(Island.ZATOKA, "Ośmiorniczka Uszatka", Rarity.NIEZWYKLA, 0.3, 2.4, 0),
     WSTAZNIK(Island.ZATOKA, "Wstążnik Błękitny", Rarity.NIEZWYKLA, 0.2, 1.3, 5),
     USTNIK(Island.ZATOKA, "Ustnik Cesarski", Rarity.NIEZWYKLA, 0.3, 2.2, 8),
-    SKRZYDLICA(Island.ZATOKA, "Skrzydlica", Rarity.RZADKA, 0.3, 1.5, 8),
     MANDARYN(Island.ZATOKA, "Mandaryn", Rarity.RZADKA, 0.03, 0.2, 7),
     LISCIASTY(Island.ZATOKA, "Konik Liściasty", Rarity.RZADKA, 0.04, 0.3, 7),
     BOKSER(Island.ZATOKA, "Krab Bokser", Rarity.RZADKA, 0.3, 2.4, -2),
+    SKRZYDLICA(Island.ZATOKA, "Skrzydlica", Rarity.BARDZO_RZADKA, 0.3, 1.5, 8),
     // The pearl in it has a face and looks around.
-    PERLOPLAW(Island.ZATOKA, "Perłopław", Rarity.EPICKA, 3, 28, -2),
+    PERLOPLAW(Island.ZATOKA, "Perłopław", Rarity.BARDZO_RZADKA, 3, 28, -2),
     SAMOGLOW(Island.ZATOKA, "Samogłów", Rarity.EPICKA, 180, 1_400, 6),
     BOJOWNIK(Island.ZATOKA, "Pawi Bojownik", Rarity.EPICKA, 0.3, 2, 8),
     RAFOGRZBIET(Island.ZATOKA, "Rafogrzbiet", Rarity.LEGENDARNA, 45, 380, 12),
@@ -81,11 +81,11 @@ enum Species {
     BALWANEK(Island.FIORD, "Rybka Bałwanek", Rarity.NIEZWYKLA, 1.5, 12, 9),
     ANIOLEK(Island.FIORD, "Morski Aniołek", Rarity.RZADKA, 0.01, 0.06, 0),
     RENIFER(Island.FIORD, "Łosoś Renifer", Rarity.RZADKA, 3, 28, 11),
-    // Its head turns.
-    PINGWIN(Island.FIORD, "Pingwin Gapowicz", Rarity.RZADKA, 4, 22, 0),
     SNIEZYNKA(Island.FIORD, "Śnieżynka", Rarity.RZADKA, 0.1, 0.8, 0, true),
+    // Its head turns.
+    PINGWIN(Island.FIORD, "Pingwin Gapowicz", Rarity.BARDZO_RZADKA, 4, 22, 0),
+    LAMPION(Island.FIORD, "Zimowy Lampion", Rarity.BARDZO_RZADKA, 2, 16, 0),
     MAMUT(Island.FIORD, "Rybi Mamut", Rarity.EPICKA, 90, 700, 12),
-    LAMPION(Island.FIORD, "Zimowy Lampion", Rarity.EPICKA, 2, 16, 0),
     LODOLAMACZ(Island.FIORD, "Rekin Lodołamacz", Rarity.EPICKA, 150, 900, 13),
     KROLOWASNIEGU(Island.FIORD, "Królowa Śniegu", Rarity.LEGENDARNA, 12, 80, 9),
     RUMAK(Island.FIORD, "Zorzowy Rumak", Rarity.MITYCZNA, 140, 850, 9),
@@ -107,10 +107,10 @@ enum Species {
     // It looks around from under its pot.
     KOCIOLEK(Island.WULKAN, "Ślimak Kociołek", Rarity.NIEZWYKLA, 1.5, 12, -9),
     SKORPION(Island.WULKAN, "Skorpion Żarowy", Rarity.RZADKA, 0.6, 5, 7),
-    KOMETA(Island.WULKAN, "Kometa", Rarity.RZADKA, 9, 70, 4),
     SMOCZEK(Island.WULKAN, "Smoczek", Rarity.RZADKA, 4, 30, 7),
     NIETOPEREK(Island.WULKAN, "Rybonietoperz", Rarity.RZADKA, 0.5, 4, 6),
-    KOWAL(Island.WULKAN, "Krab Kowal", Rarity.EPICKA, 5, 40, -4),
+    KOMETA(Island.WULKAN, "Kometa", Rarity.BARDZO_RZADKA, 9, 70, 4),
+    KOWAL(Island.WULKAN, "Krab Kowal", Rarity.BARDZO_RZADKA, 5, 40, -4),
     ZOLWWULKAN(Island.WULKAN, "Żółw Wulkan", Rarity.EPICKA, 80, 640, -9),
     SAMURAJ(Island.WULKAN, "Obsydianowy Samuraj", Rarity.EPICKA, 14, 95, 10),
     SMOKWAWELSKI(Island.WULKAN, "Smok Wawelski", Rarity.LEGENDARNA, 180, 1_200, 8),
@@ -133,11 +133,11 @@ enum Species {
     AMFORNIK(Island.MIASTO, "Amfornik", Rarity.NIEZWYKLA, 3, 25, 0),
     BUTELKOWIEC(Island.MIASTO, "List w Butelce", Rarity.NIEZWYKLA, 0.4, 2.5, 9),
     NUREK(Island.MIASTO, "Miedziany Nurek", Rarity.RZADKA, 12, 80, 9),
-    // It shows its tongue.
-    MIMIK(Island.MIASTO, "Skrzynia Mimik", Rarity.RZADKA, 10, 90, -2),
     GORGONA(Island.MIASTO, "Gorgona", Rarity.RZADKA, 2, 18, 0),
     NAKRECANA(Island.MIASTO, "Nakręcana Rybka", Rarity.RZADKA, 3, 20, 9),
-    GLADIATOR(Island.MIASTO, "Homar Gladiator", Rarity.EPICKA, 6, 45, 5),
+    // It shows its tongue.
+    MIMIK(Island.MIASTO, "Skrzynia Mimik", Rarity.BARDZO_RZADKA, 10, 90, -2),
+    GLADIATOR(Island.MIASTO, "Homar Gladiator", Rarity.BARDZO_RZADKA, 6, 45, 5),
     // The ship in its arms rocks.
     KRAKENEK(Island.MIASTO, "Mały Kraken", Rarity.EPICKA, 20, 180, 0),
     KAPITAN(Island.MIASTO, "Kapitan Widmo", Rarity.EPICKA, 30, 240, 9),
@@ -145,19 +145,27 @@ enum Species {
     ATLANTYDA(Island.MIASTO, "Ostatnia Atlantyda", Rarity.MITYCZNA, 900, 6_000, 12),
 
     SZTABKA(Occasion.LAWICA, "Rybka Sztabka", Rarity.RZADKA, 2, 12, 8),
-    SKARBONKA(Occasion.LAWICA, "Rybka Skarbonka", Rarity.EPICKA, 1, 8, 7),
-    MIDAS(Occasion.LAWICA, "Złoty Midas", Rarity.LEGENDARNA, 15, 90, 8),
     PIRAT(Occasion.GALEON, "Rybka Pirat", Rarity.RZADKA, 0.8, 7, 9),
-    ARMATA(Occasion.GALEON, "Krab Armata", Rarity.EPICKA, 4, 35, -6),
-    KORSARZ(Occasion.GALEON, "Rekin Korsarz", Rarity.LEGENDARNA, 60, 420, 11),
     KOSMONAUTA(Occasion.GWIAZDY, "Rybka Kosmonauta", Rarity.RZADKA, 0.5, 4.5, 9),
-    UFO(Occasion.GWIAZDY, "Meduza UFO", Rarity.EPICKA, 3, 40, 0),
-    KSIEZYC(Occasion.GWIAZDY, "Księżycowy Wieloryb", Rarity.LEGENDARNA, 500, 4_000, 9),
     BACZEK(Occasion.WIR, "Rybka Bączek", Rarity.RZADKA, 0.2, 1.8, 0),
+    SKARBONKA(Occasion.LAWICA, "Rybka Skarbonka", Rarity.EPICKA, 1, 8, 7),
+    ARMATA(Occasion.GALEON, "Krab Armata", Rarity.EPICKA, 4, 35, -6),
+    UFO(Occasion.GWIAZDY, "Meduza UFO", Rarity.EPICKA, 3, 40, 0),
     CYKLON(Occasion.WIR, "Konik Cyklon", Rarity.EPICKA, 2, 18, 0),
-    CHARYBDA(Occasion.WIR, "Mała Charybda", Rarity.LEGENDARNA, 300, 2_400, 0);
+    MIDAS(Occasion.LAWICA, "Złoty Midas", Rarity.LEGENDARNA, 15, 90, 8),
+    KORSARZ(Occasion.GALEON, "Rekin Korsarz", Rarity.LEGENDARNA, 60, 420, 11),
+    KSIEZYC(Occasion.GWIAZDY, "Księżycowy Wieloryb", Rarity.LEGENDARNA, 500, 4_000, 9),
+    CHARYBDA(Occasion.WIR, "Mała Charybda", Rarity.LEGENDARNA, 300, 2_400, 0),
 
-    /** Where it lives; null for a guest. */
+    // One in the waters of every island, and the last one swims everywhere.
+    PASZCZA(Island.PORT, "Pancerna Paszcza", Rarity.PRADAWNA, 300, 1_100, 8),
+    PLEZJOZAUR(Island.ZATOKA, "Plezjozaur", Rarity.PRADAWNA, 450, 1_600, -3),
+    TRYLOBIT(Island.FIORD, "Lodowy Trylobit", Rarity.PRADAWNA, 1, 9, 5, true),
+    ICHTIOZAUR(Island.WULKAN, "Ognisty Ichtiozaur", Rarity.PRADAWNA, 150, 950, 9),
+    AMONIT(Island.MIASTO, "Król Amonit", Rarity.PRADAWNA, 40, 300, -4),
+    KACZKA("Gumowa Kaczka", Rarity.SEKRETNA, 0.05, 0.4, -5);
+
+    /** Where it lives; null for a guest and for the one that lives everywhere. */
     final Island island;
 
     /** What it comes with; null for a fish that always lives here. */
@@ -166,6 +174,8 @@ enum Species {
     final String label;
     final Rarity rarity;
     final double lightest;
+
+    /** The heaviest one that anybody expects; {@link Weight} knows heavier ones. */
     final double heaviest;
 
     /**
@@ -183,6 +193,10 @@ enum Species {
 
     Species(Island island, String label, Rarity rarity, double lightest, double heaviest, int tail, boolean flat) {
         this(island, null, label, rarity, lightest, heaviest, tail, flat);
+    }
+
+    Species(String label, Rarity rarity, double lightest, double heaviest, int tail) {
+        this(null, null, label, rarity, lightest, heaviest, tail, false);
     }
 
     Species(Occasion occasion, String label, Rarity rarity, double lightest, double heaviest, int tail) {
@@ -227,8 +241,13 @@ enum Species {
         return this == UFO || this == BACZEK || this == CYKLON || this == CHARYBDA;
     }
 
+    /** One of the oldest and rarest kinds: they have a page of their own and never a mutation. */
+    boolean alone() {
+        return rarity.compareTo(Rarity.PRADAWNA) >= 0;
+    }
+
     Page page() {
-        return island == null ? Page.GOSCIE : Page.of(island);
+        return alone() ? Page.PRADAWNE : island == null ? Page.GOSCIE : Page.of(island);
     }
 
     /** The guests of an event, from the commonest to the rarest. */
@@ -241,15 +260,15 @@ enum Species {
         return Arrays.stream(values()).filter(fish -> fish.page() == page).toList();
     }
 
-    /** The fish of one rarity that live around an island. */
+    /** The fish of one rarity that live around an island; the rarest of all lives around every one. */
     static List<Species> of(Island island, Rarity rarity) {
         return Arrays.stream(values())
-                .filter(fish -> fish.island == island && fish.rarity == rarity)
+                .filter(fish -> fish.rarity == rarity && (fish.island == island || rarity == Rarity.SEKRETNA))
                 .toList();
     }
 
     /** The page of an island, from the commonest fish to the rarest. */
     static List<Species> of(Island island) {
-        return Arrays.stream(values()).filter(fish -> fish.island == island).toList();
+        return of(Page.of(island));
     }
 }

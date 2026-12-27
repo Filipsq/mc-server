@@ -46,7 +46,7 @@ final class KlaserWindow extends Window {
     @Override
     void paint(WindowArt art) {
         art.picture("tablica", 35, 7);
-        for (Page page : Page.values()) {
+        for (Page page : Page.KLASER) {
             double x = 7.25 + (COLUMN + page.ordinal()) * 18;
             art.picture("strona_znak_" + AlbumWindow.sign(page), 37, x + 1.75);
             for (Version version : Version.values()) {
@@ -100,7 +100,7 @@ final class KlaserWindow extends Window {
 
     @Override
     void fill() {
-        for (Page page : Page.values()) {
+        for (Page page : Page.KLASER) {
             int column = COLUMN + page.ordinal();
             List<String> lore = List.of(
                     "<gray>Wersje: <white>" + journal.album.count(page) + " z "

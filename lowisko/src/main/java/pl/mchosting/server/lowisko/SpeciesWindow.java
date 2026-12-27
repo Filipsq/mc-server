@@ -88,10 +88,11 @@ final class SpeciesWindow extends Window {
     /** Its record, where it bites and what is still to do. */
     static List<String> notes(Journal journal, Species species) {
         Set<Version> versions = journal.album.versions(species);
-        String record = versions.isEmpty()
-                ? "Jeszcze nie trafiła na Twoją wędkę."
-                : "Rekord: " + Fish.weight(journal.album.page(species.page()).get(species.id()) / 1000.0) + ", waży do "
-                        + Fish.weight(species.heaviest);
+        String record = "Jeszcze nie trafiła na Twoją wędkę.";
+        if (!versions.isEmpty()) {
+            double best = journal.album.page(species.page()).get(species.id()) / 1000.0;
+            record = "Rekord: " + Fish.weight(best) + ", " + Weight.of(species, best).label;
+        }
         String where = species.occasion == null
                 ? "Żyje tu: " + species.island.label
                 : "Bierze tylko podczas: " + species.occasion.label;

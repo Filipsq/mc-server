@@ -49,8 +49,9 @@ record FishSize(double ahead, double up, double aside) {
 
     /** How many times larger or smaller than its model a fish is drawn in a tank: the rarer, the larger. */
     double scale(Tank tank, Rarity rarity) {
-        double length = tank.longest() * (0.5 + 0.1 * rarity.ordinal());
-        double tall = tank.high() * (0.2 + 0.03 * rarity.ordinal());
+        double rare = rarity.ordinal() / (Rarity.values().length - 1.0);
+        double length = tank.longest() * (0.5 + 0.55 * rare);
+        double tall = tank.high() * (0.2 + 0.16 * rare);
         return Math.min(MOST, Math.min(length / Math.max(ahead, aside) / 2, tall / up));
     }
 }

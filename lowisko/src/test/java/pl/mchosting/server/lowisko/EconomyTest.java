@@ -25,23 +25,22 @@ final class EconomyTest {
 
     @Test
     void aFishIsWorthMoreWhenItIsHeavierRarerMutatedOrFromALaterIsland() {
-        assertEquals(5, Prices.value(Island.PORT, Rarity.ZWYKLA, 0, PLAIN));
-        assertEquals(10, Prices.value(Island.PORT, Rarity.ZWYKLA, 334, PLAIN));
-        assertEquals(17, Prices.value(Island.PORT, Rarity.ZWYKLA, 800, PLAIN));
-        assertEquals(1530, Prices.value(Island.PORT, Rarity.MITYCZNA, 800, PLAIN));
-        assertEquals(59, Prices.value(Island.ZATOKA, Rarity.ZWYKLA, 800, PLAIN));
-        assertEquals(425, Prices.value(Island.PORT, Rarity.ZWYKLA, 800, Optional.of(Mutation.WIDMOWA)));
-        // The very big ones bring something on top.
-        assertEquals(184, Prices.value(Island.PORT, Rarity.EPICKA, Prices.BIG - 1, PLAIN));
-        assertEquals(259, Prices.value(Island.PORT, Rarity.EPICKA, Prices.BIG, PLAIN));
-        assertEquals(28, Prices.value(Island.PORT, Rarity.ZWYKLA, 1000, PLAIN));
-        // Rounded down, but a fish is never worth nothing; a share outside 0 to 1000 changes nothing.
+        assertEquals(4, Prices.value(Island.PORT, Rarity.ZWYKLA, 0, PLAIN));
+        assertEquals(9, Prices.value(Island.PORT, Rarity.ZWYKLA, 310, PLAIN));
+        assertEquals(20, Prices.value(Island.PORT, Rarity.ZWYKLA, 850, PLAIN));
+        assertEquals(787, Prices.value(Island.PORT, Rarity.MITYCZNA, 850, PLAIN));
+        // 31 × 2,25, as the angler counts it on the card.
+        assertEquals(69, Prices.value(Island.ZATOKA, Rarity.ZWYKLA, 850, PLAIN));
+        assertEquals(506, Prices.value(Island.PORT, Rarity.ZWYKLA, 850, Optional.of(Mutation.WIDMOWA)));
+        // A monster.
+        assertEquals(180, Prices.value(Island.PORT, Rarity.ZWYKLA, 3150, PLAIN));
+        // Rounded down, but a fish is never worth nothing; a share that no fish has changes nothing.
         assertEquals(
                 Prices.value(Island.PORT, Rarity.NIEZWYKLA, 0, PLAIN),
                 Prices.value(Island.PORT, Rarity.NIEZWYKLA, -50, PLAIN));
         assertEquals(
-                Prices.value(Island.PORT, Rarity.NIEZWYKLA, 1000, PLAIN),
-                Prices.value(Island.PORT, Rarity.NIEZWYKLA, 5000, PLAIN));
+                Prices.value(Island.PORT, Rarity.NIEZWYKLA, Weight.MOST, PLAIN),
+                Prices.value(Island.PORT, Rarity.NIEZWYKLA, 9000, PLAIN));
         for (Rarity rarity : Rarity.values()) {
             assertTrue(Prices.value(Island.PORT, rarity, 0, PLAIN) >= 1);
         }
@@ -52,11 +51,11 @@ final class EconomyTest {
         double all = 0;
         double rarest = 0;
         for (Rarity rarity : Rarity.values()) {
-            double part = rarity.weight * Prices.base(rarity);
+            double part = rarity.chance * Prices.base(rarity);
             all += part;
             rarest += rarity.ordinal() >= Rarity.LEGENDARNA.ordinal() ? part : 0;
         }
-        assertTrue(rarest / all < 0.2, "legendary and mythic fish bring " + rarest / all);
+        assertTrue(rarest / all < 0.25, "legendary fish and all rarer ones bring " + rarest / all);
     }
 
     @Test
@@ -70,7 +69,7 @@ final class EconomyTest {
             assertEquals(Luck.ALL, sum);
         }
         for (Rarity rarity : List.of(Rarity.RZADKA, Rarity.EPICKA, Rarity.LEGENDARNA, Rarity.MITYCZNA)) {
-            assertEquals(rarity.weight * 100, Luck.chance(rarity, 0));
+            assertEquals(rarity.chance * 100, Luck.chance(rarity, 0));
             assertEquals(2 * Luck.chance(rarity, 0), Luck.chance(rarity, Luck.MOST));
             // Only the best place of the sea does more.
             assertEquals(4 * Luck.chance(rarity, 0), Luck.chance(rarity, Luck.TOP));
@@ -90,8 +89,8 @@ final class EconomyTest {
         for (int i = 0; i < all; i++) bites.merge(Luck.roll(random, 50, 0), 1, Integer::sum);
         assertEquals(0.27, bites.get(Rarity.NIEZWYKLA) / (double) all, 0.005);
         assertEquals(0.18, bites.get(Rarity.RZADKA) / (double) all, 0.005);
-        assertEquals(0.015, bites.get(Rarity.LEGENDARNA) / (double) all, 0.001);
-        assertEquals(0.003, bites.get(Rarity.MITYCZNA) / (double) all, 0.0006);
+        assertEquals(0.0135, bites.get(Rarity.LEGENDARNA) / (double) all, 0.001);
+        assertEquals(0.0036, bites.get(Rarity.MITYCZNA) / (double) all, 0.0006);
     }
 
     @Test
@@ -136,7 +135,7 @@ final class EconomyTest {
                     assertTrue(landed.kilograms() <= bitten.kilograms());
                     assertTrue(landed.kilograms() >= species.lightest, species.label);
                     assertTrue(landed.kilograms() <= Math.max(rod.carries, species.lightest), species.label);
-                    assertTrue(landed.share() >= 0 && landed.share() <= 1);
+                    assertTrue(landed.share() >= 0 && landed.share() <= Weight.MOST / Weight.WHOLE);
                     assertEquals(rod.strains(bitten), landed.kilograms() < bitten.kilograms());
                 }
             }

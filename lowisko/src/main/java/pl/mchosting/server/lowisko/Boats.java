@@ -330,7 +330,9 @@ final class Boats implements Part, Deck, Listener {
     }
 
     private boolean busy(Player player) {
-        return game.angler(player).filter(Angler::busy).isPresent();
+        return game.angler(player)
+                .filter(angler -> angler.busy() || angler.away())
+                .isPresent();
     }
 
     /** The current turns the boat back: says why, and which boat helps. */
@@ -390,6 +392,11 @@ final class Boats implements Part, Deck, Listener {
     /** The boat of their own that a player steers. */
     Optional<Vessel> steered(Player player) {
         return vessel(player).filter(vessel -> vessel.owner.equals(player.getUniqueId()) && !vessel.lent);
+    }
+
+    /** Where a player can stand on the boat they sit in and fight with a fish; nowhere for somebody on land. */
+    List<Footing> footings(Player player) {
+        return vessel(player).map(Vessel::footings).orElse(List.of());
     }
 
     /** The boat a player sits in. */

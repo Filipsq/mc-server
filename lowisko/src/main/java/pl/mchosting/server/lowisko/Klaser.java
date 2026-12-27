@@ -19,8 +19,8 @@ import java.util.random.RandomGenerator;
  */
 final class Klaser {
 
-    /** All fish in all versions. */
-    static final int ALL = Species.values().length * Version.values().length;
+    /** All fish in all versions; the oldest fish are only one of a kind. */
+    static final int ALL = Page.KLASER.stream().mapToInt(page -> page.species).sum() * Version.values().length;
 
     /** What the whole collection gives, step by step. */
     enum Step {
@@ -73,13 +73,13 @@ final class Klaser {
     record Find(String species, Version version, long paid, int count) {}
 
     /** Shells in the port for a new ordinary fish, by rarity. */
-    private static final int[] BASE = {1, 2, 4, 10, 25, 100};
+    private static final int[] BASE = {1, 2, 4, 7, 12, 25, 100};
 
     /**
      * One in this many fish of a kind that is known already comes in a version that is missing, by rarity. Without it
      * nobody would ever see a golden mythic fish: one in fifty thousand is one in a hundred hours.
      */
-    private static final int[] HELP = {100, 60, 30, 12, 5, 3};
+    private static final int[] HELP = {100, 60, 30, 18, 10, 5, 3};
 
     /** How many of {@link Step} were given. */
     int steps;
@@ -98,6 +98,7 @@ final class Klaser {
     static Fish helps(Fish fish, Album album, RandomGenerator random) {
         Set<Version> found = album.versions(fish.species());
         if (found.isEmpty()
+                || fish.species().alone()
                 || fish.mutation().isPresent()
                 || random.nextInt(HELP[fish.species().rarity.ordinal()]) > 0) {
             return fish;

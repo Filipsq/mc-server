@@ -30,13 +30,21 @@ final class FishTest {
         return JsonParser.parseString(Files.readString(file)).getAsJsonObject();
     }
 
+    /** How the names of the models of a species may end: with nothing, or with one of the mutations it can have. */
+    private static List<String> endings(Species species) {
+        List<String> endings = new ArrayList<>(List.of(""));
+        if (!species.alone()) {
+            for (Mutation mutation : Mutation.values()) endings.add("_" + mutation.id());
+        }
+        return endings;
+    }
+
     /** The names of the models of a species: its two parts, plain and in every mutation. */
     private static List<String> models(Species species) {
         List<String> models = new ArrayList<>();
         for (String part : List.of("cialo", "ogon")) {
-            models.add("lowisko/" + species.id() + "_" + part);
-            for (Mutation mutation : Mutation.values()) {
-                models.add("lowisko/" + species.id() + "_" + part + "_" + mutation.id());
+            for (String ending : endings(species)) {
+                models.add("lowisko/" + species.id() + "_" + part + ending);
             }
         }
         return models;
@@ -47,10 +55,18 @@ final class FishTest {
         for (Island island : Island.values()) {
             assertEquals(Island.SPECIES, Species.of(island).size(), island.label);
             for (Rarity rarity : Rarity.values()) {
-                assertEquals(
-                        Island.slots(rarity), Species.of(island, rarity).size(), island.label + ", " + rarity.label);
+                // The rarest ones live in the same waters, but they are on a page of their own.
+                int kinds = rarity.compareTo(Rarity.PRADAWNA) >= 0 ? 1 : Island.slots(rarity);
+                assertEquals(kinds, Species.of(island, rarity).size(), island.label + ", " + rarity.label);
             }
+            assertTrue(Species.of(island).stream().noneMatch(Species::alone), island.label);
         }
+        assertEquals(6, Species.of(Page.PRADAWNE).size());
+        assertEquals(
+                1,
+                Arrays.stream(Species.values())
+                        .filter(fish -> fish.rarity == Rarity.SEKRETNA)
+                        .count());
         for (Species species : Species.values()) {
             assertTrue(species.lightest > 0 && species.lightest < species.heaviest, species.label);
         }
@@ -73,22 +89,19 @@ final class FishTest {
         }
     }
 
-    /** The picture with the colours of a fish: every island has its own, and every mutation of it. */
+    /** The picture with the colours of a fish: every page has its own, and every mutation of it. */
     private static String palette(Species species, String mutation) {
-        String island =
-                species.island == Island.PORT ? "" : "_" + species.page().id();
-        return "mchosting:item/lowisko/paleta" + island + mutation;
+        String page = species.page() == Page.PORT ? "" : "_" + species.page().id();
+        return "mchosting:item/lowisko/paleta" + page + mutation;
     }
 
     @Test
-    void everyIslandHasItsOwnColours() throws IOException {
+    void everyPageHasItsOwnColours() throws IOException {
         assumeTrue(Files.isDirectory(PACK), "resource pack not found next to the module");
         Set<String> problems = new TreeSet<>();
         for (Species species : Species.values()) {
             for (String part : List.of("cialo", "ogon")) {
-                List<String> endings = new ArrayList<>(List.of(""));
-                for (Mutation mutation : Mutation.values()) endings.add("_" + mutation.id());
-                for (String ending : endings) {
+                for (String ending : endings(species)) {
                     String id = species.id() + "_" + part + ending;
                     JsonObject shape = read(PACK.resolve("models/item/lowisko/" + id + ".json"));
                     String picture = shape.getAsJsonObject("textures").get("p").getAsString();
@@ -137,7 +150,7 @@ final class FishTest {
         assertEquals(Set.of(), problems, "run python3 resourcepack/lowisko.py");
     }
 
-    /** The column, the rings and the wheel of light that come with an epic, a legendary and a mythic fish. */
+    /** The column, the rings and the wheel of light that come with an epic fish and with every rarer one. */
     @Test
     void theLightOfTheRarestFishIsInThePack() throws IOException {
         assumeTrue(Files.isDirectory(PACK), "resource pack not found next to the module");
@@ -159,7 +172,7 @@ final class FishTest {
             }
         }
         assertEquals(Set.of(), problems, "run python3 resourcepack/lowisko.py");
-        assertEquals(9, seen);
+        assertEquals(3 * (Rarity.values().length - Rarity.EPICKA.ordinal()), seen);
     }
 
     /** Counts the faces of a model and notes everything that the game's own reader would refuse. */
@@ -237,7 +250,7 @@ final class FishTest {
     void everyRarityHasAFishAndTheChancesAddUp() {
         assertEquals(
                 Rarity.ALL,
-                Arrays.stream(Rarity.values()).mapToInt(rarity -> rarity.weight).sum());
+                Arrays.stream(Rarity.values()).mapToInt(rarity -> rarity.chance).sum());
         for (Rarity rarity : Rarity.values())
             assertFalse(Species.of(Island.PORT, rarity).isEmpty(), rarity.label);
     }
@@ -249,7 +262,7 @@ final class FishTest {
             for (Rarity rarity : Rarity.values()) {
                 Fish fish = Fish.roll(island, rarity, random);
                 assertEquals(rarity, fish.species().rarity);
-                assertTrue(fish.share() >= 0 && fish.share() <= 1);
+                assertTrue(fish.share() >= 0 && fish.share() <= Weight.MOST / Weight.WHOLE);
             }
         }
     }

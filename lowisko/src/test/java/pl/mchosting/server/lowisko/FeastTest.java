@@ -49,13 +49,14 @@ final class FeastTest {
                 Knack.Bite bite = Feast.bite(occasion, false, Island.PORT, SEA, journal, knack, random);
                 assertEquals(Island.WULKAN, bite.market());
                 Species species = bite.fish().species();
-                if (species.island == null) {
+                if (species.occasion != null) {
                     assertEquals(occasion, species.occasion);
                     assertEquals(0, bite.chest());
                     guests.add(species);
                     count++;
                 } else {
-                    assertEquals(Island.PORT, species.island);
+                    // The secret one lives in all waters.
+                    assertTrue(species.island == Island.PORT || species.rarity == Rarity.SEKRETNA, species.label);
                 }
             }
             assertEquals(3, guests.size());

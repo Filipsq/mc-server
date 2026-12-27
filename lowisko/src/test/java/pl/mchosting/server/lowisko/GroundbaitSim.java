@@ -7,7 +7,7 @@ import java.util.Random;
 /**
  * What groundbait brings to a usual player and what it costs: the same player fishes at the same place for a long time, once
  * without it and once with a new circle as soon as the last one is gone. Bites are those of {@link Knack}, fights those of
- * {@link Reel}.
+ * {@link GrowthSim}.
  */
 final class GroundbaitSim {
 
@@ -77,25 +77,21 @@ final class GroundbaitSim {
             Grounds here = fed ? place.with(kind) : place;
             Knack.Bite bite = knack.bite(island, here, journal, random);
             tick += 24 + here.wait(journal.wait(random.nextInt(60, 161))) + 8;
-            double fight = GrowthSim.fight(
-                            bite.fish().species().rarity,
-                            journal.grip(FightLevel.SREDNI),
-                            random.nextInt(100) < HANDS.quick(),
-                            random)
-                    * HANDS.fight();
-            if (random.nextInt(100) < HANDS.lost()) {
-                tick += fight * 0.7 + 30;
+            GrowthSim.Fought fought = GrowthSim.fight(
+                    HANDS, bite.fish().species().rarity, journal.grip(FightLevel.SREDNI), false, random);
+            tick += fought.ticks();
+            if (fought.lost()) {
                 continue;
             }
-            tick += fight + 50;
+            tick += 50;
             if (bite.chest() > 0) {
                 earned += bite.chest();
                 continue;
             }
             Optional<Fish> second = bite.second();
-            earned += FeastSim.paid(bite.fish(), bite.market(), journal, knack, random.nextInt(100) < HANDS.perfect());
+            earned += FeastSim.paid(bite.fish(), bite.market(), journal, knack, fought.pays(), fought.perfect());
             if (second.isPresent()) {
-                earned += FeastSim.paid(second.get(), bite.market(), journal, knack, false);
+                earned += FeastSim.paid(second.get(), bite.market(), journal, knack, Catch.PLAIN, false);
             }
             aboard += second.isPresent() ? 2 : 1;
             if (aboard >= journal.room()) {

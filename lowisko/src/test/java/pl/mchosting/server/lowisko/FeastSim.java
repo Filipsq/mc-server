@@ -20,6 +20,9 @@ final class FeastSim {
     /** Ticks until the next of the three passes near enough to see the float, with a boat that waits for it. */
     private static final int GIANT_PASSES = 160;
 
+    /** The most that one fish counts, in shells of the first island. */
+    private static final int JACKPOT = 2_000;
+
     /** Percent of casts that fall into the light of a star. */
     static final int LIT = 55;
 
@@ -95,21 +98,22 @@ final class FeastSim {
                 Rarity rarity = bite.fish().species().rarity;
                 int wait = journal.wait(random.nextInt(60, 161));
                 tick += 24 + (occasion == null ? wait : Feast.wait(occasion, lit, wait)) + 8;
-                double fight = GrowthSim.fight(
-                                rarity, journal.grip(FightLevel.SREDNI), random.nextInt(100) < hands.quick(), random)
-                        * hands.fight();
-                if (random.nextInt(100) < hands.lost()) {
-                    tick += fight * 0.7 + 30;
+                GrowthSim.Fought fought =
+                        GrowthSim.fight(hands, rarity, journal.grip(FightLevel.SREDNI), false, random);
+                tick += fought.ticks();
+                if (fought.lost()) {
                     continue;
                 }
-                tick += fight + 50;
+                tick += 50;
                 if (bite.chest() > 0) {
                     all += bite.chest();
                     continue;
                 }
-                all += paid(bite.fish(), bite.market(), journal, knack, random.nextInt(100) < hands.perfect());
+                all += paid(bite.fish(), bite.market(), journal, knack, fought.pays(), fought.perfect());
                 Optional<Fish> second = bite.second();
-                if (second.isPresent()) all += paid(second.get(), bite.market(), journal, knack, false);
+                if (second.isPresent()) {
+                    all += paid(second.get(), bite.market(), journal, knack, Catch.PLAIN, false);
+                }
                 aboard += second.isPresent() ? 2 : 1;
                 if (aboard >= journal.room()) {
                     tick += sale;
@@ -120,12 +124,18 @@ final class FeastSim {
         return all / runs * (100 - hands.idle()) / 100;
     }
 
-    static double paid(Fish fish, Island market, Journal journal, Knack knack, boolean perfect) {
+    /**
+     * What a fish brings. One that is worth more than that comes once in thousands: in a few hours it would only be chance which
+     * way of fishing had it, so it counts like a very good mythic one.
+     */
+    static double paid(Fish fish, Island market, Journal journal, Knack knack, int pays, boolean perfect) {
         Fish landed = journal.rod.land(fish);
-        Catch note =
-                new Catch("x", market, fish.species().rarity, 1, Prices.share(landed), landed.mutation(), false, false);
-        return Shop.pays(journal, note)
+        Catch note = new Catch(
+                        "x", market, fish.species().rarity, 1, Prices.share(landed), landed.mutation(), false, false)
+                .paid(pays);
+        long all = Shop.pays(journal, note)
                 + knack.caught(journal.rod.power, note, perfect).shells();
+        return Math.min(all, JACKPOT * market.worth / 100.0);
     }
 
     /** Ticks for one big fish and whether it was tired out. */

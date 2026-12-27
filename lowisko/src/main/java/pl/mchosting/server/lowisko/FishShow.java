@@ -1,7 +1,6 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.List;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -41,60 +40,142 @@ final class FishShow {
 
     private static final double PIXEL = LETTERS / 40;
 
-    /** Blocks from the middle of the fish to the edge of its card, so that the card never covers it: some are long. */
-    private static final double GAP = 1.45;
+    /** From more blocks away than this the letters are larger, or nobody could read them. */
+    private static final double READ = 3.2;
+
+    private static final double LARGEST = 2.4;
+
+    /** Blocks from the eyes to the place where the fish turns; a large one is farther away, or its card would not be seen. */
+    private static final double AWAY = 3.4;
+
+    /** How much an eye sees to each side at one block, with a little left at the edge. */
+    private static final double WIDE = 1.18;
+
+    /** Blocks from the end of the fish to the edge of its card. */
+    private static final double GAP = 0.3;
+
+    /** So many blocks above the middle of the picture nothing is in the way of the card any more. */
+    private static final double OVER = 0.08;
 
     /** The model is moved this often; the player's game draws everything between. */
     private static final int BEAT = 2;
+
+    /** Ticks from one line of the price to the next. */
+    private static final int COUNT = 5;
 
     private final Plugin plugin;
     private final Player player;
     private final Fish fish;
     private final Location from;
     private final Location stage;
-    private final Component words;
+    private final FishCard words;
     private final float size;
     private final int jump;
-    private final int end;
+    private int end;
     private final double high;
     private final Fanfare fanfare;
+
+    /** On which side of the fish the angler sees the card: 1 on the right, -1 on the left. */
+    private final int side;
+
     private final ItemDisplay body;
     private final ItemDisplay tail;
+
+    /** The middle of the card is as high as the eyes, or its lower edge if there is a map below it. */
+    private final double level;
+
+    private final boolean own;
+
+    /** How many times larger than usual the card is. */
+    private final double large;
+
     private TextDisplay card;
+    private int counted;
     private int ticks;
 
-    FishShow(Plugin plugin, Player player, Fish fish, Location from, Component words) {
+    /** @param eyes from where the angler will look at it */
+    FishShow(Plugin plugin, Player player, Location eyes, Fish fish, Location from, FishCard words) {
+        // The card on the left: on the right is the board with the shells, and the game draws it over everything.
+        this(
+                plugin,
+                player,
+                new Trophy(eyes, eyes.clone().add(flat(eyes).multiply(away(fish, words))), -1, SHOWN, true),
+                fish,
+                from,
+                words);
+    }
+
+    /**
+     * Where the fish is shown.
+     *
+     * @param side of the fish on which the angler sees its card: 1 on the right, -1 on the left
+     * @param shown ticks that it stays there
+     * @param own the angler looks with their own eyes, and the map in their left hand covers the lower half of what they see
+     */
+    record Trophy(Location eyes, Location stage, int side, int shown, boolean own) {}
+
+    FishShow(Plugin plugin, Player player, Trophy place, Fish fish, Location from, FishCard words) {
         this.plugin = plugin;
         this.player = player;
         this.fish = fish;
         this.words = words;
-        this.size = (float) (0.75 + 0.4 * fish.share());
+        this.size = (float) fish.size();
         this.from = from.clone();
-        Vector ahead = flat(player.getEyeLocation());
-        Vector left = new Vector(ahead.getZ(), 0, -ahead.getX());
-        this.stage = player.getEyeLocation().add(ahead.clone().multiply(3.4)).add(left.multiply(0.95));
+        Location eyes = place.eyes;
+        this.side = place.side;
+        this.level = eyes.getY();
+        this.own = place.own;
+        this.large = large(place, fish, words);
+        this.stage = place.stage.clone();
         // Both look the way the angler looks; the turning is part of the transformation.
-        stage.setYaw(player.getYaw());
+        stage.setYaw(eyes.getYaw());
         stage.setPitch(0);
-        this.from.setYaw(player.getYaw());
+        this.from.setYaw(eyes.getYaw());
         this.from.setPitch(0);
         Rarity rarity = fish.species().rarity;
         int above = Fanfare.worth(rarity) ? rarity.ordinal() - Rarity.EPICKA.ordinal() + 1 : 0;
         this.jump = JUMP + LONGER * above;
-        this.end = jump + SHOWN;
+        this.end = jump + place.shown;
         this.high = HIGH + HIGHER * above;
         this.fanfare = above == 0
                 ? null
                 : new Fanfare(
+                        plugin,
+                        player,
                         rarity,
                         this.from,
                         stage,
-                        player.getEyeLocation(),
+                        eyes,
                         jump,
                         end,
                         plugin.getServer().isResourcePackRequired());
         this.body = part("cialo");
         this.tail = part("ogon");
+    }
+
+    /** The card is as easy to read from far away as from near, if there is so much room beside the fish. */
+    private static double large(Trophy place, Fish fish, FishCard words) {
+        Vector way = place.stage.toVector().subtract(place.eyes.toVector());
+        Vector ahead = flat(place.eyes);
+        double far = way.dot(ahead);
+        double aside = way.dot(new Vector(-ahead.getZ(), 0, ahead.getX())) * place.side;
+        double room = far * WIDE - aside - half(fish) - GAP;
+        return Math.clamp(Math.min(far / READ, room / wide(words)), 1, LARGEST);
+    }
+
+    /** Blocks from the middle of the fish to its end. */
+    private static double half(Fish fish) {
+        return FishSize.of(fish.species().id()).ahead() * fish.size();
+    }
+
+    /** How wide a card is, in blocks. */
+    static double wide(FishCard words) {
+        return words.width() * PIXEL;
+    }
+
+    /** So far away the angler sees the whole fish and its card. */
+    private static double away(Fish fish, FishCard words) {
+        return Math.max(AWAY, (half(fish) + GAP + wide(words)) / WIDE);
     }
 
     private static Vector flat(Location eye) {
@@ -117,6 +198,21 @@ final class FishShow {
         });
     }
 
+    /** The tick in which the fish is at its place. */
+    int arrives() {
+        return jump;
+    }
+
+    /** The fish goes away now. */
+    void leaves() {
+        if (ticks < end) {
+            end = ticks;
+            if (card != null) {
+                card.remove();
+            }
+        }
+    }
+
     /** False when the show is over and everything is gone. */
     boolean tick() {
         if (ticks > end + LEAVE || !player.isOnline() || player.getWorld() != stage.getWorld()) {
@@ -136,6 +232,7 @@ final class FishShow {
             card.remove();
         }
         if (ticks >= jump && ticks < end) {
+            count();
             sparkle();
         }
         ticks++;
@@ -176,20 +273,40 @@ final class FishShow {
 
     private void showCard() {
         Vector ahead = flat(stage);
-        double away = GAP + Texts.cardWidth(fish) * PIXEL / 2;
-        Location at = stage.clone().add(new Vector(-ahead.getZ(), 0, ahead.getX()).multiply(away));
-        at.add(0, -0.45, 0);
+        double beside = half(fish) + GAP + wide(words) * large / 2;
+        Location at = stage.clone().add(new Vector(-ahead.getZ(), 0, ahead.getX()).multiply(beside * side));
+        // The game holds it at its lower edge.
+        at.setY(own ? sight() : level - words.lines() * FishCard.LINE * PIXEL * large / 2);
         card = at.getWorld().spawn(at, TextDisplay.class, display -> {
             display.setPersistent(false);
             display.setVisibleByDefault(false);
-            display.text(words);
+            display.text(words.after(0));
             display.setAlignment(TextDisplay.TextAlignment.LEFT);
             display.setBackgroundColor(Color.fromARGB(215, 14, 18, 36));
             display.setBillboard(Display.Billboard.CENTER);
+            // Nothing that stands on the pier hides a part of it.
+            display.setSeeThrough(true);
             display.setBrightness(new Display.Brightness(15, 15));
-            display.setTransformationMatrix(new Matrix4f().scale(LETTERS));
+            display.setTransformationMatrix(new Matrix4f().scale((float) (LETTERS * large)));
         });
         player.showEntity(plugin, card);
+    }
+
+    /** How high the middle of the picture is where the fish turns; whoever looks far up or down sees only a part of it anyway. */
+    private double sight() {
+        Location eye = player.getEyeLocation();
+        double far = eye.toVector().setY(0).distance(stage.toVector().setY(0));
+        return eye.getY() - Math.tan(Math.toRadians(Math.clamp(eye.getPitch(), -5, 25))) * far + OVER;
+    }
+
+    /** The price is counted line by line, and the sum comes last. */
+    private void count() {
+        int now = Math.min(words.steps(), (ticks - jump) / COUNT);
+        if (now > counted && card != null) {
+            counted = now;
+            card.text(words.after(now));
+            Sounds.counts(player, now, now == words.steps());
+        }
     }
 
     private void sparkle() {

@@ -22,7 +22,7 @@ import org.bukkit.util.Vector;
  */
 final class Sounds {
 
-    /** Our events in sounds.json; the six catches are in {@link #catchKey}. */
+    /** Our events in sounds.json; the nine catches are in {@link #catchKey}. */
     enum Cue {
         CAST("rzut"),
         LAND("plusk"),
@@ -292,6 +292,78 @@ final class Sounds {
         vanilla(player, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.5f, 1.6f);
     }
 
+    /** Steps of the scale of the music, D major, for the steps of a fight; as notes of the note block. */
+    private static final int[] STEPS = {8, 10, 12, 15, 17, 20, 24};
+
+    private static float note(int note) {
+        return (float) Math.pow(2, (note - 12) / 12.0);
+    }
+
+    /** The fight with a better fish begins: the camera flies behind the angler. */
+    static void flies(Player player) {
+        vanilla(player, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.35f, 0.6f);
+        vanilla(player, Sound.ENTITY_DOLPHIN_SPLASH, 0.8f, 0.8f);
+    }
+
+    /** The fish does something, and the angler has to answer. */
+    static void asks(Player player, Order order, boolean last) {
+        vanilla(player, Sound.BLOCK_NOTE_BLOCK_BIT, 0.45f, note(last ? 15 : order.swings() ? 20 : 17));
+        switch (order) {
+            case LEFT, RIGHT -> vanilla(player, Sound.ENTITY_FISHING_BOBBER_THROW, 0.7f, 0.7f);
+            case UP -> vanilla(player, Sound.ENTITY_GENERIC_SPLASH, 0.5f, 0.7f);
+            case HOLD -> vanilla(player, Sound.ITEM_CROSSBOW_LOADING_START, 0.7f, last ? 0.6f : 0.8f);
+            default -> {}
+        }
+    }
+
+    /** Done perfectly: the higher the fish is worth by now, the higher the note. */
+    static void perfect(Player player, int step) {
+        vanilla(player, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.9f, note(STEPS[step]));
+        vanilla(player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.3f);
+        vanilla(player, Sound.ENTITY_FISHING_BOBBER_RETRIEVE, 0.8f, 0.8f);
+    }
+
+    static void good(Player player) {
+        vanilla(player, Sound.BLOCK_NOTE_BLOCK_HAT, 0.5f, 1.2f);
+        vanilla(player, Sound.ENTITY_FISHING_BOBBER_RETRIEVE, 0.7f, 1.1f);
+    }
+
+    static void missed(Player player) {
+        vanilla(player, Sound.ITEM_CROSSBOW_SHOOT, 0.6f, 0.6f);
+        vanilla(player, Sound.BLOCK_NOTE_BLOCK_BASS, 0.8f, note(3));
+    }
+
+    /** The line is stretched; it sings higher the tighter it is, 0 to 1. */
+    static void stretches(Player player, double much, boolean golden) {
+        vanilla(player, Sound.BLOCK_TRIPWIRE_CLICK_ON, 0.35f, (float) (0.7 + much));
+        if (golden) {
+            vanilla(player, Sound.BLOCK_NOTE_BLOCK_PLING, 0.5f, note(20));
+        }
+    }
+
+    /** The ring is about to close. */
+    static void closes(Player player) {
+        vanilla(player, Sound.BLOCK_NOTE_BLOCK_HAT, 0.6f, 1.6f);
+    }
+
+    /** A hit at the right moment. */
+    static void struck(Player player) {
+        vanilla(player, Sound.ENTITY_PLAYER_ATTACK_CRIT, 0.6f, 1.3f);
+    }
+
+    /** One turn of the reel. */
+    static void winds(Player player, int turn) {
+        click(player, turn / 7.0);
+    }
+
+    /** A fish breaks through the top of the water, out of it or back into it. */
+    static void breaks(Location at, boolean out) {
+        around(at, Sound.ENTITY_DOLPHIN_SPLASH, out ? 0.9f : 0.7f, out ? 1.1f : 0.8f);
+        if (out) {
+            around(at, Sound.ENTITY_DOLPHIN_JUMP, 0.6f, 1);
+        }
+    }
+
     /** One hard pull at the rod. */
     static void yank(Player player) {
         vanilla(player, Sound.ITEM_CROSSBOW_SHOOT, 0.7f, 0.8f);
@@ -331,6 +403,15 @@ final class Sounds {
         vanilla(player, Sound.ITEM_ARMOR_EQUIP_CHAIN, 0.7f, 1.4f);
     }
 
+    /** The price of a caught fish is counted: one line after another, and then the sum. */
+    static void counts(Player player, int line, boolean sum) {
+        if (sum) {
+            vanilla(player, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.35f, 0.9f);
+        } else {
+            vanilla(player, Sound.BLOCK_NOTE_BLOCK_HAT, 0.35f, 0.9f + 0.15f * line);
+        }
+    }
+
     /** The line broke or came back empty. */
     static void lost(Player player) {
         if (ours(player)) {
@@ -362,7 +443,8 @@ final class Sounds {
             return;
         }
         at(player, water, Cue.LEAP, 0.6f, about(0.06));
-        player.playSound(player, catchKey(rarity), SoundCategory.PLAYERS, 0.55f + 0.09f * rarity.ordinal(), 1);
+        float loud = Math.min(1, 0.55f + 0.07f * rarity.ordinal());
+        player.playSound(player, catchKey(rarity), SoundCategory.PLAYERS, loud, 1);
         if (mutated) {
             own(player, Cue.MUTATION, 0.6f, 1);
         }

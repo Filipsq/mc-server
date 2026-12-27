@@ -7,11 +7,13 @@ import java.util.Optional;
  * species is renamed or taken out of the game later.
  *
  * @param species {@link Species#id()}
- * @param share where the weight lies between the lightest (0) and the heaviest (1000) of its kind
+ * @param share where the weight lies between the lightest (0) and the usual heaviest (1000) of its kind; {@link Weight} knows
+ *     heavier ones
  * @param first the first fish of its species the player caught
  * @param best the heaviest fish of its species the player caught so far
  * @param star the player wants to keep it: "sell all" leaves it, and it is the last one to go when there is no room
  * @param ordered it waits for a dish in the {@link Tavern}: "sell all" leaves it, too
+ * @param pays percent of the price: more than 100 after a good fight, see {@link Tussle#LADDER}
  */
 record Catch(
         String species,
@@ -23,7 +25,11 @@ record Catch(
         boolean first,
         boolean best,
         boolean star,
-        boolean ordered) {
+        boolean ordered,
+        int pays) {
+
+    /** The price of a fish that was only pulled out, in percent. */
+    static final int PLAIN = 100;
 
     /** A fish as it comes out of the water: the rarest ones and mutations have a star from the beginning. */
     Catch(
@@ -35,7 +41,7 @@ record Catch(
             Optional<Mutation> mutation,
             boolean first,
             boolean best) {
-        this(species, island, rarity, grams, share, mutation, first, best, precious(rarity, mutation), false);
+        this(species, island, rarity, grams, share, mutation, first, best, precious(rarity, mutation), false, PLAIN);
     }
 
     static boolean precious(Rarity rarity, Optional<Mutation> mutation) {
@@ -43,22 +49,27 @@ record Catch(
     }
 
     long value() {
-        return Prices.value(island, rarity, share, mutation);
+        return Math.max(1, Prices.value(island, rarity, share, mutation) * pays / PLAIN);
     }
 
-    /** One of the very big ones, for which the fisherman pays more. */
-    boolean big() {
-        return share >= Prices.BIG;
+    /** The class of its weight. */
+    Weight weight() {
+        return Weight.of(share);
     }
 
     /** The same fish with a star or without; what has a star is not for the cook. */
     Catch star(boolean kept) {
-        return new Catch(species, island, rarity, grams, share, mutation, first, best, kept, !kept && ordered);
+        return new Catch(species, island, rarity, grams, share, mutation, first, best, kept, !kept && ordered, pays);
     }
 
     /** The same fish, kept for the cook of the tavern or not. */
     Catch ordered(boolean waits) {
-        return new Catch(species, island, rarity, grams, share, mutation, first, best, star, waits);
+        return new Catch(species, island, rarity, grams, share, mutation, first, best, star, waits, pays);
+    }
+
+    /** The same fish after a fight that makes it worth more. */
+    Catch paid(int percent) {
+        return new Catch(species, island, rarity, grams, share, mutation, first, best, star, ordered, percent);
     }
 
     /** "Sell all" leaves it on board. */
@@ -68,6 +79,6 @@ record Catch(
 
     /** The same fish after a heavier one of its kind was caught. */
     Catch beaten() {
-        return new Catch(species, island, rarity, grams, share, mutation, first, false, star, ordered);
+        return new Catch(species, island, rarity, grams, share, mutation, first, false, star, ordered, pays);
     }
 }

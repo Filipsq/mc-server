@@ -21,6 +21,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Transformation;
+import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -390,6 +391,25 @@ final class Vessel {
     Location at(double left, double up, double ahead) {
         Vector3f at = turned(0).transform(new Vector3f((float) left, (float) up, (float) ahead));
         return new Location(world, hull.x() + at.x, WATER + height() + at.y, hull.z() + at.z);
+    }
+
+    /** Where somebody can stand on it and fight with a fish. */
+    List<Footing> footings() {
+        Quaternionf bow = new Quaternionf().rotateY((float) -Math.toRadians(hull.yaw()));
+        return look.places().stream()
+                .map(place -> {
+                    Vector3f at = place.at();
+                    Vector3f way = bow.transform(new Vector3f(place.way()));
+                    Location feet = at(at.x, at.y, at.z);
+                    feet.setDirection(new Vector(way.x, 0, way.z));
+                    return new Footing(
+                            feet,
+                            place.eyes(),
+                            place.side(),
+                            place.front(),
+                            () -> at(at.x, at.y, at.z).toVector());
+                })
+                .toList();
     }
 
     /** Whether the oars go into the water in this tick. */

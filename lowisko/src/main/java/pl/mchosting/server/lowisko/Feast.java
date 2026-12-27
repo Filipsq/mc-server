@@ -31,21 +31,26 @@ final class Feast {
     static final int SOONEST = 8;
 
     /** The longest wait in the light of a star, in ticks. */
-    static final int STARLIGHT = 24;
+    static final int STARLIGHT = 16;
+
+    /** Every fish in the light of a star is at least epic, and one in so many is at least legendary. */
+    static final int STARBORN = 3;
 
     /** One fish of the golden shoal in so many is golden. */
-    static final int GOLDEN = 16;
+    static final int GOLDEN = 9;
 
     /** The shoal is so dense that at one bite in so many a second fish hangs on the line. */
-    static final int DENSE = 4;
+    static final int DENSE = 3;
 
     /** Shells in a chest of the galleon with the prices of the port; luck makes all of them bigger. */
-    static final long CHEST_LEAST = 100;
+    static final long CHEST_LEAST = 130;
 
-    static final long CHEST_MOST = 240;
+    static final long CHEST_MOST = 300;
 
-    /** How much likelier heavy fish are around the whirlpool. */
+    /** How much likelier heavy fish are around the whirlpool, and in the light of a star. */
     static final int HEFT = 100;
+
+    static final int STARRY = 40;
 
     /**
      * Shells for a big fish of the whirlpool with the prices of the port, times its rounds and again times its rounds: a
@@ -111,13 +116,14 @@ final class Feast {
         Feast feast = journal.feast;
         feast.waited++;
         Island market = journal.farthest();
-        Rarity least = occasion == Occasion.GWIAZDY && lit ? Rarity.EPICKA : Rarity.ZWYKLA;
-        Grounds here = occasion == Occasion.WIR ? grounds.heavier(HEFT) : grounds;
+        boolean starlit = occasion == Occasion.GWIAZDY && lit;
+        Rarity least = !starlit ? Rarity.ZWYKLA : random.nextInt(STARBORN) == 0 ? Rarity.LEGENDARNA : Rarity.EPICKA;
+        Grounds here = grounds.heavier(occasion == Occasion.WIR ? HEFT : starlit ? STARRY : 0);
         int luck = journal.luck() + here.luck();
         Knack.Bite bite = knack.bite(waters, market, least, here, journal, random);
         Fish fish = bite.fish();
-        // A mythic fish is better than every guest: the guest waits for the next bite.
-        if (feast.waited >= GUEST && fish.species().rarity != Rarity.MITYCZNA) {
+        // From a mythic one on a fish is better than every guest: the guest waits for the next bite.
+        if (feast.waited >= GUEST && fish.species().rarity.compareTo(Rarity.MITYCZNA) < 0) {
             feast.waited = 0;
             Fish guest = Knack.pull(
                     guest(occasion, fish.species().rarity, luck, random),
@@ -160,7 +166,7 @@ final class Feast {
     }
 
     private static int weight(Species guest, int luck) {
-        return guest.rarity.weight * (guest.rarity == Rarity.RZADKA ? 100 : 100 + luck);
+        return guest.rarity.chance * (guest.rarity == Rarity.RZADKA ? 100 : 100 + luck);
     }
 
     /**

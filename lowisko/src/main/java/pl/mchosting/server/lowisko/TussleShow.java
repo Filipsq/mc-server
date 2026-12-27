@@ -1,0 +1,898 @@
+package pl.mchosting.server.lowisko;
+
+import java.time.Duration;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import net.kyori.adventure.key.Key;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.format.ShadowColor;
+import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.title.Title;
+import net.kyori.adventure.title.TitlePart;
+import org.bukkit.FluidCollisionMode;
+import org.bukkit.Input;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
+import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.FishHook;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.RayTraceResult;
+import org.bukkit.util.Vector;
+
+/**
+ * A {@link Tussle} as its angler sees and plays it: their eyes fly behind their own double, which stands against the fish, and
+ * the mouse, the space bar and both buttons go to the rod. Everybody else sees the angler sit with the rod and the fish leap.
+ */
+final class TussleShow {
+
+    private static final String FONT = "lowisko_hol";
+    private static final String LETTERS = "lowisko_slowa/";
+
+    /** Where the eyes are, seen from the double: blocks behind it, to its side and above its feet. */
+    private static final double BEHIND = 3;
+
+    private static final double BESIDE = 1.5;
+    private static final double ABOVE = 2.4;
+
+    /** The head of the double above its feet. */
+    private static final double HEAD = 1.6;
+
+    /** The eyes look past the double a little, and so many degrees higher than to the fish: below it is the bar with the line. */
+    private static final float INWARD = 8;
+
+    private static final float HIGH = 10;
+
+    /** The least and the most that they look down. */
+    private static final float DOWN = 10;
+
+    private static final float STEEPLY = 27;
+
+    /** Degrees that the eyes turn after the fish: to the side, down when it dives and up when it leaps. */
+    private static final float ASIDE = 7;
+
+    private static final float DEEPER = 6;
+    private static final float HIGHER = 7;
+
+    /** From beside: where the eyes are, counted from the double, and what they look at. */
+    private static final double SIDE_BEHIND = 1.3;
+
+    private static final double SIDE_BESIDE = 3.4;
+    private static final double SIDE_ABOVE = 1.7;
+    private static final double SIDE_AHEAD = 2.4;
+
+    /** Blocks that they come nearer when it shakes its head, and the ticks for all that. */
+    private static final double NEARER = 0.9;
+
+    private static final int FOLLOWS = 12;
+
+    /** Ticks in which the eyes fly out of the head and back into it. */
+    private static final int OUT = 16;
+
+    private static final int BACK = 14;
+
+    /** Ticks that they stay after a lost fight and see the fish swim away. */
+    private static final int STAYS = 18;
+
+    /** The double is there as soon as the eyes are so far out of its head, in blocks. */
+    private static final double SEEN = 0.9;
+
+    /** On a boat a place that is a block farther away has to look so many degrees better to the float. */
+    private static final double STEP = 7;
+
+    /**
+     * The picture after a fight that was won: the double from the front, over its open hand the fish and beside that the card. Blocks
+     * from the fish to the eyes, how high they are above its feet and how far beside the fish.
+     */
+    private static final double FRONT = 2.95;
+
+    private static final double FRONT_ABOVE = 1.35;
+    private static final double FRONT_BESIDE = 0.15;
+
+    /** A fish with its middle higher than this lifts the eyes, by a part of what is above. */
+    private static final double LOW = 1.7;
+
+    private static final double RISES = 0.6;
+
+    /** Beside the end of the fish there is room for its card, and above the fish for a little sky. */
+    private static final double CARD = 2.7;
+
+    private static final double SKY = 0.15;
+
+    /** What the eyes see at one block to a side and upwards, with a little left at the edge. */
+    private static final double WIDE = 1.18;
+
+    private static final double TALL = 0.66;
+
+    /** How much of its thickness the highest part of a fish is nearer to the eyes than its middle. */
+    private static final double NEAR = 0.7;
+
+    /** Where the fish begins beside the double and how far it is ahead of it and, below it, above its feet. */
+    private static final double FISH_BESIDE = 0.5;
+
+    private static final double FISH_AHEAD = 0.35;
+    private static final double FISH_ABOVE = 1.15;
+
+    /** Ticks in which the eyes fly around, and those in which they enjoy the fish; longer for every step of rarity. */
+    private static final int AROUND = 18;
+
+    private static final int ENJOYS = 44;
+    private static final int LONGER = 8;
+
+    /** Degrees up or down from which the mouse is put back to the middle, or it would soon not go any farther. */
+    private static final float STEEP = 45;
+
+    /** How often a player reads what an order means. */
+    private static final int LESSONS = 2;
+
+    /** Ticks that a word stays below the sign. */
+    private static final int WORD = 22;
+
+    /** The sign is sent anew before it would fade. */
+    private static final int AGAIN = 8;
+
+    /** Ticks between two looks at the hands; the game needs three to put something else into them. */
+    private static final int HIDES = 2;
+
+    private final LowiskoPlugin game;
+    private final Player player;
+    private final World world;
+    private final Tussle fight;
+    private final FishHook hook;
+    private final Rod rod;
+    private final Map<Order, Integer> known;
+    private final Quarry quarry;
+    private final Fish fish;
+
+    /** Null if this server cannot do it: then the fight is seen from the eyes of the player. */
+    private final Lens lens;
+
+    /** Where the player stood or sat, and looked. */
+    private final Location home;
+
+    private final Footing footing;
+
+    /** Between the feet of the double, looking at the fish. */
+    private final Location stand;
+
+    /** Where the eyes are when nothing special happens. */
+    private Location place;
+
+    private Twin twin;
+    private Entity seat;
+    private boolean out;
+    private boolean over;
+    private int ticks;
+
+    private float yaw;
+    private float pitch;
+    private int blind;
+    private boolean pressed;
+    private boolean struck;
+    private boolean reeled;
+
+    /** The game of the player shows our own signs. */
+    private final boolean pictures;
+
+    private Component sign = Component.empty();
+    private TussleBar.Line words = TussleBar.Line.EMPTY;
+    private TussleBar.Line shown = TussleBar.Line.EMPTY;
+    private int until = Integer.MAX_VALUE;
+    private Praise praise;
+    private int warned;
+    private int stays;
+    private boolean lost;
+
+    /** After a fight that was won: the picture with the fish, the tick in which it is there and whether all keys were up. */
+    private FishShow.Trophy trophy;
+
+    private int arrives;
+    private int won;
+    private boolean idle;
+
+    /**
+     * @param known how often this player has followed every order so far
+     */
+    TussleShow(
+            LowiskoPlugin game,
+            Player player,
+            Fish fish,
+            Tussle fight,
+            FishHook hook,
+            Rod rod,
+            Map<Order, Integer> known) {
+        this.game = game;
+        this.player = player;
+        this.world = player.getWorld();
+        this.fish = fish;
+        this.fight = fight;
+        this.hook = hook;
+        this.rod = rod;
+        this.known = known;
+        this.pictures = player.hasResourcePack();
+        this.home = player.getLocation();
+        Location water = hook.getLocation();
+        water.setY(Harbour.SEA + 0.95);
+        this.footing = game.boats().footings(player).stream()
+                .min(Comparator.comparingDouble(one -> costs(one, water)))
+                .orElseGet(() -> ashore(water));
+        this.stand = footing.feet();
+        this.quarry = new Quarry(
+                game, fish, stand, water, stand.getDirection().setY(0).normalize(), this::depth);
+        this.yaw = home.getYaw();
+        this.pitch = home.getPitch();
+        this.lens = Lens.open(game, player);
+        if (lens != null) {
+            player.hideEntity(game, hook);
+            game.panel().show(player, false);
+            game.occasions().quiet(player, true);
+            reach(false);
+            place = eyes();
+            lens.look(place, OUT);
+        }
+        player.clearTitle();
+        player.sendTitlePart(
+                TitlePart.TIMES, Title.Times.times(Duration.ZERO, Duration.ofMillis(700), Duration.ofMillis(200)));
+        Sounds.flies(player);
+    }
+
+    /** Where the player stands, looking at the float. */
+    private Footing ashore(Location water) {
+        Vector ahead = water.toVector().subtract(home.toVector()).setY(0);
+        if (ahead.lengthSquared() < 1) {
+            ahead = home.getDirection().setY(0);
+        }
+        Location feet = home.clone();
+        feet.setDirection(ahead);
+        return Footing.still(feet);
+    }
+
+    /** How much speaks against a place on a boat: it looks somewhere else than the float is, is far away, or has no water. */
+    private double costs(Footing one, Location water) {
+        Location feet = one.feet();
+        Vector ahead = feet.getDirection();
+        Location goal = feet.clone().setDirection(water.toVector().subtract(feet.toVector()));
+        boolean wet = depth(feet.getX() + ahead.getX() * 4, feet.getZ() + ahead.getZ() * 4) >= 1
+                && depth(feet.getX() + ahead.getX() * 7, feet.getZ() + ahead.getZ() * 7) >= 1;
+        return Math.abs(Lens.turn(feet.getYaw(), goal.getYaw())) + STEP * feet.distance(home) + (wet ? 0 : 1000);
+    }
+
+    /** Free water at a place, if a fish can also leap there: 0, 1 or 2 blocks. */
+    private double depth(double x, double z) {
+        int blockX = (int) Math.floor(x);
+        int blockZ = (int) Math.floor(z);
+        if (!world.isChunkLoaded(blockX >> 4, blockZ >> 4)) {
+            return 0;
+        }
+        for (int y = 1; y <= 3; y++) {
+            if (!world.getBlockAt(blockX, Sea.LEVEL + y, blockZ).isPassable()) {
+                return 0;
+            }
+        }
+        for (int y = 0; y < 2; y++) {
+            if (world.getBlockAt(blockX, Sea.LEVEL - y, blockZ).getType() != Material.WATER) {
+                return y;
+            }
+        }
+        return 2;
+    }
+
+    /** Behind the right shoulder of the double, or behind the left one if something is in the way there. */
+    private Location eyes() {
+        if (footing.eyes() != null) {
+            return eyes(footing.eyes());
+        }
+        Location right = eyes(new Footing.Eyes(BEHIND, BESIDE, ABOVE));
+        Location left = eyes(new Footing.Eyes(BEHIND, -BESIDE, ABOVE));
+        Vector head = stand.toVector().add(new Vector(0, HEAD, 0));
+        return right.toVector().distance(head) + 0.3 >= left.toVector().distance(head) ? right : left;
+    }
+
+    /**
+     * The eyes follow what happens: a little to the side where the fish runs, up and down with it, and when both pull at the line
+     * they look at them from beside.
+     */
+    private void follow() {
+        Location eyes = place.clone();
+        if (fight.phase() == Tussle.Phase.ASKS) {
+            Order order = fight.order();
+            eyes.setYaw(eyes.getYaw() - ASIDE * order.x);
+            eyes.setPitch(eyes.getPitch() + (order == Order.UP ? DEEPER : order == Order.DOWN ? -HIGHER : 0));
+            if (order == Order.HOLD) {
+                eyes = beside();
+            }
+            if (order == Order.HOLD && eyes == null || order == Order.STRIKE) {
+                eyes = place.clone();
+                Vector near =
+                        quarry.place().toVector().subtract(eyes.toVector()).normalize();
+                eyes.add(near.multiply(NEARER));
+            }
+        }
+        lens.look(eyes, FOLLOWS);
+    }
+
+    /** From beside the double and the fish; null if something is in the way there. */
+    private Location beside() {
+        int side = footing.eyes() == null ? Lens.turn(place.getYaw(), stand.getYaw()) >= 0 ? 1 : -1 : footing.side();
+        if (side == 0) {
+            return null;
+        }
+        Vector ahead = stand.getDirection();
+        Vector right = new Vector(-ahead.getZ(), 0, ahead.getX());
+        Vector eyes = stand.toVector()
+                .add(ahead.clone().multiply(-SIDE_BEHIND))
+                .add(right.multiply(SIDE_BESIDE * side))
+                .add(new Vector(0, SIDE_ABOVE, 0));
+        Vector middle = stand.toVector().add(ahead.multiply(SIDE_AHEAD)).add(new Vector(0, SIDE_ABOVE, 0));
+        for (Vector seen : List.of(stand.toVector().add(new Vector(0, HEAD, 0)), middle)) {
+            Vector way = eyes.clone().subtract(seen);
+            if (world.rayTraceBlocks(seen.toLocation(world), way, way.length() + 0.4, FluidCollisionMode.NEVER, true)
+                    != null) {
+                return null;
+            }
+        }
+        Location look = eyes.toLocation(world);
+        look.setDirection(middle.subtract(eyes));
+        look.setPitch(down(look));
+        return look;
+    }
+
+    private Location eyes(Footing.Eyes at) {
+        Vector ahead = stand.getDirection();
+        Vector right = new Vector(-ahead.getZ(), 0, ahead.getX());
+        Vector head = stand.toVector().add(new Vector(0, HEAD, 0));
+        Vector way =
+                ahead.multiply(-at.behind()).add(right.multiply(at.beside())).add(new Vector(0, at.above() - HEAD, 0));
+        double free = way.length();
+        RayTraceResult wall =
+                world.rayTraceBlocks(head.toLocation(world), way, free + 0.4, FluidCollisionMode.NEVER, true);
+        if (wall != null) {
+            free = Math.max(0.8, wall.getHitPosition().distance(head) - 0.4);
+        }
+        Location eyes = head.add(way.normalize().multiply(free)).toLocation(world);
+        eyes.setYaw(stand.getYaw() - INWARD * (float) Math.signum(at.beside()));
+        eyes.setPitch(down(eyes));
+        return eyes;
+    }
+
+    /** How far down the eyes have to look from there to see the fish and the double. */
+    private float down(Location eyes) {
+        Vector fish = stand.toVector().add(stand.getDirection().multiply(quarry.away()));
+        double far = Math.hypot(fish.getX() - eyes.getX(), fish.getZ() - eyes.getZ());
+        return Math.clamp((float) Math.toDegrees(Math.atan2(eyes.getY() - Harbour.SEA, far)) - HIGH, DOWN, STEEPLY);
+    }
+
+    /** The space bar or Shift went down; even a tap shorter than a tick counts. */
+    void press() {
+        pressed = true;
+    }
+
+    /** The left button. */
+    void strike() {
+        struck = true;
+    }
+
+    /** The right button. */
+    void reel() {
+        reeled = true;
+    }
+
+    /** Whether the player sits on the unseen seat of this fight. */
+    boolean seats(Entity vehicle) {
+        return seat != null && seat.equals(vehicle);
+    }
+
+    /** Where the fish leaves the water. */
+    Location water() {
+        Location at = quarry.place();
+        at.setY(Harbour.SEA + 0.95);
+        return at;
+    }
+
+    /** The eyes of the angler after the fight. */
+    Location eyesAfter() {
+        return home.clone().add(0, player.getEyeHeight(), 0);
+    }
+
+    /** One tick of the fight. */
+    Tussle.State fight() {
+        ticks++;
+        Tussle.Phase phase = fight.phase();
+        int beat = fight.beat();
+        int turns = fight.turns();
+        Tussle.State state = fight.tick(hand());
+        boolean fresh = fight.phase() != phase;
+        if (fresh && fight.phase() == Tussle.Phase.ASKS) {
+            asks();
+        } else if (fresh && fight.phase() == Tussle.Phase.ANSWERS) {
+            answered(state);
+        } else if (fight.phase() == Tussle.Phase.ASKS) {
+            goesOn(beat, turns);
+        }
+        if (fight.pulled()) {
+            Sounds.yank(player);
+            splash(40);
+            praise(TussleWords.PULLED, TussleWords.PULL);
+            jolt(12, 0, 20, 30);
+        }
+        quarry.tick(fight);
+        move();
+        if (state == Tussle.State.FIGHTING) {
+            draw();
+        }
+        return state;
+    }
+
+    private Tussle.Hand hand() {
+        Location look = player.getLocation();
+        double right = 0;
+        double up = 0;
+        if (blind > 0) {
+            blind--;
+        } else {
+            right = Lens.turn(yaw, look.getYaw());
+            up = pitch - look.getPitch();
+        }
+        yaw = look.getYaw();
+        pitch = look.getPitch();
+        int late = Math.min(6, player.getPing() / 50 + 1);
+        boolean swings = fight.phase() == Tussle.Phase.ASKS && fight.order().swings();
+        if (lens != null && blind == 0 && !swings && Math.abs(pitch) > STEEP) {
+            player.setRotation(yaw, 0);
+            blind = late + 3;
+        }
+        Input input = player.getCurrentInput();
+        Tussle.Hand hand =
+                new Tussle.Hand(right, up, pressed || input.isJump() || input.isSneak(), struck, reeled, late);
+        pressed = false;
+        struck = false;
+        reeled = false;
+        return hand;
+    }
+
+    private void asks() {
+        Order order = fight.order();
+        warned = 0;
+        Sounds.asks(player, order, fight.last());
+        if (twin != null) {
+            twin.stance().reels(order == Order.REEL);
+        }
+        if (lens != null) {
+            follow();
+        }
+        int times = known.merge(order, 1, Integer::sum);
+        words = TussleWords.order(order, fight.chest(), fight.last(), times <= LESSONS);
+        until = Integer.MAX_VALUE;
+    }
+
+    /** What was asked is decided. */
+    private void answered(Tussle.State state) {
+        if (twin != null) {
+            twin.stance().reels(false);
+            twin.stance().trembles(0);
+        }
+        if (lens != null) {
+            follow();
+        }
+        if (fight.won()) {
+            return;
+        }
+        switch (fight.grade()) {
+            case PERFECT -> {
+                Sounds.perfect(player, fight.rung());
+                praise(TussleWords.PERFECT, TussleBar.GOLD);
+                splash(26);
+                jolt(6, 0, 8, 16);
+            }
+            case GOOD -> {
+                Sounds.good(player);
+                say(TussleWords.GOOD);
+            }
+            case MISSED -> {
+                Sounds.missed(player);
+                say(TussleWords.MISSED);
+                jolt(-14, 0, -18, 26);
+            }
+        }
+    }
+
+    /** The angler has pulled up a chest instead of the fish. */
+    void chest(long shells) {
+        say(TussleWords.chest(shells));
+        fly("+" + shells, TussleBar.GOLD);
+        splash(30);
+        jolt(6, 0, 10, 16);
+    }
+
+    /** Big words below the sign, and what the fish is worth now flies up from the water. */
+    private void praise(TussleBar.Line line, int colour) {
+        say(line);
+        fly("×" + Texts.times(fight.pays()), colour);
+    }
+
+    private void fly(String line, int colour) {
+        if (praise != null) {
+            praise.remove();
+        }
+        praise = new Praise(game, player, quarry.place().add(0, 0.9, 0), line, colour);
+    }
+
+    /** Something happens in the middle of an order. */
+    private void goesOn(int beat, int turns) {
+        switch (fight.order()) {
+            case HOLD -> {
+                double much = fight.gauge();
+                if (twin != null) {
+                    twin.stance().trembles(much * much);
+                }
+                if (much > 0 && ticks % 3 == 0) {
+                    Sounds.stretches(player, much, much >= Tussle.GOLD && much <= fight.golden());
+                }
+            }
+            case STRIKE -> {
+                if (twin != null) {
+                    twin.stance().trembles(0.35);
+                }
+                if (fight.beat() > beat) {
+                    Sounds.struck(player);
+                    splash(16);
+                    jolt(9, 0, 22, 24);
+                } else if (fight.ring() < 0.3 && warned <= fight.beat()) {
+                    warned = fight.beat() + 1;
+                    Sounds.closes(player);
+                }
+            }
+            case REEL -> {
+                if (fight.turns() > turns) {
+                    Sounds.winds(player, fight.turns());
+                    if (twin != null) {
+                        twin.stance().wind(0.5);
+                    }
+                    jolt(1.5, 0, 3, 5);
+                }
+            }
+            default -> {}
+        }
+    }
+
+    private void jolt(double lean, double yaw, double pitch, double bend) {
+        if (twin != null) {
+            twin.stance().jolt(lean, yaw, pitch, bend);
+        }
+    }
+
+    private void splash(int drops) {
+        world.spawnParticle(Particle.SPLASH, water(), drops, 0.5, 0.1, 0.5, 0.1);
+    }
+
+    /** A line below the sign for a moment. */
+    private void say(TussleBar.Line line) {
+        words = line;
+        until = ticks + WORD;
+    }
+
+    /** The eyes, the double and the line. */
+    private void move() {
+        if (praise != null && !praise.tick()) {
+            praise = null;
+        }
+        if (lens == null) {
+            return;
+        }
+        lens.tick();
+        if (!out && lens.looks()) {
+            out = true;
+            sit();
+        }
+        if (out && ticks % HIDES == 0) {
+            hideHands();
+        }
+        if (twin == null && lens.out() > SEEN) {
+            twin = new Twin(game, player, game.skins().of(player), rod, stand);
+        }
+        if (twin != null) {
+            Vector way = quarry.place().toVector().subtract(stand.toVector());
+            double side = Lens.turn(stand.getYaw(), (float) Math.toDegrees(Math.atan2(-way.getX(), way.getZ())));
+            if (!over) {
+                twin.stance().take(Moves.of(fight, side));
+            }
+            twin.tick(ticks, quarry.mouth(), footing.now().get().subtract(stand.toVector()));
+        }
+        if (!hook.isDead()) {
+            // For everybody else the float is where the fish is.
+            Vector pull = quarry.mouth()
+                    .toVector()
+                    .subtract(hook.getLocation().toVector())
+                    .multiply(0.3);
+            hook.setVelocity(new Vector(
+                    Math.clamp(pull.getX(), -0.6, 0.6),
+                    Math.clamp(pull.getY(), -0.4, 0.4),
+                    Math.clamp(pull.getZ(), -0.6, 0.6)));
+        }
+    }
+
+    /** Only from a player who sits their game tells where the mouse goes while it looks through other eyes. */
+    private void sit() {
+        if (player.isInsideVehicle()) {
+            return;
+        }
+        Entity chair = world.spawn(home, BlockDisplay.class, one -> one.setPersistent(false));
+        if (chair.addPassenger(player)) {
+            seat = chair;
+        } else {
+            chair.remove();
+        }
+    }
+
+    /**
+     * The game would draw the hands of the player with the rod and the map over everything. Again and again: the watchman against
+     * cheaters sends the real things once more as soon as he sees that they are not there.
+     */
+    private void hideHands() {
+        // Still a rod with the same name: the right button does nothing without one, and the game writes a new name on
+        // the screen.
+        ItemStack nothing = player.getInventory().getItemInMainHand().clone();
+        if (game.getServer().isResourcePackRequired() && !nothing.isEmpty()) {
+            nothing.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "lowisko/nic")));
+        }
+        player.sendEquipmentChange(player, EquipmentSlot.HAND, nothing);
+        player.sendEquipmentChange(player, EquipmentSlot.OFF_HAND, new ItemStack(Material.AIR));
+    }
+
+    /** Without reach every click is one into the air: nothing between the eyes and the fish may take it. */
+    private void reach(boolean on) {
+        NamespacedKey key = new NamespacedKey(game, "hol");
+        for (Attribute one : List.of(Attribute.BLOCK_INTERACTION_RANGE, Attribute.ENTITY_INTERACTION_RANGE)) {
+            AttributeInstance range = player.getAttribute(one);
+            if (range != null) {
+                range.removeModifier(key);
+                if (!on) {
+                    range.addTransientModifier(
+                            new AttributeModifier(key, -1, AttributeModifier.Operation.MULTIPLY_SCALAR_1));
+                }
+            }
+        }
+    }
+
+    private void draw() {
+        if (ticks >= until) {
+            words = TussleBar.Line.EMPTY;
+            until = Integer.MAX_VALUE;
+        }
+        Component now = pictures ? painted(TussleBar.sign(fight), FONT) : plain();
+        boolean other = !words.equals(shown);
+        if (other) {
+            shown = words;
+            player.sendTitlePart(
+                    TitlePart.SUBTITLE,
+                    pictures ? painted(words.pieces(), LETTERS + words.font()) : Component.text(words.plain()));
+        }
+        if (other || !now.equals(sign) || ticks % AGAIN == 0) {
+            player.sendTitlePart(TitlePart.TITLE, now);
+        }
+        sign = now;
+        player.sendActionBar(
+                pictures
+                        ? painted(TussleBar.bar(fight), FONT)
+                        : Component.text("Siła ryby: " + Math.round(fight.strength() * 100) + "%  Haczyki: "
+                                + fight.lives() + "  ×" + Texts.times(fight.pays())));
+    }
+
+    /** The sign for somebody without our pictures. */
+    private Component plain() {
+        return fight.phase() == Tussle.Phase.ASKS
+                ? Component.text(fight.order().label, TextColor.color(TussleBar.YELLOW), TextDecoration.BOLD)
+                : Component.empty();
+    }
+
+    private static Component painted(List<ReelBar.Piece> pieces, String font) {
+        TextComponent.Builder line = Component.text();
+        for (ReelBar.Piece piece : pieces) {
+            line.append(Component.text(piece.glyphs(), TextColor.color(piece.colour())));
+        }
+        return line.font(Key.key("mchosting", font))
+                .shadowColor(ShadowColor.none())
+                .build();
+    }
+
+    /** The fight is over: the eyes fly back into the head. */
+    void ends(boolean caught) {
+        over = true;
+        player.clearTitle();
+        player.sendActionBar(Component.empty());
+        if (caught) {
+            quarry.remove();
+        }
+        if (twin != null) {
+            twin.stance().trembles(0);
+            twin.stance().reels(false);
+            twin.stance().take(caught ? Moves.WINS : Moves.LOSES);
+            twin.tears();
+            if (!caught) {
+                jolt(20, 0, 24, -40);
+            }
+        }
+        if (lens == null) {
+            remove();
+            return;
+        }
+        if (!caught) {
+            lost = true;
+            stays = STAYS;
+            escapes();
+            return;
+        }
+        trophy = trophy();
+        if (trophy != null) {
+            return;
+        }
+        lens.back(BACK);
+        if (lens.gone()) {
+            remove();
+        }
+    }
+
+    /** The picture with the fish, or null if there is no room for it in front of the double. */
+    private FishShow.Trophy trophy() {
+        if (!lens.looks() || twin == null || !footing.front()) {
+            return null;
+        }
+        // On the side where the eyes already are, or they would fly through the double.
+        int side = Lens.turn(place.getYaw(), stand.getYaw()) >= 0 ? 1 : -1;
+        FishSize size = FishSize.of(fish.species().id());
+        double scale = fish.size();
+        double beside = FISH_BESIDE + size.ahead() * scale;
+        double middle = FISH_ABOVE + size.up() * scale;
+        // A large fish needs more room to both sides and above; the eyes go back and up until they see all of it.
+        double above = FRONT_ABOVE + Math.max(0, middle - LOW) * RISES;
+        double wide = (size.ahead() * scale + CARD) / WIDE;
+        // What is nearer than the middle of a thick fish looks higher.
+        double tall = (middle + size.up() * scale + SKY - above) / TALL + size.aside() * scale * NEAR;
+        double front = FISH_AHEAD + Math.max(FRONT, Math.max(wide, tall));
+        Location eyes = before(front, side * (beside + FRONT_BESIDE), above);
+        Location stage = before(FISH_AHEAD, side * beside, middle);
+        Location card = before(FISH_AHEAD, side * beside * 2.2, FISH_ABOVE);
+        for (Location seen : List.of(before(0, 0, HEAD), stage, card)) {
+            Vector way = seen.toVector().subtract(eyes.toVector());
+            if (world.rayTraceBlocks(eyes, way, way.length(), FluidCollisionMode.ALWAYS, true) != null) {
+                return null;
+            }
+        }
+        eyes.setYaw(stand.getYaw() + 180);
+        eyes.setPitch(0);
+        twin.stance().take(Moves.shows(side));
+        twin.stance().shows(side);
+        return new FishShow.Trophy(eyes, stage, -side, ENJOYS + LONGER * fight.parts(), false);
+    }
+
+    /** A place in front of the double: blocks ahead, to its right and up. */
+    private Location before(double ahead, double beside, double above) {
+        Vector way = stand.getDirection();
+        Vector right = new Vector(-way.getZ(), 0, way.getX());
+        return footing.now()
+                .get()
+                .add(way.multiply(ahead))
+                .add(right.multiply(beside))
+                .add(new Vector(0, above, 0))
+                .toLocation(world);
+    }
+
+    /** Where the fish has to be shown so that the eyes of the angler see it; null: in front of their head. */
+    FishShow.Trophy shows() {
+        return trophy;
+    }
+
+    /**
+     * The fish is on its way to the double.
+     *
+     * @param ticks until it is there
+     */
+    void celebrates(int ticks) {
+        won = 0;
+        arrives = ticks;
+    }
+
+    /** One tick of the picture with the fish; false when it is over or the player wants to go on. */
+    private boolean poses() {
+        won++;
+        if (won == Math.max(1, arrives - AROUND)) {
+            lens.look(trophy.eyes(), AROUND);
+        }
+        Input input = player.getCurrentInput();
+        boolean busy = input.isJump()
+                || input.isSneak()
+                || input.isForward()
+                || input.isBackward()
+                || input.isLeft()
+                || input.isRight();
+        idle |= !busy;
+        return won < arrives + trophy.shown() && !(idle && busy);
+    }
+
+    /** What stands below the sign when the fish is gone. */
+    private void escapes() {
+        TussleBar.Line line = TussleWords.GONE;
+        player.sendTitlePart(
+                TitlePart.TIMES,
+                Title.Times.times(Duration.ZERO, Duration.ofMillis(STAYS * 50 + 400), Duration.ofMillis(300)));
+        player.sendTitlePart(
+                TitlePart.SUBTITLE,
+                pictures ? painted(line.pieces(), LETTERS + line.font()) : Component.text(line.plain()));
+        player.sendTitlePart(TitlePart.TITLE, Component.empty());
+    }
+
+    /** After the fight; false when everything is as it was. */
+    boolean tick() {
+        ticks++;
+        if (lens == null || lens.gone()) {
+            remove();
+            return false;
+        }
+        if (stays > 0 && --stays == 0) {
+            lens.back(BACK);
+        }
+        if (lost) {
+            quarry.flees();
+        }
+        if (trophy != null && !poses()) {
+            // A cut: nobody likes to be turned around that fast.
+            remove();
+            return false;
+        }
+        move();
+        if (twin != null && trophy == null && stays == 0 && lens.out() < SEEN) {
+            twin.remove();
+            twin = null;
+        }
+        return true;
+    }
+
+    /** Everything is as it was before, at once. */
+    void remove() {
+        quarry.remove();
+        if (twin != null) {
+            twin.remove();
+            twin = null;
+        }
+        if (praise != null) {
+            praise.remove();
+            praise = null;
+        }
+        if (lens == null) {
+            return;
+        }
+        if (seat != null) {
+            Entity chair = seat;
+            seat = null;
+            chair.eject();
+            chair.remove();
+            if (player.isOnline() && player.getWorld().equals(world)) {
+                player.teleport(home);
+            }
+        } else if (out && player.isOnline()) {
+            player.setRotation(home.getYaw(), home.getPitch());
+        }
+        lens.remove();
+        if (out && player.isOnline()) {
+            player.updateInventory();
+        }
+        out = false;
+        reach(true);
+        game.panel().show(player, true);
+        game.occasions().quiet(player, false);
+        if (!hook.isDead()) {
+            player.showEntity(game, hook);
+        }
+    }
+}

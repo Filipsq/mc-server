@@ -84,13 +84,9 @@ final class Album {
         return versions(page).values().stream().mapToInt(Set::size).sum();
     }
 
-    /** All versions of all fish. */
+    /** All versions in the {@link Klaser}. */
     int count() {
-        int count = 0;
-        for (Page page : Page.values()) {
-            count += count(page);
-        }
-        return count;
+        return Page.KLASER.stream().mapToInt(this::count).sum();
     }
 
     /** Pages that give luck: all fish but one. */
