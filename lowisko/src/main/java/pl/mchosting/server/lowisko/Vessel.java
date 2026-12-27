@@ -69,6 +69,12 @@ final class Vessel {
     /** Whether it sprints now, see {@link Sprint}. */
     boolean sprints;
 
+    /** Borrowed for a race: every water carries it, and nothing its captain has learned or bought makes it better. */
+    boolean lent;
+
+    /** Nobody can steer it yet: it waits for the start of a race. */
+    boolean held;
+
     /** Ticks the captain has held a key while a line was out. */
     int pushing;
 
@@ -172,13 +178,13 @@ final class Vessel {
             hull.tow(pullX, pullZ, pull);
             pull = 0;
         }
-        hull.sail(
-                helm,
-                Math.min(most, sprints ? speed * Sprint.FAST : speed),
-                turn,
-                hold,
-                Edge.at(hull.x(), hull.z(), boat));
+        hull.sail(helm, Math.min(most, sprints ? speed * Sprint.FAST : speed), turn, hold, edge());
         follow();
+    }
+
+    /** The current that turns it back here. The boats of the races come everywhere, like the one that sails all waters. */
+    private Optional<Edge> edge() {
+        return Edge.at(hull.x(), hull.z(), lent ? Boat.WIDMO : boat);
     }
 
     /** It does not sail in this tick, it is brought to a place. */

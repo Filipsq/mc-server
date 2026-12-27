@@ -8,11 +8,15 @@ import java.util.Optional;
  * who looks from gate to gate and does not touch anything, without the turbo of the boat.
  */
 enum RaceMedal {
-    BRAZ("Brązowy medal", 0xE08A4C, 155, 10),
-    SREBRO("Srebrny medal", 0xD6E4EE, 128, 30),
-    ZLOTO("Złoty medal", 0xFFC93C, 110, 100);
+    BRAZ("Brązowy medal", "brązu", 0xE08A4C, 155, 10),
+    SREBRO("Srebrny medal", "srebra", 0xD6E4EE, 128, 30),
+    ZLOTO("Złoty medal", "złota", 0xFFC93C, 110, 100);
 
     final String label;
+
+    /** The word after "do". */
+    final String to;
+
     final int colour;
 
     /** The slowest time that is enough, in percent of {@link Track#par}. */
@@ -21,8 +25,9 @@ enum RaceMedal {
     /** What it brings, in percent of {@link Track#prize}. */
     private final int share;
 
-    RaceMedal(String label, int colour, int percent, int share) {
+    RaceMedal(String label, String to, int colour, int percent, int share) {
         this.label = label;
+        this.to = to;
         this.colour = colour;
         this.percent = percent;
         this.share = share;

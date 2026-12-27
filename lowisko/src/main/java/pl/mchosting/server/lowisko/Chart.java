@@ -159,7 +159,9 @@ final class Chart implements Part, Listener {
             page.sheet = new ChartSheet(art, ink, journal, sights);
         }
         int now = game.getServer().getCurrentTick() + player.getEntityId();
-        if (now % LOOK == 0 && (page.looked == null || page.looked.distanceSquared(at) > 4)) {
+        // Nobody finds an island in a borrowed boat: that is what the own ones are for.
+        boolean finds = !game.races().racing(player);
+        if (finds && now % LOOK == 0 && (page.looked == null || page.looked.distanceSquared(at) > 4)) {
             page.looked = at;
             look(player, journal, page.sheet, at);
         }
