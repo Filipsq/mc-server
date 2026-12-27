@@ -238,24 +238,48 @@ class Ship:
         return part
 
     def foam(self):
-        """The white water around the bow and behind the stern, as flat pieces that grow with the speed."""
-        unit = self.length * self.unit / 30
+        """The white water, which the game stretches with the speed: a band along the hull, feathers of the bow wave that leave it,
+        two arms that open behind the stern and the wash between them. Flat slats in three layers, so that nothing flickers."""
+        unit = self.length * self.unit / 30  # the bow is at z = -15 and the stern at 15, whatever the size of the boat
         half = self.width * self.unit / unit / 2
         part = Part("piana")
-        for z in range(-16, 31):
-            t = (z + 15) / 30  # 0 at the bow, 1 at the stern
-            if t < 1:
-                edge = half * math.sin(math.pi / 2 * min(1, max(0, t) / .45)) ** .75
-                thick = 1.6 * (1 - t) + .5
-            else:
-                edge, thick = half * .7 + (t - 1) * 5.5, 1.7 - (t - 1) * 1.1
-            for x in range(-24, 24):
-                a = abs(x + .5)
-                near = noise(x // 1, 0, z // 2, 21)
-                if edge - .2 <= a <= edge + thick and near < 1.15 - max(0, t - .9) * .8:
-                    part.cubes[x, 0, z] = "#ffffff" if near < .5 else "#d8f1fb"
-                elif t >= 1 and a < edge and near < .34 - (t - 1) * .35:
-                    part.cubes[x, 0, z] = "#d8f1fb"
+        white, pale, blue = "#ffffff", "#dcf3fc", "#b5e2f2"
+
+        def edge(z):
+            """Half of the width of the hull at the water: pointed in front, a little narrower at the stern."""
+            t = (z + 15) / 30
+            return half * (math.sin(math.pi / 2 * min(1, max(0, t) / .5)) ** .85 if t < .5 else 1 - .16 * max(0, (t - .6) / .4) ** 2)
+
+        def streak(x1, z1, x2, z2, wide, layer, colour, sides=("up",), mirror=True):
+            """One flat slat; the layers lie three hundredths of a block above each other."""
+            low, high = .015 / unit, (.05 + layer * .032) / unit
+            part.bar((x1, (low + high) / 2, z1), (x2, (low + high) / 2, z2), wide, high - low, colour, sides=sides, mirror=mirror)
+
+        def wave(z):
+            """Where the bow wave runs: it leaves the hull slowly and opens behind the stern."""
+            return edge(min(z, 15)) + max(2.2, half * .3) * (.05 + .62 * max(0, min(1, (z + 15) / 14)) ** .7 + (max(0, z - 4) / 13) ** 1.45)
+
+        along = [-15.8, -11.8, -7, -1, 6, 12.6, 18.6, 24.4, 30]
+        for i, (a, b) in enumerate(zip(along, along[1:])):
+            if a < 12:  # pale water between the hull and the wave, a white line at the hull
+                gap = (wave(a) + wave(b) - edge(a) - edge(b)) / 2
+                streak((edge(a) + wave(a)) / 2, a, (edge(b) + wave(b)) / 2, b + .3, gap + 1.2, .5 if i < 3 else 0, pale if i < 3 else blue)
+                streak(edge(a) - .1, a + .4, edge(b) - .1, b + .4, (1.3, 1.2, .9, .7, .8)[i], 1.4, white, ("up", "east"))
+            streak(wave(a), a, wave(b), b + .25, (1.3, 1.5, 1.3, 1.1, 1.3, 1.7, 1.4, .9)[i], 1.7 if i == 7 else 2.1, pale if i == 7 else white, ("up", "east"))
+        for z, far, wide, colour in ((-13, 4.6, .9, white), (-8.4, 5, .8, pale), (-2.6, 5.4, .75, white), (4.4, 5, .7, pale), (10.6, 5.4, .8, white), (17, 6, .9, pale)):
+            to = z + far  # tongues that break out of the wave
+            streak(wave(z) + .3, z, wave(to) + .95, to, wide, 1, colour, ("up", "east"))
+        for z, to, wide, colour, layer in ((14.8, 21.4, 1.5, pale, .7), (20.6, 26.6, 1.1, blue, .4)):
+            streak(wave(z) - 1.4, z, wave(to) - 1.7, to, wide, layer, colour)
+        x = edge(15)
+        # the wash: long strips side by side, which open like a fan and end where they like
+        count = 5
+        for k in range(count):
+            at = (k + .5) / count * x * .92
+            ends = (28.6, 24.4, 27.2, 22.4, 25.2)[k]
+            streak(at, 13.6, at * 1.34, ends, x / count * 1.12, .25 + k % 2 * .3, (pale, blue)[k % 2])
+        for k, (at, z, to) in enumerate(((.16, 14, 21.6), (.5, 14.4, 19.4), (.8, 14, 22.6), (.34, 22.4, 26.4))):
+            streak(x * at, z, x * at * (1.3 if to > 22 else 1.18), to, max(.55, x * .11), 1.6, white)
         return part, unit
 
 
@@ -450,9 +474,6 @@ def write(g, ship, picture, table):
     foam, size = ship.foam()
     foam.joint = (0, 0, 7)
     shape = foam.elements(size)
-    for box in shape:
-        box["from"][1], box["to"][1] = 8, round(8 + .12 / size, 3)
-        box["faces"].pop("down", None)
     file = f"lodka_{ship.name}_piana"
     g.write_json({"textures": colours, "elements": shape}, "models", "item", FOLDER, file + ".json", compact=True)
     g.write_json({"model": shown(ship, file)}, "items", FOLDER, file + ".json", compact=True)
