@@ -15,7 +15,7 @@ import lowisko_fish as first
 import lowisko_fish_kit as kit
 import lowisko_smooth as smooth
 from lowisko import EYE, SHINE, bump
-from lowisko_giants import FIN, PLATE, STICK, between, close, curve, plank
+from lowisko_giants import FIN, PLATE, STICK, apart, between, close, curve, plank
 
 HOLLOW, GLASS = "hollow", "glass"  # cubes that are only remembered: inside a body, and inside one that can be looked through
 
@@ -29,6 +29,8 @@ def add(f, part, a, b, wide, thick, normal, colour, faces, mirror=False, skin=Fa
     slat = plank(a, b, wide, thick, normal, colour, faces)
     found = [slat, slat.mirrored()] if mirror else [slat]
     f.slats[name(f, part)] += found
+    if faces is PLATE:  # it lies on the skin, nobody sees its back
+        f.lying |= {id(slat) for slat in found}
     if skin:
         f.skins += [(name(f, part), slat, a, b, wide, normal) for slat in found]
 
@@ -142,7 +144,7 @@ def surface(f, y, z, side, part=None):
 class Soft(lowisko.Fish):
     def __init__(self, pivot):
         super().__init__(pivot)
-        self.skins = []
+        self.skins, self.lying = [], set()
 
     def torso(self, length, high, wide, peak, colour, nose=.5, thin=.22, steps=(0, .09, .22, .37, .52, .66, .8, .9, 1)):
         remember(self, lambda f, c: lowisko.Fish.torso(f, length, high, wide, peak, lambda *a: c, nose, thin), "", self.body)
@@ -479,7 +481,7 @@ def finish(f):
             shown.append(slat)
         f.slats[n] = shown
         inside = lambda p, cubes=solid[n]: tuple(math.floor(v) for v in p) in cubes
-        close([slat for slat in shown if id(slat) not in skins and "~" not in slat.tone(slat.sides[0])], inside, inside)
+        close([slat for slat in shown if id(slat) not in skins and "~" not in slat.tone(slat.sides[0])], inside, inside, f.lying)
         f.slats[n] = [slat for slat in shown if slat.sides]
     for n, cubes in (("cialo", f.body), ("ogon", f.tail)):
         cubes = {p: c for p, c in cubes.items() if c != GLASS}
@@ -491,6 +493,8 @@ def finish(f):
             best = min((lowisko.shape(cubes, full, inner, axes) for axes in itertools.permutations(range(3)) for inner in (hollow | unseen, hollow)),
                        key=lambda found: sum(len(box[3]) for box in found))
             f.slats[n] += [smooth.Slat(low, tuple(v + 1 for v in high), colour, sides=seen) for low, high, colour, seen in best]
+        if f.slats[n]:
+            apart(f.slats[n])
     f.body, f.tail = {}, {}
     return f
 

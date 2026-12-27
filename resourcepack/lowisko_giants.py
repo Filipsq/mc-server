@@ -11,6 +11,7 @@ dark and a little see-through, only what glows still glows.
 
 Run it alone (python3 resourcepack/lowisko_giants.py) to make only these files again.
 """
+import itertools
 import math
 import os
 import sys
@@ -87,7 +88,7 @@ class Giant:
     """long: cubes from the nose to the tail."""
 
     def __init__(self, long):
-        self.long, self.parts, self.rig, self.cuts, self.flesh, self.scales = long, {}, [], (), [], set()
+        self.long, self.parts, self.rig, self.cuts, self.flesh, self.scales, self.lying = long, {}, [], (), [], set(), set()
 
     def part(self, name, parent=None, pivot=(0, 0, 0), axis="y", swing=0.0, phase=0.0):
         self.parts[name] = []
@@ -219,9 +220,10 @@ class Giant:
         front = smooth.cross(up, out)
         front = front if front[2] < 0 else tuple(-v for v in front)
         def square(right, high, wide, tall, lift, colour):
-            c = tuple(m + f * right + u * high + o * lift / 2 for m, f, u, o in zip(middle, front, up, out))
+            c = tuple(m + f * right + u * high + o * (lift - .7) / 2 for m, f, u, o in zip(middle, front, up, out))
             half = tuple(u * tall for u in up)
-            self.add(smooth.less(c, half), tuple(p + q for p, q in zip(c, half)), wide * 2, lift, out, colour, PLATE, part, True)
+            self.add(smooth.less(c, half), tuple(p + q for p, q in zip(c, half)), wide * 2, lift + .7, out, colour, PLATE, part, True)
+            self.lying |= {id(s) for s in self.parts[part or self.link(c[2])][-2:]}
         square(0, 0, size * 1.32, size * 1.32, 1.1, ring)
         square(0, 0, size, size, 1.5, colour)
         if pupil:
@@ -242,6 +244,7 @@ class Giant:
         starts = [between(*roots, i / max(1, n - 1)) for i in range(n)]
         normal = smooth.cross(smooth.less(tips[0], starts[0]), smooth.less(roots[1], roots[0]))
         part = part or self.link((roots[0][2] + roots[1][2]) / 2)
+        thinner = min(.12, (thick - .7) / n)  # no two strips are equally thick, or they would flicker where they cross
         for i, (a, b) in enumerate(zip(starts, tips)):
             way = smooth.one(smooth.less(b, a))
             side = smooth.one(smooth.cross(way, normal))
@@ -251,7 +254,7 @@ class Giant:
                 p, q = bow(between(a, b, k / pieces)), bow(between(a, b, (k + 1) / pieces))
                 wide = max(max(gaps) * grow, 1.2)
                 faces = FIN if k == pieces - 1 else STICK
-                self.add(between(p, q, -.07 if k else 0), q, wide, thick - i % 3 * .12 - k * .05, normal, tone, faces, part, both)
+                self.add(between(p, q, -.07 if k else 0), q, wide, thick - i * thinner - k * .05, normal, tone, faces, part, both)
                 if ray:
                     self.add(between(p, q, -.05 if k else 0), between(p, q, 1.06 if k == pieces - 1 else 1), rays, thick + .5 + i % 2 * .1, normal, ray, faces, part, both)
 
@@ -707,9 +710,10 @@ LOOKS = {"west": (0, -1), "east": (0, 1), "down": (1, -1), "up": (1, 1), "north"
 GRID = [(u, v) for u in (-.96, 0, .96) for v in (-.96, 0, .96)]
 
 
-def close(slats, near, sure):
+def close(slats, near, sure, lying=()):
     """Draws the sides of planks that one can see after all, and leaves out the ones that are inside of another plank or deep in
-    the body. near(p) and sure(p): whether a place is in the body, as it lies still and however it bends."""
+    the body. near(p) and sure(p): whether a place is in the body, as it lies still and however it bends. lying: the
+    ids of planks that lie on the skin, so that nobody sees their backs."""
     turned = [(slat, smooth.matrix(slat.turn), smooth.long(smooth.less(slat.high, slat.low)) / 2) for slat in slats]
     seen = []
     for slat, rows, size in turned:
@@ -738,11 +742,80 @@ def close(slats, near, sure):
             if side in slat.sides:
                 if not all(covered(p) for p in spots(.03)) and not all(sure(p) for far in (0, .9) for p in spots(far)):
                     sides.append(side)
-            elif not all(near(p) or covered(p) for p in spots(.03)):
+            elif id(slat) not in lying and not all(near(p) or covered(p) for p in spots(.03)):
                 sides.append(side)
         seen.append(sides)
     for (slat, _, _), sides in zip(turned, seen):
         slat.sides = tuple(sides)
+
+
+def face(slat, side):
+    """One side of a plank: the direction it looks in and its four corners."""
+    (axis, way), rows = LOOKS[side], smooth.matrix(slat.turn)
+    u, v = (i for i in range(3) if i != axis)
+    corners = []
+    for p, q in ((0, 0), (1, 0), (1, 1), (0, 1)):
+        local = [0, 0, 0]
+        local[axis], local[u], local[v] = (slat.low, slat.high)[way > 0][axis], (slat.low, slat.high)[p][u], (slat.low, slat.high)[q][v]
+        off = smooth.less(local, slat.about)
+        corners.append(tuple(sum(m * o for m, o in zip(row, off)) + a for row, a in zip(rows, slat.about)))
+    return tuple(way * row[axis] for row in rows), corners
+
+
+def common(one, other, normal):
+    """The piece that two flat shapes with four corners share."""
+    turn = smooth.dot(smooth.cross(smooth.less(other[1], other[0]), smooth.less(other[2], other[1])), normal)
+    for a, b in zip(other, other[1:] + other[:1]):
+        inward = smooth.cross(normal, smooth.less(b, a))
+        found, side = [], [math.copysign(1, turn) * smooth.dot(smooth.less(p, a), inward) for p in one]
+        for i, p in enumerate(one):
+            q, s, t = one[(i + 1) % len(one)], side[i], side[(i + 1) % len(one)]
+            if s >= 0:
+                found.append(p)
+            if (s >= 0) != (t >= 0):
+                found.append(between(p, q, s / (s - t)))
+        one = found
+        if len(one) < 3:
+            return []
+    return one
+
+
+def size(shape):
+    return sum(smooth.long(smooth.cross(smooth.less(b, shape[0]), smooth.less(c, shape[0]))) for b, c in zip(shape[1:], shape[2:])) / 2
+
+
+def apart(slats):
+    """Where two sides of different colours lie in one plane, one over the other, the game does not know which of them to draw
+    and they flicker. The smaller one comes out a little."""
+    for i in range(6):
+        faces = []
+        for slat in slats:
+            for side in slat.sides:
+                normal, corners = face(slat, side)
+                middle = between(corners[0], corners[2], .5)
+                faces.append((middle, math.dist(middle, corners[0]), normal, corners, slat, side, slat.tone(side), size(corners)))
+        faces.sort(key=lambda f: f[0][0])
+        widest, moves = max(f[1] for f in faces), {}
+        for k, (middle, far, normal, corners, slat, side, tone, big) in enumerate(faces):
+            for other in itertools.islice(faces, k + 1, None):
+                if other[0][0] - middle[0] > far + widest:
+                    break
+                if tone == other[6] or smooth.dot(normal, other[2]) < .9995 or slat is other[4] or abs(smooth.dot(smooth.less(other[0], middle), normal)) > .3:
+                    continue
+                shared = common(corners, other[3], normal)
+                if size(shared) < .08 if shared else True:
+                    continue
+                spot = tuple(sum(p[n] for p in shared) / len(shared) for n in range(3))
+                if abs(smooth.dot(smooth.less(spot, other[0]), other[2])) < .035:
+                    small = (slat, side) if big < other[7] else other[4:6]
+                    moves[id(small[0]), small[1]] = small
+        if not moves:
+            return
+        for slat, side in moves.values():
+            axis, way = LOOKS[side]
+            grown = list((slat.low, slat.high)[way > 0])
+            grown[axis] += way * (.07 + i * .011)
+            slat.low, slat.high = (slat.low, tuple(grown)) if way > 0 else (tuple(grown), slat.high)
 
 
 def room(slats):
@@ -786,8 +859,9 @@ def build(g):
         giant = sculpt()
         for part, slats in giant.parts.items():
             thick = [s for s in slats if id(s) not in giant.scales and min(q - p for p, q in zip(s.low, s.high)) > .85]
-            close(thick, giant.inside, lambda p: giant.inside(p, part))
+            close(thick, giant.inside, lambda p: giant.inside(p, part), giant.lying)
             giant.parts[part] = [s for s in slats if s.sides]
+            apart(giant.parts[part])
         split(giant)
         parts, faces = [], 0
         names = [entry["name"] for entry in giant.rig]
