@@ -109,6 +109,17 @@ final class TussleShow {
     /** The double is there as soon as the eyes are so far out of its head, in blocks. */
     private static final double SEEN = 0.9;
 
+    /**
+     * On land it waits so many ticks at most until it comes running, and it needs at most so many for both: the first order is a little
+     * later. On boats lowisko_boats_stands.py knows how long is best.
+     */
+    private static final int WAITS = 4;
+
+    private static final int THERE = 23;
+
+    /** The middle of somebody who runs above the ground. */
+    private static final double CHEST = 1.15;
+
     /** How far above and below the ground one looks for the next piece of it, and half of what somebody who runs needs to both sides. */
     private static final double HEADROOM = 1.2;
 
@@ -214,6 +225,11 @@ final class TussleShow {
 
     /** Ticks since the eyes are out of the head. */
     private int flies;
+
+    /** How the double comes in, and for how many ticks it has waited with that. */
+    private Footing.Entry entry;
+
+    private int waits;
 
     /** Where its heels were while it braked: the game of the player shows the double a little later than it moves here. */
     private final Deque<Location> heels = new ArrayDeque<>();
@@ -371,7 +387,8 @@ final class TussleShow {
     /** Farther back than their place, with nothing between the two and the double; null if there is no such place. */
     private Location wide() {
         if (footing.eyes() != null) {
-            return footing.wide() == null ? null : clear(footing.wide());
+            Footing.Eyes wide = footing.entry().wide();
+            return wide == null ? null : clear(wide);
         }
         for (double[] times : WIDER) {
             Location eyes = clear(new Footing.Eyes(BEHIND * times[0], BESIDE * times[1] * side(), ABOVE + times[2]));
@@ -397,22 +414,36 @@ final class TussleShow {
         return free ? eyes : null;
     }
 
-    /** The way on which the double comes running, in the pixels of its {@link Stance}; null if there is none. */
-    private Runup runup() {
-        List<Vector3f> way = footing.eyes() == null ? Runway.find(this::under, side()) : footing.run();
-        return way.size() < 2
-                ? null
-                : new Runup(way.stream()
-                        .map(point -> new Vector3f(point).div(Stance.PIXEL))
-                        .toList());
+    /** How the double comes in from somewhere on land. */
+    private Footing.Entry ashore() {
+        List<Vector3f> way = Runway.find(this::under, this::seen, side());
+        return new Footing.Entry(null, way, way.size() < 2 ? 0 : Math.clamp(THERE - runup(way).lasts, 0, WAITS));
+    }
+
+    /** A way in blocks as the {@link Stance} of the double wants it, in pixels. */
+    private static Runup runup(List<Vector3f> way) {
+        return new Runup(
+                way.stream().map(point -> new Vector3f(point).div(Stance.PIXEL)).toList());
+    }
+
+    /** Whether nothing hides the double from the eyes that see it come, somewhere on its way. */
+    private boolean seen(Vector3f at) {
+        Location eyes = wide == null ? place : wide;
+        Vector way = around(at.x, at.z).add(new Vector(0, at.y + CHEST, 0)).subtract(eyes.toVector());
+        return world.rayTraceBlocks(eyes, way, way.length(), FluidCollisionMode.NEVER, true) == null;
+    }
+
+    /** A place on the ground of the double: blocks to its left and ahead. */
+    private Vector around(double left, double ahead) {
+        Vector way = stand.getDirection();
+        return stand.toVector()
+                .add(new Vector(way.getZ(), 0, -way.getX()).multiply(left))
+                .add(way.multiply(ahead));
     }
 
     /** See {@link Runway.Ground}. */
     private double under(double left, double ahead, double height) {
-        Vector way = stand.getDirection();
-        Vector at = stand.toVector()
-                .add(new Vector(way.getZ(), 0, -way.getX()).multiply(left))
-                .add(way.multiply(ahead));
+        Vector at = around(left, ahead);
         double top = stand.getY() + height + HEADROOM;
         if (!world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
             return Double.NaN;
@@ -739,11 +770,7 @@ final class TussleShow {
             hideHands();
         }
         if (twin == null && lens.out() > SEEN) {
-            twin = new Twin(game, player, game.skins().of(player), rod, stand);
-            Runup way = runup();
-            if (way != null) {
-                twin.stance().comes(way, Moves.RUNS);
-            }
+            comes();
         }
         if (twin != null) {
             Vector way = quarry.place().toVector().subtract(stand.toVector());
@@ -772,6 +799,20 @@ final class TussleShow {
                     Math.clamp(pull.getX(), -0.6, 0.6),
                     Math.clamp(pull.getY(), -0.4, 0.4),
                     Math.clamp(pull.getZ(), -0.6, 0.6)));
+        }
+    }
+
+    /** The double comes in, as soon as the eyes are far enough out to see that. */
+    private void comes() {
+        if (entry == null) {
+            entry = footing.entry() == null ? ashore() : footing.entry();
+        }
+        if (waits++ < entry.after()) {
+            return;
+        }
+        twin = new Twin(game, player, game.skins().of(player), rod, stand);
+        if (entry.way().size() > 1) {
+            twin.stance().comes(runup(entry.way()), Moves.RUNS);
         }
     }
 

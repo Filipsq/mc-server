@@ -44,19 +44,11 @@ record BoatLook(
      * @param at between the feet
      * @param way where one looks from there, flat
      * @param eyes from where one sees who stands there
-     * @param wide from where one sees how they come running, or null
-     * @param run the way on which they come, see {@link Footing}
+     * @param entry how they come running
      * @param side from which side one can see them from beside, see {@link Footing}
      * @param front whether one can see them from the front
      */
-    record Place(
-            Vector3f at,
-            Vector3f way,
-            Footing.Eyes eyes,
-            Footing.Eyes wide,
-            List<Vector3f> run,
-            int side,
-            boolean front) {}
+    record Place(Vector3f at, Vector3f way, Footing.Eyes eyes, Footing.Entry entry, int side, boolean front) {}
 
     /** How a piece moves against the hull. */
     enum Motion {
@@ -163,10 +155,12 @@ record BoatLook(
                 at,
                 way,
                 eyes(row.getAsJsonArray("eyes")),
-                wide.isJsonNull() ? null : eyes(wide.getAsJsonArray()),
-                row.getAsJsonArray("run").asList().stream()
-                        .map(point -> seen(place(point.getAsJsonArray()).sub(at), way))
-                        .toList(),
+                new Footing.Entry(
+                        wide.isJsonNull() ? null : eyes(wide.getAsJsonArray()),
+                        row.getAsJsonArray("run").asList().stream()
+                                .map(point -> seen(place(point.getAsJsonArray()).sub(at), way))
+                                .toList(),
+                        row.get("after").getAsInt()),
                 row.get("beside").getAsInt(),
                 row.get("front").getAsBoolean());
     }

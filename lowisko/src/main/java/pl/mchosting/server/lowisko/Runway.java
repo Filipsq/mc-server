@@ -2,6 +2,7 @@ package pl.mchosting.server.lowisko;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import org.joml.Vector3f;
 
 /**
@@ -50,13 +51,19 @@ final class Runway {
 
     private static final double NEAR = 0.6;
 
+    /** What a block costs on which nobody sees it, and near the end, where it stops, twice that. */
+    private static final double HIDDEN = 1.5;
+
+    private static final double STOPS = 1;
+
     private Runway() {}
 
     /**
+     * @param seen whether nothing hides it from the eyes at some place on the ground
      * @param eyes on which side of the double the eyes are: 1 on the right, -1 on the left
      * @return the way from where it begins to the place; empty if there is none
      */
-    static List<Vector3f> find(Ground ground, int eyes) {
+    static List<Vector3f> find(Ground ground, Predicate<Vector3f> seen, int eyes) {
         List<Vector3f> best = List.of();
         double most = Double.NEGATIVE_INFINITY;
         for (int angle = 0; angle <= MOST; angle += TURN) {
@@ -72,7 +79,11 @@ final class Runway {
                         - STAIRS * climbs(way)
                         - ASKEW * Math.abs(angle - (side == eyes ? -BEST : BEST))
                         - (side == eyes ? NEAR : 0);
-                if (far >= SHORT && worth > most) {
+                if (far < SHORT || worth <= most) {
+                    continue;
+                }
+                worth -= HIDDEN * hidden(way, seen);
+                if (worth > most) {
                     most = worth;
                     best = way;
                 }
@@ -95,6 +106,17 @@ final class Runway {
             way.add(new Vector3f((float) (left * far), (float) next, (float) (ahead * far)));
         }
         return way;
+    }
+
+    /** Blocks of a way on which something hides it, twice as many where it is slow. */
+    private static double hidden(List<Vector3f> way, Predicate<Vector3f> seen) {
+        double all = 0;
+        for (int i = 1; i < way.size(); i++) {
+            if (!seen.test(way.get(i))) {
+                all += i * PIECE < STOPS ? 2 * PIECE : PIECE;
+            }
+        }
+        return all;
     }
 
     private static double climbs(List<Vector3f> way) {

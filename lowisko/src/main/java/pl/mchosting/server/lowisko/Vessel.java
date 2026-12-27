@@ -405,8 +405,7 @@ final class Vessel {
                     return new Footing(
                             feet,
                             place.eyes(),
-                            place.wide(),
-                            place.run(),
+                            place.entry(),
                             place.side(),
                             place.front(),
                             () -> at(at.x, at.y, at.z).toVector());

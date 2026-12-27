@@ -96,7 +96,7 @@ class BoatLookTest {
     void toEveryPlaceThereIsAWayToRun(Boat boat) {
         BoatLook look = BoatLook.of(boat);
         for (BoatLook.Place place : look.places()) {
-            List<Vector3f> run = place.run();
+            List<Vector3f> run = place.entry().way();
             assertTrue(run.size() > 1, boat + " has no way to " + place.at());
             assertTrue(run.getLast().length() < 0.02, boat + " ends at " + run.getLast());
             assertTrue(
@@ -118,10 +118,18 @@ class BoatLookTest {
                     assertTrue(Math.hypot(point.x - before.x, point.z - before.z) < 0.5, boat + " jumps to " + there);
                 }
             }
-            if (place.wide() != null) {
-                assertTrue(place.wide().behind() > place.eyes().behind(), boat + " " + place);
-                assertTrue(place.wide().beside() * place.eyes().beside() >= 0, boat + " " + place);
+            Footing.Eyes wide = place.entry().wide();
+            if (wide != null) {
+                assertTrue(wide.behind() > place.eyes().behind(), boat + " " + place);
+                assertTrue(wide.beside() * place.eyes().beside() >= 0, boat + " " + place);
             }
+            // The eyes are out of the head after four ticks, and the double is there before the first order.
+            int lasts = new Runup(run.stream()
+                            .map(point -> new Vector3f(point).div(Stance.PIXEL))
+                            .toList())
+                    .lasts;
+            int after = place.entry().after();
+            assertTrue(after >= 0 && 4 + after + lasts < Tussle.OPENING, boat + " needs " + after + " + " + lasts);
         }
     }
 

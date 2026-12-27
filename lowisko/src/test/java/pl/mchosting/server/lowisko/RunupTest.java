@@ -48,14 +48,14 @@ final class RunupTest {
     void theLongestWayIsOverBeforeTheFirstOrder() {
         for (Boat boat : Boat.values()) {
             for (BoatLook.Place place : BoatLook.of(boat).places()) {
-                List<Vector3f> run = place.run();
+                List<Vector3f> run = place.entry().way();
                 if (!run.isEmpty()) {
                     int lasts = new Runup(pixels(run)).lasts;
                     assertTrue(lasts + LATEST <= Tussle.OPENING, boat + " needs " + lasts + " ticks");
                 }
             }
         }
-        List<Vector3f> land = Runway.find((left, ahead, height) -> 0, 1);
+        List<Vector3f> land = Runway.find((left, ahead, height) -> 0, point -> true, 1);
         assertTrue(new Runup(pixels(land)).lasts + LATEST <= Tussle.OPENING);
     }
 

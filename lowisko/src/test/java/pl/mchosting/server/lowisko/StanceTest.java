@@ -105,10 +105,10 @@ final class StanceTest {
     void itAlsoHoldsTogetherWhenItRuns() {
         for (Boat boat : Boat.values()) {
             for (BoatLook.Place place : BoatLook.of(boat).places()) {
-                if (place.run().isEmpty()) {
+                if (place.entry().way().isEmpty()) {
                     continue;
                 }
-                Runup way = new Runup(RunupTest.pixels(place.run()));
+                Runup way = new Runup(RunupTest.pixels(place.entry().way()));
                 Stance stance = new Stance(false);
                 stance.comes(way, Moves.RUNS);
                 for (int i = 0; i < 80; i++) {
