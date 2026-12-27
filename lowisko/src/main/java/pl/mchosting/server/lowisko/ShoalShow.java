@@ -47,33 +47,33 @@ final class ShoalShow implements Scenery {
         double here = ShoalAct.here(age);
         for (int i = 0; i < 3; i++) {
             if (random.nextDouble() < here) {
-                crowd.near(Particle.WAX_ON, water(random, 23), 1, 0.3, 0, 0.5);
+                crowd.near(Particle.WAX_ON, Act.around(random, 23), 1, 0.3, 0, 0.5);
             }
         }
         if (age % 4 == 0) {
-            crowd.near(Particle.BUBBLE_POP, water(random, 12), 3, 0.8, 0.02, 0.01);
+            crowd.near(Particle.BUBBLE_POP, Act.around(random, 12), 3, 0.8, 0.02, 0.01);
         }
         if (age % 3 == 0 && random.nextDouble() < here) {
             // The backs of the little ones stir the water.
-            crowd.near(Particle.SPLASH, water(random, 12), 5, 0.7, 0.05, 0);
+            crowd.near(Particle.SPLASH, Act.around(random, 12), 5, 0.7, 0.05, 0);
         }
         if (age % 26 == 0) {
             crowd.sound(
-                    water(random, 10), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.5 + here, 0.9 + random.nextDouble() * 0.6);
+                    Act.around(random, 10),
+                    Sound.BLOCK_AMETHYST_BLOCK_CHIME,
+                    0.5 + here,
+                    0.9 + random.nextDouble() * 0.6);
         }
         if (age % 37 == 0) {
-            crowd.sound(water(random, 10), Sound.ENTITY_FISH_SWIM, 0.4 + here, 0.7 + random.nextDouble() * 0.4);
+            crowd.sound(Act.around(random, 10), Sound.ENTITY_FISH_SWIM, 0.4 + here, 0.7 + random.nextDouble() * 0.4);
         }
         if (age % 110 == 0) {
             crowd.sound(
-                    water(random, 12).add(0, 9, 0), Sound.ENTITY_PARROT_AMBIENT, 1.2, 1.7 + random.nextDouble() * 0.2);
+                    Act.around(random, 12).add(0, 9, 0),
+                    Sound.ENTITY_PARROT_AMBIENT,
+                    1.2,
+                    1.7 + random.nextDouble() * 0.2);
         }
-    }
-
-    private static Vector3f water(ThreadLocalRandom random, double reach) {
-        double angle = random.nextDouble(2 * Math.PI);
-        double away = reach * Math.sqrt(random.nextDouble());
-        return Act.place(Math.sin(angle) * away, 0.08, Math.cos(angle) * away);
     }
 
     private void splash(Vector3f at, boolean mother, double pitch) {

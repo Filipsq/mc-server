@@ -2,39 +2,52 @@ package pl.mchosting.server.lowisko;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import org.bukkit.World;
 
 /**
- * What players see and hear of one event. {@link Occasions} makes it when the first of them comes near and takes it away
- * when nobody is there any more or the event is over, so it has to be able to begin at any age.
+ * What players see and hear of something on the water: an event, birds or groundbait. It is made when the first of them comes
+ * near and taken away when nobody is there any more or it is over, so it has to be able to begin at any age.
  */
 interface Scenery {
 
     /**
      * Every tick while somebody is near.
      *
-     * @param age ticks since the event began, below 0 while it is only announced
+     * @param age ticks since it began, below 0 while an event is only announced
      */
     void tick(int age);
 
     /** Takes everything out of the world again. */
     default void remove() {}
 
+    /** An event, with the light that calls everybody to it. */
     static Scenery of(LowiskoPlugin game, World world, Almanac.Entry entry) {
-        Act act = Act.of(entry);
-        Crowd crowd = new Crowd(world, entry.spot());
+        return of(game, world, entry.spot().x(), entry.spot().z(), Act.of(entry), Optional.of(entry.occasion()));
+    }
+
+    /** Anything else around a place. */
+    static Scenery of(LowiskoPlugin game, World world, double x, double z, Act act) {
+        return of(game, world, x, z, act, Optional.empty());
+    }
+
+    private static Scenery of(
+            LowiskoPlugin game, World world, double x, double z, Act act, Optional<Occasion> occasion) {
+        Crowd crowd = new Crowd(world, x, z);
         List<Scenery> parts = new ArrayList<>();
         if (game.getServer().isResourcePackRequired()) {
-            parts.add(new Cast(world, entry.spot(), act));
+            parts.add(new Cast(world, x, z, act));
         }
         parts.add(crowd);
-        parts.add(new Beacon(crowd, entry.occasion()));
+        occasion.ifPresent(kind -> parts.add(new Beacon(crowd, kind)));
         parts.add(
                 switch (act) {
                     case ShoalAct shoal -> new ShoalShow(crowd, shoal);
                     case WreckAct wreck -> new WreckShow(crowd, wreck);
-                    case StarsAct stars -> new StarsShow(crowd, entry);
-                    case WhirlAct whirl -> new WhirlShow(game, world, crowd, entry.spot());
+                    case StarsAct stars -> new StarsShow(crowd, stars.entry);
+                    case WhirlAct whirl -> new WhirlShow(game, world, crowd, whirl.spot);
+                    case FlockAct flock -> new FlockShow(crowd, flock);
+                    case BaitAct bait -> new BaitShow(crowd, bait);
                 });
         return new Scenery() {
             @Override

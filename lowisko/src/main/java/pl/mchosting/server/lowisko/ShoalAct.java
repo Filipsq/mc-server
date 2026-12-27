@@ -263,13 +263,8 @@ final class ShoalAct implements Act {
     private Optional<Pose> gull(int gull, int side, double age) {
         Vector3f at = glides(gull, age);
         Vector3f way = glides(gull, age + 2).sub(at);
-        double climb = Math.atan2(way.y, Math.hypot(way.x, way.z));
-        double flap = way.y < -0.12 ? 0.55 : 0.08 + 0.5 * Math.sin(age * 0.6 + gull) * (climb > 0.1 ? 1 : 0.55);
-        Quaternionf turn = Act.heading(Math.atan2(way.x, way.z))
-                .rotateX((float) (-0.7 * climb))
-                .rotateZ((float) ((gull % 2 == 0 ? -0.35 : 0.35) - side * flap));
         double shown = Math.min(Act.rise(age, CALL, CALL + 100), 1 - Act.rise(age, END - 120, END - 10));
-        return Act.pose(at, turn, 1.5 * shown, 1.5 * shown);
+        return Act.gull(at, way, side, gull % 2 == 0 ? -0.35 : 0.35, age * 0.6 + gull, 1.5 * shown);
     }
 
     /** Clouds of golden sparks that climb out of the shoal. */

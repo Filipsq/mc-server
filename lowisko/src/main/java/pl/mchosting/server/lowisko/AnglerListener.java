@@ -18,6 +18,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.inventory.EquipmentSlot;
 
 /** Hands what players do with the rod to their {@link Angler} and keeps everything else in the harbour calm. */
 final class AnglerListener implements Listener {
@@ -80,8 +81,12 @@ final class AnglerListener implements Listener {
         int slot = player.getInventory().getHeldItemSlot();
         if (event.getAction() != Action.PHYSICAL && slot != Hotbar.ROD) {
             event.setCancelled(true);
-            // One tick later: the click is not over yet, and in the hub another item would get it.
-            game.getServer().getScheduler().runTask(game, () -> game.click(player, slot));
+            // A click at a block comes a second time, for the empty other hand.
+            if (event.getHand() != EquipmentSlot.OFF_HAND) {
+                boolean left = event.getAction().isLeftClick();
+                // One tick later: the click is not over yet, and in the hub another item would get it.
+                game.getServer().getScheduler().runTask(game, () -> game.click(player, slot, left));
+            }
         }
     }
 

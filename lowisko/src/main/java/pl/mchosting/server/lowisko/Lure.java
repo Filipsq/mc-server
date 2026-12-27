@@ -9,7 +9,7 @@ import java.util.Optional;
  */
 enum Lure {
     CHLEB("Kulka chleba", "Klasyka. Płotki ją uwielbiają.", 0xE8C48A, 0, 0, 0, 0),
-    ROBAK("Robak Zbyszek", "Macha do ryb ogonkiem. Albo głową, trudno powiedzieć.", 0xFF8FA0, 3, 2, 10, 450),
+    ROBAK("Robak Zbyszek", "Macha do ryb ogonkiem. Albo głową, trudno powiedzieć.", 0xFF8FA0, 3, 2, 10, 350),
     SER("Ser Śmierdziuszek", "Czuć go na drugim końcu morza. Ryby są zachwycone.", 0xFFD84A, 6, 4, 20, 3_200),
     KREWETKA("Krewetka Disco", "Świeci, błyszczy i tańczy. Impreza na haczyku!", 0xFF7AD9, 9, 6, 30, 14_000),
     KIELBASA("Kiełbasa Kapitana", "Podwędzana nad wulkanem. Kapitan szuka jej do dziś.", 0xFF7A3C, 12, 8, 40, 52_000),

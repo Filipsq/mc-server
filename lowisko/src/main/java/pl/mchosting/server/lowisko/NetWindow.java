@@ -3,124 +3,181 @@ package pl.mchosting.server.lowisko;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
-/** The fisherman buys fish: one big button for all ordinary ones, below it everything that is in the net. */
+/**
+ * The fisherman buys fish: one big button for all without a star, below it everything that is on board. A click gives a fish a
+ * star or takes it away. He also sells bags and groundbait.
+ */
 final class NetWindow extends Window {
 
     private static final int FIRST = 27;
     private static final int SHOWN = 18;
 
-    /** Whether the player has just asked to sell the special fish; the next click does it. */
-    private final boolean sure;
+    private final int page;
+    private final List<Catch> fish;
 
-    NetWindow(LowiskoPlugin game, Player player, Journal journal, boolean sure) {
+    NetWindow(LowiskoPlugin game, Player player, Journal journal, int page) {
         super(game, player, journal);
-        this.sure = sure;
+        this.fish = dearest(journal);
+        this.page = Math.clamp(page, 0, last());
+    }
+
+    /** All fish on board, the best first. */
+    static List<Catch> dearest(Journal journal) {
+        List<Catch> fish = new ArrayList<>(journal.net);
+        fish.sort(Comparator.comparingLong(Catch::value).reversed());
+        return fish;
+    }
+
+    private int last() {
+        return Math.max(0, (fish.size() - 1) / SHOWN);
     }
 
     @Override
     String name() {
-        return "Skup ryb";
+        return "Rybak";
     }
 
     @Override
     String under() {
-        return "Siatka: " + journal.net.size() + " z " + journal.room();
+        return "Ryby: " + fish.size() + " z " + journal.room();
+    }
+
+    private int stars() {
+        return (int) fish.stream().filter(Catch::star).count();
     }
 
     @Override
     void paint(WindowArt art) {
-        long all = Shop.ordinary(journal);
-        int count = ordinary();
+        int count = fish.size() - stars();
         art.picture(count > 0 ? "wielki_zielony" : "wielki_szary", 35, 7);
-        art.middle(WindowArt.Size.L, 40, 88, count > 0 ? "Sprzedaj wszystko" : "Nic do sprzedania", WindowArt.WHITE);
+        art.middle(
+                WindowArt.Size.L,
+                40,
+                88,
+                count > 0 ? "Sprzedaj " + count + " " + Words.form(count, "rybę", "ryby", "ryb") : "Nic do sprzedania",
+                WindowArt.WHITE);
         if (count > 0) {
-            String brings = "+" + Market.number(all);
+            String brings = "+" + Market.number(Shop.worth(journal));
             double width = WindowArt.width(WindowArt.Size.L, brings) + 13;
             art.picture("muszelka", 55, 88 - width / 2);
             art.text(WindowArt.Size.L, 56, 88 - width / 2 + 13, brings, 0xFFF3B0);
         } else {
-            art.middle(WindowArt.Size.L, 56, 88, "Złów coś!", 0xBFCBD6);
+            art.middle(WindowArt.Size.L, 56, 88, fish.isEmpty() ? "Złów coś!" : "Same z gwiazdką", 0xBFCBD6);
         }
-        List<Catch> net = sorted();
         for (int i = 0; i < SHOWN; i++) {
+            int at = page * SHOWN + i;
             int top = 71 + i / 9 * 18;
-            String card =
-                    i < net.size() ? "karta_" + net.get(i).rarity().name().toLowerCase(java.util.Locale.ROOT) : "pusta";
-            art.picture(card, top, 7.25 + i % 9 * 18);
-            if (i < net.size() && net.get(i).kept()) {
-                art.picture("w_rece", top + 10, 16 + i % 9 * 18);
+            double x = 7.25 + i % 9 * 18;
+            if (at >= fish.size()) {
+                art.picture("pusta", top, x);
+                continue;
+            }
+            Catch one = fish.get(at);
+            art.picture("karta_" + one.rarity().name().toLowerCase(Locale.ROOT), top, x);
+            if (one.star()) {
+                art.picture("w_rece", top + 10, x + 8.75);
             }
         }
-        int special = journal.net.size() - count;
-        art.picture(special == 0 ? "szeroki_szary" : sure ? "szeroki_czerwony" : "szeroki_niebieski", 107, 25);
-        String words = special == 0
-                ? "Brak wyjątkowych ryb"
-                : sure
-                        ? "Na pewno? Tak, sprzedaj"
-                        : "Wyjątkowe: " + special + " za " + Market.number(Shop.special(journal));
-        art.middle(WindowArt.Size.M, 113, 97, words, WindowArt.WHITE);
-        art.picture("notatka", 128, 7);
-        art.text(WindowArt.Size.M, 133, 13, "Z gwiazdką: wyjątkowe ryby", WindowArt.GOLD);
-        art.text(WindowArt.Size.S, 146, 13, "Nowe gatunki, rekordy i mutacje", WindowArt.WHITE);
-        art.text(WindowArt.Size.S, 156, 13, "zostają w siatce, aż zdecydujesz.", WindowArt.WHITE);
-        if (net.size() > SHOWN) {
-            art.text(
-                    WindowArt.Size.S,
-                    166,
-                    13,
-                    "W siatce jest jeszcze " + Words.fish(net.size() - SHOWN) + ".",
-                    WindowArt.SOFT);
+        art.picture(journal.bag.next().filter(this::rich).isPresent() ? "pol_zloty" : "pol_niebieski", 107, 25);
+        art.middle(WindowArt.Size.M, 113, 51.5, "Plecak", WindowArt.WHITE);
+        art.picture(
+                journal.pantry.empty()
+                                && journal.purse
+                                        .minus(Shop.pack(Groundbait.OKRUSZKI))
+                                        .isPresent()
+                        ? "pol_zloty"
+                        : "pol_niebieski",
+                107,
+                79);
+        art.middle(WindowArt.Size.M, 113, 105.5, "Zanęta", WindowArt.WHITE);
+        if (last() > 0) {
+            art.picture("maly", 107, 133).picture("w_lewo", 109, 135.25);
+            art.picture("maly", 107, 151).picture("w_prawo", 109, 153.25);
         }
+        art.picture("notatka", 128, 7);
+        art.text(WindowArt.Size.M, 133, 13, "Kliknij rybę, by ją zatrzymać", WindowArt.GOLD);
+        art.text(WindowArt.Size.S, 146, 13, "Ryb z gwiazdką rybak nie weźmie.", WindowArt.WHITE);
+        art.text(WindowArt.Size.S, 156, 13, "Zostaną z Tobą, na przykład do akwarium.", WindowArt.WHITE);
+        art.text(WindowArt.Size.S, 166, 13, "Bardzo duży okaz: rybak płaci o 40% więcej.", WindowArt.SOFT);
         int extra = Shop.extra(journal);
         art.text(
                 WindowArt.Size.S,
                 176,
                 13,
-                extra == 0 ? "Ładownia z lodem: lepsze ceny." : "Rybak płaci Ci o " + extra + "% więcej.",
+                extra == 0 ? "Ładownia z lodem: lepsze ceny." : "Tobie płaci zawsze o " + extra + "% więcej.",
                 extra == 0 ? WindowArt.SOFT : WindowArt.GREEN);
+    }
+
+    private boolean rich(Bag bag) {
+        return journal.purse.minus(bag.price).isPresent();
     }
 
     @Override
     void fill() {
-        int count = ordinary();
+        int count = fish.size() - stars();
         List<String> lore = count == 0
                 ? List.of("<gray>Zarzuć wędkę i wróć z rybami.")
                 : List.of(
-                        "<white>" + Words.fish(count) + " <#ffc93c>za " + Words.shells(Shop.ordinary(journal)),
-                        "<gray>Wyjątkowe ryby zostają w siatce.");
-        button(9, 26, Material.EMERALD, "<#6beb6b><b>Sprzedaj wszystko", lore, count == 0 ? null : () -> sell(false));
-        List<Catch> net = sorted();
-        for (int i = 0; i < Math.min(SHOWN, net.size()); i++) {
-            put(FIRST + i, fish(this, net.get(i)), null);
+                        "<white>" + Words.fish(count) + " <#ffc93c>za " + Words.shells(Shop.worth(journal)),
+                        "<gray>Ryby z gwiazdką zostają z Tobą.");
+        button(9, 26, Material.EMERALD, "<#6beb6b><b>Sprzedaj ryby", lore, count == 0 ? null : this::sell);
+        for (int i = 0; i < SHOWN && page * SHOWN + i < fish.size(); i++) {
+            Catch one = fish.get(page * SHOWN + i);
+            put(FIRST + i, fish(journal, pictures, one, star(one)), () -> toggle(one));
         }
-        int special = journal.net.size() - count;
         button(
                 46,
-                53,
-                special == 0 ? Material.GRAY_DYE : Material.LAPIS_LAZULI,
-                sure ? "<#ff9a8a><b>Na pewno? Kliknij jeszcze raz" : "<#8fe9ff><b>Sprzedaj wyjątkowe ryby",
-                special == 0
-                        ? List.of("<gray>Nowe gatunki, rekordy i mutacje.")
-                        : List.of(
-                                "<white>" + Words.fish(special) + " <#ffc93c>za " + Words.shells(Shop.special(journal)),
-                                "<gray>W albumie zostają na zawsze."),
-                special == 0
-                        ? null
-                        : sure
-                                ? () -> sell(true)
-                                : () -> {
-                                    sound(Sound.UI_BUTTON_CLICK, 1);
-                                    new NetWindow(game, player, journal, true).open();
-                                });
+                48,
+                Material.CHEST,
+                "<#ffd36b><b>Plecak",
+                List.of("<gray>Masz: <white>" + journal.bag.label, "<gray>W większym zmieści się więcej ryb."),
+                () -> go(new BagWindow(game, player, journal, null, this)));
+        button(
+                49,
+                51,
+                Material.WHEAT,
+                "<#ffd36b><b>Zanęta",
+                List.of("<gray>Rzuć ją na wodę, a wezmą lepsze ryby."),
+                () -> go(new GroundbaitWindow(game, player, journal, null, null, this)));
+        if (last() > 0) {
+            turn(52, "Droższe ryby", page - 1);
+            turn(53, "Tańsze ryby", page + 1);
+        }
     }
 
-    private void sell(boolean special) {
-        Shop.Receipt receipt = special ? Shop.sellSpecialToo(journal) : Shop.sellAll(journal);
+    private static String star(Catch fish) {
+        return fish.star() ? "<yellow>Kliknij: zdejmij gwiazdkę" : "<yellow>Kliknij: daj gwiazdkę, zostanie z Tobą";
+    }
+
+    private void turn(int slot, String name, int to) {
+        put(
+                slot,
+                icon("gui/blank", Material.ARROW, "<#8fe9ff><b>" + name),
+                to < 0 || to > last() ? null : () -> go(new NetWindow(game, player, journal, to)));
+    }
+
+    private void go(Window next) {
+        sound(Sound.UI_BUTTON_CLICK, 1.2f);
+        next.open();
+    }
+
+    /** Several clicks may follow quickly. */
+    private void toggle(Catch one) {
+        Shop.star(journal, one);
+        sound(one.star() ? Sound.UI_BUTTON_CLICK : Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.4f);
+        game.save(player);
+        new NetWindow(game, player, journal, page).follow(this);
+    }
+
+    private void sell() {
+        Shop.Receipt receipt = Shop.sellAll(journal);
         if (receipt.sold() > 0) {
             sound(Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f);
             sound(Sound.ENTITY_PLAYER_LEVELUP, 1.6f);
@@ -134,39 +191,36 @@ final class NetWindow extends Window {
             Tasks.settle(journal).forEach(prize -> game.cheers().prize(player, prize));
             game.save(player);
         }
-        new NetWindow(game, player, journal, false).open();
+        new NetWindow(game, player, journal, 0).open();
     }
 
-    private int ordinary() {
-        return (int) journal.net.stream().filter(fish -> !fish.kept()).count();
-    }
-
-    /** The best fish first. */
-    private List<Catch> sorted() {
-        List<Catch> net = new ArrayList<>(journal.net);
-        net.sort(Comparator.comparingLong(Catch::value).reversed());
-        return net;
-    }
-
-    /** A fish as a thing in a slot, with its weight and what it brings. */
-    static org.bukkit.inventory.ItemStack fish(Window window, Catch fish) {
-        Optional<Species> species = java.util.Arrays.stream(Species.values())
-                .filter(kind -> kind.id().equals(fish.species()))
-                .findFirst();
-        String label = species.map(kind -> kind.label).orElse("Dawna ryba");
+    /**
+     * A fish as a thing in a slot, with its weight and what it brings.
+     *
+     * @param more lines below it, for what a click does
+     */
+    static ItemStack fish(Journal journal, boolean pictures, Catch fish, String... more) {
+        Optional<Species> species = Species.of(fish.species());
         List<String> lore = new ArrayList<>();
         lore.add(String.format("<#%06x>%s ryba", fish.rarity().colour, fish.rarity().label));
         lore.add("<gray>Waga: <white>" + Fish.weight(fish.grams() / 1000.0));
         fish.mutation().ifPresent(kind -> lore.add(String.format("<gray>Mutacja: <#%06x>%s", kind.colour, kind.label)));
-        lore.add("<gray>Cena: <#ffc93c>" + Words.shells(Shop.pays(window.journal, fish)));
-        if (fish.kept()) {
-            lore.add("<#ffc93c>★ "
-                    + (fish.mutation().isPresent() ? "Mutacja" : fish.first() ? "Pierwsza taka" : "Rekord wagi"));
+        lore.add("<gray>Cena: <#ffc93c>" + Words.shells(Shop.pays(journal, fish)));
+        if (fish.big()) {
+            lore.add("<#ffb45c>▲ Bardzo duży okaz: cena wyższa o " + Prices.BIG_PAYS + "%");
         }
-        return window.icon(
+        if (fish.first() || fish.best()) {
+            lore.add("<#8fe9ff>" + (fish.first() ? "Pierwsza taka w albumie" : "Rekord wagi"));
+        }
+        if (fish.star()) {
+            lore.add("<#ffc93c>★ Zostaje z Tobą");
+        }
+        lore.addAll(List.of(more));
+        return icon(
+                pictures,
                 Version.of(fish.mutation()).icon(species.orElse(Species.PLOTKA), false),
                 Material.COD,
-                String.format("<#%06x><b>%s", fish.rarity().colour, label),
+                String.format("<#%06x><b>%s", fish.rarity().colour, Species.label(fish.species())),
                 lore);
     }
 }

@@ -2,17 +2,18 @@ package pl.mchosting.server.lowisko;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.random.RandomGenerator;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Where every model of an event is at every age. Only numbers that follow from the age and the {@link Almanac.Entry}: all
- * players see the same, and an event can be entered in the middle. {@link Cast} shows it.
+ * Where every model of a scene on the water is at every age: of an event, of a {@link Flock} or of a {@link Patch}. Only
+ * numbers that follow from the age: all players see the same, and it can be entered in the middle. {@link Cast} shows it.
  *
- * <p>Places are in blocks from the middle of the event at the top of the water. Ages are in ticks since it began, below 0
- * while it is only announced.
+ * <p>Places are in blocks from the middle of the scene at the top of the water. Ages are in ticks since it began, below 0
+ * while an event is only announced.
  */
-sealed interface Act permits ShoalAct, WreckAct, StarsAct, WhirlAct {
+sealed interface Act permits ShoalAct, WreckAct, StarsAct, WhirlAct, FlockAct, BaitAct {
 
     /** How long an event lasts, in ticks. */
     int END = Almanac.STAYS * 20;
@@ -54,12 +55,19 @@ sealed interface Act permits ShoalAct, WreckAct, StarsAct, WhirlAct {
         };
     }
 
-    // ---------------------------------------------------------------- what the four have in common
+    // ---------------------------------------------------------------- what they have in common
 
     /** From 0 to 1 between two ages, softly at both ends. */
     static double rise(double age, double from, double to) {
         double part = Math.clamp((age - from) / (to - from), 0, 1);
         return part * part * (3 - 2 * part);
+    }
+
+    /** Somewhere on the water around the middle, all places equally likely. */
+    static Vector3f around(RandomGenerator random, double reach) {
+        double angle = random.nextDouble() * 2 * Math.PI;
+        double away = reach * Math.sqrt(random.nextDouble());
+        return place(Math.sin(angle) * away, 0.08, Math.cos(angle) * away);
     }
 
     static Quaternionf heading(double angle) {
@@ -93,6 +101,23 @@ sealed interface Act permits ShoalAct, WreckAct, StarsAct, WhirlAct {
         // The model is three blocks high and stands around its middle; its tip nearly touches the sea.
         double high = 24 * (0.4 + 0.6 * open);
         return pose(place(0, 1.5 * high + 2, 0), heading(age * 0.004), wide, high);
+    }
+
+    /**
+     * Half of a gull, with its wing.
+     *
+     * @param way how far it flies in two ticks
+     * @param side 1 for the left half and -1 for the right one
+     * @param lean how far it leans into its turn
+     * @param beat where its wings are in their beat
+     */
+    static Optional<Pose> gull(Vector3f at, Vector3f way, int side, double lean, double beat, double size) {
+        double climb = Math.atan2(way.y, Math.hypot(way.x, way.z));
+        double flap = way.y < -0.12 ? 0.55 : 0.08 + 0.5 * Math.sin(beat) * (climb > 0.1 ? 1 : 0.55);
+        Quaternionf turn = heading(Math.atan2(way.x, way.z))
+                .rotateX((float) (-0.7 * climb))
+                .rotateZ((float) (lean - side * flap));
+        return pose(at, turn, size, size);
     }
 
     /** A ring that runs over the water: how far it is on its way after so many ticks, up to a radius in blocks. */

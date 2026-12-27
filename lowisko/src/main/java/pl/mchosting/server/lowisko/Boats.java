@@ -51,6 +51,9 @@ final class Boats implements Part, Deck, Listener {
 
     private static final String TUG = "<yellow>Kliknij jeszcze raz, a holownik zabierze Cię do Portu.";
 
+    /** The tug does not carry fish to the market for nothing: of those without a star it takes every so many. */
+    private static final int FEE = 2;
+
     /** The sea hurts nobody here, so a reach over the rail is worth more than the usual three blocks. */
     private static final double REACH = 3;
 
@@ -324,6 +327,11 @@ final class Boats implements Part, Deck, Listener {
         return vessel(player).isPresent();
     }
 
+    /** Where no boat can float. */
+    Hull.Land land() {
+        return depths;
+    }
+
     /** All boats in the water. */
     List<Vessel> afloat() {
         return List.copyOf(fleet.values());
@@ -415,15 +423,44 @@ final class Boats implements Part, Deck, Listener {
                         .map(shadow -> new Instruments.Fish(
                                 level > 1 ? shadow.giant().label : "wielka ryba", shadow.x(), shadow.z()));
         fish.ifPresent(found -> ping(player, Math.hypot(found.x() - hull.x(), found.z() - hull.z())));
-        Optional<Instruments.Fish> goal = fish.or(() -> Lagoon.here(hull.x())
-                ? Optional.of(pilot.goal(vessel))
-                : game.occasions().ahead(hull.x(), hull.z()));
+        Optional<Instruments.Fish> goal = Lagoon.here(hull.x())
+                ? fish.or(() -> Optional.of(pilot.goal(vessel)))
+                : (journal.full() ? fisherman(hull, vessel.boat) : Optional.<Instruments.Fish>empty())
+                        .or(() -> fish)
+                        .or(() -> circle(vessel))
+                        .or(() -> game.occasions().ahead(hull.x(), hull.z()))
+                        .or(() -> birds(journal, hull, vessel.boat));
         boolean captain = player.getUniqueId().equals(vessel.owner);
         return Instruments.line(
                         hull.x(), hull.z(), hull.yaw(), player.getYaw(), hull.pace(), journal.sights, goal, captain)
                 + (captain && journal.can(Skill.ZRYW)
                         ? Instruments.sprint(sailors.get(player.getUniqueId()).sprint)
                         : "");
+    }
+
+    /** Where all the fish can be sold: the nearest pier that the boat can sail to. */
+    private static Optional<Instruments.Fish> fisherman(Hull hull, Boat boat) {
+        return Sea.docks().stream()
+                .filter(dock -> dock.island() != null && boat.sails(dock.island().water))
+                .min(Comparator.comparingDouble(dock -> Math.hypot(dock.boatX() - hull.x(), dock.boatZ() - hull.z())))
+                .map(dock -> new Instruments.Fish("Rybak", dock.boatX(), dock.boatZ()));
+    }
+
+    /** The groundbait of the captain, as long as the boat is not in it. */
+    private Optional<Instruments.Fish> circle(Vessel vessel) {
+        return game.groundbaits()
+                .own(vessel.owner)
+                .filter(patch -> !patch.over(vessel.hull.x(), vessel.hull.z()))
+                .map(patch -> new Instruments.Fish("Twoja zanęta", patch.x(), patch.z()));
+    }
+
+    /** What the gull of {@link Skill#MEWA} has seen. */
+    private Optional<Instruments.Fish> birds(Journal journal, Hull hull, Boat boat) {
+        return Optional.of(journal)
+                .filter(known -> known.can(Skill.MEWA))
+                .flatMap(known -> game.birds().nearest(hull.x(), hull.z(), boat))
+                .filter(flock -> !flock.over(hull.x(), hull.z()))
+                .map(flock -> new Instruments.Fish("Ptaki", flock.x(), flock.z()));
     }
 
     /** The shipwright has worked: shows it on the boat, or takes the old boat away. */
@@ -492,11 +529,41 @@ final class Boats implements Part, Deck, Listener {
             ashore(player);
         } else if (ticks - sailor.asked <= SURE) {
             towHome(player);
+            fee(player, journal);
         } else {
             sailor.asked = ticks;
-            tell(player, TUG);
+            int fee = fee(journal);
+            tell(
+                    player,
+                    fee == 0
+                            ? TUG
+                            : "<yellow>Kliknij jeszcze raz: holownik zabierze Cię do Portu i weźmie za to " + fee + " "
+                                    + Words.form(fee, "rybę", "ryby", "ryb") + ".");
         }
         return true;
+    }
+
+    /** How many fish the tug takes. */
+    private static int fee(Journal journal) {
+        return Math.ceilDiv(
+                (int) journal.net.stream().filter(fish -> !fish.star()).count(), FEE);
+    }
+
+    /** The tug takes its part, the cheapest fish first. */
+    private void fee(Player player, Journal journal) {
+        int fee = fee(journal);
+        if (fee == 0) {
+            return;
+        }
+        journal.net.stream()
+                .filter(fish -> !fish.star())
+                .sorted(Comparator.comparingLong(Catch::value))
+                .limit(fee)
+                .toList()
+                .forEach(journal.net::remove);
+        game.save(player);
+        player.sendMessage(Texts.text("<#8fe9ff>Holownik wziął za kurs " + fee + " "
+                + Words.form(fee, "rybę", "ryby", "ryb") + ", te najtańsze. <white>Resztę sprzedasz rybakowi."));
     }
 
     /** A line above the hotbar that the instruments leave alone for a while. */

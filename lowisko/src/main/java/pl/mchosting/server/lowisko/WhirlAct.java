@@ -33,9 +33,11 @@ final class WhirlAct implements Act {
     /** Ticks a thing needs from the outside to the throat. */
     private static final int WAY = 620;
 
+    final Almanac.Spot spot;
     private final List<Role> roles = new ArrayList<>();
 
     WhirlAct(Almanac.Entry entry) {
+        spot = entry.spot();
         roles.add(Act.column(entry));
         for (int ring = 0; ring < WIDE.length; ring++) {
             roles.add(new Role("event_wir_" + (ring + 1), 4, 2.5f));

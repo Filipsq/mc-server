@@ -1,15 +1,15 @@
 package pl.mchosting.server.lowisko;
 
 /**
- * Selling fish to the fisherman and buying rods, boats and upgrades. Shells come only from fish that were caught and from
- * rewards that are given once; every sale takes the fish out of the net in the same step.
+ * Selling fish to the fisherman and buying rods, boats, bags and all the rest. Shells come only from fish that were caught and
+ * from rewards that are given once; every sale takes the fish off the boat in the same step.
  */
 final class Shop {
 
     /**
      * What a sale brought.
      *
-     * @param kept fish that stayed in the net: first catches, records and mutations
+     * @param kept fish that stayed on board because they have a star
      */
     record Receipt(int sold, long shells, int kept) {}
 
@@ -38,26 +38,25 @@ final class Shop {
         return ICE * journal.level(Upgrade.LADOWNIA) + journal.value(Skill.TARGOWANIE);
     }
 
-    /** "Sell all": every ordinary fish. First catches, records and mutations stay in the net. */
+    /** "Sell all": every fish without a star. */
     static Receipt sellAll(Journal journal) {
-        return sell(journal, false);
-    }
-
-    /** Everything in the net, after the player said yes to selling the special fish too. */
-    static Receipt sellSpecialToo(Journal journal) {
-        return sell(journal, true);
-    }
-
-    private static Receipt sell(Journal journal, boolean special) {
         int sold = 0;
         long shells = 0;
         for (int place = journal.net.size() - 1; place >= 0; place--) {
-            if (special || !journal.net.get(place).kept()) {
+            if (!journal.net.get(place).star()) {
                 shells += sell(journal, place);
                 sold++;
             }
         }
         return new Receipt(sold, shells, journal.net.size());
+    }
+
+    /** Puts a star on a fish, so that it stays on board when all others are sold, or takes the star away. */
+    static void star(Journal journal, Catch fish) {
+        int place = journal.net.indexOf(fish);
+        if (place >= 0) {
+            journal.net.set(place, fish.star(!fish.star()));
+        }
     }
 
     /** One fish the player picked, whatever it is. */
@@ -70,17 +69,9 @@ final class Shop {
     }
 
     /** What "sell all" would bring now. */
-    static long ordinary(Journal journal) {
+    static long worth(Journal journal) {
         return journal.net.stream()
-                .filter(fish -> !fish.kept())
-                .mapToLong(fish -> pays(journal, fish))
-                .sum();
-    }
-
-    /** What the special fish in the net would bring, to ask the player before they are sold. */
-    static long special(Journal journal) {
-        return journal.net.stream()
-                .filter(Catch::kept)
+                .filter(fish -> !fish.star())
                 .mapToLong(fish -> pays(journal, fish))
                 .sum();
     }
@@ -121,6 +112,59 @@ final class Shop {
         }
         journal.purse = journal.purse.minus(lure.price).get();
         journal.lure = lure;
+        return Answer.DONE;
+    }
+
+    /** Every bag is bought after the one before it. */
+    static Answer buy(Journal journal, Bag bag) {
+        if (bag.compareTo(journal.bag) <= 0) {
+            return Answer.OWNED;
+        }
+        if (journal.bag.next().filter(bag::equals).isEmpty()) {
+            return Answer.NOT_SOLD;
+        }
+        if (journal.purse.minus(bag.price).isEmpty()) {
+            return Answer.POOR;
+        }
+        journal.purse = journal.purse.minus(bag.price).get();
+        journal.bag = bag;
+        return Answer.DONE;
+    }
+
+    /** What a pack of groundbait costs. */
+    static long pack(Groundbait kind) {
+        return kind.price * Pantry.PACK;
+    }
+
+    /** A pack of groundbait; it is the kind that is thrown next. */
+    static Answer buy(Journal journal, Groundbait kind) {
+        if (journal.pantry.left(kind) + Pantry.PACK > Pantry.MOST) {
+            return Answer.OWNED;
+        }
+        long price = pack(kind);
+        if (journal.purse.minus(price).isEmpty()) {
+            return Answer.POOR;
+        }
+        journal.purse = journal.purse.minus(price).get();
+        journal.pantry.add(kind, Pantry.PACK);
+        journal.pantry.chosen = kind;
+        return Answer.DONE;
+    }
+
+    /** What groundbait is thrown with; every one is bought after the one before it. */
+    static Answer buy(Journal journal, Thrower thrower) {
+        if (journal.pantry.throwers.contains(thrower)) {
+            return Answer.OWNED;
+        }
+        if (thrower.price <= 0 || !journal.pantry.throwers.contains(Thrower.values()[thrower.ordinal() - 1])) {
+            return Answer.NOT_SOLD;
+        }
+        if (journal.purse.minus(thrower.price).isEmpty()) {
+            return Answer.POOR;
+        }
+        journal.purse = journal.purse.minus(thrower.price).get();
+        journal.pantry.throwers.add(thrower);
+        journal.pantry.thrower = thrower;
         return Answer.DONE;
     }
 

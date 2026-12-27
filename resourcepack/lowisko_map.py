@@ -172,6 +172,8 @@ def names(table):
 def things(g):
     import glob
 
+    import lowisko_bait
+
     models = os.path.join(g.NS, "models", "item", "lowisko")
     for rod in names("Rod"):
         thing(g, f"wedka_{rod}", [[f"wedka_{rod}"]], "minecraft:item/fishing_rod", 10, -24)
@@ -183,6 +185,8 @@ def things(g):
         thing(g, f"dodatek_{upgrade}", [[f"czesc_{upgrade}"]], "minecraft:item/chest_minecart", 20, -32)
     for lure in names("Lure"):
         thing(g, f"przyneta_{lure}", [[f"haczyk_{lure}"]], "minecraft:item/bread", 10, -20)
+    for name in lowisko_bait.models():
+        thing(g, name, [[name]], "minecraft:item/bundle", *lowisko_bait.look(name))
     for giant in names("Giant"):
         parts = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(models, f"wielka_{giant}_*.json")))
         for look, dark in (("ikona", False), ("cien", True)):
@@ -233,6 +237,7 @@ MARKS = {
 
 
 def build(g):
+    import lowisko_bait
     import lowisko_charms
     import lowisko_lures
     import lowisko_treasure
@@ -243,6 +248,7 @@ def build(g):
     lowisko_charms.items(g, turned)
     lowisko_upgrades.build(g)
     lowisko_lures.build(g)
+    lowisko_bait.build(g, turned)
     lowisko_treasure.build(g)
     things(g)
     marks(g)

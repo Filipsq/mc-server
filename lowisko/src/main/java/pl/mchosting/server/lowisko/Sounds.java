@@ -243,10 +243,47 @@ final class Sounds {
         vanilla(player, Sound.ITEM_GOAT_HORN_SOUND_3, 0.7f, 0.8f);
     }
 
-    /** The gull comes for the fish. */
-    static void gull(Player player) {
-        vanilla(player, Sound.ENTITY_PARROT_FLY, 1, 0.8f);
-        vanilla(player, Sound.ENTITY_DOLPHIN_AMBIENT, 0.5f, 1.9f);
+    /** Groundbait leaves the hand, the sling or the tube, or its boat is put into the water. */
+    static void toss(Player player, Thrower thrower) {
+        switch (thrower) {
+            case REKA -> around(player.getLocation(), Sound.ENTITY_SNOWBALL_THROW, 0.7f, 0.8f);
+            case PROCA -> {
+                around(player.getLocation(), Sound.ITEM_CROSSBOW_SHOOT, 0.6f, 1.5f);
+                around(player.getLocation(), Sound.ENTITY_SNOWBALL_THROW, 0.5f, 0.6f);
+            }
+            case RAKIETA -> around(player.getLocation(), Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 1, 1.1f);
+            case LODKA -> {
+                around(player.getLocation(), Sound.ENTITY_GENERIC_SPLASH, 0.5f, 1.5f);
+                around(player.getLocation(), Sound.BLOCK_PISTON_EXTEND, 0.35f, 1.8f);
+            }
+        }
+    }
+
+    /** Groundbait falls into the water. */
+    static void spread(Location at, Thrower thrower) {
+        around(at, Sound.ENTITY_GENERIC_SPLASH, 0.7f, 1.3f);
+        around(at, Sound.BLOCK_SAND_PLACE, 0.8f, 1.3f);
+        if (thrower == Thrower.RAKIETA) {
+            around(at, Sound.ENTITY_FIREWORK_ROCKET_BLAST, 1.4f, 1.2f);
+            around(at, Sound.ENTITY_FIREWORK_ROCKET_TWINKLE, 1.2f, 1.2f);
+        }
+    }
+
+    /** The motor of the small boat, tick by tick. */
+    static void motor(Location at, int age) {
+        if (age % 3 == 0) {
+            around(at, Sound.BLOCK_NOTE_BLOCK_HAT, 0.22f, 0.55f);
+        }
+    }
+
+    /** It throws a handful to its sides. */
+    static void sprinkle(Location at) {
+        around(at, Sound.BLOCK_SAND_PLACE, 0.5f, 1.6f);
+    }
+
+    /** For everybody near. */
+    private static void around(Location at, Sound sound, float volume, float pitch) {
+        at.getWorld().playSound(at, sound, SoundCategory.PLAYERS, volume, pitch * about(0.05));
     }
 
     /** The power of a rod did something: a small bright sound that lies well over the music. */

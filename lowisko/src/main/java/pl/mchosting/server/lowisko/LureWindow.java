@@ -74,6 +74,8 @@ final class LureWindow extends Window {
         } else {
             art.middle(WindowArt.Size.M, 113, 124, word(), WindowArt.WHITE);
         }
+        art.picture("pol_niebieski", 107, 25);
+        art.middle(WindowArt.Size.M, 113, 51.5, "Zanęta", WindowArt.WHITE);
         art.picture("notatka", 128, 7);
         art.text(WindowArt.Size.M, 133, 13, "Na haczyku: " + now.label, WindowArt.GOLD);
         int[] tops = {146, 156, 166};
@@ -99,6 +101,16 @@ final class LureWindow extends Window {
 
     @Override
     void fill() {
+        button(
+                46,
+                48,
+                Material.WHEAT,
+                "<#ffd36b><b>Zanęta",
+                List.of("<gray>Przynęta wisi na haczyku. Zanętę rzuca się na wodę."),
+                () -> {
+                    sound(Sound.UI_BUTTON_CLICK, 1.2f);
+                    new GroundbaitWindow(game, player, journal, null, null, this).open();
+                });
         for (Lure lure : Lure.values()) {
             put(
                     FIRST + COLUMNS[lure.ordinal()],

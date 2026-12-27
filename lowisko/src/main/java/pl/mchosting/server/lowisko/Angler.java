@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowisko;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -91,6 +92,9 @@ final class Angler {
     /** The float lies in the light of a star, or did so while it waited. */
     private boolean lit;
 
+    /** What the place where the float lies did for the fish on the line. */
+    private Grounds grounds = Grounds.of(Reach.BRZEG);
+
     private boolean pressed;
     private boolean grounded;
     private boolean wasInside;
@@ -169,6 +173,9 @@ final class Angler {
         phase = Phase.WAITING;
         lit = false;
         left = journal.wait(random.nextInt(WAIT_MIN, WAIT_MAX + 1)) + (again ? 20 : 0);
+        if (again) {
+            left = grounds().wait(left);
+        }
         int shoal = again ? 0 : knack.swarm();
         called = !again && shoal == 0 && knack.calls(journal.rod.power);
         if (shoal > 0) {
@@ -400,6 +407,11 @@ final class Angler {
                 .now()
                 .filter(event -> event.reaches(at.getX(), at.getZ()))
                 .orElse(null);
+        Grounds here = grounds();
+        left = here.wait(left);
+        if (feast == null && !called) {
+            tell(here, at);
+        }
         // The bait falls into little pieces of its own colour.
         surface()
                 .getWorld()
@@ -412,6 +424,38 @@ final class Angler {
                         0.35,
                         new Particle.DustOptions(Color.fromRGB(journal.lure.colour), 1.1f));
         hurry();
+    }
+
+    /** What this place does for the player right now. */
+    private Grounds grounds() {
+        Location at = hook.getLocation();
+        return game.grounds(at.getX(), at.getZ());
+    }
+
+    /** What the angler can expect here. */
+    private void tell(Grounds here, Location at) {
+        if (here.small()) {
+            // The first fish of all are caught from the pier.
+            if (journal.sold > 0) {
+                player.sendActionBar(
+                        Texts.text("<#ffd36b>Przy brzegu biorą tylko małe ryby. <white>Popłyń na otwarte morze!"));
+            }
+            return;
+        }
+        List<String> why = new ArrayList<>();
+        if (here.reach() == Reach.GLEBIA) {
+            why.add("<#6fc6ff>głębina");
+        }
+        game.groundbaits()
+                .at(at.getX(), at.getZ())
+                .ifPresent(patch -> why.add(patch.kind().coloured()));
+        if (game.birds().over(at.getX(), at.getZ())) {
+            why.add("<#fff3b0>ptaki");
+        }
+        if (!why.isEmpty()) {
+            player.sendActionBar(
+                    Texts.text(String.join(" <white>+ ", why) + "<white>: <#6beb6b>szczęście +" + here.luck() + "%"));
+        }
     }
 
     /** At some events fish come faster. A star may also fall on a float that waits already. */
@@ -434,9 +478,10 @@ final class Angler {
     private Knack.Bite swimming() {
         Location at = hook.getLocation();
         Island waters = Voyage.waters(journal, at.getX(), at.getZ());
+        grounds = grounds();
         return feast == null
-                ? knack.bite(waters, journal, random)
-                : Feast.bite(feast.occasion(), lit, waters, journal, knack, random);
+                ? knack.bite(waters, grounds, journal, random)
+                : Feast.bite(feast.occasion(), lit, waters, grounds, journal, knack, random);
     }
 
     /** The power of the rod did something: a line for the angler and sparks over the water. */
@@ -549,6 +594,9 @@ final class Angler {
             count(Feast.CHEST);
             return;
         }
+        if (!grounds.small()) {
+            journal.offshore++;
+        }
         caught(prize.fish(), water, perfect, prize.market());
         prize.second().ifPresent(other -> second(other, water, prize.market()));
         count(prize.second().isPresent() ? 2 : 1);
@@ -625,7 +673,9 @@ final class Angler {
         Species species = prize.species();
         boolean strained = journal.rod.strains(prize);
         Fish landed = journal.rod.land(prize);
-        Catch note = journal.land(market, prize);
+        boolean room = !journal.full();
+        Journal.Haul haul = journal.land(market, prize);
+        Catch note = haul.fish();
         boolean first = note.first();
         boolean record = note.best() && !first;
         water.getWorld().spawnParticle(Particle.SPLASH, water, 40, 0.4, 0.1, 0.4, 0.1);
@@ -649,7 +699,30 @@ final class Angler {
             title("<#c9b6ff><b>BURZA!", "<white>Rzuć jeszcze raz: czeka coś <#c77dff><b>epickiego", 60);
         }
         game.caught(player, note);
+        aboard(haul, room);
         everything();
+    }
+
+    /**
+     * A fish found its place with the others, or it did not.
+     *
+     * @param room whether there was room before
+     */
+    private void aboard(Journal.Haul haul, boolean room) {
+        if (haul.gone().isPresent()) {
+            String gone = Species.label(haul.gone().get().species());
+            spark("<#ff9a8a><b>Brak miejsca!</b> <white>"
+                    + (haul.lost() ? "Ryba odpłynęła." : "Odpłynęła tańsza: " + gone + ".")
+                    + " <yellow>Popłyń do rybaka.");
+        } else if (room && journal.full()) {
+            game.cheers()
+                    .say(
+                            player,
+                            "<#ffd36b><b>Pełno ryb!",
+                            "<white>Popłyń na wyspę i sprzedaj je <yellow>rybakowi",
+                            70,
+                            Cheers.Size.BIG);
+        }
     }
 
     /** Whose prices are paid for a fish: those of its island, for a guest those of the farthest waters the player knows. */
@@ -670,7 +743,9 @@ final class Angler {
     private void second(Fish other, Location water, Island market) {
         boolean strained = journal.rod.strains(other);
         Fish landed = journal.rod.land(other);
-        Catch note = journal.land(market, other);
+        boolean room = !journal.full();
+        Journal.Haul haul = journal.land(market, other);
+        Catch note = haul.fish();
         game.caught(player, note);
         boolean first = note.first();
         boolean record = note.best() && !first;
@@ -683,6 +758,7 @@ final class Angler {
                         : "<#ffc93c><b>Ławica pełna ryb!</b>")
                 + " <white>Druga ryba: <b>" + landed.species().label + "</b>, "
                 + Fish.weight(landed.kilograms()));
+        aboard(haul, room);
     }
 
     /** The magnetic rod or a lucky hand pulled out a chest. */

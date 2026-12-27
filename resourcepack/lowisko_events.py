@@ -1,8 +1,10 @@
-"""Jak złowić Lewiatana: everything that is drawn during the four events out at sea (Java: Scenery.java and the Acts).
+"""Jak złowić Lewiatana: everything that is drawn on the open sea (Java: Scenery.java and the Acts), first of all the four events.
 
 Złota Ławica: a crowd of little golden fish that swims as one, the gulls above it. Tonący Galeon: the frigate as an old ship
 on fire, its flames and what floats around it. Deszcz Gwiazd: a star, its tail and the light on the water. Wielki Wir: foam
 that lies on the slope of the funnel (Funnel.java has the same formula), the dark below it and the mist above.
+
+Between the events: the rings that show how far groundbait works and where the birds are, and the small silver fish in them.
 
 All of them share one picture of 16 by 16 colours. Things that go somewhere point to -z here, which the game turns to +z.
 
@@ -19,6 +21,9 @@ from lowisko import FOLDER, SIDES, noise
 PICTURE = "paleta_eventy"
 MOST = 850  # faces of one model
 FAINT = 26  # what is fainter than this the game does not draw at all
+# The birds, and every Groundbait of the game: the colours are those of Groundbait.java.
+RINGS = {"ptaki": ("#ffffff", "#bfe9ff", 110), "okruszki": ("#fff0c8", "#e8c48a", 130), "konfetti": ("#fff3a0", "#ffd84a", 140),
+         "mgielka": ("#ffd5dc", "#ff9aa8", 145), "kule": ("#ffc48a", "#c77b3c", 150), "halibut": ("#c8fff2", "#5fe0c8", 150)}
 COLOURS = {"lawica": ("#fff3c0", "#ffc93c"), "galeon": ("#ffe0b0", "#ff7a2c"), "gwiazdy": ("#f0e6ff", "#a47cff"), "wir": ("#dcfff6", "#3fd8c0")}
 
 palette = lowisko.Palette()
@@ -96,12 +101,39 @@ def disc(light, deep, solid, reach=24, ring=False):
     return sheet(squares)
 
 
+def ring(light, deep, solid, reach=24):
+    """How far something works: a line around it, a low wall of light on the line, which can be seen from a boat, and a little
+    light on the water inside."""
+    out = disc(light, deep, solid, reach, True)
+    for part in out:
+        del part["faces"]["down"]
+    # Every row of squares ends twice at the line; rows that end at the same place share a piece of the wall.
+    walls, before = [], None
+    for row in range(-reach, reach):
+        last = max(at for at in range(reach) if math.hypot(row + .5, at + .5) <= reach) + 1
+        if last == before:
+            walls[-1][1] = row + 1
+        else:
+            walls.append([row, row + 1, last])
+        before = last
+    for low, high, strong in ((0, 2, .75), (2, 4.5, .34)):
+        colour = f"{light}~{max(FAINT, round(solid * strong))}*15"
+        for start, end, last in walls:
+            for at in (-last, last):
+                out.append(piece((start, low, at), (end, high, at), colour, ("north", "south")))
+                out.append(piece((at, low, start), (at, high, end), colour, ("west", "east")))
+    return out
+
+
 # ---------------------------------------------------------------- Złota Ławica
 
 GOLD = ("#ffc62e*15", "#ff9f12*15", "#ffdc5c*15")
+# Three colours for the bodies, one for the belly and the nose, one for the tail.
+GOLDEN = (*GOLD, "#fff6c8*15", "#ff9a1c*15")
+SILVER = ("#b9d2e6", "#9fbdd6", "#d6e8f5", "#ffffff", "#6f94b5")
 
 
-def crowd(seed, many=15):
+def crowd(seed, many=15, tones=GOLDEN):
     """Many little fish that swim the same way."""
     cubes, spots, n = {}, [], 0
     while len(spots) < many:
@@ -110,12 +142,11 @@ def crowd(seed, many=15):
         if any(abs(x - a) < 5 and abs(y - b) < 5 and abs(z - c) < 9 for a, b, c in spots):
             continue
         spots.append((x, y, z))
-        body = GOLD[n % 3]
-        put(cubes, x, y - 1, z - 2, x + 1, y + 1, z + 2, body)
-        put(cubes, x, y, z - 4, x + 1, y, z - 3, "#fff6c8*15")
-        put(cubes, x, y - 1, z - 1, x + 1, y - 1, z + 1, "#fff6c8*15")
-        put(cubes, x, y - 1, z + 4, x, y + 1, z + 4, "#ff9a1c*15")
-        put(cubes, x, y, z + 3, x, y, z + 3, "#ff9a1c*15")
+        put(cubes, x, y - 1, z - 2, x + 1, y + 1, z + 2, tones[n % 3])
+        put(cubes, x, y, z - 4, x + 1, y, z - 3, tones[3])
+        put(cubes, x, y - 1, z - 1, x + 1, y - 1, z + 1, tones[3])
+        put(cubes, x, y - 1, z + 4, x, y + 1, z + 4, tones[4])
+        put(cubes, x, y, z + 3, x, y, z + 3, tones[4])
     return lowisko.model(cubes, palette, PICTURE)["elements"]
 
 
@@ -465,6 +496,8 @@ def sculptures():
     models |= {"event_pyl_gwiazdy": dust(80, ("#ffffff", "#d9c2ff", "#fff2c4", "#a47cff")), "event_pyl_lawica": dust(81, ("#fff6c8", "#ffd65a", "#ffb21f"))}
     models |= {"event_wir_1": foam(5.2, 11.5, 0, 5, 2.2, .3, 90), "event_wir_2": foam(2.6, 6.4, 2, 4, 2.6, .34, 91), "event_wir_3": foam(.6, 3.2, 4, 3, 2.4, .42, 92),
                "event_gardziel": throat(), "event_mgla": mist(93)}
+    models |= {f"krag_{name}": ring(*look) for name, look in RINGS.items()}
+    models |= {f"ryby_srebrne_{i}": crowd(100 + i, 13, SILVER) for i in (1, 2)}
     return models
 
 

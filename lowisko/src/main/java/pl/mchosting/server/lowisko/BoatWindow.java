@@ -102,10 +102,17 @@ final class BoatWindow extends Window {
         int own = (int) Math.round(boat.speed * 40 / FASTEST);
         art.bar("pasek", 70, 108, Math.min(now, own), 0x4FC4F5);
         art.bar("pasek", 70, 108 + Math.min(now, own), Math.abs(own - now), own > now ? 0x5FE06B : 0x8A3A34);
-        art.text(WindowArt.Size.S, 78, 68, "Miejsca", WindowArt.SOFT);
-        for (int i = 0; i < boat.seats; i++) {
-            art.picture("osoba", 77, 107 + i * 10);
-        }
+        art.text(WindowArt.Size.S, 78, 68, "Załoga", WindowArt.SOFT);
+        art.picture("osoba", 77, 107);
+        art.text(WindowArt.Size.S, 78, 118, String.valueOf(boat.seats), WindowArt.WHITE);
+        String hold = Words.fish(journal.hold(boat));
+        art.right(
+                WindowArt.Size.S,
+                78,
+                165,
+                hold,
+                journal.hold(boat) > journal.hold(journal.boat) ? WindowArt.GREEN : WindowArt.WHITE);
+        art.picture("rybka", 77, 154 - WindowArt.width(WindowArt.Size.S, hold));
         for (Water water : Water.values()) {
             String sign = "woda_" + water.name().toLowerCase(Locale.ROOT) + (boat.sails(water) ? "_tak" : "_nie");
             art.picture(sign, 89, 68 + water.ordinal() * 24);
@@ -145,6 +152,16 @@ final class BoatWindow extends Window {
             art.picture(i < level ? "stopien_tak" : "stopien_nie", 79, 68 + i * 19.5);
         }
         boolean full = level == upgrade.most();
+        if (upgrade == Upgrade.LADOWNIA) {
+            int now = journal.boat.holds(level);
+            art.text(WindowArt.Size.S, 96, 68, "Ryby w łódce", WindowArt.SOFT);
+            art.right(
+                    WindowArt.Size.S,
+                    96,
+                    165,
+                    full ? String.valueOf(now) : now + ", potem " + journal.boat.holds(level + 1),
+                    full ? WindowArt.GOLD : WindowArt.GREEN);
+        }
         boolean rich = !full && journal.purse.minus(upgrade.price(level + 1)).isPresent();
         art.picture(rich ? "guzik_zielony" : "guzik_szary", 107, 79);
         if (full) {
@@ -157,6 +174,10 @@ final class BoatWindow extends Window {
         int[] tops = {146, 156};
         for (int i = 0; i < Math.min(tops.length, lines.size()); i++) {
             art.text(WindowArt.Size.S, tops[i], 13, lines.get(i), WindowArt.WHITE);
+        }
+        String step = upgrade.step(full ? level : level + 1);
+        if (!step.isEmpty()) {
+            art.text(WindowArt.Size.S, 166, 13, (full ? "Masz: " : "Następna: ") + step + ".", WindowArt.GREEN);
         }
         art.text(WindowArt.Size.S, 176, 13, "Zostaje, gdy zmienisz łódkę.", WindowArt.SOFT);
     }
@@ -262,7 +283,7 @@ final class BoatWindow extends Window {
             }
         }
         lore.add("<gray>Pływa po: <white>" + String.join(", ", waters));
-        lore.add("<gray>Miejsca: <white>" + one.seats);
+        lore.add("<gray>Załoga: <white>" + one.seats + "<gray>, ładownia: <white>" + Words.fish(journal.hold(one)));
         lore.add(
                 journal.boats.contains(one)
                         ? one == journal.boat ? "<#ffc93c>★ Pływasz nią" : "<#6beb6b>✔ Masz ją"

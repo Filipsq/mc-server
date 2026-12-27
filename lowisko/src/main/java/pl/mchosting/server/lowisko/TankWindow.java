@@ -53,7 +53,7 @@ final class TankWindow extends Window {
 
     @Override
     String under() {
-        return "Siatka: " + net.size() + " z " + journal.room();
+        return "Ryby: " + net.size() + " z " + journal.room();
     }
 
     @Override
@@ -79,7 +79,7 @@ final class TankWindow extends Window {
                 "Zarabiają " + Aquarium.shown(Aquarium.rate(journal.home)) + " muszelki na sekundę",
                 WindowArt.GOLD);
         art.text(WindowArt.Size.S, 146, 13, "Kliknij rybę po lewej: wpływa do wody.", WindowArt.WHITE);
-        art.text(WindowArt.Size.S, 156, 13, "Kliknij rybę po prawej: wraca do siatki.", WindowArt.WHITE);
+        art.text(WindowArt.Size.S, 156, 13, "Kliknij rybę po prawej: wraca do plecaka.", WindowArt.WHITE);
         art.text(WindowArt.Size.S, 166, 13, "Rzadkie ryby i mutacje zarabiają więcej.", WindowArt.WHITE);
         art.text(
                 WindowArt.Size.S,
@@ -115,12 +115,12 @@ final class TankWindow extends Window {
             if (other < tank.size()) {
                 put(
                         row + RIGHT,
-                        fish(tank.get(other), "<yellow>Kliknij: weź do siatki"),
+                        fish(tank.get(other), "<yellow>Kliknij: weź do plecaka"),
                         () -> move(tank.get(other), false));
             }
         }
-        page(46, "Siatka: wcześniejsze", left - 1, right, left > 0);
-        page(47, "Siatka: dalsze", left + 1, right, left < last(net));
+        page(46, "Plecak: wcześniejsze", left - 1, right, left > 0);
+        page(47, "Plecak: dalsze", left + 1, right, left < last(net));
         page(52, "Akwarium: wcześniejsze", left, right - 1, right > 0);
         page(53, "Akwarium: dalsze", left, right + 1, right < last(tank));
         button(
@@ -153,15 +153,12 @@ final class TankWindow extends Window {
     }
 
     private ItemStack fish(Catch fish, String press) {
-        ItemStack item = NetWindow.fish(this, fish);
-        item.editMeta(meta -> {
-            var lore = new ArrayList<>(meta.lore());
-            lore.add(Texts.item(
-                    "<gray>Zarabia: <#ffc93c>" + Aquarium.shown(Aquarium.rate(fish)) + " muszelki na sekundę"));
-            lore.add(Texts.item(press));
-            meta.lore(lore);
-        });
-        return item;
+        return NetWindow.fish(
+                journal,
+                pictures,
+                fish,
+                "<gray>Zarabia: <#ffc93c>" + Aquarium.shown(Aquarium.rate(fish)) + " muszelki na sekundę",
+                press);
     }
 
     private void move(Catch fish, boolean in) {
@@ -172,7 +169,7 @@ final class TankWindow extends Window {
         }
         sound(Sound.ENTITY_VILLAGER_NO, 1);
         player.sendActionBar(Texts.text(
-                in ? "<yellow>Akwarium jest pełne. Rozbuduj dom." : "<yellow>Siatka jest pełna. Sprzedaj ryby."));
+                in ? "<yellow>Akwarium jest pełne. Rozbuduj dom." : "<yellow>Plecak jest pełny. Sprzedaj ryby."));
     }
 
     /** Several clicks may follow quickly: the same window again without the pause against double clicks. */

@@ -109,17 +109,7 @@ final class Aquarium {
         boolean beaten = fish.best()
                 && journal.net.stream()
                         .anyMatch(other -> other.best() && other.species().equals(fish.species()));
-        return beaten
-                ? new Catch(
-                        fish.species(),
-                        fish.island(),
-                        fish.rarity(),
-                        fish.grams(),
-                        fish.share(),
-                        fish.mutation(),
-                        fish.first(),
-                        false)
-                : fish;
+        return beaten ? fish.beaten() : fish;
     }
 
     /** Buys the next stage of the house. */

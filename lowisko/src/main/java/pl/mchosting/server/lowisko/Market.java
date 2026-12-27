@@ -253,7 +253,7 @@ final class Market implements Part, Listener {
             return;
         }
         Window window = switch (stand.role()) {
-            case RYBAK -> new NetWindow(game, player, journal.get(), false);
+            case RYBAK -> new NetWindow(game, player, journal.get(), 0);
             case WEDKARZ -> new RodWindow(game, player, journal.get(), stand.island(), null, null);
             case SZKUTNIK -> BoatWindow.boats(game, player, journal.get());
             case KRONIKARZ -> AlbumWindow.here(game, player, journal.get());

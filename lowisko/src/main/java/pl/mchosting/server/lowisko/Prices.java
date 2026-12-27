@@ -5,6 +5,7 @@ import java.util.Optional;
 /**
  * What a fish is worth in shells. The price depends on the rarity, on the island, on how heavy the fish is for its
  * kind and on its mutation, and on nothing else: the same fish is always worth the same, sold alone or with others.
+ * The very big ones of a kind bring something on top, as in every real harbour.
  */
 final class Prices {
 
@@ -16,6 +17,11 @@ final class Prices {
 
     /** Percent of the price for the heaviest fish of a kind. */
     static final int HEAVIEST = 200;
+
+    /** From this share of the weight on a fish is a very big one, and how many percent it brings on top. */
+    static final int BIG = 900;
+
+    static final int BIG_PAYS = 40;
 
     private Prices() {}
 
@@ -30,7 +36,8 @@ final class Prices {
     static long value(Island island, Rarity rarity, int share, Optional<Mutation> mutation) {
         long weight = LIGHTEST * 1000L + (HEAVIEST - LIGHTEST) * (long) Math.clamp(share, 0, 1000);
         long times = mutation.map(kind -> kind.worth).orElse(1);
-        return Math.max(1, base(rarity) * island.worth * weight * times / 10_000_000);
+        long big = share >= BIG ? 100 + BIG_PAYS : 100;
+        return Math.max(1, base(rarity) * island.worth * weight * times * big / 1_000_000_000);
     }
 
     /** {@link Fish#share()} in parts of a thousand. */

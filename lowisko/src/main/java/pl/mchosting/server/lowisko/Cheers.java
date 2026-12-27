@@ -1,7 +1,6 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.ArrayDeque;
-import java.util.Arrays;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.Locale;
@@ -60,7 +59,14 @@ final class Cheers implements Part {
     /** "Złów 3 ryby" done, a page of the album paid and so on. */
     void prize(Player player, Tasks.Prize prize) {
         String below = "<white>" + prize.what();
-        if (prize.rod().isPresent()) {
+        if (prize.portions() > 0) {
+            say(
+                    player,
+                    "<#ffd36b><b>+" + prize.portions() + " zanęty",
+                    "<white>Weź ją z paska i <yellow>kliknij prawym na wodę",
+                    90,
+                    Size.BIG);
+        } else if (prize.rod().isPresent()) {
             say(player, "<#8fe9ff><b>" + prize.rod().get().label, below + " <#6beb6b>Nowa wędka!", 60, Size.BIG);
         } else if (prize.shells() > 0) {
             say(player, "<#ffc93c><b>+" + Market.number(prize.shells()) + " muszelek", below, 44, Size.SMALL);
@@ -73,11 +79,7 @@ final class Cheers implements Part {
 
     /** A fish in a look the player did not have yet: one line in the chat, so that it covers nothing. */
     void version(Player player, Klaser.Find find) {
-        String name = Arrays.stream(Species.values())
-                .filter(species -> species.id().equals(find.species()))
-                .findFirst()
-                .map(species -> species.label)
-                .orElse("Ryba");
+        String name = Species.label(find.species());
         int colour = find.version().colour;
         String look = find.version().label.toLowerCase(Locale.forLanguageTag("pl"));
         player.sendMessage(Texts.text(String.format(

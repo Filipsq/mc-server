@@ -30,7 +30,7 @@ final class StarsAct implements Act {
     /** The scale at which the models of the circle and the veil are as wide as the light of a star. */
     private static final double CIRCLE = Stars.WIDE / (23.6 / 16);
 
-    private final Almanac.Entry entry;
+    final Almanac.Entry entry;
     private final int seed;
 
     /** All of them come from the same part of the sky. */

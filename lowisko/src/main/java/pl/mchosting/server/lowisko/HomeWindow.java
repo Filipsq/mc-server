@@ -146,7 +146,7 @@ final class HomeWindow extends Window {
                 48,
                 Material.TROPICAL_FISH_BUCKET,
                 "<#8fe9ff><b>Akwarium",
-                List.of(home.stage == 0 ? "<gray>Najpierw kup dom." : "<gray>Wpuść ryby z siatki, niech zarabiają."),
+                List.of(home.stage == 0 ? "<gray>Najpierw kup dom." : "<gray>Wpuść ryby z plecaka, niech zarabiają."),
                 home.stage == 0
                         ? null
                         : () -> {

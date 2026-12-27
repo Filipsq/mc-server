@@ -12,10 +12,11 @@ import java.util.TreeMap;
 import java.util.function.ToLongFunction;
 
 /**
- * A player made of numbers: fishes, sells, saves for the next boat, buys the rod of every new island and small things on
- * the way, sails on as soon as the boat can and learns whatever the tree of skills offers. The rolls are those of the
- * game ({@link Journal#bite}, {@link Mutation#roll}, {@link Fish#of}); the waits are those of {@code Angler}, and every
- * fight is one of {@link Reel}, fought by a careful hand and made longer for a child.
+ * A player made of numbers: sails out to where the good fish are, comes back to the fisherman when there is no more room, saves
+ * for the next boat, buys the rod of every new island and small things on the way, sails on as soon as the boat can and
+ * learns whatever the tree of skills offers. The rolls are those of the game ({@link Journal#bite}, {@link Mutation#roll},
+ * {@link Fish#of}); the waits are those of {@code Angler}, and every fight is one of {@link Reel}, fought by a careful hand
+ * and made longer for a child.
  */
 final class GrowthSim {
 
@@ -74,17 +75,33 @@ final class GrowthSim {
     /** Walking to the fisherman and back, one thing bought, getting into a boat and out again. */
     private static final int TRIP = 400;
 
-    /** The same with the gull, wherever one is. */
-    private static final int GULL = 80;
-
     private static final int BUY = 100;
     private static final int BOARD = 240;
 
     /** Walking around on an island seen for the first time. */
     private static final int LOOK = 2 * MINUTE;
 
-    /** Fish after which the player goes to sell. */
-    private static final int BAG = 15;
+    /** Fish after which the first task is done and the player goes to sell them; until then they fish from the pier. */
+    private static final int LESSON = 3;
+
+    /** With so much room the longer way to the deep sea is worth it. */
+    static final int ROOMY = 20;
+
+    /** Throwing groundbait: into the hand, a look, a throw and the rod again; and how long the little boat is on its way. */
+    static final int THROW = 60;
+
+    static final int LITTLE_BOAT = 160;
+
+    /** Percent of casts that fall into the circle, by {@link Thrower}. */
+    static final int[] HITS = {75, 85, 95, 100};
+
+    /** Percent of trips on which there are birds near enough to see, and how much longer the way to them is. */
+    private static final int BIRDS = 30;
+
+    private static final int FLIGHT = 50;
+
+    /** For a pack of groundbait a player gives at most one part in so many of what the last fish brought. */
+    private static final int TREAT = 2;
 
     /** Rods that a player buys on every island. */
     private static final int RODS = 2;
@@ -105,6 +122,10 @@ final class GrowthSim {
     private static final Map<Island, Integer> PLACES = new EnumMap<>(
             Map.of(Island.PORT, 3, Island.ZATOKA, 4, Island.FIORD, 5, Island.WULKAN, 5, Island.MIASTO, 6));
 
+    /** Blocks from the pier of an island to where the open sea begins, around whatever is in the way. */
+    private static final Map<Island, Integer> WAY = new EnumMap<>(
+            Map.of(Island.PORT, 121, Island.ZATOKA, 117, Island.FIORD, 156, Island.WULKAN, 140, Island.MIASTO, 112));
+
     /** How much of the sea a player has uncovered after coming to an island, in the order of the enum. */
     private static final int[] QUARTERS = {0, 0, 1, 2, 3};
 
@@ -114,6 +135,24 @@ final class GrowthSim {
     private static final double AIM = 0.03;
 
     private GrowthSim() {}
+
+    /** Blocks a second with the boat of a player. */
+    static double speed(Journal journal) {
+        return journal.boat.speed
+                * (1 + 0.08 * journal.level(Upgrade.NAPED))
+                * (1 + journal.value(Skill.WIATR) / 100.0)
+                * (1 + (Sprint.FAST - 1) * journal.value(Skill.ZRYW) * 20 / Sprint.REST);
+    }
+
+    /** Blocks from the pier of an island to the good fish. */
+    static int way(Island island, Reach reach) {
+        return WAY.get(island) + (reach == Reach.GLEBIA ? Sea.DEEP - Sea.WATERS : 0);
+    }
+
+    /** Ticks for selling the fish on an island so many blocks away and coming back. */
+    static double sale(Journal journal, double way) {
+        return TRIP + 2 * 20 * way / speed(journal);
+    }
 
     /** Ticks of one fight for a hand that follows the fish and slows the field down before it gets there. */
     static int fight(Rarity rarity, Grip grip, boolean quick, Random random) {
@@ -164,10 +203,37 @@ final class GrowthSim {
         /** Whether the player buys better bait. */
         private final boolean gourmet;
 
+        /** Whether the player buys groundbait after the first one, which is a gift. */
+        private final boolean feeder;
+
+        /** Where the player fishes now. */
+        private Grounds place = Grounds.of(Reach.BRZEG);
+
+        /** The groundbait in the water and until when it works. */
+        private Groundbait thrown;
+
+        private long works;
+
+        /** Shells given for groundbait. */
+        long fed;
+
+        /** What the last load of fish brought. */
+        private long load;
+
+        /** Trips to the fisherman, and the ticks they took. */
+        int trips;
+
+        long sailing;
+
         Run(long seed, Hands hands, boolean gourmet) {
+            this(seed, hands, gourmet, true);
+        }
+
+        Run(long seed, Hands hands, boolean gourmet, boolean feeder) {
             this.random = new Random(seed);
             this.hands = hands;
             this.gourmet = gourmet;
+            this.feeder = feeder;
             places();
         }
 
@@ -237,12 +303,38 @@ final class GrowthSim {
             when.putIfAbsent(what, tick);
         }
 
+        /** Out to where the good fish are; groundbait that still works lies there. */
+        private void out() {
+            place = Grounds.of(journal.room() >= ROOMY ? Reach.GLEBIA : Reach.MORZE);
+            boolean birds = random.nextInt(100) < BIRDS;
+            spend(20 * (way(at, place.reach()) + (birds ? FLIGHT : 0)) / speed(journal));
+            if (birds) {
+                place = place.flock();
+            }
+        }
+
+        /** What the place gives with the groundbait that is in the water. */
+        private Grounds grounds() {
+            if (tick > works && journal.pantry.ready()) {
+                Thrower tool = journal.pantry.thrower;
+                spend(THROW + (tool == Thrower.LODKA ? LITTLE_BOAT : 0));
+                thrown = journal.pantry.chosen;
+                works = tick + tool.seconds * 20L;
+                journal.pantry.take();
+                settle();
+            }
+            return tick <= works && random.nextInt(100) < HITS[journal.pantry.thrower.ordinal()]
+                    ? place.with(thrown)
+                    : place;
+        }
+
         private void cast() {
+            Grounds here = place.small() ? place : grounds();
             spend(CAST);
             boolean again = false;
             boolean swarm = knack.swarm() > 0;
             while (true) {
-                int wait = journal.wait(random.nextInt(WAIT_MIN, WAIT_MAX + 1)) + (again ? AGAIN : 0);
+                int wait = here.wait(journal.wait(random.nextInt(WAIT_MIN, WAIT_MAX + 1)) + (again ? AGAIN : 0));
                 spend(swarm && !again ? SWARM : wait);
                 if (random.nextInt(100) >= hands.missed) {
                     break;
@@ -251,7 +343,7 @@ final class GrowthSim {
                 again = true;
             }
             spend(REACT);
-            Rarity rarity = journal.bite(at, random);
+            Rarity rarity = journal.bite(at, here, random);
             Grip grip = journal.grip(FightLevel.SREDNI);
             boolean snap = journal.can(Skill.ZACIECIE)
                     && rarity.compareTo(Rarity.RZADKA) <= 0
@@ -267,7 +359,7 @@ final class GrowthSim {
             }
             spend(SHOW);
             int sunken = journal.value(Skill.SKARBY);
-            if (sunken > 0 && random.nextInt(sunken) == 0) {
+            if (!here.small() && sunken > 0 && random.nextInt(sunken) == 0) {
                 earn(random.nextLong(60, 201) * at.worth / 100);
                 learn(Practice.CHEST);
                 return;
@@ -276,15 +368,22 @@ final class GrowthSim {
             // Every island has as many fish of a rarity as the port; their weights are close enough for prices.
             int slot = random.nextInt(Island.slots(rarity));
             List<Species> alike = Species.of(Island.PORT, rarity);
-            Fish fish = journal.rod.land(
-                    Fish.of(alike.get(slot % alike.size()), Mutation.roll(random), journal.lure.heft, random));
+            Fish fish = here.small()
+                    ? Fish.small(Island.PORT, rarity, random)
+                    : journal.rod.land(Fish.of(
+                            alike.get(slot % alike.size()),
+                            Mutation.roll(random),
+                            journal.lure.heft + here.heft(),
+                            random));
             Catch caught = journal.land(
-                    at,
-                    at.id() + "-" + rarity.ordinal() + "-" + slot,
-                    rarity,
-                    fish.kilograms(),
-                    Prices.share(fish),
-                    fish.mutation());
+                            at,
+                            at.id() + "-" + rarity.ordinal() + "-" + slot,
+                            rarity,
+                            fish.kilograms(),
+                            Prices.share(fish),
+                            fish.mutation())
+                    .fish();
+            journal.offshore += here.small() ? 0 : 1;
             if (caught.first()) {
                 spend(NEW);
             }
@@ -296,7 +395,8 @@ final class GrowthSim {
                 first("album " + at.id());
             }
             giant();
-            if (journal.net.size() >= BAG || affordable()) {
+            int most = journal.caught <= LESSON ? LESSON : journal.room();
+            if (journal.net.size() >= most || journal.net.size() * 2 >= most && affordable()) {
                 trip();
             }
         }
@@ -317,7 +417,7 @@ final class GrowthSim {
         /** Now and then a big fish swims by; it pays like those of the best waters the player fishes in. */
         private void giant() {
             int every = journal.can(Skill.ROG) ? HORN_EVERY : GIANT_EVERY;
-            if (tick - giant < every || journal.boat == Boat.TRATWA) {
+            if (tick - giant < every || journal.boat == Boat.TRATWA || place.small()) {
                 return;
             }
             giant = tick;
@@ -376,6 +476,14 @@ final class GrowthSim {
                         .forEach(rod -> things.putIfAbsent(rod.price, rod));
             }
             // Small things on the way, not instead of the boat.
+            journal.bag
+                    .next()
+                    .filter(bag -> bag.price <= most / 2)
+                    .ifPresent(bag -> things.putIfAbsent(bag.price, bag));
+            Arrays.stream(Thrower.values())
+                    .filter(tool -> feeder && !journal.pantry.throwers.contains(tool) && tool.price <= most / 2)
+                    .findFirst()
+                    .ifPresent(tool -> things.putIfAbsent(tool.price, tool));
             journal.lure
                     .next()
                     .filter(lure -> gourmet && lure.price <= most / 2)
@@ -400,14 +508,15 @@ final class GrowthSim {
         }
 
         private void trip() {
-            // For things to buy one has to go to the sellers all the same.
-            spend(journal.can(Skill.MEWA) && !affordable() ? GULL : TRIP);
+            long before = tick;
+            spend(TRIP + (place.small() ? 0 : 20 * way(at, place.reach()) / speed(journal)));
             long pays = 0;
             for (Catch fish : journal.net) {
                 pays += Shop.pays(journal, fish);
             }
             journal.sold += journal.net.size();
             journal.net.clear();
+            load = pays;
             earn(pays);
             settle();
             for (Map.Entry<Long, Enum<?>> thing = wanted(); thing != null; thing = wanted()) {
@@ -425,12 +534,43 @@ final class GrowthSim {
                     }
                     case Lure lure -> journal.lure = lure;
                     case Upgrade upgrade -> journal.upgrades.merge(upgrade, 1, Integer::sum);
+                    case Bag bag -> journal.bag = bag;
+                    case Thrower tool -> {
+                        journal.pantry.throwers.add(tool);
+                        journal.pantry.thrower = tool;
+                    }
                     default -> throw new IllegalStateException();
                 }
                 bought.add(tick);
                 first(thing.getValue().name());
             }
+            if (feeder) {
+                groundbait();
+            }
             sail();
+            out();
+            trips++;
+            sailing += tick - before;
+        }
+
+        /** Enough groundbait for the next trip: the kind made for these waters, or a cheaper one after a poor catch. */
+        private void groundbait() {
+            for (int place = at.ordinal(); place >= 0; place--) {
+                Groundbait kind = Groundbait.values()[place];
+                long pack = Shop.pack(kind);
+                if (pack > load / TREAT) {
+                    continue;
+                }
+                while (journal.pantry.left(kind) < 2 * journal.pantry.thrower.portions
+                        && Shop.buy(journal, kind) == Shop.Answer.DONE) {
+                    spend(BUY / 4.0);
+                    fed += pack;
+                }
+                if (journal.pantry.left(kind) >= journal.pantry.thrower.portions) {
+                    journal.pantry.chosen = kind;
+                }
+                return;
+            }
         }
 
         /** Sails on to the farthest island the boat reaches; pages are finished later, by those who want them. */
@@ -444,11 +584,7 @@ final class GrowthSim {
             if (best == at) {
                 return;
             }
-            double speed = journal.boat.speed
-                    * (1 + 0.08 * journal.level(Upgrade.NAPED))
-                    * (1 + journal.value(Skill.WIATR) / 100.0)
-                    * (1 + (Sprint.FAST - 1) * journal.value(Skill.ZRYW) * 20 / Sprint.REST);
-            spend(BOARD + (at.away(best.x, best.z) + hands.curious) / speed * 20);
+            spend(BOARD + (at.away(best.x, best.z) + hands.curious) / speed(journal) * 20);
             at = best;
             journal.sights.add(at.id());
             first(at.name());
@@ -467,9 +603,13 @@ final class GrowthSim {
     }
 
     static List<Run> runs(int count, Hands hands, int hours, boolean gourmet) {
+        return runs(count, hands, hours, gourmet, true);
+    }
+
+    static List<Run> runs(int count, Hands hands, int hours, boolean gourmet, boolean feeder) {
         List<Run> runs = new ArrayList<>();
         for (int seed = 0; seed < count; seed++) {
-            runs.add(new Run(seed, hands, gourmet).play(60L * MINUTE * hours));
+            runs.add(new Run(seed, hands, gourmet, feeder).play(60L * MINUTE * hours));
         }
         return runs;
     }
@@ -510,6 +650,14 @@ final class GrowthSim {
                 "KREWETKA",
                 "KIELBASA",
                 "PACZEK",
+                "WIADRO",
+                "KOSZ",
+                "SIATKA",
+                "SKRZYNKA",
+                "SKRZYNIA",
+                "PROCA",
+                "RAKIETA",
+                "LODKA",
                 "poziom 5",
                 "poziom 10",
                 "pierwszy szczyt",
@@ -535,6 +683,11 @@ final class GrowthSim {
                     to,
                     minutes(runs, run -> run.when(to) == NEVER ? NEVER : run.gap(run.when(from), run.when(to)), 0.5)));
         }
+        out.append(String.format(
+                "%nkursy do rybaka w 12 godzin (środek) %.0f, w drodze i u rybaka %.0f%% czasu, na zanętę %.0f%% muszelek",
+                minutes(runs, run -> (long) run.trips * MINUTE, 0.5),
+                minutes(runs, run -> 100 * MINUTE * run.sailing / run.tick, 0.5),
+                minutes(runs, run -> 100 * MINUTE * run.fed / run.earned, 0.5)));
         out.append(String.format("%nmuszelki po 30, 60 ... 480 minutach: "));
         for (int half = 0; half < 16; half++) {
             int place = half;

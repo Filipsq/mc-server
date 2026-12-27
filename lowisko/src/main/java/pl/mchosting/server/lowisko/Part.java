@@ -40,6 +40,11 @@ interface Part {
         return false;
     }
 
+    /** The same with the left button. For most things it makes no difference. */
+    default boolean hit(Player player, Journal journal, int slot) {
+        return click(player, journal, slot);
+    }
+
     /** Commands below /lowisko. */
     default List<LiteralArgumentBuilder<CommandSourceStack>> commands() {
         return List.of();

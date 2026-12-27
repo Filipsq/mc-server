@@ -10,7 +10,7 @@ import java.util.Optional;
 final class Practice {
 
     /** For a fish, by rarity. */
-    private static final int[] FISH = {10, 15, 25, 50, 120, 400};
+    private static final int[] FISH = {10, 14, 22, 42, 100, 350};
 
     /** More for the first fish of a kind. */
     static final int NEW = 30;

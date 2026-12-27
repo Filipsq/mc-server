@@ -3,6 +3,7 @@ package pl.mchosting.server.lowisko;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * All fish: 24 for every {@link Island} and three guests for every {@link Occasion}. The name in lower case is also the name of its models
@@ -209,6 +210,16 @@ enum Species {
 
     String id() {
         return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** The kind with this id, or empty for one the game does not know any more. */
+    static Optional<Species> of(String id) {
+        return Arrays.stream(values()).filter(fish -> fish.id().equals(id)).findFirst();
+    }
+
+    /** The name of a caught fish; there is one also for a kind the game does not know any more. */
+    static String label(String id) {
+        return of(id).map(fish -> fish.label).orElse("Dawna ryba");
     }
 
     /** What is joined to it turns round and round instead of wagging. */
