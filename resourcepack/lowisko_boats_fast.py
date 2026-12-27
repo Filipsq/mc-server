@@ -6,7 +6,7 @@ one looks into, a cockpit, gets a lining of its own.
 import math
 
 import lowisko_smooth as smooth
-from lowisko_boats import CREAM, DARK, GOLD, GOLD_DARK, IRON, IRON_DARK, IRON_LIGHT, WHITE, Ship, coat, lit, outfit, shade, tones
+from lowisko_boats import CREAM, DARK, GOLD, IRON_LIGHT, PINE, ROPE, WHITE, Part, Ship, coat, lit, outfit, shade, tones
 
 CHROME, CHROME_DARK, CHROME_LIGHT = "#c3ced8", "#8795a3", "#eef4f8"
 GLASS = "#a9e4f480"
@@ -21,16 +21,20 @@ def between(a, b, t):
 def plank(part, p00, p01, p10, p11, colour, outside, over=.05, lift=0, thick=.2, both=False, mirror=True, reach=0):
     """The thin plank that covers four points (p00 to p10 is its long way) and shows only the face that looks outside;
     both: also its back; lift: so far it stands out; reach: so much longer it is, to close the seams where a hull bends."""
-    slat = smooth.board(p00, p01, p10, p11, thick, colour, outside, over)
-    out = smooth.matrix(slat.turn)
-    axis = tuple(row[0] for row in out)
-    east = smooth.dot(axis, outside) >= 0
-    slat.low, slat.high = (*slat.low[:2], slat.low[2] - reach), (*slat.high[:2], slat.high[2] + reach)
-    slat.sides = ("west", "east") if both else ("east",) if east else ("west",)
-    if lift:
-        push = tuple(v * (lift if east else -lift) for v in axis)
-        slat.low, slat.high, slat.about = (tuple(p + q for p, q in zip(at, push)) for at in (slat.low, slat.high, slat.about))
-    part.lay(slat, mirror)
+    run = smooth.one(smooth.less(between(p10, p11, .5), between(p00, p01, .5)))
+    rise = smooth.less(between(p01, p11, .5), between(p00, p10, .5))
+    up = smooth.one(smooth.less(rise, tuple(v * smooth.dot(rise, run) for v in run)))
+    far = max(smooth.long(smooth.less(p10, p00)), smooth.long(smooth.less(p11, p01))) / 2 + over + reach
+    high = max(smooth.long(smooth.less(p01, p00)), smooth.long(smooth.less(p11, p10))) / 2 + over
+    wide = abs(run[0]) > .7  # its long way is the axis of the box it is nearest to, or it would leave the space of a model
+    out = smooth.cross(run, up) if wide else smooth.cross(up, run)
+    sides = ("north", "south") if wide else ("west", "east")
+    sign = 1 if smooth.dot(out, outside) >= 0 else -1
+    size = (far, high, thick / 2) if wide else (thick / 2, high, far)
+    middle = tuple(sum(p) / 4 + o * sign * (lift - thick / 2) for *p, o in zip(p00, p01, p10, p11, out))
+    turn = smooth.degrees(run, up, out) if wide else smooth.degrees(out, up, run)
+    part.lay(smooth.Slat(smooth.less(middle, size), tuple(p + q for p, q in zip(middle, size)), colour, turn,
+                         sides if both else (sides[sign > 0],)), mirror)
 
 
 def skin(part, ribs, colour, closed=False, lap=.04, over=.05, mirror=True, inside=False, reach=.2):
@@ -99,6 +103,61 @@ def pennant(ship, joint, high, colours, long=7, tall=3.6):
         size, middle = tall * (1 - .24 * k), y + high - .3 - tall / 2
         f.bar((at, middle, z + .2 + k * step), (to, middle, z + .2 + (k + 1) * step), .16, size, colour, sides=("west", "east", "up", "south"), over=.03)
         at = to
+
+
+def hoops(path, count=8):
+    """The rings of a round tube along a path of (x, y, z, radius), for skin(): the first point is outside and above the middle."""
+    rings = []
+    for i, (x, y, z, r) in enumerate(path):
+        way = smooth.one(smooth.less(path[max(0, i - 1)][:3], path[min(len(path) - 1, i + 1)][:3]))
+        if x == 0:  # where both tubes meet
+            way = (-1, 0, 0)
+        side = smooth.one(smooth.cross(way, (0, 1, 0)))
+        up = smooth.cross(side, way)
+        turns = [2 * math.pi * (k + .5) / count for k in range(count)]
+        rings.append([tuple(c + r * (math.cos(a) * p + math.sin(a) * q) for c, p, q in zip((x, y, z), side, up)) for a in turns])
+    return rings
+
+
+def disc(part, middle, radius, colour, mirror=True):
+    """An eight-sided plate that closes a tube: four strips over each other, as wide as a side of it."""
+    far, half = radius * math.cos(math.pi / 8), radius * math.sin(math.pi / 8)
+    x, y, z = middle
+    for turn in (0, 45, 90, 135):
+        part.slat((x - far, y - half, z - .1), (x + far, y + half, z), colour, (0, 0, turn), ("south",), mirror=mirror)
+
+
+def around(path, angle, away=0):
+    """A line on the outside of a tube: angle 0 is outside at its middle, 90 on top."""
+    a = math.radians(angle)
+    line = []
+    for (x, y, z, r), points in zip(path, hoops(path, 4)):
+        middle = (x, y, z)
+        side = smooth.one(smooth.less(between(points[0], points[3], .5), middle))
+        up = smooth.one(smooth.less(between(points[0], points[1], .5), middle))
+        line.append(tuple(c + (r + away) * (math.cos(a) * p + math.sin(a) * q) for c, p, q in zip(middle, side, up)))
+    return line
+
+
+def outboard(part, g, hood, stripe, accent=IRON_LIGHT):
+    """An outboard motor from 0 at the top of the stern where it hangs; g: how big. A bigger one hides the one the boat came with."""
+    w = 1.9 * g
+    part.slat((-1.1 * g, -1.6, -1.6), (1.1 * g, .6, 1.2), BLACK[1], sides=("up", "west", "east", "north", "south"))  # the clamp
+    part.slat((-w, .4, -1.8 * g), (w, 1.4, 2.6 * g + .8), BLACK[0], sides=("west", "east", "north", "south", "down"))
+    part.slat((-w - .15, 1.2, -2 * g), (w + .15, 1.2 + 2.9 * g, 2.6 * g + 1), hood, (-4, 0, 0))
+    part.slat((-w - .25, 1.7 + .7 * g, -1.4 * g), (w + .25, 1.7 + 1.6 * g, 2.6 * g + 1.12), stripe, (-4, 0, 0), ("west", "east", "south"))
+    part.slat((-w * .8, 1 + 2.9 * g, -1.5 * g), (w * .8, 1 + 3.7 * g, 2 * g + .7), shade(hood, .92), (-4, 0, 0), ("up", "west", "east", "north", "south"))
+    part.slat((-.55 * g, -8, .8), (.55 * g, .5, 2.2 * g + .4), BLACK[1], sides=("west", "east", "north", "south"))
+    part.slat((-1.3 * g, -4.7, .4), (1.3 * g, -4.3, 3 * g + .6), accent)
+    part.slat((-.8 * g, -7.6, .2), (.8 * g, -6.1, 3 * g + .4), BLACK[1])
+
+
+def propeller(part, middle, radius, colour, blades=3):
+    """Three blades around an axis along the boat."""
+    x, y, z = middle
+    part.slat((x - .5, y - .5, z - .6), (x + .5, y + .5, z + .8), shade(colour, .8))
+    for k in range(blades):
+        part.slat((x - radius * .3, y + .3, z - .12), (x + radius * .3, y + radius, z + .12), colour, (0, 0, 360 * k / blades), sides=("north", "south", "up"), about=middle)
 
 
 def runabout(t):
@@ -213,18 +272,179 @@ def motorowka():
 
 
 def ponton():
-    s = motorowka()
-    s.name = "ponton"
-    s.unit, s.seats = 4.6 / 46, [(0, 9, 4), (0, 9, 14)]
-    s.fitted = {}
+    """An inflatable: two fat tubes that meet in a raised bow, a rope around them, a console with a wheel and an outboard."""
+    s = Ship("ponton", 4.6 / 46, 46, 23)
+    s.coats = ["#f27a1a", "#f3f1ea"]
+    h = s.part("kadlub", (0, 6, 0))
+    tube, trim = coat(0, .62, .8, .92, 1), coat(1, .7, .88, 1)
+    path = [(0, 6.6, -19.2, 3.5), (2.6, 6.4, -18.4, 3.5), (5.1, 5.8, -15.6, 3.55), (6.9, 5, -11.6, 3.6), (7.7, 4.3, -6.6, 3.6), (7.9, 3.8, -1, 3.6),
+            (7.9, 3.5, 9, 3.6), (7.9, 3.5, 17.2, 3.6)]
+    light = (3, 3, 2, 1, 0, 0, 0, 1)  # from the outside over the top and the inside to the bottom
+    white = (2, 2, 2, 1, 0, 0, 0, 1)
+    skin(h, hoops(path), lambda i, j: None if j == 4 and i > 2 else trim[white[j]] if i == 5 else tube[light[j]], closed=True, reach=.15)
+    for z0, z1, y, wide, colours in ((17.2, 21, 3.5, 3.72, trim), (21, 22.6, 3.6, 2.5, BLACK)):  # the ends in white and black caps
+        skin(h, hoops([(7.9, y, z0, wide), (7.9, y, z1, wide)]), lambda i, j: None if j in (4, 5) else colours[white[j]], closed=True)
+        disc(h, (7.9, y, z1), wide, colours[1])
+    # the stiff bottom under the bow
+    skin(h, [[(.2, 4, -18.4), (2, 5, -18)], [(.2, .2, -14), (4, 3.2, -14)], [(.2, -1, -9), (6.2, 1.4, -9)], [(.2, -1.2, 16.6), (6.6, .6, 16.6)]],
+         lambda i, j: trim[1])
+    edge(h, around(path, -8, -.1), .7, 1.1, BLACK[1], ("east", "west", "up", "south", "north"), .1)
+    # the floor of dark boards between them, and the bottom
+    for k, (z0, z1, w) in enumerate(((-14.6, -13, 3), (-13, -8, 5), (-8, 17, 5.6))):
+        for n in range(4):
+            h.slat((-w + w * n / 2, 1, z0), (-w + w * (n + 1) / 2, 1.4, z1), BLACK[1 + n % 2], sides=("up",))
+    h.slat((-5.4, -.8, 16.6), (5.4, 7, 17.8), BLACK[2], sides=("north", "south", "up"))  # the flat stern
+    h.slat((-2.6, 7, 16.4), (2.6, 7.5, 18), CHROME)
+    # the rope: it hangs in loops from eyes on the tubes
+    high, low = around(path, 38, .25), around(path, 14, .45)
+    eyes = [(0, 0), (1, 1), (3, 0), (4, 0), (5, 0), (5, .5), (6, 0), (6, .5), (6, .97)]
+    spots = [between(high[i], high[min(i + 1, len(path) - 1)], t) for i, t in eyes]
+    lows = [between(low[i], low[min(i + 1, len(path) - 1)], t) for i, t in eyes]
+    for k, (a, b) in enumerate(zip(spots, spots[1:])):
+        sag = between(lows[k], lows[k + 1], .5)
+        if k == 0:
+            sag = low[1]
+        for p, q in ((a, sag), (sag, b)):
+            h.bar(p, q, .5, .5, ROPE, sides=("up", "east", "north") if k < 2 else ("up", "east"), over=.1, mirror=True)
+    for x, y, z in spots[1:]:
+        h.slat((x - .6, y - .7, z - .6), (x + .5, y + .5, z + .6), BLACK[1], (0, 0, -40), ("east", "north", "south"), mirror=True)
+    # a paddle strapped to each tube
+    h.bar((7.7, 7.7, -5), (7.9, 7.5, 8), .6, .6, PINE[2], sides=("up", "east", "west", "south"), mirror=True)
+    h.slat((6.9, 7.25, 8), (8.9, 7.7, 12.6), trim[2], mirror=True)
+    h.slat((7.1, 7.2, 12.6), (8.7, 7.75, 13.4), tube[3], mirror=True)
+    for z in (-3, 5.6):
+        h.slat((6.8, 7, z), (8.9, 8.15, z + 1), BLACK[1], sides=("up", "east", "west", "north", "south"), mirror=True)
+    # the console with its wheel and a low screen
+    h.slat((-3.2, 1.4, -8.4), (3.2, 8.6, -5.6), trim[2], sides=("north", "west", "east", "up", "south"))
+    h.slat((-3.25, 2.6, -8.5), (3.25, 4, -5.5), tube[3], sides=("north", "west", "east", "south"))
+    h.slat((-3, 8.1, -7.7), (3, 9.4, -5.2), BLACK[1], (30, 0, 0), ("up", "south", "west", "east"))
+    h.slat((-2.4, 8, -10.6), (2.4, 8.7, -8.4), BLACK[1], sides=("up", "down", "north", "west", "east"))  # here the sonar will stand
+    for x in (-1.9, 0):
+        h.slat((x - .6, 9.4, -7), (x + .6, 9.5, -5.8), lit("#7fe9ff") if x else CHROME_LIGHT, (30, 0, 0), ("up",), (0, 8.75, -6.45))
+    plank(h, (-3, 9.2, -8.3), (-2.6, 12, -7), (3, 9.2, -8.3), (2.6, 12, -7), "#2b3a4aa0", (0, 0, -1), both=True, mirror=False)
+    h.bar((-2.7, 12, -7), (2.7, 12, -7), .4, .4, CHROME)
+    h.bar((0, 8.6, -5.6), (0, 9.8, -3.9), .6, .6, CHROME_DARK, sides=("up", "east", "west"))
+    wheel(h, (0, 9.8, -3.8), 1.9, BLACK[1], CHROME, 50)
+    # two seats: the captain's with a back, the bench for the guest at the stern
+    for z in (1.6, 11):
+        h.slat((-4.4, 1.4, z + .3), (4.4, 5.2, z + 4), trim[1], sides=("north", "south", "west", "east"))
+        for x in (-4.6, 0):
+            h.slat((x, 5.2, z), (x + 4.6, 6.3, z + 4.6), BLACK[2] if x else shade(BLACK[2], .88), sides=("up", "north", "south", "west", "east"))
+        h.slat((-4.4, 6.3, z + 4), (4.4, 10.2, z + 5), BLACK[2], (-10, 0, 0))
+        h.slat((-4.5, 8.8, z + 3.9), (4.5, 9.5, z + 5.1), tube[3], (-10, 0, 0), ("north", "south", "west", "east"), (0, 8.25, z + 4.5))
+    motor = Part("rzecz")
+    outboard(motor, 1, trim[2], tube[3])
+    for slat in motor.slats:
+        slat.low, slat.high, slat.about = (tuple(p + q for p, q in zip(at, (0, 7, 18.4))) for at in (slat.low, slat.high, slat.about))
+        h.lay(slat)
+    # chrome at the bow: the ring for the anchor rope
+    h.slat((-.9, 9.6, -20.2), (.9, 10.5, -18.4), BLACK[1], sides=("up", "north", "south", "west", "east"))
+    h.bar((-.6, 10.6, -19.3), (.6, 10.6, -19.3), .8, .5, CHROME)
+    screw = s.part("sruba", (0, .2, 22.4), "SCREW")
+    propeller(screw, (0, .2, 22.4), 2.2, GOLD)
+    s.seats = [(0, 6.4, 3.6), (0, 6.4, 13)]
+    outfit(s, ladownia=(0, 1.4, -12.4), latarnia=(-5, 7, 17.4), echosonda=(0, 8.7, -9.4), wyciagarka=(0, 9.7, -17.4))
+    smaller(s, ladownia=.85, latarnia=.8, echosonda=.75, wyciagarka=.6)
+    s.fitted["naped"] = [(level, bigger(g, *look), s.unit, (0, 7, 18.4)) for level, g, *look in
+                         ((1, 1.16, "#8a939e", "#3b444f"), (3, 1.32, "#d8352b", WHITE, CHROME), (5, 1.5, "#26305c", GOLD, GOLD))]
     return s
+
+
+def smaller(ship, **by):
+    """What the shipwright fits, in the right size for a small boat."""
+    for name, k in by.items():
+        ship.fitted[name] = [(level, thing, unit * k, at) for level, thing, unit, at in ship.fitted[name]]
+
+
+def bigger(g, *look):
+    """An outboard that a shipwright hangs over the one of the boat."""
+    motor = Part("rzecz")
+    outboard(motor, g, *look)
+    return motor
 
 
 def skuter():
-    s = motorowka()
-    s.name = "skuter"
-    s.unit, s.seats, s.fitted = 3.4 / 46, [(0, 12, 6)], {}
+    """A jet ski: a pointed hood, a long narrow saddle to sit astride, footrests, a handlebar and the nozzle of the water jet."""
+    s = Ship("skuter", 3.4 / 46, 46, 20)
+    s.coats = ["#b4ee1c", "#2a2f3a"]
+    h = s.part("kadlub", (0, 8, 0))
+    neon, trim = coat(0, .6, .76, .9, 1), coat(1, .62, .8, 1)
+    # the hood: half of its outline from the bumper over the shoulder to the ridge
+    hood = [(-22.4, (.5, 6.6), (.45, 7), (.35, 7.4), (0, 7.5)), (-19.4, (3.7, 6.2), (3.2, 7.7), (1.9, 8.9), (0, 9.2)),
+            (-15.4, (6.5, 5.8), (5.6, 8.1), (3.5, 10.2), (0, 10.8)), (-10.6, (8.6, 5.4), (7.2, 8.4), (4.4, 11.7), (0, 12.5)),
+            (-6, (9.5, 5.1), (7.4, 8.4), (4.2, 12.6), (0, 13.6)), (-3.4, (9.7, 5), (6.4, 7.4), (3.2, 12.2), (0, 13.4))]
+    skin(h, [[(x, y, z) for x, y in points] for z, *points in hood],
+         lambda i, j: ((neon[1], neon[1], trim[1], trim[1], neon[1]), (neon[2], neon[2], neon[2], trim[2], trim[2]), (neon[3],) * 5)[j][i])
+    h.slat((-6.6, 4, -3.6), (6.6, 7.6, -3.3), trim[0], sides=("south",))
+    h.slat((-3.6, 7.6, -3.6), (3.6, 12.2, -3.3), trim[0], sides=("south",))
+    for a, b in zip(hood[1:], hood[2:]):  # a white stripe over the hood
+        h.bar((0, a[4][1] + .1, a[0]), (0, b[4][1] + .1, b[0]), 1.3, .3, WHITE, sides=("up",), over=.05)
+    # the hull below: bumper, side, chine and keel
+    side = [(-22.6, (.4, 6.3), (.3, 4.6), (.2, 3.2)), (-18.8, (3.9, 5.9), (2.8, 2.6), (.2, .4)), (-14, (7, 5.4), (5.6, 1.4), (.2, -1.4)),
+            (-7, (9.2, 4.9), (8, .5), (.2, -2.4)), (4, (9.8, 4.7), (8.8, 0), (.2, -2.6)), (21.6, (9.4, 4.7), (8.6, 0), (.2, -2))]
+    skin(h, [[(x, y, z) for x, y in points] for z, *points in side], lambda i, j: (trim[2] if i != 3 else neon[2], trim[0])[j])
+    rim = [(-22.6, .5, 6.5), (-18.8, 4, 6.1), (-14.4, 7, 5.6), (-9, 9, 5.2), (-3, 9.8, 4.9), (6, 9.9, 4.8), (21.8, 9.5, 4.8)]
+    edge(h, [(x, y, z) for z, x, y in rim], 1, 1.1, BLACK[1], ("up", "down", "east", "north"))
+    # the footrests with their ribs, the outer wall and the platform at the stern
+    h.slat((3, 3.6, -3.4), (9.2, 4, 14.4), BLACK[0], sides=("up",), mirror=True)
+    for z in (-1, 2, 5, 8, 11):
+        h.slat((4.4, 4, z), (8.2, 4.25, z + .9), BLACK[2], sides=("up", "south"), mirror=True)
+    h.bar((9, 6, -3.4), (9, 5.6, 14.4), 1.2, 1.6, neon[2], sides=("up", "east", "west"), mirror=True)
+    h.slat((-9.6, 3.4, 14.4), (9.6, 5.6, 21.8), neon[3], sides=("up",))
+    h.slat((-9.6, 3.4, 14.4), (9.6, 5.6, 14.5), neon[1], sides=("north",))
+    for x in (-6.4, -2.2, 2):
+        h.slat((x, 5.6, 15.4), (x + 4.4, 5.75, 21), BLACK[1], sides=("up",))
+    h.slat((-9.4, 2.6, 21.6), (9.4, 5.6, 22), trim[2], sides=("south",))
+    h.slat((-8.6, -1.6, 21.5), (8.6, 2.6, 21.9), trim[0], sides=("south",))
+    h.slat((5.6, 3.6, 21.9), (8.6, 4.8, 22.2), lit("#ff3b4e"), sides=("south", "up", "west", "east"), mirror=True)
+    h.slat((-3.4, 3.7, 21.95), (3.4, 4.7, 22.1), neon[3], sides=("south",))
+    # the saddle: a narrow body of neon and black leather above it, higher behind
+    body = [(-3.6, 3.4, 9.4), (1.5, 3.3, 7.8), (9, 3.6, 7.8), (14.4, 3.4, 8.2), (17.6, 2.4, 8.8)]
+    skin(h, [[(w + .5, 3.6, z), (w, y, z)] for z, w, y in body], lambda i, j: neon[1 + (i > 0)])
+    leather = [(-4, 1.7, 12.4, 2.6), (.5, 2.4, 10, 3.2), (3, 2.6, 9.6, 3.4), (8, 2.7, 9.7, 3.6), (10.4, 2.7, 10.8, 3.5), (15, 2.4, 11.2, 3), (18, 1.6, 10.8, 2.2)]
+    low = [9.2, 7.9, 7.6, 7.6, 7.7, 8.1, 8.7]
+    skin(h, [[(out + .2, y0, z), (w, y - .5, z), (0, y, z)] for (z, w, y, out), y0 in zip(leather, low)],
+         lambda i, j: (BLACK[1], BLACK[2])[j] if i != 3 else neon[3])
+    h.slat((-2.6, 5.6, 17.4), (2.6, 10.4, 17.9), BLACK[1], sides=("south",))
+    h.bar((-2, 9.4, 18.8), (2, 9.4, 18.8), .7, .7, CHROME, over=.3)  # the handle for who climbs aboard
+    h.bar((2, 9.4, 17.6), (2, 9.4, 18.9), .6, .6, CHROME, mirror=True)
+    # handlebar on its post, the dial, mirrors and a dark visor
+    h.bar((0, 12, -7.2), (0, 16.6, -4.9), 1.8, 1.6, BLACK[1], sides=("north", "south", "west", "east"))
+    h.slat((-2.2, 16.2, -6.4), (2.2, 17.4, -3.8), neon[2], (24, 0, 0))
+    h.slat((-1.5, 17.4, -5.9), (1.5, 17.52, -4.2), lit("#6ff2ff"), (24, 0, 0), ("up",), (0, 16.8, -5.1))
+    h.bar((1.8, 16.8, -4.9), (4.4, 17.2, -4.2), .9, .9, CHROME_DARK, mirror=True)
+    h.bar((4.2, 17.2, -4.2), (8, 17, -2.6), 1.2, 1.2, BLACK[1], mirror=True)
+    h.slat((7.9, 16.4, -3), (8.4, 17.6, -1.9), neon[3], mirror=True)
+    plank(h, (0, 13.3, -9), (0, 16.4, -7), (3.8, 12.3, -7.6), (3.4, 15.2, -5.8), "#1d2b3ab0", (0, 0, -1), both=True)
+    for x, y, z in ((6.9, 11.6, -7.8),):
+        h.bar((5.4, 10.4, -8.6), (x, y, z), .7, .7, BLACK[1], sides=("up", "north", "south"), mirror=True)
+        h.slat((x - .6, y - .4, z - 1.1), (x + 2.2, y + 1.5, z + .5), neon[2], (0, -10, 0), mirror=True)
+        h.slat((x - .3, y - .1, z + .5), (x + 1.9, y + 1.2, z + .6), "#cdeefa", (0, -10, 0), ("south",), (x + .8, y + .55, z - .3), True)
+    h.slat((3, 7.6, -19), (5.2, 8.5, -15.6), lit("#eaffff"), (12, 24, -28), ("up", "east", "north"), mirror=True)  # head lights
+    # the nozzle of the water jet
+    nozzle(h, 1.9, CHROME_DARK, BLACK[0])
+    s.seats = [(0, 9.9, 5.6)]
+    outfit(s, ladownia=(0, 5.75, 19.6), latarnia=(-7.6, 5.7, 19.4), echosonda=(0, 12.4, -10.6))
+    smaller(s, ladownia=.6, latarnia=.6, echosonda=.42)
+    s.fitted["naped"] = [(level, jet(level), s.unit, (0, 0, 0)) for level in (1, 3, 5)]
     return s
+
+
+def nozzle(part, radius, colour, hole, x=0, y=1.4, z=21.8, long=1.9):
+    path = [(x, y, z, radius), (x, y, z + long, radius * .9)]
+    skin(part, hoops(path), colour, closed=True, mirror=False)
+    disc(part, (x, y, z + long - .2), radius * .8, hole, mirror=False)
+
+
+def jet(level):
+    """The better engine of the jet ski: more and brighter nozzles."""
+    p = Part("rzecz")
+    metal, light = {1: (CHROME, "#3a6f8a"), 3: ("#d8352b", "#ff9a3c"), 5: (GOLD, "#6fe9ff")}[level]
+    nozzle(p, 2.15, metal, lit(light) if level > 1 else light)
+    if level > 1:
+        for x in (-5, 5):
+            nozzle(p, 1.3, metal, lit(light), x)
+    return p
 
 
 def scigacz():
