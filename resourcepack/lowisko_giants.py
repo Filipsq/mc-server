@@ -840,12 +840,24 @@ def split(giant):
             giant.parts[entry["name"]] = [s for s, stay in zip(slats, stays) if stay]
 
 
+HEADS = ("murena", "lewiatan")  # so long and thin that a window shows only their head; of the others there is a small model of the whole fish
+
+
 def shadow(colour, rgb):
     r, g, b = rgb(colour)
     if colour in SHINING:
         return round(r * .75), round(g * .75), round(b * .75), 220
     light = (.3 * r + .59 * g + .11 * b) / 255
-    return round(6 + 10 * light), round(20 + 18 * light), round(40 + 24 * light), 190
+    return round(6 + 10 * light), round(20 + 18 * light), round(40 + 24 * light), 218
+
+
+def write(g, file, shape):
+    """A model, the same one as a shadow, and an item for each of them."""
+    picture = f"mchosting:item/{FOLDER}/paleta_wielkie"
+    g.write_json({"textures": {"p": picture}, "elements": shape}, "models", "item", FOLDER, file + ".json", compact=True)
+    g.write_json({"parent": f"mchosting:item/{FOLDER}/{file}", "textures": {"p": picture + "_cien"}}, "models", "item", FOLDER, file + "_cien.json", compact=True)
+    for own in (file, file + "_cien"):
+        g.write_json({"model": {"type": "minecraft:model", "model": f"mchosting:item/{FOLDER}/{own}"}}, "items", FOLDER, own + ".json", compact=True)
 
 
 def build(g):
@@ -854,6 +866,12 @@ def build(g):
     import lowisko
 
     palette = lowisko.Palette()
+
+    def boxes(slats, k, move):
+        for slat in slats:
+            shine = max(int((slat.tone(side) or "").partition("*")[2] or 0) for side in slat.sides)
+            yield smooth.element(slat, lambda c: {"texture": "#p", "uv": palette.uv(c)}, k, move) | ({"light_emission": shine} if shine else {})
+
     table = {}
     for name, sculpt in GIANTS.items():
         giant = sculpt()
@@ -871,20 +889,16 @@ def build(g):
             low, high = room(slats)
             at = [round((p + q) / 2, 2) for p, q in zip(low, high)]
             assert all(q - p <= 48 for p, q in zip(low, high)), f"{name} {entry['name']} is too big for a model: {low} {high}"
-            shape = {"textures": {"p": f"mchosting:item/{FOLDER}/paleta_wielkie"}, "elements": []}
-            for slat in slats:
-                box = smooth.element(slat, lambda c: {"texture": "#p", "uv": palette.uv(c)}, move=[8 - v for v in at])
-                shine = max(int((slat.tone(side) or "").partition("*")[2] or 0) for side in slat.sides)
-                shape["elements"].append(box | ({"light_emission": shine} if shine else {}))
-            faces += sum(len(e["faces"]) for e in shape["elements"])
-            file = f"wielka_{name}_{entry['name']}"
-            g.write_json(shape, "models", "item", FOLDER, file + ".json", compact=True)
-            g.write_json({"parent": f"mchosting:item/{FOLDER}/{file}", "textures": {"p": f"mchosting:item/{FOLDER}/paleta_wielkie_cien"}},
-                         "models", "item", FOLDER, file + "_cien.json", compact=True)
-            for own in (file, file + "_cien"):
-                g.write_json({"model": {"type": "minecraft:model", "model": f"mchosting:item/{FOLDER}/{own}"}}, "items", FOLDER, own + ".json", compact=True)
+            shape = list(boxes(slats, 1, [8 - v for v in at]))
+            faces += sum(len(e["faces"]) for e in shape)
+            write(g, f"wielka_{name}_{entry['name']}", shape)
             parts.append({"name": entry["name"], "parent": names.index(entry["parent"]) if entry["parent"] else -1, "at": at,
                           "pivot": list(entry["pivot"]), "axis": entry["axis"], "swing": entry["swing"], "phase": round(entry["phase"], 3)})
+        if name not in HEADS:
+            slats = [slat for part in giant.parts.values() for slat in part]
+            low, high = room(slats)
+            k = 46 / max(q - p for p, q in zip(low, high))
+            write(g, f"wielka_{name}_cala", list(boxes(slats, k, [8 - (p + q) / 2 * k for p, q in zip(low, high)])))
         low, high = [round(min(p[i] for p in every)) for i in range(3)], [round(max(p[i] for p in every)) for i in range(3)]
         table[name] = {"nose": low[2], "tail": high[2], "bottom": low[1], "top": high[1], "parts": parts}
         print(f"{name:12} {low[2]:4} to {high[2]:3} long  {low[1]:3} to {high[1]:2} high  {len(parts)} parts  {faces:5} faces")

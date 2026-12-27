@@ -188,7 +188,7 @@ def things(g):
     for giant in names("Giant"):
         parts = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(models, f"wielka_{giant}_*.json")))
         for look, dark in (("ikona", False), ("cien", True)):
-            head = [p for p in parts if p.endswith("_cien") == dark and p.split(f"wielka_{giant}_")[1].split("_")[0] in ("c0", "glowa", "cialo")]
+            head = [p for kind in ("cala", "c0") for p in parts if p.endswith("_cien") == dark and p.split(f"wielka_{giant}_")[1].split("_")[0] == kind]
             shapes = [whole(g, head[0])] if head else []
             gui = turned(shapes, 14, -122, 15.5) if head and shapes[0].get("elements") else None
             g.write_json({"parent": f"mchosting:item/lowisko/{head[0]}", "display": {"gui": gui}} if gui
