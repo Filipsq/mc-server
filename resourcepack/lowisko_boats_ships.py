@@ -4,7 +4,6 @@ import math
 import lowisko_smooth as smooth
 from lowisko_boats import (CREAM, DARK, GOLD, GOLD_DARK, GOLD_LIGHT, IRON, IRON_DARK, IRON_LIGHT, OAK, PINE, ROPE, ROPE_DARK, WARM, WHITE,
                            Ship, coat, lit, outfit, shade, tones)
-from lowisko_boats_first import kuter
 
 # ---------------------------------------------------------------- tools of a shipyard
 
@@ -24,6 +23,9 @@ def skin(part, lines, colour, thick=.6, lap=0, inner=0, mirror=True, edge=False)
             plank = smooth.board(low[0], a[j + 1], low[1], b[j + 1], thick + i % 2 * .04, tone, (1, .01, 0), .12)
             east = smooth.matrix(plank.turn)[0][0] >= 0
             sides = ["east" if east else "west"]
+            if j == len(a) - 2:  # where the rail falls, the plank must not look out over it
+                fall = abs(smooth.long(smooth.less(a[j + 1], low[0])) - smooth.long(smooth.less(b[j + 1], low[1]))) / 4
+                plank.high = (plank.high[0], plank.high[1] - fall, plank.high[2])
             if j >= (inner(i) if callable(inner) else inner):
                 sides.append("west" if east else "east")
             if lap and j > 1:
@@ -80,13 +82,11 @@ def disc(part, middle, radius, thick, colour, axis=0, sides=("east",), rim=None,
 
 
 def pole(part, a, b, radius, colour, ends=(), over=0, mirror=False):
-    """A round bar: two square ones, one of them turned by half a corner."""
+    """A round bar with eight sides: four flat bars, each turned by one corner more."""
     flat = max(range(3), key=lambda k: abs(b[k] - a[k]))
-    names = (("west", "east"), ("down", "up"), ("north", "south"))
-    sides = tuple(s for k in range(3) if k != flat for s in names[k]) + tuple(ends)
-    side = radius * 1.7
-    for roll in (0, 45):
-        part.bar(a, b, side, side, colour, roll, sides, over + (roll and .02), mirror)
+    sides = (("north", "south") if flat == 1 else ("up", "down")) + tuple(ends)
+    for k in range(4):
+        part.bar(a, b, 2 * radius * math.tan(math.pi / 8), 2 * radius, colour, 45 * k, sides, over, mirror)
 
 
 def path(part, points, wide, thick, colour, sides=smooth.SIDES, over=.3, mirror=False):
@@ -422,14 +422,129 @@ def podwodna():
     return s
 
 
-def like(ship, name, unit, seats):
-    """Only until the ship has a shape of its own."""
-    ship.name, ship.unit, ship.seats = name, unit, seats
-    return ship
-
+# ---------------------------------------------------------------- the trawler
 
 def trawler():
-    return like(kuter(), "trawler", 10.5 / 46, [(0, 6, 4), (7, 6, -5), (-7, 6, -5)])
+    """A ship that works: a high bow, the bridge in front and a frame of pipes at the stern with a drum full of net."""
+    s = Ship("trawler", 10.5 / 46, 44, 17.8)
+    s.coats = ["#2a6db3", "#f59a23", "#e4572e"]
+    h = s.part("kadlub", (0, 14, 0))
+    blue, pipe, roof = coat(0, .7, .85, 1), coat(1, .72, .88, 1), coat(2, .8, 1)
+    red, deck = ("#7c2a24", "#93342b"), 2.8
+    shape = [(.6, -4.6), (5.8, -3.5), (8.1, .4), (8.7, 3.2), (8.8, 5.8)]
+    stem = [(-3.4, 14.5), (-1.4, 17.4), (2, 19.4), (7.2, 21.3), (12.6, 22.7)]
+    lines = []
+    for f in (1, .95, .85, .7, .5, .27):
+        bend = f ** 2.6
+        lines.append([(x * (1 - bend) ** .7 + .3, y + (high - y) * bend, -4 - f * (far - 4)) for (x, y), (high, far) in zip(shape, stem)])
+    for g in (0, .55, 1):
+        lines.append([(x * (1 - (.4, .2, .11, .08, .08)[j] * g ** 2), y + (3, 1.8, 0, -.2, -.3)[j] * g ** 2, -4 + g * 25)
+                      for j, (x, y) in enumerate(shape)])
+    skin(h, lines, lambda i, j: (red[0], red[1], blue[2], blue[2])[j], .7, 0, 2)
+    path(h, [rib[2] for rib in lines], (.7, .7), (1.2, 1.2), WHITE, RAIL, .12, True)
+    rail = [rib[-1] for rib in lines]
+    path(h, rail, (1.2, 1.2), (.8, .8), WHITE, RAIL, .2, True)
+    path(h, [(0, -1.6, 20.6), (0, -4.8, 6), (0, -4.8, -6), (0, -3.7, -14.8), (0, 1, -19.2), (0, 7.6, -21.6), (0, 13, -22.8)],
+         (1.2, 1.4), (1.2, 1.3), blue[0], ("west", "east", "down", "north", "up"))
+    h.slat((-7.4, -1.4, 20.7), (7.4, .8, 21.2), red[1], sides=("south",))
+    h.slat((-8, .6, 20.7), (8, 5.8, 21.3), blue[2], sides=("south", "north", "up"))
+    h.slat((-8.4, 5.2, 20.5), (8.4, 6, 21.7), WHITE)
+    floor(h, across(lines, deck), deck, (-8.6, -4.5, 0, 4, 6.4, 8.8, 11.2, 13.6, 16, 18.4, 20.8), PINE, spare=.1)
+    floor(h, across(lines, 6.8), 6.8, (-20.6, -19, -17, -15, -12.8, -10.6, -8.4), PINE, spare=0)
+    for i, (p, q) in enumerate(zip(rail[:3], rail[1:4])):  # a cover over the tip of the bow
+        h.bar((0, p[1] - .1, p[2]), (0, q[1] - .1, q[2]), p[0] + q[0] - .5, .5, PINE[i], sides=("up", "south") if i == 2 else ("up",), over=.1)
+    h.slat((-8.6, deck, -8.9), (8.6, 6.8, -8.5), blue[0], sides=("south",))
+    # the house, white with warm windows
+    h.slat((-5.8, 2.6, -8.6), (5.8, 9.6, 4.4), WHITE, sides=("west", "east", "north", "south"))
+    h.slat((-6.3, 9.3, -9), (6.3, 9.9, 4.8), "#d9d4c4", sides=smooth.SIDES)
+    h.slat((-5.9, 2.7, -8.7), (5.9, 4, 4.5), blue[1], sides=("west", "east", "south"))
+    for z in (-5.6, -1.6):
+        disc(h, (5.7, 7, z), 1.45, .8, GOLD, 0, ("east",), rim=GOLD_DARK, mirror=True, below=False)
+        disc(h, (5.75, 7, z), .95, .8, WARM, 0, ("east",), mirror=True)
+    disc(h, (5.8, 6.6, 2.4), 1.7, .7, "#f3603a", 0, ("east",), rim=WHITE, mirror=True, below=False)
+    disc(h, (5.85, 6.6, 2.4), .8, .7, WHITE, 0, ("east",), mirror=True)
+    h.slat((-1.3, 2.8, 4.3), (1.3, 8.4, 4.7), "#2b5a8c", sides=("south", "west", "east"))
+    h.slat((-.7, 6, 4.4), (.7, 7.6, 4.8), WARM, sides=("south",))
+    # the bridge: one looks through its windows, because the captain sits inside
+    h.slat((-5.4, 9.9, -8.4), (5.4, 12.2, -8), WHITE, sides=("north", "south", "up"))
+    h.slat((5, 9.9, -8.4), (5.4, 12.2, 1), WHITE, sides=("east", "west", "up"), mirror=True)
+    h.slat((-5.4, 9.9, .8), (5.4, 17.4, 1.2), WHITE, sides=("north", "south", "west", "east"))
+    h.slat((-5.4, 11.5, -8.5), (5.4, 12.1, -7.9), blue[2], sides=("north",))
+    h.bar((5.1, 12, -8.2), (5.1, 17.4, -9.6), .7, .7, WHITE, sides=("west", "east", "north", "south"), mirror=True)
+    h.slat((4.85, 12.2, -4), (5.4, 17.4, -3.2), WHITE, sides=("west", "east", "north", "south"), mirror=True)
+    for a, b in ((-8.6, -4), (-3.2, .9)):
+        h.slat((5.1, 12.2, a), (5.2, 17.4, b), lit("#ffd98a70"), sides=("west", "east"), mirror=True)
+    h.slat((-3, 13, 1), (3, 16, 1.3), WARM, sides=("south",))
+    h.slat((-6.3, 17.3, -10.6), (6.3, 18.1, 2.2), roof[1])
+    h.slat((-5.2, 18, -9.4), (5.2, 18.6, 1.2), roof[0], sides=("up", "north", "west", "east", "south"))
+    h.slat((-1.4, 12.2, -8), (1.4, 13, -6.8), DARK[2], sides=("up", "south", "west", "east"))
+    h.slat((-3.8, 16.6, -10.9), (-2.4, 17.9, -10.3), lit("#fff6cf"), sides=("north", "west", "east", "down", "up"), mirror=True)
+    # the funnel and the mast
+    pole(h, (0, 9.6, 3), (0, 20, 4.2), 2.1, blue[2])
+    pole(h, (0, 16.4, 3.8), (0, 18.6, 4.05), 2.25, pipe[2])
+    pole(h, (0, 19.6, 4.16), (0, 21, 4.3), 2.3, "#22262e", ("up",))
+    s.places["smoke"] = (0, 21.5, 4.4)
+    pole(h, (-3.2, 18.4, -1), (-3.2, 30, -1), .5, IRON_LIGHT)
+    h.bar((-6, 26, -1), (-.4, 26, -1), .5, .5, IRON_LIGHT)
+    h.slat((-6.4, 26.2, -1.4), (-5.6, 27.2, -.6), lit("#ff5a46"))
+    h.slat((-.8, 26.2, -1.4), (0, 27.2, -.6), lit("#59f7a1"))
+    h.slat((-3.7, 30, -1.5), (-2.7, 31.2, -.5), lit("#fff6cf"))
+    h.slat((.8, 18.5, -5.4), (3.2, 20.4, -3), WHITE)
+    # the bow: an anchor on both sides, a pipe rail and rust where the water runs off
+    x, z = 5.6, -16.4
+    h.bar((x + 1.2, 7.8, z), (x + .5, 5, z + .3), .6, .5, IRON_DARK, mirror=True)
+    h.bar((x + .3, 5.4, z - 1.8), (x + 1.6, 5.2, z + 1.6), .6, .8, IRON_DARK, mirror=True)
+    pulpit = [(p[0] - .2, p[1] + 2.4, p[2] + .4) for p in rail[:6]]
+    path(h, pulpit, (.4, .4), (.4, .4), IRON_LIGHT, over=.1, mirror=True)
+    for p, q in zip(rail[1:6:2], pulpit[1::2]):
+        h.bar(p, q, .4, .4, IRON_LIGHT, sides=("west", "east", "north", "south"), mirror=True)
+    side = [(p[2], p[0]) for p in (rib[3] for rib in lines)]
+    for z, low in ((-9.6, 1.6), (-1, 2), (7.6, 1.4), (15.4, 1.8)):
+        x = at(side, z)
+        h.slat((x - .5, low, z), (x + .12, 5.2, z + .7), "#a0592c", sides=("east",), mirror=True)
+        h.slat((x - .5, low + 1.6, z + .7), (x + .1, 5.2, z + 1.3), "#8a4a26", sides=("east",), mirror=True)
+    # the gear for the net
+    path(h, [(7, 3, 12.6), (7, 13, 15), (6.4, 20, 18)], (1.1, 1.1), (1.1, 1.1), lambda i: pipe[1 + i], over=.4, mirror=True)
+    h.bar((7, 3, 20.4), (6.5, 19.4, 18.2), 1, 1, pipe[1], mirror=True)
+    h.bar((-7.4, 20.2, 18.2), (7.4, 20.2, 18.2), 1.4, 1.4, pipe[2])
+    h.bar((-6.8, 13.4, 15.2), (6.8, 13.4, 15.2), .8, .8, pipe[1])
+    for x in (4.6,):
+        h.slat((x - .7, 17, 17.6), (x + .7, 19.4, 18.8), IRON_DARK, mirror=True)
+    net = ("#1f7a55", "#2c9a6b", "#3fbf86")
+    disc(h, (0, 7.6, 15.4), 3.5, 10, net[1], 0, (), rim=net[0])
+    for x in (-3.2, 0, 3.2):  # layers of net on the drum
+        disc(h, (x, 7.6, 15.4), 3.8, 1.5, net[2], 0, ("west", "east"), rim=net[1])
+    disc(h, (5.4, 7.6, 15.4), 4.5, .7, pipe[2], 0, ("east", "west"), rim=pipe[0], mirror=True)
+    h.slat((5.2, 7, 14.8), (7.2, 8.2, 16), IRON, sides=("east", "up", "north", "south", "down"), mirror=True)
+    sheets = [((11, 16.2, 4.6), (19.6, 17.9, 4.6)), ((19.8, 19.1, 4.6), (9, 21.9, 4)), ((9, 21.9, 4), (.6, 23.2, 2.8))]
+    for (y0, z0, w0), (y1, z1, w1) in sheets:
+        wide = (w0 + w1) / 2
+        h.bar((0, y0, z0), (0, y1, z1), wide * 2, .1, net[1] + "78", sides=("north", "south"))
+        for k in range(-2, 3):
+            h.bar((w0 * k / 2, y0, z0), (w1 * k / 2, y1, z1), .35, .35, net[k % 2 + 1], sides=("north", "south") + ("west", "east") * (abs(k) > 1))
+        for k in range(3):
+            t = (k + .5) / 3
+            y, z, w = y0 + (y1 - y0) * t, z0 + (z1 - z0) * t, w0 + (w1 - w0) * t
+            h.bar((-w, y, z), (w, y, z), .3, .3, net[2 - k % 2], sides=("north", "south"))
+    for y, z, w in ((9, 22.1, 4.2), (1, 23, 2.9)):
+        for x in (-w, 0, w):
+            h.slat((x - .8, y - .8, z - .8), (x + .8, y + .8, z + .7), "#ff7a2f", (45, 0, 0))
+    # crates with fish and ice, buoys on the rail
+    for x, z, turn, box, fish in ((-5.2, 5.4, 4, "#3f86c6", "#f56a8f"), (5, 9.6, -5, "#e9e4d4", "#45c9f2"), (-5.2, 10.4, 8, "#d8402f", "#ffb52e")):
+        h.slat((x - 2, deck, z - 1.5), (x + 2, deck + 2, z + 1.5), box, (0, turn, 0), smooth.SIDES[:2] + smooth.SIDES[3:])
+        h.slat((x - 1.6, deck + 1.9, z - 1.1), (x + 1.6, deck + 2.15, z + 1.1), "#dff6ff", (0, turn, 0), ("up",))
+        h.slat((x - 1.2, deck + 2, z - .5), (x + 1.2, deck + 2.7, z + .4), fish, (0, turn + 25, 0), smooth.SIDES[:2] + smooth.SIDES[3:])
+    for z in (6.6, 10.4):
+        h.bar((9.2, 5.8, z), (9.4, 4, z), .3, .3, ROPE, sides=("east", "south"), mirror=True)
+        h.slat((8.7, 1.6, z - 1), (10.1, 4.2, z + 1), "#ff7a2f", mirror=True)
+        h.slat((8.65, 2.6, z - 1.05), (10.15, 3.3, z + 1.05), WHITE, sides=("east", "north", "south"), mirror=True)
+    r = s.part("radar", (2, 21, -4.2), "RADAR")
+    r.bar((2, 20.2, -4.2), (2, 21.4, -4.2), .8, .8, IRON)
+    r.slat((-1.6, 21.2, -4.7), (5.6, 22.4, -3.7), WHITE)
+    r.slat((-1.65, 21.6, -4.75), (5.65, 22, -4.5), roof[1], sides=("north", "west", "east"))
+    s.seats = [(0, 10.9, -3.6), (5, 5, 6.6), (-5, 5, 7.8)]
+    outfit(s, naped=(5.8, 4, 21.4), ladownia=(0, deck, 8), latarnia=(3.6, 9.9, 3.2), echosonda=(3.4, 9.9, -6), wyciagarka=(0, 6.8, -14))
+    return s
 
 
 SHIPS = (smocza, trawler, podwodna, piracki)
