@@ -54,8 +54,6 @@ def chetonik():
            bands((-7, pale), (-4, dark), (-2, [(3, "#ffc42e"), (-5, sun), (-9, pale)]), (6, "#ff9a2e")), soft=2)
     f.ray((-5, -1.6), (-12.6, -2.4), 2.2, "#ffb52e", 2)
     f.ray((-12.2, -2.4), (-14, -2.6), 2.3, dark, 2.1)
-    for z, y in ((-1, -1), (0, -3), (1, -5)):
-        f.mark(y, z, y + .7, z + 4, "#ffb52e", 32)
     f.disc(3.05, 3.4, 3, 2.5, .1, "#ffffff", "x", 1, mirror=True)  # a painted eye at the wrong end: nobody knows where it will swim to
     f.disc(3.2, 3.4, 3, 1.5, .1, dark, "x", 1, mirror=True, rims=False)
     fin, tip = ("#ffc93c", "#ffd95e"), "#ff9a2e"
@@ -94,7 +92,7 @@ def trabka():
     f.disc(0, 0, -2, 2.8, 14, gold, "z", 0)
     for z, r, tone in ((-15.4, 3.4, deep), (-17, 4.4, gold), (-18.4, 5.4, light), (-19.6, 6.6, gold)):  # the horn
         f.disc(0, 0, z, r, .8, tone, "z")
-    f.disc(0, 0, -20.4, 4.8, .06, "#a8501a", "z", 1)
+    f.disc(0, 0, -20.5, 4.8, .06, "#a8501a", "z", 1)
     for z in (-6, 9):
         f.disc(0, 0, z, 3.3, .7, deep, "z")
     f.disc(0, 0, 12.4, 2, 1.4, gold, "z")
@@ -454,9 +452,9 @@ def bojownik():
     f.web([(7.4, 1.6 * math.sin(a)) for a in ways], [(6.6 + 16.6 * math.cos(a), 17 * math.sin(a)) for a in ways], 7, veil, gold, True, tip=.12)
     for a in ways:  # the eyes of a peacock
         z, y = 6.6 + 11.4 * math.cos(a), 11.6 * math.sin(a)
-        f.disc(.62, y, z, 2.2, .08, gold, "x", 1, True, True, rims=False)
-        f.disc(.72, y, z, 1.6, .08, "#5fc8ff", "x", 1, True, True, rims=False)
-        f.card((.8, y - .7, z - .7), (.9, y + .7, z + .7), "#2a2f9f", ("east",), True)
+        f.disc(.86, y, z, 2.2, .08, gold, "x", 1, True, True, rims=False)
+        f.disc(.96, y, z, 1.6, .08, "#5fc8ff", "x", 1, True, True, rims=False)
+        f.card((1, y - .7, z - .7), (1.18, y + .7, z + .7), "#2a2f9f", ("east",), True)
     f.web([(-3, 3.6), (4, 2.6)], [(-3, 10), (.4, 13), (4, 13), (7, 11)], 4, (navy, "#5a7af0"), gold)
     f.web([(-3, -3.6), (4, -2.6)], [(-3, -9), (.4, -12.6), (4, -13), (7, -11)], 4, (navy, "#5a7af0"), gold)
     f.ray((1.6, -3, -5), (2.4, -11.6, -2), 1, gold, 1, mirror=True)

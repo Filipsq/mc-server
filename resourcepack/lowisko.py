@@ -124,9 +124,9 @@ class Fish:
             way, w = smooth.one(smooth.less(b, a)), pick(wide)
             near = [smooth.one(smooth.less(middles[k], middles[i])) for k in (i - 1, i + 1) if 0 <= k < n]
             turn = tuple(p + (q - p) * (1 - tip) for p, q in zip(a, b))
-            parts = [(a, turn, colour, 0, False), (turn, b, edge, .1, True)] if edge else [(a, b, colour, 0, True)]
+            parts = [(a, turn, colour, 0, False), (turn, b, edge, .08, True)] if edge else [(a, b, colour, 0, True)]
             for p, q, tone, more, last in parts:
-                slat = smooth.bar(p, q, thick + i % 3 * .1 + more, w * (1.02 if more else 1), pick(tone), roll)
+                slat = smooth.bar(p, q, thick + i % 6 * .16 + more, w * (1.02 if more else 1), pick(tone), roll)
                 rows, seen = smooth.matrix(slat.turn), []
                 for side, step in SIDES.items():
                     out = tuple(smooth.dot(row, step) for row in rows)
@@ -148,11 +148,13 @@ class Fish:
 
     def disc(self, x, y, z, radius, half, colour, axis="y", ends=2, tail=False, mirror=False, squash=1.0, turn=0, rims=True):
         """An eight-cornered plate or drum out of four crossed bars, round and light: half is half of its thickness along its
-        axis. ends: how many of its flat sides are seen (1 is the upper, front or outer one). squash makes it longer in x. Without rims it is
+        axis. ends: how many of its flat sides are seen (1 is the upper, front or outer one, -1 the other). colour may be a list
+        that the bars take turns with. squash makes it longer in x. Without rims it is
         only paint."""
         low, high = {"y": ("down", "up"), "x": ("west", "east"), "z": ("south", "north")}[axis]
         k = radius * math.tan(math.pi / 8)
         for i in range(4):
+            tone = colour[i % len(colour)] if isinstance(colour, (list, tuple)) else colour
             if axis == "y":
                 size, spin, edges = (k, half + i * .02, radius), (turn, i * 45, 0), ("north", "south")
             elif axis == "x":
@@ -164,9 +166,25 @@ class Fish:
                     break
                 a, b = ((1, .5), (.5, 1), (.8, .8))[i]
                 size, spin, edges = (radius * squash * a, half + i * .02, radius * b), (turn, 0, 0), ("north", "south", "east", "west")
-            sides = (edges if rims else ()) + ((high, low) if ends == 2 else (high,) if ends else ())
-            slat = smooth.Slat(tuple(p - q for p, q in zip((x, y, z), size)), tuple(p + q for p, q in zip((x, y, z), size)), colour, spin, sides)
+            sides = (edges if rims else ()) + {2: (high, low), 1: (high,), 0: (), -1: (low,)}[ends]
+            slat = smooth.Slat(tuple(p - q for p, q in zip((x, y, z), size)), tuple(p + q for p, q in zip((x, y, z), size)), tone, spin, sides)
             self.slats["ogon" if tail else "cialo"] += [slat, slat.mirrored()] if mirror else [slat]
+
+    def cone(self, middle, rings, colour, axis="y", tail=False):
+        """A round wall of smooth plates, eight from ring to ring: rings are (way along the axis, radius). Only the outside is
+        drawn, so it suits glass, where every face behind another one can be seen."""
+        place = {"y": lambda c, s, at: (c, at, s), "z": lambda c, s, at: (c, s, at)}[axis]
+        for (a, r1), (b, r2) in zip(rings, rings[1:]):
+            half = (r1 + r2) / 2 * math.tan(math.pi / 8)
+            for i in range(8):
+                c, s = math.cos(i * math.pi / 4), math.sin(i * math.pi / 4)
+                points = [tuple(m + v for m, v in zip(middle, place(c * r - s * h, s * r + c * h, at)))
+                          for at, r in ((a, r1), (b, r2)) for h in (-half, half)]
+                out = place(c, s, 0)
+                slat = smooth.board(*points, .1, colour, out)
+                rows = smooth.matrix(slat.turn)
+                slat.sides = (max(SIDES, key=lambda side: smooth.dot(tuple(smooth.dot(row, SIDES[side]) for row in rows), out)),)
+                self.slats["ogon" if tail else "cialo"].append(slat)
 
     def snake(self, line, colour, belly=None, crest=None, tail=None, x=0, mirror=False, first=True, share=.34):
         """A smooth bent body or arm through points (z, y, height, width) or (x, z, y, height, width): one bar from point to point, belly
