@@ -4,7 +4,7 @@ import math
 import lowisko_smooth as smooth
 from lowisko_boats import (CREAM, DARK, GOLD, GOLD_DARK, GOLD_LIGHT, IRON, IRON_DARK, IRON_LIGHT, OAK, PINE, ROPE, ROPE_DARK, WARM, WHITE,
                            Ship, coat, lit, outfit, shade, tones)
-from lowisko_boats_first import fregata, kuter
+from lowisko_boats_first import kuter
 
 # ---------------------------------------------------------------- tools of a shipyard
 
@@ -98,6 +98,8 @@ def path(part, points, wide, thick, colour, sides=smooth.SIDES, over=.3, mirror=
         part.bar(a, b, wide[0] + (wide[1] - wide[0]) * k, thick[0] + (thick[1] - thick[0]) * k, tone, 0, seen, over, mirror)
 
 
+RAIL = ("west", "east", "north", "south", "up")
+
 # ---------------------------------------------------------------- the ship of the Vikings
 
 def smocza():
@@ -115,9 +117,8 @@ def smocza():
         lines.append([(x * (1 - bend) ** .78 + .25, y + (high - y) * bend, t * far) for (x, y), (high, far) in zip(middle, ends)])
     skin(h, lines, lambda i, j: wood[(j * 2 + i % 2) % 4] if j < 4 else green[2], .5, .45, 2)
     rail = [rib[-1] for rib in lines]
-    for a, b in zip(rail, rail[1:]):
-        h.bar(a, b, 1.1, .7, green[1], sides=("west", "east", "up"), over=.2, mirror=True)
-    floor(h, across(lines, 1.4), 1.4, (-12.4, -10, -7.6, -5.1, -2.6, -.1, 2.4, 4.9, 7.4, 9.9, 12.4), PINE, spare=-.35)
+    path(h, rail, (1.1, 1.1), (.7, .7), green[1], RAIL, .2, True)
+    floor(h, across(lines, 1.4), 1.4, (-12.4, -10, -7.6, -5.1, -2.6, -.1, 2.4, 4.9, 7.4, 9.9, 12.4), PINE, spare=-.6)
     for k in (-1, 1):  # a small deck at both ends
         floor(h, across(lines, 6), 6, [z * k for z in ((18.4, 16.8, 15, 13, 11) if k < 0 else (11, 13, 15, 16.8, 18.4))], OAK, spare=0)
         h.slat((-4.5, 1, 11.4 * k), (4.5, 5.9, 11 * k), wood[0], sides=("north" if k > 0 else "south",))
@@ -188,6 +189,161 @@ def smocza():
     return s
 
 
+# ---------------------------------------------------------------- the ship of the pirates
+
+BONE, INK = "#f6f1e2", "#15151a"
+
+
+def skull(part, middle, k):
+    """A white skull over two crossed bones on a sail or a flag, to be seen from both sides; k: its size."""
+    x, y, z = middle
+
+    def bit(x1, y1, x2, y2, deep, colour, turn=0):
+        part.slat((x + x1 * k, y + y1 * k, z - deep), (x + x2 * k, y + y2 * k, z + deep), colour, (0, 0, turn), ("north", "south"))
+
+    for turn in (32, -32):
+        bit(-7.4, -2.6, 7.4, -1.2, .3 + turn / 2000, BONE, turn)
+        for end in (-7, 7):  # the knobs of the bone
+            c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+            u, v = end * c, end * s - 1.9
+            bit(u - 1.2, v - 1.2, u + 1.2, v + 1.2, .28, BONE, 45 + turn)
+    bit(-3.6, -.2, 3.6, 4.4, .4, BONE)
+    bit(-2.6, -1.2, 2.6, 5.4, .42, BONE)
+    bit(-1.9, -3.4, 1.9, 0, .4, BONE)
+    for side in (-1, 1):
+        bit(side * 1.7 - 1, .5, side * 1.7 + 1, 2.5, .47, INK, side * -10)
+        bit(side * .75 - .16, -3.4, side * .75 + .16, -1.9, .47, INK)
+    bit(-.45, -.9, .45, .2, .47, INK)
+
+
+def cloth(part, rows, half, panels, colours, narrow=1.0):
+    """A square sail full of wind: rows [(y, z), …] from its top; narrow: how wide the top is against the foot."""
+    wide = 2 * half / panels
+    for r, ((y0, z0), (y1, z1)) in enumerate(zip(rows, rows[1:])):
+        k = narrow + (1 - narrow) * r / max(1, len(rows) - 2)
+        for i in range(panels):
+            x = (-half + wide * (i + .5)) * k
+            edge = (("west",) if i == 0 else ()) + (("east",) if i == panels - 1 else ())
+            part.bar((x, y0, z0), (x, y1, z1), wide * k, .3, colours[i % len(colours)], 0, ("north", "south") + edge, .1)
+
+
+def piracki():
+    """Dark wood, much gold and black sails: the ship for who has found all treasures."""
+    s = Ship("piracki", 11 / 46, 40, 19)
+    s.coats = ["#74452b", "#e0a62f", "#33343f"]
+    h = s.part("kadlub", (0, 14, 0))
+    wood = coat(0, .66, .82, .92, 1)
+    gold = coat(1, .7, .86, 1)
+    sail = coat(2, .78, 1)
+    shape = [(.6, -4), (5.4, -2.7), (8, -.4), (9, 2.2), (9.1, 4.6), (8.7, 7)]
+    stem = [(-2.6, 11), (-.8, 13.8), (1.6, 15.4), (4.4, 16.3), (7.2, 16.9), (10.2, 17.3)]
+    lines = []
+    for f in (1, .93, .8, .58, .3):
+        bend = f ** 2.6
+        lines.append([(x * (1 - bend) ** .72 + .3, y + (high - y) * bend, -4 - f * (far - 4)) for (x, y), (high, far) in zip(shape, stem)])
+    for g in (0, .46, .73, 1):
+        lines.append([(x * (1 - (.5, .4, .3, .22, .17, .15)[j] * g ** 2), y + (2.6, 2, 1.2, .6, .5, .5)[j] * g ** 2, -4 + g * (22 + j * .4))
+                      for j, (x, y) in enumerate(shape)])
+    skin(h, lines, lambda i, j: wood[(0, 1, 2, 1, 3)[j]] if (i + j) % 2 else wood[(0, 1, 2, 2, 2)[j]], .7, 0, 3)
+    rail = [rib[-1] for rib in lines]
+    path(h, rail, (1.3, 1.3), (.8, .8), gold[2], RAIL, .2, True)
+    path(h, [rib[3] for rib in lines], (.9, .9), (.6, .6), gold[1], RAIL, .15, True)  # a gold line under the guns
+    path(h, [(0, -1.4, 19), (0, -3.7, 6), (0, -4.2, -6), (0, -2.8, -11.3), (0, 1.4, -15.9), (0, 7, -17.4), (0, 11.2, -17.9)], (1.2, 1.4), (1.3, 1.6), wood[0],
+         ("west", "east", "down", "north", "up"))
+    floor(h, across(lines, 3), 3, (-14.4, -12, -9.6, -7.2, -4.8, -2.4, 0, 2.4, 4.8, 7.4), OAK, spare=-.55)
+    # the castle at the stern: two steps up
+    up = [lines[-3:], lines[-2:]]
+    low = [[r[-1], (r[-1][0] - .2, 11.4, r[-1][2] + .3)] for r in up[0]]
+    top = [[r[1], (r[1][0] - .3, 14.6, r[1][2] + .5)] for r in low[1:]]
+    skin(h, low, wood[2], .7, 0, 0)
+    skin(h, top, wood[3], .7, 0, 0)
+    for a, b, tone in ((low[0][1], low[1][1], gold[2]), (top[0][1], top[1][1], gold[2]), (low[1][1], low[2][1], gold[1])):
+        h.bar(a, b, 1.2, .7, tone, over=.25, mirror=True)
+    h.bar(top[0][0], top[0][1], .9, .9, gold[2], mirror=True)
+    deck = [(7, 8.2), (20, 7.6)]
+    floor(h, deck, 8, (7, 9.4, 11.8, 14.2, 16.6), OAK)
+    h.slat((-7.2, 7.5, 16.6), (7.2, 10.4, 20), OAK[2], sides=("up", "north"))
+    h.slat((-8.2, 3, 6.9), (8.2, 8, 7.3), wood[1], sides=("north",))
+    h.slat((-8.4, 7.5, 6.5), (8.4, 8.3, 7.4), gold[1], sides=("up", "north", "down"))
+    h.slat((-1.5, 3, 6.6), (1.5, 6.8, 7), DARK[1], sides=("north", "up", "west", "east"))
+    h.slat((3, 4.4, 6.7), (5.4, 6.7, 7), WARM, sides=("north",), mirror=True)
+    h.slat((2.7, 4.1, 6.8), (5.7, 7, 7), gold[1], sides=("north",), mirror=True)
+    # the mirror of the stern with its windows
+    for y0, y1, w0, back in ((-1.4, 4.4, 6, 18.4), (4.4, 8.2, 7.5, 19.6), (8.2, 14.4, 7.2, 20.2)):
+        h.slat((-w0, y0, back - .5), (w0, y1, back + .3), wood[1 if y0 < 4 else 2], sides=("south", "north", "up") if y0 > 8 else ("south",))
+    for y, w, back in ((4.2, 8, 19.6), (8.4, 7.8, 20.4), (14.2, 7.4, 20.5)):
+        h.slat((-w, y - .4, back - .3), (w, y + .4, back + .9), gold[2], sides=("south", "up", "down", "west", "east"))
+    for y, xs in ((6.3, (-4.8, -1.6, 1.6, 4.8)), (11.2, (-4, 0, 4))):
+        for x in xs:
+            h.slat((x - 1.2, y - 1.4, 19), (x + 1.2, y + 1.4, 20.75), gold[1], sides=("south",))
+            h.slat((x - .85, y - 1.05, 19), (x + .85, y + 1.05, 20.8), WARM, sides=("south",))
+    h.slat((-4.6, 14.6, 20.2), (4.6, 16, 21), wood[3])
+    h.slat((-2.4, 15.8, 20.1), (2.4, 17.2, 21.1), gold[2])
+    for y, z in ((15, 21),):  # the two lanterns
+        h.slat((5.8, y, z - .4), (6.6, y + 1.6, z + .4), IRON_DARK, mirror=True)
+        h.slat((5.2, y + 1.6, z - 1), (7.2, y + 4.2, z + 1), WARM, mirror=True)
+        h.slat((4.9, y + 4.2, z - 1.3), (7.5, y + 4.8, z + 1.3), gold[2], mirror=True)
+        h.slat((5.6, y + 4.8, z - .6), (6.8, y + 5.6, z + .6), gold[1], mirror=True)
+    # the guns
+    for z in (-8.4, -4, .4, 4.8):
+        x = at(across(lines, 3.6), z)
+        h.slat((x - .3, 2.8, z - 1.2), (x + .15, 5, z + 1.2), INK, sides=("east", "north", "south"), mirror=True)
+        h.bar((x - .5, 3.8, z), (10.3, 3.8, z), 1.1, 1.1, IRON_DARK, sides=("up", "down", "north", "south"), mirror=True)
+        h.slat((9.6, 3.1, z - .7), (10.4, 4.5, z + .7), {"": IRON, "east": INK}, sides=("east", "up", "down", "north", "south"), mirror=True)
+        h.slat((x, 4.9, z - 1.2), (x + 1.7, 5.3, z + 1.2), "#b3262e", (0, 0, 32), ("up", "down", "east"), mirror=True)
+    for z in (10.2, 15.6):  # windows in the sides of the castle
+        x = at([(r[0][2], r[0][0]) for r in low], z)
+        h.slat((x - .5, 8.3, z - 1.5), (x + .02, 10.9, z + 1.5), gold[1], sides=("east",), mirror=True)
+        h.slat((x - .5, 8.7, z - 1.1), (x + .1, 10.5, z + 1.1), WARM, sides=("east",), mirror=True)
+    h.slat((-.4, -2.6, 19.4), (.4, 4, 22.4), wood[0], (-6, 0, 0), ("west", "east", "south", "down"))  # the rudder
+    # the bowsprit and the mermaid under it
+    h.bar((0, 8.6, -14), (0, 13.6, -23.2), 1.2, 1.2, DARK[2])
+    h.slat((-.8, 12.9, -23.6), (.8, 14.3, -22.2), gold[2], (28, 0, 0))
+    sea = ("#1c7f74", "#25a08f", "#2fb8a2")
+    path(h, [(0, -.2, -15.3), (0, 2.2, -17.2), (0, 4.4, -18.4), (0, 6.2, -19)], (1, 2.2), (.9, 1.9), lambda i: sea[i])
+    h.slat((.1, -1.6, -16.4), (2, -.8, -14.8), sea[2], (0, 0, -30), mirror=True)
+    h.bar((0, 6, -19), (0, 8.7, -20.2), 1.9, 1.5, gold[2])
+    h.slat((-1, 8.7, -21.8), (1, 10.8, -19.8), "#f2c79c", (8, 0, 0))
+    h.slat((.3, 9.6, -21.95), (.7, 10.1, -21.7), INK, (8, 0, 0), ("north",), mirror=True)
+    h.slat((-1.25, 10.3, -21.7), (1.25, 11.3, -19.3), "#c4452c", (8, 0, 0))
+    h.slat((-1.25, 6.6, -19.6), (1.25, 10.9, -18.7), "#a93824", (-16, 0, 0), ("west", "east", "down", "south"))
+    h.bar((1, 8.2, -19.8), (2.7, 6.6, -17), .6, .6, "#f2c79c", sides=("west", "east", "up", "down"), mirror=True)
+    # the wheel, a chest full of gold, barrels
+    h.bar((2.4, 8, 9.4), (2.4, 10, 9.4), .7, .7, DARK[2])
+    disc(h, (2.4, 10.6, 9.9), 1.7, .4, gold[1], 2, ("north", "south"), rim=gold[0])
+    h.slat((-2, 10.4, 17.2), (2, 12.4, 19.4), DARK[3], sides=("north", "west", "east", "up"))
+    h.slat((-1.7, 12.2, 17.5), (1.7, 13, 19), GOLD_LIGHT, sides=("north", "up", "west", "east"))
+    h.slat((-2, 12.4, 19.2), (2, 14.4, 19.8), DARK[2], (-20, 0, 0))
+    h.slat((-2.1, 11.6, 17), (2.1, 12.1, 17.3), GOLD)
+    for part, z, tall in ((h, -9, 0), (h, 2, 0)):
+        for dz in (1.4, 4.4):
+            h.bar((8.4, 7.2, z + dz), (.9, 30 if z < 0 else 34, z + .6), .28, .28, ROPE_DARK, mirror=True)
+    h.bar((0, 13.4, -22.8), (0, 33, -9.4), .28, .28, ROPE_DARK)
+    for name, z, course, upper in (("fok", -9, 10.4, 7), ("grot", 2, 11.4, 8)):
+        m = s.part(name, (0, 24, z), "SAIL")
+        up = 0 if z < 0 else 2.6
+        pole(m, (0, 3, z), (0, 39 + up * 1.6, z), .85, DARK[2])
+        for y, half in ((28.6 + up, course + .8), (38 + up * 1.4, upper + .8)):
+            m.bar((-half, y, z - 1.2), (half, y, z - 1.2), 1, 1, DARK[3], 45)
+        cloth(m, [(28.4 + up, z - 1.5), (26.2 + up, z - 3.4), (16.2 + up, z - 3.4), (14.9 + up, z - 2.5)], course, 5, sail)
+        cloth(m, [(37.6 + up * 1.4, z - 1.4), (35 + up * 1.4, z - 3.2), (30.4 + up, z - 2.6)], upper, 3, sail)
+        skull(m, (0, 22 + up, z - 3.4), .8)
+    m.slat((-2, 31.6 + 2.2, 0), (2, 34.4 + 2.2, 4), wood[2])
+    flag = s.part("flaga", (0, 43, 2), "FLAG")
+    flag.bar((0, 43, 2), (0, 49.6, 2), .5, .5, gold[1])
+    flag.slat((-.12, 44, 2.2), (.12, 49, 9.6), sail[1], sides=("west", "east", "up", "south", "down"))
+    flanks = ("west", "east")
+    for turn in (35, -35):
+        flag.slat((-.18, 45.2, 3.2), (.18, 45.8, 8.6), BONE, (turn, 0, 0), flanks)
+    flag.slat((-.22, 45.9, 4.6), (.22, 48.2, 7.2), BONE, sides=flanks)
+    flag.slat((-.22, 45, 5.1), (.22, 46, 6.7), BONE, sides=flanks)
+    for z in (5, 6.1):
+        flag.slat((-.26, 46.4, z), (.26, 47.2, z + .7), INK, sides=flanks)
+    s.seats = [(2.6, 9.4, 13.4), (-3.4, 9.4, 13.4), (5, 5, 2), (-5, 5, 2), (5, 5, -7), (-5, 5, -7)]
+    outfit(s, naped=(3.6, .8, 20.4), ladownia=(0, 3, -2.6), latarnia=(-6.4, 8, 9), echosonda=(5.6, 8, 9.4), wyciagarka=(0, 3, -12))
+    return s
+
+
 def like(ship, name, unit, seats):
     """Only until the ship has a shape of its own."""
     ship.name, ship.unit, ship.seats = name, unit, seats
@@ -200,10 +356,6 @@ def trawler():
 
 def podwodna():
     return like(kuter(), "podwodna", 8.5 / 46, [(0, 7, 4), (7, 7, -5), (-7, 7, -5)])
-
-
-def piracki():
-    return like(fregata(), "piracki", 11 / 46, [(3, 10, 18), (-4, 10, 18), (5, 5, -12), (-5, 5, -12), (5, 5, -4), (-5, 5, -4)])
 
 
 SHIPS = (smocza, trawler, podwodna, piracki)
