@@ -11,84 +11,122 @@ from lowisko_boats import (CREAM, DARK, GOLD, GOLD_DARK, IRON, IRON_DARK, IRON_L
 def tratwa():
     """Barrels and planks tied together, with a sail out of an old blanket."""
     s = Ship("tratwa", 1 / 11, 44, 34)
+    s.coats, s.blunt = ["#a9793f", "#6b4327", "#f2e4c4"], .86
+    staves, dark, cloth = coat(0, .8, 1, .9), coat(1, .8, 1), coat(2, .9, 1, .82)
     h = s.part("kadlub", (0, 9, 0))
     for side in (-1, 1):
-        for k in (-1, 0, 1):
-            barrel(h, 2, (side * 11, 0), k * 15 - 7, k * 15 + 6, 5, OAK if (k + side) % 2 else tones("#8e6236", .86, .94, 1))
-    for i, x in enumerate(range(-17, 17, 4)):
-        ends = (-22 + int(noise(i, 1, 1) * 4), 21 - int(noise(i, 2, 1) * 4))
-        wood = (PINE, OAK, tones("#b58a5a", .9, .97, 1.04), tones("#8f6a44", .9, 1, 1.08))[int(noise(i, 5, 2) * 4)]
-        cut = ends[0] + 12 + int(noise(i, 7, 7) * 18)
-        h.put(x, 5, ends[0], x + 2, 6, cut, wood[0])
-        h.put(x, 5, cut + 1, x + 2, 6, ends[1], wood[2])
-        h.put(x + 3, 5, ends[0] + 1, x + 3, 5, ends[1] - 1, shade(wood[0], .72))
-    for z in (-18, 15):  # beams across, tied with rope
-        h.put(-18, 7, z, 17, 8, z + 1, DARK[2])
-        for x in (-15, -7, 1, 9, 15):
-            h.put(x, 6, z - 1, x, 9, z + 2, ROPE if x % 4 == 1 else ROPE_DARK)
-    barrel(h, 1, (0, 8), 7, 12, 5)
-    h.put(-4, 13, 4, 3, 13, 11, lambda x, y, z: "#b8463a" if x // 2 % 2 else "#d9695a")
-    h.put(-16, 7, 3, -11, 8, 8, ROPE)
-    h.cut(-14, 7, 5, -13, 8, 6)
-    h.both(16, 9, 15, 17, 12, 16, DARK[1])
+        for k in (-1, 0, 1):  # barrels, one behind the other
+            z = k * 14.6
+            ends = [("north",), (), ("south",)][k + 1]
+            kit.rod(h, 2, (side * 11, 0), z - 6.9, z + 6.9, 5, staves if k else staves[::-1], "#6e4b28", ends=ends)
+            for at in (-5.2, 4):
+                kit.rod(h, 2, (side * 11, 0), z + at, z + at + 1.2, 5.25, IRON_DARK)
+        for z, sides in ((-21.75, "north"), (21.55, "south")):
+            h.slat((side * 11 - 3.6, -.5, z), (side * 11 + 3.6, .5, z + .2), IRON_DARK, sides=(sides,))
+    woods = PINE[2], OAK[2], "#b58a5a", PINE[1], "#a5744a", OAK[3], PINE[3], "#b58a5a", OAK[2]
+    for i, wood in enumerate(woods):  # the deck: every plank is a little different
+        x, front, behind = -17 + i * 3.8, -22 + (i * 5 % 4) * .8, 21.6 - (i * 7 % 5) * .8
+        lift = (i * 3 % 4) * .1
+        h.slat((x, 5, front), (x + 3.55, 6.6 + lift, behind), {"up": wood, "": shade(wood, .8)}, (0, (i * 5 % 3 - 1) * .7, 0), sides=kit.OPEN + ("down",))
+        for z in (-19.4,):  # nails
+            h.slat((x + 1.4, 6.5, z), (x + 2, 6.8 + lift, z + .6), IRON_DARK, sides=("up",))
+    for z in (-16.4, 14):  # beams across, tied with rope
+        h.slat((-18, 6.6, z), (18, 8.6, z + 2), dark[1], sides=kit.OPEN)
+        for x in (-14.6, -7, .8, 8.4, 15):
+            h.slat((x - .7, 6.4, z - .4), (x + .7, 9, z + 2.4), ROPE, (0, 8 if x > 0 else -8, 0), sides=kit.OPEN)
+    # the barrel the captain sits on, with a cushion
+    kit.rod(h, 1, (0, 8), 6.6, 13, 4.6, tones("#a9793f", 1, .86), DARK[1])
+    for y in (7.4, 11):
+        kit.rod(h, 1, (0, 8), y, y + 1, 4.8, IRON_DARK)
+    kit.rod(h, 1, (0, 8), 12.8, 14, 4.2, ["#d9584a", "#b8463a"], "#e0685a")
+    # a coil of rope, a crate with apples, a life belt on the post at the stern
+    kit.ring(h, 1, (-12, 2.6), 6.6, 7.8, 2.6, 1.4, ROPE, sides=("up", "east", "west", "north", "south"))
+    kit.ring(h, 1, (-12, 2.6), 7.8, 8.8, 2.2, 1.2, ROPE_DARK, sides=("up", "east", "west", "north", "south"))
+    h.slat((-15.6, 6.6, -8), (-9.4, 11, -2.6), OAK[1], (0, 9, 0), sides=kit.AROUND)
+    h.slat((-15.9, 8, -8.3), (-9.1, 9.2, -2.3), DARK[3], (0, 9, 0), sides=kit.AROUND)
+    h.slat((-15.2, 10, -7.6), (-9.8, 10.4, -3), DARK[0], (0, 9, 0), sides=("up",))
+    for x, z, tone in ((-14, -6.6, "#d8402f"), (-11.4, -5.6, "#e2603c"), (-13.4, -4.2, "#8fc04a"), (-11, -3.9, "#d8402f")):
+        h.slat((x - 1.1, 9.8, z - 1.1), (x + 1.1, 11.8, z + 1.1), tone, (0, 30, 0), sides=kit.OPEN)
+    for x in (-16.4, 16.4):
+        h.slat((x - 1, 6.6, 17), (x + 1, 13, 19), dark[0], sides=kit.OPEN)
+    kit.ring(h, 2, (-16.4, 10), 19, 20, 2, 1.3, WHITE, sides=("south", "north", "east", "west", "up", "down"))
     m = s.part("zagiel", (-7, 29, -8), "SAIL")
-    m.put(-8, 7, -9, -7, 47, -8, DARK[2])
-    m.put(-19, 43, -11, 4, 44, -10, DARK[3])
-    patch = {}
-    for y in range(26, 43):
-        belly = round(3 * math.sin(math.pi * (y - 25) / 18))
-        for x in range(-18 + (y == 31), 3 - (y == 37)):
-            c = CREAM if (x + 40) % 6 else "#dccda6"
-            if 30 <= y <= 36 and -16 <= x <= -10:
-                c = "#c8503a" if y not in (30, 36) and x not in (-16, -10) else "#8f3427"
-            if 35 <= y <= 40 and -4 <= x <= 1:
-                c = "#4a7fb5" if y not in (35, 40) and x not in (-4, 1) else "#31597f"
-            if 27 <= y <= 30 and -5 <= x <= -1:
-                c = "#e2b23e"
-            patch[x, y, -11 - belly] = c
-    m.cubes.update(patch)
-    m.put(-18, 8, -12, -18, 26, -12, ROPE)
-    m.put(2, 8, -12, 2, 26, -12, ROPE)
-    m.put(-8, 48, -9, -7, 48, -8, GOLD)
+    kit.mast(m, -7, -8, 6.6, 48, 2.2, dark[0], thin=.8)
+    m.bar((-20, 43, -9.6), (6, 44.4, -9.6), 1.8, 1.8, dark[1])
+    m.slat((-8.8, 41.8, -10.8), (-5.2, 45.4, -6.6), ROPE, (0, 0, 20), sides=kit.AROUND)
+    m.slat((-8, 48, -9), (-6, 49.6, -7), GOLD, sides=kit.OPEN)
+    m.slat((-7.15, 45.6, -7), (-6.85, 48, 1.6), "#d8402f", sides=("east", "west", "up", "down", "south"))
+    spot = kit.cloth(m, lambda t: (-18.4, 3.4), (26, 43), 3.4, -10, lambda r, c: cloth[(r + c) % 2], back=cloth[2])
+    for x, wide, down in ((-16.6, 3.2, 1.6), (-10.4, 5, .8), (-3, 4, 2.2), (1.6, 2.6, .9)):  # its torn edge
+        m.slat((x - wide / 2, 26 - down, spot(x, 26)[2] + .02), (x + wide / 2, 26.8, spot(x, 26)[2] + .28), cloth[1], sides=("north", "south", "down"))
+    for x, y, wide, high, tone, edge, roll in ((-13, 33.4, 6.4, 6.6, "#c8503a", "#8f3427", 4), (-1.4, 37.6, 5.4, 5.6, "#4a7fb5", "#31597f", -5), (-2.6, 29, 4.8, 3.6, "#e2b23e", "#a97f22", 7)):
+        z = spot(x, y)[2] + .1
+        lean = math.degrees(math.atan2(spot(x, y + 1)[2] - spot(x, y - 1)[2], 2))
+        for grow, colour, thick in ((.45, edge, .6), (0, tone, .74)):
+            m.slat((x - wide / 2 - grow, y - high / 2 - grow, z - thick), (x + wide / 2 + grow, y + high / 2 + grow, z + thick), colour, (lean, 0, roll), sides=("north", "south"))
+    for x in (-18, 3):
+        m.bar((x, 26.6, spot(x, 27)[2] + .3), (x + (1 if x < 0 else -1), 9, -12), .5, .5, ROPE, sides=kit.AROUND)
     o = s.part("ster", (0, 13, 21), "RUDDER")
-    o.put(-1, 12, 7, 0, 13, 35, PINE[1])
-    o.put(-1, 9, 36, 0, 16, 44, OAK[2])
+    o.bar((0, 13, 13.4), (0, 13, 36), 1.5, 1.5, PINE[2])
+    o.slat((-.9, 11.9, 12.6), (.9, 14.1, 16.6), dark[0])
+    o.slat((-.6, 9.2, 35.4), (.6, 16.8, 44), OAK[3])
+    o.slat((-.75, 9.1, 41.4), (.75, 16.9, 42.8), "#d8402f", sides=("east", "west", "up", "down"))
     s.seats = [(0, 14, 8)]
-    outfit(s, naped=(11, 8, 19), ladownia=(12, 7, 3), latarnia=(14, 7, -19), echosonda=(7, 7, -12), wyciagarka=(-11, 7, 12))
+    outfit(s, naped=(9, 7, 20.6), ladownia=(11.4, 6.8, 2), latarnia=(14, 6.8, -19.4), echosonda=(7, 6.8, -11.6), wyciagarka=(-11, 6.8, 9.6))
     return s
 
 
 def lodz():
     """A rowing boat, painted like those in every fishing village, with two oars that work."""
     s = Ship("lodz", 5.2 / 46, 46, 20)
-    h = s.part("kadlub", (0, 9, 0))
-    def side(x, y, z, t):
-        if y <= 0: return "#b23a2e" if y > -3 else "#8f2d24"
-        if y <= 2: return WHITE
-        return ("#2f9c95", "#2a8d87", "#35a8a0")[int(noise(0, y, z // 9) * 3)]
-    h.hull(46, 10.5, lambda t: -5 + 3 * max(0, .25 - t) * 4, 1, lambda t: 7 + 5 * max(0, .4 - t) ** 1.5 * 4 + max(0, t - .8) * 6,
-           side, lambda x, y, z: PINE[x // 3 % 4], stern=.72, rail=DARK[2])
-    for z in (-13, -5, 9, 19):  # ribs
-        for y in range(2, 7):
-            xs = [x for (x, yy, zz) in h.cubes if yy == y and zz == z]
-            if xs and max(xs) - min(xs) > 4:
-                h.cubes[min(xs) + 1, y, z] = h.cubes[max(xs) - 1, y, z] = DARK[2]
-    for z, w in ((-11, 8), (2, 9), (14, 8)):  # benches
-        h.put(-w, 5, z, w - 1, 6, z + 4, lambda x, y, zz, z=z: PINE[(zz - z) % 3])
-    h.both(10, 8, -1, 11, 9, 0, IRON_DARK)
-    h.put(-3, 2, -19, 2, 3, -15, ROPE)
-    h.cut(-1, 3, -17, 0, 3, -17)
-    h.put(-1, 11, -22, 0, 12, -21, GOLD)
+    s.coats = ["#3abcb1", "#6b4327"]
+    sea, wood, red, inside = coat(0, .74, .86, 1), coat(1, .82, 1), "#b23a2e", PINE[0]
+    h = s.part("kadlub", (0, 9, -.6))
+    stations = [(-21.4, .5, 12.4, 2.6), (-17.6, 4.6, 10.9, 4), (-11, 8, 9.2, 5), (-3, 10, 8.1, 5), (6, 10.4, 7.6, 5), (14, 9.6, 7.8, 4.6), (21.8, 7.6, 8.8, 3.4)]
+    # every plank lies over the edge of the one below it, as on a real one
+    under = kit.lines(stations, [(-1, .3, -3.4), (0, .8, -.8), (.22, .86, -.3)])
+    kit.skin(h, under, [red, WHITE, PINE[0]], inner=0)
+    for k, (low, high, a, b) in enumerate(((.2, .5, .86, .95), (.48, .77, .93, 1), (.75, 1, .98, 1.03))):
+        row = kit.lines(stations, [(low, a, .2 + k * .5), (high, b, .7 + k * .5)])
+        kit.skin(h, row, [sea[k], inside if k else PINE[1]], thick=.8)
+    g = kit.lines(stations, [(-1, .3, -3.4), (0, .8, -.8), (.5, .92, .7), (1, 1.03, 1.7)])
+    kit.strake(h, g, 3, 1.5, .9, wood[1], lift=.25)
+    kit.stem(h, g, 1.1, 1.3, wood[0])
+    kit.transom(h, g, [red, sea[1], sea[2]], post=wood[0])
+    h.slat((-5.4, 5.6, 22.3), (5.4, 6.4, 22.8), WHITE, sides=("south",))
+    h.slat((-7.9, 8.4, 21.5), (7.9, 9.4, 22.7), wood[1])
+    kit.deck(h, g, 1.5, -20.4, 21.6, tones("#c89a5a", .86, .94), PINE[0], wide=2.6, inset=.1, edging=2.4)
+    for z in (-13.6, -7, 9.2, 17.8):  # ribs
+        x, y = kit.beam(g, z, 1), kit.beam(g, z, 7.6)
+        h.bar((x - .9, .8, z), (y - .9, 8, z), .7, .9, DARK[2], sides=("west", "north", "south"), mirror=True)
+    for z, y in ((-11.6, 5), (2, 6), (14, 6)):  # benches out of two boards
+        for k in (0, 1):
+            half = kit.beam(g, z + k * 2.6 + (0 if z < 0 else 2.6), y + .8) - .7
+            h.slat((-half, y, z + k * 2.6), (half, y + 1, z + 2.4 + k * 2.6), PINE[2 + k], sides=("up", "north", "south", "down"))
+        h.slat((-.8, .8, z + 1.6), (.8, y, z + 3), DARK[2], sides=kit.AROUND)
+    h.slat((-4.2, 9.4, -19), (4.2, 10, -15), PINE[2], (-6, 0, 0), sides=("up", "south"))  # the little deck at the bow
+    kit.ring(h, 1, (0, -16.8), 9.9, 10.5, 1.2, .8, ROPE, sides=("up", "east", "west", "north", "south"))
+    h.bar((0, 11.6, -22.6), (0, 13.6, -23), 1, 1, GOLD, sides=kit.OPEN)
+    # what lies in it: a bucket and a coil of rope
+    kit.rod(h, 1, (4.4, 9.8), 1.5, 5, 1.8, ["#7f8fa0", "#98a8b8"], "#3d4a58")
+    kit.ring(h, 1, (-4.2, -4), 1.4, 2.3, 2, 1.2, ROPE, sides=("up", "east", "west", "north", "south"))
+    kit.ring(h, 1, (-4, -3.8), 2.3, 3.1, 1.6, 1, ROPE_DARK, sides=("up", "east", "west", "north", "south"))
     for name, k in (("wioslo_prawe", 1), ("wioslo_lewe", -1)):
-        o = s.part(name, (11 * k, 9, 0), "OAR_RIGHT" if k > 0 else "OAR_LEFT")
-        def bar(x1, y1, z1, x2, y2, z2, colour):
-            o.put(x1, y1, z1, x2, y2, z2, colour) if k > 0 else o.put(-1 - x2, y1, z1, -1 - x1, y2, z2, colour)
-        bar(4, 9, 0, 27, 9, 0, PINE[2])
-        bar(4, 9, 0, 6, 9, 0, DARK[2])
-        bar(26, 9, -1, 33, 9, 1, WHITE)
-        bar(30, 9, -1, 31, 9, 1, "#d8402f")
+        h.slat((k * 10.8 - .9, 7.6, -1.1), (k * 10.8 + .9, 9, 1.1), IRON_DARK, sides=kit.OPEN)
+        o = s.part(name, (11 * k, 9.4, 0), "OAR_RIGHT" if k > 0 else "OAR_LEFT")
+        def piece(x1, x2, high, wide, colour, sides=smooth.SIDES):
+            o.slat((x1 * k, 9.4 - high / 2, -wide / 2), (x2 * k, 9.4 + high / 2, wide / 2), colour, sides=sides)
+        side = "east" if k > 0 else "west"
+        around = ("up", "down", "north", "south")
+        piece(3.6, 7, .9, .9, DARK[2])
+        piece(7, 27, .75, .75, PINE[3], around)
+        piece(10, 12, 1.05, 1.05, "#8f3427", around)
+        piece(26, 28, .6, 1.8, WHITE, around + ("west" if k > 0 else "east",))
+        piece(27.8, 30, .5, 2.8, WHITE, around + ("west" if k > 0 else "east",))
+        piece(30, 32, .5, 2.8, "#d8402f", around)
+        piece(32, 34, .5, 2.8, WHITE, around + (side,))
     s.seats = [(0, 7, 4), (0, 7, 16)]
-    outfit(s, naped=(0, 9, 20), ladownia=(0, 2, -6), latarnia=(0, 9, -20), echosonda=(5, 7, -9), wyciagarka=(-5, 7, 11))
+    outfit(s, naped=(0, 9.2, 22), ladownia=(0, 1.5, -5), latarnia=(0, 10, -19.6), echosonda=(5, 6, -9), wyciagarka=(-4.6, 7, 11.4))
     return s
 
 

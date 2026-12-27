@@ -231,6 +231,7 @@ class Ship:
         self.name, self.unit, self.length, self.width = name, unit, length, width
         self.parts, self.seats, self.places, self.fitted = [], [], {}, {}
         self.coats = []  # the colours from the shipyard of what coat() paints
+        self.blunt = 0  # how wide it is right at the front, 0 for a pointed bow (only for the white water)
 
     def part(self, name, joint=(0, 0, 0), motion="STILL"):
         part = Part(name, joint, motion)
@@ -248,7 +249,7 @@ class Ship:
         def edge(z):
             """Half of the width of the hull at the water: pointed in front, a little narrower at the stern."""
             t = (z + 15) / 30
-            return half * (math.sin(math.pi / 2 * min(1, max(0, t) / .5)) ** .85 if t < .5 else 1 - .16 * max(0, (t - .6) / .4) ** 2)
+            return half * (max(self.blunt, math.sin(math.pi / 2 * min(1, max(0, t) / .5)) ** .85) if t < .5 else 1 - .16 * max(0, (t - .6) / .4) ** 2)
 
         def streak(x1, z1, x2, z2, wide, layer, colour, sides=("up",), mirror=True):
             """One flat slat; the layers lie three hundredths of a block above each other."""
@@ -271,6 +272,8 @@ class Ship:
             streak(wave(z) + .3, z, wave(to) + .95, to, wide, 1, colour, ("up", "east"))
         for z, to, wide, colour, layer in ((14.8, 21.4, 1.5, pale, .7), (20.6, 26.6, 1.1, blue, .4)):
             streak(wave(z) - 1.4, z, wave(to) - 1.7, to, wide, layer, colour)
+        if self.blunt:
+            streak(half * .3, -15.6, half * self.blunt, -15.3, 1.3, 1, white)
         x = edge(15)
         # the wash: long strips side by side, which open like a fan and end where they like
         count = 5
