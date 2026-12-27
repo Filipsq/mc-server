@@ -200,7 +200,17 @@ final class GroundbaitTest {
     void thePicturesOfTheWindowsCanBePaintedForEverybody() {
         for (Groundbait kind : Groundbait.values()) {
             assertTrue(WindowArt.lines(WindowArt.Size.S, kind.words, 150).size() <= 3, kind.words);
+            Journal journal = new Journal();
+            String far = GroundbaitWindow.best(journal, kind);
+            journal.sights.add(kind.island().id());
+            String near = GroundbaitWindow.best(journal, kind);
+            assertTrue(near.endsWith(kind.island().of), near);
+            assertEquals(kind != Groundbait.OKRUSZKI, far.endsWith("dalszej wyspy"), far);
+            for (String title : List.of(near, far)) {
+                assertTrue(WindowArt.width(WindowArt.Size.M, title) <= 150, title);
+            }
         }
+        assertTrue(WindowArt.width(WindowArt.Size.S, GroundbaitWindow.HELPS) <= 150);
         for (Thrower tool : Thrower.values()) {
             assertTrue(WindowArt.lines(WindowArt.Size.S, tool.words, 150).size() <= 3, tool.words);
         }

@@ -188,13 +188,13 @@ final class Angler {
             left /= 2;
             Sounds.siren(player);
             player.sendActionBar(Texts.text("<#5fe0c8><b>Śpiew syreny</b> <white>woła następną rybę"));
-        } else if (!again) {
+        } else if (!again && !grounds().small()) {
             bait();
         }
         trailAngle = random.nextDouble() * Math.PI * 2;
     }
 
-    /** Says how much fresh bait is left, and once that there is no more. */
+    /** Says how much fresh bait is left, and once that there is no more. The small fish near an island take none of it. */
     private void bait() {
         if (journal.bait > 0) {
             player.sendActionBar(Texts.text("<#6beb6b>Świeża przynęta: <white>jeszcze " + Words.fish(journal.bait)));

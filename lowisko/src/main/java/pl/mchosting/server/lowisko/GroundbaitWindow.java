@@ -20,6 +20,9 @@ final class GroundbaitWindow extends Window {
 
     private static final int MIDDLE = 28;
 
+    /** Below everything that is told about a kind. */
+    static final String HELPS = "Rzuć na morze. Pomaga też kolegom obok.";
+
     private final Window before;
 
     /** Either a kind or a tool is chosen; the other one is null. */
@@ -107,7 +110,7 @@ final class GroundbaitWindow extends Window {
             art.picture("pol_niebieski", 107, 25);
             art.middle(WindowArt.Size.M, 113, 51.5, "Użyj", WindowArt.WHITE);
         }
-        words(art, "Najlepsza na: " + best(kind), kind.words, "Rzuć na otwarte morze. Kolegom też pomaga.");
+        words(art, best(journal, kind), kind.words, HELPS);
     }
 
     private void tool(WindowArt art) {
@@ -135,8 +138,8 @@ final class GroundbaitWindow extends Window {
     }
 
     /** Where a kind pays best. An island that the player has never seen keeps its name for itself. */
-    private String best(Groundbait one) {
-        return Voyage.knows(journal, one.island()) ? one.island().label : "dalszą wyspę";
+    static String best(Journal journal, Groundbait one) {
+        return "Dobra koło " + (Voyage.knows(journal, one.island()) ? one.island().of : "dalszej wyspy");
     }
 
     /** From one side of the circle to the other: "11" and not "11.0". */
@@ -147,8 +150,8 @@ final class GroundbaitWindow extends Window {
 
     private static void gives(WindowArt art, int top, String label, int value, int most) {
         art.text(WindowArt.Size.S, top, 68, label, WindowArt.SOFT);
-        art.picture("tor", top, 107);
-        art.bar("pasek", top + 1, 108, value * 40 / most, 0x5FE06B);
+        art.picture("tor_krotki", top, 107);
+        art.bar("pasek", top + 1, 108, value * 31 / most, 0x5FE06B);
         art.right(WindowArt.Size.S, top, 165, "+" + value + "%", value > 0 ? WindowArt.GREEN : WindowArt.SOFT);
     }
 
@@ -273,7 +276,7 @@ final class GroundbaitWindow extends Window {
     private List<String> lore(Groundbait one) {
         List<String> lore = new ArrayList<>();
         lore.add(Groundbaits.works(one));
-        lore.add("<gray>Najlepsza na: <white>" + best(one));
+        lore.add("<gray>" + best(journal, one));
         int left = journal.pantry.left(one);
         if (left > 0) {
             lore.add("<#6beb6b>✔ Masz " + left + " " + Words.form(left, "porcję", "porcje", "porcji"));

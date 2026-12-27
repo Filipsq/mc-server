@@ -105,7 +105,8 @@ final class NetWindow extends Window {
         art.text(WindowArt.Size.M, 133, 13, "Kliknij rybę, by ją zatrzymać", WindowArt.GOLD);
         art.text(WindowArt.Size.S, 146, 13, "Ryb z gwiazdką rybak nie weźmie.", WindowArt.WHITE);
         art.text(WindowArt.Size.S, 156, 13, "Zostaną z Tobą, na przykład do akwarium.", WindowArt.WHITE);
-        art.text(WindowArt.Size.S, 166, 13, "Bardzo duży okaz: rybak płaci o 40% więcej.", WindowArt.SOFT);
+        art.text(
+                WindowArt.Size.S, 166, 13, "Za bardzo duży okaz da o " + Prices.BIG_PAYS + "% więcej.", WindowArt.SOFT);
         int extra = Shop.extra(journal);
         art.text(
                 WindowArt.Size.S,
