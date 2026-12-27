@@ -53,16 +53,15 @@ final class RaceWindow extends Window {
             double x = 7.25 + one.ordinal() * 18;
             art.picture(one == track ? "wybrana" : "karta", 35, x);
             art.picture("strona_znak_" + AlbumWindow.sign(Page.of(one.island)), 37, x + 1.75);
-            gem(art, 46, x + 11, journal.races.medal(one));
+            gem(art, 41, x + 12, journal.races.medal(one));
         }
         double ghost = 7.25 + (GHOST - FIRST) * 18;
         art.picture(journal.races.ghosts ? "karta_rzadka" : "karta", 35, ghost);
-        art.right(WindowArt.Size.S, 35, 149, "Duch", WindowArt.SOFT);
         art.right(
                 WindowArt.Size.S,
-                44,
+                41,
                 149,
-                journal.races.ghosts ? "płynie" : "śpi",
+                journal.races.ghosts ? "Duch płynie" : "Duch śpi",
                 journal.races.ghosts ? WindowArt.GREEN : WindowArt.SOFT);
         art.picture("nisza", 54, 7).picture("opis", 54, 63);
         art.text(WindowArt.Size.M, 58, 68, track.label, WindowArt.WHITE);
