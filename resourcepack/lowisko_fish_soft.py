@@ -15,7 +15,7 @@ import lowisko_fish as first
 import lowisko_fish_kit as kit
 import lowisko_smooth as smooth
 from lowisko import EYE, SHINE, bump
-from lowisko_giants import FIN, PLATE, STICK, between, curve, plank
+from lowisko_giants import FIN, PLATE, STICK, between, close, curve, plank
 
 HOLLOW, GLASS = "hollow", "glass"  # cubes that are only remembered: inside a body, and inside one that can be looked through
 
@@ -434,55 +434,6 @@ def split(f, behind=None):
     f.skins = [("ogon" if s[1] in away else s[0], *s[1:]) for s in f.skins]
 
 
-GRID = [(u, v) for u in (-.96, 0, .96) for v in (-.96, 0, .96)]
-
-
-def close(slats, solid):
-    """Draws the ends of strips that one can see after all, and leaves out the sides that are inside of something."""
-    turned = [(slat, smooth.matrix(slat.turn)) for slat in slats]
-
-    def within(p, but):
-        if tuple(math.floor(v) for v in p) in solid:
-            return True
-        for slat, rows in turned:
-            if slat is not but and math.dist(p, slat.about) < 40:
-                off = smooth.less(p, slat.about)
-                local = [sum(rows[i][k] * off[i] for i in range(3)) + slat.about[k] for k in range(3)]
-                if all(low <= v <= high for low, v, high in zip(slat.low, local, slat.high)):
-                    return True
-        return False
-
-    seen = {}
-    for slat, rows in turned:
-        middle, half = between(slat.low, slat.high, .5), [(b - a) / 2 for a, b in zip(slat.low, slat.high)]
-        sides = []
-        for side in smooth.SIDES:
-            axis, way = looks(side)
-            others = [i for i in range(3) if i != axis]
-            def spots(far):
-                for u, v in GRID:
-                    local = list(middle)
-                    local[axis] += way * (half[axis] + far)
-                    for i, k in zip(others, (u, v)):
-                        local[i] += half[i] * k
-                    off = smooth.less(local, slat.about)
-                    yield tuple(sum(rows[i][k] * off[k] for k in range(3)) + slat.about[i] for i in range(3))
-            hidden = all(within(p, slat) for p in spots(.03))
-            if side in slat.sides:
-                if not (hidden and all(tuple(math.floor(v) for v in p) in solid for far in (0, .9) for p in spots(far))):
-                    sides.append(side)
-            elif not hidden:
-                sides.append(side)
-        seen[id(slat)] = sides
-    for slat, _ in turned:
-        slat.sides = tuple(seen[id(slat)])
-
-
-def looks(side):
-    """The axis that a side looks along, and in which direction."""
-    return {"west": (0, -1), "east": (0, 1), "down": (1, -1), "up": (1, 1), "north": (2, -1), "south": (2, 1)}[side]
-
-
 def finish(f):
     """Leaves out what is hidden in a body and turns the cubes that are left into boxes."""
     solid = {n: {p for p, c in cubes.items() if c != GLASS and "~" not in c} for n, cubes in (("cialo", f.body), ("ogon", f.tail))}
@@ -499,7 +450,9 @@ def finish(f):
                     continue
             shown.append(slat)
         f.slats[n] = shown
-        close([slat for slat in shown if id(slat) not in skins and "~" not in slat.tone(slat.sides[0])], solid[n])
+        inside = lambda p, cubes=solid[n]: tuple(math.floor(v) for v in p) in cubes
+        close([slat for slat in shown if id(slat) not in skins and "~" not in slat.tone(slat.sides[0])], inside, inside)
+        f.slats[n] = [slat for slat in shown if slat.sides]
     for n, cubes in (("cialo", f.body), ("ogon", f.tail)):
         cubes = {p: c for p, c in cubes.items() if c != GLASS}
         hollow = {p for p, c in cubes.items() if c == HOLLOW}

@@ -87,7 +87,7 @@ class Giant:
     """long: cubes from the nose to the tail."""
 
     def __init__(self, long):
-        self.long, self.parts, self.rig, self.cuts = long, {}, [], ()
+        self.long, self.parts, self.rig, self.cuts, self.flesh, self.scales = long, {}, [], (), [], set()
 
     def part(self, name, parent=None, pivot=(0, 0, 0), axis="y", swing=0.0, phase=0.0):
         self.parts[name] = []
@@ -115,13 +115,19 @@ class Giant:
         lap: so much the end of a ring stands out over the next one, like plates of an armour, with the colour lip(z, angle).
         scale(z, angle, row): the colour of a pointed scale on this side, or None."""
         self.rings, self.power, self.sides = (top, bottom, wide), power, sides
+        before = {name: len(slats) for name, slats in self.parts.items()}
         # Where the fish bends, each part reaches a little into the one before, so that there is flesh in the gap and not air.
         rows = [(z0, z1, part or self.link((z0 + z1) / 2), lap, 0) for z0, z1 in zip(zs, zs[1:])]
         if part is None:
             rows += [(cut - 6, cut + .5, f"c{i + 1}", 0, -1) for i, cut in enumerate(self.cuts) if zs[0] < cut < zs[-1]]
+        self.flesh += [(where, z0, z1, self.rings, power, grow) for z0, z1, where, _, grow in rows]
         x, y, z = self.at(zs[0], 0)
         high = curve(top, (z + self.long / 2) / self.long) - curve(bottom, (z + self.long / 2) / self.long)
         self.add((0, y, z - .05), (0, y, z + .8), x * 1.9, high * .94, (0, 1, 0), tone(z, 0), ("start",), part or self.link(z))  # the tip of the nose
+        x, y, z = self.at(zs[-1], 0)
+        if x < 4 and not self.inside((0, y, z + 1)):  # and the end of the tail
+            high = curve(top, (z + self.long / 2) / self.long) - curve(bottom, (z + self.long / 2) / self.long)
+            self.add((0, y, z - .8), (0, y, z + .05), x * 1.8, high * .9, (0, 1, 0), tone(z, 0), ("end",), part or self.link(z))
         for row, (z0, z1, where, over, grow) in enumerate(rows):
             near, far = [self.at(z0, a, grow) for a in sides], [self.at(z1, a, over + grow) for a in sides]
             faces = ("out", "end") if over else ("out",)
@@ -150,6 +156,7 @@ class Giant:
                 pointed = scale and grow == 0 and scale((z0 + z1) / 2, lone, row)
                 if pointed:
                     self.point(between(start, end, .56), smooth.less(end, start), out, min(broad, z1 - z0) * .56, thick / 2 + .22, pointed, where, not middle)
+        self.scales |= {id(slat) for name, slats in self.parts.items() for slat in slats[before[name]:]}
 
     def point(self, middle, way, out, size, high, colour, part, both=False, faces=("out", "end", "right", "left")):
         """A square that stands on its corner: a pointed scale, half a tooth, a spot. size: from its middle to a corner."""
@@ -166,6 +173,15 @@ class Giant:
         a, h, w = math.radians(angle), max((up - low) / 2 + grow, .3), max(w + grow, .3)
         c, s = math.cos(a), math.sin(a)
         return w * abs(c) ** (2 / self.power), (up + low) / 2 + h * math.copysign(abs(s) ** (2 / self.power), s), z
+
+    def inside(self, p, part=None):
+        """Whether a place is in the body, or in the piece of it that belongs to one part."""
+        for where, z0, z1, rings, power, grow in self.flesh:
+            if z0 <= p[2] <= z1 and part in (None, where):
+                up, low, w = (curve(points, (p[2] + self.long / 2) / self.long) for points in rings)
+                if (abs(p[0]) / max(w + grow, .3)) ** power + (abs(p[1] - (up + low) / 2) / max((up - low) / 2 + grow, .3)) ** power < .9:
+                    return True
+        return False
 
     def on(self, z, angle, lift=0.0):
         """A place on the flat sides of the skin and the direction out of it there."""
@@ -554,6 +570,9 @@ def kalamarnica():
     for i, (x, y) in enumerate(((7, 4), (8.4, -1), (6, -5.6), (2.4, 6.4), (2.2, -7))):
         arm(x, y, i, 3.6, 58 if i % 2 == 0 else 54, deep if i % 2 else red)
     arm(10.4, 1, .4, 2.4, 58, bright, True)
+    for wide, high in ((13, 6.6), (11, 9.4), (8, 11.4)):  # between its arms is a beak
+        g.add((0, -high / 2 - .1, 13.4 - high * .02), (0, high / 2 - .1, 13.4 - high * .02), wide, 1, (0, 0, 1), deep, ("out",), "c1")
+    g.point((0, 0, 13.6), (0, 1, 0), (0, 0, 1), 2.6, 1.6, "#2b1018", "c1", faces=FIN)
     g.eye(6.6, .6, 3.4, "#ffd25e", part="c1")
     return g
 
@@ -684,23 +703,68 @@ GIANTS = {"sum_olbrzym": sum_olbrzym, "tunczyk": tunczyk, "manta": manta, "rekin
           "murena": murena, "rekin_zar": rekin_zar, "kalamarnica": kalamarnica, "megalodon": megalodon, "pletwal": pletwal, "lewiatan": lewiatan}
 
 
+LOOKS = {"west": (0, -1), "east": (0, 1), "down": (1, -1), "up": (1, 1), "north": (2, -1), "south": (2, 1)}
+GRID = [(u, v) for u in (-.96, 0, .96) for v in (-.96, 0, .96)]
+
+
+def close(slats, near, sure):
+    """Draws the sides of planks that one can see after all, and leaves out the ones that are inside of another plank or deep in
+    the body. near(p) and sure(p): whether a place is in the body, as it lies still and however it bends."""
+    turned = [(slat, smooth.matrix(slat.turn), smooth.long(smooth.less(slat.high, slat.low)) / 2) for slat in slats]
+    seen = []
+    for slat, rows, size in turned:
+        others = [(s, r) for s, r, far in turned if s is not slat and math.dist(s.about, slat.about) < far + size]
+
+        def covered(p):
+            for other, r in others:
+                off = smooth.less(p, other.about)
+                if all(low <= sum(r[i][k] * off[i] for i in range(3)) + other.about[k] <= high for k, (low, high) in enumerate(zip(other.low, other.high))):
+                    return True
+            return False
+
+        middle, half, sides = between(slat.low, slat.high, .5), [(b - a) / 2 for a, b in zip(slat.low, slat.high)], []
+        for side, (axis, way) in LOOKS.items():
+            flat = [i for i in range(3) if i != axis]
+
+            def spots(far):
+                for k in GRID:
+                    local = list(middle)
+                    local[axis] += way * (half[axis] + far)
+                    for i, v in zip(flat, k):
+                        local[i] += half[i] * v
+                    off = smooth.less(local, slat.about)
+                    yield tuple(sum(p * q for p, q in zip(row, off)) + m for row, m in zip(rows, slat.about))
+
+            if side in slat.sides:
+                if not all(covered(p) for p in spots(.03)) and not all(sure(p) for far in (0, .9) for p in spots(far)):
+                    sides.append(side)
+            elif not all(near(p) or covered(p) for p in spots(.03)):
+                sides.append(side)
+        seen.append(sides)
+    for (slat, _, _), sides in zip(turned, seen):
+        slat.sides = tuple(sides)
+
+
 def room(slats):
     """How much room the boxes take before they are turned, which is what counts for a model."""
     return [min(s.low[i] for s in slats) for i in range(3)], [max(s.high[i] for s in slats) for i in range(3)]
 
 
 def split(giant):
-    """A model holds 48 cubes in a row: a longer part becomes two that move as one."""
+    """A model holds 48 cubes in a row: what sticks out of a longer part becomes a second one that moves with it. The first one
+    keeps the front, the belly and the side that players see in a window, where it stands for the whole fish."""
     for entry in list(giant.rig):
-        slats = giant.parts[entry["name"]]
-        low, high = room(slats)
         for i in range(3):
-            if high[i] - low[i] > 48:
-                cut, more = (low[i] + high[i]) / 2, entry["name"] + "b"
-                assert more not in giant.parts, f"{entry['name']} is too big in two directions"
-                giant.rig.append({"name": more, "parent": entry["name"], "pivot": (0, 0, 0), "axis": "y", "swing": 0, "phase": 0})
-                giant.parts[more] = [s for s in slats if s.low[i] + s.high[i] > cut * 2]
-                giant.parts[entry["name"]] = slats = [s for s in slats if s.low[i] + s.high[i] <= cut * 2]
+            slats = giant.parts[entry["name"]]
+            low, high = room(slats)
+            if high[i] - low[i] <= 48:
+                continue
+            more = entry["name"] + "b"
+            assert more not in giant.parts, f"{entry['name']} is too big in two directions"
+            stays = [s.low[i] >= high[i] - 48 if i == 0 else s.high[i] <= low[i] + 48 for s in slats]
+            giant.rig.append({"name": more, "parent": entry["name"], "pivot": (0, 0, 0), "axis": "y", "swing": 0, "phase": 0})
+            giant.parts[more] = [s for s, stay in zip(slats, stays) if not stay]
+            giant.parts[entry["name"]] = [s for s, stay in zip(slats, stays) if stay]
 
 
 def shadow(colour, rgb):
@@ -720,6 +784,10 @@ def build(g):
     table = {}
     for name, sculpt in GIANTS.items():
         giant = sculpt()
+        for part, slats in giant.parts.items():
+            thick = [s for s in slats if id(s) not in giant.scales and min(q - p for p, q in zip(s.low, s.high)) > .85]
+            close(thick, giant.inside, lambda p: giant.inside(p, part))
+            giant.parts[part] = [s for s in slats if s.sides]
         split(giant)
         parts, faces = [], 0
         names = [entry["name"] for entry in giant.rig]

@@ -190,7 +190,7 @@ def things(g):
         for look, dark in (("ikona", False), ("cien", True)):
             head = [p for p in parts if p.endswith("_cien") == dark and p.split(f"wielka_{giant}_")[1].split("_")[0] in ("c0", "glowa", "cialo")]
             shapes = [whole(g, head[0])] if head else []
-            gui = turned(shapes, 14, -62, 15.5) if head and shapes[0].get("elements") else None
+            gui = turned(shapes, 14, -122, 15.5) if head and shapes[0].get("elements") else None
             g.write_json({"parent": f"mchosting:item/lowisko/{head[0]}", "display": {"gui": gui}} if gui
                          else {"parent": "minecraft:item/" + ("ink_sac" if dark else "tropical_fish")},
                          "models", "item", "lowisko", f"{look}_wielka_{giant}.json", compact=True)
