@@ -277,9 +277,9 @@ final class Vessel {
         pieces.forEach(piece -> piece.setInterpolationDuration(ticks));
     }
 
-    /** A sprint begins: the bow lifts and the boat leaps ahead. */
+    /** A sprint begins: the bow lifts and the boat leaps ahead; with a turbo on it is not far to the speed of a sprint. */
     void sprint() {
-        hull.push(speed * 0.45);
+        hull.push(Math.clamp(speed * Sprint.FAST - hull.ahead(), 0, speed * 0.45));
     }
 
     private double waves() {
