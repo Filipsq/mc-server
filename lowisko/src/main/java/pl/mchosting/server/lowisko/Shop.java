@@ -184,6 +184,22 @@ final class Shop {
         return Answer.DONE;
     }
 
+    /** A paint is bought once, for all boats. */
+    static Answer buy(Journal journal, Paint paint) {
+        if (Paintwork.has(journal, paint)) {
+            return Answer.OWNED;
+        }
+        if (paint.deed.isPresent()) {
+            return Answer.NOT_SOLD;
+        }
+        if (journal.purse.minus(paint.price).isEmpty()) {
+            return Answer.POOR;
+        }
+        journal.purse = journal.purse.minus(paint.price).get();
+        journal.paintwork.bought.add(paint);
+        return Answer.DONE;
+    }
+
     /** The next level of an upgrade. */
     static Answer buy(Journal journal, Upgrade upgrade) {
         int level = journal.level(upgrade) + 1;

@@ -25,6 +25,18 @@ class BoatLookTest {
             assertTrue(Files.exists(PACK.resolve("items/lowisko/" + piece.model() + ".json")), piece.model());
         }
         assertTrue(Files.exists(PACK.resolve("items/lowisko/lodka_" + boat.id() + ".json")), "a picture of " + boat);
+        for (String picture : List.of("mala_lodz_", "duza_lodz_")) {
+            assertTrue(Files.exists(PACK.resolve("items/lowisko/" + picture + boat.id() + ".json")), picture + boat);
+        }
+        if (Deed.of(boat).isPresent()) {
+            for (String picture : List.of("cien_lodz_", "duzy_cien_lodz_")) {
+                assertTrue(
+                        Files.exists(PACK.resolve("items/lowisko/" + picture + boat.id() + ".json")), picture + boat);
+                assertTrue(
+                        Files.exists(PACK.resolve("models/item/lowisko/" + picture + boat.id() + ".json")),
+                        picture + boat);
+            }
+        }
         look.seats().forEach(seat -> {
             assertTrue(Math.abs(seat.z) < look.length() / 2 && Math.abs(seat.x) < look.width() / 2, boat + " " + seat);
             // The eyes are 1.02 above the seat.

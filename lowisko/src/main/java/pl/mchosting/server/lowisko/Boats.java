@@ -411,7 +411,8 @@ final class Boats implements Part, Deck, Listener {
     @Override
     public void tick(Player player, Journal journal) {
         Sailor sailor = sailors.get(player.getUniqueId());
-        String item = journal.boat + " " + journal.upgrades + " " + journal.level(Skill.WIATR);
+        List<Integer> colours = journal.paintwork.colours(journal.boat);
+        String item = journal.boat + " " + journal.upgrades + " " + journal.level(Skill.WIATR) + " " + colours;
         if (!item.equals(sailor.item)) {
             sailor.item = item;
             player.getInventory().setItem(Hotbar.BOAT, item(journal));
@@ -513,7 +514,7 @@ final class Boats implements Part, Deck, Listener {
         }
         if (own.boat == journal.boat) {
             tune(own, journal);
-            own.fit(fitted(journal));
+            own.fit(fitted(journal), journal.paintwork.colours(own.boat));
         } else if (own.crew().isEmpty() && own.moored()) {
             again(player);
         } else if (own.crew().isEmpty()) {
@@ -541,6 +542,7 @@ final class Boats implements Part, Deck, Listener {
 
     private ItemStack item(Journal journal) {
         ItemStack item = Vessel.item(game, "lodka_" + journal.boat.id());
+        Vessel.colour(item, journal.paintwork.colours(journal.boat));
         item.editMeta(meta -> {
             meta.customName(Texts.item("<#ffd36b><b>" + journal.boat.label));
             meta.lore(List.of(
@@ -643,7 +645,8 @@ final class Boats implements Part, Deck, Listener {
             tell(player, "<yellow>Tu nie ma miejsca na łódkę. Podejdź do wody albo do pomostu.");
             return;
         }
-        Vessel vessel = new Vessel(game, world, player.getUniqueId(), boat, fitted(journal), berth.get());
+        Vessel vessel = new Vessel(
+                game, world, player.getUniqueId(), boat, fitted(journal), journal.paintwork.colours(boat), berth.get());
         tune(vessel, journal);
         fleet.put(player.getUniqueId(), vessel);
         board(player, vessel, 0);
@@ -900,7 +903,14 @@ final class Boats implements Part, Deck, Listener {
         if (berth.isEmpty()) {
             return; // everybody stands on the pier, and the next click finds a place
         }
-        Vessel vessel = new Vessel(game, world, before.owner, before.boat, fitted(journal), berth.get());
+        Vessel vessel = new Vessel(
+                game,
+                world,
+                before.owner,
+                before.boat,
+                fitted(journal),
+                journal.paintwork.colours(before.boat),
+                berth.get());
         tune(vessel, journal);
         fleet.put(before.owner, vessel);
         for (int seat = 0; seat < crew.size(); seat++) {
@@ -966,7 +976,14 @@ final class Boats implements Part, Deck, Listener {
         BoatLook look = BoatLook.of(journal.boat);
         Glide.Pose pose = Glide.berthed(berth, look.length());
         Hull hull = new Hull(look.length(), look.width(), depths, middle + pose.x(), pose.z(), pose.yaw());
-        Vessel vessel = new Vessel(game, world, player.getUniqueId(), journal.boat, fitted(journal), hull);
+        Vessel vessel = new Vessel(
+                game,
+                world,
+                player.getUniqueId(),
+                journal.boat,
+                fitted(journal),
+                journal.paintwork.colours(journal.boat),
+                hull);
         tune(vessel, journal);
         vessel.moor();
         fleet.put(player.getUniqueId(), vessel);

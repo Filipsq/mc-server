@@ -155,6 +155,15 @@ def thing(g, name, candidates, plain, tilt, turn):
         g.write_json({"model": shown} | ({"oversized_in_gui": True} if room > 16 else {}), "items", "lowisko", f"{look}{name}.json", compact=True)
 
 
+def shadow_of(g, name):
+    """The two pictures of a thing once more, all dark: for what a player can only dream of so far."""
+    for look, dark in (("mala_", "cien_"), ("duza_", "duzy_cien_")):
+        g.write_json({"parent": f"mchosting:item/lowisko/{look}{name}", "textures": {"p": "mchosting:item/lowisko/paleta_lodki_cien"}},
+                     "models", "item", "lowisko", f"{dark}{name}.json", compact=True)
+        g.write_json({"model": {"type": "minecraft:model", "model": f"mchosting:item/lowisko/{dark}{name}"}}
+                     | ({"oversized_in_gui": True} if look == "duza_" else {}), "items", "lowisko", f"{dark}{name}.json", compact=True)
+
+
 def names(table):
     """The names of a table of the game (Rod.java and so on), in lower case."""
     import re
@@ -170,6 +179,8 @@ def names(table):
 def things(g):
     import glob
 
+    from PIL import Image
+
     import lowisko_bait
 
     models = os.path.join(g.NS, "models", "item", "lowisko")
@@ -179,6 +190,12 @@ def things(g):
         parts = sorted(os.path.basename(p)[:-5] for p in glob.glob(os.path.join(models, f"lodka_{boat}_*.json")))
         hull = [p for p in parts if p.endswith("_kadlub")]
         thing(g, f"lodz_{boat}", [[f"lodz_{boat}"], [f"lodka_{boat}"], hull], "minecraft:item/oak_boat", 24, -40)
+    dark = Image.new("RGBA", (16, 16))
+    for i in range(256):
+        dark.putpixel((i % 16, i // 16), hexrgb(("#4f8cb4", "#5a99c0", "#457fa6")[i % 3]))
+    g.save(dark, "textures", "item", "lowisko", "paleta_lodki_cien.png")
+    for boat in ("scigacz", "piracki", "widmo"):  # those that are given for a deed, see Deed.java
+        shadow_of(g, f"lodz_{boat}")
     for upgrade in names("Upgrade"):
         thing(g, f"dodatek_{upgrade}", [[f"czesc_{upgrade}"]], "minecraft:item/chest_minecart", 20, -32)
     for lure in names("Lure"):

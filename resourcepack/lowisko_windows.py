@@ -33,7 +33,7 @@ LETTERS = ("ABCDEFGHIJKLMNOPQRSTUVWXYZĄĆĘŁŃÓŚŹŻabcdefghijklmnopqrstuvwx
 # Size of the letters, air above the capitals for accents, height of the cell; all in pixels of the window but the first.
 SIZES = {"s": (28, 2, 9), "m": (34, 2, 11), "l": (45, 3, 15)}
 # The upper edge of the capitals, where the windows write. Every one more costs memory of the player's game.
-TOPS = {"s": [23, 41, 50, 54, 59, 64, 69, 78, 87, 96, 110, 113, 123, 132, 146, 156, 166, 176], "m": [11, 58, 77, 95, 113, 133], "l": [10, 40, 56]}
+TOPS = {"s": [23, 41, 50, 54, 59, 64, 69, 78, 87, 96, 110, 113, 123, 132, 146, 156, 166, 176], "m": [11, 24, 58, 77, 95, 113, 133], "l": [10, 40, 56]}
 
 GOLD, GOLD_DARK, INK = "#ffc93c", "#8a5a14", "#071422"
 RARITY = {"zwykla": "#9fb0bd", "niezwykla": "#6beb6b", "rzadka": "#5cb8ff", "epicka": "#c77dff", "legendarna": "#ffc93c", "mityczna": "#ff5c8a"}
@@ -375,6 +375,47 @@ def niche():
     return image
 
 
+def brush(size):
+    """The painter: a brush with wet paint on it."""
+    def paint(d, u):
+        def f(points):
+            return [(x * u, y * u) for x, y in points]
+        d.line(f(((90, 10), (46, 54))), fill=rgb(INK), width=round(27 * u))
+        d.ellipse((76 * u, -4 * u, 104 * u, 24 * u), fill=rgb(INK))
+        d.polygon(f(((60, 62), (38, 40), (14, 58), (0, 100), (42, 86))), fill=rgb(INK))
+        d.line(f(((88, 12), (52, 48))), fill=rgb("#ffc93c"), width=round(13 * u))
+        d.polygon(f(((62, 48), (52, 38), (44, 46), (54, 56))), fill=rgb("#e8f4ff"))
+        d.polygon(f(((52, 58), (42, 48), (22, 62), (10, 90), (38, 80))), fill=rgb("#ff5aa8"))
+        d.polygon(f(((42, 48), (47, 53), (24, 74), (22, 62))), fill=rgb("#ffb0d8"))
+    return big(size, paint)
+
+
+def painter():
+    """The button that leads to the painter: all colours of a rainbow and a brush."""
+    image = simple(53, 18, "#a05cf0", "#5b2aa8", "#f0d0ff", 3.4, .8, .2)
+    image.alpha_composite(brush(12), (s(5), s(3)))
+    return image
+
+
+def blob(size):
+    """A drop of paint, white for the game to colour; its shine lies over it, see shine()."""
+    def paint(d, u):
+        d.ellipse((1 * u, 1 * u, 99 * u, 99 * u), fill=rgb(INK))
+        d.ellipse((7 * u, 7 * u, 93 * u, 93 * u), fill=(196, 196, 196, 255))
+        d.ellipse((7 * u, 7 * u, 93 * u, 84 * u), fill=(255, 255, 255, 255))
+    return big(size, paint)
+
+
+def shine(size):
+    image = Image.new("RGBA", (s(size), s(size)), (0, 0, 0, 0))
+    big_ = Image.new("RGBA", (s(size) * 4, s(size) * 4), (0, 0, 0, 0))
+    d, u = ImageDraw.Draw(big_), s(size) * 4 / 100
+    d.ellipse((22 * u, 15 * u, 62 * u, 38 * u), fill=(255, 255, 255, 150))
+    d.ellipse((68 * u, 30 * u, 78 * u, 40 * u), fill=(255, 255, 255, 130))
+    image.alpha_composite(big_.resize(image.size, Image.LANCZOS))
+    return image
+
+
 def strip(w, h):
     """White, for the game to colour: one step of a bar."""
     image = sheet(w, h)
@@ -463,13 +504,26 @@ def pictures():
     for name in ("zielony", "szary"):
         top, low, edge = button[name]
         all_[f"wielki_{name}"] = (simple(162, 34, top, low, edge, 5, 1, .2), [rows[1]])
+    # The shelves of the shipwright and the coats of a boat are tabs in the first row.
+    for name, look in {"tak": ("#ffcf4d", "#c98414", "#fff2b8"), "nie": ("#2f7fb0", "#164a70", "#8fd4f5")}.items():
+        all_[f"polka_{name}"] = (simple(35.5, 13, *look, 3, .7, .16), [21])
+        all_[f"polka_szeroka_{name}"] = (simple(53.5, 13, *look, 3, .7, .16), [21])
+    all_["pol_malarz"] = (painter(), [rows[5]])
+    for name in ("szary", "niebieski"):
+        picture, tops = all_[f"pol_{name}"]
+        all_[f"pol_{name}"] = (picture, [rows[4], *tops])
+    all_["farba"] = (blob(13), [r + 2 for r in rows[1:5]])
+    all_["polysk"] = (shine(13), [r + 2 for r in rows[1:5]])
+    all_["kropka"] = (blob(9), [23])
+    all_["zamek_duzy"] = (lock(16), [87])
+    all_["cena"] = (shell(8), [r + 10 for r in rows[1:5]])
     all_["maly"] = (simple(17.5, 18, "#1f5f86", "#123c58", "#4fa9d4", 3, .7, .1), [rows[5]])
     all_["karta"] = (simple(17.5, 17.5, "#17496a", "#0d2d44", "#2f7aa0", 2.4, .6), rows[1:6])
-    all_["wybrana"] = (simple(17.5, 17.5, "#d99a1e", "#7a4e0c", "#fff0b0", 2.4, .9), [rows[1], rows[4]])
+    all_["wybrana"] = (simple(17.5, 17.5, "#d99a1e", "#7a4e0c", "#fff0b0", 2.4, .9), rows[1:5])
     all_["pusta"] = (simple(17.5, 17.5, "#0b2538", "#081b2b", "#17405a", 2.4, .5), rows[1:5])
     for name, tone in RARITY.items():
         all_[f"karta_{name}"] = (simple(17.5, 17.5, mix(tone, "#0d2d44", .52), mix(tone, "#0a2236", .8), tone, 2.4, .7), rows[1:6] if name == "legendarna" else rows[1:5])
-    all_["nisza"] = (niche(), [54])
+    all_["nisza"] = (niche(), [35, 54])
     all_["opis"] = (simple(106, 52, "#113c58", "#0a2538", "#3f9cc4", 4, .7), [54])
     all_["notatka"] = (simple(162, 65, "#113c58", "#0a2538", "#3f9cc4", 4, .7), [128])
     all_["tor"] = (simple(42, 6, "#061524", "#0a2236", "#28536e", 2, .5), [69, 78, 87])
