@@ -1,6 +1,7 @@
 """Wielkie Łowisko: the 24 animals of Wulkaniczna Grota: black rock with glowing cracks, embers, smoke and fire."""
 import math
 
+import lowisko_smooth as smooth
 from lowisko import EYE, SHINE
 from lowisko_fish import both, rays
 from lowisko_fish_kit import look
@@ -287,7 +288,7 @@ def obsydianek():
         strip(f, f.tail, (0, 1.6 * s, 9), (0, 10 * s, 17), 1, 1.9, "#ff5ad0*12")
     f.put(-1, -2, 8, 0, 1, 13, "#33235e", f.tail)
     for side in (1, -1):
-        eye(f, side, side * 3.6, 0, -5, 2, "#ff5ad0*12", f.body, (side, 0, -.3))
+        eye(f, side, side * 4.1, -1, -5, 3, "#ff5ad0*12", f.body, (side, 0, 0))
     return f
 
 
@@ -342,10 +343,10 @@ def skorpion():
 
 def kometa():
     f = Fish(4)
-    def c(x, y, z):
-        d = ((y + 2) ** 2 + (z + 5) ** 2, (y - 4) ** 2 + (z + 9) ** 2, (y + 5) ** 2 + (z + 11) ** 2)
-        return LAVA if min(d) < 3 and z > -9 else "#6a5d70" if min(d) < 8 and z > -9 else ROCK2 if y > 0 else ROCK
-    ball(f, 0, 0, -7, 7.4, 7.4, 7.4, c, power=2.7)
+    ball(f, 0, 0, -7, 7.4, 7.4, 7.4, lambda x, y, z: ROCK2 if y > 0 else ROCK, power=2.7)
+    for y, z, big in ((-3, -5, 2), (4, -9, 1), (4, -4, 1), (-5, -10, 1)):  # craters that glow
+        spot(f, y - 1, z - 1, y + big, z + big, "#6a5d70")
+        spot(f, y, z, y + big - 1, z + big - 1, LAVA, lift=.6)
     for half, tone, outer, inner in (
             (3, LAVA, [(-6, 7), (0, 9), (4, 8)], [(1, 8), (4, 8), (9, 11), (8, 7), (16, 8), (12, 4), (19, 2), (12, -1), (17, -6), (9, -5), (10, -10), (4, -8), (1, -8)]),
             (4, FIRE, [(-3, 6), (4, 6)], [(1, 6), (9, 6), (8, 3), (15, 4), (11, 0), (16, -3), (9, -3), (9, -7), (4, -6), (1, -6)]),
@@ -356,7 +357,7 @@ def kometa():
     f.put(-1, 0, 20, 0, 1, 21, FIRE, f.tail)
     f.put(-1, -5, 19, 0, -4, 19, HOT, f.tail)
     f.eyes(0, -11, 3, "#ffffff")
-    f.put(-2, -4, -14, 1, -3, -13, SOOT)
+    f.put(-2, -4, -15, 1, -3, -13, FIRE)  # it grins
     return f
 
 
@@ -390,15 +391,19 @@ def nietoperek():
     f.torso(18, 11, 9, .38, lambda t, up, side, x, y, z: "#b59ac4" if up < -.5 else fur, .45, .3)
     poly(f, [(-8, 4), (-9, 13), (-4, 8), (-3, 4)], fur, at=(2, 4), mirror=True)  # big ears
     poly(f, [(-7, 5), (-8, 11), (-5, 8), (-5, 5)], "#ff9eb0", at=(5, 5), mirror=True)
-    poly(f, [(-3, 2), (2, 17), (6, 20), (9, 16), (13, 19), (15, 12), (19, 13), (15, 5), (6, 1)], "#7a4a9a", at=(5, 5), mirror=True, step=2)
-    for z1, y1, z2, y2 in ((-2, 3, 5, 19), (2, 3, 12, 18), (4, 3, 18, 12)):  # the bones of its wings glow
-        rod(f, [(5.5, y1, z1), (5.5, y2, z2)], .5, skin, mirror=True, keep=False)
+    tips = ((9, 18.6, 4.4), (9.4, 17.8, 12.2), (9, 11.6, 18.4), (7.6, 4.4, 19))  # wings of thin skin between bones that glow
+    for i, ((x1, y1, z1), (x2, y2, z2)) in enumerate(zip(tips, tips[1:])):
+        far = ((x1 + x2) / 2 - .6, (y1 + y2) / 2 * .86, (z1 + z2) / 2 * .86)
+        strip(f, f.body, (5, 4 - i, 2.4 + i), far, math.dist((y1, z1), (y2, z2)) * .8, .9 - i * .12, "#7a4a9a" if i % 2 else "#8a5aac", (1, -.25, -.1), True)
+    for x, y, z in tips:
+        strip(f, f.body, (4.8, 2, 2), (x, y, z), 1.1, 1.8, skin, (1, -.25, -.1), True)
     f.put(-2, -1, -11, 1, 1, -10, "#e88a9a")
     both(f, [(1, -4, -9), (1, -5, -9)], "#ffffff")
     f.put(-2, -3, -9, 1, -3, -8, "#8a1f3a")
     fan(f, 6, 0, 7, 5, "#7a4a9a", fur)
     both(f, [(1, -6, 1), (1, -7, 1), (1, -7, 0)], "#ffb03a")
-    f.eyes(1, -8, 2, "#ffc93c")
+    for side in (1, -1):
+        eye(f, side, side * 3.4, 0, -8, 3, "#ffc93c", f.body, (side, .1, -.45))
     return f
 
 
@@ -529,24 +534,24 @@ def smokwawelski():
 def feniks():
     f = Fish(6)
     glow = ("#d92a2a*13", "#ff5a1f*14", "#ff8f2a*15", "#ffc23c*15", "#fff09a*15")
-    f.torso(18, 10, 7, .4, lambda t, up, side, x, y, z: "#ffe08a" if up < -.4 else "#ff8f2a*15" if up > .4 else "#ffb03a", .55, .3)
-    tube(f, [(-6, 3, 2.8, 2.4), (-9, 7, 2.4, 2), (-10, 10, 2.8, 2.4)], lambda s, up, side, x, y, z: "#ffb03a", power=4)
+    f.torso(18, 10, 7, .4, lambda t, up, side, x, y, z: "#ffe08a*8" if up < -.4 else "#ff8f2a*15" if up > .4 else "#ffb03a*8", .55, .3)
+    tube(f, [(-6, 3, 2.8, 2.4), (-9, 7, 2.4, 2), (-10, 10, 2.8, 2.4)], lambda s, up, side, x, y, z: "#ffb03a*8", power=4)
     f.put(-1, 9, -16, 0, 10, -13, "#5f3a2a")  # its beak
     f.put(-1, 8, -16, 0, 8, -15, "#5f3a2a")
     for z1, y1, z2, y2, k in ((-10, 12, -5, 18, 4), (-9, 12, -2, 15, 3), (-9, 11, 0, 11, 2), (-11, 13, -9, 20, 3)):
-        rod(f, [(-.5, y1, z1), (-.5, y2, z2)], .5, glow[k])
-        rod(f, [(.5, y1, z1), (.5, y2, z2)], .5, glow[k])
-    # Two wings of fire, raised high: every row of feathers is lighter than the one behind it.
-    for i, shape in enumerate(([(-4, 2), (-6, 11), (-4, 21), (-1, 14), (2, 23), (5, 14), (10, 22), (11, 13), (17, 17), (15, 9), (21, 9), (14, 3), (7, 1)],
-                               [(-3, 2), (-5, 9), (-3, 16), (0, 10), (3, 18), (5, 10), (9, 16), (9, 9), (14, 11), (11, 4), (6, 1)],
-                               [(-3, 2), (-4, 7), (-2, 11), (0, 7), (3, 12), (4, 6), (8, 10), (7, 3), (4, 1)])):
-        poly(f, shape, glow[i + (i > 0)], at=(4 + i, 4 + i), mirror=True, step=1 if i == 2 else 2)
-    for shape, k in (([(6, 2), (14, 3), (23, 8), (23, 5), (15, -1), (6, -1)], 1), ([(6, 1), (13, -2), (23, -1), (23, -5), (13, -6), (6, -2)], 3),
-                     ([(6, 0), (12, -7), (20, -13), (22, -14.6), (17, -14), (10, -9), (6, -3)], 2)):  # a tail like a train
-        poly(f, shape, glow[k], f.tail, at=(-2, 1) if k == 3 else (-1, 0), keep=False, step=2)
-    for z, y in ((22, 6), (22, -3), (21, -15)):
-        f.put(-3, y - 1, z - 2, 2, y + 1, z + 1, "#4fd0ff*13", f.tail)
-        f.put(-4, y, z - 1, 3, y, z, "#ffffff*15", f.tail)
+        strip(f, f.body, (0, y1, z1), (0, y2 + .5, z2), 1.7, 1.7, glow[k])
+    # Two wings of fire, raised high: every row of feathers is lighter and shorter than the one behind it.
+    for row, (x, wide, tips) in enumerate(((4.3, 4.6, ((1, 20), (6.5, 22), (12, 21), (17, 17.5), (20.5, 12.5), (21.5, 7))),
+                                           (5.1, 4, ((1, 14.5), (5.5, 16), (10, 14.5), (13.5, 11), (15, 6.5))),
+                                           (5.9, 3.2, ((1, 9.5), (4.5, 10.8), (7.8, 9), (9.6, 5.8))))):
+        for i, (z, y) in enumerate(tips):
+            at = i / (len(tips) - 1)
+            strip(f, f.body, (x - 1.2, 2.6 - at * 2, .5 + at * 4), (x + y * .1, y, z), wide, 1 - i % 2 * .16, glow[row + (row > 0)], mirror=True, tip=glow[row + 1] if row == 0 else None)
+    for (y1, y2, z), k, wide in (((2, 7, 21), 1, 4.4), ((-.6, -3, 21.5), 3, 4.8), ((-2, -13.5, 19.5), 2, 4.4)):  # a tail like a train
+        strip(f, f.tail, (0, y1 * .6, 5), (0, y2, z), wide, 2.4 - k * .2, glow[k])
+        way = smooth.one((0, y2 - y1 * .6, z - 5))
+        for back, big, thick, tone in ((2, 4.4, 3.4, "#4fd0ff*13"), (.9, 2, 4.4, "#ffffff*15")):
+            strip(f, f.tail, tuple(p - q * back for p, q in zip((0, y2, z), way)), tuple(p + q * (big - back) for p, q in zip((0, y2, z), way)), big, thick, tone)
     both(f, [(1, -6, -1), (1, -7, -1), (1, -8, -2), (1, -8, -3), (1, -6, 2), (1, -7, 2), (1, -8, 1), (1, -8, 0)], "#5f3a2a")
     f.eyes(9, -12, 2, "#ffffff")
     return f

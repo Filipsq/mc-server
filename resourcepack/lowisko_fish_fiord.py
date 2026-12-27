@@ -322,11 +322,12 @@ def aniolek():
     lathe(f, 0, 0, -15, -6, lambda t: .8 + 2.6 * t, "#cdf3ff~95", f.tail)
     f.put(-1, -13, -1, 0, -6, 0, "#ffb03a*15", f.tail)
     ball(f, 0, 10, -.5, 4.2, 3.6, 4.2, "#e6fbff", power=2.4)
-    both(f, [(1, 14, -2), (2, 15, -2), (2, 16, -3), (2, 17, -3)], "#ff8a5a")
+    strip(f, f.body, (1.5, 12.8, -2), (3.6, 18, -4), 1, 1, "#ff8a5a", mirror=True)
     f.eyes(9, -3, 3, None)
     spot(f, 7, -2, 7, -1, "#ff9eb0")
     f.put(-1, 7, -5, 0, 7, -5, "#ff5a6e")
-    wing(f, 3, 12, lambda s: (3 + 9 * s * (1.35 - s) + 3 * s, -1 + 2 * s, 5 + 7 * s * (1.4 - s)), lambda i, z: "#ffffff" if i in (0, 11) or z > 8 else "#a9e9ff~130")
+    for i, (x, y, z) in enumerate(((8.6, 16, 11), (10.6, 11.4, 13.6), (10.8, 6.4, 14.8), (9, 1.8, 14))):  # wings with feathers
+        strip(f, f.body, (1.6, 5.2 - i * 1.4, 1 + i * .2), (x, y, z), 4, 1.5 - i * .16, "#8fdcff" if i % 2 else "#d3f5ff", (1, -.1, -.6), True, tip="#ffffff")
     drum(f, "y", 0, 20.5, 0, 4.6, .5, "#ffe36e*15", hole=3)  # a halo, of course
     return f
 

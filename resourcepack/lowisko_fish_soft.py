@@ -156,7 +156,7 @@ class Soft(lowisko.Fish):
             found = facing(self, y + big / 2, z + big / 2, side)
             if found:
                 (x, *_), out = found
-                x, out = x - out[0] * .4, smooth.one((side, 0, max(-.55, min(.2, out[2]))))
+                x, out = x - out[0] * .4, smooth.one((side, 0, max(-.32, min(.2, out[2]))))
             else:
                 x, out = surface(self, y + big / 2, z + big / 2, side), (side, 0, 0)
             eye(self, side, x, y, z, big, ring, self.body, out)
@@ -410,8 +410,8 @@ def hump(f, z1, z2, tall, colour, down=False, front=.5, part=None):
     ridge(f, z1, [max(1, round(tall * bump((i + .5) / n, front, .7))) for i in range(n)], colour, down, part)
 
 
-def spot(f, y1, z1, y2, z2, colour, part=None):
-    """Paint on the skin of both sides."""
+def spot(f, y1, z1, y2, z2, colour, part=None, lift=.3):
+    """Paint on the skin of both sides; a spot upon another one needs more lift."""
     for side in (1, -1):
         found = facing(f, (y1 + y2 + 1) / 2, (z1 + z2 + 1) / 2, side, part)
         if not found:
@@ -421,7 +421,7 @@ def spot(f, y1, z1, y2, z2, colour, part=None):
         up = smooth.one(smooth.less((0, 1, 0), tuple(v * out[1] for v in out)))
         half = tuple(v * (y2 + 1 - y1) / 2 for v in up)
         tone = kit.tone(colour, 0, y1, z1)
-        add(f, f.body if part is None else part, smooth.less(place, half), tuple(p + h for p, h in zip(place, half)), z2 + 1 - z1, .3, out, tone, PLATE)
+        add(f, f.body if part is None else part, smooth.less(place, half), tuple(p + h for p, h in zip(place, half)), z2 + 1 - z1, lift, out, tone, PLATE)
 
 
 def split(f, behind=None):
