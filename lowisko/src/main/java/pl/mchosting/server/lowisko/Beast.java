@@ -53,6 +53,9 @@ final class Beast {
     /** Blocks it can be seen from. */
     static final double SEEN = 112;
 
+    /** Blocks from which somebody under the water sees more than its shadow. */
+    private static final double CLEAR = 56;
+
     private final Giants giants;
     final Giant giant;
     private final GiantRig rig;
@@ -67,6 +70,11 @@ final class Beast {
 
     private State state = State.ROAMS;
     private GiantBody body;
+
+    /** The same fish in its colours instead of a shadow, only for those who are under the water with it. */
+    private GiantBody bright;
+
+    private final Set<UUID> divers = new HashSet<>();
     private Bout bout;
     private int age;
     /** Ticks in this state. */
@@ -804,7 +812,65 @@ final class Beast {
         int step = lively ? 2 : 4;
         if (body != null && age % step == 0) {
             body.pose(where(), step);
+            if (bright != null) {
+                bright.pose(where(), step);
+            }
         }
+        if (body != null && age % 10 == 0) {
+            divers();
+        }
+    }
+
+    /** Who dives near the shadow sees the fish itself, see {@link Trait#NUREK}. */
+    private void divers() {
+        List<Player> near = !body.dark()
+                ? List.of()
+                : world.getPlayers().stream()
+                        .filter(giants::below)
+                        .filter(player -> Math.hypot(player.getX() - swim.x, player.getZ() - swim.z) < CLEAR)
+                        .toList();
+        if (near.isEmpty()) {
+            fade();
+            return;
+        }
+        if (bright == null || bright.broken()) {
+            fade();
+            bright = new GiantBody(giants.plugin(), world, giant, where(), false);
+            bright.keepBack();
+        }
+        for (Player player : near) {
+            if (divers.add(player.getUniqueId())) {
+                bright.show(player, true);
+                body.show(player, false);
+            }
+        }
+        divers.removeIf(id -> {
+            Player player = world.getPlayers().stream()
+                    .filter(each -> each.getUniqueId().equals(id))
+                    .findFirst()
+                    .orElse(null);
+            if (player != null && near.contains(player)) {
+                return false;
+            }
+            if (player != null) {
+                bright.show(player, false);
+                body.show(player, true);
+            }
+            return true;
+        });
+    }
+
+    /** Everybody sees the shadow again. */
+    private void fade() {
+        if (bright == null) {
+            return;
+        }
+        bright.remove();
+        bright = null;
+        world.getPlayers().stream()
+                .filter(player -> divers.contains(player.getUniqueId()))
+                .forEach(player -> body.show(player, true));
+        divers.clear();
     }
 
     private GiantRig.Pose where() {
@@ -814,6 +880,7 @@ final class Beast {
     /** Takes away what is in the world; the fish swims on as numbers. */
     void hide() {
         if (body != null) {
+            fade();
             body.remove();
             body = null;
         }

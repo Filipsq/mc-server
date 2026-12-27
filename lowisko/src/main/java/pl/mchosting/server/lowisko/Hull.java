@@ -13,6 +13,11 @@ final class Hull {
         boolean at(int x, int z);
     }
 
+    /** Blocks of free water below the top of the sea. */
+    interface Sounding {
+        int under(int x, int z);
+    }
+
     /** Longest way between two looks at the land, less than half a block: no pier is thin enough to slip through. */
     private static final double STEP = 0.4;
 
@@ -24,6 +29,12 @@ final class Hull {
 
     private static final double GLIDE = 0.972;
     private static final double HELD = 0.9;
+
+    /** How much nearer to the wished speed it comes in a tick, and how much of it is left when nobody steers. */
+    private static final double SPEEDS = 0.05;
+
+    private static final double SPEEDS_AT_ONCE = 0.3;
+    private static final double STOPS_AT_ONCE = 0.7;
 
     private final Land land;
 
@@ -46,6 +57,9 @@ final class Hull {
     private double pullZ;
 
     private double bump;
+
+    /** It starts, stops and turns at once, see {@link Trait#START}. */
+    private boolean light;
 
     Hull(double length, double width, Land land, double x, double z, double yaw) {
         this.land = land;
@@ -74,6 +88,11 @@ final class Hull {
             rim[next++] = new double[] {-half, right};
             rim[next++] = new double[] {half, right * 0.4};
         }
+    }
+
+    /** From now on it starts, stops and turns nearly at once. */
+    void lighten() {
+        light = true;
     }
 
     /** What the captain wants in this tick. */
@@ -123,7 +142,7 @@ final class Hull {
         Helm wish = hold ? Helm.NONE : helm;
         double off = Double.isNaN(wish.way) ? 0 : Math.IEEEremainder(wish.way - yaw, 360);
         double wished = Math.clamp(off * 0.12, -turn, turn);
-        double weight = turn / 9;
+        double weight = turn / (light ? 3 : 9);
         spin += Math.clamp(wished - spin, -weight, weight);
         rotate(spin);
 
@@ -132,11 +151,11 @@ final class Hull {
         if (wish.power > 0) {
             // While the bow still looks elsewhere, it turns more than it sails.
             double aim = speed * (0.3 + 0.7 * Math.max(0, Math.cos(Math.toRadians(off))));
-            ahead += (aim - ahead) * 0.05;
+            ahead += (aim - ahead) * (light ? SPEEDS_AT_ONCE : SPEEDS);
         } else if (wish.power < 0) {
             ahead += (-speed * 0.3 - ahead) * 0.07;
         } else {
-            ahead *= hold ? HELD : GLIDE;
+            ahead *= light ? STOPS_AT_ONCE : hold ? HELD : GLIDE;
         }
         vx = ahead * aheadX() + aside * rightX();
         vz = ahead * aheadZ() + aside * rightZ();
@@ -329,6 +348,21 @@ final class Hull {
         }
         double long_ = Math.max(1e-6, Math.hypot(sumX, sumZ));
         return new double[] {sumX / long_, sumZ / long_};
+    }
+
+    /** How much free water is under the whole boat, if it were so many blocks further on its way. */
+    int under(Sounding water, double further) {
+        double pace = Math.max(1e-6, pace());
+        double atX = x + (vx + pullX) / pace * further;
+        double atZ = z + (vz + pullZ) / pace * further;
+        double sin = Math.sin(Math.toRadians(yaw));
+        double cos = Math.cos(Math.toRadians(yaw));
+        int least = water.under((int) Math.floor(atX), (int) Math.floor(atZ));
+        for (double[] place : rim) {
+            least = Math.min(least, water.under((int) Math.floor(atX - sin * place[0] - cos * place[1]), (int)
+                    Math.floor(atZ + cos * place[0] - sin * place[1])));
+        }
+        return least;
     }
 
     /** Whether the whole boat is on open water. */

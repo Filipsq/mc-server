@@ -11,7 +11,7 @@ import org.bukkit.block.Block;
  * Where a boat can float, asked from the world once for every column and then remembered: neither the sea nor the harbour of a
  * settlement ever changes.
  */
-final class Depths implements Hull.Land {
+final class Depths implements Hull.Land, Hull.Sounding {
 
     /** The boats are open above their rail; only what is lower than this over the water stops them. */
     private static final int ROOM = 3;
@@ -24,6 +24,12 @@ final class Depths implements Hull.Land {
 
     /** The same for the settlements, chunk by chunk: which columns are known, and which of them are land. */
     private final Map<Long, BitSet[]> settled = new HashMap<>();
+
+    /** Nobody asks for more water than this. */
+    static final int ENOUGH = 8;
+
+    /** Free water under the top of the sea, one more than it is, chunk by chunk; 0 where nobody has asked. */
+    private final Map<Long, byte[]> water = new HashMap<>();
 
     Depths(World world) {
         this.world = world;
@@ -48,6 +54,24 @@ final class Depths implements Hull.Land {
             land.set(place, !floats(x, z));
         }
         return land.get(place);
+    }
+
+    /** Blocks of free water below the top of the sea, at most {@link #ENOUGH}; none in a harbour, where nobody dives. */
+    @Override
+    public int under(int x, int z) {
+        if (Lagoon.here(x) || !world.isChunkLoaded(x >> 4, z >> 4)) {
+            return 0;
+        }
+        byte[] chunk = water.computeIfAbsent(chunk(x >> 4, z >> 4), key -> new byte[256]);
+        int place = (z & 15) * 16 + (x & 15);
+        if (chunk[place] == 0) {
+            int free = 0;
+            while (free < ENOUGH && world.getBlockAt(x, Sea.LEVEL - free, z).isPassable()) {
+                free++;
+            }
+            chunk[place] = (byte) (free + 1);
+        }
+        return chunk[place] - 1;
     }
 
     private boolean settled(int x, int z) {

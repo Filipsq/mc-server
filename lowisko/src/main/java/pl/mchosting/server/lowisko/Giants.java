@@ -91,6 +91,11 @@ final class Giants implements Part, Shoal {
         return game.deck();
     }
 
+    /** Whether the player is under the water with a submarine. */
+    boolean below(Player player) {
+        return game.boats().below(player);
+    }
+
     @Override
     public void tick() {
         if (world == null) {

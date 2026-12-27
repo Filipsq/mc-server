@@ -102,6 +102,15 @@ final class Loot {
         return Shop.Answer.DONE;
     }
 
+    /** The pirate ship is for everybody who has found all treasures. True if the player gets it now. */
+    static boolean ship(Journal journal) {
+        if (!journal.hoard.complete() || !journal.boats.add(Boat.PIRACKI)) {
+            return false;
+        }
+        journal.boat = Boat.PIRACKI;
+        return true;
+    }
+
     /** The chest is out of the ground: gives what is in it and uses up the map. Empty if the player has no map of the spot. */
     static Optional<Found> dig(Journal journal, Spot spot, RandomGenerator random) {
         Hoard hoard = journal.hoard;

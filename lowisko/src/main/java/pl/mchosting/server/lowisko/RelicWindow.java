@@ -77,7 +77,7 @@ final class RelicWindow extends Window {
                     WindowArt.Size.S,
                     176,
                     13,
-                    "Wszystkie: " + Words.shells(Loot.worth(journal, Loot.ALL)) + " i tytuł",
+                    "Wszystkie: " + Words.shells(Loot.worth(journal, Loot.ALL)) + " i " + Boat.PIRACKI.label,
                     WindowArt.GOLD);
         }
     }

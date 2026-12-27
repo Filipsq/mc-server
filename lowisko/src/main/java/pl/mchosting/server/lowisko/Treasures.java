@@ -87,6 +87,22 @@ final class Treasures implements Part {
         Digger digger = new Digger();
         diggers.put(player.getUniqueId(), digger);
         show(player, journal, digger);
+        // Some had all treasures before there was a ship for them.
+        ship(player, journal);
+    }
+
+    private void ship(Player player, Journal journal) {
+        if (!Loot.ship(journal)) {
+            return;
+        }
+        game.save(player);
+        game.cheers()
+                .say(
+                        player,
+                        "<#ffc93c><b>" + Boat.PIRACKI.label,
+                        "<white>Masz wszystkie skarby: okręt jest Twój!",
+                        110,
+                        Cheers.Size.HUGE);
     }
 
     @Override
@@ -235,6 +251,7 @@ final class Treasures implements Part {
                             "<white>Tytuł: " + Loot.TITLE + " <#ffc93c>+" + Words.shells(Loot.worth(journal, Loot.ALL)),
                             110,
                             Cheers.Size.HUGE);
+            ship(player, journal);
         }
     }
 
