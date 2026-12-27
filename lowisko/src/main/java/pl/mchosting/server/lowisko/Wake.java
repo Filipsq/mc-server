@@ -60,7 +60,8 @@ final class Wake {
         if ((vessel.boat == Boat.LODZ || vessel.boat == Boat.SMOCZA) && fast > 0.1 && vessel.pulls()) {
             Engine.stroke(vessel);
         }
-        if (vessel.boat.kind != Boat.Kind.MOTOROWKA && age % 130 == vessel.owner.hashCode() % 60 + 60) {
+        boolean wooden = vessel.boat.kind != Boat.Kind.MOTOROWKA && vessel.boat != Boat.PODWODNA;
+        if (wooden && age % 130 == vessel.owner.hashCode() % 60 + 60) {
             play(world, middle, Sound.BLOCK_BARREL_OPEN, 0.13f, 0.5f + random.nextFloat() * 0.2f);
         }
     }
