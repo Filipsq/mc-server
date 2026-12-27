@@ -119,6 +119,9 @@ class Giant:
         rows = [(z0, z1, part or self.link((z0 + z1) / 2), lap, 0) for z0, z1 in zip(zs, zs[1:])]
         if part is None:
             rows += [(cut - 6, cut + .5, f"c{i + 1}", 0, -1) for i, cut in enumerate(self.cuts) if zs[0] < cut < zs[-1]]
+        x, y, z = self.at(zs[0], 0)
+        high = curve(top, (z + self.long / 2) / self.long) - curve(bottom, (z + self.long / 2) / self.long)
+        self.add((0, y, z - .05), (0, y, z + .8), x * 1.9, high * .94, (0, 1, 0), tone(z, 0), ("start",), part or self.link(z))  # the tip of the nose
         for row, (z0, z1, where, over, grow) in enumerate(rows):
             near, far = [self.at(z0, a, grow) for a in sides], [self.at(z1, a, over + grow) for a in sides]
             faces = ("out", "end") if over else ("out",)
@@ -139,11 +142,11 @@ class Giant:
                 start, end = between(corner[0], corner[1], .5), between(corner[2], corner[3], .5)
                 across = tuple(q - p + s - r for p, q, r, s in zip(*corner))
                 out = smooth.cross(across, smooth.less(end, start))
-                broad = max(smooth.long(smooth.less(corner[1], corner[0])), smooth.long(smooth.less(corner[3], corner[2]))) + .05
+                broad = max(smooth.long(smooth.less(corner[1], corner[0])), smooth.long(smooth.less(corner[3], corner[2]))) + .2
                 thick = .8 if not over else over + .5
                 sunk = tuple(-v * thick / 2 for v in smooth.one(out))
                 start, end = (tuple(p + q for p, q in zip(v, sunk)) for v in (start, end))
-                self.add(start, end, broad, thick, out, colour, faces, where, not middle)
+                self.add(between(start, end, -.02), between(start, end, 1.02), broad, thick, out, colour, faces, where, not middle)
                 pointed = scale and grow == 0 and scale((z0 + z1) / 2, lone, row)
                 if pointed:
                     self.point(between(start, end, .56), smooth.less(end, start), out, min(broad, z1 - z0) * .56, thick / 2 + .22, pointed, where, not middle)
@@ -209,6 +212,12 @@ class Giant:
             square(size * .1, 0, size * (.26 if slit else .55), size * (.94 if slit else .55), 1.8, pupil)
         square(size * .5, size * .5, size * .3, size * .3, 2.1, SHINE)
 
+    def gums(self, back, front, many, size, colour, before, long=0.0):
+        """The upper teeth, along the edge of the skin above a mouth: on both sides, and some in the middle in front."""
+        a, b = (tuple(p + q for p, q in zip(self.at(z, self.sides[0]), (-.3, .3, 0))) for z in (back, front))
+        self.teeth(a, b, many, size, (1, 0, 0), colour, True, long=long)
+        self.teeth((-b[0], b[1], front - .2), (b[0], b[1], front - .2), before, size * .9, (0, 0, -1), colour, True, both=False, long=long)
+
     def fin(self, roots, tips, colour, thick=1.6, part=None, both=False, ray=None, rays=1.0, bow=None, pieces=1, grow=1.12):
         """A fin of strips from the line between the two roots to the tips. ray: the colour of a thin bone on each strip, rays
         its width; bow: moves every place, for a wing that is bent, which is then made of so many pieces."""
@@ -226,9 +235,9 @@ class Giant:
                 p, q = bow(between(a, b, k / pieces)), bow(between(a, b, (k + 1) / pieces))
                 wide = max(max(gaps) * grow, 1.2)
                 faces = FIN if k == pieces - 1 else STICK
-                self.add(p, q, wide, thick - i % 3 * .12, normal, tone, faces, part, both)
+                self.add(between(p, q, -.07 if k else 0), q, wide, thick - i % 3 * .12 - k * .05, normal, tone, faces, part, both)
                 if ray:
-                    self.add(p, between(p, q, 1.06 if k == pieces - 1 else 1), rays, thick + .5 + i % 2 * .1, normal, ray, faces, part, both)
+                    self.add(between(p, q, -.05 if k else 0), between(p, q, 1.06 if k == pieces - 1 else 1), rays, thick + .5 + i % 2 * .1, normal, ray, faces, part, both)
 
     def horn(self, places, wides, colour, part=None, both=True, tip=None):
         """A bent stick that gets thinner: a horn, a whisker, an arm."""
@@ -301,7 +310,7 @@ def tunczyk():
     yellow, gold, blue = "#ffd23c", "#e8a81e", "#1f4a9c"
     g.fin([(-13, 9.5), (1, 9.5)], [(-3, 19), (-1.5, 16.6), (1, 13.4), (3, 11.4)], lambda i: ("#16336e", blue, "#2a5cb8", "#2a5cb8")[i])
     for s in (1, -1):
-        g.fin([(1, 7 * s), (8.5, 6 * s)], [(10.6, 20.5 * s), (10.4, 15.6 * s), (10.4, 10.8 * s)], lambda i: (gold, yellow, yellow)[i])
+        g.fin([(1, 7 * s), (8.5, 6 * s)], [(10.6, 20.5 * s), (10.4, 15.6 * s), (10.4, 10.8 * s)], lambda i: (gold, yellow, yellow)[i], 2)
         for i, z in enumerate((14, 18, 22, 26)):  # the little ones of a tuna
             y = 6 - i * 1.1
             g.point((0, y * s * .72, z), (0, s, .8), (1, 0, 0), 3.4 - i * .35, 1.1, yellow, g.link(z), faces=FIN)
@@ -360,16 +369,18 @@ def manta():
     return g
 
 
-def shark(long, tone, fin, cuts=(-14, 14), fat=1.0, chin=0.0, step=6.0, high=29):
+def shark(long, tone, fin, cuts=(-14, 14), fat=1.0, chin=0.0, step=6.0, high=29, mouth=None):
     """What all sharks have in common. fin: four colours from its front edge to the back; chin: how much of the head below is
-    left out for a mouth of its own; high: the top of the fin on its back."""
+    left out for a mouth of its own; high: the top of the fin on its back;
+    mouth: the place where it ends and the colour of its roof."""
     g = Giant(long)
     g.chain(cuts, swing=(.05, .17, .36))
     k = long / 84
     f = fat * k
+    inner = lambda z, a: mouth[1] if mouth and a < -46 and z < mouth[0] else tone(z, a)
     g.skin([(0, 2 * f), (.06, 5.4 * f), (.14, 8.4 * f), (.36, 13 * f), (.62, 8 * f), (.86, 3 * f), (1, 2 * f)],
            [(0, (-1.4 + chin) * f), (.06, (-4.2 + chin * 1.6) * f), (.14, (-7 + chin * 1.6) * f), (.24, (-9 + chin * .5) * f), (.36, -10 * f), (.62, -7 * f), (.86, -2.6 * f), (1, -1.6 * f)],
-           [(0, 3 * f), (.06, 6 * f), (.14, 8.2 * f), (.36, 11 * f), (.62, 7 * f), (.86, 2.6 * f), (1, 1.4 * f)], rows(-long / 2, long / 2, step * k, cuts, long * .22), ROUND, tone)
+           [(0, 3 * f), (.06, 6 * f), (.14, 8.2 * f), (.36, 11 * f), (.62, 7 * f), (.86, 2.6 * f), (1, 1.4 * f)], rows(-long / 2, long / 2, step * k, cuts, long * .22), ROUND, inner)
     s = lambda *points: [tuple(v * k for v in p) for p in points]
     g.fin(s((-13, 11), (3, 10)), s((-1, high), (1.4, high - 3), (2.4, 21), (3.4, 16), (5.6, 12)), fin, 2.2 * k)
     g.fin(s((21, 5), (27, 4)), s((27.6, 11.4), (28.6, 8), (29.4, 5.4)), fin, 1.6 * k)
@@ -424,7 +435,8 @@ def narwal():
         z, wide, a = -35 - i * 3.9, 3.8 - i * .33, i * math.radians(24)
         g.add((0, 2.4, z), (0, 2.4, z - 4.1), wide, wide, (math.sin(a), math.cos(a), 0), "#d9bc80" if i % 2 else "#fff4d6", FIN, "c0")
     g.fin([(8, -5, -20), (8, -5.4, -13)], [(16.4, -8.6, -11), (14.4, -8, -7.8), (11, -7, -8.4)], lambda i: (dark, grey, grey)[i], 2, both=True)
-    g.fin([(-3, 9), (13, 7)], [(3, 11.6), (8, 11), (14, 9)], dark, 1.8)
+    g.add((-5, 9.6), (3, 10), 1.8, 2, (0, 1, 0), dark, ALL, "c1")
+    g.add((2.6, 9.9), (11, 8.4), 1.8, 1.7, (0, 1, 0), dark, ALL, "c1")
     g.spots([(-26, 58, 2.1), (-20, 32, 2.5), (-14, 56, 1.8), (-15, 9, 1.7), (-7, 32, 2.4), (-2, 57, 2.2), (0, 8, 1.7), (6, 33, 2), (11, 8, 1.4), (12, 58, 1.7), (18, 32, 1.6), (23, 58, 1.2), (24, 8, 1)], dark)
     g.line([(-34.6, -26), (-31, -30), (-28.4, -16)], 1, "#4a6070", part="c0")
     g.spots([(-26.8, -14, 1.5)], "#ffb3bd")
@@ -470,14 +482,13 @@ def murena():
     g = Giant(120)
     g.chain((-38, -14, 10, 34), swing=(.1, .24, .3, .34, .38), lag=1.05)
     g.skin([(0, 2.4), (.03, 6), (.08, 9), (.14, 9.4), (.22, 8), (.6, 7), (1, 2)], [(0, -1), (.06, -2), (.1, -4), (.16, -8), (.24, -7.4), (.6, -6), (1, -2)],
-           [(0, 2.6), (.03, 4.6), (.1, 6.4), (.5, 5.4), (.8, 3.4), (1, 1)], rows(-60, 60, 6.4, g.cuts, 12), ROUND, STONE)
+           [(0, 2.6), (.03, 4.6), (.1, 6.4), (.5, 5.4), (.8, 3.4), (1, 1)], rows(-60, 60, 6.4, g.cuts, 12), ROUND, lambda z, a: "#7a1f14" if a < -46 and z < -46 else STONE(z, a))
     # Its mouth is always open: a moray has to breathe.
     for a, b, wide in (((0, -6.4, -46), (0, -6.6, -55), 9.6), ((0, -6.6, -54.6), (0, -5.8, -59), 6.6)):
         g.add(a, b, wide, 3.4, (0, 1, 0), {"out": LAVA + LIT, "in": "#8a2f1a", "": "#3a2c30"}, FIN, "c0")
     g.add((0, -4, -44), (0, -4, -52), 7, 5, (0, 1, 0), "#5a1410", ("end", "left", "right"), "c0")
-    g.add((0, -.6, -46), (0, -.4, -58), 6.6, 1.6, (0, 1, 0), "#7a1f14", part="c0")
     g.teeth((4, -5.2, -48), (3, -4.6, -58), 4, 1.5, (1, 0, 0), "#fff2d0", long=.6)
-    g.teeth((3.8, -.6, -49), (2.8, -.2, -59), 4, 1.5, (1, 0, 0), "#fff2d0", True, long=.6)
+    g.gums(-48, -59.4, 5, 1.6, "#fff2d0", 2, .4)
     cracks(g, [(z, 3.4 if i % 2 else -3.4) for i, z in enumerate((-41, -30, -20, -8, 3, 16, 27, 40))])
     # The fin of a moray goes all along its back.
     for z in range(-46, 58, 8):
@@ -497,16 +508,14 @@ def murena():
 
 def rekin_zar():
     fins = lambda i: ("#55211c", "#2f2428", "#3a2c30", "#2f2428", "#3a2c30")[i]
-    g = shark(84, STONE, fins, fat=1.05, chin=2.2)
+    g = shark(84, STONE, fins, fat=1.05, chin=2.2, mouth=(-29, "#5a1410"))
     # A mouth full of lava.
     for a, b, wide in (((0, -8.6, -28), (0, -8.6, -36), 13), ((0, -8.6, -35.6), (0, -7.8, -41), 9.6)):
         g.add(a, b, wide, 3, (0, 1, 0), {"out": LAVA + LIT, "in": "#8a2f1a", "": "#3a2c30"}, FIN, "c0")
     g.add((0, -4.6, -30), (0, -4.6, -34), 11.4, 7, (0, 1, 0), EMBER + LIT, ("end",), "c0")
-    g.add((0, -3.6, -30), (0, -1.8, -40), 9.6, 1.6, (0, 1, 0), "#5a1410", ("in", "end", "left", "right"), "c0")
     g.teeth((6.2, -7.4, -31), (4.8, -6.8, -40.4), 4, 1.6, (1, 0, 0), "#fff2d0")
     g.teeth((-4, -6.6, -41), (4, -6.6, -41), 4, 1.5, (0, 0, -1), "#fff2d0", both=False)
-    g.teeth((5.8, -3.6, -31), (4.2, -1.8, -40.6), 4, 1.7, (1, 0, 0), "#fff2d0", True)
-    g.teeth((-3.6, -1.4, -41.6), (3.6, -1.4, -41.6), 3, 1.6, (0, 0, -1), "#fff2d0", True, both=False)
+    g.gums(-31, -41, 5, 1.8, "#fff2d0", 3)
     cracks(g, [(z, 3.6 if i % 2 else -3.6) for i, z in enumerate((-23, -10, 0, 10, 20, 29))])
     for z, y, high in ((-31, 9, 5), (-24, 12, 6), (10, 11, 5.6), (17, 8.4, 4.6)):  # little volcanoes on its back
         g.add((z, y - 2), (z + 1, y + high * .55), 5, 5, (1, 0, 0), "#4a3a3e", FIN, g.link(z))
@@ -526,7 +535,7 @@ def kalamarnica():
     tone = bands((-46, pale), (-20, "#e88074"), (6, bright), (32, red), (58, "#9c2a3a"), (90, deep))
     g.skin([(0, .6), (.1, 6), (.25, 10), (.4, 10), (.46, 7.6), (.55, 8.4), (.62, 6)], [(0, -.6), (.1, -6), (.25, -10), (.4, -10), (.46, -7.6), (.55, -8), (.62, -6)],
            [(0, .6), (.1, 6), (.25, 10), (.4, 10), (.46, 7.6), (.55, 9), (.62, 7)], rows(-58, 14, 6.4, g.cuts, 20), ROUND, tone, 2.2)
-    g.fin([(4, 1, -56), (8, 1, -28)], [(17, 1, -50), (23, 1, -42), (22, 1, -35), (17, 1, -28.6), (11, 1, -24.6)], lambda i: (deep, "#9c2a3a", red, "#9c2a3a", red)[i], 2, "c0", True)
+    g.fin([(1, 1, -55), (8, 1, -28)], [(12, 1, -51), (20, 1, -45), (23.4, 1, -38), (20, 1, -31), (13, 1, -25)], lambda i: (deep, "#9c2a3a", red, "#9c2a3a", red)[i], 2, "c0", True)
     g.spots([(-44, 32, 1.8), (-37, 57, 2.2), (-31, 31, 2.8), (-26, 6, 2.2), (-22, 58, 2.6), (-17, 31, 2), (-12, 57, 1.8)], deep)
     joints = (12, 22, 31, 40, 48, 54, 58)
     def arm(x, y, wave, wide, end, colour, club=False):
@@ -552,19 +561,17 @@ def kalamarnica():
 def megalodon():
     fins = lambda i: ("#262f35", "#2f3940", "#39444c", "#445059", "#39444c")[i]
     tone = bands((-46, "#f1f4ee"), (-20, "#c9d1d0"), (6, "#7d8b92"), (32, "#5f6e76"), (58, "#47545c"), (90, "#39444c"))
-    g = shark(104, tone, fins, cuts=(-18, 16), fat=1.16, chin=3, high=26.4)
+    g = shark(104, tone, fins, cuts=(-18, 19.5), fat=1.16, chin=2.6, high=26.4, mouth=(-33, "#6d1f26"))
     # The open mouth with two rows of teeth.
     white, gum = "#ffffff", "#b8434d"
-    for a, b, wide in (((0, -14, -30), (0, -14.2, -43), 24), ((0, -14.2, -42.4), (0, -13, -50), 18)):
+    for a, b, wide in (((0, -14, -30), (0, -14.2, -43), 24), ((0, -14.2, -42.4), (0, -13.2, -48), 18)):
         g.add(a, b, wide, 4.4, (0, 1, 0), {"out": gum, "in": "#f1f4ee", "": "#c9d1d0"}, FIN, "c0")
     g.add((0, -7.6, -33), (0, -7.6, -37), 21, 12, (0, 1, 0), "#3d1016", ("end",), "c0")
-    g.add((11.4, -8, -25), (11, -8, -36), 10, 1.4, (1, 0, 0), "#6d1f26", ("out", "in", "end", "left", "right"), "c0", True)
-    g.add((0, -6, -30), (0, -2.8, -49), 17, 1.8, (0, 1, 0), "#6d1f26", ("in", "end", "left", "right"), "c0")
+    g.add((12, -8.6, -29), (11.6, -8.8, -35.6), 8, 1.2, (1, 0, 0), {"out": "#c9d1d0", "": gum}, ("out", "in", "end"), "c0", True)
     g.add((0, -11.6, -36), (0, -10.6, -45), 9, 1.8, (0, 1, 0), "#d9606a", FIN, "c0")
-    g.teeth((11.8, -12.2, -33), (9, -11.4, -49), 5, 2.3, (1, 0, 0), white, long=.5)
-    g.teeth((-8, -11.4, -50), (8, -11.4, -50), 5, 2.2, (0, 0, -1), white, both=False, long=.5)
-    g.teeth((10, -5.8, -34), (6.6, -2.4, -49), 5, 2.4, (1, .2, 0), white, True, long=.7)
-    g.teeth((-5.6, -1.8, -50.6), (5.6, -1.8, -50.6), 4, 2.2, (0, 0, -1), white, True, both=False, long=.7)
+    g.teeth((11.8, -12.2, -33), (9, -11.6, -47), 5, 2.3, (1, 0, 0), white, long=.5)
+    g.teeth((-8, -11.6, -48), (8, -11.6, -48), 5, 2.2, (0, 0, -1), white, both=False, long=.5)
+    g.gums(-34.6, -47, 5, 2.5, white, 4, .5)
     g.teeth((9.4, -12.2, -34), (7, -11.6, -46), 4, 1.5, (1, 0, 0), "#e3e0d2")
     gills(g, -27, 3.2, 5, "#262f35", wide=1.3)
     for path in (((-10, 34), (-3, 12)), ((-6, 38), (1, 16)), ((-2, 40), (4, 24)), ((-38, 44), (-32, 24))):  # scars of old fights
@@ -586,8 +593,8 @@ def pletwal():
     g.line([(-65.6, -8), (-58, -12), (-49, -13), (-42.6, -2)], 1.4, deep, .3, part="c0")
     g.fin([(12, -8, -31), (12, -8, -18)], [(26.4, -14, -13.4), (25, -13.4, -9), (20, -11.4, -8), (15.6, -10, -11)], lambda i: (deep, blue, deep, blue)[i], 2.2, "c1", True)
     g.fin([(29, 7), (39, 4)], [(38, 12.4), (40.6, 9.6), (42, 6)], deep, 1.8, "c2")
-    g.add((0, 9.4, -44), (0, 10.4, -37), 4.6, 2.4, (0, 1, 0), deep, ALL, "c0")
-    g.add((1.2, 11.5, -42.4), (1.2, 11.8, -38.6), 1, .5, (0, 1, 0), "#14293a", ("out", "start", "end", "left", "right"), "c0", True)
+    g.add((0, 8.6, -44), (0, 9.7, -37), 5, 1.7, (0, 1, 0), blue, ALL, "c0")
+    g.add((1.1, 9.75, -42), (1.1, 10.35, -38.4), .9, .4, (0, 1, 0), "#14293a", PLATE, "c0", True)
     g.spots([(-36, 20, 2.2), (-30, 48, 3), (-22, 20, 2.6), (-14, 48, 2.4), (-10, 20, 3.2), (-2, 48, 3), (2, 20, 1.8), (12, 48, 2.4), (15, 20, 2.6), (24, 20, 1.6), (28, 48, 2), (42, 20, 1.3)], "#6fa3c6")
     g.eye(-41, 1, 1.7, "#a9cbe0")
     return g
@@ -603,12 +610,12 @@ def lewiatan():
     def scales(z, a, row):
         if a < -24 or z > 88: return None
         if -12 < a < 12 and row % 3 == 1: return GLOW + LIT
-        return light if a < 12 else "#217a88" if a < 34 else scale if a < 60 else "#14505f" if a < 80 else gold if row % 2 else amber
+        return "#46b3ae" if a < 12 else "#329ba2" if a < 34 else "#24838f" if a < 60 else "#1a6877" if a < 80 else gold if row % 2 else amber
     t = lambda *points: [((z + 100) / 200, v) for z, v in points]
     g.skin(t((-68, 12), (-58, 9), (-40, 11), (10, 11), (60, 7), (88, 3), (100, 2)), t((-68, -9), (-58, -9), (-40, -11), (10, -10), (60, -6), (88, -3), (100, -2)),
            t((-68, 11), (-58, 8.6), (-40, 11), (10, 10), (60, 6), (88, 2.6), (100, 1.4)), rows(-68, 98, 6.2, g.cuts), (-62, -34, -12, 12, 34, 56, 78), under, 2.4, 1.0, lip, scale=scales)
     # Its head: a skull with a long snout ...
-    head = bands((-44, "#c9b777"), (-14, light), (14, "#217a88"), (40, scale), (62, deep), (90, "#14505f"))
+    head = bands((-44, "#c9b777"), (-14, "#46b3ae"), (14, light), (40, "#217a88"), (62, scale), (90, "#14505f"))
     g.skin(t((-100, 5), (-96, 8), (-90, 9.4), (-85, 14), (-78, 18), (-70, 17), (-64, 11)), t((-100, 1.6), (-92, 0), (-82, -1.4), (-74, -5), (-64, -9)),
            t((-100, 4), (-96, 6.8), (-90, 8), (-84, 11.4), (-77, 13.4), (-70, 13), (-64, 9.6)), [-100, -96, -91, -86, -80, -74, -68, -64], (-60, -30, 0, 26, 52), head, 2.6, .5, lip, "c0")
     g.add((0, 3.4, -100.4), (0, 3.4, -98), 7, 3.2, (0, 1, 0), scale, ("start", "out", "in", "left", "right"), "c0")
@@ -623,26 +630,29 @@ def lewiatan():
         g.add((z, top - 1), (z + 3.4, top + high), 3, 2, (1, 0, 0), {"end": bone, "": gold}, FIN, "c0")
     # ... an open jaw ...
     g.skin(t((-97, -9), (-90, -9.6), (-78, -7), (-66, -3)), t((-97, -12), (-92, -14.4), (-80, -14.6), (-66, -10)), t((-97, 4), (-93, 6.4), (-84, 8.6), (-74, 11), (-66, 9.6)),
-           [-97, -92, -86, -79, -72, -66], (-56, -20, 10), bands((-40, cream), (-10, "#c9b777"), (12, scale), (89, "#217a88"), (90, "#8f2744")), 2.8, .5, lip, "c0")
+           [-97, -92, -86, -79, -72, -66], (-56, -20, 10), bands((-40, cream), (-10, light), (12, "#217a88"), (90, None)), 2.8, .5, lip, "c0")
+    for a, b in ((-97, -90), (-90.4, -82), (-82.4, -70)):
+        (x, y, z), (_, y2, z2) = g.at(a, 10), g.at(b, 10)
+        g.add((0, y - .3, z), (0, y2 - .3, z2), x * 1.9, .6, (0, 1, 0), "#8f2744", ("out",), "c0")
     g.add((0, -10.6, -97.8), (0, -10.6, -96), 7.6, 3, (0, 1, 0), "#c9b777", ("start", "out", "in", "left", "right"), "c0")
     g.add((0, -4.6, -70), (0, -4.6, -76), 19, 9, (0, 1, 0), "#3a0d22", ("end",), "c0")
     g.add((0, -4.8, -73), (0, -4.8, -76.6), 9, 4.6, (0, 1, 0), GLOW + LIT, ("end", "out"), "c0")
     for a, b, wide in (((0, -6.2, -75), (0, -7.4, -86), 7), ((0, -7.4, -85.6), (0, -5.8, -92), 5)):  # its tongue
         g.add(a, b, wide, 1.7, (0, 1, 0), "#d9486a", FIN, "c0")
     # ... with teeth like swords ...
-    for i, (z, long) in enumerate(((-97.6, 5.4), (-93.4, 3.2), (-89.4, 4.4), (-85, 3), (-81, 3.4))):
-        x, y = curve(skull[2], (z + 100) / 200) - .7, curve(skull[1], (z + 100) / 200) + .8
-        g.horn([(x, y, z), (x + .4, y - long * .6, z - .3), (x - .2, y - long, z + .5)], (2.1, 1.3), bone, "c0")
-    for z, long in ((-95.4, 5.6), (-91.4, 3), (-87.2, 3.8), (-83, 3), (-79, 2.6)):
-        x, y = curve([(-97, 4.4), (-84, 8), (-74, 10.6)], z), curve([(-97, -9.4), (-90, -9.8), (-78, -7.4)], z)
-        g.horn([(x, y, z), (x + .6, y + long * .6, z), (x + .2, y + long, z + .6)], (2, 1.2), bone, "c0")
+    g.horn([(4, 2.4, -98), (4.7, -.8, -98.6), (4.6, -3.2, -98.2), (4.2, -5, -97.4)], (2.4, 1.8, 1.1), bone, "c0")
+    g.horn([(5.6, -9.6, -92.6), (6.6, -6.6, -93.4), (6.7, -4.4, -93.2), (6.3, -2.8, -92.4)], (2.4, 1.8, 1.1), bone, "c0")
+    g.teeth((9.6, -.4, -76), (6.2, .9, -95.4), 7, 1.9, (1, 0, .2), bone, True, long=1)
+    g.teeth((10.2, -7, -75), (7.2, -9, -90.6), 6, 1.8, (1, 0, .2), bone, long=1)
+    g.teeth((-2.6, 1.6, -100), (2.6, 1.6, -100), 2, 1.5, (0, 0, -1), bone, True, both=False, long=.4)
+    g.teeth((-3, -8.8, -97), (3, -8.8, -97), 3, 1.4, (0, 0, -1), bone, both=False, long=.4)
     # ... horns, a beard and a mane of fins.
-    g.horn([(7, 15, -78), (10.4, 20.6, -73), (13, 23.6, -66), (14, 24.4, -59), (13.4, 23, -53)], (5.2, 4.4, 3.4, 2.2), lambda i: gold if i % 2 == 0 else amber, "c0", tip=bone)
+    g.horn([(7, 15, -78), (10.4, 20.6, -73), (13, 23.6, -66), (14, 24.4, -59), (13.4, 23, -54.4)], (5.2, 4.4, 3.4, 2.2), lambda i: gold if i % 2 == 0 else amber, "c0", tip=bone)
     g.horn([(12, 9, -74), (17, 10.6, -70), (20.4, 14, -65), (21.4, 17.6, -60)], (3.8, 3, 1.9), lambda i: gold if i % 2 == 0 else amber, "c0", tip=bone)
     for x, y, z in ((9, -9, -74), (7, -12, -82), (4.6, -12.6, -90)):
         g.horn([(x, y, z), (x + 2.4, y - 4, z + 2.6), (x + 2.8, y - 7.4, z + 7)], (2.4, 1.5), amber, "c0", tip=gold)
-    g.horn([(5.4, 2.6, -98), (10, -1, -101), (15, -1, -97), (19, 2, -90), (21.4, 1, -82)], (1.5, 1.3, 1.1, .9), gold, "c0", tip=GLOW + LIT)  # whiskers
-    mane = [(19.6, 13, -63), (23, 5, -61.6), (22.8, -4, -61.6), (18.6, -12, -62.4), (11.6, -17, -64)]
+    g.horn([(4.6, 7, -96), (9, 11, -99), (14.4, 16.4, -97.4), (18.6, 20, -92), (20.4, 21, -86.6)], (1.5, 1.3, 1.1, .9), gold, "c0", tip=GLOW + LIT)  # whiskers
+    mane = [(18.6, 13.4, -63), (21.8, 5, -61.6), (21.6, -4, -61.6), (17.6, -12, -62.4), (11, -17, -64)]
     for i, tip in enumerate(mane):
         root = between((11, 10, -73), (7, -8, -71), i / 4)
         if i:
@@ -651,7 +661,7 @@ def lewiatan():
                   (light, pale)[i % 2], FIN, "c0", True)
         g.add(root, tip, 1.5, 1.7, (1, .4, 0), gold, FIN, "c0", True)
     # The crest of golden spines.
-    top = g_top = t((-68, 12), (-58, 9), (-40, 11), (10, 11), (60, 7), (88, 3), (100, 2))
+    top = t((-68, 12), (-58, 9), (-40, 11), (10, 11), (60, 7), (88, 3), (100, 2))
     spines = [(z, curve(top, (z + 100) / 200) - 1, 5 + 10.4 * math.sin(math.pi * (z + 84) / 184) ** .8) for z in range(-62, 88, 11)]
     for i, (z, low, high) in enumerate(spines):
         part = g.link(z + 2)
@@ -661,7 +671,7 @@ def lewiatan():
             g.add((z + 6 * lift, y), (z + 6 * lift + 10.6 - 3 * k, y - high * .1 * (k + 1)), high * tall, 1.1 - k * .15, (1, 0, 0), (light, pale)[k], FIN, part)
     # Fins like wings, a small pair behind them and the tail.
     membrane = lambda i: (scale, light, pale, light, pale)[i]
-    g.fin([(8.6, 1, -57), (9.4, 1, -40)], [(39.4, 12, -42), (37.6, 11.4, -34), (32, 9.6, -29), (25, 7, -26.6), (17.4, 4.6, -27.6)], membrane, 1.2, "c1", True, gold, 1.5,
+    g.fin([(8.6, 1, -57), (9.4, 1, -40)], [(39.4, 12, -42), (37.6, 11.4, -34), (32, 9.6, -29.4), (25, 7, -28), (17.4, 4.6, -29)], membrane, 1.2, "c1", True, gold, 1.5,
           lambda p: (p[0], p[1] + 4 * math.sin(math.pi * max(0, p[0] - 9) / 30), p[2]), 2)
     g.fin([(8, -5, 34), (7.4, -5, 45)], [(21, -11, 50), (17.6, -9.8, 54), (12.6, -7.8, 55)], membrane, 1, "c4", True, gold, 1.2)
     for s in (1, -1):
