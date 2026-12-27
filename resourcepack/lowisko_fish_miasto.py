@@ -1,11 +1,12 @@
 """Wielkie Łowisko: the 24 animals of Zatopione Miasto: the deep sea, old copper, treasure, ghosts and old gods."""
 import math
 
+import lowisko_smooth as smooth
 from lowisko import EYE, SHINE, bump
 from lowisko_fish import both
 from lowisko_fish_kit import look
 from lowisko_fish_soft import Soft as Fish
-from lowisko_fish_soft import ball, drum, fan, hump, lathe, limb, loft, poly, ridge, rings, rod, soft, split, spot, strip, tube, wing
+from lowisko_fish_soft import PLATE, add, ball, drum, fan, hump, lathe, limb, loft, poly, ridge, rings, rod, soft, split, spot, strip, tube, wing
 
 COPPER, COPPER2, GREEN, GREEN2, GOLD, GOLD2 = "#c8743c", "#e8a06a", "#4fae94", "#86dcc0", "#ffc93c", "#d9951f"
 DEEP, DEEP2, DOT = "#1b2f4f", "#2c4c78", "#5ff5e0*14"
@@ -121,15 +122,20 @@ def kranik():
 
 def siekiernik():
     f = Fish(5)
-    silver, back, white = "#c9d9e8", "#3a4f70", "#f4fbff"
-    deep = lambda t: 1.6 + 6.8 * bump(t, .42, .62)  # a flat body with a belly like an axe
-    loft(f, -10, 8, lambda t: 4.4 - deep(t), deep, lambda t: 1.2 + 2.2 * bump(t, .35, .5), lambda t, up, side, x, y, z: back if up > .55 else white if up < -.7 else silver)
-    for y, z in ((-6, -7), (-8, -4), (-8, -1), (-6, 2)):  # lamps along the blade
-        spot(f, y, z, y + 1, z + 1, DOT)
-    for z in (-3, 0, 3):
-        spot(f, -1, z, -1, z, DOT)
-    poly(f, [(-2, 4), (-1, 9), (2, 9), (4, 4)], back, edge=silver)
-    split(f)
+    silver, light, back, white = "#c3d5e6", "#d3e2f0", "#3a4f70", "#ffffff"
+    edge = [(-10.6, 2.6), (-10, -2.6), (-7.6, -7.4), (-3.6, -10.8), (.8, -10.8), (4, -6.6), (6.6, .4)]  # a flat body with a belly like an axe
+    for i, (a, b) in enumerate(zip(edge, edge[1:])):
+        way, long, thick = smooth.one((0, b[1] - a[1], b[0] - a[0])), math.dist(a, b), 5.7 - abs(i - 2.9) * .2
+        middle, inward = (0, (a[1] + b[1]) / 2, (a[0] + b[0]) / 2), (0, way[2], -way[1])
+        at = lambda deep: tuple(p + q * deep for p, q in zip(middle, inward))
+        strip(f, f.body, at((8, 8, 11, 14.6, 10, 8)[i]), at(1.2), long, thick, light if i % 2 else silver)
+        strip(f, f.body, tuple(p - q * (long / 2 + .5) for p, q in zip(middle, way)), tuple(p + q * (long / 2 + .5) for p, q in zip(middle, way)), 2.8, 3.4 + i % 2 * .16, white)  # its sharp side
+    for z, y, big in ((-7.2, -2.6, 1.9), (-4.6, -5.8, 1.9), (-1.4, -7.2, 1.9), (1.8, -5.6, 1.9), (-4.2, -1.4, 1.1), (-1.4, -2.4, 1.1), (1.4, -1.4, 1.1)):
+        add(f, f.body, (2.6, y - big / 2, z), (2.6, y + big / 2, z), big, 1, (1, 0, 0), DOT, PLATE, mirror=True)  # lamps along the blade
+    for i, (a, b) in enumerate((((4, -8), (5.4, -3)), ((5.4, -3.2), (3, 7)))):
+        strip(f, f.body, (0, *a), (0, *b), 6 + i * .2, 3, back, (0, 1, 0))
+    strip(f, f.tail, (0, .4, 2.4), (0, 1, 9), 6.4, 3, silver)
+    poly(f, [(-2, 4), (-1, 10), (2, 10), (4, 4)], back, edge=silver)
     fan(f, 7, 1, 8, 6, back, silver, notch=.4)
     f.put(-4, 2, -9, 3, 6, -5, "#ffffff")  # it always looks up
     both(f, [(4, y, z) for y in (4, 5, 6) for z in (-8, -7, -6)], EYE)
