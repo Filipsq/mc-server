@@ -2,7 +2,7 @@
 
 Gra nazywa się „Jak złowić Lewiatana” (nazwa od Fiqa z 26.12.2026, wcześniej roboczo „Wielkie Łowisko”). Nazwa jest zapisana w jednym miejscu, w `core-api/.../FishingGame.java`; biorą ją stamtąd gra, hub i obrazki paczki (`resourcepack/game_names.py`). Po zmianie nazwy uruchom `python3 resourcepack/sidebar_art.py`. W kodzie, komendach i plikach zostaje krótkie `lowisko`.
 
-**W budowie od 25.12.2026.** Etap 1 (Port i samo łowienie) i etap 2 (otwarte morze z pięcioma wyspami, łódki, 20 wędek, wielkie ryby i mapa) są na serwerze testowym od 26.12.2026. Etap 3 to drzewko postaci (26.12.2026). Etap 4 to powody, żeby wracać na morze: eventy, skarby, klaser, korona i dom z akwarium. Etap 5 to wyprawy po ryby: plecak i ładownia, sprzedaż tylko na wyspie, zanęty i ptaki. Wchodzą tylko Właściciel i Admin (uprawnienie `mchosting.budowa.wejscie`), komendą `/lowisko`, kafelkiem w menu gier albo bramą w hubie (głowa Lewiatana na końcu alejki). Pozostali gracze widzą tam „Otwarcie wkrótce”. Żeby otworzyć ją dla wszystkich, usuń `"lowisko"` ze zbioru `GAMES` w `core-api/.../UnderConstruction.java`.
+**W budowie od 25.12.2026.** Etap 1 (Port i samo łowienie) i etap 2 (otwarte morze z pięcioma wyspami, łódki, 20 wędek, wielkie ryby i mapa) są na serwerze testowym od 26.12.2026. Etap 3 to drzewko postaci (26.12.2026). Etap 4 to powody, żeby wracać na morze: eventy, skarby, klaser, korona i dom z akwarium. Etap 5 to wyprawy po ryby: plecak i ładownia, sprzedaż tylko na wyspie, zanęty i ptaki (27.12.2026). Etap 6 to motorówki, statki, wyścigi, malowanie łódek i wszystkie ryby narysowane od nowa. Wchodzą tylko Właściciel i Admin (uprawnienie `mchosting.budowa.wejscie`), komendą `/lowisko`, kafelkiem w menu gier albo bramą w hubie (głowa Lewiatana na końcu alejki). Pozostali gracze widzą tam „Otwarcie wkrótce”. Żeby otworzyć ją dla wszystkich, usuń `"lowisko"` ze zbioru `GAMES` w `core-api/.../UnderConstruction.java`.
 
 ## Na czym polega gra
 
@@ -107,19 +107,112 @@ Zbyt słabą łódkę prąd zawraca na granicy wód, a napis mówi, która da ra
 
 ## Łódki
 
-| Łódka | Miejsca | Kratek na sekundę | Ryby w ładowni | z najlepszą ładownią | Cena |
-|---|---|---|---|---|---|
-| Tratwa | 1 | 5 | 4 | 8 | na start |
-| Łódź Wiosłowa | 2 | 7 | 6 | 12 | 700 |
-| Żaglówka | 2 | 10,5 | 8 | 16 | 3 200 |
-| Kuter | 3 | 8,5 | 12 | 24 | 5 500 |
-| Parowiec | 3 | 10 | 16 | 32 | 30 000 |
-| Fregata | 4 | 11,5 | 22 | 44 | 220 000 |
-| Widmowy Okręt | 4 | 14 | 26 | 52 | za wszystkie 27 miejsc na mapie |
+Łódek jest piętnaście, w trzech rodzajach (`Boat.Kind`): Łódki, Motorówki i Statki. Cztery z nich otwierają nowe wody i to one są drogą przez grę: Łódź Wiosłowa, Kuter, Parowiec i Fregata. Pozostałe są po to, żeby pływało się inaczej, i każda nowa umie coś, czego nie umie żadna inna (`Trait`).
+
+| Łódka | Rodzaj | Miejsca | Kratek na sekundę | Ryby w ładowni | z najlepszą ładownią | Wody | Co umie | Cena |
+|---|---|---|---|---|---|---|---|---|
+| Tratwa | Łódki | 1 | 5 | 4 | 8 | spokojne | | na start |
+| Łódź Wiosłowa | Łódki | 2 | 7 | 6 | 12 | spokojne | | 700 |
+| Ponton | Motorówki | 2 | 8,5 | 5 | 10 | spokojne | Szybki start | 1 900 |
+| Żaglówka | Łódki | 2 | 10,5 | 8 | 16 | spokojne | | 3 200 |
+| Kuter | Statki | 3 | 8,5 | 12 | 24 | + lodowe | | 5 500 |
+| Skuter Wodny | Motorówki | 1 | 12,5 | 3 | 6 | spokojne | Skok przez falę | 9 000 |
+| Smocza Łódź | Łódki | 5 | 9, z pełną załogą 13,3 | 14 | 28 | + lodowe | Wioślarze | 14 000 |
+| Motorówka | Motorówki | 3 | 12, z turbo 16,2 | 8 | 16 | + lodowe | Turbo | 22 000 |
+| Parowiec | Statki | 3 | 10 | 16 | 32 | + lodowe, gorące | | 30 000 |
+| Trawler | Statki | 3 | 9 | 28 | 56 | + lodowe, gorące | Sieć za burtą | 75 000 |
+| Fregata | Statki | 4 | 11,5 | 22 | 44 | wszystkie | | 220 000 |
+| Łódź Podwodna | Statki | 3 | 10,5 | 18 | 36 | wszystkie | Zanurzenie | 400 000 |
+| Ścigacz | Motorówki | 2 | 15, z turbo 20,3 | 3 | 6 | + lodowe, gorące | Turbo | za złoto we wszystkich wyścigach |
+| Statek Piracki | Statki | 6 | 12,5 | 34 | 68 | wszystkie | Salwa z armat | za wszystkie 20 skarbów |
+| Widmowy Okręt | Statki | 4 | 14 | 26 | 52 | wszystkie | | za wszystkie 27 miejsc na mapie |
 
 - Kliknij łódką przy wodzie albo pomoście. W płynie tam, gdzie patrzysz, S cofa, Shift wysadza na brzeg. Drugi gracz wsiada kliknięciem w łódkę. Dwa kliknięcia łódką na wodzie wołają holownik do Portu (za połowę ryb). Tak samo wraca ktoś, kogo kolega zostawił na wyspie, na którą nie dopłynie żadna jego łódka.
 - Łowi się z pokładu tak samo jak z brzegu. Łódka stoi, dopóki żyłka jest w wodzie.
 - Szkutnik sprzedaje pięć ulepszeń: Napęd, Ładownia z lodem, Latarnia, Echosonda i Wyciągarka (`Upgrade.java`). Widać je na łódce i zostają po zmianie łódki na lepszą.
+
+### Co umie tylko jedna łódka
+
+Wszystko robi kapitan, pasażer niczego nie włączy. Na skuterze, łodzi podwodnej i statku pirackim spacja należy do łódki, więc umiejętność „Zryw” jest tam pod klawiszem biegu (Ctrl). Linijka nad paskiem zawsze mówi, który klawisz co robi i za ile sekund znowu zadziała. Gdy żyłka jest w wodzie, spacja łódki nie działa.
+
+- **Szybki start (Ponton).** Prawie od razu płynie całą prędkością, staje po jednej kratce i zawraca prawie w miejscu, w nieco ponad sekundę.
+- **Skok przez falę (Skuter Wodny, `Leap`).** Spacja: skok na półtorej kratki, trwa 0,9 sekundy i popycha do przodu, potem plusk. Następny po 3 sekundach. W locie skuter dalej zatrzymuje się na pomostach i brzegu, więc nie da się wskoczyć na ląd.
+- **Turbo (Motorówka i Ścigacz, `Turbo`).** Trzeba płynąć prosto z pełną prędkością przez 3 sekundy. Nad paskiem zapełnia się wskaźnik, słychać coraz wyższe kliknięcia, a potem łódka płynie 1,35 raza szybciej i z rur lecą płomienie. Kończy je ostry skręt, uderzenie w coś albo puszczenie W. Małe poprawki kursu nie przeszkadzają.
+- **Wioślarze (Smocza Łódź, `Rowers`).** Każda osoba oprócz kapitana dodaje 12% prędkości, pełna załoga 48%. Im więcej osób, tym szerzej chodzą wiosła. Rytm wybija bęben.
+- **Sieć za burtą (Trawler, `Net`).** Gdy statek płynie szybciej niż jedna trzecia swojej prędkości, co 15–35 sekund wpada do sieci mała, tania ryba z tych wód, taka jak przy brzegu. Tylko gdy jest miejsce. To miły dodatek, a nie sposób na zarabianie: najwyżej około 8% tego, co ten sam gracz zarabia wędką (Wulkan 8%, Miasto 4%). `TraitTest` pilnuje, żeby było poniżej 10%.
+- **Zanurzenie (Łódź Podwodna, `Dive`).** Spacja: w dół, spacja: w górę. Schodzi na 5,5 kratki, najdłużej na 25 sekund, potem wypływa sama. Sprawdza dno pod całą łodzią i na sekundę drogi przed nią, więc nad płycizną sama się podnosi, a gdzie jest za płytko, w ogóle nie zejdzie i mówi dlaczego. Pod wodą nikt się nie topi, wszystko dobrze widać, a wielkie ryby w promieniu 56 kratek widać w prawdziwych kolorach zamiast cienia (tylko dla tych, którzy są pod wodą, `Beast.divers`). Pod wodą się nie łowi i nie rzuca zanęty. Shift najpierw każe wypłynąć.
+- **Salwa z armat (Statek Piracki, `Salute`).** Spacja: osiem armat strzela po kolei, raz z jednej burty, raz z drugiej, i nad wodą wybuchają fajerwerki. Widać je z daleka (do 240 kratek), nikomu nic nie robią. Następna salwa po 30 sekundach.
+
+Zasady każdej z tych rzeczy są w osobnej, małej klasie bez Bukkit, a `Feats` pyta je co tick i pokazuje, co z tego wyszło: cząsteczki, dźwięki i napisy.
+
+### Jak pływają i jak brzmią
+
+Motorówki przy ruszaniu zadzierają dziób, przy pełnej prędkości lekko wychodzą z wody i mocno kładą się w zakręty, statki prawie wcale (`Trim`). Im szybciej, tym więcej piany i tym wyższy biały ogon za motorówką (`Wake`). Śruba, flaga i radar ruszają się same.
+
+Każda łódka z silnikiem ma swój głos (`Engine`): ponton stuka jak mały silnik przy rufie, motorówki warczą coraz wyżej, kuter i trawler dudnią nisko, parowiec sapie, łódź podwodna buczy, a na Smoczej Łodzi słychać wiosła i bęben. To krótkie, ciche dźwięki z gry (głośność od 0,05 do 0,17), inni słyszą je o połowę ciszej. Gdy łódka stoi albo ktoś z niej łowi, silnik milczy.
+
+### U szkutnika
+
+Okno szkutnika (`BoatWindow`) ma cztery zakładki: Łódki, Motorówki, Statki (`Boat.Kind`) i Dodatki, czyli ulepszenia. Na półce jest najwyżej dziewięć łódek. Okno samo otwiera się na najlepszej łódce, na którą już stać, a gdy na żadną nie stać, na tej, którą się pływa (`BoatWindow.first`). Przy każdej łódce widać duży obrazek, prędkość, załogę, ładownię, wody i cenę, a na dolnej tabliczce to, co umie tylko ona (`Trait`), i na ile wysp dopłynie.
+
+Trzech łódek nie da się kupić. Stoją na półce jako cień z kłódką i jest przy nich napisane, jak je zdobyć (`Deed`):
+
+| Łódka | Za co |
+|---|---|
+| Ścigacz | za złote medale we wszystkich wyścigach |
+| Statek Piracki | za wszystkie 20 skarbów |
+| Widmowy Okręt | za wszystkie miejsca na mapie |
+
+### Malarz łódek
+
+Guzik „Maluj” u szkutnika albo komenda `/lowisko maluj` otwiera malarza (`PaintWindow`). Zakładki u góry mówią, co się maluje: Kadłub, Paski oraz Żagiel albo Dach, zależnie od łódki. Kto dotknie farby, od razu widzi ją na dużym obrazku swojej łódki. Dopiero zielony guzik „Pomaluj” albo „Kup za…” maluje naprawdę. „Ze stoczni” zmywa farbę z całej łódki.
+
+Farb jest 24 (`Paint`). Kupuje się je raz i działają na każdej łódce:
+
+- za darmo: Śmietanka, Truskawka, Słoneczko, Zielony listek, Letnie niebo, Czekolada,
+- za muszelki, od 300 (Marchewka) do 42 000 (Diament), razem 15 farb,
+- do zdobycia: Błyskawica za to, co daje Ścigacza, Pirackie złoto za 20 skarbów, Zieleń duchów za to, co daje Widmowy Okręt.
+
+Kolory zapisują się dla każdej łódki osobno (`Paintwork`, w zapisie gracza część `paintwork`). Widzą je wszyscy: na łódce w wodzie, na każdej jej części, na pasku i w sklepie. Zmiana działa od razu, także na łódce, która płynie albo stoi przy pomoście. Widmowego Okrętu nie da się pomalować, świeci własnym kolorem.
+
+Co da się pomalować, mówi model łódki: `coat()` w `resourcepack/lowisko_boats*.py` maluje ściankę na szaro, a gra kładzie na to kolor gracza. Trzecia warstwa nazywa się „Żagiel”, gdy łódka ma część, która rusza się jak żagiel (`SAIL`), a w innym wypadku „Dach”.
+
+### Czemu żadna nie jest najlepsza we wszystkim
+
+Droższa łódka zawsze ma coś, czego nie ma tańsza, ale żadna nie wygrywa jednocześnie prędkością, miejscami i ładownią. Żadna nowa łódka nie otwiera wyspy wcześniej niż dawniej, a kto kupi sobie coś dla zabawy, dojdzie do następnej wyspy kilka minut później, nigdy wcześniej (`GrowthTest.aBoatForFunIsNoShortCut`):
+
+| Kupuje dla zabawy | Następna łódka na drodze | Bez niej | Z nią |
+|---|---|---|---|
+| Ponton | Kuter | po 85 min | po 90 min |
+| Smocza Łódź | Parowiec | po 183 min | po 195 min |
+| Motorówka | Parowiec | po 183 min | po 198 min |
+| Trawler | Fregata | po 388 min | po 393 min |
+
+## Wyścigi
+
+Przy każdej wyspie stoi na wodzie obok pomostu duża boja startowa z flagą. Kliknięcie w nią albo komenda `/lowisko wyscig` otwiera okno „Wyścigi” (`RaceWindow`). Ściga się samemu, na czas, więc nie trzeba na nikogo czekać. Naraz może płynąć dowolnie wielu graczy: każdy widzi tylko swoje bramki, a łódki się nie zderzają. Koledzy, którzy zaczną w tej samej chwili, stoją na starcie obok siebie (`Track.lane`), każdy tak samo daleko od pierwszej bramki.
+
+Każdy płynie taką samą, pożyczoną Motorówką bez ulepszeń (`Races.BOAT`). Liczy się tylko to, jak się pływa. Własna łódka, ryby i ulepszenia czekają, a po wyścigu gracz wraca dokładnie tam, skąd zaczął, także do własnej łódki.
+
+Trasa jest otwarta, gdy własną łódką da się pływać po wodach tej wyspy:
+
+| Trasa (`Track`) | Wyspa | Złoto | Srebro | Brąz | Muszelki: brąz / srebro / złoto |
+|---|---|---|---|---|---|
+| Pętla Latarnika | Port | 0:54,56 | 1:03,48 | 1:16,88 | 50 / 150 / 500 |
+| Koralowy Slalom | Zatoka | 1:17,66 | 1:30,36 | 1:49,43 | 400 / 1 200 / 4 000 |
+| Lodowa Rynna | Fiord | 1:04,46 | 1:15,00 | 1:30,83 | 1 200 / 3 600 / 12 000 |
+| Ognista Paszcza | Wulkan | 1:20,52 | 1:33,69 | 1:53,46 | 3 500 / 10 500 / 35 000 |
+| Taniec Wież | Zatopione Miasto | 0:51,26 | 0:59,64 | 1:12,23 | 9 000 / 27 000 / 90 000 |
+
+Każda trasa ma 14 bramek. Najbliższa świeci mocno i ma wysokie światło, następna słabiej, a strzałka nad paskiem pokazuje, dokąd płynąć. Przy każdej bramce słychać dźwięk i widać, o ile jest się szybciej albo wolniej niż w swoim najlepszym przejeździe. Kto minie bramkę bokiem, od razu to widzi i może zawrócić, bramka liczy się z obu stron. Shift kończy wyścig bez żadnej straty.
+
+Medale (`RaceMedal`) liczą się od czasu wzorcowego trasy (`Track.par`), który jest czasem prostego sternika z testu: złoto to 110 procent tego czasu, srebro 128, brąz 155. Muszelki za medal są tylko raz, więc na wyścigach nie da się zarabiać w kółko. Kto od razu zdobędzie złoto, dostaje nagrody za wszystkie trzy. Do tego raz dziennie za pierwszy ukończony wyścig jest 10 procent nagrody za złoto tej trasy. Pięć złotych medali daje Ścigacza.
+
+Duch (`RaceGhost`) to blada łódka, która powtarza najlepszy przejazd gracza. Widzi go tylko on, a wyłącza się go w oknie. Gdy duch wpływa w łódkę gracza, na chwilę znika, żeby nie zasłaniał drogi, a gdy płynie obok, widać go cały czas. W zapisie to około 600–900 liter na trasę.
+
+„Najlepsi” to dziesięć najszybszych osób na każdej trasie (`RaceRecords`, plik `wyscigi.json`, zapis poza głównym wątkiem).
+
+Gdy zmieni się prędkość Motorówki albo trasa, `TrackTest` pokaże nowy czas sternika. Wpisuje się go w `Track.par`, a medale przesuną się same. Ten sam test pilnuje, że na żadnej trasie sternik nie dotyka lądu i trafia we wszystkie bramki.
 
 ## Wędki
 
@@ -154,7 +247,7 @@ Gracz ma poziom, widać go na pasku doświadczenia. XP dostaje za ryby (im rzads
 |---|---|---|---|---|
 | Siła | Pewny chwyt: pole na pasku szersze o 5, 10, 15% | Mocna żyłka: straty mniejsze o 12, 24, 36% | Szarpnięcie: raz w holu prawy przycisk, pasek skacze o 12, 20% | Błyskawiczne zacięcie: klik w 0,35 sekundy od brania i zwykła, niezwykła albo rzadka ryba wyskakuje bez holu |
 | Szczęście | Dobra zanęta: czekanie krótsze o 6, 12, 18% | Szczęśliwy haczyk: 5, 10, 15% szczęścia | Bystre oko: wykrzyknik w kolorze ryby | Ławica: średnio po co szóstym idealnym holu pięć ryb bierze od razu |
-| Żegluga | Wiatr w plecy: łódki szybsze o 5, 10, 15% | Luneta: odsłania szerszy kawałek mapy | Zryw: spacja na łódce, 1,6 raza szybciej przez 3 albo 5 sekund, potem 20 sekund przerwy | Róg mórz: woła wielką rybę z tych wód, raz na 10 minut |
+| Żegluga | Wiatr w plecy: łódki szybsze o 5, 10, 15% | Luneta: odsłania szerszy kawałek mapy | Zryw: spacja na łódce (na skuterze, łodzi podwodnej i statku pirackim Ctrl), 1,6 raza szybciej przez 3 albo 5 sekund, potem 20 sekund przerwy | Róg mórz: woła wielką rybę z tych wód, raz na 10 minut |
 | Handel | Targowanie: rybak płaci więcej o 3, 6, 9% | Skarby z dna: średnio co 80., potem co 50. branie to skrzynia | Mewa zwiadowca: strzałka na łódce pokazuje, gdzie krążą ptaki | Złota Rybka: co setna ryba, jedno z trzech życzeń |
 
 - Następna umiejętność otwiera się po pierwszym stopniu poprzedniej, szczyt po całej reszcie gałęzi, a korona po czterech szczytach. Koroną jest mały Lewiatan, który pływa przy łódce gracza (`Pet`, `Calf`) i nic nie ułatwia.
@@ -273,7 +366,7 @@ Na każdej wyspie zakopanych jest 12 skrzyń (`Spot.java`, razem 60 miejsc). Zna
 - **Kopanie:** do 2,5 kratki od krzyżyka sześć kliknięć mapą. Dziura, ziemia i skrzynia to modele, bloków świata nikt nie rusza (`DigShow`). Widzą to wszyscy obok, a zawartość dostaje tylko kopiący, od razu przy ostatnim uderzeniu, więc wyjście z gry niczego nie zabiera.
 - **W skrzyni** (`Loot.java`, liczby dla Portu, dalej razy wartość najdalszej wyspy gracza): 900 muszelek ± 15% (około 7 minut łowienia), 150 XP i w 60% jeden z brakujących skarbów wyspy (jeszcze 100 XP). Po dwóch skrzyniach bez skarbu trzecia ma go na pewno. Gdy wyspa jest już wybrana, muszelek jest o 60% więcej.
 
-Skarbów jest 20, po cztery na wyspę (`Relic.java`). Kolekcję otwiera `/lowisko skarby`, przycisk u Pirata i ostatnia zakładka albumu. Cztery z jednej wyspy dają 1 500, a wszystkie 8 000 muszelek (też razy wartość wyspy) i tytuł **Łowca Skarbów**, który tablica pokazuje na otwartym morzu.
+Skarbów jest 20, po cztery na wyspę (`Relic.java`). Kolekcję otwiera `/lowisko skarby`, przycisk u Pirata i ostatnia zakładka albumu. Cztery z jednej wyspy dają 1 500, a wszystkie 8 000 muszelek (też razy wartość wyspy), Statek Piracki i tytuł **Łowca Skarbów**, który tablica pokazuje na otwartym morzu. Kto miał wszystkie, zanim był statek, dostaje go przy następnym wejściu na łowisko (`Loot.ship`).
 
 **Pirat** (postać `lowisko/pirat`, `resourcepack/npc/lowisko.py`) stoi na Tratwie Piratów za Koralową Zatoką. Mapa kosztuje u niego 3 000 razy wartość najdalszej wyspy, dużo więcej, niż przeciętnie jest w skrzyni, więc na samym kupowaniu nie da się zarobić. Za mcoiny nic tu nie ma.
 
@@ -344,7 +437,7 @@ Dom buduje się na oczach gracza w cztery i pół sekundy, od dołu do góry, z 
 
 ## Sprzedawcy i okna
 
-Rybak skupuje ryby (`NetWindow`), sprzedaje plecaki (`BagWindow`) i zanęty (`GroundbaitWindow`), wędkarz sprzedaje wędki i przynętę (`RodWindow`, `LureWindow`), szkutnik łódki i ulepszenia (`BoatWindow`), kronikarz pokazuje album (`AlbumWindow`), ten sam, co na pasku. Pirat na tratwie sprzedaje mapy skarbów (`PirateWindow`), a Gospodarz osady na pomoście w Porcie prowadzi do własnego domu (`HomeWindow`). Wszyscy oprócz Pirata mają też stragany na rynku każdej osady, w której ktoś jest (`Market`). Tablica z boku (`Panel`) pokazuje, ile jest ryb i ile się zmieści, co tu bierze, i podpowiada następny cel. Pierwsze pięć zadań (`Tasks.First`) uczy gry: złów 3 ryby, sprzedaj ryby, wypłyń na morze (za to 3 porcje Okruszków), rzuć zanętę, odkryj 7 gatunków (za to Wędka Bambusowa).
+Rybak skupuje ryby (`NetWindow`), sprzedaje plecaki (`BagWindow`) i zanęty (`GroundbaitWindow`), wędkarz sprzedaje wędki i przynętę (`RodWindow`, `LureWindow`), szkutnik łódki i ulepszenia, a obok maluje się łódkę (`BoatWindow`, `PaintWindow`), kronikarz pokazuje album (`AlbumWindow`), ten sam, co na pasku. Pirat na tratwie sprzedaje mapy skarbów (`PirateWindow`), a Gospodarz osady na pomoście w Porcie prowadzi do własnego domu (`HomeWindow`). Wszyscy oprócz Pirata mają też stragany na rynku każdej osady, w której ktoś jest (`Market`). Tablica z boku (`Panel`) pokazuje, ile jest ryb i ile się zmieści, co tu bierze, i podpowiada następny cel. Pierwsze pięć zadań (`Tasks.First`) uczy gry: złów 3 ryby, sprzedaj ryby, wypłyń na morze (za to 3 porcje Okruszków), rzuć zanętę, odkryj 7 gatunków (za to Wędka Bambusowa).
 
 ## Ceny i tempo
 
@@ -363,12 +456,15 @@ Osady graczy leżą w tym samym świecie, daleko na wschód (od x=3776), i powst
 Skrypty uruchamiaj w tej kolejności, bo późniejsze korzystają z gotowych modeli:
 
 1. `python3 resourcepack/lowisko.py`: ryby (rzeźby w `lowisko_fish*.py`), pasek holu i światła wyjścia z wody. Każda wyspa ma jedną wspólną paletę 16 na 16 kolorów, a mutacja to ta sama ryba z inną paletą.
-2. `python3 resourcepack/lowisko_boats.py`: łódki z ulepszeniami i plik `lodki.json` (miejsca do siedzenia).
+2. `python3 resourcepack/lowisko_boats.py`: łódki z ulepszeniami i plik `lodki.json` (miejsca do siedzenia i ruchome części). Same łódki są w `lowisko_boats_first.py`, `lowisko_boats_fast.py` i `lowisko_boats_ships.py`.
 3. `python3 resourcepack/lowisko_rods.py`: wędki.
 4. `python3 resourcepack/lowisko_giants.py`: wielkie ryby, ich cienie i plik `wielkie.json` (ruch części).
 5. `python3 resourcepack/lowisko_events.py`: rzeczy z eventów (galeon, ogień, mewy, złote ryby, gwiazdy, wir, słupy światła), kółka zanęt i ptaków oraz srebrne ryby, wszystkie z jedną paletą. Głębokość i szerokość leja są zapisane i tu, i w `Funnel.java`; muszą być takie same. Kolory słabsze niż 26 z 255 gra pomija, więc nie ma sensu ich rysować.
-6. `python3 resourcepack/lowisko_map.py`: znaki na mapie, okna i ikony, także drzewko (`lowisko_skills.py`), mewa i Złota Rybka (`lowisko_charms.py`), przynęty (`lowisko_lures.py`), plecaki, zanęty i sprzęt do rzucania (`lowisko_bait.py`) oraz skarby, skrzynia i korona (`lowisko_treasure.py`).
-7. `python3 resourcepack/lowisko_home.py`: obrazki domów, słup i baner bramy. Ten sam skrypt mierzy modele ryb i zapisuje `lowisko_rozmiary.txt`, więc trzeba go puścić po dodaniu nowych ryb.
+6. `python3 resourcepack/lowisko_race.py`: bramki, boje, strzałki i medale wyścigów.
+7. `python3 resourcepack/lowisko_map.py`: znaki na mapie, okna i ikony, także drzewko (`lowisko_skills.py`), mewa i Złota Rybka (`lowisko_charms.py`), przynęty (`lowisko_lures.py`), plecaki, zanęty i sprzęt do rzucania (`lowisko_bait.py`) oraz skarby, skrzynia i korona (`lowisko_treasure.py`).
+8. `python3 resourcepack/lowisko_home.py`: obrazki domów, słup i baner bramy. Ten sam skrypt mierzy modele ryb i zapisuje `lowisko_rozmiary.txt`, więc trzeba go puścić po dodaniu nowych ryb.
+
+Od etapu 6 łódki i ryby nie są z małych kostek, tylko z desek ustawionych pod kątem (`lowisko_smooth.py`). Jedna deska zastępuje całe schodki, więc modele są gładsze i o połowę lżejsze: ryba ma średnio 354 ścianki zamiast 572, wielka ryba 823 zamiast 2 866, a siedem pierwszych łódek razem 4 253 zamiast 8 738. Rysowane są tylko te ścianki, które ktoś może zobaczyć.
 
 Małe ikony ryb do okien używają tych samych modeli, które pływają w wodzie. Skarb `lowisko/skarb_<id>` stoi na dole swojego bloku i patrzy na południe, więc można go postawić na postumencie.
 
@@ -383,6 +479,7 @@ Drzewko otwiera też komenda `/lowisko drzewko`. Komendy do prób, tylko dla Wł
 - `/lowisko ryba <ryba> [mutacja]`: następna złowiona ryba,
 - `/lowisko wielka <ryba>`: cień wielkiej ryby 14 kratek przed graczem, także przy pomoście; `lewiatan` woła Lewiatana,
 - `/lowisko wedka <wędka>`: dowolna wędka do ręki,
+- `/lowisko lodka <łódka>`: dowolna łódka za darmo, także Ścigacz, Statek Piracki i Widmowy Okręt; kto płynie, dostaje ją po wyjściu z tej, w której siedzi,
 - `/lowisko poziom latwy|sredni|trudny`: trudność holu,
 - `/lowisko event lawica|galeon|gwiazdy|wir [sekundy]`: event w miejscu najbliższym gracza. Zaczyna się po 5 sekundach albo po podanej liczbie sekund (0–120; `120` pokaże też zapowiedź). Przesuwa zegar eventów dla całego serwera do restartu,
 - `/lowisko event koniec`: kończy ten, który trwa,
@@ -391,6 +488,6 @@ Drzewko otwiera też komenda `/lowisko drzewko`. Komendy do prób, tylko dla Wł
 - `/lowisko zaneta`: po 10 porcji każdej zanęty i cały sprzęt do rzucania,
 - `/lowisko ptaki`: gdzie krążą trzy najbliższe stada i jak długo jeszcze.
 
-Bez uprawnień działają `/lowisko dom`, `/lowisko odwiedz`, `/lowisko rynek` i `/lowisko skarby`.
+Bez uprawnień działają `/lowisko dom`, `/lowisko odwiedz`, `/lowisko rynek`, `/lowisko skarby`, `/lowisko wyscig` i `/lowisko maluj`.
 
-Testy pilnują między innymi, że: przy zwykłym internecie da się złowić każdą rybę (`ReelTest`), do każdego miejsca łowienia, sprzedawcy i odkrycia da się dojść, a statek przepłynie z Portu na każdą wyspę (`HarbourTest`), łódka nie przepływa przez pomosty (`HullTest`), znaki na mapie się nie zasłaniają (`ChartTest`; obrazki w `lowisko/build/mapa`), umiejętności działają tak, jak mówią ich opisy (`SkillTest`, `ReelTest`, `KnackTest`), do każdego skarbu da się dojść i dokopać (`TreasureTest`), stado ptaków nigdy nie krąży przy brzegu ani nad czymś, co wystaje z wody (`FlockTest`), każda zanęta opłaca się na swojej wyspie (`GroundbaitTest`), domy nie wchodzą na siebie, do każdego z nich da się dojść pieszo z rynku (`LagoonTest`, `HouseTest`), każda łódka dopływa z bramy na każde z 54 miejsc i niczego nie dotyka (`MarinaTest`), a każda ryba, wędka i łódka ma model w paczce.
+Testy pilnują między innymi, że: przy zwykłym internecie da się złowić każdą rybę (`ReelTest`), do każdego miejsca łowienia, sprzedawcy i odkrycia da się dojść, a statek przepłynie z Portu na każdą wyspę (`HarbourTest`), łódka nie przepływa przez pomosty (`HullTest`), umiejętności łódek robią to, co mówią ich opisy, a sieć trawlera nie zarabia za dużo (`TraitTest`), każdą trasę wyścigu da się przepłynąć bez dotknięcia lądu, a czasy medali do niej pasują (`TrackTest`), znaki na mapie się nie zasłaniają (`ChartTest`; obrazki w `lowisko/build/mapa`), umiejętności działają tak, jak mówią ich opisy (`SkillTest`, `ReelTest`, `KnackTest`), do każdego skarbu da się dojść i dokopać (`TreasureTest`), stado ptaków nigdy nie krąży przy brzegu ani nad czymś, co wystaje z wody (`FlockTest`), każda zanęta opłaca się na swojej wyspie (`GroundbaitTest`), domy nie wchodzą na siebie, do każdego z nich da się dojść pieszo z rynku (`LagoonTest`, `HouseTest`), każda łódka dopływa z bramy na każde z 54 miejsc i niczego nie dotyka (`MarinaTest`), a każda ryba, wędka i łódka ma model w paczce.
