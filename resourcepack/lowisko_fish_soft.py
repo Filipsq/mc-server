@@ -90,14 +90,15 @@ def rings(f, frames, colour, part=None, power=2.3, sides=None, caps=(True, True)
             out = smooth.one(smooth.less(middle, other[0]))
             tint = tone(t, 0, 0, tuple(v - o * .5 for v, o in zip(middle, out)))
             if tint:
-                plate(f, part, middle, out, across, up, w, h, tint, power)
+                more = 1.1 if other[3] > w * 1.1 and other[4] > h * 1.1 else 1.04  # behind a round end is room for a larger lid
+                plate(f, part, middle, out, across, up, w, h, tint, power, more)
 
 
-def plate(f, part, middle, out, across, up, w, h, colour, power=2.3):
+def plate(f, part, middle, out, across, up, w, h, colour, power=2.3, more=1.04):
     """A round lid: some squares over each other."""
     corner, big = .5 ** (1 / power), max(w, h)
     rim = lambda x: (1 - x ** power) ** (1 / power)
-    shapes = [(corner * 1.04, corner * 1.04)]
+    shapes = [(corner * more, corner * more)]
     if big > 1.6:
         shapes += [(.97, rim(.95)), (rim(.95), .97)]
     if big > 3:
@@ -164,8 +165,8 @@ class Soft(lowisko.Fish):
             out = smooth.one((side, tilt(skin[1], -.3, .45), tilt(skin[2], -.36, .2)))
             back, up = square(side, out)
             lift, half = 0, big / 2 + (.7 if ring else 0)
-            for u in (-half, 0, half):  # so far out that the head does not cover a corner of it
-                for v in (-half, 0, half):
+            for u in (-half, -half / 2, 0, half / 2, half):  # so far out that the head does not cover a corner of it
+                for v in (-half, -half / 2, 0, half / 2, half):
                     edge = facing(self, *(place[i] + back[i] * u + up[i] * v for i in (1, 2)), side)
                     if edge:
                         lift = max(lift, smooth.dot(smooth.less(edge[0], place), out) - .4 * smooth.dot(edge[1], out))

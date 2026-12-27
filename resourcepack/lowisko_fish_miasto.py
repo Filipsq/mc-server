@@ -172,7 +172,7 @@ def swietlik():
     for z in (3,):
         f.put(-4, -4, z, 3, 3, z, "#b8e02a*13")
     f.put(-1, 0, 5, 0, 0, 5, DEEP)
-    both(f, [(1, 5, -10), (1, 6, -11), (2, 7, -12), (2, 8, -13)], DEEP2)  # feelers with lamps
+    strip(f, f.body, (1.4, 4, -9.4), (3, 9.4, -13.8), 1.1, 1.1, DEEP2, mirror=True)  # feelers with lamps
     both(f, [(x, y, z) for x in (2, 3) for y in (9, 10) for z in (-15, -14)], "#e8ff5a*15")
     poly(f, [(-4, 4), (-3, 12), (3, 14), (7, 11), (3, 6)], "#b9f0ff~120", at=(2, 2), mirror=True, edge="#dffaff")
     f.put(-1, -1, 6, 0, 0, 8, DEEP2, f.tail)
@@ -180,7 +180,7 @@ def swietlik():
     f.eyes(0, -11, 3, "#ffffff")
     f.put(-2, -3, -13, 1, -2, -11, "#ff8f9a")
     for z in (-7, -4):
-        both(f, [(2, -5, z), (3, -6, z)], DEEP)
+        strip(f, f.body, (2, -3.4, z + .5), (3.8, -6.4, z), 1.1, 1.1, DEEP, mirror=True)
     return f
 
 
@@ -356,8 +356,7 @@ def nurek():
         f.put(x, 0, -11, x, 1, -10, EYE)
     drum(f, "z", 0, 0, -15, 3.4, 1, GOLD)
     f.put(-2, -2, -16, 1, 1, -16, "#a9f0ff*12")
-    for y, z in ((8, -8), (9, -8), (10, -7), (11, -6), (12, -6), (13, -5), (14, -4), (15, -4), (16, -3)):  # its hose
-        f.put(-1, y, z, 0, y, z + 1, "#c4503a")
+    rod(f, [(0, 8, -7.4), (0, 11.2, -6.6), (0, 14.2, -4.8), (0, 16.8, -2)], 1, "#c4503a")  # its hose
     f.put(-2, 6, -10, 1, 8, -7, GOLD)
     for x, y, z, r in ((2, 11, 1, 2), (-3, 15, 3, 1), (1, 19, 0, 2)):
         ball(f, x, y, z, r * .8, r * .8, r * .8, "#dffaff~150", power=4)

@@ -99,13 +99,15 @@ def grzanka():
 def iskierka():
     f = Fish(4)
     ball(f, 0, 0, -3, 3.6, 4, 4, HOT, power=2.4)
-    for dy, dz in ((1, 0), (-1, 0)):
-        f.put(-1, 4 if dy > 0 else -9, -4, 0, 8 if dy > 0 else -5, -3, FIRE)
-        f.put(-1, 9 if dy > 0 else -11, -4, 0, 10 if dy > 0 else -10, -3, LAVA)
-    for z, y in ((-8, 4), (-9, 5), (1, 4), (2, 5), (-8, -5), (-9, -6), (1, -5), (2, -6)):
-        f.put(-1, y, z, 0, y, z, FIRE)
-    f.put(-1, -1, -11, 0, 0, -7, FIRE)
-    both(f, [(x, y, z) for x in (4, 5, 6) for y in (-1, 0) for z in (-4, -3)], FIRE)
+    for i in range(1, 8):  # its rays, every second one longer; behind it is the tail
+        y, z = math.sin(math.radians(45 * i)), math.cos(math.radians(45 * i))
+        ray = lambda far: (0, y * far, z * far - 2.6)
+        if i % 2:
+            strip(f, f.body, ray(2.6), ray(7.4), 1.7, 1.7, FIRE)
+        else:
+            strip(f, f.body, ray(3), ray(8.6 if i != 4 else 6.4), 2.6, 2.2, FIRE)
+            strip(f, f.body, ray(6), ray(11 if i != 4 else 8.4), 1.5, 1.5, LAVA)
+    strip(f, f.body, (3, 0, -1), (7, 0, -.6), 2, 2, FIRE, (0, 1, 0), True)
     f.put(-2, -2, 1, 1, 1, 3, FIRE)
     f.put(-2, -2, 4, 1, 1, 6, FIRE, f.tail)
     for x, y, z, r, tone in ((-1, 1, 8, 2, LAVA), (-2, -3, 10, 1, FIRE), (0, 2, 13, 1, LAVA), (-1, -1, 15, 1, HOT), (0, 4, 17, 0, LAVA), (-2, 0, 19, 0, FIRE)):
