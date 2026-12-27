@@ -80,6 +80,7 @@ final class WindowArtTest {
             for (int coat = 0; coat < Paintwork.COATS; coat++) {
                 fits(WindowArt.Size.M, Paintwork.name(boat, coat), 38);
             }
+            fits(WindowArt.Size.S, PaintWindow.canvas(boat), PLATE);
         }
         for (String word : List.of("Do zdobycia", "Pływasz nią")) {
             fits(WindowArt.Size.M, word, 86);
@@ -94,10 +95,10 @@ final class WindowArtTest {
                 Optional<Paint> one = Optional.of(paint);
                 fits(WindowArt.Size.M, PaintWindow.head(one), PLATE);
                 List<String> notes = PaintWindow.notes(journal, one);
-                assertTrue(notes.size() <= LINES, notes.toString());
+                assertTrue(notes.size() <= 2, notes.toString());
                 notes.forEach(note -> fits(WindowArt.Size.S, note, PLATE));
             }
-            assertTrue(PaintWindow.notes(journal, Optional.empty()).size() <= LINES);
+            assertTrue(PaintWindow.notes(journal, Optional.empty()).size() <= 2);
         }
         fits(WindowArt.Size.S, "Twoje kolory widzą wszyscy na morzu.", PLATE);
     }

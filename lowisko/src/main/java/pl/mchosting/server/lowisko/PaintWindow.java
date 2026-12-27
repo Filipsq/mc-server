@@ -86,6 +86,7 @@ final class PaintWindow extends Window {
         for (int i = 0; i < notes.size(); i++) {
             art.text(WindowArt.Size.S, 146 + i * 10, 13, notes.get(i), WindowArt.WHITE);
         }
+        art.text(WindowArt.Size.S, 166, 13, canvas(trial.boat()), WindowArt.SOFT);
         art.text(WindowArt.Size.S, 176, 13, "Twoje kolory widzą wszyscy na morzu.", WindowArt.SOFT);
     }
 
@@ -133,7 +134,11 @@ final class PaintWindow extends Window {
         return paint.map(one -> one.label).orElse("Kolor ze stoczni");
     }
 
-    /** At most three lines about a paint. */
+    static String canvas(Boat boat) {
+        return "Malujesz: " + boat.label + ".";
+    }
+
+    /** At most two lines about a paint. */
     static List<String> notes(Journal journal, Optional<Paint> paint) {
         String words = paint.map(one -> Paintwork.has(journal, one)
                         ? "Masz tę farbę na zawsze, na każdą łódkę."
