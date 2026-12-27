@@ -23,10 +23,19 @@ import org.bukkit.util.Vector;
 final class Feats {
 
     /** Blocks of the submarine under the water while it swims on top, and a little room to the ground. */
-    private static final double DRAUGHT = 1.4;
+    private static final double DRAUGHT = 2;
 
     /** So many ticks ahead it looks for the ground. */
     private static final int AHEAD = 25;
+
+    /**
+     * Where the guns of the pirate ship are, in blocks: how high, where the middle of a row is and how far it goes from there to
+     * the first and the last one; as in resourcepack/lowisko_boats_ships.py.
+     */
+    private static final double GUNS_HIGH = 0.95;
+
+    private static final double GUNS_MIDDLE = 0.43;
+    private static final double GUNS_ROW = 1.58;
 
     /** Ticks until a rocket bursts. */
     private static final int FUSE = 14;
@@ -104,15 +113,35 @@ final class Feats {
         }
         vessel.boost = vessel.turbo.factor();
         if (!vessel.turbo.on()) {
+            charge(vessel);
             return;
         }
         World world = vessel.middle().getWorld();
-        for (int way = -1; way <= 1; way += 2) {
-            Location pipe = vessel.at(way * vessel.look.width() * 0.22, 0.45, -vessel.look.length() / 2 - 0.1);
+        for (int side = -1; side <= 1; side += 2) {
+            Location pipe = pipe(vessel, side);
             Vector back = new Vector(-vessel.hull.aheadX(), 0.1, -vessel.hull.aheadZ());
             world.spawnParticle(Particle.FLAME, pipe, 0, back.getX(), back.getY(), back.getZ(), 0.16);
             world.spawnParticle(Particle.SMALL_FLAME, pipe, 2, 0.08, 0.05, 0.08, 0.02);
         }
+    }
+
+    /** While the gauge fills the captain hears it rise, with a soft click for every quarter. */
+    private static void charge(Vessel vessel) {
+        if (vessel.turbo.quarter()) {
+            float pitch = (float) (0.7 + 1.1 * vessel.turbo.gauge());
+            vessel.captain()
+                    .ifPresent(captain -> captain.playSound(
+                            captain, Sound.BLOCK_NOTE_BLOCK_HAT, SoundCategory.PLAYERS, 0.16f, pitch));
+        }
+    }
+
+    /** One of the pipes the flames come from, as in resourcepack/lowisko_boats_fast.py. */
+    private static Location pipe(Vessel vessel, int side) {
+        return vessel.boat == Boat.SCIGACZ
+                // Four on every side of the engine behind the cockpit.
+                ? vessel.at(
+                        side, 1.95, -2.55 - 0.28 * ThreadLocalRandom.current().nextInt(4))
+                : vessel.at(side * 0.61, 0.4, -vessel.look.length() / 2 - 0.15);
     }
 
     // ---------------------------------------------------------------- the trawler
@@ -192,7 +221,7 @@ final class Feats {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         Hull hull = vessel.hull;
         Location muzzle = vessel.at(
-                shot.side() * (vessel.look.width() / 2 + 0.3), 1.3, shot.ahead() * vessel.look.length() * 0.28);
+                shot.side() * (vessel.look.width() / 2 + 0.3), GUNS_HIGH, GUNS_MIDDLE + shot.ahead() * GUNS_ROW);
         World world = muzzle.getWorld();
         Vector way = new Vector(-shot.side() * hull.rightX(), 0.75, -shot.side() * hull.rightZ()).multiply(0.75);
         world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, muzzle, 5, 0.15, 0.1, 0.15, 0.02);

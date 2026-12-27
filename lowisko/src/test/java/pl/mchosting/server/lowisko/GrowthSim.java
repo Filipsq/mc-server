@@ -206,6 +206,9 @@ final class GrowthSim {
         /** Whether the player buys groundbait after the first one, which is a gift. */
         private final boolean feeder;
 
+        /** A boat that is not on the way through the game, but the player likes it and buys it; null for none. */
+        private final Boat fun;
+
         /** Where the player fishes now. */
         private Grounds place = Grounds.of(Reach.BRZEG);
 
@@ -230,10 +233,15 @@ final class GrowthSim {
         }
 
         Run(long seed, Hands hands, boolean gourmet, boolean feeder) {
+            this(seed, hands, gourmet, feeder, null);
+        }
+
+        Run(long seed, Hands hands, boolean gourmet, boolean feeder, Boat fun) {
             this.random = new Random(seed);
             this.hands = hands;
             this.gourmet = gourmet;
             this.feeder = feeder;
+            this.fun = fun;
             places();
         }
 
@@ -467,6 +475,9 @@ final class GrowthSim {
             if (goal != null) {
                 things.put(most, goal);
             }
+            if (fun != null && !journal.boats.contains(fun) && fun.sails(at.water)) {
+                things.putIfAbsent(fun.price, fun);
+            }
             // Two rods of every island, each with another power, never dearer than the boat.
             for (Island island : Island.values()) {
                 Arrays.stream(Rod.values())
@@ -610,6 +621,15 @@ final class GrowthSim {
         List<Run> runs = new ArrayList<>();
         for (int seed = 0; seed < count; seed++) {
             runs.add(new Run(seed, hands, gourmet, feeder).play(60L * MINUTE * hours));
+        }
+        return runs;
+    }
+
+    /** Players who also buy a boat that is not on the way, and sail it until the next one that is. */
+    static List<Run> runs(int count, Hands hands, int hours, Boat fun) {
+        List<Run> runs = new ArrayList<>();
+        for (int seed = 0; seed < count; seed++) {
+            runs.add(new Run(seed, hands, true, true, fun).play(60L * MINUTE * hours));
         }
         return runs;
     }

@@ -55,7 +55,8 @@ final class Wake {
             Location deck = vessel.at(random.nextDouble(-1.6, 1.6), 1, random.nextDouble(-5, 5));
             world.spawnParticle(Particle.SOUL_FIRE_FLAME, deck, 1, 0, 0, 0, 0.01);
         }
-        Engine.hum(vessel, pace / vessel.speed);
+        // Its own way only: when a fish tows the boat, the engine is off.
+        Engine.hum(vessel, Math.abs(vessel.hull.ahead()) / vessel.speed);
         if ((vessel.boat == Boat.LODZ || vessel.boat == Boat.SMOCZA) && fast > 0.1 && vessel.pulls()) {
             Engine.stroke(vessel);
         }

@@ -24,11 +24,15 @@ final class Turbo {
     /** Blocks a tick of a bump that end it. */
     private static final double BUMP = 0.08;
 
+    /** The captain hears every quarter of the gauge fill. */
+    private static final int QUARTER = FULL / 4;
+
     /** Ticks until the whole push is there, so that nobody is thrown back in the seat. */
     private static final double RISE = 30;
 
     private int gauge;
     private boolean on;
+    private boolean quarter;
     private double push;
 
     /**
@@ -41,6 +45,7 @@ final class Turbo {
      * @return true when the turbo starts now
      */
     boolean tick(boolean ahead, double fast, double spin, double bump) {
+        quarter = false;
         boolean ends = !ahead || bump > BUMP || Math.abs(spin) > HARD;
         push = Math.clamp(push + (on && !ends ? 1 : -2) / RISE, 0, 1);
         if (ends) {
@@ -54,11 +59,17 @@ final class Turbo {
         boolean fills = fast >= NEARLY && Math.abs(spin) <= STRAIGHT;
         gauge = Math.clamp(gauge + (fills ? 1 : -1), 0, FULL);
         on = gauge == FULL;
+        quarter = fills && !on && gauge % QUARTER == 0;
         return on;
     }
 
     boolean on() {
         return on;
+    }
+
+    /** Whether one more quarter of the gauge has filled in this tick. */
+    boolean quarter() {
+        return quarter;
     }
 
     /** How full the gauge is, from 0 to 1. */

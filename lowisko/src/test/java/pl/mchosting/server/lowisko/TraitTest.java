@@ -54,12 +54,15 @@ class TraitTest {
     void theTurboWantsAStraightCourseAtFullSpeed() {
         Turbo turbo = new Turbo();
         int ticks = 1;
+        int quarters = 0;
         while (!turbo.tick(true, 1, 0.2, 0)) {
             assertFalse(turbo.on());
             assertEquals(1, turbo.factor());
+            quarters += turbo.quarter() ? 1 : 0;
             ticks++;
         }
         assertEquals(Turbo.FULL, ticks);
+        assertEquals(3, quarters, "the last quarter is the start itself");
         double before = 1;
         for (int i = 0; i < 60; i++) {
             assertFalse(turbo.tick(true, 1.2, 0.8, 0), "it starts once");

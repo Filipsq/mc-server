@@ -39,6 +39,22 @@ final class GrowthTest {
         near(runs, "FREGATA", 350, 450);
     }
 
+    /** A boat bought only for fun costs a little time and never saves any: the way through the game stays as long as it is. */
+    @Test
+    void aBoatForFunIsNoShortCut() {
+        List<GrowthSim.Run> usual = GrowthSim.runs(PLAYERS, GrowthSim.USUAL, 10);
+        for (Boat fun : List.of(Boat.PONTON, Boat.SMOCZA, Boat.MOTOROWKA, Boat.TRAWLER)) {
+            Boat next = fun.price < Boat.KUTER.price
+                    ? Boat.KUTER
+                    : fun.price < Boat.PAROWIEC.price ? Boat.PAROWIEC : Boat.FREGATA;
+            List<GrowthSim.Run> runs = GrowthSim.runs(PLAYERS, GrowthSim.USUAL, 12, fun);
+            double before = GrowthSim.middle(usual, next.name());
+            double now = GrowthSim.middle(runs, next.name());
+            assertTrue(GrowthSim.middle(runs, fun.name()) < now, fun + " comes before " + next);
+            assertTrue(now > before * 0.95, fun + ": " + next + " after " + now + " minutes, without it " + before);
+        }
+    }
+
     /** The first points of the tree come early, and the last one not before everything else has been seen. */
     @Test
     void theTreeOfSkillsGrowsAsLongAsTheGame() {

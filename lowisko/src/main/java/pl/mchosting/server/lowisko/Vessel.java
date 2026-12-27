@@ -47,6 +47,12 @@ final class Vessel {
     /** Ticks at the berth until it lies still. */
     private static final int CALM = 60;
 
+    /**
+     * Degrees a screw turns in a tick at most. The games of the players draw the shorter way from pose to pose, so with half a
+     * turn between two of them it would seem to run backwards.
+     */
+    private static final double WHIRL = 45;
+
     /** How far away a boat is seen, as a part of the usual 64 blocks. */
     private static final float SIGHT = 2.5f;
 
@@ -98,6 +104,8 @@ final class Vessel {
     private double sail;
     private double roll;
     private double stroke;
+    private double screw;
+    private double flown;
     private double pullX;
     private double pullZ;
     private double pull;
@@ -220,6 +228,8 @@ final class Vessel {
         sail += (Math.clamp(-hull.spin() * 9, -38, 38) + 7 * Math.sin(ticks * 0.021) - sail) * 0.06;
         roll += hull.ahead() * 38;
         stroke += row();
+        screw += Math.clamp(hull.ahead() * 76, -WHIRL, WHIRL);
+        flown += Math.abs(hull.ahead()) * 0.4;
         for (int i = 0; i < seats.length; i++) {
             // Whoever rides it stays on it.
             seats[i].teleport(place(i));
@@ -378,8 +388,12 @@ final class Vessel {
                 own.rotateY((float) Math.toRadians(Math.clamp(hull.spin() * 14, -40, 40) + 3 * Math.sin(ticks * 0.05)))
                         .rotateX(-0.42f);
             case WHEEL -> own.rotateX((float) Math.toRadians(roll));
-            case SCREW -> own.rotateZ((float) Math.toRadians(roll * 2));
-            case FLAG -> own.rotateY((float) (0.12 + 0.2 * Math.sin(ticks * 0.13) + 0.1 * Math.sin(ticks * 0.31)));
+            case SCREW -> own.rotateZ((float) Math.toRadians(screw));
+            case FLAG -> {
+                // The faster the boat, the faster it flutters.
+                double wind = ticks * 0.13 + flown;
+                yield own.rotateY((float) (0.12 + 0.2 * Math.sin(wind) + 0.1 * Math.sin(wind * 2.4)));
+            }
             case RADAR -> own.rotateY((float) (ticks * 0.06));
             // The blade goes back in the water and forward over it.
             case OAR_LEFT -> oar(own, 1, rows);
