@@ -244,7 +244,7 @@ def langusta():
     f.ray((3.6, 6.4, -15), (6, 13.4, -22.4), .8, "#ffc07a", .8, mirror=True)
     f.ray((1.6, -.4, -11), (3, -2.4, -18.6), .8, "#ffa05a", .8, mirror=True)
     f.ray((1.2, 3.4, -10), (1.6, 5.8, -13), 1, "#ffe49a", 1, mirror=True)  # horns
-    f.card((-3, 3.8, -8), (3, 5, -1), deep, SIDES, mirror=False, turn=-4)
+    f.card((-3.3, 3.8, -8), (3.3, 5, -1), deep, SIDES, mirror=False, turn=-4)
     for i, z in enumerate((-7.4, -4.6, -1.8, 1)):
         back = i * 1.6 - 2.4
         f.ray((2, -.6, z), (7, .6, z + back * .6), 1.1, blue, 1.1, mirror=True)
@@ -424,10 +424,10 @@ def perloplaw():
 def samoglow():
     f = Fish(6)
     f.hull([(-13, -4, 3, 2), (-12, -6, 6, 3), (-9, -9, 9, 4), (-5, -11, 11, 4), (3, -9, 9, 4), (5, -6, 6, 3)], 6,
-           [(4, "#5f94c8"), (-2, "#8fc0e4"), (-6, "#c0e2f4"), (-12, "#f4fcff")], "#41709f", soft=2)
+           [(4, "#5a9ce8"), (-2, "#8accff"), (-6, "#c0ecff"), (-12, "#f8ffff")], "#3f70c8", soft=2)
     for y, z, big in ((5.6, -5, 1.8), (7, -1, 1.4), (4.4, 1, 1.6), (1.6, 3, 1.2), (.8, -.6, 1.3)):
         f.mark(y, z, y + big, z + big, "#e4f6ff")
-    fin, tip = ("#4f80b4", "#6394c8"), "#a8d4f0"
+    fin, tip = ("#4f88dc", "#639cec"), "#b4e4ff"
     for s in (1, -1):  # it swims with these two, it has no real tail
         f.web([(1, 8 * s), (5, 6 * s)], [(6.6, 21 * s), (9.4, 19 * s)], [4, 4.4], fin, tip, True)
     f.web([(5, 5), (5, 2.5), (5, 0), (5, -2.5), (5, -5)], [(9, 7), (10, 3.4), (10.4, 0), (10, -3.4), (9, -7)], 3.6, fin, tip, True, thick=2.4)
@@ -435,7 +435,8 @@ def samoglow():
     f.card((-1, -1.1, -15.1), (1, -.3, -15), "#8a3f5a", ("north",), mirror=False)
     f.paddles(-1.4, -2.6, 6, 2.6, fin, tip, out=.9)
     f.eye(.4, -10.4, 4, "#ffffff")
-    f.mark(3.2, -10.6, 4.6, -6.2, "#41709f", out=.95)  # a sleepy eyelid
+    f.mark(-2, -8, -.6, -5.6, "#ff9eb8")
+    f.mark(3.2, -10.6, 4.6, -6.2, "#3f70c8", out=.95)  # a sleepy eyelid
     f.card((4.1, -6.4, -3), (5.1, -4.4, .4), "#ffd84a", SIDES)  # a small friend cleans it
     f.card((4.3, -6.8, .4), (4.8, -4, 1.8), "#ff9a3a", SIDES)
     f.card((5.1, -5.4, -2.4), (5.2, -4.6, -1.6), EYE, ("east",))

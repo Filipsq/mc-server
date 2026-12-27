@@ -97,11 +97,11 @@ class Fish:
         x = self.side(y1, z1, y2, z2, self.tail if tail else None) + out
         self.card((x - .1, y1, z1), (x, y2, z2), colour, ("east",), tail, turn=turn)
 
-    def eye(self, y, z, big=3, ring="#ffffff", x=None, tail=False, soft=.6, gaze=0, pupil=EYE):
+    def eye(self, y, z, big=3, ring="#ffffff", x=None, tail=False, soft=.55, gaze=0, pupil=EYE):
         """Big glossy eyes on both sides: a round ring, the pupil and two lights in it. y, z: its lower front corner; gaze
         moves the pupil to the front."""
         x = self.side(y, z, y + big, z + big, self.tail if tail else None) if x is None else x
-        edge = big * .17
+        y, z, edge = y + .03, z - .07, big * .17  # a little off the cubes, so that no two faces lie in one plane
         self.card((x - 1, y + soft, z), (x + .5, y + big - soft, z + big), ring, tail=tail)
         self.card((x - 1, y, z + soft), (x + .5, y + big, z + big - soft), ring, tail=tail)
         front = z + edge - gaze
@@ -203,9 +203,10 @@ class Fish:
                 up = tuple(-v for v in up)
             tone = colour[i % len(colour)] if isinstance(colour, (list, tuple)) else colour
             ends = [w for w, seen in ((-1, i == 0 and first), (1, i == len(ways) - 1)) if seen]
+            wide += i % 3 * .11
             strips = [(0, high, wide, tone, over)]
             if belly:
-                strips.append((-high * (.5 - share / 2) - .06, high * share, wide + .12, belly, over * .8))
+                strips.append((-high * (.5 - share / 2) - .06, high * share, wide + .2, belly, over * .8))
             if crest:
                 strips.append((high / 2 + crest[1] / 2 - .1, crest[1], .8 + i % 2 * .1, crest[0], over * 1.2))
             for off, h, w, c, o in strips:
@@ -417,7 +418,7 @@ def plaszczka():
     for x, z in ((3, -2), (5.4, 1), (10, -1), (13, .6), (9, 2.6), (2, 3)):  # stars on its back
         y = 3.05 if x < 8 and -4 <= z < 3 else 2.05 if x < 6 else 1.95 + (x - 6) * .2
         f.card((x, y, z), (x + 1.2, y + .2, z + 1.2), "#fff0a0*12", ("up", "east", "west", "south", "north"))
-    f.web([(9, .5)], [(19.5, 1.4)], 1.4, "#7a55f0", tail=True)
+    f.web([(9, .5)], [(19.5, 1.4)], 1.4, "#7a55f0", tail=True, thick=1.6)
     f.web([(19, 1.4), (19, 1.4), (19, 1.4)], [(22.6, 4), (23.2, 1.5), (22.6, -1.2)], 1.8, "#fff0a0", tail=True)
     f.card((1, 2, -10), (4, 4.4, -7), back, smooth.SIDES)
     f.eye(2, -9.8, 2.6, "#fff0a0", x=4)

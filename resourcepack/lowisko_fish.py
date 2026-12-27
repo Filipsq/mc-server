@@ -144,16 +144,16 @@ def makrela():
 def dorsz():
     f = Fish(11)
     f.hull([(-13, -3, 1, 3), (-12, -4, 3, 4), (-9, -5, 5, 5), (-4, -5, 5, 5), (1, -4, 4, 4), (5, -3, 3, 3), (9, -2, 2, 2)], 12,
-           [(2, "#d9a03c"), (1, "#fff0b0"), (-2, "#eec05a"), (-9, "#fff4dc")], "#9a6a24", "#fff4dc", soft=2)
+           [(2, "#eba23a"), (1, "#fff6c0"), (-2, "#ffcf5c"), (-9, "#fff8e8")], "#b0682a", "#fff4dc", soft=2)
     for y, z in ((2.6, -3), (-.6, -1.6), (2.4, 1.4), (-1, 3), (1.8, 6)):
-        f.mark(y, z, y + 1.2, z + 1.8, "#a8732a")
-    fin, tip = ("#b9812f", "#cc9640"), "#ffdf8a"
+        f.mark(y, z, y + 1.2, z + 1.8, "#c4722c")
+    fin, tip = ("#d98436", "#eb9a48"), "#ffe59a"
     f.web([(-6, 4.6), (-4, 4.6)], [(-5, 9), (-2, 8.4)], 2.8, fin, tip)
     f.web([(-1, 4.4), (2, 3.6)], [(1.4, 8.6), (4.4, 7)], 2.8, fin, tip)
     f.web([(6, 2.6), (8, 1.8)], [(8.6, 6), (10.6, 4.6)], 2.2, fin, tip)
     f.web([(0, -4.4), (3, -3.6)], [(2, -7.6), (5, -6.6)], 2.6, fin, tip)
     f.web([(11, 1), (11, 0), (11, -1)], [(18, 4.4), (18.4, 0), (18, -4.4)], 4.2, fin, tip, True)
-    f.paddles(-1, -4, 6, 2, "#cc9640", tip)
+    f.paddles(-1, -4, 6, 2, "#eb9a48", tip)
     f.ray((-11.5, -3.8), (-12.4, -7), .9, "#fff4dc")  # the whisker on its chin
     f.eye(.4, -11, 3.8, "#ffe89a")
     f.mark(-1.6, -12.8, -.9, -9.4, "#8a5a2a")
@@ -199,13 +199,12 @@ def ciernik():
     f = Fish(6)
     f.hull([(-8, -2, 2, 2), (-7, -3, 3, 3), (-4, -4, 4, 4), (1, -3, 3, 3), (4, -2, 2, 2)], 7,
            [(1, "#2fc0c8"), (0, "#a8f4e4"), (-1, "#e4fff4"), (-9, "#ff5a3c")], "#1a7f94", "#ff5a3c")
-    for i, (z, high) in enumerate(((-3, 8), (0, 8), (3, 6))):  # the three spines on its back
-        f.ray((z, 2.4), (z + 1.4, high), 1.5, "#0f5a6e")
-        f.ray((z + 1.1, high - 1), (z + 1.6, high + .8), 1, "#e4fff4", .7)
-    for z in (-1, 1.4, 3.8):
+    for z, high in ((-3, 8), (0, 8), (3, 6)):  # the three spines on its back
+        f.web([(z, 2.4)], [(z + 1.6, high + .8)], 1.5, "#0f6a80", "#e4fff4", thick=1, tip=.24)
+    for z in (-1, 1.6):
         f.mark(-.8, z, 1.8, z + .9, "#1f97a4")
     fin, tip = ("#ff7a4a", "#ff9060"), "#ffe0a0"
-    f.web([(0, -3.4), (3, -2.4)], [(2, -6.6), (5, -5)], 2.4, fin, tip)
+    f.web([(1, -2.8)], [(4, -6.4)], 2.8, fin, tip)
     f.web([(6, .8), (6, 0), (6, -.8)], [(11.6, 3.6), (11.4, 0), (11.6, -3.6)], 3, ("#2fc0c8", "#58d8d8"), "#e4fff4", True)
     f.paddles(-1.2, -2, 4.6, 1.8, "#58d8d8", "#e4fff4")
     f.eye(-1.2, -7, 3.6, "#5fe8ff")
@@ -237,12 +236,12 @@ def wegorz():
     f = Fish(6)
     line = [(-15, -1, 4, 4), (-11, .6, 4.6, 4.2), (-7, 2.2, 4.6, 4), (-3, 2, 4.4, 3.6), (1, 0, 4.2, 3.4), (5, -1.6, 4, 3),
             (9, -1, 3.6, 2.6), (13, 1.4, 3, 2.2), (17, 3.6, 2.2, 1.6), (20, 4.4, 1.4, 1.2)]
-    f.snake(line, "#5f9f3a", "#ffe87a")
-    f.snake([(z, y + h / 2 + .3, 1.6, .8) for z, y, h, w in line[3:]], ("#a8dc4a", "#94cc42"), first=False)  # one long fin
-    f.snake([(z, y + h / 2 - .1, .8, w * .7) for z, y, h, w in line], "#2f6f3a")  # its dark back
-    f.card((-2.4, -3, -18), (2.4, .6, -14.6), "#5f9f3a", SIDES, mirror=False)
+    f.snake(line, "#6fc23f", "#fff08a")
+    f.snake([(z, y + h / 2 + .3, 1.6, .8) for z, y, h, w in line[3:]], ("#d9f06a", "#c8e85a"), first=False)  # one long fin
+    f.snake([(z, y + h / 2 - .1, .8, w * .7) for z, y, h, w in line], "#2f8a4a")  # its dark back
+    f.card((-2.4, -3, -18), (2.4, .6, -14.6), "#6fc23f", SIDES, mirror=False)
     f.card((-2.2, -3.4, -18.2), (2.2, -1.8, -14.4), "#ffe87a", SIDES, mirror=False)
-    f.card((-2, .5, -17.6), (2, 1.2, -14), "#2f6f3a", SIDES, mirror=False)
+    f.card((-2, .5, -17.6), (2, 1.2, -14), "#2f8a4a", SIDES, mirror=False)
     f.paddles(-.8, -11.4, 4, 1.8, "#a8dc4a", "#ffe87a", x=1.8)
     f.eye(-1.8, -17, 3, "#fff0a0", x=2.3)
     return f
@@ -269,22 +268,22 @@ def szczupak():
 def sum_():
     f = Fish(8)
     f.hull([(-17, -3, 2, 4), (-16, -4, 3, 6), (-13, -5, 5, 6), (-7, -5, 5, 6), (-2, -4, 4, 5), (3, -3, 3, 3), (6, -3, 2, 2)], 9,
-           [(1, "#5a7fa0"), (-2, "#7fa8c4"), (-9, "#fff0d4")], "#34506e", "#fff0d4", soft=2)
-    f.hull([(9, -2, 2, 2), (13, -2, 2, 1)], 20, [(0, "#5a7fa0"), (-9, "#7fa8c4")], "#34506e", part=f.tail)
+           [(1, "#b8705c"), (-2, "#e6a88c"), (-9, "#fff0d4")], "#7a4450", "#fff0d4", soft=2)
+    f.hull([(9, -2, 2, 2), (13, -2, 2, 1)], 20, [(0, "#b8705c"), (-9, "#e6a88c")], "#7a4450", part=f.tail)
     for y, z, big in ((2, -9.6, 2), (.6, -5, 2.6), (2.4, -1.4, 1.6), (.4, 2, 1.8), (0, 5.6, 1.4)):
-        f.mark(y, z, y + big * .8, z + big, "#34506e")
-    fin, tip = ("#46688a", "#54789c"), "#a8d4e8"
+        f.mark(y, z, y + big * .8, z + big, "#8a4c50")
+    fin, tip = ("#a85a58", "#c06c62"), "#ffd0a8"
     f.web([(9, -1.6), (12, -1.6), (15, -1.6), (18, -1.4)], [(10.6, -5.6), (14, -5.6), (17.4, -5), (20.4, -3.6)], 3.6, fin, tip, True)
     f.web([(18, 1.2), (19, 0)], [(22.4, 2.6), (22.6, -1)], 3, fin, tip, True)
     f.web([(-6, 4.6), (-4.6, 4.6)], [(-4.6, 8), (-2.6, 7.4)], 2.2, fin, tip)
     f.paddles(-2, -8, 7, 2.4, fin, tip, out=.8)
-    whisker = "#ffcf9a"
+    whisker = "#ffd98a"
     f.ray((4, -1, -16), (7, -1, -20), .8, whisker, .8, mirror=True)  # two long whiskers
     f.ray((7, -1, -20), (9.4, -4, -21.6), .7, whisker, .7, mirror=True)
     f.ray((9.4, -4, -21.6), (10, -7.4, -20), .6, whisker, .6, mirror=True)
     for x, z in ((1, -16), (3, -15)):  # and four short ones
         f.ray((x, -3.4, z), (x + .6, -7, z - 1.4), .7, whisker, .7, mirror=True)
-    f.card((-4.2, -1.8, -17.2), (4.2, -1.1, -15), "#7a3f4a", ("north", "east", "west"), mirror=False)  # a wide mouth
+    f.card((-4.2, -1.8, -17.2), (4.2, -1.1, -15), "#a84a64", ("north", "east", "west"), mirror=False)  # a wide mouth
     f.eye(.4, -14.6, 3.4, "#ffe07a")
     return f
 
@@ -355,17 +354,17 @@ def konik():
 def rekin():
     f = Fish(11)
     f.hull([(-20, 0, 2, 2), (-18, -2, 3, 3), (-14, -4, 4, 4), (-9, -5, 5, 5), (0, -4, 4, 4), (5, -3, 3, 3), (9, -2, 2, 2)], 12,
-           [(1, "#6f9fd0"), (0, "#a8d0f0"), (-9, "#ffffff")], "#41689a", "#ffffff", soft=2)
+           [(1, "#6aa6ea"), (0, "#b0dcff"), (-9, "#ffffff")], "#3d6cb4", "#ffffff", soft=2)
     for z in (-8, -6.4, -4.8):  # gills
         f.mark(-1, z, 1.8, z + .7, "#2f4a78")
-    fin, tip = ("#5485ba", "#6394c8"), "#a8d0f0"
+    fin, tip = ("#4f8cd8", "#619ce8"), "#b4e0ff"
     f.web([(-4, 4.4), (1, 4)], [(.4, 12), (2.4, 9.6), (4, 6.8)], 3.4, fin, tip)
     f.web([(6, 2.6)], [(9, 5)], 2.2, fin, tip)
     f.web([(4, -3.4)], [(7, -5.6)], 2.2, fin, tip)
     f.web([(11, 1), (11, .4), (11, -.6)], [(20, 9.6), (17, 4), (16, -5)], [3, 3, 2.6], fin, tip, True)  # its upper half is the long one
     f.paddles(-2, -6, 8, 2.8, fin, tip, out=.9, drop=.4)
-    f.card((-3.2, -2.2, -17.4), (3.2, -1.2, -13.4), "#8a2f4a", ("north", "east", "west"), mirror=False)  # a cheeky grin
-    f.mark(-1.5, -13.6, -.7, -10.6, "#8a2f4a", -14)
+    f.card((-3.2, -2.2, -17.4), (3.2, -1.2, -13.4), "#b03a5c", ("north", "east", "west"), mirror=False)  # a cheeky grin
+    f.mark(-1.5, -13.6, -.7, -10.6, "#b03a5c", -14)
     for z in (-17, -15.4):
         f.card((3, -1.9, z), (3.4, -1.1, z + .9), "#ffffff", ("east", "north"))
     f.eye(.4, -13.4, 3.2, "#ffffff")

@@ -91,7 +91,7 @@ def midas():
     f = Fish(8)
     f.hull([(-14, -5, 4, 4), (-12, -7, 7, 6), (-8, -8, 8, 7), (0, -7, 7, 6), (5, -5, 5, 4)], 9, bands_midas, "#ffdc6a", PALE, soft=1)
     red, fur, spotted = "#e0354a", "#fff8ec", "#3a3145"
-    f.card((-8, -5, -3), (8, 9.4, 5), red, SIDES, mirror=False)  # a mantle with ermine around it
+    f.card((-8, -5, -3), (8, 9.4, 5.1), red, SIDES, mirror=False)  # a mantle with ermine around it
     f.card((-7, -3.6, 4.8), (7, 8, 9.6), "#c42a40", SIDES, mirror=False)
     f.card((-8.8, -6, -4.6), (8.8, 10.2, -2.6), fur, SIDES, mirror=False)
     f.card((-8.6, -6.4, -3), (8.6, -4.4, 5.6), fur, SIDES, mirror=False)
