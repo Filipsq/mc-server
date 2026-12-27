@@ -137,3 +137,55 @@ def element(slat, face, k=1, move=(8, 8, 8)):
                            **{axis: v for axis, v in zip("xyz", slat.turn)}}
     box["faces"] = {side: face(slat.tone(side)) for side in slat.sides if slat.tone(side)}
     return box
+
+
+# A half turn around one of its own axes leaves a box as it is, only its sides change places.
+HALVES = (((0, 0, 0), {}),
+          ((180, 0, 0), {"up": "down", "down": "up", "north": "south", "south": "north"}),
+          ((0, 180, 0), {"east": "west", "west": "east", "north": "south", "south": "north"}),
+          ((0, 0, 180), {"east": "west", "west": "east", "up": "down", "down": "up"}))
+
+
+def times(a, b):
+    return tuple(tuple(sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)) for i in range(3))
+
+
+def within(box, low=-16, high=32):
+    """The same box of a model file, written so that its from and to are inside of what the game allows. Only these two are
+    limited and not where a turn puts the box: so it is moved in and turned back out, around a point that is further away."""
+    middle = [(a + b) / 2 for a, b in zip(box["from"], box["to"])]
+    out = [min(0, high - b) + max(0, low - a) for a, b in zip(box["from"], box["to"])]
+    if not any(out):
+        return box
+    turn = box.get("rotation")
+    spin = matrix([turn.get(k, 0) for k in "xyz"]) if turn else matrix((0, 0, 0))
+    if turn:  # where its middle really is
+        middle = [sum(spin[k][i] * (middle[i] - turn["origin"][i]) for i in range(3)) + turn["origin"][k] for k in range(3)]
+    size = [(b - a) / 2 for a, b in zip(box["from"], box["to"])]
+    for half, swap in HALVES[1:] + HALVES[:1]:
+        way = times(spin, matrix(half))
+        around = one((way[2][1] - way[1][2], way[0][2] - way[2][0], way[1][0] - way[0][1]))
+        angle = math.acos(max(-1, min(1, (way[0][0] + way[1][1] + way[2][2] - 1) / 2)))
+        if angle > math.pi - .001:  # half a turn: the axis is the column that is left
+            columns = [tuple(way[k][i] + (k == i) for k in range(3)) for i in range(3)]
+            around = one(max(columns, key=long))
+        if angle < .5:
+            continue
+        # The way in must stand at right angles to the axis.
+        need = [min(0, high - m - s) + max(0, low - m + s) for m, s in zip(middle, size)]
+        k = max(range(3), key=lambda i: abs(need[i]))
+        flat = [(i == k) - around[k] * around[i] for i in range(3)]
+        if flat[k] < .3:
+            continue
+        move = [f * need[k] / flat[k] for f in flat]
+        start = [round(m + d - s, 3) for m, d, s in zip(middle, move, size)]
+        end = [round(m + d + s, 3) for m, d, s in zip(middle, move, size)]
+        if any(v < low or v > high for v in start + end):
+            continue
+        # The point that stays where it is: halfway between both places, and aside by as much as the turn is less than a half one.
+        aside, lean = cross(around, move), 1 / math.tan(angle / 2)
+        point = [m + d / 2 - a * lean / 2 for m, d, a in zip(middle, move, aside)]
+        turns = degrees(*zip(*way))
+        return box | {"from": start, "to": end, "faces": {swap.get(side, side): f for side, f in box["faces"].items()},
+                      "rotation": {"origin": [round(v, 3) for v in point], **dict(zip("xyz", turns))}}
+    raise AssertionError(f"too far out for a model: {box}")
