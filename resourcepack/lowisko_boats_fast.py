@@ -62,10 +62,11 @@ def strip(part, p00, p01, p10, p11, colour, outside, over=.05, lift=0, thick=.2,
                          sides if both else (sides[sign > 0],)), mirror)
 
 
-def skin(part, ribs, colour, closed=False, lap=.04, over=.05, mirror=True, inside=False, reach=.2):
+def skin(part, ribs, colour, closed=False, lap=.04, over=.05, mirror=True, reach=.2, outside=None):
     """A smooth hull or tube. ribs: from the bow to the stern, each a list of points (x, y, z), as many in every rib. Between two
     ribs and two points lies one plank; colour(i, j): i from the bow, j along the rib, None for no plank; closed: the last
-    point meets the first; lap: every next plank stands out a little more, so that no two lie in one plane."""
+    point meets the first; lap: every next plank stands out a little more, so that no two lie in one plane;
+    outside: where all of it looks, for a flat wall."""
     for i, (a, b) in enumerate(zip(ribs, ribs[1:])):
         count = len(a)
         middle = tuple(sum(p[k] for p in a + b) / count / 2 for k in range(3))
@@ -75,8 +76,8 @@ def skin(part, ribs, colour, closed=False, lap=.04, over=.05, mirror=True, insid
                 continue
             corners = a[j], a[(j + 1) % count], b[j], b[(j + 1) % count]
             face = tuple(sum(v) / 4 for v in zip(*corners))
-            out = smooth.less(face, middle)
-            plank(part, *corners, tone, smooth.less((0, 0, 0), out) if inside else out, over, (j % 2 if closed else j) * lap, mirror=mirror, reach=reach)
+            out = outside or smooth.less(face, middle)
+            plank(part, *corners, tone, out, over, (j % 2 if closed else j) * lap, mirror=mirror, reach=reach)
 
 
 def finer(ribs, by=2):
@@ -182,7 +183,7 @@ def outboard(part, g, hood, stripe, accent=IRON_LIGHT):
     w = 1.9 * g
     part.slat((-1.1 * g, -1.6, -1.6), (1.1 * g, .6, 1.2), BLACK[1], sides=("up", "west", "east", "north", "south"))  # the clamp
     part.slat((-w, .4, -1.8 * g), (w, 1.4, 2.6 * g + .8), BLACK[0], sides=("west", "east", "north", "south", "down"))
-    part.slat((-w - .15, 1.2, -2 * g), (w + .15, 1.2 + 2.9 * g, 2.6 * g + 1), hood, (-4, 0, 0))
+    part.slat((-w - .15, 1.2, -2 * g), (w + .15, 1.2 + 2.9 * g, 2.6 * g + 1), hood, (-4, 0, 0), ("up", "west", "east", "north", "south"))
     part.slat((-w - .25, 1.7 + .7 * g, -1.4 * g), (w + .25, 1.7 + 1.6 * g, 2.6 * g + 1.12), stripe, (-4, 0, 0), ("west", "east", "south"))
     part.slat((-w * .8, 1 + 2.9 * g, -1.5 * g), (w * .8, 1 + 3.7 * g, 2 * g + .7), shade(hood, .92), (-4, 0, 0), ("up", "west", "east", "north", "south"))
     part.slat((-.55 * g, -8, .8), (.55 * g, .5, 2.2 * g + .4), BLACK[1], sides=("west", "east", "north", "south"))
@@ -332,7 +333,7 @@ def ponton():
         for n in range(4):
             h.slat((-w + w * n / 2, 1, z0), (-w + w * (n + 1) / 2, 1.4, z1), BLACK[1 + n % 2], sides=("up",))
     h.slat((-5.4, -.8, 16.6), (5.4, 7, 17.8), BLACK[2], sides=("north", "south", "up"))  # the flat stern
-    h.slat((-2.6, 7, 16.4), (2.6, 7.5, 18), CHROME)
+    h.slat((-2.6, 7, 16.4), (2.6, 7.5, 18), CHROME, sides=("up", "north"))
     # the rope: it hangs in loops from eyes on the tubes
     high, low = around(path, 38, .25), around(path, 14, .45)
     eyes = [(0, 0), (1, 1), (3, 0), (4, 0), (5, 0), (5, .5), (6, 0), (6, .5), (6, .97)]
@@ -348,8 +349,8 @@ def ponton():
         h.slat((x - .6, y - .7, z - .6), (x + .5, y + .5, z + .6), BLACK[1], (0, 0, -40), ("east", "north", "south"), mirror=True)
     # a paddle strapped to each tube
     h.bar((7.7, 7.7, -5), (7.9, 7.5, 8), .6, .6, PINE[2], sides=("up", "east", "west", "south"), mirror=True)
-    h.slat((6.9, 7.25, 8), (8.9, 7.7, 12.6), trim[2], mirror=True)
-    h.slat((7.1, 7.2, 12.6), (8.7, 7.75, 13.4), tube[3], mirror=True)
+    h.slat((6.9, 7.25, 8), (8.9, 7.7, 12.6), trim[2], sides=("up", "west", "east", "north"), mirror=True)
+    h.slat((7.1, 7.2, 12.6), (8.7, 7.75, 13.4), tube[3], sides=("up", "west", "east", "south"), mirror=True)
     for z in (-3, 5.6):
         h.slat((6.8, 7, z), (8.9, 8.15, z + 1), BLACK[1], sides=("up", "east", "west", "north", "south"), mirror=True)
     # the console with its wheel and a low screen
@@ -411,17 +412,17 @@ def skuter():
     hood = [(-22.4, (.5, 6.6), (.45, 7), (.35, 7.4), (0, 7.5)), (-19.4, (3.7, 6.2), (3.2, 7.7), (1.9, 8.9), (0, 9.2)),
             (-15.4, (6.5, 5.8), (5.6, 8.1), (3.5, 10.2), (0, 10.8)), (-10.6, (8.6, 5.4), (7.2, 8.4), (4.4, 11.7), (0, 12.5)),
             (-6, (9.5, 5.1), (7.4, 8.4), (4.2, 12.6), (0, 13.6)), (-3.4, (9.7, 5), (6.4, 7.4), (3.2, 12.2), (0, 13.4))]
-    shape = finer([[(x, y, z) for x, y in points] for z, *points in hood], 3)
+    shape = finer([[(x, y, z) for x, y in points] for z, *points in hood])
     skin(h, shape, lambda i, j: neon[j + 1], lap=.02)
-    for j, i in ((0, 10), (1, 9), (2, 8)):  # a black flash across the three bands
-        plank(h, shape[i][j], shape[i][j + 1], shape[i + 2][j], shape[i + 2][j + 1], trim[2 - (j == 0)], (1, 1, 0), 0, .16)
-    plank(h, *(between(shape[i][1], shape[i][2], t) for i in (3, 6) for t in (.15, .8)), lit("#eaffff"), (1, 1, -1), 0, .14)  # head lights
+    for j, i in ((0, 6), (1, 6), (2, 6)):  # a black flash across the three bands
+        plank(h, shape[i][j], shape[i][j + 1], shape[i + 1][j], shape[i + 1][j + 1], trim[2 - (j == 0)], (1, 1, 0), 0, .16)
+    plank(h, *(between(shape[i][1], shape[i][2], t) for i in (2, 4) for t in (.15, .8)), lit("#eaffff"), (1, 1, -1), 0, .3)  # head lights
     for low, high, w in ((4, 5.8, 9), (5.8, 7.8, 5.6), (7.8, 11.6, 2.9)):  # its back side
         h.slat((-w, low, -3.7), (w, high, -3.5), trim[0], sides=("south",))
-    for a, b, inside in ((1, 2, (-1.8, -1.2)), (2, 3, (-.7, -2.4))):
-        p, q = (hood[-1][a][0] - .1, hood[-1][a][1], -3.5), (hood[-1][b][0] - .1, hood[-1][b][1], -3.5)
+    for a, b, inside in ((0, 1, (-1.3, -1.7)), (1, 2, (-1.8, -1.2)), (2, 3, (-.7, -2.4))):
+        p, q = (hood[-1][a][0] - .3, hood[-1][a][1], -3.5), (hood[-1][b][0] - .3, hood[-1][b][1], -3.5)
         plank(h, p, (p[0] + inside[0], p[1] + inside[1], -3.5), q, (q[0] + inside[0], q[1] + inside[1], -3.5), trim[0], (0, 0, 1))
-    h.bar((-3.2, 12.4, -3.6), (0, 13.1, -3.6), .2, 1.6, trim[0], sides=("south",), mirror=True)
+    h.bar((-3.1, 11.2, -3.6), (0, 12.3, -3.6), .2, 1.6, trim[0], sides=("south",), mirror=True)
     h.slat((-.9, 3.6, -22.9), (.9, 7.4, -21.6), BLACK[1], sides=("north", "west", "east", "up"))
     for a, b in zip(hood[1:], hood[2:]):  # a white stripe over the hood
         h.bar((0, a[4][1] + .1, a[0]), (0, b[4][1] + .1, b[0]), 1.3, .3, WHITE, sides=("up",), over=.05)
@@ -434,10 +435,10 @@ def skuter():
     rim = [(-22.6, .5, 6.5), (-18.8, 4, 6.1), (-14.4, 7, 5.6), (-9, 9, 5.2), (-3, 9.8, 4.9), (6, 9.9, 4.8), (21.8, 9.5, 4.8)]
     edge(h, [(x, y, z) for z, x, y in rim], 1, 1.1, BLACK[1], ("up", "down", "east", "north"))
     # the footrests with their ribs, the outer wall and the platform at the stern
-    h.slat((3, 3.6, -3.4), (9.9, 4, 14.4), BLACK[0], sides=("up",), mirror=True)
+    h.slat((3, 3.6, -5), (9.5, 4, 14.4), BLACK[0], sides=("up",), mirror=True)
     for z in (-1, 2, 5, 8, 11):
         h.slat((4.4, 4, z), (8.2, 4.25, z + .9), BLACK[2], sides=("up", "south"), mirror=True)
-    h.bar((9, 6, -3.4), (9, 5.6, 14.4), 1.2, 1.6, neon[2], sides=("up", "east", "west"), mirror=True)
+    h.bar((9, 5.5, -4.2), (9, 5.1, 14.4), 1.2, 2.6, neon[2], sides=("up", "east", "west"), mirror=True)
     h.slat((-9.6, 3.4, 14.4), (9.6, 5.6, 21.8), neon[3], sides=("up",))
     h.slat((-9.6, 3.4, 14.4), (9.6, 5.6, 14.5), neon[1], sides=("north",))
     for x in (-6.4, -2.2, 2):
@@ -448,7 +449,7 @@ def skuter():
     h.slat((-3.4, 3.7, 21.95), (3.4, 4.7, 22.1), neon[3], sides=("south",))
     # the saddle: a narrow body of neon and black leather above it, higher behind
     body = [(-3.6, 3.4, 9.4), (1.5, 3.3, 7.8), (9, 3.6, 7.8), (14.4, 3.4, 8.2), (17.6, 2.4, 8.8)]
-    skin(h, [[(w + .5, 3.6, z), (w, y, z)] for z, w, y in body], lambda i, j: neon[1 + (i > 0)])
+    skin(h, [[(w + .5, 3.6, z), (w, y, z)] for z, w, y in body], lambda i, j: neon[1 + (i > 0)], outside=(1, 0, 0))
     leather = [(-4, 1.7, 12.4, 2.6), (.5, 2.4, 10, 3.2), (3, 2.6, 9.6, 3.4), (8, 2.7, 9.7, 3.6), (10.4, 2.7, 10.8, 3.5), (15, 2.4, 11.2, 3), (18, 1.6, 10.8, 2.2)]
     low = [9.2, 7.9, 7.6, 7.6, 7.7, 8.1, 8.7]
     pad = finer([[(out + .2, y0, z), (w, y - .5, z), (0, y, z)] for (z, w, y, out), y0 in zip(leather, low)])
@@ -506,14 +507,16 @@ def scigacz():
     ribs = [(-23.2, (5.8, 3.7), (6.1, 3.7), (6.1, 3.4), (5.95, 3.3), (5.8, 3.4)), (-18.6, (4.9, 5), (6.8, 4.9), (7.1, 2.4), (6, 1), (4.8, 2.3)),
             (-12.5, (4.3, 5.8), (7.4, 5.6), (7.8, 1.2), (6, -.8), (4.2, 1.2)), (-5, (4, 6.1), (7.6, 5.8), (8.1, .7), (6, -1.5), (4, .8)),
             (7, (4, 6.1), (7.6, 5.8), (8.1, .6), (6, -1.5), (4, .8)), (21.4, (4, 6.1), (7.4, 5.7), (7.9, .6), (6, -1.4), (4, .8))]
-    ribs = finer([[(x, y, z) for x, y in points] for z, *points in ribs[:4]], 3) + [[(x, y, z) for x, y in points] for z, *points in ribs[4:]]
-    skin(h, ribs, lambda i, j: None if j > 2 and i > 7 else (white if i < 4 else red)[(-1, -2, -3, -3, -3)[j]] if j != 2 or i < 4 else BLACK[1], closed=True)
-    line = [between(p[1], p[2], .16) for p in ribs[4:]]
+    ribs = finer([[(x, y, z) for x, y in points] for z, *points in ribs[:4]]) + [[(x, y, z) for x, y in points] for z, *points in ribs[4:]]
+    skin(h, ribs, lambda i, j: None if j > 2 and i > 5 else (white if i < 2 else red)[(-1, -2, -3, -3, -3)[j]] if j != 2 or i < 2 else BLACK[1], closed=True, reach=.05)
+    line = [between(p[1], p[2], .16) for p in ribs[2:]]
     edge(h, [(x + .05, y, z) for x, y, z in line], .3, .55, white[2], ("east",))
+    h.slat((-4.2, 3, 21.4), (4.2, 5.9, 21.45), red[2], sides=("south",))
+    h.slat((-1.2, 3, 21.4), (1.2, 5.92, 21.5), white[2], sides=("south",))
     h.slat((3.9, .4, 21.2), (7.7, 5.8, 21.6), BLACK[1], sides=("south",), mirror=True)
     h.slat((4.4, 3.4, 21.5), (7, 4.7, 21.8), lit("#ff5a3c"), sides=("south", "up"), mirror=True)
     # the deck between them, the nose and the cowl in front of the cockpit
-    h.slat((-4.2, 3, -8.6), (4.2, 5.9, 21.4), {"": BLACK[1], "north": red[1], "down": BLACK[0]}, sides=("down", "north", "south"))
+    h.slat((-4.2, 3, -8.6), (4.2, 5.9, 21.4), {"north": red[1], "down": BLACK[0]}, sides=("down", "north"))
     h.slat((-4.2, 5.4, 10.6), (4.2, 5.9, 21.3), BLACK[2], sides=("up",))
     cowl = [(-17.4, (0, 4.4), (.3, 4.7), (.2, 5.1), (0, 5.2)), (-13.4, (0, 3.5), (2.4, 4.7), (1.6, 6), (0, 6.4)), (-9, (0, 3.2), (4, 5.3), (2.9, 7.2), (0, 7.6)),
             (-5, (0, 3.2), (4.5, 5.9), (3.6, 8), (0, 8.5)), (-2.6, (0, 3.2), (4.5, 6), (3.8, 8.3), (0, 8.8))]
@@ -522,12 +525,12 @@ def scigacz():
     edge(h, [(.75, p[3][1] - .02, p[3][2]) for p in cowl[1:]], 1.5, .3, white[2], ("up",), .05)  # the racing stripe
     # the cockpit: outer walls down to the pontoons, black inside, a round edge
     wall = [((4.5, 6, -2.6), (3.8, 8.3, -2.6)), ((4.5, 6, 3), (3.9, 7.9, 3)), ((4.4, 6, 10.6), (3.8, 7.7, 10.6))]
-    skin(h, [list(w) for w in wall], lambda i, j: red[2], reach=.05)
-    skin(h, [[(3.3, 1.8, z), (3.4, y, z)] for (_, (x, y, z)) in wall], BLACK[1], inside=True)
+    skin(h, [list(w) for w in wall], red[2], reach=.05, outside=(1, 0, 0))
+    skin(h, [[(3.3, 1.8, z), (3.4, y, z)] for (_, (x, y, z)) in wall], BLACK[1], outside=(-1, 0, 0))
     edge(h, [(3.6, y, z) for (_, (x, y, z)) in wall], .8, .5, white[2], ("up", "east", "west"))
     h.slat((-3.4, 1.6, -2.6), (3.4, 1.8, 10.6), BLACK[0], sides=("up",))
     h.slat((-3.6, 1.8, 10.6), (3.6, 7.8, 10.8), BLACK[1], sides=("north",))
-    h.slat((-3.7, 4.4, -3), (3.7, 8.4, -2.5), BLACK[1], sides=("south",))
+    h.slat((-3.7, 1.6, -3), (3.7, 8.6, -2.5), BLACK[1], sides=("south",))
     for x, big, colour in ((-2.2, .7, CHROME_LIGHT), (-.7, .6, lit("#7fe9ff")), (.7, .6, lit("#7fe9ff")), (2.2, .7, CHROME_LIGHT)):
         h.slat((x - big, 6.9 - big, -2.5), (x + big, 6.9 + big, -2.4), colour, sides=("south",))
     h.bar((0, 6, -2.5), (0, 7, -1), .5, .5, CHROME_DARK, sides=("up", "east", "west"))
@@ -536,9 +539,9 @@ def scigacz():
         h.slat((-2.1, 1.8, z - 2), (2.1, 4.4, z + 1.8), BLACK[2], sides=("up", "north"))
         for x, w, colour in ((0, .9, red[3]), (-1.6, .7, BLACK[2]), (1.6, .7, BLACK[2])):
             h.slat((x - w, 4, z + 1.5), (x + w, 9, z + 2.3), colour, (-8, 0, 0), ("north", "south", "up"), (0, 4, z + 1.9))
-        h.slat((-1.1, 9, z + 1.4), (1.1, 10.4, z + 2.4), red[2], (-8, 0, 0), about=(0, 4, z + 1.9))
+        h.slat((-1.1, 9, z + 1.4), (1.1, 10.4, z + 2.4), red[2], (-8, 0, 0), ("up", "west", "east", "north", "south"), (0, 4, z + 1.9))
         for side, turn in ((-1, 24), (1, -24)):
-            h.slat((side * 2.6 - .25, 4, z + .2), (side * 2.6 + .25, 8, z + 2), BLACK[2], (-8, turn, 0), ("north", "south", "up", "west", "east"))
+            h.slat((side * 2.6 - .25, 4, z + .2), (side * 2.6 + .25, 8, z + 2), BLACK[2], (-8, turn, 0), ("north", "up", "west" if side > 0 else "east"))
     # a low screen that runs around the captain
     low, high = [(0, 8.8, -4.4), (2.5, 8.4, -3.9), (3.7, 8.2, -1.8), (3.8, 8, 1)], [(0, 10.2, -3.2), (2.2, 10, -2.8), (3.3, 9.7, -1), (3.6, 9, 1)]
     for a, b, c, d in zip(low, high, low[1:], high[1:]):
@@ -584,13 +587,13 @@ def motor(h, red, white):
     h.slat((1.9, 9.15, 12.3), (2.8, 9.4, 17.7), CHROME, (0, 0, -34), ("up", "west", "east"), (2.35, 8.4, 15), True)
     for k in range(4):
         z = 12.6 + k * 1.6
-        h.bar((2.6, 7.2, z), (4.7, 7.6, z + .4), .8, .8, CHROME_DARK, sides=("up", "north", "south"), mirror=True)
+        h.bar((2.6, 7.2, z), (4.7, 7.6, z + .4), .8, .8, CHROME_DARK, sides=("up", "south"), mirror=True)
         h.bar((4.5, 7.3, z + .3), (5.8, 10.4, z + 1.8), .9, .9, CHROME, sides=("north", "south", "west", "east"), mirror=True)
         h.bar((5.72, 10.2, z + 1.7), (5.88, 10.6, z + 1.9), .7, .7, BLACK[0], sides=("up",), mirror=True)
     h.slat((-1.1, 8.6, 13), (1.1, 9.8, 17), CHROME_DARK, sides=("west", "east", "north", "south"))
-    h.slat((-1.7, 9.6, 12), (1.7, 12, 16.6), {"": red[2], "up": red[3], "north": BLACK[0]}, (-6, 0, 0))
-    h.slat((-2, 11.6, 11.7), (2, 12.2, 13), white[2], (-6, 0, 0))
-    h.slat((-2, 9.4, 11.7), (2, 9.9, 13), white[1], (-6, 0, 0), ("north", "up", "west", "east", "down"))
+    h.slat((-1.7, 9.6, 12), (1.7, 12, 16.6), {"": red[2], "up": red[3], "north": BLACK[0]}, (-6, 0, 0), ("up", "west", "east", "north", "south"))
+    h.slat((-2, 11.6, 11.7), (2, 12.2, 13), white[2], (-6, 0, 0), ("up", "west", "east", "north", "south"))
+    h.slat((-2, 9.4, 11.7), (2, 9.9, 13), white[1], (-6, 0, 0), ("north", "up", "west", "east"))
 
 
 SHIPS = (ponton, skuter, motorowka, scigacz)
