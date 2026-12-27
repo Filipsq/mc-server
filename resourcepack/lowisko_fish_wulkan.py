@@ -1,9 +1,13 @@
 """Wielkie Łowisko: the 24 animals of Wulkaniczna Grota: black rock with glowing cracks, embers, smoke and fire."""
 import math
 
-from lowisko import EYE, SHINE, Fish
-from lowisko_fish import both, paint, rays, ridge, tube
-from lowisko_fish_kit import ball, drum, fan, lathe, look, poly, rod, spot, wing
+import lowisko_smooth as smooth
+from lowisko import EYE, SHINE
+from lowisko_fish import both, rays
+from lowisko_fish_kit import look
+from lowisko_fish_soft import Soft as Fish
+from lowisko_fish_soft import ball, drum, eye, fan, lathe, poly, ridge, rings, rod, soft, spot, strip, tube, vein, wing
+from lowisko_giants import curve
 
 ROCK, ROCK2, SOOT = "#3b3340", "#54495a", "#241f29"
 LAVA, FIRE, HOT = "#ff5a1f*15", "#ffa02e*15", "#ffe67a*15"
@@ -19,14 +23,12 @@ def flame(f, z, y, high, part=None, lean=0, wide=2):
         ball(f, 0, y + i + .5, z + back, r, .5, r, colour, part, power=6)
 
 
-def cracked(x, y, z):
-    """Rock with lava in its cracks."""
-    return LAVA if (z + 2 * (y // 3) + 40) % 7 == 0 and y % 3 or y % 6 == 0 and (z + 40) % 9 < 5 else ROCK
-
-
 def wegielek():
     f = Fish(7)
-    ball(f, 0, 0, 0, 6.4, 6.6, 7.6, lambda x, y, z: cracked(x, y, z) if z > -5 else ROCK2, power=3.4)
+    ball(f, 0, 0, 0, 6.4, 6.6, 7.6, lambda x, y, z: ROCK2 if y > 0 or z < -5 else ROCK, power=3.4)
+    for points, tone in ((((3.6, 1.4), (3.2, 4), (1, 5.4)), FIRE), (((3.6, 1.4), (.6, 2.2)), LAVA), (((1, 5.4), (-1.4, 4.6), (-3.4, 5.6)), LAVA),
+                         (((-2.6, -5.6), (-4.4, -3), (-3.6, 0), (-5, 2.4)), LAVA), (((-3.6, 0), (-1.6, 1.6)), FIRE)):  # cracks that glow
+        vein(f, points, tone, 1.1)
     flame(f, 1, 6, 6, wide=3, lean=2)
     f.put(-3, -4, -9, 2, -3, -8, FIRE)  # it grins
     f.put(-2, -3, -9, -2, -3, -9, ROCK)
@@ -70,16 +72,19 @@ def zapalka():
 
 def grzanka():
     f = Fish(8)
-    def c(x, y, z):
-        rim = max(abs(z + .5) / 8, abs(y + .5) / 7.4) > .84 or y > 5 and abs(z + .5) > 5
-        return "#8a4a1f" if rim else "#f6cf8a"
-    ball(f, 0, -1, 0, 2.6, 6.6, 8, c, power=7)
-    ball(f, 0, 4, 0, 2.6, 4.4, 8.4, c, power=3)
-    paint(f, lambda x, y, z: (z - y + 40) % 6 < 2 and -5 <= y <= 5 and -5 <= z <= 5, "#c98a45")  # from the grill
-    for x in (-4, 3):  # butter that melts
-        f.put(x, 1, 1, x, 5, 5, "#ffe45a")
-        f.put(x, -3, 2, x, 0, 2, "#ffe45a")
-        f.put(x, -1, 4, x, 0, 4, "#ffe45a")
+    crust = "#8a4a1f"
+    f.put(-3, -8, -8, 2, 4, 7, crust)
+    f.put(-3, 5, -9, 2, 8, 8, crust)
+    f.put(-3, 9, -7, 2, 9, 6, crust)
+    for x in (-4, 3):
+        f.put(x, -6, -6, x, 7, 5, "#f6cf8a")
+    for y, z in ((-3, -3), (-.5, -.5), (2, 2)):  # from the grill
+        for side in (1, -1):
+            strip(f, f.body, (3.55 * side, y - 2.6, z + 2.6), (3.55 * side, y + 3, z - 3), 1.2, 1.2, "#c98a45")
+    for x in (-5, 4):  # butter that melts
+        f.put(x, 2, 0, x, 6, 4, "#ffe45a")
+        f.put(x, -2, 1, x, 1, 1, "#ffe45a")
+        f.put(x, 0, 3, x, 1, 3, "#ffe45a")
     for z in (-3, 3):  # steam
         f.put(-1, 10, z, 0, 12, z, "#ffffff~120")
         f.put(-1, 13, z + 1, 0, 15, z + 1, "#ffffff~90")
@@ -94,13 +99,15 @@ def grzanka():
 def iskierka():
     f = Fish(4)
     ball(f, 0, 0, -3, 3.6, 4, 4, HOT, power=2.4)
-    for dy, dz in ((1, 0), (-1, 0)):
-        f.put(-1, 4 if dy > 0 else -9, -4, 0, 8 if dy > 0 else -5, -3, FIRE)
-        f.put(-1, 9 if dy > 0 else -11, -4, 0, 10 if dy > 0 else -10, -3, LAVA)
-    for z, y in ((-8, 4), (-9, 5), (1, 4), (2, 5), (-8, -5), (-9, -6), (1, -5), (2, -6)):
-        f.put(-1, y, z, 0, y, z, FIRE)
-    f.put(-1, -1, -11, 0, 0, -7, FIRE)
-    both(f, [(x, y, z) for x in (4, 5, 6) for y in (-1, 0) for z in (-4, -3)], FIRE)
+    for i in range(1, 8):  # its rays, every second one longer; behind it is the tail
+        y, z = math.sin(math.radians(45 * i)), math.cos(math.radians(45 * i))
+        ray = lambda far: (0, y * far, z * far - 2.6)
+        if i % 2:
+            strip(f, f.body, ray(2.6), ray(7.4), 1.7, 1.7, FIRE)
+        else:
+            strip(f, f.body, ray(3), ray(8.6 if i != 4 else 6.4), 2.6, 2.2, FIRE)
+            strip(f, f.body, ray(6), ray(11 if i != 4 else 8.4), 1.5, 1.5, LAVA)
+    strip(f, f.body, (3, 0, -1), (7, 0, -.6), 2, 2, FIRE, (0, 1, 0), True)
     f.put(-2, -2, 1, 1, 1, 3, FIRE)
     f.put(-2, -2, 4, 1, 1, 6, FIRE, f.tail)
     for x, y, z, r, tone in ((-1, 1, 8, 2, LAVA), (-2, -3, 10, 1, FIRE), (0, 2, 13, 1, LAVA), (-1, -1, 15, 1, HOT), (0, 4, 17, 0, LAVA), (-2, 0, 19, 0, FIRE)):
@@ -154,8 +161,8 @@ def petarda():
     def c(x, y, z):
         return "#ffd23c" if z in (-6, 7) else "#ffffff" if -1 <= z <= 2 else "#e8202a"
     drum(f, "z", 0, 0, 0, 5.4, 8.6, c)
-    for i, r in enumerate((4.8, 4, 3, 2, 1.2)):  # its nose
-        drum(f, "z", 0, 0, -9 - i, r, .5, "#2f5fd0" if i < 4 else "#ffd23c")
+    rings(f, [((0, 0, z), (1, 0, 0), (0, 1, 0), r, r, 0) for z, r in ((-14, 1.3), (-12.8, 2.3), (-10.8, 3.9), (-8.4, 5.3))], "#2f5fd0", power=2, sides=12)  # its nose
+    f.put(-1, -1, -15, 0, 0, -14, "#ffd23c")
     for x in (-6, 5):
         for dy, dz in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
             f.put(x, dy - 1, 1 + dz, x, dy, 1 + dz, "#ffd23c")
@@ -173,7 +180,7 @@ def petarda():
 
 def dymek():
     f = Fish(7)
-    for x, y, z, r, tone in ((0, -1, 0, 6.2, "#b4adbc"), (0, 4, -3, 4.8, "#d6d0dc"), (0, 5, 4, 4.4, "#c6bfcd"), (0, -2, -6, 4.6, "#d6d0dc"),
+    for x, y, z, r, tone in ((0, -1, 0, 6.2, "#b4adbc"), (0, 4, -3, 4.8, "#d6d0dc"), (0, 4.2, 3.4, 4.8, "#c6bfcd"), (0, -2, -6, 4.6, "#d6d0dc"),
                              (0, -3, 5, 4.2, "#a49cae")):
         ball(f, x, y, z, r, r * .9, r, tone, power=3)
     f.put(-3, -8, -4, 2, -7, 4, FIRE)  # there is no smoke without fire
@@ -189,29 +196,24 @@ def dymek():
 def salamandra():
     f = Fish(5)
     line = lambda z: 2.2 * math.sin((z + 14) * .26)
-    def body(part, z1, z2, wide, high):
-        for z in range(z1, z2 + 1):
-            t = (z - z1) / (z2 - z1)
-            w, h, m = wide(t), high(t), line(z)
-            for x in range(-9, 9):
-                for y in range(0, 6):
-                    if abs(x + .5 - m) <= w and y <= h * (1 - (abs(x + .5 - m) / (w + .6)) ** 3):
-                        dot = (x * 2 + z * 3 + 60) % 13 < 3 or (x - z + 60) % 11 == 0
-                        part[x, y, z] = FIRE if dot and y > 0 else "#ffc93c" if y == 0 else SOOT
-    body(f.body, -10, 4, lambda t: 3.6 + .9 * math.sin(math.pi * t), lambda t: 3.4)
-    body(f.body, -18, -10, lambda t: 2.4 + 2 * math.sin(math.pi * min(1, t + .12)), lambda t: 3.6)
-    body(f.tail, 5, 22, lambda t: 3.4 - 2.8 * t, lambda t: 3 - 2.2 * t)
+    def body(part, marks, wide, high):
+        def tone(t, up, side, x, y, z):
+            return "#ffc93c" if up < -.6 else FIRE if (math.floor(z / 2.6) * 3 + (2 if up > .8 else x > line(z))) % 4 == 0 else SOOT
+        rings(f, [((line(z), high(z) / 2, z), (1, 0, 0), (0, 1, 0), wide(z), high(z) / 2, i / len(marks)) for i, z in enumerate(marks)], tone, part, 2.6, 8)
+    body(f.body, [-20, -18.4, -15.6, -12.6, -10, -7.4, -4.8, -2.2, .4, 3, 6], lambda z: curve([(-20, 2), (-18, 3.2), (-14, 4.4), (-10, 3.2), (-3, 4.6), (6, 3.4)], z),
+         lambda z: curve([(-20, 2.4), (-15, 4.4), (-10, 3.6), (-3, 4.6), (6, 3.6)], z))
+    body(f.tail, [4.6, 7.2, 9.8, 12.4, 15, 17.6, 20.2, 23], lambda z: 3.5 - 2.7 * (z - 4.6) / 18.4, lambda z: 3.7 - 2.4 * (z - 4.6) / 18.4)
     for z, turn in ((-8, -3), (3, 3)):  # four feet with fingers
-        both(f, [(x, 1, z + d) for x in range(4, 9) for d in (0, 1)], SOOT)
-        both(f, [(x, 1, z + d + turn) for x in (8, 9, 10) for d in (0, 1)] + [(8, 1, z + d) for d in range(min(turn, 0), max(turn, 0) + 2)], SOOT)
-        both(f, [(11, 1, z + turn), (11, 1, z + turn + 2), (9, 1, z + turn + (3 if turn > 0 else -2))], FIRE)
-    for x in (-5, 2):
-        f.put(x, 4, -16, x + 2, 5, -14, "#ffc93c")
-        f.put(x + (x > 0), 5, -17, x + 1 + (x > 0), 6, -15, EYE)
-        f.body[x + 1, 6, -16] = SHINE
-    f.put(-2, 1, -21, -1, 1, -19, LAVA)
-    f.put(-3, 1, -22, -3, 1, -22, LAVA)
-    f.put(0, 1, -22, 0, 1, -22, LAVA)
+        rod(f, [(3, 1.8, z + 1), (8.4, 1.6, z + 1), (9.6, .9, z + 1 + turn)], 1, SOOT, mirror=True)
+        for d in (-1.6, 0, 1.6):
+            strip(f, f.body, (9, .7, z + 1 + turn), (11.6, .6, z + 1 + turn * 1.3 + d), .9, .9 - abs(d) * .05, FIRE, (0, 1, 0), True)
+    for x, side in ((line(-16) - 3, -1), (line(-16) + 3, 1)):
+        f.put(round(x) - 1, 3, -17, round(x) + 1, 4, -15, "#ffc93c")
+        f.put(round(x) + (side > 0) - 1, 4, -18, round(x) + (side > 0), 5, -16, EYE)
+        f.body[round(x) + (side > 0) - (side < 0), 5, -18] = SHINE
+    rod(f, [(line(-19), 1.6, -19.5), (line(-19), 1.3, -22)], .7, LAVA)
+    for s in (-.9, .9):
+        rod(f, [(line(-19), 1.3, -21.6), (line(-19) + s, 1.6, -23.6)], .4, LAVA)
     return f
 
 
@@ -226,9 +228,9 @@ def kominiarz():
         both(f, [(3, -1, z), (3, -1, z + 1)], "#ffd23c")
     rod(f, [(0, 4, 2), (0, 13, 10)], 1, "#c98a45")  # a brush for chimneys
     drum(f, "x", 0, 15, 12, 4.4, 1, "#6a5f70")
-    for a in range(12):
-        y, z = 15 + 6.4 * math.sin(a * math.pi / 6), 12 + 6.4 * math.cos(a * math.pi / 6)
-        f.put(-1, round(y) - 1, round(z) - 1, 0, round(y), round(z), SOOT)
+    for a in range(10):
+        way = (0, math.sin(a * math.pi / 5), math.cos(a * math.pi / 5))
+        strip(f, f.body, tuple(m + 3.6 * w for m, w in zip((0, 15, 12), way)), tuple(m + 7.4 * w for m, w in zip((0, 15, 12), way)), 1.7, 1.5, SOOT)
     drum(f, "x", 0, 15, 12, 1.6, 2, "#ffd23c")
     ball(f, 0, 0, -10, 1.4, 1.4, 1.4, "#c4503a", power=4)
     fan(f, 9, 0, 7, 6, "#2b2630", "#c4202a", notch=.2)
@@ -277,22 +279,19 @@ def bazaltowiec():
 
 def obsydianek():
     f = Fish(9)
-    def c(x, y, z):
-        a = abs(x + .5)
-        if a > 3 - (z + 22) * .03 or y in (0, -1) and z < -8: return "#b79aff"
-        return "#6a4fb8" if y > 0 and (z + y) % 8 < 3 else "#33235e" if y > 0 else "#1b1236" if (z - y) % 8 else "#4a3590"
-    for z in range(-23, 9):
-        t = (z + 23) / 31
-        high = 9.5 * t if t < .8 else 9.5 * (1 - (t - .8) * 2.2)
-        for y in range(-10, 10):
-            for x in range(-5, 5):
-                if abs(y + .5) / max(.8, high) + abs(x + .5) / (1.2 + 3.2 * t) <= 1:
-                    f.body[x, y, z] = c(x, y, z)
+    def c(t, up, side, x, y, z):  # every side of the splinter shines differently
+        i = min(3, int(t * 4))
+        return ("#b79aff", "#6a4fb8", "#8a6fe0", "#5a3fa0")[(i + (x > 0)) % 4] if up > 0 else ("#4a3590", "#33235e", "#1b1236", "#33235e")[(i + (x > 0)) % 4]
+    marks = ((-23.6, .3, .3, 0), (-11, 1.8, 3.2, 0), (-3, 4.4, 7.6, .4), (3, 4.4, 8.4, .2), (9.6, 2.2, 3.4, 0))
+    rings(f, [((0, y, z), (1, 0, 0), (0, 1, 0), w, h, i / 4) for i, (z, w, h, y) in enumerate(marks)], c, power=2, sides=4, edge=True, inner=True)
     for s in (1, -1):  # an edge as sharp as a knife
-        poly(f, [(-6, 5 * s), (4, 13 * s), (7, 13 * s), (4, 6 * s)], "#33235e", edge="#ff5ad0*12")
-        poly(f, [(9, 1 * s), (16, 9 * s), (20, 9 * s), (15, 0)], "#33235e", f.tail, edge="#ff5ad0*12")
-    f.put(-1, -2, 9, 0, 1, 13, "#33235e", f.tail)
-    f.eyes(0, -4, 2, "#ff5ad0*12")
+        poly(f, [(-4, 4 * s), (4, 13 * s), (7, 13 * s), (5, 4 * s)], "#33235e", edge="#ff5ad0*12", strips=3)
+        strip(f, f.body, (0, 5 * s, -5), (0, 13.6 * s, 4), 1, 1.9, "#ff5ad0*12")
+        poly(f, [(9, 1 * s), (16, 9 * s), (20, 9 * s), (15, 0)], "#33235e", f.tail, edge="#ff5ad0*12", strips=3)
+        strip(f, f.tail, (0, 1.6 * s, 9), (0, 10 * s, 17), 1, 1.9, "#ff5ad0*12")
+    f.put(-1, -2, 8, 0, 1, 13, "#33235e", f.tail)
+    for side in (1, -1):
+        eye(f, side, side * 4.1, -1, -5, 3, "#ff5ad0*12", f.body, (side, 0, 0))
     return f
 
 
@@ -301,8 +300,8 @@ def kociolek():
     for i in range(3):
         ball(f, 0, -9 + i, 1 + i, 4.6 - i * .5, 1.6, 12 - i * 2, "#e8a05a" if i else "#ffcf9a", power=3)
     lathe(f, 0, 3, -7, 5, lambda t: 5 + 4.6 * math.sin(math.pi * (t * .72 + .14)), lambda x, y, z: ROCK if y > -5 else SOOT)
-    lathe(f, 0, 3, 6, 7, lambda t: 9.2, SOOT)
-    lathe(f, 0, 3, 7, 7, lambda t: 7.6, "#8ff04a*13")  # the soup is ready
+    drum(f, "y", 0, 7, 3, 9.4, 1, SOOT, hole=7.4, sides=12)
+    lathe(f, 0, 3, 6, 6, lambda t: 7.8, "#8ff04a*13")  # the soup is ready
     for x, y, z, r in ((-4, 8, 1, 2), (1, 8, 5, 3), (-1, 11, 2, 1), (3, 13, 4, 1), (-3, 14, 5, 1)):
         ball(f, x + r / 2, y + r / 2 - .5, z + r / 2, r * .75, r * .75, r * .75, "#c9ff8a*13", power=4)
     f.put(-1, 8, 6, 1, 15, 8, "#c98a45")
@@ -336,7 +335,7 @@ def skorpion():
     f.put(-1, 11, 0, 0, 14, 1, HOT, f.tail)
     f.put(-1, 9, -1, 0, 11, 0, HOT, f.tail)
     for i, z in enumerate((-6, -3, 0, 3)):
-        both(f, [(5, -3, z), (6, -2, z), (7, -2, z + i - 1), (8, -3, z + i - 1), (9, -5, z + i - 1), (9, -6, z + i - 1), (9, -7, z + i - 1)], "#6a5d70")
+        rod(f, [(4, -2.6, z + .5), (7.4, -1, z + i * 1.4 - 1.4), (9.6, -7, z + i * 2 - 2.4)], .7, "#6a5d70", mirror=True)
     rod(f, [(4, -2, -8), (8, -1, -11), (7, 0, -15)], 1.2, ROCK, mirror=True)
     both(f, [(x, y, z) for x in range(5, 10) for y in (-1, 0, 1) for z in range(-19, -14)], ROCK2)
     both(f, [(x, y, z) for x in (5, 9) for y in (-1, 0, 1) for z in (-22, -21, -20)], ROCK2)
@@ -347,10 +346,10 @@ def skorpion():
 
 def kometa():
     f = Fish(4)
-    def c(x, y, z):
-        d = ((y + 2) ** 2 + (z + 5) ** 2, (y - 4) ** 2 + (z + 9) ** 2, (y + 5) ** 2 + (z + 11) ** 2)
-        return LAVA if min(d) < 3 and z > -9 else "#6a5d70" if min(d) < 8 and z > -9 else ROCK2 if y > 0 else ROCK
-    ball(f, 0, 0, -7, 7.4, 7.4, 7.4, c, power=2.7)
+    ball(f, 0, 0, -7, 7.4, 7.4, 7.4, lambda x, y, z: ROCK2 if y > 0 else ROCK, power=2.7)
+    for y, z, big in ((-3, -5, 2), (4, -9, 1), (4, -4, 1), (-5, -10, 1)):  # craters that glow
+        spot(f, y - 1, z - 1, y + big, z + big, "#6a5d70")
+        spot(f, y, z, y + big - 1, z + big - 1, LAVA, lift=.6)
     for half, tone, outer, inner in (
             (3, LAVA, [(-6, 7), (0, 9), (4, 8)], [(1, 8), (4, 8), (9, 11), (8, 7), (16, 8), (12, 4), (19, 2), (12, -1), (17, -6), (9, -5), (10, -10), (4, -8), (1, -8)]),
             (4, FIRE, [(-3, 6), (4, 6)], [(1, 6), (9, 6), (8, 3), (15, 4), (11, 0), (16, -3), (9, -3), (9, -7), (4, -6), (1, -6)]),
@@ -361,7 +360,7 @@ def kometa():
     f.put(-1, 0, 20, 0, 1, 21, FIRE, f.tail)
     f.put(-1, -5, 19, 0, -4, 19, HOT, f.tail)
     f.eyes(0, -11, 3, "#ffffff")
-    f.put(-2, -4, -14, 1, -3, -13, SOOT)
+    f.put(-2, -4, -15, 1, -3, -13, FIRE)  # it grins
     return f
 
 
@@ -395,15 +394,19 @@ def nietoperek():
     f.torso(18, 11, 9, .38, lambda t, up, side, x, y, z: "#b59ac4" if up < -.5 else fur, .45, .3)
     poly(f, [(-8, 4), (-9, 13), (-4, 8), (-3, 4)], fur, at=(2, 4), mirror=True)  # big ears
     poly(f, [(-7, 5), (-8, 11), (-5, 8), (-5, 5)], "#ff9eb0", at=(5, 5), mirror=True)
-    poly(f, [(-3, 2), (2, 17), (6, 20), (9, 16), (13, 19), (15, 12), (19, 13), (15, 5), (6, 1)], "#7a4a9a", at=(5, 5), mirror=True, step=2)
-    for z1, y1, z2, y2 in ((-2, 3, 5, 19), (2, 3, 12, 18), (4, 3, 18, 12)):  # the bones of its wings glow
-        rod(f, [(5.5, y1, z1), (5.5, y2, z2)], .5, skin, mirror=True, keep=False)
+    tips = ((9, 18.6, 4.4), (9.4, 17.8, 12.2), (9, 11.6, 18.4), (7.6, 4.4, 19))  # wings of thin skin between bones that glow
+    for i, ((x1, y1, z1), (x2, y2, z2)) in enumerate(zip(tips, tips[1:])):
+        far = ((x1 + x2) / 2 - .6, (y1 + y2) / 2 * .86, (z1 + z2) / 2 * .86)
+        strip(f, f.body, (5, 4 - i, 2.4 + i), far, math.dist((y1, z1), (y2, z2)) * .8, .9 - i * .12, "#7a4a9a" if i % 2 else "#8a5aac", (1, -.25, -.1), True)
+    for x, y, z in tips:
+        strip(f, f.body, (4.8, 2, 2), (x, y, z), 1.1, 1.8, skin, (1, -.25, -.1), True)
     f.put(-2, -1, -11, 1, 1, -10, "#e88a9a")
     both(f, [(1, -4, -9), (1, -5, -9)], "#ffffff")
     f.put(-2, -3, -9, 1, -3, -8, "#8a1f3a")
     fan(f, 6, 0, 7, 5, "#7a4a9a", fur)
     both(f, [(1, -6, 1), (1, -7, 1), (1, -7, 0)], "#ffb03a")
-    f.eyes(1, -8, 2, "#ffc93c")
+    for side in (1, -1):
+        eye(f, side, side * 3.4, 0, -8, 3, "#ffc93c", f.body, (side, .1, -.45))
     return f
 
 
@@ -466,11 +469,11 @@ def zolwwulkan():
 
 def samuraj():
     f = Fish(10)
-    dark, cord, gold = "#2a2140", "#e0303a", "#ffc93c"
+    dark, cord, gold, rows = "#2a2140", "#e0303a", "#ffc93c", (.24, .4, .56, .72)
     def c(t, up, side, x, y, z):
         if up < -.6: return "#8f86a8"
-        return cord if z % 4 == 0 else gold if y == 0 else dark if y > 0 else "#463a66"
-    f.torso(24, 12, 9, .4, c, .45, .28)
+        return cord if any(abs(t - row) < .02 for row in rows) else gold if y == 0 else dark if y > 0 else "#463a66"
+    f.torso(24, 12, 9, .4, c, .45, .28, sorted((0, .08, 1, .9, *(row + s * .019 for row in rows for s in (1, -1)))))
     ball(f, 0, 4, -8, 6, 4.4, 5, dark, power=3, where=lambda x, y, z: y > 1)  # a helmet
     f.put(-7, 1, -7, 6, 2, -3, cord)
     for s in (1, -1):  # with golden horns
@@ -524,10 +527,9 @@ def smokwawelski():
     both(f, [(2, -2, -17)], "#ffffff")
     f.put(-1, 0, -13, 0, 2, -13, "#f0e6d0")
     f.put(-1, 3, -13, 0, 3, -13, HOT)
-    both(f, [(x, y, -7) for x in (3, 4) for y in (-3, -2)] + [(x, y, -8) for x in (3, 4) for y in (-3, -2)], dark)
+    both(f, [(x, y, z) for x in (3, 4) for y in (-3, -2) for z in (-9, -8, -7)], dark)
     f.eyes(14, -15, 2, "#ffc93c")
-    for z, y, r in ((9, -4, 4.4), (12, -3, 3.6), (15, -1, 2.8), (18, 2, 2)):
-        ball(f, 0, y, z, r * .9, r, 2.4, green, f.tail, power=4)
+    tube(f, [(7, -5, 4.4, 4.2), (11, -4, 3.7, 3.5), (15, -1.6, 2.8, 2.6), (18, 1.6, 2, 1.9), (20, 4.4, 1.6, 1.5)], lambda s, up, side, x, y, z: green, f.tail, more=0)
     poly(f, [(17, 3), (15, 9), (20, 14), (23, 7), (20, 2)], "#ffb03a", f.tail, at=(-2, 1), step=2)
     return f
 
@@ -535,31 +537,31 @@ def smokwawelski():
 def feniks():
     f = Fish(6)
     glow = ("#d92a2a*13", "#ff5a1f*14", "#ff8f2a*15", "#ffc23c*15", "#fff09a*15")
-    f.torso(18, 10, 7, .4, lambda t, up, side, x, y, z: "#ffe08a" if up < -.4 else "#ff8f2a*15" if up > .4 else "#ffb03a", .55, .3)
-    tube(f, [(-6, 3, 2.8, 2.4), (-9, 7, 2.4, 2), (-10, 10, 2.8, 2.4)], lambda s, up, side, x, y, z: "#ffb03a", power=4)
+    f.torso(18, 10, 7, .4, lambda t, up, side, x, y, z: "#ffe08a*8" if up < -.4 else "#ff8f2a*15" if up > .4 else "#ffb03a*8", .55, .3)
+    tube(f, [(-6, 3, 2.8, 2.4), (-9, 7, 2.4, 2), (-10, 10, 2.8, 2.4)], lambda s, up, side, x, y, z: "#ffb03a*8", power=4)
     f.put(-1, 9, -16, 0, 10, -13, "#5f3a2a")  # its beak
     f.put(-1, 8, -16, 0, 8, -15, "#5f3a2a")
     for z1, y1, z2, y2, k in ((-10, 12, -5, 18, 4), (-9, 12, -2, 15, 3), (-9, 11, 0, 11, 2), (-11, 13, -9, 20, 3)):
-        rod(f, [(-.5, y1, z1), (-.5, y2, z2)], .5, glow[k])
-        rod(f, [(.5, y1, z1), (.5, y2, z2)], .5, glow[k])
-    # Two wings of fire, raised high: every row of feathers is lighter than the one behind it.
-    for i, shape in enumerate(([(-4, 2), (-6, 11), (-4, 21), (-1, 14), (2, 23), (5, 14), (10, 22), (11, 13), (17, 17), (15, 9), (21, 9), (14, 3), (7, 1)],
-                               [(-3, 2), (-5, 9), (-3, 16), (0, 10), (3, 18), (5, 10), (9, 16), (9, 9), (14, 11), (11, 4), (6, 1)],
-                               [(-3, 2), (-4, 7), (-2, 11), (0, 7), (3, 12), (4, 6), (8, 10), (7, 3), (4, 1)])):
-        poly(f, shape, glow[i + (i > 0)], at=(4 + i, 4 + i), mirror=True, step=1 if i == 2 else 2)
-    for shape, k in (([(6, 2), (14, 3), (23, 8), (23, 5), (15, -1), (6, -1)], 1), ([(6, 1), (13, -2), (23, -1), (23, -5), (13, -6), (6, -2)], 3),
-                     ([(6, 0), (12, -7), (20, -13), (23, -17), (17, -15), (10, -9), (6, -3)], 2)):  # a tail like a train
-        poly(f, shape, glow[k], f.tail, at=(-2, 1) if k == 3 else (-1, 0), keep=False, step=2)
-    for z, y in ((22, 6), (22, -3), (21, -15)):
-        f.put(-3, y - 1, z - 2, 2, y + 1, z + 1, "#4fd0ff*13", f.tail)
-        f.put(-4, y, z - 1, 3, y, z, "#ffffff*15", f.tail)
+        strip(f, f.body, (0, y1, z1), (0, y2 + .5, z2), 1.7, 1.7, glow[k])
+    # Two wings of fire, raised high: every row of feathers is lighter and shorter than the one behind it.
+    for row, (x, wide, tips) in enumerate(((4.3, 4.6, ((1, 20), (6.5, 22), (12, 21), (17, 17.5), (20.5, 12.5), (21.5, 7))),
+                                           (5.1, 4, ((1, 14.5), (5.5, 16), (10, 14.5), (13.5, 11), (15, 6.5))),
+                                           (5.9, 3.2, ((1, 9.5), (4.5, 10.8), (7.8, 9), (9.6, 5.8))))):
+        for i, (z, y) in enumerate(tips):
+            at = i / (len(tips) - 1)
+            strip(f, f.body, (x - 1.2, 2.6 - at * 2, .5 + at * 4), (x + y * .1, y, z), wide, 1 - i % 2 * .16, glow[row + (row > 0)], mirror=True, tip=glow[row + 1] if row == 0 else None)
+    for (y1, y2, z), k, wide in (((2, 7, 21), 1, 4.4), ((-.6, -3, 21.5), 3, 4.8), ((-2, -13.5, 19.5), 2, 4.4)):  # a tail like a train
+        strip(f, f.tail, (0, y1 * .6, 5), (0, y2, z), wide, 2.4 - k * .2, glow[k])
+        way = smooth.one((0, y2 - y1 * .6, z - 5))
+        for back, big, thick, tone in ((2, 4.4, 3.4, "#4fd0ff*13"), (.9, 2, 4.4, "#ffffff*15")):
+            strip(f, f.tail, tuple(p - q * back for p, q in zip((0, y2, z), way)), tuple(p + q * (big - back) for p, q in zip((0, y2, z), way)), big, thick, tone)
     both(f, [(1, -6, -1), (1, -7, -1), (1, -8, -2), (1, -8, -3), (1, -6, 2), (1, -7, 2), (1, -8, 1), (1, -8, 0)], "#5f3a2a")
     f.eyes(9, -12, 2, "#ffffff")
     return f
 
 
-FISH = {"wegielek": wegielek, "papryczka": papryczka, "zapalka": zapalka, "grzanka": grzanka, "iskierka": iskierka,
+FISH = soft({"wegielek": wegielek, "papryczka": papryczka, "zapalka": zapalka, "grzanka": grzanka, "iskierka": iskierka,
         "swieczka": swieczka, "smierdziuszek": smierdziuszek, "petarda": petarda, "dymek": dymek, "salamandra": salamandra,
         "kominiarz": kominiarz, "szaszlyk": szaszlyk, "bazaltowiec": bazaltowiec, "obsydianek": obsydianek,
         "kociolek": kociolek, "skorpion": skorpion, "kometa": kometa, "smoczek": smoczek, "nietoperek": nietoperek,
-        "kowal": kowal, "zolwwulkan": zolwwulkan, "samuraj": samuraj, "smokwawelski": smokwawelski, "feniks": feniks}
+        "kowal": kowal, "zolwwulkan": zolwwulkan, "samuraj": samuraj, "smokwawelski": smokwawelski, "feniks": feniks})

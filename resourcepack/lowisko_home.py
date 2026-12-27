@@ -11,6 +11,8 @@ import math
 import os
 import sys
 
+import lowisko_smooth as smooth
+
 FOLDER = "lowisko"
 PICTURE = "paleta_dom"
 WOOD, DARK, BARK = "#8a5a32", "#5d3a1f", "#74492a"
@@ -162,10 +164,10 @@ def sizes(pack):
         low, high = [99] * 3, [-99] * 3
         for part in (file, file.replace("_cialo", "_ogon")):
             with open(part, encoding="utf-8") as model:
-                for element in json.load(model).get("elements", []):
+                for corner in (p for element in json.load(model).get("elements", []) for p in smooth.corners(element)):
                     for i in range(3):
-                        low[i] = min(low[i], element["from"][i] - 8)
-                        high[i] = max(high[i], element["to"][i] - 8)
+                        low[i] = min(low[i], corner[i] - 8)
+                        high[i] = max(high[i], corner[i] - 8)
         found[name] = [max(-low[2], high[2]), max(-low[1], high[1]), max(-low[0], high[0])]
     return found
 
