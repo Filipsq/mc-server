@@ -44,13 +44,14 @@ def remember(f, sculpt, colour, part, keep=False):
             part[p] = c
 
 
-def rings(f, frames, colour, part, power=2.3, sides=None, caps=(True, True), high=.8):
-    """A skin around frames (middle, across, up, half of the width, half of the height, along 0..1)."""
+def rings(f, frames, colour, part=None, power=2.3, sides=None, caps=(True, True), high=.8, edge=False, slant=True):
+    """A skin around frames (middle, across, up, half of the width, half of the height, along 0..1). edge: with an edge on
+    its back and its belly instead of a flat side; slant: longer planks where the body is slanted, so that there is no hole between them."""
     part = f.body if part is None else part
     big = max(max(fr[3], fr[4]) for fr in frames)
     n = sides or (8 if big < 3.2 else 10 if big < 5 else 12)
     turn = 360 / n
-    angles = [-90 - turn / 2 + turn * k for k in range(n + 1)]
+    angles = [-90 - (0 if edge else turn / 2) + turn * k for k in range(n + 1)]
 
     def corner(frame, a):
         middle, across, up, w, h = frame[:5]
@@ -76,7 +77,9 @@ def rings(f, frames, colour, part, power=2.3, sides=None, caps=(True, True), hig
             if not tint:
                 continue
             wide = max(smooth.long(smooth.less(q, p)), smooth.long(smooth.less(s, r))) + .12
-            sunk = [tuple(v - o * high / 2 for v, o in zip(e, out)) for e in (between(start, end, -.02), between(start, end, 1.02))]
+            run = smooth.less(end, start)
+            over = .02 + slant * min(.35, abs(smooth.dot(smooth.one(across), run)) / smooth.dot(run, run) * wide / 2 / 1.4)  # a slanted side needs more
+            sunk = [tuple(v - o * high / 2 for v, o in zip(e, out)) for e in (between(start, end, -over), between(start, end, 1 + over))]
             add(f, part, *sunk, wide, high, out, tint, ("out",), skin=True)
     for frame, other, wanted in ((frames[0], frames[1], caps[0]), (frames[-1], frames[-2], caps[1])):
         if wanted and max(frame[3], frame[4]) > .3:
@@ -88,10 +91,15 @@ def rings(f, frames, colour, part, power=2.3, sides=None, caps=(True, True), hig
 
 
 def plate(f, part, middle, out, across, up, w, h, colour, power=2.3):
-    """A round lid: three squares over each other, or two where it is small."""
-    small = max(w, h) < 2.2
-    corner = .5 ** (1 / power)
-    for i, (x, y) in enumerate(((corner, corner), (.97, .42), (.42, .97)) if not small else ((corner * 1.06, corner * 1.06),)):
+    """A round lid: some squares over each other."""
+    corner, big = .5 ** (1 / power), max(w, h)
+    rim = lambda x: (1 - x ** power) ** (1 / power)
+    shapes = [(corner * 1.04, corner * 1.04)]
+    if big > 1.6:
+        shapes += [(.97, rim(.95)), (rim(.95), .97)]
+    if big > 3:
+        shapes += [(.88, rim(.86)), (rim(.86), .88)]
+    for i, (x, y) in enumerate(shapes):
         lift = tuple(m + o * (i * .04 - .4) for m, o in zip(middle, out))
         a, b = (tuple(m + u * h * y * k for m, u in zip(lift, up)) for k in (-1, 1))
         add(f, part, a, b, w * x * 2, .8, out, colour, ("out",), skin=True)
@@ -135,16 +143,22 @@ class Soft(lowisko.Fish):
         super().__init__(pivot)
         self.skins = []
 
-    def torso(self, length, high, wide, peak, colour, nose=.5, thin=.22, steps=(0, .05, .13, .25, .38, .52, .66, .8, .9, 1)):
+    def torso(self, length, high, wide, peak, colour, nose=.5, thin=.22, steps=(0, .09, .22, .37, .52, .66, .8, .9, 1)):
         remember(self, lambda f, c: lowisko.Fish.torso(f, length, high, wide, peak, lambda *a: c, nose, thin), "", self.body)
         def frame(t):
-            size = max(bump(min(.999, max(t, .012)), peak, nose), thin if t > peak else 0)
+            size = max(bump(min(.999, max(t, .035)), peak, nose), thin if t > peak else 0)
             return (0, 0, -length / 2 + length * t), (1, 0, 0), (0, 1, 0), max(wide / 2 * size, .9), max(high / 2 * size, .6), t
         rings(self, [frame(t) for t in steps], colour, self.body)
 
     def eyes(self, y, z, big=2, ring=None):
         for side in (-1, 1):
-            eye(self, side, surface(self, y + big / 2, z + big / 2, side), y, z, big, ring, self.body)
+            found = facing(self, y + big / 2, z + big / 2, side)
+            if found:
+                (x, *_), out = found
+                x, out = x - out[0] * .4, smooth.one((side, 0, max(-.55, min(.2, out[2]))))
+            else:
+                x, out = surface(self, y + big / 2, z + big / 2, side), (side, 0, 0)
+            eye(self, side, x, y, z, big, ring, self.body, out)
 
     def fork(self, long, high, colour, hollow=.55):
         z, thick = self.pivot, 1.5
@@ -162,11 +176,13 @@ class Soft(lowisko.Fish):
                       colour if i != 1 else shade(colour, 1.14), (0, 1, 0))
 
 
-def eye(f, side, x, y, z, big, ring, part, glow=EYE):
-    """A square eye that looks to the side: what is around it, the eye and the light in it."""
-    def square(y1, z1, y2, z2, out, colour, deep=1.4):
-        a, b = ((x + side * (out - deep) / 2 + side * out / 2, v, (z1 + z2) / 2) for v in (y1, y2))
-        add(f, part, a, b, z2 - z1, deep + 0 * out, (side, 0, 0), colour, PLATE)
+def eye(f, side, x, y, z, big, ring, part, out, glow=EYE):
+    """A square eye that looks to the side and a little to the front: what is around it, the eye and the light in it."""
+    back = smooth.cross((0, side, 0), out)  # along the fish, on its skin
+    def square(y1, z1, y2, z2, lift, colour, deep=1.6):
+        middle = (z1 + z2) / 2 - z - big / 2
+        a, b = ((x + out[0] * (lift - deep / 2) - back[0] * middle, v, z + big / 2 + out[2] * (lift - deep / 2) - back[2] * middle) for v in (y1, y2))
+        add(f, part, a, b, z2 - z1, deep, out, colour, PLATE)
     if ring:
         square(y - .7, z - .7, y + big + .7, z + big + .7, .45, ring, 2.4)
     square(y, z, y + big, z + big, .8, glow)
@@ -184,7 +200,7 @@ def strip(f, part, a, b, wide, thick, colour, normal=(1, 0, 0), mirror=False, ti
     """A strip of a fin; tip: another colour for its end."""
     if smooth.long(smooth.less(b, a)) < .3:
         return
-    add(f, part, a, b, wide, thick, normal, colour, STICK if tip else FIN, mirror)
+    add(f, part, a, b, wide, thick, normal, colour, ("out", "in") if "~" in colour else STICK if tip else FIN, mirror)
     if tip:
         long = smooth.long(smooth.less(b, a))
         add(f, part, between(a, b, max(.3, 1 - 1.5 / long)), between(a, b, 1 + .4 / long), wide + .06, thick + .12, normal, tip, ("out", "in", "end", "left", "right", "start"), mirror)
@@ -302,10 +318,10 @@ def loft(f, z1, z2, mid, high, wide, colour, part=None, power=2.3, step=3.0):
     """A straight body from z1 to z2: mid, high and wide say where its middle is and how big it is, for 0..1 along."""
     remember(f, lambda g, c: first.loft(g, z1, z2, mid, high, wide, lambda *a: c, None, power), "", part)
     n = max(2, round((z2 + 1 - z1) / step))
-    places = sorted({.0, .35 / n, 1.0, *(i / n for i in range(n + 1))})
+    places = sorted({.0, .4 / n, 1.0, *(i / n for i in range(n + 1))})
     if part is None and z1 < f.pivot < z2:  # the tail begins with a ring of its own
         places = sorted({*(t for t in places if abs(t * (z2 + 1 - z1) + z1 - f.pivot) > 1), (f.pivot - z1) / (z2 + 1 - z1)})
-    inner = lambda t: min(.985, max(.02, t))
+    inner = lambda t: min(.975, max(.045, t))
     rings(f, [((0, mid(inner(t)), z1 + (z2 + 1 - z1) * t), (1, 0, 0), (0, 1, 0), max(wide(inner(t)), .9), max(high(inner(t)), .6), t) for t in places], colour, part, power)
 
 
@@ -316,7 +332,7 @@ def ball(f, x, y, z, wide, high, long, colour, part=None, power=2, mirror=False,
         return
     glass = colour if isinstance(colour, str) else ""
     remember(f, lambda g, c: kit.ball(g, x, y, z, wide, high, long, c, None, power, mirror), glass, part, keep)
-    marks = (-.95, -.74, -.36, .0, .36, .74, .95) if long > 5 and power < 3 else (-.96, -.8, -.4, .4, .8, .96) if long > 3 else (-.94, -.6, .6, .94)
+    marks = (-.93, -.66, -.23, .23, .66, .93) if long > 5 and power < 3 else (-.96, -.8, -.4, .4, .8, .96) if long > 3 else (-.94, -.6, .6, .94)
     for side in (1, -1) if mirror else (1,):
         frames = []
         for u in marks:
@@ -348,9 +364,10 @@ def drum(f, axis, x, y, z, radius, half, colour, part=None, mirror=False, keep=F
             n = sides or (10 if radius > 4 else 8)
             r, tone = (radius + hole) / 2, colour if isinstance(colour, str) else None
             for k in range(n):
-                a, b = (math.tau * (k + .5 + e) / n for e in (-.5, .5))
-                p, q = (tuple(m + (u * math.cos(v) + w * math.sin(v)) * r / math.cos(math.pi / n) ** .5 for m, u, w in zip(middle, across, up)) for v in (a, b))
-                out = smooth.less(between(p, q, .5), middle)
+                v, half_side = math.tau * (k + .5) / n, radius * math.tan(math.pi / n)
+                out = tuple(u * math.cos(v) + w * math.sin(v) for u, w in zip(across, up))
+                along_rim = tuple(w * math.cos(v) - u * math.sin(v) for u, w in zip(across, up))
+                p, q = (tuple(m + o * r + t * half_side * e for m, o, t in zip(middle, out, along_rim)) for e in (-1, 1))
                 add(f, part, p, q, half * 2 - k % 2 * .06, radius - hole, out, tone or colour(*(math.floor(v) for v in between(p, q, .5))), STICK)
             continue
         cuts = [-half]

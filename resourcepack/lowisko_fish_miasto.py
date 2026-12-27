@@ -5,7 +5,7 @@ from lowisko import EYE, SHINE, bump
 from lowisko_fish import both
 from lowisko_fish_kit import look
 from lowisko_fish_soft import Soft as Fish
-from lowisko_fish_soft import ball, drum, fan, hump, lathe, limb, loft, poly, ridge, rod, soft, split, spot, tube, wing
+from lowisko_fish_soft import ball, drum, fan, hump, lathe, limb, loft, poly, ridge, rings, rod, soft, split, spot, strip, tube, wing
 
 COPPER, COPPER2, GREEN, GREEN2, GOLD, GOLD2 = "#c8743c", "#e8a06a", "#4fae94", "#86dcc0", "#ffc93c", "#d9951f"
 DEEP, DEEP2, DOT = "#1b2f4f", "#2c4c78", "#5ff5e0*14"
@@ -121,13 +121,11 @@ def kranik():
 
 def siekiernik():
     f = Fish(5)
-    silver, back = "#c9d9e8", "#3a4f70"
-    for at, shape in (((-2, 1), [(-9, 5), (-10, -2), (-6, -10), (1, -13), (3, -9), (4, -2), (7, -1), (7, 3), (0, 5)]),
-                      ((-3, 2), [(-8, 4), (-8, -2), (-4, -8), (0, -9), (2, -3), (2, 3)])):
-        poly(f, shape, lambda z, y: back if y > 1 else "#f4fbff" if y > -4 else silver, at=at, keep=False)
-    for i, z in enumerate((-7, -4, -1, 2)):  # lamps along the blade
-        y = (-7, -10, -12, -11)[i]
-        f.put(-3, y, z, 2, y + 1, z + 1, DOT)
+    silver, back, white = "#c9d9e8", "#3a4f70", "#f4fbff"
+    deep = lambda t: 1.6 + 6.8 * bump(t, .42, .62)  # a flat body with a belly like an axe
+    loft(f, -10, 8, lambda t: 4.4 - deep(t), deep, lambda t: 1.2 + 2.2 * bump(t, .35, .5), lambda t, up, side, x, y, z: back if up > .55 else white if up < -.7 else silver)
+    for y, z in ((-6, -7), (-8, -4), (-8, -1), (-6, 2)):  # lamps along the blade
+        spot(f, y, z, y + 1, z + 1, DOT)
     for z in (-3, 0, 3):
         spot(f, -1, z, -1, z, DOT)
     poly(f, [(-2, 4), (-1, 9), (2, 9), (4, 4)], back, edge=silver)
@@ -136,7 +134,7 @@ def siekiernik():
     f.put(-4, 2, -9, 3, 6, -5, "#ffffff")  # it always looks up
     both(f, [(4, y, z) for y in (4, 5, 6) for z in (-8, -7, -6)], EYE)
     both(f, [(4, 6, -8)], SHINE)
-    f.put(-2, 0, -11, 1, 0, -10, "#8a3f5f")
+    f.put(-2, -1, -11, 1, 0, -10, "#8a3f5f")
     return f
 
 
@@ -277,19 +275,21 @@ def duszek():
 
 def lodzik():
     f = Fish(-6)
-    for r, half in ((9.4, 2), (8.4, 3), (6.6, 4), (3.6, 5)):
-        def c(x, y, z, r=r):
-            a = math.atan2(y - 1.5, z - 3.5)
-            if r < 4: return "#a8502a"
-            return "#a8502a" if int((a + 4) * 2.4) % 2 and (y > 0 or z > 4) else "#fff0d9"
-        drum(f, "x", 0, 1.5, 3.5, r, half, c)
-    f.put(-4, -6, -7, 3, 2, -4, "#fff0d9")
+    brown, cream = "#a8502a", "#fff0d9"
+    drum(f, "x", 0, 1.5, 3.5, 9.4, 2.4, lambda x, y, z: brown if int((math.atan2(y + .5 - 1.5, z + .5 - 3.5) + 4) / math.tau * 12) % 2 else cream)
+    drum(f, "x", 0, 1.5, 3.5, 7.8, 3.6, cream)
+    drum(f, "x", 0, 1.5, 3.5, 3.4, 5, brown)
+    for k in range(6):  # stripes that wind around the shell
+        a, b = k * math.tau / 6, k * math.tau / 6 + .45
+        strip(f, f.body, (3.3, 1.5 + 2.6 * math.sin(a), 3.5 + 2.6 * math.cos(a)), (3.3, 1.5 + 7.6 * math.sin(b), 3.5 + 7.6 * math.cos(b)), 2.9, 1.4 - k % 2 * .1, brown, mirror=True)
+    f.put(-4, -6, -7, 3, 2, -4, cream)
     f.put(-4, 3, -8, 3, 6, -3, "#d9703a")  # its hood
     f.put(-4, -5, -8, 3, 2, -7, "#ffb58a")
     look(f, 5, -1, -6, 3, "#ffe08a")
     for i, (x, y, long) in enumerate(((-4, 1, 9), (-2, 2, 12), (0, 1, 10), (2, 2, 11), (-3, -1, 12), (-1, -2, 14), (1, -1, 11), (3, -2, 9), (-2, -4, 10), (0, -4, 12), (2, -5, 8))):
-        f.put(x, y, -8 - long, x, y, -8, "#ffb58a" if i % 2 else "#ff8f6a", f.tail)
-        f.put(x, y - 1 if y < 0 else y + 1, -10 - long, x, y - 1 if y < 0 else y + 1, -8 - long, "#fff0d9", f.tail)
+        drop = (y + 1) * .35
+        rod(f, [(x + .5, y + .5, -7), (x + .5, y + .5 + drop, -8 - long * .6)], .55, "#ffb58a" if i % 2 else "#ff8f6a", f.tail)
+        rod(f, [(x + .5, y + .5 + drop, -8 - long * .6), (x + .5, y + .5 + drop * 2.4, -10 - long)], .5, cream, f.tail)
     return f
 
 
@@ -614,13 +614,7 @@ def atlantyda():
         f.put(x, high + 2, z + 1, x + 1, high + 2, z + 1, tone)
         f.put(x, high - 2, z + 1, x + 1, high - 1, z + 1, "#ffe36e*15")
     dome = "#a9f0ff~62"
-    for y in range(1, 13):
-        k = 1 if y < 5 else .9 if y < 8 else .74 if y < 11 else .46
-        for x in range(-9, 9):
-            for z in range(-14, 10):
-                r = abs((x + .5) / (8.8 * k)) ** 2.6 + abs((z + 2) / (11.6 * k)) ** 2.6
-                if r <= 1 and (x, y, z) not in f.body:
-                    f.body[x, y, z] = dome
+    rings(f, [((0, y, -2), (1, 0, 0), (0, 0, 1), 8.8 * k, 11.6 * k, y / 13) for y, k in ((.9, 1), (5, .97), (8, .86), (10.6, .66), (12.6, .36))], dome, power=2.6, caps=(False, True))
     wing(f, 7, 9, lambda s: (-9 - 4 * s, -9 + 4 * s, -3 + 6 * s), lambda i, z: "#3f6a9a" if i < 8 else DOT)
     f.eyes(-6, -16, 2, "#ffe36e*13")
     f.put(-6, -10, -21, 5, -10, -13, DEEP)
