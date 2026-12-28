@@ -141,8 +141,7 @@ final class TabUpdater {
         StringBuilder mini = new StringBuilder();
         String color = rank.map(PlayerRank::color).orElse("white");
         if (rank.isPresent() && rank.get().tagged()) {
-            Optional<Character> badge = pack ? TabGlyphs.badge(rank.get().id()) : Optional.empty();
-            mini.append(badge.map(TabGlyphs::mini).orElse("<" + color + "><b><label></b></" + color + ">"))
+            mini.append(pack ? rank.get().badge() : "<" + color + "><b><label></b></" + color + ">")
                     .append(' ');
         }
         mini.append('<').append(color).append("><nick></").append(color).append('>');

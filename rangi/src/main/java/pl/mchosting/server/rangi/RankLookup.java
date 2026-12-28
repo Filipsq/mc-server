@@ -19,6 +19,6 @@ final class RankLookup implements RankService {
     }
 
     static PlayerRank describe(Rank rank) {
-        return new PlayerRank(rank.id(), rank.label(), rank.color(), rank.ordinal(), rank.hasTag());
+        return new PlayerRank(rank.id(), rank.label(), rank.color(), rank.badge(), rank.ordinal(), rank.hasTag());
     }
 }

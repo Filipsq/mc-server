@@ -26,12 +26,21 @@ final class Ranks {
     private final Plugin plugin;
     private final Server server;
     private final RankBook book;
+    /** Pictures only when every player must have the server's resource pack; fixed while the server runs. */
+    private final boolean pack;
+
     private final Map<UUID, PermissionAttachment> attachments = new HashMap<>();
 
     Ranks(Plugin plugin, RankBook book) {
         this.plugin = plugin;
         this.server = plugin.getServer();
         this.book = book;
+        String url = server.getResourcePack();
+        this.pack = url != null && !url.isBlank() && server.isResourcePackRequired();
+    }
+
+    boolean pack() {
+        return pack;
     }
 
     RankBook book() {
@@ -68,7 +77,7 @@ final class Ranks {
         // Commands like /hubadmin appear or disappear in the player's command list.
         player.updateCommands();
 
-        player.playerListName(Text.nick(rank, player.getName()));
+        player.playerListName(Text.nick(rank, player.getName(), pack));
         syncTeams();
     }
 
@@ -85,15 +94,13 @@ final class Ranks {
         }
     }
 
-    /** Drops nicks of players who are not online from the rank teams (left there by older versions). */
-    void pruneOffline() {
-        for (Team team : rankTeams(server.getScoreboardManager().getMainScoreboard())) {
-            for (String entry : Set.copyOf(team.getEntries())) {
-                if (server.getPlayerExact(entry) == null) {
-                    team.removeEntry(entry);
-                }
-            }
-        }
+    /**
+     * Makes the rank teams of the main scoreboard anew. It is saved with the world, so it still has
+     * the names and looks of ranks from before an update and nicks of players who are gone.
+     */
+    void resetTeams() {
+        rankTeams(server.getScoreboardManager().getMainScoreboard()).forEach(Team::unregister);
+        syncTeams();
     }
 
     private static List<Team> rankTeams(Scoreboard board) {
@@ -123,13 +130,13 @@ final class Ranks {
     }
 
     /** The team of a rank on a board. The number in the name sorts the Tab list by rank. */
-    private static Team team(Scoreboard board, Rank rank) {
+    private Team team(Scoreboard board, Rank rank) {
         String name = TEAM_PREFIX + rank.ordinal() + "_" + rank.id();
         Team team = board.getTeam(name);
         if (team == null) {
             team = board.registerNewTeam(name);
-            team.prefix(Text.prefix(rank));
-            team.color(Text.teamColor(rank));
+            team.prefix(Text.prefix(rank, pack));
+            team.color(rank.teamColor());
         }
         return team;
     }

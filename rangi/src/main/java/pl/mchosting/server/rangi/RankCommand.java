@@ -8,6 +8,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import java.util.List;
 import java.util.Optional;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Server;
@@ -59,17 +60,22 @@ final class RankCommand {
     private int showOwn(CommandContext<CommandSourceStack> context) {
         CommandSender sender = context.getSource().getSender();
         if (sender instanceof Player player) {
-            sender.sendMessage(Text.text(
-                    "<gray>Twoja ranga: <rank>", Placeholder.component("rank", Text.name(ranks.rank(player)))));
+            sender.sendMessage(
+                    Text.text("<gray>Twoja ranga: <rank>", Placeholder.component("rank", shown(ranks.rank(player)))));
         }
         sender.sendMessage(Text.text("<gold>Rangi na serwerze:"));
         for (Rank rank : Rank.values()) {
             sender.sendMessage(Text.text(
-                    "<dark_gray>• <rank> <gray>- <description>",
-                    Placeholder.component("rank", Text.name(rank)),
+                    "<dark_gray>• <rank> <gray><description>",
+                    Placeholder.component("rank", shown(rank)),
                     Placeholder.unparsed("description", rank.description())));
         }
         return Command.SINGLE_SUCCESS;
+    }
+
+    /** The badge of the rank, or just the name for a plain player. */
+    private Component shown(Rank rank) {
+        return rank.hasTag() ? Text.tag(rank, ranks.pack()) : Text.name(rank);
     }
 
     private int list(CommandContext<CommandSourceStack> context) {
@@ -82,7 +88,8 @@ final class RankCommand {
         sender.sendMessage(Text.text("<gold>Gracze z rangami:"));
         for (RankBook.Entry entry : entries) {
             sender.sendMessage(Text.text(
-                    "<dark_gray>• <nick>", Placeholder.component("nick", Text.nick(entry.rank(), entry.name()))));
+                    "<dark_gray>• <nick>",
+                    Placeholder.component("nick", Text.nick(entry.rank(), entry.name(), ranks.pack()))));
         }
         return Command.SINGLE_SUCCESS;
     }
@@ -97,7 +104,7 @@ final class RankCommand {
         sender.sendMessage(Text.text(
                 "<gray>Ranga gracza <white><nick></white>: <rank>",
                 Placeholder.unparsed("nick", name(player)),
-                Placeholder.component("rank", Text.name(ranks.book().rank(player.getUniqueId())))));
+                Placeholder.component("rank", shown(ranks.book().rank(player.getUniqueId())))));
         return Command.SINGLE_SUCCESS;
     }
 
@@ -155,8 +162,9 @@ final class RankCommand {
             online.sendMessage(
                     rank.hasTag()
                             ? Text.text(
-                                    "<green>Masz nową rangę: <rank><green>!",
-                                    Placeholder.component("rank", Text.name(rank)))
+                                    "<green>Masz nową rangę: <rank> <gray><description>",
+                                    Placeholder.component("rank", shown(rank)),
+                                    Placeholder.unparsed("description", rank.description()))
                             : Text.text("<gray>Twoja ranga została zdjęta."));
         }
         return Command.SINGLE_SUCCESS;

@@ -14,12 +14,12 @@ class RankCodecTest {
         UUID helper = UUID.randomUUID();
         RankBook book = new RankBook();
         book.set(owner, "Fiq", Rank.WLASCICIEL);
-        book.set(helper, "Ala_2", Rank.POMOCNIK);
+        book.set(helper, "Ala_2", Rank.OPIEKUN);
 
         RankBook read = RankCodec.decode(RankCodec.encode(book));
 
         assertEquals(Rank.WLASCICIEL, read.rank(owner));
-        assertEquals(Rank.POMOCNIK, read.rank(helper));
+        assertEquals(Rank.OPIEKUN, read.rank(helper));
         assertEquals(Rank.GRACZ, read.rank(UUID.randomUUID()));
         assertEquals(book.all(), read.all());
     }
@@ -39,5 +39,18 @@ class RankCodecTest {
     @Test
     void damagedLineStopsLoading() {
         assertThrows(IllegalArgumentException.class, () -> RankCodec.decode(UUID.randomUUID() + " krol Fiq\n"));
+    }
+
+    /** The file on the server was written with the old names; one unknown rank would stop the plugin. */
+    @Test
+    void ranksSavedBeforeTheyWereRenamedStillLoad() {
+        UUID helper = UUID.randomUUID();
+        UUID builder = UUID.randomUUID();
+        UUID friend = UUID.randomUUID();
+        RankBook read = RankCodec.decode(
+                helper + " pomocnik Ala\n" + builder + " budowniczy Ola\n" + friend + " zasluzony Ela\n");
+        assertEquals(Rank.OPIEKUN, read.rank(helper));
+        assertEquals(Rank.ARCHITEKT, read.rank(builder));
+        assertEquals(Rank.PRZYJACIEL, read.rank(friend));
     }
 }

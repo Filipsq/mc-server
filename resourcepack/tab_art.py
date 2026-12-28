@@ -1,33 +1,23 @@
 """Pictures for the Tab list (plugin MchostingTab, tab/.../TabGlyphs.java): the MC Hosting logo in
-12 frames (a light band sweeps over it), rank badges, game icons, a cup and a crown.
+12 frames (a light band sweeps over it), rank badges (rank_badges.py), game icons, a cup and a crown.
 
 Everything is one font, mchosting:tab. Pictures are drawn bigger than they show (Minecraft scales
 font pictures to the given height, so they stay sharp with a bigger GUI scale).
-Characters must match TabGlyphs.java. Run alone to redraw only these:
+Characters must match TabGlyphs.java, the badges Rank.java in rangi. Run alone to redraw only these:
     python3 resourcepack/tab_art.py
 """
 from pathlib import Path
 import sys
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
-FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+import rank_badges
 
 LOGO_FIRST = 0xE700
 LOGO_FRAMES = 12
 BADGE_FIRST = 0xE720
 ICON_FIRST = 0xE730
 
-# Same order and ids as the Rank enum in rangi (Gracz has no badge).
-BADGES = [
-    ("wlasciciel", "WŁAŚCICIEL", "#b3141b"),
-    ("admin", "ADMIN", "#e5484d"),
-    ("moderator", "MOD", "#4f5bff"),
-    ("pomocnik", "POMOCNIK", "#2f9e44"),
-    ("budowniczy", "BUDOWNICZY", "#e8890c"),
-    ("tworca", "TWÓRCA", "#d6409f"),
-    ("zasluzony", "ZASŁUŻONY", "#1c9aa6"),
-]
 # Same order as TabGlyphs.ICONS.
 ICONS = ["hub", "lowy", "smecz", "legendy", "las", "minigry", "puchar", "korona"]
 
@@ -39,10 +29,6 @@ def rgb(value, alpha=255):
 
 def mix(a, b, t):
     return tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(4))
-
-
-def font(size):
-    return ImageFont.truetype(FONT_BOLD, size)
 
 
 # Map the six vertices of the brand cube to the Tab font atlas.
@@ -65,40 +51,6 @@ def logo():
                         sprite.putpixel((x, y), mix(cube.getpixel((x, y)), (255, 255, 255, 255), shine))
         sheet.alpha_composite(sprite, (0, frame * h))
     return sheet
-
-# ---- badges: 4x size, show 8 pixels high like text ----
-
-BADGE_W, BADGE_H = 192, 32
-
-
-def badge(label, color):
-    image = Image.new("RGBA", (BADGE_W, BADGE_H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    f = font(19)
-    width = int(f.getlength(label)) + 14
-    top = rgb(color)
-    bottom = mix(top, (0, 0, 0, 255), 0.28)
-    body = Image.new("RGBA", (width, 30), (0, 0, 0, 0))
-    bd = ImageDraw.Draw(body)
-    for y in range(30):
-        bd.line((0, y, width, y), fill=mix(top, bottom, y / 29))
-    shape = Image.new("L", (width, 30), 0)
-    ImageDraw.Draw(shape).rounded_rectangle((0, 0, width - 1, 29), 8, fill=255)
-    image.paste(body, (0, 1), shape)
-    shine = Image.new("RGBA", (BADGE_W, BADGE_H), (0, 0, 0, 0))
-    ImageDraw.Draw(shine).rounded_rectangle((4, 3, width - 5, 9), 3, fill=(255, 255, 255, 45))
-    image.alpha_composite(shine)
-    d.text((8, 5), label, font=f, fill=(0, 0, 0, 90))
-    d.text((7, 4), label, font=f, fill=(255, 255, 255, 255))
-    return image
-
-
-def badges():
-    sheet = Image.new("RGBA", (BADGE_W, BADGE_H * len(BADGES)), (0, 0, 0, 0))
-    for i, (_, label, color) in enumerate(BADGES):
-        sheet.alpha_composite(badge(label, color), (0, i * BADGE_H))
-    return sheet
-
 
 # ---- icons: 4x size, show 8x8 ----
 
@@ -192,7 +144,7 @@ def icons():
 
 def build(g):
     g.save(logo(), "textures", "font", "tab", "logo.png")
-    g.save(badges(), "textures", "font", "tab", "rangi.png")
+    g.save(rank_badges.sheet(), "textures", "font", "tab", "rangi.png")
     g.save(icons(), "textures", "font", "tab", "ikony.png")
     providers = [
         {
@@ -200,8 +152,8 @@ def build(g):
             "chars": [chr(LOGO_FIRST + i) for i in range(LOGO_FRAMES)],
         },
         {
-            "type": "bitmap", "file": "mchosting:font/tab/rangi.png", "height": 8, "ascent": 7,
-            "chars": [chr(BADGE_FIRST + i) for i in range(len(BADGES))],
+            "type": "bitmap", "file": "mchosting:font/tab/rangi.png", "height": rank_badges.HEIGHT, "ascent": 7,
+            "chars": [chr(BADGE_FIRST + i) for i in range(len(rank_badges.BADGES))],
         },
         {
             "type": "bitmap", "file": "mchosting:font/tab/ikony.png", "height": 8, "ascent": 7,
