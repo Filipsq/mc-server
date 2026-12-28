@@ -2,6 +2,7 @@ package pl.mchosting.server.lowisko;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
@@ -145,6 +146,26 @@ final class GrowthSim {
     /** How much of the sea a player has uncovered after coming to an island, in the order of the enum. */
     private static final int[] QUARTERS = {0, 0, 1, 2, 3};
 
+    /** What a player hangs up first: whatever brings the most shells. */
+    private static final List<Trophy> LIKED = List.of(
+            Trophy.LEWIATAN,
+            Trophy.KALAMARNICA,
+            Trophy.REKIN_ZAR,
+            Trophy.CZASZKA_KRYSZTALOWA,
+            Trophy.MURENA,
+            Trophy.SUM_OLBRZYM,
+            Trophy.NARWAL,
+            Trophy.CZASZKA_KORALOWA,
+            Trophy.MEGALODON,
+            Trophy.TUNCZYK,
+            Trophy.CZASZKA_PIRATA,
+            Trophy.CZASZKA_PLONACA,
+            Trophy.PLETWAL,
+            Trophy.CZASZKA_WIKINGA,
+            Trophy.REKIN_MLOT,
+            Trophy.ORKA,
+            Trophy.MANTA);
+
     /** Ticks until the hand answers what is on the screen, and how well it aims. */
     private static final int LATE = 9;
 
@@ -155,8 +176,8 @@ final class GrowthSim {
     /** Blocks a second with the boat of a player. */
     static double speed(Journal journal) {
         return journal.boat.speed
-                * (1 + 0.08 * journal.level(Upgrade.NAPED))
-                * (1 + journal.value(Skill.WIATR) / 100.0)
+                * journal.speed(journal.boat)
+                / 100
                 * (1 + (Sprint.FAST - 1) * journal.value(Skill.ZRYW) * 20 / Sprint.REST);
     }
 
@@ -289,7 +310,7 @@ final class GrowthSim {
 
         /** Whatever comes next in the tree is learned at once, in no order: every player likes something else. */
         private void learn(int practice) {
-            Practice.gain(journal, practice).ifPresent(rise -> {
+            Practice.gain(journal, Practice.learns(journal, practice)).ifPresent(rise -> {
                 earned += rise.shells();
                 for (int level = 5; level <= rise.level(); level += 5) {
                     first("poziom " + level);
@@ -400,8 +421,19 @@ final class GrowthSim {
             }
             journal.tussles += better ? 1 : 0;
             spend(SHOW);
+            if (!here.small()) {
+                boolean skull = journal.trophies.bites(at, random).isPresent();
+                journal.trophies.landed(skull);
+                if (skull) {
+                    trophy(Trophy.of(at));
+                    first("czaszka");
+                    learn(Practice.CHEST);
+                    return;
+                }
+            }
             int sunken = journal.value(Skill.SKARBY);
-            if (!here.small() && sunken > 0 && random.nextInt(sunken) == 0) {
+            boolean lucky = random.nextInt(1000) < journal.value(Stat.SKRZYNIE);
+            if (!here.small() && (lucky || sunken > 0 && random.nextInt(sunken) == 0)) {
                 earn(random.nextLong(60, 201) * at.worth / 100);
                 learn(Practice.CHEST);
                 return;
@@ -414,6 +446,9 @@ final class GrowthSim {
                 spend(NEW);
             }
             learn(Practice.fish(rarity, caught.first(), perfect));
+            if (!here.small() && random.nextInt(100) < journal.value(Stat.PARY)) {
+                learn(Practice.fish(rarity, land(rarity, here).first(), false));
+            }
             knack.gathers(journal, perfect, random);
             wish();
             settle();
@@ -433,7 +468,11 @@ final class GrowthSim {
             int slot = random.nextInt(alike.size());
             Fish fish = here.small()
                     ? Fish.small(Island.PORT, rarity, random)
-                    : Fish.of(alike.get(slot), Mutation.roll(random), journal.lure.heft + here.heft(), random);
+                    : Fish.of(
+                            alike.get(slot),
+                            Mutation.roll(Power.BRAK, journal.value(Stat.ODMIANY), random),
+                            Knack.heft(here, journal),
+                            random);
             if (fish.species().alone()) {
                 return journal.land(at, fish).fish();
             }
@@ -461,6 +500,20 @@ final class GrowthSim {
             }
         }
 
+        /** One more trophy; with every new one the best of them go up. */
+        private void trophy(Trophy won) {
+            Trophies.Rise rise = journal.trophies.add(won);
+            if (rise.better()) {
+                List<Trophy> best = Arrays.stream(Trophy.values())
+                        .filter(trophy -> journal.trophies.times(trophy) > 0)
+                        .sorted(Comparator.comparingInt(LIKED::indexOf))
+                        .toList();
+                for (int place = 0; place < best.size(); place++) {
+                    journal.trophies.order.put(best.get(place), place);
+                }
+            }
+        }
+
         /** Now and then a big fish swims by; it pays like those of the best waters the player fishes in. */
         private void giant() {
             int every = journal.can(Skill.ROG) ? HORN_EVERY : GIANT_EVERY;
@@ -478,6 +531,7 @@ final class GrowthSim {
                 learn(journal.giants.containsKey(met) ? Practice.GIANT : Practice.FIRST_GIANT);
                 journal.giants.put(met, met.lightest);
                 first("wielka ryba");
+                trophy(Trophy.of(met));
             }
         }
 

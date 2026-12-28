@@ -72,6 +72,17 @@ record Catch(
         return new Catch(species, island, rarity, grams, share, mutation, first, best, star, ordered, percent);
     }
 
+    /** Whether it is the same fish, though it may be kept for something else by now. */
+    boolean same(Catch other) {
+        return star(false).ordered(false).equals(other.star(false).ordered(false));
+    }
+
+    /** The same fish for somebody who has not caught it: no first one and no record, and nobody waits for it yet. */
+    Catch given() {
+        return new Catch(
+                species, island, rarity, grams, share, mutation, false, false, precious(rarity, mutation), false, pays);
+    }
+
     /** "Sell all" leaves it on board. */
     boolean stays() {
         return star || ordered;

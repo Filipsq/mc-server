@@ -247,7 +247,7 @@ final class Treasures implements Part {
             game.cheers()
                     .say(
                             player,
-                            "<#ffc93c><b>Wszystkie 20 skarbów!",
+                            "<#ffc93c><b>Komplet skarbów!",
                             "<white>Tytuł: " + Loot.TITLE + " <#ffc93c>+" + Words.shells(Loot.worth(journal, Loot.ALL)),
                             110,
                             Cheers.Size.HUGE);

@@ -47,10 +47,37 @@ final class Knack {
      *
      * @param second the fish on the other hook
      * @param chest shells in a chest that came instead of a fish, or 0
+     * @param skull what came instead of a fish from the bottom of these waters
      * @param sign whether the power of the rod or a skill did something for this bite
      * @param market the island whose prices are paid for the fish
      */
-    record Bite(Fish fish, Optional<Fish> second, long chest, boolean sign, Island market) {}
+    record Bite(Fish fish, Optional<Fish> second, long chest, Optional<Trophy> skull, boolean sign, Island market) {
+
+        /** A fish and nothing else. */
+        static Bite of(Fish fish, Island market) {
+            return new Bite(fish, Optional.empty(), 0, Optional.empty(), false, market);
+        }
+
+        /** Something from the bottom hangs on the line, and no fish. */
+        boolean sunken() {
+            return chest > 0 || skull.isPresent();
+        }
+
+        /** It is a better fish that is fought in a {@link Tussle}, and not on the bar. */
+        boolean better() {
+            return !sunken() && Tussle.fights(fish.species().rarity);
+        }
+
+        /** How it pulls on the bar, for everything that is not {@link #better}. What comes from the bottom is only heavy. */
+        Rarity.Fight pulls() {
+            return sunken() ? Rarity.NIEZWYKLA.fight : fish.species().rarity.fight;
+        }
+
+        /** Its colour on the bar and above the float. */
+        int colour() {
+            return sunken() ? WindowArt.GOLD : fish.species().rarity.colour;
+        }
+    }
 
     /**
      * What a power gives for a fight that was won.
@@ -97,7 +124,8 @@ final class Knack {
     /** Near an island bites a small fish, whatever rod it is. Powers and skills wait for the open sea and do not even count. */
     private static Bite small(Island island, Grounds grounds, Journal journal, RandomGenerator random) {
         Fish fish = Fish.small(island, journal.bite(island, grounds, random), random);
-        return new Bite(Tavern.lures(journal, fish, random), Optional.empty(), 0, false, island);
+        Fish asked = Tavern.lures(journal, fish, random);
+        return Bite.of(journal.companions.lures(journal.net, island, true, asked, random), island);
     }
 
     /**
@@ -110,7 +138,8 @@ final class Knack {
     Bite bite(Island island, Island market, Rarity place, Grounds grounds, Journal journal, RandomGenerator random) {
         bites++;
         Power power = journal.rod.power;
-        int pull = grounds.heft() + journal.lure.heft;
+        int pull = heft(grounds, journal);
+        int odd = journal.value(Stat.ODMIANY);
         Rarity swims = journal.bite(island, grounds, random);
         Rarity rolled = swims.compareTo(place) < 0 ? place : swims;
         Rarity least = stormy || power == Power.GLEBIA && bites % DEPTH == 0
@@ -119,7 +148,8 @@ final class Knack {
         stormy = false;
         Rarity rarity = rolled.compareTo(least) < 0 ? least : rolled;
         boolean sign = rarity != rolled;
-        Fish fish = Tavern.lures(journal, fish(island, rarity, power, pull, random), random);
+        Fish asked = Tavern.lures(journal, fish(island, rarity, power, odd, pull, random), random);
+        Fish fish = journal.companions.lures(journal.net, island, false, asked, random);
         if (power == Power.TECZA && bites % RAINBOW == 0 && fish.mutation().isEmpty()) {
             fish = new Fish(fish.species(), fish.kilograms(), Optional.of(Mutation.any(random)));
             sign = true;
@@ -127,13 +157,25 @@ final class Knack {
         fish = Klaser.helps(fish, journal.album, random);
         int sunken = journal.value(Skill.SKARBY);
         boolean heavy = power == Power.MAGNES && random.nextInt(CHEST) == 0;
-        long chest = heavy || sunken > 0 && random.nextInt(sunken) == 0 ? sunken(market, random) : 0;
-        Optional<Fish> second = power == Power.DWA_HACZYKI && bites % TWINS == 0
-                ? Optional.of(fish(island, journal.bite(island, grounds, random), power, pull, random))
+        boolean lucky = random.nextInt(1000) < journal.value(Stat.SKRZYNIE);
+        long chest = heavy || lucky || sunken > 0 && random.nextInt(sunken) == 0 ? sunken(market, random) : 0;
+        boolean pair = random.nextInt(100) < journal.value(Stat.PARY);
+        Optional<Fish> second = pair || power == Power.DWA_HACZYKI && bites % TWINS == 0
+                ? Optional.of(fish(island, journal.bite(island, grounds, random), power, odd, pull, random))
                 : Optional.empty();
         sign |= power == Power.KORAL && fish.mutation().isPresent()
                 || power == Power.DUCHY && fish.mutation().equals(Optional.of(Mutation.WIDMOWA));
-        return new Bite(fish, second, chest, sign || chest > 0 || second.isPresent(), market);
+        Optional<Trophy> skull = journal.trophies.bites(island, random);
+        if (skull.isPresent()) {
+            // The skull holds the hook alone.
+            return new Bite(fish, Optional.empty(), 0, skull, true, market);
+        }
+        return new Bite(fish, second, chest, skull, sign || chest > 0 || second.isPresent(), market);
+    }
+
+    /** How much likelier heavy fish are here for this player, see {@link Fish#of}. */
+    static int heft(Grounds grounds, Journal journal) {
+        return grounds.heft() + journal.lure.heft + journal.value(Stat.WAGA);
     }
 
     /** The shells in a chest from the bottom of these waters. */
@@ -141,8 +183,8 @@ final class Knack {
         return random.nextLong(CHEST_LEAST, CHEST_MOST + 1) * market.worth / 100;
     }
 
-    private static Fish fish(Island island, Rarity rarity, Power power, int heft, RandomGenerator random) {
-        Fish fish = Fish.roll(island, rarity, power, random);
+    private static Fish fish(Island island, Rarity rarity, Power power, int odd, int heft, RandomGenerator random) {
+        Fish fish = Fish.roll(island, rarity, power, odd, random);
         return pull(fish.species(), fish.mutation(), power, heft, random);
     }
 
@@ -222,8 +264,14 @@ final class Knack {
 
     /** What the player reads when something special bites. */
     static String sign(Power power, Bite bite) {
+        if (bite.skull().isPresent()) {
+            return "<#ffd257><b>Coś z samego dna!</b> <white>To nie jest ryba";
+        }
         if (bite.chest() > 0 && power != Power.MAGNES) {
             return "<#ffd257><b>Skarb z dna!</b> <white>Coś ciężkiego na haczyku";
+        }
+        if (bite.second().isPresent() && power != Power.DWA_HACZYKI) {
+            return "<#ff7fa8><b>Dwie naraz!</b> <white>Na żyłce wiszą dwie ryby";
         }
         return switch (power) {
             case KONICZYNA -> "<#6beb6b><b>Czterolistna koniczyna!</b> <white>Coś rzadkiego";

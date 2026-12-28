@@ -109,6 +109,8 @@ final class ChestShow {
                     .build());
             display.setBackgroundColor(Color.fromARGB(215, 14, 18, 36));
             display.setBillboard(Display.Billboard.CENTER);
+            // The bow of the boat would hide a part of it.
+            display.setSeeThrough(true);
             display.setBrightness(new Display.Brightness(15, 15));
             display.setTransformationMatrix(new Matrix4f().scale(0.9f));
         });

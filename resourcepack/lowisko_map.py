@@ -88,6 +88,21 @@ def star():
     return image.resize((SIZE, SIZE), Image.LANCZOS)
 
 
+def paw():
+    """An animal that waits for its fish: a paw on a round sign."""
+    from PIL import Image, ImageDraw
+
+    image = Image.new("RGBA", (SIZE * SHARP, SIZE * SHARP), (0, 0, 0, 0))
+    d = ImageDraw.Draw(image)
+    for reach, colour in ((15.6, "#22304f"), (13.4, "#ffffff"), (12, "#ff9f45")):
+        d.ellipse(((16 - reach) * SHARP, (16 - reach) * SHARP, (16 + reach) * SHARP, (16 + reach) * SHARP), fill=hexrgb(colour))
+    ink = hexrgb("#3a1c08")
+    # The toes point up; both sides are the same.
+    for x, y, wide, high in ((16, 20.2, 5.2, 4.3), (9.6, 14.6, 2, 2.7), (13.4, 10.6, 2.1, 2.9), (18.6, 10.6, 2.1, 2.9), (22.4, 14.6, 2, 2.7)):
+        d.ellipse(((x - wide) * SHARP, (y - high) * SHARP, (x + wide) * SHARP, (y + high) * SHARP), fill=ink)
+    return image.resize((SIZE, SIZE), Image.LANCZOS)
+
+
 def turned(shapes, tilt, turn, room):
     """How the game has to turn, move and scale a model of several parts so that it fills ``room`` pixels of a slot."""
     import math
@@ -181,6 +196,7 @@ def things(g):
 
     from PIL import Image
 
+    import lowisko_animals
     import lowisko_bait
 
     models = os.path.join(g.NS, "models", "item", "lowisko")
@@ -196,6 +212,12 @@ def things(g):
     g.save(dark, "textures", "item", "lowisko", "paleta_lodki_cien.png")
     for boat in ("scigacz", "piracki", "widmo"):  # those that are given for a deed, see Deed.java
         shadow_of(g, f"lodz_{boat}")
+    for trophy in names("Trophy"):
+        thing(g, f"trofeum_{trophy}", [[f"trofeum_{trophy}"]], "minecraft:item/bone", 14, 148)
+        shadow_of(g, f"trofeum_{trophy}")
+    for animal in names("Animal"):
+        thing(g, f"zwierz_{animal}", [[f"zwierz_{animal}"]], "minecraft:item/bone", *lowisko_animals.look(animal))
+        shadow_of(g, f"zwierz_{animal}")
     for upgrade in names("Upgrade"):
         thing(g, f"dodatek_{upgrade}", [[f"czesc_{upgrade}"]], "minecraft:item/chest_minecart", 20, -32)
     for lure in names("Lure"):
@@ -248,6 +270,7 @@ MARKS = {
     "frame": lambda: boat("#2f8f4e", "#c08a4a", "#bff5a8", "#e6ffdc"),
     "red_marker": shadow,
     "target_point": star,
+    "red_x": paw,
 }
 
 

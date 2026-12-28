@@ -338,6 +338,93 @@ Dwanaście rodzajów (`Giant.java`), od Suma Olbrzyma do Lewiatana. Łowi się j
 
 Płetwal i Lewiatan pływają po otwartym morzu, więc ich nagroda zależy od najdalszej wyspy, na której był gracz (`Giant.pays`). Lewiatan przypływa do Czarnej Otchłani o każdej pełnej godzinie i wpół do, na 8 minut. Zapowiedź jest 3 minuty i minutę wcześniej. Każdy, kto wygra z nim choć jedną rundę, dostaje łuskę.
 
+## Trofea na łódce
+
+Na łódce wiszą trofea, które widzi każdy, kto obok przepływa, i każde coś daje (`Trophy.java`). Jest ich 17: dwanaście z wielkich ryb i pięć czaszek.
+
+- **Z wielkiej ryby** trofeum jest po wygranym holu. Zwykłe jest za pierwszą wygraną, srebrne za piątą, złote za piętnastą (`Grade`).
+- **Czaszka** wisi czasem na haczyku zamiast ryby, tylko z dala od brzegu, na każdej wyspie inna. Pierwsza trafia się raz na 150 brań, następne raz na 300, a po 250 (potem 500) braniach bez czaszki jest na pewno (`Trophies`). Zwykła jest za jedną, srebrna za trzy, złota za siedem.
+
+| Trofeum | Skąd | Co daje (zwykłe / srebrne / złote) |
+|---|---|---|
+| Głowa Suma | Sum Olbrzym | Miejsce w łódce +10 / 20 / 30% |
+| Ogon Tuńczyka | Tuńczyk | Prędkość łódki +4 / 7 / 10% |
+| Skrzydła Manty | Manta | Skręcanie +10 / 20 / 30% |
+| Łeb Rekina Młota | Rekin Młot | Siła +8 / 14 / 20% |
+| Róg Narwala | Narwal | Rzadkie odmiany +15 / 30 / 50% |
+| Łeb Orki | Orka | Szczęście za załogę +3 / 4 / 5% za każdą osobę |
+| Łeb Lawowej Mureny | Murena | Szybsze branie +4 / 7 / 10% |
+| Płonąca Płetwa | Rekin Żar | Cena ryb +4 / 7 / 10% |
+| Macki Kałamarnicy | Kałamarnica | Dwie ryby naraz +4 / 7 / 10% |
+| Szczęka Megalodona | Megalodon | Cięższe ryby +5 / 10 / 15% |
+| Żebra Płetwala | Płetwal | Doświadczenie +8 / 14 / 20% |
+| Czaszka Lewiatana | Lewiatan | Prędkość, szczęście, cena i cięższe ryby, każde +3 / 5 / 7% |
+| Czaszka Pirata | wody koło Portu | Skrzynie z dna +0,7 / 1 / 1,4% |
+| Koralowa Czaszka | wody koło Zatoki | Szybsze branie +3 / 5 / 7% |
+| Czaszka Wikinga | wody koło Fiordu | Mocna żyłka +6 / 10 / 15% |
+| Płonąca Czaszka | wody koło Wulkanu | Prędkość łódki +3 / 5 / 7% |
+| Kryształowa Czaszka | wody koło Miasta | Szczęście +5 / 8 / 12% |
+
+Miejsca na łódce znajduje i zapisuje w `trofea.json` skrypt `resourcepack/lowisko_trophies.py` (`Mount`). Większa łódka ma ich więcej:
+
+| Łódka | Trofea | Zwierzaki |
+|---|---|---|
+| Tratwa, Łódź Wiosłowa, Ponton, Skuter Wodny | 1 | 1 |
+| Żaglówka, Smocza Łódź, Motorówka, Ścigacz | 2 | 1 |
+| Kuter | 2 | 2 |
+| Parowiec, Trawler, Łódź Podwodna | 3 | 2 |
+| Fregata, Widmowy Okręt | 4 | 2 |
+| Statek Piracki | 5 | 2 |
+
+Liczy się tylko to, co wisi na łódce, którą teraz masz. Nowe trofeum zajmuje wolne miejsce samo. Kto wygrał z wielkimi rybami, zanim były trofea, dostaje je przy pierwszym wejściu (`Trophies.before`).
+
+### Okno „Moja łódka”
+
+Łódka w ręce i lewy przycisk albo `/lowisko trofea`. Trzy zakładki: trofea (`TrophyWindow`), zwierzaki (`AnimalWindow`) i statystyki (`StatWindow`). Na górze są miejsca na łódce, na dole wszystko, co można zdobyć, także to, czego jeszcze nie ma, z napisem skąd. Klikasz trofeum, potem miejsce, i już wisi.
+
+### Statystyki
+
+Jest ich 14 (`Stat.java`): prędkość łódki, skręcanie, miejsce w łódce, szybsze branie, szczęście, szczęście za załogę, rzadkie odmiany, cięższe ryby, dwie ryby naraz, skrzynie z dna, cena ryb, doświadczenie, siła i mocna żyłka. Zakładka „Statystyki” pokazuje każdą razem z tym, skąd się bierze: wędka, przynęta, drzewko, ulepszenia łódki, trofea i zwierzaki (`Gains`). To dokładnie te liczby, którymi liczy gra. Procenty z różnych źródeł się dodają, tylko przy szybszym braniu każde następne skraca to, co zostało z poprzednich.
+
+## Zwierzaki
+
+Zwierzak pływa z graczem na łódce, cieszy się ze złowionej ryby, schodzi z drogi, gdy zaczyna się walka, i daje bonus (`Animal.java`). Żeby popłynął, trzeba mu przywieźć rybę, na którą ma ochotę.
+
+| Zwierzak | Gdzie | Co daje |
+|---|---|---|
+| Kotek | Port Latarnia | Szczęście +3% |
+| Papużka | Koralowa Zatoka | Prędkość łódki +2% |
+| Mała Foka | Lodowy Fiord | Szybsze branie +2% |
+| Ognisty Lisek | Wulkaniczna Grota | Cena ryb +2% |
+| Kruk | Zatopione Miasto | Skrzynie z dna +0,4% |
+| **Piesek** | morze koło Portu | Szczęście +15%, Prędkość łódki +10% |
+| **Wydra** | morze koło Zatoki | Szybsze branie +12%, Dwie ryby naraz +8% |
+| **Miś Polarny** | morze koło Fiordu | Siła +30%, Cięższe ryby +25% |
+| **Kapibara** | morze koło Wulkanu | Doświadczenie +25%, Szczęście za załogę +5% |
+| **Szop Pracz** | morze koło Miasta | Cena ryb +10%, Skrzynie z dna +1,2% |
+| **Pelikan** | całe morze | Miejsce w łódce +40%, Skręcanie +25% |
+
+1. **Pojawia się.** Na wyspie co 4 do 12 minut, w jednym z ośmiu miejsc, do których da się dojść z pomostu (`Haunt`). Na morzu bardzo rzadko: liczy się tylko czas, gdy ktoś płynie po otwartym morzu, najpierw 30 minut spokoju, potem średnio raz na 3 godziny, a po 6 godzinach na pewno (`Stray.comes`). Dryfuje na beczce, skrzyni, tratwie z kłód, krze, kole albo muszli, 90 do 130 kratek przed łódką, i prowadzi do niego strzałka „Coś dryfuje”.
+2. **Mówi, co chce zjeść.** Gdy gracz na niego spojrzy, otwiera się dymek z rybą, jej nazwą, wyspą i czasem (`Bubble`). Na wyspie to zwykła albo niezwykła ryba, na morzu rzadka i nigdy taka, która już leży w łódce. Zawsze z wód, które ten gracz zna i z których wróci swoją łódką w 4 minuty (`Stray.choose`).
+3. **Czeka.** Na wyspie 10 minut od spojrzenia, na morzu 15, razem najwyżej pół godziny. Czas widać w dymku, na tablicy z boku i przy strzałce, a na mapie jest łapka. Na 2 minuty i na pół minuty przed końcem przychodzi ostrzeżenie. Szukana ryba bierze częściej: raz na 6 brań, rzadka raz na 12 i tylko z dala od brzegu (`Companions.lures`). Złowiona dostaje gwiazdkę, więc nie sprzeda się przez pomyłkę.
+4. **Je i wskakuje.** Gracz patrzy na niego i klika prawym. Ryba leci do zwierzaka, on ją zjada, cieszy się i skacze na swoje miejsce na łódce (`Treat`).
+
+Zwierzaka z wyspy może mieć każdy, kto przywiezie swoją rybę. Zwierzak z morza jest jeden: czeka na tego, kto pierwszy na niego spojrzał, i na jego załogę, a popłynie z tym, kto da mu rybę. Drugi taki sam zwierzak nic nie daje na łódce, jest na wymianę. Zwierzaki, które się minęły, nie zabierają niczego: wędka, ryby i czas zostają.
+
+Modele robi `resourcepack/lowisko_animals.py` (plik `zwierzaki.json` mówi, jak się ruszają), dymek `resourcepack/lowisko_bubble.py`. Ruch i pozy są w `Poise` i `AnimalBody`.
+
+## Wymiana
+
+Gracze mogą wymieniać się zwierzakami, rybami i muszelkami. Mcoiny ani trofea nie biorą w tym udziału.
+
+- **Zaproszenie:** `/lowisko wymiana` albo guzik „Wymiana” w zakładce ze zwierzakami otwiera listę graczy (`PartnerWindow`). Na lądzie wystarczy Shift i prawy przycisk na gracza. Druga osoba klika napis na czacie i ma na to minutę (`Barters`).
+- **Okno:** po lewej jest to, co daję, po prawej to, co daje druga osoba, na dole wszystko, co mogę dać (`BarterWindow`). Najwyżej 8 rzeczy i dowolna liczba muszelek z każdej strony. Lewy przycisk na złotym guziku dodaje muszelki, prawy odejmuje.
+- **Zgoda:** rzeczy zmieniają właściciela dopiero, gdy zgodzą się obie osoby, i to 3 sekundy później. Każda zmiana cofa obie zgody, a na zmienioną ofertę można się zgodzić dopiero po 2 sekundach, żeby nikt nie podmienił rzeczy w ostatniej chwili. Zamknięcie okna albo wyjście z gry kończy wymianę i nic się nie zmienia.
+- **Zapis:** obie osoby są zapisywane razem (`JournalStore.save` dla dwóch), więc nic się nie podwoi ani nie zginie. W konsoli zostaje linijka „Wymiana: … daje …”.
+- **Dzienny limit:** od innych można dostać jednego dnia najwyżej tyle muszelek (w rybach albo w muszelkach, ponad to, co się samemu dało), ile zarabia się przez mniej więcej godzinę na najdalszej wyspie, którą się zna: Port 10 000, Zatoka 35 000, Fiord 80 000, Wulkan 180 000, Miasto 400 000 (`Allowance`). Bez tego bogaty kolega mógłby przeskoczyć komuś pół gry. Zwierzaki się do limitu nie liczą, więc można je dawać w prezencie.
+
+Zasady są w `Barter` bez niczego z Bukkit. `BarterTest` robi 400 losowych wymian i sprawdza, że po każdej jest dokładnie tyle samo zwierzaków, ryb i muszelek co przed nią.
+
 ## Eventy na morzu
 
 Co pół godziny, kwadrans po pełnej i kwadrans przed pełną, na morzu dzieje się coś, na co warto popłynąć. Event trwa 8 minut i zawsze wypada z dala od godziny Lewiatana. Miejsc jest dziesięć, po dwa przy każdej wyspie, i na każde da się dopłynąć nawet tratwą z najbliższej przystani (najdłużej około 2 minut).
@@ -557,6 +644,9 @@ Skrypty uruchamiaj w tej kolejności, bo późniejsze korzystają z gotowych mod
 8. `python3 resourcepack/lowisko_home.py`: obrazki domów, słup i baner bramy. Ten sam skrypt mierzy modele ryb i to, gdzie dłoń łapie ogon, i zapisuje `lowisko_rozmiary.txt`, więc trzeba go puścić po dodaniu nowych ryb.
 9. Walka z lepszą rybą: `python3 resourcepack/lowisko_hol.py` (znaki, pierścienie i pasek jako czcionka `lowisko_hol`; liczby takie same jak w `TussleBar.java`), `python3 resourcepack/lowisko_twin.py` (części sobowtóra i wędki pocięte na pięć kawałków, żeby się zginały; po `lowisko_rods.py`), `python3 resourcepack/lowisko_skin.py` (rybak w żółtym płaszczu dla graczy bez skina).
 10. `python3 resourcepack/lowisko_boats_stands.py`: gdzie na każdej łódce może stanąć postać, którędy tam wbiega i skąd patrzy kamera (`miejsca.json`). Puść po każdej zmianie modelu łódki.
+11. `python3 resourcepack/lowisko_trophies.py`: trofea, czaszki i ich miejsca na łódkach, razem z miejscami zwierzaków (`trofea.json`). Miejsce zwierzaka nie może zasłaniać widoku kapitanowi, a trofea nie mogą wchodzić w kadłub. Też puść po zmianie modelu łódki.
+12. `python3 resourcepack/lowisko_animals.py`: zwierzaki, to, na czym dryfują, i `zwierzaki.json` (gdzie się zgina szyja i ogon).
+13. `python3 resourcepack/lowisko_windows.py`: ramy, przyciski i litery wszystkich okien, także okna „Moja łódka” (`lowisko_stats.py`) i wymiany (`lowisko_barter.py`). Każda wysokość liter i obrazków musi być wypisana w `TOPS` albo przy obrazku, bo w czcionce wysokość jest częścią znaku. Potem `python3 resourcepack/lowisko_bubble.py`: dymek zwierzaka (korzysta z liter okien).
 
 Od etapu 6 łódki i ryby nie są z małych kostek, tylko z desek ustawionych pod kątem (`lowisko_smooth.py`). Jedna deska zastępuje całe schodki, więc modele są gładsze i o połowę lżejsze: ryba ma średnio 354 ścianki zamiast 572, wielka ryba 823 zamiast 2 866, a siedem pierwszych łódek razem 4 253 zamiast 8 738. Rysowane są tylko te ścianki, które ktoś może zobaczyć.
 
@@ -573,6 +663,9 @@ Drzewko otwiera też komenda `/lowisko drzewko`. Komendy do prób, tylko dla Wł
 - `/lowisko ryba <ryba> [zwykla|blyszczaca|lodowa|zlota|widmowa] [kruszyna|mala|srednia|duza|wielka|olbrzymia|kolos|potwor]`: następna złowiona ryba, na przykład `/lowisko ryba samoglow zlota potwor`,
 - `/lowisko wielka <ryba>`: cień wielkiej ryby 14 kratek przed graczem, także przy pomoście; `lewiatan` woła Lewiatana,
 - `/lowisko wedka <wędka>`: dowolna wędka do ręki,
+- `/lowisko trofeum <trofeum> [ile]`: trofeum albo czaszka od razu, na przykład `/lowisko trofeum lewiatan 15` to złota Czaszka Lewiatana,
+- `/lowisko czaszka`: następna na haczyku będzie czaszka z tych wód,
+- `/lowisko zwierzak <zwierzak>`: zwierzak pojawia się w pobliżu: ten z wyspy w najbliższym ze swoich miejsc, ten z morza 26 kratek przed łódką (trzeba w niej siedzieć); `/lowisko zwierzak <zwierzak> dodaj` daje go od razu, przydaje się do prób wymiany,
 - `/lowisko lodka <łódka>`: dowolna łódka za darmo, także Ścigacz, Statek Piracki i Widmowy Okręt; kto płynie, dostaje ją po wyjściu z tej, w której siedzi,
 - `/lowisko poziom latwy|sredni|trudny`: trudność holu,
 - `/lowisko event lawica|galeon|gwiazdy|wir [sekundy]`: event w miejscu najbliższym gracza. Zaczyna się po 5 sekundach albo po podanej liczbie sekund (0–120; `120` pokaże też zapowiedź). Przesuwa zegar eventów dla całego serwera do restartu,
@@ -582,6 +675,6 @@ Drzewko otwiera też komenda `/lowisko drzewko`. Komendy do prób, tylko dla Wł
 - `/lowisko zaneta`: po 10 porcji każdej zanęty i cały sprzęt do rzucania,
 - `/lowisko ptaki`: gdzie krążą trzy najbliższe stada i jak długo jeszcze.
 
-Bez uprawnień działają `/lowisko dom`, `/lowisko odwiedz`, `/lowisko rynek`, `/lowisko skarby`, `/lowisko wyscig`, `/lowisko maluj` i `/lowisko tawerna`.
+Bez uprawnień działają `/lowisko dom`, `/lowisko odwiedz`, `/lowisko rynek`, `/lowisko skarby`, `/lowisko wyscig`, `/lowisko maluj`, `/lowisko tawerna`, `/lowisko trofea`, `/lowisko zwierzaki`, `/lowisko statystyki` i `/lowisko wymiana [nick]`.
 
-Testy pilnują między innymi, że: przy zwykłym internecie da się złowić każdą rybę (`ReelTest`, `TussleTest`), znaki walki mieszczą się na ekranie, a paczka ma je wszystkie (`TussleBarTest`), każda ryba ma cień, a cięższa większy (`ShadeTest`), postać na łódce stoi na pokładzie i ma którędy tam dobiec (`BoatLookTest`), po wygranej jej dłoń jest dokładnie tam, gdzie ogon ryby (`CheerTest`), do każdego miejsca łowienia, sprzedawcy i odkrycia da się dojść, a statek przepłynie z Portu na każdą wyspę (`HarbourTest`), łódka nie przepływa przez pomosty (`HullTest`), wielka ryba nie wchodzi w żadną z łódek (`ClearanceTest`), umiejętności łódek robią to, co mówią ich opisy, a sieć trawlera nie zarabia za dużo (`TraitTest`), każdą trasę wyścigu da się przepłynąć bez dotknięcia lądu, a czasy medali do niej pasują (`TrackTest`), znaki na mapie się nie zasłaniają (`ChartTest`; obrazki w `lowisko/build/mapa`), umiejętności działają tak, jak mówią ich opisy (`SkillTest`, `ReelTest`, `KnackTest`), do każdego skarbu da się dojść i dokopać (`TreasureTest`), stado ptaków nigdy nie krąży przy brzegu ani nad czymś, co wystaje z wody (`FlockTest`), każda zanęta opłaca się na swojej wyspie (`GroundbaitTest`), zamówienia w tawernie da się zrobić w kilka minut łowienia (`TavernTest`), domy nie wchodzą na siebie, do każdego z nich da się dojść pieszo z rynku (`LagoonTest`, `HouseTest`), każda łódka dopływa z bramy na każde z 54 miejsc i niczego nie dotyka (`MarinaTest`), a każda ryba, wędka i łódka ma model w paczce.
+Testy pilnują między innymi, że: przy zwykłym internecie da się złowić każdą rybę (`ReelTest`, `TussleTest`), znaki walki mieszczą się na ekranie, a paczka ma je wszystkie (`TussleBarTest`), każda ryba ma cień, a cięższa większy (`ShadeTest`), postać na łódce stoi na pokładzie i ma którędy tam dobiec (`BoatLookTest`), po wygranej jej dłoń jest dokładnie tam, gdzie ogon ryby (`CheerTest`), do każdego miejsca łowienia, sprzedawcy i odkrycia da się dojść, a statek przepłynie z Portu na każdą wyspę (`HarbourTest`), łódka nie przepływa przez pomosty (`HullTest`), wielka ryba nie wchodzi w żadną z łódek (`ClearanceTest`), umiejętności łódek robią to, co mówią ich opisy, a sieć trawlera nie zarabia za dużo (`TraitTest`), każdą trasę wyścigu da się przepłynąć bez dotknięcia lądu, a czasy medali do niej pasują (`TrackTest`), znaki na mapie się nie zasłaniają (`ChartTest`; obrazki w `lowisko/build/mapa`), umiejętności działają tak, jak mówią ich opisy (`SkillTest`, `ReelTest`, `KnackTest`), do każdego skarbu da się dojść i dokopać (`TreasureTest`), stado ptaków nigdy nie krąży przy brzegu ani nad czymś, co wystaje z wody (`FlockTest`), każda zanęta opłaca się na swojej wyspie (`GroundbaitTest`), zamówienia w tawernie da się zrobić w kilka minut łowienia (`TavernTest`), trofea są coraz lepsze i nie robią z nikogo niepokonanego (`TrophyTest`), okno statystyk pokazuje te same liczby, którymi liczy gra (`GainsTest`), do każdego miejsca, w którym siada zwierzak, da się dojść, a rybę, której chce, da się złowić na czas (`StrayTest`), wszystko, co o nim piszemy, mieści się w dymku i na tablicy (`ErrandTest`), żaden zwierzak nie zasłania widoku na łódce (`AnimalTest`), przy wymianie nic nie ginie i nic się nie podwaja (`BarterTest`), domy nie wchodzą na siebie, do każdego z nich da się dojść pieszo z rynku (`LagoonTest`, `HouseTest`), każda łódka dopływa z bramy na każde z 54 miejsc i niczego nie dotyka (`MarinaTest`), a każda ryba, wędka i łódka ma model w paczce.

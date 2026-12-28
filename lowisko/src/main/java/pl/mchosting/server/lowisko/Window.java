@@ -23,6 +23,14 @@ abstract class Window implements InventoryHolder {
 
     private static final int CORNER = 45;
 
+    /** The slots of the window; from here on it goes on with those of the player's own inventory, three more rows of nine. */
+    static final int BELOW = 54;
+
+    static final int SLOTS = BELOW + 27;
+
+    /** Where these begin in an inventory, after the hotbar. */
+    private static final int OWN = 9;
+
     /** Pixels for the name, up to the shells. */
     static final int NAME = 100;
 
@@ -32,6 +40,13 @@ abstract class Window implements InventoryHolder {
     final boolean pictures;
 
     private final Map<Integer, Runnable> clicks = new HashMap<>();
+
+    /** What the right button does where that is something else. */
+    private final Map<Integer, Runnable> others = new HashMap<>();
+
+    /** What lies in the rows below. As long as a window is open, nothing else is there, see {@link Creel}. */
+    private final Map<Integer, ItemStack> below = new HashMap<>();
+
     private Inventory inventory;
     private int opened;
 
@@ -93,6 +108,8 @@ abstract class Window implements InventoryHolder {
         }
         inventory = game.getServer().createInventory(this, 54, pictures ? art.title() : Texts.text("<b>" + name()));
         clicks.clear();
+        others.clear();
+        below.clear();
         fill();
         Window before = back();
         put(
@@ -110,6 +127,11 @@ abstract class Window implements InventoryHolder {
                 });
         opened = game.getServer().getCurrentTick();
         player.openInventory(inventory);
+        if (!below.isEmpty()) {
+            for (int slot = BELOW; slot < SLOTS; slot++) {
+                player.getInventory().setItem(slot - BELOW + OWN, below.get(slot));
+            }
+        }
     }
 
     /** The same window painted anew, a moment after the player clicked in the one before: here nothing is too early. */
@@ -118,18 +140,27 @@ abstract class Window implements InventoryHolder {
         opened = before.opened;
     }
 
-    final void click(int slot) {
-        Runnable action = clicks.get(slot);
+    final void click(int slot, boolean right) {
+        Runnable action = right && others.containsKey(slot) ? others.get(slot) : clicks.get(slot);
         if (action != null && game.getServer().getCurrentTick() - opened >= EARLY) {
             action.run();
         }
     }
 
     final void put(int slot, ItemStack item, Runnable action) {
-        inventory.setItem(slot, item);
+        if (slot < BELOW) {
+            inventory.setItem(slot, item);
+        } else {
+            below.put(slot, item);
+        }
         if (action != null) {
             clicks.put(slot, action);
         }
+    }
+
+    /** The right button does something else than the left one here. */
+    final void right(int slot, Runnable action) {
+        others.put(slot, action);
     }
 
     /** One painted button over several slots in a row. */

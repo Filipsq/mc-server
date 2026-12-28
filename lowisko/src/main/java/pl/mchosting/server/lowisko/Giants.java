@@ -179,7 +179,7 @@ final class Giants implements Part, Shoal {
         for (Duel duel : beast.duels()) {
             if (beast.giant == Giant.LEWIATAN && !beast.helpers().contains(duel.player.getUniqueId())) {
                 duel.angler.title(
-                        "<#5fe0c8><b>Lewiatan zmęczony!", "<white>Łuskę dostaje każdy, kto wygra choć jedną rundę", 70);
+                        "<#5fe0c8><b>Lewiatan zmęczony!", "<white>Wygraj choć jedną rundę, a dostaniesz łuskę", 70);
                 continue;
             }
             long shells = whirl.holds(beast) ? Feast.pays(beast.giant, duel.journal) : beast.giant.pays(duel.journal);
@@ -219,6 +219,7 @@ final class Giants implements Part, Shoal {
         journal.giants.merge(giant, kilograms, Math::max);
         journal.purse = journal.purse.plus(shells);
         int learned = giant == Giant.LEWIATAN ? Practice.LEWIATAN : first ? Practice.FIRST_GIANT : Practice.GIANT;
+        int taught = Practice.learns(journal, learned);
         game.practise(player, learned);
         String more = "";
         if (giant == Giant.LEWIATAN) {
@@ -233,9 +234,11 @@ final class Giants implements Part, Shoal {
             Shop.give(journal, Rod.TYTANA);
             more = "Nagroda: " + Rod.TYTANA.label;
         }
+        String trophy = game.trophies().won(player, journal, giant);
+        more = more.isEmpty() && !trophy.isEmpty() ? "Trofeum: " + trophy : more;
         game.save(player);
         Photo old = photos.put(
-                player.getUniqueId(), new Photo(game, player, giant, kilograms, first, record, shells, learned, more));
+                player.getUniqueId(), new Photo(game, player, giant, kilograms, first, record, shells, taught, more));
         if (old != null) {
             old.remove();
         }

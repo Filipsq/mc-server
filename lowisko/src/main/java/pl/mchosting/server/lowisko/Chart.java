@@ -194,9 +194,9 @@ final class Chart implements Part, Listener {
             game.cheers()
                     .say(
                             player,
-                            "<#8fe9ff><b>"
-                                    + (quarter.percent == 100 ? "Całe morze odkryte!" : quarter.percent + "% morza!"),
-                            "<white>Mapa coraz pełniejsza <#ffc93c>+" + Market.number(quarter.shells) + " muszelek",
+                            "<#8fe9ff><b>" + (quarter.percent == 100 ? "Całe morze!" : quarter.percent + "% morza!"),
+                            (quarter.percent == 100 ? "<white>Cała mapa odkryta" : "<white>Mapa coraz pełniejsza")
+                                    + " <#ffc93c>+" + Market.number(quarter.shells) + " muszelek",
                             70,
                             quarter.percent == 100 ? Cheers.Size.HUGE : Cheers.Size.BIG);
         }
@@ -258,6 +258,9 @@ final class Chart implements Part, Listener {
                 if (other != player && pages.containsKey(other.getUniqueId())) {
                     marks.addCursor(cursor(other.getLocation(), MapCursor.Type.FRAME));
                 }
+            }
+            for (Stray stray : game.strays().known(player)) {
+                marks.addCursor(cursor(stray.x, stray.z, 180, MapCursor.Type.RED_X));
             }
             marks.addCursor(cursor(player.getLocation(), MapCursor.Type.PLAYER));
             game.occasions()

@@ -48,7 +48,20 @@ record BoatLook(
      * @param side from which side one can see them from beside, see {@link Footing}
      * @param front whether one can see them from the front
      */
-    record Place(Vector3f at, Vector3f way, Footing.Eyes eyes, Footing.Entry entry, int side, boolean front) {}
+    record Place(Vector3f at, Vector3f way, Footing.Eyes eyes, Footing.Entry entry, int side, boolean front) {
+
+        /** Whether something there is in the way of somebody who stands here or comes running. */
+        boolean near(Vector3f thing, double room) {
+            return at.distance(thing) < room
+                    || entry.way().stream()
+                            .map(point -> new Vector3f(
+                                            point.x * way.z + point.z * way.x,
+                                            point.y,
+                                            point.z * way.z - point.x * way.x)
+                                    .add(at))
+                            .anyMatch(point -> point.distance(thing) < room / 2);
+        }
+    }
 
     /** How a piece moves against the hull. */
     enum Motion {

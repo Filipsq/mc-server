@@ -333,8 +333,8 @@ final class Market implements Part, Listener {
         if (event.getView().getTopInventory().getHolder(false) instanceof Window window) {
             event.setCancelled(true);
             boolean mouse = event.getClick().isLeftClick() || event.getClick().isRightClick();
-            if (mouse && event.getRawSlot() == event.getSlot() && game.isPlaying(window.player.getUniqueId())) {
-                window.click(event.getRawSlot());
+            if (mouse && event.getRawSlot() < Window.SLOTS && game.isPlaying(window.player.getUniqueId())) {
+                window.click(event.getRawSlot(), event.getClick().isRightClick());
             }
         }
     }

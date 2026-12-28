@@ -81,10 +81,16 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private final Birds birds = new Birds(this);
     private final Races races = new Races(this);
     private final Innkeeper innkeeper = new Innkeeper(this);
+    private final Cabinet cabinet = new Cabinet(this);
+    private final Strays strays = new Strays(this);
+    private final Barters barters = new Barters(this);
     private final Panel panel = new Panel(this);
     private final List<Part> parts = List.of(
             new Mood(this),
             new Tackle(this),
+            // Before everything that takes a click: whoever points at an animal wants to feed it.
+            strays,
+            barters,
             groundbaits,
             new Creel(this),
             boats,
@@ -102,6 +108,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             crown,
             homes,
             innkeeper,
+            cabinet,
             new Gates(this),
             new Boards(this),
             new Benches(this),
@@ -293,6 +300,13 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return Optional.ofNullable(journals.get(player.getUniqueId()));
     }
 
+    /** Saves two journals together: something has gone from one to the other. */
+    void save(Player one, Player other) {
+        journal(one)
+                .ifPresent(ofOne -> journal(other)
+                        .ifPresent(ofOther -> store.save(one.getUniqueId(), ofOne, other.getUniqueId(), ofOther)));
+    }
+
     /** Saves the journal of a player now: after a purchase and everything else that must not get lost. */
     void save(Player player) {
         journal(player).ifPresent(journal -> store.save(player.getUniqueId(), journal));
@@ -361,6 +375,18 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return innkeeper;
     }
 
+    Cabinet trophies() {
+        return cabinet;
+    }
+
+    Strays strays() {
+        return strays;
+    }
+
+    Barters barters() {
+        return barters;
+    }
+
     Panel panel() {
         return panel;
     }
@@ -392,9 +418,9 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return cheers;
     }
 
-    /** The player has done something that teaches an angler; see {@link Practice}. */
+    /** The player has done something that teaches an angler; see {@link Practice}. Some learn more from it than others. */
     void practise(Player player, int amount) {
-        journal(player).ifPresent(journal -> levels.gain(player, journal, amount));
+        journal(player).ifPresent(journal -> levels.gain(player, journal, Practice.learns(journal, amount)));
     }
 
     private void tick() {
@@ -551,6 +577,8 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         journal.klaser.news().forEach(find -> cheers.version(player, find));
         Tasks.settle(journal).forEach(prize -> cheers.prize(player, prize));
         innkeeper.landed(player, journal, fish);
+        strays.landed(player, journal, fish);
+        boats.enjoy(player);
         if (Wish.comes(journal)) {
             charms.golden(player);
         }

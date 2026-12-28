@@ -78,7 +78,7 @@ final class Innkeeper implements Part {
                     .say(
                             player,
                             "<#ffb35c><b>Tawerna zaprasza!",
-                            "<white>Karczmarz zapłaci więcej za ryby na swoje dania",
+                            "<white>Karczmarz płaci więcej za ryby na dania",
                             80,
                             Cheers.Size.BIG);
         }
@@ -98,7 +98,7 @@ final class Innkeeper implements Part {
                 game.cheers()
                         .say(
                                 player,
-                                "<#ffb35c><b>Masz wszystko na danie!",
+                                "<#ffb35c><b>Masz wszystko!",
                                 "<white>" + order.label() + ". Zawieź do <yellow>tawerny",
                                 64,
                                 Cheers.Size.BIG);
@@ -142,7 +142,7 @@ final class Innkeeper implements Part {
         game.cheers()
                 .say(
                         player,
-                        "<#ffb35c><b>Pełna karta: mapa skarbu!",
+                        "<#ffb35c><b>Mapa skarbu!",
                         "<white>" + spot.island().label + ". <gray>Weź mapę do ręki i kliknij",
                         80,
                         Cheers.Size.BIG);

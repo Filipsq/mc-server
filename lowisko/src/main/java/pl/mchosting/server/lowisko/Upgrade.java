@@ -21,6 +21,14 @@ enum Upgrade {
     /** By how many percent the hold of a boat is bigger with every level of {@link #LADOWNIA}. */
     static final int ROOMIER = 20;
 
+    /** By how many percent a boat is faster with every level of {@link #NAPED}, and how much quicker it turns. */
+    static final int FASTER = 8;
+
+    static final int NIMBLER = 6;
+
+    /** How much stronger every level of {@link #WYCIAGARKA} makes an angler against the big fish, in percent. */
+    static final int STRONGER = 10;
+
     /** What the hold turns into, level by level, as on real boats. */
     private static final List<String> HOLDS = List.of(
             "Skrzynki z lodem",

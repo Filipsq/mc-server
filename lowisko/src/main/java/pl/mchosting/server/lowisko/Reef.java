@@ -312,7 +312,7 @@ final class Reef implements Isle {
     public List<Sight> sights() {
         return List.of(
                 new Sight(Island.ZATOKA.id(), Island.ZATOKA.label, Mark.WYSPA, X, Z, 105, 150),
-                new Sight("kamienny_zolw", "Grota Kamiennego Żółwia", Mark.SKARB, X - 36, Z - 34, 9, 80),
+                new Sight("kamienny_zolw", "Grota Żółwia", Mark.SKARB, X - 36, Z - 34, 9, 80),
                 new Sight("plaza_ognisk", "Plaża z Ogniskiem", Mark.SKALA, X - 13, Z + 34, 8, 50));
     }
 }

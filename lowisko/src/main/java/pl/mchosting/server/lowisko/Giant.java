@@ -26,6 +26,9 @@ enum Giant {
     /** A rod is weak for a fish that is this many times heavier than what it carries. */
     private static final int HEAVY = 400;
 
+    /** How much stronger {@link Power#HARPUN} makes an angler, in percent. */
+    static final int HARPOON = 50;
+
     /** How much slower a weak rod tires it out. */
     private static final double WEAK = 0.6;
 
@@ -93,10 +96,18 @@ enum Giant {
                 (0.74 - 0.08 * hard) * tires);
     }
 
-    /** What the winch of the boat and the harpoon add to the strength of an angler, and what a weak rod takes away. */
+    /** What the winch of the boat, the harpoon and the trophies add to the strength of an angler, and what a weak rod takes away. */
     double tires(Journal journal) {
-        double winch = 1 + 0.1 * journal.level(Upgrade.WYCIAGARKA) + (journal.rod.power == Power.HARPUN ? 0.5 : 0);
-        return strains(journal.rod) ? winch * WEAK : winch;
+        double strong = strength(journal) / 100.0;
+        return strains(journal.rod) ? strong * WEAK : strong;
+    }
+
+    /** How strong an angler is with everything they have, in percent of somebody without anything. */
+    static int strength(Journal journal) {
+        return 100
+                + Upgrade.STRONGER * journal.level(Upgrade.WYCIAGARKA)
+                + (journal.rod.power == Power.HARPUN ? HARPOON : 0)
+                + journal.value(Stat.SILA);
     }
 
     /** The whale and Lewiatan are too much for a small rod: they can be won with it, but it takes much longer. */

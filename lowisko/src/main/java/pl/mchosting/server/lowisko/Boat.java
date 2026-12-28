@@ -80,7 +80,12 @@ enum Boat {
 
     /** Fish that fit into its hold with so many levels of {@link Upgrade#LADOWNIA}. */
     int holds(int level) {
-        return Math.ceilDiv(hold * (100 + Upgrade.ROOMIER * level), 100);
+        return holds(level, 0);
+    }
+
+    /** @param more by how many percent the hold is bigger for something else */
+    int holds(int level, int more) {
+        return Math.ceilDiv(hold * (100 + Upgrade.ROOMIER * level + more), 100);
     }
 
     /** Whether it can sail there; the current turns others back. */
