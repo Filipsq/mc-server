@@ -33,7 +33,7 @@ final class RankListener implements Listener {
     void onChat(AsyncChatEvent event) {
         // Read on the chat thread; a rank change shows up from the next message, which is fine.
         Rank rank = ranks.rank(event.getPlayer());
-        Component nick = Text.nick(rank, event.getPlayer().getName());
+        Component nick = Text.nick(rank, event.getPlayer().getName(), ranks.pack());
         String body = rank.hasTag() ? "<white><message></white>" : "<gray><message></gray>";
         event.renderer(ChatRenderer.viewerUnaware((source, displayName, message) -> nick.append(
                 Text.text("<dark_gray> » </dark_gray>" + body, Placeholder.component("message", message)))));

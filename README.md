@@ -60,11 +60,11 @@ Gracze: `/graj spleef`, `/graj tntrun`, `/opusc` (wyjście z kolejki albo z mecz
 
 ## Rangi
 
-- Rangi od najwyższej: Właściciel (ciemnoczerwony), Admin (czerwony), Moderator (niebieski), Pomocnik (zielony), Budowniczy (złoty), Twórca (różowy), Zasłużony (turkusowy), Gracz (szary, bez dopisku).
+- Rangi od najwyższej: Właściciel (złoty, korona), Admin (czerwony, tarcza), Moderator (niebieski, miecz), Opiekun (zielony, krzyżyk; dawniej Pomocnik), Architekt (pomarańczowy, młotek; dawniej Budowniczy), Twórca (różowy, trójkąt „play”), OG (fioletowy ze złotą gwiazdą, dla graczy od samego początku), Przyjaciel (błękitny, serce; dawniej Zasłużony), Gracz (szary, bez plakietki). Plakietki rysuje `resourcepack/rank_badges.py`, kolejność taka sama jak w `Rank.java`.
 - Ranga jest widoczna na czacie, nad głową i na liście graczy (Tab, posortowana od najwyższej rangi).
 - `/ranga`: Twoja ranga i lista rang. `/ranga <gracz>`: ranga gracza. `/ranga <gracz> <ranga>`: nadanie (`gracz` zdejmuje rangę). `/ranga lista`: wszyscy z rangami. Gracz musi choć raz wejść na serwer.
 - Kto może nadawać: konsola, operatorzy i Właściciel wszystkie rangi; Admin tylko rangi niższe niż Admin i tylko graczom poniżej Admina.
-- Uprawnienia: Właściciel i Admin mają komendy Minecrafta do prowadzenia serwera (`/gamemode`, `/tp`, `/kick`, `/ban`, `/pardon`, `/banlist`, `/time`, `/weather`, `/give`, `/clear`, `/effect`) oraz `/konto`, `/hubadmin`, `/lowyadmin`, `/minigryadmin` i budowanie w hubie. Właściciel, Admin i Budowniczy mają też pełny WorldEdit i WorldGuard (`worldedit.*`, `worldguard.*`, z omijaniem ochrony regionów). Budowniczy ma budowanie w hubie, `/lowyadmin` i `/minigryadmin`. `/fly` (latanie) mają Właściciel, Admin, Moderator, Pomocnik i Budowniczy. Pozostałe rangi to tylko wyróżnienie.
+- Uprawnienia: Właściciel i Admin mają komendy Minecrafta do prowadzenia serwera (`/gamemode`, `/tp`, `/kick`, `/ban`, `/pardon`, `/banlist`, `/time`, `/weather`, `/give`, `/clear`, `/effect`) oraz `/konto`, `/hubadmin`, `/lowyadmin`, `/minigryadmin` i budowanie w hubie. Właściciel, Admin i Architekt mają też pełny WorldEdit i WorldGuard (`worldedit.*`, `worldguard.*`, z omijaniem ochrony regionów). Architekt ma budowanie w hubie, `/lowyadmin` i `/minigryadmin`. `/fly` (latanie) mają Właściciel, Admin, Moderator, Opiekun i Architekt. Pozostałe rangi to tylko wyróżnienie.
 - Zapis: `plugins/MchostingRangi/rangi.txt` (zwykły tekst).
 - Rangi nie dają przewagi w grach. Jeśli dojdą rangi kupowane (VIP), mogą dawać tylko wygląd.
 

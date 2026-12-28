@@ -44,7 +44,7 @@ class RankBookTest {
         long afterGrant = book.changes();
         book.set(id, "Ala", Rank.MODERATOR);
         assertEquals(afterGrant, book.changes());
-        book.set(id, "Ala", Rank.POMOCNIK);
+        book.set(id, "Ala", Rank.OPIEKUN);
         assertEquals(afterGrant + 1, book.changes());
         book.rename(id, "Ala");
         assertEquals(afterGrant + 1, book.changes());

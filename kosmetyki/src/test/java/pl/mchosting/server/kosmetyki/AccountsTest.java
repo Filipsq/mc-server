@@ -67,7 +67,7 @@ class AccountsTest {
     }
 
     private void rank(String id) {
-        ranks = player -> new PlayerRank(id, id, "gray", 0, true);
+        ranks = player -> new PlayerRank(id, id, "gray", "", 0, true);
     }
 
     @Test

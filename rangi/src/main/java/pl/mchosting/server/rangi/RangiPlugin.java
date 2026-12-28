@@ -39,7 +39,7 @@ public final class RangiPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, () -> store.saveIfChanged(book), SAVE_TICKS, SAVE_TICKS);
         getServer().getScheduler().runTaskTimer(this, ranks::syncTeams, TEAM_SYNC_TICKS, TEAM_SYNC_TICKS);
         // Once the worlds (and with them the main scoreboard) are loaded.
-        getServer().getScheduler().runTask(this, ranks::pruneOffline);
+        getServer().getScheduler().runTask(this, ranks::resetTeams);
 
         RankCommand command = new RankCommand(getServer(), ranks);
         getLifecycleManager()

@@ -2,7 +2,7 @@ name: MchostingRangi
 version: '${version}'
 main: pl.mchosting.server.rangi.RangiPlugin
 api-version: '26.3'
-description: Rangi graczy na sieci mchosting.pl (Właściciel, Admin, Moderator i inne)
+description: Rangi graczy na sieci mchosting.pl (Właściciel, Admin, Moderator, OG i inne)
 authors: [mchosting.pl]
 permissions:
   mchosting.rangi.nadaj:
