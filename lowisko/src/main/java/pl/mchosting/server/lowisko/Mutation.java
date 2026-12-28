@@ -31,15 +31,19 @@ enum Mutation {
         return name().toLowerCase(Locale.ROOT);
     }
 
-    /** With a rod that has no power over it. */
+    /** For an angler without anything that calls them. */
     static Optional<Mutation> roll(RandomGenerator random) {
-        return roll(Power.BRAK, random);
+        return roll(Power.BRAK, 0, random);
     }
 
-    /** Every fish has at most one; the rarest is tried first. */
-    static Optional<Mutation> roll(Power power, RandomGenerator random) {
+    /**
+     * Every fish has at most one; the rarest is tried first.
+     *
+     * @param more by how many percent all of them are likelier, see {@link Stat#ODMIANY}
+     */
+    static Optional<Mutation> roll(Power power, int more, RandomGenerator random) {
         for (int i = values().length - 1; i >= 0; i--) {
-            if (random.nextInt(values()[i].oneIn(power)) == 0) {
+            if (random.nextInt(100 * values()[i].oneIn(power)) < 100 + more) {
                 return Optional.of(values()[i]);
             }
         }

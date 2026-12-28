@@ -508,6 +508,65 @@ final class Sounds {
         }
     }
 
+    /** The voice of an animal in the game, and how high it is; those that the game does not have borrow one of a relative. */
+    private record Voice(Sound sound, float pitch) {}
+
+    private static Voice voice(Animal animal) {
+        return switch (animal) {
+            case KOTEK -> new Voice(Sound.ENTITY_BABY_CAT_AMBIENT, 1);
+            case PAPUGA -> new Voice(Sound.ENTITY_PARROT_AMBIENT, 1.1f);
+            case FOKA -> new Voice(Sound.ENTITY_DOLPHIN_AMBIENT_WATER, 1.2f);
+            case LISEK -> new Voice(Sound.ENTITY_FOX_AMBIENT, 1.2f);
+            case KRUK -> new Voice(Sound.ENTITY_PARROT_AMBIENT, 0.55f);
+            case WYDRA -> new Voice(Sound.ENTITY_DOLPHIN_PLAY, 1.4f);
+            case KAPIBARA -> new Voice(Sound.ENTITY_SNIFFER_IDLE, 1.5f);
+            case MIS -> new Voice(Sound.ENTITY_POLAR_BEAR_AMBIENT_BABY, 1);
+            case SZOP -> new Voice(Sound.ENTITY_FOX_SNIFF, 0.9f);
+            case PELIKAN -> new Voice(Sound.ENTITY_CHICKEN_AMBIENT, 0.6f);
+            case PIESEK -> new Voice(Sound.ENTITY_BABY_WOLF_AMBIENT, 1);
+        };
+    }
+
+    /** An animal calls; whoever is near hears from where. */
+    static void calls(Location at, Animal animal, float volume) {
+        Voice voice = voice(animal);
+        around(at, voice.sound, volume, voice.pitch);
+    }
+
+    /** The same for a player who is far away: from its direction, but near the ear. */
+    static void hears(Player player, Location at, Animal animal) {
+        Voice voice = voice(animal);
+        Location ear = player.getEyeLocation();
+        Vector way = at.toVector().subtract(ear.toVector());
+        double far = way.length();
+        player.playSound(
+                far <= NEAR ? at : ear.add(way.multiply(NEAR / far)),
+                voice.sound,
+                SoundCategory.PLAYERS,
+                1,
+                voice.pitch);
+    }
+
+    /** One bite of its fish. */
+    static void eats(Location at, Animal animal) {
+        around(at, Sound.ENTITY_GENERIC_EAT, 0.8f, animal.rare() ? 1 : 1.35f);
+    }
+
+    /** It leaps to its place on a boat, and it is there. */
+    static void leaps(Location at) {
+        around(at, Sound.ENTITY_GOAT_LONG_JUMP, 0.5f, 1.5f);
+    }
+
+    static void lands(Location at) {
+        around(at, Sound.BLOCK_WOOD_STEP, 1, 1.2f);
+        around(at, Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.6f);
+    }
+
+    /** The cloud over an animal opens. */
+    static void bubble(Player player) {
+        vanilla(player, Sound.ENTITY_CHICKEN_EGG, 0.6f, 1.5f);
+    }
+
     private static boolean ours(Player player) {
         return player.hasResourcePack();
     }

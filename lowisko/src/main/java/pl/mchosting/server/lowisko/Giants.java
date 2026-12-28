@@ -219,6 +219,7 @@ final class Giants implements Part, Shoal {
         journal.giants.merge(giant, kilograms, Math::max);
         journal.purse = journal.purse.plus(shells);
         int learned = giant == Giant.LEWIATAN ? Practice.LEWIATAN : first ? Practice.FIRST_GIANT : Practice.GIANT;
+        int taught = Practice.learns(journal, learned);
         game.practise(player, learned);
         String more = "";
         if (giant == Giant.LEWIATAN) {
@@ -233,9 +234,11 @@ final class Giants implements Part, Shoal {
             Shop.give(journal, Rod.TYTANA);
             more = "Nagroda: " + Rod.TYTANA.label;
         }
+        String trophy = game.trophies().won(player, journal, giant);
+        more = more.isEmpty() && !trophy.isEmpty() ? "Trofeum: " + trophy : more;
         game.save(player);
         Photo old = photos.put(
-                player.getUniqueId(), new Photo(game, player, giant, kilograms, first, record, shells, learned, more));
+                player.getUniqueId(), new Photo(game, player, giant, kilograms, first, record, shells, taught, more));
         if (old != null) {
             old.remove();
         }

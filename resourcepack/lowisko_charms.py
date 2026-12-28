@@ -102,8 +102,19 @@ def gull():
                   box((6.4, -1.6, 6.2), (11.2, 3, 9.8), "bag"), box((6.2, 1.4, 6), (11.4, 3.4, 10), "bag_dark"), box((8.2, .4, 9.8), (9.4, 1.8, 10.3), "sun")]
 
 
+def bars():
+    """Three bars, each higher than the one before, and an arrow that goes up with them: the statistics."""
+    out = [box((1, 0, 5), (15, 1.6, 11), "stone_dark"), box((1.6, 1.4, 5.6), (14.4, 2.2, 10.4), "stone")]
+    for x, high, tone in ((2, 5, "red"), (6.2, 8, "sun"), (10.4, 11, "green")):
+        out += [box((x, 2, 6), (x + 3.6, high, 10), tone), box((x - .1, high - 1.2, 5.9), (x + 3.7, high, 10.1), tone + "_light"),
+                box((x + 2.8, 2, 5.95), (x + 3.65, high - 1.2, 10.05), tone + "_dark")]
+    at = (6, 11.6, 11)
+    return out + [box((0, 10.8, 10.4), (11.6, 12.4, 11.6), "white", "z", 22.5, at), box((10.2, 9.2, 10.3), (11.8, 12.6, 11.7), "white", "z", 22.5, at),
+                  box((8.4, 10.9, 10.3), (11.8, 12.5, 11.7), "white", "z", 22.5, at)]
+
+
 # name of the item: (the shapes, how it is tilted and turned in a slot)
-MODELS = {"drzewko": (tree, 8, 0), "mewa": (gull, 10, -24), "zlota_rybka": (fish, 10, -20)}
+MODELS = {"drzewko": (tree, 8, 0), "mewa": (gull, 10, -24), "zlota_rybka": (fish, 10, -20), "statystyki": (bars, 12, -20)}
 
 
 def items(g, turned):

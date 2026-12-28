@@ -17,14 +17,18 @@ record Fish(Species species, double kilograms, Optional<Mutation> mutation) {
 
     /** A fish of the given rarity from the waters of an island. */
     static Fish roll(Island island, Rarity rarity, RandomGenerator random) {
-        return roll(island, rarity, Power.BRAK, random);
+        return roll(island, rarity, Power.BRAK, 0, random);
     }
 
-    /** The same for a rod with this power. */
-    static Fish roll(Island island, Rarity rarity, Power power, RandomGenerator random) {
+    /**
+     * The same for a rod with this power.
+     *
+     * @param more by how many percent mutations are likelier
+     */
+    static Fish roll(Island island, Rarity rarity, Power power, int more, RandomGenerator random) {
         // An island whose fish are not made yet has those of the port.
         List<Species> swimming = Species.of(Species.of(island).isEmpty() ? Island.PORT : island, rarity);
-        return of(swimming.get(random.nextInt(swimming.size())), Mutation.roll(power, random), random);
+        return of(swimming.get(random.nextInt(swimming.size())), Mutation.roll(power, more, random), random);
     }
 
     /** A fish of the given kind; light ones are common, very heavy ones are rare, see {@link Weight}. */

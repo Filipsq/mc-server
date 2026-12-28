@@ -49,15 +49,24 @@ class PanelTest {
             for (Rod rod : Rod.values()) {
                 journal.rod = rod;
                 journal.boat = Boat.values()[rod.ordinal() % Boat.values().length];
-                List<String> lines =
-                        Panel.lines(journal, place[0], place[1], bites.get(rod.ordinal()), null, 120, TODAY, true);
+                List<String> lines = Panel.lines(
+                        journal,
+                        place[0],
+                        place[1],
+                        bites.get(rod.ordinal()),
+                        Optional.empty(),
+                        null,
+                        120,
+                        TODAY,
+                        true);
                 assertTrue(lines.size() <= SidebarPanel.MAX_LINES - 4, "room for the shared part");
                 for (String line : lines.subList(0, lines.size() - 2)) {
                     assertTrue(SidebarPanel.fits(line), line);
                 }
             }
             journal.rod = Rod.PATYK;
-            written.addAll(Panel.lines(journal, place[0], place[1], bites.getFirst(), null, 120, TODAY, true));
+            written.addAll(Panel.lines(
+                    journal, place[0], place[1], bites.getFirst(), Optional.empty(), null, 120, TODAY, true));
             written.add("");
         }
         Path out = Path.of("build/mapa/tablica.txt");
@@ -85,7 +94,7 @@ class PanelTest {
     }
 
     private static List<String> board(Journal journal, boolean pack) {
-        return Panel.lines(journal, Island.PORT.x, Island.PORT.z, "", null, 12, TODAY, pack);
+        return Panel.lines(journal, Island.PORT.x, Island.PORT.z, "", Optional.empty(), null, 12, TODAY, pack);
     }
 
     /** The last line above the shared part, which fits the frame also with the letters of the pack. */
@@ -98,7 +107,7 @@ class PanelTest {
 
     @Test
     void theBoardWorksWithoutThePack() {
-        for (String line : Panel.lines(new Journal(), 0, 0, bites.getLast(), null, 1, TODAY, false)) {
+        for (String line : Panel.lines(new Journal(), 0, 0, bites.getLast(), Optional.empty(), null, 1, TODAY, false)) {
             assertTrue(line.chars().noneMatch(c -> c >= 0xE000 && c < 0xF900), line);
         }
     }

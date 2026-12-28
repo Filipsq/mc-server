@@ -2,6 +2,7 @@ package pl.mchosting.server.lowisko;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -12,6 +13,7 @@ import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
@@ -58,9 +60,24 @@ final class Vessel {
     /** How far away a boat is seen, as a part of the usual 64 blocks. */
     private static final float SIGHT = 2.5f;
 
+    /** The same for what hangs on it: nobody could tell it from the boat from farther away. */
+    private static final float NEAR = 1;
+
+    /** Blocks around somebody who fights with a fish that have to be free of animals. */
+    private static final double ROOM = 1;
+
+    /** A trophy, or whatever else is fixed to the boat, with its place. */
+    private record Fixed(ItemDisplay display, Mount mount) {}
+
     private final Plugin plugin;
     private final World world;
     private final List<ItemDisplay> pieces = new ArrayList<>();
+    private final List<Fixed> trophies = new ArrayList<>();
+    private final List<Mascot> mascots = new ArrayList<>();
+
+    /** What the boat shows now. */
+    private Dress dress;
+
     private final ItemDisplay[] seats;
     private final Interaction[] boxes;
     private final UUID[] riders;
@@ -121,7 +138,7 @@ final class Vessel {
     private boolean moored;
     private int calm;
 
-    Vessel(Plugin plugin, World world, UUID owner, Boat boat, List<Float> fitted, List<Integer> colours, Hull hull) {
+    Vessel(Plugin plugin, World world, UUID owner, Boat boat, Dress dress, Hull hull) {
         this.plugin = plugin;
         this.world = world;
         this.owner = owner;
@@ -158,7 +175,7 @@ final class Vessel {
             });
             seats[i].addPassenger(boxes[i]);
         }
-        fit(fitted, colours);
+        fit(dress);
         pose(1);
     }
 
@@ -192,27 +209,127 @@ final class Vessel {
         });
     }
 
-    /**
-     * Shows what the shipwright and the painter have done to it.
-     *
-     * @param fitted how far every {@link Upgrade} is, in the order of its constants
-     */
-    void fit(List<Float> fitted, List<Integer> colours) {
+    /** Shows what the shipwright and the painter have done to it, and what hangs on it. */
+    void fit(Dress now) {
+        Dress before = dress;
+        dress = now;
         for (int i = 0; i < pieces.size(); i++) {
             ItemStack item = item(plugin, look.pieces().get(i).model());
-            colour(item, colours);
+            colour(item, now.colours());
             if (i == 0) {
                 item.editMeta(meta -> {
                     var data = meta.getCustomModelDataComponent();
-                    data.setFloats(fitted);
+                    data.setFloats(now.fitted());
                     meta.setCustomModelDataComponent(data);
                 });
             }
             pieces.get(i).setItemStack(item);
         }
         // Some light of its own, so that it is not black at night, more with a better lamp; the sky gives the rest.
-        int lamp = Math.min(15, 6 + 3 * fitted.get(Upgrade.LATARNIA.ordinal()).intValue());
+        int lamp = Math.min(
+                15, 6 + 3 * now.fitted().get(Upgrade.LATARNIA.ordinal()).intValue());
         pieces.forEach(piece -> piece.setBrightness(new Display.Brightness(lamp, 15)));
+        if (before == null || !before.trophies().equals(now.trophies())) {
+            hang(now.trophies());
+        }
+        trophies.forEach(one -> one.display.setBrightness(new Display.Brightness(lamp, 15)));
+        if (before == null || !before.animals().equals(now.animals())) {
+            settle(now.animals());
+        }
+        mascots.forEach(
+                mascot -> mascot.body.displays().forEach(one -> one.setBrightness(new Display.Brightness(lamp, 15))));
+        pose(1);
+    }
+
+    /** These animals sail along now, and nobody else. */
+    private void settle(List<Animal> now) {
+        mascots.forEach(mascot -> mascot.body.remove());
+        mascots.clear();
+        List<Mount> places = Mount.animals(boat);
+        for (int i = 0; i < now.size(); i++) {
+            AnimalBody body = new AnimalBody(plugin, place(0), now.get(i), made -> {
+                made.setInterpolationDuration(moored ? REST : GLIDE);
+                made.setViewRange(NEAR);
+                made.setDisplayWidth((float) look.length() * 2);
+                made.setDisplayHeight(8);
+            });
+            body.displays().forEach(seats[0]::addPassenger);
+            mascots.add(new Mascot(now.get(i), places.get(i), body));
+        }
+    }
+
+    /** Somebody aboard has caught a fish: the animals jump for joy. */
+    void cheer() {
+        for (Mascot mascot : mascots) {
+            mascot.cheer();
+            Vector3f at = mascot.place();
+            world.spawnParticle(Particle.NOTE, at(at.x, at.y + 1.1, at.z), 2, 0.25, 0.1, 0.25, 1);
+        }
+    }
+
+    /**
+     * Somebody aboard stands up to fight with a fish: an animal that sits where they will stand, or where they run along, takes
+     * their seat, and all of them look on.
+     */
+    void makeWay(Player player, Location feet) {
+        Vector3f seat = look.seats().get(seat(player.getUniqueId()));
+        BoatLook.Place stand = look.places().stream()
+                .min(Comparator.comparingDouble(
+                        place -> at(place.at().x, place.at().y, place.at().z).distanceSquared(feet)))
+                .orElseThrow();
+        for (Mascot mascot : mascots) {
+            if (stand.near(mascot.mount.at(), ROOM)) {
+                mascot.leap(seat, stand.at());
+            } else {
+                mascot.watch(stand.at());
+            }
+        }
+    }
+
+    /** The fight is over, and everybody goes to their own place. */
+    void settleDown() {
+        mascots.forEach(Mascot::back);
+    }
+
+    /** Takes down what hung on it and hangs up these. */
+    private void hang(List<Trophies.Hung> now) {
+        trophies.forEach(one -> one.display.remove());
+        trophies.clear();
+        List<Mount> places = Mount.of(boat);
+        for (int i = 0; i < now.size(); i++) {
+            ItemStack item = item(plugin, "trofeum_" + now.get(i).trophy().id());
+            colour(item, List.of(now.get(i).grade().rim, now.get(i).grade().board));
+            ItemDisplay display = world.spawn(place(0), ItemDisplay.class, made -> {
+                made.setPersistent(false);
+                made.setItemStack(item);
+                made.setInterpolationDuration(moored ? REST : GLIDE);
+                made.setViewRange(NEAR);
+                // As for the pieces: measured from the seat of the captain.
+                made.setDisplayWidth((float) look.length() * 2);
+                made.setDisplayHeight(8);
+            });
+            seats[0].addPassenger(display);
+            trophies.add(new Fixed(display, places.get(i)));
+        }
+    }
+
+    /** Where a trophy hangs on it now, if it does. */
+    Optional<Location> nail(Trophy trophy) {
+        for (int i = 0; i < dress.trophies().size(); i++) {
+            if (dress.trophies().get(i).trophy() == trophy) {
+                Vector3f at = Mount.of(boat).get(i).at();
+                return Optional.of(at(at.x, at.y, at.z));
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** The place on it that an animal leaps to; {@code place} counts those who sail along, see {@link Mount#animals}. */
+    Treat.Goal berth(Animal animal, int place) {
+        Mount mount = Mount.animals(boat).get(place);
+        Location at = at(mount.at().x, mount.at().y, mount.at().z);
+        at.setYaw((float) hull.yaw());
+        return new Treat.Goal(at, mount.scale() * animal.size());
     }
 
     /** A fish pulls the boat in the next tick. */
@@ -301,6 +418,8 @@ final class Vessel {
 
     private void pace(int ticks) {
         pieces.forEach(piece -> piece.setInterpolationDuration(ticks));
+        trophies.forEach(one -> one.display.setInterpolationDuration(ticks));
+        mascots.forEach(mascot -> mascot.body.displays().forEach(one -> one.setInterpolationDuration(ticks)));
     }
 
     /** A sprint begins: the bow lifts and the boat leaps ahead; with a turbo on it is not far to the speed of a sprint. */
@@ -385,6 +504,17 @@ final class Vessel {
             display.setInterpolationDelay(0);
             display.setTransformation(new Transformation(joint, own, size, new Quaternionf()));
         }
+        for (Fixed one : trophies) {
+            Mount mount = one.mount;
+            one.display.setInterpolationDelay(0);
+            one.display.setTransformation(new Transformation(
+                    turned.transform(new Vector3f(mount.at()).sub(captain)),
+                    new Quaternionf(turned).mul(mount.turn()),
+                    new Vector3f(mount.scale()),
+                    new Quaternionf()));
+        }
+        int since = moored && calm >= CALM ? REST : BEAT;
+        mascots.forEach(mascot -> mascot.pose(turned, captain, since));
     }
 
     /** A place on the boat in the world: blocks to the left, up from the water, and ahead of the middle. */
@@ -563,6 +693,8 @@ final class Vessel {
     }
 
     void remove() {
+        trophies.forEach(one -> one.display.remove());
+        mascots.forEach(mascot -> mascot.body.remove());
         Stream.of(seats).forEach(Entity::eject);
         Stream.concat(Stream.concat(pieces.stream(), Stream.of(seats)), Stream.of(boxes))
                 .forEach(Entity::remove);

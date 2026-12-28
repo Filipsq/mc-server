@@ -134,6 +134,7 @@ final class Panel implements Part {
                         patch,
                         patch.map(game.groundbaits()::left).orElse(0),
                         game.birds().over(at.getX(), at.getZ())),
+                game.strays().errand(player, journal).map(errand -> errand.row(pack)),
                 profile,
                 game.getServer().getOnlinePlayers().size(),
                 LocalDate.now(DailyReward.NETWORK_ZONE),
@@ -219,12 +220,14 @@ final class Panel implements Part {
      * The lines of the board, top first, in the frame shared by every game.
      *
      * @param bites see {@link #bites}
+     * @param errand the animal that waits for the player, see {@link Errand}; it takes the place of the map
      */
     static List<String> lines(
             Journal journal,
             double x,
             double z,
             String bites,
+            Optional<String> errand,
             PlayerProfile profile,
             int online,
             LocalDate today,
@@ -253,8 +256,8 @@ final class Panel implements Part {
                 SidebarPanel.icon(Icon.ROD, pack) + SidebarPanel.WHITE + journal.rod.label.replace("Wędka ", ""),
                 pack));
         lines.add(SidebarPanel.row(SidebarPanel.icon(Icon.BOAT, pack) + SidebarPanel.WHITE + journal.boat.label, pack));
-        lines.add(SidebarPanel.labelled(
-                Icon.MAP, SidebarPanel.GREEN + Voyage.percent(journal) + "%", pack, "Odkryte morze", "Odkryte"));
+        lines.add(errand.orElseGet(() -> SidebarPanel.labelled(
+                Icon.MAP, SidebarPanel.GREEN + Voyage.percent(journal) + "%", pack, "Odkryte morze", "Odkryte")));
         Tasks.next(journal)
                 .map(task -> SidebarPanel.GOLD + task.brief)
                 .or(() -> Optional.of(journal.tavern)

@@ -121,6 +121,11 @@ final class Feast {
         Grounds here = grounds.heavier(occasion == Occasion.WIR ? HEFT : starlit ? STARRY : 0);
         int luck = journal.luck() + here.luck();
         Knack.Bite bite = knack.bite(waters, market, least, here, journal, random);
+        if (bite.skull().isPresent()) {
+            // Neither the guest nor the chest is lost: they come with the next bite.
+            feast.waited--;
+            return bite;
+        }
         Fish fish = bite.fish();
         // From a mythic one on a fish is better than every guest: the guest waits for the next bite.
         if (feast.waited >= GUEST && fish.species().rarity.compareTo(Rarity.MITYCZNA) < 0) {
@@ -129,7 +134,7 @@ final class Feast {
                     guest(occasion, fish.species().rarity, luck, random),
                     fish.mutation(),
                     journal.rod.power,
-                    here.heft() + journal.lure.heft,
+                    Knack.heft(here, journal),
                     random);
             fish = Klaser.helps(guest, journal.album, random);
         }
@@ -146,7 +151,7 @@ final class Feast {
         if (occasion == Occasion.LAWICA && second.isEmpty() && random.nextInt(DENSE) == 0) {
             second = Optional.of(knack.bite(waters, grounds, journal, random).fish());
         }
-        return new Knack.Bite(fish, second, chest, bite.sign() || chest > 0, market);
+        return new Knack.Bite(fish, second, chest, bite.skull(), bite.sign() || chest > 0, market);
     }
 
     /** One of the three guests, never a worse one than the fish whose place it takes. Luck calls the two rarer ones. */

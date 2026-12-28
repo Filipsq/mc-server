@@ -316,6 +316,7 @@ final class TussleShow {
                 .min(Comparator.comparingDouble(one -> costs(one, water)))
                 .orElseGet(() -> ashore(water));
         this.stand = footing.feet();
+        game.boats().makeWay(player, stand);
         this.quarry = new Quarry(
                 game, fish, stand, water, stand.getDirection().setY(0).normalize(), this::depth);
         this.yaw = home.getYaw();
@@ -1120,6 +1121,7 @@ final class TussleShow {
     /** Everything is as it was before, at once. */
     void remove() {
         quarry.remove();
+        game.boats().settleDown(player);
         if (twin != null) {
             twin.remove();
             twin = null;

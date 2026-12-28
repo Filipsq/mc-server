@@ -40,6 +40,12 @@ final class AnglerListener implements Listener {
                             "<#8fe9ff>Pod wodą nie łowimy. <white>Naciśnij <yellow>spację<white>, żeby wypłynąć.");
             return;
         }
+        // Whoever points at an animal and has its fish wants to feed it, and a click at a player is an invitation.
+        if (event.getState() == PlayerFishEvent.State.FISHING
+                && (game.strays().feeds(event.getPlayer()) || game.barters().asks(event.getPlayer()))) {
+            event.setCancelled(true);
+            return;
+        }
         game.angler(event.getPlayer()).ifPresent(angler -> {
             switch (event.getState()) {
                 case FISHING -> {

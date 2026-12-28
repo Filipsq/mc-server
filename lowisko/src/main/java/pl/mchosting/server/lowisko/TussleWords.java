@@ -1,7 +1,5 @@
 package pl.mchosting.server.lowisko;
 
-import java.util.Locale;
-
 /** What stands below the sign in a {@link Tussle}. */
 final class TussleWords {
 
@@ -48,7 +46,7 @@ final class TussleWords {
     }
 
     private static String way(Order order) {
-        return order.label.toLowerCase(Locale.forLanguageTag("pl"));
+        return order.label.toLowerCase(Texts.POLISH);
     }
 
     private static TussleBar.Word white(String text) {

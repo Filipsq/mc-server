@@ -3,7 +3,6 @@ package pl.mchosting.server.lowisko;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import net.kyori.adventure.text.Component;
@@ -88,7 +87,7 @@ final class Cheers implements Part {
     void version(Player player, Klaser.Find find) {
         String name = Species.label(find.species());
         int colour = find.version().colour;
-        String look = find.version().label.toLowerCase(Locale.forLanguageTag("pl"));
+        String look = find.version().label.toLowerCase(Texts.POLISH);
         note(
                 player,
                 Texts.text(String.format(

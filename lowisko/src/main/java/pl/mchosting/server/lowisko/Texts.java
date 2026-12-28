@@ -4,6 +4,7 @@ import static net.kyori.adventure.text.minimessage.MiniMessage.miniMessage;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Locale;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -18,6 +19,9 @@ import org.bukkit.entity.Player;
 final class Texts {
 
     private static final Key FONT = Key.key("mchosting", "lowisko");
+
+    /** For capital and small letters, "Ł" and "ł". */
+    static final Locale POLISH = Locale.forLanguageTag("pl");
 
     private Texts() {}
 
@@ -58,7 +62,7 @@ final class Texts {
 
     /** "1,35" for 135 percent, "2" for 200. */
     static String times(int percent) {
-        String times = percent / 100 + "," + String.format(java.util.Locale.ROOT, "%02d", percent % 100);
+        String times = percent / 100 + "," + String.format(Locale.ROOT, "%02d", percent % 100);
         return times.replaceAll(",?0+$", "");
     }
 

@@ -84,6 +84,20 @@ final class JournalStore {
         }
     }
 
+    /** Saves two journals together: something has gone from one to the other, and it must not be in both or in none. */
+    void save(UUID one, Journal ofOne, UUID other, Journal ofOther) {
+        unsaved.put(one, ofOne.write());
+        unsaved.put(other, ofOther.write());
+        if (plugin.isEnabled()) {
+            plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
+                synchronized (files) {
+                    write(one);
+                    write(other);
+                }
+            });
+        }
+    }
+
     /** Writes everything that still waits, on this thread: the server stops. */
     void flush() {
         List.copyOf(unsaved.keySet()).forEach(this::write);

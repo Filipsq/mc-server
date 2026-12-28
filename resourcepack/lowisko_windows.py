@@ -19,8 +19,10 @@ import sys
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+import lowisko_barter
 import lowisko_charms
 import lowisko_skills
+import lowisko_stats
 import lowisko_treasure
 
 K = 4
@@ -33,7 +35,8 @@ LETTERS = ("ABCDEFGHIJKLMNOPQRSTUVWXYZĄĆĘŁŃÓŚŹŻabcdefghijklmnopqrstuvwx
 # Size of the letters, air above the capitals for accents, height of the cell; all in pixels of the window but the first.
 SIZES = {"s": (28, 2, 9), "m": (34, 2, 11), "l": (45, 3, 15)}
 # The upper edge of the capitals, where the windows write. Every one more costs memory of the player's game.
-TOPS = {"s": [23, 41, 50, 54, 56, 59, 63, 64, 69, 74, 78, 81, 87, 92, 96, 99, 110, 113, 123, 132, 146, 156, 166, 176], "m": [11, 24, 58, 77, 95, 113, 133], "l": [10, 40, 56]}
+TOPS = {"s": [23, 38, 41, 50, 54, 56, 59, 63, 64, 69, 74, 78, 81, 87, 92, 96, 99, 110, 113, 119, 123, 130, 132, 141, 144, 146, 156, 159, 162, 166, 176, 184],
+        "m": [11, 24, 39, 45, 58, 63, 77, 81, 95, 99, 113, 133, 148, 166, 184], "l": [10, 40, 47, 56]}
 
 GOLD, GOLD_DARK, INK = "#ffc93c", "#8a5a14", "#071422"
 RARITY = {"zwykla": "#9fb0bd", "niezwykla": "#6beb6b", "rzadka": "#5cb8ff", "bardzo_rzadka": "#4be3d0",
@@ -559,9 +562,9 @@ def pictures():
     all_["wybrana"] = (simple(17.5, 17.5, "#d99a1e", "#7a4e0c", "#fff0b0", 2.4, .9), rows[1:5])
     all_["pusta"] = (simple(17.5, 17.5, "#0b2538", "#081b2b", "#17405a", 2.4, .5), rows[1:5])
     for name, tone in RARITY.items():
-        all_[f"karta_{name}"] = (simple(17.5, 17.5, mix(tone, "#0d2d44", .52), mix(tone, "#0a2236", .8), tone, 2.4, .7), rows[1:6] if name == "legendarna" else rows[1:5])
+        all_[f"karta_{name}"] = (simple(17.5, 17.5, mix(tone, "#0d2d44", .52), mix(tone, "#0a2236", .8), tone, 2.4, .7), (rows[1:6] if name == "legendarna" else rows[1:5]) + lowisko_stats.BELOW)
     all_["nisza"] = (niche(), [35, 54])
-    all_["opis"] = (simple(106, 52, "#113c58", "#0a2538", "#3f9cc4", 4, .7), [54])
+    all_["opis"] = (simple(106, 52, "#113c58", "#0a2538", "#3f9cc4", 4, .7), [35, 54])
     all_["notatka"] = (simple(162, 65, "#113c58", "#0a2538", "#3f9cc4", 4, .7), [128])
     all_["tor"] = (simple(42, 6, "#061524", "#0a2236", "#28536e", 2, .5), [69, 78, 87])
     all_["tor_krotki"] = (simple(33, 6, "#061524", "#0a2236", "#28536e", 2, .5), [69, 78, 87])
@@ -624,6 +627,8 @@ def pictures():
         all_[f"znak_{name}"] = (picture, [top + 1 for top in wishes])
     all_ |= lowisko_skills.pictures()
     all_ |= lowisko_treasure.pictures()
+    all_ |= lowisko_stats.pictures(sys.modules[__name__])
+    all_ |= lowisko_barter.pictures(sys.modules[__name__])
     return all_
 
 

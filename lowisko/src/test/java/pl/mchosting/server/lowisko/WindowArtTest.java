@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
+import java.util.stream.LongStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
@@ -65,6 +66,34 @@ final class WindowArtTest {
             // The header ends where the shells begin.
             fits(WindowArt.Size.S, island.label, 95);
         }
+    }
+
+    @Test
+    void theWordsOfATradeFit() {
+        PartnerWindow.WORDS.forEach(line -> fits(WindowArt.Size.S, line, PLATE));
+        fits(WindowArt.Size.S, PartnerWindow.limit(Allowance.most(Island.MIASTO)), PLATE);
+        for (String nick : List.of("WWWWWWWWWWWWWWWW", "Zosia_2012")) {
+            for (BarterWindow.Hint hint : BarterWindow.Hint.values()) {
+                fits(WindowArt.Size.S, hint.words(nick, Allowance.most(Island.MIASTO)), PLATE);
+            }
+        }
+        // Beside the shell in front of it.
+        fits(WindowArt.Size.M, Window.purse(9_999_000_000L), 48);
+    }
+
+    @Test
+    void theStepsOfTheShellsGrowWithThePurse() {
+        assertEquals(List.of("10", "100", "1k", "10k"), steps(0));
+        assertEquals(List.of("10", "100", "1k", "10k"), steps(99_999));
+        assertEquals(List.of("100", "1k", "10k", "100k"), steps(100_000));
+        assertEquals(List.of("1k", "10k", "100k", "1m"), steps(3_400_000));
+        assertEquals(List.of("1m", "10m", "100m", "1000m"), steps(Purse.MOST));
+    }
+
+    private static List<String> steps(long purse) {
+        return LongStream.of(BarterWindow.steps(purse))
+                .mapToObj(BarterWindow::step)
+                .toList();
     }
 
     @Test

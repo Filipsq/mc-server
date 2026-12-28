@@ -108,7 +108,10 @@ final class Journal {
             "tussles",
             "left",
             "races",
-            "tavern");
+            "tavern",
+            "trophies",
+            "animals",
+            "trade");
 
     Purse purse = Purse.EMPTY;
 
@@ -230,6 +233,15 @@ final class Journal {
     /** The dishes of the day and the stamps for them. */
     Tavern tavern = new Tavern();
 
+    /** What was won against the big fish and the skulls from the bottom. */
+    Trophies trophies = new Trophies();
+
+    /** The animals. */
+    Companions companions = new Companions();
+
+    /** What came from other players today. */
+    Allowance allowance = new Allowance();
+
     private int version = VERSION;
     private JsonObject unknown = new JsonObject();
 
@@ -250,20 +262,32 @@ final class Journal {
         return skill.value(level(skill));
     }
 
+    /** What the trophies on the boat and the animals aboard give. */
+    int value(Stat stat) {
+        return value(stat, boat);
+    }
+
+    /** The same with another boat, which may have room for more of them. */
+    int value(Stat stat, Boat one) {
+        return trophies.value(stat, one) + companions.value(stat, one);
+    }
+
+    /** The luck of this player at every place; trophies and animals come on top of the most there is without them. */
     int luck() {
-        return Luck.of(rod, lure, album.lucky(), bait > 0, value(Skill.HACZYK) + klaser.luck());
+        return Luck.of(rod, lure, album.lucky(), bait > 0, value(Skill.HACZYK) + klaser.luck()) + value(Stat.SZCZESCIE);
     }
 
     /** Ticks until the next bite, for this player with this rod. */
     int wait(int ticks) {
-        return Math.max(1, rod.wait(ticks) * (100 - value(Skill.ZANETA)) * (100 - lure.speed) / 10_000);
+        int waits = rod.wait(ticks) * (100 - value(Skill.ZANETA)) * (100 - lure.speed) / 10_000;
+        return Math.max(1, waits * (100 - value(Stat.BRANIE)) / 100);
     }
 
     /** The hand of this player in a fight. */
     Grip grip(FightLevel level) {
         return new Grip(
                 rod.field(level.field) * (100 + value(Skill.CHWYT)) / 100,
-                1 - value(Skill.ZYLKA) / 100.0,
+                1 - (value(Skill.ZYLKA) + value(Stat.ZYLKA)) / 100.0,
                 value(Skill.SZARPNIECIE) / 100.0);
     }
 
@@ -287,13 +311,30 @@ final class Journal {
         return bag.fish + hold(boat);
     }
 
-    /** Fish that fit into the hold of a boat, with the ice this player has bought. */
+    /** Fish that fit into the hold of a boat, with the ice this player has bought and what would hang on it. */
     int hold(Boat one) {
-        return one.holds(level(Upgrade.LADOWNIA));
+        return one.holds(level(Upgrade.LADOWNIA), value(Stat.MIEJSCE, one));
+    }
+
+    /** Fish that fit in if other animals sailed along; some of them make more room. */
+    int room(Companions others) {
+        return bag.fish
+                + boat.holds(
+                        level(Upgrade.LADOWNIA), trophies.value(Stat.MIEJSCE, boat) + others.value(Stat.MIEJSCE, boat));
     }
 
     boolean full() {
         return net.size() >= room();
+    }
+
+    /** How fast a boat of this player is, in percent of one without anything. */
+    int speed(Boat one) {
+        return 100 + Upgrade.FASTER * level(Upgrade.NAPED) + value(Skill.WIATR) + value(Stat.PREDKOSC, one);
+    }
+
+    /** How quickly it turns, in percent as well. */
+    int turning(Boat one) {
+        return 100 + Upgrade.NIMBLER * level(Upgrade.NAPED) + value(Stat.ZWROTNOSC, one);
     }
 
     /**
@@ -346,7 +387,9 @@ final class Journal {
             net.replaceAll(old -> old.best() && old.species().equals(species) ? old.beaten() : old);
         }
         Catch landed = new Catch(species, market, rarity, grams, share, mutation, note.first(), note.best()).paid(pays);
-        Catch fish = landed.ordered(!landed.star() && Tavern.lacks(this, landed));
+        boolean fed =
+                Species.of(species).filter(kind -> companions.lacks(net, kind)).isPresent();
+        Catch fish = fed ? companions.keep(landed) : landed.ordered(!landed.star() && Tavern.lacks(this, landed));
         caught++;
         if (page.island != null) {
             dry.put(page.island, rarity == Rarity.MITYCZNA ? 0 : dry.getOrDefault(page.island, 0) + 1);
@@ -354,6 +397,15 @@ final class Journal {
         boolean full = full();
         net.add(fish);
         return new Haul(fish, full ? Optional.of(net.remove(least())) : Optional.empty());
+    }
+
+    /** A fish from another player comes on board; it does not count as caught. */
+    void welcome(Catch fish) {
+        Catch given = fish.given();
+        boolean fed = Species.of(given.species())
+                .filter(kind -> companions.lacks(net, kind))
+                .isPresent();
+        net.add(fed ? companions.keep(given) : given.ordered(!given.star() && Tavern.lacks(this, given)));
     }
 
     /** The place of the fish that is missed least. */
@@ -438,6 +490,9 @@ final class Journal {
         out.addProperty("tussles", tussles);
         out.add("races", races.write());
         out.add("tavern", tavern.write());
+        out.add("trophies", trophies.write());
+        out.add("animals", companions.write());
+        out.add("trade", allowance.write());
         left.ifPresent(place -> {
             JsonObject at = new JsonObject();
             at.addProperty("x", place.x());
@@ -597,7 +652,18 @@ final class Journal {
         journal.races = RaceLog.read(races);
         Parts tavern = new Parts(parts.object("tavern"));
         journal.tavern = Tavern.read(tavern);
-        parts.repaired += races.repaired + tavern.repaired;
+        if (in.has("trophies")) {
+            Parts trophies = new Parts(parts.object("trophies"));
+            journal.trophies = Trophies.read(trophies);
+            parts.repaired += trophies.repaired;
+        } else {
+            journal.trophies = Trophies.before(journal);
+        }
+        Parts animals = new Parts(parts.object("animals"));
+        journal.companions = Companions.read(animals);
+        Parts trade = new Parts(parts.object("trade"));
+        journal.allowance = Allowance.read(trade);
+        parts.repaired += races.repaired + tavern.repaired + animals.repaired + trade.repaired;
         for (Map.Entry<String, JsonElement> other : in.entrySet()) {
             if (!KNOWN.contains(other.getKey())) {
                 journal.unknown.add(other.getKey(), other.getValue());

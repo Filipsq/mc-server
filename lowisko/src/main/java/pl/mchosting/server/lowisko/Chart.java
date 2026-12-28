@@ -259,6 +259,9 @@ final class Chart implements Part, Listener {
                     marks.addCursor(cursor(other.getLocation(), MapCursor.Type.FRAME));
                 }
             }
+            for (Stray stray : game.strays().known(player)) {
+                marks.addCursor(cursor(stray.x, stray.z, 180, MapCursor.Type.RED_X));
+            }
             marks.addCursor(cursor(player.getLocation(), MapCursor.Type.PLAYER));
             game.occasions()
                     .told()

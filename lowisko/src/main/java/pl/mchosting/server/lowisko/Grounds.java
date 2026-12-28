@@ -29,6 +29,11 @@ record Grounds(Reach reach, int luck, int speed, int heft) {
         return plus(FLOCK_LUCK, FLOCK_SPEED, 0);
     }
 
+    /** For somebody who sails with others, see {@link Stat#ZALOGA}. */
+    Grounds crew(int more) {
+        return plus(more, 0, 0);
+    }
+
     /** With something else that calls heavy fish. */
     Grounds heavier(int more) {
         return plus(0, 0, more);

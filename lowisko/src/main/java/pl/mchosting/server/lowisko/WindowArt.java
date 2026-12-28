@@ -148,16 +148,21 @@ final class WindowArt {
 
     /** Words with the upper edge of their capitals at {@code top}. */
     WindowArt text(Size size, int top, double x, String words, int colour) {
+        return text(size, top, x, words, 0, colour);
+    }
+
+    /** @param closer pixels that every letter moves up to the one before */
+    private WindowArt text(Size size, int top, double x, String words, double closer, int colour) {
         if (!size.tops.contains(top)) {
             throw new IllegalArgumentException("no letters " + size + " at " + top);
         }
         StringBuilder line = new StringBuilder();
-        letters(line, size, x, words);
+        letters(line, size, x, words, closer);
         write(line, FONT + "/" + size.name().toLowerCase(Locale.ROOT) + top, colour);
         return this;
     }
 
-    private void letters(StringBuilder line, Size size, double x, String words) {
+    private void letters(StringBuilder line, Size size, double x, String words, double closer) {
         double place = x;
         for (int code : words.codePoints().toArray()) {
             Letter letter = letter(size, code);
@@ -166,7 +171,7 @@ final class WindowArt {
                 line.appendCodePoint(size.letters.containsKey(code) ? code : '?');
                 pen += letter.advance;
             }
-            place += letter.natural;
+            place += letter.natural - closer;
         }
     }
 
@@ -175,13 +180,20 @@ final class WindowArt {
         WindowArt art = new WindowArt();
         art.pen = 0;
         StringBuilder line = new StringBuilder();
-        art.letters(line, size, 0, words);
+        art.letters(line, size, 0, words, 0);
         art.move(line, width(size, words));
         return line.toString();
     }
 
     WindowArt middle(Size size, int top, double middle, String words, int colour) {
         return text(size, top, middle - width(size, words) / 2, words, colour);
+    }
+
+    /** Words in the middle of something narrow: if they need more than {@code most} pixels, the letters stand closer. */
+    WindowArt narrow(Size size, int top, double middle, double most, String words, int colour) {
+        int gaps = words.codePointCount(0, words.length()) - 1;
+        double closer = gaps > 0 ? Math.max(0, width(size, words) - most) / gaps : 0;
+        return text(size, top, middle - (width(size, words) - closer * gaps) / 2, words, closer, colour);
     }
 
     WindowArt right(Size size, int top, double right, String words, int colour) {
@@ -193,6 +205,15 @@ final class WindowArt {
         return words.codePoints()
                 .mapToDouble(code -> letter(size, code).natural)
                 .sum();
+    }
+
+    /** As much of a name as fits into so many pixels. */
+    static String cut(Size size, String name, double width) {
+        String shorter = name;
+        while (width(size, shorter) > width) {
+            shorter = shorter.substring(0, shorter.length() - 1);
+        }
+        return shorter;
     }
 
     /** Every letter the fonts have. */

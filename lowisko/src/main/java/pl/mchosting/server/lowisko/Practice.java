@@ -87,6 +87,11 @@ final class Practice {
      */
     record Rise(int level, int points, long shells) {}
 
+    /** What a player learns when others would learn so much, see {@link Stat#DOSWIADCZENIE}. */
+    static int learns(Journal journal, int amount) {
+        return Math.toIntExact(Math.min(MOST, (long) amount * (100 + journal.value(Stat.DOSWIADCZENIE)) / 100));
+    }
+
     /** The player has learned something; empty if it was not enough for a new level. What a level brings is given at once. */
     static Optional<Rise> gain(Journal journal, int amount) {
         int before = level(journal.practice);

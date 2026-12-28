@@ -33,9 +33,9 @@ final class Shop {
         return fish.value() * (100 + extra(journal)) / 100;
     }
 
-    /** What this player gets on top of every price, in percent: for ice in the hold and for a clever tongue. */
+    /** What this player gets on top of every price, in percent: for ice in the hold, a clever tongue and a famous boat. */
     static int extra(Journal journal) {
-        return ICE * journal.level(Upgrade.LADOWNIA) + journal.value(Skill.TARGOWANIE);
+        return ICE * journal.level(Upgrade.LADOWNIA) + journal.value(Skill.TARGOWANIE) + journal.value(Stat.CENA);
     }
 
     /** "Sell all": every fish that nobody wants to keep. */

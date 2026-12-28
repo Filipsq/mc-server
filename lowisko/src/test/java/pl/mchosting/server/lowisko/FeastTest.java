@@ -73,14 +73,16 @@ final class FeastTest {
         Random random = new Random(2);
         int golden = 0;
         int chests = 0;
+        int skulls = 0;
         double[] heavy = new double[2];
         for (int i = 0; i < 8000; i++) {
             Optional<Mutation> mutation = Feast.bite(Occasion.LAWICA, false, Island.PORT, SEA, journal, knack, random)
                     .fish()
                     .mutation();
             golden += mutation.equals(Optional.of(Mutation.ZLOTA)) ? 1 : 0;
-            long chest = Feast.bite(Occasion.GALEON, false, Island.PORT, SEA, sailor, knack, random)
-                    .chest();
+            Knack.Bite galleon = Feast.bite(Occasion.GALEON, false, Island.PORT, SEA, sailor, knack, random);
+            skulls += galleon.skull().isPresent() ? 1 : 0;
+            long chest = galleon.chest();
             if (chest > 0) {
                 chests++;
                 assertTrue(chest >= Feast.CHEST_LEAST && chest <= Feast.CHEST_MOST);
@@ -93,7 +95,8 @@ final class FeastTest {
             heavy[1] += knack.bite(Island.PORT, journal, random).fish().share();
         }
         assertEquals(8000.0 / Feast.GOLDEN + 8000.0 / 200, golden, 90);
-        assertEquals(2000, chests, 10);
+        // Every fourth bite, but for those that brought a skull.
+        assertEquals((8000 - skulls) / 4.0, chests, 10);
         assertTrue(heavy[0] > heavy[1] * 1.3, "heavier fish at the whirlpool");
         assertEquals(15, Feast.wait(Occasion.LAWICA, false, 90));
         assertEquals(Feast.SOONEST, Feast.wait(Occasion.LAWICA, false, 30));
