@@ -229,8 +229,10 @@ final class Vessel {
         int lamp = Math.min(
                 15, 6 + 3 * now.fitted().get(Upgrade.LATARNIA.ordinal()).intValue());
         pieces.forEach(piece -> piece.setBrightness(new Display.Brightness(lamp, 15)));
-        if (before == null || !before.trophies().equals(now.trophies())) {
-            hang(now.trophies());
+        if (before == null
+                || !before.trophies().equals(now.trophies())
+                || !before.coming().equals(now.coming())) {
+            hang(now);
         }
         trophies.forEach(one -> one.display.setBrightness(new Display.Brightness(lamp, 15)));
         if (before == null || !before.animals().equals(now.animals())) {
@@ -292,13 +294,17 @@ final class Vessel {
     }
 
     /** Takes down what hung on it and hangs up these. */
-    private void hang(List<Trophies.Hung> now) {
+    private void hang(Dress now) {
         trophies.forEach(one -> one.display.remove());
         trophies.clear();
         List<Mount> places = Mount.of(boat);
-        for (int i = 0; i < now.size(); i++) {
-            ItemStack item = item(plugin, "trofeum_" + now.get(i).trophy().id());
-            colour(item, List.of(now.get(i).grade().rim, now.get(i).grade().board));
+        for (int i = 0; i < now.trophies().size(); i++) {
+            Trophies.Hung one = now.trophies().get(i);
+            if (now.coming().filter(one.trophy()::equals).isPresent()) {
+                continue;
+            }
+            ItemStack item = item(plugin, "trofeum_" + one.trophy().id());
+            colour(item, List.of(one.grade().rim, one.grade().board));
             ItemDisplay display = world.spawn(place(0), ItemDisplay.class, made -> {
                 made.setPersistent(false);
                 made.setItemStack(item);
@@ -313,7 +319,7 @@ final class Vessel {
         }
     }
 
-    /** Where a trophy hangs on it now, if it does. */
+    /** Where a trophy hangs on it, or will when it has come, if it has a place there. */
     Optional<Location> nail(Trophy trophy) {
         for (int i = 0; i < dress.trophies().size(); i++) {
             if (dress.trophies().get(i).trophy() == trophy) {

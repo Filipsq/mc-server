@@ -39,7 +39,21 @@ final class BarterWindow extends Window {
     /** What fits into the rows below. */
     private static final int SHOWN = 27;
 
-    private final Barters.Deal deal;
+    /** Two players sit at it, see {@link Barters}. */
+    interface Table {
+
+        Barter barter();
+
+        int now();
+
+        /** Both see what is different. For the one who has clicked nothing is too early afterwards. */
+        void paint(BarterWindow clicked);
+
+        /** Something was clicked: both hear it, everybody sees it. */
+        void changed(BarterWindow clicked, Sound sound, float pitch);
+    }
+
+    private final Table table;
     private final Barter barter;
     private final Barter.Side mine;
     private final Barter.Side theirs;
@@ -48,21 +62,20 @@ final class BarterWindow extends Window {
     private final int now;
     private int page;
 
-    BarterWindow(
-            LowiskoPlugin game, Player player, Journal journal, Barters.Deal deal, Barter.Side mine, String partner) {
+    BarterWindow(LowiskoPlugin game, Player player, Journal journal, Table table, Barter.Side mine, String partner) {
         super(game, player, journal);
-        this.deal = deal;
-        this.barter = deal.barter;
+        this.table = table;
+        this.barter = table.barter();
         this.mine = mine;
         this.theirs = barter.other(mine);
         this.partner = partner;
         this.rest = mine.rest();
-        this.now = deal.now();
+        this.now = table.now();
     }
 
     /** The same window as it looks now. */
     BarterWindow next(boolean clicked) {
-        BarterWindow next = new BarterWindow(game, player, journal, deal, mine, partner);
+        BarterWindow next = new BarterWindow(game, player, journal, table, mine, partner);
         next.page = Math.min(page, next.pages() - 1);
         if (clicked) {
             next.follow(this);
@@ -259,8 +272,8 @@ final class BarterWindow extends Window {
         for (int i = 0; i < SHOWN && page * SHOWN + i < rest.size(); i++) {
             Thing thing = rest.get(page * SHOWN + i);
             put(BELOW + i, picture(thing, mine.spare(thing), "<#6beb6b>Kliknij, żeby to dać"), () -> {
-                if (barter.lay(mine, thing, deal.now())) {
-                    deal.changed(this, Sound.ENTITY_ITEM_FRAME_ADD_ITEM, 1.1f);
+                if (barter.lay(mine, thing, table.now())) {
+                    table.changed(this, Sound.ENTITY_ITEM_FRAME_ADD_ITEM, 1.1f);
                 } else {
                     sound(Sound.ENTITY_VILLAGER_NO, 1);
                 }
@@ -271,7 +284,7 @@ final class BarterWindow extends Window {
             button(46, 48, Material.ARROW, "<#8fe9ff><b>Dalej", List.of("<gray>Reszta Twoich rzeczy"), () -> {
                 sound(Sound.UI_BUTTON_CLICK, 1.2f);
                 page = (page + 1) % pages();
-                deal.paint(this);
+                table.paint(this);
             });
         }
         button(
@@ -283,8 +296,8 @@ final class BarterWindow extends Window {
                         "<gray>Wymiana rusza, gdy zgodzą się obie osoby.",
                         "<gray>Każda zmiana cofa zgodę, więc nic Ci nie zniknie."),
                 () -> {
-                    if (barter.agree(mine, !mine.agreed(), deal.now())) {
-                        deal.changed(this, Sound.BLOCK_NOTE_BLOCK_PLING, mine.agreed() ? 1.5f : 0.7f);
+                    if (barter.agree(mine, !mine.agreed(), table.now())) {
+                        table.changed(this, Sound.BLOCK_NOTE_BLOCK_PLING, mine.agreed() ? 1.5f : 0.7f);
                     } else {
                         sound(Sound.ENTITY_VILLAGER_NO, 1);
                     }
@@ -300,8 +313,8 @@ final class BarterWindow extends Window {
                 put(slot, picture(things.get(i), 1, null), null);
             } else {
                 put(slot, picture(things.get(i), 1, "<#ff9a8a>Kliknij, żeby to zabrać"), () -> {
-                    if (barter.take(mine, place, deal.now())) {
-                        deal.changed(this, Sound.ENTITY_ITEM_FRAME_REMOVE_ITEM, 1);
+                    if (barter.take(mine, place, table.now())) {
+                        table.changed(this, Sound.ENTITY_ITEM_FRAME_REMOVE_ITEM, 1);
                     }
                 });
             }
@@ -353,8 +366,8 @@ final class BarterWindow extends Window {
     }
 
     private void pay(long more) {
-        if (barter.pay(mine, more, deal.now())) {
-            deal.changed(this, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, more > 0 ? 1.4f : 0.9f);
+        if (barter.pay(mine, more, table.now())) {
+            table.changed(this, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, more > 0 ? 1.4f : 0.9f);
         } else {
             sound(Sound.ENTITY_VILLAGER_NO, 1);
         }

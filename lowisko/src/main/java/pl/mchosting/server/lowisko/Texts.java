@@ -23,6 +23,12 @@ final class Texts {
     /** For capital and small letters, "Ł" and "ł". */
     static final Locale POLISH = Locale.forLanguageTag("pl");
 
+    /** Pixels across a screen of 1920 when the game picks the size of its letters, less a little at both sides. */
+    static final int SCREEN = 460;
+
+    /** A title is so many times as big as the words in the chat. */
+    private static final int TITLE = 4;
+
     private Texts() {}
 
     /** Only for our own words, never for what a player typed. */
@@ -53,11 +59,32 @@ final class Texts {
         player.sendActionBar(line.build());
     }
 
+    /** Words in the middle of the screen. The big ones are bold only if they still fit. */
     static void title(Player player, String above, String below, int ticks) {
+        boolean bold = fits(miniMessage().stripTags(above), true);
         player.showTitle(Title.title(
-                text(above),
+                text(bold ? above : above.replace("<b>", "").replace("</b>", "")),
                 text(below),
                 Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(ticks * 50L), Duration.ofMillis(300))));
+    }
+
+    /** Whether a common screen shows a whole title. */
+    static boolean fits(String title, boolean bold) {
+        return width(title, bold) * TITLE <= SCREEN;
+    }
+
+    /** Pixels of a line in the letters of the game, as big as in the chat. */
+    static int width(String words, boolean bold) {
+        return words.chars()
+                .map(letter -> (bold ? 1 : 0)
+                        + switch (letter) {
+                            case 'i', '!', '.', ',', ':', ';', '|', '\'' -> 2;
+                            case 'l', '`' -> 3;
+                            case 'I', 't', '[', ']', '(', ')', '"', '*', ' ', 'ł' -> 4;
+                            case 'f', 'k' -> 5;
+                            default -> 6;
+                        })
+                .sum();
     }
 
     /** "1,35" for 135 percent, "2" for 200. */

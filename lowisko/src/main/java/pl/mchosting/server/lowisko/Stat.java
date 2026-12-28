@@ -51,4 +51,9 @@ enum Stat {
     String line(int value) {
         return label + " " + shown(value);
     }
+
+    /** "Prędkość +10%", where there is little room. */
+    String briefly(int value) {
+        return brief + " " + shown(value);
+    }
 }

@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
+import java.util.stream.Collectors;
 
 /**
  * An animal that can sail with a player. Those of the islands turn up there every now and then and help a little; those of the
@@ -88,6 +89,11 @@ enum Animal {
     /** What it does, one line for everything it makes better. */
     List<String> lines() {
         return boons.stream().map(boon -> boon.stat.line(boon.value)).toList();
+    }
+
+    /** All it does in one short line. */
+    String brief() {
+        return boons.stream().map(boon -> boon.stat.briefly(boon.value)).collect(Collectors.joining(", "));
     }
 
     /** Times the size of its model on a boat: those of the sea are something to look at. */

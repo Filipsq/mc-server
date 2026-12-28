@@ -805,6 +805,9 @@ final class Angler {
             journal.trophies.landed(prize.skull().isPresent());
         }
         if (prize.skull().isPresent()) {
+            if (skull != null) {
+                skull.remove();
+            }
             skull = game.trophies().found(player, journal, prize.skull().get(), water, prize.market());
             count(Feast.CHEST);
             return;
@@ -995,6 +998,9 @@ final class Angler {
         game.practise(player, Practice.CHEST);
         water.getWorld().spawnParticle(Particle.SPLASH, water, 40, 0.4, 0.1, 0.4, 0.1);
         player.sendActionBar(Texts.text(""));
+        if (chest != null) {
+            chest.remove();
+        }
         chest = new ChestShow(game, player, water, shells);
         game.save(player);
     }

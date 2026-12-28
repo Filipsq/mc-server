@@ -93,9 +93,9 @@ final class SpeciesWindow extends Window {
             double best = journal.album.page(species.page()).get(species.id()) / 1000.0;
             record = "Rekord: " + Fish.weight(best) + ", " + Weight.of(species, best).label;
         }
-        String where = species.occasion == null
-                ? "Żyje tu: " + species.island.label
-                : "Bierze tylko podczas: " + species.occasion.label;
+        String where = species.occasion != null
+                ? "Bierze tylko podczas: " + species.occasion.label
+                : species.island != null ? "Żyje tu: " + species.island.label : "Może wziąć w każdych wodach.";
         String next = versions.isEmpty()
                 ? "Złów ją, żeby poznać jej nazwę."
                 : versions.size() == Version.values().length

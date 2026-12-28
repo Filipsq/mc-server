@@ -44,7 +44,7 @@ final class Allowance {
     static Allowance read(Journal.Parts in) {
         Allowance allowance = new Allowance();
         allowance.day = in.whole("day", -1, Long.MAX_VALUE, -1);
-        allowance.got = in.whole("got", 0, Long.MAX_VALUE, 0);
+        allowance.got = in.whole("got", 0, Long.MAX_VALUE / 2, 0);
         return allowance;
     }
 }

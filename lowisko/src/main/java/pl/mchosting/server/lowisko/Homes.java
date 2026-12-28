@@ -294,9 +294,9 @@ final class Homes implements Part, Listener {
             game.cheers()
                     .say(
                             player,
-                            first ? "<#ffd36b><b>Stać Cię na własny dom!" : "<#ffd36b><b>Dom może urosnąć!",
+                            first ? "<#ffd36b><b>Kup własny dom!" : "<#ffd36b><b>Dom może urosnąć!",
                             first
-                                    ? "<white>Rybki będą w nim zarabiać. Wpisz <yellow>/lowisko dom"
+                                    ? "<white>Rybki w nim zarabiają: <yellow>/lowisko dom"
                                     : "<white>" + stage.label + ": <yellow>/lowisko dom",
                             80,
                             Cheers.Size.BIG);

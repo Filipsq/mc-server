@@ -77,16 +77,19 @@ final class Cabinet implements Part {
             return rise.left() == 0 ? "" : left(rise);
         }
         String above = rise.first() ? "NOWE TROFEUM!" : rise.grade().label.toUpperCase(Texts.POLISH) + " TROFEUM!";
+        TrophyShow old = shows.remove(player.getUniqueId());
+        if (old != null) {
+            old.remove();
+        }
+        journal.trophies.comes(rise.trophy());
         TrophyShow show = TrophyShow.won(
                 game,
                 player,
                 item(new Trophies.Hung(rise.trophy(), rise.grade())),
                 TrophyShow.words(rise, above, notes(journal, rise)),
-                () -> place(player, journal, rise.trophy()));
-        TrophyShow old = shows.put(player.getUniqueId(), show);
-        if (old != null) {
-            old.remove();
-        }
+                () -> place(player, journal, rise.trophy()),
+                () -> journal.trophies.arrived(rise.trophy()));
+        shows.put(player.getUniqueId(), show);
         return "";
     }
 
@@ -94,7 +97,9 @@ final class Cabinet implements Part {
     TrophyShow found(Player player, Journal journal, Trophy skull, Location water, Island market) {
         Trophies.Rise rise = journal.trophies.add(skull);
         List<String> notes = new ArrayList<>(notes(journal, rise));
-        if (!rise.better()) {
+        if (rise.better()) {
+            journal.trophies.comes(skull);
+        } else {
             long shells = 0;
             for (int i = 0; i < SPARE; i++) {
                 shells += Knack.sunken(market, random);
@@ -114,15 +119,16 @@ final class Cabinet implements Part {
                 item(new Trophies.Hung(skull, rise.grade())),
                 TrophyShow.words(rise, above, notes),
                 water,
-                () -> place(player, journal, skull));
+                () -> place(player, journal, skull),
+                () -> journal.trophies.arrived(skull));
     }
 
-    /** What the player should know next: that it hangs already or how to hang it, and what brings a better one. */
+    /** What the player should know next: that it goes to the boat or how to hang it there, and what brings a better one. */
     private static List<String> notes(Journal journal, Trophies.Rise rise) {
         List<String> notes = new ArrayList<>();
         boolean hangs = journal.trophies.hung(journal.boat).stream().anyMatch(one -> one.trophy() == rise.trophy());
         if (rise.better()) {
-            notes.add(hangs ? "Wisi już na Twojej łódce" : "Powieś: łódka w ręce, lewy przycisk");
+            notes.add(hangs ? "Zawiśnie na Twojej łódce" : "Powieś: łódka w ręce, lewy przycisk");
         }
         if (rise.left() > 0) {
             notes.add(left(rise));

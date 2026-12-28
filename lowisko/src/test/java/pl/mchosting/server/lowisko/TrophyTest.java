@@ -105,6 +105,26 @@ final class TrophyTest {
     }
 
     @Test
+    void theBoatWaitsForOneThatIsStillOnItsWay() {
+        Journal journal = with(Boat.LODZ, Trophy.CZASZKA_PIRATA, Trophy.CZASZKA_KORALOWA);
+        Dress hangs = Dress.of(journal, Boat.LODZ);
+        assertEquals(Optional.empty(), hangs.coming());
+        int gain = journal.trophies.value(Stat.SKRZYNIE, Boat.LODZ);
+        journal.trophies.comes(Trophy.CZASZKA_PIRATA);
+        // The boat looks different, though the same hangs on it and helps.
+        Dress waits = Dress.of(journal, Boat.LODZ);
+        assertEquals(Optional.of(Trophy.CZASZKA_PIRATA), waits.coming());
+        assertEquals(hangs.trophies(), waits.trophies());
+        assertNotEquals(hangs, waits);
+        assertEquals(gain, journal.trophies.value(Stat.SKRZYNIE, Boat.LODZ));
+        // Another one that arrives changes nothing.
+        journal.trophies.arrived(Trophy.CZASZKA_KORALOWA);
+        assertEquals(waits, Dress.of(journal, Boat.LODZ));
+        journal.trophies.arrived(Trophy.CZASZKA_PIRATA);
+        assertEquals(hangs, Dress.of(journal, Boat.LODZ));
+    }
+
+    @Test
     void bigBoatsHaveMorePlacesThanSmallOnes() {
         for (Boat boat : Boat.values()) {
             int places = Mount.of(boat).size();

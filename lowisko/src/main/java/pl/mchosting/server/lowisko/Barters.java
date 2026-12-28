@@ -46,9 +46,9 @@ final class Barters implements Part, Listener {
     private record Invitation(UUID to, int at) {}
 
     /** Two players before the same things. */
-    final class Deal {
+    private final class Deal implements BarterWindow.Table {
 
-        final Barter barter;
+        private final Barter barter;
         private final Player one;
         private final Player two;
         private BarterWindow first;
@@ -68,7 +68,13 @@ final class Barters implements Part, Listener {
             second.open();
         }
 
-        int now() {
+        @Override
+        public Barter barter() {
+            return barter;
+        }
+
+        @Override
+        public int now() {
             return Barters.this.now();
         }
 
@@ -88,19 +94,34 @@ final class Barters implements Part, Listener {
                     + (barter.news(barter.two, now()) ? 1 : 0);
         }
 
-        /** Both see what is different. For the one who has clicked nothing is too early afterwards. */
-        void paint(BarterWindow clicked) {
+        @Override
+        public void paint(BarterWindow clicked) {
             shown = clock();
             first = first.next(clicked == first);
             second = second.next(clicked == second);
         }
 
-        /** Something was clicked: both hear it, everybody sees it. */
-        void changed(BarterWindow clicked, Sound sound, float pitch) {
+        @Override
+        public void changed(BarterWindow clicked, Sound sound, float pitch) {
+            hear(sound, pitch);
+            paint(clicked);
+        }
+
+        private void hear(Sound sound, float pitch) {
             for (Player player : List.of(one, two)) {
                 player.playSound(player, sound, SoundCategory.PLAYERS, 0.6f, pitch);
             }
-            paint(clicked);
+        }
+
+        /** Only the time goes on: everything lies where it was, so whoever clicks just now, to stop it say, is not too early. */
+        private void goesOn() {
+            int seconds = barter.seconds(now()).orElse(-1);
+            if (seconds > 0) {
+                hear(Sound.BLOCK_NOTE_BLOCK_HAT, 0.8f + 0.25f * (3 - seconds));
+            }
+            shown = clock();
+            first = first.next(true);
+            second = second.next(true);
         }
 
         /** False when it is over. */
@@ -121,12 +142,7 @@ final class Barters implements Part, Listener {
                 }
                 paint(null);
             } else if (shown != clock()) {
-                int seconds = barter.seconds(now()).orElse(-1);
-                if (seconds > 0) {
-                    changed(null, Sound.BLOCK_NOTE_BLOCK_HAT, 0.8f + 0.25f * (3 - seconds));
-                } else {
-                    paint(null);
-                }
+                goesOn();
             }
             return true;
         }

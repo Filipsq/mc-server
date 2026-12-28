@@ -344,7 +344,7 @@ final class Strays implements Part, Listener {
             game.cheers()
                     .say(
                             player,
-                            "<#ffc93c><b>Coś dryfuje na falach!",
+                            "<#ffc93c><b>Coś dryfuje!",
                             "<white>Płyń za strzałką i sprawdź, co to",
                             90,
                             Cheers.Size.HUGE);
@@ -557,6 +557,7 @@ final class Strays implements Part, Listener {
             Errand.of(one.stray, asker.getUniqueId(), journal, now())
                     .ifPresent(errand -> asker.sendMessage(Texts.text(errand.told())));
         }
+        player.clearTitle(); // "Coś dryfuje!" would lie on the words of the cloud
         one.show.cheer(1);
         Sounds.calls(one.show.middle(), one.stray.animal, 1);
     }
@@ -682,15 +683,12 @@ final class Strays implements Part, Listener {
 
     private void lands(Player player, Journal journal, Animal animal, Stray.Meal meal) {
         journal.companions.coming = null;
-        String gives = String.join(
-                "<white>, ",
-                animal.lines().stream().map(line -> "<#8df07e>" + line).toList());
         if (meal.first()) {
             game.cheers()
                     .say(
                             player,
-                            "<#ffc93c><b>" + (animal.rare() ? "MEGA RZADKI ZWIERZAK!" : "NOWY ZWIERZAK!"),
-                            "<white>" + animal.label + ": " + gives,
+                            "<#ffc93c><b>" + (animal.rare() ? "MEGA RZADKI!" : "NOWY ZWIERZAK!"),
+                            "<#8df07e>" + animal.brief(),
                             100,
                             Cheers.Size.HUGE);
             player.sendMessage(Texts.text(coloured(animal) + " <white>"

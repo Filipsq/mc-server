@@ -35,7 +35,7 @@ LETTERS = ("ABCDEFGHIJKLMNOPQRSTUVWXYZĄĆĘŁŃÓŚŹŻabcdefghijklmnopqrstuvwx
 # Size of the letters, air above the capitals for accents, height of the cell; all in pixels of the window but the first.
 SIZES = {"s": (28, 2, 9), "m": (34, 2, 11), "l": (45, 3, 15)}
 # The upper edge of the capitals, where the windows write. Every one more costs memory of the player's game.
-TOPS = {"s": [23, 38, 41, 50, 54, 56, 59, 63, 64, 69, 74, 78, 81, 87, 92, 96, 99, 110, 113, 119, 123, 130, 132, 141, 144, 146, 156, 159, 162, 166, 176, 184],
+TOPS = {"s": [23, 38, 41, 50, 54, 56, 59, 63, 64, 69, 74, 78, 81, 87, 92, 96, 99, 110, 113, 119, 123, 130, 132, 141, 144, 146, 156, 159, 162, 166, 176, 177, 184],
         "m": [11, 24, 39, 45, 58, 63, 77, 81, 95, 99, 113, 133, 148, 166, 184], "l": [10, 40, 47, 56]}
 
 GOLD, GOLD_DARK, INK = "#ffc93c", "#8a5a14", "#071422"

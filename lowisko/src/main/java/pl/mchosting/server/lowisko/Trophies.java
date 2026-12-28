@@ -52,6 +52,9 @@ final class Trophies {
     /** What was caught away from the shore since the last skull. */
     int since;
 
+    /** One that is still before the eyes of the player and not yet on the boat, or null. It counts already. */
+    private Trophy coming;
+
     /** How often it was won or found. */
     int times(Trophy trophy) {
         return times.getOrDefault(trophy, 0);
@@ -70,6 +73,22 @@ final class Trophies {
         return order.first(Mount.of(boat).size()).stream()
                 .map(trophy -> new Hung(trophy, grade(trophy).orElseThrow()))
                 .toList();
+    }
+
+    /** Something won is shown to the player first; the place on the boat stays empty until {@link #arrived}. */
+    void comes(Trophy trophy) {
+        coming = trophy;
+    }
+
+    /** It is on the boat now. */
+    void arrived(Trophy trophy) {
+        if (coming == trophy) {
+            coming = null;
+        }
+    }
+
+    Optional<Trophy> coming() {
+        return Optional.ofNullable(coming);
     }
 
     /** What the trophies on this boat give. */

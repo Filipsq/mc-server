@@ -19,7 +19,7 @@ final class GainsTest {
     }
 
     /** Somebody with anything one can have, more or less of it. */
-    private static Journal somebody(Random random) {
+    static Journal somebody(Random random) {
         Journal journal = new Journal();
         journal.boat = any(List.of(Boat.values()), random);
         journal.boats.add(journal.boat);

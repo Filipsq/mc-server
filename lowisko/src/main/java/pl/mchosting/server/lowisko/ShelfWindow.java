@@ -118,7 +118,7 @@ abstract class ShelfWindow<E extends Enum<E>> extends TabWindow {
                     WindowArt.Size.S,
                     LINES[i],
                     79,
-                    boon.stat.brief + " " + boon.stat.shown(boon.value),
+                    boon.stat.briefly(boon.value),
                     mine ? WindowArt.GREEN : WindowArt.SOFT);
         }
         if (boons.size() == 1) {

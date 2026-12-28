@@ -350,7 +350,7 @@ final class Boats implements Part, Deck, Listener {
         sailor.warned = ticks;
         Optional<Water> water = edge.get().water();
         if (water.isEmpty()) {
-            Texts.title(captain, "", "<#8fe9ff>Dalej jest już tylko ocean. Prąd zawraca łódkę.", 60);
+            Texts.title(captain, "", "<#8fe9ff>Dalej jest tylko ocean. Prąd zawraca łódkę.", 60);
             return;
         }
         Boat helps = Edge.helps(water.get());

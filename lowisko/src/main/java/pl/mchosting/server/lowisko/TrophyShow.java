@@ -50,6 +50,9 @@ final class TrophyShow {
     /** Where it hangs on the boat now; null if there is no room for it or the player is not aboard. */
     private final Supplier<Location> place;
 
+    /** What happens when it is over, however it ends. */
+    private final Runnable over;
+
     private final ItemDisplay model;
     private TextDisplay card;
     private int ticks;
@@ -61,11 +64,13 @@ final class TrophyShow {
             Component words,
             Location from,
             double aside,
-            Supplier<Location> place) {
+            Supplier<Location> place,
+            Runnable over) {
         this.plugin = plugin;
         this.player = player;
         this.words = words;
         this.place = place;
+        this.over = over;
         Location eye = player.getEyeLocation();
         double yaw = Math.toRadians(eye.getYaw());
         Vector ahead = new Vector(-Math.sin(yaw), 0, Math.cos(yaw));
@@ -89,13 +94,20 @@ final class TrophyShow {
 
     /** One that was pulled out of the water instead of a fish. */
     static TrophyShow sunken(
-            Plugin plugin, Player player, ItemStack item, Component words, Location water, Supplier<Location> place) {
-        return new TrophyShow(plugin, player, item, words, water, 0, place);
+            Plugin plugin,
+            Player player,
+            ItemStack item,
+            Component words,
+            Location water,
+            Supplier<Location> place,
+            Runnable over) {
+        return new TrophyShow(plugin, player, item, words, water, 0, place, over);
     }
 
     /** One for a won fight, beside the picture of it. */
-    static TrophyShow won(Plugin plugin, Player player, ItemStack item, Component words, Supplier<Location> place) {
-        return new TrophyShow(plugin, player, item, words, null, ASIDE, place);
+    static TrophyShow won(
+            Plugin plugin, Player player, ItemStack item, Component words, Supplier<Location> place, Runnable over) {
+        return new TrophyShow(plugin, player, item, words, null, ASIDE, place, over);
     }
 
     /**
@@ -171,6 +183,8 @@ final class TrophyShow {
             display.text(words);
             display.setBackgroundColor(Color.fromARGB(215, 14, 18, 36));
             display.setBillboard(Display.Billboard.CENTER);
+            // The bow of the boat would hide a part of it.
+            display.setSeeThrough(true);
             display.setBrightness(new Display.Brightness(15, 15));
             // It grows down from its place, so that it never covers the trophy, however many lines it has.
             display.setTransformationMatrix(new Matrix4f().scale(LETTERS).translate(0, -lines() * 0.25f, 0));
@@ -186,6 +200,7 @@ final class TrophyShow {
     }
 
     void remove() {
+        over.run();
         model.remove();
         if (card != null) {
             card.remove();

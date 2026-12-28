@@ -179,7 +179,7 @@ final class Giants implements Part, Shoal {
         for (Duel duel : beast.duels()) {
             if (beast.giant == Giant.LEWIATAN && !beast.helpers().contains(duel.player.getUniqueId())) {
                 duel.angler.title(
-                        "<#5fe0c8><b>Lewiatan zmęczony!", "<white>Łuskę dostaje każdy, kto wygra choć jedną rundę", 70);
+                        "<#5fe0c8><b>Lewiatan zmęczony!", "<white>Wygraj choć jedną rundę, a dostaniesz łuskę", 70);
                 continue;
             }
             long shells = whirl.holds(beast) ? Feast.pays(beast.giant, duel.journal) : beast.giant.pays(duel.journal);
