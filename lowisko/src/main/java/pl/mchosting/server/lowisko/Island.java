@@ -10,8 +10,8 @@ enum Island {
     WULKAN("Wulkaniczna Grota", "Wulkanicznej Groty", -640, 130, Water.HOT, 1_800, 0xFF7A3C, "Serce Wulkanu"),
     MIASTO("Zatopione Miasto", "Zatopionego Miasta", -700, -220, Water.STORM, 4_000, 0x5FE0C8, "Odkrywca Głębin");
 
-    /** Fish of every rarity on one island, from the commonest: together one page. */
-    private static final int[] SLOTS = {9, 6, 4, 3, 1, 1};
+    /** Fish of every rarity on one island, from the commonest: together one page. The last ones are on {@link Page#PRADAWNE}. */
+    private static final int[] SLOTS = {9, 6, 3, 2, 2, 1, 1, 0, 0};
 
     /** Fish on one page of the album. */
     static final int SPECIES = 24;
@@ -55,7 +55,7 @@ enum Island {
         return name().toLowerCase(Locale.ROOT);
     }
 
-    /** How many fish of a rarity live on every island. */
+    /** How many fish of a rarity are on the page of every island. */
     static int slots(Rarity rarity) {
         return SLOTS[rarity.ordinal()];
     }

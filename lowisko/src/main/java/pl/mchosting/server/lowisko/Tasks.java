@@ -114,7 +114,7 @@ final class Tasks {
                             journal,
                             reward.title()
                                     ? "Cała strona pełna. Twój tytuł: " + page.title
-                                    : page.label + ": " + reward.species(page) + " ryb w albumie",
+                                    : page.label + ": " + Words.fish(reward.species(page)) + " w albumie",
                             reward.shells(page, journal),
                             Optional.empty(),
                             reward.luck,

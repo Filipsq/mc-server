@@ -36,7 +36,8 @@ SIZES = {"s": (28, 2, 9), "m": (34, 2, 11), "l": (45, 3, 15)}
 TOPS = {"s": [23, 41, 50, 54, 56, 59, 63, 64, 69, 74, 78, 81, 87, 92, 96, 99, 110, 113, 123, 132, 146, 156, 166, 176], "m": [11, 24, 58, 77, 95, 113, 133], "l": [10, 40, 56]}
 
 GOLD, GOLD_DARK, INK = "#ffc93c", "#8a5a14", "#071422"
-RARITY = {"zwykla": "#9fb0bd", "niezwykla": "#6beb6b", "rzadka": "#5cb8ff", "epicka": "#c77dff", "legendarna": "#ffc93c", "mityczna": "#ff5c8a"}
+RARITY = {"zwykla": "#9fb0bd", "niezwykla": "#6beb6b", "rzadka": "#5cb8ff", "bardzo_rzadka": "#4be3d0",
+          "epicka": "#c77dff", "legendarna": "#ffc93c", "mityczna": "#ff5c8a", "pradawna": "#ff8a3c", "sekretna": "#f4f0ff"}
 
 
 def rgb(value, alpha=255):

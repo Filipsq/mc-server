@@ -2,6 +2,7 @@ package pl.mchosting.server.lowisko;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -16,13 +17,19 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-/** A big fish as everybody sees it: one display for every part of its {@link GiantRig}. */
+/** A big fish as everybody sees it, or the shadow of one, see {@link Look}: one display for every part of its {@link GiantRig}. */
 final class GiantBody {
 
     /** Seen from this many blocks away, in the 64 the game counts in. */
     private static final float SEEN = 2;
 
     private static final float SEEN_LITTLE = 0.8f;
+
+    /** How thick its shadow is, in the height of its models. */
+    private static final float THIN = 0.002f;
+
+    /** How bright its shadow glows at night. By day the models of the shadow are dark by themselves. */
+    private static final Color GLOW = Color.fromRGB(205, 205, 205);
 
     private final Plugin plugin;
     private final Giant giant;
@@ -33,29 +40,44 @@ final class GiantBody {
 
     private final double length;
     private final World world;
+    private final boolean flat;
     private final List<ItemDisplay> parts = new ArrayList<>();
-    private boolean shadow;
+    private Look look;
+    private boolean night;
 
-    GiantBody(Plugin plugin, World world, Giant giant, GiantRig.Pose pose, boolean shadow) {
-        this(plugin, world, giant, pose, shadow, 1);
+    /** What of a big fish is seen. */
+    enum Look {
+        /** Only its shadow, which lies on the water, see {@link Shade}. */
+        SHADOW,
+        /** The fish, but as dark as its shadow: nothing of it is seen but what is out of the water. */
+        DARK,
+        /** The fish in its colours. */
+        BRIGHT
     }
 
-    GiantBody(Plugin plugin, World world, Giant giant, GiantRig.Pose pose, boolean shadow, double size) {
+    /** @param night whether it is so dark that its shadow has to glow, see {@link Climate#night} */
+    GiantBody(Plugin plugin, World world, Giant giant, GiantRig.Pose pose, Look look, boolean night) {
+        this(plugin, world, giant, pose, look, night, 1);
+    }
+
+    GiantBody(Plugin plugin, World world, Giant giant, GiantRig.Pose pose, Look look, boolean night, double size) {
         this.size = size;
         this.length = giant.length * size;
         this.plugin = plugin;
         this.world = world;
         this.giant = giant;
         this.rig = GiantRig.of(giant);
-        this.shadow = shadow;
-        List<Matrix4f> bent = rig.bend(pose, length / 2, size);
+        this.look = look;
+        this.night = night;
+        this.flat = look == Look.SHADOW;
+        List<Matrix4f> bent = bend(pose);
         for (int i = 0; i < bent.size(); i++) {
-            ItemStack look = look(rig.names().get(i));
+            ItemStack model = model(rig.names().get(i));
             Transformation lies = lies(bent.get(i));
             parts.add(world.spawn(place(pose), ItemDisplay.class, display -> {
                 display.setPersistent(false);
-                display.setItemStack(look);
-                display.setBrightness(new Display.Brightness(15, 15));
+                display.setItemStack(model);
+                display.setBrightness(light());
                 display.setViewRange(size < 1 ? SEEN_LITTLE : SEEN);
                 // The box is only for the game to know when it is in view.
                 display.setDisplayWidth((float) length * 1.3f);
@@ -67,45 +89,65 @@ final class GiantBody {
 
     /** The entities stand under the fish, so that the box above them holds all of it. */
     private Location place(GiantRig.Pose pose) {
-        return new Location(world, pose.x(), pose.y() - length / 2, pose.z());
+        return flat
+                ? Shade.above(world, pose.x(), pose.z())
+                : new Location(world, pose.x(), pose.y() - length / 2, pose.z());
+    }
+
+    private List<Matrix4f> bend(GiantRig.Pose pose) {
+        return rig.bend(pose, flat ? 0 : length / 2, size);
     }
 
     private Transformation lies(Matrix4f matrix) {
         // As turns and not as a matrix: the game would have to guess them, and turns the wrong way in between.
-        return new Transformation(
-                matrix.getTranslation(new Vector3f()),
-                matrix.getUnnormalizedRotation(new Quaternionf()),
-                new Vector3f((float) (rig.scale * size)),
-                new Quaternionf());
+        Vector3f at = matrix.getTranslation(new Vector3f());
+        Quaternionf turn = matrix.getUnnormalizedRotation(new Quaternionf());
+        float large = (float) (rig.scale * size);
+        return flat
+                ? Shade.flat(at, turn, new Vector3f(large, THIN, large))
+                : new Transformation(at, turn, new Vector3f(large), new Quaternionf());
     }
 
-    private ItemStack look(String part) {
+    /** Its shadow has the light of the water around it, its dark back that of the sky, and everything else shines by itself. */
+    private Display.Brightness light() {
+        return look == Look.BRIGHT || night
+                ? new Display.Brightness(15, 15)
+                : flat ? null : new Display.Brightness(0, 15);
+    }
+
+    private ItemStack model(String part) {
         ItemStack item = new ItemStack(Material.COD);
         if (plugin.getServer().isResourcePackRequired()) {
-            String model = "lowisko/wielka_" + giant.id() + "_" + part + (shadow ? "_cien" : "");
-            item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", model)));
+            String model = "lowisko/wielka_" + giant.id() + "_" + part + (look == Look.BRIGHT ? "" : "_cien");
+            item.editMeta(meta -> {
+                meta.setItemModel(new NamespacedKey("mchosting", model));
+                if (night && look != Look.BRIGHT) {
+                    var colours = meta.getCustomModelDataComponent();
+                    colours.setColors(List.of(GLOW));
+                    meta.setCustomModelDataComponent(colours);
+                }
+            });
         }
         return item;
     }
 
-    /** A dark shape under the water, or the fish in its colours. */
-    void dye(boolean dark) {
-        if (dark == shadow) {
+    /** Another look for the same fish, but its shadow always stays one. */
+    void wears(Look now, boolean dark) {
+        Look next = flat ? Look.SHADOW : now;
+        if (next == look && dark == night) {
             return;
         }
-        shadow = dark;
+        look = next;
+        night = dark;
         for (int i = 0; i < parts.size(); i++) {
-            parts.get(i).setItemStack(look(rig.names().get(i)));
+            parts.get(i).setItemStack(model(rig.names().get(i)));
+            parts.get(i).setBrightness(light());
         }
     }
 
-    boolean dark() {
-        return shadow;
-    }
-
-    /** From now on only those see it who are shown it. */
-    void keepBack() {
-        parts.forEach(part -> part.setVisibleByDefault(false));
+    /** From now on everybody sees it, or only those who are shown it. */
+    void forAll(boolean seen) {
+        parts.forEach(part -> part.setVisibleByDefault(seen));
     }
 
     void show(Player player, boolean seen) {
@@ -120,7 +162,7 @@ final class GiantBody {
 
     /** Moves it; the games of the players draw everything between. */
     void pose(GiantRig.Pose pose, int beat) {
-        List<Matrix4f> bent = rig.bend(pose, length / 2, size);
+        List<Matrix4f> bent = bend(pose);
         Location at = place(pose);
         for (int i = 0; i < parts.size(); i++) {
             ItemDisplay part = parts.get(i);

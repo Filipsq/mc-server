@@ -21,6 +21,7 @@ final class JournalTest {
         Shop.star(journal, journal.net.getFirst());
         Shop.sellAll(journal);
         journal.offshore = 12;
+        journal.tussles = 7;
         journal.pantry.add(Groundbait.KONFETTI, 4);
         journal.pantry.chosen = Groundbait.KONFETTI;
         journal.pantry.take();
@@ -66,6 +67,7 @@ final class JournalTest {
         assertEquals(List.of(true, true), back.net.stream().map(Catch::star).toList());
         assertEquals(3, back.pantry.left(Groundbait.KONFETTI));
         assertEquals(12, back.offshore);
+        assertEquals(7, back.tussles);
         assertEquals(16, back.album.species(Island.PORT));
         assertEquals(12_500, back.album.page(Island.ZATOKA).get("koralek"));
         assertEquals(Set.of(Mutation.LODOWA), back.album.mutations());
@@ -81,6 +83,28 @@ final class JournalTest {
         // What was given stays given.
         assertTrue(Tasks.settle(back).isEmpty());
         assertEquals(0, Bait.refresh(back, 20_812));
+    }
+
+    /** The heaviest, the rarest and the best fought fish there can be. */
+    @Test
+    void everyFishThatCanBeCaughtIsReadBack() {
+        Journal journal = new Journal();
+        journal.rod = Rod.LEWIATANA;
+        for (Species species : Species.values()) {
+            for (Weight weight : Weight.values()) {
+                double share = weight.to() / (double) Weight.WHOLE;
+                double kilograms = species.lightest + (species.heaviest - species.lightest) * share;
+                Optional<Mutation> mutation = species.alone() ? Optional.empty() : Optional.of(Mutation.WIDMOWA);
+                journal.net.clear();
+                journal.land(Island.MIASTO, new Fish(species, kilograms, mutation), Tussle.TOP);
+                Journal.Read read = Journal.read(journal.write());
+                assertFalse(read.damaged(), species + " " + weight);
+                assertEquals(journal.net, read.journal().net);
+                assertEquals(
+                        journal.album.page(species.page()), read.journal().album.page(species.page()));
+                assertEquals(weight.to(), journal.net.getFirst().share(), 1, species + " " + weight);
+            }
+        }
     }
 
     /** Journals from before the klaser: nothing that was caught is lost, and nothing is paid for it again. */

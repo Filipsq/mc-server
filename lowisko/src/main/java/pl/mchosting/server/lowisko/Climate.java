@@ -18,6 +18,9 @@ enum Climate {
     /** Ticks of the day that go by in one tick on the way from one water to the next. */
     static final int SPEED = 8;
 
+    /** From this time of the day on the sea is so dark that nobody sees a shadow in it; in the grotto of the volcano it always is. */
+    private static final int DARK = 12_500;
+
     /** How far around the city the storm reaches. */
     private static final int STORM = 215;
 
@@ -34,6 +37,11 @@ enum Climate {
     Climate(int time, boolean rain) {
         this.time = time;
         this.rain = rain;
+    }
+
+    /** Whether it is so dark that what swims there has to shine a little to be seen. */
+    boolean night() {
+        return time > DARK;
     }
 
     static Climate of(double x, double z) {

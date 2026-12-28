@@ -6,14 +6,15 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryType;
 
 /**
- * Good news in the middle of the screen: big, short and one after another. They wait while a fish is on the line and while
- * a window is open, so nothing is ever written over the bar of a fight.
+ * Good news in the middle of the screen: big, short and one after another. They wait while a fish is on the line, while its
+ * card is shown and while a window is open, so nothing is ever written over the bar of a fight.
  */
 final class Cheers implements Part {
 
@@ -43,6 +44,12 @@ final class Cheers implements Part {
     private final LowiskoPlugin game;
     private final Map<UUID, Deque<Cheer>> waiting = new HashMap<>();
     private final Map<UUID, Integer> quiet = new HashMap<>();
+
+    /** One line for the chat; the look of a fish that is not ordinary rings. */
+    private record Note(Component words, boolean rings) {}
+
+    /** What the chat says about a caught fish; it waits until the card of the fish has told the same. */
+    private final Map<UUID, Deque<Note>> notes = new HashMap<>();
 
     Cheers(LowiskoPlugin game) {
         this.game = game;
@@ -82,14 +89,19 @@ final class Cheers implements Part {
         String name = Species.label(find.species());
         int colour = find.version().colour;
         String look = find.version().label.toLowerCase(Locale.forLanguageTag("pl"));
-        player.sendMessage(Texts.text(String.format(
-                        "<white><#%06x>◆</#%06x> Nowe w klaserze: <b>%s</b>, <#%06x>%s</#%06x>",
-                        colour, colour, name, colour, look, colour)
-                + (find.paid() > 0 ? " <#ffc93c>+" + Words.shells(find.paid()) + "</#ffc93c>" : "")
-                + " <gray>(" + find.count() + " z " + Klaser.ALL + ")"));
-        if (find.version() != Version.ZWYKLA) {
-            player.playSound(player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1, 1.4f);
-        }
+        note(
+                player,
+                Texts.text(String.format(
+                                "<white><#%06x>◆</#%06x> Nowe w klaserze: <b>%s</b>, <#%06x>%s</#%06x>",
+                                colour, colour, name, colour, look, colour)
+                        + (find.paid() > 0 ? " <#ffc93c>+" + Words.shells(find.paid()) + "</#ffc93c>" : "")
+                        + " <gray>(" + find.count() + " z " + Klaser.ALL + ")"),
+                find.version() != Version.ZWYKLA);
+    }
+
+    /** One line for the chat that comes when the card of the fish has been read. */
+    void note(Player player, Component words, boolean rings) {
+        notes.computeIfAbsent(player.getUniqueId(), key -> new ArrayDeque<>()).add(new Note(words, rings));
     }
 
     /** Something else has the screen for a while, like the card of a caught fish. */
@@ -103,10 +115,20 @@ final class Cheers implements Part {
 
     @Override
     public void tick(Player player, Journal journal) {
+        if (now() < quiet.getOrDefault(player.getUniqueId(), 0)
+                || game.angler(player).filter(Angler::away).isPresent()) {
+            return;
+        }
+        Deque<Note> told = notes.remove(player.getUniqueId());
+        if (told != null) {
+            told.forEach(note -> player.sendMessage(note.words));
+            if (told.stream().anyMatch(Note::rings)) {
+                player.playSound(player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1, 1.4f);
+            }
+        }
         Deque<Cheer> line = waiting.get(player.getUniqueId());
         if (line == null
                 || line.isEmpty()
-                || now() < quiet.getOrDefault(player.getUniqueId(), 0)
                 || game.angler(player).filter(Angler::busy).isPresent()
                 || player.getOpenInventory().getType() != InventoryType.CRAFTING) {
             return;
@@ -133,5 +155,6 @@ final class Cheers implements Part {
     public void leave(Player player) {
         waiting.remove(player.getUniqueId());
         quiet.remove(player.getUniqueId());
+        notes.remove(player.getUniqueId());
     }
 }

@@ -5,11 +5,15 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
 
-/** One fish at the end of the line. */
+/** One fish at the end of the line. The oldest and rarest kinds never have a mutation, whoever asks for one. */
 record Fish(Species species, double kilograms, Optional<Mutation> mutation) {
 
     /** How heavy the heaviest fish near an island gets, as a part of what its kind can weigh. */
     static final double SMALL = 0.35;
+
+    Fish {
+        mutation = species.alone() ? Optional.empty() : mutation;
+    }
 
     /** A fish of the given rarity from the waters of an island. */
     static Fish roll(Island island, Rarity rarity, RandomGenerator random) {
@@ -23,7 +27,7 @@ record Fish(Species species, double kilograms, Optional<Mutation> mutation) {
         return of(swimming.get(random.nextInt(swimming.size())), Mutation.roll(power, random), random);
     }
 
-    /** A fish of the given kind; light ones are common, very heavy ones are rare. */
+    /** A fish of the given kind; light ones are common, very heavy ones are rare, see {@link Weight}. */
     static Fish of(Species species, Optional<Mutation> mutation, RandomGenerator random) {
         return of(species, mutation, 0, random);
     }
@@ -31,10 +35,14 @@ record Fish(Species species, double kilograms, Optional<Mutation> mutation) {
     /**
      * The same with a push towards the heavy end.
      *
-     * @param heft 0 for none; with 100 the middle one of many fish is about twice as far from the lightest
+     * @param heft 0 for none; with 100 the very heavy ones come twice as often
      */
     static Fish of(Species species, Optional<Mutation> mutation, int heft, RandomGenerator random) {
-        double share = Math.pow(random.nextDouble(), 2.2 * 100 / (100 + heft));
+        return of(species, mutation, Weight.share(Math.pow(random.nextDouble(), 100.0 / (100 + heft))));
+    }
+
+    /** The one with this {@link #share}. */
+    static Fish of(Species species, Optional<Mutation> mutation, double share) {
         return new Fish(species, species.lightest + (species.heaviest - species.lightest) * share, mutation);
     }
 
@@ -42,13 +50,23 @@ record Fish(Species species, double kilograms, Optional<Mutation> mutation) {
     static Fish small(Island island, Rarity rarity, RandomGenerator random) {
         List<Species> swimming = Species.of(island, rarity);
         Species species = swimming.get(random.nextInt(swimming.size()));
-        double share = of(species, Optional.empty(), random).share() * SMALL;
-        return new Fish(species, species.lightest + (species.heaviest - species.lightest) * share, Optional.empty());
+        double share = Math.min(1, of(species, Optional.empty(), random).share()) * SMALL;
+        return of(species, Optional.empty(), share);
     }
 
-    /** Where its weight lies between the lightest and the heaviest of its kind, 0 to 1. */
+    /** Where its weight lies between the lightest (0) and the usual heaviest (1) of its kind; more for the huge ones. */
     double share() {
         return (kilograms - species.lightest) / (species.heaviest - species.lightest);
+    }
+
+    /** The class of its weight. */
+    Weight weight() {
+        return Weight.of(Prices.share(this));
+    }
+
+    /** How many times larger than its model it is seen. */
+    double size() {
+        return Weight.size(share());
     }
 
     /** "0,42 kg", "14,2 kg", "231 kg". */

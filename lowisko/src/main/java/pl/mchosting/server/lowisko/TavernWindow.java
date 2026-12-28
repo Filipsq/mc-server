@@ -85,9 +85,9 @@ final class TavernWindow extends Window {
     static String brief(Tavern.Order order) {
         return switch (order.dish().want) {
             case WYSPA, GATUNEK -> order.island().label;
-            case RZADKIE -> "Rzadkie albo epickie";
-            case EPICKA -> "Jedna epicka";
-            case WIELKA -> "Jeden wielki okaz";
+            case RZADKIE -> "Od rzadkich do epickich";
+            case EPICKA -> "Epicka albo prawie";
+            case WIELKA -> "Jedna wielka sztuka";
             case MUTACJA -> "Jedna z mutacją";
         };
     }
@@ -101,9 +101,10 @@ final class TavernWindow extends Window {
                 List.of(
                         "Przywieź: " + order.species().label + (order.count() > 1 ? ", " + count : "") + ".",
                         "Żyje tu: " + order.island().label + ".");
-            case RZADKIE -> List.of("Przywieź " + count + ", rzadkie albo epickie.", "Z jakich wód, wszystko jedno.");
-            case EPICKA -> List.of("Przywieź jedną epicką rybę.", "Z jakich wód, wszystko jedno.");
-            case WIELKA -> List.of("Przywieź bardzo duży okaz.", "Rybak oznacza takie znakiem ▲.");
+            case RZADKIE ->
+                List.of("Przywieź " + count + ", od rzadkich do epickich.", "Z jakich wód, wszystko jedno.");
+            case EPICKA -> List.of("Przywieź jedną epicką albo bardzo rzadką rybę.", "Z jakich wód, wszystko jedno.");
+            case WIELKA -> List.of("Przywieź rybę o wadze Wielka albo cięższą.", "Jakiego gatunku, wszystko jedno.");
             case MUTACJA -> List.of("Przywieź rybę z mutacją,", "na przykład błyszczącą albo lodową.");
         };
     }

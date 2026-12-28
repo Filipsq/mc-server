@@ -89,7 +89,13 @@ final class Pet implements Part {
         }
         if (deep && little.body == null && world.isChunkLoaded(x >> 4, z >> 4)) {
             little.body = new GiantBody(
-                    game, world, Giant.LEWIATAN, little.calf.pose(SWIMS), false, Calf.LONG / Giant.LEWIATAN.length);
+                    game,
+                    world,
+                    Giant.LEWIATAN,
+                    little.calf.pose(SWIMS),
+                    GiantBody.Look.BRIGHT,
+                    false,
+                    Calf.LONG / Giant.LEWIATAN.length);
         } else if (!deep) {
             little.calf.cross();
             hide(little);

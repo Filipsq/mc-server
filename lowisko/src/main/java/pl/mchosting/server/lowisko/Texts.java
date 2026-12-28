@@ -56,63 +56,17 @@ final class Texts {
                 Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(ticks * 50L), Duration.ofMillis(300))));
     }
 
+    /** "1,35" for 135 percent, "2" for 200. */
+    static String times(int percent) {
+        String times = percent / 100 + "," + String.format(java.util.Locale.ROOT, "%02d", percent % 100);
+        return times.replaceAll(",?0+$", "");
+    }
+
     /** "1 muszelka", "3 muszelki", "28 muszelek", "1 200 muszelek". */
     static String shells(long count) {
         long last = count % 10;
         boolean teen = count % 100 >= 12 && count % 100 <= 14;
         String word = count == 1 ? "muszelka" : last >= 2 && last <= 4 && !teen ? "muszelki" : "muszelek";
         return Tackle.thousands(count) + " " + word;
-    }
-
-    /** About how wide the card is: its longest line in pixels of the font. */
-    static int cardWidth(Fish fish) {
-        int name = fish.species().label.length() * 7;
-        int mutation =
-                fish.mutation().map(kind -> (kind.label.length() + 11) * 6).orElse(0);
-        return Math.max(128, Math.max(name, mutation));
-    }
-
-    /**
-     * What stands beside a caught fish.
-     *
-     * @param worth its price in shells
-     * @param strained the rod was too weak for the fish that bit and pulled out a smaller one
-     * @param learned the experience it brought
-     */
-    static Component card(
-            Fish fish, boolean first, boolean record, boolean perfect, long worth, boolean strained, int learned) {
-        Rarity rarity = fish.species().rarity;
-        TextComponent.Builder card = Component.text()
-                .append(Component.text(
-                        rarity.label.toUpperCase(java.util.Locale.ROOT) + " RYBA", TextColor.color(rarity.colour)))
-                .appendNewline()
-                .append(Component.text(fish.species().label, TextColor.color(0xFFFFFF), TextDecoration.BOLD))
-                .appendNewline()
-                .append(Component.text("Waga: ", TextColor.color(0xAEB9C7)))
-                .append(Component.text(Fish.weight(fish.kilograms()), TextColor.color(0xFFFFFF)));
-        fish.mutation()
-                .ifPresent(mutation -> card.appendNewline()
-                        .append(Component.text("Mutacja: ", TextColor.color(0xAEB9C7)))
-                        .append(Component.text(
-                                mutation.label + " ×" + mutation.worth, TextColor.color(mutation.colour))));
-        card.appendNewline()
-                .append(Component.text("Wartość: ", TextColor.color(0xAEB9C7)))
-                .append(Component.text(shells(worth), TextColor.color(0xFFC93C)))
-                .appendNewline()
-                .append(Component.text("Doświadczenie: ", TextColor.color(0xAEB9C7)))
-                .append(Component.text("+" + learned + " XP", TextColor.color(0x7BEB80)));
-        if (strained) {
-            card.appendNewline().append(Component.text("Za ciężka na tę wędkę:", TextColor.color(0xFF9E4A)));
-            card.appendNewline().append(Component.text("wyciągnięto mniejszą", TextColor.color(0xFF9E4A)));
-        }
-        if (first || record) {
-            card.appendNewline()
-                    .append(Component.text(
-                            first ? "Nowa ryba!" : "Twój rekord wagi!", TextColor.color(first ? 0x6BEB6B : 0xFFC93C)));
-        }
-        if (perfect) {
-            card.appendNewline().append(Component.text("Idealny hol!", TextColor.color(0x8FE9FF)));
-        }
-        return card.build();
     }
 }

@@ -57,12 +57,15 @@ final class Tavern {
             return switch (dish.want) {
                 case WYSPA ->
                     Species.of(fish.species())
-                            .filter(kind -> kind.island == island)
+                            .filter(kind -> kind.page() == Page.of(island))
                             .isPresent();
                 case GATUNEK -> fish.species().equals(species.id());
-                case RZADKIE -> fish.rarity() == Rarity.RZADKA || fish.rarity() == Rarity.EPICKA;
-                case EPICKA -> fish.rarity() == Rarity.EPICKA;
-                case WIELKA -> fish.big();
+                case RZADKIE ->
+                    fish.rarity().compareTo(Rarity.RZADKA) >= 0 && fish.rarity().compareTo(Rarity.EPICKA) <= 0;
+                case EPICKA ->
+                    fish.rarity().compareTo(Rarity.BARDZO_RZADKA) >= 0
+                            && fish.rarity().compareTo(Rarity.EPICKA) <= 0;
+                case WIELKA -> fish.weight().compareTo(Weight.WIELKA) >= 0;
                 case MUTACJA -> fish.mutation().isPresent();
             };
         }
@@ -230,8 +233,7 @@ final class Tavern {
                     && wanted.rarity == fish.species().rarity
                     && plan(journal).get(i).size() < orders.get(i).count()
                     && random.nextInt(HELP) == 0) {
-                return new Fish(
-                        wanted, wanted.lightest + (wanted.heaviest - wanted.lightest) * fish.share(), fish.mutation());
+                return Fish.of(wanted, fish.mutation(), fish.share());
             }
         }
         return fish;

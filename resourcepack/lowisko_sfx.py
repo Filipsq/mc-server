@@ -39,10 +39,11 @@ OVERLAP = 3.0           # the files are this much longer: the old run fades unde
 # How loud the game plays each event, the same numbers as in Sounds.java; here only for the demo.
 GAME = {"rzut": .5, "plusk": .55, "podplywa": .4, "branie": .9, "zaciecie": .7, "szybkie": .5, "kolowrotek": .5,
         "luz": .38, "ucieka": .45, "wraca": .45, "skok": .55, "zerwana": .7, "wyskok": .6, "szamotanie": .22,
-        "zlowiona.zwykla": .55, "zlowiona.niezwykla": .64, "zlowiona.rzadka": .73, "zlowiona.epicka": .82,
-        "zlowiona.legendarna": .91, "zlowiona.mityczna": 1., "mutacja": .6, "nowa": .6, "idealny": .6,
+        "zlowiona.zwykla": .55, "zlowiona.niezwykla": .62, "zlowiona.rzadka": .69, "zlowiona.bardzo_rzadka": .76,
+        "zlowiona.epicka": .83, "zlowiona.legendarna": .9, "zlowiona.mityczna": .97, "zlowiona.pradawna": 1.,
+        "zlowiona.sekretna": 1., "mutacja": .6, "nowa": .6, "idealny": .6,
         "morze": .3, "muzyka": .2}
-RANKS = ("zwykla", "niezwykla", "rzadka", "epicka", "legendarna", "mityczna")
+RANKS = ("zwykla", "niezwykla", "rzadka", "bardzo_rzadka", "epicka", "legendarna", "mityczna", "pradawna", "sekretna")
 
 
 # ---- tools ----------------------------------------------------------------------------------------
@@ -320,8 +321,8 @@ def sparks(s, r, start, end, count, gain, notes=(86, 88, 90, 93, 95, 98)):
 
 
 def caught(r, rank):
-    """Six catches from one motif. A common fish gets its two ends, a mythical one the whole of it twice, with
-    chords under it; each rank holds what the rank before it had."""
+    """Nine catches from one motif. A common fish gets its two ends, a mythical one the whole of it twice, with
+    chords under it; each rank holds what the rank before it had. The two above it begin with something of their own."""
     if rank == 0:
         s = Track(.5)
         tune(s, 74, 0)
@@ -339,6 +340,14 @@ def caught(r, rank):
             tune(s, note, .085 * i, 1, .22 if i == 3 else 0, .6)
         return room(s.mix, r, .25, .1)
     if rank == 3:
+        s = Track(1.)
+        s.put(string(50, .9, damp=2.8), 0, .5)
+        pad(s, (62, 69), 0, .5, .16)
+        for i, note in enumerate(MOTIF):
+            tune(s, note, .088 * i, 1, .24 if i == 3 else .06, .6)
+        s.put(bell(86, .6, 6), .37, .3)
+        return room(s.mix, r, .3, .12)
+    if rank == 4:
         s = Track(1.2)
         s.put(string(50, 1.1, damp=2.5), 0, .5)
         pad(s, (62, 69), 0, .8, .22)
@@ -347,7 +356,7 @@ def caught(r, rank):
         tune(s, 86, .41, 1.1, .35, .7)
         sparks(s, r, .55, .95, 4, .1)
         return room(s.mix, r, .4, .15)
-    if rank == 4:
+    if rank == 5:
         s = Track(1.75)
         for note in (50, 57):
             s.put(string(note, 1.6, damp=2), 0, .5)
@@ -359,6 +368,29 @@ def caught(r, rank):
             tune(s, note, at, 1.05, .3, .8)
         sparks(s, r, .85, 1.5, 8, .11)
         return room(s.mix, r, .65, .22)
+    if rank == 7:
+        # Older than the tune: a gong far below, the motif in the deep, and only then all of it in the light.
+        s = Track(3.5)
+        t = clock(3.2)
+        s.put(np.sin(TAU * hz(26) * t) * np.minimum(1, t / .02) * np.exp(-t / 1.2), 0, .5)
+        for note, loud in ((38, .6), (45, .34), (50, .2)):
+            s.put(bell(note, 2.8, 1.3), 0, loud)
+        for i, note in enumerate(MOTIF):
+            s.put(string(note - 24, 1.1, damp=2), .16 + .15 * i, .5)
+        s.put(whole(r), .86, .9)
+        return room(s.mix, r, .9, .32)
+    if rank == 8:
+        # Somebody squeezes a rubber duck, twice before the tune and once more when all is over.
+        s = Track(3.1)
+        for at, high in ((0, 1.), (.2, 1.12), (2.72, 1.3)):
+            s.put(squeak(high), at, .5)
+        s.put(whole(r), .46, .95)
+        return room(s.mix, r, .6, .26)
+    return room(whole(r), r, .7, .28)
+
+
+def whole(r):
+    """The motif twice with its chords, for a mythic fish."""
     s = Track(2.3)
     t = clock(2.2)
     s.put(np.sin(TAU * hz(38) * t) * np.minimum(1, t / .3) * np.exp(-t / .9), 0, .32)
@@ -377,7 +409,17 @@ def caught(r, rank):
     for i, note in enumerate((98, 95, 93, 90, 86)):
         s.put(bell(note, .6, 6), 1.16 + .1 * i, .24 - .025 * i)
     sparks(s, r, 1.6, 2.2, 7, .08)
-    return room(s.mix, r, .7, .28)
+    return s.mix
+
+
+def squeak(high):
+    """The whistle in a toy of rubber: up when it is squeezed and down when it breathes in again."""
+    t = clock(.17)
+    place = t / .17
+    f = high * (720 + 620 * np.sin(np.pi * np.minimum(1, place * 1.25)) ** .7)
+    phase = TAU * np.cumsum(f) / SR
+    wave = sum(a * np.sin(k * phase) for k, a in ((1, 1), (2, .5), (3, .42), (4, .16), (5, .2)))
+    return wave * np.minimum(1, t / .006) * np.minimum(1, (.17 - t) / .03) * .5
 
 
 def shimmer(r):
@@ -813,7 +855,7 @@ def demo(folder):
     lay(mix, "zlowiona_legendarna", 13.8, "zlowiona.legendarna")
     save(mix, "jeden-polow", 6)
 
-    mix = np.zeros((int(13.2 * SR), 2))
+    mix = np.zeros((int(24 * SR), 2))
     at = .3
     for name in RANKS:
         lay(mix, "zlowiona_" + name, at, "zlowiona." + name)

@@ -220,14 +220,23 @@ final class WindowArtTest {
     void theAlbumAndTheKlaserFit() {
         Journal journal = new Journal();
         for (Island island : Island.values()) journal.sights.add(island.id());
-        for (int round = 0; round < 2; round++) {
-            for (Species species : Species.values()) {
-                fits(WindowArt.Size.M, species.label, Window.NAME);
-                SpeciesWindow.notes(journal, species).forEach(note -> fits(WindowArt.Size.S, note, PLATE));
-                journal.album.add(species.page(), species.id(), (int) (species.heaviest * 990), Optional.empty());
+        for (Species species : Species.values()) fits(WindowArt.Size.M, species.label, Window.NAME);
+        // Nothing caught yet, then a fish of every class of weight, then all versions.
+        for (int round = 0; round <= Weight.values().length; round++) {
+            for (Page page : Page.KLASER) {
+                for (Species species : Species.of(page)) {
+                    SpeciesWindow.notes(journal, species).forEach(note -> fits(WindowArt.Size.S, note, PLATE));
+                    double share = round == Weight.values().length ? 0 : Weight.values()[round].from / 1000.0 + 0.01;
+                    double kilograms = species.lightest + (species.heaviest - species.lightest) * share;
+                    journal.album.add(page, species.id(), (int) Math.round(kilograms * 1000), Optional.empty());
+                    if (round > 0) {
+                        Mutation mutation = Mutation.values()[round % Mutation.values().length];
+                        journal.album.add(page, species.id(), 1, Optional.of(mutation));
+                    }
+                }
             }
         }
-        for (Page page : Page.values()) {
+        for (Page page : Page.KLASER) {
             fits(WindowArt.Size.S, page.label, 95);
             fits(WindowArt.Size.S, "Cała strona pełna! Tytuł: " + page.title, PLATE);
         }

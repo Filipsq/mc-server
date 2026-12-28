@@ -18,7 +18,7 @@ import org.joml.Vector3f;
 
 /**
  * What a boat is put together from. The numbers come from resourcepack/lowisko_boats.py, where the models are sculpted,
- * so that the seats and the joints always fit them.
+ * so that the seats and the joints always fit them, and from lowisko_boats_stands.py, which looks for places on them.
  *
  * <p>Places are in blocks from the middle of the boat at the water, turned the way the game draws the models: the bow
  * looks to +z and the left side of the boat is +x.
@@ -27,6 +27,7 @@ import org.joml.Vector3f;
  * @param smoke the top of the funnel
  * @param coats the colours from the shipyard of what a player may paint: the hull, its trim and the sail or the roof; none for
  *     a boat that cannot be painted
+ * @param places where an angler can stand in a fight with a fish, for many directions
  */
 record BoatLook(
         double length,
@@ -34,7 +35,20 @@ record BoatLook(
         List<Vector3f> seats,
         List<Piece> pieces,
         Optional<Vector3f> smoke,
-        List<Integer> coats) {
+        List<Integer> coats,
+        List<Place> places) {
+
+    /**
+     * Somewhere to stand.
+     *
+     * @param at between the feet
+     * @param way where one looks from there, flat
+     * @param eyes from where one sees who stands there
+     * @param entry how they come running
+     * @param side from which side one can see them from beside, see {@link Footing}
+     * @param front whether one can see them from the front
+     */
+    record Place(Vector3f at, Vector3f way, Footing.Eyes eyes, Footing.Entry entry, int side, boolean front) {}
 
     /** How a piece moves against the hull. */
     enum Motion {
@@ -77,21 +91,29 @@ record BoatLook(
     }
 
     private static Map<Boat, BoatLook> read() {
-        JsonObject table;
-        try (var in = Objects.requireNonNull(BoatLook.class.getResourceAsStream("/lodki.json"))) {
-            table = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
-                    .getAsJsonObject();
-        } catch (IOException error) {
-            throw new UncheckedIOException(error);
-        }
+        JsonObject table = table("/lodki.json");
+        JsonObject places = table("/miejsca.json");
         Map<Boat, BoatLook> all = new EnumMap<>(Boat.class);
         for (Boat boat : Boat.values()) {
-            all.put(boat, look(table.getAsJsonObject(boat.id())));
+            all.put(
+                    boat,
+                    look(
+                            table.getAsJsonObject(boat.id()),
+                            places.getAsJsonObject(boat.id()).getAsJsonArray("places")));
         }
         return all;
     }
 
-    private static BoatLook look(JsonObject row) {
+    static JsonObject table(String file) {
+        try (var in = Objects.requireNonNull(BoatLook.class.getResourceAsStream(file))) {
+            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+        } catch (IOException error) {
+            throw new UncheckedIOException(error);
+        }
+    }
+
+    private static BoatLook look(JsonObject row, JsonArray places) {
         List<Vector3f> seats = new ArrayList<>();
         for (JsonElement seat : row.getAsJsonArray("seats")) {
             seats.add(place(seat.getAsJsonArray()));
@@ -117,7 +139,42 @@ record BoatLook(
                 List.copyOf(seats),
                 List.copyOf(pieces),
                 Optional.ofNullable(row.getAsJsonArray("smoke")).map(BoatLook::place),
-                List.copyOf(coats));
+                List.copyOf(coats),
+                places.asList().stream()
+                        .map(one -> stand(one.getAsJsonObject()))
+                        .toList());
+    }
+
+    private static Place stand(JsonObject row) {
+        JsonArray turned = row.getAsJsonArray("way");
+        Vector3f at = place(row.getAsJsonArray("at"));
+        Vector3f way =
+                new Vector3f(-turned.get(0).getAsFloat(), 0, -turned.get(1).getAsFloat()).normalize();
+        JsonElement wide = row.get("wide");
+        return new Place(
+                at,
+                way,
+                eyes(row.getAsJsonArray("eyes")),
+                new Footing.Entry(
+                        wide.isJsonNull() ? null : eyes(wide.getAsJsonArray()),
+                        row.getAsJsonArray("run").asList().stream()
+                                .map(point -> seen(place(point.getAsJsonArray()).sub(at), way))
+                                .toList(),
+                        row.get("after").getAsInt()),
+                row.get("beside").getAsInt(),
+                row.get("front").getAsBoolean());
+    }
+
+    private static Footing.Eyes eyes(JsonArray numbers) {
+        return new Footing.Eyes(
+                numbers.get(0).getAsDouble(),
+                numbers.get(1).getAsDouble(),
+                numbers.get(2).getAsDouble());
+    }
+
+    /** Something as somebody has it before them who looks one way: to their left, up and ahead. */
+    private static Vector3f seen(Vector3f off, Vector3f way) {
+        return new Vector3f(off.x * way.z - off.z * way.x, off.y, off.x * way.x + off.z * way.z);
     }
 
     /** The game draws an item turned around by half a circle, so both sides change. */

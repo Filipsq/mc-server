@@ -1,529 +1,139 @@
-# fish, half its length, height and width in pixels (resourcepack/lowisko_home.py)
-amfornik 10 17.2 9
-ananasek 19.4 12.0 10.7
-aniolek 16.0 21.0 11.8
-armata 20.3 19.6 14.2
-atlantyda 22.2 18 17.4
-baczek 19.4 18.0 15.8
-balwanek 22 13 8
-bazaltowiec 16.4 18 10.9
-blazenek 14.3 10.3 10.1
-bojownik 23.2 17.2 7.6
-bokser 17.1 11.4 14.1
-butelkowiec 19.1 11.4 11.7
-charybda 20.6 17.0 22.5
-chetonik 14.1 12.2 5.8
-cien_amfornik -99 -99 -99
-cien_ananasek -99 -99 -99
-cien_aniolek -99 -99 -99
-cien_armata -99 -99 -99
-cien_atlantyda -99 -99 -99
-cien_baczek -99 -99 -99
-cien_balwanek -99 -99 -99
-cien_bazaltowiec -99 -99 -99
-cien_blazenek -99 -99 -99
-cien_bojownik -99 -99 -99
-cien_bokser -99 -99 -99
-cien_butelkowiec -99 -99 -99
-cien_charybda -99 -99 -99
-cien_chetonik -99 -99 -99
-cien_ciernik -99 -99 -99
-cien_cyklon -99 -99 -99
-cien_dorsz -99 -99 -99
-cien_duszek -99 -99 -99
-cien_dymek -99 -99 -99
-cien_feniks -99 -99 -99
-cien_fladra -99 -99 -99
-cien_futrzak -99 -99 -99
-cien_gladiator -99 -99 -99
-cien_golec -99 -99 -99
-cien_gorgona -99 -99 -99
-cien_grzanka -99 -99 -99
-cien_igla -99 -99 -99
-cien_iskierka -99 -99 -99
-cien_jezowiec -99 -99 -99
-cien_kalmar -99 -99 -99
-cien_kapitan -99 -99 -99
-cien_karmazyn -99 -99 -99
-cien_karp -99 -99 -99
-cien_klucznik -99 -99 -99
-cien_kociolek -99 -99 -99
-cien_kometa -99 -99 -99
-cien_kominiarz -99 -99 -99
-cien_konik -99 -99 -99
-cien_korsarz -99 -99 -99
-cien_kosmonauta -99 -99 -99
-cien_kosterka -99 -99 -99
-cien_kostka -99 -99 -99
-cien_kowal -99 -99 -99
-cien_krab -99 -99 -99
-cien_krabsniezny -99 -99 -99
-cien_krakenek -99 -99 -99
-cien_kranik -99 -99 -99
-cien_krewetka -99 -99 -99
-cien_krolowasniegu -99 -99 -99
-cien_ksiezyc -99 -99 -99
-cien_lampion -99 -99 -99
-cien_langusta -99 -99 -99
-cien_latarnik -99 -99 -99
-cien_leszcz -99 -99 -99
-cien_lisciasty -99 -99 -99
-cien_lodolamacz -99 -99 -99
-cien_lodowka -99 -99 -99
-cien_lodzik -99 -99 -99
-cien_lyzwiarka -99 -99 -99
-cien_makrela -99 -99 -99
-cien_mamut -99 -99 -99
-cien_mandaryn -99 -99 -99
-cien_meduza -99 -99 -99
-cien_midas -99 -99 -99
-cien_miecznik -99 -99 -99
-cien_mimik -99 -99 -99
-cien_moneciak -99 -99 -99
-cien_najezka -99 -99 -99
-cien_nakrecana -99 -99 -99
-cien_nietoperek -99 -99 -99
-cien_nurek -99 -99 -99
-cien_obsydianek -99 -99 -99
-cien_ogorek -99 -99 -99
-cien_okon -99 -99 -99
-cien_osciak -99 -99 -99
-cien_osmiornica -99 -99 -99
-cien_osmiorniczka -99 -99 -99
-cien_papryczka -99 -99 -99
-cien_papugoryba -99 -99 -99
-cien_perloplaw -99 -99 -99
-cien_perlowysmok -99 -99 -99
-cien_petarda -99 -99 -99
-cien_pingwin -99 -99 -99
-cien_pirat -99 -99 -99
-cien_plaszczka -99 -99 -99
-cien_plotka -99 -99 -99
-cien_pokolec -99 -99 -99
-cien_polykacz -99 -99 -99
-cien_posejdon -99 -99 -99
-cien_pstrag -99 -99 -99
-cien_rafogrzbiet -99 -99 -99
-cien_rekin -99 -99 -99
-cien_renifer -99 -99 -99
-cien_rogatnica -99 -99 -99
-cien_rozgwiazda -99 -99 -99
-cien_rumak -99 -99 -99
-cien_salamandra -99 -99 -99
-cien_samoglow -99 -99 -99
-cien_samuraj -99 -99 -99
-cien_siekiernik -99 -99 -99
-cien_skarbnik -99 -99 -99
-cien_skarbonka -99 -99 -99
-cien_skorpion -99 -99 -99
-cien_skrzydlica -99 -99 -99
-cien_sledz -99 -99 -99
-cien_smierdziuszek -99 -99 -99
-cien_smoczek -99 -99 -99
-cien_smokwawelski -99 -99 -99
-cien_smutas -99 -99 -99
-cien_sniezynka -99 -99 -99
-cien_soplowka -99 -99 -99
-cien_starybut -99 -99 -99
-cien_sum -99 -99 -99
-cien_swieczka -99 -99 -99
-cien_swietlik -99 -99 -99
-cien_szaszlyk -99 -99 -99
-cien_szczupak -99 -99 -99
-cien_szklana -99 -99 -99
-cien_szprotka -99 -99 -99
-cien_sztabka -99 -99 -99
-cien_tasza -99 -99 -99
-cien_trabka -99 -99 -99
-cien_ufo -99 -99 -99
-cien_ustnik -99 -99 -99
-cien_wegielek -99 -99 -99
-cien_wegorz -99 -99 -99
-cien_wstaznik -99 -99 -99
-cien_zapalka -99 -99 -99
-cien_zebacz -99 -99 -99
-cien_zmijowiec -99 -99 -99
-cien_zolwik -99 -99 -99
-cien_zolwwulkan -99 -99 -99
-ciernik 12.3 9.0 6.8
-cyklon 11.8 19.9 11.4
-dorsz 18.9 9.3 8.6
-duszek 16.2 18 10
-duza_amfornik -99 -99 -99
-duza_ananasek -99 -99 -99
-duza_aniolek -99 -99 -99
-duza_armata -99 -99 -99
-duza_atlantyda -99 -99 -99
-duza_baczek -99 -99 -99
-duza_balwanek -99 -99 -99
-duza_bazaltowiec -99 -99 -99
-duza_blazenek -99 -99 -99
-duza_bojownik -99 -99 -99
-duza_bokser -99 -99 -99
-duza_butelkowiec -99 -99 -99
-duza_charybda -99 -99 -99
-duza_chetonik -99 -99 -99
-duza_ciernik -99 -99 -99
-duza_cyklon -99 -99 -99
-duza_dorsz -99 -99 -99
-duza_duszek -99 -99 -99
-duza_dymek -99 -99 -99
-duza_feniks -99 -99 -99
-duza_fladra -99 -99 -99
-duza_futrzak -99 -99 -99
-duza_gladiator -99 -99 -99
-duza_golec -99 -99 -99
-duza_gorgona -99 -99 -99
-duza_grzanka -99 -99 -99
-duza_igla -99 -99 -99
-duza_iskierka -99 -99 -99
-duza_jezowiec -99 -99 -99
-duza_kalmar -99 -99 -99
-duza_kapitan -99 -99 -99
-duza_karmazyn -99 -99 -99
-duza_karp -99 -99 -99
-duza_klucznik -99 -99 -99
-duza_kociolek -99 -99 -99
-duza_kometa -99 -99 -99
-duza_kominiarz -99 -99 -99
-duza_konik -99 -99 -99
-duza_korsarz -99 -99 -99
-duza_kosmonauta -99 -99 -99
-duza_kosterka -99 -99 -99
-duza_kostka -99 -99 -99
-duza_kowal -99 -99 -99
-duza_krab -99 -99 -99
-duza_krabsniezny -99 -99 -99
-duza_krakenek -99 -99 -99
-duza_kranik -99 -99 -99
-duza_krewetka -99 -99 -99
-duza_krolowasniegu -99 -99 -99
-duza_ksiezyc -99 -99 -99
-duza_lampion -99 -99 -99
-duza_langusta -99 -99 -99
-duza_latarnik -99 -99 -99
-duza_leszcz -99 -99 -99
-duza_lisciasty -99 -99 -99
-duza_lodolamacz -99 -99 -99
-duza_lodowka -99 -99 -99
-duza_lodzik -99 -99 -99
-duza_lyzwiarka -99 -99 -99
-duza_makrela -99 -99 -99
-duza_mamut -99 -99 -99
-duza_mandaryn -99 -99 -99
-duza_meduza -99 -99 -99
-duza_midas -99 -99 -99
-duza_miecznik -99 -99 -99
-duza_mimik -99 -99 -99
-duza_moneciak -99 -99 -99
-duza_najezka -99 -99 -99
-duza_nakrecana -99 -99 -99
-duza_nietoperek -99 -99 -99
-duza_nurek -99 -99 -99
-duza_obsydianek -99 -99 -99
-duza_ogorek -99 -99 -99
-duza_okon -99 -99 -99
-duza_osciak -99 -99 -99
-duza_osmiornica -99 -99 -99
-duza_osmiorniczka -99 -99 -99
-duza_papryczka -99 -99 -99
-duza_papugoryba -99 -99 -99
-duza_perloplaw -99 -99 -99
-duza_perlowysmok -99 -99 -99
-duza_petarda -99 -99 -99
-duza_pingwin -99 -99 -99
-duza_pirat -99 -99 -99
-duza_plaszczka -99 -99 -99
-duza_plotka -99 -99 -99
-duza_pokolec -99 -99 -99
-duza_polykacz -99 -99 -99
-duza_posejdon -99 -99 -99
-duza_pstrag -99 -99 -99
-duza_rafogrzbiet -99 -99 -99
-duza_rekin -99 -99 -99
-duza_renifer -99 -99 -99
-duza_rogatnica -99 -99 -99
-duza_rozgwiazda -99 -99 -99
-duza_rumak -99 -99 -99
-duza_salamandra -99 -99 -99
-duza_samoglow -99 -99 -99
-duza_samuraj -99 -99 -99
-duza_siekiernik -99 -99 -99
-duza_skarbnik -99 -99 -99
-duza_skarbonka -99 -99 -99
-duza_skorpion -99 -99 -99
-duza_skrzydlica -99 -99 -99
-duza_sledz -99 -99 -99
-duza_smierdziuszek -99 -99 -99
-duza_smoczek -99 -99 -99
-duza_smokwawelski -99 -99 -99
-duza_smutas -99 -99 -99
-duza_sniezynka -99 -99 -99
-duza_soplowka -99 -99 -99
-duza_starybut -99 -99 -99
-duza_sum -99 -99 -99
-duza_swieczka -99 -99 -99
-duza_swietlik -99 -99 -99
-duza_szaszlyk -99 -99 -99
-duza_szczupak -99 -99 -99
-duza_szklana -99 -99 -99
-duza_szprotka -99 -99 -99
-duza_sztabka -99 -99 -99
-duza_tasza -99 -99 -99
-duza_trabka -99 -99 -99
-duza_ufo -99 -99 -99
-duza_ustnik -99 -99 -99
-duza_wegielek -99 -99 -99
-duza_wegorz -99 -99 -99
-duza_wstaznik -99 -99 -99
-duza_zapalka -99 -99 -99
-duza_zebacz -99 -99 -99
-duza_zmijowiec -99 -99 -99
-duza_zolwik -99 -99 -99
-duza_zolwwulkan -99 -99 -99
-duzy_cien_amfornik -99 -99 -99
-duzy_cien_ananasek -99 -99 -99
-duzy_cien_aniolek -99 -99 -99
-duzy_cien_armata -99 -99 -99
-duzy_cien_atlantyda -99 -99 -99
-duzy_cien_baczek -99 -99 -99
-duzy_cien_balwanek -99 -99 -99
-duzy_cien_bazaltowiec -99 -99 -99
-duzy_cien_blazenek -99 -99 -99
-duzy_cien_bojownik -99 -99 -99
-duzy_cien_bokser -99 -99 -99
-duzy_cien_butelkowiec -99 -99 -99
-duzy_cien_charybda -99 -99 -99
-duzy_cien_chetonik -99 -99 -99
-duzy_cien_ciernik -99 -99 -99
-duzy_cien_cyklon -99 -99 -99
-duzy_cien_dorsz -99 -99 -99
-duzy_cien_duszek -99 -99 -99
-duzy_cien_dymek -99 -99 -99
-duzy_cien_feniks -99 -99 -99
-duzy_cien_fladra -99 -99 -99
-duzy_cien_futrzak -99 -99 -99
-duzy_cien_gladiator -99 -99 -99
-duzy_cien_golec -99 -99 -99
-duzy_cien_gorgona -99 -99 -99
-duzy_cien_grzanka -99 -99 -99
-duzy_cien_igla -99 -99 -99
-duzy_cien_iskierka -99 -99 -99
-duzy_cien_jezowiec -99 -99 -99
-duzy_cien_kalmar -99 -99 -99
-duzy_cien_kapitan -99 -99 -99
-duzy_cien_karmazyn -99 -99 -99
-duzy_cien_karp -99 -99 -99
-duzy_cien_klucznik -99 -99 -99
-duzy_cien_kociolek -99 -99 -99
-duzy_cien_kometa -99 -99 -99
-duzy_cien_kominiarz -99 -99 -99
-duzy_cien_konik -99 -99 -99
-duzy_cien_korsarz -99 -99 -99
-duzy_cien_kosmonauta -99 -99 -99
-duzy_cien_kosterka -99 -99 -99
-duzy_cien_kostka -99 -99 -99
-duzy_cien_kowal -99 -99 -99
-duzy_cien_krab -99 -99 -99
-duzy_cien_krabsniezny -99 -99 -99
-duzy_cien_krakenek -99 -99 -99
-duzy_cien_kranik -99 -99 -99
-duzy_cien_krewetka -99 -99 -99
-duzy_cien_krolowasniegu -99 -99 -99
-duzy_cien_ksiezyc -99 -99 -99
-duzy_cien_lampion -99 -99 -99
-duzy_cien_langusta -99 -99 -99
-duzy_cien_latarnik -99 -99 -99
-duzy_cien_leszcz -99 -99 -99
-duzy_cien_lisciasty -99 -99 -99
-duzy_cien_lodolamacz -99 -99 -99
-duzy_cien_lodowka -99 -99 -99
-duzy_cien_lodzik -99 -99 -99
-duzy_cien_lyzwiarka -99 -99 -99
-duzy_cien_makrela -99 -99 -99
-duzy_cien_mamut -99 -99 -99
-duzy_cien_mandaryn -99 -99 -99
-duzy_cien_meduza -99 -99 -99
-duzy_cien_midas -99 -99 -99
-duzy_cien_miecznik -99 -99 -99
-duzy_cien_mimik -99 -99 -99
-duzy_cien_moneciak -99 -99 -99
-duzy_cien_najezka -99 -99 -99
-duzy_cien_nakrecana -99 -99 -99
-duzy_cien_nietoperek -99 -99 -99
-duzy_cien_nurek -99 -99 -99
-duzy_cien_obsydianek -99 -99 -99
-duzy_cien_ogorek -99 -99 -99
-duzy_cien_okon -99 -99 -99
-duzy_cien_osciak -99 -99 -99
-duzy_cien_osmiornica -99 -99 -99
-duzy_cien_osmiorniczka -99 -99 -99
-duzy_cien_papryczka -99 -99 -99
-duzy_cien_papugoryba -99 -99 -99
-duzy_cien_perloplaw -99 -99 -99
-duzy_cien_perlowysmok -99 -99 -99
-duzy_cien_petarda -99 -99 -99
-duzy_cien_pingwin -99 -99 -99
-duzy_cien_pirat -99 -99 -99
-duzy_cien_plaszczka -99 -99 -99
-duzy_cien_plotka -99 -99 -99
-duzy_cien_pokolec -99 -99 -99
-duzy_cien_polykacz -99 -99 -99
-duzy_cien_posejdon -99 -99 -99
-duzy_cien_pstrag -99 -99 -99
-duzy_cien_rafogrzbiet -99 -99 -99
-duzy_cien_rekin -99 -99 -99
-duzy_cien_renifer -99 -99 -99
-duzy_cien_rogatnica -99 -99 -99
-duzy_cien_rozgwiazda -99 -99 -99
-duzy_cien_rumak -99 -99 -99
-duzy_cien_salamandra -99 -99 -99
-duzy_cien_samoglow -99 -99 -99
-duzy_cien_samuraj -99 -99 -99
-duzy_cien_siekiernik -99 -99 -99
-duzy_cien_skarbnik -99 -99 -99
-duzy_cien_skarbonka -99 -99 -99
-duzy_cien_skorpion -99 -99 -99
-duzy_cien_skrzydlica -99 -99 -99
-duzy_cien_sledz -99 -99 -99
-duzy_cien_smierdziuszek -99 -99 -99
-duzy_cien_smoczek -99 -99 -99
-duzy_cien_smokwawelski -99 -99 -99
-duzy_cien_smutas -99 -99 -99
-duzy_cien_sniezynka -99 -99 -99
-duzy_cien_soplowka -99 -99 -99
-duzy_cien_starybut -99 -99 -99
-duzy_cien_sum -99 -99 -99
-duzy_cien_swieczka -99 -99 -99
-duzy_cien_swietlik -99 -99 -99
-duzy_cien_szaszlyk -99 -99 -99
-duzy_cien_szczupak -99 -99 -99
-duzy_cien_szklana -99 -99 -99
-duzy_cien_szprotka -99 -99 -99
-duzy_cien_sztabka -99 -99 -99
-duzy_cien_tasza -99 -99 -99
-duzy_cien_trabka -99 -99 -99
-duzy_cien_ufo -99 -99 -99
-duzy_cien_ustnik -99 -99 -99
-duzy_cien_wegielek -99 -99 -99
-duzy_cien_wegorz -99 -99 -99
-duzy_cien_wstaznik -99 -99 -99
-duzy_cien_zapalka -99 -99 -99
-duzy_cien_zebacz -99 -99 -99
-duzy_cien_zmijowiec -99 -99 -99
-duzy_cien_zolwik -99 -99 -99
-duzy_cien_zolwwulkan -99 -99 -99
-dymek 20 9 7
-feniks 24.2 23.1 7.4
-fladra 15.1 5.2 11.3
-futrzak 18.4 12 9.3
-gladiator 23.0 20 12.1
-golec 18.2 9.4 8.3
-gorgona 9 20 7
-grzanka 16.4 16 7.3
-igla 23 8.3 5.9
-iskierka 20 11.0 7.1
-jezowiec 12.4 13.9 12.4
-kalmar 23 11.0 5.5
-kapitan 21.6 20 10
-karmazyn 16.4 13 9.9
-karp 19.1 14.3 10.7
-klucznik 23 11.5 3
-kociolek 16 16 10.1
-kometa 22 11.1 8.5
-kominiarz 19.4 22.3 5.2
-konik 11 15.4 3.8
-korsarz 23.9 19.4 12
-kosmonauta 20.4 13.6 11.0
-kosterka 15.5 10.3 10.4
-kostka 15.4 8 9
-kowal 21 18 12
-krab 18.2 7.4 15.0
-krabsniezny 19 13.3 13.2
-krakenek 17 23 14.2
-kranik 19.6 18 9.7
-krewetka 20.1 9.8 5.6
-krolowasniegu 23.0 19.0 11.6
-ksiezyc 23.8 23.5 15.8
-lampion 8.1 22 8.1
-langusta 22.8 13.7 8.9
-latarnik 14.2 11.5 10.7
-leszcz 17.4 15.2 7.6
-lisciasty 23.5 18.5 3.8
-lodolamacz 23 19 12.1
-lodowka 16.6 15.3 11.3
-lodzik 23.6 10.6 6
-lyzwiarka 15.4 10 7.2
-makrela 18.8 8.0 7.0
-mamut 23.8 17.0 14.1
-mandaryn 14.9 13.0 12.6
-meduza 9.0 10.9 9.2
-midas 22.0 16 8.9
-miecznik 22.5 13.0 8.7
-mimik 15 13 7
-moneciak 17.5 13.9 7.2
-najezka 12.6 10.2 12.2
-nakrecana 20.1 17.7 10.7
-nietoperek 19.2 18.9 10.3
-nurek 17.3 21 9.8
-obsydianek 24.1 14.0 5.1
-ogorek 21.4 8 6
-okon 16.5 12.1 8.6
-osciak 21.6 10 5
-osmiornica 13.3 13 12.9
-osmiorniczka 12.6 16.0 12.7
-papryczka 22 10.6 7.6
-papugoryba 21.1 13.0 11.0
-perloplaw 17.7 17.7 15.3
-perlowysmok 24.0 21.1 6.2
-petarda 24 11.0 10.6
-pingwin 11 21 11.8
-pirat 20.4 13.5 13.9
-plaszczka 23.2 4.7 18.3
-plotka 16.9 10.1 8.6
-pokolec 17.0 11.1 8.1
-polykacz 23 13 6
-posejdon 21.6 22 10
-pstrag 16.9 9.5 8.6
-rafogrzbiet 21.7 15.6 14.0
-rekin 21.1 12.9 12.6
-renifer 20.1 18 7
-rogatnica 18.1 13.2 7.9
-rozgwiazda 15.9 6.2 15.7
-rumak 24.5 23 5
-salamandra 23.7 6 11.9
-samoglow 15.1 21.8 9.7
-samuraj 21 21 7
-siekiernik 14.2 12.2 5
-skarbnik 18.6 11.3 9.3
-skarbonka 19.4 17.1 13.1
-skorpion 22 17.2 10.3
-skrzydlica 15.9 16.9 10.9
-sledz 17.7 8.1 7.0
-smierdziuszek 16.0 19 8.4
-smoczek 21 12.2 7.0
-smokwawelski 24 22 8.0
-smutas 18.4 10.5 12.8
-sniezynka 17.0 5 15.4
-soplowka 16.5 12 8.2
-starybut 17.4 16 6
-sum 23.0 8.4 11.9
-swieczka 15.4 23 7.8
-swietlik 15 14.4 5.2
-szaszlyk 23 8.1 6.1
-szczupak 22 8.5 7.0
-szklana 17.4 13.0 4.1
-szprotka 16.0 10.8 4.5
-sztabka 19.2 12.4 11.4
-tasza 13.4 9 10.0
-trabka 21.4 7.7 6.6
-ufo 13.6 17.0 13.6
-ustnik 19.0 20.0 6.3
-wegielek 14.4 12 10.7
-wegorz 20.5 6.2 4.6
-wstaznik 21.5 9.4 2.7
-zapalka 22.5 13 5.6
-zebacz 23 11.4 9.4
-zmijowiec 23.1 16 4.0
-zolwik 18.1 6.7 17.8
-zolwwulkan 20 22 14
+# fish, half its length, height and width in pixels, and how far behind and above its middle a hand holds its tail (resourcepack/lowisko_home.py)
+amfornik 10 17.2 9 7.5 -8.2
+amonit 23.5 23.7 7.1 20.2 -7.0
+ananasek 19.4 12.0 10.7 16.9 -8.7
+aniolek 16.0 21.0 11.8 13.5 -0.4
+armata 20.3 19.6 14.2 8.9 -9.7
+atlantyda 22.2 18 17.4 19.7 -5.9
+baczek 19.4 18.0 15.8 16.9 -6.1
+balwanek 22 13 8 15.9 -8.6
+bazaltowiec 16.4 18 10.9 13.9 -7.0
+blazenek 14.3 10.3 10.1 11.8 -7.6
+bojownik 23.2 17.2 7.6 20.7 -11.8
+bokser 17.1 11.4 14.1 8.8 -5.9
+butelkowiec 19.1 11.4 11.7 14.9 -8.1
+charybda 20.6 17.0 22.5 16.6 -1.1
+chetonik 14.1 12.2 5.8 10.9 -7.8
+ciernik 12.3 9.0 6.8 9.8 -5.0
+cyklon 11.8 19.9 11.4 8.3 -9.0
+dorsz 18.9 9.3 8.6 16.4 -6.3
+duszek 16.2 18 10 13.7 -9.5
+dymek 20 9 7 17.5 2.0
+feniks 24.2 23.1 7.4 21.7 -16.8
+fladra 15.1 5.2 11.3 12.6 0.4
+futrzak 18.4 12 9.3 15.9 -9.2
+gladiator 23.0 20 12.1 18.3 -9.9
+golec 18.2 9.4 8.3 15.7 -9.3
+gorgona 9 20 7 6.5 -17.0
+grzanka 16.4 16 7.3 13.9 -7.0
+ichtiozaur 24.0 18.6 19.9 21.5 -15.3
+igla 23 8.3 5.9 19.4 -8.3
+iskierka 20 11.0 7.1 17.5 -1.0
+jezowiec 12.4 13.9 12.4 9.9 -8.0
+kaczka 20.4 17.2 11.1 17.2 -6.0
+kalmar 23 11.0 5.5 20.5 -4.0
+kapitan 21.6 20 10 19.1 -10.5
+karmazyn 16.4 13 9.9 13.9 -7.0
+karp 19.1 14.3 10.7 16.6 -10.8
+klucznik 23 11.5 3 20.5 -9.0
+kociolek 16 16 10.1 10.5 -10.4
+kometa 22 11.1 8.5 19.5 -5.0
+kominiarz 19.4 22.3 5.2 16.9 -5.1
+konik 11 15.4 3.8 6.6 -2.9
+korsarz 23.9 19.4 12 21.4 -8.9
+kosmonauta 20.4 13.6 11.0 17.9 -11.1
+kosterka 15.5 10.3 10.4 13.0 -6.0
+kostka 15.4 8 9 12.9 -7.0
+kowal 21 18 12 8.5 -6.0
+krab 18.2 7.4 15.0 7.6 -4.3
+krabsniezny 19 13.3 13.2 15.3 -13.3
+krakenek 17 23 14.2 13.9 -8.3
+kranik 19.6 18 9.7 15.9 -8.1
+krewetka 20.1 9.8 5.6 10.0 -9.8
+krolowasniegu 23.0 19.0 11.6 20.5 -15.3
+ksiezyc 23.8 23.5 15.8 21.3 3.7
+lampion 8.1 22 8.1 5.6 -22.0
+langusta 22.8 13.7 8.9 19.2 -8.5
+latarnik 14.2 11.5 10.7 11.7 -7.3
+leszcz 17.4 15.2 7.6 14.9 -9.5
+lisciasty 23.5 18.5 3.8 21.0 -6.3
+lodolamacz 23 19 12.1 19.7 -9.3
+lodowka 16.6 15.3 11.3 14.1 -8.1
+lodzik 23.6 10.6 6 10.1 -6.8
+lyzwiarka 15.4 10 7.2 12.9 -8.1
+makrela 18.8 8.0 7.0 16.3 -8.0
+mamut 23.8 17.0 14.1 20.3 -10.8
+mandaryn 14.9 13.0 12.6 12.4 -8.0
+meduza 9.0 10.9 9.2 6.5 -9.2
+midas 22.0 16 8.9 19.5 -15.6
+miecznik 22.5 13.0 8.7 16.5 -10.4
+mimik 15 13 7 8.5 -10.0
+moneciak 17.5 13.9 7.2 15.0 -7.0
+najezka 12.6 10.2 12.2 10.1 -5.0
+nakrecana 20.1 17.7 10.7 17.6 -10.7
+nietoperek 19.2 18.9 10.3 16.7 3.1
+nurek 17.3 21 9.8 14.8 -9.2
+obsydianek 24.1 14.0 5.1 17.9 -10.3
+ogorek 21.4 8 6 18.9 -5.9
+okon 16.5 12.1 8.6 14.0 -7.4
+osciak 21.6 10 5 19.1 -9.6
+osmiornica 13.3 13 12.9 10.8 -10.2
+osmiorniczka 12.6 16.0 12.7 10.1 -9.6
+papryczka 22 10.6 7.6 15.4 -10.6
+papugoryba 21.1 13.0 11.0 18.6 -10.3
+paszcza 24.0 19.8 19.2 21.5 -11.4
+perloplaw 17.7 17.7 15.3 15.2 -5.4
+perlowysmok 24.0 21.1 6.2 21.5 -7.4
+petarda 24 11.0 10.6 21.5 -8.0
+pingwin 11 21 11.8 7.5 -12.0
+pirat 20.4 13.5 13.9 17.9 -11.5
+plaszczka 23.2 4.7 18.3 20.7 -1.9
+plezjozaur 23.6 21.4 21.0 21.1 -1.7
+plotka 16.9 10.1 8.6 14.4 -8.1
+pokolec 17.0 11.1 8.1 14.5 -9.1
+polykacz 23 13 6 20.5 1.8
+posejdon 21.6 22 10 19.1 -13.5
+pstrag 16.9 9.5 8.6 14.4 -7.0
+rafogrzbiet 21.7 15.6 14.0 19.2 -10.8
+rekin 21.1 12.9 12.6 18.6 -4.3
+renifer 20.1 18 7 17.6 -9.3
+rogatnica 18.1 13.2 7.9 15.6 -7.5
+rozgwiazda 15.9 6.2 15.7 11.5 -1.7
+rumak 24.5 23 5 22.0 -11.5
+salamandra 23.7 6 11.9 21.1 -0.1
+samoglow 15.1 21.8 9.7 9.0 -20.8
+samuraj 21 21 7 18.5 -7.2
+siekiernik 14.2 12.2 5 11.7 -6.0
+skarbnik 18.6 11.3 9.3 8.7 -5.7
+skarbonka 19.4 17.1 13.1 16.9 -8.1
+skorpion 22 17.2 10.3 16.0 -2.6
+skrzydlica 15.9 16.9 10.9 13.4 -7.6
+sledz 17.7 8.1 7.0 15.2 -7.0
+smierdziuszek 16.0 19 8.4 13.5 -8.2
+smoczek 21 12.2 7.0 18.5 -1.5
+smokwawelski 24 22 8.0 20.8 -0.7
+smutas 18.4 10.5 12.8 15.9 -7.0
+sniezynka 17.0 5 15.4 14.5 -1.3
+soplowka 16.5 12 8.2 14.0 -7.0
+starybut 17.4 16 6 14.9 -9.7
+sum 23.0 8.4 11.9 20.5 -5.0
+swieczka 15.4 23 7.8 12.9 -7.0
+swietlik 15 14.4 5.2 11.9 -5.9
+szaszlyk 23 8.1 6.1 20.5 -7.8
+szczupak 22 8.5 7.0 17.0 -7.8
+szklana 17.4 13.0 4.1 14.9 -8.1
+szprotka 16.0 10.8 4.5 13.5 -8.2
+sztabka 19.2 12.4 11.4 16.7 -12.4
+tasza 13.4 9 10.0 10.9 -5.3
+trabka 21.4 7.7 6.6 18.9 -7.7
+trylobit 24.3 7.5 17.2 21.2 -1.5
+ufo 13.6 17.0 13.6 11.1 -16.5
+ustnik 19.0 20.0 6.3 16.5 -20.0
+wegielek 14.4 12 10.7 11.9 -5.9
+wegorz 20.5 6.2 4.6 18.0 1.6
+wstaznik 21.5 9.4 2.7 19.0 -2.9
+zapalka 22.5 13 5.6 20.0 -7.0
+zebacz 23 11.4 9.4 20.5 -3.0
+zmijowiec 23.1 16 4.0 20.6 -6.9
+zolwik 18.1 6.7 17.8 12.1 -1.1
+zolwwulkan 20 22 14 14.5 -4.6

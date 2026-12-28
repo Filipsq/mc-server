@@ -9,7 +9,7 @@ A colour is "#rrggbb". With "~120" behind it one can look through the cube (0 is
 behind that it shines in the dark (1 to 15).
 
 The first eight fish of Port Latarnia are here and the other sixteen in lowisko_fish.py; every other island has its own
-file, lowisko_fish_<island>.py. The joint of every fish is also written to lowisko_ryby.json, which FishTest compares
+file, lowisko_fish_<island>.py, and so have the guests and the oldest fish. The joint of every fish is also written to lowisko_ryby.json, which FishTest compares
 with Species.java.
 
 Run it alone (python3 resourcepack/lowisko.py) to make only these files again.
@@ -617,11 +617,12 @@ def shown(sculptures, wide, high, lift):
                     "translation": [round(-(max(across) + min(across)) / 2 * scale, 2), round(lift - (max(up) + min(up)) / 2 * scale, 2), 0]}}
 
 
-def icons(g, species, large, picture):
+def icons(g, species, large, picture, mutations):
     """The pictures of a fish for the windows, plain, in every mutation and as a dark shadow: ikona_ for a slot, and duza_
     for its own page of the klaser. The small one needs no models of its own, because how it is shown in a window is written
-    in the models that swim; the large one inherits their shape."""
-    parts, looks = ("cialo", "ogon"), {None: picture} | {m: f"{picture}_{m}" for m in MUTATIONS}
+    in the models that swim; the large one inherits their shape. In the water the dark one swims in two parts, and the plugin
+    makes it darker the nearer it comes to the top (Java: Shade.java)."""
+    parts, looks = ("cialo", "ogon"), {None: picture} | {m: f"{picture}_{m}" for m in mutations}
     path = f"mchosting:item/{FOLDER}/"
 
     def item(name, models, **more):
@@ -641,12 +642,15 @@ def icons(g, species, large, picture):
     for part in parts:
         child(f"cien_{species}_{part}", f"{species}_{part}", "paleta_cien")
         child(f"duzy_cien_{species}_{part}", f"duza_{species}_{part}", "paleta_cien")
+        g.write_json({"model": {"type": "minecraft:model", "model": path + f"cien_{species}_{part}",
+                                "tints": [{"type": "minecraft:custom_model_data", "index": 0, "default": 0xFFFFFF}]}},
+                     "items", FOLDER, f"cien_{species}_{part}.json", compact=True)
     item(f"cien_{species}", [f"cien_{species}_{part}" for part in parts])
     item(f"duzy_cien_{species}", [f"duzy_cien_{species}_{part}" for part in parts], oversized_in_gui=True)
 
 
-def page(g, name, fish, table):
-    """All fish of one island with the pictures that hold their colours."""
+def page(g, name, fish, table, mutations=MUTATIONS):
+    """All fish of one page of the album with the pictures that hold their colours."""
     from PIL import Image
 
     palette, picture = Palette(), "paleta" + (f"_{name}" if name else "")
@@ -661,15 +665,18 @@ def page(g, name, fish, table):
             assert all(-24 <= v <= 23 for cube in cubes for v in cube), f"{species} is too big for a model"
             sculptures[part] = model(cubes, palette, picture, slats)
             assert all(-16 <= v <= 32 for box in sculptures[part]["elements"] for v in box["from"] + box["to"]), f"{species} is too big"
+            for box in sculptures[part]["elements"]:
+                for face in box["faces"].values():
+                    face["tintindex"] = 0  # only the shadow in the water has a tint, see icons
         # In a slot there is room for the gems of the klaser below the fish; the large one is lower than its slot.
         small, large = shown(sculptures.values(), 15.6, 13.2, 1.3), shown(sculptures.values(), 40, 27, -8.5)
-        icons(g, species, large, picture)
+        icons(g, species, large, picture, mutations)
         for part, sculpture in sculptures.items():
             sculpture["display"] = small
             file = f"{species}_{part}"
             table[species]["faces"] += sum(len(e["faces"]) for e in sculpture["elements"])
             g.write_json(sculpture, "models", "item", FOLDER, file + ".json", compact=True)
-            for mutation in (None, *MUTATIONS):
+            for mutation in (None, *mutations):
                 own = file + (f"_{mutation}" if mutation else "")
                 if mutation:
                     g.write_json({"parent": f"mchosting:item/{FOLDER}/{file}",
@@ -680,7 +687,7 @@ def page(g, name, fish, table):
         row = table[species]
         print(f"{species:14} joint {row['pivot']:3}  {row['faces']:4} faces")
     print(f"{picture}: {len(palette.cells)} colours of 256")
-    for mutation in (None, *MUTATIONS):
+    for mutation in (None, *mutations):
         image = Image.new("RGBA", (16, 16), (0, 0, 0, 255))
         for colour, i in palette.cells.items():
             image.putpixel((i % 16, i // 16), recolour(colour, mutation))
@@ -688,7 +695,8 @@ def page(g, name, fish, table):
 
 
 # What a rare fish brings out of the water with it (Java: Fanfare.java): the light and the deep tone of every rarity.
-LIGHTS = {"epicka": ("#e3c2ff", "#b45cff"), "legendarna": ("#fff0b0", "#ffb51f"), "mityczna": ("#ffc9da", "#ff4f86")}
+LIGHTS = {"epicka": ("#e3c2ff", "#b45cff"), "legendarna": ("#fff0b0", "#ffb51f"), "mityczna": ("#ffc9da", "#ff4f86"),
+          "pradawna": ("#ffd9a8", "#ff6a1f"), "sekretna": ("#ffffff", "#8fd8ff")}
 
 
 def beam(palette, light, deep):
@@ -777,6 +785,7 @@ def build(g):
     for island in ISLANDS:
         page(g, island, importlib.import_module(f"lowisko_fish_{island}").FISH, table)
     page(g, "goscie", importlib.import_module("lowisko_fish_goscie").FISH, table)
+    page(g, "pradawne", importlib.import_module("lowisko_fish_pradawne").FISH, table, ())
     # FishTest compares the joints with Species.java.
     g.write_json(table, "lowisko_ryby.json", base=os.path.dirname(os.path.abspath(__file__)))
     shadow(g)

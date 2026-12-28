@@ -41,6 +41,7 @@ final class Occasions implements Part {
     private static final class Guest {
         private final Herald herald = new Herald();
         private BossBar bar;
+        private boolean quiet;
     }
 
     private final Map<UUID, Guest> guests = new HashMap<>();
@@ -146,7 +147,7 @@ final class Occasions implements Part {
                 player.sendMessage(Texts.text(Notices.over(guest.herald.entry().occasion(), entry, ahead)));
             case NOTHING -> {}
         }
-        if (entry.told(second) && entry.away(player.getX(), player.getZ()) < NEAR) {
+        if (!guest.quiet && entry.told(second) && entry.away(player.getX(), player.getZ()) < NEAR) {
             if (guest.bar == null) {
                 guest.bar = BossBar.bossBar(Component.empty(), 1, BossBar.Color.WHITE, BossBar.Overlay.PROGRESS);
                 player.showBossBar(guest.bar);
@@ -172,6 +173,17 @@ final class Occasions implements Part {
             case GWIAZDY -> BossBar.Color.PURPLE;
             case WIR -> BossBar.Color.GREEN;
         };
+    }
+
+    /** Whether the top of the screen belongs to something else for a while: the signs of a {@link Tussle}. */
+    void quiet(Player player, boolean on) {
+        Guest guest = guests.get(player.getUniqueId());
+        if (guest != null) {
+            guest.quiet = on;
+            if (on) {
+                away(player, guest);
+            }
+        }
     }
 
     private static void away(Player player, Guest guest) {

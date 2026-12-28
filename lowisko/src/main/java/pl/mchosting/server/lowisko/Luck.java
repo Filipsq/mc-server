@@ -3,10 +3,10 @@ package pl.mchosting.server.lowisko;
 import java.util.random.RandomGenerator;
 
 /**
- * Luck is one number: by how many percent rare, epic, legendary and mythic fish bite more often. It is the sum of
+ * Luck is one number: by how many percent rare fish and all better ones bite more often. It is the sum of
  * the luck of the rod, of the {@link Lure}, of the pages of the album, of fresh bait and of {@link Skill#HACZYK}, and never more than
  * {@link #MOST}, which doubles those chances. Only a good place comes on top of that, see {@link Grounds}. What they gain is taken
- * from the common fish; uncommon fish stay as they are.
+ * from the common fish, and when those get few, from the uncommon ones as well.
  */
 final class Luck {
 
@@ -15,6 +15,9 @@ final class Luck {
 
     /** The most luck there is, at the best place of the sea: four times the chance. */
     static final int TOP = 300;
+
+    /** Of a hundred fish that are not even rare never more than this many are uncommon. */
+    private static final int UNCOMMON = 60;
 
     /** Near an island so many fish of a hundred are uncommon; the others are common, and there is nothing else. */
     static final int SMALL = 20;
@@ -40,16 +43,16 @@ final class Luck {
 
     /** The chance of a rarity with this much luck, in parts of {@link #ALL}. */
     static int chance(Rarity rarity, int luck) {
-        if (rarity != Rarity.ZWYKLA) {
-            return rarity.weight * (rarity == Rarity.NIEZWYKLA ? 100 : 100 + Math.clamp(luck, 0, TOP));
+        int more = 100 + Math.clamp(luck, 0, TOP);
+        if (rarity.compareTo(Rarity.RZADKA) >= 0) {
+            return rarity.chance * more;
         }
-        int others = 0;
-        for (Rarity other : Rarity.values()) {
-            if (other != Rarity.ZWYKLA) {
-                others += chance(other, luck);
-            }
+        int left = ALL;
+        for (Rarity better : Rarity.values()) {
+            left -= better.compareTo(Rarity.RZADKA) >= 0 ? better.chance * more : 0;
         }
-        return ALL - others;
+        int uncommon = Math.min(Rarity.NIEZWYKLA.chance * 100, left / 100 * UNCOMMON);
+        return rarity == Rarity.NIEZWYKLA ? uncommon : left - uncommon;
     }
 
     /** The rarity of the next fish near an island, for everybody the same. */

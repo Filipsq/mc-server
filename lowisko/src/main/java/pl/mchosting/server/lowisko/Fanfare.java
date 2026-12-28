@@ -12,14 +12,17 @@ import org.bukkit.World;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Vector;
 import org.joml.Matrix4f;
 
 /**
  * What a very rare fish brings out of the water with it: a column of light, rings that run over the water and, for the
- * two rarest kinds, a wheel of light that turns behind the fish while it is shown; a mythic one has two of them.
- * Everyone around sees it.
+ * rarest kinds, a wheel of light that turns behind the fish while it is shown; from a mythic one on there are two of them.
+ * Everyone around sees the light and the rings. The wheel is only there for the angler: it is made for the place from which
+ * they look, and somebody who stands behind it would see nothing else.
  *
  * <p>The models are made by resourcepack/lowisko.py. The game itself draws everything between two poses, so each of
  * them is only told where to go.
@@ -38,6 +41,9 @@ final class Fanfare {
 
     private static final int NEXT_RIPPLE = 6;
 
+    /** The rarest fish of all has as many rings as a mythic one and one more. */
+    private static final int MOST = 6;
+
     /** The column opens and closes so fast. */
     private static final int OPEN = 7;
 
@@ -52,6 +58,8 @@ final class Fanfare {
     /** A wheel is told where to turn this often. */
     private static final int BEAT = 4;
 
+    private final Plugin plugin;
+    private final Player player;
     private final Rarity rarity;
     private final int rings;
     private final Location water;
@@ -72,9 +80,20 @@ final class Fanfare {
      * @param end the tick in which it goes away
      * @param models false when players do not have to use the pack: then there are only particles
      */
-    Fanfare(Rarity rarity, Location water, Location stage, Location eye, int jump, int end, boolean models) {
+    Fanfare(
+            Plugin plugin,
+            Player player,
+            Rarity rarity,
+            Location water,
+            Location stage,
+            Location eye,
+            int jump,
+            int end,
+            boolean models) {
+        this.plugin = plugin;
+        this.player = player;
         this.rarity = rarity;
-        this.rings = 3 + rarity.ordinal() - Rarity.EPICKA.ordinal();
+        this.rings = Math.min(MOST, 3 + rarity.ordinal() - Rarity.EPICKA.ordinal());
         this.water = water.clone();
         this.water.setPitch(0);
         this.stage = stage.clone();
@@ -98,7 +117,8 @@ final class Fanfare {
         if (now < jump) {
             sparks(now);
         } else if (now == jump) {
-            stage.getWorld().spawnParticle(Particle.FIREWORK, stage, 10 * rings, 0.3, 0.3, 0.3, 0.12);
+            // From behind the fish: a spark right before the eyes would be a white square over everything.
+            stage.getWorld().spawnParticle(Particle.FIREWORK, behind, 10 * rings, 0.4, 0.4, 0.4, 0.12);
         }
         if (!models) {
             return;
@@ -133,7 +153,7 @@ final class Fanfare {
     /** The column grows out of the water, stands until the fish has arrived and closes again. */
     private void shine(int now) {
         if (now == 0) {
-            beam = spawn(BEAM, water, column(0.05f));
+            beam = spawn(BEAM, water, column(0.05f), true);
         } else if (now == 2) {
             glide(beam, column(1), OPEN);
         } else if (now == jump) {
@@ -149,7 +169,7 @@ final class Fanfare {
 
     private void ripple(int now) {
         if (now % NEXT_RIPPLE == 0 && now / NEXT_RIPPLE < rings) {
-            ripples.add(spawn(RING, water, new Matrix4f().scale(0.12f, 0.5f, 0.12f)));
+            ripples.add(spawn(RING, water, new Matrix4f().scale(0.12f, 0.5f, 0.12f), true));
         }
         for (int i = 0; i < ripples.size(); i++) {
             int age = now - i * NEXT_RIPPLE;
@@ -166,8 +186,10 @@ final class Fanfare {
     /** The wheels burst open when the fish arrives, breathe behind it and close when it goes. */
     private void turn(int now) {
         if (now == jump - 2) {
-            for (int i = 0; i < (rarity == Rarity.MITYCZNA ? 2 : 1); i++) {
-                wheels.add(spawn(WHEEL, behind, wheel(i, now, 0.05f)));
+            for (int i = 0; i < (rarity.compareTo(Rarity.MITYCZNA) >= 0 ? 2 : 1); i++) {
+                ItemDisplay wheel = spawn(WHEEL, behind, wheel(i, now, 0.05f), false);
+                player.showEntity(plugin, wheel);
+                wheels.add(wheel);
             }
         } else if (now % BEAT == 0) {
             float size = now >= end ? 0.02f : 1.85f + 0.08f * (float) Math.sin(now * 0.15);
@@ -185,13 +207,14 @@ final class Fanfare {
                 .scale(which == 0 ? size : size * 0.7f);
     }
 
-    private ItemDisplay spawn(String part, Location at, Matrix4f pose) {
+    private ItemDisplay spawn(String part, Location at, Matrix4f pose, boolean everybody) {
         // Not a block: the game draws glass only for items, or for blocks that are glass themselves.
         ItemStack item = new ItemStack(Material.COD);
         String name = model(part, rarity);
         item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", name)));
         ItemDisplay display = at.getWorld().spawn(at, ItemDisplay.class, made -> {
             made.setPersistent(false);
+            made.setVisibleByDefault(everybody);
             made.setItemStack(item);
             made.setBrightness(new Display.Brightness(15, 15));
             made.setTransformationMatrix(pose);

@@ -56,7 +56,7 @@ enum Wish {
     /** The commonest fish of these waters that is missing in the album. */
     static Optional<Species> missing(Journal journal, Island island) {
         return Arrays.stream(Species.values())
-                .filter(species -> species.island == island)
+                .filter(species -> species.page() == Page.of(island))
                 .filter(species -> !journal.album.page(island).containsKey(species.id()))
                 .min(Comparator.comparing(species -> species.rarity));
     }

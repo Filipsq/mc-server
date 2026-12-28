@@ -1,7 +1,9 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
@@ -13,6 +15,7 @@ import org.bukkit.Particle;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
@@ -76,6 +79,7 @@ final class Angler {
     private Fish fish;
     private Fish ordered;
     private Reel reel;
+    private Tussle tussle;
     private Duel duel;
     private Vector cast;
     private FightLevel level = FightLevel.SREDNI;
@@ -105,13 +109,27 @@ final class Angler {
     private boolean snapped;
     private boolean yanked;
     private final Knack knack = new Knack();
+
+    /** What takes the hook next, as soon as it is on its way to it, and what the rod had counted before. */
     private Knack.Bite bite;
+
+    private Knack.Count before;
+
+    /** Its shadow; a fish that has not been caught swims away with it. */
+    private Lurker lurker;
+
     private FishShow show;
 
     /** The second fish of two hooks is shown when the first one is gone. */
     private Supplier<FishShow> next;
 
     private ChestShow chest;
+
+    /** The fight with a better fish, and for a moment after it the way back into the head. */
+    private TussleShow scene;
+
+    /** How often every order of such a fight has come; the first times it is explained. */
+    private final Map<Order, Integer> known = new EnumMap<>(Order.class);
 
     Angler(LowiskoPlugin game, Player player, Journal journal) {
         this.game = game;
@@ -124,9 +142,14 @@ final class Angler {
         jumping(true);
     }
 
-    /** The next fish that bites, for trying them out. */
-    void order(Species species, Optional<Mutation> mutation) {
-        ordered = Fish.of(species, mutation, random);
+    /**
+     * The next fish that bites, for trying them out.
+     *
+     * @param weight empty for whatever comes
+     */
+    void order(Species species, Optional<Mutation> mutation, Optional<Weight> weight) {
+        ordered = weight.map(one -> Fish.of(species, mutation, (one.from + one.to()) / 2.0 / Weight.WHOLE))
+                .orElseGet(() -> Fish.of(species, mutation, random));
     }
 
     void level(FightLevel chosen) {
@@ -148,9 +171,40 @@ final class Angler {
         return phase == Phase.BITE || phase == Phase.FIGHT || phase == Phase.BIG && !duel.loose();
     }
 
+    /** The player looks through other eyes than their own: at a fight, or at what came of it. */
+    boolean away() {
+        return scene != null;
+    }
+
     /** A button went down; even a tap shorter than a tick counts. */
     void press() {
         pressed = true;
+        if (scene != null) {
+            scene.press();
+        }
+    }
+
+    /** The left button with the rod in the hand. */
+    void hit() {
+        if (scene != null) {
+            scene.strike();
+        }
+    }
+
+    /** Whether the player sits where a fight has put them, and may not get up. */
+    boolean held(Entity vehicle) {
+        return scene != null && scene.seats(vehicle);
+    }
+
+    /** A click while the eyes still fly back: they are there at once. True if there was something to skip. */
+    boolean hurries() {
+        if (scene == null || phase == Phase.FIGHT) {
+            return false;
+        }
+        scene.remove();
+        scene = null;
+        endShow();
+        return true;
     }
 
     void cast(FishHook thrown) {
@@ -171,6 +225,7 @@ final class Angler {
 
     private void wait(boolean again) {
         phase = Phase.WAITING;
+        bite = null;
         lit = false;
         left = journal.wait(random.nextInt(WAIT_MIN, WAIT_MAX + 1)) + (again ? 20 : 0);
         if (again) {
@@ -213,9 +268,7 @@ final class Angler {
         if (phase == Phase.BITE) {
             // The click of a player with a slow connection comes later.
             int late = BITE - left - Math.min(4, player.getPing() / 50);
-            if (late <= SNAP
-                    && journal.can(Skill.ZACIECIE)
-                    && fish.species().rarity.compareTo(Rarity.RZADKA) <= 0) {
+            if (late <= SNAP && journal.can(Skill.ZACIECIE) && !Tussle.fights(fish.species().rarity)) {
                 // In the next tick: the game is still busy with this click and its own line.
                 snapped = true;
             } else {
@@ -224,7 +277,11 @@ final class Angler {
             return true;
         }
         if (phase == Phase.FIGHT) {
-            yank(reel);
+            if (tussle != null) {
+                scene.reel();
+            } else {
+                yank(reel);
+            }
             return true;
         }
         if (phase == Phase.BIG && !duel.loose()) {
@@ -257,7 +314,7 @@ final class Angler {
         double yaw = Math.toRadians(water.getYaw());
         water.add(-Math.sin(yaw) * 3, 0, Math.cos(yaw) * 3);
         water.setY(Harbour.SEA + 0.95);
-        caught(Fish.of(species, Optional.empty(), random), water, false, market(species));
+        caught(Fish.of(species, Optional.empty(), random), water, false, Catch.PLAIN, market(species));
     }
 
     /** Takes the line out of the water by itself, unless a fish is on it: the boat wants to move. */
@@ -270,6 +327,16 @@ final class Angler {
 
     private void hooked(boolean quick) {
         phase = Phase.FIGHT;
+        if (bite.chest() == 0 && Tussle.fights(fish.species().rarity)) {
+            Sounds.hook(player, quick);
+            jumping(false);
+            lands();
+            // Also somebody with a full album has to learn this first.
+            boolean lesson = journal.tussles == 0;
+            tussle = new Tussle(fish, level, journal.grip(level), journal.rod.power, quick, lesson, random);
+            scene = new TussleShow(game, player, fish, tussle, hook, journal.rod, known);
+            return;
+        }
         reel = new Reel(
                 fish.species().rarity.fight, level, journal.grip(level), quick, fights == 0, journal.rod.power, random);
         cast = hook.getLocation().toVector();
@@ -308,12 +375,24 @@ final class Angler {
         if (chest != null && !chest.tick()) {
             chest = null;
         }
+        if (lurker != null && !lurker.tick()) {
+            lurker = null;
+        }
+        if (scene != null && tussle == null && !scene.tick()) {
+            if (scene.shows() != null && show != null) {
+                show.leaves();
+            }
+            scene = null;
+        }
         if (phase == Phase.IDLE) {
             return;
         }
         // Not isValid: that is false also for a moment after the player arrived in this world.
         if (hook.isDead()) {
             boolean lost = busy();
+            if (tussle != null) {
+                scene.ends(false);
+            }
             stop();
             if (lost) {
                 escaped("Żyłka wróciła do wędki");
@@ -349,6 +428,7 @@ final class Angler {
         if ((left > TRAIL || whirl) && ticks % 10 == 0) {
             duel = game.giants().tempt(this, player, journal, level, hook).orElse(null);
             if (duel != null) {
+                turnsBack();
                 phase = Phase.BIG;
                 return;
             }
@@ -366,16 +446,19 @@ final class Angler {
                 double away = 0.3 + 4.2 * left / TRAIL;
                 double angle = trailAngle + Math.sin(left * 0.35) * 0.35;
                 Location at = surface().add(Math.cos(angle) * away, 0, Math.sin(angle) * away);
+                comes(at, 1 - left / (double) TRAIL);
                 at.getWorld().spawnParticle(Particle.FISHING, at, 3, 0.08, 0, 0.08, 0.01);
                 at.getWorld().spawnParticle(Particle.BUBBLE, at.subtract(0, 0.15, 0), 1, 0.05, 0, 0.05, 0);
             }
             return;
         }
-        bite = ordered != null
-                ? new Knack.Bite(ordered, Optional.empty(), 0, false, market(ordered.species()))
-                : swimming();
+        if (bite == null) {
+            decide();
+        }
         fish = bite.fish();
-        ordered = null;
+        if (fish == ordered) {
+            ordered = null;
+        }
         phase = Phase.BITE;
         snapped = false;
         if (feast != null && fish.species().occasion == feast.occasion() && bite.chest() == 0) {
@@ -397,6 +480,53 @@ final class Angler {
                     BITE - 6);
         } else {
             title("<yellow><b>!", "<white>Bierze! Kliknij <yellow><b>prawym", BITE - 6);
+        }
+    }
+
+    private void decide() {
+        before = knack.count();
+        bite = ordered != null
+                ? new Knack.Bite(ordered, Optional.empty(), 0, false, market(ordered.species()))
+                : swimming();
+    }
+
+    /** What is going to take the hook is on its way, and so far it is only a shadow. A chest has none. */
+    private void comes(Location mouth, double near) {
+        if (bite == null) {
+            decide();
+            lands();
+            if (bite.chest() == 0) {
+                lurker = new Lurker(game, player, bite.fish(), mouth, ahead(), hook.getLocation());
+            }
+        }
+        if (bite.chest() == 0) {
+            lurker.comes(mouth, hook.getLocation(), near);
+        }
+    }
+
+    /** The way from the angler to the float, one block long and flat. */
+    private Vector ahead() {
+        Vector way =
+                hook.getLocation().subtract(player.getLocation()).toVector().setY(0);
+        return way.lengthSquared() < 0.01 ? new Vector(0, 0, 1) : way.normalize();
+    }
+
+    /** The fish that was on its way or on the line swims off: as if one that has not bitten had never been there. */
+    private void turnsBack() {
+        if (phase == Phase.WAITING && bite != null) {
+            knack.back(before);
+            bite = null;
+        }
+        if (lurker != null) {
+            lurker.leaves();
+        }
+    }
+
+    /** The fish is out of the water, or somebody else shows it from now on. */
+    private void lands() {
+        if (lurker != null) {
+            lurker.remove();
+            lurker = null;
         }
     }
 
@@ -506,7 +636,7 @@ final class Angler {
         wasNervous = false;
         jumping(false);
         Sounds.hook(player, true);
-        title("", "<white>Trzymaj <yellow><b>SPACJĘ</b></yellow>, żeby ją zmęczyć", 40);
+        title("", "<white>Trzymaj <yellow><b>SPACJĘ</b></yellow> i zmęcz ją", 40);
     }
 
     /** The {@link Beast} leads the fight; here is only the hand of the player on the bar. */
@@ -544,18 +674,23 @@ final class Angler {
             Location water = surface();
             Knack.Bite prize = bite;
             hook.remove();
+            lands();
             stop();
             Sounds.hook(player, true);
             title("", "<#ff8a76><b>Błyskawiczne zacięcie!", 20);
-            land(prize, water, true);
+            land(prize, water, true, Catch.PLAIN);
             return;
         }
         // The float is held under water, and lets go now and then.
         if (left % 9 > 2) {
             hook.setVelocity(new Vector(0, -0.12, 0));
         }
+        if (lurker != null) {
+            lurker.pulls(hook.getLocation(), 0);
+        }
         if (--left <= 0) {
             fish = null;
+            turnsBack();
             player.clearTitle();
             player.sendActionBar(Texts.text("<gray>Ryba odpłynęła. Klikaj od razu, gdy spławik zniknie."));
             wait(true);
@@ -563,6 +698,10 @@ final class Angler {
     }
 
     private void fighting() {
+        if (tussle != null) {
+            tussling();
+            return;
+        }
         Input input = player.getCurrentInput();
         Reel.State state = reel.tick(pressed || input.isJump() || input.isSneak());
         pressed = false;
@@ -579,16 +718,65 @@ final class Angler {
         boolean perfect = reel.perfect();
         Knack.Bite prize = bite;
         hook.remove();
+        if (caught) {
+            lands();
+        }
         stop();
         if (caught) {
-            land(prize, water, perfect);
+            land(prize, water, perfect, Catch.PLAIN);
         } else {
             escaped("Ryba się zerwała");
         }
     }
 
-    /** Whatever was on the line is out of the water. */
-    private void land(Knack.Bite prize, Location water, boolean perfect) {
+    /** The fight with a better fish. */
+    private void tussling() {
+        Tussle.State state = scene.fight();
+        if (tussle.won()) {
+            pullUp();
+        }
+        if (state == Tussle.State.FIGHTING) {
+            return;
+        }
+        Location water = scene.water();
+        boolean perfect = tussle.perfect();
+        int pays = tussle.pays();
+        Knack.Bite prize = bite;
+        boolean caught = state == Tussle.State.CAUGHT;
+        scene.ends(caught);
+        hook.remove();
+        stop();
+        if (caught) {
+            journal.tussles++;
+            land(prize, water, perfect, pays);
+        } else {
+            // The scene says it itself.
+            knack.lost();
+            Sounds.lost(player);
+            titled = ticks + 40;
+        }
+    }
+
+    /** The chest that hung on the line beside the fish. */
+    private void pullUp() {
+        long shells = Knack.sunken(bite.market(), random);
+        journal.purse = journal.purse.plus(shells);
+        Sounds.treasure(player);
+        scene.chest(shells);
+        game.save(player);
+    }
+
+    /** From where the player looks at what they have caught: after a fight their eyes are still on the way back. */
+    private Location eyes() {
+        return scene != null ? scene.eyesAfter() : player.getEyeLocation();
+    }
+
+    /**
+     * Whatever was on the line is out of the water.
+     *
+     * @param pays percent of the price, after a good fight
+     */
+    private void land(Knack.Bite prize, Location water, boolean perfect, int pays) {
         if (prize.chest() > 0) {
             treasure(prize.chest(), water);
             count(Feast.CHEST);
@@ -597,7 +785,7 @@ final class Angler {
         if (!grounds.small()) {
             journal.offshore++;
         }
-        caught(prize.fish(), water, perfect, prize.market());
+        caught(prize.fish(), water, perfect, pays, prize.market());
         prize.second().ifPresent(other -> second(other, water, prize.market()));
         count(prize.second().isPresent() ? 2 : 1);
         if (knack.gathers(journal, perfect, random)) {
@@ -648,7 +836,7 @@ final class Angler {
         wasNervous = reel.nervous();
     }
 
-    /** The float follows the fish on the bar to both sides and comes closer with the progress. */
+    /** The float follows the fish on the bar to both sides, deep under the water, and comes closer with the progress. */
     private void drag() {
         Vector way = cast.clone().subtract(player.getLocation().toVector()).setY(0);
         if (way.lengthSquared() < 1) {
@@ -658,9 +846,15 @@ final class Angler {
         Vector goal = cast.clone()
                 .subtract(way.clone().multiply(0.45 * reel.progress()))
                 .add(side);
+        goal.setY(Shade.WATER - Lurker.hangs(reel.progress()));
         Vector pull = goal.subtract(hook.getLocation().toVector()).multiply(0.22);
         hook.setVelocity(new Vector(
-                Math.clamp(pull.getX(), -0.4, 0.4), hook.getVelocity().getY(), Math.clamp(pull.getZ(), -0.4, 0.4)));
+                Math.clamp(pull.getX(), -0.4, 0.4),
+                Math.clamp(pull.getY(), -0.4, 0.4),
+                Math.clamp(pull.getZ(), -0.4, 0.4)));
+        if (lurker != null) {
+            lurker.pulls(hook.getLocation(), reel.progress());
+        }
         if (ticks % 3 == 0) {
             splash(2);
         }
@@ -669,25 +863,25 @@ final class Angler {
         }
     }
 
-    private void caught(Fish prize, Location water, boolean perfect, Island market) {
+    private void caught(Fish prize, Location water, boolean perfect, int pays, Island market) {
         Species species = prize.species();
         boolean strained = journal.rod.strains(prize);
         Fish landed = journal.rod.land(prize);
         boolean room = !journal.full();
-        Journal.Haul haul = journal.land(market, prize);
+        Journal.Haul haul = journal.land(market, prize, pays);
         Catch note = haul.fish();
         boolean first = note.first();
-        boolean record = note.best() && !first;
-        water.getWorld().spawnParticle(Particle.SPLASH, water, 40, 0.4, 0.1, 0.4, 0.1);
         Sounds.caught(player, water, species.rarity, prize.mutation().isPresent(), first, perfect);
         player.sendActionBar(Texts.text(""));
         int learned = Practice.fish(species.rarity, first, perfect);
-        show = new FishShow(
-                game,
-                player,
-                landed,
-                water,
-                Texts.card(landed, first, record, perfect, note.value(), strained, learned));
+        FishCard card = new FishCard(landed, note, strained, perfect, learned);
+        FishShow.Trophy trophy = scene == null ? null : scene.shows();
+        if (trophy == null) {
+            show = new FishShow(game, player, eyes(), landed, water, card);
+        } else {
+            show = new FishShow(game, player, trophy, landed, water, card);
+            scene.celebrates(show.arrives());
+        }
         game.practise(player, learned);
         reward(knack.caught(journal.rod.power, note, perfect));
         if (journal.rod.power == Power.ZAR) {
@@ -748,11 +942,10 @@ final class Angler {
         Catch note = haul.fish();
         game.caught(player, note);
         boolean first = note.first();
-        boolean record = note.best() && !first;
         int learned = Practice.fish(landed.species().rarity, first, false);
         game.practise(player, learned);
-        next = () -> new FishShow(
-                game, player, landed, water, Texts.card(landed, first, record, false, note.value(), strained, learned));
+        next = () ->
+                new FishShow(game, player, eyes(), landed, water, new FishCard(landed, note, strained, false, learned));
         spark((journal.rod.power == Power.DWA_HACZYKI
                         ? "<#ff7fa8><b>Dwa haczyki!</b>"
                         : "<#ffc93c><b>Ławica pełna ryb!</b>")
@@ -835,6 +1028,7 @@ final class Angler {
     }
 
     private void stop() {
+        turnsBack();
         phase = Phase.IDLE;
         if (hook != null) {
             game.deck().free(player);
@@ -847,6 +1041,7 @@ final class Angler {
         fish = null;
         bite = null;
         reel = null;
+        tussle = null;
     }
 
     /** The player leaves the game. */
@@ -855,11 +1050,18 @@ final class Angler {
             hook.remove();
         }
         stop();
+        lands();
         endShow();
+        // The sign of the last order would stay for a second.
+        boolean signs = scene != null;
+        if (signs) {
+            scene.remove();
+            scene = null;
+        }
         jumping(true);
         Sounds.silence(player);
         player.sendActionBar(Texts.text(""));
-        if (ticks < titled) {
+        if (signs || ticks < titled) {
             player.clearTitle();
         }
     }

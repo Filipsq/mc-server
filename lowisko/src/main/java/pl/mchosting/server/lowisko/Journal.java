@@ -105,6 +105,7 @@ final class Journal {
             "groundbait",
             "paintwork",
             "offshore",
+            "tussles",
             "left",
             "races",
             "tavern");
@@ -152,6 +153,9 @@ final class Journal {
 
     /** Fish caught away from the islands, ever. */
     int offshore;
+
+    /** Fights with the better fish that the player has won, see {@link Tussle}. */
+    int tussles;
 
     /** Groundbait and what it is thrown with. */
     Pantry pantry = new Pantry();
@@ -298,6 +302,11 @@ final class Journal {
      * @param market the island whose prices are paid for it; not always the one where it lives
      */
     Haul land(Island market, Fish fish) {
+        return land(market, fish, Catch.PLAIN);
+    }
+
+    /** @param pays percent of its price, after a good fight */
+    Haul land(Island market, Fish fish, int pays) {
         Fish landed = rod.land(fish);
         return land(
                 market,
@@ -306,7 +315,8 @@ final class Journal {
                 landed.species().rarity,
                 landed.kilograms(),
                 Prices.share(landed),
-                landed.mutation());
+                landed.mutation(),
+                pays);
     }
 
     /**
@@ -314,7 +324,7 @@ final class Journal {
      * swims away again; one that somebody wants to keep only if there is no other.
      */
     Haul land(Island island, String species, Rarity rarity, double kilograms, int share, Optional<Mutation> mutation) {
-        return land(island, Page.of(island), species, rarity, kilograms, share, mutation);
+        return land(island, Page.of(island), species, rarity, kilograms, share, mutation, Catch.PLAIN);
     }
 
     private Haul land(
@@ -324,17 +334,18 @@ final class Journal {
             Rarity rarity,
             double kilograms,
             int share,
-            Optional<Mutation> mutation) {
+            Optional<Mutation> mutation,
+            int pays) {
         int grams = Math.clamp(Math.round(kilograms * 1000), 1, Integer.MAX_VALUE);
         Album.Note note = album.add(page, species, grams, mutation);
-        if (note.version()) {
+        if (note.version() && Page.KLASER.contains(page)) {
             klaser.found(this, species, rarity, Version.of(mutation));
         }
         if (note.best()) {
             // The record before this one is an ordinary fish again.
             net.replaceAll(old -> old.best() && old.species().equals(species) ? old.beaten() : old);
         }
-        Catch landed = new Catch(species, market, rarity, grams, share, mutation, note.first(), note.best());
+        Catch landed = new Catch(species, market, rarity, grams, share, mutation, note.first(), note.best()).paid(pays);
         Catch fish = landed.ordered(!landed.star() && Tavern.lacks(this, landed));
         caught++;
         if (page.island != null) {
@@ -424,6 +435,7 @@ final class Journal {
         out.add("groundbait", pantry.write());
         out.add("paintwork", paintwork.write());
         out.addProperty("offshore", offshore);
+        out.addProperty("tussles", tussles);
         out.add("races", races.write());
         out.add("tavern", tavern.write());
         left.ifPresent(place -> {
@@ -449,6 +461,9 @@ final class Journal {
         one.addProperty("star", fish.star());
         if (fish.ordered()) {
             one.addProperty("ordered", true);
+        }
+        if (fish.pays() != Catch.PLAIN) {
+            one.addProperty("pays", fish.pays());
         }
         return one;
     }
@@ -569,6 +584,7 @@ final class Journal {
         Parts paintwork = new Parts(parts.object("paintwork"));
         journal.paintwork = Paintwork.read(paintwork);
         journal.offshore = (int) parts.whole("offshore", 0, Integer.MAX_VALUE, 0);
+        journal.tussles = (int) parts.whole("tussles", 0, Integer.MAX_VALUE, 0);
         if (in.has("left")) {
             Parts at = new Parts(parts.object("left"));
             int x = (int) at.whole("x", Sea.WEST, Sea.EAST, 0);
@@ -718,10 +734,11 @@ final class Journal {
             JsonElement species = fish.in.get("species");
             Optional<Mutation> mutation = fish.one("mutation", Mutation.class);
             int grams = (int) fish.whole("grams", 1, Integer.MAX_VALUE, 1);
-            int share = (int) fish.whole("share", 0, 1000, 0);
+            int share = (int) fish.whole("share", 0, Weight.MOST, 0);
             boolean first = fish.flag("first");
             boolean best = fish.flag("best");
             boolean ordered = fish.in.has("ordered") && fish.flag("ordered");
+            int pays = (int) fish.whole("pays", Catch.PLAIN, Tussle.TOP, Catch.PLAIN);
             // Fish from before the stars have none in the file.
             boolean star = fish.in.has("star")
                     ? fish.flag("star")
@@ -739,7 +756,8 @@ final class Journal {
                     first,
                     best,
                     star,
-                    ordered));
+                    ordered,
+                    pays));
         }
 
         boolean flag(String key) {

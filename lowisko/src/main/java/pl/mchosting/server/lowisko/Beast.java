@@ -15,9 +15,9 @@ import org.bukkit.util.Vector;
 
 /**
  * One big fish of the sea. It always exists as numbers and roams its waters; only near players it also has a
- * {@link GiantBody}: a dark shadow under the water that now and then comes up. A float beside it makes it turn and come,
- * and then the fight goes in rounds: on the bar the angler tires it out while it tows the boat, after every won round it leaps
- * out of the water. In the end it lies beside the boat for a picture, and swims away.
+ * {@link GiantBody}: a dark shadow on the water, and its back when that comes out of it. A float beside it makes it turn and come,
+ * and then the fight goes in rounds: on the bar the angler tires it out while it tows the boat, after every won round it leaps out
+ * of the water, and only then one sees it in its colours. In the end it lies beside the boat for a picture, and swims away.
  */
 final class Beast {
 
@@ -35,6 +35,20 @@ final class Beast {
 
     /** How high the water stands. */
     static final double SURFACE = Sea.LEVEL + 0.9;
+
+    /** Its shadow is moved only so often, also when it leaps. */
+    private static final int SLOW = 4;
+
+    /** Its back is there when the highest fin is not deeper than this, and gone again when it is below that. */
+    private static final double COMES_OUT = 0.1;
+
+    private static final double GOES_DOWN = 0.3;
+
+    /** The part of the way down that it makes in a tick when a boat comes over it. */
+    private static final double DIVES = 0.25;
+
+    /** How far below the water the hook hangs in its mouth. */
+    private static final double HOOK = 1.2;
 
     /** Ticks to click after it took the hook: it is a big moment, nobody may miss it by a blink. */
     static final int BITE = 50;
@@ -61,6 +75,7 @@ final class Beast {
     private final GiantRig rig;
     private final RandomGenerator random;
     private final Swim swim;
+    private final Clearance clearance;
     private final World world;
     private final List<Duel> duels = new ArrayList<>();
     private final BossBar bar;
@@ -69,10 +84,17 @@ final class Beast {
     private final Set<UUID> helpers = new HashSet<>();
 
     private State state = State.ROAMS;
+
+    /** Its shadow on the water; there as long as somebody is near. */
+    private GiantBody shade;
+
+    /** The fish itself: for everybody when something of it is out of the water, else only for those who are in there with it. */
     private GiantBody body;
 
-    /** The same fish in its colours instead of a shadow, only for those who are under the water with it. */
-    private GiantBody bright;
+    private boolean bare;
+
+    /** It swims where it is night. */
+    private boolean night;
 
     private final Set<UUID> divers = new HashSet<>();
     private Bout bout;
@@ -95,6 +117,9 @@ final class Beast {
 
     private double away;
 
+    /** Where the middle of the anglers was a tick ago, in a fight. */
+    private Vector lastMiddle;
+
     /** A leap: from, to, how high, how long. */
     private double fromX;
 
@@ -112,6 +137,7 @@ final class Beast {
         this.swim = swim;
         this.random = random;
         this.rig = GiantRig.of(giant);
+        this.clearance = new Clearance(giant, (x, z, room) -> giants.deck().above(x, z, room));
         this.y = deep();
         this.show = random.nextInt(100, 500);
         this.beat = random.nextDouble() * 6;
@@ -177,6 +203,7 @@ final class Beast {
     private void turnTo(State next) {
         state = next;
         clock = 0;
+        lastMiddle = null;
     }
 
     void tick() {
@@ -199,7 +226,7 @@ final class Beast {
             pitch += (Math.clamp((y - before) * 2.2, -0.5, 0.5) - pitch) * 0.2;
             arch *= 0.85;
         }
-        draw();
+        draw(y - before);
     }
 
     // ---------------------------------------------------------------- the calm life
@@ -214,19 +241,24 @@ final class Beast {
         return SURFACE - rig.top * 0.45;
     }
 
+    /** Whether a boat lies over it. Then it stays below the water, or its back would come through the planks. */
+    private boolean covered() {
+        return clearance.covered(swim.x, swim.z, swim.heading, 0);
+    }
+
     private void roam() {
         effort += (1 - effort) * 0.05;
         swim.glide(0.075 + 0.012 * Math.sqrt(giant.length));
         y += (deep() - y) * 0.06;
         roll *= 0.9;
-        if (--show <= 0 && body != null) {
+        double far = 5 + giant.length * 0.9;
+        if (--show <= 0 && shade != null && !clearance.covered(swim.x, swim.z, swim.heading, far)) {
             show = random.nextInt(260, 700);
             turnTo(State.SHOWS);
             boolean leaps = (giant.length <= 9 || giant == Giant.LEWIATAN)
                     && giant != Giant.KALAMARNICA
                     && random.nextInt(3) > 0;
             if (leaps) {
-                double far = 5 + giant.length * 0.9;
                 aim(swim.x + Math.sin(swim.heading) * far, swim.z + Math.cos(swim.heading) * far, 0.6);
             } else {
                 flight = 0;
@@ -244,15 +276,12 @@ final class Beast {
             return;
         }
         swim.glide(0.075 + 0.012 * Math.sqrt(giant.length));
-        boolean up = clock < 70;
-        y += ((up ? back() : deep()) - y) * 0.07;
+        boolean covered = covered();
+        y += ((clock < 70 && !covered ? back() : deep()) - y) * (covered ? DIVES : 0.07);
         boolean dry = y + rig.top > SURFACE + 0.1;
         if (dry != out) {
             out = dry;
             foam(1);
-            if (dry && body != null) {
-                body.dye(false);
-            }
         }
         if (dry && clock % 3 == 0) {
             wake();
@@ -266,9 +295,6 @@ final class Beast {
         }
         if (clock >= 120 && !dry) {
             out = false;
-            if (body != null) {
-                body.dye(true);
-            }
             turnTo(State.ROAMS);
         }
     }
@@ -351,9 +377,6 @@ final class Beast {
             bearing = Math.atan2(swim.x - duel.player.getX(), swim.z - duel.player.getZ());
             away = Math.hypot(swim.x - duel.player.getX(), swim.z - duel.player.getZ());
             duel.player.showBossBar(bar);
-            if (body != null) {
-                body.dye(false);
-            }
             Sounds.hooked(world, here(SURFACE), giant.length);
             if (giant.strains(duel.journal.rod)) {
                 duel.angler.title("<#ff9e4a><b>Ale olbrzym!", "<white>Z mocniejszą wędką pójdzie łatwiej", 40);
@@ -432,13 +455,18 @@ final class Beast {
         steer(middle);
         effort += (2.1 - effort) * 0.1;
         // Fresh it is far out, tired it comes closer; it swings to the side to which it swims on the bar.
-        double far = 7 + rig.nose * 0.9 + 4 * pull;
-        away += Math.clamp(far - away, -0.12, 0.12);
         double seen = bearing - side * 0.85;
+        double far = clearance.off(middle.getX(), middle.getZ(), seen, 6 + rig.nose * 0.9 + 2.4 * pull, seen);
+        boolean covered = covered();
+        // From below the boat it shoots away.
+        away += Math.clamp(far - away, -0.12, covered ? 0.35 : 0.12);
         double goalX = middle.getX() + Math.sin(seen) * away;
         double goalZ = middle.getZ() + Math.cos(seen) * away;
-        double stepX = Math.clamp((goalX - swim.x) * 0.14, -0.6, 0.6);
-        double stepZ = Math.clamp((goalZ - swim.z) * 0.14, -0.6, 0.6);
+        // The boat comes after it: without that way it would fall back, and be below the bow of a long one.
+        Vector towed = lastMiddle == null ? new Vector() : middle.clone().subtract(lastMiddle);
+        lastMiddle = middle;
+        double stepX = Math.clamp((goalX - swim.x) * 0.14 + towed.getX(), -0.7, 0.7);
+        double stepZ = Math.clamp((goalZ - swim.z) * 0.14 + towed.getZ(), -0.7, 0.7);
         swim.x += stepX;
         swim.z += stepZ;
         // It pulls away from the boat, and turns where it swims.
@@ -446,17 +474,17 @@ final class Beast {
         double lookZ = Math.cos(seen) * 0.16 + stepZ;
         double off = Math.IEEEremainder(Math.atan2(lookX, lookZ) - swim.heading, Math.PI * 2);
         swim.heading += Math.clamp(off * 0.09, -0.07, 0.07);
-        y += (back() + Math.sin(age * 0.09) * 0.18 - y) * 0.09;
+        y += covered ? (deep() - y) * DIVES : (back() + Math.sin(age * 0.09) * 0.18 - y) * 0.09;
         roll += (Math.clamp(-off * 0.5, -0.35, 0.35) - roll) * 0.08;
         double strength = 0.35 + 0.65 * pull;
         for (Duel duel : duels) {
             giants.deck().tow(duel.player, swim.x, swim.z, strength);
-            lead(duel, SURFACE + 0.1);
+            lead(duel, SURFACE - HOOK);
         }
-        if (clock % 2 == 0) {
+        if (clock % 2 == 0 && !covered) {
             wake();
         }
-        if (clock % 26 == 0) {
+        if (clock % 26 == 0 && !covered) {
             foam(0.7);
             Sounds.thrash(world, here(SURFACE), giant.length);
         }
@@ -542,12 +570,14 @@ final class Beast {
             Sounds.round(each.player);
         }
         Vector middle = anglers();
-        double near = 5.5 + giant.length * 0.5;
         double from = Math.atan2(swim.x - middle.getX(), swim.z - middle.getZ());
         // To the side on which the angler looks, so that nobody misses the leap.
         double look = Math.toRadians(-duel.player.getYaw());
         double swing = Math.IEEEremainder(look - from, Math.PI * 2);
         bearing = from + (swing + (random.nextDouble() - 0.5) * 0.2 > 0 ? 1.05 : -1.05);
+        // It comes down there with its side to the boat.
+        double near =
+                clearance.off(middle.getX(), middle.getZ(), bearing, 5.5 + giant.length * 0.5, bearing + Math.PI / 2);
         aim(middle.getX() + Math.sin(bearing) * near, middle.getZ() + Math.cos(bearing) * near, 1);
         away = near;
         turnTo(State.LEAPS);
@@ -587,9 +617,6 @@ final class Beast {
         double tip = y + Math.sin(Math.abs(pitch)) * rig.nose;
         if (!out && part < 0.5 && tip > SURFACE) {
             out = true;
-            if (body != null) {
-                body.dye(false);
-            }
             foam(2);
             Sounds.leap(world, here(SURFACE), giant.length);
         }
@@ -643,13 +670,14 @@ final class Beast {
         fromX = Math.atan2(swim.x - first.getX(), swim.z - first.getZ());
         toX = fromX + Math.IEEEremainder(look - fromX, Math.PI * 2);
         fromZ = Math.hypot(swim.x - first.getX(), swim.z - first.getZ());
-        toZ = 3.2 + giant.length * 0.55;
-        flight = (int) Math.clamp((Math.abs(toX - fromX) * toZ + Math.abs(toZ - fromZ)) / 0.5, 22, 70);
         // Seen from the side, like on a photograph.
         double left = look + Math.PI / 2;
         double right = look - Math.PI / 2;
         bearing = Math.cos(left - swim.heading) > Math.cos(right - swim.heading) ? left : right;
+        toZ = clearance.off(first.getX(), first.getZ(), look, 3.2 + giant.length * 0.55, bearing);
+        flight = (int) Math.clamp((Math.abs(toX - fromX) * toZ + Math.abs(toZ - fromZ)) / 0.5, 22, 70);
         turnTo(State.POSES);
+        foam(1.5);
         giants.reward(this);
     }
 
@@ -659,7 +687,7 @@ final class Beast {
         if (!duels.isEmpty() && part < 1) {
             Player first = duels.getFirst().player;
             double angle = fromX + (toX - fromX) * soft;
-            double far = fromZ + (toZ - fromZ) * soft;
+            double far = clearance.off(first.getX(), first.getZ(), angle, fromZ + (toZ - fromZ) * soft, swim.heading);
             double x = first.getX() + Math.sin(angle) * far;
             double z = first.getZ() + Math.cos(angle) * far;
             swim.x += Math.clamp(x - swim.x, -0.9, 0.9);
@@ -701,9 +729,6 @@ final class Beast {
         y += (deep() - 1.2 - y) * 0.05;
         if (clock == 1) {
             foam(1.3);
-        }
-        if (y + rig.top < SURFACE - 0.2 && body != null) {
-            body.dye(true);
         }
         if (clock > 120) {
             turnTo(State.ROAMS);
@@ -794,54 +819,87 @@ final class Beast {
         world.spawnParticle(Particle.SPLASH, at.add(0, up * 5, 0), 20, 0.4, 0.8, 0.4, 0.1, null, true);
     }
 
-    private void draw() {
-        if (age % 10 == 0 || body == null && !duels.isEmpty()) {
+    /** @param rises how far it has come up in this tick */
+    private void draw(double rises) {
+        if (age % 10 == 0 || shade == null && !duels.isEmpty()) {
+            night = giants.night(swim.x, swim.z);
             boolean seen = world.isChunkLoaded((int) Math.floor(swim.x) >> 4, (int) Math.floor(swim.z) >> 4)
                     && world.getPlayers().stream()
                             .anyMatch(player -> Math.hypot(player.getX() - swim.x, player.getZ() - swim.z) < SEEN);
-            if (body != null && (!seen || body.broken())) {
+            if (shade != null && (!seen || shade.broken() || body != null && body.broken())) {
                 hide();
             }
-            if (body == null && seen) {
-                boolean dark = state == State.ROAMS || state == State.COMES || state == State.LEAVES;
-                body = new GiantBody(giants.plugin(), world, giant, where(), dark);
+            if (shade == null && seen) {
+                shade = new GiantBody(giants.plugin(), world, giant, where(), GiantBody.Look.SHADOW, night);
                 return;
             }
         }
-        boolean lively = state != State.ROAMS && state != State.COMES && state != State.LEAVES;
-        int step = lively ? 2 : 4;
+        double tip = y + Math.max(rig.top, Math.sin(Math.abs(pitch)) * rig.nose);
+        // In a leap it is there a blink earlier, or it would appear in the air.
+        if (!bare && tip + Math.max(0, rises) * 2 > SURFACE - COMES_OUT) {
+            bare(true);
+        } else if (bare && tip < SURFACE - GOES_DOWN) {
+            bare(false);
+        }
+        if (shade != null) {
+            shade.wears(GiantBody.Look.SHADOW, night);
+        }
+        if (bare && state != State.LEAVES) {
+            body.wears(look(), night);
+        }
+        int step = bare ? 2 : SLOW;
         if (body != null && age % step == 0) {
             body.pose(where(), step);
-            if (bright != null) {
-                bright.pose(where(), step);
-            }
         }
-        if (body != null && age % 10 == 0) {
+        if (shade != null && age % SLOW == 0) {
+            shade.pose(where(), SLOW);
+        }
+        if (shade != null && age % 10 == 0) {
             divers();
+        }
+    }
+
+    /** So long as nobody has got it out of the water, its back is as dark as its shadow. */
+    private GiantBody.Look look() {
+        return state == State.LEAPS || state == State.POSES || state == State.SHOWS && flight > 0
+                ? GiantBody.Look.BRIGHT
+                : GiantBody.Look.DARK;
+    }
+
+    /** It comes out of the water, and everybody sees more than a shadow; or it goes back into it. */
+    private void bare(boolean now) {
+        if (now == bare || shade == null) {
+            return;
+        }
+        bare = now;
+        fade();
+        if (now) {
+            body = new GiantBody(giants.plugin(), world, giant, where(), look(), night);
         }
     }
 
     /** Who dives near the shadow sees the fish itself, see {@link Trait#NUREK}. */
     private void divers() {
-        List<Player> near = !body.dark()
+        List<Player> near = bare
                 ? List.of()
                 : world.getPlayers().stream()
                         .filter(giants::below)
                         .filter(player -> Math.hypot(player.getX() - swim.x, player.getZ() - swim.z) < CLEAR)
                         .toList();
         if (near.isEmpty()) {
-            fade();
+            if (!divers.isEmpty()) {
+                fade();
+            }
             return;
         }
-        if (bright == null || bright.broken()) {
-            fade();
-            bright = new GiantBody(giants.plugin(), world, giant, where(), false);
-            bright.keepBack();
+        if (body == null) {
+            body = new GiantBody(giants.plugin(), world, giant, where(), GiantBody.Look.BRIGHT, night);
+            body.forAll(false);
         }
         for (Player player : near) {
             if (divers.add(player.getUniqueId())) {
-                bright.show(player, true);
-                body.show(player, false);
+                body.show(player, true);
+                shade.show(player, false);
             }
         }
         divers.removeIf(id -> {
@@ -853,23 +911,22 @@ final class Beast {
                 return false;
             }
             if (player != null) {
-                bright.show(player, false);
-                body.show(player, true);
+                body.show(player, false);
+                shade.show(player, true);
             }
             return true;
         });
     }
 
-    /** Everybody sees the shadow again. */
+    /** Nobody sees the fish itself any more, and everybody its shadow again. */
     private void fade() {
-        if (bright == null) {
-            return;
+        if (body != null) {
+            body.remove();
+            body = null;
         }
-        bright.remove();
-        bright = null;
         world.getPlayers().stream()
                 .filter(player -> divers.contains(player.getUniqueId()))
-                .forEach(player -> body.show(player, true));
+                .forEach(player -> shade.show(player, true));
         divers.clear();
     }
 
@@ -879,10 +936,11 @@ final class Beast {
 
     /** Takes away what is in the world; the fish swims on as numbers. */
     void hide() {
-        if (body != null) {
+        if (shade != null) {
             fade();
-            body.remove();
-            body = null;
+            shade.remove();
+            shade = null;
+            bare = false;
         }
     }
 

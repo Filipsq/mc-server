@@ -8,13 +8,13 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
 /**
- * The album. Nine tabs lead to its pages: a {@link PageWindow} for the fish of every {@link Page}, one for the big fish,
- * one for the places that were found and the collection of treasures, which {@link Treasures} shows itself. Every page
- * has the way to the {@link KlaserWindow} in its lower right corner.
+ * The album. Nine tabs lead to its pages: a {@link PageWindow} for the fish of every {@link Page} of the klaser, one for the big
+ * and the oldest fish, one for the places that were found and the collection of treasures, which {@link Treasures} shows itself.
+ * Every page has the way to the {@link KlaserWindow} in its lower right corner.
  */
 abstract class AlbumWindow extends Window {
 
-    static final int GIANTS = Page.values().length;
+    static final int GIANTS = Page.KLASER.size();
     static final int PLACES = GIANTS + 1;
     static final int TREASURES = PLACES + 1;
 
@@ -47,7 +47,7 @@ abstract class AlbumWindow extends Window {
     private static String label(int tab) {
         return tab < GIANTS
                 ? Page.values()[tab].label
-                : tab == GIANTS ? "Wielkie ryby" : tab == PLACES ? "Odkryte miejsca" : "Skarby";
+                : tab == GIANTS ? "Wielkie i pradawne ryby" : tab == PLACES ? "Odkryte miejsca" : "Skarby";
     }
 
     @Override
@@ -106,10 +106,11 @@ abstract class AlbumWindow extends Window {
         art.bar("strona", 147, 14, Math.min(148, 148 * done / Math.max(1, all)), colour);
     }
 
-    /** Three rows of nine cards: golden for what was found, dark where there is nothing to find. */
+    /** Three rows of nine cards: golden for what was found, dark where there is nothing to find, which is null in between. */
     static void cards(WindowArt art, List<Boolean> found) {
         for (int i = 0; i < 27; i++) {
-            String card = i >= found.size() ? "pusta" : found.get(i) ? "karta_legendarna" : "karta";
+            Boolean has = i < found.size() ? found.get(i) : null;
+            String card = has == null ? "pusta" : has ? "karta_legendarna" : "karta";
             art.picture(card, 35 + i / 9 * 18, 7.25 + i % 9 * 18);
         }
     }

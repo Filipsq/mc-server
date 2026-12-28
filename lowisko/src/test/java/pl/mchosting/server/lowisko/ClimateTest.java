@@ -16,6 +16,17 @@ final class ClimateTest {
         assertEquals(Climate.OTCHLAN, Climate.of(Sea.ABYSS_X, Sea.ABYSS_Z));
     }
 
+    /** A dark shadow on dark water is none: there a fish has to glow. */
+    @Test
+    void shadowsAreOnlySeenInThePortAndInTheBay() {
+        assertFalse(Climate.WIECZOR.night());
+        assertFalse(Climate.POLUDNIE.night());
+        for (Climate dark :
+                new Climate[] {Climate.ZORZA, Climate.POZOGA, Climate.SZTORM, Climate.OTCHLAN, Climate.GWIAZDY}) {
+            assertTrue(dark.night(), dark + "");
+        }
+    }
+
     @Test
     void theDayMovesStepByStepTheShorterWayRound() {
         for (Climate from : Climate.values()) {

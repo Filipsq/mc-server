@@ -18,6 +18,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.logging.Level;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Difficulty;
 import org.bukkit.GameMode;
 import org.bukkit.GameRules;
@@ -79,6 +81,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private final Birds birds = new Birds(this);
     private final Races races = new Races(this);
     private final Innkeeper innkeeper = new Innkeeper(this);
+    private final Panel panel = new Panel(this);
     private final List<Part> parts = List.of(
             new Mood(this),
             new Tackle(this),
@@ -89,7 +92,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             giants,
             chart,
             new Market(this),
-            new Panel(this),
+            panel,
             levels,
             charms,
             new Pet(this),
@@ -104,6 +107,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             new Benches(this),
             cheers);
     private JournalStore store;
+    private Skins skins;
     private int ticks;
     private World world;
     private LobbyService lobby;
@@ -113,6 +117,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         var services = getServer().getServicesManager();
         lobby = Objects.requireNonNull(services.load(LobbyService.class));
         store = new JournalStore(this);
+        skins = new Skins(this);
         services.register(PlayableGame.class, this, this, ServicePriority.Normal);
         services.register(ActivitySource.class, this, this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(new AnglerListener(this), this);
@@ -171,18 +176,32 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
                                             .forEach(list::suggest);
                                     return list.buildFuture();
                                 })
-                                .executes(context -> order(context, Optional.empty()))
+                                .executes(context -> order(context, Optional.empty(), Optional.empty()))
                                 .then(Commands.argument("mutacja", StringArgumentType.word())
                                         .suggests((context, list) -> {
-                                            Arrays.stream(Mutation.values())
-                                                    .map(Mutation::id)
+                                            Arrays.stream(Version.values())
+                                                    .map(Version::id)
                                                     .filter(id -> id.startsWith(list.getRemainingLowerCase()))
                                                     .forEach(list::suggest);
                                             return list.buildFuture();
                                         })
                                         .executes(context -> order(
                                                 context,
-                                                Optional.of(StringArgumentType.getString(context, "mutacja")))))));
+                                                Optional.of(StringArgumentType.getString(context, "mutacja")),
+                                                Optional.empty()))
+                                        .then(Commands.argument("waga", StringArgumentType.word())
+                                                .suggests((context, list) -> {
+                                                    Arrays.stream(Weight.values())
+                                                            .map(Weight::id)
+                                                            .filter(id -> id.startsWith(list.getRemainingLowerCase()))
+                                                            .forEach(list::suggest);
+                                                    return list.buildFuture();
+                                                })
+                                                .executes(context -> order(
+                                                        context,
+                                                        Optional.of(StringArgumentType.getString(context, "mutacja")),
+                                                        Optional.of(
+                                                                StringArgumentType.getString(context, "waga"))))))));
         parts.forEach(part -> part.commands().forEach(root::then));
         return root.build();
     }
@@ -212,22 +231,27 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     }
 
     /** The next bite is the chosen fish, so that every one can be looked at without waiting for luck. */
-    private int order(CommandContext<CommandSourceStack> context, Optional<String> mutation) {
+    private int order(CommandContext<CommandSourceStack> context, Optional<String> look, Optional<String> heavy) {
         Player player = player(context);
         Angler angler = anglers.get(player.getUniqueId());
         String name = StringArgumentType.getString(context, "ryba");
         Optional<Species> species = Arrays.stream(Species.values())
                 .filter(fish -> fish.id().equals(name))
                 .findFirst();
-        Optional<Mutation> kind = mutation.flatMap(wanted -> Arrays.stream(Mutation.values())
+        Optional<Version> version = look.flatMap(wanted -> Arrays.stream(Version.values())
+                .filter(each -> each.id().equals(wanted))
+                .findFirst());
+        Optional<Weight> weight = heavy.flatMap(wanted -> Arrays.stream(Weight.values())
                 .filter(each -> each.id().equals(wanted))
                 .findFirst());
         if (angler == null) {
             player.sendMessage(Texts.text("<red>Najpierw wejdź na łowisko: <yellow>/lowisko"));
-        } else if (species.isEmpty() || kind.isPresent() != mutation.isPresent()) {
-            player.sendMessage(Texts.text("<red>Nie ma takiej ryby albo mutacji. Wybierz z podpowiedzi."));
+        } else if (species.isEmpty()
+                || version.isPresent() != look.isPresent()
+                || weight.isPresent() != heavy.isPresent()) {
+            player.sendMessage(Texts.text("<red>Nie ma takiej ryby, mutacji albo wagi. Wybierz z podpowiedzi."));
         } else {
-            angler.order(species.get(), kind);
+            angler.order(species.get(), version.map(kind -> kind.mutation), weight);
             player.sendMessage(Texts.text("<green>Następna weźmie: <white>" + species.get().label));
         }
         return 1;
@@ -278,12 +302,22 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return boats;
     }
 
+    Skins skins() {
+        return skins;
+    }
+
     Boats boats() {
         return boats;
     }
 
     Giants giants() {
         return giants;
+    }
+
+    /** Whether it is night over a place in the sea, for whoever is there. */
+    boolean night(double x, double z) {
+        long second = Math.floorDiv(occasions.clock(), 1000L);
+        return Climate.of(x, z, Almanac.next(second), second).night();
     }
 
     Occasions occasions() {
@@ -325,6 +359,10 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
 
     Innkeeper innkeeper() {
         return innkeeper;
+    }
+
+    Panel panel() {
+        return panel;
     }
 
     /** How far out a place is. An event brings good fish along, also where only small ones live. */
@@ -490,6 +528,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         for (Part part : parts) {
             guard("wejście gracza", () -> part.join(player, journal));
         }
+        skins.fetch(player);
         angler.welcome();
         if (pier.isPresent()) {
             player.sendMessage(
@@ -503,12 +542,25 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         Journal journal = journals.get(player.getUniqueId());
         // The card of the fish comes first.
         cheers.hush(player, 60);
+        Fame.of(fish)
+                .map(words -> Texts.text(words, Placeholder.unparsed("imie", player.getName())))
+                .ifPresent(words -> {
+                    tell(player, words);
+                    cheers.note(player, words, false);
+                });
         journal.klaser.news().forEach(find -> cheers.version(player, find));
         Tasks.settle(journal).forEach(prize -> cheers.prize(player, prize));
         innkeeper.landed(player, journal, fish);
         if (Wish.comes(journal)) {
             charms.golden(player);
         }
+    }
+
+    /** Everybody else who plays reads it in the chat. */
+    private void tell(Player except, Component words) {
+        getServer().getOnlinePlayers().stream()
+                .filter(player -> !player.equals(except) && isPlaying(player.getUniqueId()))
+                .forEach(player -> player.sendMessage(words));
     }
 
     /** A click with something else than the rod in the hand, with the right button or with the left one. */

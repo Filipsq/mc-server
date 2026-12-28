@@ -21,4 +21,7 @@ interface Deck {
      * @param strength from 0, not at all, to 1, as fast as a big fish swims
      */
     void tow(Player player, double x, double z, double strength);
+
+    /** Whether a place on the water is below a boat, whoever sails it, or nearer to one than so many blocks. */
+    boolean above(double x, double z, double room);
 }

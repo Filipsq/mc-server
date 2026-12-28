@@ -125,7 +125,7 @@ final class NetWindow extends Window {
                 WindowArt.Size.S,
                 166,
                 13,
-                ordered() ? COOK : "Za bardzo duży okaz da o " + Prices.BIG_PAYS + "% więcej.",
+                ordered() ? COOK : "Im rzadsza i cięższa, tym lepsza cena.",
                 ordered() ? COOKS : WindowArt.SOFT);
         int extra = Shop.extra(journal);
         art.text(
@@ -226,12 +226,20 @@ final class NetWindow extends Window {
         Optional<Species> species = Species.of(fish.species());
         List<String> lore = new ArrayList<>();
         lore.add(String.format("<#%06x>%s ryba", fish.rarity().colour, fish.rarity().label));
-        lore.add("<gray>Waga: <white>" + Fish.weight(fish.grams() / 1000.0));
-        fish.mutation().ifPresent(kind -> lore.add(String.format("<gray>Mutacja: <#%06x>%s", kind.colour, kind.label)));
-        lore.add("<gray>Cena: <#ffc93c>" + Words.shells(Shop.pays(journal, fish)));
-        if (fish.big()) {
-            lore.add("<#ffb45c>▲ Bardzo duży okaz: cena wyższa o " + Prices.BIG_PAYS + "%");
+        Weight weight = fish.weight();
+        lore.add(String.format(
+                "<gray>Waga: <white>%s <#%06x>%s <gray>×%s",
+                Fish.weight(fish.grams() / 1000.0),
+                weight.colour,
+                weight.label,
+                Texts.times(Prices.times(fish.share()))));
+        fish.mutation()
+                .ifPresent(kind -> lore.add(
+                        String.format("<gray>Mutacja: <#%06x>%s <gray>×%d", kind.colour, kind.label, kind.worth)));
+        if (fish.pays() != Catch.PLAIN) {
+            lore.add("<gray>Dobry hol: <#8fe9ff>×" + Texts.times(fish.pays()));
         }
+        lore.add("<gray>Cena: <#ffc93c>" + Words.shells(Shop.pays(journal, fish)));
         if (fish.first() || fish.best()) {
             lore.add("<#8fe9ff>" + (fish.first() ? "Pierwsza taka w albumie" : "Rekord wagi"));
         }

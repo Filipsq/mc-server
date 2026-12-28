@@ -330,7 +330,9 @@ final class Boats implements Part, Deck, Listener {
     }
 
     private boolean busy(Player player) {
-        return game.angler(player).filter(Angler::busy).isPresent();
+        return game.angler(player)
+                .filter(angler -> angler.busy() || angler.away())
+                .isPresent();
     }
 
     /** The current turns the boat back: says why, and which boat helps. */
@@ -392,6 +394,11 @@ final class Boats implements Part, Deck, Listener {
         return vessel(player).filter(vessel -> vessel.owner.equals(player.getUniqueId()) && !vessel.lent);
     }
 
+    /** Where a player can stand on the boat they sit in and fight with a fish; nowhere for somebody on land. */
+    List<Footing> footings(Player player) {
+        return vessel(player).map(Vessel::footings).orElse(List.of());
+    }
+
     /** The boat a player sits in. */
     private Optional<Vessel> vessel(Player player) {
         return Optional.ofNullable(sailors.get(player.getUniqueId())).map(sailor -> sailor.vessel);
@@ -417,6 +424,11 @@ final class Boats implements Part, Deck, Listener {
     @Override
     public void tow(Player player, double x, double z, double strength) {
         vessel(player).ifPresent(vessel -> vessel.tow(x, z, Math.clamp(strength, 0, 1) * TOW));
+    }
+
+    @Override
+    public boolean above(double x, double z, double room) {
+        return fleet.values().stream().anyMatch(vessel -> vessel.hull.over(x, z, room));
     }
 
     // ---------------------------------------------------------------- in and out

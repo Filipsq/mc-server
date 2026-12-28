@@ -7,10 +7,18 @@ import java.util.Map;
 import java.util.UUID;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryOpenEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.ItemStack;
 
-/** The fish on board, to look at: whoever opens the inventory sees their {@link Bag} and everything that is in it. */
-final class Creel implements Part {
+/**
+ * The fish on board, to look at: whoever opens the inventory sees their {@link Bag} and everything that is in it. As long as
+ * another window is open they are not there: its picture reaches down over the inventory, and they would lie on top of it.
+ */
+final class Creel implements Part, Listener {
 
     /** The slots of an inventory above the hotbar. The bag lies in the first one. */
     private static final int FIRST = 9;
@@ -34,6 +42,11 @@ final class Creel implements Part {
         if ((game.getServer().getCurrentTick() + player.getEntityId()) % LOOK != 0) {
             return;
         }
+        if (!own(player.getOpenInventory().getType())) {
+            // Whatever has changed until then is put in when it closes.
+            shown.remove(player.getUniqueId());
+            return;
+        }
         List<Object> look = new ArrayList<>(journal.net);
         look.add(journal.bag);
         look.add(journal.room());
@@ -42,6 +55,23 @@ final class Creel implements Part {
         if (!look.equals(shown.put(player.getUniqueId(), look))) {
             fill(player, journal);
         }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    void onOpen(InventoryOpenEvent event) {
+        if (event.getPlayer() instanceof Player player
+                && game.isPlaying(player.getUniqueId())
+                && player.hasResourcePack()
+                && !own(event.getInventory().getType())) {
+            for (int slot = FIRST; slot <= LAST; slot++) {
+                player.getInventory().setItem(slot, null);
+            }
+        }
+    }
+
+    /** The inventory of the player and no window. */
+    private static boolean own(InventoryType type) {
+        return type == InventoryType.CRAFTING || type == InventoryType.CREATIVE;
     }
 
     @Override
