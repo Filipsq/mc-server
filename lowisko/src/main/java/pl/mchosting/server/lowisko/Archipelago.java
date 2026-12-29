@@ -28,6 +28,9 @@ final class Archipelago implements Isle {
     static final int CRATER_V = -6;
     static final double CRATER = 3.6;
 
+    /** The water so far around the middle of a stop is calm: it does not count as deep sea, see {@link Sea#reach}. */
+    static final int CALM = 60;
+
     record Stop(Shape shape, String name, String hint, int x, int z, int turn) {
         int east(int u, int v) {
             return switch (turn) {
@@ -198,6 +201,11 @@ final class Archipelago implements Isle {
             case WRECK -> Plan.rock(x, z, y);
             default -> top == y && top > Sea.LEVEL && fleck < 0.72 ? "moss_block" : Plan.rock(x, z, y);
         };
+    }
+
+    /** Whether a place lies in the calm water around a stop. */
+    static boolean calm(double x, double z) {
+        return STOPS.stream().anyMatch(stop -> Math.hypot(x - stop.x, z - stop.z) <= CALM);
     }
 
     static boolean busy(double x, double z, double distance) {

@@ -56,6 +56,19 @@ final class ArchipelagoTest {
     }
 
     @Test
+    void theWaterAroundAStopIsNoDeepSea() {
+        for (Archipelago.Stop stop : Archipelago.STOPS) {
+            Isle.Dock dock = stop.dock();
+            assertEquals(Reach.MORZE, Sea.reach(stop.x(), stop.z()), stop.name());
+            assertEquals(Reach.MORZE, Sea.reach(dock.x(), dock.z()), stop.name());
+        }
+        Archipelago.Stop fort = STOPS_BY_SHAPE.get(Archipelago.Shape.FORT);
+        assertEquals(Reach.MORZE, Sea.reach(fort.x() - Archipelago.CALM + 1, fort.z()));
+        assertEquals(
+                Reach.GLEBIA, Sea.reach(fort.x() - Archipelago.CALM - 1, fort.z()), "west of it is deep sea again");
+    }
+
+    @Test
     void laddersLeadOntoTheUpperDecksAndBridges() {
         for (Archipelago.Stop stop : Archipelago.STOPS) {
             switch (stop.shape()) {

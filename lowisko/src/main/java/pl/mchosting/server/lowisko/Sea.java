@@ -32,7 +32,7 @@ final class Sea {
     /** The waters of an island reach this far from its middle; behind them is the open sea. */
     static final int WATERS = 130;
 
-    /** So far from every island the sea is deep, see {@link Reach}. */
+    /** So far from every island the sea is deep, see {@link #reach}. */
     static final int DEEP = 200;
 
     /** The middle of the Abyss, the deepest place, where Lewiatan lives. */
@@ -151,9 +151,12 @@ final class Sea {
         return !Lagoon.here(x) && zone(x, z).away(x, z) > WATERS;
     }
 
-    /** How far out a place is. */
+    /** How far out a place is. Around a stop of the {@link Archipelago} it is no deep sea: there nobody loses a fish. */
     static Reach reach(double x, double z) {
-        return !open(x, z) ? Reach.BRZEG : zone(x, z).away(x, z) > DEEP ? Reach.GLEBIA : Reach.MORZE;
+        if (!open(x, z)) {
+            return Reach.BRZEG;
+        }
+        return zone(x, z).away(x, z) > DEEP && !Archipelago.calm(x, z) ? Reach.GLEBIA : Reach.MORZE;
     }
 
     /** Whether players may be at a place: on the map or in a settlement. */

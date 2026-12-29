@@ -132,8 +132,8 @@ Im dalej od wyspy, tym lepsze ryby (`Reach`). Tablica z boku mówi, co tu bierze
 | Woda | Gdzie | Co bierze |
 |---|---|---|
 | Przy brzegu | do 130 kratek od środka wyspy i w osadzie | tylko małe, tanie ryby: 80% zwykłych, 20% niezwykłych, najwyżej trzecia część zwykłej wagi, bez mutacji; wędki, umiejętności i zanęta tu nie pomagają |
-| Otwarte morze | od 130 do 200 kratek | wszystko, tak jak mówią wędka i szczęście |
-| Głębina | dalej niż 200 kratek | jeszcze 20% szczęścia i większa szansa na ciężkie ryby |
+| Otwarte morze | od 130 do 200 kratek, a także do 60 kratek od [przystani na obrzeżach](#przystanie-na-obrzeżach) | wszystko, tak jak mówią wędka i szczęście |
+| Głębina | dalej niż 200 kratek, poza przystaniami | jeszcze 20% szczęścia i większa szansa na ciężkie ryby |
 
 Podczas eventu przy brzegu też biorą dobre ryby.
 
@@ -532,7 +532,7 @@ Kradziona ryba jest warta połowę ceny. Nie liczy się do albumu, klasera ani r
 Bezpieczne są:
 
 - ryby z gwiazdką i te odłożone dla zwierzaka albo na zamówienie w tawernie,
-- wszyscy przy wyspach, w portach i w osadzie, na wyścigach, do 50 kratek od eventu i przy Otchłani, gdy przypływa Lewiatan,
+- wszyscy przy wyspach, w portach i w osadzie, do 60 kratek od przystani na obrzeżach, na wyścigach, do 50 kratek od eventu i przy Otchłani, gdy przypływa Lewiatan,
 - znajomi, załoga (jeszcze 24 godziny po odejściu) i wszyscy w tej samej łódce,
 - nowi gracze: kto nie dopłynął jeszcze do Zamarzniętego Fiordu, tego nikt nie zaczepi, ale on też nikogo,
 - kto właśnie walczy z rybą, wymienia się z kimś albo jest pod wodą,
@@ -607,7 +607,7 @@ Mapa wzięta do ręki jest duża, a z wędką w ręce mała kopia leży w drugie
 
 ### Przystanie na obrzeżach
 
-Wokół pięciu wysp jest 15 miejsc do zwiedzania, każde inne. Każde ma pomost z dwiema latarniami, przy którym można wysiąść i przywołać łódkę. Kto podpłynie na 40 kratek, widzi na ekranie nazwę i wskazówkę, raz na wejście do gry (`Chart.look`). Leżą na otwartym morzu, więc dopłynie tam każda łódka. Nie ma tam sprzedawców ani nagród, a do 27 miejsc z mapy i albumu się nie liczą.
+Wokół pięciu wysp jest 15 miejsc do zwiedzania, każde inne. Każde ma pomost z dwiema latarniami, przy którym można wysiąść i przywołać łódkę. Kto podpłynie na 40 kratek, widzi na ekranie nazwę i wskazówkę, raz na wejście do gry (`Chart.look`). Leżą na otwartym morzu, więc dopłynie tam każda łódka. Nie ma tam sprzedawców ani nagród, a do 27 miejsc z mapy i albumu się nie liczą. Do 60 kratek od przystani jest spokojnie (`Archipelago.calm`): nikt nikomu nie wyrwie ryby, a biorą takie ryby jak na otwartym morzu, bez dodatku z głębiny.
 
 | Przystań | Gdzie (x, z) | Co tam jest |
 |---|---|---|
