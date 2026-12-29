@@ -395,6 +395,11 @@ final class Angler {
         return phase == Phase.SNAG;
     }
 
+    /** Who hangs on the line, if somebody does. */
+    Optional<Player> snagged() {
+        return Optional.ofNullable(snagged);
+    }
+
     /** Where the float lies in the water and waits, if it does. */
     Optional<Location> floats() {
         return landed && (phase == Phase.WAITING || phase == Phase.BIG && duel.loose())

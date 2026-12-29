@@ -91,6 +91,11 @@ record Booty(UUID thief, UUID owner, Catch fish, double x, double z, int begins)
         return Math.hypot(floatX - x, floatZ - z) <= RING;
     }
 
+    /** Whether it is about somebody: they have pulled it out, or it is theirs. */
+    boolean about(UUID player) {
+        return player.equals(thief) || player.equals(owner);
+    }
+
     /** Whether somebody still sorts out their line. */
     boolean tangled(UUID player, int now) {
         return player.equals(thief) && now < begins + TANGLE;

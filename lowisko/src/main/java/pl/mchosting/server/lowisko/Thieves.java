@@ -109,7 +109,8 @@ final class Thieves implements Part {
 
     /** Whom a float hits on its way from one place to another. */
     Optional<Touch> struck(Player thief, Journal journal, Location from, Location to) {
-        if (!wild(to)) {
+        // Whoever throws for a fish in a ring does not mean the people in the boats behind it.
+        if (!wild(to) || races(thief)) {
             return Optional.empty();
         }
         Theft.Point start = point(from);
@@ -196,6 +197,21 @@ final class Thieves implements Part {
     /** Whether somebody can still hang on the line of another. */
     boolean holds(Player thief, Player other) {
         return other.isOnline() && within(thief, other);
+    }
+
+    /** Whether the middle of the screen belongs to it: one hangs on the line of the other, or both are racing for a fish. */
+    boolean busy(Player player) {
+        return races(player)
+                || world.getPlayers().stream()
+                        .anyMatch(other -> game.angler(other)
+                                .flatMap(Angler::snagged)
+                                .filter(held -> held.equals(player) || other.equals(player))
+                                .isPresent());
+    }
+
+    /** Whether a player races for a fish: their own, or one that they have pulled out. */
+    private boolean races(Player player) {
+        return races.stream().anyMatch(race -> !race.over && race.booty.about(player.getUniqueId()));
     }
 
     // ---------------------------------------------------------------- the pull

@@ -524,7 +524,7 @@ Na głębinie, czyli ponad 200 kratek od wysp, można zaczepić wędką kogoś w
 
 1. **Zarzuć na kogoś.** Spławik, który trafi w gracza w innej łódce, zaczepia się o niego. Obie osoby to widzą i słyszą. Prawy przycisk szarpie, lewy puszcza, a po 5 sekundach żyłka puszcza sama. Żyłka leci najwyżej 12 kratek, więc trzeba podpłynąć blisko.
 2. **Wypada ryba.** Jedna, losowa z plecaka i ładowni. Spada do wody tam, gdzie wędką dorzuci i złodziej, i właściciel (`Booty.falls`, a `BootyFallsTest` sprawdza to dla każdej pary łódek).
-3. **Kto pierwszy?** Ryba pluska się 15 sekund w złotym kręgu i ma ją ten, czyj spławik pierwszy tam wpadnie, także ktoś trzeci. Złodziejowi na 2,5 sekundy plącze się żyłka, więc właściciel ma prawdziwą szansę. Znajomy, ktoś z załogi albo z łódki właściciela wyciąga rybę dla niego. Gdy nikt nie zdąży, ryba odpływa.
+3. **Kto pierwszy?** Ryba pluska się 15 sekund w złotym kręgu i ma ją ten, czyj spławik pierwszy tam wpadnie, także ktoś trzeci. Złodziejowi na 2,5 sekundy plącze się żyłka, więc właściciel ma prawdziwą szansę. Znajomy, ktoś z załogi albo z łódki właściciela wyciąga rybę dla niego. Gdy nikt nie zdąży, ryba odpływa. Dopóki ryba jest w kręgu, żyłka tych dwóch osób nikogo nie zaczepia, więc zbyt długi rzut nie jest nową kradzieżą, a nowiny na środku ekranu (nowy poziom, album, zadania) czekają.
 4. **Czarna flaga.** Przez 10 minut wisi na maszcie złodzieja, nad nim jest napis z czasem, a na mapie każdy widzi czaszkę. Wyjście z gry jej nie zdejmuje. Komu wisi, temu też można wyrwać rybę, i to bez własnej czarnej flagi.
 
 Kradziona ryba jest warta połowę ceny. Nie liczy się do albumu, klasera ani rekordów, a jej wartość wchodzi w dzienny limit z „Wymiany”.

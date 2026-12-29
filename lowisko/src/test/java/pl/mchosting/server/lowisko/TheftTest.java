@@ -314,6 +314,8 @@ class TheftTest {
         assertTrue(booty.tangled(ala, 1000 + Booty.TANGLE - 1));
         assertFalse(booty.tangled(ala, 1000 + Booty.TANGLE));
         assertFalse(booty.tangled(olek, 1000));
+        assertTrue(booty.about(ala) && booty.about(olek), "both have it on their screens");
+        assertFalse(booty.about(UUID.randomUUID()), "and nobody else");
         assertTrue(booty.near(X + 2, Z - 1));
         assertFalse(booty.near(X + 2, Z - 2));
     }
