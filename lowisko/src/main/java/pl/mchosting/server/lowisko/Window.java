@@ -221,7 +221,7 @@ abstract class Window implements InventoryHolder {
         item.editMeta(meta -> {
             meta.customName(name);
             meta.lore(lore);
-            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_DYE);
             meta.setMaxStackSize(1);
             if (pictures) {
                 meta.setItemModel(new NamespacedKey("mchosting", model));

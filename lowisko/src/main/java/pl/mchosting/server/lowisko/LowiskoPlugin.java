@@ -160,8 +160,10 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
 
     private LiteralCommandNode<CommandSourceStack> command() {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal(ID)
-                .requires(source -> source.getExecutor() instanceof Player player
-                        && UnderConstruction.mayEnter(ID, player::hasPermission))
+                // Else the game of a player asks in English whether they are sure whenever they click a button in the
+                // chat.
+                .requires(Commands.unrestricted(source -> source.getExecutor() instanceof Player player
+                        && UnderConstruction.mayEnter(ID, player::hasPermission)))
                 .executes(context -> {
                     join(player(context).getUniqueId());
                     return 1;
