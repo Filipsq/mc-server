@@ -1,13 +1,27 @@
-name: Wgraj na serwer testowy
+name: Wgraj na serwer
+# "wybor" finds deploys to the test server by this title: change both together.
+run-name: "${{ inputs.konsola && 'Konsola' || 'Wgranie' }}: ${{ inputs.serwer == 'gracze' && 'serwer graczy' || 'serwer testowy' }}"
 
-# Builds the plugins from the chosen branch and puts them on the private test server
-# (ProjektMinecraft on mchosting.pl), then restarts it and checks the console.
-# Nothing is published: the jars only go to that one server.
-# Needs the secret TEST_SERVER_DEPLOY_KEY: a deploy key made in the panel's admin page of that
-# server (Filipsq/mc-host, src/lib/deployKey.ts). It can only touch the server's plugins/ folder.
+# Builds the plugins and puts them on one of our two servers on mchosting.pl, then restarts it
+# and checks the console. Nothing is published: the jars only go to that one server.
+#   testowy: the test copy ("Kopia do testów" in the panel) gets the chosen branch.
+#   gracze:  the players' server gets only a version that is already on the test server.
+# Each server has its own deploy key, made on its admin page in the panel (Filipsq/mc-host,
+# src/lib/deployKey.ts), which can only touch that server's plugins/ folder. They are the
+# secrets KLUCZ_SERWER_TESTOWY and KLUCZ_SERWER_GRACZY. Until they are set there is one server,
+# with its key in TEST_SERVER_DEPLOY_KEY, and "gracze" is refused.
 on:
   workflow_dispatch:
     inputs:
+      serwer:
+        description: Na który serwer
+        type: choice
+        options: [testowy, gracze]
+        default: testowy
+      wersja:
+        description: "Tylko dla „gracze”: numer wersji (commit, 40 znaków), która już dobrze działała na testowym. Puste: ostatnio wgrana na testowy."
+        type: string
+        default: ''
       konsola:
         description: Tylko pokaż konsolę serwera (nic nie wgrywa i nie restartuje)
         type: boolean
@@ -17,11 +31,16 @@ permissions:
   contents: read
 
 concurrency:
-  group: deploy-test
+  # Branches from before the players' server had its own key use "deploy-test" too: the name stays.
+  # Players' deploys and looks at the console wait apart, or a new test deploy would push them out.
+  group: ${{ inputs.konsola && format('konsola-{0}', github.run_id) || inputs.serwer == 'gracze' && 'deploy-gracze' || 'deploy-test' }}
   cancel-in-progress: false
 
 env:
+  SERWER: ${{ inputs.serwer }}
   PANEL: https://mchosting.pl
+  # All that the public log shows of the players' server: how it starts, and what went wrong.
+  IMPORTANT: '^\[init\]|(WARN|ERROR)\]|^[a-zA-Z.$]+(Exception|Error)|^Caused by:|^\s+at |INFO\]: (\[[A-Za-z]+\] (Enabling|Disabling) |Done \()'
   # The server's own line at the end of its start. Geyser says "Done (" too, a moment earlier.
   READY: 'Done \([0-9.]+s\)! For help'
   # This repository is public and so are its logs: no player's address may be printed in them.
@@ -32,26 +51,118 @@ env:
   HIDE: 's/\b(10|127|192\.168|172\.(1[6-9]|2[0-9]|3[01]))(\.[0-9]{1,3}){2,3}\b/[adres wewnętrzny]/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/[adres]/g; s/([0-9a-fA-F]{1,4}:){4,7}[0-9a-fA-F]{1,4}/[adres]/g; s/(Command exception: \/[^ ]*).*/\1 [ukryte]/; /\[Not Secure\]|issued server command:|\[MchostingUwagi\] LISTA /d'
 
 jobs:
+  wybor:
+    name: Który serwer i która wersja
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      sekret: ${{ steps.wybor.outputs.sekret }}
+      wersja: ${{ steps.wybor.outputs.wersja }}
+    steps:
+      - id: wybor
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WERSJA: ${{ inputs.wersja }}
+          KONSOLA: ${{ inputs.konsola }}
+          TESTOWY: ${{ secrets.KLUCZ_SERWER_TESTOWY }}
+          GRACZE: ${{ secrets.KLUCZ_SERWER_GRACZY }}
+          DAWNY: ${{ secrets.TEST_SERVER_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          die() { echo "::error::$1"; exit 1; }
+
+          # Which secret has the server's key. A key is mchd_<server id>_<43 characters, also "_" and "-">.
+          # Never print a part of one: GitHub hides only the whole secret.
+          id_of() { [[ $1 =~ ^mchd_([a-z0-9]{20,40})_[A-Za-z0-9_-]{43}$ ]] || die "Klucz w sekrecie $2 jest niepełny. Wklej go jeszcze raz."; id=${BASH_REMATCH[1]}; }
+          if [ -n "$TESTOWY" ]; then
+            id_of "$TESTOWY" KLUCZ_SERWER_TESTOWY; test_id=$id
+            live_ids=
+            if [ -n "$GRACZE" ]; then id_of "$GRACZE" KLUCZ_SERWER_GRACZY; live_ids=$id; fi
+            # The old key was the players' server's. Its id tells swapped keys apart even after the
+            # key itself stops working, so that secret stays.
+            if [[ $DAWNY =~ ^mchd_([a-z0-9]{20,40})_ ]]; then live_ids+=" ${BASH_REMATCH[1]}"; fi
+            if [[ " $live_ids " = *" $test_id "* ]]; then
+              die "W sekrecie KLUCZ_SERWER_TESTOWY jest klucz serwera graczy. Wklej tam klucz ze strony kopii do testów, a do KLUCZ_SERWER_GRACZY klucz serwera graczy (mogły się zamienić miejscami)."
+            fi
+          fi
+          case "$SERWER" in
+            testowy)
+              if [ -n "$TESTOWY" ]; then sekret=KLUCZ_SERWER_TESTOWY
+              elif [ -n "$GRACZE" ]; then die "Brak sekretu KLUCZ_SERWER_TESTOWY."
+              else sekret=TEST_SERVER_DEPLOY_KEY; fi ;;
+            gracze)
+              if [ -z "$TESTOWY" ] || [ -z "$GRACZE" ]; then
+                die "Serwer graczy nie jest jeszcze podłączony: potrzebne są sekrety KLUCZ_SERWER_TESTOWY i KLUCZ_SERWER_GRACZY."
+              fi
+              sekret=KLUCZ_SERWER_GRACZY ;;
+            *) die "Nieznany serwer." ;;
+          esac
+          echo "sekret=$sekret" >> "$GITHUB_OUTPUT"
+          [ "$KONSOLA" != true ] || exit 0
+
+          # Which version: the branch's newest one on the test server, a tried one on the players'.
+          if [ "$SERWER" = testowy ]; then
+            [ -z "$WERSJA" ] || die "Wersję wybiera się tylko dla serwera graczy. Na testowy idzie cała wybrana gałąź."
+            wersja=$GITHUB_SHA
+          else
+            runs="repos/$GITHUB_REPOSITORY/actions/workflows/deploy-test.yml/runs?event=workflow_dispatch&per_page=100"
+            # By when they last ran: an older run started again puts its version back on the test server.
+            tried='[.workflow_runs[] | select(.display_title == "Wgranie: serwer testowy")] | sort_by(.run_started_at) | reverse'
+            if [ -n "$WERSJA" ]; then
+              [[ $WERSJA =~ ^[0-9a-f]{40}$ ]] || die "Numer wersji ma mieć 40 znaków (cyfry i litery od a do f)."
+              wersja=$(gh api "$runs&head_sha=$WERSJA" --jq "$tried | map(select(.conclusion == \"success\")) | .[0].head_sha // \"\"")
+              [ -n "$wersja" ] || die "Tej wersji nie było na serwerze testowym albo źle się tam uruchomiła."
+            else
+              last=$(gh api "$runs" --jq "$tried | (map(select(.status != \"completed\")) + .) | .[0] // {} | [.head_sha // \"-\", .status // \"-\", .conclusion // \"-\"] | join(\" \")")
+              read -r wersja status conclusion <<< "$last"
+              [ "$wersja" != - ] || die "Na serwer testowy nic jeszcze nie wgrano. Najpierw wgraj tam zmiany i sprawdź je w grze."
+              [ "$status" = completed ] || die "Na serwer testowy właśnie coś się wgrywa. Poczekaj, sprawdź to w grze i spróbuj jeszcze raz."
+              [ "$conclusion" = success ] || die "Ostatnie wgranie na serwer testowy się nie udało. Popraw je albo podaj numer wcześniejszej, dobrej wersji."
+            fi
+          fi
+          # Empty, it would make the checkout quietly take the branch's newest version.
+          [[ $wersja =~ ^[0-9a-f]{40}$ ]] || die "Nie udało się ustalić wersji."
+          echo "wersja=$wersja" >> "$GITHUB_OUTPUT"
+          echo "Serwer: $SERWER, wersja: $wersja" | tee -a "$GITHUB_STEP_SUMMARY"
+
   konsola:
+    needs: wybor
     if: ${{ inputs.konsola }}
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
       - name: Pokaż ostatnie 200 linii konsoli
         env:
-          KEY: ${{ secrets.TEST_SERVER_DEPLOY_KEY }}
+          KEY: ${{ secrets[needs.wybor.outputs.sekret] }}
         run: |
           set -o pipefail
-          curl -fsS --retry 3 -H "Authorization: Bearer $KEY" "$PANEL/api/deploy/log" | sed -E "$HIDE"
+          curl -fsS --retry 3 -H "Authorization: Bearer $KEY" "$PANEL/api/deploy/log" | sed -E "$HIDE" > log.txt
+          if [ "$SERWER" = gracze ]; then grep -E "$IMPORTANT" log.txt || echo "Żadnych błędów w ostatnich 200 liniach."; else cat log.txt; fi
 
   deploy:
+    name: Wgranie ${{ needs.wybor.outputs.wersja }}
+    needs: wybor
     if: ${{ !inputs.konsola }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
         with:
+          ref: ${{ needs.wybor.outputs.wersja }}
           fetch-depth: 0
+      - name: Sprawdź, czy to ta sama gałąź i lista pluginów
+        if: inputs.serwer == 'gracze'
+        run: |
+          set -euo pipefail
+          # This file comes from the chosen branch, the plugins from the version on the test server.
+          if ! git merge-base --is-ancestor HEAD "$GITHUB_SHA"; then
+            echo "::error::Wersji z serwera testowego nie ma w gałęzi $GITHUB_REF_NAME. Scal ją, wgraj na testowy i sprawdź jeszcze raz."; exit 1
+          fi
+          if ! git diff --quiet HEAD "$GITHUB_SHA" -- .github/workflows/deploy-test.yml; then
+            echo "::error::Od tamtej wersji zmienił się sposób wgrywania albo lista pluginów. Nowe zmiany: wgraj gałąź na testowy i sprawdź jeszcze raz. Powrót do starszej wersji: zrób gałąź z tej wersji i uruchom wgrywanie z niej."; exit 1
+          fi
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -60,7 +171,7 @@ jobs:
       - run: ./gradlew :core:build :hub:build :minigry:build :lowy:build :smecz:build :legendy:build :las:build :lowisko:build :znajomi:build :kosmetyki:build :rangi:build :tab:build :uwagi:build --console=plain
 
       - name: Sprawdź wspólną wersję Legend i Łowców
-        if: github.ref_name == 'codex/legendy' || github.ref_name == 'codex/lowy-tunele-test'
+        if: inputs.serwer != 'gracze' && (github.ref_name == 'codex/legendy' || github.ref_name == 'codex/lowy-tunele-test')
         run: |
           set -euo pipefail
           if [ "$GITHUB_REF_NAME" = codex/legendy ]; then
@@ -76,15 +187,16 @@ jobs:
 
       - name: Wgraj pluginy
         env:
-          KEY: ${{ secrets.TEST_SERVER_DEPLOY_KEY }}
+          KEY: ${{ secrets[needs.wybor.outputs.sekret] }}
         run: |
           set -euo pipefail
-          test -n "$KEY" || { echo "::error::Brak sekretu TEST_SERVER_DEPLOY_KEY"; exit 1; }
+          test -n "$KEY" || { echo "::error::Brak sekretu ${{ needs.wybor.outputs.sekret }}"; exit 1; }
           upload() {
             local jar
             jar=$(ls "$1"/build/libs/*.jar | grep -v -- '-sources\|-javadoc\|-plain' | head -n1)
             echo "$jar -> plugins/$2.jar"
-            curl -fsS --retry 3 -X PUT -H "Authorization: Bearer $KEY" \
+            # The panel says why it refused, e.g. "copyUnfinished": the test copy is being filled anew.
+            curl --fail-with-body -sS --retry 3 -X PUT -H "Authorization: Bearer $KEY" \
               --data-binary "@$jar" -H "Content-Type: application/octet-stream" \
               "$PANEL/api/deploy/files?path=plugins/$2.jar"
             echo
@@ -124,7 +236,7 @@ jobs:
 
       - name: Wgraj paczkę zasobów
         env:
-          KEY: ${{ secrets.TEST_SERVER_DEPLOY_KEY }}
+          KEY: ${{ secrets[needs.wybor.outputs.sekret] }}
         run: |
           set -uo pipefail
           python3 resourcepack/generator.py --zip-only
@@ -140,35 +252,42 @@ jobs:
 
       - name: Restart serwera
         env:
-          KEY: ${{ secrets.TEST_SERVER_DEPLOY_KEY }}
+          KEY: ${{ secrets[needs.wybor.outputs.sekret] }}
         run: |
           set -uo pipefail
           # The last start before this one, so the next step can tell the new one from it.
           curl -fsS --retry 2 -H "Authorization: Bearer $KEY" "$PANEL/api/deploy/log" \
             | grep -E "$READY" | tail -1 > old-start.txt || true
-          curl -fsS --retry 2 -X POST -H "Authorization: Bearer $KEY" "$PANEL/api/deploy/restart"
+          curl --fail-with-body -sS --retry 2 -X POST -H "Authorization: Bearer $KEY" "$PANEL/api/deploy/restart"
 
       - name: Sprawdź konsolę
         env:
-          KEY: ${{ secrets.TEST_SERVER_DEPLOY_KEY }}
+          KEY: ${{ secrets[needs.wybor.outputs.sekret] }}
         run: |
           set -uo pipefail
           # The panel gives the console's last 200 lines, which still hold the previous run at
           # first. Wait for a new end of start, up to 8 minutes (a busy machine has needed 3).
           started=no
+          touch log.txt
           for i in $(seq 1 48); do
             sleep 10
-            curl -fsS -H "Authorization: Bearer $KEY" "$PANEL/api/deploy/log" | sed -E "$HIDE" > log.txt || continue
-            grep -E "$READY" log.txt | tail -1 > new-start.txt || continue
+            code=$(curl -sS -o answer.txt -w '%{http_code}' -H "Authorization: Bearer $KEY" "$PANEL/api/deploy/log") || continue
+            if [ "$code" = 409 ]; then
+              echo "::error::Ktoś właśnie odświeża kopię do testów, więc wgrane zmiany z niej znikną. Poczekaj, aż się skończy, i wgraj je jeszcze raz."; exit 1
+            fi
+            [ "$code" = 200 ] || continue
+            sed -E "$HIDE" answer.txt > log.txt
+            # Only what came after the newest "[init]" line (the container starting again) counts: a
+            # new pack has just started the server once already, and that start isn't the one to check.
+            # A start longer than 200 lines has pushed its [init] lines out: then it's all new.
+            awk '/^\[init\]/{buf=""} {buf=buf $0 "\n"} END{printf "%s", buf}' log.txt > new.txt
+            grep -E "$READY" new.txt | tail -1 > new-start.txt || continue
             cmp -s old-start.txt new-start.txt || { started=yes; break; }
           done
-          cat log.txt
+          if [ "$SERWER" = gracze ]; then grep -E "$IMPORTANT" log.txt || true; else cat log.txt; fi
           if [ "$started" = no ]; then
             echo "::error::Serwer nie wystartował ponownie w 8 minut"; exit 1
           fi
-          # Only what came after the newest "[init]" line (the container starting again) counts.
-          # A start longer than 200 lines has pushed its [init] lines out: then it's all new.
-          awk '/^\[init\]/{buf=""} {buf=buf $0 "\n"} END{printf "%s", buf}' log.txt > new.txt
           # PacketEvents asks GitHub for its newest version and logs an error when GitHub refuses: harmless.
           if grep -vE 'Failed to parse packetevents version|api\.github\.com/repos/retrooper/packetevents' new.txt \
             | grep -E 'Error occurred while enabling (Mchosting|AuthMe|packetevents)|Could not load .*(Mchosting|AuthMe|PacketEvents)|Exception'; then
