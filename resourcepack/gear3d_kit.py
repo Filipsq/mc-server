@@ -90,6 +90,12 @@ class Piece:
         for box in self.boxes[first:]:
             box.part = "bark_p" if box.at[0] > 0 else "bark_l"
 
+    def skirt(self, first):
+        """The boxes from number `first` on hang from the belt: they gather up over legs that walk, which would go through them
+        (Gear.java)."""
+        for box in self.boxes[first:]:
+            box.part = "fartuch"
+
     def picture(self, frames, at, size, turn=(0, 0, 0), pair=False, sides="ns", light=0, rect=None, ghost=True, whole=False):
         """A box whose broad sides show a picture (or its live frames), the narrow ones its outer pixels."""
         return self.add(Box(Skin(None, frames, rect), at, size, shape_of(turn), sides, light, ghost, whole), pair)

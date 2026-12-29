@@ -184,7 +184,7 @@ def norse(rows):
 
 
 def winter_hat():
-    """A knitted hat with a pattern of firs, a brim of white fur, a big pompom, ear flaps with braids and a snowflake."""
+    """A knitted hat with a pattern of firs, a brim of white fur, a big pompom, ear flaps with small ones and a snowflake."""
     p = Piece(283, "#1c2c5c")
     rows = ((6.6, 4.95, 7), (8.4, 5.1, 6), (10.4, 4.9, 4.6), (12.0, 4.1, 3.4), (13.1, 2.7, 2.6), (13.6, 1.2, 2))
     crown(p, "wool", rows, span=(0.72, 0.5), paint=norse((8.3, 10.6)))
@@ -194,15 +194,13 @@ def winter_hat():
     skin(p, "snowfur", [around(5.6, 5.0, 7), around(5.9, 5.75, 6), around(7.0, 6.05, 5.5), around(8.1, 5.75, 6), around(8.5, 5.0, 7)], span=(0.95, 0.6))
     solid(p, (0, 7, 0), (10.6, 2, 10.6))
     fur_roll(p, "snowfur", around(7.0, 5.7, 5.5, 32), 1.3, 20, 1.65)
-    # ear flaps and braids
+    # ear flaps; what hangs lower than these is in the way of the shoulders
     flap = [[(5.15 + 0.1 * math.sin(math.pi * t) + 0.12 * t, 6.2 - 4.4 * t, 0.2 + u * (2.5 - 1.5 * t * t)) for u in np.linspace(-1, 1, 5)] for t in (0, 0.35, 0.7, 1)]
     skin(p, "wool", flap, False, thick=0.8, pair=True, sides="ns", span=(0.5, 0.68))
     rope(p, "snowwool", [line[0] for line in flap] + flap[-1][1:-1] + [line[-1] for line in flap[::-1]], 0.6, 1.05, (1, 0, 0), pair=True)
     p.picture(snowflake(13), (5.85, 4.5, 0.2), (3.1, 3.1, 0.0), (0, -90, 0), True, "n", 8)
-    for i in range(6):
-        p.box("snowwool" if i % 2 else "wool", (5.35 + 0.14 * (-1) ** i, 1.3 - 0.9 * i, 0.2 - 0.12 * i), (0.95, 1.15, 0.95), (0, 0, 24 * (-1) ** i), True)
     for s in (-1, 1):
-        ball_of_fur(p, "snowfur", (s * 5.35, -4.6, -0.6), 1.35, 0.95, WHITE_FUR, 8)
+        ball_of_fur(p, "snowfur", (s * 5.9, 2.8, 0.2), 1.0, 0.8, WHITE_FUR, 8)
     # the pompom
     ball_of_fur(p, "snowfur", (0, 15.7, 0.2), 2.9, 1.35, WHITE_FUR, 30)
     outlined(p, snowflake(15), (0, 7.3, -7.0), 4.4, turned(4, 0, 0), 0.6, light=12)

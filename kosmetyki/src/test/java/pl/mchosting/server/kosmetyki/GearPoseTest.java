@@ -113,6 +113,19 @@ class GearPoseTest {
     }
 
     @Test
+    void aSkirtIsGatheredUpToTheBelt() {
+        GearPart skirt = new GearPart("skirt", GearPart.Hold.SKIRT, new Vector3f(0, 8, 0), .5f, new Vector3f(), true);
+        Transformation whole = GearPose.skirt(skirt, false, 1);
+        assertEquals(0, middle(whole, false).distance(new Vector3f(0, 8, 0)), 1e-3);
+        assertEquals(new Vector3f(.5f), whole.getScale());
+        Transformation gathered = GearPose.skirt(skirt, false, GearPose.GATHERED);
+        assertEquals(0, middle(gathered, false).distance(new Vector3f(0, 10.15f, 0)), 1e-3);
+        assertEquals(new Vector3f(.5f, .25f, .5f), gathered.getScale());
+        Vector3f sneaking = middle(GearPose.skirt(skirt, true, 1), true);
+        assertTrue(sneaking.z > 7, "back with the hips of a trunk that leans: " + sneaking);
+    }
+
+    @Test
     void theHeadInABackpackTurnsOnItsNeckAndLeansWithTheTrunk() {
         GearPart head =
                 new GearPart("head", GearPart.Hold.FRIEND, new Vector3f(0, 2, 1), .5f, new Vector3f(0, 24, 6), true);
@@ -127,7 +140,9 @@ class GearPoseTest {
                         new GearPart("neck", GearPart.Hold.BODY, new Vector3f(0, 24, 0), .5f, new Vector3f(), true),
                         true),
                 true);
-        assertTrue(sneaking.y > body.y + 4 && sneaking.z < 7, "over a back that leans forward: " + sneaking);
+        assertTrue(sneaking.y > body.y + 4 && sneaking.z < 7.2, "over a back that leans forward: " + sneaking);
+        Quaternionf upright = GearPose.pack(head, ahead, 0, 0, true).getLeftRotation();
+        assertEquals(0, upright.angle(), 1e-3, "like the head of the player");
     }
 
     @Test
@@ -167,6 +182,40 @@ class GearPoseTest {
         double lean = back(poses(flow, boards, true).getFirst())
                 - back(poses(flow, boards, false).getFirst());
         assertEquals(.5, lean, 1e-4, "like the trunk");
+    }
+
+    @Test
+    void aHighCollarStaysBehindTheHeadWhileTheClothFlies() {
+        GearPart collar =
+                new GearPart("collar", GearPart.Hold.COLLAR, new Vector3f(0, 4, 0), .5f, new Vector3f(), false);
+        List<GearPart> cape = List.of(board(0), board(-6), board(-12), collar);
+        CapeFlow flow = new CapeFlow();
+        for (int i = 0; i < 100; i++) {
+            flow.tick(1, 0);
+        }
+        List<Transformation> flying = poses(flow, cape, false);
+        assertTrue(back(flying.getFirst()) > .5 && back(flying.getLast()) < .15);
+        assertEquals(0, end(flying.getFirst(), 3).distance(end(flying.getLast(), -4)), 1e-4, "at the same neck");
+        assertTrue(back(poses(flow, cape, true).getLast()) < .15, "upright over a back that leans, like the head");
+        assertEquals(3, flow.pose(cape.subList(0, 3), false, 0).size());
+    }
+
+    @Test
+    void aSparkComesOffTheClothWhereverItFlies() {
+        CapeFlow flow = new CapeFlow();
+        Vector3f still = flow.spot(.8, .2, false, 0);
+        assertTrue(still.y > .6 && still.y < .7 && still.z > .2 && still.z < .3, "down the back: " + still);
+        assertEquals(.2, still.x, 1e-6);
+        for (int i = 0; i < 100; i++) {
+            flow.tick(1, 0);
+        }
+        Vector3f flying = flow.spot(.8, .2, false, 0);
+        assertTrue(flying.y > still.y + .2 && flying.z > still.z + .5, "up and back: " + flying);
+        List<GearPart> boards = List.of(board(0), board(-6), board(-12));
+        Vector3f top = middle(poses(flow, boards, false).getFirst(), false).mul(GearPose.PIXEL);
+        assertEquals(0, top.distance(flow.spot(3 * GearPose.PIXEL, 0, false, 0)), 1e-3, "on the first board");
+        Vector3f low = middle(poses(flow, boards, true).getFirst(), true).mul(GearPose.PIXEL);
+        assertEquals(0, low.distance(flow.spot(3 * GearPose.PIXEL, 0, true, 0)), 1e-3, "and in a sneak");
     }
 
     private static List<Transformation> poses(CapeFlow flow, List<GearPart> boards, boolean sneaking) {

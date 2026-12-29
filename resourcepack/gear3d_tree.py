@@ -186,6 +186,7 @@ def tree_armour():
         p.box("sprout" if z else "bark", (4.95, 12.7, z), (0.9, 1.2, 2.3), (14 if z else -14, 0, 0), True)
     crest(p, (0, 12.7, -3.9), 3.2, np.eye(3))
     # a skirt of large leaves
+    leaves = len(p.boxes)
     for x, z, long, out in ((1.4, -3.6, 7.4, (0.1, 0.1, -1)), (3.8, -3.4, 7.8, (0.35, 0.1, -1)), (5.2, -1.6, 7.6, (1, 0.1, -0.2)), (5.3, 0.9, 7.8, (1, 0.1, 0.15)), (4.9, 3.0, 7.4, (0.8, 0.1, 0.8)),
                             (3.0, 3.6, 7.6, (0.15, 0.1, 1)), (0.9, 3.7, 7.0, (0.05, 0.1, 1))):
         out = unit(out)
@@ -193,6 +194,7 @@ def tree_armour():
     for x, z, long, out in ((2.6, -3.8, 5.0, (0.2, 0.1, -1)), (4.9, -2.7, 5.2, (0.8, 0.1, -0.7)), (5.5, -0.3, 5.2, (1, 0.1, 0)), (4.3, 3.7, 5.0, (0.4, 0.1, 1)), (1.9, 3.9, 4.8, (0.1, 0.1, 1))):
         out = unit(out)
         p.slice(leaf(rnd, long, 2.9, LIME), (x, 12.3, z), out * 0.34 + (0, -1, 0), out, 0.35, pair=True, sides="ns", lift=9)
+    p.skirt(leaves)
     # the back lies flat, so that a cape and wings fit over it
     p.box("bark", (0, 18.4, 2.35), (8.2, 10.4, 0.7))
     p.box("bark", (2.2, 19.4, 2.62), (3.7, 7.0, 0.6), (0, 0, 0), True)
