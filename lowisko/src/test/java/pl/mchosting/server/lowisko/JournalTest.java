@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 final class JournalTest {
@@ -40,6 +41,11 @@ final class JournalTest {
         journal.golden = 41;
         journal.wishes = 2;
         journal.horn = 1_798_300_000L;
+        journal.rights.turn(Rights.Doing.STEROWAC, Kin.ZALOGA);
+        journal.dues.founds(new UUID(7, 9), Crew.PRICE);
+        journal.dues.gives(new UUID(7, 9), 450);
+        journal.dues.earns(30, 20_812);
+        journal.dues.dinghy = 1_798_300_900L;
         return journal;
     }
 
@@ -80,6 +86,9 @@ final class JournalTest {
         assertEquals(41, back.golden);
         assertEquals(2, back.wishes);
         assertEquals(1_798_300_000L, back.horn);
+        assertEquals(Rights.Answer.TAK, back.rights.of(Rights.Doing.STEROWAC, Kin.ZALOGA));
+        assertEquals(Map.of(new UUID(7, 9), new Dues.Sum(450, 1_500, false)), back.dues.sums());
+        assertEquals(1_798_300_900L, back.dues.dinghy);
         // What was given stays given.
         assertTrue(Tasks.settle(back).isEmpty());
         assertEquals(0, Bait.refresh(back, 20_812));

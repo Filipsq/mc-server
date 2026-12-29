@@ -60,12 +60,22 @@ final class GiantTest {
         assertEquals(Island.PORT, journal.farthest());
         long beginner = Giant.LEWIATAN.pays(journal);
         assertTrue(beginner > Boat.LODZ.price && beginner < Boat.KUTER.price, "a gift, but not the next island");
-        long own = Giant.MANTA.pays(journal);
+        long guest = Giant.MEGALODON.pays(journal);
         journal.sights.add(Island.FIORD.id());
         journal.sights.add(Island.ZATOKA.id());
         assertEquals(Island.FIORD, journal.farthest());
         assertEquals(beginner * Island.FIORD.worth / Island.PORT.worth, Giant.LEWIATAN.pays(journal));
-        assertEquals(own, Giant.MANTA.pays(journal), "those of an island always pay the same");
+        assertEquals(
+                guest * Island.FIORD.worth / Island.PORT.worth,
+                Giant.MEGALODON.pays(journal),
+                1.0 * Island.FIORD.worth / Island.PORT.worth,
+                "a guest in the boat of somebody else is paid like at home");
+        journal.sights.add(Island.MIASTO.id());
+        assertEquals(Giant.MEGALODON.shells, Giant.MEGALODON.pays(journal), "at home there");
+        assertTrue(
+                Giant.REKIN_ZAR.pays(journal) <= Giant.REKIN_ZAR.shells,
+                "nobody is paid more for not having been to an island");
+        long own = Giant.MANTA.pays(journal);
         journal.giants.put(Giant.MANTA, 600);
         assertEquals(own * Giant.AGAIN / 100, Giant.MANTA.pays(journal));
     }

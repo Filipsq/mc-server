@@ -11,13 +11,18 @@ import java.util.Optional;
  * @param fitted how far every {@link Upgrade} is, in the order of its constants
  * @param trophies what has a place on it
  * @param coming the one of them that is still on its way there
+ * @param flag the one of the crew of its owner
  */
 record Dress(
         List<Float> fitted,
         List<Integer> colours,
         List<Trophies.Hung> trophies,
         Optional<Trophy> coming,
-        List<Animal> animals) {
+        List<Animal> animals,
+        Optional<Flag> flag) {
+
+    /** @param golden whether it has the golden edge of the last step of {@link Perk#BANDERA} */
+    record Flag(Banner banner, boolean golden) {}
 
     static Dress of(Journal journal, Boat boat) {
         List<Float> levels = new ArrayList<>();
@@ -29,6 +34,7 @@ record Dress(
                 journal.paintwork.colours(boat),
                 journal.trophies.hung(boat),
                 journal.trophies.coming(),
-                journal.companions.seen(boat));
+                journal.companions.seen(boat),
+                journal.banner.map(banner -> new Flag(banner, journal.perks.golden())));
     }
 }

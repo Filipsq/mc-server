@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -103,11 +104,21 @@ final class JournalStore {
         List.copyOf(unsaved.keySet()).forEach(this::write);
     }
 
-    private void write(UUID player) {
+    /** Writes the journals of these players on this thread, if they still wait. False if one of them is not on the disk now. */
+    boolean write(Collection<UUID> players) {
+        boolean all = true;
+        for (UUID player : players) {
+            all &= write(player);
+        }
+        return all;
+    }
+
+    /** False if it could not be written. */
+    private boolean write(UUID player) {
         synchronized (files) {
             String newest = unsaved.get(player);
             if (newest == null) {
-                return; // an earlier task already wrote it
+                return true; // an earlier task already wrote it
             }
             Path file = file(player);
             try {
@@ -119,8 +130,10 @@ final class JournalStore {
                 }
                 Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
                 unsaved.remove(player, newest);
+                return true;
             } catch (IOException e) {
                 plugin.getLogger().log(Level.SEVERE, "Nie udało się zapisać " + file, e);
+                return false;
             }
         }
     }

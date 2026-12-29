@@ -28,9 +28,67 @@ class ChartTest {
         ink = new MapInk();
     }
 
+    /** Somebody who can sail everywhere. */
+    private static Journal sailor() {
+        Journal journal = new Journal();
+        journal.boats.add(Boat.FREGATA);
+        return journal;
+    }
+
+    @Test
+    void aGuestSeesTheMapButFindsAnIslandOnlyWithAnOwnBoat() {
+        for (Island island : Island.values()) {
+            Journal guest = new Journal();
+            Voyage.News news = Voyage.look(guest, SIGHTS, island.x, island.z);
+            assertFalse(news.squares().isEmpty(), "the map opens for a guest as well");
+            boolean calm = island.water == Water.CALM;
+            assertEquals(calm, news.strange().isEmpty());
+            // Everybody starts in the port, nobody has to find it.
+            assertEquals(
+                    calm && island != Island.PORT,
+                    news.found().stream().anyMatch(sight -> sight.id().equals(island.id())));
+            assertEquals(calm ? island : Island.PORT, guest.farthest());
+            assertEquals(guest.farthest(), Voyage.waters(guest, island.x, island.z));
+            // Nothing is lost: with a boat for these waters the same place counts at once.
+            for (Boat boat : Boat.values()) {
+                if (boat.sails(island.water)) {
+                    guest.boats.add(boat);
+                    break;
+                }
+            }
+            Voyage.News again = Voyage.look(guest, SIGHTS, island.x, island.z);
+            assertTrue(again.strange().isEmpty());
+            assertEquals(!calm, !again.found().isEmpty());
+            assertEquals(island, Voyage.waters(guest, island.x, island.z));
+        }
+    }
+
+    /** Whoever is somewhere in their own boat finds everything that is near, whatever waters are around. */
+    @Test
+    void everyBoatFindsWhatItGetsTo() {
+        for (Boat boat : Boat.values()) {
+            for (Isle.Sight sight : SIGHTS) {
+                for (int angle = 0; angle < 360; angle += 15) {
+                    double x = sight.x() + Math.cos(Math.toRadians(angle)) * (sight.near() - 0.5);
+                    double z = sight.z() + Math.sin(Math.toRadians(angle)) * (sight.near() - 0.5);
+                    boolean gets = Edge.at(x, z, boat)
+                            .filter(edge -> edge.depth() >= 1)
+                            .isEmpty();
+                    Journal journal = new Journal();
+                    journal.boats.clear();
+                    journal.boats.add(boat);
+                    assertEquals(
+                            gets,
+                            Voyage.look(journal, SIGHTS, x, z).found().contains(sight),
+                            boat + " " + sight.id() + " from " + angle);
+                }
+            }
+        }
+    }
+
     @Test
     void aPlaceIsFoundOnlyOnce() {
-        Journal journal = new Journal();
+        Journal journal = sailor();
         Isle.Sight sight = SIGHTS.getFirst();
         Voyage.News news = Voyage.look(journal, SIGHTS, sight.x(), sight.z());
         assertTrue(news.found().contains(sight));
@@ -59,7 +117,7 @@ class ChartTest {
 
     @Test
     void theLastPlaceBringsTheGhostShipOnce() {
-        Journal journal = new Journal();
+        Journal journal = sailor();
         for (Isle.Sight sight : SIGHTS) {
             assertFalse(journal.boats.contains(Boat.WIDMO), "too early, before " + sight.label());
             Voyage.look(journal, SIGHTS, sight.x(), sight.z());
@@ -124,7 +182,7 @@ class ChartTest {
 
     @Test
     void picturesToLookAt() throws IOException {
-        Journal journal = new Journal();
+        Journal journal = sailor();
         double x = Harbour.START_X;
         double z = Harbour.START_Z;
         Voyage.look(journal, SIGHTS, x, z);

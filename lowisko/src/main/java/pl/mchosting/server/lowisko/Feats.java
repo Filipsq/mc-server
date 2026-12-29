@@ -266,7 +266,7 @@ final class Feats {
                 switch (vessel.boat.trait) {
                     case SKOK -> Instruments.key("skok", vessel.leap.rest());
                     case TURBO -> Instruments.turbo(vessel.turbo);
-                    case WIOSLARZE -> crew > 1 ? "   <#8dff6b>załoga: +" + Rowers.percent(crew) + "%" : null;
+                    case WIOSLARZE -> crew > 1 ? "   <#8dff6b>wioślarze: +" + Rowers.percent(crew) + "%" : null;
                     case NUREK ->
                         vessel.dive.down()
                                 ? "   <yellow>Spacja<white>: w górę <#8fe9ff>" + vessel.dive.air() + " s"

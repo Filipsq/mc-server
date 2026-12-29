@@ -6,12 +6,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import net.kyori.adventure.text.format.TextDecoration;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
-import org.bukkit.Material;
+import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.SkullMeta;
 import pl.mchosting.server.api.FriendService;
 
 /** Everybody one could swap something with: those who have asked already, then friends. A click asks. */
@@ -97,33 +94,26 @@ final class PartnerWindow extends Window {
     }
 
     private ItemStack head(Player other) {
-        ItemStack head = ItemStack.of(Material.PLAYER_HEAD);
-        head.editMeta(SkullMeta.class, meta -> {
-            meta.setPlayerProfile(other.getPlayerProfile());
-            meta.customName(Texts.text("<#ffd36b><b><nick>", Placeholder.unparsed("nick", other.getName()))
-                    .decoration(TextDecoration.ITALIC, false));
-            List<String> lore = new ArrayList<>();
-            if (asks(other)) {
-                lore.add("<#ffc93c>⇄ Chce się z Tobą wymienić!");
-            }
-            if (friends.contains(other.getUniqueId())) {
-                lore.add("<#ffc93c>★ Znajomy");
-            }
-            game.journal(other).ifPresent(theirs -> {
-                String animals = theirs.companions.order.all().stream()
-                        .sorted(Comparator.comparing(Animal::rare).reversed())
-                        .limit(4)
-                        .map(animal -> animal.label
-                                + (theirs.companions.count(animal) > 1 ? " ×" + theirs.companions.count(animal) : ""))
-                        .collect(Collectors.joining(", "));
-                lore.add(
-                        animals.isEmpty()
-                                ? "<gray>Nie ma jeszcze zwierzaków"
-                                : "<gray>Zwierzaki: <white>" + animals + (theirs.companions.kinds() > 4 ? "..." : ""));
-            });
-            lore.add(asks(other) ? "<#6beb6b>Kliknij, żeby zacząć" : "<#6beb6b>Kliknij, żeby zaprosić");
-            meta.lore(lore.stream().map(Texts::item).toList());
+        List<Component> lore = new ArrayList<>();
+        if (asks(other)) {
+            lore.add(Texts.item("<#ffc93c>⇄ Chce się z Tobą wymienić!"));
+        }
+        if (friends.contains(other.getUniqueId())) {
+            lore.add(Texts.item("<#ffc93c>★ Znajomy"));
+        }
+        game.journal(other).ifPresent(theirs -> {
+            String animals = theirs.companions.order.all().stream()
+                    .sorted(Comparator.comparing(Animal::rare).reversed())
+                    .limit(4)
+                    .map(animal -> animal.label
+                            + (theirs.companions.count(animal) > 1 ? " ×" + theirs.companions.count(animal) : ""))
+                    .collect(Collectors.joining(", "));
+            lore.add(Texts.item(
+                    animals.isEmpty()
+                            ? "<gray>Nie ma jeszcze zwierzaków"
+                            : "<gray>Zwierzaki: <white>" + animals + (theirs.companions.kinds() > 4 ? "..." : "")));
         });
-        return head;
+        lore.add(Texts.item(asks(other) ? "<#6beb6b>Kliknij, żeby zacząć" : "<#6beb6b>Kliknij, żeby zaprosić"));
+        return head(other.getPlayerProfile(), other.getName(), lore);
     }
 }

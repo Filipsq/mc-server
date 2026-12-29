@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
+import java.util.UUID;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -20,16 +21,21 @@ final class WindowTest {
 
     private static final int PLAYERS = 40;
 
+    private static final Player PLAYER = player(new UUID(1, 1));
+
     /** Somebody who has loaded the pack and stands in the port. */
-    private static final Player PLAYER = (Player) Proxy.newProxyInstance(
-            WindowTest.class.getClassLoader(),
-            new Class<?>[] {Player.class},
-            (self, method, args) -> switch (method.getName()) {
-                case "hasResourcePack" -> true;
-                case "getX", "getZ" -> 0.0;
-                case "getLocation" -> new Location(null, 0, 64, 0);
-                default -> throw new UnsupportedOperationException(method.getName());
-            });
+    static Player player(UUID id) {
+        return (Player) Proxy.newProxyInstance(
+                WindowTest.class.getClassLoader(),
+                new Class<?>[] {Player.class},
+                (self, method, args) -> switch (method.getName()) {
+                    case "hasResourcePack" -> true;
+                    case "getUniqueId" -> id;
+                    case "getX", "getZ" -> 0.0;
+                    case "getLocation" -> new Location(null, 0, 64, 0);
+                    default -> throw new UnsupportedOperationException(method.getName());
+                });
+    }
 
     /** A trade that stands still. */
     private record Still(Barter barter, int now) implements BarterWindow.Table {
@@ -45,7 +51,7 @@ final class WindowTest {
         }
     }
 
-    private static Journal somebody(Random random) {
+    static Journal somebody(Random random) {
         Journal journal = GainsTest.somebody(random);
         journal.purse = new Purse((long) Math.pow(10, random.nextDouble(9)));
         for (int i = random.nextInt(60); i > 0; i--) {
@@ -76,7 +82,7 @@ final class WindowTest {
         return all;
     }
 
-    private static void paint(Window window) {
+    static void paint(Window window) {
         WindowArt art = new WindowArt();
         assertDoesNotThrow(
                 () -> {

@@ -1,0 +1,17 @@
+{
+  "tratwa": {"at": [1.1, 1.7475, 1.6], "scale": 1.1, "pole": 3, "instead": null},
+  "lodz": {"at": [-0.62, 1.8925, 2.35], "scale": 1.3, "pole": 3, "instead": null},
+  "ponton": {"at": [0.75, 1.6475, 2.0], "scale": 1.1, "pole": 3, "instead": null},
+  "zaglowka": {"at": [0.85, 2.1, 3.35], "scale": 1.5, "pole": 2, "instead": null},
+  "kuter": {"at": [-1.05, 3.77, 3.1], "scale": 1.75, "pole": 2, "instead": null},
+  "skuter": {"at": [0.3, 1.23, 1.4], "scale": 0.8, "pole": 2, "instead": null},
+  "smocza": {"at": [0, 8.9375, -0.48], "scale": 2.0, "pole": 0, "instead": null},
+  "motorowka": {"at": [-0.82, 1.86, 3.23], "scale": 1.2, "pole": 3, "instead": "lodka_motorowka_flaga"},
+  "parowiec": {"at": [1.12, 3.305, 4.2], "scale": 1.8, "pole": 3, "instead": "lodka_parowiec_flaga"},
+  "trawler": {"at": [1.3, 4.265, 4.4], "scale": 1.9, "pole": 4, "instead": null},
+  "fregata": {"at": [0, 10.7037, 1.43], "scale": 2.6, "pole": 0, "instead": null},
+  "podwodna": {"at": [0, 3.84, 2.0], "scale": 1.4, "pole": 2, "instead": null},
+  "scigacz": {"at": [0.9, 3.4225, 3.5], "scale": 1.1, "pole": 1, "instead": null},
+  "piracki": {"at": [0, 11.0038, 0.48], "scale": 2.6, "pole": 0, "instead": "lodka_piracki_flaga"},
+  "widmo": {"at": [0, 10.7037, 1.43], "scale": 2.6, "pole": 0, "instead": null}
+}

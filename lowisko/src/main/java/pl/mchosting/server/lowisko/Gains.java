@@ -10,7 +10,7 @@ import java.util.stream.Stream;
  * These are the numbers the game counts with, see GainsTest.
  *
  * @param total in the units of the statistic
- * @param sources what has a part in it: first what a player buys and learns, then what is on the boat
+ * @param sources what has a part in it: first what a player buys and learns, then what is on the boat, then the crew
  */
 record Gains(Stat stat, int total, List<Source> sources) {
 
@@ -25,6 +25,7 @@ record Gains(Stat stat, int total, List<Source> sources) {
         for (Animal animal : journal.companions.aboard(journal.boat)) {
             from.add(new Source(animal.label, animal.gives(stat)));
         }
+        from.addAll(journal.perks.sources(stat, journal.mates));
         from.removeIf(source -> source.value == 0);
         int total = switch (stat) {
             case SZCZESCIE -> journal.luck();
@@ -91,19 +92,24 @@ record Gains(Stat stat, int total, List<Source> sources) {
         return total != sources.stream().mapToInt(Source::value).sum();
     }
 
-    /** What would make it better and is not on the boat now: trophies and animals, whether the player has them or not. */
+    /**
+     * What would make it better and is not on the boat now: what the crew has bought and nobody is there for, trophies and
+     * animals, whether the player has them or not.
+     */
     static List<String> more(Journal journal, Stat stat) {
         List<Trophy> hung = journal.trophies.hung(journal.boat).stream()
                 .map(Trophies.Hung::trophy)
                 .toList();
         List<Animal> aboard = journal.companions.aboard(journal.boat);
-        return Stream.concat(
+        return Stream.of(
+                        journal.perks.sleeping(stat, journal.mates).stream(),
                         Arrays.stream(Trophy.values())
                                 .filter(one -> one.gives(stat, Grade.ZWYKLE) > 0 && !hung.contains(one))
                                 .map(one -> one.label),
                         Arrays.stream(Animal.values())
                                 .filter(one -> one.gives(stat) > 0 && !aboard.contains(one))
                                 .map(one -> one.label))
+                .flatMap(all -> all)
                 .toList();
     }
 }

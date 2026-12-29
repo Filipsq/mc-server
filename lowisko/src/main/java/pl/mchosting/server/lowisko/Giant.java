@@ -53,7 +53,7 @@ enum Giant {
     static final int AGAIN = 40;
 
     /** Shells for the first picture, in the open sea for somebody who has been to the last island; see {@link #pays}. */
-    private final long shells;
+    final long shells;
 
     Giant(String label, Island island, int lightest, int heaviest, int rounds, double length, long shells) {
         this.label = label;
@@ -125,10 +125,17 @@ enum Giant {
 
     /**
      * Shells for a picture with it now. The fish of the open sea come to beginners as well: they pay everybody like the
-     * farthest island they have been to, so that nobody gets the best boat for one lucky catch.
+     * farthest island they have been to, so that nobody gets the best boat for one lucky catch. It is the same with those
+     * of an island for a guest in the boat of somebody else, see {@link Voyage#sails}.
      */
     long pays(Journal journal) {
-        long first = island == null ? shells * journal.farthest().worth / Island.MIASTO.worth : shells;
+        int known = journal.farthest().worth;
+        long first = shells;
+        if (island == null) {
+            first = shells * known / Island.MIASTO.worth;
+        } else if (!Voyage.knows(journal, island)) {
+            first = shells * Math.min(known, island.worth) / island.worth;
+        }
         return journal.giants.containsKey(this) ? first * AGAIN / 100 : first;
     }
 

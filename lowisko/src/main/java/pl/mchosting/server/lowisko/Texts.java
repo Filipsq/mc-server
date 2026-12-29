@@ -41,9 +41,9 @@ final class Texts {
         return miniMessage().deserialize(miniMessage, places);
     }
 
-    /** The name or a line of an item: not in italics. */
-    static Component item(String miniMessage) {
-        return text(miniMessage).decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
+    /** The name or a line of an item: not in italics; with places for what a player typed. */
+    static Component item(String miniMessage, TagResolver... places) {
+        return text(miniMessage, places).decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
     }
 
     static void bar(Player player, Reel reel, int fishColour) {

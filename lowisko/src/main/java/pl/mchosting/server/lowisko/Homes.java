@@ -376,17 +376,22 @@ final class Homes implements Part, Listener {
     }
 
     /**
-     * Whether a player has to stay out on the sea: there is a fisherman in every settlement, and fish are brought to one in a
-     * boat. Says so. From an island, where one is too, everybody may go.
+     * Whether a player is out on the sea with fish: those are brought to a fisherman in a boat and in no other way. From an
+     * island, where one is too, everybody may go wherever they want.
      */
-    private boolean carries(Player player) {
+    boolean laden(Player player) {
         Location at = player.getLocation();
         boolean ashore = Lagoon.here(at.getX())
                 || !Sea.open(at.getX(), at.getZ()) && !game.boats().aboard(player);
-        if (ashore
-                || game.journal(player)
+        return !ashore
+                && game.journal(player)
                         .filter(journal -> !journal.net.isEmpty())
-                        .isEmpty()) {
+                        .isPresent();
+    }
+
+    /** Whether a player has to bring their fish to land first; says so. */
+    private boolean carries(Player player) {
+        if (!laden(player)) {
             return false;
         }
         player.closeInventory();

@@ -5,13 +5,11 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import net.kyori.adventure.text.format.TextDecoration;
-import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.SkullMeta;
 import pl.mchosting.server.api.FriendService;
 
 /** All houses one can look at now, those of friends first; one click brings the player there. */
@@ -100,21 +98,15 @@ final class VisitWindow extends Window {
     }
 
     private ItemStack head(Tenant host) {
-        ItemStack head = ItemStack.of(Material.PLAYER_HEAD);
-        head.editMeta(SkullMeta.class, meta -> {
-            meta.setPlayerProfile(host.face);
-            meta.customName(Texts.text("<#ffd36b><b><nick>", Placeholder.unparsed("nick", host.name))
-                    .decoration(TextDecoration.ITALIC, false));
-            List<String> lore = new ArrayList<>();
-            if (friends.contains(host.id)) {
-                lore.add("<#ffc93c>★ Znajomy");
-            }
-            lore.add("<white>" + Stage.of(host.home.stage).label);
-            lore.add("<gray>W akwarium: <white>" + Words.fish(host.home.fish.size()));
-            lore.add("<gray>Zarobek: <#ffc93c>" + Aquarium.shown(Aquarium.rate(host.home)) + " muszelki na sekundę");
-            lore.add("<#6beb6b>Kliknij, żeby odwiedzić");
-            meta.lore(lore.stream().map(Texts::item).toList());
-        });
-        return head;
+        List<Component> lore = new ArrayList<>();
+        if (friends.contains(host.id)) {
+            lore.add(Texts.item("<#ffc93c>★ Znajomy"));
+        }
+        lore.add(Texts.item("<white>" + Stage.of(host.home.stage).label));
+        lore.add(Texts.item("<gray>W akwarium: <white>" + Words.fish(host.home.fish.size())));
+        lore.add(Texts.item(
+                "<gray>Zarobek: <#ffc93c>" + Aquarium.shown(Aquarium.rate(host.home)) + " muszelki na sekundę"));
+        lore.add(Texts.item("<#6beb6b>Kliknij, żeby odwiedzić"));
+        return head(host.face, host.name, lore);
     }
 }
