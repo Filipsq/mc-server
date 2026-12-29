@@ -44,15 +44,16 @@ Każda zmiana idzie najpierw na serwer testowy, a dopiero po sprawdzeniu w grze 
 | `serwer` | Co wgrywa |
 |---|---|
 | `testowy` (domyślnie) | wybraną gałąź |
-| `gracze` | tylko wersję, która już dobrze uruchomiła się na testowym: tę, która jest tam teraz, albo podaną w polu `wersja` (tak samo wraca się do starszej) |
+| `gracze` | tylko wersję, która już dobrze uruchomiła się na testowym: ostatnio wgraną albo podaną w polu `wersja` |
 
 `konsola` pokazuje konsolę wybranego serwera i nic nie zmienia. Repozytorium jest publiczne, więc z konsoli serwera graczy widać tylko start i błędy.
 
 - Gdy na testowy wgrywa kilka osób, przy `gracze` podaj `wersja`, czyli numer tej wersji, którą ktoś naprawdę sprawdził w grze.
+- Powrót serwera graczy do starszej wersji: zrób gałąź z tej wersji i uruchom z niej wgrywanie na `gracze` z jej numerem w polu `wersja`. Plugin dodany później zostaje w `plugins/`, trzeba go usunąć w panelu.
 - Po „Odśwież kopię” na testowym są pluginy z serwera graczy. Zmiany do sprawdzenia trzeba tam wgrać jeszcze raz.
 - Miesięczny wyścig w Łowcach na kopii też ogłosi zwycięzcę. Liczy się tylko ten z serwera graczy.
 
-Klucze do wgrywania robi się w panelu, na stronie każdego serwera („Klucz do wgrywania”), i zapisuje w sekretach repozytorium: `KLUCZ_SERWER_TESTOWY` i `KLUCZ_SERWER_GRACZY`. Klucz może tylko wgrywać pliki do `plugins/`, restartować ten jeden serwer i czytać jego konsolę. Dopóki tych dwóch sekretów nie ma, wszystko działa po staremu: jeden serwer z kluczem `TEST_SERVER_DEPLOY_KEY`, a `gracze` jest zablokowane.
+Klucze do wgrywania robi się w panelu, na stronie każdego serwera („Klucz do wgrywania”), i zapisuje w sekretach repozytorium: `KLUCZ_SERWER_TESTOWY` i `KLUCZ_SERWER_GRACZY`. Klucz może tylko wgrywać pliki do `plugins/`, restartować ten jeden serwer i czytać jego konsolę. Dopóki tych dwóch sekretów nie ma, wszystko działa po staremu: jeden serwer z kluczem `TEST_SERVER_DEPLOY_KEY`, a `gracze` jest zablokowane. Starego sekretu nie usuwaj także później: po nim workflow poznaje, że ktoś wkleił klucze na odwrót.
 
 ## Jak ustawić minigry (dla obsługi)
 

@@ -19,7 +19,7 @@ on:
         options: [testowy, gracze]
         default: testowy
       wersja:
-        description: "Tylko dla „gracze”: numer wersji (commit, 40 znaków), która już dobrze działała na testowym. Puste: ta, która jest tam teraz."
+        description: "Tylko dla „gracze”: numer wersji (commit, 40 znaków), która już dobrze działała na testowym. Puste: ostatnio wgrana na testowy."
         type: string
         default: ''
       konsola:
@@ -76,12 +76,16 @@ jobs:
           # Which secret has the server's key. A key is mchd_<server id>_<43 characters, also "_" and "-">.
           # Never print a part of one: GitHub hides only the whole secret.
           id_of() { [[ $1 =~ ^mchd_([a-z0-9]{20,40})_[A-Za-z0-9_-]{43}$ ]] || die "Klucz w sekrecie $2 jest niepełny. Wklej go jeszcze raz."; id=${BASH_REMATCH[1]}; }
-          test_id= live_id=
-          if [ -n "$TESTOWY" ]; then id_of "$TESTOWY" KLUCZ_SERWER_TESTOWY; test_id=$id; fi
-          if [ -n "$GRACZE" ]; then id_of "$GRACZE" KLUCZ_SERWER_GRACZY; live_id=$id
-          elif [ -n "$TESTOWY" ] && [ -n "$DAWNY" ]; then id_of "$DAWNY" TEST_SERVER_DEPLOY_KEY; live_id=$id; fi
-          if [ -n "$test_id" ] && [ "$test_id" = "$live_id" ]; then
-            die "Klucz serwera testowego jest zrobiony dla serwera graczy. Zrób go w panelu na stronie kopii do testów."
+          if [ -n "$TESTOWY" ]; then
+            id_of "$TESTOWY" KLUCZ_SERWER_TESTOWY; test_id=$id
+            live_ids=
+            if [ -n "$GRACZE" ]; then id_of "$GRACZE" KLUCZ_SERWER_GRACZY; live_ids=$id; fi
+            # The old key was the players' server's. Its id tells swapped keys apart even after the
+            # key itself stops working, so that secret stays.
+            if [[ $DAWNY =~ ^mchd_([a-z0-9]{20,40})_ ]]; then live_ids+=" ${BASH_REMATCH[1]}"; fi
+            if [[ " $live_ids " = *" $test_id "* ]]; then
+              die "W sekrecie KLUCZ_SERWER_TESTOWY jest klucz serwera graczy. Wklej tam klucz ze strony kopii do testów, a do KLUCZ_SERWER_GRACZY klucz serwera graczy (mogły się zamienić miejscami)."
+            fi
           fi
           case "$SERWER" in
             testowy)
@@ -104,13 +108,14 @@ jobs:
             wersja=$GITHUB_SHA
           else
             runs="repos/$GITHUB_REPOSITORY/actions/workflows/deploy-test.yml/runs?event=workflow_dispatch&per_page=100"
-            tried='[.workflow_runs[] | select(.display_title == "Wgranie: serwer testowy")] | sort_by(.run_number) | reverse'
+            # By when they last ran: an older run started again puts its version back on the test server.
+            tried='[.workflow_runs[] | select(.display_title == "Wgranie: serwer testowy")] | sort_by(.run_started_at) | reverse'
             if [ -n "$WERSJA" ]; then
               [[ $WERSJA =~ ^[0-9a-f]{40}$ ]] || die "Numer wersji ma mieć 40 znaków (cyfry i litery od a do f)."
               wersja=$(gh api "$runs&head_sha=$WERSJA" --jq "$tried | map(select(.conclusion == \"success\")) | .[0].head_sha // \"\"")
               [ -n "$wersja" ] || die "Tej wersji nie było na serwerze testowym albo źle się tam uruchomiła."
             else
-              last=$(gh api "$runs" --jq "$tried | .[0] // {} | [.head_sha // \"-\", .status // \"-\", .conclusion // \"-\"] | join(\" \")")
+              last=$(gh api "$runs" --jq "$tried | (map(select(.status != \"completed\")) + .) | .[0] // {} | [.head_sha // \"-\", .status // \"-\", .conclusion // \"-\"] | join(\" \")")
               read -r wersja status conclusion <<< "$last"
               [ "$wersja" != - ] || die "Na serwer testowy nic jeszcze nie wgrano. Najpierw wgraj tam zmiany i sprawdź je w grze."
               [ "$status" = completed ] || die "Na serwer testowy właśnie coś się wgrywa. Poczekaj, sprawdź to w grze i spróbuj jeszcze raz."
@@ -156,7 +161,7 @@ jobs:
             echo "::error::Wersji z serwera testowego nie ma w gałęzi $GITHUB_REF_NAME. Scal ją, wgraj na testowy i sprawdź jeszcze raz."; exit 1
           fi
           if ! git diff --quiet HEAD "$GITHUB_SHA" -- .github/workflows/deploy-test.yml; then
-            echo "::error::Od tamtej wersji zmienił się sposób wgrywania albo lista pluginów. Wgraj gałąź na testowy i sprawdź jeszcze raz."; exit 1
+            echo "::error::Od tamtej wersji zmienił się sposób wgrywania albo lista pluginów. Nowe zmiany: wgraj gałąź na testowy i sprawdź jeszcze raz. Powrót do starszej wersji: zrób gałąź z tej wersji i uruchom wgrywanie z niej."; exit 1
           fi
       - uses: actions/setup-java@v5
         with:
@@ -262,19 +267,26 @@ jobs:
           # The panel gives the console's last 200 lines, which still hold the previous run at
           # first. Wait for a new end of start, up to 8 minutes (a busy machine has needed 3).
           started=no
+          touch log.txt
           for i in $(seq 1 48); do
             sleep 10
-            curl -fsS -H "Authorization: Bearer $KEY" "$PANEL/api/deploy/log" | sed -E "$HIDE" > log.txt || continue
-            grep -E "$READY" log.txt | tail -1 > new-start.txt || continue
+            code=$(curl -sS -o answer.txt -w '%{http_code}' -H "Authorization: Bearer $KEY" "$PANEL/api/deploy/log") || continue
+            if [ "$code" = 409 ]; then
+              echo "::error::Ktoś właśnie odświeża kopię do testów, więc wgrane zmiany z niej znikną. Poczekaj, aż się skończy, i wgraj je jeszcze raz."; exit 1
+            fi
+            [ "$code" = 200 ] || continue
+            sed -E "$HIDE" answer.txt > log.txt
+            # Only what came after the newest "[init]" line (the container starting again) counts: a
+            # new pack has just started the server once already, and that start isn't the one to check.
+            # A start longer than 200 lines has pushed its [init] lines out: then it's all new.
+            awk '/^\[init\]/{buf=""} {buf=buf $0 "\n"} END{printf "%s", buf}' log.txt > new.txt
+            grep -E "$READY" new.txt | tail -1 > new-start.txt || continue
             cmp -s old-start.txt new-start.txt || { started=yes; break; }
           done
           if [ "$SERWER" = gracze ]; then grep -E "$IMPORTANT" log.txt || true; else cat log.txt; fi
           if [ "$started" = no ]; then
             echo "::error::Serwer nie wystartował ponownie w 8 minut"; exit 1
           fi
-          # Only what came after the newest "[init]" line (the container starting again) counts.
-          # A start longer than 200 lines has pushed its [init] lines out: then it's all new.
-          awk '/^\[init\]/{buf=""} {buf=buf $0 "\n"} END{printf "%s", buf}' log.txt > new.txt
           # PacketEvents asks GitHub for its newest version and logs an error when GitHub refuses: harmless.
           if grep -vE 'Failed to parse packetevents version|api\.github\.com/repos/retrooper/packetevents' new.txt \
             | grep -E 'Error occurred while enabling (Mchosting|AuthMe|packetevents)|Could not load .*(Mchosting|AuthMe|PacketEvents)|Exception'; then
