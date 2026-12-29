@@ -191,7 +191,7 @@ final class BoatWindow extends Window {
         }
         boolean mine = journal.boats.contains(boat);
         long price = Keel.price(journal, boat);
-        boolean rich = !dream(boat) && journal.purse.minus(price).isPresent();
+        boolean rich = !dream(boat) && enough(price);
         art.picture(
                 mine
                         ? boat == journal.boat ? "guzik_szary" : "guzik_niebieski"
@@ -334,7 +334,7 @@ final class BoatWindow extends Window {
                 165,
                 gains(upgrade, journal.boat, level),
                 full ? WindowArt.GOLD : WindowArt.GREEN);
-        boolean rich = !full && journal.purse.minus(upgrade.price(level + 1)).isPresent();
+        boolean rich = !full && enough(upgrade.price(level + 1));
         art.picture(rich ? "guzik_zielony" : "guzik_szary", 107, 79);
         if (full) {
             art.middle(WindowArt.Size.M, 113, 124, "Komplet", WindowArt.WHITE);

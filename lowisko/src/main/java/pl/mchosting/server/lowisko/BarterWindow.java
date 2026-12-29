@@ -99,6 +99,12 @@ final class BarterWindow extends Window {
         return "Ty dajesz:";
     }
 
+    /** Both windows of a trade are painted anew by their table. */
+    @Override
+    String numbers() {
+        return "";
+    }
+
     // ---------------------------------------------------------------- what one sees
 
     @Override

@@ -51,6 +51,7 @@ abstract class Window implements InventoryHolder {
     /** What lies in the rows below. As long as a window is open, nothing else is there, see {@link Creel}. */
     private final Map<Integer, ItemStack> below = new HashMap<>();
 
+    private final Refresh refresh = new Refresh();
     private Inventory inventory;
     private int opened;
 
@@ -66,6 +67,34 @@ abstract class Window implements InventoryHolder {
 
     /** The small line under the name. */
     abstract String under();
+
+    /** The shells one pays with here. */
+    long money() {
+        return journal.purse.shells();
+    }
+
+    /** The numbers in the picture that can change by themselves, as they are written; empty if there are none. */
+    String numbers() {
+        return purse(money());
+    }
+
+    /** Whether there is enough for a price in the picture. When that changes, the window is painted anew by itself. */
+    final boolean enough(long price) {
+        refresh.price(price);
+        return money() >= price;
+    }
+
+    /** Now and then while it is open. */
+    final void look() {
+        Refresh.Answer answer =
+                refresh.look(money(), numbers(), game.getServer().getCurrentTick());
+        if (answer != Refresh.Answer.NOTHING) {
+            if (answer == Refresh.Answer.ENOUGH) {
+                sound(org.bukkit.Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.4f);
+            }
+            follow(this);
+        }
+    }
 
     /** The upper right corner: the shells of the player. */
     void corner(WindowArt art) {
@@ -114,6 +143,7 @@ abstract class Window implements InventoryHolder {
     }
 
     final void open() {
+        refresh.paint(money(), numbers(), game.getServer().getCurrentTick());
         WindowArt art = new WindowArt();
         if (pictures) {
             art.picture("okno", 0, 0);
@@ -145,22 +175,25 @@ abstract class Window implements InventoryHolder {
                     }
                 });
         opened = game.getServer().getCurrentTick();
-        player.openInventory(inventory);
-        if (!below.isEmpty()) {
+        // Before it opens, so that the rows below never blink when the same window is painted anew.
+        if (pictures || !below.isEmpty()) {
             for (int slot = BELOW; slot < SLOTS; slot++) {
                 player.getInventory().setItem(slot - BELOW + OWN, below.get(slot));
             }
         }
+        player.openInventory(inventory);
     }
 
     /** The same window painted anew, a moment after the player clicked in the one before: here nothing is too early. */
     final void follow(Window before) {
+        int since = before.opened;
         open();
-        opened = before.opened;
+        opened = since;
     }
 
     final void click(int slot, boolean right) {
         Runnable action = right && others.containsKey(slot) ? others.get(slot) : clicks.get(slot);
+        refresh.click(game.getServer().getCurrentTick());
         if (action != null && game.getServer().getCurrentTick() - opened >= EARLY) {
             action.run();
         }

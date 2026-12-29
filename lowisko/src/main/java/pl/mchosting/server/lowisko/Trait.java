@@ -4,7 +4,7 @@ package pl.mchosting.server.lowisko;
 enum Trait {
     BRAK("", ""),
     START("Szybki start", "Rusza pełną parą, staje w miejscu i zawraca jak bączek."),
-    SKOK("Skok przez falę", "Naciśnij spację, a skuter wyskoczy nad wodę."),
+    SKOK("Skok przez falę", "Naciśnij spację, a skuter poleci 30 kratek nad wodą."),
     TURBO("Turbo", "Płyń 3 sekundy prosto, a włączy się turbo. Ostry skręt je wyłącza."),
     WIOSLARZE("Wioślarze", "Każda osoba przy wiosłach dodaje 12% prędkości."),
     SIEC("Sieć za burtą", "W czasie rejsu do sieci wpada czasem mała ryba."),

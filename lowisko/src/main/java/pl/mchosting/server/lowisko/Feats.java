@@ -130,18 +130,22 @@ final class Feats {
 
     private static void leap(Vessel vessel, boolean pressed) {
         World world = vessel.middle().getWorld();
-        if (vessel.leap.tick(pressed)) {
-            vessel.hull.push(vessel.speed * Leap.PUSH);
+        boolean begins = vessel.leap.tick(pressed);
+        vessel.boost = vessel.leap.flies() ? Leap.FAST : 1;
+        if (begins) {
             sound(vessel, Sound.ENTITY_DOLPHIN_JUMP, 0.7f, 0.9f);
             sound(vessel, Sound.ITEM_TRIDENT_RIPTIDE_1, 0.3f, 1.4f);
             splash(vessel, -vessel.look.length() / 2, 40);
         } else if (vessel.leap.flies()) {
             Location drops = vessel.at(0, 0.2, -vessel.look.length() / 2);
-            world.spawnParticle(Particle.FALLING_WATER, drops, 5, 0.3, 0.1, 0.3, 0);
+            world.spawnParticle(Particle.FALLING_WATER, drops, 8, 0.3, 0.1, 0.3, 0);
         } else if (vessel.leap.lands()) {
+            vessel.leap.splash(vessel.hull);
             sound(vessel, Sound.ENTITY_PLAYER_SPLASH_HIGH_SPEED, 0.5f, 1);
             sound(vessel, Sound.ENTITY_GENERIC_SPLASH, 0.5f, 0.7f);
-            splash(vessel, 0, 90);
+            for (int ahead = -1; ahead <= 1; ahead++) {
+                splash(vessel, ahead * vessel.look.length() / 2, 60);
+            }
         }
     }
 

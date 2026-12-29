@@ -25,6 +25,19 @@ class HullTest {
     }
 
     @Test
+    void twoBoatsAreNearWhenLessWaterIsBetweenThem() {
+        Hull one = hull(SEA, 0, 0, 0);
+        assertTrue(one.near(hull(SEA, 3.9, 0, 0), 1), "side by side");
+        assertFalse(one.near(hull(SEA, 4.1, 0, 0), 1));
+        assertTrue(one.near(hull(SEA, 4.1, 0, 180), 1.2), "the other way round it is as wide");
+        assertTrue(one.near(hull(SEA, 0, 8.9, 0), 1), "bow to stern");
+        assertFalse(one.near(hull(SEA, 0, 9.1, 0), 1));
+        assertTrue(one.near(hull(SEA, 6.4, 0, 90), 1), "one across the side of the other");
+        assertFalse(one.near(hull(SEA, 6.6, 0, 90), 1));
+        assertTrue(one.near(hull(SEA, 1, 1, 33), 0), "one on top of the other");
+    }
+
+    @Test
     void sailsWhereTheCaptainLooks() {
         Hull hull = hull(SEA, 0, 0, 0);
         sail(hull, 200, 90, 1, 0.4);

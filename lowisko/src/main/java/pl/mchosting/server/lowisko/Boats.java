@@ -1037,14 +1037,12 @@ final class Boats implements Part, Deck, Listener {
 
     /** Where a boat of a player can lie: not where the boat of somebody else is. */
     private Slipway slipway(UUID owner, Boat boat) {
-        double half = BoatLook.of(boat).length() / 2;
         return new Slipway(
                 boat,
                 depths,
                 hull -> fleet.values().stream()
                         .filter(other -> !other.owner.equals(owner))
-                        .allMatch(other -> Math.hypot(other.hull.x() - hull.x(), other.hull.z() - hull.z())
-                                > half + other.look.length() / 2));
+                        .noneMatch(other -> other.hull.near(hull, Slipway.BESIDE)));
     }
 
     /** A column of light over a boat that only its owner sees, for a while. */

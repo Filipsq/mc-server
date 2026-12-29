@@ -244,6 +244,14 @@ final class Market implements Part, Listener {
     }
 
     @Override
+    public void tick(Player player, Journal journal) {
+        if ((game.getServer().getCurrentTick() + player.getEntityId()) % Refresh.LOOK == 0
+                && player.getOpenInventory().getTopInventory().getHolder(false) instanceof Window window) {
+            window.look();
+        }
+    }
+
+    @Override
     public void leave(Player player) {
         if (player.getOpenInventory().getTopInventory().getHolder(false) instanceof Window) {
             player.closeInventory();

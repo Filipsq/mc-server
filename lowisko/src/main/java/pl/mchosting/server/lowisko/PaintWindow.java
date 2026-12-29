@@ -112,7 +112,7 @@ final class PaintWindow extends Window {
         PaintTrial.Step step = trial.step(journal);
         if (step == PaintTrial.Step.BUY) {
             long price = trial.paint().orElseThrow().price;
-            boolean rich = journal.purse.minus(price).isPresent();
+            boolean rich = enough(price);
             art.picture(rich ? "szeroki_zielony" : "szeroki_szary", 107, 25);
             RodWindow.price(art, 97, "Kup za", price, rich);
             return;

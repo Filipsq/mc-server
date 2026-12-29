@@ -99,7 +99,7 @@ final class GroundbaitWindow extends Window {
                 left > 0 ? WindowArt.GOLD : WindowArt.WHITE);
         boolean many = left + Pantry.PACK > Pantry.MOST;
         long price = Shop.pack(kind);
-        boolean rich = journal.purse.minus(price).isPresent();
+        boolean rich = enough(price);
         art.picture(rich && !many ? "guzik_zielony" : "guzik_szary", 107, 79);
         if (many) {
             art.middle(WindowArt.Size.M, 113, 124, "Masz pełno", WindowArt.WHITE);
@@ -122,7 +122,7 @@ final class GroundbaitWindow extends Window {
         tells(art, 96, "Bierze", tool.portions + " " + Words.form(tool.portions, "porcję", "porcje", "porcji"));
         boolean mine = pantry.throwers.contains(tool);
         boolean next = !mine && pantry.throwers.contains(Thrower.values()[tool.ordinal() - 1]);
-        boolean rich = journal.purse.minus(tool.price).isPresent();
+        boolean rich = enough(tool.price);
         art.picture(
                 mine
                         ? tool == pantry.thrower ? "guzik_szary" : "guzik_niebieski"

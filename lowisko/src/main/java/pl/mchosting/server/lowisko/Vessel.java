@@ -477,7 +477,9 @@ final class Vessel {
             hull.turn(pullX, pullZ, view, TURNS);
         }
         towed = false;
-        hull.sail(helm, Math.min(most, speed * Math.max(boost, sprints ? Sprint.FAST : 1)), turn, hold, edge());
+        double fastest = Math.min(most, speed * Math.max(boost, sprints ? Sprint.FAST : 1));
+        leap.kick(hull, fastest);
+        hull.sail(leap.helm(helm), fastest, turn, hold, edge());
         follow();
     }
 

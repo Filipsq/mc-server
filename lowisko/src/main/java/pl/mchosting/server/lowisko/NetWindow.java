@@ -137,7 +137,7 @@ final class NetWindow extends Window {
     }
 
     private boolean rich(Bag bag) {
-        return journal.purse.minus(bag.price).isPresent();
+        return enough(bag.price);
     }
 
     @Override

@@ -21,10 +21,17 @@ class SlipwayTest {
         return new Slipway(boat, TrackTest::land, hull -> true);
     }
 
+    /** The piers of the islands a boat is built for, and the landings of the archipelago. */
     private static List<Isle.Dock> docks(Boat boat) {
-        return Sea.docks().stream()
-                .filter(dock -> boat.sails(dock.island().water))
+        return Sea.docks(0).stream()
+                .filter(dock -> dock.island() == null || boat.sails(dock.island().water))
                 .toList();
+    }
+
+    private static String name(Isle.Dock dock) {
+        return dock.island() == null
+                ? "the landing at " + dock.boatX() + " " + dock.boatZ()
+                : dock.island().id();
     }
 
     @ParameterizedTest
@@ -32,19 +39,19 @@ class SlipwayTest {
     void atEveryPierEveryBoatComesUpWithinReachAndSailsOut(Boat boat) {
         for (Isle.Dock dock : docks(boat)) {
             Hull hull = slipway(boat)
-                    .beside(dock.x(), dock.z(), dock.yaw(), Sea.docks())
-                    .orElseThrow(() -> new AssertionError(boat + " does not fit at " + dock.island()));
-            assertTrue(hull.afloat(), boat + " " + dock.island());
-            assertTrue(hull.over(dock.x(), dock.z(), Slipway.REACH), boat + " is too far from " + dock.island());
+                    .beside(dock.x(), dock.z(), dock.yaw(), Sea.docks(0))
+                    .orElseThrow(() -> new AssertionError(boat + " does not fit at " + name(dock)));
+            assertTrue(hull.afloat(), boat + " " + name(dock));
+            assertTrue(hull.over(dock.x(), dock.z(), Slipway.REACH), boat + " is too far from " + name(dock));
             assertTrue(
                     clicks(boat, hull, dock.x(), dock.y() - Vessel.WATER + 1.62, dock.z()) > 2.5,
-                    boat + " cannot be clicked at " + dock.island());
+                    boat + " cannot be clicked at " + name(dock));
             double x = hull.x();
             double z = hull.z();
             for (int tick = 0; tick < 200; tick++) {
                 hull.sail(Hull.Helm.ahead(hull.yaw()), boat.speed / 20, 3, false, Optional.empty());
             }
-            assertTrue(Math.hypot(hull.x() - x, hull.z() - z) > 25, boat + " does not get away from " + dock.island());
+            assertTrue(Math.hypot(hull.x() - x, hull.z() - z) > 25, boat + " does not get away from " + name(dock));
         }
     }
 
@@ -116,12 +123,36 @@ class SlipwayTest {
                                     hull -> lie.stream()
                                             .allMatch(
                                                     one -> Math.hypot(one.x() - hull.x(), one.z() - hull.z()) > length))
-                            .pier(dock.x(), dock.z(), Sea.docks())
-                            .orElseThrow(() -> new AssertionError("no room for " + boat + " at " + dock.island()));
+                            .pier(dock.x(), dock.z(), Sea.docks(0))
+                            .orElseThrow(() -> new AssertionError("no room for " + boat + " at " + name(dock)));
                     lie.add(next);
                 }
                 assertEquals(3, lie.size());
             }
+        }
+    }
+
+    /** Friends who all want their boat at the end of the same pier, a step from each other. */
+    @Test
+    void aCrowdAtOnePierGetsItsBoatsRightThere() {
+        double[][] crowd = {{-36.8, 1}, {-38.4, 1.3}, {-38.4, 0.5}, {-37.3, 0.6}, {-38, 3}, {-38, -1}};
+        for (Boat boat : List.of(Boat.TRATWA, Boat.SKUTER, Boat.KUTER, Boat.FREGATA)) {
+            List<Hull> lie = new ArrayList<>();
+            int beside = 0;
+            int around = 0;
+            for (double[] who : crowd) {
+                Slipway slipway = new Slipway(
+                        boat, TrackTest::land, hull -> lie.stream().noneMatch(one -> one.near(hull, Slipway.BESIDE)));
+                Optional<Hull> near = slipway.beside(who[0], who[1], 90, Sea.docks(0));
+                beside += near.isPresent() ? 1 : 0;
+                Hull hull = near.or(() -> slipway.away(who[0], who[1], 90, Sea.docks(0)))
+                        .orElseThrow();
+                assertTrue(hull.afloat());
+                around += hull.over(who[0], who[1], 10) ? 1 : 0;
+                lie.add(hull);
+            }
+            assertTrue(beside > 0, "nobody can step into " + boat + " at once");
+            assertTrue(around >= 4, boat + ": only " + around + " of 6 are nearer than a pier");
         }
     }
 

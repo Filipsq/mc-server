@@ -30,7 +30,7 @@ class TraitTest {
             assertTrue(leap.flies());
             double now = leap.height() - before;
             assertTrue(Double.isNaN(way) || Math.abs(now - way) < 0.05, "tick " + i + " from " + way + " to " + now);
-            assertTrue(Math.abs(now) < 0.35, "tick " + i + ": " + now);
+            assertTrue(Math.abs(now) < 0.5, "tick " + i + ": " + now);
             assertTrue(i > Leap.AIR / 2 || leap.nose() > -1e-6, "up with the nose up");
             assertTrue(i < Leap.AIR / 2 || leap.nose() < 1e-6, "and down with the nose down");
             way = now;
@@ -48,6 +48,66 @@ class TraitTest {
             ticks++;
         }
         assertEquals(Leap.REST, ticks + 1);
+    }
+
+    /** One tick of the jet ski as {@link Vessel} and {@link Feats} do it. */
+    private static void rides(Hull hull, Leap leap, boolean pressed, Hull.Helm helm) {
+        double speed = Boat.SKUTER.speed / 20;
+        leap.tick(pressed);
+        if (leap.lands()) {
+            leap.splash(hull);
+        }
+        double fastest = speed * (leap.flies() ? Leap.FAST : 1);
+        leap.kick(hull, fastest);
+        hull.sail(leap.helm(helm), fastest, 4, false, Optional.empty());
+    }
+
+    @Test
+    void aLeapGoesFarAheadWhateverTheCaptainPresses() {
+        for (Hull.Helm helm : List.of(Hull.Helm.ahead(0), Hull.Helm.NONE, new Hull.Helm(0, -1))) {
+            Hull hull = hull(Boat.SKUTER);
+            Leap leap = new Leap();
+            for (int i = 0; i < 200; i++) {
+                rides(hull, leap, false, Hull.Helm.ahead(0));
+            }
+            double from = hull.z();
+            rides(hull, leap, true, helm);
+            while (leap.flies()) {
+                rides(hull, leap, false, helm);
+            }
+            assertEquals(30, hull.z() - from, 2, "with " + helm);
+        }
+    }
+
+    @Test
+    void leapingAllTheTimeIsNotFasterThanTheFastestBoat() {
+        Hull hull = hull(Boat.SKUTER);
+        Leap leap = new Leap();
+        double fastest = 0;
+        for (int i = 0; i < 20 * 60; i++) {
+            double before = hull.z();
+            rides(hull, leap, true, Hull.Helm.ahead(0));
+            fastest = Math.max(fastest, hull.z() - before);
+        }
+        double average = hull.z() / 60;
+        assertTrue(
+                average > Boat.SKUTER.speed * 1.1 && average < Boat.SCIGACZ.speed * 1.03, average + " blocks a second");
+        assertTrue(fastest < Boat.SKUTER.speed / 20 * Leap.FAST * 1.01, "at most " + fastest * 20);
+    }
+
+    /** From a standstill it is not thrown away in one tick. */
+    @Test
+    void aLeapBeginsSoftly() {
+        Hull hull = hull(Boat.SKUTER);
+        Leap leap = new Leap();
+        double pace = 0;
+        rides(hull, leap, true, Hull.Helm.NONE);
+        for (int i = 0; i < Leap.AIR; i++) {
+            assertTrue(hull.ahead() - pace < 0.5, "tick " + i + " from " + pace + " to " + hull.ahead());
+            pace = hull.ahead();
+            rides(hull, leap, false, Hull.Helm.NONE);
+        }
+        assertTrue(hull.z() > 25, "only " + hull.z());
     }
 
     @Test

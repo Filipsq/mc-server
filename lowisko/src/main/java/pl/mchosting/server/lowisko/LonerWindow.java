@@ -131,7 +131,7 @@ final class LonerWindow extends TabWindow {
                     }));
             return buttons;
         }
-        boolean rich = journal.purse.shells() >= Crew.PRICE;
+        boolean rich = enough(Crew.PRICE);
         buttons.add(new Button(
                 Button.Place.ALL,
                 hinders.isEmpty() ? Button.Look.ZIELONY : Button.Look.SZARY,

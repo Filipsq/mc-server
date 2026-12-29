@@ -96,6 +96,23 @@ final class Hull {
         }
     }
 
+    /** The same boat at another place. */
+    private Hull(Hull same, double x, double z, double yaw) {
+        length = same.length;
+        width = same.width;
+        land = same.land;
+        rim = same.rim;
+        light = same.light;
+        this.x = x;
+        this.z = z;
+        this.yaw = yaw;
+    }
+
+    /** What this boat would be at another place, where it lies still. */
+    Hull elsewhere(double otherX, double otherZ, double turned) {
+        return new Hull(this, otherX, otherZ, turned);
+    }
+
     /** From now on it starts, stops and turns nearly at once. */
     void lighten() {
         light = true;
@@ -122,6 +139,11 @@ final class Hull {
         /** Ahead, to where the player looks. */
         static Helm ahead(double look) {
             return new Helm(look, 1);
+        }
+
+        /** The same way, but ahead at full power whatever the captain presses. */
+        Helm on() {
+            return new Helm(power < 0 ? Double.NaN : way, 1);
         }
 
         /**
@@ -395,6 +417,23 @@ final class Hull {
         double wayZ = placeZ - z;
         return Math.abs(wayX * aheadX() + wayZ * aheadZ()) < length / 2 + room
                 && Math.abs(wayX * rightX() + wayZ * rightZ()) < width / 2 + room;
+    }
+
+    /** Whether there is less than so many blocks of water between this boat and another one. */
+    boolean near(Hull other, double gap) {
+        return !(apart(other, gap) || other.apart(this, gap));
+    }
+
+    /** Whether a line along one of the sides of this boat, so many blocks away from it, has all of the other one behind it. */
+    private boolean apart(Hull other, double gap) {
+        double wayX = other.x - x;
+        double wayZ = other.z - z;
+        double along = Math.abs(other.aheadX() * aheadX() + other.aheadZ() * aheadZ());
+        double across = Math.abs(other.aheadX() * rightX() + other.aheadZ() * rightZ());
+        return Math.abs(wayX * aheadX() + wayZ * aheadZ())
+                        > length / 2 + gap + (other.length * along + other.width * across) / 2
+                || Math.abs(wayX * rightX() + wayZ * rightZ())
+                        > width / 2 + gap + (other.length * across + other.width * along) / 2;
     }
 
     /**
