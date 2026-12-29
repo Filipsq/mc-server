@@ -32,7 +32,8 @@ enum Rank {
                     Permissions.LOWY_ADMIN,
                     Permissions.LEGENDY_GALLERY,
                     Permissions.LEGENDY_ADMIN,
-                    Permissions.MINIGRY_ADMIN)),
+                    Permissions.MINIGRY_ADMIN,
+                    Permissions.UWAGI_ADMIN)),
     ADMIN(
             "admin",
             "Admin",
@@ -50,7 +51,8 @@ enum Rank {
                     Permissions.LOWY_ADMIN,
                     Permissions.LEGENDY_GALLERY,
                     Permissions.LEGENDY_ADMIN,
-                    Permissions.MINIGRY_ADMIN)),
+                    Permissions.MINIGRY_ADMIN,
+                    Permissions.UWAGI_ADMIN)),
     MODERATOR(
             "moderator",
             "Moderator",

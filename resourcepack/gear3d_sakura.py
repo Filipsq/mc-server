@@ -127,6 +127,7 @@ def sakura_armour():
     p.box("plum", (0, 24.2, 2.5), (8.6, 1.7, 0.8), (-10, 0, 0), rim=("gold", "u", 1))
     p.horn("cord", ((-3.1, 23.3, -4.4), (0, 21.8, -5.2), (3.1, 23.3, -4.4)), 0.6, 0.6, 6, tip=False)
     # the great plates over the arms
+    arms = len(p.boxes)
     m = turned(0, -90, 0) @ turned(-10, 0, 0)
     p.box("rose", (6.7, 25.2, 0), (4.2, 1.1, 6.6), (0, 0, -24), True, rim=("gold", "udew", 1))
     p.box("rose", (9.3, 23.9, 0), (7.4, 2.0, 0.9), turned(0, -90, 0) @ turned(-22, 0, 0), True, rim=("gold", "udew", 1))
@@ -141,6 +142,7 @@ def sakura_armour():
         flower(p, at, size, out, colours, spin=spin, pair=True)
     for at, way, size in (((7.2, 25.8, 2.6), (0.4, 0.5, 1), 2.6), ((9.6, 24.8, 2.4), (1, 0.4, 0.6), 2.4), ((6.6, 26.0, -3.0), (0.1, 0.5, -1), 2.4)):
         p.slice(leaf(p.rnd, size, size * 0.5), at, way, (0, 1, 0), 0.25, sides="ns", pair=True, lift=-10)
+    p.shoulders(arms)
     # the bough over the breast
     bough(p, ((-4.2, 13.6, -4.2), (-1.6, 16.6, -4.9), (1.6, 18.4, -4.9), (4.4, 23.0, -5.0)), 1.0, 0.45, 8,
           ((0.18, 2.6, (-0.3, 0.1, -1), PINK), (0.4, 3.2, (0.1, 0.3, -1), PALE), (0.62, 2.7, (0.4, -0.2, -1), PINK), (0.84, 3.2, (0, 0.3, -1), PALE)),

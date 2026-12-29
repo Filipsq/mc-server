@@ -142,6 +142,7 @@ def storm_armour():
     p.box("bronze", (0, 24.4, 2.5), (8.6, 1.7, 0.8), (-12, 0, 0), rim=("brass", "u", 1))
     p.box("brass", (2.35, 24.0, -3.5), (4.9, 1.1, 1.0), (22, -16, 8), True)
     # shoulders
+    arms = len(p.boxes)
     for at, size, z in (((6.8, 24.8, 0), (4.4, 1.2, 6.8), -26), ((8.5, 23.2, 0), (4.0, 1.2, 7.6), -52), ((9.5, 21.2, 0), (3.4, 1.1, 7.0), -74)):
         k = turned(0, 0, z)
         p.box("bronze", at, size, (0, 0, z), True)
@@ -153,6 +154,7 @@ def storm_armour():
     way = b - a
     p.picture(lightning(rnd, 30, 24, (2, 14), (27, 10), 12, (0, 1, 4, 5, 6, 9)), (a + b) / 2 + (0, 0.4, 0), (7.0, 6.0, 0.0), turned(0, -math.degrees(math.atan2(way[2], way[0])), 0), True, "ns", 15)
     wheel(p, (10.0, 21.2, 0), 4.8, turned(0, -90, 0), 12, 0.9, True, 12)
+    p.shoulders(arms)
     # belt
     p.box("tan", (0, 12.7, 0), (9.6, 1.8, 6.2))
     p.box("brass", (0, 13.5, 0), (9.9, 0.5, 6.5))

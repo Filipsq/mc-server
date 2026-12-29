@@ -32,12 +32,6 @@ final class GearPose {
     private static final float SHOULDER_HEIGHT = 22;
     private static final float SHOULDER_SNEAKING = 18.8f;
 
-    /** An arm at rest hangs a little away from the body, is raised when it holds something, and goes back in a sneak. */
-    private static final float ARM_OUT = 0.05f;
-
-    private static final float ARM_RAISED = (float) Math.PI / 10;
-    private static final float ARM_BACK = 0.4f;
-
     /** The middle of a leg, and how far back the legs of a sneaking player are. */
     private static final float HIP = 1.9f;
 
@@ -47,6 +41,9 @@ final class GearPose {
     private static final Vector3fc ELBOW = new Vector3f(1, -5, 0);
 
     private static final Vector3fc SHIN = new Vector3f(0, 6, 0);
+
+    /** The middle of a hand, from the joint of its arm. */
+    private static final Vector3fc HAND = new Vector3f(1, -9.5f, 0);
 
     /** A shell this small is hidden inside its limb. */
     static final float CLOSED = 0.35f;
@@ -68,19 +65,39 @@ final class GearPose {
     }
 
     /**
-     * A part of an arm that hangs still.
+     * A part of an arm: a pauldron or a glove.
      *
-     * @param holding whether there is something in that hand
      * @param open 1 for the whole shell, less for one that is closing into the arm
      */
-    static Transformation arm(GearPart part, boolean sneaking, boolean holding, float open) {
+    static Transformation arm(GearPart part, boolean sneaking, Posture posture, float open) {
         int side = part.hold().side();
-        Quaternionf turn = new Quaternionf()
-                .rotateZ(side * ARM_OUT)
-                .rotateX((holding ? ARM_RAISED : 0) - (sneaking ? ARM_BACK : 0));
+        Quaternionf turn = turn(posture.arm(side));
         Vector3f at = turn.transform(shrunk(part, new Vector3f(side * ELBOW.x(), ELBOW.y(), ELBOW.z()), open))
-                .add(side * SHOULDER, sneaking ? SHOULDER_SNEAKING : SHOULDER_HEIGHT, 0);
+                .add(shoulder(side, sneaking, posture.twist()));
         return place(turn, at, part.size() * open, sneaking, Sneak.STAYS);
+    }
+
+    /** From the axes of an arm that hangs straight down to the body's: the game measures two of its angles the other way. */
+    private static Quaternionf turn(Posture.Arm arm) {
+        return new Quaternionf().rotateZ(arm.z()).rotateY(-arm.y()).rotateX(-arm.x());
+    }
+
+    /** Where the joint of an arm is: the shoulders turn with the trunk. */
+    private static Vector3f shoulder(int side, boolean sneaking, float twist) {
+        return new Vector3f(side * SHOULDER, sneaking ? SHOULDER_SNEAKING : SHOULDER_HEIGHT, 0).rotateY(-twist);
+    }
+
+    /**
+     * Where a hand is, from the feet of the player, in blocks: x to the side of the right hand, y up, z to the back.
+     *
+     * @param side 1 for the right hand, -1 for the left one
+     */
+    static Vector3f hand(int side, boolean sneaking, Posture posture) {
+        return turn(posture.arm(side))
+                .transform(new Vector3f(side * HAND.x(), HAND.y(), HAND.z()))
+                .add(shoulder(side, sneaking, posture.twist()))
+                .mul(PIXEL)
+                .sub(0, sneaking ? SINK_ALL : 0, 0);
     }
 
     /** A part of a leg that stands still. */

@@ -57,11 +57,13 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
         looks = new LookStore(this);
         favourites = new FavouriteStore(this);
         Suits suits = new Suits(this, accounts, tryOns);
-        wearers = new Wearers(this, tryOns, Riders.create(getServer(), getLogger()), suits, effects);
+        Hands hands = new Hands(getServer());
+        wearers = new Wearers(this, tryOns, Riders.create(getServer(), getLogger()), suits, hands, effects);
         wearers.removeLeftovers();
         shop = new ShopMenu(getServer(), accounts, tryOns, looks, favourites, effects, this::saveEffects);
         getServer().getServicesManager().register(Outfits.class, suits, this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(wearers, this);
+        getServer().getPluginManager().registerEvents(hands, this);
         getServer().getPluginManager().registerEvents(new Menu.Clicks(), this);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getScheduler().runTaskTimer(this, wearers::tick, 1L, 1L);

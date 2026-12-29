@@ -14,7 +14,7 @@ Reset robi serwer sam, w czasie startu, zanim jakikolwiek plugin przeczyta swoje
 | Smecz | ranking | koszulka i jej wygląd, a rękawice, ślady i animacje są w koncie |
 | Jak złowić Lewiatana | wszystko: dzienniki, łodzie, domki, załogi, korona, wyścigi | mapa morza (za mcoiny nic się tam nie kupuje) |
 | Przeklęty Las | postęp i tablice wyników | rzeczy ze sklepu za mcoiny, są w koncie |
-| Hub i reszta | | rangi, znajomi, oceny gier, zapisane stroje, ustawienia huba, areny i trasy, hasła i skiny |
+| Hub i reszta | | rangi, znajomi, oceny gier, zapisane stroje, uwagi graczy, ustawienia huba, areny i trasy, hasła i skiny |
 
 Trzy rzeczy, których nie da się rozdzielić:
 
@@ -26,13 +26,16 @@ Trzy rzeczy, których nie da się rozdzielić:
 
 ## Jak to zrobić
 
-Wszystko idzie przez GitHub: Actions → „Wgraj na serwer testowy” → Run workflow, gałąź `claude/ultimate-server-polish`, pole „reset”. Serwer za każdym razem się restartuje.
+Wszystko idzie przez GitHub: Actions → „Wgraj na serwer” → Run workflow, gałąź `claude/ultimate-server-polish`, pole „reset”, a w polu „serwer” ten, o który chodzi. Niczego to nie wgrywa, reset robią pluginy, które już są na tym serwerze. Serwer za każdym razem się restartuje.
 
-1. **`proba`** w dowolny dzień. Niczego nie zmienia, liczy i wypisuje, co by zrobił. Puść ją parę dni wcześniej i jeszcze raz tego samego dnia. Jeśli odpowie `ODMOWA`, wypisze co jest nie tak i jest czas to naprawić.
-2. W panelu zrób ręczną kopię serwera. To drugie zabezpieczenie, gdyby zepsuł się cały dysk.
-3. Najlepiej, żeby nikt wtedy nie grał, bo restart wyrzuca graczy.
-4. **`reset`**, a w polu „dzien” dzisiejsza data (`2027-01-31`). Bez niej nic się nie stanie.
-5. Na końcu ma być `RESET-WYNIK: OK`. Wejdź do gry i sprawdź konto, na którym coś kupiono.
+Dopóki nie ma osobnej kopii do testów, `testowy` to ten serwer, na którym się gra. Gdy kopia już jest, `testowy` to kopia, a `gracze` to prawdziwy serwer.
+
+1. **`proba`** w dowolny dzień. Niczego nie zmienia, liczy i wypisuje, co by zrobił. Puść ją parę dni wcześniej i jeszcze raz tego samego dnia, na tym serwerze, który ma być resetowany. Jeśli odpowie `ODMOWA`, wypisze co jest nie tak i jest czas to naprawić.
+2. Jeśli jest już kopia do testów: odśwież ją w panelu, zrób 31 stycznia najpierw prawdziwy reset na niej i sprawdź go w grze. Dopiero potem rób resztę kroków na serwerze graczy.
+3. W panelu zrób ręczną kopię serwera. To drugie zabezpieczenie, gdyby zepsuł się cały dysk.
+4. Najlepiej, żeby nikt wtedy nie grał, bo restart wyrzuca graczy.
+5. **`reset`**, a w polu „dzien” dzisiejsza data (`2027-01-31`). Bez niej nic się nie stanie.
+6. Na końcu ma być `RESET-WYNIK: OK`. Wejdź do gry i sprawdź konto, na którym coś kupiono.
 
 Gdy coś jest nie tak: **`cofnij`** z dzisiejszą datą, najdalej 7 dni po resecie. Wraca wszystko sprzed resetu, a to, co gracze zrobili po nim, znika. Mcoiny doładowane po resecie i rzeczy kupione za nie po resecie zostają, także klasy i dodatki w Łowcach, rzeczy od Alchemika i koniczyny w Legendach. Wyjątek to zwierzęta ulepszone w Kuźni blasku. Kto po resecie wydał mcoiny, które miał już wcześniej, dostaje je z powrotem i zakup też mu zostaje: lepiej oddać za dużo, niż komuś zabrać zapłacone. Najlepiej cofać od razu, zanim gracze zaczną grać od nowa.
 

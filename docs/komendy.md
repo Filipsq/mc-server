@@ -61,6 +61,8 @@ Lista komend i uprawnień dostępnych obecnie w pluginach sieci.
 | `/lowisko wyjdz` | `mchosting.budowa.wejscie` (Właściciel i Admin) | Wychodzi z „Wielkiego Łowiska” do huba. | `MchostingLowisko` |
 | `/lowisko poziom <latwy, sredni, trudny>` | `mchosting.budowa.wejscie` (Właściciel i Admin) | Zmienia trudność holu od następnej ryby, żeby porównać trzy wersje. | `MchostingLowisko` |
 | `/lowisko ryba <ryba> [mutacja]` | `mchosting.budowa.wejscie` (Właściciel i Admin) | Następna weźmie wybrana ryba, żeby obejrzeć każdą bez czekania na szczęście. | `MchostingLowisko` |
+| `/pomysl <tekst>` (także `/pomysł`, `/blad`, `/błąd`) | każdy gracz | Zapisuje pomysł albo błąd razem z tym, w jakiej grze i miejscu jest gracz. Samo `/pomysl` mówi, jak to napisać. | `MchostingUwagi` |
+| `/uwagi` | `mchosting.uwagi.admin` (gracz lub konsola) | Od razu wypisuje do konsoli serwera listę uwag graczy od ostatniego wieczoru. | `MchostingUwagi` |
 | `/hub` | każdy gracz (na serwerze klienta, gdy `hub.command` włączone) | Zapisuje bilet powrotu i przenosi do huba `mchosting.pl`. | `MchostingLink` |
 | `/serwer` | każdy gracz (na serwerze klienta z połączonymi serwerami) | Wypisuje listę połączonych serwerów tego właściciela. | `MchostingLink` |
 | `/serwer <nazwa>` | każdy gracz (na serwerze klienta z połączonymi serwerami) | Przenosi na wskazany połączony serwer tego właściciela. | `MchostingLink` |
@@ -85,3 +87,4 @@ Lista komend i uprawnień dostępnych obecnie w pluginach sieci.
 | `mchosting.hub.admin` | Ustawianie punktów i bram w dolinie (`/hubadmin`). | `op` |
 | `mchosting.minigry.admin` | Ustawianie aren (`/minigryadmin`), tras parkouru (`/parkouradmin`) i budowanie w światach aren. | `op` |
 | `mchosting.lowy.admin` | Budowanie mapy Łowców Okazów (`/lowyadmin`) i komendy testowe. | `op` |
+| `mchosting.uwagi.admin` | Lista uwag graczy do konsoli od razu (`/uwagi`). | `op` |

@@ -537,6 +537,22 @@ def mist(seed):
     return elements
 
 
+def loot():
+    """Where a fish swims for whoever comes first: golden pieces in a ring, on a thin line. The ring is 1.5 blocks wide to each side."""
+    squares = {}
+    for x in range(-24, 24):
+        for z in range(-24, 24):
+            if 21.4 <= math.hypot(x + .5, z + .5) <= 22.8:
+                squares[x, z] = (.1, "#ffd65a~120*15")
+    elements = sheet(squares, sides=("up",))
+    for i in range(10):
+        # A box and the one across from it: the game turns nothing by more than a quarter.
+        gold = "#fff0a8*15" if i % 2 else "#ffbe2e*15"
+        for out in (-1, 1):
+            elements.append(piece((-1.9, 0, out * 22 - 1.3), (1.9, 1.1, out * 22 + 1.3), gold, ("up", *WALLS), ((0, 0, 0), "y", i * 18 - 90)))
+    return elements
+
+
 def sculptures():
     models = {f"event_slup_{name}": column(*pair) for name, pair in COLOURS.items()}
     models |= {f"event_fala_{name}": wave(*pair) for name, pair in COLOURS.items() if name in ("galeon", "gwiazdy")}
@@ -552,6 +568,7 @@ def sculptures():
                "event_gardziel": throat(), "event_mgla": mist(93)}
     models |= {f"krag_{name}": ring(*look) for name, look in RINGS.items()}
     models |= {f"ryby_srebrne_{i}": crowd(100 + i, 13, SILVER) for i in (1, 2)}
+    models["krag_lup"] = loot()
     return models
 
 

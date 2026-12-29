@@ -1,0 +1,85 @@
+"""The things in the hands of a player who wears armour or gloves of the shop, the way everybody else sees them.
+
+The players' games swing the arms by rules of their own, and tell nobody where they are; only the thing in a hand goes
+exactly along with it. So the server tells the others of another look of what somebody holds (Hands.java): the thing as it
+is, and on its arm the pauldron and the glove. They choose by two names on the thing: the 9th is the armour, the 10th the
+gloves. In the first person, in menus and on the ground it looks like it always does.
+
+    cd resourcepack && python3 -c "import generator, dressed_hands; dressed_hands.build(generator)"
+
+Whoever draws a new thing for a hand, or changes how one of these looks, runs this again; without it the thing is held like
+before, and the server moves the pauldrons as well as it can.
+"""
+
+import fnmatch
+import json
+import os
+import shutil
+
+import gear3d
+from legendy_armor import composite, looks, plain, select
+
+FOLDER = "kosmetyki/reka/"
+HERE = os.path.dirname(os.path.abspath(__file__))
+LIST = os.path.join(HERE, "..", "kosmetyki", "src", "main", "resources", "rece.txt")
+ARMOUR, GLOVES = 8, 9  # Hands.ARMOUR
+
+# What is in a hand in the hub and in the games, of our own pack.
+OURS = ("gui/back", "lowy/*", "lowy/cwiczenie/*", "lowisko/wedka_*", "lowisko/zlota_wedka_*", "lowisko/zaneta_*",
+        "lowisko/lodka_*", "lowisko/drzewko", "lowisko/zlota_rybka", "smecz/rekawice/*", "smecz/dlon/*", "smecz/aura/*",
+        "legendy/bron/*")
+NOT_OURS = ("lowy/jajo_*", "lowy/kostka", "lowisko/*wedka_*_[0-9]", "lowisko/lodka_*_*")
+GLOVED = ("mchosting:smecz/dlon/*", "mchosting:smecz/aura/*")  # gloves themselves: no others go over them
+
+# Things of the game itself, held like the game holds them.
+FLAT = ("name_tag emerald ender_eye lime_dye gray_dye lead nether_star writable_book book oak_door arrow snowball slime_ball "
+        "leather bone paper filled_map goat_horn bundle feather stick diamond_sword iron_sword stone_sword wooden_sword "
+        "netherite_sword diamond_axe iron_axe diamond_pickaxe iron_pickaxe diamond_shovel iron_shovel golden_apple mace "
+        "wind_charge ender_pearl").split()
+BLOCKS = "white_wool red_wool blue_wool".split()
+OTHER = {"compass": "compass_16", "recovery_compass": "recovery_compass_16", "clock": "clock_00", "spyglass": "spyglass_in_hand"}
+
+
+def sleeves(gloves=True):
+    """The pauldron and, if wanted, the glove of either arm."""
+    def arm(side):
+        worn = {place: [name for name, (_, at) in gear3d.PIECES.items() if at == place] for place in ("body", "arm")}
+        shoulder = looks(ARMOUR, [(name, plain(f"item/kosmetyki/{name}_bark_{side}")) for name in worn["body"]])
+        return composite(shoulder, looks(GLOVES, [(name, plain(f"item/kosmetyki/{name}_{side}")) for name in worn["arm"]])) if gloves else shoulder
+    return select("display_context", [("thirdperson_righthand", arm("p")), ("thirdperson_lefthand", arm("l"))])
+
+
+def held(items):
+    """All the things: the name of each look, and what it is made of. items: the folder items of our pack."""
+    out = {}
+    for pattern in OURS:
+        folder = os.path.dirname(pattern)
+        for file in sorted(os.listdir(os.path.join(items, folder))):
+            name = f"{folder}/{file[:-5]}"
+            if file.endswith(".json") and fnmatch.fnmatch(name, pattern) and not any(fnmatch.fnmatch(name, no) for no in NOT_OURS):
+                with open(os.path.join(items, folder, file), encoding="utf-8") as f:
+                    out["mchosting:" + name] = json.load(f)
+    models = {**{name: "item/" + name for name in FLAT}, **{name: "block/" + name for name in BLOCKS},
+              **{name: "item/" + model for name, model in OTHER.items()}}
+    for name, model in models.items():
+        out["minecraft:" + name] = {"model": plain("minecraft:" + model)}
+    # The head of a player, as the game shows it in a hand.
+    out["minecraft:player_head"] = {"model": {
+        "type": "minecraft:special", "base": "minecraft:item/template_skull", "model": {"type": "minecraft:player_head"},
+        "transformation": {"left_rotation": [1, 0, 0, 0], "right_rotation": [0, 0, 0, 1], "scale": [1, 1, 1], "translation": [0.5, 0, 0.5]}}}
+    return out
+
+
+def build(g):
+    items = os.path.join(g.NS, "items")
+    shutil.rmtree(os.path.join(items, *FOLDER.strip("/").split("/")), ignore_errors=True)
+    dress, things = sleeves(), held(items)
+    for name, look in things.items():
+        bare = any(fnmatch.fnmatch(name, glove) for glove in GLOVED)
+        space, path = name.split(":")
+        path = FOLDER + (path if space == "mchosting" else f"{space}/{path}")
+        g.write_json({**look, "model": composite(look["model"], sleeves(gloves=False) if bare else dress)}, "items", *f"{path}.json".split("/"), compact=True)
+    g.write_json({"model": dress}, "items", *f"{FOLDER}pusta.json".split("/"), compact=True)
+    with open(LIST, "w", encoding="utf-8") as f:
+        f.write("# Generated by resourcepack/dressed_hands.py: the looks of things that have one with a dressed arm (Hands.java).\n")
+        f.write("\n".join(sorted(things)) + "\n")

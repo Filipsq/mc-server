@@ -48,6 +48,12 @@ final class Tide {
                         : since == 0 ? Turn.COMES : since == STAYS ? Turn.GOES : Turn.NOTHING;
     }
 
+    /** Whether players sail to Lewiatan now: they have been told to, or it is there. */
+    static boolean calls(long second) {
+        long since = Math.floorMod(second, EVERY);
+        return since >= EVERY - CALL || since < STAYS;
+    }
+
     /** "na północny zachód" for a way on the map; z grows to the south, x to the east. */
     static String way(double x, double z) {
         int eighth = (int) Math.round(Math.atan2(x, z) / (Math.PI / 4));

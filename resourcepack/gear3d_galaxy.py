@@ -254,6 +254,7 @@ def galaxy_armour():
     p.box("cosmos", (4.8, 25.0, 0), (1.0, 2.4, 6.4), (0, 0, -24), True, rim=("gold", "u", 1))
     p.box("cosmos", (0, 24.9, 2.8), (8.8, 2.4, 0.8), (-14, 0, 0), rim=("gold", "u", 1))
     # shoulders with their planets
+    arms = len(p.boxes)
     for at, size, z in (((6.7, 24.6, 0), (4.4, 1.2, 6.8), -26), ((8.4, 23.0, 0), (4.0, 1.2, 7.6), -52), ((9.4, 21.0, 0), (3.4, 1.1, 7.0), -76)):
         k = turned(0, 0, z)
         p.box("cosmos", at, size, (0, 0, z), True)
@@ -267,6 +268,7 @@ def galaxy_armour():
         hoop(p, at, 3.75, turned(14, 0, -tilt), None, 1.5, 0.0, 14, ring, 12)
         planet(p, at + (s * 3.4, 1.9, -1.8), 0.75, "rust" if s > 0 else "sun", light=8)
     outlined(p, star(13), (10.6, 21.4, 0), 2.9, turned(0, -90, 0) @ turned(-6, 0, 0), 0.5, True, 8)
+    p.shoulders(arms)
     # belt
     p.box("void", (0, 12.7, 0), (9.6, 1.7, 6.2))
     p.box("gold", (0, 13.5, 0), (9.9, 0.5, 6.5))

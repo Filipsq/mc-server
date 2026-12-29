@@ -2,43 +2,44 @@ package pl.mchosting.server.kosmetyki;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 /**
- * Where the living effects of gloves and boots appear: the two hands or the two feet of a standing
- * player, and the small shapes drawn there (a circle around the limb, a spike growing out of it).
- * Pure geometry; {@link CosmeticLook#limbs} turns it into particles.
+ * Where the living effects of gloves and boots appear: the two hands ({@link GearPose#hand}) or the two feet of a player,
+ * and the small shapes drawn there (a circle around the limb, a spike growing out of it). Pure geometry; {@link
+ * CosmeticLook#limbs} turns it into particles.
  */
 final class LimbFx {
 
-    /** Sideways from the middle of the body to a foot and to a hanging hand, in blocks. */
+    /** Sideways from the middle of the body to a foot, and the height of the ankle over the ground, in blocks. */
     static final double FOOT_SIDE = 0.13;
 
-    static final double HAND_SIDE = 0.38;
-
-    /** Height of the ankle and of a hanging hand over the feet; a sneaking player's hands are lower. */
     static final double FOOT_HEIGHT = 0.12;
-
-    static final double HAND_HEIGHT = 0.72;
-    static final double SNEAK_HAND_HEIGHT = 0.6;
 
     /** A spike takes this many ticks to grow, then waits as long before the next one. */
     static final int SPIKE_TICKS = 8;
 
     private LimbFx() {}
 
-    /**
-     * The right and the left foot (or hand) as offsets from the feet. {@code bodyYaw} is Minecraft
-     * yaw in degrees (0 = south, 90 = west); the right side of a body looking south is west (-x).
-     */
-    static List<AuraPattern.Offset> points(boolean feet, double bodyYaw, boolean sneaking) {
-        double yaw = Math.toRadians(bodyYaw);
-        double rightX = -Math.cos(yaw);
-        double rightZ = -Math.sin(yaw);
-        double side = feet ? FOOT_SIDE : HAND_SIDE;
-        double height = feet ? FOOT_HEIGHT : sneaking ? SNEAK_HAND_HEIGHT : HAND_HEIGHT;
+    /** The right and the left foot of somebody whose body faces this way (Minecraft yaw in degrees), from between them. */
+    static List<AuraPattern.Offset> feet(double bodyYaw) {
         return List.of(
-                new AuraPattern.Offset(rightX * side, height, rightZ * side),
-                new AuraPattern.Offset(-rightX * side, height, -rightZ * side));
+                place(new Vector3f((float) FOOT_SIDE, (float) FOOT_HEIGHT, 0), bodyYaw),
+                place(new Vector3f((float) -FOOT_SIDE, (float) FOOT_HEIGHT, 0), bodyYaw));
+    }
+
+    /**
+     * Where something on a player is in the world, from their feet.
+     *
+     * @param onBody x to the side of the right hand, y up and z to the back, in blocks
+     */
+    static AuraPattern.Offset place(Vector3fc onBody, double bodyYaw) {
+        double yaw = Math.toRadians(bodyYaw);
+        return new AuraPattern.Offset(
+                -Math.cos(yaw) * onBody.x() + Math.sin(yaw) * onBody.z(),
+                onBody.y(),
+                -Math.sin(yaw) * onBody.x() - Math.cos(yaw) * onBody.z());
     }
 
     /** A point that circles a limb once every {@code period} ticks; {@code phase} shifts it (0..1). */

@@ -373,6 +373,7 @@ def owner_armour():
     p.box("lapel", (4.75, 24.75, 0.2), (0.9, 1.9, 6.0), (0, 0, -22), True, rim=("gold", "u", 1))
     p.box("lapel", (0, 24.5, 2.5), (8.6, 1.8, 0.8), (-12, 0, 0), rim=("gold", "u", 1))
     # shoulders
+    arms = len(p.boxes)
     for x, y, size, z, seed in ((6.7, 25.1, (4.8, 1.9, 7.0), -18, 3), (8.3, 23.2, (4.4, 1.8, 7.7), -38, 5), (9.2, 21.0, (3.8, 1.6, 7.3), -58, 7)):
         rack(p, (x, y, 0), size, turned(0, 0, z), seed, z != -18)
     for x, y, z in ((6.9, 23.9, -28), (8.5, 21.9, -48)):  # light between them
@@ -383,6 +384,7 @@ def owner_armour():
     p.round("rack", fan - way * 0.35, 2.95, 1.0, k @ turned(90, 0, 0), True)
     p.picture(rotor(22), fan + way * 0.22, (5.5, 5.5, 0.0), k, True, "n", 14)
     hoop(p, fan + way * 0.2, 2.8, k @ turned(90, 0, 0), "gold", 0.5, 0.6, 14, pair=True)
+    p.shoulders(arms)
     # the cable from the servers on the right shoulder to the chest, and a golden cord under it
     for mat, a, b, sag in (("neon", (6.2, 24.9, -3.7), (3.6, 17.5, -4.9), 0.6), ("gold", (7.0, 24.4, -3.7), (3.3, 16.7, -4.9), 1.5)):
         line = p.path((a, (6.6, 24.6, -6.6), (6.4, 18.0 - sag, -5.6), (4.6, 16.6 - sag, -5.9), b), 10)

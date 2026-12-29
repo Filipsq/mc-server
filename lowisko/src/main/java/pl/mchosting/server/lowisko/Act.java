@@ -7,13 +7,13 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Where every model of a scene on the water is at every age: of an event, of a {@link Flock} or of a {@link Patch}. Only
+ * Where every model of a scene on the water is at every age: of an event, of a {@link Flock}, of a {@link Patch} or of a {@link Booty}. Only
  * numbers that follow from the age: all players see the same, and it can be entered in the middle. {@link Cast} shows it.
  *
  * <p>Places are in blocks from the middle of the scene at the top of the water. Ages are in ticks since it began, below 0
  * while an event is only announced.
  */
-sealed interface Act permits ShoalAct, WreckAct, StarsAct, WhirlAct, FlockAct, BaitAct {
+sealed interface Act permits ShoalAct, WreckAct, StarsAct, WhirlAct, FlockAct, BaitAct, BootyAct {
 
     /** How long an event lasts, in ticks. */
     int END = Almanac.STAYS * 20;

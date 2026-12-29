@@ -45,15 +45,22 @@ class GearPartTest {
                 item(part.model());
                 if (part.own()) {
                     item(part.model() + "_own");
-                    if (part.hold() == GearPart.Hold.BODY) {
+                    if (part.hold() == GearPart.Hold.BODY || part.hold().shoulder()) {
                         item(part.model() + "_own_low");
+                    }
+                    if (part.hold().shoulder()) {
+                        item(part.model() + "_own_ruch");
+                        item(part.model() + "_own_low_ruch");
                     }
                 }
             }
         }
         assertTrue(found > 0);
         for (Cosmetic cosmetic : Cosmetic.in(Slot.ZBROJA)) {
-            assertEquals(1, GearPart.of(cosmetic).size(), cosmetic.name());
+            assertEquals(
+                    List.of(GearPart.Hold.BODY, GearPart.Hold.SHOULDER_P, GearPart.Hold.SHOULDER_L),
+                    GearPart.of(cosmetic).stream().map(GearPart::hold).toList(),
+                    cosmetic.name());
             layers(Pack.layers(List.of(cosmetic)));
         }
     }

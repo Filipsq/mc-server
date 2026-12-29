@@ -3,9 +3,13 @@
 What the game can do with a model decides how a thing is worn:
 
     head     the item in the head slot is the model itself; it turns with the head
-    body     an item display that rides the player; the wearer has a copy (_own) without the sides that look at their eyes
-    arm, leg the game swings them and tells nobody when, so a model stays on them only while the player stands. On the
-             run they show the painted layer alone, which is a picture of the same model from its four sides
+    body     an item display that rides the player, and one for the pauldron of either arm. The wearer has copies without
+             the sides that look at their eyes: _own, and _own_low while they sneak. A pauldron has both once more for an arm
+             that moves (_ruch): it comes nearer to the eyes, so less is left of it
+    arm, leg the game swings them and tells nobody when. What an arm wears hangs on the thing in its hand, so that everybody
+             else sees it go along (dressed_hands.py); on a hand that holds something else, and for the wearer, the server
+             moves it as well as it can guess. On the legs a model stays only while the player stands: on the run they show
+             the painted layer alone, which is a picture of the same model from its four sides
     cape     three displays, one under the other, each hanging on the last one
     pack     a pack on the back, and an animal's head, a tail or wings that move on it (PackFriend.java); the wearer has a
              copy (_own) of every part for when they look down
@@ -159,16 +163,25 @@ class Coat:
 # ---- models ----------------------------------------------------------------------------------------------
 
 
+# How high the wearer's eyes and the joints of their arms are in pixels, and how far back the arms hang: when they stand and
+# when they sneak.
+UPRIGHT = (27.65, 22.0, 0.0), (21.68, 16.67, 0.4)
+
+
 def _eyes(place):
     """Where the wearer's eyes are for a part of theirs: when they stand and when they sneak (the trunk leans half a radian
     then and the arms swing back a little). An arm is also raised a little with something in the hand."""
     if place == "body":
         return [[np.array((0, 27.65, 0))], [np.array((0, 26.64, 1.44))]]
     out = []
-    for eye, joint, back in ((27.65, 22.0, 0.0), (21.68, 16.67, 0.4)):
+    for eye, joint, back in UPRIGHT:
         turns = [render3d.rotation("z", math.degrees(0.05)) @ render3d.rotation("x", math.degrees(raised - back)) for raised in (0.0, math.pi / 10)]
         out.append([m.T @ np.array((-5.0, eye - joint, 0)) for m in turns])
     return out
+
+
+# The parts of an armour: its trunk, and the pauldrons that go with the arms. What each hangs on and where the zero of that is.
+SHELL = (("", "body", np.zeros(3)), ("bark_p", "shoulder_p", np.array((5.0, 22, 0))), ("bark_l", "shoulder_l", np.array((-5.0, 22, 0))))
 
 
 # The zero of the drawing of a pack (gear3d_packs.py) on the figure: the back, as high as the shoulders.
@@ -194,15 +207,77 @@ def _eyes_before(hold, joint):
 SWING = [np.array(way) for way in ((0, 0, 0), (0.9, 0, 0), (-0.9, 0, 0), (0, 1.7, 0))]
 
 
-def for_wearer(piece, *eyes):
+def _turn(axis, angle):
+    return render3d.rotation(axis, math.degrees(angle))
+
+
+# Where the head of somebody who wears a pauldron may look, in degrees: how far it turns from the body, as when they walk
+# sideways, and how far up and down. And how wide they see, up and down and to the sides.
+TURNS, LOOKS = range(-50, 51, 10), range(-60, 91, 10)
+WIDE = (math.tan(math.radians(40)), math.tan(math.radians(40)) * 16 / 9)
+
+# How far the view of somebody who walks swings away from their eyes: to the right and up, as they look, in pixels.
+BOBS = ((0, 0), (0, 1.7), (0.9, 0), (-0.9, 0), (0.64, 1.2), (-0.64, 1.2))
+
+
+def _arm_poses(pitch):
+    """How the right arm of somebody may be held who looks down by this much, and how far their trunk is turned
+    (Posture.java): at rest, in all of a stride, with nothing in the hand and with something, and in a swing of either arm.
+    Not the poses of somebody who aims: the wearer's own pauldrons rest then (Motion.java)."""
+    strides = [-math.cos(i * math.pi / 6) for i in range(12)]
+    out = [(0, x, 0, 0.05) for x in (0, *strides, *(x / 2 - math.pi / 10 for x in strides))]
+    for over in (i / 12 for i in range(1, 12)):
+        twist, up = math.sin(math.sqrt(over) * 2 * math.pi) * 0.2, math.sin(over * math.pi)
+        down = math.sin((1 - (1 - over) ** 4) * math.pi) * 1.2 - up * (pitch - 0.7) * 0.75
+        out += [(twist, -down, twist * 3, 0.05 - up * 0.4), (-twist, 0, -twist, 0.05)]
+    return out
+
+
+def swept(piece, sneaking, pick):
+    """For every face of a right pauldron, whether the wearer would ever see it from its front; it looks only at those
+    whose numbers are in pick."""
+    eye, joint, back = UPRIGHT[sneaking]
+    eye, joint = np.array((0, eye, 0)), np.array((5, joint, 0))
+    spots, normals = [], []
+    for face in (piece.faces[i] for i in pick):
+        box, (n, u, v) = piece.boxes[face.box], (np.array(k, float) for k in tools.SIDES[face.side])
+        middle, across, over = box.at + box.m @ (n * (np.abs(n) @ box.half)), box.m @ (u * (np.abs(u) @ box.half)), box.m @ (v * (np.abs(v) @ box.half))
+        spots.append([middle + across * a + over * b for a in (-1, -0.5, 0, 0.5, 1) for b in (-1, -0.5, 0, 0.5, 1)])
+        normals.append(box.m @ n)
+    spots, normals = np.array(spots) - (5, 22, 0), np.array(normals)
+    seen, done = np.zeros(len(pick), bool), {}
+    for down in map(math.radians, LOOKS):
+        for pose in _arm_poses(down):
+            if pose not in done:
+                twist, x, y, z = pose
+                arm = _turn("z", z) @ _turn("y", -y) @ _turn("x", -x - back)
+                way, front, done[pose] = spots @ arm.T + _turn("y", -twist) @ joint - eye, normals @ arm.T, []
+                # What the eyes may see of it from its front, for every way the head may be turned: right, up and back of them.
+                for turn in (_turn("y", -math.radians(yaw)) for yaw in TURNS):
+                    for bob in BOBS:
+                        from_eyes = way - turn @ (*bob, 0)
+                        faces, spot = np.nonzero(np.einsum("fk,fsk->fs", front, from_eyes) < 0)
+                        done[pose].append((faces, from_eyes[faces, spot] @ turn))
+            for faces, at in done[pose]:
+                at = at @ _turn("x", -down)
+                ahead = -at[:, 2]
+                seen[faces[(ahead > 0.8) & (np.abs(at[:, 1]) < ahead * WIDE[0]) & (np.abs(at[:, 0]) < ahead * WIDE[1])]] = True
+    out = np.zeros(len(piece.faces), bool)
+    out[pick] = seen
+    return out
+
+
+def for_wearer(piece, *eyes, never=None):
     """What the wearer may have around them: no side that looks at one of these eyes, so nothing covers their view, and for
     everybody else, themselves in the third person included, hardly anything is missing. A feather that stands edgewise to
     the eyes keeps both its sides, but no thickness; one that loses a broad side loses its thin edge too, or lines would be
-    left of it. Returns the faces and the boxes without thickness, as Baked.model takes them."""
+    left of it. never: for every face, whether it must go in any case. Returns the faces and the boxes without thickness, as Baked.model takes them."""
     seen, walking = [], []
     for middle, normal in map(piece.place, piece.faces):
         seen.append(max(normal @ (eye - middle) for eye in eyes))
         walking.append(seen[-1] + max(normal @ way for way in SWING))
+    if never is not None:
+        seen, walking = np.where(never, 99, seen), np.where(never, 99, walking)
     lost, flat = set(), set()
     for face, near in zip(piece.faces, seen):
         box = piece.boxes[face.box]
@@ -214,6 +289,17 @@ def for_wearer(piece, *eyes):
         if near < 0.3 if box.card and box.ghost else nearest <= 0 and box.card not in lost:
             kept.append(face)
     return kept, {f.box for f in kept if piece.boxes[f.box].card in flat - lost}
+
+
+def shoulders_for_wearer(piece, sneaking, left):
+    """The same for a pauldron, which goes with an arm: what is left of it while the arm hangs still, and while it moves,
+    when more of its sides would come into view."""
+    joint = SHELL[2 if left else 1][2]
+    eyes = [eye * ((-1, 1, 1) if left else (1, 1, 1)) + joint for eye in _eyes("arm")[sneaking]]
+    still = for_wearer(piece, *eyes)
+    rest = {id(face) for face in still[0]}
+    pick = [i for i, face in enumerate(piece.faces) if id(face) in rest]
+    return still, for_wearer(piece, *eyes, never=swept(mirrored(piece) if left else piece, sneaking, pick))
 
 
 # From where a thing is shown in the shop and in menus: its best side.
@@ -295,11 +381,34 @@ def hidden_parts(piece, keep):
     return out
 
 
+def mirrored(piece):
+    """The same faces on the other side, only for looking where they are."""
+    import copy
+
+    out = copy.copy(piece)
+    out.boxes = [box.mirrored() if i in {f.box for f in piece.faces} else box for i, box in enumerate(piece.boxes)]
+    out.faces = []
+    for face in piece.faces:
+        other = copy.copy(face)
+        other.side = {"east": "west", "west": "east"}.get(face.side, face.side)
+        out.faces.append(other)
+    return out
+
+
 def _extent(boxes):
     low, high = np.full(3, 1e9), np.full(3, -1e9)
     for b in boxes:
         low, high = np.minimum(low, b.at - b.half), np.maximum(high, b.at + b.half)
     return low, high
+
+
+def in_hand(model, middle, size, left):
+    """Hangs a model on the arm of a player who holds it: middle is its place in pixels of the skin from the shoulder joint.
+    Such a model goes exactly where the arm goes (dressed_hands.py)."""
+    from legendy_armor import on_arm
+
+    model["display"] = {"thirdperson_%shand" % ("left" if left else "right"): on_arm(np.array(middle, float), size, left)}
+    return model
 
 
 def line(name, part, hold, middle, size, own=False, joint=None):
@@ -342,9 +451,16 @@ def build_one(kit, name):
         item(kit, name, model, icon(name))
     elif place == "body":
         item(kit, name, piece.model(*refs, at), icon(name))
-        for suffix, eyes in zip(("_own", "_own_low"), _eyes(place)):
-            item(kit, name + suffix, piece.model(*refs, at, *for_wearer(piece, *eyes)))
-        lines.append(line(name, name, "body", *at, own=True))
+        for part, hold, joint in SHELL:
+            some = hidden_parts(piece, lambda b, part=part: b.part == part)
+            at, model = some.fit(), f"{name}_{part or 'tulow'}"
+            shown = some.model(*refs, at)
+            item(kit, model, in_hand(shown, at[0] - joint, at[1], part == "bark_l") if part else shown)
+            for low, suffix in enumerate(("_own", "_own_low")):
+                own = shoulders_for_wearer(some, low, part == "bark_l") if part else (for_wearer(some, *_eyes("body")[low]),)
+                for faces, moving in zip(own, ("", "_ruch")):
+                    item(kit, model + suffix + moving, some.model(*refs, at, *faces))
+            lines.append(line(name, model, hold, at[0] - joint, at[1], own=True))
         top, low = gear3d.COATS[name](Coat)
         kit.save(fewer(top.picture()), "textures", "entity", "equipment", "humanoid", "kosmetyki", name + ".png")
         kit.save(fewer(low.picture()), "textures", "entity", "equipment", "humanoid_leggings", "kosmetyki", name + ".png")
@@ -354,7 +470,7 @@ def build_one(kit, name):
         item(kit, name, pair_model(piece, refs, APART[place]), icon(name))
         own = for_wearer(piece, *sum(_eyes(place), [])) if place == "arm" else None
         for side, make, s in (("p", piece.model, 1), ("l", lambda *a: left_model(piece, *a), -1)):
-            item(kit, f"{name}_{side}", make(*refs, at))
+            item(kit, f"{name}_{side}", in_hand(make(*refs, at), at[0] * (s, 1, 1), at[1], s < 0))
             if own:
                 item(kit, f"{name}_{side}_own", make(*refs, at, *own))
             lines.append(line(name, f"{name}_{side}", f"{place}_{side}", at[0] * (s, 1, 1), at[1], own=bool(own)))

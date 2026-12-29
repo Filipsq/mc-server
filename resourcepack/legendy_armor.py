@@ -228,7 +228,7 @@ def fit(piece):
     return (low + high) / 2, min(kit.UNIT, 23.9 / float(np.max(high - low) / 2 + .01))
 
 
-def _hand(middle, size, left):
+def on_arm(middle, size, left):
     """The display settings that hang a model on an arm, its zero being the shoulder joint. The game brings an item in the
     hand to its place with Rx(-90) Ry(180) and a small shift, and mirrors the settings of the left hand; this undoes it."""
     s = -1 if left else 1
@@ -253,7 +253,7 @@ def _pose(place, middle, size):
         return own_hand.display(middle, size, place == "hand_l")
     if place.startswith("arm"):
         left = place.startswith("arm_l")
-        return {"thirdperson_%shand" % ("left" if left else "right"): _hand(middle, size, left)}
+        return {"thirdperson_%shand" % ("left" if left else "right"): on_arm(middle, size, left)}
     return {}
 
 
