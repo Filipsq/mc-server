@@ -16,6 +16,7 @@ Plan i decyzje: [Plan serwera: hub, tryby i pluginy](https://claude.ai/artifact/
 | `legendy` | [Legendy](docs/legendy.md), wyprawy solo lub w duecie, kolekcja bohaterów i trzy krainy. Wymaga Core i Hub. |
 | `znajomi` | Plugin `MchostingZnajomi`: znajomi (zaproszenia, lista z tym, gdzie kto gra, dołączanie do znajomego). Wymaga `MchostingCore`, działa na serwerze huba. |
 | `rangi` | Plugin `MchostingRangi`: rangi graczy (Właściciel, Admin, Moderator i inne) na czacie, nad głową i w Tab, `/ranga`. Działa sam, bez innych pluginów. |
+| `uwagi` | Plugin `MchostingUwagi`: `/pomysl`, zapis czatu na tydzień i wieczorna lista tego, co mówią gracze. Wymaga `MchostingCore`. [Jak działa](docs/uwagi.md). |
 
 Więcej: [docs/architektura.md](docs/architektura.md).  
 Lista komend i uprawnień: [docs/komendy.md](docs/komendy.md).
