@@ -132,8 +132,8 @@ Im dalej od wyspy, tym lepsze ryby (`Reach`). Tablica z boku mówi, co tu bierze
 | Woda | Gdzie | Co bierze |
 |---|---|---|
 | Przy brzegu | do 130 kratek od środka wyspy i w osadzie | tylko małe, tanie ryby: 80% zwykłych, 20% niezwykłych, najwyżej trzecia część zwykłej wagi, bez mutacji; wędki, umiejętności i zanęta tu nie pomagają |
-| Otwarte morze | od 130 do 200 kratek | wszystko, tak jak mówią wędka i szczęście |
-| Głębina | dalej niż 200 kratek | jeszcze 20% szczęścia i większa szansa na ciężkie ryby |
+| Otwarte morze | od 130 do 200 kratek, a także do 60 kratek od [przystani na obrzeżach](#przystanie-na-obrzeżach) | wszystko, tak jak mówią wędka i szczęście |
+| Głębina | dalej niż 200 kratek, poza przystaniami | jeszcze 20% szczęścia i większa szansa na ciężkie ryby |
 
 Podczas eventu przy brzegu też biorą dobre ryby.
 
@@ -532,7 +532,7 @@ Kradziona ryba jest warta połowę ceny. Nie liczy się do albumu, klasera ani r
 Bezpieczne są:
 
 - ryby z gwiazdką i te odłożone dla zwierzaka albo na zamówienie w tawernie,
-- wszyscy przy wyspach, w portach i w osadzie, na wyścigach, do 50 kratek od eventu i przy Otchłani, gdy przypływa Lewiatan,
+- wszyscy przy wyspach, w portach i w osadzie, do 60 kratek od przystani na obrzeżach, na wyścigach, do 50 kratek od eventu i przy Otchłani, gdy przypływa Lewiatan,
 - znajomi, załoga (jeszcze 24 godziny po odejściu) i wszyscy w tej samej łódce,
 - nowi gracze: kto nie dopłynął jeszcze do Zamarzniętego Fiordu, tego nikt nie zaczepi, ale on też nikogo,
 - kto właśnie walczy z rybą, wymienia się z kimś albo jest pod wodą,
@@ -599,9 +599,37 @@ Testy (`ActTest`, `FunnelTest`) pilnują, że: każdy model jest w paczce, scena
 
 ## Mapa morza
 
+Morze ma 1344 na 1344 kratki. Czerwone chorągiewki, które wychodzą spod chmur, to [przystanie na obrzeżach](#przystanie-na-obrzeżach).
+
 Na początku całe morze jest pod chmurami. Chmury odsuwają się tam, gdzie gracz przepłynie, a z Latarnią na łódce szerzej. Znak „?” pokazuje, że w pobliżu coś jest. Za każde z 27 miejsc są muszelki, tak samo za 25, 50, 75 i 100% mapy (`Voyage`). Obrazek mapy powstaje z tego samego kodu co wyspy (`ChartArt`), więc po zmianie wyspy sam się zgadza.
 
 Mapa wzięta do ręki jest duża, a z wędką w ręce mała kopia leży w drugiej dłoni. Widać na niej innych graczy, a z Echosondą także wielkie ryby.
+
+### Przystanie na obrzeżach
+
+Wokół pięciu wysp jest 15 miejsc do zwiedzania, każde inne. Każde ma pomost z dwiema latarniami, przy którym można wysiąść i przywołać łódkę. Kto podpłynie na 40 kratek, widzi na ekranie nazwę i wskazówkę, raz na wejście do gry (`Chart.look`). Leżą na otwartym morzu, więc dopłynie tam każda łódka. Nie ma tam sprzedawców ani nagród, a do 27 miejsc z mapy i albumu się nie liczą. Do 60 kratek od przystani jest spokojnie (`Archipelago.calm`): nikt nikomu nie wyrwie ryby, a biorą takie ryby jak na otwartym morzu, bez dodatku z głębiny.
+
+| Przystań | Gdzie (x, z) | Co tam jest |
+|---|---|---|
+| Brama Jaskółek | 183, 22 | skalny łuk ze ścieżką na górze, wejście po drabinie |
+| Osada Żaglomistrzów | 210, 198 | trzy domki na palach z kolorowymi dachami |
+| Laguna Pereł | 115, 365 | świecąca perła na dnie i punkt widokowy |
+| Srebrna Kurtyna | −68, 463 | przejście za wodospadem |
+| Schody Pływów | −259, 409 | świątynia, do ołtarza skacze się po pięciu filarach |
+| Ostatni Rejs | −478, 478 | statek na skałach z bocianim gniazdem |
+| Wąwóz Popiołu | −695, 452 | most linowy nad wąwozem |
+| Kuźnia Kotwic | −852, 270 | dźwig, dymiący piec i wulkan z lawą |
+| Bastion Przypływu | −874, 40 | fort z wieżami i blankami |
+| Grota Przemytników | −881, −159 | jaskinia ze świecącymi pnączami i skarbczykiem |
+| Zatopiona Dzwonnica | −791, −421 | wieża z dzwonem pośród kolumn |
+| Kły Zimy | −557, −510 | lodowy łuk |
+| Oko Północy | −315, −534 | wieża z miedzianym pierścieniem |
+| Latarnia Mgielna | −110, −413 | latarnia morska i domek latarnika |
+| Wiatrak na Klifie | 82, −191 | wiatrak z galerią |
+
+Między przystaniami stoi 30 małych znaków: tratwy, rafy, światła, kości wieloryba, iglice i bramy. Prowadzą dookoła mapy albo z powrotem do wysp.
+
+Dla kodu: `Archipelago` trzyma listę miejsc i ich skały, `Outpost` budynki, `SeaMarks` małe znaki. Każda przystań ma własny układ: `u` w poprzek toru wodnego (pomost po stronie ujemnej), `v` wzdłuż niego, `turn` obraca całość. Tor o szerokości 19 kratek jest zawsze głęboki i do masztów wolny, pilnuje tego `ArchipelagoTest`, razem z drogą od pomostu do każdej drabiny. Stada, wielkie ryby i zagubione zwierzaki omijają te miejsca (`Archipelago.busy`).
 
 ## Album i klaser
 
@@ -760,7 +788,7 @@ Ryby z danej wyspy biorą tylko u tych, którzy tę wyspę już odkryli (stanęl
 
 ## Świat
 
-Świat `lowisko_morze_v2` powstaje z kodu przy starcie serwera: `Sea` zna wszystkie wyspy, a każda wyspa (`Isle`) podaje swój ląd, budynki, przystań, sprzedawców i miejsca do odkrycia. Po zmianie lądu albo budynków podnieś numer w nazwie świata w `Sea`, bo gotowe kawałki świata nie budują się same od nowa. Postęp graczy i ich domy od tego nie znikają. Numer 2 przyniósł nowy Rozbity Kuter, Skalny Łuk z ławką na górze i Wyspę Rozbitka z żaglem SOS. Pod wulkanem i w grotach `Sea.floor` to szczyt skały, więc o głębokość pytaj bloki świata.
+Świat `lowisko_morze_v3` powstaje z kodu przy starcie serwera. `Sea` zna wszystkie wyspy, a każda wyspa (`Isle`) podaje swój ląd, budynki, przystań, sprzedawców i miejsca do odkrycia. Po zmianie lądu albo budynków podnieś numer w nazwie świata w `Sea`, bo gotowe kawałki świata nie budują się same od nowa. Postęp graczy i ich domy są zapisane osobno. Numer 2 przyniósł nowy Rozbity Kuter, Skalny Łuk z ławką na górze i Wyspę Rozbitka z żaglem SOS. Numer 3 powiększył morze i dodał [przystanie na obrzeżach](#przystanie-na-obrzeżach). Pod wulkanem i w grotach `Sea.floor` to szczyt skały, więc o głębokość pytaj bloki świata.
 
 Osady graczy leżą w tym samym świecie, daleko na wschód (od x=3776), i powstają dopiero wtedy, gdy ktoś do nich wpłynie. Domy stawia i zmienia gra (`Mason`), więc wygląd domu można zmienić bez nowego świata. Zmiana samej osady (`Lagoon` i wszystko, co ona rysuje) wymaga przesunięcia `Lagoon.FIRST` dalej na wschód albo podniesienia numeru świata. Tak było z pierwszymi, mniejszymi osadami na 12 działek: ich kawałki zostały między x=768 a 3776 i nikt tam już nie trafia.
 

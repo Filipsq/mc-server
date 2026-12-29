@@ -14,10 +14,10 @@ final class ChartArt {
     /** Pixels of one side of the map, and the blocks one pixel stands for. */
     static final int SIDE = 128;
 
-    static final int BLOCKS = Sea.CELL * Sea.CELLS / SIDE;
+    static final double BLOCKS = (double) Sea.CELL * Sea.CELLS / SIDE;
 
-    /** Every so many blocks the ground is looked at. */
-    private static final int STEP = 2;
+    /** Samples on each axis of a pixel, including pixels spanning a fractional number of blocks. */
+    private static final int SAMPLES = 5;
 
     /** What a place looks like from above. */
     private enum Kind {
@@ -75,6 +75,10 @@ final class ChartArt {
             }
         }
         borders();
+        // Below the fog, so it shows only where somebody has been. It never covers a mark or a name.
+        for (Archipelago.Stop stop : Archipelago.STOPS) {
+            ChartMarks.pennant((x, y, rgb) -> picture[y * SIDE + x] = rgb, pixelX(stop.x()), pixelY(stop.z()));
+        }
         for (Island island : Island.values()) {
             under[island.ordinal()] = under(island);
         }
@@ -119,7 +123,7 @@ final class ChartArt {
                 }
             }
         });
-        int looks = (BLOCKS / STEP) * (BLOCKS / STEP);
+        int looks = SAMPLES * SAMPLES;
         for (int y = 0; y < SIDE; y++) {
             for (int x = 0; x < SIDE; x++) {
                 int[] kinds = new int[Kind.values().length];
@@ -127,8 +131,8 @@ final class ChartArt {
                 double high = 0;
                 double deep = 0;
                 for (int look = 0; look < looks; look++) {
-                    int wx = Sea.WEST + x * BLOCKS + look % (BLOCKS / STEP) * STEP + 1;
-                    int wz = Sea.NORTH + y * BLOCKS + look / (BLOCKS / STEP) * STEP + 1;
+                    int wx = Sea.WEST + (int) ((x + (look % SAMPLES + 0.5) / SAMPLES) * BLOCKS);
+                    int wz = Sea.NORTH + (int) ((y + (look / SAMPLES + 0.5) / SAMPLES) * BLOCKS);
                     int place = (wz - Sea.NORTH) * wide + wx - Sea.WEST;
                     Sea.Ground ground = Sea.ground(wx, wz);
                     Kind seen = roof[place];
@@ -363,7 +367,9 @@ final class ChartArt {
         int last = middleY;
         for (int y = middleY; y < Math.min(SIDE, middleY + 16); y++) {
             for (int x = Math.max(0, middleX - 6); x < Math.min(SIDE, middleX + 7); x++) {
-                last = kind[y * SIDE + x] != null ? y : last;
+                if (kind[y * SIDE + x] != null && island.away(worldX(x), worldZ(y)) <= 100) {
+                    last = y;
+                }
             }
         }
         return last + 1;

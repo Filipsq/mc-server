@@ -899,7 +899,7 @@ final class Boats implements Part, Deck, Listener {
     private Optional<Hull> berth(Player player, Boat boat) {
         double x = player.getX();
         double z = player.getZ();
-        List<Isle.Dock> piers = Sea.docks().stream()
+        List<Isle.Dock> piers = Sea.docks(x).stream()
                 .filter(dock -> Math.hypot(dock.x() - x, dock.z() - z) <= DOCK)
                 .sorted(Comparator.comparingDouble(dock -> Math.hypot(dock.x() - x, dock.z() - z)))
                 .toList();

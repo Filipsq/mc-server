@@ -528,8 +528,8 @@ final class Thieves implements Part {
         warned.add(id);
         player.sendMessage(Texts.text(
                 "<#6fc6ff><b>Głębina!</b> <white>Tak daleko od brzegu ktoś może zaczepić Cię wędką i wyrwać jedną rybę, "
-                        + "a Ty możesz zaczepić kogoś. <#ffd36b>Ryby z gwiazdką są bezpieczne. <white>Przy wyspach, na eventach "
-                        + "i wśród znajomych nikt nic nie traci."));
+                        + "a Ty możesz zaczepić kogoś. <#ffd36b>Ryby z gwiazdką są bezpieczne. <white>Przy wyspach i przystaniach, "
+                        + "na eventach i wśród znajomych nikt nic nie traci."));
     }
 
     @Override

@@ -12,27 +12,27 @@ import java.util.function.Function;
 final class Sea {
 
     /** The world. Its finished chunks never change by themselves, so a new shape of the sea needs a new name. */
-    static final String WORLD = "lowisko_morze_v2";
+    static final String WORLD = "lowisko_morze_v3";
 
     /** The top layer of water. */
     static final int LEVEL = Harbour.SEA;
 
     /** The square of the world the game is played in, in blocks; also the edges of the map. */
-    static final int WEST = -832;
+    static final int WEST = -992;
 
-    static final int EAST = 192;
-    static final int NORTH = -512;
-    static final int SOUTH = 512;
+    static final int EAST = 352;
+    static final int NORTH = -672;
+    static final int SOUTH = 672;
 
     /** The map is uncovered square by square; this is one side of a square in blocks, and the squares in a row. */
     static final int CELL = 32;
 
-    static final int CELLS = 32;
+    static final int CELLS = (EAST - WEST) / CELL;
 
     /** The waters of an island reach this far from its middle; behind them is the open sea. */
     static final int WATERS = 130;
 
-    /** So far from every island the sea is deep, see {@link Reach}. */
+    /** So far from every island the sea is deep, see {@link #reach}. */
     static final int DEEP = 200;
 
     /** The middle of the Abyss, the deepest place, where Lewiatan lives. */
@@ -46,7 +46,15 @@ final class Sea {
     /** The settlements of the players far in the east; they are not on the map. */
     static final Lagoon LAGOON = new Lagoon();
 
-    static final List<Isle> ISLES = List.of(PORT, new Reef(), new Fjord(), new Volcano(), new Ruins(), new OpenSea());
+    static final List<Isle> ISLES = List.of(
+            PORT,
+            new Reef(),
+            new Fjord(),
+            new Volcano(),
+            new Ruins(),
+            new OpenSea(),
+            new Archipelago(),
+            new SeaMarks());
 
     /** Where one can sit down outside of the settlements: by the birch of the port, by the fire of the fjord, on the arch. */
     static final Set<Harbour.Spot> BENCHES = Set.of(
@@ -66,6 +74,10 @@ final class Sea {
 
         String at(int x, int y, int z) {
             return isle == null ? y == top ? "sand" : "stone" : isle.ground(x, y, z, top);
+        }
+
+        int crust(int x, int z) {
+            return isle == null ? Isle.CRUST : isle.crust(x, z, top);
         }
     }
 
@@ -97,7 +109,14 @@ final class Sea {
 
     /** The piers a boat at this place can tie up at: those of the settlement, or those of the sea. */
     static List<Isle.Dock> docks(double x) {
-        return Lagoon.here(x) ? Lagoon.docks(x) : docks();
+        return Lagoon.here(x) ? Lagoon.docks(x) : Landings.ALL;
+    }
+
+    // Keep remote jetties out of the list used by traders, races and the fish finder.
+    private static final class Landings {
+        static final List<Isle.Dock> ALL = java.util.stream.Stream.concat(
+                        docks().stream(), Archipelago.STOPS.stream().map(Archipelago.Stop::dock))
+                .toList();
     }
 
     static List<Isle.Stand> stands() {
@@ -132,9 +151,12 @@ final class Sea {
         return !Lagoon.here(x) && zone(x, z).away(x, z) > WATERS;
     }
 
-    /** How far out a place is. */
+    /** How far out a place is. Around a stop of the {@link Archipelago} it is no deep sea: there nobody loses a fish. */
     static Reach reach(double x, double z) {
-        return !open(x, z) ? Reach.BRZEG : zone(x, z).away(x, z) > DEEP ? Reach.GLEBIA : Reach.MORZE;
+        if (!open(x, z)) {
+            return Reach.BRZEG;
+        }
+        return zone(x, z).away(x, z) > DEEP && !Archipelago.calm(x, z) ? Reach.GLEBIA : Reach.MORZE;
     }
 
     /** Whether players may be at a place: on the map or in a settlement. */
