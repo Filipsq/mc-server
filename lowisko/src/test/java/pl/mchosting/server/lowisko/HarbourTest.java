@@ -88,6 +88,8 @@ final class HarbourTest {
             spruce_pressure_plate:powered stripped_spruce_wood weathered_cut_copper_slab:type,waterlogged
             weathered_cut_copper_stairs:facing,half,shape,waterlogged white_carpet white_terracotta
             yellow_stained_glass
+            cartography_table cave_vines:age,berries cave_vines_plant:berries deepslate_bricks furnace:facing,lit
+            white_bed:facing,part
             """;
 
     private static final Set<String> THIN = Set.of(
@@ -470,6 +472,11 @@ final class HarbourTest {
             }
         }
         List<String> wrong = new ArrayList<>();
+        for (Archipelago.Stop stop : Archipelago.STOPS) {
+            if (!seen[stop.x() - Sea.WEST][stop.z() - Sea.NORTH]) {
+                wrong.add(stop.name());
+            }
+        }
         for (Isle.Dock dock : Sea.docks()) {
             if (!near(seen, dock.boatX(), dock.boatZ(), 12)) {
                 wrong.add("the dock of " + dock.island());

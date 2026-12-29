@@ -76,6 +76,7 @@ final class Lessons implements Part {
     /** The lesson that is next, if there is any. */
     private void begin(Player player, Journal journal, boolean fresh) {
         Course.next(journal).ifPresent(next -> {
+            game.getServer().getScheduler().runTaskAsynchronously(game, Fairway::prepare);
             Lesson lesson = next.compareTo(Course.Step.OSADA) < 0
                     ? new ArrowLesson(game, player, journal, fresh)
                     : new TourLesson(game, player, journal, fresh);

@@ -83,6 +83,49 @@ final class Feats {
         }
     }
 
+    // ---------------------------------------------------------------- out of the water
+
+    /**
+     * For every tick while a boat comes up from below.
+     *
+     * @param breaks its hull breaks through the water right now
+     */
+    static void rises(Vessel vessel, boolean breaks) {
+        World world = vessel.middle().getWorld();
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        double wide = vessel.look.width() / 2;
+        double half = vessel.look.length() / 2;
+        // The longer the boat, the deeper it sounds.
+        float pitch = (float) Math.clamp(1.25 - vessel.look.length() * 0.055, 0.6, 1.2);
+        double high = vessel.rising.height();
+        if (vessel.rising.age() % 12 == 1 && high < 0) {
+            sound(vessel, Sound.BLOCK_BUBBLE_COLUMN_UPWARDS_INSIDE, 0.8f, pitch);
+        }
+        for (int i = 0; i < 1 + half; i++) {
+            Location foam = vessel.at(random.nextDouble(-wide, wide), 0, random.nextDouble(-half, half));
+            if (high < 0) {
+                foam.setY(Vessel.WATER - random.nextDouble(0.2, 1.6));
+                world.spawnParticle(Particle.BUBBLE_COLUMN_UP, foam, 3, 0.4, 0.3, 0.4, 0.15);
+                foam.setY(Vessel.WATER + 0.1);
+                world.spawnParticle(Particle.SPLASH, foam, 4, 0.5, 0.05, 0.5, 0.1);
+            }
+        }
+        // The water runs off whatever is out of it already.
+        double out = vessel.look.height() + high;
+        for (int i = 0; i < 1 + half; i++) {
+            Location drops = vessel.at(random.nextDouble(-wide, wide) * 0.8, 0, random.nextDouble(-half, half) * 0.8);
+            drops.setY(Vessel.WATER + random.nextDouble(0.1, Math.max(0.3, Math.min(out, vessel.look.rail()))));
+            world.spawnParticle(Particle.FALLING_WATER, drops, 2, 0.2, 0.1, 0.2, 0);
+        }
+        if (breaks) {
+            sound(vessel, Sound.ENTITY_PLAYER_SPLASH_HIGH_SPEED, 0.7f, pitch);
+            sound(vessel, Sound.ENTITY_GENERIC_SPLASH, 0.6f, pitch * 0.8f);
+            for (double ahead = -half; ahead <= half; ahead += 1.5) {
+                splash(vessel, ahead, 40);
+            }
+        }
+    }
+
     // ---------------------------------------------------------------- the jet ski and the motorboats
 
     private static void leap(Vessel vessel, boolean pressed) {

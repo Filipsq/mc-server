@@ -64,6 +64,50 @@ class RaceTest {
         assertEquals(Optional.empty(), RaceGhost.read(Track.PORT, "###".repeat(RaceGhost.MOST)));
     }
 
+    /** Somebody with a raft got more in the second race than for a day in the port, before they had raced there once. */
+    @Test
+    void theTracksOpenOneAfterTheOther() {
+        Journal journal = new Journal();
+        assertEquals(Optional.empty(), RaceLock.of(journal, Track.PORT));
+        assertEquals(Optional.of(RaceLock.PLACE), RaceLock.of(journal, Track.ZATOKA));
+        assertEquals(Optional.of(RaceLock.BOAT), RaceLock.of(journal, Track.FIORD));
+        journal.sights.add(Island.ZATOKA.id());
+        assertEquals(Optional.of(RaceLock.BEFORE), RaceLock.of(journal, Track.ZATOKA));
+        RaceLog.Result slow = finish(journal, Track.PORT, RaceMedal.BRAZ.limit(Track.PORT) + 60_000, DAY);
+        assertEquals(Optional.empty(), slow.medal());
+        assertEquals(Optional.empty(), RaceLock.of(journal, Track.ZATOKA), "the finish is enough");
+        journal.boats.add(Edge.helps(Island.FIORD.water));
+        journal.sights.add(Island.FIORD.id());
+        assertEquals(Optional.of(RaceLock.BEFORE), RaceLock.of(journal, Track.FIORD));
+    }
+
+    /** Nobody loses a track they have raced on before the tracks were locked. */
+    @Test
+    void whoeverHasATimeKeepsTheTrack() {
+        Journal journal = new Journal();
+        finish(journal, Track.ZATOKA, RaceMedal.ZLOTO.limit(Track.ZATOKA), DAY);
+        assertEquals(Optional.empty(), RaceLock.of(journal, Track.ZATOKA));
+        Journal again = Journal.read(journal.write()).journal();
+        assertEquals(Optional.empty(), RaceLock.of(again, Track.ZATOKA));
+    }
+
+    @Test
+    void theWindowSaysWhatARaceBringsAtOnce() {
+        for (Track track : Track.values()) {
+            Journal journal = new Journal();
+            long all = journal.races.due(track, RaceMedal.ZLOTO);
+            assertTrue(all <= track.prize * 60 / 100, "about five minutes of fishing: " + all);
+            assertEquals(RaceMedal.BRAZ.shells(track), journal.races.due(track, RaceMedal.BRAZ));
+            finish(journal, track, RaceMedal.BRAZ.limit(track), DAY);
+            long rest = journal.races.due(track, RaceMedal.ZLOTO);
+            assertEquals(all - RaceMedal.BRAZ.shells(track), rest);
+            assertEquals(0, journal.races.due(track, RaceMedal.BRAZ));
+            assertEquals(
+                    rest,
+                    finish(journal, track, RaceMedal.ZLOTO.limit(track), DAY).shells());
+        }
+    }
+
     @Test
     void everyMedalIsPaidOnce() {
         Journal journal = new Journal();

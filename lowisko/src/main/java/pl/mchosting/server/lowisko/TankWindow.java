@@ -119,6 +119,9 @@ final class TankWindow extends Window {
                         () -> move(tank.get(other), false));
             }
         }
+        if (tank.isEmpty() && !net.isEmpty() && !journal.schooling.course().over()) {
+            put(40, icon("legendy/samouczek/strzalka", Material.ARROW, "<#6beb6b><b>Wpuść najlepsze"), this::best);
+        }
         page(46, "Plecak: wcześniejsze", left - 1, right, left > 0);
         page(47, "Plecak: dalsze", left + 1, right, left < last(net));
         page(52, "Akwarium: wcześniejsze", left, right - 1, right > 0);
@@ -129,15 +132,17 @@ final class TankWindow extends Window {
                 Material.PUFFERFISH_BUCKET,
                 "<#6beb6b><b>Wpuść najlepsze",
                 List.of("<gray>W wodzie zostają te ryby,", "<gray>które razem zarabiają najwięcej."),
-                () -> {
-                    if (Aquarium.best(journal)) {
-                        sound(Sound.ITEM_BUCKET_EMPTY_FISH, 1);
-                        changed();
-                    } else {
-                        sound(Sound.UI_BUTTON_CLICK, 0.8f);
-                        player.sendActionBar(Texts.text("<yellow>Najlepsze ryby już pływają."));
-                    }
-                });
+                this::best);
+    }
+
+    private void best() {
+        if (Aquarium.best(journal)) {
+            sound(Sound.ITEM_BUCKET_EMPTY_FISH, 1);
+            changed();
+        } else {
+            sound(Sound.UI_BUTTON_CLICK, 0.8f);
+            player.sendActionBar(Texts.text("<yellow>Najlepsze ryby już pływają."));
+        }
     }
 
     private void page(int slot, String name, int left, int right, boolean there) {

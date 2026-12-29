@@ -143,9 +143,10 @@ final class Marina {
         int from = lane(x, z);
         if (from != SOUTHERN) {
             way.add(new double[] {middle(from), CROSSING});
-        } else if (z > CROSSING + 1 && Math.abs(x - 0.5) > CANAL) {
-            // Out of a berth at the south quay, and past the boats beside it.
-            way.add(new double[] {x, CROSSING});
+        } else if (z > CROSSING + 4 && Math.abs(x - 0.5) > CANAL) {
+            // Out of a berth at the south quay, past the boats beside it but not so far that a fast one runs into a
+            // pier.
+            way.add(new double[] {x, CROSSING + 3});
         }
         if (z < CROSSING + 2 || Math.abs(x - 0.5) > CANAL) {
             way.add(new double[] {0.5, CROSSING + 2});

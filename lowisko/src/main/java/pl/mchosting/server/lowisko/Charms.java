@@ -47,16 +47,18 @@ final class Charms implements Part {
         }
         // Minutes are exact enough for a line on an item.
         long minutes = Math.max(0, Math.ceilDiv(journal.horn - now(), 60));
-        List<Object> look = List.of(journal.can(Skill.ROG), minutes, journal.wishes);
+        boolean horn = Keepsake.yields(journal) && journal.can(Skill.ROG);
+        int wishes = Keepsake.yields(journal) ? journal.wishes : 0;
+        List<Object> look = List.of(horn, minutes, wishes);
         List<Object> before = shown.put(player.getUniqueId(), look);
         if (look.equals(before)) {
             return;
         }
-        if (journal.can(Skill.ROG)) {
+        if (horn) {
             player.getInventory().setItem(Hotbar.HORN, horn(minutes));
         }
-        if (journal.wishes > 0) {
-            player.getInventory().setItem(Hotbar.WISH, golden(journal.wishes));
+        if (wishes > 0) {
+            player.getInventory().setItem(Hotbar.WISH, golden(wishes));
         } else if (before != null && !before.getLast().equals(0)) {
             // The last wish: what else belongs there comes back by itself, see Keepsakes.
             player.getInventory().setItem(Hotbar.WISH, null);
@@ -109,6 +111,9 @@ final class Charms implements Part {
 
     @Override
     public boolean click(Player player, Journal journal, int slot) {
+        if (!Keepsake.yields(journal)) {
+            return false;
+        }
         boolean busy = game.angler(player).filter(Angler::busy).isPresent();
         if (slot == Hotbar.HORN && journal.can(Skill.ROG)) {
             if (!busy) {

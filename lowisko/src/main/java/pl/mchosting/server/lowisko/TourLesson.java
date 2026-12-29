@@ -95,9 +95,12 @@ final class TourLesson extends Lesson {
     /** While the player fishes for the cook every bite is something new, as long as the fish of the port live there. */
     @Override
     Optional<Species> wants() {
-        return step == Course.Step.POLOW && Sea.zone(player.getX(), player.getZ()) == Island.PORT
-                ? Course.wants(journal, lost >= TIRED)
-                : Optional.empty();
+        return step == Course.Step.POLOW && portWaters() ? Course.wants(journal, lost >= TIRED) : Optional.empty();
+    }
+
+    /** Whether the fish of the port live here; they do in the settlements, too. */
+    private boolean portWaters() {
+        return Sea.zone(player.getX(), player.getZ()) == Island.PORT;
     }
 
     @Override
@@ -192,9 +195,11 @@ final class TourLesson extends Lesson {
                 page,
                 player.getInventory().getHeldItemSlot(),
                 game.boats().lies(player),
+                game.boats().own(player),
                 athome,
                 game.homes().grows(player),
                 person(goal.role).filter(stand -> away(stand) < NEAR).isPresent(),
+                portWaters(),
                 since);
     }
 
@@ -275,6 +280,7 @@ final class TourLesson extends Lesson {
                     strew(ahead(leadOut()), ArrowLesson.SAIL, ArrowLesson.BIG);
                 }
             }
+            case BOAT -> toOwnBoat();
             case GATE -> sail(Fairway.Goal.GATE);
             case SEA -> sail(Fairway.Goal.SEA);
             case HERE, HOST, GLASS -> {}
@@ -297,7 +303,7 @@ final class TourLesson extends Lesson {
                         arrows.over(at(plot.worldX(GLASS[0], GLASS[2]), GLASS[1], plot.worldZ(GLASS[0], GLASS[2]))));
             case RYBAK, WEDKARZ, SZKUTNIK, KRONIKARZ, BOSMAN, KARCZMARZ ->
                 person(goal.role).ifPresent(stand -> arrows.over(at(stand.x(), OVER, stand.z() + BEFORE)));
-            case HERE, SEA -> {}
+            case HERE, BOAT, SEA -> {}
         }
     }
 

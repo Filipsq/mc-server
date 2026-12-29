@@ -86,6 +86,19 @@ class ChartTest {
         }
     }
 
+    /** Whoever is in a settlement has a flag at the gate that leads there instead of an arrow at the edge of the map. */
+    @Test
+    void theGateToTheSettlementsIsOnTheMapAndTheSettlementsAreNot() {
+        assertTrue(Sea.inside(Gates.PORT_X, Gates.PORT_Z));
+        for (int x = Sea.WEST; x < Sea.EAST; x++) {
+            assertFalse(Lagoon.here(x));
+        }
+        for (Plot plot : List.of(new Plot(0), new Plot(Plot.PLACES), new Plot(5 * Plot.PLACES - 1))) {
+            assertTrue(Lagoon.here(plot.worldX(0, 0)));
+            assertFalse(Sea.inside(plot.worldX(0, 0), plot.worldZ(0, 0)));
+        }
+    }
+
     @Test
     void aPlaceIsFoundOnlyOnce() {
         Journal journal = sailor();
@@ -155,7 +168,7 @@ class ChartTest {
             }
             int[] place = sheet.place(i);
             int half = ChartSheet.small(sight) ? 3 : 4;
-            // Eight blocks are one pixel: a boat that sails to the mark sees the place itself.
+            // A boat that sails to the mark should still see the place itself.
             int moved = Math.max(
                     Math.abs(place[0] - ChartArt.pixelX(sight.x())), Math.abs(place[1] - ChartArt.pixelY(sight.z())));
             assertTrue(moved <= 9, sight.id() + " moved " + moved);

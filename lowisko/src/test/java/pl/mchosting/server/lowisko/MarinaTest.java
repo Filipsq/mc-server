@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.IntPredicate;
+import org.bukkit.util.Vector;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -192,6 +193,29 @@ final class MarinaTest {
             hull.sail(Hull.Helm.ahead(0), boat.speed / 20, turn, false, Optional.empty());
         }
         assertTrue(hull.z() >= Marina.GATE_Z + 1, boat + " does not get through the gate: " + hull.z());
+    }
+
+    /** The golden arrows of the lessons lead a small boat out of every berth and through the gate. */
+    @ParameterizedTest
+    @EnumSource(names = {"TRATWA", "LODZ"})
+    void whoeverFollowsTheArrowsGetsOutOfTheHarbour(Boat boat) {
+        BoatLook look = BoatLook.of(boat);
+        double turn = 6.4 - look.length() * 0.32;
+        for (Berth berth : Marina.BERTHS) {
+            Glide.Pose pose = Glide.berthed(berth, look.length());
+            Hull hull = new Hull(look.length(), look.width(), MarinaTest::land, pose.x(), pose.z(), pose.yaw());
+            int ticks = 0;
+            for (; ticks < 20 * 60 && hull.z() < Marina.GATE_Z + 1; ticks++) {
+                Vector here = new Vector(hull.x(), 0, hull.z());
+                List<Vector> way = new ArrayList<>(List.of(here));
+                Marina.out(hull.x(), hull.z()).forEach(corner -> way.add(new Vector(corner[0], 0, corner[1])));
+                Vector next = way.get(Arrows.next(here, way));
+                double yaw = Math.toDegrees(Math.atan2(hull.x() - next.getX(), next.getZ() - hull.z()));
+                hull.sail(Hull.Helm.ahead(yaw), boat.speed / 20, turn, false, Optional.empty());
+                assertEquals(0, hull.bump(), boat + " hits something on the way from " + berth.label());
+            }
+            assertTrue(hull.z() >= Marina.GATE_Z + 1, boat + " does not get out from " + berth.label());
+        }
     }
 
     // ---------------------------------------------------------------- who gets which berth

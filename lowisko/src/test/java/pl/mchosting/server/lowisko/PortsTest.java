@@ -1,0 +1,104 @@
+package pl.mchosting.server.lowisko;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+
+class PortsTest {
+
+    private static final Catch FISH =
+            new Catch("plotka", Island.PORT, Rarity.ZWYKLA, 200, 50, Optional.empty(), false, false);
+
+    private static Journal with(Boat... boats) {
+        Journal journal = new Journal();
+        journal.boats.addAll(List.of(boats));
+        return journal;
+    }
+
+    private static Island at(Isle.Dock dock) {
+        return dock.island();
+    }
+
+    /** Left beside the icy port with a raft, came back on its pier: there is no way to sail away from there. */
+    @Test
+    void nobodyComesBackToAPortTheyHaveNotFound() {
+        Journal journal = with();
+        Isle.Dock fjord = Sea.docks().stream()
+                .filter(dock -> dock.island() == Island.FIORD)
+                .findFirst()
+                .orElseThrow();
+        assertEquals(Island.PORT, at(Ports.nearest(journal, fjord.x(), fjord.z() + 170)));
+        // Not even one that a friend has shown them, as long as no boat of their own gets there.
+        journal.sights.add(Island.FIORD.id());
+        assertEquals(Island.PORT, at(Ports.nearest(journal, fjord.x(), fjord.z() + 170)));
+        journal.boats.add(Edge.helps(Island.FIORD.water));
+        assertEquals(Island.FIORD, at(Ports.nearest(journal, fjord.x(), fjord.z() + 170)));
+        journal.sights.clear();
+        assertEquals(Island.PORT, at(Ports.nearest(journal, fjord.x(), fjord.z() + 170)));
+    }
+
+    @Test
+    void fromEverywhereThereIsAPierAndABoatGetsAwayFromIt() {
+        for (Boat boat : Boat.values()) {
+            for (boolean traveller : new boolean[] {false, true}) {
+                Journal journal = with(boat);
+                if (traveller) {
+                    Arrays.stream(Island.values()).map(Island::id).forEach(journal.sights::add);
+                }
+                for (int x = Sea.WEST; x < Sea.EAST; x += 16) {
+                    for (int z = Sea.NORTH; z < Sea.SOUTH; z += 16) {
+                        Isle.Dock dock = Ports.nearest(journal, x, z);
+                        assertTrue(traveller || dock.island() == Island.PORT, "not found yet: " + dock);
+                        assertTrue(
+                                Stream.of(boat, Boat.TRATWA).anyMatch(one -> one.sails(dock.island().water)),
+                                boat + " cannot sail away from " + dock);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Whoever falls off the pier of a friend's port comes up at that pier, and not at the other end of the sea. */
+    @Test
+    void outOfTheWaterOneComesToThePierBesideIt() {
+        for (Isle.Dock dock : Sea.docks()) {
+            assertEquals(dock, Ports.ashore(with(), dock.boatX(), dock.boatZ()));
+        }
+        Isle.Dock settled = Sea.docks(Lagoon.FIRST + 10).getFirst();
+        assertEquals(settled, Ports.ashore(with(), settled.x() + 1, settled.z()));
+    }
+
+    @Test
+    void theCaptainGoesOnInTheirBoatAndEverybodyElseAtAPier() {
+        Journal journal = with(Boat.LODZ);
+        Optional<Boat> boat = Optional.of(Boat.LODZ);
+        // Far out, between the islands.
+        double x = -150.4;
+        double z = 40.6;
+        assertTrue(Sea.open(x, z));
+        assertEquals(Optional.of(new Journal.Place(-151, 40, boat, -90)), Ports.left(journal, x, z, boat, 270));
+        assertEquals(Optional.empty(), Ports.left(journal, x, z, Optional.empty(), 0), "nothing to lose");
+        journal.net.add(FISH);
+        assertEquals(Optional.of(new Journal.Place(-151, 40)), Ports.left(journal, x, z, Optional.empty(), 0));
+        // Beside the port and in a settlement there is no way left.
+        for (double[] near : new double[][] {{-30, -30}, {Lagoon.FIRST, 40}}) {
+            assertEquals(Optional.empty(), Ports.left(journal, near[0], near[1], boat, 0));
+        }
+    }
+
+    @Test
+    void aBoatIsThereAgainOnlyWhereItCanBe() {
+        Journal journal = with(Boat.LODZ);
+        Journal.Place open = new Journal.Place(-151, 40, Optional.of(Boat.LODZ), 0);
+        assertEquals(Optional.of(Boat.LODZ), Ports.boat(journal, open));
+        assertEquals(Optional.empty(), Ports.boat(journal, new Journal.Place(-151, 40)));
+        assertEquals(Optional.empty(), Ports.boat(with(), open), "it belongs to somebody else");
+        Journal.Place ice = new Journal.Place(Island.FIORD.x, Island.FIORD.z + 60, Optional.of(Boat.LODZ), 0);
+        assertEquals(Optional.empty(), Ports.boat(journal, ice), "the ice is too thick for it");
+    }
+}

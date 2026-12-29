@@ -2,6 +2,7 @@ package pl.mchosting.server.lowisko;
 
 import java.util.ArrayList;
 import java.util.BitSet;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -34,8 +35,9 @@ final class Fairway {
             .map(dock -> new Paths.Point(dock.boatX(), dock.boatZ()))
             .orElseThrow();
 
-    /** The other end of the port, for those who come out of the gate. */
-    private static final Paths.Point SOUTH = new Paths.Point(-50, 136);
+    /** Good places to fish near the port: at the end of the first way, right before whoever comes out of the gate, and in the south. */
+    private static final List<Paths.Point> SEAS =
+            List.of(OUT.getLast(), new Paths.Point(-134, 49), new Paths.Point(-50, 136));
 
     /** So near to the first way one is still on it. */
     private static final double ON_IT = 14;
@@ -99,6 +101,11 @@ final class Fairway {
         }
     }
 
+    /** Looks at the whole sea now, so that nobody waits for their first way. Beside the main thread, too. */
+    static void prepare() {
+        free(0, 0);
+    }
+
     /** Whether there is room for a small boat at a place. */
     static boolean free(double x, double z) {
         return Water.PATHS.cost(x, z) > 0;
@@ -113,9 +120,10 @@ final class Fairway {
         if (Paths.aside(from, PIER, OUT) < ON_IT) {
             return OUT.subList(next(from), OUT.size());
         }
-        Paths.Point west = OUT.getLast();
-        boolean south = from.away(SOUTH.x(), SOUTH.z()) < from.away(west.x(), west.z());
-        return Water.PATHS.way(from, south ? SOUTH : west);
+        Paths.Point nearest = SEAS.stream()
+                .min(Comparator.comparingDouble(sea -> from.away(sea.x(), sea.z())))
+                .orElseThrow();
+        return Water.PATHS.way(from, nearest);
     }
 
     /** The first corner of the first way that is still ahead. */

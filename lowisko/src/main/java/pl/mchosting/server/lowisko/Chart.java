@@ -182,6 +182,12 @@ final class Chart implements Part, Listener {
     private void look(Player player, Journal journal, Page page, Location at) {
         ChartSheet sheet = page.sheet;
         Voyage.News news = Voyage.look(journal, sights, at.getX(), at.getZ());
+        // A short sailing hint on arrival, separate from the album and its one-time rewards.
+        for (Archipelago.Stop stop : Archipelago.STOPS) {
+            if (Math.hypot(at.getX() - stop.x(), at.getZ() - stop.z()) < 40 && page.told.add(stop.name())) {
+                game.cheers().say(player, "<#7dffd9><b>" + stop.name(), "<white>" + stop.hint(), 68, Cheers.Size.BIG);
+            }
+        }
         if (!news.squares().isEmpty()) {
             sheet.uncover(at.getX(), at.getZ());
         }
@@ -273,7 +279,7 @@ final class Chart implements Part, Listener {
                 }
             });
             for (Player other : player.getWorld().getPlayers()) {
-                if (other != player && pages.containsKey(other.getUniqueId())) {
+                if (other != player && pages.containsKey(other.getUniqueId()) && !Lagoon.here(other.getX())) {
                     Location at = other.getLocation();
                     marks.addCursor(
                             game.thieves().flag(other) > 0
@@ -284,12 +290,22 @@ final class Chart implements Part, Listener {
             for (Stray stray : game.strays().known(player)) {
                 marks.addCursor(cursor(stray.x, stray.z, 180, MapCursor.Type.RED_X));
             }
-            marks.addCursor(cursor(player.getLocation(), MapCursor.Type.PLAYER));
+            marks.addCursor(own(player));
             game.occasions()
                     .told()
                     .ifPresent(event -> marks.addCursor(
                             cursor(event.spot().x(), event.spot().z(), 180, MapCursor.Type.TARGET_POINT)));
             canvas.setCursors(marks);
+        }
+
+        /** Where the player is. The settlements lie far away from this sea, so there it is a flag at their gate. */
+        private static MapCursor own(Player player) {
+            if (!Lagoon.here(player.getX())) {
+                return cursor(player.getLocation(), MapCursor.Type.PLAYER);
+            }
+            MapCursor gate = cursor(Gates.PORT_X, Gates.PORT_Z, 180, MapCursor.Type.BANNER_LIME);
+            gate.caption(Texts.text("<white>Jesteś w osadzie"));
+            return gate;
         }
 
         private static MapCursor cursor(Location at, MapCursor.Type type) {

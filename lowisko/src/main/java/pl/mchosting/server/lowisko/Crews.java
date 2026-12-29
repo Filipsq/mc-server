@@ -622,7 +622,7 @@ final class Crews implements Part {
         UUID id = player.getUniqueId();
         Crew crew = of(id).orElse(null);
         Optional<Purse> left = journal.purse.minus(shells);
-        if (crew == null || shells <= 0 || left.isEmpty()) {
+        if (crew == null || shells <= 0 || left.isEmpty() || game.rehearses(player)) {
             return false;
         }
         journal.purse = left.get();

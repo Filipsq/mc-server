@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowisko;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.bukkit.Location;
@@ -16,6 +17,23 @@ abstract class Lesson {
     static final float ON_WATER = 2.6f;
 
     static final double WATER = Vessel.WATER + 0.15;
+
+    /** So high over a boat the big arrow hangs. */
+    private static final double OVER = 1.6;
+
+    /** The pier of the port, where the first boat comes up; so near to it nobody needs arrows any more. */
+    static final Isle.Dock PIER = Sea.docks().stream()
+            .filter(dock -> dock.island() == Island.PORT)
+            .findFirst()
+            .orElseThrow();
+
+    static final double BERTH = 7;
+
+    /** From the fisherman to the pier. */
+    static final List<Vector> TO_PIER = List.of(
+            new Vector(8.5, Harbour.DECK + 1, 0.5),
+            new Vector(-12, Harbour.DECK + 1, 0.5),
+            new Vector(PIER.x(), Harbour.DECK + 1, PIER.z() + 0.5));
 
     /** So far from the middle of the port reaches its land. */
     static final double PORT = 60;
@@ -111,6 +129,15 @@ abstract class Lesson {
         return new Course.Now(settlement, port, aboard, offshore());
     }
 
+    /** Leads to the own boat, which lies on the water or is just coming up there: the big arrow hangs over it. */
+    final void toOwnBoat() {
+        game.boats().top(player).ifPresent(top -> {
+            boolean pier = Math.hypot(top.getX() - PIER.boatX(), top.getZ() - PIER.boatZ()) < BERTH;
+            arrows.over(top.add(0, OVER, 0));
+            arrows.lay(pier && now().port() && away(PIER.x(), PIER.z()) > BERTH ? TO_PIER : List.of(), 1);
+        });
+    }
+
     /**
      * Lays the way out of the harbour of the settlement where the player is, with the big arrow over the gate.
      *
@@ -118,9 +145,11 @@ abstract class Lesson {
      */
     final List<Vector> leadOut() {
         int middle = Lagoon.middle(Lagoon.number(player.getX()));
-        List<Vector> way = Marina.out(player.getX() - middle, player.getZ()).stream()
-                .map(corner -> new Vector(middle + corner[0], WATER, corner[1]))
-                .toList();
+        List<Vector> way = new ArrayList<>();
+        // From here on: else the arrows would cut the first corner, and there is a pier.
+        way.add(new Vector(player.getX(), WATER, player.getZ()));
+        Marina.out(player.getX() - middle, player.getZ())
+                .forEach(corner -> way.add(new Vector(middle + corner[0], WATER, corner[1])));
         arrows.lay(way, ON_WATER);
         arrows.over(at(middle + 0.5, 80, Marina.GATE_Z));
         return way;

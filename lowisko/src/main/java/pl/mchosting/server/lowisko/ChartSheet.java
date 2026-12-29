@@ -22,10 +22,10 @@ final class ChartSheet {
     /** An unknown place shows its question mark from this far, in blocks. */
     private static final int RUMOUR = 230;
 
-    /** Pixels that marks take, with a little sea around them. */
-    private static final int MARK = 10;
+    /** Odd widths of the marks including their outline. */
+    private static final int MARK = 9;
 
-    private static final int SMALL = 8;
+    private static final int SMALL = 7;
 
     /** The rose of the winds and the plate with the percents. */
     private static final List<Clouds.Box> FURNITURE =
@@ -93,7 +93,7 @@ final class ChartSheet {
                     }
                 }
                 for (Clouds.Box box : taken) {
-                    leave(places[i], box, size(sights.get(i)) / 2.0);
+                    leave(places[i], box, (size(sights.get(i)) + 1) / 2);
                 }
                 places[i][0] = Math.clamp(places[i][0], 9, ChartArt.SIDE - 10);
                 places[i][1] = Math.clamp(places[i][1], 9, ChartArt.SIDE - 10);
@@ -133,9 +133,9 @@ final class ChartSheet {
     /** Moves a mark on its shortest way out of a box. */
     private static void leave(double[] place, Clouds.Box box, double half) {
         double left = place[0] + half - box.left();
-        double right = box.right() + 1 + half - place[0];
+        double right = box.right() + half - place[0];
         double up = place[1] + half - box.top();
-        double down = box.low() + 1 + half - place[1];
+        double down = box.low() + half - place[1];
         double way = Math.min(Math.min(left, right), Math.min(up, down));
         if (way <= 0) {
             return;

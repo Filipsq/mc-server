@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Optional;
+import org.joml.Vector3d;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -30,6 +31,35 @@ class HullTest {
         assertEquals(90, hull.yaw(), 0.5);
         assertTrue(hull.x() < -50, "west is where x gets smaller: " + hull.x());
         assertEquals(0.4, hull.pace(), 0.01);
+    }
+
+    /** One steps into a boat with a click at any part of it: whatever way it is turned, but not with one at the water beside it. */
+    @Test
+    void whoeverPointsAtItHitsItAndNobodyElse() {
+        for (int yaw = 0; yaw < 360; yaw += 15) {
+            Hull hull = hull(SEA, 3, 7, yaw);
+            double[][] places = {{0, 0}, {3.9, 0}, {-3.9, 1.4}, {-3.9, -1.4}, {2, 1.4}, {4.3, 0}, {0, 1.8}, {0, -1.8}};
+            for (double[] place : places) {
+                double x = hull.x() + hull.aheadX() * place[0] + hull.rightX() * place[1];
+                double z = hull.z() + hull.aheadZ() * place[0] + hull.rightZ() * place[1];
+                boolean aboard = Math.abs(place[0]) < 4 && Math.abs(place[1]) < 1.5;
+                Vector3d above = new Vector3d(x, 5, z);
+                assertEquals(
+                        aboard ? 4 : 99,
+                        hull.seen(above, new Vector3d(0, -1, 0), 1).orElse(99),
+                        1e-9,
+                        yaw + " " + x);
+                assertEquals(aboard, hull.over(x, z, 0));
+            }
+            Vector3d pier = new Vector3d(hull.x() + hull.rightX() * 5, 2.6, hull.z() + hull.rightZ() * 5);
+            Vector3d over = new Vector3d(-hull.rightX(), -0.1, -hull.rightZ()).normalize();
+            assertTrue(hull.seen(pier, over, 1).isEmpty(), "a cast over a low boat is no click at it");
+            assertEquals(3.5, hull.seen(pier, over, 3).orElseThrow(), 0.1, "but a high side is in the way");
+            assertTrue(hull.seen(pier, over.negate(new Vector3d()), 3).isEmpty(), "it is behind them");
+        }
+        Vector3d swims = new Vector3d(3, 0.2, 7);
+        assertEquals(
+                0, hull(SEA, 3, 7, 40).seen(swims, new Vector3d(1, 0, 0), 1).orElseThrow());
     }
 
     @Test

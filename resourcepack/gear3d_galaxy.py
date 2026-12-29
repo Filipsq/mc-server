@@ -276,6 +276,7 @@ def galaxy_armour():
     p.round("gold", (0, 12.7, -3.5), 1.9, 0.8, (90, 0, 0))
     outlined(p, star(13, ("#ffffff", "#f4b8ff", "#b060f0")), (0, 12.75, -4.1), 3.0, np.eye(3), 0.5, light=15)
     # the robe
+    cloth = len(p.boxes)
     for x, z, wide, long, y, lean, side in ((2.75, -3.75, 3.4, 8.2, -7, 7, 1), (5.35, 0, 5.6, 7.6, -90, 9, 1), (2.6, 3.75, 4.4, 8.0, 187, 7, 1)):
         k = turned(0, y, 0) @ turned(-lean, 0, 0)
         p.picture(robe(rnd, round(wide * 4), round(long * 4)), np.array((x, 11.9, z)) + k @ (0, -long / 2, 0), (wide, long, 0.5), k, True, "nsewd")
@@ -285,6 +286,7 @@ def galaxy_armour():
         p.box("gold", (x, 11.8 - long / 2, z), (0.25, long, 0.25), (0, 0, 0), True, edge=0.4)
         out = unit((max(0, x - 4.4), 0, z if x < 5 else 0))
         p.picture(star(9), (x, 11.4 - long, z), (1.9, 1.9, 0.3), turned(0, math.degrees(math.atan2(out[0], out[2])), 0), True, "ns", 10)
+    p.skirt(cloth)
     # the back lies flat, so that a cape and wings fit over it
     p.box("void", (0, 18.4, 2.35), (8.2, 10.4, 0.7))
     p.box("cosmos", (2.2, 19.4, 2.62), (3.7, 7.0, 0.6), (0, 0, 0), True, rim=("gold", "udew", 1))
@@ -392,8 +394,10 @@ def galaxy_cape():
         return at(x, y, off)[0]
 
     middle, out = at(0.2, 9.0, 1.7)
+    p.part = "2"  # in one piece on the middle board, though it reaches over the joints
     planet(p, middle, 3.7, "giant", turned(12, 20, 24), light=5, turns=True)
     hoop(p, middle, 5.9, turned(24, 0, 20), None, 2.4, 0.0, 22, ring_picture(rnd), 12)
+    p.part = ""
     planet(p, on(4.6, 3.6, 1.4), 1.3, "ocean", turned(10, 20, 30), light=6)
     planet(p, on(-4.7, 14.4, 1.4), 1.0, "rust", turned(40, 20, 10), light=6)
     tilt = -math.degrees(math.atan2(out[1], out[2]))

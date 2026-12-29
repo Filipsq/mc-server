@@ -27,6 +27,8 @@ final class Tour {
         KRONIKARZ(Isle.Role.KRONIKARZ),
         BOSMAN(Isle.Role.BOSMAN),
         KARCZMARZ(Isle.Role.KARCZMARZ),
+        /** The own boat, which waits on the water. */
+        BOAT(null),
         /** Out of the harbour of a settlement. */
         OUT(null),
         /** To the open sea. */
@@ -71,6 +73,18 @@ final class Tour {
         MOORED
     }
 
+    /** What the own boat does while the player stands on land. */
+    enum Own {
+        /** It is not on the water, or the player sits in it. */
+        AWAY,
+        /** It is just coming up out of the water. */
+        RISES,
+        /** One click away. */
+        NEAR,
+        /** There was no room for it any nearer. */
+        FAR
+    }
+
     /**
      * What the game sees of the player.
      *
@@ -78,10 +92,20 @@ final class Tour {
      * @param athome in front of the own plot
      * @param builds the own house is still growing
      * @param near right in front of the one who has to be met
+     * @param waters whether the fish of the port live here
      * @param since ticks since the step began
      */
     record View(
-            Course.Now now, Page page, int hand, Lies lies, boolean athome, boolean builds, boolean near, int since) {}
+            Course.Now now,
+            Page page,
+            int hand,
+            Lies lies,
+            Own own,
+            boolean athome,
+            boolean builds,
+            boolean near,
+            boolean waters,
+            int since) {}
 
     /**
      * One thing to do.
@@ -104,6 +128,13 @@ final class Tour {
     }
 
     static final int NO_SLOT = -1;
+
+    /** What {@link ArrowLesson} says too: the boat comes, it waits, and it waits somewhere else. */
+    static final String RISES = "Patrz! Wypływa Twoja łódka";
+
+    static final String STEP_IN = "Kliknij łódkę i wsiądź";
+
+    static final String WALK = "Idź do swojej łódki";
 
     /** Ticks for a sentence that only says what comes now. */
     private static final int INTRO = 70;
@@ -240,17 +271,28 @@ final class Tour {
         if (!view.now.settlement()) {
             return board(view);
         }
-        return view.now.aboard()
-                ? Cue.to(Goal.OUT, "Trzymaj W i płyń za strzałkami")
+        if (view.now.aboard()) {
+            return Cue.to(Goal.OUT, "Trzymaj W i płyń za strzałkami");
+        }
+        // From everywhere there a click with the boat leads to the berth, and nobody has to walk.
+        return view.own == Own.NEAR
+                ? board(view)
                 : view.hand == Hotbar.BOAT
                         ? Cue.here("Teraz kliknij prawym")
                         : Cue.key(Hotbar.BOAT, "Złów ryby na zupę: " + key(Hotbar.BOAT));
     }
 
+    /** Into the own boat: it is put on the water with one click, and the next one leads into it. */
     private static Cue board(View view) {
-        return view.hand == Hotbar.BOAT
-                ? Cue.here("Teraz kliknij prawym")
-                : Cue.key(Hotbar.BOAT, "Wsiądź do łódki: " + key(Hotbar.BOAT));
+        return switch (view.own) {
+            case AWAY ->
+                view.hand == Hotbar.BOAT
+                        ? Cue.here("Teraz kliknij prawym")
+                        : Cue.key(Hotbar.BOAT, "Zawołaj łódkę: " + key(Hotbar.BOAT));
+            case RISES -> Cue.here(RISES);
+            case NEAR -> Cue.to(Goal.BOAT, STEP_IN);
+            case FAR -> Cue.to(Goal.BOAT, WALK);
+        };
     }
 
     private static Cue bait(View view) {
@@ -269,6 +311,13 @@ final class Tour {
         if (journal.full()) {
             return home(view)
                     .orElseGet(() -> Cue.to(Goal.RYBAK, view.near ? "Kliknij Rybaka" : "Pełny plecak! Sprzedaj ryby"));
+        }
+        // Somebody has sailed on, or walks around on another island: other fish live there, and the cook does not want
+        // them.
+        if (!view.waters) {
+            return view.now.aboard()
+                    ? Cue.to(Goal.SEA, "Ryby na zupę żyją koło Portu")
+                    : hold(view, Hotbar.HOME, "Wróć do domu: " + key(Hotbar.HOME));
         }
         if (view.hand != Hotbar.ROD) {
             return Cue.key(Hotbar.ROD, "Weź wędkę: " + key(Hotbar.ROD));

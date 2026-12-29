@@ -26,10 +26,13 @@ final class FairwayTest {
         Hull hull = new Hull(RAFT.length(), RAFT.width(), TrackTest::land, x, z, yaw(x, z, corners.get(1)));
         double bump = 0;
         int ticks = 0;
-        for (; ticks < 20 * 200 && Math.hypot(hull.x() - goal.getX(), hull.z() - goal.getZ()) > near; ticks++) {
+        // Half as long again as it takes to go straight on all the time, and a little to turn round.
+        double pace = Boat.TRATWA.speed / 20;
+        int most = (int) (200 + 1.5 * Paths.length(new Paths.Point(x, z), way) / pace);
+        for (; ticks < most && Math.hypot(hull.x() - goal.getX(), hull.z() - goal.getZ()) > near; ticks++) {
             Vector next = corners.get(Arrows.next(new Vector(hull.x(), 0, hull.z()), corners));
             double to = yaw(hull.x(), hull.z(), next);
-            hull.sail(Hull.Helm.ahead(to), Boat.TRATWA.speed / 20, 6.4 - RAFT.length() * 0.32, false, Optional.empty());
+            hull.sail(Hull.Helm.ahead(to), pace, 6.4 - RAFT.length() * 0.32, false, Optional.empty());
             bump = Math.max(bump, hull.bump());
         }
         boolean arrived = Math.hypot(hull.x() - goal.getX(), hull.z() - goal.getZ()) <= near;
@@ -56,11 +59,18 @@ final class FairwayTest {
         assertEquals(Reach.MORZE, Sea.reach(trip.x, trip.z));
     }
 
-    /** Boats come out of the gate to the east; the way does not lead through it a second time. */
+    /** Whoever comes out of the gate of the settlements only has to sail on where the bow looks. */
     @Test
     void fromTheGateToTheOpenSea() {
-        double x = Gates.PORT_X + 12;
-        Trip trip = sail(x, Gates.PORT_Z, Fairway.Goal.SEA);
+        Paths.Point out = new Paths.Point(Gates.OUT_X, Gates.PORT_Z);
+        List<Paths.Point> way = Fairway.way(out, Fairway.Goal.SEA);
+        double turn = yaw(
+                        out.x(),
+                        out.z(),
+                        new Vector(way.getFirst().x(), 0, way.getFirst().z()))
+                - Gates.OUT_YAW;
+        assertEquals(0, Math.IEEEremainder(turn, 360), 10);
+        Trip trip = sail(out.x(), out.z(), Fairway.Goal.SEA);
         assertTrue(trip.arrived, trip.toString());
         assertEquals(0, trip.bump, "touches land");
         assertEquals(Reach.MORZE, Sea.reach(trip.x, trip.z));
@@ -107,7 +117,7 @@ final class FairwayTest {
     /** Whoever has gone on a long trip is led back too. */
     @Test
     void fromEveryOtherIslandToTheGate() {
-        fromEverywhere(Fairway.Goal.GATE, Sea.WEST + 20, -240, Sea.NORTH + 20, Sea.SOUTH - 20, 47);
+        fromEverywhere(Fairway.Goal.GATE, Sea.WEST + 20, -240, Sea.NORTH + 20, Sea.SOUTH - 20, 73);
     }
 
     @Test

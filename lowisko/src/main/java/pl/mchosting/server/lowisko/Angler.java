@@ -212,7 +212,15 @@ final class Angler {
 
     void welcome() {
         // Not bold: with the biggest interface the letters of a title only just fit the screen.
-        title("<gradient:#8fe9ff:#4fb4ec>" + FishingGame.NAME, "<white>Zarzuć wędkę <yellow>prawym przyciskiem", 110);
+        // Whoever comes back in the middle of the lessons may have something else to do than to cast.
+        boolean goesOn =
+                Course.next(journal).filter(step -> step != Course.Step.POMOST).isPresent();
+        title(
+                "<gradient:#8fe9ff:#4fb4ec>" + FishingGame.NAME,
+                goesOn
+                        ? "<white>Co teraz robić, czytasz <yellow>u góry"
+                        : "<white>Zarzuć wędkę <yellow>prawym przyciskiem",
+                110);
     }
 
     /** The event the line takes part in. */

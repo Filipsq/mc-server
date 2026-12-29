@@ -31,6 +31,12 @@ final class Journal {
     /** Before 2 there was no {@link Bag}: a net held hundreds of fish, and there were three first tasks. */
     static final int VERSION = 2;
 
+    private static final int OLD_SIDE = 32;
+
+    private static int originalCell(int index) {
+        return Sea.cell(-832 + index % OLD_SIDE * 32, -512 + index / OLD_SIDE * 32);
+    }
+
     /** No file has more fish than this. Those from before version 2 may be far more than fit into a bag. */
     static final int MOST = 500;
 
@@ -47,8 +53,19 @@ final class Journal {
         }
     }
 
-    /** Somewhere on the sea. */
-    record Place(int x, int z) {}
+    /**
+     * Somewhere on the sea, where a player has stopped to play.
+     *
+     * @param boat the own boat they were the captain of there
+     * @param yaw where its bow looked
+     */
+    record Place(int x, int z, Optional<Boat> boat, int yaw) {
+
+        /** On foot, or as a guest. */
+        Place(int x, int z) {
+            this(x, z, Optional.empty(), 0);
+        }
+    }
 
     /**
      * A journal as it was read.
@@ -74,6 +91,7 @@ final class Journal {
             "boats",
             "upgrades",
             "chart",
+            "outerChart",
             "charted",
             "sights",
             "giants",
@@ -509,7 +527,16 @@ final class Journal {
         JsonObject fitted = new JsonObject();
         upgrades.forEach((upgrade, level) -> fitted.addProperty(id(upgrade), level));
         out.add("upgrades", fitted);
-        out.addProperty("chart", HexFormat.of().formatHex(chart.toByteArray()));
+        // Keep the 32x32 chart readable by older servers. They preserve unknown keys on save.
+        BitSet original = new BitSet();
+        BitSet outer = (BitSet) chart.clone();
+        for (int i = 0; i < OLD_SIDE * OLD_SIDE; i++) {
+            int cell = originalCell(i);
+            original.set(i, chart.get(cell));
+            outer.clear(cell);
+        }
+        out.addProperty("chart", HexFormat.of().formatHex(original.toByteArray()));
+        out.addProperty("outerChart", HexFormat.of().formatHex(outer.toByteArray()));
         out.addProperty("charted", charted);
         JsonArray found = new JsonArray();
         sights.forEach(found::add);
@@ -578,6 +605,10 @@ final class Journal {
             JsonObject at = new JsonObject();
             at.addProperty("x", place.x());
             at.addProperty("z", place.z());
+            place.boat().ifPresent(boat -> {
+                at.addProperty("boat", id(boat));
+                at.addProperty("yaw", place.yaw());
+            });
             out.add("left", at);
         });
         return out.toString();
@@ -633,7 +664,11 @@ final class Journal {
                 journal.upgrades.put(upgrade, level);
             }
         }
-        journal.chart.or(parts.squares("chart", Sea.CELLS * Sea.CELLS));
+        journal.chart.or(parts.squares("outerChart", Sea.CELLS * Sea.CELLS));
+        BitSet original = parts.squares("chart", OLD_SIDE * OLD_SIDE);
+        for (int i = 0; i < OLD_SIDE * OLD_SIDE; i++) {
+            journal.chart.set(originalCell(i), original.get(i));
+        }
         journal.charted = (int) parts.whole("charted", 0, Voyage.Quarter.values().length, 0);
         for (JsonElement sight : parts.list("sights")) {
             if (sight.isJsonPrimitive()) {
@@ -735,7 +770,8 @@ final class Journal {
             Parts at = new Parts(parts.object("left"));
             int x = (int) at.whole("x", Sea.WEST, Sea.EAST, 0);
             int z = (int) at.whole("z", Sea.NORTH, Sea.SOUTH, 0);
-            journal.left = Optional.of(new Place(x, z));
+            int yaw = (int) at.whole("yaw", -180, 180, 0);
+            journal.left = Optional.of(new Place(x, z, at.one("boat", Boat.class), yaw));
             parts.repaired += at.repaired;
         }
         parts.repaired += feast.repaired + hoard.repaired + home.repaired + pantry.repaired + paintwork.repaired;

@@ -57,6 +57,19 @@ final class KeepsakeTest {
         assertEquals(Optional.empty(), Keepsake.BELL.slot(journal));
     }
 
+    /** The lessons ask for both of them, so there they always are. */
+    @Test
+    void whoeverStillLearnsHasThemInstead() {
+        Journal journal = new Journal();
+        Course.skip(journal, Course.Step.DZWON);
+        journal.wishes = 1;
+        journal.skills.put(Skill.ROG, 1);
+        assertEquals(Optional.of(Hotbar.HOME), Keepsake.HOME.slot(journal));
+        assertEquals(Optional.of(Hotbar.BELL), Keepsake.BELL.slot(journal));
+        journal.schooling.course().finish();
+        assertEquals(Optional.empty(), Keepsake.HOME.slot(journal));
+    }
+
     // ---- the button
 
     @Test

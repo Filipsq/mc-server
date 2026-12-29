@@ -1,6 +1,8 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.Optional;
+import java.util.OptionalDouble;
+import org.joml.Vector3dc;
 
 /**
  * How a boat moves, tick by tick: it turns with some weight, glides on when nobody steers and stops at land. Only
@@ -393,6 +395,37 @@ final class Hull {
         double wayZ = placeZ - z;
         return Math.abs(wayX * aheadX() + wayZ * aheadZ()) < length / 2 + room
                 && Math.abs(wayX * rightX() + wayZ * rightZ()) < width / 2 + room;
+    }
+
+    /**
+     * How far away this boat is for somebody who points at it, in blocks; nothing if they look past it.
+     *
+     * @param eye the place of their eyes, its height counted from the water
+     * @param way where they look, one block long
+     * @param top so high over the water the boat is what they point at
+     */
+    OptionalDouble seen(Vector3dc eye, Vector3dc way, double top) {
+        double wayX = eye.x() - x;
+        double wayZ = eye.z() - z;
+        double[] from = {wayX * aheadX() + wayZ * aheadZ(), wayX * rightX() + wayZ * rightZ(), eye.y()};
+        double[] step = {way.x() * aheadX() + way.z() * aheadZ(), way.x() * rightX() + way.z() * rightZ(), way.y()};
+        double[] low = {-length / 2, -width / 2, 0};
+        double[] high = {length / 2, width / 2, top};
+        double in = 0;
+        double out = Double.MAX_VALUE;
+        for (int i = 0; i < 3; i++) {
+            if (Math.abs(step[i]) < 1e-9) {
+                if (from[i] < low[i] || from[i] > high[i]) {
+                    return OptionalDouble.empty();
+                }
+                continue;
+            }
+            double one = (low[i] - from[i]) / step[i];
+            double other = (high[i] - from[i]) / step[i];
+            in = Math.max(in, Math.min(one, other));
+            out = Math.min(out, Math.max(one, other));
+        }
+        return in <= out ? OptionalDouble.of(in) : OptionalDouble.empty();
     }
 
     /** Whether the whole boat is on open water. */

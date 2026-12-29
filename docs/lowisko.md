@@ -122,7 +122,7 @@ Ryby kupuje tylko rybak na pomoście albo na rynku osady, nic tego nie omija:
 
 - `/lowisko dom`, `/lowisko rynek` i `/lowisko odwiedz` nie działają na łódce i na morzu, dopóki na pokładzie są ryby (`Homes.carries`).
 - Holownik (dwa kliknięcia łódką na wodzie) bierze za kurs połowę ryb bez gwiazdki, te najtańsze. Przed drugim kliknięciem mówi, ile.
-- Kto wyjdzie z gry z rybami na morzu, wraca przy pomoście najbliższym miejsca, w którym skończył, razem z rybami (`Journal.left`).
+- Kto wyjdzie z gry za sterem własnej łódki na morzu, wraca do niej w tym samym miejscu, z rybami i dziobem w tę samą stronę. Kto skończył z rybami na lądzie albo na cudzej łódce, wraca do najbliższego portu, który już zna i z którego odpłynie własną łódką (`Ports`, `Journal.left`). Do nieodkrytego portu gra nikogo nie przeniesie.
 - Im rzadsza i cięższa ryba, tym lepsza cena. Okno rybaka pokazuje przy każdej, za co rybak dopłaca.
 
 ### Trzy rodzaje wody
@@ -132,8 +132,8 @@ Im dalej od wyspy, tym lepsze ryby (`Reach`). Tablica z boku mówi, co tu bierze
 | Woda | Gdzie | Co bierze |
 |---|---|---|
 | Przy brzegu | do 130 kratek od środka wyspy i w osadzie | tylko małe, tanie ryby: 80% zwykłych, 20% niezwykłych, najwyżej trzecia część zwykłej wagi, bez mutacji; wędki, umiejętności i zanęta tu nie pomagają |
-| Otwarte morze | od 130 do 200 kratek | wszystko, tak jak mówią wędka i szczęście |
-| Głębina | dalej niż 200 kratek | jeszcze 20% szczęścia i większa szansa na ciężkie ryby |
+| Otwarte morze | od 130 do 200 kratek, a także do 60 kratek od [przystani na obrzeżach](#przystanie-na-obrzeżach) | wszystko, tak jak mówią wędka i szczęście |
+| Głębina | dalej niż 200 kratek, poza przystaniami | jeszcze 20% szczęścia i większa szansa na ciężkie ryby |
 
 Podczas eventu przy brzegu też biorą dobre ryby.
 
@@ -204,7 +204,11 @@ Na każdej wyspie jest też coś, co pokazuje, że żyje (`Breath`, najwyżej ra
 | Statek Piracki | Statki | 6 | 12,5 | 34 | 68 | wszystkie | Salwa z armat | za wszystkie 20 skarbów |
 | Widmowy Okręt | Statki | 4 | 14 | 26 | 52 | wszystkie | | za wszystkie 27 miejsc na mapie |
 
-- Kliknij łódką przy wodzie albo pomoście. W płynie tam, gdzie patrzysz, S cofa, Shift wysadza na brzeg. Drugi gracz wsiada kliknięciem w łódkę: ktoś z załogi i znajomy od razu, obcy najpierw pyta kapitana (rozdział „Załoga”). Dwa kliknięcia łódką na wodzie wołają holownik do Portu (za połowę ryb). Tak samo wraca ktoś, kogo kolega zostawił na wyspie, na którą nie dopłynie żadna jego łódka. Gdy ktoś na pokładzie walczy z rybą, holownik i brama do osady czekają, aż skończy. Kto zmienia łódkę, a ma na niej gości, najpierw wysadza ich na brzeg (`Boats`).
+- **Łódka wypływa spod wody** (`Rising`, `Slipway`). Kliknij łódką przy wodzie albo pomoście: łódka wynurza się obok Ciebie, dziobem tam, gdzie jest wolna woda. Nikogo nie wsadza sama. Gdzie nie ma na nią miejsca (niski pomost, tłok cudzych łódek), wypływa najbliżej, jak się da, i przez 8 sekund świeci nad nią zielony słup, który widzi tylko jej właściciel.
+- **Wsiada się prawym przyciskiem w dowolne miejsce łódki**, z dowolną rzeczą w ręce, także z wędką (`Boats.steps`). Przytrzymany przycisk nie wysadza i nie woła holownika. Kliknięcie łódką z paska obok własnej łódki też wsadza. Same z siebie wsadzają tylko wyścig, brama osady, Szalupa i kapitan, który właśnie kogoś wpuścił.
+- W płynie tam, gdzie patrzysz, S cofa, Shift wysadza na brzeg. Drugi gracz wsiada kliknięciem w łódkę: ktoś z załogi i znajomy od razu, obcy najpierw pyta kapitana (rozdział „Załoga”). Dwa kliknięcia łódką na wodzie wołają holownik do Portu (za połowę ryb). Tak samo wraca ktoś, kogo kolega zostawił na wyspie, na którą nie dopłynie żadna jego łódka. Gdy ktoś na pokładzie walczy z rybą, holownik i brama do osady czekają, aż skończy. Kto zmienia łódkę, a ma na niej gości, najpierw wysadza ich na brzeg (`Boats`).
+- **Nowa łódka od szkutnika przypływa sama** (`Delivery`). Gdy gracz zamknie okno, wynurza się przy najbliższym pomoście, na który może wpłynąć, a w osadzie przy jego miejscu. Napis „Wypróbuj ją!” mówi, gdzie czeka, a zielony słup to pokazuje. Tak samo, gdy ktoś wybierze inną ze swoich łódek.
+- **Koniec mapy** (`Edge`). Na skraju morza prąd sam odwraca łódkę i wzrok kapitana, a napis „Koniec mapy!” mówi, w którą stronę są wyspy. Dawniej dziób stał w miejscu, dopóki gracz trzymał W, i wyglądało to, jakby gra się zacięła.
 - **Klik zawsze należy do wędki.** Od rzutu do wyciągnięcia żyłki ręce nie sięgają niczego innego: ani cudzej łódki, ani zwierzaka, ani skrzyni na pomoście (`Hands`). Kto siedzi w łódce, nie może kliknąć żadnej innej łódki, więc da się rzucić także tuż obok sąsiada (`Boats.sits`).
 - Łowi się z pokładu tak samo jak z brzegu. Łódka stoi, dopóki żyłka jest w wodzie.
 - Szkutnik sprzedaje pięć ulepszeń: Napęd, Ładownia z lodem, Latarnia, Echosonda i Wyciągarka (`Upgrade.java`). Widać je na łódce i zostają po zmianie łódki na lepszą.
@@ -274,19 +278,19 @@ Przy każdej wyspie stoi na wodzie obok pomostu duża boja startowa z flagą. Kl
 
 Każdy płynie taką samą, pożyczoną Motorówką bez ulepszeń (`Races.BOAT`). Liczy się tylko to, jak się pływa. Własna łódka, ryby i ulepszenia czekają, a po wyścigu gracz wraca dokładnie tam, skąd zaczął, także do własnej łódki.
 
-Trasa jest otwarta, gdy własną łódką da się pływać po wodach tej wyspy:
+Trasy otwierają się po kolei (`RaceLock`): trzeba mieć łódkę na wody tej wyspy, znać wyspę i choć raz dopłynąć do mety poprzedniej trasy. Medal nie jest potrzebny. Kto ma już czas na jakiejś trasie, może na niej dalej pływać. Okno mówi, czego jeszcze brakuje.
 
 | Trasa (`Track`) | Wyspa | Złoto | Srebro | Brąz | Muszelki: brąz / srebro / złoto |
 |---|---|---|---|---|---|
-| Pętla Latarnika | Port | 0:54,56 | 1:03,48 | 1:16,88 | 50 / 150 / 500 |
-| Koralowy Slalom | Zatoka | 1:17,66 | 1:30,36 | 1:49,43 | 400 / 1 200 / 4 000 |
-| Lodowa Rynna | Fiord | 1:04,46 | 1:15,00 | 1:30,83 | 1 200 / 3 600 / 12 000 |
-| Ognista Paszcza | Wulkan | 1:20,52 | 1:33,69 | 1:53,46 | 3 500 / 10 500 / 35 000 |
-| Taniec Wież | Zatopione Miasto | 0:51,26 | 0:59,64 | 1:12,23 | 9 000 / 27 000 / 90 000 |
+| Pętla Latarnika | Port | 0:54,56 | 1:03,48 | 1:16,88 | 25 / 75 / 200 |
+| Koralowy Slalom | Zatoka | 1:17,66 | 1:30,36 | 1:49,43 | 200 / 600 / 1 600 |
+| Lodowa Rynna | Fiord | 1:04,46 | 1:15,00 | 1:30,83 | 600 / 1 800 / 4 800 |
+| Ognista Paszcza | Wulkan | 1:20,52 | 1:33,69 | 1:53,46 | 1 750 / 5 250 / 14 000 |
+| Taniec Wież | Zatopione Miasto | 0:51,26 | 0:59,64 | 1:12,23 | 4 500 / 13 500 / 36 000 |
 
 Każda trasa ma 14 bramek. Najbliższa świeci mocno i ma wysokie światło, następna słabiej, a strzałka nad paskiem pokazuje, dokąd płynąć. Przy każdej bramce słychać dźwięk i widać, o ile jest się szybciej albo wolniej niż w swoim najlepszym przejeździe. Kto minie bramkę bokiem, od razu to widzi i może zawrócić, bramka liczy się z obu stron. Shift kończy wyścig bez żadnej straty.
 
-Medale (`RaceMedal`) liczą się od czasu wzorcowego trasy (`Track.par`), który jest czasem prostego sternika z testu: złoto to 110 procent tego czasu, srebro 128, brąz 155. Muszelki za medal są tylko raz, więc na wyścigach nie da się zarabiać w kółko. Kto od razu zdobędzie złoto, dostaje nagrody za wszystkie trzy. Do tego raz dziennie za pierwszy ukończony wyścig jest 30 procent nagrody za złoto tej trasy, mniej więcej tyle, ile daje łowienie przez ten czas. Pięć złotych medali daje Ścigacza.
+Medale (`RaceMedal`) liczą się od czasu wzorcowego trasy (`Track.par`), który jest czasem prostego sternika z testu: złoto to 110 procent tego czasu, srebro 128, brąz 155. Muszelki za medal są tylko raz, więc na wyścigach nie da się zarabiać w kółko. Kto od razu zdobędzie złoto, dostaje nagrody za wszystkie trzy, razem około pięciu minut łowienia przy tej wyspie, i tę sumę pokazuje okno. Do tego raz dziennie jest nagroda za pierwszy ukończony wyścig (`RaceLog.daily`: 150, 1 200, 3 600, 10 500 albo 27 000), mniej więcej tyle, ile daje łowienie przez ten czas. Pięć złotych medali daje Ścigacza.
 
 Duch (`RaceGhost`) to blada łódka, która powtarza najlepszy przejazd gracza. Widzi go tylko on, a wyłącza się go w oknie. Gdy duch wpływa w łódkę gracza, na chwilę znika, żeby nie zasłaniał drogi, a gdy płynie obok, widać go cały czas. W zapisie to około 600–900 liter na trasę.
 
@@ -532,7 +536,7 @@ Kradziona ryba jest warta połowę ceny. Nie liczy się do albumu, klasera ani r
 Bezpieczne są:
 
 - ryby z gwiazdką i te odłożone dla zwierzaka albo na zamówienie w tawernie,
-- wszyscy przy wyspach, w portach i w osadzie, na wyścigach, do 50 kratek od eventu i przy Otchłani, gdy przypływa Lewiatan,
+- wszyscy przy wyspach, w portach i w osadzie, do 60 kratek od przystani na obrzeżach, na wyścigach, do 50 kratek od eventu i przy Otchłani, gdy przypływa Lewiatan,
 - znajomi, załoga (jeszcze 24 godziny po odejściu) i wszyscy w tej samej łódce,
 - nowi gracze: kto nie dopłynął jeszcze do Zamarzniętego Fiordu, tego nikt nie zaczepi, ale on też nikogo,
 - kto właśnie walczy z rybą, wymienia się z kimś albo jest pod wodą,
@@ -599,9 +603,37 @@ Testy (`ActTest`, `FunnelTest`) pilnują, że: każdy model jest w paczce, scena
 
 ## Mapa morza
 
+Morze ma 1344 na 1344 kratki. Czerwone chorągiewki, które wychodzą spod chmur, to [przystanie na obrzeżach](#przystanie-na-obrzeżach).
+
 Na początku całe morze jest pod chmurami. Chmury odsuwają się tam, gdzie gracz przepłynie, a z Latarnią na łódce szerzej. Znak „?” pokazuje, że w pobliżu coś jest. Za każde z 27 miejsc są muszelki, tak samo za 25, 50, 75 i 100% mapy (`Voyage`). Obrazek mapy powstaje z tego samego kodu co wyspy (`ChartArt`), więc po zmianie wyspy sam się zgadza.
 
 Mapa wzięta do ręki jest duża, a z wędką w ręce mała kopia leży w drugiej dłoni. Widać na niej innych graczy, a z Echosondą także wielkie ryby.
+
+### Przystanie na obrzeżach
+
+Wokół pięciu wysp jest 15 miejsc do zwiedzania, każde inne. Każde ma pomost z dwiema latarniami, przy którym można wysiąść i przywołać łódkę. Kto podpłynie na 40 kratek, widzi na ekranie nazwę i wskazówkę, raz na wejście do gry (`Chart.look`). Leżą na otwartym morzu, więc dopłynie tam każda łódka. Nie ma tam sprzedawców ani nagród, a do 27 miejsc z mapy i albumu się nie liczą. Do 60 kratek od przystani jest spokojnie (`Archipelago.calm`): nikt nikomu nie wyrwie ryby, a biorą takie ryby jak na otwartym morzu, bez dodatku z głębiny.
+
+| Przystań | Gdzie (x, z) | Co tam jest |
+|---|---|---|
+| Brama Jaskółek | 183, 22 | skalny łuk ze ścieżką na górze, wejście po drabinie |
+| Osada Żaglomistrzów | 210, 198 | trzy domki na palach z kolorowymi dachami |
+| Laguna Pereł | 115, 365 | świecąca perła na dnie i punkt widokowy |
+| Srebrna Kurtyna | −68, 463 | przejście za wodospadem |
+| Schody Pływów | −259, 409 | świątynia, do ołtarza skacze się po pięciu filarach |
+| Ostatni Rejs | −478, 478 | statek na skałach z bocianim gniazdem |
+| Wąwóz Popiołu | −695, 452 | most linowy nad wąwozem |
+| Kuźnia Kotwic | −852, 270 | dźwig, dymiący piec i wulkan z lawą |
+| Bastion Przypływu | −874, 40 | fort z wieżami i blankami |
+| Grota Przemytników | −881, −159 | jaskinia ze świecącymi pnączami i skarbczykiem |
+| Zatopiona Dzwonnica | −791, −421 | wieża z dzwonem pośród kolumn |
+| Kły Zimy | −557, −510 | lodowy łuk |
+| Oko Północy | −315, −534 | wieża z miedzianym pierścieniem |
+| Latarnia Mgielna | −110, −413 | latarnia morska i domek latarnika |
+| Wiatrak na Klifie | 82, −191 | wiatrak z galerią |
+
+Między przystaniami stoi 30 małych znaków: tratwy, rafy, światła, kości wieloryba, iglice i bramy. Prowadzą dookoła mapy albo z powrotem do wysp.
+
+Dla kodu: `Archipelago` trzyma listę miejsc i ich skały, `Outpost` budynki, `SeaMarks` małe znaki. Każda przystań ma własny układ: `u` w poprzek toru wodnego (pomost po stronie ujemnej), `v` wzdłuż niego, `turn` obraca całość. Tor o szerokości 19 kratek jest zawsze głęboki i do masztów wolny, pilnuje tego `ArchipelagoTest`, razem z drogą od pomostu do każdej drabiny. Stada, wielkie ryby i zagubione zwierzaki omijają te miejsca (`Archipelago.busy`).
 
 ## Album i klaser
 
@@ -682,7 +714,8 @@ Każdy gracz ma własny dom na morzu, a w nim akwarium. Ryby wpuszczone za szyb�
 - Zaraz po wpłynięciu gra pokazuje „Twoje miejsce: 7”, strzałkę z odległością, słup zielonego światła, ramkę na wodzie i zielone światełka na trasie. Widzą to tylko osoby z tej łódki (`Marks`), więc 50 łódek naraz nie miesza się nikomu.
 - Przy samym miejscu łódka wpływa sama, rufą do nabrzeża (`Glide`), i wysadza wszystkich na ląd. Kapitan widzi potem przez chwilę złoty słup światła nad własnym domem i strzałkę „Twój dom, nr 7”.
 - Kto puści klawisze na ponad trzy sekundy, tego łódka dowiezie sama. Łódka, z której wysiadł kapitan, też wraca na swoje miejsce.
-- Kliknięcie łódki na pasku z dowolnego miejsca w osadzie przenosi na pokład. **W** odpływa, a dziób zawsze patrzy na wolną wodę.
+- Kliknięcie łódki na pasku z dowolnego miejsca w osadzie przenosi na nabrzeże przy własnym miejscu, a kliknięcie łódki wsadza do niej. **W** odpływa, a dziób zawsze patrzy na wolną wodę.
+- Brama „Port Latarnia” wypuszcza na otwartą wodę na zachód od Portu, dziobem w stronę wysp (`Gates`). Dawniej łódka lądowała między bramą a skrajem mapy i pierwsze W prowadziło w ścianę.
 
 **Dziesięć etapów** (`Stage`, wygląd w `Hut`, `Manor` i `Palace`)
 
@@ -760,7 +793,7 @@ Ryby z danej wyspy biorą tylko u tych, którzy tę wyspę już odkryli (stanęl
 
 ## Świat
 
-Świat `lowisko_morze_v2` powstaje z kodu przy starcie serwera: `Sea` zna wszystkie wyspy, a każda wyspa (`Isle`) podaje swój ląd, budynki, przystań, sprzedawców i miejsca do odkrycia. Po zmianie lądu albo budynków podnieś numer w nazwie świata w `Sea`, bo gotowe kawałki świata nie budują się same od nowa. Postęp graczy i ich domy od tego nie znikają. Numer 2 przyniósł nowy Rozbity Kuter, Skalny Łuk z ławką na górze i Wyspę Rozbitka z żaglem SOS. Pod wulkanem i w grotach `Sea.floor` to szczyt skały, więc o głębokość pytaj bloki świata.
+Świat `lowisko_morze_v3` powstaje z kodu przy starcie serwera. `Sea` zna wszystkie wyspy, a każda wyspa (`Isle`) podaje swój ląd, budynki, przystań, sprzedawców i miejsca do odkrycia. Po zmianie lądu albo budynków podnieś numer w nazwie świata w `Sea`, bo gotowe kawałki świata nie budują się same od nowa. Postęp graczy i ich domy są zapisane osobno. Numer 2 przyniósł nowy Rozbity Kuter, Skalny Łuk z ławką na górze i Wyspę Rozbitka z żaglem SOS. Numer 3 powiększył morze i dodał [przystanie na obrzeżach](#przystanie-na-obrzeżach). Pod wulkanem i w grotach `Sea.floor` to szczyt skały, więc o głębokość pytaj bloki świata.
 
 Osady graczy leżą w tym samym świecie, daleko na wschód (od x=3776), i powstają dopiero wtedy, gdy ktoś do nich wpłynie. Domy stawia i zmienia gra (`Mason`), więc wygląd domu można zmienić bez nowego świata. Zmiana samej osady (`Lagoon` i wszystko, co ona rysuje) wymaga przesunięcia `Lagoon.FIRST` dalej na wschód albo podniesienia numeru świata. Tak było z pierwszymi, mniejszymi osadami na 12 działek: ich kawałki zostały między x=768 a 3776 i nikt tam już nie trafia.
 

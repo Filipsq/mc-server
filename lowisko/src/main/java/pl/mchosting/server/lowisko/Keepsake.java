@@ -26,6 +26,11 @@ enum Keepsake {
         this.owned = owned;
     }
 
+    /** Whether the horn and the golden fish may have their slots: whoever still learns needs the two ways back more. */
+    static boolean yields(Journal journal) {
+        return journal.schooling.course().over();
+    }
+
     /**
      * Where it lies in the hotbar. The horn and the golden fish have their own slots, so only one of the two is there next to one of
      * them, and none next to both.
@@ -36,8 +41,8 @@ enum Keepsake {
         if (!owned.test(journal)) {
             return Optional.empty();
         }
-        boolean horn = journal.can(Skill.ROG);
-        boolean wish = journal.wishes > 0;
+        boolean horn = yields(journal) && journal.can(Skill.ROG);
+        boolean wish = yields(journal) && journal.wishes > 0;
         return switch (this) {
             case HOME -> horn ? wish ? Optional.empty() : Optional.of(Hotbar.BELL) : Optional.of(Hotbar.HOME);
             case BELL -> horn || wish ? Optional.empty() : Optional.of(Hotbar.BELL);

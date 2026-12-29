@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.GameMode;
@@ -164,12 +165,23 @@ final class Wearers implements Listener {
     private static final double TELEPORT_DISTANCE = 6;
 
     /** 3D wings: how far behind the middle of the body their joints are, and how far under the shoulders. */
-    private static final double WING_BEHIND = 0.2;
+    private static final double WING_BEHIND = 0.25;
 
     private static final double WING_DROP = 0.22;
 
     /** Half of the gap between the joints of the two wings. */
     private static final float WING_APART = 0.05f;
+
+    /** Where on a wing its sparks come off: how far from its joint, for a wing one block wide, and how high over that. */
+    private static final double WING_SPARKS = 0.6;
+
+    private static final double WING_SPARKS_HEIGHT = 0.1;
+
+    /** The part of a cape sparks come off, down from the neck, and how far to either side, in blocks. */
+    private static final double CAPE_SPARKS_FROM = 0.25;
+
+    private static final double CAPE_SPARKS_TO = 1.1;
+    private static final double CAPE_SPARKS_SIDE = 0.28;
 
     /** How far over the middle of its model a wing's joint is, for a wing one block wide (wings3d.HINGE). */
     private static final float WING_HINGE_HEIGHT = 0.125f;
@@ -213,6 +225,9 @@ final class Wearers implements Listener {
 
         AuraPattern.Offset lastFeet;
         AuraPattern.Offset velocity = new AuraPattern.Offset(0, 0, 0);
+        /** Where others, and the player, see the body, while it moves. */
+        final Lag lag = new Lag();
+
         double speed;
         /** Which way the body faces ({@link BodyYaw}), how far it turned in the last tick and how fast it turns, degrees. */
         float body = Float.NaN;
@@ -301,6 +316,16 @@ final class Wearers implements Listener {
     /** Who sees the effects of this player at this place (see {@link Viewers}). */
     private Viewers viewers(Player player, Location at) {
         return Viewers.of(player.getUniqueId(), at, effects.hidingOthers(), unseen.from(player.getUniqueId()));
+    }
+
+    /** The same for effects on the body of the player: everybody gets them where they see it. */
+    private Viewers onBody(Player player, Worn state) {
+        return onBody(player, state, 0);
+    }
+
+    private Viewers onBody(Player player, Worn state, int early) {
+        return viewers(player, player.getLocation())
+                .onBody(state.lag, player.getPing(), player.isInsideVehicle(), early);
     }
 
     private boolean riding() {
@@ -401,6 +426,12 @@ final class Wearers implements Listener {
         // Over two ticks: when the player's packets come unevenly, one tick knows of no turn and the next one of two.
         state.bodySpeed = jumped ? 0 : (state.bodyTurned + turned) / 2;
         state.bodyTurned = jumped ? 0 : turned;
+        if (jumped) {
+            state.lag.jump();
+        } else {
+            state.lag.tick(new AuraPattern.Offset(
+                    feet.x() - state.lastFeet.x(), feet.y() - state.lastFeet.y(), feet.z() - state.lastFeet.z()));
+        }
         state.lastFeet = feet;
         double headYaw = AuraPattern.turnBetween(state.body, head);
         state.motion.hold(
@@ -423,11 +454,11 @@ final class Wearers implements Listener {
 
         Optional<Cosmetic> aura = hidden ? Optional.empty() : wearing(cosmetics, Slot.AURA);
         if (aura.isPresent() && tick % 2 == 0) {
-            CosmeticLook.aura(aura.get(), viewers(player, at), at, tick);
+            CosmeticLook.aura(aura.get(), onBody(player, state, Lag.AROUND), at, tick);
         }
         Optional<Cosmetic> trail = hidden ? Optional.empty() : wearing(cosmetics, Slot.SLAD);
         if (trail.isPresent() && tick % 2 == 0 && state.speed > TRAIL_SPEED && !player.isInsideVehicle()) {
-            CosmeticLook.footprints(trail.get(), viewers(player, at), at, tick);
+            CosmeticLook.footprints(trail.get(), onBody(player, state), at, tick);
         }
         // In the fitting room a trail and a teleport effect show themselves, without walking or teleporting.
         for (Cosmetic cosmetic : hidden ? List.<Cosmetic>of() : tried) {
@@ -496,8 +527,7 @@ final class Wearers implements Listener {
             state.resend = true;
         }
         if (parts.containsKey(Slot.PELERYNA) && tick % 5 == 0) {
-            double rad = Math.toRadians(state.body);
-            capeSparks(player, back, Math.sin(rad), -Math.cos(rad));
+            capeSparks(player, state, back);
         }
         veil(player, state);
         if (ride) {
@@ -635,23 +665,23 @@ final class Wearers implements Listener {
         if (spark != null && grounded) {
             Location at = player.getLocation();
             if (!state.grounded && state.fallSpeed > 0.35) {
+                Viewers viewers = onBody(player, state);
                 for (AuraPattern.Offset point : AuraPattern.ring(tick, 10, 0.55, 0.05, 0)) {
-                    viewers(player, at)
-                            .spawnParticle(
-                                    spark,
-                                    at.getX() + point.x(),
-                                    at.getY() + point.y(),
-                                    at.getZ() + point.z(),
-                                    1,
-                                    0,
-                                    0,
-                                    0,
-                                    0,
-                                    null,
-                                    false);
+                    viewers.spawnParticle(
+                            spark,
+                            at.getX() + point.x(),
+                            at.getY() + point.y(),
+                            at.getZ() + point.z(),
+                            1,
+                            0,
+                            0,
+                            0,
+                            0,
+                            null,
+                            false);
                 }
             } else if (state.speed > 0.08 && tick % 4 == 0) {
-                viewers(player, at)
+                onBody(player, state)
                         .spawnParticle(
                                 spark, at.getX(), at.getY() + 0.08, at.getZ(), 2, 0.12, 0.02, 0.12, 0, null, false);
             }
@@ -668,33 +698,42 @@ final class Wearers implements Listener {
             return;
         }
         Location at = player.getLocation();
-        Viewers viewers = viewers(player, at);
+        Viewers viewers = onBody(player, state);
         float body = Float.isNaN(state.body) ? at.getYaw() : state.body;
         if (boots != null) {
             CosmeticLook.limbs(boots, viewers, at, LimbFx.feet(body), tick, 0);
         }
         if (gloves != null) {
-            boolean sneaking = sneaking(player);
-            List<AuraPattern.Offset> hands = List.of(
-                    LimbFx.place(GearPose.hand(1, sneaking, state.motion.seen()), body),
-                    LimbFx.place(GearPose.hand(-1, sneaking, state.motion.seen()), body));
-            CosmeticLook.limbs(gloves, viewers, at, hands, tick, 2);
-            Particle spark = CosmeticLook.spark(gloves);
-            if (spark != null && state.motion.struck()) {
-                AuraPattern.Offset fist = hands.get(state.motion.rightSwings() ? 0 : 1);
-                viewers.spawnParticle(
-                        spark,
-                        at.getX() + fist.x(),
-                        at.getY() + fist.y(),
-                        at.getZ() + fist.z(),
-                        6,
-                        0.08,
-                        0.08,
-                        0.08,
-                        0.02,
-                        null,
-                        false);
+            for (boolean own : new boolean[] {false, true}) {
+                handEffects(player, state, gloves, viewers.only(own), own ? state.motion.own() : state.motion.seen());
             }
+        }
+    }
+
+    /** The effects of the gloves for those who see the arms held like this. */
+    private void handEffects(Player player, Worn state, Cosmetic gloves, Viewers viewers, Posture posture) {
+        Location at = player.getLocation();
+        float body = Float.isNaN(state.body) ? at.getYaw() : state.body;
+        boolean sneaking = sneaking(player);
+        List<AuraPattern.Offset> hands = List.of(
+                LimbFx.place(GearPose.hand(1, sneaking, posture), body),
+                LimbFx.place(GearPose.hand(-1, sneaking, posture), body));
+        CosmeticLook.limbs(gloves, viewers, at, hands, tick, 2);
+        Particle spark = CosmeticLook.spark(gloves);
+        if (spark != null && state.motion.struck()) {
+            AuraPattern.Offset fist = hands.get(state.motion.rightSwings() ? 0 : 1);
+            viewers.spawnParticle(
+                    spark,
+                    at.getX() + fist.x(),
+                    at.getY() + fist.y(),
+                    at.getZ() + fist.z(),
+                    spark == Particle.POOF ? 3 : 6, // puffs are big, and rise past the face
+                    0.08,
+                    0.08,
+                    0.08,
+                    0.02,
+                    null,
+                    false);
         }
     }
 
@@ -954,11 +993,15 @@ final class Wearers implements Listener {
             poseWing(state.wingDisplay, -1, pose, base, scale, ticks);
         }
         if (tick % 6 == 0) {
-            double reach = CosmeticLook.wingScale(wings) * 0.6 * (tick % 12 == 0 ? 1 : -1);
-            CosmeticLook.capeParticle(
-                    wings,
-                    viewers(player, at),
-                    at.clone().add(backX * 0.3 - backZ * reach, top - 0.3, backZ * 0.3 + backX * reach));
+            // From the middle of one wing or the other, wherever it is folded to.
+            double along = WING_SPARKS * CosmeticLook.wingScale(wings);
+            double out = WING_APART + along * Math.cos(pose.fold());
+            Vector3f spot = new Vector3f(
+                    (float) (tick % 12 == 0 ? out : -out),
+                    (float) (top - WING_DROP + WING_SPARKS_HEIGHT + along * Math.sin(pose.lift())),
+                    (float) (behind + along * Math.sin(pose.fold())));
+            AuraPattern.Offset place = LimbFx.place(spot, yaw);
+            CosmeticLook.capeParticle(wings, onBody(player, state), at.clone().add(place.x(), place.y(), place.z()));
         }
     }
 
@@ -973,13 +1016,18 @@ final class Wearers implements Listener {
         Glide.to(wing, new Transformation(shift, turn, new Vector3f(scale, scale, scale), new Quaternionf()), ticks);
     }
 
-    private void capeSparks(Player player, Cosmetic back, double backX, double backZ) {
-        Location at = player.getLocation();
-        double top = sneaking(player) ? CAPE_TOP_SNEAKING : CAPE_TOP;
-        CosmeticLook.capeParticle(
-                back,
-                viewers(player, at),
-                at.clone().add(backX * (CAPE_BEHIND + 0.15), top - 0.6, backZ * (CAPE_BEHIND + 0.15)));
+    /** A spark off the cape, from anywhere on the cloth as it flies now. */
+    private void capeSparks(Player player, Worn state, Cosmetic back) {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        Vector3f spot = gear.onCape(
+                player,
+                random.nextDouble(CAPE_SPARKS_FROM, CAPE_SPARKS_TO),
+                random.nextDouble(-CAPE_SPARKS_SIDE, CAPE_SPARKS_SIDE));
+        if (spot != null) {
+            AuraPattern.Offset place = LimbFx.place(spot, state.body);
+            CosmeticLook.capeParticle(
+                    back, onBody(player, state), player.getLocation().add(place.x(), place.y(), place.z()));
+        }
     }
 
     /**

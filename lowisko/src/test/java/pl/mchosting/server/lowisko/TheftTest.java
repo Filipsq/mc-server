@@ -60,7 +60,10 @@ class TheftTest {
         for (Island island : Island.values()) {
             assertFalse(Theft.wild(island.x, island.z, QUIET, Optional.empty()), island.name());
         }
-        for (Isle.Dock dock : Sea.docks()) {
+        // The stops around the edge of the map lie far out, and yet nobody loses a fish at their piers.
+        assertEquals(
+                Island.values().length + Archipelago.STOPS.size(), Sea.docks(0).size());
+        for (Isle.Dock dock : Sea.docks(0)) {
             assertFalse(Theft.wild(dock.boatX(), dock.boatZ(), QUIET, Optional.empty()), "pier " + dock);
         }
         assertFalse(Theft.wild(Lagoon.middle(0), 40, QUIET, Optional.empty()), "settlement");

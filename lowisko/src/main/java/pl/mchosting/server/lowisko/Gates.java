@@ -30,6 +30,14 @@ final class Gates implements Part {
 
     static final double PORT_Z = 58;
 
+    /**
+     * Where boats from a settlement come out: on the side of the gate where all the other islands lie, with open water before the
+     * bow for a very long way. On the other side there is only the end of the map.
+     */
+    static final double OUT_X = PORT_X - 22;
+
+    static final float OUT_YAW = 100;
+
     /** From the middle to a pole. */
     static final double HALF = 6;
 
@@ -161,14 +169,12 @@ final class Gates implements Part {
         double z = vessel.hull.z();
         Way way = ways.get(player.getUniqueId());
         if (way == null) {
+            // No rest for who has just come aboard: whoever lies right before the gate must not slip through it.
             way = new Way();
-            way.rest = now + REST;
             ways.put(player.getUniqueId(), way);
-        } else if (now > way.rest) {
-            if (gate(x).crossed(way.x, way.z, x, z)) {
-                way.rest = now + REST;
-                pass(player, vessel);
-            }
+        } else if (now > way.rest && gate(x).crossed(way.x, way.z, x, z)) {
+            way.rest = now + REST;
+            pass(player, vessel);
         }
         way.x = x;
         way.z = z;
@@ -178,13 +184,13 @@ final class Gates implements Part {
         world.playSound(captain.getLocation(), Sound.BLOCK_BELL_USE, SoundCategory.PLAYERS, 1, 1.3f);
         world.spawnParticle(Particle.SPLASH, vessel.middle(), 60, 2, 0.5, 2, 0);
         if (Lagoon.here(vessel.hull.x())) {
-            game.cheers().word(captain, "", "<#ffd36b>Wracasz do portu", 40);
+            game.cheers().word(captain, "", "<#ffd36b>Wypływasz na morze koło Portu", 40);
             Isle.Dock pier = Sea.docks().stream()
                     .filter(dock -> dock.island() == Island.PORT)
                     .findFirst()
                     .orElseThrow();
             Isle.Dock port =
-                    new Isle.Dock(Island.PORT, pier.x(), pier.y(), pier.z(), pier.yaw(), PORT_X + 12, PORT_Z, -90);
+                    new Isle.Dock(Island.PORT, pier.x(), pier.y(), pier.z(), pier.yaw(), OUT_X, PORT_Z, OUT_YAW);
             sail(captain.getUniqueId(), port);
             return;
         }
@@ -204,9 +210,7 @@ final class Gates implements Part {
 
     /** As soon as the land around that place is there. */
     private void sail(UUID id, Isle.Dock to) {
-        int x = (int) Math.floor(to.boatX());
-        int z = (int) Math.floor(to.boatZ());
-        world.getChunksAtAsync(x - 16 >> 4, z - 16 >> 4, x + 16 >> 4, z + 16 >> 4, true, () -> arrive(id, to));
+        game.kept().around(to.boatX(), to.boatZ(), 16, () -> arrive(id, to));
     }
 
     private void arrive(UUID id, Isle.Dock to) {

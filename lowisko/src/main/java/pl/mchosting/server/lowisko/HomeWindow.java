@@ -94,7 +94,11 @@ final class HomeWindow extends Window {
         art.middle(WindowArt.Size.M, 113, 51.5, "Akwarium", WindowArt.WHITE);
         art.picture("pol_niebieski", 107, 79);
         art.middle(WindowArt.Size.M, 113, 105.5, "Odwiedź", WindowArt.WHITE);
-        art.picture("dwa_zielony", 107, 133).picture("w_prawo", 109, 153.25);
+        if (torn()) {
+            art.picture("karta_niezwykla", 107, 133.25).picture("karta", 107, 151.25);
+        } else {
+            art.picture("dwa_zielony", 107, 133).picture("w_prawo", 109, 153.25);
+        }
         art.picture("notatka", 128, 7);
         notes(art, next);
     }
@@ -145,6 +149,10 @@ final class HomeWindow extends Window {
                 next.map(stage -> "<#6beb6b><b>" + stage.label).orElse("<#ffc93c><b>Pałac gotowy"),
                 next.map(stage -> List.of("<#ffc93c>" + price(stage))).orElse(List.of()),
                 next.isEmpty() ? null : this::build);
+        if (Course.gift(journal)) {
+            String words = there ? "Odbierz dom" : "Płyń po dom";
+            put(4, icon("legendy/samouczek/strzalka", Material.ARROW, "<#6beb6b><b>" + words), this::build);
+        }
         for (Stage stage : Stage.values()) {
             put(
                     slot(stage.number()),
@@ -167,8 +175,15 @@ final class HomeWindow extends Window {
             sound(Sound.UI_BUTTON_CLICK, 1.2f);
             new VisitWindow(game, player, journal, 0).open();
         });
-        for (int slot = 52; slot <= 53; slot++) {
-            sail(slot);
+        if (torn()) {
+            home(52, false);
+            port(53, false);
+        } else if (there) {
+            port(52, false);
+            port(53, true);
+        } else {
+            home(52, false);
+            home(53, true);
         }
     }
 
@@ -177,27 +192,41 @@ final class HomeWindow extends Window {
         return stage.number() == 1 && Course.gift(journal) ? "Za darmo" : Words.shells(stage.price);
     }
 
-    /** Home, or back to the port: one button with a picture and an arrow. */
-    private void sail(int slot) {
-        if (slot > 52 && !pictures) {
+    /** Whether there are two ways from here: somewhere in the settlement one can go home and back to the port. */
+    private boolean torn() {
+        return Lagoon.here(player.getX()) && !there;
+    }
+
+    /** @param rest the second half of a wide button, with the arrow on it */
+    private void home(int slot, boolean rest) {
+        if (rest && !pictures) {
             return;
         }
         put(
                 slot,
                 icon(
-                        slot > 52
-                                ? "gui/blank"
-                                : there ? "lowisko/ikona_plotka" : "lowisko/dom_" + Math.max(1, journal.home.stage),
+                        rest ? "gui/blank" : "lowisko/dom_" + Math.max(1, journal.home.stage),
                         Material.OAK_BOAT,
-                        there ? "<yellow><b>Wróć do portu" : "<#6beb6b><b>Płyń do domu",
-                        there ? "<gray>Holownik już czeka." : "<gray>Od razu, bez łódki."),
+                        "<#6beb6b><b>" + (Lagoon.here(player.getX()) ? "Do domu" : "Płyń do domu"),
+                        "<gray>Od razu, bez łódki."),
+                () -> game.homes().visit(player, player.getUniqueId()));
+    }
+
+    private void port(int slot, boolean rest) {
+        if (rest && !pictures) {
+            return;
+        }
+        put(
+                slot,
+                icon(
+                        rest ? "gui/blank" : "gui/back",
+                        Material.OAK_DOOR,
+                        "<yellow><b>Wróć do portu",
+                        "<gray>Holownik już czeka.",
+                        "<gray>Działa też komenda <white>/lowisko port"),
                 () -> {
-                    if (there) {
-                        player.closeInventory();
-                        game.boats().home(player);
-                    } else {
-                        game.homes().visit(player, player.getUniqueId());
-                    }
+                    player.closeInventory();
+                    game.homes().away(player);
                 });
     }
 

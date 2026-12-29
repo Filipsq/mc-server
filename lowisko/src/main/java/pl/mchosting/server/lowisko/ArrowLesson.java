@@ -2,15 +2,8 @@ package pl.mchosting.server.lowisko;
 
 import java.util.List;
 import java.util.Optional;
-import org.bukkit.Color;
-import org.bukkit.entity.Display;
-import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 /**
  * The first minutes: from the first cast over the fisherman and the first trip out to the sea to the first fight, with golden arrows
@@ -25,17 +18,6 @@ final class ArrowLesson extends Lesson {
             .filter(stand -> stand.island() == Island.PORT && stand.role() == Isle.Role.RYBAK)
             .findFirst()
             .orElseThrow();
-
-    /** The pier with the berth of the first boat. */
-    private static final Isle.Dock PIER = Sea.docks().stream()
-            .filter(dock -> dock.island() == Island.PORT)
-            .findFirst()
-            .orElseThrow();
-
-    /** The boat lies there with its bow to the sea. */
-    private static final float BERTH_YAW = 135;
-
-    private static final int GOLD = 0xFFC93C;
 
     private static final List<Vector> TO_FISHERMAN =
             List.of(new Vector(-36, PLANKS, 0.5), new Vector(8.5, PLANKS, 0.5), new Vector(14.5, PLANKS, -4.5));
@@ -63,7 +45,6 @@ final class ArrowLesson extends Lesson {
 
     private ArrowShells atSea;
     private ArrowGates gates;
-    private ItemDisplay ghost;
 
     ArrowLesson(LowiskoPlugin game, Player player, Journal journal, boolean fresh) {
         super(game, player, journal, fresh);
@@ -164,11 +145,6 @@ final class ArrowLesson extends Lesson {
                     ashore = new ArrowShells(game, player, journal, TO_FISHERMAN, RUN, 1);
                 }
             }
-            case 6 -> {
-                vanish();
-                ghost = ghost();
-            }
-            case 7 -> vanish();
             case 8 -> arrows.over(player.getLocation().add(-50, 4, -14));
             default -> {}
         }
@@ -219,14 +195,7 @@ final class ArrowLesson extends Lesson {
                         player.getOpenInventory().getTopInventory().getHolder(false) instanceof NetWindow
                                 ? "Kliknij zielony przycisk"
                                 : "Kliknij Rybaka");
-            case 6 -> {
-                if (player.getInventory().getHeldItemSlot() == Hotbar.BOAT) {
-                    say("Teraz kliknij prawym");
-                } else {
-                    say("Masz łódkę! Naciśnij klawisz 3");
-                    slot(Hotbar.BOAT);
-                }
-            }
+            case 6 -> toBoat();
             case 7 -> {
                 if (++aboardFor == 20) {
                     player.getInventory().setHeldItemSlot(Hotbar.ROD);
@@ -261,6 +230,35 @@ final class ArrowLesson extends Lesson {
         }
     }
 
+    /** Into the boat: one click puts it on the water, and the next one leads into it. */
+    private void toBoat() {
+        aboardFor = 0;
+        Tour.Own own = game.boats().own(player);
+        if (own == Tour.Own.AWAY || own == Tour.Own.FAR && inside) {
+            callBoat();
+            return;
+        }
+        say(own == Tour.Own.RISES ? Tour.RISES : own == Tour.Own.NEAR ? Tour.STEP_IN : Tour.WALK);
+        toOwnBoat();
+    }
+
+    /** At the pier the boat comes up right before the eyes; farther away one would have to look for it. */
+    private void callBoat() {
+        if (now().port() && away(PIER.x(), PIER.z()) > BERTH) {
+            say("Masz łódkę! Biegnij na pomost");
+            arrows.over(at(PIER.boatX(), 66.5, PIER.boatZ() + 3));
+            arrows.lay(TO_PIER, 1);
+            return;
+        }
+        arrows.clear();
+        if (player.getInventory().getHeldItemSlot() == Hotbar.BOAT) {
+            say("Teraz kliknij prawym");
+        } else {
+            say("Zawołaj łódkę: klawisz 3");
+            slot(Hotbar.BOAT);
+        }
+    }
+
     /** The plate is away from the bite until the fish is in: the middle of the screen says what to do then. */
     private void waits(String words) {
         if (angler().bites() || angler().busy()) {
@@ -279,46 +277,9 @@ final class ArrowLesson extends Lesson {
         player.sendActionBar(LessonBar.slot(slot, ticks));
     }
 
-    /** The golden shape of the boat where it will lie. */
-    private ItemDisplay ghost() {
-        BoatLook.Piece hull = BoatLook.of(Boat.TRATWA).pieces().getFirst();
-        ItemStack item = Vessel.item(game, hull.model());
-        item.editMeta(meta -> {
-            var data = meta.getCustomModelDataComponent();
-            data.setColors(List.of(Color.fromRGB(0xFFE9A8), Color.fromRGB(GOLD)));
-            meta.setCustomModelDataComponent(data);
-        });
-        Quaternionf turned = new Quaternionf().rotateY((float) -Math.toRadians(BERTH_YAW));
-        ItemDisplay made = player.getWorld()
-                .spawn(at(PIER.boatX(), Vessel.WATER, PIER.boatZ()), ItemDisplay.class, display -> {
-                    display.setVisibleByDefault(false);
-                    display.setPersistent(false);
-                    display.setItemStack(item);
-                    display.setViewRange(3);
-                    display.setBrightness(new Display.Brightness(15, 15));
-                    display.setGlowColorOverride(Color.fromRGB(GOLD));
-                    display.setGlowing(true);
-                    display.setTransformation(new Transformation(
-                            turned.transform(new Vector3f(hull.joint())),
-                            turned,
-                            new Vector3f(hull.scale()),
-                            new Quaternionf()));
-                });
-        player.showEntity(game, made);
-        return made;
-    }
-
-    private void vanish() {
-        if (ghost != null) {
-            ghost.remove();
-            ghost = null;
-        }
-    }
-
     @Override
     void end() {
         super.end();
-        vanish();
         if (gates != null) {
             gates.remove();
         }

@@ -166,7 +166,11 @@ final class WindowArtTest {
     void theRacesFitTheirWindow() {
         for (Track track : Track.values()) {
             fits(WindowArt.Size.M, track.label, NAME);
-            fits(WindowArt.Size.S, "Potrzebna łódka: " + Edge.helps(track.island.water).label, NAME);
+            for (RaceLock lock : RaceLock.values()) {
+                if (lock != RaceLock.BEFORE || track != Track.PORT) {
+                    fits(WindowArt.Size.S, lock.line(track), NAME);
+                }
+            }
         }
         Journal journal = new Journal();
         fits(WindowArt.Size.S, RaceWindow.golds(journal), PLATE);
@@ -268,6 +272,12 @@ final class WindowArtTest {
             Tavern.refresh(journal, 20_814);
             TavernWindow.says(journal).forEach(line -> fits(WindowArt.Size.S, line, PLATE));
             fits(WindowArt.Size.M, TavernWindow.mood(journal), PLATE);
+        }
+        for (Course.Step step : Course.Step.values()) {
+            Journal learner = new Journal();
+            Course.skip(learner, step);
+            assertTrue(TavernWindow.says(learner).size() <= 4);
+            TavernWindow.says(learner).forEach(line -> fits(WindowArt.Size.S, line, PLATE));
         }
         fits(WindowArt.Size.S, NetWindow.COOK, PLATE);
         fits(WindowArt.Size.S, TavernWindow.SOON, TavernWindow.RIGHT - TavernWindow.WORDS);
