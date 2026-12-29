@@ -2,7 +2,7 @@
 
 Gra nazywa się „Jak złowić Lewiatana” (nazwa od Fiqa z 26.12.2026, wcześniej roboczo „Wielkie Łowisko”). Nazwa jest zapisana w jednym miejscu, w `core-api/.../FishingGame.java`; biorą ją stamtąd gra, hub i obrazki paczki (`resourcepack/game_names.py`). Po zmianie nazwy uruchom `python3 resourcepack/sidebar_art.py`. W kodzie, komendach i plikach zostaje krótkie `lowisko`.
 
-**W budowie od 25.12.2026.** Etap 1 (Port i samo łowienie) i etap 2 (otwarte morze z pięcioma wyspami, łódki, 20 wędek, wielkie ryby i mapa) są na serwerze testowym od 26.12.2026. Etap 3 to drzewko postaci (26.12.2026). Etap 4 to powody, żeby wracać na morze: eventy, skarby, klaser, korona i dom z akwarium. Etap 5 to wyprawy po ryby: plecak i ładownia, sprzedaż tylko na wyspie, zanęty i ptaki (27.12.2026). Etap 6 to motorówki, statki, wyścigi, malowanie łódek i wszystkie ryby narysowane od nowa. Etap 7 to nowy hol lepszych ryb z kamerą zza pleców, dziewięć rzadkości, osiem klas wagi i cena liczona na oczach gracza. Etap 8 to trofea na łódce, zwierzaki i wymiana (28.12.2026). Etap 9 to przegląd całej gry zrobiony w nocy na 29.12.2026: wyrównane wędki i zarobki, nowy wygląd wędek i części ryb, zadania i złote wędki, łódki budowane po kawałku, spokojniejszy czat, muzyka z przerwami i prowadzenie nowego gracza za rękę. Wchodzą tylko Właściciel i Admin (uprawnienie `mchosting.budowa.wejscie`), komendą `/lowisko`, kafelkiem w menu gier albo bramą w hubie (głowa Lewiatana na końcu alejki). Pozostali gracze widzą tam „Otwarcie wkrótce”. Żeby otworzyć ją dla wszystkich, usuń `"lowisko"` ze zbioru `GAMES` w `core-api/.../UnderConstruction.java`.
+**W budowie od 25.12.2026.** Etap 1 (Port i samo łowienie) i etap 2 (otwarte morze z pięcioma wyspami, łódki, 20 wędek, wielkie ryby i mapa) są na serwerze testowym od 26.12.2026. Etap 3 to drzewko postaci (26.12.2026). Etap 4 to powody, żeby wracać na morze: eventy, skarby, klaser, korona i dom z akwarium. Etap 5 to wyprawy po ryby: plecak i ładownia, sprzedaż tylko na wyspie, zanęty i ptaki (27.12.2026). Etap 6 to motorówki, statki, wyścigi, malowanie łódek i wszystkie ryby narysowane od nowa. Etap 7 to nowy hol lepszych ryb z kamerą zza pleców, dziewięć rzadkości, osiem klas wagi i cena liczona na oczach gracza. Etap 8 to trofea na łódce, zwierzaki i wymiana (28.12.2026). Etap 9 to przegląd całej gry zrobiony w nocy na 29.12.2026: wyrównane wędki i zarobki, nowy wygląd wędek i części ryb, zadania i złote wędki, łódki budowane po kawałku, spokojniejszy czat, muzyka z przerwami i prowadzenie nowego gracza za rękę. Etap 10 to załoga: wspólna flaga, Skarbiec, ulepszenia i tabela, kto co może na łódce (29.12.2026). Wchodzą tylko Właściciel i Admin (uprawnienie `mchosting.budowa.wejscie`), komendą `/lowisko`, kafelkiem w menu gier albo bramą w hubie (głowa Lewiatana na końcu alejki). Pozostali gracze widzą tam „Otwarcie wkrótce”. Żeby otworzyć ją dla wszystkich, usuń `"lowisko"` ze zbioru `GAMES` w `core-api/.../UnderConstruction.java`.
 
 ## Na czym polega gra
 
@@ -204,7 +204,7 @@ Na każdej wyspie jest też coś, co pokazuje, że żyje (`Breath`, najwyżej ra
 | Statek Piracki | Statki | 6 | 12,5 | 34 | 68 | wszystkie | Salwa z armat | za wszystkie 20 skarbów |
 | Widmowy Okręt | Statki | 4 | 14 | 26 | 52 | wszystkie | | za wszystkie 27 miejsc na mapie |
 
-- Kliknij łódką przy wodzie albo pomoście. W płynie tam, gdzie patrzysz, S cofa, Shift wysadza na brzeg. Drugi gracz wsiada kliknięciem w łódkę. Dwa kliknięcia łódką na wodzie wołają holownik do Portu (za połowę ryb). Tak samo wraca ktoś, kogo kolega zostawił na wyspie, na którą nie dopłynie żadna jego łódka. Gdy ktoś na pokładzie walczy z rybą, holownik i brama do osady czekają, aż skończy. Kto zmienia łódkę, a ma na niej gości, najpierw wysadza ich na brzeg (`Boats`).
+- Kliknij łódką przy wodzie albo pomoście. W płynie tam, gdzie patrzysz, S cofa, Shift wysadza na brzeg. Drugi gracz wsiada kliknięciem w łódkę: ktoś z załogi i znajomy od razu, obcy najpierw pyta kapitana (rozdział „Załoga”). Dwa kliknięcia łódką na wodzie wołają holownik do Portu (za połowę ryb). Tak samo wraca ktoś, kogo kolega zostawił na wyspie, na którą nie dopłynie żadna jego łódka. Gdy ktoś na pokładzie walczy z rybą, holownik i brama do osady czekają, aż skończy. Kto zmienia łódkę, a ma na niej gości, najpierw wysadza ich na brzeg (`Boats`).
 - Łowi się z pokładu tak samo jak z brzegu. Łódka stoi, dopóki żyłka jest w wodzie.
 - Szkutnik sprzedaje pięć ulepszeń: Napęd, Ładownia z lodem, Latarnia, Echosonda i Wyciągarka (`Upgrade.java`). Widać je na łódce i zostają po zmianie łódki na lepszą.
 - **Chorągiewka na spławiku** (`Pennant`): z ośmiu większych łódek burta zasłania spławik, więc stoi na nim wysoka pomarańczowa chorągiewka. Widzi ją tylko ten, kto łowi. Kołysze się, gdy nic nie bierze, i nurkuje przy braniu.
@@ -212,7 +212,7 @@ Na każdej wyspie jest też coś, co pokazuje, że żyje (`Breath`, najwyżej ra
 
 ### Co umie tylko jedna łódka
 
-Wszystko robi kapitan, pasażer niczego nie włączy. Na skuterze, łodzi podwodnej i statku pirackim spacja należy do łódki, więc umiejętność „Zryw” jest tam pod klawiszem biegu (Ctrl). Linijka nad paskiem zawsze mówi, który klawisz co robi i za ile sekund znowu zadziała. Gdy żyłka jest w wodzie, spacja łódki nie działa.
+Wszystko robi kapitan, pasażer niczego nie włączy, nawet gdy kapitan pozwala mu trzymać ster. Na skuterze, łodzi podwodnej i statku pirackim spacja należy do łódki, więc umiejętność „Zryw” jest tam pod klawiszem biegu (Ctrl). Linijka nad paskiem zawsze mówi, który klawisz co robi i za ile sekund znowu zadziała. Gdy żyłka jest w wodzie, spacja łódki nie działa.
 
 - **Szybki start (Ponton).** Prawie od razu płynie całą prędkością, staje po jednej kratce i zawraca prawie w miejscu, w nieco ponad sekundę.
 - **Skok przez falę (Skuter Wodny, `Leap`).** Spacja: skok na półtorej kratki, trwa 0,9 sekundy i popycha do przodu, potem plusk. Następny po 3 sekundach. W locie skuter dalej zatrzymuje się na pomostach i brzegu, więc nie da się wskoczyć na ląd.
@@ -387,7 +387,7 @@ Na łódce wiszą trofea, które widzi każdy, kto obok przepływa, i każde co�
 | Skrzydła Manty | Manta | Skręcanie +10 / 20 / 30% |
 | Łeb Rekina Młota | Rekin Młot | Siła +8 / 14 / 20% |
 | Róg Narwala | Narwal | Mutacje +15 / 30 / 50% |
-| Łeb Orki | Orka | Szczęście za załogę +3 / 4 / 5% za każdą osobę |
+| Łeb Orki | Orka | Szczęście na pokładzie +3 / 4 / 5% za każdą osobę |
 | Łeb Lawowej Mureny | Murena | Szybsze branie +4 / 7 / 10% |
 | Płonąca Płetwa | Rekin Żar | Cena ryb +4 / 7 / 10% |
 | Macki Kałamarnicy | Kałamarnica | Dwie ryby naraz +4 / 7 / 10% |
@@ -415,11 +415,66 @@ Liczy się tylko to, co wisi na łódce, którą teraz masz. Nowe trofeum zajmuj
 
 ### Okno „Moja łódka”
 
-Łódka w ręce i lewy przycisk albo `/lowisko trofea`. Trzy zakładki: trofea (`TrophyWindow`), zwierzaki (`AnimalWindow`) i statystyki (`StatWindow`). Na górze są miejsca na łódce, na dole wszystko, co można zdobyć, także to, czego jeszcze nie ma, z napisem skąd. Klikasz trofeum, potem miejsce, i już wisi.
+Łódka w ręce i lewy przycisk albo `/lowisko trofea`. Cztery zakładki: Trofea (`TrophyWindow`), Zwierzaki (`AnimalWindow`), Bonusy (`StatWindow`) i Załoga (`CrewWindow`, rozdział „Załoga”). Na górze są miejsca na łódce, na dole wszystko, co można zdobyć, także to, czego jeszcze nie ma, z napisem skąd. Klikasz trofeum, potem miejsce, i już wisi.
 
 ### Statystyki
 
-Jest ich 14 (`Stat.java`): prędkość łódki, skręcanie, miejsce w łódce, szybsze branie, szczęście, szczęście za załogę, rzadkie odmiany, cięższe ryby, dwie ryby naraz, skrzynie z dna, cena ryb, doświadczenie, siła i mocna żyłka. Zakładka „Statystyki” pokazuje każdą razem z tym, skąd się bierze: wędka, przynęta, drzewko, ulepszenia łódki, trofea i zwierzaki (`Gains`). To dokładnie te liczby, którymi liczy gra. Procenty z różnych źródeł się dodają, tylko przy szybszym braniu każde następne skraca to, co zostało z poprzednich.
+Jest ich 14 (`Stat.java`): prędkość łódki, skręcanie, miejsce w łódce, szybsze branie, szczęście, szczęście na pokładzie, rzadkie odmiany, cięższe ryby, dwie ryby naraz, skrzynie z dna, cena ryb, doświadczenie, siła i mocna żyłka. Zakładka „Bonusy” pokazuje każdą razem z tym, skąd się bierze: wędka, przynęta, drzewko, ulepszenia łódki, trofea, zwierzaki i ulepszenia załogi (`Gains`). To dokładnie te liczby, którymi liczy gra. Procenty z różnych źródeł się dodają, tylko przy szybszym braniu każde następne skraca to, co zostało z poprzednich.
+
+## Załoga
+
+Kilka osób z jedną nazwą i jedną flagą. Wspólnie zbierają punkty i muszelki, a za nie kupują ulepszenia, które działają dla wszystkich. Kto ma załogę, nie zarabia przez nią dużo więcej: dwie osoby razem zwykle o 2 do 6%, pełna łódka o 7 do 16%. Dlatego nie ma rankingu załóg i nikt bez załogi nie zostaje w tyle.
+
+- **Założenie** kosztuje 1 500 muszelek i trzeba mieć własną łódkę dla dwóch osób. Nazwę wpisuje się w okienku (`NameDialog`): 3 do 16 znaków, litery (też polskie), cyfry i pojedyncze spacje. Dwóch załóg o tej samej nazwie nie ma, także gdy różnią się tylko wielkością liter albo ogonkami, a brzydkie słowa nie przechodzą (`CrewName`). Zmienić ją można raz na tydzień.
+- **Miejsca:** 4 na początku, z ulepszeniami do 12. Zaproszenie jest ważne 5 minut, dołączenie nic nie kosztuje. Kto sam odchodzi, do innej załogi wejdzie po 24 godzinach, a do tej samej od razu.
+- **Role** (`Rank`): Kapitan, Bosman, Marynarz. Kapitan decyduje, komu wolno zapraszać, wyrzucać, kupować ulepszenia i zmieniać flagę (`Duty`). Na początku Bosman może to wszystko, a Marynarz nic z tego. Wpłacać może każdy. Gdy Kapitana nie ma 30 dni, dowodzenie przejmuje Bosman albo Marynarz, który niedawno grał.
+- **Ostatnia osoba** może załogę rozwiązać. Skarbiec wtedy przepada, okno mówi to przed kliknięciem. Plik załogi zostaje w `zalogi/rozwiazane/`, więc właściciel serwera może ją oddać.
+
+### Kto co może na łódce
+
+Każdy ma własną tabelę dla swojej łódki (`Rights`, okno „Kto co może”). Kliknięcie zmienia odpowiedź.
+
+| | Załoga | Znajomi | Obcy |
+|---|---|---|---|
+| Wejść na łódkę | tak | tak | pyta |
+| Łowić z pokładu | tak | tak | tak |
+| Trzymać ster | nie | nie | nigdy |
+
+- **Pytanie.** Obcy klika łódkę, a kapitan dostaje dzwonek i napis na czacie z przyciskami „Wpuść” i „Nie”. Ma na to minutę. Po „Nie” ta osoba może zapytać znowu dopiero po 2 minutach (`Guests`).
+- **Wysadzenie.** W oknie „Kto co może” widać wszystkich na łódce, przy każdym jest „Wysadź na brzeg”. Kto akurat walczy z rybą, ma jeszcze 30 sekund. Ląduje na najbliższym pomoście, ryby zostają z nim, a wrócić sam może po 10 minutach. Kapitan może się rozmyślić: na czacie dostaje „Wpuść znowu”.
+- **Ster.** Kapitan zawsze wygrywa. Kolega steruje tylko, gdy kapitan mu pozwolił, siedzi na swoim miejscu i nie trzyma klawiszy, a nikt nie łowi.
+- **Zarobki gościa.** Kto płynie cudzą łódką na wody, na które sam nie ma łódki, łowi tam ryby ze swojej najdalszej wyspy, a za wielką rybę dostaje tyle, ile jest warta u niego (`Voyage`, `Giant.pays`). Wcześniej nowa osoba zawieziona do Miasta zarabiała od razu 37 razy więcej niż w Porcie. Kto już odkrył wyspę, nic nie traci.
+
+### Punkty, poziomy i Skarbiec
+
+- **Punkty** daje każda ryba złowiona z dala od brzegu, także w pojedynkę: zwykła i niezwykła 1, rzadka 2, bardzo rzadka 3, epicka 5, legendarna 10, mityczna 25, pradawna 50, sekretna 100. Wyspa się nie liczy, więc nowa osoba pomaga prawie tak samo jak ktoś z Miasta. Pierwsze 100 punktów każdej osoby w ciągu dnia liczy się podwójnie (`Dues`).
+- **Poziomów** jest 10: od 250, 700, 1 500, 2 800, 4 800, 7 500, 11 000, 16 000 i 22 000 punktów. Sam poziom nic nie daje, tylko otwiera ulepszenia.
+- **Skarbiec:** wpłaca, kto chce i ile chce. Muszelek nie da się wyjąć, więc nie jest to droga, żeby oddać je koledze. Za mcoiny nic tu nie ma.
+
+| Ulepszenie (`Perk`) | Stopnie | Cena w Skarbcu | Od poziomu | Kiedy działa |
+|---|---|---|---|---|
+| Więcej koi | 6, 8, 10, 12 osób | 3 000 / 25 000 / 150 000 / 400 000 | 2, 4, 6, 8 | zawsze |
+| Wspólna ładownia | miejsce w łódce +10 / 20 / 30 / 40% | 2 000 / 30 000 / 250 000 / 700 000 | 1, 4, 7, 10 | zawsze |
+| Szalupa | skok na łódkę kogoś z załogi co 20 / 12 / 6 minut | 40 000 / 250 000 / 700 000 | 4, 7, 10 | zawsze |
+| Bandera | 12 / 18 / 24 znaki, na końcu złoty brzeg flagi | 3 000 / 50 000 / 400 000 | 2, 5, 9 | zawsze |
+| Szanty | szczęście +3 / 5 / 7% za każdą osobę z załogi | 5 000 / 80 000 / 600 000 | 2, 5, 9 | razem |
+| Zgrane wiosła | prędkość łódki +6 / 12 / 20% | 10 000 / 150 000 / 400 000 | 3, 6, 8 | razem |
+| Nauka od starszych | doświadczenie +8 / 16 / 25% | 10 000 / 80 000 / 400 000 | 3, 5, 8 | razem |
+| Wszyscy za linę | siła przy wielkich rybach +10 / 20 / 30% | 25 000 / 250 000 / 500 000 | 4, 7, 9 | razem |
+
+- „Razem” znaczy: na łódce kogoś z załogi siedzą co najmniej dwie osoby z tej załogi. Kto przez 5 minut nic nie robi, przestaje się liczyć, więc drugie konto postawione na pokładzie nic nie daje.
+- Na wszystko dwie osoby zbierają około 23 godzin, trzy około 16, a pierwsze ulepszenie jest po niecałej godzinie.
+- **Szalupa** (`Skiff`) nie zastępuje drogi do rybaka: z rybami na morzu nie działa, a na wody, na które nie dopłynie własna łódka, nie zabiera. Nie skacze się też do pełnej łódki, pod wodę ani do kogoś na wyścigu.
+
+### Flaga
+
+Flaga załogi wisi na maszcie każdej łódki jej osób i widać ją z daleka. Ma kolor tła i pasów (po 16) i jeden z 24 znaków (`Banner`, `Dye`, `Emblem`). Znak sam jest jasny albo ciemny, zależnie od tła, a tło i pasy muszą się od siebie różnić, żeby flagę dało się rozpoznać. Miejsce na każdej łódce, wysokość drzewca i mała flaga, którą ona zastępuje, są w `flagi.json`. Model, znaki i obrazki okien robi `resourcepack/lowisko_crew.py`; nowych obrazków przedmiotów nie dodaje, bo w atlasie prawie nie ma już miejsca.
+
+### Jak to jest zapisane
+
+Każda załoga to jeden plik w `zalogi/` (`CrewStore`), a kto w niej jest, wie tylko ten plik. Wpłata zmienia dwa pliki: gracza i załogi. Dlatego obie strony pamiętają sumę wpłat od początku, zawsze najpierw zapisuje się gracz, a po awarii gra wyrównuje różnicę przy wejściu (`Roster.settle`). `CrewStoreTest` „wyłącza serwer” w ponad 500 najgorszych chwilach i sprawdza, że żadna muszelka nie zginęła ani się nie podwoiła.
+
+Zasady są w czystych klasach `Crew`, `Roster`, `Rights`, `Guests`, `Skiff`, `Perks` i `Dues`, a z grą łączy je `Crews`.
 
 ## Zwierzaki
 
@@ -435,7 +490,7 @@ Zwierzak pływa z graczem na łódce, cieszy się ze złowionej ryby, schodzi z 
 | **Piesek** | morze koło Portu | Szczęście +15%, Prędkość łódki +10% |
 | **Wydra** | morze koło Zatoki | Szybsze branie +12%, Dwie ryby naraz +8% |
 | **Miś Polarny** | morze koło Fiordu | Siła +30%, Duże ryby +25% |
-| **Kapibara** | morze koło Wulkanu | Doświadczenie +25%, Szczęście za załogę +5% |
+| **Kapibara** | morze koło Wulkanu | Doświadczenie +25%, Szczęście na pokładzie +5% |
 | **Szop Pracz** | morze koło Miasta | Cena ryb +10%, Skrzynie z dna +1,2% |
 | **Pelikan** | całe morze | Miejsce w łódce +40%, Skręcanie +25% |
 
@@ -444,7 +499,7 @@ Zwierzak pływa z graczem na łódce, cieszy się ze złowionej ryby, schodzi z 
 3. **Czeka.** Na wyspie 10 minut od spojrzenia, na morzu 15, razem najwyżej pół godziny. Czas widać w dymku, na tablicy z boku i przy strzałce, a na mapie jest łapka. Na 2 minuty przed końcem przychodzi ostrzeżenie. Szukana ryba bierze częściej: raz na 6 brań, rzadka raz na 12 i tylko z dala od brzegu (`Companions.lures`). Złowiona dostaje gwiazdkę, więc nie sprzeda się przez pomyłkę.
 4. **Je i wskakuje.** Gracz patrzy na niego i klika prawym. Ryba leci do zwierzaka, on ją zjada, cieszy się i skacze na swoje miejsce na łódce (`Treat`). Ryb, którym gracz sam dał gwiazdkę, zwierzak nie rusza.
 
-Zwierzaka z wyspy może mieć każdy, kto przywiezie swoją rybę. Zwierzak z morza jest jeden: czeka na tego, kto pierwszy na niego spojrzał, i na jego załogę, a popłynie z tym, kto da mu rybę. Drugi taki sam zwierzak nic nie daje na łódce, jest na wymianę. Zwierzaki, które się minęły, nie zabierają niczego: wędka, ryby i czas zostają.
+Zwierzaka z wyspy może mieć każdy, kto przywiezie swoją rybę. Zwierzak z morza jest jeden: czeka na tego, kto pierwszy na niego spojrzał, i na wszystkich z jego łódki, a popłynie z tym, kto da mu rybę. Drugi taki sam zwierzak nic nie daje na łódce, jest na wymianę. Zwierzaki, które się minęły, nie zabierają niczego: wędka, ryby i czas zostają.
 
 Na łódce zwierzak ma własny zwyczaj (`Habit`): kotek liże łapkę, papużka tańczy, foka kołysze się na brzuchu, szop myje monetę, piesek merda, kapibara drzemie. Lewy przycisk z wędką w ręce, gdy patrzy się na niego z bliska, go głaszcze: serduszka i jego głos (`Boats.pat`).
 
@@ -599,7 +654,7 @@ Każdy gracz ma własny dom na morzu, a w nim akwarium. Ryby wpuszczone za szyb�
 **Port osady** (`Marina`, `Berth`, `Moorings`, `Pilot`)
 
 - 54 miejsca na łódki: jedno na każdy dom i cztery dla gości. Numer miejsca to numer domu, a miejsca są dobrane tak, żeby droga do domu była krótka. Gość dostaje miejsce, którego nikt teraz nie potrzebuje.
-- Zaraz po wpłynięciu gra pokazuje „Twoje miejsce: 7”, strzałkę z odległością, słup zielonego światła, ramkę na wodzie i zielone światełka na trasie. Widzi to tylko załoga tej łódki (`Marks`), więc 50 łódek naraz nie miesza się nikomu.
+- Zaraz po wpłynięciu gra pokazuje „Twoje miejsce: 7”, strzałkę z odległością, słup zielonego światła, ramkę na wodzie i zielone światełka na trasie. Widzą to tylko osoby z tej łódki (`Marks`), więc 50 łódek naraz nie miesza się nikomu.
 - Przy samym miejscu łódka wpływa sama, rufą do nabrzeża (`Glide`), i wysadza wszystkich na ląd. Kapitan widzi potem przez chwilę złoty słup światła nad własnym domem i strzałkę „Twój dom, nr 7”.
 - Kto puści klawisze na ponad trzy sekundy, tego łódka dowiezie sama. Łódka, z której wysiadł kapitan, też wraca na swoje miejsce.
 - Kliknięcie łódki na pasku z dowolnego miejsca w osadzie przenosi na pokład. **W** odpływa, a dziób zawsze patrzy na wolną wodę.

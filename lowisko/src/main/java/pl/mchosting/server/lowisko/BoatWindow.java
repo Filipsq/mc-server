@@ -174,7 +174,7 @@ final class BoatWindow extends Window {
         int own = (int) Math.round(boat.speed * 40 / FASTEST);
         art.bar("pasek", 70, 108, Math.min(now, own), 0x4FC4F5);
         art.bar("pasek", 70, 108 + Math.min(now, own), Math.abs(own - now), own > now ? 0x5FE06B : 0x8A3A34);
-        art.text(WindowArt.Size.S, 78, 68, "Załoga", WindowArt.SOFT);
+        art.text(WindowArt.Size.S, 78, 68, "Osoby", WindowArt.SOFT);
         art.picture("osoba", 77, 107);
         art.text(WindowArt.Size.S, 78, 118, String.valueOf(boat.seats), WindowArt.WHITE);
         String hold = Words.fish(journal.hold(boat));
@@ -507,7 +507,7 @@ final class BoatWindow extends Window {
             }
         }
         lore.addAll(wrapped("<white>", "Pływa po: " + String.join(", ", waters)));
-        lore.add("<gray>Załoga: <white>" + one.seats + "<gray>, ładownia: <white>" + Words.fish(journal.hold(one)));
+        lore.add("<gray>Osoby: <white>" + one.seats + "<gray>, ładownia: <white>" + Words.fish(journal.hold(one)));
         if (one.trait != Trait.BRAK) {
             lore.add("<#8fe9ff>" + one.trait.label);
             lore.addAll(wrapped("<gray>", one.trait.words));

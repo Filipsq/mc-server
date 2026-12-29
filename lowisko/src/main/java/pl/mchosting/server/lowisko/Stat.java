@@ -2,16 +2,17 @@ package pl.mchosting.server.lowisko;
 
 import java.util.Locale;
 
-/** What a {@link Trophy} on the boat or an {@link Animal} on board makes better, see {@link Gains}. Players read these words. */
+/** What a {@link Trophy} on the boat, an {@link Animal} on board or the {@link Crew} makes better, see {@link Gains}. Players read these words. */
 enum Stat {
     PREDKOSC("Prędkość łódki", "Prędkość", "Twoja łódka płynie szybciej."),
     ZWROTNOSC("Skręcanie", "Skręcanie", "Łódka szybciej skręca."),
     MIEJSCE("Miejsce w łódce", "Miejsce na ryby", "W łódce mieści się więcej ryb."),
     BRANIE("Szybsze branie", "Szybsze branie", "Na każdą rybę czekasz krócej."),
     SZCZESCIE("Szczęście", "Szczęście", "Rzadkie ryby biorą częściej."),
+    /** For everybody aboard, crew or not. */
     ZALOGA(
-            "Szczęście za załogę",
-            "Szczęście załogi",
+            "Szczęście za osobę",
+            "Szczęście za osobę",
             "Im więcej osób w Twojej łódce, tym więcej szczęścia dla wszystkich."),
     ODMIANY("Mutacje", "Mutacje", "Częściej biorą ryby błyszczące, lodowe, złote i widmowe."),
     WAGA("Duże ryby", "Duże ryby", "Częściej biorą naprawdę wielkie sztuki."),

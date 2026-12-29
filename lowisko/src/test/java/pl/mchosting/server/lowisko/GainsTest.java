@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -50,7 +52,33 @@ final class GainsTest {
                 journal.companions.add(animal);
             }
         }
+        journal.perks = crew(random);
+        journal.mates = random.nextInt(7);
         return journal;
+    }
+
+    /** What some crew may have bought. */
+    static Perks crew(Random random) {
+        Map<Perk, Integer> levels = new EnumMap<>(Perk.class);
+        for (Perk perk : Perk.values()) {
+            levels.put(perk, random.nextInt(perk.most() + 1));
+        }
+        return new Perks(levels);
+    }
+
+    /** The perks of a crew that need company are told to who sails alone, and no longer once they work. */
+    @Test
+    void whatSleepsWithoutTheCrewIsTold() {
+        Journal journal = new Journal();
+        journal.perks = new Perks(Map.of(Perk.WIOSLA, 2, Perk.LADOWNIA, 1));
+        assertEquals(0, total(journal, Stat.PREDKOSC));
+        assertEquals(10, total(journal, Stat.MIEJSCE), "the hold needs nobody");
+        assertEquals(
+                "Zgrane wiosła (razem z załogą)",
+                Gains.more(journal, Stat.PREDKOSC).getFirst());
+        journal.mates = 2;
+        assertEquals(12, total(journal, Stat.PREDKOSC));
+        assertFalse(Gains.more(journal, Stat.PREDKOSC).getFirst().startsWith("Zgrane"));
     }
 
     private static int total(Journal journal, Stat stat) {

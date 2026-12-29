@@ -332,7 +332,7 @@ final class Barters implements Part, Listener {
     }
 
     /** A fight, a race and another trade come first. */
-    private boolean busy(Player player) {
+    boolean busy(Player player) {
         return game.races().racing(player)
                 || deals.stream().anyMatch(deal -> deal.has(player))
                 || game.angler(player)

@@ -75,6 +75,9 @@ final class Vessel {
     /** The same for what hangs on it: nobody could tell it from the boat from farther away. */
     private static final float NEAR = 1;
 
+    /** Blocks above the seat of the captain that the highest flag needs. */
+    private static final float MASTHEAD = 14;
+
     /** Blocks around somebody who fights with a fish that have to be free of animals. */
     private static final double ROOM = 1;
 
@@ -86,6 +89,9 @@ final class Vessel {
     private final List<ItemDisplay> pieces = new ArrayList<>();
     private final List<Fixed> trophies = new ArrayList<>();
     private final List<Mascot> mascots = new ArrayList<>();
+
+    /** The flag of the crew of its owner, or null. */
+    private ItemDisplay flag;
 
     /** Blocks from the eyes to an animal that can be stroked, and how far beside it one may look, in radians. */
     private static final double PAT = 5;
@@ -143,6 +149,15 @@ final class Vessel {
 
     /** Ticks the captain has held a key while a line was out. */
     int pushing;
+
+    /** When the captain has steered last: somebody else has to wait a moment after that. */
+    int steered;
+
+    /** How many of the crew of its owner are aboard and do something, see {@link Perks#TOGETHER}. */
+    int singers;
+
+    /** When they have read last that they sail together. */
+    int told = Integer.MIN_VALUE / 2;
 
     private int ticks;
     private double lean;
@@ -241,8 +256,14 @@ final class Vessel {
     void fit(Dress now) {
         Dress before = dress;
         dress = now;
+        Optional<String> gone = now.flag().flatMap(crew -> Flagpole.of(boat).instead());
         for (int i = 0; i < pieces.size(); i++) {
-            ItemStack item = item(plugin, look.pieces().get(i).model());
+            String model = look.pieces().get(i).model();
+            if (gone.filter(model::equals).isPresent()) {
+                pieces.get(i).setItemStack(null);
+                continue;
+            }
+            ItemStack item = item(plugin, model);
             colour(item, now.colours());
             if (i == 0) {
                 item.editMeta(meta -> {
@@ -263,6 +284,12 @@ final class Vessel {
             hang(now);
         }
         trophies.forEach(one -> one.display.setBrightness(new Display.Brightness(lamp, 15)));
+        if (before == null || !before.flag().equals(now.flag())) {
+            hoist(now.flag());
+        }
+        if (flag != null) {
+            flag.setBrightness(new Display.Brightness(lamp, 15));
+        }
         wake();
         if (before == null || !before.animals().equals(now.animals())) {
             settle(now.animals());
@@ -367,6 +394,42 @@ final class Vessel {
             seats[0].addPassenger(display);
             trophies.add(new Fixed(display, places.get(i)));
         }
+    }
+
+    /** This flag flies on it now, or none. */
+    private void hoist(Optional<Dress.Flag> now) {
+        if (flag != null) {
+            flag.remove();
+            flag = null;
+        }
+        if (now.isPresent()) {
+            ItemStack item = item(plugin, "flaga_zalogi");
+            flag(item, now.get(), Flagpole.of(boat).length());
+            flag = world.spawn(place(0), ItemDisplay.class, made -> {
+                made.setPersistent(false);
+                made.setItemStack(item);
+                made.setInterpolationDuration(moored ? REST : GLIDE);
+                made.setViewRange(SIGHT);
+                made.setDisplayWidth((float) look.length() * 2);
+                made.setDisplayHeight(MASTHEAD);
+            });
+            seats[0].addPassenger(flag);
+        }
+    }
+
+    /** What the model of a flag asks for: its colours, its sign, which pole it has and whether its edge is golden. */
+    static void flag(ItemStack item, Dress.Flag flag, int pole) {
+        flag(item, flag.banner().colours(), flag.banner().emblem(), flag.golden(), pole);
+    }
+
+    static void flag(ItemStack item, List<Integer> colours, Emblem emblem, boolean golden, int pole) {
+        item.editMeta(meta -> {
+            var data = meta.getCustomModelDataComponent();
+            data.setColors(colours.stream().map(Color::fromRGB).toList());
+            data.setFloats(List.of(emblem.ordinal() + 1f, (float) pole));
+            data.setFlags(List.of(golden));
+            meta.setCustomModelDataComponent(data);
+        });
     }
 
     /** Where a trophy hangs on it, or will when it has come, if it has a place there. */
@@ -532,6 +595,9 @@ final class Vessel {
     private void pace(int ticks) {
         pieces.forEach(piece -> piece.setInterpolationDuration(ticks));
         trophies.forEach(one -> one.display.setInterpolationDuration(ticks));
+        if (flag != null) {
+            flag.setInterpolationDuration(ticks);
+        }
         mascots.forEach(mascot -> mascot.pace(ticks));
     }
 
@@ -642,6 +708,15 @@ final class Vessel {
         }
         if (which == Rhythm.SLOW) {
             return;
+        }
+        if (flag != null) {
+            Flagpole pole = Flagpole.of(boat);
+            flag.setInterpolationDelay(0);
+            flag.setTransformation(new Transformation(
+                    turned.transform(new Vector3f(pole.at()).sub(captain)),
+                    new Quaternionf(turned).mul(motion(BoatLook.Motion.FLAG)),
+                    new Vector3f(pole.scale()),
+                    new Quaternionf()));
         }
         int since = moored && calm >= CALM ? REST : BEAT;
         for (Mascot mascot : mascots) {
@@ -833,6 +908,9 @@ final class Vessel {
     void remove() {
         trophies.forEach(one -> one.display.remove());
         mascots.forEach(mascot -> mascot.body.remove());
+        if (flag != null) {
+            flag.remove();
+        }
         Stream.of(seats).forEach(Entity::eject);
         Stream.concat(Stream.concat(pieces.stream(), Stream.of(seats)), Stream.of(boxes))
                 .forEach(Entity::remove);

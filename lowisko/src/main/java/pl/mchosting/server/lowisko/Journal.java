@@ -18,6 +18,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.random.RandomGenerator;
 
 /**
@@ -114,7 +115,9 @@ final class Journal {
             "animals",
             "trade",
             "mastery",
-            "keel");
+            "keel",
+            "deck",
+            "dues");
 
     Purse purse = Purse.EMPTY;
 
@@ -251,6 +254,21 @@ final class Journal {
     /** Boats that are not ready yet. */
     Keel keel = new Keel();
 
+    /** Who may do what on the boat of the player. */
+    Rights rights = new Rights();
+
+    /** What there is between the player and their {@link Crew}. */
+    Dues dues = new Dues();
+
+    /** What that crew has bought. Not saved: the file of the crew knows it, see {@link Crews}. */
+    Perks perks = Perks.NONE;
+
+    /** The flag of that crew. Not saved either. */
+    Optional<Banner> banner = Optional.empty();
+
+    /** How many of the crew sail together with the player right now, themselves included; 0 on land. Not saved. */
+    int mates;
+
     private int version = VERSION;
     private JsonObject unknown = new JsonObject();
 
@@ -271,14 +289,28 @@ final class Journal {
         return skill.value(level(skill));
     }
 
-    /** What the trophies on the boat and the animals aboard give. */
+    /** What the trophies on the boat, the animals aboard and the crew give. */
     int value(Stat stat) {
         return value(stat, boat);
     }
 
     /** The same with another boat, which may have room for more of them. */
     int value(Stat stat, Boat one) {
-        return trophies.value(stat, one) + companions.value(stat, one);
+        return trophies.value(stat, one) + companions.value(stat, one) + perks.gives(stat, mates);
+    }
+
+    /** Most luck that shanties can bring everybody in a boat to; trophies and animals alone may bring more. */
+    private static final int LOUD = 50;
+
+    /**
+     * The luck of everybody in the boat of this player, see {@link Stat#ZALOGA}.
+     *
+     * @param people everybody in the boat
+     * @param singers those of them who are of the crew of this player and do something, see {@link Perks#TOGETHER}
+     */
+    int cheer(int people, int singers) {
+        int all = (trophies.value(Stat.ZALOGA, boat) + companions.value(Stat.ZALOGA, boat)) * people;
+        return Math.max(all, Math.min(LOUD, all + perks.gives(Stat.ZALOGA, singers) * singers));
     }
 
     /** The luck of this player at every place; trophies and animals come on top of the most there is without them. */
@@ -329,7 +361,10 @@ final class Journal {
     int room(Companions others) {
         return bag.fish
                 + boat.holds(
-                        level(Upgrade.LADOWNIA), trophies.value(Stat.MIEJSCE, boat) + others.value(Stat.MIEJSCE, boat));
+                        level(Upgrade.LADOWNIA),
+                        trophies.value(Stat.MIEJSCE, boat)
+                                + others.value(Stat.MIEJSCE, boat)
+                                + perks.gives(Stat.MIEJSCE, mates));
     }
 
     boolean full() {
@@ -507,6 +542,8 @@ final class Journal {
         out.add("trade", allowance.write());
         out.add("mastery", mastery.write());
         out.add("keel", keel.write());
+        out.add("deck", rights.write());
+        out.add("dues", dues.write());
         left.ifPresent(place -> {
             JsonObject at = new JsonObject();
             at.addProperty("x", place.x());
@@ -682,7 +719,12 @@ final class Journal {
         journal.mastery = Mastery.read(parts);
         Parts keel = new Parts(parts.object("keel"));
         journal.keel = Keel.read(journal, keel);
+        Parts deck = new Parts(parts.object("deck"));
+        journal.rights = Rights.read(deck);
+        Parts dues = new Parts(parts.object("dues"));
+        journal.dues = Dues.read(dues);
         parts.repaired += races.repaired + tavern.repaired + animals.repaired + trade.repaired + keel.repaired;
+        parts.repaired += deck.repaired + dues.repaired;
         for (Map.Entry<String, JsonElement> other : in.entrySet()) {
             if (!KNOWN.contains(other.getKey())) {
                 journal.unknown.add(other.getKey(), other.getValue());
@@ -806,6 +848,28 @@ final class Journal {
             }
             repaired++;
             return Optional.empty();
+        }
+
+        /** Some words, or empty if there are none. */
+        Optional<String> text(String key) {
+            if (!in.has(key)) {
+                return Optional.empty();
+            }
+            JsonElement element = in.get(key);
+            if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isString()) {
+                return Optional.of(element.getAsString());
+            }
+            repaired++;
+            return Optional.empty();
+        }
+
+        /** The id of a player or of something else that has one. */
+        static Optional<UUID> parse(String text) {
+            try {
+                return Optional.of(UUID.fromString(text));
+            } catch (IllegalArgumentException e) {
+                return Optional.empty();
+            }
         }
 
         /** A caught fish, or empty if its price can no longer be told. */
