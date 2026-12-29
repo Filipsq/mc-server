@@ -40,19 +40,23 @@ final class Ranking {
         return top(entries, Comparator.comparingLong(Entry::range), RANGE_PLACES);
     }
 
-    /**
-     * Everyone who earned coins in {@code month}, the most first (ties by name): places in the
-     * monthly race for Minecraft Premium.
-     */
-    static List<Entry> race(Collection<Entry> entries, YearMonth month) {
-        Comparator<Entry> byEarned = Comparator.comparing(
-                        (Entry entry) -> entry.race().earnedIn(month))
+    /** Everyone with a score in {@code season}, the most first (ties by name): places in the contest. */
+    static List<Entry> race(Collection<Entry> entries, YearMonth season) {
+        Comparator<Entry> byScore = Comparator.comparing((Entry entry) -> raceScore(entry, season))
                 .reversed()
                 .thenComparing(Entry::name, String.CASE_INSENSITIVE_ORDER);
         return entries.stream()
-                .filter(entry -> entry.race().earnedIn(month).signum() > 0)
-                .sorted(byEarned)
+                .filter(entry -> raceScore(entry, season).signum() > 0)
+                .sorted(byScore)
                 .toList();
+    }
+
+    /**
+     * What counts in the contest of {@code season}: the coins a player has at the moment, or the
+     * coins they earned during it (see {@link RaceCalendar#countsBalance}).
+     */
+    static BigInteger raceScore(Entry entry, YearMonth season) {
+        return RaceCalendar.countsBalance(season) ? entry.money() : entry.race().earnedIn(season);
     }
 
     /** Highest first; players with nothing yet are left out. Ties go by name. */

@@ -58,8 +58,7 @@ final class TabUpdater {
         int online = server.getOnlinePlayers().size();
         Component logo = MINI.deserialize(TabText.header(frame, true, online));
         Component fallback = MINI.deserialize(TabText.header(frame, false, online));
-        Optional<Component> title =
-                service(PrizeRace.class).map(race -> MINI.deserialize(TabText.raceTitle(frame, race.prize(), pack)));
+        Optional<Component> title = race().map(race -> MINI.deserialize(TabText.raceTitle(frame, race.prize(), pack)));
         for (Player player : server.getOnlinePlayers()) {
             Component body = bodies.get(player.getUniqueId());
             if (body == null) {
@@ -82,7 +81,7 @@ final class TabUpdater {
         boolean pack = packActive();
         Optional<RankService> ranks = service(RankService.class);
         Optional<FriendService> friends = service(FriendService.class);
-        Optional<PrizeRace> race = service(PrizeRace.class);
+        Optional<PrizeRace> race = race();
         List<ActivitySource> sources = server.getServicesManager().getRegistrations(ActivitySource.class).stream()
                 .map(RegisteredServiceProvider::getProvider)
                 .toList();
@@ -110,11 +109,18 @@ final class TabUpdater {
         }
     }
 
+    /** The contest, unless there is a break and nobody has won before it. */
+    private Optional<PrizeRace> race() {
+        return service(PrizeRace.class)
+                .filter(race -> race.lastDay().isPresent() || race.lastWinner().isPresent());
+    }
+
     private static TabText.RaceView view(PrizeRace race, UUID playerId) {
         return new TabText.RaceView(
                 race.game(),
                 race.prize(),
-                race.season(),
+                race.rule(),
+                race.lastDay(),
                 race.top(TabText.TOP_SHOWN),
                 race.standing(playerId),
                 race.lastWinner(),

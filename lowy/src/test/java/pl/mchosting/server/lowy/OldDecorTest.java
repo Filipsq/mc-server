@@ -12,7 +12,10 @@ class OldDecorTest {
 
     @Test
     void theCoinsComeBackOnce() {
-        Hunter hunter = HunterCodec.decode(Map.of("money", "100", "decor", "KWIATY,MUR"));
+        Map<String, String> old = Map.of("money", "100", "decor", "KWIATY,MUR");
+        Hunter hunter = HunterCodec.decode(old);
+        // The leaderboards read the save of a player who is away the same way.
+        assertEquals(hunter.money(), HunterCodec.money(old));
         assertEquals(new BigInteger("2005000100"), hunter.money());
         Map<String, String> saved = HunterCodec.encode(hunter);
         assertFalse(saved.containsKey("decor"));

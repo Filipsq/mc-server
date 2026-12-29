@@ -1,16 +1,16 @@
 package pl.mchosting.server.api;
 
 import java.math.BigInteger;
-import java.time.YearMonth;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
 /**
- * A monthly race in a game with a real prize for first place, like the Minecraft Premium account
- * for the best hunter in Łowcy Okazów. The game registers it in Bukkit's services manager; the Tab
- * list shows it. Scores start from zero every month. Main thread only.
+ * A contest in a game with a real prize for first place, like the Minecraft Premium account for the
+ * best hunter in Łowcy Okazów. The game registers it in Bukkit's services manager; the Tab list and
+ * the welcome message show it. Main thread only.
  */
 public interface PrizeRace {
 
@@ -20,22 +20,25 @@ public interface PrizeRace {
     /** What first place gets, for example "Minecraft Premium". */
     String prize();
 
-    /** What the score counts, in Polish and short, for example "zarobione monety". */
-    String scoreName();
+    /** What decides the contest, one short Polish sentence with a full stop. */
+    String rule();
 
-    /** The month that is being raced now. */
-    YearMonth season();
+    /**
+     * The last day of the contest that is running now, all of it still counting (Polish time), or
+     * empty in a break between two contests.
+     */
+    Optional<LocalDate> lastDay();
 
-    /** The best players this month, first place first. At most {@code places}. */
+    /** The best players now, first place first, at most {@code places}. Empty in a break. */
     List<Standing> top(int places);
 
-    /** Where a player is this month, or empty if they have not scored yet. */
+    /** Where a player is now, or empty if they have not scored yet or there is a break. */
     Optional<Standing> standing(UUID playerId);
 
     /** The score as players read it, with the game's unit, for example "2,41 mln ⛁". */
     String format(BigInteger score);
 
-    /** The winner of the last finished month, if there was one. */
+    /** The winner of the last finished contest, if there was one. */
     Optional<Winner> lastWinner();
 
     /**
@@ -60,11 +63,11 @@ public interface PrizeRace {
         }
     }
 
-    /** First place of a finished month. */
-    record Winner(YearMonth season, Standing standing) {
+    /** First place of a finished contest, and the last day of that contest. */
+    record Winner(LocalDate lastDay, Standing standing) {
 
         public Winner {
-            Objects.requireNonNull(season, "season");
+            Objects.requireNonNull(lastDay, "lastDay");
             Objects.requireNonNull(standing, "standing");
         }
     }

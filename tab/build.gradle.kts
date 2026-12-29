@@ -1,4 +1,4 @@
-// The Tab list: MC Hosting logo, players online, the monthly prize race, friends, rank badges.
+// The Tab list: MC Hosting logo, players online, the contest with a prize, friends, rank badges.
 plugins {
     id("mcserver.paper-plugin")
 }
