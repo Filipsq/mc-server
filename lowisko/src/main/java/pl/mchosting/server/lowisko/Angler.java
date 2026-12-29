@@ -1,12 +1,11 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Color;
 import org.bukkit.Input;
 import org.bukkit.Location;
@@ -48,6 +47,12 @@ final class Angler {
 
     /** Where between the lightest and the heaviest of its kind a fish of a lesson lies. */
     private static final double LIGHT = 0.1;
+
+    /** Ticks after a fish has gone in which a click was still meant for it. */
+    private static final int LATE = 10;
+
+    /** For whoever knows already that a click is wanted: over the hotbar, and later nothing at all. */
+    static final Component CLICK = Texts.text("<yellow>Prawy przycisk!");
 
     /** A click this fast gives a better start. */
     private static final int QUICK = 13;
@@ -109,6 +114,9 @@ final class Angler {
     private boolean landed;
     private int titled;
 
+    /** When the last fish went away because nobody clicked. */
+    private int slipped = -LATE;
+
     /** Where the light over the float is; null without one. */
     private Location lamp;
 
@@ -169,9 +177,6 @@ final class Angler {
     /** The fight with a better fish, and for a moment after it the way back into the head. */
     private TussleShow scene;
 
-    /** How often every order of such a fight has come; the first times it is explained. */
-    private final Map<Order, Integer> known = new EnumMap<>(Order.class);
-
     Angler(LowiskoPlugin game, Player player, Journal journal) {
         this.game = game;
         this.player = player;
@@ -229,13 +234,6 @@ final class Angler {
     void hasten(int most) {
         if (phase == Phase.WAITING) {
             left = Math.min(left, most);
-        }
-    }
-
-    /** Something else happens first: the next bite comes in exactly so many ticks. */
-    void bitesIn(int ticks) {
-        if (phase == Phase.WAITING) {
-            left = ticks;
         }
     }
 
@@ -376,12 +374,21 @@ final class Angler {
      * @return true if the line has to stay in the water
      */
     boolean pull() {
+        if (phase == Phase.WAITING && ticks < slipped + LATE) {
+            // Meant for the fish that has just gone: the line stays for the next one.
+            return true;
+        }
+        if (phase == Phase.WAITING && landed && left <= TRAIL && journal.schooling.learns()) {
+            player.sendActionBar(Texts.text("<yellow>Jeszcze nie! <white>Czekaj, aż spławik zniknie"));
+            return true;
+        }
         if (phase == Phase.BITE) {
             // The click of a player with a slow connection comes later.
             int late = BITE - left - Math.min(4, player.getPing() / 50);
             if (late <= SNAP && journal.can(Skill.ZACIECIE) && !bite.better()) {
                 // In the next tick: the game is still busy with this click and its own line.
                 snapped = true;
+                journal.schooling.hooked(true);
             } else {
                 hooked(late <= QUICK);
             }
@@ -466,13 +473,6 @@ final class Angler {
         double yaw = Math.toRadians(water.getYaw());
         water.add(-Math.sin(yaw) * 3, 0, Math.cos(yaw) * 3);
         water.setY(Harbour.SEA + 0.95);
-        gift(species, water);
-    }
-
-    /** The same for one that leaps out of the water at a place of its own. */
-    void gift(Species species, Location water) {
-        reelIn();
-        endShow();
         caught(Fish.of(species, Optional.empty(), random), water, false, Catch.PLAIN, market(species));
     }
 
@@ -499,15 +499,31 @@ final class Angler {
 
     private void hooked(boolean quick) {
         phase = Phase.FIGHT;
+        journal.schooling.hooked(quick);
         if (bite.better()) {
             Sounds.hook(player, quick);
             jumping(false);
             lands();
             // Also somebody with a full album has to learn this first.
             boolean lesson = journal.tussles == 0;
-            tussle = new Tussle(fish, level, journal.grip(level), journal.rod.power, quick, lesson, random);
+            tussle = new Tussle(
+                    fish,
+                    level,
+                    journal.grip(level),
+                    journal.rod.power,
+                    quick,
+                    lesson,
+                    journal.schooling.moves(),
+                    random);
             scene = new TussleShow(
-                    game, player, fish, tussle, hook, journal.rod, journal.mastery.shines(journal.rod), known);
+                    game,
+                    player,
+                    fish,
+                    tussle,
+                    hook,
+                    journal.rod,
+                    journal.mastery.shines(journal.rod),
+                    journal.schooling);
             return;
         }
         reel = new Reel(bite.pulls(), level, journal.grip(level), quick, fights == 0, journal.rod.power, random);
@@ -669,20 +685,35 @@ final class Angler {
         left = BITE;
         splash(14);
         Sounds.bite(player);
+        call();
+    }
+
+    /** Says that a fish bites, and what to click as long as the player still learns that. */
+    private void call() {
+        Schooling.Call call = journal.schooling.call();
+        boolean big = call == Schooling.Call.BIG;
+        String colour = "";
+        String what = "";
         if (journal.can(Skill.OKO)) {
             // The eye of the angler sees through the water.
-            Rarity rarity = fish.species().rarity;
-            String colour = String.format("<#%06x>", bite.colour());
+            colour = String.format("<#%06x>", bite.colour());
+            what = colour
+                    + (bite.skull().isPresent()
+                            ? "Coś z dna!"
+                            : bite.chest() > 0 ? "Skrzynia!" : fish.species().rarity.label + " ryba!");
+        }
+        if (big) {
             title(
-                    colour + "<b>!",
-                    colour
-                            + (bite.skull().isPresent()
-                                    ? "Coś z dna!"
-                                    : bite.chest() > 0 ? "Skrzynia!" : rarity.label + " ryba!")
-                            + " <white>Kliknij <yellow><b>prawym",
+                    (what.isEmpty() ? "<yellow>" : colour) + "<b>!",
+                    (what.isEmpty() ? "<white>Bierze!" : what) + " <white>Kliknij <yellow><b>prawym",
                     BITE - 6);
-        } else {
-            title("<yellow><b>!", "<white>Bierze! Kliknij <yellow><b>prawym", BITE - 6);
+            return;
+        }
+        if (!what.isEmpty()) {
+            title("", what, BITE - 6);
+        }
+        if (call == Schooling.Call.SMALL) {
+            player.sendActionBar(CLICK);
         }
     }
 
@@ -892,6 +923,7 @@ final class Angler {
             return;
         }
         duel.struck = true;
+        journal.schooling.hooked(true);
         pressed = false;
         wasInside = true;
         wasNervous = false;
@@ -916,6 +948,8 @@ final class Angler {
         if (duel.word == Duel.Word.MISSED) {
             duel = null;
             player.clearTitle();
+            journal.schooling.slipped();
+            slipped = ticks;
             player.sendActionBar(Texts.text("<gray>Odpłynęła. Gdy spławik zniknie, klikaj od razu!"));
             wait(true);
         } else if (duel.word == Duel.Word.OVER) {
@@ -953,6 +987,8 @@ final class Angler {
             fish = null;
             turnsBack();
             player.clearTitle();
+            journal.schooling.slipped();
+            slipped = ticks;
             player.sendActionBar(Texts.text("<gray>Ryba odpłynęła. Klikaj od razu, gdy spławik zniknie."));
             wait(true);
         }

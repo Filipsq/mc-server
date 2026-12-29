@@ -41,14 +41,6 @@ final class AnglerListener implements Listener {
                             "<#8fe9ff>Pod wodą nie łowimy. <white>Naciśnij <yellow>spację<white>, żeby wypłynąć.");
             return;
         }
-        if (game.lessons().dreams(event.getPlayer())) {
-            event.setCancelled(true);
-            return;
-        }
-        if (event.getState() == PlayerFishEvent.State.FISHING && game.lessons().uses(event.getPlayer())) {
-            event.setCancelled(true);
-            return;
-        }
         if (event.getState() == PlayerFishEvent.State.FISHING && !game.boats().mayFish(event.getPlayer())) {
             event.setCancelled(true);
             game.boats().tell(event.getPlayer(), "<yellow>Kapitan nie pozwala teraz łowić z tej łódki.");
@@ -103,7 +95,7 @@ final class AnglerListener implements Listener {
     @EventHandler
     void onHeld(PlayerItemHeldEvent event) {
         Optional<Angler> angler = game.angler(event.getPlayer());
-        if (angler.filter(Angler::busy).isPresent() || game.lessons().dreams(event.getPlayer())) {
+        if (angler.filter(Angler::busy).isPresent()) {
             event.setCancelled(true);
         } else {
             // Whoever takes something else into the hand has seen enough of the fish: the rod comes back first.

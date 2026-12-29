@@ -13,7 +13,20 @@ final class TussleWords {
 
     static final TussleBar.Line PULLED = TussleBar.Line.big(new TussleBar.Word("Szarpnięcie!", PULL));
 
+    /** For somebody who tries to follow an arrow with the keys. */
+    static final TussleBar.Line KEYS = TussleBar.Line.big(white("Nie klawisze! "), yellow("MYSZKA!"));
+
     private TussleWords() {}
+
+    /** An order that waits until the angler has found out what it means. */
+    static TussleBar.Line learn(Order order) {
+        return switch (order) {
+            case LEFT, RIGHT, UP, DOWN -> TussleBar.Line.big(white("Rusz "), yellow("MYSZKĄ "), white(way(order)));
+            case HOLD -> TussleBar.Line.small(white("Trzymaj "), yellow("SPACJĘ"), white(", puść na "), gold("złotym"));
+            case STRIKE -> TussleBar.Line.small(white("Kółko się zamknie? Kliknij "), yellow("LEWYM"));
+            case REEL -> TussleBar.Line.small(white("Zmęczona! Szybko klikaj "), yellow("PRAWYM"));
+        };
+    }
 
     static TussleBar.Line chest(long shells) {
         return TussleBar.Line.big(gold("Skrzynia! "), white("+" + Texts.shells(shells)));

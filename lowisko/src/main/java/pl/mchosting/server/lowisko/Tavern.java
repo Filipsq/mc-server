@@ -124,8 +124,9 @@ final class Tavern {
      */
     static boolean refresh(Journal journal, long day) {
         Tavern tavern = journal.tavern;
-        // The day never goes back, so a clock that is set back gives nothing.
-        if (day <= tavern.day || Tasks.next(journal).isPresent()) {
+        // The day never goes back, so a clock that is set back gives nothing. Whoever still learns has one dish first.
+        boolean learns = !journal.schooling.course().over() && tavern.dishes == 0;
+        if (day <= tavern.day || learns || Tasks.next(journal).isPresent()) {
             return false;
         }
         tavern.day = day;
@@ -134,6 +135,15 @@ final class Tavern {
         release(journal);
         keep(journal);
         return true;
+    }
+
+    /** Before the dishes of a day there is one easy one for somebody who still learns, see {@link Course}. */
+    static void first(Journal journal) {
+        Tavern tavern = journal.tavern;
+        if (tavern.orders.isEmpty()) {
+            tavern.orders.add(new Order(Dish.ZUPA, Island.PORT, null, false));
+            keep(journal);
+        }
     }
 
     /** The same for everybody who knows the same islands: they can talk about it and help each other. */

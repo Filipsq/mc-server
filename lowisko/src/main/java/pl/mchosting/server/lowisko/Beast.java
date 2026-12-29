@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
 import net.kyori.adventure.bossbar.BossBar;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.World;
@@ -350,10 +351,11 @@ final class Beast {
             turnTo(State.BITES);
             foam(1.2);
             Sounds.bigBite(duel.player);
-            duel.player.sendActionBar(Texts.text(""));
+            Schooling.Call call = duel.journal.schooling.call();
+            duel.player.sendActionBar(call == Schooling.Call.SMALL ? Angler.CLICK : Component.empty());
             duel.angler.title(
                     "<gradient:#ffe27a:#ff7a3c><b>WIELKA RYBA!",
-                    "<white>Kliknij <yellow><b>prawym przyciskiem",
+                    call == Schooling.Call.BIG ? "<white>Kliknij <yellow><b>prawym przyciskiem" : "",
                     BITE - 6);
         } else if (clock > 260) {
             miss(duel);

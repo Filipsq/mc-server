@@ -126,7 +126,7 @@ final class Aquarium {
         if (next.isEmpty()) {
             return Shop.Answer.NOT_SOLD;
         }
-        Optional<Purse> left = journal.purse.minus(next.get().price);
+        Optional<Purse> left = journal.purse.minus(Course.price(journal, next.get()));
         if (left.isEmpty()) {
             return Shop.Answer.POOR;
         }

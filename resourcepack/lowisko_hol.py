@@ -20,6 +20,8 @@ FOLDER = "lowisko_hol"
 SIGN, BOX, TOP = 16, 28, 32
 # Pieces of the ring around the sign, and pictures of the ring that closes.
 SEGMENTS, RINGS = 40, 16
+# How much higher or lower than the sign the mouse of the lesson stands, picture after picture.
+MOUSE = (-4, -2, 0, 2, 4)
 # Pixels of the picture for one of the font, in the sign and in its rings.
 FINE, COARSE = 8, 4
 
@@ -120,6 +122,17 @@ def arrow(turn):
     away = 26 * u
     mouse(d, n / 2 + math.cos(a) * away, n / 2 - math.sin(a) * away, 27 * u)
     return image.resize((n // 4, n // 4), Image.LANCZOS)
+
+
+def hand():
+    """The mouse alone, for somebody who has never swung the rod with it: it slides beside the sign."""
+    n = SIGN * FINE * 4
+    image, d = sheet(n, n)
+    u = n / 100
+    d.line([(50 * u, 16 * u), (53 * u, 9 * u), (48 * u, 2 * u)], fill=rgb(INK), width=int(9 * u), joint="curve")
+    d.line([(50 * u, 16 * u), (53 * u, 9 * u), (48 * u, 2 * u)], fill=rgb("#aab8d6"), width=int(4.5 * u), joint="curve")
+    mouse(d, n / 2, 56 * u, 80 * u)
+    return outlined(image, int(2.4 * u), "#ffc93c").resize((n // 4, n // 4), Image.LANCZOS)
 
 
 def key(font, light="#ffffff", deep="#b9c6e0"):
@@ -295,6 +308,9 @@ def build(g):
              "spacja_zlota": key(g.font, "#fff6cf", "#ffc44d")}
     for i, (name, image) in enumerate(signs.items()):
         add(name, image, 0xE100 + i, lower, lower, below=(lower - SIGN) * FINE)
+    for i, up in enumerate(MOUSE):
+        high = lower + max(0, up)
+        add(f"myszka_{i}", hand(), 0xE10B + i, high, lower + up, below=(high - SIGN) * FINE)
     for i in range(SEGMENTS):
         add(f"luk_{i}", segment(i), 0xE120 + i, lower, lower, below=(lower - SIGN) * COARSE)
     for i in range(RINGS):

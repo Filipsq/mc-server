@@ -756,12 +756,6 @@ final class Boats implements Part, Deck, Listener {
                 .orElse(0);
     }
 
-    /** Somebody who is being taught gets the boat only as a present, see {@link CaptainLesson}: until then its slot is empty. */
-    void hold(Player player, boolean back) {
-        game.journal(player)
-                .ifPresent(journal -> player.getInventory().setItem(Hotbar.BOAT, back ? null : item(journal)));
-    }
-
     private ItemStack item(Journal journal) {
         ItemStack item = Vessel.item(game, "lodka_" + journal.boat.id());
         Vessel.colour(item, journal.paintwork.colours(journal.boat));

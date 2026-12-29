@@ -26,6 +26,7 @@ final class TavernTest {
     /** Somebody who has done the first tasks and knows these islands besides the port. */
     private static Journal player(Island... islands) {
         Journal journal = new Journal();
+        journal.schooling.course().finish();
         journal.tasks = Tasks.First.values().length;
         Shop.give(journal, Tasks.FIRST_ROD);
         journal.sights.add(Island.PORT.id());
@@ -67,6 +68,35 @@ final class TavernTest {
         Journal journal = new Journal();
         assertFalse(Tavern.refresh(journal, TODAY));
         assertTrue(journal.tavern.orders().isEmpty());
+        journal.tasks = Tasks.First.values().length;
+        assertFalse(Tavern.refresh(journal, TODAY), "the first dish is part of the lesson");
+        journal.schooling.course().finish();
+        assertTrue(Tavern.refresh(journal, TODAY));
+        assertEquals(3, journal.tavern.open());
+    }
+
+    /** One easy soup of any fish of the port, and with the next day the three dishes everybody has. */
+    @Test
+    void whoStillLearnsCooksOneSoupFirst() {
+        Journal journal = new Journal();
+        journal.net.add(fish(Species.OKON));
+        journal.net.add(fish(Species.REKIN).star(true));
+        Tavern.first(journal);
+        Tavern.first(journal);
+        assertEquals(1, journal.tavern.orders().size());
+        assertTrue(journal.net.getFirst().ordered(), "sell all leaves it for the cook");
+        assertEquals(1, Tavern.plan(journal).getFirst().size(), "the fish with the star is not for him");
+        assertTrue(Tavern.give(journal, 0, random).isEmpty());
+        for (Species species : List.of(Species.MAKRELA, Species.KONIK, Species.FLADRA, Species.DORSZ)) {
+            journal.net.add(fish(species));
+        }
+        assertTrue(Tavern.ready(journal));
+        assertTrue(Tavern.give(journal, 0, random).isPresent());
+        assertEquals(1, journal.net.size());
+        assertEquals(1, journal.tavern.dishes());
+        assertEquals(1, journal.tavern.stamps());
+        Tavern.first(journal);
+        assertEquals(0, journal.tavern.open(), "only one of them");
         journal.tasks = Tasks.First.values().length;
         assertTrue(Tavern.refresh(journal, TODAY));
         assertEquals(3, journal.tavern.open());

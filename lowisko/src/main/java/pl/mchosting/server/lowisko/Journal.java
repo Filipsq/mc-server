@@ -108,6 +108,7 @@ final class Journal {
             "paintwork",
             "offshore",
             "tussles",
+            "schooling",
             "left",
             "races",
             "tavern",
@@ -165,6 +166,9 @@ final class Journal {
 
     /** Fights with the better fish that the player has won, see {@link Tussle}. */
     int tussles;
+
+    /** What the player can do already, and how far the tutorial is. */
+    Schooling schooling = new Schooling();
 
     /** Groundbait and what it is thrown with. */
     Pantry pantry = new Pantry();
@@ -560,6 +564,7 @@ final class Journal {
         out.add("paintwork", paintwork.write());
         out.addProperty("offshore", offshore);
         out.addProperty("tussles", tussles);
+        out.add("schooling", schooling.write());
         out.add("races", races.write());
         out.add("tavern", tavern.write());
         out.add("trophies", trophies.write());
@@ -718,6 +723,14 @@ final class Journal {
         journal.paintwork = Paintwork.read(paintwork);
         journal.offshore = (int) parts.whole("offshore", 0, Integer.MAX_VALUE, 0);
         journal.tussles = (int) parts.whole("tussles", 0, Integer.MAX_VALUE, 0);
+        if (in.has("schooling")) {
+            Parts schooling = new Parts(parts.object("schooling"));
+            journal.schooling = Schooling.read(schooling);
+            parts.repaired += schooling.repaired;
+        } else {
+            boolean played = journal.caught > 0 || journal.sold > 0 || journal.tasks > 0 || journal.home.stage > 0;
+            journal.schooling = Schooling.before(journal.caught, journal.tussles, played);
+        }
         if (in.has("left")) {
             Parts at = new Parts(parts.object("left"));
             int x = (int) at.whole("x", Sea.WEST, Sea.EAST, 0);
@@ -760,6 +773,8 @@ final class Journal {
             Purse before = journal.purse;
             Tasks.settle(journal);
             journal.purse = before;
+            // Nor may it send somebody who knows the game to school again.
+            journal.schooling.course().finish();
         }
         return new Read(journal, parts.repaired, journal.version > VERSION, false);
     }

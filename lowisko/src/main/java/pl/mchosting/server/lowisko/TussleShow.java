@@ -5,7 +5,6 @@ import java.util.ArrayDeque;
 import java.util.Comparator;
 import java.util.Deque;
 import java.util.List;
-import java.util.Map;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -199,11 +198,10 @@ final class TussleShow {
     /** Degrees up or down from which the mouse is put back to the middle, or it would soon not go any farther. */
     private static final float STEEP = 45;
 
-    /** How often a player reads what an order means. */
-    private static final int LESSONS = 2;
-
-    /** Ticks that a word stays below the sign. */
+    /** Ticks that a word stays below the sign, and that about the keys. */
     private static final int WORD = 22;
+
+    private static final int KEYS = 40;
 
     /** The sign is sent anew before it would fade. */
     private static final int AGAIN = 8;
@@ -216,7 +214,7 @@ final class TussleShow {
     private final NamespacedKey hands;
     private final Rod rod;
     private final boolean gold;
-    private final Map<Order, Integer> known;
+    private final Schooling schooling;
     private final Quarry quarry;
     private final Fish fish;
 
@@ -299,7 +297,7 @@ final class TussleShow {
     private boolean idle;
 
     /**
-     * @param known how often this player has followed every order so far
+     * @param schooling what this player can do already
      */
     TussleShow(
             LowiskoPlugin game,
@@ -309,7 +307,7 @@ final class TussleShow {
             FishHook hook,
             Rod rod,
             boolean gold,
-            Map<Order, Integer> known) {
+            Schooling schooling) {
         this.game = game;
         this.player = player;
         this.world = player.getWorld();
@@ -319,7 +317,7 @@ final class TussleShow {
         this.hands = new NamespacedKey(game, "hol");
         this.rod = rod;
         this.gold = gold;
-        this.known = known;
+        this.schooling = schooling;
         this.pictures = player.hasResourcePack();
         this.home = player.getLocation();
         Location water = hook.getLocation();
@@ -524,7 +522,8 @@ final class TussleShow {
         Location eyes = place.clone();
         if (fight.phase() == Tussle.Phase.ASKS) {
             Order order = fight.order();
-            eyes.setYaw(eyes.getYaw() - ASIDE * order.x);
+            // They would go the other way than the mouse, which nobody understands who sees it for the first time.
+            eyes.setYaw(eyes.getYaw() - (fight.stands() ? 0 : ASIDE * order.x));
             eyes.setPitch(eyes.getPitch() + (order == Order.UP ? DEEPER : 0));
             if (order == Order.HOLD) {
                 eyes = beside();
@@ -665,11 +664,17 @@ final class TussleShow {
         pitch = look.getPitch();
         int late = Math.min(6, player.getPing() / 50 + 1);
         boolean swings = fight.phase() == Tussle.Phase.ASKS && fight.order().swings();
-        if (lens != null && blind == 0 && !swings && Math.abs(pitch) > STEEP) {
+        if (lens != null && blind == 0 && (!swings || fight.stands()) && Math.abs(pitch) > STEEP) {
             player.setRotation(yaw, 0);
             blind = late + 3;
         }
         Input input = player.getCurrentInput();
+        if (swings
+                && fight.stands()
+                && (input.isLeft() || input.isRight() || input.isForward() || input.isBackward())) {
+            words = TussleWords.KEYS;
+            until = ticks + KEYS;
+        }
         Tussle.Hand hand =
                 new Tussle.Hand(right, up, pressed || input.isJump() || input.isSneak(), struck, reeled, late);
         pressed = false;
@@ -688,8 +693,9 @@ final class TussleShow {
         if (lens != null) {
             follow();
         }
-        int times = known.merge(order, 1, Integer::sum);
-        words = TussleWords.order(order, fight.chest(), fight.last(), times <= LESSONS);
+        words = fight.stands()
+                ? TussleWords.learn(order)
+                : TussleWords.order(order, fight.chest(), fight.last(), !schooling.knows(order));
         until = Integer.MAX_VALUE;
     }
 
@@ -704,6 +710,9 @@ final class TussleShow {
         }
         if (fight.won()) {
             return;
+        }
+        if (fight.grade() != Tussle.Grade.MISSED) {
+            schooling.moved(fight.order());
         }
         switch (fight.grade()) {
             case PERFECT -> {
@@ -939,10 +948,13 @@ final class TussleShow {
 
     private void draw() {
         if (ticks >= until) {
-            words = TussleBar.Line.EMPTY;
+            // Whoever has tried the keys reads again what to do.
+            words = fight.phase() == Tussle.Phase.ASKS && fight.stands()
+                    ? TussleWords.learn(fight.order())
+                    : TussleBar.Line.EMPTY;
             until = Integer.MAX_VALUE;
         }
-        Component now = pictures ? painted(TussleBar.sign(fight), FONT) : plain();
+        Component now = pictures ? painted(TussleBar.sign(fight, ticks), FONT) : plain();
         boolean other = !words.equals(shown);
         if (other) {
             shown = words;

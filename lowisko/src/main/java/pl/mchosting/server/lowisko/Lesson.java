@@ -42,20 +42,6 @@ abstract class Lesson {
      */
     abstract boolean tick();
 
-    /** Whether the player is somewhere else than where they seem to be: then the rod and the map of the sea rest. */
-    boolean dreams() {
-        return false;
-    }
-
-    /**
-     * The player has pulled the rod to cast it.
-     *
-     * @return true if that meant something else in this lesson, and the line stays on the rod
-     */
-    boolean uses() {
-        return false;
-    }
-
     /** The fish that takes the hook next, empty for whatever swims there. Asked at every bite, so a missed one comes again. */
     Optional<Species> wants() {
         return Optional.empty();

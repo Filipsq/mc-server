@@ -78,6 +78,7 @@ class PanelTest {
     @Test
     void theTavernTakesThePlaceOfTheFirstTasks() {
         Journal journal = new Journal();
+        journal.schooling.course().finish();
         journal.tasks = Tasks.First.values().length;
         int without = board(journal, false).size();
         Tavern.refresh(journal, 20_814);

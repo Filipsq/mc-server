@@ -26,10 +26,7 @@ final class Lessons implements Part {
 
     /** What there is to choose from. */
     enum Kind {
-        STRZALKI(ArrowLesson::new),
-        KAPITAN(CaptainLesson::new),
-        MALY(CalfLesson::new),
-        SZTORM(StormLesson::new);
+        STRZALKI(ArrowLesson::new);
 
         private final Maker maker;
 
@@ -58,11 +55,6 @@ final class Lessons implements Part {
         return Optional.ofNullable(lessons.get(player.getUniqueId()));
     }
 
-    /** See {@link Lesson#dreams}. */
-    boolean dreams(Player player) {
-        return of(player).filter(Lesson::dreams).isPresent();
-    }
-
     /** See {@link Lesson#wants}. */
     Optional<Species> wants(Player player) {
         return of(player).flatMap(Lesson::wants);
@@ -71,11 +63,6 @@ final class Lessons implements Part {
     /** Whether the board at the side is away, see {@link Lesson#board}. */
     boolean hidesBoard(Player player) {
         return of(player).filter(lesson -> !lesson.board()).isPresent();
-    }
-
-    /** See {@link Lesson#uses}. */
-    boolean uses(Player player) {
-        return of(player).filter(Lesson::uses).isPresent();
     }
 
     private void begin(Player player, Kind kind) {

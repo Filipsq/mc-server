@@ -63,7 +63,6 @@ final class Lens {
     private Location to;
     private Supplier<Location> head;
     private int begun;
-    private int cuts = -PIECE;
     private int lasts = 1;
 
     private Lens(Plugin plugin, Player player) {
@@ -143,19 +142,6 @@ final class Lens {
         }
     }
 
-    /** A cut: the eyes are at another place at once and do not fly there. */
-    void cut(Location eyes) {
-        if (step == Step.BACK || step == Step.GONE) {
-            return;
-        }
-        rail.setTeleportDuration(0);
-        glide(eyes.clone().subtract(0, EYES, 0), 1);
-        if (step == Step.LOOKS) {
-            move(1);
-        }
-        cuts = ticks;
-    }
-
     /**
      * Back into the head of the player.
      *
@@ -180,9 +166,6 @@ final class Lens {
 
     void tick() {
         ticks++;
-        if (ticks - cuts == PIECE) {
-            rail.setTeleportDuration(SMOOTH);
-        }
         if (step == Step.GONE) {
             return;
         }
