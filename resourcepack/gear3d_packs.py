@@ -634,11 +634,12 @@ def explorer_pack():
     # straps that hang from its open lid
     for s in (-1, 1):
         hanging(p, "leather", ((s * 2.6, -2.8, -6.2), (s * 2.7, -3.6, -6.75), (s * 2.95, -6.6, -6.95)), 0.95)
-    # the blanket
-    rolled(p, "cherrywool", ("#700818", "#e8505c"), (-5.0, -12.9, -3.9), (5.0, -12.9, -3.9), 1.35, paint=coat_of([("#ffffff", lambda x, y, z: (np.abs(np.abs(np.abs(x) - 4.0) - 0.42) < 0.17) * 1.0)], 135))
+    # the blanket: behind the bag, where a leg that swings back does not reach it
+    low, back, thick = -11.1, -6.6, 1.2
+    rolled(p, "cherrywool", ("#700818", "#e8505c"), (-5.0, low, back), (5.0, low, back), thick, paint=coat_of([("#ffffff", lambda x, y, z: (np.abs(np.abs(np.abs(x) - 4.0) - 0.42) < 0.17) * 1.0)], 135))
     for s in (-1, 1):
-        rope(p, "leather", [(s * 2.4, -12.9 + math.cos(a) * 1.48, -3.9 - math.sin(a) * 1.48) for a in np.linspace(0, 2 * math.pi, 10, False)], 0.85, 0.3, (s, 0, 0), True, edge=0.7)
-        p.box("gold", (s * 2.4, -12.7, -5.45), (1.15, 0.8, 0.3), edge=0.8)
+        rope(p, "leather", [(s * 2.4, low + math.cos(a) * (thick + 0.13), back - math.sin(a) * (thick + 0.13)) for a in np.linspace(0, 2 * math.pi, 10, False)], 0.85, 0.3, (s, 0, 0), True, edge=0.7)
+        p.box("gold", (s * 2.4, low + 0.2, back - thick - 0.2), (1.15, 0.8, 0.3), edge=0.8)
     # the map, a coil of rope, the lantern
     a, b = np.array((3.0, -6.4, -4.4)), np.array((4.9, 4.2, -4.6))
     rolled(p, "parchment", ("#8c5c20", "#fce4b0"), a, b, 0.92)
@@ -646,15 +647,15 @@ def explorer_pack():
     p.round("cherry", a + way * 8.0, 1.0, 0.7, along(way, (0, 0, -1)))
     p.box("gold", a + way * 8.0 + (0.1, 0, -1.0), (0.7, 0.7, 0.4), along(way, (0, 0, -1)) @ turned(0, 0, 45), edge=0.6)
     rope(p, "leather", ((4.35, -5.4, -4.9), (4.2, -5.2, -5.3), (3.2, -5.0, -5.6)), 0.7, 0.3, (0, 0, -1), edge=0.7)
-    coil = np.array((-4.55, -7.2, -4.0))
-    k = along((0, 1, 0), (-0.94, 0, -0.34))
+    coil = np.array((-3.85, -7.0, -5.3))
+    k = along((0, 1, 0), (-0.8, 0, -0.6))
     for i, r in enumerate((1.75, 1.5, 1.7)):
         rope(p, "straw", [coil + k @ np.array((math.sin(a) * r, math.cos(a) * r, 0.36 * i - 0.1)) for a in np.linspace(0, 2 * math.pi, 9, False) + 0.3 * i], 0.42, 0.42, k[:, 2], True, edge=0.8)
     rope(p, "leather", (coil + k @ (0, 2.3, 0.2), coil + k @ (0, 1.0, 0.75)), 0.6, 0.3, k[:, 2], edge=0.6)
-    rope(p, "copper", ((3.9, -4.4, -5.3), (4.9, -4.0, -6.2), (4.9, -4.5, -6.6)), 0.34, 0.34, (1, 0, 0), edge=0.8)
-    lantern(p, (4.9, -4.7, -6.5), 1.45)
+    rope(p, "copper", ((3.7, -4.4, -5.6), (4.4, -4.0, -6.9), (4.4, -4.5, -7.4)), 0.34, 0.34, (1, 0, 0), edge=0.8)
+    lantern(p, (4.4, -4.7, -7.3), 1.45)
     # leaves
-    for (x, y, z), size, turn, out, tones in (((0.4, -4.9, -6.62), 2.1, 24, (0.05, 0.15, -1), ("#8c1c08", "#f05818", "#ffb04c")), ((2.5, -11.2, -6.9), 1.9, 150, (0.2, 0.3, -1), ("#a05408", "#ffb81c", "#fff080")), ((-3.9, -10.6, -5.6), 1.9, -40, (-0.7, 0.2, -0.7), ("#7c1010", "#d8242c", "#ff8068"))):
+    for (x, y, z), size, turn, out, tones in (((0.4, -4.9, -6.62), 2.1, 24, (0.05, 0.15, -1), ("#8c1c08", "#f05818", "#ffb04c")), ((0.3, -10.9, -7.95), 1.9, 150, (0.1, 0.3, -1), ("#a05408", "#ffb81c", "#fff080")), ((-3.7, -9.2, -6.0), 1.8, -40, (-0.6, 0.2, -0.8), ("#7c1010", "#d8242c", "#ff8068"))):
         p.picture(maple(tones), (x, y, z), (size, size, 0.0), along((math.sin(math.radians(turn)), math.cos(math.radians(turn)), 0.01), -np.array(out)), sides="ns", light=3)
     # the fox: neck, scarf, paws
     white = ("#ffffff", lambda x, y, z: ((z < -4.6) & (np.abs(x) < 1.4)) * 1.0)

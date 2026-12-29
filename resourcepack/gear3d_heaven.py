@@ -139,6 +139,7 @@ def heaven_armour():
     p.box("pearl", (0, 12.8, 0), (9.85, 0.6, 6.45))
     p.round("gold", (0, 12.8, -3.5), 1.9, 0.9, (90, 0, 0))
     p.gem((0, 12.8, -4.0), 2.0, (0, 0, 0), "azure", light=15)
+    cloth = len(p.boxes)
     for x, y, z in ((-1.55, -14, 0.15), (0, 0, 0), (1.55, 14, 0.15)):
         p.picture(tabard(rnd, round((x + 2.3) / 4.6 * 18.4 - 3.07), 6), (x, 7.7, -4.1 + z), (1.62, 8.4, 0.5), (4, y, 0), sides="nsew")
     for z in (-1.9, 0.0, 1.9):
@@ -146,6 +147,7 @@ def heaven_armour():
     p.slice(quill(rnd, 5.6, 2.4), (3.9, 12.1, -3.1), (0.14, -1, -0.1), (0.2, 0.1, -1), 0.45, pair=True, lift=4)
     for x, long in ((1.2, 6.4), (3.4, 5.8)):
         p.slice(quill(rnd, long, 2.5), (x, 12.1, 3.2), (0.06, -1, 0.06), (x * 0.05, 0.1, 1), 0.45, pair=True)
+    p.skirt(cloth)
     # the back lies flat, so that a cape and wings fit over it
     p.box("pearl", (0, 18.4, 2.35), (8.2, 10.4, 0.7))
     p.box("pearl", (2.2, 19.4, 2.62), (3.7, 7.0, 0.6), (0, 0, 0), True, rim=("gold", "udew", 1))

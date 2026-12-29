@@ -44,7 +44,7 @@ class WingPoseTest {
     void walkingMovesThemGently() {
         for (long tick = 0; tick < 40; tick++) {
             WingPose pose = WingPose.of(0.2, 0, false, false, tick);
-            assertEquals(0.5f, pose.fold());
+            assertEquals(WingPose.WALKS, pose.fold());
             assertTrue(pose.lift() >= 0.01 && pose.lift() <= 0.15);
         }
     }

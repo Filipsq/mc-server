@@ -197,6 +197,7 @@ def rainbow_armour():
     p.round("gold", (0, 12.8, -3.5), 2.0, 0.8, (90, 0, 0))
     outlined(p, star(15), (0, 12.9, -4.2), 3.7, np.eye(3), 0.6, light=12)
     # ribbons of the skirt, once around in all the colours
+    ribbons = len(p.boxes)
     for i in range(7):
         x = -3.9 + 1.3 * i
         edge = abs(x) / 3.9
@@ -210,6 +211,7 @@ def rainbow_armour():
         for s in (-1, 1):
             k = turned(0, -90 * s, 0) @ turned(-9 - 2.5 * (i % 2), 0, -z * 2.4 * s)
             ribbon(p, np.array((s * (5.0 + 0.18 * (i % 2)), 12.2, z)), k, (1, 3, 4, 6)[i] if s > 0 else (5, 4, 2, 0)[i], 1.5, 7.2)
+    p.skirt(ribbons)
     # the back lies flat, so that a cape and wings fit over it
     p.box("opal", (0, 18.4, 2.35), (8.2, 10.4, 0.7))
     p.box("opal", (2.2, 19.4, 2.62), (3.7, 7.0, 0.6), (0, 0, 0), True, rim=("gold", "udew", 1))
@@ -345,6 +347,7 @@ def rainbow_cape():
     rnd = p.rnd
     place, at = drape(p, sky(rnd, 60, 80))
     centre = np.array((8.6, 17.4))
+    p.part = "2"  # the arc hangs in one piece on the middle board, though it reaches over the joints
     for i in range(7):
         r, wide = 14.0 - i * 1.12, 1.16
         n = 9
@@ -357,7 +360,8 @@ def rainbow_cape():
             spot, out = at(x, y, 1.0 + 0.16 * (6 - i) + 0.05 * (j % 2))
             m = turned(-math.degrees(math.atan2(out[1], out[2])), 0, 0)
             p.box(f"hue{i}", spot, (wide, 2 * (r + wide / 2) * math.tan(math.radians(4.5)) + 0.05, 1.0), m @ turned(0, 0, math.degrees(a)), light=6, edge=0.4)
-    for x, y, size, off in ((-3.4, 17.0, 1.5, 2.2), (-5.6, 18.4, 1.0, 2.0), (4.9, 5.6, 1.05, 2.1), (-3.7, 3.4, 0.95, 1.6), (4.6, 14.6, 1.0, 1.7)):
+    p.part = ""
+    for x, y, size, off in ((-3.4, 17.0, 1.5, 2.9), (-5.6, 18.4, 1.0, 2.0), (4.9, 5.6, 1.05, 2.1), (-3.7, 3.4, 0.95, 1.6), (4.6, 14.6, 1.0, 1.7)):
         spot, out = at(x, y, off)
         puff(p, spot, size, turned(-math.degrees(math.atan2(out[1], out[2])), 0, 0) @ turned(0, 180 if x > 0 else 0, 0))
     for i in range(8):  # feathers under the hem
