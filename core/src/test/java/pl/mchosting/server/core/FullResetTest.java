@@ -36,6 +36,10 @@ class FullResetTest {
                     + "tutorial-done=true\ndaily.last=2027-01-30\ndaily.streak=4\nstat.spleef.games=7\n"
                     + "cosmetics=aura.ogien,smecz.slad.ogien\nworn.aura=aura.ogien\n";
     private static final Instant RESET_DAY = Instant.parse("2027-01-31T07:00:00Z");
+    /** The copy that a reset at that time makes, and its name until the reset is done. */
+    private static final String COPY = "2027-01-31_070000_przed-resetem.zip";
+
+    private static final String NOT_DONE = "2027-01-31_070000_przed-resetem_nieudane.zip";
 
     @TempDir
     Path server;
@@ -217,8 +221,10 @@ class FullResetTest {
         Map<String, String> before = everything();
         run("reset", "2027-01-31", RESET_DAY);
         Path copies = core.resolve("kopie-resetu");
-        // As if it had died while writing: the mark is there, and so is a file that was being written.
-        write(copies.resolve("w-toku.txt"), "2027-01-31_070000_przed-resetem.zip");
+        // As if it had died while writing: the copy does not count yet, the mark is there, and so is a
+        // file that was being written.
+        Files.move(copies.resolve(COPY), copies.resolve(NOT_DONE));
+        write(copies.resolve("w-toku.txt"), NOT_DONE);
         write(playerFile.resolveSibling(playerFile.getFileName() + ".reset-tmp"), "half");
 
         assertTrue(FullReset.wanted(core));
@@ -226,18 +232,96 @@ class FullResetTest {
 
         assertEquals(before, everything());
         assertFalse(FullReset.wanted(core));
+        // It never happened, so it can neither be undone nor stand in the way of the next one.
+        expect(REFUSED, run("cofnij", "2027-01-31", RESET_DAY.plusSeconds(400)));
+        expect(OK, run("reset", "2027-01-31", RESET_DAY.plusSeconds(500)));
+    }
+
+    @Test
+    void aServerThatDiedRightAfterTheResetStaysReset() throws IOException {
+        run("reset", "2027-01-31", RESET_DAY);
+        Map<String, String> after = everything();
+        write(core.resolve("kopie-resetu/w-toku.txt"), NOT_DONE);
+
+        expect(OK, reset(RESET_DAY.plusSeconds(300)).run());
+
+        assertEquals(after, everything());
+        assertFalse(FullReset.wanted(core));
+        expect(OK, run("cofnij", "2027-01-31", RESET_DAY.plusSeconds(400)));
+    }
+
+    @Test
+    void aCopyMadeJustBeforeTheServerDiedDoesNotCount() throws IOException {
+        run("reset", "2027-01-31", RESET_DAY);
+        run("cofnij", "2027-01-31", RESET_DAY.plusSeconds(60));
+        Files.move(
+                core.resolve("kopie-resetu").resolve(COPY),
+                core.resolve("kopie-resetu").resolve(NOT_DONE));
+        Files.delete(core.resolve("kopie-resetu/2027-01-31_070100_przed-cofnieciem.zip"));
+
+        expect(REFUSED, run("cofnij", "2027-01-31", RESET_DAY.plusSeconds(120)));
+        expect(OK, run("reset", "2027-01-31", RESET_DAY.plusSeconds(180)));
     }
 
     @Test
     void aCopyThatCannotBePutBackStopsTheServerAndIsTriedAgain() throws IOException {
         run("reset", "2027-01-31", RESET_DAY);
         Path copies = core.resolve("kopie-resetu");
-        write(copies.resolve("2027-01-31_070000_przed-resetem.zip"), "not a zip");
-        write(copies.resolve("w-toku.txt"), "2027-01-31_070000_przed-resetem.zip");
+        Files.delete(copies.resolve(COPY));
+        write(copies.resolve("w-toku.txt"), NOT_DONE);
 
         expect(FullReset.Result.BROKEN, reset(RESET_DAY.plusSeconds(300)).run());
+        write(copies.resolve(NOT_DONE), "not a zip");
+        expect(FullReset.Result.BROKEN, reset(RESET_DAY.plusSeconds(600)).run());
 
         assertTrue(FullReset.wanted(core));
+    }
+
+    @Test
+    void undoKeepsWhatWasBoughtInsideTheGamesSince() throws IOException {
+        plan = new ResetPlan("MchostingGra")
+                .wipeFiles("wyniki.txt", "wyniki")
+                .keepFiles("mapa.yml", "mapa")
+                .editFiles(
+                        "torba.txt",
+                        "torba",
+                        old -> Optional.of(bought(old)),
+                        (saved, now) -> (text(saved) + "+" + text(bought(now))).getBytes(StandardCharsets.UTF_8))
+                .editOnPlayers("gra:poziom", "poziom", old -> Optional.of("1"))
+                .editOnPlayers(
+                        "gra:stroj",
+                        "stroje",
+                        old -> old.startsWith("kupiony") ? Optional.of(old) : Optional.empty(),
+                        (saved, now) -> saved + "+" + now)
+                .wipeOnWorlds("gra:*", "tablica");
+        write(game.resolve("torba.txt"), "stare");
+        String other = "99999999-2222-3333-4444-555555555555";
+        Path otherFile = playerFile.resolveSibling(other + ".dat");
+        nbt(otherFile, "BukkitValues", Map.of("gra:poziom", "3"));
+        run("reset", "2027-01-31", RESET_DAY);
+        write(game.resolve("torba.txt"), "kupione");
+        nbt(playerFile, "BukkitValues", Map.of("gra:poziom", "2", "gra:stroj", "kupiony"));
+        nbt(otherFile, "BukkitValues", Map.of("gra:poziom", "2", "gra:stroj", "kupiony"));
+
+        expect(OK, run("cofnij", "2027-02-01", RESET_DAY.plusSeconds(86_400)));
+
+        assertEquals("stare+kupione", Files.readString(game.resolve("torba.txt")));
+        assertEquals(
+                Map.of("gra:poziom", "7", "gra:stroj", "zloty+kupiony", "inny:klucz", "a"),
+                values(playerFile, "BukkitValues"));
+        assertEquals(Map.of("gra:poziom", "3", "gra:stroj", "kupiony"), values(otherFile, "BukkitValues"));
+    }
+
+    @Test
+    void undoStillWorksWhenASaveOfNowIsDamaged() throws IOException {
+        run("reset", "2027-01-31", RESET_DAY);
+        write(core.resolve("profiles/" + PLAYER + ".properties"), "schema=1\nxp=zle\n");
+
+        FullReset.Outcome outcome = run("cofnij", "2027-01-31", RESET_DAY.plusSeconds(60));
+
+        expect(OK, outcome);
+        assertTrue(says(outcome, "wraca bez zakupów"), outcome.toString());
+        assertEquals("900", profile().get("xp"));
     }
 
     @Test
@@ -254,6 +338,15 @@ class FullResetTest {
                         .run());
 
         assertEquals(before, everything());
+    }
+
+    /** What the made-up game leaves in its bag: only what was bought. */
+    private static byte[] bought(byte[] bag) {
+        return text(bag).startsWith("kupione") ? bag : new byte[0];
+    }
+
+    private static String text(byte[] file) {
+        return new String(file, StandardCharsets.UTF_8);
     }
 
     private static void expect(FullReset.Result result, FullReset.Outcome outcome) {

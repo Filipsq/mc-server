@@ -53,6 +53,52 @@ class LegendyResetTest {
     }
 
     @Test
+    void aLevelPaidWithMcoinsStaysAlsoAfterAnAdminEmptiedTheSatchel() {
+        Satchel satchel = new Satchel();
+        satchel.buy(Ware.STRENGTH_TALISMAN, 3000, true, 1, 1);
+        satchel.empty();
+        satchel.buy(Ware.STRENGTH_TALISMAN, 100, false, 2, 1);
+
+        Satchel left = Satchel.load(LegendyReset.satchel(satchel.save()).orElseThrow());
+
+        assertEquals(1, left.level(Ware.STRENGTH_TALISMAN));
+    }
+
+    @Test
+    void undoAddsWhatMcoinsPaidForSince() {
+        Satchel before = new Satchel();
+        before.buy(Ware.LUCK_TALISMAN, 100, false, 1, 1);
+        before.buy(Ware.LUCK_TALISMAN, 12000, true, 2, 1);
+        before.buy(Ware.EGGS, 20, false, 3, 1);
+        Satchel now = Satchel.load(LegendyReset.satchel(before.save()).orElseThrow());
+        while (now.freeEgg()) {}
+        now.buy(Ware.LUCK_TALISMAN, 300, false, 4, 2);
+        now.buy(Ware.ARMOR_TALISMAN, 3000, true, 5, 2);
+        now.buy(Ware.EGGS, 20, false, 6, 2);
+
+        String saved = LegendyReset.satchelBack(before.save(), now.save());
+
+        Satchel after = Satchel.load(saved);
+        assertEquals(3, after.level(Ware.LUCK_TALISMAN), "two levels from before and the one bought since");
+        assertEquals(0, after.level(Ware.ARMOR_TALISMAN), "crystals were of the progress that goes");
+        assertEquals(2 * before.left(Ware.EGGS), after.left(Ware.EGGS));
+        assertEquals(440, after.spentMcoins());
+        assertEquals(12000, after.spentCrystals());
+        assertEquals(5, after.purchases().size());
+        assertEquals(6, after.purchases().getFirst().minute());
+        assertEquals(before.save(), LegendyReset.satchelBack(before.save(), before.save()));
+
+        Roster roster = new Roster();
+        roster.gems = 9000;
+        roster.clover = 1;
+        Roster later = new Roster();
+        later.clover = 4;
+        Roster both = Roster.load(LegendyReset.rosterBack(roster.save(), later.save()));
+        assertEquals(9000, both.gems);
+        assertEquals(4, both.clover);
+    }
+
+    @Test
     void weaponsAndArmourGoAndSettingsStay() {
         CombatData.load();
         Loadout loadout = Loadout.load(null, CombatData.armory());

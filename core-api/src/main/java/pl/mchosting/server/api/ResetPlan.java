@@ -38,10 +38,13 @@ public final class ResetPlan {
         Optional<T> of(T old) throws Exception;
     }
 
-    /** What comes back when the reset is undone, made of the saved file and the one that is there now. */
+    /**
+     * What comes back when the reset is undone, made of what it took and what is there now: the old
+     * progress, with everything that was bought with mcoins since.
+     */
     @FunctionalInterface
-    public interface Undo {
-        byte[] of(byte[] saved, byte[] now) throws Exception;
+    public interface Undo<T> {
+        T of(T saved, T now) throws Exception;
     }
 
     /** What happens to the things a rule is about. */
@@ -59,7 +62,7 @@ public final class ResetPlan {
      * @param edit only for {@link Fate#EDIT}, otherwise null
      * @param undo null when undoing brings the saved file back as it was
      */
-    public record Files(Pattern path, String what, Fate fate, Edit<byte[]> edit, Undo undo) {}
+    public record Files(Pattern path, String what, Fate fate, Edit<byte[]> edit, Undo<byte[]> undo) {}
 
     /**
      * A rule for keys in the {@code PersistentDataContainer} of players or worlds.
@@ -67,8 +70,9 @@ public final class ResetPlan {
      * @param space the part of the key before the colon, which tells whose it is
      * @param key matches the whole key, {@code space:name}
      * @param edit only for {@link Fate#EDIT}, which works on texts, otherwise null
+     * @param undo null when undoing brings the saved text back as it was
      */
-    public record Keys(String space, Pattern key, String what, Fate fate, Edit<String> edit) {}
+    public record Keys(String space, Pattern key, String what, Fate fate, Edit<String> edit, Undo<String> undo) {}
 
     private final String plugin;
     private final List<Files> files = new ArrayList<>();
@@ -98,7 +102,7 @@ public final class ResetPlan {
     }
 
     /** Like {@link #editFiles(String, String, Edit)}, for files that must not simply come back when it is undone. */
-    public ResetPlan editFiles(String path, String what, Edit<byte[]> edit, Undo undo) {
+    public ResetPlan editFiles(String path, String what, Edit<byte[]> edit, Undo<byte[]> undo) {
         files.add(new Files(
                 pattern(path),
                 what,
@@ -110,27 +114,34 @@ public final class ResetPlan {
 
     /** These keys saved on players stay. In {@code key}, {@code *} is anything. */
     public ResetPlan keepOnPlayers(String key, String what) {
-        playerKeys.add(keys(key, what, Fate.KEEP, null));
+        playerKeys.add(keys(key, what, Fate.KEEP, null, null));
         return this;
     }
 
     public ResetPlan wipeOnPlayers(String key, String what) {
-        playerKeys.add(keys(key, what, Fate.WIPE, null));
+        playerKeys.add(keys(key, what, Fate.WIPE, null, null));
         return this;
     }
 
     public ResetPlan editOnPlayers(String key, String what, Edit<String> edit) {
-        playerKeys.add(keys(key, what, Fate.EDIT, Objects.requireNonNull(edit, "edit")));
+        playerKeys.add(keys(key, what, Fate.EDIT, Objects.requireNonNull(edit, "edit"), null));
+        return this;
+    }
+
+    /** Like {@link #editOnPlayers(String, String, Edit)}, for keys that hold things bought with mcoins. */
+    public ResetPlan editOnPlayers(String key, String what, Edit<String> edit, Undo<String> undo) {
+        playerKeys.add(
+                keys(key, what, Fate.EDIT, Objects.requireNonNull(edit, "edit"), Objects.requireNonNull(undo, "undo")));
         return this;
     }
 
     public ResetPlan keepOnWorlds(String key, String what) {
-        worldKeys.add(keys(key, what, Fate.KEEP, null));
+        worldKeys.add(keys(key, what, Fate.KEEP, null, null));
         return this;
     }
 
     public ResetPlan wipeOnWorlds(String key, String what) {
-        worldKeys.add(keys(key, what, Fate.WIPE, null));
+        worldKeys.add(keys(key, what, Fate.WIPE, null, null));
         return this;
     }
 
@@ -183,6 +194,11 @@ public final class ResetPlan {
         };
     }
 
+    /** An undo of such a file, given the keys of both. */
+    public static Undo<byte[]> undoProperties(Undo<Map<String, String>> undo) {
+        return (saved, now) -> writeProperties(undo.of(readProperties(saved), readProperties(now)));
+    }
+
     /** @throws IOException when it is not UTF-8 */
     public static Map<String, String> readProperties(byte[] file) throws IOException {
         Properties properties = new Properties();
@@ -215,12 +231,12 @@ public final class ResetPlan {
         return text.toString().getBytes(StandardCharsets.UTF_8);
     }
 
-    private static Keys keys(String key, String what, Fate fate, Edit<String> edit) {
+    private static Keys keys(String key, String what, Fate fate, Edit<String> edit, Undo<String> undo) {
         int colon = key.indexOf(':');
         if (colon < 1 || key.substring(0, colon).contains("*")) {
             throw new IllegalArgumentException("a key needs its namespace: " + key);
         }
-        return new Keys(key.substring(0, colon), pattern(key), what, fate, edit);
+        return new Keys(key.substring(0, colon), pattern(key), what, fate, edit, undo);
     }
 
     private static Pattern pattern(String text) {

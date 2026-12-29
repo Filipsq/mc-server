@@ -31,7 +31,10 @@ final class ResetSurvey {
     /** Our plugins and their folders are all called this way. */
     private static final String OURS = "Mchosting";
     /** Where the game keeps the saves of players, in the folder of the main world. */
-    private static final String PLAYERS = "players/data";
+    static final String PLAYERS = "players/data";
+
+    /** The part of such a save that belongs to plugins. */
+    static final String PLAYER_KEYS = "BukkitValues";
 
     private static final Pattern PLAYER_FILE = Pattern.compile("[0-9a-fA-F-]{36}\\.dat(_old)?");
     private static final String WORLD_FILE = "persistent_data_container.dat";
@@ -219,7 +222,7 @@ final class ResetSurvey {
             if (name.endsWith(".dat")) {
                 players++;
             }
-            keys(file, "BukkitValues", ResetPlan::playerKeys, "zapis gracza " + name);
+            keys(file, PLAYER_KEYS, ResetPlan::playerKeys, "zapis gracza " + name);
         }
     }
 
@@ -298,7 +301,9 @@ final class ResetSurvey {
         }
         String space = key.substring(0, Math.max(0, key.indexOf(':')));
         if (ours(space)) {
-            problems.add(where + ": nieznany klucz " + key + ", żaden plan resetu go nie wymienia");
+            // Said once, however many players have it.
+            problems.add("nieznany klucz " + key + ", żaden plan resetu go nie wymienia");
+            details.add(where + ": nieznany klucz " + key);
         } else {
             notes.add("Obcy klucz " + key + " (nie nasz plugin), nie ruszam");
         }

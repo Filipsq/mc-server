@@ -37,7 +37,8 @@ final class LowyReset {
                 .editFiles(
                         "gracze/*.properties",
                         "zapisy łowców (klasy, dodatki, ślady, klucze i dopalacze zostają)",
-                        ResetPlan.properties(LowyReset::fresh))
+                        ResetPlan.properties(LowyReset::fresh),
+                        ResetPlan.undoProperties(LowyReset::undone))
                 .wipeFiles("gracze/*.tmp", "niedokończone zapisy łowców")
                 .keepFiles(LowyRace.FILE, "wyniki konkursów o Premium")
                 .keepFiles("skrzynki.yml", "ustawienia skrzynek i cen")
@@ -57,6 +58,15 @@ final class LowyReset {
         }
         return Optional.of("w " + LowyRace.FILE + " nie ma zwycięzcy konkursu o Premium do 15 stycznia (linia "
                 + LAST_CONTEST + "…)");
+    }
+
+    /** The hunter of before the reset. It took nothing that was bought, so the save of now knows all of that better. */
+    static Map<String, String> undone(Map<String, String> saved, Map<String, String> now) {
+        Map<String, String> both = new TreeMap<>(saved);
+        for (String key : BOUGHT) {
+            if (now.containsKey(key)) both.put(key, now.get(key));
+        }
+        return both;
     }
 
     /** A new hunter who still has what they bought; without a save when that is nothing. */

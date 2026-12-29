@@ -106,6 +106,25 @@ class LowyResetTest {
     }
 
     @Test
+    void undoBringsProgressBackAndKeepsWhatWasBoughtSince() {
+        Map<String, String> before = new HashMap<>(HunterCodec.encode(Hunter.fresh()));
+        before.putAll(Map.of("money", "500", "weapon", "SNAJPERKA", "classes", "BOGACZ:2", "keys", "zlota:2"));
+        Map<String, String> now = new HashMap<>(LowyReset.fresh(before).orElseThrow());
+        now.putAll(Map.of("money", "7", "range", "9", "classes", "BOGACZ:2,KUPIEC:1", "class", "KUPIEC"));
+        now.put("extras", "FINAL:1");
+
+        Map<String, String> after = LowyReset.undone(before, now);
+
+        assertEquals("500", after.get("money"));
+        assertEquals("SNAJPERKA", after.get("weapon"));
+        assertEquals(before.get("range"), after.get("range"));
+        assertEquals("BOGACZ:2,KUPIEC:1", after.get("classes"));
+        assertEquals("KUPIEC", after.get("class"));
+        assertEquals("FINAL:1", after.get("extras"));
+        assertEquals("zlota:2", after.get("keys"));
+    }
+
+    @Test
     void theContestHasToHaveItsWinnerFirst(@TempDir Path folder) throws IOException {
         Path winners = folder.resolve("zwyciezcy.txt");
         assertFalse(LowyReset.plan(folder).obstacles().isEmpty());

@@ -36,6 +36,8 @@ env:
   # This repository is public and so are its logs: no player's address may be printed in them.
   # Our own machines' addresses are told apart from players', so the log shows whether the
   # server sees who really joins (config/paper-global.yml, proxies.proxy-protocol).
+  # What the server says about a full reset. Only its own lines: anybody can write "[Reset]" in the chat.
+  RESET: '^\[[0-9:]+ [A-Z]+\]: \[MchostingCore\] \[Reset\] '
   HIDE: 's/\b(10|127|192\.168|172\.(1[6-9]|2[0-9]|3[01]))(\.[0-9]{1,3}){2,3}\b/[adres wewnętrzny]/g; s/([0-9]{1,3}\.){3}[0-9]{1,3}/[adres]/g; s/([0-9a-fA-F]{1,4}:){4,7}[0-9a-fA-F]{1,4}/[adres]/g'
 
 jobs:
@@ -72,9 +74,9 @@ jobs:
           elif [ "$DAY" != "$today" ]; then
             echo "::error::Wpisz dzisiejszą datę ($today) w polu „dzien”, żeby potwierdzić: $ORDER"; exit 1
           fi
-          # The last start before this one, so the next step can tell the new one from it.
+          # The last result before this one, so the next step can tell the new one from it by its time.
           curl -fsS --retry 2 -H "Authorization: Bearer $KEY" "$PANEL/api/deploy/log" \
-            | { grep -E "$READY" || true; } | tail -1 > old-start.txt
+            | { grep -E "${RESET}RESET-WYNIK: " || true; } | tail -1 > old-result.txt
           printf 'co=%s\ndzien=%s\n' "$ORDER" "$DAY" > reset.txt
           curl -fsS --retry 3 -X PUT -H "Authorization: Bearer $KEY" \
             --data-binary @reset.txt -H "Content-Type: application/octet-stream" \
@@ -86,23 +88,22 @@ jobs:
         env:
           KEY: ${{ secrets.TEST_SERVER_DEPLOY_KEY }}
         run: |
-          set -uo pipefail
-          # The server repeats the whole result right after its start, so it is always among the
-          # last 200 lines that the panel gives.
+          # Not every step of the loop has to work, so no -e: the shell is started with it.
+          set +e -uo pipefail
+          # The server says the whole result once more right after its start, so it is among the last
+          # 200 lines that the panel gives, also when the start itself was longer.
           for i in $(seq 1 60); do
             sleep 10
             curl -fsS -H "Authorization: Bearer $KEY" "$PANEL/api/deploy/log" | sed -E "$HIDE" > log.txt || continue
-            grep -E "$READY" log.txt | tail -1 > new-start.txt
-            if [ ! -s new-start.txt ] || cmp -s old-start.txt new-start.txt; then continue; fi
-            awk '/Done \([0-9.]+s\)! For help/{buf=""} {buf=buf $0 "\n"} END{printf "%s", buf}' log.txt \
-              | grep -F '[Reset]' > result.txt || true
-            if grep -q 'RESET-WYNIK: ' result.txt; then
-              cat result.txt
-              grep -q 'RESET-WYNIK: OK' result.txt && exit 0
-              echo "::error::Reset się nie udał, powód jest wyżej"; exit 1
-            fi
+            grep -E "${RESET}RESET-WYNIK: " log.txt | tail -1 > new-result.txt
+            if [ ! -s new-result.txt ] || cmp -s old-result.txt new-result.txt; then continue; fi
+            # Only this time's lines: from the one the server starts with, if it still is there.
+            grep -E "$RESET" log.txt | awk '/\[Reset\] Zaczynam/{buf=""} {buf=buf $0 "\n"} END{printf "%s", buf}'
+            grep -q 'RESET-WYNIK: OK' new-result.txt && exit 0
+            echo "::error::Reset się nie udał, powód jest wyżej"; exit 1
           done
-          grep -F '[Reset]' log.txt || true
+          echo "Ostatnie, co serwer mówił o resecie (może być z poprzedniego razu):"
+          grep -E "$RESET" log.txt
           echo "::error::Serwer nie odpowiedział w 10 minut. Sprawdź konsolę w panelu."
           exit 1
 

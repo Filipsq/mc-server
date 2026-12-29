@@ -40,6 +40,8 @@ final class ResetStart {
     private static final String OUR_CODE = "pl.mchosting.";
     /** Long enough for the server to have said that it is ready, which is where the console is read from. */
     private static final long REPEAT_TICKS = 60;
+    /** The panel gives only the last 200 lines of the console, and all of this has to be among them. */
+    private static final int MOST_LINES = 100;
 
     private ResetStart() {}
 
@@ -89,8 +91,13 @@ final class ResetStart {
 
     private static void show(JavaPlugin plugin, FullReset.Outcome outcome) {
         List<String> lines = outcome.lines();
-        for (String line : lines) {
+        for (String line : lines.subList(0, Math.min(lines.size(), MOST_LINES))) {
             plugin.getLogger().warning("[Reset] " + line);
+        }
+        if (lines.size() > MOST_LINES) {
+            plugin.getLogger()
+                    .warning("[Reset] i jeszcze " + (lines.size() - MOST_LINES) + ", wszystko jest w raporcie w "
+                            + FullReset.COPIES);
         }
         plugin.getLogger().warning("[Reset] " + outcome.verdict());
     }

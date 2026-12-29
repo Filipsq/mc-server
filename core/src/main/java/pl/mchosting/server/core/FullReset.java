@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -37,6 +38,11 @@ final class FullReset {
     static final String COPIES = "kopie-resetu";
     /** Holds the name of the copy to put back; there only while files are being replaced. */
     static final String UNFINISHED = "w-toku.txt";
+    /**
+     * Ends the name of a copy until everything it was made for is done, and for good when that fails.
+     * So a copy without it always belongs to a reset or an undo that did happen.
+     */
+    private static final String NOT_DONE = "_nieudane.zip";
 
     private static final String BEFORE_RESET = "_przed-resetem.zip";
     private static final String BEFORE_UNDO = "_przed-cofnieciem.zip";
@@ -148,7 +154,8 @@ final class FullReset {
                     Result.BROKEN,
                     "Nie udało się przywrócić danych z kopii, zatrzymuję serwer. Przy następnym starcie spróbuję znowu",
                     List.of());
-        } catch (IOException | RuntimeException e) {
+        } catch (IOException | RuntimeException | Error e) {
+            // Also when the memory runs out: the server can go on, as nothing has changed.
             details.add(e.toString());
             outcome = new Outcome(
                     Result.FAILED,
@@ -255,40 +262,20 @@ final class FullReset {
         Map<String, Optional<byte[]>> saved = ResetCopy.read(last);
         // Unlike before a reset, a file nobody knows is no reason to stop: it just stays.
         ResetSurvey survey = ResetSurvey.of(places, plans, plugins);
+        ResetUndo back = ResetUndo.of(places, plans, saved);
         Map<String, Optional<byte[]>> changes = new TreeMap<>(survey.changes());
-        for (Map.Entry<String, Optional<byte[]>> file : saved.entrySet()) {
-            changes.put(file.getKey(), merged(file.getKey(), file.getValue()));
-        }
+        changes.putAll(back.changes());
         List<String> problems = inMemory(changes);
         if (!problems.isEmpty()) {
             throw new Refusal("nie da się teraz cofnąć", problems, List.of());
         }
         replace(changes, copy, () -> {});
+        List<String> lines = new ArrayList<>(back.notes());
+        lines.addAll(survey.problems());
         return new Outcome(
                 Result.OK,
                 "Reset cofnięty. Przywrócone pliki: " + saved.size() + ", z kopii " + last.getFileName(),
-                survey.problems());
-    }
-
-    private Optional<byte[]> merged(String name, Optional<byte[]> saved) throws IOException {
-        Optional<byte[]> now = places.read(name);
-        if (saved.isEmpty() || now.isEmpty()) {
-            return saved;
-        }
-        for (ResetPlan plan : plans) {
-            String start = ResetPlaces.PLUGINS + plan.plugin() + "/";
-            Optional<ResetPlan.Files> rule =
-                    name.startsWith(start) ? plan.file(name.substring(start.length())) : Optional.empty();
-            if (rule.isPresent() && rule.get().undo() != null) {
-                try {
-                    return Optional.of(rule.get().undo().of(saved.get(), now.get()));
-                } catch (Exception e) {
-                    // Whatever a plugin's own code throws: nothing has been changed yet.
-                    throw new IOException("cannot merge " + name, e);
-                }
-            }
-        }
-        return saved;
+                lines);
     }
 
     @FunctionalInterface
@@ -300,7 +287,7 @@ final class FullReset {
     private static final class Broken extends IOException {
         private static final long serialVersionUID = 1L;
 
-        Broken(Exception cause) {
+        Broken(Throwable cause) {
             super(cause);
         }
     }
@@ -311,22 +298,32 @@ final class FullReset {
         for (String name : after.keySet()) {
             before.put(name, places.read(name));
         }
-        ResetCopy.write(copy, before);
+        Path notDone = notDone(copy);
+        ResetCopy.write(notDone, before);
         Path unfinished = copies.resolve(UNFINISHED);
         try {
-            ResetPlaces.write(unfinished, copy.getFileName().toString().getBytes(StandardCharsets.UTF_8));
+            ResetPlaces.write(unfinished, notDone.getFileName().toString().getBytes(StandardCharsets.UTF_8));
             put(after);
             check.run();
-            Files.delete(unfinished);
-        } catch (IOException | RuntimeException e) {
+            Files.move(notDone, copy, StandardCopyOption.ATOMIC_MOVE);
+        } catch (IOException | RuntimeException | Error e) {
             try {
-                putBack(copy, before);
-            } catch (IOException | RuntimeException failed) {
+                putBack(before);
+            } catch (IOException | RuntimeException | Error failed) {
                 failed.addSuppressed(e);
                 throw new Broken(failed);
             }
             throw e;
         }
+        try {
+            Files.delete(unfinished);
+        } catch (IOException e) {
+            // Everything is done. The next start sees that by the name of the copy and tries this again.
+        }
+    }
+
+    private static Path notDone(Path copy) {
+        return copy.resolveSibling(copy.getFileName().toString().replace(".zip", NOT_DONE));
     }
 
     private void put(Map<String, Optional<byte[]>> files) throws IOException {
@@ -340,37 +337,49 @@ final class FullReset {
         }
     }
 
-    /** The copy of something that did not happen must not count as a reset later, so it gets another name. */
-    private void putBack(Path copy, Map<String, Optional<byte[]>> before) throws IOException {
-        for (String name : before.keySet()) {
+    /**
+     * Writes only what is not as it was: a file that could not be changed cannot be written now
+     * either, and does not have to be.
+     */
+    private void putBack(Map<String, Optional<byte[]>> before) throws IOException {
+        Map<String, Optional<byte[]>> changed = new TreeMap<>();
+        for (Map.Entry<String, Optional<byte[]>> file : before.entrySet()) {
             // What a write that never finished may have left behind.
-            Files.deleteIfExists(ResetPlaces.temporary(places.file(name)));
+            Files.deleteIfExists(ResetPlaces.temporary(places.file(file.getKey())));
+            if (!ResetCopy.same(places.read(file.getKey()), file.getValue())) {
+                changed.put(file.getKey(), file.getValue());
+            }
         }
-        put(before);
-        String name = copy.getFileName().toString();
-        Files.move(copy, copies.resolve(name.replace(".zip", "_nieudane.zip")));
+        put(changed);
         Files.deleteIfExists(copies.resolve(UNFINISHED));
     }
 
-    /** The server died while files were being replaced. */
+    /** The server died while files were being replaced, or right after. */
     private Outcome finish(Path unfinished) throws Broken {
         try {
             Files.deleteIfExists(folder.resolve(REQUEST));
-            Path copy = copies.resolve(
+            Path notDone = copies.resolve(
                     Path.of(Files.readString(unfinished).trim()).getFileName().toString());
-            if (Files.exists(copy)) {
-                putBack(copy, ResetCopy.read(copy));
-            } else {
-                // Everything was back already, only the mark was left.
-                Files.delete(unfinished);
+            if (Files.exists(notDone)) {
+                putBack(ResetCopy.read(notDone));
+                return new Outcome(
+                        Result.FAILED,
+                        "Poprzednim razem serwer przerwał w połowie, więc przywróciłem wszystko z kopii. Wyślij prośbę jeszcze raz",
+                        List.of());
             }
+            Path done = copies.resolve(notDone.getFileName().toString().replace(NOT_DONE, ".zip"));
+            if (!Files.exists(done)) {
+                throw new IOException("the copy " + notDone.getFileName() + " is gone");
+            }
+            Files.delete(unfinished);
+            return new Outcome(
+                    Result.OK,
+                    "Poprzednim razem wszystko się udało, serwer przerwał dopiero na samym końcu. Kopia: "
+                            + done.getFileName(),
+                    List.of());
         } catch (IOException | RuntimeException e) {
             throw new Broken(e);
         }
-        return new Outcome(
-                Result.FAILED,
-                "Poprzednim razem serwer przerwał w połowie, więc przywróciłem wszystko z kopii. Wyślij prośbę jeszcze raz",
-                List.of());
     }
 
     /** The newest copy of something that did happen. Its name starts with the time, so names sort by time. */

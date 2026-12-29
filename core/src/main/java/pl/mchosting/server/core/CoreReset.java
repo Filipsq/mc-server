@@ -1,6 +1,5 @@
 package pl.mchosting.server.core;
 
-import java.io.IOException;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Optional;
@@ -27,7 +26,7 @@ final class CoreReset {
                         "profiles/*.properties",
                         "konta graczy (poziom, monety huba, statystyki i seria dni od zera, mcoiny i kosmetyki zostają)",
                         ResetPlan.properties(CoreReset::fresh),
-                        CoreReset::undone)
+                        ResetPlan.undoProperties(CoreReset::undone))
                 .wipeFiles("profiles/*.tmp", "niedokończone zapisy kont")
                 .keepFiles("mcoiny-czekajace.txt", "kupione mcoiny, które czekają na gracza")
                 .keepFiles("mcoiny-czekajace.txt.tmp", "kupione mcoiny, które czekają na gracza")
@@ -60,12 +59,13 @@ final class CoreReset {
     }
 
     /** The old account, with what was bought since the reset. */
-    private static byte[] undone(byte[] saved, byte[] now) throws IOException {
-        PlayerProfile old = decode(ResetPlan.readProperties(saved));
-        PlayerProfile current = decode(ResetPlan.readProperties(now));
+    private static Map<String, String> undone(Map<String, String> saved, Map<String, String> now) {
+        PlayerProfile old = decode(saved);
+        PlayerProfile current = decode(now);
         Set<String> owned = new HashSet<>(old.cosmetics().owned());
         owned.addAll(current.cosmetics().owned());
-        // Whoever spent mcoins since then gets them back, as what they bought inside a game is gone.
+        // Nobody may end up with less than they paid for, so it is rather too much than too little: what
+        // was bought since stays, also inside the games, and the balance is the higher one.
         PlayerProfile both = new PlayerProfile(
                 NOBODY,
                 old.totalXp(),
@@ -79,7 +79,7 @@ final class CoreReset {
         Map<String, String> values = new TreeMap<>();
         Properties encoded = ProfileCodec.encode(both);
         encoded.stringPropertyNames().forEach(key -> values.put(key, encoded.getProperty(key)));
-        return ResetPlan.writeProperties(values);
+        return values;
     }
 
     private static PlayerProfile decode(Map<String, String> values) {

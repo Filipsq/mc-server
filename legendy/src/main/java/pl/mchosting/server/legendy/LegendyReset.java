@@ -19,14 +19,16 @@ final class LegendyReset {
                 .editOnPlayers(
                         "mchostinglegendy:roster",
                         "kompani, kryształy i lochy (kupione koniczyny zostają)",
-                        LegendyReset::roster)
+                        LegendyReset::roster,
+                        LegendyReset::rosterBack)
                 .editOnPlayers(
                         "mchostinglegendy:bronie", "bronie (ustawienia efektów i głośności zostają)", Loadout::settings)
                 .editOnPlayers("mchostinglegendy:zbroja", "zbroje", LegendyReset::wardrobe)
                 .editOnPlayers(
                         "mchostinglegendy:alchemik",
                         "torba od Alchemika (kupione za mcoiny zostaje, za kryształy znika)",
-                        LegendyReset::satchel)
+                        LegendyReset::satchel,
+                        LegendyReset::satchelBack)
                 .keepOnPlayers("mchostinglegendy:duet", "ustawienia Duetu i kompanów")
                 .keepOnPlayers("mchostinglegendy:plaza_companions", "ustawienia Duetu i kompanów")
                 .keepOnPlayers("mchostinglegendy:plaza_portrait_still", "ustawienia Duetu i kompanów")
@@ -43,9 +45,22 @@ final class LegendyReset {
         return Optional.of(fresh.save());
     }
 
+    /** The companions of before the reset, with the clovers bought since. */
+    static String rosterBack(String saved, String now) {
+        Roster roster = Roster.load(saved);
+        roster.clover = Math.max(roster.clover, Roster.load(now).clover);
+        return roster.save();
+    }
+
     static Optional<String> satchel(String data) {
         Satchel satchel = Satchel.load(data);
         return satchel.keepBought() ? Optional.of(satchel.save()) : Optional.empty();
+    }
+
+    static String satchelBack(String saved, String now) {
+        Satchel satchel = Satchel.load(saved);
+        satchel.addBought(Satchel.load(now));
+        return satchel.save();
     }
 
     /** All that stays is the wish to be seen without the things from the shop. */
