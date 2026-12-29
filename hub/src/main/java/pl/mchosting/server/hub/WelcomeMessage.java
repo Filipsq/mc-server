@@ -66,6 +66,7 @@ final class WelcomeMessage {
                 "Otwórz sklep. To samo robi szmaragd na pasku."));
         lines.add(
                 row("yellow", "Nagroda", "odbierz ją za darmo, codziennie", "/nagroda", "Odbierz dzisiejszą nagrodę."));
+        lines.add(idea());
         contest.ifPresent(found -> {
             lines.add("");
             lines.add(" <gold><b>★ KONKURS:</b> wygraj " + escape(found.prize()) + "!");
@@ -73,6 +74,7 @@ final class WelcomeMessage {
             lines.add(" <gray>Trwa do <white>" + end(found.season()) + "</white>, " + left(today, found.season())
                     + ". Wyniki: klawisz <white>TAB</white>.");
         });
+        lines.add(" <dark_gray>Czat zapisujemy, żeby wiedzieć, co poprawić na serwerze.");
         lines.add(LINE);
         return List.copyOf(lines);
     }
@@ -94,8 +96,23 @@ final class WelcomeMessage {
     }
 
     private static String row(String color, String name, String text, String command, String hint) {
-        return " <click:run_command:'" + command + "'><hover:show_text:'<gray>" + escape(hint) + "'><" + color
+        return row(color, name, text, "run_command", command, hint);
+    }
+
+    private static String row(String color, String name, String text, String click, String command, String hint) {
+        return " <click:" + click + ":'" + command + "'><hover:show_text:'<gray>" + escape(hint) + "'><" + color
                 + ">▸ <b>" + name + "</b></" + color + "> <dark_gray>-</dark_gray> <white>" + escape(text);
+    }
+
+    /** Not a command to run but one to finish: the click opens the chat with "/pomysl " already there. */
+    private static String idea() {
+        return row(
+                "gold",
+                "Pomysł",
+                "wpisz /pomysl i napisz, co dodać albo poprawić",
+                "suggest_command",
+                "/pomysl ",
+                "Kliknij i napisz jednym zdaniem, o co chodzi.");
     }
 
     /** Our own texts never have tags, but a stray "<" must not break the line. */
