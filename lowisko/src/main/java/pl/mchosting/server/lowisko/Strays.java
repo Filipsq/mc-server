@@ -318,7 +318,7 @@ final class Strays implements Part, Listener {
     private void sail(Player player, Journal journal) {
         Vessel vessel = game.boats().steered(player).orElse(null);
         if (vessel == null
-                || game.lessons().teaches(player)
+                || game.lessons().guides(player)
                 || !Sea.open(vessel.hull.x(), vessel.hull.z())
                 || vessel.hull.pace() < 0.02
                         && game.angler(player).filter(Angler::idle).isPresent()) {
@@ -357,7 +357,7 @@ final class Strays implements Part, Listener {
         // Somebody new sells the first fish before anything else calls.
         if (one.island == null
                 || journal.sold == 0
-                || game.lessons().teaches(player)
+                || game.lessons().guides(player)
                 || !at(player, one.island)
                 || !one.told.add(player.getUniqueId())) {
             return;
@@ -414,7 +414,7 @@ final class Strays implements Part, Listener {
 
     /** Whoever has the fish finds the way back also on foot, and a new player the way to the fisherman and the sea. */
     private void guide(Player player, Journal journal) {
-        if (game.lessons().teaches(player)
+        if (game.lessons().guides(player)
                 || game.boats().aboard(player)
                 || player.getInventory().getHeldItemSlot() == Hotbar.MAP
                 || game.angler(player).filter(Angler::idle).isEmpty()) {

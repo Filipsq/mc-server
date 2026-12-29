@@ -108,6 +108,11 @@ final class Yard {
         return land() && plan == null && mason == null && standing == stage(tenant);
     }
 
+    /** Whether the house of its tenant stands, as far as anybody has looked: near a plot one always knows. */
+    boolean stands(Tenant tenant) {
+        return plan == null && mason == null && standing == stage(tenant);
+    }
+
     /** The house that belongs there; without a tenant the small place that is there by nature. */
     private int stage(Tenant tenant) {
         return tenant == null ? House.free(plot) : tenant.home.stage;
@@ -289,8 +294,9 @@ final class Yard {
         }
         if (tenant.home.stage == 0) {
             Stage first = Stage.of(1);
-            return place + "<#ffd36b><b>Działka: <nick></b>\n<#6beb6b>Na sprzedaż: <white>" + first.label
-                    + "\n<#ffc93c>" + Words.shells(first.price);
+            return place + "<#ffd36b><b>Działka: <nick></b>\n<#6beb6b>"
+                    + (tenant.gift ? "Dom do odebrania: <white>" : "Na sprzedaż: <white>") + first.label + "\n<#ffc93c>"
+                    + (tenant.gift ? "za darmo" : Words.shells(first.price));
         }
         int fish = tenant.home.fish.size();
         return place + "<#ffd36b><b>Dom: <nick></b>\n<white>" + Stage.of(tenant.home.stage).label + "\n<#8fe9ff>"

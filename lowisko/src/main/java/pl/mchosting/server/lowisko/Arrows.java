@@ -170,18 +170,7 @@ final class Arrows {
         }
         List<Vector> all = new ArrayList<>();
         all.add(player.getLocation().toVector().setY(way.getFirst().getY()));
-        // Corners that are behind the player already are left out.
-        int next = 0;
-        double least = Double.MAX_VALUE;
-        for (int i = 0; i < way.size(); i++) {
-            Vector from = i == 0 ? way.getFirst() : way.get(i - 1);
-            double far = aside(all.getFirst(), from, way.get(i));
-            if (far <= least) {
-                least = far;
-                next = i;
-            }
-        }
-        all.addAll(way.subList(next, way.size()));
+        all.addAll(way.subList(next(all.getFirst(), way), way.size()));
         List<Mark> marks = new ArrayList<>();
         double gap = SPACING * size;
         double ahead = gap * 0.75;
@@ -209,6 +198,20 @@ final class Arrows {
         return near.stream()
                 .filter(mark -> Math.hypot(mark.at.getX() - player.getX(), mark.at.getZ() - player.getZ()) > 1.2 * size)
                 .toList();
+    }
+
+    /** The number of the corner that comes next for somebody at a place: those behind them already are left out. */
+    static int next(Vector at, List<Vector> way) {
+        int next = 0;
+        double least = Double.MAX_VALUE;
+        for (int i = 0; i < way.size(); i++) {
+            double far = aside(at, way.get(Math.max(0, i - 1)), way.get(i));
+            if (far <= least) {
+                least = far;
+                next = i;
+            }
+        }
+        return next;
     }
 
     /** How far a place is from a line between two others. */

@@ -22,8 +22,7 @@ import org.joml.Vector3f;
 final class ArrowGates {
 
     /** The way around the head of the pier and the rocks. */
-    static final List<Track.Gate> WAY =
-            gates(new double[][] {{-28, -24}, {-46, -41}, {-70, -52}, {-95, -57}, {-120, -60}});
+    static final List<Track.Gate> WAY = gates(Fairway.OUT);
 
     private static final double HALF = 4.5;
     private static final int GOLD = 0xFFC93C;
@@ -69,22 +68,16 @@ final class ArrowGates {
         }
     }
 
-    private static List<Track.Gate> gates(double[][] places) {
+    private static List<Track.Gate> gates(List<Paths.Point> places) {
         List<Track.Gate> gates = new ArrayList<>();
-        for (int i = 0; i < places.length; i++) {
-            double[] before = places[Math.max(0, i - 1)];
-            double[] after = places[Math.min(places.length - 1, i + 1)];
-            Vector ahead = new Vector(after[0] - before[0], 0, after[1] - before[1]).normalize();
-            gates.add(new Track.Gate(places[i][0], places[i][1], HALF, ahead.getX(), ahead.getZ()));
+        for (int i = 0; i < places.size(); i++) {
+            Paths.Point before = places.get(Math.max(0, i - 1));
+            Paths.Point after = places.get(Math.min(places.size() - 1, i + 1));
+            Vector ahead = new Vector(after.x() - before.x(), 0, after.z() - before.z()).normalize();
+            Paths.Point at = places.get(i);
+            gates.add(new Track.Gate(at.x(), at.z(), HALF, ahead.getX(), ahead.getZ()));
         }
         return List.copyOf(gates);
-    }
-
-    /** The corners of the way for {@link Arrows}. */
-    static List<Vector> corners() {
-        return WAY.stream()
-                .map(gate -> new Vector(gate.x(), Vessel.WATER + 0.15, gate.z()))
-                .toList();
     }
 
     void tick() {

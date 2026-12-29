@@ -92,8 +92,8 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private final Thieves thieves = new Thieves(this);
     private final Lessons lessons = new Lessons(this);
 
-    /** The one who comes in now is told the game in another way. */
-    private boolean untold;
+    /** Who only tries the lessons, with a journal that is thrown away: nothing of it is saved over their own one. */
+    private final Set<UUID> rehearsing = new HashSet<>();
 
     private final List<Part> parts = List.of(
             new Mood(this),
@@ -351,6 +351,11 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
 
     /** Saves two journals together: something has gone from one to the other. */
     void save(Player one, Player other) {
+        if (rehearses(one) || rehearses(other)) {
+            save(one);
+            save(other);
+            return;
+        }
         journal(one)
                 .ifPresent(ofOne -> journal(other)
                         .ifPresent(ofOther -> store.save(one.getUniqueId(), ofOne, other.getUniqueId(), ofOther)));
@@ -358,7 +363,9 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
 
     /** Saves the journal of a player now: after a purchase and everything else that must not get lost. */
     void save(Player player) {
-        journal(player).ifPresent(journal -> store.save(player.getUniqueId(), journal));
+        if (!rehearses(player)) {
+            journal(player).ifPresent(journal -> store.save(player.getUniqueId(), journal));
+        }
     }
 
     Deck deck() {
@@ -460,14 +467,32 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return lessons;
     }
 
-    /** From the very beginning: at the end of the pier with an empty journal. Whoever is in the hub comes in like that too. */
-    void afresh(Player player) {
+    /** Whether a player tries the lessons with a journal that is not their own. */
+    boolean rehearses(Player player) {
+        return rehearsing.contains(player.getUniqueId());
+    }
+
+    /** Goes on with another journal, only to try something. Whoever is in the hub comes in like that, too. */
+    void rehearse(Player player, Journal journal) {
         leave(player.getUniqueId());
-        Journal empty = new Journal();
-        store.save(player.getUniqueId(), empty);
-        untold = true;
-        enter(player, empty);
-        untold = false;
+        rehearsing.add(player.getUniqueId());
+        enter(player, journal);
+    }
+
+    /** The trial is over: the player goes on with their own journal. Nothing happens to anybody else. */
+    void tried(Player player) {
+        UUID id = player.getUniqueId();
+        if (!rehearses(player)) {
+            return;
+        }
+        leave(id);
+        arriving.add(id);
+        store.read(id, journal -> {
+            arriving.remove(id);
+            if (player.isOnline() && isHere(player.getWorld()) && !isPlaying(id)) {
+                journal.ifPresentOrElse(own -> enter(player, own), () -> lobby.sendToLobby(id));
+            }
+        });
     }
 
     /** How far out a place is. An event brings good fish along, also where only small ones live. */
@@ -642,9 +667,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             guard("wejście gracza", () -> part.join(player, journal));
         }
         skins.fetch(player);
-        if (!untold) {
-            angler.welcome();
-        }
+        angler.welcome();
         if (pier.isPresent()) {
             player.sendMessage(
                     Texts.text("<#8fe9ff>Jesteś przy pomoście najbliżej miejsca, gdzie skończyła się wyprawa. "
@@ -665,7 +688,9 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
                 });
         journal.klaser.news().forEach(find -> cheers.version(player, find, fish.first()));
         Tasks.settle(journal).forEach(prize -> cheers.prize(player, prize));
-        gazette.caught(player, fish);
+        if (!rehearses(player)) {
+            gazette.caught(player, fish);
+        }
         innkeeper.landed(player, journal, fish);
         strays.landed(player, journal, fish);
         boats.enjoy(player);
@@ -733,7 +758,10 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         for (Part part : parts) {
             guard("wyjście gracza", () -> part.leave(player));
         }
-        store.save(playerId, journals.remove(playerId));
+        journals.remove(playerId);
+        if (!rehearsing.remove(playerId)) {
+            store.save(playerId, journal);
+        }
     }
 
     /** Where somebody with fish on board stops playing, if there is a way left to sail. */

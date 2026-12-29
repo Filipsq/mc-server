@@ -1,0 +1,224 @@
+package pl.mchosting.server.lowisko;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.function.Consumer;
+import org.junit.jupiter.api.Test;
+
+/** What the plate says on the way from the first house to the bell, wherever the player is and whatever they do instead. */
+final class TourTest {
+
+    private static final Course.Now PORT = new Course.Now(false, true, false, false);
+    private static final Course.Now ISLAND = new Course.Now(false, false, false, false);
+    private static final Course.Now COAST = new Course.Now(false, false, true, false);
+    private static final Course.Now SEA = new Course.Now(false, false, true, true);
+    private static final Course.Now SETTLEMENT = new Course.Now(true, false, false, false);
+    private static final Course.Now HARBOUR = new Course.Now(true, false, true, false);
+
+    /** The longest sentence that fits on the plate also with the biggest interface. */
+    private static final int LONGEST = 32;
+
+    private static final Set<Tour.Goal> IN_THE_SETTLEMENT =
+            EnumSet.complementOf(EnumSet.of(Tour.Goal.HERE, Tour.Goal.HOST, Tour.Goal.GATE, Tour.Goal.SEA));
+
+    private static List<Course.Step> steps() {
+        return Arrays.stream(Course.Step.values())
+                .filter(step -> step.compareTo(Course.Step.OSADA) >= 0)
+                .toList();
+    }
+
+    private static Journal at(Course.Step step) {
+        Journal journal = new Journal();
+        Course.skip(journal, step);
+        return journal;
+    }
+
+    private static Tour.View view(Course.Now now, int hand) {
+        return new Tour.View(now, Tour.Page.NONE, hand, Tour.Lies.FREE, false, false, false, 200);
+    }
+
+    private static Tour.View window(Tour.Page page) {
+        return new Tour.View(SETTLEMENT, page, Hotbar.ROD, Tour.Lies.FREE, false, false, true, 200);
+    }
+
+    /** Everything the game can see of a player, for every step and some journals that are not as they should be. */
+    private static void everything(Consumer<Object[]> visitor) {
+        for (Course.Step step : steps()) {
+            Journal sold = at(step);
+            sold.net.clear();
+            Journal full = at(step);
+            while (!full.full()) {
+                full.land(Island.PORT, Fish.of(Species.SLEDZ, Optional.empty(), 0.1));
+            }
+            for (Journal journal : List.of(at(step), sold, full)) {
+                for (Course.Now now : List.of(PORT, ISLAND, COAST, SEA, SETTLEMENT, HARBOUR)) {
+                    for (Tour.Page page : Tour.Page.values()) {
+                        for (int hand = 0; hand < 9; hand++) {
+                            for (Tour.Lies lies : Tour.Lies.values()) {
+                                for (int bits = 0; bits < 16; bits++) {
+                                    Tour.View view = new Tour.View(
+                                            now,
+                                            page,
+                                            hand,
+                                            lies,
+                                            (bits & 1) != 0,
+                                            (bits & 2) != 0,
+                                            (bits & 4) != 0,
+                                            (bits & 8) != 0 ? 0 : 200);
+                                    visitor.accept(new Object[] {step, view, Tour.cue(journal, step, view)});
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    void thereIsAlwaysOneShortSentence() {
+        Set<String> all = new TreeSet<>();
+        everything(one -> all.add(((Tour.Cue) one[2]).words()));
+        List<String> wrong = all.stream()
+                .filter(words -> words.isBlank() || words.length() > LONGEST)
+                .toList();
+        assertEquals(List.of(), wrong);
+        assertTrue(all.size() > 40, "only " + all);
+    }
+
+    @Test
+    void theArrowsOnlyLeadToWhereThePlayerCanGoFromThere() {
+        List<String> wrong = new ArrayList<>();
+        everything(one -> {
+            Tour.View view = (Tour.View) one[1];
+            Tour.Goal goal = ((Tour.Cue) one[2]).goal();
+            boolean there = IN_THE_SETTLEMENT.contains(goal);
+            if (goal != Tour.Goal.HERE && there != view.now().settlement()) {
+                wrong.add(one[0] + " " + view + " -> " + goal);
+            }
+            // On foot nobody follows arrows on the water, and in a boat nobody those on the streets.
+            boolean water = goal == Tour.Goal.GATE || goal == Tour.Goal.SEA || goal == Tour.Goal.OUT;
+            if (goal != Tour.Goal.HERE && water != view.now().aboard()) {
+                wrong.add(one[0] + " " + view + " -> " + goal);
+            }
+        });
+        assertEquals(List.of(), wrong.stream().limit(5).toList());
+    }
+
+    @Test
+    void theArrowOverASlotIsGoneWhenItIsInTheHand() {
+        everything(one -> {
+            Tour.Cue cue = (Tour.Cue) one[2];
+            assertNotEquals(((Tour.View) one[1]).hand(), cue.slot(), one[0] + ": " + cue);
+            if (cue.slot() != Tour.NO_SLOT) {
+                assertTrue(cue.words().endsWith(Tour.key(cue.slot())), cue.toString());
+            }
+        });
+    }
+
+    @Test
+    void everybodyWhoHasToBeMetHasAPlace() {
+        for (Course.Step step : steps()) {
+            Tour.Goal goal = Tour.Goal.of(step);
+            assertEquals(step.person(), goal != Tour.Goal.HERE, step.toString());
+            if (step.person()) {
+                assertEquals(
+                        1,
+                        Lagoon.stands(0).stream()
+                                .filter(stand -> stand.role() == goal.role)
+                                .count());
+            }
+        }
+    }
+
+    // ---- the way as it is meant
+
+    private static void says(String words, Tour.Goal goal, Journal journal, Course.Step step, Tour.View view) {
+        Tour.Cue cue = Tour.cue(journal, step, view);
+        assertEquals(words, cue.words());
+        assertEquals(goal, cue.goal());
+    }
+
+    @Test
+    void toTheFirstHouse() {
+        Journal journal = at(Course.Step.OSADA);
+        says("Płyń do bramy „Osada graczy”", Tour.Goal.GATE, journal, Course.Step.OSADA, view(SEA, 0));
+        says("Idź do Gospodarza po dom", Tour.Goal.HOST, journal, Course.Step.OSADA, view(PORT, 0));
+        journal = at(Course.Step.DOM);
+        says(
+                "Płyń za zielonymi światłami",
+                Tour.Goal.HERE,
+                journal,
+                Course.Step.DOM,
+                new Tour.View(HARBOUR, Tour.Page.NONE, 0, Tour.Lies.LED, false, false, false, 9));
+        says("Idź do swojej działki", Tour.Goal.PLOT, journal, Course.Step.DOM, view(SETTLEMENT, 0));
+        says(
+                "Kliknij tabliczkę i odbierz dom",
+                Tour.Goal.PLOT,
+                journal,
+                Course.Step.DOM,
+                new Tour.View(SETTLEMENT, Tour.Page.NONE, 0, Tour.Lies.FREE, true, false, false, 9));
+        says("Kliknij zielony przycisk", Tour.Goal.HERE, journal, Course.Step.DOM, window(Tour.Page.HOUSE));
+    }
+
+    @Test
+    void theFishOfTheFirstFightGoesIntoTheAquarium() {
+        Journal journal = at(Course.Step.AKWARIUM);
+        Tour.View grows = new Tour.View(SETTLEMENT, Tour.Page.NONE, 0, Tour.Lies.FREE, true, true, false, 9);
+        says("Patrz, jak rośnie Twój dom!", Tour.Goal.HERE, journal, Course.Step.AKWARIUM, grows);
+        Tour.View stands = new Tour.View(SETTLEMENT, Tour.Page.NONE, 0, Tour.Lies.FREE, true, false, false, 9);
+        says("Kliknij szybę i wpuść rybę", Tour.Goal.GLASS, journal, Course.Step.AKWARIUM, stands);
+        says("Kliknij: Najlepsze", Tour.Goal.HERE, journal, Course.Step.AKWARIUM, window(Tour.Page.TANK));
+        journal.net.clear();
+        says("Zarzuć wędkę: złap rybę do domu", Tour.Goal.HERE, journal, Course.Step.AKWARIUM, stands);
+    }
+
+    @Test
+    void theNextRodAndTheNextBoatHaveAPrice() {
+        Journal journal = at(Course.Step.WEDKARZ);
+        says("Następna wędka: 1 200 muszelek", Tour.Goal.HERE, journal, Course.Step.SZKUTNIK, window(Tour.Page.RODS));
+        says("Następna łódka: 700 muszelek", Tour.Goal.HERE, journal, Course.Step.ZALOGA, window(Tour.Page.BOATS));
+        assertEquals(Optional.of(Rod.PORTOWA), Tour.rod(journal));
+    }
+
+    @Test
+    void aDishForTheCook() {
+        Journal journal = at(Course.Step.WYPRAWA);
+        says("Karczmarz chce 5 ryb z Portu", Tour.Goal.HERE, journal, Course.Step.WYPRAWA, window(Tour.Page.TAVERN));
+        says("Złów ryby na zupę: klawisz 3", Tour.Goal.HERE, journal, Course.Step.WYPRAWA, view(SETTLEMENT, 0));
+        says("Trzymaj W i płyń za strzałkami", Tour.Goal.OUT, journal, Course.Step.WYPRAWA, view(HARBOUR, 2));
+        journal = at(Course.Step.ZANETA);
+        says("Płyń za strzałkami na morze", Tour.Goal.SEA, journal, Course.Step.ZANETA, view(COAST, 2));
+        says("Zanęta zwabi ryby: klawisz 2", Tour.Goal.HERE, journal, Course.Step.ZANETA, view(SEA, 2));
+        says("Kliknij prawym i rzuć zanętę", Tour.Goal.HERE, journal, Course.Step.ZANETA, view(SEA, 1));
+        journal = at(Course.Step.POLOW);
+        says("Ryby dla Karczmarza: 0 z 5", Tour.Goal.HERE, journal, Course.Step.POLOW, view(SEA, 0));
+        journal = at(Course.Step.POWROT);
+        says("Wróć do domu: klawisz 7", Tour.Goal.HERE, journal, Course.Step.POWROT, view(SEA, 0));
+        says("Przytrzymaj prawy przycisk", Tour.Goal.HERE, journal, Course.Step.POWROT, view(SEA, Hotbar.HOME));
+        journal = at(Course.Step.OBIAD);
+        says("Zanieś ryby do tawerny", Tour.Goal.KARCZMARZ, journal, Course.Step.OBIAD, view(SETTLEMENT, 0));
+        says("Kliknij: Oddaj ryby", Tour.Goal.HERE, journal, Course.Step.OBIAD, window(Tour.Page.TAVERN));
+        journal = at(Course.Step.DZWON);
+        says("Dzwon do Portu: klawisz 8", Tour.Goal.HERE, journal, Course.Step.DZWON, view(SETTLEMENT, 0));
+    }
+
+    /** Whoever sold the fish for the cook has to catch others, and is not sent to him without any. */
+    @Test
+    void withoutFishNobodyIsSentToTheCook() {
+        Journal journal = at(Course.Step.OBIAD);
+        journal.net.clear();
+        assertFalse(Tavern.ready(journal));
+        says("Ryby dla Karczmarza: 0 z 5", Tour.Goal.HERE, journal, Course.Step.OBIAD, view(SETTLEMENT, 0));
+    }
+}

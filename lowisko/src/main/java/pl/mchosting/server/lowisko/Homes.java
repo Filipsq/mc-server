@@ -117,6 +117,7 @@ final class Homes implements Part, Listener {
         Tenant tenant = tenants.computeIfAbsent(
                 player.getUniqueId(), id -> new Tenant(id, player.getName(), player.getPlayerProfile(), journal.home));
         tenant.home = journal.home;
+        tenant.gift = Course.gift(journal);
         tenant.here = true;
         FriendService friends = game.getServer().getServicesManager().load(FriendService.class);
         pool.take(player.getUniqueId(), friends == null ? Set.of() : friends.friends(player.getUniqueId()));
@@ -177,6 +178,15 @@ final class Homes implements Part, Listener {
         Location at = player.getLocation();
         return plot(player.getUniqueId())
                 .filter(plot -> plot.near(at.getX(), at.getZ(), 8))
+                .isPresent();
+    }
+
+    /** Whether the house of a player is being built right now. */
+    boolean grows(Player player) {
+        Tenant tenant = tenants.get(player.getUniqueId());
+        return plot(player.getUniqueId())
+                .map(plot -> yards.get(plot.number()))
+                .filter(yard -> !yard.stands(tenant))
                 .isPresent();
     }
 
@@ -291,7 +301,10 @@ final class Homes implements Part, Listener {
         if (!Set.copyOf(tenant.relics).equals(journal.hoard.relics)) {
             tenant.relics = List.copyOf(journal.hoard.relics);
         }
-        if (game.angler(player).filter(Angler::busy).isPresent()) {
+        tenant.gift = Course.gift(journal);
+        // Whoever still learns hears of the house when its turn comes.
+        if (game.lessons().guides(player)
+                || game.angler(player).filter(Angler::busy).isPresent()) {
             return;
         }
         Aquarium.news(journal).ifPresent(stage -> {
@@ -327,7 +340,10 @@ final class Homes implements Part, Listener {
     void guide(Player player) {
         found(player.getUniqueId());
         Plot plot = pool.of(player.getUniqueId()).orElse(null);
-        if (plot == null || Lagoon.number(player.getX()) != plot.settlement()) {
+        // A lesson leads the way itself, and not always home.
+        if (plot == null
+                || Lagoon.number(player.getX()) != plot.settlement()
+                || game.lessons().guides(player)) {
             return;
         }
         Location at = new Location(world, plot.worldX(0.5, 4.5), Harbour.DECK + 1, plot.worldZ(0.5, 4.5));

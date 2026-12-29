@@ -10,6 +10,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Random;
 import java.util.Set;
 import java.util.stream.IntStream;
 
@@ -128,7 +129,7 @@ final class Course {
     static final int FISH = 3;
 
     /** Kinds of fish of the port with which the last of {@link Tasks} is done, and the first real rod is there. */
-    private static final int SPECIES = 7;
+    static final int SPECIES = 7;
 
     /**
      * What bites for the first dish of the cook: something new every time. The third one fights, so that nobody forgets what the
@@ -167,6 +168,19 @@ final class Course {
                                 .filter(step -> step.chapter == Chapter.RYNEK
                                         && !journal.schooling.course().done.contains(step))
                                 .toList();
+    }
+
+    /** The step that is done by talking to somebody, if there is one. */
+    static Optional<Step> with(Isle.Role role) {
+        return switch (role) {
+            case RYBAK -> Optional.of(Step.RYBAK);
+            case WEDKARZ -> Optional.of(Step.WEDKARZ);
+            case SZKUTNIK -> Optional.of(Step.SZKUTNIK);
+            case KRONIKARZ -> Optional.of(Step.KRONIKARZ);
+            case BOSMAN -> Optional.of(Step.ZALOGA);
+            case KARCZMARZ -> Optional.of(Step.KARCZMARZ);
+            case GOSPODARZ, PIRAT -> Optional.empty();
+        };
     }
 
     /** Whether a new player is not further than this. */
@@ -222,6 +236,38 @@ final class Course {
                 .max(Comparator.comparingLong(place -> journal.net.get(place).value()))
                 .ifPresent(
                         place -> journal.net.set(place, journal.net.get(place).star(true)));
+    }
+
+    /** Brings an empty journal to a step as if everything before it had been done: to try the lessons from there. */
+    static void skip(Journal journal, Step wanted) {
+        for (Step step : Step.values()) {
+            if (step == wanted) {
+                return;
+            }
+            switch (step) {
+                case POMOST ->
+                    List.of(Species.SLEDZ, Species.KRAB, Species.PSTRAG).forEach(fish -> land(journal, fish));
+                case SPRZEDAZ -> Shop.sellAll(journal);
+                case MYSZKA -> {
+                    journal.offshore++;
+                    journal.tussles++;
+                    land(journal, Species.REKIN);
+                }
+                case DOM -> Aquarium.build(journal);
+                case AKWARIUM -> Aquarium.best(journal);
+                case KARCZMARZ -> Tavern.first(journal);
+                case ZANETA -> journal.pantry.take();
+                case POLOW -> SOUP.stream().limit(Dish.ZUPA.want.count).forEach(fish -> land(journal, fish));
+                case OBIAD -> Tavern.give(journal, 0, new Random());
+                default -> {}
+            }
+            finish(journal, step);
+            Tasks.settle(journal);
+        }
+    }
+
+    private static void land(Journal journal, Species species) {
+        journal.land(Island.PORT, Fish.of(species, Optional.empty(), 0.1));
     }
 
     /** What the next stage of the house costs: the first one is a present for whoever still learns. */

@@ -192,7 +192,8 @@ final class WindowTest {
                 paint(new WishWindow(null, PLAYER, journal, wish));
             }
             paint(new TavernWindow(null, PLAYER, journal));
-            paint(new HomeWindow(null, PLAYER, journal));
+            paint(new HomeWindow(null, PLAYER, journal, false));
+            paint(new HomeWindow(null, PLAYER, journal, true));
             paint(new TankWindow(null, PLAYER, journal, 0, 0));
         }
     }

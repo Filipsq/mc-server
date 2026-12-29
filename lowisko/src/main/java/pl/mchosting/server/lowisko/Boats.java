@@ -512,6 +512,14 @@ final class Boats implements Part, Deck, Listener {
         return vessel(player).filter(vessel -> vessel.owner.equals(player.getUniqueId()) && !vessel.lent);
     }
 
+    /** How the boat lies in which a player sits; only in the harbour of a settlement that is more than one thing. */
+    Tour.Lies lies(Player player) {
+        return vessel(player)
+                .map(vessel ->
+                        vessel.moored() ? Tour.Lies.MOORED : pilot.leads(vessel) ? Tour.Lies.LED : Tour.Lies.FREE)
+                .orElse(Tour.Lies.FREE);
+    }
+
     /** Where a player can stand on the boat they sit in and fight with a fish; nowhere for somebody on land. */
     List<Footing> footings(Player player) {
         return vessel(player).map(Vessel::footings).orElse(List.of());
@@ -636,7 +644,7 @@ final class Boats implements Part, Deck, Listener {
                 && ticks >= sailor.quiet
                 && !sailor.line
                 && !busy(player)
-                && !game.lessons().teaches(player)) {
+                && !game.lessons().points(player)) {
             player.sendActionBar(Texts.text(reading(player, journal, sailor.vessel)));
         }
     }

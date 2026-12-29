@@ -18,6 +18,11 @@ final class Hotbar {
 
     static final int WISH = 7;
 
+    /** The two things that bring a player back to a place, see {@link Keepsakes}. They make room for the two above. */
+    static final int HOME = 6;
+
+    static final int BELL = 7;
+
     static final int DOOR = 8;
 
     private Hotbar() {}

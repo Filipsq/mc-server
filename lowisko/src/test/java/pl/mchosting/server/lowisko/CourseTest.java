@@ -149,6 +149,17 @@ final class CourseTest {
         assertFalse(Course.gift(journal), "whoever knows the game pays for a house");
     }
 
+    /** The lessons are tried from any step: everything before it has been done then, as if somebody had played. */
+    @Test
+    void aTrialBeginsAtTheStepThatWasAskedFor() {
+        for (Course.Step step : Course.Step.values()) {
+            Journal journal = new Journal();
+            Course.skip(journal, step);
+            assertEquals(Optional.of(step), Course.next(journal));
+            assertFalse(goesOn(saved(journal)).isEmpty() && !step.person());
+        }
+    }
+
     // ---- shells
 
     /** Everything happens in any order and again and again: the way to the end is open, and nobody is paid twice. */

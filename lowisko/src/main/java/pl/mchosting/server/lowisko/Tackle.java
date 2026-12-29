@@ -68,7 +68,7 @@ final class Tackle implements Part {
     public void tick(Player player, Journal journal) {
         // The present waits until the lesson is over.
         if ((game.getServer().getCurrentTick() + player.getEntityId()) % DAY == 0
-                && !game.lessons().teaches(player)) {
+                && !game.lessons().guides(player)) {
             freshen(player, journal);
         }
         // A new rod waits until the fish of the old one is out of the water.

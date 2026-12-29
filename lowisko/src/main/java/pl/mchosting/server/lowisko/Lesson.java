@@ -1,19 +1,31 @@
 package pl.mchosting.server.lowisko;
 
+import java.util.List;
 import java.util.Optional;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
 
 /**
- * The first minutes of a new player, told in one way: see {@link Lessons} for the versions there are to choose from. A lesson
- * looks at the {@link Journal} and at the {@link Angler} to see what the player has done, so it needs no word from the rest
- * of the game.
+ * One part of the way of a new player through the game, see {@link Lessons}. A lesson looks at the {@link Journal}, at the
+ * {@link Angler} and at where the player is, so it needs hardly a word from the rest of the game.
  */
 abstract class Lesson {
+
+    /** How big the arrows on the water are, and how high they lie. */
+    static final float ON_WATER = 2.6f;
+
+    static final double WATER = Vessel.WATER + 0.15;
+
+    /** So far from the middle of the port reaches its land. */
+    private static final double PORT = 60;
 
     final LowiskoPlugin game;
     final Player player;
     final Journal journal;
+
+    /** Whether the player has never been here: only then there are shells to pick up on the way. */
+    final boolean fresh;
 
     /** The plate at the top of the screen. */
     final LessonBar bar;
@@ -21,18 +33,23 @@ abstract class Lesson {
     /** The golden arrows in the world. */
     final Arrows arrows;
 
+    /** Looks for ways and lays the arrows there. */
+    final Wayfinder finder;
+
     /** Ticks since it began. */
     int ticks;
 
-    Lesson(LowiskoPlugin game, Player player, Journal journal) {
+    Lesson(LowiskoPlugin game, Player player, Journal journal, boolean fresh) {
         this.game = game;
         this.player = player;
         this.journal = journal;
+        this.fresh = fresh;
         this.bar = new LessonBar(player);
         this.arrows = new Arrows(game, player);
+        this.finder = new Wayfinder(game, player, arrows);
     }
 
-    /** The player stands at the end of the pier with an empty journal. */
+    /** The player is in the game now, or the lesson before this one is over. */
     void begin() {}
 
     /**
@@ -52,12 +69,18 @@ abstract class Lesson {
         return false;
     }
 
-    /** Only to try it out: goes on from a later step as if everything before it had been done. */
-    void skip(int step) {}
+    /** The player talks for the first time to somebody whom they have to meet. */
+    void met(Course.Step step) {}
+
+    /** Whether the line above the hotbar is needed: an arrow over a slot stands there. */
+    boolean points() {
+        return false;
+    }
 
     /** Takes away what is still there: it is over, or the player goes. */
     void end() {
         bar.hide();
+        finder.forget();
         arrows.hide();
     }
 
@@ -77,5 +100,33 @@ abstract class Lesson {
     final boolean offshore() {
         Location at = player.getLocation();
         return aboard() && game.reach(at.getX(), at.getZ()) != Reach.BRZEG;
+    }
+
+    /** Where the player is, for {@link Course}. */
+    final Course.Now now() {
+        Location at = player.getLocation();
+        boolean settlement = Lagoon.here(at.getX());
+        boolean aboard = aboard();
+        boolean port = !settlement && !aboard && Island.PORT.away(at.getX(), at.getZ()) < PORT;
+        return new Course.Now(settlement, port, aboard, offshore());
+    }
+
+    /**
+     * Lays the way out of the harbour of the settlement where the player is, with the big arrow over the gate.
+     *
+     * @return its corners
+     */
+    final List<Vector> leadOut() {
+        int middle = Lagoon.middle(Lagoon.number(player.getX()));
+        List<Vector> way = Marina.out(player.getX() - middle, player.getZ()).stream()
+                .map(corner -> new Vector(middle + corner[0], WATER, corner[1]))
+                .toList();
+        arrows.lay(way, ON_WATER);
+        arrows.over(at(middle + 0.5, 80, Marina.GATE_Z));
+        return way;
+    }
+
+    final Location at(double x, double y, double z) {
+        return new Location(player.getWorld(), x, y, z);
     }
 }

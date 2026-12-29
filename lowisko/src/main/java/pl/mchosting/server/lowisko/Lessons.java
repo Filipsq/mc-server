@@ -7,7 +7,6 @@ import io.papermc.paper.command.brigadier.Commands;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -15,29 +14,11 @@ import org.bukkit.entity.Player;
 import pl.mchosting.server.api.UnderConstruction;
 
 /**
- * Versions of a tutorial for new players, to look at and to choose from (Fiq 2026-12-29: "kilka preview jakie są opcje").
- * Nobody gets one by themselves yet: {@code /lowisko samouczek <wersja>} begins one with an empty journal.
+ * Leads new players through the game, see {@link Course}: {@link ArrowLesson} from the first cast to the first fight, then
+ * {@link TourLesson} to the own house, to everybody at the market and back to the port. It begins by itself and goes on where it
+ * ended when the player comes back.
  */
 final class Lessons implements Part {
-
-    private interface Maker {
-        Lesson make(LowiskoPlugin game, Player player, Journal journal);
-    }
-
-    /** What there is to choose from. */
-    enum Kind {
-        STRZALKI(ArrowLesson::new);
-
-        private final Maker maker;
-
-        Kind(Maker maker) {
-            this.maker = maker;
-        }
-
-        String id() {
-            return name().toLowerCase(Locale.ROOT);
-        }
-    }
 
     private final LowiskoPlugin game;
     private final Map<UUID, Lesson> lessons = new HashMap<>();
@@ -46,12 +27,22 @@ final class Lessons implements Part {
         this.game = game;
     }
 
-    /** Whether a player is being taught: then nothing else calls them. */
+    /** Whether these are the very first minutes of a player: then there is only one voice, and nothing else is on the screen. */
     boolean teaches(Player player) {
+        return lessons.get(player.getUniqueId()) instanceof ArrowLesson;
+    }
+
+    /** Whether a player is still led through the game: then nothing calls them away from the way. */
+    boolean guides(Player player) {
         return lessons.containsKey(player.getUniqueId());
     }
 
-    Optional<Lesson> of(Player player) {
+    /** Whether the line above the hotbar belongs to a lesson now, see {@link Lesson#points}. */
+    boolean points(Player player) {
+        return of(player).filter(Lesson::points).isPresent();
+    }
+
+    private Optional<Lesson> of(Player player) {
         return Optional.ofNullable(lessons.get(player.getUniqueId()));
     }
 
@@ -65,17 +56,32 @@ final class Lessons implements Part {
         return of(player).filter(lesson -> !lesson.board()).isPresent();
     }
 
-    private void begin(Player player, Kind kind) {
-        game.afresh(player);
-        game.journal(player).ifPresent(journal -> {
-            Lesson lesson = kind.maker.make(game, player, journal);
+    /** The player talks to somebody. Only those in a settlement count: the lesson shows where everybody is there. */
+    void met(Player player, Journal journal, Isle.Role role) {
+        if (!Lagoon.here(player.getX())) {
+            return;
+        }
+        Course.with(role).filter(step -> Course.meet(journal, step)).ifPresent(step -> {
+            game.save(player);
+            of(player).ifPresent(lesson -> lesson.met(step));
+        });
+    }
+
+    @Override
+    public void join(Player player, Journal journal) {
+        // Whoever has done something already has picked up the shells on the way, too.
+        begin(player, journal, journal.caught == 0);
+    }
+
+    /** The lesson that is next, if there is any. */
+    private void begin(Player player, Journal journal, boolean fresh) {
+        Course.next(journal).ifPresent(next -> {
+            Lesson lesson = next.compareTo(Course.Step.OSADA) < 0
+                    ? new ArrowLesson(game, player, journal, fresh)
+                    : new TourLesson(game, player, journal, fresh);
             lessons.put(player.getUniqueId(), lesson);
-            // The map comes into the other hand when all is told.
-            player.getInventory().setItemInOffHand(null);
-            // Everybody else arrives anywhere around that place, but a scene is set to the block.
-            player.teleport(game.start());
-            game.panel().show(player, false);
             lesson.begin();
+            quiet(player, lesson);
         });
     }
 
@@ -85,16 +91,25 @@ final class Lessons implements Part {
         if (lesson == null) {
             return;
         }
-        if (lesson.ticks % 20 == 0) {
-            game.occasions().quiet(player, true);
-            game.panel().show(player, lesson.board());
+        // The picture of a fight takes the board away, and brings it back.
+        if (lesson.ticks % 20 == 0 && !game.angler(player).filter(Angler::away).isPresent()) {
+            quiet(player, lesson);
         }
         lesson.ticks++;
         if (lesson.tick()) {
             lesson.arrows.tick();
-        } else {
-            stop(player);
+            return;
         }
+        stop(player);
+        begin(player, journal, lesson.fresh);
+        if (!guides(player)) {
+            game.tried(player);
+        }
+    }
+
+    private void quiet(Player player, Lesson lesson) {
+        game.occasions().quiet(player, true);
+        game.panel().show(player, lesson.board());
     }
 
     private void stop(Player player) {
@@ -115,27 +130,47 @@ final class Lessons implements Part {
     public List<LiteralArgumentBuilder<CommandSourceStack>> commands() {
         return List.of(Commands.literal("samouczek")
                 .requires(source -> source.getSender().hasPermission(UnderConstruction.ENTER))
-                .then(Commands.argument("wersja", StringArgumentType.word())
+                .executes(context -> {
+                    if (context.getSource().getExecutor() instanceof Player player) {
+                        rehearse(player, Course.Step.values()[0]);
+                    }
+                    return 1;
+                })
+                .then(Commands.literal("stop").executes(context -> {
+                    if (context.getSource().getExecutor() instanceof Player player) {
+                        game.tried(player);
+                    }
+                    return 1;
+                }))
+                .then(Commands.argument("krok", StringArgumentType.word())
                         .suggests((context, list) -> {
-                            Arrays.stream(Kind.values()).map(Kind::id).forEach(list::suggest);
-                            return list.suggest("stop").buildFuture();
+                            Arrays.stream(Course.Step.values())
+                                    .map(Course.Step::id)
+                                    .filter(id -> id.startsWith(list.getRemainingLowerCase()))
+                                    .forEach(list::suggest);
+                            return list.buildFuture();
                         })
                         .executes(context -> {
                             if (context.getSource().getExecutor() instanceof Player player) {
-                                // "maly.4" goes on from the fourth step, only to try it out.
-                                String[] words = StringArgumentType.getString(context, "wersja")
-                                        .split("\\.");
-                                String wanted = words[0];
-                                stop(player);
-                                Arrays.stream(Kind.values())
-                                        .filter(kind -> kind.id().equals(wanted))
+                                String wanted = StringArgumentType.getString(context, "krok");
+                                Arrays.stream(Course.Step.values())
+                                        .filter(step -> step.id().equals(wanted))
                                         .findFirst()
-                                        .ifPresent(kind -> begin(player, kind));
-                                if (words.length > 1) {
-                                    of(player).ifPresent(lesson -> lesson.skip(Integer.parseInt(words[1])));
-                                }
+                                        .ifPresentOrElse(
+                                                step -> rehearse(player, step),
+                                                () -> player.sendMessage(Texts.text(
+                                                        "<red>Nie ma takiego kroku. Wybierz z podpowiedzi.")));
                             }
                             return 1;
                         })));
+    }
+
+    /** To try the lessons: with a journal of its own that is thrown away afterwards. */
+    private void rehearse(Player player, Course.Step step) {
+        Journal journal = new Journal();
+        Course.skip(journal, step);
+        game.rehearse(player, journal);
+        player.sendMessage(Texts.text("<#8fe9ff>Próba samouczka. <white>Twój prawdziwy dziennik czeka bez zmian. "
+                + "<click:run_command:'/lowisko samouczek stop'><yellow><u>Zakończ próbę</u></yellow></click>"));
     }
 }
