@@ -39,11 +39,11 @@ Klasę kupuje się tylko za mcoiny (decyzja Fiqa z 23.12.2026, świadomy wyjąte
 
 Pierwsze miejsce wygrywa konto Minecraft Premium. Tabelę widać pod TAB, a konkurs, zasadę i datę także w powitaniu na czacie (`PrizeRace` w `core-api`). Terminy i to, co się liczy, są w jednym miejscu: `RaceCalendar`.
 
-- **Konkurs do 15 stycznia 2027** (decyzja Fiqa z 29.12.2026): grudniowy konkurs trwa dalej, 1 stycznia nic się nie kończy. Wygrywa, kto ma najwięcej monet na koncie o północy z 15 na 16 stycznia. Zakupy i odrodzenie zabierają więc miejsca, a liczą się wszystkie monety: ze skrzyń, z klasy Bogacz i dodane komendą.
+- **Konkurs do 15 stycznia 2027** (decyzja Fiqa z 29.12.2026): grudniowy konkurs trwa dalej, 1 stycznia nic się nie kończy. Wygrywa, kto ma najwięcej monet na koncie o północy z 15 na 16 stycznia. Zakupy i odrodzenie zabierają więc miejsca, a liczą się wszystkie monety, także ze skrzyń i z klasy Bogacz. Obsługa, która może sobie dodać monety komendą `/lowyadmin monety` (Właściciel, Admin, Architekt i operatorzy), nie bierze w nim udziału.
 - **16–31 stycznia** nie ma konkursu, pod TAB jest tylko nick zwycięzcy. 31 stycznia jest pełny reset.
 - **Od 1 lutego** nowy konkurs co miesiąc. Liczą się monety zarobione od pierwszego dnia miesiąca (`RaceScore`): zakupy i odrodzenie ich nie zabierają, a monety ze skrzyń i od obsługi się nie liczą.
 
-Wynik gra zapisuje w sekundzie końca konkursu do `plugins/MchostingLowy/zwyciezcy.txt` (zwycięzca, jego monety, drugie i trzecie miejsce), pisze do konsoli i ogłasza na czacie. Gdy serwer wtedy nie działa, robi to po starcie, najpóźniej 7 dni po końcu. Tego pliku nie kasuj przy resecie: to jedyny zapis, kto wygrał.
+Wynik gra zapisuje w sekundzie końca konkursu do `plugins/MchostingLowy/zwyciezcy.txt` (zwycięzca, jego monety, drugie i trzecie miejsce), pisze do konsoli i ogłasza na czacie. Gdy serwer wtedy nie działa, robi to po starcie, najpóźniej 14 dni po końcu. Tego pliku nie kasuj przy resecie: to jedyny zapis, kto wygrał.
 
 ## Skrzynie
 

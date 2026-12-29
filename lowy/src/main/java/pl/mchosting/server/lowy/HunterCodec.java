@@ -143,7 +143,7 @@ final class HunterCodec {
 
     static Hunter decode(Map<String, String> values) {
         Hunter hunter = Hunter.of(
-                coins(values, "money").add(oldDecor(values)),
+                money(values),
                 number(values, "range"),
                 number(values, "caught"),
                 constant(Weapon.class, values.get("weapon"), Weapon.LUK_MYSLIWEGO),
@@ -299,6 +299,11 @@ final class HunterCodec {
                 coins(values, "raceEarned"),
                 values.getOrDefault("racePreviousMonth", "").trim(),
                 coins(values, "racePreviousEarned"));
+    }
+
+    /** The balance in a save, with the coins to give back for decorations in an old one. */
+    static BigInteger money(Map<String, String> values) {
+        return coins(values, "money").add(oldDecor(values));
     }
 
     /** The coins to give back for the decorations in an old save. */

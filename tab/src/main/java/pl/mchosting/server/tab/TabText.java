@@ -138,7 +138,7 @@ final class TabText {
 
     private static String mineLine(RaceView race) {
         if (race.mine().isEmpty()) {
-            return "<aqua>➜</aqua> <gray>Zarabiaj monety w <white><game></white>, żeby wejść do konkursu!";
+            return "<aqua>➜</aqua> <gray>Zarabiaj monety w grze <white><game></white>, żeby wejść do konkursu!";
         }
         PrizeRace.Standing mine = race.mine().get();
         if (mine.place() == 1) {

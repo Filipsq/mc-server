@@ -3,7 +3,6 @@ package pl.mchosting.server.lowy;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.YearMonth;
-import java.time.temporal.ChronoUnit;
 
 /**
  * The seasons of the contest for Minecraft Premium. A season is a month and is named after it, in
@@ -18,11 +17,8 @@ final class RaceCalendar {
     /** What is left of January after the long contest: a season without a contest. */
     private static final YearMonth BREAK = YearMonth.of(2027, 1);
 
-    /**
-     * A result is only worked out this many days after a contest. Later the saves say nothing about
-     * its end any more, most of all after a reset.
-     */
-    private static final int RESULT_DAYS = 7;
+    /** A result is only worked out this many days after a contest: never from saves of after the reset. */
+    private static final int RESULT_DAYS = 14;
 
     private RaceCalendar() {}
 
@@ -45,6 +41,11 @@ final class RaceCalendar {
         return !season.equals(BREAK);
     }
 
+    /** False while the contest still runs, so nobody can have won it. */
+    static boolean isOver(YearMonth season, LocalDate day) {
+        return day.isAfter(lastDay(season));
+    }
+
     /** The last day of a contest; coins count until its midnight. */
     static LocalDate lastDay(YearMonth season) {
         return season.equals(LONG_CONTEST) ? LONG_CONTEST_END : season.atEndOfMonth();
@@ -55,9 +56,10 @@ final class RaceCalendar {
         return season.equals(LONG_CONTEST);
     }
 
-    /** True if on {@code day} the contest is over, and not for so long that the saves forgot it. */
+    /** True if on {@code day} the contest is over, but not for longer than {@link #RESULT_DAYS}. */
     static boolean resultIsDue(YearMonth season, LocalDate day) {
-        long daysAfter = ChronoUnit.DAYS.between(lastDay(season), day);
-        return isContest(season) && daysAfter >= 1 && daysAfter <= RESULT_DAYS;
+        return isContest(season)
+                && isOver(season, day)
+                && !day.isAfter(lastDay(season).plusDays(RESULT_DAYS));
     }
 }

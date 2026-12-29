@@ -42,6 +42,7 @@ class RaceCalendarTest {
         assertFalse(RaceCalendar.resultIsDue(DECEMBER, LocalDate.of(2027, 1, 1)));
         assertFalse(RaceCalendar.resultIsDue(DECEMBER, LocalDate.of(2027, 1, 15)));
         assertTrue(RaceCalendar.resultIsDue(DECEMBER, LocalDate.of(2027, 1, 16)));
+        assertTrue(RaceCalendar.resultIsDue(DECEMBER, LocalDate.of(2027, 1, 29)));
         assertFalse(RaceCalendar.resultIsDue(DECEMBER, LocalDate.of(2027, 1, 31)));
         assertFalse(RaceCalendar.resultIsDue(JANUARY, LocalDate.of(2027, 2, 1)));
         assertTrue(RaceCalendar.resultIsDue(FEBRUARY, LocalDate.of(2027, 3, 1)));
