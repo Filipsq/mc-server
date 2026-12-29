@@ -33,11 +33,28 @@ Gotowe pluginy są w `core/build/libs/`, `hub/build/libs/`, `minigry/build/libs/
 
 Lokalny serwer testowy z hubem: `./gradlew :hub:runServer`, z hubem i minigrami: `./gradlew :minigry:runServer`.
 
-## Serwer testowy
+## Serwer testowy i serwer graczy
 
-Prywatny serwer do naszych testów: ProjektMinecraft na mchosting.pl (`projektminecraft.mchosting.pl`). Niczego z niego nie publikujemy.
+Są dwa serwery na mchosting.pl i oba są prywatne: niczego z nich nie publikujemy.
 
-Workflow „Wgraj na serwer testowy” (zakładka Actions → Run workflow, można wybrać gałąź) buduje `MchostingCore`, `MchostingHub`, `MchostingMinigry` i `MchostingLowy`, wgrywa je do `plugins/` serwera testowego, restartuje go i sprawdza w konsoli, czy pluginy się włączyły. Potrzebny sekret `TEST_SERVER_DEPLOY_KEY`: klucz do wgrywania z panelu admina (Admin → Serwery → ProjektMinecraft → „Klucz do wgrywania”). Klucz może tylko wgrywać pliki do `plugins/`, restartować ten jeden serwer i czytać jego konsolę.
+- **Serwer graczy** (ProjektMinecraft): na nim się gra.
+- **Serwer testowy** (kopia do testów): ma te same światy, pluginy i postęp graczy co serwer graczy, ale wchodzi na niego tylko obsługa. Robi się go i odświeża w panelu: Admin → Serwery → ProjektMinecraft → „Kopia do testów”. Nie ma klucza do mcoinów, więc zakupy ze strony na niego nie trafiają. Mcoiny do prób daje `/konto <gracz> mcoin <ile>`.
+
+Każda zmiana idzie najpierw na serwer testowy, a dopiero po sprawdzeniu w grze na serwer graczy. Robi to workflow „Wgraj na serwer” (`deploy-test.yml`): buduje pluginy i paczkę, wgrywa je, restartuje serwer i sprawdza w konsoli, czy pluginy się włączyły.
+
+| `serwer` | Co wgrywa |
+|---|---|
+| `testowy` (domyślnie) | wybraną gałąź |
+| `gracze` | tylko wersję, która już dobrze uruchomiła się na testowym: ostatnio wgraną albo podaną w polu `wersja` |
+
+`konsola` pokazuje konsolę wybranego serwera i nic nie zmienia. Repozytorium jest publiczne, więc z konsoli serwera graczy widać tylko start i błędy.
+
+- Gdy na testowy wgrywa kilka osób, przy `gracze` podaj `wersja`, czyli numer tej wersji, którą ktoś naprawdę sprawdził w grze.
+- Powrót serwera graczy do starszej wersji: zrób gałąź z tej wersji i uruchom z niej wgrywanie na `gracze` z jej numerem w polu `wersja`. Plugin dodany później zostaje w `plugins/`, trzeba go usunąć w panelu.
+- Po „Odśwież kopię” na testowym są pluginy z serwera graczy. Zmiany do sprawdzenia trzeba tam wgrać jeszcze raz.
+- Miesięczny wyścig w Łowcach na kopii też ogłosi zwycięzcę. Liczy się tylko ten z serwera graczy.
+
+Klucze do wgrywania robi się w panelu, na stronie każdego serwera („Klucz do wgrywania”), i zapisuje w sekretach repozytorium: `KLUCZ_SERWER_TESTOWY` i `KLUCZ_SERWER_GRACZY`. Klucz może tylko wgrywać pliki do `plugins/`, restartować ten jeden serwer i czytać jego konsolę. Dopóki tych dwóch sekretów nie ma, wszystko działa po staremu: jeden serwer z kluczem `TEST_SERVER_DEPLOY_KEY`, a `gracze` jest zablokowane. Starego sekretu nie usuwaj także później: po nim workflow poznaje, że ktoś wkleił klucze na odwrót.
 
 ## Jak ustawić minigry (dla obsługi)
 
