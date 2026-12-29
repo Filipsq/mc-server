@@ -8,7 +8,7 @@ import org.bukkit.World;
 import org.bukkit.entity.Player;
 
 /**
- * What players see and hear of something on the water: an event, birds or groundbait. It is made when the first of them comes
+ * What players see and hear of something on the water: an event, birds, groundbait or a stolen fish. It is made when the first of them comes
  * near and taken away when nobody is there any more or it is over, so it has to be able to begin at any age.
  */
 interface Scenery {
@@ -52,6 +52,7 @@ interface Scenery {
                     case WhirlAct whirl -> new WhirlShow(game, world, crowd, whirl.spot);
                     case FlockAct flock -> new FlockShow(crowd, flock, fights);
                     case BaitAct bait -> new BaitShow(crowd, bait, fights);
+                    case BootyAct booty -> new BootyShow(world, crowd, booty);
                 });
         return new Scenery() {
             @Override

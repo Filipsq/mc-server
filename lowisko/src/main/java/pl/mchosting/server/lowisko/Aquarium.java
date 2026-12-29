@@ -97,7 +97,7 @@ final class Aquarium {
         if (journal.full() || !journal.home.fish.remove(fish)) {
             return false;
         }
-        journal.net.add(current(journal, fish));
+        journal.back(fish);
         return true;
     }
 
@@ -116,16 +116,8 @@ final class Aquarium {
         journal.net.removeIf(chosen::contains);
         tank.clear();
         best.forEach(fish -> tank.add(fish.ordered(false)));
-        out.forEach(fish -> journal.net.add(current(journal, fish)));
+        out.forEach(journal::back);
         return better;
-    }
-
-    /** While a fish was in the aquarium a heavier one of its kind may have been caught: then it is the best no more. */
-    private static Catch current(Journal journal, Catch fish) {
-        boolean beaten = fish.best()
-                && journal.net.stream()
-                        .anyMatch(other -> other.best() && other.species().equals(fish.species()));
-        return beaten ? fish.beaten() : fish;
     }
 
     /** Buys the next stage of the house. */

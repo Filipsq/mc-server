@@ -13,7 +13,8 @@ import java.util.Optional;
  * @param best the heaviest fish of its species the player caught so far
  * @param star the player wants to keep it: "sell all" leaves it, and it is the last one to go when there is no room
  * @param ordered it waits for a dish in the {@link Tavern}: "sell all" leaves it, too
- * @param pays percent of the price: more than 100 after a good fight, see {@link Tussle#LADDER}
+ * @param pays percent of the price: more than 100 after a good fight, see {@link Tussle#LADDER}, and less for a stolen one, see
+ *     {@link Theft#HALF}
  */
 record Catch(
         String species,
@@ -52,6 +53,11 @@ record Catch(
         return Math.max(1, Prices.value(island, rarity, share, mutation) * pays / PLAIN);
     }
 
+    /** What it looks like; nothing if its kind is not in the game any more. */
+    Optional<Fish> seen() {
+        return Species.of(species).map(kind -> Fish.of(kind, mutation, share / (double) Weight.WHOLE));
+    }
+
     /** The class of its weight. */
     Weight weight() {
         return Weight.of(share);
@@ -67,7 +73,7 @@ record Catch(
         return new Catch(species, island, rarity, grams, share, mutation, first, best, star, waits, pays);
     }
 
-    /** The same fish after a fight that makes it worth more. */
+    /** The same fish for another price: it is worth more after a good fight. */
     Catch paid(int percent) {
         return new Catch(species, island, rarity, grams, share, mutation, first, best, star, ordered, percent);
     }

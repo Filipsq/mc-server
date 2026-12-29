@@ -144,6 +144,27 @@ SHEETS = {
 SIGNS = {name: [row.split()[i] for row in rows.strip().split("\n")] for names, rows in SHEETS.items() for i, name in enumerate(names)}
 CELLS = 16
 
+# The sign of the black flag, see Theft.java. It comes after the others, and no crew can choose it.
+BLACK = "czaszka"
+SIGNS[BLACK] = """
+    .....######.....
+    ...##########...
+    ..############..
+    ..##...##...##..
+    ..##...##...##..
+    ..############..
+    ...####..####...
+    ....########....
+    ....##.##.##....
+    .##..........##.
+    .####......####.
+    ...####..####...
+    .....######.....
+    ...####..####...
+    .####......####.
+    .##..........##.
+""".split()
+
 
 def boxes(sign):
     """A sign as few rectangles: (left, top, right, bottom) in cells. The biggest one that fits comes first."""
@@ -312,7 +333,7 @@ def seen(elements, tilt, turn, wide, high, right, down):
 def build(g):
     import lowisko_map
 
-    assert list(SIGNS) == lowisko_map.names("Emblem"), "Emblem.java has other signs"
+    assert list(SIGNS) == [*lowisko_map.names("Emblem"), BLACK], "Emblem.java has other signs"
     assert list(STANDS) == lowisko_map.names("Boat"), "Boat.java has other boats"
     cell = white(g)
     base = {"textures": {"p": f"mchosting:item/{FOLDER}/{PALETTE}", "particle": f"mchosting:item/{FOLDER}/{PALETTE}"}}
@@ -326,7 +347,7 @@ def build(g):
     for look, room in LOOKS.items():
         gui = seen(parts["plotno"] + parts["brzeg"] + parts["drzewce_0"], TILT, TURN, *room)
         for name in parts:
-            if not name.startswith("drzewce") or name == "drzewce_0":
+            if (not name.startswith("drzewce") or name == "drzewce_0") and name != "znak_" + BLACK:
                 # Lit from the front: from the side, as a block is, its colours would be half as bright as the balls they are chosen with.
                 write({"parent": item("flaga_" + name), "gui_light": "front", "display": {"gui": gui}}, f"{look}_flaga_{name}")
 
@@ -339,7 +360,7 @@ def build(g):
         return {"type": "minecraft:composite", "models": [
             model("plotno", chosen(0, "#2f6fd8"), chosen(1, GOLD)),
             wood(0) if look else by(1, [(i, wood(i)) for i in range(len(POLES))]),
-            by(0, [(i + 1, model("znak_" + name, chosen(2, "#fffaf0"))) for i, name in enumerate(SIGNS)]),
+            by(0, [(i + 1, model("znak_" + name, chosen(2, "#fffaf0"))) for i, name in enumerate(SIGNS) if not (look and name == BLACK)]),
             {"type": "minecraft:condition", "property": "minecraft:custom_model_data", "index": 0,
              "on_true": model("brzeg", constant(GOLD)), "on_false": {"type": "minecraft:empty"}}]}
 
@@ -348,7 +369,7 @@ def build(g):
         g.write_json({"model": flag(look + "_"), "oversized_in_gui": True}, "items", FOLDER, look + "_flaga.json", compact=True)
     # The same signs to choose from in the window of the flag: flat, twelve pixels of a slot wide.
     small = 12 / CELLS
-    for name in SIGNS:
+    for name in (name for name in SIGNS if name != BLACK):
         flat = [smooth.Slat((x1 * small - 6, 6 - y2 * small, 0), (x2 * small - 6, 6 - y1 * small, .1), 0, sides=("south",)) for x1, y1, x2, y2 in boxes(name)]
         write({"gui_light": "front", **base, "elements": shape(flat, cell)}, "znak_flagi_" + name)
         g.write_json({"model": {"type": "minecraft:model", "model": item("znak_flagi_" + name), "tints": [chosen(0, WHITE)]}},

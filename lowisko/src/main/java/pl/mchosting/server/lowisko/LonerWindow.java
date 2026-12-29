@@ -25,7 +25,8 @@ final class LonerWindow extends TabWindow {
     private static final int[] TOPS = {138, 156};
 
     /** A flag without any wind: the cloth, the band and the sign. */
-    private static final List<Integer> GREY = List.of(0x5D7488, 0x8FA3B5, 0xC9D6E2);
+    private static final Dress.Flag GREY =
+            new Dress.Flag(List.of(0x5D7488, 0x8FA3B5, 0xC9D6E2), Emblem.KOTWICA.ordinal() + 1, false);
 
     static final List<String> WORDS =
             List.of("Płyńcie razem pod jedną", "flagą. Zaproś znajomych", "albo przyjmij zaproszenie.");
@@ -162,7 +163,7 @@ final class LonerWindow extends TabWindow {
 
     private ItemStack grey() {
         ItemStack flag = icon("lowisko/duza_flaga", Material.GRAY_BANNER, "<gray><b>Jeszcze bez flagi");
-        Vessel.flag(flag, GREY, Emblem.KOTWICA, false, 0);
+        Vessel.flag(flag, GREY, 0);
         return flag;
     }
 
@@ -170,7 +171,7 @@ final class LonerWindow extends TabWindow {
         Component name = Texts.item("<#ffd36b><b><name>", Placeholder.unparsed("name", one.crew.name()));
         return flag(
                 model,
-                new Dress.Flag(one.crew.banner(), one.crew.perks().golden()),
+                Dress.Flag.of(one.crew),
                 name,
                 List.of(
                         Texts.item("<gray>Zaprasza: <white><nick>", Placeholder.unparsed("nick", one.by)),
