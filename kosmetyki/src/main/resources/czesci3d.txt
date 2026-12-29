@@ -47,9 +47,10 @@ buty_otchlani buty_otchlani_l leg_l -4.162 7.081 0.577 0.46875
 peleryna_nocnego_nietoperza peleryna_nocnego_nietoperza_1 cape 0.000 -1.034 1.862 0.46875 0.000 0.000 0.000
 peleryna_nocnego_nietoperza peleryna_nocnego_nietoperza_2 cape 0.000 -2.885 1.968 0.46875 0.000 -5.714 1.000
 peleryna_nocnego_nietoperza peleryna_nocnego_nietoperza_3 cape 0.000 -5.113 2.422 0.46875 0.000 -11.429 1.600
-zbroja_niebios zbroja_niebios_tulow body 0.000 14.575 -1.321 0.46875 own
+zbroja_niebios zbroja_niebios_tulow body 0.000 18.744 -1.598 0.46875 own
 zbroja_niebios zbroja_niebios_bark_p shoulder_p 3.122 1.974 0.000 0.46875 own
 zbroja_niebios zbroja_niebios_bark_l shoulder_l -3.122 1.974 0.000 0.46875 own
+zbroja_niebios zbroja_niebios_fartuch skirt 0.000 7.904 -0.286 0.46875 own
 rekawice_niebios rekawice_niebios_p arm_p 3.539 -5.816 0.000 0.46875 own
 rekawice_niebios rekawice_niebios_l arm_l -3.539 -5.816 0.000 0.46875 own
 buty_niebios buty_niebios_p leg_p 2.574 6.238 -0.351 0.46875
@@ -77,29 +78,32 @@ buty_cyber buty_cyber_l leg_l -3.300 6.267 -0.619 0.46875
 peleryna_burzy peleryna_burzy_1 cape 0.000 -4.114 2.183 0.46875 0.000 0.000 0.000
 peleryna_burzy peleryna_burzy_2 cape 0.000 -4.204 2.080 0.46875 0.000 -5.714 1.000
 peleryna_burzy peleryna_burzy_3 cape -0.034 -4.273 2.913 0.46875 0.000 -11.429 1.600
-zbroja_galaktyki zbroja_galaktyki_tulow body -0.200 16.815 -1.516 0.51365 own
+zbroja_galaktyki zbroja_galaktyki_tulow body -0.200 20.575 -1.980 0.49856 own
 zbroja_galaktyki zbroja_galaktyki_bark_p shoulder_p 3.314 2.509 0.000 0.46875 own
 zbroja_galaktyki zbroja_galaktyki_bark_l shoulder_l -3.305 2.528 0.000 0.46875 own
+zbroja_galaktyki zbroja_galaktyki_fartuch skirt 0.000 7.839 -0.186 0.46875 own
 rekawice_galaktyki rekawice_galaktyki_p arm_p 3.651 -7.500 0.000 0.46875 own
 rekawice_galaktyki rekawice_galaktyki_l arm_l -3.651 -7.500 0.000 0.46875 own
 buty_galaktyki buty_galaktyki_p leg_p 3.158 5.975 -0.721 0.46875
 buty_galaktyki buty_galaktyki_l leg_l -3.158 5.975 -0.721 0.46875
-peleryna_galaktyki peleryna_galaktyki_1 cape 0.000 -2.656 2.268 0.46875 0.000 0.000 0.000
-peleryna_galaktyki peleryna_galaktyki_2 cape 0.168 -2.858 2.982 0.46875 0.000 -5.714 1.000
-peleryna_galaktyki peleryna_galaktyki_3 cape 0.000 -5.971 3.843 0.46875 0.000 -11.429 1.600
-zbroja_teczy zbroja_teczy_tulow body 0.100 18.808 -0.996 0.57473 own
+peleryna_galaktyki peleryna_galaktyki_1 cape 0.000 -1.967 1.968 0.46875 0.000 0.000 0.000
+peleryna_galaktyki peleryna_galaktyki_2 cape 0.168 -3.091 2.982 0.46875 0.000 -5.714 1.000
+peleryna_galaktyki peleryna_galaktyki_3 cape 0.000 -6.522 2.187 0.46875 0.000 -11.429 1.600
+zbroja_teczy zbroja_teczy_tulow body 0.100 22.250 -1.058 0.52406 own
 zbroja_teczy zbroja_teczy_bark_p shoulder_p 3.199 1.441 0.000 0.46875 own
 zbroja_teczy zbroja_teczy_bark_l shoulder_l -3.199 1.441 0.000 0.46875 own
+zbroja_teczy zbroja_teczy_fartuch skirt 0.000 8.227 0.000 0.46875 own
 rekawice_teczowe rekawice_teczowe_p arm_p 3.575 -6.300 0.000 0.46875 own
 rekawice_teczowe rekawice_teczowe_l arm_l -3.575 -6.300 0.000 0.46875 own
 buty_teczowe buty_teczowe_p leg_p 1.254 6.156 0.312 0.46875
 buty_teczowe buty_teczowe_l leg_l -1.254 6.156 0.312 0.46875
 peleryna_teczy peleryna_teczy_1 cape 0.560 -2.448 2.335 0.46875 0.000 0.000 0.000
-peleryna_teczy peleryna_teczy_2 cape 0.671 -2.762 2.174 0.46875 0.000 -5.714 1.000
-peleryna_teczy peleryna_teczy_3 cape -0.166 -5.790 3.039 0.46875 0.000 -11.429 1.600
-zbroja_drzewa_zycia zbroja_drzewa_zycia_tulow body -0.100 16.959 -0.074 0.51033 own
+peleryna_teczy peleryna_teczy_2 cape 0.671 -4.942 2.748 0.46875 0.000 -5.714 1.000
+peleryna_teczy peleryna_teczy_3 cape -0.166 -6.256 3.385 0.46875 0.000 -11.429 1.600
+zbroja_drzewa_zycia zbroja_drzewa_zycia_tulow body -0.100 19.768 -1.064 0.51033 own
 zbroja_drzewa_zycia zbroja_drzewa_zycia_bark_p shoulder_p 3.575 1.717 0.304 0.46875 own
 zbroja_drzewa_zycia zbroja_drzewa_zycia_bark_l shoulder_l -3.575 1.717 0.304 0.46875 own
+zbroja_drzewa_zycia zbroja_drzewa_zycia_fartuch skirt 0.000 8.539 0.040 0.46875 own
 rekawice_natury rekawice_natury_p arm_p 3.283 -6.766 0.216 0.46875 own
 rekawice_natury rekawice_natury_l arm_l -3.283 -6.766 0.216 0.46875 own
 buty_natury buty_natury_p leg_p 2.400 6.350 -0.150 0.46875
@@ -113,9 +117,10 @@ peleryna_bohatera peleryna_bohatera_3 cape 0.000 -5.361 2.429 0.46875 0.000 -11.
 peleryna_ognista peleryna_ognista_1 cape 0.000 -1.642 2.667 0.46875 0.000 0.000 0.000
 peleryna_ognista peleryna_ognista_2 cape -0.341 -2.895 2.698 0.46875 0.000 -5.714 1.000
 peleryna_ognista peleryna_ognista_3 cape 0.150 -5.219 2.280 0.46875 0.000 -11.429 1.600
-peleryna_nietoperza peleryna_nietoperza_1 cape 0.000 -0.392 2.150 0.46875 0.000 0.000 0.000
+peleryna_nietoperza peleryna_nietoperza_1 cape 0.000 -2.683 1.880 0.46875 0.000 0.000 0.000
 peleryna_nietoperza peleryna_nietoperza_2 cape 0.000 -2.198 2.416 0.46875 0.000 -5.714 1.000
 peleryna_nietoperza peleryna_nietoperza_3 cape 0.000 -4.682 2.241 0.46875 0.000 -11.429 1.600
+peleryna_nietoperza peleryna_nietoperza_kolnierz collar 0.000 2.665 3.144 0.46875 0.000 0.000 0.000
 peleryna_balwanka peleryna_balwanka_1 cape 0.000 -4.194 3.604 0.46875 0.000 0.000 0.000
 peleryna_balwanka peleryna_balwanka_2 cape 0.000 -3.100 4.516 0.46875 0.000 -5.714 1.000
 peleryna_balwanka peleryna_balwanka_3 cape 0.026 -4.617 3.740 0.46875 0.000 -11.429 1.600
@@ -130,7 +135,7 @@ peleryna_kresu peleryna_kresu_2 cape 0.000 -2.972 2.728 0.46875 0.000 -5.714 1.0
 peleryna_kresu peleryna_kresu_3 cape -0.153 -5.484 2.660 0.46875 0.000 -11.429 1.600
 peleryna_teczowa peleryna_teczowa_1 cape 0.000 -2.178 2.811 0.46875 0.000 0.000 0.000
 peleryna_teczowa peleryna_teczowa_2 cape 0.000 -2.787 2.580 0.46875 0.000 -5.714 1.000
-peleryna_teczowa peleryna_teczowa_3 cape -0.293 -7.886 3.072 0.46875 0.000 -11.429 1.600
+peleryna_teczowa peleryna_teczowa_3 cape -0.293 -6.586 3.072 0.46875 0.000 -11.429 1.600
 peleryna_gwiazdy_avalonu peleryna_gwiazdy_avalonu_1 cape 0.000 -2.390 3.227 0.46875 0.000 0.000 0.000
 peleryna_gwiazdy_avalonu peleryna_gwiazdy_avalonu_2 cape 0.000 -4.420 2.601 0.46875 0.000 -5.714 1.000
 peleryna_gwiazdy_avalonu peleryna_gwiazdy_avalonu_3 cape 0.000 -4.752 2.586 0.46875 0.000 -11.429 1.600
@@ -180,7 +185,7 @@ plecak_zabka plecak_zabka_plecy pack 0.575 -3.173 2.682 0.46875 0.000 24.000 2.0
 plecak_zabka plecak_zabka_glowa friend -0.000 1.597 0.821 0.46875 0.000 23.600 6.400 own
 plecak_duszek plecak_duszek_plecy pack -0.224 -4.458 1.678 0.46875 0.000 24.000 2.000 own
 plecak_duszek plecak_duszek_glowa friend 0.000 2.071 0.462 0.46875 0.000 23.400 6.700 own
-plecak_lisek plecak_lisek_plecy pack -0.000 -5.783 2.433 0.46875 0.000 24.000 2.000 own
+plecak_lisek plecak_lisek_plecy pack -0.000 -4.853 2.433 0.46875 0.000 24.000 2.000 own
 plecak_lisek plecak_lisek_glowa friend -0.000 2.266 1.779 0.46875 0.000 24.200 6.600 own
 plecak_lisek plecak_lisek_ogon wag 2.077 3.683 0.578 0.46875 2.600 21.000 6.200 own
 plecak_panda plecak_panda_plecy pack -0.275 -1.962 2.283 0.49245 0.000 24.000 2.000 own

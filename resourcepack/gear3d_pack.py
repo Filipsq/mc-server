@@ -5,12 +5,14 @@ What the game can do with a model decides how a thing is worn:
     head     the item in the head slot is the model itself; it turns with the head
     body     an item display that rides the player, and one for the pauldron of either arm. The wearer has copies without
              the sides that look at their eyes: _own, and _own_low while they sneak. A pauldron has both once more for an arm
-             that moves (_ruch): it comes nearer to the eyes, so less is left of it
+             that moves (_ruch): it comes nearer to the eyes, so less is left of it. A long skirt is a display of its own,
+             which gathers up over legs that walk (_fartuch)
     arm, leg the game swings them and tells nobody when. What an arm wears hangs on the thing in its hand, so that everybody
              else sees it go along (dressed_hands.py); on a hand that holds something else, and for the wearer, the server
              moves it as well as it can guess. On the legs a model stays only while the player stands: on the run they show
              the painted layer alone, which is a picture of the same model from its four sides
-    cape     three displays, one under the other, each hanging on the last one
+    cape     three displays, one under the other, each hanging on the last one; a high collar is one more, so that it does
+             not tip into the head when the cape flies (_kolnierz)
     pack     a pack on the back, and an animal's head, a tail or wings that move on it (PackFriend.java); the wearer has a
              copy (_own) of every part for when they look down
     ornament one display that floats over the head
@@ -180,23 +182,29 @@ def _eyes(place):
     return out
 
 
-# The parts of an armour: its trunk, and the pauldrons that go with the arms. What each hangs on and where the zero of that is.
-SHELL = (("", "body", np.zeros(3)), ("bark_p", "shoulder_p", np.array((5.0, 22, 0))), ("bark_l", "shoulder_l", np.array((-5.0, 22, 0))))
+# The parts of an armour: its trunk, the pauldrons that go with the arms, and a skirt that some have. What each hangs on and
+# where the zero of that is.
+SHELL = (("", "body", np.zeros(3)), ("bark_p", "shoulder_p", np.array((5.0, 22, 0))), ("bark_l", "shoulder_l", np.array((-5.0, 22, 0))),
+         ("fartuch", "skirt", np.zeros(3)))
+
+# How high the belt is that a skirt hangs from, and how much of its length is left while the legs move (GearPose.java).
+BELT, GATHERED = 12.3, 0.5
 
 
 # The zero of the drawing of a pack (gear3d_packs.py) on the figure: the back, as high as the shoulders.
 BACK = np.array((0.0, 24.0, 2.0))
 
-# How far the parts of a pack move, in radians around x, y and z and in pixels up and down (PackFriend.java stays within this).
-MOVES = {"pack": (0.0, 0.0, 0.0, ()), "friend": (0.3, 0.62, 0.24, (0.6, -2.5)), "wag": (0.36, 0.17, 0.18, ()), "flutter": (0.0, 0.21, 0.51, ())}
+# How far the parts of a pack move, in radians around x, y and z and in pixels up and down (PackFriend.java stays within this;
+# the head also stays upright when its player leans in a sneak).
+MOVES = {"pack": (0.0, 0.0, 0.0, ()), "friend": (0.8, 0.62, 0.24, (0.6, -2.5)), "wag": (0.36, 0.17, 0.18, ()), "flutter": (0.0, 0.21, 0.51, ())}
 
 
 def _eyes_before(hold, joint):
     """Where the wearer's eyes are for a part of their backpack, wherever it is turned: standing and sneaking, with armour
     under the pack and without."""
     x, y, z, moved = MOVES[hold.split("_")[0]]
-    out = []
-    for eye in ((0, 27.65, 0), (0, 26.64, 1.44), (0, 27.65, -0.85), (0, 26.64, 0.59)):
+    out, aside = [], 1.0 if hold == "friend" else 0.0  # an animal keeps its head a little further back in a sneak
+    for eye in ((0, 27.65, 0), (0, 26.64, 1.44 - aside), (0, 27.65, -0.85), (0, 26.64, 0.59 - aside)):
         for a, b, c, up in itertools.product((-x, 0, x), (-y, 0, y), (-z, 0, z), (0, *moved)):
             m = render3d.rotation("y", math.degrees(b)) @ render3d.rotation("x", math.degrees(a)) @ render3d.rotation("z", math.degrees(c))
             out.append(m.T @ (np.array(eye) - BACK - (0, up, 0) - joint) + joint)
@@ -452,12 +460,17 @@ def build_one(kit, name):
     elif place == "body":
         item(kit, name, piece.model(*refs, at), icon(name))
         for part, hold, joint in SHELL:
-            some = hidden_parts(piece, lambda b, part=part: b.part == part)
+            if part not in {b.part for b in piece.boxes}:
+                continue
+            some, arm = hidden_parts(piece, lambda b, part=part: b.part == part), part.startswith("bark")
             at, model = some.fit(), f"{name}_{part or 'tulow'}"
             shown = some.model(*refs, at)
-            item(kit, model, in_hand(shown, at[0] - joint, at[1], part == "bark_l") if part else shown)
+            item(kit, model, in_hand(shown, at[0] - joint, at[1], part == "bark_l") if arm else shown)
             for low, suffix in enumerate(("_own", "_own_low")):
-                own = shoulders_for_wearer(some, low, part == "bark_l") if part else (for_wearer(some, *_eyes("body")[low]),)
+                eyes = _eyes("body")[low]
+                if part == "fartuch":  # gathered up it is seen like the long one from further up
+                    eyes = eyes + [eye * (1, 1 / GATHERED, 1) + (0, BELT - BELT / GATHERED, 0) for eye in eyes]
+                own = shoulders_for_wearer(some, low, part == "bark_l") if arm else (for_wearer(some, *eyes),)
                 for faces, moving in zip(own, ("", "_ruch")):
                     item(kit, model + suffix + moving, some.model(*refs, at, *faces))
             lines.append(line(name, model, hold, at[0] - joint, at[1], own=True))
@@ -483,12 +496,18 @@ def build_one(kit, name):
         # (Wearers.CAPE_HALF_HEIGHT).
         whole["display"] = {"fixed": fixed((0, 8, 0) + (at[0] - joints[0]) * 0.9375, at[1])}
         item(kit, name, whole, icon(name))
+        # What is painted on the cloth is cut where the boards join. A thing on it that must not be cut names its board.
         edges = [1e9, *(j[1] for j in joints[1:]), -1e9]
         for i, joint in enumerate(joints):
-            part = hidden_parts(piece, lambda b, i=i: edges[i + 1] < b.at[1] <= edges[i])
-            at = part.fit()
-            item(kit, f"{name}_{i + 1}", part.model(*refs, at))
+            board = hidden_parts(piece, lambda b, i=i: b.part == str(i + 1) if b.part else edges[i + 1] < b.at[1] <= edges[i])
+            at = board.fit()
+            item(kit, f"{name}_{i + 1}", board.model(*refs, at))
             lines.append(line(name, f"{name}_{i + 1}", "cape", at[0] - joint, at[1], joint=joint))
+        if any(b.part == "kolnierz" for b in piece.boxes):
+            collar = hidden_parts(piece, lambda b: b.part == "kolnierz")
+            at = collar.fit()
+            item(kit, f"{name}_kolnierz", collar.model(*refs, at))
+            lines.append(line(name, f"{name}_kolnierz", "collar", at[0] - joints[0], at[1], joint=joints[0]))
     elif place == "pack":
         whole = piece.model(*refs, at)
         # In one piece it hangs like a cape does, a little further from the back (Wearers.CAPE_TOP, CAPE_BEHIND, PACK_BEHIND).

@@ -82,7 +82,7 @@ final class CosmeticLook {
             case TELEPORT_SAKURY -> Particle.CHERRY_LEAVES;
             case TELEPORT_BURZY -> Particle.ELECTRIC_SPARK;
             case TELEPORT_GWIAZD -> Particle.END_ROD;
-            case TELEPORT_CHMURKA -> Particle.CLOUD;
+            case TELEPORT_CHMURKA -> Particle.POOF; // a CLOUD sinks to the feet of whoever is near, and goes black
             default -> null;
         };
         if (particle == null) {
@@ -234,7 +234,7 @@ final class CosmeticLook {
         }
     }
 
-    /** Now and then a particle at a cape, for the ones that have one. */
+    /** Now and then a particle at a place on a cape or on wings, for the ones that have one. */
     static void capeParticle(Cosmetic cape, Viewers world, Location at) {
         Particle particle = switch (cape) {
             case PELERYNA_OGNISTA -> Particle.FLAME;
@@ -254,7 +254,7 @@ final class CosmeticLook {
             default -> null;
         };
         if (particle != null) {
-            world.spawnParticle(particle, at.getX(), at.getY(), at.getZ(), 1, 0.2, 0.3, 0.2, 0, null, true);
+            world.spawnParticle(particle, at.getX(), at.getY(), at.getZ(), 1, 0.03, 0.06, 0.03, 0, null, true);
         }
     }
 
@@ -448,7 +448,7 @@ final class CosmeticLook {
             case REKAWICE_GALAKTYKI, BUTY_GALAKTYKI -> Particle.END_ROD;
             case REKAWICE_CYBER, BUTY_CYBER -> Particle.ELECTRIC_SPARK;
             case REKAWICE_NATURY, BUTY_NATURY -> Particle.HAPPY_VILLAGER;
-            case REKAWICE_NIEBIOS, BUTY_NIEBIOS -> Particle.CLOUD;
+            case REKAWICE_NIEBIOS, BUTY_NIEBIOS -> Particle.POOF;
             case REKAWICE_TECZOWE, BUTY_TECZOWE -> Particle.NOTE;
             default -> null;
         };
