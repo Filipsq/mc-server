@@ -97,6 +97,16 @@ final class Instruments {
         return rest > 0 ? "   <#aeb9c7>" + does + " za " + rest + " s" : "   <yellow>Spacja<white>: " + does;
     }
 
+    /** How long the black flag of a player still flies, in seconds; nothing without one. */
+    static String black(long left) {
+        return left <= 0 ? "" : "   <#ff8a8a>czarna flaga " + clock(left);
+    }
+
+    /** "9:05". */
+    static String clock(long seconds) {
+        return String.format("%d:%02d", seconds / 60, seconds % 60);
+    }
+
     /** The gauge of the {@link Turbo}. */
     static String turbo(Turbo turbo) {
         if (turbo.on()) {

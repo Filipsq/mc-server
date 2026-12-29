@@ -103,6 +103,26 @@ def paw():
     return image.resize((SIZE, SIZE), Image.LANCZOS)
 
 
+def flag():
+    """Somebody who has taken a fish from somebody else: a black flag with a skull. The bright edge stands out on every water."""
+    from PIL import Image, ImageDraw
+
+    image = Image.new("RGBA", (SIZE * SHARP, SIZE * SHARP), (0, 0, 0, 0))
+    d = ImageDraw.Draw(image)
+    box = lambda x1, y1, x2, y2, colour: d.rectangle((x1 * SHARP, y1 * SHARP, x2 * SHARP - 1, y2 * SHARP - 1), fill=hexrgb(colour))
+    for grow, wood, cloth in ((1.5, "#fff3d0", "#fff3d0"), (0, "#8a5a30", "#17171f")):
+        box(3 - grow, 1.5 - grow, 6 + grow, 30.5 + grow, wood)
+        box(6 - grow, 3 - grow, 29.5 + grow, 21 + grow, cloth)
+    bone = "#fffaf0"
+    d.ellipse((11 * SHARP, 5 * SHARP, 24 * SHARP, 15.5 * SHARP), fill=hexrgb(bone))
+    box(13.5, 13, 21.5, 18.6, bone)
+    for x in (12.9, 18.7):
+        d.ellipse((x * SHARP, 8.4 * SHARP, (x + 3.4) * SHARP, 12.4 * SHARP), fill=hexrgb("#17171f"))
+    for x in (15.6, 18.4):
+        box(x, 15.6, x + 1, 18.6, "#17171f")
+    return image.resize((SIZE, SIZE), Image.LANCZOS)
+
+
 def turned(shapes, tilt, turn, room):
     """How the game has to turn, move and scale a model of several parts so that it fills ``room`` pixels of a slot."""
     import math
@@ -271,6 +291,7 @@ MARKS = {
     "red_marker": shadow,
     "target_point": star,
     "red_x": paw,
+    "black_banner": flag,
 }
 
 

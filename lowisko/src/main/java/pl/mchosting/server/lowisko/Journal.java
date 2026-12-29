@@ -269,6 +269,9 @@ final class Journal {
     /** How many of the crew sail together with the player right now, themselves included; 0 on land. Not saved. */
     int mates;
 
+    /** Whether the black flag flies on their boat instead, see {@link Theft}. Not saved. */
+    boolean black;
+
     private int version = VERSION;
     private JsonObject unknown = new JsonObject();
 
@@ -452,6 +455,28 @@ final class Journal {
                 .filter(kind -> companions.lacks(net, kind))
                 .isPresent();
         net.add(fed ? companions.keep(given) : given.ordered(!given.star() && Tavern.lacks(this, given)));
+    }
+
+    /**
+     * A fish from somebody who was not fast enough, see {@link Theft}. As with a caught one the cheapest of all swims away if there
+     * is no room for it.
+     */
+    Haul plunder(Catch fish) {
+        boolean full = full();
+        welcome(fish);
+        Catch came = net.getLast();
+        return new Haul(came, full ? Optional.of(net.remove(least())) : Optional.empty());
+    }
+
+    /**
+     * A fish that was away for a while is on board again. If a heavier one of its kind was caught meanwhile, it is the best no
+     * more.
+     */
+    void back(Catch fish) {
+        boolean beaten = fish.best()
+                && net.stream()
+                        .anyMatch(other -> other.best() && other.species().equals(fish.species()));
+        net.add(beaten ? fish.beaten() : fish);
     }
 
     /** The place of the fish that is missed least. */
@@ -887,7 +912,7 @@ final class Journal {
             boolean first = fish.flag("first");
             boolean best = fish.flag("best");
             boolean ordered = fish.in.has("ordered") && fish.flag("ordered");
-            int pays = (int) fish.whole("pays", Catch.PLAIN, Tussle.TOP, Catch.PLAIN);
+            int pays = (int) fish.whole("pays", Theft.HALF, Tussle.TOP, Catch.PLAIN);
             // Fish from before the stars have none in the file.
             boolean star = fish.in.has("star")
                     ? fish.flag("star")

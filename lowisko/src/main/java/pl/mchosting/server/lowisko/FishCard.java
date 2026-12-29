@@ -22,6 +22,7 @@ final class FishCard {
     private static final int SOFT = 0xAEB9C7;
     private static final int GOLD = 0xFFC93C;
     private static final int GREEN = 0x7BEB80;
+    private static final int ORANGE = 0xFF9E4A;
     private static final int RULE = 0x4A5670;
 
     /** Spaces under a line through them: they keep the card as wide as it is, whatever it says. */
@@ -52,7 +53,38 @@ final class FishCard {
      * @param learned the experience it brought
      */
     FishCard(Fish landed, Catch note, boolean strained, boolean perfect, int learned) {
-        this.first = note.first();
+        this(landed, note, note.first(), perfect);
+        foot.add(line("+" + Market.number(learned) + " XP", GREEN));
+        if (strained) {
+            foot.add(line("Za ciężka na tę wędkę:", ORANGE));
+            foot.add(line("wyciągnięto mniejszą", ORANGE));
+        }
+        if (note.first()) {
+            foot.add(line("Nowa ryba!", 0x6BEB6B));
+        } else if (note.best()) {
+            foot.add(line("Twój rekord wagi!", GOLD));
+        }
+        if (perfect) {
+            foot.add(line("Idealny hol!", 0x8FE9FF));
+        }
+    }
+
+    /** Somebody else has lost it, see {@link Theft}: it brings no experience and is no record. */
+    static FishCard stolen(Fish fish, Catch note) {
+        FishCard card = new FishCard(fish, note, false, false);
+        card.foot.add(line("Kradziona: połowa ceny", ORANGE));
+        return card;
+    }
+
+    /** It is with its owner again: {@code whom} is where it goes back to. */
+    static FishCard back(Fish fish, Catch note, String whom) {
+        FishCard card = new FishCard(fish, note, false, false);
+        card.foot.add(line("Wraca do: ", GREEN, whom, WHITE));
+        return card;
+    }
+
+    private FishCard(Fish landed, Catch note, boolean first, boolean perfect) {
+        this.first = first;
         this.perfect = perfect;
         Rarity rarity = landed.species().rarity;
         Weight weight = landed.weight();
@@ -68,23 +100,10 @@ final class FishCard {
         price.add(factor(Prices.times(note.share()), "za wagę", Optional.empty()));
         note.mutation().ifPresent(kind -> price.add(factor(kind.worth * 100, "za mutację: ", Optional.of(kind))));
         if (note.pays() != Catch.PLAIN) {
-            price.add(factor(note.pays(), "za hol", Optional.empty()));
+            price.add(factor(note.pays(), note.pays() < Catch.PLAIN ? "bo kradziona" : "za hol", Optional.empty()));
         }
         String sum = "= " + Texts.shells(note.value());
         foot.add(new Line(Component.text(sum, TextColor.color(GOLD), TextDecoration.BOLD), sum.length() * 7));
-        foot.add(line("+" + Market.number(learned) + " XP", GREEN));
-        if (strained) {
-            foot.add(line("Za ciężka na tę wędkę:", 0xFF9E4A));
-            foot.add(line("wyciągnięto mniejszą", 0xFF9E4A));
-        }
-        if (note.first()) {
-            foot.add(line("Nowa ryba!", 0x6BEB6B));
-        } else if (note.best()) {
-            foot.add(line("Twój rekord wagi!", GOLD));
-        }
-        if (perfect) {
-            foot.add(line("Idealny hol!", 0x8FE9FF));
-        }
     }
 
     private static Line line(String words, int colour) {
@@ -100,7 +119,7 @@ final class FishCard {
     /** "×1,5 za wagę": green for what makes the fish dearer, soft for what makes it cheaper. */
     private static Line factor(int percent, String what, Optional<Mutation> kind) {
         String times = "×" + Texts.times(percent) + " ";
-        Line line = line(times, percent >= 100 ? GREEN : 0xFF9E4A, what, SOFT);
+        Line line = line(times, percent >= 100 ? GREEN : ORANGE, what, SOFT);
         return kind.map(one -> new Line(
                         line.words.append(Component.text(one.label, TextColor.color(one.colour))),
                         line.width + one.label.length() * 6))

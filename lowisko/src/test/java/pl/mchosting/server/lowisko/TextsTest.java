@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
@@ -27,6 +28,19 @@ final class TextsTest {
         for (Animal animal : Animal.values()) {
             assertTrue(Texts.width(animal.brief(), false) * 2 <= Texts.SCREEN, animal.brief());
         }
+    }
+
+    /** A fish that has fallen out of somebody is called by its name, see {@link Thieves}. */
+    @Test
+    void theNameOfAStolenFishFits() {
+        for (Species species : Species.values()) {
+            String name = Thieves.name(Fish.of(species, Optional.empty(), 0.5));
+            assertTrue(Texts.fits(species.label, name.contains("<b>")), name);
+        }
+        assertTrue(Texts.fits("Czarna flaga!", true));
+        assertTrue(Texts.width("Zarzuć w złoty krąg: kto pierwszy?", false) * 2 <= Texts.SCREEN);
+        assertTrue(Texts.width("Zarzuć w złoty krąg, a wróci!", false) * 2 <= Texts.SCREEN);
+        assertTrue(Texts.width("Prawy: szarpnij, lewy: puść", false) * 2 <= Texts.SCREEN);
     }
 
     @Test

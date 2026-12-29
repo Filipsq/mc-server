@@ -272,7 +272,11 @@ final class Chart implements Part, Listener {
             });
             for (Player other : player.getWorld().getPlayers()) {
                 if (other != player && pages.containsKey(other.getUniqueId())) {
-                    marks.addCursor(cursor(other.getLocation(), MapCursor.Type.FRAME));
+                    Location at = other.getLocation();
+                    marks.addCursor(
+                            game.thieves().flag(other) > 0
+                                    ? cursor(at.getX(), at.getZ(), 180, MapCursor.Type.BANNER_BLACK)
+                                    : cursor(at, MapCursor.Type.FRAME));
                 }
             }
             for (Stray stray : game.strays().known(player)) {
