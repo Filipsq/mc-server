@@ -245,6 +245,12 @@ final class Tutorial {
         member.sight(true);
         member.tell("<gold>✦ Witaj w Legendach! <white>Samouczek pokaże Ci wszystko po kolei: " + TutorialStep.COUNT
                 + " kroków, około 5 minut. <gray>Na końcu czeka nagroda. Możesz wyjść i wrócić, postęp się zapisuje.");
+        greet();
+    }
+
+    /** The words in the middle of the screen; again once the loading screen of the hub is gone. */
+    void greet() {
+        if (step == null) return;
         boolean first = step == TutorialStep.WALK;
         LegendsHud.plain(
                 member.player,

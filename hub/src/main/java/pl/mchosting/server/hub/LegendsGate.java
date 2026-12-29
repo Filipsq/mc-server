@@ -9,6 +9,7 @@ final class LegendsGate {
     static final int KNIGHTS = 10;
 
     private static final int SPRING = 5;
+    static final int PORTAL = 1;
 
     private LegendsGate() {}
 
@@ -16,14 +17,15 @@ final class LegendsGate {
         road(l);
         wall(l);
         crystals(l);
-        GateParts.dig(l, 0, 7, SPRING);
-        GateParts.whirl(l, 8, SPRING, "purple_concrete", "magenta_concrete", "pearlescent_froglight[axis=y]");
+        GateParts.dig(l, 0, PORTAL + GateParts.DEPTH, SPRING);
+        GateParts.whirl(l, PORTAL + GateParts.DEPTH, SPRING, "purple_concrete", "magenta_concrete");
         knight(l.moved(-KNIGHTS, 0, 2));
         knight(l.moved(KNIGHTS, 0, 2));
         scene.model("legendy/plaza/swords", l.at(0, 24.6, 1.5), 9, l.front().yaw(), Scene.Motion.STILL);
         GateParts.board(l, 11, -2, 5, "polished_blackstone_bricks");
         scene.title(l, GateParts.onBoard(11, 6.0), -2.62, Scene.gradient("LEGENDY", "#ffe27a", "#ff9a2e"), 6.0);
         scene.players(l, 9.4, -2.4, "legendy");
+        PortalLook.LEGENDY.hang(l, scene, PORTAL);
         for (int side : new int[] {-1, 1}) {
             l.box(side * 5, 1, -5, side * 5, 2, -5, "polished_blackstone_brick_wall");
             l.set(side * 5, 3, -5, "soul_lantern[hanging=false]");

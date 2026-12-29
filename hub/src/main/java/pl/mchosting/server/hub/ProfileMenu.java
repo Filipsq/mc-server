@@ -38,10 +38,12 @@ final class ProfileMenu {
 
     private final ProfileService profiles;
     private final HubGames games;
+    private final Departures departures;
 
-    ProfileMenu(ProfileService profiles, HubGames games) {
+    ProfileMenu(ProfileService profiles, HubGames games, Departures departures) {
         this.profiles = profiles;
         this.games = games;
+        this.departures = departures;
     }
 
     void open(Player player) {
@@ -114,7 +116,7 @@ final class ProfileMenu {
                 ClosedGames.refuse(clicked, gameId);
             } else if (games.isOpen(gameId, clicked)) {
                 clicked.closeInventory();
-                games.join(clicked.getUniqueId(), gameId);
+                departures.go(clicked, gameId);
             }
         });
     }

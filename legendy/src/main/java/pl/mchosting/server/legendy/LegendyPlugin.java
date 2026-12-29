@@ -374,6 +374,12 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         enter(id, null);
     }
 
+    @Override
+    public void arrived(UUID id) {
+        Member m = members.get(id);
+        if (m != null && m.tutorial != null) m.tutorial.greet();
+    }
+
     private void entryError(Player player, String reason) {
         player.sendActionBar(text("<red>Nie udało się wejść do Legend"));
         player.sendMessage(text("<red>" + reason));

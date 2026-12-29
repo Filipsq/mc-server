@@ -6,6 +6,8 @@ import java.util.Set;
 final class HuntersGate {
 
     private static final int SPRING = 4;
+    /** Blocks from the front of the stump to the portal. */
+    static final int PORTAL = 1;
 
     private HuntersGate() {}
 
@@ -17,6 +19,7 @@ final class HuntersGate {
         GateParts.board(l, 8, -3, 6, "stripped_spruce_wood");
         scene.title(l, GateParts.onBoard(8, 4.4), -3.62, Scene.gradient("ŁOWCY OKAZÓW", "#d9ff5a", "#ffb53a"), 4.4);
         scene.players(l, 6.3, -3.4, "lowy");
+        PortalLook.LOWY.hang(l, scene, PORTAL);
         camp(l, scene);
     }
 
@@ -40,7 +43,7 @@ final class HuntersGate {
     }
 
     private static void hollow(Frame l) {
-        for (int d = -6; d <= 9; d++) {
+        for (int d = -6; d <= PORTAL + GateParts.DEPTH + 1; d++) {
             for (int u = -4; u <= 4; u++) {
                 for (int h = 0; h <= 8; h++) {
                     if (GateParts.arch(u, h, GateParts.HALF, SPRING)) {
@@ -63,14 +66,7 @@ final class HuntersGate {
                 l.set(side * 2, 6, d + 1, Paint.HANGING_LANTERN);
             }
         }
-        GateParts.whirl(
-                l,
-                8,
-                SPRING,
-                "green_concrete",
-                "lime_concrete",
-                "verdant_froglight[axis=y]",
-                "ochre_froglight[axis=y]");
+        GateParts.whirl(l, PORTAL + GateParts.DEPTH, SPRING, "green_concrete", "lime_concrete");
     }
 
     /** Boughs left and right of the fox and behind it, never in front. */
