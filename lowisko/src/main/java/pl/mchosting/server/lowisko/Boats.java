@@ -644,6 +644,7 @@ final class Boats implements Part, Deck, Listener {
                 && ticks >= sailor.quiet
                 && !sailor.line
                 && !busy(player)
+                && !game.keepsakes().holds(player)
                 && !game.lessons().points(player)) {
             player.sendActionBar(Texts.text(reading(player, journal, sailor.vessel)));
         }
@@ -1145,6 +1146,43 @@ final class Boats implements Part, Deck, Listener {
         }
     }
 
+    /** The same with the bell of a player, see {@link Keepsakes}. */
+    void ring(Player player) {
+        home(player);
+        game.cheers().word(player, "", "<white>Dzwon zabrał Cię do <#ffc93c>Portu", 50);
+        Sounds.rang(player);
+    }
+
+    /** Whether somebody in the boat of a player has a fish on the line, for whom everybody else has to wait. */
+    boolean fights(Player player) {
+        return vessel(player)
+                .filter(vessel -> vessel.owner.equals(player.getUniqueId()))
+                .filter(vessel -> vessel.crew().stream().anyMatch(this::busy))
+                .isPresent();
+    }
+
+    /** The captain goes somewhere else at once: the boat goes too, and the guests step ashore. */
+    void quit(Player captain) {
+        steered(captain).ifPresent(vessel -> {
+            leaveSeat(captain);
+            scrap(vessel);
+        });
+    }
+
+    /**
+     * How many fish it costs to be brought from here to land at once: as many as the tug takes. Whoever still learns goes for nothing,
+     * because the fish are for the cook.
+     */
+    int due(Player player, Journal journal) {
+        return game.homes().laden(player) && !game.lessons().guides(player) ? fee(journal) : 0;
+    }
+
+    void pay(Player player, Journal journal) {
+        if (due(player, journal) > 0) {
+            fee(player, journal);
+        }
+    }
+
     /**
      * A gate takes the boat of a player with everybody in it to another place at once. The displays of a boat do not live
      * through such a leap, so the old one goes and the same one is there again.
@@ -1600,7 +1638,7 @@ final class Boats implements Part, Deck, Listener {
 
     // ---------------------------------------------------------------- events
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     void onClick(PlayerInteractEntityEvent event) {
         Player player = event.getPlayer();
         Sailor sailor = sailors.get(player.getUniqueId());

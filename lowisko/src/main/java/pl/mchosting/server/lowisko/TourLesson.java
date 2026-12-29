@@ -181,19 +181,12 @@ final class TourLesson extends Lesson {
     private void finished(Course.Step what) {
         Sounds.good(player);
         game.save(player);
-        if (what == Course.Step.POWROT) {
-            player.getInventory().setHeldItemSlot(Hotbar.ROD);
-        }
     }
 
     // ---------------------------------------------------------------- what the player sees
 
     private Tour.View view(Tour.Page page) {
         boolean athome = game.homes().athome(player);
-        // Whoever has just come home from the sea still has the thing in the hand that brought them.
-        if (step == Course.Step.AKWARIUM && athome && since == 1) {
-            player.getInventory().setHeldItemSlot(Hotbar.ROD);
-        }
         return new Tour.View(
                 now(),
                 page,

@@ -585,7 +585,7 @@ final class Races implements Part, Listener {
                 .findFirst();
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     void onUse(PlayerInteractEntityEvent event) {
         buoy(event.getRightClicked()).ifPresent(track -> {
             event.setCancelled(true);

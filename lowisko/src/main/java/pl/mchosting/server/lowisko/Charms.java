@@ -55,7 +55,12 @@ final class Charms implements Part {
         if (journal.can(Skill.ROG)) {
             player.getInventory().setItem(Hotbar.HORN, horn(minutes));
         }
-        player.getInventory().setItem(Hotbar.WISH, journal.wishes == 0 ? null : golden(journal.wishes));
+        if (journal.wishes > 0) {
+            player.getInventory().setItem(Hotbar.WISH, golden(journal.wishes));
+        } else if (before != null && !before.getLast().equals(0)) {
+            // The last wish: what else belongs there comes back by itself, see Keepsakes.
+            player.getInventory().setItem(Hotbar.WISH, null);
+        }
     }
 
     @Override

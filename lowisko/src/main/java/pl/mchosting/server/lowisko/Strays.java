@@ -586,7 +586,7 @@ final class Strays implements Part, Listener {
         return feeds(player);
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     void onUse(PlayerInteractEntityEvent event) {
         box(event.getRightClicked()).ifPresent(one -> {
             event.setCancelled(true);

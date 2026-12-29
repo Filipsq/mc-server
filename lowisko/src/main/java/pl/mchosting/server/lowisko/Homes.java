@@ -486,18 +486,27 @@ final class Homes implements Part, Listener {
             player.sendMessage(Texts.text("<yellow>Tego gracza nie ma już w osadzie."));
             return;
         }
-        if (fishes(player)) {
-            return;
+        if (!fishes(player)) {
+            go(player, host, plot.get());
         }
+    }
+
+    /** Brings a player home from wherever they are, also from the sea with their fish, see {@link Keepsakes}. */
+    void back(Player player) {
+        pool.of(player.getUniqueId()).ifPresent(plot -> go(player, player.getUniqueId(), plot));
+    }
+
+    private void go(Player player, UUID host, Plot plot) {
         player.closeInventory();
         player.sendActionBar(Texts.text("<#8fe9ff>Płyniemy do osady..."));
         boolean own = host.equals(player.getUniqueId());
-        send(player, plot.get(), ready -> {
+        send(player, plot, ready -> {
             if (game.angler(ready).filter(Angler::busy).isPresent()) {
                 return;
             }
             game.angler(ready).ifPresent(Angler::reelIn);
-            ready.teleport(path(plot.get(), 0));
+            game.boats().quit(ready);
+            ready.teleport(path(plot, 0));
             ready.playSound(ready, Sound.ENTITY_BOAT_PADDLE_WATER, SoundCategory.PLAYERS, 0.8f, 1);
             Tenant tenant = tenants.get(host);
             if (own) {
@@ -544,7 +553,7 @@ final class Homes implements Part, Listener {
 
     // ---------------------------------------------------------------- clicks
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     void onSign(PlayerInteractEntityEvent event) {
         Player player = event.getPlayer();
         Optional<Yard> post = yards.values().stream()

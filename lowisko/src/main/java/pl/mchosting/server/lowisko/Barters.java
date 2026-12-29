@@ -350,7 +350,7 @@ final class Barters implements Part, Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     void onClick(PlayerInteractEntityEvent event) {
         Player player = event.getPlayer();
         if (player.isSneaking()

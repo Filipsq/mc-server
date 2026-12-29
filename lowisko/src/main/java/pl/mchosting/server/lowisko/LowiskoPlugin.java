@@ -84,6 +84,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private final Races races = new Races(this);
     private final Innkeeper innkeeper = new Innkeeper(this);
     private final Cabinet cabinet = new Cabinet(this);
+    private final Keepsakes keepsakes = new Keepsakes(this);
     private final Strays strays = new Strays(this);
     private final Barters barters = new Barters(this);
     private final Panel panel = new Panel(this);
@@ -103,7 +104,9 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             crews,
             // As well: over whom a black flag flies.
             thieves,
-            // Before everything that takes a click: whoever points at an animal wants to feed it.
+            // Before everything that takes a click: whoever holds the bell means nobody they look at.
+            keepsakes,
+            // As well: whoever points at an animal wants to feed it.
             strays,
             barters,
             groundbaits,
@@ -437,6 +440,10 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
 
     Cabinet trophies() {
         return cabinet;
+    }
+
+    Keepsakes keepsakes() {
+        return keepsakes;
     }
 
     Strays strays() {

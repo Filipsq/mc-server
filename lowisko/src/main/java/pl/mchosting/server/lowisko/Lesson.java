@@ -18,7 +18,7 @@ abstract class Lesson {
     static final double WATER = Vessel.WATER + 0.15;
 
     /** So far from the middle of the port reaches its land. */
-    private static final double PORT = 60;
+    static final double PORT = 60;
 
     final LowiskoPlugin game;
     final Player player;

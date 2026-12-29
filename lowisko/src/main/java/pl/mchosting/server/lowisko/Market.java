@@ -326,7 +326,7 @@ final class Market implements Part, Listener {
                 .findFirst();
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     void onUse(PlayerInteractEntityEvent event) {
         stand(event.getRightClicked()).ifPresent(stand -> {
             event.setCancelled(true);
