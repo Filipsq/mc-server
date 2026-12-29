@@ -41,6 +41,13 @@ def lit(colour):
     return colour
 
 
+def fresh():
+    """A palette and lights of its own for what is made next: what shines on a boat need not shine on an animal."""
+    cells.clear()
+    GLOW.clear()
+    GLOW.add(WARM)
+
+
 def coat(slot, *by):
     """Tones of a colour that the player chooses, from 0 to 1 = the colour itself. One tone alone is not a list."""
     found = [f"@{slot}{round(k * 255):02x}" for k in by or (1,)]

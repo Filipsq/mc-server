@@ -653,7 +653,7 @@ def boxes(slats, joint):
 def build(g):
     from PIL import Image
 
-    boats.cells.clear()
+    boats.fresh()
     picture = f"mchosting:item/{FOLDER}/zwierzaki"
 
     def write(name, elements):

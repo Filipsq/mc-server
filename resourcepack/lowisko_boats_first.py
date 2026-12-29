@@ -48,24 +48,25 @@ def tratwa():
     for x in (-16.4, 16.4):
         h.slat((x - 1, 6.6, 17), (x + 1, 13, 19), dark[0], sides=kit.OPEN)
     kit.ring(h, 2, (-16.4, 10), 19, 20, 2, 1.3, WHITE, sides=("south", "north", "east", "west", "up", "down"))
-    m = s.part("zagiel", (-7, 29, -8), "SAIL")
-    kit.mast(m, -7, -8, 6.6, 48, 2.2, dark[0], thin=.8)
-    m.bar((-20, 43, -9.6), (6, 44.4, -9.6), 1.8, 1.8, dark[1])
-    m.slat((-8.8, 41.8, -10.8), (-5.2, 45.4, -6.6), ROPE, (0, 0, 20), sides=kit.AROUND)
-    m.slat((-8, 48, -9), (-6, 49.6, -7), GOLD, sides=kit.OPEN)
-    m.slat((-7.15, 45.6, -7), (-6.85, 48, 1.6), "#d8402f", sides=("east", "west", "up", "down", "south"))
-    spot = kit.cloth(m, lambda t: (-18.4, 3.4), (26, 43), 3.4, -10, lambda r, c: cloth[(r + c) % 2], back=cloth[2])
+    m = s.part("zagiel", (-7, 30, -8), "SAIL")  # so high that the captain sees below it where they sail
+    kit.mast(m, -7, -8, 6.6, 52.6, 2.2, dark[0], thin=.8)
+    m.bar((-20, 48.4, -9.6), (6, 49.8, -9.6), 1.8, 1.8, dark[1])
+    m.slat((-8.8, 47.2, -10.8), (-5.2, 50.8, -6.6), ROPE, (0, 0, 20), sides=kit.AROUND)
+    m.slat((-8, 52.6, -9), (-6, 54, -7), GOLD, sides=kit.OPEN)
+    m.slat((-7.15, 50.9, -7), (-6.85, 53, 1.6), "#d8402f", sides=("east", "west", "up", "down", "south"))
+    spot = kit.cloth(m, lambda t: (-18.4, 3.4), (32.6, 48.4), 3.4, -10, lambda r, c: cloth[(r + c) % 2], back=cloth[2])
     for x, wide, down in ((-16.6, 3.2, 1.8), (-10.4, 5, .5), (-3, 4, .8), (1.6, 2.6, 1.6)):  # its torn edge
-        m.slat((x - wide / 2, 26 - down, spot(x, 26)[2] + .02), (x + wide / 2, 26.8, spot(x, 26)[2] + .28), cloth[1], sides=("north", "south", "down"))
-    for x, y, wide, high, tone, edge, roll in ((-13, 33.4, 6.4, 6.6, "#c8503a", "#8f3427", 4), (-1.4, 37.6, 5.4, 5.6, "#4a7fb5", "#31597f", -5),
-                                               (-2.6, 29, 4.8, 3.6, "#e2b23e", "#a97f22", 7)):
+        m.slat((x - wide / 2, 32.6 - down, spot(x, 32.6)[2] + .02), (x + wide / 2, 33.4, spot(x, 32.6)[2] + .28), cloth[1],
+               sides=("north", "south", "down"))
+    for x, y, wide, high, tone, edge, roll in ((-13, 39.6, 6.4, 6.2, "#c8503a", "#8f3427", 4), (-1.4, 43.6, 5.4, 5.4, "#4a7fb5", "#31597f", -5),
+                                               (-2.6, 35.6, 4.8, 3.6, "#e2b23e", "#a97f22", 7)):
         z = spot(x, y)[2] + .1
         lean = math.degrees(math.atan2(spot(x, y + 1)[2] - spot(x, y - 1)[2], 2))
         for grow, colour, thick in ((.45, edge, .6), (0, tone, .74)):
             m.slat((x - wide / 2 - grow, y - high / 2 - grow, z - thick), (x + wide / 2 + grow, y + high / 2 + grow, z + thick), colour,
                    (lean, 0, roll), sides=("north", "south"))
     for x in (-18, 3):
-        m.bar((x, 26.6, spot(x, 27)[2] + .3), (x + (1 if x < 0 else -1), 9, -12), .5, .5, ROPE, sides=kit.AROUND)
+        m.bar((x, 33.2, spot(x, 33.6)[2] + .3), (x + (1 if x < 0 else -1), 9, -12), .5, .5, ROPE, sides=kit.AROUND)
     o = s.part("ster", (0, 13, 21), "RUDDER")
     o.bar((0, 13, 13.4), (0, 13, 36), 1.5, 1.5, PINE[2])
     o.slat((-.9, 11.9, 12.6), (.9, 14.1, 16.6), dark[0])

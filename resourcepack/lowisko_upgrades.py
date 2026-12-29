@@ -22,7 +22,7 @@ def model(draw, level):
 
 
 def build(g):
-    boats.cells.clear()  # a palette of its own, the pictures of the boats are already written
+    boats.fresh()  # a palette of its own, the pictures of the boats are already written
     palette = {"p": "mchosting:item/lowisko/czesci", "particle": "mchosting:item/lowisko/czesci"}
     for name, (draw, level) in LOOKS.items():
         g.write_json({"gui_light": "front", "textures": palette, "elements": model(draw, level)}, "models", "item", "lowisko", f"czesc_{name}.json", compact=True)

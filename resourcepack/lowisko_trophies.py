@@ -581,7 +581,7 @@ def shape(name):
 def build(g):
     from PIL import Image
 
-    boats.cells.clear()
+    boats.fresh()
     picture = f"mchosting:item/{FOLDER}/trofea"
     paint = [{"type": "minecraft:custom_model_data", "index": i, "default": int(colour[1:], 16)} for i, colour in enumerate(LOOKS["zwykle"])]
     for name in TROPHIES:
