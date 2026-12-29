@@ -11,6 +11,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import pl.mchosting.server.api.UnderConstruction;
 
 /**
@@ -18,7 +23,7 @@ import pl.mchosting.server.api.UnderConstruction;
  * {@link TourLesson} to the own house, to everybody at the market and back to the port. It begins by itself and goes on where it
  * ended when the player comes back.
  */
-final class Lessons implements Part {
+final class Lessons implements Part, Listener {
 
     private final LowiskoPlugin game;
     private final Map<UUID, Lesson> lessons = new HashMap<>();
@@ -83,6 +88,7 @@ final class Lessons implements Part {
             lessons.put(player.getUniqueId(), lesson);
             lesson.begin();
             quiet(player, lesson);
+            game.chart().turn(player);
         });
     }
 
@@ -97,6 +103,7 @@ final class Lessons implements Part {
             quiet(player, lesson);
         }
         lesson.ticks++;
+        lesson.uses = false;
         if (lesson.tick()) {
             lesson.arrows.tick();
             return;
@@ -105,6 +112,20 @@ final class Lessons implements Part {
         begin(player, journal, lesson.fresh);
         if (!guides(player)) {
             game.tried(player);
+        }
+    }
+
+    /** The boat in the hand is meant and not the cook behind it: whoever has just talked to somebody still looks at them. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    void onUse(PlayerInteractEntityEvent event) {
+        Player player = event.getPlayer();
+        if (of(player).filter(lesson -> lesson.uses).isEmpty()) {
+            return;
+        }
+        event.setCancelled(true);
+        if (event.getHand() == EquipmentSlot.HAND) {
+            int slot = player.getInventory().getHeldItemSlot();
+            game.getServer().getScheduler().runTask(game, () -> game.click(player, slot, false));
         }
     }
 
@@ -119,6 +140,7 @@ final class Lessons implements Part {
             lesson.end();
             game.occasions().quiet(player, false);
             game.panel().show(player, true);
+            game.chart().turn(player);
         }
     }
 

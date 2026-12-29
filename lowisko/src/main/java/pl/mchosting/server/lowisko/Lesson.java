@@ -18,8 +18,17 @@ abstract class Lesson {
 
     static final double WATER = Vessel.WATER + 0.15;
 
-    /** So high over a boat the big arrow hangs. */
-    private static final double OVER = 1.6;
+    /** So many degrees to both sides are on the screen for sure. */
+    private static final double SIGHT = 45;
+
+    /** Ticks for which the way may be out of sight: whoever is just turning around need not be told to. */
+    private static final int TURNS = 12;
+
+    /** Ticks for a new sentence before the player is told to turn around: it says what comes now. */
+    private static final int READ = 45;
+
+    /** After the first step into a boat the head turns to this part of the way, in blocks from there. */
+    private static final double AHEAD = 9;
 
     /** The pier of the port, where the first boat comes up; so near to it nobody needs arrows any more. */
     static final Isle.Dock PIER = Sea.docks().stream()
@@ -56,6 +65,17 @@ abstract class Lesson {
 
     /** Ticks since it began. */
     int ticks;
+
+    /** Whether a right click belongs to the thing in the hand now, whomever the player looks at. */
+    boolean uses;
+
+    /** Ticks for which the player has not seen where to go. */
+    private int astray;
+
+    /** The last sentence that led somewhere, and for how long it is there. */
+    private String said = "";
+
+    private int read;
 
     Lesson(LowiskoPlugin game, Player player, Journal journal, boolean fresh) {
         this.game = game;
@@ -131,11 +151,44 @@ abstract class Lesson {
 
     /** Leads to the own boat, which lies on the water or is just coming up there: the big arrow hangs over it. */
     final void toOwnBoat() {
-        game.boats().top(player).ifPresent(top -> {
-            boolean pier = Math.hypot(top.getX() - PIER.boatX(), top.getZ() - PIER.boatZ()) < BERTH;
-            arrows.over(top.add(0, OVER, 0));
-            arrows.lay(pier && now().port() && away(PIER.x(), PIER.z()) > BERTH ? TO_PIER : List.of(), 1);
+        game.boats().mark(player).ifPresent(mark -> {
+            boolean pier = Math.hypot(mark.getX() - PIER.boatX(), mark.getZ() - PIER.boatZ()) < BERTH;
+            arrows.over(mark);
+            arrows.lay(
+                    pier && now().port() && away(PIER.x(), PIER.z()) > BERTH
+                            ? TO_PIER
+                            : List.of(new Vector(mark.getX(), Harbour.DECK + 1, mark.getZ())),
+                    1);
         });
+    }
+
+    /**
+     * What to do next, or to turn around for whoever does not see where to go.
+     *
+     * @param goal where the arrows lead
+     * @param thing what stands there once the player is right beside it; empty as long as they have to follow the arrows
+     */
+    final String orTurn(String words, Tour.Goal goal, Optional<Location> thing) {
+        boolean seen =
+                thing.map(at -> Math.abs(off(at.getX(), at.getZ())) < SIGHT).orElseGet(() -> !arrows.behind());
+        astray = seen ? 0 : astray + 1;
+        read = words.equals(said) ? read + 1 : 0;
+        said = words;
+        return astray > TURNS && read > READ ? Tour.turn(goal, thing.isPresent()) : words;
+    }
+
+    /** Degrees from where the player looks to a place. */
+    private double off(double x, double z) {
+        return Instruments.off(player.getX(), player.getZ(), player.getYaw(), x, z);
+    }
+
+    /** Whoever has just stepped into the boat looks to where the arrows lead, so that one key is enough. */
+    final void face(List<Vector> way) {
+        Vector ahead = Arrows.along(way, AHEAD);
+        double off = off(ahead.getX(), ahead.getZ());
+        if (Math.abs(off) > SIGHT / 2) {
+            player.setRotation((float) (player.getYaw() + off), 8);
+        }
     }
 
     /**

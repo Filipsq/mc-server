@@ -143,6 +143,13 @@ final class Chart implements Part, Listener {
         return item;
     }
 
+    /** The first minutes of a new player begin or are over, see {@link Lessons#teaches}: the small map goes or comes back. */
+    void turn(Player player) {
+        if (pages.containsKey(player.getUniqueId())) {
+            hands(player, player.getInventory().getHeldItemSlot());
+        }
+    }
+
     /** Both hands hold the map only when the other one is empty. */
     private void hands(Player player, int slot) {
         // Somebody who is being taught has enough to look at.

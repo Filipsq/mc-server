@@ -8,7 +8,36 @@ Gra nazywa się „Jak złowić Lewiatana” (nazwa od Fiqa z 26.12.2026, wcześ
 
 Łowisz ryby, sprzedajesz je za muszelki, kupujesz lepszą wędkę i łódkę, a łódką dopływasz tam, gdzie ryby są więcej warte. Zabierzesz tylko tyle ryb, ile zmieści plecak i ładownia łódki, a sprzedasz je rybakowi na wyspie. Biletów nie ma: na każdą wyspę płynie się samemu. Co pół godziny na morzu jest event, na wyspach leżą zakopane skarby, a za muszelki rośnie własny dom z akwarium. Muszelki zdobywa się tylko grą, za mcoiny nic tu nie kupisz.
 
-Na pasku są: wędka (1), łódka (3), mapa morza (4), album (5), drzewko postaci (6) i drzwi do huba (9). Między nimi pojawiają się z czasem zanęta (2), róg (7) i Złota Rybka (8). Kto otworzy ekwipunek, widzi swój plecak i wszystkie ryby, które w nim ma (`Creel`). Gdy otwarte jest okno gry, ryb tam przez ten czas nie ma, bo leżałyby na obrazkach okna. Do huba wraca się drzwiami, komendą `/lowisko wyjdz` albo `/spawn`. Postęp zapisuje się sam.
+Na pasku są: wędka (1), łódka (3), mapa morza (4), album (5), drzewko postaci (6) i drzwi do huba (9). Między nimi pojawiają się z czasem zanęta (2), róg (7) i Złota Rybka (8), a dopóki ich nie ma, w tych miejscach leżą „Powrót do domu” (7) i „Dzwon do Portu” (8). Kto otworzy ekwipunek, widzi swój plecak i wszystkie ryby, które w nim ma (`Creel`). Gdy otwarte jest okno gry, ryb tam przez ten czas nie ma, bo leżałyby na obrazkach okna. Do huba wraca się drzwiami, komendą `/lowisko wyjdz` albo `/spawn`. Postęp zapisuje się sam.
+
+## Samouczek nowego gracza
+
+Kto wchodzi pierwszy raz, przechodzi całą grę krok po kroku. Fiq wybrał 29.12.2026 wersję „Złote strzałki”: u góry ekranu jest zawsze jedno krótkie zdanie, złote strzałki na deskach i na wodzie prowadzą na miejsce, a po drodze leżą muszelki do zebrania. Nikt niczego nie wykłada, wszystko robi się samemu i z każdym trzeba porozmawiać. Siedem światełek na tabliczce to siedem rozdziałów, a w nich jest 19 kroków (`Course.Step`).
+
+| Rozdział | Co robi gracz | Co za to ma |
+|---|---|---|
+| 1. Łowienie | łowi trzy ryby z pomostu i sprzedaje je Rybakowi | zapłatę i muszelki z pierwszych zadań |
+| 2. Morze | woła łódkę, wsiada, płynie przez bramki i wygrywa pierwszą walkę myszką | 50 muszelek; najlepsza ryba dostaje gwiazdkę, żeby trafiła do akwarium |
+| 3. Dom | Gospodarz zabiera do osady, tam gracz klika tabliczkę działki i wpuszcza rybę za szybę | pierwszy dom za darmo i „Powrót do domu” |
+| 4. Rynek | rozmawia z Rybakiem, Wędkarzem, Szkutnikiem, Kronikarzem i Bosmanem, w dowolnej kolejności | po 30 muszelek |
+| 5. Wyprawa | bierze zamówienie Karczmarza, wypływa z osady, rzuca zanętę i łowi pięć różnych ryb | nowe strony w albumie i Wędkę Bambusową |
+| 6. Tawerna | wraca do domu przedmiotem i oddaje ryby Karczmarzowi | zapłatę za zupę i pieczątkę |
+| 7. Dzwon | przytrzymuje „Dzwon do Portu” i wraca tam, gdzie zaczął | 200 muszelek |
+
+- **Liczy się to, co jest w dzienniku, a nie kliknięcie** (`Course`, czysta klasa z testem). Krok można zrobić inną drogą albo przed czasem, zaliczony nie wraca, a po wyjściu z gry samouczek idzie dalej od tego samego miejsca. Zaczyna się sam u każdego, kto nie ma jeszcze żadnych postępów. Kto grał przed samouczkiem, nie widzi go wcale.
+- **Na wszystko jest zdanie.** `Tour` wie, co powiedzieć i dokąd poprowadzić z każdego miejsca, także gdy gracz odpłynie, zgubi łódkę, sprzeda ryby na zupę albo ma inną rzecz w ręce. Pilnuje tego `TourTest`. Kto patrzy w inną stronę, czyta „Obróć się! Strzałki są z tyłu” albo „Obróć się! Rybak jest obok”, a po wejściu do łódki głowa sama obraca się do strzałek.
+- **Strzałki same szukają drogi** (`Wayfinder`): po ulicach osady (`Walkway`), po morzu (`Fairway`) i z każdego miejsca przy nabrzeżu przez bramę (`Marina.out`). Nic nie jest wpisane na sztywno, więc działają też po przestawieniu postaci.
+- **W oknach** strzałka wskazuje właściwy przycisk: u Rybaka, przy domu, przy akwarium i w tawernie. Kto po 5 sekundach dalej ma otwarte okno, w którym nic nie trzeba klikać, czyta „Zamknij okno: klawisz E”.
+- **„Teraz kliknij prawym” zawsze działa** (`Lesson.uses`): łódka albo zanęta w ręce ma wtedy pierwszeństwo przed postacią, na którą gracz właśnie patrzy. Bez tego klik łódką tuż po rozmowie z Karczmarzem otwierał jego okno drugi raz.
+- **Przez pierwsze minuty** (`Lessons.teaches`) nie ma tablicy z boku ani innych napisów, a holownik nie działa. Potem (`Lessons.guides`) milczą tylko eventy, zwierzaki i drugie zadanie na tablicy.
+- **Próba:** `/lowisko samouczek` zaczyna od nowa z pustym dziennikiem na niby, `/lowisko samouczek <krok>` od wybranego kroku (na przykład `rybak`), a `/lowisko samouczek stop` kończy. Prawdziwy dziennik czeka bez zmian. W próbie nie ma wymiany ani zapraszania do załogi.
+
+Dalej uczy już sama gra (`Schooling`):
+
+- **„Kliknij prawym”** przy braniu jest duże przez pierwszych 10 zaciętych ryb (szybkie zacięcie liczy się za dwie), potem małe na dole, a od 25 znika i zostaje plusk. Kto przegapi dwa brania z rzędu, widzi małą podpowiedź jeszcze przy trzech, po trzech przegapionych wraca duża.
+- **Nowy ruch w walce czeka na gracza** (`Tussle.stands`): dopóki ktoś ani razu nie poszedł za danym znakiem, czas stoi, obok znaku jeździ narysowana myszka i jest napisane „Rusz MYSZKĄ w prawo”. Kto naciska A albo D, czyta „Nie klawisze! MYSZKA!”. Po trzech dobrych ruchach napis znika na stałe.
+
+**Powroty** (`Keepsakes`, `Keepsake`): „Powrót do domu” jest od pierwszego domu, „Dzwon do Portu” od końca samouczka. Przytrzymuje się prawy przycisk: 3 sekundy do domu, 6,5 do Portu. Działają z każdego miejsca, ale nie w walce, w wyścigu ani pod wodą. Na morzu z rybami holownik bierze swoją część, tak jak przy dwóch kliknięciach łódką; w samouczku nic. Róg i Złota Rybka mają pierwszeństwo do swoich miejsc na pasku, ale dopiero po samouczku.
 
 ## Jak się łowi
 
@@ -37,7 +66,7 @@ Gdy weźmie ryba rzadka albo jeszcze rzadsza, kamera wylatuje za plecy gracza. W
 
 - **Idealnie, dobrze albo za późno.** Każdy ruch zabiera rybie siły, idealny półtora raza więcej. Jedno szarpnięcie myszą w złą stronę to jeden błąd, nawet gdy ręka poleci daleko, a pierwsze za wczesne kliknięcie na pierścień jest wybaczone. Kręcenie myszą i klikanie wszystkiego naraz nie daje już dodatku do ceny. Za idealny ruch rośnie też mnożnik ceny: ×1, ×1,1, ×1,2, ×1,35, ×1,5, ×1,75, ×2. Błąd zabiera jeden haczyk z paska i cofa mnożnik o stopień. Bez haczyków żyłka pęka.
 - **Ile ruchów.** Rzadka ryba męczy się po 4 dobrych ruchach, bardzo rzadka po 5, epicka po 6, legendarna po 7, mityczna po 9, pradawna po 10, sekretna po 11. Haczyków jest 3, od legendarnej 4. Ostatni ruch zawsze wyrywa rybę z wody.
-- **Pierwsza walka** jest wolniejsza i błędy nie zabierają haczyków. Tak ma każdy, kto jeszcze żadnej nie wygrał, także ktoś, kto gra od dawna. Dopiero po 12 błędach ryba odpływa, żeby nikt w niej nie utknął.
+- **Pierwsza walka** jest wolniejsza, każdy nowy ruch czeka na gracza (rozdział „Samouczek nowego gracza”) i błędy nie zabierają haczyków. Tak ma każdy, kto jeszcze żadnej nie wygrał, także ktoś, kto gra od dawna. Dopiero po 12 błędach ryba odpływa, żeby nikt w niej nie utknął.
 - **Charakter.** Każda ryba ma swój (`Temper`): Uciekinier ucieka na boki, Skoczek chce wyskoczyć, Nurek schodzi w głąb, Siłacz ciągnie, Wariat szarpie głową. Kto zna rybę, wie, czego się spodziewać.
 - **Skrzynia na żyłce.** W 8 walkach na 100 obok ryby błyska skrzynia. Napis mówi wtedy „Skrzynia!” i każe ruszyć myszą w drugą stronę niż strzałka. Kto posłucha napisu, ma skrzynię, ale ryba zdąży trochę odpocząć. Kto pójdzie za strzałką, walczy dalej jak zwykle.
 - **Na początku** postać wbiega. Kamera odlatuje trochę dalej niż na swoje miejsce, a chwilę po niej (najwyżej 0,6 sekundy, żeby było widać już pierwsze kroki) rusza postać: biegnie obok kamery z wędką w ręce (do 4 kratek, niecałą sekundę), hamuje piętami, zapiera się i dopiero wtedy przychodzi pierwszy znak (`Runup`: kroki i hamowanie). Na lądzie drogę szuka `Runway`: prosto, z tyłu, od strony, po której nie ma kamery, bez wchodzenia w ściany i do wody, i nie za słupem, który by ją zasłonił. Kamera ma za plecami postaci sześć miejsc i wybiera to, z którego nie zasłania jej słup ani ściana.

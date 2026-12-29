@@ -35,10 +35,16 @@ final class ArrowLesson extends Lesson {
     /** How big the shells on the water are. */
     static final float BIG = 2.2f;
 
+    /** So near to the pier the boat comes up right there with the bow to the sea, and not somewhere beside the player. */
+    private static final double CALL = 3.8;
+
     private int step;
     private int done;
     private int aboardFor;
     private boolean inside;
+
+    /** Whether the player has looked to where the way begins since they are in the boat. */
+    private boolean faced;
 
     /** The shells on the way to the fisherman and those on the sea: each of them is laid once. */
     private ArrowShells ashore;
@@ -70,7 +76,7 @@ final class ArrowLesson extends Lesson {
 
     @Override
     boolean tick() {
-        if (ticks % 4 == 0 && !Course.advance(journal, now()).isEmpty()) {
+        if (!Course.advance(journal, now()).isEmpty()) {
             game.save(player);
         }
         // The card of a fish and the picture after a fight have their own moment.
@@ -152,17 +158,18 @@ final class ArrowLesson extends Lesson {
 
     /** Out to the sea, or first out of the harbour of a settlement. */
     private void sails() {
-        if (inside) {
-            if (ticks % 10 == 0) {
-                leadOut();
-            }
-            return;
-        }
-        if (gates == null) {
+        if (!inside && gates == null) {
             gates = new ArrowGates(game, player);
         }
-        List<Vector> way = finder.sail(Fairway.Goal.SEA);
-        if (!way.isEmpty() && fresh && atSea == null) {
+        List<Vector> way = !inside ? finder.sail(Fairway.Goal.SEA) : ticks % 10 == 0 ? leadOut() : List.of();
+        if (way.isEmpty()) {
+            return;
+        }
+        if (!faced) {
+            faced = true;
+            face(way);
+        }
+        if (!inside && fresh && atSea == null) {
             atSea = new ArrowShells(game, player, journal, way, SAIL, BIG);
         }
     }
@@ -189,12 +196,19 @@ final class ArrowLesson extends Lesson {
                                 ? "Brawo! Złów jeszcze 2 ryby"
                                 : left == 1 ? "Jeszcze jedna ryba!" : "Złów jeszcze jedną rybę");
             }
-            case 4 -> say(looksBack() ? "Obróć się! Rybak kupi ryby" : "Biegnij i zbieraj muszelki!");
+            case 4 ->
+                say(
+                        looksBack()
+                                ? "Obróć się! Rybak kupi ryby"
+                                : orTurn("Biegnij i zbieraj muszelki!", Tour.Goal.RYBAK, Optional.empty()));
             case 5 ->
                 say(
                         player.getOpenInventory().getTopInventory().getHolder(false) instanceof NetWindow
                                 ? "Kliknij zielony przycisk"
-                                : "Kliknij Rybaka");
+                                : orTurn(
+                                        "Kliknij Rybaka",
+                                        Tour.Goal.RYBAK,
+                                        Optional.of(at(FISHERMAN.x(), PLANKS, FISHERMAN.z()))));
             case 6 -> toBoat();
             case 7 -> {
                 if (++aboardFor == 20) {
@@ -206,7 +220,10 @@ final class ArrowLesson extends Lesson {
                     arrows.clear();
                     angler().hasten(50);
                 } else {
-                    say(inside ? "Trzymaj W i płyń za strzałkami" : "Trzymaj W i zbieraj muszelki");
+                    say(orTurn(
+                            inside ? "Trzymaj W i płyń za strzałkami" : "Trzymaj W i zbieraj muszelki",
+                            Tour.Goal.SEA,
+                            Optional.empty()));
                     sails();
                 }
             }
@@ -233,26 +250,31 @@ final class ArrowLesson extends Lesson {
     /** Into the boat: one click puts it on the water, and the next one leads into it. */
     private void toBoat() {
         aboardFor = 0;
+        faced = false;
         Tour.Own own = game.boats().own(player);
         if (own == Tour.Own.AWAY || own == Tour.Own.FAR && inside) {
             callBoat();
             return;
         }
-        say(own == Tour.Own.RISES ? Tour.RISES : own == Tour.Own.NEAR ? Tour.STEP_IN : Tour.WALK);
         toOwnBoat();
+        say(orTurn(
+                own == Tour.Own.RISES ? Tour.RISES : own == Tour.Own.NEAR ? Tour.STEP_IN : Tour.WALK,
+                Tour.Goal.BOAT,
+                game.boats().mark(player).filter(mark -> own != Tour.Own.FAR)));
     }
 
     /** At the pier the boat comes up right before the eyes; farther away one would have to look for it. */
     private void callBoat() {
-        if (now().port() && away(PIER.x(), PIER.z()) > BERTH) {
-            say("Masz łódkę! Biegnij na pomost");
+        if (now().port() && away(PIER.x(), PIER.z()) > CALL) {
+            say(orTurn("Masz łódkę! Biegnij na pomost", Tour.Goal.SEA, Optional.empty()));
             arrows.over(at(PIER.boatX(), 66.5, PIER.boatZ() + 3));
             arrows.lay(TO_PIER, 1);
             return;
         }
         arrows.clear();
         if (player.getInventory().getHeldItemSlot() == Hotbar.BOAT) {
-            say("Teraz kliknij prawym");
+            uses = true;
+            say(Tour.CLICK);
         } else {
             say("Zawołaj łódkę: klawisz 3");
             slot(Hotbar.BOAT);

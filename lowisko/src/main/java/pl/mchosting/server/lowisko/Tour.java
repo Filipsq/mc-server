@@ -12,32 +12,36 @@ final class Tour {
     /** Where the arrows lead. */
     enum Goal {
         /** Nowhere: it is done right here. */
-        HERE(null),
+        HERE(null, null),
         /** The host, who has a place in the port too. */
-        HOST(Isle.Role.GOSPODARZ),
+        HOST(Isle.Role.GOSPODARZ, "Gospodarz"),
         /** The gate on the sea that leads to the settlements. */
-        GATE(null),
+        GATE(null, null),
         /** The post in front of the own plot. */
-        PLOT(null),
+        PLOT(null, "Tabliczka"),
         /** The glass of the own aquarium. */
-        GLASS(null),
-        RYBAK(Isle.Role.RYBAK),
-        WEDKARZ(Isle.Role.WEDKARZ),
-        SZKUTNIK(Isle.Role.SZKUTNIK),
-        KRONIKARZ(Isle.Role.KRONIKARZ),
-        BOSMAN(Isle.Role.BOSMAN),
-        KARCZMARZ(Isle.Role.KARCZMARZ),
+        GLASS(null, "Szyba"),
+        RYBAK(Isle.Role.RYBAK, "Rybak"),
+        WEDKARZ(Isle.Role.WEDKARZ, "Wędkarz"),
+        SZKUTNIK(Isle.Role.SZKUTNIK, "Szkutnik"),
+        KRONIKARZ(Isle.Role.KRONIKARZ, "Kronikarz"),
+        BOSMAN(Isle.Role.BOSMAN, "Bosman"),
+        KARCZMARZ(Isle.Role.KARCZMARZ, "Karczmarz"),
         /** The own boat, which waits on the water. */
-        BOAT(null),
+        BOAT(null, "Łódka"),
         /** Out of the harbour of a settlement. */
-        OUT(null),
+        OUT(null, null),
         /** To the open sea. */
-        SEA(null);
+        SEA(null, null);
 
         final Isle.Role role;
 
-        Goal(Isle.Role role) {
+        /** What stands there, for whoever is so near that there are no arrows any more; null for a place on the water. */
+        private final String thing;
+
+        Goal(Isle.Role role, String thing) {
             this.role = role;
+            this.thing = thing;
         }
 
         /** Whoever has to be met in this step. */
@@ -93,7 +97,7 @@ final class Tour {
      * @param builds the own house is still growing
      * @param near right in front of the one who has to be met
      * @param waters whether the fish of the port live here
-     * @param since ticks since the step began
+     * @param since ticks since the step began; while a window is open, since there is nothing left to click in it
      */
     record View(
             Course.Now now,
@@ -111,19 +115,24 @@ final class Tour {
      * One thing to do.
      *
      * @param slot the slot of the hotbar with an arrow over it, or {@link #NO_SLOT}
+     * @param uses whether a right click belongs to the thing in the hand, whomever the player looks at
      */
-    record Cue(String words, Goal goal, int slot) {
+    record Cue(String words, Goal goal, int slot, boolean uses) {
 
         private static Cue here(String words) {
-            return new Cue(words, Goal.HERE, NO_SLOT);
+            return new Cue(words, Goal.HERE, NO_SLOT, false);
         }
 
         private static Cue to(Goal goal, String words) {
-            return new Cue(words, goal, NO_SLOT);
+            return new Cue(words, goal, NO_SLOT, false);
         }
 
         private static Cue key(int slot, String words) {
-            return new Cue(words, Goal.HERE, slot);
+            return new Cue(words, Goal.HERE, slot, false);
+        }
+
+        private static Cue use(String words) {
+            return new Cue(words, Goal.HERE, NO_SLOT, true);
         }
     }
 
@@ -132,12 +141,18 @@ final class Tour {
     /** What {@link ArrowLesson} says too: the boat comes, it waits, and it waits somewhere else. */
     static final String RISES = "Patrz! Wypływa Twoja łódka";
 
-    static final String STEP_IN = "Kliknij łódkę i wsiądź";
+    static final String STEP_IN = "Kliknij łódkę prawym i wsiądź";
 
     static final String WALK = "Idź do swojej łódki";
 
+    /** The boat is in the hand. */
+    static final String CLICK = "Teraz kliknij prawym";
+
     /** Ticks for a sentence that only says what comes now. */
     private static final int INTRO = 70;
+
+    /** Ticks for what a window says; whoever still has it open then may not know how to close it. */
+    private static final int READ = 100;
 
     private Tour() {}
 
@@ -147,7 +162,7 @@ final class Tour {
      * @param step the next one of {@link Course}, at the market the one of the seller the arrows lead to
      */
     static Cue cue(Journal journal, Course.Step step, View view) {
-        Optional<String> read = page(journal, view.page);
+        Optional<String> read = page(journal, view);
         if (read.isPresent()) {
             return Cue.here(read.get());
         }
@@ -165,15 +180,40 @@ final class Tour {
         };
     }
 
-    /** What a window is good for, while it is open. */
-    private static Optional<String> page(Journal journal, Page page) {
+    /** For whoever looks the other way: the thing itself is beside them, or else the arrows that lead there. */
+    static String turn(Goal goal, boolean near) {
+        return near && goal.thing != null ? "Obróć się! " + goal.thing + " jest obok" : "Obróć się! Strzałki są z tyłu";
+    }
+
+    /** What to click in a window, or else what it is good for. */
+    private static Optional<String> page(Journal journal, View view) {
+        return button(journal, view.page)
+                .or(() -> told(journal, view.page).map(words -> view.since < READ ? words : "Zamknij okno: klawisz E"));
+    }
+
+    /** Whether something has to be clicked in this window. */
+    static boolean asks(Journal journal, Page page) {
+        return button(journal, page).isPresent();
+    }
+
+    private static Optional<String> button(Journal journal, Page page) {
         return switch (page) {
             case HOUSE -> Course.gift(journal) ? Optional.of("Kliknij zielony przycisk") : Optional.empty();
             case TANK ->
-                Optional.of(
-                        !journal.home.fish.isEmpty()
-                                ? "Ryby w wodzie zarabiają!"
-                                : journal.net.isEmpty() ? "Najpierw złów rybę" : "Kliknij: Najlepsze");
+                journal.home.fish.isEmpty() && !journal.net.isEmpty()
+                        ? Optional.of("Kliknij „Najlepsze”")
+                        : Optional.empty();
+            case TAVERN ->
+                journal.tavern.dishes() == 0 && Tavern.ready(journal)
+                        ? Optional.of("Kliknij „Oddaj ryby”")
+                        : Optional.empty();
+            case NONE, FISHERMAN, RODS, BOATS, ALBUM, CREW, OTHER -> Optional.empty();
+        };
+    }
+
+    private static Optional<String> told(Journal journal, Page page) {
+        return switch (page) {
+            case TANK -> Optional.of(journal.home.fish.isEmpty() ? "Najpierw złów rybę" : "Ryby w wodzie zarabiają!");
             case FISHERMAN -> Optional.of("Im rzadsza ryba, tym drożej");
             case RODS ->
                 Optional.of(rod(journal)
@@ -186,10 +226,8 @@ final class Tour {
                 Optional.of(
                         journal.tavern.dishes() > 0
                                 ? "Pycha! Karczmarz dziękuje"
-                                : Tavern.ready(journal)
-                                        ? "Kliknij: Oddaj ryby"
-                                        : "Karczmarz chce " + Words.fish(Dish.ZUPA.want.count) + " z Portu");
-            case NONE, OTHER -> Optional.empty();
+                                : "Karczmarz chce " + Words.fish(Dish.ZUPA.want.count) + " z Portu");
+            case NONE, HOUSE, OTHER -> Optional.empty();
         };
     }
 
@@ -268,17 +306,17 @@ final class Tour {
 
     /** Out of the settlement. */
     private static Cue leave(View view) {
+        if (view.now.aboard()) {
+            return view.now.settlement() ? Cue.to(Goal.OUT, "Trzymaj W i płyń za strzałkami") : toSea();
+        }
         if (!view.now.settlement()) {
             return board(view);
         }
-        if (view.now.aboard()) {
-            return Cue.to(Goal.OUT, "Trzymaj W i płyń za strzałkami");
-        }
         // From everywhere there a click with the boat leads to the berth, and nobody has to walk.
-        return view.own == Own.NEAR
+        return view.own == Own.NEAR || view.own == Own.RISES
                 ? board(view)
                 : view.hand == Hotbar.BOAT
-                        ? Cue.here("Teraz kliknij prawym")
+                        ? Cue.use(CLICK)
                         : Cue.key(Hotbar.BOAT, "Złów ryby na zupę: " + key(Hotbar.BOAT));
     }
 
@@ -286,13 +324,15 @@ final class Tour {
     private static Cue board(View view) {
         return switch (view.own) {
             case AWAY ->
-                view.hand == Hotbar.BOAT
-                        ? Cue.here("Teraz kliknij prawym")
-                        : Cue.key(Hotbar.BOAT, "Zawołaj łódkę: " + key(Hotbar.BOAT));
+                view.hand == Hotbar.BOAT ? Cue.use(CLICK) : Cue.key(Hotbar.BOAT, "Zawołaj łódkę: " + key(Hotbar.BOAT));
             case RISES -> Cue.here(RISES);
             case NEAR -> Cue.to(Goal.BOAT, STEP_IN);
             case FAR -> Cue.to(Goal.BOAT, WALK);
         };
+    }
+
+    private static Cue toSea() {
+        return Cue.to(Goal.SEA, "Płyń za strzałkami na morze");
     }
 
     private static Cue bait(View view) {
@@ -300,10 +340,10 @@ final class Tour {
             return leave(view);
         }
         if (!view.now.offshore()) {
-            return Cue.to(Goal.SEA, "Płyń za strzałkami na morze");
+            return toSea();
         }
         return view.hand == Hotbar.BAIT
-                ? Cue.here("Kliknij prawym i rzuć zanętę")
+                ? Cue.use("Kliknij prawym i rzuć zanętę")
                 : Cue.key(Hotbar.BAIT, "Zanęta zwabi ryby: " + key(Hotbar.BAIT));
     }
 
@@ -325,7 +365,8 @@ final class Tour {
         // Enough fish, but several of a kind: the first real rod waits for seven different ones.
         return Cue.here(
                 Tavern.ready(journal)
-                        ? "Różne ryby: " + journal.album.species(Island.PORT) + " z " + Course.SPECIES
+                        ? "Różne ryby: " + Math.min(journal.album.species(Island.PORT), Course.SPECIES) + " z "
+                                + Course.SPECIES
                         : "Ryby dla Karczmarza: " + Course.fish(journal) + " z " + Dish.ZUPA.want.count);
     }
 
@@ -356,7 +397,7 @@ final class Tour {
                     case MOORED -> Cue.here("Naciśnij Shift i wysiądź");
                     case FREE ->
                         view.hand == Hotbar.BOAT
-                                ? Cue.here("Teraz kliknij prawym")
+                                ? Cue.use(CLICK)
                                 : Cue.key(Hotbar.BOAT, "Wróć na brzeg: " + key(Hotbar.BOAT));
                 });
     }

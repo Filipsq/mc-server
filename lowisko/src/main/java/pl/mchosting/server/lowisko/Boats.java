@@ -53,6 +53,12 @@ final class Boats implements Part, Deck, Listener {
     /** An own boat that is so near, in blocks, is one step away: a click with it in the hand leads into it. */
     private static final double STEP = 6;
 
+    /** So high over the water an arrow shows the own boat, unless the boat is lower. */
+    private static final double MARK = 3.4;
+
+    /** So far away, in blocks, one sees how the own boat comes up. */
+    private static final double SEEN = 24;
+
     /** Whoever is so near to their boat goes aboard if it cannot come any nearer. */
     private static final double NEAREST = 16;
 
@@ -595,15 +601,18 @@ final class Boats implements Part, Deck, Listener {
         if (own == null || aboard(player)) {
             return Tour.Own.AWAY;
         }
-        return own.rising.on()
+        return own.rising.on() && own.hull.over(player.getX(), player.getZ(), SEEN)
                 ? Tour.Own.RISES
                 : own.hull.over(player.getX(), player.getZ(), STEP) ? Tour.Own.NEAR : Tour.Own.FAR;
     }
 
-    /** The place over the top of the own boat of a player. */
-    Optional<Location> top(Player player) {
-        return Optional.ofNullable(fleet.get(player.getUniqueId()))
-                .map(own -> own.middle().add(0, own.look.height(), 0));
+    /** Over that end of the own boat of a player that is nearer to them: the mast stands in the middle. */
+    Optional<Location> mark(Player player) {
+        return Optional.ofNullable(fleet.get(player.getUniqueId())).map(own -> {
+            double[] end = own.hull.end(player.getX(), player.getZ());
+            Location at = own.middle();
+            return new Location(at.getWorld(), end[0], at.getY() + Math.min(MARK, own.look.height()), end[1]);
+        });
     }
 
     /** Where a player can stand on the boat they sit in and fight with a fish; nowhere for somebody on land. */
@@ -1218,8 +1227,9 @@ final class Boats implements Part, Deck, Listener {
             player.setRotation((float) vessel.hull.yaw(), 8);
         }
         vessel.fresh &= seat != 0;
-        if (!sailor.taught && !game.lessons().teaches(player)) {
-            sailor.taught = true;
+        boolean knows = sailor.taught || seat == 0 && game.lessons().guides(player);
+        sailor.taught = true;
+        if (!knows) {
             game.cheers()
                     .word(
                             player,

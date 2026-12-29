@@ -389,6 +389,12 @@ final class Hull {
         return least;
     }
 
+    /** The middle of the front half or of the back half, whichever is nearer to a place: x and z. */
+    double[] end(double placeX, double placeZ) {
+        double half = (placeX - x) * aheadX() + (placeZ - z) * aheadZ() < 0 ? -length / 4 : length / 4;
+        return new double[] {x + half * aheadX(), z + half * aheadZ()};
+    }
+
     /** Whether a place on the water is below this boat, or nearer to it than so many blocks. */
     boolean over(double placeX, double placeZ, double room) {
         double wayX = placeX - x;

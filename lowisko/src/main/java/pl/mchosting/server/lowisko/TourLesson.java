@@ -20,8 +20,10 @@ final class TourLesson extends Lesson {
 
     private static final double GROUND = Harbour.DECK + 1;
 
-    /** So near to somebody one can click them. */
+    /** So near to somebody one can click them, and so near to a post or a pane of glass. */
     private static final double NEAR = 5;
+
+    private static final double BESIDE = 7;
 
     /** From the middle of somebody behind a counter to where one stands before it. */
     private static final double BEFORE = 3.3;
@@ -41,16 +43,27 @@ final class TourLesson extends Lesson {
             .findFirst()
             .orElseThrow();
 
-    /** The glass of the first house, in the blocks of its plot: the middle of the pane and how high the arrow hangs. */
-    private static final double[] GLASS = {-1.5, 67.4, 0.9};
+    /** The post in front of a plot, in the blocks of the plot. */
+    private static final double[] POST = {2.5, -3.5};
+
+    /** The place on the street where one stands before it. */
+    private static final double[] BEFORE_POST = {2.5, -5.5};
+
+    /** The middle of the glass of the first house. */
+    private static final double[] GLASS = {-1.5, 0.9};
 
     /** The most shells on one way. */
     private static final int SHELLS = 14;
 
-    /** Ticks of the last two sentences. */
+    /** Ticks for each of the last sentences, and until the lesson is over. */
     private static final int KNOWS = 90;
 
     private static final int LAST = 330;
+
+    /** The same for whoever can buy the first real boat: they have time to look for the shipwright, who is so near. */
+    private static final int BUYS = 700;
+
+    private static final double BY = 14;
 
     /** So many lost fights with one fish are enough: then it comes last. */
     private static final int TIRED = 2;
@@ -60,6 +73,11 @@ final class TourLesson extends Lesson {
 
     private Course.Step step;
     private int since;
+
+    /** The window that is open, and for how long there has been nothing left to click in it. */
+    private Tour.Page page = Tour.Page.NONE;
+
+    private int open;
 
     /** Whom the arrows lead to while several have to be met. */
     private Course.Step chosen;
@@ -118,9 +136,7 @@ final class TourLesson extends Lesson {
             bar.hide();
             return true;
         }
-        if (ticks % 4 == 0) {
-            Course.advance(journal, now()).forEach(this::finished);
-        }
+        Course.advance(journal, now()).forEach(this::finished);
         if (journal.schooling.course().over()) {
             return farewell();
         }
@@ -131,11 +147,14 @@ final class TourLesson extends Lesson {
             enter();
         }
         since++;
-        Tour.Page page = page();
-        pay(page);
-        Tour.Cue cue = Tour.cue(journal, step, view(page));
-        say(cue);
+        Tour.Page now = page();
+        open = now == page && !Tour.asks(journal, now) ? open + 1 : 0;
+        page = now;
+        pay();
+        Tour.Cue cue = Tour.cue(journal, step, view());
+        uses = cue.uses();
         lead(cue.goal());
+        say(cue);
         if (shells != null) {
             shells.tick();
         }
@@ -188,7 +207,7 @@ final class TourLesson extends Lesson {
 
     // ---------------------------------------------------------------- what the player sees
 
-    private Tour.View view(Tour.Page page) {
+    private Tour.View view() {
         boolean athome = game.homes().athome(player);
         return new Tour.View(
                 now(),
@@ -200,7 +219,7 @@ final class TourLesson extends Lesson {
                 game.homes().grows(player),
                 person(goal.role).filter(stand -> away(stand) < NEAR).isPresent(),
                 portWaters(),
-                since);
+                page == Tour.Page.NONE ? since : open);
     }
 
     private Tour.Page page() {
@@ -224,7 +243,8 @@ final class TourLesson extends Lesson {
             bar.hide();
             return;
         }
-        bar.say(step.chapter.number(), cue.words());
+        boolean leads = page == Tour.Page.NONE && goal != Tour.Goal.HERE;
+        bar.say(step.chapter.number(), leads ? orTurn(cue.words(), goal, beside()) : cue.words());
         if (cue.slot() != Tour.NO_SLOT) {
             points = true;
             player.sendActionBar(LessonBar.slot(cue.slot(), ticks));
@@ -234,7 +254,19 @@ final class TourLesson extends Lesson {
         }
     }
 
-    private void pay(Tour.Page page) {
+    /** Whom or what the player has to click, as soon as they are right beside it. */
+    private Optional<Location> beside() {
+        return switch (goal) {
+            case PLOT -> plot().map(plot -> spot(plot, POST)).filter(post -> away(post.getX(), post.getZ()) < BESIDE);
+            case GLASS -> plot().map(plot -> spot(plot, GLASS));
+            case BOAT -> game.boats().mark(player).filter(mark -> away(mark.getX(), mark.getZ()) < BESIDE);
+            case HOST, RYBAK, WEDKARZ, SZKUTNIK, KRONIKARZ, BOSMAN, KARCZMARZ ->
+                person(goal.role).filter(stand -> away(stand) < NEAR).map(stand -> at(stand.x(), GROUND, stand.z()));
+            case HERE, GATE, OUT, SEA -> Optional.empty();
+        };
+    }
+
+    private void pay() {
         if (owed > 0 && page == Tour.Page.NONE) {
             game.cheers().word(player, "", "<#ffc93c><b>+" + Words.shells(owed), 30);
             Sounds.treasure(player);
@@ -268,7 +300,7 @@ final class TourLesson extends Lesson {
             point();
         }
         switch (goal) {
-            case PLOT -> plot().ifPresent(plot -> walk(plot.worldX(0.5, -4.5), plot.worldZ(0.5, -4.5)));
+            case PLOT -> plot().map(plot -> spot(plot, BEFORE_POST)).ifPresent(post -> walk(post.getX(), post.getZ()));
             case RYBAK, WEDKARZ, SZKUTNIK, KRONIKARZ, BOSMAN ->
                 person(goal.role).ifPresent(stand -> walk(stand.x(), stand.z() + BEFORE));
             case KARCZMARZ -> {
@@ -295,12 +327,9 @@ final class TourLesson extends Lesson {
                 arrows.lay(TO_HOST, 1);
             }
             case GATE -> arrows.over(at(Gates.PORT_X, 77, Gates.PORT_Z));
-            case OUT -> leadOut();
-            case PLOT ->
-                plot().ifPresent(plot -> arrows.over(at(plot.worldX(2.5, -3.5), 68.8, plot.worldZ(2.5, -3.5))));
-            case GLASS ->
-                plot().ifPresent(plot ->
-                        arrows.over(at(plot.worldX(GLASS[0], GLASS[2]), GLASS[1], plot.worldZ(GLASS[0], GLASS[2]))));
+            case OUT -> face(leadOut());
+            case PLOT -> plot().ifPresent(plot -> arrows.over(spot(plot, POST).add(0, 4.8, 0)));
+            case GLASS -> plot().ifPresent(plot -> arrows.over(spot(plot, GLASS).add(0, 3.4, 0)));
             case RYBAK, WEDKARZ, SZKUTNIK, KRONIKARZ, BOSMAN, KARCZMARZ ->
                 person(goal.role).ifPresent(stand -> arrows.over(at(stand.x(), OVER, stand.z() + BEFORE)));
             case HERE, BOAT, SEA -> {}
@@ -354,6 +383,11 @@ final class TourLesson extends Lesson {
                 : plot().map(Plot::settlement).orElse(0);
     }
 
+    /** A place on the ground of a plot. */
+    private Location spot(Plot plot, double[] at) {
+        return at(plot.worldX(at[0], at[1]), GROUND, plot.worldZ(at[0], at[1]));
+    }
+
     private Optional<Plot> plot() {
         return game.homes().plot(player.getUniqueId());
     }
@@ -390,16 +424,24 @@ final class TourLesson extends Lesson {
             player.spawnParticle(Particle.FIREWORK, over, 90, 1.5, 1, 1.5, 0.16);
             player.spawnParticle(Particle.TOTEM_OF_UNDYING, over, 60, 1.5, 1, 1.5, 0.25);
         }
-        boolean rich = journal.boats.size() == 1 && journal.purse.shells() >= Boat.LODZ.price;
         if (done <= KNOWS) {
             bar.say(LessonBar.STEPS + 1, "Umiesz już wszystko!");
-        } else {
-            bar.say(LessonBar.STEPS + 1, rich ? "Stać Cię na Łódź! Szkutnik obok" : "Łów dalej i zbieraj na łódkę");
-            if (done == KNOWS + 1 && rich) {
-                arrows.over(at(SHIPWRIGHT.x(), OVER, SHIPWRIGHT.z()));
-            }
+            return true;
         }
-        return done < LAST && page() != Tour.Page.BOATS;
+        boolean rich = journal.boats.size() == 1 && journal.purse.shells() >= Boat.LODZ.price;
+        if (!rich || away(SHIPWRIGHT) > BY) {
+            arrows.clear();
+            bar.say(LessonBar.STEPS + 1, "Łów dalej i zbieraj na łódkę");
+            return done < LAST;
+        }
+        arrows.over(at(SHIPWRIGHT.x(), OVER, SHIPWRIGHT.z()));
+        Location there = at(SHIPWRIGHT.x(), GROUND, SHIPWRIGHT.z());
+        bar.say(
+                LessonBar.STEPS + 1,
+                done <= 2 * KNOWS
+                        ? "Stać Cię na lepszą łódkę!"
+                        : orTurn("Kliknij Szkutnika i kup Łódź", Tour.Goal.SZKUTNIK, Optional.of(there)));
+        return done < BUYS && page() != Tour.Page.BOATS;
     }
 
     @Override

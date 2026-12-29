@@ -41,6 +41,11 @@ final class Arrows {
 
     private static final int FRAME = 5;
 
+    /** The third arrow from the player says where to go; so many degrees beside where they look it is not on the screen. */
+    private static final int THIRD = 3;
+
+    private static final double SIDE = 70;
+
     private static final class Tile {
         private TextDisplay display;
         private int light = -1;
@@ -54,6 +59,7 @@ final class Arrows {
     private ItemDisplay pointer;
     private Location goal;
     private int ticks;
+    private boolean behind;
 
     Arrows(Plugin plugin, Player player) {
         this.plugin = plugin;
@@ -89,6 +95,11 @@ final class Arrows {
         over(null);
     }
 
+    /** Whether the player looks away from where the next arrows lie. */
+    boolean behind() {
+        return behind;
+    }
+
     void tick() {
         ticks++;
         if (ticks % FRAME != 0) {
@@ -96,7 +107,9 @@ final class Arrows {
         }
         Set<Integer> wanted = new HashSet<>();
         int frame = ticks / FRAME;
-        for (Mark mark : marks()) {
+        List<Mark> marks = marks();
+        behind = !marks.isEmpty() && beside(marks.get(Math.max(0, marks.size() - THIRD)).at) > SIDE;
+        for (Mark mark : marks) {
             if (!mark.at.isChunkLoaded()) {
                 continue;
             }
@@ -151,8 +164,10 @@ final class Arrows {
             });
             player.showEntity(plugin, pointer);
         }
-        // From far away it is bigger, so that it can be seen from the other end of the pier too.
-        float big = (float) Math.clamp(goal.distance(player.getEyeLocation()) / 11, 1, 5);
+        // From far away it is bigger, so that it can be seen from the other end of the pier too; right beside it, it
+        // must not hide
+        // what it points at.
+        float big = (float) Math.clamp(goal.distance(player.getEyeLocation()) / 11, 0.6, 5);
         pointer.setInterpolationDelay(0);
         pointer.setInterpolationDuration(FRAME);
         pointer.setTransformationMatrix(new Matrix4f()
@@ -198,6 +213,25 @@ final class Arrows {
         return near.stream()
                 .filter(mark -> Math.hypot(mark.at.getX() - player.getX(), mark.at.getZ() - player.getZ()) > 1.2 * size)
                 .toList();
+    }
+
+    /** Degrees between where the player looks and a place. */
+    private double beside(Location place) {
+        return Math.abs(Instruments.off(player.getX(), player.getZ(), player.getYaw(), place.getX(), place.getZ()));
+    }
+
+    /** The place so many blocks from the beginning of a way, or its end if it is shorter. */
+    static Vector along(List<Vector> way, double blocks) {
+        double left = blocks;
+        for (int i = 1; i < way.size(); i++) {
+            Vector step = way.get(i).clone().subtract(way.get(i - 1));
+            double length = step.length();
+            if (length >= left && length > 0) {
+                return way.get(i - 1).clone().add(step.multiply(left / length));
+            }
+            left -= length;
+        }
+        return way.getLast();
     }
 
     /** The number of the corner that comes next for somebody at a place: those behind them already are left out. */

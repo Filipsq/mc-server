@@ -535,7 +535,10 @@ final class Homes implements Part, Listener {
             ready.teleport(path(plot, 0));
             ready.playSound(ready, Sound.ENTITY_BOAT_PADDLE_WATER, SoundCategory.PLAYERS, 0.8f, 1);
             Tenant tenant = tenants.get(host);
-            if (own) {
+            if (own && game.lessons().guides(ready)) {
+                // The lesson says what comes now.
+                ready.sendActionBar(Texts.text(""));
+            } else if (own) {
                 game.cheers()
                         .word(
                                 ready,

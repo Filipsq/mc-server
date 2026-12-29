@@ -50,8 +50,12 @@ final class TourTest {
     }
 
     private static Tour.View window(Tour.Page page) {
+        return window(page, 0);
+    }
+
+    private static Tour.View window(Tour.Page page, int since) {
         return new Tour.View(
-                SETTLEMENT, page, Hotbar.ROD, Tour.Lies.FREE, Tour.Own.AWAY, false, false, true, true, 200);
+                SETTLEMENT, page, Hotbar.ROD, Tour.Lies.FREE, Tour.Own.AWAY, false, false, true, true, since);
     }
 
     /** Everything the game can see of a player, for every step and some journals that are not as they should be. */
@@ -212,7 +216,7 @@ final class TourTest {
         Tour.View stands = new Tour.View(
                 SETTLEMENT, Tour.Page.NONE, 0, Tour.Lies.FREE, Tour.Own.AWAY, true, false, false, true, 9);
         says("Kliknij szybę i wpuść rybę", Tour.Goal.GLASS, journal, Course.Step.AKWARIUM, stands);
-        says("Kliknij: Najlepsze", Tour.Goal.HERE, journal, Course.Step.AKWARIUM, window(Tour.Page.TANK));
+        says("Kliknij „Najlepsze”", Tour.Goal.HERE, journal, Course.Step.AKWARIUM, window(Tour.Page.TANK));
         journal.net.clear();
         says("Zarzuć wędkę: złap rybę do domu", Tour.Goal.HERE, journal, Course.Step.AKWARIUM, stands);
     }
@@ -225,12 +229,81 @@ final class TourTest {
         assertEquals(Optional.of(Rod.PORTOWA), Tour.rod(journal));
     }
 
+    /** Whoever does not know how to close a window is told, but not before they could read what it is good for. */
+    @Test
+    void aWindowThatHasSaidEverythingIsClosed() {
+        Journal journal = at(Course.Step.KRONIKARZ);
+        for (Tour.Page page : List.of(
+                Tour.Page.TANK,
+                Tour.Page.FISHERMAN,
+                Tour.Page.RODS,
+                Tour.Page.BOATS,
+                Tour.Page.ALBUM,
+                Tour.Page.CREW,
+                Tour.Page.TAVERN)) {
+            assertNotEquals("Zamknij okno: klawisz E", words(journal, window(page, 0)), page.toString());
+            assertEquals("Zamknij okno: klawisz E", words(journal, window(page, 200)), page.toString());
+        }
+        // There is still something to click.
+        assertEquals("Kliknij zielony przycisk", words(at(Course.Step.DOM), window(Tour.Page.HOUSE, 200)));
+        assertEquals("Kliknij „Najlepsze”", words(at(Course.Step.AKWARIUM), window(Tour.Page.TANK, 200)));
+        assertEquals("Kliknij „Oddaj ryby”", words(at(Course.Step.OBIAD), window(Tour.Page.TAVERN, 200)));
+    }
+
+    /** The time to read starts only when nothing is left to click, however long somebody looks for the button. */
+    @Test
+    void aWindowAsksUntilItsButtonIsClicked() {
+        assertTrue(Tour.asks(at(Course.Step.DOM), Tour.Page.HOUSE));
+        assertTrue(Tour.asks(at(Course.Step.AKWARIUM), Tour.Page.TANK));
+        assertTrue(Tour.asks(at(Course.Step.OBIAD), Tour.Page.TAVERN));
+        Journal later = at(Course.Step.KRONIKARZ);
+        for (Tour.Page page : Tour.Page.values()) {
+            assertFalse(Tour.asks(later, page), page.toString());
+        }
+    }
+
+    private static String words(Journal journal, Tour.View view) {
+        return Tour.cue(journal, Course.next(journal).orElseThrow(), view).words();
+    }
+
+    /** Whoever looks the other way hears what is behind them. */
+    @Test
+    void turnAround() {
+        for (Tour.Goal goal : Tour.Goal.values()) {
+            for (boolean near : new boolean[] {false, true}) {
+                String words = Tour.turn(goal, near);
+                assertTrue(words.startsWith("Obróć się! ") && words.length() <= LONGEST, words);
+            }
+        }
+        assertEquals("Obróć się! Gospodarz jest obok", Tour.turn(Tour.Goal.HOST, true));
+        assertEquals("Obróć się! Strzałki są z tyłu", Tour.turn(Tour.Goal.HOST, false));
+        assertEquals("Obróć się! Strzałki są z tyłu", Tour.turn(Tour.Goal.SEA, true));
+    }
+
+    /** With the boat in the hand a click is one with the boat, also in front of the cook who has just talked. */
+    @Test
+    void aClickWithTheThingInTheHand() {
+        List<String> wrong = new ArrayList<>();
+        everything(one -> {
+            Tour.View view = (Tour.View) one[1];
+            Tour.Cue cue = (Tour.Cue) one[2];
+            boolean asked = cue.words().contains("liknij prawym") && cue.goal() == Tour.Goal.HERE;
+            if (cue.uses() != asked
+                    || cue.uses() && !List.of(Hotbar.BOAT, Hotbar.BAIT).contains(view.hand())) {
+                wrong.add(one[0] + " " + view + " -> " + cue);
+            }
+        });
+        assertEquals(List.of(), wrong.stream().limit(3).toList());
+    }
+
     @Test
     void aDishForTheCook() {
         Journal journal = at(Course.Step.WYPRAWA);
         says("Karczmarz chce 5 ryb z Portu", Tour.Goal.HERE, journal, Course.Step.WYPRAWA, window(Tour.Page.TAVERN));
         says("Złów ryby na zupę: klawisz 3", Tour.Goal.HERE, journal, Course.Step.WYPRAWA, view(SETTLEMENT, 0));
         says("Trzymaj W i płyń za strzałkami", Tour.Goal.OUT, journal, Course.Step.WYPRAWA, view(HARBOUR, 2));
+        // Just through the gate, and the step is not over yet.
+        says("Płyń za strzałkami na morze", Tour.Goal.SEA, journal, Course.Step.WYPRAWA, view(COAST, 2));
         journal = at(Course.Step.ZANETA);
         says("Płyń za strzałkami na morze", Tour.Goal.SEA, journal, Course.Step.ZANETA, view(COAST, 2));
         says("Zanęta zwabi ryby: klawisz 2", Tour.Goal.HERE, journal, Course.Step.ZANETA, view(SEA, 2));
@@ -242,7 +315,7 @@ final class TourTest {
         says("Przytrzymaj prawy przycisk", Tour.Goal.HERE, journal, Course.Step.POWROT, view(SEA, Hotbar.HOME));
         journal = at(Course.Step.OBIAD);
         says("Zanieś ryby do tawerny", Tour.Goal.KARCZMARZ, journal, Course.Step.OBIAD, view(SETTLEMENT, 0));
-        says("Kliknij: Oddaj ryby", Tour.Goal.HERE, journal, Course.Step.OBIAD, window(Tour.Page.TAVERN));
+        says("Kliknij „Oddaj ryby”", Tour.Goal.HERE, journal, Course.Step.OBIAD, window(Tour.Page.TAVERN));
         journal = at(Course.Step.DZWON);
         says("Dzwon do Portu: klawisz 8", Tour.Goal.HERE, journal, Course.Step.DZWON, view(SETTLEMENT, 0));
     }
@@ -259,12 +332,13 @@ final class TourTest {
         says("Zawołaj łódkę: klawisz 3", Tour.Goal.HERE, journal, out, waits(PORT, 0, Tour.Own.AWAY));
         says("Teraz kliknij prawym", Tour.Goal.HERE, journal, out, waits(PORT, 2, Tour.Own.AWAY));
         says("Patrz! Wypływa Twoja łódka", Tour.Goal.HERE, journal, out, waits(PORT, 2, Tour.Own.RISES));
-        says("Kliknij łódkę i wsiądź", Tour.Goal.BOAT, journal, out, waits(PORT, 2, Tour.Own.NEAR));
+        says("Kliknij łódkę prawym i wsiądź", Tour.Goal.BOAT, journal, out, waits(PORT, 2, Tour.Own.NEAR));
         says("Idź do swojej łódki", Tour.Goal.BOAT, journal, out, waits(PORT, 2, Tour.Own.FAR));
         // In a settlement the click with the boat leads to the berth from everywhere.
         says("Złów ryby na zupę: klawisz 3", Tour.Goal.HERE, journal, out, waits(SETTLEMENT, 0, Tour.Own.FAR));
         says("Teraz kliknij prawym", Tour.Goal.HERE, journal, out, waits(SETTLEMENT, 2, Tour.Own.FAR));
-        says("Kliknij łódkę i wsiądź", Tour.Goal.BOAT, journal, out, waits(SETTLEMENT, 2, Tour.Own.NEAR));
+        says("Patrz! Wypływa Twoja łódka", Tour.Goal.HERE, journal, out, waits(SETTLEMENT, 2, Tour.Own.RISES));
+        says("Kliknij łódkę prawym i wsiądź", Tour.Goal.BOAT, journal, out, waits(SETTLEMENT, 2, Tour.Own.NEAR));
     }
 
     /** Other fish live near other islands, and the cook does not want them. */
