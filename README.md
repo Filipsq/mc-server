@@ -47,7 +47,7 @@ Każda zmiana idzie najpierw na serwer testowy, a dopiero po sprawdzeniu w grze 
 | `testowy` (domyślnie) | wybraną gałąź |
 | `gracze` | tylko wersję, która już dobrze uruchomiła się na testowym: ostatnio wgraną albo podaną w polu `wersja` |
 
-`konsola` pokazuje konsolę wybranego serwera i nic nie zmienia. Repozytorium jest publiczne, więc z konsoli serwera graczy widać tylko start i błędy.
+`konsola` pokazuje konsolę wybranego serwera i nic nie zmienia. Repozytorium jest publiczne, więc z konsoli serwera graczy widać tylko start i błędy. `reset` to pełny reset wszystkich trybów na wybranym serwerze: [docs/pelny-reset.md](docs/pelny-reset.md).
 
 - Gdy na testowy wgrywa kilka osób, przy `gracze` podaj `wersja`, czyli numer tej wersji, którą ktoś naprawdę sprawdził w grze.
 - Powrót serwera graczy do starszej wersji: zrób gałąź z tej wersji i uruchom z niej wgrywanie na `gracze` z jej numerem w polu `wersja`. Plugin dodany później zostaje w `plugins/`, trzeba go usunąć w panelu.

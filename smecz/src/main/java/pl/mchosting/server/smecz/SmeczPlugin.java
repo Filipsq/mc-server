@@ -6,6 +6,7 @@ import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import pl.mchosting.server.api.ActivitySource;
 import pl.mchosting.server.api.PlayableGame;
+import pl.mchosting.server.api.ResetPlan;
 import pl.mchosting.server.api.ShopSection;
 
 /**
@@ -16,6 +17,18 @@ public final class SmeczPlugin extends JavaPlugin {
 
     private Arenas arenas;
     private SmeczGame game;
+
+    @Override
+    public void onLoad() {
+        // Gloves, trails, shows and the right to a jersey are cosmetics of the account; only its design is here.
+        ResetPlan plan = new ResetPlan(getName())
+                .wipeFiles("ranking.txt", "ranking Smecza")
+                .wipeFiles("ranking.txt.bak", "ranking Smecza")
+                .wipeFiles("ranking.txt.tmp", "ranking Smecza")
+                .keepFiles("boiska-zbudowane", "znacznik zbudowanych boisk")
+                .keepOnPlayers("mchosting:smecz_koszulka", "wygląd kupionych koszulek");
+        getServer().getServicesManager().register(ResetPlan.class, plan, this, ServicePriority.Normal);
+    }
 
     @Override
     public void onEnable() {

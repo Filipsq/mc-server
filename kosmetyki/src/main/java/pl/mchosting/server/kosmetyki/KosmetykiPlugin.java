@@ -16,6 +16,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import pl.mchosting.server.api.Outfits;
 import pl.mchosting.server.api.ProfileService;
 import pl.mchosting.server.api.RankService;
+import pl.mchosting.server.api.ResetPlan;
 
 /**
  * Cosmetics for mcoins on every server of the network: the shop ({@code /kosmetyki}) and showing
@@ -30,6 +31,18 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
     private FavouriteStore favourites;
     private final EffectSettings effects = new EffectSettings();
     private NamespacedKey hideOthersKey;
+
+    @Override
+    public void onLoad() {
+        // What was bought is in the account. Here are only the choices made with it.
+        ResetPlan plan = new ResetPlan(getName())
+                .keepFiles("zestawy/*.txt", "zapisane stroje")
+                .wipeFiles("zestawy/*.tmp", "niedokończone zapisy")
+                .keepFiles("ulubione/*.txt", "ulubione kosmetyki")
+                .wipeFiles("ulubione/*.tmp", "niedokończone zapisy")
+                .keepOnPlayers("mchostingkosmetyki:ukryj_efekty_innych", "ustawienie „ukryj efekty innych”");
+        getServer().getServicesManager().register(ResetPlan.class, plan, this, ServicePriority.Normal);
+    }
 
     @Override
     public void onEnable() {
