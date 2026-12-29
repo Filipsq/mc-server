@@ -320,7 +320,12 @@ final class Wearers implements Listener {
 
     /** The same for effects on the body of the player: everybody gets them where they see it. */
     private Viewers onBody(Player player, Worn state) {
-        return viewers(player, player.getLocation()).onBody(state.lag, player.getPing());
+        return onBody(player, state, 0);
+    }
+
+    private Viewers onBody(Player player, Worn state, int early) {
+        return viewers(player, player.getLocation())
+                .onBody(state.lag, player.getPing(), player.isInsideVehicle(), early);
     }
 
     private boolean riding() {
@@ -449,7 +454,7 @@ final class Wearers implements Listener {
 
         Optional<Cosmetic> aura = hidden ? Optional.empty() : wearing(cosmetics, Slot.AURA);
         if (aura.isPresent() && tick % 2 == 0) {
-            CosmeticLook.aura(aura.get(), viewers(player, at).around(state.lag, player.getPing()), at, tick);
+            CosmeticLook.aura(aura.get(), onBody(player, state, Lag.AROUND), at, tick);
         }
         Optional<Cosmetic> trail = hidden ? Optional.empty() : wearing(cosmetics, Slot.SLAD);
         if (trail.isPresent() && tick % 2 == 0 && state.speed > TRAIL_SPEED && !player.isInsideVehicle()) {

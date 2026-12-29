@@ -51,7 +51,7 @@ final class Lag {
      * For the player: their steps are on the way to the server while a particle is on the way to them.
      *
      * @param ping how long a word takes to the player's game and back, in milliseconds
-     * @param early like that of {@link #others}
+     * @param early like that of {@link #others(int)}
      */
     AuraPattern.Offset own(int ping, int early) {
         return way(Math.min(FURTHEST, ping / MS_IN_A_TICK + early) / BEHIND);

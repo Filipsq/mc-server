@@ -54,14 +54,15 @@ final class Viewers {
         return new Viewers(world, owner, players, HERE, HERE);
     }
 
-    /** The same ones, for something on the body of the owner: everybody gets it where that is in their own game. */
-    Viewers onBody(Lag lag, int ping) {
-        return new Viewers(world, owner, players, lag.own(ping, 0), lag.others(0));
-    }
-
-    /** The same ones, for something around the body of the owner that stays there for a moment. */
-    Viewers around(Lag lag, int ping) {
-        return new Viewers(world, owner, players, lag.own(ping, Lag.AROUND), lag.others(Lag.AROUND));
+    /**
+     * The same ones, for something on the body of the owner: everybody gets it where that is in their own game.
+     *
+     * @param carried whether the owner sits on something, which takes them along in their own game as in all others
+     * @param early how many ticks from now the body is to be there (see {@link Lag#others})
+     */
+    Viewers onBody(Lag lag, int ping, boolean carried, int early) {
+        AuraPattern.Offset seen = lag.others(early);
+        return new Viewers(world, owner, players, carried ? seen : lag.own(ping, early), seen);
     }
 
     /** Only the owner of these, or only everybody else: the two do not see the arms of the owner alike. */
