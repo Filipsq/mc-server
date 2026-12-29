@@ -8,7 +8,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 /**
  * The Tab list of the whole server: the MC Hosting logo and players online at the top, the
- * monthly race for Minecraft Premium, friends online and the ping at the bottom, and rank badges
+ * contest for Minecraft Premium, friends online and the ping at the bottom, and rank badges
  * with game icons next to the nicks.
  */
 public final class TabPlugin extends JavaPlugin implements Listener {

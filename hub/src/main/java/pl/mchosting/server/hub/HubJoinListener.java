@@ -104,7 +104,8 @@ final class HubJoinListener implements Listener {
                 .toList();
         Optional<WelcomeMessage.Contest> contest = Optional.ofNullable(
                         plugin.getServer().getServicesManager().load(PrizeRace.class))
-                .map(race -> new WelcomeMessage.Contest(race.game(), race.prize(), race.season()));
+                .flatMap(race -> race.lastDay()
+                        .map(lastDay -> new WelcomeMessage.Contest(race.game(), race.prize(), race.rule(), lastDay)));
         WelcomeMessage.lines(open, contest, LocalDate.now(ZONE))
                 .forEach(
                         line -> player.sendMessage(HubText.text(line, Placeholder.unparsed("nick", player.getName()))));

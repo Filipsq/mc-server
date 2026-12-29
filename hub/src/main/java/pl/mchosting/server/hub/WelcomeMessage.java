@@ -1,7 +1,6 @@
 package pl.mchosting.server.hub;
 
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,7 +15,7 @@ final class WelcomeMessage {
 
     private static final String LINE = "<gradient:#3fd2ff:#7a7bff:#ff7ad9:#ffd36b><st>" + " ".repeat(76) + "</st>";
 
-    /** Months as in "do 1 stycznia". */
+    /** Months as in "do 15 stycznia". */
     private static final String[] MONTHS = {
         "stycznia",
         "lutego",
@@ -32,8 +31,8 @@ final class WelcomeMessage {
         "grudnia"
     };
 
-    /** A monthly contest: the prize for first place in a game, and the month it runs in. */
-    record Contest(String game, String prize, YearMonth season) {}
+    /** A running contest: the prize for first place in a game, what decides it, and its last day. */
+    record Contest(String game, String prize, String rule, LocalDate lastDay) {}
 
     private WelcomeMessage() {}
 
@@ -71,7 +70,8 @@ final class WelcomeMessage {
             lines.add("");
             lines.add(" <gold><b>★ KONKURS:</b> wygraj " + escape(found.prize()) + "!");
             lines.add(" <gray>Zajmij 1. miejsce w grze <white>" + escape(found.game()) + "</white>.");
-            lines.add(" <gray>Trwa do <white>" + end(found.season()) + "</white>, " + left(today, found.season())
+            lines.add(" <gray>" + escape(found.rule()));
+            lines.add(" <gray>Trwa do <white>" + day(found.lastDay()) + "</white>, " + left(today, found.lastDay())
                     + ". Wyniki: klawisz <white>TAB</white>.");
         });
         lines.add(" <dark_gray>Czat zapisujemy, żeby wiedzieć, co poprawić na serwerze.");
@@ -79,14 +79,14 @@ final class WelcomeMessage {
         return List.copyOf(lines);
     }
 
-    /** The first day after the contest: "1 stycznia". */
-    static String end(YearMonth season) {
-        return "1 " + MONTHS[season.plusMonths(1).getMonthValue() - 1];
+    /** "15 stycznia". */
+    static String day(LocalDate day) {
+        return day.getDayOfMonth() + " " + MONTHS[day.getMonthValue() - 1];
     }
 
     /** "zostało 9 dni", today included. */
-    static String left(LocalDate today, YearMonth season) {
-        long days = ChronoUnit.DAYS.between(today, season.atEndOfMonth()) + 1;
+    static String left(LocalDate today, LocalDate lastDay) {
+        long days = ChronoUnit.DAYS.between(today, lastDay) + 1;
         if (days <= 1) {
             return "<red>ostatni dzień</red>";
         }
