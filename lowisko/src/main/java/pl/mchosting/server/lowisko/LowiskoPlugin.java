@@ -547,6 +547,14 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         });
     }
 
+    @Override
+    public void arrived(UUID playerId) {
+        Angler angler = anglers.get(playerId);
+        if (angler != null) {
+            angler.welcome();
+        }
+    }
+
     private void enter(Player player, Journal journal) {
         UUID playerId = player.getUniqueId();
         MinigameService queues = getServer().getServicesManager().load(MinigameService.class);

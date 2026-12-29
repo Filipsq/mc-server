@@ -25,6 +25,20 @@ public interface PlayableGame {
     void join(UUID playerId);
 
     /**
+     * True if the game itself hides the world until the player has got it. For every other game the
+     * hub puts up a loading screen before {@link #join} and calls {@link #arrived} when it is gone.
+     */
+    default boolean showsLoadingScreen() {
+        return false;
+    }
+
+    /**
+     * The loading screen of the hub is gone and the player sees the game. Titles shown earlier were
+     * hidden by the screen, so a game that greets with one shows it (again) here.
+     */
+    default void arrived(UUID playerId) {}
+
+    /**
      * Lines about the player's progress for the hub profile menu, in MiniMessage. Written by the
      * game itself, never with player text in them. Empty if the game has nothing to show.
      */

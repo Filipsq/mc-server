@@ -35,6 +35,12 @@ final class LowyGameEntry implements PlayableGame {
         return game.playing(playerId);
     }
 
+    /** {@link LoadingScreen}, also between two copies of the map. */
+    @Override
+    public boolean showsLoadingScreen() {
+        return true;
+    }
+
     @Override
     public List<String> profileLines(UUID playerId) {
         return game.store().get(playerId).map(LowyGameEntry::profileLines).orElse(List.of());

@@ -1,8 +1,7 @@
 package pl.mchosting.server.hub;
 
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import org.bukkit.Location;
 import org.bukkit.Server;
@@ -13,7 +12,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.util.Vector;
 
 /**
- * Walking into a game gate joins the game (or its queue). Checked a few times a second instead of
+ * Walking into the portal of a game joins the game (or its queue). Checked every tick instead of
  * on every move event, so it also works for players who are teleported or flying into a gate.
  */
 final class GateListener implements Listener {
@@ -23,19 +22,27 @@ final class GateListener implements Listener {
 
     private static final double PUSH_UP = 0.3;
 
+    /** Ticks after which somebody whom the game did not take comes out of the portal again. */
+    static final int LEFT_BEHIND = 60;
+
     private final Server server;
     private final HubSettings settings;
     private final HubGames games;
-    /** Players who stand in a gate now, so each walk-in counts once. */
-    private final Set<UUID> inside = new HashSet<>();
+    private final Departures departures;
+    /** Players who stand in a gate now, so each walk-in counts once, and the ticks since they came. */
+    private final Map<UUID, Integer> inside = new HashMap<>();
 
-    GateListener(Server server, HubSettings settings, HubGames games) {
+    GateListener(Server server, HubSettings settings, HubGames games, Departures departures) {
         this.server = server;
         this.settings = settings;
         this.games = games;
+        this.departures = departures;
     }
 
-    /** Looks at every online player; call from the main thread every few ticks. */
+    /**
+     * Looks at every online player; call from the main thread every tick, so that the loading screen comes up as the
+     * player touches the portal.
+     */
     void tick() {
         Map<String, GateRegion> gates = settings.gates();
         for (Player player : server.getOnlinePlayers()) {
@@ -45,11 +52,13 @@ final class GateListener implements Listener {
             } else if (ClosedGames.closedFor(player, gameId)) {
                 // Every time, not once, so nobody gets through by holding the key.
                 pushOut(player, gates.get(gameId));
-                if (inside.add(player.getUniqueId())) {
+                if (inside.putIfAbsent(player.getUniqueId(), 0) == null) {
                     ClosedGames.refuse(player, gameId);
                 }
-            } else if (inside.add(player.getUniqueId())) {
+            } else if (inside.merge(player.getUniqueId(), 1, Integer::sum) == 1) {
                 enter(player, gameId);
+            } else if (inside.get(player.getUniqueId()) > LEFT_BEHIND) {
+                pushOut(player, gates.get(gameId));
             }
         }
     }
@@ -66,8 +75,7 @@ final class GateListener implements Listener {
             return;
         }
         if (games.isRunning(gameId)) {
-            player.sendActionBar(HubText.text("<green>Wchodzisz do gry..."));
-            games.join(player.getUniqueId(), gameId);
+            departures.go(player, gameId);
         } else {
             player.sendActionBar(HubText.text("<yellow>Ta gra będzie wkrótce!"));
         }

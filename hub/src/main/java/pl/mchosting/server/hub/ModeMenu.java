@@ -52,15 +52,23 @@ final class ModeMenu {
     private final Server server;
     private final HubSettings settings;
     private final HubGames games;
+    private final Departures departures;
     private final ProfileService profiles;
     private final RatingStore ratings;
     private final HubFriends friends;
 
-    ModeMenu(Server server, HubSettings settings, HubGames games, ProfileService profiles, RatingStore ratings) {
+    ModeMenu(
+            Server server,
+            HubSettings settings,
+            HubGames games,
+            Departures departures,
+            ProfileService profiles,
+            RatingStore ratings) {
         this.server = server;
         this.friends = new HubFriends(server);
         this.settings = settings;
         this.games = games;
+        this.departures = departures;
         this.profiles = profiles;
         this.ratings = ratings;
     }
@@ -460,7 +468,7 @@ final class ModeMenu {
         player.closeInventory();
         Optional<String> openGame = destination.gameId().filter(id -> games.isOpen(id, player));
         if (openGame.isPresent()) {
-            games.join(player.getUniqueId(), openGame.get());
+            departures.go(player, openGame.get());
             return;
         }
         settings.destination(destination.point())

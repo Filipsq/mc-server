@@ -30,6 +30,7 @@ final class LeviathanGate {
     private static final int BOARD = 8;
 
     private static final int SPRING = 4;
+    static final int PORTAL = 1;
     /** The surface of the water, seen from the floor of the blocks at h = 0. */
     private static final double WATER = .888;
 
@@ -53,6 +54,7 @@ final class LeviathanGate {
         Leviathan.build(l);
         pier(l);
         board(l, scene, closed);
+        PortalLook.LOWISKO.hang(l, scene, PORTAL);
         rod(l, scene);
         port(l);
         boats(l, scene);
@@ -207,7 +209,7 @@ final class LeviathanGate {
             }
         }
         aquarium(l);
-        GateParts.dig(l, 0, 9, SPRING);
+        GateParts.dig(l, 0, PORTAL + GateParts.DEPTH, SPRING);
         l.box(-GateParts.HALF, 0, 0, GateParts.HALF, 0, 9, "spruce_planks");
         for (int u = -4; u <= 4; u++) {
             for (int h = 1; h <= 8; h++) {
@@ -219,7 +221,7 @@ final class LeviathanGate {
         for (int d = 1; d <= 4; d += 3) {
             l.set(0, 7, d, Paint.HANGING_LANTERN);
         }
-        GateParts.whirl(l, 7, SPRING, "blue_concrete", "cyan_concrete", "light_blue_concrete", "sea_lantern");
+        GateParts.whirl(l, PORTAL + GateParts.DEPTH, SPRING, "blue_concrete", "cyan_concrete", "light_blue_concrete");
         roof(l, w);
     }
 

@@ -20,6 +20,7 @@ class HubPlanTest {
     /** Things a player walks through. */
     private static final Set<String> SOFT = Set.of(
             BlockMap.AIR,
+            "light",
             "water",
             "short_grass",
             "fern",
@@ -115,11 +116,13 @@ class HubPlanTest {
             int deep = gate.maxZ() - gate.minZ();
             // GateRegion.wayOut finds the way out of a closed gate by this. The tunnel of the lagoon goes west.
             boolean west = gate.gameId().equals(LeviathanGate.GAME);
-            assertEquals(west ? 2 : 6, wide, gate.gameId());
-            assertEquals(west ? 6 : 2, deep, gate.gameId());
+            assertEquals(west ? 5 : 6, wide, gate.gameId());
+            assertEquals(west ? 6 : 5, deep, gate.gameId());
             for (int x = gate.minX(); x <= gate.maxX(); x++) {
                 for (int z = gate.minZ(); z <= gate.maxZ(); z++) {
-                    for (int y = gate.minY(); y <= gate.maxY(); y++) {
+                    // The tunnel ends in arches that get smaller, so only its front is open from wall to wall.
+                    int behind = west ? gate.maxX() - x : z - gate.minZ();
+                    for (int y = gate.minY(); y <= gate.maxY() && behind < GateParts.DEPTH; y++) {
                         assertTrue(free(x, y - HubPlan.FLOOR_Y, z), gate.gameId() + " is blocked at " + x + " " + z);
                     }
                 }
@@ -186,6 +189,57 @@ class HubPlanTest {
             boolean shown = PLAN.scene().labels().stream()
                     .anyMatch(label -> label.topic().equals(Scene.PLAYERS + gate.gameId()));
             assertEquals(!UnderConstruction.includes(gate.gameId()), shown, gate.gameId());
+        }
+    }
+
+    @Test
+    void aVeilInTheColourOfTheGameHangsInEveryGateAndOneStepIntoItIsEnough() {
+        for (HubPlan.Gate gate : PLAN.gates()) {
+            String item = PortalLook.of(gate.gameId()).orElseThrow().item();
+            List<Scene.Model> veils = PLAN.scene().models().stream()
+                    .filter(model -> model.item().equals(item))
+                    .toList();
+            assertEquals(1, veils.size(), item);
+            Scene.Model veil = veils.getFirst();
+            boolean west = gate.gameId().equals(LeviathanGate.GAME);
+            // The tunnels go south, the one of the lagoon goes west: the veil is in the first blocks of the gate.
+            assertEquals(
+                    west ? gate.maxX() + .5 - PortalLook.BEHIND : (gate.minX() + gate.maxX() + 1) / 2.0,
+                    veil.x(),
+                    1e-6,
+                    item);
+            assertEquals(
+                    west ? (gate.minZ() + gate.maxZ() + 1) / 2.0 : gate.minZ() + .5 + PortalLook.BEHIND,
+                    veil.z(),
+                    1e-6,
+                    item);
+            assertEquals(gate.minY(), veil.y() - PortalLook.SIZE / 2.0, 1e-6, item);
+            // Its corners may not stick out of the stone around the arch.
+            for (int side = -PortalLook.SIZE / 2; side <= PortalLook.SIZE / 2; side++) {
+                int x = (int) Math.floor(veil.x()) + (west ? 0 : side);
+                int z = (int) Math.floor(veil.z()) + (west ? side : 0);
+                boolean stone = false;
+                for (int h = 1; h <= PortalLook.SIZE + 1; h++) {
+                    boolean open =
+                            free(x, h, z) || BlockMap.name(MAP.get(x, h, z)).contains("lantern");
+                    assertFalse(stone && open, item + " sticks out at " + x + " " + h + " " + z);
+                    stone |= !open;
+                }
+                assertTrue(stone, item + " has nothing over it at " + x + " " + z);
+            }
+        }
+    }
+
+    @Test
+    void nobodyCanStandInATunnelBehindThePartThatTakesThemIntoTheGame() {
+        Set<Cell> reachable = reachable();
+        for (HubPlan.Gate gate : PLAN.gates()) {
+            boolean west = gate.gameId().equals(LeviathanGate.GAME);
+            for (int side = -GateParts.HALF; side <= GateParts.HALF; side++) {
+                int x = west ? gate.minX() - 1 : (gate.minX() + gate.maxX()) / 2 + side;
+                int z = west ? (gate.minZ() + gate.maxZ()) / 2 + side : gate.maxZ() + 1;
+                assertFalse(reachable.contains(new Cell(x, 1, z)), "one can walk through " + gate.gameId());
+            }
         }
     }
 }

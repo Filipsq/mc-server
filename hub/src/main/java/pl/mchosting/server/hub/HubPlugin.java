@@ -17,7 +17,7 @@ import pl.mchosting.server.api.ProfileService;
 public final class HubPlugin extends JavaPlugin {
 
     private static final long SIDEBAR_REFRESH_TICKS = 20L;
-    private static final long GATE_CHECK_TICKS = 4L;
+    private static final long GATE_CHECK_TICKS = 1L;
 
     private RatingStore ratings;
     private SceneStage stage;
@@ -45,8 +45,9 @@ public final class HubPlugin extends JavaPlugin {
         PlayerVisibility visibility = new PlayerVisibility(this, settings, items);
         ratings = new RatingStore(this);
         ratings.load();
-        ModeMenu modeMenu = new ModeMenu(getServer(), settings, games, profiles, ratings);
-        ProfileMenu profileMenu = new ProfileMenu(profiles, games);
+        Departures departures = new Departures(this, games);
+        ModeMenu modeMenu = new ModeMenu(getServer(), settings, games, departures, profiles, ratings);
+        ProfileMenu profileMenu = new ProfileMenu(profiles, games, departures);
         ReturnDirectory directory = new ReturnDirectory(
                 settings.panelUrl(), new AllowedHosts(settings.returnDomains()), Clock.systemUTC(), getLogger());
         ReturnListener returns = new ReturnListener(this, directory, items, Clock.systemUTC());
@@ -66,8 +67,10 @@ public final class HubPlugin extends JavaPlugin {
         plugins.registerEvents(returns, this);
         plugins.registerEvents(new LeapListener(getServer(), settings), this);
         plugins.registerEvents(new MenuListener(this), this);
-        GateListener gateListener = new GateListener(getServer(), settings, games);
+        GateListener gateListener = new GateListener(getServer(), settings, games, departures);
         plugins.registerEvents(gateListener, this);
+        plugins.registerEvents(departures, this);
+        getServer().getScheduler().runTaskTimer(this, departures::tick, 1L, 1L);
         getServer().getScheduler().runTaskTimer(this, gateListener::tick, GATE_CHECK_TICKS, GATE_CHECK_TICKS);
 
         getServer().getScheduler().runTaskTimer(this, sidebar::updateAll, SIDEBAR_REFRESH_TICKS, SIDEBAR_REFRESH_TICKS);
