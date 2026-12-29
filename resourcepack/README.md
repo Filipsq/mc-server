@@ -32,6 +32,10 @@ Co jest w środku (`assets/mchosting/`):
 - `gear3d_pack.py` zapisuje modele do paczki i listę `kosmetyki/src/main/resources/czesci3d.txt`: która część gdzie wisi i
   wokół czego się obraca. Czyta ją plugin (`GearPart.java`). Same wybrane rzeczy:
   `python3 -c "import generator, gear3d_pack; gear3d_pack.build(generator, ('nazwa',))"`.
+- Barki zbroi i rękawice idą dokładnie za ręką, bo inni gracze widzą je na przedmiocie, który gracz trzyma:
+  `dressed_hands.py` robi dla rzeczy trzymanych w ręce drugi wygląd z barkiem i rękawicą (`items/kosmetyki/reka/`) i listę
+  `kosmetyki/src/main/resources/rece.txt` dla pluginu (`Hands.java`). Po dodaniu lub zmianie broni, wędki, rękawicy albo
+  zbroi: `python3 -c "import generator, dressed_hands; dressed_hands.build(generator)"`.
 - Gotowe rysunki leżą w `build/gear3d/` i powstają od nowa, gdy zmieni się ich plik albo coś, czego używa.
 - `wings3d.py` + `wings3d_kit.py`: skrzydła. `own_hand.py`: rękawice na własnej dłoni gracza w Legendach.
 - Po zmianie wyglądu uruchom też `shop3.py` (zdjęcia w sklepie): `python3 -c "import generator, shop3; shop3.build(generator)"`.

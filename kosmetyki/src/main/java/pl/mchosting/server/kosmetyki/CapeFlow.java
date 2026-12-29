@@ -1,14 +1,16 @@
 package pl.mchosting.server.kosmetyki;
 
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
  * A cape of cloth: a few boards one under the other, each hanging on the last. The upper one swings with the player, the
- * lower ones do the same a moment later and further, so a wave runs down the cape. Plain maths.
+ * lower ones do the same a moment later and further, so a wave runs down the cape. When the player sneaks it leans with
+ * their back, and at once like it. Plain maths.
  */
 final class CapeFlow {
 
@@ -44,17 +46,11 @@ final class CapeFlow {
      * @param swinging how far the cape flies back, radians ({@link AuraPattern#capeSwing} of somebody who stands upright)
      * @param swaying how far it sways to the side, radians
      */
-    void tick(double swinging, double swaying, boolean sneaking) {
+    void tick(double swinging, double swaying) {
         for (int i = 0; i < SWING.length; i++) {
-            double goal = Math.clamp(swinging * SWING[i], LEAST[i], MOST) + (sneaking ? LEAN[i] : 0);
-            swing[i] += (goal - swing[i]) * QUICK[i];
+            swing[i] += (Math.clamp(swinging * SWING[i], LEAST[i], MOST) - swing[i]) * QUICK[i];
             sway[i] += (swaying * (i + 1) / SWING.length - sway[i]) * QUICK[i];
         }
-    }
-
-    /** How far a board flies back from hanging straight down, radians. */
-    double swing(int board) {
-        return swing[board];
     }
 
     /**
@@ -63,8 +59,8 @@ final class CapeFlow {
      * @param boards the parts of the cape from the top to the hem
      * @param gap how much further from the back than usual, in pixels
      */
-    List<Transformation> pose(List<GearPart> boards, boolean sneaking, double gap) {
-        List<Transformation> poses = new ArrayList<>();
+    Map<GearPart, Transformation> pose(List<GearPart> boards, boolean sneaking, double gap) {
+        Map<GearPart, Transformation> poses = new HashMap<>();
         Vector3f joint = GearPose.place(
                         new Quaternionf(),
                         new Vector3f(0, HEIGHT, BEHIND + (float) gap),
@@ -79,11 +75,13 @@ final class CapeFlow {
             Vector3f down = GearPose.seen(new Vector3f(board.joint()).sub(last));
             joint.add(turn.transform(down));
             last.set(board.joint());
-            turn.identity().rotateZ((float) sway[i]).rotateX((float) swing[i]);
+            turn.identity().rotateZ((float) sway[i]).rotateX((float) (swing[i] + (sneaking ? LEAN[i] : 0)));
             Vector3f middle = turn.transform(GearPose.seen(board.middle())).add(joint);
             float size = board.size();
-            poses.add(new Transformation(
-                    middle, new Quaternionf(turn), new Vector3f(size, size, size), new Quaternionf()));
+            poses.put(
+                    board,
+                    new Transformation(
+                            middle, new Quaternionf(turn), new Vector3f(size, size, size), new Quaternionf()));
         }
         return poses;
     }

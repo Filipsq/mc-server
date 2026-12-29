@@ -113,6 +113,7 @@ def glacier_armour():
     pelt(p, [(np.array((4.9 + (z == 0) * 0.3, 24.9, z)), (1, 0, z * 0.08)) for z in (-2.6, 0, 2.6)], 3.2, 3.6, FUR, 0.42, pair=True)
     pelt(p, [(np.array((x, 24.3, 2.9)), (x * 0.06, 0, 1)) for x in (-3.4, -1.1, 1.1, 3.4)], 2.8, 3.0, FUR, 0.75)
     # shoulders: steel with silver lips
+    arms = len(p.boxes)
     for at, size, z in (((6.9, 24.7, 0), (4.4, 1.2, 6.8), -30), ((8.5, 22.9, 0), (4.0, 1.2, 7.6), -55)):
         m = turned(0, 0, z)
         p.box("frost", at, size, (0, 0, z), True)
@@ -124,6 +125,7 @@ def glacier_armour():
     for at, way, long, wide, tone in (((7.2, 25.0, 0.3), (0.5, 1, 0.1), 9.6, 2.6, 0), ((8.4, 24.2, 1.4), (0.95, 1, 0.35), 7.6, 2.3, 1), ((8.2, 24.4, -1.3), (0.9, 1, -0.35), 6.6, 2.1, 1),
                                       ((9.4, 23.2, 0.2), (1, 0.42, 0.05), 5.8, 2.0, 2), ((6.4, 25.4, -1.6), (0.25, 1, -0.4), 5.0, 1.8, 2), ((6.6, 25.4, 2.0), (0.2, 1, 0.5), 5.6, 1.9, 1)):
         shard(p, at, way, long, wide, ICE[tone], np.cross(way, np.array(at) - EYE), pair=True)  # edgewise to the wearer's eyes
+    p.shoulders(arms)
     # belt, plates and icicles on the hips
     p.box("hide", (0, 12.7, 0), (9.6, 1.6, 6.2))
     p.box("rime", (0, 13.4, 0), (9.9, 0.5, 6.5))

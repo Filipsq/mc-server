@@ -130,6 +130,7 @@ def bat_armour():
     p.box("night", (0, 24.2, 2.6), (8.0, 1.6, 1.2))
     p.gem((0, 23.7, -4.5), 2.1, (10, 0, 0), "amethyst", "lilac", light=15)
     # shoulders: pointed plates, spikes that curve up
+    arms = len(p.boxes)
     for at, size, z in (((6.8, 24.8, 0), (4.6, 1.2, 6.8), -26), ((8.5, 23.2, 0), (4.2, 1.2, 7.6), -50), ((9.6, 21.2, 0), (3.6, 1.1, 7.0), -72)):
         m = turned(0, 0, z)
         p.box("night", at, size, (0, 0, z), True)
@@ -138,6 +139,7 @@ def bat_armour():
         at, way = np.array(at), unit(way)
         p.horn(["night", "night", "bone", "bone"], (at, at + way * long * 0.6 + (0.5, 0, 0), at + way * long + (-0.6, 0.9, 0)), 1.7, 0.35, 6, True)
     wing(p, (8.6, 23.6, 2.6), ((13.4, 24.4, 4.6), (13.6, 18.8, 5.0), (11.6, 14.6, 4.2)), SKIN, "night", "bone", 0.8, (8.6, 17.0, 3.0), 0.32, "#b070ff", bend=0.4)
+    p.shoulders(arms)
     # belt, fangs, skin over the hips
     p.box("night", (0, 12.7, 0), (9.6, 1.7, 6.2))
     p.box("lilac", (0, 13.5, 0), (9.9, 0.5, 6.5))
