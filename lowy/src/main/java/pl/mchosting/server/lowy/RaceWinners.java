@@ -9,28 +9,28 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * The lines of {@code zwyciezcy.txt}: one finished month of the race per line, so staff know who
+ * The lines of {@code zwyciezcy.txt}: one finished contest per line, so staff know who
  * gets Minecraft Premium. {@code 2026-12;<uuid>;<nick>;<coins>;<2nd nick>;<3rd nick>}.
  */
 final class RaceWinners {
 
-    /** One finished month: the winner and who came second and third (empty if nobody). */
-    record Result(YearMonth month, UUID winnerId, String winner, BigInteger earned, String second, String third) {}
+    /** One finished contest: the winner and who came second and third (empty if nobody). */
+    record Result(YearMonth season, UUID winnerId, String winner, BigInteger score, String second, String third) {}
 
     private RaceWinners() {}
 
-    /** The result of {@code month}, or empty if nobody earned anything in it. */
-    static Optional<Result> of(List<Ranking.Entry> entries, YearMonth month) {
-        List<Ranking.Entry> race = Ranking.race(entries, month);
+    /** The result of the contest of {@code season}, or empty if nobody had any score in it. */
+    static Optional<Result> of(List<Ranking.Entry> entries, YearMonth season) {
+        List<Ranking.Entry> race = Ranking.race(entries, season);
         if (race.isEmpty()) {
             return Optional.empty();
         }
         Ranking.Entry first = race.getFirst();
         return Optional.of(new Result(
-                month,
+                season,
                 first.playerId(),
                 first.name(),
-                first.race().earnedIn(month),
+                Ranking.raceScore(first, season),
                 race.size() > 1 ? race.get(1).name() : "",
                 race.size() > 2 ? race.get(2).name() : ""));
     }
@@ -38,10 +38,10 @@ final class RaceWinners {
     static String encode(Result result) {
         return String.join(
                 ";",
-                result.month().toString(),
+                result.season().toString(),
                 result.winnerId().toString(),
                 clean(result.winner()),
-                result.earned().toString(),
+                result.score().toString(),
                 clean(result.second()),
                 clean(result.third()));
     }
