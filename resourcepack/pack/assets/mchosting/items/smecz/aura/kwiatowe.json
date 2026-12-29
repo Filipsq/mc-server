@@ -4,17 +4,17 @@
     "property": "minecraft:display_context",
     "cases": [
       {
-        "when": "firstperson_lefthand",
+        "when": "thirdperson_righthand",
         "model": {
           "type": "minecraft:model",
-          "model": "mchosting:item/smecz/aura/kwiatowe"
+          "model": "mchosting:item/smecz/rekawica/kwiatowe_r"
         }
       },
       {
-        "when": "firstperson_righthand",
+        "when": "thirdperson_lefthand",
         "model": {
           "type": "minecraft:model",
-          "model": "mchosting:item/smecz/aura/kwiatowe_left_arm"
+          "model": "mchosting:item/smecz/rekawica/kwiatowe_l"
         }
       },
       {

@@ -172,8 +172,6 @@ final class Match {
     private final Map<UUID, Integer> diveUntil = new HashMap<>();
     private final Map<UUID, Integer> diveReady = new HashMap<>();
     /** Gloves each player bought and wears (only looks). */
-    private final Map<UUID, Integer> gloveSwings = new HashMap<>();
-
     private final Map<UUID, BallEffect> gloves = new HashMap<>();
 
     private final BossBar bar;
@@ -379,16 +377,12 @@ final class Match {
         player.setAllowFlight(false);
         player.setFoodLevel(20);
         player.setFallDistance(0);
-        // A nonempty offhand sends use-in-air packets even with the skin hand empty.
         Optional<BallEffect> worn = game.shop().worn(player.getUniqueId(), BallEffect.Kind.GLOVES);
         worn.ifPresentOrElse(
                 glove -> gloves.put(player.getUniqueId(), glove), () -> gloves.remove(player.getUniqueId()));
-        // The glove sits only in the offhand slot: its icon shows in the inventory, the hand itself
-        // stays the skin, and a worn glove draws its aura around the main hand in first person.
-        String model = worn.map(BallEffect::auraModel).orElse("smecz/rekawice/zwykle");
-        player.getInventory().setItemInOffHand(ShopWindow.withModel(server, SmeczItems.gloves(), model));
         player.getInventory().setItem(4, SmeczItems.teamWool(team));
         player.getInventory().setItem(8, SmeczItems.leave(player.getServer()));
+        GloveHands.wear(server, player, worn);
         player.getInventory().setHeldItemSlot(0);
         player.getInventory()
                 .setChestplate(shirts.getOrDefault(player.getUniqueId(), dyed(Material.LEATHER_CHESTPLATE, team)));
@@ -534,7 +528,6 @@ final class Match {
         diveReady.remove(id);
         lyingUntil.remove(id);
         gloves.remove(id);
-        gloveSwings.remove(id);
         shows.remove(id);
         aggressiveServe.remove(id);
         lastHeight.remove(id);
@@ -551,7 +544,6 @@ final class Match {
             return;
         }
         lastActivity = now;
-        if (left && gloves.containsKey(id)) gloveSwings.put(id, now);
         if (phase == Phase.SERVE && id.equals(serverId)) {
             if (left) {
                 boolean fast = aggressiveServe.contains(id);
@@ -635,32 +627,6 @@ final class Match {
         player.setVelocity(push.setY(DOUBLE_JUMP));
         player.playSound(SET_SOUND);
         player.spawnParticle(Particle.CLOUD, player.getLocation(), 8, 0.2, 0, 0.2, 0.02);
-    }
-
-    /** Particles at the main hand of every player wearing bought gloves. */
-    private void drawGloves() {
-        if (gloves.isEmpty()) {
-            return;
-        }
-        List<Player> viewers = online();
-        for (Player player : viewers) {
-            BallEffect glove = gloves.get(player.getUniqueId());
-            if (glove == null || player.getGameMode() == GameMode.SPECTATOR) {
-                continue;
-            }
-            Location feet = player.getLocation();
-            Vec3 offset = GloveAnchor.offset(
-                    player.getBodyYaw(),
-                    player.getMainHand() == org.bukkit.inventory.MainHand.RIGHT,
-                    lyingUntil.containsKey(player.getUniqueId()),
-                    player.isSneaking(),
-                    now - gloveSwings.getOrDefault(player.getUniqueId(), now - 6),
-                    now);
-            Location hand = feet.add(offset.x(), offset.y(), offset.z());
-            for (Player viewer : viewers) {
-                if (viewer != player) BallEffectLook.hand(viewer, glove, hand);
-            }
-        }
     }
 
     /** Dust and bits of the floor behind a player in the first moments of a dive. */
@@ -1187,9 +1153,6 @@ final class Match {
             recordFrame();
         }
         if (phase != Phase.ENDED && phase != Phase.REPLAY) {
-            if (now % 2 == 0) {
-                drawGloves();
-            }
             drawSlides();
             if (phase == Phase.POINT && pointAt != null && now % 2 == 0) {
                 HitFeedback.pointMark(online(), arenas.at(court, pointAt), color(pointWinner), now - pointSince);
@@ -1965,6 +1928,11 @@ final class Match {
                 equipment.setChestplate(shirts.getOrDefault(id, dyed(Material.LEATHER_CHESTPLATE, team)));
                 equipment.setLeggings(dyed(Material.LEATHER_LEGGINGS, team));
                 equipment.setBoots(dyed(Material.LEATHER_BOOTS, team));
+                BallEffect glove = gloves.get(id);
+                if (glove != null && ShopWindow.packActive(server)) {
+                    equipment.setItemInMainHand(GloveHands.mainHand(server, glove, true));
+                    equipment.setItemInOffHand(GloveHands.otherHand(server, Optional.of(glove)));
+                }
             }
         });
     }

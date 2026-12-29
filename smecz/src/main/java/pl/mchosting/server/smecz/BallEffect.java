@@ -78,12 +78,17 @@ enum BallEffect {
         return "smecz/sklep/" + kind.iconPrefix + key;
     }
 
-    /** Gloves only: the model held in the hand, like {@code smecz/rekawice/ogniste}. */
-    String handModel() {
-        return "smecz/rekawice/" + key;
+    /**
+     * Gloves only: the model in the main hand, seen by the player and by everybody else.
+     *
+     * @param picture whether its slot shows a picture of the gloves or looks empty
+     */
+    String mainHandModel(boolean picture) {
+        return "smecz/dlon/" + key + (picture ? "" : "_pusty");
     }
 
-    String auraModel() {
+    /** Gloves only: the model in the other hand, which the player sees from outside only. */
+    String otherHandModel() {
         return "smecz/aura/" + key;
     }
 

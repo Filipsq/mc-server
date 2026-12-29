@@ -69,7 +69,7 @@ final class GameListener implements Listener {
             // Block and entity clicks already arrive from the main hand.
             if (event.getAction() == Action.RIGHT_CLICK_AIR
                     && inMatch(player)
-                    && SmeczItems.is(event.getItem(), "gloves")
+                    && SmeczItems.is(event.getItem(), SmeczItems.GLOVES)
                     && player.getInventory().getItemInMainHand().getType().isAir()) {
                 game.swing(player, false);
             }

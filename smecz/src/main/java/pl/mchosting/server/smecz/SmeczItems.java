@@ -12,10 +12,12 @@ final class SmeczItems {
 
     private static final NamespacedKey KIND = new NamespacedKey("mchosting", "smecz_item");
     private static final String LEAVE = "leave";
+    /** Kind of the gloves in either hand. */
+    static final String GLOVES = "gloves";
 
     private SmeczItems() {}
 
-    /** Offhand control for setting the ball with an empty main hand. */
+    /** The gloves in a hand, with what the mouse and the keys do in a match. */
     static ItemStack gloves() {
         ItemStack item = new ItemStack(Material.LEATHER);
         item.editMeta(meta -> {
@@ -26,7 +28,7 @@ final class SmeczItems {
                     Text.item("<gray>Shift: <white>szczupak do niskiej piłki"),
                     Text.item("<gray>Spacja 2×: <white>podwójny skok"),
                     Text.item("<gray>Piłka leci tam, gdzie patrzysz.")));
-            meta.getPersistentDataContainer().set(KIND, PersistentDataType.STRING, "gloves");
+            meta.getPersistentDataContainer().set(KIND, PersistentDataType.STRING, GLOVES);
         });
         return item;
     }
