@@ -727,7 +727,7 @@ final class Wearers implements Listener {
                     at.getX() + fist.x(),
                     at.getY() + fist.y(),
                     at.getZ() + fist.z(),
-                    6,
+                    spark == Particle.POOF ? 3 : 6, // puffs are big, and rise past the face
                     0.08,
                     0.08,
                     0.08,
