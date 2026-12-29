@@ -197,8 +197,8 @@ final class FullReset {
         ResetSurvey survey = checked();
         return new Outcome(
                 Result.OK,
-                "Próba: niczego nie zmieniłem, a reset zmieniłby "
-                        + survey.changes().size() + " plików",
+                "Próba: niczego nie zmieniłem. Tyle plików zmieniłby reset: "
+                        + survey.changes().size(),
                 survey.summary());
     }
 
@@ -217,7 +217,7 @@ final class FullReset {
         });
         return new Outcome(
                 Result.OK,
-                "Pełny reset zrobiony, zmieniłem " + survey.changes().size() + " plików, kopia: " + copy.getFileName(),
+                "Pełny reset zrobiony. Zmienione pliki: " + survey.changes().size() + ", kopia: " + copy.getFileName(),
                 survey.summary());
     }
 
@@ -266,7 +266,7 @@ final class FullReset {
         replace(changes, copy, () -> {});
         return new Outcome(
                 Result.OK,
-                "Reset cofnięty, wróciło " + saved.size() + " plików z kopii " + last.getFileName(),
+                "Reset cofnięty. Przywrócone pliki: " + saved.size() + ", z kopii " + last.getFileName(),
                 survey.problems());
     }
 
