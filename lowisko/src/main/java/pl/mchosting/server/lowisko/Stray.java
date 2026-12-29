@@ -154,12 +154,21 @@ final class Stray {
         return 2 * (blocks + SHORE) / (journal.boat.speed * journal.speed(journal.boat) / 100);
     }
 
-    /** The fish on board that it would get from this player: the one they miss least. */
+    /** The fish on board that it would get from this player: the one they miss least, and none with a star of theirs. */
     Optional<Catch> fish(UUID player, Journal journal) {
         return wish(player)
                 .flatMap(wish -> journal.net.stream()
-                        .filter(fish -> fish.species().equals(wish.id()))
+                        .filter(fish -> fish.species().equals(wish.id()) && journal.companions.gives(fish))
                         .min(Comparator.comparingLong(Catch::value)));
+    }
+
+    /** Whether all they have of its fish are some that they want to keep. */
+    boolean precious(UUID player, Journal journal) {
+        return fish(player, journal).isEmpty()
+                && wish(player)
+                        .filter(wish -> journal.net.stream()
+                                .anyMatch(fish -> fish.species().equals(wish.id())))
+                        .isPresent();
     }
 
     /** The player gives it the fish, and it belongs to them; empty if they do not have it or have too many of its kind. */

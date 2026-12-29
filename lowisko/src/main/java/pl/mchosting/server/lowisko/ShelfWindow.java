@@ -153,7 +153,7 @@ abstract class ShelfWindow<E extends Enum<E>> extends TabWindow {
         return !has(chosen)
                 ? "Jeszcze nie masz"
                 : place(chosen).isPresent()
-                        ? aboard() + ": " + place(chosen).get().label()
+                        ? aboard() + ": " + place(chosen).get().label().toLowerCase(Texts.POLISH)
                         : take();
     }
 

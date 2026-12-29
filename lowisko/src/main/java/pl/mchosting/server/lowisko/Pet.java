@@ -18,6 +18,9 @@ final class Pet implements Part {
     /** Ticks between two poses; the players' games draw everything between. */
     private static final int BEAT = 2;
 
+    /** The same beside a boat that lies still: there it only swims slow circles. */
+    private static final int CALM = 4;
+
     /** Ticks between two looks at the ground below. */
     private static final int LOOK = 5;
 
@@ -74,8 +77,9 @@ final class Pet implements Part {
         if (ticks % LOOK == 0) {
             look(little);
         }
-        if (little.body != null && ticks % BEAT == 0) {
-            little.body.pose(little.calf.pose(SWIMS), BEAT);
+        int beat = little.calf.flies() || hull.pace() > 0.02 ? BEAT : CALM;
+        if (little.body != null && ticks % beat == 0) {
+            little.body.pose(little.calf.pose(SWIMS), beat);
         }
     }
 

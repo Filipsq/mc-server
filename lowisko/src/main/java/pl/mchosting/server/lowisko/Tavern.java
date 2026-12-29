@@ -20,7 +20,7 @@ import java.util.stream.IntStream;
  * The tavern of the settlements: a part of the {@link Journal}. Every day the cook asks for fish for three dishes. The first
  * two are made of fish of one island, and not of the farthest one, so that the old waters stay worth a visit; the third can be
  * caught anywhere. A dish brings the price of its fish, a tip and a stamp, and a card full of stamps is a treasure map. Who
- * stays away loses nothing: at midnight there are other orders, the stamps stay.
+ * stays away loses nothing: early in the morning there are other orders, the stamps stay.
  */
 final class Tavern {
 
@@ -132,6 +132,7 @@ final class Tavern {
         tavern.orders.clear();
         tavern.orders.addAll(menu(journal, day));
         release(journal);
+        keep(journal);
         return true;
     }
 
@@ -284,6 +285,19 @@ final class Tavern {
                 fish.ordered() && journal.tavern.orders.stream().noneMatch(order -> !order.done && order.takes(fish))
                         ? fish.ordered(false)
                         : fish);
+    }
+
+    /** Fish that were on board before the dishes were known wait for the cook, too, or "sell all" would take them. */
+    private static void keep(Journal journal) {
+        plan(journal).stream()
+                .flatMap(List::stream)
+                .filter(fish -> !fish.star())
+                .forEach(fish -> {
+                    int place = journal.net.indexOf(fish);
+                    if (place >= 0) {
+                        journal.net.set(place, fish.ordered(true));
+                    }
+                });
     }
 
     JsonObject write() {

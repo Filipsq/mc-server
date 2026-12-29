@@ -121,7 +121,15 @@ final class Companions {
     boolean lacks(List<Catch> net, Species kind) {
         long wishes = wanted.stream().filter(kind::equals).count();
         return wishes
-                > net.stream().filter(fish -> fish.species().equals(kind.id())).count();
+                > net.stream()
+                        .filter(fish -> fish.species().equals(kind.id()) && gives(fish))
+                        .count();
+    }
+
+    /** Whether an animal may have a fish: none with a star, unless it has the star only because an animal waits for it. */
+    boolean gives(Catch fish) {
+        // It may have been the best of its kind when it was put aside.
+        return !fish.star() || kept.stream().anyMatch(one -> one.beaten().equals(fish.beaten()));
     }
 
     /** A fish for an animal gets a star: neither the fisherman nor the cook may have it. */

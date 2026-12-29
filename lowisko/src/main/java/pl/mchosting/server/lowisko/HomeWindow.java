@@ -58,21 +58,21 @@ final class HomeWindow extends Window {
                     : stage < home.stage ? "karta_niezwykla" : stage == home.stage + 1 ? "karta_rzadka" : "karta";
             art.picture(card, top, 7.25 + (stage - 1) % WIDE * 18);
         }
-        art.text(WindowArt.Size.S, 78, 103, "Ryby", WindowArt.SOFT);
+        art.text(WindowArt.Size.S, 78, 99, "Ryby", WindowArt.SOFT);
         art.right(
                 WindowArt.Size.S,
                 78,
                 167,
                 home.stage == 0 ? "-" : home.fish.size() + " z " + home.room(),
                 WindowArt.WHITE);
-        art.text(WindowArt.Size.S, 87, 103, "Zarobek", WindowArt.SOFT);
+        art.text(WindowArt.Size.S, 87, 99, "Zarobek", WindowArt.SOFT);
         art.right(
                 WindowArt.Size.S,
                 87,
                 167,
                 home.stage == 0 ? "-" : Aquarium.shown(Aquarium.rate(home)) + " na s",
                 WindowArt.GOLD);
-        art.text(WindowArt.Size.S, 96, 103, "Offline", WindowArt.SOFT);
+        art.text(WindowArt.Size.S, 96, 99, "Bez Ciebie", WindowArt.SOFT);
         art.right(
                 WindowArt.Size.S,
                 96,
@@ -83,7 +83,7 @@ final class HomeWindow extends Window {
         art.middle(WindowArt.Size.M, 113, 51.5, "Akwarium", WindowArt.WHITE);
         art.picture("pol_niebieski", 107, 79);
         art.middle(WindowArt.Size.M, 113, 105.5, "Odwiedź", WindowArt.WHITE);
-        art.picture("maly", 107, 151);
+        art.picture("dwa_zielony", 107, 133).picture("w_prawo", 109, 153.25);
         art.picture("notatka", 128, 7);
         notes(art, next);
     }
@@ -112,7 +112,7 @@ final class HomeWindow extends Window {
                 WindowArt.Size.S,
                 176,
                 13,
-                missing > 0 ? "Brakuje " + Words.shells(missing) + "." : "Kliknij u góry, a dom urośnie.",
+                missing > 0 ? "Brakuje " + Words.lacking(missing) + "." : "Kliknij u góry, a dom urośnie.",
                 missing > 0 ? WindowArt.SOFT : WindowArt.GREEN);
     }
 
@@ -158,10 +158,22 @@ final class HomeWindow extends Window {
             new VisitWindow(game, player, journal, 0).open();
         });
         boolean there = game.homes().athome(player);
+        for (int slot = 52; slot <= 53; slot++) {
+            sail(slot, there);
+        }
+    }
+
+    /** Home, or back to the port: one button with a picture and an arrow. */
+    private void sail(int slot, boolean there) {
+        if (slot > 52 && !pictures) {
+            return;
+        }
         put(
-                53,
+                slot,
                 icon(
-                        there ? "lowisko/ikona_plotka" : "lowisko/dom_" + Math.max(1, home.stage),
+                        slot > 52
+                                ? "gui/blank"
+                                : there ? "lowisko/ikona_plotka" : "lowisko/dom_" + Math.max(1, journal.home.stage),
                         Material.OAK_BOAT,
                         there ? "<yellow><b>Wróć do portu" : "<#6beb6b><b>Płyń do domu",
                         there ? "<gray>Holownik już czeka." : "<gray>Od razu, bez łódki."),

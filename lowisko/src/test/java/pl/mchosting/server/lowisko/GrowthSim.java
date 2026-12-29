@@ -565,10 +565,12 @@ final class GrowthSim {
             TreeMap<Long, Enum<?>> things = new TreeMap<>();
             Boat goal = goal();
             long most = goal == null ? NEVER : goal.price;
-            if (goal != null) {
-                things.put(most, goal);
+            boolean dreams = fun != null && !journal.boats.contains(fun) && fun.sails(at.water);
+            // A big boat is paid part by part, but not while the player still saves for a cheaper one they like.
+            if (goal != null && !(dreams && fun.price < goal.price)) {
+                things.put(Keel.price(journal, goal), goal);
             }
-            if (fun != null && !journal.boats.contains(fun) && fun.sails(at.water)) {
+            if (dreams) {
                 things.putIfAbsent(fun.price, fun);
             }
             // Two rods of every island, each with another power, never dearer than the boat.
@@ -628,14 +630,18 @@ final class GrowthSim {
                 if (left.isEmpty()) {
                     break;
                 }
-                journal.purse = left.get();
                 spend(BUY);
+                if (thing.getValue() instanceof Boat boat) {
+                    Shop.buy(journal, boat);
+                    bought.add(tick);
+                    if (journal.boats.contains(boat)) {
+                        first(boat.name());
+                    }
+                    continue;
+                }
+                journal.purse = left.get();
                 switch (thing.getValue()) {
                     case Rod rod -> Shop.give(journal, rod);
-                    case Boat boat -> {
-                        journal.boats.add(boat);
-                        journal.boat = boat;
-                    }
                     case Lure lure -> journal.lure = lure;
                     case Upgrade upgrade -> journal.upgrades.merge(upgrade, 1, Integer::sum);
                     case Bag bag -> journal.bag = bag;

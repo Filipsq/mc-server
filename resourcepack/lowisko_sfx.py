@@ -34,6 +34,8 @@ PEAK = 10 ** (-1 / 20)  # nothing passes -1 dB
 
 SEA = 48.0              # seconds after which the game starts the sea again (Sounds.SEA_SECONDS)
 MUSIC = 72.0            # and the music (Sounds.MUSIC_SECONDS)
+MUSIC_FILES = ("muzyka", "muzyka_dzien", "muzyka_noc")
+MOST_KB = 2048          # all files together; the same limit as in SoundsTest
 OVERLAP = 3.0           # the files are this much longer: the old run fades under the new one
 
 # How loud the game plays each event, the same numbers as in Sounds.java; here only for the demo.
@@ -42,6 +44,7 @@ GAME = {"rzut": .5, "plusk": .55, "podplywa": .4, "branie": .9, "zaciecie": .7, 
         "zlowiona.zwykla": .55, "zlowiona.niezwykla": .62, "zlowiona.rzadka": .69, "zlowiona.bardzo_rzadka": .76,
         "zlowiona.epicka": .83, "zlowiona.legendarna": .9, "zlowiona.mityczna": .97, "zlowiona.pradawna": 1.,
         "zlowiona.sekretna": 1., "mutacja": .6, "nowa": .6, "idealny": .6,
+        "budowa": .7, "zloto": .7, "lod": .28, "lawa": .28, "glebia": .28, "muzyka_dzien": .2, "muzyka_noc": .2,
         "morze": .3, "muzyka": .2}
 RANKS = ("zwykla", "niezwykla", "rzadka", "bardzo_rzadka", "epicka", "legendarna", "mityczna", "pradawna", "sekretna")
 
@@ -229,10 +232,15 @@ def hook(r):
     return s.mix
 
 
-def quick(r):
-    """On top of the hook for a quick hand: with its D this makes a bright D major."""
+QUICK = (((90, 0, 1.), (93, .055, .9), (98, .11, .45)), ((93, 0, .95), (90, .055, .9), (98, .11, .4)),
+         ((86, 0, 1.), (90, .05, .9), (93, .105, .6)), ((90, 0, 1.), (98, .065, .5), (93, .12, .55)))
+
+
+def quick(r, notes):
+    """On top of the hook for a quick hand: with its D this makes a bright D major. It comes with nearly every hook,
+    so the three notes change places."""
     s = Track(.5)
-    for note, at, gain in ((90, 0, 1.), (93, .055, .9), (98, .11, .45)):
+    for note, at, gain in notes:
         s.put(bell(note, .45, 8), at, gain)
     return room(s.mix, r, .3, .12)[:len(s.mix)]
 
@@ -247,20 +255,20 @@ def slack(r):
     return hiss(r, .14, 90, 520) * struck(.14, .03, .003) * .8 + thump(.14, 240, 150, .035) * .7
 
 
-def away(r):
+def away(r, slide=.06, low=.4):
     """The fish has left the field: the line slides down from D to A and stays open."""
     s = Track(.4)
-    s.put(string(69, .4, start=74, slide=.06, damp=5), 0, 1.)
-    s.put(string(57, .4, start=62, slide=.06, damp=6), 0, .4)
+    s.put(string(69, .4, start=74, slide=slide, damp=5), 0, 1.)
+    s.put(string(57, .4, start=62, slide=slide, damp=6), 0, low)
     s.put(hiss(r, .3, 200, 700) * np.sin(np.pi * clock(.3) / .3) ** 2, 0, .12)
     return s.mix
 
 
-def back(r):
+def back(r, slide=.025, tip=86, late=.03):
     """It is in the field again: up from A to D, home."""
     s = Track(.36)
-    s.put(string(74, .36, start=69, slide=.025, damp=6), 0, 1.)
-    s.put(mallet(86, .2, .1), .03, .22)
+    s.put(string(74, .36, start=69, slide=slide, damp=6), 0, 1.)
+    s.put(mallet(tip, .2, .1), late, .22)
     return s.mix
 
 
@@ -320,24 +328,30 @@ def sparks(s, r, start, end, count, gain, notes=(86, 88, 90, 93, 95, 98)):
         s.put(bell(notes[r.integers(len(notes))], .4, 9, .08), at, gain * r.uniform(.5, 1))
 
 
-def caught(r, rank):
+# The two ranks that make up three quarters of all fish: the same two or three steps of the motif in other orders.
+COMMON = ((74, 81), (78, 81), (74, 78), (81, 86), (76, 81))
+UNUSUAL = ((74, 78, 81), (78, 76, 81), (74, 81, 78), (76, 78, 86))
+RARE = ((74, 76, 78, 81), (78, 76, 74, 81), (74, 78, 76, 81))
+
+
+def caught(r, rank, i=0):
     """Nine catches from one motif. A common fish gets its two ends, a mythical one the whole of it twice, with
     chords under it; each rank holds what the rank before it had. The two above it begin with something of their own."""
     if rank == 0:
         s = Track(.5)
-        tune(s, 74, 0)
-        tune(s, 81, .085, 1.05)
+        tune(s, COMMON[i][0], 0)
+        tune(s, COMMON[i][1], .085, 1.05)
         return s.mix
     if rank == 1:
         s = Track(.8)
-        for i, note in enumerate((74, 78, 81)):
-            tune(s, note, .085 * i, 1, .16 if i == 2 else 0, .6)
+        for k, note in enumerate(UNUSUAL[i]):
+            tune(s, note, .085 * k, 1, .16 if k == 2 else 0, .6)
         return s.mix
     if rank == 2:
         s = Track(.85)
         s.put(string(62, .8, damp=3), 0, .5)
-        for i, note in enumerate(MOTIF):
-            tune(s, note, .085 * i, 1, .22 if i == 3 else 0, .6)
+        for k, note in enumerate(RARE[i]):
+            tune(s, note, .085 * k, 1, .22 if k == 3 else 0, .6)
         return room(s.mix, r, .25, .1)
     if rank == 3:
         s = Track(1.)
@@ -442,15 +456,108 @@ def first(r):
     return room(s.mix, r, .25, .15)
 
 
-def perfect(r):
-    """A perfect fight: two bright notes on the very top, A and D."""
+def perfect(r, top=(93, 98), glints=(90, 93, 98)):
+    """A perfect fight: two bright notes on the very top, A and D, or F sharp and A."""
     s = Track(.6)
-    for note, at, gain in ((93, 0, 1.), (98, .07, .5)):
+    for note, at, gain in ((top[0], 0, 1.), (top[1], .07, .5)):
         s.put(bell(note, .55, 5, .08), at, gain)
         s.put(mallet(note, .3, .05), at, .3 * gain)
-    for note, at in ((90, .2), (93, .28), (98, .36)):
+    for note, at in zip(glints, (.2, .28, .36)):
         s.put(bell(note, .3, 9, .08), at, .12)
     return room(s.mix, r, .25, .2)
+
+
+# ---- what is built, and the waters far from the port --------------------------------------------------
+
+
+def built(r, i):
+    """A part of a boat is nailed on: blows of a hammer on a plank, and two warm notes when it sits."""
+    s = Track(1.5)
+    for at, gain in (((0, .8), (.2, .9), (.4, 1.)), ((0, .7), (.13, .8), (.4, 1.)))[i]:
+        high = r.uniform(.96, 1.05)
+        s.put(thump(.16, 210 * high, 120 * high, .035), at, .9 * gain)
+        for f, fall, much in ((410, .03, .5), (690, .018, .35), (1120, .01, .18)):
+            t = clock(.12)
+            s.put(np.sin(TAU * f * high * t) * np.exp(-t / fall) * np.minimum(1, t / .0008), at, much * gain)
+        s.put(hiss(r, .05, 500, 2200) * struck(.05, .007), at, .22 * gain)
+    for note, at in ((62, .66), (69, .66), (74, .78)):
+        s.put(string(note, .8, damp=3.5), at, .5)
+    s.put(mallet(78, .5, .1), .9, .4)
+    return room(s.mix, r, .35, .14)
+
+
+def gold(r):
+    """A rod turns to gold: the light runs along it from the handle to the tip, and it stays warm."""
+    s = Track(2.1)
+    pad(s, (50, 57, 62, 66), .1, 1.2, .16)
+    for i, note in enumerate((62, 66, 69, 74, 78, 81, 86, 90)):
+        s.put(bell(note, 1.1, 4, .14), .07 * i, .3 + .05 * i)
+        s.put(string(note, .7, damp=4), .07 * i, .28)
+    s.put(bell(74, 1.4, 2.4, .1), .6, .5)
+    sparks(s, r, .7, 1.6, 7, .1, (86, 90, 93))
+    return room(s.mix, r, .8, .26)
+
+
+def swell(d, top, sharp=1.5):
+    """From nothing to nothing with the highest point at ``top`` (0 to 1)."""
+    u = clock(d) / d
+    return np.sin(np.pi * u ** (np.log(.5) / np.log(top))) ** sharp
+
+
+def ice(r, i):
+    """The fjord: wind over the snow, and the ice that sings far away when it cracks: high tones run ahead of the low ones."""
+    d = r.uniform(4.2, 5.2)
+    s = Track(d)
+    s.put(hiss(r, d, 260, 620) * swell(d, r.uniform(.4, .6)), 0, .08)
+    s.put(hiss(r, d, 700, 1100, 3) * swell(d, r.uniform(.35, .65), 3), 0, .05)
+    for _ in range((1, 2, 1, 2)[i]):
+        long = r.uniform(.5, .8)
+        t = clock(long)
+        f = r.uniform(170, 210) + r.uniform(700, 1000) * np.exp(-t / r.uniform(.05, .08))
+        s.put(np.sin(TAU * np.cumsum(f) / SR) * np.exp(-t / .16) * np.minimum(1, t / .01), r.uniform(.8, 2.6), .5)
+    for note in r.choice((74, 78, 81, 86), 2):
+        s.put(bell(note, 1.2, 4), r.uniform(1.8, 3.2), .12)
+    return room(s.mix, r, 1.4, .8, 1800)
+
+
+def lava(r, i):
+    """The volcano: a deep rumble under the water and slow, heavy bubbles that open."""
+    d = r.uniform(3.6, 4.6)
+    s = Track(d)
+    s.put(hiss(r, d, 45, 130) * swell(d, r.uniform(.35, .6)), 0, .13)
+    s.put(hiss(r, d, 250, 800, 1) * swell(d, .55, 2), 0, .05)
+    for at in np.sort(r.uniform(.4, d - .8, 4 + i % 3)):
+        f = r.uniform(95, 190)
+        much = r.uniform(.35, .8)
+        s.put(drop(r.uniform(.14, .26), f, f * r.uniform(1.6, 2.2)), at, much)
+        s.put(hiss(r, .2, 300, 1100) * struck(.2, .04, .01), at + .12, .12 * much)
+    return room(s.mix, r, .8, .35, 1200)
+
+
+def deep(r, i):
+    """The city below and the Abyss: a bell that the current moves, a voice without words, or something big that calls. In the
+    key of the music, all of it as if through water."""
+    s = Track(5.)
+    if i in (0, 1):
+        for note, at, gain in (((50, .1, 1.), (57, 1.9, .55)), ((54, .1, .9), (50, 1.5, .7)))[i]:
+            s.put(bell(note, 3.4, 1.1, .3), at, .5 * gain)
+            s.put(bell(note + .12, 3.4, 1.2, .1), at, .25 * gain)
+    elif i == 2:
+        for notes, at, gain in (((69, 66), .2, 1.), ((74, 69), 1.9, .7)):
+            t = clock(2.2)
+            f = hz(notes[1]) + (hz(notes[0]) - hz(notes[1])) / (1 + np.exp((t - 1.) / .16))
+            f = f * (1 + .006 * np.sin(TAU * 4.4 * t) * np.minimum(1, t))
+            phase = TAU * np.cumsum(f) / SR
+            s.put((np.sin(phase) + .22 * np.sin(2 * phase)) * swell(2.2, .45, 1.6), at, .3 * gain)
+    else:
+        t = clock(3.4)
+        f = hz(45) + (hz(50) - hz(45)) * swell(3.4, .4, 1) - 14 * np.maximum(0, t - 2.4)
+        phase = TAU * np.cumsum(f * (1 + .004 * np.sin(TAU * 3.1 * t))) / SR
+        s.put(sum(a * np.sin(k * phase) for k, a in ((1, 1), (2, .5), (3, .28), (4, .12))) * swell(3.4, .4, 1.3), .2, .4)
+    for at in r.uniform(.5, 4., 4):
+        f = r.uniform(240, 520)
+        s.put(drop(r.uniform(.05, .09), f, f * 1.5), at, r.uniform(.04, .09))
+    return room(shaped(s.mix, 0, 1300, 1), r, 1.8, .7, 1100)
 
 
 # ---- the sea --------------------------------------------------------------------------------------
@@ -601,6 +708,65 @@ def music(r):
     return room(s.mix, r, 1.6, .22, 2800)[:len(s.mix)]
 
 
+# ---- the other two tunes: same instruments, same seven notes, both shorter than MUSIC so that one place in Java serves all three
+# The bay at noon: G and A under a marimba, four beats to a bar, light and a little lazy.
+DAY_BEAT = .56
+DAY_FORM = "G A D Bm G A D D  G A Bm Em G A D D  Em A D G Em A D D".split()
+ROOTS = {"G": (43, 59, 62, 67), "A": (45, 57, 61, 64), "D": (50, 57, 62, 66), "Bm": (47, 59, 62, 66),
+         "Em": (40, 59, 64, 67)}
+DAY_TUNE = (                      # (beat, note)
+    ((0, 74), (1.5, 71), (2, 74), (3, 79)), ((0, 76), (1.5, 73), (2, 76)), ((0, 78), (1, 76), (2, 74)), ((0, 74), (2, 71)),
+    ((0, 74), (1.5, 71), (2, 74), (3, 79)), ((0, 81), (1.5, 79), (2, 76)), ((0, 78), (1.5, 76), (2, 74)), (),
+    ((0, 79), (1.5, 78), (2, 74), (3, 71)), ((0, 76), (1.5, 73), (2, 69)), ((0, 74), (1, 78), (2, 83)), ((0, 79), (2, 76)),
+    ((0, 74), (1.5, 71), (2, 74), (3, 79)), ((0, 81), (1.5, 79), (2, 76)), ((0, 74),), (),
+    ((0, 71), (1, 76), (2, 79)), ((0, 81), (1.5, 79), (2, 76)), ((0, 78), (2, 81)), ((0, 83), (1.5, 81), (2, 79)),
+    ((0, 79), (1, 76), (2, 71)), ((0, 73), (1, 76), (2, 81)), ((0, 78), (1.5, 76), (2, 74)), ())
+
+
+def day(r):
+    bar_long = 4 * DAY_BEAT
+    s = Track(len(DAY_FORM) * bar_long + 4)
+    for bar, (chord, line) in enumerate(zip(DAY_FORM, DAY_TUNE)):
+        start, notes = bar * bar_long, ROOTS[chord]
+        s.put(string(notes[0], 2.2, damp=1.1), start, .7)
+        for beat, note in ((.5, 1), (1, 2), (1.5, 3), (2.5, 1), (3, 3), (3.5, 2)):
+            s.put(string(notes[note], 1.2, damp=2.2), start + beat * DAY_BEAT + r.normal(0, .005),
+                  .26 * r.uniform(.85, 1.1))
+        for beat, note in line:
+            at = start + beat * DAY_BEAT + r.normal(0, .004) * (bar + beat > 0)
+            # The low octave leads: a loud A on top would be the bell of a bite (``bite``) and send every hand to the rod.
+            s.put(mallet(note - 12, .9, .12), at, .75 * r.uniform(.9, 1.05))
+            s.put(string(note, .8, damp=5), at, .2)
+            if bar >= 16:
+                s.put(bell(note + 12, 1., 4), at, .04)
+    return room(s.mix, r, 1.4, .2, 3200)[:len(s.mix)]
+
+
+# The dark waters: B minor, very slow, single bells over long soft chords.
+NIGHT_BAR = 3.4
+NIGHT_FORM = "Bm G D A  Bm G Em A  G D Em Bm  G A Bm Bm".split()
+LOW = {"Bm": (47, 54, 62), "G": (43, 50, 59), "D": (50, 57, 66), "A": (45, 52, 61), "Em": (40, 52, 59)}
+NIGHT_TUNE = (                    # (part of the bar, note)
+    ((0, 78), (.5, 74)), ((0, 79), (.62, 78)), ((0, 74), (.5, 81)), ((0, 76),),
+    ((0, 78), (.5, 83)), ((0, 83), (.5, 79)), ((0, 79), (.5, 76)), ((0, 73),),
+    ((0, 74), (.5, 79)), ((0, 81), (.5, 78)), ((0, 76), (.5, 79)), ((0, 78),),
+    ((0, 74), (.25, 79), (.5, 83)), ((0, 81), (.5, 76)), ((0, 74), (.5, 71)), ())
+
+
+def night(r):
+    s = Track(len(NIGHT_FORM) * NIGHT_BAR + 5)
+    for bar, (chord, line) in enumerate(zip(NIGHT_FORM, NIGHT_TUNE)):
+        start, notes = bar * NIGHT_BAR, LOW[chord]
+        for i, note in enumerate(notes):
+            s.put(string(note, 3.6, damp=.55), start + i * .42 + r.normal(0, .01) * (bar + i > 0), .5 if i == 0 else .28)
+        for note in notes[1:]:
+            tone = reed(note, NIGHT_BAR - .3)
+            s.put(tone * np.sin(np.pi * np.linspace(0, 1, len(tone))) ** 1.2, start, .16)
+        for part, note in line:
+            s.put(bell(note, 3.2, 1.1), start + part * NIGHT_BAR, .55 * r.uniform(.9, 1.05))
+    return room(s.mix, r, 2.6, .34, 2600)[:len(s.mix)]
+
+
 # ---- measuring and writing ------------------------------------------------------------------------
 
 
@@ -666,24 +832,33 @@ def events():
     yield many("rzut", 3, lambda r, i: cast(r))
     yield many("plusk", 3, lambda r, i: land(r))
     yield many("podplywa", 3, lambda r, i: trail(r))
-    strikes = (((0, 1.), (.085, .7), (.17, .85)), ((0, 1.), (.09, .75), (.185, .8)), ((0, 1.), (.08, .8), (.165, .7)))
-    yield many("branie", 3, lambda r, i: bite(r, strikes[i]))
+    strikes = (((0, 1.), (.085, .7), (.17, .85)), ((0, 1.), (.09, .75), (.185, .8)), ((0, 1.), (.08, .8), (.165, .7)),
+               ((0, .8), (.095, 1.), (.19, .75)), ((0, 1.), (.1, .85)))
+    yield many("branie", 5, lambda r, i: bite(r, strikes[i]))
     yield many("zaciecie", 3, lambda r, i: hook(r))
-    yield many("szybkie", 1, lambda r, i: quick(r))
+    yield many("szybkie", 4, lambda r, i: quick(r, QUICK[i]))
     yield many("kolowrotek", 5, lambda r, i: click(r, (1., 1.05, .96, 1.02, .93)[i]), LOUD_REEL)
     yield many("luz", 3, lambda r, i: slack(r), LOUD_REEL)
-    yield many("ucieka", 1, lambda r, i: away(r))
-    yield many("wraca", 1, lambda r, i: back(r))
+    yield many("ucieka", 3, lambda r, i: away(r, (.06, .08, .045)[i], (.4, .55, .3)[i]))
+    yield many("wraca", 3, lambda r, i: back(r, (.025, .035, .02)[i], (86, 90, 81)[i], (.03, .05, .04)[i]))
     yield many("skok", 3, lambda r, i: warn(r))
     yield many("zerwana", 2, lambda r, i: lost(r))
     yield many("wyskok", 3, lambda r, i: leap(r))
     for rank, name in enumerate(RANKS):
-        yield many("zlowiona." + name, 1, lambda r, i: caught(r, rank))
+        yield many("zlowiona." + name, (5, 4, 3)[rank] if rank < 3 else 1, lambda r, i: caught(r, rank, i))
     yield many("mutacja", 1, lambda r, i: shimmer(r))
     yield many("nowa", 1, lambda r, i: first(r))
-    yield many("idealny", 1, lambda r, i: perfect(r))
+    tops = (((93, 98), (90, 93, 98)), ((90, 93), (93, 98, 90)), ((93, 90), (98, 93, 90)), ((86, 93), (90, 98, 93)))
+    yield many("idealny", 4, lambda r, i: perfect(r, *tops[i]))
+    yield many("budowa", 2, built)
+    yield many("zloto", 1, lambda r, i: gold(r))
+    # Nothing in them is higher than 2 kHz, so half the samples are enough.
+    for event, make in (("lod", ice), ("lawa", lava), ("glebia", deep)):
+        yield event, [(name, sound, 1, SR // 2) for name, sound, _, _ in many(event, 4, make, LOUD - 2)[1]]
     yield "morze", [("morze", finish(sea(dice("morze")), LOUD_SEA, 0), 1, 32000)]
-    yield "muzyka", [("muzyka", finish(music(dice("muzyka")), LOUD, .5), 2, 32000)]
+    # As loud over their whole length as the waltz, whose accordion never pauses; measured with ebur128, not at the loudest note.
+    for name, make, target in (("muzyka", music, LOUD), ("muzyka_dzien", day, LOUD + 1.5), ("muzyka_noc", night, LOUD + 3.5)):
+        yield name, [(name, finish(make(dice(name)), target, .5), 2, 32000)]
 
 
 def write(name, sound, quality, rate):
@@ -736,7 +911,7 @@ def build(show):
             kept.add(os.path.basename(path))
             rows.append((event, measure(name, path)))
             entry = {"name": f"mchosting:lowisko/{name}"}
-            if event in ("morze", "muzyka"):
+            if event == "morze" or event in MUSIC_FILES:
                 entry["stream"] = True
             entries.append(entry)
         book[f"lowisko.{event}"] = {"sounds": entries}
@@ -756,11 +931,11 @@ def build(show):
     print(f"{len(rows)} plików, {total:.0f} KB razem")
     # What must hold by construction: a file that breaks it would be heard as a click, a hole or a shout.
     for event, row in rows:
-        long = event in ("morze", "muzyka")
+        long = event == "morze" or event in MUSIC_FILES
         assert row["szczyt dB"] <= -.3, (row["plik"], "peak", row["szczyt dB"])
         assert row["początek"] < .03 and row["koniec"] < .005, (row["plik"], "click at an end")
-        assert long or row["atak ms"] <= 12, (row["plik"], "attack", row["atak ms"])
-    assert total < 1536, total
+        assert long or event in ("lod", "lawa", "glebia") or row["atak ms"] <= 12, (row["plik"], "attack", row["atak ms"])
+    assert total < MOST_KB, total
     return rows
 
 
@@ -771,7 +946,8 @@ def demo(folder):
     from PIL import Image
 
     def take(name):
-        x, rate = read(os.path.join(HOME, name + ".ogg"))
+        path = os.path.join(HOME, name + ".ogg")
+        x, rate = read(path if os.path.exists(path) else path[:-4] + "1.ogg")
         if rate != SR:      # the long ones are written at a lower rate
             at = np.arange(0, len(x) - 1, rate / SR)
             x = np.stack([np.interp(at, np.arange(len(x)), x[:, ear]) for ear in (0, 1)], axis=1) if x.ndim == 2 \

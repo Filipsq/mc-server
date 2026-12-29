@@ -94,34 +94,33 @@ def line(g, uv):
 
 
 def rods(g, folder):
+    """Every rod once more in five pieces. A slat belongs to the piece that its middle is in, or to the one of its ornament (``at``):
+    the long ones end at the joints and reach a little over them (lowisko_rods_kit.py)."""
     from PIL import Image
 
     import lowisko
-    from lowisko_rods import RODS, TIP
+    import lowisko_rods
 
     image = Image.open(os.path.join(folder, "textures", "item", FOLDER, "paleta_wedki.png")).convert("RGB")
-    palette = lowisko.Palette()
-    # The same numbers for the same colours as in the picture that is there already.
-    for name, sculpt in RODS.items():
-        lowisko.model(sculpt().cubes, palette)
-        palette.uv(sculpt().hanging["bob"])
-        palette.uv(sculpt().hanging["top"])
     places = {image.getpixel((i % 16, i // 16)): i for i in reversed(range(256))}
-    for colour in palette.cells:
-        palette.cells[colour] = places[lowisko.rgb(colour)]
+    palette = lowisko.Palette()
     most = 0
-    for name, sculpt in RODS.items():
-        cubes = sculpt().cubes
+    for name, rod in lowisko_rods.rods():
+        for slat in rod.slats:  # the same numbers for the same colours as in the picture that is there already
+            for side in slat.sides:
+                plain = slat.tone(side).partition("*")[0]
+                palette.cells[plain] = places[lowisko.rgb(plain)]
         for i, start in enumerate(JOINTS):
-            end = JOINTS[i + 1] if i + 1 < len(JOINTS) else TIP + 1
-            # Along the rod is north; up stays up.
-            piece = {(z, y, -(x - start) - 1): colour for (x, y, z), colour in cubes.items() if start <= x < end or i == 0 and x < 0}
-            shape = lowisko.model(piece, palette, "paleta_wedki")
-            most = max(most, len(shape["elements"]))
+            end = JOINTS[i + 1] if i + 1 < len(JOINTS) else 99
+            own = [slat for slat in rod.slats if start <= max(0, slat.about[0] if slat.at is None else slat.at) < end]
+            # Along the rod is north; up stays up; a cube is one pixel here.
+            boxes = lowisko_rods.written(palette, own, 1, (8, 8, 8 + start), ((0, 0, 1), (0, 1, 0), (-1, 0, 0)))
+            shape = {"textures": {"p": f"mchosting:item/{FOLDER}/paleta_wedki"}, "elements": boxes}
+            most = max(most, len(boxes))
             g.write_json(shape, "models", "item", FOLDER, f"wedka_{name}_{i}.json", compact=True)
             g.write_json({"model": {"type": "minecraft:model", "model": f"mchosting:item/{FOLDER}/wedka_{name}_{i}"}},
                          "items", FOLDER, f"wedka_{name}_{i}.json", compact=True)
-    print(len(RODS), "rods in", len(JOINTS), "pieces, the biggest of", most, "boxes")
+    print(len(lowisko_rods.RODS), "rods in", len(JOINTS), "pieces, the biggest of", most, "boxes")
 
 
 def nothing(g):

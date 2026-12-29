@@ -38,9 +38,8 @@ final class PirateWindow extends Window {
     }
 
     static String lacks(Optional<Fortune.Rich> holder, long shells) {
-        return holder.map(one -> "Ma " + Market.number(one.shells()) + ", brakuje Ci ")
-                        .orElse("Brakuje Ci ")
-                + Market.number(shells) + ".";
+        return holder.map(one -> "Ma " + purse(one.shells()) + ", brakuje Ci " + Market.number(shells) + ".")
+                .orElseGet(() -> "Brakuje Ci " + Words.lacking(shells) + ".");
     }
 
     private long price() {

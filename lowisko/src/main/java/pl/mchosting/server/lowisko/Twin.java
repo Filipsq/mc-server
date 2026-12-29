@@ -44,9 +44,10 @@ final class Twin {
     private int smooth = SMOOTH;
 
     /**
+     * @param gold whether the rod shines, see {@link Mastery}
      * @param feet between the feet of the double; it looks where this looks
      */
-    Twin(Plugin plugin, Player player, Skin skin, Rod held, Location feet) {
+    Twin(Plugin plugin, Player player, Skin skin, Rod held, boolean gold, Location feet) {
         this.plugin = plugin;
         this.player = player;
         this.feet = feet.clone();
@@ -63,7 +64,7 @@ final class Twin {
             limbs.put(limb, show(item));
         }
         for (int i = 0; i < rod.length; i++) {
-            rod[i] = show(item("lowisko/wedka_" + held.id() + "_" + i));
+            rod[i] = show(item("lowisko/" + (gold ? "zlota_" : "") + "wedka_" + held.id() + "_" + i));
         }
         line = show(item("lowisko/zylka"));
     }

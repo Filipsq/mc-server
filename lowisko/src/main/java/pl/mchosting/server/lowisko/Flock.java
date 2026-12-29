@@ -18,7 +18,7 @@ record Flock(Island island, int index, long number, int x, int z) {
     static final int EACH = 2;
 
     /** Seconds a flock stays before it flies on. */
-    static final int STAYS = 5 * 60;
+    static final int STAYS = 10 * 60;
 
     /** Seconds it needs to come and to go, a part of the time it stays. */
     static final int FLIES = 8;

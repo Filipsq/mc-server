@@ -5,6 +5,7 @@ import lowisko_smooth as smooth
 from lowisko import EYE, SHINE
 from lowisko_fish import both, rays
 from lowisko_fish_kit import look
+from lowisko_fish_rzadkie import RARE
 from lowisko_fish_soft import Soft as Fish
 from lowisko_fish_soft import ball, drum, eye, fan, lathe, poly, ridge, rings, rod, soft, spot, strip, tube, vein, wing
 from lowisko_giants import curve
@@ -377,7 +378,7 @@ def smoczek():
     both(f, [(3, 9, z) for z in (-7, -6, -5)] + [(3, 10, z) for z in (-5, -4)] + [(3, 11, -3)], "#ffe08a")
     for i, z in enumerate((-8, -4, 0, 4)):
         f.put(-1, 9 - i * (2 if i > 1 else 1) - (i > 1) * 1, z, 0, 11 - i * (2 if i > 1 else 1) - (i > 1), z + 1, "#ffb03a")
-    poly(f, [(0, 3), (2, 12), (5, 9), (8, 12), (10, 7), (6, 2)], "#ff9a5a", at=(6, 6), mirror=True, edge=red)
+    poly(f, [(0, 3), (2, 12), (5, 9), (8, 12), (10, 7), (6, 2)], "#ff9a5a", at=(5, 5), mirror=True, edge=red)
     both(f, [(x, y, z) for x in (3, 4) for y in (-9, -8) for z in (-3, -2, -1)] + [(x, y, z) for x in (3, 4) for y in (-9, -8) for z in (4, 5, 6)], red)
     both(f, [(5, y, z) for y in (-3, -2) for z in (-6, -5, -4)], red)
     for z, y, r in ((8, -3, 3), (11, -3, 2.6), (14, -2, 2), (17, 0, 1.6)):
@@ -407,37 +408,6 @@ def nietoperek():
     both(f, [(1, -6, 1), (1, -7, 1), (1, -7, 0)], "#ffb03a")
     for side in (1, -1):
         eye(f, side, side * 3.4, 0, -8, 3, "#ffc93c", f.body, (side, .1, -.45))
-    return f
-
-
-def kowal():
-    f = Fish(-4)
-    ball(f, 0, 0, 3, 8.4, 4.6, 6.6, lambda x, y, z: "#f0b48a" if y < -2 else "#b8452a", power=3)
-    f.put(-3, -4, -5, 2, 1, -4, "#7a4a2a")  # his apron
-    for x in (-6, 4):
-        f.put(x, 4, -3, x + 1, 6, -2, "#b8452a")
-        f.put(x, 7, -4, x + 1, 8, -2, EYE)
-        f.body[x + (x > 0), 8, -4] = SHINE
-    f.put(-4, 4, 1, 3, 5, 7, "#4a4f5e")  # the anvil
-    f.put(-3, 6, 2, 2, 7, 6, "#6a7080")
-    f.put(-4, 8, -2, 3, 10, 9, "#8a92a4")
-    f.put(-2, 9, -5, 1, 10, -3, "#8a92a4")
-    f.put(-1, 11, -3, 0, 11, 8, FIRE)  # and what he makes on it
-    f.put(-3, 11, 6, 2, 11, 6, LAVA)
-    for i, z in enumerate((1, 4, 7)):
-        both(f, [(x, y, z + i + d) for x in (9, 10) for y in (-1, 0) for d in (0, 1)] + [(11, y, z + i) for y in range(-6, 0)], "#8a2f1f")
-    f.put(6, 0, -7, 8, 1, -4, "#b8452a", f.tail)  # one hand is a hammer
-    f.put(6, 0, -12, 8, 2, -8, "#d95a35", f.tail)
-    f.put(6, 3, -11, 7, 10, -10, "#a8733a", f.tail)
-    f.put(5, 11, -14, 8, 15, -7, "#6a7080", f.tail)
-    f.put(5, 11, -15, 8, 15, -15, "#aab4c4", f.tail)
-    f.put(-9, -1, -9, -7, 0, -4, "#b8452a", f.tail)  # the other one holds the iron
-    f.put(-9, -1, -14, -9, 1, -10, "#d95a35", f.tail)
-    f.put(-7, -1, -14, -7, 1, -10, "#d95a35", f.tail)
-    f.put(-8, 0, -20, -8, 0, -13, HOT, f.tail)
-    f.put(-9, 0, -21, -7, 0, -20, FIRE, f.tail)
-    for x, y, z in ((3, 15, -2), (-4, 13, 1), (5, 13, 4), (-2, 17, 3)):  # sparks
-        f.put(x, y, z, x, y, z, HOT)
     return f
 
 
@@ -488,7 +458,8 @@ def samuraj():
     f.put(-1, 9, 4, 0, 20, 10, "#8a5fd6")
     f.put(-2, 13, 6, 1, 16, 8, gold)
     f.put(-2, 14, 5, 1, 15, 9, gold)
-    for x in (-6, 5):  # a sword on each side
+    f.put(-5, -5, 0, 4, -4, 2, cord)  # his belt, with a sword on each side
+    for x in (-6, 5):
         f.put(x, -5, -1, x, -4, 3, cord)
         f.put(x, -6, 4, x, -3, 4, gold)
         f.put(x, -5, 5, x, -4, 17, "#cfd6e6")
@@ -511,13 +482,13 @@ def smokwawelski():
     f.put(-3, 8, -20, 2, 8, -13, green)
     both(f, [(2, 10, -21), (2, 10, -18), (1, 15, -20), (1, 15, -19)], "#ffffff")
     for x in (-4, 3):
-        f.put(x, 18, -9, x, 19, -8, "#fff0c0")
-        f.put(x, 19, -7, x, 21, -6, "#fff0c0")
+        f.put(x, 16, -9, x, 19, -8, "#fff0c0")
+        f.put(x, 18, -7, x, 21, -6, "#fff0c0")
     for i, (r, tone) in enumerate(((1, HOT), (2, FIRE), (2, LAVA))):  # real fire
         f.put(-r, 10 - r, -22 - i // 2 - (i > 0), r - 1, 9 + r, -22 - i // 2 - (i > 0), tone)
-    for z, y in ((-8, 18), (-5, 13), (-1, 7), (4, 6)):  # spikes down its back
+    for z, y in ((-8, 17), (-7, 12), (-2, 6), (3, 5)):  # spikes down its back
         f.put(-1, y, z, 0, y + 2, z + 1, "#ffb03a")
-    poly(f, [(-2, 4), (-2, 20), (6, 15), (8, 22), (12, 13), (18, 14), (14, 6), (8, 3)], "#8fd05a", at=(7, 7), mirror=True, edge=dark, step=2)
+    poly(f, [(-2, 4), (-2, 20), (6, 15), (8, 22), (12, 13), (18, 14), (14, 6), (8, 3)], "#8fd05a", at=(6, 6), mirror=True, edge=dark, step=2)
     for z in (-5, 5):  # short legs
         both(f, [(x, y, z + d) for x in (4, 5, 6) for y in range(-12, -7) for d in range(4)], dark)
         f.put(-7, -12, z - 1, -5, -12, z - 1, "#fff0c0")
@@ -563,5 +534,4 @@ def feniks():
 FISH = soft({"wegielek": wegielek, "papryczka": papryczka, "zapalka": zapalka, "grzanka": grzanka, "iskierka": iskierka,
         "swieczka": swieczka, "smierdziuszek": smierdziuszek, "petarda": petarda, "dymek": dymek, "salamandra": salamandra,
         "kominiarz": kominiarz, "szaszlyk": szaszlyk, "bazaltowiec": bazaltowiec, "obsydianek": obsydianek,
-        "kociolek": kociolek, "skorpion": skorpion, "kometa": kometa, "smoczek": smoczek, "nietoperek": nietoperek,
-        "kowal": kowal, "zolwwulkan": zolwwulkan, "samuraj": samuraj, "smokwawelski": smokwawelski, "feniks": feniks})
+        "kociolek": kociolek, "skorpion": skorpion, "kometa": kometa, "smoczek": smoczek, "nietoperek": nietoperek, "zolwwulkan": zolwwulkan, "samuraj": samuraj, "smokwawelski": smokwawelski, "feniks": feniks}) | {name: RARE[name] for name in ("kowal",)}

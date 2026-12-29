@@ -11,7 +11,7 @@ package pl.mchosting.server.lowisko;
 record Grounds(Reach reach, int luck, int speed, int heft) {
 
     /** The birds know where the fish are. */
-    static final int FLOCK_LUCK = 25;
+    static final int FLOCK_LUCK = 50;
 
     static final int FLOCK_SPEED = 30;
 

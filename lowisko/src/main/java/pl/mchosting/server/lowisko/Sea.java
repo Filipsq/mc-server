@@ -1,6 +1,7 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.List;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
@@ -11,7 +12,7 @@ import java.util.function.Function;
 final class Sea {
 
     /** The world. Its finished chunks never change by themselves, so a new shape of the sea needs a new name. */
-    static final String WORLD = "lowisko_morze_v1";
+    static final String WORLD = "lowisko_morze_v2";
 
     /** The top layer of water. */
     static final int LEVEL = Harbour.SEA;
@@ -46,6 +47,19 @@ final class Sea {
     static final Lagoon LAGOON = new Lagoon();
 
     static final List<Isle> ISLES = List.of(PORT, new Reef(), new Fjord(), new Volcano(), new Ruins(), new OpenSea());
+
+    /** Where one can sit down outside of the settlements: by the birch of the port, by the fire of the fjord, on the arch. */
+    static final Set<Harbour.Spot> BENCHES = Set.of(
+            new Harbour.Spot(17, 64, 3),
+            new Harbour.Spot(19, 64, 3),
+            new Harbour.Spot(18, 64, 2),
+            new Harbour.Spot(18, 64, 4),
+            new Harbour.Spot(25, 64, 12),
+            new Harbour.Spot(26, 64, 12),
+            new Harbour.Spot(-362, 64, -292),
+            new Harbour.Spot(-362, 64, -291),
+            new Harbour.Spot(-53, 76, 26),
+            new Harbour.Spot(-53, 76, 27));
 
     /** The ground of a place: its highest block and the isle it belongs to, null for the plain sea floor. */
     record Ground(int top, Isle isle) {

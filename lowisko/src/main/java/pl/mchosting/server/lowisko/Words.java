@@ -13,6 +13,11 @@ final class Words {
         return Market.number(count) + " " + form(count, "ryba", "ryby", "ryb");
     }
 
+    /** What is missing takes another form: 1 muszelki, 2 muszelek, 12 muszelek. */
+    static String lacking(long count) {
+        return Market.number(count) + (count == 1 ? " muszelki" : " muszelek");
+    }
+
     static String form(long count, String one, String few, String many) {
         long last = count % 10;
         boolean teen = count % 100 >= 12 && count % 100 <= 14;

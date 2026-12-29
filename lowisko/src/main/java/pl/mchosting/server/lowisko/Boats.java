@@ -86,6 +86,9 @@ final class Boats implements Part, Deck, Listener {
         private boolean space;
     }
 
+    /** Somebody who is put back by the anticheat lands on their boat or at most so far from it, in blocks. */
+    private static final double SETBACK = 2;
+
     private final LowiskoPlugin game;
     private final NamespacedKey reach;
     private final Map<UUID, Sailor> sailors = new HashMap<>();
@@ -414,14 +417,23 @@ final class Boats implements Part, Deck, Listener {
         vessel(player).ifPresent(Vessel::cheer);
     }
 
+    /** The player strokes an animal on the boat; false if they look at none. */
+    boolean pat(Player player) {
+        return vessel(player).filter(one -> one.pat(player)).isPresent();
+    }
+
     /** A player stands up on their boat to fight with a fish: nobody else may be there then. */
     void makeWay(Player player, Location feet) {
         vessel(player).ifPresent(vessel -> vessel.makeWay(player, feet));
     }
 
-    /** The player sits again. */
-    void settleDown(Player player) {
-        vessel(player).ifPresent(Vessel::settleDown);
+    /**
+     * The player sits again.
+     *
+     * @param now they see that already, and nothing may leap through their eyes
+     */
+    void settleDown(Player player, boolean now) {
+        vessel(player).ifPresent(vessel -> vessel.settleDown(now));
     }
 
     /** The boat a player sits in. */
@@ -523,7 +535,7 @@ final class Boats implements Part, Deck, Listener {
                         .or(() -> errand.flatMap(task -> task.goal(hull.x(), hull.z())))
                         .or(() -> fish)
                         .or(() -> circle(vessel))
-                        .or(() -> game.occasions().ahead(hull.x(), hull.z()))
+                        .or(() -> game.occasions().ahead(journal, vessel.boat, hull.x(), hull.z()))
                         .or(() -> birds(journal, hull, vessel.boat));
         boolean captain = player.getUniqueId().equals(vessel.owner);
         // Nobody fishes below, so there it does not say how.
@@ -1202,11 +1214,18 @@ final class Boats implements Part, Deck, Listener {
         }
     }
 
+    private boolean setBack(Vessel vessel, Location to) {
+        return world.equals(to.getWorld()) && vessel.hull.over(to.getX(), to.getZ(), SETBACK);
+    }
+
     /** Somebody else takes the player away, for example /spawn. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     void onTeleport(PlayerTeleportEvent event) {
         // Taking a seat is a teleport too, and it is not over yet.
-        if (vessel(event.getPlayer()).filter(vessel -> !vessel.seating()).isPresent()) {
+        Optional<Vessel> vessel = vessel(event.getPlayer()).filter(one -> !one.seating());
+        // When the game of a player stutters, the anticheat puts them back where they are. They stay aboard: tick()
+        // seats them again.
+        if (vessel.isPresent() && !setBack(vessel.get(), event.getTo())) {
             leaveSeat(event.getPlayer());
         }
     }

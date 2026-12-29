@@ -2,7 +2,7 @@
 
 Gra nazywa się „Jak złowić Lewiatana” (nazwa od Fiqa z 26.12.2026, wcześniej roboczo „Wielkie Łowisko”). Nazwa jest zapisana w jednym miejscu, w `core-api/.../FishingGame.java`; biorą ją stamtąd gra, hub i obrazki paczki (`resourcepack/game_names.py`). Po zmianie nazwy uruchom `python3 resourcepack/sidebar_art.py`. W kodzie, komendach i plikach zostaje krótkie `lowisko`.
 
-**W budowie od 25.12.2026.** Etap 1 (Port i samo łowienie) i etap 2 (otwarte morze z pięcioma wyspami, łódki, 20 wędek, wielkie ryby i mapa) są na serwerze testowym od 26.12.2026. Etap 3 to drzewko postaci (26.12.2026). Etap 4 to powody, żeby wracać na morze: eventy, skarby, klaser, korona i dom z akwarium. Etap 5 to wyprawy po ryby: plecak i ładownia, sprzedaż tylko na wyspie, zanęty i ptaki (27.12.2026). Etap 6 to motorówki, statki, wyścigi, malowanie łódek i wszystkie ryby narysowane od nowa. Etap 7 to nowy hol lepszych ryb z kamerą zza pleców, dziewięć rzadkości, osiem klas wagi i cena liczona na oczach gracza. Wchodzą tylko Właściciel i Admin (uprawnienie `mchosting.budowa.wejscie`), komendą `/lowisko`, kafelkiem w menu gier albo bramą w hubie (głowa Lewiatana na końcu alejki). Pozostali gracze widzą tam „Otwarcie wkrótce”. Żeby otworzyć ją dla wszystkich, usuń `"lowisko"` ze zbioru `GAMES` w `core-api/.../UnderConstruction.java`.
+**W budowie od 25.12.2026.** Etap 1 (Port i samo łowienie) i etap 2 (otwarte morze z pięcioma wyspami, łódki, 20 wędek, wielkie ryby i mapa) są na serwerze testowym od 26.12.2026. Etap 3 to drzewko postaci (26.12.2026). Etap 4 to powody, żeby wracać na morze: eventy, skarby, klaser, korona i dom z akwarium. Etap 5 to wyprawy po ryby: plecak i ładownia, sprzedaż tylko na wyspie, zanęty i ptaki (27.12.2026). Etap 6 to motorówki, statki, wyścigi, malowanie łódek i wszystkie ryby narysowane od nowa. Etap 7 to nowy hol lepszych ryb z kamerą zza pleców, dziewięć rzadkości, osiem klas wagi i cena liczona na oczach gracza. Etap 8 to trofea na łódce, zwierzaki i wymiana (28.12.2026). Etap 9 to przegląd całej gry zrobiony w nocy na 29.12.2026: wyrównane wędki i zarobki, nowy wygląd wędek i części ryb, zadania i złote wędki, łódki budowane po kawałku, spokojniejszy czat, muzyka z przerwami i prowadzenie nowego gracza za rękę. Wchodzą tylko Właściciel i Admin (uprawnienie `mchosting.budowa.wejscie`), komendą `/lowisko`, kafelkiem w menu gier albo bramą w hubie (głowa Lewiatana na końcu alejki). Pozostali gracze widzą tam „Otwarcie wkrótce”. Żeby otworzyć ją dla wszystkich, usuń `"lowisko"` ze zbioru `GAMES` w `core-api/.../UnderConstruction.java`.
 
 ## Na czym polega gra
 
@@ -14,10 +14,13 @@ Na pasku są: wędka (1), łódka (3), mapa morza (4), album (5), drzewko postac
 
 1. Zarzuć wędkę prawym przyciskiem, z pomostu, brzegu albo pokładu łódki. Po 3 do 8 sekundach podpływa ryba: widać jej cień i bąbelki.
 2. Gdy spławik zniknie i pojawi się „!”, kliknij prawym. Masz na to 1,6 sekundy. Kliknięcie w pierwszych 0,65 sekundy to szybkie zacięcie: pasek zaczyna od 45% zamiast 30%.
-3. Zwykłą i niezwykłą rybę holuje się na pasku: trzymaj ją w swoim polu. Spacja (albo Shift) przesuwa pole w prawo, puszczenie w lewo. Ryba stoi, mruga i patrzy tam, gdzie zaraz skoczy, a potem skacze. Ryba w polu: pasek rośnie. Poza polem: spada, ale dopiero po 0,2 sekundy. Od rzadkiej wzwyż zaczyna się prawdziwa walka, opisana niżej.
+3. Zwykłą i niezwykłą rybę holuje się na pasku: trzymaj ją w swoim polu. Spacja (albo Shift) przesuwa pole w prawo, puszczenie w lewo. Ryba stoi, mruga i patrzy tam, gdzie zaraz skoczy, a potem skacze. Ryba w polu: pasek rośnie. Poza polem: spada, ale dopiero po 0,2 sekundy. Każdy gatunek ma swój zwyczaj (`Gait`): spokojna długo stoi, wiercipięta skacze często, ale blisko, a sprinterka rzadko, daleko i szybko. Ryby z dalszych wysp są szybsze, od 1,15 raza w Zatoce do 1,6 raza w Mieście, bo gracz też ma coraz lepszy sprzęt. Od rzadkiej wzwyż zaczyna się prawdziwa walka, opisana niżej.
    Haczyk wisi przy tym głęboko pod wodą, a ryby nie widać, tylko jej cień.
 4. Pierwszej ryby nie da się zgubić, a hol na pasku rusza dopiero po pierwszym naciśnięciu. Kto nie popełni ani jednego błędu, dostaje na karcie „Idealny hol!”.
-5. Każdego dnia (liczy się czas w Polsce) rybak daje świeżą przynętę: przy następnych 30 braniach szczęście jest większe o 20%. Przynęta czeka do trzech dni, więc dzień przerwy niczego nie zabiera (`Bait`).
+5. Każdego dnia rybak daje świeżą przynętę: przy następnych 30 braniach szczęście jest większe o 20%. Przynęta czeka do trzech dni, więc dzień przerwy niczego nie zabiera (`Bait`). Dostaje ją dopiero ktoś, kto sprzedał już jakąś rybę.
+6. O każdej rybie jest krótkie, zabawne zdanie (`Quips`). Gdy gatunek jest nowy, gra pisze je na czacie, a potem zostaje w plecaku i na stronie ryby w albumie.
+
+Nowy dzień w całej grze zaczyna się o 5 rano czasu polskiego, a nie o północy, żeby nikomu nic nie znikało w środku gry (`Races.MORNING`).
 
 ### Walka z lepszą rybą
 
@@ -32,7 +35,7 @@ Gdy weźmie ryba rzadka albo jeszcze rzadsza, kamera wylatuje za plecy gracza. W
 | szarpie głową | lewy przycisk | kliknij, gdy pierścień dojdzie do znaku |
 | jest zmęczona | prawy przycisk | klikaj szybko |
 
-- **Idealnie, dobrze albo za późno.** Każdy ruch zabiera rybie siły, idealny półtora raza więcej. Za idealny ruch rośnie też mnożnik ceny: ×1, ×1,1, ×1,2, ×1,35, ×1,5, ×1,75, ×2. Błąd zabiera jeden haczyk z paska i cofa mnożnik o stopień. Bez haczyków żyłka pęka.
+- **Idealnie, dobrze albo za późno.** Każdy ruch zabiera rybie siły, idealny półtora raza więcej. Jedno szarpnięcie myszą w złą stronę to jeden błąd, nawet gdy ręka poleci daleko, a pierwsze za wczesne kliknięcie na pierścień jest wybaczone. Kręcenie myszą i klikanie wszystkiego naraz nie daje już dodatku do ceny. Za idealny ruch rośnie też mnożnik ceny: ×1, ×1,1, ×1,2, ×1,35, ×1,5, ×1,75, ×2. Błąd zabiera jeden haczyk z paska i cofa mnożnik o stopień. Bez haczyków żyłka pęka.
 - **Ile ruchów.** Rzadka ryba męczy się po 4 dobrych ruchach, bardzo rzadka po 5, epicka po 6, legendarna po 7, mityczna po 9, pradawna po 10, sekretna po 11. Haczyków jest 3, od legendarnej 4. Ostatni ruch zawsze wyrywa rybę z wody.
 - **Pierwsza walka** jest wolniejsza i błędy nie zabierają haczyków. Tak ma każdy, kto jeszcze żadnej nie wygrał, także ktoś, kto gra od dawna. Dopiero po 12 błędach ryba odpływa, żeby nikt w niej nie utknął.
 - **Charakter.** Każda ryba ma swój (`Temper`): Uciekinier ucieka na boki, Skoczek chce wyskoczyć, Nurek schodzi w głąb, Siłacz ciągnie, Wariat szarpie głową. Kto zna rybę, wie, czego się spodziewać.
@@ -104,10 +107,10 @@ Miejsce to plecak plus ładownia łódki, na której się pływa (`Journal.room`
 |---|---|---|---|
 | Torba u Pasa | 8 | na start | |
 | Blaszane Wiadro | 12 | 150 | 2 min |
-| Kosz Wiklinowy | 16 | 900 | 32 min |
-| Długa Siatka | 21 | 5 000 | 1,7 h |
+| Kosz Wiklinowy | 16 | 900 | 31 min |
+| Długa Siatka | 21 | 5 000 | 1,6 h |
 | Skrzynka z Lodem | 27 | 22 000 | 3,3 h |
-| Wielka Skrzynia | 34 | 90 000 | 5,2 h |
+| Wielka Skrzynia | 34 | 90 000 | 6 h |
 
 **Ładownia** rośnie z każdą łódką (tabela w „Łódki”), a ulepszenie „Ładownia z lodem” u szkutnika powiększa ją o 20% na każdym z pięciu poziomów: skrzynki z lodem, ocieplona ładownia, zimna woda z kruszonym lodem, zbiornik na żywe ryby, prawdziwa mroźnia. Za świeższe ryby rybak płaci też trochę więcej.
 
@@ -157,11 +160,11 @@ Czym się rzuca (`Thrower`), też kupowane po kolei:
 
 Łódka Zanętowa (`BaitBoat`, droga w `Dinghy`) sama wypływa, sypie zanętę kołem i wraca do gracza.
 
-Dobra zanęta na swojej wyspie daje na czysto od kilku procent w Porcie do około 40% w Mieście, a za droga na daną wyspę przynosi stratę. Pilnuje tego `GroundbaitTest`, tabela jest w `lowisko/build/rozwoj/zaneta.txt`.
+Dobra zanęta na swojej wyspie daje na czysto od kilku procent w Porcie do około 25% w Mieście, a za droga na daną wyspę przynosi stratę. Pilnuje tego `GroundbaitTest`, tabela jest w `lowisko/build/rozwoj/zaneta.txt`.
 
 ### Ptaki
 
-Przy każdej wyspie krążą dwa stada mew (`Flock`, `Birds`, scena w `FlockAct`). Pod nimi pluskają małe srebrne ryby, a spławik wrzucony w białe kółko ma 25% więcej szczęścia i o 30% szybsze branie. Co 5 minut stado przelatuje w inne miejsce na otwartym morzu. Wszyscy widzą je tam samo, bo wszystko wynika z zegara. Kto zna umiejętność „Mewa zwiadowca”, ma na łódce strzałkę do najbliższego stada. Zanęta i ptaki się sumują.
+Przy każdej wyspie krążą dwa stada mew (`Flock`, `Birds`, scena w `FlockAct`). Pod nimi pluskają małe srebrne ryby, a spławik wrzucony w białe kółko ma 50% więcej szczęścia i o 30% szybsze branie. Co 10 minut stado przelatuje w inne miejsce na otwartym morzu. Wszyscy widzą je tam samo, bo wszystko wynika z zegara. Kto zna umiejętność „Mewa zwiadowca”, ma na łódce strzałkę do najbliższego stada. Zanęta i ptaki się sumują.
 
 ## Wyspy
 
@@ -174,6 +177,8 @@ Przy każdej wyspie krążą dwa stada mew (`Flock`, `Birds`, scena w `FlockAct`
 | Zatopione Miasto | sztormowe | 40 razy | Fregata | Odkrywca Głębin |
 
 Zbyt słabą łódkę prąd zawraca na granicy wód, a napis mówi, która da radę (`Edge`). Pomiędzy wyspami jest 15 małych miejsc: wraki, skały, ruiny, wyspa rozbitka, tratwa piratów i Czarna Otchłań. Każda okolica ma własną porę dnia, pogodę i dźwięki, osobno dla każdego gracza (`Climate`, `Mood`, `Aurora`).
+
+Na każdej wyspie jest też coś, co pokazuje, że żyje (`Breath`, najwyżej raz na sekundę i nigdy w walce): nad Portem obraca się snop światła latarni (`Beam`), w Zatoce spadają liście, we Fiordzie widać parę z ust, wulkan pluje iskrami, a spod wody w Mieście świecą okna. Na ławkach stojących w ładnych miejscach wysp można usiąść prawym przyciskiem (`Sea.BENCHES`).
 
 ## Łódki
 
@@ -189,9 +194,9 @@ Zbyt słabą łódkę prąd zawraca na granicy wód, a napis mówi, która da ra
 | Skuter Wodny | Motorówki | 1 | 12,5 | 3 | 6 | spokojne | Skok przez falę | 9 000 |
 | Smocza Łódź | Łódki | 5 | 9, z pełną załogą 13,3 | 14 | 28 | + lodowe | Wioślarze | 14 000 |
 | Motorówka | Motorówki | 3 | 12, z turbo 16,2 | 8 | 16 | + lodowe | Turbo | 22 000 |
-| Parowiec | Statki | 3 | 10 | 16 | 32 | + lodowe, gorące | | 30 000 |
+| Parowiec | Statki | 3 | 10 | 16 | 32 | + lodowe, gorące | | 3 części po 15 000 |
 | Trawler | Statki | 3 | 9 | 28 | 56 | + lodowe, gorące | Sieć za burtą | 75 000 |
-| Fregata | Statki | 4 | 11,5 | 22 | 44 | wszystkie | | 220 000 |
+| Fregata | Statki | 4 | 11,5 | 22 | 44 | wszystkie | | 4 części po 90 000 |
 | Łódź Podwodna | Statki | 3 | 10,5 | 18 | 36 | wszystkie | Zanurzenie | 400 000 |
 | Ścigacz | Motorówki | 2 | 15, z turbo 20,3 | 3 | 6 | + lodowe, gorące | Turbo | za złoto we wszystkich wyścigach |
 | Statek Piracki | Statki | 6 | 12,5 | 34 | 68 | wszystkie | Salwa z armat | za wszystkie 20 skarbów |
@@ -200,6 +205,7 @@ Zbyt słabą łódkę prąd zawraca na granicy wód, a napis mówi, która da ra
 - Kliknij łódką przy wodzie albo pomoście. W płynie tam, gdzie patrzysz, S cofa, Shift wysadza na brzeg. Drugi gracz wsiada kliknięciem w łódkę. Dwa kliknięcia łódką na wodzie wołają holownik do Portu (za połowę ryb). Tak samo wraca ktoś, kogo kolega zostawił na wyspie, na którą nie dopłynie żadna jego łódka.
 - Łowi się z pokładu tak samo jak z brzegu. Łódka stoi, dopóki żyłka jest w wodzie.
 - Szkutnik sprzedaje pięć ulepszeń: Napęd, Ładownia z lodem, Latarnia, Echosonda i Wyciągarka (`Upgrade.java`). Widać je na łódce i zostają po zmianie łódki na lepszą.
+- **Parowiec i Fregatę buduje się po kawałku** (`Keel`): kadłub, kocioł i komin albo kadłub, pokład, maszty i żagle. Każda część kosztuje tyle samo i zostaje na zawsze, a w oknie szkutnika widać, jak łódka rośnie. Z ostatnią częścią można wypływać. Zwykły gracz czeka przez to przed Fregatą na następny zakup najwyżej około pół godziny.
 
 ### Co umie tylko jedna łódka
 
@@ -253,10 +259,10 @@ Droższa łódka zawsze ma coś, czego nie ma tańsza, ale żadna nie wygrywa je
 
 | Kupuje dla zabawy | Następna łódka na drodze | Bez niej | Z nią |
 |---|---|---|---|
-| Ponton | Kuter | po 85 min | po 90 min |
-| Smocza Łódź | Parowiec | po 183 min | po 195 min |
-| Motorówka | Parowiec | po 183 min | po 198 min |
-| Trawler | Fregata | po 388 min | po 393 min |
+| Ponton | Kuter | po 86 min | po 88 min |
+| Smocza Łódź | Parowiec | po 185 min | po 192 min |
+| Motorówka | Parowiec | po 185 min | po 191 min |
+| Trawler | Fregata | po 343 min | po 359 min |
 
 ## Wyścigi
 
@@ -276,23 +282,49 @@ Trasa jest otwarta, gdy własną łódką da się pływać po wodach tej wyspy:
 
 Każda trasa ma 14 bramek. Najbliższa świeci mocno i ma wysokie światło, następna słabiej, a strzałka nad paskiem pokazuje, dokąd płynąć. Przy każdej bramce słychać dźwięk i widać, o ile jest się szybciej albo wolniej niż w swoim najlepszym przejeździe. Kto minie bramkę bokiem, od razu to widzi i może zawrócić, bramka liczy się z obu stron. Shift kończy wyścig bez żadnej straty.
 
-Medale (`RaceMedal`) liczą się od czasu wzorcowego trasy (`Track.par`), który jest czasem prostego sternika z testu: złoto to 110 procent tego czasu, srebro 128, brąz 155. Muszelki za medal są tylko raz, więc na wyścigach nie da się zarabiać w kółko. Kto od razu zdobędzie złoto, dostaje nagrody za wszystkie trzy. Do tego raz dziennie za pierwszy ukończony wyścig jest 10 procent nagrody za złoto tej trasy. Pięć złotych medali daje Ścigacza.
+Medale (`RaceMedal`) liczą się od czasu wzorcowego trasy (`Track.par`), który jest czasem prostego sternika z testu: złoto to 110 procent tego czasu, srebro 128, brąz 155. Muszelki za medal są tylko raz, więc na wyścigach nie da się zarabiać w kółko. Kto od razu zdobędzie złoto, dostaje nagrody za wszystkie trzy. Do tego raz dziennie za pierwszy ukończony wyścig jest 30 procent nagrody za złoto tej trasy, mniej więcej tyle, ile daje łowienie przez ten czas. Pięć złotych medali daje Ścigacza.
 
 Duch (`RaceGhost`) to blada łódka, która powtarza najlepszy przejazd gracza. Widzi go tylko on, a wyłącza się go w oknie. Gdy duch wpływa w łódkę gracza, na chwilę znika, żeby nie zasłaniał drogi, a gdy płynie obok, widać go cały czas. W zapisie to około 600–900 liter na trasę.
 
-„Najlepsi” to dziesięć najszybszych osób na każdej trasie (`RaceRecords`, plik `wyscigi.json`, zapis poza głównym wątkiem).
+„Najszybsi” to dziesięć najszybszych osób na każdej trasie (`RaceRecords`, plik `wyscigi.json`, zapis poza głównym wątkiem).
 
 Gdy zmieni się prędkość Motorówki albo trasa, `TrackTest` pokaże nowy czas sternika. Wpisuje się go w `Track.par`, a medale przesuną się same. Ten sam test pilnuje, że na żadnej trasie sternik nie dotyka lądu i trafia we wszystkie bramki.
 
 ## Wędki
 
-Trzy wędki sprzedaje wędkarz na każdej wyspie (Port ma jeszcze Bambusową na start i patyk). Każda oprócz pierwszych trzech ma własną moc (`Power.java`, liczy ją `Knack`). Trzech nie da się kupić:
+Trzy wędki sprzedaje wędkarz na każdej wyspie (Port ma jeszcze Bambusową na start i patyk). Każda oprócz pierwszych trzech ma własną moc (`Power.java`, liczy ją `Knack`). Droższa wędka zarabia u zwykłego gracza zawsze więcej niż tańsza z tej samej wyspy.
 
-- **Wędka Tęczowa** za cały album (120 ryb),
-- **Wędka Tytana** za 10 rodzajów wielkich ryb,
-- **Wędka Lewiatana** za 10 łusek Lewiatana.
+| Wędka | Wyspa | Cena | Szybkość / szczęście / kontrola | Moc |
+|---|---|---|---|---|
+| Portowa | Port | 1 200 | 20 / 10 / 10 | |
+| Latarnika | Port | 2 000 | 15 / 10 / 15 | ryba dużo wcześniej mruga, zanim skoczy |
+| Szczęściarza | Port | 2 600 | 15 / 20 / 5 | co siódma ryba jest co najmniej rzadka |
+| Koralowa | Zatoka | 3 000 | 30 / 20 / 15 | mutacje dwa razy częściej |
+| Podwójna | Zatoka | 3 600 | 30 / 20 / 15 | co trzecie branie to dwie ryby |
+| Perłowa | Zatoka | 4 500 | 35 / 25 / 20 | idealny hol daje perłę wartą muszelki |
+| Lodowa | Fiord | 11 000 | 35 / 30 / 20 | co 4 sekundy zamraża rybę na pasku, lodowe ryby cztery razy częściej |
+| Wielorybnika | Fiord | 14 000 | 35 / 30 / 25 | wielkie ryby męczą się półtora raza szybciej, ciężkie ryby częściej |
+| Magnetyczna | Fiord | 17 000 | 40 / 30 / 20 | co ósme branie to skrzynia |
+| Magmowa | Wulkan | 40 000 | 45 / 35 / 25 | każda ryba warta 40% więcej |
+| Obsydianowa | Wulkan | 48 000 | 40 / 35 / 35 | raz w holu ratuje rybę, rzadkie i lepsze warte 60% więcej |
+| Burzowa | Wulkan | 58 000 | 50 / 40 / 25 | burza rośnie o 1 z każdą rybą i o 3 z idealnym holem, przy 9 następna ryba jest co najmniej epicka |
+| Widmowa | Miasto | 140 000 | 50 / 45 / 30 | widmowe ryby ponad trzydzieści razy częściej |
+| Syreny | Miasto | 165 000 | 60 / 50 / 30 | po rybie następna bierze dwa razy szybciej, co drugie branie to dwie ryby |
+| Trójząb | Miasto | 200 000 | 55 / 50 / 35 | każda ryba warta połowę więcej, po idealnym holu drugie tyle |
 
-Ceny są w `Rod.java`: Port 1 200 do 2 600, Zatoka 3 000 do 4 500, Fiord 11 000 do 17 000, Wulkan 40 000 do 58 000, Miasto 140 000 do 200 000.
+Trzech nie da się kupić:
+
+- **Wędka Tęczowa** za cały album (120 ryb), co trzecia ryba ma mutację,
+- **Wędka Tytana** za 10 rodzajów wielkich ryb, biorą same większe ryby,
+- **Wędka Lewiatana** za 10 łusek Lewiatana, co trzecia ryba jest co najmniej epicka.
+
+Liczby wędki nigdy nie idą w dół, bo ktoś już za nią zapłacił. Ile która zarabia, sprawdza się na udawanych graczach.
+
+### Zadania i złote wędki
+
+Każda wędka oprócz patyka i Bambusowej ma trzy zadania (`Mastery`): złowić nią 40 ryb, 2 epickie albo lepsze i zrobić to, do czego jest stworzona (na przykład 10 razy dwie ryby naraz Podwójną, 8 mutacji Koralową albo wielką rybę Wędką Wielorybnika). Liczy się morze przy jej wyspie, a wędki z nagród działają wszędzie. Za wszystkie trzy jest napis „Mistrzowska wędka!” i raz połowa nagrody za złoty medal wyścigu przy jej wyspie. Kto zrobi zadania wszystkich 18 wędek, ma tytuł **Mistrz Wędek**.
+
+Mistrzowską wędkę można pozłocić w oknie wędek (`RodWindow`). Kosztuje to dziesięć razy tyle co wędka, a za wędkę z nagrody 3 000 000 muszelek, razem około 16 milionów. Złoto niczego nie ułatwia, widzą je wszyscy i można je zdjąć i założyć z powrotem. To cel na czas, gdy wszystko inne jest już kupione: pierwsza złota wędka wychodzi zwykłemu graczowi po około 6 godzinach, szesnasta po około 17.
 
 ### Przynęta
 
@@ -311,7 +343,7 @@ To coś innego niż świeża przynęta, którą rybak daje codziennie na 30 bra�
 
 ## Drzewko postaci
 
-Gracz ma poziom, widać go na pasku doświadczenia. XP dostaje za ryby (im rzadsza, tym więcej), nowe gatunki, idealne hole, skrzynie, odkryte miejsca, ćwiartki mapy i wielkie ryby (`Practice`). Każdy poziom to jeden punkt do wydania w drzewku. Całe drzewko to 33 punkty, czyli poziom 34, dla zwykłego gracza ok. 9,5 godziny gry. Za poziomy powyżej są muszelki. Za mcoiny nie ma ani punktów, ani XP.
+Gracz ma poziom, widać go na pasku doświadczenia. XP dostaje za ryby (im rzadsza, tym więcej), nowe gatunki, idealne hole, skrzynie, odkryte miejsca, ćwiartki mapy i wielkie ryby (`Practice`). Każdy poziom to jeden punkt do wydania w drzewku. Całe drzewko to 33 punkty, czyli poziom 34, dla zwykłego gracza ok. 9 godzin gry. Za poziomy powyżej są muszelki. Za mcoiny nie ma ani punktów, ani XP.
 
 | Gałąź | Pierwsza | Druga | Trzecia | Szczyt |
 |---|---|---|---|---|
@@ -332,11 +364,11 @@ Dwanaście rodzajów (`Giant.java`), od Suma Olbrzyma do Lewiatana. Łowi się j
 
 1. Pod wodą pływa duży cień, w ciemnych wodach świecący. Zarzuć spławik blisko niego.
 2. Po napisie „WIELKA RYBA!” kliknij prawym.
-3. Hol ma od 2 do 6 rund, pasek na górze pokazuje, ile zostało. Przez cały czas ryba ciągnie łódkę. Trzecia przegrana runda ją uwalnia.
+3. Hol ma od 2 do 6 rund, pasek na górze pokazuje, ile zostało. Przez cały czas ryba ciągnie łódkę. Trzecia przegrana runda ją uwalnia. Kolega, który zarzuci wędkę obok i nic nie robi, niczego nie psuje: jego przegrane rundy liczą się dopiero, gdy wygra choć jedną.
 4. W holu widać tylko cień i ciemny grzbiet, który tnie wodę. Prawdziwe kolory ryba pokazuje w skokach i na końcu, gdy leży przy łódce (`Beast`). Pod łódką płynie głębiej, a do holu, skoku i zdjęcia trzyma się od niej tak daleko, żeby grzbiet nie przebił dna, przy długich statkach dalej niż przy tratwie (`Clearance`).
-5. Na końcu ryba wyskakuje, dostajesz zdjęcie do albumu i muszelki, a ona odpływa. Za kolejne zdjęcie tego samego rodzaju jest piąta część nagrody.
+5. Na końcu ryba wyskakuje, dostajesz zdjęcie do albumu i muszelki, a ona odpływa. Za kolejne zdjęcie tego samego rodzaju jest 40% nagrody.
 
-Płetwal i Lewiatan pływają po otwartym morzu, więc ich nagroda zależy od najdalszej wyspy, na której był gracz (`Giant.pays`). Lewiatan przypływa do Czarnej Otchłani o każdej pełnej godzinie i wpół do, na 8 minut. Zapowiedź jest 3 minuty i minutę wcześniej. Każdy, kto wygra z nim choć jedną rundę, dostaje łuskę.
+Płetwal i Lewiatan pływają po otwartym morzu, więc ich nagroda zależy od najdalszej wyspy, na której był gracz (`Giant.pays`). Lewiatan przypływa do Czarnej Otchłani o każdej pełnej godzinie i wpół do, na 8 minut. Zapowiedź jest 3 minuty wcześniej, raz na jego wizytę. Każdy, kto wygra z nim choć jedną rundę, dostaje łuskę. Lewiatan męczy się wolniej niż inne ryby, ale ze słabą wędką też da się go pokonać (`Giant.WEAK`), trwa to tylko dłużej.
 
 ## Trofea na łódce
 
@@ -351,12 +383,12 @@ Na łódce wiszą trofea, które widzi każdy, kto obok przepływa, i każde co�
 | Ogon Tuńczyka | Tuńczyk | Prędkość łódki +4 / 7 / 10% |
 | Skrzydła Manty | Manta | Skręcanie +10 / 20 / 30% |
 | Łeb Rekina Młota | Rekin Młot | Siła +8 / 14 / 20% |
-| Róg Narwala | Narwal | Rzadkie odmiany +15 / 30 / 50% |
+| Róg Narwala | Narwal | Mutacje +15 / 30 / 50% |
 | Łeb Orki | Orka | Szczęście za załogę +3 / 4 / 5% za każdą osobę |
 | Łeb Lawowej Mureny | Murena | Szybsze branie +4 / 7 / 10% |
 | Płonąca Płetwa | Rekin Żar | Cena ryb +4 / 7 / 10% |
 | Macki Kałamarnicy | Kałamarnica | Dwie ryby naraz +4 / 7 / 10% |
-| Szczęka Megalodona | Megalodon | Cięższe ryby +5 / 10 / 15% |
+| Szczęka Megalodona | Megalodon | Duże ryby +5 / 10 / 15% |
 | Żebra Płetwala | Płetwal | Doświadczenie +8 / 14 / 20% |
 | Czaszka Lewiatana | Lewiatan | Prędkość, szczęście, cena i cięższe ryby, każde +3 / 5 / 7% |
 | Czaszka Pirata | wody koło Portu | Skrzynie z dna +0,7 / 1 / 1,4% |
@@ -399,17 +431,19 @@ Zwierzak pływa z graczem na łódce, cieszy się ze złowionej ryby, schodzi z 
 | Kruk | Zatopione Miasto | Skrzynie z dna +0,4% |
 | **Piesek** | morze koło Portu | Szczęście +15%, Prędkość łódki +10% |
 | **Wydra** | morze koło Zatoki | Szybsze branie +12%, Dwie ryby naraz +8% |
-| **Miś Polarny** | morze koło Fiordu | Siła +30%, Cięższe ryby +25% |
+| **Miś Polarny** | morze koło Fiordu | Siła +30%, Duże ryby +25% |
 | **Kapibara** | morze koło Wulkanu | Doświadczenie +25%, Szczęście za załogę +5% |
 | **Szop Pracz** | morze koło Miasta | Cena ryb +10%, Skrzynie z dna +1,2% |
 | **Pelikan** | całe morze | Miejsce w łódce +40%, Skręcanie +25% |
 
-1. **Pojawia się.** Na wyspie co 4 do 12 minut, w jednym z ośmiu miejsc, do których da się dojść z pomostu (`Haunt`). Na morzu bardzo rzadko: liczy się tylko czas, gdy ktoś płynie po otwartym morzu, najpierw 30 minut spokoju, potem średnio raz na 3 godziny, a po 6 godzinach na pewno (`Stray.comes`). Dryfuje na beczce, skrzyni, tratwie z kłód, krze, kole albo muszli, 90 do 130 kratek przed łódką, i prowadzi do niego strzałka „Coś dryfuje”.
+1. **Pojawia się.** Na wyspie co 4 do 12 minut, w jednym z ośmiu miejsc, do których da się dojść z pomostu (`Haunt`). Woła dopiero kogoś, kto sprzedał już pierwszą rybę. Na morzu bardzo rzadko: liczy się tylko czas, gdy ktoś płynie po otwartym morzu, najpierw 30 minut spokoju, potem średnio raz na 3 godziny, a po 6 godzinach na pewno (`Stray.comes`). Dryfuje na beczce, skrzyni, tratwie z kłód, krze, kole albo muszli, 90 do 130 kratek przed łódką, i prowadzi do niego strzałka „Coś dryfuje”.
 2. **Mówi, co chce zjeść.** Gdy gracz na niego spojrzy, otwiera się dymek z rybą, jej nazwą, wyspą i czasem (`Bubble`). Na wyspie to zwykła albo niezwykła ryba, na morzu rzadka i nigdy taka, która już leży w łódce. Zawsze z wód, które ten gracz zna i z których wróci swoją łódką w 4 minuty (`Stray.choose`).
-3. **Czeka.** Na wyspie 10 minut od spojrzenia, na morzu 15, razem najwyżej pół godziny. Czas widać w dymku, na tablicy z boku i przy strzałce, a na mapie jest łapka. Na 2 minuty i na pół minuty przed końcem przychodzi ostrzeżenie. Szukana ryba bierze częściej: raz na 6 brań, rzadka raz na 12 i tylko z dala od brzegu (`Companions.lures`). Złowiona dostaje gwiazdkę, więc nie sprzeda się przez pomyłkę.
-4. **Je i wskakuje.** Gracz patrzy na niego i klika prawym. Ryba leci do zwierzaka, on ją zjada, cieszy się i skacze na swoje miejsce na łódce (`Treat`).
+3. **Czeka.** Na wyspie 10 minut od spojrzenia, na morzu 15, razem najwyżej pół godziny. Czas widać w dymku, na tablicy z boku i przy strzałce, a na mapie jest łapka. Na 2 minuty przed końcem przychodzi ostrzeżenie. Szukana ryba bierze częściej: raz na 6 brań, rzadka raz na 12 i tylko z dala od brzegu (`Companions.lures`). Złowiona dostaje gwiazdkę, więc nie sprzeda się przez pomyłkę.
+4. **Je i wskakuje.** Gracz patrzy na niego i klika prawym. Ryba leci do zwierzaka, on ją zjada, cieszy się i skacze na swoje miejsce na łódce (`Treat`). Ryb, którym gracz sam dał gwiazdkę, zwierzak nie rusza.
 
 Zwierzaka z wyspy może mieć każdy, kto przywiezie swoją rybę. Zwierzak z morza jest jeden: czeka na tego, kto pierwszy na niego spojrzał, i na jego załogę, a popłynie z tym, kto da mu rybę. Drugi taki sam zwierzak nic nie daje na łódce, jest na wymianę. Zwierzaki, które się minęły, nie zabierają niczego: wędka, ryby i czas zostają.
+
+Na łódce zwierzak ma własny zwyczaj (`Habit`): kotek liże łapkę, papużka tańczy, foka kołysze się na brzuchu, szop myje monetę, piesek merda, kapibara drzemie. Lewy przycisk z wędką w ręce, gdy patrzy się na niego z bliska, go głaszcze: serduszka i jego głos (`Boats.pat`).
 
 Modele robi `resourcepack/lowisko_animals.py` (plik `zwierzaki.json` mówi, jak się ruszają), dymek `resourcepack/lowisko_bubble.py`. Ruch i pozy są w `Poise` i `AnimalBody`.
 
@@ -417,11 +451,11 @@ Modele robi `resourcepack/lowisko_animals.py` (plik `zwierzaki.json` mówi, jak 
 
 Gracze mogą wymieniać się zwierzakami, rybami i muszelkami. Mcoiny ani trofea nie biorą w tym udziału.
 
-- **Zaproszenie:** `/lowisko wymiana` albo guzik „Wymiana” w zakładce ze zwierzakami otwiera listę graczy (`PartnerWindow`). Na lądzie wystarczy Shift i prawy przycisk na gracza. Druga osoba klika napis na czacie i ma na to minutę (`Barters`).
+- **Zaproszenie:** `/lowisko wymiana` albo guzik „Wymiana” w zakładce ze zwierzakami otwiera listę graczy (`PartnerWindow`). Na lądzie wystarczy Shift i prawy przycisk na gracza. Druga osoba klika napis na czacie i ma na to minutę (`Barters`). Tę samą osobę można zaprosić dopiero, gdy poprzednie zaproszenie minie.
 - **Okno:** po lewej jest to, co daję, po prawej to, co daje druga osoba, na dole wszystko, co mogę dać (`BarterWindow`). Najwyżej 8 rzeczy i dowolna liczba muszelek z każdej strony. Lewy przycisk na złotym guziku dodaje muszelki, prawy odejmuje.
 - **Zgoda:** rzeczy zmieniają właściciela dopiero, gdy zgodzą się obie osoby, i to 3 sekundy później. Każda zmiana cofa obie zgody, a na zmienioną ofertę można się zgodzić dopiero po 2 sekundach, żeby nikt nie podmienił rzeczy w ostatniej chwili. Zamknięcie okna albo wyjście z gry kończy wymianę i nic się nie zmienia.
 - **Zapis:** obie osoby są zapisywane razem (`JournalStore.save` dla dwóch), więc nic się nie podwoi ani nie zginie. W konsoli zostaje linijka „Wymiana: … daje …”.
-- **Dzienny limit:** od innych można dostać jednego dnia najwyżej tyle muszelek (w rybach albo w muszelkach, ponad to, co się samemu dało), ile zarabia się przez mniej więcej godzinę na najdalszej wyspie, którą się zna: Port 10 000, Zatoka 35 000, Fiord 80 000, Wulkan 180 000, Miasto 400 000 (`Allowance`). Bez tego bogaty kolega mógłby przeskoczyć komuś pół gry. Zwierzaki się do limitu nie liczą, więc można je dawać w prezencie.
+- **Dzienny limit:** od innych można dostać jednego dnia najwyżej tyle muszelek (w rybach albo w muszelkach, ponad to, co się samemu dało), ile zarabia się przez mniej więcej pół godziny na najdalszej wyspie, którą się zna: Port 5 000, Zatoka 17 500, Fiord 40 000, Wulkan 90 000, Miasto 200 000 (`Allowance`). Limit na dany dzień ustala się przy pierwszym prezencie, więc łódka kupiona za prezent nie otwiera drogi do większego. Bez tego bogaty kolega mógłby przeskoczyć komuś pół gry. Zwierzaki się do limitu nie liczą, więc można je dawać w prezencie.
 
 Zasady są w `Barter` bez niczego z Bukkit. `BarterTest` robi 400 losowych wymian i sprawdza, że po każdej jest dokładnie tyle samo zwierzaków, ryb i muszelek co przed nią.
 
@@ -432,17 +466,18 @@ Co pół godziny, kwadrans po pełnej i kwadrans przed pełną, na morzu dzieje 
 | Event | Co się dzieje | Goście (ryby tylko stąd) |
 |---|---|---|
 | Złota Ławica | ryby biorą po około pół sekundy, co dziewiąta jest złota, co trzecie branie daje dwie ryby naraz | co czwarte branie |
-| Tonący Galeon | co czwarte branie wyciąga dużą skrzynię z muszelkami | co czwarte branie |
+| Tonący Galeon | co czwarte branie wyciąga dużą skrzynię z muszelkami (150–340 razy wartość wyspy) | co czwarte branie |
 | Deszcz Gwiazd | spławik w kręgu światła gwiazdy: branie po niecałej sekundzie, ryba co najmniej epicka, a co trzecia legendarna, w dodatku cięższa | co czwarte branie |
 | Wielki Wir | trzy wielkie ryby (łatwa, średnia i trudna) krążą 14–20 kratek od środka i wracają, dopóki wir trwa; zwykłe ryby są cięższe | co czwarte branie |
 
-- **Zapowiedź.** Dwie minuty wcześniej każdy w grze dostaje wiadomość: co, gdzie („110 kratek na zachód od Portu Latarnia”), w którą stronę płynąć i jak daleko. Potem wiadomość na początku i na końcu, z godziną następnego eventu. Kto wejdzie do gry w trakcie, też się dowie. Wszystko wynika z zegara (`Almanac`, `Herald`), więc nic nie przychodzi dwa razy, także po restarcie serwera.
+- **Zapowiedź.** Dwie minuty wcześniej gracz dostaje jedną wiadomość: co, gdzie („110 kratek na zachód od Portu Latarnia”), w którą stronę płynąć i jak daleko, i słyszy róg. Kto wejdzie do gry w trakcie, też się dowie. Wiadomość na końcu, z godziną następnego eventu, dostaje tylko ten, kto coś na nim złowił. W walce i na wyścigu róg milczy (`Calls`).
+- **Kogo woła.** Tylko graczy, którzy znają już Koralową Zatokę i zdążą dopłynąć swoją łódką, zanim event się skończy (`Almanac.Entry.inTime`). Kto jest na miejscu, widzi i dostaje wszystko, także całkiem nowy. Wszystko wynika z zegara (`Almanac`, `Herald`), więc nic nie przychodzi dwa razy, także po restarcie serwera.
 - **Jak trafić.** Gwiazdka na mapie morza, strzałka z odległością nad paskiem przedmiotów w łódce, a od 150 kratek pasek u góry: nazwa, ile zostało i „do mapy 9/15”.
 - **Kto bierze udział.** Liczy się spławik, który wpadnie do wody najdalej 26 kratek od środka (`Almanac.REACH`), gdy event trwa.
 - **Zapłata.** Ryby są z wód dookoła, ale ich cena jest jak na najdalszej wyspie, którą gracz zna. Dzięki temu event przy Porcie opłaca się też komuś z Miasta. Skrzynie i ryby przy wirze liczą się tak samo.
 - **Butelka z mapą.** Po 15 punktach na jednym evencie gracz dostaje butelkę z mapą skarbu, raz na event. Ryba to 1 punkt, skrzynia 2, wielka ryba 4. Licznik jest zapisany: wyjście z gry i restart go nie zerują.
 
-Event daje średnio 2,5–3 razy tyle, co zwykłe łowienie przez te same 8 minut. Liczy to symulacja (`FeastSim`, wynik w `lowisko/build/rozwoj/eventy.txt`). Dla pojedynczej wędki bywa od 2 do 3,6 raza. Zwykłe 8 minut to około 700 muszelek w Porcie, 3 500 w Zatoce, 10 000 w Fiordzie, 30 000 przy Wulkanie i 80 000 w Mieście.
+Event daje średnio od 2,2 raza (Miasto) do 3 razy (Port) tyle, co zwykłe łowienie przez te same 8 minut. Liczy to symulacja (`FeastSim`, wynik w `lowisko/build/rozwoj/eventy.txt`). Dla pojedynczej wędki bywa od 1,8 do 3,3 raza. Zwykłe 8 minut to około 600 muszelek w Porcie, 3 500 w Zatoce, 11 000 w Fiordzie, 35 000 przy Wulkanie i 100 000 w Mieście.
 
 Zasady są w czystych klasach: `Feast` (brania, punkty, nagrody), `Herald` (komu co powiedzieć), `Notices` (teksty). `Occasions` łączy je z grą, `Whirl` prowadzi trzy ryby przy wirze.
 
@@ -496,19 +531,21 @@ Album (`AlbumWindow`) ma dziewięć zakładek: pięć wysp, „Ryby z eventów�
 - **Prawa kolumna** liczy wersje na całej stronie. Gdy wszystkie ryby strony są w jednej wersji, na zakładce pojawia się klejnot w jej kolorze.
 - **Złoty przycisk „Klaser”** pokazuje całość: wersje razy strony i nagrody (`KlaserWindow`).
 
-Za każdą nową wersję są muszelki od razu i jedna linijka na czacie. W Porcie za zwykłą wersję jest od 1 (zwykła ryba) do 100 (mityczna), razy to, ile razy droższa jest wersja, razy wartość najdalszej wyspy gracza. Do tego siedem progów (`Klaser.Step`), muszelki też razy wartość najdalszej wyspy:
+Za każdą nową wersję są muszelki od razu i jedna linijka na czacie, a przy całkiem nowym gatunku jest w niej też jego zabawne zdanie. W Porcie za zwykłą wersję jest od 1 (zwykła ryba) do 100 (mityczna), razy to, ile razy droższa jest wersja, razy wartość najdalszej wyspy gracza. Do tego siedem progów (`Klaser.Step`), muszelki też razy wartość najdalszej wyspy:
 
 | Wersje | Muszelki | Oprócz tego | Po ilu godzinach gry (połowa graczy) |
 | --- | --- | --- | --- |
 | 40 | 100 | | 0,4 |
 | 100 | 300 | +3% szczęścia, tytuł Zbieracz Ryb | 2,1 |
-| 180 | 600 | tytuł Łowca Okazów | 5,9 |
-| 280 | 1 500 | tytuł Kolekcjoner | 11,9 |
-| 400 | 4 000 | +5% szczęścia, tytuł Znawca Głębin | 27 |
-| 520 | 8 000 | tytuł Kustosz Morza | 56 |
-| 660 | 40 000 | tytuł **Mistrz Klasera** | 271 |
+| 180 | 600 | tytuł Łowca Okazów | 6 |
+| 280 | 1 500 | tytuł Kolekcjoner | 12 |
+| 400 | 4 000 | +5% szczęścia, tytuł Znawca Głębin | 24 |
+| 520 | 8 000 | tytuł Kustosz Morza | 49 |
+| 660 | 40 000 | tytuł **Mistrz Klasera** | 178 |
 
-Godziny liczy `KlaserSim` podczas testów i zapisuje w `lowisko/build/rozwoj/klaser.txt`. Żeby ostatnie wersje w ogóle dało się złapać, znana już ryba czasem bierze w najczęstszej wersji, której graczowi brakuje: zwykła raz na 100 brań, mityczna raz na 3 (`Klaser.helps`).
+Godziny liczy `KlaserSim` podczas testów i zapisuje w `lowisko/build/rozwoj/klaser.txt`. Żeby ostatnie wersje w ogóle dało się złapać, znana już ryba czasem bierze w najczęstszej wersji, której graczowi brakuje: zwykła raz na 100 brań, mityczna raz na 3 (`Klaser.helps`). Gdy przez tyle samo ryb tego gatunku nie było nic nowego, następna złowiona na morzu jest nową wersją na pewno. Strona ryby mówi, ile najdalej zostało (`Klaser.left`). Przy brzegu to nie działa, bo tam nie ma mutacji.
+
+Na każdej stronie albumu pisze, ile gatunków brakuje do następnej nagrody i jaka ona jest.
 
 Strona gości płaci za 4, 8, 11 i 12 ryb, a pełna daje tytuł Kapitan Przygody. Najrzadsze ryby nie mają wersji, więc nie ma ich w klaserze. Ich strona płaci za 1, 3, 5 i 6 ryb, dwadzieścia razy więcej niż zwykła, a komplet daje tytuł Strażnik Pradawnych.
 
@@ -551,7 +588,7 @@ Każdy gracz ma własny dom na morzu, a w nim akwarium. Ryby wpuszczone za szyb�
 **Osada** (`Lagoon`, `Plot`, `PlotPool`)
 
 - Miasteczko na ciepłej lagunie daleko na wschód od starego morza: 50 działek w dwóch rzędach, a w środku port i rynek. 16 domów stoi przy samym porcie, 34 przy drugiej, zewnętrznej ulicy na palach. Pierwsza osada ma środek w x=4096, z=0, każda następna jest 640 kratek dalej. Gdy zabraknie miejsca, otwiera się sama, więc zmieści się każdy.
-- Rynek (`Square`, `Serpent`): fontanna z kamiennym Lewiatanem, stragany wszystkich sprzedawców, tawerna, ognisko, dwie tablice (`Boards`: pięć najlepszych akwariów osady i następny event). Na każdej ławce, stołku i pniu można usiąść prawym przyciskiem (`Benches`), jest ponad 100 miejsc. Po osadzie chodzi się o 30% szybciej, bo jest duża.
+- Rynek (`Square`, `Serpent`): fontanna z kamiennym Lewiatanem, stragany wszystkich sprzedawców, tawerna, ognisko, dwie tablice (`Boards`: na lewej na zmianę pięć najlepszych akwariów osady, wspólny połów tygodnia i wielkie chwile, na prawej następny event). Na każdej ławce, stołku i pniu można usiąść prawym przyciskiem (`Benches`), jest ponad 100 miejsc. Po osadzie chodzi się o 30% szybciej, bo jest duża.
 - Na rogach (`Corners`) są cztery miejsca na spacer: latarnia, ogród, wrak i plaża.
 - Działka nie jest na stałe. Kto wchodzi do gry, dostaje wolną, najbliżej znajomego, który już tam mieszka, a jego zapisany dom staje na niej od nowa. Trzy minuty po wyjściu działka wraca do puli, chyba że ktoś ją właśnie ogląda. Na wolnej działce stoi jedna z pięciu małych scenek (`Vacant`), żeby osada z kilkoma domami nie była pusta. W osadzie, w której nikogo nie ma, nic nie działa i nic nie obciąża serwera.
 - Łowi się tam ryby z Portu. Stare morze się nie zmieniło.
@@ -570,14 +607,14 @@ Każdy gracz ma własny dom na morzu, a w nim akwarium. Ryby wpuszczone za szyb�
 |---|---|---|---|---|---|
 | 1. Szopa na palach | 900 | 3 | 1 | 1 h | 0,4 h |
 | 2. Chata rybaka | 5 000 | 5 | 2 | 1 h 10 min | 1,7 h |
-| 3. Domek z werandą | 12 000 | 7 | 3 | 1 h 20 min | 3,3 h |
-| 4. Dom na dwa piętra | 30 000 | 9 | 4 | 1 h 30 min | 3,7 h |
-| 5. Dom z wielką szybą | 70 000 | 12 | 6 | 1 h 40 min | 6 h |
-| 6. Dwór z wieżą | 150 000 | 15 | 8 | 1 h 55 min | 8,5 h |
-| 7. Rezydencja z wysokim akwarium | 300 000 | 18 | 10 | 2 h 10 min | 8,9 h |
-| 8. Willa nad rafą | 500 000 | 22 | 13 | 2 h 25 min | 9,6 h |
-| 9. Zamek na wodzie | 800 000 | 26 | 16 | 2 h 40 min | 10,6 h |
-| 10. Pałac na wodzie | 1 200 000 | 30 | 20 | 3 h | 11,9 h |
+| 3. Domek z werandą | 12 000 | 7 | 3 | 1 h 20 min | 2,8 h |
+| 4. Dom na dwa piętra | 30 000 | 9 | 4 | 1 h 30 min | 3,5 h |
+| 5. Dom z wielką szybą | 70 000 | 12 | 6 | 1 h 40 min | 5,9 h |
+| 6. Dwór z wieżą | 150 000 | 15 | 8 | 1 h 55 min | 8,1 h |
+| 7. Rezydencja z wysokim akwarium | 300 000 | 18 | 10 | 2 h 10 min | 8,6 h |
+| 8. Willa nad rafą | 500 000 | 22 | 13 | 2 h 25 min | 9,3 h |
+| 9. Zamek na wodzie | 800 000 | 26 | 16 | 2 h 40 min | 10,3 h |
+| 10. Pałac na wodzie | 1 200 000 | 30 | 20 | 3 h | 11,8 h |
 
 Dom buduje się na oczach gracza w cztery i pół sekundy, od dołu do góry, z kurzem i stukaniem (`Mason`). Od etapu 3 da się wejść do środka. Czas w ostatniej kolumnie policzyła próba `HomeSim` na zwykłym graczu, który kupuje też wędki i łódki. Wynik zapisuje się w `lowisko/build/rozwoj/dom.txt`.
 
@@ -586,6 +623,7 @@ Dom buduje się na oczach gracza w cztery i pół sekundy, od dołu do góry, z 
 - Kliknij szybę własnego domu albo przycisk „Akwarium”. Po lewej ryby z plecaka, po prawej woda, kliknięcie przenosi rybę. Przycisk „Najlepsze” sam wybiera te, które razem zarabiają najwięcej.
 - Ryba zarabia na sekundę: zwykła 0,10, niezwykła 0,15, rzadka 0,23, epicka 0,35, legendarna 0,52, mityczna 0,80 muszelki. Ryby z dalszych wysp dają do 60% więcej, mutacje od 20% (Błyszcząca) do 80% (Widmowa) więcej. Pełny pałac daje zwykle od 8 do 20 muszelek na sekundę.
 - To od 7 do 25% tego, co ten sam gracz zarabia łowieniem. Łowienie ma zostać najważniejsze, pilnuje tego `HomeSimTest`.
+- Kto zostawi włączoną grę i odejdzie, zarabia tak samo, jakby wyszedł: najwyżej przez tyle, ile dom zbiera bez niego (`Aquarium.earn`).
 - Najcenniejsza ryba pływa zawsze tuż za szybą na wysokości oczu, a rzadkie są większe.
 - Po powrocie do gry: „Twoje rybki zarobiły …”.
 
@@ -605,28 +643,41 @@ Na rynku każdej osady, za ladą tawerny, stoi Karczmarz (postać `lowisko/karcz
 
 Napiwek to część nagrody za złoto w wyścigu przy najdalszej wyspie, jaką gracz zna (`Track.prize`). Trzy dania razem dają 400 muszelek komuś, kto zna tylko Port, 9 600 komuś z Fiordu i 72 000 komuś z Zatopionego Miasta. To około 8 minut łowienia ekstra, więc warto, ale łowienia nie zastąpi (`TavernTest`). Za same ryby Karczmarz płaci tyle, co rybak.
 
-- **Zamówienia przychodzą same**, gdy gracz skończy pierwsze zadania, a potem codziennie o północy. Gracze, którzy znają te same wyspy, mają takie same zamówienia, więc mogą sobie pomagać.
+- **Zamówienia przychodzą same**, gdy gracz skończy pierwsze zadania, a potem codziennie o 5 rano. Gracze, którzy znają te same wyspy, mają takie same zamówienia, więc mogą sobie pomagać.
 - **Dwa pierwsze dania** są zawsze z wyspy, którą gracz już zna, ale nie z najdalszej. Dzięki temu jest po co wracać na stare wody. Ryba z drugiego dania bierze wtedy częściej (co trzecia ryba tej rzadkości jest właśnie nią), ale rzadkości nikt nie zmienia.
-- **Ryby na dania czekają na pokładzie.** Złowiona ryba, której brakuje do dania, dostaje znaczek garnka i rybak jej nie kupi. Kliknięcie w oknie rybaka zdejmuje znaczek. Ryb z gwiazdką Karczmarz nie rusza, tylko ryby z mutacją bierze także z gwiazdką, bo każda taka ją ma.
+- **Ryby na dania czekają na pokładzie.** Ryba, której brakuje do dania, dostaje znaczek garnka i rybak jej nie kupi, także ta, która leżała na pokładzie, zanim przyszły zamówienia. Kliknięcie w oknie rybaka zdejmuje znaczek. Ryb z gwiazdką Karczmarz nie rusza, tylko ryby z mutacją bierze także z gwiazdką, bo każda taka ją ma.
 - **Oddaje się je przy ladzie**: guzikiem wszystkie gotowe dania naraz albo klikając jedno. Ryby lecą do garnka, a Karczmarz próbuje zupy (`Potluck`). Okno otwiera też `/lowisko tawerna`, a niebieski guzik prowadzi do lady (z rybami tylko z wyspy albo z osady, tak jak na rynek).
 - **Pieczątki:** każde danie to jedna. Dziewięć to mapa skarbu, czyli trzy pełne dni. Kto ma już trzy mapy, dostanie ją, gdy zrobi miejsce. Pieczątki nigdy nie przepadają, przepadają tylko niezrobione dania z wczoraj.
 - Tablica z boku pokazuje „Tawerna 1/3”, a gdy na pokładzie jest wszystko na jakieś danie, „Do tawerny!”.
 
 Za mcoiny nic tu nie ma. W zapisie gracza wszystko jest pod kluczem `tavern`, a znaczek garnka to `ordered` przy rybie.
 
+## Razem, choć o różnych godzinach
+
+Znajomi rzadko grają w tej samej chwili, więc dwie rzeczy łączą ich także wtedy, gdy się mijają. Prowadzi je `Gazette`, zapis leży w `kronika.json` i `polow.json`, poza głównym wątkiem.
+
+- **Kronika** (`Chronicle`). Gra zapamiętuje na dwa tygodnie wielkie chwile wszystkich: nową wyspę, dom, wielką rybę, rekord wyścigu, ryby od legendarnej wzwyż i Potwory. Kogo nie było co najmniej 6 godzin, ten po wejściu czyta do trzech najważniejszych, które zrobili inni.
+- **Połów tygodnia** (`Together`). Od poniedziałku wszyscy łowią na jeden wspólny cel. Każda ryba liczy się raz, więc nowa osoba pomaga tak samo jak ktoś z najlepszą wędką. Cel zależy od tego, ile osób łowiło w zeszłym tygodniu i ile złowiło, od 150 do 300 ryb na osobę. Kto złowił choć 20 ryb, dostaje po osiągnięciu celu 40% nagrody za złoty medal wyścigu przy swojej najdalszej wyspie, także gdy akurat go nie było.
+
+## Spokojny czat
+
+Zwykła godzina gry to około 4 linijek na czacie (`Calls`, `Cheers`). Napisy czekają, aż gracz przeczyta kartę ryby, i nigdy nie nakładają się na siebie. W walce i na wyścigu nic nie trąbi. Po sprzedaży muszelki odliczają się na oczach gracza (`Tally`), a na końcu widać najcenniejszą rybę.
+
 ## Sprzedawcy i okna
 
-Rybak skupuje ryby (`NetWindow`), sprzedaje plecaki (`BagWindow`) i zanęty (`GroundbaitWindow`), wędkarz sprzedaje wędki i przynętę (`RodWindow`, `LureWindow`), szkutnik łódki i ulepszenia, a obok maluje się łódkę (`BoatWindow`, `PaintWindow`), kronikarz pokazuje album (`AlbumWindow`), ten sam, co na pasku. Pirat na tratwie sprzedaje mapy skarbów (`PirateWindow`), a Gospodarz osady na pomoście w Porcie prowadzi do własnego domu (`HomeWindow`). Wszyscy oprócz Pirata mają też stragany na rynku każdej osady, w której ktoś jest (`Market`), a w tawernie obok gotuje Karczmarz (`TavernWindow`). Tablica z boku (`Panel`) pokazuje, ile jest ryb i ile się zmieści, co tu bierze, i podpowiada następny cel. Pierwsze pięć zadań (`Tasks.First`) uczy gry: złów 3 ryby, sprzedaj ryby, wypłyń na morze (za to 3 porcje Okruszków), rzuć zanętę, odkryj 7 gatunków (za to Wędka Bambusowa).
+Rybak skupuje ryby (`NetWindow`), sprzedaje plecaki (`BagWindow`) i zanęty (`GroundbaitWindow`), wędkarz sprzedaje wędki i przynętę (`RodWindow`, `LureWindow`), szkutnik łódki i ulepszenia, a obok maluje się łódkę (`BoatWindow`, `PaintWindow`), kronikarz pokazuje album (`AlbumWindow`), ten sam, co na pasku. Pirat na tratwie sprzedaje mapy skarbów (`PirateWindow`), a Gospodarz osady na pomoście w Porcie prowadzi do własnego domu (`HomeWindow`). Wszyscy oprócz Pirata mają też stragany na rynku każdej osady, w której ktoś jest (`Market`), a w tawernie obok gotuje Karczmarz (`TavernWindow`). Tablica z boku (`Panel`) pokazuje, ile jest ryb i ile się zmieści, co tu bierze, i podpowiada następny cel. Droższej rzeczy, na którą nie stać, sklep nie chowa: pisze na czerwono, ile muszelek jeszcze brakuje. Pierwsze pięć zadań (`Tasks.First`) uczy gry: złów 3 ryby, sprzedaj ryby, wypłyń na morze (za to 3 porcje Okruszków), rzuć zanętę, odkryj 7 gatunków (za to Wędka Bambusowa).
+
+Kto stoi na wyspie i nie wie, co dalej, ma nad paskiem jedną linijkę (`Signpost`): najpierw jak zarzucić wędkę, potem strzałkę „Rybak 52 m”, potem jak wziąć łódkę i kto zabierze do tawerny. Znikają same, gdy przestają być potrzebne. Nowi gracze stają na pomoście obok siebie, a nie w sobie (`LowiskoPlugin.arrival`).
 
 ## Ceny i tempo
 
-Ceny są sprawdzone na udawanych graczach (`GrowthSim`, wynik w `lowisko/build/rozwoj/rozwoj.txt`). Zwykły gracz kupuje Łódź Wiosłową po ok. 14 minutach, dopływa na Zatokę po 15 minutach, na Fiord po 1,5 godziny, na Wulkan po 3 godzinach i do Miasta po 6 godzinach. Pierwszy punkt do drzewka ma po 2 do 3 minutach, poziom 10 po godzinie. Udawani gracze grają naprawdę: liczy się walka z każdą lepszą rybą rozkaz po rozkazie, droga na otwarte morze, powroty z pełnym plecakiem i zakupy zanęt. `GrowthTest` nie przepuści zmiany cen, która to zepsuje. Eventy, klaser, dom i zanęty mają własne próby: `FeastSim`, `KlaserSim`, `HomeSim` i `GroundbaitSim`.
+Ceny są sprawdzone na udawanych graczach (`GrowthSim`, wynik w `lowisko/build/rozwoj/rozwoj.txt`). Zwykły gracz kupuje Łódź Wiosłową po ok. 13 minutach, dopływa na Zatokę po 15 minutach, na Fiord po 1,5 godziny, na Wulkan po 3 godzinach i do Miasta po niecałych 6 godzinach. Pierwszy punkt do drzewka ma po 2 do 3 minutach, poziom 10 po godzinie. Udawani gracze grają naprawdę: liczy się walka z każdą lepszą rybą rozkaz po rozkazie, droga na otwarte morze, powroty z pełnym plecakiem i zakupy zanęt. `GrowthTest` nie przepuści zmiany cen, która to zepsuje. Eventy, klaser, dom i zanęty mają własne próby: `FeastSim`, `KlaserSim`, `HomeSim` i `GroundbaitSim`.
 
 Ryby z danej wyspy biorą tylko u tych, którzy tę wyspę już odkryli (stanęli na niej). Pozostałym biorą tam ryby z najdalszej wyspy, którą znają (`Voyage.waters`). Bez tego gracz z tratwą mógłby łowić ryby z Miasta zaraz po starcie.
 
 ## Świat
 
-Świat `lowisko_morze_v1` powstaje z kodu przy starcie serwera: `Sea` zna wszystkie wyspy, a każda wyspa (`Isle`) podaje swój ląd, budynki, przystań, sprzedawców i miejsca do odkrycia. Po zmianie lądu albo budynków podnieś numer w nazwie świata w `LowiskoPlugin`, bo gotowe kawałki świata nie budują się same od nowa. Pod wulkanem i w grotach `Sea.floor` to szczyt skały, więc o głębokość pytaj bloki świata.
+Świat `lowisko_morze_v2` powstaje z kodu przy starcie serwera: `Sea` zna wszystkie wyspy, a każda wyspa (`Isle`) podaje swój ląd, budynki, przystań, sprzedawców i miejsca do odkrycia. Po zmianie lądu albo budynków podnieś numer w nazwie świata w `Sea`, bo gotowe kawałki świata nie budują się same od nowa. Postęp graczy i ich domy od tego nie znikają. Numer 2 przyniósł nowy Rozbity Kuter, Skalny Łuk z ławką na górze i Wyspę Rozbitka z żaglem SOS. Pod wulkanem i w grotach `Sea.floor` to szczyt skały, więc o głębokość pytaj bloki świata.
 
 Osady graczy leżą w tym samym świecie, daleko na wschód (od x=3776), i powstają dopiero wtedy, gdy ktoś do nich wpłynie. Domy stawia i zmienia gra (`Mason`), więc wygląd domu można zmienić bez nowego świata. Zmiana samej osady (`Lagoon` i wszystko, co ona rysuje) wymaga przesunięcia `Lagoon.FIRST` dalej na wschód albo podniesienia numeru świata. Tak było z pierwszymi, mniejszymi osadami na 12 działek: ich kawałki zostały między x=768 a 3776 i nikt tam już nie trafia.
 
@@ -634,9 +685,9 @@ Osady graczy leżą w tym samym świecie, daleko na wschód (od x=3776), i powst
 
 Skrypty uruchamiaj w tej kolejności, bo późniejsze korzystają z gotowych modeli:
 
-1. `python3 resourcepack/lowisko.py`: ryby (rzeźby w `lowisko_fish*.py`, najrzadsze w `lowisko_fish_pradawne.py`), pasek holu i światła wyjścia z wody. Każda strona albumu ma jedną wspólną paletę 16 na 16 kolorów, a mutacja to ta sama ryba z inną paletą. Cień ryby to ten sam model z jedną barwą, a jak jest jasny, mówi mu serwer (`cien_<ryba>_cialo` i `_ogon`, barwa w `custom_model_data`).
+1. `python3 resourcepack/lowisko.py`: ryby (rzeźby w `lowisko_fish*.py`, dziesięć nowszych w `lowisko_fish_rzadkie.py`, najrzadsze w `lowisko_fish_pradawne.py`), pasek holu i światła wyjścia z wody. Każda strona albumu ma jedną wspólną paletę 16 na 16 kolorów, a mutacja to ta sama ryba z inną paletą. Cień ryby to ten sam model z jedną barwą, a jak jest jasny, mówi mu serwer (`cien_<ryba>_cialo` i `_ogon`, barwa w `custom_model_data`).
 2. `python3 resourcepack/lowisko_boats.py`: łódki z ulepszeniami i plik `lodki.json` (miejsca do siedzenia i ruchome części). Same łódki są w `lowisko_boats_first.py`, `lowisko_boats_fast.py` i `lowisko_boats_ships.py`.
-3. `python3 resourcepack/lowisko_rods.py`: wędki.
+3. `python3 resourcepack/lowisko_rods.py`: wędki (kij, kołowrotek i ozdoby z klocków w `lowisko_rods_kit.py`), a potem `python3 resourcepack/lowisko_gold.py`: ich złote wersje, ten sam model z inną paletą.
 4. `python3 resourcepack/lowisko_giants.py`: wielkie ryby, ich cienie (ciemne w dzień, świecące w nocy, też z barwą w `custom_model_data`) i plik `wielkie.json` (ruch części).
 5. `python3 resourcepack/lowisko_events.py`: rzeczy z eventów (galeon, ogień, mewy, złote ryby, gwiazdy, wir, słupy światła), kółka zanęt i ptaków oraz srebrne ryby, wszystkie z jedną paletą. Głębokość i szerokość leja są zapisane i tu, i w `Funnel.java`; muszą być takie same. Kolory słabsze niż 26 z 255 gra pomija, więc nie ma sensu ich rysować.
 6. `python3 resourcepack/lowisko_race.py`: bramki, boje, strzałki i medale wyścigów.
@@ -647,12 +698,22 @@ Skrypty uruchamiaj w tej kolejności, bo późniejsze korzystają z gotowych mod
 11. `python3 resourcepack/lowisko_trophies.py`: trofea, czaszki i ich miejsca na łódkach, razem z miejscami zwierzaków (`trofea.json`). Miejsce zwierzaka nie może zasłaniać widoku kapitanowi, a trofea nie mogą wchodzić w kadłub. Też puść po zmianie modelu łódki.
 12. `python3 resourcepack/lowisko_animals.py`: zwierzaki, to, na czym dryfują, i `zwierzaki.json` (gdzie się zgina szyja i ogon).
 13. `python3 resourcepack/lowisko_windows.py`: ramy, przyciski i litery wszystkich okien, także okna „Moja łódka” (`lowisko_stats.py`) i wymiany (`lowisko_barter.py`). Każda wysokość liter i obrazków musi być wypisana w `TOPS` albo przy obrazku, bo w czcionce wysokość jest częścią znaku. Potem `python3 resourcepack/lowisko_bubble.py`: dymek zwierzaka (korzysta z liter okien).
+14. `python3 resourcepack/lowisko_slip.py`: obrazki łódek budowanych po kawałku.
+15. `python3 resourcepack/lowisko_maly.py`: lżejszy mały Lewiatan. Zawsze na końcu, bo skrypt drzewka zapisuje cięższego.
 
 Od etapu 6 łódki i ryby nie są z małych kostek, tylko z desek ustawionych pod kątem (`lowisko_smooth.py`). Jedna deska zastępuje całe schodki, więc modele są gładsze i o połowę lżejsze: ryba ma średnio 354 ścianki zamiast 572, wielka ryba 823 zamiast 2 866, a siedem pierwszych łódek razem 4 253 zamiast 8 738. Rysowane są tylko te ścianki, które ktoś może zobaczyć.
 
 Małe ikony ryb do okien używają tych samych modeli, które pływają w wodzie. Skarb `lowisko/skarb_<id>` stoi na dole swojego bloku i patrzy na południe, więc można go postawić na postumencie.
 
 Modele przedmiotów używają tylko małych palet, bo wspólny obrazek przedmiotów jest prawie pełny (`ItemAtlasTest`). Dźwięki: `resourcepack/lowisko_sfx.py`, opis w [lowisko-dzwieki.md](lowisko-dzwieki.md).
+
+## Ile to kosztuje serwer
+
+Próba z 36 botami, które łowią, pływają i handlują: serwer potrzebuje średnio 13,5 z 50 milisekund na krok gry. Na 100 osób wychodzi z tego około 20 milisekund. Na co uważać:
+
+- Mapa w ręce jest zablokowana (`Chart.view`, `setLocked`). Bez tego serwer przy każdym graczu z mapą ciągle ogląda teren dla obrazka, którego nikt nie widzi, i to była ponad jedna trzecia jego pracy.
+- Łódka, która stoi, i zwierzak, który tylko oddycha, ruszają się raz na sekundę zamiast dziesięć razy (`Vessel`, `Poise.lively`). Dwanaście pełnych łódek obok siebie wysyła przez to graczowi 53–59 kB na sekundę zamiast 130.
+- Mały Lewiatan z korony drzewka ma 1 783 ścianki zamiast 3 567 (`lowisko_maly.py`).
 
 ## Próby
 

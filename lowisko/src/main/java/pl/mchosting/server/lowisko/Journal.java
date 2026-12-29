@@ -99,6 +99,7 @@ final class Journal {
             "feast",
             "klaser",
             "klaserPaid",
+            "kinds",
             "hoard",
             "home",
             "bag",
@@ -111,7 +112,9 @@ final class Journal {
             "tavern",
             "trophies",
             "animals",
-            "trade");
+            "trade",
+            "mastery",
+            "keel");
 
     Purse purse = Purse.EMPTY;
 
@@ -241,6 +244,12 @@ final class Journal {
 
     /** What came from other players today. */
     Allowance allowance = new Allowance();
+
+    /** What was done with every rod, and which of them are golden. */
+    Mastery mastery = new Mastery();
+
+    /** Boats that are not ready yet. */
+    Keel keel = new Keel();
 
     private int version = VERSION;
     private JsonObject unknown = new JsonObject();
@@ -381,6 +390,8 @@ final class Journal {
         Album.Note note = album.add(page, species, grams, mutation);
         if (note.version() && Page.KLASER.contains(page)) {
             klaser.found(this, species, rarity, Version.of(mutation));
+        } else if (Page.KLASER.contains(page)) {
+            klaser.again(species);
         }
         if (note.best()) {
             // The record before this one is an ordinary fish again.
@@ -481,6 +492,7 @@ final class Journal {
         out.add("feast", feast.write());
         out.add("klaser", Klaser.write(album));
         out.add("klaserPaid", klaser.write());
+        out.add("kinds", klaser.counts());
         out.add("hoard", hoard.write());
         out.add("home", home.write());
         out.addProperty("bag", bag.id());
@@ -493,6 +505,8 @@ final class Journal {
         out.add("trophies", trophies.write());
         out.add("animals", companions.write());
         out.add("trade", allowance.write());
+        out.add("mastery", mastery.write());
+        out.add("keel", keel.write());
         left.ifPresent(place -> {
             JsonObject at = new JsonObject();
             at.addProperty("x", place.x());
@@ -624,7 +638,9 @@ final class Journal {
         Parts versions = new Parts(parts.object("klaser"));
         Parts rewarded = new Parts(parts.object("klaserPaid"));
         journal.klaser = Klaser.read(journal, versions, rewarded);
-        parts.repaired += versions.repaired + rewarded.repaired;
+        Parts kinds = new Parts(parts.object("kinds"));
+        journal.klaser.count(kinds);
+        parts.repaired += versions.repaired + rewarded.repaired + kinds.repaired;
         Parts hoard = new Parts(parts.object("hoard"));
         journal.hoard = Hoard.read(hoard);
         Parts home = new Parts(parts.object("home"));
@@ -663,7 +679,10 @@ final class Journal {
         journal.companions = Companions.read(animals);
         Parts trade = new Parts(parts.object("trade"));
         journal.allowance = Allowance.read(trade);
-        parts.repaired += races.repaired + tavern.repaired + animals.repaired + trade.repaired;
+        journal.mastery = Mastery.read(parts);
+        Parts keel = new Parts(parts.object("keel"));
+        journal.keel = Keel.read(journal, keel);
+        parts.repaired += races.repaired + tavern.repaired + animals.repaired + trade.repaired + keel.repaired;
         for (Map.Entry<String, JsonElement> other : in.entrySet()) {
             if (!KNOWN.contains(other.getKey())) {
                 journal.unknown.add(other.getKey(), other.getValue());

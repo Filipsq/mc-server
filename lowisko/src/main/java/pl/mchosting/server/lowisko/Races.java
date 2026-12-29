@@ -8,7 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.time.LocalDate;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -48,6 +48,9 @@ import pl.mchosting.server.api.DailyReward;
  * ghosts are only for the one who races, and borrowed boats do not push each other.
  */
 final class Races implements Part, Listener {
+
+    /** The hour in Poland at which a new day of the game begins. */
+    static final int MORNING = 5;
 
     /** Everybody races in the same boat, without anything fitted to it. */
     static final Boat BOAT = Boat.MOTOROWKA;
@@ -157,8 +160,13 @@ final class Races implements Part, Listener {
         return journal.boats.stream().anyMatch(boat -> boat.sails(track.island.water));
     }
 
+    /** The day of everything that comes once a day. It begins at {@link #MORNING}, so nothing ends while people play at night. */
     static long today() {
-        return LocalDate.now(DailyReward.NETWORK_ZONE).toEpochDay();
+        return day(ZonedDateTime.now(DailyReward.NETWORK_ZONE));
+    }
+
+    static long day(ZonedDateTime now) {
+        return now.toLocalDateTime().minusHours(MORNING).toLocalDate().toEpochDay();
     }
 
     // ---------------------------------------------------------------- to the start and back
@@ -400,6 +408,7 @@ final class Races implements Part, Listener {
                 .map(one -> String.format("<#%06x><b>%s!", one.colour, one.label))
                 .orElse("<white><b>Meta!");
         Texts.title(player, medal, under(result), GLIDE);
+        game.cheers().hush(player, GLIDE + 8);
         Sound sound = result.medal().filter(one -> one == RaceMedal.ZLOTO).isPresent()
                 ? Sound.UI_TOAST_CHALLENGE_COMPLETE
                 : Sound.ENTITY_PLAYER_LEVELUP;

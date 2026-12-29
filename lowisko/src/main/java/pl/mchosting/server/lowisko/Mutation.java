@@ -54,7 +54,8 @@ enum Mutation {
     int oneIn(Power power) {
         return switch (power) {
             case KORAL -> Math.max(1, oneIn / 2);
-            case DUCHY -> this == WIDMOWA ? oneIn / 20 : oneIn;
+            case DUCHY -> this == WIDMOWA ? oneIn / 33 : oneIn;
+            case MROZ -> this == LODOWA ? oneIn / 4 : oneIn;
             default -> oneIn;
         };
     }

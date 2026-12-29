@@ -77,7 +77,7 @@ final class KlaserSim {
 
     private static void catches(Journal journal, Island at, Species species, Random random) {
         Fish fish = Fish.of(species, Mutation.roll(random), random);
-        journal.land(at, Klaser.helps(fish, journal.album, random));
+        journal.land(at, journal.klaser.helps(fish, journal.album, random));
         journal.net.clear();
         journal.klaser.news();
         Tasks.settle(journal);

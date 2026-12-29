@@ -5,6 +5,7 @@ import lowisko_smooth as smooth
 from lowisko import EYE, SHINE, bump
 from lowisko_fish import both
 from lowisko_fish_kit import look
+from lowisko_fish_rzadkie import RARE
 from lowisko_fish_soft import Soft as Fish
 from lowisko_fish_soft import PLATE, add, ball, drum, fan, hump, lathe, limb, loft, poly, ridge, rings, rod, soft, split, spot, strip, tube, wing
 
@@ -208,9 +209,9 @@ def ogorek():
 def polykacz():
     f = Fish(8)
     skin, mouth = "#2a2348", "#a83a6e"
-    f.put(-4, 5, -19, 3, 8, -4, skin)  # the upper jaw
+    f.put(-4, 5, -19, 3, 8, 0, skin)  # the upper jaw
     f.put(-3, 9, -17, 2, 9, -6, "#463a72")
-    f.put(-3, 4, -18, 2, 4, -4, mouth)
+    f.put(-3, 4, -18, 2, 4, 0, mouth)
     for i, (z1, z2, y) in enumerate(((-18, -15, -8), (-16, -10, -11), (-12, -4, -12), (-6, 0, -10), (-2, 3, -6))):  # a mouth like a sack
         f.put(-5, y - 1, z1, 4, y, z2, skin)
         f.put(-4, y + 1, z1 + 1, 3, y + 1, z2, mouth)
@@ -244,8 +245,8 @@ def zmijowiec():
         spot(f, -1, z, -1, z, DOT)
     for z in range(-6, 9, 3):
         f.put(-1, min(y for (x, y, b) in f.body if b == z) - 1, z, 0, min(y for (x, y, b) in f.body if b == z) - 1, z, DOT)
-    rod(f, [(0, 5, -4), (0, 12, -6), (0, 15, -13)], .5, back)  # a lamp on a long ray
-    rod(f, [(-1, 5, -4), (-1, 12, -6), (-1, 15, -13)], .5, back)
+    rod(f, [(0, 3, -4), (0, 12, -6), (0, 15, -13)], .5, back)  # a lamp on a long ray
+    rod(f, [(-1, 3, -4), (-1, 12, -6), (-1, 15, -13)], .5, back)
     ball(f, 0, 14.5, -15, 1.6, 1.8, 1.8, DOT, power=4)
     for z1, r in ((9, 2), (13, 1)):
         f.put(-r, -r, z1, r - 1, r - 1, z1 + 5, skin, f.tail)
@@ -396,33 +397,6 @@ def mimik():
     f.put(-1, -6, -12, 0, 0, -12, "#d9486e", f.tail)
     for z in (-6, 5):
         both(f, [(x, y, z + d) for x in (5, 6) for y in (-10, -9) for d in (0, 1, 2)], GOLD2)
-    return f
-
-
-def gorgona():
-    f = Fish(0)
-    skin, snake = "#9fd0b0", "#3f8f5a"
-    ball(f, 0, 1, 0, 6, 6.4, 6, skin, power=2.7)
-    look(f, 6, 1, -4, 2, "#ffd23c*13")
-    both(f, [(6, 4, z) for z in (-5, -4, -3, -2)], "#2f6a4a")
-    f.put(-2, -3, -7, 1, -2, -6, "#a83a5a")
-    both(f, [(0, -4, -7)], "#ffffff")
-    drum(f, "y", 0, 6, 0, 6.4, .5, GOLD)
-    for i, (x, z, y, bx, bz) in enumerate(((-5, -4, 13, -2, -3), (3, -5, 15, 2, -3), (-4, 1, 17, -3, -2), (3, 0, 14, 3, 3), (-1, -3, 18, 0, -4), (-3, 4, 13, -2, 4),
-                                          (1, 4, 17, 1, 4))):  # do not look at her for long
-        f.put(x, 5, z, x + 1, y - 4, z + 1, snake if i % 2 else "#5fb06a")
-        x2, z2 = x + (1 if bx > 0 else -1), z + (1 if bz > 0 else -1)
-        f.put(x2, y - 4, z2, x2 + 1, y - 1, z2 + 1, snake if i % 2 else "#5fb06a")
-        f.put(x2, y, z2 + min(0, bz) // 2, x2 + 1, y + 1, z2 + 1 + max(0, bz) // 2, "#8fd87a")
-        tip = z2 + min(0, bz) // 2 if bz < 0 else z2 + 1 + bz // 2
-        f.put(x2, y + 1, tip, x2 + 1, y + 1, tip, "#ff4f5a*12")
-    lathe(f, 0, 0, -7, -6, lambda t: 5, GOLD2, f.tail)
-    for i in range(8):
-        a = (i + .5) * math.pi / 4
-        x, z = math.floor(4.4 * math.cos(a)), math.floor(4.4 * math.sin(a))
-        long = 6 + (i * 5) % 5
-        f.put(x, -8 - long, z, x + 1, -8, z + 1, skin if i % 2 else GREEN, f.tail)
-        f.put(x + (1 if x > 0 else -1), -11 - long, z, x + 1 + (1 if x > 0 else -1), -9 - long, z + 1, DOT if i % 2 else GREEN2, f.tail)
     return f
 
 
@@ -629,5 +603,5 @@ def atlantyda():
 FISH = soft({"starybut": starybut, "osciak": osciak, "moneciak": moneciak, "klucznik": klucznik, "kranik": kranik,
         "siekiernik": siekiernik, "smutas": smutas, "swietlik": swietlik, "ogorek": ogorek, "polykacz": polykacz,
         "zmijowiec": zmijowiec, "duszek": duszek, "lodzik": lodzik, "amfornik": amfornik, "butelkowiec": butelkowiec,
-        "nurek": nurek, "mimik": mimik, "gorgona": gorgona, "nakrecana": nakrecana, "gladiator": gladiator,
-        "krakenek": krakenek, "kapitan": kapitan, "posejdon": posejdon, "atlantyda": atlantyda})
+        "nurek": nurek, "mimik": mimik, "nakrecana": nakrecana, "gladiator": gladiator,
+        "krakenek": krakenek, "kapitan": kapitan, "posejdon": posejdon, "atlantyda": atlantyda}) | {name: RARE[name] for name in ("gorgona",)}

@@ -181,7 +181,13 @@ final class Market implements Part, Listener {
             box.setInteractionHeight(2.5f);
             box.setResponsive(true);
         }));
-        stall.things.add(world.spawn(at.clone().add(0, name(stall.figure), 0), TextDisplay.class, label -> {
+        // Before the counter and not over it: the roof of the harbour hid the first line for whoever comes from the
+        // pier.
+        boolean roofed = stall.stand.role() == Isle.Role.RYBAK && stall.stand.island() == Island.PORT;
+        Location sign = roofed
+                ? at.clone().add(at.getDirection().multiply(1.2)).add(0, 2.6, 0)
+                : at.clone().add(0, name(stall.figure), 0);
+        stall.things.add(world.spawn(sign, TextDisplay.class, label -> {
             label.setPersistent(false);
             label.text(Texts.text(name(stall.stand.role())));
             label.setBillboard(Display.Billboard.VERTICAL);

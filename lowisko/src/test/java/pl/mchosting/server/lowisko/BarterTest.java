@@ -236,13 +236,23 @@ class BarterTest {
     }
 
     @Test
+    void aBoatFromAFriendOpensNoBiggerGift() {
+        rich(ala, 1_000_000);
+        barter.pay(barter.one, Allowance.most(Island.PORT), 0);
+        assertTrue(done(0));
+        knows(olek, Island.MIASTO);
+        assertEquals(0, Journal.read(olek.write()).journal().allowance.left(TODAY, olek.farthest()));
+        assertEquals(Allowance.most(Island.MIASTO), olek.allowance.left(TODAY + 1, olek.farthest()));
+    }
+
+    @Test
     void whoHasSeenMoreMayGetMore() {
-        assertEquals(10_000, Allowance.most(Island.PORT));
-        assertEquals(400_000, Allowance.most(Island.MIASTO));
+        assertEquals(5_000, Allowance.most(Island.PORT));
+        assertEquals(200_000, Allowance.most(Island.MIASTO));
 
         rich(ala, 1_000_000);
         knows(olek, Island.MIASTO);
-        barter.pay(barter.one, 400_000, 0);
+        barter.pay(barter.one, 200_000, 0);
         assertTrue(barter.problem().isEmpty());
     }
 
@@ -280,7 +290,7 @@ class BarterTest {
 
     @Test
     void theDayIsSaved() {
-        ala.allowance.add(TODAY, 700);
+        ala.allowance.add(TODAY, 700, Island.PORT);
         Journal read = Journal.read(ala.write()).journal();
         assertEquals(Allowance.most(Island.PORT) - 700, read.allowance.left(TODAY, Island.PORT));
         assertEquals(

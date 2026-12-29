@@ -3,6 +3,7 @@ import math
 
 import lowisko_smooth as smooth
 from lowisko import EYE, SIDES, Fish
+from lowisko_fish_rzadkie import RARE
 
 
 def bands(*rows):
@@ -257,8 +258,8 @@ def osmiorniczka():
     f = Fish(0)
     pink, light, deep = "#ff9ec8", "#ffd4e6", "#ff74ae"
     f.hull([(-7, 0, 8, 5), (-6, -2, 10, 7), (-3, -2, 11, 7), (4, -1, 10, 6), (6, 1, 8, 4)], 7, [(-9, pink)], "#ffb8d8", light, soft=2)
-    f.disc(8.6, 11, 2.4, 5, .6, deep, "x", 2, mirror=True, turn=0)  # ears like those of an elephant
-    f.disc(9.3, 11, 2.4, 3.4, .25, light, "x", 1, mirror=True)
+    f.disc(6.6, 10.4, 2.4, 5, .6, deep, "x", 2, mirror=True, turn=0)  # ears like those of an elephant
+    f.disc(7.3, 10.4, 2.4, 3.4, .25, light, "x", 1, mirror=True)
     f.disc(0, -2.6, 0, 6, 1, deep, ends=1, tail=True)
     f.disc(0, -4.2, 0, 7.4, .8, pink, tail=True)
     for i in range(8):  # its arms roll up at their ends
@@ -365,7 +366,7 @@ def lisciasty():
         f.ray(at(0), at(long * .4), 1.2, leaf[0], .8, tail)
         f.ray(at(long * .3), at(long * .86), 3.8, leaf[1], .9, tail)
         f.ray(at(long * .8), at(long * 1.06), 2.4, leaf[0], .7, tail)
-        f.ray(at(long * .3), at(long * .9), .8, light, 1.1, tail)
+        f.ray(at(long * .3), at(long * .9), .8, light, 1.26, tail)
     for spot in ((-9, 10, 105, 8), (-4, 3, 62, 10), (2, 2.4, 52, 10), (-5, .6, -128, 9), (-1, -2, -100, 9.6), (5, -1.4, -66, 9)):
         branch(*spot)
     for spot in ((9, .4, 42, 9), (12, -4, -74, 7.4), (16, -5, 10, 7)):
@@ -399,47 +400,6 @@ def bokser():
         f.card((x - side * 5.4, y - .4, z - 2.4), (x - side * 3.4, y + 2.6, z + 2), "#d9202f", SIDES, True, False)
         f.disc(x, y, z + 3.8, 3.2, 1.3, "#ffffff", "z", 2, True)
         f.card((x + side * 4.3, y + .2, z - 1.8), (x + side * 4.5, y + 1.6, z + .4), "#ffd0d0", ("east", "west"), True, False)
-    return f
-
-
-def perloplaw():
-    f = Fish(-2)
-    rib, deep, pink = ("#b48ae0", "#c9a4f0"), "#8a5cc0", "#ffc4dc"
-    ways = [math.radians(v) for v in (-66, -44, -22, 0, 22, 44, 66)]
-    hinge, high = (0, -3.4, 9), 15  # two fans of ribs, one lies and the other stands open
-    f.web([hinge] * 7, [(high * math.sin(a), -4, 9 - 19.4 * math.cos(a) * (.94 + .06 * math.cos(a))) for a in ways], 6.4, rib, deep, thick=2.4, roll=90, tip=.12)
-    f.disc(0, -2.2, -1.4, 8.6, .5, pink, ends=1)
-    f.disc(0, -1.9, -1.4, 6.4, .5, "#fff0f7", ends=1)
-    f.web([(0, -3.4, 12.6)] * 7, [(high * math.sin(a), -3.4 + 21 * math.cos(a) * (.94 + .06 * math.cos(a)), 14.4) for a in ways], 6.4, rib, deep, thick=2, roll=90, tip=.12)
-    f.disc(0, 6.4, 11.4, 8, .5, pink, "z", 1)
-    f.disc(0, 6.4, 11, 6, .5, "#fff0f7", "z", 1)
-    f.ray((-5, -3.2, 11), (5, -3.2, 11), 3.4, deep, 5)
-    f.hull([(-7, 0, 6, 3), (-6, -2, 8, 5), (-4, -2, 8, 6), (0, -2, 8, 5), (2, 0, 6, 3)], 3, [(-9, "#fff6fc*8")], part=f.tail, soft=2)
-    f.eye(1.6, -6, 3.8, "#ffd9ea", tail=True)
-    f.mark(-.4, -5.4, .8, -3.4, "#ff9ec4", tail=True)
-    f.card((-1, 1.2, -7.1), (1, 2, -7), "#c23a6e", ("north",), True, False)
-    return f
-
-
-def samoglow():
-    f = Fish(6)
-    f.hull([(-13, -4, 3, 2), (-12, -6, 6, 3), (-9, -9, 9, 4), (-5, -11, 11, 4), (3, -9, 9, 4), (5, -6, 6, 3)], 6,
-           [(4, "#5a9ce8"), (-2, "#8accff"), (-6, "#c0ecff"), (-12, "#f8ffff")], "#3f70c8", soft=2)
-    for y, z, big in ((5.6, -5, 1.8), (7, -1, 1.4), (4.4, 1, 1.6), (1.6, 3, 1.2), (.8, -.6, 1.3)):
-        f.mark(y, z, y + big, z + big, "#e4f6ff")
-    fin, tip = ("#4f88dc", "#639cec"), "#b4e4ff"
-    for s in (1, -1):  # it swims with these two, it has no real tail
-        f.web([(1, 8 * s), (5, 6 * s)], [(6.6, 21 * s), (9.4, 19 * s)], [4, 4.4], fin, tip, True)
-    f.web([(5, 5), (5, 2.5), (5, 0), (5, -2.5), (5, -5)], [(9, 7), (10, 3.4), (10.4, 0), (10, -3.4), (9, -7)], 3.6, fin, tip, True, thick=2.4)
-    f.card((-1.8, -2, -15), (1.8, .6, -12.8), "#c0e2f4", SIDES, mirror=False)
-    f.card((-1, -1.1, -15.1), (1, -.3, -15), "#8a3f5a", ("north",), mirror=False)
-    f.paddles(-1.4, -2.6, 6, 2.6, fin, tip, out=.9)
-    f.eye(.4, -10.4, 4, "#ffffff")
-    f.mark(-2, -8, -.6, -5.6, "#ff9eb8")
-    f.mark(3.2, -10.6, 4.6, -6.2, "#3f70c8", out=.95)  # a sleepy eyelid
-    f.card((4.1, -6.4, -3), (5.1, -4.4, .4), "#ffd84a", SIDES)  # a small friend cleans it
-    f.card((4.3, -6.8, .4), (4.8, -4, 1.8), "#ff9a3a", SIDES)
-    f.card((5.1, -5.4, -2.4), (5.2, -4.6, -1.6), EYE, ("east",))
     return f
 
 
@@ -500,39 +460,9 @@ def rafogrzbiet():
     return f
 
 
-def perlowysmok():
-    f = Fish(9)
-    white, pink, rose, gold = ("#ffffff", "#f4f0ff"), "#ffc9de", "#ff7fb8", "#ffcb42"
-    line = [(-13, 8, 5.4, 5), (-10.4, 4, 5.8, 5.2), (-7, -1, 6, 5.4), (-2.4, -4.6, 6.2, 5.6), (2.4, -4, 6, 5.4), (6, -.4, 5.6, 5), (9, 3.4, 5.2, 4.6), (13, 5.6, 4.6, 4),
-            (17, 3.4, 3.6, 3.2), (20.4, -.4, 2.6, 2.4)]
-    f.snake(line, white, pink, (rose, 1.6), share=.3)
-    for z, y, turn, tail in ((-7.6, 4, -50, False), (-1.4, .4, -10, False), (4.6, 4, 50, False), (10.6, 9.4, 30, True), (16.6, 8, -30, True)):  # golden thorns along its back
-        a = math.radians(turn + 90)
-        f.ray((z, y - 1), (z + 2.6 * math.cos(a) + 1, y + 2.4 * math.sin(a)), 1.4, gold, 1.4, tail)
-    f.card((-3.6, 6, -19), (3.6, 12, -12), "#ffffff", SIDES, mirror=False)  # its head
-    f.card((-2.8, 7.4, -23), (2.8, 10, -18), "#ffffff", SIDES, mirror=False)
-    f.card((-2.9, 9.6, -23.4), (2.9, 10.8, -21), pink, SIDES, mirror=False)
-    f.card((-2.4, 5, -22), (2.4, 6.4, -17), pink, SIDES, mirror=False)
-    f.card((-2.2, 6.3, -21.6), (2.2, 7.5, -18), "#d9466e", ("north", "east", "west"), mirror=False)
-    f.ray((2.4, 11.4, -14.4), (3.6, 19.6, -12), 1.2, gold, 1.2, mirror=True)  # antlers
-    f.ray((2.9, 15, -13.4), (4, 18, -16.6), 1, gold, 1, mirror=True)
-    f.ray((3.2, 17, -12.8), (4.4, 20.6, -9.8), 1, gold, 1, mirror=True)
-    f.ray((2.6, 9, -22.6), (4.6, 5.4, -23), .7, "#ffb01f", .7, mirror=True)  # whiskers
-    f.ray((4.6, 5.4, -23), (5, 1.4, -20.6), .6, "#ffb01f", .6, mirror=True)
-    f.web([(2.8, 10.6, -13), (2.8, 9, -12.6), (2.8, 7.4, -12.4)], [(5, 14, -8), (5.6, 10.4, -6.6), (5, 6.8, -7)], 2.4, (rose, "#ff9cca"), gold, mirror=True)
-    f.eye(7.6, -18, 3.8, "#4ff0d0")
-    f.hull([(-18, -7, -3, 2), (-17, -8, -2, 3), (-13, -7, -3, 2)], -12, [(-24, "#fff4fb*15")])  # the pearl it guards
-    f.ray((2.4, -1.4, -7), (4.4, -3.4, -12), 1.6, pink, 1.6, mirror=True)
-    f.ray((4.2, -3.2, -11.6), (3, -4.4, -16), 1.1, gold, 1.1, mirror=True)
-    f.ray((2.4, -5, 2), (4, -10.4, 3), 1.8, pink, 1.8, mirror=True)
-    f.ray((4, -10.6, 3.4), (4, -10.8, -.4), 1.2, gold, 1.8, mirror=True)
-    f.web([(19.6, .4), (20, 0), (20, -.8)], [(22.6, 8), (23, 2.4), (22, -7)], [2.6, 3, 2.6], (gold, rose), "#fff0a0", True, thick=2)
-    return f
-
-
 FISH = {"blazenek": blazenek, "pokolec": pokolec, "chetonik": chetonik, "kosterka": kosterka, "trabka": trabka,
         "rozgwiazda": rozgwiazda, "jezowiec": jezowiec, "rogatnica": rogatnica, "ananasek": ananasek,
         "papugoryba": papugoryba, "zolwik": zolwik, "langusta": langusta, "osmiorniczka": osmiorniczka,
         "wstaznik": wstaznik, "ustnik": ustnik, "skrzydlica": skrzydlica, "mandaryn": mandaryn, "lisciasty": lisciasty,
-        "bokser": bokser, "perloplaw": perloplaw, "samoglow": samoglow, "bojownik": bojownik,
-        "rafogrzbiet": rafogrzbiet, "perlowysmok": perlowysmok}
+        "bokser": bokser, "perloplaw": RARE["perloplaw"], "samoglow": RARE["samoglow"], "bojownik": bojownik,
+        "rafogrzbiet": rafogrzbiet, "perlowysmok": RARE["perlowysmok"]}

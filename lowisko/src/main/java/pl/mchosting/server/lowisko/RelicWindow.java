@@ -63,6 +63,9 @@ final class RelicWindow extends Window {
         art.text(WindowArt.Size.M, 133, 13, "Znalezione " + found + " z " + all, WindowArt.WHITE);
         art.picture("tor_strony", 146, 13);
         art.bar("strona", 147, 14, 148 * found / all, 0xFFC93C);
+        if (!journal.hoard.complete()) {
+            art.text(WindowArt.Size.S, 156, 13, "Mapy skarbów sprzedaje pirat.", WindowArt.SOFT);
+        }
         if (journal.hoard.complete()) {
             art.text(WindowArt.Size.S, 166, 13, "Cała kolekcja! Tytuł: " + Loot.TITLE, WindowArt.GREEN);
             art.text(WindowArt.Size.S, 176, 13, "W skrzyniach jest teraz więcej muszelek.", WindowArt.SOFT);

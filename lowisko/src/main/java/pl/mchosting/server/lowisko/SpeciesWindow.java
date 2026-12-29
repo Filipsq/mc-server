@@ -19,6 +19,9 @@ final class SpeciesWindow extends Window {
 
     private static final int BEFORE = 46;
 
+    /** The colours of the rows of {@link #notes}. */
+    private static final int[] COLOURS = {WindowArt.WHITE, WindowArt.WHITE, WindowArt.SOFT, WindowArt.GOLD};
+
     private final Species species;
     private final List<Species> page;
     private final Set<Version> versions;
@@ -63,9 +66,8 @@ final class SpeciesWindow extends Window {
         art.picture("o_rybie", 143, 7);
         List<String> notes = notes(journal, species);
         for (int i = 0; i < notes.size(); i++) {
-            art.text(WindowArt.Size.S, 146 + i * 10, 13, notes.get(i), i < 2 ? WindowArt.WHITE : WindowArt.SOFT);
+            art.text(WindowArt.Size.S, 146 + i * 10, 13, notes.get(i), COLOURS[i]);
         }
-        art.text(WindowArt.Size.S, 176, 13, KlaserWindow.total(journal), WindowArt.GOLD);
     }
 
     private void field(WindowArt art, Version version) {
@@ -85,7 +87,7 @@ final class SpeciesWindow extends Window {
         return version == Version.ZWYKLA ? "zwykła cena" : version.worth() + " × cena";
     }
 
-    /** Its record, where it bites and what is still to do. */
+    /** Its record, where it bites, what is still to do, and a friendly line about a fish the player knows. */
     static List<String> notes(Journal journal, Species species) {
         Set<Version> versions = journal.album.versions(species);
         String record = "Jeszcze nie trafiła na Twoją wędkę.";
@@ -100,8 +102,10 @@ final class SpeciesWindow extends Window {
                 ? "Złów ją, żeby poznać jej nazwę."
                 : versions.size() == Version.values().length
                         ? "Komplet! Masz ją w każdej wersji."
-                        : "Łów ją dalej, inne wersje też wezmą.";
-        return List.of(record, where, next);
+                        : journal.klaser.left(species) == 1
+                                ? "Następna z morza to nowa wersja!"
+                                : "Na morzu najdalej " + journal.klaser.left(species) + ". to nowa wersja.";
+        return List.of(record, where, next, versions.isEmpty() ? KlaserWindow.total(journal) : Quips.line(species));
     }
 
     @Override

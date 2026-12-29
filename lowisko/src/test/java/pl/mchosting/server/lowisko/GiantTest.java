@@ -67,14 +67,15 @@ final class GiantTest {
         assertEquals(beginner * Island.FIORD.worth / Island.PORT.worth, Giant.LEWIATAN.pays(journal));
         assertEquals(own, Giant.MANTA.pays(journal), "those of an island always pay the same");
         journal.giants.put(Giant.MANTA, 600);
-        assertEquals(own / 5, Giant.MANTA.pays(journal));
+        assertEquals(own * Giant.AGAIN / 100, Giant.MANTA.pays(journal));
     }
 
     @Test
     void theHarpoonAndTheWinchMakeItShorter() {
         Journal journal = new Journal();
         assertEquals(1, Giant.TUNCZYK.tires(journal));
-        assertEquals(0.6, Giant.PLETWAL.tires(journal), 1e-9);
+        assertEquals(0.8, Giant.PLETWAL.tires(journal), 1e-9);
+        assertEquals(0.75, Giant.LEWIATAN.tires(journal), 1e-9, "a small rod is no reason to lose after ten minutes");
         journal.upgrades.put(Upgrade.WYCIAGARKA, 4);
         journal.rod = Rod.WIELORYBNIKA;
         assertEquals(1.9, Giant.ORKA.tires(journal), 1e-9);
@@ -158,5 +159,12 @@ final class GiantTest {
         assertEquals("420 kg", Photo.weight(420));
         assertEquals("4,2 t", Photo.weight(4_200));
         assertEquals("150 t", Photo.weight(150_000));
+    }
+
+    @Test
+    void aFriendWhoOnlyWatchesCostsNothing() {
+        assertTrue(Bout.counts(false, 1), "alone every round counts");
+        assertTrue(Bout.counts(true, 3), "and so does it for those who help");
+        assertFalse(Bout.counts(false, 2), "but not for somebody who has not helped yet");
     }
 }

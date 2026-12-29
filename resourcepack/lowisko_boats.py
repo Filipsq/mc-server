@@ -432,7 +432,7 @@ def winch(level):
             for turn in (0, 45, 90, 135):
                 p.slat((x - .15, y - r * 1.25, -r * .52), (x + .15, y + r * 1.25, r * .52), side, (turn, 0, 0), sides=("east", "west"))
         p.bar((w + 1, y, 0), (w + 1.7, y, 0), .6, .6, IRON_DARK, sides=("up", "north", "south", "down"))
-        p.bar((w + 1.6, y - .3, 0), (w + 1.6, y + 2.6, 0), .6, .6, IRON_LIGHT)
+        p.bar((w + 1.6, y - .36, 0), (w + 1.6, y + 2.6, 0), .72, .72, IRON_LIGHT)
         p.slat((w + 1.2, y + 2.2, -.4), (w + 2.8, y + 3, .4), "#d8402f")
         if level:
             high, far = 13 + level * 3, -10 - level * 2

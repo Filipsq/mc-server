@@ -63,6 +63,14 @@ final class Cheer {
         return LIFTED - PULLS * heavy;
     }
 
+    /**
+     * Pixels between the feet, with the one ahead that is farther from the eyes: they look from the side of the fish, and the other
+     * way around one leg hides the other.
+     */
+    private double stride(double wide) {
+        return side * wide;
+    }
+
     /** Whether it moves faster than somebody who fights: until the fish lies in its hand. */
     boolean quick() {
         return tick < arrives + CALM;
@@ -99,7 +107,7 @@ final class Cheer {
                 0,
                 crouches ? 4.5 : 0,
                 1,
-                9,
+                stride(9),
                 -side * 20,
                 74,
                 6,
@@ -112,7 +120,8 @@ final class Cheer {
 
     /** It goes down into the knees and looks where the fish is. */
     private void waits(Stance stance) {
-        stance.take(new Stance.Pose(2, side * 8, 0, 3.4, 0.2, 9.5, side * 34, 112, 5, 2, 18, -side * 5.5, side * 26));
+        stance.take(new Stance.Pose(
+                2, side * 8, 0, 3.4, 0.2, stride(9.5), side * 34, 112, 5, 2, 18, -side * 5.5, side * 26));
         stance.holds(side, new Vector3f(-side * PALM, (float) hand - 1, BEFORE));
     }
 
@@ -129,7 +138,7 @@ final class Cheer {
                 side * (sinks * 1.3 - leans) + sways * 2.5,
                 0.8 + 1.4 * heavy + Math.max(0, sinks) * 0.9 + 0.4 * Math.abs(sways),
                 0.3 + sways * 0.4,
-                8.5,
+                stride(8.5),
                 side * 34,
                 114 + sways * 4 + sinks * 1.5,
                 5,

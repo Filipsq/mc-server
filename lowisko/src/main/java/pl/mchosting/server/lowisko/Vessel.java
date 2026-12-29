@@ -48,6 +48,18 @@ final class Vessel {
     /** The same for a boat at its berth, which only rocks: fifty of them lie in a harbour. */
     private static final int REST = 20;
 
+    /**
+     * The same for a boat that lies still on the sea, as it does while its crew fishes: it only rocks, so slowly that nobody can
+     * tell the difference. Its flag and its animals keep to the usual beat.
+     */
+    private static final int DRIFT = 10;
+
+    /** The same for an animal on such a boat while it only breathes and looks around. */
+    private static final int DOZE = 6;
+
+    /** Ticks without any way or turn until it drifts. */
+    private static final int STILL = 40;
+
     /** Ticks at the berth until it lies still. */
     private static final int CALM = 60;
 
@@ -74,6 +86,11 @@ final class Vessel {
     private final List<ItemDisplay> pieces = new ArrayList<>();
     private final List<Fixed> trophies = new ArrayList<>();
     private final List<Mascot> mascots = new ArrayList<>();
+
+    /** Blocks from the eyes to an animal that can be stroked, and how far beside it one may look, in radians. */
+    private static final double PAT = 5;
+
+    private static final double NEAR_ENOUGH = 0.3;
 
     /** What the boat shows now. */
     private Dress dress;
@@ -137,6 +154,9 @@ final class Vessel {
     private boolean seating;
     private boolean moored;
     private int calm;
+    private int still;
+    private boolean drifts;
+    private double headed;
 
     Vessel(Plugin plugin, World world, UUID owner, Boat boat, Dress dress, Hull hull) {
         this.plugin = plugin;
@@ -235,6 +255,7 @@ final class Vessel {
             hang(now);
         }
         trophies.forEach(one -> one.display.setBrightness(new Display.Brightness(lamp, 15)));
+        wake();
         if (before == null || !before.animals().equals(now.animals())) {
             settle(now.animals());
         }
@@ -270,6 +291,27 @@ final class Vessel {
     }
 
     /**
+     * Somebody aboard strokes an animal they look at. It enjoys that, and nothing else comes of it.
+     *
+     * @return false if there is none before their eyes
+     */
+    boolean pat(Player player) {
+        Location eye = player.getEyeLocation();
+        for (Mascot mascot : mascots) {
+            Vector3f paws = mascot.place();
+            Location middle = at(paws.x, paws.y + 0.4, paws.z);
+            Vector way = middle.toVector().subtract(eye.toVector());
+            if (way.length() < PAT && way.angle(eye.getDirection()) < NEAR_ENOUGH) {
+                mascot.cheer();
+                world.spawnParticle(Particle.HEART, middle.add(0, 0.6, 0), 3, 0.25, 0.15, 0.25, 0);
+                Sounds.calls(middle, mascot.animal, 0.6f);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Somebody aboard stands up to fight with a fish: an animal that sits where they will stand, or where they run along, takes
      * their seat, and all of them look on.
      */
@@ -289,8 +331,8 @@ final class Vessel {
     }
 
     /** The fight is over, and everybody goes to their own place. */
-    void settleDown() {
-        mascots.forEach(Mascot::back);
+    void settleDown(boolean now) {
+        mascots.forEach(mascot -> mascot.back(now));
     }
 
     /** Takes down what hung on it and hangs up these. */
@@ -380,12 +422,59 @@ final class Vessel {
         screw += Math.clamp(hull.ahead() * 76, -WHIRL, WHIRL);
         flown += Math.abs(hull.ahead()) * 0.4;
         for (int i = 0; i < seats.length; i++) {
-            // Whoever rides it stays on it.
-            seats[i].teleport(place(i));
+            // Whoever rides it stays on it. An empty seat is not seen: it only has to be near for a click.
+            if (i == 0 || riders[i] != null || ticks % (drifts ? DRIFT : BEAT) == 0) {
+                seats[i].teleport(place(i));
+            }
+        }
+        settles();
+        if (drifts && ticks % DRIFT == 0) {
+            pose(DRIFT, Rhythm.SLOW);
         }
         if (ticks % BEAT == 0) {
-            pose(1);
+            pose(1, drifts ? Rhythm.QUICK : Rhythm.ALL);
         }
+    }
+
+    /** Notices when it lies still and when it does not any more. */
+    private void settles() {
+        boolean quiet = floats()
+                && !rushes()
+                && Math.abs(hull.ahead()) < 0.01
+                && Math.abs(hull.yaw() - headed) < 0.05
+                && shake < 0.01;
+        headed = hull.yaw();
+        still = quiet ? still + 1 : 0;
+        if (!quiet) {
+            wake();
+        } else if (still == STILL) {
+            drifts = true;
+            slow(DRIFT);
+            pose(DRIFT, Rhythm.SLOW);
+        }
+    }
+
+    /** It is about to move again: from now on all of it is shown at the usual beat. */
+    private void wake() {
+        still = 0;
+        if (drifts) {
+            drifts = false;
+            slow(GLIDE);
+        }
+    }
+
+    /** Ticks in which the games of the players follow whatever only rocks with the boat. */
+    private void slow(int ticks) {
+        for (int i = 0; i < pieces.size(); i++) {
+            if (!flutters(i)) {
+                pieces.get(i).setInterpolationDuration(ticks);
+            }
+        }
+        trophies.forEach(one -> one.display.setInterpolationDuration(ticks));
+    }
+
+    private boolean flutters(int piece) {
+        return look.pieces().get(piece).motion() == BoatLook.Motion.FLAG;
     }
 
     // ---------------------------------------------------------------- at the berth
@@ -406,6 +495,7 @@ final class Vessel {
             calm++;
             lead(new Glide.Pose(hull.x(), hull.z(), hull.yaw()));
             if (calm == CALM) {
+                wake();
                 pace(REST);
             }
             return;
@@ -419,13 +509,14 @@ final class Vessel {
     /** The captain sails on. */
     void castOff() {
         moored = false;
+        wake();
         pace(GLIDE);
     }
 
     private void pace(int ticks) {
         pieces.forEach(piece -> piece.setInterpolationDuration(ticks));
         trophies.forEach(one -> one.display.setInterpolationDuration(ticks));
-        mascots.forEach(mascot -> mascot.body.displays().forEach(one -> one.setInterpolationDuration(ticks)));
+        mascots.forEach(mascot -> mascot.pace(ticks));
     }
 
     /** A sprint begins: the bow lifts and the boat leaps ahead; with a turbo on it is not far to the speed of a sprint. */
@@ -487,12 +578,26 @@ final class Vessel {
         return new Location(world, hull.x() + at.x, WATER + height() + at.y, hull.z() + at.z, 0, 0);
     }
 
+    /** Which parts get a new pose: those that only rock, those that move by themselves too, or both. */
+    private enum Rhythm {
+        ALL,
+        SLOW,
+        QUICK
+    }
+
     private void pose(int ahead) {
+        pose(ahead, Rhythm.ALL);
+    }
+
+    private void pose(int ahead, Rhythm which) {
         // The place is followed by a third of the way in every tick and the pose by thirds from beat to beat: one
         // tick ahead both are shown equally late.
         Quaternionf turned = turned(ahead);
         Vector3f captain = look.seats().getFirst();
         for (int i = 0; i < pieces.size(); i++) {
+            if (which != Rhythm.ALL && flutters(i) != (which == Rhythm.QUICK)) {
+                continue;
+            }
             BoatLook.Piece piece = look.pieces().get(i);
             Vector3f joint = turned.transform(new Vector3f(piece.joint()).sub(captain));
             Quaternionf own = new Quaternionf(turned).mul(motion(piece.motion()));
@@ -510,7 +615,7 @@ final class Vessel {
             display.setInterpolationDelay(0);
             display.setTransformation(new Transformation(joint, own, size, new Quaternionf()));
         }
-        for (Fixed one : trophies) {
+        for (Fixed one : which == Rhythm.QUICK ? List.<Fixed>of() : trophies) {
             Mount mount = one.mount;
             one.display.setInterpolationDelay(0);
             one.display.setTransformation(new Transformation(
@@ -519,8 +624,19 @@ final class Vessel {
                     new Vector3f(mount.scale()),
                     new Quaternionf()));
         }
+        if (which == Rhythm.SLOW) {
+            return;
+        }
         int since = moored && calm >= CALM ? REST : BEAT;
-        mascots.forEach(mascot -> mascot.pose(turned, captain, since));
+        for (Mascot mascot : mascots) {
+            // Beside a line that waits an animal mostly sits there and breathes: that needs fewer pictures.
+            boolean dozes = drifts && since == BEAT && !mascot.lively();
+            if (dozes && ticks % DOZE != 0) {
+                continue;
+            }
+            mascot.pace(dozes ? DOZE : since == REST ? REST : GLIDE);
+            mascot.pose(dozes ? turned(DOZE) : turned, captain, dozes ? DOZE : since);
+        }
     }
 
     /** A place on the boat in the world: blocks to the left, up from the water, and ahead of the middle. */

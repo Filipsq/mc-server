@@ -98,17 +98,18 @@ final class KlaserTest {
     /** Only a kind that is known gets help, the commonest version comes first, and a full set needs none. */
     @Test
     void helpBringsWhatIsMissing() {
+        Klaser klaser = new Klaser();
         Album album = new Album();
         Random random = new Random(5);
         Fish mythic = Fish.of(Species.PLASZCZKA, Optional.empty(), random);
         for (int i = 0; i < 100; i++) {
-            assertSame(mythic, Klaser.helps(mythic, album, random));
+            assertSame(mythic, klaser.helps(mythic, album, random));
         }
         for (Version version : Version.values()) {
             album.add(Page.PORT, "plaszczka", 1000, Optional.ofNullable(version.mutation));
             Set<Optional<Mutation>> seen = new HashSet<>();
             for (int i = 0; i < 200; i++) {
-                seen.add(Klaser.helps(mythic, album, random).mutation());
+                seen.add(klaser.helps(mythic, album, random).mutation());
             }
             int next = version.ordinal();
             assertEquals(
@@ -117,5 +118,32 @@ final class KlaserTest {
                             : Set.of(Optional.empty(), Optional.of(Mutation.values()[next])),
                     seen);
         }
+    }
+
+    /** Nobody waits for ever: after so many of its kind the next version is certain, and the count survives a restart. */
+    @Test
+    void theNextVersionComesInTheEnd() {
+        Species common = Species.of(Island.PORT, Rarity.ZWYKLA).getFirst();
+        Journal journal = new Journal();
+        journal.land(Island.PORT, Fish.of(common, Optional.empty(), new Random(1)));
+        assertEquals(100, journal.klaser.left(common));
+        for (int i = 0; i < 99; i++) {
+            journal.land(Island.PORT, Fish.of(common, Optional.empty(), new Random(i)));
+        }
+        Journal again = Journal.read(journal.write()).journal();
+        assertEquals(1, again.klaser.left(common));
+        Fish next = again.klaser.helps(Fish.of(common, Optional.empty(), new Random(2)), again.album, new Random(3));
+        assertEquals(Optional.of(Mutation.BLYSZCZACA), next.mutation());
+        // Also when a version bites that the player has already: the promise is for a new one.
+        again.land(Island.PORT, Fish.of(common, Optional.of(Mutation.ZLOTA), new Random(4)));
+        for (int i = 0; i < 99; i++) {
+            again.land(Island.PORT, Fish.of(common, Optional.empty(), new Random(i)));
+        }
+        Fish old = Fish.of(common, Optional.of(Mutation.ZLOTA), new Random(5));
+        assertEquals(
+                Optional.of(Mutation.BLYSZCZACA),
+                again.klaser.helps(old, again.album, new Random(3)).mutation());
+        again.land(Island.PORT, next);
+        assertEquals(100, again.klaser.left(common));
     }
 }

@@ -122,7 +122,16 @@ final class Tussle {
     private static final int TIRED = 46;
 
     /** Ticks between the first and the last click of somebody who is really fast; a held button is slower. */
-    private static final int FAST = 19;
+    private static final int FAST = 22;
+
+    /** The game clicks every four ticks for somebody who only holds the button: that is never perfect. */
+    private static final int HELD = 23;
+
+    /** Degrees in one tick below which the hand rests. */
+    private static final double CALM = 1.5;
+
+    /** Ticks after an order in which a click still belongs to what was before. */
+    private static final int BEFORE = 4;
 
     /** {@link Power#MROZ}: every so many orders the fish is frozen. */
     private static final int FROST = 3;
@@ -163,6 +172,16 @@ final class Tussle {
     private double x;
     private double y;
     private int wrong;
+    /** The last move of the hand, and whether what it does now has begun after the order and after the last wrong swing. */
+    private double lastX;
+
+    private double lastY;
+    private boolean fresh;
+    /** Another button was clicked than the one that is asked for. */
+    private boolean fumbles;
+    /** A nervous click before the ring was there; the first one is forgiven. */
+    private boolean nervous;
+
     private double gauge;
     private boolean holding;
     private boolean again;
@@ -229,6 +248,15 @@ final class Tussle {
         since++;
         won = false;
         pulled = false;
+        boolean rests = Math.hypot(hand.right(), hand.up()) < CALM || hand.right() * lastX + hand.up() * lastY < 0;
+        if (rests && !fresh) {
+            // A new swing begins: what the hand did before does not hold it back.
+            fresh = true;
+            x = 0;
+            y = 0;
+        }
+        lastX = hand.right();
+        lastY = hand.up();
         x = x * FORGETS + hand.right();
         y = y * FORGETS + hand.up();
         switch (phase) {
@@ -292,6 +320,9 @@ final class Tussle {
         x = 0;
         y = 0;
         wrong = 0;
+        fresh = Math.hypot(lastX, lastY) < CALM;
+        fumbles = false;
+        nervous = false;
         gauge = 0;
         holding = false;
         again = false;
@@ -326,6 +357,10 @@ final class Tussle {
 
     /** Null as long as nothing is decided. */
     private Grade follow(Hand hand) {
+        boolean other = order == Order.STRIKE
+                ? hand.reeled()
+                : order == Order.REEL ? hand.struck() : hand.struck() || hand.reeled();
+        fumbles |= other && since > BEFORE + hand.late();
         return switch (order) {
             case LEFT, RIGHT, UP, DOWN -> swing(hand);
             case HOLD -> hold(hand);
@@ -336,7 +371,8 @@ final class Tussle {
 
     private Grade swing(Hand hand) {
         double way = Math.hypot(x, y);
-        if (way >= FLICK) {
+        // Who turns the mouse in circles does not swing: a swing begins with a hand that rests or turns back.
+        if (way >= FLICK && fresh) {
             if ((x * order.x + y * order.y) / way > 0.6) {
                 return quick(hand.late()) ? Grade.PERFECT : Grade.GOOD;
             }
@@ -348,6 +384,8 @@ final class Tussle {
             if (since > 5) {
                 wrong++;
             }
+            // The rest of a wrong swing is no second mistake.
+            fresh = false;
             x = 0;
             y = 0;
             if (wrong > 1) {
@@ -358,7 +396,7 @@ final class Tussle {
     }
 
     private boolean quick(int late) {
-        return since - late <= QUICK * softer() + early() / 2.0 && wrong == 0;
+        return since - late <= QUICK * softer() + early() / 2.0 && wrong == 0 && !fumbles;
     }
 
     /** Whether a swing would still be perfect. */
@@ -377,7 +415,7 @@ final class Tussle {
             holding = false;
             double seen = gauge - hand.late() / (double) FULL;
             if (seen >= STRONG) {
-                return seen >= GOLD && seen <= golden() && !again ? Grade.PERFECT : Grade.GOOD;
+                return seen >= GOLD && seen <= golden() && !again && !fumbles ? Grade.PERFECT : Grade.GOOD;
             }
             // Let go much too early: the fish pulls the line out again.
             again |= seen > 0.15;
@@ -393,12 +431,17 @@ final class Tussle {
                 // A nervous finger, long before the ring is there.
                 return null;
             }
+            if (off < -NEAR * softer() && !nervous) {
+                nervous = true;
+                again = true;
+                return null;
+            }
             if (Math.abs(off) > NEAR * softer()) {
                 return Grade.MISSED;
             }
             again |= Math.abs(off) > SHARP * softer() + 0.5;
             beat++;
-            return beat < beats ? null : again ? Grade.GOOD : Grade.PERFECT;
+            return beat < beats ? null : again || fumbles ? Grade.GOOD : Grade.PERFECT;
         }
         return off > NEAR * softer() ? Grade.MISSED : null;
     }
@@ -415,7 +458,7 @@ final class Tussle {
             }
             turns++;
             if (turns >= TURNS) {
-                return since - first <= FAST * softer() ? Grade.PERFECT : Grade.GOOD;
+                return since - first <= Math.min(HELD, FAST * softer()) && !fumbles ? Grade.PERFECT : Grade.GOOD;
             }
         }
         return since - hand.late() < TIRED ? null : turns >= ENOUGH ? Grade.GOOD : Grade.MISSED;

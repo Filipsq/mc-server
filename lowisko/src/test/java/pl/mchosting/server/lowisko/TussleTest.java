@@ -125,7 +125,49 @@ final class TussleTest {
         }
         fight.tick(swing(Order.RIGHT, 1));
         fight.tick(swing(Order.RIGHT, 1));
+        assertEquals(Tussle.Phase.ASKS, fight.phase(), "a long swing is one mistake, not two");
+        fight.tick(STILL);
+        fight.tick(swing(Order.RIGHT, 1));
         assertEquals(Tussle.Grade.MISSED, fight.grade());
+    }
+
+    /** Circles with the mouse and clicks at everything are no way to fight. */
+    @Test
+    void whoDoesEverythingAtOnceWinsAlmostNothing() {
+        int caught = 0;
+        for (int i = 0; i < 500; i++) {
+            Tussle fight = new Tussle(
+                    2,
+                    Temper.values()[i % 5],
+                    FightLevel.SREDNI,
+                    PLAIN,
+                    Power.BRAK,
+                    false,
+                    false,
+                    false,
+                    new Random(i));
+            for (int tick = i % 97; fight.state() == Tussle.State.FIGHTING; tick++) {
+                double angle = tick * Math.PI / 8;
+                fight.tick(new Tussle.Hand(
+                        12 * Math.cos(angle), 12 * Math.sin(angle), tick % 24 < 22, tick % 11 == 0, tick % 3 == 0, 1));
+            }
+            caught += fight.state() == Tussle.State.CAUGHT ? 1 : 0;
+            assertEquals(100, fight.pays());
+        }
+        assertTrue(caught < 50, caught + " of 500");
+    }
+
+    /** A child clicks as soon as the sign is there; the ring still comes. */
+    @Test
+    void oneNervousClickBeforeTheRingIsForgiven() {
+        Tussle fight = until(Order.STRIKE, Temper.WARIAT);
+        while (fight.since() < Tussle.RING - 9) {
+            fight.tick(STILL);
+        }
+        fight.tick(STRUCK);
+        assertEquals(Tussle.Phase.ASKS, fight.phase());
+        fight.tick(STRUCK);
+        assertEquals(Tussle.Grade.MISSED, fight.grade(), "but not a second one");
     }
 
     @Test

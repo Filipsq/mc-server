@@ -351,26 +351,6 @@ def konik():
     return f
 
 
-def rekin():
-    f = Fish(11)
-    f.hull([(-20, 0, 2, 2), (-18, -2, 3, 3), (-14, -4, 4, 4), (-9, -5, 5, 5), (0, -4, 4, 4), (5, -3, 3, 3), (9, -2, 2, 2)], 12,
-           [(1, "#6aa6ea"), (0, "#b0dcff"), (-9, "#ffffff")], "#3d6cb4", "#ffffff", soft=2)
-    for z in (-8, -6.4, -4.8):  # gills
-        f.mark(-1, z, 1.8, z + .7, "#2f4a78")
-    fin, tip = ("#4f8cd8", "#619ce8"), "#b4e0ff"
-    f.web([(-4, 4.4), (1, 4)], [(.4, 12), (2.4, 9.6), (4, 6.8)], 3.4, fin, tip)
-    f.web([(6, 2.6)], [(9, 5)], 2.2, fin, tip)
-    f.web([(4, -3.4)], [(7, -5.6)], 2.2, fin, tip)
-    f.web([(11, 1), (11, .4), (11, -.6)], [(20, 9.6), (17, 4), (16, -5)], [3, 3, 2.6], fin, tip, True)  # its upper half is the long one
-    f.paddles(-2, -6, 8, 2.8, fin, tip, out=.9, drop=.4)
-    f.card((-3.2, -2.2, -17.4), (3.2, -1.2, -13.4), "#b03a5c", ("north", "east", "west"), mirror=False)  # a cheeky grin
-    f.mark(-1.5, -13.6, -.7, -10.6, "#b03a5c", -14)
-    for z in (-17, -15.4):
-        f.card((3, -1.9, z), (3.4, -1.1, z + .9), "#ffffff", ("east", "north"))
-    f.eye(.4, -13.4, 3.2, "#ffffff")
-    return f
-
-
 def osmiornica():
     f = Fish(-1)
     red, light, pale = "#ff5f4a", "#ff8068", "#ffd9c8"
@@ -452,4 +432,4 @@ def skarbnik():
 
 MORE = {"makrela": makrela, "dorsz": dorsz, "leszcz": leszcz, "fladra": fladra, "ciernik": ciernik,
         "krewetka": krewetka, "wegorz": wegorz, "szczupak": szczupak, "sum": sum_, "krab": krab, "meduza": meduza,
-        "konik": konik, "rekin": rekin, "osmiornica": osmiornica, "latarnik": latarnik, "skarbnik": skarbnik}
+        "konik": konik, "osmiornica": osmiornica, "latarnik": latarnik, "skarbnik": skarbnik}

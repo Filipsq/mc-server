@@ -14,8 +14,12 @@ final class Poise {
      * @param yaw degrees that its head is turned to the left
      * @param pitch degrees that it looks up
      * @param wag degrees that its tail is to the left
+     * @param tilt degrees that its head leans to its side
+     * @param sway degrees that the whole animal leans to its side
+     * @param bow degrees that the whole animal leans forward
      */
-    record Pose(double lift, double stretch, double yaw, double pitch, double wag) {}
+    record Pose(
+            double lift, double stretch, double yaw, double pitch, double wag, double tilt, double sway, double bow) {}
 
     /** Ticks of one jump for joy. */
     static final int JUMP = 10;
@@ -32,7 +36,13 @@ final class Poise {
     /** The part of the way to where it wants to look that the head goes in a tick. */
     private static final double EASE = 0.14;
 
+    /** With fewer pictures than this many ticks apart nothing quick can be shown: a moored boat moves once a second. */
+    private static final int SLOW = 10;
+
     private final RandomGenerator random;
+
+    /** What only this animal does; null for nothing. */
+    private final Habit habit;
 
     /** Times the usual patience: a capybara is never in a hurry. */
     private final int calm;
@@ -40,17 +50,33 @@ final class Poise {
     private int age;
     private int restless;
     private int joy;
+    private int since;
+    private int next;
     private double yaw;
     private double pitch;
     private double yawGoal;
     private double pitchGoal;
 
+    /** Without anything of its own. */
     Poise(RandomGenerator random, int calm) {
+        this(random, calm, null);
+    }
+
+    /** @param habit what only this animal does; null for nothing */
+    Poise(RandomGenerator random, int calm, Habit habit) {
         this.random = random;
         this.calm = calm;
+        this.habit = habit;
         // Not all of them breathe in step.
         this.age = random.nextInt(100);
         this.restless = age;
+        rest();
+    }
+
+    /** Until it does again what only this animal does. */
+    private void rest() {
+        since = 0;
+        next = habit == null ? 0 : random.nextInt(habit.soon, habit.late);
     }
 
     /** It jumps so many times. */
@@ -60,6 +86,11 @@ final class Poise {
 
     boolean cheers() {
         return joy > 0;
+    }
+
+    /** Whether it does something so quick that it has to be shown often: it jumps, or it does what only this animal does. */
+    boolean lively() {
+        return joy > 0 || habit != null && since >= next - SLOW;
     }
 
     /** It looks there until it is told to look somewhere else, or for as long as it likes something. */
@@ -82,10 +113,36 @@ final class Poise {
         pitch += (pitchGoal - pitch) * part;
         joy = Math.max(0, joy - ticks);
         if (joy == 0) {
-            return new Pose(0, 1 + 0.018 * Math.sin(age * 0.1), yaw, pitch, 7 * Math.sin(age * 0.13));
+            Habit.Move own = own(ticks);
+            return new Pose(
+                    own.lift(),
+                    1 + 0.018 * Math.sin(age * 0.1),
+                    yaw * (1 - much(own)) + own.yaw(),
+                    pitch * (1 - much(own)) + own.pitch(),
+                    7 * Math.sin(age * 0.13) + own.wag(),
+                    own.tilt(),
+                    own.sway(),
+                    own.bow());
         }
+        rest();
         double gone = 1 - joy % JUMP / (double) JUMP;
         double high = 4 * gone * (1 - gone);
-        return new Pose(HIGH * high, 0.91 + 0.17 * high, yaw * 0.4, 12, 26 * Math.sin(age * 0.9));
+        return new Pose(HIGH * high, 0.91 + 0.17 * high, yaw * 0.4, 12, 26 * Math.sin(age * 0.9), 0, 0, 0);
+    }
+
+    private Habit.Move own(int ticks) {
+        if (habit == null || ticks >= SLOW) {
+            return Habit.Move.NONE;
+        }
+        since += ticks;
+        if (since >= next + habit.lasts) {
+            rest();
+        }
+        return habit.after(since - next);
+    }
+
+    /** How much of its look around it forgets meanwhile, from 0 to 1. */
+    private double much(Habit.Move own) {
+        return own == Habit.Move.NONE ? 0 : habit.much(since - next);
     }
 }

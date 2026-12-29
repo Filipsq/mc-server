@@ -245,7 +245,7 @@ final class StiltVillage {
         site.set(doorX + wayX + wayZ, DECK + 3, doorZ + wayZ + wayX, Plan.lantern(true));
         site.set(doorX + wayX + wayZ, DECK + 4, doorZ + wayZ + wayX, "jungle_fence");
         // Inside: a lamp, a bed of wool, a rug and a table.
-        site.set(cx, DECK + 5, cz, "jungle_planks");
+        site.box(cx - rx, DECK + 5, cz, cx + rx, DECK + 5, cz, "stripped_jungle_log[axis=x]");
         site.set(cx, DECK + 4, cz, Plan.lantern(true));
         site.set(cx - wayX * (rx - 1) + wayZ, DECK + 1, cz - wayZ * (rz - 1) + wayX, colour + "_wool");
         site.set(cx - wayX * (rx - 1) - wayZ, DECK + 1, cz - wayZ * (rz - 1) - wayX, BARREL);

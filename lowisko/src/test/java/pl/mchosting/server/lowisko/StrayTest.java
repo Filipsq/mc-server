@@ -398,4 +398,24 @@ final class StrayTest {
         }
         assertEquals(EnumSet.copyOf(Animal.ofTheSea()), seen);
     }
+
+    @Test
+    void itNeverEatsAFishWithAStar() {
+        Journal journal = new Journal();
+        Species wish = kitten(3).ask(ANNA, new Journal(), 0);
+        Catch dear = new Catch(
+                        wish.id(), Island.PORT, wish.rarity, 9000, 900, Optional.of(Mutation.values()[0]), false, false)
+                .star(true);
+        journal.net.add(dear);
+        Stray kitten = kitten(3);
+        kitten.ask(ANNA, journal, 0);
+        assertTrue(kitten.precious(ANNA, journal));
+        assertEquals(Optional.empty(), kitten.feed(ANNA, journal));
+        assertEquals(List.of(dear), journal.net);
+        // It still waits for an ordinary one, and that one it gets.
+        assertTrue(journal.land(Island.PORT, fish(wish)).fish().star());
+        assertFalse(kitten.precious(ANNA, journal));
+        assertFalse(kitten.feed(ANNA, journal).orElseThrow().fish().equals(dear));
+        assertEquals(List.of(dear), journal.net);
+    }
 }

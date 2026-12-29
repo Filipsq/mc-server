@@ -78,7 +78,7 @@ final class PaintWindow extends Window {
         }
         boolean plain = trial.isPlain() && journal.paintwork.on(trial.boat()).equals(trial.coats());
         art.picture(plain ? "pol_szary" : "pol_niebieski", 89, 7);
-        art.middle(WindowArt.Size.M, 95, 33.5, "Ze stoczni", WindowArt.WHITE);
+        art.narrow(WindowArt.Size.M, 95, 33.5, 46, "Ze stoczni", WindowArt.WHITE);
         button(art);
         art.picture("notatka", 128, 7);
         art.text(WindowArt.Size.M, 133, 13, head(trial.paint()), WindowArt.GOLD);
@@ -143,10 +143,10 @@ final class PaintWindow extends Window {
         String words = paint.map(one -> Paintwork.has(journal, one)
                         ? "Masz tę farbę na zawsze, na każdą łódkę."
                         : one.deed.map(deed -> deed.words).orElse("Kupujesz raz i malujesz każdą swoją łódkę."))
-                .orElse("Dotknij farby, a zobaczysz ją na łódce.");
+                .orElse("Kliknij farbę, a zobaczysz ją na łódce.");
         List<String> notes = new ArrayList<>(WindowArt.lines(WindowArt.Size.S, words, 150));
         paint.filter(one -> one.price > journal.purse.shells() && !Paintwork.has(journal, one))
-                .ifPresent(one -> notes.add("Brakuje " + Words.shells(one.price - journal.purse.shells()) + "."));
+                .ifPresent(one -> notes.add("Brakuje " + Words.lacking(one.price - journal.purse.shells()) + "."));
         return notes;
     }
 

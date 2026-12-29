@@ -22,6 +22,12 @@ final class Almanac {
     /** How far from its middle an event works, in blocks. All of that is open water. */
     static final int REACH = 26;
 
+    /** Seconds that have to be left for fishing when somebody arrives, or it was not worth the way. */
+    static final int WORTH = 60;
+
+    /** No boat sails as the crow flies: how much longer than that the way is. */
+    private static final double ROUND = 1.15;
+
     /** A place on the open sea, away from everything that is built, which every boat can reach. */
     record Spot(Island near, int x, int z) {
 
@@ -78,6 +84,12 @@ final class Almanac {
         /** Whether a float at this place takes part. */
         boolean reaches(double x, double z) {
             return away(x, z) <= REACH;
+        }
+
+        /** Whether somebody at a place comes before the end of it. */
+        boolean inTime(double x, double z, double speed, long second) {
+            double way = Math.max(0, away(x, z) - REACH) * ROUND;
+            return second + way / speed <= ends() - WORTH;
         }
     }
 

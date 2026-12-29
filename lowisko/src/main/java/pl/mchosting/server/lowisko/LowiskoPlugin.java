@@ -17,6 +17,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -85,8 +86,10 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private final Strays strays = new Strays(this);
     private final Barters barters = new Barters(this);
     private final Panel panel = new Panel(this);
+    private final Gazette gazette = new Gazette(this);
     private final List<Part> parts = List.of(
             new Mood(this),
+            new Breath(this),
             new Tackle(this),
             // Before everything that takes a click: whoever points at an animal wants to feed it.
             strays,
@@ -110,6 +113,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             innkeeper,
             cabinet,
             new Gates(this),
+            gazette,
             new Boards(this),
             new Benches(this),
             cheers);
@@ -164,6 +168,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
                     return 1;
                 }))
                 .then(Commands.literal("poziom")
+                        .requires(source -> source.getSender().hasPermission(UnderConstruction.ENTER))
                         .then(Commands.argument("poziom", StringArgumentType.word())
                                 .suggests((context, list) -> {
                                     Arrays.stream(FightLevel.values())
@@ -287,6 +292,15 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return new Location(world, Harbour.START_X, Harbour.DECK + 1, Harbour.START_Z, Harbour.START_YAW, 10);
     }
 
+    /** Not everybody on one spot, or the newest would look out of the head of whoever stands there. */
+    private Location arrival() {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        return start().add(
+                        random.nextDouble(-Harbour.BESIDE, Harbour.BESIDE),
+                        0,
+                        random.nextDouble(-Harbour.BESIDE, Harbour.BESIDE));
+    }
+
     boolean isHere(World other) {
         return other.equals(world);
     }
@@ -353,6 +367,10 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     /** Whether a player is in the hub itself; see {@link Crown}. */
     boolean inLobby(Player player) {
         return lobby.isInLobby(player.getUniqueId());
+    }
+
+    Gazette gazette() {
+        return gazette;
     }
 
     Homes homes() {
@@ -539,7 +557,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         openWorld();
         // Fish on board are not carried to the port by leaving the game: the way goes on where it ended.
         Optional<Location> pier = journal.left.map(place -> ashore(new Location(world, place.x(), 0, place.z())));
-        if (!player.teleport(pier.orElseGet(this::start))) {
+        if (!player.teleport(pier.orElseGet(this::arrival))) {
             return;
         }
         journal.left = Optional.empty();
@@ -574,8 +592,9 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
                     tell(player, words);
                     cheers.note(player, words, false);
                 });
-        journal.klaser.news().forEach(find -> cheers.version(player, find));
+        journal.klaser.news().forEach(find -> cheers.version(player, find, fish.first()));
         Tasks.settle(journal).forEach(prize -> cheers.prize(player, prize));
+        gazette.caught(player, fish);
         innkeeper.landed(player, journal, fish);
         strays.landed(player, journal, fish);
         boats.enjoy(player);

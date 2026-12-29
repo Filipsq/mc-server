@@ -177,7 +177,6 @@ final class Beast {
         if (state == State.FIGHTS) {
             // Somebody fights it already: the next line goes straight into the fight.
             duel.struck = true;
-            bout.anglers(duels.size());
             duel.player.showBossBar(bar);
             round(duel, false);
             return;
@@ -441,7 +440,12 @@ final class Beast {
             side += reel.fish() - 0.5;
             if (now == Reel.State.CAUGHT) {
                 helpers.add(duel.player.getUniqueId());
+                bout.anglers(helpers.size());
                 score(duel, bout.win());
+                return;
+            }
+            if (now == Reel.State.LOST && !Bout.counts(helpers.contains(duel.player.getUniqueId()), duels.size())) {
+                slips(duel);
                 return;
             }
             if (now == Reel.State.LOST) {
@@ -529,6 +533,18 @@ final class Beast {
             way.normalize().multiply(2);
         }
         duel.hook.setVelocity(way);
+    }
+
+    /** Somebody who has not helped yet has lost a round: that costs the others nothing, and at last only their own line. */
+    private void slips(Duel duel) {
+        Sounds.lost(duel.player);
+        if (++duel.slipped >= Bout.CHANCES) {
+            drop(duel);
+            duel.angler.title("", "<#8fe9ff>Zsunęła się z Twojej żyłki. <yellow>Rzuć jeszcze raz!", 60);
+            return;
+        }
+        round(duel, false);
+        duel.angler.title("", "<#ff9e4a><b>Wyrwała się!</b> <white>Trzymaj ją w swoim polu", 40);
     }
 
     private void score(Duel duel, Bout.Score score) {

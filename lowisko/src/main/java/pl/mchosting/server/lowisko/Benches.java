@@ -18,7 +18,7 @@ import org.bukkit.event.entity.EntityDismountEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.util.Vector;
 
-/** One can sit down in a settlement: on every bench, stool and log around the fire. Shift gets up again. */
+/** One can sit down on every bench of a settlement and on those of {@link Sea#BENCHES}. Shift gets up again. */
 final class Benches implements Part, Listener {
 
     /** How far away a seat can be, in blocks. */
@@ -51,6 +51,7 @@ final class Benches implements Part, Listener {
                 || !event.getAction().isRightClick()
                 || !block.getWorld().equals(world)
                 || !Lagoon.here(block.getX())
+                        && !Sea.BENCHES.contains(new Harbour.Spot(block.getX(), block.getY(), block.getZ()))
                 || !game.isPlaying(player.getUniqueId())
                 || player.isInsideVehicle()
                 || game.angler(player).filter(Angler::busy).isPresent()

@@ -238,7 +238,7 @@ def korsarz():
     f.card((-2, -11.8, -6), (2, -9.4, -5), "#dfe8f4", SIDES, mirror=False)
     for y in (3, 0, -3):
         f.disc(6.1, y, 3.4, .8, .2, GOLD, "x", 1, mirror=True)  # buttons
-    f.card((5.4, 5.4, -4.6), (8, 6.6, .4), GOLD, SIDES)
+    f.card((5.4, 5.4, -4.6), (8.15, 6.6, .4), GOLD, SIDES)
     f.web([(7, 4.4), (9, 3)], [(9.4, 8), (11.4, 6)], 2.4, "#4f7cb0", skin)
     f.ray((5.6, -3.6, .6), (10, -4.4, 1.4), 2.6, coat, 2.8, mirror=True)
     f.ray((9.4, -4.4, 1.4), (11.6, -4.6, 1.4), 2.4, skin, 2.4, mirror=True)

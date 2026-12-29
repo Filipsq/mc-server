@@ -3,6 +3,7 @@ package pl.mchosting.server.lowisko;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
@@ -43,7 +44,16 @@ final class Sounds {
         FIRST("nowa"),
         PERFECT("idealny"),
         SEA("morze"),
-        MUSIC("muzyka");
+        MUSIC("muzyka"),
+        MUSIC_DAY("muzyka_dzien"),
+        MUSIC_NIGHT("muzyka_noc"),
+        /** A part of a boat is nailed on. */
+        BUILT("budowa"),
+        GOLD("zloto"),
+        /** The fjord, the volcano, and the sunken city with the Abyss, heard now and then. */
+        ICE("lod"),
+        LAVA("lawa"),
+        DEEP("glebia");
 
         final String key;
 
@@ -60,11 +70,17 @@ final class Sounds {
 
     static final int MUSIC_SECONDS = 72;
 
+    /** Between two runs of the music only the sea is heard, for so many seconds at least and at most. */
+    static final int MUSIC_RESTS = 120;
+
+    static final int MUSIC_RESTS_MOST = 240;
+
     /** The music comes in a moment after the sea. */
     private static final int MUSIC_WAITS = 4;
 
     private static final float SEA_VOLUME = 0.3f;
     private static final float MUSIC_VOLUME = 0.2f;
+    private static final float FAR_VOLUME = 0.28f;
 
     /** A sound at the float is played at most this far from the ear: 16 blocks away the game plays nothing at all. */
     private static final double NEAR = 4;
@@ -436,9 +452,9 @@ final class Sounds {
 
     /**
      * The fish jumps out of the water and its tune plays: longer, richer and louder the rarer it is. What is special
-     * about this catch lies on top; all of it is in one key, so any of them may sound together.
+     * about this catch is heard when it is seen: {@link #glitters} and {@link #told}. All of it is in one key.
      */
-    static void caught(Player player, Location water, Rarity rarity, boolean mutated, boolean first, boolean perfect) {
+    static void caught(Player player, Location water, Rarity rarity) {
         if (!ours(player)) {
             vanilla(player, Sound.ENTITY_PLAYER_SPLASH, 0.6f, 1.2f);
             vanilla(
@@ -450,22 +466,42 @@ final class Sounds {
                                     : Sound.ENTITY_PLAYER_LEVELUP,
                     0.7f,
                     1.2f);
-            if (perfect) {
-                vanilla(player, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.8f, 1.8f);
-            }
             return;
         }
         at(player, water, Cue.LEAP, 0.6f, about(0.06));
         float loud = Math.min(1, 0.55f + 0.07f * rarity.ordinal());
         player.playSound(player, catchKey(rarity), SoundCategory.PLAYERS, loud, 1);
-        if (mutated) {
+    }
+
+    /** A fish with a mutation has come near enough to see its colours. */
+    static void glitters(Player player) {
+        if (ours(player)) {
             own(player, Cue.MUTATION, 0.6f, 1);
+        }
+    }
+
+    /** The last lines of the card are there: a new fish, a fight without a mistake. */
+    static void told(Player player, boolean first, boolean perfect) {
+        if (!ours(player)) {
+            if (perfect) {
+                vanilla(player, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.8f, 1.8f);
+            }
+            return;
         }
         if (first) {
             own(player, Cue.FIRST, 0.6f, 1);
         }
         if (perfect) {
             own(player, Cue.PERFECT, 0.6f, 1);
+        }
+    }
+
+    /** Shells are counted after a sale: a little higher with every number, and a bell at the sum. */
+    static void tallies(Player player, int step, int steps) {
+        if (step >= steps) {
+            vanilla(player, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.45f, 0.9f);
+        } else {
+            vanilla(player, Sound.BLOCK_NOTE_BLOCK_HAT, 0.3f, 0.8f + 0.8f * step / steps);
         }
     }
 
@@ -476,7 +512,7 @@ final class Sounds {
 
     /**
      * Call every tick while the player is at the lake: starts the sea, a moment later the music, and each of them
-     * again when its time is over. By the clock and not by ticks, so a slow server leaves no hole.
+     * again when its time is over, the music after a rest. By the clock and not by ticks, so a slow server leaves no hole.
      */
     static void ambience(Player player) {
         if (!ours(player)) {
@@ -495,16 +531,62 @@ final class Sounds {
             player.playSound(player, Cue.SEA.key, SoundCategory.AMBIENT, SEA_VOLUME, 1);
         }
         if (now - next[1] >= 0) {
-            next[1] = now + TimeUnit.SECONDS.toNanos(MUSIC_SECONDS);
-            player.playSound(player, Cue.MUSIC.key, SoundCategory.MUSIC, MUSIC_VOLUME, 1);
+            next[1] = now
+                    + TimeUnit.SECONDS.toNanos(
+                            MUSIC_SECONDS + ThreadLocalRandom.current().nextInt(MUSIC_RESTS, MUSIC_RESTS_MOST + 1));
+            Location here = player.getLocation();
+            player.playSound(player, music(here.getX(), here.getZ()).key, SoundCategory.MUSIC, MUSIC_VOLUME, 1);
         }
+    }
+
+    /**
+     * The waltz belongs to the port; the bay and the settlement have noon, all other waters night. None is longer than
+     * {@link #MUSIC_SECONDS}.
+     */
+    static Cue music(double x, double z) {
+        return switch (Climate.of(x, z)) {
+            case WIECZOR -> Cue.MUSIC;
+            case POLUDNIE -> Cue.MUSIC_DAY;
+            default -> Cue.MUSIC_NIGHT;
+        };
+    }
+
+    /** What is heard from the waters far from the port, if they have a sound of their own. */
+    static Optional<Cue> water(Climate climate) {
+        return switch (climate) {
+            case ZORZA -> Optional.of(Cue.ICE);
+            case POZOGA -> Optional.of(Cue.LAVA);
+            case SZTORM, OTCHLAN -> Optional.of(Cue.DEEP);
+            default -> Optional.empty();
+        };
+    }
+
+    /**
+     * The water itself, from somewhere around: as loud as the sea and never louder. In the key of the music, so always as high
+     * as it was made.
+     *
+     * @return false if this player or this water has none
+     */
+    static boolean far(Player player, Climate climate) {
+        Optional<Cue> cue = ours(player) ? water(climate) : Optional.empty();
+        cue.ifPresent(one -> {
+            double angle = ThreadLocalRandom.current().nextDouble(Math.PI * 2);
+            Location from = player.getEyeLocation().add(Math.cos(angle) * NEAR, 0, Math.sin(angle) * NEAR);
+            player.playSound(from, one.key, SoundCategory.AMBIENT, FAR_VOLUME, 1);
+        });
+        return cue.isPresent();
     }
 
     /** The player leaves the lake: the sea and the music stop at once, and the next visit starts them anew. */
     static void silence(Player player) {
         if (NEXT.remove(player.getUniqueId()) != null) {
             player.stopSound(Cue.SEA.key, SoundCategory.AMBIENT);
-            player.stopSound(Cue.MUSIC.key, SoundCategory.MUSIC);
+            for (Cue one : new Cue[] {Cue.MUSIC, Cue.MUSIC_DAY, Cue.MUSIC_NIGHT}) {
+                player.stopSound(one.key, SoundCategory.MUSIC);
+            }
+            for (Cue one : new Cue[] {Cue.ICE, Cue.LAVA, Cue.DEEP}) {
+                player.stopSound(one.key, SoundCategory.AMBIENT);
+            }
         }
     }
 

@@ -70,7 +70,7 @@ final class Strays implements Part, Listener {
     private static final int LINGERS = 14;
 
     /** Seconds before the end when those who fish for it are warned. */
-    private static final int[] WARNS = {30, 120};
+    private static final int[] WARNS = {120};
 
     /** After one that nobody has found the next one of the sea comes after so many seconds at the latest. */
     private static final int AGAIN = 10 * 60;
@@ -308,7 +308,7 @@ final class Strays implements Part, Listener {
         if (own % 20 == 0) {
             sail(player, journal);
             for (One one : all) {
-                hear(player, one);
+                hear(player, journal, one);
                 warn(player, one);
             }
         }
@@ -352,8 +352,9 @@ final class Strays implements Part, Listener {
     }
 
     /** Everybody on an island hears that an animal is there. */
-    private void hear(Player player, One one) {
-        if (one.island == null || !at(player, one.island) || !one.told.add(player.getUniqueId())) {
+    private void hear(Player player, Journal journal, One one) {
+        // Somebody new sells the first fish before anything else calls.
+        if (one.island == null || journal.sold == 0 || !at(player, one.island) || !one.told.add(player.getUniqueId())) {
             return;
         }
         Sounds.hears(player, new Location(world, one.stray.x, one.stray.y + 0.5, one.stray.z), one.stray.animal);
@@ -406,7 +407,7 @@ final class Strays implements Part, Listener {
                 .toList();
     }
 
-    /** Whoever has the fish finds the way back also on foot. */
+    /** Whoever has the fish finds the way back also on foot, and a new player the way to the fisherman and the sea. */
     private void guide(Player player, Journal journal) {
         if (game.boats().aboard(player)
                 || player.getInventory().getHeldItemSlot() == Hotbar.MAP
@@ -416,8 +417,9 @@ final class Strays implements Part, Listener {
         errand(player, journal)
                 .filter(errand -> errand.state() == Errand.State.BRINGS
                         && at(player, Sea.zone(errand.stray().x, errand.stray().z)))
-                .ifPresent(errand ->
-                        player.sendActionBar(Texts.text(errand.way(player.getX(), player.getZ(), player.getYaw()))));
+                .map(errand -> errand.way(player.getX(), player.getZ(), player.getYaw()))
+                .or(() -> Signpost.way(journal, player.getX(), player.getZ(), player.getYaw()))
+                .ifPresent(way -> player.sendActionBar(Texts.text(way)));
     }
 
     /** A fish is on board: perhaps it is the one. */
@@ -631,6 +633,9 @@ final class Strays implements Part, Listener {
         }
         Stray.Meal meal = one.stray.feed(id, journal).orElse(null);
         if (meal == null) {
+            if (one.stray.precious(id, journal)) {
+                game.boats().tell(player, "<yellow>Ta ma gwiazdkę. <white>Złów zwykłą albo zdejmij gwiazdkę u rybaka.");
+            }
             return false;
         }
         journal.companions.coming = meal.first() && meal.aboard() ? animal : null;

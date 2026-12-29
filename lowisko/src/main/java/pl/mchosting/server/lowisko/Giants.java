@@ -220,6 +220,7 @@ final class Giants implements Part, Shoal {
         journal.purse = journal.purse.plus(shells);
         int learned = giant == Giant.LEWIATAN ? Practice.LEWIATAN : first ? Practice.FIRST_GIANT : Practice.GIANT;
         int taught = Practice.learns(journal, learned);
+        Mastery.tired(journal).ifPresent(step -> game.cheers().mastery(player, step));
         game.practise(player, learned);
         String more = "";
         if (giant == Giant.LEWIATAN) {
@@ -247,8 +248,8 @@ final class Giants implements Part, Shoal {
     /** Lewiatan keeps to the clock, see {@link Tide}. */
     private void lewiatan() {
         switch (tide.turn(System.currentTimeMillis() / 1000)) {
-            case CALLS -> call("za 3 minuty");
-            case SOON -> call("za minutę");
+            case CALLS -> call(Tide.Turn.CALLS, "za 3 minuty");
+            case SOON -> {}
             case COMES -> arrive();
             case GOES -> staying = false;
             case NOTHING -> {}
@@ -271,21 +272,29 @@ final class Giants implements Part, Shoal {
         Beast beast = born(Giant.LEWIATAN);
         beasts.add(beast);
         beast.appear();
-        call("właśnie się wynurzył");
+        call(Tide.Turn.COMES, "właśnie się wynurzył");
     }
 
-    /** Tells everybody in the game when it comes and which way to sail. */
-    private void call(String when) {
+    /** Tells players when it comes and which way to sail; who hears what is in {@link Calls}. */
+    private void call(Tide.Turn turn, String when) {
         for (Player player : world.getPlayers()) {
             if (!game.isPlaying(player.getUniqueId())) {
                 continue;
             }
             double x = Sea.ABYSS_X - player.getX();
             double z = Sea.ABYSS_Z - player.getZ();
+            boolean busy = game.races().racing(player)
+                    || game.angler(player).filter(Angler::busy).isPresent();
+            Calls loud = Calls.lewiatan(turn, Math.hypot(x, z), busy);
+            if (loud == Calls.NOTHING) {
+                continue;
+            }
             player.sendMessage(Texts.text("<#5fe0c8>★ <b>Lewiatan " + when + "</b> <white>w Otchłani! Płyń <yellow>"
                     + Tide.way(x, z) + "</yellow>, to " + (int) Math.hypot(x, z) / 10 * 10
                     + " kratek stąd. Walczcie razem: każdy pomocnik dostaje <#5fe0c8>łuskę</#5fe0c8>."));
-            Sounds.horn(player);
+            if (loud == Calls.LOUD) {
+                Sounds.horn(player);
+            }
         }
     }
 

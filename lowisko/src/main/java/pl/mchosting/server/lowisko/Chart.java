@@ -96,6 +96,8 @@ final class Chart implements Part, Listener {
         List.copyOf(view.getRenderers()).forEach(view::removeRenderer);
         view.setTrackingPosition(false);
         view.setUnlimitedTracking(false);
+        // Otherwise the game looks at the land around everybody who holds it, in every tick, for a picture nobody sees.
+        view.setLocked(true);
         return view;
     }
 

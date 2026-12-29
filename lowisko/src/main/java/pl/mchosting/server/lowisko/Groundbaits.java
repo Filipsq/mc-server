@@ -145,6 +145,7 @@ final class Groundbaits implements Part {
         }
         if (journal.pantry.thrown <= LESSONS) {
             Texts.title(player, "", "<white>Teraz rzuć wędkę <yellow><b>w to kółko", 60);
+            game.cheers().hush(player, 68);
         }
         tell(player, kind.coloured() + "<white> działa " + clock(thrower.seconds) + ". Kolegom w kółku też pomaga!");
         Tasks.settle(journal).forEach(prize -> game.cheers().prize(player, prize));

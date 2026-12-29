@@ -12,8 +12,8 @@ import java.util.Optional;
 /** What a player has done in the races: the best time on every track with its ghost, and the medals that were paid. */
 final class RaceLog {
 
-    /** What the first race of a day brings, in percent of {@link Track#prize}: about a minute of fishing. */
-    private static final int DAILY = 10;
+    /** What the first race of a day brings, in percent of {@link Track#prize}: about as much as fishing in the same time. */
+    private static final int DAILY = 30;
 
     /** The slowest time that is kept, in milliseconds. */
     private static final int SLOWEST = 60 * 60 * 1000;

@@ -49,12 +49,28 @@ final class Aquarium {
 
     /** Pays for the time until now while the owner plays. */
     static long earn(Journal journal, long now) {
-        return pay(journal, now, Long.MAX_VALUE);
+        return earn(journal, now, 0);
+    }
+
+    /**
+     * The same while the owner may have gone and left the game open: then the house collects as long as it would without
+     * them.
+     *
+     * @param idle seconds since they have touched anything
+     */
+    static long earn(Journal journal, long now, long idle) {
+        long since = journal.home.seen == 0 ? 0 : Math.max(0, now - journal.home.seen);
+        return pay(journal, now, Math.clamp(collects(journal) - (idle - since), 0, since));
     }
 
     /** Pays for the time the owner was away, at most for as long as the house collects. */
     static long collect(Journal journal, long now) {
-        return pay(journal, now, journal.home.stage == 0 ? 0 : Stage.of(journal.home.stage).minutes * 60L);
+        return pay(journal, now, collects(journal));
+    }
+
+    /** Seconds for which the house collects without its owner. */
+    private static long collects(Journal journal) {
+        return journal.home.stage == 0 ? 0 : Stage.of(journal.home.stage).minutes * 60L;
     }
 
     private static long pay(Journal journal, long now, long most) {

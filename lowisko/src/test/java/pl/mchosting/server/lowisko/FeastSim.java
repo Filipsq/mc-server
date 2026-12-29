@@ -111,6 +111,7 @@ final class FeastSim {
                 }
                 all += paid(bite.fish(), bite.market(), journal, knack, fought.pays(), fought.perfect());
                 Optional<Fish> second = bite.second();
+                knack.storm(journal.rod.power);
                 if (second.isPresent()) {
                     all += paid(second.get(), bite.market(), journal, knack, Catch.PLAIN, false);
                 }
