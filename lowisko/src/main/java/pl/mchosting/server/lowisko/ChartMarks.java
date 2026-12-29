@@ -91,6 +91,16 @@ final class ChartMarks {
         });
     }
 
+    private static final String[] PENNANT = {
+        ".kkkk...", //
+        "kwrrrkk.", //
+        "kwrrrrrk", //
+        "kwrrrkk.", //
+        "kwkkk...", //
+        "kwk.....", //
+        ".k......"
+    };
+
     private static final String[] BIG_QUESTION = {
         ".#####.", "###.###", "##...##", "....###", "...###.", "...##..", ".......", "...##..", "...##.."
     };
@@ -101,6 +111,15 @@ final class ChartMarks {
 
     static void mark(MapLetters.Pen pen, Isle.Mark mark, int middleX, int middleY) {
         String[] rows = MARKS.get(mark);
+        draw(pen, rows, middleX - rows[0].length() / 2, middleY - rows.length / 2);
+    }
+
+    /** A small red flag, its pole stands on the place: here is a jetty of the {@link Archipelago}. */
+    static void pennant(MapLetters.Pen pen, int x, int y) {
+        draw(pen, PENNANT, x - 1, y - PENNANT.length + 2);
+    }
+
+    private static void draw(MapLetters.Pen pen, String[] rows, int left, int top) {
         for (int y = 0; y < rows.length; y++) {
             for (int x = 0; x < rows[y].length(); x++) {
                 int colour = switch (rows[y].charAt(x)) {
@@ -114,7 +133,7 @@ final class ChartMarks {
                     default -> -1;
                 };
                 if (colour >= 0) {
-                    pen.dot(middleX - rows[y].length() / 2 + x, middleY - rows.length / 2 + y, colour);
+                    pen.dot(left + x, top + y, colour);
                 }
             }
         }

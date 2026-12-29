@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
@@ -45,7 +46,7 @@ class GearPartTest {
                 item(part.model());
                 if (part.own()) {
                     item(part.model() + "_own");
-                    if (part.hold() == GearPart.Hold.BODY || part.hold().shoulder()) {
+                    if (part.hold().armour()) {
                         item(part.model() + "_own_low");
                     }
                     if (part.hold().shoulder()) {
@@ -57,10 +58,13 @@ class GearPartTest {
         }
         assertTrue(found > 0);
         for (Cosmetic cosmetic : Cosmetic.in(Slot.ZBROJA)) {
+            List<GearPart.Hold> holds =
+                    GearPart.of(cosmetic).stream().map(GearPart::hold).toList();
             assertEquals(
-                    List.of(GearPart.Hold.BODY, GearPart.Hold.SHOULDER_P, GearPart.Hold.SHOULDER_L),
-                    GearPart.of(cosmetic).stream().map(GearPart::hold).toList(),
+                    Set.of(GearPart.Hold.BODY, GearPart.Hold.SHOULDER_P, GearPart.Hold.SHOULDER_L),
+                    holds.stream().filter(hold -> hold != GearPart.Hold.SKIRT).collect(Collectors.toSet()),
                     cosmetic.name());
+            assertEquals(Set.copyOf(holds).size(), holds.size(), cosmetic.name());
             layers(Pack.layers(List.of(cosmetic)));
         }
     }
@@ -84,8 +88,9 @@ class GearPartTest {
                     GearPart.of(back).stream().map(GearPart::hold).toList();
             switch (back.mount()) {
                 case CAPE -> {
-                    assertTrue(holds.size() > 1, back.name());
-                    assertEquals(Set.of(GearPart.Hold.CAPE), Set.copyOf(holds), back.name());
+                    assertEquals(GearPart.Hold.CAPE, holds.getFirst(), back.name());
+                    assertEquals(GearPart.Hold.CAPE, holds.get(1), back.name());
+                    assertTrue(holds.stream().allMatch(GearPart.Hold::cape), back.name());
                 }
                 case PACK -> {
                     assertEquals(GearPart.Hold.PACK, holds.getFirst(), back.name());

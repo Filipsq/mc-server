@@ -31,6 +31,8 @@ record GearPart(String model, Hold hold, Vector3fc middle, float size, Vector3fc
     enum Hold {
         /** The trunk; zero is on the ground between the feet. */
         BODY,
+        /** What hangs from the belt over the legs; its zero is that of the trunk. */
+        SKIRT,
         /** An arm; zero is the shoulder joint. */
         ARM_P,
         ARM_L,
@@ -40,8 +42,9 @@ record GearPart(String model, Hold hold, Vector3fc middle, float size, Vector3fc
         /** A leg; zero is on the ground under it. */
         LEG_P,
         LEG_L,
-        /** The shoulders behind the neck. */
+        /** The shoulders behind the neck: the boards of a cape, and a high collar on them. */
         CAPE,
+        COLLAR,
         /** A backpack; its zero is that of the trunk. What moves on it: an animal's head, a tail or a scarf, small wings. */
         PACK,
         FRIEND,
@@ -77,6 +80,15 @@ record GearPart(String model, Hold hold, Vector3fc middle, float size, Vector3fc
 
         boolean leg() {
             return this == LEG_P || this == LEG_L;
+        }
+
+        boolean cape() {
+            return this == CAPE || this == COLLAR;
+        }
+
+        /** Armour on the trunk and the shoulders. */
+        boolean armour() {
+            return this == BODY || this == SKIRT || shoulder();
         }
 
         /** A part of a backpack. */

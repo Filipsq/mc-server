@@ -180,6 +180,12 @@ final class Chart implements Part, Listener {
     private void look(Player player, Journal journal, Page page, Location at) {
         ChartSheet sheet = page.sheet;
         Voyage.News news = Voyage.look(journal, sights, at.getX(), at.getZ());
+        // A short sailing hint on arrival, separate from the album and its one-time rewards.
+        for (Archipelago.Stop stop : Archipelago.STOPS) {
+            if (Math.hypot(at.getX() - stop.x(), at.getZ() - stop.z()) < 40 && page.told.add(stop.name())) {
+                game.cheers().say(player, "<#7dffd9><b>" + stop.name(), "<white>" + stop.hint(), 68, Cheers.Size.BIG);
+            }
+        }
         if (!news.squares().isEmpty()) {
             sheet.uncover(at.getX(), at.getZ());
         }

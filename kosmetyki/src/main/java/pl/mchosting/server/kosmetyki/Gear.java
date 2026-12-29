@@ -12,6 +12,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Transformation;
+import org.joml.Vector3f;
 
 /**
  * The 3D armour, gloves, boots, capes and backpacks of the shop on the players who wear them: every {@link GearPart} is a
@@ -55,6 +56,7 @@ final class Gear {
     private static final class Hung {
         final GearPart part;
         final Rider rider;
+        /** Whether a glove or a boot is out, or a skirt hangs all the way down. */
         boolean open;
         /** Ticks until a shell that shrinks is gone. */
         int closing;
@@ -85,9 +87,8 @@ final class Gear {
             if (rider.eyes() != Rider.Eyes.WEARER || !part.own() || hold.pack() && !near) {
                 return part.model();
             }
-            boolean armour = hold == GearPart.Hold.BODY || hold.shoulder();
             return part.model()
-                    + (sneaking && armour ? "_own_low" : "_own")
+                    + (sneaking && hold.armour() ? "_own_low" : "_own")
                     + (moves && hold.shoulder() ? "_ruch" : "");
         }
 
@@ -97,7 +98,15 @@ final class Gear {
             if (hold.arm() || hold.shoulder()) {
                 return GearPose.arm(part, sneaking, posture, open);
             }
+            if (hold == GearPart.Hold.SKIRT) {
+                return GearPose.skirt(part, sneaking, open);
+            }
             return hold.leg() ? GearPose.leg(part, sneaking, open) : GearPose.body(part, sneaking);
+        }
+
+        /** How much of a skirt hangs down; everything else is whole while it is seen. */
+        float length() {
+            return open || part.hold() != GearPart.Hold.SKIRT ? 1 : GearPose.GATHERED;
         }
 
         /** Whether it turns with the trunk when an arm swings: the pose of what is on an arm says so itself. */
@@ -204,7 +213,9 @@ final class Gear {
                     limb(one, own ? stance.ownArms() : stance.arms(), dressed, player, moves.motion());
                 } else if (hold.leg()) {
                     limb(one, stance.legs() && !seated, false, player, moves.motion());
-                } else if (hold == GearPart.Hold.BODY || hold.shoulder()) {
+                } else if (hold == GearPart.Hold.SKIRT) {
+                    skirt(one, stance.legs() && !seated, player, moves.motion());
+                } else if (hold.armour()) {
                     plate(one, hold.shoulder() && dressed, player, moves.motion());
                 }
             }
@@ -213,7 +224,7 @@ final class Gear {
         pack(dress, player, moves, turned);
         for (List<Hung> hung : dress.hung.values()) {
             for (Hung one : hung) {
-                boolean aside = one.part.hold() == GearPart.Hold.CAPE
+                boolean aside = one.part.hold().cape()
                         ? dress.capeAside
                         : one.part.hold().leg() && dress.bootsAside;
                 changed |= one.rider.seenByWearer(plugin, player, aside);
@@ -246,8 +257,8 @@ final class Gear {
             one.sneaking = Wearers.sneaking(player);
             one.open = !limb;
             one.rider.spawn(seat, limb ? null : one.model());
-            one.rider.range(limb ? LIMB_RANGE : hold == GearPart.Hold.CAPE ? CAPE_RANGE : BODY_RANGE);
-            if (hold != GearPart.Hold.CAPE && !hold.pack()) {
+            one.rider.range(limb ? LIMB_RANGE : hold.cape() ? CAPE_RANGE : BODY_RANGE);
+            if (!hold.cape() && !hold.pack()) {
                 one.rider.pose(one.pose(Posture.REST, limb ? GearPose.CLOSED : 1), 0);
             }
         }
@@ -263,6 +274,16 @@ final class Gear {
         one.rider.show(dressed ? null : one.model());
         if (!dressed) {
             one.rider.pose(one.pose(one.posture(motion), 1), back ? 0 : 1);
+        }
+    }
+
+    /** A skirt gathers up when the legs begin to move, which would go through it, and falls again once they are still. */
+    private static void skirt(Hung one, boolean still, Player player, Motion motion) {
+        boolean bends = one.bends(Wearers.sneaking(player));
+        if (bends || one.open != still) {
+            one.open = still;
+            one.rider.show(one.model());
+            one.rider.pose(one.pose(one.posture(motion), one.length()), bends ? 1 : OPENING);
         }
     }
 
@@ -375,14 +396,14 @@ final class Gear {
                 GearPart.Hold hold = one.part.hold();
                 one.sneaking = sneaking;
                 one.early = true;
-                if (one.dressed || !one.open) {
+                if (one.dressed || !one.open && hold != GearPart.Hold.SKIRT) {
                     continue;
                 }
-                Transformation pose = hold == GearPart.Hold.CAPE
+                Transformation pose = hold.cape()
                         ? cape.get(one.part)
                         : hold.pack()
                                 ? bag(dress, one.part, sneaking, dress.packOut)
-                                : one.pose(one.posture(motion), 1);
+                                : one.pose(one.posture(motion), one.length());
                 one.rider.show(one.model());
                 one.rider.pose(one.rider.eyes() == Rider.Eyes.WEARER ? pose : ahead(pose, sneaking), 1);
             }
@@ -397,6 +418,15 @@ final class Gear {
                 pose.getLeftRotation(),
                 pose.getScale(),
                 pose.getRightRotation());
+    }
+
+    /** A place on the cape a player wears (see {@link CapeFlow#spot}), or null without one. */
+    Vector3f onCape(Player player, double down, double side) {
+        Dress dress = dressed.get(player.getUniqueId());
+        Cosmetic back = dress == null ? null : dress.worn.get(Slot.PELERYNA);
+        return back == null || back.mount() != BackMount.CAPE
+                ? null
+                : dress.cape.spot(down, side, Wearers.sneaking(player), dress.capeGap);
     }
 
     /** The parts that ride a player now, for everybody who may see them. */

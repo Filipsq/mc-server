@@ -334,7 +334,8 @@ def vampire_cape():
             rows.append([a + (-s * w, 0, 0.9), a + (-s * w * 0.3, 0, 1.25), a + (s * 0.35, 0, 0.6), a + (s * 0.1, 0, -0.3)])
         skin(p, "blood", rows if s > 0 else [r[::-1] for r in rows], False, sides="ns", thick=0.25, span=(0.8, 0.5))
         rope(p, "gold", [r[0] + (0, 0, 0.1) for r in rows], 0.4, 0.4, (0, 0, 1), edge=0.5)
-    # the collar stands behind the neck
+    # the collar stands behind the neck; it does not fly up with the cloth, or it would go into the head
+    p.part = "kolnierz"
     def collar(k, y, z):
         return [(5.1 * math.sin(a) * (1 + 0.16 * k), y + 2.4 * k * abs(math.sin(a)) ** 3, z + 2.5 * math.cos(a) * (1 + 0.1 * k)) for a in np.linspace(-1.25, 1.25, 9)]
 
@@ -342,6 +343,7 @@ def vampire_cape():
     skin(p, "nightcloth", [low[::-1], mid[::-1], top[::-1]], False, span=(0.8, 0.5))
     skin(p, "blood", [low, mid, top], False, span=(0.8, 0.5))
     rope(p, "gold", top, 0.45, 0.45, edge=0.5)
+    p.part = ""
     # the moon and the bat
     middle, out = at(0, 8.0, 0.8)
     m = facing(out)
@@ -826,7 +828,7 @@ def streamer_cape():
     for i, name in enumerate(names):
         u = (i + 0.5) / 7
         a, _ = place(u, 0.94, 0.2)
-        long = (4.6, 6.2, 5.2, 7.0, 5.4, 6.4, 4.8)[i]
+        long = (3.4, 3.7, 3.9, 4.4, 4.0, 3.9, 3.5)[i]
         side = (u - 0.5) * 2
         rows = []
         for t in np.linspace(0, 1, 7):

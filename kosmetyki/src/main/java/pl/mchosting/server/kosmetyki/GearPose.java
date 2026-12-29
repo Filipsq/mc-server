@@ -42,11 +42,19 @@ final class GearPose {
 
     private static final Vector3fc SHIN = new Vector3f(0, 6, 0);
 
+    /** How much further from the back the animal in a backpack keeps its head while its player sneaks. */
+    private static final float ASIDE = 1;
+
     /** The middle of a hand, from the joint of its arm. */
     private static final Vector3fc HAND = new Vector3f(1, -9.5f, 0);
 
     /** A shell this small is hidden inside its limb. */
     static final float CLOSED = 0.35f;
+
+    /** How high the belt is that a skirt hangs from, and how much of its length is left when it is gathered up. */
+    private static final float BELT = 12.3f;
+
+    static final float GATHERED = 0.5f;
 
     /** What a sneaking player's body does with something on it. */
     enum Sneak {
@@ -62,6 +70,18 @@ final class GearPose {
     /** A part of the trunk. */
     static Transformation body(GearPart part, boolean sneaking) {
         return place(new Quaternionf(), new Vector3f(part.middle()), part.size(), sneaking, Sneak.LEANS);
+    }
+
+    /** A skirt of an armour. @param length 1 for all of it, less for one that is gathered up to the belt */
+    static Transformation skirt(GearPart part, boolean sneaking, float length) {
+        Vector3f middle = new Vector3f(part.middle());
+        middle.y = BELT + (middle.y - BELT) * length;
+        Transformation whole = place(new Quaternionf(), middle, part.size(), sneaking, Sneak.LEANS);
+        return new Transformation(
+                whole.getTranslation(),
+                whole.getLeftRotation(),
+                whole.getScale().mul(1, length, 1),
+                whole.getRightRotation());
     }
 
     /**
@@ -113,9 +133,13 @@ final class GearPose {
      * @param down how far it is down in the bag, and {@code out} how much further from the back than usual, in pixels
      */
     static Transformation pack(GearPart part, Quaternionf turn, float down, float out, boolean sneaking) {
-        Vector3f at =
-                turn.transform(new Vector3f(part.middle())).add(part.joint()).add(0, -down, out);
-        return place(turn, at, part.size(), sneaking, Sneak.LEANS);
+        // The head of an animal stays upright when the bag leans: so does the player's own, which is right before it.
+        boolean upright = sneaking && part.hold() == GearPart.Hold.FRIEND;
+        Quaternionf turned = upright ? new Quaternionf(turn).rotateLocalX(LEAN) : turn;
+        Vector3f at = turned.transform(new Vector3f(part.middle()))
+                .add(part.joint())
+                .add(0, -down, out + (upright ? ASIDE : 0));
+        return place(turned, at, part.size(), sneaking, Sneak.LEANS);
     }
 
     /**

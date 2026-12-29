@@ -104,6 +104,7 @@ final class Swim {
                 ? away > Sea.WATERS
                 : Sea.zone(x, z) == giant.island && away > SHORE && away < Sea.WATERS;
         return mine
+                && !Archipelago.busy(x, z, WRECK)
                 && Sea.floor((int) Math.floor(x), (int) Math.floor(z)) <= DEEP
                 && Sea.sights().stream().noneMatch(sight -> Math.hypot(sight.x() - x, sight.z() - z) < WRECK);
     }

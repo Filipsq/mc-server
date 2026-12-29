@@ -29,10 +29,11 @@ import pl.mchosting.server.api.UnderConstruction;
 /** The big fish of the sea: how many there are, who gets one on the line and what the picture with it brings. */
 final class Giants implements Part, Shoal {
 
-    /** Of every kind so many swim in the waters of its island, and in the open sea between them. */
+    /** Of every kind so many swim in the waters of its island. */
     private static final int AT_AN_ISLAND = 2;
 
-    private static final int AT_SEA = 3;
+    /** And so many in the open sea between them: one for every five hundred blocks each way. */
+    private static final int AT_SEA = 6;
 
     /** Ticks between two counts of the fish. */
     private static final int THIN = 20 * 30;

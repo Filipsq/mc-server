@@ -49,13 +49,17 @@ class PortsTest {
                 Journal journal = with(boat);
                 if (traveller) {
                     Arrays.stream(Island.values()).map(Island::id).forEach(journal.sights::add);
+                    journal.chart.set(0, Sea.CELLS * Sea.CELLS);
                 }
                 for (int x = Sea.WEST; x < Sea.EAST; x += 16) {
                     for (int z = Sea.NORTH; z < Sea.SOUTH; z += 16) {
                         Isle.Dock dock = Ports.nearest(journal, x, z);
                         assertTrue(traveller || dock.island() == Island.PORT, "not found yet: " + dock);
                         assertTrue(
-                                Stream.of(boat, Boat.TRATWA).anyMatch(one -> one.sails(dock.island().water)),
+                                Stream.of(boat, Boat.TRATWA)
+                                        .anyMatch(one -> Edge.at(dock.boatX(), dock.boatZ(), one)
+                                                .flatMap(Edge::water)
+                                                .isEmpty()),
                                 boat + " cannot sail away from " + dock);
                     }
                 }
@@ -63,10 +67,23 @@ class PortsTest {
         }
     }
 
+    /** The landings of the archipelago are no islands: who has been there has them on the map. */
+    @Test
+    void aLandingIsFoundWhenItIsOnTheMap() {
+        Journal journal = with(Boat.LODZ);
+        for (Archipelago.Stop stop : Archipelago.STOPS) {
+            assertEquals(Island.PORT, at(Ports.nearest(journal, stop.x(), stop.z())), stop.name());
+        }
+        for (Archipelago.Stop stop : Archipelago.STOPS) {
+            Voyage.look(journal, List.of(), stop.x(), stop.z());
+            assertEquals(stop.dock(), Ports.nearest(journal, stop.x(), stop.z()), stop.name());
+        }
+    }
+
     /** Whoever falls off the pier of a friend's port comes up at that pier, and not at the other end of the sea. */
     @Test
     void outOfTheWaterOneComesToThePierBesideIt() {
-        for (Isle.Dock dock : Sea.docks()) {
+        for (Isle.Dock dock : Sea.docks(0)) {
             assertEquals(dock, Ports.ashore(with(), dock.boatX(), dock.boatZ()));
         }
         Isle.Dock settled = Sea.docks(Lagoon.FIRST + 10).getFirst();

@@ -10,6 +10,9 @@ record WingPose(float fold, float lift) {
     /** Sprinting: the wings lie along the back. */
     static final float FOLDED = 1.15f;
 
+    /** Walking: behind the hands, which swing back with every step. */
+    static final float WALKS = 0.9f;
+
     /** Standing: a little behind the shoulders. */
     static final WingPose RESTING = new WingPose(0.38f, 0.04f);
 
@@ -50,7 +53,7 @@ record WingPose(float fold, float lift) {
             return new WingPose(FOLDED, -0.04f + 0.03f * (float) Math.sin(tick * 0.4));
         }
         if (speed > WALKING) { // they rise and sink gently with the steps
-            return new WingPose(0.5f, 0.08f + 0.06f * (float) Math.sin(tick * 0.3));
+            return new WingPose(WALKS, 0.08f + 0.06f * (float) Math.sin(tick * 0.3));
         }
         return RESTING;
     }

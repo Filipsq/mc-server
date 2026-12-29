@@ -24,13 +24,21 @@ final class Ports {
         return nearest(x, z, dock -> away(dock, x, z) < THERE || open(journal, dock));
     }
 
-    /** Whether a player has been to the island of a pier, and a boat of their own gets away from there. */
+    /** Whether a player has been to a pier, and a boat of their own gets away from there. */
     static boolean open(Journal journal, Isle.Dock dock) {
-        return (dock.island() == null || Voyage.knows(journal, dock.island()))
+        return known(journal, dock)
                 && journal.boats.stream()
                         .anyMatch(boat -> Edge.at(dock.boatX(), dock.boatZ(), boat)
                                 .flatMap(Edge::water)
                                 .isEmpty());
+    }
+
+    private static boolean known(Journal journal, Isle.Dock dock) {
+        if (dock.island() != null) {
+            return Voyage.knows(journal, dock.island());
+        }
+        // The landings of the archipelago are no sights: whoever has been to one has it on their map.
+        return Lagoon.here(dock.x()) || journal.chart.get(Sea.cell(dock.x(), dock.z()));
     }
 
     private static Isle.Dock nearest(double x, double z, Predicate<Isle.Dock> fits) {
