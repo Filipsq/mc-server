@@ -119,6 +119,7 @@ def heaven_armour():
     p.box("pearl", (0, 24.4, 2.5), (8.6, 1.7, 0.8), (-12, 0, 0), rim=("gold", "u", 1))
     p.gem((0, 23.4, -4.4), 1.9, (14, 0, 0), "azure", light=12)
     # shoulders: domes of three rings, a sun on each
+    arms = len(p.boxes)
     for at, size, z in (((6.3, 25.4, 0), (4.0, 1.4, 6.0), -20), ((8.2, 24.4, 0), (3.6, 1.4, 7.4), -44), ((9.5, 22.4, 0), (3.6, 1.3, 7.6), -72)):
         k = turned(0, 0, z)
         p.box("pearl", at, size, (0, 0, z), True)
@@ -132,6 +133,7 @@ def heaven_armour():
         p.slice(quill(rnd, 6.2 - abs(z) * 0.3, 2.4), (9.9, 21.6, z), (0.2, -1, z * 0.05), (1, 0.2, z * 0.05), 0.4, pair=True, lift=5)
     for z in (-2.0, 0.0, 2.0):
         p.slice(quill(rnd, 4.0, 2.3, False), (10.2, 21.7, z), (0.26, -1, z * 0.05), (1, 0.25, z * 0.05), 0.4, pair=True, sides="ns", lift=5)
+    p.shoulders(arms)
     # the belt and the tabard with its golden border
     p.box("gold", (0, 12.8, 0), (9.7, 1.4, 6.3))
     p.box("pearl", (0, 12.8, 0), (9.85, 0.6, 6.45))

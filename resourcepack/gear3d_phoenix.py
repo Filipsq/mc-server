@@ -106,6 +106,7 @@ def phoenix_armour():
     p.box("crimson", (4.75, 24.7, 0), (1.0, 1.8, 6.4), (0, 0, -24), True, rim=("gold", "u", 1))
     p.box("crimson", (0, 24.3, 2.5), (8.6, 1.6, 0.8), (-12, 0, 0), rim=("gold", "u", 1))
     # shoulders: three plates over each other, golden lips between them
+    arms = len(p.boxes)
     for at, size, z in (((6.5, 25.0, 0), (4.4, 1.2, 6.4), -28), ((8.0, 23.7, 0), (4.2, 1.2, 7.4), -44), ((9.0, 21.9, 0), (3.6, 1.1, 7.8), -62)):
         m = turned(0, 0, z)
         p.box("crimson", at, size, (0, 0, z), True)
@@ -122,6 +123,7 @@ def phoenix_armour():
         [flame(rnd, long, 2.4, heat) for long, heat in ((8.6, 3), (8.4, 2), (7.4, 3), (5.8, 2))], curve=-10)
     fan(p, (6.7, 24.9, -1.3), ((0.42, 1, 0), (0.78, 0.8, 0), (1, 0.46, 0)),
         [flame(rnd, long, 2.1, heat) for long, heat in ((5.4, 1), (5.2, 1), (4.4, 0))], curve=-10)
+    p.shoulders(arms)
     # belt and hips
     p.box("obsidian", (0, 12.7, 0), (9.6, 1.6, 6.2))
     p.box("gold", (0, 13.4, 0), (9.9, 0.5, 6.5))

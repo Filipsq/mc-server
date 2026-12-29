@@ -4,26 +4,30 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
 class LimbFxTest {
 
     @Test
-    void rightHandOfAPlayerLookingSouthIsToTheWest() {
-        List<AuraPattern.Offset> hands = LimbFx.points(false, 0, false);
-        assertEquals(-LimbFx.HAND_SIDE, hands.get(0).x(), 1e-9);
-        assertEquals(LimbFx.HAND_SIDE, hands.get(1).x(), 1e-9);
-        assertEquals(0, hands.get(0).z(), 1e-9);
-        assertEquals(LimbFx.HAND_HEIGHT, hands.get(0).y(), 1e-9);
+    void theRightSideOfAPlayerLookingSouthIsToTheWest() {
+        AuraPattern.Offset hand = LimbFx.place(new Vector3f(.35f, .7f, -.2f), 0);
+        assertEquals(-.35, hand.x(), 1e-6);
+        assertEquals(.7, hand.y(), 1e-6);
+        assertEquals(.2, hand.z(), 1e-6, "ahead of somebody who looks south");
+        AuraPattern.Offset west = LimbFx.place(new Vector3f(.35f, .7f, -.2f), 90);
+        assertEquals(-.35, west.z(), 1e-6, "the right side of somebody who looks west is north");
+        assertEquals(-.2, west.x(), 1e-6);
     }
 
     @Test
-    void feetAreCloserAndLowerThanHandsAndSneakingLowersTheHands() {
-        AuraPattern.Offset foot = LimbFx.points(true, 90, false).get(0);
-        assertEquals(LimbFx.FOOT_SIDE, Math.hypot(foot.x(), foot.z()), 1e-9);
-        assertEquals(LimbFx.FOOT_HEIGHT, foot.y(), 1e-9);
-        assertTrue(LimbFx.points(false, 90, true).get(0).y()
-                < LimbFx.points(false, 90, false).get(0).y());
+    void feetAreCloseTogetherOnTheGround() {
+        List<AuraPattern.Offset> feet = LimbFx.feet(90);
+        assertEquals(2, feet.size());
+        AuraPattern.Offset foot = feet.getFirst();
+        assertEquals(LimbFx.FOOT_SIDE, Math.hypot(foot.x(), foot.z()), 1e-6);
+        assertEquals(LimbFx.FOOT_HEIGHT, foot.y(), 1e-6);
+        assertEquals(-foot.z(), feet.get(1).z(), 1e-6);
     }
 
     @Test

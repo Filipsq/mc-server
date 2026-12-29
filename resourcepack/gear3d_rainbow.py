@@ -172,6 +172,7 @@ def rainbow_armour():
     p.box("opal", (4.8, 24.9, 0), (1.0, 2.3, 6.4), (0, 0, -24), True, rim=("gold", "u", 1))
     p.box("opal", (0, 24.7, 2.7), (8.8, 2.1, 0.8), (-14, 0, 0), rim=("gold", "u", 1))
     # shoulders: plates of pearl, a crown of crystals, feathers below
+    arms = len(p.boxes)
     for at, size, z in (((6.5, 25.2, 0), (4.2, 1.3, 6.4), -22), ((8.3, 24.0, 0), (3.8, 1.3, 7.6), -48), ((9.5, 21.9, 0), (3.6, 1.2, 7.6), -74)):
         k = turned(0, 0, z)
         p.box("opal", at, size, (0, 0, z), True)
@@ -189,6 +190,7 @@ def rainbow_armour():
     for i in range(6):
         z = -3.0 + 1.2 * i
         p.slice(quill(rnd, i, 3.8, 2.2), (10.35, 21.5, z), (0.28, -1, z * 0.06), (1, 0.25, z * 0.05), 0.4, pair=True, sides="ns", lift=5)
+    p.shoulders(arms)
     # belt
     p.box("gold", (0, 12.8, 0), (9.7, 1.5, 6.3))
     p.box("opal", (0, 12.8, 0), (9.85, 0.6, 6.45))
