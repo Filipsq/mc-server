@@ -193,7 +193,7 @@ def outboard(part, g, hood, stripe, accent=IRON_LIGHT):
     part.slat((-w * .8, 1 + 2.9 * g, -1.5 * g), (w * .8, 1 + 3.7 * g, 2 * g + .7), shade(hood, .92), (-4, 0, 0), ("up", "west", "east",
             "north", "south"))
     part.slat((-.55 * g, -8, .8), (.55 * g, .5, 2.2 * g + .4), BLACK[1], sides=("west", "east", "north", "south"))
-    part.slat((-1.3 * g, -4.7, .4), (1.3 * g, -4.3, 3 * g + .6), accent)
+    part.slat((-1.3 * g, -4.7 - .05 * g, .4), (1.3 * g, -4.3 + .05 * g, 3 * g + .6), accent)
     part.slat((-.8 * g, -7.6, .2), (.8 * g, -6.1, 3 * g + .4), BLACK[1])
 
 

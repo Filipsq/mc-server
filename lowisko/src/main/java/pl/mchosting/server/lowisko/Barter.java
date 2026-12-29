@@ -335,8 +335,8 @@ final class Barter {
         leaves(two);
         arrives(two, one.journal);
         arrives(one, two.journal);
-        one.journal.allowance.add(today, Math.max(0, forOne));
-        two.journal.allowance.add(today, Math.max(0, -forOne));
+        one.journal.allowance.add(today, Math.max(0, forOne), one.journal.farthest());
+        two.journal.allowance.add(today, Math.max(0, -forOne), two.journal.farthest());
         clock = -1;
         return true;
     }

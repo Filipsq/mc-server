@@ -43,14 +43,14 @@ final class Feast {
     static final int DENSE = 3;
 
     /** Shells in a chest of the galleon with the prices of the port; luck makes all of them bigger. */
-    static final long CHEST_LEAST = 130;
+    static final long CHEST_LEAST = 150;
 
-    static final long CHEST_MOST = 300;
+    static final long CHEST_MOST = 340;
 
     /** How much likelier heavy fish are around the whirlpool, and in the light of a star. */
     static final int HEFT = 100;
 
-    static final int STARRY = 40;
+    static final int STARRY = 60;
 
     /**
      * Shells for a big fish of the whirlpool with the prices of the port, times its rounds and again times its rounds: a
@@ -136,7 +136,7 @@ final class Feast {
                     journal.rod.power,
                     Knack.heft(here, journal),
                     random);
-            fish = Klaser.helps(guest, journal.album, random);
+            fish = journal.klaser.helps(guest, journal.album, random);
         }
         if (occasion == Occasion.LAWICA
                 && random.nextInt(GOLDEN) == 0

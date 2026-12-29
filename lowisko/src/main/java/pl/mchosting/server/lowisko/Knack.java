@@ -14,19 +14,35 @@ final class Knack {
     static final int CLOVER = 7;
 
     /** With {@link Power#GLEBIA} every so many fish one is at least epic. */
-    static final int DEPTH = 10;
+    static final int DEPTH = 3;
 
     /** With {@link Power#TECZA} every so many fish one has a mutation. */
     static final int RAINBOW = 3;
 
     /** With {@link Power#DWA_HACZYKI} every so many bites two fish hang on the line. */
-    static final int TWINS = 5;
+    static final int TWINS = 3;
+
+    /** With {@link Power#SPIEW} every so many bites a second fish follows the song. */
+    static final int SISTER = 2;
+
+    /** With {@link Power#OBSYDIAN} a fish that was fought for brings so many percent more. */
+    static final int HOOKED = 60;
+
+    /** With {@link Power#HARPUN} heavy fish are so many percent likelier. */
+    static final int WHALER = 60;
 
     /** With {@link Power#MAGNES} every so many bites on average it is a chest. */
     static final int CHEST = 8;
 
-    /** With {@link Power#BURZA} so many perfect fights in a row call the lightning. */
-    static final int STORM = 3;
+    /** With {@link Power#BURZA} the storm grows by one with a fish and by {@link #THUNDER} with a perfect one, up to this. */
+    static final int STORM = 9;
+
+    static final int THUNDER = 3;
+
+    /** Percent of the price that every fish brings on top with {@link Power#TROJZAB}, and {@link #KING} a perfect one. */
+    static final int HEIR = 50;
+
+    static final int KING = 100;
 
     /** Percent of the price that a fish fried by {@link Power#ZAR} brings on top. */
     static final int FRIED = 40;
@@ -68,9 +84,13 @@ final class Knack {
             return !sunken() && Tussle.fights(fish.species().rarity);
         }
 
-        /** How it pulls on the bar, for everything that is not {@link #better}. What comes from the bottom is only heavy. */
+        /** How it pulls on the bar; null for what is {@link #better}. What comes from the bottom is only heavy. */
         Rarity.Fight pulls() {
-            return sunken() ? Rarity.NIEZWYKLA.fight : fish.species().rarity.fight;
+            if (sunken()) {
+                return Rarity.NIEZWYKLA.fight;
+            }
+            Rarity.Fight calm = fish.species().rarity.fight;
+            return calm == null ? null : Gait.of(fish.species()).fight(calm, market);
         }
 
         /** Its colour on the bar and above the float. */
@@ -94,7 +114,9 @@ final class Knack {
     record Count(int bites, boolean stormy) {}
 
     private int bites;
-    private int perfect;
+    /** How far the storm of {@link Power#BURZA} has grown. */
+    private int storm;
+
     private boolean stormy;
     private boolean sings;
     private int swarm;
@@ -154,15 +176,16 @@ final class Knack {
             fish = new Fish(fish.species(), fish.kilograms(), Optional.of(Mutation.any(random)));
             sign = true;
         }
-        fish = Klaser.helps(fish, journal.album, random);
+        fish = journal.klaser.helps(fish, journal.album, random);
         int sunken = journal.value(Skill.SKARBY);
         boolean heavy = power == Power.MAGNES && random.nextInt(CHEST) == 0;
         boolean lucky = random.nextInt(1000) < journal.value(Stat.SKRZYNIE);
         long chest = heavy || lucky || sunken > 0 && random.nextInt(sunken) == 0 ? sunken(market, random) : 0;
         boolean pair = random.nextInt(100) < journal.value(Stat.PARY);
-        Optional<Fish> second = pair || power == Power.DWA_HACZYKI && bites % TWINS == 0
-                ? Optional.of(fish(island, journal.bite(island, grounds, random), power, odd, pull, random))
-                : Optional.empty();
+        Optional<Fish> second =
+                pair || power == Power.DWA_HACZYKI && bites % TWINS == 0 || power == Power.SPIEW && bites % SISTER == 0
+                        ? Optional.of(fish(island, journal.bite(island, grounds, random), power, odd, pull, random))
+                        : Optional.empty();
         sign |= power == Power.KORAL && fish.mutation().isPresent()
                 || power == Power.DUCHY && fish.mutation().equals(Optional.of(Mutation.WIDMOWA));
         Optional<Trophy> skull = journal.trophies.bites(island, random);
@@ -175,7 +198,10 @@ final class Knack {
 
     /** How much likelier heavy fish are here for this player, see {@link Fish#of}. */
     static int heft(Grounds grounds, Journal journal) {
-        return grounds.heft() + journal.lure.heft + journal.value(Stat.WAGA);
+        return grounds.heft()
+                + journal.lure.heft
+                + journal.value(Stat.WAGA)
+                + (journal.rod.power == Power.HARPUN ? WHALER : 0);
     }
 
     /** The shells in a chest from the bottom of these waters. */
@@ -194,8 +220,11 @@ final class Knack {
         if (power != Power.TYTAN) {
             return fish;
         }
-        Fish other = Fish.of(species, mutation, heft, random);
-        return other.kilograms() > fish.kilograms() ? other : fish;
+        for (int more = 0; more < 2; more++) {
+            Fish other = Fish.of(species, mutation, heft, random);
+            fish = other.kilograms() > fish.kilograms() ? other : fish;
+        }
+        return fish;
     }
 
     /** The next fish comes twice as fast; asked once for every wait. */
@@ -208,18 +237,26 @@ final class Knack {
     /** A fish is out of the water. {@link #storm()} tells afterwards whether the lightning strikes. */
     Bonus caught(Power power, Catch fish, boolean flawless) {
         sings = true;
-        perfect = flawless ? perfect + 1 : 0;
+        if (power == Power.BURZA) {
+            storm = Math.min(STORM, storm + (flawless ? THUNDER : 1));
+        }
         return switch (power) {
             case PERLA ->
                 flawless ? pays("<#ffe3f1><b>Perła!</b>", (long) PEARL * fish.island().worth / 100) : Bonus.NONE;
             case TROJZAB ->
-                flawless ? pays("<#5fe0c8><b>Trójząb króla!</b> <white>Podwójna zapłata:", fish.value()) : Bonus.NONE;
+                pays(
+                        flawless
+                                ? "<#5fe0c8><b>Trójząb króla!</b> <white>Drugie tyle:"
+                                : "<#5fe0c8><b>Trójząb króla!</b>",
+                        Math.max(1, fish.value() * (flawless ? KING : HEIR) / 100));
             case ZAR -> pays("<#ff7a3c><b>Usmażona!</b>", Math.max(1, fish.value() * FRIED / 100));
+            case OBSYDIAN ->
+                Tussle.fights(fish.rarity())
+                        ? pays("<#b48cff><b>Nie do zerwania!</b>", Math.max(1, fish.value() * HOOKED / 100))
+                        : Bonus.NONE;
             case BURZA ->
-                flawless && perfect < STORM
-                        ? new Bonus(
-                                0,
-                                "<#c9b6ff><b>Burza rośnie:</b> <white>" + perfect + " z " + STORM + " idealnych holi")
+                storm < STORM
+                        ? new Bonus(0, "<#c9b6ff><b>Burza rośnie:</b> <white>" + storm + " z " + STORM)
                         : Bonus.NONE;
             default -> Bonus.NONE;
         };
@@ -229,12 +266,12 @@ final class Knack {
         return new Bonus(shells, words + " <#ffc93c>+" + Texts.shells(shells));
     }
 
-    /** True once after the third perfect fight in a row; the next fish is then at least epic. */
+    /** True once when the storm has grown up; the next fish is then at least epic. */
     boolean storm(Power power) {
-        if (power != Power.BURZA || perfect < STORM) {
+        if (power != Power.BURZA || storm < STORM) {
             return false;
         }
-        perfect = 0;
+        storm = 0;
         stormy = true;
         return true;
     }
@@ -255,11 +292,6 @@ final class Knack {
      */
     int swarm() {
         return swarm == 0 ? 0 : swarm--;
-    }
-
-    /** The fish got away. */
-    void lost() {
-        perfect = 0;
     }
 
     /** What the player reads when something special bites. */

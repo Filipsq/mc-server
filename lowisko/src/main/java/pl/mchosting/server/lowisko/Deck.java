@@ -18,9 +18,12 @@ interface Deck {
      * A fish pulls the boat, for this tick. The boat keeps off land and stays in its waters.
      *
      * @param x where the fish pulls to
-     * @param strength from 0, not at all, to 1, as fast as a big fish swims
+     * @param strength up to 1, as fast as a big fish swims; with 0 it leaps to there, and a ship only turns with it
      */
     void tow(Player player, double x, double z, double strength);
+
+    /** Whether the boat turns its right side to a fish that tows it, see {@link Trim#view}. */
+    boolean broadside(Player player);
 
     /** Whether a place on the water is below a boat, whoever sails it, or nearer to one than so many blocks. */
     boolean above(double x, double z, double room);

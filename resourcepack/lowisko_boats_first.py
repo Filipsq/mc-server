@@ -27,12 +27,11 @@ def tratwa():
         x, front, behind = -17 + i * 3.8, -22 + (i * 5 % 4) * .8, 21.6 - (i * 7 % 5) * .8
         lift = (i * 3 % 4) * .1
         h.slat((x, 5, front), (x + 3.55, 6.6 + lift, behind), {"up": wood, "": shade(wood, .8)}, (0, (i * 5 % 3 - 1) * .7, 0), sides=kit.OPEN + ("down",))
-        for z in (-19.4,):  # nails
-            h.slat((x + 1.4, 6.5, z), (x + 2, 6.8 + lift, z + .6), IRON_DARK, sides=("up",))
     for z in (-16.4, 14):  # beams across, tied with rope
         h.slat((-18, 6.6, z), (18, 8.6, z + 2), dark[1], sides=kit.OPEN)
         for x in (-14.6, -7, .8, 8.4, 15):
             h.slat((x - .7, 6.4, z - .4), (x + .7, 9, z + 2.4), ROPE, (0, 8 if x > 0 else -8, 0), sides=kit.OPEN)
+    h.slat((-1.7, 5, -18.4), (1.7, 14, -15.6), dark[1], sides=kit.OPEN)  # the post at the bow, where the trophy hangs
     # the barrel the captain sits on, with a cushion
     kit.rod(h, 1, (0, 8), 6.6, 13, 4.6, tones("#a9793f", 1, .86), DARK[1])
     for y in (7.4, 11):
@@ -44,29 +43,30 @@ def tratwa():
     h.slat((-15.6, 6.6, -8), (-9.4, 11, -2.6), OAK[1], (0, 9, 0), sides=kit.AROUND)
     h.slat((-15.9, 8, -8.3), (-9.1, 9.2, -2.3), DARK[3], (0, 9, 0), sides=kit.AROUND)
     h.slat((-15.2, 10, -7.6), (-9.8, 10.4, -3), DARK[0], (0, 9, 0), sides=("up",))
-    for x, z, tone in ((-14, -6.6, "#d8402f"), (-11.4, -5.6, "#e2603c"), (-13.4, -4.2, "#8fc04a"), (-11, -3.9, "#d8402f")):
-        h.slat((x - 1.1, 9.8, z - 1.1), (x + 1.1, 11.8, z + 1.1), tone, (0, 30, 0), sides=kit.OPEN)
+    for x, z, tone in ((-14, -6.6, "#d8402f"), (-11.4, -5.6, "#e2603c"), (-13.4, -4.2, "#8fc04a"), (-11, -3.9, "#d84a2f")):
+        h.slat((x - 1.1, 9.8, z - 1.1), (x + 1.1, 11.8 + x % 1 * .4, z + 1.1), tone, (0, 30, 0), sides=kit.OPEN)
     for x in (-16.4, 16.4):
         h.slat((x - 1, 6.6, 17), (x + 1, 13, 19), dark[0], sides=kit.OPEN)
     kit.ring(h, 2, (-16.4, 10), 19, 20, 2, 1.3, WHITE, sides=("south", "north", "east", "west", "up", "down"))
-    m = s.part("zagiel", (-7, 29, -8), "SAIL")
-    kit.mast(m, -7, -8, 6.6, 48, 2.2, dark[0], thin=.8)
-    m.bar((-20, 43, -9.6), (6, 44.4, -9.6), 1.8, 1.8, dark[1])
-    m.slat((-8.8, 41.8, -10.8), (-5.2, 45.4, -6.6), ROPE, (0, 0, 20), sides=kit.AROUND)
-    m.slat((-8, 48, -9), (-6, 49.6, -7), GOLD, sides=kit.OPEN)
-    m.slat((-7.15, 45.6, -7), (-6.85, 48, 1.6), "#d8402f", sides=("east", "west", "up", "down", "south"))
-    spot = kit.cloth(m, lambda t: (-18.4, 3.4), (26, 43), 3.4, -10, lambda r, c: cloth[(r + c) % 2], back=cloth[2])
+    m = s.part("zagiel", (-7, 30, -8), "SAIL")  # so high that the captain sees below it where they sail
+    kit.mast(m, -7, -8, 6.6, 52.6, 2.2, dark[0], thin=.8)
+    m.bar((-20, 48.4, -9.6), (6, 49.8, -9.6), 1.8, 1.8, dark[1])
+    m.slat((-8.8, 47.2, -10.8), (-5.2, 50.8, -6.6), ROPE, (0, 0, 20), sides=kit.AROUND)
+    m.slat((-8, 52.6, -9), (-6, 54, -7), GOLD, sides=kit.OPEN)
+    m.slat((-7.15, 50.9, -7), (-6.85, 53, 1.6), "#d8402f", sides=("east", "west", "up", "down", "south"))
+    spot = kit.cloth(m, lambda t: (-18.4, 3.4), (32.6, 48.4), 3.4, -10, lambda r, c: cloth[(r + c) % 2], back=cloth[2])
     for x, wide, down in ((-16.6, 3.2, 1.8), (-10.4, 5, .5), (-3, 4, .8), (1.6, 2.6, 1.6)):  # its torn edge
-        m.slat((x - wide / 2, 26 - down, spot(x, 26)[2] + .02), (x + wide / 2, 26.8, spot(x, 26)[2] + .28), cloth[1], sides=("north", "south", "down"))
-    for x, y, wide, high, tone, edge, roll in ((-13, 33.4, 6.4, 6.6, "#c8503a", "#8f3427", 4), (-1.4, 37.6, 5.4, 5.6, "#4a7fb5", "#31597f", -5),
-                                               (-2.6, 29, 4.8, 3.6, "#e2b23e", "#a97f22", 7)):
+        m.slat((x - wide / 2, 32.6 - down, spot(x, 32.6)[2] + .02), (x + wide / 2, 33.4, spot(x, 32.6)[2] + .28), cloth[1],
+               sides=("north", "south", "down"))
+    for x, y, wide, high, tone, edge, roll in ((-13, 39.6, 6.4, 6.2, "#c8503a", "#8f3427", 4), (-1.4, 43.6, 5.4, 5.4, "#4a7fb5", "#31597f", -5),
+                                               (-2.6, 35.6, 4.8, 3.6, "#e2b23e", "#a97f22", 7)):
         z = spot(x, y)[2] + .1
         lean = math.degrees(math.atan2(spot(x, y + 1)[2] - spot(x, y - 1)[2], 2))
         for grow, colour, thick in ((.45, edge, .6), (0, tone, .74)):
             m.slat((x - wide / 2 - grow, y - high / 2 - grow, z - thick), (x + wide / 2 + grow, y + high / 2 + grow, z + thick), colour,
                    (lean, 0, roll), sides=("north", "south"))
     for x in (-18, 3):
-        m.bar((x, 26.6, spot(x, 27)[2] + .3), (x + (1 if x < 0 else -1), 9, -12), .5, .5, ROPE, sides=kit.AROUND)
+        m.bar((x, 33.2, spot(x, 33.6)[2] + .3), (x + (1 if x < 0 else -1), 9, -12), .5, .5, ROPE, sides=kit.AROUND)
     o = s.part("ster", (0, 13, 21), "RUDDER")
     o.bar((0, 13, 13.4), (0, 13, 36), 1.5, 1.5, PINE[2])
     o.slat((-.9, 11.9, 12.6), (.9, 14.1, 16.6), dark[0])
@@ -89,13 +89,14 @@ def lodz():
     kit.skin(h, under, [red, WHITE, PINE[0]], inner=0)
     for k, (low, high, a, b) in enumerate(((.2, .5, .86, .95), (.48, .77, .93, 1), (.75, 1, .98, 1.03))):
         row = kit.lines(stations, [(low, a, .2 + k * .5), (high, b, .7 + k * .5)])
+        row = [[(x + .05 * k, y, z) for x, y, z in line] for line in row]  # so that they do not lie in one plane at the bow
         kit.skin(h, row, [sea[k], inside if k else PINE[1]], thick=.8)
     g = kit.lines(stations, [(-1, .3, -3.4), (0, .8, -.8), (.5, .92, .7), (1, 1.03, 1.7)])
     kit.strake(h, g, 3, 1.5, .9, wood[1], lift=.25)
     kit.stem(h, g, 1.1, 1.3, wood[0])
     kit.transom(h, g, [red, sea[1], sea[2]], post=wood[0])
     h.slat((-5.4, 5.6, 22.3), (5.4, 6.4, 22.8), WHITE, sides=("south",))
-    h.slat((-7.9, 8.4, 21.5), (7.9, 9.4, 22.7), wood[1])
+    h.slat((-7.9, 8.4, 21.4), (7.9, 9.4, 22.7), wood[1])
     kit.deck(h, g, 1.5, -20.4, 21.6, tones("#c89a5a", .86, .94), PINE[0], wide=2.6, inset=.1, edging=2.4)
     for z in (-13.6, -7, 9.2, 17.8):  # ribs
         x, y = kit.beam(g, z, 1), kit.beam(g, z, 7.6)
@@ -127,7 +128,7 @@ def lodz():
         piece(30, 32, .5, 2.8, "#d8402f", around)
         piece(32, 34, .5, 2.8, WHITE, around + (side,))
     s.seats = [(0, 7, 4), (0, 7, 16)]
-    outfit(s, naped=(0, 9.2, 22), ladownia=(0, 1.5, -2.4), latarnia=(0, 10, -19.6), echosonda=(3.6, 6, -9.4), wyciagarka=(-4.6, 7, 11.4))
+    outfit(s, naped=(0, 9.2, 22), ladownia=(0, 1.5, -2.4), latarnia=(-5.4, 7, 17.8), echosonda=(3.6, 6, -9.4), wyciagarka=(-4.6, 7, 11.4))
     return s
 
 
@@ -252,7 +253,7 @@ def kuter():
     h.slat((-3.4, 6.6, 7), (3.4, 10.4, 7.9), yellow, (6, 0, 0), sides=kit.OPEN)
     h.bar((0, 4, -1.6), (0, 8, -1), 1.2, 1, IRON_DARK, sides=kit.AROUND)
     for turn in (0, 45, 90, 135):
-        h.slat((-1.8, 7.9, -.8), (1.8, 8.4, -.4), GOLD if turn % 90 else GOLD_DARK, (0, 0, turn), sides=("north", "south", "up", "down"))
+        h.slat((-1.8, 7.9, -.8 - turn / 900), (1.8, 8.4, -.4 + turn / 900), GOLD if turn % 90 else GOLD_DARK, (0, 0, turn), sides=("north", "south", "up", "down"))
     h.slat((4.8, 4, -7.2), (8.1, 6, -2.4), OAK[1], sides=kit.AROUND, mirror=True)
     h.slat((4.6, 6, -7.4), (8.3, 7, -2.2), "#3f86c6", sides=kit.OPEN, mirror=True)
     # the fore deck: an anchor winch with rope and two bollards; fish boxes at the stern
@@ -289,7 +290,7 @@ def parowiec():
     kit.strake(h, g, 3, 1.3, .9, trim[1], lift=.3)
     kit.stem(h, g, 1.1, 1.2, trim[0])
     kit.transom(h, g, ["#7d2b22", iron[1], iron[2]], post=trim[0])
-    h.slat((-6.7, 7.6, 21.7), (6.7, 8.5, 22.7), trim[1])
+    h.slat((-6.7, 7.6, 21.6), (6.7, 8.5, 22.7), trim[1])
     kit.deck(h, g, 4, -20.6, 21.8, OAK[1:], DARK[3], inset=.6)
     # the cabin with its lit windows, the bridge on top of it
     h.slat((-5.6, 4, -4.6), (5.6, 7.2, 6.4), cream, sides=kit.AROUND)
@@ -312,7 +313,7 @@ def parowiec():
     h.slat((-2.8, 9.8, 5), (2.8, 13, 5.8), red[1], (7, 0, 0), sides=kit.OPEN)
     h.bar((0, 8, -3.6), (0, 11, -3.6), .9, .9, DARK[1], sides=kit.AROUND)
     for turn in (0, 45, 90, 135):
-        h.slat((-1.9, 10.8, -3), (1.9, 11.25, -2.6), trim[1] if turn % 90 else trim[0], (0, 0, turn), sides=("north", "south", "up", "down"))
+        h.slat((-1.9, 10.8, -3 - turn / 900), (1.9, 11.25, -2.6 + turn / 900), trim[1] if turn % 90 else trim[0], (0, 0, turn), sides=("north", "south", "up", "down"))
     kit.rod(h, 1, (-3.6, -4), 8, 10.4, .5, trim[0], edges=4, ends=())
     kit.rod(h, 0, (10.8, -4), -4.2, -3, .9, trim[1], CREAM, ends=("east", "west"))
     # the boiler, its fire can be seen from behind, and the funnel
@@ -365,7 +366,7 @@ def paddles(s, h, g, trim, red):
         a = z + way * far
         h.bar((kit.beam(g, a + way * 5, 3) - .4, y - .1, a + way * 5.2), (12.7, y - .1, a), 1, .9, trim[1], over=.3,
               sides=("up", "down", "east", "west"), mirror=True)
-        h.slat((8, y - .3, a - .4), (12.6, y + .4, a + .4), trim[0], sides=("up", "down", "north", "south"), mirror=True)
+        h.slat((8, y - .3, a - .4), (12.6, y + .33, a + .4), trim[0], sides=("up", "down", "north", "south"), mirror=True)
     w = s.part("kola", (0, y, z), "WHEEL")
     for k in range(4):
         w.slat((10.2, y - 6.8, z - .35), (10.9, y + 6.8, z + .35), "#f0dfae", (k * 45, 0, 0), sides=("east", "north", "south"), mirror=True)
@@ -417,7 +418,7 @@ def frigate(name, look):
     # the captain: a wheel that is low enough to look over it, and the bench
     h.bar((2.9, 9, 12), (2.9, 11.2, 12), .8, .8, wood[0] if ghost else DARK[1], sides=kit.AROUND)
     for turn in (0, 45, 90, 135):
-        h.slat((1.4, 11, 12.5), (4.4, 11.45, 12.9), trim[1] if turn % 90 else trim[0], (0, 0, turn), sides=("north", "south", "up", "down"))
+        h.slat((1.4, 11, 12.5 - turn / 900), (4.4, 11.45, 12.9 + turn / 900), trim[1] if turn % 90 else trim[0], (0, 0, turn), sides=("north", "south", "up", "down"))
     for x in (-3.8, 2.9):
         h.slat((x - 2, 9, 17), (x + 2, 10, 20.4), look["seat"], sides=("up", "north", "east", "west"))
         h.slat((x - 2, 9, 20.4), (x + 2, 12.6, 21), look["seat"], (8, 0, 0), sides=("up", "north", "east", "west"))

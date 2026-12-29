@@ -57,7 +57,7 @@ final class ShoalShow implements Scenery {
             // The backs of the little ones stir the water.
             crowd.near(Particle.SPLASH, Act.around(random, 12), 5, 0.7, 0.05, 0);
         }
-        if (age % 26 == 0) {
+        if (age % 64 == 0) {
             crowd.sound(
                     Act.around(random, 10),
                     Sound.BLOCK_AMETHYST_BLOCK_CHIME,

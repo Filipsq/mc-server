@@ -200,17 +200,22 @@ final class NetWindow extends Window {
     }
 
     private void sell() {
+        String best = journal.net.stream()
+                .filter(fish -> !fish.stays())
+                .max(Comparator.comparingLong(Catch::value))
+                .map(fish -> Species.label(fish.species()))
+                .orElse("");
         Shop.Receipt receipt = Shop.sellAll(journal);
         if (receipt.sold() > 0) {
             sound(Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f);
-            sound(Sound.ENTITY_PLAYER_LEVELUP, 1.6f);
             game.cheers()
-                    .say(
+                    .sale(
                             player,
-                            "<#ffc93c><b>+" + Words.shells(receipt.shells()),
+                            receipt,
                             "<white>Sprzedane: " + Words.fish(receipt.sold()),
-                            44,
-                            Cheers.Size.SMALL);
+                            receipt.sold() > 2
+                                    ? "<white>Najcenniejsza: <#ffd36b>" + best
+                                    : "<white>Sprzedane: " + Words.fish(receipt.sold()));
             Tasks.settle(journal).forEach(prize -> game.cheers().prize(player, prize));
             game.save(player);
         }
@@ -240,6 +245,7 @@ final class NetWindow extends Window {
             lore.add("<gray>Dobry hol: <#8fe9ff>×" + Texts.times(fish.pays()));
         }
         lore.add("<gray>Cena: <#ffc93c>" + Words.shells(Shop.pays(journal, fish)));
+        species.ifPresent(kind -> Quips.of(kind).forEach(row -> lore.add("<#8fa3b8><i>" + row)));
         if (fish.first() || fish.best()) {
             lore.add("<#8fe9ff>" + (fish.first() ? "Pierwsza taka w albumie" : "Rekord wagi"));
         }

@@ -128,7 +128,7 @@ final class TavernWindow extends Window {
             says.add("Rybak zostawi Ci ryby na moje dania.");
         }
         says.add("Za danie pieczątka, za " + Tavern.CARD + " mapa skarbu.");
-        says.add("Podane dania: " + Market.number(journal.tavern.dishes()) + ". Nowe o północy.");
+        says.add("Podane dania: " + Market.number(journal.tavern.dishes()) + ". Nowe o 5 rano.");
         return says;
     }
 
@@ -282,7 +282,8 @@ final class TavernWindow extends Window {
         List<Catch> fish = plan.get(place);
         lore.add("<gray>Masz na pokładzie: " + (ready(place) ? "<#6beb6b>" : "<white>") + fish.size() + " z "
                 + order.count());
-        for (Catch one : fish) {
+        // Two are enough to know what the cook will take; more lines do not fit beside the window.
+        for (Catch one : fish.subList(0, Math.min(2, fish.size()))) {
             lore.add("<gray>• " + Species.label(one.species()) + ", " + Fish.weight(one.grams() / 1000.0));
         }
         if (!ready(place)

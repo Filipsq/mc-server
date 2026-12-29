@@ -13,8 +13,8 @@ enum Stat {
             "Szczęście za załogę",
             "Szczęście załogi",
             "Im więcej osób w Twojej łódce, tym więcej szczęścia dla wszystkich."),
-    ODMIANY("Rzadkie odmiany", "Rzadkie odmiany", "Częściej biorą ryby błyszczące, lodowe, złote i widmowe."),
-    WAGA("Cięższe ryby", "Cięższe ryby", "Częściej biorą naprawdę wielkie sztuki."),
+    ODMIANY("Mutacje", "Mutacje", "Częściej biorą ryby błyszczące, lodowe, złote i widmowe."),
+    WAGA("Duże ryby", "Duże ryby", "Częściej biorą naprawdę wielkie sztuki."),
     PARY("Dwie ryby naraz", "Dwie ryby naraz", "Tyle brań na sto daje od razu dwie ryby."),
     /** Counted in tenths of a percent. */
     SKRZYNIE("Skrzynie z dna", "Skrzynie z dna", "Tyle brań na sto wyciąga z dna skrzynię muszelek."),

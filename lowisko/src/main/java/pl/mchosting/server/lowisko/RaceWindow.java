@@ -64,6 +64,9 @@ final class RaceWindow extends Window {
                 journal.races.ghosts ? "Duch płynie" : "Duch śpi",
                 journal.races.ghosts ? WindowArt.GREEN : WindowArt.SOFT);
         art.picture("nisza", 54, 7).picture("opis", 54, 63);
+        if (!journal.boats.contains(Boat.SCIGACZ)) {
+            art.middle(WindowArt.Size.S, 96, 34, "Nagroda", WindowArt.GOLD);
+        }
         art.text(WindowArt.Size.M, 58, 68, track.label, WindowArt.WHITE);
         art.text(WindowArt.Size.S, 69, 68, best(), open ? WindowArt.GREEN : WindowArt.RED);
         for (RaceMedal medal : RaceMedal.values()) {
@@ -81,7 +84,7 @@ final class RaceWindow extends Window {
                     has ? WindowArt.GREEN : WindowArt.GOLD);
         }
         art.picture("pol_zloty", 107, 25);
-        art.middle(WindowArt.Size.M, 113, 51.5, "Najlepsi", WindowArt.WHITE);
+        art.narrow(WindowArt.Size.M, 113, 51.5, 47, "Najszybsi", WindowArt.WHITE);
         art.picture(open ? "guzik_zielony" : "guzik_szary", 107, 79);
         art.middle(WindowArt.Size.M, 113, 124, open ? "Na start!" : "Zamknięte", WindowArt.WHITE);
         art.picture("notatka", 128, 7);
@@ -211,7 +214,7 @@ final class RaceWindow extends Window {
                 46,
                 48,
                 Material.WRITABLE_BOOK,
-                "<#ffc93c><b>Najlepsi na serwerze",
+                "<#ffc93c><b>Najszybsi na serwerze",
                 List.of("<gray>Dziesięć najszybszych osób na tej trasie."),
                 () -> {
                     sound(Sound.ITEM_BOOK_PAGE_TURN, 1.1f);

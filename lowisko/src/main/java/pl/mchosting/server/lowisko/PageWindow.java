@@ -24,6 +24,9 @@ final class PageWindow extends AlbumWindow {
     /** Where the panel with the versions writes its lines, from the ordinary one down. */
     private static final int[] LINES = {41, 50, 59, 69, 78};
 
+    /** A version nobody has on this page yet. */
+    private static final int NONE = 0x6F8EA3;
+
     private final Page page;
     private final List<Species> all;
     private final Set<PageReward> paid;
@@ -68,9 +71,15 @@ final class PageWindow extends AlbumWindow {
         rewards(art);
         int count = journal.album.species(page);
         progress(art, "Odkryte " + count + " z " + page.species, count, page.species, page.colour);
+        for (PageReward reward : PageReward.values()) {
+            // A mark on the bar for every reward: how far it is, one sees without counting.
+            if (reward.species(page) < page.species) {
+                art.bar("strona", 147, 13.5 + 148.0 * reward.species(page) / page.species, 1, 0xFFF0B0);
+            }
+        }
         String here = "Wersje tutaj: " + journal.album.count(page) + " z " + page.species * Version.values().length;
-        art.text(WindowArt.Size.S, 156, 13, here, WindowArt.WHITE);
-        art.right(WindowArt.Size.S, 156, 163, KlaserWindow.total(journal), WindowArt.GOLD);
+        art.text(WindowArt.Size.S, 176, 13, here, WindowArt.SOFT);
+        art.right(WindowArt.Size.S, 176, 163, KlaserWindow.total(journal), WindowArt.SOFT);
         promise(art);
     }
 
@@ -99,46 +108,61 @@ final class PageWindow extends AlbumWindow {
                     top,
                     162.4,
                     String.valueOf(count),
-                    count == page.species ? WindowArt.GOLD : WindowArt.WHITE);
+                    count == page.species ? WindowArt.GOLD : count == 0 ? NONE : WindowArt.WHITE);
         }
     }
 
     private void rewards(WindowArt art) {
+        Optional<PageReward> next = next();
         for (PageReward reward : PageReward.values()) {
             boolean done = paid.contains(reward);
+            boolean now = next.filter(reward::equals).isPresent();
             double x = 25.25 + reward.ordinal() * 18;
-            art.picture(done ? "karta_legendarna" : "karta", 107, x);
+            art.picture(done ? "karta_niezwykla" : now ? "wybrana" : "karta", 107, x);
             art.middle(
                     WindowArt.Size.M,
                     113,
                     x + 8.75,
                     String.valueOf(reward.species(page)),
-                    done ? WindowArt.GOLD : WindowArt.SOFT);
+                    done || now ? WindowArt.WHITE : WindowArt.SOFT);
+            if (done) {
+                art.picture("mam", 117, x + 9.5);
+            }
         }
     }
 
-    /** What the next step of the page brings. */
-    private void promise(WindowArt art) {
-        Optional<PageReward> next = Arrays.stream(PageReward.values())
+    /** The reward one collects for now. */
+    private Optional<PageReward> next() {
+        return Arrays.stream(PageReward.values())
                 .filter(reward -> !paid.contains(reward))
                 .findFirst();
+    }
+
+    /** What the next step of the page brings, and how far it is. */
+    private void promise(WindowArt art) {
+        Optional<PageReward> next = next();
+        if (next.isEmpty()) {
+            art.text(WindowArt.Size.S, 156, 13, "Cała strona pełna! Tytuł: " + page.title, WindowArt.GREEN);
+            art.text(
+                    WindowArt.Size.S,
+                    166,
+                    13,
+                    journal.rods.contains(Rod.TECZOWA)
+                            ? "Masz Wędkę Tęczową za pięć wysp."
+                            : "Za strony pięciu wysp: Wędka Tęczowa.",
+                    WindowArt.GOLD);
+            return;
+        }
+        PageReward reward = next.get();
+        art.text(WindowArt.Size.S, 156, 13, "Nagroda: " + gift(reward), WindowArt.GOLD);
+        int left = Math.max(1, reward.species(page) - journal.album.species(page));
         art.text(
                 WindowArt.Size.S,
                 166,
                 13,
-                next.map(reward -> "Za " + kinds(reward) + " tej strony:")
-                        .orElse("Cała strona pełna! Tytuł: " + page.title),
-                next.isPresent() ? WindowArt.SOFT : WindowArt.GREEN);
-        art.text(
-                WindowArt.Size.S,
-                176,
-                13,
-                next.map(this::gift)
-                        .orElse(
-                                journal.rods.contains(Rod.TECZOWA)
-                                        ? "Masz Wędkę Tęczową za pięć wysp."
-                                        : "Za strony pięciu wysp: Wędka Tęczowa."),
-                WindowArt.GOLD);
+                "Złów tu jeszcze " + left + " " + Words.form(left, "nowy gatunek", "nowe gatunki", "nowych gatunków")
+                        + ".",
+                WindowArt.WHITE);
     }
 
     private String kinds(PageReward reward) {
@@ -150,7 +174,7 @@ final class PageWindow extends AlbumWindow {
         return switch (reward) {
             case PIETNASCIE, DZIEWIETNASCIE -> Words.shells(reward.shells(page, journal));
             case SZCZESCIE -> "+" + reward.luck + "% szczęścia na zawsze";
-            case KOMPLET -> "Tytuł: " + page.title;
+            case KOMPLET -> "tytuł " + page.title;
         };
     }
 

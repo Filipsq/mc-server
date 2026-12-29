@@ -92,7 +92,7 @@ final class SkillWindow extends Window {
             return "Umiesz już wszystko!";
         }
         return points == 0
-                ? "Punkt dostajesz za każdy poziom"
+                ? "Następny punkt za " + left(journal) + " XP"
                 : points + " " + Words.form(points, "punkt", "punkty", "punktów") + " do wydania";
     }
 

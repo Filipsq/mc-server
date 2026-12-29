@@ -18,9 +18,9 @@ enum Boat {
     SKUTER("Skuter Wodny", Kind.MOTOROWKA, 12.5, 1, 3, 9_000, Trait.SKOK, Water.CALM),
     SMOCZA("Smocza Łódź", Kind.LODKA, 9, 5, 14, 14_000, Trait.WIOSLARZE, Water.CALM, Water.ICE),
     MOTOROWKA("Motorówka", Kind.MOTOROWKA, 12, 3, 8, 22_000, Trait.TURBO, Water.CALM, Water.ICE),
-    PAROWIEC("Parowiec", Kind.STATEK, 10, 3, 16, 30_000, Trait.BRAK, Water.CALM, Water.ICE, Water.HOT),
+    PAROWIEC("Parowiec", Kind.STATEK, 10, 3, 16, 45_000, Trait.BRAK, Water.CALM, Water.ICE, Water.HOT),
     TRAWLER("Trawler", Kind.STATEK, 9, 3, 28, 75_000, Trait.SIEC, Water.CALM, Water.ICE, Water.HOT),
-    FREGATA("Fregata", Kind.STATEK, 11.5, 4, 22, 220_000, Trait.BRAK, Water.values()),
+    FREGATA("Fregata", Kind.STATEK, 11.5, 4, 22, 360_000, Trait.BRAK, Water.values()),
     PODWODNA("Łódź Podwodna", Kind.STATEK, 10.5, 3, 18, 400_000, Trait.NUREK, Water.values()),
     // Not for sale: for the gold medals of all races.
     SCIGACZ("Ścigacz", Kind.MOTOROWKA, 15, 2, 3, 0, Trait.TURBO, Water.CALM, Water.ICE, Water.HOT),

@@ -195,4 +195,22 @@ final class AquariumTest {
         assertEquals(0, home.seen + home.rest);
         assertEquals(4, in.repaired);
     }
+
+    @Test
+    void whoOnlyLeavesTheGameOnIsPaidLikeSomebodyWhoIsAway() {
+        // A player, asleep: the game counts every second, but nobody has touched a key since second 1000.
+        Journal journal = with(1, Rarity.MITYCZNA);
+        Aquarium.put(journal, journal.net.getFirst());
+        Aquarium.earn(journal, 1000);
+        for (int second = 1001; second <= 1000 + 8 * HOUR; second++) {
+            Aquarium.earn(journal, second, second - 1000);
+        }
+        assertEquals(0.8 * HOUR, journal.purse.shells(), 1, "eight hours pay as much as the hour that a shed collects");
+        // The first step pays again, and only from now on.
+        long before = journal.purse.shells();
+        for (int second = 1; second <= 100; second++) {
+            Aquarium.earn(journal, 1000 + 8 * HOUR + second, 0);
+        }
+        assertEquals(80, journal.purse.shells() - before, 1);
+    }
 }

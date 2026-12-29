@@ -1,9 +1,11 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Predicate;
 import org.bukkit.Color;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.entity.Player;
 
 /** The crumbs, the bubbles and the sounds of a {@link BaitAct}. */
 final class BaitShow implements Scenery {
@@ -16,10 +18,10 @@ final class BaitShow implements Scenery {
     /** Ticks between two handfuls: a wide circle has more of them. */
     private final int every;
 
-    BaitShow(Crowd crowd, BaitAct act) {
+    BaitShow(Crowd crowd, BaitAct act, Predicate<Player> fights) {
         this.crowd = crowd;
         this.patch = act.patch;
-        leaps = new Leaps(crowd, act.fry);
+        leaps = new Leaps(crowd, act.fry, fights);
         crumbs = new Particle.DustOptions(Color.fromRGB(patch.kind().colour), 1);
         every = patch.radius() > 10 ? 3 : 6;
     }

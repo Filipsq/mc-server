@@ -72,6 +72,20 @@ final class TavernTest {
         assertEquals(3, journal.tavern.open());
     }
 
+    /** Somebody can have the fish before the cook asks for them: "sell all" must not take them then. */
+    @Test
+    void fishThatWereOnBoardBeforeTheOrdersWaitForTheCookToo() {
+        Journal journal = player();
+        for (int i = 0; i < 5; i++) {
+            Species.of(Island.PORT).forEach(species -> journal.net.add(fish(species)));
+        }
+        assertTrue(Tavern.refresh(journal, TODAY));
+        List<Catch> kept = Tavern.plan(journal).stream().flatMap(List::stream).toList();
+        assertFalse(kept.isEmpty());
+        assertTrue(kept.stream().allMatch(Catch::ordered));
+        assertEquals(kept.size(), journal.net.stream().filter(Catch::ordered).count(), "and no others");
+    }
+
     @Test
     void everyDayHasItsOwnOrdersAndTheClockCannotBringThemBack() {
         Journal journal = player();

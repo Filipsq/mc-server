@@ -1,5 +1,7 @@
 package pl.mchosting.server.lowisko;
 
+import java.util.Optional;
+
 /**
  * Selling fish to the fisherman and buying rods, boats, bags and all the rest. Shells come only from fish that were caught and
  * from rewards that are given once; every sale takes the fish off the boat in the same step.
@@ -171,6 +173,7 @@ final class Shop {
         return Answer.DONE;
     }
 
+    /** A boat, or the next part of one that is built part by part, see {@link Keel}. */
     static Answer buy(Journal journal, Boat boat) {
         if (journal.boats.contains(boat)) {
             return Answer.OWNED;
@@ -178,12 +181,14 @@ final class Shop {
         if (boat.price <= 0) {
             return Answer.NOT_SOLD;
         }
-        if (journal.purse.minus(boat.price).isEmpty()) {
+        Optional<Boolean> ready = Keel.build(journal, boat);
+        if (ready.isEmpty()) {
             return Answer.POOR;
         }
-        journal.purse = journal.purse.minus(boat.price).get();
-        journal.boats.add(boat);
-        journal.boat = boat;
+        if (ready.get()) {
+            journal.boats.add(boat);
+            journal.boat = boat;
+        }
         return Answer.DONE;
     }
 

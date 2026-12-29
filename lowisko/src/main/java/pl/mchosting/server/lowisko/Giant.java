@@ -30,7 +30,10 @@ enum Giant {
     static final int HARPOON = 50;
 
     /** How much slower a weak rod tires it out. */
-    private static final double WEAK = 0.6;
+    private static final double WEAK = 0.8;
+
+    /** How much slower Lewiatan gets tired than the others. */
+    private static final double MIGHTY = 0.75;
 
     final String label;
 
@@ -46,8 +49,8 @@ enum Giant {
     /** From nose to tail in blocks. */
     final double length;
 
-    /** Every picture of a kind after the first brings this part of its shells. */
-    private static final int AGAIN = 5;
+    /** Every picture of a kind after the first brings so many percent of its shells: about what fishing brings in the same time. */
+    static final int AGAIN = 40;
 
     /** Shells for the first picture, in the open sea for somebody who has been to the last island; see {@link #pays}. */
     private final long shells;
@@ -99,6 +102,11 @@ enum Giant {
     /** What the winch of the boat, the harpoon and the trophies add to the strength of an angler, and what a weak rod takes away. */
     double tires(Journal journal) {
         double strong = strength(journal) / 100.0;
+        if (this == LEWIATAN) {
+            // The aim of the game: strength helps only half as much, and a weak rod is no reason to pull for ten
+            // minutes and lose.
+            return MIGHTY * (1 + (strong - 1) / 2);
+        }
         return strains(journal.rod) ? strong * WEAK : strong;
     }
 
@@ -121,7 +129,7 @@ enum Giant {
      */
     long pays(Journal journal) {
         long first = island == null ? shells * journal.farthest().worth / Island.MIASTO.worth : shells;
-        return journal.giants.containsKey(this) ? first / AGAIN : first;
+        return journal.giants.containsKey(this) ? first * AGAIN / 100 : first;
     }
 
     /** The weight of one of them in kilograms; very heavy ones are rare. */

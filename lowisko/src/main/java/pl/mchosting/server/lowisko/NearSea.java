@@ -215,9 +215,9 @@ final class NearSea {
         }
         int nest = SEA + 18;
         site.shell(
-                6,
+                12,
                 nest,
-                -15,
+                -19,
                 4.2,
                 2.2,
                 4.2,

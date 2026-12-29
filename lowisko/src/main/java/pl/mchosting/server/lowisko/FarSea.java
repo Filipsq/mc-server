@@ -38,32 +38,127 @@ final class FarSea {
         teeth(new Site(plan, Sea.ABYSS_X, Sea.ABYSS_Z));
     }
 
-    /** One palm, a raft that never got away and three letters in the sand. */
+    private static final String[] SOS = {"### ### ###", "#   # # #  ", "### # # ###", "  # # #   #", "### ### ###"};
+
+    /** Palms, a raft that never got away, a hut of leaves and three letters that are read far out at sea. */
     private static void castaway(Site site) {
-        site.palm(-7, -3, 10, -4, -2);
-        String[] rows = {"### ### ###", "#   # # #  ", "### # # ###", "  # # #   #", "### ### ###"};
-        for (int row = 0; row < rows.length; row++) {
-            for (int at = 0; at < rows[row].length(); at++) {
-                int dx = at - 4;
+        site.palm(-7, -3, 11, -4, -2);
+        site.palm(-5, 6, 8, -2, 3);
+        site.palm(10, 3, 7, 3, 2);
+        for (int row = 0; row < SOS.length; row++) {
+            for (int at = 0; at < SOS[row].length(); at++) {
+                int dx = at - 3;
                 int dz = row - 1;
                 int top = site.floor(dx, dz);
-                if (rows[row].charAt(at) == '#' && top >= SEA) {
-                    site.set(dx, top + 1, dz, "stripped_dark_oak_log[axis=x]");
+                if (SOS[row].charAt(at) == '#' && top >= SEA) {
+                    site.set(dx, top + 1, dz, Plan.slab("dark_oak", false));
                 }
             }
         }
+        sail(site, -1, -8);
+        shelter(site, -10, 2);
         int camp = site.floor(-4, -5);
         site.set(-4, camp + 1, -5, "campfire[facing=north,lit=true,signal_fire=true,waterlogged=false]");
-        site.set(-6, site.floor(-6, -6) + 1, -6, BARREL);
+        for (int[] log : new int[][] {{-6, -5}, {-4, -3}}) {
+            site.set(
+                    log[0],
+                    site.floor(log[0], log[1]) + 1,
+                    log[1],
+                    "stripped_oak_log[axis=" + (log[0] == -6 ? "z" : "x") + "]");
+        }
         for (int dx = 11; dx <= 16; dx++) {
-            for (int dz = -7; dz <= -3; dz++) {
+            for (int dz = -4; dz <= 0; dz++) {
                 site.set(dx, SEA, dz, Math.floorMod(dz, 2) == 0 ? "stripped_oak_log[axis=x]" : "oak_log[axis=x]");
             }
         }
-        site.box(13, SEA + 1, -5, 13, SEA + 5, -5, "spruce_fence");
-        site.box(13, SEA + 3, -4, 13, SEA + 5, -4, "white_wool");
-        site.set(13, SEA + 4, -3, "white_wool");
-        site.set(15, SEA + 1, -6, BARREL);
+        site.box(13, SEA + 1, -2, 13, SEA + 5, -2, "spruce_fence");
+        site.box(13, SEA + 3, -1, 13, SEA + 5, -1, "white_wool");
+        site.set(13, SEA + 4, 0, "white_wool");
+        site.set(15, SEA + 1, -3, BARREL);
+        // What the waves have brought: wood, a barrel, and coral that has settled around the island.
+        site.set(5, site.floor(5, 7) + 1, 7, "stripped_spruce_log[axis=x]");
+        site.set(6, site.floor(6, 7) + 1, 7, "stripped_spruce_log[axis=x]");
+        site.set(1, site.floor(1, 7) + 1, 7, BARREL);
+        String[] corals = {"tube", "brain", "bubble", "fire", "horn"};
+        for (int dx = -24; dx <= 24; dx++) {
+            for (int dz = -18; dz <= 18; dz++) {
+                int top = site.floor(dx, dz);
+                double roll = Harbour.chance(site.x() + dx, site.z() + dz, 803);
+                if (top >= SEA - 6 && top <= SEA - 2 && roll < 0.16) {
+                    String kind = Site.patch(site.x() + dx, site.z() + dz, 5, 804, corals);
+                    site.soft(
+                            dx,
+                            top + 1,
+                            dz,
+                            roll < 0.05
+                                    ? "seagrass"
+                                    : kind + "_coral" + (roll < 0.1 ? "" : "_fan") + "[waterlogged=true]");
+                } else if (top == SEA && roll < 0.04) {
+                    site.soft(dx, top + 1, dz, "dead_bush");
+                }
+            }
+        }
+    }
+
+    /** The sail of the lost ship between two poles, with red letters for ships from the north and from the south. */
+    private static void sail(Site site, int west, int dz) {
+        for (int side = 0; side <= 1; side++) {
+            for (int across = 0; across <= 12; across++) {
+                for (int up = 0; up <= 6; up++) {
+                    int row = 5 - up;
+                    int at = side == 0 ? 11 - across : across - 1;
+                    boolean letter = row >= 0 && row <= 4 && at >= 0 && at <= 10 && SOS[row].charAt(at) == '#';
+                    boolean torn = up == 0 && (across + 1) % 5 < 2 || up == 6 && across == 5;
+                    if (!torn) {
+                        site.set(west + across, SEA + 4 + up, dz + side, letter ? "red_wool" : "white_wool");
+                    }
+                }
+            }
+        }
+        for (int pole : new int[] {west - 1, west + 13}) {
+            for (int side = 0; side <= 1; side++) {
+                site.pile(pole, dz + side, SEA + 11, "stripped_spruce_log[axis=y]");
+            }
+            site.set(pole, SEA + 12, dz, Plan.lantern(false));
+        }
+        site.box(west, SEA + 11, dz, west + 12, SEA + 11, dz, "spruce_fence");
+    }
+
+    /** A roof of leaves on the sand, open towards the fire, with a bed of hay and a lamp. */
+    private static void shelter(Site site, int west, int middle) {
+        int ground = site.floor(west + 2, middle);
+        for (int dx = west; dx <= west + 4; dx++) {
+            boolean rim = dx == west || dx == west + 4;
+            for (int step = 0; step <= 3; step++) {
+                for (int side : new int[] {-1, 1}) {
+                    int dz = middle + side * (3 - step);
+                    int low = step == 0 ? site.floor(dx, dz) + 1 : ground + 1 + step;
+                    site.box(
+                            dx,
+                            low,
+                            dz,
+                            dx,
+                            Math.max(low, ground + 1 + step),
+                            dz,
+                            rim
+                                    ? "stripped_jungle_log[axis=y]"
+                                    : (dx + step) % 3 == 0 ? "hay_block[axis=x]" : "jungle_leaves[persistent=true]");
+                }
+            }
+            for (int dz = middle - 2; dz <= middle + 2; dz++) {
+                for (int y = ground + 1; y <= ground + 3 - Math.abs(dz - middle); y++) {
+                    site.set(dx, y, dz, "air");
+                }
+                site.set(dx, ground, dz, "sand");
+                if (site.floor(dx, dz) < ground - 1) {
+                    site.pile(dx, dz, ground - 1, "sandstone");
+                }
+            }
+        }
+        site.set(west + 2, ground + 3, middle, Plan.lantern(true));
+        site.set(west + 1, ground + 1, middle + 1, "hay_block[axis=x]");
+        site.set(west + 2, ground + 1, middle + 1, "hay_block[axis=x]");
+        site.set(west + 1, ground + 1, middle - 1, BARREL);
     }
 
     /** Mushrooms as tall as houses; somebody small lives in one of them. */
@@ -282,9 +377,11 @@ final class FarSea {
                 for (int side = -half; side <= half; side++) {
                     int rags = (int) (Harbour.noise(side * 2 + mast[0] * 5, yard, 3, 833) * 8);
                     for (int down = 1; down <= Math.min(rags, 5); down++) {
-                        if (side != 0 && Harbour.chance(side + mast[0], yard - down, 834) < 0.85) {
-                            site.set(mast[0] + 1, yard - down, side, down == rags ? "light_gray_wool" : "gray_wool");
+                        // A hole ends the rag, or its lower end would hang in the air.
+                        if (side == 0 || Harbour.chance(side + mast[0], yard - down, 834) > 0.95) {
+                            break;
                         }
+                        site.set(mast[0] + 1, yard - down, side, down == rags ? "light_gray_wool" : "gray_wool");
                     }
                     if (side != 0 && rags > 0) {
                         site.set(mast[0] + 1, yard, side, "gray_wool");
@@ -354,8 +451,8 @@ final class FarSea {
             int floor = site.floor(chimney[0], chimney[1]);
             for (int y = floor + 1; y <= SEA + chimney[2]; y++) {
                 double part = (SEA + chimney[2] - y) / (double) (SEA + chimney[2] - floor);
-                double wide =
-                        chimney[3] * (0.62 + part * 0.9) + (Harbour.noise(y * 2, chimney[0] * 9, 4, 851) - 0.5) * 1.6;
+                double wide = chimney[3] * (0.62 + part * 0.9)
+                        + (Harbour.noise(y, chimney[0] * 9, 4, 851) - 0.5) * 0.4 * chimney[3];
                 int height = y;
                 for (int dx = -9; dx <= 9; dx++) {
                     for (int dz = -9; dz <= 9; dz++) {
@@ -413,11 +510,11 @@ final class FarSea {
                 site.lump(wayX * (away - bend), y, wayZ * (away - bend), here, 1.2, here, black);
             }
             // Green eyes up each of them, inside and outside, or they would be lost in the night.
-            for (int up = 3; up < tall; up += 4) {
+            for (int up = 3; up < tall; up += 2) {
                 double over = up / tall;
                 double middle = away - 10 * over * over;
                 double here = wide * (1 - Math.pow(over, 1.5) * 0.86) - 0.6;
-                double out = up % 8 == 3 ? middle - here : middle + here;
+                double out = up % 4 == 3 ? middle - here : middle + here;
                 site.set(
                         (int) Math.round(wayX * out),
                         SEA + up,

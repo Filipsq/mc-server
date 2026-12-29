@@ -9,7 +9,7 @@ A colour is "#rrggbb". With "~120" behind it one can look through the cube (0 is
 behind that it shines in the dark (1 to 15).
 
 The first eight fish of Port Latarnia are here and the other sixteen in lowisko_fish.py; every other island has its own
-file, lowisko_fish_<island>.py, and so have the guests and the oldest fish. The joint of every fish is also written to lowisko_ryby.json, which FishTest compares
+file, lowisko_fish_<island>.py, and so have the guests and the oldest fish. Ten rare ones that were sculpted again are in lowisko_fish_rzadkie.py. The joint of every fish is also written to lowisko_ryby.json, which FishTest compares
 with Species.java.
 
 Run it alone (python3 resourcepack/lowisko.py) to make only these files again.
@@ -317,17 +317,20 @@ def okon():
 
 
 def sledz():
-    f = Fish(9)
-    f.hull([(-11, -1, 1, 2), (-10, -2, 2, 3), (-7, -4, 3, 4), (-1, -3, 3, 4), (4, -2, 2, 3), (7, -1, 1, 2)], 10,
-           [(1, "#3f8fe0"), (0, "#7ff0f0"), (-1, "#d5f0ff"), (-9, "#ffffff")], "#1f4f9f", "#ffffff")
-    f.web([(-3, 2.6), (2, 2.6)], [(-.5, 7.5), (2, 6.5), (4, 4.5)], 2.6, ("#2f74d0", "#4488e4"), "#8fd4ff")
-    f.web([(3, -2), (5, -1.5)], [(6, -5), (8, -4)], 2, "#8fb8dc", "#d5f0ff")
-    f.web([(9, .6), (9, 0), (9, 0), (9, -.6)], [(17, 6), (13.5, 2.2), (13.5, -2.2), (17, -6)], 2.4, ("#2f74d0", "#4488e4"), "#8fd4ff", True)
-    f.paddles(-1.5, -4, 5, 1.8, "#8fc4ee", "#d5f0ff")
-    f.mark(-2.6, -5.4, 1, -4.7, "#8fb8dc")  # the edge of its gill cover
-    for z in (-2, 1, 4):
-        f.mark(-1.2, z, -.3, z + 1.6, "#ffffff")
-    f.eye(-1.6, -9.6, 3.4, "#ffe07a")
+    """Deeper than a mackerel and shorter: a round silver belly with big scales, one small fin and a tail like a swallow's."""
+    f = Fish(8)
+    f.hull([(-12, -2, 1, 2), (-11, -4, 2, 3), (-9, -6, 4, 4), (-5, -7, 5, 4), (0, -6, 4, 4), (3, -4, 3, 3), (6, -2, 2, 2)], 9,
+           [(2, "#4aa3f0"), (1, "#8fe4ff"), (-1, "#eaf8ff"), (-9, "#ffffff")], "#2360c4", "#ffffff", soft=2)
+    f.web([(-3, 4.6), (.5, 4.2)], [(-1.4, 8.6), (1.4, 7.8), (3, 6)], 2.4, ("#3a7fdc", "#5598ee"), "#a8e2ff")
+    f.web([(2.6, -4.6), (4.6, -3.2)], [(4.8, -7.4), (6.8, -5.6)], 2, "#a9cdec", "#e4f5ff")
+    f.web([(-5, -6.8), (-3.6, -6.8)], [(-3.6, -9.2), (-2, -8.6)], 1.8, "#a9cdec", "#e4f5ff")
+    f.web([(8, .9), (8, .2), (8, -.2), (8, -.9)], [(14.4, 5.4), (12.4, 2.6), (12.4, -2.6), (14.4, -5.4)], 2.6, ("#3a7fdc", "#5598ee"), "#a8e2ff", True)
+    f.paddles(-2.4, -5.6, 4.6, 1.8, "#8fc4ee", "#e4f5ff")
+    f.mark(-4.4, -7.4, 2, -6.7, "#9cc4e6")  # the edge of its gill cover
+    for z, y in ((-5.4, -.6), (-2.6, -.6), (.2, -.6), (2.8, -.8), (-4, -3), (-1.2, -3), (1.4, -2.8)):  # scales as big as coins
+        f.mark(y, z, y + 1.5, z + 1.5, "#bfe0fa" if y > -2 else "#d5e6f6")
+    f.card((-1.1, -2.9, -13.2), (1.1, -1.4, -11.4), "#8fb8dc", ("north", "east", "west", "down"), mirror=False)  # its lower jaw sticks out
+    f.eye(-1.7, -10.6, 3.8, "#ffe07a")
     return f
 
 
@@ -371,42 +374,6 @@ def najezka():
     return f
 
 
-def miecznik():
-    f = Fish(10)
-    f.hull([(-12, -1, 1, 1), (-11, -2, 2, 3), (-8, -4, 3, 4), (-2, -3, 3, 4), (4, -2, 2, 3), (8, -1, 1, 2)], 11,
-           [(1, "#3f6fe8"), (0, "#6fd8ff"), (-1, "#dcecff"), (-9, "#ffffff")], "#23409f", "#ffffff")
-    for low, high, tone, thick in ((-22.5, -17, "#ffffff", .9), (-17.2, -11, "#b9cdf0", 1.5)):  # its sword
-        f.card((-thick / 2, -thick / 2, low), (thick / 2, thick / 2, high), tone, smooth.SIDES[:5], mirror=False)
-    f.web([(-5, 2.6), (3, 2.4)], [(-1.5, 12.5), (1.4, 10.5), (3.6, 7.6), (5.4, 5)], 3.2, ("#3f6fe8", "#5583f4"), "#8fe4ff")
-    f.web([(4, -1.5)], [(7, -6)], 2.2, "#3f6fe8", "#8fd4ff")
-    f.web([(10, .6), (10, 0), (10, 0), (10, -.6)], [(18, 9.5), (14.4, 4), (14.4, -4), (18, -9.5)], 2.6, ("#3f6fe8", "#5583f4"), "#8fe4ff", True)
-    f.paddles(-1.6, -4, 8, 2, "#3f6fe8", "#8fd4ff", drop=.45)
-    for z in (-3, 0, 3):
-        f.mark(-2, z, -.2, z + .9, "#8fb4f4")
-    f.eye(-1.4, -10, 3.4, "#ffd24a")
-    return f
-
-
-def karp():
-    f = Fish(8)
-    f.hull([(-10, -3, 1, 2), (-9, -4, 4, 4), (-7, -6, 6, 5), (-4, -7, 7, 6), (2, -6, 6, 5), (5, -4, 4, 4), (7, -2, 3, 2)], 9,
-           [(3, "#7f7bff"), (-1, "#5fd8ff"), (-4, "#9ff4ff"), (-9, "#e4ffff")], "#5f4fe0", "#e4ffff", soft=2)
-    for y, z, tone in ((3.4, -2, "#cfc4ff"), (1, .4, "#ffffff"), (3, 2.6, "#cfc4ff"), (-1.6, 2.4, "#ffffff"), (.6, 5, "#cfc4ff")):
-        f.mark(y, z, y + 1.7, z + 1.7, tone, 45)  # facets that glitter
-    fin, tip = ("#8f7bff", "#a994ff"), "#e9ccff"
-    f.web([(-5, 6), (3, 5)], [(-4, 11.5), (-1, 14), (2.4, 11), (6, 9.6)], [2.6, 3.4, 3, 2.8], fin, tip, thick=1)
-    f.web([(1, -5.5), (5, -3.5)], [(3, -11), (7, -8.5)], 2.8, fin, tip)
-    f.web([(8, 1.4), (8, .4), (8, -.4), (8, -1.4)], [(18, 9.5), (15, 4), (15, -4), (18, -9.5)], 3.4, fin, tip, True)
-    f.paddles(-2, -2, 8, 2.4, "#b9a6ff", tip)
-    for a, b in (((2, 6, -3), (3.4, 11.6, -3.6)), ((3, 5, 1.6), (4.6, 9.6, 2.4))):  # crystals that grow on its back
-        slat = smooth.bar(a, b, 1.6, 1.6, "#d8ffff*8", 45)
-        f.slats["cialo"] += [slat, slat.mirrored()]
-    f.eye(-.4, -8, 4.2, "#ffffff")
-    f.ray((3, -2.5, -9), (4.4, -5, -10.4), .9, "#ffb0ea", mirror=True)
-    f.put(-1, -3, -11, 0, -2, -11, "#ffb0ea")
-    return f
-
-
 def plaszczka():
     f = Fish(9)
     back, edge, light = "#5a3fd8", "#ff7ad9", "#e4d9ff"
@@ -428,7 +395,7 @@ def plaszczka():
 
 
 SPECIES = {"plotka": plotka, "okon": okon, "sledz": sledz, "pstrag": pstrag, "najezka": najezka,
-           "miecznik": miecznik, "karp": karp, "plaszczka": plaszczka}
+           "plaszczka": plaszczka}
 
 
 class Palette:
@@ -498,6 +465,20 @@ def model(cubes, palette, picture="paleta", slats=()):
     elements.sort(key=lambda found: "~" in found[0])
     elements = [box | ({"light_emission": int(colour.partition("*")[2])} if "*" in colour else {}) for colour, box in elements]
     return {"textures": {"p": f"mchosting:item/{FOLDER}/{picture}"}, "elements": elements}
+
+
+def lifted(slat, by=.03):
+    """The slat a hair larger where a side of it would lie in the same plane as the sides of the cubes: there the game cannot
+    decide which one to show, and the two colours flicker. Such planes are whole numbers."""
+    turned = [k for k in range(3) if slat.turn[k]]
+    low, high = list(slat.low), list(slat.high)
+    for k, (back, front) in enumerate((("west", "east"), ("down", "up"), ("north", "south"))):
+        if turned and turned != [k]:
+            continue
+        for side, ends, step in ((back, low, -by), (front, high, by)):
+            if side in slat.sides and abs(ends[k] - round(ends[k])) < .005 and abs(ends[k] + step) < 24:
+                ends[k] += step
+    return smooth.Slat(low, high, slat.colour, slat.turn, slat.sides, slat.about)
 
 
 def rgb(colour):
@@ -660,7 +641,7 @@ def page(g, name, fish, table, mutations=MUTATIONS):
         table[species] = {"pivot": animal.pivot, "faces": 0}
         sculptures = {}
         for part, cubes in (("cialo", animal.body), ("ogon", animal.tail)):
-            slats = animal.slats[part]
+            slats = [lifted(slat) for slat in animal.slats[part]] if cubes else animal.slats[part]
             assert cubes or slats, f"{species} has no {part}"
             assert all(-24 <= v <= 23 for cube in cubes for v in cube), f"{species} is too big for a model"
             sculptures[part] = model(cubes, palette, picture, slats)
@@ -779,9 +760,10 @@ def build(g):
     from PIL import Image, ImageDraw
 
     from lowisko_fish import MORE
+    from lowisko_fish_rzadkie import RARE
 
     table = {}
-    page(g, "", SPECIES | MORE, table)
+    page(g, "", SPECIES | MORE | {name: RARE[name] for name in ("miecznik", "rekin", "karp")}, table)
     for island in ISLANDS:
         page(g, island, importlib.import_module(f"lowisko_fish_{island}").FISH, table)
     page(g, "goscie", importlib.import_module("lowisko_fish_goscie").FISH, table)

@@ -1,8 +1,10 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Predicate;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.entity.Player;
 import org.joml.Vector3f;
 
 /** What is heard of the {@link FlockAct}, and the water the birds and the fish stir. */
@@ -12,10 +14,10 @@ final class FlockShow implements Scenery {
     private final FlockAct act;
     private final Leaps leaps;
 
-    FlockShow(Crowd crowd, FlockAct act) {
+    FlockShow(Crowd crowd, FlockAct act, Predicate<Player> fights) {
         this.crowd = crowd;
         this.act = act;
-        leaps = new Leaps(crowd, act.fry);
+        leaps = new Leaps(crowd, act.fry, fights);
     }
 
     @Override

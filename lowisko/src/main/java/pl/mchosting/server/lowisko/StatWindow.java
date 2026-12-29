@@ -1,6 +1,7 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -18,6 +19,21 @@ final class StatWindow extends TabWindow {
 
     private static final int[] SLOTS = {9, 18, 27, 36, BELOW, BELOW + 9, BELOW + 18};
 
+    /** What helps with fishing on the left, what the boat does and what one earns on the right; row by row. */
+    static final List<Stat> ORDER = List.of(
+            Stat.SZCZESCIE, Stat.PREDKOSC,
+            Stat.BRANIE, Stat.ZWROTNOSC,
+            Stat.WAGA, Stat.MIEJSCE,
+            Stat.ODMIANY, Stat.ZALOGA,
+            Stat.PARY, Stat.CENA,
+            Stat.SILA, Stat.SKRZYNIE,
+            Stat.ZYLKA, Stat.DOSWIADCZENIE);
+
+    /** The most lines below the name of one, and the most sources that are told one by one. */
+    static final int LORE = 8;
+
+    private static final int SOURCES = 3;
+
     /** Pixels for a line of the words over a cell. */
     private static final double LINE = 150;
 
@@ -25,9 +41,7 @@ final class StatWindow extends TabWindow {
 
     StatWindow(LowiskoPlugin game, Player player, Journal journal) {
         super(game, player, journal, Tab.STATYSTYKI);
-        this.gains = List.of(Stat.values()).stream()
-                .map(stat -> Gains.of(journal, stat))
-                .toList();
+        this.gains = ORDER.stream().map(stat -> Gains.of(journal, stat)).toList();
     }
 
     @Override
@@ -39,16 +53,16 @@ final class StatWindow extends TabWindow {
             double x = 7.25 + i % COLUMNS * 82.25;
             art.picture(some ? "cecha" : "cecha_brak", top, x);
             art.picture("cecha_" + one.stat().id(), top + 2, x + 2);
-            art.text(WindowArt.Size.S, top + 3, x + 19, one.stat().brief, some ? WindowArt.WHITE : WindowArt.SOFT);
+            art.text(WindowArt.Size.S, top + 2, x + 19, one.stat().brief, some ? WindowArt.WHITE : WindowArt.SOFT);
             art.text(
                     WindowArt.Size.M,
-                    top + 10,
+                    top + 9,
                     x + 19,
                     one.stat().shown(one.total()),
                     some ? WindowArt.GREEN : WindowArt.SOFT);
         }
-        art.text(WindowArt.Size.S, 110, 30, "Najedź myszką na statystykę,", WindowArt.SOFT);
-        art.text(WindowArt.Size.S, 119, 30, "a zobaczysz, skąd ją masz.", WindowArt.SOFT);
+        art.text(WindowArt.Size.S, 110, 30, "Po lewej łowienie, po prawej łódka.", WindowArt.SOFT);
+        art.text(WindowArt.Size.S, 119, 30, "Najedź myszką: skąd to masz?", WindowArt.SOFT);
     }
 
     @Override
@@ -66,28 +80,31 @@ final class StatWindow extends TabWindow {
         }
     }
 
+    /** What it means, where it comes from and what would give more; never more than fits beside the window. */
     private List<String> lore(Gains one) {
         List<String> lore = new ArrayList<>();
         lines(one.stat().words, "<gray>", lore);
-        if (!one.sources().isEmpty()) {
-            lore.add("");
-        }
-        for (Gains.Source source : one.sources()) {
+        List<Gains.Source> sources = one.sources().stream()
+                .sorted(Comparator.comparingInt(Gains.Source::value).reversed())
+                .toList();
+        // One more line for the rest would be no shorter than the last one itself.
+        int told = sources.size() > SOURCES + 1 ? SOURCES : sources.size();
+        for (Gains.Source source : sources.subList(0, told)) {
             lore.add("<white>" + source.label() + " <#8df07e>" + one.stat().shown(source.value()));
         }
-        if (one.bent()) {
-            lines(
-                    one.stat() == Stat.SZCZESCIE
-                            ? "Bez trofeów i zwierzaków najwyżej +" + Luck.MOST + "%."
-                            : "Każda z tych rzeczy skraca to, co zostało po innych.",
-                    "<gray>",
-                    lore);
+        int rest = sources.size() - told;
+        if (rest > 0) {
+            lore.add("<white>i jeszcze " + rest + " " + Words.form(rest, "rzecz", "rzeczy", "rzeczy"));
         }
-        List<String> more = Gains.more(journal, one.stat());
-        if (!more.isEmpty()) {
-            lore.add("");
-            lore.add("<#ffc93c>Więcej dadzą na łódce:");
-            lines(String.join(", ", more), "<white>", lore);
+        List<String> more = new ArrayList<>();
+        String names = String.join(", ", Gains.more(journal, one.stat()));
+        if (!names.isEmpty()) {
+            lines("Więcej dadzą: " + names, "<#ffc93c>", more);
+        }
+        int room = LORE - lore.size();
+        lore.addAll(more.subList(0, Math.min(room, more.size())));
+        if (more.size() > room) {
+            lore.set(lore.size() - 1, lore.getLast() + "...");
         }
         return lore;
     }

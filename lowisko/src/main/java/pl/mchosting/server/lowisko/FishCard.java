@@ -39,6 +39,11 @@ final class FishCard {
     private final List<Line> price = new ArrayList<>();
     private final List<Line> foot = new ArrayList<>();
 
+    /** What the sound at the end of the card tells. */
+    final boolean first;
+
+    final boolean perfect;
+
     /**
      * @param landed the fish as it came out of the water
      * @param note the same one with its price
@@ -47,6 +52,8 @@ final class FishCard {
      * @param learned the experience it brought
      */
     FishCard(Fish landed, Catch note, boolean strained, boolean perfect, int learned) {
+        this.first = note.first();
+        this.perfect = perfect;
         Rarity rarity = landed.species().rarity;
         Weight weight = landed.weight();
         head.add(line(rarity.label.toUpperCase(Locale.ROOT) + " RYBA", rarity.colour));

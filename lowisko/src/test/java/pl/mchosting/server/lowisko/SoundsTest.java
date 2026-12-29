@@ -28,7 +28,7 @@ final class SoundsTest {
     private static final Path AUDIO = Path.of("..", "resourcepack", "audio");
     private static final Path FILES = AUDIO.resolve("lowisko");
     private static final String OURS = "mchosting:";
-    private static final long MOST_BYTES = 1536 * 1024;
+    private static final long MOST_BYTES = 2048 * 1024;
     private static JsonObject book;
 
     @BeforeAll
@@ -102,7 +102,7 @@ final class SoundsTest {
         Set<Path> named = new TreeSet<>();
         for (String key : packed()) {
             boolean sea = key.equals(event(Sounds.Cue.SEA.key));
-            boolean streamed = sea || key.equals(event(Sounds.Cue.MUSIC.key));
+            boolean streamed = sea || key.startsWith(event(Sounds.Cue.MUSIC.key));
             for (JsonElement sound : book.getAsJsonObject(key).getAsJsonArray("sounds")) {
                 Path file = file(sound);
                 assertTrue(Files.isRegularFile(file), key + ": no file " + file);
@@ -126,6 +126,13 @@ final class SoundsTest {
             Sounds.Cue.TRAIL,
             Sounds.Cue.BITE,
             Sounds.Cue.HOOK,
+            Sounds.Cue.QUICK,
+            Sounds.Cue.PERFECT,
+            Sounds.Cue.AWAY,
+            Sounds.Cue.BACK,
+            Sounds.Cue.ICE,
+            Sounds.Cue.LAVA,
+            Sounds.Cue.DEEP,
             Sounds.Cue.CLICK,
             Sounds.Cue.SLACK,
             Sounds.Cue.WARN,
@@ -144,6 +151,21 @@ final class SoundsTest {
         double music = seconds(FILES.resolve("muzyka.ogg"));
         assertTrue(sea > Sounds.SEA_SECONDS + 1 && sea < Sounds.SEA_SECONDS + 5, "sea " + sea);
         assertTrue(music > Sounds.MUSIC_SECONDS + 1 && music < Sounds.MUSIC_SECONDS + 5, "music " + music);
+        for (Sounds.Cue cue : new Sounds.Cue[] {Sounds.Cue.MUSIC_DAY, Sounds.Cue.MUSIC_NIGHT}) {
+            String name = cue.key.substring(cue.key.lastIndexOf('.') + 1);
+            double other = seconds(FILES.resolve(name + ".ogg"));
+            assertTrue(other > 40 && other < Sounds.MUSIC_SECONDS + Sounds.MUSIC_RESTS, name + " " + other);
+        }
+    }
+
+    @Test
+    void everyWaterHasItsTuneAndTheFarOnesTheirSound() {
+        assertEquals(Sounds.Cue.MUSIC, Sounds.music(Island.PORT.x, Island.PORT.z));
+        assertEquals(Sounds.Cue.MUSIC_DAY, Sounds.music(Island.ZATOKA.x, Island.ZATOKA.z));
+        assertEquals(Sounds.Cue.MUSIC_NIGHT, Sounds.music(Island.FIORD.x, Island.FIORD.z));
+        assertTrue(Sounds.water(Climate.WIECZOR).isEmpty());
+        assertEquals(Sounds.Cue.ICE, Sounds.water(Climate.ZORZA).orElseThrow());
+        assertEquals(Sounds.Cue.DEEP, Sounds.water(Climate.OTCHLAN).orElseThrow());
     }
 
     @Test

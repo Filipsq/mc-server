@@ -32,6 +32,14 @@ final class Bout {
         anglers = Math.max(anglers, now);
     }
 
+    /**
+     * Whether a lost round counts for everybody on the line: not that of somebody who has not won one yet, as long as
+     * others fight too. Otherwise a friend who only watches would set the fish free for all.
+     */
+    static boolean counts(boolean helped, int lines) {
+        return helped || lines == 1;
+    }
+
     int needed() {
         return giant.rounds + (anglers - 1) * MORE;
     }

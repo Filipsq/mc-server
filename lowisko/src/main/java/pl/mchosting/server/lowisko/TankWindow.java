@@ -53,7 +53,7 @@ final class TankWindow extends Window {
 
     @Override
     String under() {
-        return "Ryby: " + net.size() + " z " + journal.room();
+        return "W plecaku: " + net.size() + " z " + journal.room();
     }
 
     @Override

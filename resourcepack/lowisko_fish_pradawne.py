@@ -5,6 +5,7 @@ They are larger than all others and have one picture with their colours together
 import math
 
 from lowisko import EYE, SHINE, SIDES, Fish
+from lowisko_fish_rzadkie import RARE
 
 BONE, BONE2, BONE3, BONE4 = "#d8ab6c", "#b98548", "#8f6232", "#664222"
 IVORY = "#fff3d4"
@@ -99,32 +100,6 @@ def trylobit():
     return f
 
 
-def ichtiozaur():
-    """It lives in the hot springs of the volcano, and its skin has cracks with fire below them."""
-    f = Fish(9)
-    coal, coal2, dark, glow, hot = "#5a3040", "#43222f", "#2c1722", "#ff8a1f*14", "#ffd23c*15"
-    f.hull([(-13, -4, 3, 3), (-11, -6, 5, 5), (-7, -8, 7, 7), (1, -7, 7, 6), (5, -5, 6, 5), (8, -4, 4, 4)], 11,
-           [(3, coal2), (-2, coal), (-5, "#c2563a"), (-9, "#ff9a5a")], dark, "#ffb87a", soft=2)
-    f.card((-2.2, -1.4, -23.6), (2.2, 1, -12.4), coal, SIDES, mirror=False)  # a long narrow snout
-    f.card((-1.7, .8, -21.6), (1.7, 1.8, -12.4), coal2, SIDES, mirror=False)
-    f.card((-1.9, -4, -22.4), (1.9, -2, -12.4), "#ff9a5a", SIDES, mirror=False)
-    for i in range(5):
-        f.card((1.6, -2.2, -22.2 + i * 2), (2.1, -1, -21.2 + i * 2), "#ffffff", SIDES)
-    for y1, z1, y2, z2, turn in ((1.6, -4, 2.4, 1, 24), (-.6, -.6, .2, 3.6, -20), (2.6, 2, 3.3, 6, 16), (-1.8, -5, -1.1, -1.4, -14), (4.6, -6.6, 5.2, -3, -12), (.2, 6, .8, 9, 10)):
-        f.mark(y1, z1, y2, z2, glow, turn, .14)
-    f.disc(f.side(-1, -11, 4, -7) + .1, 1.1, -8.7, 3.6, .5, dark, "x", 1, mirror=True)
-    f.eye(-1.3, -11.1, 4.8, "#ffd257*11", x=f.side(-1, -11, 4, -7) + .5, pupil="#4a0f14")
-    f.web([(-3, 6), (0, 6.4), (3, 6.4)], [(3, 17.6), (6.4, 15), (8.4, 10.6)], 4.4, (coal2, coal), glow, thick=1.5, tip=.24)
-    f.paddles(-4, -5, 14, 4.4, (coal, coal2), glow, out=.85, drop=.6, rays=3)
-    f.paddles(-3.4, 4, 7, 3, (coal, coal2), glow, out=.8, drop=.6)
-    for z, y in ((-6, 7), (6, 6.2)):  # little flames on its back
-        f.ray((z, y - .4), (z + 2.4, y + 3), 1.8, "#ff8a1f*14", 1.6)
-        f.ray((z + .4, y - .2), (z + 1.6, y + 1.6), 1.2, hot, 1.8)
-    f.hull([(9, -3, 3, 3), (13, -2, 2, 2)], 16, [(1, coal2), (-4, coal)], dark, "#c2563a", f.tail, soft=1)
-    f.web([(14, 1.4), (15, .4), (15, -.4), (14, -1.4)], [(21.8, 14), (19, 5), (19, -5), (21.8, -14)], [5, 4.6, 4.6, 5], (coal2, coal), glow, True, thick=1.5, tip=.22)
-    return f
-
-
 def amonit():
     """The king of the sunken city in his house of nacre; his face and his arms move."""
     f = Fish(-4)
@@ -179,4 +154,4 @@ def kaczka():
     return f
 
 
-FISH = {"paszcza": paszcza, "plezjozaur": plezjozaur, "trylobit": trylobit, "ichtiozaur": ichtiozaur, "amonit": amonit, "kaczka": kaczka}
+FISH = {"paszcza": paszcza, "plezjozaur": plezjozaur, "trylobit": trylobit, "ichtiozaur": RARE["ichtiozaur"], "amonit": amonit, "kaczka": kaczka}

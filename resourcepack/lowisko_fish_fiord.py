@@ -4,6 +4,7 @@ import math
 from lowisko import EYE, SHINE, bump, noise
 from lowisko_fish import both, ease, fin, rays
 from lowisko_fish_kit import cap, hang, look
+from lowisko_fish_rzadkie import RARE
 from lowisko_fish_soft import Soft as Fish
 from lowisko_fish_soft import ball, drum, fan, hump, lathe, loft, poly, ridge, rod, soft, split, spot, strip, tube, wing
 
@@ -499,32 +500,6 @@ def lodolamacz():
     return f
 
 
-def krolowasniegu():
-    f = Fish(9)
-    def c(t, up, side, x, y, z):
-        if up < -.45: return "#ffffff"
-        return "#c3efff" if up < .4 else "#6fc0f0"
-    f.torso(22, 10, 7, .38, c, .55, .26)
-    veil, frost = ("#8fd4ff~165", "#b9e6ff~165"), "#ffffff"
-    for s in (1, -1):  # veils, and her long train
-        for i, (root, tip, wide) in enumerate((((-1, 3), (0, 11), 4.6), ((2, 3), (5, 15), 5.6), ((5, 2), (11, 17.5), 6.2))):
-            strip(f, f.body, (0, root[1] * s, root[0]), (0, tip[1] * s, tip[0]), wide, 1.2 - i * .15, veil[i % 2], tip=frost)
-        for i, (tip, wide) in enumerate((((16.5, 16), 6.2), ((20, 11), 6), ((21.6, 5.6), 5.8))):
-            strip(f, f.tail, (0, .8 * s, 9), (0, tip[1] * s, tip[0]), wide, 1.3 - i * .15, veil[1 - i % 2], tip=frost)
-    strip(f, f.tail, (0, 0, 8.5), (0, 0, 22), 3, 1.5, frost)
-    drum(f, "z", 0, 0, -3, 5.6, 1.4, "#ffffff")  # a collar of fur
-    for i, (z, high) in enumerate(((-10, 3), (-8, 5), (-6, 8), (-4, 5))):  # her crown of ice
-        f.put(-1, 4, z, 0, 4 + high, z + 1, "#9ff0ff*13")
-    f.put(-1, 8, -6, 0, 9, -5, "#ff6fb8*15")
-    wing(f, 3, 7, lambda s: (-2 - s, -4 + 2 * s, 2 + 6 * s), lambda i, z: frost if i == 6 else "#b9e6ff")
-    f.eyes(0, -9, 2, "#ffffff")
-    for z in (-9.4, -7.8, -6.2):  # eyelashes
-        strip(f, f.body, (2.4, 2.7, z * .6 - 3.1), (3.8, 4.7, z), .8, .6, "#5f4fb8", (-1, 1, 0), mirror=True)
-    spot(f, -2, -8, -2, -7, "#ff9ed0")
-    f.put(-1, -2, -12, 0, -2, -11, "#ff5a8f")
-    return f
-
-
 def rumak():
     f = Fish(9)
     def c(s, up, side, x, y, z):
@@ -557,4 +532,4 @@ FISH = soft({"karmazyn": karmazyn, "tasza": tasza, "igla": igla, "szprotka": szp
         "soplowka": soplowka, "szklana": szklana, "lyzwiarka": lyzwiarka, "lodowka": lodowka, "zebacz": zebacz,
         "krabsniezny": krabsniezny, "kalmar": kalmar, "futrzak": futrzak, "balwanek": balwanek, "aniolek": aniolek,
         "renifer": renifer, "pingwin": pingwin, "sniezynka": sniezynka, "mamut": mamut, "lampion": lampion,
-        "lodolamacz": lodolamacz, "krolowasniegu": krolowasniegu, "rumak": rumak})
+        "lodolamacz": lodolamacz, "rumak": rumak}) | {name: RARE[name] for name in ("krolowasniegu",)}

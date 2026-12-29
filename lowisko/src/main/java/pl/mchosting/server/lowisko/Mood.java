@@ -26,6 +26,14 @@ final class Mood implements Part {
 
     private static final int LONG_QUIET = 260;
 
+    /** The same for our own sounds, which last up to seven seconds: never two of them at once. */
+    private static final int CALM = 240;
+
+    private static final int LONG_CALM = 700;
+
+    /** During a fight a place is silent; so many ticks later it is asked again. */
+    private static final int AFTER = 40;
+
     /** From here on the smoke of the volcano can be seen. */
     private static final double SMOKE = 330;
 
@@ -42,6 +50,12 @@ final class Mood implements Part {
     private record Voice(Sound sound, float volume, float low, float high) {}
 
     private static final Map<Climate, Voice[]> VOICES = Map.of(
+            Climate.WIECZOR,
+            new Voice[] {
+                new Voice(Sound.BLOCK_FIREFLY_BUSH_IDLE, 0.3f, 0.8f, 1.1f),
+                new Voice(Sound.ENTITY_BOAT_PADDLE_WATER, 0.12f, 0.6f, 0.8f),
+                new Voice(Sound.BLOCK_BELL_USE, 0.05f, 0.5f, 0.55f)
+            },
             Climate.POLUDNIE,
             new Voice[] {
                 new Voice(Sound.ENTITY_PARROT_AMBIENT, 0.14f, 0.8f, 1.2f),
@@ -147,8 +161,15 @@ final class Mood implements Part {
         air(player, climate);
         smoke(player);
         if (--sky.sound <= 0) {
-            sky.sound = random(QUIET, LONG_QUIET);
-            voice(player, climate);
+            if (game.angler(player).filter(Angler::busy).isPresent()) {
+                // The ears belong to the fish now.
+                sky.sound = AFTER;
+            } else if (Sounds.far(player, climate)) {
+                sky.sound = random(CALM, LONG_CALM);
+            } else {
+                sky.sound = random(QUIET, LONG_QUIET);
+                voice(player, climate);
+            }
         }
         if (climate.rain && --sky.flash <= 0) {
             sky.flash = random(QUIET * 2, LONG_QUIET * 2);

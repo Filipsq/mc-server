@@ -30,6 +30,22 @@ final class AlmanacTest {
         assertFalse(entry.told(entry.ends()));
     }
 
+    /** A raft crosses the whole sea before an event is over, but nobody is sent there for its last minute. */
+    @Test
+    void nobodyIsSentToAnEventThatIsOverWhenTheyArrive() {
+        for (long number = 0; number < 10; number++) {
+            Almanac.Entry entry = Almanac.entry(number);
+            double x = entry.spot().x();
+            double z = entry.spot().z();
+            for (Island island : Island.values()) {
+                assertTrue(entry.inTime(island.x, island.z, Boat.TRATWA.speed, entry.begins() - Almanac.CALL));
+            }
+            assertTrue(entry.inTime(x, z, Boat.TRATWA.speed, entry.ends() - Almanac.WORTH));
+            assertFalse(entry.inTime(x, z, Boat.TRATWA.speed, entry.ends() - Almanac.WORTH + 1));
+            assertFalse(entry.inTime(x + 600, z, Boat.TRATWA.speed, entry.ends() - 90));
+        }
+    }
+
     @Test
     void everyKindComesToEveryPlaceAndNeverTwiceBesideOneIsland() {
         Set<String> seen = new HashSet<>();

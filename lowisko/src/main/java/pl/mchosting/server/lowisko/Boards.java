@@ -25,6 +25,9 @@ final class Boards implements Part {
 
     private static final int BEST = 5;
 
+    /** Looks at the left board before its next page. */
+    private static final int PAGE = 3;
+
     /** From the middle of a board to the front of its planks. */
     private static final double FRONT = 0.56;
 
@@ -79,7 +82,7 @@ final class Boards implements Part {
                 continue;
             }
             Pair pair = pairs.computeIfAbsent(settlement, key -> new Pair(sign(left), sign(right)));
-            pair.left.text(best(game.homes().hosts()));
+            pair.left.text(page());
             pair.right.text(Texts.text(news(crowd.get(settlement))));
         }
     }
@@ -100,6 +103,15 @@ final class Boards implements Part {
             sign.setViewRange(0.9f);
             sign.setTransformationMatrix(new Matrix4f().scale(1.35f));
         });
+    }
+
+    /** The left board turns its pages: the aquariums, the haul of the week, the great moments. */
+    private Component page() {
+        return switch (game.getServer().getCurrentTick() / (PACE * PAGE) % 3) {
+            case 0 -> best(game.homes().hosts());
+            case 1 -> game.gazette().haul();
+            default -> game.gazette().moments();
+        };
     }
 
     /** The houses that earn the most, the best first. */

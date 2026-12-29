@@ -106,7 +106,7 @@ final class WishWindow extends Window {
                 int left = Island.SPECIES - journal.album.species(here);
                 yield left == 0
                         ? "Z tych wód masz już wszystkie ryby."
-                        : "Z tych wód brakuje Ci jeszcze: " + Words.fish(left) + ".";
+                        : "Z tych wód brakuje Ci jeszcze " + left + (left == 1 ? " ryby." : " ryb.");
             }
         };
     }

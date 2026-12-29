@@ -96,7 +96,7 @@ final class BarterWindow extends Window {
 
     @Override
     String under() {
-        return "Dajesz:";
+        return "Ty dajesz:";
     }
 
     // ---------------------------------------------------------------- what one sees
@@ -118,8 +118,12 @@ final class BarterWindow extends Window {
         for (int i = 0; i < steps.length; i++) {
             boolean can = steps[i] <= journal.purse.shells();
             art.picture("dorzuc_" + (can ? "tak" : "nie"), 89, half(i));
-            art.narrow(
-                    WindowArt.Size.S, 96, half(i) + 8.75, 15, step(steps[i]), can ? WindowArt.WHITE : WindowArt.SOFT);
+            int colour = can ? WindowArt.WHITE : WindowArt.SOFT;
+            String[] words = step(steps[i]).split(" ");
+            art.narrow(WindowArt.Size.S, words.length > 1 ? 91 : 95, half(i) + 8.75, 14.5, words[0], colour);
+            if (words.length > 1) {
+                art.narrow(WindowArt.Size.S, 98, half(i) + 8.75, 14.5, words[1], colour);
+            }
         }
         art.picture("odpowiedz_" + (theirs.agreed() ? "tak" : "nie"), 89, half(BESIDE));
         art.middle(
@@ -175,7 +179,7 @@ final class BarterWindow extends Window {
         boolean more = pages() > 1;
         if (more) {
             art.picture("pol_niebieski", 107, 25);
-            art.middle(WindowArt.Size.M, 113, 51.5, "Dalej", WindowArt.WHITE);
+            art.middle(WindowArt.Size.M, 113, 51.5, "Więcej", WindowArt.WHITE);
         }
         String look = mine.agreed() ? "zloty" : ready() ? "zielony" : "szary";
         art.picture((more ? "guzik_" : "szeroki_") + look, 107, more ? 79 : 25);
@@ -281,11 +285,17 @@ final class BarterWindow extends Window {
         }
         boolean more = pages() > 1;
         if (more) {
-            button(46, 48, Material.ARROW, "<#8fe9ff><b>Dalej", List.of("<gray>Reszta Twoich rzeczy"), () -> {
-                sound(Sound.UI_BUTTON_CLICK, 1.2f);
-                page = (page + 1) % pages();
-                table.paint(this);
-            });
+            button(
+                    46,
+                    48,
+                    Material.ARROW,
+                    "<#8fe9ff><b>Więcej rzeczy",
+                    List.of("<gray>Pokaż resztę tego, co masz"),
+                    () -> {
+                        sound(Sound.UI_BUTTON_CLICK, 1.2f);
+                        page = (page + 1) % pages();
+                        table.paint(this);
+                    });
         }
         button(
                 more ? 49 : 46,
@@ -331,7 +341,8 @@ final class BarterWindow extends Window {
                                 Material.NAUTILUS_SHELL,
                                 "<#ffc93c><b>Dajesz: " + Words.shells(mine.shells()),
                                 "<gray>Masz <white>" + Words.shells(journal.purse.shells()),
-                                "<gray>Dodasz je guzikami poniżej. Kliknij tu, żeby nic nie dawać."),
+                                "<gray>Dodasz je guzikami poniżej.",
+                                "<gray>Kliknij tu, żeby nic nie dawać."),
                         () -> pay(-mine.shells()));
                 put(
                         SHELLS + BESIDE + i,
@@ -373,18 +384,18 @@ final class BarterWindow extends Window {
         }
     }
 
-    /** What the four buttons add: the bigger the purse, the bigger the steps. */
+    /**
+     * What the four buttons add: a full purse has bigger steps. Nobody may be given more in one day than {@link Allowance#most},
+     * so a step of a million would be of no use, and one wrong click would offer everything.
+     */
     static long[] steps(long purse) {
-        long most = 10_000;
-        while (most * 10 <= purse && most < 1_000_000_000) {
-            most *= 10;
-        }
+        long most = purse < 100_000 ? 10_000 : 100_000;
         return new long[] {most / 1_000, most / 100, most / 10, most};
     }
 
-    /** "100", "1k", "1m": there is room for four signs. */
+    /** "100", "10 tys.": a number and, on a second line, the thousands. */
     static String step(long shells) {
-        return shells >= 1_000_000 ? shells / 1_000_000 + "m" : shells >= 1_000 ? shells / 1_000 + "k" : "" + shells;
+        return shells >= 1_000 ? shells / 1_000 + " tys." : String.valueOf(shells);
     }
 
     /** @param click what a click does, or null */

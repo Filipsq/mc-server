@@ -146,8 +146,12 @@ final class Charms implements Part {
         }
         Location at = player.getEyeLocation();
         player.getWorld().spawnParticle(Particle.NOTE, at.add(at.getDirection()), 12, 0.6, 0.4, 0.6, 1);
-        Texts.title(
-                player, "<#6fc6ff><b>Róg mórz", "<white>Coś wielkiego płynie. Rzuć spławik <yellow>blisko cienia", 70);
+        game.cheers()
+                .word(
+                        player,
+                        "<#6fc6ff><b>Róg mórz",
+                        "<white>Coś wielkiego płynie. Rzuć spławik <yellow>blisko cienia",
+                        70);
     }
 
     private static void tell(Player player, String words) {

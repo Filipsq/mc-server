@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.ToIntFunction;
 import java.util.random.RandomGenerator;
 
@@ -77,7 +78,8 @@ final class Klaser {
 
     /**
      * One in this many fish of a kind that is known already comes in a version that is missing, by rarity. Without it
-     * nobody would ever see a golden mythic fish: one in fifty thousand is one in a hundred hours.
+     * nobody would ever see a golden mythic fish: one in fifty thousand is one in a hundred hours. And when so many were
+     * landed without anything new, the next one brings it for sure, see {@link #left}.
      */
     private static final int[] HELP = {100, 60, 30, 18, 10, 5, 3};
 
@@ -87,6 +89,9 @@ final class Klaser {
     /** The most versions that were ever paid for. */
     int paid;
 
+    /** Fish landed since the last new version of their kind, by {@link Species#id()}. */
+    private final Map<String, Integer> since = new TreeMap<>();
+
     /** Found since the last look; not saved, because it is paid already. */
     private final List<Find> news = new ArrayList<>();
 
@@ -95,12 +100,14 @@ final class Klaser {
     }
 
     /** The fish that bites, now and then in the commonest version that is missing of its kind; see {@link #HELP}. */
-    static Fish helps(Fish fish, Album album, RandomGenerator random) {
+    Fish helps(Fish fish, Album album, RandomGenerator random) {
         Set<Version> found = album.versions(fish.species());
         if (found.isEmpty()
                 || fish.species().alone()
                 || fish.mutation().isPresent()
-                || random.nextInt(HELP[fish.species().rarity.ordinal()]) > 0) {
+                        && (left(fish.species()) > 1 || !found.contains(Version.of(fish.mutation())))
+                || left(fish.species()) > 1
+                        && random.nextInt(HELP[fish.species().rarity.ordinal()]) > 0) {
             return fish;
         }
         return Arrays.stream(Mutation.values())
@@ -110,8 +117,19 @@ final class Klaser {
                 .orElse(fish);
     }
 
+    /** The next missing version of a known fish comes at the latest with so many more of its kind. */
+    int left(Species species) {
+        return Math.max(1, HELP[species.rarity.ordinal()] - since.getOrDefault(species.id(), 0));
+    }
+
+    /** A fish was landed in a version that is known. */
+    void again(String species) {
+        since.merge(species, 1, Integer::sum);
+    }
+
     /** A version that is new in the album: pays for it. Call it once, right after it was added. */
     void found(Journal journal, String species, Rarity rarity, Version version) {
+        since.remove(species);
         int count = journal.album.count();
         long shells = count > paid ? pays(rarity, version, journal.farthest()) : 0;
         paid = Math.max(paid, count);
@@ -154,6 +172,23 @@ final class Klaser {
         out.addProperty("steps", steps);
         out.addProperty("paid", paid);
         return out;
+    }
+
+    /** What {@link #count} reads: fish since the last new version of their kind. */
+    JsonObject counts() {
+        JsonObject counts = new JsonObject();
+        since.forEach(counts::addProperty);
+        return counts;
+    }
+
+    /** Never throws; a number that is damaged starts anew. */
+    void count(Journal.Parts counts) {
+        for (String species : counts.in.keySet()) {
+            int landed = (int) counts.whole(species, 0, Integer.MAX_VALUE, 0);
+            if (landed > 0) {
+                since.put(species, landed);
+            }
+        }
     }
 
     /** The versions in the album, page by page. */

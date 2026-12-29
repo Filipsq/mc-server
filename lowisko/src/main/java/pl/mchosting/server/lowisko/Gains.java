@@ -54,10 +54,12 @@ record Gains(Stat stat, int total, List<Source> sources) {
                         of(journal, Skill.HACZYK),
                         new Source("Pełne strony albumu", Luck.PAGE * journal.album.lucky()),
                         new Source("Klaser", journal.klaser.luck()),
-                        new Source("Świeża przynęta", journal.bait > 0 ? Luck.BAIT : 0));
+                        new Source("Prezent od rybaka", journal.bait > 0 ? Luck.BAIT : 0));
             case ODMIANY -> List.of(power(rod, Power.KORAL, 100));
-            case WAGA -> List.of(new Source(journal.lure.label, journal.lure.heft));
-            case PARY -> List.of(power(rod, Power.DWA_HACZYKI, 100 / Knack.TWINS));
+            case WAGA ->
+                List.of(new Source(journal.lure.label, journal.lure.heft), power(rod, Power.HARPUN, Knack.WHALER));
+            case PARY ->
+                List.of(power(rod, Power.DWA_HACZYKI, 100 / Knack.TWINS), power(rod, Power.SPIEW, 100 / Knack.SISTER));
             case SKRZYNIE -> {
                 int every = journal.value(Skill.SKARBY);
                 yield List.of(

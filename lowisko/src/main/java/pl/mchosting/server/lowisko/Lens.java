@@ -2,6 +2,7 @@ package pl.mchosting.server.lowisko;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import org.bukkit.Location;
 import org.bukkit.attribute.Attribute;
@@ -60,6 +61,7 @@ final class Lens {
 
     private Location from;
     private Location to;
+    private Supplier<Location> head;
     private int begun;
     private int lasts = 1;
 
@@ -140,13 +142,18 @@ final class Lens {
         }
     }
 
-    /** Back into the head of the player. */
-    void back(int length) {
+    /**
+     * Back into the head of the player.
+     *
+     * @param head where they will stand or sit and look then; it may move
+     */
+    void back(int length, Supplier<Location> head) {
         if (step == Step.LOADS) {
             remove();
         } else if (step == Step.LOOKS) {
             step = Step.BACK;
-            glide(player.getLocation(), length);
+            this.head = head;
+            glide(head.get(), length);
         }
     }
 
@@ -172,7 +179,7 @@ final class Lens {
         }
         if (step == Step.BACK) {
             // The player may stand on something that moves.
-            to = player.getLocation();
+            to = head.get();
         }
         double way = Math.min(1, (ticks - begun + PIECE) / (double) lasts);
         if (ticks % PIECE == 0 && (way < 1 || !arrived())) {

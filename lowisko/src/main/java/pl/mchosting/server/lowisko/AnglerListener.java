@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowisko;
 
+import java.util.Optional;
 import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
@@ -77,8 +78,12 @@ final class AnglerListener implements Listener {
 
     @EventHandler
     void onHeld(PlayerItemHeldEvent event) {
-        if (game.angler(event.getPlayer()).filter(Angler::busy).isPresent()) {
+        Optional<Angler> angler = game.angler(event.getPlayer());
+        if (angler.filter(Angler::busy).isPresent()) {
             event.setCancelled(true);
+        } else {
+            // Whoever takes something else into the hand has seen enough of the fish: the rod comes back first.
+            angler.ifPresent(Angler::hurries);
         }
     }
 

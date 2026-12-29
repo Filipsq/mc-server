@@ -20,6 +20,11 @@ TONES = {
 }
 
 
+# Row by row as the window shows them (Java: StatWindow.ORDER): fishing on the left, the boat and what one earns on the right.
+ORDER = ["szczescie", "predkosc", "branie", "zwrotnosc", "waga", "miejsce", "odmiany", "zaloga", "pary", "cena", "sila", "skrzynie", "zylka",
+         "doswiadczenie"]
+
+
 class Field:
     """Turns points of the field into points of the picture."""
 
@@ -229,8 +234,8 @@ def anchor(windows, size):
 def pictures(windows):
     """name: (picture, upper edges in the window)."""
     all_, mix = {}, windows.mix
-    for i, name in enumerate(TONES):
-        all_["cecha_" + name] = (sign(windows, 14, name), [(ABOVE + BELOW)[i // 2] + 2])
+    for name in TONES:
+        all_["cecha_" + name] = (sign(windows, 14, name), [(ABOVE + BELOW)[ORDER.index(name) // 2] + 2])
         all_["mala_cecha_" + name] = (sign(windows, 9, name), [top - 2 for top in LINES])
     all_["cecha"] = (windows.simple(79.5, 17.5, "#17496a", "#0d2d44", "#2f7aa0", 2.6, .7), ABOVE + BELOW)
     all_["cecha_brak"] = (windows.simple(79.5, 17.5, "#0e2c40", "#0a2032", "#1f4a63", 2.6, .6), ABOVE + BELOW)

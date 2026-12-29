@@ -29,6 +29,9 @@ final class Duel {
     /** The click for the bite came. */
     boolean struck;
 
+    /** Rounds lost before the first one that was won, see {@link Bout#counts}. */
+    int slipped;
+
     Duel(Angler angler, Player player, Journal journal, FishHook hook, FightLevel level, Beast beast) {
         this.angler = angler;
         this.player = player;

@@ -230,7 +230,9 @@ final class Yard {
     }
 
     private void furnish(int now, Tenant tenant, List<Player> near) {
-        if (near.isEmpty() || !chunks().stream().allMatch(chunk -> world.isChunkLoaded(chunk[0], chunk[1]))) {
+        if (near.isEmpty()
+                || (show == null || now % 10 == 0)
+                        && !chunks().stream().allMatch(chunk -> world.isChunkLoaded(chunk[0], chunk[1]))) {
             // Never load land only to show something on it.
             clear();
             return;

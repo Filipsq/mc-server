@@ -246,6 +246,19 @@ final class HarbourTest {
         return "nothing";
     }
 
+    /** Several players arrive together: each has planks below and room for the head, wherever chance puts them. */
+    @Test
+    void thereIsRoomToArriveAroundTheFirstPlace() {
+        for (double along = -1; along <= 1; along += 0.5) {
+            for (double beside = -1; beside <= 1; beside += 0.5) {
+                int x = (int) Math.floor(Harbour.START_X + along * Harbour.BESIDE);
+                int z = (int) Math.floor(Harbour.START_Z + beside * Harbour.BESIDE);
+                assertTrue(firm(x, Harbour.DECK, z), at(x, Harbour.DECK, z) + " at " + x + " " + z);
+                assertTrue(free(x, Harbour.DECK + 1, z) && free(x, Harbour.DECK + 2, z), x + " " + z);
+            }
+        }
+    }
+
     @Test
     void theArrivalPointIsFreeAndOnSolidGround() {
         int x = (int) Math.floor(Harbour.START_X);

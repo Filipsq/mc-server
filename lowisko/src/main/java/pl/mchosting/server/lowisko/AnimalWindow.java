@@ -95,10 +95,10 @@ final class AnimalWindow extends ShelfWindow<Animal> {
     List<BoatWindow.Line> about() {
         int count = journal.companions.count(chosen);
         String second = !chosen.rare()
-                ? "Czasem przychodzi do " + chosen.island.of + "."
+                ? "Bywa na wyspie: " + chosen.island.label + "."
                 : chosen.island == null
                         ? "Bardzo rzadki. Dryfuje po całym morzu."
-                        : "Bardzo rzadki. Dryfuje koło " + chosen.island.of + ".";
+                        : "Rzadki. Pływa koło " + chosen.island.of + ".";
         String first = count == 0
                 ? "Najedź na niego myszką, a powie, co zje."
                 : count == 1 ? "Masz jedno takie zwierzątko." : "Masz takich " + count + ". Drugie możesz wymienić.";

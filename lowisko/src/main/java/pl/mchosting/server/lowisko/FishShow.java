@@ -259,6 +259,9 @@ final class FishShow {
         }
         if (ticks == jump) {
             showCard();
+            if (fish.mutation().isPresent()) {
+                Sounds.glitters(player);
+            }
         }
         if (ticks == end && card != null) {
             card.remove();
@@ -380,6 +383,9 @@ final class FishShow {
             counted = now;
             card.text(words.after(now));
             Sounds.counts(player, now, now == words.steps());
+            if (now == words.steps()) {
+                Sounds.told(player, words.first, words.perfect);
+            }
         }
     }
 

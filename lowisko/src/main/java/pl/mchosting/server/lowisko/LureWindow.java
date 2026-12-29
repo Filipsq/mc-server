@@ -83,6 +83,9 @@ final class LureWindow extends Window {
         for (int i = 0; i < Math.min(tops.length, lines.size()); i++) {
             art.text(WindowArt.Size.S, tops[i], 13, lines.get(i), WindowArt.WHITE);
         }
+        if (journal.lure.next().filter(chosen::equals).isPresent()) {
+            missing(art, 166, chosen.price);
+        }
         art.text(WindowArt.Size.S, 176, 13, note(), WindowArt.SOFT);
     }
 
@@ -106,7 +109,7 @@ final class LureWindow extends Window {
                 48,
                 Material.WHEAT,
                 "<#ffd36b><b>Zanęta",
-                List.of("<gray>Przynęta wisi na haczyku. Zanętę rzuca się na wodę."),
+                List.of("<gray>Przynęta wisi na haczyku.", "<gray>Zanętę rzuca się na wodę."),
                 () -> {
                     sound(Sound.UI_BUTTON_CLICK, 1.2f);
                     new GroundbaitWindow(game, player, journal, null, null, this).open();

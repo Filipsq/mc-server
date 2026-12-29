@@ -125,7 +125,8 @@ abstract class AlbumWindow extends Window {
         put(
                 50,
                 icon(
-                        "lowisko/mala_wedka_" + journal.rod.id(),
+                        "lowisko/" + (journal.mastery.shines(journal.rod) ? "zlota_" : "") + "mala_wedka_"
+                                + journal.rod.id(),
                         Material.FISHING_ROD,
                         "<#8fe9ff><b>Moje wędki",
                         "<gray>Wybierz wędkę do ręki."),

@@ -34,8 +34,8 @@ final class PlacesWindow extends AlbumWindow {
         cards(art, found);
         int percent = Voyage.percent(journal);
         progress(art, "Mapa odkryta w " + percent + "%", percent, 100, 0x5CDBD5);
-        String words = found.stream().filter(known -> known).count() + " z " + found.size()
-                + (journal.boats.contains(Boat.WIDMO) ? "" : ". Za wszystkie: " + Boat.WIDMO.label);
+        String words = "Miejsca: " + found.stream().filter(known -> known).count() + " z " + found.size()
+                + (journal.boats.contains(Boat.WIDMO) ? "" : ". Za " + found.size() + ": " + Boat.WIDMO.label);
         art.text(WindowArt.Size.S, 156, 13, words, WindowArt.WHITE);
         if (journal.charted < Voyage.Quarter.values().length) {
             Voyage.Quarter next = Voyage.Quarter.values()[journal.charted];

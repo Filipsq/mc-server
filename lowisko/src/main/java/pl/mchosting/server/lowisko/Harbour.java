@@ -26,6 +26,9 @@ final class Harbour implements Isle {
     static final double START_Z = 0.5;
     static final float START_YAW = 90;
 
+    /** So far around that place players arrive, in blocks. */
+    static final double BESIDE = 1;
+
     /** Places by the water with an open view; the yaw is the way to cast. */
     static final List<Place> FISHING = List.of(
             new Place("end of the pier", -39.5, DECK + 1, 0.5, 90),

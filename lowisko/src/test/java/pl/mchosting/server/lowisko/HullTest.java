@@ -193,16 +193,44 @@ class HullTest {
         assertTrue(hull.pace() < 0.005);
     }
 
-    @Test
-    void aFishTowsItAndTurnsTheBow() {
+    @ParameterizedTest
+    @EnumSource(Boat.class)
+    void aFishTowsItAndTheCaptainSeesIt(Boat boat) {
+        Hull.View view = Trim.view(boat);
         Hull hull = hull(SEA, 0, 0, 0);
         for (int i = 0; i < 120; i++) {
-            hull.tow(60, 0, 0.35);
+            hull.tow(60, 0, 0.35, view);
             hull.sail(Hull.Helm.NONE, 0.5, 4, true, Optional.empty());
             assertTrue(hull.pace() <= 0.36, "pace " + hull.pace());
         }
-        assertEquals(-90, hull.yaw(), 5);
+        assertEquals(view.beside(), beside(hull, view, 60, 0), 5);
         assertTrue(hull.x() > 30, "at " + hull.x());
+        assertEquals(0, hull.z(), 1.5, "it goes where the fish pulls, however it lies");
+        // The fish leaps a sixth of a turn around him: the boat turns with it and stays where it is.
+        double x = hull.x();
+        double toX = x + 9;
+        double toZ = 12;
+        for (int i = 0; i < 50; i++) {
+            hull.turn(toX, toZ, view, 4.5);
+            hull.sail(Hull.Helm.NONE, 0.5, 4, true, Optional.empty());
+        }
+        assertEquals(view.beside(), beside(hull, view, toX, toZ), 8);
+        assertTrue(hull.x() - x < 4, "went on for " + (hull.x() - x));
+    }
+
+    /** Degrees to the right of the bow where the captain sees a place. */
+    private static double beside(Hull hull, Hull.View view, double x, double z) {
+        double yaw = Math.toRadians(hull.yaw());
+        double wayX = x - (hull.x() + Math.sin(yaw) * view.behind());
+        double wayZ = z - (hull.z() - Math.cos(yaw) * view.behind());
+        return Math.IEEEremainder(Math.toDegrees(Math.atan2(-wayX, wayZ)) - hull.yaw(), 360);
+    }
+
+    @Test
+    void aShipTurnsItsSideToTheFish() {
+        assertTrue(Trim.view(Boat.FREGATA).beside() > 45);
+        assertTrue(Trim.view(Boat.FREGATA).behind() > 3, "the captain stands at the stern");
+        assertEquals(Hull.View.AHEAD, Trim.view(Boat.LODZ), "over the bow of a small boat he sees all of it");
     }
 
     @Test
@@ -217,11 +245,12 @@ class HullTest {
         assertTrue(hull.over(100, 51.7, 0.5), "near its side");
     }
 
-    @Test
-    void aFishCannotTowItOntoLand() {
+    @ParameterizedTest
+    @EnumSource(Boat.class)
+    void aFishCannotTowItOntoLand(Boat boat) {
         Hull hull = hull((x, z) -> x >= 20, 0, 0, 0);
         for (int i = 0; i < 300; i++) {
-            hull.tow(60, 5, 0.35);
+            hull.tow(60, 5, 0.35, Trim.view(boat));
             hull.sail(Hull.Helm.NONE, 0.5, 4, true, Optional.empty());
             assertTrue(hull.afloat(), "tick " + i);
         }
@@ -238,7 +267,7 @@ class HullTest {
             double way = Math.toDegrees(Math.atan2(-(island.x - x), island.z - z));
             double nearest = Double.MAX_VALUE;
             for (int i = 0; i < 1200; i++) {
-                hull.tow(island.x, island.z, i % 400 < 200 ? 0.35 : 0);
+                hull.tow(island.x, island.z, i % 400 < 200 ? 0.35 : 0, Trim.view(boat));
                 hull.sail(new Hull.Helm(way, 1), boat.speed / 20 * 1.4, 4, false, Edge.at(hull.x(), hull.z(), boat));
                 nearest = Math.min(nearest, island.away(hull.x(), hull.z()));
             }
@@ -246,7 +275,9 @@ class HullTest {
                 assertTrue(nearest < 60, boat + " gets to " + island + ": " + nearest);
             } else {
                 assertTrue(nearest > Edge.RIM - 6, boat + " stays out of " + island + ": " + nearest);
-                sail(hull, 200, way + 180, 1, 0.3);
+                // Away from it, from wherever the fish and the current have left it.
+                double away = Math.toDegrees(Math.atan2(-(hull.x() - island.x), hull.z() - island.z));
+                sail(hull, 200, away, 1, 0.3);
                 assertTrue(island.away(hull.x(), hull.z()) > nearest + 20, boat + " gets away from " + island);
             }
         }

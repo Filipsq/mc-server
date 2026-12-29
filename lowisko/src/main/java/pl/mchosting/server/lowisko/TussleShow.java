@@ -29,8 +29,8 @@ import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
@@ -130,6 +130,9 @@ final class TussleShow {
     /** The double is there as soon as the eyes are so far out of its head, in blocks. */
     private static final double SEEN = 0.9;
 
+    /** On their way back the eyes would fly through the double, which often stands where the head is; so far away it is gone. */
+    private static final double GONE = 1.7;
+
     /**
      * On land it waits so many ticks at most until it comes running, and it needs at most so many for both: the first order is a little
      * later. On boats lowisko_boats_stands.py knows how long is best.
@@ -208,15 +211,13 @@ final class TussleShow {
     /** The sign is sent anew before it would fade. */
     private static final int AGAIN = 8;
 
-    /** Ticks between two looks at the hands; the game needs three to put something else into them. */
-    private static final int HIDES = 2;
-
     private final LowiskoPlugin game;
     private final Player player;
     private final World world;
     private final Tussle fight;
     private final FishHook hook;
     private final Rod rod;
+    private final boolean gold;
     private final Map<Order, Integer> known;
     private final Quarry quarry;
     private final Fish fish;
@@ -243,6 +244,16 @@ final class TussleShow {
 
     private Twin twin;
     private Entity seat;
+
+    /** What the player has in both hands, while something unseen is there. */
+    private ItemStack held;
+
+    private ItemStack unseen;
+
+    /** Where the rod is; the player may choose something else as soon as the fight is over. */
+    private int slot;
+
+    private ItemStack other;
     private boolean out;
     private boolean over;
     private int ticks;
@@ -299,6 +310,7 @@ final class TussleShow {
             Tussle fight,
             FishHook hook,
             Rod rod,
+            boolean gold,
             Map<Order, Integer> known) {
         this.game = game;
         this.player = player;
@@ -307,6 +319,7 @@ final class TussleShow {
         this.fight = fight;
         this.hook = hook;
         this.rod = rod;
+        this.gold = gold;
         this.known = known;
         this.pictures = player.hasResourcePack();
         this.home = player.getLocation();
@@ -316,7 +329,6 @@ final class TussleShow {
                 .min(Comparator.comparingDouble(one -> costs(one, water)))
                 .orElseGet(() -> ashore(water));
         this.stand = footing.feet();
-        game.boats().makeWay(player, stand);
         this.quarry = new Quarry(
                 game, fish, stand, water, stand.getDirection().setY(0).normalize(), this::depth);
         this.yaw = home.getYaw();
@@ -800,13 +812,11 @@ final class TussleShow {
         if (!out && lens.looks()) {
             out = true;
             sit();
+            hideHands();
         }
         if (out && ++flies == FARTHER && wide != null) {
             lens.look(place, CLOSER);
             wide = null;
-        }
-        if (out && ticks % HIDES == 0) {
-            hideHands();
         }
         if (twin == null && lens.out() > SEEN) {
             comes();
@@ -844,12 +854,14 @@ final class TussleShow {
     /** The double comes in, as soon as the eyes are far enough out to see that. */
     private void comes() {
         if (entry == null) {
+            // Not before the eyes are out of the head: an animal leaps into the seat.
+            game.boats().makeWay(player, stand);
             entry = footing.entry() == null ? ashore() : footing.entry();
         }
         if (waits++ < entry.after()) {
             return;
         }
-        twin = new Twin(game, player, game.skins().of(player), rod, stand);
+        twin = new Twin(game, player, game.skins().of(player), rod, gold, stand);
         if (entry.way().size() > 1) {
             twin.stance().comes(runup(entry.way()), Moves.RUNS);
         }
@@ -890,18 +902,40 @@ final class TussleShow {
     }
 
     /**
-     * The game would draw the hands of the player with the rod and the map over everything. Again and again: the watchman against
-     * cheaters sends the real things once more as soon as he sees that they are not there.
+     * The game would draw the hands of the player with the rod and the map over everything. The server itself has the unseen things
+     * then: the watchman against cheaters looks at one slot after the other and sends the whole inventory once more when the player
+     * was told something else, and the hands would be there again for a moment, every few seconds.
      */
     private void hideHands() {
-        // Still a rod with the same name: the right button does nothing without one, and the game writes a new name on
+        PlayerInventory inventory = player.getInventory();
+        slot = inventory.getHeldItemSlot();
+        held = inventory.getItemInMainHand().clone();
+        other = inventory.getItemInOffHand().clone();
+        // Everybody else still sees the rod. It has the same name, too: the right button does nothing without one, and
+        // the game writes a new name on
         // the screen.
-        ItemStack nothing = player.getInventory().getItemInMainHand().clone();
-        if (game.getServer().isResourcePackRequired() && !nothing.isEmpty()) {
-            nothing.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "lowisko/nic")));
+        unseen = held.clone();
+        if (game.getServer().isResourcePackRequired() && !unseen.isEmpty()) {
+            unseen.editMeta(meta -> meta.setItemModel(Tackle.unseen(rod, gold)));
         }
-        player.sendEquipmentChange(player, EquipmentSlot.HAND, nothing);
-        player.sendEquipmentChange(player, EquipmentSlot.OFF_HAND, new ItemStack(Material.AIR));
+        inventory.setItemInMainHand(unseen);
+        inventory.setItemInOffHand(null);
+    }
+
+    private void showHands() {
+        if (held == null) {
+            return;
+        }
+        PlayerInventory inventory = player.getInventory();
+        // Whatever somebody else has put there meanwhile stays.
+        if (unseen.equals(inventory.getItem(slot))) {
+            inventory.setItem(slot, held);
+        }
+        // Whoever has chosen something else has the right thing in the other hand already, see Chart.
+        if (inventory.getHeldItemSlot() == slot && inventory.getItemInOffHand().isEmpty()) {
+            inventory.setItemInOffHand(other);
+        }
+        held = null;
     }
 
     /** Without reach every click is one into the air: nothing between the eyes and the fish may take it. */
@@ -991,7 +1025,7 @@ final class TussleShow {
         if (trophy != null) {
             return;
         }
-        lens.back(BACK);
+        goesBack();
         if (lens.gone()) {
             remove();
         }
@@ -1100,7 +1134,7 @@ final class TussleShow {
             return false;
         }
         if (stays > 0 && --stays == 0) {
-            lens.back(BACK);
+            goesBack();
         }
         if (lost) {
             quarry.flees();
@@ -1111,17 +1145,32 @@ final class TussleShow {
             return false;
         }
         move();
-        if (twin != null && trophy == null && stays == 0 && lens.out() < SEEN) {
+        if (twin != null && trophy == null && stays == 0 && lens.out() < GONE) {
             twin.remove();
             twin = null;
         }
         return true;
     }
 
+    /** The eyes fly back into the head, and whoever sits there makes room. */
+    private void goesBack() {
+        lens.back(BACK, this::head);
+        game.boats().settleDown(player, false);
+    }
+
+    /** Where their head is as soon as everything is over, see {@link #remove}: the picture must not jump then. */
+    private Location head() {
+        Location head = seat == null ? player.getLocation() : home.clone();
+        head.setYaw(home.getYaw());
+        head.setPitch(home.getPitch());
+        return head;
+    }
+
     /** Everything is as it was before, at once. */
     void remove() {
         quarry.remove();
-        game.boats().settleDown(player);
+        game.boats().settleDown(player, true);
+        showHands();
         if (twin != null) {
             twin.remove();
             twin = null;

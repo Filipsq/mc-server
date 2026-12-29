@@ -23,7 +23,7 @@ final class GrowthTest {
         near(GrowthSim.runs(PLAYERS, GrowthSim.CLUMSY, 1), "ZATOKA", 8, 30);
     }
 
-    /** All five islands take six to seven hours. */
+    /** All five islands take about six hours, although a part of a big boat can be paid long before the last one. */
     @Test
     void thePricesOpenAnIslandWhenTheyShould() throws IOException {
         StringBuilder out = new StringBuilder();
@@ -35,8 +35,8 @@ final class GrowthTest {
 
         List<GrowthSim.Run> runs = GrowthSim.runs(PLAYERS, GrowthSim.USUAL, 10);
         near(runs, "KUTER", 75, 110);
-        near(runs, "PAROWIEC", 180, 235);
-        near(runs, "FREGATA", 350, 450);
+        near(runs, "PAROWIEC", 165, 220);
+        near(runs, "FREGATA", 335, 420);
     }
 
     /** A boat bought only for fun costs a little time and never saves any: the way through the game stays as long as it is. */
@@ -61,7 +61,7 @@ final class GrowthTest {
         List<GrowthSim.Run> runs = GrowthSim.runs(PLAYERS, GrowthSim.USUAL, 12);
         near(runs, "poziom 5", 7, 17);
         near(runs, "poziom 10", 45, 80);
-        near(runs, "całe drzewko", 540, 690);
+        near(runs, "całe drzewko", 525, 690);
     }
 
     /** Better bait is nice to have, but it must not shorten the voyage. */

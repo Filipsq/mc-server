@@ -81,6 +81,21 @@ abstract class Window implements InventoryHolder {
 
     abstract void paint(WindowArt art);
 
+    /** The line that says how much is still missing for a price; nothing when there is enough. */
+    final void missing(WindowArt art, int top, long price) {
+        long missing = price - journal.purse.shells();
+        if (missing > 0) {
+            art.text(WindowArt.Size.S, top, 13, "Brakuje Ci " + Words.lacking(missing) + ".", WindowArt.RED);
+        }
+    }
+
+    /** A longer sentence for the lines below a name, in pieces that fit beside a window also on a small screen. */
+    static List<String> wrapped(String colour, String words) {
+        return WindowArt.lines(WindowArt.Size.S, words, 130).stream()
+                .map(line -> colour + line)
+                .toList();
+    }
+
     /** Puts things into the slots. */
     abstract void fill();
 

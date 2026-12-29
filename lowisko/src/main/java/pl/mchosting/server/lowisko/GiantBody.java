@@ -78,13 +78,22 @@ final class GiantBody {
                 display.setPersistent(false);
                 display.setItemStack(model);
                 display.setBrightness(light());
-                display.setViewRange(size < 1 ? SEEN_LITTLE : SEEN);
+                display.setViewRange(little() ? SEEN_LITTLE : SEEN);
                 // The box is only for the game to know when it is in view.
                 display.setDisplayWidth((float) length * 1.3f);
                 display.setDisplayHeight((float) length);
                 display.setTransformation(lies);
             }));
         }
+        if (little()) {
+            // All of it rides its head: one thing to move for the players' games instead of seven.
+            parts.stream().skip(1).forEach(parts.getFirst()::addPassenger);
+        }
+    }
+
+    /** Whether it is the one that swims with a boat. */
+    private boolean little() {
+        return size < 1;
     }
 
     /** The entities stand under the fish, so that the box above them holds all of it. */
@@ -118,7 +127,9 @@ final class GiantBody {
     private ItemStack model(String part) {
         ItemStack item = new ItemStack(Material.COD);
         if (plugin.getServer().isResourcePackRequired()) {
-            String model = "lowisko/wielka_" + giant.id() + "_" + part + (look == Look.BRIGHT ? "" : "_cien");
+            // The little one has models of its own with half as many faces, see resourcepack/lowisko_maly.py.
+            String model = "lowisko/" + (little() ? "maly_" : "wielka_") + giant.id() + "_" + part
+                    + (look == Look.BRIGHT ? "" : "_cien");
             item.editMeta(meta -> {
                 meta.setItemModel(new NamespacedKey("mchosting", model));
                 if (night && look != Look.BRIGHT) {
@@ -166,8 +177,10 @@ final class GiantBody {
         Location at = place(pose);
         for (int i = 0; i < parts.size(); i++) {
             ItemDisplay part = parts.get(i);
-            part.setTeleportDuration(beat);
-            part.teleport(at);
+            if (i == 0 || !little()) {
+                part.setTeleportDuration(beat);
+                part.teleport(at);
+            }
             part.setInterpolationDuration(beat);
             part.setInterpolationDelay(0);
             part.setTransformation(lies(bent.get(i)));

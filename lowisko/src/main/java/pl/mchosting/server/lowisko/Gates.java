@@ -178,7 +178,7 @@ final class Gates implements Part {
         world.playSound(captain.getLocation(), Sound.BLOCK_BELL_USE, SoundCategory.PLAYERS, 1, 1.3f);
         world.spawnParticle(Particle.SPLASH, vessel.middle(), 60, 2, 0.5, 2, 0);
         if (Lagoon.here(vessel.hull.x())) {
-            Texts.title(captain, "", "<#ffd36b>Wracasz do portu", 40);
+            game.cheers().word(captain, "", "<#ffd36b>Wracasz do portu", 40);
             Isle.Dock pier = Sea.docks().stream()
                     .filter(dock -> dock.island() == Island.PORT)
                     .findFirst()
@@ -188,7 +188,7 @@ final class Gates implements Part {
             sail(captain.getUniqueId(), port);
             return;
         }
-        Texts.title(captain, "", "<#ffd36b>Płyniesz do osady", 40);
+        game.cheers().word(captain, "", "<#ffd36b>Płyniesz do osady", 40);
         // Everybody comes to the settlement where they have a house, and it stands before they are there.
         game.homes()
                 .plot(captain.getUniqueId())

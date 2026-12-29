@@ -26,12 +26,13 @@ final class Mascot {
     private float toTurn;
     private int leaps = LEAP;
     private Vector3f now;
+    private int pace = -1;
 
     Mascot(Animal animal, Mount mount, AnimalBody body) {
         this.animal = animal;
         this.mount = mount;
         this.body = body;
-        this.poise = new Poise(ThreadLocalRandom.current(), animal.calm());
+        this.poise = new Poise(ThreadLocalRandom.current(), animal.calm(), Habit.of(animal));
         this.from = mount.at();
         this.to = from;
         this.now = from;
@@ -39,6 +40,19 @@ final class Mascot {
 
     void cheer() {
         poise.cheer(3);
+    }
+
+    /** The games of the players follow it within so many ticks. */
+    void pace(int ticks) {
+        if (ticks != pace) {
+            pace = ticks;
+            body.displays().forEach(one -> one.setInterpolationDuration(ticks));
+        }
+    }
+
+    /** Whether it does something that has to be shown at the usual beat; otherwise it only breathes and looks around. */
+    boolean lively() {
+        return leaps < LEAP || poise.lively();
     }
 
     /** Where its paws are now, on the boat. */
@@ -58,10 +72,17 @@ final class Mascot {
         poise.watch(Math.toDegrees(heading(to, look) - toTurn), 5);
     }
 
-    /** Back to its own place. */
-    void back() {
+    /**
+     * Back to its own place.
+     *
+     * @param now it is there at once: whoever fought sits in its place again already
+     */
+    void back(boolean now) {
         if (!to.equals(mount.at())) {
             go(mount.at(), 0);
+        }
+        if (now) {
+            leaps = LEAP;
         }
     }
 

@@ -80,6 +80,9 @@ final class BagWindow extends Window {
         for (int i = 0; i < Math.min(tops.length, lines.size()); i++) {
             art.text(WindowArt.Size.S, tops[i], 13, lines.get(i), WindowArt.WHITE);
         }
+        if (next && lines.size() < tops.length) {
+            missing(art, tops[2], chosen.price);
+        }
         art.text(WindowArt.Size.S, 176, 13, "Ładownię łódki powiększysz u szkutnika.", WindowArt.SOFT);
     }
 

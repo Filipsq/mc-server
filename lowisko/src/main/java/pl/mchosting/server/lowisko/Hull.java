@@ -99,6 +99,18 @@ final class Hull {
         light = true;
     }
 
+    /**
+     * Where the captain likes to see a fish that tows the boat.
+     *
+     * @param beside degrees to the right of the bow
+     * @param behind blocks that he sits behind the middle of the boat
+     */
+    record View(double beside, double behind) {
+
+        /** Right ahead. */
+        static final View AHEAD = new View(0, 0);
+    }
+
     /** What the captain wants in this tick. */
     record Helm(double way, double power) {
 
@@ -187,7 +199,7 @@ final class Hull {
      *
      * @param pull blocks a tick, at the most
      */
-    void tow(double toX, double toZ, double pull) {
+    void tow(double toX, double toZ, double pull, View view) {
         double wayX = toX - x;
         double wayZ = toZ - z;
         double far = Math.hypot(wayX, wayZ);
@@ -199,9 +211,15 @@ final class Hull {
         // What is lost to the water in a tick comes on top.
         pullX += (wayX / far * fast - pullX) * 0.12 + pullX * 0.1;
         pullZ += (wayZ / far * fast - pullZ) * 0.12 + pullZ * 0.1;
-        double off = Math.IEEEremainder(Math.toDegrees(Math.atan2(-wayX, wayZ)) - yaw, 360);
-        double turn = 4.5 * Math.min(1, pull / 0.35);
-        rotate(Math.clamp(off * 0.06, -turn, turn));
+        turn(toX, toZ, view, 4.5 * Math.min(1, pull / 0.35));
+    }
+
+    /** Only turns the boat for this tick, at most so many degrees, until the captain sees that place as he likes it. */
+    void turn(double toX, double toZ, View view, double most) {
+        double wayX = toX - x + aheadX() * view.behind;
+        double wayZ = toZ - z + aheadZ() * view.behind;
+        double off = Math.IEEEremainder(Math.toDegrees(Math.atan2(-wayX, wayZ)) - view.beside - yaw, 360);
+        rotate(Math.clamp(off * 0.06, -most, most));
     }
 
     /** In this tick the boat is brought to a place, whatever is in the way; it still knows how fast it goes and turns. */

@@ -104,7 +104,13 @@ final class Tasks {
         }
         while (journal.orders < journal.caught / ORDER) {
             journal.orders++;
-            prizes.add(pay(journal, "Zlecenie rybaka: " + ORDER + " ryb", ORDER_PAYS, Optional.empty(), 0, false));
+            prizes.add(pay(
+                    journal,
+                    "Zlecenie rybaka: " + ORDER + " ryb",
+                    ORDER_PAYS * journal.farthest().worth / 100,
+                    Optional.empty(),
+                    0,
+                    false));
         }
         for (Page page : Page.values()) {
             Set<PageReward> paid = journal.paid.computeIfAbsent(page, key -> EnumSet.noneOf(PageReward.class));

@@ -2,9 +2,9 @@ package pl.mchosting.server.lowisko;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -18,7 +18,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import pl.mchosting.server.api.DailyReward;
 import pl.mchosting.server.api.UnderConstruction;
 
 /** The rod in the hand of every player: how it looks and what stands on it. What its {@link Power} does is in {@link Knack}. */
@@ -30,7 +29,13 @@ final class Tackle implements Part {
     private final LowiskoPlugin game;
 
     /** A rod with its bait. */
-    private record Hand(Rod rod, Lure lure) {}
+    private record Hand(Rod rod, Lure lure, boolean star, boolean gold) {
+
+        static Hand of(Journal journal) {
+            Rod rod = journal.rod;
+            return new Hand(rod, journal.lure, journal.mastery.mastered(rod), journal.mastery.shines(rod));
+        }
+    }
 
     /** What every player holds now, to see when something else was chosen. */
     private final Map<UUID, Hand> held = new HashMap<>();
@@ -41,17 +46,21 @@ final class Tackle implements Part {
 
     @Override
     public void join(Player player, Journal journal) {
-        hand(player, new Hand(journal.rod, journal.lure));
+        hand(player, Hand.of(journal));
         freshen(player, journal);
     }
 
     /** The fisherman gives everybody fresh bait on every new day, see {@link Bait}. */
     private static void freshen(Player player, Journal journal) {
-        long today = LocalDate.now(DailyReward.NETWORK_ZONE).toEpochDay();
+        if (journal.sold == 0) {
+            // Nobody has met the fisherman yet.
+            return;
+        }
+        long today = Races.today();
         if (Bait.refresh(journal, today) > 0) {
-            player.sendMessage(Texts.text(
-                    "<#6beb6b>★ <b>Świeża przynęta od rybaka!</b> <white>Przy następnych <yellow>" + journal.bait
-                            + "</yellow> braniach na morzu rzadkie ryby biorą częściej. Jutro dostaniesz nową."));
+            player.sendMessage(
+                    Texts.text("<#6beb6b>★ <b>Prezent od rybaka!</b> <white>Przy następnych <yellow>" + journal.bait
+                            + "</yellow> braniach na morzu rzadkie ryby biorą częściej. Jutro dostaniesz nowy."));
         }
     }
 
@@ -61,13 +70,16 @@ final class Tackle implements Part {
             freshen(player, journal);
         }
         // A new rod waits until the fish of the old one is out of the water.
-        Hand now = new Hand(journal.rod, journal.lure);
+        Hand now = Hand.of(journal);
         Hand old = held.get(player.getUniqueId());
-        if (!now.equals(old) && game.angler(player).filter(Angler::busy).isEmpty()) {
+        if (!now.equals(old)
+                && game.angler(player)
+                        .filter(angler -> angler.busy() || angler.away())
+                        .isEmpty()) {
             hand(player, now);
             Sounds.rod(player);
             player.sendActionBar(Texts.text(
-                    now.rod == old.rod
+                    now.rod == old.rod && now.lure != old.lure
                             ? "<white>Na haczyku: " + now.lure.coloured()
                             : "<white>W ręce: " + coloured(now.rod)));
         }
@@ -83,6 +95,9 @@ final class Tackle implements Part {
         player.getInventory().setItem(Hotbar.ROD, item(hand, game.getServer().isResourcePackRequired()));
     }
 
+    /** In front of the name of a rod that is mastered, see {@link Mastery}. */
+    static final String STAR = "<#ffc93c><b>★</b></#ffc93c> ";
+
     /** The name of a rod in the colour of the island it comes from. */
     static String coloured(Rod rod) {
         return "<#" + "%06x".formatted(rod.island.colour) + "><b>" + rod.label + "</b></#"
@@ -90,25 +105,32 @@ final class Tackle implements Part {
     }
 
     /** What the item of a rod looks like, in the hand and in the shop. */
-    static NamespacedKey model(Rod rod) {
-        return new NamespacedKey("mchosting", "lowisko/wedka_" + rod.id());
+    static NamespacedKey model(Rod rod, boolean gold) {
+        return new NamespacedKey("mchosting", "lowisko/" + (gold ? "zlota_" : "") + "wedka_" + rod.id());
+    }
+
+    /** The same for a fight: whoever holds it does not see it with their own eyes. */
+    static NamespacedKey unseen(Rod rod, boolean gold) {
+        return new NamespacedKey("mchosting", model(rod, gold).getKey() + "_hol");
     }
 
     private static ItemStack item(Hand hand, boolean pictures) {
         ItemStack item = new ItemStack(Material.FISHING_ROD);
         item.editMeta(meta -> {
-            describe(meta, hand.rod, hand.lure);
+            describe(meta, hand);
             meta.setUnbreakable(true);
             meta.addItemFlags(ItemFlag.HIDE_UNBREAKABLE);
             if (pictures) {
-                meta.setItemModel(model(hand.rod));
+                meta.setItemModel(model(hand.rod, hand.gold));
             }
         });
         return item;
     }
 
-    private static void describe(ItemMeta meta, Rod rod, Lure lure) {
-        meta.customName(Texts.item(coloured(rod)));
+    private static void describe(ItemMeta meta, Hand hand) {
+        Rod rod = hand.rod;
+        Lure lure = hand.lure;
+        meta.customName(Texts.item((hand.star ? STAR : "") + coloured(rod)));
         List<Component> lines = new ArrayList<>();
         lines.add(Texts.item("<white>Na haczyku: " + lure.coloured()));
         lines.add(Texts.item("<white>Szybkość <#8fe9ff>+" + rod.speed + "%</#8fe9ff>   Szczęście <#6beb6b>+" + rod.luck
@@ -143,16 +165,19 @@ final class Tackle implements Part {
                                     .forEach(list::suggest);
                             return list.buildFuture();
                         })
-                        .executes(context -> {
-                            if (context.getSource().getExecutor() instanceof Player player) {
-                                take(player, StringArgumentType.getString(context, "wedka"));
-                            }
-                            return 1;
-                        })));
+                        .executes(context -> take(context, false))
+                        .then(Commands.literal("zlota").executes(context -> take(context, true)))));
+    }
+
+    private int take(CommandContext<CommandSourceStack> context, boolean golden) {
+        if (context.getSource().getExecutor() instanceof Player player) {
+            take(player, StringArgumentType.getString(context, "wedka"), golden);
+        }
+        return 1;
     }
 
     /** Puts a rod into the hand to try it out. */
-    private void take(Player player, String id) {
+    private void take(Player player, String id, boolean golden) {
         Journal journal = game.journal(player).orElse(null);
         Rod rod = Arrays.stream(Rod.values())
                 .filter(each -> each.id().equalsIgnoreCase(id))
@@ -165,6 +190,9 @@ final class Tackle implements Part {
         } else {
             journal.rods.add(rod);
             journal.rod = rod;
+            if (golden) {
+                journal.mastery.finish(rod);
+            }
             player.sendMessage(Texts.text("<white>W ręce: " + coloured(rod)
                     + (rod.power == Power.BRAK ? "" : "<white>. " + rod.power.words)));
         }

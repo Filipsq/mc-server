@@ -74,7 +74,7 @@ final class StrayShow {
     private final ItemDisplay raft;
 
     private final Interaction box;
-    private final Poise poise = new Poise(ThreadLocalRandom.current(), 1);
+    private final Poise poise;
 
     private double x;
     private double y;
@@ -98,6 +98,7 @@ final class StrayShow {
         this.game = game;
         this.world = world;
         this.animal = stray.animal;
+        this.poise = new Poise(ThreadLocalRandom.current(), 1, Habit.of(animal));
         this.size = size(animal);
         this.homeX = stray.x;
         this.homeZ = stray.z;

@@ -29,42 +29,42 @@ LOOKS = {"zwykle": ("#a9793f", "#5b3a22"), "srebrne": ("#d5dee8", "#3f5674"), "z
 # For every boat, the best place first: what it is called, where the nail is, which way the trophy looks (0 to the bow, 90 to the
 # left side, 180 back; then up), and how big it is there. In blocks: x to the right of who looks ahead, y up from the water, the bow to -z.
 MOUNTS = {
-    "tratwa": [("Dziób", (0, 1.05, -1.8), 0, 0, .62)],
+    "tratwa": [("Dziób", (0, .98, -1.69), 0, 0, .62)],
     "lodz": [("Dziób", (0, 1.02, -2.6), 0, 6, .62)],
     "ponton": [("Dziób", (0, .78, -2.2), 0, 8, .5)],
     "zaglowka": [("Dziób", (0, 1.08, -3.56), 0, 6, .62), ("Rufa", (-.62, 1.05, 3.56), 180, 0, .55)],
-    "kuter": [("Dziób", (0, 1.5, -4.2), 0, 8, .85), ("Kabina", (-.72, 3.2, 1.3), 0, 0, .68)],
+    "kuter": [("Dziób", (0, 1.5, -4.2), 0, 8, .85), ("Kabina", (.72, 3.2, 1.28), 0, 0, .68)],
     "skuter": [("Dziób", (0, .62, -1.5), 0, 14, .36)],
     "smocza": [("Pierś smoka", (0, 2.9, -5.02), 0, 0, .8), ("Rufa", (0, 2.3, 4.98), 180, 0, .8)],
     "motorowka": [("Dziób", (0, 1.12, -3.5), 0, 8, .6), ("Rufa", (.72, .82, 3.5), 180, 0, .5)],
     "parowiec": [("Dziób", (0, 1.5, -4.68), 0, 4, .85), ("Komin", (0, 4.1, 2.02), 0, 0, .85), ("Rufa", (.8, 1.2, 4.5), 180, 0, .7)],
     "trawler": [("Dziób", (0, 2.3, -5.16), 0, 14, .95), ("Kabina", (0, 4.75, -2.3), 0, 0, .85), ("Rama sieci", (0, 4.75, 4.6), 180, 0, .8)],
-    "fregata": [("Dziób", (0, 1.75, -5.9), 0, 12, 1.15), ("Przedni maszt", (0, 3.0, -2.16), 0, 0, 1.05), ("Główny maszt", (0, 3.1, 1.36), 0, 0, 1.05), ("Rufa", (0, 2.2, 5.44), 180, 0, 1.25)],
+    "fregata": [("Dziób", (0, 1.75, -5.9), 0, 12, 1.15), ("Przedni maszt", (0, 3.05, -2.38), 0, 0, .95), ("Główny maszt", (0, 2.75, 1.67), 180, 0, .8), ("Rufa", (0, 2.2, 5.44), 180, 0, 1.25)],
     "podwodna": [("Wieża", (0, 2.2, -1.14), 0, 0, .6), ("Dziób", (0, 1.62, -3.7), 0, 20, .6), ("Rufa", (0, 1.55, 3.75), 180, 0, .6)],
     "scigacz": [("Dziób", (0, .92, -2.8), 0, 16, .5), ("Skrzydło", (0, 3.02, 3.3), 0, 0, .6)],
-    "piracki": [("Przedni maszt", (0, 3.2, -1.72), 0, 0, 1.15), ("Główny maszt", (0, 3.5, .92), 0, 0, 1.15), ("Rufa", (0, 2.5, 5.0), 180, 0, 1.3),
+    "piracki": [("Przedni maszt", (0, 2.9, -2.37), 0, 0, 1), ("Główny maszt", (0, 2.72, .7), 180, 0, .8), ("Rufa", (0, 2.5, 5.0), 180, 0, 1.3),
                 ("Lewa burta", (-2.0, 2.3, 3.72), 90, 0, .8), ("Prawa burta", (2.0, 2.3, 3.72), -90, 0, .8)],
-    "widmo": [("Dziób", (0, 1.75, -5.9), 0, 12, 1.15), ("Przedni maszt", (0, 3.0, -2.16), 0, 0, 1.05), ("Główny maszt", (0, 3.1, 1.36), 0, 0, 1.05), ("Rufa", (0, 2.2, 5.44), 180, 0, 1.25)],
+    "widmo": [("Dziób", (0, 1.75, -5.9), 0, 12, 1.15), ("Przedni maszt", (0, 3.05, -2.38), 0, 0, .95), ("Główny maszt", (0, 2.75, 1.67), 180, 0, .8), ("Rufa", (0, 2.2, 5.44), 180, 0, 1.25)],
 }
 
 # Where the animals sit that sail along (lowisko_animals.py), the best place first: what it is called, where their paws are, which
 # way they look (as above) and how big they are.
 SPOTS = {
-    "tratwa": [("Tratwa", (-.3, .62, -1.0), 0, 1)],
-    "lodz": [("Dziób", (-.5, .68, -1.0), 0, .75)],
+    "tratwa": [("Tratwa", (-.05, .63, -.6), 0, 1)],
+    "lodz": [("Ławka", (-.2, .77, -.8), 0, .75)],
     "ponton": [("Dziób", (.65, .92, -1.3), 0, .72)],
     "zaglowka": [("Burta", (1.05, .99, 1.4), 0, 1.05)],
-    "kuter": [("Pokład", (.42, .71, -.72), 0, .74), ("Dach kabiny", (-.15, 2.72, 2.85), 0, 1)],
+    "kuter": [("Pokład", (.8, .71, -1.8), 0, .74), ("Dach kabiny", (-1.0, 2.71, 2.98), 0, .72)],
     "skuter": [("Siodełko", (0, .82, 1.02), 0, .75)],
     "smocza": [("Pokład", (0, .82, 1.65), 0, 1)],
-    "motorowka": [("Dziób", (.42, 1.4, -1.95), 0, 1.1)],
+    "motorowka": [("Burta", (-.8, 1.3, -1.36), 0, .8)],
     "parowiec": [("Prawe koło", (2.0, 2.37, .3), 0, 1.15), ("Lewe koło", (-2.0, 2.37, .3), 0, 1.15)],
     "trawler": [("Dziób z prawej", (.97, 1.55, -2.9), 0, 1.15), ("Dziób z lewej", (-1.0, 1.55, -2.85), 0, 1.15)],
-    "fregata": [("Rufa", (-.23, 2.18, 2.7), 0, 1), ("Dziób", (.3, 1.58, -3.9), 0, 1)],
-    "podwodna": [("Wieżyczka", (0, 2.97, 1.64), 0, 1.05), ("Dziób", (.45, 1.53, -2.81), 0, .75)],
-    "scigacz": [("Dziób", (0, 1.31, -1.85), 0, 1)],
-    "piracki": [("Rufa", (-.67, 1.91, 2.25), 0, 1.15), ("Pokład", (.33, .72, -1.78), 0, 1.1)],
-    "widmo": [("Rufa", (-.23, 2.18, 2.7), 0, 1), ("Dziób", (.3, 1.58, -3.9), 0, 1)],
+    "fregata": [("Rufa", (-.9, 2.15, 3.05), 0, 1), ("Dziób", (.1, 1.58, -4.2), 0, .9)],
+    "podwodna": [("Wieżyczka", (0, 2.97, 1.64), 0, 1.05), ("Dziób", (.4, 1.53, -3.0), 0, .65)],
+    "scigacz": [("Prawy pływak", (.9, 1.04, -1.8), 0, .9)],
+    "piracki": [("Rufa", (-1.0, 1.98, 1.9), 0, 1), ("Pokład", (1.1, .72, -.9), 0, 1)],
+    "widmo": [("Rufa", (-.9, 2.15, 3.05), 0, 1), ("Dziób", (.1, 1.58, -4.2), 0, .9)],
 }
 
 BONE, IVORY, SHADE, OLD, DARK = "#efe6cc", "#fff8e2", "#d3c49c", "#b3a076", "#2a2018"
@@ -178,11 +178,11 @@ def manta():
     g.horn([(2, 9.4, -4.4), (2.9, 12, -5), (2.2, 14, -5.6)], (1.8, 1.5), royal)
     for i in range(3):
         g.add((0, -8 - i * 2.6, -4), (0, -10.8 - i * 2.6, -4 - i * .2), 1.3 - i * .2, 1.3 - i * .2, (0, 0, -1), royal if i % 2 else top, giants.ALL)
-    star = lit("#ffe27a")
+    star = coat(RIM)  # its stars are bronze, silver or gold
     for x, y, size in ((5.4, 5.6, .95), (9.6, 5, .75), (12.8, 3.4, .55), (7.6, 1.6, .7), (4.4, .6, .55), (10.6, 1.8, .5)):
         g.point((x, y, bow(x, y)[2] - 1.3), (0, 1, 0), (0, 0, -1), size, .5, star, "c0", True, ("out",))
     g.eye_at((2.5, 7.6, -5.8), 1.1, pale)
-    g.board(7.4)
+    g.board(11)
     return g
 
 
@@ -363,7 +363,7 @@ def lewiatan():
     g.horn([(9, 4, 3), (14, 5, 4.4), (18, 8, 4), (20, 11.6, 1.8)], (3.3, 2.6, 1.7), lambda i: gold if i % 2 == 0 else amber, tip=IVORY)
     g.horn([(8, -4.4, 3), (12, -7, 3.6), (14.6, -10.6, 2)], (2.4, 1.6), amber, tip=gold)
     g.wall = 9.4
-    g.board(9.6)
+    g.board(12.4)
     return g
 
 
@@ -410,7 +410,7 @@ def skull(bone=(BONE, IVORY, SHADE, OLD), hole=DARK, spark=None, teeth=IVORY, go
     for side in (1, -1):
         g.slat((side * 3.9, low - 2.5, -11.4), (side * 6.3, low + .8, -6.4), {"down": old, "": tone}, (0, side * 26, side * 12), front)
         g.add((side * 5.6, low - .8, -7.8), (side * 7.2, -2.2, -6.6), 1.7, 3.4, (0, 0, -1), {"out": shade, "": old}, giants.ALL)  # up to the ears
-    g.board(8.6)
+    g.board(11.6)
     return g
 
 
@@ -581,7 +581,7 @@ def shape(name):
 def build(g):
     from PIL import Image
 
-    boats.cells.clear()
+    boats.fresh()
     picture = f"mchosting:item/{FOLDER}/trofea"
     paint = [{"type": "minecraft:custom_model_data", "index": i, "default": int(colour[1:], 16)} for i, colour in enumerate(LOOKS["zwykle"])]
     for name in TROPHIES:

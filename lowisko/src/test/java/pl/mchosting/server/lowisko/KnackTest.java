@@ -56,11 +56,11 @@ final class KnackTest {
         double usual = seen[Power.BRAK.ordinal()] / (double) fish;
         assertEquals(2, seen[Power.KORAL.ordinal()] / (double) fish / usual, 0.2);
         assertTrue(seen[Power.TECZA.ordinal()] / (double) fish > 1.0 / Knack.RAINBOW);
-        assertEquals(0.02, ghosts / (double) fish, 0.003);
+        assertEquals(0.033, ghosts / (double) fish, 0.003);
     }
 
     @Test
-    void everyFifthBiteHangsOnBothHooks() {
+    void everyThirdBiteHangsOnBothHooks() {
         Random random = new Random(4);
         Journal journal = with(Rod.PODWOJNA);
         Knack knack = new Knack();
@@ -88,18 +88,19 @@ final class KnackTest {
     }
 
     @Test
-    void threePerfectFightsInARowCallTheStorm() {
+    void theStormGrowsWithEveryFishAndThriceAsFastWithAPerfectOne() {
         Knack knack = new Knack();
         Catch fish = fish(Rarity.ZWYKLA);
+        knack.caught(Power.ZAR, fish, true);
+        assertTrue(knack.caught(Power.BURZA, fish, false).words().contains("1 z 9"), "another rod does not feed it");
+        assertTrue(knack.caught(Power.BURZA, fish, true).words().contains("4 z 9"));
+        assertFalse(knack.storm(Power.BURZA));
+        assertTrue(
+                knack.caught(Power.BURZA, fish, false).words().contains("5 z 9"),
+                "one that was not perfect spoils nothing");
         knack.caught(Power.BURZA, fish, true);
-        knack.caught(Power.BURZA, fish, true);
-        knack.caught(Power.BURZA, fish, false);
-        assertFalse(knack.storm(Power.BURZA), "one was not perfect");
-        for (int i = 0; i < 2; i++) {
-            assertTrue(knack.caught(Power.BURZA, fish, true).words().contains((i + 1) + " z 3"));
-            assertFalse(knack.storm(Power.BURZA));
-        }
-        knack.caught(Power.BURZA, fish, true);
+        assertFalse(knack.storm(Power.BURZA));
+        assertEquals("", knack.caught(Power.BURZA, fish, true).words(), "the lightning speaks for itself");
         assertTrue(knack.storm(Power.BURZA));
         Knack.Bite next = knack.bite(Island.PORT, with(Rod.BURZOWA), new Random(7));
         assertTrue(next.fish().species().rarity.compareTo(Rarity.EPICKA) >= 0);
@@ -137,7 +138,7 @@ final class KnackTest {
         Knack knack = new Knack();
         Catch fish = fish(Rarity.EPICKA);
         assertEquals(fish.value(), knack.caught(Power.TROJZAB, fish, true).shells());
-        assertEquals(0, knack.caught(Power.TROJZAB, fish, false).shells());
+        assertEquals(fish.value() / 2, knack.caught(Power.TROJZAB, fish, false).shells());
         assertEquals(Knack.PEARL, knack.caught(Power.PERLA, fish, true).shells());
         assertEquals(0, knack.caught(Power.PERLA, fish, false).shells());
         assertEquals(

@@ -34,16 +34,13 @@ final class Barters implements Part, Listener {
     /** Ticks in which the other one can say yes. */
     private static final int WAITS = 60 * 20;
 
-    /** Ticks before the same player can be asked again. */
-    private static final int AGAIN = 8 * 20;
-
     /** Ticks in which the click at a player comes a second time, for what is in the hand. */
     private static final int SAME = 3;
 
     /** Ticks between two looks at whether everything is still there. */
     private static final int LOOK = 10;
 
-    private record Invitation(UUID to, int at) {}
+    private record Invitation(UUID by, UUID to) {}
 
     /** Two players before the same things. */
     private final class Deal implements BarterWindow.Table {
@@ -193,8 +190,8 @@ final class Barters implements Part, Listener {
 
     private final LowiskoPlugin game;
 
-    /** Who has asked whom. */
-    private final Map<UUID, Invitation> invitations = new HashMap<>();
+    /** Who has asked whom, and when. As long as a question stands, the same one is not asked again. */
+    private final Map<Invitation, Integer> invitations = new HashMap<>();
 
     private final List<Deal> deals = new ArrayList<>();
 
@@ -264,21 +261,26 @@ final class Barters implements Part, Listener {
     public void tick() {
         deals.removeIf(deal -> !deal.tick());
         if (now() % 20 == 0) {
-            invitations.values().removeIf(invitation -> now() - invitation.at > WAITS);
+            invitations.values().removeIf(at -> now() - at > WAITS);
         }
     }
 
     @Override
     public void leave(Player player) {
         clicked.remove(player.getUniqueId());
-        invitations.remove(player.getUniqueId());
-        invitations.values().removeIf(invitation -> invitation.to.equals(player.getUniqueId()));
+        forget(player);
     }
 
     /** Whether somebody waits for an answer of this player. */
     boolean asked(Player player, Player by) {
-        Invitation invitation = invitations.get(by.getUniqueId());
-        return invitation != null && invitation.to.equals(player.getUniqueId()) && now() - invitation.at <= WAITS;
+        Integer at = invitations.get(new Invitation(by.getUniqueId(), player.getUniqueId()));
+        return at != null && now() - at <= WAITS;
+    }
+
+    /** All questions of a player and to them are over. */
+    private void forget(Player player) {
+        UUID id = player.getUniqueId();
+        invitations.keySet().removeIf(invitation -> invitation.by.equals(id) || invitation.to.equals(id));
     }
 
     /** Everybody one could swap something with. */
@@ -310,12 +312,11 @@ final class Barters implements Part, Listener {
             }
             return;
         }
-        Invitation before = invitations.get(player.getUniqueId());
-        if (before != null && before.to.equals(other.getUniqueId()) && now() - before.at < AGAIN) {
+        if (asked(other, player)) {
             player.sendMessage(Texts.text("<gray>Zaproszenie już poszło. Czekaj na odpowiedź.", nick(other)));
             return;
         }
-        invitations.put(player.getUniqueId(), new Invitation(other.getUniqueId(), now()));
+        invitations.put(new Invitation(player.getUniqueId(), other.getUniqueId()), now());
         player.sendMessage(Texts.text(
                 "<#ffc93c>⇄ <white>Zaproszenie do wymiany poszło do gracza <#ffd36b><nick></#ffd36b>. Ma minutę na odpowiedź.",
                 nick(other)));
@@ -343,8 +344,8 @@ final class Barters implements Part, Listener {
         Optional<Journal> first = game.journal(one);
         Optional<Journal> second = game.journal(two);
         if (first.isPresent() && second.isPresent()) {
-            invitations.remove(one.getUniqueId());
-            invitations.remove(two.getUniqueId());
+            forget(one);
+            forget(two);
             deals.add(new Deal(one, first.get(), two, second.get()));
         }
     }

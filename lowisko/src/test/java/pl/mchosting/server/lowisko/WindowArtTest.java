@@ -83,11 +83,11 @@ final class WindowArtTest {
 
     @Test
     void theStepsOfTheShellsGrowWithThePurse() {
-        assertEquals(List.of("10", "100", "1k", "10k"), steps(0));
-        assertEquals(List.of("10", "100", "1k", "10k"), steps(99_999));
-        assertEquals(List.of("100", "1k", "10k", "100k"), steps(100_000));
-        assertEquals(List.of("1k", "10k", "100k", "1m"), steps(3_400_000));
-        assertEquals(List.of("1m", "10m", "100m", "1000m"), steps(Purse.MOST));
+        assertEquals(List.of("10", "100", "1 tys.", "10 tys."), steps(0));
+        assertEquals(List.of("10", "100", "1 tys.", "10 tys."), steps(99_999));
+        assertEquals(List.of("100", "1 tys.", "10 tys.", "100 tys."), steps(100_000));
+        // More than this nobody can take in one day anyway.
+        assertEquals(List.of("100", "1 tys.", "10 tys.", "100 tys."), steps(Purse.MOST));
     }
 
     private static List<String> steps(long purse) {
@@ -113,6 +113,18 @@ final class WindowArtTest {
             }
             fits(WindowArt.Size.S, PaintWindow.canvas(boat), PLATE);
         }
+        for (Upgrade upgrade : Upgrade.values()) {
+            for (int level = 0; level <= upgrade.most(); level++) {
+                for (Boat boat : Boat.values()) {
+                    // Both stand in one row of the card, and there is some space between them.
+                    double words = WindowArt.width(
+                            WindowArt.Size.S,
+                            BoatWindow.gain(upgrade, boat, level).of());
+                    double numbers = WindowArt.width(WindowArt.Size.S, BoatWindow.gains(upgrade, boat, level));
+                    assertTrue(words + numbers <= 165 - 68 - 4, upgrade.label + " " + level + " on " + boat.label);
+                }
+            }
+        }
         for (String word : List.of("Do zdobycia", "Pływasz nią")) {
             fits(WindowArt.Size.M, word, 86);
         }
@@ -132,6 +144,22 @@ final class WindowArtTest {
             assertTrue(PaintWindow.notes(journal, Optional.empty()).size() <= 2);
         }
         fits(WindowArt.Size.S, "Twoje kolory widzą wszyscy na morzu.", PLATE);
+    }
+
+    /** Every kind of help has its cell, and the words about what one still lacks fit the plates of the shops. */
+    @Test
+    void theStatisticsAreAllThere() {
+        assertEquals(List.of(Stat.values()), StatWindow.ORDER.stream().sorted().toList());
+        for (Animal animal : Animal.values()) {
+            if (animal.island != null) {
+                fits(WindowArt.Size.S, "Bywa na wyspie: " + animal.island.label + ".", PLATE);
+                fits(WindowArt.Size.S, "Rzadki. Pływa koło " + animal.island.of + ".", PLATE);
+            }
+        }
+        fits(WindowArt.Size.S, "Brakuje Ci " + Words.lacking(9_999_999) + ".", PLATE);
+        assertEquals("1 muszelki", Words.lacking(1));
+        assertEquals("2 muszelek", Words.lacking(2));
+        fits(WindowArt.Size.S, "Zielone: lepsza. Czerwone: gorsza.", PLATE);
     }
 
     @Test
@@ -289,13 +317,13 @@ final class WindowArtTest {
     @Test
     void theHouseFitsItsPlates() {
         // A word on the left and a number on the right of the small plate, with some room between them.
-        double plate = 64 - 4;
+        double plate = 68 - 4;
         for (Stage stage : Stage.values()) {
             fits(WindowArt.Size.S, "Ryby" + stage.fish + " z " + stage.fish, plate);
-            fits(WindowArt.Size.S, "Offline" + stage.minutes + " min", plate);
+            fits(WindowArt.Size.S, "Bez Ciebie" + stage.minutes + " min", plate);
             fits(WindowArt.Size.M, stage.label, PLATE);
             fits(WindowArt.Size.S, "Zarabiają też do " + HomeWindow.hours(stage.minutes) + " bez Ciebie", PLATE);
-            fits(WindowArt.Size.S, "Brakuje " + Words.shells(stage.price) + ".", PLATE);
+            fits(WindowArt.Size.S, "Brakuje " + Words.lacking(stage.price) + ".", PLATE);
         }
         // Thirty of the best fish there are.
         fits(WindowArt.Size.S, "Zarobek" + Aquarium.shown(30 * 2_304) + " na s", plate);

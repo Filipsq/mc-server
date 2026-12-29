@@ -104,15 +104,21 @@ final class AnimalBody {
     void pose(Vector3f at, Quaternionf turn, float size, Poise.Pose pose) {
         float high = (float) (size * pose.stretch());
         float wide = (float) (size / Math.sqrt(pose.stretch()));
+        // The whole animal leans around the ground between its paws.
+        Quaternionf leans = new Quaternionf(turn)
+                .rotateZ((float) Math.toRadians(pose.sway()))
+                .rotateX((float) Math.toRadians(pose.bow()));
         for (int i = 0; i < displays.size(); i++) {
             Piece piece = pieces.get(i);
-            Vector3f joint = turn.transform(
+            Vector3f joint = leans.transform(
                     new Vector3f(piece.joint).mul(wide, high, wide).add(0, (float) (pose.lift() * size), 0));
-            Quaternionf own = new Quaternionf(turn);
+            Quaternionf own = new Quaternionf(leans);
             switch (piece.limb) {
                 case CIALO -> {}
                 case GLOWA ->
-                    own.rotateY((float) Math.toRadians(pose.yaw())).rotateX((float) -Math.toRadians(pose.pitch()));
+                    own.rotateY((float) Math.toRadians(pose.yaw()))
+                            .rotateX((float) -Math.toRadians(pose.pitch()))
+                            .rotateZ((float) Math.toRadians(pose.tilt()));
                 case OGON -> own.rotateY((float) Math.toRadians(pose.wag()));
             }
             ItemDisplay display = displays.get(i);

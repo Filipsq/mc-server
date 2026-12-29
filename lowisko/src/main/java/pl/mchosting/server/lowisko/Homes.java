@@ -138,7 +138,7 @@ final class Homes implements Part, Listener {
     public void leave(Player player) {
         Tenant tenant = tenants.get(player.getUniqueId());
         if (tenant != null) {
-            game.journal(player).ifPresent(journal -> Aquarium.earn(journal, seconds()));
+            game.journal(player).ifPresent(journal -> Aquarium.earn(journal, seconds(), idle(player)));
             tenant.here = false;
             tenant.left = now;
         }
@@ -150,6 +150,11 @@ final class Homes implements Part, Listener {
 
     private static long seconds() {
         return System.currentTimeMillis() / 1000;
+    }
+
+    /** Seconds since a player has touched the mouse or a key. */
+    private static long idle(Player player) {
+        return player.getIdleDuration().toSeconds();
     }
 
     /** The plot of a player who is in the game or was a moment ago. */
@@ -281,7 +286,7 @@ final class Homes implements Part, Listener {
             return;
         }
         quicker(player, Lagoon.here(player.getX()));
-        Aquarium.earn(journal, seconds());
+        Aquarium.earn(journal, seconds(), idle(player));
         Tenant tenant = tenants.get(player.getUniqueId());
         if (!Set.copyOf(tenant.relics).equals(journal.hoard.relics)) {
             tenant.relics = List.copyOf(journal.hoard.relics);
@@ -400,13 +405,26 @@ final class Homes implements Part, Listener {
         walk(player, settlement -> Innkeeper.guest(world, settlement), "Idziemy do tawerny...", "Tawerna");
     }
 
-    /** To a place in the settlement where the player is, or else where they live. */
-    private void walk(Player player, IntFunction<Location> place, String way, String name) {
+    /** Whether a player has to finish something at sea first; says what it is. */
+    private boolean fishes(Player player) {
         if (game.angler(player).filter(Angler::busy).isPresent()) {
             player.sendActionBar(Texts.text("<yellow>Najpierw wyciągnij rybę."));
-            return;
+            return true;
         }
         if (carries(player)) {
+            return true;
+        }
+        if (game.angler(player).filter(Angler::away).isPresent()) {
+            // The end of a fight brings them back to where they stood, whatever happens until then.
+            player.sendActionBar(Texts.text("<yellow>Chwilka, zaraz odłożysz wędkę."));
+            return true;
+        }
+        return false;
+    }
+
+    /** To a place in the settlement where the player is, or else where they live. */
+    private void walk(Player player, IntFunction<Location> place, String way, String name) {
+        if (fishes(player)) {
             return;
         }
         player.closeInventory();
@@ -417,7 +435,7 @@ final class Homes implements Part, Listener {
         player.sendActionBar(Texts.text("<#8fe9ff>" + way));
         player.teleportAsync(place.apply(settlement)).thenAccept(there -> {
             if (there) {
-                Texts.title(player, "", "<#ffd36b>" + name, 40);
+                game.cheers().word(player, "", "<#ffd36b>" + name, 40);
             }
         });
     }
@@ -447,11 +465,7 @@ final class Homes implements Part, Listener {
             player.sendMessage(Texts.text("<yellow>Tego gracza nie ma już w osadzie."));
             return;
         }
-        if (game.angler(player).filter(Angler::busy).isPresent()) {
-            player.sendActionBar(Texts.text("<yellow>Najpierw wyciągnij rybę."));
-            return;
-        }
-        if (carries(player)) {
+        if (fishes(player)) {
             return;
         }
         player.closeInventory();
@@ -466,13 +480,14 @@ final class Homes implements Part, Listener {
             ready.playSound(ready, Sound.ENTITY_BOAT_PADDLE_WATER, SoundCategory.PLAYERS, 0.8f, 1);
             Tenant tenant = tenants.get(host);
             if (own) {
-                Texts.title(
-                        ready,
-                        "",
-                        tenant.home.stage == 0
-                                ? "<white>Twoja działka. <yellow>Kliknij tabliczkę"
-                                : "<white>Kliknij szybę: <#8fe9ff>akwarium",
-                        60);
+                game.cheers()
+                        .word(
+                                ready,
+                                "",
+                                tenant.home.stage == 0
+                                        ? "<white>Twoja działka. <yellow>Kliknij tabliczkę"
+                                        : "<white>Kliknij szybę: <#8fe9ff>akwarium",
+                                60);
             } else {
                 ready.sendActionBar(
                         Texts.text("<white>Dom gracza <#ffd36b><nick>", Placeholder.unparsed("nick", tenant.name)));
