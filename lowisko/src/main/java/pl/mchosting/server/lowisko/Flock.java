@@ -103,6 +103,9 @@ record Flock(Island island, int index, long number, int x, int z) {
                 || z > Sea.SOUTH - ROOM) {
             return false;
         }
+        if (Archipelago.busy(x, z, ROOM)) {
+            return false;
+        }
         boolean busy = Stream.of(
                         Almanac.SPOTS.stream().map(spot -> new Place(spot.x(), spot.z())),
                         Sea.docks().stream().map(dock -> new Place((int) dock.boatX(), (int) dock.boatZ())),

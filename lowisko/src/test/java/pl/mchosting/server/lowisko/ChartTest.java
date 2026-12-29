@@ -155,7 +155,7 @@ class ChartTest {
             }
             int[] place = sheet.place(i);
             int half = ChartSheet.small(sight) ? 3 : 4;
-            // Eight blocks are one pixel: a boat that sails to the mark sees the place itself.
+            // A boat that sails to the mark should still see the place itself.
             int moved = Math.max(
                     Math.abs(place[0] - ChartArt.pixelX(sight.x())), Math.abs(place[1] - ChartArt.pixelY(sight.z())));
             assertTrue(moved <= 9, sight.id() + " moved " + moved);

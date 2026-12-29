@@ -23,9 +23,6 @@ final class SeaGenerator extends ChunkGenerator {
     /** Stone reaches down to here, below the deepest place of the sea. */
     private static final int BASE = 0;
 
-    /** How many of the highest blocks of the ground are asked for one by one; below them is stone. */
-    private static final int CRUST = 5;
-
     private record Placed(int x, int y, int z, BlockData block) {}
 
     private record Chunk(int x, int z) {}
@@ -84,8 +81,9 @@ final class SeaGenerator extends ChunkGenerator {
                 int worldZ = chunkZ * 16 + z;
                 Sea.Ground ground = Sea.ground(worldX, worldZ);
                 int top = ground.top();
-                data.setRegion(x, BASE, z, x + 1, top - CRUST + 1, z + 1, Material.STONE);
-                for (int y = top - CRUST + 1; y <= top; y++) {
+                int crust = top - ground.crust(worldX, worldZ);
+                data.setRegion(x, BASE, z, x + 1, crust + 1, z + 1, Material.STONE);
+                for (int y = crust + 1; y <= top; y++) {
                     data.setBlock(x, y, z, block(ground.at(worldX, y, worldZ)));
                 }
                 data.setRegion(x, top + 1, z, x + 1, Sea.LEVEL + 1, z + 1, Material.WATER);

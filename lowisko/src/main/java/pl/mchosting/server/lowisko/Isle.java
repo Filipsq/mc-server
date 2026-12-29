@@ -13,6 +13,9 @@ interface Isle {
     /** No ground of this isle at a place: there is the plain sea floor. */
     int NONE = Integer.MIN_VALUE;
 
+    /** Enough for ground that does not fall off steeper than this. */
+    int CRUST = 5;
+
     /** Who stands behind a counter. */
     enum Role {
         /** Buys fish. */
@@ -65,9 +68,14 @@ interface Isle {
     /** The highest block of the ground, or {@link #NONE}. Must be quick: it is asked for every column of the world. */
     int height(int x, int z);
 
-    /** The block of the natural ground at {@code y}, at most four blocks under {@code top}, which is the height there. */
+    /** The block of the natural ground at {@code y}, less than {@link #crust} blocks under {@code top}, the height there. */
     default String ground(int x, int y, int z, int top) {
         return y == top ? "sand" : "stone";
+    }
+
+    /** How many of the highest blocks of the ground are asked for one by one; below them is plain stone. */
+    default int crust(int x, int z, int top) {
+        return CRUST;
     }
 
     void build(Plan plan);
