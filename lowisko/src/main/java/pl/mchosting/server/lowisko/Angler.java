@@ -82,6 +82,9 @@ final class Angler {
     private final RandomGenerator random = RandomGenerator.getDefault();
     private final NamespacedKey still;
 
+    /** Takes the hands off everything else while the line is out. */
+    private final NamespacedKey line;
+
     private Phase phase = Phase.IDLE;
     private FishHook hook;
     private int left;
@@ -171,6 +174,7 @@ final class Angler {
         this.player = player;
         this.journal = journal;
         this.still = new NamespacedKey(game, "hol");
+        this.line = new NamespacedKey(game, "zylka");
         // Whoever has caught fish before knows the fight and gets no more help with it.
         this.fights = Math.min(journal.caught, LESSONS.size());
         // Left behind when the server stopped in the middle of a fight.
@@ -282,6 +286,8 @@ final class Angler {
         refused = false;
         feast = null;
         game.deck().hold(player);
+        // The next click pulls, whatever is in front of the eyes: the boat of a friend must not take it.
+        Hands.off(player, line);
         Sounds.cast(player);
         wait(false);
     }
@@ -1267,6 +1273,7 @@ final class Angler {
         phase = Phase.IDLE;
         if (hook != null) {
             game.deck().free(player);
+            Hands.on(player, line);
         }
         if (duel != null) {
             duel.end();

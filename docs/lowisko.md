@@ -205,6 +205,7 @@ Na każdej wyspie jest też coś, co pokazuje, że żyje (`Breath`, najwyżej ra
 | Widmowy Okręt | Statki | 4 | 14 | 26 | 52 | wszystkie | | za wszystkie 27 miejsc na mapie |
 
 - Kliknij łódką przy wodzie albo pomoście. W płynie tam, gdzie patrzysz, S cofa, Shift wysadza na brzeg. Drugi gracz wsiada kliknięciem w łódkę: ktoś z załogi i znajomy od razu, obcy najpierw pyta kapitana (rozdział „Załoga”). Dwa kliknięcia łódką na wodzie wołają holownik do Portu (za połowę ryb). Tak samo wraca ktoś, kogo kolega zostawił na wyspie, na którą nie dopłynie żadna jego łódka. Gdy ktoś na pokładzie walczy z rybą, holownik i brama do osady czekają, aż skończy. Kto zmienia łódkę, a ma na niej gości, najpierw wysadza ich na brzeg (`Boats`).
+- **Klik zawsze należy do wędki.** Od rzutu do wyciągnięcia żyłki ręce nie sięgają niczego innego: ani cudzej łódki, ani zwierzaka, ani skrzyni na pomoście (`Hands`). Kto siedzi w łódce, nie może kliknąć żadnej innej łódki, więc da się rzucić także tuż obok sąsiada (`Boats.sits`).
 - Łowi się z pokładu tak samo jak z brzegu. Łódka stoi, dopóki żyłka jest w wodzie.
 - Szkutnik sprzedaje pięć ulepszeń: Napęd, Ładownia z lodem, Latarnia, Echosonda i Wyciągarka (`Upgrade.java`). Widać je na łódce i zostają po zmianie łódki na lepszą.
 - **Chorągiewka na spławiku** (`Pennant`): z ośmiu większych łódek burta zasłania spławik, więc stoi na nim wysoka pomarańczowa chorągiewka. Widzi ją tylko ten, kto łowi. Kołysze się, gdy nic nie bierze, i nurkuje przy braniu.

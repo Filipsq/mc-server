@@ -794,10 +794,6 @@ final class Vessel {
 
     /** Puts a player into a seat; false if that did not work. */
     boolean board(Player player, int seat) {
-        // The player looks through the boxes for clicks while aboard, or they would catch every cast.
-        for (Interaction box : boxes) {
-            player.hideEntity(plugin, box);
-        }
         riders[seat] = player.getUniqueId();
         if (!sit(player, seat)) {
             unboard(player);
@@ -828,8 +824,16 @@ final class Vessel {
                 seats[i].removePassenger(player);
             }
         }
+    }
+
+    /** Whether the clicks of a player land on this boat or go past it. */
+    void clickable(Player player, boolean on) {
         for (Interaction box : boxes) {
-            player.showEntity(plugin, box);
+            if (on) {
+                player.showEntity(plugin, box);
+            } else {
+                player.hideEntity(plugin, box);
+            }
         }
     }
 
