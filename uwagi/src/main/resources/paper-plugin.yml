@@ -1,0 +1,16 @@
+name: MchostingUwagi
+version: '${version}'
+main: pl.mchosting.server.uwagi.UwagiPlugin
+api-version: '26.3'
+description: Uwagi graczy na sieci mchosting.pl (/pomysl, zapis czatu i wieczorna lista)
+authors: [mchosting.pl]
+permissions:
+  mchosting.uwagi.admin:
+    description: Wypisanie listy uwag do konsoli od razu (/uwagi)
+    default: op
+dependencies:
+  server:
+    MchostingCore:
+      load: BEFORE
+      required: true
+      join-classpath: true

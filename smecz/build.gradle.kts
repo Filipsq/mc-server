@@ -13,3 +13,11 @@ tasks.runServer {
     pluginJars.from(project(":core").tasks.named("jar"))
     pluginJars.from(project(":hub").tasks.named("jar"))
 }
+
+tasks.test {
+    // GloveModelsTest reads the gloves of the pack, so a change in them has to run the tests again.
+    inputs
+        .dir(rootProject.layout.projectDirectory.dir("resourcepack/pack/assets/mchosting"))
+        .withPropertyName("resourcePack")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}

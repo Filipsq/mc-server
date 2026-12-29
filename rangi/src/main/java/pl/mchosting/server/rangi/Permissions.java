@@ -26,6 +26,8 @@ final class Permissions {
 
     static final String LOWY_ADMIN = "mchosting.lowy.admin";
     static final String MINIGRY_ADMIN = "mchosting.minigry.admin";
+    /** {@code /uwagi}: what players said, listed in the console. */
+    static final String UWAGI_ADMIN = "mchosting.uwagi.admin";
 
     /** Vanilla commands for running the server: game mode, teleports, kicks and bans, time, weather, items. */
     static final List<String> VANILLA_ADMIN = List.of(

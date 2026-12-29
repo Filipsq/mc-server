@@ -49,18 +49,9 @@ final class SmeczShop {
                 .flatMap(BallEffect::byId);
     }
 
-    /** The gloves item with the model of the gloves the player wears (plain ones without any). */
-    ItemStack gloves(UUID playerId) {
-        String model = worn(playerId, BallEffect.Kind.GLOVES)
-                .map(BallEffect::auraModel)
-                .orElse(PLAIN_GLOVES);
-        return ShopWindow.withModel(server, SmeczItems.gloves(), model);
-    }
-
-    /** Puts a pair of gloves only in the off hand. */
+    /** Puts the gloves the player wears on both hands. */
     void giveGloves(Player player) {
-        ItemStack gloves = gloves(player.getUniqueId());
-        player.getInventory().setItemInOffHand(gloves);
+        GloveHands.wear(server, player, worn(player.getUniqueId(), BallEffect.Kind.GLOVES));
     }
 
     void open(Player player) {
@@ -415,7 +406,7 @@ final class SmeczShop {
             player.sendMessage(Text.text("<green>Kupiono i założono: <white>" + effect.displayName()));
         }
         if (effect.kind() == BallEffect.Kind.GLOVES
-                && SmeczItems.is(player.getInventory().getItemInOffHand(), "gloves")) {
+                && SmeczItems.is(player.getInventory().getItemInOffHand(), SmeczItems.GLOVES)) {
             giveGloves(player);
         }
         if (effect.kind() == BallEffect.Kind.GLOVES) {
@@ -442,13 +433,13 @@ final class SmeczShop {
             case SPIKE_LIGHTNING -> "Ciemne chmury i uderzenie pioruna.";
             case SPIKE_FIREWORK -> "Trzy salwy fajerwerków nad piłką.";
             case SPIKE_CONFETTI -> "Fontanna konfetti wokół piłki.";
-            case GLOVES_FIRE -> "Płomyki przy dłoniach, iskry przy odbiciu.";
-            case GLOVES_SHADOW -> "Fioletowy cień wokół dłoni.";
-            case GLOVES_ICE -> "Śnieżynki i szron przy każdym odbiciu.";
-            case GLOVES_STORM -> "Elektryczne iskry skaczą po dłoniach.";
-            case GLOVES_FLOWER -> "Płatki kwiatów sypią się z rąk.";
-            case GLOVES_SPACE -> "Gwiazdy wciągane do dłoni jak do portalu.";
-            case GLOVES_GOLD -> "Złoty blask i błysk przy odbiciu.";
+            case GLOVES_FIRE -> "Żywe płomienie na obu dłoniach.";
+            case GLOVES_SHADOW -> "Fioletowy dym i pazury na dłoniach.";
+            case GLOVES_ICE -> "Lodowe kryształy i śnieżynki.";
+            case GLOVES_STORM -> "Błyskawice skaczą po dłoniach.";
+            case GLOVES_FLOWER -> "Kwiaty na dłoniach i płatki wokół.";
+            case GLOVES_SPACE -> "Nocne niebo i pierścień z planetą.";
+            case GLOVES_GOLD -> "Złota gwiazda, skrzydełka i błyski.";
             default -> "";
         };
         if (effect.kind() == BallEffect.Kind.SPIKE) {
