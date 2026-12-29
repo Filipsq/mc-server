@@ -87,6 +87,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private final Barters barters = new Barters(this);
     private final Panel panel = new Panel(this);
     private final Gazette gazette = new Gazette(this);
+    private final Crews crews = new Crews(this);
     private final Lessons lessons = new Lessons(this);
 
     /** The one who comes in now is told the game in another way. */
@@ -96,6 +97,8 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             new Mood(this),
             new Breath(this),
             new Tackle(this),
+            // Before the boats: what the crew has bought counts for them.
+            crews,
             // Before everything that takes a click: whoever points at an animal wants to feed it.
             strays,
             barters,
@@ -163,8 +166,10 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
 
     private LiteralCommandNode<CommandSourceStack> command() {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal(ID)
-                .requires(source -> source.getExecutor() instanceof Player player
-                        && UnderConstruction.mayEnter(ID, player::hasPermission))
+                // Else the game of a player asks in English whether they are sure whenever they click a button in the
+                // chat.
+                .requires(Commands.unrestricted(source -> source.getExecutor() instanceof Player player
+                        && UnderConstruction.mayEnter(ID, player::hasPermission)))
                 .executes(context -> {
                     join(player(context).getUniqueId());
                     return 1;
@@ -409,6 +414,14 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
 
     Barters barters() {
         return barters;
+    }
+
+    Crews crews() {
+        return crews;
+    }
+
+    JournalStore journals() {
+        return store;
     }
 
     Panel panel() {

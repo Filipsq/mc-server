@@ -42,15 +42,29 @@ final class Voyage {
     /**
      * What is new since the last look; everything in it was given already.
      *
+     * @param strange places that are near and not found yet, because the player is there only as a guest, see {@link #sails}
      * @param ship the last of all places was found, and with it the ghost ship
      */
-    record News(BitSet squares, List<Isle.Sight> found, List<Quarter> quarters, boolean ship) {}
+    record News(
+            BitSet squares, List<Isle.Sight> found, List<Isle.Sight> strange, List<Quarter> quarters, boolean ship) {}
 
     private Voyage() {}
 
     /** Whether the player has been to an island; everybody starts in the port. */
     static boolean knows(Journal journal, Island island) {
         return island == Island.PORT || journal.sights.contains(island.id());
+    }
+
+    /**
+     * Whether any of the boats of a player gets to a place. A guest can be taken everywhere in the boat of somebody else and
+     * sees the map there; the islands, their fish and their prices belong to who gets there with an own boat. Otherwise a
+     * friend with a good one would spare a beginner most of the game.
+     */
+    static boolean sails(Journal journal, double x, double z) {
+        return journal.boats.stream()
+                .anyMatch(boat -> Edge.at(x, z, boat)
+                        .filter(edge -> edge.water().isPresent() && edge.depth() >= 1)
+                        .isEmpty());
     }
 
     /**
@@ -76,8 +90,16 @@ final class Voyage {
         }
         around(squares, x, z, SIGHT + LANTERN * journal.level(Upgrade.LATARNIA) + journal.value(Skill.LUNETA));
         List<Isle.Sight> found = new ArrayList<>();
+        List<Isle.Sight> strange = new ArrayList<>();
+        boolean gets = sails(journal, x, z);
         for (Isle.Sight sight : sights) {
-            if (Math.hypot(sight.x() - x, sight.z() - z) <= sight.near() && journal.sights.add(sight.id())) {
+            if (Math.hypot(sight.x() - x, sight.z() - z) > sight.near() || journal.sights.contains(sight.id())) {
+                continue;
+            }
+            if (!gets) {
+                strange.add(sight);
+            } else {
+                journal.sights.add(sight.id());
                 journal.purse = journal.purse.plus(sight.shells());
                 found.add(sight);
                 around(squares, sight.x(), sight.z(), sight.mark() == Isle.Mark.WYSPA ? ISLAND : PLACE);
@@ -91,7 +113,7 @@ final class Voyage {
         }
         squares.andNot(journal.chart);
         if (squares.isEmpty()) {
-            return new News(squares, found, List.of(), ship);
+            return new News(squares, found, strange, List.of(), ship);
         }
         journal.chart.or(squares);
         lonely(journal.chart, squares);
@@ -102,7 +124,7 @@ final class Voyage {
             journal.purse = journal.purse.plus(quarter.shells);
             quarters.add(quarter);
         }
-        return new News(squares, found, quarters, ship);
+        return new News(squares, found, strange, quarters, ship);
     }
 
     /** The squares whose middle is within {@code reach} blocks, and the one the place itself is in. */

@@ -30,9 +30,6 @@ abstract class ShelfWindow<E extends Enum<E>> extends TabWindow {
 
     private static final int[] LINES = {50, 59, 69, 78};
 
-    private static final int[] BIG = {9, 10, 11, 18, 19, 20, 27, 28, 29};
-    private static final int MIDDLE = 19;
-
     final E chosen;
     private final Choice<E> order;
     private final List<Mount> places;
@@ -188,13 +185,7 @@ abstract class ShelfWindow<E extends Enum<E>> extends TabWindow {
 
     @Override
     final void things() {
-        for (int slot : BIG) {
-            if (slot == MIDDLE) {
-                put(slot, picture(chosen, true, name(chosen), lore(chosen)), null);
-            } else if (pictures) {
-                put(slot, icon("gui/blank", Material.PAPER, name(chosen), lore(chosen)), null);
-            }
-        }
+        niche(picture(chosen, true, name(chosen), lore(chosen)), null);
         List<E> used = order.first(places.size());
         for (int i = 0; i < places.size(); i++) {
             int place = i;

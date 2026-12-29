@@ -1,8 +1,10 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -44,6 +46,9 @@ final class Chart implements Part, Listener {
         private ChartSheet sheet;
         private MapCanvas canvas;
         private Location looked;
+
+        /** Islands where the player was told already that they are only a guest there. */
+        private final Set<String> told = new HashSet<>();
     }
 
     private final LowiskoPlugin game;
@@ -167,14 +172,15 @@ final class Chart implements Part, Listener {
         boolean finds = !game.races().racing(player) && !game.lessons().teaches(player);
         if (finds && now % LOOK == 0 && (page.looked == null || page.looked.distanceSquared(at) > 4)) {
             page.looked = at;
-            look(player, journal, page.sheet, at);
+            look(player, journal, page, at);
         }
         if (now % (page.sheet.moving() ? STEP : LOOK * 2) == 0) {
             page.sheet.step(at.getX(), at.getZ()).ifPresent(box -> copy(page, box));
         }
     }
 
-    private void look(Player player, Journal journal, ChartSheet sheet, Location at) {
+    private void look(Player player, Journal journal, Page page, Location at) {
+        ChartSheet sheet = page.sheet;
         Voyage.News news = Voyage.look(journal, sights, at.getX(), at.getZ());
         if (!news.squares().isEmpty()) {
             sheet.uncover(at.getX(), at.getZ());
@@ -192,6 +198,14 @@ final class Chart implements Part, Listener {
                                     + Market.number(sight.shells()) + " muszelek",
                             island ? 90 : 56,
                             island ? Cheers.Size.HUGE : Cheers.Size.BIG);
+        }
+        for (Isle.Sight sight : news.strange()) {
+            if (sight.mark() == Isle.Mark.WYSPA && page.told.add(sight.id())) {
+                player.sendMessage(
+                        Texts.text("<#8fe9ff>" + sight.label() + ": <white>jesteś tu na cudzej łódce. Tę wyspę "
+                                + "odkryjesz, gdy przypłyniesz własną. Na razie biorą Ci tu ryby z <#ffd36b>"
+                                + journal.farthest().of + "</#ffd36b>."));
+            }
         }
         for (Voyage.Quarter quarter : news.quarters()) {
             game.practise(player, Practice.QUARTER);

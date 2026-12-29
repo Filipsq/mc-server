@@ -228,6 +228,11 @@ final class Angler {
         }
     }
 
+    /** Whether the player does something in a fight; a fish that only bites may be alone with the rod. */
+    boolean fights() {
+        return phase == Phase.FIGHT || phase == Phase.BIG && duel.struck;
+    }
+
     /** Whether the rod is at rest: no line is in the water. */
     boolean idle() {
         return phase == Phase.IDLE;
@@ -418,6 +423,15 @@ final class Angler {
         if (phase == Phase.WAITING || phase == Phase.BIG && duel.loose()) {
             hook.remove();
             stop();
+        }
+    }
+
+    /** Somebody takes the player away from the water, whatever they are doing: a fish on the line swims off. */
+    void letGo() {
+        boolean lost = busy();
+        clear();
+        if (lost) {
+            escaped("Ryba odpływa");
         }
     }
 
@@ -716,7 +730,7 @@ final class Angler {
             why.add("<#fff3b0>ptaki");
         }
         if (game.boats().cheer(player) > 0) {
-            why.add("<#ffc93c>załoga");
+            why.add("<#ffc93c>razem na łódce");
         }
         if (!why.isEmpty()) {
             player.sendActionBar(
@@ -932,6 +946,8 @@ final class Angler {
         }
         if (!grounds.small()) {
             journal.offshore++;
+            game.crews().landed(player, journal, prize.fish().species().rarity);
+            prize.second().ifPresent(other -> game.crews().landed(player, journal, other.species().rarity));
         }
         caught(prize.fish(), water, perfect, pays, prize.market());
         prize.second().ifPresent(other -> second(other, water, prize.market()));
@@ -1211,6 +1227,20 @@ final class Angler {
 
     /** The player leaves the game. */
     void leave() {
+        boolean signs = clear();
+        Sounds.silence(player);
+        player.sendActionBar(Texts.text(""));
+        if (signs || ticks < titled) {
+            player.clearTitle();
+        }
+    }
+
+    /**
+     * Takes everything out of the world that belongs to this line.
+     *
+     * @return whether the signs of a fight may still be on the screen
+     */
+    private boolean clear() {
         if (hook != null) {
             hook.remove();
         }
@@ -1224,10 +1254,6 @@ final class Angler {
             scene = null;
         }
         jumping(true);
-        Sounds.silence(player);
-        player.sendActionBar(Texts.text(""));
-        if (signs || ticks < titled) {
-            player.clearTitle();
-        }
+        return signs;
     }
 }

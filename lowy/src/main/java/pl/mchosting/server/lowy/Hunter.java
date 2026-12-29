@@ -685,7 +685,7 @@ final class Hunter {
 
     /**
      * One second of play: pen income, and boosts get a second shorter. What the class adds is bought with mcoins, so
-     * it does not count in the monthly race.
+     * it does not count in a race for earned coins.
      */
     void earnSecond() {
         addMoney(incomePerSecond());
@@ -806,7 +806,7 @@ final class Hunter {
         money = money.add(amount).max(BigInteger.ZERO);
     }
 
-    /** Coins from playing: they count in the monthly race too ({@link RaceScore}). */
+    /** Coins from playing: they count in a race for earned coins too ({@link RaceScore}). */
     void earn(long amount) {
         earn(BigInteger.valueOf(amount));
     }
@@ -820,7 +820,7 @@ final class Hunter {
         return race;
     }
 
-    /** Moves the race score to the current month (a new month starts from zero). */
+    /** Moves the race score to the current season (a new season starts from zero). */
     void raceIn(YearMonth current) {
         race = race.in(current);
     }

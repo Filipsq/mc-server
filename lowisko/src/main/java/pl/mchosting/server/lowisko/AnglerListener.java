@@ -49,6 +49,11 @@ final class AnglerListener implements Listener {
             event.setCancelled(true);
             return;
         }
+        if (event.getState() == PlayerFishEvent.State.FISHING && !game.boats().mayFish(event.getPlayer())) {
+            event.setCancelled(true);
+            game.boats().tell(event.getPlayer(), "<yellow>Kapitan nie pozwala teraz łowić z tej łódki.");
+            return;
+        }
         // Whoever points at an animal and has its fish wants to feed it, and a click at a player is an invitation.
         if (event.getState() == PlayerFishEvent.State.FISHING
                 && (game.strays().feeds(event.getPlayer()) || game.barters().asks(event.getPlayer()))) {

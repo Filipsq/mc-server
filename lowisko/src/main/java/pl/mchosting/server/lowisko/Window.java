@@ -1,8 +1,11 @@
 package pl.mchosting.server.lowisko;
 
+import com.destroystokyo.paper.profile.PlayerProfile;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.SoundCategory;
@@ -11,6 +14,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.SkullMeta;
 
 /**
  * A window with six rows of slots. Everything that changes is painted anew by opening it again. The lower left corner is
@@ -180,10 +184,15 @@ abstract class Window implements InventoryHolder {
 
     /** One painted button over several slots in a row. */
     final void button(int first, int last, Material plain, String name, List<String> lore, Runnable action) {
+        button(first, last, icon("gui/blank", plain, name, lore), action);
+    }
+
+    /** The same, all of them with this thing in it. */
+    final void button(int first, int last, ItemStack item, Runnable action) {
         for (int slot = first; slot <= last; slot++) {
             // Without the pack one thing in the middle is enough.
             if (pictures || slot == (first + last) / 2) {
-                put(slot, icon("gui/blank", plain, name, lore), action);
+                put(slot, item, action);
             }
         }
     }
@@ -198,17 +207,65 @@ abstract class Window implements InventoryHolder {
 
     /** One thing in a slot, with its own model for players who have the pack. */
     static ItemStack icon(boolean pictures, String model, Material plain, String name, List<String> lore) {
+        return thing(
+                pictures,
+                model,
+                plain,
+                Texts.item(name),
+                lore.stream().map(Texts::item).toList());
+    }
+
+    private static ItemStack thing(
+            boolean pictures, String model, Material plain, Component name, List<Component> lore) {
         ItemStack item = ItemStack.of(plain);
         item.editMeta(meta -> {
-            meta.customName(Texts.item(name));
-            meta.lore(lore.stream().map(Texts::item).toList());
-            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
+            meta.customName(name);
+            meta.lore(lore);
+            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_DYE);
             meta.setMaxStackSize(1);
             if (pictures) {
                 meta.setItemModel(new NamespacedKey("mchosting", model));
             }
         });
         return item;
+    }
+
+    /** For words with something in them that a player has typed: that has to come in a place and is never read as tags. */
+    final ItemStack thing(String model, Material plain, Component name, List<Component> lore) {
+        return thing(pictures, model, plain, name, lore);
+    }
+
+    /** The flag of a crew; {@code model} is one of those for windows, see resourcepack/lowisko_crew.py. */
+    final ItemStack flag(String model, Dress.Flag flag, Component name, List<Component> lore) {
+        ItemStack item = thing("lowisko/" + model, Material.CYAN_BANNER, name, lore);
+        Vessel.flag(item, flag, 0);
+        return item;
+    }
+
+    /** Nothing to see, but the same words: for the slots beside a thing that is bigger than one. */
+    final ItemStack blank(ItemStack thing) {
+        ItemStack blank = thing.clone();
+        blank.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "gui/blank")));
+        return blank;
+    }
+
+    /** The same head as big as the niche beside a plate. */
+    final ItemStack big(ItemStack head) {
+        if (pictures) {
+            head.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", "lowisko/duza_glowa")));
+        }
+        return head;
+    }
+
+    /** The head of a player with their nick, which is never read as tags. */
+    static ItemStack head(PlayerProfile face, String nick, List<Component> lore) {
+        ItemStack head = ItemStack.of(Material.PLAYER_HEAD);
+        head.editMeta(SkullMeta.class, meta -> {
+            meta.setPlayerProfile(face);
+            meta.customName(Texts.item("<#ffd36b><b><nick>", Placeholder.unparsed("nick", nick)));
+            meta.lore(lore);
+        });
+        return head;
     }
 
     final void sound(org.bukkit.Sound sound, float pitch) {

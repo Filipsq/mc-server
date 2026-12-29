@@ -21,6 +21,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import lowisko_barter
 import lowisko_charms
+import lowisko_crew
 import lowisko_skills
 import lowisko_stats
 import lowisko_treasure
@@ -35,7 +36,7 @@ LETTERS = ("ABCDEFGHIJKLMNOPQRSTUVWXYZĄĆĘŁŃÓŚŹŻabcdefghijklmnopqrstuvwx
 # Size of the letters, air above the capitals for accents, height of the cell; all in pixels of the window but the first.
 SIZES = {"s": (28, 2, 9), "m": (34, 2, 11), "l": (45, 3, 15)}
 # The upper edge of the capitals, where the windows write. Every one more costs memory of the player's game.
-TOPS = {"s": [23, 37, 41, 50, 54, 55, 56, 59, 63, 64, 69, 73, 74, 78, 81, 87, 91, 92, 95, 96, 98, 99, 110, 113, 119, 123, 130, 132, 140, 144, 146, 156, 158, 162, 166, 176, 184],
+TOPS = {"s": [23, 37, 41, 45, 50, 54, 55, 56, 59, 63, 64, 69, 73, 74, 78, 81, 87, 91, 92, 95, 96, 98, 99, 110, 113, 119, 123, 130, 132, 140, 144, 146, 156, 158, 162, 166, 176, 184],
         "m": [11, 24, 39, 44, 58, 62, 77, 80, 95, 98, 113, 133, 147, 165, 183], "l": [10, 40, 47, 56]}
 
 GOLD, GOLD_DARK, INK = "#ffc93c", "#8a5a14", "#071422"
@@ -630,6 +631,9 @@ def pictures():
     all_ |= lowisko_treasure.pictures()
     all_ |= lowisko_stats.pictures(sys.modules[__name__])
     all_ |= lowisko_barter.pictures(sys.modules[__name__])
+    all_ |= lowisko_crew.pictures(sys.modules[__name__])
+    for name, tops in lowisko_crew.MORE.items():
+        all_[name] = (all_[name][0], [*all_[name][1], *tops])
     return all_
 
 
