@@ -6,6 +6,8 @@ import java.util.Set;
 final class TournamentGate {
 
     private static final int SPRING = 3;
+    /** The portal hangs behind the net. */
+    static final int PORTAL = 2;
 
     private TournamentGate() {}
 
@@ -16,6 +18,7 @@ final class TournamentGate {
         GateParts.board(l, 8, -3, 4, "blue_wool");
         scene.title(l, GateParts.onBoard(8, 6.0), -3.62, Scene.gradient("SMECZ!", "#ffffff", "#ff9a2e"), 6.0);
         scene.players(l, 6.3, -3.4, "smecz");
+        PortalLook.SMECZ.hang(l, scene, PORTAL);
         scene.host(
                 l,
                 7,
@@ -56,12 +59,12 @@ final class TournamentGate {
                 }
             }
         }
-        GateParts.dig(l, 0, 6, SPRING);
+        GateParts.dig(l, 0, PORTAL + GateParts.DEPTH, SPRING);
         for (int d = 1; d <= 7; d += 3) {
             l.set(-4, 4, d, "sea_lantern");
             l.set(4, 4, d, "sea_lantern");
         }
-        GateParts.whirl(l, 7, SPRING, "blue_concrete", "light_blue_concrete", "sea_lantern");
+        GateParts.whirl(l, PORTAL + GateParts.DEPTH, SPRING, "orange_concrete", "yellow_concrete");
         // The net hangs at the top of the opening like a portcullis.
         for (int u = -3; u <= 3; u++) {
             for (int h = 5; h <= 7; h++) {

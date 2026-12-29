@@ -6,6 +6,9 @@ final class GateParts {
     /** Half the width of every tunnel, without its middle column. */
     static final int HALF = 3;
 
+    /** Blocks from the portal to the first arch of the {@link #whirl} behind it. */
+    static final int DEPTH = 4;
+
     private GateParts() {}
 
     /** Whether a place is inside a round arch whose curve starts at height {@code spring}. */
@@ -28,7 +31,10 @@ final class GateParts {
         }
     }
 
-    /** The end of a tunnel: arches inside arches, each one deeper and brighter than the one around it. */
+    /**
+     * The end of a tunnel, seen through the portal: arches inside arches, each one deeper and brighter than the one
+     * around it. Its light comes from nothing one can see, so that only the veil draws the eye.
+     */
     static void whirl(Frame l, int d0, int spring, String... rings) {
         for (int u = -HALF; u <= HALF; u++) {
             int top = 1;
@@ -45,6 +51,7 @@ final class GateParts {
                 l.set(u, h, d0 + depth, rings[Math.min(ring, rings.length - 1)]);
             }
         }
+        l.set(0, 2, d0 - 1, "light[level=15]");
     }
 
     /** A wooden board, {@code half} blocks to each side of the middle and three high, on lanterns. */

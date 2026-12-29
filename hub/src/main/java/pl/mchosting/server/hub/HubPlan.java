@@ -57,10 +57,10 @@ final class HubPlan {
         Paint.connect(map);
 
         List<Gate> gates = List.of(
-                gate("lowy", hunters, 5),
-                gate("smecz", tournament, 4),
-                gate("legendy", legends, 5),
-                gate(LeviathanGate.GAME, lagoon, 4));
+                gate("lowy", hunters, HuntersGate.PORTAL),
+                gate("smecz", tournament, TournamentGate.PORTAL),
+                gate("legendy", legends, LegendsGate.PORTAL),
+                gate(LeviathanGate.GAME, lagoon, LeviathanGate.PORTAL));
         return new HubPlan(map, scene, gates);
     }
 
@@ -68,13 +68,14 @@ final class HubPlan {
         return new Frame(map, at[0], 0, at[1], into);
     }
 
-    /** The part of a tunnel that takes players into the game: three blocks deep, from {@code d} on. */
+    /** What takes players into the game: the portal, {@code d} blocks into the tunnel, and all that is behind it. */
     private static Gate gate(String gameId, Frame l, int d) {
         int half = GateParts.HALF;
+        int deep = GateParts.DEPTH + 1;
         int x0 = l.x(-half, d);
-        int x1 = l.x(half, d + 2);
+        int x1 = l.x(half, d + deep);
         int z0 = l.z(-half, d);
-        int z1 = l.z(half, d + 2);
+        int z1 = l.z(half, d + deep);
         return new Gate(
                 gameId,
                 Math.min(x0, x1),

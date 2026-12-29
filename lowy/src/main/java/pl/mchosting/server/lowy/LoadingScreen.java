@@ -32,6 +32,9 @@ final class LoadingScreen {
 
     private static final Key FONT = Key.key("mchosting", "legendy_loading");
 
+    /** The colour of the portal in the hub, see PortalLook there. */
+    private static final TextColor COLOUR = TextColor.color(0x12260c);
+
     private final Player player;
     private final Location goal;
     private int age;
@@ -98,17 +101,17 @@ final class LoadingScreen {
 
     private void show(double share, int stay, int fade) {
         Component sheet = player.hasResourcePack()
-                ? Component.text(SHEET, TextColor.color(0x0e1026)).font(FONT).shadowColor(ShadowColor.none())
+                ? Component.text(SHEET, COLOUR).font(FONT).shadowColor(ShadowColor.none())
                 : Component.empty();
         player.showTitle(Title.title(
                 sheet,
-                Text.text("<gold><b>Łowcy Okazów</b>  " + bar(share)),
+                Text.text("<gradient:#d9ff5a:#ffb53a><b>Łowcy Okazów</b></gradient>  " + bar(share)),
                 Title.Times.times(Duration.ZERO, Duration.ofMillis(stay), Duration.ofMillis(fade))));
     }
 
     /** Ten marks that fill up as the map arrives. */
     static String bar(double share) {
         int full = (int) Math.clamp(Math.floor(share * 10), 0, 10);
-        return "<aqua>" + "▰".repeat(full) + "<dark_gray>" + "▰".repeat(10 - full);
+        return "<white>" + "▰".repeat(full) + "<dark_gray>" + "▰".repeat(10 - full);
     }
 }
