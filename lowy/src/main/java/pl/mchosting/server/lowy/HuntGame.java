@@ -496,6 +496,9 @@ final class HuntGame {
 
     private long ticks;
     private long seconds;
+    /** The season of the last ranking, to see when the next one starts. */
+    private YearMonth rankedSeason;
+
     private final Set<UUID> twilight = new HashSet<>();
     private static final int[] STREAMER = {0xff536c, 0xffaa43, 0xffec74, 0x66ee85, 0x5ddfff, 0xa184ff};
     private SafariEvent safari;
@@ -525,7 +528,7 @@ final class HuntGame {
         onSignal = action;
     }
 
-    /** Gets every new reading of the saves (once a minute, main thread), for the monthly race. */
+    /** Gets every new reading of the saves (once a minute, main thread), for the contest. */
     void onRanking(Consumer<List<Ranking.Entry>> action) {
         onRanking = action;
     }
@@ -4069,7 +4072,10 @@ final class HuntGame {
         if (seconds % DAY_EVERY_SECONDS == 0) {
             gameWorld.keepDay();
         }
-        if (seconds % RANKING_EVERY_SECONDS == 1) {
+        YearMonth season = RaceCalendar.season(Clock.systemUTC());
+        // Also in the second a contest ends: its result counts the coins of that moment.
+        if (seconds % RANKING_EVERY_SECONDS == 1 || !season.equals(rankedSeason)) {
+            rankedSeason = season;
             refreshRanking();
         }
         if (seconds % SAVE_EVERY_SECONDS == 0) {
@@ -4082,7 +4088,6 @@ final class HuntGame {
                 store.save(playerId);
             }
         }
-        YearMonth month = RaceScore.currentMonth(Clock.systemUTC());
         for (UUID playerId : players) {
             Player player = plugin.getServer().getPlayer(playerId);
             Optional<Hunter> found = store.get(playerId);
@@ -4091,7 +4096,7 @@ final class HuntGame {
             }
             Hunter hunter = found.get();
             RollMusic.background(player);
-            hunter.raceIn(month);
+            hunter.raceIn(season);
             hunter.earnSecond();
             if (safari != null && phase == 0) player.sendMessage(countdown);
             ItemStack arrows = player.getInventory().getItem(ARROW_SLOT);

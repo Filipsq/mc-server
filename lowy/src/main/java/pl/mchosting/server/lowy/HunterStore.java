@@ -268,7 +268,7 @@ final class HunterStore {
         skinOf(values.get(SKIN_KEY), values.get(SKIN_SIGNATURE_KEY))
                 .ifPresent(skin -> skins.putIfAbsent(playerId, skin));
         Hunter hunter = HunterCodec.decode(values);
-        hunter.raceIn(RaceScore.currentMonth(Clock.systemUTC()));
+        hunter.raceIn(RaceCalendar.season(Clock.systemUTC()));
         return hunter;
     }
 

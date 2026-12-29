@@ -284,7 +284,7 @@ final class HunterCodec {
         return out.toString();
     }
 
-    /** The monthly race score; the ranking also reads it straight from the save files. */
+    /** The race score; the ranking also reads it straight from the save files. */
     static Map<String, String> encodeRace(RaceScore race) {
         return Map.of(
                 "raceMonth", race.month(),

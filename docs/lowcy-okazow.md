@@ -31,9 +31,19 @@ Klasę kupuje się tylko za mcoiny (decyzja Fiqa z 23.12.2026, świadomy wyjąte
 - Poziomy kosztują 100, 300 i 900 mcoinów (`klasy:` w `skrzynki.yml`), kupuje się je po kolei.
 - Pierwsza kupiona klasa zakłada się sama. Zmiana jest za darmo, ale raz dziennie (do północy czasu polskiego): inaczej gracz zbierałby monety jako Bogacz i kupował jako Kupiec. Świeżo kupioną klasę można założyć od razu.
 - Bonus mnoży wynik, razem z bonusami z odrodzeń. Klasy zostają po odrodzeniu.
-- Dodatkowe monety Bogacza nie liczą się do miesięcznego wyścigu o Minecraft Premium.
+- Dodatkowe monety Bogacza nie liczą się w konkursie, który liczy monety zarobione ([konkurs](#konkurs-o-minecraft-premium)). W tym do 15 stycznia liczy się stan konta, więc się liczą.
 - Sprzedaje je typek w kapturze (`lowcy/paser`) w ciemnym kącie między stoiskami Optyka i Płatnerza (`DarkCorner`). Gdy gracz podejdzie na 9 kratek, typek szepcze „psst” (`Whispers`): dymek i nagranie widzi i słyszy tylko ten gracz, najwyżej raz na minutę i dopiero po odejściu. W trakcie samouczka milczy.
 - To samo okno (`ClassesScreen`, `ClassesWindow`) otwiera szmaragd na pasku (Sklepy gier) i `/lowy klasy`.
+
+## Konkurs o Minecraft Premium
+
+Pierwsze miejsce wygrywa konto Minecraft Premium. Tabelę widać pod TAB, a konkurs, zasadę i datę także w powitaniu na czacie (`PrizeRace` w `core-api`). Terminy i to, co się liczy, są w jednym miejscu: `RaceCalendar`.
+
+- **Konkurs do 15 stycznia 2027** (decyzja Fiqa z 29.12.2026): grudniowy konkurs trwa dalej, 1 stycznia nic się nie kończy. Wygrywa, kto ma najwięcej monet na koncie o północy z 15 na 16 stycznia. Zakupy i odrodzenie zabierają więc miejsca, a liczą się wszystkie monety: ze skrzyń, z klasy Bogacz i dodane komendą.
+- **16–31 stycznia** nie ma konkursu, pod TAB jest tylko nick zwycięzcy. 31 stycznia jest pełny reset.
+- **Od 1 lutego** nowy konkurs co miesiąc. Liczą się monety zarobione od pierwszego dnia miesiąca (`RaceScore`): zakupy i odrodzenie ich nie zabierają, a monety ze skrzyń i od obsługi się nie liczą.
+
+Wynik gra zapisuje w sekundzie końca konkursu do `plugins/MchostingLowy/zwyciezcy.txt` (zwycięzca, jego monety, drugie i trzecie miejsce), pisze do konsoli i ogłasza na czacie. Gdy serwer wtedy nie działa, robi to po starcie, najpóźniej 7 dni po końcu. Tego pliku nie kasuj przy resecie: to jedyny zapis, kto wygrał.
 
 ## Skrzynie
 
