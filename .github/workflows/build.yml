@@ -35,4 +35,5 @@ jobs:
             znajomi/build/libs/*.jar
             rangi/build/libs/*.jar
             tab/build/libs/*.jar
+            uwagi/build/libs/*.jar
             link/build/libs/*.jar
