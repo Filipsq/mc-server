@@ -109,12 +109,12 @@ final class Lobby {
         Match.strip(player);
         player.setGameMode(GameMode.ADVENTURE);
         player.setFoodLevel(20);
-        game.shop().giveGloves(player);
         player.getInventory().setItem(3, SmeczItems.shop());
         player.getInventory().setItem(4, SmeczItems.modes());
         game.lastMode(player.getUniqueId())
                 .ifPresent(mode -> player.getInventory().setItem(5, SmeczItems.again(mode)));
         player.getInventory().setItem(8, SmeczItems.hub(player.getServer()));
+        game.shop().giveGloves(player);
         player.getInventory().setHeldItemSlot(0);
         player.sendActionBar(
                 Text.text("<gold>Lobby Smecz! <gray>• stań na polu, aby zagrać • sklep z dodatkami za ladą"));

@@ -17,7 +17,7 @@ Co jest w środku (`assets/mchosting/`):
 | Kosmetyki noszone przez graczy: modele 3D `mchosting:kosmetyki/<nazwa z enuma Cosmetic>`, ich części i warstwy malowane na ciele (opis niżej) | `gear3d*.py`, `wings3d*.py`, `items/kosmetyki/`, `models/item/kosmetyki/`, `textures/item/kosmetyki/`, `equipment/kosmetyki/` |
 | Hub: portale w wejściach do gier (`mchosting:hub/portal_<gra>`) | `hub_portals.py`, `items/hub/`, `models/item/hub/`, `textures/item/hub/` |
 | Hub: wielka piłka nad wejściem do Smeczu (`mchosting:hub/pilka`) | `hub_ball.py`, `items/hub/`, `models/item/hub/`, `textures/item/hub/` |
-| Smecz!: piłka, obrazki sklepu (`mchosting:smecz/sklep/<nazwa>`), rękawice w ręce (`mchosting:smecz/rekawice/<klucz>`), okno sklepu (`smecz_sklep` w `WINDOWS`) | `smecz_shop.py`, `smecz_art.py`, `items/smecz/`, `models/item/smecz/`, `textures/item/smecz/` |
+| Smecz!: piłka, obrazki sklepu (`mchosting:smecz/sklep/<nazwa>`), rękawice z aurą na dłoniach (`mchosting:smecz/dlon/<klucz>`, `mchosting:smecz/aura/<klucz>`), okno sklepu (`smecz_sklep` w `WINDOWS`) | `smecz_shop.py`, `smecz_art.py`, `smecz_gloves.py`, `smecz_glove_*.py`, `items/smecz/`, `models/item/smecz/`, `textures/item/smecz/` |
 | Lista graczy pod Tab: logo MC Hosting (12 klatek błysku), plakietki rang, ikonki gier, puchar i korona (`tab_art.py`, znaki muszą się zgadzać z `tab/.../TabGlyphs.java`) | `font/tab.json`, `textures/font/tab/` |
 
 ## Kosmetyki 3D
