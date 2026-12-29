@@ -2,7 +2,6 @@ package pl.mchosting.server.tab;
 
 import java.math.BigInteger;
 import java.time.LocalDate;
-import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,7 +24,7 @@ final class TabText {
     /** How many friends are listed by name. */
     static final int FRIENDS_SHOWN = 3;
 
-    /** How many first days of a month still show last month's winner. */
+    /** How many first days after a contest still show its winner, if the next one is running. */
     static final int WINNER_DAYS = 7;
 
     static final int TOP_SHOWN = 3;
@@ -33,11 +32,12 @@ final class TabText {
     /** MiniMessage with the player text it needs. */
     record Mini(String text, Map<String, String> values) {}
 
-    /** The race as the footer shows it to one player. */
+    /** The contest as the footer shows it to one player; without a last day it is a break. */
     record RaceView(
             String game,
             String prize,
-            YearMonth season,
+            String rule,
+            Optional<LocalDate> lastDay,
             List<PrizeRace.Standing> top,
             Optional<PrizeRace.Standing> mine,
             Optional<PrizeRace.Winner> lastWinner,
@@ -92,25 +92,33 @@ final class TabText {
     }
 
     private static void raceLines(RaceView race, Footer footer, List<String> lines, Map<String, String> values) {
+        if (race.lastDay().isEmpty()) {
+            // A break: only who won.
+            race.lastWinner().ifPresent(winner -> {
+                values.put("w", winner.standing().name());
+                lines.add("<gray>Konkurs zakończony! Wygrywa <yellow><b><w></b></yellow>");
+                lines.add(" ");
+            });
+            return;
+        }
+        LocalDate lastDay = race.lastDay().get();
         values.put("game", race.game());
         values.put("prize", race.prize());
-        long days = Polish.daysLeft(footer.today(), race.season());
+        long days = Polish.daysLeft(footer.today(), lastDay);
         lines.add("<gray>Zajmij 1. miejsce w grze <white><game></white>");
         lines.add("<gray>i wygraj konto <gold><prize></gold>");
-        lines.add("<gray>Trwa do <white>1 " + Polish.monthOf(race.season().plusMonths(1))
-                + "</white> <dark_gray>·</dark_gray> "
+        lines.add("<gray>Trwa do <white>" + Polish.day(lastDay) + "</white> <dark_gray>·</dark_gray> "
                 + (days <= 1 ? "<red>" : "<white>") + Polish.daysLeftText(days));
-        lines.add("<dark_gray>liczą się monety zarobione w tym miesiącu");
+        lines.add("<dark_gray>" + escape(race.rule()));
         race.lastWinner()
-                .filter(winner -> winner.season().equals(race.season().minusMonths(1)))
-                .filter(winner -> footer.today().getDayOfMonth() <= WINNER_DAYS)
+                .filter(winner -> !footer.today().isAfter(winner.lastDay().plusDays(WINNER_DAYS)))
                 .ifPresent(winner -> {
                     values.put("w", winner.standing().name());
-                    lines.add("<gray>Zwycięzca za " + Polish.month(winner.season()) + ": <yellow><b><w></b></yellow>");
+                    lines.add("<gray>Poprzedni zwycięzca: <yellow><b><w></b></yellow>");
                 });
         lines.add(" ");
         if (race.top().isEmpty()) {
-            lines.add("<gray>Nikt jeszcze nie zarabiał w tym miesiącu.");
+            lines.add("<gray>Nikt jeszcze nie ma monet w tym konkursie.");
             lines.add("<gray>Zagraj i bądź pierwszy!");
         }
         for (PrizeRace.Standing standing : race.top()) {
@@ -130,11 +138,11 @@ final class TabText {
 
     private static String mineLine(RaceView race) {
         if (race.mine().isEmpty()) {
-            return "<aqua>➜</aqua> <gray>Zarabiaj monety w <white><game></white>, żeby wejść do wyścigu!";
+            return "<aqua>➜</aqua> <gray>Zarabiaj monety w grze <white><game></white>, żeby wejść do konkursu!";
         }
         PrizeRace.Standing mine = race.mine().get();
         if (mine.place() == 1) {
-            return "<aqua>➜</aqua> <gold><b>Prowadzisz!</b></gold> <gray>Utrzymaj 1. miejsce do końca miesiąca.";
+            return "<aqua>➜</aqua> <gold><b>Prowadzisz!</b></gold> <gray>Utrzymaj 1. miejsce do końca konkursu.";
         }
         BigInteger leader =
                 race.top().isEmpty() ? mine.score() : race.top().getFirst().score();
