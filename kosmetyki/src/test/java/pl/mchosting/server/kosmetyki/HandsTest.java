@@ -1,15 +1,18 @@
 package pl.mchosting.server.kosmetyki;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.UUID;
 import net.kyori.adventure.key.Key;
 import org.junit.jupiter.api.Test;
 
@@ -37,6 +40,12 @@ class HandsTest {
         assertEquals(
                 List.of("feniks", "", "", "", "", "", "", "", "", "rekawice"),
                 Hands.with(List.of("feniks"), List.of("", "rekawice")));
+    }
+
+    @Test
+    void bedrockPlayersSeeWhatIsReallyHeld() {
+        assertTrue(Hands.bedrock(UUID.fromString("00000000-0000-0000-0009-01f2c4a7b3d5")));
+        assertFalse(Hands.bedrock(UUID.nameUUIDFromBytes("OfflinePlayer:Manek".getBytes(StandardCharsets.UTF_8))));
     }
 
     /** The plugin's list and the resource pack are written by the same script: neither may be older than the other. */

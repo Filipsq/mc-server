@@ -220,10 +220,19 @@ final class Hands implements Listener {
     private static void tell(Player player, Arms state) {
         Map<EquipmentSlot, ItemStack> held = held(player, state);
         for (Player viewer : player.getTrackedBy()) {
-            if (state.news || state.newcomers.contains(viewer.getUniqueId())) {
+            UUID id = viewer.getUniqueId();
+            if (!bedrock(id) && (state.news || state.newcomers.contains(id))) {
                 viewer.sendEquipmentChange(player, held);
             }
         }
+    }
+
+    /**
+     * Whether somebody plays the Bedrock edition, which has none of our looks: it would show the thing in an empty hand
+     * as a sheet of paper. Floodgate gives such players ids that begin with zeros.
+     */
+    static boolean bedrock(UUID player) {
+        return player.getMostSignificantBits() == 0;
     }
 
     void forget(UUID player) {
