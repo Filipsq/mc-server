@@ -18,7 +18,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 class HunterClassesTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 23);
-    private static final YearMonth DECEMBER = YearMonth.of(2026, 12);
+    private static final YearMonth MARCH = YearMonth.of(2027, 3);
 
     /** A hunter with a cow in the pen who wears a class of this level. */
     private static Hunter wearing(HunterClass kind, int level) {
@@ -108,15 +108,15 @@ class HunterClassesTest {
     }
 
     @Test
-    void whatTheClassEarnsDoesNotCountInTheMonthlyRace() {
+    void whatTheClassEarnsDoesNotCountInARaceForEarnedCoins() {
         Hunter plain = wearing(HunterClass.BOGACZ, 0);
         Hunter rich = wearing(HunterClass.BOGACZ, 3);
-        plain.raceIn(DECEMBER);
-        rich.raceIn(DECEMBER);
+        plain.raceIn(MARCH);
+        rich.raceIn(MARCH);
         plain.earnSecond();
         rich.earnSecond();
         assertTrue(rich.money().compareTo(plain.money()) > 0);
-        assertEquals(plain.race().earnedIn(DECEMBER), rich.race().earnedIn(DECEMBER));
+        assertEquals(plain.race().earnedIn(MARCH), rich.race().earnedIn(MARCH));
     }
 
     @Test

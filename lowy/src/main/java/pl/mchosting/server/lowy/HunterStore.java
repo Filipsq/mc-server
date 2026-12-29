@@ -182,7 +182,10 @@ final class HunterStore {
                 } catch (NoSuchFileException e) {
                     // Nobody has played yet.
                 } catch (IOException e) {
+                    // No numbers at all rather than only some: the winner of the contest comes from them.
                     logger.log(Level.WARNING, "Could not read the saves for the leaderboards", e);
+                    result.completeExceptionally(e);
+                    return;
                 }
                 all.putAll(current);
                 // Only the skins of the podium stay in memory, not one for every save.
@@ -213,8 +216,8 @@ final class HunterStore {
             String name = properties.getProperty(NAME_KEY, "?");
             skinOf(properties.getProperty(SKIN_KEY), properties.getProperty(SKIN_SIGNATURE_KEY))
                     .ifPresent(skin -> skinsFound.put(playerId, skin));
-            BigInteger money =
-                    new BigInteger(properties.getProperty("money", "0").trim());
+            BigInteger money = HunterCodec.money(Map.of(
+                    "money", properties.getProperty("money", "0"), "decor", properties.getProperty("decor", "")));
             long range = Long.parseLong(properties.getProperty("range", "0").trim());
             Map<String, String> race = new HashMap<>();
             for (String key : properties.stringPropertyNames()) {
@@ -224,6 +227,7 @@ final class HunterStore {
             }
             return Optional.of(new Ranking.Entry(playerId, name, money, range, HunterCodec.decodeRace(race)));
         } catch (IllegalArgumentException | IOException e) {
+            logger.log(Level.WARNING, "Left out of the leaderboards, the save cannot be read: " + fileName, e);
             return Optional.empty();
         }
     }
@@ -268,7 +272,7 @@ final class HunterStore {
         skinOf(values.get(SKIN_KEY), values.get(SKIN_SIGNATURE_KEY))
                 .ifPresent(skin -> skins.putIfAbsent(playerId, skin));
         Hunter hunter = HunterCodec.decode(values);
-        hunter.raceIn(RaceScore.currentMonth(Clock.systemUTC()));
+        hunter.raceIn(RaceCalendar.season(Clock.systemUTC()));
         return hunter;
     }
 
