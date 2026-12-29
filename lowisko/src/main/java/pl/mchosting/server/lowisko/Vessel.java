@@ -90,7 +90,7 @@ final class Vessel {
     private final List<Fixed> trophies = new ArrayList<>();
     private final List<Mascot> mascots = new ArrayList<>();
 
-    /** The flag of the crew of its owner, or null. */
+    /** The flag of the crew of its owner, or a black one, or null. */
     private ItemDisplay flag;
 
     /** Blocks from the eyes to an animal that can be stroked, and how far beside it one may look, in radians. */
@@ -424,17 +424,13 @@ final class Vessel {
         }
     }
 
-    /** What the model of a flag asks for: its colours, its sign, which pole it has and whether its edge is golden. */
+    /** What the model of a flag asks for. {@code pole} is which of the poles it has. */
     static void flag(ItemStack item, Dress.Flag flag, int pole) {
-        flag(item, flag.banner().colours(), flag.banner().emblem(), flag.golden(), pole);
-    }
-
-    static void flag(ItemStack item, List<Integer> colours, Emblem emblem, boolean golden, int pole) {
         item.editMeta(meta -> {
             var data = meta.getCustomModelDataComponent();
-            data.setColors(colours.stream().map(Color::fromRGB).toList());
-            data.setFloats(List.of(emblem.ordinal() + 1f, (float) pole));
-            data.setFlags(List.of(golden));
+            data.setColors(flag.colours().stream().map(Color::fromRGB).toList());
+            data.setFloats(List.of((float) flag.sign(), (float) pole));
+            data.setFlags(List.of(flag.golden()));
             meta.setCustomModelDataComponent(data);
         });
     }
@@ -805,10 +801,6 @@ final class Vessel {
 
     /** Puts a player into a seat; false if that did not work. */
     boolean board(Player player, int seat) {
-        // The player looks through the boxes for clicks while aboard, or they would catch every cast.
-        for (Interaction box : boxes) {
-            player.hideEntity(plugin, box);
-        }
         riders[seat] = player.getUniqueId();
         if (!sit(player, seat)) {
             unboard(player);
@@ -839,8 +831,16 @@ final class Vessel {
                 seats[i].removePassenger(player);
             }
         }
+    }
+
+    /** Whether the clicks of a player land on this boat or go past it. */
+    void clickable(Player player, boolean on) {
         for (Interaction box : boxes) {
-            player.showEntity(plugin, box);
+            if (on) {
+                player.showEntity(plugin, box);
+            } else {
+                player.hideEntity(plugin, box);
+            }
         }
     }
 

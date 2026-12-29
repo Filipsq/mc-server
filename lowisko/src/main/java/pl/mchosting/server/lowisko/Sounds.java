@@ -409,6 +409,30 @@ final class Sounds {
         vanilla(player, Sound.ENTITY_DOLPHIN_SPLASH, 0.6f, 1.3f);
     }
 
+    /** A float hooks on to somebody in another boat, see {@link Theft}. */
+    static void snags(Player player) {
+        vanilla(player, Sound.ITEM_TRIDENT_HIT, 0.5f, 1.4f);
+        vanilla(player, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.7f, 1.2f);
+    }
+
+    /** The bell of a ship for whoever hangs on the line of another. */
+    static void alarm(Player player) {
+        vanilla(player, Sound.BLOCK_BELL_USE, 0.6f, 1.5f);
+        vanilla(player, Sound.ITEM_TRIDENT_HIT, 0.5f, 1.1f);
+    }
+
+    /** A fish falls out of a bag. */
+    static void spills(Location at) {
+        around(at, Sound.ITEM_BUNDLE_DROP_CONTENTS, 1, 1);
+        around(at, Sound.ENTITY_GUARDIAN_FLOP, 0.8f, 1.2f);
+    }
+
+    /** A black flag goes up the mast. */
+    static void flag(Player player) {
+        vanilla(player, Sound.ENTITY_ENDER_DRAGON_FLAP, 0.35f, 1.5f);
+        vanilla(player, Sound.BLOCK_WOOL_PLACE, 0.9f, 0.8f);
+    }
+
     static void frost(Player player) {
         vanilla(player, Sound.BLOCK_GLASS_BREAK, 0.45f, 1.7f);
         vanilla(player, Sound.BLOCK_POWDER_SNOW_BREAK, 0.9f, 1.2f);

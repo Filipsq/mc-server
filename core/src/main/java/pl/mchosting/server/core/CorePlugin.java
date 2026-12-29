@@ -21,6 +21,7 @@ import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import pl.mchosting.server.api.Figures;
 import pl.mchosting.server.api.ProfileService;
+import pl.mchosting.server.api.ResetPlan;
 
 public final class CorePlugin extends JavaPlugin {
 
@@ -41,7 +42,16 @@ public final class CorePlugin extends JavaPlugin {
     private final FigureStage figures = new FigureStage(this);
 
     @Override
+    public void onLoad() {
+        getServer().getServicesManager().register(ResetPlan.class, CoreReset.plan(), this, ServicePriority.Normal);
+    }
+
+    @Override
     public void onEnable() {
+        // First of all: whatever reads its saves before the full reset would write them back later.
+        if (!ResetStart.run(this)) {
+            return;
+        }
         io = Executors.newSingleThreadExecutor(
                 Thread.ofPlatform().name("mchosting-accounts").daemon().factory());
         profiles = new ProfileManager(

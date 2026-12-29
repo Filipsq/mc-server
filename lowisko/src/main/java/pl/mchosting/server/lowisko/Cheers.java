@@ -17,7 +17,8 @@ import org.bukkit.event.inventory.InventoryType;
 
 /**
  * Good news in the middle of the screen: big, short and one after another. They wait while a fish is on the line, while its
- * card is shown and while a window is open, so nothing is ever written over the bar of a fight.
+ * card is shown, while a window is open and while somebody takes a fish from the player, so nothing is ever written over the bar
+ * of a fight or over "Twoja ryba!".
  */
 final class Cheers implements Part {
 
@@ -237,7 +238,8 @@ final class Cheers implements Part {
                 || game.angler(player)
                         .filter(angler -> angler.busy() || angler.shows())
                         .isPresent()
-                || player.getOpenInventory().getType() != InventoryType.CRAFTING) {
+                || player.getOpenInventory().getType() != InventoryType.CRAFTING
+                || game.thieves().busy(player)) {
             return;
         }
         show(player, line.remove());

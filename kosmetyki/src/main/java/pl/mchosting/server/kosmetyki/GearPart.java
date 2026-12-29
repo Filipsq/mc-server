@@ -34,6 +34,9 @@ record GearPart(String model, Hold hold, Vector3fc middle, float size, Vector3fc
         /** An arm; zero is the shoulder joint. */
         ARM_P,
         ARM_L,
+        /** A pauldron of an armour, which goes with the arm; zero is the shoulder joint too. */
+        SHOULDER_P,
+        SHOULDER_L,
         /** A leg; zero is on the ground under it. */
         LEG_P,
         LEG_L,
@@ -66,6 +69,10 @@ record GearPart(String model, Hold hold, Vector3fc middle, float size, Vector3fc
 
         boolean arm() {
             return this == ARM_P || this == ARM_L;
+        }
+
+        boolean shoulder() {
+            return this == SHOULDER_P || this == SHOULDER_L;
         }
 
         boolean leg() {

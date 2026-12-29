@@ -21,9 +21,6 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.World;
-import org.bukkit.attribute.Attribute;
-import org.bukkit.attribute.AttributeInstance;
-import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Entity;
@@ -216,6 +213,7 @@ final class TussleShow {
     private final World world;
     private final Tussle fight;
     private final FishHook hook;
+    private final NamespacedKey hands;
     private final Rod rod;
     private final boolean gold;
     private final Map<Order, Integer> known;
@@ -318,6 +316,7 @@ final class TussleShow {
         this.fish = fish;
         this.fight = fight;
         this.hook = hook;
+        this.hands = new NamespacedKey(game, "hol");
         this.rod = rod;
         this.gold = gold;
         this.known = known;
@@ -338,7 +337,7 @@ final class TussleShow {
             player.hideEntity(game, hook);
             game.panel().show(player, false);
             game.occasions().quiet(player, true);
-            reach(false);
+            Hands.off(player, hands);
             usual = footing.eyes() == null ? best() : footing.eyes();
             place = eyes(usual);
             wide = wide();
@@ -938,21 +937,6 @@ final class TussleShow {
         held = null;
     }
 
-    /** Without reach every click is one into the air: nothing between the eyes and the fish may take it. */
-    private void reach(boolean on) {
-        NamespacedKey key = new NamespacedKey(game, "hol");
-        for (Attribute one : List.of(Attribute.BLOCK_INTERACTION_RANGE, Attribute.ENTITY_INTERACTION_RANGE)) {
-            AttributeInstance range = player.getAttribute(one);
-            if (range != null) {
-                range.removeModifier(key);
-                if (!on) {
-                    range.addTransientModifier(
-                            new AttributeModifier(key, -1, AttributeModifier.Operation.MULTIPLY_SCALAR_1));
-                }
-            }
-        }
-    }
-
     private void draw() {
         if (ticks >= until) {
             words = TussleBar.Line.EMPTY;
@@ -1198,7 +1182,7 @@ final class TussleShow {
             player.updateInventory();
         }
         out = false;
-        reach(true);
+        Hands.on(player, hands);
         game.panel().show(player, true);
         game.occasions().quiet(player, false);
         if (!hook.isDead()) {

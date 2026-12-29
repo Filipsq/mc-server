@@ -147,7 +147,8 @@ final class NetWindow extends Window {
                 ? List.of("<gray>Zarzuć wędkę i wróć z rybami.")
                 : List.of(
                         "<white>" + Words.fish(count) + " <#ffc93c>za " + Words.shells(Shop.worth(journal)),
-                        "<gray>Ryby z gwiazdką zostają z Tobą.");
+                        "<gray>Ryby z gwiazdką zostają z Tobą",
+                        "<gray>i nikt Ci ich nie wyrwie.");
         button(9, 26, Material.EMERALD, "<#6beb6b><b>Sprzedaj ryby", lore, count == 0 ? null : this::sell);
         if (count > 0 && game.lessons().teaches(player)) {
             put(4, icon("legendy/samouczek/strzalka", Material.ARROW, "<#6beb6b><b>Sprzedaj ryby"), this::sell);
@@ -249,7 +250,10 @@ final class NetWindow extends Window {
                 .ifPresent(kind -> lore.add(
                         String.format("<gray>Mutacja: <#%06x>%s <gray>×%d", kind.colour, kind.label, kind.worth)));
         if (fish.pays() != Catch.PLAIN) {
-            lore.add("<gray>Dobry hol: <#8fe9ff>×" + Texts.times(fish.pays()));
+            lore.add(
+                    fish.pays() < Catch.PLAIN
+                            ? "<#ff9e4a>Kradziona: połowa ceny"
+                            : "<gray>Dobry hol: <#8fe9ff>×" + Texts.times(fish.pays()));
         }
         lore.add("<gray>Cena: <#ffc93c>" + Words.shells(Shop.pays(journal, fish)));
         species.ifPresent(kind -> Quips.of(kind).forEach(row -> lore.add("<#8fa3b8><i>" + row)));

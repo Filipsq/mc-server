@@ -219,7 +219,7 @@ final class CaptainLesson extends Lesson {
     }
 
     private void fish() {
-        if (!told && angler().floats()) {
+        if (!told && angler().floats().isPresent()) {
             told = true;
             captain.hush();
             bar.hide();

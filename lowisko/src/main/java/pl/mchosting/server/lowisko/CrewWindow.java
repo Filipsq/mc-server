@@ -189,10 +189,7 @@ final class CrewWindow extends CrewTab {
     void niche() {
         Component name = Texts.item("<#ffd36b><b><name>", Placeholder.unparsed("name", crew.name()));
         ItemStack flag = flag(
-                "duza_flaga",
-                new Dress.Flag(crew.banner(), crew.perks().golden()),
-                name,
-                List.of(Texts.item("<gray>Kliknij, żeby zobaczyć flagę")));
+                "duza_flaga", Dress.Flag.of(crew), name, List.of(Texts.item("<gray>Kliknij, żeby zobaczyć flagę")));
         niche(flag, () -> {
             sound(Sound.UI_BUTTON_CLICK, 1);
             new BannerWindow(game, player, journal, crew, crew.banner(), false).open();

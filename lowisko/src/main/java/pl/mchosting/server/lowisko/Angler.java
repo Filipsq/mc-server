@@ -32,7 +32,9 @@ final class Angler {
         BITE,
         FIGHT,
         /** A big fish has seen the float, see {@link Duel}. */
-        BIG
+        BIG,
+        /** Somebody in another boat hangs on the line, see {@link Theft}. */
+        SNAG
     }
 
     private static final int WAIT_MIN = 60;
@@ -83,6 +85,9 @@ final class Angler {
     private final RandomGenerator random = RandomGenerator.getDefault();
     private final NamespacedKey still;
 
+    /** Takes the hands off everything else while the line is out. */
+    private final NamespacedKey line;
+
     private Phase phase = Phase.IDLE;
     private FishHook hook;
     private int left;
@@ -131,6 +136,16 @@ final class Angler {
     private boolean called;
     private boolean snapped;
     private boolean yanked;
+
+    /** Where the float was a tick ago while it flies; null before that. */
+    private Location flew;
+
+    /** Who hangs on the line, whether the angler has pulled or lets them go, and whether this cast could not hook on to somebody. */
+    private Player snagged;
+
+    private boolean jerked;
+    private boolean released;
+    private boolean refused;
     private final Knack knack = new Knack();
 
     /** What takes the hook next, as soon as it is on its way to it, and what the rod had counted before. */
@@ -162,6 +177,7 @@ final class Angler {
         this.player = player;
         this.journal = journal;
         this.still = new NamespacedKey(game, "hol");
+        this.line = new NamespacedKey(game, "zylka");
         // Whoever has caught fish before knows the fight and gets no more help with it.
         this.fights = Math.min(journal.caught, LESSONS.size());
         // Left behind when the server stopped in the middle of a fight.
@@ -216,11 +232,6 @@ final class Angler {
         }
     }
 
-    /** Whether the float lies in the water and nothing holds it. */
-    boolean floats() {
-        return phase == Phase.WAITING && landed;
-    }
-
     /** Something else happens first: the next bite comes in exactly so many ticks. */
     void bitesIn(int ticks) {
         if (phase == Phase.WAITING) {
@@ -260,6 +271,8 @@ final class Angler {
     void hit() {
         if (scene != null) {
             scene.strike();
+        } else if (phase == Phase.SNAG) {
+            released = true;
         } else if (!busy() && ticks >= patted + PATS && game.boats().pat(player)) {
             patted = ticks;
         }
@@ -291,8 +304,12 @@ final class Angler {
         hook.setMinWaitTime(Integer.MAX_VALUE / 2);
         hook.setApplyLure(false);
         landed = false;
+        flew = player.getEyeLocation();
+        refused = false;
         feast = null;
         game.deck().hold(player);
+        // The next click pulls, whatever is in front of the eyes: the boat of a friend must not take it.
+        Hands.off(player, line);
         Sounds.cast(player);
         wait(false);
     }
@@ -386,8 +403,49 @@ final class Angler {
             }
             return true;
         }
+        if (phase == Phase.SNAG) {
+            // In the next tick, as with a fast click.
+            jerked = true;
+            return true;
+        }
         stop();
         return false;
+    }
+
+    /** Whether somebody hangs on the line. */
+    boolean snags() {
+        return phase == Phase.SNAG;
+    }
+
+    /** Who hangs on the line, if somebody does. */
+    Optional<Player> snagged() {
+        return Optional.ofNullable(snagged);
+    }
+
+    /** Where the float lies in the water and waits, if it does. */
+    Optional<Location> floats() {
+        return landed && (phase == Phase.WAITING || phase == Phase.BIG && duel.loose())
+                ? Optional.of(hook.getLocation())
+                : Optional.empty();
+    }
+
+    /**
+     * A fish that nobody has to fight with any more comes out of the water at the float, see {@link Booty}.
+     *
+     * @param haul whether there was room for it on board, if it stays there
+     * @param room whether there was some before
+     */
+    void lifts(Fish prize, FishCard card, Optional<Journal.Haul> haul, boolean room) {
+        Location water = surface();
+        hook.remove();
+        stop();
+        Sounds.caught(player, water, prize.species().rarity);
+        player.clearTitle();
+        player.sendActionBar(Texts.text(""));
+        game.cheers().hush(player, 60);
+        endShow();
+        show = new FishShow(game, player, eyes(), prize, water, card);
+        haul.ifPresent(came -> aboard(came, room));
     }
 
     /** One hard pull in the middle of a fight, see {@link Skill#SZARPNIECIE}. */
@@ -420,9 +478,13 @@ final class Angler {
 
     /** Takes the line out of the water by itself, unless a fish is on it: the boat wants to move. */
     void reelIn() {
-        if (phase == Phase.WAITING || phase == Phase.BIG && duel.loose()) {
+        if (phase == Phase.WAITING || phase == Phase.SNAG || phase == Phase.BIG && duel.loose()) {
+            boolean words = phase == Phase.SNAG;
             hook.remove();
             stop();
+            if (words) {
+                player.clearTitle();
+            }
         }
     }
 
@@ -502,7 +564,7 @@ final class Angler {
         }
         // Not isValid: that is false also for a moment after the player arrived in this world.
         if (hook.isDead()) {
-            boolean lost = busy();
+            boolean lost = busy() || phase == Phase.SNAG;
             if (tussle != null) {
                 scene.ends(false);
             }
@@ -517,6 +579,7 @@ final class Angler {
             case BITE -> biting();
             case FIGHT -> fighting();
             case BIG -> big();
+            case SNAG -> snagging();
             case IDLE -> {}
         }
         flag();
@@ -542,9 +605,13 @@ final class Angler {
 
     private void waiting() {
         if (hook.getState() != FishHook.HookState.BOBBING) {
-            if (hook.isOnGround() && ++dry == 15) {
-                player.sendActionBar(
-                        Texts.text("<yellow>Spławik musi wpaść do wody.</yellow> <gray>Kliknij i rzuć dalej."));
+            if (hook.isOnGround()) {
+                if (++dry == 15) {
+                    player.sendActionBar(
+                            Texts.text("<yellow>Spławik musi wpaść do wody.</yellow> <gray>Kliknij i rzuć dalej."));
+                }
+            } else if (!landed) {
+                flies();
             }
             return;
         }
@@ -619,6 +686,50 @@ final class Angler {
         }
     }
 
+    /** The float is in the air: far out it hooks on to people in other boats. */
+    private void flies() {
+        Location from = flew;
+        flew = hook.getLocation();
+        Optional<Thieves.Touch> touch = game.thieves().struck(player, journal, from, flew);
+        if (touch.isEmpty()) {
+            return;
+        }
+        if (touch.get().shield().isPresent()) {
+            if (!refused) {
+                refused = true;
+                game.thieves().refuse(player, touch.get());
+            }
+            return;
+        }
+        phase = Phase.SNAG;
+        left = Thieves.HOLDS;
+        jerked = false;
+        released = false;
+        snagged = touch.get().other();
+        hook.setHookedEntity(snagged);
+        game.thieves().hooked(player, snagged);
+    }
+
+    /** Somebody hangs on the line: the angler pulls, or lets them go. */
+    private void snagging() {
+        Player other = snagged;
+        boolean pulls = jerked;
+        if (!pulls && !released && --left > 0 && game.thieves().holds(player, other)) {
+            if (left % 20 == 0) {
+                Sounds.slack(player);
+            }
+            return;
+        }
+        hook.remove();
+        stop();
+        player.clearTitle();
+        if (pulls) {
+            game.thieves().pull(player, journal, other);
+        } else {
+            game.boats().tell(player, "<gray>Żyłka puszcza. Nikt nic nie traci.");
+        }
+    }
+
     private void decide() {
         before = knack.count();
         if (ordered != null) {
@@ -686,7 +797,7 @@ final class Angler {
                 .orElse(null);
         Grounds here = grounds();
         left = here.wait(left);
-        if (feast == null && !called) {
+        if (feast == null && !called && !refused) {
             tell(here, at);
         }
         // The bait falls into little pieces of its own colour.
@@ -1209,12 +1320,14 @@ final class Angler {
         phase = Phase.IDLE;
         if (hook != null) {
             game.deck().free(player);
+            Hands.on(player, line);
         }
         if (duel != null) {
             duel.end();
             duel = null;
         }
         hook = null;
+        snagged = null;
         fish = null;
         bite = null;
         reel = null;

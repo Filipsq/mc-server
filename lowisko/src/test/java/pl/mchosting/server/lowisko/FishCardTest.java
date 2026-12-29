@@ -108,4 +108,22 @@ class FishCardTest {
             }
         }
     }
+
+    @Test
+    void aStolenFishIsWorthHalfAndSaysSo() {
+        Species species = Species.of(Island.FIORD, Rarity.RZADKA).getFirst();
+        Catch fish = caught(species, 500, Optional.empty(), Tussle.TOP);
+        Catch stolen = Theft.stolen(fish);
+        Fish seen = stolen.seen().orElseThrow();
+        List<String> lines = lines(FishCard.stolen(seen, stolen), 99);
+        assertTrue(lines.contains("Kradziona: połowa ceny"), String.join(" | ", lines));
+        assertTrue(lines.stream().noneMatch(line -> line.contains("XP")), String.join(" | ", lines));
+        assertEquals(fish.grams() / 1000.0, seen.kilograms(), 0.01);
+
+        lines = lines(FishCard.stolen(seen, Theft.stolen(fish.paid(Catch.PLAIN))), 99);
+        assertTrue(lines.contains("×0,5 bo kradziona"), String.join(" | ", lines));
+
+        lines = lines(FishCard.back(seen, fish, "Ciebie"), 99);
+        assertTrue(lines.contains("Wraca do: Ciebie"), String.join(" | ", lines));
+    }
 }

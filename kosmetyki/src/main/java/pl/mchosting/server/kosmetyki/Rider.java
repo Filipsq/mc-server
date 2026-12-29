@@ -1,5 +1,6 @@
 package pl.mchosting.server.kosmetyki;
 
+import java.util.Objects;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Display;
@@ -37,7 +38,8 @@ final class Rider {
 
     private final Eyes eyes;
     private ItemDisplay display;
-    private boolean empty;
+    /** What it shows, null for nothing. */
+    private String shown;
 
     Rider(Eyes eyes) {
         this.eyes = eyes;
@@ -65,7 +67,7 @@ final class Rider {
         remove();
         display = Wearers.display(seat, item(model), 1, eyes != Eyes.WEARER);
         display.setTeleportDuration(1);
-        empty = model == null;
+        shown = model;
     }
 
     /** Always turned to whoever looks at it. */
@@ -78,10 +80,12 @@ final class Rider {
         display.setViewRange(range);
     }
 
-    /** Shows another model, or nothing for null. */
+    /** Shows this model from now on, or nothing for null. */
     void show(String model) {
-        display.setItemStack(item(model));
-        empty = model == null;
+        if (!Objects.equals(model, shown)) {
+            display.setItemStack(item(model));
+            shown = model;
+        }
     }
 
     private static ItemStack item(String model) {
@@ -114,10 +118,10 @@ final class Rider {
     void follow(Location seat, long tick) {
         Location at = display.getLocation();
         double far = at.distanceSquared(seat);
-        double stray = empty ? STRAY_EMPTY : STRAY;
-        if (far > stray * stray || !empty && tick % REFRESH == 0 && far > 0) {
+        double stray = shown == null ? STRAY_EMPTY : STRAY;
+        if (far > stray * stray || shown != null && tick % REFRESH == 0 && far > 0) {
             display.teleport(seat);
-        } else if (!empty && Math.abs(AuraPattern.turnBetween(at.getYaw(), seat.getYaw())) > TURN) {
+        } else if (shown != null && Math.abs(AuraPattern.turnBetween(at.getYaw(), seat.getYaw())) > TURN) {
             display.setRotation(seat.getYaw(), 0);
         }
     }

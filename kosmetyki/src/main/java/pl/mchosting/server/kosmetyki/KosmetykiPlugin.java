@@ -16,6 +16,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import pl.mchosting.server.api.Outfits;
 import pl.mchosting.server.api.ProfileService;
 import pl.mchosting.server.api.RankService;
+import pl.mchosting.server.api.ResetPlan;
 
 /**
  * Cosmetics for mcoins on every server of the network: the shop ({@code /kosmetyki}) and showing
@@ -32,6 +33,18 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
     private NamespacedKey hideOthersKey;
 
     @Override
+    public void onLoad() {
+        // What was bought is in the account. Here are only the choices made with it.
+        ResetPlan plan = new ResetPlan(getName())
+                .keepFiles("zestawy/*.txt", "zapisane stroje")
+                .wipeFiles("zestawy/*.tmp", "niedokończone zapisy")
+                .keepFiles("ulubione/*.txt", "ulubione kosmetyki")
+                .wipeFiles("ulubione/*.tmp", "niedokończone zapisy")
+                .keepOnPlayers("mchostingkosmetyki:ukryj_efekty_innych", "ustawienie „ukryj efekty innych”");
+        getServer().getServicesManager().register(ResetPlan.class, plan, this, ServicePriority.Normal);
+    }
+
+    @Override
     public void onEnable() {
         ProfileService profiles = getServer().getServicesManager().load(ProfileService.class);
         if (profiles == null) {
@@ -44,11 +57,13 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
         looks = new LookStore(this);
         favourites = new FavouriteStore(this);
         Suits suits = new Suits(this, accounts, tryOns);
-        wearers = new Wearers(this, tryOns, Riders.create(getServer(), getLogger()), suits, effects);
+        Hands hands = new Hands(getServer());
+        wearers = new Wearers(this, tryOns, Riders.create(getServer(), getLogger()), suits, hands, effects);
         wearers.removeLeftovers();
         shop = new ShopMenu(getServer(), accounts, tryOns, looks, favourites, effects, this::saveEffects);
         getServer().getServicesManager().register(Outfits.class, suits, this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(wearers, this);
+        getServer().getPluginManager().registerEvents(hands, this);
         getServer().getPluginManager().registerEvents(new Menu.Clicks(), this);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getScheduler().runTaskTimer(this, wearers::tick, 1L, 1L);

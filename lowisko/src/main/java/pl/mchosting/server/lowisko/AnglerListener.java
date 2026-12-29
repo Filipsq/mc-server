@@ -54,6 +54,10 @@ final class AnglerListener implements Listener {
             game.boats().tell(event.getPlayer(), "<yellow>Kapitan nie pozwala teraz łowić z tej łódki.");
             return;
         }
+        if (event.getState() == PlayerFishEvent.State.FISHING && game.thieves().tangled(event.getPlayer())) {
+            event.setCancelled(true);
+            return;
+        }
         // Whoever points at an animal and has its fish wants to feed it, and a click at a player is an invitation.
         if (event.getState() == PlayerFishEvent.State.FISHING
                 && (game.strays().feeds(event.getPlayer()) || game.barters().asks(event.getPlayer()))) {
@@ -75,8 +79,15 @@ final class AnglerListener implements Listener {
                         event.setCancelled(true);
                     }
                 }
-                // The game's own fish and hooked players.
-                case CAUGHT_FISH, CAUGHT_ENTITY, BITE, LURED -> event.setCancelled(true);
+                // Nobody is pulled about: what a pull brings is up to the game, see Thieves.
+                case CAUGHT_ENTITY -> {
+                    event.setCancelled(true);
+                    if (angler.snags()) {
+                        angler.pull();
+                    }
+                }
+                // The game's own fish.
+                case CAUGHT_FISH, BITE, LURED -> event.setCancelled(true);
                 default -> {}
             }
         });
@@ -111,7 +122,7 @@ final class AnglerListener implements Listener {
         }
     }
 
-    /** The float flies through other players. */
+    /** The float flies through other players; whom it hooks on to is up to {@link Thieves}. */
     @EventHandler
     void onHit(ProjectileHitEvent event) {
         if (event.getEntity() instanceof FishHook

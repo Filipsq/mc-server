@@ -1488,6 +1488,10 @@ def main():
     import sidebar_art
 
     sidebar_art.build(sys.modules[__name__])
+    # The last one: it takes the looks of all the things that players hold.
+    import dressed_hands
+
+    dressed_hands.build(sys.modules[__name__])
     build_zip()
 
 

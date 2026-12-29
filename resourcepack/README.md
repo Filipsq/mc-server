@@ -17,7 +17,7 @@ Co jest w środku (`assets/mchosting/`):
 | Kosmetyki noszone przez graczy: modele 3D `mchosting:kosmetyki/<nazwa z enuma Cosmetic>`, ich części i warstwy malowane na ciele (opis niżej) | `gear3d*.py`, `wings3d*.py`, `items/kosmetyki/`, `models/item/kosmetyki/`, `textures/item/kosmetyki/`, `equipment/kosmetyki/` |
 | Hub: portale w wejściach do gier (`mchosting:hub/portal_<gra>`) | `hub_portals.py`, `items/hub/`, `models/item/hub/`, `textures/item/hub/` |
 | Hub: wielka piłka nad wejściem do Smeczu (`mchosting:hub/pilka`) | `hub_ball.py`, `items/hub/`, `models/item/hub/`, `textures/item/hub/` |
-| Smecz!: piłka, obrazki sklepu (`mchosting:smecz/sklep/<nazwa>`), rękawice w ręce (`mchosting:smecz/rekawice/<klucz>`), okno sklepu (`smecz_sklep` w `WINDOWS`) | `smecz_shop.py`, `smecz_art.py`, `items/smecz/`, `models/item/smecz/`, `textures/item/smecz/` |
+| Smecz!: piłka, obrazki sklepu (`mchosting:smecz/sklep/<nazwa>`), rękawice z aurą na dłoniach (`mchosting:smecz/dlon/<klucz>`, `mchosting:smecz/aura/<klucz>`), okno sklepu (`smecz_sklep` w `WINDOWS`) | `smecz_shop.py`, `smecz_art.py`, `smecz_gloves.py`, `smecz_glove_*.py`, `items/smecz/`, `models/item/smecz/`, `textures/item/smecz/` |
 | Lista graczy pod Tab: logo MC Hosting (12 klatek błysku), plakietki rang, ikonki gier, puchar i korona (`tab_art.py`, znaki muszą się zgadzać z `tab/.../TabGlyphs.java`) | `font/tab.json`, `textures/font/tab/` |
 
 ## Kosmetyki 3D
@@ -32,6 +32,10 @@ Co jest w środku (`assets/mchosting/`):
 - `gear3d_pack.py` zapisuje modele do paczki i listę `kosmetyki/src/main/resources/czesci3d.txt`: która część gdzie wisi i
   wokół czego się obraca. Czyta ją plugin (`GearPart.java`). Same wybrane rzeczy:
   `python3 -c "import generator, gear3d_pack; gear3d_pack.build(generator, ('nazwa',))"`.
+- Barki zbroi i rękawice idą dokładnie za ręką, bo inni gracze widzą je na przedmiocie, który gracz trzyma:
+  `dressed_hands.py` robi dla rzeczy trzymanych w ręce drugi wygląd z barkiem i rękawicą (`items/kosmetyki/reka/`) i listę
+  `kosmetyki/src/main/resources/rece.txt` dla pluginu (`Hands.java`). Po dodaniu lub zmianie broni, wędki, rękawicy albo
+  zbroi: `python3 -c "import generator, dressed_hands; dressed_hands.build(generator)"`.
 - Gotowe rysunki leżą w `build/gear3d/` i powstają od nowa, gdy zmieni się ich plik albo coś, czego używa.
 - `wings3d.py` + `wings3d_kit.py`: skrzydła. `own_hand.py`: rękawice na własnej dłoni gracza w Legendach.
 - Po zmianie wyglądu uruchom też `shop3.py` (zdjęcia w sklepie): `python3 -c "import generator, shop3; shop3.build(generator)"`.

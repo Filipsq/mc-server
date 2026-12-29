@@ -70,7 +70,8 @@ ziemi i sam odbija niską piłkę wysoko w górę, jak do wystawy.
 
 ## Rękawice i sklep (9.12)
 
-- Rękawice ze sklepu (90–200 mcoinów) dodają poświatę na głównej dłoni skina. Ich ikona jest w pierwszym slocie paska, a wybrany na start drugi slot jest pusty. Niewidoczny przedmiot w drugiej ręce obsługuje prawy klik i animację z paczki (32 klatki). Przy wymachu obrys może się przesunąć. Inni gracze widzą cząsteczki przy głównej dłoni. Bez wybranego wzoru dłoń jest bez aury.
+- Rękawice ze sklepu (90–200 mcoinów) to od 29.12 bryły 3D z żywą aurą na obu dłoniach. Gra sama wiesza na ręce to, co gracz trzyma, więc łapka i aura idą za ręką przy ciosie, biegu, skoku i szczupaku, dla gracza i dla innych; serwer nie zgaduje już, gdzie jest dłoń. `GloveHands` wkłada je do drugiej ręki i do pustych miejsc paska (`smecz/dlon/<klucz>`, w pasku widać tylko pierwszy obrazek; `smecz/aura/<klucz>` w drugiej ręce, niewidoczny z własnych oczu). Rysunki: `resourcepack/smecz_gloves.py` i po jednym pliku `smecz_glove_<klucz>.py` na parę. Bez kupionego wzoru dłoń jest zwykła. Bez paczki zasobów łapek nie ma w głównej ręce.
+- Drugą rękę ustawiać zawsze przez `setItem(40, …)`, nie `setItemInOffHand`: po wyczyszczeniu ekwipunku i włożeniu tego samego przedmiotu w jednym ticku gra gracza nie dostaje go z powrotem (tak znikała aura po drugim wejściu na boisko).
 - Sklep ma 6 rzędów i okno z paczki zasobów (`smecz_sklep` w `WINDOWS`, indeks 23, `ShopWindow`): rząd 1 ślady, 2 efekty punktu, 3 rękawice; każda rzecz ma swój obrazek 64×64 (`mchosting:smecz/sklep/...`; obrazki rysuje `resourcepack/smecz_art.py`, okno z nagłówkiem o zachodzie słońca i piłką `resourcepack/smecz_shop.py`). Obrazki śladów pokazują sam ślad, bez piłki.
 - Nad sprzedawcą krąży 8 rzeczy ze sklepu (ItemDisplay), żeby było widać, co można kupić.
 

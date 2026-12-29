@@ -181,11 +181,13 @@ def aurora_armour():
     pelt(p, [((x, 23.9, -3.4 + x * 0.1), (x * 0.1, 0.05, -1)) for x in (1.0, 3.2)], 2.6, 3.0, FUR, 0.66, pair=True)
     pelt(p, [((x, 24.2, 2.9), (x * 0.06, 0, 1)) for x in (-3.4, -1.1, 1.1, 3.4)], 2.8, 3.2, FUR, 0.76)
     # shoulders: the head of a wolf looks out over each arm
+    arms = len(p.boxes)
     p.box("slate", (6.6, 24.6, 0), (4.4, 1.2, 7.0), (0, 0, -26), True, rim=("teal", "udew", 1))
     p.put(small_wolf(), (7.5, 25.5, -0.4), turned(12, -40, 0), True)
     pelt(p, [((8.9, 23.5, z), (1, 0, z * 0.1)) for z in (-2.9, 2.9)], 2.4, 4.2, FUR, 0.72, pair=True)
     pelt(p, [((x, 24.5, s * 3.1), (0.25, 0, s)) for s in (-1, 1) for x in (6.4, 8.6)], 2.6, 3.8, FUR, 0.76, pair=True)
     veil(p, [(5.0, 26.6, 2.2), (6.4, 27.2, 2.5), (7.8, 27.2, 2.2), (9.2, 26.4, 1.5)], curtain(rnd, 24, 28), 6.6, [(0.2, 1, 0.3), (0.4, 1, 0.34), (0.62, 1, 0.3)], 15, True)
+    p.shoulders(arms)
     # belt and silk
     p.box("slate", (0, 12.7, 0), (9.6, 1.7, 6.2))
     p.box("teal", (0, 13.5, 0), (9.9, 0.5, 6.5))

@@ -3,7 +3,9 @@
 # x y z: the middle of the model in pixels of the skin (x to the right hand, y up, z to the back) from the zero of its
 # hold, or from its joint if it has one; size: of its display; joint: the place it turns around, from the zero of
 # the hold; own: the wearer sees <model>_own instead
-zbroja_feniksa zbroja_feniksa body 0.000 19.350 -0.974 0.54083 own
+zbroja_feniksa zbroja_feniksa_tulow body 0.000 15.586 -1.307 0.46875 own
+zbroja_feniksa zbroja_feniksa_bark_p shoulder_p 3.664 2.616 -0.344 0.46875 own
+zbroja_feniksa zbroja_feniksa_bark_l shoulder_l -3.664 2.616 -0.344 0.46875 own
 rekawice_ogniste rekawice_ogniste_p arm_p 3.297 -6.548 0.000 0.46875 own
 rekawice_ogniste rekawice_ogniste_l arm_l -3.297 -6.548 0.000 0.46875 own
 buty_ogniste buty_ogniste_p leg_p 2.330 6.674 -0.491 0.46875
@@ -15,7 +17,9 @@ latajacy_feniks latajacy_feniks pet 0.000 2.869 -0.831 0.46875 0.000 0.000 0.000
 latajacy_feniks latajacy_feniks_skrzydlo_p wing_p 5.898 1.718 3.903 0.46875 1.500 1.300 -1.000
 latajacy_feniks latajacy_feniks_skrzydlo_l wing_l -5.898 1.718 3.903 0.46875 -1.500 1.300 -1.000
 latajacy_feniks latajacy_feniks_ogon tail 0.000 -1.309 7.344 0.46875 0.000 0.400 3.200
-zbroja_lodowca zbroja_lodowca body 0.000 19.403 -0.973 0.57724 own
+zbroja_lodowca zbroja_lodowca_tulow body 0.000 15.480 -1.279 0.46875 own
+zbroja_lodowca zbroja_lodowca_bark_p shoulder_p 4.693 4.741 0.233 0.46875 own
+zbroja_lodowca zbroja_lodowca_bark_l shoulder_l -4.693 4.741 0.233 0.46875 own
 rekawice_lodowe rekawice_lodowe_p arm_p 3.607 -6.918 0.008 0.46875 own
 rekawice_lodowe rekawice_lodowe_l arm_l -3.607 -6.918 0.008 0.46875 own
 buty_lodowe buty_lodowe_p leg_p 2.166 6.930 -0.491 0.46875
@@ -23,7 +27,9 @@ buty_lodowe buty_lodowe_l leg_l -2.166 6.930 -0.491 0.46875
 peleryna_lodowego_straznika peleryna_lodowego_straznika_1 cape 0.000 -2.228 1.752 0.46875 0.000 0.000 0.000
 peleryna_lodowego_straznika peleryna_lodowego_straznika_2 cape 0.000 -2.887 2.013 0.46875 0.000 -5.714 1.000
 peleryna_lodowego_straznika peleryna_lodowego_straznika_3 cape -0.009 -6.568 2.259 0.46875 0.000 -11.429 1.600
-zbroja_zorzy zbroja_zorzy body 0.000 18.844 -1.313 0.57800 own
+zbroja_zorzy zbroja_zorzy_tulow body 0.000 14.860 -1.313 0.46875 own
+zbroja_zorzy zbroja_zorzy_bark_p shoulder_p 2.403 4.628 -0.134 0.46875 own
+zbroja_zorzy zbroja_zorzy_bark_l shoulder_l -2.403 4.628 -0.134 0.46875 own
 rekawice_zorzy rekawice_zorzy_p arm_p 2.750 -8.426 0.002 0.46875 own
 rekawice_zorzy rekawice_zorzy_l arm_l -2.750 -8.426 0.002 0.46875 own
 buty_zorzy buty_zorzy_p leg_p 1.954 6.702 -0.631 0.46875
@@ -31,7 +37,9 @@ buty_zorzy buty_zorzy_l leg_l -1.954 6.702 -0.631 0.46875
 peleryna_zorzy_polarnej peleryna_zorzy_polarnej_1 cape -0.000 -4.399 1.752 0.46875 0.000 0.000 0.000
 peleryna_zorzy_polarnej peleryna_zorzy_polarnej_2 cape 0.000 -2.476 1.711 0.46875 0.000 -5.714 1.000
 peleryna_zorzy_polarnej peleryna_zorzy_polarnej_3 cape 0.000 -4.669 3.338 0.46875 0.000 -11.429 1.600
-zbroja_nietoperza zbroja_nietoperza body 0.000 18.699 0.426 0.57589 own
+zbroja_nietoperza zbroja_nietoperza_tulow body 0.000 18.699 0.426 0.57589 own
+zbroja_nietoperza zbroja_nietoperza_bark_p shoulder_p 4.402 0.880 0.696 0.46875 own
+zbroja_nietoperza zbroja_nietoperza_bark_l shoulder_l -4.402 0.880 0.696 0.46875 own
 rekawice_otchlani rekawice_otchlani_p arm_p 4.451 -7.613 0.000 0.46875 own
 rekawice_otchlani rekawice_otchlani_l arm_l -4.451 -7.613 0.000 0.46875 own
 buty_otchlani buty_otchlani_p leg_p 4.162 7.081 0.577 0.46875
@@ -39,7 +47,9 @@ buty_otchlani buty_otchlani_l leg_l -4.162 7.081 0.577 0.46875
 peleryna_nocnego_nietoperza peleryna_nocnego_nietoperza_1 cape 0.000 -1.034 1.862 0.46875 0.000 0.000 0.000
 peleryna_nocnego_nietoperza peleryna_nocnego_nietoperza_2 cape 0.000 -2.885 1.968 0.46875 0.000 -5.714 1.000
 peleryna_nocnego_nietoperza peleryna_nocnego_nietoperza_3 cape 0.000 -5.113 2.422 0.46875 0.000 -11.429 1.600
-zbroja_niebios zbroja_niebios body 0.000 17.904 -0.885 0.56540 own
+zbroja_niebios zbroja_niebios_tulow body 0.000 14.575 -1.321 0.46875 own
+zbroja_niebios zbroja_niebios_bark_p shoulder_p 3.122 1.974 0.000 0.46875 own
+zbroja_niebios zbroja_niebios_bark_l shoulder_l -3.122 1.974 0.000 0.46875 own
 rekawice_niebios rekawice_niebios_p arm_p 3.539 -5.816 0.000 0.46875 own
 rekawice_niebios rekawice_niebios_l arm_l -3.539 -5.816 0.000 0.46875 own
 buty_niebios buty_niebios_p leg_p 2.574 6.238 -0.351 0.46875
@@ -47,7 +57,9 @@ buty_niebios buty_niebios_l leg_l -2.574 6.238 -0.351 0.46875
 peleryna_niebios peleryna_niebios_1 cape 0.000 -3.127 1.707 0.46875 0.000 0.000 0.000
 peleryna_niebios peleryna_niebios_2 cape 0.000 -2.350 2.345 0.46875 0.000 -5.714 1.000
 peleryna_niebios peleryna_niebios_3 cape -0.122 -6.041 1.995 0.46875 0.000 -11.429 1.600
-zbroja_sakury zbroja_sakury body 0.000 16.407 -0.679 0.53190 own
+zbroja_sakury zbroja_sakury_tulow body 0.000 15.067 -1.051 0.46875 own
+zbroja_sakury zbroja_sakury_bark_p shoulder_p 4.075 -0.776 -0.233 0.46875 own
+zbroja_sakury zbroja_sakury_bark_l shoulder_l -4.075 -0.776 -0.233 0.46875 own
 rekawice_sakury rekawice_sakury_p arm_p 3.349 -5.932 -0.029 0.46875 own
 rekawice_sakury rekawice_sakury_l arm_l -3.349 -5.932 -0.029 0.46875 own
 buty_sakury buty_sakury_p leg_p 2.435 6.584 -0.575 0.46875
@@ -55,7 +67,9 @@ buty_sakury buty_sakury_l leg_l -2.435 6.584 -0.575 0.46875
 peleryna_sakury peleryna_sakury_1 cape 0.384 -3.109 2.170 0.46875 0.000 0.000 0.000
 peleryna_sakury peleryna_sakury_2 cape 0.000 -3.268 2.427 0.46875 0.000 -5.714 1.000
 peleryna_sakury peleryna_sakury_3 cape 0.000 -5.311 2.871 0.46875 0.000 -11.429 1.600
-zbroja_burzy zbroja_burzy body 0.000 19.199 -1.586 0.55724 own
+zbroja_burzy zbroja_burzy_tulow body 0.000 15.377 -1.586 0.46875 own
+zbroja_burzy zbroja_burzy_bark_p shoulder_p 3.762 4.097 0.000 0.46875 own
+zbroja_burzy zbroja_burzy_bark_l shoulder_l -3.762 4.097 0.000 0.46875 own
 rekawice_cyber rekawice_cyber_p arm_p 3.900 -6.839 0.000 0.46875 own
 rekawice_cyber rekawice_cyber_l arm_l -3.900 -6.839 0.000 0.46875 own
 buty_cyber buty_cyber_p leg_p 3.300 6.267 -0.619 0.46875
@@ -63,7 +77,9 @@ buty_cyber buty_cyber_l leg_l -3.300 6.267 -0.619 0.46875
 peleryna_burzy peleryna_burzy_1 cape 0.000 -4.114 2.183 0.46875 0.000 0.000 0.000
 peleryna_burzy peleryna_burzy_2 cape 0.000 -4.204 2.080 0.46875 0.000 -5.714 1.000
 peleryna_burzy peleryna_burzy_3 cape -0.034 -4.273 2.913 0.46875 0.000 -11.429 1.600
-zbroja_galaktyki zbroja_galaktyki body -0.055 17.005 -1.516 0.52110 own
+zbroja_galaktyki zbroja_galaktyki_tulow body -0.200 16.815 -1.516 0.51365 own
+zbroja_galaktyki zbroja_galaktyki_bark_p shoulder_p 3.314 2.509 0.000 0.46875 own
+zbroja_galaktyki zbroja_galaktyki_bark_l shoulder_l -3.305 2.528 0.000 0.46875 own
 rekawice_galaktyki rekawice_galaktyki_p arm_p 3.651 -7.500 0.000 0.46875 own
 rekawice_galaktyki rekawice_galaktyki_l arm_l -3.651 -7.500 0.000 0.46875 own
 buty_galaktyki buty_galaktyki_p leg_p 3.158 5.975 -0.721 0.46875
@@ -71,7 +87,9 @@ buty_galaktyki buty_galaktyki_l leg_l -3.158 5.975 -0.721 0.46875
 peleryna_galaktyki peleryna_galaktyki_1 cape 0.000 -2.656 2.268 0.46875 0.000 0.000 0.000
 peleryna_galaktyki peleryna_galaktyki_2 cape 0.168 -2.858 2.982 0.46875 0.000 -5.714 1.000
 peleryna_galaktyki peleryna_galaktyki_3 cape 0.000 -5.971 3.843 0.46875 0.000 -11.429 1.600
-zbroja_teczy zbroja_teczy body 0.100 18.808 0.000 0.57473 own
+zbroja_teczy zbroja_teczy_tulow body 0.100 18.808 -0.996 0.57473 own
+zbroja_teczy zbroja_teczy_bark_p shoulder_p 3.199 1.441 0.000 0.46875 own
+zbroja_teczy zbroja_teczy_bark_l shoulder_l -3.199 1.441 0.000 0.46875 own
 rekawice_teczowe rekawice_teczowe_p arm_p 3.575 -6.300 0.000 0.46875 own
 rekawice_teczowe rekawice_teczowe_l arm_l -3.575 -6.300 0.000 0.46875 own
 buty_teczowe buty_teczowe_p leg_p 1.254 6.156 0.312 0.46875
@@ -79,7 +97,9 @@ buty_teczowe buty_teczowe_l leg_l -1.254 6.156 0.312 0.46875
 peleryna_teczy peleryna_teczy_1 cape 0.560 -2.448 2.335 0.46875 0.000 0.000 0.000
 peleryna_teczy peleryna_teczy_2 cape 0.671 -2.762 2.174 0.46875 0.000 -5.714 1.000
 peleryna_teczy peleryna_teczy_3 cape -0.166 -5.790 3.039 0.46875 0.000 -11.429 1.600
-zbroja_drzewa_zycia zbroja_drzewa_zycia body 0.000 18.702 -0.074 0.55289 own
+zbroja_drzewa_zycia zbroja_drzewa_zycia_tulow body -0.100 16.959 -0.074 0.51033 own
+zbroja_drzewa_zycia zbroja_drzewa_zycia_bark_p shoulder_p 3.575 1.717 0.304 0.46875 own
+zbroja_drzewa_zycia zbroja_drzewa_zycia_bark_l shoulder_l -3.575 1.717 0.304 0.46875 own
 rekawice_natury rekawice_natury_p arm_p 3.283 -6.766 0.216 0.46875 own
 rekawice_natury rekawice_natury_l arm_l -3.283 -6.766 0.216 0.46875 own
 buty_natury buty_natury_p leg_p 2.400 6.350 -0.150 0.46875
@@ -139,7 +159,9 @@ rekawice_zlote rekawice_zlote_p arm_p 2.147 -6.858 0.000 0.46875 own
 rekawice_zlote rekawice_zlote_l arm_l -2.147 -6.858 0.000 0.46875 own
 buty_zlote buty_zlote_p leg_p 0.600 4.844 -0.820 0.46875
 buty_zlote buty_zlote_l leg_l -0.600 4.844 -0.820 0.46875
-zbroja_wlasciciela zbroja_wlasciciela body 0.000 16.908 -1.309 0.46875 own
+zbroja_wlasciciela zbroja_wlasciciela_tulow body 0.736 15.500 -1.384 0.46875 own
+zbroja_wlasciciela zbroja_wlasciciela_bark_p shoulder_p 3.073 1.532 0.000 0.46875 own
+zbroja_wlasciciela zbroja_wlasciciela_bark_l shoulder_l -3.073 1.532 0.000 0.46875 own
 rekawice_wlasciciela rekawice_wlasciciela_p arm_p 2.935 -8.025 -0.094 0.46875 own
 rekawice_wlasciciela rekawice_wlasciciela_l arm_l -2.935 -8.025 -0.094 0.46875 own
 buty_wlasciciela buty_wlasciciela_p leg_p 0.907 5.834 -0.290 0.46875

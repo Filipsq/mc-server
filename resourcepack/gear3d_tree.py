@@ -156,6 +156,7 @@ def tree_armour():
     for i, z in enumerate((-2.6, -0.4, 1.8)):
         p.slice(leaf(rnd, 3.0, 1.7), (4.9, 25.2, z), (0.6, 1, -0.2 + 0.3 * i), (0.9, -0.5, 0), 0.3, pair=True, sides="ns", lift=14)
     # shoulders: bark, moss over it, a mantle of leaves under it
+    arms = len(p.boxes)
     for at, size, z in (((6.5, 25.0, 0), (4.4, 1.5, 6.4), -20), ((8.4, 23.8, 0), (3.8, 1.5, 7.6), -46), ((9.5, 21.8, 0), (3.4, 1.4, 7.4), -72)):
         k = turned(0, 0, z)
         p.box("bark", at, size, (0, 0, z), True)
@@ -175,6 +176,7 @@ def tree_armour():
     toadstool(p, (8.3, 25.4, 0.3), 0.8, (0.45, 1, 0.1))
     for at, size, out in (((-6.4, 26.2, -1.7), 3.2, (-0.2, 1, -0.6)), ((-8.7, 25.2, -2.9), 2.8, (-0.6, 0.7, -0.7)), ((-8.6, 25.6, 0.2), 2.6, (-0.6, 1, 0))):
         flower(p, at, size, out, DAISY, ("#ffd040", "#d88810"))
+    p.shoulders(arms)
     # a belt of twisted roots
     for s in (-1, 1):
         for i in range(5):

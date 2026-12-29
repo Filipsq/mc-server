@@ -41,6 +41,7 @@ import pl.mchosting.server.api.LobbyService;
 import pl.mchosting.server.api.MinigameService;
 import pl.mchosting.server.api.PlayableGame;
 import pl.mchosting.server.api.PlayerActivity;
+import pl.mchosting.server.api.ResetPlan;
 import pl.mchosting.server.api.UnderConstruction;
 
 /**
@@ -88,6 +89,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private final Panel panel = new Panel(this);
     private final Gazette gazette = new Gazette(this);
     private final Crews crews = new Crews(this);
+    private final Thieves thieves = new Thieves(this);
     private final Lessons lessons = new Lessons(this);
 
     /** The one who comes in now is told the game in another way. */
@@ -99,6 +101,8 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             new Tackle(this),
             // Before the boats: what the crew has bought counts for them.
             crews,
+            // As well: over whom a black flag flies.
+            thieves,
             // Before everything that takes a click: whoever points at an animal wants to feed it.
             strays,
             barters,
@@ -131,6 +135,26 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private int ticks;
     private World world;
     private LobbyService lobby;
+
+    @Override
+    public void onLoad() {
+        // Nothing here is sold for mcoins, so all of it goes. The sea with its islands and maps stays.
+        ResetPlan plan = new ResetPlan(getName())
+                .wipeFiles("gracze/*", "dzienniki rybaków")
+                .wipeFiles("zalogi/*", "załogi")
+                .wipeFiles("zalogi/rozwiazane/*", "załogi")
+                .wipeFiles("korona.json", "korona")
+                .wipeFiles("korona.tmp", "korona")
+                .wipeFiles("wyscigi.json", "rekordy wyścigów")
+                .wipeFiles("wyscigi.tmp", "rekordy wyścigów")
+                .wipeFiles("kronika.json", "gazeta z tawerny")
+                .wipeFiles("kronika.tmp", "gazeta z tawerny")
+                .wipeFiles("polow.json", "gazeta z tawerny")
+                .wipeFiles("polow.tmp", "gazeta z tawerny")
+                .keepOnWorlds("lowisko:mapa", "mapy morza")
+                .keepOnWorlds("lowisko:skarb_*", "mapy morza");
+        getServer().getServicesManager().register(ResetPlan.class, plan, this, ServicePriority.Normal);
+    }
 
     @Override
     public void onEnable() {
@@ -418,6 +442,10 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
 
     Crews crews() {
         return crews;
+    }
+
+    Thieves thieves() {
+        return thieves;
     }
 
     JournalStore journals() {
