@@ -266,6 +266,12 @@ final class Market implements Part, Listener {
         if (journal.isEmpty() || fishing(player)) {
             return;
         }
+        // Whoever is taught to take the boat still looks at the fisherman when they click with it.
+        if (player.getInventory().getHeldItemSlot() == Hotbar.BOAT
+                && game.lessons().teaches(player)) {
+            game.boats().click(player, journal.get(), Hotbar.BOAT);
+            return;
+        }
         if (stand.role() == Isle.Role.KARCZMARZ) {
             game.innkeeper().open(player, journal.get());
             return;

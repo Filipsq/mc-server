@@ -38,10 +38,10 @@ final class Bubble {
     /** Pixels that words may be wide. */
     static final int WIDE = 88;
 
-    private static final String FONT = "lowisko_dymek";
+    static final String FONT = "lowisko_dymek";
 
     /** The four pictures of the cloud: the pen goes back a little after the left ones and to the beginning after the upper two. */
-    private static final String CLOUD = "\uE100\uE011\uE101\uE016\uE015\uE014\uE012\uE102\uE011\uE103";
+    static final String CLOUD = "\uE100\uE011\uE101\uE016\uE015\uE014\uE012\uE102\uE011\uE103";
 
     /** The clock and one pixel of air. */
     private static final String CLOCK = "\uE110\uE001";
@@ -56,6 +56,9 @@ final class Bubble {
     private static final float WORDS = -21 * PIXEL;
 
     private static final float FISH = 24 * PIXEL;
+
+    /** The lower edge of the name over it. */
+    private static final float NAME = 48 * PIXEL;
 
     /** An icon lies this much of its slot above the middle of it (resourcepack/lowisko.py). */
     private static final float LIFT = 1.3f / 16;
@@ -94,16 +97,35 @@ final class Bubble {
     private float scale;
     private int age;
 
+    /** Who speaks, over the cloud; null when everybody knows. */
+    private TextDisplay name;
+
+    /** How many times its usual size it is, how far the words stand higher than usual and how big the picture is then. */
+    private float large = 1;
+
+    private float lift;
+    private float shows = 1;
+
     /** Ticks since it began to close; -1 as long as it is open. */
     private int closing = -1;
 
     /** @param head what it hangs over */
     Bubble(LowiskoPlugin game, Player viewer, Location head, Species wish) {
+        this(game, viewer, head, Version.ZWYKLA.icon(wish, false), slot(FishSize.of(wish.id())));
+    }
+
+    /**
+     * With any picture instead of a fish, see {@link CalfFriend}.
+     *
+     * @param model of the item, without the name of the pack
+     * @param slot blocks that a slot with it would be wide
+     */
+    Bubble(LowiskoPlugin game, Player viewer, Location head, String model, float slot) {
         this.viewer = viewer;
         this.pictures = viewer.hasResourcePack();
         this.place = head;
         this.scale = scale(head);
-        this.slot = slot(FishSize.of(wish.id()));
+        this.slot = slot;
         this.cloud = text(head);
         this.words = text(head);
         this.fish = head.getWorld().spawn(head, ItemDisplay.class, display -> {
@@ -111,8 +133,7 @@ final class Bubble {
             display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.GUI);
             ItemStack item = ItemStack.of(Material.COD);
             if (pictures) {
-                item.editMeta(
-                        meta -> meta.setItemModel(new NamespacedKey("mchosting", Version.ZWYKLA.icon(wish, false))));
+                item.editMeta(meta -> meta.setItemModel(new NamespacedKey("mchosting", model)));
             }
             display.setItemStack(item);
         });
@@ -154,6 +175,24 @@ final class Bubble {
         words.text(all.build());
     }
 
+    /** Bigger, and with room for two lines of big letters: for a lesson, which has to be read on the screen of a phone too. */
+    void roomy(float times) {
+        large = times;
+        lift = 8 * PIXEL;
+        shows = 0.74f;
+        scale = scale(place);
+    }
+
+    /** Over the cloud stands who speaks: for somebody one meets for the first time. */
+    void title(LowiskoPlugin game, String who) {
+        name = text(place);
+        name.setBackgroundColor(Color.fromARGB(200, 18, 26, 46));
+        name.text(Texts.text("<#ffd36b><b> " + who + " "));
+        name.setShadowed(true);
+        size(0.02f, 0);
+        viewer.showEntity(game, name);
+    }
+
     private Component line(Line line) {
         if (!pictures) {
             return Component.text(line.words, TextColor.color(line.colour == INK ? 0xFFFFFF : line.colour));
@@ -165,7 +204,7 @@ final class Bubble {
         return line.clock ? sign(CLOCK, FONT, line.colour).append(own) : own;
     }
 
-    private static Component sign(String signs, String font, int colour) {
+    static Component sign(String signs, String font, int colour) {
         return Component.text(signs, TextColor.color(colour))
                 .font(Key.key("mchosting", font))
                 .shadowColor(ShadowColor.none());
@@ -189,7 +228,7 @@ final class Bubble {
 
     private float scale(Location head) {
         double away = viewer.getEyeLocation().distance(head);
-        return (float) (SCALE * Math.clamp(away / USUAL, 0.7, 6));
+        return (float) (large * SCALE * Math.clamp(away / USUAL, 0.7, 6));
     }
 
     /**
@@ -220,6 +259,9 @@ final class Bubble {
         if (age % 2 == 0 && head.distanceSquared(place) > 1e-5) {
             place = head;
             List.of(cloud, words, fish).forEach(display -> display.teleport(head));
+            if (name != null) {
+                name.teleport(head);
+            }
         }
         return true;
     }
@@ -240,8 +282,11 @@ final class Bubble {
     private void size(float times, int ticks) {
         float all = scale * times;
         pose(cloud, all, 0, 0, all, ticks);
-        pose(words, all, WORDS, 0.02f, all, ticks);
-        pose(fish, all, FISH - slot * LIFT, 0.12f, all * slot, ticks);
+        pose(words, all, WORDS + lift, 0.02f, all, ticks);
+        pose(fish, all, FISH + lift * 0.45f - slot * shows * LIFT, 0.12f, all * slot * shows, ticks);
+        if (name != null) {
+            pose(name, all, NAME, 0.04f, all * 1.15f, ticks);
+        }
     }
 
     private static void pose(Display display, float all, float up, float ahead, float size, int ticks) {
@@ -256,5 +301,8 @@ final class Bubble {
 
     void remove() {
         List.of(cloud, words, fish).forEach(Display::remove);
+        if (name != null) {
+            name.remove();
+        }
     }
 }

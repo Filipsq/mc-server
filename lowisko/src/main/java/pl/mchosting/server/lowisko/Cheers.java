@@ -79,6 +79,10 @@ final class Cheers implements Part {
 
     /** Only our own words, as MiniMessage. */
     void say(Player player, String above, String below, int ticks, Size size) {
+        // One voice at a time: a lesson says itself what is next.
+        if (game.lessons().teaches(player)) {
+            return;
+        }
         Deque<Cheer> line = waiting.computeIfAbsent(player.getUniqueId(), key -> new ArrayDeque<>());
         if (line.size() < MOST) {
             line.add(new Cheer(above, below, ticks, size));

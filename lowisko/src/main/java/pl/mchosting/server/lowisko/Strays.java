@@ -318,6 +318,7 @@ final class Strays implements Part, Listener {
     private void sail(Player player, Journal journal) {
         Vessel vessel = game.boats().steered(player).orElse(null);
         if (vessel == null
+                || game.lessons().teaches(player)
                 || !Sea.open(vessel.hull.x(), vessel.hull.z())
                 || vessel.hull.pace() < 0.02
                         && game.angler(player).filter(Angler::idle).isPresent()) {
@@ -354,7 +355,11 @@ final class Strays implements Part, Listener {
     /** Everybody on an island hears that an animal is there. */
     private void hear(Player player, Journal journal, One one) {
         // Somebody new sells the first fish before anything else calls.
-        if (one.island == null || journal.sold == 0 || !at(player, one.island) || !one.told.add(player.getUniqueId())) {
+        if (one.island == null
+                || journal.sold == 0
+                || game.lessons().teaches(player)
+                || !at(player, one.island)
+                || !one.told.add(player.getUniqueId())) {
             return;
         }
         Sounds.hears(player, new Location(world, one.stray.x, one.stray.y + 0.5, one.stray.z), one.stray.animal);
@@ -409,7 +414,8 @@ final class Strays implements Part, Listener {
 
     /** Whoever has the fish finds the way back also on foot, and a new player the way to the fisherman and the sea. */
     private void guide(Player player, Journal journal) {
-        if (game.boats().aboard(player)
+        if (game.lessons().teaches(player)
+                || game.boats().aboard(player)
                 || player.getInventory().getHeldItemSlot() == Hotbar.MAP
                 || game.angler(player).filter(Angler::idle).isEmpty()) {
             return;

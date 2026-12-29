@@ -87,6 +87,11 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private final Barters barters = new Barters(this);
     private final Panel panel = new Panel(this);
     private final Gazette gazette = new Gazette(this);
+    private final Lessons lessons = new Lessons(this);
+
+    /** The one who comes in now is told the game in another way. */
+    private boolean untold;
+
     private final List<Part> parts = List.of(
             new Mood(this),
             new Breath(this),
@@ -116,6 +121,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             gazette,
             new Boards(this),
             new Benches(this),
+            lessons,
             cheers);
     private JournalStore store;
     private Skins skins;
@@ -287,7 +293,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         parts.forEach(part -> part.open(world));
     }
 
-    private Location start() {
+    Location start() {
         // A little down, so that the float is in sight above the bar of the fight.
         return new Location(world, Harbour.START_X, Harbour.DECK + 1, Harbour.START_Z, Harbour.START_YAW, 10);
     }
@@ -407,6 +413,20 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
 
     Panel panel() {
         return panel;
+    }
+
+    Lessons lessons() {
+        return lessons;
+    }
+
+    /** From the very beginning: at the end of the pier with an empty journal. Whoever is in the hub comes in like that too. */
+    void afresh(Player player) {
+        leave(player.getUniqueId());
+        Journal empty = new Journal();
+        store.save(player.getUniqueId(), empty);
+        untold = true;
+        enter(player, empty);
+        untold = false;
     }
 
     /** How far out a place is. An event brings good fish along, also where only small ones live. */
@@ -581,7 +601,9 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             guard("wejście gracza", () -> part.join(player, journal));
         }
         skins.fetch(player);
-        angler.welcome();
+        if (!untold) {
+            angler.welcome();
+        }
         if (pier.isPresent()) {
             player.sendMessage(
                     Texts.text("<#8fe9ff>Jesteś przy pomoście najbliżej miejsca, gdzie skończyła się wyprawa. "

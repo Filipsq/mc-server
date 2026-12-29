@@ -348,6 +348,15 @@ final class Sounds {
         }
     }
 
+    /** One of the golden arrows of a lesson goes out under the feet; {@code near} is how much of the way is done. */
+    static void arrow(Player player, double near) {
+        vanilla(
+                player,
+                Sound.BLOCK_NOTE_BLOCK_CHIME,
+                0.35f,
+                note(STEPS[(int) Math.min(STEPS.length - 1, near * STEPS.length)]));
+    }
+
     /** Done perfectly: the higher the fish is worth by now, the higher the note. */
     static void perfect(Player player, int step) {
         vanilla(player, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.9f, note(STEPS[step]));

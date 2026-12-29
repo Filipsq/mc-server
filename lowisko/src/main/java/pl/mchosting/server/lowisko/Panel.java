@@ -64,7 +64,7 @@ final class Panel implements Part {
     void show(Player player, boolean on) {
         Board board = boards.get(player.getUniqueId());
         if (board != null) {
-            board.lines.setDisplaySlot(on ? DisplaySlot.SIDEBAR : null);
+            board.lines.setDisplaySlot(on && !game.lessons().hidesBoard(player) ? DisplaySlot.SIDEBAR : null);
         }
     }
 

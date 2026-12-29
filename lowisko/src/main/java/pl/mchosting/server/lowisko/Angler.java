@@ -44,6 +44,9 @@ final class Angler {
     /** Ticks to click after the float went under. */
     private static final int BITE = 32;
 
+    /** Where between the lightest and the heaviest of its kind a fish of a lesson lies. */
+    private static final double LIGHT = 0.1;
+
     /** A click this fast gives a better start. */
     private static final int QUICK = 13;
 
@@ -199,6 +202,30 @@ final class Angler {
     /** Whether the rod has to stay in the hand: without it the line would be gone together with the fish. */
     boolean busy() {
         return phase == Phase.BITE || phase == Phase.FIGHT || phase == Phase.BIG && !duel.loose();
+    }
+
+    /** Whether a fish holds the float under water and waits for the click. */
+    boolean bites() {
+        return phase == Phase.BITE;
+    }
+
+    /** Whoever is being taught does not wait longer than this for the next bite. */
+    void hasten(int most) {
+        if (phase == Phase.WAITING) {
+            left = Math.min(left, most);
+        }
+    }
+
+    /** Whether the float lies in the water and nothing holds it. */
+    boolean floats() {
+        return phase == Phase.WAITING && landed;
+    }
+
+    /** Something else happens first: the next bite comes in exactly so many ticks. */
+    void bitesIn(int ticks) {
+        if (phase == Phase.WAITING) {
+            left = ticks;
+        }
     }
 
     /** Whether the rod is at rest: no line is in the water. */
@@ -376,6 +403,13 @@ final class Angler {
         double yaw = Math.toRadians(water.getYaw());
         water.add(-Math.sin(yaw) * 3, 0, Math.cos(yaw) * 3);
         water.setY(Harbour.SEA + 0.95);
+        gift(species, water);
+    }
+
+    /** The same for one that leaps out of the water at a place of its own. */
+    void gift(Species species, Location water) {
+        reelIn();
+        endShow();
         caught(Fish.of(species, Optional.empty(), random), water, false, Catch.PLAIN, market(species));
     }
 
@@ -573,7 +607,20 @@ final class Angler {
 
     private void decide() {
         before = knack.count();
-        bite = ordered != null ? ordered : swimming();
+        if (ordered != null) {
+            // What is caught out at sea counts as that, also when it was ordered.
+            grounds = grounds();
+            bite = ordered;
+        } else {
+            bite = game.lessons()
+                    .wants(player)
+                    .map(species -> {
+                        grounds = grounds();
+                        // A light one: the first fight with each kind is there to be won.
+                        return Knack.Bite.of(Fish.of(species, Optional.empty(), LIGHT), market(species));
+                    })
+                    .orElseGet(this::swimming);
+        }
     }
 
     /** What is going to take the hook is on its way, and so far it is only a shadow. What lies on the bottom has none. */

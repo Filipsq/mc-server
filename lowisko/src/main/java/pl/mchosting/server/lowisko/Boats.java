@@ -503,7 +503,12 @@ final class Boats implements Part, Deck, Listener {
         if (!sailor.vessel.seated(player)) {
             sailor.vessel.seatAgain(player);
         }
-        if (ticks % 5 == 0 && !sailor.vessel.lent && ticks >= sailor.quiet && !sailor.line && !busy(player)) {
+        if (ticks % 5 == 0
+                && !sailor.vessel.lent
+                && ticks >= sailor.quiet
+                && !sailor.line
+                && !busy(player)
+                && !game.lessons().teaches(player)) {
             player.sendActionBar(Texts.text(reading(player, journal, sailor.vessel)));
         }
     }
@@ -624,6 +629,12 @@ final class Boats implements Part, Deck, Listener {
                 .orElse(0);
     }
 
+    /** Somebody who is being taught gets the boat only as a present, see {@link CaptainLesson}: until then its slot is empty. */
+    void hold(Player player, boolean back) {
+        game.journal(player)
+                .ifPresent(journal -> player.getInventory().setItem(Hotbar.BOAT, back ? null : item(journal)));
+    }
+
     private ItemStack item(Journal journal) {
         ItemStack item = Vessel.item(game, "lodka_" + journal.boat.id());
         Vessel.colour(item, journal.paintwork.colours(journal.boat));
@@ -644,7 +655,9 @@ final class Boats implements Part, Deck, Listener {
             return false;
         }
         Sailor sailor = sailors.get(player.getUniqueId());
-        if (busy(player)) {
+        // Two clicks on the sea would call the tug: whoever is just being taught what the boat is would lose half of
+        // the fish.
+        if (busy(player) || sailor.vessel != null && game.lessons().teaches(player)) {
             return true;
         }
         if (sailor.vessel == null && Lagoon.here(player.getX())) {
@@ -836,7 +849,7 @@ final class Boats implements Part, Deck, Listener {
             return;
         }
         sailor.vessel = vessel;
-        if (!sailor.taught) {
+        if (!sailor.taught && !game.lessons().teaches(player)) {
             sailor.taught = true;
             game.cheers()
                     .word(

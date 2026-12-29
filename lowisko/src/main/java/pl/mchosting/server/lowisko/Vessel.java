@@ -272,6 +272,13 @@ final class Vessel {
         pose(1);
     }
 
+    /** From now on it has so much light of its own, from 0 to 15, whatever the hour is. */
+    void shines(int light) {
+        Display.Brightness bright = new Display.Brightness(light, 15);
+        pieces.forEach(piece -> piece.setBrightness(bright));
+        trophies.forEach(one -> one.display.setBrightness(bright));
+    }
+
     /** These animals sail along now, and nobody else. */
     private void settle(List<Animal> now) {
         mascots.forEach(mascot -> mascot.body.remove());

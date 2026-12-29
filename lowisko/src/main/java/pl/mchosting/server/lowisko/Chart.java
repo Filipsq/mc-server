@@ -140,7 +140,9 @@ final class Chart implements Part, Listener {
 
     /** Both hands hold the map only when the other one is empty. */
     private void hands(Player player, int slot) {
-        player.getInventory().setItemInOffHand(slot == Hotbar.MAP ? null : item());
+        // Somebody who is being taught has enough to look at.
+        boolean free = slot == Hotbar.MAP || game.lessons().teaches(player);
+        player.getInventory().setItemInOffHand(free ? null : item());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -161,8 +163,8 @@ final class Chart implements Part, Listener {
             page.sheet = new ChartSheet(art, ink, journal, sights);
         }
         int now = game.getServer().getCurrentTick() + player.getEntityId();
-        // Nobody finds an island in a borrowed boat: that is what the own ones are for.
-        boolean finds = !game.races().racing(player);
+        // Nobody finds an island in a borrowed boat, and in a lesson something else is told.
+        boolean finds = !game.races().racing(player) && !game.lessons().teaches(player);
         if (finds && now % LOOK == 0 && (page.looked == null || page.looked.distanceSquared(at) > 4)) {
             page.looked = at;
             look(player, journal, page.sheet, at);

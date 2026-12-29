@@ -201,6 +201,39 @@ final class TussleBar {
         pieces.add(new ReelBar.Piece(out.toString(), colour));
     }
 
+    /**
+     * The sign of an order in a story that is no real fight, see {@link StormDream}.
+     *
+     * @param full how much of its ring has the colour, 0 to 1
+     */
+    static List<ReelBar.Piece> sign(Order order, boolean last, double full, int colour) {
+        List<ReelBar.Piece> pieces = new ArrayList<>();
+        pieces.add(new ReelBar.Piece(move(INSET), WHITE));
+        add(pieces, last ? GOLDEN_PLATE : PLATE, WHITE);
+        add(pieces, last ? GOLDEN_KEY : icon(order), WHITE);
+        int left = (int) Math.ceil(full * SEGMENTS);
+        arc(pieces, left, SEGMENTS, DIM);
+        arc(pieces, 0, left, colour);
+        pieces.add(new ReelBar.Piece(move(BOX - INSET), WHITE));
+        return pieces;
+    }
+
+    /** The bar below in such a story: only how strong the fish still is. */
+    static List<ReelBar.Piece> bar(double strength) {
+        List<ReelBar.Piece> pieces = new ArrayList<>();
+        StringBuilder frame = new StringBuilder();
+        for (int i = 0; i * PIECE < BAR; i++) {
+            frame.append((char) (FRAME + i)).append(LEFT_STEP);
+        }
+        pieces.add(new ReelBar.Piece(frame + move(TROUGH_LEFT - BAR), WHITE));
+        int width = (int) Math.round(strength * TROUGH);
+        int colour = strength > 0.66 ? RED : strength > 0.33 ? ORANGE : GREEN;
+        pieces.add(new ReelBar.Piece(slices(width) + move(-width), colour));
+        pieces.add(new ReelBar.Piece(
+                move(BADGE_LEFT - TROUGH_LEFT) + (char) (WORTH + 6) + move(BAR - BADGE_LEFT - BADGE - 1), WHITE));
+        return pieces;
+    }
+
     /** The bar below. */
     static List<ReelBar.Piece> bar(Tussle fight) {
         List<ReelBar.Piece> pieces = new ArrayList<>();

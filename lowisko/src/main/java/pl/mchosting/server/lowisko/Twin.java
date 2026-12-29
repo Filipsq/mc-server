@@ -8,6 +8,7 @@ import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -89,6 +90,16 @@ final class Twin {
 
     Stance stance() {
         return stance;
+    }
+
+    /** From now on it has light of its own, whatever the hour is; from 0 to 15. */
+    void shines(int light) {
+        Display.Brightness bright = new Display.Brightness(light, 15);
+        limbs.values().forEach(one -> one.setBrightness(bright));
+        for (ItemDisplay one : rod) {
+            one.setBrightness(bright);
+        }
+        line.setBrightness(bright);
     }
 
     /** The place between its feet, also while it is on its way. */
