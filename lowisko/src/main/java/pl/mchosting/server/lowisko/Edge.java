@@ -20,6 +20,9 @@ record Edge(double outX, double outZ, double depth, Optional<Water> water) {
     /** So far from the edge of the map the current is as strong as any boat. */
     private static final double SHORE = 14;
 
+    /** So deep into the end of the map even the slowest boat gets, and there the current turns it round. */
+    static final double TURNS = 0.33;
+
     static Optional<Edge> at(double x, double z, Boat boat) {
         if (Lagoon.here(x)) {
             return Optional.empty(); // the quays are the edge there
@@ -44,6 +47,22 @@ record Edge(double outX, double outZ, double depth, Optional<Water> water) {
             return Optional.of(new Edge(least == west ? 1 : -1, 0, depth, Optional.empty()));
         }
         return Optional.of(new Edge(0, least == north ? 1 : -1, depth, Optional.empty()));
+    }
+
+    /** Whether the map ends here; else there are only waters that this boat is not built for. */
+    boolean ends() {
+        return water.isEmpty();
+    }
+
+    /** Where one looks on the way back, counted as the game does: 0 is south and 90 west. */
+    float back() {
+        return (float) Math.toDegrees(Math.atan2(-outX, outZ));
+    }
+
+    /** What a captain reads at the end of the map: also where the islands are. */
+    String words() {
+        String side = outX != 0 ? outX < 0 ? "na zachodzie" : "na wschodzie" : outZ < 0 ? "na północy" : "na południu";
+        return "Prąd zawraca łódkę. Wyspy są " + side + ".";
     }
 
     /** The cheapest boat for a water, to tell a player what helps. */

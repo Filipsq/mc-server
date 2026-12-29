@@ -47,8 +47,19 @@ final class Journal {
         }
     }
 
-    /** Somewhere on the sea. */
-    record Place(int x, int z) {}
+    /**
+     * Somewhere on the sea, where a player has stopped to play.
+     *
+     * @param boat the own boat they were the captain of there
+     * @param yaw where its bow looked
+     */
+    record Place(int x, int z, Optional<Boat> boat, int yaw) {
+
+        /** On foot, or as a guest. */
+        Place(int x, int z) {
+            this(x, z, Optional.empty(), 0);
+        }
+    }
 
     /**
      * A journal as it was read.
@@ -573,6 +584,10 @@ final class Journal {
             JsonObject at = new JsonObject();
             at.addProperty("x", place.x());
             at.addProperty("z", place.z());
+            place.boat().ifPresent(boat -> {
+                at.addProperty("boat", id(boat));
+                at.addProperty("yaw", place.yaw());
+            });
             out.add("left", at);
         });
         return out.toString();
@@ -722,7 +737,8 @@ final class Journal {
             Parts at = new Parts(parts.object("left"));
             int x = (int) at.whole("x", Sea.WEST, Sea.EAST, 0);
             int z = (int) at.whole("z", Sea.NORTH, Sea.SOUTH, 0);
-            journal.left = Optional.of(new Place(x, z));
+            int yaw = (int) at.whole("yaw", -180, 180, 0);
+            journal.left = Optional.of(new Place(x, z, at.one("boat", Boat.class), yaw));
             parts.repaired += at.repaired;
         }
         parts.repaired += feast.repaired + hoard.repaired + home.repaired + pantry.repaired + paintwork.repaired;

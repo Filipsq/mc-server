@@ -74,7 +74,7 @@ final class Yard {
         for (int[] chunk : chunks()) {
             asked++;
             world.getChunkAtAsync(chunk[0], chunk[1]).thenAccept(got -> {
-                got.addPluginChunkTicket(game);
+                game.kept().hold(chunk[0], chunk[1]);
                 loaded++;
             });
         }
@@ -317,7 +317,7 @@ final class Yard {
     }
 
     private void letGo() {
-        chunks().forEach(chunk -> world.removePluginChunkTicket(chunk[0], chunk[1], game));
+        chunks().forEach(chunk -> game.kept().release(chunk[0], chunk[1]));
         asked = 0;
         loaded = 0;
     }
@@ -342,7 +342,6 @@ final class Yard {
 
     void close() {
         clear();
-        world.removePluginChunkTickets(game);
     }
 
     /** The stage that stands, or -1 while nobody knows. */

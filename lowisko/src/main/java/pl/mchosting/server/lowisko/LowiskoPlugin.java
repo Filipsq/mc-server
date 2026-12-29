@@ -8,7 +8,6 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -66,9 +65,17 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private final Set<UUID> arriving = new HashSet<>();
     private final Map<UUID, Integer> swimming = new HashMap<>();
 
-    /** Where every player was a tick ago: whoever is taken to another world is there already when the game hears of it. */
-    private final Map<UUID, Location> lately = new HashMap<>();
+    /**
+     * Where a player is, and in which boat of their own.
+     *
+     * @param yaw where its bow looks
+     */
+    private record Lately(double x, double z, Optional<Boat> boat, double yaw) {}
 
+    /** The same for every player a tick ago: whoever is taken to another world is there already when the game hears of it. */
+    private final Map<UUID, Lately> lately = new HashMap<>();
+
+    private final Kept kept = new Kept(this);
     private final Boats boats = new Boats(this);
     private final Giants giants = new Giants(this);
     private final Cheers cheers = new Cheers(this);
@@ -91,6 +98,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private final Crews crews = new Crews(this);
     private final Thieves thieves = new Thieves(this);
     private final List<Part> parts = List.of(
+            kept,
             new Mood(this),
             new Breath(this),
             new Tackle(this),
@@ -101,9 +109,10 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             // Before everything that takes a click: whoever points at an animal wants to feed it.
             strays,
             barters,
+            // As well: whoever points at a boat beside the pier wants to step in, whatever they hold.
+            boats,
             groundbaits,
             new Creel(this),
-            boats,
             races,
             giants,
             chart,
@@ -367,6 +376,10 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return boats;
     }
 
+    Kept kept() {
+        return kept;
+    }
+
     Giants giants() {
         return giants;
     }
@@ -527,21 +540,23 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         }
         Location at = player.getLocation();
         if (isHere(player.getWorld())) {
-            lately.put(player.getUniqueId(), at);
+            lately.put(player.getUniqueId(), now(player));
         }
         boolean far = !Sea.sailed(at.getX(), at.getZ()) || at.getY() < 0;
         if (!boats.aboard(player) && (wet > SWIM || far)) {
             swimming.remove(player.getUniqueId());
-            player.teleport(ashore(at));
+            player.teleport(pier(Ports.ashore(journals.get(player.getUniqueId()), at.getX(), at.getZ())));
         }
     }
 
-    /** The nearest pier. */
-    private Location ashore(Location from) {
-        return Sea.docks(from.getX()).stream()
-                .min(Comparator.comparingDouble(dock -> Math.hypot(dock.x() - from.getX(), dock.z() - from.getZ())))
-                .map(dock -> new Location(world, dock.x(), dock.y(), dock.z(), dock.yaw(), 10))
-                .orElseGet(this::start);
+    private Lately now(Player player) {
+        return boats.steered(player)
+                .map(own -> new Lately(own.hull.x(), own.hull.z(), Optional.of(own.boat), own.hull.yaw()))
+                .orElseGet(() -> new Lately(player.getX(), player.getZ(), Optional.empty(), 0));
+    }
+
+    private Location pier(Isle.Dock dock) {
+        return new Location(world, dock.x(), dock.y(), dock.z(), dock.yaw(), 10);
     }
 
     @Override
@@ -576,16 +591,30 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         }
         arriving.add(playerId);
         store.read(playerId, journal -> {
-            arriving.remove(playerId);
-            if (!player.isOnline() || !lobby.isInLobby(playerId)) {
+            Optional<Journal.Place> left = journal.flatMap(known -> known.left);
+            if (left.isEmpty()) {
+                arrive(player, journal);
                 return;
             }
-            if (journal.isEmpty()) {
-                player.sendMessage(Texts.text("<red>Nie udało się wczytać Twojego dziennika. Spróbuj za chwilę."));
-                return;
-            }
-            enter(player, journal.get());
+            // The land there comes first: else nobody could see whether a boat still has room.
+            openWorld();
+            Location to = back(journal.get(), left.get());
+            kept.around(to.getX(), to.getZ(), 32, () -> arrive(player, journal));
         });
+    }
+
+    /** Everything is there; somebody may have gone away again meanwhile. */
+    private void arrive(Player player, Optional<Journal> journal) {
+        UUID playerId = player.getUniqueId();
+        arriving.remove(playerId);
+        if (!player.isOnline() || !lobby.isInLobby(playerId)) {
+            return;
+        }
+        if (journal.isEmpty()) {
+            player.sendMessage(Texts.text("<red>Nie udało się wczytać Twojego dziennika. Spróbuj za chwilę."));
+            return;
+        }
+        enter(player, journal.get());
     }
 
     @Override
@@ -604,9 +633,9 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         }
         player.closeInventory();
         openWorld();
-        // Fish on board are not carried to the port by leaving the game: the way goes on where it ended.
-        Optional<Location> pier = journal.left.map(place -> ashore(new Location(world, place.x(), 0, place.z())));
-        if (!player.teleport(pier.orElseGet(this::arrival))) {
+        // Leaving the game is no free way to the port: the voyage goes on where it ended.
+        Optional<Journal.Place> left = journal.left;
+        if (!player.teleport(left.map(place -> back(journal, place)).orElseGet(this::arrival))) {
             return;
         }
         journal.left = Optional.empty();
@@ -622,12 +651,28 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             guard("wejście gracza", () -> part.join(player, journal));
         }
         skins.fetch(player);
+        left.ifPresent(place -> goesOn(player, journal, place));
         angler.welcome();
-        if (pier.isPresent()) {
-            player.sendMessage(
-                    Texts.text("<#8fe9ff>Jesteś przy pomoście najbliżej miejsca, gdzie skończyła się wyprawa. "
-                            + "<white>W plecaku czeka " + Words.fish(journal.net.size()) + "."));
+    }
+
+    /** Where somebody is put who comes back to a voyage: to their boat, or to a pier they know. */
+    private Location back(Journal journal, Journal.Place place) {
+        return Ports.boat(journal, place).isPresent()
+                ? new Location(world, place.x() + 0.5, Vessel.WATER, place.z() + 0.5, place.yaw(), 8)
+                : pier(Ports.nearest(journal, place.x(), place.z()));
+    }
+
+    private void goesOn(Player player, Journal journal, Journal.Place place) {
+        Optional<Boat> boat = Ports.boat(journal, place);
+        boolean sails = boat.isPresent() && boats.goesOn(player, journal, boat.get(), place);
+        if (boat.isPresent() && !sails) {
+            player.teleport(pier(Ports.nearest(journal, place.x(), place.z())));
         }
+        String words = sails
+                ? "<#8fe9ff>Płyniesz dalej stąd, gdzie skończyła się wyprawa."
+                : "<#8fe9ff>Jesteś w najbliższym porcie, który już znasz.";
+        String fish = journal.net.isEmpty() ? "" : " <white>W plecaku czeka " + Words.fish(journal.net.size()) + ".";
+        player.sendMessage(Texts.text(words + fish));
     }
 
     /** A fish is out of the water: gives what is due for it. */
@@ -707,20 +752,12 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         guard("wyjście z łowienia", angler::leave);
         Player player = Objects.requireNonNull(getServer().getPlayer(playerId));
         Journal journal = journals.get(playerId);
-        journal.left = place(Optional.ofNullable(lately.remove(playerId)).orElseGet(player::getLocation), journal);
+        Lately last = Optional.ofNullable(lately.remove(playerId)).orElseGet(() -> now(player));
+        journal.left = Ports.left(journal, last.x(), last.z(), last.boat(), last.yaw());
         for (Part part : parts) {
             guard("wyjście gracza", () -> part.leave(player));
         }
         store.save(playerId, journals.remove(playerId));
-    }
-
-    /** Where somebody with fish on board stops playing, if there is a way left to sail. */
-    private static Optional<Journal.Place> place(Location at, Journal journal) {
-        return journal.net.isEmpty()
-                        || !Sea.inside(at.getX(), at.getZ())
-                        || !Sea.open(at.getX(), at.getZ()) && Sea.zone(at.getX(), at.getZ()) == Island.PORT
-                ? Optional.empty()
-                : Optional.of(new Journal.Place(at.getBlockX(), at.getBlockZ()));
     }
 
     @Override

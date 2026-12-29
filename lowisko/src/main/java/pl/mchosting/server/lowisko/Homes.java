@@ -17,6 +17,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
+import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -92,6 +93,9 @@ final class Homes implements Part, Listener {
     /** Who clicked at glass or a post right now, so that the same click does not throw the line too. */
     private final Map<UUID, Integer> clicked = new HashMap<>();
 
+    /** Who has read how to get back to the port. */
+    private final Set<UUID> told = new HashSet<>();
+
     private World world;
     private int now;
 
@@ -144,6 +148,7 @@ final class Homes implements Part, Listener {
         }
         arrivals.removeIf(one -> one.player.equals(player.getUniqueId()));
         clicked.remove(player.getUniqueId());
+        told.remove(player.getUniqueId());
         found(player.getUniqueId());
         quicker(player, false);
     }
@@ -410,6 +415,23 @@ final class Homes implements Part, Listener {
         walk(player, settlement -> Innkeeper.guest(world, settlement), "Idziemy do tawerny...", "Tawerna");
     }
 
+    /** Out of the settlement and back to the port, without the boat. */
+    void away(Player player) {
+        if (Lagoon.here(player.getX()) && !fishes(player)) {
+            game.boats().home(player);
+        }
+    }
+
+    /** Whoever has come on foot does not see the gate they could sail out through, so once they read how to get back. */
+    private void wayOut(Player player) {
+        if (told.add(player.getUniqueId())) {
+            player.sendMessage(Texts.text(
+                            "<#8fe9ff>Jesteś w osadzie graczy. <white>Do portu wracasz przez Gospodarza na rynku albo tu: ")
+                    .append(Texts.text("<yellow><b>[Wróć do portu]")
+                            .clickEvent(ClickEvent.runCommand("/lowisko port"))));
+        }
+    }
+
     /** Whether a player has to finish something at sea first; says what it is. */
     private boolean fishes(Player player) {
         if (game.angler(player).filter(Angler::busy).isPresent()) {
@@ -441,6 +463,7 @@ final class Homes implements Part, Listener {
         player.teleportAsync(place.apply(settlement)).thenAccept(there -> {
             if (there) {
                 game.cheers().word(player, "", "<#ffd36b>" + name, 40);
+                wayOut(player);
             }
         });
     }
@@ -497,6 +520,7 @@ final class Homes implements Part, Listener {
                 ready.sendActionBar(
                         Texts.text("<white>Dom gracza <#ffd36b><nick>", Placeholder.unparsed("nick", tenant.name)));
             }
+            wayOut(ready);
         });
     }
 
@@ -611,6 +635,20 @@ final class Homes implements Part, Listener {
                         meet(player);
                     } else {
                         player.sendMessage(Texts.text("<red>Najpierw wejdź na łowisko: <yellow>/lowisko"));
+                    }
+                    return 1;
+                }),
+                Commands.literal("port").executes(context -> {
+                    Player player =
+                            (Player) Objects.requireNonNull(context.getSource().getExecutor());
+                    if (!game.isPlaying(player.getUniqueId())) {
+                        player.sendMessage(Texts.text("<red>Najpierw wejdź na łowisko: <yellow>/lowisko"));
+                    } else if (Lagoon.here(player.getX())) {
+                        away(player);
+                    } else {
+                        player.sendMessage(
+                                Texts.text("<yellow>Stąd wracasz łódką. <white>Na wodzie kliknij nią dwa razy, "
+                                        + "a holownik zabierze Cię do portu."));
                     }
                     return 1;
                 }),

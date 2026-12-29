@@ -166,7 +166,11 @@ final class WindowArtTest {
     void theRacesFitTheirWindow() {
         for (Track track : Track.values()) {
             fits(WindowArt.Size.M, track.label, NAME);
-            fits(WindowArt.Size.S, "Potrzebna łódka: " + Edge.helps(track.island.water).label, NAME);
+            for (RaceLock lock : RaceLock.values()) {
+                if (lock != RaceLock.BEFORE || track != Track.PORT) {
+                    fits(WindowArt.Size.S, lock.line(track), NAME);
+                }
+            }
         }
         Journal journal = new Journal();
         fits(WindowArt.Size.S, RaceWindow.golds(journal), PLATE);

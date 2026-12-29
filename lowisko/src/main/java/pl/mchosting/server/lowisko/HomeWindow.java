@@ -83,7 +83,11 @@ final class HomeWindow extends Window {
         art.middle(WindowArt.Size.M, 113, 51.5, "Akwarium", WindowArt.WHITE);
         art.picture("pol_niebieski", 107, 79);
         art.middle(WindowArt.Size.M, 113, 105.5, "Odwiedź", WindowArt.WHITE);
-        art.picture("dwa_zielony", 107, 133).picture("w_prawo", 109, 153.25);
+        if (torn()) {
+            art.picture("karta_niezwykla", 107, 133.25).picture("karta", 107, 151.25);
+        } else {
+            art.picture("dwa_zielony", 107, 133).picture("w_prawo", 109, 153.25);
+        }
         art.picture("notatka", 128, 7);
         notes(art, next);
     }
@@ -157,33 +161,53 @@ final class HomeWindow extends Window {
             sound(Sound.UI_BUTTON_CLICK, 1.2f);
             new VisitWindow(game, player, journal, 0).open();
         });
-        boolean there = game.homes().athome(player);
-        for (int slot = 52; slot <= 53; slot++) {
-            sail(slot, there);
+        if (torn()) {
+            home(52, false);
+            port(53, false);
+        } else if (game.homes().athome(player)) {
+            port(52, false);
+            port(53, true);
+        } else {
+            home(52, false);
+            home(53, true);
         }
     }
 
-    /** Home, or back to the port: one button with a picture and an arrow. */
-    private void sail(int slot, boolean there) {
-        if (slot > 52 && !pictures) {
+    /** Whether there are two ways from here: somewhere in the settlement one can go home and back to the port. */
+    private boolean torn() {
+        return Lagoon.here(player.getX()) && !game.homes().athome(player);
+    }
+
+    /** @param rest the second half of a wide button, with the arrow on it */
+    private void home(int slot, boolean rest) {
+        if (rest && !pictures) {
             return;
         }
         put(
                 slot,
                 icon(
-                        slot > 52
-                                ? "gui/blank"
-                                : there ? "lowisko/ikona_plotka" : "lowisko/dom_" + Math.max(1, journal.home.stage),
+                        rest ? "gui/blank" : "lowisko/dom_" + Math.max(1, journal.home.stage),
                         Material.OAK_BOAT,
-                        there ? "<yellow><b>Wróć do portu" : "<#6beb6b><b>Płyń do domu",
-                        there ? "<gray>Holownik już czeka." : "<gray>Od razu, bez łódki."),
+                        "<#6beb6b><b>" + (Lagoon.here(player.getX()) ? "Do domu" : "Płyń do domu"),
+                        "<gray>Od razu, bez łódki."),
+                () -> game.homes().visit(player, player.getUniqueId()));
+    }
+
+    private void port(int slot, boolean rest) {
+        if (rest && !pictures) {
+            return;
+        }
+        put(
+                slot,
+                icon(
+                        rest ? "gui/blank" : "gui/back",
+                        Material.OAK_DOOR,
+                        "<yellow><b>Wróć do portu",
+                        "<gray>Holownik już czeka.",
+                        "<gray>Działa też komenda <white>/lowisko port"),
                 () -> {
-                    if (there) {
-                        player.closeInventory();
-                        game.boats().home(player);
-                    } else {
-                        game.homes().visit(player, player.getUniqueId());
-                    }
+                    player.closeInventory();
+                    game.homes().away(player);
                 });
     }
 

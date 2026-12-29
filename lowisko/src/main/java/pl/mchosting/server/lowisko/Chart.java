@@ -271,7 +271,7 @@ final class Chart implements Part, Listener {
                 }
             });
             for (Player other : player.getWorld().getPlayers()) {
-                if (other != player && pages.containsKey(other.getUniqueId())) {
+                if (other != player && pages.containsKey(other.getUniqueId()) && !Lagoon.here(other.getX())) {
                     Location at = other.getLocation();
                     marks.addCursor(
                             game.thieves().flag(other) > 0
@@ -282,12 +282,22 @@ final class Chart implements Part, Listener {
             for (Stray stray : game.strays().known(player)) {
                 marks.addCursor(cursor(stray.x, stray.z, 180, MapCursor.Type.RED_X));
             }
-            marks.addCursor(cursor(player.getLocation(), MapCursor.Type.PLAYER));
+            marks.addCursor(own(player));
             game.occasions()
                     .told()
                     .ifPresent(event -> marks.addCursor(
                             cursor(event.spot().x(), event.spot().z(), 180, MapCursor.Type.TARGET_POINT)));
             canvas.setCursors(marks);
+        }
+
+        /** Where the player is. The settlements lie far away from this sea, so there it is a flag at their gate. */
+        private static MapCursor own(Player player) {
+            if (!Lagoon.here(player.getX())) {
+                return cursor(player.getLocation(), MapCursor.Type.PLAYER);
+            }
+            MapCursor gate = cursor(Gates.PORT_X, Gates.PORT_Z, 180, MapCursor.Type.BANNER_LIME);
+            gate.caption(Texts.text("<white>Jesteś w osadzie"));
+            return gate;
         }
 
         private static MapCursor cursor(Location at, MapCursor.Type type) {
