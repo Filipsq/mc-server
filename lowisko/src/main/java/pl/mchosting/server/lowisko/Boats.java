@@ -682,6 +682,7 @@ final class Boats implements Part, Deck, Listener {
         boolean tips = captain && !vessel.dive.down();
         return Instruments.line(
                         hull.x(), hull.z(), hull.yaw(), player.getYaw(), hull.pace(), journal.sights, goal, tips)
+                + Instruments.black(game.thieves().flag(player))
                 + (captain ? Feats.words(vessel, vessel.crew().size()).orElse("") : "")
                 + (captain && journal.can(Skill.ZRYW)
                         ? Instruments.sprint(
@@ -838,9 +839,9 @@ final class Boats implements Part, Deck, Listener {
     }
 
     /** A line above the hotbar that the instruments leave alone for a while. */
-    void tell(Player player, String words) {
+    void tell(Player player, String words, TagResolver... with) {
         sailors.get(player.getUniqueId()).quiet = ticks + SURE;
-        player.sendActionBar(Texts.text(words));
+        player.sendActionBar(Texts.text(words, with));
     }
 
     /** Puts the boat of a player into the water next to them and the player into it. */

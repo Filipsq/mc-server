@@ -159,7 +159,7 @@ final class BannerWindow extends Window {
         }
         ItemStack flag = flag(
                 "wielka_flaga",
-                new Dress.Flag(now, crew.perks().golden()),
+                Dress.Flag.of(now, crew.perks().golden()),
                 Texts.item("<#ffd36b><b><name>", Placeholder.unparsed("name", crew.name())),
                 List.of());
         for (int slot : BIG) {

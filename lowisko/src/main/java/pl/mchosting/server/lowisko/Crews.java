@@ -240,6 +240,11 @@ final class Crews implements Part {
         return kin;
     }
 
+    /** Whether one never takes anything from another: they are friends or of one crew, or were it a short time ago. */
+    boolean close(UUID one, UUID other) {
+        return !kin(one, other).contains(Kin.OBCY) || roster != null && roster.parted(one, other, seconds());
+    }
+
     /** The people of a crew who play right now. */
     Set<UUID> playing(Crew crew) {
         return crew.members().keySet().stream().filter(game::isPlaying).collect(Collectors.toSet());

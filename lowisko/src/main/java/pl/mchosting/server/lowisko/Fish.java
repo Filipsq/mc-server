@@ -80,7 +80,11 @@ record Fish(Species species, double kilograms, Optional<Mutation> mutation) {
     }
 
     String model(String part) {
-        return "lowisko/" + species.id() + "_" + part
-                + mutation.map(kind -> "_" + kind.id()).orElse("");
+        return "lowisko/" + part(part);
+    }
+
+    /** The name of a part of its model in the folder of the game. */
+    String part(String part) {
+        return species.id() + "_" + part + mutation.map(kind -> "_" + kind.id()).orElse("");
     }
 }

@@ -517,6 +517,30 @@ Gracze mogą wymieniać się zwierzakami, rybami i muszelkami. Mcoiny ani trofea
 
 Zasady są w `Barter` bez niczego z Bukkit. `BarterTest` robi 400 losowych wymian i sprawdza, że po każdej jest dokładnie tyle samo zwierzaków, ryb i muszelek co przed nią.
 
+## Kradzież ryb
+
+Na głębinie, czyli ponad 200 kratek od wysp, można zaczepić wędką kogoś w innej łódce i wyrwać mu jedną rybę. Wybrał to Fiq 29.12: „Każdy na głębinie”.
+
+1. **Zarzuć na kogoś.** Spławik, który trafi w gracza w innej łódce, zaczepia się o niego. Obie osoby to widzą i słyszą. Prawy przycisk szarpie, lewy puszcza, a po 5 sekundach żyłka puszcza sama. Żyłka leci najwyżej 12 kratek, więc trzeba podpłynąć blisko.
+2. **Wypada ryba.** Jedna, losowa z plecaka i ładowni. Spada do wody tam, gdzie wędką dorzuci i złodziej, i właściciel (`Booty.falls`, a `BootyFallsTest` sprawdza to dla każdej pary łódek).
+3. **Kto pierwszy?** Ryba pluska się 15 sekund w złotym kręgu i ma ją ten, czyj spławik pierwszy tam wpadnie, także ktoś trzeci. Złodziejowi na 2,5 sekundy plącze się żyłka, więc właściciel ma prawdziwą szansę. Znajomy, ktoś z załogi albo z łódki właściciela wyciąga rybę dla niego. Gdy nikt nie zdąży, ryba odpływa.
+4. **Czarna flaga.** Przez 10 minut wisi na maszcie złodzieja, nad nim jest napis z czasem, a na mapie każdy widzi czaszkę. Wyjście z gry jej nie zdejmuje. Komu wisi, temu też można wyrwać rybę, i to bez własnej czarnej flagi.
+
+Kradziona ryba jest warta połowę ceny. Nie liczy się do albumu, klasera ani rekordów, a jej wartość wchodzi w dzienny limit z „Wymiany”.
+
+Bezpieczne są:
+
+- ryby z gwiazdką i te odłożone dla zwierzaka albo na zamówienie w tawernie,
+- wszyscy przy wyspach, w portach i w osadzie, na wyścigach, do 50 kratek od eventu i przy Otchłani, gdy przypływa Lewiatan,
+- znajomi, załoga (jeszcze 24 godziny po odejściu) i wszyscy w tej samej łódce,
+- nowi gracze: kto nie dopłynął jeszcze do Zamarzniętego Fiordu, tego nikt nie zaczepi, ale on też nikogo,
+- kto właśnie walczy z rybą, wymienia się z kimś albo jest pod wodą,
+- kto przed chwilą stracił rybę: 15 minut spokoju, a z czarną flagą 2 minuty. Tę samą osobę można zaczepić raz na godzinę.
+
+Gdy serwer się zatrzymuje, ryba z wody wraca do właściciela. W konsoli zostaje linijka „Kradzież: … wyrywa graczowi … rybę …”.
+
+Zasady są w `Theft` i `Outlaws`, ryba w wodzie w `Booty` i `BootyAct`, napis nad złodziejem w `FlagSign`, a z grą łączy to `Thieves`. Krąg robi `resourcepack/lowisko_events.py`, czaszkę na fladze `lowisko_crew.py`, a znak na mapie `lowisko_map.py`.
+
 ## Eventy na morzu
 
 Co pół godziny, kwadrans po pełnej i kwadrans przed pełną, na morzu dzieje się coś, na co warto popłynąć. Event trwa 8 minut i zawsze wypada z dala od godziny Lewiatana. Miejsc jest dziesięć, po dwa przy każdej wyspie, i na każde da się dopłynąć nawet tratwą z najbliższej przystani (najdłużej około 2 minut).
@@ -789,6 +813,7 @@ Drzewko otwiera też komenda `/lowisko drzewko`. Komendy do prób, tylko dla Wł
 - `/lowisko poziom latwy|sredni|trudny`: trudność holu,
 - `/lowisko event lawica|galeon|gwiazdy|wir [sekundy]`: event w miejscu najbliższym gracza. Zaczyna się po 5 sekundach albo po podanej liczbie sekund (0–120; `120` pokaże też zapowiedź). Przesuwa zegar eventów dla całego serwera do restartu,
 - `/lowisko event koniec`: kończy ten, który trwa,
+- `/lowisko kradziez ryba`: ryba wpada do wody przed graczem i czeka na pierwszy spławik, żeby obejrzeć to w pojedynkę; `/lowisko kradziez flaga [minuty]` wywiesza czarną flagę, a `0` ją zdejmuje,
 - `/lowisko mapa`: butelka z mapą skarbu, a `/lowisko mapa zaprowadz` przenosi na krzyżyk pierwszej mapy,
 - `/lowisko etap <0-10>`: etap domu za darmo,
 - `/lowisko zaneta`: po 10 porcji każdej zanęty i cały sprzęt do rzucania,
@@ -796,4 +821,4 @@ Drzewko otwiera też komenda `/lowisko drzewko`. Komendy do prób, tylko dla Wł
 
 Bez uprawnień działają `/lowisko dom`, `/lowisko odwiedz`, `/lowisko rynek`, `/lowisko skarby`, `/lowisko wyscig`, `/lowisko maluj`, `/lowisko tawerna`, `/lowisko trofea`, `/lowisko zwierzaki`, `/lowisko statystyki` i `/lowisko wymiana [nick]`.
 
-Testy pilnują między innymi, że: przy zwykłym internecie da się złowić każdą rybę (`ReelTest`, `TussleTest`), znaki walki mieszczą się na ekranie, a paczka ma je wszystkie (`TussleBarTest`), każda ryba ma cień, a cięższa większy (`ShadeTest`), postać na łódce stoi na pokładzie i ma którędy tam dobiec (`BoatLookTest`), po wygranej jej dłoń jest dokładnie tam, gdzie ogon ryby (`CheerTest`), do każdego miejsca łowienia, sprzedawcy i odkrycia da się dojść, a statek przepłynie z Portu na każdą wyspę (`HarbourTest`), łódka nie przepływa przez pomosty (`HullTest`), wielka ryba nie wchodzi w żadną z łódek (`ClearanceTest`), umiejętności łódek robią to, co mówią ich opisy, a sieć trawlera nie zarabia za dużo (`TraitTest`), każdą trasę wyścigu da się przepłynąć bez dotknięcia lądu, a czasy medali do niej pasują (`TrackTest`), znaki na mapie się nie zasłaniają (`ChartTest`; obrazki w `lowisko/build/mapa`), umiejętności działają tak, jak mówią ich opisy (`SkillTest`, `ReelTest`, `KnackTest`), do każdego skarbu da się dojść i dokopać (`TreasureTest`), stado ptaków nigdy nie krąży przy brzegu ani nad czymś, co wystaje z wody (`FlockTest`), każda zanęta opłaca się na swojej wyspie (`GroundbaitTest`), zamówienia w tawernie da się zrobić w kilka minut łowienia (`TavernTest`), trofea są coraz lepsze i nie robią z nikogo niepokonanego (`TrophyTest`), okno statystyk pokazuje te same liczby, którymi liczy gra (`GainsTest`), do każdego miejsca, w którym siada zwierzak, da się dojść, a rybę, której chce, da się złowić na czas (`StrayTest`), wszystko, co o nim piszemy, mieści się w dymku i na tablicy (`ErrandTest`), żaden zwierzak nie zasłania widoku na łódce (`AnimalTest`), przy wymianie nic nie ginie i nic się nie podwaja (`BarterTest`), domy nie wchodzą na siebie, do każdego z nich da się dojść pieszo z rynku (`LagoonTest`, `HouseTest`), każda łódka dopływa z bramy na każde z 54 miejsc i niczego nie dotyka (`MarinaTest`), a każda ryba, wędka i łódka ma model w paczce.
+Testy pilnują między innymi, że: przy zwykłym internecie da się złowić każdą rybę (`ReelTest`, `TussleTest`), znaki walki mieszczą się na ekranie, a paczka ma je wszystkie (`TussleBarTest`), każda ryba ma cień, a cięższa większy (`ShadeTest`), postać na łódce stoi na pokładzie i ma którędy tam dobiec (`BoatLookTest`), po wygranej jej dłoń jest dokładnie tam, gdzie ogon ryby (`CheerTest`), do każdego miejsca łowienia, sprzedawcy i odkrycia da się dojść, a statek przepłynie z Portu na każdą wyspę (`HarbourTest`), łódka nie przepływa przez pomosty (`HullTest`), wielka ryba nie wchodzi w żadną z łódek (`ClearanceTest`), umiejętności łódek robią to, co mówią ich opisy, a sieć trawlera nie zarabia za dużo (`TraitTest`), każdą trasę wyścigu da się przepłynąć bez dotknięcia lądu, a czasy medali do niej pasują (`TrackTest`), znaki na mapie się nie zasłaniają (`ChartTest`; obrazki w `lowisko/build/mapa`), umiejętności działają tak, jak mówią ich opisy (`SkillTest`, `ReelTest`, `KnackTest`), do każdego skarbu da się dojść i dokopać (`TreasureTest`), stado ptaków nigdy nie krąży przy brzegu ani nad czymś, co wystaje z wody (`FlockTest`), każda zanęta opłaca się na swojej wyspie (`GroundbaitTest`), zamówienia w tawernie da się zrobić w kilka minut łowienia (`TavernTest`), trofea są coraz lepsze i nie robią z nikogo niepokonanego (`TrophyTest`), okno statystyk pokazuje te same liczby, którymi liczy gra (`GainsTest`), do każdego miejsca, w którym siada zwierzak, da się dojść, a rybę, której chce, da się złowić na czas (`StrayTest`), wszystko, co o nim piszemy, mieści się w dymku i na tablicy (`ErrandTest`), żaden zwierzak nie zasłania widoku na łódce (`AnimalTest`), przy wymianie nic nie ginie i nic się nie podwaja (`BarterTest`), ryba zaczepionej osoby spada tam, gdzie dorzucą obie strony (`BootyFallsTest`), domy nie wchodzą na siebie, do każdego z nich da się dojść pieszo z rynku (`LagoonTest`, `HouseTest`), każda łódka dopływa z bramy na każde z 54 miejsc i niczego nie dotyka (`MarinaTest`), a każda ryba, wędka i łódka ma model w paczce.
