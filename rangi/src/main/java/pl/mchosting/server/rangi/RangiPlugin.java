@@ -6,6 +6,7 @@ import java.util.List;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import pl.mchosting.server.api.RankService;
+import pl.mchosting.server.api.ResetPlan;
 
 /**
  * Player ranks (Owner, Admin, Moderator...): the tag in chat, above the head and in Tab, the
@@ -18,6 +19,14 @@ public final class RangiPlugin extends JavaPlugin {
 
     private RankStore store;
     private Ranks ranks;
+
+    @Override
+    public void onLoad() {
+        ResetPlan plan = new ResetPlan(getName())
+                .keepFiles("rangi.txt", "rangi")
+                .wipeFiles("rangi.txt.tmp", "niedokończone zapisy");
+        getServer().getServicesManager().register(ResetPlan.class, plan, this, ServicePriority.Normal);
+    }
 
     @Override
     public void onEnable() {

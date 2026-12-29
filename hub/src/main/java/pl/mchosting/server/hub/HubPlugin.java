@@ -13,6 +13,7 @@ import pl.mchosting.server.api.ActivitySource;
 import pl.mchosting.server.api.LobbyService;
 import pl.mchosting.server.api.ParkourCourses;
 import pl.mchosting.server.api.ProfileService;
+import pl.mchosting.server.api.ResetPlan;
 
 public final class HubPlugin extends JavaPlugin {
 
@@ -21,6 +22,18 @@ public final class HubPlugin extends JavaPlugin {
 
     private RatingStore ratings;
     private SceneStage stage;
+
+    @Override
+    public void onLoad() {
+        // Everything here is set by staff, and ratings of games are the players' opinions, not progress.
+        ResetPlan plan = new ResetPlan(getName())
+                .keepFiles("config.yml", "ustawienia huba")
+                .keepFiles("config.yml.broken", "ustawienia huba")
+                .keepFiles("ratings.txt", "oceny gier")
+                .wipeFiles("ratings.txt.tmp", "niedokończone zapisy")
+                .keepOnWorlds("mchostinghub:map", "znacznik zbudowanej mapy");
+        getServer().getServicesManager().register(ResetPlan.class, plan, this, ServicePriority.Normal);
+    }
 
     @Override
     public void onEnable() {

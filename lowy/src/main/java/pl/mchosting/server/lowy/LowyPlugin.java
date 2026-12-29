@@ -8,6 +8,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import pl.mchosting.server.api.ActivitySource;
 import pl.mchosting.server.api.PlayableGame;
 import pl.mchosting.server.api.PrizeRace;
+import pl.mchosting.server.api.ResetPlan;
 import pl.mchosting.server.api.ShopSection;
 
 /**
@@ -24,6 +25,13 @@ public final class LowyPlugin extends JavaPlugin {
     private CrateWheel wheel;
     private CrateShow show;
     private CrateBoards boards;
+
+    @Override
+    public void onLoad() {
+        getServer()
+                .getServicesManager()
+                .register(ResetPlan.class, LowyReset.plan(getDataPath()), this, ServicePriority.Normal);
+    }
 
     @Override
     public void onEnable() {

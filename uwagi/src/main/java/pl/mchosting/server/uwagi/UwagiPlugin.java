@@ -3,7 +3,9 @@ package pl.mchosting.server.uwagi;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.time.Clock;
 import java.util.List;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
+import pl.mchosting.server.api.ResetPlan;
 
 /**
  * Collects what players say about the server: ordinary chat and {@code /pomysl}. Kept for a week on
@@ -14,6 +16,13 @@ public final class UwagiPlugin extends JavaPlugin {
     private static final long CHECK_TICKS = 20L * 30;
 
     private NoteStore store;
+
+    /** What the full reset does with the files here; the core plugin asks for it when it is enabled. */
+    @Override
+    public void onLoad() {
+        ResetPlan plan = new ResetPlan(getName()).keepFiles("zapisy/*", "uwagi graczy z ostatniego tygodnia");
+        getServer().getServicesManager().register(ResetPlan.class, plan, this, ServicePriority.Normal);
+    }
 
     @Override
     public void onEnable() {

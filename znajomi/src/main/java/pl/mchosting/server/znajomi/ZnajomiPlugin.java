@@ -7,6 +7,7 @@ import java.util.List;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import pl.mchosting.server.api.FriendService;
+import pl.mchosting.server.api.ResetPlan;
 
 /**
  * Friends for the whole server: inviting, the list with where each friend plays, and joining
@@ -20,6 +21,14 @@ public final class ZnajomiPlugin extends JavaPlugin {
 
     private FriendStore store;
     private Friends friends;
+
+    @Override
+    public void onLoad() {
+        ResetPlan plan = new ResetPlan(getName())
+                .keepFiles("znajomi.txt", "znajomi")
+                .wipeFiles("znajomi.txt.tmp", "niedokończone zapisy");
+        getServer().getServicesManager().register(ResetPlan.class, plan, this, ServicePriority.Normal);
+    }
 
     @Override
     public void onEnable() {

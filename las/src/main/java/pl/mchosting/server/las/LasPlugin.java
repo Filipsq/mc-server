@@ -39,6 +39,16 @@ public final class LasPlugin extends JavaPlugin implements PlayableGame, Activit
     }
 
     @Override
+    public void onLoad() {
+        // The flashlights and classes from the shop are cosmetics of the account.
+        ResetPlan plan = new ResetPlan(getName())
+                .wipeOnPlayers("mchosting:las_progress", "postęp w Przeklętym Lesie")
+                .wipeOnWorlds("mchosting:las_top", "tablice wyników Lasu")
+                .wipeOnWorlds("mchosting:las_plus", "tablice wyników Lasu");
+        getServer().getServicesManager().register(ResetPlan.class, plan, this, ServicePriority.Normal);
+    }
+
+    @Override
     public void onEnable() {
         for (int size : new int[] {1, 2, 4, 6}) parties.put(size, new Party());
         var services = getServer().getServicesManager();

@@ -83,6 +83,46 @@ final class Satchel {
         brewed.clear();
     }
 
+    /**
+     * The full reset: only what was paid for with mcoins stays, so talismans lose the levels that were bought last for
+     * crystals. A free potion looks like a bought one, so whoever ever paid here keeps all of them.
+     *
+     * @return false when nothing here was ever paid for with mcoins
+     */
+    boolean keepBought() {
+        if (mcoins == 0) return false;
+        // The newest first. A level paid with mcoins needs those below it, however they were paid.
+        Set<Ware> paid = EnumSet.noneOf(Ware.class);
+        for (Purchase purchase : purchases) {
+            if (!purchase.crystals) paid.add(purchase.ware);
+            else if (!paid.contains(purchase.ware) && level(purchase.ware) == purchase.step)
+                amounts.put(purchase.ware, purchase.step - 1);
+        }
+        purchases.removeIf(Purchase::crystals);
+        crystals = 0;
+        return true;
+    }
+
+    /** The full reset is undone: adds everything that was paid for with mcoins {@code since} this was saved. */
+    void addBought(Satchel since) {
+        Set<Purchase> known = Set.copyOf(purchases);
+        List<Purchase> later = since.purchases.stream()
+                .filter(purchase -> !purchase.crystals && !known.contains(purchase))
+                .toList();
+        for (Purchase purchase : later) if (step(purchase.ware) < Ware.STEPS) give(purchase.ware);
+        // More was bought than is remembered: then rather too much than too little.
+        if (since.mcoins - mcoins > later.stream().mapToLong(Purchase::price).sum())
+            since.amounts.forEach((ware, amount) -> amounts.merge(ware, amount, Math::max));
+        for (Purchase purchase : later.reversed()) purchases.addFirst(purchase);
+        while (purchases.size() > REMEMBERED) purchases.removeLast();
+        mcoins = Math.max(mcoins, since.mcoins);
+    }
+
+    /** Talismans have a highest level, everything else can pile up. */
+    private int step(Ware ware) {
+        return ware.kind == Ware.Kind.TALISMAN ? level(ware) : 0;
+    }
+
     /** The last purchases, the newest first. */
     List<Purchase> purchases() {
         return List.copyOf(purchases);
