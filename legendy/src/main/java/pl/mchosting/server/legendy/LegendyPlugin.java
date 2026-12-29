@@ -81,6 +81,11 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     }
 
     @Override
+    public void onLoad() {
+        getServer().getServicesManager().register(ResetPlan.class, LegendyReset.plan(), this, ServicePriority.Normal);
+    }
+
+    @Override
     public void onEnable() {
         getLogger().info("Legendy • Koloseum v5 • podróże i kolekcja • obsługa zapisów 1–4");
         CombatData.load();

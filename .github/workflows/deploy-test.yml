@@ -12,6 +12,15 @@ on:
         description: Tylko pokaż konsolę serwera (nic nie wgrywa i nie restartuje)
         type: boolean
         default: false
+      reset:
+        description: Pełny reset wszystkich trybów (docs/pelny-reset.md). Próba niczego nie zmienia, reset i cofnij działają od 31.01.2027
+        type: choice
+        options: [nic, proba, reset, cofnij]
+        default: nic
+      dzien:
+        description: Tylko do resetu i cofania - dzisiejsza data jako potwierdzenie, na przykład 2027-01-31
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -42,8 +51,72 @@ jobs:
           set -o pipefail
           curl -fsS --retry 3 -H "Authorization: Bearer $KEY" "$PANEL/api/deploy/log" | sed -E "$HIDE"
 
+  # Asks the server for the full reset and restarts it. The server does the rest while it starts
+  # (core's FullReset): it copies everything first, and refuses on any day but the one in the request.
+  reset:
+    if: ${{ !inputs.konsola && inputs.reset != 'nic' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Poproś serwer i zrestartuj go
+        env:
+          KEY: ${{ secrets.TEST_SERVER_DEPLOY_KEY }}
+          ORDER: ${{ inputs.reset }}
+          DAY: ${{ inputs.dzien }}
+        run: |
+          set -euo pipefail
+          test -n "$KEY" || { echo "::error::Brak sekretu TEST_SERVER_DEPLOY_KEY"; exit 1; }
+          today=$(TZ=Europe/Warsaw date +%F)
+          if [ "$ORDER" = proba ]; then
+            DAY=$today
+          elif [ "$DAY" != "$today" ]; then
+            echo "::error::Wpisz dzisiejszą datę ($today) w polu „dzien”, żeby potwierdzić: $ORDER"; exit 1
+          fi
+          # The last start before this one, so the next step can tell the new one from it.
+          curl -fsS --retry 2 -H "Authorization: Bearer $KEY" "$PANEL/api/deploy/log" \
+            | { grep -E "$READY" || true; } | tail -1 > old-start.txt
+          printf 'co=%s\ndzien=%s\n' "$ORDER" "$DAY" > reset.txt
+          curl -fsS --retry 3 -X PUT -H "Authorization: Bearer $KEY" \
+            --data-binary @reset.txt -H "Content-Type: application/octet-stream" \
+            "$PANEL/api/deploy/files?path=plugins/MchostingCore/reset.txt"
+          echo
+          curl -fsS --retry 2 -X POST -H "Authorization: Bearer $KEY" "$PANEL/api/deploy/restart"
+
+      - name: Sprawdź wynik
+        env:
+          KEY: ${{ secrets.TEST_SERVER_DEPLOY_KEY }}
+        run: |
+          set -uo pipefail
+          # The server repeats the whole result right after its start, so it is always among the
+          # last 200 lines that the panel gives.
+          for i in $(seq 1 60); do
+            sleep 10
+            curl -fsS -H "Authorization: Bearer $KEY" "$PANEL/api/deploy/log" | sed -E "$HIDE" > log.txt || continue
+            grep -E "$READY" log.txt | tail -1 > new-start.txt
+            if [ ! -s new-start.txt ] || cmp -s old-start.txt new-start.txt; then continue; fi
+            awk '/Done \([0-9.]+s\)! For help/{buf=""} {buf=buf $0 "\n"} END{printf "%s", buf}' log.txt \
+              | grep -F '[Reset]' > result.txt || true
+            if grep -q 'RESET-WYNIK: ' result.txt; then
+              cat result.txt
+              grep -q 'RESET-WYNIK: OK' result.txt && exit 0
+              echo "::error::Reset się nie udał, powód jest wyżej"; exit 1
+            fi
+          done
+          grep -F '[Reset]' log.txt || true
+          echo "::error::Serwer nie odpowiedział w 10 minut. Sprawdź konsolę w panelu."
+          exit 1
+
+      - name: Zabierz prośbę, jeśli coś poszło nie tak
+        if: ${{ failure() || cancelled() }}
+        env:
+          KEY: ${{ secrets.TEST_SERVER_DEPLOY_KEY }}
+        run: |
+          # The server takes it away itself when it reads it. Left here, it would wait for the next start.
+          curl -fsS --retry 3 -X DELETE -H "Authorization: Bearer $KEY" \
+            "$PANEL/api/deploy/files?path=plugins/MchostingCore/reset.txt"
+
   deploy:
-    if: ${{ !inputs.konsola }}
+    if: ${{ !inputs.konsola && inputs.reset == 'nic' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

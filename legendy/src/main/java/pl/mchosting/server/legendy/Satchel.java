@@ -83,6 +83,22 @@ final class Satchel {
         brewed.clear();
     }
 
+    /**
+     * The full reset: only what was paid for with mcoins stays, so talismans lose the levels that were bought last for
+     * crystals. A free potion looks like a bought one, so whoever ever paid here keeps all of them.
+     *
+     * @return false when nothing here was ever paid for with mcoins
+     */
+    boolean keepBought() {
+        if (mcoins == 0) return false;
+        for (Purchase purchase : purchases)
+            if (purchase.crystals && level(purchase.ware) == purchase.step)
+                amounts.put(purchase.ware, purchase.step - 1);
+        purchases.removeIf(Purchase::crystals);
+        crystals = 0;
+        return true;
+    }
+
     /** The last purchases, the newest first. */
     List<Purchase> purchases() {
         return List.copyOf(purchases);

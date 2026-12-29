@@ -2,6 +2,7 @@ package pl.mchosting.server.legendy.combat;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.StringJoiner;
 
 /** The weapons a player owns, which one is in hand, and the player's effect settings. Saved as one string. */
@@ -124,6 +125,21 @@ public final class Loadout {
             s.add(e.getKey() + ":" + o.xp + ":" + o.path + ":" + o.skin);
         }
         return s.toString();
+    }
+
+    /** What the full reset leaves of a save: the effect settings without the weapons, or nothing when they are the usual. */
+    public static Optional<String> settings(String data) {
+        String[] fields = data.split(";", -1);
+        if (fields.length < 5 || !fields[0].equals("1")) return Optional.empty();
+        StringJoiner s =
+                new StringJoiner(";").add("1").add("").add("").add(fields[3]).add(fields[4]);
+        boolean changed = !fields[3].equals("2") || !fields[4].equals("100");
+        for (String field : fields)
+            if (field.startsWith(OTHERS + ":")) {
+                s.add(field);
+                changed = true;
+            }
+        return changed ? Optional.of(s.toString()) : Optional.empty();
     }
 
     /** Reads a saved loadout. Weapons that no longer exist are dropped; a broken save gives a fresh loadout. */

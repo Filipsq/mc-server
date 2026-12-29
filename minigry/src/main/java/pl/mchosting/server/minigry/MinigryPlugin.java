@@ -10,6 +10,7 @@ import pl.mchosting.server.api.ActivitySource;
 import pl.mchosting.server.api.MinigameService;
 import pl.mchosting.server.api.ParkourCourses;
 import pl.mchosting.server.api.ProfileService;
+import pl.mchosting.server.api.ResetPlan;
 
 /**
  * Minigames: Spleef, TNT Run, Duels and Parkour. Runs on the hub server, arenas and courses live
@@ -25,6 +26,11 @@ public final class MinigryPlugin extends JavaPlugin {
     private ArenaStore arenas;
     private ParkourStore courses;
     private MinigameEngine engine;
+
+    @Override
+    public void onLoad() {
+        getServer().getServicesManager().register(ResetPlan.class, MinigryReset.plan(), this, ServicePriority.Normal);
+    }
 
     @Override
     public void onEnable() {
