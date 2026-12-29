@@ -14,6 +14,9 @@ final class Trim {
     /** Blocks a motorboat comes out of the water at full speed. */
     private static final double LIFT = 0.14;
 
+    /** Degrees to the right of the bow: past the mast, and before the walls of the stern. */
+    private static final double BESIDE = 70;
+
     private Trim() {}
 
     /**
@@ -45,5 +48,17 @@ final class Trim {
     /** Blocks it comes out of the water. */
     static double lift(Boat boat, double fast) {
         return boat.kind == Boat.Kind.MOTOROWKA ? LIFT * Math.clamp(fast * fast, 0, 1.4) : 0;
+    }
+
+    /**
+     * Where the captain sees a big fish that tows the boat. Right ahead a mast, a sail or a cabin would hide nearly all of
+     * it, so these boats turn their right side to it.
+     */
+    static Hull.View view(Boat boat) {
+        return switch (boat) {
+            case TRATWA, ZAGLOWKA, KUTER, SMOCZA, MOTOROWKA, FREGATA, SCIGACZ, PIRACKI, WIDMO ->
+                new Hull.View(BESIDE, -BoatLook.of(boat).seats().getFirst().z);
+            case LODZ, PONTON, SKUTER, PAROWIEC, TRAWLER, PODWODNA -> Hull.View.AHEAD;
+        };
     }
 }

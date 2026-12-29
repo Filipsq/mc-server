@@ -47,6 +47,12 @@ final class Beast {
     /** The part of the way down that it makes in a tick when a boat comes over it. */
     private static final double DIVES = 0.25;
 
+    /** How far it turns at once when nothing is free ahead, only the next 12 blocks, or 24. */
+    private static final double[] TURNS = {0.25, 0.16, 0.07};
+
+    /** The leaps it tries, one after another. */
+    private static final double[] LEAPS = {1.05, 0.6, 0.25, -1.05, -0.6};
+
     /** How far below the water the hook hangs in its mouth. */
     private static final double HOOK = 1.2;
 
@@ -494,20 +500,20 @@ final class Beast {
         }
     }
 
-    /** Pulls to the open sea: when land, shallows or strange waters lie ahead, it turns to the freer side. */
+    /** Pulls to the open sea: when land, rocks or strange waters lie ahead, it turns to the freer side, the sooner the nearer. */
     private void steer(Vector middle) {
         if (clock % 5 != 0) {
             return;
         }
-        double ahead = open(middle, bearing);
-        if (ahead < 3) {
-            bearing += open(middle, bearing + 0.7) >= open(middle, bearing - 0.7) ? 0.07 : -0.07;
+        int ahead = open(middle, bearing);
+        if (ahead < TURNS.length) {
+            bearing += open(middle, bearing + 0.7) >= open(middle, bearing - 0.7) ? TURNS[ahead] : -TURNS[ahead];
         }
     }
 
     private int open(Vector from, double towards) {
         int steps = 0;
-        while (steps < 3
+        while (steps < TURNS.length
                 && swim.free(
                         from.getX() + Math.sin(towards) * (12 + steps * 12),
                         from.getZ() + Math.cos(towards) * (12 + steps * 12))) {
@@ -587,10 +593,12 @@ final class Beast {
         }
         Vector middle = anglers();
         double from = Math.atan2(swim.x - middle.getX(), swim.z - middle.getZ());
-        // To the side on which the angler looks, so that nobody misses the leap.
+        // To the side on which the angler looks, so that nobody misses the leap. Beside a ship always to the right, or
+        // it would leap through the bow and behind the mast.
         double look = Math.toRadians(-duel.player.getYaw());
         double swing = Math.IEEEremainder(look - from, Math.PI * 2);
-        bearing = from + (swing + (random.nextDouble() - 0.5) * 0.2 > 0 ? 1.05 : -1.05);
+        boolean ship = duels.stream().anyMatch(each -> giants.deck().broadside(each.player));
+        bearing = from + around(middle, from, !ship && swing + (random.nextDouble() - 0.5) * 0.2 > 0 ? 1 : -1);
         // It comes down there with its side to the boat.
         double near =
                 clearance.off(middle.getX(), middle.getZ(), bearing, 5.5 + giant.length * 0.5, bearing + Math.PI / 2);
@@ -600,6 +608,18 @@ final class Beast {
     }
 
     // ---------------------------------------------------------------- the leap
+
+    /** How far around the anglers it leaps: a sixth of a turn to that side, or less, or to the other one, as the rocks let it. */
+    private double around(Vector middle, double from, int side) {
+        double far = 5.5 + giant.length * 0.5;
+        for (double turn : LEAPS) {
+            double to = from + turn * side;
+            if (swim.free(middle.getX() + Math.sin(to) * far, middle.getZ() + Math.cos(to) * far)) {
+                return turn * side;
+            }
+        }
+        return 0;
+    }
 
     private void aim(double x, double z, double power) {
         fromX = swim.x;
@@ -660,6 +680,7 @@ final class Beast {
     private void leap() {
         boolean over = fly();
         for (Duel duel : duels) {
+            giants.deck().tow(duel.player, toX, toZ, 0);
             lead(duel, y + Math.sin(pitch) * rig.nose * 0.85);
         }
         if (over) {

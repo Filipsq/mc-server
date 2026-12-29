@@ -193,6 +193,12 @@ final class Cheers implements Part {
         notes.computeIfAbsent(player.getUniqueId(), key -> new ArrayDeque<>()).add(new Note(words, rings));
     }
 
+    /** Words that are needed at once: whatever waits here comes when they are gone. */
+    void word(Player player, String above, String below, int ticks) {
+        Texts.title(player, above, below, ticks);
+        hush(player, ticks + PAUSE);
+    }
+
     /** Something else has the screen for a while, like the card of a caught fish. */
     void hush(Player player, int ticks) {
         quiet.merge(player.getUniqueId(), now() + ticks, Math::max);

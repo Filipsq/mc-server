@@ -180,17 +180,24 @@ def petarda():
 
 
 def dymek():
+    """A puff of smoke over a little fire: white above, warm where the fire lights it, and it leaves rings behind."""
     f = Fish(7)
-    for x, y, z, r, tone in ((0, -1, 0, 6.2, "#b4adbc"), (0, 4, -3, 4.8, "#d6d0dc"), (0, 4.2, 3.4, 4.8, "#c6bfcd"), (0, -2, -6, 4.6, "#d6d0dc"),
-                             (0, -3, 5, 4.2, "#a49cae")):
-        ball(f, x, y, z, r, r * .9, r, tone, power=3)
-    f.put(-3, -8, -4, 2, -7, 4, FIRE)  # there is no smoke without fire
-    f.put(-2, -9, -2, 1, -9, 2, LAVA)
-    for x, y, z, r in ((-2, -1, 8, 4), (-2, 2, 12, 3), (-1, 5, 16, 2), (0, 8, 19, 1)):
-        ball(f, x + r / 2, y + r / 2, z + r / 2, r * .75, r * .75, r * .75, "#c6bfcd~150", f.tail, power=3)
-    both(f, [(x, y, z) for x in (5, 6) for y in (-3, -2) for z in (-3, -2, -1)], "#d6d0dc")
-    f.eyes(-1, -9, 2, "#ffffff")
-    f.put(-1, -4, -11, 0, -4, -10, "#7a5f8a")
+    top, soft_, warm, glow = "#fbf7ff", "#e4dcf0", "#ffcf9e", "#ffab6b"
+    lit = lambda x, y, z: glow if y < -5 else warm if y < -2.6 else soft_ if y < 1.4 else top
+    for x, y, z, r in ((0, -1.4, -.4, 6.6), (0, 4.4, -3.4, 5), (0, 3.6, 3.4, 4.4), (0, -1.6, -6.6, 5), (0, -2.4, 5, 4.2)):
+        ball(f, x, y, z, r, r * .9, r, lit, power=3)
+    ball(f, 4.6, 1.6, .6, 2.8, 2.6, 3, lit, power=3, mirror=True)
+    f.put(-4, -9, -5, 3, -8, 4, FIRE)  # there is no smoke without fire
+    f.put(-3, -11, -3, 2, -10, 2, LAVA)
+    f.put(-1, -13, -1, 0, -12, 0, HOT)
+    for z, high in ((-4, 4), (0, 6), (4, 4)):  # flames that lick at its sides
+        strip(f, f.body, (4.6, -8.6, z), (6.8, -8.6 + high, z + .8), 2.4, 1, FIRE, (1, 0, 0), True, tip=HOT)
+    for z, y, r, clear in ((9.4, .6, 3.4, "dcd2ec~210"), (13.6, 3.2, 2.6, "e8e0f4~170"), (17, 6.4, 1.8, "f4eefc~130")):
+        ball(f, 0, y, z, r, r, r, "#" + clear, f.tail, power=3)
+    f.eyes(-1, -10, 3, "#ffffff")
+    f.put(-2, -4, -12, 1, -4, -11, "#a8527a")  # it smiles
+    both(f, [(2, -3, -12)], "#a8527a")
+    both(f, [(4, -3, -11), (5, -3, -10)], "#ff9fb0")
     return f
 
 

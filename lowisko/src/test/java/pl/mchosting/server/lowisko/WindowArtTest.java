@@ -113,6 +113,18 @@ final class WindowArtTest {
             }
             fits(WindowArt.Size.S, PaintWindow.canvas(boat), PLATE);
         }
+        for (Upgrade upgrade : Upgrade.values()) {
+            for (int level = 0; level <= upgrade.most(); level++) {
+                for (Boat boat : Boat.values()) {
+                    // Both stand in one row of the card, and there is some space between them.
+                    double words = WindowArt.width(
+                            WindowArt.Size.S,
+                            BoatWindow.gain(upgrade, boat, level).of());
+                    double numbers = WindowArt.width(WindowArt.Size.S, BoatWindow.gains(upgrade, boat, level));
+                    assertTrue(words + numbers <= 165 - 68 - 4, upgrade.label + " " + level + " on " + boat.label);
+                }
+            }
+        }
         for (String word : List.of("Do zdobycia", "Pływasz nią")) {
             fits(WindowArt.Size.M, word, 86);
         }

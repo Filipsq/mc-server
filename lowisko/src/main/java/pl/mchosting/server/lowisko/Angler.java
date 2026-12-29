@@ -104,6 +104,9 @@ final class Angler {
     /** Where the light over the float is; null without one. */
     private Location lamp;
 
+    /** The flag on the float, if the side of the ship hides the float itself; null without one. */
+    private Pennant pennant;
+
     /** When the player stroked an animal last. */
     private int patted = -PATS;
 
@@ -311,9 +314,9 @@ final class Angler {
     /** Says how much fresh bait is left, and once that there is no more. The small fish near an island take none of it. */
     private void bait() {
         if (journal.bait > 0) {
-            player.sendActionBar(Texts.text("<#6beb6b>Świeża przynęta: <white>jeszcze " + Words.fish(journal.bait)));
+            player.sendActionBar(Texts.text("<#6beb6b>Prezent od rybaka: <white>jeszcze " + Words.fish(journal.bait)));
         } else if (baited) {
-            player.sendActionBar(Texts.text("<gray>Świeża przynęta się skończyła. Jutro rybak da nową."));
+            player.sendActionBar(Texts.text("<gray>Prezent od rybaka się skończył. Jutro da nowy."));
         }
         baited = journal.bait > 0;
     }
@@ -467,6 +470,25 @@ final class Angler {
             case FIGHT -> fighting();
             case BIG -> big();
             case IDLE -> {}
+        }
+        flag();
+    }
+
+    /** The flag stands on the float for as long as somebody has to find it over the side of their ship. */
+    private void flag() {
+        boolean floats = hook != null
+                && landed
+                && tussle == null
+                && (duel == null || !duel.struck)
+                && game.boats().hides(player);
+        if (pennant != null && !floats) {
+            pennant.remove();
+            pennant = null;
+        } else if (pennant == null && floats) {
+            pennant = new Pennant(game, player, hook.getLocation());
+        }
+        if (pennant != null) {
+            pennant.tick(hook.getLocation(), busy());
         }
     }
 
@@ -1134,6 +1156,10 @@ final class Angler {
         bite = null;
         reel = null;
         tussle = null;
+        if (pennant != null) {
+            pennant.remove();
+            pennant = null;
+        }
     }
 
     /** The player leaves the game. */

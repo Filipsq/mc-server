@@ -510,11 +510,11 @@ final class FarSea {
                 site.lump(wayX * (away - bend), y, wayZ * (away - bend), here, 1.2, here, black);
             }
             // Green eyes up each of them, inside and outside, or they would be lost in the night.
-            for (int up = 3; up < tall; up += 4) {
+            for (int up = 3; up < tall; up += 2) {
                 double over = up / tall;
                 double middle = away - 10 * over * over;
                 double here = wide * (1 - Math.pow(over, 1.5) * 0.86) - 0.6;
-                double out = up % 8 == 3 ? middle - here : middle + here;
+                double out = up % 4 == 3 ? middle - here : middle + here;
                 site.set(
                         (int) Math.round(wayX * out),
                         SEA + up,

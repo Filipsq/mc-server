@@ -12,8 +12,8 @@ import java.util.Optional;
 enum Species {
     PLOTKA(Island.PORT, "Płotka", Rarity.ZWYKLA, 0.1, 1.6, 8),
     OKON(Island.PORT, "Okoń", Rarity.ZWYKLA, 0.2, 2.8, 8),
-    SLEDZ(Island.PORT, "Śledź", Rarity.ZWYKLA, 0.2, 1.1, 9),
-    MAKRELA(Island.PORT, "Makrela", Rarity.ZWYKLA, 0.2, 1.8, 10),
+    SLEDZ(Island.PORT, "Śledź", Rarity.ZWYKLA, 0.2, 1.1, 8),
+    MAKRELA(Island.PORT, "Makrela", Rarity.ZWYKLA, 0.2, 1.8, 11),
     DORSZ(Island.PORT, "Dorsz", Rarity.ZWYKLA, 0.8, 12, 11),
     LESZCZ(Island.PORT, "Leszcz", Rarity.ZWYKLA, 0.3, 4.5, 8),
     FLADRA(Island.PORT, "Flądra", Rarity.ZWYKLA, 0.2, 2.5, 8, true),
@@ -22,7 +22,7 @@ enum Species {
     PSTRAG(Island.PORT, "Pstrąg Tęczowy", Rarity.NIEZWYKLA, 0.8, 7.5, 9),
     WEGORZ(Island.PORT, "Węgorz", Rarity.NIEZWYKLA, 0.4, 4, 6),
     SZCZUPAK(Island.PORT, "Szczupak", Rarity.NIEZWYKLA, 1, 16, 11),
-    SUM(Island.PORT, "Sum", Rarity.NIEZWYKLA, 3, 60, 8),
+    SUM(Island.PORT, "Sum", Rarity.NIEZWYKLA, 3, 60, 7),
     // The joint of a crab is in front of its middle: it moves its claws.
     KRAB(Island.PORT, "Krab", Rarity.NIEZWYKLA, 0.1, 1.2, -4, true),
     MEDUZA(Island.PORT, "Meduza", Rarity.NIEZWYKLA, 0.1, 2, 0),

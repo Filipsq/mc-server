@@ -75,7 +75,8 @@ final class BoatWindow extends Window {
                         && !journal.boats.contains(boat)
                         && journal.purse.minus(boat.price).isPresent())
                 .max(Comparator.comparingLong(boat -> boat.price))
-                .orElse(journal.boat);
+                // Whoever has only the raft looks for the next boat, also when it is too dear yet.
+                .orElse(journal.boats.size() > 1 ? journal.boat : Boat.LODZ);
     }
 
     /** What one sees first on a shelf: the own boat, else the first one that is still missing. */
@@ -158,9 +159,11 @@ final class BoatWindow extends Window {
         return one.price == 0 && !journal.boats.contains(one);
     }
 
-    /** What the painter would work on now. */
+    /** What the painter would work on now; nothing while a boat is shown that the player does not have. */
     private Optional<Boat> canvas() {
-        return Paintwork.canvas(journal, boat != null ? boat : journal.boat);
+        return boat != null && !journal.boats.contains(boat)
+                ? Optional.empty()
+                : Paintwork.canvas(journal, boat != null ? boat : journal.boat);
     }
 
     private void boat(WindowArt art) {
@@ -292,6 +295,30 @@ final class BoatWindow extends Window {
                 .toList();
     }
 
+    /** What an upgrade gives on one of its levels, in a number; nothing for those that only show more. */
+    record Gain(String of, String now) {}
+
+    static Gain gain(Upgrade upgrade, Boat boat, int level) {
+        return switch (upgrade) {
+            case LADOWNIA -> new Gain("Mieści", String.valueOf(boat.holds(level)));
+            case NAPED -> new Gain("Daje", more(Upgrade.FASTER * level));
+            case WYCIAGARKA -> new Gain("Daje", more(Upgrade.STRONGER * level));
+            case LATARNIA, ECHOSONDA -> new Gain("", "");
+        };
+    }
+
+    private static String more(int percent) {
+        return percent == 0 ? "0%" : "+" + percent + "%";
+    }
+
+    /** What it gives now and what the next level will give. */
+    static String gains(Upgrade upgrade, Boat boat, int level) {
+        String now = gain(upgrade, boat, level).now();
+        return now.isEmpty() || level == upgrade.most()
+                ? now
+                : now + ", potem " + gain(upgrade, boat, level + 1).now();
+    }
+
     private void upgrade(WindowArt art) {
         int level = journal.level(upgrade);
         art.text(WindowArt.Size.M, 58, 68, upgrade.label, WindowArt.WHITE);
@@ -300,16 +327,13 @@ final class BoatWindow extends Window {
             art.picture(i < level ? "stopien_tak" : "stopien_nie", 79, 68 + i * 19.5);
         }
         boolean full = level == upgrade.most();
-        if (upgrade == Upgrade.LADOWNIA) {
-            int now = journal.boat.holds(level);
-            art.text(WindowArt.Size.S, 96, 68, "Ryby w łódce", WindowArt.SOFT);
-            art.right(
-                    WindowArt.Size.S,
-                    96,
-                    165,
-                    full ? String.valueOf(now) : now + ", potem " + journal.boat.holds(level + 1),
-                    full ? WindowArt.GOLD : WindowArt.GREEN);
-        }
+        art.text(WindowArt.Size.S, 96, 68, gain(upgrade, journal.boat, level).of(), WindowArt.SOFT);
+        art.right(
+                WindowArt.Size.S,
+                96,
+                165,
+                gains(upgrade, journal.boat, level),
+                full ? WindowArt.GOLD : WindowArt.GREEN);
         boolean rich = !full && journal.purse.minus(upgrade.price(level + 1)).isPresent();
         art.picture(rich ? "guzik_zielony" : "guzik_szary", 107, 79);
         if (full) {
@@ -390,7 +414,10 @@ final class BoatWindow extends Window {
                 Material.BRUSH,
                 "<#d9b8ff><b>Malarz łódek",
                 List.of(canvas().map(one -> "<gray>Pomaluj: <white>" + one.label)
-                        .orElse("<gray>Tej łódki nie da się pomalować.")),
+                        .orElse(
+                                boat != null && !journal.boats.contains(boat)
+                                        ? "<gray>Najpierw zdobądź tę łódkę."
+                                        : "<gray>Tej łódki nie da się pomalować.")),
                 () -> canvas().ifPresentOrElse(
                                 one -> {
                                     sound(Sound.UI_BUTTON_CLICK, 1);

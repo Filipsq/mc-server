@@ -3,7 +3,9 @@ package pl.mchosting.server.lowisko;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import org.bukkit.World;
+import org.bukkit.entity.Player;
 
 /**
  * What players see and hear of something on the water: an event, birds or groundbait. It is made when the first of them comes
@@ -34,6 +36,8 @@ interface Scenery {
     private static Scenery of(
             LowiskoPlugin game, World world, double x, double z, Act act, Optional<Occasion> occasion) {
         Crowd crowd = new Crowd(world, x, z);
+        Predicate<Player> fights =
+                player -> game.angler(player).filter(Angler::away).isPresent();
         List<Scenery> parts = new ArrayList<>();
         if (game.getServer().isResourcePackRequired()) {
             parts.add(new Cast(world, x, z, act));
@@ -46,8 +50,8 @@ interface Scenery {
                     case WreckAct wreck -> new WreckShow(crowd, wreck);
                     case StarsAct stars -> new StarsShow(crowd, stars.entry);
                     case WhirlAct whirl -> new WhirlShow(game, world, crowd, whirl.spot);
-                    case FlockAct flock -> new FlockShow(crowd, flock);
-                    case BaitAct bait -> new BaitShow(crowd, bait);
+                    case FlockAct flock -> new FlockShow(crowd, flock, fights);
+                    case BaitAct bait -> new BaitShow(crowd, bait, fights);
                 });
         return new Scenery() {
             @Override

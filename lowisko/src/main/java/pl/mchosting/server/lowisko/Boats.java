@@ -284,11 +284,12 @@ final class Boats implements Part, Deck, Listener {
         for (Player rider : crew) {
             boolean captain = rider.getUniqueId().equals(vessel.owner);
             ashore(rider);
-            Texts.title(
-                    rider,
-                    "<#8dff6b><b>Zacumowano!",
-                    captain ? "<white>Twoja łódka czeka tu na Ciebie" : "<white>Witaj w osadzie",
-                    50);
+            game.cheers()
+                    .word(
+                            rider,
+                            "<#8dff6b><b>Zacumowano!",
+                            captain ? "<white>Twoja łódka czeka tu na Ciebie" : "<white>Witaj w osadzie",
+                            50);
             if (captain) {
                 game.homes().guide(rider);
             }
@@ -353,7 +354,7 @@ final class Boats implements Part, Deck, Listener {
         sailor.warned = ticks;
         Optional<Water> water = edge.get().water();
         if (water.isEmpty()) {
-            Texts.title(captain, "", "<#8fe9ff>Dalej jest tylko ocean. Prąd zawraca łódkę.", 60);
+            game.cheers().word(captain, "", "<#8fe9ff>Dalej jest tylko ocean. Prąd zawraca łódkę.", 60);
             return;
         }
         Boat helps = Edge.helps(water.get());
@@ -366,13 +367,14 @@ final class Boats implements Part, Deck, Listener {
             case STORM -> "<#b9a6ff><b>Za silny sztorm";
             case CALM -> "";
         };
-        Texts.title(
-                captain,
-                why,
-                has
-                        ? "<white>Popłyń tu swoją mocniejszą łódką."
-                        : "<white>Tu da radę <#ffd36b>" + helps.label + "</#ffd36b> ze szkutni.",
-                70);
+        game.cheers()
+                .word(
+                        captain,
+                        why,
+                        has
+                                ? "<white>Popłyń tu swoją mocniejszą łódką."
+                                : "<white>Tu da radę <#ffd36b>" + helps.label + "</#ffd36b> ze szkutni.",
+                        70);
     }
 
     // ---------------------------------------------------------------- the deck
@@ -436,6 +438,11 @@ final class Boats implements Part, Deck, Listener {
         vessel(player).ifPresent(vessel -> vessel.settleDown(now));
     }
 
+    /** Whether a player sits so high, or so deep, in their ship that its side hides a float on the water. */
+    boolean hides(Player player) {
+        return vessel(player).filter(vessel -> Pennant.needed(vessel.boat)).isPresent();
+    }
+
     /** The boat a player sits in. */
     private Optional<Vessel> vessel(Player player) {
         return Optional.ofNullable(sailors.get(player.getUniqueId())).map(sailor -> sailor.vessel);
@@ -461,6 +468,11 @@ final class Boats implements Part, Deck, Listener {
     @Override
     public void tow(Player player, double x, double z, double strength) {
         vessel(player).ifPresent(vessel -> vessel.tow(x, z, Math.clamp(strength, 0, 1) * TOW));
+    }
+
+    @Override
+    public boolean broadside(Player player) {
+        return vessel(player).filter(Vessel::broadside).isPresent();
     }
 
     @Override
@@ -648,8 +660,9 @@ final class Boats implements Part, Deck, Listener {
         } else if (landing(sailor.vessel, player).isPresent()) {
             ashore(player);
         } else if (ticks - sailor.asked <= SURE) {
-            towHome(player);
-            fee(player, journal);
+            if (towHome(player)) {
+                fee(player, journal);
+            }
         } else {
             sailor.asked = ticks;
             int fee = fee(journal);
@@ -752,7 +765,7 @@ final class Boats implements Part, Deck, Listener {
         }
         sailor.asked = ticks;
         Boat helps = Edge.helps(Sea.zone(player.getX(), player.getZ()).water);
-        Texts.title(player, "", "<white>Tu da radę dopiero <#ffd36b>" + helps.label, 50);
+        game.cheers().word(player, "", "<white>Tu da radę dopiero <#ffd36b>" + helps.label, 50);
         tell(player, TUG);
     }
 
@@ -825,13 +838,14 @@ final class Boats implements Part, Deck, Listener {
         sailor.vessel = vessel;
         if (!sailor.taught) {
             sailor.taught = true;
-            Texts.title(
-                    player,
-                    "",
-                    seat == 0
-                            ? "<white>Patrz, dokąd chcesz płynąć, i trzymaj <yellow><b>W"
-                            : "<white>Płyniesz jako załoga. <yellow>Shift<white>: wysiadasz",
-                    70);
+            game.cheers()
+                    .word(
+                            player,
+                            "",
+                            seat == 0
+                                    ? "<white>Patrz, dokąd chcesz płynąć, i trzymaj <yellow><b>W"
+                                    : "<white>Płyniesz jako załoga. <yellow>Shift<white>: wysiadasz",
+                            70);
         }
         if (!vessel.moored()) {
             tell(player, "<yellow>Shift<gray>: wysiadasz przy brzegu");
@@ -932,11 +946,15 @@ final class Boats implements Part, Deck, Listener {
         return top > y + 0.01 ? Optional.empty() : Optional.of(top);
     }
 
-    /** The tug: everybody aboard is at the pier of the port again. */
-    private void towHome(Player player) {
+    /** The tug: everybody aboard is at the pier of the port again, unless one of them fights with a fish. */
+    private boolean towHome(Player player) {
         Vessel vessel = sailors.get(player.getUniqueId()).vessel;
         boolean captain = player.getUniqueId().equals(vessel.owner);
         List<Player> crew = captain ? vessel.crew() : List.of(player);
+        if (crew.stream().anyMatch(this::busy)) {
+            tell(player, "<yellow>Poczekaj chwilę. <white>Ktoś na pokładzie walczy z rybą.");
+            return false;
+        }
         for (Player rider : crew) {
             game.angler(rider).ifPresent(Angler::reelIn);
             leaveSeat(rider);
@@ -945,6 +963,7 @@ final class Boats implements Part, Deck, Listener {
         if (captain) {
             scrap(vessel);
         }
+        return true;
     }
 
     /** Back to the port from wherever a player is, with everybody in their boat. */
@@ -966,7 +985,9 @@ final class Boats implements Part, Deck, Listener {
      */
     void ferry(Player captain, Isle.Dock to) {
         Sailor sailor = sailors.get(captain.getUniqueId());
-        if (sailor == null || sailor.vessel == null || busy(captain)) {
+        if (sailor == null
+                || sailor.vessel == null
+                || sailor.vessel.crew().stream().anyMatch(this::busy)) {
             return;
         }
         Vessel before = sailor.vessel;
@@ -997,14 +1018,15 @@ final class Boats implements Part, Deck, Listener {
         if (Lagoon.here(vessel.hull.x())) {
             Optional<Berth> own = pilot.bring(vessel, false);
             crew.forEach(rider -> sailors.get(rider.getUniqueId()).quiet = ticks);
-            Texts.title(
-                    captain,
-                    own.map(place -> "<#8dff6b><b>Twoje miejsce: " + place.label())
-                            .orElse("<yellow><b>W porcie nie ma miejsca"),
-                    own.isPresent()
-                            ? "<white>Płyń za zielonymi światłami"
-                            : "<white>Podpłyń do brzegu i naciśnij <yellow>Shift",
-                    70);
+            game.cheers()
+                    .word(
+                            captain,
+                            own.map(place -> "<#8dff6b><b>Twoje miejsce: " + place.label())
+                                    .orElse("<yellow><b>W porcie nie ma miejsca"),
+                            own.isPresent()
+                                    ? "<white>Płyń za zielonymi światłami"
+                                    : "<white>Podpłyń do brzegu i naciśnij <yellow>Shift",
+                            70);
         }
     }
 
@@ -1048,6 +1070,7 @@ final class Boats implements Part, Deck, Listener {
         }
         if (own != null) {
             fleet.remove(own.owner, own);
+            empty(own);
             own.remove();
         }
         BoatLook look = BoatLook.of(journal.boat);
@@ -1067,13 +1090,19 @@ final class Boats implements Part, Deck, Listener {
                 .findFirst()
                 .orElseThrow();
         player.teleport(new Location(world, dock.x(), dock.y(), dock.z(), dock.yaw(), 10));
-        Texts.title(player, "", "<white>Holownik odstawił Cię do Portu", 50);
+        game.cheers().word(player, "", "<white>Holownik odstawił Cię do Portu", 50);
     }
 
-    /** Takes a boat out of the world. Guests who are still in it come to the nearest land or pier. */
+    /** Takes a boat out of the world. */
     private void scrap(Vessel vessel) {
         fleet.remove(vessel.owner, vessel);
         pilot.forget(vessel.owner);
+        empty(vessel);
+        vessel.remove();
+    }
+
+    /** Guests who are still in a boat that goes come to the nearest land or pier. */
+    private void empty(Vessel vessel) {
         for (Player rider : vessel.crew()) {
             Location to = landing(vessel, rider).orElseGet(() -> nearestDock(vessel.middle()));
             game.angler(rider).ifPresent(Angler::reelIn);
@@ -1081,7 +1110,6 @@ final class Boats implements Part, Deck, Listener {
             rider.teleport(to);
             tell(rider, "<yellow>Kapitan odpłynął, jesteś na brzegu.");
         }
-        vessel.remove();
     }
 
     private Location nearestDock(Location from) {

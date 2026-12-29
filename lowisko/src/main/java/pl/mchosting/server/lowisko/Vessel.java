@@ -92,6 +92,9 @@ final class Vessel {
 
     private static final double NEAR_ENOUGH = 0.3;
 
+    /** Degrees in a tick, at most, that a ship turns with a fish that leaps. */
+    private static final double TURNS = 4.5;
+
     /** What the boat shows now. */
     private Dress dress;
 
@@ -103,6 +106,9 @@ final class Vessel {
     final Boat boat;
     final BoatLook look;
     final Hull hull;
+
+    /** Where its captain sees a big fish on the line. */
+    private final Hull.View view;
 
     /** How fast it is with everything that is fitted to it, in blocks a tick, and how quickly it turns, in degrees. */
     double speed;
@@ -151,6 +157,7 @@ final class Vessel {
     private double pullX;
     private double pullZ;
     private double pull;
+    private boolean towed;
     private boolean seating;
     private boolean moored;
     private int calm;
@@ -164,6 +171,7 @@ final class Vessel {
         this.owner = owner;
         this.boat = boat;
         this.look = BoatLook.of(boat);
+        this.view = Trim.view(boat);
         this.hull = hull;
         if (boat.trait == Trait.START) {
             hull.lighten();
@@ -380,19 +388,27 @@ final class Vessel {
         return new Treat.Goal(at, mount.scale() * animal.size());
     }
 
-    /** A fish pulls the boat in the next tick. */
+    /** Whether it turns its right side to a big fish, so that no mast hides it. */
+    boolean broadside() {
+        return view.beside() > 0;
+    }
+
+    /** A fish pulls the boat in the next tick, or leaps to there without a pull: then a ship only turns with it. */
     void tow(double x, double z, double blocks) {
         pullX = x;
         pullZ = z;
         pull = blocks;
+        towed = true;
     }
 
     /** @param most blocks a tick it may sail at most, however fast it is */
     void tick(Hull.Helm helm, boolean hold, double most) {
-        if (pull > 0) {
-            hull.tow(pullX, pullZ, pull);
-            pull = 0;
+        if (towed && pull > 0) {
+            hull.tow(pullX, pullZ, pull, view);
+        } else if (towed && broadside()) {
+            hull.turn(pullX, pullZ, view, TURNS);
         }
+        towed = false;
         hull.sail(helm, Math.min(most, speed * Math.max(boost, sprints ? Sprint.FAST : 1)), turn, hold, edge());
         follow();
     }

@@ -158,6 +158,20 @@ final class MasteryTest {
     }
 
     @Test
+    void aFinishedRodToLookAtIsGoldenAndPaysNothing() {
+        for (Rod rod : Rod.values()) {
+            Journal journal = with(rod);
+            long shells = journal.purse.shells();
+            journal.mastery.finish(rod);
+            assertEquals(Mastery.counts(rod), journal.mastery.mastered(rod), rod.label);
+            assertEquals(Mastery.counts(rod), journal.mastery.shines(rod), rod.label);
+            assertEquals(shells, journal.purse.shells());
+            Journal read = again(journal);
+            assertEquals(Mastery.counts(rod), read.mastery.shines(rod), rod.label);
+        }
+    }
+
+    @Test
     void goldChangesNoNumberOfTheGame() {
         Journal journal = with(Rod.TROJZAB);
         int luck = journal.luck();

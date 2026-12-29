@@ -354,7 +354,7 @@ def flame(r, a, b, c, wide, outer, inner, normal=(0, -.3, 1)):
 def magmowa():
     r = Rod()
     stone, coal = tones("#4a3a3d"), tones("#352a30")
-    hot, fire, white = ("#ffb347*15", "#ff8a1e*15", "#f2600f*15"), ("#ffe27a*15", "#ffc93c*15", "#ff9a1e*15"), ("#fffbe0*15", "#fff0a0*15", "#ffe27a*15")
+    hot, fire, white = ("#ffb347*15", "#ff8a1e*15", "#f2600f*15"), ("#ffc93c*15", "#ffa726*15", "#ff861a*15"), ("#ffe27a*15", "#ffcf4d*15", "#ffb733*15")
     deep = ("#ff8a30*15", "#f0601a*15", "#d8440f*15")
     # The heart glows and the rock around it has burst.
     r.blank([hot], (.84, .74, .6, .46, .26), n=(4, 4, 4, 4))
@@ -612,7 +612,7 @@ def teczowa():
     r = Rod()
     bow = [tones(c, .22, .2) for c in ("#ff4d5e", "#ff9a3c", "#ffdd3c", "#4fd45c", "#3fa9ff", "#8a63f5")]
     lit = [tuple(c + "*13" for c in tones(c, .3, .1)) for c in ("#ff5566", "#ffa040", "#ffe04a", "#5cdc66", "#4fb4ff", "#9a75ff")]
-    cloud, shine = ("#ffffff", "#f0f5fd", "#c3cfe8"), ("#fffbe0*15", "#ffee90*15", "#ffd84a*15")
+    cloud, shine = ("#ffffff", "#f0f5fd", "#c3cfe8"), ("#ffe27a*15", "#ffcf4d*15", "#ffb733*15")
     r.blank(bow, bands=2)
     r.grip(WHITE, GOLD, GOLD, tones("#cfd8ea"), WHITE)
     r.reel(WHITE, bow[4], GOLD, shine, 2.6, bow[4])

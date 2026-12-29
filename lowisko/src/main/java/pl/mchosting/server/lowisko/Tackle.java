@@ -2,6 +2,7 @@ package pl.mchosting.server.lowisko;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import java.util.ArrayList;
@@ -57,9 +58,9 @@ final class Tackle implements Part {
         }
         long today = Races.today();
         if (Bait.refresh(journal, today) > 0) {
-            player.sendMessage(Texts.text(
-                    "<#6beb6b>★ <b>Świeża przynęta od rybaka!</b> <white>Przy następnych <yellow>" + journal.bait
-                            + "</yellow> braniach na morzu rzadkie ryby biorą częściej. Jutro dostaniesz nową."));
+            player.sendMessage(
+                    Texts.text("<#6beb6b>★ <b>Prezent od rybaka!</b> <white>Przy następnych <yellow>" + journal.bait
+                            + "</yellow> braniach na morzu rzadkie ryby biorą częściej. Jutro dostaniesz nowy."));
         }
     }
 
@@ -164,16 +165,19 @@ final class Tackle implements Part {
                                     .forEach(list::suggest);
                             return list.buildFuture();
                         })
-                        .executes(context -> {
-                            if (context.getSource().getExecutor() instanceof Player player) {
-                                take(player, StringArgumentType.getString(context, "wedka"));
-                            }
-                            return 1;
-                        })));
+                        .executes(context -> take(context, false))
+                        .then(Commands.literal("zlota").executes(context -> take(context, true)))));
+    }
+
+    private int take(CommandContext<CommandSourceStack> context, boolean golden) {
+        if (context.getSource().getExecutor() instanceof Player player) {
+            take(player, StringArgumentType.getString(context, "wedka"), golden);
+        }
+        return 1;
     }
 
     /** Puts a rod into the hand to try it out. */
-    private void take(Player player, String id) {
+    private void take(Player player, String id, boolean golden) {
         Journal journal = game.journal(player).orElse(null);
         Rod rod = Arrays.stream(Rod.values())
                 .filter(each -> each.id().equalsIgnoreCase(id))
@@ -186,6 +190,9 @@ final class Tackle implements Part {
         } else {
             journal.rods.add(rod);
             journal.rod = rod;
+            if (golden) {
+                journal.mastery.finish(rod);
+            }
             player.sendMessage(Texts.text("<white>W ręce: " + coloured(rod)
                     + (rod.power == Power.BRAK ? "" : "<white>. " + rod.power.words)));
         }

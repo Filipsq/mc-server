@@ -1,6 +1,7 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.List;
+import java.util.function.Predicate;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -52,6 +53,11 @@ final class Crowd implements Scenery {
 
     double away(Player player) {
         return Math.hypot(player.getX() - x, player.getZ() - z);
+    }
+
+    /** Whether this is true for one of the players in so many blocks around. */
+    boolean anybody(double reach, Predicate<Player> which) {
+        return near.stream().anyMatch(player -> away(player) < reach && which.test(player));
     }
 
     Location at(Vector3f place) {

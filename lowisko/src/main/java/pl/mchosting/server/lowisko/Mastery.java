@@ -205,6 +205,19 @@ final class Mastery {
         return score(rod).gold && !score(rod).plain;
     }
 
+    /** Everything done with a rod and its gold on at once, to see what it looks like. */
+    void finish(Rod rod) {
+        if (counts(rod)) {
+            Score score = scores.computeIfAbsent(rod, key -> new Score());
+            score.fish = FISH;
+            score.epics = EPICS;
+            score.own = trial(rod).need;
+            score.paid = true;
+            score.gold = true;
+            score.plain = false;
+        }
+    }
+
     /** Takes the gold off or puts it on again. */
     void turn(Rod rod) {
         if (gilded(rod)) {

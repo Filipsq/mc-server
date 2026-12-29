@@ -21,12 +21,25 @@ final class Fry {
 
     private static final int GOES = 100;
 
+    /** Ticks for which one word for quiet holds, and those of which everybody knows already what comes. */
+    static final int HUSH = 20;
+
+    private static final int KNOWN = 3;
+
     private final double reach;
     private final int crowds;
     private final int seed;
     private final int end;
     private final List<Species> leapers;
     private final List<Act.Role> roles = new ArrayList<>();
+
+    /** None begins to leap from the first of these ages to the second one. */
+    private double quietFrom = Double.NEGATIVE_INFINITY;
+
+    private double quietTo = Double.NEGATIVE_INFINITY;
+
+    /** When the last leap of every fish would have begun that was called off: it must not turn up in the air. */
+    private final double[] off = new double[LEAPERS];
 
     /**
      * @param reach half as wide as the place, in blocks
@@ -87,13 +100,27 @@ final class Fry {
         return Act.pose(at, turn, size, size);
     }
 
+    /**
+     * Somebody here fights with a fish of their own, and nobody should take another one for it: none begins to leap for the
+     * next {@link #HUSH} ticks. Who is in the air already comes down as it would.
+     */
+    void hush(double age) {
+        if (age > quietTo) {
+            quietFrom = age + KNOWN;
+        }
+        quietTo = age + HUSH;
+    }
+
     /** The leap a fish is in, or nothing while it swims below. */
     Optional<ShoalAct.Leap> leap(int fish, double age) {
         int every = 96 + 22 * fish;
         int number = (int) Math.floor((age + fish * 41) / every);
         int salt = 300 + fish;
         double starts = number * every - fish * 41;
-        if (starts < COMES || starts > end - GOES || Harbour.chance(number, seed, salt) > 0.62) {
+        if (starts >= quietFrom && starts < quietTo) {
+            off[fish] = starts;
+        }
+        if (starts < COMES || starts > end - GOES || starts == off[fish] || Harbour.chance(number, seed, salt) > 0.62) {
             return Optional.empty();
         }
         double strong = Harbour.chance(number, seed, salt + 60);

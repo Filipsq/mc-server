@@ -17,7 +17,7 @@ Na pasku są: wędka (1), łódka (3), mapa morza (4), album (5), drzewko postac
 3. Zwykłą i niezwykłą rybę holuje się na pasku: trzymaj ją w swoim polu. Spacja (albo Shift) przesuwa pole w prawo, puszczenie w lewo. Ryba stoi, mruga i patrzy tam, gdzie zaraz skoczy, a potem skacze. Ryba w polu: pasek rośnie. Poza polem: spada, ale dopiero po 0,2 sekundy. Każdy gatunek ma swój zwyczaj (`Gait`): spokojna długo stoi, wiercipięta skacze często, ale blisko, a sprinterka rzadko, daleko i szybko. Ryby z dalszych wysp są szybsze, od 1,15 raza w Zatoce do 1,6 raza w Mieście, bo gracz też ma coraz lepszy sprzęt. Od rzadkiej wzwyż zaczyna się prawdziwa walka, opisana niżej.
    Haczyk wisi przy tym głęboko pod wodą, a ryby nie widać, tylko jej cień.
 4. Pierwszej ryby nie da się zgubić, a hol na pasku rusza dopiero po pierwszym naciśnięciu. Kto nie popełni ani jednego błędu, dostaje na karcie „Idealny hol!”.
-5. Każdego dnia rybak daje świeżą przynętę: przy następnych 30 braniach szczęście jest większe o 20%. Przynęta czeka do trzech dni, więc dzień przerwy niczego nie zabiera (`Bait`). Dostaje ją dopiero ktoś, kto sprzedał już jakąś rybę.
+5. Każdego dnia rybak daje prezent: przy następnych 30 braniach szczęście jest większe o 20%. Prezent czeka do trzech dni, więc dzień przerwy niczego nie zabiera (`Bait`). Dostaje go dopiero ktoś, kto sprzedał już jakąś rybę.
 6. O każdej rybie jest krótkie, zabawne zdanie (`Quips`). Gdy gatunek jest nowy, gra pisze je na czacie, a potem zostaje w plecaku i na stronie ryby w albumie.
 
 Nowy dzień w całej grze zaczyna się o 5 rano czasu polskiego, a nie o północy, żeby nikomu nic nie znikało w środku gry (`Races.MORNING`).
@@ -160,6 +160,8 @@ Czym się rzuca (`Thrower`), też kupowane po kolei:
 
 Łódka Zanętowa (`BaitBoat`, droga w `Dinghy`) sama wypływa, sypie zanętę kołem i wraca do gracza.
 
+Małe ryby, które kręcą się w kółku zanęty, chowają się na czas walki, żeby nikt nie pomylił ich z rybą na swoim haczyku.
+
 Dobra zanęta na swojej wyspie daje na czysto od kilku procent w Porcie do około 25% w Mieście, a za droga na daną wyspę przynosi stratę. Pilnuje tego `GroundbaitTest`, tabela jest w `lowisko/build/rozwoj/zaneta.txt`.
 
 ### Ptaki
@@ -202,9 +204,10 @@ Na każdej wyspie jest też coś, co pokazuje, że żyje (`Breath`, najwyżej ra
 | Statek Piracki | Statki | 6 | 12,5 | 34 | 68 | wszystkie | Salwa z armat | za wszystkie 20 skarbów |
 | Widmowy Okręt | Statki | 4 | 14 | 26 | 52 | wszystkie | | za wszystkie 27 miejsc na mapie |
 
-- Kliknij łódką przy wodzie albo pomoście. W płynie tam, gdzie patrzysz, S cofa, Shift wysadza na brzeg. Drugi gracz wsiada kliknięciem w łódkę. Dwa kliknięcia łódką na wodzie wołają holownik do Portu (za połowę ryb). Tak samo wraca ktoś, kogo kolega zostawił na wyspie, na którą nie dopłynie żadna jego łódka.
+- Kliknij łódką przy wodzie albo pomoście. W płynie tam, gdzie patrzysz, S cofa, Shift wysadza na brzeg. Drugi gracz wsiada kliknięciem w łódkę. Dwa kliknięcia łódką na wodzie wołają holownik do Portu (za połowę ryb). Tak samo wraca ktoś, kogo kolega zostawił na wyspie, na którą nie dopłynie żadna jego łódka. Gdy ktoś na pokładzie walczy z rybą, holownik i brama do osady czekają, aż skończy. Kto zmienia łódkę, a ma na niej gości, najpierw wysadza ich na brzeg (`Boats`).
 - Łowi się z pokładu tak samo jak z brzegu. Łódka stoi, dopóki żyłka jest w wodzie.
 - Szkutnik sprzedaje pięć ulepszeń: Napęd, Ładownia z lodem, Latarnia, Echosonda i Wyciągarka (`Upgrade.java`). Widać je na łódce i zostają po zmianie łódki na lepszą.
+- **Chorągiewka na spławiku** (`Pennant`): z ośmiu większych łódek burta zasłania spławik, więc stoi na nim wysoka pomarańczowa chorągiewka. Widzi ją tylko ten, kto łowi. Kołysze się, gdy nic nie bierze, i nurkuje przy braniu.
 - **Parowiec i Fregatę buduje się po kawałku** (`Keel`): kadłub, kocioł i komin albo kadłub, pokład, maszty i żagle. Każda część kosztuje tyle samo i zostaje na zawsze, a w oknie szkutnika widać, jak łódka rośnie. Z ostatnią częścią można wypływać. Zwykły gracz czeka przez to przed Fregatą na następny zakup najwyżej około pół godziny.
 
 ### Co umie tylko jedna łódka
@@ -229,7 +232,7 @@ Każda łódka z silnikiem ma swój głos (`Engine`): ponton stuka jak mały sil
 
 ### U szkutnika
 
-Okno szkutnika (`BoatWindow`) ma cztery zakładki: Łódki, Motorówki, Statki (`Boat.Kind`) i Dodatki, czyli ulepszenia. Na półce jest najwyżej dziewięć łódek. Okno samo otwiera się na najlepszej łódce, na którą już stać, a gdy na żadną nie stać, na tej, którą się pływa (`BoatWindow.first`). Przy każdej łódce widać duży obrazek, prędkość, załogę, ładownię, wody i cenę, a na dolnej tabliczce to, co umie tylko ona (`Trait`), i na ile wysp dopłynie.
+Okno szkutnika (`BoatWindow`) ma cztery zakładki: Łódki, Motorówki, Statki (`Boat.Kind`) i Dodatki, czyli ulepszenia. Na półce jest najwyżej dziewięć łódek. Okno samo otwiera się na najlepszej łódce, na którą już stać, a gdy na żadną nie stać, na tej, którą się pływa. Kto ma tylko tratwę, widzi od razu następną, czyli Łódź Wiosłową (`BoatWindow.first`). Przy każdej łódce widać duży obrazek, prędkość, załogę, ładownię, wody i cenę, a na dolnej tabliczce to, co umie tylko ona (`Trait`), i na ile wysp dopłynie. Przy Napędzie, Ładowni i Wyciągarce są liczby: ile dają teraz i ile da następny poziom. Guzik „Maluj” jest szary, dopóki łódki nie masz.
 
 Trzech łódek nie da się kupić. Stoją na półce jako cień z kłódką i jest przy nich napisane, jak je zdobyć (`Deed`):
 
@@ -339,7 +342,7 @@ Przynętę kupuje się u wędkarza (okno wędek, przycisk „Przynęta”), za m
 | Kiełbasa Kapitana | 52 000 | +12% | +8% | +40% |
 | Pączek Neptuna | 180 000 | +15% | +10% | +50% |
 
-To coś innego niż świeża przynęta, którą rybak daje codziennie na 30 brań (`Bait`), i niż zanęta, którą rzuca się na wodę. Wszystkie działają razem. Z przynętą droga do Zatopionego Miasta jest krótsza najwyżej o 10%, pilnuje tego `GrowthTest`.
+To coś innego niż prezent od rybaka, który dostaje się codziennie na 30 brań (`Bait`), i niż zanęta, którą rzuca się na wodę. Wszystkie działają razem. Z przynętą droga do Zatopionego Miasta jest krótsza najwyżej o 10%, pilnuje tego `GrowthTest`.
 
 ## Drzewko postaci
 
@@ -364,7 +367,7 @@ Dwanaście rodzajów (`Giant.java`), od Suma Olbrzyma do Lewiatana. Łowi się j
 
 1. Pod wodą pływa duży cień, w ciemnych wodach świecący. Zarzuć spławik blisko niego.
 2. Po napisie „WIELKA RYBA!” kliknij prawym.
-3. Hol ma od 2 do 6 rund, pasek na górze pokazuje, ile zostało. Przez cały czas ryba ciągnie łódkę. Trzecia przegrana runda ją uwalnia. Kolega, który zarzuci wędkę obok i nic nie robi, niczego nie psuje: jego przegrane rundy liczą się dopiero, gdy wygra choć jedną.
+3. Hol ma od 2 do 6 rund, pasek na górze pokazuje, ile zostało. Przez cały czas ryba ciągnie łódkę. Łódka z masztem albo kabiną przed nosem ustawia się przy tym prawą burtą do ryby (`Trim.view`), bo zza masztu i żagla kapitan Fregaty widziałby najwyżej piątą część Lewiatana. Po wygranej rundzie ryba skacze zawsze tam, gdzie jest wolna woda, więc nie wpada w skały (`Beast.around`, `Beast.steer`). Trzecia przegrana runda ją uwalnia. Kolega, który zarzuci wędkę obok i nic nie robi, niczego nie psuje: jego przegrane rundy liczą się dopiero, gdy wygra choć jedną.
 4. W holu widać tylko cień i ciemny grzbiet, który tnie wodę. Prawdziwe kolory ryba pokazuje w skokach i na końcu, gdy leży przy łódce (`Beast`). Pod łódką płynie głębiej, a do holu, skoku i zdjęcia trzyma się od niej tak daleko, żeby grzbiet nie przebił dna, przy długich statkach dalej niż przy tratwie (`Clearance`).
 5. Na końcu ryba wyskakuje, dostajesz zdjęcie do albumu i muszelki, a ona odpływa. Za kolejne zdjęcie tego samego rodzaju jest 40% nagrody.
 
@@ -690,7 +693,7 @@ Skrypty uruchamiaj w tej kolejności, bo późniejsze korzystają z gotowych mod
 3. `python3 resourcepack/lowisko_rods.py`: wędki (kij, kołowrotek i ozdoby z klocków w `lowisko_rods_kit.py`), a potem `python3 resourcepack/lowisko_gold.py`: ich złote wersje, ten sam model z inną paletą.
 4. `python3 resourcepack/lowisko_giants.py`: wielkie ryby, ich cienie (ciemne w dzień, świecące w nocy, też z barwą w `custom_model_data`) i plik `wielkie.json` (ruch części).
 5. `python3 resourcepack/lowisko_events.py`: rzeczy z eventów (galeon, ogień, mewy, złote ryby, gwiazdy, wir, słupy światła), kółka zanęt i ptaków oraz srebrne ryby, wszystkie z jedną paletą. Głębokość i szerokość leja są zapisane i tu, i w `Funnel.java`; muszą być takie same. Kolory słabsze niż 26 z 255 gra pomija, więc nie ma sensu ich rysować.
-6. `python3 resourcepack/lowisko_race.py`: bramki, boje, strzałki i medale wyścigów.
+6. `python3 resourcepack/lowisko_race.py`: bramki, boje, strzałki i medale wyścigów oraz chorągiewka na spławik.
 7. `python3 resourcepack/lowisko_map.py`: znaki na mapie, okna i ikony, także drzewko (`lowisko_skills.py`), mewa i Złota Rybka (`lowisko_charms.py`), przynęty (`lowisko_lures.py`), plecaki, zanęty i sprzęt do rzucania (`lowisko_bait.py`) oraz skarby, skrzynia i korona (`lowisko_treasure.py`).
 8. `python3 resourcepack/lowisko_home.py`: obrazki domów, słup i baner bramy. Ten sam skrypt mierzy modele ryb i to, gdzie dłoń łapie ogon, i zapisuje `lowisko_rozmiary.txt`, więc trzeba go puścić po dodaniu nowych ryb.
 9. Walka z lepszą rybą: `python3 resourcepack/lowisko_hol.py` (znaki, pierścienie i pasek jako czcionka `lowisko_hol`; liczby takie same jak w `TussleBar.java`), `python3 resourcepack/lowisko_twin.py` (części sobowtóra i wędki pocięte na pięć kawałków, żeby się zginały; po `lowisko_rods.py`), `python3 resourcepack/lowisko_skin.py` (rybak w żółtym płaszczu dla graczy bez skina).
@@ -723,7 +726,7 @@ Drzewko otwiera też komenda `/lowisko drzewko`. Komendy do prób, tylko dla Wł
 - `/lowisko rybka`: Złota Rybka z życzeniem,
 - `/lowisko ryba <ryba> [zwykla|blyszczaca|lodowa|zlota|widmowa] [kruszyna|mala|srednia|duza|wielka|olbrzymia|kolos|potwor]`: następna złowiona ryba, na przykład `/lowisko ryba samoglow zlota potwor`,
 - `/lowisko wielka <ryba>`: cień wielkiej ryby 14 kratek przed graczem, także przy pomoście; `lewiatan` woła Lewiatana,
-- `/lowisko wedka <wędka>`: dowolna wędka do ręki,
+- `/lowisko wedka <wędka>`: dowolna wędka do ręki, a z dopiskiem `zlota` od razu złota,
 - `/lowisko trofeum <trofeum> [ile]`: trofeum albo czaszka od razu, na przykład `/lowisko trofeum lewiatan 15` to złota Czaszka Lewiatana,
 - `/lowisko czaszka`: następna na haczyku będzie czaszka z tych wód,
 - `/lowisko zwierzak <zwierzak>`: zwierzak pojawia się w pobliżu: ten z wyspy w najbliższym ze swoich miejsc, ten z morza 26 kratek przed łódką (trzeba w niej siedzieć); `/lowisko zwierzak <zwierzak> dodaj` daje go od razu, przydaje się do prób wymiany,

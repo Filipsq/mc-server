@@ -200,7 +200,8 @@ final class PaintTest {
     @Test
     void theShipwrightOpensWhereThePlayerWantsToLook() {
         Journal journal = new Journal();
-        assertEquals(Boat.TRATWA, BoatWindow.first(journal));
+        // Whoever has only the raft sees what comes next, and not the raft.
+        assertEquals(Boat.LODZ, BoatWindow.first(journal));
         journal.purse = new Purse(700);
         assertEquals(Boat.LODZ, BoatWindow.first(journal));
         journal.purse = new Purse(23_000);

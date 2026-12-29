@@ -17,7 +17,8 @@ TIP = 39
 # Where the pieces of a bent rod begin (lowisko_twin.py, Stance.java). What is long ends there.
 JOINTS = (0, 14, 20, 26, 32)
 LINE = "#e8eef2"
-GOLD = ("#ffdf7a", "#edb93c", "#a9701f")
+# In the hand the wide sides stand in the shade, where a pale yellow turns into an olive: so all golds and flames here are warm.
+GOLD = ("#ffd35c", "#ffb02e", "#b05f18")
 STEEL = ("#f2f6f9", "#bcc8d1", "#75828e")
 DARK = ("#4c5866", "#333d49", "#1f2630")
 CORK = ("#e8c391", "#d2a56c", "#a1763f")

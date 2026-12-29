@@ -4,6 +4,8 @@ wyscig_boja_lewa and wyscig_boja_prawa: the red and the green buoy of a gate. wy
 the start and of the finish; it is 46 cubes wide, and RaceShow draws it as wide as the gate. wyscig_flaga: the big start buoy with
 its flag beside every pier. wyscig_slup: the light over a buoy of the next gate, white, so that the game can colour it.
 
+splawik_flaga is no part of a race: the float of somebody who fishes from a ship with high sides (Java: Pennant.java).
+
 All of them share one picture of 16 by 16 colours. Run it alone (python3 resourcepack/lowisko_race.py) to make only these files again.
 """
 import math
@@ -22,6 +24,7 @@ GREEN = ("#0d6b3c", "#149a50", "#2ccb68", "#7df09a")
 GOLD = ("#a86a10", "#e29a1c", "#ffc93c", "#ffe58a")
 WHITE = ("#a9bccb", "#d5e1ea", "#f6fafc", "#ffffff")
 DARK = ("#0e1722", "#1b2836", "#2b3c4e", "#40566c")
+ORANGE = ("#c2500c", "#ee7414", "#ff9226", "#ffb866")
 
 
 def drum(slats, radius, low, high, colour, top=None, bottom=None):
@@ -98,6 +101,27 @@ def flag():
     return slats
 
 
+def pennant():
+    """A slim float with a tall pole and a little flag, which one sees over the side of a ship. The water comes up to -13."""
+    slats = []
+    drum(slats, 2.4, -19, -15.4, DARK)
+    drum(slats, 3.2, -15.4, -11, ORANGE)
+    drum(slats, 2.3, -11, -9, WHITE)
+    slats.append(bar((0, -24, 0), (0, 22.6, 0), .9, .9, {"north": WHITE[1], "south": WHITE[1], "west": WHITE[2], "east": WHITE[2]}, sides=WALLS))
+    slats.append(Slat((-1, 22.4, -1), (1, 24, 1), GOLD[3]))
+    long, bend = 2.5, lambda i: 1.3 * math.sin(i * 1.1) * min(1, i / 2)
+    for column in range(6):
+        a, b = bend(column), bend(column + 1)
+        half = math.hypot(long, b - a) / 2 + .05
+        x, z = .45 + (column + .5) * long, (a + b) / 2
+        tone = WHITE[3] if column == 1 else ORANGE[2 if b > a else 1]
+        # Two tails at its end.
+        for low, high in ((12.6, 21.8),) if column < 4 else ((12.6, 16.6), (17.8, 21.8)) if column == 4 else ((12.6, 15), (19.4, 21.8)):
+            low, high = low - .2 * column, high - .2 * column
+            slats.append(Slat((x - half, low, z - .2), (x + half, high, z + .2), tone, (0, -math.degrees(math.atan2(b - a, long)), 0)))
+    return slats
+
+
 def light():
     """A slim column of light: a bright core in a soft shell, fainter towards its top. White, so that the game can colour it."""
     slats, steps, high = [], 12, 4
@@ -111,7 +135,7 @@ def light():
     return slats
 
 
-MODELS = {"wyscig_boja_lewa": lambda: buoy(RED), "wyscig_boja_prawa": lambda: buoy(GREEN), "wyscig_meta": banner, "wyscig_flaga": flag, "wyscig_slup": light}
+MODELS = {"wyscig_boja_lewa": lambda: buoy(RED), "wyscig_boja_prawa": lambda: buoy(GREEN), "wyscig_meta": banner, "wyscig_flaga": flag, "wyscig_slup": light, "splawik_flaga": pennant}
 
 
 def build(g):

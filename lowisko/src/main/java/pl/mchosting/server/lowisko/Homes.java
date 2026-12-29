@@ -435,7 +435,7 @@ final class Homes implements Part, Listener {
         player.sendActionBar(Texts.text("<#8fe9ff>" + way));
         player.teleportAsync(place.apply(settlement)).thenAccept(there -> {
             if (there) {
-                Texts.title(player, "", "<#ffd36b>" + name, 40);
+                game.cheers().word(player, "", "<#ffd36b>" + name, 40);
             }
         });
     }
@@ -480,13 +480,14 @@ final class Homes implements Part, Listener {
             ready.playSound(ready, Sound.ENTITY_BOAT_PADDLE_WATER, SoundCategory.PLAYERS, 0.8f, 1);
             Tenant tenant = tenants.get(host);
             if (own) {
-                Texts.title(
-                        ready,
-                        "",
-                        tenant.home.stage == 0
-                                ? "<white>Twoja działka. <yellow>Kliknij tabliczkę"
-                                : "<white>Kliknij szybę: <#8fe9ff>akwarium",
-                        60);
+                game.cheers()
+                        .word(
+                                ready,
+                                "",
+                                tenant.home.stage == 0
+                                        ? "<white>Twoja działka. <yellow>Kliknij tabliczkę"
+                                        : "<white>Kliknij szybę: <#8fe9ff>akwarium",
+                                60);
             } else {
                 ready.sendActionBar(
                         Texts.text("<white>Dom gracza <#ffd36b><nick>", Placeholder.unparsed("nick", tenant.name)));
