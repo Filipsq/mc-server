@@ -416,6 +416,7 @@ final class Strays implements Part, Listener {
     private void guide(Player player, Journal journal) {
         if (game.lessons().guides(player)
                 || game.boats().aboard(player)
+                || game.boats().reads(player)
                 || player.getInventory().getHeldItemSlot() == Hotbar.MAP
                 || game.angler(player).filter(Angler::idle).isEmpty()) {
             return;
@@ -424,7 +425,8 @@ final class Strays implements Part, Listener {
                 .filter(errand -> errand.state() == Errand.State.BRINGS
                         && at(player, Sea.zone(errand.stray().x, errand.stray().z)))
                 .map(errand -> errand.way(player.getX(), player.getZ(), player.getYaw()))
-                .or(() -> Signpost.way(journal, player.getX(), player.getZ(), player.getYaw()))
+                .or(() ->
+                        Signpost.way(journal, game.boats().own(player), player.getX(), player.getZ(), player.getYaw()))
                 .ifPresent(way -> player.sendActionBar(Texts.text(way)));
     }
 

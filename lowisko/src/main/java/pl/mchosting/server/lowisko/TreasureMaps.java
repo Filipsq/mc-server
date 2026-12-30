@@ -70,7 +70,7 @@ final class TreasureMaps {
                     Texts.item("<gray>Stań na krzyżyku i <yellow>klikaj prawym</yellow>, żeby kopać."),
                     Texts.item("<gray>Gdzie indziej klik pokazuje następną mapę.")));
         });
-        return item;
+        return Chart.plain(item);
     }
 
     private final class Painter extends MapRenderer {

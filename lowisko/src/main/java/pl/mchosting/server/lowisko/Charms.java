@@ -164,8 +164,8 @@ final class Charms implements Part {
                         70);
     }
 
-    private static void tell(Player player, String words) {
-        player.sendActionBar(Texts.text(words));
+    private void tell(Player player, String words) {
+        game.boats().tell(player, words);
     }
 
     /** The golden fish has come: says so, as soon as nothing else is on the screen. */

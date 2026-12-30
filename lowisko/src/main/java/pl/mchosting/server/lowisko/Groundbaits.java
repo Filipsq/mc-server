@@ -146,7 +146,7 @@ final class Groundbaits implements Part {
         if (journal.pantry.thrown <= LESSONS) {
             game.cheers().word(player, "", "<white>Teraz rzuć wędkę <yellow><b>w to kółko", 60);
         }
-        tell(player, kind.coloured() + "<white> działa " + clock(thrower.seconds) + ". Kolegom w kółku też pomaga!");
+        tell(player, kind.coloured() + "<white>: jeszcze " + clock(thrower.seconds) + ". Kolegom w kółku też pomaga!");
         Tasks.settle(journal).forEach(prize -> game.cheers().prize(player, prize));
     }
 
@@ -279,7 +279,7 @@ final class Groundbaits implements Part {
         }
         Aim.Spot spot = aim.get();
         if (game.reach(spot.x(), spot.z()) == Reach.BRZEG) {
-            return Optional.of("<yellow>Za blisko brzegu. <white>Tu zanęta nie działa, popłyń na otwarte morze!");
+            return Optional.of("<yellow>Za blisko brzegu. <white>Rzuć zanętę na otwartym morzu!");
         }
         Optional<Patch> own = Optional.ofNullable(circles.get(player.getUniqueId()))
                 .map(circle -> circle.patch)
@@ -312,8 +312,8 @@ final class Groundbaits implements Part {
         int takes();
     }
 
-    private static void tell(Player player, String words) {
-        player.sendActionBar(Texts.text(words));
+    private void tell(Player player, String words) {
+        game.boats().tell(player, words);
     }
 
     @Override

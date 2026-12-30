@@ -1,5 +1,7 @@
 package pl.mchosting.server.lowisko;
 
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -154,7 +156,15 @@ final class Chart implements Part, Listener {
                     Texts.item("<gray>Szukaj miejsc ze znakiem <yellow>?</yellow>."),
                     hint(journal)));
         });
-        return item;
+        return plain(item);
+    }
+
+    /** A map without the client's own line that it is locked. */
+    static ItemStack plain(ItemStack map) {
+        map.setData(
+                DataComponentTypes.TOOLTIP_DISPLAY,
+                TooltipDisplay.tooltipDisplay().addHiddenComponents(DataComponentTypes.MAP_ID));
+        return map;
     }
 
     /** What a click on the map in the inventory does. */
@@ -231,10 +241,12 @@ final class Chart implements Part, Listener {
                             hands(player, journal, page, player.getInventory().getHeldItemSlot());
                             game.treasures().again(player, journal);
                             Sounds.page(player);
-                            player.sendActionBar(Texts.text(
-                                    journal.chartHidden
-                                            ? "<white>Mała mapa schowana. <gray>Kliknij mapę jeszcze raz, a wróci"
-                                            : "<white>Mała mapa znów jest po lewej"));
+                            game.boats()
+                                    .tell(
+                                            player,
+                                            journal.chartHidden
+                                                    ? "<white>Mała mapa schowana. <gray>Kliknij mapę jeszcze raz, a wróci"
+                                                    : "<white>Mała mapa znów jest po lewej");
                         }));
     }
 

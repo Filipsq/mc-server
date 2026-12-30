@@ -192,16 +192,17 @@ final class Treasures implements Part {
     private void turn(Player player, Journal journal, Digger digger) {
         int all = journal.hoard.maps.size();
         if (all == 0) {
-            player.sendActionBar(
-                    Texts.text(
-                            "<#ffb35c>Mapy skarbów</#ffb35c> <gray>pływają w butelkach na eventach, a drogo sprzedaje je Pirat na tratwie"));
+            game.boats()
+                    .tell(
+                            player,
+                            "<#ffb35c>Mapy skarbów</#ffb35c> <gray>pływają w butelkach na eventach, a drogo sprzedaje je Pirat na tratwie");
             return;
         }
         digger.page = (digger.page + 1) % (all + 1);
         show(player, journal, digger);
         player.playSound(player, Sound.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 0.7f, 1.1f);
         if (digger.page == 0) {
-            player.sendActionBar(Texts.text("<#ffc93c>Mapa morza"));
+            game.boats().tell(player, "<#ffc93c>Mapa morza");
         } else {
             guide(player, digger.maps.get(digger.page - 1), 0);
         }
@@ -274,7 +275,7 @@ final class Treasures implements Part {
 
     /** Cold, warm, hot: the only help besides the map itself. */
     private void guide(Player player, Spot spot, int strokes) {
-        player.sendActionBar(Texts.text(words(spot, player.getX(), player.getY(), player.getZ(), strokes)));
+        game.boats().tell(player, words(spot, player.getX(), player.getY(), player.getZ(), strokes));
     }
 
     static String words(Spot spot, double x, double y, double z, int strokes) {
