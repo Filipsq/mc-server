@@ -12,7 +12,7 @@ enum Stat {
     /** For everybody aboard, crew or not. */
     ZALOGA(
             "Szczęście za osobę",
-            "Szczęście za osobę",
+            "Szczęście załogi",
             "Im więcej osób w Twojej łódce, tym więcej szczęścia dla wszystkich."),
     ODMIANY("Mutacje", "Mutacje", "Częściej biorą ryby błyszczące, lodowe, złote i widmowe."),
     WAGA("Duże ryby", "Duże ryby", "Częściej biorą naprawdę wielkie sztuki."),

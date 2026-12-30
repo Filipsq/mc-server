@@ -14,7 +14,6 @@ import java.util.Set;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Color;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Display;
@@ -29,13 +28,12 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.NumberConversions;
 import pl.mchosting.server.api.Figures;
 import pl.mchosting.server.api.SidebarPanel;
 
 /**
- * The sellers in the harbours and their windows, and the album in the hotbar. The figures come and go by themselves; the
+ * The sellers in the harbours and their windows. The figures come and go by themselves; the
  * name and the box to click on are put there when a player is near, because the game forgets them with the land around.
  */
 final class Market implements Part, Listener {
@@ -258,19 +256,6 @@ final class Market implements Part, Listener {
     }
 
     @Override
-    public void join(Player player, Journal journal) {
-        ItemStack album = ItemStack.of(Material.BOOK);
-        album.editMeta(meta -> {
-            meta.customName(Texts.item("<#d9b8ff><b>Album"));
-            meta.lore(List.of(
-                    Texts.item("<gray>Ryby, wielkie ryby i odkryte miejsca."),
-                    Texts.item("<gray>Tu też zmienisz wędkę.")));
-            meta.setEnchantmentGlintOverride(true);
-        });
-        player.getInventory().setItem(Hotbar.ALBUM, album);
-    }
-
-    @Override
     public void tick(Player player, Journal journal) {
         if ((game.getServer().getCurrentTick() + player.getEntityId()) % Refresh.LOOK == 0
                 && player.getOpenInventory().getTopInventory().getHolder(false) instanceof Window window) {
@@ -283,15 +268,6 @@ final class Market implements Part, Listener {
         if (player.getOpenInventory().getTopInventory().getHolder(false) instanceof Window) {
             player.closeInventory();
         }
-    }
-
-    @Override
-    public boolean click(Player player, Journal journal, int slot) {
-        if (slot != Hotbar.ALBUM) {
-            return false;
-        }
-        AlbumWindow.here(game, player, journal).open();
-        return true;
     }
 
     /** A player came to a counter. */
@@ -317,8 +293,8 @@ final class Market implements Part, Listener {
             return;
         }
         Window window = switch (stand.role()) {
-            case RYBAK -> new NetWindow(game, player, journal.get(), 0);
-            case WEDKARZ -> new RodWindow(game, player, journal.get(), stand.island(), null, null);
+            case RYBAK -> new NetWindow(game, player, journal.get(), Counter.SHOP, 0);
+            case WEDKARZ -> new RodWindow(game, player, journal.get(), Counter.SHOP, null, false);
             case SZKUTNIK -> BoatWindow.boats(game, player, journal.get());
             case KRONIKARZ -> AlbumWindow.here(game, player, journal.get());
             case PIRAT -> new PirateWindow(game, player, journal.get());

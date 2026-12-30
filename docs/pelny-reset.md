@@ -12,7 +12,7 @@ Reset robi serwer sam, w czasie startu, zanim jakikolwiek plugin przeczyta swoje
 | Łowcy | monety, zasięg, bronie, zwierzęta, zagroda, ulepszenia, odrodzenia, księga | klasy, dodatki do strzału, stare ślady, klucze, dopalacze, wyniki konkursów o Premium |
 | Legendy | kompani, kryształy, lochy, bronie, zbroje, rekordy, samouczek, gildie ze skarbcami | rzeczy od Alchemika kupione za mcoiny, tęczowe koniczyny, ustawienia |
 | Smecz | ranking | koszulka i jej wygląd, a rękawice, ślady i animacje są w koncie |
-| Jak złowić Lewiatana | wszystko: dzienniki, łodzie, domki, załogi, korona, wyścigi | mapa morza (za mcoiny nic się tam nie kupuje) |
+| Jak złowić Lewiatana | wszystko: dzienniki, łodzie, domki, załogi, korona, wyścigi, a także podróże między wyspami kupione za muszelki | podróże między wyspami kupione za mcoiny, mapa morza |
 | Przeklęty Las | postęp i tablice wyników | rzeczy ze sklepu za mcoiny, są w koncie |
 | Hub i reszta | | rangi, znajomi, oceny gier, zapisane stroje, uwagi graczy, ustawienia huba, areny i trasy, hasła i skiny |
 

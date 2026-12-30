@@ -46,8 +46,10 @@ final class PirateWindow extends Window {
         return Loot.worth(journal, Loot.PRICE);
     }
 
-    private boolean rich() {
-        return enough(price());
+    private Button main() {
+        return journal.hoard.full()
+                ? Button.closed(Button.Place.RIGHT, "Masz 3 mapy", List.of("Najpierw wykop jeden ze skarbów."))
+                : buys(Button.Place.RIGHT, "Kup", price(), List.of("Arr! Bez zwrotów."), this::buy);
     }
 
     @Override
@@ -68,15 +70,9 @@ final class PirateWindow extends Window {
         for (int i = 0; i < Math.min(tops.length, about.size()); i++) {
             art.text(WindowArt.Size.S, tops[i], 68, about.get(i), WindowArt.SOFT);
         }
-        boolean full = journal.hoard.full();
         art.picture("pol_zloty", 107, 25);
         art.middle(WindowArt.Size.M, 113, 51.5, "Skarby", WindowArt.WHITE);
-        art.picture(!full && rich() ? "guzik_zielony" : "guzik_szary", 107, 79);
-        if (full) {
-            art.middle(WindowArt.Size.M, 113, 124, "Masz 3 mapy", WindowArt.WHITE);
-        } else {
-            RodWindow.price(art, 124, "Kup", price(), rich());
-        }
+        main().paint(art);
         art.picture("notatka", 128, 7);
         art.text(WindowArt.Size.M, 133, 13, "Korona Piratów", WindowArt.GOLD);
         Optional<Fortune.Rich> holder = game.crown().holder();
@@ -135,20 +131,10 @@ final class PirateWindow extends Window {
                     sound(Sound.UI_BUTTON_CLICK, 1);
                     new RelicWindow(game, player, journal, this).open();
                 });
-        button(
-                49,
-                53,
-                Material.EMERALD,
-                journal.hoard.full() ? "<gray><b>Masz już trzy mapy" : "<#6beb6b><b>Kup za " + Words.shells(price()),
-                List.of(journal.hoard.full() ? "<gray>Najpierw wykop jeden ze skarbów." : "<gray>Arr! Bez zwrotów."),
-                this::buy);
+        main().put(this);
     }
 
     private void buy() {
-        if (journal.hoard.full()) {
-            sound(Sound.ENTITY_VILLAGER_NO, 0.7f);
-            return;
-        }
         Shop.Answer answer = Loot.buy(journal, ThreadLocalRandom.current());
         bought(answer, price());
         if (answer == Shop.Answer.DONE) {

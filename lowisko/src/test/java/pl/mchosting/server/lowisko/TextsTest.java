@@ -48,6 +48,9 @@ final class TextsTest {
         assertTrue(Texts.fits("NOWY ZWIERZAK!", true));
         assertFalse(Texts.fits("Wędka Szczęściarza", true));
         assertTrue(Texts.fits("Wędka Szczęściarza", false));
+        // It would fit across a big screen, but not across the window the game starts in.
+        assertFalse(Texts.fits("Wędka Wielorybnika", true));
+        assertTrue(Texts.fits("Wędka Wielorybnika", false));
         assertFalse(Texts.fits("Grota Kamiennego Żółwia", false));
     }
 }

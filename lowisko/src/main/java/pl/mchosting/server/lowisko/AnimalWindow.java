@@ -92,7 +92,7 @@ final class AnimalWindow extends ShelfWindow<Animal> {
     }
 
     @Override
-    List<BoatWindow.Line> about() {
+    List<Shelf.Line> about() {
         int count = journal.companions.count(chosen);
         String second = !chosen.rare()
                 ? "Bywa na wyspie: " + chosen.island.label + "."
@@ -100,11 +100,11 @@ final class AnimalWindow extends ShelfWindow<Animal> {
                         ? "Bardzo rzadki. Dryfuje po całym morzu."
                         : "Rzadki. Pływa koło " + chosen.island.of + ".";
         String first = count == 0
-                ? "Najedź na niego myszką, a powie, co zje."
+                ? "Znajdź go, a pokaże Ci, jaką rybę zje."
                 : count == 1 ? "Masz jedno takie zwierzątko." : "Masz takich " + count + ". Drugie możesz wymienić.";
         return List.of(
-                new BoatWindow.Line(first, WindowArt.WHITE),
-                new BoatWindow.Line(second, chosen.rare() ? WindowArt.GOLD : WindowArt.SOFT));
+                new Shelf.Line(first, WindowArt.WHITE),
+                new Shelf.Line(second, chosen.rare() ? WindowArt.GOLD : WindowArt.SOFT));
     }
 
     @Override

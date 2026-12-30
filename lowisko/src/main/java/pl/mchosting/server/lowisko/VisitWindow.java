@@ -31,7 +31,11 @@ final class VisitWindow extends Window {
         hosts.sort(Comparator.<Tenant>comparingInt(host -> friends.contains(host.id) ? 0 : 1)
                 .thenComparing(host -> -host.home.stage)
                 .thenComparing(host -> host.name));
-        this.page = Math.clamp(page, 0, Math.max(0, (hosts.size() - 1) / SHOWN));
+        this.page = Math.clamp(page, 0, last());
+    }
+
+    private int last() {
+        return Math.max(0, (hosts.size() - 1) / SHOWN);
     }
 
     @Override
@@ -41,7 +45,9 @@ final class VisitWindow extends Window {
 
     @Override
     String under() {
-        return hosts.isEmpty() ? "Nikt nie ma jeszcze domu" : "Domy graczy: " + hosts.size();
+        return hosts.isEmpty()
+                ? "Nikt nie ma jeszcze domu"
+                : "Domy graczy: " + hosts.size() + WindowArt.page(page, last());
     }
 
     @Override
@@ -59,8 +65,7 @@ final class VisitWindow extends Window {
         }
         art.picture("pol_niebieski", 107, 25);
         art.middle(WindowArt.Size.M, 113, 51.5, "Rynek", WindowArt.WHITE);
-        art.picture("maly", 107, 133).picture("w_lewo", 109, 135.25);
-        art.picture("maly", 107, 151).picture("w_prawo", 109, 153.25);
+        art.turns(133, page > 0, page < last());
         art.picture("notatka", 128, 7);
         art.text(WindowArt.Size.M, 133, 13, "Kliknij głowę gracza", WindowArt.GOLD);
         art.text(WindowArt.Size.S, 146, 13, "Od razu znajdziesz się przed jego domem.", WindowArt.WHITE);
@@ -82,7 +87,7 @@ final class VisitWindow extends Window {
                 List.of("<white>Tu wszyscy się spotykają.", "<#6beb6b>Kliknij, żeby tam iść"),
                 () -> game.homes().meet(player));
         turn(52, "Wcześniejsze", page - 1, page > 0);
-        turn(53, "Dalsze", page + 1, (page + 1) * SHOWN < hosts.size());
+        turn(53, "Dalsze", page + 1, page < last());
     }
 
     private void turn(int slot, String name, int to, boolean there) {

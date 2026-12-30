@@ -13,22 +13,31 @@ final class Instruments {
     /** An island counts as ahead when it is not more than so many degrees off the bow. */
     private static final double AHEAD = 40;
 
-    /** Knots in one block a tick: a block is a metre. */
-    private static final double KNOTS = 20 * 1.944;
+    /** Knots in one block a second: a block is a metre. */
+    static final double KNOTS = 1.944;
 
     /** Squares of the gauge of the turbo. */
     private static final int GAUGE = 6;
 
-    private static final int[] RANGES = {60, 110, 180};
+    /** How far the sonar hears with every level, on the map and for the arrow in this line. */
+    private static final int SONAR = 130;
+
+    /** From this level on the sonar also tells which big fish it is. */
+    static final int NAMES = 2;
 
     /** What the sonar found, an event, a gate or a berth; the label is MiniMessage. */
     record Fish(String label, double x, double z) {}
 
     private Instruments() {}
 
-    /** How far the sonar of a level hears, in blocks. */
+    /** How far the sonar of a level hears, in blocks; nothing without one. */
     static int range(int level) {
-        return RANGES[level - 1];
+        return SONAR * level;
+    }
+
+    /** Knots for a speed in blocks a second. */
+    static int speed(double blocks) {
+        return (int) Math.round(blocks * KNOTS);
     }
 
     /**
@@ -48,7 +57,7 @@ final class Instruments {
             Collection<String> found,
             Optional<Fish> fish,
             boolean captain) {
-        int knots = (int) Math.round(pace * KNOTS);
+        int knots = speed(20 * pace);
         String speed = knots == 0 && captain
                 ? "<yellow>W<white>: płyń   <yellow>Wędka<white>: łów"
                 : "<#8fe9ff>" + knots + " " + knots(knots);
@@ -62,6 +71,12 @@ final class Instruments {
                         + shadow.label() + " " + Math.round(Math.hypot(shadow.x() - x, shadow.z() - z)) + " m")
                 .orElse("");
         return speed + land + deep;
+    }
+
+    /** The nearer one of two things. */
+    static Optional<Fish> nearer(double x, double z, Optional<Fish> one, Optional<Fish> other) {
+        return Stream.concat(one.stream(), other.stream())
+                .min(Comparator.comparingDouble(fish -> Math.hypot(fish.x() - x, fish.z() - z)));
     }
 
     /** The way out of a settlement. */

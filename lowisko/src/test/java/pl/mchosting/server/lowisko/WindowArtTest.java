@@ -22,6 +22,9 @@ final class WindowArtTest {
 
     private static final int LINES = 3;
 
+    /** Beside the last rods, to the right edge of the plate. */
+    private static final double NOTE = 98;
+
     private static void fits(WindowArt.Size size, String words, double most) {
         words.codePoints()
                 .filter(code -> code != ' ')
@@ -39,22 +42,6 @@ final class WindowArtTest {
 
     @Test
     void namesAndDescriptionsOfAllThingsFit() {
-        for (Rod rod : Rod.values()) {
-            fits(WindowArt.Size.M, rod.label.replace("Wędka ", ""), NAME);
-            if (rod.power != Power.BRAK) {
-                fits(WindowArt.Size.M, "Moc: " + rod.power.label, PLATE);
-                told(rod.power.words);
-            }
-        }
-        for (Lure lure : Lure.values()) {
-            fits(WindowArt.Size.M, lure.label, NAME);
-            fits(WindowArt.Size.M, "Na haczyku: " + lure.label, PLATE);
-            told(lure.words);
-        }
-        for (String word : List.of("Na haczyku", "Masz lepszą", "Najpierw tańsza")) {
-            fits(WindowArt.Size.M, word, 86);
-        }
-        fits(WindowArt.Size.M, "Przynęta", 50);
         for (Boat boat : Boat.values()) {
             fits(WindowArt.Size.M, boat.label, NAME);
         }
@@ -66,6 +53,87 @@ final class WindowArtTest {
             // The header ends where the shells begin.
             fits(WindowArt.Size.S, island.label, 95);
         }
+    }
+
+    /** The two lines under the plate of a rod, a bait or groundbait, with the golden words first. */
+    private static void under(String golden, String words) {
+        List<Shelf.Line> lines = Shelf.lines(golden, words, WindowArt.WHITE, TackleWindow.LINE);
+        assertTrue(lines.size() <= 2, golden + " " + words + " needs " + lines.size() + " lines: " + lines);
+        assertEquals(golden.length(), lines.getFirst().golden(), golden + " stands in one line");
+        lines.forEach(line -> fits(WindowArt.Size.S, line.words(), TackleWindow.LINE));
+    }
+
+    /** The line over the rows of things. */
+    private static void header(String left, String right) {
+        fits(WindowArt.Size.S, left, PLATE);
+        fits(WindowArt.Size.S, right, PLATE - WindowArt.width(WindowArt.Size.S, left) - 4);
+    }
+
+    /** Every rod in the hand, in the chest, in the shop and far away. */
+    @Test
+    void everythingAboutARodFits() {
+        for (Rod rod : Rod.values()) {
+            fits(WindowArt.Size.M, RodShelf.brief(rod), NAME);
+            under(rod.power.label.isEmpty() ? "" : rod.power.label + ".", rod.power.words);
+            Journal poor = new Journal();
+            Journal rich = new Journal();
+            rich.purse = new Purse(9_999_000_000L);
+            Journal owner = new Journal();
+            owner.rods.addAll(List.of(Rod.values()));
+            Journal user = new Journal();
+            user.rods.add(rod);
+            user.rod = rod;
+            for (Journal journal : List.of(poor, rich, owner, user)) {
+                for (boolean far : new boolean[] {false, true}) {
+                    if (far) for (Island island : Island.values()) journal.sights.add(island.id());
+                    RodShelf.Note note = RodShelf.note(journal, rod);
+                    fits(WindowArt.Size.S, note.first(), NOTE);
+                    fits(WindowArt.Size.S, note.second(), NOTE);
+                    header(RodWindow.count(journal), "W ręce: " + RodShelf.brief(journal.rod));
+                }
+            }
+        }
+        for (Island island : Island.values()) {
+            // On the widest button.
+            fits(WindowArt.Size.M, "Dopłyń: " + island.label, 144);
+        }
+    }
+
+    @Test
+    void everythingAboutBaitAndGroundbaitFits() {
+        Journal journal = new Journal();
+        for (Lure lure : Lure.values()) {
+            fits(WindowArt.Size.M, lure.label, NAME);
+            under("", lure.words);
+            header("Na haczyku: " + lure.label, "");
+            for (int bait : new int[] {0, 1, 22, 99}) {
+                journal.bait = bait;
+                LureWindow.notes(journal).forEach(note -> fits(WindowArt.Size.S, note, PLATE));
+            }
+        }
+        Journal far = new Journal();
+        for (Island island : Island.values()) far.sights.add(island.id());
+        for (Groundbait kind : Groundbait.values()) {
+            fits(WindowArt.Size.M, kind.label, NAME);
+            for (Journal one : List.of(journal, far)) {
+                under(GroundbaitWindow.best(one, kind) + ".", kind.words);
+            }
+            header("Rzucasz: " + kind.label, "");
+            fits(WindowArt.Size.M, "Najpierw: " + kind.label, 144);
+        }
+        fits(WindowArt.Size.S, GroundbaitWindow.HELPS, PLATE);
+        for (Thrower tool : Thrower.values()) {
+            fits(WindowArt.Size.M, tool.label, NAME);
+            under("", tool.words);
+            fits(WindowArt.Size.S, GroundbaitWindow.flies(tool), PLATE);
+            fits(WindowArt.Size.S, GroundbaitWindow.farther(journal.pantry), PLATE);
+            fits(WindowArt.Size.M, "Najpierw: " + tool.label, 144);
+            journal.pantry.throwers.add(tool);
+        }
+        for (TackleWindow.Tab tab : TackleWindow.Tab.values()) {
+            fits(WindowArt.Size.M, tab.label, 51);
+        }
+        fits(WindowArt.Size.M, TackleWindow.ELSEWHERE, 90);
     }
 
     @Test
@@ -103,11 +171,13 @@ final class WindowArtTest {
         }
         for (Boat boat : Boat.values()) {
             for (boolean missing : new boolean[] {true, false}) {
-                BoatWindow.Told told = BoatWindow.told(boat, missing);
-                fits(WindowArt.Size.M, told.head(), PLATE);
-                assertTrue(told.lines().size() <= 4, boat.label + ": " + told.lines());
-                told.lines().forEach(line -> fits(WindowArt.Size.S, line.words(), PLATE));
+                List<Shelf.Line> told = BoatWindow.told(boat, missing);
+                assertTrue(told.size() <= 3, boat.label + ": " + told);
+                told.forEach(line -> fits(WindowArt.Size.S, line.words(), PLATE));
             }
+            fits(WindowArt.Size.S, Specs.farther(boat).orElse(""), PLATE);
+            fits(WindowArt.Size.S, BoatWindow.parts(Keel.parts(boat).size()), PLATE);
+            header("Dokąd dopłynie?", "Twoja: " + boat.label);
             for (int coat = 0; coat < Paintwork.COATS; coat++) {
                 fits(WindowArt.Size.M, Paintwork.name(boat, coat), 38);
             }
@@ -125,8 +195,11 @@ final class WindowArtTest {
                 }
             }
         }
-        for (String word : List.of("Do zdobycia", "Pływasz nią")) {
+        for (String word : List.of("Do zdobycia", "Pływasz nią", BoatWindow.ELSEWHERE)) {
             fits(WindowArt.Size.M, word, 86);
+        }
+        for (Island island : Island.values()) {
+            fits(WindowArt.Size.S, BoatWindow.brief(island), 34);
         }
         fits(WindowArt.Size.M, "Ze stoczni", 50);
         fits(WindowArt.Size.L, "Malarz łódek", Window.NAME);

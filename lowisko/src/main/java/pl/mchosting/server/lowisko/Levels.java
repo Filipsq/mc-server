@@ -4,29 +4,23 @@ import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import org.bukkit.GameRules;
-import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 import pl.mchosting.server.api.UnderConstruction;
 
-/** The levels of the angler ({@link Practice}): the bar above the hotbar, the news of a new one and the tree of {@link Skills}. */
+/** The levels of the angler ({@link Practice}): the bar above the hotbar and the news of a new one. */
 final class Levels implements Part {
 
     /** Ticks for the name of the game before other news comes. */
     private static final int WELCOME = 80;
 
-    private final LowiskoPlugin game;
+    /** Where the tree of {@link Skills} is, see {@link Locker}. */
+    private static final String WHERE = "klawisz <yellow><key:key.inventory>";
 
-    /** What stands on the item of the tree now, to see when it has to change. */
-    private final Map<UUID, List<Integer>> shown = new HashMap<>();
+    private final LowiskoPlugin game;
 
     Levels(LowiskoPlugin game) {
         this.game = game;
@@ -49,24 +43,15 @@ final class Levels implements Part {
                     .say(
                             player,
                             "<#8ff0dc><b>Drzewko postaci",
-                            "<white>Masz <#7beb80>" + points + " " + Words.form(points, "punkt", "punkty", "punktów")
-                                    + "</#7beb80>! Kliknij <#8ff0dc>drzewko</#8ff0dc> na pasku",
+                            "<white>Do wydania <#7beb80>" + points + " "
+                                    + Words.form(points, "punkt", "punkty", "punktów") + "</#7beb80>: " + WHERE,
                             80,
                             Cheers.Size.BIG);
         }
     }
 
     @Override
-    public void tick(Player player, Journal journal) {
-        List<Integer> now = List.of(Practice.level(journal.practice), Skills.points(journal));
-        if (!now.equals(shown.put(player.getUniqueId(), now))) {
-            player.getInventory().setItem(Hotbar.TREE, item(journal));
-        }
-    }
-
-    @Override
     public void leave(Player player) {
-        shown.remove(player.getUniqueId());
         player.setLevel(0);
         player.setExp(0);
     }
@@ -74,31 +59,6 @@ final class Levels implements Part {
     private static void bar(Player player, Journal journal) {
         player.setLevel(Practice.level(journal.practice));
         player.setExp((float) Math.clamp(Practice.share(journal.practice), 0, 1));
-    }
-
-    private ItemStack item(Journal journal) {
-        int points = Skills.points(journal);
-        ItemStack item = ItemStack.of(Material.TUBE_CORAL);
-        item.editMeta(meta -> {
-            meta.customName(Texts.item("<#8ff0dc><b>Drzewko postaci"));
-            meta.lore(List.of(
-                    Texts.item("<gray>Twój poziom: <white>" + Practice.level(journal.practice)),
-                    Texts.item(
-                            points > 0
-                                    ? "<#7beb80>Do wydania: " + points + " "
-                                            + Words.form(points, "punkt", "punkty", "punktów")
-                                    : Skills.spent(journal) == Skills.ALL
-                                            ? "<#ffc93c>Umiesz już wszystko! Za poziomy dostajesz muszelki."
-                                            : "<gray>Każdy poziom to punkt na nową umiejętność.")));
-            // It shines and counts while there is something to learn.
-            meta.setEnchantmentGlintOverride(points > 0);
-            meta.setMaxStackSize(99);
-            if (game.getServer().isResourcePackRequired()) {
-                meta.setItemModel(new NamespacedKey("mchosting", "lowisko/drzewko"));
-            }
-        });
-        item.setAmount(Math.clamp(points, 1, 99));
-        return item;
     }
 
     /** The player has done something that teaches. */
@@ -112,19 +72,10 @@ final class Levels implements Part {
         String brings = points == 0
                 ? "<#ffc93c>+" + Texts.shells(rise.get().shells())
                 : points == 1
-                        ? "<white>Nowy punkt! Kliknij <#8ff0dc>drzewko</#8ff0dc> na pasku"
-                        : "<white>Nowe punkty: <#7beb80>" + points + "</#7beb80>! Kliknij <#8ff0dc>drzewko";
+                        ? "<white>Nowy punkt na <#8ff0dc>drzewko</#8ff0dc>: " + WHERE
+                        : "<white>Nowe punkty na <#8ff0dc>drzewko</#8ff0dc>: " + WHERE;
         game.cheers().say(player, "<#7beb80><b>Poziom " + rise.get().level() + "!", brings, 60, Cheers.Size.BIG);
         game.save(player);
-    }
-
-    @Override
-    public boolean click(Player player, Journal journal, int slot) {
-        if (slot != Hotbar.TREE) {
-            return false;
-        }
-        look(player, journal);
-        return true;
     }
 
     private void look(Player player, Journal journal) {

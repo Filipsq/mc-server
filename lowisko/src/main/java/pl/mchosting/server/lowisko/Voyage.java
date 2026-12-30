@@ -81,6 +81,11 @@ final class Voyage {
         return journal.chart.cardinality() * 100 / ALL;
     }
 
+    /** How far around a player uncovers the map with a level of the lantern, in blocks. */
+    static int sight(Journal journal, int level) {
+        return SIGHT + LANTERN * level + journal.value(Skill.LUNETA);
+    }
+
     /** A player is at a place: uncovers the map around it and finds what is near. */
     static News look(Journal journal, List<Isle.Sight> sights, double x, double z) {
         BitSet squares = new BitSet(ALL);
@@ -88,7 +93,7 @@ final class Voyage {
             // The first look at the map already shows the island one starts on.
             around(squares, Island.PORT.x, Island.PORT.z, ISLAND);
         }
-        around(squares, x, z, SIGHT + LANTERN * journal.level(Upgrade.LATARNIA) + journal.value(Skill.LUNETA));
+        around(squares, x, z, sight(journal, journal.level(Upgrade.LATARNIA)));
         List<Isle.Sight> found = new ArrayList<>();
         List<Isle.Sight> strange = new ArrayList<>();
         boolean gets = sails(journal, x, z);

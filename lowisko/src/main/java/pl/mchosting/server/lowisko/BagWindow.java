@@ -10,9 +10,6 @@ final class BagWindow extends Window {
 
     private static final int FIRST = 9;
 
-    /** The columns of the bags: three to the left and three to the right of the middle. */
-    private static final int[] COLUMNS = {1, 2, 3, 5, 6, 7};
-
     /** Slots of the big picture; it hangs in the middle one. */
     private static final int[] BIG = {18, 19, 20, 27, 28, 29, 36, 37, 38};
 
@@ -45,12 +42,9 @@ final class BagWindow extends Window {
 
     @Override
     void paint(WindowArt art) {
-        for (int i = 0; i < 9; i++) {
-            art.picture("pusta", 35, 7.25 + i * 18);
-        }
         for (Bag bag : Bag.values()) {
-            double x = 7.25 + COLUMNS[bag.ordinal()] * 18;
-            RodWindow.card(art, x, bag == chosen, bag == journal.bag, bag.compareTo(journal.bag) <= 0);
+            double x = 7.25 + bag.ordinal() * 18;
+            Shelf.card(art, x, bag == chosen, bag == journal.bag, bag.compareTo(journal.bag) <= 0);
         }
         art.picture("nisza", 54, 7).picture("opis", 54, 63);
         art.text(WindowArt.Size.M, 58, 68, chosen.label, WindowArt.WHITE);
@@ -65,14 +59,7 @@ final class BagWindow extends Window {
                 165,
                 chosen.ordinal() + 1 + " z " + Bag.values().length,
                 chosen == journal.bag ? WindowArt.GOLD : WindowArt.WHITE);
-        boolean next = journal.bag.next().filter(chosen::equals).isPresent();
-        boolean rich = enough(chosen.price);
-        art.picture(next && rich ? "guzik_zielony" : "guzik_szary", 107, 79);
-        if (next) {
-            RodWindow.price(art, 124, "Kup", chosen.price, rich);
-        } else {
-            art.middle(WindowArt.Size.M, 113, 124, word(), WindowArt.WHITE);
-        }
+        main().paint(art);
         art.picture("notatka", 128, 7);
         art.text(WindowArt.Size.M, 133, 13, "Masz: " + journal.bag.label, WindowArt.GOLD);
         int[] tops = {146, 156, 166};
@@ -80,7 +67,7 @@ final class BagWindow extends Window {
         for (int i = 0; i < Math.min(tops.length, lines.size()); i++) {
             art.text(WindowArt.Size.S, tops[i], 13, lines.get(i), WindowArt.WHITE);
         }
-        if (next && lines.size() < tops.length) {
+        if (next() && lines.size() < tops.length) {
             missing(art, tops[2], chosen.price);
         }
         art.text(WindowArt.Size.S, 176, 13, "Ładownię łódki powiększysz u szkutnika.", WindowArt.SOFT);
@@ -102,18 +89,32 @@ final class BagWindow extends Window {
                 value > now ? WindowArt.GREEN : value < now ? WindowArt.RED : WindowArt.WHITE);
     }
 
-    /** On the button of a bag that is not the next one. */
-    private String word() {
-        return chosen == journal.bag
-                ? "Ten nosisz"
-                : chosen.compareTo(journal.bag) < 0 ? "Masz większy" : "Najpierw mniejszy";
+    /** Whether it is the one that can be bought now. */
+    private boolean next() {
+        return journal.bag.next().filter(chosen::equals).isPresent();
+    }
+
+    private Button main() {
+        if (next()) {
+            return buys(Button.Place.RIGHT, "Kup", chosen.price, List.of(), this::buy);
+        }
+        if (chosen.compareTo(journal.bag) > 0) {
+            // They come one after another: a click shows the one that can be bought.
+            return new Button(
+                    Button.Place.RIGHT,
+                    Button.Look.SZARY,
+                    "Najpierw mniejszy",
+                    List.of("Cena tego: " + Words.shells(chosen.price)),
+                    () -> look(journal.bag.next().orElseThrow()));
+        }
+        return Button.closed(Button.Place.RIGHT, chosen == journal.bag ? "Ten nosisz" : "Masz większy", List.of());
     }
 
     @Override
     void fill() {
         for (Bag bag : Bag.values()) {
             put(
-                    FIRST + COLUMNS[bag.ordinal()],
+                    FIRST + bag.ordinal(),
                     icon("lowisko/mala_plecak_" + bag.id(), Material.BUNDLE, "<#ffd36b><b>" + bag.label, lore(bag)),
                     () -> look(bag));
         }
@@ -129,14 +130,7 @@ final class BagWindow extends Window {
                         null);
             }
         }
-        boolean next = journal.bag.next().filter(chosen::equals).isPresent();
-        button(
-                49,
-                53,
-                next ? Material.EMERALD : Material.GRAY_DYE,
-                next ? "<#6beb6b><b>Kup za " + Words.shells(chosen.price) : "<gray><b>" + word(),
-                List.of(),
-                this::press);
+        main().put(this);
     }
 
     private void look(Bag bag) {
@@ -144,13 +138,7 @@ final class BagWindow extends Window {
         new BagWindow(game, player, journal, bag, before).open();
     }
 
-    private void press() {
-        if (chosen.compareTo(journal.bag) > 0
-                && journal.bag.next().filter(chosen::equals).isEmpty()) {
-            // They come one after another: shows the one that can be bought.
-            look(journal.bag.next().orElseThrow());
-            return;
-        }
+    private void buy() {
         Shop.Answer answer = Shop.buy(journal, chosen);
         if (answer == Shop.Answer.DONE) {
             game.cheers()

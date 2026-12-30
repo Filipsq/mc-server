@@ -4,7 +4,6 @@ import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
 /** Everything about the boat of a player: what hangs on it, who sails along and how good all of it is. A tab for each. */
 abstract class TabWindow extends Window {
@@ -26,11 +25,6 @@ abstract class TabWindow extends Window {
 
     /** The slots where the tabs begin, and where the last one ends. */
     private static final int[] BORDERS = {0, 2, 5, 7, 9};
-
-    /** The slots over the niche on the left, and the one that holds the big thing in it. */
-    private static final int[] NICHE = {9, 10, 11, 18, 19, 20, 27, 28, 29};
-
-    private static final int MIDDLE = 19;
 
     private final Tab tab;
 
@@ -88,13 +82,4 @@ abstract class TabWindow extends Window {
 
     /** What lies in the slots below the tabs. */
     abstract void things();
-
-    /** Something big for the niche; its words are over all of it. */
-    final void niche(ItemStack big, Runnable action) {
-        for (int slot : NICHE) {
-            if (slot == MIDDLE || pictures) {
-                put(slot, slot == MIDDLE ? big : blank(big), action);
-            }
-        }
-    }
 }

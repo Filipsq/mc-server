@@ -2,6 +2,9 @@
 and the doughnut of Neptune, each on the same hook. lowisko_map.py turns them into the pictures of the window.
 
 They are put together from cubes like the fish and share one picture of 16 by 16 colours.
+
+Below the float every player drags the bait along, on the rod and in the water (lowisko_rods.py). There it is as big as a thumbnail and
+drawn for everybody around, so SMALL has each of them once more out of slats, with no more than MOST faces.
 """
 import math
 
@@ -196,16 +199,138 @@ def paczek():
 LURES = {"chleb": chleb, "robak": robak, "ser": ser, "krewetka": krewetka, "kielbasa": kielbasa, "paczek": paczek}
 
 
+# ---- the small ones below the float: y = 0 is where they hang, the front is +z, numbers are the cubes of lowisko_rods_kit.py
+
+MOST = 120
+STEEL = ("#e6edf3", HOOK, HOOK_DARK)
+
+
+def small_hook():
+    """A bit of line, the shaft and the bend with its barb to the right."""
+    from lowisko_rods_kit import Rod
+
+    r = Rod()
+    r.slat((-.1, -1.2, -.1), (.1, 0, .1), "#ffffff", sides=("north", "south", "east", "west"))
+    r.bar((0, -1.1, 0), (0, -5.9, 0), .44, .44, STEEL, ends="a")
+    r.tube([(0, -5.8, 0), (.5, -6.9, 0), (1.6, -7.3, 0), (2.6, -6.6, 0), (2.8, -5.3, 0)], [.24] * 5, STEEL, 4, roll=45)
+    r.bar((2.85, -5.2, 0), (2., -5.9, 0), .3, .3, HOOK_DARK, ends="b")
+    return r
+
+
+def small_chleb():
+    r = small_hook()
+    crust = [("#fff1cf", "#fbe3b0", "#f0c98a"), ("#fbe3b0", "#f0c98a", "#e8b873"), ("#f0c98a", "#e8b873", "#c98a45"), ("#e8b873", "#c98a45", "#c98a45")]
+    r.tube([(0, -1.6, 0), (0, -2.5, 0), (0, -3.8, 0), (0, -5.1, 0), (0, -6.1, 0)], [1.3, 2.2, 2.5, 2.1, 1.1], crust, 8, "ab", over=.03)
+    for x, y, z in ((-1.2, -3., 1.9), (1.1, -4.3, 2.1), (1.5, -2.9, -1.6), (-1.9, -4.5, -1.2)):
+        r.slat((x - .42, y - .36, z - .3), (x + .42, y + .36, z + .3), ("#ffffff", "#fff1cf", "#fbe3b0"), (12, 30 if x > 0 else -30, 20))
+    return r
+
+
+def small_robak():
+    r = small_hook()
+    skin = [("#ffb3c1", "#ff9db0", "#f27d96"), ("#ff9db0", "#f27d96", "#c95f78")]
+    r.tube([(-4.4, -5.2, .2), (-3.1, -4., .3), (-1.7, -4.9, .3), (-.3, -4.2, .3), (.7, -2.9, .3)], [.5, .8, .95, 1.05, 1.1], skin, 6, "a", over=.1)
+    r.ball((1.1, -1.9, .3), 1.45, skin[0])
+    for x in (.35, 1.45):
+        r.slat((x, -2., 1.6), (x + .62, -1.1, 1.8), "#ffffff", sides=("south", "up"))
+        r.slat((x + .2, -2., 1.7), (x + .5, -1.5, 1.86), "#1a1420", sides=("south",))
+    r.tube([(1.1, -1., .3), (1.1, -.2, .3)], [1.2, .85], ("#6bc777", "#4fae5a", "#2f8a45"), 6, "b", over=0)
+    r.slat((.4, -1.05, 1.1), (1.8, -.8, 2.2), "#2f8a45", sides=("south", "up", "east", "west"))
+    return r
+
+
+def small_ser():
+    r = small_hook()
+    gold, rind, hole = ("#ffd84a", "#ffd84a", "#f7a52c"), "#f7a52c", "#d98a1c"
+    left, low, steps = -3.6, -6.2, 6
+    for i in range(steps):
+        x, top = left + i * 1.2, low + .9 + i * .62
+        tone = {"up": rind, "down": rind, "east": rind, "": "#ffd84a"}
+        r.slat((x, low, -1.5), (x + 1.2, top, 1.5), tone, sides=("north", "south", "up", "down", "west") + (("east",) if i == steps - 1 else ()))
+    for x, y, size in ((1.5, -4.6, .62), (-.6, -5.4, .5), (2.8, -3.3, .42), (.2, -4.1, .3)):
+        for z, side in ((1.52, "south"), (-1.52, "north")):
+            r.slat((x - size, y - size, z - .02), (x + size, y + size, z + .02), hole, (0, 0, 20), (side,))
+    for x, y in ((-3., -4.4), (-1.6, -3.2)):  # the smell
+        r.bar((x, y, 0), (x - .4, y + 1., 0), .3, .3, "#9be36a", ends="ab")
+        r.bar((x - .4, y + .95, 0), (x + .1, y + 1.9, 0), .3, .3, "#6fc24a", ends="b")
+    return r
+
+
+def small_krewetka():
+    r = small_hook()
+    skin = [("#ffd0f2", "#ff9adf", "#ff5fc4"), ("#ff9adf", "#ff5fc4", "#c93a9a")]
+    spots = [(math.cos(a) * 2.5 - .1, math.sin(a) * 2.5 - 4.1, .2) for a in (2.5 - 4.3 * i / 6 for i in range(7))]
+    r.tube(spots, [1.35, 1.3, 1.15, 1., .85, .65, .45], skin, 6, "a", over=.12)
+    x, y, z = spots[0]
+    r.slat((x - 1.35, y + .1, 1.1), (x + .95, y + .75, 1.75), "#161226", (0, 0, -24), ("south", "up", "west", "east"))
+    for k in (-.85, .3):
+        r.slat((x + k, y + .4, 1.7), (x + k + .32, y + .68, 1.8), "#8fe9ff", (0, 0, -24), ("south",), (x - .2, y + .4, 1.4))
+    for k in (0, 1):
+        r.bar((x - .7, y + 1., .3 - k * .6), (x - 1.5 + k * .9, y + 3.2, .5 - k), .2, .2, "#ffd0f2", ends="b")
+    x, y, z = spots[-1]
+    for k in (-1, 1):
+        r.strip((x, y, z), (x - 1.3, y - .4 + k * .75, z), .9, .3, skin[0], (0, 0, 1), rims=False, ends="b")
+    r.corner((.1, -4., .5), 1.5, {"up": "#ffffff", "down": "#b48cff", "north": "#8fe9ff", "south": "#ffe14a", "east": "#ffffff", "west": "#8fe9ff"})
+    return r
+
+
+def small_kielbasa():
+    r = small_hook()
+    skin, grill = ("#f08a5a", "#e0683a", "#c24a26"), ("#8f3c22", "#6e2a18", "#4f1c10")
+    spots = [(math.cos(a) * 3.3, math.sin(a) * 2.7 - 2.6, .1) for a in (math.pi * (1.06 + .88 * i / 7) for i in range(8))]
+    r.tube(spots, [1.05, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.05], [skin, grill], 6, "ab", over=.1)
+    for spot, k in ((spots[0], -1), (spots[-1], 1)):
+        r.bar(spot, (spot[0] + k * .3, spot[1] + 1.5, .1), .5, .5, "#f2dcae", ends="b")
+    # The cap of the captain.
+    r.tube([(0, -4.1, .1), (0, -3.5, .1)], [1.5, 1.6], ("#2f4d8f", "#22386a", "#14224a"), 6, over=0)
+    r.tube([(0, -3.5, .1), (0, -2.8, .1)], [1.9, 1.5], ("#ffffff", "#ffffff", "#dfe8f2"), 6, "b", over=0)
+    r.slat((-.9, -4.2, 1.4), (.9, -3.95, 2.5), "#14224a", (14, 0, 0), ("up", "down", "south", "east", "west"))
+    r.slat((-.35, -3.9, 1.45), (.35, -3.3, 1.75), "#ffc93c", sides=("south", "up"))
+    return r
+
+
+def small_paczek():
+    r = small_hook()
+    middle = (-.4, -4.1, 0)
+    dough, glaze = ("#e9b468", "#e0a04e", "#c07f34"), ("#b6f5ff", "#7de8ff", "#4fc4e0")
+    r.hoop((middle[0], middle[1], -.35), 2.15, 1.9, 1.3, dough, 8, 22.5, ("north", "up", "down"))
+    r.hoop((middle[0], middle[1], .6), 2.15, 1.8, .9, glaze, 8, 22.5, ("south", "up", "down"))
+    for i, colour in enumerate(("#ff5f8a", "#ffe14a", "#ffffff", "#8b6bff", "#ff5f8a", "#ffe14a", "#8b6bff")):
+        a = i * 2 * math.pi / 7 + .3
+        x, y = middle[0] + math.cos(a) * 2.15, middle[1] + math.sin(a) * 2.15
+        r.slat((x - .5, y - .17, 1.), (x + .5, y + .17, 1.2), colour, (0, 0, 47 * i), ("south",))
+    # The golden trident of the king of the seas.
+    gold = ("#ffe99a", "#ffc93c", "#d99a1e")
+    r.bar((middle[0], -6.4, .1), (middle[0], -1.4, .1), .5, .5, gold)
+    r.bar((middle[0] - 1.1, -2.4, .1), (middle[0] + 1.1, -2.4, .1), .4, .4, gold, ends="ab")
+    for k in (-1, 0, 1):
+        r.bar((middle[0] + k * 1., -2.4, .1), (middle[0] + k * 1., -.9 + (.5 if k == 0 else 0), .1), .4, .4, gold, ends="b")
+    return r
+
+
+SMALL = {"chleb": small_chleb, "robak": small_robak, "ser": small_ser, "krewetka": small_krewetka, "kielbasa": small_kielbasa, "paczek": small_paczek}
+
+
 def build(g):
     from PIL import Image
 
     import lowisko
+    from lowisko_rods import CUBE, HANDS, written
+    from lowisko_rods_kit import unseen
 
     palette = lowisko.Palette()
     for name, sculpt in LURES.items():
         shape = lowisko.model(sculpt().cubes, palette, "paleta_przynety")
         print(f"{name:10} {sum(len(e['faces']) for e in shape['elements']):4} faces")
         g.write_json({"gui_light": "front", **shape}, "models", "item", "lowisko", f"haczyk_{name}.json", compact=True)
+    for name, sculpt in SMALL.items():
+        boxes = written(palette, unseen(sculpt().slats), CUBE)
+        faces = sum(len(box["faces"]) for box in boxes)
+        assert faces <= MOST, f"{name}: {faces} faces"
+        print(f"{name:10} {faces:4} faces below the float")
+        # In the hand it moves with the rod it hangs from, so it is seen there the same way.
+        g.write_json({"parent": "minecraft:item/handheld_rod", "textures": {"p": "mchosting:item/lowisko/paleta_przynety"}, "elements": boxes,
+                      "display": HANDS}, "models", "item", "lowisko", f"haczyk_maly_{name}.json", compact=True)
     image = Image.new("RGBA", (16, 16), (0, 0, 0, 255))
     for colour, i in palette.cells.items():
         image.putpixel((i % 16, i // 16), (*lowisko.rgb(colour), 255))

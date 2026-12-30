@@ -27,6 +27,11 @@ final class Hold {
         return now - last > GAP;
     }
 
+    /** Whether there was only one click and no button held after it. */
+    boolean brief() {
+        return last == from;
+    }
+
     /** How much of the time has passed, from 0 to 1. */
     double done(int now) {
         return Math.clamp((double) (now - from) / needs, 0, 1);

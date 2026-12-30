@@ -1,29 +1,22 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
-/** Groundbait of the fisherman on the left, sold in packs, and on the right what it is thrown with. */
-final class GroundbaitWindow extends Window {
+/** Groundbait, sold in packs, and below it what it is thrown with: from the bare hand to a little boat. */
+final class GroundbaitWindow extends TackleWindow {
 
-    private static final int FIRST = 9;
-
-    /** The column of the first tool to buy; before it one stays empty. */
-    private static final int TOOLS = 6;
-
-    /** Slots of the big picture; it hangs in the middle one. */
-    private static final int[] BIG = {18, 19, 20, 27, 28, 29, 36, 37, 38};
-
-    private static final int MIDDLE = 28;
+    /** The place of the hand, below the first kind. */
+    private static final int TOOLS = 9;
 
     /** Below everything that is told about a kind. */
     static final String HELPS = "Rzuć na morze. Pomaga też kolegom obok.";
-
-    private final Window before;
 
     /** Either a kind or a tool is chosen; the other one is null. */
     private final Groundbait kind;
@@ -31,110 +24,88 @@ final class GroundbaitWindow extends Window {
     private final Thrower tool;
 
     /** Without a kind and a tool to look at it is the kind that is thrown next. */
-    GroundbaitWindow(LowiskoPlugin game, Player player, Journal journal, Groundbait kind, Thrower tool, Window before) {
-        super(game, player, journal);
-        this.before = before;
+    GroundbaitWindow(
+            LowiskoPlugin game, Player player, Journal journal, Counter counter, Groundbait kind, Thrower tool) {
+        super(game, player, journal, counter, Tab.ZANETA);
         this.kind = kind == null && tool == null ? journal.pantry.chosen : kind;
         this.tool = tool;
     }
 
     @Override
-    Window back() {
-        return before;
-    }
-
-    @Override
-    String name() {
-        return "Zanęta";
-    }
-
-    @Override
-    String under() {
-        return "Rzucasz: " + journal.pantry.thrower.label;
-    }
-
-    private static List<Thrower> tools() {
-        return List.of(Thrower.PROCA, Thrower.RAKIETA, Thrower.LODKA);
-    }
-
-    @Override
-    void paint(WindowArt art) {
+    void page(WindowArt art) {
         Pantry pantry = journal.pantry;
-        for (int i = 0; i < 9; i++) {
-            art.picture("pusta", 35, 7.25 + i * 18);
-        }
-        for (Groundbait one : Groundbait.values()) {
-            boolean some = pantry.left(one) > 0;
-            RodWindow.card(art, 7.25 + one.ordinal() * 18, one == kind, some && one == pantry.chosen, some);
-        }
-        for (Thrower one : tools()) {
-            RodWindow.card(
-                    art,
-                    7.25 + (TOOLS + tools().indexOf(one)) * 18,
-                    one == tool,
-                    one == pantry.thrower,
-                    pantry.throwers.contains(one));
-        }
-        art.picture("nisza", 54, 7).picture("opis", 54, 63).picture("notatka", 128, 7);
         if (kind != null) {
             kind(art);
         } else {
             tool(art);
         }
+        header(art, "Rzucasz: " + pantry.chosen.label, "");
+        for (Groundbait one : Groundbait.values()) {
+            boolean some = pantry.left(one) > 0;
+            Shelf.counted(
+                    art,
+                    one.ordinal(),
+                    one == kind,
+                    some ? one == pantry.chosen ? Shelf.Mark.USED : Shelf.Mark.OWNED : Shelf.Mark.OFFERED);
+        }
+        for (Thrower one : Thrower.values()) {
+            Shelf.low(art, TOOLS + one.ordinal(), one == tool, mark(one));
+        }
+        art.text(WindowArt.Size.S, 144, 101, "Co rzucasz", WindowArt.SOFT);
+        art.text(WindowArt.Size.S, 162, 83, "Czym rzucasz", WindowArt.SOFT);
+        art.text(WindowArt.Size.S, 176, 13, kind != null ? HELPS : flies(pantry.thrower), WindowArt.WHITE);
+        art.text(WindowArt.Size.S, 184, 13, farther(pantry), WindowArt.SOFT);
+    }
+
+    private Shelf.Mark mark(Thrower one) {
+        Pantry pantry = journal.pantry;
+        if (one == pantry.thrower) {
+            return Shelf.Mark.USED;
+        }
+        return pantry.throwers.contains(one) ? Shelf.Mark.OWNED : next(one) ? Shelf.Mark.NEXT : Shelf.Mark.LOCKED;
+    }
+
+    /** Whether a tool can be bought now: every one comes after the one before it. */
+    private boolean next(Thrower one) {
+        return !journal.pantry.throwers.contains(one)
+                && journal.pantry.throwers.contains(Thrower.values()[one.ordinal() - 1]);
+    }
+
+    /** What one can do with a tool. */
+    static String flies(Thrower thrower) {
+        return "Dolecisz na " + thrower.reach + " kratek, kółko ma " + wide(thrower) + ".";
+    }
+
+    /** What the next tool would do. */
+    static String farther(Pantry pantry) {
+        return Arrays.stream(Thrower.values())
+                .filter(one -> !pantry.throwers.contains(one))
+                .findFirst()
+                .map(one -> one.label + " doleci na " + one.reach + " kratek.")
+                .orElse("Dalej już się nie da.");
     }
 
     private void kind(WindowArt art) {
-        Pantry pantry = journal.pantry;
-        art.text(WindowArt.Size.M, 58, 68, kind.label, kind.colour);
-        gives(art, 69, "Szczęście", kind.luck, Groundbait.HALIBUT.luck);
-        gives(art, 78, "Szybkość", kind.speed, Groundbait.HALIBUT.speed);
-        gives(art, 87, "Duże ryby", kind.heft, Groundbait.HALIBUT.heft);
-        int left = pantry.left(kind);
-        art.text(WindowArt.Size.S, 96, 68, "Masz", WindowArt.SOFT);
-        art.right(
-                WindowArt.Size.S,
-                96,
-                165,
-                left + " " + Words.form(left, "porcję", "porcje", "porcji"),
-                left > 0 ? WindowArt.GOLD : WindowArt.WHITE);
-        boolean many = left + Pantry.PACK > Pantry.MOST;
-        long price = Shop.pack(kind);
-        boolean rich = enough(price);
-        art.picture(rich && !many ? "guzik_zielony" : "guzik_szary", 107, 79);
-        if (many) {
-            art.middle(WindowArt.Size.M, 113, 124, "Masz pełno", WindowArt.WHITE);
-        } else {
-            RodWindow.price(art, 124, Pantry.PACK + " za", price, rich);
-        }
-        if (left > 0 && kind != pantry.chosen) {
-            art.picture("pol_niebieski", 107, 25);
-            art.middle(WindowArt.Size.M, 113, 51.5, "Użyj", WindowArt.WHITE);
-        }
-        words(art, best(journal, kind), kind.words, HELPS);
+        plate(art, kind.label, kind.colour);
+        gives(art, 50, "Szczęście", kind.luck, Groundbait.HALIBUT.luck);
+        gives(art, 59, "Szybkość", kind.speed, Groundbait.HALIBUT.speed);
+        gives(art, 69, "Duże ryby", kind.heft, Groundbait.HALIBUT.heft);
+        int left = journal.pantry.left(kind);
+        row(art, 78, "Masz", portions(left), left > 0 ? WindowArt.GOLD : WindowArt.WHITE);
+        words(art, best(journal, kind) + ".", kind.words);
     }
 
     private void tool(WindowArt art) {
-        Pantry pantry = journal.pantry;
-        art.text(WindowArt.Size.M, 58, 68, tool.label, WindowArt.WHITE);
-        tells(art, 69, "Doleci na", tool.reach + " kratek");
-        tells(art, 78, "Kółko ma", wide(tool) + " kratek");
-        tells(art, 87, "Działa", Groundbaits.clock(tool.seconds) + " min");
-        tells(art, 96, "Bierze", tool.portions + " " + Words.form(tool.portions, "porcję", "porcje", "porcji"));
-        boolean mine = pantry.throwers.contains(tool);
-        boolean next = !mine && pantry.throwers.contains(Thrower.values()[tool.ordinal() - 1]);
-        boolean rich = enough(tool.price);
-        art.picture(
-                mine
-                        ? tool == pantry.thrower ? "guzik_szary" : "guzik_niebieski"
-                        : next && rich ? "guzik_zielony" : "guzik_szary",
-                107,
-                79);
-        if (next) {
-            RodWindow.price(art, 124, "Kup", tool.price, rich);
-        } else {
-            art.middle(WindowArt.Size.M, 113, 124, word(), WindowArt.WHITE);
-        }
-        words(art, "Czym rzucasz?", tool.words, "Ręką rzucasz na 10 kratek, kółko ma 8.");
+        plate(art, tool.label, WindowArt.WHITE);
+        row(art, 50, "Doleci na", tool.reach + " kratek", WindowArt.WHITE);
+        row(art, 59, "Kółko ma", wide(tool) + " kratek", WindowArt.WHITE);
+        row(art, 69, "Działa", Groundbaits.clock(tool.seconds) + " min", WindowArt.WHITE);
+        row(art, 78, "Bierze", portions(tool.portions), WindowArt.WHITE);
+        words(art, "", tool.words);
+    }
+
+    static String portions(int count) {
+        return count + " " + Words.form(count, "porcję", "porcje", "porcji");
     }
 
     /** Where a kind pays best. An island that the player has never seen keeps its name for itself. */
@@ -155,77 +126,104 @@ final class GroundbaitWindow extends Window {
         art.right(WindowArt.Size.S, top, 165, "+" + value + "%", value > 0 ? WindowArt.GREEN : WindowArt.SOFT);
     }
 
-    private static void tells(WindowArt art, int top, String label, String value) {
-        art.text(WindowArt.Size.S, top, 68, label, WindowArt.SOFT);
-        art.right(WindowArt.Size.S, top, 165, value, WindowArt.WHITE);
+    @Override
+    List<Button> buttons() {
+        return kind != null ? packs() : tools();
     }
 
-    private static void words(WindowArt art, String above, String words, String below) {
-        art.text(WindowArt.Size.M, 133, 13, above, WindowArt.GOLD);
-        int[] tops = {146, 156, 166};
-        List<String> lines = WindowArt.lines(WindowArt.Size.S, words, 150);
-        for (int i = 0; i < Math.min(tops.length, lines.size()); i++) {
-            art.text(WindowArt.Size.S, tops[i], 13, lines.get(i), WindowArt.WHITE);
+    private List<Button> packs() {
+        List<Button> buttons = new ArrayList<>();
+        int left = journal.pantry.left(kind);
+        boolean other = left > 0 && kind != journal.pantry.chosen;
+        if (other) {
+            buttons.add(new Button(
+                    Button.Place.LEFT,
+                    Button.Look.NIEBIESKI,
+                    "Użyj",
+                    List.of("Tę rzucisz następnym razem."),
+                    this::use));
         }
-        art.text(WindowArt.Size.S, 176, 13, below, WindowArt.SOFT);
+        Button.Place place = other ? Button.Place.RIGHT : Button.Place.ALL;
+        long price = Shop.pack(kind);
+        if (!counter.sells()) {
+            buttons.add(Button.closed(
+                    place,
+                    left > 0 && !other ? "Tę rzucasz" : ELSEWHERE,
+                    List.of("Cena: " + Words.shells(price) + " za " + portions(Pantry.PACK), "Ma ją też rybak.")));
+        } else if (left + Pantry.PACK > Pantry.MOST) {
+            buttons.add(Button.closed(place, "Masz pełno", List.of()));
+        } else {
+            buttons.add(buys(
+                    place,
+                    Pantry.PACK + " za",
+                    price,
+                    List.of("Dostaniesz " + portions(Pantry.PACK) + "."),
+                    () -> bought(Shop.buy(journal, kind), price)));
+        }
+        return buttons;
     }
 
-    /** On the button of a tool that cannot be bought now. */
-    private String word() {
-        return tool == journal.pantry.thrower
-                ? "Tym rzucasz"
-                : journal.pantry.throwers.contains(tool) ? "Wybierz" : "Najpierw tańsza";
+    private List<Button> tools() {
+        Button.Place place = Button.Place.ALL;
+        Pantry pantry = journal.pantry;
+        if (tool == pantry.thrower) {
+            return List.of(Button.closed(place, "Tym rzucasz", List.of()));
+        }
+        if (pantry.throwers.contains(tool)) {
+            return List.of(new Button(place, Button.Look.NIEBIESKI, "Rzucaj tym", List.of(), this::use));
+        }
+        if (!next(tool)) {
+            Thrower first = Arrays.stream(Thrower.values())
+                    .filter(this::next)
+                    .findFirst()
+                    .orElseThrow();
+            return List.of(new Button(
+                    place,
+                    Button.Look.SZARY,
+                    "Najpierw: " + first.label,
+                    List.of("Cena tego: " + Words.shells(tool.price)),
+                    () -> look(null, first)));
+        }
+        if (!counter.sells()) {
+            return List.of(Button.closed(place, ELSEWHERE, List.of("Cena: " + Words.shells(tool.price))));
+        }
+        return List.of(buys(place, "Kup", tool.price, List.of(), this::buy));
     }
 
     @Override
-    void fill() {
+    void things() {
         for (Groundbait one : Groundbait.values()) {
-            put(
-                    FIRST + one.ordinal(),
-                    icon("lowisko/mala_zaneta_" + one.id(), Groundbaits.material(one), one.coloured(), lore(one)),
-                    () -> look(one, null));
+            low(one.ordinal(), counted(one), () -> look(one, null));
         }
-        for (Thrower one : tools()) {
-            put(
-                    FIRST + TOOLS + tools().indexOf(one),
-                    icon("lowisko/mala_rzut_" + one.id(), plain(one), "<#ffd36b><b>" + one.label, lore(one)),
-                    () -> look(null, one));
+        for (Thrower one : Thrower.values()) {
+            low(TOOLS + one.ordinal(), picture("mala_", one), () -> look(null, one));
         }
-        for (int slot : BIG) {
-            if (slot == MIDDLE || pictures) {
-                String big = kind != null ? "lowisko/duza_zaneta_" + kind.id() : "lowisko/duza_rzut_" + tool.id();
-                put(
-                        slot,
-                        icon(
-                                slot == MIDDLE ? big : "gui/blank",
-                                kind != null ? Groundbaits.material(kind) : plain(tool),
-                                kind != null ? kind.coloured() : "<#ffd36b><b>" + tool.label,
-                                kind != null ? lore(kind) : lore(tool)),
-                        null);
-            }
-        }
-        if (kind != null && journal.pantry.left(kind) > 0 && kind != journal.pantry.chosen) {
-            button(46, 48, Material.LIME_DYE, "<#8fe9ff><b>Tej używaj", List.of(), () -> {
-                journal.pantry.chosen = kind;
-                game.save(player);
-                sound(Sound.ITEM_ARMOR_EQUIP_LEATHER, 1.2f);
-                open();
-            });
-        }
-        button(
-                49,
-                53,
-                Material.EMERALD,
+        niche(
                 kind != null
-                        ? "<#6beb6b><b>Kup " + Pantry.PACK + " porcji za " + Words.shells(Shop.pack(kind))
-                        : "<#6beb6b><b>" + (tool.price > 0 ? Words.shells(tool.price) : tool.label),
-                List.of(),
-                this::press);
+                        ? icon(
+                                "lowisko/duza_zaneta_" + kind.id(),
+                                Groundbaits.material(kind),
+                                kind.coloured(),
+                                lore(kind))
+                        : picture("duza_", tool),
+                null);
+    }
+
+    /** A kind with the number of portions on it. */
+    private ItemStack counted(Groundbait one) {
+        ItemStack item = icon("lowisko/mala_zaneta_" + one.id(), Groundbaits.material(one), one.coloured(), lore(one));
+        item.editMeta(meta -> meta.setMaxStackSize(Pantry.MOST));
+        item.setAmount(Math.clamp(journal.pantry.left(one), 1, Pantry.MOST));
+        return item;
+    }
+
+    private ItemStack picture(String size, Thrower one) {
+        return icon("lowisko/" + size + "rzut_" + one.id(), plain(one), "<#ffd36b><b>" + one.label, lore(one));
     }
 
     private static Material plain(Thrower tool) {
         return switch (tool) {
-            case REKA -> Material.WHEAT;
+            case REKA -> Material.WHEAT_SEEDS;
             case PROCA -> Material.BOW;
             case RAKIETA -> Material.FIREWORK_ROCKET;
             case LODKA -> Material.OAK_BOAT;
@@ -234,33 +232,23 @@ final class GroundbaitWindow extends Window {
 
     private void look(Groundbait one, Thrower other) {
         sound(Sound.UI_BUTTON_CLICK, 1.2f);
-        new GroundbaitWindow(game, player, journal, one, other, before).open();
+        new GroundbaitWindow(game, player, journal, counter, one, other).open();
     }
 
-    private void press() {
+    /** From now on this one is thrown, or this is thrown with. */
+    private void use() {
         if (kind != null) {
-            bought(Shop.buy(journal, kind), Shop.pack(kind));
-            return;
+            journal.pantry.chosen = kind;
+        } else {
+            journal.pantry.thrower = tool;
         }
-        Pantry pantry = journal.pantry;
-        if (pantry.throwers.contains(tool)) {
-            // A click at the tool in use puts it away: the hand is there again for a small circle.
-            pantry.thrower = tool == pantry.thrower ? Thrower.REKA : tool;
-            game.save(player);
-            sound(Sound.ITEM_ARMOR_EQUIP_LEATHER, 1.2f);
-            open();
-            return;
-        }
+        game.save(player);
+        sound(Sound.ITEM_ARMOR_EQUIP_LEATHER, 1.2f);
+        open();
+    }
+
+    private void buy() {
         Shop.Answer answer = Shop.buy(journal, tool);
-        if (answer == Shop.Answer.NOT_SOLD) {
-            look(
-                    null,
-                    tools().stream()
-                            .filter(one -> !pantry.throwers.contains(one))
-                            .findFirst()
-                            .orElseThrow());
-            return;
-        }
         if (answer == Shop.Answer.DONE) {
             game.cheers()
                     .say(
@@ -279,7 +267,7 @@ final class GroundbaitWindow extends Window {
         lore.add("<gray>" + best(journal, one));
         int left = journal.pantry.left(one);
         if (left > 0) {
-            lore.add("<#6beb6b>✔ Masz " + left + " " + Words.form(left, "porcję", "porcje", "porcji"));
+            lore.add("<#6beb6b>✔ Masz " + portions(left));
         }
         lore.add("<#ffc93c>" + Pantry.PACK + " porcji za " + Words.shells(Shop.pack(one)));
         return lore;

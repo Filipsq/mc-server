@@ -6,11 +6,13 @@ the rod of the game: the client draws the fishing line from where the tip of tha
 colours, all of them solid: the squares of the double of a player (lowisko_twin.py) are painted with its white.
 
 Every rod has two models: at rest the line hangs from the tip with a float, while it is cast only the tip is left. A rod is in the
-hand of every player, so it has no more than MOST faces.
+hand of every player, so it has no more than MOST faces. What floats on the water then is the same float, splawik_<rod> (Bob.java); the
+picture of the game's own float is empty (EMPTY). Under the float hangs the bait (lowisko_lures.py), here and there.
 
 Run it alone (python3 resourcepack/lowisko_rods.py), then lowisko_twin.py (the rod that bends in a fight) and lowisko_map.py (the
 rods in the windows).
 """
+import itertools
 import math
 import os
 import sys
@@ -23,6 +25,13 @@ CUBE = .5
 # The middle of the grip's end in the model, in pixels; from here it goes up to the right.
 START = (1.6, 1.6)
 MOST = 360
+# As big as the picture of the float in the game.
+EMPTY = (8, 8)
+# How big a bait is beside its float; it is sculpted as big as in the window.
+BAIT = .72
+# The places in the hands are those of the rod of the game. Only in the own hand it lies a little lower and more to the middle: the
+# client draws the line from there, and it would begin in the air beside the tip.
+HANDS = {f"firstperson_{hand}hand": {"rotation": [0, turn, 25], "translation": [-.4, .8, .8], "scale": [.68] * 3} for hand, turn in (("right", 90), ("left", -90))}
 
 
 def turned_to(slat, move):
@@ -656,11 +665,15 @@ def written(palette, slats, k=CUBE, move=(8, 8, 8), spin=None, about=(0, 0, 0)):
     return boxes
 
 
+def tied(rod):
+    """Where the line ends in the model and the float begins."""
+    along = 38.6 * CUBE * math.sqrt(.5)
+    return START[0] + along, START[1] + along - rod.long * CUBE, 8
+
+
 def hung(palette, rod):
     """The line and the float: they stand upright in the picture and are not turned with the rod."""
-    along = 38.6 * CUBE * math.sqrt(.5)
-    x, y = START[0] + along, START[1] + along
-    low = y - rod.long * CUBE
+    x, low, _ = tied(rod)
     held = Rod()
     held.slat((-.13, 0, -.13), (.13, rod.long, .13), rod.line_colour, sides=("north", "south", "east", "west"))
     boxes = written(palette, held.slats + rod.bobs, CUBE, (x, low, 8))
@@ -668,6 +681,37 @@ def hung(palette, rod):
         held.slats[0] = turned_to(held.slats[0], OTHER)
         boxes += written(palette, held.slats + rod.second, CUBE, (x, low, 8))
     return boxes
+
+
+def floats(rod):
+    """What floats on the water: every float of a rod with how far it is away from the first one. They all lie equally deep."""
+    second = [turned_to(slat, (0, -OTHER[1], 0)) for slat in getattr(rod, "second", [])]
+    return [(rod.bobs, (0, 0, 0))] + ([(second, (OTHER[0], 0, OTHER[2]))] if second else [])
+
+
+def baits(floats, tie, held):
+    """The bait of the player below every float, as part of an item: how Tackle.java and Bob.java write its name into it.
+    floats: like those of ``floats``; tie: where the first one is tied in the model; held: a rod is seen by its owner from behind."""
+    from lowisko_lures import SMALL
+
+    def deepest(slats):
+        return min(slat.about[1] + smooth.dot(smooth.matrix(slat.turn)[1], smooth.less(corner, slat.about))
+                   for slat in slats for corner in itertools.product(*zip(slat.low, slat.high)))
+
+    parts = []
+    for bobs, aside in floats:
+        # Its line begins a little inside of the float.
+        low = deepest(bobs) - aside[1] + .3
+        place = add(tie, add(aside, (0, low, 0)), CUBE)
+        # The game turns it and makes it smaller around the corner of the model, and it is tied in the middle.
+        middle = (-.5 * BAIT, .5 * BAIT, -.5 * BAIT) if held else (.5 * BAIT,) * 3
+        parts.append({"type": "minecraft:select", "property": "minecraft:custom_model_data", "index": 0,
+                      "transformation": {"translation": [round(v / 16 - m, 4) for v, m in zip(place, middle)],
+                                         "left_rotation": [0, 1, 0, 0] if held else [0, 0, 0, 1],
+                                         "scale": [BAIT] * 3, "right_rotation": [0, 0, 0, 1]},
+                      "cases": [{"when": name, "model": {"type": "minecraft:model", "model": f"mchosting:item/{FOLDER}/haczyk_maly_{name}"}} for name in SMALL],
+                      "fallback": {"type": "minecraft:empty"}})
+    return parts
 
 
 _rods = {}
@@ -714,27 +758,36 @@ def build(g):
             shape = {"textures": {"p": f"mchosting:item/{FOLDER}/paleta_wedki"}, "elements": boxes + (hung(palette, rod) if rests else [])}
             # A slot cuts off what sticks out of it: every rod lies in its middle there and never bigger than it, cast or not.
             slot = slot or turned([shape], 0, 0, 15.5, 1)
-            shape["display"] = {"gui": slot}
+            shape["display"] = {"gui": slot, **HANDS}
             faces.append(sum(len(e["faces"]) for e in shape["elements"]))
-            # The places in the hands are those of the rod of the game. Only in the own hand it lies a little lower and more to the
-            # middle: the client draws the line from there, and it would begin in the air beside the tip.
-            shape.setdefault("display", {}).update({f"firstperson_{hand}hand": {"rotation": [0, turn, 25], "translation": [-.4, .8, .8], "scale": [.68] * 3}
-                                                    for hand, turn in (("right", 90), ("left", -90))})
             g.write_json({"parent": "minecraft:item/handheld_rod", **shape}, "models", "item", FOLDER, own + ".json", compact=True)
         look = lambda own: {"type": "minecraft:model", "model": f"mchosting:item/{FOLDER}/{own}"}
+        hanging = [(rod.bobs, (0, 0, 0))] + ([(rod.second, OTHER)] if hasattr(rod, "second") else [])
+        # In a slot the bait would be a few dots, and every rod lies there in a place of its own.
+        bait = {"type": "minecraft:select", "property": "minecraft:display_context",
+                "cases": [{"when": "gui", "model": {"type": "minecraft:empty"}}],
+                "fallback": {"type": "minecraft:composite", "models": baits(hanging, tied(rod), True)}}
         rod_seen = {"type": "minecraft:condition", "property": "minecraft:fishing_rod/cast",
-                    "on_true": look(f"wedka_{name}_rzut"), "on_false": look(f"wedka_{name}")}
+                    "on_true": look(f"wedka_{name}_rzut"),
+                    "on_false": {"type": "minecraft:composite", "models": [look(f"wedka_{name}"), bait]}}
         g.write_json({"model": rod_seen}, "items", FOLDER, f"wedka_{name}.json", compact=True)
         # In a fight whoever holds it looks at their double from behind (TussleShow.hideHands): only everybody else sees this one.
         g.write_json({"model": {"type": "minecraft:select", "property": "minecraft:display_context",
                                 "cases": [{"when": ["firstperson_righthand", "firstperson_lefthand"], "model": {"type": "minecraft:empty"}}],
                                 "fallback": rod_seen}}, "items", FOLDER, f"wedka_{name}_hol.json", compact=True)
-        print(f"{name:13} {faces[0]:4} faces" + ("  TOO MANY" if faces[0] > MOST else ""))
+        bobs = written(palette, [slat for part, _ in floats(rod) for slat in part], CUBE)
+        g.write_json({"textures": {"p": f"mchosting:item/{FOLDER}/paleta_wedki"}, "elements": bobs},
+                     "models", "item", FOLDER, f"splawik_{name}.json", compact=True)
+        g.write_json({"model": {"type": "minecraft:composite", "models": [look(f"splawik_{name}"), *baits(floats(rod), (8, 8, 8), False)]}},
+                     "items", FOLDER, f"splawik_{name}.json", compact=True)
+        print(f"{name:13} {faces[0]:4} faces, its float {sum(len(e['faces']) for e in bobs):3}" + ("  TOO MANY" if faces[0] > MOST else ""))
     print(len(palette.cells), "colours of 256")
     image = Image.new("RGBA", (16, 16), (0, 0, 0, 255))
     for colour, i in palette.cells.items():
         image.putpixel((i % 16, i // 16), (*lowisko.rgb(colour), 255))
     g.save(image, "textures", "item", FOLDER, "paleta_wedki.png")
+    # Instead of the float of the game, which looks the same on every line; the line itself is drawn as before.
+    g.save(Image.new("RGBA", EMPTY, (0, 0, 0, 0)), "..", "minecraft", "textures", "entity", "fishing", "fishing_hook.png")
 
 
 if __name__ == "__main__":

@@ -40,6 +40,8 @@ record Button(Place place, Look look, String words, Cost cost, List<String> abou
         LEFT("pol_", 46, 3, 107, 25),
         RIGHT("guzik_", 49, 5, 107, 79),
         ALL("szeroki_", 46, 8, 107, 25),
+        HALF_LEFT("cztery_", 46, 4, 107, 25),
+        HALF_RIGHT("cztery_", 50, 4, 107, 97),
         FIRST("dwa_", 46, 2, 107, 25.25),
         SECOND("dwa_", 48, 2, 107, 61.25),
         THIRD("dwa_", 50, 2, 107, 97.25),
@@ -84,7 +86,7 @@ record Button(Place place, Look look, String words, Cost cost, List<String> abou
     void paint(WindowArt art) {
         art.picture(place.picture + look.name().toLowerCase(Locale.ROOT), place.top, place.x);
         if (cost != null) {
-            RodWindow.price(art, place.middle(), words, cost.shells, cost.enough);
+            Shelf.price(art, place.middle(), words, cost.shells, cost.enough);
             return;
         }
         boolean fits = WindowArt.width(WindowArt.Size.M, words) <= place.room();

@@ -26,6 +26,9 @@ final class Texts {
     /** Pixels across a screen of 1920 when the game picks the size of its letters, less a little at both sides. */
     static final int SCREEN = 460;
 
+    /** The same of the window the game starts in. Whatever has bold letters fits there too: without them it is shorter. */
+    private static final int WINDOW = 427;
+
     /** A title is so many times as big as the words in the chat. */
     private static final int TITLE = 4;
 
@@ -70,7 +73,7 @@ final class Texts {
 
     /** Whether a common screen shows a whole title. */
     static boolean fits(String title, boolean bold) {
-        return width(title, bold) * TITLE <= SCREEN;
+        return width(title, bold) * TITLE <= (bold ? WINDOW : SCREEN);
     }
 
     /** Pixels of a line in the letters of the game, as big as in the chat. */

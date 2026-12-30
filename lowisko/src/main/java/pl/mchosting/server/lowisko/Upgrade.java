@@ -14,8 +14,13 @@ enum Upgrade {
             11_000,
             42_000,
             140_000),
-    LATARNIA("Latarnia", "Odsłania na mapie większy kawałek morza.", 500, 5_000, 40_000),
-    ECHOSONDA("Echosonda", "Pokazuje, gdzie pływa wielka ryba.", 1_200, 9_000, 60_000),
+    LATARNIA("Latarnia", "Gdy płyniesz, mapa odkrywa się szerzej.", 500, 5_000, 40_000),
+    ECHOSONDA(
+            "Echosonda",
+            "Strzałka nad paskiem prowadzi do wielkiej ryby, a im bliżej, tym szybciej dzwoni.",
+            1_200,
+            9_000,
+            60_000),
     WYCIAGARKA("Wyciągarka", "Wielkie ryby szybciej się męczą.", 1_500, 8_000, 35_000, 120_000);
 
     /** By how many percent the hold of a boat is bigger with every level of {@link #LADOWNIA}. */

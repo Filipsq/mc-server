@@ -67,6 +67,26 @@ class PortsTest {
         }
     }
 
+    /** The first thing to see on an island is where one sells and buys, and not the water behind the pier. */
+    @Test
+    void whoeverIsBroughtToAnIslandLooksAtItsSellers() {
+        for (Island island : Island.values()) {
+            Isle.Dock pier = Ports.pier(island);
+            float look = Ports.welcome(island);
+            assertTrue(aside(look, pier, pier.boatX(), pier.boatZ()) > 60, island + " looks at the water");
+            Sea.stands().stream()
+                    .filter(stand -> stand.island() == island)
+                    .filter(stand -> stand.role() == Isle.Role.RYBAK || stand.role() == Isle.Role.WEDKARZ)
+                    .forEach(stand -> assertTrue(aside(look, pier, stand.x(), stand.z()) < 50, stand.toString()));
+        }
+    }
+
+    /** How far aside of a look something is, in degrees. */
+    private static double aside(float look, Isle.Dock pier, double x, double z) {
+        double to = Math.toDegrees(Math.atan2(pier.x() - x, z - pier.z()));
+        return Math.abs(Math.IEEEremainder(to - look, 360));
+    }
+
     /** The landings of the archipelago are no islands: who has been there has them on the map. */
     @Test
     void aLandingIsFoundWhenItIsOnTheMap() {

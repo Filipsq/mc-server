@@ -25,6 +25,10 @@ import net.kyori.adventure.text.format.TextColor;
 final class WindowArt {
 
     static final int WHITE = 0xFFFFFF;
+
+    /** For a picture that stands for something one cannot click now. */
+    private static final int DARK = 0x56616C;
+
     static final int GOLD = 0xFFC93C;
     static final int SOFT = 0xBFD8E8;
     static final int GREEN = 0x8DF07E;
@@ -111,6 +115,19 @@ final class WindowArt {
     /** A picture with its left edge at {@code x}; {@code top} has to be one of the heights it was made for. */
     WindowArt picture(String name, int top, double x) {
         return picture(name, top, x, WHITE);
+    }
+
+    /** Two buttons side by side in the last row of the window that turn pages; an arrow is dark where there is no page. */
+    WindowArt turns(double x, boolean before, boolean after) {
+        return picture("maly", 107, x)
+                .picture("w_lewo", 109, x + 2.25, before ? WHITE : DARK)
+                .picture("maly", 107, x + 18)
+                .picture("w_prawo", 109, x + 20.25, after ? WHITE : DARK);
+    }
+
+    /** ", strona 2 z 3" for the small line under a name; nothing where there is only one page. */
+    static String page(int page, int last) {
+        return last == 0 ? "" : ", strona " + (page + 1) + " z " + (last + 1);
     }
 
     /** A picture that is tinted: only what is white in it gets the colour itself. */

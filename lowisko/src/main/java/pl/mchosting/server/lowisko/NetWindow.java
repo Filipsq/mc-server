@@ -12,7 +12,8 @@ import org.bukkit.inventory.ItemStack;
 
 /**
  * The fisherman buys fish: one big button for all without a star, below it everything that is on board. A click gives a fish a
- * star or takes it away. He also sells bags and groundbait.
+ * star or takes it away. He also sells bags and groundbait. On the way ({@link Counter#BAG}) one sees the same fish, and nobody
+ * is there who buys them.
  */
 final class NetWindow extends Window {
 
@@ -24,11 +25,13 @@ final class NetWindow extends Window {
 
     private static final int COOKS = 0xFFB35C;
 
+    final Counter counter;
     private final int page;
     private final List<Catch> fish;
 
-    NetWindow(LowiskoPlugin game, Player player, Journal journal, int page) {
+    NetWindow(LowiskoPlugin game, Player player, Journal journal, Counter counter, int page) {
         super(game, player, journal);
+        this.counter = counter;
         this.fish = dearest(journal);
         this.page = Math.clamp(page, 0, last());
     }
@@ -40,18 +43,28 @@ final class NetWindow extends Window {
         return fish;
     }
 
+    /** The page on which one of these fish is. */
+    static int page(int fish) {
+        return fish / SHOWN;
+    }
+
     private int last() {
-        return Math.max(0, (fish.size() - 1) / SHOWN);
+        return page(Math.max(0, fish.size() - 1));
+    }
+
+    @Override
+    Window back() {
+        return counter.before();
     }
 
     @Override
     String name() {
-        return "Rybak";
+        return counter.sells() ? "Rybak" : "Moje ryby";
     }
 
     @Override
     String under() {
-        return "Ryby: " + fish.size() + " z " + journal.room();
+        return "Ryby: " + fish.size() + " z " + journal.room() + WindowArt.page(page, last());
     }
 
     /** How many the fisherman does not get. */
@@ -67,13 +80,8 @@ final class NetWindow extends Window {
     @Override
     void paint(WindowArt art) {
         int count = fish.size() - stay();
-        art.picture(count > 0 ? "wielki_zielony" : "wielki_szary", 35, 7);
-        art.middle(
-                WindowArt.Size.L,
-                40,
-                88,
-                count > 0 ? "Sprzedaj " + count + " " + Words.form(count, "rybę", "ryby", "ryb") : "Nic do sprzedania",
-                WindowArt.WHITE);
+        art.picture(count > 0 && counter.sells() ? "wielki_zielony" : "wielki_szary", 35, 7);
+        art.middle(WindowArt.Size.L, 40, 88, headline(count), WindowArt.WHITE);
         if (count > 0) {
             String brings = "+" + Market.number(Shop.worth(journal));
             double width = WindowArt.width(WindowArt.Size.L, brings) + 13;
@@ -101,21 +109,22 @@ final class NetWindow extends Window {
                 art.picture(one.ordered() ? "dla_kucharza" : "w_rece", top + 10, x + 8.75);
             }
         }
-        art.picture(journal.bag.next().filter(this::rich).isPresent() ? "pol_zloty" : "pol_niebieski", 107, 25);
-        art.middle(WindowArt.Size.M, 113, 51.5, "Plecak", WindowArt.WHITE);
-        art.picture(
-                journal.pantry.empty()
-                                && journal.purse
-                                        .minus(Shop.pack(Groundbait.OKRUSZKI))
-                                        .isPresent()
-                        ? "pol_zloty"
-                        : "pol_niebieski",
-                107,
-                79);
-        art.middle(WindowArt.Size.M, 113, 105.5, "Zanęta", WindowArt.WHITE);
+        if (counter.sells()) {
+            art.picture(journal.bag.next().filter(this::rich).isPresent() ? "pol_zloty" : "pol_niebieski", 107, 25);
+            art.middle(WindowArt.Size.M, 113, 51.5, "Plecak", WindowArt.WHITE);
+            art.picture(
+                    journal.pantry.empty()
+                                    && journal.purse
+                                            .minus(Shop.pack(Groundbait.OKRUSZKI))
+                                            .isPresent()
+                            ? "pol_zloty"
+                            : "pol_niebieski",
+                    107,
+                    79);
+            art.middle(WindowArt.Size.M, 113, 105.5, "Zanęta", WindowArt.WHITE);
+        }
         if (last() > 0) {
-            art.picture("maly", 107, 133).picture("w_lewo", 109, 135.25);
-            art.picture("maly", 107, 151).picture("w_prawo", 109, 153.25);
+            art.turns(133, page > 0, page < last());
         }
         art.picture("notatka", 128, 7);
         art.text(WindowArt.Size.M, 133, 13, "Kliknij rybę, by ją zatrzymać", WindowArt.GOLD);
@@ -136,6 +145,16 @@ final class NetWindow extends Window {
                 extra == 0 ? WindowArt.SOFT : WindowArt.GREEN);
     }
 
+    /** What the big button does, or what the fish are worth where nobody buys them. */
+    private String headline(int count) {
+        if (count == 0) {
+            return "Nic do sprzedania";
+        }
+        return counter.sells()
+                ? "Sprzedaj " + count + " " + Words.form(count, "rybę", "ryby", "ryb")
+                : "Rybak da za " + count + " " + Words.form(count, "rybę", "ryby", "ryb");
+    }
+
     private boolean rich(Bag bag) {
         return enough(bag.price);
     }
@@ -149,28 +168,34 @@ final class NetWindow extends Window {
                         "<white>" + Words.fish(count) + " <#ffc93c>za " + Words.shells(Shop.worth(journal)),
                         "<gray>Ryby z gwiazdką zostają z Tobą",
                         "<gray>i nikt Ci ich nie wyrwie.");
-        button(9, 26, Material.EMERALD, "<#6beb6b><b>Sprzedaj ryby", lore, count == 0 ? null : this::sell);
-        if (count > 0 && (game.lessons().teaches(player) || game.lessons().guides(player) && journal.full())) {
+        if (counter.sells()) {
+            button(9, 26, Material.EMERALD, "<#6beb6b><b>Sprzedaj ryby", lore, count == 0 ? null : this::sell);
+        }
+        if (counter.sells()
+                && count > 0
+                && (game.lessons().teaches(player) || game.lessons().guides(player) && journal.full())) {
             put(4, icon("legendy/samouczek/strzalka", Material.ARROW, "<#6beb6b><b>Sprzedaj ryby"), this::sell);
         }
         for (int i = 0; i < SHOWN && page * SHOWN + i < fish.size(); i++) {
             Catch one = fish.get(page * SHOWN + i);
             put(FIRST + i, fish(journal, pictures, one, star(one)), () -> toggle(one));
         }
-        button(
-                46,
-                48,
-                Material.CHEST,
-                "<#ffd36b><b>Plecak",
-                List.of("<gray>Masz: <white>" + journal.bag.label, "<gray>W większym zmieści się więcej ryb."),
-                () -> go(new BagWindow(game, player, journal, null, this)));
-        button(
-                49,
-                51,
-                Material.WHEAT,
-                "<#ffd36b><b>Zanęta",
-                List.of("<gray>Rzuć ją na wodę, a wezmą lepsze ryby."),
-                () -> go(new GroundbaitWindow(game, player, journal, null, null, this)));
+        if (counter.sells()) {
+            button(
+                    46,
+                    48,
+                    Material.CHEST,
+                    "<#ffd36b><b>Plecak",
+                    List.of("<gray>Masz: <white>" + journal.bag.label, "<gray>W większym zmieści się więcej ryb."),
+                    () -> go(new BagWindow(game, player, journal, null, this)));
+            button(
+                    49,
+                    51,
+                    Material.WHEAT,
+                    "<#ffd36b><b>Zanęta",
+                    List.of("<gray>Rzuć ją na wodę, a wezmą lepsze ryby."),
+                    () -> go(new GroundbaitWindow(game, player, journal, new Counter(true, this), null, null)));
+        }
         if (last() > 0) {
             turn(52, "Droższe ryby", page - 1);
             turn(53, "Tańsze ryby", page + 1);
@@ -187,7 +212,7 @@ final class NetWindow extends Window {
         put(
                 slot,
                 icon("gui/blank", Material.ARROW, "<#8fe9ff><b>" + name),
-                to < 0 || to > last() ? null : () -> go(new NetWindow(game, player, journal, to)));
+                to < 0 || to > last() ? null : () -> go(new NetWindow(game, player, journal, counter, to)));
     }
 
     private void go(Window next) {
@@ -200,7 +225,7 @@ final class NetWindow extends Window {
         Shop.star(journal, one);
         sound(one.stays() ? Sound.UI_BUTTON_CLICK : Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.4f);
         game.save(player);
-        new NetWindow(game, player, journal, page).follow(this);
+        new NetWindow(game, player, journal, counter, page).follow(this);
     }
 
     private void sell() {
@@ -227,7 +252,7 @@ final class NetWindow extends Window {
             // There is nothing else to do here yet.
             game.getServer().getScheduler().runTaskLater(game, () -> player.closeInventory(), 12);
         }
-        new NetWindow(game, player, journal, 0).open();
+        new NetWindow(game, player, journal, counter, 0).open();
     }
 
     /**

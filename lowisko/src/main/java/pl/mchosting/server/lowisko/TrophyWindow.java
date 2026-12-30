@@ -89,23 +89,22 @@ final class TrophyWindow extends ShelfWindow<Trophy> {
     }
 
     @Override
-    List<BoatWindow.Line> about() {
+    List<Shelf.Line> about() {
         if (!has(chosen)) {
             return List.of(
-                    new BoatWindow.Line(chosen.source(), WindowArt.WHITE),
-                    new BoatWindow.Line(chosen.waters(), WindowArt.SOFT));
+                    new Shelf.Line(chosen.source(), WindowArt.WHITE), new Shelf.Line(chosen.waters(), WindowArt.SOFT));
         }
         int times = journal.trophies.times(chosen);
         Grade grade = grade(chosen);
-        List<BoatWindow.Line> lines = new ArrayList<>();
-        lines.add(new BoatWindow.Line(
+        List<Shelf.Line> lines = new ArrayList<>();
+        lines.add(new Shelf.Line(
                 grade.label + " trofeum. " + (chosen.giant == null ? "Wyłowione: " : "Wygrane: ") + times,
                 WindowArt.WHITE));
         Optional<Grade> next = grade.next();
         lines.add(
                 next.isEmpty()
-                        ? new BoatWindow.Line("Lepszego już nie ma!", WindowArt.GOLD)
-                        : new BoatWindow.Line(
+                        ? new Shelf.Line("Lepszego już nie ma!", WindowArt.GOLD)
+                        : new Shelf.Line(
                                 "Jeszcze " + (next.get().needs(chosen) - times) + ", a będzie "
                                         + next.get().label.toLowerCase(Texts.POLISH) + ": "
                                         + chosen.boons

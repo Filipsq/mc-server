@@ -6,154 +6,114 @@ import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
-/** The six baits of the angler's shop from bread to the best one, bought one after another. */
-final class LureWindow extends Window {
+/** The six baits from bread to the best one, bought one after another. What hangs on the hook never runs out. */
+final class LureWindow extends TackleWindow {
 
-    private static final int FIRST = 9;
-
-    /** The columns of the baits: three to the left and three to the right of the middle. */
-    private static final int[] COLUMNS = {1, 2, 3, 5, 6, 7};
-
-    /** Slots of the big picture; it hangs in the middle one. */
-    private static final int[] BIG = {18, 19, 20, 27, 28, 29, 36, 37, 38};
-
-    private static final int MIDDLE = 28;
-
-    private final Window before;
     private final Lure chosen;
 
-    /** @param wanted the bait to look at, or null for the one that can be bought next */
-    LureWindow(LowiskoPlugin game, Player player, Journal journal, Lure wanted, Window before) {
-        super(game, player, journal);
-        this.before = before;
-        this.chosen = wanted != null ? wanted : journal.lure.next().orElse(journal.lure);
+    /** @param wanted the bait to look at, or null for the one that can be bought next, and away from the shop for the one on the hook */
+    LureWindow(LowiskoPlugin game, Player player, Journal journal, Counter counter, Lure wanted) {
+        super(game, player, journal, counter, Tab.PRZYNETA);
+        this.chosen =
+                wanted != null ? wanted : counter.sells() ? journal.lure.next().orElse(journal.lure) : journal.lure;
+    }
+
+    /** Whether it is the one that can be bought now. */
+    private boolean next() {
+        return journal.lure.next().filter(chosen::equals).isPresent();
     }
 
     @Override
-    Window back() {
-        return before;
-    }
-
-    @Override
-    String name() {
-        return "Przynęta";
-    }
-
-    @Override
-    String under() {
-        return "Nigdy się nie kończy";
-    }
-
-    @Override
-    void paint(WindowArt art) {
-        for (int i = 0; i < 9; i++) {
-            art.picture("pusta", 35, 7.25 + i * 18);
-        }
-        for (Lure lure : Lure.values()) {
-            double x = 7.25 + COLUMNS[lure.ordinal()] * 18;
-            RodWindow.card(art, x, lure == chosen, lure == journal.lure, lure.compareTo(journal.lure) <= 0);
-        }
-        art.picture("nisza", 54, 7).picture("opis", 54, 63);
-        art.text(WindowArt.Size.M, 58, 68, chosen.label, chosen.colour);
+    void page(WindowArt art) {
         Lure now = journal.lure;
-        RodWindow.trait(art, 69, "Szybkość", chosen.speed, now.speed, Lure.PACZEK.speed);
-        RodWindow.trait(art, 78, "Szczęście", chosen.luck, now.luck, Lure.PACZEK.luck);
-        RodWindow.trait(art, 87, "Duże ryby", chosen.heft, now.heft, Lure.PACZEK.heft);
-        art.text(WindowArt.Size.S, 96, 68, "Poziom", WindowArt.SOFT);
-        art.right(
-                WindowArt.Size.S,
-                96,
-                165,
+        plate(art, chosen.label, chosen.colour);
+        Shelf.trait(art, 50, "Szybkość", chosen.speed, now.speed, Lure.PACZEK.speed);
+        Shelf.trait(art, 59, "Szczęście", chosen.luck, now.luck, Lure.PACZEK.luck);
+        Shelf.trait(art, 69, "Duże ryby", chosen.heft, now.heft, Lure.PACZEK.heft);
+        row(
+                art,
+                78,
+                "Poziom",
                 chosen.ordinal() + " z " + Lure.PACZEK.ordinal(),
                 chosen == now ? WindowArt.GOLD : WindowArt.WHITE);
-        boolean next = now.next().filter(chosen::equals).isPresent();
-        boolean rich = enough(chosen.price);
-        art.picture(next ? rich ? "guzik_zielony" : "guzik_szary" : "guzik_szary", 107, 79);
-        if (next) {
-            RodWindow.price(art, 124, "Kup", chosen.price, rich);
-        } else {
-            art.middle(WindowArt.Size.M, 113, 124, word(), WindowArt.WHITE);
+        words(art, "", chosen.words);
+        header(art, "Na haczyku: " + now.label, "");
+        for (Lure lure : Lure.values()) {
+            Shelf.low(art, lure.ordinal(), lure == chosen, mark(lure));
         }
-        art.picture("pol_niebieski", 107, 25);
-        art.middle(WindowArt.Size.M, 113, 51.5, "Zanęta", WindowArt.WHITE);
-        art.picture("notatka", 128, 7);
-        art.text(WindowArt.Size.M, 133, 13, "Na haczyku: " + now.label, WindowArt.GOLD);
-        int[] tops = {146, 156, 166};
-        List<String> lines = WindowArt.lines(WindowArt.Size.S, chosen.words, 150);
-        for (int i = 0; i < Math.min(tops.length, lines.size()); i++) {
-            art.text(WindowArt.Size.S, tops[i], 13, lines.get(i), WindowArt.WHITE);
+        List<String> notes = notes(journal);
+        int[] tops = {166, 176, 184};
+        for (int i = 0; i < notes.size(); i++) {
+            art.text(WindowArt.Size.S, tops[i], 13, notes.get(i), i == 0 ? WindowArt.WHITE : WindowArt.SOFT);
         }
-        if (journal.lure.next().filter(chosen::equals).isPresent()) {
-            missing(art, 166, chosen.price);
-        }
-        art.text(WindowArt.Size.S, 176, 13, note(), WindowArt.SOFT);
     }
 
-    /** On the button of a bait that is not the next one. */
-    private String word() {
-        return chosen == journal.lure
-                ? "Na haczyku"
-                : chosen.compareTo(journal.lure) < 0 ? "Masz lepszą" : "Najpierw tańsza";
+    private Shelf.Mark mark(Lure lure) {
+        if (lure == journal.lure) {
+            return Shelf.Mark.USED;
+        }
+        return lure.compareTo(journal.lure) < 0
+                ? Shelf.Mark.OWNED
+                : journal.lure.next().filter(lure::equals).isPresent() ? Shelf.Mark.NEXT : Shelf.Mark.LOCKED;
     }
 
-    private String note() {
-        return chosen.compareTo(journal.lure) > 0
-                ? "Zielone: lepsza niż ta na haczyku."
-                : journal.lure.next().isEmpty() ? "Lepszej nie ma na całym morzu." : "Następna obok jest lepsza.";
+    /** Below the baits: how it works, and the fresh bait that the fisherman gives away. */
+    static List<String> notes(Journal journal) {
+        return List.of(
+                "Przynęta wisi na haczyku i się nie kończy.",
+                journal.bait > 0
+                        ? "Prezent od rybaka: jeszcze " + journal.bait + " "
+                                + Words.form(journal.bait, "branie", "brania", "brań") + "."
+                        : "Prezent od rybaka: codziennie nowy.",
+                "Z nim rzadkie ryby biorą częściej.");
     }
 
     @Override
-    void fill() {
-        button(
-                46,
-                48,
-                Material.WHEAT,
-                "<#ffd36b><b>Zanęta",
-                List.of("<gray>Przynęta wisi na haczyku.", "<gray>Zanętę rzuca się na wodę."),
-                () -> {
-                    sound(Sound.UI_BUTTON_CLICK, 1.2f);
-                    new GroundbaitWindow(game, player, journal, null, null, this).open();
-                });
+    List<Button> buttons() {
+        return List.of(main());
+    }
+
+    private Button main() {
+        Button.Place place = Button.Place.ALL;
+        if (chosen == journal.lure) {
+            return Button.closed(place, "Na haczyku", List.of());
+        }
+        if (chosen.compareTo(journal.lure) < 0) {
+            return Button.closed(place, "Masz lepszą", List.of());
+        }
+        if (!next()) {
+            // They come one after another: a click shows the one that can be bought.
+            Lure first = journal.lure.next().orElseThrow();
+            return new Button(
+                    place,
+                    Button.Look.SZARY,
+                    "Najpierw: " + first.label,
+                    List.of("Cena tej: " + Words.shells(chosen.price)),
+                    () -> look(first));
+        }
+        if (!counter.sells()) {
+            return Button.closed(place, ELSEWHERE, List.of("Cena: " + Words.shells(chosen.price)));
+        }
+        return buys(place, "Kup", chosen.price, List.of(), this::buy);
+    }
+
+    @Override
+    void things() {
         for (Lure lure : Lure.values()) {
-            put(
-                    FIRST + COLUMNS[lure.ordinal()],
+            low(
+                    lure.ordinal(),
                     icon("lowisko/mala_przyneta_" + lure.id(), Material.BREAD, lure.coloured(), lore(lure)),
                     () -> look(lure));
         }
-        for (int slot : BIG) {
-            if (slot == MIDDLE || pictures) {
-                put(
-                        slot,
-                        icon(
-                                slot == MIDDLE ? "lowisko/duza_przyneta_" + chosen.id() : "gui/blank",
-                                Material.BREAD,
-                                chosen.coloured(),
-                                lore(chosen)),
-                        null);
-            }
-        }
-        boolean next = journal.lure.next().filter(chosen::equals).isPresent();
-        button(
-                49,
-                53,
-                next ? Material.EMERALD : Material.GRAY_DYE,
-                next ? "<#6beb6b><b>Kup za " + Words.shells(chosen.price) : "<gray><b>" + word(),
-                List.of(),
-                this::press);
+        niche(icon("lowisko/duza_przyneta_" + chosen.id(), Material.BREAD, chosen.coloured(), lore(chosen)), null);
     }
 
     private void look(Lure lure) {
         sound(Sound.UI_BUTTON_CLICK, 1.2f);
-        new LureWindow(game, player, journal, lure, before).open();
+        new LureWindow(game, player, journal, counter, lure).open();
     }
 
-    private void press() {
-        if (chosen.compareTo(journal.lure) > 0
-                && journal.lure.next().filter(chosen::equals).isEmpty()) {
-            // They come one after another: shows the one that can be bought.
-            look(journal.lure.next().orElseThrow());
-            return;
-        }
+    private void buy() {
         Shop.Answer answer = Shop.buy(journal, chosen);
         if (answer == Shop.Answer.DONE) {
             game.cheers().say(player, chosen.coloured(), "<white>Nowa przynęta na haczyku!", 50, Cheers.Size.BIG);
@@ -162,9 +122,7 @@ final class LureWindow extends Window {
     }
 
     private List<String> lore(Lure lure) {
-        List<String> lore = new ArrayList<>();
-        lore.add("<gray>Szybkość <white>+" + lure.speed + "%</white>  Szczęście <white>+" + lure.luck + "%");
-        lore.add("<gray>Duże ryby <white>+" + lure.heft + "%");
+        List<String> lore = new ArrayList<>(gives(lure));
         lore.add(
                 lure == journal.lure
                         ? "<#ffc93c>★ Na haczyku"
@@ -172,5 +130,15 @@ final class LureWindow extends Window {
                                 ? "<#6beb6b>✔ Już była"
                                 : "<#ffc93c>" + Words.shells(lure.price));
         return lore;
+    }
+
+    /** What a bait does, in two lines at most. */
+    static List<String> gives(Lure lure) {
+        if (lure == Lure.CHLEB) {
+            return List.of("<gray>Zwykła przynęta, nic nie dodaje.");
+        }
+        return List.of(
+                "<gray>Szybkość <white>+" + lure.speed + "%</white>  Szczęście <white>+" + lure.luck + "%",
+                "<gray>Duże ryby <white>+" + lure.heft + "%");
     }
 }
