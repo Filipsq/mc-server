@@ -126,6 +126,12 @@ final class Pilot {
         });
     }
 
+    /** Whether the lights lead a boat to its berth. */
+    boolean leads(Vessel vessel) {
+        Call call = calls.get(vessel.owner);
+        return call != null && call.bound;
+    }
+
     /** What the boat does now. */
     Order order(Vessel vessel, List<Player> crew, Hull.Helm helm) {
         Hull hull = vessel.hull;

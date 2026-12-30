@@ -472,13 +472,7 @@ final class BoatWindow extends Window {
                             50,
                             Cheers.Size.BUILT);
         } else if (answer == Shop.Answer.DONE) {
-            game.cheers()
-                    .say(
-                            player,
-                            "<#8fe9ff><b>" + boat.label,
-                            "<white>Nowa łódka czeka przy pomoście!",
-                            60,
-                            Cheers.Size.BUILT);
+            game.boats().bought(player);
         }
         bought(answer, price);
     }

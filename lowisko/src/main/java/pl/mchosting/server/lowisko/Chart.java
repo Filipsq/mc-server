@@ -143,9 +143,18 @@ final class Chart implements Part, Listener {
         return item;
     }
 
+    /** The first minutes of a new player begin or are over, see {@link Lessons#teaches}: the small map goes or comes back. */
+    void turn(Player player) {
+        if (pages.containsKey(player.getUniqueId())) {
+            hands(player, player.getInventory().getHeldItemSlot());
+        }
+    }
+
     /** Both hands hold the map only when the other one is empty. */
     private void hands(Player player, int slot) {
-        player.getInventory().setItemInOffHand(slot == Hotbar.MAP ? null : item());
+        // Somebody who is being taught has enough to look at.
+        boolean free = slot == Hotbar.MAP || game.lessons().teaches(player);
+        player.getInventory().setItemInOffHand(free ? null : item());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -166,8 +175,8 @@ final class Chart implements Part, Listener {
             page.sheet = new ChartSheet(art, ink, journal, sights);
         }
         int now = game.getServer().getCurrentTick() + player.getEntityId();
-        // Nobody finds an island in a borrowed boat: that is what the own ones are for.
-        boolean finds = !game.races().racing(player);
+        // Nobody finds an island in a borrowed boat, and in a lesson something else is told.
+        boolean finds = !game.races().racing(player) && !game.lessons().teaches(player);
         if (finds && now % LOOK == 0 && (page.looked == null || page.looked.distanceSquared(at) > 4)) {
             page.looked = at;
             look(player, journal, page, at);
@@ -277,7 +286,7 @@ final class Chart implements Part, Listener {
                 }
             });
             for (Player other : player.getWorld().getPlayers()) {
-                if (other != player && pages.containsKey(other.getUniqueId())) {
+                if (other != player && pages.containsKey(other.getUniqueId()) && !Lagoon.here(other.getX())) {
                     Location at = other.getLocation();
                     marks.addCursor(
                             game.thieves().flag(other) > 0
@@ -288,12 +297,22 @@ final class Chart implements Part, Listener {
             for (Stray stray : game.strays().known(player)) {
                 marks.addCursor(cursor(stray.x, stray.z, 180, MapCursor.Type.RED_X));
             }
-            marks.addCursor(cursor(player.getLocation(), MapCursor.Type.PLAYER));
+            marks.addCursor(own(player));
             game.occasions()
                     .told()
                     .ifPresent(event -> marks.addCursor(
                             cursor(event.spot().x(), event.spot().z(), 180, MapCursor.Type.TARGET_POINT)));
             canvas.setCursors(marks);
+        }
+
+        /** Where the player is. The settlements lie far away from this sea, so there it is a flag at their gate. */
+        private static MapCursor own(Player player) {
+            if (!Lagoon.here(player.getX())) {
+                return cursor(player.getLocation(), MapCursor.Type.PLAYER);
+            }
+            MapCursor gate = cursor(Gates.PORT_X, Gates.PORT_Z, 180, MapCursor.Type.BANNER_LIME);
+            gate.caption(Texts.text("<white>Jesteś w osadzie"));
+            return gate;
         }
 
         private static MapCursor cursor(Location at, MapCursor.Type type) {

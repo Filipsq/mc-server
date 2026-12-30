@@ -29,12 +29,12 @@ final class RaceWindow extends Window {
     static final double NAME = 103;
 
     private final Track track;
-    private final boolean open;
+    private final Optional<RaceLock> lock;
 
     RaceWindow(LowiskoPlugin game, Player player, Journal journal, Track track) {
         super(game, player, journal);
         this.track = track;
-        this.open = Races.open(journal, track);
+        this.lock = RaceLock.of(journal, track);
     }
 
     @Override
@@ -54,6 +54,9 @@ final class RaceWindow extends Window {
             art.picture(one == track ? "wybrana" : "karta", 35, x);
             art.picture("strona_znak_" + AlbumWindow.sign(Page.of(one.island)), 37, x + 1.75);
             gem(art, 41, x + 12, journal.races.medal(one));
+            if (RaceLock.of(journal, one).isPresent()) {
+                art.picture("zamek", 45, x + 9.5);
+            }
         }
         double ghost = 7.25 + (GHOST - FIRST) * 18;
         art.picture(journal.races.ghosts ? "karta_rzadka" : "karta", 35, ghost);
@@ -68,7 +71,7 @@ final class RaceWindow extends Window {
             art.middle(WindowArt.Size.S, 96, 34, "Nagroda", WindowArt.GOLD);
         }
         art.text(WindowArt.Size.M, 58, 68, track.label, WindowArt.WHITE);
-        art.text(WindowArt.Size.S, 69, 68, best(), open ? WindowArt.GREEN : WindowArt.RED);
+        art.text(WindowArt.Size.S, 69, 68, best(), lock.isEmpty() ? WindowArt.GREEN : WindowArt.RED);
         for (RaceMedal medal : RaceMedal.values()) {
             int top = LINES[RaceMedal.values().length - 1 - medal.ordinal()];
             boolean has = has(medal);
@@ -80,13 +83,13 @@ final class RaceWindow extends Window {
                     WindowArt.Size.S,
                     top,
                     164,
-                    has ? "zdobyty" : "+" + purse(medal.shells(track)),
+                    has ? "zdobyty" : "+" + purse(journal.races.due(track, medal)),
                     has ? WindowArt.GREEN : WindowArt.GOLD);
         }
         art.picture("pol_zloty", 107, 25);
         art.narrow(WindowArt.Size.M, 113, 51.5, 47, "Najszybsi", WindowArt.WHITE);
-        art.picture(open ? "guzik_zielony" : "guzik_szary", 107, 79);
-        art.middle(WindowArt.Size.M, 113, 124, open ? "Na start!" : "Zamknięte", WindowArt.WHITE);
+        art.picture(lock.isEmpty() ? "guzik_zielony" : "guzik_szary", 107, 79);
+        art.middle(WindowArt.Size.M, 113, 124, lock.isEmpty() ? "Na start!" : "Zamknięte", WindowArt.WHITE);
         art.picture("notatka", 128, 7);
         art.text(WindowArt.Size.M, 133, 13, "Najszybsi na serwerze", WindowArt.GOLD);
         List<RaceRecords.Entry> table = game.races().records().of(track);
@@ -134,13 +137,11 @@ final class RaceWindow extends Window {
     }
 
     private String best() {
-        if (!open) {
-            return "Potrzebna łódka: " + Edge.helps(track.island.water).label;
-        }
-        return journal.races
-                .best(track)
-                .map(best -> "Twój rekord: " + RaceRun.clock(best.time()))
-                .orElse("Płyń między bojami!");
+        return lock.map(why -> why.line(track))
+                .orElseGet(() -> journal.races
+                        .best(track)
+                        .map(best -> "Twój rekord: " + RaceRun.clock(best.time()))
+                        .orElse("Płyń między bojami!"));
     }
 
     static String golds(Journal journal) {
@@ -162,6 +163,7 @@ final class RaceWindow extends Window {
                     .medal(one)
                     .map(medal -> String.format("<#%06x>● %s", medal.colour, medal.label))
                     .orElse("<gray>Jeszcze bez medalu"));
+            RaceLock.of(journal, one).ifPresent(why -> lore.addAll(wrapped("<white>", why.words(one))));
             put(
                     FIRST + one.ordinal(),
                     icon("gui/blank", Material.OAK_BOAT, "<#ffc93c><b>" + one.label, lore),
@@ -201,7 +203,10 @@ final class RaceWindow extends Window {
                     medal.label,
                     medal.colour,
                     RaceRun.clock(medal.limit(track)),
-                    has(medal) ? "<#6beb6b>✔" : "+" + Words.shells(medal.shells(track))));
+                    has(medal) ? "<#6beb6b>✔" : "+" + Words.shells(journal.races.due(track, medal))));
+        }
+        if (!has(RaceMedal.ZLOTO)) {
+            medals.add("<gray>Lepszy medal płaci od razu także za słabsze.");
         }
         for (int row = 2; row <= 4; row++) {
             for (int slot = row * 9 + 3; slot <= row * 9 + 8; slot++) {
@@ -221,7 +226,7 @@ final class RaceWindow extends Window {
                     new RaceTableWindow(game, player, journal, track).open();
                 });
         List<String> start = new ArrayList<>();
-        if (open) {
+        if (lock.isEmpty()) {
             start.add("<white>Płyniesz pożyczoną łódką: <#ffd36b>" + Races.BOAT.label);
             start.add("<white>Twoja łódka i ryby poczekają.");
             start.add("<yellow>Shift<white>: koniec wyścigu, kiedy chcesz");
@@ -229,14 +234,16 @@ final class RaceWindow extends Window {
                 start.add("<gray>Pierwszy wyścig dnia: <#ffc93c>+" + Words.shells(RaceLog.daily(track)));
             }
         } else {
-            start.add("<white>Tu da radę <#ffd36b>" + Edge.helps(track.island.water).label
-                    + "</#ffd36b> albo mocniejsza łódka.");
+            start.addAll(wrapped("<white>", lock.get().words(track)));
+            if (lock.get() == RaceLock.BEFORE) {
+                start.add("<gray>Medal nie jest potrzebny.");
+            }
         }
         button(
                 49,
                 53,
                 Material.EMERALD,
-                open ? "<#6beb6b><b>Na start!" : "<gray><b>Jeszcze zamknięte",
+                lock.isEmpty() ? "<#6beb6b><b>Na start!" : "<gray><b>Jeszcze zamknięte",
                 start,
                 () -> game.races().enter(player, track));
     }

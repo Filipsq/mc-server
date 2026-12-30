@@ -23,6 +23,7 @@ import org.joml.Vector3f;
  * <p>Places are in blocks from the middle of the boat at the water, turned the way the game draws the models: the bow
  * looks to +z and the left side of the boat is +x.
  *
+ * @param height blocks from the water to the highest point, be it a mast
  * @param seats where players sit, the captain first
  * @param smoke the top of the funnel
  * @param coats the colours from the shipyard of what a player may paint: the hull, its trim and the sail or the roof; none for
@@ -32,6 +33,7 @@ import org.joml.Vector3f;
 record BoatLook(
         double length,
         double width,
+        double height,
         List<Vector3f> seats,
         List<Piece> pieces,
         Optional<Vector3f> smoke,
@@ -99,6 +101,11 @@ record BoatLook(
         return (length + width) / 4;
     }
 
+    /** Blocks over the water up to which the hull is what somebody points at: a little higher than its highest deck. */
+    double rail() {
+        return places.stream().mapToDouble(place -> place.at.y).max().orElseThrow() + 0.8;
+    }
+
     static BoatLook of(Boat boat) {
         return Objects.requireNonNull(ALL.get(boat));
     }
@@ -149,6 +156,7 @@ record BoatLook(
         return new BoatLook(
                 row.get("length").getAsDouble(),
                 row.get("width").getAsDouble(),
+                row.get("height").getAsDouble(),
                 List.copyOf(seats),
                 List.copyOf(pieces),
                 Optional.ofNullable(row.getAsJsonArray("smoke")).map(BoatLook::place),

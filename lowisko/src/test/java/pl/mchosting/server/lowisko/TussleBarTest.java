@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -117,7 +118,7 @@ final class TussleBarTest {
     void everyPictureIsInThePackAndAsWideAsTheCodeThinks() throws IOException {
         Map<Character, Integer> font = advances("lowisko_hol");
         everyMoment(fight -> {
-            for (List<ReelBar.Piece> pieces : List.of(TussleBar.sign(fight), TussleBar.bar(fight))) {
+            for (List<ReelBar.Piece> pieces : List.of(TussleBar.sign(fight, 0), TussleBar.bar(fight))) {
                 for (ReelBar.Piece piece : pieces) {
                     for (char glyph : piece.glyphs().toCharArray()) {
                         assertTrue(font.containsKey(glyph), "not in the font: " + Integer.toHexString(glyph));
@@ -132,10 +133,54 @@ final class TussleBarTest {
     @Test
     void theSignAndTheBarNeverMove() {
         everyMoment(fight -> {
-            int sign = width(TussleBar.sign(fight));
+            int sign = width(TussleBar.sign(fight, 0));
             assertTrue(sign == 0 || sign == TussleBar.BOX, "sign " + sign);
             assertEquals(TussleBar.BAR, width(TussleBar.bar(fight)));
         });
+    }
+
+    /** The mouse beside a new order goes where the arrow points, and the sign still stays where it is. */
+    @Test
+    void aMouseShowsTheWayOfAnOrderThatIsNew() throws IOException {
+        Map<Character, Integer> font = advances("lowisko_hol");
+        Set<Order> shown = EnumSet.noneOf(Order.class);
+        Random random = new Random(4);
+        for (int i = 0; i < 60; i++) {
+            Tussle fight = new Tussle(
+                    0,
+                    Temper.values()[i % 5],
+                    FightLevel.SREDNI,
+                    Grip.of(FightLevel.SREDNI.field),
+                    Power.BRAK,
+                    false,
+                    true,
+                    false,
+                    Set.of(),
+                    random);
+            TussleSim hands = new TussleSim(TussleSim.USUAL, random);
+            while (fight.state() == Tussle.State.FIGHTING) {
+                hands.step(fight);
+                boolean mouse = false;
+                for (int now = 0; now < 40; now++) {
+                    List<ReelBar.Piece> sign = TussleBar.sign(fight, now);
+                    assertTrue(width(sign) == 0 || width(sign) == TussleBar.BOX);
+                    for (ReelBar.Piece piece : sign) {
+                        for (char glyph : piece.glyphs().toCharArray()) {
+                            assertEquals(font.get(glyph), TussleBar.advance(glyph), Integer.toHexString(glyph));
+                            mouse |= glyph >= 0xE10B && glyph <= 0xE10F;
+                        }
+                    }
+                }
+                boolean learns = fight.phase() == Tussle.Phase.ASKS
+                        && fight.stands()
+                        && fight.order().swings();
+                assertEquals(learns, mouse);
+                if (learns) {
+                    shown.add(fight.order());
+                }
+            }
+        }
+        assertEquals(EnumSet.of(Order.LEFT, Order.RIGHT, Order.UP, Order.DOWN), shown);
     }
 
     @Test
@@ -147,7 +192,7 @@ final class TussleBarTest {
         int before = 0;
         for (int i = 0; i < Tussle.FULL / 2; i++) {
             fight.tick(new Tussle.Hand(0, 0, true, false, false, 0));
-            int lit = TussleBar.sign(fight).stream()
+            int lit = TussleBar.sign(fight, 0).stream()
                     .filter(piece -> !DIM.contains(piece.colour()))
                     .mapToInt(piece -> (int) piece.glyphs()
                             .chars()
@@ -194,7 +239,9 @@ final class TussleBarTest {
                 lines.add(TussleWords.order(order, false, true, fresh));
                 lines.add(TussleWords.order(order, false, false, fresh));
             }
+            lines.add(TussleWords.learn(order));
         }
+        lines.add(TussleWords.KEYS);
         for (TussleBar.Line line : lines) {
             assertTrue(line.width() <= SCREEN, line.plain() + " is " + line.width() + " wide");
             Map<Character, Integer> letters = advances("lowisko_slowa/" + line.font());

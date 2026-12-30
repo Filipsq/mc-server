@@ -109,8 +109,23 @@ final class TavernWindow extends Window {
         };
     }
 
+    /** Whether the player has their very first dish before them or just behind them, see {@link Tavern#first}. */
+    private static boolean learns(Journal journal) {
+        return !journal.schooling.course().over() && !journal.tavern.orders().isEmpty() && journal.tavern.dishes() <= 1;
+    }
+
     /** What the cook says today. */
     static List<String> says(Journal journal) {
+        if (learns(journal)) {
+            return journal.tavern.open() == 0
+                    ? List.of("Taka zupa to skarb. Dziękuję!", "Niedługo ugotuję trzy nowe dania.")
+                    : List.of(
+                            Tavern.ready(journal)
+                                    ? "Masz już wszystko na zupę!"
+                                    : "Złów " + Words.fish(Dish.ZUPA.want.count) + " koło Portu i przynieś je tutaj.",
+                            "Płacę jak rybak i dokładam napiwek.",
+                            "Za danie pieczątka, za " + Tavern.CARD + " mapa skarbu.");
+        }
         Optional<Tasks.First> task = Tasks.next(journal);
         if (task.isPresent()) {
             return List.of("Najpierw naucz się łowić, potem gotujemy!", "Teraz: " + task.get().label + ".");
@@ -178,7 +193,7 @@ final class TavernWindow extends Window {
     private String idle() {
         return orders.isEmpty()
                 ? "Najpierw pierwsze zadania"
-                : journal.tavern.open() == 0 ? "Do jutra!" : "Brakuje jeszcze ryb";
+                : journal.tavern.open() > 0 ? "Brakuje jeszcze ryb" : learns(journal) ? "Do zobaczenia!" : "Do jutra!";
     }
 
     private void row(WindowArt art, int place) {
@@ -245,6 +260,9 @@ final class TavernWindow extends Window {
             }
         }
         List<Integer> ready = ready();
+        if (here && !ready.isEmpty() && learns(journal)) {
+            put(40, icon("legendy/samouczek/strzalka", Material.ARROW, "<#6beb6b><b>Oddaj ryby"), () -> press(ready));
+        }
         boolean goes = !here && journal.tavern.open() > 0;
         button(
                 46,

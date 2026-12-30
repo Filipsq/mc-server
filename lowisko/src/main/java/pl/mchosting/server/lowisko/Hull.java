@@ -1,6 +1,8 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.Optional;
+import java.util.OptionalDouble;
+import org.joml.Vector3dc;
 
 /**
  * How a boat moves, tick by tick: it turns with some weight, glides on when nobody steers and stops at land. Only
@@ -92,6 +94,23 @@ final class Hull {
             rim[next++] = new double[] {-half, right};
             rim[next++] = new double[] {half, right * 0.4};
         }
+    }
+
+    /** The same boat at another place. */
+    private Hull(Hull same, double x, double z, double yaw) {
+        length = same.length;
+        width = same.width;
+        land = same.land;
+        rim = same.rim;
+        light = same.light;
+        this.x = x;
+        this.z = z;
+        this.yaw = yaw;
+    }
+
+    /** What this boat would be at another place, where it lies still. */
+    Hull elsewhere(double otherX, double otherZ, double turned) {
+        return new Hull(this, otherX, otherZ, turned);
     }
 
     /** From now on it starts, stops and turns nearly at once. */
@@ -387,12 +406,66 @@ final class Hull {
         return least;
     }
 
+    /** The middle of the front half or of the back half, whichever is nearer to a place: x and z. */
+    double[] end(double placeX, double placeZ) {
+        double half = (placeX - x) * aheadX() + (placeZ - z) * aheadZ() < 0 ? -length / 4 : length / 4;
+        return new double[] {x + half * aheadX(), z + half * aheadZ()};
+    }
+
     /** Whether a place on the water is below this boat, or nearer to it than so many blocks. */
     boolean over(double placeX, double placeZ, double room) {
         double wayX = placeX - x;
         double wayZ = placeZ - z;
         return Math.abs(wayX * aheadX() + wayZ * aheadZ()) < length / 2 + room
                 && Math.abs(wayX * rightX() + wayZ * rightZ()) < width / 2 + room;
+    }
+
+    /** Whether there is less than so many blocks of water between this boat and another one. */
+    boolean near(Hull other, double gap) {
+        return !(apart(other, gap) || other.apart(this, gap));
+    }
+
+    /** Whether a line along one of the sides of this boat, so many blocks away from it, has all of the other one behind it. */
+    private boolean apart(Hull other, double gap) {
+        double wayX = other.x - x;
+        double wayZ = other.z - z;
+        double along = Math.abs(other.aheadX() * aheadX() + other.aheadZ() * aheadZ());
+        double across = Math.abs(other.aheadX() * rightX() + other.aheadZ() * rightZ());
+        return Math.abs(wayX * aheadX() + wayZ * aheadZ())
+                        > length / 2 + gap + (other.length * along + other.width * across) / 2
+                || Math.abs(wayX * rightX() + wayZ * rightZ())
+                        > width / 2 + gap + (other.length * across + other.width * along) / 2;
+    }
+
+    /**
+     * How far away this boat is for somebody who points at it, in blocks; nothing if they look past it.
+     *
+     * @param eye the place of their eyes, its height counted from the water
+     * @param way where they look, one block long
+     * @param top so high over the water the boat is what they point at
+     */
+    OptionalDouble seen(Vector3dc eye, Vector3dc way, double top) {
+        double wayX = eye.x() - x;
+        double wayZ = eye.z() - z;
+        double[] from = {wayX * aheadX() + wayZ * aheadZ(), wayX * rightX() + wayZ * rightZ(), eye.y()};
+        double[] step = {way.x() * aheadX() + way.z() * aheadZ(), way.x() * rightX() + way.z() * rightZ(), way.y()};
+        double[] low = {-length / 2, -width / 2, 0};
+        double[] high = {length / 2, width / 2, top};
+        double in = 0;
+        double out = Double.MAX_VALUE;
+        for (int i = 0; i < 3; i++) {
+            if (Math.abs(step[i]) < 1e-9) {
+                if (from[i] < low[i] || from[i] > high[i]) {
+                    return OptionalDouble.empty();
+                }
+                continue;
+            }
+            double one = (low[i] - from[i]) / step[i];
+            double other = (high[i] - from[i]) / step[i];
+            in = Math.max(in, Math.min(one, other));
+            out = Math.min(out, Math.max(one, other));
+        }
+        return in <= out ? OptionalDouble.of(in) : OptionalDouble.empty();
     }
 
     /** Whether the whole boat is on open water. */

@@ -514,6 +514,7 @@ def write(g, ship, picture, table):
             row["fitted"] = [{"name": name, "level": level, "model": f"lodka_{ship.name}_{name}_{level}"}
                              for name in ship.fitted for level, *_ in ship.fitted[name]]
         row["parts"].append({"model": file, "motion": part.motion, "scale": round(16 * u, 4), "joint": [round(v * u, 4) for v in part.joint]})
+    row["height"] = round(max(corner[1] - 8 + part.joint[1] for part, box in whole for corner in smooth.corners(box)) * u, 3)
     icon(g, ship, whole, colours)
     foam, size = ship.foam()
     foam.joint = (0, 0, 7)

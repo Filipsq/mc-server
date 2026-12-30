@@ -23,10 +23,14 @@ final class TussleSim {
     /** Ticks that everything needs from the server to the eyes and from the hands back. */
     static final int LATE = 2;
 
+    /** Ticks until somebody tries again whose order still waits for them, see {@link Tussle#stands}. */
+    private static final int AGAIN = 45;
+
     private final Hands hands;
     private final Random random;
 
     private int seen = -1;
+    private int waited;
     private int asked;
     private int beat = -1;
     private double at;
@@ -64,10 +68,13 @@ final class TussleSim {
             seen = -1;
             return rest(tussle);
         }
-        // The coming tick.
-        int now = tussle.since() + 1;
-        if (seen < 0) {
-            seen = asked++;
+        // The coming tick; as long as time stands still for the fight, the hands have a clock of their own.
+        waited = seen < 0 ? 1 : waited + 1;
+        int now = tussle.stands() ? waited : tussle.since() + 1;
+        if (seen < 0 || tussle.stands() && waited > AGAIN) {
+            waited = 1;
+            now = 1;
+            seen = seen < 0 ? asked++ : seen;
             beat = -1;
             dreams = random.nextInt(100) < hands.dreams;
             wrong = random.nextInt(100) < hands.wrong;

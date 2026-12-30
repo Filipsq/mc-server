@@ -74,7 +74,7 @@ final class Yard {
         for (int[] chunk : chunks()) {
             asked++;
             world.getChunkAtAsync(chunk[0], chunk[1]).thenAccept(got -> {
-                got.addPluginChunkTicket(game);
+                game.kept().hold(chunk[0], chunk[1]);
                 loaded++;
             });
         }
@@ -106,6 +106,11 @@ final class Yard {
     /** Whether the house of its tenant stands and the land is loaded, so that somebody can come. */
     boolean ready(Tenant tenant) {
         return land() && plan == null && mason == null && standing == stage(tenant);
+    }
+
+    /** Whether the house of its tenant stands, as far as anybody has looked: near a plot one always knows. */
+    boolean stands(Tenant tenant) {
+        return plan == null && mason == null && standing == stage(tenant);
     }
 
     /** The house that belongs there; without a tenant the small place that is there by nature. */
@@ -289,8 +294,9 @@ final class Yard {
         }
         if (tenant.home.stage == 0) {
             Stage first = Stage.of(1);
-            return place + "<#ffd36b><b>Działka: <nick></b>\n<#6beb6b>Na sprzedaż: <white>" + first.label
-                    + "\n<#ffc93c>" + Words.shells(first.price);
+            return place + "<#ffd36b><b>Działka: <nick></b>\n<#6beb6b>"
+                    + (tenant.gift ? "Dom do odebrania: <white>" : "Na sprzedaż: <white>") + first.label + "\n<#ffc93c>"
+                    + (tenant.gift ? "za darmo" : Words.shells(first.price));
         }
         int fish = tenant.home.fish.size();
         return place + "<#ffd36b><b>Dom: <nick></b>\n<white>" + Stage.of(tenant.home.stage).label + "\n<#8fe9ff>"
@@ -317,7 +323,7 @@ final class Yard {
     }
 
     private void letGo() {
-        chunks().forEach(chunk -> world.removePluginChunkTicket(chunk[0], chunk[1], game));
+        chunks().forEach(chunk -> game.kept().release(chunk[0], chunk[1]));
         asked = 0;
         loaded = 0;
     }
@@ -342,7 +348,6 @@ final class Yard {
 
     void close() {
         clear();
-        world.removePluginChunkTickets(game);
     }
 
     /** The stage that stands, or -1 while nobody knows. */

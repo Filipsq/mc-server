@@ -86,6 +86,19 @@ class ChartTest {
         }
     }
 
+    /** Whoever is in a settlement has a flag at the gate that leads there instead of an arrow at the edge of the map. */
+    @Test
+    void theGateToTheSettlementsIsOnTheMapAndTheSettlementsAreNot() {
+        assertTrue(Sea.inside(Gates.PORT_X, Gates.PORT_Z));
+        for (int x = Sea.WEST; x < Sea.EAST; x++) {
+            assertFalse(Lagoon.here(x));
+        }
+        for (Plot plot : List.of(new Plot(0), new Plot(Plot.PLACES), new Plot(5 * Plot.PLACES - 1))) {
+            assertTrue(Lagoon.here(plot.worldX(0, 0)));
+            assertFalse(Sea.inside(plot.worldX(0, 0), plot.worldZ(0, 0)));
+        }
+    }
+
     @Test
     void aPlaceIsFoundOnlyOnce() {
         Journal journal = sailor();

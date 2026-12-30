@@ -15,8 +15,16 @@ final class HomeWindow extends Window {
 
     private static final int WIDE = 5;
 
+    /** Whether the player stands at their own plot. */
+    private final boolean there;
+
     HomeWindow(LowiskoPlugin game, Player player, Journal journal) {
+        this(game, player, journal, game.homes().athome(player));
+    }
+
+    HomeWindow(LowiskoPlugin game, Player player, Journal journal, boolean there) {
         super(game, player, journal);
+        this.there = there;
     }
 
     @Override
@@ -38,10 +46,13 @@ final class HomeWindow extends Window {
     void paint(WindowArt art) {
         Home home = journal.home;
         Optional<Stage> next = home.next();
-        boolean rich =
-                next.filter(stage -> journal.purse.shells() >= stage.price).isPresent();
+        boolean rich = next.filter(stage -> journal.purse.shells() >= Course.price(journal, stage))
+                .isPresent();
         art.picture(rich ? "wielki_zielony" : "wielki_szary", 35, 7);
-        if (next.isPresent()) {
+        if (Course.gift(journal)) {
+            art.middle(WindowArt.Size.L, 40, 88, there ? "Odbierz dom" : "Płyń po dom", WindowArt.WHITE);
+            art.middle(WindowArt.Size.L, 56, 88, "Za darmo", 0xFFF3B0);
+        } else if (next.isPresent()) {
             art.middle(WindowArt.Size.L, 40, 88, home.stage == 0 ? "Kup dom" : "Rozbuduj dom", WindowArt.WHITE);
             String price = Market.number(next.get().price);
             double width = WindowArt.width(WindowArt.Size.L, price) + 13;
@@ -83,7 +94,11 @@ final class HomeWindow extends Window {
         art.middle(WindowArt.Size.M, 113, 51.5, "Akwarium", WindowArt.WHITE);
         art.picture("pol_niebieski", 107, 79);
         art.middle(WindowArt.Size.M, 113, 105.5, "Odwiedź", WindowArt.WHITE);
-        art.picture("dwa_zielony", 107, 133).picture("w_prawo", 109, 153.25);
+        if (torn()) {
+            art.picture("karta_niezwykla", 107, 133.25).picture("karta", 107, 151.25);
+        } else {
+            art.picture("dwa_zielony", 107, 133).picture("w_prawo", 109, 153.25);
+        }
         art.picture("notatka", 128, 7);
         notes(art, next);
     }
@@ -107,7 +122,7 @@ final class HomeWindow extends Window {
         art.text(
                 WindowArt.Size.S, 156, 13, "Zarabiają też do " + hours(stage.minutes) + " bez Ciebie", WindowArt.WHITE);
         art.text(WindowArt.Size.S, 166, 13, "Miejsca na skarby: " + stage.relics, WindowArt.WHITE);
-        long missing = stage.price - journal.purse.shells();
+        long missing = Course.price(journal, stage) - journal.purse.shells();
         art.text(
                 WindowArt.Size.S,
                 176,
@@ -132,9 +147,12 @@ final class HomeWindow extends Window {
                 26,
                 Material.EMERALD,
                 next.map(stage -> "<#6beb6b><b>" + stage.label).orElse("<#ffc93c><b>Pałac gotowy"),
-                next.map(stage -> List.of("<#ffc93c>" + Words.shells(stage.price)))
-                        .orElse(List.of()),
+                next.map(stage -> List.of("<#ffc93c>" + price(stage))).orElse(List.of()),
                 next.isEmpty() ? null : this::build);
+        if (Course.gift(journal)) {
+            String words = there ? "Odbierz dom" : "Płyń po dom";
+            put(4, icon("legendy/samouczek/strzalka", Material.ARROW, "<#6beb6b><b>" + words), this::build);
+        }
         for (Stage stage : Stage.values()) {
             put(
                     slot(stage.number()),
@@ -157,45 +175,75 @@ final class HomeWindow extends Window {
             sound(Sound.UI_BUTTON_CLICK, 1.2f);
             new VisitWindow(game, player, journal, 0).open();
         });
-        boolean there = game.homes().athome(player);
-        for (int slot = 52; slot <= 53; slot++) {
-            sail(slot, there);
+        if (torn()) {
+            home(52, false);
+            port(53, false);
+        } else if (there) {
+            port(52, false);
+            port(53, true);
+        } else {
+            home(52, false);
+            home(53, true);
         }
     }
 
-    /** Home, or back to the port: one button with a picture and an arrow. */
-    private void sail(int slot, boolean there) {
-        if (slot > 52 && !pictures) {
+    /** The first house costs nothing while one learns; no other stage is free. */
+    private String price(Stage stage) {
+        return stage.number() == 1 && Course.gift(journal) ? "Za darmo" : Words.shells(stage.price);
+    }
+
+    /** Whether there are two ways from here: somewhere in the settlement one can go home and back to the port. */
+    private boolean torn() {
+        return Lagoon.here(player.getX()) && !there;
+    }
+
+    /** @param rest the second half of a wide button, with the arrow on it */
+    private void home(int slot, boolean rest) {
+        if (rest && !pictures) {
             return;
         }
         put(
                 slot,
                 icon(
-                        slot > 52
-                                ? "gui/blank"
-                                : there ? "lowisko/ikona_plotka" : "lowisko/dom_" + Math.max(1, journal.home.stage),
+                        rest ? "gui/blank" : "lowisko/dom_" + Math.max(1, journal.home.stage),
                         Material.OAK_BOAT,
-                        there ? "<yellow><b>Wróć do portu" : "<#6beb6b><b>Płyń do domu",
-                        there ? "<gray>Holownik już czeka." : "<gray>Od razu, bez łódki."),
+                        "<#6beb6b><b>" + (Lagoon.here(player.getX()) ? "Do domu" : "Płyń do domu"),
+                        "<gray>Od razu, bez łódki."),
+                () -> game.homes().visit(player, player.getUniqueId()));
+    }
+
+    private void port(int slot, boolean rest) {
+        if (rest && !pictures) {
+            return;
+        }
+        put(
+                slot,
+                icon(
+                        rest ? "gui/blank" : "gui/back",
+                        Material.OAK_DOOR,
+                        "<yellow><b>Wróć do portu",
+                        "<gray>Holownik już czeka.",
+                        "<gray>Działa też komenda <white>/lowisko port"),
                 () -> {
-                    if (there) {
-                        player.closeInventory();
-                        game.boats().home(player);
-                    } else {
-                        game.homes().visit(player, player.getUniqueId());
-                    }
+                    player.closeInventory();
+                    game.homes().away(player);
                 });
     }
 
     private void build() {
-        Stage next = journal.home.next().orElseThrow();
-        if (journal.purse.shells() < next.price) {
-            bought(Shop.Answer.POOR, next.price);
+        if (Course.gift(journal) && !there) {
+            // The first house stands before the eyes of its owner, or they would not know where it is.
+            game.homes().visit(player, player.getUniqueId());
+            return;
+        }
+        long price = Course.price(journal, journal.home.next().orElseThrow());
+        if (journal.purse.shells() < price) {
+            bought(Shop.Answer.POOR, price);
             return;
         }
         game.homes().build(player, journal);
         sound(Sound.ENTITY_PLAYER_LEVELUP, 1.2f);
-        if (game.homes().athome(player)) {
+        if (there) {
             // It grows now, and nobody should miss that behind a window.
             player.closeInventory();
         } else {
@@ -211,9 +259,7 @@ final class HomeWindow extends Window {
         lore.add(
                 stage.number() == journal.home.stage
                         ? "<#ffc93c>★ Tu teraz mieszkasz"
-                        : stage.number() < journal.home.stage
-                                ? "<#6beb6b>✔ Zbudowane"
-                                : "<#ffc93c>" + Words.shells(stage.price));
+                        : stage.number() < journal.home.stage ? "<#6beb6b>✔ Zbudowane" : "<#ffc93c>" + price(stage));
         return lore;
     }
 }

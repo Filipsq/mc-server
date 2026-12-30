@@ -20,6 +20,7 @@ final class AquariumTest {
 
     private static Journal with(int stage, Rarity... net) {
         Journal journal = new Journal();
+        journal.schooling.course().finish();
         journal.home.stage = stage;
         for (int i = 0; i < net.length; i++) {
             journal.net.add(fish("ryba" + i, net[i], Island.PORT));

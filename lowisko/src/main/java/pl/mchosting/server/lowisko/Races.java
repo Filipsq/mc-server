@@ -155,11 +155,6 @@ final class Races implements Part, Listener {
         return records;
     }
 
-    /** A track is open to everybody who has a boat for the water it lies in. */
-    static boolean open(Journal journal, Track track) {
-        return journal.boats.stream().anyMatch(boat -> boat.sails(track.island.water));
-    }
-
     /** The day of everything that comes once a day. It begins at {@link #MORNING}, so nothing ends while people play at night. */
     static long today() {
         return day(ZonedDateTime.now(DailyReward.NETWORK_ZONE));
@@ -185,7 +180,7 @@ final class Races implements Part, Listener {
             return;
         }
         called.put(id, track);
-        load(track.startX(), track.startZ(), () -> {
+        game.kept().around(track.startX(), track.startZ(), 24, () -> {
             called.remove(id);
             Player here = game.getServer().getPlayer(id);
             Journal book = here == null ? null : game.journal(here).orElse(null);
@@ -197,12 +192,16 @@ final class Races implements Part, Listener {
     }
 
     private Optional<String> hindered(Player player, Journal journal, Track track) {
-        if (!open(journal, track)) {
-            return Optional.of("<yellow>Na te wody potrzebna jest mocniejsza łódka: <white>"
-                    + Edge.helps(track.island.water).label);
+        Optional<RaceLock> lock = RaceLock.of(journal, track);
+        if (lock.isPresent()) {
+            return Optional.of("<yellow>Ten wyścig jest jeszcze zamknięty. <white>"
+                    + lock.get().words(track));
         }
         if (game.angler(player).filter(Angler::busy).isPresent()) {
             return Optional.of("<yellow>Najpierw dokończ hol.");
+        }
+        if (game.lessons().teaches(player)) {
+            return Optional.of("<yellow>Najpierw naucz się łowić. <white>Wyścig poczeka!");
         }
         boolean aboard = game.boats().aboard(player);
         if (aboard && game.boats().steered(player).isEmpty()) {
@@ -211,12 +210,6 @@ final class Races implements Part, Listener {
         return aboard && Lagoon.here(player.getX())
                 ? Optional.of("<yellow>Najpierw zacumuj i zejdź na ląd.")
                 : Optional.empty();
-    }
-
-    private void load(double x, double z, Runnable then) {
-        int blockX = (int) Math.floor(x);
-        int blockZ = (int) Math.floor(z);
-        world.getChunksAtAsync(blockX - 24 >> 4, blockZ - 24 >> 4, blockX + 24 >> 4, blockZ + 24 >> 4, true, then);
     }
 
     private void lineUp(Player player, Journal journal, Track track) {
@@ -262,7 +255,7 @@ final class Races implements Part, Listener {
         racer.vessel.held = true;
         racer.show.remove();
         UUID id = player.getUniqueId();
-        load(racer.home.at.getX(), racer.home.at.getZ(), () -> {
+        game.kept().around(racer.home.at.getX(), racer.home.at.getZ(), 24, () -> {
             Player here = game.getServer().getPlayer(id);
             if (here == null || racers.get(id) != racer) {
                 return;
@@ -403,7 +396,9 @@ final class Races implements Part, Listener {
         racer.ticks = 0;
         RaceLog.Result result = RaceLog.finish(journal, racer.track, racer.run.splits(), racer.ghost, today());
         game.save(player);
-        Optional<Integer> place = records.put(racer.track, player.getUniqueId(), player.getName(), result.time());
+        Optional<Integer> place = game.rehearses(player)
+                ? Optional.empty()
+                : records.put(racer.track, player.getUniqueId(), player.getName(), result.time());
         String medal = result.medal()
                 .map(one -> String.format("<#%06x><b>%s!", one.colour, one.label))
                 .orElse("<white><b>Meta!");
@@ -489,11 +484,15 @@ final class Races implements Part, Listener {
         if (racer == null) {
             return;
         }
-        // The fish wait where the player came from, not where the race was.
-        Location at = racer.home.at;
+        // The voyage goes on where the player came from, not where the race was.
+        Home home = racer.home;
         game.journal(player)
-                .ifPresent(journal ->
-                        journal.left = journal.left.map(place -> new Journal.Place(at.getBlockX(), at.getBlockZ())));
+                .ifPresent(journal -> journal.left = Ports.left(
+                        journal,
+                        home.at.getX(),
+                        home.at.getZ(),
+                        home.boat,
+                        home.boat.isPresent() ? home.pose.yaw() : 0));
         drop(player);
     }
 
@@ -585,7 +584,7 @@ final class Races implements Part, Listener {
                 .findFirst();
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     void onUse(PlayerInteractEntityEvent event) {
         buoy(event.getRightClicked()).ifPresent(track -> {
             event.setCancelled(true);

@@ -50,9 +50,13 @@ final class AnglerListener implements Listener {
             event.setCancelled(true);
             return;
         }
-        // Whoever points at an animal and has its fish wants to feed it, and a click at a player is an invitation.
+        // Whoever points at an animal and has its fish wants to feed it, a click at a player is an invitation, and one
+        // at
+        // a boat beside the pier leads into it.
         if (event.getState() == PlayerFishEvent.State.FISHING
-                && (game.strays().feeds(event.getPlayer()) || game.barters().asks(event.getPlayer()))) {
+                && (game.strays().feeds(event.getPlayer())
+                        || game.barters().asks(event.getPlayer())
+                        || game.boats().steps(event.getPlayer(), true))) {
             event.setCancelled(true);
             return;
         }
@@ -143,6 +147,10 @@ final class AnglerListener implements Listener {
                 boolean left = event.getAction().isLeftClick();
                 // One tick later: the click is not over yet, and in the hub another item would get it.
                 game.getServer().getScheduler().runTask(game, () -> game.click(player, slot, left));
+            } else if (event.getAction() == Action.RIGHT_CLICK_AIR
+                    && player.getInventory().getItemInMainHand().isEmpty()) {
+                // A click with nothing in the hand is one with the map in the other hand.
+                game.getServer().getScheduler().runTask(game, () -> game.boats().steps(player, false));
             }
         }
     }

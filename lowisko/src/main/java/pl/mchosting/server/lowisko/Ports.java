@@ -1,0 +1,76 @@
+package pl.mchosting.server.lowisko;
+
+import java.util.Comparator;
+import java.util.Optional;
+import java.util.function.Predicate;
+
+/**
+ * Which pier a player is brought to by the game, and where their voyage goes on when they come back to it. Pure: it knows no Bukkit.
+ */
+final class Ports {
+
+    /** Whoever is so near to a pier, in blocks, is there already, whoever has brought them. */
+    static final double THERE = 90;
+
+    private Ports() {}
+
+    /** The nearest pier that is {@link #open} to a player. There always is one, because everybody starts in the port. */
+    static Isle.Dock nearest(Journal journal, double x, double z) {
+        return nearest(x, z, dock -> open(journal, dock));
+    }
+
+    /** The same for somebody who has to get out of the water: also a pier they do not know, if they are beside it anyway. */
+    static Isle.Dock ashore(Journal journal, double x, double z) {
+        return nearest(x, z, dock -> away(dock, x, z) < THERE || open(journal, dock));
+    }
+
+    /**
+     * Whether a player has been to the island of a pier, and a boat of their own gets away from there. Everybody knows the piers of a
+     * settlement. The lonely ones of the {@link Archipelago} are for who finds them: nobody is brought there from afar.
+     */
+    static boolean open(Journal journal, Isle.Dock dock) {
+        return (dock.island() == null ? Lagoon.here(dock.x()) : Voyage.knows(journal, dock.island()))
+                && journal.boats.stream()
+                        .anyMatch(boat -> Edge.at(dock.boatX(), dock.boatZ(), boat)
+                                .flatMap(Edge::water)
+                                .isEmpty());
+    }
+
+    private static Isle.Dock nearest(double x, double z, Predicate<Isle.Dock> fits) {
+        return Sea.docks(x).stream()
+                .filter(fits)
+                .min(Comparator.comparingDouble(dock -> away(dock, x, z)))
+                .orElseThrow();
+    }
+
+    private static double away(Isle.Dock dock, double x, double z) {
+        return Math.hypot(dock.x() - x, dock.z() - z);
+    }
+
+    /**
+     * Where the voyage of somebody goes on who stops to play at a place. Whoever steers their own boat sits in it again, and whoever
+     * has fish with them comes to a pier not far away. Everybody else begins in the port, and there is not much of a way left beside
+     * it either.
+     *
+     * @param boat the own boat they are the captain of right now
+     * @param yaw where its bow looks
+     */
+    static Optional<Journal.Place> left(Journal journal, double x, double z, Optional<Boat> boat, double yaw) {
+        if (!Sea.inside(x, z)
+                || !Sea.open(x, z) && Sea.zone(x, z) == Island.PORT
+                || boat.isEmpty() && journal.net.isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(new Journal.Place(
+                (int) Math.floor(x), (int) Math.floor(z), boat, (int) Math.round(Math.IEEEremainder(yaw, 360))));
+    }
+
+    /** Whether the boat that somebody was the captain of can still be where they have left it. */
+    static Optional<Boat> boat(Journal journal, Journal.Place place) {
+        return place.boat()
+                .filter(journal.boats::contains)
+                .filter(boat -> Edge.at(place.x(), place.z(), boat)
+                        .filter(edge -> edge.water().isPresent() && edge.depth() >= 1)
+                        .isEmpty());
+    }
+}

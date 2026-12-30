@@ -70,7 +70,8 @@ final class Innkeeper implements Part {
 
     private void freshen(Player player, Journal journal) {
         boolean first = journal.tavern.orders().isEmpty();
-        if (!Tavern.refresh(journal, Races.today())) {
+        // Whoever still learns has the first dish to think of, and something else after it.
+        if (game.lessons().guides(player) || !Tavern.refresh(journal, Races.today())) {
             return;
         }
         if (first) {

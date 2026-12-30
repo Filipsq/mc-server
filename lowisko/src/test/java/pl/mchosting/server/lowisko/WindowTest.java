@@ -73,9 +73,14 @@ final class WindowTest {
         return journal;
     }
 
-    /** A new player and many who have more or less of everything. */
+    /** A new player at every step of the lessons, and many who have more or less of everything. */
     private static List<Journal> players() {
-        List<Journal> all = new ArrayList<>(List.of(new Journal()));
+        List<Journal> all = new ArrayList<>();
+        for (Course.Step step : Course.Step.values()) {
+            Journal learner = new Journal();
+            Course.skip(learner, step);
+            all.add(learner);
+        }
         for (int i = 0; i < PLAYERS; i++) {
             all.add(somebody(new Random(i)));
         }
@@ -192,7 +197,8 @@ final class WindowTest {
                 paint(new WishWindow(null, PLAYER, journal, wish));
             }
             paint(new TavernWindow(null, PLAYER, journal));
-            paint(new HomeWindow(null, PLAYER, journal));
+            paint(new HomeWindow(null, PLAYER, journal, false));
+            paint(new HomeWindow(null, PLAYER, journal, true));
             paint(new TankWindow(null, PLAYER, journal, 0, 0));
         }
     }

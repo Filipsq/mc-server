@@ -17,6 +17,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
+import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -92,6 +93,9 @@ final class Homes implements Part, Listener {
     /** Who clicked at glass or a post right now, so that the same click does not throw the line too. */
     private final Map<UUID, Integer> clicked = new HashMap<>();
 
+    /** Who has read how to get back to the port. */
+    private final Set<UUID> told = new HashSet<>();
+
     private World world;
     private int now;
 
@@ -117,6 +121,7 @@ final class Homes implements Part, Listener {
         Tenant tenant = tenants.computeIfAbsent(
                 player.getUniqueId(), id -> new Tenant(id, player.getName(), player.getPlayerProfile(), journal.home));
         tenant.home = journal.home;
+        tenant.gift = Course.gift(journal);
         tenant.here = true;
         FriendService friends = game.getServer().getServicesManager().load(FriendService.class);
         pool.take(player.getUniqueId(), friends == null ? Set.of() : friends.friends(player.getUniqueId()));
@@ -144,6 +149,7 @@ final class Homes implements Part, Listener {
         }
         arrivals.removeIf(one -> one.player.equals(player.getUniqueId()));
         clicked.remove(player.getUniqueId());
+        told.remove(player.getUniqueId());
         found(player.getUniqueId());
         quicker(player, false);
     }
@@ -177,6 +183,15 @@ final class Homes implements Part, Listener {
         Location at = player.getLocation();
         return plot(player.getUniqueId())
                 .filter(plot -> plot.near(at.getX(), at.getZ(), 8))
+                .isPresent();
+    }
+
+    /** Whether the house of a player is being built right now. */
+    boolean grows(Player player) {
+        Tenant tenant = tenants.get(player.getUniqueId());
+        return plot(player.getUniqueId())
+                .map(plot -> yards.get(plot.number()))
+                .filter(yard -> !yard.stands(tenant))
                 .isPresent();
     }
 
@@ -291,7 +306,10 @@ final class Homes implements Part, Listener {
         if (!Set.copyOf(tenant.relics).equals(journal.hoard.relics)) {
             tenant.relics = List.copyOf(journal.hoard.relics);
         }
-        if (game.angler(player).filter(Angler::busy).isPresent()) {
+        tenant.gift = Course.gift(journal);
+        // Whoever still learns hears of the house when its turn comes.
+        if (game.lessons().guides(player)
+                || game.angler(player).filter(Angler::busy).isPresent()) {
             return;
         }
         Aquarium.news(journal).ifPresent(stage -> {
@@ -327,7 +345,10 @@ final class Homes implements Part, Listener {
     void guide(Player player) {
         found(player.getUniqueId());
         Plot plot = pool.of(player.getUniqueId()).orElse(null);
-        if (plot == null || Lagoon.number(player.getX()) != plot.settlement()) {
+        // A lesson leads the way itself, and not always home.
+        if (plot == null
+                || Lagoon.number(player.getX()) != plot.settlement()
+                || game.lessons().guides(player)) {
             return;
         }
         Location at = new Location(world, plot.worldX(0.5, 4.5), Harbour.DECK + 1, plot.worldZ(0.5, 4.5));
@@ -410,6 +431,26 @@ final class Homes implements Part, Listener {
         walk(player, settlement -> Innkeeper.guest(world, settlement), "Idziemy do tawerny...", "Tawerna");
     }
 
+    /** Out of the settlement and back to the port, without the boat. */
+    void away(Player player) {
+        if (Lagoon.here(player.getX()) && !fishes(player)) {
+            game.boats().home(player);
+        }
+    }
+
+    /**
+     * Whoever has come on foot does not see the gate they could sail out through, so once they read how to get back. The lessons lead
+     * out by themselves.
+     */
+    private void wayOut(Player player) {
+        if (!game.lessons().guides(player) && told.add(player.getUniqueId())) {
+            player.sendMessage(Texts.text(
+                            "<#8fe9ff>Jesteś w osadzie graczy. <white>Do portu wracasz przez Gospodarza na rynku albo tu: ")
+                    .append(Texts.text("<yellow><b>[Wróć do portu]")
+                            .clickEvent(ClickEvent.runCommand("/lowisko port"))));
+        }
+    }
+
     /** Whether a player has to finish something at sea first; says what it is. */
     private boolean fishes(Player player) {
         if (game.angler(player).filter(Angler::busy).isPresent()) {
@@ -429,7 +470,7 @@ final class Homes implements Part, Listener {
 
     /** To a place in the settlement where the player is, or else where they live. */
     private void walk(Player player, IntFunction<Location> place, String way, String name) {
-        if (fishes(player)) {
+        if (game.lessons().stays(player) || fishes(player)) {
             return;
         }
         player.closeInventory();
@@ -441,6 +482,7 @@ final class Homes implements Part, Listener {
         player.teleportAsync(place.apply(settlement)).thenAccept(there -> {
             if (there) {
                 game.cheers().word(player, "", "<#ffd36b>" + name, 40);
+                wayOut(player);
             }
         });
     }
@@ -470,21 +512,47 @@ final class Homes implements Part, Listener {
             player.sendMessage(Texts.text("<yellow>Tego gracza nie ma już w osadzie."));
             return;
         }
-        if (fishes(player)) {
-            return;
+        if (!game.lessons().stays(player) && !fishes(player)) {
+            go(player, host, plot.get(), () -> {});
         }
+    }
+
+    /**
+     * Brings a player home from wherever they are, also from the sea with their fish, see {@link Keepsakes}.
+     *
+     * @param leaves is run when they really go: until the house stands much can happen
+     */
+    void back(Player player, Runnable leaves) {
+        pool.of(player.getUniqueId()).ifPresent(plot -> go(player, player.getUniqueId(), plot, leaves));
+    }
+
+    /** Puts a player in front of their house at once, for whoever only wants to try something there. */
+    void start(Player player) {
+        pool.of(player.getUniqueId()).ifPresent(plot -> player.teleport(path(plot, 0)));
+    }
+
+    private void go(Player player, UUID host, Plot plot, Runnable leaves) {
         player.closeInventory();
         player.sendActionBar(Texts.text("<#8fe9ff>Płyniemy do osady..."));
         boolean own = host.equals(player.getUniqueId());
-        send(player, plot.get(), ready -> {
-            if (game.angler(ready).filter(Angler::busy).isPresent()) {
+        send(player, plot, ready -> {
+            if (game.angler(ready)
+                            .filter(angler -> angler.busy() || angler.away())
+                            .isPresent()
+                    || game.boats().fights(ready)) {
+                game.boats().tell(ready, "<yellow>Ryba na haczyku! <white>Do osady spróbuj jeszcze raz za chwilę.");
                 return;
             }
+            leaves.run();
             game.angler(ready).ifPresent(Angler::reelIn);
-            ready.teleport(path(plot.get(), 0));
+            game.boats().quit(ready);
+            ready.teleport(path(plot, 0));
             ready.playSound(ready, Sound.ENTITY_BOAT_PADDLE_WATER, SoundCategory.PLAYERS, 0.8f, 1);
             Tenant tenant = tenants.get(host);
-            if (own) {
+            if (own && game.lessons().guides(ready)) {
+                // The lesson says what comes now.
+                ready.sendActionBar(Texts.text(""));
+            } else if (own) {
                 game.cheers()
                         .word(
                                 ready,
@@ -497,6 +565,7 @@ final class Homes implements Part, Listener {
                 ready.sendActionBar(
                         Texts.text("<white>Dom gracza <#ffd36b><nick>", Placeholder.unparsed("nick", tenant.name)));
             }
+            wayOut(ready);
         });
     }
 
@@ -528,7 +597,7 @@ final class Homes implements Part, Listener {
 
     // ---------------------------------------------------------------- clicks
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     void onSign(PlayerInteractEntityEvent event) {
         Player player = event.getPlayer();
         Optional<Yard> post = yards.values().stream()
@@ -611,6 +680,20 @@ final class Homes implements Part, Listener {
                         meet(player);
                     } else {
                         player.sendMessage(Texts.text("<red>Najpierw wejdź na łowisko: <yellow>/lowisko"));
+                    }
+                    return 1;
+                }),
+                Commands.literal("port").executes(context -> {
+                    Player player =
+                            (Player) Objects.requireNonNull(context.getSource().getExecutor());
+                    if (!game.isPlaying(player.getUniqueId())) {
+                        player.sendMessage(Texts.text("<red>Najpierw wejdź na łowisko: <yellow>/lowisko"));
+                    } else if (Lagoon.here(player.getX())) {
+                        away(player);
+                    } else {
+                        player.sendMessage(
+                                Texts.text("<yellow>Stąd wracasz łódką. <white>Na wodzie kliknij nią, a po chwili "
+                                        + "jeszcze raz: holownik zabierze Cię do portu."));
                     }
                     return 1;
                 }),

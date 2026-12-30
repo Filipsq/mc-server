@@ -107,20 +107,26 @@ final class Crown implements Part {
 
     @Override
     public void join(Player player, Journal journal) {
-        fortune.put(player.getUniqueId(), player.getName(), journal.purse.shells());
+        count(player, journal);
     }
 
     @Override
     public void tick(Player player, Journal journal) {
         if (now % COUNT == 0) {
-            fortune.put(player.getUniqueId(), player.getName(), journal.purse.shells());
+            count(player, journal);
         }
     }
 
     @Override
     public void leave(Player player) {
-        game.journal(player)
-                .ifPresent(journal -> fortune.put(player.getUniqueId(), player.getName(), journal.purse.shells()));
+        game.journal(player).ifPresent(journal -> count(player, journal));
+    }
+
+    /** The shells of a trial are not theirs, and nobody loses the crown because of it. */
+    private void count(Player player, Journal journal) {
+        if (!game.rehearses(player)) {
+            fortune.put(player.getUniqueId(), player.getName(), journal.purse.shells());
+        }
     }
 
     @Override

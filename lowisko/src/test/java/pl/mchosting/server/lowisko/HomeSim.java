@@ -24,6 +24,8 @@ final class HomeSim {
     HomeSim(long seed, GrowthSim.Hands hands, int hours) {
         run = new GrowthSim.Run(seed, hands, true);
         Journal journal = run.journal;
+        // Without the lessons, whose first house is a present.
+        journal.schooling.course().finish();
         long fishes = 0;
         for (int minute = 1; minute <= 60 * hours; minute++) {
             run.play((long) minute * GrowthSim.MINUTE);

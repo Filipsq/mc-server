@@ -31,7 +31,9 @@ interface Isle {
         /** Knows everything about the houses in the settlements. */
         GOSPODARZ,
         /** Cooks in the tavern of a settlement and waits for fish. */
-        KARCZMARZ
+        KARCZMARZ,
+        /** Knows how one gets a crew. Only in the settlements: the riddles of {@link Trail} know nobody like that. */
+        BOSMAN
     }
 
     /** Where somebody stands: the middle of the feet and where they look. */

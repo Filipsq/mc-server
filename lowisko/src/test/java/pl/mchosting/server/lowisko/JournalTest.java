@@ -318,6 +318,8 @@ final class JournalTest {
         assertEquals(Thrower.PROCA, back.pantry.thrower);
         assertEquals(Set.of(Thrower.REKA, Thrower.PROCA, Thrower.RAKIETA), back.pantry.throwers);
         assertEquals(1, back.pantry.thrown);
+        journal.left = Optional.of(new Journal.Place(-512, 77, Optional.of(Boat.KUTER), -135));
+        assertEquals(journal.left, Journal.read(journal.write()).journal().left);
         // What cannot be read starts anew and takes nothing else with it.
         for (String[] broken : new String[][] {
             {"\"skrzynka\"", "\"worek\""}, {"\"kule\":6", "\"kule\":-1"}, {"\"x\":-512", "\"x\":99999"}

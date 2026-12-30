@@ -53,8 +53,19 @@ final class Journal {
         }
     }
 
-    /** Somewhere on the sea. */
-    record Place(int x, int z) {}
+    /**
+     * Somewhere on the sea, where a player has stopped to play.
+     *
+     * @param boat the own boat they were the captain of there
+     * @param yaw where its bow looked
+     */
+    record Place(int x, int z, Optional<Boat> boat, int yaw) {
+
+        /** On foot, or as a guest. */
+        Place(int x, int z) {
+            this(x, z, Optional.empty(), 0);
+        }
+    }
 
     /**
      * A journal as it was read.
@@ -115,6 +126,7 @@ final class Journal {
             "paintwork",
             "offshore",
             "tussles",
+            "schooling",
             "left",
             "races",
             "tavern",
@@ -172,6 +184,9 @@ final class Journal {
 
     /** Fights with the better fish that the player has won, see {@link Tussle}. */
     int tussles;
+
+    /** What the player can do already, and how far the tutorial is. */
+    Schooling schooling = new Schooling();
 
     /** Groundbait and what it is thrown with. */
     Pantry pantry = new Pantry();
@@ -576,6 +591,7 @@ final class Journal {
         out.add("paintwork", paintwork.write());
         out.addProperty("offshore", offshore);
         out.addProperty("tussles", tussles);
+        out.add("schooling", schooling.write());
         out.add("races", races.write());
         out.add("tavern", tavern.write());
         out.add("trophies", trophies.write());
@@ -589,6 +605,10 @@ final class Journal {
             JsonObject at = new JsonObject();
             at.addProperty("x", place.x());
             at.addProperty("z", place.z());
+            place.boat().ifPresent(boat -> {
+                at.addProperty("boat", id(boat));
+                at.addProperty("yaw", place.yaw());
+            });
             out.add("left", at);
         });
         return out.toString();
@@ -738,11 +758,20 @@ final class Journal {
         journal.paintwork = Paintwork.read(paintwork);
         journal.offshore = (int) parts.whole("offshore", 0, Integer.MAX_VALUE, 0);
         journal.tussles = (int) parts.whole("tussles", 0, Integer.MAX_VALUE, 0);
+        if (in.has("schooling")) {
+            Parts schooling = new Parts(parts.object("schooling"));
+            journal.schooling = Schooling.read(schooling);
+            parts.repaired += schooling.repaired;
+        } else {
+            boolean played = journal.caught > 0 || journal.sold > 0 || journal.tasks > 0 || journal.home.stage > 0;
+            journal.schooling = Schooling.before(journal.caught, journal.tussles, played);
+        }
         if (in.has("left")) {
             Parts at = new Parts(parts.object("left"));
             int x = (int) at.whole("x", Sea.WEST, Sea.EAST, 0);
             int z = (int) at.whole("z", Sea.NORTH, Sea.SOUTH, 0);
-            journal.left = Optional.of(new Place(x, z));
+            int yaw = (int) at.whole("yaw", -180, 180, 0);
+            journal.left = Optional.of(new Place(x, z, at.one("boat", Boat.class), yaw));
             parts.repaired += at.repaired;
         }
         parts.repaired += feast.repaired + hoard.repaired + home.repaired + pantry.repaired + paintwork.repaired;
@@ -780,6 +809,8 @@ final class Journal {
             Purse before = journal.purse;
             Tasks.settle(journal);
             journal.purse = before;
+            // Nor may it send somebody who knows the game to school again.
+            journal.schooling.course().finish();
         }
         return new Read(journal, parts.repaired, journal.version > VERSION, false);
     }

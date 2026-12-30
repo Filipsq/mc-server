@@ -67,6 +67,17 @@ final class RaceLog {
                 .count();
     }
 
+    /** What the player would get now for a race that is fast enough for a medal: those below it that they lack are paid as well. */
+    long due(Track track, RaceMedal medal) {
+        long shells = 0;
+        for (Optional<RaceMedal> next = RaceMedal.after(medal(track));
+                next.isPresent() && next.get().compareTo(medal) <= 0;
+                next = RaceMedal.after(next)) {
+            shells += next.get().shells(track);
+        }
+        return shells;
+    }
+
     /** Whether today's first race is still to come; {@code today} as for {@link Bait#refresh}. */
     boolean daily(long today) {
         return today > day;
@@ -86,12 +97,11 @@ final class RaceLog {
         }
         Optional<RaceMedal> medal = RaceMedal.of(track, time);
         List<RaceMedal> fresh = new ArrayList<>();
-        long shells = 0;
+        long shells = medal.map(one -> log.due(track, one)).orElse(0L);
         Optional<RaceMedal> next = RaceMedal.after(log.medal(track));
         while (next.isPresent() && medal.isPresent() && next.get().compareTo(medal.get()) <= 0) {
             log.medals.put(track, next.get());
             fresh.add(next.get());
-            shells += next.get().shells(track);
             next = RaceMedal.after(next);
         }
         long daily = log.daily(today) ? daily(track) : 0;

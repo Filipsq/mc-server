@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
@@ -25,6 +26,7 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
+import org.joml.Vector3d;
 import org.joml.Vector3f;
 
 /**
@@ -138,6 +140,12 @@ final class Vessel {
     final Dive dive = new Dive();
     final Salute salute = new Salute();
 
+    /** How it comes up when its owner has just put it into the water. */
+    final Rising rising;
+
+    /** Nobody has sat in it yet since it is there: its bow shows the way out to the sea. */
+    boolean fresh = true;
+
     /** Ticks until its {@link Engine} is heard again. */
     int hummed;
 
@@ -180,7 +188,7 @@ final class Vessel {
     private boolean drifts;
     private double headed;
 
-    Vessel(Plugin plugin, World world, UUID owner, Boat boat, Dress dress, Hull hull) {
+    Vessel(Plugin plugin, World world, UUID owner, Boat boat, Dress dress, Hull hull, Rising rising) {
         this.plugin = plugin;
         this.world = world;
         this.owner = owner;
@@ -188,6 +196,7 @@ final class Vessel {
         this.look = BoatLook.of(boat);
         this.view = Trim.view(boat);
         this.hull = hull;
+        this.rising = rising;
         if (boat.trait == Trait.START) {
             hull.lighten();
         }
@@ -231,7 +240,7 @@ final class Vessel {
             display.setViewRange(SIGHT);
             // Around the whole boat, measured from the captain's seat, so that it is not drawn behind the players.
             display.setDisplayWidth((float) look.length() * 2);
-            display.setDisplayHeight(8);
+            display.setDisplayHeight((float) Math.max(8, look.height()));
         });
     }
 
@@ -483,6 +492,13 @@ final class Vessel {
         follow();
     }
 
+    /** It does not sail yet either: it is on its way up. True in the tick in which its hull breaks through the water. */
+    boolean rise() {
+        boolean breaks = rising.tick();
+        follow();
+        return breaks;
+    }
+
     /** Everything that shows the boat comes to where the hull is now. */
     private void follow() {
         ticks++;
@@ -620,12 +636,18 @@ final class Vessel {
         return swell() * (0.035 * Math.sin(ticks * 0.071) + 0.02 * Math.sin(ticks * 0.113 + 2))
                 + lift
                 + leap.height()
+                + rising.height()
                 - dive.depth();
     }
 
     /** Whether it lies in the water as boats do, and neither flies nor dives. */
     boolean floats() {
-        return !leap.flies() && !dive.below();
+        return !leap.flies() && !under();
+    }
+
+    /** Whether it is below the water, where nobody can step in: it dives, or it is still on its way up. */
+    boolean under() {
+        return dive.below() || rising.on();
     }
 
     /** Whether it goes faster than its engine alone can. */
@@ -641,6 +663,7 @@ final class Vessel {
         double nose = small * (0.8 * Math.sin(time * 0.053 + 1) + 0.4 * Math.sin(time * 0.09))
                 + rise
                 + leap.nose()
+                + rising.nose()
                 + dive.nose()
                 + shake * Math.sin(ticks * 1.1);
         double side = small * (1.2 * Math.sin(time * 0.061) + 0.5 * Math.sin(time * 0.1 + 0.7)) + lean;
@@ -826,15 +849,27 @@ final class Vessel {
         }
     }
 
-    /** Whether the clicks of a player land on this boat or go past it. */
+    /**
+     * Whether the clicks of a player land on this boat or go past it. The server forgets it when the player has been far away for a
+     * moment, so for whoever sits in a boat it has to be asked again and again.
+     */
     void clickable(Player player, boolean on) {
         for (Interaction box : boxes) {
             if (on) {
                 player.showEntity(plugin, box);
-            } else {
+            } else if (player.canSee(box)) {
                 player.hideEntity(plugin, box);
             }
         }
+    }
+
+    /** How far away it is for a player who points at it, whatever part of it that is; nothing if they look past it. */
+    OptionalDouble seen(Location eye) {
+        Vector way = eye.getDirection();
+        return hull.seen(
+                new Vector3d(eye.getX(), eye.getY() - WATER, eye.getZ()),
+                new Vector3d(way.getX(), way.getY(), way.getZ()),
+                look.rail());
     }
 
     boolean aboard(Player player) {

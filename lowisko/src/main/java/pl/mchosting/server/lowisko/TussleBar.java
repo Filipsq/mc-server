@@ -49,6 +49,22 @@ final class TussleBar {
     private static final char GOLDEN_PLATE = '\uE101';
     private static final char CHEST = '\uE109';
     private static final char GOLDEN_KEY = '\uE10A';
+    /** The mouse alone, five times from low to high. */
+    private static final char MOUSE = '\uE10B';
+
+    private static final int HEIGHTS = 5;
+
+    /** How far beside the sign the mouse begins to slide, how far it goes, and where it moves up and down. */
+    private static final int SLIDES_FROM = 13;
+
+    private static final int SLIDES = 12;
+    private static final int MOVES_AT = 19;
+
+    /** Ticks of one move of the mouse, of which it stands still in the end. */
+    private static final int MOVE = 18;
+
+    private static final int STAYS = 6;
+
     private static final char SEGMENT = '\uE120';
     private static final char RING = '\uE150';
     private static final char FRAME = '\uE004';
@@ -117,8 +133,12 @@ final class TussleBar {
         };
     }
 
-    /** The sign of the order that waits or was just answered; empty in between. */
-    static List<ReelBar.Piece> sign(Tussle fight) {
+    /**
+     * The sign of the order that waits or was just answered; empty in between.
+     *
+     * @param now any clock that counts ticks: it moves the mouse beside an order that is new to the angler
+     */
+    static List<ReelBar.Piece> sign(Tussle fight, int now) {
         List<ReelBar.Piece> pieces = new ArrayList<>();
         boolean asks = fight.phase() == Tussle.Phase.ASKS;
         if (!asks && fight.phase() != Tussle.Phase.ANSWERS) {
@@ -142,6 +162,9 @@ final class TussleBar {
             int step = (int) Math.round((1 - fight.ring()) * (RINGS - 1));
             pieces.add(new ReelBar.Piece((char) (RING + step) + move(-BOX - 1), step >= RINGS - 3 ? GOLD : WHITE));
         }
+        if (asks && fight.stands() && fight.order().swings()) {
+            mouse(pieces, fight.order(), now);
+        }
         if (fight.chest()) {
             int beside = INSET - fight.order().x * BESIDE;
             pieces.add(new ReelBar.Piece(move(beside), WHITE));
@@ -151,6 +174,17 @@ final class TussleBar {
         }
         pieces.add(new ReelBar.Piece(move(BOX), WHITE));
         return pieces;
+    }
+
+    /** A mouse that goes where the arrow points, again and again. */
+    private static void mouse(List<ReelBar.Piece> pieces, Order order, int now) {
+        double way = Math.min(1, now % MOVE / (double) (MOVE - STAYS));
+        int beside = order.x == 0 ? MOVES_AT : order.x * (SLIDES_FROM + (int) Math.round(way * SLIDES));
+        int step = (int) Math.round(way * (HEIGHTS - 1));
+        int high = order.x != 0 ? HEIGHTS / 2 : order.y > 0 ? step : HEIGHTS - 1 - step;
+        pieces.add(new ReelBar.Piece(move(INSET + beside), WHITE));
+        add(pieces, (char) (MOUSE + high), WHITE);
+        pieces.add(new ReelBar.Piece(move(-INSET - beside), WHITE));
     }
 
     /** One picture of the size of the sign, with the pen back at its beginning. */

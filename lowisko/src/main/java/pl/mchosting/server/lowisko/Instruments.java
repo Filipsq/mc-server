@@ -142,7 +142,7 @@ final class Instruments {
     }
 
     /** Degrees from a direction to a place, to the right more than 0. */
-    private static double off(double x, double z, double yaw, double toX, double toZ) {
+    static double off(double x, double z, double yaw, double toX, double toZ) {
         return Math.IEEEremainder(Math.toDegrees(Math.atan2(x - toX, toZ - z)) - yaw, 360);
     }
 
