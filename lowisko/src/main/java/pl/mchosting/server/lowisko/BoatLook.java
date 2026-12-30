@@ -29,6 +29,7 @@ import org.joml.Vector3f;
  * @param coats the colours from the shipyard of what a player may paint: the hull, its trim and the sail or the roof; none for
  *     a boat that cannot be painted
  * @param places where an angler can stand in a fight with a fish, for many directions
+ * @param views for every seat, how much of the boat somebody has before them who looks anywhere, see {@link #blocks}
  */
 record BoatLook(
         double length,
@@ -38,7 +39,8 @@ record BoatLook(
         List<Piece> pieces,
         Optional<Vector3f> smoke,
         List<Integer> coats,
-        List<Place> places) {
+        List<Place> places,
+        List<String> views) {
 
     /**
      * Somewhere to stand.
@@ -106,6 +108,18 @@ record BoatLook(
         return places.stream().mapToDouble(place -> place.at.y).max().orElseThrow() + 0.8;
     }
 
+    /**
+     * How much of the boat is in the way of somebody on a seat, with everything fitted to it that there is.
+     *
+     * @param left where they look, in radians from the bow to the left
+     * @return from 0 for nothing to 1 for all they would see there
+     */
+    double blocks(int seat, double left) {
+        String view = views.get(seat);
+        int at = (int) Math.round(left / (2 * Math.PI) * view.length());
+        return (view.charAt(Math.floorMod(at, view.length())) - '0') / 9.0;
+    }
+
     static BoatLook of(Boat boat) {
         return Objects.requireNonNull(ALL.get(boat));
     }
@@ -115,11 +129,7 @@ record BoatLook(
         JsonObject places = table("/miejsca.json");
         Map<Boat, BoatLook> all = new EnumMap<>(Boat.class);
         for (Boat boat : Boat.values()) {
-            all.put(
-                    boat,
-                    look(
-                            table.getAsJsonObject(boat.id()),
-                            places.getAsJsonObject(boat.id()).getAsJsonArray("places")));
+            all.put(boat, look(table.getAsJsonObject(boat.id()), places.getAsJsonObject(boat.id())));
         }
         return all;
     }
@@ -133,7 +143,7 @@ record BoatLook(
         }
     }
 
-    private static BoatLook look(JsonObject row, JsonArray places) {
+    private static BoatLook look(JsonObject row, JsonObject from) {
         List<Vector3f> seats = new ArrayList<>();
         for (JsonElement seat : row.getAsJsonArray("seats")) {
             seats.add(place(seat.getAsJsonArray()));
@@ -161,8 +171,11 @@ record BoatLook(
                 List.copyOf(pieces),
                 Optional.ofNullable(row.getAsJsonArray("smoke")).map(BoatLook::place),
                 List.copyOf(coats),
-                places.asList().stream()
+                from.getAsJsonArray("places").asList().stream()
                         .map(one -> stand(one.getAsJsonObject()))
+                        .toList(),
+                from.getAsJsonArray("views").asList().stream()
+                        .map(JsonElement::getAsString)
                         .toList());
     }
 

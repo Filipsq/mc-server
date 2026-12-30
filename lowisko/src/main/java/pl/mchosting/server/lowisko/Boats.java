@@ -620,6 +620,13 @@ final class Boats implements Part, Deck, Listener {
         return vessel(player).filter(vessel -> Pennant.needed(vessel.boat)).isPresent();
     }
 
+    @Override
+    public double blocks(Player player, double towards) {
+        return vessel(player)
+                .map(vessel -> vessel.blocks(player.getUniqueId(), towards))
+                .orElse(0.0);
+    }
+
     /** The boat a player sits in. */
     private Optional<Vessel> vessel(Player player) {
         return Optional.ofNullable(sailors.get(player.getUniqueId())).map(sailor -> sailor.vessel);
@@ -973,8 +980,10 @@ final class Boats implements Part, Deck, Listener {
     private void launch(Player player, Journal journal) {
         Location at = player.getLocation();
         Vessel own = fleet.get(player.getUniqueId());
-        double far = own == null ? Double.MAX_VALUE : own.middle().distance(at);
-        if (own != null && own.rising.on() && far < NEAREST) {
+        // It cannot come any nearer when it is only a few steps away, or when they have just read where it waits.
+        boolean waits = own != null
+                && (own.middle().distance(at) < NEAREST || sailors.get(player.getUniqueId()).beacon != null);
+        if (waits && own.rising.on()) {
             return;
         }
         Boat boat = sails(journal.boat, player)
@@ -990,14 +999,14 @@ final class Boats implements Part, Deck, Listener {
         boolean same = own != null && own.boat == boat;
         if (same
                 && (own.hull.over(at.getX(), at.getZ(), STEP)
-                        || far < NEAREST && !own.crew().isEmpty())) {
+                        || waits && !own.crew().isEmpty())) {
             climb(player, own);
             return;
         }
         Slipway slipway = slipway(player.getUniqueId(), boat);
         List<Isle.Dock> docks = Sea.docks(at.getX());
         Optional<Hull> beside = slipway.beside(at.getX(), at.getZ(), at.getYaw(), docks);
-        if (beside.isEmpty() && same && far < NEAREST) {
+        if (beside.isEmpty() && same && waits) {
             climb(player, own);
             return;
         }
@@ -1013,9 +1022,9 @@ final class Boats implements Part, Deck, Listener {
             light(player, vessel);
             tell(
                     player,
-                    "<yellow>Bliżej nie ma miejsca. <white>Łódka czeka przy zielonym świetle, "
+                    "<yellow>Łódka czeka "
                             + Math.round(Math.hypot(vessel.hull.x() - at.getX(), vessel.hull.z() - at.getZ()))
-                            + " m stąd.");
+                            + " m stąd. <white>Kliknij nią jeszcze raz, a wsiądziesz");
         }
     }
 

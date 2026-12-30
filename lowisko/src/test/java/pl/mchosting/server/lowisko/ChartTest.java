@@ -242,4 +242,12 @@ class ChartTest {
         Files.createDirectories(folder);
         ImageIO.write(picture, "png", folder.resolve(name + ".png").toFile());
     }
+
+    @Test
+    void theSmallMapLiesInTheOtherHandUntilThePlayerPutsItAway() {
+        assertTrue(Chart.small(Hotbar.ROD, false, false));
+        assertFalse(Chart.small(Hotbar.MAP, false, false), "the big one needs both hands");
+        assertFalse(Chart.small(Hotbar.ROD, true, false), "put away");
+        assertFalse(Chart.small(Hotbar.ROD, false, true), "a big fish shows itself");
+    }
 }

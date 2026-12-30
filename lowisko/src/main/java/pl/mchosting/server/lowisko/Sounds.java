@@ -235,6 +235,12 @@ final class Sounds {
         world.playSound(at, sound, SoundCategory.PLAYERS, (float) (0.8 + length * 0.12), pitch * lower * about(0.05));
     }
 
+    /** A big fish says something: what sounds like a grumpy neighbour, the bigger the deeper. */
+    static void speaks(World world, Location at, double length) {
+        big(world, at, Sound.ENTITY_VILLAGER_YES, length, 0.75f);
+        big(world, at, Sound.ENTITY_DOLPHIN_PLAY, length, 0.75f);
+    }
+
     /** A round with a big fish is won. */
     static void round(Player player) {
         if (ours(player)) {
@@ -449,6 +455,11 @@ final class Sounds {
         vanilla(player, Sound.BLOCK_CHEST_OPEN, 0.9f, 1.1f);
         vanilla(player, Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.4f);
         vanilla(player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 0.9f);
+    }
+
+    /** The map is folded or opened. */
+    static void page(Player player) {
+        vanilla(player, Sound.ITEM_BOOK_PAGE_TURN, 0.7f, 1.1f);
     }
 
     /** Another rod is in the hand. */

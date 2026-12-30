@@ -139,7 +139,7 @@ Podczas eventu przy brzegu też biorą dobre ryby.
 
 ### Zanęty
 
-Zanętę kupuje się u rybaka (`GroundbaitWindow`), po 5 porcji, i rzuca na wodę prawym przyciskiem. Lewy przycisk zmienia rodzaj. Tam, gdzie spadnie, świeci kółko: każdy, kto wrzuci w nie spławik, ma lepsze ryby, także koledzy (`Groundbait`, `Patch`, `Groundbaits`). Jeden gracz może mieć jedno kółko naraz. Zanęta działa tylko na otwartym morzu i w głębinie.
+Zanętę kupuje się u rybaka (`GroundbaitWindow`), po 5 porcji, i rzuca na wodę prawym przyciskiem. Lewy przycisk zmienia rodzaj. Tam, gdzie spadnie, woda świeci od spodu kolorem zanęty, a brzeg znaczy przerywana linia piany: każdy, kto wrzuci w to koło spławik, ma lepsze ryby, także koledzy (`Groundbait`, `Patch`, `Groundbaits`). Jeden gracz może mieć jedno kółko naraz. Zanęta działa tylko na otwartym morzu i w głębinie.
 
 | Zanęta | Szczęście | Szybsze branie | Duże ryby | Cena porcji | Najlepsza koło |
 |---|---|---|---|---|---|
@@ -166,7 +166,7 @@ Dobra zanęta na swojej wyspie daje na czysto od kilku procent w Porcie do okoł
 
 ### Ptaki
 
-Przy każdej wyspie krążą dwa stada mew (`Flock`, `Birds`, scena w `FlockAct`). Pod nimi pluskają małe srebrne ryby, a spławik wrzucony w białe kółko ma 50% więcej szczęścia i o 30% szybsze branie. Co 10 minut stado przelatuje w inne miejsce na otwartym morzu. Wszyscy widzą je tam samo, bo wszystko wynika z zegara. Kto zna umiejętność „Mewa zwiadowca”, ma na łódce strzałkę do najbliższego stada. Zanęta i ptaki się sumują.
+Przy każdej wyspie krążą dwa stada mew (`Flock`, `Birds`, scena w `FlockAct`). Pod nimi pluskają małe srebrne ryby, a spławik wrzucony w biało-błękitne koło pod nimi ma 50% więcej szczęścia i o 30% szybsze branie. Co 10 minut stado przelatuje w inne miejsce na otwartym morzu. Wszyscy widzą je tam samo, bo wszystko wynika z zegara. Kto zna umiejętność „Mewa zwiadowca”, ma na łódce strzałkę do najbliższego stada. Zanęta i ptaki się sumują.
 
 ## Wyspy
 
@@ -204,9 +204,11 @@ Na każdej wyspie jest też coś, co pokazuje, że żyje (`Breath`, najwyżej ra
 | Statek Piracki | Statki | 6 | 12,5 | 34 | 68 | wszystkie | Salwa z armat | za wszystkie 20 skarbów |
 | Widmowy Okręt | Statki | 4 | 14 | 26 | 52 | wszystkie | | za wszystkie 27 miejsc na mapie |
 
-- **Łódka wypływa spod wody** (`Rising`, `Slipway`). Kliknij łódką przy wodzie albo pomoście: łódka wynurza się obok Ciebie, dziobem tam, gdzie jest wolna woda. Nikogo nie wsadza sama. Gdzie nie ma na nią miejsca (niski pomost, tłok cudzych łódek), wypływa najbliżej, jak się da, i przez 8 sekund świeci nad nią zielony słup, który widzi tylko jej właściciel.
+- **Łódka wypływa spod wody** (`Rising`, `Slipway`). Kliknij łódką przy wodzie albo pomoście: łódka wynurza się obok Ciebie, dziobem tam, gdzie jest wolna woda. Nikogo nie wsadza sama. Gdzie nie ma na nią miejsca (niski pomost, tłok cudzych łódek), wypływa najbliżej, jak się da, i przez 8 sekund świeci nad nią zielony słup, który widzi tylko jej właściciel. Drugi klik w tym czasie od razu wsadza, nawet gdy łódka stoi daleko.
 - **Wsiada się prawym przyciskiem w dowolne miejsce łódki**, z dowolną rzeczą w ręce, także z wędką (`Boats.steps`). Przytrzymany przycisk nie wysadza i nie woła holownika. Kliknięcie łódką z paska obok własnej łódki też wsadza. Same z siebie wsadzają tylko wyścig, brama osady, Szalupa i kapitan, który właśnie kogoś wpuścił.
 - W płynie tam, gdzie patrzysz, S cofa, Shift wysadza na brzeg. Drugi gracz wsiada kliknięciem w łódkę: ktoś z załogi i znajomy od razu, obcy najpierw pyta kapitana (rozdział „Załoga”). Dwa kliknięcia łódką na wodzie wołają holownik do Portu (za połowę ryb). Tak samo wraca ktoś, kogo kolega zostawił na wyspie, na którą nie dopłynie żadna jego łódka. Gdy ktoś na pokładzie walczy z rybą, holownik i brama do osady czekają, aż skończy. Kto zmienia łódkę, a ma na niej gości, najpierw wysadza ich na brzeg (`Boats`).
+- **Kilka osób przy jednym pomoście.** Gdy miejsce przy pomoście jest zajęte, łódka wypływa w najbliższym wolnym, z którego da się odpłynąć, i nigdy w cudzej (`Slipway`). Kiedy ktoś odda swoją łódkę albo wyjdzie z gry, jego miejsce od razu jest wolne.
+- **Powrót do gry** (`Ports`). Kto wyszedł z gry na własnej łódce, siedzi w niej tam, gdzie skończył. Pozostali z rybami w plecaku stają w najbliższym porcie, który już znają i z którego ich łódka odpłynie. Nikt nie trafia już na lodową wyspę, do której jeszcze nie dopłynął. Kto nie ma ryb, zaczyna w Porcie.
 - **Nowa łódka od szkutnika przypływa sama** (`Delivery`). Gdy gracz zamknie okno, wynurza się przy najbliższym pomoście, na który może wpłynąć, a w osadzie przy jego miejscu. Napis „Wypróbuj ją!” mówi, gdzie czeka, a zielony słup to pokazuje. Tak samo, gdy ktoś wybierze inną ze swoich łódek.
 - **Koniec mapy** (`Edge`). Na skraju morza prąd sam odwraca łódkę i wzrok kapitana, a napis „Koniec mapy!” mówi, w którą stronę są wyspy. Dawniej dziób stał w miejscu, dopóki gracz trzymał W, i wyglądało to, jakby gra się zacięła.
 - **Klik zawsze należy do wędki.** Od rzutu do wyciągnięcia żyłki ręce nie sięgają niczego innego: ani cudzej łódki, ani zwierzaka, ani skrzyni na pomoście (`Hands`). Kto siedzi w łódce, nie może kliknąć żadnej innej łódki, więc da się rzucić także tuż obok sąsiada (`Boats.sits`).
@@ -374,7 +376,9 @@ Dwanaście rodzajów (`Giant.java`), od Suma Olbrzyma do Lewiatana. Łowi się j
 2. Po napisie „WIELKA RYBA!” kliknij prawym.
 3. Hol ma od 2 do 6 rund, pasek na górze pokazuje, ile zostało. Przez cały czas ryba ciągnie łódkę. Łódka z masztem albo kabiną przed nosem ustawia się przy tym prawą burtą do ryby (`Trim.view`), bo zza masztu i żagla kapitan Fregaty widziałby najwyżej piątą część Lewiatana. Po wygranej rundzie ryba skacze zawsze tam, gdzie jest wolna woda, więc nie wpada w skały (`Beast.around`, `Beast.steer`). Trzecia przegrana runda ją uwalnia. Kolega, który zarzuci wędkę obok i nic nie robi, niczego nie psuje: jego przegrane rundy liczą się dopiero, gdy wygra choć jedną.
 4. W holu widać tylko cień i ciemny grzbiet, który tnie wodę. Prawdziwe kolory ryba pokazuje w skokach i na końcu, gdy leży przy łódce (`Beast`). Pod łódką płynie głębiej, a do holu, skoku i zdjęcia trzyma się od niej tak daleko, żeby grzbiet nie przebił dna, przy długich statkach dalej niż przy tratwie (`Clearance`).
-5. Na końcu ryba wyskakuje, dostajesz zdjęcie do albumu i muszelki, a ona odpływa. Za kolejne zdjęcie tego samego rodzaju jest 40% nagrody.
+5. Wielkiej ryby nikt nie zabiera, i na końcu widać dlaczego (`Finale`). Po ostatnim, najwyższym skoku podpływa do łódki, wystawia głowę przed oczy gracza i coś mówi („Uff, godny z Ciebie przeciwnik! Trzymaj trofeum, a ja płynę się zdrzemnąć w mule.”), każda co innego, a komuś, kto ją już zna, krócej. Potem z jej pyska wylatuje trofeum, błyska aparat, obok ryby zostaje karta (waga, muszelki, XP, ile brakuje do srebrnego trofeum), a ryba odpływa. Kto kliknie, ten przyspiesza, ale pierwsze pół sekundy słów zostaje zawsze. Za kolejne zdjęcie tego samego rodzaju jest 40% nagrody.
+
+Pysk ryby staje zawsze przed oczami tego, kto pierwszy zaczął walkę, trochę na lewo, bo prawą stronę ekranu zasłania tablica, a ogon tam, gdzie nie wchodzi w żadną łódkę (`Clearance.before`). Gdy w tym miejscu stoi maszt albo latarnia łódki, pysk wychodzi obok (`Finale.aside`; co każda łódka zasłania z każdego miejsca, liczy `lowisko_boats_stands.py`, wiersze `views` w `miejsca.json`). Na wysokich statkach ryba wychodzi z wody wyżej, żeby było ją widać ponad burtą. Słowa (`Speech`) i karta (`Photo`) wiszą tak, żeby zmieściły się na ekranie także u kogoś, kto patrzy w dół na wodę, i widać je przez części łódki.
 
 Płetwal i Lewiatan pływają po otwartym morzu, więc ich nagroda zależy od najdalszej wyspy, na której był gracz (`Giant.pays`). Lewiatan przypływa do Czarnej Otchłani o każdej pełnej godzinie i wpół do, na 8 minut. Zapowiedź jest 3 minuty wcześniej, raz na jego wizytę. Każdy, kto wygra z nim choć jedną rundę, dostaje łuskę. Lewiatan męczy się wolniej niż inne ryby, ale ze słabą wędką też da się go pokonać (`Giant.WEAK`), trwa to tylko dłużej.
 
@@ -587,11 +591,12 @@ Każdy event ma swoją scenę na wodzie. Zaczyna się dwie minuty wcześniej, ki
 
 | Event | Z daleka | Przy łódce | Koniec |
 |---|---|---|---|
-| Złota Ławica | złoty słup światła, mewy, wielkie wyskoki | około 300 złotych rybek krążących pod wodą, ryby skaczące łukiem, co 64 sekundy skacze ogromna Matka Ławicy | ryby schodzą w głąb, mewy odlatują |
+| Złota Ławica | złoty słup światła, mewy, wielkie wyskoki | około 300 złotych rybek krążących spokojnie głęboko pod wodą, ryby skaczące długim łukiem, co 64 sekundy skacze ogromna Matka Ławicy | ryby schodzą w głąb, mewy odlatują |
 | Tonący Galeon | płonące żagle, słup dymu, błyski wybuchów | piracki statek na 22 kratki tonie rufą w dół, z ładowni wypadają skrzynie, beczki i kufry, dzwoni dzwon, w połowie łamie się główny maszt | dziób staje pionowo i znika pod wodą w wirze piany |
 | Deszcz Gwiazd | noc, świecąca galaktyka nad wodą, spadające gwiazdy | gwiazda wpada do wody co 6 sekund i zostawia świecący krąg; krąg na wodzie to dokładnie miejsce, w którym liczy się zarzut | galaktyka się zwija, wraca zwykła pora dnia |
 | Wielki Wir | wysoki słup wody i mgły | prawdziwy lej w wodzie: 16 kratek szerokości i 6 głębokości, w nim kręcą się deski, beczki i skrzynie | lej się zamyka, woda się wyrównuje |
 
+- **Dokąd trzeba dorzucić.** Dookoła ławicy, galeonu i wiru leży krąg boi (`Act.rim`). Liczy się spławik, który wpadnie do środka, a kto rzuci tuż za boje, czyta, ilu kratek zabrakło (`Notices.cast`). Deszcz Gwiazd boi nie ma, bo tam każda gwiazda zostawia własny krąg.
 - **Skąd widać.** Całą scenę widać do 128 kratek (tyle pozwala serwer) i tylko tak daleko, jak gracz ma ustawioną odległość widzenia. Dalej, do 240 kratek, co chwilę błyska światło w kolorze eventu (`Beacon`).
 - **Wir niesie łódki.** Z 19 kratek zaczyna lekko ciągnąć i obraca wokół leja, ale do dziury nie wpuszcza: łódka krąży około 9 kratek od środka. Tratwa zawsze może odpłynąć. Kto stoi i łowi, tego wir nie rusza, a spławik w leju płynie z wodą.
 - **Lej jest tylko na ekranie.** Serwer wysyła wodę z lejem graczom bliżej niż 100 kratek, a w świecie nic się nie zmienia (`WhirlShow`, `Funnel`). Nie trzeba więc po nim niczego naprawiać, nawet po nagłym wyłączeniu serwera.
@@ -607,7 +612,7 @@ Morze ma 1344 na 1344 kratki. Czerwone chorągiewki, które wychodzą spod chmur
 
 Na początku całe morze jest pod chmurami. Chmury odsuwają się tam, gdzie gracz przepłynie, a z Latarnią na łódce szerzej. Znak „?” pokazuje, że w pobliżu coś jest. Za każde z 27 miejsc są muszelki, tak samo za 25, 50, 75 i 100% mapy (`Voyage`). Obrazek mapy powstaje z tego samego kodu co wyspy (`ChartArt`), więc po zmianie wyspy sam się zgadza.
 
-Mapa wzięta do ręki jest duża, a z wędką w ręce mała kopia leży w drugiej dłoni. Widać na niej innych graczy, a z Echosondą także wielkie ryby.
+Mapa wzięta do ręki jest duża, a z wędką w ręce mała kopia leży w drugiej dłoni. Widać na niej innych graczy, a z Echosondą także wielkie ryby. Komu mała mapa zasłania ekran, klika mapę w ekwipunku i mała znika, a następny klik ją przywraca (`Chart.small`). Gra pamięta to po wyjściu, a wskazówka jest w opisie mapy.
 
 ### Przystanie na obrzeżach
 
@@ -699,6 +704,7 @@ Każdy gracz ma własny dom na morzu, a w nim akwarium. Ryby wpuszczone za szyb�
 - Komenda `/lowisko dom` albo Gospodarz osady: stoi na pomoście w Porcie i na rynku w osadzie (okno „Mój dom”, przycisk z domkiem w prawym rogu).
 - `/lowisko odwiedz` albo przycisk „Odwiedź”: lista domów, znajomi na początku w złotych ramkach. Jedno kliknięcie i stoisz przed domem tego gracza. Gość tylko ogląda.
 - `/lowisko rynek`: prosto na rynek osady, tam gdzie wszyscy się spotykają.
+- Z powrotem: `/lowisko port` albo przycisk z drzwiami „Wróć do portu” w oknie „Mój dom”. Działa z każdego miejsca osady, a przy pierwszej wizycie gra sama to podpowiada na czacie (`Homes.wayOut`). Kto w osadzie zajrzy na mapę morza, widzi przy bramie zieloną chorągiewkę „Jesteś w osadzie”.
 
 **Osada** (`Lagoon`, `Plot`, `PlotPool`)
 
@@ -781,6 +787,10 @@ Zwykła godzina gry to około 4 linijek na czacie (`Calls`, `Cheers`). Napisy cz
 
 ## Sprzedawcy i okna
 
+Każdy sprzedawca ma własną postać, która coś robi: Rybak w czerwonej czapce podrzuca rybę, a ona pluje mu wodą w twarz, Wędkarzowi z wędkami na plecach ryba wygląda z kosza (jak powstają: [postacie.md](postacie.md)). Napis nad głową nigdy nie wchodzi w dach straganu: `Nameplate` sprawdza prawdziwe kształty klocków i gdy nad głową nie ma miejsca, wysuwa go przed daszek. Pilnuje tego `NameplateTest` dla każdego stoiska na morzu i w osadzie.
+
+Okna z cenami same liczą muszelki na nowo (`Refresh`). Gdy w tym czasie zacznie wystarczać na coś z półki, słychać cichy dzwonek i guzik zmienia się bez klikania.
+
 Rybak skupuje ryby (`NetWindow`), sprzedaje plecaki (`BagWindow`) i zanęty (`GroundbaitWindow`), wędkarz sprzedaje wędki i przynętę (`RodWindow`, `LureWindow`), szkutnik łódki i ulepszenia, a obok maluje się łódkę (`BoatWindow`, `PaintWindow`), kronikarz pokazuje album (`AlbumWindow`), ten sam, co na pasku. Pirat na tratwie sprzedaje mapy skarbów (`PirateWindow`), a Gospodarz osady na pomoście w Porcie prowadzi do własnego domu (`HomeWindow`). Wszyscy oprócz Pirata mają też stragany na rynku każdej osady, w której ktoś jest (`Market`), a w tawernie obok gotuje Karczmarz (`TavernWindow`). Tablica z boku (`Panel`) pokazuje, ile jest ryb i ile się zmieści, co tu bierze, i podpowiada następny cel. Droższej rzeczy, na którą nie stać, sklep nie chowa: pisze na czerwono, ile muszelek jeszcze brakuje. Pierwsze pięć zadań (`Tasks.First`) uczy gry: złów 3 ryby, sprzedaj ryby, wypłyń na morze (za to 3 porcje Okruszków), rzuć zanętę, odkryj 7 gatunków (za to Wędka Bambusowa).
 
 Kto stoi na wyspie i nie wie, co dalej, ma nad paskiem jedną linijkę (`Signpost`): najpierw jak zarzucić wędkę, potem strzałkę „Rybak 52 m”, potem jak wziąć łódkę i kto zabierze do tawerny. Znikają same, gdy przestają być potrzebne. Nowi gracze stają na pomoście obok siebie, a nie w sobie (`LowiskoPlugin.arrival`).
@@ -810,14 +820,20 @@ Skrypty uruchamiaj w tej kolejności, bo późniejsze korzystają z gotowych mod
 7. `python3 resourcepack/lowisko_map.py`: znaki na mapie, okna i ikony, także drzewko (`lowisko_skills.py`), mewa i Złota Rybka (`lowisko_charms.py`), przynęty (`lowisko_lures.py`), plecaki, zanęty i sprzęt do rzucania (`lowisko_bait.py`) oraz skarby, skrzynia i korona (`lowisko_treasure.py`).
 8. `python3 resourcepack/lowisko_home.py`: obrazki domów, słup i baner bramy. Ten sam skrypt mierzy modele ryb i to, gdzie dłoń łapie ogon, i zapisuje `lowisko_rozmiary.txt`, więc trzeba go puścić po dodaniu nowych ryb.
 9. Walka z lepszą rybą: `python3 resourcepack/lowisko_hol.py` (znaki, pierścienie i pasek jako czcionka `lowisko_hol`; liczby takie same jak w `TussleBar.java`), `python3 resourcepack/lowisko_twin.py` (części sobowtóra i wędki pocięte na pięć kawałków, żeby się zginały; po `lowisko_rods.py`), `python3 resourcepack/lowisko_skin.py` (rybak w żółtym płaszczu dla graczy bez skina).
-10. `python3 resourcepack/lowisko_boats_stands.py`: gdzie na każdej łódce może stanąć postać, którędy tam wbiega i skąd patrzy kamera (`miejsca.json`). Puść po każdej zmianie modelu łódki.
+10. `python3 resourcepack/lowisko_boats_stands.py`: gdzie na każdej łódce może stanąć postać, którędy tam wbiega, skąd patrzy kamera i co łódka zasłania z każdego siedzenia (`miejsca.json`). Puść po każdej zmianie modelu łódki.
 11. `python3 resourcepack/lowisko_trophies.py`: trofea, czaszki i ich miejsca na łódkach, razem z miejscami zwierzaków (`trofea.json`). Miejsce zwierzaka nie może zasłaniać widoku kapitanowi, a trofea nie mogą wchodzić w kadłub. Też puść po zmianie modelu łódki.
 12. `python3 resourcepack/lowisko_animals.py`: zwierzaki, to, na czym dryfują, i `zwierzaki.json` (gdzie się zgina szyja i ogon).
 13. `python3 resourcepack/lowisko_windows.py`: ramy, przyciski i litery wszystkich okien, także okna „Moja łódka” (`lowisko_stats.py`) i wymiany (`lowisko_barter.py`). Każda wysokość liter i obrazków musi być wypisana w `TOPS` albo przy obrazku, bo w czcionce wysokość jest częścią znaku. Potem `python3 resourcepack/lowisko_bubble.py`: dymek zwierzaka (korzysta z liter okien).
 14. `python3 resourcepack/lowisko_slip.py`: obrazki łódek budowanych po kawałku.
 15. `python3 resourcepack/lowisko_maly.py`: lżejszy mały Lewiatan. Zawsze na końcu, bo skrypt drzewka zapisuje cięższego.
 
-Od etapu 6 łódki i ryby nie są z małych kostek, tylko z desek ustawionych pod kątem (`lowisko_smooth.py`). Jedna deska zastępuje całe schodki, więc modele są gładsze i o połowę lżejsze: ryba ma średnio 354 ścianki zamiast 572, wielka ryba 823 zamiast 2 866, a siedem pierwszych łódek razem 4 253 zamiast 8 738. Rysowane są tylko te ścianki, które ktoś może zobaczyć.
+Od etapu 6 łódki i ryby nie są z małych kostek, tylko z desek ustawionych pod kątem (`lowisko_smooth.py`). Jedna deska zastępuje całe schodki, więc modele są gładsze i o połowę lżejsze: ryba ma średnio 354 ścianki zamiast 572, wielka ryba 823 zamiast 2 866, a siedem pierwszych łódek razem 4 253 zamiast 8 738. Rysowane są tylko te ścianki, które ktoś może zobaczyć. Deska leżąca dokładnie na środku jest swoim własnym odbiciem, więc stawia się ją raz (`Slat.pair`).
+
+Trzy zasady dla każdego nowego modelu:
+
+- **Nic półprzezroczystego nad wodą.** Gra nie rysuje wody za przezroczystą ścianką, więc w tym miejscu widać dno, jakby ktoś wyciął w morzu dziurę. Świecące koła leżą dlatego trzy kostki pod powierzchnią, a wszystko, co na wodzie, jest pełne. Wysoko na niebie szkło nie przeszkadza.
+- **Kapitan musi widzieć, dokąd płynie.** Prosto przed jego oczami nie może stać ani maszt, ani latarnia, ani żagiel, także z najlepszymi ulepszeniami. Dlatego na Żaglówce i Smoczej Łodzi siedzi się z boku masztu, a wyciągarki stoją obok środka dziobu. Pilnuje tego `HelmTest` dla wszystkich piętnastu łódek.
+- **Ikonka mieści się w okienku.** `lowisko_rods.py` sam dobiera wielkość tak, żeby żadna z 40 wędek nie wystawała poza swoje miejsce w ekwipunku.
 
 Małe ikony ryb do okien używają tych samych modeli, które pływają w wodzie. Skarb `lowisko/skarb_<id>` stoi na dole swojego bloku i patrzy na południe, więc można go postawić na postumencie.
 
@@ -829,6 +845,7 @@ Próba z 36 botami, które łowią, pływają i handlują: serwer potrzebuje śr
 
 - Mapa w ręce jest zablokowana (`Chart.view`, `setLocked`). Bez tego serwer przy każdym graczu z mapą ciągle ogląda teren dla obrazka, którego nikt nie widzi, i to była ponad jedna trzecia jego pracy.
 - Łódka, która stoi, i zwierzak, który tylko oddycha, ruszają się raz na sekundę zamiast dziesięć razy (`Vessel`, `Poise.lively`). Dwanaście pełnych łódek obok siebie wysyła przez to graczowi 53–59 kB na sekundę zamiast 130.
+- Piana przy dziobie gaśnie, gdy łódka staje, i do ruszenia nic się o niej nie wysyła ani nie rysuje (`Foam`). Zaczyna się przy trochę większej prędkości, niż się kończy, więc nie miga.
 - Mały Lewiatan z korony drzewka ma 1 783 ścianki zamiast 3 567 (`lowisko_maly.py`).
 
 ## Próby
@@ -853,6 +870,6 @@ Drzewko otwiera też komenda `/lowisko drzewko`. Komendy do prób, tylko dla Wł
 - `/lowisko zaneta`: po 10 porcji każdej zanęty i cały sprzęt do rzucania,
 - `/lowisko ptaki`: gdzie krążą trzy najbliższe stada i jak długo jeszcze.
 
-Bez uprawnień działają `/lowisko dom`, `/lowisko odwiedz`, `/lowisko rynek`, `/lowisko skarby`, `/lowisko wyscig`, `/lowisko maluj`, `/lowisko tawerna`, `/lowisko trofea`, `/lowisko zwierzaki`, `/lowisko statystyki` i `/lowisko wymiana [nick]`.
+Bez uprawnień działają `/lowisko dom`, `/lowisko odwiedz`, `/lowisko rynek`, `/lowisko port`, `/lowisko skarby`, `/lowisko wyscig`, `/lowisko maluj`, `/lowisko tawerna`, `/lowisko trofea`, `/lowisko zwierzaki`, `/lowisko statystyki` i `/lowisko wymiana [nick]`.
 
-Testy pilnują między innymi, że: przy zwykłym internecie da się złowić każdą rybę (`ReelTest`, `TussleTest`), znaki walki mieszczą się na ekranie, a paczka ma je wszystkie (`TussleBarTest`), każda ryba ma cień, a cięższa większy (`ShadeTest`), postać na łódce stoi na pokładzie i ma którędy tam dobiec (`BoatLookTest`), po wygranej jej dłoń jest dokładnie tam, gdzie ogon ryby (`CheerTest`), do każdego miejsca łowienia, sprzedawcy i odkrycia da się dojść, a statek przepłynie z Portu na każdą wyspę (`HarbourTest`), łódka nie przepływa przez pomosty (`HullTest`), wielka ryba nie wchodzi w żadną z łódek (`ClearanceTest`), umiejętności łódek robią to, co mówią ich opisy, a sieć trawlera nie zarabia za dużo (`TraitTest`), każdą trasę wyścigu da się przepłynąć bez dotknięcia lądu, a czasy medali do niej pasują (`TrackTest`), znaki na mapie się nie zasłaniają (`ChartTest`; obrazki w `lowisko/build/mapa`), umiejętności działają tak, jak mówią ich opisy (`SkillTest`, `ReelTest`, `KnackTest`), do każdego skarbu da się dojść i dokopać (`TreasureTest`), stado ptaków nigdy nie krąży przy brzegu ani nad czymś, co wystaje z wody (`FlockTest`), każda zanęta opłaca się na swojej wyspie (`GroundbaitTest`), zamówienia w tawernie da się zrobić w kilka minut łowienia (`TavernTest`), trofea są coraz lepsze i nie robią z nikogo niepokonanego (`TrophyTest`), okno statystyk pokazuje te same liczby, którymi liczy gra (`GainsTest`), do każdego miejsca, w którym siada zwierzak, da się dojść, a rybę, której chce, da się złowić na czas (`StrayTest`), wszystko, co o nim piszemy, mieści się w dymku i na tablicy (`ErrandTest`), żaden zwierzak nie zasłania widoku na łódce (`AnimalTest`), przy wymianie nic nie ginie i nic się nie podwaja (`BarterTest`), ryba zaczepionej osoby spada tam, gdzie dorzucą obie strony (`BootyFallsTest`), domy nie wchodzą na siebie, do każdego z nich da się dojść pieszo z rynku (`LagoonTest`, `HouseTest`), każda łódka dopływa z bramy na każde z 54 miejsc i niczego nie dotyka (`MarinaTest`), a każda ryba, wędka i łódka ma model w paczce.
+Testy pilnują między innymi, że: przy zwykłym internecie da się złowić każdą rybę (`ReelTest`, `TussleTest`), znaki walki mieszczą się na ekranie, a paczka ma je wszystkie (`TussleBarTest`), każda ryba ma cień, a cięższa większy (`ShadeTest`), postać na łódce stoi na pokładzie i ma którędy tam dobiec (`BoatLookTest`), po wygranej jej dłoń jest dokładnie tam, gdzie ogon ryby (`CheerTest`), do każdego miejsca łowienia, sprzedawcy i odkrycia da się dojść, a statek przepłynie z Portu na każdą wyspę (`HarbourTest`), łódka nie przepływa przez pomosty (`HullTest`), wielka ryba nie wchodzi w żadną z łódek i po walce wystawia pysk prosto przed oczy gracza (`ClearanceTest`, `FinaleTest`), kapitan każdej łódki widzi, dokąd płynie (`HelmTest`), łódka wypływa tam, gdzie da się do niej wsiąść i odpłynąć, także w tłoku (`SlipwayTest`), wokół każdego eventu leżą boje dokładnie tam, dokąd on sięga, a ryby pływają pod wodą i nie znikają w połowie skoku (`AfloatTest`), napis nad sprzedawcą nie wchodzi w dach (`NameplateTest`), umiejętności łódek robią to, co mówią ich opisy, a sieć trawlera nie zarabia za dużo (`TraitTest`), każdą trasę wyścigu da się przepłynąć bez dotknięcia lądu, a czasy medali do niej pasują (`TrackTest`), znaki na mapie się nie zasłaniają (`ChartTest`; obrazki w `lowisko/build/mapa`), umiejętności działają tak, jak mówią ich opisy (`SkillTest`, `ReelTest`, `KnackTest`), do każdego skarbu da się dojść i dokopać (`TreasureTest`), stado ptaków nigdy nie krąży przy brzegu ani nad czymś, co wystaje z wody (`FlockTest`), każda zanęta opłaca się na swojej wyspie (`GroundbaitTest`), zamówienia w tawernie da się zrobić w kilka minut łowienia (`TavernTest`), trofea są coraz lepsze i nie robią z nikogo niepokonanego (`TrophyTest`), okno statystyk pokazuje te same liczby, którymi liczy gra (`GainsTest`), do każdego miejsca, w którym siada zwierzak, da się dojść, a rybę, której chce, da się złowić na czas (`StrayTest`), wszystko, co o nim piszemy, mieści się w dymku i na tablicy (`ErrandTest`), żaden zwierzak nie zasłania widoku na łódce (`AnimalTest`), przy wymianie nic nie ginie i nic się nie podwaja (`BarterTest`), ryba zaczepionej osoby spada tam, gdzie dorzucą obie strony (`BootyFallsTest`), domy nie wchodzą na siebie, do każdego z nich da się dojść pieszo z rynku (`LagoonTest`, `HouseTest`), każda łódka dopływa z bramy na każde z 54 miejsc i niczego nie dotyka (`MarinaTest`), a każda ryba, wędka i łódka ma model w paczce.

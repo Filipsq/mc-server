@@ -32,6 +32,12 @@ final class Duel {
     /** Rounds lost before the first one that was won, see {@link Bout#counts}. */
     int slipped;
 
+    /** In the {@link Finale} the angler has pressed something and wants to go on. */
+    boolean enough;
+
+    /** Whether a key is held; at first it is still the one of the fight. */
+    private boolean held = true;
+
     Duel(Angler angler, Player player, Journal journal, FishHook hook, FightLevel level, Beast beast) {
         this.angler = angler;
         this.player = player;
@@ -44,6 +50,12 @@ final class Duel {
     /** Whether the hand of the angler moves something now; in a leap everybody only looks. */
     boolean pulls() {
         return reel != null && beast.state() == Beast.State.FIGHTS;
+    }
+
+    /** What the hand of the angler does while nothing moves on the bar; only a new press counts. */
+    void presses(boolean now) {
+        enough |= now && !held && beast.state() == Beast.State.POSES;
+        held = now;
     }
 
     /** Before the bite the line may be pulled out as always. */

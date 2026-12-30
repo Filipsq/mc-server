@@ -3,7 +3,7 @@ import math
 
 import lowisko_smooth as smooth
 from lowisko_boats import (CREAM, DARK, GOLD, GOLD_DARK, GOLD_LIGHT, IRON, IRON_DARK, IRON_LIGHT, OAK, PINE, ROPE, ROPE_DARK, WARM, WHITE,
-                           Ship, coat, lit, outfit, shade, tones)
+                           Ship, coat, lit, outfit, shade, smaller, tones)
 
 # ---------------------------------------------------------------- tools of a shipyard
 
@@ -171,26 +171,30 @@ def smocza():
     # the steering oar on the right side
     h.bar((5.2, 9.4, 13), (6.4, -2.4, 15.6), .7, .7, DARK[2])
     h.slat((6, -3.2, 14), (6.5, 2.4, 17), OAK[0], (13, 0, 6))
-    h.bar((5.2, 9, 13), (2.8, 9, 12.4), .6, .6, DARK[2])
+    h.bar((5.2, 9.2, 13), (3.3, 8.8, 9.8), .6, .6, DARK[2], sides=smooth.SIDES)
     m = s.part("zagiel", (0, 24, -2), "SAIL")
     pole(m, (0, 2, -2), (0, 41, -2), .75, DARK[3])
     m.slat((-.9, 41, -2.9), (.9, 42.6, -1.1), GOLD)
     m.bar((-12, 38, -3.4), (12, 38, -3.4), 1.1, 1.1, DARK[2], 45)
-    rows = [(37.8, -3.6), (32.5, -6.6), (26, -8), (19.6, -7.4), (14.6, -5.2)]
+    rows = [(37.8, -3.6), (32.5, -6.6), (26, -8), (20.6, -7.5), (16.4, -5.8)]  # high enough that the captain looks below it
     for i in range(7):
         x = -11.2 + 3.2 * i
         for (y0, z0), (y1, z1) in zip(rows, rows[1:]):
             m.bar((x + 1.6, y0, z0), (x + 1.6, y1, z1), 3.2, .3, coat(2) if i % 2 == 0 else WHITE, 0,
                   ("north", "south") + (("west",) if i == 0 else ()) + (("east",) if i == 6 else ()), .04)
-    m.bar((11, 14.8, -5.4), (6, 6.2, -1), .3, .3, ROPE, mirror=True)
+    m.bar((11, 16.6, -6), (6, 6.2, -1), .3, .3, ROPE, mirror=True)
     for name, k in (("wiosla_prawe", 1), ("wiosla_lewe", -1)):
         o = s.part(name, (6.6 * k, 6.4, 0), "OAR_RIGHT" if k > 0 else "OAR_LEFT")
         for z in (-6, 0, 6):
             o.bar((1.6 * k, 6.4, z), (20 * k, 6.4, z), .6, .6, PINE[2], sides=("up", "down", "north", "south"))
             o.slat((19 * k, 6.15, z - 1.1), (25.6 * k, 6.65, z + 1.1), PINE[3])
             o.slat((21.6 * k, 6.1, z - 1.15), (23.2 * k, 6.7, z + 1.15), "#d8402f", sides=("up", "down"))
-    s.seats = [(1.3, 6, 13), (3.4, 3.6, -7), (-3.4, 3.6, -7), (3.4, 3.6, 7), (-3.4, 3.6, 7)]
-    outfit(s, naped=(0, 6, 20.4), ladownia=(0, 1.4, 2), latarnia=(0, 6, 17), echosonda=(-2.6, 6, 11.6), wyciagarka=(0, 6, -14))
+    # the captain sits on a chest beside the oar, and the winch is on the other side: one looks past the mast and the dragon
+    h.slat((2.3, 5.6, 11.6), (4.5, 7, 14.6), DARK[1], sides=("up", "north", "south", "west"))
+    h.slat((2.2, 6.2, 11.5), (4.5, 6.5, 14.7), GOLD_DARK, sides=("north", "south", "west"))
+    s.seats = [(3.7, 7, 13), (3.4, 3.6, -7), (-3.4, 3.6, -7), (3.4, 3.6, 7), (-3.4, 3.6, 7)]
+    outfit(s, naped=(0, 6, 20.4), ladownia=(0, 1.4, 2), latarnia=(0, 6, 17), echosonda=(-2.6, 6, 11.6), wyciagarka=(-1.6, 6, -13.6))
+    smaller(s, wyciagarka=.55)
     return s
 
 

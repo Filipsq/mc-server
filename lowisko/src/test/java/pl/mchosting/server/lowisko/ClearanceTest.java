@@ -42,6 +42,35 @@ class ClearanceTest {
         }
     }
 
+    @ParameterizedTest
+    @EnumSource(Boat.class)
+    void itsNoseComesRightBeforeTheEyes(Boat boat) {
+        Hull hull = hull(boat);
+        Vector3f seat = BoatLook.of(boat).seats().getFirst();
+        for (Giant giant : Giant.values()) {
+            Clearance clearance = new Clearance(giant, hull::over);
+            double nose = GiantRig.of(giant).nose * 0.85;
+            for (int turned = 0; turned < 360; turned += 5) {
+                double look = Math.toRadians(turned);
+                for (double heading : new double[] {look + Math.PI + 0.5, look + Math.PI - 0.5}) {
+                    Clearance.Place place = clearance.before(seat.x, seat.z, look, 3.6, nose, heading);
+                    double x = Math.sin(place.towards()) * place.far();
+                    double z = Math.cos(place.towards()) * place.far();
+                    String words = giant + " beside " + boat + " at " + turned + " degrees";
+                    assertFalse(clearance.covered(seat.x + x, seat.z + z, heading, 0), words);
+                    double noseX = x + Math.sin(heading) * nose;
+                    double noseZ = z + Math.cos(heading) * nose;
+                    assertEquals(
+                            0,
+                            Math.IEEEremainder(Math.atan2(noseX, noseZ) - look, Math.PI * 2),
+                            1e-6,
+                            words + ": beside");
+                    assertTrue(Math.hypot(noseX, noseZ) < 3.6 + Clearance.MOST, words + ": too far away");
+                }
+            }
+        }
+    }
+
     @Test
     void withoutABoatItComesAsNearAsItLikes() {
         Clearance clearance = new Clearance(Giant.ORKA, (x, z, room) -> false);

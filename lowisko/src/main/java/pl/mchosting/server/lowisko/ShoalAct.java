@@ -32,7 +32,8 @@ final class ShoalAct implements Act {
     private static final int MOTES = 4;
 
     private static final int DISC = 1;
-    private static final int CROWD = 2;
+    private static final int RIM = 2;
+    private static final int CROWD = RIM + QUARTERS;
     private static final int LEAP = CROWD + CROWDS;
     private static final int GULL = LEAP + 2 * LEAPERS.size();
     private static final int MOTE = GULL + 2 * GULLS;
@@ -40,7 +41,10 @@ final class ShoalAct implements Act {
     /** From one common leap to the next, and how long the ring of leaping fish runs. */
     private static final int RING = 640;
 
-    private static final int RING_TAKES = 130;
+    private static final int RING_TAKES = 150;
+
+    /** No lone leap takes longer. */
+    private static final int LONE = 60;
 
     private static final int MOTHERS = 1280;
     private static final int MOTHER_FIRST = 750;
@@ -52,6 +56,7 @@ final class ShoalAct implements Act {
         seed = (int) entry.number();
         roles.add(Act.column(entry));
         roles.add(new Role("event_blask_lawica", 10, 3));
+        roles.addAll(Act.rim(entry));
         for (int i = 0; i < CROWDS; i++) {
             roles.add(new Role("event_lawica_" + (1 + i % 2), 5, 1.8f));
         }
@@ -78,9 +83,12 @@ final class ShoalAct implements Act {
         if (role < DISC) {
             return Act.column(age);
         }
-        if (role < CROWD) {
+        if (role < RIM) {
             double wide = 13.5 * here(age) * (1 + 0.06 * Math.sin(age * 0.06));
             return Act.pose(Act.place(0, -0.35, 0), Act.heading(age * 0.01), wide, 1);
+        }
+        if (role < CROWD) {
+            return Act.rim(role - RIM, age);
         }
         if (role < LEAP) {
             return crowd(role - CROWD, age);
@@ -100,15 +108,16 @@ final class ShoalAct implements Act {
 
     // ---------------------------------------------------------------- the crowd
 
-    /** The middle of one part of the crowd. */
+    /**
+     * The middle of one part of the crowd. All of them always swim around at the same pace: only how far from the middle and how
+     * deep changes, or some would shoot past the others whenever the ball becomes a ribbon.
+     */
     private Vector3f swims(int part, double age) {
-        double round = part * 2 * Math.PI / CROWDS * 3 + age * 0.021;
+        double angle = part * 2 * Math.PI / CROWDS + age * 0.019;
         // It is a ball for a while and then a ribbon that waves up and down.
         double ribbon = Act.rise(Math.sin(age * 0.0065 + seed), -0.5, 0.5);
-        double along = part * 2 * Math.PI / CROWDS + age * 0.019;
-        double angle = ribbon > 0.5 ? along : along + (round - along) * (1 - Act.rise(ribbon, 0, 0.5));
-        double far = (4.2 + 1.7 * (part % 3)) * (1 - ribbon) + (10.5 + 2.8 * Math.sin(2 * along + 1)) * ribbon;
-        double deep = (-0.9 - 1.1 * (part % 4)) * (1 - ribbon) + (-0.95 + 0.75 * Math.sin(3 * along)) * ribbon;
+        double far = (4.2 + 1.7 * (part % 3)) * (1 - ribbon) + (10.5 + 2.8 * Math.sin(2 * angle + 1)) * ribbon;
+        double deep = (-3.4 - 1.1 * (part % 4)) * (1 - ribbon) + (-4 + 0.75 * Math.sin(3 * angle)) * ribbon;
         return Act.place(Math.sin(angle) * far, deep - 7 * (1 - here(age)), Math.cos(angle) * far);
     }
 
@@ -122,7 +131,7 @@ final class ShoalAct implements Act {
         double flat = Math.hypot(way.x, way.z);
         Quaternionf turn = Act.heading(Math.atan2(way.x, way.z))
                 .rotateX((float) -Math.atan2(way.y, Math.max(0.01, flat)))
-                .rotateZ((float) (0.25 * Math.sin(age * 0.03 + part)));
+                .rotateZ((float) (0.15 * Math.sin(age * 0.03 + part)));
         double size = (2.5 + 0.3 * (part % 3)) * Math.min(1, here * 2);
         return Act.pose(at, turn, size, size);
     }
@@ -132,7 +141,7 @@ final class ShoalAct implements Act {
     /**
      * One leap of a big fish.
      *
-     * @param starts the age at which it leaves the water
+     * @param starts the age at which it leaves its place below
      * @param far how long and how high the leap is
      */
     record Leap(
@@ -146,21 +155,35 @@ final class ShoalAct implements Act {
             int takes,
             double size) {
 
-        /** Where it is after a part of the leap; both ends are a little under the water. */
+        /** So many times its size it comes up from below and goes down again: there nobody sees it come and go. */
+        private static final double DEEP = 1.75;
+
+        /** Where it is after a part of the leap. */
         private Vector3f flies(double part) {
             double along = (part - 0.5) * far;
-            double deep = 0.45 * size;
+            double deep = DEEP * size;
             return Act.place(
                     x + Math.sin(heading) * along,
                     -deep + (high + deep) * 4 * part * (1 - part),
                     z + Math.cos(heading) * along);
         }
 
+        /** The part of the leap after which its middle is out of the water. */
+        private double out() {
+            return (1 - Math.sqrt(high / (high + DEEP * size))) / 2;
+        }
+
         /** Where it comes out of the water, or where it falls into it again. */
         Vector3f touches(boolean out) {
-            Vector3f at = flies(out ? 0.04 : 0.96);
+            Vector3f at = flies(out ? out() : 1 - out());
             at.y = 0;
             return at;
+        }
+
+        /** Whether it is out of the water, and not on its way up to it or down from it. */
+        boolean above(double age) {
+            double part = (age - starts) / takes;
+            return part >= out() && part <= 1 - out();
         }
 
         Optional<Pose> pose(double age, boolean tail) {
@@ -196,7 +219,7 @@ final class ShoalAct implements Act {
             return Optional.empty();
         }
         double heading = number * 2.1 + 0.6;
-        return Optional.of(new Leap(LEAPERS.get(MOTHER), 0, 0, heading, 15, 8.5, starts, 58, 6));
+        return Optional.of(new Leap(LEAPERS.get(MOTHER), 0, 0, heading, 18, 8.5, starts, 110, 6));
     }
 
     /** All of them one after the other around the middle, like a wave that runs in a circle. */
@@ -211,10 +234,10 @@ final class ShoalAct implements Act {
                 Math.sin(angle) * 11,
                 Math.cos(angle) * 11,
                 angle + Math.PI / 2,
-                6.5,
+                7.8,
                 4.2,
                 begins + fish * 10,
-                36,
+                60,
                 2.3));
     }
 
@@ -227,7 +250,7 @@ final class ShoalAct implements Act {
                 + 0.8 * Act.rise(age, 0, 300)
                 - 0.8 * Act.rise(age, END - 900, END - 300);
         // The ring needs all of them.
-        boolean ring = starts >= RING - 40 && (starts + 40) % RING < RING_TAKES + 40;
+        boolean ring = starts >= RING - LONE && (starts + LONE) % RING < RING_TAKES + LONE;
         if (ring || starts > END - 200 || Harbour.chance(number, seed, salt) > lively) {
             return Optional.empty();
         }
@@ -239,10 +262,10 @@ final class ShoalAct implements Act {
                 Math.sin(angle) * away,
                 Math.cos(angle) * away,
                 Harbour.chance(number, seed, salt + 80) * 2 * Math.PI,
-                3.5 + 3 * strong,
+                4.2 + 3.6 * strong,
                 2 + 2.6 * strong,
                 starts,
-                27 + (int) (10 * strong),
+                43 + (int) (16 * strong),
                 1.5 + 0.9 * strong));
     }
 

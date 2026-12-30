@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowisko;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.random.RandomGenerator;
@@ -101,6 +102,31 @@ sealed interface Act permits ShoalAct, WreckAct, StarsAct, WhirlAct, FlockAct, B
         // The model is three blocks high and stands around its middle; its tip nearly touches the sea.
         double high = 24 * (0.4 + 0.6 * open);
         return pose(place(0, 1.5 * high + 2, 0), heading(age * 0.004), wide, high);
+    }
+
+    /** In so many models the line of floats is drawn, one after the other around the middle. */
+    int QUARTERS = 4;
+
+    /** Where the line runs in its model, and where its middle is, in blocks: both as in lowisko_events.py. */
+    double RIM = 44.5 / 16;
+
+    double RIM_MIDDLE = 21.4 / 16;
+
+    /** A line of floats around an event: whoever casts inside of it takes part. */
+    static List<Role> rim(Almanac.Entry entry) {
+        return Collections.nCopies(
+                QUARTERS, new Role("event_brzeg_" + entry.occasion().id(), 20, 2.5f));
+    }
+
+    /** One quarter of the line. It comes up out of the water when the event is announced and sinks when it is over. */
+    static Optional<Pose> rim(int quarter, double age) {
+        double here = rise(age, CALL, CALL + 100) * (1 - rise(age, END - 80, END));
+        double wide = Almanac.REACH / RIM;
+        Quaternionf turn = heading(quarter * Math.PI / 2 + age * 0.0012);
+        // The model lies beside the middle, and the game draws it turned around by half a circle.
+        Vector3f at = turn.transform(place(-RIM_MIDDLE * wide, 0, -RIM_MIDDLE * wide));
+        at.y = (float) (0.04 * Math.sin(age * 0.045 + quarter * 1.7) - 0.6 * (1 - here));
+        return here <= 0 ? Optional.empty() : pose(at, turn, wide, 1);
     }
 
     /**

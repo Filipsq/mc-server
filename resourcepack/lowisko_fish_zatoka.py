@@ -139,7 +139,7 @@ def jezowiec():
         size = math.sqrt(x * x + y * y + z * z)
         a, b = (tuple(k * v / size + m for v, m in zip((x, y, z), (0, -2, 0))) for k in (5.4, 12.4 + i % 3 * .6))
         slat = smooth.bar(a, b, 1.2, 1.2, "#d9a4ff" if i % 2 else "#b278f4")
-        f.slats["cialo"] += [slat, slat.mirrored()]
+        f.slats["cialo"] += slat.pair()
     f.eye(-3.8, -6.8, 4.6, "#ffffff")
     f.card((-1, -4.6, -7.1), (1, -4, -7), "#ffb0e0", ("north",), mirror=False)
     straw, dark, red = "#ffe28a", "#f0bc4a", "#ff5a6e"

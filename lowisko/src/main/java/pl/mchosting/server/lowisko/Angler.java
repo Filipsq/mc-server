@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Color;
 import org.bukkit.Input;
 import org.bukkit.Location;
@@ -117,6 +118,9 @@ final class Angler {
 
     /** The event the float fell into, null anywhere else; it counts for all that this cast brings. */
     private Almanac.Entry feast;
+
+    /** The number of the last event of which the player has read here what it does. */
+    private long greeted = -1;
 
     /** The float lies in the light of a star, or did so while it waited. */
     private boolean lit;
@@ -749,14 +753,16 @@ final class Angler {
     /** The float has fallen into the water: here it is decided whether it takes part in an event. */
     private void arrive() {
         Location at = hook.getLocation();
-        feast = game.occasions()
-                .now()
-                .filter(event -> event.reaches(at.getX(), at.getZ()))
-                .orElse(null);
+        Optional<Almanac.Entry> event = game.occasions().now();
+        feast = event.filter(entry -> entry.reaches(at.getX(), at.getZ())).orElse(null);
         Grounds here = grounds();
         left = here.wait(left);
-        if (feast == null && !called && !refused) {
-            tell(here, at);
+        if (!called && !refused) {
+            event.flatMap(entry -> hint(entry, at)).ifPresentOrElse(player::sendActionBar, () -> {
+                if (feast == null) {
+                    tell(here, at);
+                }
+            });
         }
         // The bait falls into little pieces of its own colour.
         surface()
@@ -776,6 +782,15 @@ final class Angler {
     private Grounds grounds() {
         Location at = hook.getLocation();
         return game.grounds(at.getX(), at.getZ()).crew(game.boats().cheer(player));
+    }
+
+    /** What an event does here, once, or that the float has fallen beside it. */
+    private Optional<Component> hint(Almanac.Entry entry, Location at) {
+        if (feast != null && entry.number() == greeted) {
+            return Optional.empty();
+        }
+        greeted = feast == null ? greeted : entry.number();
+        return Notices.cast(entry.occasion(), entry.away(at.getX(), at.getZ())).map(Texts::text);
     }
 
     /** What the angler can expect here. */
@@ -847,6 +862,7 @@ final class Angler {
     /** A big fish took the hook and the player clicked. */
     private void strike() {
         if (duel.struck) {
+            pressed = true;
             return;
         }
         duel.struck = true;
@@ -863,6 +879,7 @@ final class Angler {
         Input input = player.getCurrentInput();
         boolean held = pressed || input.isJump() || input.isSneak();
         pressed = false;
+        duel.presses(held || input.isForward() || input.isBackward() || input.isLeft() || input.isRight());
         Reel round = duel.reel;
         if (duel.pulls()) {
             round.tick(held);

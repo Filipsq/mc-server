@@ -10,6 +10,9 @@ final class Clearance {
         boolean above(double x, double z, double room);
     }
 
+    /** A place around an angler: in which direction, in radians, and how far away. */
+    record Place(double towards, double far) {}
+
     /** The most blocks it stays further away because of a boat. */
     static final double MOST = 10;
 
@@ -53,5 +56,25 @@ final class Clearance {
             far += 0.5;
         }
         return far;
+    }
+
+    /**
+     * Where its middle belongs so that its nose is right in some direction from an angler, as near as the boats allow.
+     *
+     * @param towards the direction from the angler to its nose
+     * @param near how far from the angler its nose is without the boat
+     * @param nose blocks from its middle to its nose, seen from above
+     * @param heading where its nose points
+     */
+    Place before(double fromX, double fromZ, double towards, double near, double nose, double heading) {
+        double far = near;
+        while (true) {
+            double x = Math.sin(towards) * far - Math.sin(heading) * nose;
+            double z = Math.cos(towards) * far - Math.cos(heading) * nose;
+            if (far >= near + MOST || !covered(fromX + x, fromZ + z, heading, 0)) {
+                return new Place(Math.atan2(x, z), Math.hypot(x, z));
+            }
+            far += 0.5;
+        }
     }
 }

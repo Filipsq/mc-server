@@ -126,6 +126,7 @@ final class Journal {
             "paintwork",
             "offshore",
             "tussles",
+            "chartHidden",
             "left",
             "races",
             "tavern",
@@ -183,6 +184,9 @@ final class Journal {
 
     /** Fights with the better fish that the player has won, see {@link Tussle}. */
     int tussles;
+
+    /** The player does not want the small map in the other hand, see {@link Chart}. */
+    boolean chartHidden;
 
     /** Groundbait and what it is thrown with. */
     Pantry pantry = new Pantry();
@@ -587,6 +591,7 @@ final class Journal {
         out.add("paintwork", paintwork.write());
         out.addProperty("offshore", offshore);
         out.addProperty("tussles", tussles);
+        out.addProperty("chartHidden", chartHidden);
         out.add("races", races.write());
         out.add("tavern", tavern.write());
         out.add("trophies", trophies.write());
@@ -753,6 +758,7 @@ final class Journal {
         journal.paintwork = Paintwork.read(paintwork);
         journal.offshore = (int) parts.whole("offshore", 0, Integer.MAX_VALUE, 0);
         journal.tussles = (int) parts.whole("tussles", 0, Integer.MAX_VALUE, 0);
+        journal.chartHidden = in.has("chartHidden") && parts.flag("chartHidden");
         if (in.has("left")) {
             Parts at = new Parts(parts.object("left"));
             int x = (int) at.whole("x", Sea.WEST, Sea.EAST, 0);

@@ -203,7 +203,8 @@ final class Giants implements Part, Shoal {
             if (beast.duels().stream().noneMatch(duel -> duel.player.equals(player))) {
                 game.journal(player).ifPresent(journal -> {
                     reward(beast.giant, player, journal, beast.giant.pays(journal));
-                    photos.get(id).show(beast.middle());
+                    hands(player, null);
+                    flash(player);
                 });
             }
         }
@@ -237,10 +238,21 @@ final class Giants implements Part, Shoal {
             more = "Nagroda: " + Rod.TYTANA.label;
         }
         String trophy = game.trophies().won(player, journal, giant);
-        more = more.isEmpty() && !trophy.isEmpty() ? "Trofeum: " + trophy : more;
+        more = more.isEmpty() ? trophy : more;
         game.save(player);
         Photo old = photos.put(
-                player.getUniqueId(), new Photo(game, player, giant, kilograms, first, record, shells, taught, more));
+                player.getUniqueId(),
+                new Photo(
+                        game,
+                        player,
+                        giant,
+                        kilograms,
+                        first,
+                        record,
+                        first && journal.giants.size() == 1,
+                        shells,
+                        taught,
+                        more));
         if (old != null) {
             old.remove();
         }
@@ -305,13 +317,28 @@ final class Giants implements Part, Shoal {
                 .forEach(player -> player.sendMessage(words));
     }
 
-    /** The camera clicks: now everybody sees their card. */
-    void flash(Beast beast) {
-        for (Duel duel : beast.duels()) {
-            Photo photo = photos.get(duel.player.getUniqueId());
-            if (photo != null) {
-                photo.show(beast.middle());
-            }
+    /** Whether somebody has a big fish on the line, or its card before the eyes: nothing else has to be in the way then. */
+    boolean shows(Player player) {
+        return photos.containsKey(player.getUniqueId())
+                || all().anyMatch(beast ->
+                        beast.duels().stream().anyMatch(duel -> duel.struck && duel.player.equals(player)));
+    }
+
+    /** Whether a trophy waits for somebody until the fish hands it over. */
+    boolean waits(Player player) {
+        return game.trophies().waits(player);
+    }
+
+    /** It hands it over. Without a mouth it comes up before the eyes of the player. */
+    void hands(Player player, Location mouth) {
+        game.trophies().gives(player, mouth);
+    }
+
+    /** The camera clicks: now somebody sees their card. */
+    void flash(Player player) {
+        Photo photo = photos.get(player.getUniqueId());
+        if (photo != null) {
+            photo.show();
         }
     }
 

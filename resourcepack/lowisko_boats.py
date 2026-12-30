@@ -84,7 +84,7 @@ class Part:
         self.lay(smooth.bar(a, b, wide, thick, colour, roll, sides, over), mirror)
 
     def lay(self, slat, mirror=False):
-        self.slats += [slat, slat.mirrored()] if mirror else [slat]
+        self.slats += slat.pair() if mirror else [slat]
 
     def shell(self, ribs, colour, thick=.8, over=.25, inside=True, skip=()):
         """A smooth hull. ribs: from the bow to the stern, each is (z, [(x, y), …]), half of the outline there from the keel
@@ -464,6 +464,12 @@ def outfit(ship, **places):
     for name, at in places.items():
         draw, levels = LEVELS[name]
         ship.fitted[name] = [(level, draw(i), THING, at) for i, level in enumerate(levels)]
+
+
+def smaller(ship, **by):
+    """What the shipwright fits, in the right size for a small boat."""
+    for name, k in by.items():
+        ship.fitted[name] = [(level, thing, unit * k, at) for level, thing, unit, at in ship.fitted[name]]
 
 
 # ---------------------------------------------------------------- files

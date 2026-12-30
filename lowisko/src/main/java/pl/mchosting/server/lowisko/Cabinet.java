@@ -29,8 +29,18 @@ final class Cabinet implements Part {
     private final LowiskoPlugin game;
     private final RandomGenerator random = RandomGenerator.getDefault();
 
+    /** Ticks after which a trophy does not wait for its fish any longer. */
+    private static final int LATE = 20 * 25;
+
     /** Trophies beside the picture with a big fish. */
     private final Map<UUID, TrophyShow> shows = new HashMap<>();
+
+    /** Trophies that are won, saved and still in the mouth of a big fish, see {@link Finale}. */
+    private final Map<UUID, Waiting> waiting = new HashMap<>();
+
+    private record Waiting(Player player, Journal journal, Trophies.Rise rise, Component words, int since) {}
+
+    private int ticks;
 
     Cabinet(LowiskoPlugin game) {
         this.game = game;
@@ -38,6 +48,11 @@ final class Cabinet implements Part {
 
     @Override
     public void tick() {
+        ticks++;
+        waiting.values().stream()
+                .filter(one -> ticks - one.since > LATE)
+                .toList()
+                .forEach(one -> gives(one.player, null));
         shows.values().removeIf(show -> !show.tick());
     }
 
@@ -47,12 +62,17 @@ final class Cabinet implements Part {
         if (show != null) {
             show.remove();
         }
+        Waiting left = waiting.remove(player.getUniqueId());
+        if (left != null) {
+            left.journal.trophies.arrived(left.rise.trophy());
+        }
     }
 
     @Override
     public void close() {
         shows.values().forEach(TrophyShow::remove);
         shows.clear();
+        waiting.clear();
     }
 
     /** A trophy as an item, with the colours of its grade. */
@@ -67,30 +87,55 @@ final class Cabinet implements Part {
     }
 
     /**
-     * A big fish was won.
+     * A big fish was won. The trophy is there from now on, but its show waits for {@link #gives}.
      *
      * @return what the picture says about it; empty when the trophy shows itself
      */
     String won(Player player, Journal journal, Giant giant) {
         Trophies.Rise rise = journal.trophies.add(Trophy.of(giant));
         if (!rise.better()) {
-            return rise.left() == 0 ? "" : left(rise);
+            return rise.left() == 0 ? "" : rise.grade().next().orElseThrow().label + " trofeum: jeszcze " + rise.left();
         }
         String above = rise.first() ? "NOWE TROFEUM!" : rise.grade().label.toUpperCase(Texts.POLISH) + " TROFEUM!";
+        gives(player, null);
+        journal.trophies.comes(rise.trophy());
+        waiting.put(
+                player.getUniqueId(),
+                new Waiting(player, journal, rise, TrophyShow.words(rise, above, notes(journal, rise)), ticks));
+        return "";
+    }
+
+    /** Whether a trophy waits for somebody. */
+    boolean waits(Player player) {
+        return waiting.containsKey(player.getUniqueId());
+    }
+
+    /**
+     * A trophy that waits flies to whoever has won it.
+     *
+     * @param mouth where it comes from; null if there is no fish to hand it over
+     */
+    void gives(Player player, Location mouth) {
+        Waiting one = waiting.remove(player.getUniqueId());
+        if (one == null) {
+            return;
+        }
         TrophyShow old = shows.remove(player.getUniqueId());
         if (old != null) {
             old.remove();
         }
-        journal.trophies.comes(rise.trophy());
-        TrophyShow show = TrophyShow.won(
-                game,
-                player,
-                item(new Trophies.Hung(rise.trophy(), rise.grade())),
-                TrophyShow.words(rise, above, notes(journal, rise)),
-                () -> place(player, journal, rise.trophy()),
-                () -> journal.trophies.arrived(rise.trophy()));
-        shows.put(player.getUniqueId(), show);
-        return "";
+        Journal journal = one.journal;
+        Trophy trophy = one.rise.trophy();
+        shows.put(
+                player.getUniqueId(),
+                TrophyShow.won(
+                        game,
+                        player,
+                        item(new Trophies.Hung(trophy, one.rise.grade())),
+                        one.words,
+                        mouth,
+                        () -> place(player, journal, trophy),
+                        () -> journal.trophies.arrived(trophy)));
     }
 
     /** A skull came out of the water instead of a fish. */

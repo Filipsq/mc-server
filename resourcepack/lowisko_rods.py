@@ -712,10 +712,9 @@ def build(g):
         boxes = written(palette, rod.slats, CUBE, (*START, 8), slanted)
         for own, rests in ((f"wedka_{name}", True), (f"wedka_{name}_rzut", False)):
             shape = {"textures": {"p": f"mchosting:item/{FOLDER}/paleta_wedki"}, "elements": boxes + (hung(palette, rod) if rests else [])}
-            # A slot cuts off what sticks out of it: the longest rods lie a little smaller there, cast or not.
-            slot = slot or turned([shape], 0, 0, 16)
-            if slot["scale"][0] < 1:
-                shape["display"] = {"gui": slot}
+            # A slot cuts off what sticks out of it: every rod lies in its middle there and never bigger than it, cast or not.
+            slot = slot or turned([shape], 0, 0, 15.5, 1)
+            shape["display"] = {"gui": slot}
             faces.append(sum(len(e["faces"]) for e in shape["elements"]))
             # The places in the hands are those of the rod of the game. Only in the own hand it lies a little lower and more to the
             # middle: the client draws the line from there, and it would begin in the air beside the tip.

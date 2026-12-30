@@ -84,18 +84,24 @@ final class Fry {
         return Act.rise(age, 0, COMES) * (1 - Act.rise(age, end - GOES, end));
     }
 
+    /** How large a crowd is drawn: its highest fish is a little lower above its middle than this in blocks. */
+    private double size() {
+        return Math.clamp(reach / 7, 0.75, 1.7);
+    }
+
     private Vector3f swims(int part, double age) {
         double way = part % 2 == 0 ? 1 : -1;
         double angle = part * 2 * Math.PI / crowds + way * age * (0.016 + 0.003 * (part % 3));
         double away = reach * (0.32 + 0.17 * (part % 3)) + 0.5 * Math.sin(age * 0.03 + part) + 8 * (1 - here(age));
-        double deep = -0.75 - 0.4 * (part % 3) + 0.12 * Math.sin(age * 0.05 + part * 2) - 4 * (1 - here(age));
+        double deep =
+                -0.3 - 1.1 * size() - 0.4 * (part % 3) + 0.12 * Math.sin(age * 0.05 + part * 2) - 4 * (1 - here(age));
         return Act.place(Math.sin(angle) * away, deep, Math.cos(angle) * away);
     }
 
     private Optional<Act.Pose> crowd(int part, double age) {
         Vector3f at = swims(part, age);
         Vector3f way = swims(part, age + 2).sub(at);
-        double size = Math.clamp(reach / 7, 0.75, 1.7) * Math.min(1, 3 * here(age));
+        double size = size() * Math.min(1, 3 * here(age));
         Quaternionf turn = Act.heading(Math.atan2(way.x, way.z)).rotateZ((float) (0.2 * Math.sin(age * 0.04 + part)));
         return Act.pose(at, turn, size, size);
     }
@@ -131,10 +137,10 @@ final class Fry {
                 Math.sin(angle) * away,
                 Math.cos(angle) * away,
                 Harbour.chance(number, seed, salt + 80) * 2 * Math.PI,
-                1.6 + 1.5 * strong,
+                1.9 + 1.8 * strong,
                 1 + 1.3 * strong,
                 starts,
-                20 + (int) (7 * strong),
+                32 + (int) (11 * strong),
                 0.9 + 0.4 * strong);
         return age < starts + leap.takes() ? Optional.of(leap) : Optional.empty();
     }

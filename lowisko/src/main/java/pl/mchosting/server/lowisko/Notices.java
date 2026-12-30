@@ -2,6 +2,7 @@ package pl.mchosting.server.lowisko;
 
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
+import java.util.Optional;
 import pl.mchosting.server.api.DailyReward;
 
 /** What players read about an event, as MiniMessage. */
@@ -11,6 +12,9 @@ final class Notices {
 
     /** How far a float flies at least. */
     private static final int CAST = 8;
+
+    /** Whose float falls so near to the line around an event wanted to hit it. */
+    private static final int MISSED = 20;
 
     private Notices() {}
 
@@ -66,8 +70,36 @@ final class Notices {
         return String.format(
                         "<#%06x><b>%s</b></#%06x>",
                         entry.occasion().colour, entry.occasion().label, entry.occasion().colour)
-                + " <gray>•</gray> <white>" + time + map
-                + (away <= Almanac.REACH + CAST ? "" : " <gray>•</gray> <#8fe9ff>" + Math.round(away) + " kratek stąd");
+                + " <gray>•</gray> <white>" + time + map + place(entry.occasion(), away);
+    }
+
+    /** How far it is, or where to cast; the stars show that themselves. */
+    private static String place(Occasion occasion, double away) {
+        if (away > Almanac.REACH + CAST) {
+            return " <gray>•</gray> <#8fe9ff>" + blocks(away) + " stąd";
+        }
+        return occasion.floats() ? " <gray>•</gray> <#8fe9ff>zarzuć w krąg boi" : "";
+    }
+
+    private static String blocks(double away) {
+        long far = Math.max(1, Math.round(away));
+        return far + " " + Words.form(far, "kratka", "kratki", "kratek");
+    }
+
+    /**
+     * What an angler reads whose float has just fallen into the water near an event, or nothing far away from it.
+     *
+     * @param away blocks from the float to the middle
+     */
+    static Optional<String> cast(Occasion occasion, double away) {
+        String name = String.format("<#%06x>%s</#%06x>", occasion.colour, occasion.label, occasion.colour);
+        if (away <= Almanac.REACH) {
+            return Optional.of(name + "<white>: " + occasion.hint);
+        }
+        return away <= Almanac.REACH + MISSED && occasion.floats()
+                ? Optional.of(
+                        name + " <white>sięga tylko do boi. Spławik jest " + blocks(away - Almanac.REACH) + " za nimi.")
+                : Optional.empty();
     }
 
     /** How full the bar is: it fills until the event begins and then runs out. */

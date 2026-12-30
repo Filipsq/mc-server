@@ -25,6 +25,11 @@ enum Occasion {
         this.hint = hint;
     }
 
+    /** Whether a line of floats shows how far it reaches. The stars draw a circle each where one has to cast. */
+    boolean floats() {
+        return this != GWIAZDY;
+    }
+
     String id() {
         return name().toLowerCase(Locale.ROOT);
     }

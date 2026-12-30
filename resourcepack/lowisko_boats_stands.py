@@ -11,6 +11,10 @@ from the front. The double comes running to its place: `run` is its way over the
 `wide` is from where the eyes look at that, if there is such a place farther back; otherwise they go to `eyes` at once. What counts
 for a way is how much of it the player really sees: step by step, on their screen, with nothing of the boat before it.
 
+A big fish says something when it is tired (Finale.java), and nobody should see a lantern instead of its mouth. So `views` has a line
+for every seat: a digit for each 5 degrees, from the bow to the left all around, that tells how much of what one sees there the boat
+hides with everything fitted to it, from 0 for nothing to 9.
+
 Run it alone after a change of a boat (python3 resourcepack/lowisko_boats_stands.py, about half a minute); BoatLookTest tells when the
 models are newer than the places. With names of boats behind it, it only prints theirs.
 """
@@ -82,6 +86,10 @@ APART, ROOM, CROWDED = .75, 1.7, 1.2
 # A way that is worth so much is good. Where the best place has none, so many other places are tried that are not worse by more than
 # this, and so much a way counts against what one sees from there.
 GOOD, TRIED, WORSE, FOR_THE_WAY = 4.5, 12, 2.5, .5
+
+# The eyes over a seat, and what they look at: a big head with its words over it, in degrees to the side and up, before `NOSE` blocks.
+SITS, NOSE = 1.02, 3.4
+BESIDES, HEIGHTS, TURNS = range(-9, 10, 3), range(-8, 17, 4), range(0, 360, 5)
 
 
 class Shape:
@@ -606,6 +614,36 @@ def ground(space, x, y, z, angle):
     return x, under[len(under) // 2] if under else y, z
 
 
+def views(ship):
+    """How much of the boat somebody has before them on every seat, see above."""
+    boxes = shape(ship).boxes
+    ways = np.array([[-math.sin(a) * math.cos(e), math.sin(e), -math.cos(a) * math.cos(e)]
+                     for a, e in ((math.radians(turn + side), math.radians(up)) for turn in TURNS for side in BESIDES for up in HEIGHTS)])
+    lines = []
+    for seat in ship.seats:
+        eye = np.array([v * ship.unit for v in seat]) + (0, SITS, 0)
+        met = np.zeros(len(ways), bool)
+        for corners in boxes:
+            met |= meets(eye, ways, np.asarray(corners))
+        lines.append("".join(str(min(9, round(9 * share))) for share in met.reshape(len(TURNS), -1).mean(1)))
+    return lines
+
+
+def meets(eye, ways, corners):
+    """Which looks from the eyes meet a box, given by its eight corners, before they are so long."""
+    sides = np.array([corners[1 << k] - corners[0] for k in range(3)])
+    size = (sides ** 2).sum(1)
+    if (size < 1e-9).sum() > 1:
+        return False
+    # A plate has no thickness, but the looks have to go in and out of it.
+    flat = np.array([np.cross(sides[k - 2], sides[k - 1]) for k in range(3)])
+    axes = np.array([sides[k] / size[k] if size[k] >= 1e-9 else flat[k] / np.linalg.norm(flat[k]) * 1e4 for k in range(3)])
+    start, step = axes @ (eye - corners[0]), ways @ axes.T
+    step = np.where(abs(step) < 1e-9, 1e-9, step)
+    a, b = -start / step, (1 - start) / step
+    return np.maximum(np.minimum(a, b).max(1), .05) <= np.minimum(np.maximum(a, b).min(1), NOSE)
+
+
 def print_of(name):
     """What tells whether the models of a boat have changed since."""
     files = sorted(glob.glob(os.path.join(lowisko_boats.HERE, "pack", "assets", "mchosting", "models", "item", "lowisko", f"lodka_{name}_*.json")))
@@ -625,17 +663,17 @@ def ships():
 def one(which):
     fleet, name = which
     ship = getattr(importlib.import_module(f"lowisko_boats_{fleet}"), name)()
-    return ship.name, find(ship)
+    return ship.name, find(ship), views(ship)
 
 
 if __name__ == "__main__":
     wanted = sys.argv[1:]
     with multiprocessing.Pool() as pool:
-        found = dict(pool.imap(one, [which for which in ships() if not wanted or which[1] in wanted]))
-    for name, rows in found.items():
+        found = list(pool.imap(one, [which for which in ships() if not wanted or which[1] in wanted]))
+    for name, rows, _ in found:
         print(f"{name:10} {len(rows)} places", *rows if wanted else (), sep="\n    ")
     if not wanted:
-        table = {name: {"print": print_of(name), "places": rows} for name, rows in found.items()}
+        table = {name: {"print": print_of(name), "views": lines, "places": rows} for name, rows, lines in found}
         file = os.path.join(lowisko_boats.HERE, "..", "lowisko", "src", "main", "resources", "miejsca.json")
         with open(file, "w", encoding="utf-8") as f:
             f.write("{\n" + ",\n".join(f'"{name}": ' + json.dumps(row) for name, row in table.items()) + "\n}\n")

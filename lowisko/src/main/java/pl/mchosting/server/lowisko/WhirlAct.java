@@ -25,7 +25,8 @@ final class WhirlAct implements Act {
     private static final double[] LOW = {0, 2, 4};
     private static final double[] TURNS = {0.03, 0.06, 0.115};
 
-    private static final int FOAM = 1;
+    private static final int RIM = 1;
+    private static final int FOAM = RIM + QUARTERS;
     private static final int THROAT = FOAM + WIDE.length;
     private static final int MIST = THROAT + 1;
     private static final int THING = MIST + STOREYS;
@@ -39,6 +40,7 @@ final class WhirlAct implements Act {
     WhirlAct(Almanac.Entry entry) {
         spot = entry.spot();
         roles.add(Act.column(entry));
+        roles.addAll(Act.rim(entry));
         for (int ring = 0; ring < WIDE.length; ring++) {
             roles.add(new Role("event_wir_" + (ring + 1), 4, 2.5f));
         }
@@ -65,8 +67,11 @@ final class WhirlAct implements Act {
     @Override
     public Optional<Pose> pose(int role, double age) {
         double strength = strength(age);
-        if (role < FOAM) {
+        if (role < RIM) {
             return Act.column(age);
+        }
+        if (role < FOAM) {
+            return Act.rim(role - RIM, age);
         }
         if (role < THROAT) {
             int ring = role - FOAM;

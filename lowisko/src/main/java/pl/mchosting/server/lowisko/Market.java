@@ -11,10 +11,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
@@ -28,6 +30,7 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.NumberConversions;
 import pl.mchosting.server.api.Figures;
 import pl.mchosting.server.api.SidebarPanel;
 
@@ -50,6 +53,9 @@ final class Market implements Part, Listener {
 
     /** Where a name is, in blocks over the feet; higher over a figure that reaches up to it. */
     private static final double NAME = 2.75;
+
+    /** How much of a block one pixel of its letters takes. */
+    private static final double PIXEL = .025;
 
     /** Free room between the highest place a figure reaches and its name. */
     private static final double CLEAR = .2;
@@ -130,10 +136,10 @@ final class Market implements Part, Listener {
         });
     }
 
-    private static String figure(Isle.Role role) {
+    static String figure(Isle.Role role) {
         return switch (role) {
-            case RYBAK -> "las/kupiec";
-            case WEDKARZ -> "lowcy/optyk";
+            case RYBAK -> "lowisko/rybak";
+            case WEDKARZ -> "lowisko/wedkarz";
             case SZKUTNIK -> "las/budowniczy";
             case KRONIKARZ -> "legendy/kronikarz";
             case PIRAT -> "lowisko/pirat";
@@ -142,7 +148,7 @@ final class Market implements Part, Listener {
         };
     }
 
-    private static String name(Isle.Role role) {
+    static String name(Isle.Role role) {
         return switch (role) {
             case RYBAK -> "<#ffc93c><b>Rybak</b>\n<white>skupuje ryby";
             case WEDKARZ -> "<#8fe9ff><b>Wędkarz</b>\n<white>sprzedaje wędki";
@@ -181,15 +187,12 @@ final class Market implements Part, Listener {
             box.setInteractionHeight(2.5f);
             box.setResponsive(true);
         }));
-        // Before the counter and not over it: the roof of the harbour hid the first line for whoever comes from the
-        // pier.
-        boolean roofed = stall.stand.role() == Isle.Role.RYBAK && stall.stand.island() == Island.PORT;
-        Location sign = roofed
-                ? at.clone().add(at.getDirection().multiply(1.2)).add(0, 2.6, 0)
-                : at.clone().add(0, name(stall.figure), 0);
+        String name = name(stall.stand.role());
+        Nameplate plate = Nameplate.of(stall.stand, over(stall.figure), wide(name), this::solid);
+        Location sign = new Location(world, plate.x(stall.stand), stall.stand.y() + plate.up(), plate.z(stall.stand));
         stall.things.add(world.spawn(sign, TextDisplay.class, label -> {
             label.setPersistent(false);
-            label.text(Texts.text(name(stall.stand.role())));
+            label.text(Texts.text(name));
             label.setBillboard(Display.Billboard.VERTICAL);
             label.setBrightness(new Display.Brightness(15, 15));
             label.setBackgroundColor(Color.fromARGB(110, 7, 20, 34));
@@ -208,8 +211,30 @@ final class Market implements Part, Listener {
     }
 
     /** How high over the feet the name of a figure begins: never in its hat, however high it lifts it. */
-    static double name(Figures.Figure figure) {
-        return figure == null ? NAME : Math.max(NAME, figure.top() + CLEAR);
+    private static double over(Figures.Figure figure) {
+        return over(figure == null ? 0 : figure.top());
+    }
+
+    /** @param top how high the figure reaches, in blocks */
+    static double over(double top) {
+        return Math.max(NAME, top + CLEAR);
+    }
+
+    /** Blocks across the longer line of a name. */
+    static double wide(String name) {
+        return name.lines()
+                        .mapToInt(line -> Texts.width(MiniMessage.miniMessage().stripTags(line), line.contains("<b>")))
+                        .max()
+                        .orElse(0)
+                * PIXEL;
+    }
+
+    /** Whether there is something solid at a place now, whoever built it. */
+    private boolean solid(double x, double y, double z) {
+        Block block =
+                world.getBlockAt(NumberConversions.floor(x), NumberConversions.floor(y), NumberConversions.floor(z));
+        return block.getCollisionShape().getBoundingBoxes().stream()
+                .anyMatch(box -> box.contains(x - block.getX(), y - block.getY(), z - block.getZ()));
     }
 
     private static void clear(Stall stall) {

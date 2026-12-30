@@ -25,6 +25,13 @@ interface Deck {
     /** Whether the boat turns its right side to a fish that tows it, see {@link Trim#view}. */
     boolean broadside(Player player);
 
+    /**
+     * How much of what a player sees somewhere is hidden by the boat they sit in, by its mast or a lantern: from 0 to 1.
+     *
+     * @param towards where they look, in radians: 0 is the south, and it grows to the east
+     */
+    double blocks(Player player, double towards);
+
     /** Whether a place on the water is below a boat, whoever sails it, or nearer to one than so many blocks. */
     boolean above(double x, double z, double room);
 }

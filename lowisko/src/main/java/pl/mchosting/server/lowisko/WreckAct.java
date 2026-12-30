@@ -63,7 +63,8 @@ final class WreckAct implements Act {
     private static final int CARGOES = 22;
 
     private static final int DISC = 1;
-    private static final int SHIP = 2;
+    private static final int RIM = 2;
+    private static final int SHIP = RIM + QUARTERS;
     private static final int FLAME = SHIP + PIECES.size();
     private static final int THING = FLAME + FIRES.size();
     private static final int WAVE = THING + CARGOES;
@@ -83,6 +84,7 @@ final class WreckAct implements Act {
         from = Math.atan2(spot.x() - spot.near().x, spot.z() - spot.near().z);
         roles.add(Act.column(entry));
         roles.add(new Role("event_blask_galeon", 5, 3));
+        roles.addAll(Act.rim(entry));
         PIECES.forEach(piece -> roles.add(new Role(piece.model, 4, 4, 9)));
         for (int i = 0; i < FIRES.size(); i++) {
             roles.add(new Role("event_ogien_" + (1 + i % 2), 4, 4));
@@ -105,12 +107,15 @@ final class WreckAct implements Act {
         if (role < DISC) {
             return Act.column(age);
         }
-        if (role < SHIP) {
+        if (role < RIM) {
             Vector3f under = middle(age);
             double glow = (9 + 4 * Act.rise(age, 0, 3000))
                     * (1 - Act.rise(age, GONE - 500, GONE))
                     * (1 + 0.09 * Math.sin(age * 0.7) + 0.06 * Math.sin(age * 1.31));
             return Act.pose(Act.place(under.x, -0.3, under.z), new Quaternionf(), glow, 1);
+        }
+        if (role < SHIP) {
+            return Act.rim(role - RIM, age);
         }
         if (role < FLAME) {
             return piece(role - SHIP, age);

@@ -33,6 +33,14 @@ class Slat:
                     (self.turn[0], -self.turn[1], -self.turn[2]), [swap.get(s, s) for s in self.sides],
                     (-self.about[0], *self.about[1:]))
 
+    def pair(self):
+        """It and the same on the other side. What lies right in the middle is its own twin and is drawn once."""
+        twin = self.mirrored()
+        near = lambda a, b: all(abs(p - q) < 1e-6 for p, q in zip(a, b))
+        same = (near(self.low, twin.low) and near(self.high, twin.high) and near(self.turn, twin.turn) and near(self.about, twin.about)
+                and set(self.sides) == set(twin.sides) and all(self.tone(s) == twin.tone(s) for s in self.sides))
+        return [self] if same else [self, twin]
+
 
 def matrix(turn):
     """The rows of a turn around x, then y, then z, in degrees, as the game does it."""

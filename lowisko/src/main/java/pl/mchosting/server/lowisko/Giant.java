@@ -144,6 +144,33 @@ enum Giant {
         return (int) Math.round(lightest + (heaviest - lightest) * Math.pow(random.nextDouble(), 1.8));
     }
 
+    /**
+     * What it says when it is tired out. Nobody takes a big fish home, and it says so itself: here is the trophy, now it has to go.
+     *
+     * @param trophy whether it brings one; the third fish of a kind only brings shells
+     */
+    String says(boolean trophy) {
+        if (!trophy) {
+            return this == LEWIATAN
+                    ? "Znowu Ty? Dobrze, dobrze, masz łuskę. Jeszcze wrócę!"
+                    : "Znowu Ty? Dobrze, dobrze, masz muszelki, a ja zmykam!";
+        }
+        return switch (this) {
+            case SUM_OLBRZYM -> "Uff, godny z Ciebie przeciwnik! Trzymaj trofeum, a ja płynę się zdrzemnąć w mule.";
+            case TUNCZYK -> "Nikt mnie jeszcze nie dogonił! Masz trofeum, bo za minutę mam wyścig.";
+            case MANTA -> "Królowa się kłania! Trofeum dla Ciebie, a ja lecę... to znaczy płynę.";
+            case REKIN_MLOT -> "Au, moja głowa! Bierz trofeum, muszę jeszcze wbić parę gwoździ.";
+            case NARWAL -> "Nie jestem jednorożcem, ile razy mam mówić! Trzymaj trofeum i ani słowa.";
+            case ORKA -> "Brawo, brawo! Trofeum jest Twoje, a mnie mama woła na obiad.";
+            case MURENA -> "Gorąco było! Masz trofeum, wracam do lawy, zanim mi wystygnie.";
+            case REKIN_ZAR -> "Prawie mi zgasła płetwa! Trzymaj trofeum, płynę się podgrzać.";
+            case KALAMARNICA -> "Dziesięć ramion i nic nie pomogło! Bierz trofeum, ja się muszę rozplątać.";
+            case MEGALODON -> "Przez miliony lat nikt mnie nie pokonał! Masz trofeum, płynę szukać zęba.";
+            case PLETWAL -> "A ja myślałem, że to komar ciągnie! Trzymaj trofeum, robię miejsce na morzu.";
+            case LEWIATAN -> "No dobrze, wygrywasz... tym razem. Trofeum i łuska są Twoje. Wrócę!";
+        };
+    }
+
     /** The colour of the fish on the bar: of its island, and gold in the open sea. */
     int colour() {
         return island == null ? 0xFFC93C : island.colour;

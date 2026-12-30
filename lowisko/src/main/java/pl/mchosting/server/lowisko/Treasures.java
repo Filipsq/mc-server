@@ -150,14 +150,23 @@ final class Treasures implements Part {
         if (digger.page > 0) {
             item = maps.item(own.get(digger.page - 1), digger.page - 1, own.size());
         } else {
-            item = game.chart().item();
+            item = game.chart().item(journal);
             if (!own.isEmpty()) {
                 item.editMeta(meta -> meta.lore(List.of(
                         Texts.item("<gray>Mapy skarbów: <#ffb35c>" + own.size() + " z " + Hoard.MAPS),
-                        Texts.item("<yellow>Kliknij prawym</yellow><gray>, żeby je obejrzeć."))));
+                        Texts.item("<yellow>Kliknij prawym</yellow><gray>, żeby je obejrzeć."),
+                        Chart.hint(journal))));
             }
         }
         player.getInventory().setItem(Hotbar.MAP, item);
+    }
+
+    /** The words on the map have changed. */
+    void again(Player player, Journal journal) {
+        Digger digger = diggers.get(player.getUniqueId());
+        if (digger != null) {
+            show(player, journal, digger);
+        }
     }
 
     @Override

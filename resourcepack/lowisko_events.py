@@ -4,7 +4,11 @@ Złota Ławica: a crowd of little golden fish that swims as one, the gulls above
 on fire, its flames and what floats around it. Deszcz Gwiazd: a star, its tail and the light on the water. Wielki Wir: foam
 that lies on the slope of the funnel (Funnel.java has the same formula), the dark below it and the mist above.
 
-Between the events: the rings that show how far groundbait works and where the birds are, and the small silver fish in them.
+Around an event lies a line of floats that shows how far it reaches. Between the events: the rings that show how far groundbait
+works and where the birds are, and the small silver fish in them.
+
+The game draws no water behind anything translucent that is over it: one looks down to the ground of the sea there. So
+whatever lies on the water is solid, and a glow lies UNDER it, where the water is drawn over it.
 
 All of them share one picture of 16 by 16 colours. Things that go somewhere point to -z here, which the game turns to +z.
 
@@ -23,8 +27,10 @@ PICTURE = "paleta_eventy"
 MOST = 850  # faces of one model
 FAINT = 26  # what is fainter than this the game does not draw at all
 # The birds, and every Groundbait of the game: the colours are those of Groundbait.java.
-RINGS = {"ptaki": ("#ffffff", "#bfe9ff", 110), "okruszki": ("#fff0c8", "#e8c48a", 130), "konfetti": ("#fff3a0", "#ffd84a", 140),
-         "mgielka": ("#ffd5dc", "#ff9aa8", 145), "kule": ("#ffc48a", "#c77b3c", 150), "halibut": ("#c8fff2", "#5fe0c8", 150)}
+RINGS = {"ptaki": ("#ffffff", "#8fdcff", 235), "okruszki": ("#fff0c8", "#e8c48a", 235), "konfetti": ("#fff3a0", "#ffd84a", 235),
+         "mgielka": ("#ffd5dc", "#ff9aa8", 235), "kule": ("#ffc48a", "#e08a3c", 235), "halibut": ("#c8fff2", "#5fe0c8", 235)}
+# The line of floats around an event. The falling stars have none: their circles show where to cast.
+FLOATS = {"lawica": ("#fff3c0", "#ffb71f"), "galeon": ("#ffd9a8", "#f0641e"), "wir": ("#f2fffb", "#35c4ae")}
 COLOURS = {"lawica": ("#fff3c0", "#ffc93c"), "galeon": ("#ffe0b0", "#ff7a2c"), "gwiazdy": ("#f0e6ff", "#a47cff"), "wir": ("#dcfff6", "#3fd8c0")}
 
 palette = lowisko.Palette()
@@ -70,11 +76,12 @@ WALLS = ("north", "south", "east", "west")
 
 
 def column(light, deep):
-    """Light that hangs in the sky above the place, to be seen from the next island: three shells of glass, thin as a needle
-    where they touch the sea, so that they cover nothing of what goes on there, and faint at the top."""
+    """Light that hangs in the sky above the place, to be seen from the next island: three shells of glass, faint at the top. Down
+    where one sees it in front of the sea it is one solid needle."""
     elements, steps, high = [], 16, 3
+    elements.append(piece((-.22, -24, -.22), (.22, 2 * high - 24, .22), light + "*15", WALLS))
     for half, colour, solid in ((2, "#ffffff", 165), (4.5, light, 85), (8, deep, 50)):
-        for step in range(steps):
+        for step in range(2, steps):
             part = (step + .5) / steps
             wide = round(half * (.07 + .93 * min(1, part / .62) ** 1.6), 2)
             shine = round(solid * min(1, (1 - part) / .5) / 12) * 12
@@ -84,46 +91,68 @@ def column(light, deep):
     return elements
 
 
-def disc(light, deep, solid, reach=24, ring=False):
-    """Light on the water: brightest in the middle, or a ring with only a little of it inside."""
+UNDER = -3  # a glow is so many cubes under the water, as models on the water are never drawn higher or lower than they are
+
+
+def disc(light, deep, solid, reach=24):
+    """Light under the water: brightest in the middle."""
     squares = {}
     for x in range(-reach, reach):
         for z in range(-reach, reach):
             r = math.hypot(x + .5, z + .5) / reach
             if r > 1:
                 continue
-            if ring:
-                part = 1 if r > .9 else .5 if r > .82 else .22 + .12 * (int(r * 8) % 2)
-            else:
-                part = (1 - r) ** 1.2 * (1 if noise(x // 2, 0, z // 2, 6) < .75 else .7)
+            part = (1 - r) ** 1.2 * (1 if noise(x // 2, 0, z // 2, 6) < .75 else .7)
             shine = round(part * 6) / 6 * solid
             if shine >= FAINT:
-                squares[x, z] = (0, f"{light if ring and r > .82 or r < .35 else deep}~{round(shine)}*15")
+                squares[x, z] = (0, f"{light if r < .35 else deep}~{round(shine)}*15")
     return sheet(squares)
 
 
-def ring(light, deep, solid, reach=24):
-    """How far something works: a line around it, a low wall of light on the line, which can be seen from a boat, and a little
-    light on the water inside."""
-    out = disc(light, deep, solid, reach, True)
-    for part in out:
-        del part["faces"]["down"]
-    # Every row of squares ends twice at the line; rows that end at the same place share a piece of the wall.
-    walls, before = [], None
-    for row in range(-reach, reach):
-        last = max(at for at in range(reach) if math.hypot(row + .5, at + .5) <= reach) + 1
-        if last == before:
-            walls[-1][1] = row + 1
-        else:
-            walls.append([row, row + 1, last])
-        before = last
-    for low, high, strong in ((0, 2, .75), (2, 4.5, .34)):
-        colour = f"{light}~{max(FAINT, round(solid * strong))}*15"
-        for start, end, last in walls:
-            for at in (-last, last):
-                out.append(piece((start, low, at), (end, high, at), colour, ("north", "south")))
-                out.append(piece((at, low, start), (at, high, end), colour, ("west", "east")))
-    return out
+def aura(light, deep, solid, reach=24):
+    """A glow in the water that gets stronger to its rim, with soft waves in it."""
+    squares = {}
+    for x in range(-reach, reach):
+        for z in range(-reach, reach):
+            r = math.hypot(x + .5, z + .5) / reach
+            if r > 1:
+                continue
+            swell = .5 + .5 * math.sin(r * 21)
+            shine = round(min(1, .2 + .68 * r ** 2.6 + .16 * swell * r) * 6) / 6 * solid
+            squares[x, z] = (UNDER, f"{light if r > .86 else deep}~{round(shine)}*15")
+    return sheet(squares, sides=("up",))
+
+
+def dashes(many, radius, long, wide, high, colours):
+    """A dashed line around the middle. Every second dash has the next colour."""
+    elements = []
+    half = many // 2
+    for i in range(half):
+        # A dash and the one across from it: the game turns nothing by more than a quarter.
+        for across, out in enumerate((radius, -radius)):
+            colour = colours[(i + across * half) % len(colours)]
+            elements.append(piece((-long / 2, 0, out - wide / 2), (long / 2, high, out + wide / 2), colour, ("up", *WALLS),
+                                  ((0, 0, 0), "y", round(i * 180 / half - 90, 3))))
+    return elements
+
+
+def ring(light, deep, solid):
+    """How far something works: foam on the line, which can be seen from a boat, and a glow in the water inside."""
+    return aura(light, deep, solid) + dashes(26, 23.4, 3.4, 1.1, 3, (light + "*15", deep + "*15"))
+
+
+# The line of floats: a quarter of it is as big as a model may be. Act.java counts with both numbers.
+RIM_RADIUS, RIM_MIDDLE = 44.5, 21.4
+
+
+def floats(light, deep):
+    """A quarter of the line around an event, with its middle near the corner of the model. Every float has a stripe."""
+    elements, many = [], 8
+    for i in range(many):
+        for low, high, wide, long, colour in ((0, 4, 1.7, 5.2, deep), (.6, 4.6, 1.1, 3.4, light)):
+            elements.append(piece((RIM_RADIUS - RIM_MIDDLE - wide / 2, low, -RIM_MIDDLE - long / 2), (RIM_RADIUS - RIM_MIDDLE + wide / 2, high, -RIM_MIDDLE + long / 2),
+                                  colour + "*15", ("up", *WALLS), ((-RIM_MIDDLE, 0, -RIM_MIDDLE), "y", round(-(i + .5) * 90 / many, 3))))
+    return elements
 
 
 # ---------------------------------------------------------------- Złota Ławica
@@ -417,33 +446,33 @@ def tail():
 
 def circle():
     """Where a star has fallen: 'cast here'. The outer rim is 23.5 cubes from the middle, which is Stars.WIDE."""
-    squares = {}
+    lines, glow = {}, {}
     for x in range(-24, 24):
         for z in range(-24, 24):
             r, angle = math.hypot(x + .5, z + .5), math.atan2(z + .5, x + .5)
             ray = abs(math.sin(angle * 4))
             if 21 <= r <= 23.6:
-                squares[x, z] = (0, "#ffffff~250*15" if r < 22.4 else "#c4a8ff~235*15")
+                lines[x, z] = (0, "#ffffff*15" if r < 22.4 else "#c4a8ff*15")
             elif 16.4 <= r <= 17.6 and int((angle + math.pi) / math.pi * 12) % 2:
-                squares[x, z] = (0, "#fff2c4~220*15")
+                lines[x, z] = (0, "#fff2c4*15")
             elif r < 15.5 - 9 * ray ** .55:
-                squares[x, z] = (0, "#fff2c4~235*15" if r < 5 else "#e6d4ff~200*15")
+                lines[x, z] = (0, "#fff2c4*15" if r < 5 else "#e6d4ff*15")
             elif r < 21:
-                squares[x, z] = (0, f"#8f6cff~{round(80 + 10 * (r // 7)) }*15")
-    return sheet(squares)
+                glow[x, z] = (UNDER, f"#8f6cff~{round(125 + 15 * (r // 7))}*15")
+    return sheet(lines) + sheet(glow, sides=("up",))
 
 
 def shaft():
-    """A veil of light that stands on the circle of a star."""
-    elements = []
-    for step in range(8):
-        shine = round(130 * (1 - step / 8) ** 1.6 / 8) * 8
-        if shine < FAINT:
-            continue
-        for turn in (0, 45):
-            for sx, sz, wx, wz in ((-9.6, 23.2, 19.2, 0), (-9.6, -23.2, 19.2, 0), (23.2, -9.6, 0, 19.2), (-23.2, -9.6, 0, 19.2)):
-                elements.append(piece((sx, step * 3, sz), (sx + wx, step * 3 + 3, sz + wz), f"{'#efe4ff' if step < 2 else '#b08cff'}~{shine}*15",
-                                      ("north", "south") if wx else ("east", "west"), ((0, 0, 0), "y", turn)))
+    """Rays of light that stand on the circle of a star, thinner and darker to their tips. They are solid, as there is water behind them."""
+    elements, many = [], 9
+    for i in range(many):
+        # A ray and the one across from it: the game turns nothing by more than a quarter.
+        for across, out in enumerate((23.1, -23.1)):
+            low, tall = 0, 24 * (.35 + .65 * noise(i, across, 0, 91))
+            for part, half, colour in ((.34, .45, "#ffffff"), (.36, .32, "#dcc8ff"), (.3, .18, "#a47cff")):
+                elements.append(piece((-half, low, out - half), (half, low + part * tall, out + half), colour + "*15", ("up", *WALLS),
+                                      ((0, 0, 0), "y", round(i * 180 / many - 90, 3))))
+                low += part * tall
     return elements
 
 
@@ -458,14 +487,16 @@ def dust(seed, colours, many=26):
 
 
 def wave(light, deep):
-    """A ring that runs over the water."""
-    squares = {}
+    """A ring that runs over the water: a crest, and behind it a glow in the water."""
+    crest, glow = {}, {}
     for x in range(-24, 24):
         for z in range(-24, 24):
             r = math.hypot(x + .5, z + .5)
-            if 20.6 <= r <= 23.6:
-                squares[x, z] = (0, f"{light}~215*15" if r > 22.4 else f"{deep}~95*15")
-    return sheet(squares)
+            if 22.4 < r <= 23.6:
+                crest[x, z] = (0, f"{light}*15")
+            elif 19 <= r <= 22.4:
+                glow[x, z] = (UNDER - 1, f"{deep}~{150 if r > 20.8 else 90}*15")
+    return sheet(crest) + sheet(glow, sides=("up",))
 
 
 # ---------------------------------------------------------------- Wielki Wir
@@ -543,7 +574,7 @@ def loot():
     for x in range(-24, 24):
         for z in range(-24, 24):
             if 21.4 <= math.hypot(x + .5, z + .5) <= 22.8:
-                squares[x, z] = (.1, "#ffd65a~120*15")
+                squares[x, z] = (.1, "#ffd65a*15")
     elements = sheet(squares, sides=("up",))
     for i in range(10):
         # A box and the one across from it: the game turns nothing by more than a quarter.
@@ -556,6 +587,7 @@ def loot():
 def sculptures():
     models = {f"event_slup_{name}": column(*pair) for name, pair in COLOURS.items()}
     models |= {f"event_fala_{name}": wave(*pair) for name, pair in COLOURS.items() if name in ("galeon", "gwiazdy")}
+    models |= {f"event_brzeg_{name}": floats(*look) for name, look in FLOATS.items()}
     models |= {"event_blask_lawica": disc("#ffd65a", "#ff9f12", 120), "event_blask_galeon": disc("#ffc070", "#ff6a1c", 130)}
     models |= {f"event_lawica_{i}": crowd(60 + i) for i in (1, 2)}
     models |= {"event_mewa_lewa": gull(1), "event_mewa_prawa": gull(-1)}
