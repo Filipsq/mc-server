@@ -66,11 +66,11 @@ final class TankWindow extends Window {
         art.right(WindowArt.Size.S, 23, 167, "W wodzie: " + tank.size() + " z " + journal.home.room(), 0x8FE9FF);
         cards(art, net, left, 0);
         cards(art, tank, right, RIGHT);
-        arrows(art, 25, 43);
+        art.turns(25, left > 0, left < last(net));
         boolean better = !net.isEmpty();
         art.picture(better ? "pol_zielony" : "pol_szary", 107, 61);
         art.middle(WindowArt.Size.M, 113, 87.5, "Najlepsze", WindowArt.WHITE);
-        arrows(art, 133, 151);
+        art.turns(133, right > 0, right < last(tank));
         art.picture("notatka", 128, 7);
         art.text(
                 WindowArt.Size.M,
@@ -87,11 +87,6 @@ final class TankWindow extends Window {
                 13,
                 "Bez Ciebie zbierają do " + HomeWindow.hours(Stage.of(Math.max(1, journal.home.stage)).minutes) + ".",
                 WindowArt.SOFT);
-    }
-
-    private static void arrows(WindowArt art, double back, double on) {
-        art.picture("maly", 107, back).picture("w_lewo", 109, back + 2.25);
-        art.picture("maly", 107, on).picture("w_prawo", 109, on + 2.25);
     }
 
     private static void cards(WindowArt art, List<Catch> fish, int page, int column) {
@@ -122,10 +117,12 @@ final class TankWindow extends Window {
         if (tank.isEmpty() && !net.isEmpty() && !journal.schooling.course().over()) {
             put(40, icon("legendy/samouczek/strzalka", Material.ARROW, "<#6beb6b><b>Wpuść najlepsze"), this::best);
         }
-        page(46, "Plecak: wcześniejsze", left - 1, right, left > 0);
-        page(47, "Plecak: dalsze", left + 1, right, left < last(net));
-        page(52, "Akwarium: wcześniejsze", left, right - 1, right > 0);
-        page(53, "Akwarium: dalsze", left, right + 1, right < last(tank));
+        String bag = "<gray>Strona " + (left + 1) + " z " + (last(net) + 1);
+        String water = "<gray>Strona " + (right + 1) + " z " + (last(tank) + 1);
+        page(46, "Plecak: wcześniejsze", bag, left - 1, right, left > 0);
+        page(47, "Plecak: dalsze", bag, left + 1, right, left < last(net));
+        page(52, "Akwarium: wcześniejsze", water, left, right - 1, right > 0);
+        page(53, "Akwarium: dalsze", water, left, right + 1, right < last(tank));
         button(
                 48,
                 50,
@@ -145,10 +142,10 @@ final class TankWindow extends Window {
         }
     }
 
-    private void page(int slot, String name, int left, int right, boolean there) {
+    private void page(int slot, String name, String now, int left, int right, boolean there) {
         put(
                 slot,
-                icon("gui/blank", Material.ARROW, "<#8fe9ff><b>" + name),
+                icon("gui/blank", Material.ARROW, "<#8fe9ff><b>" + name, now),
                 there
                         ? () -> {
                             sound(Sound.UI_BUTTON_CLICK, 1.2f);

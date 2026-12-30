@@ -121,6 +121,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             boats,
             groundbaits,
             new Creel(this),
+            new Lookout(this),
             races,
             giants,
             chart,
@@ -150,7 +151,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
 
     @Override
     public void onLoad() {
-        // Nothing here is sold for mcoins, so all of it goes. The sea with its islands and maps stays.
+        // All that was played for goes. The ways paid with mcoins stay, and so does the sea with its islands and maps.
         ResetPlan plan = new ResetPlan(getName())
                 .wipeFiles("gracze/*", "dzienniki rybaków")
                 .wipeFiles("zalogi/*", "załogi")
@@ -163,6 +164,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
                 .wipeFiles("kronika.tmp", "gazeta z tawerny")
                 .wipeFiles("polow.json", "gazeta z tawerny")
                 .wipeFiles("polow.tmp", "gazeta z tawerny")
+                .keepOnPlayers(Keepsakes.PAID.toString(), "podróże między wyspami kupione za mcoiny")
                 .keepOnWorlds("lowisko:mapa", "mapy morza")
                 .keepOnWorlds("lowisko:skarb_*", "mapy morza");
         getServer().getServicesManager().register(ResetPlan.class, plan, this, ServicePriority.Normal);

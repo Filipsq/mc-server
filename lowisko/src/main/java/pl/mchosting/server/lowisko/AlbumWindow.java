@@ -72,9 +72,8 @@ abstract class AlbumWindow extends Window {
                 complete(art, Page.values()[i], x);
             }
         }
-        art.picture("maly", 107, 97);
-        art.picture("pol_zloty", 107, 115);
-        art.middle(WindowArt.Size.M, 113, 141.5, "Klaser", WindowArt.WHITE);
+        art.picture("guzik_zloty", 107, 79);
+        art.middle(WindowArt.Size.M, 113, 124, "Klaser", WindowArt.WHITE);
     }
 
     /** What is above and below the tabs. */
@@ -122,20 +121,8 @@ abstract class AlbumWindow extends Window {
             int to = i;
             put(TABS + i, icon("gui/blank", Material.PAPER, "<white><b>" + label(i)), () -> turn(to));
         }
-        put(
-                50,
-                icon(
-                        "lowisko/" + (journal.mastery.shines(journal.rod) ? "zlota_" : "") + "mala_wedka_"
-                                + journal.rod.id(),
-                        Material.FISHING_ROD,
-                        "<#8fe9ff><b>Moje wędki",
-                        "<gray>Wybierz wędkę do ręki."),
-                () -> {
-                    sound(Sound.UI_BUTTON_CLICK, 1);
-                    new RodWindow(game, player, journal, null, null, this).open();
-                });
         button(
-                51,
+                49,
                 53,
                 Material.AMETHYST_SHARD,
                 "<#ffc93c><b>Klaser",

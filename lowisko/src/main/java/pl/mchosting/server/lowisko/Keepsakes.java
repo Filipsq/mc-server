@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowisko;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,10 +18,12 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 
 /**
- * Two things in the hotbar that bring a player back from everywhere while the right button is held: a small house to the own house, and
- * the bell to the port. What they cost is what the tug takes: out on the sea with fish on board a part of them, else nothing.
+ * Two things in the hotbar that bring a player away from everywhere while the right button is held: a small house to the own house, and
+ * the bell to the port, or to the island they have chosen in the {@link TravelWindow}. What they cost is what the tug takes: out on the
+ * sea with fish on board a part of them, else nothing.
  */
 final class Keepsakes implements Part, Listener {
 
@@ -42,8 +45,18 @@ final class Keepsakes implements Part, Listener {
         }
     }
 
+    /** On a player: the ways to the other islands are paid with mcoins, see {@link Travel}. Nothing takes that away again. */
+    static final NamespacedKey PAID = new NamespacedKey("lowisko", "podroze");
+
+    /** So near to the pier of an island one is there already. */
+    private static final double THERE = 48;
+
     private final LowiskoPlugin game;
     private final Map<UUID, Holding> holding = new HashMap<>();
+
+    /** Where the bell of a player goes the next time, if that is not the port. */
+    private final Map<UUID, Island> chosen = new HashMap<>();
+
     private int now;
 
     Keepsakes(LowiskoPlugin game) {
@@ -62,7 +75,19 @@ final class Keepsakes implements Part, Listener {
 
     @Override
     public void join(Player player, Journal journal) {
+        if (!game.rehearses(player)) {
+            // The journal goes with every full reset, and what was paid with mcoins does not.
+            if (player.getPersistentDataContainer().has(PAID)) {
+                journal.travels = Optional.of(Travel.Paid.MCOINY);
+            } else if (journal.travels.filter(Travel.Paid.MCOINY::equals).isPresent()) {
+                note(player);
+            }
+        }
         lay(player, journal);
+    }
+
+    private static void note(Player player) {
+        player.getPersistentDataContainer().set(PAID, PersistentDataType.BOOLEAN, true);
     }
 
     @Override
@@ -79,6 +104,7 @@ final class Keepsakes implements Part, Listener {
     @Override
     public void leave(Player player) {
         holding.remove(player.getUniqueId());
+        chosen.remove(player.getUniqueId());
     }
 
     // ---------------------------------------------------------------- in the hotbar
@@ -86,7 +112,7 @@ final class Keepsakes implements Part, Listener {
     private void lay(Player player, Journal journal) {
         for (Keepsake thing : Keepsake.values()) {
             thing.slot(journal).ifPresent(slot -> {
-                ItemStack item = item(thing);
+                ItemStack item = item(thing, goal(player, thing), Travel.owned(journal));
                 if (!item.equals(player.getInventory().getItem(slot))) {
                     player.getInventory().setItem(slot, item);
                 }
@@ -94,27 +120,84 @@ final class Keepsakes implements Part, Listener {
         }
     }
 
-    private ItemStack item(Keepsake thing) {
+    private ItemStack item(Keepsake thing, Travel.Stop goal, boolean travels) {
         boolean pack = game.getServer().isResourcePackRequired();
+        boolean home = thing == Keepsake.HOME;
         // Nothing that does something by itself when it is used.
         ItemStack item = ItemStack.of(Material.CLOCK);
         item.editMeta(meta -> {
             meta.setItemModel(
                     pack
-                            ? new NamespacedKey(
-                                    "mchosting", thing == Keepsake.HOME ? "lowisko/powrot_dom" : "lowisko/powrot_dzwon")
-                            : NamespacedKey.minecraft(thing == Keepsake.HOME ? "campfire" : "bell"));
-            meta.customName(
-                    Texts.item(thing == Keepsake.HOME ? "<#8fe9ff><b>Powrót do domu" : "<#ffc93c><b>Dzwon do Portu"));
+                            ? new NamespacedKey("mchosting", home ? "lowisko/powrot_dom" : "lowisko/powrot_dzwon")
+                            : NamespacedKey.minecraft(home ? "campfire" : "bell"));
+            meta.customName(Texts.item(home ? "<#8fe9ff><b>Powrót do domu" : "<#ffc93c><b>Dzwon do " + goal.to()));
             meta.lore(List.of(
                     Texts.item("<white>Przytrzymaj prawy przycisk."),
+                    Texts.item("<gray>Po " + Math.ceilDiv(thing.ticks, 20)
+                            + (home ? " sekundach jesteś w domu." : " sekundach jesteś na miejscu.")),
                     Texts.item(
-                            thing == Keepsake.HOME
-                                    ? "<gray>Po 3 sekundach jesteś w domu."
-                                    : "<gray>Po 7 sekundach jesteś w Porcie."),
-                    Texts.item("<gray>Działa z każdego miejsca.")));
+                            home
+                                    ? "<gray>Działa z każdego miejsca."
+                                    : travels
+                                            ? "<gray>Krótkie kliknięcie: <white>wybierz wyspę."
+                                            : "<gray>Lewy przycisk: <white>inne wyspy.")));
         });
         return item;
+    }
+
+    /** Where a thing brings a player now. */
+    private Travel.Stop goal(Player player, Keepsake thing) {
+        return thing == Keepsake.HOME
+                ? Travel.Stop.DOM
+                : Travel.Stop.of(chosen.getOrDefault(player.getUniqueId(), Island.PORT));
+    }
+
+    // ---------------------------------------------------------------- where to
+
+    /** Which of the places a player is at, on their feet. */
+    Optional<Travel.Stop> here(Player player) {
+        if (game.homes().athome(player)) {
+            return Optional.of(Travel.Stop.DOM);
+        }
+        Location at = player.getLocation();
+        if (game.boats().aboard(player) || Lagoon.here(at.getX())) {
+            return Optional.empty();
+        }
+        if (Island.PORT.away(at.getX(), at.getZ()) < Lesson.PORT) {
+            return Optional.of(Travel.Stop.PORT);
+        }
+        return Arrays.stream(Travel.Stop.values())
+                .filter(stop -> stop.island != null)
+                .filter(stop -> {
+                    Isle.Dock pier = Ports.pier(stop.island);
+                    return Math.hypot(pier.x() - at.getX(), pier.z() - at.getZ()) < THERE;
+                })
+                .findFirst();
+    }
+
+    /** A player has chosen a place: what brings them there is in their hand, and they only have to hold the button. */
+    void choose(Player player, Journal journal, Travel.Stop stop) {
+        if (stop.island != null) {
+            chosen.put(player.getUniqueId(), stop.island);
+        }
+        lay(player, journal);
+        Keepsake thing = stop.island == null ? Keepsake.HOME : Keepsake.BELL;
+        thing.slot(journal).ifPresent(slot -> {
+            player.getInventory().setHeldItemSlot(slot);
+            game.boats().tell(player, "<white>Przytrzymaj <yellow>prawy przycisk<white>: do " + stop.to());
+        });
+    }
+
+    /** Pays the ways to the other islands with mcoins. */
+    boolean buy(Player player, Journal journal) {
+        if (!Travel.offered(journal) || game.rehearses(player) || !Mint.pays(game, player, Travel.MCOINS)) {
+            return false;
+        }
+        journal.travels = Optional.of(Travel.Paid.MCOINY);
+        note(player);
+        game.save(player);
+        game.getLogger().info("Podróże: " + player.getName() + " kupuje za " + Mint.words(Travel.MCOINS));
+        return true;
     }
 
     // ---------------------------------------------------------------- the button
@@ -132,7 +215,12 @@ final class Keepsakes implements Part, Listener {
             return false;
         }
         if (!holds(player)) {
-            game.boats().tell(player, "<white>Przytrzymaj <yellow>prawy przycisk<white> myszki.");
+            if (Keepsake.in(journal, slot).filter(Keepsake.BELL::equals).isPresent()
+                    && !game.lessons().guides(player)) {
+                TravelWindow.of(game, player, journal).open();
+            } else {
+                game.boats().tell(player, "<white>Przytrzymaj <yellow>prawy przycisk<white> myszki.");
+            }
         }
         return true;
     }
@@ -185,16 +273,15 @@ final class Keepsakes implements Part, Listener {
         if (game.boats().fights(player)) {
             return Optional.of("<yellow>Poczekaj chwilę. <white>Ktoś na pokładzie walczy z rybą.");
         }
-        Location at = player.getLocation();
-        return switch (thing) {
-            case HOME -> game.homes().athome(player) ? Optional.of("<white>Jesteś już w domu.") : Optional.empty();
-            case BELL ->
-                !game.boats().aboard(player)
-                                && !Lagoon.here(at.getX())
-                                && Island.PORT.away(at.getX(), at.getZ()) < Lesson.PORT
-                        ? Optional.of("<white>Jesteś już w Porcie.")
-                        : Optional.empty();
-        };
+        Travel.Stop goal = goal(player, thing);
+        return here(player).filter(goal::equals).isEmpty()
+                ? Optional.empty()
+                : Optional.of(
+                        switch (goal) {
+                            case DOM -> "<white>Jesteś już w domu.";
+                            case PORT -> "<white>Jesteś już w Porcie.";
+                            default -> "<white>Jesteś już na miejscu.";
+                        });
     }
 
     private void hold(Player player, Journal journal, Holding held) {
@@ -203,6 +290,8 @@ final class Keepsakes implements Part, Listener {
             if (held.gone) {
                 // Not while the button is down: it would throw the line.
                 player.getInventory().setHeldItemSlot(Hotbar.ROD);
+            } else if (held.thing == Keepsake.BELL && held.hold.brief() && Travel.owned(journal)) {
+                TravelWindow.of(game, player, journal).open();
             } else {
                 game.boats().tell(player, "<white>Trzymaj <yellow>prawy przycisk<white> do końca.");
             }
@@ -229,8 +318,9 @@ final class Keepsakes implements Part, Listener {
         switch (held.thing) {
             case HOME -> game.homes().back(player, () -> game.boats().pay(player, journal));
             case BELL -> {
-                game.boats().pay(player, journal);
-                game.boats().ring(player);
+                Island to = goal(player, held.thing).island;
+                chosen.remove(player.getUniqueId());
+                game.boats().ring(player, to, () -> game.boats().pay(player, journal));
             }
         }
     }
@@ -244,7 +334,7 @@ final class Keepsakes implements Part, Listener {
             String colour = String.format("<#%06x>", held.thing.colour);
             int due = game.boats().due(player, journal);
             player.sendActionBar(Texts.text(colour
-                    + "<b>" + held.thing.label + "</b> "
+                    + "<b>Do " + goal(player, held.thing).to() + "</b> "
                     + "|".repeat(full) + "<#3b4d5e>" + "|".repeat(PARTS - full)
                     + " <white>" + held.hold.seconds(now) + " s"
                     + (due == 0

@@ -333,6 +333,7 @@ final class TussleShow {
         this.lens = Lens.open(game, player);
         if (lens != null) {
             player.hideEntity(game, hook);
+            hook.getPassengers().forEach(bob -> player.hideEntity(game, bob));
             game.panel().show(player, false);
             game.occasions().quiet(player, true);
             Hands.off(player, hands);
@@ -1199,6 +1200,7 @@ final class TussleShow {
         game.occasions().quiet(player, false);
         if (!hook.isDead()) {
             player.showEntity(game, hook);
+            hook.getPassengers().forEach(bob -> player.showEntity(game, bob));
         }
     }
 }

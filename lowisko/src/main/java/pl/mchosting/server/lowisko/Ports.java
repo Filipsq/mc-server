@@ -1,6 +1,7 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 
@@ -13,6 +14,27 @@ final class Ports {
     static final double THERE = 90;
 
     private Ports() {}
+
+    /** The big pier of an island. */
+    static Isle.Dock pier(Island island) {
+        return Sea.docks().stream()
+                .filter(dock -> dock.island() == island)
+                .findFirst()
+                .orElseThrow();
+    }
+
+    /** Where somebody looks who is set down on the big pier of an island: at its sellers and not at the water. */
+    static float welcome(Island island) {
+        List<Isle.Stand> sellers = Sea.stands().stream()
+                .filter(stand -> stand.island() == island)
+                .filter(stand -> stand.role() == Isle.Role.RYBAK || stand.role() == Isle.Role.WEDKARZ)
+                .toList();
+        double east = sellers.stream().mapToDouble(Isle.Stand::x).average().orElseThrow()
+                - pier(island).x();
+        double south = sellers.stream().mapToDouble(Isle.Stand::z).average().orElseThrow()
+                - pier(island).z();
+        return (float) Math.toDegrees(Math.atan2(-east, south));
+    }
 
     /** The nearest pier that is {@link #open} to a player. There always is one, because everybody starts in the port. */
     static Isle.Dock nearest(Journal journal, double x, double z) {

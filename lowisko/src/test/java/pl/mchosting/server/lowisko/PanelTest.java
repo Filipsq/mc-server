@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import pl.mchosting.server.api.SidebarPanel;
@@ -103,9 +104,95 @@ class PanelTest {
         Tavern.first(journal);
         assertEquals(1, journal.tavern.open());
         assertEquals(learning, board(journal, false).size());
+        assertTrue(board(journal, false).stream().noneMatch(line -> line.contains(" za ")));
         journal.schooling.course().finish();
         assertEquals(learning + 1, board(journal, false).size());
         assertTrue(tavern(journal).contains(Tasks.First.POLOW.brief), tavern(journal));
+    }
+
+    /** What the next rod and boat cost, or that it is time to go back for them. */
+    @Test
+    void theBoardSaysWhatToFishFor() {
+        Journal journal = new Journal();
+        journal.schooling.course().finish();
+        Rod rod = Goals.rod(journal).orElseThrow();
+        assertTrue(said(journal, "Wędka za", SidebarPanel.number(rod.price)));
+        assertTrue(said(
+                journal, "Łódka za", SidebarPanel.number(Goals.boat(journal).orElseThrow().price)));
+        while (Shop.worth(journal) < rod.price) {
+            journal.net.add(new Catch(
+                    Species.PLOTKA.id(),
+                    Island.PORT,
+                    Species.PLOTKA.rarity,
+                    1000,
+                    100,
+                    Optional.empty(),
+                    false,
+                    false));
+        }
+        assertTrue(said(journal, "Wracaj po wędkę!"));
+        journal.net.clear();
+        journal.purse = journal.purse.plus(rod.price);
+        assertTrue(said(journal, "Stać Cię na wędkę!"));
+        // An angler who has it is still to be found.
+        journal.purse = journal.purse.plus(Purse.MOST);
+        for (Rod one : Rod.values()) {
+            if (one.island == Island.PORT && one.price > 0) {
+                journal.rods.add(one);
+            }
+        }
+        assertTrue(said(journal, "Wędka", "Zatoka"));
+        // With everything bought the board tells what is in use.
+        journal.rods.addAll(List.of(Rod.values()));
+        journal.boats.addAll(List.of(Boat.values()));
+        journal.rod = Rod.BAMBUSOWA;
+        assertTrue(said(journal, Rod.BAMBUSOWA.label.replace("Wędka ", "")));
+        assertTrue(said(journal, journal.boat.label));
+    }
+
+    /** Every price and every name of a goal fits the frame. */
+    @Test
+    void everyGoalFitsTheFrame() {
+        for (long shells : new long[] {0, Purse.MOST}) {
+            Journal journal = new Journal();
+            journal.schooling.course().finish();
+            journal.purse = journal.purse.plus(shells);
+            for (int i = 0; i < 40; i++) {
+                List<String> lines = board(journal, true);
+                for (String line : lines.subList(0, lines.size() - 2)) {
+                    assertTrue(SidebarPanel.fits(line), line);
+                }
+                Goals.rod(journal).ifPresent(journal.rods::add);
+                Optional<Boat> boat = Goals.boat(journal);
+                if (boat.isPresent()) {
+                    Purse before = journal.purse;
+                    journal.purse = journal.purse.plus(Purse.MOST);
+                    if (Keel.next(journal, boat.get()).isEmpty()
+                            || Keel.build(journal, boat.get()).orElseThrow()) {
+                        journal.boats.add(boat.get());
+                    }
+                    journal.purse = before;
+                }
+            }
+            assertTrue(Goals.rod(journal).isEmpty() && Goals.boat(journal).isEmpty());
+        }
+    }
+
+    /** A new point in the tree is not to be missed: it takes the place of the map. */
+    @Test
+    void thePointsOfTheTreeStandOnTheBoard() {
+        Journal journal = new Journal();
+        journal.schooling.course().finish();
+        assertTrue(said(journal, "Odkryte"));
+        journal.practice = Practice.step(1) + Practice.step(2);
+        assertTrue(Skills.points(journal) > 0);
+        assertTrue(said(journal, "Drzewko:", "" + Skills.points(journal)));
+        assertTrue(board(journal, false).stream().noneMatch(line -> line.contains("Odkryte")));
+    }
+
+    /** Whether one line has all these words in it. */
+    private static boolean said(Journal journal, String... words) {
+        return board(journal, false).stream().anyMatch(line -> Stream.of(words).allMatch(line::contains));
     }
 
     private static List<String> board(Journal journal, boolean pack) {

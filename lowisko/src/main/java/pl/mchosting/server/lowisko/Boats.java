@@ -105,6 +105,9 @@ final class Boats implements Part, Deck, Listener {
     /** The sea hurts nobody here, so a reach over the rail is worth more than the usual three blocks. */
     private static final double REACH = 3;
 
+    /** So near a big fish has to be until the sonar calls, in blocks. */
+    private static final double LOUD = 110;
+
     /** So far a hand goes with it, in blocks from the eyes. */
     private static final double ARM = 3 + REACH;
 
@@ -774,8 +777,11 @@ final class Boats implements Part, Deck, Listener {
         }
     }
 
-    /** The sonar calls faster the nearer the big fish is. */
+    /** The sonar calls faster the nearer the big fish is; from far away it only shows the arrow. */
     private void ping(Player player, double away) {
+        if (away > LOUD) {
+            return;
+        }
         int every = Math.clamp(5 * Math.round(away / 14), 10, 60);
         if (ticks % every == 0) {
             player.playSound(player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.25f, 1.6f);
@@ -801,7 +807,9 @@ final class Boats implements Part, Deck, Listener {
                 : game.shoal().near(hull.x(), hull.z(), Instruments.range(level)).stream()
                         .findFirst()
                         .map(shadow -> new Instruments.Fish(
-                                level > 1 ? shadow.giant().label : "wielka ryba", shadow.x(), shadow.z()));
+                                level >= Instruments.NAMES ? shadow.giant().label : "wielka ryba",
+                                shadow.x(),
+                                shadow.z()));
         fish.ifPresent(found -> ping(player, Math.hypot(found.x() - hull.x(), found.z() - hull.z())));
         // An animal does not wait for ever; only for one more fish there has to be room.
         Optional<Errand> errand = game.strays().errand(player, journal);
@@ -811,15 +819,16 @@ final class Boats implements Part, Deck, Listener {
                 ? fish.or(() -> Optional.of(pilot.goal(vessel)))
                 : (full ? fisherman(hull, vessel.boat) : Optional.<Instruments.Fish>empty())
                         .or(() -> errand.flatMap(task -> task.goal(hull.x(), hull.z())))
-                        .or(() -> fish)
                         .or(() -> circle(vessel))
                         .or(() -> game.occasions().ahead(journal, vessel.boat, hull.x(), hull.z()))
-                        .or(() -> birds(journal, hull, vessel.boat));
+                        // A good sonar nearly always hears a big fish somewhere, so everything else comes first.
+                        .or(() -> Instruments.nearer(hull.x(), hull.z(), fish, birds(journal, hull, vessel.boat)));
         boolean captain = player.getUniqueId().equals(vessel.owner);
         // Nobody fishes below, so there it does not say how.
         boolean tips = captain && !vessel.dive.down();
         return Instruments.line(
                         hull.x(), hull.z(), hull.yaw(), player.getYaw(), hull.pace(), journal.sights, goal, tips)
+                + (level > 0 && goal.isEmpty() ? "   <#aeb9c7>Echosonda: cisza" : "")
                 + Instruments.black(game.thieves().flag(player))
                 + (captain ? Feats.words(vessel, vessel.crew().size()).orElse("") : "")
                 + (captain && journal.can(Skill.ZRYW)
@@ -1380,6 +1389,11 @@ final class Boats implements Part, Deck, Listener {
 
     /** The tug: everybody aboard is at the pier of the port again, unless one of them fights with a fish. */
     private boolean towHome(Player player) {
+        return tow(player, Island.PORT);
+    }
+
+    /** The same to the pier of another island; the captain takes everybody along. */
+    private boolean tow(Player player, Island to) {
         Vessel vessel = sailors.get(player.getUniqueId()).vessel;
         boolean captain = player.getUniqueId().equals(vessel.owner);
         List<Player> crew = captain ? vessel.crew() : List.of(player);
@@ -1390,7 +1404,7 @@ final class Boats implements Part, Deck, Listener {
         for (Player rider : crew) {
             game.angler(rider).ifPresent(Angler::reelIn);
             leaveSeat(rider);
-            toPort(rider);
+            ashore(rider, to);
         }
         if (captain) {
             scrap(vessel);
@@ -1411,11 +1425,33 @@ final class Boats implements Part, Deck, Listener {
         }
     }
 
-    /** The same with the bell of a player, see {@link Keepsakes}. */
-    void ring(Player player) {
-        home(player);
-        game.cheers().word(player, "", "<white>Dzwon zabrał Cię do <#ffc93c>Portu", 50);
-        Sounds.rang(player);
+    /**
+     * The bell of a player brings them to an island, with everybody in their boat, see {@link Keepsakes}.
+     *
+     * @param leaves is run when they really go: until the land there is loaded much can happen
+     */
+    void ring(Player player, Island to, Runnable leaves) {
+        if (to != Island.PORT) {
+            player.sendActionBar(Texts.text("<#8fe9ff>Płyniemy..."));
+        }
+        Isle.Dock pier = Ports.pier(to);
+        game.kept().around(pier.x(), pier.z(), 32, () -> {
+            if (game.journal(player).isEmpty()
+                    || busy(player)
+                    || fights(player)
+                    || lent.containsKey(player.getUniqueId())) {
+                return;
+            }
+            leaves.run();
+            if (aboard(player)) {
+                tow(player, to);
+            } else {
+                game.angler(player).ifPresent(Angler::reelIn);
+                ashore(player, to);
+            }
+            game.cheers().word(player, "", there(to, "<white>Dzwon zabrał Cię do <#ffc93c>Portu"), 50);
+            Sounds.rang(player);
+        });
     }
 
     /** Whether somebody in the boat of a player has a fish on the line, for whom everybody else has to wait. */
@@ -1549,12 +1585,18 @@ final class Boats implements Part, Deck, Listener {
     }
 
     private void toPort(Player player) {
-        Isle.Dock dock = Sea.docks().stream()
-                .filter(each -> each.island() == Island.PORT)
-                .findFirst()
-                .orElseThrow();
-        player.teleport(new Location(world, dock.x(), dock.y(), dock.z(), dock.yaw(), 10));
-        game.cheers().word(player, "", "<white>Holownik odstawił Cię do Portu", 50);
+        ashore(player, Island.PORT);
+    }
+
+    private void ashore(Player player, Island island) {
+        Isle.Dock dock = Ports.pier(island);
+        player.teleport(new Location(world, dock.x(), dock.y(), dock.z(), Ports.welcome(island), 8));
+        game.cheers().word(player, "", there(island, "<white>Holownik odstawił Cię do Portu"), 50);
+    }
+
+    /** What somebody reads who is brought to an island: a whole sentence with its name would lie over the board. */
+    private static String there(Island island, String port) {
+        return island == Island.PORT ? port : String.format("<#%06x>%s", island.colour, island.label);
     }
 
     /** Takes a boat out of the world. */

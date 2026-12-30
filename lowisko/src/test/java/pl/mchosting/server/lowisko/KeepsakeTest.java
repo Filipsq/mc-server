@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /** The house and the bell in the hotbar: who has them, where they lie, and how long the button has to be held. */
@@ -42,32 +43,36 @@ final class KeepsakeTest {
         assertEquals(Optional.of(Hotbar.BELL), Keepsake.BELL.slot(journal));
     }
 
+    /** Everything in the hotbar has a place of its own, so nothing ever comes or goes because of something else. */
     @Test
-    void theHornAndTheGoldenFishKeepTheirSlots() {
+    void theHornAndTheGoldenFishLieBesideThem() {
         Journal journal = grown();
         journal.wishes = 1;
-        assertEquals(Optional.of(Hotbar.HOME), Keepsake.HOME.slot(journal));
-        assertEquals(Optional.empty(), Keepsake.BELL.slot(journal));
         journal.skills.put(Skill.ROG, 1);
         assertTrue(journal.can(Skill.ROG));
-        assertEquals(Optional.empty(), Keepsake.HOME.slot(journal));
-        assertEquals(Optional.empty(), Keepsake.BELL.slot(journal));
-        journal.wishes = 0;
-        assertEquals(Optional.of(Hotbar.WISH), Keepsake.HOME.slot(journal), "home is worth more than the bell");
-        assertEquals(Optional.empty(), Keepsake.BELL.slot(journal));
-    }
-
-    /** The lessons ask for both of them, so there they always are. */
-    @Test
-    void whoeverStillLearnsHasThemInstead() {
-        Journal journal = new Journal();
-        Course.skip(journal, Course.Step.DZWON);
-        journal.wishes = 1;
-        journal.skills.put(Skill.ROG, 1);
+        assertTrue(Keepsake.yields(journal));
         assertEquals(Optional.of(Hotbar.HOME), Keepsake.HOME.slot(journal));
         assertEquals(Optional.of(Hotbar.BELL), Keepsake.BELL.slot(journal));
+        Set<Integer> slots = Set.of(
+                Hotbar.ROD,
+                Hotbar.BAIT,
+                Hotbar.BOAT,
+                Hotbar.MAP,
+                Hotbar.HOME,
+                Hotbar.BELL,
+                Hotbar.HORN,
+                Hotbar.WISH,
+                Hotbar.DOOR);
+        assertEquals(9, slots.size());
+    }
+
+    @Test
+    void whoeverStillLearnsDoesNotSeeThemYet() {
+        Journal journal = new Journal();
+        Course.skip(journal, Course.Step.DZWON);
+        assertFalse(Keepsake.yields(journal));
         journal.schooling.course().finish();
-        assertEquals(Optional.empty(), Keepsake.HOME.slot(journal));
+        assertTrue(Keepsake.yields(journal));
     }
 
     // ---- the button
@@ -87,6 +92,14 @@ final class KeepsakeTest {
         assertEquals(1, hold.seconds(159));
         assertEquals(0, hold.seconds(160));
         assertEquals(1, hold.done(400));
+    }
+
+    @Test
+    void oneClickIsNotAHeldButton() {
+        Hold hold = new Hold(130, 5);
+        assertTrue(hold.brief());
+        hold.click(9);
+        assertFalse(hold.brief());
     }
 
     @Test

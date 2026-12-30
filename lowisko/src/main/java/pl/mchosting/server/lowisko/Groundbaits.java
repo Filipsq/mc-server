@@ -190,7 +190,7 @@ final class Groundbaits implements Part {
             lore.add("");
             lore.add("<yellow>Prawy przycisk<white>: rzuć na wodę, daleko od brzegu");
             lore.add("<yellow>Lewy przycisk<white>: zmień zanętę");
-            lore.add("<gray>Nową kupisz u rybaka na wyspie.");
+            lore.add("<gray>Nową kupisz u wędkarza albo rybaka.");
             meta.lore(lore.stream().map(Texts::item).toList());
         });
         return item;
@@ -240,7 +240,7 @@ final class Groundbaits implements Part {
             Sounds.rod(player);
             tell(player, "<white>W ręce: " + journal.pantry.chosen.coloured());
         } else if (!journal.pantry.empty()) {
-            tell(player, "<yellow>To Twoja jedyna zanęta. <white>Inne kupisz u rybaka na wyspie.");
+            tell(player, "<yellow>To Twoja jedyna zanęta. <white>Inne kupisz u wędkarza albo rybaka.");
         }
         return true;
     }
@@ -267,7 +267,7 @@ final class Groundbaits implements Part {
         if (!pantry.ready()) {
             return Optional.of(
                     pantry.left(pantry.chosen) == 0
-                            ? "<yellow>Nie masz zanęty. <white>Kupisz ją u rybaka na wyspie."
+                            ? "<yellow>Nie masz zanęty. <white>Kupisz ją u wędkarza albo rybaka."
                             : "<yellow>" + thrower.label + " bierze " + thrower.portions + " porcje naraz.");
         }
         Location eye = player.getEyeLocation();
@@ -338,7 +338,7 @@ final class Groundbaits implements Part {
                             journal.pantry.thrower = Thrower.LODKA;
                             player.sendMessage(
                                     Texts.text(
-                                            "<green>Masz wszystkie zanęty i łódkę zanętową. <white>Inny sprzęt wybierzesz u rybaka."));
+                                            "<green>Masz wszystkie zanęty i łódkę zanętową. <white>Inny sprzęt wybierzesz u wędkarza."));
                         });
                     }
                     return 1;

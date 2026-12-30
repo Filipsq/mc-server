@@ -137,7 +137,9 @@ final class Journal {
             "mastery",
             "keel",
             "deck",
-            "dues");
+            "dues",
+            "travels",
+            "told");
 
     Purse purse = Purse.EMPTY;
 
@@ -285,6 +287,11 @@ final class Journal {
 
     /** What there is between the player and their {@link Crew}. */
     Dues dues = new Dues();
+
+    /** Whether the bell goes everywhere, and what that was paid with; see {@link Travel}. */
+    Optional<Travel.Paid> travels = Optional.empty();
+
+    final Set<Hint> told = EnumSet.noneOf(Hint.class);
 
     /** What that crew has bought. Not saved: the file of the crew knows it, see {@link Crews}. */
     Perks perks = Perks.NONE;
@@ -606,6 +613,8 @@ final class Journal {
         out.add("keel", keel.write());
         out.add("deck", rights.write());
         out.add("dues", dues.write());
+        travels.ifPresent(paid -> out.addProperty("travels", id(paid)));
+        out.add("told", ids(told));
         left.ifPresent(place -> {
             JsonObject at = new JsonObject();
             at.addProperty("x", place.x());
@@ -803,6 +812,8 @@ final class Journal {
         journal.rights = Rights.read(deck);
         Parts dues = new Parts(parts.object("dues"));
         journal.dues = Dues.read(dues);
+        journal.travels = parts.one("travels", Travel.Paid.class);
+        journal.told.addAll(parts.all("told", Hint.class));
         parts.repaired += races.repaired + tavern.repaired + animals.repaired + trade.repaired + keel.repaired;
         parts.repaired += deck.repaired + dues.repaired;
         for (Map.Entry<String, JsonElement> other : in.entrySet()) {

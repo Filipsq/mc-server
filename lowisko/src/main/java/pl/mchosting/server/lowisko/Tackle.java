@@ -78,6 +78,8 @@ final class Tackle implements Part {
                 && game.angler(player)
                         .filter(angler -> angler.busy() || angler.away())
                         .isEmpty()) {
+            // Nobody casts with one rod and catches with another.
+            game.angler(player).ifPresent(Angler::reelIn);
             hand(player, now);
             Sounds.rod(player);
             game.boats()
@@ -128,6 +130,7 @@ final class Tackle implements Part {
                 meta.setItemModel(model(hand.rod, hand.gold));
             }
         });
+        Bob.bait(item, hand.lure);
         return item;
     }
 

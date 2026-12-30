@@ -1,6 +1,7 @@
 package pl.mchosting.server.lowisko;
 
 import com.destroystokyo.paper.profile.PlayerProfile;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +35,11 @@ abstract class Window implements InventoryHolder {
 
     /** Where these begin in an inventory, after the hotbar. */
     private static final int OWN = 9;
+
+    /** The slots over a niche that begins in the second row, and the one that holds the big thing in it. */
+    private static final int[] NICHE = {9, 10, 11, 18, 19, 20, 27, 28, 29};
+
+    private static final int MIDDLE = 19;
 
     /** Pixels for the name, up to the shells. */
     static final int NAME = 100;
@@ -82,6 +88,22 @@ abstract class Window implements InventoryHolder {
     final boolean enough(long price) {
         refresh.price(price);
         return money() >= price;
+    }
+
+    /**
+     * A button that takes shells: green with the price, or grey and with what is still missing.
+     *
+     * @param about what one gets, told while there is enough for it
+     */
+    final Button buys(Button.Place place, String words, long price, List<String> about, Runnable action) {
+        boolean rich = enough(price);
+        return new Button(
+                place,
+                rich ? Button.Look.ZIELONY : Button.Look.SZARY,
+                words,
+                new Button.Cost(price, rich),
+                rich ? about : List.of("Brakuje jeszcze " + Words.lacking(price - journal.purse.shells()) + "."),
+                action);
     }
 
     /** Now and then while it is open. */
@@ -210,6 +232,15 @@ abstract class Window implements InventoryHolder {
         }
     }
 
+    /** Something big for the niche in the second row; its words are over all of it. */
+    final void niche(ItemStack big, Runnable action) {
+        for (int slot : NICHE) {
+            if (slot == MIDDLE || pictures) {
+                put(slot, slot == MIDDLE ? big : blank(big), action);
+            }
+        }
+    }
+
     /** The right button does something else than the left one here. */
     final void right(int slot, Runnable action) {
         others.put(slot, action);
@@ -260,6 +291,8 @@ abstract class Window implements InventoryHolder {
                 meta.setItemModel(new NamespacedKey("mchosting", model));
             }
         });
+        // The game would write over our words that a bag of its own is empty.
+        item.unsetData(DataComponentTypes.BUNDLE_CONTENTS);
         return item;
     }
 

@@ -354,13 +354,13 @@ final class TourTest {
         journal = at(Course.Step.POLOW);
         says("Ryby dla Karczmarza: 0 z 5", Tour.Goal.HERE, journal, Course.Step.POLOW, view(SEA, 0));
         journal = at(Course.Step.POWROT);
-        says("Wróć do domu: klawisz 7", Tour.Goal.HERE, journal, Course.Step.POWROT, view(SEA, 0));
+        says("Wróć do domu: klawisz 5", Tour.Goal.HERE, journal, Course.Step.POWROT, view(SEA, 0));
         says("Przytrzymaj prawy przycisk", Tour.Goal.HERE, journal, Course.Step.POWROT, view(SEA, Hotbar.HOME));
         journal = at(Course.Step.OBIAD);
         says("Zanieś ryby do tawerny", Tour.Goal.KARCZMARZ, journal, Course.Step.OBIAD, view(SETTLEMENT, 0));
         says("Kliknij „Oddaj ryby”", Tour.Goal.HERE, journal, Course.Step.OBIAD, window(Tour.Page.TAVERN));
         journal = at(Course.Step.DZWON);
-        says("Dzwon do Portu: klawisz 8", Tour.Goal.HERE, journal, Course.Step.DZWON, view(SETTLEMENT, 0));
+        says("Dzwon do Portu: klawisz 6", Tour.Goal.HERE, journal, Course.Step.DZWON, view(SETTLEMENT, 0));
     }
 
     private static Tour.View waits(Course.Now now, int hand, Tour.Own own) {
@@ -392,7 +392,7 @@ final class TourTest {
         says("Ryby na zupę żyją koło Portu", Tour.Goal.SEA, at(step), step, far);
         Tour.View ashore =
                 seen(ISLAND, Tour.Page.NONE, 0, Tour.Lies.FREE, Tour.Own.AWAY, false, false, false, false, 200);
-        says("Wróć do domu: klawisz 7", Tour.Goal.HERE, at(step), step, ashore);
+        says("Wróć do domu: klawisz 5", Tour.Goal.HERE, at(step), step, ashore);
     }
 
     /** In the boat of a friend nobody can steer, and a click with the own boat would only take them away. */
@@ -425,7 +425,7 @@ final class TourTest {
     void inTheSettlementOfOthers() {
         Tour.View abroad = with(view(SETTLEMENT, 0), false, true);
         says("Wpisz na czacie: /lowisko dom", Tour.Goal.HERE, at(Course.Step.DOM), Course.Step.DOM, abroad);
-        says("Wróć do domu: klawisz 7", Tour.Goal.HERE, at(Course.Step.AKWARIUM), Course.Step.AKWARIUM, abroad);
+        says("Wróć do domu: klawisz 5", Tour.Goal.HERE, at(Course.Step.AKWARIUM), Course.Step.AKWARIUM, abroad);
         // The market is the same everywhere.
         says("Rybak: tu sprzedasz ryby", Tour.Goal.RYBAK, at(Course.Step.RYBAK), Course.Step.RYBAK, abroad);
     }

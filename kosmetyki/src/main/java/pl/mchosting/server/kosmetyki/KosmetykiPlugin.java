@@ -90,6 +90,12 @@ public final class KosmetykiPlugin extends JavaPlugin implements Listener {
                                                             context.getSource().getExecutor());
                                                     return Command.SINGLE_SUCCESS;
                                                 }))
+                                                .then(Commands.literal("garderoba")
+                                                        .executes(context -> {
+                                                            shop.wardrobe((Player) context.getSource()
+                                                                    .getExecutor());
+                                                            return Command.SINGLE_SUCCESS;
+                                                        }))
                                                 .build(),
                                         "Sklep za mcoiny: stroje, czapki, aury, ozdoby i pety",
                                         List.of("sklep", "mcoin", "mcoiny")));

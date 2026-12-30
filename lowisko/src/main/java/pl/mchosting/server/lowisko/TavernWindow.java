@@ -176,7 +176,7 @@ final class TavernWindow extends Window {
         List<Integer> ready = ready();
         if (here && !ready.isEmpty()) {
             art.picture("szeroki_zielony", 107, 25);
-            RodWindow.price(art, 97, "Oddaj ryby", pays(ready), true);
+            Shelf.price(art, 97, "Oddaj ryby", pays(ready), true);
         } else {
             boolean goes = !here && journal.tavern.open() > 0;
             art.picture(goes ? "szeroki_niebieski" : "szeroki_szary", 107, 25);

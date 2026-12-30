@@ -26,8 +26,8 @@ import pl.mchosting.server.api.SidebarPanel.Picture;
 
 /**
  * The board on the right: shells and the fish on board, where the player is, the album of these waters and what bites here,
- * the rod, the boat, the map and the task of a new player or later the tavern, then the part shared by every game. The board the player had
- * before comes back when they leave.
+ * what the next rod and the next boat cost, the map and the task of a new player or later the tavern, then the part shared by every
+ * game. The board the player had before comes back when they leave.
  */
 final class Panel implements Part {
 
@@ -218,6 +218,66 @@ final class Panel implements Part {
         return reach == Reach.GLEBIA ? SidebarPanel.GOLD + "Tu wielkie ryby" : SidebarPanel.GREEN + "Tu dobre ryby";
     }
 
+    /** The next rod to fish for, see {@link Goals}; without one, and for whoever still learns, the rod in the hand. */
+    private static String rod(Journal journal, boolean pack) {
+        Rod next = journal.schooling.course().over() ? Goals.rod(journal).orElse(null) : null;
+        if (next == null) {
+            return SidebarPanel.row(
+                    SidebarPanel.icon(Icon.ROD, pack) + SidebarPanel.WHITE + journal.rod.label.replace("Wędka ", ""),
+                    pack);
+        }
+        if (Goals.reach(journal, next.price) != Goals.Reach.LATER && !RodShelf.sold(journal, next)) {
+            // There is enough for it, but the way to where it is sold is still to be found.
+            return SidebarPanel.labelled(
+                    Icon.ROD, SidebarPanel.GOLD + Travel.Stop.of(next.island).label, pack, "Wędka czeka:", "Wędka:");
+        }
+        return goal(journal, Icon.ROD, next.price, "Wędka", "na wędkę", "po wędkę", pack);
+    }
+
+    /** The next boat, or the part of it that comes next. */
+    private static String boat(Journal journal, boolean pack) {
+        Boat next = journal.schooling.course().over() ? Goals.boat(journal).orElse(null) : null;
+        if (next == null) {
+            return SidebarPanel.row(SidebarPanel.icon(Icon.BOAT, pack) + SidebarPanel.WHITE + journal.boat.label, pack);
+        }
+        long price = Keel.price(journal, next);
+        return Keel.next(journal, next)
+                .map(part -> goal(journal, Icon.BOAT, price, part, "na część", "po część", pack))
+                .orElseGet(() -> goal(journal, Icon.BOAT, price, "Łódka", "na łódkę", "po łódkę", pack));
+    }
+
+    /**
+     * What something costs, or that it is time to go back for it.
+     *
+     * @param enough what there are shells for: "na wędkę"
+     * @param back what the player goes back for as soon as the fish are sold: "po wędkę"
+     */
+    private static String goal(
+            Journal journal, Icon icon, long price, String what, String enough, String back, boolean pack) {
+        return switch (Goals.reach(journal, price)) {
+            case LATER ->
+                SidebarPanel.labelled(icon, SidebarPanel.GOLD + SidebarPanel.number(price), pack, what + " za", what);
+            case NOW ->
+                SidebarPanel.row(SidebarPanel.icon(icon, pack) + SidebarPanel.GREEN + "Stać Cię " + enough + "!", pack);
+            case WITH_FISH ->
+                SidebarPanel.row(SidebarPanel.icon(icon, pack) + SidebarPanel.GREEN + "Wracaj " + back + "!", pack);
+        };
+    }
+
+    /** What waits in the tree of skills, or how much of the sea is found when nothing does. */
+    private static String found(Journal journal, boolean pack) {
+        int points = Skills.points(journal);
+        return points > 0 && journal.schooling.course().over()
+                ? SidebarPanel.labelled(
+                        Icon.CLOVER,
+                        SidebarPanel.GREEN + points + " " + Words.form(points, "punkt", "punkty", "punktów"),
+                        pack,
+                        "Drzewko:",
+                        "")
+                : SidebarPanel.labelled(
+                        Icon.MAP, SidebarPanel.GREEN + Voyage.percent(journal) + "%", pack, "Odkryte morze", "Odkryte");
+    }
+
     /** The one thing to think of. Whoever still learns reads at the top of the screen what to do, and one thing at a time is enough. */
     private static Optional<String> todo(Journal journal) {
         if (!journal.schooling.course().over()) {
@@ -240,7 +300,7 @@ final class Panel implements Part {
      * The lines of the board, top first, in the frame shared by every game.
      *
      * @param bites see {@link #bites}
-     * @param errand the animal that waits for the player, see {@link Errand}; it takes the place of the map
+     * @param errand the animal that waits for the player, see {@link Errand}; it takes the place of the map and the tree
      */
     static List<String> lines(
             Journal journal,
@@ -272,12 +332,9 @@ final class Panel implements Part {
             waters(lines, journal, x, z, pack);
             lines.add(SidebarPanel.row(SidebarPanel.icon(Icon.NET, pack) + bites, pack));
         }
-        lines.add(SidebarPanel.row(
-                SidebarPanel.icon(Icon.ROD, pack) + SidebarPanel.WHITE + journal.rod.label.replace("Wędka ", ""),
-                pack));
-        lines.add(SidebarPanel.row(SidebarPanel.icon(Icon.BOAT, pack) + SidebarPanel.WHITE + journal.boat.label, pack));
-        lines.add(errand.orElseGet(() -> SidebarPanel.labelled(
-                Icon.MAP, SidebarPanel.GREEN + Voyage.percent(journal) + "%", pack, "Odkryte morze", "Odkryte")));
+        lines.add(rod(journal, pack));
+        lines.add(boat(journal, pack));
+        lines.add(errand.orElseGet(() -> found(journal, pack)));
         todo(journal).ifPresent(task -> lines.add(SidebarPanel.row(SidebarPanel.icon(Icon.STAR, pack) + task, pack)));
         lines.add(SidebarPanel.divider(pack));
         if (profile != null) {

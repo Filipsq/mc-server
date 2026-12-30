@@ -81,7 +81,7 @@ abstract class ShelfWindow<E extends Enum<E>> extends TabWindow {
     void remarks(WindowArt art) {}
 
     /** At most two lines about the chosen one, below the rows. */
-    abstract List<BoatWindow.Line> about();
+    abstract List<Shelf.Line> about();
 
     /** What the button says for one that has a place on the boat, and for one that waits for a place. */
     abstract String aboard();
@@ -134,7 +134,7 @@ abstract class ShelfWindow<E extends Enum<E>> extends TabWindow {
         art.text(WindowArt.Size.S, 132, 13, title(), WindowArt.GOLD);
         shelf(art);
         remarks(art);
-        List<BoatWindow.Line> about = about();
+        List<Shelf.Line> about = about();
         int[] tops = {176, 184};
         for (int i = 0; i < about.size(); i++) {
             art.text(

@@ -1,11 +1,13 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.IntStream;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -13,63 +15,168 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * The fish on board, to look at: whoever opens the inventory sees their {@link Bag} and everything that is in it, and below the bag
- * the ways to the trophies and to the statistics. As long as another window is open nothing of it is there: its picture reaches
- * down over the inventory, and they would lie on top of it.
+ * What a player sees in their own inventory: everything of the {@link Locker}, and beside the bag the dearest fish in it. A click opens
+ * the window about a thing. As long as a window is open nothing of it is there: its picture reaches down over the inventory, and they
+ * would lie on top of it.
  */
 final class Creel implements Part, Listener {
 
-    /** The slots of an inventory above the hotbar. The bag lies in the first one. */
-    private static final int FIRST = 9;
-
-    private static final int LAST = 35;
-
-    /** Below the bag. */
-    private static final int TROPHIES = FIRST + 9;
-
-    private static final int STATS = TROPHIES + 9;
-
-    /** All other slots, for the fish. */
-    private static final int[] FISH = IntStream.rangeClosed(FIRST, LAST)
-            .filter(slot -> slot != FIRST && slot != TROPHIES && slot != STATS)
-            .toArray();
-
     /** Ticks between two looks at what has changed. */
-    private static final int LOOK = 10;
+    private static final int LOOK = 20;
+
+    /** The plugin with the shop and the wardrobe of the whole network. */
+    private static final String SHOP = "MchostingKosmetyki";
+
+    /** Said once to everybody, in the middle of the screen. */
+    static final String NEWS = "Twój ekwipunek!";
+
+    /** What lies in the slots of a player, to build only anew what looks different. */
+    private static final class Shown {
+        private final boolean pictures;
+        private final Map<Locker, Tag> tags = new EnumMap<>(Locker.class);
+        private final ItemStack[] things = new ItemStack[Locker.LAST + 1];
+        private List<Object> fish = List.of();
+
+        private Shown(boolean pictures) {
+            this.pictures = pictures;
+        }
+    }
 
     private final LowiskoPlugin game;
-
-    /** What every player has seen the last time. */
-    private final Map<UUID, List<Object>> shown = new HashMap<>();
+    private final Map<UUID, Shown> shown = new HashMap<>();
 
     Creel(LowiskoPlugin game) {
         this.game = game;
     }
 
     @Override
+    public void join(Player player, Journal journal) {
+        put(player, journal, true);
+    }
+
+    @Override
     public void tick(Player player, Journal journal) {
-        if ((game.getServer().getCurrentTick() + player.getEntityId()) % LOOK != 0) {
-            return;
-        }
-        if (!own(player.getOpenInventory().getType())) {
-            // Whatever has changed until then is put in when it closes.
-            shown.remove(player.getUniqueId());
-            return;
-        }
-        List<Object> look = new ArrayList<>(journal.net);
-        look.add(journal.bag);
-        look.add(journal.room());
-        look.add(Shop.extra(journal));
-        look.add(player.hasResourcePack());
-        if (!look.equals(shown.put(player.getUniqueId(), look))) {
-            fill(player, journal);
+        // Whatever changes while a window is open is put in when it closes.
+        if ((game.getServer().getCurrentTick() + player.getEntityId()) % LOOK == 0
+                && own(player.getOpenInventory().getType())) {
+            put(player, journal, false);
+            if (journal.schooling.course().over()
+                    && !game.lessons().guides(player)
+                    && journal.told.add(Hint.EKWIPUNEK)) {
+                game.cheers()
+                        .say(
+                                player,
+                                "<#ffd36b><b>" + NEWS,
+                                "<white>Album, drzewko i sprzęt: klawisz <yellow><key:key.inventory>",
+                                100,
+                                Cheers.Size.BIG);
+            }
         }
     }
+
+    @Override
+    public void leave(Player player) {
+        shown.remove(player.getUniqueId());
+    }
+
+    /** The inventory of the player and no window. */
+    private static boolean own(InventoryType type) {
+        return type == InventoryType.CRAFTING || type == InventoryType.CREATIVE;
+    }
+
+    // ---------------------------------------------------------------- what lies there
+
+    /** @param all also what looks as before: something else was in the slots */
+    private void put(Player player, Journal journal, boolean all) {
+        boolean pictures = player.hasResourcePack();
+        Shown now = shown.get(player.getUniqueId());
+        if (now == null || now.pictures != pictures) {
+            now = new Shown(pictures);
+            shown.put(player.getUniqueId(), now);
+        }
+        ItemStack[] before = now.things.clone();
+        for (Locker place : Locker.values()) {
+            Tag tag = there(place) ? Tag.of(journal, place).orElse(null) : null;
+            if (!Objects.equals(tag, now.tags.put(place, tag))) {
+                now.things[place.slot] = tag == null ? null : item(tag, plain(journal, place), pictures);
+            }
+        }
+        fish(journal, now);
+        for (int slot = Locker.FIRST; slot <= Locker.LAST; slot++) {
+            if (all || before[slot] != now.things[slot]) {
+                player.getInventory().setItem(slot, now.things[slot]);
+            }
+        }
+    }
+
+    /** Whether there is somebody who opens what is behind it. */
+    private boolean there(Locker place) {
+        return place != Locker.SHOP && place != Locker.CLOTHES
+                || game.getServer().getPluginManager().isPluginEnabled(SHOP);
+    }
+
+    private static void fish(Journal journal, Shown now) {
+        List<Catch> fish = NetWindow.dearest(journal);
+        // The last place stands for all that have none of their own.
+        int places = fish.size() > Locker.FISH ? Locker.FISH - 1 : fish.size();
+        List<Object> look = new ArrayList<>(fish.subList(0, places));
+        look.add(fish.size());
+        look.add(Shop.extra(journal));
+        if (look.equals(now.fish)) {
+            return;
+        }
+        now.fish = look;
+        for (int i = 0; i < Locker.FISH; i++) {
+            now.things[Locker.slot(i)] = i < places
+                    ? NetWindow.fish(journal, now.pictures, fish.get(i), Tag.click("wszystkie Twoje ryby"))
+                    : i < fish.size() ? item(Tag.rest(fish.size() - i), Material.BUNDLE, now.pictures) : null;
+        }
+    }
+
+    private static ItemStack item(Tag tag, Material plain, boolean pictures) {
+        ItemStack item = Window.icon(
+                pictures && !tag.model().isEmpty(), "lowisko/" + tag.model(), plain, tag.name(), tag.lore());
+        if (!tag.tints().isEmpty()) {
+            Vessel.colour(item, tag.tints());
+        }
+        if (tag.shines()) {
+            item.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
+        }
+        if (tag.count() > 1) {
+            item.editMeta(meta -> meta.setMaxStackSize(99));
+            item.setAmount(Math.min(tag.count(), 99));
+        }
+        return item;
+    }
+
+    /** What stands for a thing without the pack. */
+    private static Material plain(Journal journal, Locker place) {
+        return switch (place) {
+            case BAG -> Material.BUNDLE;
+            case ROD, NEXT_ROD -> Material.FISHING_ROD;
+            case BOAT, NEXT_BOAT -> Material.OAK_BOAT;
+            case ALBUM -> Material.BOOK;
+            case TREE -> Material.TUBE_CORAL;
+            case TRAVEL -> Material.BELL;
+            case CLOTHES -> Material.LEATHER_CHESTPLATE;
+            // The same as in the hub and in all other games.
+            case SHOP -> Material.EMERALD;
+            case LURE -> Material.BREAD;
+            case GROUNDBAIT -> Groundbaits.material(journal.pantry.chosen);
+            case TROPHY -> Material.BONE;
+            case ANIMAL -> Material.CAT_SPAWN_EGG;
+            case STATS -> Material.PAPER;
+        };
+    }
+
+    // ---------------------------------------------------------------- windows over it
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     void onOpen(InventoryOpenEvent event) {
@@ -79,7 +186,7 @@ final class Creel implements Part, Listener {
                 && !own(event.getInventory().getType())
                 // These rows belong to our own windows, which fill them themselves.
                 && !(event.getInventory().getHolder(false) instanceof Window)) {
-            for (int slot = FIRST; slot <= LAST; slot++) {
+            for (int slot = Locker.FIRST; slot <= Locker.LAST; slot++) {
                 player.getInventory().setItem(slot, null);
             }
         }
@@ -90,104 +197,96 @@ final class Creel implements Part, Listener {
         // What a window has put there has to go before the player sees the inventory again.
         if (event.getReason() != InventoryCloseEvent.Reason.OPEN_NEW
                 && event.getPlayer() instanceof Player player
+                && game.isPlaying(player.getUniqueId())
                 && !own(event.getInventory().getType())) {
-            game.journal(player).ifPresent(journal -> fill(player, journal));
+            game.journal(player).ifPresent(journal -> put(player, journal, true));
         }
+    }
+
+    // ---------------------------------------------------------------- a click
+
+    /** Whether it is a player of ours who looks into their inventory. */
+    private boolean looks(InventoryView view) {
+        return view.getType() == InventoryType.CRAFTING
+                && game.isPlaying(view.getPlayer().getUniqueId());
     }
 
     @EventHandler
     void onClick(InventoryClickEvent event) {
-        if (!(event.getWhoClicked() instanceof Player player)
-                || event.getView().getType() != InventoryType.CRAFTING
-                || !player.getInventory().equals(event.getClickedInventory())) {
+        if (!looks(event.getView()) || !(event.getWhoClicked() instanceof Player player)) {
             return;
         }
-        TabWindow.Tab tab = switch (event.getSlot()) {
-            case TROPHIES -> TabWindow.Tab.TROFEA;
-            case STATS -> TabWindow.Tab.STATYSTYKI;
-            default -> null;
-        };
-        if (tab != null && game.isPlaying(player.getUniqueId())) {
+        // Nothing leaves its place here, not even into the four slots to craft something.
+        event.setCancelled(true);
+        if (!player.getInventory().equals(event.getClickedInventory())
+                || !event.getClick().isLeftClick() && !event.getClick().isRightClick()) {
+            return;
+        }
+        ItemStack thing = event.getCurrentItem();
+        Optional<Locker> place =
+                Locker.fish(event.getSlot()) >= 0 ? Optional.of(Locker.BAG) : Locker.at(event.getSlot());
+        if (place.isPresent() && thing != null && !thing.isEmpty()) {
             // The click has to be over first.
-            game.getServer().getScheduler().runTask(game, () -> game.trophies().show(player, tab));
+            game.getServer().getScheduler().runTask(game, () -> open(player, place.get()));
         }
     }
 
-    /** The inventory of the player and no window. */
-    private static boolean own(InventoryType type) {
-        return type == InventoryType.CRAFTING || type == InventoryType.CREATIVE;
-    }
-
-    @Override
-    public void leave(Player player) {
-        shown.remove(player.getUniqueId());
-    }
-
-    private static void fill(Player player, Journal journal) {
-        boolean pictures = player.hasResourcePack();
-        List<Catch> fish = NetWindow.dearest(journal);
-        player.getInventory().setItem(FIRST, bag(journal, pictures));
-        player.getInventory()
-                .setItem(
-                        TROPHIES,
-                        Window.icon(
-                                pictures,
-                                "lowisko/mala_trofeum_" + Trophy.CZASZKA_PIRATA.id(),
-                                Material.BONE,
-                                "<#ffd36b><b>Trofea i zwierzaki",
-                                List.of("<gray>Zobacz, co wisi na Twojej łódce", "<gray>i kto z Tobą pływa.")));
-        player.getInventory()
-                .setItem(
-                        STATS,
-                        Window.icon(
-                                pictures,
-                                "lowisko/statystyki",
-                                Material.PAPER,
-                                "<#ffd36b><b>Statystyki",
-                                List.of("<gray>Zobacz, ile masz szczęścia,", "<gray>prędkości i reszty.")));
-        boolean more = fish.size() > FISH.length;
-        for (int i = 0; i < FISH.length; i++) {
-            ItemStack item = null;
-            if (more && i == FISH.length - 1) {
-                item = rest(fish.size() - i, pictures);
-            } else if (i < fish.size()) {
-                item = NetWindow.fish(journal, pictures, fish.get(i));
-            }
-            player.getInventory().setItem(FISH[i], item);
+    @EventHandler
+    void onDrag(InventoryDragEvent event) {
+        if (looks(event.getView())) {
+            event.setCancelled(true);
         }
     }
 
-    private static ItemStack bag(Journal journal, boolean pictures) {
-        long worth =
-                journal.net.stream().mapToLong(fish -> Shop.pays(journal, fish)).sum();
-        List<String> lore = new ArrayList<>();
-        lore.add("<gray>Ryby: <white>" + journal.net.size() + " z " + journal.room());
-        lore.add("<gray>W plecaku <white>" + journal.bag.fish + "<gray>, w łódce <white>" + journal.hold(journal.boat));
-        if (worth > 0) {
-            lore.add("<gray>Razem warte <#ffc93c>" + Words.shells(worth));
+    private void open(Player player, Locker place) {
+        Journal journal = game.journal(player).orElse(null);
+        if (journal == null) {
+            return;
         }
-        lore.add(
-                journal.full()
-                        ? "<#ff8f7a>Pełno! Popłyń na wyspę do rybaka."
-                        : "<gray>Ryby sprzedasz rybakowi na wyspie.");
-        return Window.icon(
-                pictures,
-                "lowisko/plecak_" + journal.bag.id(),
-                Material.BUNDLE,
-                "<#ffd36b><b>" + journal.bag.label,
-                lore);
-    }
-
-    /** Stands for those that have no slot of their own. */
-    private static ItemStack rest(int count, boolean pictures) {
-        ItemStack item = Window.icon(
-                pictures,
-                "lowisko/plecak_" + Bag.WIADRO.id(),
-                Material.BUNDLE,
-                "<white>I jeszcze " + Words.fish(count),
-                List.of());
-        item.editMeta(meta -> meta.setMaxStackSize(99));
-        item.setAmount(Math.clamp(count, 1, 99));
-        return item;
+        // With a fish on the line there is no time to read.
+        if (game.angler(player).filter(Angler::busy).isPresent()) {
+            player.closeInventory();
+            game.boats().tell(player, "<yellow>Najpierw wyciągnij rybę.");
+            return;
+        }
+        journal.told.add(Hint.EKWIPUNEK);
+        switch (place) {
+            case CLOTHES -> player.performCommand("kosmetyki garderoba");
+            case SHOP -> player.performCommand("kosmetyki");
+            case BAG -> new NetWindow(game, player, journal, Counter.BAG, 0).open();
+            case ROD -> new RodWindow(game, player, journal, Counter.BAG, null, false).open();
+            case NEXT_ROD ->
+                new RodWindow(
+                                game,
+                                player,
+                                journal,
+                                Counter.BAG,
+                                Goals.rod(journal)
+                                        .or(() -> Goals.given(journal))
+                                        .orElse(null),
+                                false)
+                        .open();
+            case BOAT ->
+                BoatWindow.boats(game, player, journal, Counter.BAG, journal.boat)
+                        .open();
+            case NEXT_BOAT ->
+                BoatWindow.boats(
+                                game,
+                                player,
+                                journal,
+                                Counter.BAG,
+                                Goals.boat(journal)
+                                        .or(() -> Goals.deed(journal).map(deed -> deed.boat))
+                                        .orElse(journal.boat))
+                        .open();
+            case ALBUM -> AlbumWindow.here(game, player, journal).open();
+            case TREE -> new SkillWindow(game, player, journal, null, null).open();
+            case TRAVEL -> TravelWindow.of(game, player, journal).open();
+            case LURE -> new LureWindow(game, player, journal, Counter.BAG, null).open();
+            case GROUNDBAIT -> new GroundbaitWindow(game, player, journal, Counter.BAG, null, null).open();
+            case TROPHY -> game.trophies().show(player, TabWindow.Tab.TROFEA);
+            case ANIMAL -> game.trophies().show(player, TabWindow.Tab.ZWIERZAKI);
+            case STATS -> game.trophies().show(player, TabWindow.Tab.STATYSTYKI);
+        }
     }
 }

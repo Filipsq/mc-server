@@ -6,9 +6,29 @@ Gra nazywa się „Jak złowić Lewiatana” (nazwa od Fiqa z 26.12.2026, wcześ
 
 ## Na czym polega gra
 
-Łowisz ryby, sprzedajesz je za muszelki, kupujesz lepszą wędkę i łódkę, a łódką dopływasz tam, gdzie ryby są więcej warte. Zabierzesz tylko tyle ryb, ile zmieści plecak i ładownia łódki, a sprzedasz je rybakowi na wyspie. Biletów nie ma: na każdą wyspę płynie się samemu. Co pół godziny na morzu jest event, na wyspach leżą zakopane skarby, a za muszelki rośnie własny dom z akwarium. Muszelki zdobywa się tylko grą, za mcoiny nic tu nie kupisz.
+Łowisz ryby, sprzedajesz je za muszelki, kupujesz lepszą wędkę i łódkę, a łódką dopływasz tam, gdzie ryby są więcej warte. Zabierzesz tylko tyle ryb, ile zmieści plecak i ładownia łódki, a sprzedasz je rybakowi na wyspie. Biletów nie ma: na każdą wyspę płynie się samemu. Co pół godziny na morzu jest event, na wyspach leżą zakopane skarby, a za muszelki rośnie własny dom z akwarium. Muszelki zdobywa się tylko grą. Za mcoiny jest tu jedna rzecz, a można ją mieć też za muszelki: [podróże dzwonem](#powroty-i-podróże) na odkryte wyspy.
 
-Na pasku są: wędka (1), łódka (3), mapa morza (4), album (5), drzewko postaci (6) i drzwi do huba (9). Między nimi pojawiają się z czasem zanęta (2), róg (7) i Złota Rybka (8), a dopóki ich nie ma, w tych miejscach leżą „Powrót do domu” (7) i „Dzwon do Portu” (8). Kto otworzy ekwipunek, widzi swój plecak i wszystkie ryby, które w nim ma (`Creel`). Gdy otwarte jest okno gry, ryb tam przez ten czas nie ma, bo leżałyby na obrazkach okna. Do huba wraca się drzwiami, komendą `/lowisko wyjdz` albo `/spawn`. Postęp zapisuje się sam.
+Na pasku są: wędka (1), łódka (3), mapa morza (4) i drzwi do huba (9). Z czasem dochodzą zanęta (2), „Powrót do domu” (5), „Dzwon do Portu” (6), róg (7) i Złota Rybka (8) (`Hotbar`). Album, drzewko i cały sprzęt leżą w [ekwipunku](#ekwipunek), pod klawiszem E. Do huba wraca się drzwiami, komendą `/lowisko wyjdz` albo `/spawn`. Postęp zapisuje się sam.
+
+## Ekwipunek
+
+Po otwarciu ekwipunku widać wszystko, co gracz ma i czego używa. Najechanie myszką mówi, co ta rzecz daje, a klik otwiera okno o niej (`Creel`, miejsca w `Locker`, napisy w `Tag`).
+
+| Gdzie | Co tam leży |
+|---|---|
+| Pierwszy rząd | plecak, a obok osiem najcenniejszych ryb; klik pokazuje wszystkie, z ceną każdej |
+| Drugi rząd | wędka i łódka, album, drzewko, „Podróże”, strój z garderoby i sklep mcoin |
+| Ostatni rząd, po lewej | przynęta na haczyku i zanęta: co dają i ile jej zostało |
+| Ostatni rząd, na środku | trofeum i zwierzak z łódki, a kto ich nie ma, widzi cień i czyta, skąd się biorą |
+| Ostatni rząd, po prawej | następna wędka, następna łódka i statystyki |
+
+- **Czy już wracać?** Przy następnej wędce i łódce jest cena, a niżej jedno z trzech: „Stać Cię!”, „Wracaj! Sprzedaj ryby i Cię stać.” albo ile muszelek jeszcze brakuje (`Goals`). To samo mówi tablica z boku, a gdy pierwszy raz na coś wystarczy, na środku ekranu pojawia się „Stać Cię!” (`Lookout`). Przy łódce kupowanej po części liczy się następna część.
+- **Porównanie od razu.** Zielone liczby są lepsze niż teraz, czerwone gorsze.
+- **Zmieniać można wszędzie, kupować u sprzedawcy.** W oknach otwartych z ekwipunku bierze się inną wędkę, łódkę albo przynętę, a przy nowych rzeczach jest napisane, kto je sprzedaje (`Counter`).
+- Drzewko świeci i pokazuje liczbę, gdy są punkty do wydania.
+- Gdy otwarte jest okno gry, rzeczy z ekwipunku na ten czas znikają, bo leżałyby na jego obrazku. Z rybą na żyłce nic się nie otwiera.
+- Strój i sklep mcoin otwierają komendy `/kosmetyki garderoba` i `/kosmetyki`. Bez pluginu kosmetyków tych dwóch miejsc nie ma.
+- Po samouczku każdy dostaje raz napis „Twój ekwipunek!” z klawiszem. Kto zajrzał tam wcześniej sam, już go nie widzi (`Hint`).
 
 ## Samouczek nowego gracza
 
@@ -38,7 +58,11 @@ Dalej uczy już sama gra (`Schooling`):
 - **„Kliknij prawym”** przy braniu jest duże przez pierwszych 10 zaciętych ryb (szybkie zacięcie liczy się za dwie), potem małe na dole, a od 25 znika i zostaje plusk. Kto przegapi dwa brania z rzędu, widzi małą podpowiedź jeszcze przy trzech, po trzech przegapionych wraca duża.
 - **Nowy ruch w walce czeka na gracza** (`Tussle.stands`): dopóki ktoś ani razu nie poszedł za danym znakiem, czas stoi, obok znaku jeździ narysowana myszka i jest napisane „Rusz MYSZKĄ w prawo”. Kto naciska A albo D, czyta „Nie klawisze! MYSZKA!”. Po trzech dobrych ruchach napis znika na stałe.
 
-**Powroty** (`Keepsakes`, `Keepsake`): „Powrót do domu” jest od pierwszego domu, „Dzwon do Portu” od końca samouczka. Przytrzymuje się prawy przycisk: 3 sekundy do domu, 6,5 do Portu. Działają z każdego miejsca, ale nie w walce, w wyścigu ani pod wodą. Na morzu z rybami holownik bierze swoją część, tak jak przy kliknięciu łódką, i dopiero wtedy, gdy gracz naprawdę rusza. Do pierwszego dania dla Karczmarza powrót z najwyżej 12 rybami jest za darmo (`Course.goesFree`). Róg i Złota Rybka mają pierwszeństwo do swoich miejsc na pasku, ale dopiero po samouczku.
+### Powroty i podróże
+
+„Powrót do domu” (klawisz 5) jest od pierwszego domu, „Dzwon do Portu” (6) od końca samouczka (`Keepsakes`, `Keepsake`). Przytrzymuje się prawy przycisk: 3 sekundy do domu, 6,5 do Portu. Działają z każdego miejsca, ale nie w walce, w wyścigu ani pod wodą. Na morzu z rybami holownik bierze swoją część, tak jak przy kliknięciu łódką, i dopiero wtedy, gdy gracz naprawdę rusza. Do pierwszego dania dla Karczmarza powrót z najwyżej 12 rybami jest za darmo (`Course.goesFree`).
+
+**Podróże** (`Travel`, okno `TravelWindow`): dzwon można nauczyć drogi na wszystkie wyspy, które gracz już zna. Kupuje się to raz i na zawsze, za 100 000 muszelek albo za 200 mcoinów, i dopiero po odkryciu trzech wysp (Port też się liczy). Okno otwiera „Podróże” w ekwipunku albo lewy przycisk z dzwonem w ręce, a po zakupie także krótki klik prawym. Klik w obrazek wyspy wkłada dzwon do ręki, a potem trzeba go przytrzymać, tak jak zawsze. Gracz staje na pomoście, twarzą do sprzedawców (`Ports.welcome`), a następny raz dzwon znowu prowadzi do Portu. Kto zapłacił mcoinami, ma podróże także po pełnym resecie, bo zapisane są na graczu, a nie w dzienniku (`Keepsakes.PAID`).
 
 ## Jak się łowi
 
@@ -169,7 +193,7 @@ Podczas eventu przy brzegu też biorą dobre ryby.
 
 ### Zanęty
 
-Zanętę kupuje się u rybaka (`GroundbaitWindow`), po 5 porcji, i rzuca na wodę prawym przyciskiem. Lewy przycisk zmienia rodzaj. Tam, gdzie spadnie, woda świeci od spodu kolorem zanęty, a brzeg znaczy przerywana linia piany: każdy, kto wrzuci w to koło spławik, ma lepsze ryby, także koledzy (`Groundbait`, `Patch`, `Groundbaits`). Jeden gracz może mieć jedno kółko naraz. Zanęta działa tylko na otwartym morzu i w głębinie.
+Zanętę kupuje się u wędkarza (zakładka „Zanęta”) albo u rybaka (`GroundbaitWindow`), po 5 porcji, i rzuca na wodę prawym przyciskiem. Lewy przycisk zmienia rodzaj. Tam, gdzie spadnie, woda świeci od spodu kolorem zanęty, a brzeg znaczy przerywana linia piany: każdy, kto wrzuci w to koło spławik, ma lepsze ryby, także koledzy (`Groundbait`, `Patch`, `Groundbaits`). Jeden gracz może mieć jedno kółko naraz. Zanęta działa tylko na otwartym morzu i w głębinie.
 
 | Zanęta | Szczęście | Szybsze branie | Duże ryby | Cena porcji | Najlepsza koło |
 |---|---|---|---|---|---|
@@ -243,8 +267,8 @@ Na każdej wyspie jest też coś, co pokazuje, że żyje (`Breath`, najwyżej ra
 - **Koniec mapy** (`Edge`). Na skraju morza prąd sam odwraca łódkę i wzrok kapitana, a napis „Koniec mapy!” mówi, w którą stronę są wyspy. Dawniej dziób stał w miejscu, dopóki gracz trzymał W, i wyglądało to, jakby gra się zacięła.
 - **Klik zawsze należy do wędki.** Od rzutu do wyciągnięcia żyłki ręce nie sięgają niczego innego: ani cudzej łódki, ani zwierzaka, ani skrzyni na pomoście (`Hands`). Kto siedzi w łódce, nie może kliknąć żadnej innej łódki, więc da się rzucić także tuż obok sąsiada (`Boats.sits`).
 - Łowi się z pokładu tak samo jak z brzegu. Łódka stoi, dopóki żyłka jest w wodzie.
-- Szkutnik sprzedaje pięć ulepszeń: Napęd, Ładownia z lodem, Latarnia, Echosonda i Wyciągarka (`Upgrade.java`). Widać je na łódce i zostają po zmianie łódki na lepszą.
-- **Chorągiewka na spławiku** (`Pennant`): z ośmiu większych łódek burta zasłania spławik, więc stoi na nim wysoka pomarańczowa chorągiewka. Widzi ją tylko ten, kto łowi. Kołysze się, gdy nic nie bierze, i nurkuje przy braniu.
+- Szkutnik sprzedaje pięć ulepszeń: Napęd, Ładownia z lodem, Latarnia, Echosonda i Wyciągarka (`Upgrade.java`). Widać je na łódce i zostają po zmianie łódki na lepszą. Latarnia: mapa odkrywa się szerzej, o połowę na każdym poziomie (`Voyage.sight`). Echosonda: strzałka nad paskiem prowadzi do wielkiej ryby i dzwoni tym szybciej, im bliżej; sięga na 130 kratek za każdy poziom, a od drugiego mówi też, jaka to ryba (`Instruments`).
+- **Chorągiewka na spławiku** (`Pennant`): z ośmiu większych łódek burta zasłania spławik, więc stoi na nim wysoka pomarańczowa chorągiewka. Widzi ją tylko ten, kto łowi. Kołysze się, gdy nic nie bierze, i nurkuje przy braniu. Pozostali widzą tam zwykły spławik.
 - **Parowiec i Fregatę buduje się po kawałku** (`Keel`): kadłub, kocioł i komin albo kadłub, pokład, maszty i żagle. Każda część kosztuje tyle samo i zostaje na zawsze, a w oknie szkutnika widać, jak łódka rośnie. Z ostatnią częścią można wypływać. Zwykły gracz czeka przez to przed Fregatą na następny zakup najwyżej około pół godziny.
 
 ### Co umie tylko jedna łódka
@@ -269,7 +293,7 @@ Każda łódka z silnikiem ma swój głos (`Engine`): ponton stuka jak mały sil
 
 ### U szkutnika
 
-Okno szkutnika (`BoatWindow`) ma cztery zakładki: Łódki, Motorówki, Statki (`Boat.Kind`) i Dodatki, czyli ulepszenia. Na półce jest najwyżej dziewięć łódek. Okno samo otwiera się na najlepszej łódce, na którą już stać, a gdy na żadną nie stać, na tej, którą się pływa. Kto ma tylko tratwę, widzi od razu następną, czyli Łódź Wiosłową (`BoatWindow.first`). Przy każdej łódce widać duży obrazek, prędkość, załogę, ładownię, wody i cenę, a na dolnej tabliczce to, co umie tylko ona (`Trait`), i na ile wysp dopłynie. Przy Napędzie, Ładowni i Wyciągarce są liczby: ile dają teraz i ile da następny poziom. Guzik „Maluj” jest szary, dopóki łódki nie masz.
+Okno szkutnika (`BoatWindow`) ma cztery zakładki: Łódki, Motorówki, Statki (`Boat.Kind`) i Dodatki, czyli ulepszenia. Na półce jest najwyżej dziewięć łódek. Okno samo otwiera się na najlepszej łódce, na którą już stać, a gdy na żadną nie stać, na tej, którą się pływa. Kto ma tylko tratwę, widzi od razu następną, czyli Łódź Wiosłową (`BoatWindow.first`). Przy każdej łódce widać duży obrazek, cenę i cztery liczby obok tych z obecnej łódki (`Specs`): prędkość w węzłach, taką samą jak na pasku podczas pływania, miejsca dla osób, ładownię i na ile wysp dopłynie. Zielone to więcej niż teraz, czerwone mniej, a od dwóch razy szybszej jest „×2,1” zamiast procentów. Pięć obrazków wysp (latarnia, koral, góra lodowa, wulkan, świątynia) mówi, dokąd dopłynie. Na dolnej tabliczce jest to, co umie tylko ona (`Trait`). Przy każdym ulepszeniu jest liczba: ile daje teraz i ile da następny poziom (`BoatWindow.gains`). Guzik „Maluj” jest szary, dopóki łódki nie masz.
 
 Trzech łódek nie da się kupić. Stoją na półce jako cień z kłódką i jest przy nich napisane, jak je zdobyć (`Deed`):
 
@@ -332,7 +356,9 @@ Gdy zmieni się prędkość Motorówki albo trasa, `TrackTest` pokaże nowy czas
 
 ## Wędki
 
-Trzy wędki sprzedaje wędkarz na każdej wyspie (Port ma jeszcze Bambusową na start i patyk). Każda oprócz pierwszych trzech ma własną moc (`Power.java`, liczy ją `Knack`). Droższa wędka zarabia u zwykłego gracza zawsze więcej niż tańsza z tej samej wyspy.
+Okno wędkarza ma trzy zakładki: Wędki, Przynęta i Zanęta (`TackleWindow`). W zakładce „Wędki” leżą zawsze wszystkie 20, od patyka do nagród (`RodShelf`), więc od pierwszego dnia widać, do czego się dąży. Rama karty mówi, co to za wędka: złota jest w ręce, zielona już kupiona, niebieska następna, kłódka czeka na odkrycie wyspy. Wybrana jest duża na górze: szybkość, szczęście, kontrola, udźwig i moc, a zielony i czerwony kawałek paska to różnica do wędki w ręce.
+
+Każda wyspa ma trzy swoje wędki (Port jeszcze Bambusową na start i patyk). Wędkarz na każdej wyspie sprzedaje wszystkie z tych, które gracz już odkrył. Każda oprócz pierwszych trzech ma własną moc (`Power.java`, liczy ją `Knack`). Droższa wędka zarabia u zwykłego gracza zawsze więcej niż tańsza z tej samej wyspy.
 
 | Wędka | Wyspa | Cena | Szybkość / szczęście / kontrola | Moc |
 |---|---|---|---|---|
@@ -368,7 +394,7 @@ Mistrzowską wędkę można pozłocić w oknie wędek (`RodWindow`). Kosztuje to
 
 ### Przynęta
 
-Przynętę kupuje się u wędkarza (okno wędek, przycisk „Przynęta”), za muszelki, po kolei. Nie zużywa się. Widać ją na wędce („Na haczyku: Ser Śmierdziuszek”) i po kolorze plusku przy zarzucaniu (`Lure`).
+Przynętę kupuje się u wędkarza (zakładka „Przynęta”), za muszelki, po kolei. Nie zużywa się. Widać ją pod spławikiem na wędce, na wodzie i po kolorze plusku przy zarzucaniu (`Lure`).
 
 | Przynęta | Cena | Krótsze czekanie na branie | Szczęście | Szansa na cięższe ryby |
 |---|---|---|---|---|
@@ -396,6 +422,7 @@ Gracz ma poziom, widać go na pasku doświadczenia. XP dostaje za ryby (im rzads
 - W końcu można mieć wszystko, więc nie ma złych wyborów i nic nie trzeba cofać.
 - Życzenia Złotej Rybki (`Wish`): muszelki, XP albo ryba, której brakuje w albumie na tych wodach.
 - Kto grał przed drzewkiem, dostaje XP za to, co już zrobił (`Practice.before`).
+- Drzewko leży w ekwipunku. Gdy są punkty do wydania, świeci i ma na sobie ich liczbę.
 - Nazwy, opisy i liczby są w `Skill.java`, zasady w `Skills.java`, okno w `SkillWindow.java`, a jego obrazki robi `resourcepack/lowisko_skills.py`.
 
 ## Wielkie ryby
@@ -672,7 +699,7 @@ Dla kodu: `Archipelago` trzyma listę miejsc i ich skały, `Outpost` budynki, `S
 
 ## Album i klaser
 
-Album (`AlbumWindow`) ma dziewięć zakładek: pięć wysp, „Ryby z eventów”, „Wielkie i pradawne ryby” (`GiantsWindow`, na dole stoi sześć najrzadszych), odkryte miejsca (`PlacesWindow`) i skarby. Strony z rybami rysuje `PageWindow`.
+Album (`AlbumWindow`) leży w ekwipunku, a u kronikarza można go obejrzeć na wyspie. Ma dziewięć zakładek: pięć wysp, „Ryby z eventów”, „Wielkie i pradawne ryby” (`GiantsWindow`, na dole stoi sześć najrzadszych), odkryte miejsca (`PlacesWindow`) i skarby. Strony z rybami rysuje `PageWindow`.
 
 **Klaser** to zbieranie każdej ryby w pięciu wersjach (`Version`): zwykłej, błyszczącej, lodowej, złotej i widmowej. Razem 132 ryby razy 5, czyli 660.
 
@@ -819,9 +846,9 @@ Zwykła godzina gry to około 4 linijek na czacie (`Calls`, `Cheers`). Napisy cz
 
 Każdy sprzedawca ma własną postać, która coś robi: Rybak w czerwonej czapce podrzuca rybę, a ona pluje mu wodą w twarz, Wędkarzowi z wędkami na plecach ryba wygląda z kosza (jak powstają: [postacie.md](postacie.md)). Napis nad głową nigdy nie wchodzi w dach straganu: `Nameplate` sprawdza prawdziwe kształty klocków i gdy nad głową nie ma miejsca, wysuwa go przed daszek. Pilnuje tego `NameplateTest` dla każdego stoiska na morzu i w osadzie.
 
-Okna z cenami same liczą muszelki na nowo (`Refresh`). Gdy w tym czasie zacznie wystarczać na coś z półki, słychać cichy dzwonek i guzik zmienia się bez klikania.
+Okna z cenami same liczą muszelki na nowo (`Refresh`). Guzik kupowania (`Window.buys`) jest zielony z ceną, gdy muszelek starcza. Gdy brakuje, jest szary, a po najechaniu pisze, ile jeszcze („Brakuje jeszcze 1 300 muszelek”). Gdy w tym czasie zacznie wystarczać na coś z półki, słychać cichy dzwonek i guzik zmienia się bez klikania.
 
-Rybak skupuje ryby (`NetWindow`), sprzedaje plecaki (`BagWindow`) i zanęty (`GroundbaitWindow`), wędkarz sprzedaje wędki i przynętę (`RodWindow`, `LureWindow`), szkutnik łódki i ulepszenia, a obok maluje się łódkę (`BoatWindow`, `PaintWindow`), kronikarz pokazuje album (`AlbumWindow`), ten sam, co na pasku. Pirat na tratwie sprzedaje mapy skarbów (`PirateWindow`), a Gospodarz osady na pomoście w Porcie prowadzi do własnego domu (`HomeWindow`). Wszyscy oprócz Pirata mają też stragany na rynku każdej osady, w której ktoś jest (`Market`), a w tawernie obok gotuje Karczmarz (`TavernWindow`). Tablica z boku (`Panel`) pokazuje, ile jest ryb i ile się zmieści, co tu bierze, i podpowiada następny cel. Droższej rzeczy, na którą nie stać, sklep nie chowa: pisze na czerwono, ile muszelek jeszcze brakuje. Pierwsze pięć zadań (`Tasks.First`) uczy gry: złów 3 ryby, sprzedaj ryby, wypłyń na morze (za to 3 porcje Okruszków), rzuć zanętę, odkryj 7 gatunków (za to Wędka Bambusowa).
+Rybak skupuje ryby (`NetWindow`), sprzedaje plecaki (`BagWindow`) i zanęty (`GroundbaitWindow`), wędkarz sprzedaje wędki, przynętę i też zanęty (`RodWindow`, `LureWindow`), szkutnik łódki i ulepszenia, a obok maluje się łódkę (`BoatWindow`, `PaintWindow`), kronikarz pokazuje album (`AlbumWindow`), ten sam, co w [ekwipunku](#ekwipunek). Pirat na tratwie sprzedaje mapy skarbów (`PirateWindow`), a Gospodarz osady na pomoście w Porcie prowadzi do własnego domu (`HomeWindow`). Wszyscy oprócz Pirata mają też stragany na rynku każdej osady, w której ktoś jest (`Market`), a w tawernie obok gotuje Karczmarz (`TavernWindow`). Tablica z boku (`Panel`) pokazuje, ile jest ryb i ile się zmieści, co tu bierze, i podpowiada następny cel. Droższej rzeczy, na którą nie stać, sklep nie chowa: pisze na czerwono, ile muszelek jeszcze brakuje. Pierwsze pięć zadań (`Tasks.First`) uczy gry: złów 3 ryby, sprzedaj ryby, wypłyń na morze (za to 3 porcje Okruszków), rzuć zanętę, odkryj 7 gatunków (za to Wędka Bambusowa).
 
 Kto stoi na wyspie i nie wie, co dalej, ma nad paskiem jedną linijkę (`Signpost`): najpierw jak zarzucić wędkę, potem strzałkę „Rybak 52 m”, potem jak wziąć łódkę i kto zabierze do tawerny. Znikają same, gdy przestają być potrzebne. Nowi gracze stają na pomoście obok siebie, a nie w sobie (`LowiskoPlugin.arrival`).
 
@@ -843,7 +870,7 @@ Skrypty uruchamiaj w tej kolejności, bo późniejsze korzystają z gotowych mod
 
 1. `python3 resourcepack/lowisko.py`: ryby (rzeźby w `lowisko_fish*.py`, dziesięć nowszych w `lowisko_fish_rzadkie.py`, najrzadsze w `lowisko_fish_pradawne.py`), pasek holu i światła wyjścia z wody. Każda strona albumu ma jedną wspólną paletę 16 na 16 kolorów, a mutacja to ta sama ryba z inną paletą. Cień ryby to ten sam model z jedną barwą, a jak jest jasny, mówi mu serwer (`cien_<ryba>_cialo` i `_ogon`, barwa w `custom_model_data`).
 2. `python3 resourcepack/lowisko_boats.py`: łódki z ulepszeniami i plik `lodki.json` (miejsca do siedzenia i ruchome części). Same łódki są w `lowisko_boats_first.py`, `lowisko_boats_fast.py` i `lowisko_boats_ships.py`.
-3. `python3 resourcepack/lowisko_rods.py`: wędki (kij, kołowrotek i ozdoby z klocków w `lowisko_rods_kit.py`), a potem `python3 resourcepack/lowisko_gold.py`: ich złote wersje, ten sam model z inną paletą.
+3. `python3 resourcepack/lowisko_rods.py`: wędki (kij, kołowrotek i ozdoby z klocków w `lowisko_rods_kit.py`) i ten sam spławik osobno, na wodę (`splawik_<wędka>`). Przynęta pod spławikiem to mały model `haczyk_maly_<przynęta>`, wybiera go napis w `custom_model_data`. Zwykły spławik z gry jest w paczce pusty (`fishing_hook.png`), bo zamiast niego widać własny. Potem `python3 resourcepack/lowisko_gold.py`: złote wersje wędek i spławików, te same modele z inną paletą.
 4. `python3 resourcepack/lowisko_giants.py`: wielkie ryby, ich cienie (ciemne w dzień, świecące w nocy, też z barwą w `custom_model_data`) i plik `wielkie.json` (ruch części).
 5. `python3 resourcepack/lowisko_events.py`: rzeczy z eventów (galeon, ogień, mewy, złote ryby, gwiazdy, wir, słupy światła), kółka zanęt i ptaków oraz srebrne ryby, wszystkie z jedną paletą. Głębokość i szerokość leja są zapisane i tu, i w `Funnel.java`; muszą być takie same. Kolory słabsze niż 26 z 255 gra pomija, więc nie ma sensu ich rysować.
 6. `python3 resourcepack/lowisko_race.py`: bramki, boje, strzałki i medale wyścigów oraz chorągiewka na spławik.
@@ -853,7 +880,7 @@ Skrypty uruchamiaj w tej kolejności, bo późniejsze korzystają z gotowych mod
 10. `python3 resourcepack/lowisko_boats_stands.py`: gdzie na każdej łódce może stanąć postać, którędy tam wbiega, skąd patrzy kamera i co łódka zasłania z każdego siedzenia (`miejsca.json`). Puść po każdej zmianie modelu łódki.
 11. `python3 resourcepack/lowisko_trophies.py`: trofea, czaszki i ich miejsca na łódkach, razem z miejscami zwierzaków (`trofea.json`). Miejsce zwierzaka nie może zasłaniać widoku kapitanowi, a trofea nie mogą wchodzić w kadłub. Też puść po zmianie modelu łódki.
 12. `python3 resourcepack/lowisko_animals.py`: zwierzaki, to, na czym dryfują, i `zwierzaki.json` (gdzie się zgina szyja i ogon).
-13. `python3 resourcepack/lowisko_windows.py`: ramy, przyciski i litery wszystkich okien, także okna „Moja łódka” (`lowisko_stats.py`) i wymiany (`lowisko_barter.py`). Każda wysokość liter i obrazków musi być wypisana w `TOPS` albo przy obrazku, bo w czcionce wysokość jest częścią znaku. Potem `python3 resourcepack/lowisko_bubble.py`: dymek zwierzaka (korzysta z liter okien).
+13. `python3 resourcepack/lowisko_windows.py`: ramy, przyciski i litery wszystkich okien, także okna „Moja łódka” (`lowisko_stats.py`), wymiany (`lowisko_barter.py`) i podróży (`lowisko_travel.py`). Każda wysokość liter i obrazków musi być wypisana w `TOPS` albo przy obrazku, bo w czcionce wysokość jest częścią znaku. Potem `python3 resourcepack/lowisko_bubble.py`: dymek zwierzaka (korzysta z liter okien).
 14. `python3 resourcepack/lowisko_slip.py`: obrazki łódek budowanych po kawałku.
 15. `python3 resourcepack/lowisko_maly.py`: lżejszy mały Lewiatan. Zawsze na końcu, bo skrypt drzewka zapisuje cięższego.
 

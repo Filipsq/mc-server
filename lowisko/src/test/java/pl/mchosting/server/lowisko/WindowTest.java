@@ -158,26 +158,33 @@ final class WindowTest {
     void theShops() {
         for (Journal journal : players()) {
             for (Boat boat : Boat.values()) {
-                paint(BoatWindow.boats(null, PLAYER, journal, boat));
-            }
-            for (Lure lure : Lure.values()) {
-                paint(new LureWindow(null, PLAYER, journal, lure, null));
+                paint(BoatWindow.boats(null, PLAYER, journal, Counter.SHOP, boat));
+                paint(BoatWindow.boats(null, PLAYER, journal, Counter.BAG, boat));
             }
             for (Bag bag : Bag.values()) {
                 paint(new BagWindow(null, PLAYER, journal, bag, null));
             }
-            for (Groundbait kind : Groundbait.values()) {
-                paint(new GroundbaitWindow(null, PLAYER, journal, kind, null, null));
+            for (Counter counter : List.of(Counter.SHOP, Counter.BAG)) {
+                for (Rod rod : Rod.values()) {
+                    paint(new RodWindow(null, PLAYER, journal, counter, rod, false));
+                    paint(new RodWindow(null, PLAYER, journal, counter, rod, true));
+                }
+                for (Lure lure : Lure.values()) {
+                    paint(new LureWindow(null, PLAYER, journal, counter, lure));
+                }
+                for (Groundbait kind : Groundbait.values()) {
+                    paint(new GroundbaitWindow(null, PLAYER, journal, counter, kind, null));
+                }
+                for (Thrower tool : Thrower.values()) {
+                    paint(new GroundbaitWindow(null, PLAYER, journal, counter, null, tool));
+                }
+                paint(new RodWindow(null, PLAYER, journal, counter, null, false));
+                paint(new LureWindow(null, PLAYER, journal, counter, null));
+                paint(new GroundbaitWindow(null, PLAYER, journal, counter, null, null));
             }
-            for (Thrower tool : Thrower.values()) {
-                paint(new GroundbaitWindow(null, PLAYER, journal, null, tool, null));
-            }
-            for (Rod rod : Rod.values()) {
-                paint(new RodWindow(null, PLAYER, journal, rod.island, rod, null));
-            }
-            paint(new RodWindow(null, PLAYER, journal, null, null, null));
             for (int page = 0; page < 3; page++) {
-                paint(new NetWindow(null, PLAYER, journal, page));
+                paint(new NetWindow(null, PLAYER, journal, Counter.SHOP, page));
+                paint(new NetWindow(null, PLAYER, journal, Counter.BAG, page));
             }
             for (Boat boat : journal.boats) {
                 Paintwork.canvas(journal, boat)
@@ -200,6 +207,18 @@ final class WindowTest {
             paint(new HomeWindow(null, PLAYER, journal, false));
             paint(new HomeWindow(null, PLAYER, journal, true));
             paint(new TankWindow(null, PLAYER, journal, 0, 0));
+        }
+    }
+
+    @Test
+    void theWaysOfTheBell() {
+        for (Journal journal : players()) {
+            for (Travel.Stop stop : Travel.Stop.values()) {
+                paint(new TravelWindow(null, PLAYER, journal, Optional.of(stop), 12_345, false));
+            }
+            paint(new TravelWindow(null, PLAYER, journal, Optional.empty(), 0, true));
+            journal.travels = Optional.of(Travel.Paid.MUSZELKI);
+            paint(new TravelWindow(null, PLAYER, journal, Optional.empty(), 0, false));
         }
     }
 }

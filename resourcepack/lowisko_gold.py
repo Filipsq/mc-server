@@ -1,6 +1,6 @@
-"""Jak złowić Lewiatana: the rods covered with gold (Java: lowisko/Mastery.java, Tackle.java, Twin.java, RodWindow.java).
+"""Jak złowić Lewiatana: the rods covered with gold (Java: lowisko/Mastery.java, Tackle.java, Bob.java, Twin.java, RodWindow.java).
 
-Nothing is sculpted here. All rods take their colours from one small picture (paleta_wedki.png), so a golden rod is the same model
+The float of a golden rod is golden on the water too (Bob.java). Nothing is sculpted here. All rods take their colours from one small picture (paleta_wedki.png), so a golden rod is the same model
 with another picture: every colour turns into gold of the same brightness. What gives light keeps its colour (the lamp of the
 lighthouse, the embers of the magma), and so does the one ornament that says which rod it is.
 
@@ -81,12 +81,14 @@ def build(g):
         colours = {"textures": {"p": f"mchosting:item/{FOLDER}/zlota_paleta_{name}"}}
         look = lambda own: {"type": "minecraft:model", "model": f"mchosting:item/{FOLDER}/zlota_{own}"}
         own = [f"wedka_{name}", f"wedka_{name}_rzut", f"duza_wedka_{name}", f"mala_wedka_{name}"] + [f"wedka_{name}_{i}" for i in range(5)]
-        for one in own:
+        for one in own + [f"splawik_{name}"]:
             g.write_json({"parent": f"mchosting:item/{FOLDER}/{one}", **colours}, "models", "item", FOLDER, f"zlota_{one}.json", compact=True)
-        # The plain rod says how it is seen in the hand, and in a fight (lowisko_rods.py): the golden one the same way.
-        for one in (f"wedka_{name}", f"wedka_{name}_hol"):
+        # The plain rod says how it is seen in the hand, in a fight and on the water (lowisko_rods.py): the golden one the same way.
+        for one in (f"wedka_{name}", f"wedka_{name}_hol", f"splawik_{name}"):
             with open(os.path.join(base, "items", FOLDER, one + ".json"), encoding="utf-8") as f:
-                seen = f.read().replace(f"mchosting:item/{FOLDER}/wedka_", f"mchosting:item/{FOLDER}/zlota_wedka_")
+                seen = f.read()
+            for thing in ("wedka_", "splawik_"):
+                seen = seen.replace(f"mchosting:item/{FOLDER}/{thing}", f"mchosting:item/{FOLDER}/zlota_{thing}")
             g.write_json(json.loads(seen), "items", FOLDER, f"zlota_{one}.json", compact=True)
         for one in own[2:]:
             big = {"oversized_in_gui": True} if one.startswith("duza") else {}

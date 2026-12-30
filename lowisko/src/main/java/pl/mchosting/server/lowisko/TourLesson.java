@@ -250,9 +250,10 @@ final class TourLesson extends Lesson {
         return switch (player.getOpenInventory().getTopInventory().getHolder(false)) {
             case HomeWindow window -> Tour.Page.HOUSE;
             case TankWindow window -> Tour.Page.TANK;
-            case NetWindow window -> Tour.Page.FISHERMAN;
-            case RodWindow window -> Tour.Page.RODS;
-            case BoatWindow window -> Tour.Page.BOATS;
+            // The same ones open from the inventory, and there nobody sells or buys anything.
+            case NetWindow window when window.counter.sells() -> Tour.Page.FISHERMAN;
+            case RodWindow window when window.counter.sells() -> Tour.Page.RODS;
+            case BoatWindow window when window.counter.sells() -> Tour.Page.BOATS;
             case AlbumWindow window -> Tour.Page.ALBUM;
             case TabWindow window -> Tour.Page.CREW;
             case TavernWindow window -> Tour.Page.TAVERN;

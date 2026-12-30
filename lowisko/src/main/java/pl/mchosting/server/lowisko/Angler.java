@@ -95,6 +95,10 @@ final class Angler {
 
     private Phase phase = Phase.IDLE;
     private FishHook hook;
+
+    /** What is seen of it. */
+    private Bob bob;
+
     private int left;
     private double trailAngle;
     private Fish fish;
@@ -601,6 +605,10 @@ final class Angler {
             }
             return;
         }
+        // Not in the moment of the cast: then the hook is not in the world yet.
+        if (bob == null && hook.isInWorld()) {
+            bob = new Bob(game, player, hook, journal);
+        }
         switch (phase) {
             case WAITING -> waiting();
             case BITE -> biting();
@@ -622,8 +630,16 @@ final class Angler {
         if (pennant != null && !floats) {
             pennant.remove();
             pennant = null;
+            // In a fight the angler looks at something else.
+            if (scene == null && bob != null) {
+                bob.shows(player, true);
+            }
         } else if (pennant == null && floats) {
             pennant = new Pennant(game, player, hook.getLocation());
+            // It has a float of its own.
+            if (bob != null) {
+                bob.shows(player, false);
+            }
         }
         if (pennant != null) {
             pennant.tick(hook.getLocation(), busy());
@@ -1396,6 +1412,10 @@ final class Angler {
             duel = null;
         }
         hook = null;
+        if (bob != null) {
+            bob.remove();
+            bob = null;
+        }
         snagged = null;
         fish = null;
         bite = null;

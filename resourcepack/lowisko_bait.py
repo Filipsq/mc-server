@@ -184,6 +184,34 @@ def halibut():
 # ---------------------------------------------------------------- what it is thrown with
 
 
+def reka():
+    """An open hand with a heap of crumbs, some of them already on their way."""
+    m = Lump()
+    skin, shade, light = "#f0b48c", "#d99468", "#ffd2b0"
+    # The sleeve of a fisherman's jumper with its white cuff.
+    m.put(-14, -6, -5, -8, 2, 5, lambda x, y, z: "#1d5f9e" if x % 3 == 0 else "#2f86cf")
+    m.put(-7, -7, -6, -6, 3, 6, "#fff4ea")
+    # The palm, then four fingers that keep the crumbs from falling, and the thumb.
+    m.put(-5, -4, -6, 5, -1, 6, lambda x, y, z: shade if y < -3 else skin)
+    for finger, (length, high) in enumerate(((10, 2), (12, 3), (12, 3), (10, 2))):
+        z = -6 + finger * 3 + (finger > 1)
+        m.put(6, -4, z, length, -1, z + 2, lambda x, y, z: shade if y < -3 else skin)
+        m.put(length - 1, 0, z, length + 1, high, z + 2, skin)
+        m.put(length - 1, high, z, length + 1, high, z + 2, light)
+    m.put(-4, -3, 7, 2, 0, 9, lambda x, y, z: shade if y < -2 else skin)
+    m.put(1, 1, 7, 3, 3, 9, light)
+    crumbs = tones(5, "#eccb93", "#f6e2b8", "#cf9450", "#a96a30")
+    for x, y, z, size in ((0, 0, 0, 5.4), (4, 1, -2, 3.2), (-3, 1, 2, 3)):
+        m.ball(x, y, z, size, crumbs)
+    for x in range(-5, 6):
+        for y in range(-6, -4):
+            for z in range(-6, 7):
+                m.cubes.pop((x, y, z), None)
+    for x, y, z, size in ((-3, 9, 1, 1.8), (4, 11, 0, 2.2), (9, 8, 2, 1.6), (0, 14, -1, 1.4), (11, 13, 1, 1.3)):
+        m.ball(x, y, z, size, tones(9, "#f6e2b8", "#cf9450"))
+    return m
+
+
 def proca():
     m = Lump()
     wood = lambda x, y, z: "#a9713a" if (y + x // 2) % 5 else "#8a5626"
@@ -477,11 +505,12 @@ def skrzynia():
 
 GROUNDBAIT = {"okruszki": okruszki, "konfetti": konfetti, "mgielka": mgielka, "kule": kule, "halibut": halibut}
 THROWERS = {"proca": proca, "rakieta": rakieta, "lodka": lodka}
+HANDS = {"reka": reka}
 BAGS = {"torba": torba, "wiadro": wiadro, "kosz": kosz, "siatka": siatka, "skrzynka": skrzynka, "skrzynia": skrzynia}
 
 # How each group is tilted and turned in a slot, and how it lies in the hand.
 LOOKS = {"zaneta": (14, -22), "rzut": (22, -40), "plecak": (16, -26)}
-TURNS = {"rzut_proca": (4, -24), "rzut_rakieta": (24, 126), "rzut_lodka": (26, 144)}
+TURNS = {"rzut_reka": (20, -28), "rzut_proca": (4, -24), "rzut_rakieta": (24, 126), "rzut_lodka": (26, 144)}
 HAND = {"rotation": [8, -24, 0], "translation": [1.2, 3, .4], "scale": [.4] * 3}
 
 
@@ -490,7 +519,7 @@ def look(name):
 
 
 def models():
-    return {f"{group}_{name}": sculpt for group, all_of_it in (("zaneta", GROUNDBAIT), ("rzut", THROWERS), ("plecak", BAGS)) for name, sculpt in all_of_it.items()}
+    return {f"{group}_{name}": sculpt for group, all_of_it in (("zaneta", GROUNDBAIT), ("rzut", THROWERS), ("plecak", BAGS), ("rzut", HANDS)) for name, sculpt in all_of_it.items()}
 
 
 def build(g, turned):

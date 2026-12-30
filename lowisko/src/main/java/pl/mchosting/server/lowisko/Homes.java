@@ -372,7 +372,7 @@ final class Homes implements Part, Listener {
                 || !Lagoon.here(player.getX())
                 || game.boats().aboard(player)) {
             found(player.getUniqueId());
-        } else if (now % 5 == 0) {
+        } else if (now % 5 == 0 && !game.keepsakes().holds(player)) {
             char arrow = Instruments.arrow(
                     player.getX(),
                     player.getZ(),

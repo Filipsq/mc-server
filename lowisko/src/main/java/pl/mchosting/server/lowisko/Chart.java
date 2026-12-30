@@ -47,9 +47,6 @@ final class Chart implements Part, Listener {
 
     private static final int AGAIN = 6;
 
-    /** How far the sonar shows big fish on the map, in blocks for every level. */
-    private static final int SONAR = 130;
-
     /** One player with their map. */
     private static final class Page {
         private ChartSheet sheet;
@@ -367,7 +364,7 @@ final class Chart implements Part, Listener {
             }
             MapCursorCollection marks = new MapCursorCollection();
             game.journal(player).ifPresent(journal -> {
-                int range = SONAR * journal.level(Upgrade.ECHOSONDA);
+                int range = Instruments.range(journal.level(Upgrade.ECHOSONDA));
                 if (range > 0) {
                     Location at = player.getLocation();
                     for (Shoal.Shadow fish : game.shoal().near(at.getX(), at.getZ(), range)) {

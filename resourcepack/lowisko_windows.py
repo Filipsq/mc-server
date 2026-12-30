@@ -24,6 +24,7 @@ import lowisko_charms
 import lowisko_crew
 import lowisko_skills
 import lowisko_stats
+import lowisko_travel
 import lowisko_treasure
 
 K = 4
@@ -229,37 +230,6 @@ def arrow(size, left):
     return big(size, paint)
 
 
-def water(size, kind, on):
-    """The signs of the four waters: waves, snow, fire and lightning; grey where a boat cannot go."""
-    tones = {"calm": ("#3aa9f0", "#dff6ff"), "ice": ("#9fdcff", "#ffffff"), "hot": ("#ff7a2e", "#ffe28a"), "storm": ("#7a4fd0", "#ffe45a")}
-    ground_tone, sign = tones[kind] if on else ("#33475a", "#6f8496")
-
-    def paint(d, u):
-        d.rounded_rectangle((2 * u, 2 * u, 98 * u, 98 * u), radius=22 * u, fill=rgb(INK))
-        d.rounded_rectangle((8 * u, 8 * u, 92 * u, 92 * u), radius=17 * u, fill=rgb(ground_tone))
-        if kind == "calm":
-            for y in (34, 56, 76):
-                points = [((14 + i * 3) * u, (y + 6 * math.sin(i * .62)) * u) for i in range(25)]
-                d.line(points, fill=rgb(sign), width=round(9 * u), joint="curve")
-        elif kind == "ice":
-            tone = sign if on else "#6f8496"
-            blue = "#2a6fae" if on else tone
-            for a in range(3):
-                dx, dy = 33 * math.cos(a * math.pi / 3 + math.pi / 6), 33 * math.sin(a * math.pi / 3 + math.pi / 6)
-                d.line(((50 - dx) * u, (50 - dy) * u, (50 + dx) * u, (50 + dy) * u), fill=rgb(blue), width=round(10 * u))
-                for end in (-1, 1):
-                    ex, ey = 50 + end * dx * .72, 50 + end * dy * .72
-                    d.ellipse(((ex - 7) * u, (ey - 7) * u, (ex + 7) * u, (ey + 7) * u), fill=rgb(blue))
-        elif kind == "hot":
-            d.polygon([(50 * u, 12 * u), (66 * u, 34 * u), (76 * u, 52 * u), (72 * u, 76 * u), (50 * u, 88 * u), (28 * u, 76 * u),
-                       (24 * u, 54 * u), (36 * u, 44 * u), (40 * u, 30 * u)], fill=rgb("#c22a18" if on else "#51677a"))
-            d.polygon([(52 * u, 40 * u), (64 * u, 60 * u), (60 * u, 78 * u), (50 * u, 84 * u), (39 * u, 77 * u), (38 * u, 62 * u)],
-                      fill=rgb(sign))
-        else:
-            d.polygon([(58 * u, 10 * u), (26 * u, 54 * u), (46 * u, 54 * u), (38 * u, 90 * u), (75 * u, 42 * u), (54 * u, 42 * u)], fill=rgb(sign))
-    return big(size, paint)
-
-
 def person(size):
     def paint(d, u):
         d.ellipse((30 * u, 4 * u, 70 * u, 46 * u), fill=rgb(INK))
@@ -282,11 +252,10 @@ def little_fish(size):
 
 
 def sign(size, name, on):
-    """The tabs of the album."""
-    if name in ("snieg", "ogien", "burza"):
-        return water(size, {"snieg": "ice", "ogien": "hot", "burza": "storm"}[name], on)
-    tone = {"latarnia": "#3a8fe0", "koral": "#1fb8a6", "wielka": "#1d3f8a", "miejsca": "#c98414", "goscie": "#7a3fd0",
-            "skarby": "#2b7a4a"}[name] if on else "#33475a"
+    """The tabs of the album. The first five are the islands as one sees them from far away; the shipwright shows with them where
+    a boat gets to, grey where it does not."""
+    tone = {"latarnia": "#3a8fe0", "koral": "#1fb8a6", "snieg": "#58aef0", "ogien": "#ffb347", "burza": "#4b3a9e", "wielka": "#1d3f8a",
+            "miejsca": "#c98414", "goscie": "#7a3fd0", "skarby": "#2b7a4a"}[name] if on else "#33475a"
     white, red, gold = ("#ffffff", "#ff5a46", "#ffe45a") if on else ("#8a9cab", "#6f8496", "#8a9cab")
 
     def paint(d, u):
@@ -304,6 +273,35 @@ def sign(size, name, on):
                 d.line((50 * u, 86 * u, x * u, 62 * u, x * u, top * u), fill=rgb(pink), width=round(12 * u), joint="curve")
                 d.ellipse(((x - 9) * u, (top - 9) * u, (x + 9) * u, (top + 9) * u), fill=rgb(pink))
             d.ellipse((44 * u, 34 * u, 66 * u, 50 * u), fill=rgb(pink))
+        elif name in ("snieg", "ogien", "burza"):
+            def f(*points):
+                return [(x * u, y * u) for x, y in points]
+
+            def lit(colour, grey):
+                return rgb(colour if on else grey)
+            if name == "snieg":
+                # An iceberg, most of it under water.
+                d.rounded_rectangle((8 * u, 60 * u, 92 * u, 92 * u), radius=17 * u, fill=lit("#1f6fb8", "#263746"))
+                d.rectangle((8 * u, 60 * u, 92 * u, 72 * u), fill=lit("#1f6fb8", "#263746"))
+                d.polygon(f((22, 60), (80, 60), (66, 82), (40, 80)), fill=lit("#8fd0f7", "#51677a"))
+                d.polygon(f((13, 60), (29, 33), (40, 42), (56, 13), (74, 38), (87, 60)), fill=lit("#ffffff", "#8a9cab"))
+                d.polygon(f((56, 13), (74, 38), (87, 60), (62, 60), (52, 38)), fill=lit("#c4e8ff", "#6f8496"))
+            elif name == "ogien":
+                # A volcano that throws sparks.
+                for x, y, r in ((36, 22, 5), (51, 14, 6.5), (66, 23, 5)):
+                    d.ellipse(((x - r) * u, (y - r) * u, (x + r) * u, (y + r) * u), fill=lit("#ff4a24", "#8a9cab"))
+                d.polygon(f((9, 90), (36, 34), (66, 34), (91, 90), (84, 92), (16, 92)), fill=lit("#5b2b2a", "#51677a"))
+                d.polygon(f((36, 34), (66, 34), (74, 52), (66, 60), (61, 50), (54, 76), (46, 54), (38, 66), (30, 46)), fill=lit("#ff4a24", "#8a9cab"))
+                d.polygon(f((41, 34), (61, 34), (62, 42), (54, 58), (48, 44), (40, 48)), fill=lit("#ffe45a", "#a9b8c4"))
+            else:
+                # A temple on the bottom of the sea.
+                d.polygon(f((14, 40), (50, 15), (86, 40)), fill=lit("#6ff0d0", "#8a9cab"))
+                d.rectangle((18 * u, 44 * u, 82 * u, 51 * u), fill=lit("#3fcbb0", "#6f8496"))
+                for x, top in ((21, 54), (44, 54), (67, 64)):
+                    d.rectangle((x * u, top * u, (x + 12) * u, 77 * u), fill=lit("#6ff0d0", "#8a9cab"))
+                d.rectangle((14 * u, 79 * u, 86 * u, 87 * u), fill=lit("#3fcbb0", "#6f8496"))
+                for x, y, r in ((22, 21, 5), (31, 13, 3.4)):
+                    d.ellipse(((x - r) * u, (y - r) * u, (x + r) * u, (y + r) * u), fill=lit("#c9bcff", "#6f8496"))
         elif name == "wielka":
             d.ellipse((14 * u, 32 * u, 72 * u, 70 * u), fill=rgb(white))
             d.polygon([(64 * u, 51 * u), (90 * u, 28 * u), (84 * u, 51 * u), (90 * u, 74 * u)], fill=rgb(white))
@@ -568,21 +566,19 @@ def pictures():
     all_["nisza"] = (niche(), [35, 54])
     all_["opis"] = (simple(106, 52, "#113c58", "#0a2538", "#3f9cc4", 4, .7), [35, 54])
     all_["notatka"] = (simple(162, 65, "#113c58", "#0a2538", "#3f9cc4", 4, .7), [128])
-    all_["tor"] = (simple(42, 6, "#061524", "#0a2236", "#28536e", 2, .5), [69, 78, 87])
-    all_["tor_krotki"] = (simple(33, 6, "#061524", "#0a2236", "#28536e", 2, .5), [69, 78, 87])
+    all_["tor"] = (simple(42, 6, "#061524", "#0a2236", "#28536e", 2, .5), [50, 59, 69, 78, 87])
+    all_["tor_krotki"] = (simple(33, 6, "#061524", "#0a2236", "#28536e", 2, .5), [50, 59, 69, 78, 87])
     for bit in range(6):
-        all_[f"pasek_{1 << bit}"] = (strip(1 << bit, 4), [70, 79, 88, 119])
+        all_[f"pasek_{1 << bit}"] = (strip(1 << bit, 4), [51, 60, 70, 79, 88, 119])
     all_["tor_strony"] = (simple(150, 8, "#061524", "#0a2236", "#28536e", 2.6, .6), [146])
     for bit in range(7):
         all_[f"strona_{1 << bit}"] = (strip(1 << bit, 6), [147])
     all_["stopien_tak"] = (box(17, 11, True), [79])
     all_["stopien_nie"] = (box(17, 11, False), [79])
-    for kind in ("calm", "ice", "hot", "storm"):
-        for on in (True, False):
-            all_[f"woda_{kind}_{'tak' if on else 'nie'}"] = (water(14, kind, on), [89])
     for name in ("latarnia", "koral", "snieg", "ogien", "burza", "wielka", "miejsca"):
-        all_[f"znak_{name}"] = (sign(14, name, True), [rows[4] + 2])
-        all_[f"szary_{name}"] = (sign(14, name, False), [rows[4] + 2])
+        tops = [rows[4] + 2] + ([lowisko_stats.BELOW[0] + 2] if name not in ("wielka", "miejsca") else [])
+        all_[f"znak_{name}"] = (sign(14, name, True), tops)
+        all_[f"szary_{name}"] = (sign(14, name, False), tops)
     # The album: nine tabs, the gems of the versions, a page for every fish and one for the whole klaser.
     for name in ("goscie", "skarby"):
         all_[f"znak_{name}"] = (sign(14, name, True), [rows[4] + 2])
@@ -605,8 +601,9 @@ def pictures():
     all_["osoba"] = (person(9), [77])
     all_["rybka"] = (little_fish(9), [77])
     all_["muszelka"] = (shell(11), [55, 110])
-    all_["mam"] = (tick(8), [r + 10 for r in rows[1:6]])
-    all_["w_rece"] = (hook(8), [r + 10 for r in rows[1:5]])
+    below = [top + 9 for top in lowisko_stats.BELOW]
+    all_["mam"] = (tick(8), [r + 10 for r in rows[1:6]] + below)
+    all_["w_rece"] = (hook(8), [r + 10 for r in rows[1:5]] + below)
     all_["zamek"] = (lock(8), [r + 10 for r in rows[1:5]])
     # The tavern: the card with the stamps, three dishes one below the other, and the sign of a fish that waits for the cook.
     all_["pieczatka"] = (stamp(14, True), [rows[1] + 2])
@@ -632,6 +629,7 @@ def pictures():
     all_ |= lowisko_stats.pictures(sys.modules[__name__])
     all_ |= lowisko_barter.pictures(sys.modules[__name__])
     all_ |= lowisko_crew.pictures(sys.modules[__name__])
+    all_ |= lowisko_travel.pictures(sys.modules[__name__])
     for name, tops in lowisko_crew.MORE.items():
         all_[name] = (all_[name][0], [*all_[name][1], *tops])
     return all_
