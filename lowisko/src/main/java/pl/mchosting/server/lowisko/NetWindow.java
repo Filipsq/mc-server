@@ -150,7 +150,7 @@ final class NetWindow extends Window {
                         "<gray>Ryby z gwiazdką zostają z Tobą",
                         "<gray>i nikt Ci ich nie wyrwie.");
         button(9, 26, Material.EMERALD, "<#6beb6b><b>Sprzedaj ryby", lore, count == 0 ? null : this::sell);
-        if (count > 0 && game.lessons().teaches(player)) {
+        if (count > 0 && (game.lessons().teaches(player) || game.lessons().guides(player) && journal.full())) {
             put(4, icon("legendy/samouczek/strzalka", Material.ARROW, "<#6beb6b><b>Sprzedaj ryby"), this::sell);
         }
         for (int i = 0; i < SHOWN && page * SHOWN + i < fish.size(); i++) {

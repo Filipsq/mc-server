@@ -497,6 +497,9 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         leave(player.getUniqueId());
         rehearsing.add(player.getUniqueId());
         enter(player, journal);
+        if (!isPlaying(player.getUniqueId())) {
+            rehearsing.remove(player.getUniqueId()); // they could not come: the next journal is their own again
+        }
     }
 
     /** The trial is over: the player goes on with their own journal. Nothing happens to anybody else. */

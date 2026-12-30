@@ -658,7 +658,7 @@ final class Crews implements Part {
     void landed(Player player, Journal journal, Rarity rarity) {
         UUID id = player.getUniqueId();
         Crew crew = of(id).orElse(null);
-        if (crew == null) {
+        if (crew == null || game.rehearses(player)) {
             return;
         }
         boolean higher = crew.earns(id, journal.dues.earns(Crew.points(rarity), Races.today()));

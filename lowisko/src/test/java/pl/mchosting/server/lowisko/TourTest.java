@@ -45,8 +45,40 @@ final class TourTest {
         return journal;
     }
 
+    /** On their own way: not in the boat of somebody else, and in no other settlement than their own. */
+    private static Tour.View seen(
+            Course.Now now,
+            Tour.Page page,
+            int hand,
+            Tour.Lies lies,
+            Tour.Own own,
+            boolean athome,
+            boolean builds,
+            boolean near,
+            boolean waters,
+            int since) {
+        return new Tour.View(now, page, hand, lies, false, own, false, athome, builds, near, waters, since);
+    }
+
+    /** The same for a guest in a boat, or for somebody who visits others. */
+    private static Tour.View with(Tour.View view, boolean guest, boolean abroad) {
+        return new Tour.View(
+                view.now(),
+                view.page(),
+                view.hand(),
+                view.lies(),
+                guest,
+                view.own(),
+                abroad,
+                view.athome() && !abroad,
+                view.builds(),
+                view.near(),
+                view.waters(),
+                view.since());
+    }
+
     private static Tour.View view(Course.Now now, int hand) {
-        return new Tour.View(now, Tour.Page.NONE, hand, Tour.Lies.FREE, Tour.Own.AWAY, false, false, false, true, 200);
+        return seen(now, Tour.Page.NONE, hand, Tour.Lies.FREE, Tour.Own.AWAY, false, false, false, true, 200);
     }
 
     private static Tour.View window(Tour.Page page) {
@@ -54,8 +86,7 @@ final class TourTest {
     }
 
     private static Tour.View window(Tour.Page page, int since) {
-        return new Tour.View(
-                SETTLEMENT, page, Hotbar.ROD, Tour.Lies.FREE, Tour.Own.AWAY, false, false, true, true, since);
+        return seen(SETTLEMENT, page, Hotbar.ROD, Tour.Lies.FREE, Tour.Own.AWAY, false, false, true, true, since);
     }
 
     /** Everything the game can see of a player, for every step and some journals that are not as they should be. */
@@ -71,6 +102,10 @@ final class TourTest {
                 for (Course.Now now : List.of(PORT, ISLAND, COAST, SEA, SETTLEMENT, HARBOUR)) {
                     for (Tour.Page page : Tour.Page.values()) {
                         for (int hand = 0; hand < 9; hand++) {
+                            // In a window the hand matters only where the window has nothing to say.
+                            if (page != Tour.Page.NONE && hand != Hotbar.ROD && hand != Hotbar.BOAT) {
+                                continue;
+                            }
                             int held = hand;
                             for (int bits = 0; bits < 32; bits++) {
                                 boolean one = (bits & 1) != 0;
@@ -82,7 +117,7 @@ final class TourTest {
                                 // waits.
                                 List<Tour.View> views = now.aboard()
                                         ? Arrays.stream(Tour.Lies.values())
-                                                .map(lies -> new Tour.View(
+                                                .map(lies -> seen(
                                                         now,
                                                         page,
                                                         held,
@@ -95,7 +130,7 @@ final class TourTest {
                                                         since))
                                                 .toList()
                                         : Arrays.stream(Tour.Own.values())
-                                                .map(own -> new Tour.View(
+                                                .map(own -> seen(
                                                         now,
                                                         page,
                                                         held,
@@ -107,8 +142,17 @@ final class TourTest {
                                                         waters,
                                                         since))
                                                 .toList();
-                                views.forEach(view ->
-                                        visitor.accept(new Object[] {step, view, Tour.cue(journal, step, view)}));
+                                for (Tour.View view : views) {
+                                    visitor.accept(new Object[] {step, view, Tour.cue(journal, step, view)});
+                                    if (now.aboard()) {
+                                        Tour.View guest = with(view, true, false);
+                                        visitor.accept(new Object[] {step, guest, Tour.cue(journal, step, guest)});
+                                    }
+                                    if (now.settlement()) {
+                                        Tour.View abroad = with(view, false, true);
+                                        visitor.accept(new Object[] {step, abroad, Tour.cue(journal, step, abroad)});
+                                    }
+                                }
                             }
                         }
                     }
@@ -195,15 +239,14 @@ final class TourTest {
                 Tour.Goal.HERE,
                 journal,
                 Course.Step.DOM,
-                new Tour.View(HARBOUR, Tour.Page.NONE, 0, Tour.Lies.LED, Tour.Own.AWAY, false, false, false, true, 9));
+                seen(HARBOUR, Tour.Page.NONE, 0, Tour.Lies.LED, Tour.Own.AWAY, false, false, false, true, 9));
         says("Idź do swojej działki", Tour.Goal.PLOT, journal, Course.Step.DOM, view(SETTLEMENT, 0));
         says(
                 "Kliknij tabliczkę i odbierz dom",
                 Tour.Goal.PLOT,
                 journal,
                 Course.Step.DOM,
-                new Tour.View(
-                        SETTLEMENT, Tour.Page.NONE, 0, Tour.Lies.FREE, Tour.Own.AWAY, true, false, false, true, 9));
+                seen(SETTLEMENT, Tour.Page.NONE, 0, Tour.Lies.FREE, Tour.Own.AWAY, true, false, false, true, 9));
         says("Kliknij zielony przycisk", Tour.Goal.HERE, journal, Course.Step.DOM, window(Tour.Page.HOUSE));
     }
 
@@ -211,10 +254,10 @@ final class TourTest {
     void theFishOfTheFirstFightGoesIntoTheAquarium() {
         Journal journal = at(Course.Step.AKWARIUM);
         Tour.View grows =
-                new Tour.View(SETTLEMENT, Tour.Page.NONE, 0, Tour.Lies.FREE, Tour.Own.AWAY, true, true, false, true, 9);
+                seen(SETTLEMENT, Tour.Page.NONE, 0, Tour.Lies.FREE, Tour.Own.AWAY, true, true, false, true, 9);
         says("Patrz, jak rośnie Twój dom!", Tour.Goal.HERE, journal, Course.Step.AKWARIUM, grows);
-        Tour.View stands = new Tour.View(
-                SETTLEMENT, Tour.Page.NONE, 0, Tour.Lies.FREE, Tour.Own.AWAY, true, false, false, true, 9);
+        Tour.View stands =
+                seen(SETTLEMENT, Tour.Page.NONE, 0, Tour.Lies.FREE, Tour.Own.AWAY, true, false, false, true, 9);
         says("Kliknij szybę i wpuść rybę", Tour.Goal.GLASS, journal, Course.Step.AKWARIUM, stands);
         says("Kliknij „Najlepsze”", Tour.Goal.HERE, journal, Course.Step.AKWARIUM, window(Tour.Page.TANK));
         journal.net.clear();
@@ -321,7 +364,7 @@ final class TourTest {
     }
 
     private static Tour.View waits(Course.Now now, int hand, Tour.Own own) {
-        return new Tour.View(now, Tour.Page.NONE, hand, Tour.Lies.FREE, own, false, false, false, true, 200);
+        return seen(now, Tour.Page.NONE, hand, Tour.Lies.FREE, own, false, false, false, true, 200);
     }
 
     /** One click puts the boat on the water, and the next one leads into it. */
@@ -345,12 +388,59 @@ final class TourTest {
     @Test
     void theFishForTheSoupLiveNearThePort() {
         Course.Step step = Course.Step.POLOW;
-        Tour.View far =
-                new Tour.View(SEA, Tour.Page.NONE, 0, Tour.Lies.FREE, Tour.Own.AWAY, false, false, false, false, 200);
+        Tour.View far = seen(SEA, Tour.Page.NONE, 0, Tour.Lies.FREE, Tour.Own.AWAY, false, false, false, false, 200);
         says("Ryby na zupę żyją koło Portu", Tour.Goal.SEA, at(step), step, far);
-        Tour.View ashore = new Tour.View(
-                ISLAND, Tour.Page.NONE, 0, Tour.Lies.FREE, Tour.Own.AWAY, false, false, false, false, 200);
+        Tour.View ashore =
+                seen(ISLAND, Tour.Page.NONE, 0, Tour.Lies.FREE, Tour.Own.AWAY, false, false, false, false, 200);
         says("Wróć do domu: klawisz 7", Tour.Goal.HERE, at(step), step, ashore);
+    }
+
+    /** In the boat of a friend nobody can steer, and a click with the own boat would only take them away. */
+    @Test
+    void theCaptainSteers() {
+        Tour.View harbour = with(view(HARBOUR, Hotbar.BOAT), true, false);
+        says("Poczekaj, aż kapitan zacumuje", Tour.Goal.HERE, at(Course.Step.OBIAD), Course.Step.OBIAD, harbour);
+        says("Płyń z kapitanem na morze", Tour.Goal.HERE, at(Course.Step.WYPRAWA), Course.Step.WYPRAWA, harbour);
+        says(
+                "Płyń z kapitanem na morze",
+                Tour.Goal.HERE,
+                at(Course.Step.ZANETA),
+                Course.Step.ZANETA,
+                with(view(COAST, 0), true, false));
+        says(
+                "Płyńcie do bramy „Osada graczy”",
+                Tour.Goal.GATE,
+                at(Course.Step.OSADA),
+                Course.Step.OSADA,
+                with(view(SEA, 0), true, false));
+        Tour.View moored = with(
+                seen(HARBOUR, Tour.Page.NONE, 0, Tour.Lies.MOORED, Tour.Own.AWAY, false, false, false, true, 200),
+                true,
+                false);
+        says("Naciśnij Shift i wysiądź", Tour.Goal.HERE, at(Course.Step.OBIAD), Course.Step.OBIAD, moored);
+    }
+
+    /** A friend lives in another settlement: from there no street leads home. */
+    @Test
+    void inTheSettlementOfOthers() {
+        Tour.View abroad = with(view(SETTLEMENT, 0), false, true);
+        says("Wpisz na czacie: /lowisko dom", Tour.Goal.HERE, at(Course.Step.DOM), Course.Step.DOM, abroad);
+        says("Wróć do domu: klawisz 7", Tour.Goal.HERE, at(Course.Step.AKWARIUM), Course.Step.AKWARIUM, abroad);
+        // The market is the same everywhere.
+        says("Rybak: tu sprzedasz ryby", Tour.Goal.RYBAK, at(Course.Step.RYBAK), Course.Step.RYBAK, abroad);
+    }
+
+    /** The arrows lead to the fisherman because nothing more fits in, so in his window it is said what to click. */
+    @Test
+    void aFullBagIsSold() {
+        Journal journal = at(Course.Step.POLOW);
+        while (!journal.full()) {
+            journal.land(Island.PORT, Fish.of(Species.SLEDZ, Optional.empty(), 0.1));
+        }
+        says("Pełny plecak! Sprzedaj ryby", Tour.Goal.RYBAK, journal, Course.Step.POLOW, view(SETTLEMENT, 0));
+        says("Kliknij zielony przycisk", Tour.Goal.HERE, journal, Course.Step.POLOW, window(Tour.Page.FISHERMAN));
+        Shop.sellAll(journal);
+        says("Im rzadsza ryba, tym drożej", Tour.Goal.HERE, journal, Course.Step.POLOW, window(Tour.Page.FISHERMAN));
     }
 
     /** Whoever sold the fish for the cook has to catch others, and is not sent to him without any. */

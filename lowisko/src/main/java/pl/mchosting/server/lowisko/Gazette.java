@@ -159,6 +159,9 @@ final class Gazette implements Part {
             return;
         }
         chronicle.sees(id, second());
+        if (game.rehearses(player)) {
+            return; // nobody has to hear of a trial, and a prize would be gone with it
+        }
         Reached before = reached.get(id);
         Reached after = look(player, journal);
         reached.put(id, after);

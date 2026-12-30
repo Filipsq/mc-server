@@ -93,6 +93,8 @@ final class Tour {
      * What the game sees of the player.
      *
      * @param hand the slot of the hotbar in the hand
+     * @param guest in the boat of somebody else, who steers it
+     * @param abroad in a settlement where others live: the own plot is in another one
      * @param athome in front of the own plot
      * @param builds the own house is still growing
      * @param near right in front of the one who has to be met
@@ -104,7 +106,9 @@ final class Tour {
             Page page,
             int hand,
             Lies lies,
+            boolean guest,
             Own own,
+            boolean abroad,
             boolean athome,
             boolean builds,
             boolean near,
@@ -147,6 +151,9 @@ final class Tour {
 
     /** The boat is in the hand. */
     static final String CLICK = "Teraz kliknij prawym";
+
+    /** For somebody in the boat of a friend. */
+    static final String WITH_CAPTAIN = "Płyń z kapitanem na morze";
 
     /** Ticks for a sentence that only says what comes now. */
     private static final int INTRO = 70;
@@ -207,7 +214,10 @@ final class Tour {
                 journal.tavern.dishes() == 0 && Tavern.ready(journal)
                         ? Optional.of("Kliknij „Oddaj ryby”")
                         : Optional.empty();
-            case NONE, FISHERMAN, RODS, BOATS, ALBUM, CREW, OTHER -> Optional.empty();
+            // Nothing more fits in: that is why the arrows led to the fisherman.
+            case FISHERMAN ->
+                journal.full() && Shop.worth(journal) > 0 ? Optional.of("Kliknij zielony przycisk") : Optional.empty();
+            case NONE, RODS, BOATS, ALBUM, CREW, OTHER -> Optional.empty();
         };
     }
 
@@ -248,20 +258,27 @@ final class Tour {
         if (!now.settlement()) {
             if (now.aboard()) {
                 return Cue.to(
-                        Goal.GATE, view.since < INTRO ? "Odbierz swój dom w osadzie!" : "Płyń do bramy „Osada graczy”");
+                        Goal.GATE,
+                        view.since < INTRO
+                                ? "Odbierz swój dom w osadzie!"
+                                : (view.guest ? "Płyńcie" : "Płyń") + " do bramy „Osada graczy”");
             }
             return now.port()
                     ? Cue.to(Goal.HOST, view.near ? "Kliknij Gospodarza" : "Idź do Gospodarza po dom")
                     : board(view);
         }
         return ashore(view)
-                .orElseGet(() ->
-                        Cue.to(Goal.PLOT, view.athome ? "Kliknij tabliczkę i odbierz dom" : "Idź do swojej działki"));
+                .orElseGet(() -> view.abroad
+                        ? Cue.here("Wpisz na czacie: /lowisko dom")
+                        : Cue.to(Goal.PLOT, view.athome ? "Kliknij tabliczkę i odbierz dom" : "Idź do swojej działki"));
     }
 
     private static Cue tank(Journal journal, View view) {
         if (view.builds && view.athome) {
             return Cue.here("Patrz, jak rośnie Twój dom!");
+        }
+        if (view.abroad) {
+            return homeward(view);
         }
         return home(view).orElseGet(() -> {
             if (!view.athome) {
@@ -307,7 +324,9 @@ final class Tour {
     /** Out of the settlement. */
     private static Cue leave(View view) {
         if (view.now.aboard()) {
-            return view.now.settlement() ? Cue.to(Goal.OUT, "Trzymaj W i płyń za strzałkami") : toSea();
+            return view.now.settlement() && !view.guest
+                    ? Cue.to(Goal.OUT, "Trzymaj W i płyń za strzałkami")
+                    : toSea(view);
         }
         if (!view.now.settlement()) {
             return board(view);
@@ -331,8 +350,8 @@ final class Tour {
         };
     }
 
-    private static Cue toSea() {
-        return Cue.to(Goal.SEA, "Płyń za strzałkami na morze");
+    private static Cue toSea(View view) {
+        return view.guest ? Cue.here(WITH_CAPTAIN) : Cue.to(Goal.SEA, "Płyń za strzałkami na morze");
     }
 
     private static Cue bait(View view) {
@@ -340,7 +359,7 @@ final class Tour {
             return leave(view);
         }
         if (!view.now.offshore()) {
-            return toSea();
+            return toSea(view);
         }
         return view.hand == Hotbar.BAIT
                 ? Cue.use("Kliknij prawym i rzuć zanętę")
@@ -355,9 +374,7 @@ final class Tour {
         // Somebody has sailed on, or walks around on another island: other fish live there, and the cook does not want
         // them.
         if (!view.waters) {
-            return view.now.aboard()
-                    ? Cue.to(Goal.SEA, "Ryby na zupę żyją koło Portu")
-                    : hold(view, Hotbar.HOME, "Wróć do domu: " + key(Hotbar.HOME));
+            return view.now.aboard() ? Cue.to(Goal.SEA, "Ryby na zupę żyją koło Portu") : homeward(view);
         }
         if (view.hand != Hotbar.ROD) {
             return Cue.key(Hotbar.ROD, "Weź wędkę: " + key(Hotbar.ROD));
@@ -381,15 +398,21 @@ final class Tour {
 
     /** The way into the settlement for whoever has a house there, and out of the boat; empty for somebody who walks there. */
     private static Optional<Cue> home(View view) {
-        return view.now.settlement()
-                ? ashore(view)
-                : Optional.of(hold(view, Hotbar.HOME, "Wróć do domu: " + key(Hotbar.HOME)));
+        return view.now.settlement() ? ashore(view) : Optional.of(homeward(view));
+    }
+
+    private static Cue homeward(View view) {
+        return hold(view, Hotbar.HOME, "Wróć do domu: " + key(Hotbar.HOME));
     }
 
     /** Whoever sits in a boat has to go ashore first. */
     private static Optional<Cue> ashore(View view) {
         if (!view.now.aboard()) {
             return Optional.empty();
+        }
+        // A click with the boat of the player would only take them away from there.
+        if (view.guest && view.lies != Lies.MOORED) {
+            return Optional.of(Cue.here("Poczekaj, aż kapitan zacumuje"));
         }
         return Optional.of(
                 switch (view.lies) {

@@ -309,6 +309,39 @@ final class CourseTest {
         assertEquals(Optional.of(Species.FLADRA), Course.wants(journal, true));
     }
 
+    /** The first dish comes home for nothing, but nobody brings whole holds to the market like that. */
+    @Test
+    void theWayBackIsFreeForTheFirstDishOnly() {
+        Journal journal = new Journal();
+        assertTrue(Course.goesFree(journal));
+        while (!journal.full()) {
+            land(journal, Species.SLEDZ);
+        }
+        assertTrue(Course.goesFree(journal), "as much as a new player can carry");
+        journal.bag = Bag.WIADRO;
+        land(journal, Species.SLEDZ);
+        assertFalse(Course.goesFree(journal));
+
+        Journal served = new Journal();
+        Course.skip(served, Course.Step.DZWON);
+        assertFalse(Course.goesFree(served), "the cook has his fish");
+        Journal over = new Journal();
+        over.schooling.course().finish();
+        assertFalse(Course.goesFree(over));
+    }
+
+    /** Whoever tries a step stands where it begins: the bell of the port would be done at once in the port. */
+    @Test
+    void whatHappensInTheSettlementIsTriedThere() {
+        for (Course.Step step : Course.Step.values()) {
+            boolean there = switch (step) {
+                case POMOST, SPRZEDAZ, LODKA, MYSZKA, OSADA, ZANETA, POLOW, POWROT -> false;
+                default -> true;
+            };
+            assertEquals(there, Course.athome(step), step.toString());
+        }
+    }
+
     // ---- the file
 
     @Test

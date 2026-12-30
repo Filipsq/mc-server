@@ -1,9 +1,14 @@
 package pl.mchosting.server.lowisko;
 
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
@@ -18,8 +23,14 @@ final class Slipway {
     /** Between a boat and the pier, in blocks: it must not scrape along when it leaves. */
     private static final double GAP = 0.6;
 
+    /** Between two boats, in blocks. */
+    static final double BESIDE = 1;
+
     /** A boat comes to a pier that is at most this far from its owner, in blocks. */
     private static final double DOCK = 40;
+
+    /** Where the water beside somebody is taken, theirs comes up at most this far from their feet before it goes to a pier. */
+    private static final double WALK = 10;
 
     /** Blocks of open water a boat gets before its bow. */
     private static final double CLEAR = 45;
@@ -28,12 +39,19 @@ final class Slipway {
     private static final int TRIES = 6;
 
     private final BoatLook look;
+
+    /** The boat, and the same one with some water around it that has to be free too. */
+    private final Hull boat;
+
+    private final Hull wide;
     private final Hull.Land land;
     private final Predicate<Hull> alone;
 
     /** @param alone whether no other boat lies in the way there */
     Slipway(Boat boat, Hull.Land land, Predicate<Hull> alone) {
         this.look = BoatLook.of(boat);
+        this.boat = new Hull(look.length(), look.width(), land, 0, 0, 0);
+        this.wide = new Hull(look.length() + 2 * GAP, look.width() + 2 * GAP, land, 0, 0, 0);
         this.land = land;
         this.alone = alone;
     }
@@ -56,23 +74,63 @@ final class Slipway {
                         continue;
                     }
                     hull.faceTheSea(CLEAR);
-                    if (hull.over(x, z, REACH)) {
+                    // A long boat that has turned may lie across somebody else's.
+                    if (hull.over(x, z, REACH) && alone.test(hull)) {
                         return Optional.of(hull);
                     }
                     if (++tries == TRIES) {
-                        return Optional.empty();
+                        return within(REACH, x, z, yaw);
                     }
                 }
             }
         }
-        return Optional.empty();
+        return within(REACH, x, z, yaw);
     }
 
-    /** Water that somebody has to walk to: at the nearest pier, else before them. */
+    /** In a crowd the water right before them is taken: any other place that is no farther away, the nearest first. */
+    private Optional<Hull> within(double reach, double x, double z, double yaw) {
+        Set<Double> bows = new LinkedHashSet<>();
+        return near(reach, x, z, List.of(yaw, yaw + 45, yaw + 90, yaw + 135))
+                .limit(TRIES)
+                .peek(hull -> hull.faceTheSea(CLEAR))
+                .peek(hull -> bows.add(hull.yaw()))
+                .filter(hull -> hull.over(x, z, reach) && alone.test(hull) && leaves(hull))
+                .findFirst()
+                // Where the others lie there is only room for a boat that looks to the sea like them.
+                .or(() -> near(reach, x, z, bows).filter(this::leaves).findFirst());
+    }
+
+    /** Free water around somebody for a boat that looks one of these ways, the nearest first. */
+    private Stream<Hull> near(double reach, double x, double z, Collection<Double> bows) {
+        double step = Math.max(1, look.length() / 8);
+        int most = (int) Math.ceil((look.length() / 2 + reach) / step);
+        List<Hull> places = new ArrayList<>();
+        for (int dx = -most; dx <= most; dx++) {
+            for (int dz = -most; dz <= most; dz++) {
+                for (double bow : bows) {
+                    Hull hull = hull(x + dx * step, z + dz * step, bow);
+                    if (hull.over(x, z, reach)) {
+                        places.add(hull);
+                    }
+                }
+            }
+        }
+        return places.stream()
+                .sorted(Comparator.comparingDouble(hull -> Math.hypot(hull.x() - x, hull.z() - z)))
+                .filter(hull -> lies(hull)
+                        && wide.elsewhere(hull.x(), hull.z(), hull.yaw()).afloat());
+    }
+
+    /** Whether nothing is right before the bow. */
+    private boolean leaves(Hull hull) {
+        return hull.open(hull.yaw(), look.length()) >= look.length();
+    }
+
+    /** Water that somebody has to walk to: some steps along the shore, else at the nearest pier, else before them. */
     Optional<Hull> away(double x, double z, double yaw, List<Isle.Dock> docks) {
-        Optional<Hull> pier = pier(x, z, docks);
-        if (pier.isPresent()) {
-            return pier;
+        Optional<Hull> near = within(WALK, x, z, yaw).or(() -> pier(x, z, docks));
+        if (near.isPresent()) {
+            return near;
         }
         for (int far = 3; far <= 24; far++) {
             for (int side = 0; side <= 8; side++) {
@@ -81,7 +139,9 @@ final class Slipway {
                 Hull hull = hull(x - Math.sin(angle) * far, z + Math.cos(angle) * far, turned);
                 if (lies(hull)) {
                     hull.faceTheSea(CLEAR);
-                    return Optional.of(hull);
+                    if (alone.test(hull)) {
+                        return Optional.of(hull);
+                    }
                 }
             }
         }
@@ -101,11 +161,14 @@ final class Slipway {
 
     /** At a pier with the bow to the sea: beside it, or around there if somebody else lies there. */
     private Optional<Hull> at(Isle.Dock dock) {
-        return around(dock).map(hull -> {
-            boolean own = hull.x() == dock.boatX() && hull.z() == dock.boatZ();
-            hull.faceTheSea(CLEAR);
-            return own ? closer(dock, hull) : hull;
-        });
+        return places(dock.boatX(), dock.boatZ(), dock.boatYaw())
+                .map(hull -> {
+                    boolean own = hull.x() == dock.boatX() && hull.z() == dock.boatZ();
+                    hull.faceTheSea(CLEAR);
+                    return own ? closer(dock, hull) : hull;
+                })
+                .filter(alone)
+                .findFirst();
     }
 
     /** The place where boats lie at a pier, or the nearest free one around it. */
@@ -115,16 +178,19 @@ final class Slipway {
 
     /** The same for any place, and for a boat that has been there before. */
     Optional<Hull> around(double x, double z, double yaw) {
-        for (int far = 0; far <= 16; far += 2) {
-            for (int side = 0; side < (far == 0 ? 1 : 12); side++) {
-                double angle = side * Math.PI / 6;
-                Hull hull = hull(x + Math.cos(angle) * far, z + Math.sin(angle) * far, yaw);
-                if (lies(hull)) {
-                    return Optional.of(hull);
-                }
-            }
-        }
-        return Optional.empty();
+        return places(x, z, yaw).findFirst();
+    }
+
+    /** Free water at a place and around it, the nearest first; each one is only looked at when it is asked for. */
+    private Stream<Hull> places(double x, double z, double yaw) {
+        return IntStream.rangeClosed(0, 8)
+                .map(ring -> 2 * ring)
+                .boxed()
+                .flatMap(far -> IntStream.range(0, far == 0 ? 1 : 12).mapToObj(side -> {
+                    double angle = side * Math.PI / 6;
+                    return hull(x + Math.cos(angle) * far, z + Math.sin(angle) * far, yaw);
+                }))
+                .filter(this::lies);
     }
 
     /**
@@ -143,6 +209,7 @@ final class Slipway {
             Hull next = hull(x, z, dock.boatYaw());
             next.faceTheSea(CLEAR);
             if (next.open(next.yaw(), CLEAR) < free
+                    || !alone.test(next)
                     || !hull(x + wayX / far * GAP, z + wayZ / far * GAP, next.yaw())
                             .afloat()) {
                 break;
@@ -157,6 +224,6 @@ final class Slipway {
     }
 
     private Hull hull(double x, double z, double yaw) {
-        return new Hull(look.length(), look.width(), land, x, z, yaw);
+        return boat.elsewhere(x, z, yaw);
     }
 }

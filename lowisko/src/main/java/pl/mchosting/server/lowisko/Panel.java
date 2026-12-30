@@ -63,8 +63,10 @@ final class Panel implements Part {
     /** The board is away while a player looks at a fight ({@link TussleShow}). */
     void show(Player player, boolean on) {
         Board board = boards.get(player.getUniqueId());
-        if (board != null) {
-            board.lines.setDisplaySlot(on && !game.lessons().hidesBoard(player) ? DisplaySlot.SIDEBAR : null);
+        DisplaySlot slot = on && !game.lessons().hidesBoard(player) ? DisplaySlot.SIDEBAR : null;
+        // Every line is sent again whenever the slot is set, also when it is the same one.
+        if (board != null && board.lines.getDisplaySlot() != slot) {
+            board.lines.setDisplaySlot(slot);
         }
     }
 

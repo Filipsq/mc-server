@@ -6,7 +6,6 @@ import java.util.function.Consumer;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.entity.Display;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -31,41 +30,33 @@ final class ArrowGates {
     private static final float SLIM = 1.5f;
     private static final int ROCK = 4;
 
-    private record Shown(ItemDisplay buoy, ItemDisplay light) {}
+    /** The two buoys of a gate and the light over each of them. */
+    private record Shown(ItemDisplay[] buoys, ItemDisplay[] lights) {
+
+        private boolean dead() {
+            return buoys[0].isDead();
+        }
+
+        private void remove() {
+            for (int side = 0; side < 2; side++) {
+                buoys[side].remove();
+                lights[side].remove();
+            }
+        }
+    }
 
     private final LowiskoPlugin game;
     private final Player player;
-    private final List<Shown> shown = new ArrayList<>();
+
+    /** Null where a gate is not there: it is too far away yet, or the boat is long past it. */
+    private final Shown[] shown = new Shown[WAY.size()];
+
     private int next;
     private int ticks;
 
     ArrowGates(LowiskoPlugin game, Player player) {
         this.game = game;
         this.player = player;
-        for (int i = 0; i < WAY.size(); i++) {
-            Track.Gate gate = WAY.get(i);
-            int number = i;
-            for (int side = -1; side <= 1; side += 2) {
-                String model = side < 0 ? "wyscig_boja_lewa" : "wyscig_boja_prawa";
-                ItemDisplay buoy = own(gate.buoyX(side), gate.buoyZ(side), Vessel.item(game, model), display -> {
-                    display.setBrightness(new Display.Brightness(12, 15));
-                    display.setInterpolationDuration(ROCK);
-                    display.setTransformation(RaceShow.rocks(number * 13, 1.7f));
-                });
-                ItemStack beam = Vessel.item(game, "wyscig_slup");
-                beam.editMeta(meta -> {
-                    var data = meta.getCustomModelDataComponent();
-                    data.setColors(List.of(Color.fromRGB(number == WAY.size() - 1 ? GREEN : GOLD)));
-                    meta.setCustomModelDataComponent(data);
-                });
-                ItemDisplay light = own(gate.buoyX(side), gate.buoyZ(side), beam, display -> {
-                    display.setBrightness(new Display.Brightness(15, 15));
-                    display.setInterpolationDuration(10);
-                    display.setTransformation(beam(number == 0));
-                });
-                shown.add(new Shown(buoy, light));
-            }
-        }
     }
 
     private static List<Track.Gate> gates(List<Paths.Point> places) {
@@ -82,11 +73,15 @@ final class ArrowGates {
 
     void tick() {
         ticks++;
-        if (ticks % ROCK == 0) {
-            for (int i = 0; i < shown.size(); i++) {
-                ItemDisplay buoy = shown.get(i).buoy;
-                buoy.setInterpolationDelay(0);
-                buoy.setTransformation(RaceShow.rocks(ticks + 37 * i, 1.7f));
+        // The one that was passed last is still beside the boat.
+        for (int i = Math.max(0, next - 1); i < WAY.size(); i++) {
+            Track.Gate gate = WAY.get(i);
+            if (shown[i] != null && !shown[i].dead()) {
+                if (ticks % ROCK == 0) {
+                    rock(i);
+                }
+            } else if (place(gate.x(), gate.z()).isChunkLoaded()) {
+                shown[i] = put(i);
             }
         }
         if (next >= WAY.size()) {
@@ -97,6 +92,9 @@ final class ArrowGates {
         double z = player.getZ();
         if (gate.past(x, z) > 0 && Math.abs(gate.aside(x, z)) < 14) {
             light(next, false);
+            if (next > 0) {
+                forget(next - 1);
+            }
             next++;
             if (next < WAY.size()) {
                 light(next, true);
@@ -105,9 +103,47 @@ final class ArrowGates {
         }
     }
 
-    private void light(int number, boolean on) {
+    private Shown put(int number) {
+        Track.Gate gate = WAY.get(number);
+        ItemDisplay[] buoys = new ItemDisplay[2];
+        ItemDisplay[] lights = new ItemDisplay[2];
         for (int side = 0; side < 2; side++) {
-            ItemDisplay light = shown.get(2 * number + side).light;
+            double x = gate.buoyX(2 * side - 1);
+            double z = gate.buoyZ(2 * side - 1);
+            String model = side == 0 ? "wyscig_boja_lewa" : "wyscig_boja_prawa";
+            buoys[side] = own(x, z, Vessel.item(game, model), display -> {
+                display.setBrightness(new Display.Brightness(12, 15));
+                display.setInterpolationDuration(ROCK);
+                display.setTransformation(RaceShow.rocks(number * 13, 1.7f));
+            });
+            ItemStack beam = Vessel.item(game, "wyscig_slup");
+            beam.editMeta(meta -> {
+                var data = meta.getCustomModelDataComponent();
+                data.setColors(List.of(Color.fromRGB(number == WAY.size() - 1 ? GREEN : GOLD)));
+                meta.setCustomModelDataComponent(data);
+            });
+            lights[side] = own(x, z, beam, display -> {
+                display.setBrightness(new Display.Brightness(15, 15));
+                display.setInterpolationDuration(10);
+                display.setTransformation(beam(number == next));
+            });
+        }
+        return new Shown(buoys, lights);
+    }
+
+    private void rock(int number) {
+        for (int side = 0; side < 2; side++) {
+            ItemDisplay buoy = shown[number].buoys[side];
+            buoy.setInterpolationDelay(0);
+            buoy.setTransformation(RaceShow.rocks(ticks + 37 * (2 * number + side), 1.7f));
+        }
+    }
+
+    private void light(int number, boolean on) {
+        if (shown[number] == null) {
+            return;
+        }
+        for (ItemDisplay light : shown[number].lights) {
             light.setInterpolationDelay(0);
             light.setTransformation(beam(on));
         }
@@ -123,22 +159,32 @@ final class ArrowGates {
                 new Quaternionf());
     }
 
+    private Location place(double x, double z) {
+        return new Location(player.getWorld(), x, Vessel.WATER, z);
+    }
+
     private ItemDisplay own(double x, double z, ItemStack item, Consumer<ItemDisplay> look) {
-        ItemDisplay made = player.getWorld()
-                .spawn(new Location(player.getWorld(), x, Vessel.WATER, z), ItemDisplay.class, display -> {
-                    display.setVisibleByDefault(false);
-                    display.setPersistent(false);
-                    display.setItemStack(item);
-                    display.setViewRange(3);
-                    look.accept(display);
-                });
+        ItemDisplay made = player.getWorld().spawn(place(x, z), ItemDisplay.class, display -> {
+            display.setVisibleByDefault(false);
+            display.setPersistent(false);
+            display.setItemStack(item);
+            display.setViewRange(3);
+            look.accept(display);
+        });
         player.showEntity(game, made);
         return made;
     }
 
+    private void forget(int number) {
+        if (shown[number] != null) {
+            shown[number].remove();
+            shown[number] = null;
+        }
+    }
+
     void remove() {
-        shown.stream().map(Shown::buoy).forEach(Entity::remove);
-        shown.stream().map(Shown::light).forEach(Entity::remove);
-        shown.clear();
+        for (int i = 0; i < shown.length; i++) {
+            forget(i);
+        }
     }
 }

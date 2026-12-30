@@ -128,6 +128,9 @@ final class Course {
     /** Fish from the pier; the first of {@link Tasks} wants as many. */
     static final int FISH = 3;
 
+    /** Fish that a new player can carry. */
+    private static final int FIRST_ROOM = Bag.TORBA.fish + Boat.TRATWA.holds(0);
+
     /** Kinds of fish of the port with which the last of {@link Tasks} is done, and the first real rod is there. */
     static final int SPECIES = 7;
 
@@ -283,6 +286,19 @@ final class Course {
     /** Whether the player can go home from everywhere. */
     static boolean homeward(Journal journal) {
         return journal.home.stage > 0;
+    }
+
+    /**
+     * Whether the way back over the sea costs none of the fish on board: the first dish of the cook is made of them. That holds for
+     * as much as fits into the bag and the raft everybody begins with.
+     */
+    static boolean goesFree(Journal journal) {
+        return !journal.schooling.course().over() && journal.tavern.dishes() == 0 && journal.net.size() <= FIRST_ROOM;
+    }
+
+    /** Whether a step begins in the settlement: whoever only wants to try it stands there. */
+    static boolean athome(Step step) {
+        return step.compareTo(Step.DOM) >= 0 && step.compareTo(Step.WYPRAWA) <= 0 || step.compareTo(Step.OBIAD) >= 0;
     }
 
     /** Whether the player has the bell that brings them back to the port. */

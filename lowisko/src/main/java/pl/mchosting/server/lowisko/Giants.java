@@ -287,7 +287,8 @@ final class Giants implements Part, Shoal {
             boolean busy = game.races().racing(player)
                     || game.angler(player).filter(Angler::busy).isPresent();
             Calls loud = Calls.lewiatan(turn, Math.hypot(x, z), busy);
-            if (loud == Calls.NOTHING) {
+            // Whoever is still led through the game would sail after it and lose the way.
+            if (loud == Calls.NOTHING || game.lessons().guides(player)) {
                 continue;
             }
             player.sendMessage(Texts.text("<#5fe0c8>★ <b>Lewiatan " + when + "</b> <white>w Otchłani! Płyń <yellow>"

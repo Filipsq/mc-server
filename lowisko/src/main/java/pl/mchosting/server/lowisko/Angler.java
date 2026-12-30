@@ -685,19 +685,26 @@ final class Angler {
         }
         phase = Phase.BITE;
         snapped = false;
+        boolean told = true;
         if (feast != null && fish.species().occasion == feast.occasion() && !bite.sunken()) {
             spark(String.format("<#%06x><b>Gość!</b> <white>Taka ryba bierze tylko tutaj", feast.occasion().colour));
         } else if (bite.sign()) {
             spark(Knack.sign(journal.rod.power, bite));
+        } else {
+            told = false;
         }
         left = BITE;
         splash(14);
         Sounds.bite(player);
-        call();
+        call(told);
     }
 
-    /** Says that a fish bites, and what to click as long as the player still learns that. */
-    private void call() {
+    /**
+     * Says that a fish bites, and what to click as long as the player still learns that.
+     *
+     * @param told whether the line above the hotbar says something about this bite already
+     */
+    private void call(boolean told) {
         Schooling.Call call = journal.schooling.call();
         boolean big = call == Schooling.Call.BIG;
         String colour = "";
@@ -720,8 +727,10 @@ final class Angler {
         if (!what.isEmpty()) {
             title("", what, BITE - 6);
         }
-        if (call == Schooling.Call.SMALL) {
+        if (call == Schooling.Call.SMALL && !told) {
             player.sendActionBar(CLICK);
+        } else if (call == Schooling.Call.SMALL && what.isEmpty()) {
+            title("", "<yellow>Prawy przycisk!", BITE - 6);
         }
     }
 

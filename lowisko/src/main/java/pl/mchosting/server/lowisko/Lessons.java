@@ -37,6 +37,21 @@ final class Lessons implements Part, Listener {
         return lessons.get(player.getUniqueId()) instanceof ArrowLesson;
     }
 
+    /** Whether the boat has to wait: the first lesson begins on the pier of the port, and the fisherman is there too. */
+    boolean early(Player player, Journal journal) {
+        return teaches(player) && journal.sold == 0 && Island.PORT.away(player.getX(), player.getZ()) < Lesson.PORT;
+    }
+
+    /** Whether somebody may not go to a settlement yet, because the first lesson goes on in the port; says so. */
+    boolean stays(Player player) {
+        if (!teaches(player) || Lagoon.here(player.getX())) {
+            return false;
+        }
+        player.closeInventory();
+        game.cheers().word(player, "", "<yellow>Najpierw naucz się łowić. <white>Dom poczeka!", 50);
+        return true;
+    }
+
     /** Whether a player is still led through the game: then nothing calls them away from the way. */
     boolean guides(Player player) {
         return lessons.containsKey(player.getUniqueId());
@@ -104,6 +119,11 @@ final class Lessons implements Part, Listener {
         }
         lesson.ticks++;
         lesson.uses = false;
+        // A race has its own arrow to the next gate and its clock, in the same line.
+        if (game.races().racing(player)) {
+            lesson.pause();
+            return;
+        }
         if (lesson.tick()) {
             lesson.arrows.tick();
             return;
@@ -193,6 +213,9 @@ final class Lessons implements Part, Listener {
         Journal journal = new Journal();
         Course.skip(journal, step);
         game.rehearse(player, journal);
+        if (Course.athome(step)) {
+            game.homes().start(player);
+        }
         player.sendMessage(Texts.text("<#8fe9ff>Próba samouczka. <white>Twój prawdziwy dziennik czeka bez zmian. "
                 + "<click:run_command:'/lowisko samouczek stop'><yellow><u>Zakończ próbę</u></yellow></click>"));
     }

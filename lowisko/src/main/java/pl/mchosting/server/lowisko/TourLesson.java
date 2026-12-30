@@ -20,13 +20,13 @@ final class TourLesson extends Lesson {
 
     private static final double GROUND = Harbour.DECK + 1;
 
-    /** So near to somebody one can click them, and so near to a post or a pane of glass. */
-    private static final double NEAR = 5;
+    /** So near to somebody there are no arrows any more, and so near to a post or a pane of glass. */
+    private static final double NEAR = 6.3;
 
     private static final double BESIDE = 7;
 
     /** From the middle of somebody behind a counter to where one stands before it. */
-    private static final double BEFORE = 3.3;
+    static final double BEFORE = 3.3;
 
     /** The big arrow hangs before the roof of a stall and not under it. */
     private static final double OVER = 67.8;
@@ -92,6 +92,9 @@ final class TourLesson extends Lesson {
     private boolean fights;
     private int won;
     private int lost;
+
+    /** Whether the player has heard of the bell. */
+    private boolean bell;
 
     /** Ticks since there is nothing more to learn. */
     private int done;
@@ -188,15 +191,31 @@ final class TourLesson extends Lesson {
                     journal.pantry.add(Groundbait.OKRUSZKI, 1);
                 }
             }
-            case DZWON ->
-                game.cheers()
-                        .say(
-                                player,
-                                "<#ffd36b><b>Dzwon do Portu",
-                                "<white>Jest Twój: <yellow>" + Tour.key(Hotbar.BELL),
-                                80,
-                                Cheers.Size.BIG);
+            case DZWON -> bell();
             default -> {}
+        }
+    }
+
+    private void bell() {
+        bell = true;
+        game.cheers()
+                .say(
+                        player,
+                        "<#ffd36b><b>Dzwon do Portu",
+                        "<white>Jest Twój: <yellow>" + Tour.key(Hotbar.BELL),
+                        80,
+                        Cheers.Size.BIG);
+    }
+
+    /** The way is laid anew afterwards. */
+    @Override
+    void pause() {
+        super.pause();
+        points = false;
+        goal = Tour.Goal.HERE;
+        if (shells != null) {
+            shells.remove();
+            shells = null;
         }
     }
 
@@ -208,14 +227,19 @@ final class TourLesson extends Lesson {
     // ---------------------------------------------------------------- what the player sees
 
     private Tour.View view() {
-        boolean athome = game.homes().athome(player);
+        Course.Now now = now();
+        boolean abroad = now.settlement()
+                && plot().filter(plot -> plot.settlement() == Lagoon.number(player.getX()))
+                        .isEmpty();
         return new Tour.View(
-                now(),
+                now,
                 page,
                 player.getInventory().getHeldItemSlot(),
                 game.boats().lies(player),
+                game.boats().guest(player),
                 game.boats().own(player),
-                athome,
+                abroad,
+                game.homes().athome(player),
                 game.homes().grows(player),
                 person(goal.role).filter(stand -> away(stand) < NEAR).isPresent(),
                 portWaters(),
@@ -427,6 +451,9 @@ final class TourLesson extends Lesson {
         if (done <= KNOWS) {
             bar.say(LessonBar.STEPS + 1, "Umiesz już wszystko!");
             return true;
+        }
+        if (!bell) {
+            bell(); // whoever came back to the game in the port did not need it to get there
         }
         boolean rich = journal.boats.size() == 1 && journal.purse.shells() >= Boat.LODZ.price;
         if (!rich || away(SHIPWRIGHT) > BY) {

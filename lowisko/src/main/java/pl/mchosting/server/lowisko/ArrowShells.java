@@ -79,7 +79,10 @@ final class ArrowShells {
             if (ticks < shell.from) {
                 break;
             }
-            if (shell.display == null) {
+            if (shell.display == null || shell.display.isDead()) {
+                if (!shell.place.isChunkLoaded()) {
+                    continue; // so far away nobody sees it yet
+                }
                 shell.display = make(shell);
             }
             double away = Math.hypot(shell.place.getX() - player.getX(), shell.place.getZ() - player.getZ());

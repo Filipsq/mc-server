@@ -22,6 +22,9 @@ final class ArrowLesson extends Lesson {
     private static final List<Vector> TO_FISHERMAN =
             List.of(new Vector(-36, PLANKS, 0.5), new Vector(8.5, PLANKS, 0.5), new Vector(14.5, PLANKS, -4.5));
 
+    /** So near to the fisherman there are no arrows any more. */
+    private static final double BESIDE = 5.2;
+
     /** Ticks for which the great arrow stands over the sea where the Leviathan is, and those until all is said. */
     private static final int THERE = 80;
 
@@ -42,6 +45,7 @@ final class ArrowLesson extends Lesson {
     private int done;
     private int aboardFor;
     private boolean inside;
+    private boolean aboard;
 
     /** Whether the player has looked to where the way begins since they are in the boat. */
     private boolean faced;
@@ -96,12 +100,14 @@ final class ArrowLesson extends Lesson {
         }
         int now = step();
         boolean here = Lagoon.here(player.getX());
-        if (now != step || here != inside) {
+        boolean sits = aboard();
+        if (now != step || here != inside || sits != aboard) {
             if (step > 0 && now != step) {
                 Sounds.good(player);
             }
             step = now;
             inside = here;
+            aboard = sits;
             enter();
         }
         guide();
@@ -131,7 +137,18 @@ final class ArrowLesson extends Lesson {
         if (journal.caught < Course.FISH || Shop.worth(journal) == 0) {
             return 3;
         }
-        return away(FISHERMAN.x(), FISHERMAN.z()) > 4.5 ? 4 : 5;
+        Isle.Stand seller = seller();
+        return away(seller.x(), seller.z()) > BESIDE ? 4 : 5;
+    }
+
+    /** The fisherman of the port, or the one of the settlement where a friend has brought the player. */
+    private Isle.Stand seller() {
+        return Lagoon.here(player.getX())
+                ? Lagoon.stands(Lagoon.number(player.getX())).stream()
+                        .filter(stand -> stand.role() == Isle.Role.RYBAK)
+                        .findFirst()
+                        .orElseThrow()
+                : FISHERMAN;
     }
 
     /** The first two lights belong to this lesson: fishing, and the sea. */
@@ -145,7 +162,11 @@ final class ArrowLesson extends Lesson {
         switch (step) {
             case 1 -> arrows.over(at(-46, 64.6, 0.5));
             case 4 -> {
-                arrows.over(at(FISHERMAN.x(), 68.6, FISHERMAN.z() + 1.9));
+                Isle.Stand seller = seller();
+                arrows.over(at(seller.x(), 68.6, seller.z() + 1.9));
+                if (inside || aboard) {
+                    return; // the wayfinder leads there, or there is water between
+                }
                 arrows.lay(TO_FISHERMAN, 1);
                 if (fresh && ashore == null) {
                     ashore = new ArrowShells(game, player, journal, TO_FISHERMAN, RUN, 1);
@@ -196,19 +217,17 @@ final class ArrowLesson extends Lesson {
                                 ? "Brawo! Złów jeszcze 2 ryby"
                                 : left == 1 ? "Jeszcze jedna ryba!" : "Złów jeszcze jedną rybę");
             }
-            case 4 ->
-                say(
-                        looksBack()
-                                ? "Obróć się! Rybak kupi ryby"
-                                : orTurn("Biegnij i zbieraj muszelki!", Tour.Goal.RYBAK, Optional.empty()));
-            case 5 ->
+            case 4 -> toSeller();
+            case 5 -> {
+                Isle.Stand seller = seller();
                 say(
                         player.getOpenInventory().getTopInventory().getHolder(false) instanceof NetWindow
                                 ? "Kliknij zielony przycisk"
                                 : orTurn(
                                         "Kliknij Rybaka",
                                         Tour.Goal.RYBAK,
-                                        Optional.of(at(FISHERMAN.x(), PLANKS, FISHERMAN.z()))));
+                                        Optional.of(at(seller.x(), PLANKS, seller.z()))));
+            }
             case 6 -> toBoat();
             case 7 -> {
                 if (++aboardFor == 20) {
@@ -219,6 +238,8 @@ final class ArrowLesson extends Lesson {
                     finder.forget();
                     arrows.clear();
                     angler().hasten(50);
+                } else if (game.boats().guest(player)) {
+                    say(Tour.WITH_CAPTAIN);
                 } else {
                     say(orTurn(
                             inside ? "Trzymaj W i płyń za strzałkami" : "Trzymaj W i zbieraj muszelki",
@@ -245,6 +266,26 @@ final class ArrowLesson extends Lesson {
                 }
             }
         }
+    }
+
+    /** With the first fish to the fisherman. A friend may have taken the player along in the meantime. */
+    private void toSeller() {
+        if (aboard) {
+            say(inside ? "Wysiądź na brzegu: Shift" : "Wróć do Portu i wysiądź: Shift");
+            return;
+        }
+        if (inside) {
+            Isle.Stand seller = seller();
+            finder.walk(new Paths.Point(
+                    seller.x() - Lagoon.middle(Lagoon.number(player.getX())), seller.z() + TourLesson.BEFORE));
+        }
+        say(
+                !inside && looksBack()
+                        ? "Obróć się! Rybak kupi ryby"
+                        : orTurn(
+                                inside ? "Zanieś ryby do Rybaka" : "Biegnij i zbieraj muszelki!",
+                                Tour.Goal.RYBAK,
+                                Optional.empty()));
     }
 
     /** Into the boat: one click puts it on the water, and the next one leads into it. */

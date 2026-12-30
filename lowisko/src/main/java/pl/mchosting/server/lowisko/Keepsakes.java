@@ -111,7 +111,7 @@ final class Keepsakes implements Part, Listener {
                     Texts.item(
                             thing == Keepsake.HOME
                                     ? "<gray>Po 3 sekundach jesteś w domu."
-                                    : "<gray>Po 6 sekundach jesteś w Porcie."),
+                                    : "<gray>Po 7 sekundach jesteś w Porcie."),
                     Texts.item("<gray>Działa z każdego miejsca.")));
         });
         return item;
@@ -226,10 +226,12 @@ final class Keepsakes implements Part, Listener {
         }
         held.gone = true;
         player.sendActionBar(Texts.text(""));
-        game.boats().pay(player, journal);
         switch (held.thing) {
-            case HOME -> game.homes().back(player);
-            case BELL -> game.boats().ring(player);
+            case HOME -> game.homes().back(player, () -> game.boats().pay(player, journal));
+            case BELL -> {
+                game.boats().pay(player, journal);
+                game.boats().ring(player);
+            }
         }
     }
 

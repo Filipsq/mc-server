@@ -115,6 +115,13 @@ abstract class Lesson {
         return false;
     }
 
+    /** Something else needs the whole screen for a while, a race for example. */
+    void pause() {
+        bar.hide();
+        finder.forget();
+        arrows.hide();
+    }
+
     /** Takes away what is still there: it is over, or the player goes. */
     void end() {
         bar.hide();
