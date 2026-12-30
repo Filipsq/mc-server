@@ -173,7 +173,7 @@ final class Quarry {
         if (runs || phase == Tussle.Phase.ANSWERS) {
             Order order = fight.order();
             int since = fight.rests();
-            switch (order) {
+            switch (order.way()) {
                 case UP -> {
                     goalSide = side * 0.9;
                     goalDeep = runs ? DIVE : level * 0.6;

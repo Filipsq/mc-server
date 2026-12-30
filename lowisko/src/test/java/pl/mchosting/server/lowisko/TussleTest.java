@@ -77,7 +77,9 @@ final class TussleTest {
         for (int seed = 0; seed < 200; seed++) {
             for (int tough = 0; tough < 7; tough++) {
                 Tussle fight = fight(tough, Temper.UCIEKINIER, seed);
-                if (untilJerk(fight) && fight.keys().size() == keys) {
+                if (untilJerk(fight)
+                        && fight.keys().size() == keys
+                        && !fight.order().swings()) {
                     for (int i = 0; i < 3; i++) {
                         fight.tick(STILL);
                     }
@@ -215,6 +217,208 @@ final class TussleTest {
         }
         fight.tick(presses(right));
         assertEquals(Tussle.Grade.PERFECT, fight.grade());
+    }
+
+    // ---- the mouse
+
+    /** A fight in which the mouse has to move so many times now, and everybody has seen it. */
+    private static Tussle swings(int many) {
+        for (int seed = 0; seed < 200; seed++) {
+            Tussle fight = fight(many == 1 ? 1 : 5, Temper.WARIAT, seed);
+            while (untilJerk(fight)) {
+                if (fight.order().swings()) {
+                    for (int i = 0; i < 3; i++) {
+                        fight.tick(STILL);
+                    }
+                    assertEquals(many, fight.keys().size());
+                    return fight;
+                }
+                while (fight.phase() == Tussle.Phase.JERKS) {
+                    fight.tick(answers(fight));
+                }
+            }
+        }
+        throw new IllegalStateException("the mouse never moves");
+    }
+
+    /** Often enough that everybody gets to know it, and never together with keys. */
+    @Test
+    void someJerksAskForTheMouse() {
+        int keys = 0;
+        int mouse = 0;
+        for (int seed = 0; seed < 210; seed++) {
+            Tussle fight = fight(seed % 7, Temper.values()[seed % 5], seed);
+            while (untilJerk(fight)) {
+                boolean swings = fight.order().swings();
+                assertTrue(fight.keys().stream().allMatch(one -> one.pulls() && one.swings() == swings));
+                keys += swings ? 0 : 1;
+                mouse += swings ? 1 : 0;
+                while (fight.phase() == Tussle.Phase.JERKS) {
+                    fight.tick(answers(fight));
+                }
+            }
+        }
+        double share = mouse / (double) (keys + mouse);
+        assertTrue(share > 0.3 && share < 0.5, mouse + " with the mouse, " + keys + " with keys");
+    }
+
+    /** Whoever presses A when the mouse has to go to the left is told so, but has lost nothing by it. */
+    @Test
+    void aKeyIsNoAnswerForTheMouseAndNoMistakeEither() {
+        Tussle fight = swings(1);
+        for (int i = 0; i < 4; i++) {
+            fight.tick(presses(fight.order().way()));
+            assertTrue(fight.strayed());
+            assertFalse(fight.stumbled());
+        }
+        fight.tick(presses(Order.LAND));
+        assertFalse(fight.strayed(), "the space bar was held before");
+        fight.tick(presses(fight.order()));
+        assertEquals(Tussle.Grade.PERFECT, fight.grade());
+    }
+
+    /** Nobody keeps the mouse still while they press keys. */
+    @Test
+    void theMouseIsNoMistakeWhileKeysAreAsked() {
+        Tussle fight = jerks(3);
+        for (Order key : fight.keys()) {
+            fight.tick(presses(Order.SWING_UP));
+            fight.tick(presses(Order.SWING_LEFT));
+            assertFalse(fight.strayed() || fight.stumbled());
+            fight.tick(presses(key));
+        }
+        assertEquals(Tussle.Grade.PERFECT, fight.grade());
+    }
+
+    /** It knows only two sides, and with two moves there would be nothing left for the second one. */
+    @Test
+    void aFirstFightAsksForOneMoveAtMost() {
+        for (Temper temper : Temper.values()) {
+            for (int tough = 0; tough <= 6; tough++) {
+                for (int seed = 0; seed < 40; seed++) {
+                    Tussle fight = new Tussle(
+                            tough,
+                            temper,
+                            FightLevel.SREDNI,
+                            PLAIN,
+                            Power.BRAK,
+                            0,
+                            false,
+                            true,
+                            false,
+                            ALL,
+                            new Random(seed));
+                    while (fight.state() == Tussle.State.FIGHTING) {
+                        perfect(fight);
+                        if (fight.phase() == Tussle.Phase.JERKS && fight.order().swings()) {
+                            assertEquals(1, fight.keys().size());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** After a move to the left the hand comes back to the right, and that is no answer to anything. */
+    @Test
+    void theHandMayComeBackBetweenTwoMoves() {
+        Tussle fight = swings(2);
+        Order first = fight.order();
+        fight.tick(presses(first));
+        assertEquals(1, fight.key());
+        assertNotEquals(first.opposite(), fight.order(), "the hand goes there by itself");
+        for (int i = 0; i < 3; i++) {
+            fight.tick(presses(first.opposite()));
+            assertFalse(fight.stumbled());
+        }
+        for (int i = 0; i < 4; i++) {
+            fight.tick(STILL);
+        }
+        fight.tick(presses(fight.order()));
+        assertEquals(Tussle.Grade.PERFECT, fight.grade());
+    }
+
+    @Test
+    void theSecondWrongMoveIsAMistake() {
+        Tussle fight = swings(1);
+        for (int i = 0; i < 4; i++) {
+            fight.tick(STILL);
+        }
+        Order across = across(fight.order());
+        fight.tick(presses(across));
+        assertTrue(fight.stumbled());
+        assertEquals(Tussle.Phase.JERKS, fight.phase());
+        fight.tick(presses(fight.order().opposite()));
+        assertEquals(Tussle.Grade.MISSED, fight.grade());
+    }
+
+    /** A move that lies beside the one that is asked for. */
+    private static Order across(Order swing) {
+        return swing.x != 0 ? Order.SWING_UP : Order.SWING_LEFT;
+    }
+
+    /** The hand also comes back from a wrong move: that is one slip and not two. */
+    @Test
+    void aWrongMoveAndTheWayBackAreOneMistake() {
+        Tussle fight = swings(1);
+        for (int i = 0; i < 4; i++) {
+            fight.tick(STILL);
+        }
+        Order across = across(fight.order());
+        fight.tick(presses(across));
+        assertTrue(fight.stumbled());
+        for (int i = 0; i < 4; i++) {
+            fight.tick(presses(i % 2 == 0 ? across : across.opposite()));
+            assertFalse(fight.stumbled());
+        }
+        fight.tick(presses(fight.order()));
+        assertEquals(Tussle.Grade.GOOD, fight.grade());
+    }
+
+    /** Somebody who waves the mouse around has missed it before long. */
+    @Test
+    void wavingTheMouseAroundIsNoAnswer() {
+        Tussle fight = swings(1);
+        Order across = across(fight.order());
+        for (int i = 0; fight.phase() == Tussle.Phase.JERKS; i++) {
+            fight.tick(presses(i % 2 == 0 ? across : across.opposite()));
+        }
+        assertEquals(Tussle.Grade.MISSED, fight.grade());
+    }
+
+    /** The mouse was already on its way when the jerk began: that is no answer, also not the first time when the time waits. */
+    @Test
+    void aMoveFromBeforeTeachesNothing() {
+        for (int seed = 0; seed < 200; seed++) {
+            Set<Order> known = EnumSet.of(Order.HOLD, Order.LEFT, Order.RIGHT);
+            Tussle fight = new Tussle(
+                    1,
+                    Temper.WARIAT,
+                    FightLevel.SREDNI,
+                    PLAIN,
+                    Power.BRAK,
+                    0,
+                    false,
+                    false,
+                    false,
+                    known,
+                    new Random(seed));
+            if (untilJerk(fight) && fight.order().swings()) {
+                assertTrue(fight.stands());
+                Order order = fight.order();
+                for (int i = 0; i < 4; i++) {
+                    fight.tick(new Tussle.Hand(false, false, List.of(order), false, 4));
+                    assertEquals(Tussle.Phase.JERKS, fight.phase());
+                }
+                for (int i = 0; i < 40; i++) {
+                    fight.tick(STILL);
+                }
+                fight.tick(presses(order));
+                assertEquals(Tussle.Grade.GOOD, fight.grade());
+                return;
+            }
+        }
+        throw new IllegalStateException("never the mouse");
     }
 
     /** Two keys that go down at once count one after the other. */
@@ -399,6 +603,81 @@ final class TussleTest {
         }
     }
 
+    /** Whoever only looks for a while and then does what the picture shows still catches their first fish. */
+    @ParameterizedTest
+    @ValueSource(ints = {0, 3, 6})
+    void aLongLookIsNotTheEndOfAFirstFight(int tough) {
+        for (int seed = 0; seed < 60; seed++) {
+            Tussle fight = first(tough, seed, Temper.values()[seed % 5], EnumSet.of(Order.HOLD));
+            Coach coach = new Coach();
+            boolean lifts = false;
+            int looks = 0;
+            for (int tick = 0; fight.state() == Tussle.State.FIGHTING; tick++) {
+                boolean waits =
+                        fight.stands() || fight.sleeps() || !fight.reel().begun();
+                List<Order> pressed = List.of();
+                switch (fight.phase()) {
+                    case HOLDS -> {
+                        Gestures.Kind kind = coach.says(fight.reel(), waits, lifts, tick);
+                        lifts = kind != Gestures.Kind.RELEASE && kind != Gestures.Kind.RELEASED;
+                    }
+                    case JERKS -> {
+                        lifts = false;
+                        pressed = ++looks <= 300 ? List.of() : answers(fight).pressed();
+                    }
+                    case LANDS -> pressed = fight.since() < 3 ? List.of() : List.of(Order.LAND);
+                    default -> lifts = false;
+                }
+                fight.tick(new Tussle.Hand(lifts, false, pressed, false, 0));
+            }
+            assertEquals(Tussle.State.CAUGHT, fight.state(), "seed " + seed);
+        }
+    }
+
+    /** A careful hand that has not found out yet how quick it has to be is there, and the fight goes on waiting for it. */
+    @Test
+    void aSlowMouseIsSomebodyToWaitFor() {
+        Tussle fight = first(0, 5, Temper.values()[0], EnumSet.of(Order.HOLD, Order.LEFT, Order.RIGHT));
+        while (fight.phase() != Tussle.Phase.JERKS || !fight.order().swings()) {
+            perfect(fight);
+        }
+        double strength = fight.strength();
+        for (int i = 0; i < Tussle.PATIENCE * 2; i++) {
+            fight.tick(new Tussle.Hand(false, false, List.of(), false, 0, i % 60 < 40));
+            assertTrue(fight.stands(), "after " + i + " ticks");
+        }
+        assertEquals(strength, fight.strength());
+        fight.tick(presses(fight.order()));
+        assertEquals(Tussle.Grade.GOOD, fight.grade());
+    }
+
+    /** But whoever only plays with the mouse does not hold a fish. */
+    @Test
+    void theMouseAloneDoesNotKeepAFirstFightGoing() {
+        Tussle fight = first(0, 5, Temper.values()[0], EnumSet.noneOf(Order.class));
+        int ticks = 0;
+        while (fight.tick(new Tussle.Hand(false, false, List.of(), false, 0, true)) == Tussle.State.FIGHTING) {
+            assertTrue(++ticks < 1200);
+        }
+        assertEquals(Tussle.State.LOST, fight.state());
+    }
+
+    /** Somebody goes the wrong way the first time: they hear of it, and nothing else happens. */
+    @Test
+    void theWrongWayIsToldWhileTheFightWaits() {
+        Tussle fight = first(0, 5, Temper.values()[0], EnumSet.of(Order.HOLD, Order.LEFT, Order.RIGHT));
+        while (fight.phase() != Tussle.Phase.JERKS || !fight.order().swings()) {
+            perfect(fight);
+        }
+        fight.tick(STILL);
+        fight.tick(STILL);
+        fight.tick(STILL);
+        fight.tick(presses(fight.order().opposite()));
+        assertTrue(fight.astray() && fight.stands() && !fight.stumbled());
+        fight.tick(STILL);
+        assertFalse(fight.astray());
+    }
+
     /** The first fight of a player who knows only these orders. */
     private static Tussle first(int tough, int seed, Temper temper, Set<Order> known) {
         return new Tussle(
@@ -445,8 +724,9 @@ final class TussleTest {
     @ParameterizedTest
     @EnumSource(
             value = Order.class,
-            names = {"LEFT", "RIGHT", "UP", "DOWN"})
-    void aKeyThatIsNewWaitsForTheHandAndComesAlone(Order order) {
+            names = {"HOLD", "LAND"},
+            mode = EnumSource.Mode.EXCLUDE)
+    void whatIsNewWaitsForTheHandAndComesAlone(Order order) {
         Set<Order> known = EnumSet.complementOf(EnumSet.of(order));
         int seen = 0;
         for (int seed = 0; seed < 60; seed++) {

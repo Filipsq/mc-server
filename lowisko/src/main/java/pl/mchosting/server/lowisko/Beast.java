@@ -220,6 +220,9 @@ final class Beast {
             duel.struck = true;
             duel.player.showBossBar(bar);
             round(duel, false);
+            if (duel.journal.giants.isEmpty()) {
+                hangs(duel);
+            }
             return;
         }
         turnTo(State.COMES);
@@ -404,10 +407,18 @@ final class Beast {
             Sounds.bigBite(duel.player);
             Schooling.Call call = duel.journal.schooling.call();
             duel.player.sendActionBar(call == Schooling.Call.SMALL ? Angler.CLICK : Component.empty());
-            duel.angler.title(
-                    "<gradient:#ffe27a:#ff7a3c><b>WIELKA RYBA!",
-                    call == Schooling.Call.BIG ? "<white>Kliknij <yellow><b>prawym przyciskiem" : "",
-                    BITE - 6);
+            String above = "<gradient:#ffe27a:#ff7a3c><b>WIELKA RYBA!";
+            if (call != Schooling.Call.NONE) {
+                duel.angler.shows(
+                        Gestures.Kind.CLICK,
+                        TussleWords.CLICK,
+                        TussleWords.HUGE,
+                        above,
+                        call == Schooling.Call.BIG ? "<white>Kliknij <yellow><b>prawym przyciskiem" : "",
+                        BITE - 6);
+            } else {
+                duel.angler.title(above, "", BITE - 6);
+            }
         } else if (clock > 260) {
             miss(duel);
         }
@@ -448,12 +459,18 @@ final class Beast {
     /** It hangs on the line: will it hold? Whoever has never tired one out reads as well what to do. */
     private void hangs(Duel duel) {
         Might.Odds odds = duel.odds();
+        String above = odds.coloured("<b>" + odds.words + "</b>");
+        if (duel.journal.giants.isEmpty()) {
+            duel.angler.learns(
+                    TussleBar.Line.big(new TussleBar.Word(odds.words, odds.colour)),
+                    above,
+                    "<white>Trzymaj <yellow><b>SPACJĘ</b></yellow> i zmęcz ją",
+                    44);
+            return;
+        }
         duel.angler.title(
-                odds.coloured("<b>" + odds.words + "</b>"),
-                duel.journal.giants.isEmpty()
-                        ? "<white>Trzymaj <yellow><b>SPACJĘ</b></yellow> i zmęcz ją"
-                        : "<white>" + giant.label + ": siła " + giant.needs + ", a Ty masz "
-                                + odds.coloured(duel.might()),
+                above,
+                "<white>" + giant.label + ": siła " + giant.needs + ", a Ty masz " + odds.coloured(duel.might()),
                 44);
     }
 
@@ -617,13 +634,24 @@ final class Beast {
         }
         Sounds.lost(duel.player);
         round(duel, false);
-        duel.angler.title("", slipped(duel) + "Trzymaj ją w swoim polu", 40);
+        // Whoever still learns it sees that in the picture.
+        slipped(duel, "Trzymaj ją w swoim polu", "");
     }
 
-    private static String slipped(Duel duel) {
-        return duel.odds() == Might.Odds.NONE
-                ? "<#ff8a7a><b>Za silna!</b> <white>"
-                : "<#ff9e4a><b>Wyrwała się!</b> <white>";
+    /**
+     * The fish has won a round.
+     *
+     * @param more what everybody reads after that
+     * @param brief what follows for somebody who has the picture above it, and little time to read
+     */
+    private static void slipped(Duel duel, String more, String brief) {
+        boolean weak = duel.odds() == Might.Odds.NONE;
+        String what = weak ? "Za silna!" : "Wyrwała się!";
+        int colour = weak ? 0xFF8A7A : 0xFF9E4A;
+        duel.angler.tells(
+                TussleBar.Line.big(new TussleBar.Word(what, colour), new TussleBar.Word(brief, TussleBar.WHITE)),
+                String.format("<#%06x><b>%s</b> <white>%s", colour, what, more),
+                40);
     }
 
     /** It is gone for good. Whoever was too weak reads how much is missing, and what helps most. */
@@ -667,8 +695,8 @@ final class Beast {
         if (!won) {
             Sounds.lost(duel.player);
             int left = bout.chances();
-            duel.angler.title(
-                    "", slipped(duel) + (left == 1 ? "To ostatnia szansa" : "Jeszcze " + left + " szanse"), 40);
+            String more = left == 1 ? "Ostatnia szansa!" : "Jeszcze " + left + " szanse";
+            slipped(duel, more, " " + more);
             fight(false);
             return;
         }
@@ -779,8 +807,9 @@ final class Beast {
         } else if (over) {
             for (Duel duel : duels) {
                 int left = bout.needed() - bout.won();
-                duel.angler.title(
-                        "", left == 1 ? "<#ffc93c><b>Ostatnia runda!" : "<#ffc93c><b>Dobrze! Jeszcze " + left, 26);
+                String words = left == 1 ? "Ostatnia runda!" : "Dobrze! Jeszcze " + left;
+                duel.angler.tells(
+                        TussleBar.Line.big(new TussleBar.Word(words, TussleBar.GOLD)), "<#ffc93c><b>" + words, 26);
             }
             fight(false);
         }

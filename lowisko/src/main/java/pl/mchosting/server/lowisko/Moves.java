@@ -63,7 +63,7 @@ final class Moves {
 
     /** The fish jerks, and the rod is torn along. */
     private static Stance.Pose pulled(Order order, double side) {
-        return switch (order) {
+        return switch (order.way()) {
             case UP -> new Stance.Pose(-5, side * 0.2, 0, 3, 0, 10, side * 0.4, 16, 64, 1.5, -20);
             case DOWN -> new Stance.Pose(5, side * 0.2, 0, 1, 1, 8, side * 0.4, 64, 16, 0, 18);
             default -> {
@@ -74,12 +74,12 @@ final class Moves {
     }
 
     /**
-     * The angler has pressed the right key, and the rod goes there.
+     * The angler has done the right thing, and the rod goes there.
      *
      * @param much how far it goes, 1 is as far as it gets
      */
     private static Stance.Pose follows(Order order, double much, double side) {
-        return switch (order) {
+        return switch (order.way()) {
             case UP -> new Stance.Pose(28 * much, side * 0.2, 0, 1.8, 3.4, 11, side * 0.4, 60 + 20 * much, 58, 1, 2);
             case DOWN -> new Stance.Pose(-15 * much, side * 0.2, 0, 3.6, -1, 11, side * 0.4, -8 * much, 26, 3, -4);
             default -> {

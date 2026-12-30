@@ -7,7 +7,7 @@ import java.util.Random;
 
 /**
  * A pair of hands for {@link Tussle}: they see the fish late, aim a little beside it and look away now and then; and they find the
- * keys of a jerk sooner or later, and sometimes the wrong one.
+ * keys of a jerk or the way for the mouse sooner or later, and sometimes the wrong one.
  */
 final class TussleSim {
 
@@ -87,6 +87,11 @@ final class TussleSim {
     private static final int AGAIN = 45;
 
     private static final List<Order> KEYS = List.of(Order.LEFT, Order.RIGHT, Order.UP, Order.DOWN);
+    private static final List<Order> SWINGS =
+            List.of(Order.SWING_LEFT, Order.SWING_RIGHT, Order.SWING_UP, Order.SWING_DOWN);
+
+    /** Ticks from the hand that begins to move the mouse to a swing that counts, see {@link Wrist}. */
+    private static final int SWEEPS = 3;
 
     private final Hands hands;
     private final Eyes eyes;
@@ -163,24 +168,30 @@ final class TussleSim {
     }
 
     private Tussle.Hand jerks(Tussle tussle) {
+        boolean mouse = tussle.order().swings();
         waited++;
         if (jerk != tussle.jerked() || tussle.stands() && waited > AGAIN) {
             jerk = tussle.jerked();
             key = 0;
             waited = 1;
             dreams = random.nextInt(100) < hands.dreams;
-            at = LATE + Math.max(3, hands.react + random.nextGaussian() * hands.shaky);
+            at = LATE + Math.max(3, hands.react + random.nextGaussian() * hands.shaky) + (mouse ? SWEEPS : 0);
         }
         if (key != tussle.key()) {
             key = tussle.key();
-            at = waited + Math.max(2, hands.beat + random.nextGaussian() * hands.shaky / 2);
+            // The keys stand beside each other, but the next move of the mouse is seen only now.
+            at = waited
+                    + (mouse
+                            ? LATE + Math.max(3, hands.react + random.nextGaussian() * hands.shaky) + SWEEPS
+                            : Math.max(2, hands.beat + random.nextGaussian() * hands.shaky / 2));
         }
         if (dreams || waited < at) {
             return thumb(false);
         }
         Order wanted = tussle.keys().get(tussle.key());
         at = waited + hands.react;
-        return thumb(false, random.nextInt(100) < hands.wrong ? KEYS.get(random.nextInt(KEYS.size())) : wanted);
+        List<Order> all = mouse ? SWINGS : KEYS;
+        return thumb(false, random.nextInt(100) < hands.wrong ? all.get(random.nextInt(all.size())) : wanted);
     }
 
     private Tussle.Hand lands(Tussle tussle) {

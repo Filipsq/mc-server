@@ -15,6 +15,7 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -31,6 +32,10 @@ final class TussleBarTest {
 
     /** Pictures in a font that are bigger are not drawn at all. */
     private static final int MOST = 256;
+
+    /** What the space bar may have to do while the fish is held. */
+    private static final List<Gestures.Kind> THUMB = List.of(
+            Gestures.Kind.TAP, Gestures.Kind.HOLD, Gestures.Kind.HELD, Gestures.Kind.RELEASE, Gestures.Kind.RELEASED);
 
     /** Every moment of many fights of every kind. */
     private static void everyMoment(Consumer<Tussle> look) {
@@ -62,9 +67,10 @@ final class TussleBarTest {
 
     private static List<TussleBar.Layer> pictures(Tussle fight) {
         List<TussleBar.Layer> all = new ArrayList<>();
-        for (TussleBar.Space space : TussleBar.Space.values()) {
-            for (int side : new int[] {-1, 1}) {
-                all.add(TussleBar.pictures(fight, side, 0x55AAFF, space, side > 0, fight.since()));
+        for (int side : new int[] {-1, 1}) {
+            all.add(TussleBar.pictures(fight, side, 0x55AAFF, Optional.empty(), 0, fight.since()));
+            for (Gestures.Kind thumb : THUMB) {
+                all.add(TussleBar.pictures(fight, side, 0x55AAFF, Optional.of(thumb), fight.since(), fight.since()));
             }
         }
         return all;
@@ -98,6 +104,10 @@ final class TussleBarTest {
             for (int row = 0; row < down; row++) {
                 String glyphs = rows.getAsJsonArray().get(row).getAsString();
                 for (int column = 0; column < across; column++) {
+                    if (glyphs.charAt(column) == 0) {
+                        // Nothing stands in the rest of the last row.
+                        continue;
+                    }
                     int full = full(picture, column * wide, row * high, wide, high);
                     found.put(glyphs.charAt(column), (double) ((int) (0.5 + full * scale) + 1));
                 }
@@ -136,6 +146,11 @@ final class TussleBarTest {
         Map<Character, Double> font = advances("lowisko_hol");
         font.forEach((glyph, wide) -> assertEquals(wide, TussleBar.advance(glyph), 0, Integer.toHexString(glyph)));
         everyMoment(fight -> pictures(fight).forEach(layer -> assertEquals(0, way(layer, font), 0)));
+        for (Gestures.Kind kind : Gestures.Kind.values()) {
+            for (int tick = 0; tick < 80; tick++) {
+                assertEquals(0, way(Gestures.alone(kind, tick), font), 0, kind + " " + tick);
+            }
+        }
     }
 
     /** Every picture that was drawn is seen some time, or it would not have to be there. */
@@ -151,6 +166,11 @@ final class TussleBarTest {
                 }
             }
         });
+        for (int tick = 0; tick < 80; tick++) {
+            Gestures.alone(Gestures.Kind.CLICK, tick)
+                    .pieces()
+                    .forEach(piece -> piece.glyphs().chars().forEach(glyph -> unseen.remove((char) glyph)));
+        }
         // The biggest steps of the pen, and ends of a field where none ever is.
         unseen.removeIf(glyph -> glyph >= 0xE030 && glyph < 0xE060 || glyph >= 0xE100 && glyph < 0xE200);
         List<String> codes = unseen.stream().map(Integer::toHexString).toList();
@@ -173,12 +193,35 @@ final class TussleBarTest {
                 TussleWords.RELEASE,
                 TussleWords.INSIDE,
                 TussleWords.LAND,
+                TussleWords.WRONG_WAY,
+                TussleWords.MOUSE,
+                TussleWords.OTHER_WAY,
+                TussleWords.CAST,
+                TussleWords.BITES,
+                TussleWords.CLICK,
+                TussleWords.QUICK,
+                TussleWords.HUGE,
+                TussleBar.Line.big(
+                        new TussleBar.Word("Wyrwała się!", TussleBar.GOLD),
+                        new TussleBar.Word(" Jeszcze 2 szanse", TussleBar.WHITE)),
+                TussleBar.Line.big(
+                        new TussleBar.Word("Wyrwała się!", TussleBar.GOLD),
+                        new TussleBar.Word(" Ostatnia szansa!", TussleBar.WHITE)),
+                TussleWords.YANK,
+                TussleWords.BLINKS,
                 TussleWords.chest(888_888)));
+        THUMB.forEach(kind -> lines.add(TussleWords.thumb(kind)));
+        for (Rarity rarity : Rarity.values()) {
+            lines.add(TussleWords.bites(rarity.label + " ryba!", rarity.colour));
+        }
         for (Order order : Order.values()) {
             if (order.pulls()) {
                 lines.add(TussleWords.chest(order));
                 lines.add(TussleWords.jerk(order, true));
                 lines.add(TussleWords.jerk(order, false));
+                if (order.swings()) {
+                    lines.add(TussleWords.way(order));
+                }
             }
         }
         Map<String, Map<Character, Double>> fonts = new HashMap<>();
@@ -188,7 +231,9 @@ final class TussleBarTest {
             if (!fonts.containsKey(line.font())) {
                 fonts.put(line.font(), advances(line.font()));
             }
-            assertEquals(0, way(line.layer(), fonts.get(line.font())), 1e-9, line.plain());
+            for (int side = -1; side <= 1; side++) {
+                assertEquals(0, way(line.layer(side), fonts.get(line.font())), 1e-9, line.plain());
+            }
         }
         assertEquals(2, fonts.size());
     }
@@ -201,14 +246,14 @@ final class TussleBarTest {
             int top = -1;
             int low = -1;
             int fish = -1;
-            for (ReelBar.Piece piece : TussleBar.pictures(fight, 1, 0x55AAFF, TussleBar.Space.NONE, false, 0)
+            for (ReelBar.Piece piece : TussleBar.pictures(fight, 1, 0x55AAFF, Optional.empty(), 0, 0)
                     .pieces()) {
                 for (char glyph : piece.glyphs().toCharArray()) {
                     if (glyph >= 0xE100 && glyph < 0xE180) {
                         top = glyph - 0xE100;
                     } else if (glyph >= 0xE180 && glyph < 0xE200) {
                         low = glyph - 0xE180 + 3;
-                    } else if (glyph >= 0xE280) {
+                    } else if (glyph >= 0xE280 && glyph < 0xE400) {
                         fish = (glyph & 0x7F) - 3 + 10;
                     }
                 }

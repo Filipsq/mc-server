@@ -29,8 +29,8 @@
     {
       "type": "bitmap",
       "file": "mchosting:font/lowisko_hol/slowa_gora.png",
-      "height": 40,
-      "ascent": 40,
+      "height": 31,
+      "ascent": 31,
       "chars": [
         "ABCDEFGHIJKLMNOP",
         "QRSTUVWXYZĄĆĘŁŃÓ",

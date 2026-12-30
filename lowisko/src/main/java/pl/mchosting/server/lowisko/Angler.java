@@ -65,9 +65,16 @@ final class Angler {
 
     /** What the first fights explain on the screen. */
     private static final List<String> LESSONS = List.of(
+            // Only for whoever does not see our pictures, see Coach.
             "<white>Trzymaj <yellow><b>SPACJĘ</b></yellow>: w prawo, puść: w lewo",
             "<white>Ryba <yellow>mruga</yellow>, zanim skoczy",
             "<white>Nie zgub jej ani razu: <#8fe9ff>idealny hol");
+
+    /** Ticks in which a picture explains the hard pull. */
+    private static final int PULLS = 40;
+
+    /** In so many first fights a picture shows all the time what the thumb has to do. */
+    private static final int COACHED = 2;
 
     /** The colour in which a fish blinks before it dashes. */
     private static final int NERVOUS = 0x5A6472;
@@ -209,12 +216,28 @@ final class Angler {
     /** The fight with a better fish, and for a moment after it the way back into the head. */
     private TussleShow scene;
 
+    /** What the hand has to do now. */
+    private final Prompt prompt;
+
+    /** In a fight on the bar: a picture says when to press. Null without that. */
+    private Coach coach;
+
+    /** What stands below that picture first. */
+    private TussleBar.Line praise = TussleBar.Line.EMPTY;
+
+    /** For so many ticks more a picture explains the hard pull whenever it would work. */
+    private int pulls;
+
+    /** Until then the words of somebody else are on the screen. */
+    private int yields;
+
     Angler(LowiskoPlugin game, Player player, Journal journal) {
         this.game = game;
         this.player = player;
         this.journal = journal;
         this.still = new NamespacedKey(game, "hol");
         this.line = new NamespacedKey(game, "zylka");
+        this.prompt = new Prompt(player);
         // Whoever has caught fish before knows the fight and gets no more help with it.
         this.fights = Math.min(journal.caught, LESSONS.size());
         // Left behind when the server stopped in the middle of a fight.
@@ -243,10 +266,15 @@ final class Angler {
     }
 
     void welcome() {
+        yields = ticks;
         // Not bold: with the biggest interface the letters of a title only just fit the screen.
         // Whoever comes back in the middle of the lessons may have something else to do than to cast.
         boolean goesOn =
                 Course.next(journal).filter(step -> step != Course.Step.POMOST).isPresent();
+        if (!goesOn && journal.caught == 0 && prompt.seen()) {
+            title("<gradient:#8fe9ff:#4fb4ec>" + FishingGame.NAME, "", 50);
+            return;
+        }
         title(
                 "<gradient:#8fe9ff:#4fb4ec>" + FishingGame.NAME,
                 goesOn
@@ -488,7 +516,7 @@ final class Angler {
         hook.remove();
         stop();
         Sounds.caught(player, water, prize.species().rarity);
-        player.clearTitle();
+        wipe();
         player.sendActionBar(Texts.text(""));
         game.cheers().hush(player, 60);
         endShow();
@@ -524,7 +552,7 @@ final class Angler {
             hook.remove();
             stop();
             if (words) {
-                player.clearTitle();
+                wipe();
             }
         }
     }
@@ -546,6 +574,7 @@ final class Angler {
     private void hooked(boolean quick) {
         phase = Phase.FIGHT;
         journal.schooling.hooked(quick);
+        prompt.ends();
         if (bite.better()) {
             Sounds.hook(player, quick);
             jumping(false);
@@ -582,22 +611,46 @@ final class Angler {
         sounds = new ReelSounds();
         jumping(false);
         Sounds.hook(player, quick);
-        String above = quick ? "<gradient:#6beb6b:#c9ffb0><b>Szybkie zacięcie!" : "";
-        if (fights < LESSONS.size()) {
-            title(above, LESSONS.get(fights), 60);
-        } else if (journal.can(Skill.SZARPNIECIE) && journal.schooling.explainsPull()) {
-            title(above, "<white>W polu kliknij <yellow><b>prawym</b></yellow>: <#ff8a76>szarpnięcie", 40);
-        } else if (leash != null && !stepped && journal.caught < KNOWS) {
-            stepped = true;
-            title(above, "<white>Cofaj się i ciągnij, wyjdzie <#8fe9ff>szybciej", 50);
-        } else if (quick) {
-            title("", above, 16);
+        coach = fights < COACHED && prompt.seen() ? new Coach() : null;
+        if (coach != null) {
+            clears();
+        }
+        praise = fights == 1 ? TussleWords.BLINKS : quick ? TussleWords.QUICK : TussleBar.Line.EMPTY;
+        pulls = 0;
+        if (coach == null) {
+            explains(quick ? "<gradient:#6beb6b:#c9ffb0><b>Szybkie zacięcie!" : "");
         }
         fights++;
     }
 
+    /**
+     * What somebody reads at the beginning of a fight on the bar who sees no pictures, or needs none any more.
+     *
+     * @param above praise for a quick click, or nothing
+     */
+    private void explains(String above) {
+        if (fights < LESSONS.size()) {
+            title(above, LESSONS.get(fights), 60);
+        } else if (journal.can(Skill.SZARPNIECIE) && journal.schooling.explainsPull()) {
+            if (!prompt.seen()) {
+                title(above, "<white>W polu kliknij <yellow><b>prawym</b></yellow>: <#ff8a76>szarpnięcie", 40);
+                return;
+            }
+            pulls = PULLS;
+            if (!above.isEmpty()) {
+                title("", above, 16);
+            }
+        } else if (leash != null && !stepped && journal.caught < KNOWS) {
+            stepped = true;
+            title(above, "<white>Cofaj się i ciągnij, wyjdzie <#8fe9ff>szybciej", 50);
+        } else if (!above.isEmpty()) {
+            title("", above, 16);
+        }
+    }
+
     void tick() {
         ticks++;
+        prompt.tick();
         Sounds.ambience(player);
         // Only when the space bar is up again, or the player would hop at the end of every fight.
         if (grounded
@@ -626,6 +679,7 @@ final class Angler {
             scene = null;
         }
         if (phase == Phase.IDLE) {
+            casts();
             return;
         }
         // Not isValid: that is false also for a moment after the player arrived in this world.
@@ -770,10 +824,20 @@ final class Angler {
         if (journal.can(Skill.OKO)) {
             // The eye of the angler sees through the water.
             colour = String.format("<#%06x>", bite.colour());
-            what = colour
-                    + (bite.skull().isPresent()
-                            ? "Coś z dna!"
-                            : bite.chest() > 0 ? "Skrzynia!" : fish.species().rarity.label + " ryba!");
+            what = colour + kind();
+        }
+        // Somebody who nearly knows it does not lose the words that are there for it.
+        if (prompt.seen() && (big || call == Schooling.Call.SMALL && !taken())) {
+            TussleBar.Line words = big ? TussleWords.BITES : TussleBar.Line.EMPTY;
+            prompt.shows(
+                    Gestures.Kind.CLICK,
+                    what.isEmpty() ? words : TussleWords.bites(kind(), bite.colour()),
+                    TussleBar.Line.EMPTY,
+                    BITE - 6);
+            if (!big && !told) {
+                player.sendActionBar(CLICK);
+            }
+            return;
         }
         if (big) {
             title(
@@ -790,6 +854,13 @@ final class Angler {
         } else if (call == Schooling.Call.SMALL && what.isEmpty()) {
             title("", "<yellow>Prawy przycisk!", BITE - 6);
         }
+    }
+
+    /** What has taken the hook, for an eye that sees through the water. */
+    private String kind() {
+        return bite.skull().isPresent()
+                ? "Coś z dna!"
+                : bite.chest() > 0 ? "Skrzynia!" : fish.species().rarity.label + " ryba!";
     }
 
     /** The float is in the air: far out it hooks on to people in other boats. */
@@ -828,7 +899,7 @@ final class Angler {
         }
         hook.remove();
         stop();
-        player.clearTitle();
+        wipe();
         if (pulls) {
             game.thieves().pull(player, journal, other);
         } else {
@@ -1020,6 +1091,7 @@ final class Angler {
             return;
         }
         duel.struck = true;
+        prompt.ends();
         journal.schooling.hooked(true);
         pressed = false;
         sounds = new ReelSounds();
@@ -1040,10 +1112,11 @@ final class Angler {
             if (round.begun()) {
                 fightSounds(round);
             }
+            coaches(round, held);
         }
         if (duel.word == Duel.Word.MISSED) {
             duel = null;
-            player.clearTitle();
+            wipe();
             journal.schooling.slipped();
             slipped = ticks;
             player.sendActionBar(Texts.text("<gray>Odpłynęła. Gdy spławik zniknie, klikaj od razu!"));
@@ -1052,6 +1125,88 @@ final class Angler {
             hook.remove();
             stop();
         }
+    }
+
+    /** Whoever has never caught anything sees the click that throws out the line, until they do it. */
+    private void casts() {
+        if (journal.caught == 0
+                && prompt.seen()
+                && !taken()
+                && game.boats().mayFish(player)
+                && player.getInventory().getItemInMainHand().getType() == Material.FISHING_ROD) {
+            prompt.shows(Gestures.Kind.CLICK, TussleWords.CAST, TussleBar.Line.EMPTY, 2);
+        }
+    }
+
+    /** Whoever fights for the first time sees all the time whether the space bar has to be down. */
+    private void coaches(Reel round, boolean held) {
+        if (coach == null || !prompt.on() && taken()) {
+            return;
+        }
+        Gestures.Kind kind = coach.says(round, !round.begun(), held, ticks);
+        prompt.shows(kind, TussleWords.thumb(kind), praise, 2);
+        praise = TussleBar.Line.EMPTY;
+    }
+
+    /** The click for the hard pull is on the screen only while it would work. */
+    private void pullsNow() {
+        if (pulls > 0 && reel.begun() && reel.inside() && reel.yankable() && !taken()) {
+            pulls--;
+            prompt.shows(Gestures.Kind.CLICK, TussleWords.YANK, TussleBar.Line.EMPTY, 3);
+        }
+    }
+
+    /**
+     * Somebody has their first big fish on the line and sees all the time what to do.
+     *
+     * @param first what stands below the picture at the beginning
+     * @param above what somebody without our pictures reads instead, in big letters
+     * @param below the same in smaller ones
+     */
+    void learns(TussleBar.Line first, String above, String below, int length) {
+        if (!prompt.seen()) {
+            title(above, below, length);
+            return;
+        }
+        coach = new Coach();
+        praise = first;
+        clears();
+    }
+
+    /**
+     * News in the middle of a fight; whoever still learns goes on seeing the picture above it.
+     *
+     * @param line what stands below the picture then
+     * @param below what everybody else reads
+     */
+    void tells(TussleBar.Line line, String below, int length) {
+        if (coach == null) {
+            title("", below, length);
+        } else {
+            praise = line;
+        }
+    }
+
+    /** Somebody else writes on the screen now, for so many ticks. */
+    void yields(int length) {
+        prompt.drops();
+        yields = Math.max(yields, ticks + length);
+    }
+
+    /** Nobody reads any longer what stood there: somebody who learns needs the picture now. */
+    private void clears() {
+        titled = ticks;
+        yields = ticks;
+    }
+
+    /** What somebody else wrote goes away already after so many ticks. */
+    void lifts(int length) {
+        yields = Math.min(yields, ticks + length);
+    }
+
+    /** Whether there are words in the middle of the screen that a picture would cover. */
+    private boolean taken() {
+        return ticks < Math.max(titled, yields);
     }
 
     private void showBar(Reel round, int colour) {
@@ -1082,7 +1237,7 @@ final class Angler {
         if (--left <= 0) {
             fish = null;
             turnsBack();
-            player.clearTitle();
+            wipe();
             journal.schooling.slipped();
             slipped = ticks;
             player.sendActionBar(Texts.text("<gray>Ryba odpłynęła. Klikaj od razu, gdy spławik zniknie."));
@@ -1097,9 +1252,12 @@ final class Angler {
         }
         Input input = player.getCurrentInput();
         walks();
-        Reel.State state = reel.tick(pressed || input.isJump() || input.isSneak());
+        boolean held = pressed || input.isJump() || input.isSneak();
+        Reel.State state = reel.tick(held);
         pressed = false;
         showBar(reel, bite.colour());
+        coaches(reel, held);
+        pullsNow();
         drag();
         if (state == Reel.State.FIGHTING) {
             if (reel.begun()) {
@@ -1453,8 +1611,32 @@ final class Angler {
     }
 
     void title(String above, String below, int length) {
+        prompt.drops();
         Texts.title(player, above, below, length);
         titled = ticks + length + 8;
+    }
+
+    /**
+     * Shows as a moving picture what the hand has to do now.
+     *
+     * @param words a few of them right below it
+     * @param first what stands there for a moment before them, or nothing
+     * @param above what somebody without our pictures reads instead in big letters, or nothing
+     * @param below the same in smaller ones
+     */
+    void shows(Gestures.Kind kind, TussleBar.Line words, TussleBar.Line first, String above, String below, int length) {
+        if (!prompt.seen()) {
+            title(above, below, length);
+            return;
+        }
+        prompt.shows(kind, words, first, length);
+        titled = ticks + length + 8;
+    }
+
+    /** Nothing stands in the middle of the screen any more. */
+    private void wipe() {
+        prompt.drops();
+        player.clearTitle();
     }
 
     /** Whether the space bar jumps; in a fight it only moves the field. */
@@ -1491,6 +1673,8 @@ final class Angler {
         fish = null;
         bite = null;
         reel = null;
+        coach = null;
+        prompt.ends();
         leash = null;
         tussle = null;
         if (pennant != null) {
@@ -1505,7 +1689,7 @@ final class Angler {
         Sounds.silence(player);
         player.sendActionBar(Texts.text(""));
         if (signs || ticks < titled) {
-            player.clearTitle();
+            wipe();
         }
     }
 

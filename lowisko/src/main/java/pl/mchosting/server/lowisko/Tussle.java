@@ -9,8 +9,9 @@ import java.util.random.RandomGenerator;
 /**
  * The fight with a better fish. It swims up and down, and the angler holds it in their green field: the space bar lifts the field, and
  * without it the field sinks. That is the {@link Reel} of the easy fish on end. Every few seconds the fish jerks at the line: then
- * everything else stands still, and the keys on the screen have to be pressed one after the other. Both tires the fish out, and one
- * last pull takes it out of the water. What is done well climbs the {@link #LADDER}.
+ * everything else stands still, and the keys on the screen have to be pressed one after the other, or the mouse has to be moved the way
+ * its picture goes. Both tires the fish out, and one last pull takes it out of the water. What is done well climbs the
+ * {@link #LADDER}.
  *
  * <p>One {@link #tick} is one tick of the server. The angler sees everything a little later and their answer needs a little time
  * to arrive, so every key is judged by {@link Hand#late}.
@@ -37,7 +38,7 @@ final class Tussle {
         OPENS,
         /** The fish swims up and down, and the angler holds it in the field. */
         HOLDS,
-        /** It jerks at the line, and keys wait to be pressed. */
+        /** It jerks at the line, and keys wait to be pressed, or the mouse to be moved. */
         JERKS,
         /** Everybody sees what came of it. */
         ANSWERS,
@@ -50,13 +51,20 @@ final class Tussle {
      *
      * @param lifts the space bar is down
      * @param sinks the key is down that lets the field sink faster
-     * @param pressed the keys that went down in this very tick, in their order; the space bar is {@link Order#LAND}
+     * @param pressed the keys that went down in this very tick, in their order; the space bar is {@link Order#LAND}. After them the
+     *     swing that the mouse has completed, see {@link Wrist}
      * @param reeled the right button was clicked
      * @param late how many ticks lie between what the angler sees and what the server hears of them
+     * @param steers the mouse moves at all, however slowly
      */
-    record Hand(boolean lifts, boolean sinks, List<Order> pressed, boolean reeled, int late) {
+    record Hand(boolean lifts, boolean sinks, List<Order> pressed, boolean reeled, int late, boolean steers) {
 
         static final Hand STILL = new Hand(false, false, List.of(), false, 0);
+
+        /** One that leaves the mouse alone. */
+        Hand(boolean lifts, boolean sinks, List<Order> pressed, boolean reeled, int late) {
+            this(lifts, sinks, pressed, reeled, late, false);
+        }
 
         /** Whether anybody is there at all. */
         private boolean moves() {
@@ -99,15 +107,26 @@ final class Tussle {
     /** From this step of rarity on a fish does not only jerk to the sides. */
     private static final int WILD = 1;
 
-    /** Ticks for the first key, and for every one after it. */
+    /** Of a hundred jerks so many ask for the mouse. With 0 there are only keys, and nothing else has to be changed for that. */
+    private static final int MOUSE = 40;
+
+    /** So many moves of the mouse one after the other are as hard as the keys of such a fish. */
+    private static final int[] SWINGS = {1, 1, 1, 1, 2, 2, 2};
+
+    /** Ticks for the first key or move, for every key after it and for every other move of the mouse. */
     private static final int[] WINDOW = {36, 34, 32, 30, 28, 26, 25};
 
     private static final int[] NEXT = {22, 22, 21, 20, 19, 18, 18};
+    private static final int TURN = 26;
 
-    /** A jerk is answered perfectly in so many ticks, and in so many more for every key after the first. */
+    /** So long after a move of the mouse, right or wrong, the hand may come back from it, and that is no wrong move. */
+    private static final int COMES_BACK = 14;
+
+    /** A jerk is answered perfectly in so many ticks, and in so many more for every key after the first or for a second move. */
     private static final int QUICK = 12;
 
     private static final int BEAT = 8;
+    private static final int SWEEP = 18;
 
     /** What a jerk wins or loses, as a part of the way. */
     private static final double PERFECT = 0.10;
@@ -203,6 +222,11 @@ final class Tussle {
     private List<Order> keys = List.of();
     private int key;
     private int began;
+
+    /** The last move of the mouse that counted in this jerk, and when. */
+    private Order swing;
+
+    private int swungAt;
     private int wrong;
     private Grade grade = Grade.GOOD;
     private int jerks;
@@ -222,6 +246,8 @@ final class Tussle {
     private boolean pulled;
     private boolean hit;
     private boolean stumbled;
+    private boolean strayed;
+    private boolean astray;
 
     /** The order is new to the angler, and time stands still; for so many ticks already without any hand. */
     private boolean stands;
@@ -340,9 +366,16 @@ final class Tussle {
         pulled = false;
         hit = false;
         stumbled = false;
-        idle = hand.moves() ? 0 : idle + 1;
+        strayed = false;
+        astray = false;
+        // Whoever only plays with the mouse is not there for a fight that waits for the space bar.
+        boolean there = hand.moves() || stands && phase == Phase.JERKS && order().swings() && hand.steers();
+        idle = there ? 0 : idle + 1;
+        if (there) {
+            alone = false;
+        }
         if (stands) {
-            stood = hand.moves() ? 0 : stood + 1;
+            stood = there ? 0 : stood + 1;
             if (stood >= WAITS) {
                 stands = false;
                 alone = true;
@@ -378,7 +411,7 @@ final class Tussle {
     }
 
     private void holds(Hand hand) {
-        if (lesson && idle >= WAITS) {
+        if (sleeps()) {
             return;
         }
         if (stands) {
@@ -452,6 +485,7 @@ final class Tussle {
         keys = row();
         key = 0;
         began = 0;
+        swing = null;
         wrong = 0;
         stands = !alone && !known.contains(keys.getFirst());
         // Never the first time, and nobody learns a key with a chest on the other side.
@@ -462,12 +496,17 @@ final class Tussle {
         }
     }
 
-    /** The keys of the next jerk. One that is new to the angler comes alone. */
+    /** The keys of the next jerk, or the moves of the mouse, but never both. One that is new to the angler comes alone. */
     private List<Order> row() {
-        int many = random.nextInt(FEWEST[tough], MOST[tough] + 1);
+        // A chest is about to come, and it hangs above a key.
+        boolean mouse = random.nextInt(100) < MOUSE && (!chested || jerks == 1);
+        // A first fight knows two sides only, and the second move is never the way back.
+        int many = mouse ? lesson ? 1 : SWINGS[tough] : random.nextInt(FEWEST[tough], MOST[tough] + 1);
         List<Order> row = new ArrayList<>();
         while (row.size() < many) {
-            Order one = next(row.isEmpty() ? keys.isEmpty() ? null : keys.getLast() : row.getLast());
+            Order one = row.isEmpty()
+                    ? next(mouse, keys.isEmpty() ? null : keys.getLast(), false)
+                    : next(mouse, row.getLast(), mouse);
             if (!alone && !known.contains(one)) {
                 return List.of(one);
             }
@@ -476,24 +515,31 @@ final class Tussle {
         return List.copyOf(row);
     }
 
-    /** Never the same key twice in a row. */
-    private Order next(Order before) {
+    /**
+     * Never the same one twice in a row.
+     *
+     * @param back whether it may not be the way back either: there the hand goes by itself
+     */
+    private Order next(boolean mouse, Order before, boolean back) {
         int all = 0;
         for (Order one : Order.values()) {
-            all += likes(one, before);
+            all += likes(one, mouse, before, back);
         }
         int roll = random.nextInt(all);
         for (Order one : Order.values()) {
-            roll -= likes(one, before);
+            roll -= likes(one, mouse, before, back);
             if (roll < 0) {
                 return one;
             }
         }
-        throw new IllegalStateException("no key for " + temper);
+        throw new IllegalStateException("nothing to do for " + temper);
     }
 
-    private int likes(Order one, Order before) {
-        if (one == before || one.y != 0 && (tough < WILD || lesson)) {
+    private int likes(Order one, boolean mouse, Order before, boolean back) {
+        if (one == before || one.swings() != mouse || one.y != 0 && (tough < WILD || lesson)) {
+            return 0;
+        }
+        if (back && one == before.opposite()) {
             return 0;
         }
         return temper.likes(one);
@@ -501,7 +547,8 @@ final class Tussle {
 
     private void jerks(Hand hand) {
         int late = stands ? 0 : hand.late();
-        if (!stands && since <= UNSEEN + late) {
+        // A mouse may move at any time, also before somebody has seen what to do with it for the first time.
+        if (!stands && since <= UNSEEN + late || keys.get(key).swings() && since <= UNSEEN + hand.late()) {
             return;
         }
         for (Order pressed : hand.pressed()) {
@@ -509,6 +556,7 @@ final class Tussle {
             if (pressed == wanted) {
                 hit = true;
                 known.add(pressed);
+                swung(pressed);
                 if (++key == keys.size()) {
                     answer(!stands && quick(late) ? Grade.PERFECT : Grade.GOOD);
                     return;
@@ -519,8 +567,17 @@ final class Tussle {
                 took = true;
                 answer(Grade.GOOD);
                 return;
-            } else if (pressed.pulls() && !stands && since > BEFORE + late) {
+            } else if (pressed.swings() != wanted.swings()) {
+                // Everybody moves the mouse a little while they press keys. Who presses keys while the mouse waits is
+                // told so.
+                strayed |= wanted.swings() && pressed.pulls();
+            } else if (stands) {
+                // Nothing is wrong yet, but the picture alone was not enough; or their game turns the mouse upside
+                // down.
+                astray |= pressed.swings() && pressed == wanted.opposite();
+            } else if (pressed.pulls() && since > BEFORE + late && !back(pressed)) {
                 stumbled = true;
+                swung(pressed);
                 if (++wrong > 1) {
                     answer(Grade.MISSED);
                     return;
@@ -532,8 +589,21 @@ final class Tussle {
         }
     }
 
+    private void swung(Order pressed) {
+        if (pressed.swings()) {
+            swing = pressed;
+            swungAt = since;
+        }
+    }
+
+    /** Whether the hand only comes back from the last move of the mouse, or that one has not come to its end yet. */
+    private boolean back(Order pressed) {
+        return swing != null && (pressed == swing || pressed == swing.opposite()) && since - swungAt <= COMES_BACK;
+    }
+
     private boolean quick(int late) {
-        return wrong == 0 && since - late <= (QUICK + BEAT * (keys.size() - 1)) * softer() + early() / 2.0;
+        int more = keys.getFirst().swings() ? SWEEP : BEAT;
+        return wrong == 0 && since - late <= (QUICK + more * (keys.size() - 1)) * softer() + early() / 2.0;
     }
 
     /** Whether an answer would still be perfect. */
@@ -541,9 +611,10 @@ final class Tussle {
         return quick(0);
     }
 
-    /** Ticks for the key that waits now. */
+    /** Ticks for the key or the move that waits now. */
     private double window() {
-        return (key == 0 ? WINDOW[tough] + early() : NEXT[tough]) * softer() / (1 + 0.012 * weak);
+        int ticks = key == 0 ? WINDOW[tough] + early() : keys.get(key).swings() ? TURN : NEXT[tough];
+        return ticks * softer() / (1 + 0.012 * weak);
     }
 
     /** A wide field of the rod and a first fight leave more time. */
@@ -631,7 +702,7 @@ final class Tussle {
         };
     }
 
-    /** The keys of this jerk or of the last one. */
+    /** The keys of this jerk or of the last one, or the moves of the mouse. */
     List<Order> keys() {
         return keys;
     }
@@ -711,7 +782,7 @@ final class Tussle {
         return pulled;
     }
 
-    /** A right key went down in this very tick. */
+    /** A right key went down in this very tick, or the mouse went the right way. */
     boolean hit() {
         return hit;
     }
@@ -719,6 +790,21 @@ final class Tussle {
     /** A wrong one did. */
     boolean stumbled() {
         return stumbled;
+    }
+
+    /** One of the keys of a jerk went down in this very tick, but it is the mouse that has to move. */
+    boolean strayed() {
+        return strayed;
+    }
+
+    /** The mouse went the wrong way in this very tick, while the fight still waits for the right one. */
+    boolean astray() {
+        return astray;
+    }
+
+    /** A first fight in which nobody has touched anything for long: nothing moves before the space bar goes down. */
+    boolean sleeps() {
+        return lesson && phase == Phase.HOLDS && idle >= WAITS;
     }
 
     /** The hard pull is still to come, see {@link Skill#SZARPNIECIE}. */

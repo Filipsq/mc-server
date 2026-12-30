@@ -56,6 +56,8 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
 
     /** Ticks in the water after which a player is put back on the nearest pier. */
     private static final int SWIM = 60;
+    /** Ticks after the arrival in which the hub may still hold its screen before the eyes of a player, at the most. */
+    private static final int COVERED = 140;
 
     /** Everything is saved this often, in ticks, besides after every purchase and when a player leaves. */
     private static final int SAVE = 20 * 120;
@@ -723,6 +725,8 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             return;
         }
         enter(player, journal.get());
+        // The hub still covers the screen until the land is there, and then the player has arrived.
+        angler(player).ifPresent(angler -> angler.yields(COVERED));
     }
 
     @Override

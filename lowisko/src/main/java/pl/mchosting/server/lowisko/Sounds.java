@@ -390,7 +390,7 @@ final class Sounds {
     static void jerks(Player player, Order order, boolean chest) {
         vanilla(player, Sound.BLOCK_NOTE_BLOCK_BIT, 0.5f, note(20));
         vanilla(player, Sound.ENTITY_FISHING_BOBBER_THROW, 0.8f, 0.7f);
-        if (order == Order.UP) {
+        if (order.way() == Order.UP) {
             vanilla(player, Sound.ENTITY_GENERIC_SPLASH, 0.5f, 0.7f);
         }
         if (chest) {

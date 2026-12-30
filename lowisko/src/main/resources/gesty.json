@@ -1,0 +1,102 @@
+{
+ "swing_left": {
+  "left": -72,
+  "wide": 144,
+  "ticks": "\ue400\ue400\ue400\ue401\ue402\ue403\ue404\ue405\ue406\ue407\ue408\ue409\ue409\ue409\ue40a\ue40b"
+ },
+ "swing_right": {
+  "left": -72,
+  "wide": 144,
+  "ticks": "\ue40c\ue40c\ue40c\ue40d\ue40e\ue40f\ue410\ue411\ue412\ue413\ue414\ue415\ue415\ue415\ue416\ue417"
+ },
+ "swing_up": {
+  "left": -50,
+  "wide": 100,
+  "ticks": "\ue418\ue418\ue418\ue419\ue41a\ue41b\ue41c\ue41d\ue41e\ue41f\ue420\ue421\ue421\ue421\ue422\ue423"
+ },
+ "swing_down": {
+  "left": -50,
+  "wide": 100,
+  "ticks": "\ue424\ue424\ue424\ue425\ue426\ue427\ue428\ue429\ue42a\ue42b\ue42c\ue42d\ue42d\ue42d\ue42e\ue42f"
+ },
+ "swing_left_end": {
+  "left": -72,
+  "wide": 144,
+  "ticks": "\ue409"
+ },
+ "swing_right_end": {
+  "left": -72,
+  "wide": 144,
+  "ticks": "\ue415"
+ },
+ "swing_up_end": {
+  "left": -50,
+  "wide": 100,
+  "ticks": "\ue421"
+ },
+ "swing_down_end": {
+  "left": -50,
+  "wide": 100,
+  "ticks": "\ue42d"
+ },
+ "ring_side": {
+  "left": -72,
+  "wide": 144,
+  "ticks": "\ue430"
+ },
+ "ring_height": {
+  "left": -50,
+  "wide": 100,
+  "ticks": "\ue431"
+ },
+ "click": {
+  "left": -24,
+  "wide": 60,
+  "ticks": "\ue432\ue432\ue432\ue433\ue434\ue435\ue432\ue432\ue432"
+ },
+ "hold": {
+  "left": -50,
+  "wide": 100,
+  "ticks": "\ue436\ue436\ue437\ue438\ue438\ue439\ue439\ue43a\ue43a\ue43b\ue43b\ue43c\ue43c\ue43d\ue43d\ue43e\ue43e\ue43f\ue43f\ue440\ue440\ue441\ue441\ue442\ue442\ue443\ue443\ue444\ue444\ue445\ue445\ue446\ue446\ue447\ue447\ue448\ue448\ue449\ue449\ue44a\ue44a\ue441\ue437\ue436"
+ },
+ "held": {
+  "left": -50,
+  "wide": 100,
+  "ticks": "\ue44b\ue44b\ue44c\ue44c\ue44d\ue44d\ue44e\ue44e\ue44f\ue44f\ue450\ue450\ue451\ue451\ue452\ue452\ue453\ue453\ue454\ue454"
+ },
+ "release": {
+  "left": -50,
+  "wide": 100,
+  "ticks": "\ue455\ue455\ue456\ue457\ue458\ue459\ue45a\ue45b\ue45c\ue45d\ue45e\ue458\ue459\ue45a\ue45b\ue45c\ue45d\ue45e"
+ },
+ "released": {
+  "left": -50,
+  "wide": 100,
+  "ticks": "\ue45f"
+ },
+ "tap": {
+  "left": -38,
+  "wide": 76,
+  "ticks": "\ue460\ue461\ue462\ue463\ue464\ue465\ue466\ue467\ue460\ue460"
+ },
+ "tap_a": {
+  "left": -26,
+  "wide": 52,
+  "ticks": "\ue468\ue468\ue469\ue46a\ue46b\ue46c\ue46d\ue46e\ue46f\ue468\ue468\ue468"
+ },
+ "tap_d": {
+  "left": -26,
+  "wide": 52,
+  "ticks": "\ue470\ue470\ue471\ue472\ue473\ue474\ue475\ue476\ue477\ue470\ue470\ue470"
+ },
+ "tap_w": {
+  "left": -26,
+  "wide": 52,
+  "ticks": "\ue478\ue478\ue479\ue47a\ue47b\ue47c\ue47d\ue47e\ue47f\ue478\ue478\ue478"
+ },
+ "tap_s": {
+  "left": -26,
+  "wide": 52,
+  "ticks": "\ue480\ue480\ue481\ue482\ue483\ue484\ue485\ue486\ue487\ue480\ue480\ue480"
+ }
+}
