@@ -184,6 +184,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
                 getServer().getPluginManager().registerEvents(listener, this);
             }
         }
+        getServer().getScheduler().runTaskAsynchronously(this, Coast::prepare);
         getServer().getScheduler().runTask(this, this::openWorld);
         getServer().getScheduler().runTaskTimer(this, this::tick, 1, 1);
         getLifecycleManager()
@@ -539,6 +540,17 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return birds.over(x, z) ? here.flock() : here;
     }
 
+    /** How strong somebody is against a fish that has taken the hook at a place, see {@link Might}. */
+    int might(Journal journal, double x, double z) {
+        boolean dizzy = occasions
+                .now()
+                .filter(event -> event.occasion() == Occasion.WIR && event.reaches(x, z))
+                .isPresent();
+        return Might.of(journal)
+                + groundbaits.calm(x, z).map(patch -> patch.kind().calm).orElse(0)
+                + (dizzy ? Feast.DIZZY : 0);
+    }
+
     Shoal shoal() {
         return giants;
     }
@@ -760,7 +772,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private void tell(Player except, Component words) {
         getServer().getOnlinePlayers().stream()
                 .filter(player -> !player.equals(except) && isPlaying(player.getUniqueId()))
-                .forEach(player -> player.sendMessage(words));
+                .forEach(player -> cheers.news(player, () -> words));
     }
 
     /** A click with something else than the rod in the hand, with the right button or with the left one. */

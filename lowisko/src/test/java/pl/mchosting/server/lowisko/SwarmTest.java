@@ -131,6 +131,16 @@ final class SwarmTest {
         });
     }
 
+    /** In the herbs the small fish are asleep: they circle, and none of them leaps. */
+    @Test
+    void nothingLeapsWhereTheFishAreCalm() {
+        BaitAct act = new BaitAct(Patch.of(new UUID(1, 2), Groundbait.MELISA, Thrower.RAKIETA, 150, 20, 777));
+        assertEquals(0, act.fry.fish());
+        assertTrue(act.roles().size() > 2);
+        IntStream.range(0, act.roles().size())
+                .forEach(role -> assertTrue(act.pose(role, 1_000).isPresent()));
+    }
+
     @Test
     void somethingLeapsNowAndThenWhereverOneFishes() {
         for (Act act : ACTS.keySet()) {

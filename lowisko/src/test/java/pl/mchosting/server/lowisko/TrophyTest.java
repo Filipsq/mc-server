@@ -152,7 +152,7 @@ final class TrophyTest {
         assertEquals(6, with(Boat.PIRACKI, Trophy.SUM_OLBRZYM).hold(Boat.PONTON)); // at least one fish more
         assertEquals(104, with(Boat.PIRACKI, Trophy.TUNCZYK).speed(Boat.PIRACKI), 1e-9);
         assertEquals(110, with(Boat.PIRACKI, Trophy.MANTA).turning(Boat.PIRACKI), 1e-9);
-        assertEquals(108, Giant.strength(with(Boat.PIRACKI, Trophy.REKIN_MLOT)));
+        assertEquals(Might.of(plain) + 2, Might.of(with(Boat.PIRACKI, Trophy.REKIN_MLOT)));
         assertEquals(4, Shop.extra(with(Boat.PIRACKI, Trophy.REKIN_ZAR)));
         assertEquals(108, Practice.learns(with(Boat.PIRACKI, Trophy.PLETWAL), 100));
         assertEquals(

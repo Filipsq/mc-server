@@ -1,16 +1,19 @@
 package pl.mchosting.server.lowisko;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 import java.util.random.RandomGenerator;
 
 /**
- * The fight with a better fish. It asks for one {@link Order} after another. What is done in time takes strength from the fish, what
- * is done perfectly takes more and climbs a step of the {@link #LADDER}; what is missed goes a step down and strains the line.
- * The last order always pulls the fish out of the water.
+ * The fight with a better fish. It swims up and down, and the angler holds it in their green field: the space bar lifts the field, and
+ * without it the field sinks. That is the {@link Reel} of the easy fish on end. Every few seconds the fish jerks at the line: then
+ * everything else stands still, and the keys on the screen have to be pressed one after the other. Both tires the fish out, and one
+ * last pull takes it out of the water. What is done well climbs the {@link #LADDER}.
  *
  * <p>One {@link #tick} is one tick of the server. The angler sees everything a little later and their answer needs a little time
- * to arrive, so every moment is judged by {@link Hand#late}.
+ * to arrive, so every key is judged by {@link Hand#late}.
  *
  * <p>An order the angler has never followed waits for them ({@link #stands}): time goes on when the hand has found the way.
  */
@@ -22,7 +25,7 @@ final class Tussle {
         LOST
     }
 
-    /** How an order was followed. */
+    /** How a jerk was answered. */
     enum Grade {
         PERFECT,
         GOOD,
@@ -32,31 +35,32 @@ final class Tussle {
     enum Phase {
         /** The camera flies behind the angler. */
         OPENS,
-        /** The fish swims about, and nothing is asked. */
-        RESTS,
-        /** An order waits to be followed. */
-        ASKS,
+        /** The fish swims up and down, and the angler holds it in the field. */
+        HOLDS,
+        /** It jerks at the line, and keys wait to be pressed. */
+        JERKS,
         /** Everybody sees what came of it. */
-        ANSWERS
+        ANSWERS,
+        /** It is tired out and has to be pulled out of the water. */
+        LANDS
     }
 
     /**
      * What the hands of the angler did in one tick.
      *
-     * @param right degrees that the mouse went to the right
-     * @param up degrees that it went up
-     * @param held the space bar is down
-     * @param struck the left button was clicked
+     * @param lifts the space bar is down
+     * @param sinks the key is down that lets the field sink faster
+     * @param pressed the keys that went down in this very tick, in their order; the space bar is {@link Order#LAND}
      * @param reeled the right button was clicked
      * @param late how many ticks lie between what the angler sees and what the server hears of them
      */
-    record Hand(double right, double up, boolean held, boolean struck, boolean reeled, int late) {
+    record Hand(boolean lifts, boolean sinks, List<Order> pressed, boolean reeled, int late) {
 
-        static final Hand STILL = new Hand(0, 0, false, false, false, 0);
+        static final Hand STILL = new Hand(false, false, List.of(), false, 0);
 
-        /** The same without any delay: nothing has to be judged by the clock. */
-        private Hand now() {
-            return new Hand(right, up, held, struck, reeled, 0);
+        /** Whether anybody is there at all. */
+        private boolean moves() {
+            return lifts || sinks || reeled || !pressed.isEmpty();
         }
     }
 
@@ -65,91 +69,103 @@ final class Tussle {
 
     static final int TOP = LADDER[LADDER.length - 1];
 
-    /** Ticks until the first order: so long the eyes fly behind the double, which comes running and gets hold of the ground. */
+    /** Ticks until the fight begins: so long the eyes fly behind the double, which comes running and gets hold of the ground. */
     static final int OPENING = 30;
 
     static final int ANSWER = 9;
 
-    /** How many good moves tire a fish out, from a rare one on. */
-    private static final int[] PARTS = {4, 5, 6, 7, 9, 10, 11};
+    /** How the fish swim, from a rare one on, before their {@link Temper} makes something of it. */
+    private static final Rarity.Fight[] SWIMS = {
+        new Rarity.Fight(0.0110, 22, 46, 0.16, 0.44, 0.72, 0.98, 0),
+        new Rarity.Fight(0.0120, 21, 43, 0.17, 0.48, 0.68, 1.09, 0),
+        new Rarity.Fight(0.0130, 19, 40, 0.18, 0.52, 0.64, 1.20, 0),
+        new Rarity.Fight(0.0142, 18, 36, 0.20, 0.56, 0.60, 1.31, 0),
+        new Rarity.Fight(0.0155, 16, 33, 0.22, 0.61, 0.56, 1.43, 0),
+        new Rarity.Fight(0.0168, 15, 30, 0.24, 0.66, 0.53, 1.50, 0),
+        new Rarity.Fight(0.0178, 14, 28, 0.26, 0.70, 0.50, 1.58, 0)
+    };
 
-    /** How often the angler may miss before the line tears. */
-    private static final int[] LIVES = {3, 3, 3, 4, 4, 4, 4};
+    /** How much narrower the field is with every step of rarity. */
+    private static final double NARROWER = 0.03;
 
-    /** So often in a first fight, or somebody who is not even there would stand in it for ever. */
-    static final int PATIENCE = 12;
+    /** Ticks of swimming between two jerks. */
+    private static final int[] CALM = {44, 44, 42, 42, 40, 40, 40};
 
-    private static final int[] REST = {9, 8, 8, 7, 6, 6, 5};
+    /** The fewest and the most keys that one jerk asks for. */
+    private static final int[] FEWEST = {1, 1, 2, 2, 3, 3, 4};
 
-    /** Steps of the {@link #LADDER} for a perfect move: a rare fish is tired after three of them, a secret one after eight. */
-    private static final double[] CLIMB = {2, 1.7, 1.4, 1.2, 1, 0.9, 0.8};
+    private static final int[] MOST = {1, 2, 2, 3, 3, 4, 4};
 
-    /** A perfect move is worth so many good ones. */
-    private static final double PERFECT = 1.5;
+    /** From this step of rarity on a fish does not only jerk to the sides. */
+    private static final int WILD = 1;
 
-    /** What a fish gets back when a move was missed, in good moves. */
-    private static final double BREATH = 0.5;
+    /** Ticks for the first key, and for every one after it. */
+    private static final int[] WINDOW = {36, 34, 32, 30, 28, 26, 25};
 
-    /** Degrees of the mouse that count as a swing of the rod; what was moved before is soon forgotten. */
-    static final double FLICK = 10;
+    private static final int[] NEXT = {22, 22, 21, 20, 19, 18, 18};
 
-    private static final double FORGETS = 0.86;
+    /** A jerk is answered perfectly in so many ticks, and in so many more for every key after the first. */
+    private static final int QUICK = 12;
 
-    /** Ticks for a swing, and those in which it is perfect. */
-    private static final int SWING = 28;
+    private static final int BEAT = 8;
 
-    private static final int QUICK = 10;
+    /** What a jerk wins or loses, as a part of the way. */
+    private static final double PERFECT = 0.10;
 
-    /** Ticks with the space bar down until the line is stretched as far as it goes. */
-    static final int FULL = 30;
+    private static final double GOOD = 0.06;
+    private static final double MISSED = -0.10;
 
-    /** Where the good and the golden field of the line begin, and how wide the golden one is. */
-    static final double STRONG = 0.42;
+    /** The fish has a rest while the angler pulls up a chest. */
+    private static final double CHEST = -0.05;
 
-    static final double GOLD = 0.68;
+    /** Steps of the {@link #LADDER} for a perfect answer: the fight with a rare fish is short. */
+    private static final double[] CLIMB = {0.9, 0.9, 0.8, 0.8, 0.7, 0.7, 0.6};
 
-    private static final double GOLDEN = 0.15;
+    /** So much of the way without a slip is a step up. */
+    static final double CLEAN = 0.11;
 
-    /** How long a pull may last, with everything that is tried. */
-    private static final int PULL = 74;
+    /** From so many ticks outside of the field on it is a slip, and after so many a step down. */
+    private static final int SLIP = 5;
 
-    /** Ticks until the first ring closes and between two rings; the game of the angler misses clicks that are nearer. */
-    static final int RING = 24;
+    private static final int FALL = 12;
 
-    static final int BEAT = 15;
+    /** After an answer nothing moves for so many ticks, unless the space bar is down before; and the fish rests a little then. */
+    private static final int BREATH = 10;
 
-    /** Ticks around the closing in which a strike is perfect or good. */
-    private static final double SHARP = 2;
+    private static final int RESTS = 12;
 
-    private static final double NEAR = 5.5;
+    /**
+     * Ticks after the beginning of a jerk in which nobody can have seen it: no key counts then, or whoever hammers at all of them would
+     * be the best angler. A wrong one still belongs to what was before for some ticks more.
+     */
+    private static final int UNSEEN = 2;
 
-    /** Clicks to reel in a tired fish, and what is enough when the time is over. */
-    static final int TURNS = 7;
-
-    private static final int ENOUGH = 4;
-
-    private static final int TIRED = 46;
-
-    /** Ticks between the first and the last click of somebody who is really fast; a held button is slower. */
-    private static final int FAST = 22;
-
-    /** The game clicks every four ticks for somebody who only holds the button: that is never perfect. */
-    private static final int HELD = 23;
-
-    /** Degrees in one tick below which the hand rests. */
-    private static final double CALM = 1.5;
-
-    /** Ticks after an order in which a click still belongs to what was before. */
     private static final int BEFORE = 4;
+
+    /** Who holds the space bar all the time pulls the tired fish out after so many ticks, and it comes by itself after so many. */
+    private static final int HELD = 14;
+
+    private static final int ITSELF = 44;
 
     /** Ticks that a new order waits for a hand that does nothing: then nobody is there, and nothing waits any more. */
     static final int WAITS = 200;
 
-    /** {@link Power#MROZ}: every so many orders the fish is frozen. */
-    private static final int FROST = 3;
+    /** A first fight waits for somebody who touches no key at all, but not for ever. */
+    static final int PATIENCE = 700;
+
+    /** In a first fight the fish does not jerk before it has been held for so long and so far. */
+    private static final int LEARNS = 50;
+
+    private static final double LEARNT = 0.55;
 
     /** Of a hundred fights so many have a chest on the way. */
     private static final int CHESTS = 8;
+
+    /** So much worse than the first missing point of strength are all others together with it, see {@link Might}. */
+    private static final int WEAK = 2;
+
+    /** With so many points missing nobody pulls the fish in any more, see {@link Might#hold}. */
+    static final int HOPELESS = 25;
 
     private final int tough;
     private final Temper temper;
@@ -158,52 +174,56 @@ final class Tussle {
     private final Power power;
     private final boolean lesson;
     private final double ease;
+    private final double weak;
+
+    /** What it brings to hold the fish and to answer its jerks: 1 for whoever is strong enough. */
+    private final double hold;
+
+    private final Reel reel;
     private final RandomGenerator random;
     private final Set<Order> known;
 
     private State state = State.FIGHTING;
     private Phase phase = Phase.OPENS;
     private int since;
-    private Order order = Order.HOLD;
-    private Grade grade = Grade.GOOD;
-    private double strength = 1;
-    private int lives;
+    private int idle;
     private double rung;
-    private int asked;
+
+    /** Ticks of swimming until the next jerk, and for how long the angler has held the fish. */
+    private int calm;
+
+    private int held;
+    private int outside;
+
+    /** Where the last step up was, or the last slip. */
+    private double mark;
+
+    private int waits;
+
+    private List<Order> keys = List.of();
+    private int key;
+    private int began;
+    private int wrong;
+    private Grade grade = Grade.GOOD;
+    private int jerks;
     private int missed;
     private int perfect;
-    private int untired;
-    private boolean last;
-    private boolean yanked;
-    private boolean pulled;
-    private boolean saved;
+    private int slips;
     private boolean chested;
+
+    /** A chest hangs on the other key of this jerk, and the angler has taken it instead of the fish. */
     private boolean chest;
+
+    private boolean took;
+
+    /** What happened in this very tick. */
     private boolean won;
-    private final int most;
 
-    private double x;
-    private double y;
-    private int wrong;
-    /** The last move of the hand, and whether what it does now has begun after the order and after the last wrong swing. */
-    private double lastX;
+    private boolean pulled;
+    private boolean hit;
+    private boolean stumbled;
 
-    private double lastY;
-    private boolean fresh;
-    /** Another button was clicked than the one that is asked for. */
-    private boolean fumbles;
-    /** A nervous click before the ring was there; the first one is forgiven. */
-    private boolean nervous;
-
-    private double gauge;
-    private boolean holding;
-    private boolean again;
-    private int beats;
-    private int beat;
-    private int turns;
-    private int first;
-
-    /** The order is new to the angler, and time stands still; for so many ticks already. */
+    /** The order is new to the angler, and time stands still; for so many ticks already without any hand. */
     private boolean stands;
 
     private int stood;
@@ -211,9 +231,13 @@ final class Tussle {
     /** Nobody has moved a hand for {@link #WAITS} ticks. */
     private boolean alone;
 
+    /** The space bar has been up since the fish is tired out. */
+    private boolean free;
+
     /**
+     * @param lacks how much stronger the fish is than the angler with everything they have, see {@link Might}; 0 for enough
      * @param quick the angler was quick when it bit, which is worth the first step
-     * @param lesson the first fight of a player: everything goes slower, and only who misses {@link #PATIENCE} times loses it
+     * @param lesson the first fight of a player: everything goes slower, and nobody who is there loses it
      * @param known the orders the angler has followed before
      */
     Tussle(
@@ -221,6 +245,7 @@ final class Tussle {
             FightLevel level,
             Grip grip,
             Power power,
+            int lacks,
             boolean quick,
             boolean lesson,
             Set<Order> known,
@@ -231,6 +256,7 @@ final class Tussle {
                 level,
                 grip,
                 power,
+                lacks,
                 quick,
                 lesson,
                 random.nextInt(100) < CHESTS,
@@ -238,31 +264,13 @@ final class Tussle {
                 random);
     }
 
-    /** For somebody who knows all orders. */
-    Tussle(Fish fish, FightLevel level, Grip grip, Power power, boolean quick, boolean lesson, RandomGenerator random) {
-        this(fish, level, grip, power, quick, lesson, EnumSet.allOf(Order.class), random);
-    }
-
-    /** For somebody who knows all orders. */
     Tussle(
             int tough,
             Temper temper,
             FightLevel level,
             Grip grip,
             Power power,
-            boolean quick,
-            boolean lesson,
-            boolean chested,
-            RandomGenerator random) {
-        this(tough, temper, level, grip, power, quick, lesson, chested, EnumSet.allOf(Order.class), random);
-    }
-
-    Tussle(
-            int tough,
-            Temper temper,
-            FightLevel level,
-            Grip grip,
-            Power power,
+            int lacks,
             boolean quick,
             boolean lesson,
             boolean chested,
@@ -271,7 +279,10 @@ final class Tussle {
         this.tough = tough;
         this.temper = temper;
         this.level = level;
-        this.grip = grip;
+        this.weak = lacks > 0 && !lesson ? lacks + WEAK : 0;
+        this.hold = weak > 0 ? Might.hold(lacks, HOPELESS) : 1;
+        this.grip = new Grip(
+                grip.width() * (1 - NARROWER * tough) * Math.max(0.35, 1 - 0.01 * weak), grip.loss(), grip.yank());
         this.power = power;
         this.lesson = lesson;
         this.chested = chested && !lesson;
@@ -279,12 +290,18 @@ final class Tussle {
         this.known = EnumSet.noneOf(Order.class);
         this.known.addAll(known);
         this.ease = Math.clamp(grip.width() / FightLevel.SREDNI.field, 0.85, 1.7) * (lesson ? 1.5 : 1);
-        this.most = LIVES[tough] + (grip.loss() < 0.8 ? 1 : 0) + (level == FightLevel.LATWY ? 1 : 0);
-        this.lives = most;
+        this.reel = new Reel(swims(), level, this.grip, quick, lesson, power, random);
         this.rung = quick ? 1 : 0;
+        this.mark = reel.progress();
+        this.calm = calm();
     }
 
-    /** Whether a fish of this rarity is fought here and not on the bar of {@link Reel}. */
+    /** Whether the angler is too weak for it, see {@link Might}. */
+    boolean stronger() {
+        return weak > 0;
+    }
+
+    /** Whether a fish of this rarity is fought here and not on the bar of the easy ones. */
     static boolean fights(Rarity rarity) {
         return rarity.compareTo(Rarity.RZADKA) >= 0;
     }
@@ -294,6 +311,26 @@ final class Tussle {
         return rarity.ordinal() - Rarity.RZADKA.ordinal();
     }
 
+    /** How this one swims, wilder for somebody who is too weak for it. */
+    private Rarity.Fight swims() {
+        Rarity.Fight usual = temper.fight(SWIMS[tough]);
+        double hurry = 1 + 0.012 * weak;
+        int least = Math.max(8, (int) (usual.restMin() / hurry));
+        return new Rarity.Fight(
+                usual.speed() * (1 + 0.025 * weak),
+                least,
+                Math.max(least + 6, (int) (usual.restMax() / hurry)),
+                usual.dashMin(),
+                usual.dashMax(),
+                usual.gain() * hold,
+                usual.loss() * hurry,
+                usual.leans());
+    }
+
+    private int calm() {
+        return (int) Math.round(CALM[tough] * temper.calm * (0.85 + 0.3 * random.nextDouble()));
+    }
+
     State tick(Hand hand) {
         if (state != State.FIGHTING) {
             return state;
@@ -301,41 +338,35 @@ final class Tussle {
         since++;
         won = false;
         pulled = false;
-        boolean rests = Math.hypot(hand.right(), hand.up()) < CALM || hand.right() * lastX + hand.up() * lastY < 0;
-        if (rests && !fresh) {
-            // A new swing begins: what the hand did before does not hold it back.
-            fresh = true;
-            x = 0;
-            y = 0;
+        hit = false;
+        stumbled = false;
+        idle = hand.moves() ? 0 : idle + 1;
+        if (stands) {
+            stood = hand.moves() ? 0 : stood + 1;
+            if (stood >= WAITS) {
+                stands = false;
+                alone = true;
+                began = since;
+            }
         }
-        lastX = hand.right();
-        lastY = hand.up();
-        x = x * FORGETS + hand.right();
-        y = y * FORGETS + hand.up();
         switch (phase) {
             case OPENS -> {
                 if (since >= OPENING) {
-                    ask();
+                    turn(Phase.HOLDS);
+                    stands = !known.contains(Order.HOLD);
                 }
             }
-            case ASKS -> {
-                Grade now = stands ? learn(hand) : follow(hand);
-                if (now != null) {
-                    answer(now);
-                }
-            }
+            case HOLDS -> holds(hand);
+            case JERKS -> jerks(hand);
             case ANSWERS -> {
-                yank(hand);
                 if (since >= ANSWER) {
-                    turn(Phase.RESTS);
+                    goesOn();
                 }
             }
-            case RESTS -> {
-                yank(hand);
-                if (since >= REST[tough]) {
-                    ask();
-                }
-            }
+            case LANDS -> lands(hand);
+        }
+        if (lesson && idle >= PATIENCE) {
+            state = State.LOST;
         }
         return state;
     }
@@ -343,222 +374,176 @@ final class Tussle {
     private void turn(Phase next) {
         phase = next;
         since = 0;
+        stood = 0;
     }
 
-    private double part() {
-        return 1.0 / PARTS[tough];
-    }
-
-    /** One hard pull between two orders ({@link Skill#SZARPNIECIE}), once in a fight. */
-    private void yank(Hand hand) {
-        if (hand.reeled() && !yanked && grip.yank() > 0 && strength > part() / 2) {
-            yanked = true;
+    private void holds(Hand hand) {
+        if (lesson && idle >= WAITS) {
+            return;
+        }
+        if (stands) {
+            if (!hand.lifts()) {
+                return;
+            }
+            stands = false;
+        }
+        if (waits > 0 && !hand.lifts()) {
+            waits--;
+            return;
+        }
+        waits = 0;
+        if (hand.reeled() && reel.yank()) {
             pulled = true;
-            strength = Math.max(part() / 2, strength - grip.yank());
             climb(1);
         }
+        Reel.State now = reel.tick(hand.lifts(), hand.sinks());
+        if (reel.begun()) {
+            watches();
+        }
+        if (now != Reel.State.FIGHTING) {
+            tired(now);
+        } else if (reel.begun() && --calm <= 0 && !reel.frozen() && !learning()) {
+            jerk();
+        }
     }
 
-    private void ask() {
-        turn(Phase.ASKS);
-        last = strength <= part() + 1e-6;
-        order = last ? Order.HOLD : next();
-        untired = order == Order.REEL ? 0 : untired + 1;
-        asked++;
-        stands = !alone && !known.contains(order);
-        stood = 0;
-        // Never in the first moment and never in the last one, and nobody learns an arrow with a chest on the other
-        // side.
-        chest = chested && asked > 1 && order.x != 0 && !stands;
+    /** Whether the angler still finds out how to hold a fish: then it does not jerk yet. */
+    private boolean learning() {
+        return lesson && !alone && (held < LEARNS || reel.progress() < LEARNT);
+    }
+
+    /** Whoever holds the fish well climbs, and whoever leaves it alone for long falls. */
+    private void watches() {
+        if (reel.inside()) {
+            held++;
+            outside = 0;
+            while (reel.progress() >= mark + CLEAN) {
+                mark += CLEAN;
+                climb(1);
+            }
+            return;
+        }
+        outside++;
+        if (outside >= SLIP) {
+            mark = reel.progress();
+        }
+        if (outside == SLIP) {
+            slips++;
+        } else if (outside == FALL && !lesson) {
+            climb(-1);
+        }
+    }
+
+    private void tired(Reel.State now) {
+        if (now == Reel.State.LOST) {
+            state = State.LOST;
+            return;
+        }
+        known.add(Order.HOLD);
+        turn(Phase.LANDS);
+        stands = !alone && !known.contains(Order.LAND);
+        free = false;
+    }
+
+    private void jerk() {
+        turn(Phase.JERKS);
+        jerks++;
+        took = false;
+        keys = row();
+        key = 0;
+        began = 0;
+        wrong = 0;
+        stands = !alone && !known.contains(keys.getFirst());
+        // Never the first time, and nobody learns a key with a chest on the other side.
+        chest = chested && jerks > 1 && keys.getFirst().x != 0 && !stands;
         if (chest) {
             chested = false;
+            keys = List.of(keys.getFirst());
         }
-        x = 0;
-        y = 0;
-        wrong = 0;
-        fresh = Math.hypot(lastX, lastY) < CALM;
-        fumbles = false;
-        nervous = false;
-        gauge = 0;
-        holding = false;
-        again = false;
-        beats = tough == 0 ? 1 : tough < 4 ? 2 : 3;
-        beat = 0;
-        turns = 0;
-        first = 0;
     }
 
-    private Order next() {
-        if (asked == 0) {
-            return random.nextBoolean() ? Order.LEFT : Order.RIGHT;
+    /** The keys of the next jerk. One that is new to the angler comes alone. */
+    private List<Order> row() {
+        int many = random.nextInt(FEWEST[tough], MOST[tough] + 1);
+        List<Order> row = new ArrayList<>();
+        while (row.size() < many) {
+            Order one = next(row.isEmpty() ? keys.isEmpty() ? null : keys.getLast() : row.getLast());
+            if (!alone && !known.contains(one)) {
+                return List.of(one);
+            }
+            row.add(one);
         }
+        return List.copyOf(row);
+    }
+
+    /** Never the same key twice in a row. */
+    private Order next(Order before) {
         int all = 0;
         for (Order one : Order.values()) {
-            all += likes(one);
+            all += likes(one, before);
         }
         int roll = random.nextInt(all);
         for (Order one : Order.values()) {
-            roll -= likes(one);
+            roll -= likes(one, before);
             if (roll < 0) {
                 return one;
             }
         }
-        throw new IllegalStateException("no order for " + temper);
+        throw new IllegalStateException("no key for " + temper);
     }
 
-    /** Never the same twice in a row, and a fish is tired only after it has done something. */
-    private int likes(Order one) {
-        return one == order || one == Order.REEL && untired < 2 ? 0 : temper.likes(one);
-    }
-
-    /**
-     * The angler finds out what an order means: nothing is wrong, and time waits where the hand has to do something.
-     *
-     * @return null as long as nothing is decided
-     */
-    private Grade learn(Hand hand) {
-        boolean moves = hand.held() || hand.struck() || hand.reeled() || Math.hypot(hand.right(), hand.up()) >= CALM;
-        stood = moves ? 0 : stood + 1;
-        if (stood >= WAITS) {
-            stands = false;
-            alone = true;
-            since = 1;
-            return null;
+    private int likes(Order one, Order before) {
+        if (one == before || one.y != 0 && (tough < WILD || lesson)) {
+            return 0;
         }
-        Grade now = switch (order) {
-            case LEFT, RIGHT, UP, DOWN -> {
-                since = 1;
-                wrong = 0;
-                yield swing(hand);
-            }
-            case HOLD -> {
-                since = 1;
-                // Stretched as far as it should be, the line waits for the hand to let go.
-                gauge = Math.min(gauge, (GOLD + golden()) / 2 - 1.0 / FULL);
-                yield hold(hand.now());
-            }
-            case STRIKE -> {
-                // The ring waits where it has closed.
-                since = Math.min(since, due());
-                yield since < due() ? null : strike(hand.now());
-            }
-            case REEL -> {
-                if (turns == 0) {
-                    since = 1;
+        return temper.likes(one);
+    }
+
+    private void jerks(Hand hand) {
+        int late = stands ? 0 : hand.late();
+        if (!stands && since <= UNSEEN + late) {
+            return;
+        }
+        for (Order pressed : hand.pressed()) {
+            Order wanted = keys.get(key);
+            if (pressed == wanted) {
+                hit = true;
+                known.add(pressed);
+                if (++key == keys.size()) {
+                    answer(!stands && quick(late) ? Grade.PERFECT : Grade.GOOD);
+                    return;
                 }
-                yield reel(hand);
-            }
-        };
-        return now == Grade.MISSED ? null : now;
-    }
-
-    /** Null as long as nothing is decided. */
-    private Grade follow(Hand hand) {
-        boolean other = order == Order.STRIKE
-                ? hand.reeled()
-                : order == Order.REEL ? hand.struck() : hand.struck() || hand.reeled();
-        fumbles |= other && since > BEFORE + hand.late();
-        return switch (order) {
-            case LEFT, RIGHT, UP, DOWN -> swing(hand);
-            case HOLD -> hold(hand);
-            case STRIKE -> strike(hand);
-            case REEL -> reel(hand);
-        };
-    }
-
-    private Grade swing(Hand hand) {
-        double way = Math.hypot(x, y);
-        // Who turns the mouse in circles does not swing: a swing begins with a hand that rests or turns back.
-        if (way >= FLICK && fresh) {
-            if ((x * order.x + y * order.y) / way > 0.6) {
-                return quick(hand.late()) ? Grade.PERFECT : Grade.GOOD;
-            }
-            if (chest && x * order.x < 0 && Math.abs(x) > Math.abs(y)) {
+                began = since;
+            } else if (chest && key == 0 && pressed == wanted.opposite()) {
                 won = true;
-                return Grade.GOOD;
-            }
-            // A hand that is still on its way back from the last swing means nothing by it.
-            if (since > 5) {
-                wrong++;
-            }
-            // The rest of a wrong swing is no second mistake.
-            fresh = false;
-            x = 0;
-            y = 0;
-            if (wrong > 1) {
-                return Grade.MISSED;
+                took = true;
+                answer(Grade.GOOD);
+                return;
+            } else if (pressed.pulls() && !stands && since > BEFORE + late) {
+                stumbled = true;
+                if (++wrong > 1) {
+                    answer(Grade.MISSED);
+                    return;
+                }
             }
         }
-        return since - hand.late() >= SWING * softer() + early() ? Grade.MISSED : null;
+        if (!stands && since - began - late >= window()) {
+            answer(Grade.MISSED);
+        }
     }
 
     private boolean quick(int late) {
-        return since - late <= QUICK * softer() + early() / 2.0 && wrong == 0 && !fumbles;
+        return wrong == 0 && since - late <= (QUICK + BEAT * (keys.size() - 1)) * softer() + early() / 2.0;
     }
 
-    /** Whether a swing would still be perfect. */
+    /** Whether an answer would still be perfect. */
     boolean quick() {
         return quick(0);
     }
 
-    private Grade hold(Hand hand) {
-        if (hand.held()) {
-            holding = true;
-            gauge += 1.0 / FULL;
-            if (gauge >= 1 + hand.late() / (double) FULL) {
-                return Grade.MISSED;
-            }
-        } else if (holding) {
-            holding = false;
-            double seen = gauge - hand.late() / (double) FULL;
-            if (seen >= STRONG) {
-                return seen >= GOLD && seen <= golden() && !again && !fumbles ? Grade.PERFECT : Grade.GOOD;
-            }
-            // Let go much too early: the fish pulls the line out again.
-            again |= seen > 0.15;
-            gauge = 0;
-        }
-        return since >= PULL * softer() ? Grade.MISSED : null;
-    }
-
-    private Grade strike(Hand hand) {
-        double off = since - hand.late() - due();
-        if (hand.struck()) {
-            if (off < -2 * NEAR) {
-                // A nervous finger, long before the ring is there.
-                return null;
-            }
-            if (off < -NEAR * softer() && !nervous) {
-                nervous = true;
-                again = true;
-                return null;
-            }
-            if (Math.abs(off) > NEAR * softer()) {
-                return Grade.MISSED;
-            }
-            again |= Math.abs(off) > SHARP * softer() + 0.5;
-            beat++;
-            return beat < beats ? null : again || fumbles ? Grade.GOOD : Grade.PERFECT;
-        }
-        return off > NEAR * softer() ? Grade.MISSED : null;
-    }
-
-    /** The tick of this order in which the ring closes. */
-    private int due() {
-        return RING + BEAT * beat;
-    }
-
-    private Grade reel(Hand hand) {
-        if (hand.reeled()) {
-            if (turns == 0) {
-                first = since;
-            }
-            turns++;
-            if (turns >= TURNS) {
-                return since - first <= Math.min(HELD, FAST * softer()) && !fumbles ? Grade.PERFECT : Grade.GOOD;
-            }
-        }
-        return since - hand.late() < TIRED ? null : turns >= ENOUGH ? Grade.GOOD : Grade.MISSED;
+    /** Ticks for the key that waits now. */
+    private double window() {
+        return (key == 0 ? WINDOW[tough] + early() : NEXT[tough]) * softer() / (1 + 0.012 * weak);
     }
 
     /** A wide field of the rod and a first fight leave more time. */
@@ -571,57 +556,56 @@ final class Tussle {
     }
 
     private void answer(Grade now) {
-        grade = now == Grade.MISSED && frozen() ? Grade.GOOD : now;
-        if (now != Grade.MISSED && !won) {
-            known.add(order);
-        }
+        grade = now;
         stands = false;
         turn(Phase.ANSWERS);
         if (won) {
-            // The chest is up, and the fish has had a rest meanwhile.
-            strength = Math.min(1, strength + part() * BREATH);
+            reel.wins(CHEST);
             return;
         }
-        if (grade == Grade.MISSED) {
-            miss();
+        switch (now) {
+            case PERFECT -> {
+                perfect++;
+                climb(CLIMB[tough]);
+                reel.wins(PERFECT * Math.max(0, hold) * reel.weight());
+            }
+            case GOOD -> reel.wins(GOOD * Math.max(0, hold) * reel.weight());
+            case MISSED -> {
+                missed++;
+                climb(-1);
+                reel.wins(MISSED * level.loss * grip.loss() * reel.weight());
+            }
+        }
+        if (reel.state() == Reel.State.LOST) {
+            state = State.LOST;
+        }
+    }
+
+    private void goesOn() {
+        if (reel.state() != Reel.State.FIGHTING) {
+            tired(reel.state());
             return;
         }
-        if (grade == Grade.PERFECT) {
-            perfect++;
-            climb(CLIMB[tough]);
-        }
-        strength -= part() * (grade == Grade.PERFECT ? PERFECT : 1);
-        if (last) {
-            strength = 0;
+        turn(Phase.HOLDS);
+        reel.calms(RESTS);
+        waits = BREATH;
+        calm = calm();
+        outside = 0;
+        mark = Math.min(mark, reel.progress());
+    }
+
+    private void lands(Hand hand) {
+        free |= !hand.lifts();
+        boolean pulls = hand.pressed().contains(Order.LAND) || hand.pressed().contains(Order.UP) || hand.reeled();
+        if (pulls || hand.lifts() && !free && since >= HELD || !stands && since >= ITSELF) {
+            stands = false;
+            known.add(Order.LAND);
             state = State.CAUGHT;
-        } else {
-            // Only the last order pulls it out.
-            strength = Math.max(part() / 2, strength);
         }
     }
 
     private void climb(double steps) {
         rung = Math.clamp(rung + steps, 0, LADDER.length - 1);
-    }
-
-    private void miss() {
-        missed++;
-        climb(-1);
-        strength = Math.min(1, strength + part() * BREATH * level.loss * grip.loss());
-        if (lesson) {
-            if (missed >= PATIENCE) {
-                state = State.LOST;
-            }
-            return;
-        }
-        lives--;
-        if (lives == 0 && power == Power.OBSYDIAN && !saved) {
-            saved = true;
-            lives = 1;
-        }
-        if (lives <= 0) {
-            state = State.LOST;
-        }
     }
 
     State state() {
@@ -639,7 +623,27 @@ final class Tussle {
 
     /** What is asked now or was asked last. */
     Order order() {
-        return order;
+        return switch (phase) {
+            case OPENS, HOLDS -> Order.HOLD;
+            case JERKS -> keys.get(key);
+            case ANSWERS -> keys.get(Math.min(key, keys.size() - 1));
+            case LANDS -> Order.LAND;
+        };
+    }
+
+    /** The keys of this jerk or of the last one. */
+    List<Order> keys() {
+        return keys;
+    }
+
+    /** Which of them waits now: so many have been pressed. */
+    int key() {
+        return key;
+    }
+
+    /** Ticks since the last key of this jerk went down, or since it began. */
+    int rests() {
+        return since - began;
     }
 
     /** Whether time stands still because the angler has never followed this order. */
@@ -647,12 +651,7 @@ final class Tussle {
         return stands;
     }
 
-    /** The order that pulls the fish out. */
-    boolean last() {
-        return last;
-    }
-
-    /** How the last order was followed. */
+    /** How the last jerk was answered. */
     Grade grade() {
         return grade;
     }
@@ -661,23 +660,19 @@ final class Tussle {
         return temper;
     }
 
+    /** How hard this fish fights, see {@link #tough(Rarity)}. */
+    int tough() {
+        return tough;
+    }
+
+    /** Where the fish and the green field are, and how far the angler has come. */
+    Reel reel() {
+        return reel;
+    }
+
     /** What is left of the fish, from 1 to 0. */
     double strength() {
-        return strength;
-    }
-
-    /** How many good moves tire this fish out. */
-    int parts() {
-        return PARTS[tough];
-    }
-
-    int lives() {
-        return lives;
-    }
-
-    /** With how many the fight began. */
-    int most() {
-        return most;
+        return 1 - reel.progress();
     }
 
     /** The step on the {@link #LADDER}. */
@@ -691,44 +686,14 @@ final class Tussle {
         return LADDER[rung()];
     }
 
-    /** What is left of the time for a swing or for reeling in, from 1 to 0. */
+    /** What is left of the time for the key that waits, from 1 to 0. */
     double left() {
-        double whole = order == Order.REEL ? TIRED : SWING * softer() + early();
-        return Math.clamp(1 - since / whole, 0, 1);
+        return stands ? 1 : Math.clamp(1 - (since - began) / window(), 0, 1);
     }
 
-    /** How far the line is stretched, from 0 to 1. */
-    double gauge() {
-        return Math.min(1, gauge);
-    }
-
-    /** Where the golden field of the line ends. */
-    double golden() {
-        return Math.min(0.95, GOLD + GOLDEN * ease);
-    }
-
-    /** How far the ring still is from closing, from 1 to 0. */
-    double ring() {
-        return Math.clamp((due() - since) / (double) (beat == 0 ? RING : BEAT), 0, 1);
-    }
-
-    /** Which ring closes now, and how many there are. */
-    int beat() {
-        return beat;
-    }
-
-    int beats() {
-        return beats;
-    }
-
-    /** Clicks of the reel so far. */
-    int turns() {
-        return turns;
-    }
-
-    /** A chest glitters on the other side of this order. */
+    /** A chest glitters on the other side of this jerk. */
     boolean chest() {
-        return chest && phase == Phase.ASKS;
+        return chest && phase == Phase.JERKS && key == 0;
     }
 
     /** The angler has just pulled the chest up, in this very tick. */
@@ -736,36 +701,38 @@ final class Tussle {
         return won;
     }
 
+    /** The last jerk was answered with the chest and not with the fish. */
+    boolean took() {
+        return took;
+    }
+
     /** The hard pull came in this very tick. */
     boolean pulled() {
         return pulled;
     }
 
+    /** A right key went down in this very tick. */
+    boolean hit() {
+        return hit;
+    }
+
+    /** A wrong one did. */
+    boolean stumbled() {
+        return stumbled;
+    }
+
+    /** The hard pull is still to come, see {@link Skill#SZARPNIECIE}. */
     boolean yankable() {
-        return !yanked && grip.yank() > 0;
+        return reel.yankable();
     }
 
-    /** The fish is frozen by the rod, and this order cannot be missed. */
-    boolean frozen() {
-        return power == Power.MROZ && asked % FROST == 0 && asked > 0 && phase != Phase.RESTS;
-    }
-
-    /** The line of obsidian has held once and will not hold again. */
-    boolean saved() {
-        return saved;
-    }
-
-    /** Nothing was missed, and all of it but one was perfect. */
+    /** Nothing was missed, the fish has slipped away once at most, and all answers but one were perfect. */
     boolean perfect() {
-        return missed == 0 && perfect >= asked - 1;
+        return missed == 0 && slips <= 1 && perfect >= jerks - 1;
     }
 
-    /** Where the hand of the angler has pulled the rod just now, to the right and up; 1 is a whole swing. */
-    double handX() {
-        return Math.clamp(x / FLICK, -1.4, 1.4);
-    }
-
-    double handY() {
-        return Math.clamp(y / FLICK, -1.4, 1.4);
+    /** How often the fish has jerked so far. */
+    int jerked() {
+        return jerks;
     }
 }

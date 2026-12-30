@@ -9,7 +9,7 @@ import java.util.Optional;
  */
 enum Skill {
     CHWYT(Branch.SILA, "Pewny chwyt", "Twoje pole na pasku holu jest szersze.", "+%d%% szerokości", 5, 10, 15),
-    ZYLKA(Branch.SILA, "Mocna żyłka", "Gdy ryba ucieknie z pola, tracisz mniej.", "straty mniejsze o %d%%", 12, 24, 36),
+    ZYLKA(Branch.SILA, "Mocna żyłka", "Gdy ryba ucieknie z pola, tracisz mniej.", "o %d%% mniej strat", 12, 24, 36),
     SZARPNIECIE(
             Branch.SILA,
             "Szarpnięcie",

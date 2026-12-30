@@ -21,12 +21,8 @@ final class Fairway {
     }
 
     /** The first way of everybody, between buoys: from the boat at the pier around its head and the rocks to the good fish. */
-    static final List<Paths.Point> OUT = List.of(
-            new Paths.Point(-28, -24),
-            new Paths.Point(-46, -41),
-            new Paths.Point(-70, -52),
-            new Paths.Point(-98, -58),
-            new Paths.Point(-129, -63));
+    static final List<Paths.Point> OUT =
+            List.of(new Paths.Point(-28, -24), new Paths.Point(-46, -41), new Paths.Point(-74, -53));
 
     /** Where that way begins: the berth of the first boat. */
     private static final Paths.Point PIER = Sea.docks().stream()

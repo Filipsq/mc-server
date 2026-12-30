@@ -46,7 +46,7 @@ final class Course {
         SPRZEDAZ(Chapter.LOWIENIE, 0),
         /** Out on the sea in the own boat. */
         LODKA(Chapter.MORZE, 0),
-        /** The first fight, and with it the mouse. */
+        /** The first fight. The name is from the time when the mouse decided it. */
         MYSZKA(Chapter.MORZE, 50),
         /** In the settlement, where the own plot is. */
         OSADA(Chapter.DOM, 0),
@@ -98,7 +98,8 @@ final class Course {
                 case POMOST -> journal.caught >= FISH || journal.sold > 0;
                 case SPRZEDAZ -> journal.sold > 0;
                 case LODKA -> journal.offshore > 0 || now.offshore;
-                case MYSZKA -> journal.offshore > 0 && journal.tussles > 0;
+                // The float may lie a little nearer to the shore than the boat does.
+                case MYSZKA -> journal.tussles > 0 && (journal.offshore > 0 || now.offshore);
                 case OSADA -> now.settlement || journal.home.stage > 0;
                 case DOM -> journal.home.stage > 0;
                 case AKWARIUM -> !journal.home.fish.isEmpty();
@@ -136,7 +137,7 @@ final class Course {
 
     /**
      * What bites for the first dish of the cook: something new every time. The third one fights, so that nobody forgets what the
-     * mouse is for.
+     * keys are for.
      */
     private static final List<Species> SOUP = List.of(
             Species.OKON,

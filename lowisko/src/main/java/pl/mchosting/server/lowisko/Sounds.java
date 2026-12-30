@@ -230,6 +230,18 @@ final class Sounds {
         big(world, at, Sound.ENTITY_GENERIC_EXPLODE, length * 0.3, 0.5f);
     }
 
+    /** Something that long is angry, see {@link Drowning}. */
+    static void roars(World world, Location at, double length) {
+        big(world, at, Sound.ENTITY_RAVAGER_ROAR, length * 0.4, 0.8f);
+        big(world, at, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, length, 0.7f);
+    }
+
+    /** The bell of a ship, twice: there is something ahead. */
+    static void beware(Player player) {
+        vanilla(player, Sound.BLOCK_BELL_USE, 0.9f, 0.7f);
+        vanilla(player, Sound.BLOCK_NOTE_BLOCK_DIDGERIDOO, 0.6f, 0.6f);
+    }
+
     private static void big(World world, Location at, Sound sound, double length, float pitch) {
         float lower = (float) Math.clamp(1.15 - length * 0.03, 0.6, 1.1);
         world.playSound(at, sound, SoundCategory.PLAYERS, (float) (0.8 + length * 0.12), pitch * lower * about(0.05));
@@ -343,15 +355,38 @@ final class Sounds {
         }
     }
 
-    /** The fish does something, and the angler has to answer. */
-    static void asks(Player player, Order order, boolean last) {
-        vanilla(player, Sound.BLOCK_NOTE_BLOCK_BIT, 0.45f, note(last ? 15 : order.swings() ? 20 : 17));
-        switch (order) {
-            case LEFT, RIGHT -> vanilla(player, Sound.ENTITY_FISHING_BOBBER_THROW, 0.7f, 0.7f);
-            case UP -> vanilla(player, Sound.ENTITY_GENERIC_SPLASH, 0.5f, 0.7f);
-            case HOLD -> vanilla(player, Sound.ITEM_CROSSBOW_LOADING_START, 0.7f, last ? 0.6f : 0.8f);
-            default -> {}
+    /** The fish jerks at the line, and keys wait for the angler. */
+    static void jerks(Player player, Order order, boolean chest) {
+        vanilla(player, Sound.BLOCK_NOTE_BLOCK_BIT, 0.5f, note(20));
+        vanilla(player, Sound.ENTITY_FISHING_BOBBER_THROW, 0.8f, 0.7f);
+        if (order == Order.UP) {
+            vanilla(player, Sound.ENTITY_GENERIC_SPLASH, 0.5f, 0.7f);
         }
+        if (chest) {
+            vanilla(player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1, 1.5f);
+        }
+    }
+
+    /** The right key, and one more has to follow: every one is higher than the one before. */
+    static void key(Player player, int count) {
+        vanilla(player, Sound.BLOCK_NOTE_BLOCK_BIT, 0.5f, note(STEPS[Math.min(count + 1, STEPS.length - 1)]));
+        vanilla(player, Sound.ENTITY_FISHING_BOBBER_RETRIEVE, 0.6f, 1.2f);
+    }
+
+    /** A wrong one. */
+    static void wrong(Player player) {
+        vanilla(player, Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, note(5));
+    }
+
+    /** The fish is worth more now. */
+    static void climbs(Player player, int step) {
+        vanilla(player, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.5f, note(STEPS[step]));
+    }
+
+    /** It is tired out, and one last pull is missing. */
+    static void tired(Player player) {
+        vanilla(player, Sound.BLOCK_NOTE_BLOCK_BELL, 0.8f, note(12));
+        vanilla(player, Sound.ITEM_CROSSBOW_LOADING_START, 0.7f, 0.7f);
     }
 
     /** One of the golden arrows of a lesson goes out under the feet; {@code near} is how much of the way is done. */
@@ -392,29 +427,6 @@ final class Sounds {
     static void missed(Player player) {
         vanilla(player, Sound.ITEM_CROSSBOW_SHOOT, 0.6f, 0.6f);
         vanilla(player, Sound.BLOCK_NOTE_BLOCK_BASS, 0.8f, note(3));
-    }
-
-    /** The line is stretched; it sings higher the tighter it is, 0 to 1. */
-    static void stretches(Player player, double much, boolean golden) {
-        vanilla(player, Sound.BLOCK_TRIPWIRE_CLICK_ON, 0.35f, (float) (0.7 + much));
-        if (golden) {
-            vanilla(player, Sound.BLOCK_NOTE_BLOCK_PLING, 0.5f, note(20));
-        }
-    }
-
-    /** The ring is about to close. */
-    static void closes(Player player) {
-        vanilla(player, Sound.BLOCK_NOTE_BLOCK_HAT, 0.6f, 1.6f);
-    }
-
-    /** A hit at the right moment. */
-    static void struck(Player player) {
-        vanilla(player, Sound.ENTITY_PLAYER_ATTACK_CRIT, 0.6f, 1.3f);
-    }
-
-    /** One turn of the reel. */
-    static void winds(Player player, int turn) {
-        click(player, turn / 7.0);
     }
 
     /** A fish rushes up from the deep and turns right below the top of the water. */

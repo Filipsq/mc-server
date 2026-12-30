@@ -91,9 +91,7 @@ final class AnglerListener implements Listener {
 
     @EventHandler
     void onInput(PlayerInputEvent event) {
-        if (event.getInput().isJump() || event.getInput().isSneak()) {
-            game.angler(event.getPlayer()).ifPresent(Angler::press);
-        }
+        game.angler(event.getPlayer()).ifPresent(angler -> angler.listens(event.getInput()));
     }
 
     @EventHandler

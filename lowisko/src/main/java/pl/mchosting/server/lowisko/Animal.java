@@ -20,7 +20,7 @@ enum Animal {
     KRUK("Kruk", "Kracze kruk", Island.MIASTO, new Boon(Stat.SKRZYNIE, 4)),
     WYDRA("Wydra", Island.ZATOKA, new Boon(Stat.BRANIE, 12), new Boon(Stat.PARY, 8)),
     KAPIBARA("Kapibara", Island.WULKAN, new Boon(Stat.DOSWIADCZENIE, 25), new Boon(Stat.ZALOGA, 5)),
-    MIS("Miś Polarny", Island.FIORD, new Boon(Stat.SILA, 30), new Boon(Stat.WAGA, 25)),
+    MIS("Miś Polarny", Island.FIORD, new Boon(Stat.SILA, 6), new Boon(Stat.WAGA, 25)),
     SZOP("Szop Pracz", Island.MIASTO, new Boon(Stat.CENA, 10), new Boon(Stat.SKRZYNIE, 12)),
     PELIKAN("Pelikan", null, new Boon(Stat.MIEJSCE, 40), new Boon(Stat.ZWROTNOSC, 25)),
     PIESEK("Piesek", Island.PORT, new Boon(Stat.SZCZESCIE, 15), new Boon(Stat.PREDKOSC, 10));

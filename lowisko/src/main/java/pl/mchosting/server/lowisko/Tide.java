@@ -54,6 +54,12 @@ final class Tide {
         return since >= EVERY - CALL || since < STAYS;
     }
 
+    /** "za 3 minuty" until it comes, and that it is there as long as it stays. */
+    static String when(long second) {
+        long since = Math.floorMod(second, EVERY);
+        return since < STAYS ? "właśnie się wynurzył" : "za " + Notices.length(EVERY - since);
+    }
+
     /** "na północny zachód" for a way on the map; z grows to the south, x to the east. */
     static String way(double x, double z) {
         int eighth = (int) Math.round(Math.atan2(x, z) / (Math.PI / 4));

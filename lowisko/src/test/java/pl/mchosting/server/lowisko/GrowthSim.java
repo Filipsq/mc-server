@@ -4,11 +4,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.ToLongFunction;
 
@@ -123,10 +125,10 @@ final class GrowthSim {
     /** Rods that a player buys on every island. */
     private static final int RODS = 2;
 
-    /** The way from a big fish met to the next one, and how long the fight takes. */
+    /** The way from a big fish met to the next one, and how long it takes besides the fight: until it comes, its leaps and the end. */
     private static final int GIANT_EVERY = 25 * MINUTE;
 
-    private static final int GIANT_FIGHT = 3 * MINUTE;
+    private static final int GIANT_SCENES = 3 * MINUTE / 2;
 
     /** With the horn one comes sooner; nobody looks at the clock all the time. */
     private static final int HORN_EVERY = 15 * MINUTE;
@@ -139,9 +141,12 @@ final class GrowthSim {
     private static final Map<Island, Integer> PLACES = new EnumMap<>(
             Map.of(Island.PORT, 3, Island.ZATOKA, 4, Island.FIORD, 5, Island.WULKAN, 5, Island.MIASTO, 6));
 
-    /** Blocks from the pier of an island to where the open sea begins, around whatever is in the way. */
+    /** Blocks from the pier of an island to the first good fish and to the deep sea, around whatever is in the way. */
     private static final Map<Island, Integer> WAY = new EnumMap<>(
-            Map.of(Island.PORT, 121, Island.ZATOKA, 117, Island.FIORD, 156, Island.WULKAN, 140, Island.MIASTO, 112));
+            Map.of(Island.PORT, 64, Island.ZATOKA, 58, Island.FIORD, 146, Island.WULKAN, 135, Island.MIASTO, 50));
+
+    private static final Map<Island, Integer> WAY_DEEP = new EnumMap<>(
+            Map.of(Island.PORT, 191, Island.ZATOKA, 187, Island.FIORD, 226, Island.WULKAN, 210, Island.MIASTO, 182));
 
     /** How much of the sea a player has uncovered after coming to an island, in the order of the enum. */
     private static final int[] QUARTERS = {0, 0, 1, 2, 3};
@@ -183,7 +188,7 @@ final class GrowthSim {
 
     /** Blocks from the pier of an island to the good fish. */
     static int way(Island island, Reach reach) {
-        return WAY.get(island) + (reach == Reach.GLEBIA ? Sea.DEEP - Sea.WATERS : 0);
+        return (reach == Reach.GLEBIA ? WAY_DEEP : WAY).get(island);
     }
 
     /** Ticks for selling the fish on an island so many blocks away and coming back. */
@@ -194,20 +199,34 @@ final class GrowthSim {
     /**
      * One fight with a fish.
      *
+     * @param waters the island in whose waters it lives
      * @param lesson it cannot be lost
      */
-    static Fought fight(Hands hands, Rarity rarity, Grip grip, boolean lesson, Random random) {
+    static Fought fight(Hands hands, Rarity rarity, Journal journal, Island waters, boolean lesson, Random random) {
+        Grip grip = journal.grip(FightLevel.SREDNI);
         boolean quick = random.nextInt(100) < hands.quick;
         if (Tussle.fights(rarity)) {
             Temper temper = Temper.values()[random.nextInt(Temper.values().length)];
             Tussle tussle = new Tussle(
-                    Tussle.tough(rarity), temper, FightLevel.SREDNI, grip, Power.BRAK, quick, lesson, false, random);
+                    Tussle.tough(rarity),
+                    temper,
+                    FightLevel.SREDNI,
+                    grip,
+                    Power.BRAK,
+                    Might.lacks(Might.needs(rarity, waters), Might.of(journal)),
+                    quick,
+                    lesson,
+                    false,
+                    lesson ? Set.of() : EnumSet.allOf(Order.class),
+                    random);
             TussleSim sim = new TussleSim(hands.moves, random);
             boolean lost = sim.fight(tussle) != Tussle.State.CAUGHT;
             return new Fought(sim.ticks + (lost ? TEARS : ENJOYS), lost, tussle.pays(), tussle.perfect());
         }
-        double ticks = fight(rarity, grip, quick, random) * hands.fight;
-        boolean lost = !lesson && random.nextDouble() * 100 < hands.lost * grip.loss();
+        double pull = Might.pull(journal.rod, waters);
+        double ticks = fight(rarity, grip.pulls(pull), quick, random) * hands.fight;
+        // The shorter it is, the less can go wrong.
+        boolean lost = !lesson && random.nextDouble() * 100 < hands.lost * grip.loss() / pull;
         return new Fought(lost ? ticks * 0.7 + 30 : ticks, lost, Catch.PLAIN, random.nextInt(100) < hands.perfect);
     }
 
@@ -409,12 +428,12 @@ final class GrowthSim {
             }
             spend(REACT);
             Rarity rarity = journal.bite(at, here, random);
-            Grip grip = journal.grip(FightLevel.SREDNI);
             boolean snap = journal.can(Skill.ZACIECIE) && !Tussle.fights(rarity) && random.nextInt(100) < hands.snap;
             // The first fight of both kinds is a lesson that hardly anybody loses.
             boolean better = Tussle.fights(rarity);
             boolean lesson = better ? journal.tussles == 0 : journal.caught == 0;
-            Fought fought = snap ? new Fought(0, false, Catch.PLAIN, true) : fight(hands, rarity, grip, lesson, random);
+            Fought fought =
+                    snap ? new Fought(0, false, Catch.PLAIN, true) : fight(hands, rarity, journal, at, lesson, random);
             spend(fought.ticks);
             if (fought.lost) {
                 return;
@@ -521,12 +540,18 @@ final class GrowthSim {
                 return;
             }
             giant = tick;
-            spend(GIANT_FIGHT);
-            if (random.nextInt(100) < 75) {
-                List<Giant> here = Arrays.stream(Giant.values())
-                        .filter(kind -> kind.island == at)
-                        .toList();
-                Giant met = here.get(random.nextInt(here.size()));
+            List<Giant> here = Arrays.stream(Giant.values())
+                    .filter(kind -> kind.island == at)
+                    .toList();
+            Giant met = here.get(random.nextInt(here.size()));
+            int might = Might.of(journal);
+            if (Might.odds(met.needs, might) == Might.Odds.NONE) {
+                // Whoever can read pulls the line out before it bites.
+                return;
+            }
+            GiantSim.Fought fought = GiantSim.fight(met, journal, might, hands.moves, random);
+            spend(GIANT_SCENES + fought.ticks());
+            if (fought.won()) {
                 earn(met.pays(journal));
                 learn(journal.giants.containsKey(met) ? Practice.GIANT : Practice.FIRST_GIANT);
                 journal.giants.put(met, met.lightest);

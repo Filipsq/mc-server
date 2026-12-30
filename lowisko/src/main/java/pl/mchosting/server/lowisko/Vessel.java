@@ -145,6 +145,11 @@ final class Vessel {
     /** How it comes up when its owner has just put it into the water. */
     final Rising rising;
 
+    /** What it gets into where it cannot sail, and how it goes down there. */
+    final Peril peril = new Peril();
+
+    Sinking sinking = Sinking.none();
+
     /** Nobody has sat in it yet since it is there: its bow shows the way out to the sea. */
     boolean fresh = true;
 
@@ -503,6 +508,23 @@ final class Vessel {
         return breaks;
     }
 
+    /** From now on it goes down where it is, and nobody can steer it any more. */
+    void sinks(Sinking how) {
+        sinking = how;
+        wake();
+    }
+
+    /** One tick on its way down. */
+    void founder() {
+        sinking.tick();
+        follow();
+    }
+
+    /** Something hits it from below. */
+    void jolt() {
+        shake = 2.4;
+    }
+
     /** Everything that shows the boat comes to where the hull is now. */
     private void follow() {
         ticks++;
@@ -641,6 +663,7 @@ final class Vessel {
                 + lift
                 + leap.height()
                 + rising.height()
+                + sinking.height()
                 - dive.depth();
     }
 
@@ -649,9 +672,9 @@ final class Vessel {
         return !leap.flies() && !under();
     }
 
-    /** Whether it is below the water, where nobody can step in: it dives, or it is still on its way up. */
+    /** Whether it is below the water, where nobody can step in: it dives, it goes down, or it is still on its way up. */
     boolean under() {
-        return dive.below() || rising.on();
+        return dive.below() || rising.on() || sinking.on();
     }
 
     /** Whether it goes faster than its engine alone can. */
@@ -668,13 +691,12 @@ final class Vessel {
                 + rise
                 + leap.nose()
                 + rising.nose()
+                + sinking.nose()
                 + dive.nose()
                 + shake * Math.sin(ticks * 1.1);
-        double side = small * (1.2 * Math.sin(time * 0.061) + 0.5 * Math.sin(time * 0.1 + 0.7)) + lean;
-        return new Quaternionf()
-                .rotateY((float) -Math.toRadians(hull.yaw() + hull.spin() * ahead))
-                .rotateX((float) -Math.toRadians(nose))
-                .rotateZ((float) Math.toRadians(side));
+        double side = small * (1.2 * Math.sin(time * 0.061) + 0.5 * Math.sin(time * 0.1 + 0.7)) + lean + sinking.side();
+        Quaternionf bow = new Quaternionf().rotateY((float) -Math.toRadians(hull.yaw() + hull.spin() * ahead));
+        return Sinking.turned(bow, nose, side);
     }
 
     /** How much of it somebody aboard has before them who looks somewhere, see {@link Deck#blocks}. */

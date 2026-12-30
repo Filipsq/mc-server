@@ -419,7 +419,9 @@ final class Strays implements Part, Listener {
                 || game.boats().reads(player)
                 || game.keepsakes().holds(player)
                 || player.getInventory().getHeldItemSlot() == Hotbar.MAP
-                || game.angler(player).filter(Angler::idle).isEmpty()) {
+                || game.angler(player)
+                        .filter(angler -> angler.idle() && !angler.away() && !angler.shows())
+                        .isEmpty()) {
             return;
         }
         errand(player, journal)

@@ -67,15 +67,24 @@ final class Shelf {
         return 7.25 + place % 9 * 18;
     }
 
-    /** A bar with what a thing can do; green is what it does better than the one in use, red what is missing. */
+    /** A bar with what a thing can do, in percent; green is what it does better than the one in use, red what is missing. */
     static void trait(WindowArt art, int top, String label, int value, int now, int most) {
+        trait(art, top, label, value + "%", value, now, most);
+    }
+
+    /** The same for the strength it gives, see {@link Might}. */
+    static void might(WindowArt art, int top, int value, int now, int most) {
+        trait(art, top, "Siła", String.valueOf(value), value, now, most);
+    }
+
+    private static void trait(WindowArt art, int top, String label, String shown, int value, int now, int most) {
         art.text(WindowArt.Size.S, top, 68, label, WindowArt.SOFT);
         art.picture("tor", top, 107);
         int both = Math.min(value, now) * 40 / most;
         int more = Math.max(value, now) * 40 / most;
         art.bar("pasek", top + 1, 108, both, 0x4FC4F5);
         art.bar("pasek", top + 1, 108 + both, more - both, value > now ? 0x5FE06B : 0x8A3A34);
-        art.right(WindowArt.Size.S, top, 165, value + "%", than(value, now));
+        art.right(WindowArt.Size.S, top, 165, shown, than(value, now));
     }
 
     /** Green for more than now, red for less. */

@@ -97,7 +97,7 @@ final class GainsTest {
                     Math.ceilDiv(journal.boat.hold * (100 + total(journal, Stat.MIEJSCE)), 100));
             assertEquals(journal.luck(), total(journal, Stat.SZCZESCIE));
             assertEquals(Shop.extra(journal), total(journal, Stat.CENA));
-            assertEquals(Giant.strength(journal) - 100, total(journal, Stat.SILA));
+            assertEquals(Might.of(journal), total(journal, Stat.SILA));
             assertEquals(
                     1 - total(journal, Stat.ZYLKA) / 100.0,
                     journal.grip(FightLevel.SREDNI).loss(),

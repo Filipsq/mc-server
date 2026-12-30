@@ -14,7 +14,7 @@ enum Trophy {
     SUM_OLBRZYM("Głowa Suma", Giant.SUM_OLBRZYM, new Boon(Stat.MIEJSCE, 10, 20, 30)),
     TUNCZYK("Ogon Tuńczyka", Giant.TUNCZYK, new Boon(Stat.PREDKOSC, 4, 7, 10)),
     MANTA("Skrzydła Manty", Giant.MANTA, new Boon(Stat.ZWROTNOSC, 10, 20, 30)),
-    REKIN_MLOT("Łeb Rekina Młota", Giant.REKIN_MLOT, new Boon(Stat.SILA, 8, 14, 20)),
+    REKIN_MLOT("Łeb Rekina Młota", Giant.REKIN_MLOT, new Boon(Stat.SILA, 2, 3, 4)),
     NARWAL("Róg Narwala", Giant.NARWAL, new Boon(Stat.ODMIANY, 15, 30, 50)),
     ORKA("Łeb Orki", Giant.ORKA, new Boon(Stat.ZALOGA, 3, 4, 5)),
     MURENA("Łeb Lawowej Mureny", Giant.MURENA, new Boon(Stat.BRANIE, 4, 7, 10)),

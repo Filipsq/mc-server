@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
@@ -41,6 +42,9 @@ final class Giants implements Part, Shoal {
     /** Kinds of big fish for the rod of the titan. */
     static final int KINDS = 10;
 
+    /** Ticks after a fight in which its last words stand on the screen, and nothing else. */
+    private static final int WORDS = 90;
+
     /** Scales of Lewiatan for its rod. */
     static final int SCALES = 10;
 
@@ -48,6 +52,9 @@ final class Giants implements Part, Shoal {
     private final RandomGenerator random = RandomGenerator.getDefault();
     private final List<Beast> beasts = new ArrayList<>();
     private final Map<UUID, Photo> photos = new HashMap<>();
+
+    /** Who has the board of the game away for a big fish, and until when at the least. */
+    private final Map<UUID, Integer> looks = new HashMap<>();
 
     /** Staff who called a fish to try it out: for them it also comes to a float thrown from a pier. */
     private final Set<UUID> trying = new HashSet<>();
@@ -127,8 +134,21 @@ final class Giants implements Part, Shoal {
     }
 
     @Override
+    public void tick(Player player, Journal journal) {
+        UUID id = player.getUniqueId();
+        if (shows(player)) {
+            looks.put(id, ticks + WORDS);
+            game.panel().away(player, Panel.Sight.GIANT, true);
+        } else if (looks.getOrDefault(id, Integer.MAX_VALUE) <= ticks) {
+            looks.remove(id);
+            game.panel().away(player, Panel.Sight.GIANT, false);
+        }
+    }
+
+    @Override
     public void leave(Player player) {
         trying.remove(player.getUniqueId());
+        looks.remove(player.getUniqueId());
         Photo photo = photos.remove(player.getUniqueId());
         if (photo != null) {
             photo.remove();
@@ -165,10 +185,17 @@ final class Giants implements Part, Shoal {
         return all().filter(beast -> beast.notices(at.getX(), at.getZ()))
                 .min(Comparator.comparingDouble(beast -> away(beast, at)))
                 .map(beast -> {
-                    Duel duel = new Duel(angler, player, journal, hook, level, beast);
+                    Duel duel = new Duel(
+                            angler, player, journal, hook, level, beast, game.might(journal, at.getX(), at.getZ()));
                     beast.lure(duel);
                     return duel;
                 });
+    }
+
+    /** The fish has taken the hook: how strong is the angler now? */
+    void measure(Duel duel) {
+        Location at = duel.hook.getLocation();
+        duel.might(game.might(duel.journal, at.getX(), at.getZ()));
     }
 
     private static double away(Beast beast, Location at) {
@@ -261,7 +288,7 @@ final class Giants implements Part, Shoal {
     /** Lewiatan keeps to the clock, see {@link Tide}. */
     private void lewiatan() {
         switch (tide.turn(System.currentTimeMillis() / 1000)) {
-            case CALLS -> call(Tide.Turn.CALLS, "za 3 minuty");
+            case CALLS -> call(Tide.Turn.CALLS, () -> Tide.when(System.currentTimeMillis() / 1000));
             case SOON -> {}
             case COMES -> arrive();
             case GOES -> staying = false;
@@ -285,44 +312,51 @@ final class Giants implements Part, Shoal {
         Beast beast = born(Giant.LEWIATAN);
         beasts.add(beast);
         beast.appear();
-        call(Tide.Turn.COMES, "właśnie się wynurzył");
+        call(Tide.Turn.COMES, () -> "właśnie się wynurzył");
     }
 
     /** Tells players when it comes and which way to sail; who hears what is in {@link Calls}. */
-    private void call(Tide.Turn turn, String when) {
+    private void call(Tide.Turn turn, Supplier<String> when) {
         for (Player player : world.getPlayers()) {
             if (!game.isPlaying(player.getUniqueId())) {
                 continue;
             }
-            double x = Sea.ABYSS_X - player.getX();
-            double z = Sea.ABYSS_Z - player.getZ();
-            boolean busy = game.races().racing(player)
-                    || game.angler(player).filter(Angler::busy).isPresent();
-            Calls loud = Calls.lewiatan(turn, Math.hypot(x, z), busy);
+            double away = Math.hypot(Sea.ABYSS_X - player.getX(), Sea.ABYSS_Z - player.getZ());
+            Calls loud = Calls.lewiatan(turn, away, game.cheers().busy(player));
             // Whoever is still led through the game would sail after it and lose the way.
             if (loud == Calls.NOTHING || game.lessons().guides(player)) {
                 continue;
             }
-            player.sendMessage(Texts.text("<#5fe0c8>★ <b>Lewiatan " + when + "</b> <white>w Otchłani! Płyń <yellow>"
-                    + Tide.way(x, z) + "</yellow>, to " + (int) Math.hypot(x, z) / 10 * 10
-                    + " kratek stąd. Walczcie razem: każdy pomocnik dostaje <#5fe0c8>łuskę</#5fe0c8>."));
+            game.cheers().news(player, () -> words(player, when.get()));
             if (loud == Calls.LOUD) {
                 Sounds.horn(player);
             }
         }
     }
 
+    private Component words(Player player, String when) {
+        return Texts.text(Notices.lewiatan(
+                when,
+                Sea.ABYSS_X - player.getX(),
+                Sea.ABYSS_Z - player.getZ(),
+                game.journal(player).map(Might::of).orElse(0)));
+    }
+
     private void tell(Component words) {
         world.getPlayers().stream()
                 .filter(player -> game.isPlaying(player.getUniqueId()))
-                .forEach(player -> player.sendMessage(words));
+                .forEach(player -> game.cheers().news(player, () -> words));
     }
 
-    /** Whether somebody has a big fish on the line, or its card before the eyes: nothing else has to be in the way then. */
+    /**
+     * Whether a big fish bites at somebody's hook or hangs on the line, or its card is before the eyes: nothing else has to be in the way
+     * then.
+     */
     boolean shows(Player player) {
         return photos.containsKey(player.getUniqueId())
-                || all().anyMatch(beast ->
-                        beast.duels().stream().anyMatch(duel -> duel.struck && duel.player.equals(player)));
+                || all().anyMatch(beast -> beast.duels().stream()
+                        .anyMatch(duel ->
+                                duel.player.equals(player) && (duel.struck || beast.state() == Beast.State.BITES)));
     }
 
     /** Whether a trophy waits for somebody until the fish hands it over. */

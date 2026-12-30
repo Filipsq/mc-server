@@ -78,7 +78,7 @@ LATE_EYES, LATE = 3.5, 2
 WAITS, THERE, PATIENCE = range(0, 13, 2), 27, .03
 LOOKS = np.arange(BEGINS, THERE + LATE, .5)
 # How the eyes look: degrees to the side where the double is, and how far down; see `eyes` and `down` in TussleShow.java.
-INWARD, HIGH, DOWNWARD = 8, 10, (10, 27)
+INWARD, HIGH, DOWNWARD = 2, 10, (10, 27)
 # What a wide screen shows beside the middle of the picture and above and below it, for every block that something is away.
 PICTURE = 1.24, .7
 # Blocks between the eyes and the double that runs past them: the least, how many are good, and what every one less is worth.

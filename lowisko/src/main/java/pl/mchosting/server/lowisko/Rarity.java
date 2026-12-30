@@ -26,8 +26,23 @@ enum Rarity {
      * @param dashMin the shortest dash, as a part of the bar
      * @param dashMax the longest dash
      * @param gain how fast the player wins compared to the easiest fish
+     * @param loss how fast they lose while it is outside of their field, compared to the easiest fish
+     * @param leans how much farther it dashes to the end of the bar than back to its beginning, from -1 to 1
      */
-    record Fight(double speed, int restMin, int restMax, double dashMin, double dashMax, double gain) {}
+    record Fight(
+            double speed,
+            int restMin,
+            int restMax,
+            double dashMin,
+            double dashMax,
+            double gain,
+            double loss,
+            double leans) {
+
+        Fight(double speed, int restMin, int restMax, double dashMin, double dashMax, double gain) {
+            this(speed, restMin, restMax, dashMin, dashMax, gain, 1, 0);
+        }
+    }
 
     final String label;
     final int colour;

@@ -3,10 +3,12 @@ package pl.mchosting.server.lowisko;
 import io.papermc.paper.scoreboard.numbers.NumberFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -36,6 +38,16 @@ final class Panel implements Part {
 
     private static final String FREE = "lowisko_wolni";
 
+    /** What somebody looks at while the board is away: with a big interface it hides nearly half of the screen. */
+    enum Sight {
+        /** A fight with the camera beside them, see {@link TussleShow}. */
+        FIGHT,
+        /** A big fish on the line, its picture and the last words about it, see {@link Giants}. */
+        GIANT,
+        /** The boat goes down, see {@link Drowning}. */
+        WAVES
+    }
+
     private static final class Board {
         /** What the player gets back; the hub may bring a newer one while they already play. */
         Scoreboard before;
@@ -43,6 +55,7 @@ final class Panel implements Part {
         final Scoreboard own;
         final Objective lines;
         final List<String> shown = new ArrayList<>();
+        final Set<Sight> sights = EnumSet.noneOf(Sight.class);
         Boolean pack;
 
         Board(Scoreboard before, Scoreboard own, Objective lines) {
@@ -60,12 +73,23 @@ final class Panel implements Part {
         this.game = game;
     }
 
-    /** The board is away while a player looks at a fight ({@link TussleShow}). */
-    void show(Player player, boolean on) {
+    /** The board goes away for something to look at, and comes back when nothing of that is left. */
+    void away(Player player, Sight sight, boolean on) {
         Board board = boards.get(player.getUniqueId());
-        DisplaySlot slot = on && !game.lessons().hidesBoard(player) ? DisplaySlot.SIDEBAR : null;
+        if (board != null && (on ? board.sights.add(sight) : board.sights.remove(sight))) {
+            turn(player);
+        }
+    }
+
+    /** Puts the board up or takes it down, as it has to be now. */
+    void turn(Player player) {
+        Board board = boards.get(player.getUniqueId());
+        if (board == null) {
+            return;
+        }
+        DisplaySlot slot = board.sights.isEmpty() && !game.lessons().hidesBoard(player) ? DisplaySlot.SIDEBAR : null;
         // Every line is sent again whenever the slot is set, also when it is the same one.
-        if (board != null && board.lines.getDisplaySlot() != slot) {
+        if (board.lines.getDisplaySlot() != slot) {
             board.lines.setDisplaySlot(slot);
         }
     }
@@ -126,7 +150,9 @@ final class Panel implements Part {
         PlayerProfile profile =
                 profiles == null ? null : profiles.profile(player.getUniqueId()).orElse(null);
         Location at = player.getLocation();
-        Optional<Patch> patch = game.groundbaits().at(at.getX(), at.getZ());
+        Optional<Patch> patch = game.groundbaits()
+                .at(at.getX(), at.getZ())
+                .or(() -> game.groundbaits().calm(at.getX(), at.getZ()));
         List<String> lines = lines(
                 journal,
                 at.getX(),

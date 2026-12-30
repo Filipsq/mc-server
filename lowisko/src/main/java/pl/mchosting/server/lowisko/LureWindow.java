@@ -30,12 +30,7 @@ final class LureWindow extends TackleWindow {
         Shelf.trait(art, 50, "Szybkość", chosen.speed, now.speed, Lure.PACZEK.speed);
         Shelf.trait(art, 59, "Szczęście", chosen.luck, now.luck, Lure.PACZEK.luck);
         Shelf.trait(art, 69, "Duże ryby", chosen.heft, now.heft, Lure.PACZEK.heft);
-        row(
-                art,
-                78,
-                "Poziom",
-                chosen.ordinal() + " z " + Lure.PACZEK.ordinal(),
-                chosen == now ? WindowArt.GOLD : WindowArt.WHITE);
+        Shelf.might(art, 78, chosen.might, now.might, Lure.PACZEK.might);
         words(art, "", chosen.words);
         header(art, "Na haczyku: " + now.label, "");
         for (Lure lure : Lure.values()) {
@@ -139,6 +134,6 @@ final class LureWindow extends TackleWindow {
         }
         return List.of(
                 "<gray>Szybkość <white>+" + lure.speed + "%</white>  Szczęście <white>+" + lure.luck + "%",
-                "<gray>Duże ryby <white>+" + lure.heft + "%");
+                "<gray>Duże ryby <white>+" + lure.heft + "%</white>  Siła <white>+" + lure.might);
     }
 }

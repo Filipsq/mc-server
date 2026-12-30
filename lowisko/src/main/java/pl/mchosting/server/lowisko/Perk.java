@@ -60,10 +60,10 @@ enum Perk {
             "Wszyscy za linę",
             Stat.SILA,
             true,
-            List.of("W walce z wielką rybą, gdy na łódce", "są co najmniej 2 osoby z załogi."),
-            new Step(10, 25_000, 4),
-            new Step(20, 250_000, 7),
-            new Step(30, 500_000, 9)),
+            List.of("W walce z dużą rybą, gdy na łódce", "są co najmniej 2 osoby z załogi."),
+            new Step(2, 25_000, 4),
+            new Step(4, 250_000, 7),
+            new Step(6, 500_000, 9)),
     SZALUPA(
             "Szalupa",
             "Szalupa",
@@ -84,7 +84,7 @@ enum Perk {
             new Step(24, 400_000, 9));
 
     /**
-     * @param amount what it gives then: percent, people, minutes or signs
+     * @param amount what it gives then: percent, strength, people, minutes or signs
      * @param price shells of the crew
      * @param level the crew has to have
      */
@@ -145,7 +145,7 @@ enum Perk {
             case WIOSLA -> "prędkość łódki +" + amount + "%";
             case LADOWNIA -> "miejsce w łódce +" + amount + "%";
             case NAUKA -> "doświadczenie +" + amount + "%";
-            case LINA -> "siła +" + amount + "%";
+            case LINA -> "Siła +" + amount;
             case SZALUPA -> "skok na łódkę co " + amount + " min";
             case BANDERA -> level == most() ? "wszystkie znaki i złoty brzeg" : amount + " " + "znaków do wyboru";
         };

@@ -38,8 +38,11 @@ final class Photo {
     /** The lowest it goes for somebody who looks down. */
     private static final double LOWEST = 1.8;
 
-    /** Blocks from the middle of the screen to its right edge: beyond them is the board of the game. */
-    private static final double EDGE = 1.95;
+    /**
+     * Blocks from the middle of the screen to its right edge. The board of the game is away then, see {@link Panel.Sight}, and a
+     * window that is not wide still has all of it.
+     */
+    private static final double EDGE = 2.7;
 
     /** How much of a block one pixel of its letters takes, before they are made smaller. */
     private static final double PIXEL = .025;

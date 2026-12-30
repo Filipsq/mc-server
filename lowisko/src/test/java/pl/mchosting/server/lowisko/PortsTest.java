@@ -42,6 +42,21 @@ class PortsTest {
         assertEquals(Island.PORT, at(Ports.nearest(journal, fjord.x(), fjord.z() + 170)));
     }
 
+    /** The boat that has gone down lies at that pier again, so it has to be one this boat sails to. */
+    @Test
+    void aBoatThatHasGoneDownComesToAPortItSailsTo() {
+        Journal journal = with(Boat.TRATWA, Boat.KUTER);
+        double x = Island.FIORD.x + 100;
+        double z = Island.FIORD.z + 80;
+        assertEquals(Island.PORT, Ports.harbour(journal, Boat.KUTER, x, z), "they know no other");
+        journal.sights.add(Island.FIORD.id());
+        assertEquals(Island.FIORD, Ports.harbour(journal, Boat.KUTER, x, z));
+        assertEquals(Island.PORT, Ports.harbour(journal, Boat.TRATWA, x, z));
+        Isle.Dock bay = Ports.pier(Island.ZATOKA);
+        journal.sights.add(Island.ZATOKA.id());
+        assertEquals(Island.ZATOKA, Ports.harbour(journal, Boat.TRATWA, bay.x() - 60, bay.z() + 20));
+    }
+
     @Test
     void fromEverywhereThereIsAPierAndABoatGetsAwayFromIt() {
         for (Boat boat : Boat.values()) {

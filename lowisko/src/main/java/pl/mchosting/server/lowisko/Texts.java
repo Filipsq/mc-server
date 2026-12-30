@@ -20,6 +20,9 @@ final class Texts {
 
     private static final Key FONT = Key.key("mchosting", "lowisko");
 
+    /** One letter that is larger than any screen, from resourcepack/legendy_loading.py: the games share it. */
+    private static final Key SHEET = Key.key("mchosting", "legendy_loading");
+
     /** For capital and small letters, "Ł" and "ł". */
     static final Locale POLISH = Locale.forLanguageTag("pl");
 
@@ -69,6 +72,22 @@ final class Texts {
                 text(bold ? above : above.replace("<b>", "").replace("</b>", "")),
                 text(below),
                 Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(ticks * 50L), Duration.ofMillis(300))));
+    }
+
+    /**
+     * Hides the whole world from a player behind one colour, with a few words before it.
+     *
+     * @param in ticks in which it comes, stays and goes
+     */
+    static void curtain(Player player, int colour, String words, int in, int stay, int out) {
+        Component sheet = player.hasResourcePack()
+                ? Component.text("\uE000", TextColor.color(colour)).font(SHEET).shadowColor(ShadowColor.none())
+                : Component.empty();
+        player.showTitle(Title.title(
+                sheet,
+                text(words),
+                Title.Times.times(
+                        Duration.ofMillis(in * 50L), Duration.ofMillis(stay * 50L), Duration.ofMillis(out * 50L))));
     }
 
     /** Whether a common screen shows a whole title. */

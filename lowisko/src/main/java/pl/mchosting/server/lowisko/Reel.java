@@ -7,7 +7,8 @@ import java.util.random.RandomGenerator;
  * player's field floats right while the button is held and back left when it is let go. While the fish is inside the
  * field the player wins ground, outside they lose it.
  *
- * <p>All places are parts of the bar, from 0 (left) to 1 (right). One {@link #tick} is one tick of the server.
+ * <p>All places are parts of the bar, from 0 (left) to 1 (right). One {@link #tick} is one tick of the server. In a {@link Tussle}
+ * the bar stands on end: there 0 is the bottom.
  */
 final class Reel {
 
@@ -23,12 +24,22 @@ final class Reel {
     static final double QUICK_START = 0.45;
 
     private static final double PUSH = 0.0045;
+
+    /** So many times harder it is pushed back by a hand that wants it there. */
+    private static final double SINKS = 1.7;
+
     private static final double DRAG = 0.85;
     private static final double BOUNCE = 0.35;
     private static final double GAIN = 0.0095;
     private static final double LOSS = 0.0062;
 
-    /** Nothing moves before the first press, but the fish does not wait longer than this. */
+    /**
+     * For so many ticks everything counts as much as in the beginning, after as many more twice as much, and so on: two who are equally
+     * strong would never come to an end.
+     */
+    private static final int LONG = 160;
+
+    /** Nothing moves before the first press, but the fish does not wait longer than this, and the less the faster it comes in. */
     private static final int PATIENCE = 60;
 
     /** Ticks the fish can be outside before it costs anything: the answer of a player needs that long to arrive. */
@@ -47,6 +58,9 @@ final class Reel {
 
     /** {@link Power#OBSYDIAN}: from here the fight goes on when it was lost. */
     private static final double SAVED = 0.3;
+
+    /** A fish that is any slower does not look as if it went somewhere. */
+    private static final double GLIDES = 0.002;
 
     private static final double EDGE = 0.04;
     private static final double ARRIVED = 0.03;
@@ -106,18 +120,27 @@ final class Reel {
     }
 
     State tick(boolean held) {
+        return tick(held, false);
+    }
+
+    /**
+     * @param held the field is pushed to the end of the bar
+     * @param sinks it is pushed back to the beginning, and does not only float there
+     */
+    State tick(boolean held, boolean sinks) {
         if (state != State.FIGHTING) {
             return state;
         }
         if (!begun) {
-            begun = held || ++waited > PATIENCE;
+            begun = held || ++waited > PATIENCE / Math.max(1, grip.pull());
             if (!begun) {
                 return state;
             }
         }
-        moveField(held);
+        moveField(held ? PUSH : sinks ? -SINKS * PUSH : -PUSH);
+        fought++;
         // The first time early: most fights are over in three to four seconds.
-        if (power == Power.MROZ && ++fought % FROST == FROST / 2) {
+        if (power == Power.MROZ && fought % FROST == FROST / 2) {
             frozen = FROZEN;
             swim = 0;
         }
@@ -128,13 +151,17 @@ final class Reel {
         }
         if (inside()) {
             outside = 0;
-            progress += GAIN * fight.gain();
+            progress += GAIN * fight.gain() * grip.pull() * weight();
         } else {
             slipped = true;
             if (++outside > SLACK && !lesson) {
-                progress -= LOSS * level.loss * grip.loss();
+                progress -= LOSS * fight.loss() * level.loss * grip.loss() * weight();
             }
         }
+        return judge();
+    }
+
+    private State judge() {
         progress = Math.clamp(progress, 0, 1);
         if (progress <= 0 && power == Power.OBSYDIAN && !saved) {
             saved = true;
@@ -146,6 +173,34 @@ final class Reel {
             state = State.LOST;
         }
         return state;
+    }
+
+    /**
+     * Something else than the field has won or lost ground. In a first fight nothing is ever lost.
+     *
+     * @param much a part of the bar, negative when it is lost
+     */
+    State wins(double much) {
+        if (state != State.FIGHTING) {
+            return state;
+        }
+        progress += lesson ? Math.max(0, much) : much;
+        return judge();
+    }
+
+    /** How much more what happens now counts than what was in the beginning, so that no fight goes on for ever. */
+    double weight() {
+        return 1 + Math.max(0, fought - LONG) / (double) LONG;
+    }
+
+    /** After something else had the hands of the player: nothing moves any more, and the fish rests a little first. */
+    void calms(int ticks) {
+        drift = 0;
+        swim = 0;
+        outside = 0;
+        target = fish;
+        next = fish;
+        rest = Math.max(rest, ticks);
     }
 
     /**
@@ -162,8 +217,13 @@ final class Reel {
         return true;
     }
 
-    private void moveField(boolean held) {
-        drift = (drift + (held ? PUSH : -PUSH)) * DRAG;
+    /** Whether the hard pull is still to come. */
+    boolean yankable() {
+        return !yanked && grip.yank() > 0;
+    }
+
+    private void moveField(double push) {
+        drift = (drift + push) * DRAG;
         field += drift;
         double end = 1 - grip.width();
         if (field < 0 || field > end) {
@@ -192,8 +252,10 @@ final class Reel {
 
     /** Where the fish goes next: anywhere on the bar that is not too near and not too far. */
     private double place() {
-        double leftRoom = Math.max(0, Math.min(fish - EDGE, fight.dashMax()) - fight.dashMin());
-        double rightRoom = Math.max(0, Math.min(1 - EDGE - fish, fight.dashMax()) - fight.dashMin());
+        double left = fight.dashMax() * (1 - fight.leans());
+        double right = fight.dashMax() * (1 + fight.leans());
+        double leftRoom = Math.max(0, Math.min(fish - EDGE, left) - fight.dashMin());
+        double rightRoom = Math.max(0, Math.min(1 - EDGE - fish, right) - fight.dashMin());
         double way = random.nextDouble() * (leftRoom + rightRoom);
         return way < leftRoom ? fish - fight.dashMin() - way : fish + fight.dashMin() + way - leftRoom;
     }
@@ -217,6 +279,11 @@ final class Reel {
     /** Which way the fish looks; before a dash already where it is about to go. */
     boolean looksRight() {
         return right;
+    }
+
+    /** Where it swims right now, or is about to: 1 to the end of the bar, -1 to its beginning and 0 while it rests. */
+    int heads() {
+        return nervous() || Math.abs(swim) > GLIDES ? right ? 1 : -1 : 0;
     }
 
     /** True in the moment before a dash. */

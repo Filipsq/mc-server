@@ -6,6 +6,7 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Location;
@@ -69,7 +70,7 @@ final class Cheers implements Part {
     private final Map<UUID, Integer> quiet = new HashMap<>();
 
     /** One line for the chat; the look of a fish that is not ordinary rings. */
-    private record Note(Component words, boolean rings) {}
+    private record Note(Supplier<Component> words, boolean rings) {}
 
     /** What the chat says about a caught fish; it waits until the card of the fish has told the same. */
     private final Map<UUID, Deque<Note>> notes = new HashMap<>();
@@ -195,7 +196,17 @@ final class Cheers implements Part {
 
     /** One line for the chat that comes when the card of the fish has been read. */
     void note(Player player, Component words, boolean rings) {
-        notes.computeIfAbsent(player.getUniqueId(), key -> new ArrayDeque<>()).add(new Note(words, rings));
+        notes.computeIfAbsent(player.getUniqueId(), key -> new ArrayDeque<>()).add(new Note(() -> words, rings));
+    }
+
+    /**
+     * News for the chat that the player has not asked for: at once, or as soon as no fish is on the line and no race is on. The
+     * chat lies over the bar of a fight, and four lines about an event would cost somebody the best fish of the evening.
+     *
+     * @param words asked for when they are said, so that "za 2 minuty" is still true then
+     */
+    void news(Player player, Supplier<Component> words) {
+        notes.computeIfAbsent(player.getUniqueId(), key -> new ArrayDeque<>()).add(new Note(words, false));
     }
 
     /** Words that are needed at once: whatever waits here comes when they are gone. */
@@ -218,13 +229,12 @@ final class Cheers implements Part {
         if (counting(player)) {
             return;
         }
-        if (now() < quiet.getOrDefault(player.getUniqueId(), 0)
-                || game.angler(player).filter(Angler::away).isPresent()) {
+        if (now() < quiet.getOrDefault(player.getUniqueId(), 0) || busy(player)) {
             return;
         }
         Deque<Note> told = notes.remove(player.getUniqueId());
         if (told != null) {
-            told.forEach(note -> player.sendMessage(note.words));
+            told.forEach(note -> player.sendMessage(note.words.get()));
             // First one reads the chat, then comes the title: never both at the same moment.
             hush(player, READ);
             if (told.stream().anyMatch(Note::rings)) {
@@ -235,15 +245,21 @@ final class Cheers implements Part {
         Deque<Cheer> line = waiting.get(player.getUniqueId());
         if (line == null
                 || line.isEmpty()
-                || game.angler(player)
-                        .filter(angler -> angler.busy() || angler.shows())
-                        .isPresent()
+                || game.angler(player).filter(Angler::shows).isPresent()
                 || player.getOpenInventory().getType() != InventoryType.CRAFTING
-                || game.thieves().busy(player)
-                || game.giants().shows(player)) {
+                || game.thieves().busy(player)) {
             return;
         }
         show(player, line.remove());
+    }
+
+    /** Whether the player needs the whole screen: a fish is on the line or its picture before the eyes, or a race is on. */
+    boolean busy(Player player) {
+        return game.races().racing(player)
+                || game.giants().shows(player)
+                || game.angler(player)
+                        .filter(angler -> angler.busy() || angler.away())
+                        .isPresent();
     }
 
     /** News that cannot wait for a quiet moment: who fishes at an event has none. */

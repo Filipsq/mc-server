@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
@@ -15,13 +16,17 @@ final class GroundbaitTest {
 
     private static final int MINUTES = 900;
 
+    /** Those that call fish; one for every island. */
+    private static final List<Groundbait> CALLS =
+            Arrays.stream(Groundbait.values()).filter(kind -> !kind.calms()).toList();
+
     /** Whoever uses the kind made for their waters has more shells at the end, but nobody has to. */
     @Test
     void everyKindPaysOffInItsOwnWatersAndNoneIsAMust() throws IOException {
         Files.createDirectories(Path.of("build/rozwoj"));
         Files.writeString(Path.of("build/rozwoj/zaneta.txt"), GroundbaitSim.table(MINUTES / 3));
-        for (Groundbait kind : Groundbait.values()) {
-            Island island = Island.values()[kind.ordinal()];
+        for (Groundbait kind : CALLS) {
+            Island island = kind.island;
             Thrower tool = GroundbaitSim.TOOLS.get(island.ordinal());
             GroundbaitSim.Rates own = GroundbaitSim.rates(island, kind, tool, MINUTES);
             assertTrue(own.gain() > -3 && own.gain() < 55, kind + " in its waters: " + own.gain() + "%");
@@ -36,9 +41,9 @@ final class GroundbaitTest {
 
     @Test
     void everyKindAndEveryToolIsBetterThanTheOneBefore() {
-        for (int i = 1; i < Groundbait.values().length; i++) {
-            Groundbait before = Groundbait.values()[i - 1];
-            Groundbait kind = Groundbait.values()[i];
+        for (int i = 1; i < CALLS.size(); i++) {
+            Groundbait before = CALLS.get(i - 1);
+            Groundbait kind = CALLS.get(i);
             assertTrue(kind.luck > before.luck && kind.speed >= before.speed && kind.heft >= before.heft, kind.label);
             assertTrue(kind.price > 3 * before.price, kind.label);
         }
@@ -146,6 +151,25 @@ final class GroundbaitTest {
         assertEquals(Pantry.MOST, pantry.left(Groundbait.KULE));
     }
 
+    /** The herbs call nothing: whoever has something else goes on with that when a kind is used up. */
+    @Test
+    void theHerbsOnlyCalm() {
+        Groundbait herbs = Groundbait.MELISA;
+        assertTrue(herbs.calms());
+        assertEquals(0, herbs.luck + herbs.speed + herbs.heft);
+        assertEquals(1, Groundbait.values().length - CALLS.size());
+        // Enough of a help to feel it, and never so much that a stick would do.
+        assertTrue(herbs.calm > Might.FRIEND && herbs.calm < Rod.PORTOWA.might, herbs.calm + "");
+        Pantry pantry = new Pantry();
+        pantry.add(herbs, 5);
+        assertEquals(Optional.of(herbs), pantry.best());
+        pantry.add(Groundbait.KONFETTI, 1);
+        assertEquals(Optional.of(Groundbait.KONFETTI), pantry.best());
+        pantry.chosen = Groundbait.KONFETTI;
+        pantry.take();
+        assertEquals(herbs, pantry.chosen);
+    }
+
     @Test
     void aPlaceHelpsOnlyAwayFromTheIslands() {
         Grounds shore = Grounds.of(Reach.BRZEG);
@@ -205,10 +229,15 @@ final class GroundbaitTest {
             assertTrue(WindowArt.lines(WindowArt.Size.S, kind.words, 150).size() <= 3, kind.words);
             Journal journal = new Journal();
             String far = GroundbaitWindow.best(journal, kind);
-            journal.sights.add(kind.island().id());
+            journal.sights.add(kind.island.id());
             String near = GroundbaitWindow.best(journal, kind);
-            assertTrue(near.endsWith(kind.island().of), near);
-            assertEquals(kind != Groundbait.OKRUSZKI, far.endsWith("dalszej wyspy"), far);
+            if (kind.calms()) {
+                assertEquals("Na duże i wielkie ryby", near);
+                assertEquals(near, far);
+            } else {
+                assertTrue(near.endsWith(kind.island.of), near);
+                assertEquals(kind != Groundbait.OKRUSZKI, far.endsWith("dalszej wyspy"), far);
+            }
             for (String title : List.of(near, far)) {
                 assertTrue(WindowArt.width(WindowArt.Size.M, title) <= 150, title);
             }

@@ -8,12 +8,13 @@ import java.util.Optional;
  * {@link Bait} from the fisherman comes on top of every one of them. The name in lower case is saved for the players.
  */
 enum Lure {
-    CHLEB("Kulka chleba", "Klasyka. Płotki ją uwielbiają.", 0xE8C48A, 0, 0, 0, 0),
-    ROBAK("Robak Zbyszek", "Macha do ryb ogonkiem. Albo głową, trudno powiedzieć.", 0xFF8FA0, 3, 2, 10, 350),
-    SER("Ser Śmierdziuszek", "Czuć go na drugim końcu morza. Ryby są zachwycone.", 0xFFD84A, 6, 4, 20, 3_200),
-    KREWETKA("Krewetka Disco", "Świeci, błyszczy i tańczy. Impreza na haczyku!", 0xFF7AD9, 9, 6, 30, 14_000),
-    KIELBASA("Kiełbasa Kapitana", "Podwędzana nad wulkanem. Kapitan szuka jej do dziś.", 0xFF7A3C, 12, 8, 40, 52_000),
-    PACZEK("Pączek Neptuna", "Król mórz odgryzł kawałek i oddał resztę Tobie.", 0x7DE8FF, 15, 10, 50, 180_000);
+    CHLEB("Kulka chleba", "Klasyka. Płotki ją uwielbiają.", 0xE8C48A, 0, 0, 0, 0, 0),
+    ROBAK("Robak Zbyszek", "Macha do ryb ogonkiem. Albo głową, trudno powiedzieć.", 0xFF8FA0, 3, 2, 10, 2, 350),
+    SER("Ser Śmierdziuszek", "Czuć go na drugim końcu morza. Ryby są zachwycone.", 0xFFD84A, 6, 4, 20, 4, 3_200),
+    KREWETKA("Krewetka Disco", "Świeci, błyszczy i tańczy. Impreza na haczyku!", 0xFF7AD9, 9, 6, 30, 6, 14_000),
+    KIELBASA(
+            "Kiełbasa Kapitana", "Podwędzana nad wulkanem. Kapitan szuka jej do dziś.", 0xFF7A3C, 12, 8, 40, 8, 52_000),
+    PACZEK("Pączek Neptuna", "Król mórz odgryzł kawałek i oddał resztę Tobie.", 0x7DE8FF, 15, 10, 50, 10, 180_000);
 
     final String label;
 
@@ -32,16 +33,20 @@ enum Lure {
     /** How much likelier heavy fish are, see {@link Fish#of}. */
     final int heft;
 
+    /** How much stronger it makes an angler: a fish that likes it lets go later, see {@link Might}. */
+    final int might;
+
     /** Shells for the step from the bait before to this one. */
     final long price;
 
-    Lure(String label, String words, int colour, int speed, int luck, int heft, long price) {
+    Lure(String label, String words, int colour, int speed, int luck, int heft, int might, long price) {
         this.label = label;
         this.words = words;
         this.colour = colour;
         this.speed = speed;
         this.luck = luck;
         this.heft = heft;
+        this.might = might;
         this.price = price;
     }
 

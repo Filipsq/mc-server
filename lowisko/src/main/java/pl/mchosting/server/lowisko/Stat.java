@@ -21,7 +21,8 @@ enum Stat {
     SKRZYNIE("Skrzynie z dna", "Skrzynie z dna", "Tyle brań na sto wyciąga z dna skrzynię muszelek."),
     CENA("Cena ryb", "Cena ryb", "Rybak płaci Ci więcej za każdą rybę."),
     DOSWIADCZENIE("Doświadczenie", "Doświadczenie", "Szybciej zdobywasz poziomy."),
-    SILA("Siła", "Siła", "Wielkie ryby szybciej się męczą."),
+    /** Not in percent: see {@link Might}. */
+    SILA("Siła", "Siła", "Z większą Siłą utrzymasz większe i rzadsze ryby."),
     ZYLKA("Mocna żyłka", "Mocna żyłka", "Gdy ryba ucieknie z pola, tracisz mniej.");
 
     final String label;
@@ -41,11 +42,19 @@ enum Stat {
         return name().toLowerCase(Locale.ROOT);
     }
 
-    /** "+10%", for chests "+0,7%". */
+    /** "+10%", for chests "+0,7%", for the strength "+6". */
     String shown(int value) {
+        if (this == SILA) {
+            return "+" + value;
+        }
         return this == SKRZYNIE && value % 10 != 0
                 ? "+" + value / 10 + "," + value % 10 + "%"
                 : "+" + (this == SKRZYNIE ? value / 10 : value) + "%";
+    }
+
+    /** All of it: "+10%", but the strength of an angler is "36" and not "+36". */
+    String total(int value) {
+        return this == SILA ? String.valueOf(value) : shown(value);
     }
 
     /** "Prędkość łódki +10%". */

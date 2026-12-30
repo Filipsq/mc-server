@@ -19,7 +19,8 @@ final class Notices {
     private Notices() {}
 
     /**
-     * Two lines in the chat: what, when and where, and what one gets there.
+     * What, when and where. It never takes more than two lines of the chat: the third one lies on the bar of a fight. What one gets
+     * there is told to whoever casts there, see {@link #cast}.
      *
      * @param when "za 2 minuty"
      * @param x where the player is
@@ -28,13 +29,35 @@ final class Notices {
         double wayX = entry.spot().x() - x;
         double wayZ = entry.spot().z() - z;
         long far = Math.round(Math.hypot(wayX, wayZ) / 10) * 10;
-        String way = Lagoon.here(x)
-                ? "Najpierw przepłyń <yellow>przez bramę</yellow> do portu."
-                : far <= Almanac.REACH
-                        ? "To właśnie tutaj!"
-                        : "Płyń <yellow>" + Tide.way(wayX, wayZ) + "</yellow>, to " + far + " kratek stąd.";
-        return name(entry.occasion()) + " <white>" + when + "! Miejsce: "
-                + entry.spot().where() + ". " + way + "\n<gray>" + entry.occasion().hint;
+        String news = name(entry.occasion()) + " <white>" + when;
+        String near = "koło " + entry.spot().near().of;
+        if (Lagoon.here(x)) {
+            return news + " " + near + "! Najpierw płyń <yellow>przez bramę</yellow>.";
+        }
+        return far <= Almanac.REACH
+                ? news + ", i to właśnie tutaj!"
+                : news + "! Płyń <yellow>" + Tide.way(wayX, wayZ) + "</yellow>, " + far + " kratek stąd, " + near + ".";
+    }
+
+    /**
+     * The same for Lewiatan, also in two lines.
+     *
+     * @param when "za 3 minuty"
+     * @param x how far it is to the east, and z to the south
+     * @param might how strong the player is, see {@link Might}
+     */
+    static String lewiatan(String when, double x, double z, int might) {
+        int needs = Giant.LEWIATAN.needs;
+        return "<#5fe0c8>★ <b>Lewiatan</b> <white>" + when + "! Płyń <yellow>" + Tide.way(x, z) + "</yellow>, to "
+                + (int) Math.hypot(x, z) / 10 * 10 + " kratek stąd. Ma siłę <yellow>" + needs + "</yellow>, a Ty "
+                + Might.odds(needs, might).coloured(might) + ".";
+    }
+
+    /** When an event begins, or that it is on. */
+    static String when(Almanac.Entry entry, long second) {
+        return entry.on(second)
+                ? "trwa jeszcze " + length(entry.ends() - second)
+                : "za " + length(Math.max(1, entry.begins() - second));
     }
 
     /**

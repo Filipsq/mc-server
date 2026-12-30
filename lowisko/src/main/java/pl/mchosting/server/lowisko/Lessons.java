@@ -113,7 +113,7 @@ final class Lessons implements Part, Listener {
         if (lesson == null) {
             return;
         }
-        // The picture of a fight takes the board away, and brings it back.
+        // After the picture of a fight the events would be heard again.
         if (lesson.ticks % 20 == 0 && !game.angler(player).filter(Angler::away).isPresent()) {
             quiet(player, lesson);
         }
@@ -151,7 +151,7 @@ final class Lessons implements Part, Listener {
 
     private void quiet(Player player, Lesson lesson) {
         game.occasions().quiet(player, true);
-        game.panel().show(player, lesson.board());
+        game.panel().turn(player);
     }
 
     private void stop(Player player) {
@@ -159,7 +159,7 @@ final class Lessons implements Part, Listener {
         if (lesson != null) {
             lesson.end();
             game.occasions().quiet(player, false);
-            game.panel().show(player, true);
+            game.panel().turn(player);
             game.chart().turn(player);
         }
     }

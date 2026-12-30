@@ -137,7 +137,7 @@ final class Gazette implements Part {
                     + Words.fish(together.sum()) + ". Nagrodę dostaje każdy, kto pomaga.");
             game.getServer().getOnlinePlayers().stream()
                     .filter(one -> game.isPlaying(one.getUniqueId()))
-                    .forEach(one -> one.sendMessage(words));
+                    .forEach(one -> game.cheers().news(one, () -> words));
         }
     }
 

@@ -222,6 +222,37 @@ final class FeastTest {
         assertEquals(0, Notices.part(HERE, HERE.begins() - Almanac.CALL));
     }
 
+    /** The chat lies over the bar of a fight from the third line on. */
+    @Test
+    void theNewsTakeTwoLinesOfTheChat() {
+        // With less than Almanac.WORTH left nobody is told any more, see Almanac.Entry.inTime.
+        List<String> when = new ArrayList<>(List.of("trwa jeszcze 8 minut", "trwa jeszcze minutę"));
+        for (int second = 1; second <= Almanac.CALL; second++) {
+            when.add("za " + Notices.length(second));
+        }
+        for (Almanac.Spot spot : Almanac.SPOTS) {
+            for (Occasion occasion : Occasion.values()) {
+                Almanac.Entry entry = new Almanac.Entry(1, occasion, spot);
+                Almanac.Entry next = Almanac.entry(1);
+                assertTrue(ChatLines.of(Notices.over(occasion, next, 0)) <= 2);
+                for (String then : when) {
+                    for (int way = 0; way < 8; way++) {
+                        double x = spot.x() + 1_288 * Math.sin(way * Math.PI / 4);
+                        double z = spot.z() + 1_288 * Math.cos(way * Math.PI / 4);
+                        for (String words : List.of(
+                                Notices.call(entry, then, x, z),
+                                Notices.call(entry, then, spot.x(), spot.z()),
+                                Notices.call(entry, then, Lagoon.middle(1), 50),
+                                Notices.lewiatan(then, x - spot.x(), z - spot.z(), 107),
+                                Notices.lewiatan("właśnie się wynurzył", x - spot.x(), z - spot.z(), 107))) {
+                            assertTrue(ChatLines.of(words) <= 2, words);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     /** Nobody knew how far the golden shoal reaches: whoever casts beside it is told, and whoever is in it once what it does. */
     @Test
     void anAnglerReadsHowFarAnEventReaches() {

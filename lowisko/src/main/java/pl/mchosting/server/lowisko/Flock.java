@@ -122,7 +122,7 @@ record Flock(Island island, int index, long number, int x, int z) {
             double away = REACH * (1 + step / 8) / 3.0;
             int atX = (int) Math.round(x + Math.sin(angle) * away);
             int atZ = (int) Math.round(z + Math.cos(angle) * away);
-            if (Sea.reach(atX, atZ) == Reach.BRZEG || Sea.floor(atX, atZ) > Sea.LEVEL - DEEP) {
+            if (!Sea.open(atX, atZ) || Sea.floor(atX, atZ) > Sea.LEVEL - DEEP) {
                 return false;
             }
         }

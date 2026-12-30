@@ -17,8 +17,8 @@ class CallsTest {
                 return heard;
             }
             count(heard, Calls.lewiatan(tide.turn(second), away, busy));
-            Herald.Word word = herald.turn(Almanac.next(second), second);
-            count(heard, Calls.event(word, called, points, busy));
+            Herald.Word word = busy ? Herald.Word.NOTHING : herald.turn(Almanac.next(second), second);
+            count(heard, Calls.event(word, called, points));
             called = word == Herald.Word.CALLS || called && word == Herald.Word.NOTHING;
         }
         return heard;
@@ -44,13 +44,14 @@ class CallsTest {
 
     @Test
     void noHornInTheMiddleOfAFight() {
-        assertEquals(4, hour(480, 0, true)[0]);
+        // Lewiatan calls twice, with words that wait for the end of the fight; the herald of the events waits itself.
+        assertEquals(2, hour(480, 0, true)[0]);
         assertEquals(0, hour(480, 0, true)[1]);
     }
 
     @Test
     void whoComesInTheMiddleOfAnEventIsTold() {
-        assertEquals(Calls.LOUD, Calls.event(Herald.Word.BEGINS, false, 0, false));
-        assertEquals(Calls.NOTHING, Calls.event(Herald.Word.BEGINS, true, 0, false));
+        assertEquals(Calls.LOUD, Calls.event(Herald.Word.BEGINS, false, 0));
+        assertEquals(Calls.NOTHING, Calls.event(Herald.Word.BEGINS, true, 0));
     }
 }

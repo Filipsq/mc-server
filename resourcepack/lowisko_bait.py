@@ -181,6 +181,52 @@ def halibut():
     return m
 
 
+def melisa():
+    """A cup of herbs that has fallen asleep over itself: the one groundbait that calls nothing and calms everything."""
+    m = Lump()
+    glaze = tones(31, "#fff6e4", "#fffdf6", "#f2e2c6")
+    for y in range(-11, 5):
+        wide = 6.2 + 3.1 * min(1, ((y + 11) / 9) ** .6)
+        for x in range(-10, 11):
+            for z in range(-10, 11):
+                if x * x + z * z <= wide * wide:
+                    rim = y == 4 and x * x + z * z > (wide - 2) ** 2
+                    m.cubes[x, y, z] = "#5aa83a" if y in (2, 3) or rim else glaze(x, y, z)
+    # The tea, and the handle.
+    for x in range(-7, 8):
+        for z in range(-7, 8):
+            if x * x + z * z <= 7.2 ** 2:
+                m.cubes[x, 4, z] = "#c9d64a" if noise(x // 2, 1, z // 2, 33) < .7 else "#e6ee86"
+    for x, y in ((10, 1), (11, 1), (12, 0), (13, -1), (13, -2), (13, -3), (13, -4), (12, -5), (11, -6), (10, -6)):
+        m.put(x, y, -1, x + (x < 13), y, 1, "#f2e2c6")
+    # Leaves with a light vein, and two small flowers.
+    for x, y, z, side, long, leaf in ((-3, 5, 1, -1, 8, "#5fb83e"), (3, 5, 2, 1, 8, "#79cf4e"), (0, 5, -2, 1, 5, "#4a9c33"), (-1, 5, 3, -1, 5, "#8fdc62")):
+        for i in range(long):
+            half = round(2.6 * math.sin((i + 1) / (long + 1) * math.pi))
+            up = y + round(i * .9)
+            m.put(x + side * i - half // 2, up - half // 2, z, x + side * i + half // 2, up + half - half // 2, z, leaf)
+            m.cubes[x + side * i, up, z + 1] = "#c4f29a"
+    for x, y, z in ((-1, 10, 1), (7, 6, 4)):
+        for a, b in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            m.put(x + a, y + b, z, x + a, y + b, z, "#ffffff")
+        m.put(x, y, z, x, y, z + 1, "#ffd84a")
+    # It sleeps: closed eyes, a small smile and red cheeks.
+    for x in (-6, 3):
+        m.put(x, -3, 8, x + 3, -3, 10, INK)
+        m.put(x - 1, -2, 8, x - 1, -2, 9, INK)
+        m.put(x + 4, -2, 8, x + 4, -2, 9, INK)
+    m.put(-1, -6, 8, 1, -6, 9, INK)
+    m.put(-7, -6, 7, -5, -5, 8, "#ff9fb4")
+    m.put(5, -6, 7, 7, -5, 8, "#ff9fb4")
+    # And it snores.
+    for x, y, size, colour in ((9, 10, 5, "#8fe9ff"), (15, 16, 4, "#c4f4ff")):
+        m.put(x, y + size, 3, x + size, y + size, 4, colour)
+        m.put(x, y, 3, x + size, y, 4, colour)
+        for i in range(size + 1):
+            m.put(x + i, y + i, 3, min(x + size, x + i + 1), y + i, 4, colour)
+    return m
+
+
 # ---------------------------------------------------------------- what it is thrown with
 
 
@@ -503,7 +549,7 @@ def skrzynia():
     return m
 
 
-GROUNDBAIT = {"okruszki": okruszki, "konfetti": konfetti, "mgielka": mgielka, "kule": kule, "halibut": halibut}
+GROUNDBAIT = {"okruszki": okruszki, "konfetti": konfetti, "mgielka": mgielka, "kule": kule, "halibut": halibut, "melisa": melisa}
 THROWERS = {"proca": proca, "rakieta": rakieta, "lodka": lodka}
 HANDS = {"reka": reka}
 BAGS = {"torba": torba, "wiadro": wiadro, "kosz": kosz, "siatka": siatka, "skrzynka": skrzynka, "skrzynia": skrzynia}

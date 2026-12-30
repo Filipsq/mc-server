@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.EnumSet;
+import com.google.gson.JsonObject;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -57,12 +57,27 @@ final class SchoolingTest {
         assertEquals(Schooling.Call.NONE, schooling.call());
     }
 
+    /** "Nie będzie denerwowało później po raz 1.500.000": neither those who can do it nor those who do not want to. */
+    @Test
+    void theHardPullIsExplainedSomeTimesAndNeverAgainWhenItWasDone() {
+        Schooling never = new Schooling();
+        for (int i = 0; i < Schooling.PULLS; i++) {
+            assertTrue(never.explainsPull());
+        }
+        assertFalse(never.explainsPull());
+        Schooling once = new Schooling();
+        assertTrue(once.explainsPull());
+        once.pulled();
+        assertFalse(once.explainsPull());
+        assertFalse(Schooling.read(new Journal.Parts(once.write())).explainsPull(), "it is forgotten after a night");
+    }
+
     @Test
     void anOrderIsExplainedUntilItWasFollowedSomeTimes() {
         Schooling schooling = new Schooling();
-        assertEquals(Set.of(), schooling.moves());
+        assertEquals(Set.of(), schooling.orders());
         schooling.moved(Order.LEFT);
-        assertEquals(Set.of(Order.LEFT), schooling.moves(), "it does not wait any more");
+        assertEquals(Set.of(Order.LEFT), schooling.orders(), "it does not wait any more");
         assertFalse(schooling.knows(Order.LEFT));
         schooling.moved(Order.LEFT);
         schooling.moved(Order.LEFT);
@@ -71,17 +86,45 @@ final class SchoolingTest {
     }
 
     @Test
+    void theFirstFightIsALessonUntilAFishWasPulledOut() {
+        Schooling schooling = new Schooling();
+        assertFalse(schooling.fought());
+        schooling.moved(Order.HOLD);
+        schooling.moved(Order.LEFT);
+        assertFalse(schooling.fought(), "it got away");
+        schooling.moved(Order.LAND);
+        assertTrue(schooling.fought());
+    }
+
+    /** The keys of a fight are new for everybody, but nobody has to learn again how to fish. */
+    @Test
     void whoHasPlayedBeforeIsNotSentToSchool() {
-        Schooling old = Schooling.before(400, 12, true);
+        Schooling old = Schooling.before(400, true);
         assertEquals(Schooling.Call.NONE, old.call());
-        assertEquals(EnumSet.allOf(Order.class), old.moves());
-        assertTrue(old.knows(Order.REEL));
+        assertEquals(Set.of(), old.orders());
         assertTrue(old.course().over());
 
-        Schooling fresh = Schooling.before(0, 0, false);
+        Schooling fresh = Schooling.before(0, false);
         assertEquals(Schooling.Call.BIG, fresh.call());
-        assertEquals(Set.of(), fresh.moves());
+        assertEquals(Set.of(), fresh.orders());
         assertFalse(fresh.course().over());
+    }
+
+    /** Before 2026-12-30 a fight was fought with the mouse, and what was saved about that is nothing any more. */
+    @Test
+    void whatWasLearnedWithTheMouseIsForgotten() {
+        Schooling schooling = after(12);
+        JsonObject saved = schooling.write();
+        JsonObject moves = new JsonObject();
+        moves.addProperty("left", 3);
+        moves.addProperty("strike", 3);
+        saved.add("moves", moves);
+        saved.remove("keys");
+        Journal.Parts parts = new Journal.Parts(saved);
+        Schooling back = Schooling.read(parts);
+        assertEquals(0, parts.repaired);
+        assertEquals(schooling.write(), back.write());
+        assertEquals(Set.of(), back.orders());
     }
 
     @Test
@@ -89,12 +132,13 @@ final class SchoolingTest {
         Schooling schooling = after(12);
         schooling.moved(Order.LEFT);
         schooling.moved(Order.LEFT);
-        schooling.moved(Order.STRIKE);
+        schooling.moved(Order.LAND);
         Journal.Parts parts = new Journal.Parts(schooling.write());
         Schooling back = Schooling.read(parts);
         assertEquals(0, parts.repaired);
         assertEquals(schooling.write(), back.write());
         back.moved(Order.LEFT);
         assertTrue(back.knows(Order.LEFT));
+        assertTrue(back.fought());
     }
 }

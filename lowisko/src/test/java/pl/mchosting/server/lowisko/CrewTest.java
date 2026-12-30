@@ -219,7 +219,7 @@ final class CrewTest {
         assertEquals(List.of("Zgrane wiosła (razem z załogą)"), perks.sleeping(Stat.PREDKOSC, 1));
         journal.mates = 2;
         assertEquals(20, journal.value(Stat.PREDKOSC));
-        assertEquals(10, journal.value(Stat.SILA));
+        assertEquals(2, journal.value(Stat.SILA));
         assertEquals(8, journal.value(Stat.DOSWIADCZENIE));
         assertEquals(5, journal.value(Stat.ZALOGA));
         assertEquals(List.of(), perks.sleeping(Stat.PREDKOSC, 2));

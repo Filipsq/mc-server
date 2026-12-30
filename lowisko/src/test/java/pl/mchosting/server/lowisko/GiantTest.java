@@ -2,6 +2,7 @@ package pl.mchosting.server.lowisko;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -14,44 +15,115 @@ final class GiantTest {
 
     private static final Path ITEMS = Path.of("..", "resourcepack", "pack", "assets", "mchosting", "items", "lowisko");
 
-    /** A child with a tenth of a second of the connection both ways, see {@link ReelTest}. */
-    private static final int USUAL = 9;
+    private static final int RUNS = 300;
 
-    /** Plays the whole fight with one fish: rounds won and lost until it is tired or away. */
-    private static double caught(Giant giant, Rod rod, int late) {
-        int caught = 0;
-        Journal journal = new Journal();
-        journal.rod = rod;
-        for (int i = 0; i < 300; i++) {
-            Random random = new Random(i);
-            Bout bout = new Bout(giant);
-            Bout.Score score = Bout.Score.GOES_ON;
-            while (score == Bout.Score.GOES_ON) {
-                Reel reel = new Reel(
-                        giant.fight(bout.won(), giant.tires(journal)),
-                        FightLevel.SREDNI,
-                        journal.grip(FightLevel.SREDNI),
-                        false,
-                        false,
-                        rod.power,
-                        random);
-                score = ReelTest.wins(reel, late, random) ? bout.win() : bout.lose();
+    /** Which of {@link GiantSim#KITS} is made for a big fish. */
+    private static int kit(Giant giant) {
+        return switch (giant) {
+            case SUM_OLBRZYM, TUNCZYK -> 2;
+            case MANTA, REKIN_MLOT -> 3;
+            case NARWAL, ORKA -> 4;
+            case MURENA, REKIN_ZAR, PLETWAL -> 5;
+            case KALAMARNICA, MEGALODON, LEWIATAN -> 6;
+        };
+    }
+
+    /** What the groundbait adds that calms them; only the last of them cannot be held without it. */
+    private static int calm(Giant giant) {
+        return giant == Giant.LEWIATAN ? Groundbait.MELISA.calm : 0;
+    }
+
+    /** Fiq, 2026-12-29: "żeby już taką zwykłą wędką się nie dało tak po prostu złapać tego". */
+    @Test
+    void theRightGearTiresThemOutAndAWeakOneNever() throws IOException {
+        Files.createDirectories(Path.of("build/rozwoj"));
+        Files.writeString(Path.of("build/rozwoj/wielkie.txt"), GiantSim.table(RUNS));
+        for (Giant giant : Giant.values()) {
+            GiantSim.Kit right = GiantSim.KITS.get(kit(giant));
+            double usual = GiantSim.rates(giant, right, calm(giant), TussleSim.USUAL, RUNS)[0];
+            assertTrue(usual > (giant == Giant.LEWIATAN ? 0.45 : 0.8), giant + " with the right gear: " + usual);
+            double clumsy = GiantSim.rates(giant, right, calm(giant), TussleSim.CLUMSY, RUNS)[0];
+            assertTrue(clumsy > (giant == Giant.LEWIATAN ? 0.01 : 0.2), giant + " for clumsy hands: " + clumsy);
+            for (int less = 0; less <= kit(giant) - 2; less++) {
+                double skilled =
+                        GiantSim.rates(giant, GiantSim.KITS.get(less), calm(giant), TussleSim.SKILLED, RUNS)[0];
+                assertTrue(skilled < 0.05, giant + " with " + GiantSim.KITS.get(less) + ": " + skilled);
             }
-            if (score == Bout.Score.TIRED) caught++;
         }
-        return caught / 300.0;
+    }
+
+    /** The words before the fight are true: with far too little strength nobody wins, not even who reads every turn of its head. */
+    @Test
+    void withFarTooLittleStrengthNotEvenTheBestPlayerWins() {
+        for (Giant giant : Giant.values()) {
+            GiantSim.Kit kit = GiantSim.KITS.get(kit(giant));
+            int enough = giant.needs - Might.of(kit.journal());
+            assertTrue(GiantSim.rates(giant, kit, enough, TussleSim.MASTER, RUNS)[0] > 0.97, giant + " with enough");
+            for (int lacks : new int[] {Giant.HOPELESS, 15, 25}) {
+                assertEquals(Might.Odds.NONE, Might.odds(giant.needs, giant.needs - lacks));
+                double[] rates = GiantSim.rates(giant, kit, enough - lacks, TussleSim.MASTER, RUNS);
+                assertEquals(0, rates[0], giant + " lacks " + lacks);
+                assertTrue(rates[1] < 60, giant + " lacks " + lacks + " and goes on for " + rates[1] + " s");
+            }
+        }
+    }
+
+    /** Fiq about it, 2026-12-29: "że to jest aż misja niemożliwa złapanie ich". */
+    @Test
+    void lewiatanNeedsTheBestOfEverything() {
+        GiantSim.Kit best = GiantSim.KITS.getLast();
+        assertTrue(GiantSim.rates(Giant.LEWIATAN, best, 0, TussleSim.SKILLED, RUNS)[0] < 0.1, "nobody calmed it");
+        for (GiantSim.Kit less : GiantSim.KITS.subList(0, 5)) {
+            double three = GiantSim.rates(
+                    Giant.LEWIATAN, less, Groundbait.MELISA.calm + Might.FRIENDS, TussleSim.SKILLED, RUNS)[0];
+            assertTrue(three < 0.02, less.label() + " even with friends: " + three);
+        }
+        int calm = Groundbait.MELISA.calm;
+        double alone = GiantSim.rates(Giant.LEWIATAN, best, calm, TussleSim.USUAL, RUNS)[0];
+        double two = GiantSim.rates(Giant.LEWIATAN, best, calm + Might.friends(2), TussleSim.USUAL, RUNS)[0];
+        double many = GiantSim.rates(Giant.LEWIATAN, best, calm + Might.friends(9), TussleSim.USUAL, RUNS)[0];
+        assertTrue(alone < two && two < many && many > 0.85, alone + " " + two + " " + many);
+    }
+
+    /** Whoever has no chance knows that soon, and nobody pulls at one of them for many minutes. */
+    @Test
+    void aFightWithoutHopeIsShort() {
+        for (Giant giant : Giant.values()) {
+            double hopeless = GiantSim.rates(giant, GiantSim.KITS.getFirst(), 0, TussleSim.USUAL, RUNS)[1];
+            assertTrue(hopeless < 40, giant + " takes " + hopeless + " s");
+            double fair = GiantSim.rates(giant, GiantSim.KITS.get(kit(giant)), calm(giant), TussleSim.USUAL, RUNS)[1];
+            assertTrue(fair > 8 && fair < 150, giant + " takes " + fair + " s");
+        }
     }
 
     @Test
-    void everyBigFishCanBeTiredOut() {
-        assertTrue(caught(Giant.SUM_OLBRZYM, Rod.PATYK, USUAL) > 0.97);
-        assertTrue(caught(Giant.TUNCZYK, Rod.PATYK, USUAL + 3) > 0.9, "a slow connection");
+    void everyPointOfStrengthMakesThemCalmer() {
+        Grip usual = Grip.of(0.3);
         for (Giant giant : Giant.values()) {
-            double caught = caught(giant, giant.strains(Rod.BAMBUSOWA) ? Rod.WIELORYBNIKA : Rod.BAMBUSOWA, USUAL);
-            assertTrue(caught > 0.85, giant + " " + caught);
+            for (int might = 1; might <= giant.needs; might++) {
+                Rarity.Fight weak = giant.fight(0, might - 1, false);
+                Rarity.Fight strong = giant.fight(0, might, false);
+                assertTrue(strong.speed() < weak.speed() && strong.gain() > weak.gain(), giant + " " + might);
+                assertTrue(strong.restMin() >= weak.restMin() && strong.restMax() >= weak.restMax());
+                assertTrue(giant.grip(usual, might).width()
+                        >= giant.grip(usual, might - 1).width());
+            }
+            assertEquals(giant.fight(1, giant.needs, false), giant.fight(1, giant.needs + 30, false));
+            assertTrue(giant.grip(usual, giant.needs + 10).width()
+                    > giant.grip(usual, giant.needs).width());
+            // It always rests long enough to show where it is going.
+            assertTrue(giant.fight(20, 0, false).restMin() > 6);
         }
-        assertTrue(Giant.PLETWAL.strains(Rod.PERLOWA) && !Giant.PLETWAL.strains(Rod.LODOWA));
-        assertTrue(caught(Giant.PLETWAL, Rod.PATYK, USUAL) > 0.5, "nobody is shut out");
+    }
+
+    @Test
+    void whatAPlayerReadsBeforeTheFight() {
+        assertEquals(Might.Odds.GOOD, Might.odds(22, 22));
+        assertEquals(Might.Odds.HARD, Might.odds(22, 16));
+        assertEquals(Might.Odds.NONE, Might.odds(22, 15));
+        assertEquals(
+                List.of(0, 0, 6, 12, 18, 18),
+                List.of(0, 1, 2, 3, 4, 12).stream().map(Might::friends).toList());
     }
 
     @Test
@@ -81,15 +153,11 @@ final class GiantTest {
     }
 
     @Test
-    void theHarpoonAndTheWinchMakeItShorter() {
-        Journal journal = new Journal();
-        assertEquals(1, Giant.TUNCZYK.tires(journal));
-        assertEquals(0.8, Giant.PLETWAL.tires(journal), 1e-9);
-        assertEquals(0.75, Giant.LEWIATAN.tires(journal), 1e-9, "a small rod is no reason to lose after ten minutes");
-        journal.upgrades.put(Upgrade.WYCIAGARKA, 4);
-        journal.rod = Rod.WIELORYBNIKA;
-        assertEquals(1.9, Giant.ORKA.tires(journal), 1e-9);
-        assertTrue(Giant.ORKA.fight(0, 1.9).gain() > Giant.ORKA.fight(0, 1).gain() * 1.8);
+    void theHarpoonMakesItShorter() {
+        assertEquals(
+                1.5 * Giant.ORKA.fight(0, 60, false).gain(),
+                Giant.ORKA.fight(0, 60, true).gain(),
+                1e-9);
     }
 
     @Test

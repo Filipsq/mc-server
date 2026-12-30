@@ -151,10 +151,13 @@ final class Sea {
         return !Lagoon.here(x) && zone(x, z).away(x, z) > WATERS;
     }
 
-    /** How far out a place is. Around a stop of the {@link Archipelago} it is no deep sea: there nobody loses a fish. */
+    /**
+     * How far out a place is: good fish live already in the waters of an island, a few casts off its {@link Coast}. Around a stop of the
+     * {@link Archipelago} it is no deep sea: there nobody loses a fish.
+     */
     static Reach reach(double x, double z) {
         if (!open(x, z)) {
-            return Reach.BRZEG;
+            return Lagoon.here(x) || Coast.near(x, z) ? Reach.BRZEG : Reach.MORZE;
         }
         return zone(x, z).away(x, z) > DEEP && !Archipelago.calm(x, z) ? Reach.GLEBIA : Reach.MORZE;
     }

@@ -5,7 +5,8 @@ import java.util.List;
 
 /** One of the four boughs of the tree of skills. */
 enum Branch {
-    SILA("Siła", 0xFF8A76),
+    /** All about the bar of a fight. "Siła" on the screen is something else, see {@link Might}, and no skill gives any. */
+    SILA("Walka", 0xFF8A76),
     SZCZESCIE("Szczęście", 0x7BEB80),
     ZEGLUGA("Żegluga", 0x6FC6FF),
     HANDEL("Handel", 0xFFD257);

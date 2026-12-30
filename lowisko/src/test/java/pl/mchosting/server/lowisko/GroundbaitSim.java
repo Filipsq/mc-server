@@ -77,8 +77,8 @@ final class GroundbaitSim {
             Grounds here = fed ? place.with(kind) : place;
             Knack.Bite bite = knack.bite(island, here, journal, random);
             tick += 24 + here.wait(journal.wait(random.nextInt(60, 161))) + 8;
-            GrowthSim.Fought fought = GrowthSim.fight(
-                    HANDS, bite.fish().species().rarity, journal.grip(FightLevel.SREDNI), false, random);
+            GrowthSim.Fought fought =
+                    GrowthSim.fight(HANDS, bite.fish().species().rarity, journal, bite.market(), false, random);
             tick += fought.ticks();
             if (fought.lost()) {
                 continue;

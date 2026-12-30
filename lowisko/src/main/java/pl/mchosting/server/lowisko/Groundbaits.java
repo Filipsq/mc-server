@@ -58,8 +58,10 @@ final class Groundbaits implements Part {
         }
     }
 
-    /** One circle for everybody who has thrown something. */
-    private final Map<UUID, Circle> circles = new HashMap<>();
+    /** Everybody can have one circle that calls fish, and one that calms them. */
+    private record Whose(UUID owner, boolean calms) {}
+
+    private final Map<Whose, Circle> circles = new HashMap<>();
 
     /** What is in the air or on its way over the water, one for every player. */
     private final Map<UUID, Flight> flights = new HashMap<>();
@@ -79,19 +81,32 @@ final class Groundbaits implements Part {
         world = opened;
     }
 
-    /** The best groundbait that works at a place. */
+    /** The best groundbait that calls fish to a place. */
     Optional<Patch> at(double x, double z) {
+        return over(x, z, false);
+    }
+
+    /** The best groundbait that calms the fish at a place. */
+    Optional<Patch> calm(double x, double z) {
+        return over(x, z, true);
+    }
+
+    private Optional<Patch> over(double x, double z, boolean calms) {
         return circles.values().stream()
                 .map(circle -> circle.patch)
-                .filter(patch -> patch.over(x, z))
+                .filter(patch -> patch.kind().calms() == calms && patch.over(x, z))
                 .max(Comparator.comparing(Patch::kind));
     }
 
-    /** The circle of a player, if it is still worth sailing to it. */
+    /** The circle of a player, if it is still worth sailing to it; of two the one that calls fish. */
     Optional<Patch> own(UUID owner) {
-        return Optional.ofNullable(circles.get(owner))
-                .map(circle -> circle.patch)
-                .filter(patch -> patch.left(now) >= WORTH);
+        return circle(owner, false)
+                .filter(patch -> patch.left(now) >= WORTH)
+                .or(() -> circle(owner, true).filter(patch -> patch.left(now) >= WORTH));
+    }
+
+    private Optional<Patch> circle(UUID owner, boolean calms) {
+        return Optional.ofNullable(circles.get(new Whose(owner, calms))).map(circle -> circle.patch);
     }
 
     /** Seconds until a circle is gone. */
@@ -133,11 +148,12 @@ final class Groundbaits implements Part {
 
     /** It has reached the water. */
     void land(UUID owner, Groundbait kind, Thrower thrower, double x, double z) {
-        Circle old = circles.put(owner, new Circle(Patch.of(owner, kind, thrower, x, z, now)));
+        Circle circle = new Circle(Patch.of(owner, kind, thrower, x, z, now));
+        Circle old = circles.put(new Whose(owner, kind.calms()), circle);
         if (old != null) {
             old.hide();
         }
-        look(circles.get(owner));
+        look(circle);
         Player player = game.getServer().getPlayer(owner);
         Journal journal = player == null ? null : game.journal(player).orElse(null);
         if (journal == null) {
@@ -188,7 +204,7 @@ final class Groundbaits implements Part {
             lore.add(
                     "<gray>Rzucasz: <white>" + pantry.thrower.label + "<gray>, do " + pantry.thrower.reach + " kratek");
             lore.add("");
-            lore.add("<yellow>Prawy przycisk<white>: rzuć na wodę, daleko od brzegu");
+            lore.add("<yellow>Prawy przycisk<white>: rzuć na wodę, " + Coast.SMALL + " kratek od brzegu");
             lore.add("<yellow>Lewy przycisk<white>: zmień zanętę");
             lore.add("<gray>Nową kupisz u wędkarza albo rybaka.");
             meta.lore(lore.stream().map(Texts::item).toList());
@@ -216,11 +232,15 @@ final class Groundbaits implements Part {
             case MGIELKA -> Material.PINK_DYE;
             case KULE -> Material.CLAY_BALL;
             case HALIBUT -> Material.PRISMARINE_CRYSTALS;
+            case MELISA -> Material.LIME_DYE;
         };
     }
 
     /** What a kind does, in one line. */
     static String works(Groundbait kind) {
+        if (kind.calms()) {
+            return "<gray>Siła <#6beb6b>+" + kind.calm + "</#6beb6b> w walce z każdą dużą rybą";
+        }
         return "<gray>Szczęście <#6beb6b>+" + kind.luck + "%</#6beb6b>"
                 + (kind.speed == 0 ? "" : "  Szybkość <#8fe9ff>+" + kind.speed + "%</#8fe9ff>")
                 + (kind.heft == 0 ? "" : "  Duże ryby <#ffb45c>+" + kind.heft + "%</#ffb45c>");
@@ -279,10 +299,11 @@ final class Groundbaits implements Part {
         }
         Aim.Spot spot = aim.get();
         if (game.reach(spot.x(), spot.z()) == Reach.BRZEG) {
-            return Optional.of("<yellow>Za blisko brzegu. <white>Rzuć zanętę na otwartym morzu!");
+            int more = Lagoon.here(spot.x()) ? 0 : Coast.farther(spot.x(), spot.z());
+            return Optional.of("<yellow>Za blisko brzegu. <white>"
+                    + (more == 0 ? "Rzuć zanętę na otwartym morzu!" : "Rzuć ją " + Coast.blocks(more) + " dalej!"));
         }
-        Optional<Patch> own = Optional.ofNullable(circles.get(player.getUniqueId()))
-                .map(circle -> circle.patch)
+        Optional<Patch> own = circle(player.getUniqueId(), pantry.chosen.calms())
                 .filter(patch -> patch.over(spot.x(), spot.z())
                         && patch.kind().compareTo(pantry.chosen) >= 0
                         && patch.left(now) > FRESH * thrower.seconds);

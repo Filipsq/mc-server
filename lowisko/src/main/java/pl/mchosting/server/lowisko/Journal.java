@@ -779,7 +779,7 @@ final class Journal {
             parts.repaired += schooling.repaired;
         } else {
             boolean played = journal.caught > 0 || journal.sold > 0 || journal.tasks > 0 || journal.home.stage > 0;
-            journal.schooling = Schooling.before(journal.caught, journal.tussles, played);
+            journal.schooling = Schooling.before(journal.caught, played);
         }
         if (in.has("left")) {
             Parts at = new Parts(parts.object("left"));

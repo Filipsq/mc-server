@@ -1,5 +1,6 @@
 package pl.mchosting.server.lowisko;
 
+import java.util.Optional;
 import org.bukkit.entity.FishHook;
 import org.bukkit.entity.Player;
 
@@ -21,6 +22,9 @@ final class Duel {
     final FightLevel level;
     final Beast beast;
 
+    /** How strong the angler was when the fish took the hook, see {@link Might}: calm water counts then, wherever it swims later. */
+    private int might;
+
     /** The fight on the bar in this round; null between the rounds. */
     Reel reel;
 
@@ -38,13 +42,33 @@ final class Duel {
     /** Whether a key is held; at first it is still the one of the fight. */
     private boolean held = true;
 
-    Duel(Angler angler, Player player, Journal journal, FishHook hook, FightLevel level, Beast beast) {
+    Duel(Angler angler, Player player, Journal journal, FishHook hook, FightLevel level, Beast beast, int might) {
         this.angler = angler;
         this.player = player;
         this.journal = journal;
         this.hook = hook;
         this.level = level;
         this.beast = beast;
+        this.might = might;
+    }
+
+    /** The strength of the angler, with those who pull at the same fish. */
+    int might() {
+        return might + Might.friends(beast.duels().size());
+    }
+
+    void might(int now) {
+        might = now;
+    }
+
+    Might.Odds odds() {
+        return Might.odds(beast.giant.needs, might());
+    }
+
+    /** What would help against this fish, if anything is missing. */
+    Optional<String> advice() {
+        int lacks = Might.lacks(beast.giant.needs, might());
+        return lacks == 0 ? Optional.empty() : Advice.of(journal, lacks, Advice.calmed(journal, might), true);
     }
 
     /** Whether the hand of the angler moves something now; in a leap everybody only looks. */

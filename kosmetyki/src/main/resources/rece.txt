@@ -99,6 +99,7 @@ mchosting:lowisko/wedka_wielorybnika_hol
 mchosting:lowisko/zaneta_halibut
 mchosting:lowisko/zaneta_konfetti
 mchosting:lowisko/zaneta_kule
+mchosting:lowisko/zaneta_melisa
 mchosting:lowisko/zaneta_mgielka
 mchosting:lowisko/zaneta_okruszki
 mchosting:lowisko/zlota_rybka

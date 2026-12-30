@@ -1,6 +1,7 @@
 package pl.mchosting.server.lowisko;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
@@ -25,11 +26,8 @@ final class TussleBarTest {
 
     private static final Path PACK = Path.of("..", "resourcepack", "pack", "assets", "mchosting");
 
-    /** The screen of a small window is 427 pixels wide, and what stands below the sign is drawn twice as big. */
+    /** The screen of a small window is 427 pixels wide, and the words are drawn twice as big. */
     private static final double SCREEN = 427 / 2.0 - 12;
-
-    /** What is still to come of a ring. */
-    private static final Set<Integer> DIM = Set.of(0x33436E, 0x8F6D1E);
 
     /** Pictures in a font that are bigger are not drawn at all. */
     private static final int MOST = 256;
@@ -38,17 +36,19 @@ final class TussleBarTest {
     private static void everyMoment(Consumer<Tussle> look) {
         Random random = new Random(4);
         for (Temper temper : Temper.values()) {
-            for (int tough = 0; tough < 4; tough++) {
-                for (int i = 0; i < 12; i++) {
+            for (int tough = 0; tough < 7; tough++) {
+                for (int i = 0; i < 8; i++) {
                     Tussle fight = new Tussle(
                             tough,
                             temper,
                             FightLevel.SREDNI,
-                            Grip.of(FightLevel.SREDNI.field),
+                            new Grip(FightLevel.SREDNI.field * (0.5 + i * 0.15), 1, i % 2 == 0 ? 0.2 : 0),
                             i % 3 == 0 ? Power.MROZ : Power.BRAK,
+                            i == 5 ? 60 : 0,
                             i % 2 == 0,
-                            false,
+                            i == 7,
                             i % 4 == 0,
+                            i == 7 ? Set.of() : EnumSet.allOf(Order.class),
                             random);
                     TussleSim hands = new TussleSim(i % 2 == 0 ? TussleSim.USUAL : TussleSim.CLUMSY, random);
                     while (fight.state() == Tussle.State.FIGHTING) {
@@ -60,16 +60,19 @@ final class TussleBarTest {
         }
     }
 
-    private static int width(List<ReelBar.Piece> pieces) {
-        return pieces.stream()
-                .flatMapToInt(piece -> piece.glyphs().chars())
-                .map(glyph -> TussleBar.advance((char) glyph))
-                .sum();
+    private static List<TussleBar.Layer> pictures(Tussle fight) {
+        List<TussleBar.Layer> all = new ArrayList<>();
+        for (TussleBar.Space space : TussleBar.Space.values()) {
+            for (int side : new int[] {-1, 1}) {
+                all.add(TussleBar.pictures(fight, side, 0x55AAFF, space, side > 0, fight.since()));
+            }
+        }
+        return all;
     }
 
     /** What the game moves the pen after each character of a font. */
-    private static Map<Character, Integer> advances(String font) throws IOException {
-        Map<Character, Integer> found = new HashMap<>();
+    private static Map<Character, Double> advances(String font) throws IOException {
+        Map<Character, Double> found = new HashMap<>();
         JsonObject file = JsonParser.parseString(Files.readString(PACK.resolve("font/" + font + ".json")))
                 .getAsJsonObject();
         for (JsonElement each : file.getAsJsonArray("providers")) {
@@ -78,7 +81,7 @@ final class TussleBarTest {
                 provider.getAsJsonObject("advances")
                         .entrySet()
                         .forEach(space -> found.put(
-                                space.getKey().charAt(0), space.getValue().getAsInt()));
+                                space.getKey().charAt(0), space.getValue().getAsDouble()));
                 continue;
             }
             Path path = PACK.resolve(provider.get("file").getAsString().replace("mchosting:", "textures/"));
@@ -89,13 +92,14 @@ final class TussleBarTest {
             int wide = picture.getWidth() / across;
             int high = picture.getHeight() / down;
             assertTrue(wide <= MOST && high <= MOST, path + ": " + wide + "x" + high);
-            double scale = provider.get("height").getAsDouble() / high;
+            int height = provider.get("height").getAsInt();
+            assertTrue(provider.get("ascent").getAsInt() <= height, path + ": the game does not take such a font");
+            double scale = (double) height / high;
             for (int row = 0; row < down; row++) {
                 String glyphs = rows.getAsJsonArray().get(row).getAsString();
                 for (int column = 0; column < across; column++) {
-                    found.put(
-                            glyphs.charAt(column),
-                            (int) (0.5 + full(picture, column * wide, row * high, wide, high) * scale) + 1);
+                    int full = full(picture, column * wide, row * high, wide, high);
+                    found.put(glyphs.charAt(column), (double) ((int) (0.5 + full * scale) + 1));
                 }
             }
         }
@@ -114,144 +118,110 @@ final class TussleBarTest {
         return 0;
     }
 
+    /** How far the pen is from where it was before, with what the game knows about the font. */
+    private static double way(TussleBar.Layer layer, Map<Character, Double> font) {
+        double way = 0;
+        for (ReelBar.Piece piece : layer.pieces()) {
+            for (char glyph : piece.glyphs().toCharArray()) {
+                assertTrue(font.containsKey(glyph), "not in " + layer.font() + ": " + Integer.toHexString(glyph));
+                way += font.get(glyph);
+            }
+        }
+        return way;
+    }
+
+    /** The game writes all of it in the middle, so that everything would jump if its width changed. */
     @Test
-    void everyPictureIsInThePackAndAsWideAsTheCodeThinks() throws IOException {
-        Map<Character, Integer> font = advances("lowisko_hol");
+    void everyPictureIsInThePackAndNothingEverMoves() throws IOException {
+        Map<Character, Double> font = advances("lowisko_hol");
+        font.forEach((glyph, wide) -> assertEquals(wide, TussleBar.advance(glyph), 0, Integer.toHexString(glyph)));
+        everyMoment(fight -> pictures(fight).forEach(layer -> assertEquals(0, way(layer, font), 0)));
+    }
+
+    /** Every picture that was drawn is seen some time, or it would not have to be there. */
+    @Test
+    void everyPictureOfThePackIsSeen() throws IOException {
+        Set<Character> unseen = new java.util.TreeSet<>(advances("lowisko_hol").keySet());
         everyMoment(fight -> {
-            for (List<ReelBar.Piece> pieces : List.of(TussleBar.sign(fight, 0), TussleBar.bar(fight))) {
-                for (ReelBar.Piece piece : pieces) {
+            for (TussleBar.Layer layer : pictures(fight)) {
+                for (ReelBar.Piece piece : layer.pieces()) {
                     for (char glyph : piece.glyphs().toCharArray()) {
-                        assertTrue(font.containsKey(glyph), "not in the font: " + Integer.toHexString(glyph));
-                        assertEquals(font.get(glyph), TussleBar.advance(glyph), Integer.toHexString(glyph));
+                        unseen.remove(glyph);
                     }
                 }
             }
         });
+        // The biggest steps of the pen, and ends of a field where none ever is.
+        unseen.removeIf(glyph -> glyph >= 0xE030 && glyph < 0xE060 || glyph >= 0xE100 && glyph < 0xE200);
+        List<String> codes = unseen.stream().map(Integer::toHexString).toList();
+        assertTrue(codes.size() < 12, "never seen: " + codes);
     }
 
-    /** The game writes both in the middle, so that they would jump if their width changed. */
+    /** Somebody who learns sees one key at a time, and one line that says what it is for. */
     @Test
-    void theSignAndTheBarNeverMove() {
-        everyMoment(fight -> {
-            int sign = width(TussleBar.sign(fight, 0));
-            assertTrue(sign == 0 || sign == TussleBar.BOX, "sign " + sign);
-            assertEquals(TussleBar.BAR, width(TussleBar.bar(fight)));
-        });
-    }
-
-    /** The mouse beside a new order goes where the arrow points, and the sign still stays where it is. */
-    @Test
-    void aMouseShowsTheWayOfAnOrderThatIsNew() throws IOException {
-        Map<Character, Integer> font = advances("lowisko_hol");
-        Set<Order> shown = EnumSet.noneOf(Order.class);
-        Random random = new Random(4);
-        for (int i = 0; i < 60; i++) {
-            Tussle fight = new Tussle(
-                    0,
-                    Temper.values()[i % 5],
-                    FightLevel.SREDNI,
-                    Grip.of(FightLevel.SREDNI.field),
-                    Power.BRAK,
-                    false,
-                    true,
-                    false,
-                    Set.of(),
-                    random);
-            TussleSim hands = new TussleSim(TussleSim.USUAL, random);
-            while (fight.state() == Tussle.State.FIGHTING) {
-                hands.step(fight);
-                boolean mouse = false;
-                for (int now = 0; now < 40; now++) {
-                    List<ReelBar.Piece> sign = TussleBar.sign(fight, now);
-                    assertTrue(width(sign) == 0 || width(sign) == TussleBar.BOX);
-                    for (ReelBar.Piece piece : sign) {
-                        for (char glyph : piece.glyphs().toCharArray()) {
-                            assertEquals(font.get(glyph), TussleBar.advance(glyph), Integer.toHexString(glyph));
-                            mouse |= glyph >= 0xE10B && glyph <= 0xE10F;
-                        }
-                    }
-                }
-                boolean learns = fight.phase() == Tussle.Phase.ASKS
-                        && fight.stands()
-                        && fight.order().swings();
-                assertEquals(learns, mouse);
-                if (learns) {
-                    shown.add(fight.order());
-                }
-            }
-        }
-        assertEquals(EnumSet.of(Order.LEFT, Order.RIGHT, Order.UP, Order.DOWN), shown);
-    }
-
-    @Test
-    void theRingFillsWithTheLine() {
-        Tussle fight = fight(Temper.SILACZ, 1);
-        while (fight.phase() != Tussle.Phase.ASKS || fight.order() != Order.HOLD) {
-            fight.tick(answer(fight));
-        }
-        int before = 0;
-        for (int i = 0; i < Tussle.FULL / 2; i++) {
-            fight.tick(new Tussle.Hand(0, 0, true, false, false, 0));
-            int lit = TussleBar.sign(fight, 0).stream()
-                    .filter(piece -> !DIM.contains(piece.colour()))
-                    .mapToInt(piece -> (int) piece.glyphs()
-                            .chars()
-                            .filter(glyph -> glyph >= 0xE120 && glyph < 0xE150)
-                            .count())
-                    .sum();
-            assertTrue(lit >= before, "the ring went back from " + before + " to " + lit);
-            before = lit;
-        }
-        assertTrue(before >= TussleBar.SEGMENTS / 3, "only " + before + " lit");
-    }
-
-    private static Tussle fight(Temper temper, int tough) {
-        return new Tussle(
-                tough,
-                temper,
-                FightLevel.SREDNI,
-                Grip.of(FightLevel.SREDNI.field),
-                Power.BRAK,
-                false,
-                false,
-                false,
-                new Random(3));
-    }
-
-    /** The right answer to what is asked now. */
-    private static Tussle.Hand answer(Tussle fight) {
-        Order order = fight.order();
-        return new Tussle.Hand(order.x * 9, order.y * 9, false, fight.ring() < 0.05, true, 0);
-    }
-
-    @Test
-    void everyLineBelowTheSignFitsTheScreenAndCanBeWritten() throws IOException {
+    void everyLineFitsTheScreenAndCanBeWritten() throws IOException {
         List<TussleBar.Line> lines = new ArrayList<>(List.of(
                 TussleWords.PERFECT,
                 TussleWords.GOOD,
-                TussleWords.MISSED,
+                TussleWords.LATE,
+                TussleWords.WRONG,
                 TussleWords.GONE,
                 TussleWords.PULLED,
+                TussleWords.SAVED,
+                TussleWords.PRESS,
+                TussleWords.HOLD,
+                TussleWords.RELEASE,
+                TussleWords.INSIDE,
+                TussleWords.LAND,
                 TussleWords.chest(888_888)));
         for (Order order : Order.values()) {
-            for (boolean fresh : new boolean[] {true, false}) {
-                lines.add(TussleWords.order(order, order.x != 0, false, fresh));
-                lines.add(TussleWords.order(order, false, true, fresh));
-                lines.add(TussleWords.order(order, false, false, fresh));
+            if (order.pulls()) {
+                lines.add(TussleWords.chest(order));
+                lines.add(TussleWords.jerk(order, true));
+                lines.add(TussleWords.jerk(order, false));
             }
-            lines.add(TussleWords.learn(order));
         }
-        lines.add(TussleWords.KEYS);
+        Map<String, Map<Character, Double>> fonts = new HashMap<>();
         for (TussleBar.Line line : lines) {
+            assertFalse(line.plain().isBlank());
             assertTrue(line.width() <= SCREEN, line.plain() + " is " + line.width() + " wide");
-            Map<Character, Integer> letters = advances("lowisko_slowa/" + line.font());
-            for (ReelBar.Piece piece : line.pieces()) {
+            if (!fonts.containsKey(line.font())) {
+                fonts.put(line.font(), advances(line.font()));
+            }
+            assertEquals(0, way(line.layer(), fonts.get(line.font())), 1e-9, line.plain());
+        }
+        assertEquals(2, fonts.size());
+    }
+
+    /** The field on the screen is the one that counts: the fish is on it exactly while it is inside. */
+    @Test
+    void theFishIsOnTheGreenFieldWhileItIsInside() {
+        everyMoment(fight -> {
+            Reel reel = fight.reel();
+            int top = -1;
+            int low = -1;
+            int fish = -1;
+            for (ReelBar.Piece piece : TussleBar.pictures(fight, 1, 0x55AAFF, TussleBar.Space.NONE, false, 0)
+                    .pieces()) {
                 for (char glyph : piece.glyphs().toCharArray()) {
-                    assertTrue(
-                            letters.containsKey(glyph),
-                            line.plain() + ": not in the font " + Integer.toHexString(glyph));
+                    if (glyph >= 0xE100 && glyph < 0xE180) {
+                        top = glyph - 0xE100;
+                    } else if (glyph >= 0xE180 && glyph < 0xE200) {
+                        low = glyph - 0xE180 + 3;
+                    } else if (glyph >= 0xE280) {
+                        fish = (glyph & 0x7F) - 3 + 10;
+                    }
                 }
             }
-        }
+            assertTrue(top >= 0 && low <= TussleBar.TRACK && low - top >= 13, top + " to " + low);
+            double wide = reel.width() * TussleBar.TRACK;
+            if (wide >= 14 && reel.fish() > 0.1 && reel.fish() < 0.9) {
+                assertEquals(wide, low - top, 1.01);
+                boolean on = fish >= top - 1 && fish <= low + 1;
+                assertTrue(on || !reel.inside(), "inside, but at " + fish + " beside " + top + " to " + low);
+                boolean beside = fish <= top + 1 || fish >= low - 1;
+                assertTrue(beside || reel.inside(), "outside, but at " + fish + " in " + top + " to " + low);
+            }
+        });
     }
 }

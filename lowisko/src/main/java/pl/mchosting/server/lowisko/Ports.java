@@ -41,7 +41,16 @@ final class Ports {
         return nearest(x, z, dock -> open(journal, dock));
     }
 
-    /** The same for somebody who has to get out of the water: also a pier they do not know, if they are beside it anyway. */
+    /** The nearest island a player knows and this boat sails to: there live people who pull it out of the water. */
+    static Island harbour(Journal journal, Boat boat, double x, double z) {
+        return Sea.docks().stream()
+                .filter(dock -> Voyage.knows(journal, dock.island()) && boat.sails(dock.island().water))
+                .min(Comparator.comparingDouble(dock -> away(dock, x, z)))
+                .map(Isle.Dock::island)
+                .orElse(Island.PORT);
+    }
+
+    /** The nearest pier for somebody who has to get out of the water: also a pier they do not know, if they are beside it anyway. */
     static Isle.Dock ashore(Journal journal, double x, double z) {
         return nearest(x, z, dock -> away(dock, x, z) < THERE || open(journal, dock));
     }

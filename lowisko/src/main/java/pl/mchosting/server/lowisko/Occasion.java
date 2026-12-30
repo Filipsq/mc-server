@@ -10,7 +10,10 @@ enum Occasion {
     LAWICA("Złota Ławica", 0xFFC93C, "Ryby biorą jedna za drugą, a część z nich jest złota."),
     GALEON("Tonący Galeon", 0xFF9A5C, "Z wraku wypadają skrzynie. Wyłów je, zanim zatonie."),
     GWIAZDY("Deszcz Gwiazd", 0xC4A8FF, "Zarzuć w krąg światła spadającej gwiazdy: weźmie coś wyjątkowego."),
-    WIR("Wielki Wir", 0x5FE0C8, "Wir przyciągnął wielkie ryby. Krążą wokół niego.");
+    WIR(
+            "Wielki Wir",
+            0x5FE0C8,
+            "Wielkie ryby krążą tu, aż im się kręci w głowie: masz na nie +" + Feast.DIZZY + " Siły.");
 
     final String label;
 

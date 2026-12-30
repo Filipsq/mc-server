@@ -320,7 +320,7 @@ final class BoatWindow extends Window {
         return switch (upgrade) {
             case LADOWNIA -> new Gain("Mieści", String.valueOf(boat.holds(level)));
             case NAPED -> new Gain("Daje", more(Upgrade.FASTER * level));
-            case WYCIAGARKA -> new Gain("Daje", more(Upgrade.STRONGER * level));
+            case WYCIAGARKA -> new Gain("Siła", "+" + Upgrade.STRONGER * level);
             case LATARNIA -> new Gain("Daje", more(100 * Voyage.LANTERN * level / Voyage.SIGHT));
             case ECHOSONDA -> new Gain("Kratki", String.valueOf(Instruments.range(level)));
         };

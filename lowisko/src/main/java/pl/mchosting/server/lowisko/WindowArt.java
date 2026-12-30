@@ -202,6 +202,20 @@ final class WindowArt {
         return line.toString();
     }
 
+    /** Characters that only move the pen, to the left when negative. */
+    static String step(double pixels) {
+        WindowArt art = new WindowArt();
+        art.pen = 0;
+        StringBuilder line = new StringBuilder();
+        art.move(line, pixels);
+        return line.toString();
+    }
+
+    /** The pen moves by quarters of a pixel. */
+    static double rounded(double pixels) {
+        return Math.round(pixels * 4) / 4.0;
+    }
+
     WindowArt middle(Size size, int top, double middle, String words, int colour) {
         return text(size, top, middle - width(size, words) / 2, words, colour);
     }
