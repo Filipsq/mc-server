@@ -127,6 +127,7 @@ final class Journal {
             "offshore",
             "tussles",
             "chartHidden",
+            "schooling",
             "left",
             "races",
             "tavern",
@@ -187,6 +188,9 @@ final class Journal {
 
     /** The player does not want the small map in the other hand, see {@link Chart}. */
     boolean chartHidden;
+
+    /** What the player can do already, and how far the tutorial is. */
+    Schooling schooling = new Schooling();
 
     /** Groundbait and what it is thrown with. */
     Pantry pantry = new Pantry();
@@ -592,6 +596,7 @@ final class Journal {
         out.addProperty("offshore", offshore);
         out.addProperty("tussles", tussles);
         out.addProperty("chartHidden", chartHidden);
+        out.add("schooling", schooling.write());
         out.add("races", races.write());
         out.add("tavern", tavern.write());
         out.add("trophies", trophies.write());
@@ -759,6 +764,14 @@ final class Journal {
         journal.offshore = (int) parts.whole("offshore", 0, Integer.MAX_VALUE, 0);
         journal.tussles = (int) parts.whole("tussles", 0, Integer.MAX_VALUE, 0);
         journal.chartHidden = in.has("chartHidden") && parts.flag("chartHidden");
+        if (in.has("schooling")) {
+            Parts schooling = new Parts(parts.object("schooling"));
+            journal.schooling = Schooling.read(schooling);
+            parts.repaired += schooling.repaired;
+        } else {
+            boolean played = journal.caught > 0 || journal.sold > 0 || journal.tasks > 0 || journal.home.stage > 0;
+            journal.schooling = Schooling.before(journal.caught, journal.tussles, played);
+        }
         if (in.has("left")) {
             Parts at = new Parts(parts.object("left"));
             int x = (int) at.whole("x", Sea.WEST, Sea.EAST, 0);
@@ -802,6 +815,8 @@ final class Journal {
             Purse before = journal.purse;
             Tasks.settle(journal);
             journal.purse = before;
+            // Nor may it send somebody who knows the game to school again.
+            journal.schooling.course().finish();
         }
         return new Read(journal, parts.repaired, journal.version > VERSION, false);
     }

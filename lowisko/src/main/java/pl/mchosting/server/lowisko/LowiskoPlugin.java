@@ -91,12 +91,18 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private final Races races = new Races(this);
     private final Innkeeper innkeeper = new Innkeeper(this);
     private final Cabinet cabinet = new Cabinet(this);
+    private final Keepsakes keepsakes = new Keepsakes(this);
     private final Strays strays = new Strays(this);
     private final Barters barters = new Barters(this);
     private final Panel panel = new Panel(this);
     private final Gazette gazette = new Gazette(this);
     private final Crews crews = new Crews(this);
     private final Thieves thieves = new Thieves(this);
+    private final Lessons lessons = new Lessons(this);
+
+    /** Who only tries the lessons, with a journal that is thrown away: nothing of it is saved over their own one. */
+    private final Set<UUID> rehearsing = new HashSet<>();
+
     private final List<Part> parts = List.of(
             kept,
             new Mood(this),
@@ -106,7 +112,9 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             crews,
             // As well: over whom a black flag flies.
             thieves,
-            // Before everything that takes a click: whoever points at an animal wants to feed it.
+            // Before everything that takes a click: whoever holds the bell means nobody they look at.
+            keepsakes,
+            // As well: whoever points at an animal wants to feed it.
             strays,
             barters,
             // As well: whoever points at a boat beside the pier wants to step in, whatever they hold.
@@ -132,6 +140,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             gazette,
             new Boards(this),
             new Benches(this),
+            lessons,
             cheers);
     private JournalStore store;
     private Skins skins;
@@ -325,7 +334,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         parts.forEach(part -> part.open(world));
     }
 
-    private Location start() {
+    Location start() {
         // A little down, so that the float is in sight above the bar of the fight.
         return new Location(world, Harbour.START_X, Harbour.DECK + 1, Harbour.START_Z, Harbour.START_YAW, 10);
     }
@@ -354,6 +363,11 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
 
     /** Saves two journals together: something has gone from one to the other. */
     void save(Player one, Player other) {
+        if (rehearses(one) || rehearses(other)) {
+            save(one);
+            save(other);
+            return;
+        }
         journal(one)
                 .ifPresent(ofOne -> journal(other)
                         .ifPresent(ofOther -> store.save(one.getUniqueId(), ofOne, other.getUniqueId(), ofOther)));
@@ -361,7 +375,9 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
 
     /** Saves the journal of a player now: after a purchase and everything else that must not get lost. */
     void save(Player player) {
-        journal(player).ifPresent(journal -> store.save(player.getUniqueId(), journal));
+        if (!rehearses(player)) {
+            journal(player).ifPresent(journal -> store.save(player.getUniqueId(), journal));
+        }
     }
 
     Deck deck() {
@@ -439,6 +455,10 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return cabinet;
     }
 
+    Keepsakes keepsakes() {
+        return keepsakes;
+    }
+
     Strays strays() {
         return strays;
     }
@@ -461,6 +481,41 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
 
     Panel panel() {
         return panel;
+    }
+
+    Lessons lessons() {
+        return lessons;
+    }
+
+    /** Whether a player tries the lessons with a journal that is not their own. */
+    boolean rehearses(Player player) {
+        return rehearsing.contains(player.getUniqueId());
+    }
+
+    /** Goes on with another journal, only to try something. Whoever is in the hub comes in like that, too. */
+    void rehearse(Player player, Journal journal) {
+        leave(player.getUniqueId());
+        rehearsing.add(player.getUniqueId());
+        enter(player, journal);
+        if (!isPlaying(player.getUniqueId())) {
+            rehearsing.remove(player.getUniqueId()); // they could not come: the next journal is their own again
+        }
+    }
+
+    /** The trial is over: the player goes on with their own journal. Nothing happens to anybody else. */
+    void tried(Player player) {
+        UUID id = player.getUniqueId();
+        if (!rehearses(player)) {
+            return;
+        }
+        leave(id);
+        arriving.add(id);
+        store.read(id, journal -> {
+            arriving.remove(id);
+            if (player.isOnline() && isHere(player.getWorld()) && !isPlaying(id)) {
+                journal.ifPresentOrElse(own -> enter(player, own), () -> lobby.sendToLobby(id));
+            }
+        });
     }
 
     /** How far out a place is. An event brings good fish along, also where only small ones live. */
@@ -688,7 +743,9 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
                 });
         journal.klaser.news().forEach(find -> cheers.version(player, find, fish.first()));
         Tasks.settle(journal).forEach(prize -> cheers.prize(player, prize));
-        gazette.caught(player, fish);
+        if (!rehearses(player)) {
+            gazette.caught(player, fish);
+        }
         innkeeper.landed(player, journal, fish);
         strays.landed(player, journal, fish);
         boats.enjoy(player);
@@ -757,7 +814,10 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         for (Part part : parts) {
             guard("wyjście gracza", () -> part.leave(player));
         }
-        store.save(playerId, journals.remove(playerId));
+        journals.remove(playerId);
+        if (!rehearsing.remove(playerId)) {
+            store.save(playerId, journal);
+        }
     }
 
     @Override

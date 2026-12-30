@@ -354,6 +354,15 @@ final class Sounds {
         }
     }
 
+    /** One of the golden arrows of a lesson goes out under the feet; {@code near} is how much of the way is done. */
+    static void arrow(Player player, double near) {
+        vanilla(
+                player,
+                Sound.BLOCK_NOTE_BLOCK_CHIME,
+                0.35f,
+                note(STEPS[(int) Math.min(STEPS.length - 1, near * STEPS.length)]));
+    }
+
     /** Done perfectly: the higher the fish is worth by now, the higher the note. */
     static void perfect(Player player, int step) {
         vanilla(player, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.9f, note(STEPS[step]));
@@ -364,6 +373,20 @@ final class Sounds {
     static void good(Player player) {
         vanilla(player, Sound.BLOCK_NOTE_BLOCK_HAT, 0.5f, 1.2f);
         vanilla(player, Sound.ENTITY_FISHING_BOBBER_RETRIEVE, 0.7f, 1.1f);
+    }
+
+    /** One second of waiting for the way home or to the port is over; {@code done} is how much of all, from 0 to 1. */
+    static void returns(Player player, boolean bell, double done) {
+        if (bell) {
+            vanilla(player, Sound.BLOCK_BELL_USE, 0.5f, (float) (0.9 + 0.3 * done));
+        }
+        vanilla(player, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.6f, note((int) Math.round(12 * done)));
+    }
+
+    /** The bell has brought somebody to the port. */
+    static void rang(Player player) {
+        vanilla(player, Sound.BLOCK_BELL_USE, 0.9f, 1);
+        vanilla(player, Sound.BLOCK_BELL_RESONATE, 0.6f, 1);
     }
 
     static void missed(Player player) {

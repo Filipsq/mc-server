@@ -124,6 +124,51 @@
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/myszka_0.png",
+      "height": 26,
+      "ascent": 22,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/myszka_1.png",
+      "height": 26,
+      "ascent": 24,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/myszka_2.png",
+      "height": 26,
+      "ascent": 26,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/myszka_3.png",
+      "height": 28,
+      "ascent": 28,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/myszka_4.png",
+      "height": 30,
+      "ascent": 30,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/lowisko_hol/luk_0.png",
       "height": 26,
       "ascent": 26,

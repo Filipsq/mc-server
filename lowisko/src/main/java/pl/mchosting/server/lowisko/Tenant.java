@@ -24,6 +24,9 @@ final class Tenant {
     /** A stage was bought a moment ago: it is built slowly, for the owner to see. */
     boolean building;
 
+    /** The first house is a present that waits for its owner, see {@link Course#gift}. */
+    boolean gift;
+
     /** The face for the window with all houses. */
     final PlayerProfile face;
 

@@ -622,7 +622,7 @@ final class Crews implements Part {
         UUID id = player.getUniqueId();
         Crew crew = of(id).orElse(null);
         Optional<Purse> left = journal.purse.minus(shells);
-        if (crew == null || shells <= 0 || left.isEmpty()) {
+        if (crew == null || shells <= 0 || left.isEmpty() || game.rehearses(player)) {
             return false;
         }
         journal.purse = left.get();
@@ -658,7 +658,7 @@ final class Crews implements Part {
     void landed(Player player, Journal journal, Rarity rarity) {
         UUID id = player.getUniqueId();
         Crew crew = of(id).orElse(null);
-        if (crew == null) {
+        if (crew == null || game.rehearses(player)) {
             return;
         }
         boolean higher = crew.earns(id, journal.dues.earns(Crew.points(rarity), Races.today()));

@@ -300,6 +300,11 @@ final class Barters implements Part, Listener {
             player.sendMessage(Texts.text("<yellow><nick> nie łowi teraz ryb.", nick(other)));
             return;
         }
+        if (game.rehearses(player) || game.rehearses(other)) {
+            // What somebody has only to try the lessons must not come into the game.
+            player.sendMessage(Texts.text("<yellow>W próbie samouczka nie ma wymiany."));
+            return;
+        }
         if (busy(player)) {
             player.sendMessage(Texts.text("<yellow>Najpierw skończ to, co robisz."));
             return;
@@ -350,7 +355,7 @@ final class Barters implements Part, Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     void onClick(PlayerInteractEntityEvent event) {
         Player player = event.getPlayer();
         if (player.isSneaking()

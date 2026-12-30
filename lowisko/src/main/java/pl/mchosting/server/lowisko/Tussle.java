@@ -1,5 +1,7 @@
 package pl.mchosting.server.lowisko;
 
+import java.util.EnumSet;
+import java.util.Set;
 import java.util.random.RandomGenerator;
 
 /**
@@ -9,6 +11,8 @@ import java.util.random.RandomGenerator;
  *
  * <p>One {@link #tick} is one tick of the server. The angler sees everything a little later and their answer needs a little time
  * to arrive, so every moment is judged by {@link Hand#late}.
+ *
+ * <p>An order the angler has never followed waits for them ({@link #stands}): time goes on when the hand has found the way.
  */
 final class Tussle {
 
@@ -49,6 +53,11 @@ final class Tussle {
     record Hand(double right, double up, boolean held, boolean struck, boolean reeled, int late) {
 
         static final Hand STILL = new Hand(0, 0, false, false, false, 0);
+
+        /** The same without any delay: nothing has to be judged by the clock. */
+        private Hand now() {
+            return new Hand(right, up, held, struck, reeled, 0);
+        }
     }
 
     /** What the fish is worth on every step, in percent. Who does everything perfectly reaches the top with any fish. */
@@ -133,6 +142,9 @@ final class Tussle {
     /** Ticks after an order in which a click still belongs to what was before. */
     private static final int BEFORE = 4;
 
+    /** Ticks that a new order waits for a hand that does nothing: then nobody is there, and nothing waits any more. */
+    static final int WAITS = 200;
+
     /** {@link Power#MROZ}: every so many orders the fish is frozen. */
     private static final int FROST = 3;
 
@@ -147,6 +159,7 @@ final class Tussle {
     private final boolean lesson;
     private final double ease;
     private final RandomGenerator random;
+    private final Set<Order> known;
 
     private State state = State.FIGHTING;
     private Phase phase = Phase.OPENS;
@@ -190,11 +203,28 @@ final class Tussle {
     private int turns;
     private int first;
 
+    /** The order is new to the angler, and time stands still; for so many ticks already. */
+    private boolean stands;
+
+    private int stood;
+
+    /** Nobody has moved a hand for {@link #WAITS} ticks. */
+    private boolean alone;
+
     /**
      * @param quick the angler was quick when it bit, which is worth the first step
      * @param lesson the first fight of a player: everything goes slower, and only who misses {@link #PATIENCE} times loses it
+     * @param known the orders the angler has followed before
      */
-    Tussle(Fish fish, FightLevel level, Grip grip, Power power, boolean quick, boolean lesson, RandomGenerator random) {
+    Tussle(
+            Fish fish,
+            FightLevel level,
+            Grip grip,
+            Power power,
+            boolean quick,
+            boolean lesson,
+            Set<Order> known,
+            RandomGenerator random) {
         this(
                 tough(fish.species().rarity),
                 Temper.of(fish.species()),
@@ -204,7 +234,27 @@ final class Tussle {
                 quick,
                 lesson,
                 random.nextInt(100) < CHESTS,
+                known,
                 random);
+    }
+
+    /** For somebody who knows all orders. */
+    Tussle(Fish fish, FightLevel level, Grip grip, Power power, boolean quick, boolean lesson, RandomGenerator random) {
+        this(fish, level, grip, power, quick, lesson, EnumSet.allOf(Order.class), random);
+    }
+
+    /** For somebody who knows all orders. */
+    Tussle(
+            int tough,
+            Temper temper,
+            FightLevel level,
+            Grip grip,
+            Power power,
+            boolean quick,
+            boolean lesson,
+            boolean chested,
+            RandomGenerator random) {
+        this(tough, temper, level, grip, power, quick, lesson, chested, EnumSet.allOf(Order.class), random);
     }
 
     Tussle(
@@ -216,6 +266,7 @@ final class Tussle {
             boolean quick,
             boolean lesson,
             boolean chested,
+            Set<Order> known,
             RandomGenerator random) {
         this.tough = tough;
         this.temper = temper;
@@ -225,6 +276,8 @@ final class Tussle {
         this.lesson = lesson;
         this.chested = chested && !lesson;
         this.random = random;
+        this.known = EnumSet.noneOf(Order.class);
+        this.known.addAll(known);
         this.ease = Math.clamp(grip.width() / FightLevel.SREDNI.field, 0.85, 1.7) * (lesson ? 1.5 : 1);
         this.most = LIVES[tough] + (grip.loss() < 0.8 ? 1 : 0) + (level == FightLevel.LATWY ? 1 : 0);
         this.lives = most;
@@ -266,7 +319,7 @@ final class Tussle {
                 }
             }
             case ASKS -> {
-                Grade now = follow(hand);
+                Grade now = stands ? learn(hand) : follow(hand);
                 if (now != null) {
                     answer(now);
                 }
@@ -312,8 +365,11 @@ final class Tussle {
         order = last ? Order.HOLD : next();
         untired = order == Order.REEL ? 0 : untired + 1;
         asked++;
-        // Never in the first moment and never in the last one.
-        chest = chested && asked > 1 && order.x != 0;
+        stands = !alone && !known.contains(order);
+        stood = 0;
+        // Never in the first moment and never in the last one, and nobody learns an arrow with a chest on the other
+        // side.
+        chest = chested && asked > 1 && order.x != 0 && !stands;
         if (chest) {
             chested = false;
         }
@@ -353,6 +409,47 @@ final class Tussle {
     /** Never the same twice in a row, and a fish is tired only after it has done something. */
     private int likes(Order one) {
         return one == order || one == Order.REEL && untired < 2 ? 0 : temper.likes(one);
+    }
+
+    /**
+     * The angler finds out what an order means: nothing is wrong, and time waits where the hand has to do something.
+     *
+     * @return null as long as nothing is decided
+     */
+    private Grade learn(Hand hand) {
+        boolean moves = hand.held() || hand.struck() || hand.reeled() || Math.hypot(hand.right(), hand.up()) >= CALM;
+        stood = moves ? 0 : stood + 1;
+        if (stood >= WAITS) {
+            stands = false;
+            alone = true;
+            since = 1;
+            return null;
+        }
+        Grade now = switch (order) {
+            case LEFT, RIGHT, UP, DOWN -> {
+                since = 1;
+                wrong = 0;
+                yield swing(hand);
+            }
+            case HOLD -> {
+                since = 1;
+                // Stretched as far as it should be, the line waits for the hand to let go.
+                gauge = Math.min(gauge, (GOLD + golden()) / 2 - 1.0 / FULL);
+                yield hold(hand.now());
+            }
+            case STRIKE -> {
+                // The ring waits where it has closed.
+                since = Math.min(since, due());
+                yield since < due() ? null : strike(hand.now());
+            }
+            case REEL -> {
+                if (turns == 0) {
+                    since = 1;
+                }
+                yield reel(hand);
+            }
+        };
+        return now == Grade.MISSED ? null : now;
     }
 
     /** Null as long as nothing is decided. */
@@ -475,6 +572,10 @@ final class Tussle {
 
     private void answer(Grade now) {
         grade = now == Grade.MISSED && frozen() ? Grade.GOOD : now;
+        if (now != Grade.MISSED && !won) {
+            known.add(order);
+        }
+        stands = false;
         turn(Phase.ANSWERS);
         if (won) {
             // The chest is up, and the fish has had a rest meanwhile.
@@ -539,6 +640,11 @@ final class Tussle {
     /** What is asked now or was asked last. */
     Order order() {
         return order;
+    }
+
+    /** Whether time stands still because the angler has never followed this order. */
+    boolean stands() {
+        return stands;
     }
 
     /** The order that pulls the fish out. */

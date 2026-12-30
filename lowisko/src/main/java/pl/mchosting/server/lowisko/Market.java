@@ -145,6 +145,7 @@ final class Market implements Part, Listener {
             case PIRAT -> "lowisko/pirat";
             case GOSPODARZ -> "lowcy/hodowca";
             case KARCZMARZ -> "lowisko/karczmarz";
+            case BOSMAN -> "hub/rybak";
         };
     }
 
@@ -157,6 +158,7 @@ final class Market implements Part, Listener {
             case PIRAT -> "<#ff8f5c><b>Pirat</b>\n<white>mapy skarbów";
             case GOSPODARZ -> "<#ffd36b><b>Gospodarz osady</b>\n<white>Twój dom z akwarium";
             case KARCZMARZ -> "<#ffb35c><b>Karczmarz</b>\n<white>zamówienia na dziś";
+            case BOSMAN -> "<#8fe9ff><b>Bosman</b>\n<white>załogi i zaproszenia";
         };
     }
 
@@ -299,6 +301,17 @@ final class Market implements Part, Listener {
         if (journal.isEmpty() || fishing(player)) {
             return;
         }
+        // Whoever is taught to take the boat still looks at the fisherman when they click with it.
+        if (player.getInventory().getHeldItemSlot() == Hotbar.BOAT
+                && game.lessons().teaches(player)) {
+            game.boats().click(player, journal.get(), Hotbar.BOAT);
+            return;
+        }
+        // The host stands right beside the way to the first fisherman.
+        if (stand.role() == Isle.Role.GOSPODARZ && game.lessons().stays(player)) {
+            return;
+        }
+        game.lessons().met(player, journal.get(), stand.role());
         if (stand.role() == Isle.Role.KARCZMARZ) {
             game.innkeeper().open(player, journal.get());
             return;
@@ -310,6 +323,7 @@ final class Market implements Part, Listener {
             case KRONIKARZ -> AlbumWindow.here(game, player, journal.get());
             case PIRAT -> new PirateWindow(game, player, journal.get());
             case GOSPODARZ -> new HomeWindow(game, player, journal.get());
+            case BOSMAN -> CrewWindow.of(game, player, journal.get());
             case KARCZMARZ -> new TavernWindow(game, player, journal.get());
         };
         window.open();
@@ -349,7 +363,7 @@ final class Market implements Part, Listener {
                 .findFirst();
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     void onUse(PlayerInteractEntityEvent event) {
         stand(event.getRightClicked()).ifPresent(stand -> {
             event.setCancelled(true);

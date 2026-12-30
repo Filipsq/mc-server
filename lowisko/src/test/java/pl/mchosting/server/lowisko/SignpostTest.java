@@ -71,6 +71,7 @@ final class SignpostTest {
     @Test
     void fishForTheCookLeadToTheHostAndNotToTheFisherman() {
         Journal journal = new Journal();
+        journal.schooling.course().finish();
         journal.caught = 40;
         journal.sold = 20;
         journal.tasks = Tasks.First.values().length;

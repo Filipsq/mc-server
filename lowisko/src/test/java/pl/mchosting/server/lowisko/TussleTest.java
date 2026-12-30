@@ -6,8 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -342,6 +344,96 @@ final class TussleTest {
         }
         assertEquals(Tussle.State.LOST, fight.state());
         assertTrue(ticks > 400 && ticks < 1200, ticks + " ticks");
+    }
+
+    // ---- somebody who has never followed an order
+
+    /** The first fight of a player who knows only these orders. */
+    private static Tussle first(int tough, int seed, Temper temper, Set<Order> known) {
+        return new Tussle(
+                tough, temper, FightLevel.SREDNI, PLAIN, Power.BRAK, false, true, false, known, new Random(seed));
+    }
+
+    /** Whatever a hand does that looks for the way; it never follows the order. */
+    private static Tussle.Hand looks(Order order, int tick) {
+        if (order.swings()) {
+            return tick % 3 == 0 ? STILL : swing(order.opposite(), 1);
+        }
+        return tick % 40 == 0 ? new Tussle.Hand(4, 0, false, false, false, 0) : STILL;
+    }
+
+    @ParameterizedTest
+    @EnumSource(Order.class)
+    void anOrderThatIsNewWaitsForTheHand(Order order) {
+        boolean seen = false;
+        for (int seed = 0; seed < 60 && !seen; seed++) {
+            for (Temper temper : Temper.values()) {
+                Tussle fight = first(3, seed, temper, EnumSet.noneOf(Order.class));
+                next(fight);
+                while (fight.state() == Tussle.State.FIGHTING && fight.order() != order) {
+                    perfect(fight);
+                    next(fight);
+                }
+                if (fight.state() != Tussle.State.FIGHTING) {
+                    continue;
+                }
+                seen = true;
+                assertTrue(fight.stands());
+                double strength = fight.strength();
+                for (int tick = 0; tick < 600; tick++) {
+                    fight.tick(looks(order, tick));
+                    assertEquals(Tussle.Phase.ASKS, fight.phase(), "after " + tick + " ticks");
+                }
+                assertEquals(strength, fight.strength(), "nothing is lost by looking for the way");
+                assertTrue(fight.stands());
+                perfect(fight);
+                assertNotEquals(Tussle.Grade.MISSED, fight.grade());
+                assertFalse(fight.stands());
+                break;
+            }
+        }
+        assertTrue(seen, "never " + order);
+    }
+
+    @Test
+    void whatWasFollowedOnceDoesNotWaitAgain() {
+        for (int seed = 0; seed < 40; seed++) {
+            Tussle fight = first(0, seed, Temper.WARIAT, EnumSet.noneOf(Order.class));
+            Set<Order> known = EnumSet.noneOf(Order.class);
+            next(fight);
+            while (fight.state() == Tussle.State.FIGHTING) {
+                assertEquals(!known.contains(fight.order()), fight.stands());
+                known.add(fight.order());
+                perfect(fight);
+                next(fight);
+            }
+            assertEquals(Tussle.State.CAUGHT, fight.state());
+        }
+    }
+
+    /** Nobody is there: neither the mouse nor a key. Then the fish may not hold the line for ever. */
+    @Test
+    void whoIsNotThereLosesTheirFirstFishAllTheSame() {
+        for (int seed = 0; seed < 40; seed++) {
+            Tussle fight = first(0, seed, Temper.values()[seed % 5], EnumSet.noneOf(Order.class));
+            int ticks = 0;
+            while (fight.tick(STILL) == Tussle.State.FIGHTING) {
+                ticks++;
+            }
+            assertEquals(Tussle.State.LOST, fight.state());
+            assertTrue(ticks > Tussle.WAITS && ticks < 1400, ticks + " ticks");
+        }
+    }
+
+    /** Whoever really tries needs a while to find out what is meant, but catches it. */
+    @Test
+    void whoLearnsEverythingInTheFirstFightCatchesTheFish() {
+        int caught = 0;
+        for (int i = 0; i < 1000; i++) {
+            Tussle fight = first(0, i, Temper.values()[i % 5], EnumSet.noneOf(Order.class));
+            caught += new TussleSim(TussleSim.CLUMSY, new Random(i)).fight(fight) == Tussle.State.CAUGHT ? 1 : 0;
+        }
+        assertTrue(caught >= 995, caught + " of 1000");
     }
 
     @Test

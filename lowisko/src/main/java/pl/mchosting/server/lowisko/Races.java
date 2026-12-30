@@ -200,6 +200,9 @@ final class Races implements Part, Listener {
         if (game.angler(player).filter(Angler::busy).isPresent()) {
             return Optional.of("<yellow>Najpierw dokończ hol.");
         }
+        if (game.lessons().teaches(player)) {
+            return Optional.of("<yellow>Najpierw naucz się łowić. <white>Wyścig poczeka!");
+        }
         boolean aboard = game.boats().aboard(player);
         if (aboard && game.boats().steered(player).isEmpty()) {
             return Optional.of("<yellow>Najpierw wysiądź z łódki kolegi.");
@@ -393,7 +396,9 @@ final class Races implements Part, Listener {
         racer.ticks = 0;
         RaceLog.Result result = RaceLog.finish(journal, racer.track, racer.run.splits(), racer.ghost, today());
         game.save(player);
-        Optional<Integer> place = records.put(racer.track, player.getUniqueId(), player.getName(), result.time());
+        Optional<Integer> place = game.rehearses(player)
+                ? Optional.empty()
+                : records.put(racer.track, player.getUniqueId(), player.getName(), result.time());
         String medal = result.medal()
                 .map(one -> String.format("<#%06x><b>%s!", one.colour, one.label))
                 .orElse("<white><b>Meta!");
@@ -579,7 +584,7 @@ final class Races implements Part, Listener {
                 .findFirst();
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     void onUse(PlayerInteractEntityEvent event) {
         buoy(event.getRightClicked()).ifPresent(track -> {
             event.setCancelled(true);

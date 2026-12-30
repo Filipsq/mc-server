@@ -30,6 +30,8 @@ final class Square {
             new Seller(Isle.Role.WEDKARZ, -44.5, STALLS + 0.5),
             new Seller(Isle.Role.SZKUTNIK, 35.5, STALLS + 0.5),
             new Seller(Isle.Role.KRONIKARZ, 45.5, STALLS + 0.5),
+            // On the other side of the way that leads from the harbour to the fountain, right across from the host.
+            new Seller(Isle.Role.BOSMAN, 9.5, -23.5),
             Innkeeper.PLACE);
 
     /** The two boards: their middle, their row and what is written on them faces south. */

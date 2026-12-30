@@ -150,6 +150,9 @@ final class NetWindow extends Window {
                         "<gray>Ryby z gwiazdką zostają z Tobą",
                         "<gray>i nikt Ci ich nie wyrwie.");
         button(9, 26, Material.EMERALD, "<#6beb6b><b>Sprzedaj ryby", lore, count == 0 ? null : this::sell);
+        if (count > 0 && (game.lessons().teaches(player) || game.lessons().guides(player) && journal.full())) {
+            put(4, icon("legendy/samouczek/strzalka", Material.ARROW, "<#6beb6b><b>Sprzedaj ryby"), this::sell);
+        }
         for (int i = 0; i < SHOWN && page * SHOWN + i < fish.size(); i++) {
             Catch one = fish.get(page * SHOWN + i);
             put(FIRST + i, fish(journal, pictures, one, star(one)), () -> toggle(one));
@@ -219,6 +222,10 @@ final class NetWindow extends Window {
                                     : "<white>Sprzedane: " + Words.fish(receipt.sold()));
             Tasks.settle(journal).forEach(prize -> game.cheers().prize(player, prize));
             game.save(player);
+        }
+        if (game.lessons().teaches(player)) {
+            // There is nothing else to do here yet.
+            game.getServer().getScheduler().runTaskLater(game, () -> player.closeInventory(), 12);
         }
         new NetWindow(game, player, journal, 0).open();
     }

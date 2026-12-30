@@ -39,6 +39,7 @@ class PanelTest {
     void everyLineFitsTheFrame() throws IOException {
         List<String> written = new ArrayList<>();
         Journal journal = new Journal();
+        journal.schooling.course().finish();
         journal.purse = journal.purse.plus(Purse.MOST);
         journal.chart.set(0, Sea.CELLS * Sea.CELLS);
         List<double[]> places = new ArrayList<>(List.of(new double[] {-150, 60}));
@@ -78,6 +79,7 @@ class PanelTest {
     @Test
     void theTavernTakesThePlaceOfTheFirstTasks() {
         Journal journal = new Journal();
+        journal.schooling.course().finish();
         journal.tasks = Tasks.First.values().length;
         int without = board(journal, false).size();
         Tavern.refresh(journal, 20_814);
@@ -91,6 +93,19 @@ class PanelTest {
         assertTrue(tavern(journal).contains("Do tawerny!"), tavern(journal));
         assertTrue(Tavern.give(journal, 1, new Random(1)).isPresent());
         assertTrue(tavern(journal).contains("Tawerna "), tavern(journal));
+    }
+
+    /** The lessons say at the top of the screen what to do now, and the board does not say anything else. */
+    @Test
+    void whoeverStillLearnsHasOneThingToThinkOf() {
+        Journal journal = new Journal();
+        int learning = board(journal, false).size();
+        Tavern.first(journal);
+        assertEquals(1, journal.tavern.open());
+        assertEquals(learning, board(journal, false).size());
+        journal.schooling.course().finish();
+        assertEquals(learning + 1, board(journal, false).size());
+        assertTrue(tavern(journal).contains(Tasks.First.POLOW.brief), tavern(journal));
     }
 
     private static List<String> board(Journal journal, boolean pack) {

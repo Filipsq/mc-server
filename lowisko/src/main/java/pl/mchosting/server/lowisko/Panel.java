@@ -63,8 +63,10 @@ final class Panel implements Part {
     /** The board is away while a player looks at a fight ({@link TussleShow}). */
     void show(Player player, boolean on) {
         Board board = boards.get(player.getUniqueId());
-        if (board != null) {
-            board.lines.setDisplaySlot(on ? DisplaySlot.SIDEBAR : null);
+        DisplaySlot slot = on && !game.lessons().hidesBoard(player) ? DisplaySlot.SIDEBAR : null;
+        // Every line is sent again whenever the slot is set, also when it is the same one.
+        if (board != null && board.lines.getDisplaySlot() != slot) {
+            board.lines.setDisplaySlot(slot);
         }
     }
 
@@ -216,6 +218,24 @@ final class Panel implements Part {
         return reach == Reach.GLEBIA ? SidebarPanel.GOLD + "Tu wielkie ryby" : SidebarPanel.GREEN + "Tu dobre ryby";
     }
 
+    /** The one thing to think of. Whoever still learns reads at the top of the screen what to do, and one thing at a time is enough. */
+    private static Optional<String> todo(Journal journal) {
+        if (!journal.schooling.course().over()) {
+            return Optional.empty();
+        }
+        Tavern tavern = journal.tavern;
+        return Tasks.next(journal)
+                .map(task -> SidebarPanel.GOLD + task.brief)
+                .or(() -> tavern.open() == 0
+                        ? Optional.empty()
+                        : Optional.of(
+                                Tavern.ready(journal)
+                                        ? SidebarPanel.GOLD + "Do tawerny!"
+                                        : SidebarPanel.LABEL + "Tawerna " + SidebarPanel.WHITE
+                                                + (tavern.orders().size() - tavern.open()) + SidebarPanel.LABEL + "/"
+                                                + tavern.orders().size()));
+    }
+
     /**
      * The lines of the board, top first, in the frame shared by every game.
      *
@@ -258,16 +278,7 @@ final class Panel implements Part {
         lines.add(SidebarPanel.row(SidebarPanel.icon(Icon.BOAT, pack) + SidebarPanel.WHITE + journal.boat.label, pack));
         lines.add(errand.orElseGet(() -> SidebarPanel.labelled(
                 Icon.MAP, SidebarPanel.GREEN + Voyage.percent(journal) + "%", pack, "Odkryte morze", "Odkryte")));
-        Tasks.next(journal)
-                .map(task -> SidebarPanel.GOLD + task.brief)
-                .or(() -> Optional.of(journal.tavern)
-                        .filter(tavern -> tavern.open() > 0)
-                        .map(tavern -> Tavern.ready(journal)
-                                ? SidebarPanel.GOLD + "Do tawerny!"
-                                : SidebarPanel.LABEL + "Tawerna " + SidebarPanel.WHITE
-                                        + (tavern.orders().size() - tavern.open()) + SidebarPanel.LABEL + "/"
-                                        + tavern.orders().size()))
-                .ifPresent(task -> lines.add(SidebarPanel.row(SidebarPanel.icon(Icon.STAR, pack) + task, pack)));
+        todo(journal).ifPresent(task -> lines.add(SidebarPanel.row(SidebarPanel.icon(Icon.STAR, pack) + task, pack)));
         lines.add(SidebarPanel.divider(pack));
         if (profile != null) {
             lines.addAll(SidebarPanel.footer(profile, online, today, pack));

@@ -148,6 +148,8 @@ class SlipwayTest {
                 Hull hull = near.or(() -> slipway.away(who[0], who[1], 90, Sea.docks(0)))
                         .orElseThrow();
                 assertTrue(hull.afloat());
+                assertTrue(
+                        lie.stream().noneMatch(one -> one.near(hull, Slipway.BESIDE)), boat + " comes up in another");
                 around += hull.over(who[0], who[1], 10) ? 1 : 0;
                 lie.add(hull);
             }

@@ -137,6 +137,24 @@ final class Marina {
         return way;
     }
 
+    /** The way out through the gate, corner by corner, from wherever in the harbour a boat is; it ends behind the gate. */
+    static List<double[]> out(double x, double z) {
+        List<double[]> way = new ArrayList<>();
+        int from = lane(x, z);
+        if (from != SOUTHERN) {
+            way.add(new double[] {middle(from), CROSSING});
+        } else if (z > CROSSING + 4 && Math.abs(x - 0.5) > CANAL) {
+            // Out of a berth at the south quay, past the boats beside it but not so far that a fast one runs into a
+            // pier.
+            way.add(new double[] {x, CROSSING + 3});
+        }
+        if (z < CROSSING + 2 || Math.abs(x - 0.5) > CANAL) {
+            way.add(new double[] {0.5, CROSSING + 2});
+        }
+        way.add(new double[] {0.5, GATE_Z + 4});
+        return way;
+    }
+
     private static final int SOUTHERN = 2;
 
     /** -1 for the lane in the west, 0 for the one between the piers, 1 for the east and 2 for the water south of them. */

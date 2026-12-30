@@ -168,14 +168,29 @@ final class Chart implements Part, Listener {
      *
      * @param slot what the player holds: both hands hold the big map only when the other one is empty
      * @param hidden the player does not want it
-     * @param looks a big fish shows itself, and the map would lie over it
+     * @param looks there is something before the player that the map would lie over
      */
     static boolean small(int slot, boolean hidden, boolean looks) {
         return slot != Hotbar.MAP && !hidden && !looks;
     }
 
+    /** The first minutes of a new player begin or are over, see {@link Lessons#teaches}: the small map goes or comes back. */
+    void turn(Player player) {
+        Page page = pages.get(player.getUniqueId());
+        if (page != null) {
+            game.journal(player)
+                    .ifPresent(journal ->
+                            hands(player, journal, page, player.getInventory().getHeldItemSlot()));
+        }
+    }
+
+    /** Whether there is something to look at before the player: a big fish, or the first steps of somebody who is being taught. */
+    private boolean looks(Player player) {
+        return game.giants().shows(player) || game.lessons().teaches(player);
+    }
+
     private void hands(Player player, Journal journal, Page page, int slot) {
-        page.small = small(slot, journal.chartHidden, game.giants().shows(player));
+        page.small = small(slot, journal.chartHidden, looks(player));
         player.getInventory().setItemInOffHand(page.small ? item(journal) : null);
     }
 
@@ -202,7 +217,7 @@ final class Chart implements Part, Listener {
         boolean fights = game.angler(player)
                 .filter(angler -> angler.busy() || angler.away())
                 .isPresent();
-        if (page == null || fights || now - page.clicked < AGAIN) {
+        if (page == null || fights || game.lessons().teaches(player) || now - page.clicked < AGAIN) {
             return;
         }
         page.clicked = now;
@@ -230,7 +245,7 @@ final class Chart implements Part, Listener {
             return;
         }
         int held = player.getInventory().getHeldItemSlot();
-        if (page.small != small(held, journal.chartHidden, game.giants().shows(player))) {
+        if (page.small != small(held, journal.chartHidden, looks(player))) {
             hands(player, journal, page, held);
         }
         Location at = player.getLocation();
@@ -238,8 +253,8 @@ final class Chart implements Part, Listener {
             page.sheet = new ChartSheet(art, ink, journal, sights);
         }
         int now = game.getServer().getCurrentTick() + player.getEntityId();
-        // Nobody finds an island in a borrowed boat: that is what the own ones are for.
-        boolean finds = !game.races().racing(player);
+        // Nobody finds an island in a borrowed boat, and in a lesson something else is told.
+        boolean finds = !game.races().racing(player) && !game.lessons().teaches(player);
         if (finds && now % LOOK == 0 && (page.looked == null || page.looked.distanceSquared(at) > 4)) {
             page.looked = at;
             look(player, journal, page, at);

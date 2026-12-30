@@ -273,6 +273,12 @@ final class WindowArtTest {
             TavernWindow.says(journal).forEach(line -> fits(WindowArt.Size.S, line, PLATE));
             fits(WindowArt.Size.M, TavernWindow.mood(journal), PLATE);
         }
+        for (Course.Step step : Course.Step.values()) {
+            Journal learner = new Journal();
+            Course.skip(learner, step);
+            assertTrue(TavernWindow.says(learner).size() <= 4);
+            TavernWindow.says(learner).forEach(line -> fits(WindowArt.Size.S, line, PLATE));
+        }
         fits(WindowArt.Size.S, NetWindow.COOK, PLATE);
         fits(WindowArt.Size.S, TavernWindow.SOON, TavernWindow.RIGHT - TavernWindow.WORDS);
     }
