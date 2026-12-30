@@ -687,6 +687,8 @@ final class Angler {
                 if (++dry == 15) {
                     player.sendActionBar(
                             Texts.text("<yellow>Spławik musi wpaść do wody.</yellow> <gray>Kliknij i rzuć dalej."));
+                    // Nothing bites there: a click at a seller or a boat is meant for them again.
+                    Hands.on(player, line);
                 }
             } else if (!landed) {
                 flies();
@@ -695,6 +697,8 @@ final class Angler {
         }
         if (!landed) {
             landed = true;
+            // It may have rolled off a pier, see above.
+            Hands.off(player, line);
             Sounds.land(player, surface());
             lamp(true);
             arrive();
@@ -1317,7 +1321,7 @@ final class Angler {
         }
         if (knack.storm(journal.rod.power)) {
             water.getWorld().strikeLightningEffect(water);
-            title("<#c9b6ff><b>BURZA!", "<white>Rzuć jeszcze raz: czeka coś <#c77dff><b>epickiego", 60);
+            title("<#c9b6ff><b>BURZA!", "<white>Rzuć znowu: czeka coś <#c77dff><b>epickiego", 60);
         }
         game.caught(player, note);
         aboard(haul, room);
@@ -1340,7 +1344,7 @@ final class Angler {
                     .say(
                             player,
                             "<#ffd36b><b>Pełno ryb!",
-                            "<white>Popłyń na wyspę i sprzedaj je <yellow>rybakowi",
+                            "<white>Sprzedaj je <yellow>rybakowi <white>na wyspie",
                             70,
                             Cheers.Size.BIG);
         }

@@ -100,7 +100,7 @@ final class Treasures implements Part {
                 .say(
                         player,
                         "<#ffc93c><b>" + Boat.PIRACKI.label,
-                        "<white>Masz wszystkie skarby: okręt jest Twój!",
+                        "<white>Jest Twój za wszystkie skarby!",
                         110,
                         Cheers.Size.HUGE);
     }

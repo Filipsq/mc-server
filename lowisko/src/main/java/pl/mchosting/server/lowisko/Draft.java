@@ -167,6 +167,11 @@ final class Draft {
         tank = made;
     }
 
+    /** A window in a wall of the tank, for whoever is inside the house: the water stands behind it without any grid or glint. */
+    void window(int x1, int y1, int z1, int x2, int y2, int z2) {
+        box(x1, y1, z1, x2, y2, z2, "barrier");
+    }
+
     /** A place for a treasure: a block to put it on. */
     void pedestal(int x, int y, int z, String block) {
         set(x, y, z, block);

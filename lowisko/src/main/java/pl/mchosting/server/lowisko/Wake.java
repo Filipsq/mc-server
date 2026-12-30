@@ -9,7 +9,7 @@ import org.bukkit.World;
 
 /**
  * What a boat leaves behind and what it sounds like: spray at the bow, foam at the stern, smoke, oars, creaking wood and
- * the engine. Everything is quiet: the boat is there all the time, and the sea has its own sound and music.
+ * the {@link Engine}.
  */
 final class Wake {
 
@@ -56,13 +56,13 @@ final class Wake {
             world.spawnParticle(Particle.SOUL_FIRE_FLAME, deck, 1, 0, 0, 0, 0.01);
         }
         // Its own way only: when a fish tows the boat, the engine is off.
-        Engine.hum(vessel, Math.abs(vessel.hull.ahead()) / vessel.speed);
+        Engine.hum(vessel, vessel.held ? Engine.IDLE : Math.abs(vessel.hull.ahead()) / vessel.speed);
         if ((vessel.boat == Boat.LODZ || vessel.boat == Boat.SMOCZA) && fast > 0.1 && vessel.pulls()) {
-            Engine.stroke(vessel);
+            Sounds.stroke(middle, vessel.boat == Boat.SMOCZA);
         }
         boolean wooden = vessel.boat.kind != Boat.Kind.MOTOROWKA && vessel.boat != Boat.PODWODNA;
         if (wooden && age % 130 == vessel.owner.hashCode() % 60 + 60) {
-            play(world, middle, Sound.BLOCK_BARREL_OPEN, 0.13f, 0.5f + random.nextFloat() * 0.2f);
+            play(world, middle, Sound.BLOCK_BARREL_OPEN, 0.25f, 0.5f + random.nextFloat() * 0.2f);
         }
     }
 
@@ -106,14 +106,6 @@ final class Wake {
             if (age % 2 == 0) {
                 world.spawnParticle(Particle.FISHING, tail, 2, 0.3, 0.02, 0.3, 0.05 * fast);
             }
-        }
-        if (age % 16 == 0) {
-            play(
-                    world,
-                    vessel.middle(),
-                    Sound.ENTITY_PLAYER_SWIM,
-                    (float) (0.05 + 0.1 * fast),
-                    random.nextFloat() * 0.2f + 0.6f);
         }
     }
 

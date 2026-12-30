@@ -2,7 +2,7 @@
 
 Gra nazywa się „Jak złowić Lewiatana” (nazwa od Fiqa z 26.12.2026, wcześniej roboczo „Wielkie Łowisko”). Nazwa jest zapisana w jednym miejscu, w `core-api/.../FishingGame.java`; biorą ją stamtąd gra, hub i obrazki paczki (`resourcepack/game_names.py`). Po zmianie nazwy uruchom `python3 resourcepack/sidebar_art.py`. W kodzie, komendach i plikach zostaje krótkie `lowisko`.
 
-**W budowie od 25.12.2026.** Etap 1 (Port i samo łowienie) i etap 2 (otwarte morze z pięcioma wyspami, łódki, 20 wędek, wielkie ryby i mapa) są na serwerze testowym od 26.12.2026. Etap 3 to drzewko postaci (26.12.2026). Etap 4 to powody, żeby wracać na morze: eventy, skarby, klaser, korona i dom z akwarium. Etap 5 to wyprawy po ryby: plecak i ładownia, sprzedaż tylko na wyspie, zanęty i ptaki (27.12.2026). Etap 6 to motorówki, statki, wyścigi, malowanie łódek i wszystkie ryby narysowane od nowa. Etap 7 to nowy hol lepszych ryb z kamerą zza pleców, dziewięć rzadkości, osiem klas wagi i cena liczona na oczach gracza. Etap 8 to trofea na łódce, zwierzaki i wymiana (28.12.2026). Etap 9 to przegląd całej gry zrobiony w nocy na 29.12.2026: wyrównane wędki i zarobki, nowy wygląd wędek i części ryb, zadania i złote wędki, łódki budowane po kawałku, spokojniejszy czat, muzyka z przerwami i prowadzenie nowego gracza za rękę. Etap 10 to załoga: wspólna flaga, Skarbiec, ulepszenia i tabela, kto co może na łódce (29.12.2026). Wchodzą tylko Właściciel i Admin (uprawnienie `mchosting.budowa.wejscie`), komendą `/lowisko`, kafelkiem w menu gier albo bramą w hubie (głowa Lewiatana na końcu alejki). Pozostali gracze widzą tam „Otwarcie wkrótce”. Żeby otworzyć ją dla wszystkich, usuń `"lowisko"` ze zbioru `GAMES` w `core-api/.../UnderConstruction.java`.
+**W budowie od 25.12.2026.** Etap 1 (Port i samo łowienie) i etap 2 (otwarte morze z pięcioma wyspami, łódki, 20 wędek, wielkie ryby i mapa) są na serwerze testowym od 26.12.2026. Etap 3 to drzewko postaci (26.12.2026). Etap 4 to powody, żeby wracać na morze: eventy, skarby, klaser, korona i dom z akwarium. Etap 5 to wyprawy po ryby: plecak i ładownia, sprzedaż tylko na wyspie, zanęty i ptaki (27.12.2026). Etap 6 to motorówki, statki, wyścigi, malowanie łódek i wszystkie ryby narysowane od nowa. Etap 7 to nowy hol lepszych ryb z kamerą zza pleców, dziewięć rzadkości, osiem klas wagi i cena liczona na oczach gracza. Etap 8 to trofea na łódce, zwierzaki i wymiana (28.12.2026). Etap 9 to przegląd całej gry zrobiony w nocy na 29.12.2026: wyrównane wędki i zarobki, nowy wygląd wędek i części ryb, zadania i złote wędki, łódki budowane po kawałku, spokojniejszy czat, muzyka z przerwami i prowadzenie nowego gracza za rękę. Etap 10 to załoga: wspólna flaga, Skarbiec, ulepszenia i tabela, kto co może na łódce (29.12.2026). Potem przyszły poprawki z 49 uwag Fiqa po grze z 29.12.2026: łódki i błędy, ekwipunek ze sklepami i podróżami, nowa walka z rybą, a na końcu osada z portalami, turyści i dźwięki łódek (30.12.2026). Wchodzą tylko Właściciel i Admin (uprawnienie `mchosting.budowa.wejscie`), komendą `/lowisko`, kafelkiem w menu gier albo bramą w hubie (głowa Lewiatana na końcu alejki). Pozostali gracze widzą tam „Otwarcie wkrótce”. Żeby otworzyć ją dla wszystkich, usuń `"lowisko"` ze zbioru `GAMES` w `core-api/.../UnderConstruction.java`.
 
 ## Na czym polega gra
 
@@ -38,7 +38,7 @@ Kto wchodzi pierwszy raz, przechodzi całą grę krok po kroku. Fiq wybrał 29.1
 |---|---|---|
 | 1. Łowienie | łowi trzy ryby z pomostu i sprzedaje je Rybakowi | zapłatę i muszelki z pierwszych zadań |
 | 2. Morze | woła łódkę, wsiada, płynie przez bramki (75 kratek) i wygrywa pierwszą walkę | 50 muszelek; najlepsza ryba dostaje gwiazdkę, żeby trafiła do akwarium |
-| 3. Dom | Gospodarz zabiera do osady, tam gracz klika tabliczkę działki i wpuszcza rybę za szybę | pierwszy dom za darmo i „Powrót do domu” |
+| 3. Dom | wchodzi w portal „Osada graczy” na pomoście, klika tabliczkę działki i wpuszcza rybę za szybę | pierwszy dom za darmo i „Powrót do domu” |
 | 4. Rynek | rozmawia z Rybakiem, Wędkarzem, Szkutnikiem, Kronikarzem i Bosmanem, w dowolnej kolejności | po 30 muszelek |
 | 5. Wyprawa | bierze zamówienie Karczmarza, wypływa z osady, rzuca zanętę i łowi pięć różnych ryb | nowe strony w albumie i Wędkę Bambusową |
 | 6. Tawerna | wraca do domu przedmiotem i oddaje ryby Karczmarzowi | zapłatę za zupę i pieczątkę |
@@ -46,7 +46,7 @@ Kto wchodzi pierwszy raz, przechodzi całą grę krok po kroku. Fiq wybrał 29.1
 
 - **Liczy się to, co jest w dzienniku, a nie kliknięcie** (`Course`, czysta klasa z testem). Krok można zrobić inną drogą albo przed czasem, zaliczony nie wraca, a po wyjściu z gry samouczek idzie dalej od tego samego miejsca. Zaczyna się sam u każdego, kto nie ma jeszcze żadnych postępów. Kto grał przed samouczkiem, nie widzi go wcale.
 - **Na wszystko jest zdanie.** `Tour` wie, co powiedzieć i dokąd poprowadzić z każdego miejsca, także gdy gracz odpłynie, zgubi łódkę, sprzeda ryby na zupę albo ma inną rzecz w ręce. Pilnuje tego `TourTest`. Kto patrzy w inną stronę, czyta „Obróć się! Strzałki są z tyłu” albo „Obróć się! Rybak jest obok”, a po wejściu do łódki głowa sama obraca się do strzałek.
-- **Strzałki same szukają drogi** (`Wayfinder`): po ulicach osady (`Walkway`), po morzu (`Fairway`) i z każdego miejsca przy nabrzeżu przez bramę (`Marina.out`). Nic nie jest wpisane na sztywno, więc działają też po przestawieniu postaci.
+- **Strzałki same szukają drogi** (`Wayfinder`): po ulicach osady (`Walkway`) i po morzu (`Fairway`), a do osady i z powrotem prowadzą do portalu albo do łódki przy domu. Nic nie jest wpisane na sztywno, więc działają też po przestawieniu postaci.
 - **W oknach** strzałka wskazuje właściwy przycisk: u Rybaka, przy domu, przy akwarium i w tawernie. Kto po 5 sekundach dalej ma otwarte okno, w którym nic nie trzeba klikać, czyta „Zamknij okno: klawisz E”.
 - **„Teraz kliknij prawym” zawsze działa** (`Lesson.uses`): łódka albo zanęta w ręce ma wtedy pierwszeństwo przed postacią, na którą gracz właśnie patrzy. Bez tego klik łódką tuż po rozmowie z Karczmarzem otwierał jego okno drugi raz.
 - **Przez pierwsze minuty** (`Lessons.teaches`) nie ma tablicy z boku ani innych napisów, a holownik nie działa. Potem (`Lessons.guides`) milczą tylko eventy, zwierzaki i drugie zadanie na tablicy.
@@ -67,7 +67,7 @@ Dalej uczy już sama gra (`Schooling`):
 
 ## Jak się łowi
 
-1. Zarzuć wędkę prawym przyciskiem, z pomostu, brzegu albo pokładu łódki. Po 3 do 8 sekundach podpływa ryba: widać jej cień i bąbelki.
+1. Zarzuć wędkę prawym przyciskiem, z pomostu, brzegu albo pokładu łódki. Po 3 do 8 sekundach podpływa ryba: widać jej cień i bąbelki. Dopóki spławik jest w wodzie, każdy klik jest dla wędki. Gdy leży na lądzie, klik w sprzedawcę albo w łódkę działa od razu, a żyłka zwija się sama.
 2. Gdy spławik zniknie i pojawi się „!”, kliknij prawym. Masz na to 1,6 sekundy. Kliknięcie w pierwszych 0,65 sekundy to szybkie zacięcie: pasek zaczyna od 45% zamiast 30%.
 3. Małą rybę, zwykłą i niezwykłą, holuje się na pasku: trzymaj ją w swoim polu. Spacja (albo Shift) przesuwa pole w prawo, puszczenie w lewo. Ryba stoi, mruga i patrzy tam, gdzie zaraz skoczy, a potem skacze. Ryba w polu: pasek rośnie. Poza polem: spada, ale dopiero po 0,2 sekundy. Każdy gatunek ma swój zwyczaj (`Gait`): spokojna długo stoi, wiercipięta skacze często, ale blisko, a sprinterka rzadko, daleko i szybko. Ryby z dalszych wysp są szybsze, od 1,15 raza w Zatoce do 1,6 raza w Mieście, bo gracz też ma coraz lepszy sprzęt. Od rzadkiej wzwyż zaczyna się prawdziwa walka, opisana niżej.
    **Lepsza wędka wyciąga małe ryby szybciej** (`Might.pull`): pasek rośnie szybciej razem z szybkością wędki, a wędka za mocna na dane wody wyrywa rybę prawie od razu. Okno wędek mówi, ile razy szybciej, najlepsza ponad dwa.
@@ -279,8 +279,8 @@ Fiq: „topi cię coś, atakuje cię coś, zalewa cię i cofa cię do najbliższ
 | Widmowy Okręt | Statki | 4 | 14 | 26 | 52 | wszystkie | | za wszystkie 27 miejsc na mapie |
 
 - **Łódka wypływa spod wody** (`Rising`, `Slipway`). Kliknij łódką przy wodzie albo pomoście: łódka wynurza się obok Ciebie, dziobem tam, gdzie jest wolna woda. Nikogo nie wsadza sama. Gdzie nie ma na nią miejsca (niski pomost, tłok cudzych łódek), wypływa najbliżej, jak się da, i przez 8 sekund świeci nad nią zielony słup, który widzi tylko jej właściciel. Drugi klik w tym czasie od razu wsadza, nawet gdy łódka stoi daleko.
-- **Wsiada się prawym przyciskiem w dowolne miejsce łódki**, z dowolną rzeczą w ręce, także z wędką (`Boats.steps`). Obcego o zgodę pyta się pustą ręką albo klikając w siedzenie, żeby album czy mapa otwierały się też obok cudzej łódki. Przytrzymany przycisk nie wysadza i nie woła holownika. Kliknięcie łódką z paska obok własnej łódki też wsadza. Same z siebie wsadzają tylko wyścig, brama osady, Szalupa i kapitan, który właśnie kogoś wpuścił.
-- W płynie tam, gdzie patrzysz, S cofa, Shift wysadza na brzeg. Drugi gracz wsiada kliknięciem w łódkę: ktoś z załogi i znajomy od razu, obcy najpierw pyta kapitana (rozdział „Załoga”). Kliknięcie łódką na wodzie, a po chwili drugie, woła holownik do Portu (za połowę ryb). Tak samo wraca ktoś, kogo kolega zostawił na wyspie, na którą nie dopłynie żadna jego łódka. Gdy ktoś na pokładzie walczy z rybą, holownik i brama do osady czekają, aż skończy. Kto zmienia łódkę, a ma na niej gości, najpierw wysadza ich na brzeg (`Boats`).
+- **Wsiada się prawym przyciskiem w dowolne miejsce łódki**, z dowolną rzeczą w ręce, także z wędką (`Boats.steps`). Obcego o zgodę pyta się pustą ręką albo klikając w siedzenie, żeby album czy mapa otwierały się też obok cudzej łódki. Przytrzymany przycisk nie wysadza i nie woła holownika. Kliknięcie łódką z paska obok własnej łódki też wsadza. Same z siebie wsadzają tylko wyścig, Szalupa i kapitan, który właśnie kogoś wpuścił.
+- W płynie tam, gdzie patrzysz, S cofa, Shift wysadza na brzeg. Drugi gracz wsiada kliknięciem w łódkę: ktoś z załogi i znajomy od razu, obcy najpierw pyta kapitana (rozdział „Załoga”). Kliknięcie łódką na wodzie, a po chwili drugie, woła holownik do Portu (za połowę ryb). Tak samo wraca ktoś, kogo kolega zostawił na wyspie, na którą nie dopłynie żadna jego łódka. Gdy ktoś na pokładzie walczy z rybą, holownik, dzwon i droga do domu czekają, aż skończy. Kto zmienia łódkę, a ma na niej gości, najpierw wysadza ich na brzeg (`Boats`).
 - **Kilka osób przy jednym pomoście.** Gdy miejsce przy pomoście jest zajęte, łódka wypływa w najbliższym wolnym, z którego da się odpłynąć, i nigdy w cudzej (`Slipway`). Kiedy ktoś odda swoją łódkę albo wyjdzie z gry, jego miejsce od razu jest wolne.
 - **Powrót do gry** (`Ports`). Kto wyszedł z gry na własnej łódce, siedzi w niej tam, gdzie skończył. Pozostali z rybami w plecaku stają w najbliższym porcie, który już znają i z którego ich łódka odpłynie. Nikt nie trafia już na lodową wyspę, do której jeszcze nie dopłynął. Kto nie ma ryb, zaczyna w Porcie.
 - **Nowa łódka od szkutnika przypływa sama** (`Delivery`). Gdy gracz zamknie okno, wynurza się przy najbliższym pomoście, na który może wpłynąć, a w osadzie przy jego miejscu. Napis „Wypróbuj ją!” mówi, gdzie czeka, a zielony słup to pokazuje. Tak samo, gdy ktoś wybierze inną ze swoich łódek.
@@ -309,7 +309,21 @@ Zasady każdej z tych rzeczy są w osobnej, małej klasie bez Bukkit, a `Feats` 
 
 Motorówki przy ruszaniu zadzierają dziób, przy pełnej prędkości lekko wychodzą z wody i mocno kładą się w zakręty, statki prawie wcale (`Trim`). Im szybciej, tym więcej piany i tym wyższy biały ogon za motorówką (`Wake`). Śruba, flaga i radar ruszają się same.
 
-Każda łódka z silnikiem ma swój głos (`Engine`): ponton stuka jak mały silnik przy rufie, motorówki warczą coraz wyżej, kuter i trawler dudnią nisko, parowiec sapie, łódź podwodna buczy, a na Smoczej Łodzi słychać wiosła i bęben. To krótkie, ciche dźwięki z gry (głośność od 0,05 do 0,17), inni słyszą je o połowę ciszej. Gdy łódka stoi albo ktoś z niej łowi, silnik milczy.
+**Każda łódka ma swój głos** (`Engine`, pliki robi `resourcepack/lowisko_engines.py`):
+
+| Głos | Łódki |
+|---|---|
+| Mały silnik przy rufie | Ponton |
+| Wysoki warkot | Skuter Wodny |
+| Mocny silnik | Motorówka, Ścigacz |
+| Niskie dudnienie | Kuter, Trawler |
+| Sapanie pary i chlupot kół | Parowiec |
+| Szum śruby | Łódź Podwodna |
+| Wiatr w żaglach i skrzypienie desek | Żaglówka, Fregata, Statek Piracki, Widmowy Okręt |
+
+Tratwa, Łódź Wiosłowa i Smocza Łódź nie mają silnika. Pod każdą płynącą łódką słychać też wodę wzdłuż burty. Im szybciej, tym głośniej i wyżej, a w turbo i w skoku jeszcze wyżej (`Engine.pitch`). Załoga słyszy silnik razem ze sobą, inni od strony łódki, do 40 kratek. Gdy łódka stoi albo ktoś z niej łowi, silnik milczy, a na starcie wyścigu cicho warczy na luzie. Kto nie ma paczki, słyszy zamiast tego krótkie dźwięki z samej gry (`Rattle`).
+
+**Licznik prędkości** (`Dial`, rysuje go `resourcepack/lowisko_dial.py`). Gdy łódka płynie, po prawej stronie paska z rzeczami stoi okrągły zegar z czerwoną wskazówką i liczbą węzłów. Widzi go kapitan i każdy na pokładzie, także w wyścigu i przy każdej wielkości okien. Przy zwykłej pełnej prędkości tej łódki wskazówka dochodzi prawie do czerwonego pola, a gdy łódka płynie jeszcze szybciej (turbo, skok, zryw), wchodzi na nie i liczba robi się złota. Zegar jest znakiem w czcionce, który wchodzi do linijki nad paskiem, więc nic nie kosztuje serwera. Bez paczki prędkość pisze sama linijka.
 
 ### U szkutnika
 
@@ -807,32 +821,46 @@ Nosi ją ten, kto ma teraz najwięcej muszelek, także spośród graczy, któryc
 
 ## Osada i dom z akwarium
 
-Każdy gracz ma własny dom na morzu, a w nim akwarium. Ryby wpuszczone za szybę pływają naprawdę i zarabiają muszelki co sekundę, trochę też wtedy, gdy gracza nie ma. Inni mogą przypłynąć i wszystko obejrzeć.
+Każdy gracz ma własny dom na morzu, a w nim akwarium. Ryby wpuszczone za szybę pływają naprawdę, a turyści płacą za oglądanie ich, trochę też wtedy, gdy gracza nie ma. Inni mogą przyjść i wszystko obejrzeć.
 
 **Jak się tam dostać**
 
-- Brama „Osada graczy” na morzu obok Portu: dwa słupy z latarniami i baner. Kto przez nią przepłynie, wpływa do portu osady, w której ma dom. Z osady wraca się tak samo, bramą „Port Latarnia” na południu portu. Strzałka nad paskiem przedmiotów pokazuje drogę do niej.
-- Komenda `/lowisko dom` albo Gospodarz osady: stoi na pomoście w Porcie i na rynku w osadzie (okno „Mój dom”, przycisk z domkiem w prawym rogu).
-- `/lowisko odwiedz` albo przycisk „Odwiedź”: lista domów, znajomi na początku w złotych ramkach. Jedno kliknięcie i stoisz przed domem tego gracza. Gość tylko ogląda.
+- **Portal „Osada graczy” na pomoście w Porcie** (`Portals`, `Doorway`). Wchodzi się w niego i stoi się przed własnym domem. Kto nie ma jeszcze domu, staje przed działką, na której może go postawić.
+- „Powrót do domu” na pasku (klawisz 5): przytrzymany prawy przycisk zabiera do domu z każdego miejsca na morzu. Przed własnym domem ten sam klik otwiera okno „Mój dom”.
+- Gospodarz osady stoi przy pomoście na każdej wyspie i na rynku osady (`Market.HOSTS`). Jego okno „Mój dom” ma po prawej przycisk z domkiem.
+- Komenda `/lowisko dom`, a w osadzie portal „Mój dom” na rynku.
+- `/lowisko odwiedz` albo przycisk „Odwiedź”: lista domów, znajomi na początku w złotych ramkach. Jedno kliknięcie i stoisz przed domem tego gracza. Gość tylko ogląda: po kliknięciu w cudze akwarium widzi, jakie ryby w nim pływają i ile zarabiają (`GuestWindow`).
 - `/lowisko rynek`: prosto na rynek osady, tam gdzie wszyscy się spotykają.
-- Z powrotem: `/lowisko port` albo przycisk z drzwiami „Wróć do portu” w oknie „Mój dom”. Działa z każdego miejsca osady, a przy pierwszej wizycie gra sama to podpowiada na czacie (`Homes.wayOut`). Kto w osadzie zajrzy na mapę morza, widzi przy bramie zieloną chorągiewkę „Jesteś w osadzie”.
 
-**Osada** (`Lagoon`, `Plot`, `PlotPool`)
+**Jak stamtąd wyjść**
+
+- Portal „Do portu” na rynku, zaraz obok miejsca, w którym się staje.
+- Łódką spod domu: kto przepłynie za tablicę „MORZE”, jest na otwartym morzu koło Portu.
+- `/lowisko port` albo przycisk z drzwiami „Wróć do portu” w oknie „Mój dom”. Działa z każdego miejsca osady, a przy pierwszej wizycie gra sama to podpowiada na czacie (`Homes.wayOut`).
+
+**Osada** (`Lagoon`, `Plot`)
 
 - Miasteczko na ciepłej lagunie daleko na wschód od starego morza: 50 działek w dwóch rzędach, a w środku port i rynek. 16 domów stoi przy samym porcie, 34 przy drugiej, zewnętrznej ulicy na palach. Pierwsza osada ma środek w x=4096, z=0, każda następna jest 640 kratek dalej. Gdy zabraknie miejsca, otwiera się sama, więc zmieści się każdy.
-- Rynek (`Square`, `Serpent`): fontanna z kamiennym Lewiatanem, stragany wszystkich sprzedawców, tawerna, ognisko, dwie tablice (`Boards`: na lewej na zmianę pięć najlepszych akwariów osady, wspólny połów tygodnia i wielkie chwile, na prawej następny event). Na każdej ławce, stołku i pniu można usiąść prawym przyciskiem (`Benches`), jest ponad 100 miejsc. Po osadzie chodzi się o 30% szybciej, bo jest duża.
+- Rynek (`Square`, `Serpent`): fontanna z kamiennym Lewiatanem, stragany wszystkich sprzedawców, tawerna, ognisko, dwie tablice (`Boards`: na lewej na zmianę pięć najlepszych akwariów osady, wspólny połów tygodnia i wielkie chwile, na prawej następny event). Pośrodku stoi drogowskaz z pięcioma strzałkami (`Signs.ARROWS`). Na każdej ławce, stołku i pniu można usiąść prawym przyciskiem (`Benches`), jest ponad 100 miejsc. Po osadzie chodzi się o 30% szybciej, bo jest duża.
 - Na rogach (`Corners`) są cztery miejsca na spacer: latarnia, ogród, wrak i plaża.
-- Działka nie jest na stałe. Kto wchodzi do gry, dostaje wolną, najbliżej znajomego, który już tam mieszka, a jego zapisany dom staje na niej od nowa. Trzy minuty po wyjściu działka wraca do puli, chyba że ktoś ją właśnie ogląda. Na wolnej działce stoi jedna z pięciu małych scenek (`Vacant`), żeby osada z kilkoma domami nie była pusta. W osadzie, w której nikogo nie ma, nic nie działa i nic nie obciąża serwera.
+- Na wolnej działce stoi jedna z pięciu małych scenek (`Vacant`), żeby osada z kilkoma domami nie była pusta. W osadzie, w której nikogo nie ma, nic nie działa i nic nie obciąża serwera.
+- Kto wpadnie do wody, z której nie da się wyjść, staje na najbliższym suchym miejscu, za domami na pomoście najbliższego domu (`Edge`, `Homes.jetty`).
 - Łowi się tam ryby z Portu. Stare morze się nie zmieniło.
 
-**Port osady** (`Marina`, `Berth`, `Moorings`, `Pilot`)
+**Działki** (`PlotPool`, `PlotBook`, okna `PlotsWindow` i `PlotWindow`)
 
-- 54 miejsca na łódki: jedno na każdy dom i cztery dla gości. Numer miejsca to numer domu, a miejsca są dobrane tak, żeby droga do domu była krótka. Gość dostaje miejsce, którego nikt teraz nie potrzebuje.
-- Zaraz po wpłynięciu gra pokazuje „Twoje miejsce: 7”, strzałkę z odległością, słup zielonego światła, ramkę na wodzie i zielone światełka na trasie. Widzą to tylko osoby z tej łódki (`Marks`), więc 50 łódek naraz nie miesza się nikomu.
-- Przy samym miejscu łódka wpływa sama, rufą do nabrzeża (`Glide`), i wysadza wszystkich na ląd. Kapitan widzi potem przez chwilę złoty słup światła nad własnym domem i strzałkę „Twój dom, nr 7”.
-- Kto puści klawisze na ponad trzy sekundy, tego łódka dowiezie sama. Łódka, z której wysiadł kapitan, też wraca na swoje miejsce.
-- Kliknięcie łódki na pasku z dowolnego miejsca w osadzie przenosi na nabrzeże przy własnym miejscu, a kliknięcie łódki wsadza do niej. **W** odpływa, a dziób zawsze patrzy na wolną wodę.
-- Brama „Port Latarnia” wypuszcza na otwartą wodę na zachód od Portu, dziobem w stronę wysp (`Gates`). Dawniej łódka lądowała między bramą a skrajem mapy i pierwsze W prowadziło w ścianę.
+- **Kto ma dom, ma swoją działkę na stałe**, także gdy nie gra. Jego dom stoi, świeci i zarabia u niego dalej. Zwalnia się dopiero po 30 dniach bez wejścia do gry (`PlotPool.LAPSE`), a sam dom, ryby i skarby zostają wtedy zapisane i stają na nowej działce, gdy gracz wróci.
+- **Zamieszkać można na każdej wolnej działce.** „Odwiedź”, a potem „Działki” pokazuje mapkę osady i numery wolnych. Kliknięty numer stawia gracza przed tą działką, a tam wystarczy kliknąć tabliczkę. Można też po prostu przejść się ulicą i kliknąć tabliczkę tam, gdzie się podoba.
+- Przeprowadzka jest za darmo, raz na 10 minut (`Homes.REST`). Dom razem z rybami i skarbami buduje się od nowa na oczach właściciela, a stara działka jest od razu wolna.
+- Kto nie ma jeszcze domu, dostaje działkę tylko na próbę: obok znajomego, a jak go tam nie ma, to blisko rynku i łódki. Trzy minuty po wyjściu z gry (`Homes.STAY`) wraca ona do puli.
+- Kto gdzie mieszka, leży w `plugins/MchostingLowisko/dzialki.json`. Pełny reset kasuje ten plik (`ResetPlan`).
+
+**Łódki w osadzie** (`Marina`, `Berth`, `Moorings`, `Pilot`)
+
+- Każdy z 34 domów w drugim rzędzie ma z tyłu własny pomost, a przy nim swoją łódkę. 16 domów przy porcie ma swoje miejsca w basenie, te z najkrótszą drogą do domu. W basenie jest jeszcze 38 miejsc dla gości.
+- **Wsiadasz i trzymasz W.** Kilka długości łódki dalej wisi tablica „MORZE” (`Lanes`, 17,3 kratki od pomostu, `Berth.LINE`), a za nią łódka jest już na otwartym morzu koło Portu, dziobem w stronę wysp. Płynie dalej z tą samą prędkością. Obok wiszą dwie mniejsze tablice, bo żagiel zasłania środkową.
+- Kto się rozmyśli, naciska Shift: cała załoga stoi pod domem, a łódka sama wraca na swoje miejsce (`Pilot.back`). Tak samo wraca łódka, z której wyszedł kapitan.
+- Kliknięcie łódki na pasku z dowolnego miejsca w osadzie przenosi na brzeg przy własnym miejscu, a kliknięcie łódki wsadza do niej.
 
 **Dziesięć etapów** (`Stage`, wygląd w `Hut`, `Manor` i `Palace`)
 
@@ -849,20 +877,28 @@ Każdy gracz ma własny dom na morzu, a w nim akwarium. Ryby wpuszczone za szyb�
 | 9. Zamek na wodzie | 800 000 | 26 | 16 | 2 h 40 min | 10,1 h |
 | 10. Pałac na wodzie | 1 200 000 | 30 | 20 | 3 h | 11,4 h |
 
-Dom buduje się na oczach gracza w cztery i pół sekundy, od dołu do góry, z kurzem i stukaniem (`Mason`). Od etapu 3 da się wejść do środka. Czas w ostatniej kolumnie policzyła próba `HomeSim` na zwykłym graczu, który kupuje też wędki i łódki. Wynik zapisuje się w `lowisko/build/rozwoj/dom.txt`.
+Dom buduje się na oczach gracza w cztery i pół sekundy, od dołu do góry, z kurzem i stukaniem (`Mason`). **Do każdego da się wejść**, a ryby widać także od środka. Im wyższy etap, tym więcej jest w domu: stół, łóżko, regały, ława przed akwarium, od etapu 4 schody na piętro i balkon (`Winding`, `HouseTest` sprawdza, że da się tam dojść). Czas w ostatniej kolumnie policzyła próba `HomeSim` na zwykłym graczu, który kupuje też wędki i łódki. Wynik zapisuje się w `lowisko/build/rozwoj/dom.txt`.
 
 **Akwarium** (`Aquarium`, `Tank`, `TankShow`, okno `TankWindow`)
 
-- Kliknij szybę własnego domu albo przycisk „Akwarium”. Po lewej ryby z plecaka, po prawej woda, kliknięcie przenosi rybę. Przycisk „Najlepsze” sam wybiera te, które razem zarabiają najwięcej.
+- Kliknij szybę własnego domu (także z ulicy, do 14 kratek, `Knock`) albo przycisk „Akwarium”. Z domkiem albo dzwonem w ręce szyba nie reaguje, bo te rzeczy robią to, co mają napisane. Po lewej ryby z plecaka, po prawej woda, kliknięcie przenosi rybę. Przycisk „Najlepsze” sam wybiera te, które razem zarabiają najwięcej.
 - Ryba zarabia na sekundę: zwykła 0,10, niezwykła 0,15, rzadka 0,23, epicka 0,35, legendarna 0,52, mityczna 0,80 muszelki. Ryby z dalszych wysp dają do 60% więcej, mutacje od 20% (Błyszcząca) do 80% (Widmowa) więcej. Pełny pałac daje zwykle od 8 do 20 muszelek na sekundę.
 - To od 7 do 25% tego, co ten sam gracz zarabia łowieniem. Łowienie ma zostać najważniejsze, pilnuje tego `HomeSimTest`.
 - Kto zostawi włączoną grę i odejdzie, zarabia tak samo, jakby wyszedł: najwyżej przez tyle, ile dom zbiera bez niego (`Aquarium.earn`).
 - Najcenniejsza ryba pływa zawsze tuż za szybą na wysokości oczu, a rzadkie są większe.
 - Po powrocie do gry: „Twoje rybki zarobiły …”.
 
+**Turyści** (`Sightseers`, `Tourists`, `Terrace`, `Walkway`)
+
+- Dwanaście postaci (`Tourist`, skórki i rzeczy w `resourcepack/lowisko_tourists.py`): marynarz, babcia, nurek, chłopiec z balonem… Wychodzą z portalu, spacerują po rynku, stają przed akwariami, komentują ryby po imieniu i wracają do portu.
+- **Im więcej zarabiają ryby w domu, tym więcej osób przed nim stoi**: jedna od pierwszej ryby, dwie od 0,7 muszelki na sekundę, trzy od 2, cztery od 5, pięć od 12, sześć od 25, siedem od 50, osiem od 90 (`Sightseers.GUESTS`).
+- Zarobek akwarium to ich bilety. Nad głową turysty, który zapłacił, wylatuje „+28 muszelek”, i to są dokładnie te muszelki, które dom i tak by zarobił. Na tabliczce przed domem pisze, ile osób teraz patrzy.
+- Kliknięty odwraca się i mówi coś śmiesznego.
+- **Żeby nie obciążali gry:** w osadzie jest ich najwyżej 40, niezależnie od liczby domów, a po rynku spaceruje najwyżej 8. Gracz widzi najbliższych szesnastu, do 44 kratek. Gdzie nikogo nie ma, nikt nie chodzi. Drogi po ulicach są policzone raz (`Paths`, `Walkway`).
+
 **Skarby** gracza stoją na postumentach w domu. Na tabliczce przed domem widać, czyj jest, ile ma ryb i ile zarabia.
 
-**Dużo domów naraz.** Całe akwarium (wszystkie ryby, szyba i skarby) widzi tylko ten, kto stoi do 30 kratek od niego. Do 64 kratek widać dziesięć ryb, które ruszają się rzadziej, a dalej sam dom (`TankShow`). Łódka przy nabrzeżu tylko lekko się kołysze i wysyła to raz na sekundę. Co stoi na działce, jest zapisane w kawałkach świata (`Yard`), więc po restarcie gra nie musi sprawdzać osady klocek po klocku. Dlatego po każdej zmianie wyglądu domu albo wolnej działki trzeba podnieść `House.LOOK`; pilnuje tego `HouseTest`.
+**Dużo domów naraz.** Całe akwarium (wszystkie ryby, szyba i skarby) widzi tylko ten, kto stoi do 30 kratek od niego. Do 64 kratek widać dziesięć ryb, które ruszają się rzadziej, a dalej sam dom (`TankShow`). Łódka przy pomoście tylko lekko się kołysze i wysyła to raz na sekundę. Co stoi na działce, jest zapisane w kawałkach świata (`Yard`), więc po restarcie gra nie musi sprawdzać osady klocek po klocku. Dlatego po każdej zmianie wyglądu domu albo wolnej działki trzeba podnieść `House.LOOK`; pilnuje tego `HouseTest`.
 
 ## Zamówienia w tawernie
 
@@ -900,9 +936,11 @@ Zwykła godzina gry to około 4 linijek na czacie (`Calls`, `Cheers`). Napisy cz
 
 Każdy sprzedawca ma własną postać, która coś robi: Rybak w czerwonej czapce podrzuca rybę, a ona pluje mu wodą w twarz, Wędkarzowi z wędkami na plecach ryba wygląda z kosza (jak powstają: [postacie.md](postacie.md)). Napis nad głową nigdy nie wchodzi w dach straganu: `Nameplate` sprawdza prawdziwe kształty klocków i gdy nad głową nie ma miejsca, wysuwa go przed daszek. Pilnuje tego `NameplateTest` dla każdego stoiska na morzu i w osadzie.
 
+**Duże okrągłe szyldy** (`Signs`, rysuje je `resourcepack/lowisko_signs.py`) wiszą nad każdym sprzedawcą: ryba, wędka, łódka, domek, książka, kotwica, a pod obrazkiem jedno lub dwa słowa. Widać je z ponad stu kratek, więc nikogo nie trzeba szukać. Szyld wisi tak wysoko, żeby nie wchodził w dach ani w drzewo (`SignsTest`).
+
 Okna z cenami same liczą muszelki na nowo (`Refresh`). Guzik kupowania (`Window.buys`) jest zielony z ceną, gdy muszelek starcza. Gdy brakuje, jest szary, a po najechaniu pisze, ile jeszcze („Brakuje jeszcze 1 300 muszelek”). Gdy w tym czasie zacznie wystarczać na coś z półki, słychać cichy dzwonek i guzik zmienia się bez klikania.
 
-Rybak skupuje ryby (`NetWindow`), sprzedaje plecaki (`BagWindow`) i zanęty (`GroundbaitWindow`), wędkarz sprzedaje wędki, przynętę i też zanęty (`RodWindow`, `LureWindow`), szkutnik łódki i ulepszenia, a obok maluje się łódkę (`BoatWindow`, `PaintWindow`), kronikarz pokazuje album (`AlbumWindow`), ten sam, co w [ekwipunku](#ekwipunek). Pirat na tratwie sprzedaje mapy skarbów (`PirateWindow`), a Gospodarz osady na pomoście w Porcie prowadzi do własnego domu (`HomeWindow`). Wszyscy oprócz Pirata mają też stragany na rynku każdej osady, w której ktoś jest (`Market`), a w tawernie obok gotuje Karczmarz (`TavernWindow`). Tablica z boku (`Panel`) pokazuje, ile jest ryb i ile się zmieści, co tu bierze, i podpowiada następny cel. Droższej rzeczy, na którą nie stać, sklep nie chowa: pisze na czerwono, ile muszelek jeszcze brakuje. Pierwsze pięć zadań (`Tasks.First`) uczy gry: złów 3 ryby, sprzedaj ryby, wypłyń na morze (za to 3 porcje Okruszków), rzuć zanętę, odkryj 7 gatunków (za to Wędka Bambusowa).
+Rybak skupuje ryby (`NetWindow`), sprzedaje plecaki (`BagWindow`) i zanęty (`GroundbaitWindow`), wędkarz sprzedaje wędki, przynętę i też zanęty (`RodWindow`, `LureWindow`), szkutnik łódki i ulepszenia, a obok maluje się łódkę (`BoatWindow`, `PaintWindow`), kronikarz pokazuje album (`AlbumWindow`), ten sam, co w [ekwipunku](#ekwipunek). Pirat na tratwie sprzedaje mapy skarbów (`PirateWindow`), a Gospodarz osady przy pomoście każdej wyspy prowadzi do własnego domu (`HomeWindow`). Wszyscy oprócz Pirata mają też stragany na rynku każdej osady, w której ktoś jest (`Market`), a w tawernie obok gotuje Karczmarz (`TavernWindow`). Tablica z boku (`Panel`) pokazuje, ile jest ryb i ile się zmieści, co tu bierze, i podpowiada następny cel. Droższej rzeczy, na którą nie stać, sklep nie chowa: pisze na czerwono, ile muszelek jeszcze brakuje. Pierwsze pięć zadań (`Tasks.First`) uczy gry: złów 3 ryby, sprzedaj ryby, wypłyń na morze (za to 3 porcje Okruszków), rzuć zanętę, odkryj 7 gatunków (za to Wędka Bambusowa).
 
 Kto stoi na wyspie i nie wie, co dalej, ma nad paskiem jedną linijkę (`Signpost`): najpierw jak zarzucić wędkę, potem strzałkę „Rybak 52 m”, potem jak wziąć łódkę i kto zabierze do tawerny. Znikają same, gdy przestają być potrzebne. Nowi gracze stają na pomoście obok siebie, a nie w sobie (`LowiskoPlugin.arrival`).
 
@@ -916,7 +954,7 @@ Ryby z danej wyspy biorą tylko u tych, którzy tę wyspę już odkryli (stanęl
 
 Świat `lowisko_morze_v3` powstaje z kodu przy starcie serwera. `Sea` zna wszystkie wyspy, a każda wyspa (`Isle`) podaje swój ląd, budynki, przystań, sprzedawców i miejsca do odkrycia. Po zmianie lądu albo budynków podnieś numer w nazwie świata w `Sea`, bo gotowe kawałki świata nie budują się same od nowa. Postęp graczy i ich domy są zapisane osobno. Numer 2 przyniósł nowy Rozbity Kuter, Skalny Łuk z ławką na górze i Wyspę Rozbitka z żaglem SOS. Numer 3 powiększył morze i dodał [przystanie na obrzeżach](#przystanie-na-obrzeżach). Pod wulkanem i w grotach `Sea.floor` to szczyt skały, więc o głębokość pytaj bloki świata.
 
-Osady graczy leżą w tym samym świecie, daleko na wschód (od x=3776), i powstają dopiero wtedy, gdy ktoś do nich wpłynie. Domy stawia i zmienia gra (`Mason`), więc wygląd domu można zmienić bez nowego świata. Zmiana samej osady (`Lagoon` i wszystko, co ona rysuje) wymaga przesunięcia `Lagoon.FIRST` dalej na wschód albo podniesienia numeru świata. Tak było z pierwszymi, mniejszymi osadami na 12 działek: ich kawałki zostały między x=768 a 3776 i nikt tam już nie trafia.
+Osady graczy leżą w tym samym świecie, daleko na wschód (od x=3776), i powstają dopiero wtedy, gdy ktoś do nich wejdzie. Domy stawia i zmienia gra (`Mason`), więc wygląd domu można zmienić bez nowego świata. Zmiana samej osady (`Lagoon` i wszystko, co ona rysuje) wymaga przesunięcia `Lagoon.FIRST` dalej na wschód albo podniesienia numeru świata. Tak było z pierwszymi, mniejszymi osadami na 12 działek: ich kawałki zostały między x=768 a 3776 i nikt tam już nie trafia.
 
 ## Paczka zasobów
 
@@ -929,8 +967,8 @@ Skrypty uruchamiaj w tej kolejności, bo późniejsze korzystają z gotowych mod
 5. `python3 resourcepack/lowisko_events.py`: rzeczy z eventów (galeon, ogień, mewy, złote ryby, gwiazdy, wir, słupy światła), kółka zanęt i ptaków oraz srebrne ryby, wszystkie z jedną paletą. Głębokość i szerokość leja są zapisane i tu, i w `Funnel.java`; muszą być takie same. Kolory słabsze niż 26 z 255 gra pomija, więc nie ma sensu ich rysować.
 6. `python3 resourcepack/lowisko_race.py`: bramki, boje, strzałki i medale wyścigów oraz chorągiewka na spławik.
 7. `python3 resourcepack/lowisko_map.py`: znaki na mapie, okna i ikony, także drzewko (`lowisko_skills.py`), mewa i Złota Rybka (`lowisko_charms.py`), przynęty (`lowisko_lures.py`), plecaki, zanęty i sprzęt do rzucania (`lowisko_bait.py`) oraz skarby, skrzynia i korona (`lowisko_treasure.py`).
-8. `python3 resourcepack/lowisko_home.py`: obrazki domów, słup i baner bramy. Ten sam skrypt mierzy modele ryb i to, gdzie dłoń łapie ogon, i zapisuje `lowisko_rozmiary.txt`, więc trzeba go puścić po dodaniu nowych ryb.
-9. Walka z lepszą rybą: `python3 resourcepack/lowisko_hol.py` (znaki, pierścienie i pasek jako czcionka `lowisko_hol`; liczby takie same jak w `TussleBar.java`), `python3 resourcepack/lowisko_twin.py` (części sobowtóra i wędki pocięte na pięć kawałków, żeby się zginały; po `lowisko_rods.py`), `python3 resourcepack/lowisko_skin.py` (rybak w żółtym płaszczu dla graczy bez skina).
+8. `python3 resourcepack/lowisko_home.py`: obrazki domów, portale, tablice „MORZE”, a razem z nim szyldy i drogowskaz (`lowisko_signs.py`), turyści (`lowisko_tourists.py`) i mapka działek (`lowisko_plots.py`). Turkusowe wiry w portalach robi `hub_portals.py`, tak jak w hubie. Ten sam skrypt mierzy modele ryb i to, gdzie dłoń łapie ogon, i zapisuje `lowisko_rozmiary.txt`, więc trzeba go puścić po dodaniu nowych ryb.
+9. Walka z lepszą rybą: `python3 resourcepack/lowisko_hol.py` (znaki, pierścienie i pasek jako czcionka `lowisko_hol`; liczby takie same jak w `TussleBar.java`), `python3 resourcepack/lowisko_twin.py` (części sobowtóra i wędki pocięte na pięć kawałków, żeby się zginały; po `lowisko_rods.py`), `python3 resourcepack/lowisko_skin.py` (rybak w żółtym płaszczu dla graczy bez skina). Tu też `python3 resourcepack/lowisko_dial.py`: licznik prędkości jako czcionka `lowisko_licznik` (liczby takie same jak w `Dial.java`).
 10. `python3 resourcepack/lowisko_boats_stands.py`: gdzie na każdej łódce może stanąć postać, którędy tam wbiega, skąd patrzy kamera i co łódka zasłania z każdego siedzenia (`miejsca.json`). Puść po każdej zmianie modelu łódki.
 11. `python3 resourcepack/lowisko_trophies.py`: trofea, czaszki i ich miejsca na łódkach, razem z miejscami zwierzaków (`trofea.json`). Miejsce zwierzaka nie może zasłaniać widoku kapitanowi, a trofea nie mogą wchodzić w kadłub. Też puść po zmianie modelu łódki.
 12. `python3 resourcepack/lowisko_animals.py`: zwierzaki, to, na czym dryfują, i `zwierzaki.json` (gdzie się zgina szyja i ogon).
@@ -948,7 +986,7 @@ Trzy zasady dla każdego nowego modelu:
 
 Małe ikony ryb do okien używają tych samych modeli, które pływają w wodzie. Skarb `lowisko/skarb_<id>` stoi na dole swojego bloku i patrzy na południe, więc można go postawić na postumencie.
 
-Modele przedmiotów używają tylko małych palet, bo wspólny obrazek przedmiotów jest prawie pełny (`ItemAtlasTest`). Dźwięki: `resourcepack/lowisko_sfx.py`, opis w [lowisko-dzwieki.md](lowisko-dzwieki.md).
+Modele przedmiotów używają tylko małych palet, bo wspólny obrazek przedmiotów jest prawie pełny (`ItemAtlasTest`). Dźwięki: `resourcepack/lowisko_sfx.py`, silniki i żagle w `resourcepack/lowisko_engines.py`, opis w [lowisko-dzwieki.md](lowisko-dzwieki.md).
 
 ## Ile to kosztuje serwer
 

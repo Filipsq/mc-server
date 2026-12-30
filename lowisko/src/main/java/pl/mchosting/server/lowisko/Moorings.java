@@ -7,11 +7,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.IntPredicate;
 
 /**
- * Who has which berth in the harbours of the settlements right now. Everybody with a house there finds the berth with the number of
- * the house free, unless the harbour was so full that a guest had to take it.
+ * Who has which berth in the settlements right now. Everybody with a house there has the one with the number of the house, and
+ * nobody else ever gets it; guests get one of those for guests.
  */
 final class Moorings {
 
@@ -24,11 +23,10 @@ final class Moorings {
      * Gives a boat its berth; the one it has in this settlement already stays.
      *
      * @param own the number of the captain's house in this settlement, or -1
-     * @param wanted whether the house with a number belongs to somebody who may come: guests get such a berth last
      * @param x where the boat is, from the middle of the settlement
-     * @return nothing if the harbour is full
+     * @return nothing if there are too many guests
      */
-    Optional<Berth> take(UUID captain, int settlement, int own, IntPredicate wanted, double x, double z) {
+    Optional<Berth> take(UUID captain, int settlement, int own, double x, double z) {
         Place before = places.get(captain);
         if (before != null && before.settlement == settlement) {
             return Optional.of(before.berth);
@@ -40,11 +38,12 @@ final class Moorings {
                 taken.add(place.berth.number());
             }
         }
-        Optional<Berth> berth = Marina.BERTHS.stream()
-                .filter(free -> !taken.contains(free.number()))
-                .min(Comparator.<Berth>comparingInt(
-                                free -> free.number() == own ? 0 : wanted.test(free.number()) ? 2 : 1)
-                        .thenComparingDouble(free -> Math.hypot(free.laneX() - x, free.laneZ() - z)));
+        Optional<Berth> berth = own >= 0
+                ? Optional.of(Marina.BERTHS.get(own))
+                : Marina.BERTHS.stream()
+                        .skip(Plot.PLACES)
+                        .filter(free -> !taken.contains(free.number()))
+                        .min(Comparator.comparingDouble(free -> Math.hypot(free.x() - x, free.z() - z)));
         berth.ifPresent(found -> places.put(captain, new Place(settlement, found)));
         return berth;
     }

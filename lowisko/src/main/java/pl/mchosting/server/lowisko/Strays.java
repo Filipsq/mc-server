@@ -717,7 +717,7 @@ final class Strays implements Part, Listener {
                     .say(
                             player,
                             "<#ffc93c><b>" + animal.label + " ×" + journal.companions.count(animal),
-                            "<white>Zapasowe zwierzaki możesz wymieniać z innymi",
+                            "<white>Zapasowe wymienisz z innymi",
                             70,
                             Cheers.Size.BIG);
         }

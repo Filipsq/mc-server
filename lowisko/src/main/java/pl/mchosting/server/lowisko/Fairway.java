@@ -16,8 +16,8 @@ final class Fairway {
     enum Goal {
         /** The open sea near the port, where the big fish of the port are. */
         SEA,
-        /** Through the gate of the settlements. */
-        GATE
+        /** Back to the pier of the port. */
+        PIER
     }
 
     /** The first way of everybody, between buoys: from the boat at the pier around its head and the rocks to the good fish. */
@@ -31,17 +31,15 @@ final class Fairway {
             .map(dock -> new Paths.Point(dock.boatX(), dock.boatZ()))
             .orElseThrow();
 
-    /** Good places to fish near the port: at the end of the first way, right before whoever comes out of the gate, and in the south. */
+    /** Good places to fish near the port: at the end of the first way, before whoever comes from a settlement, and in the south. */
     private static final List<Paths.Point> SEAS =
             List.of(OUT.getLast(), new Paths.Point(-134, 49), new Paths.Point(-50, 136));
 
     /** So near to the first way one is still on it. */
     private static final double ON_IT = 14;
 
-    /** So far before a gate one should look straight at it, and so far behind it the way ends. */
-    private static final double BEFORE = 16;
-
-    private static final double BEHIND = 8;
+    /** So near to the pier nothing is in the way any more. */
+    private static final double BESIDE = 18;
 
     private Fairway() {}
 
@@ -72,10 +70,6 @@ final class Fairway {
         }
 
         private static boolean floats(Sea sea, int x, int z) {
-            // A gate is no land, but whoever passes it on the way to somewhere else is suddenly in a settlement.
-            if (Math.abs(x + 0.5 - Gates.PORT_X) < 1 && Math.abs(z + 0.5 - Gates.PORT_Z) < Gates.HALF) {
-                return false;
-            }
             String water = sea.at(x, Sea.LEVEL, z);
             boolean floats = water.equals("water") || water.equals("seagrass");
             for (int y = 1; y <= HIGH; y++) {
@@ -109,7 +103,7 @@ final class Fairway {
 
     /** The corners of a way as in {@link Paths#way}. */
     static List<Paths.Point> way(Paths.Point from, Goal goal) {
-        return goal == Goal.GATE ? toGate(from) : toSea(from);
+        return goal == Goal.PIER ? toPier(from) : toSea(from);
     }
 
     private static List<Paths.Point> toSea(Paths.Point from) {
@@ -136,18 +130,19 @@ final class Fairway {
         return next;
     }
 
-    /** Straight through between the poles, from the side where one is. */
-    private static List<Paths.Point> toGate(Paths.Point from) {
-        int side = from.x() < Gates.PORT_X ? -1 : 1;
-        Paths.Point before = new Paths.Point(Gates.PORT_X + side * BEFORE, Gates.PORT_Z);
+    /** To where the first way begins and back on it, because right beside the pier there is no room for detours. */
+    private static List<Paths.Point> toPier(Paths.Point from) {
         List<Paths.Point> way = new ArrayList<>();
-        if (Math.abs(from.x() - Gates.PORT_X) > BEFORE || Math.abs(from.z() - Gates.PORT_Z) > Gates.HALF) {
-            way.addAll(Water.PATHS.way(from, before));
-            if (way.isEmpty()) {
+        if (Paths.aside(from, PIER, OUT) < ON_IT) {
+            way.addAll(OUT.subList(0, next(from)).reversed());
+        } else if (from.away(PIER.x(), PIER.z()) > BESIDE) {
+            List<Paths.Point> there = Water.PATHS.way(from, OUT.getFirst());
+            if (there.isEmpty()) {
                 return List.of();
             }
+            way.addAll(there);
         }
-        way.add(new Paths.Point(Gates.PORT_X - side * BEHIND, Gates.PORT_Z));
+        way.add(PIER);
         return List.copyOf(way);
     }
 }

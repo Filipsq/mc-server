@@ -31,7 +31,7 @@ final class TourTest {
     /** What is right here, or wherever the player has left it. */
     private static final Set<Tour.Goal> ANYWHERE = EnumSet.of(Tour.Goal.HERE, Tour.Goal.BOAT);
 
-    private static final Set<Tour.Goal> OUTSIDE = EnumSet.of(Tour.Goal.HOST, Tour.Goal.GATE, Tour.Goal.SEA);
+    private static final Set<Tour.Goal> OUTSIDE = EnumSet.of(Tour.Goal.PORTAL, Tour.Goal.PIER, Tour.Goal.SEA);
 
     private static List<Course.Step> steps() {
         return Arrays.stream(Course.Step.values())
@@ -79,6 +79,11 @@ final class TourTest {
 
     private static Tour.View view(Course.Now now, int hand) {
         return seen(now, Tour.Page.NONE, hand, Tour.Lies.FREE, Tour.Own.AWAY, false, false, false, true, 200);
+    }
+
+    /** Right where the arrows have led. */
+    private static Tour.View near(Course.Now now) {
+        return seen(now, Tour.Page.NONE, 0, Tour.Lies.FREE, Tour.Own.AWAY, false, false, true, true, 200);
     }
 
     private static Tour.View window(Tour.Page page) {
@@ -186,7 +191,7 @@ final class TourTest {
                 wrong.add(one[0] + " " + view + " -> " + goal);
             }
             // On foot nobody follows arrows on the water, and in a boat nobody those on the streets.
-            boolean water = goal == Tour.Goal.GATE || goal == Tour.Goal.SEA || goal == Tour.Goal.OUT;
+            boolean water = goal == Tour.Goal.PIER || goal == Tour.Goal.SEA || goal == Tour.Goal.OUT;
             if (goal != Tour.Goal.HERE && water != view.now().aboard()) {
                 wrong.add(one[0] + " " + view + " -> " + goal);
             }
@@ -231,11 +236,13 @@ final class TourTest {
     @Test
     void toTheFirstHouse() {
         Journal journal = at(Course.Step.OSADA);
-        says("Płyń do bramy „Osada graczy”", Tour.Goal.GATE, journal, Course.Step.OSADA, view(SEA, 0));
-        says("Idź do Gospodarza po dom", Tour.Goal.HOST, journal, Course.Step.OSADA, view(PORT, 0));
+        says("Płyń do pomostu w Porcie", Tour.Goal.PIER, journal, Course.Step.OSADA, view(SEA, 0));
+        says("Naciśnij Shift i wysiądź", Tour.Goal.PIER, journal, Course.Step.OSADA, near(SEA));
+        says("Idź do portalu „Osada graczy”", Tour.Goal.PORTAL, journal, Course.Step.OSADA, view(PORT, 0));
+        says("Wejdź w portal", Tour.Goal.PORTAL, journal, Course.Step.OSADA, near(PORT));
         journal = at(Course.Step.DOM);
         says(
-                "Płyń za zielonymi światłami",
+                "Łódka wraca pod Twój dom",
                 Tour.Goal.HERE,
                 journal,
                 Course.Step.DOM,
@@ -318,8 +325,8 @@ final class TourTest {
                 assertTrue(words.startsWith("Obróć się! ") && words.length() <= LONGEST, words);
             }
         }
-        assertEquals("Obróć się! Gospodarz jest obok", Tour.turn(Tour.Goal.HOST, true));
-        assertEquals("Obróć się! Strzałki są z tyłu", Tour.turn(Tour.Goal.HOST, false));
+        assertEquals("Obróć się! Portal jest obok", Tour.turn(Tour.Goal.PORTAL, true));
+        assertEquals("Obróć się! Strzałki są z tyłu", Tour.turn(Tour.Goal.PORTAL, false));
         assertEquals("Obróć się! Strzałki są z tyłu", Tour.turn(Tour.Goal.SEA, true));
     }
 
@@ -344,7 +351,7 @@ final class TourTest {
         Journal journal = at(Course.Step.WYPRAWA);
         says("Karczmarz chce 5 ryb z Portu", Tour.Goal.HERE, journal, Course.Step.WYPRAWA, window(Tour.Page.TAVERN));
         says("Złów ryby na zupę: klawisz 3", Tour.Goal.HERE, journal, Course.Step.WYPRAWA, view(SETTLEMENT, 0));
-        says("Trzymaj W i płyń za strzałkami", Tour.Goal.OUT, journal, Course.Step.WYPRAWA, view(HARBOUR, 2));
+        says("Trzymaj W, tam jest morze!", Tour.Goal.OUT, journal, Course.Step.WYPRAWA, view(HARBOUR, 2));
         // Just through the gate, and the step is not over yet.
         says("Płyń za strzałkami na morze", Tour.Goal.SEA, journal, Course.Step.WYPRAWA, view(COAST, 2));
         journal = at(Course.Step.ZANETA);
@@ -408,8 +415,8 @@ final class TourTest {
                 Course.Step.ZANETA,
                 with(view(COAST, 0), true, false));
         says(
-                "Płyńcie do bramy „Osada graczy”",
-                Tour.Goal.GATE,
+                "Płyńcie do pomostu w Porcie",
+                Tour.Goal.PIER,
                 at(Course.Step.OSADA),
                 Course.Step.OSADA,
                 with(view(SEA, 0), true, false));

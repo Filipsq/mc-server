@@ -1,87 +1,112 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.Optional;
-import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.Location;
-import org.bukkit.Sound;
-import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 
 /**
- * The voice of a boat: one short sound again and again, faster and higher the faster it goes. All of them are quiet, because the
- * boat is there all the time, and those who only see it sail by hear half of it. While somebody fishes from it there is silence.
+ * The voice of a boat: its engine, its steam or the wind in its sails, and the water along the hull. Each of them is a short run of
+ * sound (resourcepack/lowisko_engines.py) that is started again and again. The end of one fades under the start of the next, so nothing
+ * stops while the boat goes, and the faster it goes, the higher and the louder it is. Those aboard carry the sound with them; to the
+ * others it comes from where the boat is, and dies away with it. While somebody fishes from it there is silence.
  *
- * @param slow ticks from one sound to the next when it hardly moves
- * @param quick the same at full speed
- * @param low the pitch when it hardly moves
+ * @param run ticks after which it repeats as it was made
+ * @param low the pitch when the boat hardly moves
  * @param high the pitch at full speed
+ * @param soft how loud it is when the boat hardly moves
+ * @param loud the same at full speed
  */
-record Engine(Sound sound, int slow, int quick, double low, double high, double volume) {
+record Engine(Sounds.Cue cue, int run, double low, double high, double soft, double loud) {
 
     /** Slower than this part of its speed a boat is silent. */
-    private static final double SILENT = 0.04;
+    static final double SILENT = 0.04;
 
-    /** Others hear it from so many blocks away, and so much of it. */
-    private static final double EARSHOT = 22;
+    /** Like this it sounds while it waits for the start of a race. */
+    static final double IDLE = 0.12;
 
-    private static final double OTHERS = 0.5;
+    /** Those who are not aboard hear nothing of it from so many blocks away. */
+    static final double EARSHOT = 40;
 
-    private static Optional<Engine> of(Vessel vessel) {
+    /** How many times its own speed still makes it higher: with a turbo or in a leap. */
+    private static final double MOST = 1.6;
+
+    /** What drives the boat; nothing if those are oars, or only the waves. */
+    static Optional<Engine> of(Boat boat) {
         return Optional.ofNullable(
-                switch (vessel.boat) {
-                    case PONTON -> new Engine(Sound.BLOCK_NOTE_BLOCK_HAT, 5, 3, 0.5, 0.75, 0.11);
-                    case SKUTER -> new Engine(Sound.BLOCK_NOTE_BLOCK_DIDGERIDOO, 5, 4, 0.8, 1.45, 0.055);
-                    case MOTOROWKA -> new Engine(Sound.BLOCK_NOTE_BLOCK_DIDGERIDOO, 6, 4, 0.5, 0.95, 0.07);
-                    case SCIGACZ -> new Engine(Sound.BLOCK_NOTE_BLOCK_DIDGERIDOO, 5, 3, 0.55, 1.15, 0.07);
-                    case KUTER -> new Engine(Sound.BLOCK_NOTE_BLOCK_BASEDRUM, 7, 4, 0.5, 0.65, 0.1);
-                    case TRAWLER -> new Engine(Sound.BLOCK_NOTE_BLOCK_BASEDRUM, 11, 6, 0.5, 0.56, 0.17);
-                    case PAROWIEC -> new Engine(Sound.BLOCK_FIRE_EXTINGUISH, 18, 10, 0.55, 0.65, 0.05);
-                    // The hum is long: a new one starts when the one before fades.
-                    case PODWODNA -> new Engine(Sound.BLOCK_BEACON_AMBIENT, 50, 40, 0.5, 0.8, 0.16);
-                    default -> null;
+                switch (boat) {
+                    case PONTON -> new Engine(Sounds.Cue.DINGHY, 15, 0.7, 1.2, 0.2, 0.43);
+                    case SKUTER -> new Engine(Sounds.Cue.SCOOTER, 15, 0.6, 1.25, 0.18, 0.42);
+                    case MOTOROWKA -> new Engine(Sounds.Cue.SPEEDBOAT, 15, 0.6, 1.1, 0.22, 0.45);
+                    case SCIGACZ -> new Engine(Sounds.Cue.SPEEDBOAT, 15, 0.65, 1.4, 0.22, 0.47);
+                    case KUTER -> new Engine(Sounds.Cue.DIESEL, 18, 0.8, 1.35, 0.24, 0.45);
+                    case TRAWLER -> new Engine(Sounds.Cue.DIESEL, 18, 0.62, 1, 0.28, 0.5);
+                    case PAROWIEC -> new Engine(Sounds.Cue.STEAM, 24, 0.7, 1.45, 0.32, 0.58);
+                    case PODWODNA -> new Engine(Sounds.Cue.SCREW, 30, 0.75, 1.15, 0.24, 0.44);
+                    case ZAGLOWKA -> new Engine(Sounds.Cue.SAILS, 60, 0.95, 1.2, 0.14, 0.42);
+                    case FREGATA -> new Engine(Sounds.Cue.SAILS, 60, 0.85, 1.05, 0.16, 0.46);
+                    case PIRACKI -> new Engine(Sounds.Cue.SAILS, 60, 0.8, 1, 0.16, 0.48);
+                    case WIDMO -> new Engine(Sounds.Cue.SAILS, 60, 0.62, 0.8, 0.2, 0.52);
+                    case TRATWA, LODZ, SMOCZA -> null;
                 });
     }
 
-    /** Ticks from one sound to the next. */
+    /** The water along the hull: all there is to hear of a boat that nothing else drives. */
+    static Engine water(Boat boat) {
+        return new Engine(Sounds.Cue.HULL, 40, 0.85, 1.2, 0.05, of(boat).isPresent() ? 0.2 : 0.32);
+    }
+
+    /** Ticks from one run to the next. */
     int every(double fast) {
-        return (int) Math.round(slow + (quick - slow) * Math.min(1, fast));
+        return (int) Math.round(run / (low + (high - low) * Math.min(MOST, fast)));
     }
 
-    /** With the turbo it goes higher than at full speed. */
+    /** As high as the run has to be so that it is over exactly on a tick: this is how two of them fit together. */
     double pitch(double fast) {
-        return Math.min(2, low + (high - low) * Math.min(1.6, fast));
+        return (double) run / every(fast);
     }
 
-    /** For every tick of a boat with somebody in it. */
+    double volume(double fast) {
+        return soft + (loud - soft) * Math.min(1, fast);
+    }
+
+    /** What somebody hears of it from so many blocks away. */
+    static double left(double away) {
+        double near = Math.clamp(1 - away / EARSHOT, 0, 1);
+        return near * near;
+    }
+
+    /**
+     * For every tick of a boat with somebody in it.
+     *
+     * @param fast how fast it goes by itself; 1 is its full speed
+     */
     static void hum(Vessel vessel, double fast) {
         if (fast < SILENT) {
-            vessel.hummed = 0;
+            vessel.hums = 0;
+            vessel.splashes = 0;
             return;
         }
-        of(vessel).ifPresent(engine -> {
-            if (--vessel.hummed <= 0) {
-                vessel.hummed = engine.every(fast);
-                double about = 0.98 + ThreadLocalRandom.current().nextDouble() * 0.04;
-                play(vessel, engine.sound, engine.volume, engine.pitch(fast) * about);
-            }
-        });
+        vessel.hums = of(vessel.boat)
+                .map(engine -> engine.next(vessel, fast, vessel.hums))
+                .orElse(0);
+        vessel.splashes = vessel.floats() ? water(vessel.boat).next(vessel, fast, vessel.splashes) : 0;
+        Rattle.hum(vessel, fast);
     }
 
-    /** One pull at the oars of a rowing boat, or one beat of the drum on the long one. */
-    static void stroke(Vessel vessel) {
-        double about = 0.9 + ThreadLocalRandom.current().nextDouble() * 0.2;
-        play(vessel, Sound.ENTITY_BOAT_PADDLE_WATER, 0.35, about);
-        if (vessel.boat == Boat.SMOCZA) {
-            play(vessel, Sound.BLOCK_NOTE_BLOCK_BASEDRUM, 0.3, 0.6);
+    /** @return ticks until the next run, after this one */
+    private int next(Vessel vessel, double fast, int left) {
+        if (left > 0) {
+            return left - 1;
         }
-    }
-
-    private static void play(Vessel vessel, Sound sound, double volume, double pitch) {
         Location middle = vessel.middle();
         for (Player player : middle.getNearbyPlayers(EARSHOT)) {
-            boolean aboard = vessel.aboard(player);
-            player.playSound(
-                    middle, sound, SoundCategory.PLAYERS, (float) (volume * (aboard ? 1 : OTHERS)), (float) pitch);
+            if (vessel.aboard(player)) {
+                Sounds.aboard(player, cue, volume(fast), pitch(fast));
+            } else {
+                double heard = left(player.getLocation().distance(middle));
+                Sounds.passes(player, middle, cue, volume(fast) * heard, pitch(fast));
+            }
         }
+        return every(fast) - 1;
     }
 }

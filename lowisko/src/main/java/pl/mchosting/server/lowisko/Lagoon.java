@@ -79,14 +79,9 @@ final class Lagoon implements Isle {
         return here(x) && Math.hypot(x - middle(number(x)), z) < STEP / 2.0 - 40;
     }
 
-    /** Whether a boat may be there: in the harbour. */
+    /** Whether a boat may be there: in the harbour, or behind a house where one lies. */
     static boolean harbour(int x, int z) {
         return here(x) && Marina.sailed(x - middle(number(x)), z);
-    }
-
-    /** The gate to the port, as x and z: the only way from the harbour to everything else. */
-    static double[] gate(double x) {
-        return new double[] {middle(number(x)) + 0.5, Marina.GATE_Z};
     }
 
     /** The same place in the first settlement. */

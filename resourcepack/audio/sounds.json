@@ -11460,6 +11460,62 @@
       }
     ]
   },
+  "lowisko.lodka_ponton": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/lodka_ponton"
+      }
+    ]
+  },
+  "lowisko.lodka_skuter": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/lodka_skuter"
+      }
+    ]
+  },
+  "lowisko.lodka_motorowka": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/lodka_motorowka"
+      }
+    ]
+  },
+  "lowisko.lodka_diesel": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/lodka_diesel"
+      }
+    ]
+  },
+  "lowisko.lodka_para": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/lodka_para"
+      }
+    ]
+  },
+  "lowisko.lodka_sruba": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/lodka_sruba"
+      }
+    ]
+  },
+  "lowisko.lodka_zagle": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/lodka_zagle"
+      }
+    ]
+  },
+  "lowisko.lodka_kadlub": {
+    "sounds": [
+      {
+        "name": "mchosting:lowisko/lodka_kadlub"
+      }
+    ]
+  },
   "lowisko.morze": {
     "sounds": [
       {

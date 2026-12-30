@@ -59,6 +59,9 @@ final class Cheers implements Part {
     /** Ticks between two titles, so that the first is gone before the next comes. */
     private static final int PAUSE = 8;
 
+    /** The board that had to give way comes back after so many ticks more, and not between two titles. */
+    private static final int BACK = PAUSE + 6;
+
     /** Ticks for the lines in the chat before the next title comes. */
     private static final int READ = 25;
 
@@ -106,6 +109,15 @@ final class Cheers implements Part {
             return false;
         }
         int since = now() - count.from;
+        if (since == 0) {
+            Cheer cheer = count.cheer;
+            game.panel()
+                    .gives(
+                            player,
+                            "<b>+" + Words.shells(cheer.sum),
+                            cheer.last,
+                            cheer.steps * Tally.BEAT + cheer.ticks + BACK);
+        }
         // The first number is already something and not "+0".
         int step = 1 + since / Tally.BEAT;
         if (since % Tally.BEAT == 0) {
@@ -212,6 +224,7 @@ final class Cheers implements Part {
     /** Words that are needed at once: whatever waits here comes when they are gone. */
     void word(Player player, String above, String below, int ticks) {
         Texts.title(player, above, below, ticks);
+        game.panel().gives(player, above, below, ticks + BACK);
         hush(player, ticks + PAUSE);
     }
 
@@ -273,6 +286,7 @@ final class Cheers implements Part {
             return;
         }
         Texts.title(player, cheer.above, cheer.below, cheer.ticks);
+        game.panel().gives(player, cheer.above, cheer.below, cheer.ticks + BACK);
         if (cheer.size == Size.GOLD) {
             // Around the hand and not before the eyes, where the words are.
             Location eye = player.getEyeLocation();

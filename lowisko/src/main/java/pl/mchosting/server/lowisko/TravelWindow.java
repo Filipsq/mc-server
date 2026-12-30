@@ -235,7 +235,7 @@ final class TravelWindow extends Window {
             case LOCKED -> "<gray>Znasz tę wyspę, ale dzwon jeszcze nie.";
             case UNKNOWN ->
                 stop.island == null
-                        ? "<gray>Dom postawisz w osadzie, za bramą w Porcie."
+                        ? "<gray>Dom postawisz w osadzie. Portal jest na pomoście w Porcie."
                         : "<gray>Najpierw dopłyń tam swoją łódką.";
         };
     }

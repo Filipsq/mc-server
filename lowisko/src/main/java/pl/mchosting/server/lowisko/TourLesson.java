@@ -31,11 +31,13 @@ final class TourLesson extends Lesson {
     /** The big arrow hangs before the roof of a stall and not under it. */
     private static final double OVER = 67.8;
 
-    /** From the place where new players arrive and from the pier with the boats to the host of the settlements in the port. */
-    private static final List<Vector> TO_HOST = List.of(
-            new Vector(14.5, GROUND, -4.5),
-            new Vector(8.5, GROUND, 0.5),
-            new Vector(Market.HOST.x(), GROUND, Market.HOST.z() - 1.6));
+    /** From the sellers of the port along the pier, past the place where the boats lie, to the portal at its head. */
+    private static final List<Vector> TO_PORTAL = toPortal();
+
+    /** The big arrow over that portal, and the one over the pier for whoever comes back over the sea. */
+    private static final double PORTAL = 72;
+
+    private static final double OVER_PIER = 74;
 
     /** The shipwright of the port, for the last sentence. */
     private static final Isle.Stand SHIPWRIGHT = Sea.stands().stream()
@@ -101,6 +103,14 @@ final class TourLesson extends Lesson {
 
     TourLesson(LowiskoPlugin game, Player player, Journal journal, boolean fresh) {
         super(game, player, journal, fresh);
+    }
+
+    private static List<Vector> toPortal() {
+        return List.of(
+                new Vector(14.5, GROUND, -4.5),
+                new Vector(8.5, GROUND, 0.5),
+                new Vector(Portals.PLANKS.x(), GROUND, Portals.PLANKS.z()),
+                new Vector(Portals.PIER.door().x(), GROUND, Portals.PIER.door().z()));
     }
 
     @Override
@@ -241,9 +251,18 @@ final class TourLesson extends Lesson {
                 abroad,
                 game.homes().athome(player),
                 game.homes().grows(player),
-                person(goal.role).filter(stand -> away(stand) < NEAR).isPresent(),
+                near(),
                 portWaters(),
                 page == Tour.Page.NONE ? since : open);
+    }
+
+    /** Whether the player is where the arrows have led them. */
+    private boolean near() {
+        return switch (goal) {
+            case PORTAL -> away(Portals.PIER.door().x(), Portals.PIER.door().z()) < NEAR;
+            case PIER -> away(PIER.boatX(), PIER.boatZ()) < BERTH;
+            default -> person(goal.role).filter(stand -> away(stand) < NEAR).isPresent();
+        };
     }
 
     private Tour.Page page() {
@@ -285,9 +304,13 @@ final class TourLesson extends Lesson {
             case PLOT -> plot().map(plot -> spot(plot, POST)).filter(post -> away(post.getX(), post.getZ()) < BESIDE);
             case GLASS -> plot().map(plot -> spot(plot, GLASS));
             case BOAT -> game.boats().mark(player).filter(mark -> away(mark.getX(), mark.getZ()) < BESIDE);
-            case HOST, RYBAK, WEDKARZ, SZKUTNIK, KRONIKARZ, BOSMAN, KARCZMARZ ->
+            case RYBAK, WEDKARZ, SZKUTNIK, KRONIKARZ, BOSMAN, KARCZMARZ ->
                 person(goal.role).filter(stand -> away(stand) < NEAR).map(stand -> at(stand.x(), GROUND, stand.z()));
-            case HERE, GATE, OUT, SEA -> Optional.empty();
+            case PORTAL ->
+                Optional.of(Portals.PIER.door())
+                        .filter(door -> away(door.x(), door.z()) < NEAR)
+                        .map(door -> at(door.x(), GROUND, door.z()));
+            case HERE, PIER, OUT, SEA -> Optional.empty();
         };
     }
 
@@ -338,20 +361,21 @@ final class TourLesson extends Lesson {
                 }
             }
             case BOAT -> toOwnBoat();
-            case GATE -> sail(Fairway.Goal.GATE);
+            case PIER -> sail(Fairway.Goal.PIER);
             case SEA -> sail(Fairway.Goal.SEA);
-            case HERE, HOST, GLASS -> {}
+            case HERE, PORTAL, GLASS -> {}
         }
     }
 
     /** What is there from the first moment on: the big arrow. */
     private void point() {
         switch (goal) {
-            case HOST -> {
-                arrows.over(at(Market.HOST.x(), OVER, Market.HOST.z() - BEFORE));
-                arrows.lay(TO_HOST, 1);
+            case PORTAL -> {
+                arrows.over(
+                        at(Portals.PIER.door().x(), PORTAL, Portals.PIER.door().z()));
+                arrows.lay(TO_PORTAL, 1);
             }
-            case GATE -> arrows.over(at(Gates.PORT_X, 77, Gates.PORT_Z));
+            case PIER -> arrows.over(at(PIER.boatX(), OVER_PIER, PIER.boatZ()));
             case OUT -> face(leadOut());
             case PLOT -> plot().ifPresent(plot -> arrows.over(spot(plot, POST).add(0, 4.8, 0)));
             case GLASS -> plot().ifPresent(plot -> arrows.over(spot(plot, GLASS).add(0, 3.4, 0)));
@@ -417,13 +441,11 @@ final class TourLesson extends Lesson {
         return game.homes().plot(player.getUniqueId());
     }
 
-    /** Where somebody stands whom the arrows can lead to: the host in the port, all others in the settlement. */
+    /** Where somebody of the settlement stands whom the arrows can lead to. */
     private Optional<Isle.Stand> person(Isle.Role role) {
-        return role == Isle.Role.GOSPODARZ
-                ? Optional.of(Market.HOST)
-                : Lagoon.stands(settlement()).stream()
-                        .filter(stand -> stand.role() == role)
-                        .findFirst();
+        return Lagoon.stands(settlement()).stream()
+                .filter(stand -> stand.role() == role)
+                .findFirst();
     }
 
     private double away(Isle.Stand stand) {

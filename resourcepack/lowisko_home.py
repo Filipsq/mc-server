@@ -1,7 +1,9 @@
 """Wielkie Łowisko: what belongs to the houses with an aquarium (Java: lowisko/Homes.java) and is not made of blocks.
 
-The glint on the big panes, the gate on the sea that leads to the settlement, a small picture of every stage of the house for
-the windows, and the size of every fish, so that each one gets the right scale for its tank. One picture of 16 by 16 colours.
+The glint on the big panes, the banner over the water behind a house that leads to the sea (lowisko/Lanes.java), the portals between
+the port and the settlement (lowisko/Portals.java), the signs over the sellers (lowisko_signs.py), what the tourists carry
+(lowisko_tourists.py), a small picture of every stage of the house for the windows, and the size of every fish, so that each one gets
+the right scale for its tank. One picture of 16 by 16 colours.
 
 Run it alone (python3 resourcepack/lowisko_home.py) to make only these files again; the fish have to be there already.
 """
@@ -11,7 +13,9 @@ import math
 import os
 import sys
 
+import lowisko_signs as signs
 import lowisko_smooth as smooth
+import lowisko_tourists as tourists
 
 FOLDER = "lowisko"
 PICTURE = "paleta_dom"
@@ -39,7 +43,7 @@ def glint(palette):
 
 
 def pole():
-    """One of the two at the gate: a mast with ropes, a lantern under its top and a ring of floats at the water."""
+    """One of the two beside the way to the sea: a mast with ropes, a lantern under its top and a ring of floats at the water."""
     c = {}
     box(c, -2, -24, -2, 1, 20, 1, lambda x, y, z: DARK if (y + x * 2 + z) % 9 == 0 else WOOD)
     for y in (-13, 3):
@@ -57,36 +61,113 @@ def pole():
     return c
 
 
-def banner():
-    """The cloth between the poles with a house and a fish on it, and little flags at both ends."""
+def cloth(rows, ink, field, deep):
+    """The cloth between the two poles with a picture on both sides, and little flags at its ends."""
     c = {}
     for x in range(-23, 23):
         sag = round(2.4 * (1 - ((x + .5) / 23) ** 2))
         c[x, 9 - sag, 0] = ROPE
-        if abs(x + .5) < 15:
+        if abs(x + .5) < 16:
             for y in range(-9 - sag, 9 - sag):
-                rim = abs(x + .5) > 13 or y in (-9 - sag, 8 - sag)
-                c[x, y, 0] = "#ffd36b" if rim else "#1f6fa8" if y > -5 - sag else "#2b86c2"
+                rim = abs(x + .5) > 14.6 or y in (-9 - sag, 8 - sag)
+                c[x, y, 0] = "#ffd36b" if rim else field if y > -5 - sag else deep
         elif (x + 24) % 4 != 3:
-            deep = 4 - 2 * abs((x + 24) % 4 - 1)
-            for y in range(9 - sag - deep, 9 - sag):
+            long = 4 - 2 * abs((x + 24) % 4 - 1)
+            for y in range(9 - sag - long, 9 - sag):
                 c[x, y, 0] = ("#ff7a5c", "#ffd36b", "#6bdc8a", "#8fe9ff")[(x + 24) // 4 % 4]
-    rows = ("......#.......................",
-            ".....###...........yyyy.......",
-            "....#####.......y.yyyyyyy.....",
-            "...#######......yyyyyyyoyy....",
-            "..#########.....yyyyyyyyyy....",
-            "...www.www......y.yyyyyyy.....",
-            "...www.www.........yyyy.......",
-            "...wwwwwww....................")
-    ink = {"#": "#ff7a5c", "w": "#fff6dc", "y": "#ffc93c", "o": "#1a2230"}
+    emblem(c, rows, ink, 4, 1, 14)
+    return c
+
+
+def board(rows, ink, field):
+    """What hangs from each pole, away from the way: under the sails of a big ship one sees nothing of the cloth."""
+    c = {}
+    box(c, -19, 8, -1, 18, 9, 0, DARK)
+    for x in (-13, -12, 11, 12):
+        box(c, x, 6, -1, x, 7, 0, ROPE)
+    box(c, -17, -6, -1, 16, 5, 0, lambda x, y, z: "#ffd36b" if x in (-17, 16) or y in (-6, 5) else field)
+    wide = max(map(len, rows))
     for j, row in enumerate(rows):
         for i, sign in enumerate(row):
-            if sign in ink and abs(i - 14.5) < 13:
-                for z in (-1, 1):
-                    x = i - 15 if z < 0 else 14 - i
-                    c[x, 4 - 2 - j, z] = ink[sign]
+            if sign in ink:
+                c[i - wide // 2, 3 - j, 1] = c[wide - 1 - i - wide // 2, 3 - j, -2] = ink[sign]
     return c
+
+
+def emblem(cubes, rows, ink, top, front, half):
+    """A small picture on both sides of something, the right way round on each; `front` is how far it stands out of the middle."""
+    wide = max(map(len, rows))
+    for j, row in enumerate(rows):
+        for i, sign in enumerate(row):
+            if sign in ink and abs(i + .5 - wide / 2) < half:
+                for z in (-front, front):
+                    x = wide - 1 - i - wide // 2 if z < 0 else i - wide // 2
+                    cubes[x, top - 2 - j, z] = ink[sign]
+
+
+# What boats sail under from the settlement to the sea.
+SEA = ("#...#..##..###..####.####",
+       "##.##.#..#.#..#....#.#...",
+       "#.#.#.#..#.###....#..###.",
+       "#...#.#..#.#.#...#...#...",
+       "#...#..##..#..#.####.####",
+       ".........................",
+       "ww...www...www...www...ww",
+       "..www...www...www...www..")
+
+# Over the portals: where they lead.
+HOUSES = ("........#........",
+          ".......###.......",
+          "..o...#####...o..",
+          ".ooo.#######.ooo.",
+          "oooooww.y.wwooooo",
+          ".www.ww.y.ww.www.",
+          ".w.w.wwyyyww.w.w.")
+HOME = ("....#....",
+        "...###...",
+        "..#####..",
+        ".#######.",
+        "#########",
+        ".www.www.",
+        ".wyy.yyw.",
+        ".wyy.yyw.")
+LIGHT = ("...rrr...",
+         "y..yyy..y",
+         ".yyyyyyy.",
+         "y..yyy..y",
+         "...www...",
+         "...rrr...",
+         "...www...",
+         "..rrrrr..",
+         "..wwwww..")
+INK = {"#": "#ff7a5c", "o": "#ffb347", "w": "#fff6dc", "y": "#ffe08a*12", "r": "#e8412c"}
+STONE = ("#8f949c", "#7d828b", "#a3a8b0")
+
+
+def portal(rows):
+    """An arch of drift wood on two stones with lanterns, and something dark in its opening: before that hangs the veil of the portal in the
+    hub ("hub/portal_lowisko"), which would else tear a hole into the water behind it."""
+    c = {}
+    for x in range(-16, 16):
+        box(c, x, -24, 0, x, 3 if abs(x + .5) < 13 else -5, 0, "#0a4a66")
+    for left in (-22, 16):
+        box(c, left - 1, -24, -4, left + 6, -20, 3, lambda x, y, z: STONE[(x - left + 1) // 4 + (y < -22)])
+        box(c, left, -19, -3, left + 5, 9, 2, lambda x, y, z: BARK if x - left in (1, 4) else WOOD)
+        for y in (-10, 5):
+            box(c, left - 1, y, -4, left + 6, y + 1, 3, ROPE)
+        box(c, left + 1, 10, -2, left + 4, 14, 1, lambda x, y, z: DARK if x in (left + 1, left + 4) and z in (-2, 1) else GLOW + "*15")
+        box(c, left, 15, -3, left + 5, 15, 2, DARK)
+        box(c, left + 2, 16, -1, left + 3, 16, 0, DARK)
+    # The corners of the opening and the beam over it.
+    for sign in (-1, 1):
+        for x in range(12, 16):
+            box(c, x if sign > 0 else -x - 1, -5, -2, x if sign > 0 else -x - 1, 3, 1, DARK if x == 12 else WOOD)
+    box(c, -23, 4, -3, 22, 8, 2, lambda x, y, z: DARK if y == 4 else BARK if y == 7 else WOOD)
+    # A board with the picture, tied to the beam.
+    half = max(map(len, rows)) // 2 + 2
+    box(c, -half, 6, -4, half, 9 + len(rows), 3, lambda x, y, z: "#ffd36b" if abs(x) == half or y in (6, 9 + len(rows)) else "#1f6fa8")
+    emblem(c, rows, INK, 10 + len(rows), 5, 99)
+    return {p: colour for p, colour in c.items() if all(-24 <= v <= 23 for v in p)}
 
 
 # Of every stage: half the width, floors, wall, roof, the glass (wide, high), towers, what the wood is.
@@ -203,7 +284,13 @@ def build(g):
     where = f"mchosting:item/{FOLDER}/{PICTURE}"
     things = {"dom_szyba": {"textures": {"p": where}, "elements": glint(palette)},
               "dom_slup": lowisko.model(pole(), palette, PICTURE),
-              "dom_baner": lowisko.model(banner(), palette, PICTURE)}
+              "dom_baner": lowisko.model(cloth(SEA, {"#": "#fff6dc", "w": "#8fe9ff"}, "#1f6fa8", "#2b86c2"), palette, PICTURE),
+              "dom_tablica": lowisko.model(board(SEA, {"#": "#fff6dc", "w": "#8fe9ff"}, "#1f6fa8"), palette, PICTURE),
+              "portal_osada": lowisko.model(portal(HOUSES), palette, PICTURE),
+              "portal_dom": lowisko.model(portal(HOME), palette, PICTURE),
+              "portal_port": lowisko.model(portal(LIGHT), palette, PICTURE)}
+    things |= {name: lowisko.model(cubes, palette, PICTURE) for name, cubes in signs.shapes().items()}
+    things |= {name: lowisko.model(cubes, palette, PICTURE) | {"display": display} for name, (cubes, display) in tourists.shapes().items()}
     for stage, look in enumerate(LOOKS, 1):
         cubes = house(*look)
         shape = lowisko.model(cubes, palette, PICTURE)

@@ -53,7 +53,16 @@ final class Sounds {
         /** The fjord, the volcano, and the sunken city with the Abyss, heard now and then. */
         ICE("lod"),
         LAVA("lawa"),
-        DEEP("glebia");
+        DEEP("glebia"),
+        /** What drives the boats, see {@link Engine}, and the water along their hulls. */
+        DINGHY("lodka_ponton"),
+        SCOOTER("lodka_skuter"),
+        SPEEDBOAT("lodka_motorowka"),
+        DIESEL("lodka_diesel"),
+        STEAM("lodka_para"),
+        SCREW("lodka_sruba"),
+        SAILS("lodka_zagle"),
+        HULL("lodka_kadlub");
 
         final String key;
 
@@ -302,6 +311,28 @@ final class Sounds {
         if (thrower == Thrower.RAKIETA) {
             around(at, Sound.ENTITY_FIREWORK_ROCKET_BLAST, 1.4f, 1.2f);
             around(at, Sound.ENTITY_FIREWORK_ROCKET_TWINKLE, 1.2f, 1.2f);
+        }
+    }
+
+    /** One run of what a boat sounds like for somebody aboard, see {@link Engine}: the sound goes with them. */
+    static void aboard(Player player, Cue cue, double volume, double pitch) {
+        if (ours(player)) {
+            own(player, cue, (float) volume, (float) pitch);
+        }
+    }
+
+    /** The same for somebody who sees the boat sail by. */
+    static void passes(Player player, Location boat, Cue cue, double volume, double pitch) {
+        if (ours(player)) {
+            at(player, boat, cue, (float) volume, (float) pitch);
+        }
+    }
+
+    /** One pull at the oars of a rowing boat, or one beat of the drum on the long one. */
+    static void stroke(Location at, boolean drum) {
+        around(at, Sound.ENTITY_BOAT_PADDLE_WATER, 0.6f, 1);
+        if (drum) {
+            around(at, Sound.BLOCK_NOTE_BLOCK_BASEDRUM, 0.5f, 0.6f);
         }
     }
 

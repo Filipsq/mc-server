@@ -631,10 +631,7 @@ final class Beast {
         Sounds.lost(duel.player);
         Might.Odds odds = duel.odds();
         if (odds == Might.Odds.GOOD) {
-            duel.angler.title(
-                    "<#8fe9ff><b>" + giant.label,
-                    "<white>Uciekła! <green>Masz dość Siły, <yellow>rzuć jeszcze raz",
-                    60);
+            duel.angler.title("<#8fe9ff><b>" + giant.label, "<white>Uciekła, ale <green>masz dość Siły!", 60);
             return;
         }
         duel.angler.title(

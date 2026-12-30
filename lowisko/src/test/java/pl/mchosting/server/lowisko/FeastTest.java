@@ -209,8 +209,8 @@ final class FeastTest {
         assertEquals("8 minut", Notices.length(480));
         Texts.text(Notices.call(HERE, "za 2 minuty", 0, 0));
         assertTrue(Notices.call(HERE, "za 2 minuty", 0, 0).contains("Płyń"));
-        // From a settlement no direction leads there, only the gate.
-        assertTrue(Notices.call(HERE, "za 2 minuty", Lagoon.middle(1), 50).contains("przez bramę"));
+        // In a settlement no direction leads there: first out to the sea.
+        assertTrue(Notices.call(HERE, "za 2 minuty", Lagoon.middle(1), 50).contains("na morze"));
         Texts.text(Notices.over(HERE.occasion(), HERE, 0));
         assertTrue(Notices.bar(HERE, HERE.begins() + 1, 9, 10).contains("jeszcze 7:59"));
         assertTrue(Notices.bar(HERE, HERE.begins() + 1, 9, 10).contains("do mapy 9/15"));

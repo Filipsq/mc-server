@@ -360,7 +360,17 @@ final class Races implements Part, Listener {
         }
         racer.show.tick(racer.rival.flatMap(ghost -> ghost.at(run.ticks())));
         if (racer.ticks % 2 == 0) {
-            player.sendActionBar(Texts.text(reading(player, racer)));
+            Dial dial = Boats.dial(player, racer.vessel);
+            String words = reading(player, racer);
+            player.sendActionBar(
+                    dial != null
+                            ? Texts.clock(Texts.text(words), dial)
+                            : Texts.text(
+                                    player.hasResourcePack()
+                                            ? words
+                                            : words + "   "
+                                                    + Instruments.written(
+                                                            Instruments.speed(20 * racer.vessel.hull.pace()))));
         }
         if (racer.ticks > LONGEST) {
             quit(player);
@@ -415,7 +425,7 @@ final class Races implements Part, Listener {
                     .say(
                             player,
                             "<#ffc93c><b>" + Boat.SCIGACZ.label + " jest Twój!",
-                            "<white>Pięć złotych medali! Łódka czeka u szkutnika",
+                            "<white>Łódka czeka u szkutnika",
                             110,
                             Cheers.Size.HUGE);
         }

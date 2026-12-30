@@ -10,7 +10,6 @@ import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import pl.mchosting.server.api.FriendService;
 
 /** All houses one can look at now, those of friends first; one click brings the player there. */
 final class VisitWindow extends Window {
@@ -24,8 +23,7 @@ final class VisitWindow extends Window {
 
     VisitWindow(LowiskoPlugin game, Player player, Journal journal, int page) {
         super(game, player, journal);
-        FriendService service = game.getServer().getServicesManager().load(FriendService.class);
-        this.friends = service == null ? Set.of() : service.friends(player.getUniqueId());
+        this.friends = game.homes().friends(player);
         this.hosts = new ArrayList<>(game.homes().hosts());
         hosts.removeIf(host -> host.id.equals(player.getUniqueId()));
         hosts.sort(Comparator.<Tenant>comparingInt(host -> friends.contains(host.id) ? 0 : 1)
@@ -65,6 +63,8 @@ final class VisitWindow extends Window {
         }
         art.picture("pol_niebieski", 107, 25);
         art.middle(WindowArt.Size.M, 113, 51.5, "Rynek", WindowArt.WHITE);
+        art.picture("pol_niebieski", 107, 79);
+        art.middle(WindowArt.Size.M, 113, 105.5, "Działki", WindowArt.WHITE);
         art.turns(133, page > 0, page < last());
         art.picture("notatka", 128, 7);
         art.text(WindowArt.Size.M, 133, 13, "Kliknij głowę gracza", WindowArt.GOLD);
@@ -86,6 +86,16 @@ final class VisitWindow extends Window {
                 "<#ffd36b><b>Rynek osady",
                 List.of("<white>Tu wszyscy się spotykają.", "<#6beb6b>Kliknij, żeby tam iść"),
                 () -> game.homes().meet(player));
+        button(
+                49,
+                51,
+                Material.OAK_SIGN,
+                "<#8fe9ff><b>Wolne działki",
+                List.of("<gray>Zamieszkaj, gdzie tylko chcesz."),
+                () -> {
+                    sound(Sound.UI_BUTTON_CLICK, 1.2f);
+                    PlotsWindow.of(game, player, journal).open();
+                });
         turn(52, "Wcześniejsze", page - 1, page > 0);
         turn(53, "Dalsze", page + 1, page < last());
     }
@@ -107,7 +117,8 @@ final class VisitWindow extends Window {
         if (friends.contains(host.id)) {
             lore.add(Texts.item("<#ffc93c>★ Znajomy"));
         }
-        lore.add(Texts.item("<white>" + Stage.of(host.home.stage).label));
+        lore.add(Texts.item(
+                "<white>" + Stage.of(host.home.stage).label + (host.here ? "" : " <gray>(gracz teraz nie gra)")));
         lore.add(Texts.item("<gray>W akwarium: <white>" + Words.fish(host.home.fish.size())));
         lore.add(Texts.item(
                 "<gray>Zarobek: <#ffc93c>" + Aquarium.shown(Aquarium.rate(host.home)) + " muszelki na sekundę"));

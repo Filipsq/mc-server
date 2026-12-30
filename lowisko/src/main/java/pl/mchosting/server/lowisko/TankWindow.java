@@ -76,16 +76,17 @@ final class TankWindow extends Window {
                 WindowArt.Size.M,
                 133,
                 13,
-                "Zarabiają " + Aquarium.shown(Aquarium.rate(journal.home)) + " muszelki na sekundę",
+                "Bilety: " + Aquarium.shown(Aquarium.rate(journal.home)) + " muszelki na sekundę",
                 WindowArt.GOLD);
         art.text(WindowArt.Size.S, 146, 13, "Kliknij rybę po lewej: wpływa do wody.", WindowArt.WHITE);
         art.text(WindowArt.Size.S, 156, 13, "Kliknij rybę po prawej: wraca do plecaka.", WindowArt.WHITE);
-        art.text(WindowArt.Size.S, 166, 13, "Rzadkie ryby i mutacje zarabiają więcej.", WindowArt.WHITE);
+        art.text(WindowArt.Size.S, 166, 13, "Rzadkie ryby i mutacje to więcej gości.", WindowArt.WHITE);
         art.text(
                 WindowArt.Size.S,
                 176,
                 13,
-                "Bez Ciebie zbierają do " + HomeWindow.hours(Stage.of(Math.max(1, journal.home.stage)).minutes) + ".",
+                "Bez Ciebie goście płacą do " + HomeWindow.hours(Stage.of(Math.max(1, journal.home.stage)).minutes)
+                        + ".",
                 WindowArt.SOFT);
     }
 

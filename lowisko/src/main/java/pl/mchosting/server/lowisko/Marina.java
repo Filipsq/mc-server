@@ -1,12 +1,15 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 /**
- * The harbour in the middle of a settlement: a basin between quays with two long piers in it, and berths for more boats than there are
- * houses. All places here are counted from the middle of the settlement, whose block is 0, 0; boats come in from the south.
+ * Where the boats of a settlement lie. In its middle is the harbour, a basin between quays with two long piers in it: there are the
+ * berths of the houses around it and those for guests. The houses of the second row have a jetty behind them and their boat right
+ * beside it. All places here are counted from the middle of the settlement, whose block is 0, 0.
  */
 final class Marina {
 
@@ -28,22 +31,29 @@ final class Marina {
     /** The platform at the end of a pier is a little wider and so long. */
     static final int HEAD = 7;
 
-    /** Boats that come through the gate appear here, with the market before them. */
-    static final double START_X = 0.5;
+    /** The boats behind the houses: from the middle of the jetty to that of the berth, and the edge of the last boards. */
+    private static final double BESIDE = 4.5;
 
-    static final double START_Z = 55;
+    private static final double JETTY = 27.7;
 
-    /** The gate to the port spans the mouth of the canal. */
-    static final double GATE_Z = SOUTH + 3.5;
+    /** Where the captain stands on the jetty, beside the stern. */
+    private static final double ABOARD = 29;
 
-    /** So near to a corner of the way a boat goes on to the next one. */
-    private static final double REACHED = 6;
+    /** These houses, by what is written on them, have their boat on the left: on the right a small island lies too near. */
+    private static final Set<Integer> LEFT = Set.of(21, 26, 28, 36, 41);
 
-    /** So far into the canal a boat can go, behind the gate. */
-    private static final int DEEP = 13;
+    /** The water behind a house in front of the boat: so far from the house it ends, and so many blocks to both sides. */
+    private static final int FAR = 62;
 
-    /** Every berth, the one of a house at the place of its number. */
+    private static final int ROOM = 9;
+
+    /** The first column of a settlement with such water, and the number of columns from the middle to the last one. */
+    private static final int REACH = Lagoon.OUTER + 7 + FAR + 1;
+
+    /** Every berth: that of a house at the place of its number, and then those for guests. */
     static final List<Berth> BERTHS = numbered();
+
+    private static final BitSet LANES = lanes();
 
     private Marina() {}
 
@@ -52,31 +62,36 @@ final class Marina {
         return dz >= NORTH && (dz <= SOUTH ? Math.abs(dx) <= HALF : Math.abs(dx) <= CANAL);
     }
 
-    /** Where boats may be: everywhere else the water between the houses is only to look at. */
+    /** Where boats may be: in the basin and behind the houses. Everywhere else the water between them is only to look at. */
     static boolean sailed(int dx, int dz) {
-        return water(dx, dz) && dz <= SOUTH + DEEP;
+        return water(dx, dz) && dz <= SOUTH
+                || Math.abs(dx) <= REACH && Math.abs(dz) <= REACH && LANES.get(column(dx, dz));
+    }
+
+    private static int column(int dx, int dz) {
+        return (dx + REACH) * (2 * REACH + 1) + dz + REACH;
     }
 
     private static List<Berth> numbered() {
-        List<Berth> free = places();
+        List<Berth> free = basin();
         List<Berth> berths = new ArrayList<>();
-        // The houses at the harbour choose first; everybody gets the free berth with the shortest way home.
         for (int number = 0; number < Plot.PLACES; number++) {
             Plot plot = new Plot(number);
+            if (!plot.firstRow()) {
+                berths.add(jetty(plot));
+                continue;
+            }
+            // Everybody at the harbour gets the free berth with the shortest way home.
             Berth nearest = free.stream()
                     .min(Comparator.comparingDouble(berth -> way(berth, plot)))
                     .orElseThrow();
             free.remove(nearest);
-            berths.add(numbered(nearest, number));
+            berths.add(nearest.numbered(number));
         }
         for (Berth berth : free) {
-            berths.add(numbered(berth, berths.size()));
+            berths.add(berth.numbered(berths.size()));
         }
         return List.copyOf(berths);
-    }
-
-    private static Berth numbered(Berth berth, int number) {
-        return new Berth(number, berth.x(), berth.z(), berth.outX(), berth.outZ());
     }
 
     /** About how far it is on foot. */
@@ -87,99 +102,84 @@ final class Marina {
         return plot.away(Lagoon.FIRST + berth.shoreX(), fromZ) + Math.abs(berth.shoreZ() - fromZ);
     }
 
-    private static List<Berth> places() {
+    private static List<Berth> basin() {
         List<Berth> places = new ArrayList<>();
         double first = NORTH + Berth.WIDE / 2;
         for (int side : new int[] {-1, 1}) {
             for (int i = 0; i < 9; i++) {
-                places.add(new Berth(0, 0.5 + side * (HALF + 0.5), first + i * Berth.WIDE, -side, 0));
+                places.add(Berth.quay(0.5 + side * (HALF + 0.5), first + i * Berth.WIDE, -side, 0));
             }
             for (int i = 0; i < 7; i++) {
-                places.add(new Berth(0, 0.5 + side * (PIER - 0.5), first + i * Berth.WIDE, -side, 0));
-                places.add(new Berth(0, 0.5 + side * (PIER + WALK - 0.5), first + i * Berth.WIDE, side, 0));
+                places.add(Berth.quay(0.5 + side * (PIER - 0.5), first + i * Berth.WIDE, -side, 0));
+                places.add(Berth.quay(0.5 + side * (PIER + WALK - 0.5), first + i * Berth.WIDE, side, 0));
             }
             for (int i = 0; i < 4; i++) {
-                places.add(new Berth(0, 0.5 + side * (17 + i * Berth.WIDE), SOUTH + 1, 0, -1));
+                places.add(Berth.quay(0.5 + side * (17 + i * Berth.WIDE), SOUTH + 1, 0, -1));
             }
         }
         return places;
     }
 
-    /** Where ships pass each other south of the piers, well clear of the boats at the south quay. */
-    private static final double CROSSING = END + HEAD + 7;
+    /** From the middle of the jetty of a house to its boat: to the right, or to the left. */
+    private static double beside(Plot plot) {
+        return LEFT.contains(plot.label()) ? -BESIDE : BESIDE;
+    }
 
-    /**
-     * The way of a boat to a berth, corner by corner, from wherever in the harbour it is; it ends in front of the berth. Between the
-     * quays and the piers are three lanes, and one comes from one to another only around the ends of the piers.
-     */
-    static List<double[]> way(double x, double z, Berth berth) {
-        int from = lane(x, z);
-        int to = lane(berth.laneX(), berth.laneZ());
-        List<double[]> way = new ArrayList<>();
-        if (from != to) {
-            if (from != SOUTHERN) {
-                way.add(new double[] {middle(from), CROSSING});
+    /** The boat beside the jetty of a house. */
+    private static Berth jetty(Plot plot) {
+        double x = 0.5 + beside(plot);
+        int outX = (int) Math.round(plot.worldX(x, JETTY + 1) - plot.worldX(x, JETTY));
+        int outZ = (int) Math.round(plot.worldZ(x, JETTY + 1) - plot.worldZ(x, JETTY));
+        return new Berth(
+                plot.number(),
+                plot.worldX(x, JETTY) - Lagoon.FIRST,
+                plot.worldZ(x, JETTY),
+                outX,
+                outZ,
+                plot.worldX(0.5, ABOARD) - Lagoon.FIRST,
+                plot.worldZ(0.5, ABOARD));
+    }
+
+    /** The water in front of all these boats. Beside the jetty it is as wide as a berth, farther out there is room to turn. */
+    private static BitSet lanes() {
+        BitSet lanes = new BitSet();
+        for (int number = Plot.FIRST_ROW; number < Plot.PLACES; number++) {
+            Plot plot = new Plot(number);
+            double middle = 0.5 + beside(plot);
+            for (int z = Plot.PIER; z < FAR; z++) {
+                double room = z <= plot.head() ? Berth.WIDE / 2 : ROOM;
+                for (int x = (int) Math.ceil(middle - room - 0.5); x + 0.5 <= middle + room; x++) {
+                    lanes.set(column(plot.x(x, z) - Lagoon.FIRST, plot.z(x, z)));
+                }
             }
-            if (to != SOUTHERN) {
-                way.add(new double[] {middle(to), CROSSING});
-            }
         }
-        way.add(new double[] {berth.laneX(), berth.laneZ()});
-        return way;
+        return lanes;
     }
 
-    /** The corners that are still ahead of a boat. One counts as reached a few blocks before it: nobody steers over a point. */
-    static List<double[]> ahead(double x, double z, Berth berth) {
-        List<double[]> way = way(x, z, berth);
-        while (way.size() > 1 && Math.hypot(way.getFirst()[0] - x, way.getFirst()[1] - z) < REACHED) {
-            way.removeFirst();
-        }
-        return way;
-    }
-
-    /** The way out through the gate, corner by corner, from wherever in the harbour a boat is; it ends behind the gate. */
-    static List<double[]> out(double x, double z) {
-        List<double[]> way = new ArrayList<>();
-        int from = lane(x, z);
-        if (from != SOUTHERN) {
-            way.add(new double[] {middle(from), CROSSING});
-        } else if (z > CROSSING + 4 && Math.abs(x - 0.5) > CANAL) {
-            // Out of a berth at the south quay, past the boats beside it but not so far that a fast one runs into a
-            // pier.
-            way.add(new double[] {x, CROSSING + 3});
-        }
-        if (z < CROSSING + 2 || Math.abs(x - 0.5) > CANAL) {
-            way.add(new double[] {0.5, CROSSING + 2});
-        }
-        way.add(new double[] {0.5, GATE_Z + 4});
-        return way;
-    }
-
-    private static final int SOUTHERN = 2;
-
-    /** -1 for the lane in the west, 0 for the one between the piers, 1 for the east and 2 for the water south of them. */
-    private static int lane(double x, double z) {
-        double side = x - 0.5;
-        return z > END + HEAD + 1 ? SOUTHERN : side < -PIER ? -1 : side > PIER ? 1 : 0;
-    }
-
-    private static double middle(int lane) {
-        return 0.5 + lane * (PIER + WALK + HALF) / 2.0;
-    }
-
-    /** The quays of a settlement as piers of the sea: from everywhere there one steps ashore. */
+    /** The quays of the harbour as piers of the sea: from everywhere there one steps ashore. */
     static List<Isle.Dock> docks(int settlement) {
-        int middle = Lagoon.middle(settlement);
         return BERTHS.stream()
-                .map(berth -> new Isle.Dock(
-                        Island.PORT,
-                        middle + berth.shoreX(),
-                        Harbour.DECK + 1,
-                        berth.shoreZ(),
-                        berth.yaw(),
-                        middle + berth.boatX(Berth.LONG - 2),
-                        berth.boatZ(Berth.LONG - 2),
-                        berth.yaw()))
+                .filter(berth -> !behind(berth))
+                .map(berth -> dock(settlement, berth))
                 .toList();
+    }
+
+    /** A berth as a pier of the sea. */
+    static Isle.Dock dock(int settlement, Berth berth) {
+        int middle = Lagoon.middle(settlement);
+        return new Isle.Dock(
+                Island.PORT,
+                middle + berth.shoreX(),
+                Harbour.DECK + 1,
+                berth.shoreZ(),
+                berth.shoreYaw(),
+                middle + berth.boatX(Berth.LONG - 2),
+                berth.boatZ(Berth.LONG - 2),
+                berth.yaw());
+    }
+
+    /** Whether a berth is behind a house and not in the harbour. */
+    static boolean behind(Berth berth) {
+        return berth.number() >= Plot.FIRST_ROW && berth.number() < Plot.PLACES;
     }
 }

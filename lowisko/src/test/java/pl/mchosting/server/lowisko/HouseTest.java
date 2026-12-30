@@ -52,7 +52,7 @@ final class HouseTest {
         String id = Joins.id(block);
         if (THIN.contains(id)
                 || id.endsWith("_carpet")
-                || id.endsWith("_door")
+                || id.endsWith("_door") && block.contains("open=true")
                 || id.endsWith("_tulip")
                 || id.endsWith("_button")
                 || id.endsWith("_banner")
@@ -226,8 +226,76 @@ final class HouseTest {
                 if (reach.stream().noneMatch(stand -> stand.x == 0 && stand.z == (int) behind)) {
                     wrong.add("no way around the glass");
                 }
-            } else if (house.stage() >= 3 && house.stage() <= Stage.MOST && doors == 0) {
+            } else if (house.stage() >= 1 && house.stage() <= Stage.MOST && doors == 0) {
                 wrong.add("no door");
+            }
+        });
+    }
+
+    /** Their wings stand at the walls: in the middle they would be a post that one bumps into. */
+    @Test
+    void doubleDoorsOpenToBothSides() {
+        everyStage((house, wrong) -> house.blocks().forEach((spot, block) -> {
+            String beside = house.at(spot.x() + 1, spot.y(), spot.z());
+            if (block.contains("_door[") && beside.contains("_door[")) {
+                // Whoever looks south has the east at their left.
+                if (!block.contains("facing=south") || !beside.contains("facing=south")) {
+                    wrong.add("doors that look another way: " + spot);
+                } else if (!block.contains("hinge=right") || !beside.contains("hinge=left")) {
+                    wrong.add("doors that open to the middle: " + spot);
+                }
+            }
+        }));
+    }
+
+    /** Everybody can go into every house, sees the fish from inside as well and gets up to the floor above. */
+    @Test
+    void oneCanLiveInEveryHouse() {
+        everyStage((house, wrong) -> {
+            Tank tank = house.tank().orElse(null);
+            if (tank == null || tank.round()) {
+                return;
+            }
+            Set<Stand> reach = reach(house);
+            int pane = (int) tank.z1() + 1;
+            long behind = reach.stream()
+                    .filter(stand -> stand.feet == FEET
+                            && stand.z > pane
+                            && stand.x >= tank.x0()
+                            && stand.x <= tank.x1()
+                            && house.at(stand.x, FEET + 1, pane).equals("barrier"))
+                    .count();
+            if (behind < 3) {
+                wrong.add("nobody sees the fish from inside");
+            }
+            boolean bed = house.blocks().entrySet().stream()
+                    .anyMatch(entry -> entry.getValue().contains("_bed[")
+                            && reach.stream()
+                                    .anyMatch(stand ->
+                                            Math.abs(stand.feet - entry.getKey().y()) <= 1
+                                                    && Math.hypot(
+                                                                    stand.x
+                                                                            - entry.getKey()
+                                                                                    .x(),
+                                                                    stand.z
+                                                                            - entry.getKey()
+                                                                                    .z())
+                                                            <= 1));
+            if (!bed) {
+                wrong.add("no bed");
+            }
+            if (house.stage() >= 4) {
+                // The planks over the tank and its lid.
+                int floor = tank.y1() + 3;
+                long above = reach.stream()
+                        .filter(stand -> stand.feet == floor && stand.z > 2)
+                        .count();
+                if (above < 40) {
+                    wrong.add("upstairs one gets to " + above + " places");
+                }
+                if (reach.stream().noneMatch(stand -> stand.feet == floor && stand.z == 1)) {
+                    wrong.add("nobody gets out on the balcony");
+                }
             }
         });
     }
@@ -266,13 +334,14 @@ final class HouseTest {
         for (House house : House.all()) {
             for (Map.Entry<Harbour.Spot, String> entry : house.blocks().entrySet()) {
                 Harbour.Spot spot = entry.getKey();
-                sum += (31L * (31L * (31L * (31L * house.stage() + spot.x()) + spot.y()) + spot.z())
-                                + entry.getValue().hashCode())
-                        * 0x9E3779B97F4A7C15L;
+                long place =
+                        (31L * (31L * (31L * house.stage() + spot.x()) + spot.y()) + spot.z()) * 0x9E3779B97F4A7C15L;
+                // Times and not plus: two blocks that change places are another house as well.
+                sum += (place ^ place >>> 29) * (2L * entry.getValue().hashCode() + 1);
             }
         }
         assertEquals(
-                "look 1: b3869019da7ec824",
+                "look 2: da48c15d95c64dcb",
                 "look " + House.LOOK + ": " + Long.toHexString(sum),
                 "The houses look different: raise House.LOOK and write the new number here");
     }

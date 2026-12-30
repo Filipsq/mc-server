@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -69,8 +70,20 @@ final class Market implements Part, Listener {
         }
     }
 
-    /** The keeper of the settlements stands beside the way every new player takes in the port. */
-    static final Isle.Stand HOST = new Isle.Stand(Isle.Role.GOSPODARZ, Island.PORT, -26.5, Harbour.DECK + 1, 2.5, 180);
+    /**
+     * The keepers of the settlements, who bring everybody home from there. In the port one stands beside the way every new player
+     * takes, on the other islands at the pier, where the one who arrives looks.
+     */
+    static final List<Isle.Stand> HOSTS = List.of(
+            host(Island.PORT, -26.5, 2.5, 180),
+            host(Island.ZATOKA, -254.5, 151.5, -112),
+            host(Island.FIORD, -352.5, -283.5, 0),
+            host(Island.WULKAN, -651.5, 124.5, -96),
+            host(Island.MIASTO, -685.5, -222.5, -66));
+
+    /** Everybody who stands on an island. */
+    private static final List<Isle.Stand> ISLANDERS =
+            Stream.concat(Sea.stands().stream(), HOSTS.stream()).toList();
 
     /** Everybody on the islands. */
     private static final int SEA = -1;
@@ -86,6 +99,22 @@ final class Market implements Part, Listener {
         this.game = game;
     }
 
+    private static Isle.Stand host(Island island, double x, double z, float yaw) {
+        return new Isle.Stand(Isle.Role.GOSPODARZ, island, x, Harbour.DECK + 1, z, yaw);
+    }
+
+    static List<Isle.Stand> islanders() {
+        return ISLANDERS;
+    }
+
+    /** The keeper of the settlements on an island. */
+    static Isle.Stand host(Island island) {
+        return HOSTS.stream()
+                .filter(host -> host.island() == island)
+                .findFirst()
+                .orElseThrow();
+    }
+
     /** "12 500": big numbers are read faster in groups. */
     static String number(long value) {
         return SidebarPanel.number(value);
@@ -94,9 +123,7 @@ final class Market implements Part, Listener {
     @Override
     public void open(World opened) {
         world = opened;
-        List<Isle.Stand> stands = new ArrayList<>(Sea.stands());
-        stands.add(HOST);
-        stalls.put(SEA, stands.stream().map(this::stall).toList());
+        stalls.put(SEA, islanders().stream().map(this::stall).toList());
     }
 
     private Stall stall(Isle.Stand stand) {
@@ -147,7 +174,12 @@ final class Market implements Part, Listener {
         };
     }
 
-    static String name(Isle.Role role) {
+    static String name(Isle.Stand stand) {
+        boolean abroad = stand.role() == Isle.Role.GOSPODARZ && stand.island() != Island.PORT;
+        return abroad ? "<#ffd36b><b>Gospodarz osady</b>\n<white>zabierze Cię do domu" : name(stand.role());
+    }
+
+    private static String name(Isle.Role role) {
         return switch (role) {
             case RYBAK -> "<#ffc93c><b>Rybak</b>\n<white>skupuje ryby";
             case WEDKARZ -> "<#8fe9ff><b>Wędkarz</b>\n<white>sprzedaje wędki";
@@ -187,7 +219,7 @@ final class Market implements Part, Listener {
             box.setInteractionHeight(2.5f);
             box.setResponsive(true);
         }));
-        String name = name(stall.stand.role());
+        String name = name(stall.stand);
         Nameplate plate = Nameplate.of(stall.stand, over(stall.figure), wide(name), this::solid);
         Location sign = new Location(world, plate.x(stall.stand), stall.stand.y() + plate.up(), plate.z(stall.stand));
         stall.things.add(world.spawn(sign, TextDisplay.class, label -> {
@@ -230,7 +262,7 @@ final class Market implements Part, Listener {
     }
 
     /** Whether there is something solid at a place now, whoever built it. */
-    private boolean solid(double x, double y, double z) {
+    boolean solid(double x, double y, double z) {
         Block block =
                 world.getBlockAt(NumberConversions.floor(x), NumberConversions.floor(y), NumberConversions.floor(z));
         return block.getCollisionShape().getBoundingBoxes().stream()
@@ -277,6 +309,8 @@ final class Market implements Part, Listener {
         if (journal.isEmpty() || fishing(player)) {
             return;
         }
+        // The float may lie on the counter: whoever stands close and clicks a little too early throws it there.
+        game.angler(player).ifPresent(Angler::reelIn);
         // Whoever is taught to take the boat still looks at the fisherman when they click with it.
         if (player.getInventory().getHeldItemSlot() == Hotbar.BOAT
                 && game.lessons().teaches(player)) {

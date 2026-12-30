@@ -2,10 +2,12 @@ package pl.mchosting.server.lowisko;
 
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-/** The line above the hotbar while a player sails: the speed, the land ahead and what the sonar hears, or the way to an event or a berth. */
+/** The line above the hotbar while a player sails: the land ahead and what the sonar hears, or the way to an event. */
 final class Instruments {
 
     private static final String ARROWS = "⬆⬈➡⬊⬇⬋⬅⬉";
@@ -25,7 +27,28 @@ final class Instruments {
     /** From this level on the sonar also tells which big fish it is. */
     static final int NAMES = 2;
 
-    /** What the sonar found, an event, a gate or a berth; the label is MiniMessage. */
+    /** So many pixels the line may take: a small screen shows 427. */
+    static final int ROOM = 400;
+
+    /** What the line can tell, from left to right; where there is no room for all of it, the least worthy parts are left out. */
+    enum Part {
+        KEYS(2),
+        SPEED(6),
+        LAND(1),
+        GOAL(7),
+        SILENCE(0),
+        FLAG(5),
+        FEAT(4),
+        SPRINT(3);
+
+        private final int worth;
+
+        Part(int worth) {
+            this.worth = worth;
+        }
+    }
+
+    /** What the sonar found or an event; the label is MiniMessage. */
     record Fish(String label, double x, double z) {}
 
     private Instruments() {}
@@ -40,15 +63,29 @@ final class Instruments {
         return (int) Math.round(blocks * KNOTS);
     }
 
+    /** The parts as one line of MiniMessage. */
+    static String line(Map<Part, String> parts) {
+        Map<Part, String> kept = new EnumMap<>(parts);
+        String line = String.join("   ", kept.values());
+        while (kept.size() > 1 && Texts.width(Texts.text(line)) > ROOM) {
+            kept.remove(kept.keySet().stream()
+                    .min(Comparator.comparingInt(part -> part.worth))
+                    .orElseThrow());
+            line = String.join("   ", kept.values());
+        }
+        return line;
+    }
+
     /**
-     * The line as MiniMessage.
+     * What every boat tells, as MiniMessage.
      *
+     * @param clock the player sees the speed on the {@link Dial}
      * @param bow where the boat points
      * @param look where the player looks; the arrow of the sonar is meant from there
      * @param pace blocks a tick
      * @param found the sights the player knows: an island they have never seen has no name yet
      */
-    static String line(
+    static Map<Part, String> parts(
             double x,
             double z,
             double bow,
@@ -56,42 +93,38 @@ final class Instruments {
             double pace,
             Collection<String> found,
             Optional<Fish> fish,
-            boolean captain) {
+            boolean captain,
+            boolean clock) {
+        Map<Part, String> parts = new EnumMap<>(Part.class);
         int knots = speed(20 * pace);
-        String speed = knots == 0 && captain
-                ? "<yellow>W<white>: płyń   <yellow>Wędka<white>: łów"
-                : "<#8fe9ff>" + knots + " " + knots(knots);
-        String land = ahead(x, z, bow)
-                .map(island -> "   <white>"
-                        + (island == Island.PORT || found.contains(island.id()) ? island.label : "Nieznany ląd")
-                        + " <#aeb9c7>"
-                        + distance(island, x, z) + " m")
-                .orElse("");
-        String deep = fish.map(shadow -> "   <#ffc93c>" + arrow(x, z, look, shadow.x(), shadow.z()) + " "
-                        + shadow.label() + " " + Math.round(Math.hypot(shadow.x() - x, shadow.z() - z)) + " m")
-                .orElse("");
-        return speed + land + deep;
+        if (knots == 0 && captain) {
+            parts.put(Part.KEYS, "<yellow>W<white>: płyń   <yellow>Wędka<white>: łów");
+        } else if (!clock) {
+            parts.put(Part.SPEED, written(knots));
+        }
+        ahead(x, z, bow)
+                .ifPresent(island -> parts.put(
+                        Part.LAND,
+                        "<white>"
+                                + (island == Island.PORT || found.contains(island.id()) ? island.label : "Nieznany ląd")
+                                + " <#aeb9c7>"
+                                + distance(island, x, z) + " m"));
+        fish.ifPresent(shadow -> parts.put(
+                Part.GOAL,
+                "<#ffc93c>" + arrow(x, z, look, shadow.x(), shadow.z()) + " " + shadow.label() + " "
+                        + Math.round(Math.hypot(shadow.x() - x, shadow.z() - z)) + " m"));
+        return parts;
+    }
+
+    /** The speed for whoever has no clock for it. */
+    static String written(int knots) {
+        return "<#8fe9ff><b>" + knots + " " + knots(knots) + "</b>";
     }
 
     /** The nearer one of two things. */
     static Optional<Fish> nearer(double x, double z, Optional<Fish> one, Optional<Fish> other) {
         return Stream.concat(one.stream(), other.stream())
                 .min(Comparator.comparingDouble(fish -> Math.hypot(fish.x() - x, fish.z() - z)));
-    }
-
-    /** The way out of a settlement. */
-    static Fish gate(double x) {
-        double[] gate = Lagoon.gate(x);
-        return new Fish("Brama do portu", gate[0], gate[1]);
-    }
-
-    /** The place in the harbour of a settlement where a boat belongs. */
-    static Fish berth(double x, Berth berth) {
-        double middle = Lagoon.middle(Lagoon.number(x));
-        return new Fish(
-                "Twoje miejsce: <white><b>" + berth.label() + "</b></white>,",
-                middle + berth.boatX(Berth.LONG - 4),
-                berth.boatZ(Berth.LONG - 4));
     }
 
     /**
@@ -101,20 +134,18 @@ final class Instruments {
      */
     static String sprint(Sprint sprint, String key) {
         return sprint.on()
-                ? "   <#6fc6ff><b>Zryw!</b>"
-                : sprint.rest() > 0
-                        ? "   <#aeb9c7>zryw za " + sprint.rest() + " s"
-                        : "   <yellow>" + key + "<white>: zryw";
+                ? "<#6fc6ff><b>Zryw!</b>"
+                : sprint.rest() > 0 ? "<#aeb9c7>zryw za " + sprint.rest() + " s" : "<yellow>" + key + "<white>: zryw";
     }
 
     /** What the space bar does on this boat, or in how many seconds it does it again. */
     static String key(String does, int rest) {
-        return rest > 0 ? "   <#aeb9c7>" + does + " za " + rest + " s" : "   <yellow>Spacja<white>: " + does;
+        return rest > 0 ? "<#aeb9c7>" + does + " za " + rest + " s" : "<yellow>Spacja<white>: " + does;
     }
 
-    /** How long the black flag of a player still flies, in seconds; nothing without one. */
+    /** How long the black flag of a player still flies, in seconds. */
     static String black(long left) {
-        return left <= 0 ? "" : "   <#ff8a8a>czarna flaga " + clock(left);
+        return "<#ff8a8a>czarna flaga " + clock(left);
     }
 
     /** "9:05". */
@@ -125,10 +156,10 @@ final class Instruments {
     /** The gauge of the {@link Turbo}. */
     static String turbo(Turbo turbo) {
         if (turbo.on()) {
-            return "   <gradient:#ffe27a:#ff7a3c><b>TURBO!</b></gradient>";
+            return "<gradient:#ffe27a:#ff7a3c><b>TURBO!</b></gradient>";
         }
         int full = (int) Math.round(turbo.gauge() * GAUGE);
-        return "   <#aeb9c7>turbo <#ff9a3c>" + "■".repeat(full) + "<dark_gray>" + "■".repeat(GAUGE - full);
+        return "<#aeb9c7>turbo <#ff9a3c>" + "■".repeat(full) + "<dark_gray>" + "■".repeat(GAUGE - full);
     }
 
     /** The nearest island in front of the bow. */

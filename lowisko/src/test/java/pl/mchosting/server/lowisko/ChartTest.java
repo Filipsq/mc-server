@@ -86,10 +86,10 @@ class ChartTest {
         }
     }
 
-    /** Whoever is in a settlement has a flag at the gate that leads there instead of an arrow at the edge of the map. */
+    /** Whoever is in a settlement has a flag at the portal that leads there instead of an arrow at the edge of the map. */
     @Test
-    void theGateToTheSettlementsIsOnTheMapAndTheSettlementsAreNot() {
-        assertTrue(Sea.inside(Gates.PORT_X, Gates.PORT_Z));
+    void thePortalToTheSettlementsIsOnTheMapAndTheSettlementsAreNot() {
+        assertTrue(Sea.inside(Portals.PIER.door().x(), Portals.PIER.door().z()));
         for (int x = Sea.WEST; x < Sea.EAST; x++) {
             assertFalse(Lagoon.here(x));
         }

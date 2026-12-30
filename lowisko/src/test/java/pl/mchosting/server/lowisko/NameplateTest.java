@@ -16,8 +16,7 @@ class NameplateTest {
 
     /** Everybody with a name over their head. */
     private static List<Isle.Stand> all() {
-        List<Isle.Stand> all = new ArrayList<>(Sea.stands());
-        all.add(Market.HOST);
+        List<Isle.Stand> all = new ArrayList<>(Market.islanders());
         all.addAll(Lagoon.stands(0));
         return all;
     }
@@ -37,7 +36,7 @@ class NameplateTest {
     @Test
     void noNameHangsInARoof() throws IOException {
         for (Isle.Stand stand : all()) {
-            double wide = Market.wide(Market.name(stand.role()));
+            double wide = Market.wide(Market.name(stand));
             Nameplate plate = Nameplate.of(stand, Market.over(top(stand.role())), wide, NameplateTest::solid);
             assertEquals(0, plate.hidden(stand, wide, NameplateTest::solid), stand + " " + plate);
             assertTrue(plate.up() >= 2.3, stand + ": nobody walks into it: " + plate);

@@ -134,6 +134,10 @@ final class AnglerListener implements Listener {
         }
         // Barrels stay shut, but the rod works also when the player looks at a block.
         event.setUseInteractedBlock(Event.Result.DENY);
+        if (game.homes().clicked(player)) {
+            event.setCancelled(true);
+            return;
+        }
         int slot = player.getInventory().getHeldItemSlot();
         if (event.getAction().isLeftClick() && slot == Hotbar.ROD) {
             game.angler(player).ifPresent(Angler::hit);

@@ -279,7 +279,7 @@ final class HarbourTest {
                     wrong.add(dock.island() + ", " + place.name());
                 }
             }
-            for (Isle.Stand stand : Sea.stands()) {
+            for (Isle.Stand stand : Market.islanders()) {
                 Harbour.Place feet =
                         new Harbour.Place(stand.role().name(), stand.x(), (int) stand.y(), stand.z(), stand.yaw());
                 if (stand.role() != Isle.Role.PIRAT && stand.island() == dock.island() && !reached(reach, feet)) {

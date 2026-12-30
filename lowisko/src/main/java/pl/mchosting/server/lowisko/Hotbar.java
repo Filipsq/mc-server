@@ -24,4 +24,9 @@ final class Hotbar {
     static final int DOOR = 8;
 
     private Hotbar() {}
+
+    /** Whether a click with it always leads away from here, whatever the player looks at. */
+    static boolean leaves(int slot) {
+        return slot == BOAT || slot == BELL || slot == DOOR;
+    }
 }

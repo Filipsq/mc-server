@@ -4,6 +4,8 @@ package pl.mchosting.server.lowisko;
 enum Hint {
     /** What is in the inventory, see {@link Locker}. */
     EKWIPUNEK,
+    /** People look at their fish and pay for it, see {@link Tourists}. */
+    GOSCIE,
     /** Their boat has gone down in these waters for the first time, and the sea has not taken any fish, see {@link Drowning}. */
     LODOWE_MORZE,
     GORACE_MORZE,

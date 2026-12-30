@@ -13,7 +13,18 @@ final class Ports {
     /** Whoever is so near to a pier, in blocks, is there already, whoever has brought them. */
     static final double THERE = 90;
 
+    /**
+     * Where the boats of the settlements come out on the sea near the port: before the bow is open water for a very long way, and all
+     * the other islands lie on that side.
+     */
+    static final Isle.Dock OUT = out();
+
     private Ports() {}
+
+    private static Isle.Dock out() {
+        Isle.Dock pier = pier(Island.PORT);
+        return new Isle.Dock(Island.PORT, pier.x(), pier.y(), pier.z(), pier.yaw(), -84, 58, 100);
+    }
 
     /** The big pier of an island. */
     static Isle.Dock pier(Island island) {
@@ -50,6 +61,14 @@ final class Ports {
                 .orElse(Island.PORT);
     }
 
+    /** The island at whose piers somebody is; nothing out on the sea. */
+    static Optional<Island> beside(double x, double z) {
+        return Sea.docks().stream()
+                .filter(dock -> dock.island() != null && away(dock, x, z) < THERE)
+                .min(Comparator.comparingDouble(dock -> away(dock, x, z)))
+                .map(Isle.Dock::island);
+    }
+
     /** The nearest pier for somebody who has to get out of the water: also a pier they do not know, if they are beside it anyway. */
     static Isle.Dock ashore(Journal journal, double x, double z) {
         return nearest(x, z, dock -> away(dock, x, z) < THERE || open(journal, dock));
@@ -79,7 +98,7 @@ final class Ports {
                 .orElseThrow();
     }
 
-    private static double away(Isle.Dock dock, double x, double z) {
+    static double away(Isle.Dock dock, double x, double z) {
         return Math.hypot(dock.x() - x, dock.z() - z);
     }
 

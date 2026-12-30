@@ -2,6 +2,8 @@ package pl.mchosting.server.lowisko;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.IntStream;
 
 /**
  * One of the fifty places for a house in a {@link Lagoon}. Sixteen stand around the harbour and look at it, four on every side; the
@@ -119,6 +121,33 @@ record Plot(int number) {
         };
     }
 
+    /** The other way round: the block of the plot that a block of the world is. */
+    Harbour.Spot spot(int worldX, int y, int worldZ) {
+        int x = worldX - Lagoon.middle(settlement());
+        int[] back = switch (turn()) {
+            case 0 -> new int[] {x, worldZ};
+            case 1 -> new int[] {-worldZ, x};
+            case 2 -> new int[] {-x, -worldZ};
+            default -> new int[] {worldZ, -x};
+        };
+        return new Harbour.Spot(back[0] - lot().side, y, back[1] - lot().away);
+    }
+
+    /** The plot of a settlement on which a block of the world is. */
+    static Optional<Plot> at(int worldX, int worldZ) {
+        if (!Lagoon.here(worldX)) {
+            return Optional.empty();
+        }
+        int first = Lagoon.number(worldX) * PLACES;
+        return IntStream.range(first, first + PLACES)
+                .mapToObj(Plot::new)
+                .filter(plot -> {
+                    Harbour.Spot spot = plot.spot(worldX, 0, worldZ);
+                    return Math.abs(spot.x()) <= WIDE && spot.z() >= FRONT && spot.z() <= BACK;
+                })
+                .findFirst();
+    }
+
     /** The same for a place inside a block: 0.5 is its middle. */
     double worldX(double x, double z) {
         return x(0, 0)
@@ -155,6 +184,34 @@ record Plot(int number) {
         double along = turn() % 2 == 0 ? dz : dx;
         double across = turn() % 2 == 0 ? dx : dz;
         return Math.abs(across) <= WIDE + margin && Math.abs(along) <= head() - middle + margin;
+    }
+
+    /** Whether a place is where houses stand: on the plot itself, not on the jetty behind it. */
+    boolean built(double x, double z) {
+        double middle = (FRONT + BACK + 1) / 2.0;
+        double dx = x - worldX(0.5, middle);
+        double dz = z - worldZ(0.5, middle);
+        double along = turn() % 2 == 0 ? dz : dx;
+        double across = turn() % 2 == 0 ? dx : dz;
+        return Math.abs(across) <= WIDE + 1 && Math.abs(along) <= BACK + 1 - middle;
+    }
+
+    /** Whether the house of the other one stands right beside this. */
+    boolean beside(Plot other) {
+        return !equals(other)
+                && settlement() == other.settlement()
+                && away(other.worldX(0.5, 0), other.worldZ(0.5, 0)) <= APART + 1;
+    }
+
+    /** Blocks from the house to the middle of the market. */
+    int market() {
+        return (int) Math.round(away(Lagoon.middle(settlement()) + 0.5, (Marina.NORTH + Square.FOUNTAIN) / 2.0));
+    }
+
+    /** Blocks from the house to where its boat lies. */
+    int shore() {
+        Berth berth = Marina.BERTHS.get(number % PLACES);
+        return (int) Math.round(away(Lagoon.middle(settlement()) + berth.shoreX(), berth.shoreZ()));
     }
 
     /** Blocks from a place to the front of the house. */

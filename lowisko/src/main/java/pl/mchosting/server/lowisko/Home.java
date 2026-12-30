@@ -25,6 +25,9 @@ final class Home {
     /** The highest stage the player was told they can pay. */
     int told;
 
+    /** The number of the {@link Plot} on which it stood the last time, or -1. */
+    int plot = -1;
+
     /** Fish that may be in the aquarium. */
     int room() {
         return stage == 0 ? 0 : Stage.of(stage).fish;
@@ -40,6 +43,7 @@ final class Home {
         out.addProperty("seen", seen);
         out.addProperty("rest", rest);
         out.addProperty("told", told);
+        out.addProperty("plot", plot);
         JsonArray tank = new JsonArray();
         fish.forEach(one -> tank.add(Journal.written(one)));
         out.add("fish", tank);
@@ -53,6 +57,7 @@ final class Home {
         home.seen = in.whole("seen", 0, Long.MAX_VALUE, 0);
         home.rest = (int) in.whole("rest", 0, 999, 0);
         home.told = (int) in.whole("told", 0, Stage.MOST, 0);
+        home.plot = (int) in.whole("plot", -1, Integer.MAX_VALUE, -1);
         for (JsonElement one : in.list("fish")) {
             Optional<Catch> fish = home.fish.size() < home.room() ? in.fish(one) : Optional.empty();
             fish.ifPresent(home.fish::add);

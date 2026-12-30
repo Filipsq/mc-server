@@ -247,6 +247,13 @@ final class Keepsakes implements Part, Listener {
         }
         Optional<String> reason = reason(player, thing);
         if (reason.isPresent()) {
+            if (thing == Keepsake.HOME
+                    && busy(player).isEmpty()
+                    && !game.lessons().stays(player)) {
+                // There already: the click is for the house.
+                game.homes().window(player);
+                return;
+            }
             game.boats().tell(player, reason.get());
             return;
         }
@@ -256,6 +263,17 @@ final class Keepsakes implements Part, Listener {
 
     /** Why it does not work now. */
     private Optional<String> reason(Player player, Keepsake thing) {
+        Travel.Stop goal = goal(player, thing);
+        return busy(player)
+                .or(() -> here(player).filter(goal::equals).map(there -> switch (there) {
+                    case DOM -> "<white>Jesteś już w domu.";
+                    case PORT -> "<white>Jesteś już w Porcie.";
+                    default -> "<white>Jesteś już na miejscu.";
+                }));
+    }
+
+    /** What a player has to finish first. */
+    private Optional<String> busy(Player player) {
         if (game.angler(player)
                 .filter(angler -> !angler.busy() && !angler.away())
                 .isEmpty()) {
@@ -273,15 +291,7 @@ final class Keepsakes implements Part, Listener {
         if (game.boats().fights(player)) {
             return Optional.of("<yellow>Poczekaj chwilę. <white>Ktoś na pokładzie walczy z rybą.");
         }
-        Travel.Stop goal = goal(player, thing);
-        return here(player).filter(goal::equals).isEmpty()
-                ? Optional.empty()
-                : Optional.of(
-                        switch (goal) {
-                            case DOM -> "<white>Jesteś już w domu.";
-                            case PORT -> "<white>Jesteś już w Porcie.";
-                            default -> "<white>Jesteś już na miejscu.";
-                        });
+        return Optional.empty();
     }
 
     private void hold(Player player, Journal journal, Holding held) {

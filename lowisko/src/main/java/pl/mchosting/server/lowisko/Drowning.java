@@ -565,7 +565,8 @@ final class Drowning {
                                 + Words.shells(helps.price) + ".")));
         if (rescue.lost > 0) {
             player.sendMessage(Texts.text("<#8fe9ff>⚓ <white>Fale zabrały " + rescue.lost + " "
-                    + Words.form(rescue.lost, "rybę", "ryby", "ryb") + ", te najtańsze. Resztę sprzedasz rybakowi."));
+                    + Words.form(rescue.lost, "rybę", "ryby", "ryb") + ", "
+                    + (rescue.lost == 1 ? "najtańszą" : "te najtańsze") + ". Resztę sprzedasz rybakowi."));
         } else if (rescue.spared && !journal.net.isEmpty()) {
             player.sendMessage(Texts.text(
                     "<#8fe9ff>⚓ <white>Tym razem wszystkie ryby zostały z Tobą. Następnym razem fale zabiorą część."));

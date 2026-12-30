@@ -62,20 +62,20 @@ class EdgeTest {
         });
     }
 
-    /** Boats from a settlement came out with the bow to the end of the map, only a few blocks before it. */
+    /** Boats from a settlement come out with open water before the bow and not with the end of the map. */
     @ParameterizedTest
     @EnumSource
     void fromASettlementTheWayLeadsToTheOtherIslands(Boat boat) {
         BoatLook size = BoatLook.of(boat);
-        Hull hull = new Hull(size.length(), size.width(), TrackTest::land, Gates.OUT_X, Gates.PORT_Z, Gates.OUT_YAW);
+        Isle.Dock out = Ports.OUT;
+        Hull hull = new Hull(size.length(), size.width(), TrackTest::land, out.boatX(), out.boatZ(), out.boatYaw());
         assertTrue(hull.afloat());
-        assertTrue(hull.open(Gates.OUT_YAW, 100) >= 100, "something is in the way");
+        assertTrue(hull.open(out.boatYaw(), 100) >= 100, "something is in the way");
         double x = hull.x();
         for (int tick = 0; tick < 400 && x - hull.x() < 100; tick++) {
             Optional<Edge> edge = Edge.at(hull.x(), hull.z(), Boat.TRATWA);
             assertTrue(edge.isEmpty(), "a current after " + (x - hull.x()) + " blocks");
-            hull.sail(Hull.Helm.ahead(Gates.OUT_YAW), boat.speed / 20, 4, false, edge);
-            assertTrue(hull.x() < Gates.PORT_X - 6, "it goes through the gate again");
+            hull.sail(Hull.Helm.ahead(out.boatYaw()), boat.speed / 20, 4, false, edge);
         }
         assertTrue(x - hull.x() > 60, boat + " came only " + (x - hull.x()) + " blocks far");
     }

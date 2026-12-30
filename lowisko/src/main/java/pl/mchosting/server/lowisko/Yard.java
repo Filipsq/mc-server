@@ -113,6 +113,11 @@ final class Yard {
         return plan == null && mason == null && standing == stage(tenant);
     }
 
+    /** Whether people can stand before the aquarium: nothing is built there right now, as far as anybody has looked. */
+    boolean open(Tenant tenant) {
+        return plan == null && mason == null && (standing == UNSEEN || standing == stage(tenant));
+    }
+
     /** The house that belongs there; without a tenant the small place that is there by nature. */
     private int stage(Tenant tenant) {
         return tenant == null ? House.free(plot) : tenant.home.stage;
@@ -174,9 +179,7 @@ final class Yard {
             plan = null;
             write(UNKNOWN);
             clear();
-            if (slow) {
-                aside(near);
-            }
+            aside(near);
         }
         if (mason != null) {
             kept = Math.max(kept, now + 40);
@@ -189,7 +192,7 @@ final class Yard {
                     finished();
                 }
             }
-        } else if (plan == null) {
+        } else if (plan == null && standing >= 0) {
             furnish(now, tenant, near);
         }
         if (asked > 0 && loaded == asked && now > kept) {
@@ -200,7 +203,7 @@ final class Yard {
 
     private void begin(int now, Tenant tenant, int wanted) {
         goal = wanted;
-        slow = tenant != null && tenant.building && standing == wanted - 1;
+        slow = tenant != null && tenant.building && (standing == wanted - 1 || standing == House.free(plot));
         if (tenant != null) {
             tenant.building = false;
         }
@@ -215,7 +218,7 @@ final class Yard {
         int place = 0;
         for (Player player : near) {
             Location at = player.getLocation();
-            if (plot.near(at.getX(), at.getZ(), 1) && !game.boats().aboard(player)) {
+            if (plot.built(at.getX(), at.getZ()) && !game.boats().aboard(player)) {
                 Location path = game.homes().path(plot, place++ % 3 - 1);
                 player.teleport(path);
             }
@@ -277,20 +280,22 @@ final class Yard {
                 one.setBillboard(Display.Billboard.VERTICAL);
                 one.setBrightness(new Display.Brightness(15, 15));
                 one.setBackgroundColor(Color.fromARGB(150, 7, 20, 34));
+                one.setLineWidth(320);
                 one.setViewRange(0.8f);
             });
         }
-        String now = words(plot.label(), tenant);
+        String now = words(plot.label(), tenant, game.tourists().before(plot));
         if (!now.equals(words)) {
             words = now;
             sign.text(Texts.text(now, Placeholder.unparsed("nick", tenant == null ? "" : tenant.name)));
         }
     }
 
-    static String words(int number, Tenant tenant) {
+    /** @param guests how many people look at the fish right now */
+    static String words(int number, Tenant tenant, int guests) {
         String place = "<#aeb9c7>nr " + number + "</#aeb9c7> ";
         if (tenant == null) {
-            return place + "<#bfd8e8>Wolna działka";
+            return place + "<#6beb6b><b>Wolna działka</b>\n<white>Kliknij, żeby tu zamieszkać";
         }
         if (tenant.home.stage == 0) {
             Stage first = Stage.of(1);
@@ -299,10 +304,16 @@ final class Yard {
                     + (tenant.gift ? "za darmo" : Words.shells(first.price));
         }
         int fish = tenant.home.fish.size();
-        return place + "<#ffd36b><b>Dom: <nick></b>\n<white>" + Stage.of(tenant.home.stage).label + "\n<#8fe9ff>"
+        return place + "<#ffd36b><b>Dom: <nick></b>" + (tenant.here ? "" : " <#aeb9c7>(teraz nie gra)") + "\n<white>"
+                + Stage.of(tenant.home.stage).label + "\n<#8fe9ff>"
                 + (fish == 0
                         ? "Akwarium czeka na ryby"
-                        : Words.fish(fish) + "<white>, <#ffc93c>" + Aquarium.shown(Aquarium.rate(tenant.home))
+                        : Words.fish(fish)
+                                + (guests == 0
+                                        ? ""
+                                        : "<white>, " + (guests < 5 && guests > 1 ? "patrzą " : "patrzy ") + guests
+                                                + " " + Words.form(guests, "osoba", "osoby", "osób"))
+                                + "\n<#ffc93c>Bilety: " + Aquarium.shown(Aquarium.rate(tenant.home))
                                 + " muszelki na sekundę");
     }
 

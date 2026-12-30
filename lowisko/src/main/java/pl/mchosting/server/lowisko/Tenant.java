@@ -27,8 +27,11 @@ final class Tenant {
     /** The first house is a present that waits for its owner, see {@link Course#gift}. */
     boolean gift;
 
+    /** Shells the fish have earned since somebody bought the last ticket. */
+    long till;
+
     /** The face for the window with all houses. */
-    final PlayerProfile face;
+    PlayerProfile face;
 
     Tenant(UUID id, String name, PlayerProfile face, Home home) {
         this.id = id;

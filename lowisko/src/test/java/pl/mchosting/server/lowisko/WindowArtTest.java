@@ -413,6 +413,36 @@ final class WindowArtTest {
     }
 
     @Test
+    void everyPlotIsOnTheMapAndItsWordsFit() {
+        for (int number = 0; number < 2 * Plot.PLACES; number++) {
+            Plot plot = new Plot(number);
+            fits(WindowArt.Size.S, PlotWindow.boat(plot), PLATE);
+            fits(WindowArt.Size.S, PlotWindow.market(plot), PLATE);
+            int count = PlotWindow.neighbours(plot).size();
+            assertTrue(count == 1 || count == 2, "plot " + plot.label() + " has " + count + " neighbours");
+            // A picture the pack does not have at the height of a row would throw.
+            for (PlotMap.Look look : PlotMap.Look.values()) {
+                PlotMap.paint(new WindowArt(), plot.settlement(), number, other -> look);
+                look.explain(new WindowArt(), 13);
+            }
+        }
+        for (String words : List.of("Kup dom", "Przenieś", "dom tutaj", "za darmo", "za 10 min")) {
+            fits(WindowArt.Size.L, words, 68);
+        }
+        fits(WindowArt.Size.S, "Inne wolne", 48);
+        fits(WindowArt.Size.S, "Obok mieszka:", 62);
+        fits(WindowArt.Size.S, "nikogo nie ma", 62);
+        fits(WindowArt.Size.M, "Zamieszkaj właśnie tutaj", PLATE);
+        fits(WindowArt.Size.M, "Przeprowadzka jest za darmo", PLATE);
+        for (String words : List.of(
+                "Ryby i skarby pojadą razem z domem",
+                "Dom stoi tu na stałe, nawet bez Ciebie",
+                "Budowniczowie jeszcze odpoczywają.")) {
+            fits(WindowArt.Size.S, words, PLATE);
+        }
+    }
+
+    @Test
     void anyPurseFitsTheCorner() {
         assertEquals("999 999", Window.purse(999_999).replace('\u00a0', ' '));
         assertEquals("2,2 mln", Window.purse(2_289_999));

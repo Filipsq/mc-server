@@ -156,12 +156,7 @@ final class Charms implements Part {
         }
         Location at = player.getEyeLocation();
         player.getWorld().spawnParticle(Particle.NOTE, at.add(at.getDirection()), 12, 0.6, 0.4, 0.6, 1);
-        game.cheers()
-                .word(
-                        player,
-                        "<#6fc6ff><b>Róg mórz",
-                        "<white>Coś wielkiego płynie. Rzuć spławik <yellow>blisko cienia",
-                        70);
+        game.cheers().word(player, "<#6fc6ff><b>Róg mórz", "<white>Rzuć spławik <yellow>blisko cienia", 70);
     }
 
     private void tell(Player player, String words) {
@@ -174,7 +169,7 @@ final class Charms implements Part {
                 .say(
                         player,
                         "<#ffd257><b>Złota Rybka!",
-                        "<white>Spełni Twoje życzenie. Kliknij ją <yellow>na pasku",
+                        "<white>Spełni życzenie. Kliknij ją <yellow>na pasku",
                         80,
                         Cheers.Size.HUGE);
         game.save(player);

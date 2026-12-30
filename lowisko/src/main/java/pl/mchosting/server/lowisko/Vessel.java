@@ -153,8 +153,10 @@ final class Vessel {
     /** Nobody has sat in it yet since it is there: its bow shows the way out to the sea. */
     boolean fresh = true;
 
-    /** Ticks until its {@link Engine} is heard again. */
-    int hummed;
+    /** Ticks until the next run of its {@link Engine} and of the water along its hull. */
+    int hums;
+
+    int splashes;
 
     /** Borrowed for a race: every water carries it, and nothing its captain has learned or bought makes it better. */
     boolean lent;
@@ -167,6 +169,9 @@ final class Vessel {
 
     /** When the captain has steered last: somebody else has to wait a moment after that. */
     int steered;
+
+    /** In a settlement: when it can be brought to the sea at the earliest. */
+    int leaves;
 
     /** How many of the crew of its owner are aboard and do something, see {@link Perks#TOGETHER}. */
     int singers;
@@ -476,15 +481,14 @@ final class Vessel {
         towed = true;
     }
 
-    /** @param most blocks a tick it may sail at most, however fast it is */
-    void tick(Hull.Helm helm, boolean hold, double most) {
+    void tick(Hull.Helm helm, boolean hold) {
         if (towed && pull > 0) {
             hull.tow(pullX, pullZ, pull, view);
         } else if (towed && broadside()) {
             hull.turn(pullX, pullZ, view, TURNS);
         }
         towed = false;
-        double fastest = Math.min(most, speed * Math.max(boost, sprints ? Sprint.FAST : 1));
+        double fastest = speed * Math.max(boost, sprints ? Sprint.FAST : 1);
         leap.kick(hull, fastest);
         hull.sail(leap.helm(helm), fastest, turn, hold, edge());
         follow();

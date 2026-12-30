@@ -97,6 +97,27 @@ final class SignpostTest {
         assertTrue(Tavern.ready(journal), "there is a dish of ordinary fish");
         String line = way(journal).orElseThrow();
         assertTrue(line.contains("Gospodarz osady"), line);
-        assertEquals(Optional.empty(), way(journal, Island.ZATOKA.x, Island.ZATOKA.z), "he stands in the port only");
+        for (Island island : Island.values()) {
+            Isle.Dock pier = Ports.pier(island);
+            assertTrue(way(journal, pier.x(), pier.z()).orElseThrow().contains("Gospodarz osady"), island.label);
+        }
+        String there = way(journal, Lagoon.middle(1) + 0.5, Marina.NORTH - 1.5).orElseThrow();
+        assertTrue(there.contains("Tawerna"), there);
+    }
+
+    @Test
+    void onTheMarketOnlyWhoCanCarryNoMoreHearsOfTheFisherman() {
+        Journal journal = new Journal();
+        journal.schooling.course().finish();
+        journal.tasks = Tasks.First.values().length;
+        journal.sold = 1;
+        fish(journal, 1);
+        double x = Lagoon.middle(2) + 0.5;
+        assertEquals(Optional.empty(), way(journal, x, Marina.NORTH - 1.5));
+        while (!journal.full()) {
+            fish(journal, 1);
+        }
+        String line = way(journal, x, Marina.NORTH - 1.5).orElseThrow();
+        assertTrue(line.contains("Rybak") && line.contains(" 36 m"), line);
     }
 }

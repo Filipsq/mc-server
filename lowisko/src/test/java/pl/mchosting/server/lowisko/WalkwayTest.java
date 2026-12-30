@@ -13,7 +13,7 @@ final class WalkwayTest {
     /** The outer street has a way to the market only at the corners and in the middle of every side. */
     private static final double STREETS = 130;
 
-    /** Some houses have their berth on the other side of the canal, and there is no bridge over it. */
+    /** Some houses have their berth on the other side of the harbour. */
     private static final double HARBOUR = 270;
 
     /** In front of a seller, where one can click at them. */
@@ -67,10 +67,25 @@ final class WalkwayTest {
 
     @Test
     void fromTheBoatToTheHouse() {
-        for (int place = 0; place < Plot.PLACES; place++) {
+        // All others have it right behind the house.
+        for (int place = 0; place < Plot.FIRST_ROW; place++) {
             Berth berth = Marina.BERTHS.get(place);
             Paths.Point shore = new Paths.Point(berth.shoreX(), berth.shoreZ());
-            walks("berth " + berth.label(), shore, front(new Plot(place)), HARBOUR);
+            walks("berth of house " + (place + 1), shore, front(new Plot(place)), HARBOUR);
+        }
+    }
+
+    /** Whoever follows the arrows must not be taken somewhere else on the way. */
+    @Test
+    void noWayLeadsThroughAPortal() {
+        for (Portals.Portal portal : Portals.near(Lagoon.FIRST + 0.5)) {
+            double x = portal.door().x() - Lagoon.FIRST;
+            double z = portal.door().z();
+            for (double aside = -2; aside <= 2; aside++) {
+                assertEquals(0, Walkway.cost(x + aside, z), portal.toString());
+            }
+            double[] front = portal.door().front(3);
+            assertTrue(Walkway.cost(front[0] - Lagoon.FIRST, front[1]) > 0, "nobody gets to " + portal);
         }
     }
 

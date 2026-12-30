@@ -32,7 +32,7 @@ final class Notices {
         String news = name(entry.occasion()) + " <white>" + when;
         String near = "koło " + entry.spot().near().of;
         if (Lagoon.here(x)) {
-            return news + " " + near + "! Najpierw płyń <yellow>przez bramę</yellow>.";
+            return news + " " + near + "! Najpierw wypłyń <yellow>na morze</yellow>.";
         }
         return far <= Almanac.REACH
                 ? news + ", i to właśnie tutaj!"
