@@ -1,5 +1,7 @@
 package pl.mchosting.server.lowisko;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -20,14 +22,39 @@ final class Photo {
     private static final int FLASH = 9;
     private static final int STAYS = 110;
 
-    /** After this long without the camera the card is forgotten. */
-    private static final int LOST = 200;
+    /** After this long without the camera the card comes by itself. */
+    private static final int LATE = 20 * 25;
+
+    /** Whoever sails on leaves the card behind: after so many blocks it is gone. */
+    private static final double FAR = 9;
 
     private static final float LETTERS = 0.8f;
+
+    /** Blocks from the eyes to the card, and how far its lower edge is under them. */
+    static final double AWAY = 3.2;
+
+    private static final double UNDER = 0.35;
+
+    /** The lowest it goes for somebody who looks down. */
+    private static final double LOWEST = 1.8;
+
+    /** Blocks from the middle of the screen to its right edge: beyond them is the board of the game. */
+    private static final double EDGE = 1.95;
+
+    /** How much of a block one pixel of its letters takes, before they are made smaller. */
+    private static final double PIXEL = .025;
+
+    /** Pixels from one line to the next. */
+    private static final int LINE = 10;
+
+    /** Stands on the very first card of a player. */
+    private static final List<String> EXPLAINS = List.of("Wielkich ryb się", "nie zabiera, dają", "za to trofeum!");
 
     private final Plugin plugin;
     private final Player player;
     private final Component words;
+    private final double aside;
+    private final int rows;
     private final boolean first;
     private TextDisplay card;
     private TextDisplay light;
@@ -41,6 +68,7 @@ final class Photo {
             int kilograms,
             boolean first,
             boolean record,
+            boolean explains,
             long shells,
             int learned,
             String more) {
@@ -63,9 +91,34 @@ final class Photo {
         text.appendNewline().append(Component.text("+" + Texts.shells(shells), TextColor.color(0xFFC93C)));
         text.appendNewline().append(Component.text("+" + learned + " XP", TextColor.color(0x7BEB80)));
         if (!more.isEmpty()) {
-            text.appendNewline().append(Component.text(more, TextColor.color(0x5FE0C8), TextDecoration.BOLD));
+            text.appendNewline().append(Component.text(more, TextColor.color(0x5FE0C8)));
+        }
+        for (String line : explains ? EXPLAINS : List.<String>of()) {
+            text.appendNewline().append(Component.text(line, TextColor.color(0xAEB9C7)));
         }
         this.words = text.build();
+        List<String> lines = new ArrayList<>(List.of("ZDJĘCIE DO ALBUMU", "Nowy rekord wagi!", more));
+        lines.addAll(explains ? EXPLAINS : List.of());
+        int wide = Math.max(
+                Texts.width(giant.label, true),
+                lines.stream().mapToInt(line -> Texts.width(line, false)).max().orElse(0));
+        this.aside = EDGE - wide * PIXEL * LETTERS / 2;
+        this.rows = 5 + (first || record ? 1 : 0) + (more.isEmpty() ? 0 : 1) + (explains ? EXPLAINS.size() : 0);
+    }
+
+    /**
+     * How far under the eyes of somebody the card begins, so that they see its first line.
+     *
+     * @param pitch how far they look down, in degrees
+     * @param rows how many lines there are on it
+     */
+    static double under(double pitch, int rows) {
+        return Math.clamp(tall(rows) - Speech.sight(pitch) * AWAY, UNDER, LOWEST);
+    }
+
+    /** Blocks from the lower edge of a card with so many lines to its upper edge. */
+    static double tall(int rows) {
+        return (rows * LINE + 4) * PIXEL * LETTERS;
     }
 
     /** "420 kg" or "4,2 t". */
@@ -78,7 +131,7 @@ final class Photo {
                         : Math.round(kilograms / 1000.0) + " t";
     }
 
-    void show(Location fish) {
+    void show() {
         if (shown) {
             return;
         }
@@ -97,7 +150,7 @@ final class Photo {
         Vector right = new Vector(-Math.cos(yaw), 0, -Math.sin(yaw));
         Vector flat = new Vector(-Math.sin(yaw), 0, Math.cos(yaw));
         card = board(
-                eye.clone().add(flat.multiply(3.2)).add(right.multiply(1.75)).add(0, -0.35, 0),
+                eye.clone().add(flat.multiply(AWAY)).add(right.multiply(aside)).add(0, -under(eye.getPitch(), rows), 0),
                 words,
                 LETTERS,
                 Color.fromARGB(225, 14, 18, 36));
@@ -114,6 +167,8 @@ final class Photo {
             display.setAlignment(TextDisplay.TextAlignment.LEFT);
             display.setBackgroundColor(ground);
             display.setBillboard(Display.Billboard.CENTER);
+            // The mast or the winch of the boat may be in the way.
+            display.setSeeThrough(true);
             display.setBrightness(new Display.Brightness(15, 15));
             display.setTransformationMatrix(new Matrix4f().scale(size).translate(0, size > 1 ? -0.125f : 0, 0));
         });
@@ -124,7 +179,14 @@ final class Photo {
     /** False when it is over. */
     boolean tick() {
         ticks++;
-        if (!player.isOnline() || !shown && ticks > LOST || shown && ticks > STAYS) {
+        if (!shown && ticks > LATE && player.isOnline()) {
+            show();
+        }
+        if (!player.isOnline()
+                || shown && ticks > STAYS
+                || shown
+                        && (player.getWorld() != card.getWorld()
+                                || card.getLocation().distance(player.getEyeLocation()) > FAR)) {
             remove();
             return false;
         }

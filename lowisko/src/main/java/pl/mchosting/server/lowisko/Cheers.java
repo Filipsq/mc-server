@@ -239,7 +239,8 @@ final class Cheers implements Part {
                         .filter(angler -> angler.busy() || angler.shows())
                         .isPresent()
                 || player.getOpenInventory().getType() != InventoryType.CRAFTING
-                || game.thieves().busy(player)) {
+                || game.thieves().busy(player)
+                || game.giants().shows(player)) {
             return;
         }
         show(player, line.remove());

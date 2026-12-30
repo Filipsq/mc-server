@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
+import java.util.stream.LongStream;
 import org.junit.jupiter.api.Test;
 
 final class FeastTest {
@@ -215,8 +216,30 @@ final class FeastTest {
         assertTrue(Notices.bar(HERE, HERE.begins() + 1, 9, 10).contains("do mapy 9/15"));
         assertTrue(Notices.bar(HERE, HERE.begins() - 65, 0, 10).contains("za 1:05"));
         assertTrue(Notices.bar(HERE, HERE.begins(), 0, 90).contains("90 kratek stąd"));
+        assertTrue(Notices.bar(HERE, HERE.begins(), 0, 122).contains("122 kratki stąd"));
         assertFalse(Notices.bar(HERE, HERE.begins(), 0, 30).contains("stąd"));
         assertEquals(1, Notices.part(HERE, HERE.begins()));
         assertEquals(0, Notices.part(HERE, HERE.begins() - Almanac.CALL));
+    }
+
+    /** Nobody knew how far the golden shoal reaches: whoever casts beside it is told, and whoever is in it once what it does. */
+    @Test
+    void anAnglerReadsHowFarAnEventReaches() {
+        for (Occasion occasion : Occasion.values()) {
+            String inside = Notices.cast(occasion, Almanac.REACH - 1).orElseThrow();
+            assertTrue(inside.contains(occasion.hint));
+            Texts.text(inside);
+            Optional<String> beside = Notices.cast(occasion, Almanac.REACH + 3.2);
+            assertEquals(occasion.floats(), beside.isPresent());
+            beside.ifPresent(words -> assertTrue(words.contains("3 kratki za nimi"), words));
+            assertTrue(Notices.cast(occasion, Almanac.REACH + 60).isEmpty());
+            Almanac.Entry entry = LongStream.range(1, 9)
+                    .mapToObj(Almanac::entry)
+                    .filter(each -> each.occasion() == occasion)
+                    .findFirst()
+                    .orElseThrow();
+            assertEquals(
+                    occasion.floats(), Notices.bar(entry, entry.begins(), 0, 12).contains("krąg boi"));
+        }
     }
 }

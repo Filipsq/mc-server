@@ -126,6 +126,7 @@ final class Journal {
             "paintwork",
             "offshore",
             "tussles",
+            "chartHidden",
             "schooling",
             "left",
             "races",
@@ -184,6 +185,9 @@ final class Journal {
 
     /** Fights with the better fish that the player has won, see {@link Tussle}. */
     int tussles;
+
+    /** The player does not want the small map in the other hand, see {@link Chart}. */
+    boolean chartHidden;
 
     /** What the player can do already, and how far the tutorial is. */
     Schooling schooling = new Schooling();
@@ -591,6 +595,7 @@ final class Journal {
         out.add("paintwork", paintwork.write());
         out.addProperty("offshore", offshore);
         out.addProperty("tussles", tussles);
+        out.addProperty("chartHidden", chartHidden);
         out.add("schooling", schooling.write());
         out.add("races", races.write());
         out.add("tavern", tavern.write());
@@ -758,6 +763,7 @@ final class Journal {
         journal.paintwork = Paintwork.read(paintwork);
         journal.offshore = (int) parts.whole("offshore", 0, Integer.MAX_VALUE, 0);
         journal.tussles = (int) parts.whole("tussles", 0, Integer.MAX_VALUE, 0);
+        journal.chartHidden = in.has("chartHidden") && parts.flag("chartHidden");
         if (in.has("schooling")) {
             Parts schooling = new Parts(parts.object("schooling"));
             journal.schooling = Schooling.read(schooling);

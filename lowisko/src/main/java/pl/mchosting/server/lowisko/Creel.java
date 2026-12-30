@@ -76,7 +76,9 @@ final class Creel implements Part, Listener {
         if (event.getPlayer() instanceof Player player
                 && game.isPlaying(player.getUniqueId())
                 && player.hasResourcePack()
-                && !own(event.getInventory().getType())) {
+                && !own(event.getInventory().getType())
+                // These rows belong to our own windows, which fill them themselves.
+                && !(event.getInventory().getHolder(false) instanceof Window)) {
             for (int slot = FIRST; slot <= LAST; slot++) {
                 player.getInventory().setItem(slot, null);
             }

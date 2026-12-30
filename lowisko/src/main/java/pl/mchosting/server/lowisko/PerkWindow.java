@@ -66,9 +66,14 @@ final class PerkWindow extends Window {
 
     /** Here the crew pays, so its chest is shown and not the shells of the player. */
     @Override
+    long money() {
+        return crew.shells();
+    }
+
+    @Override
     void corner(WindowArt art) {
         art.picture("skarbiec", 7, 112);
-        art.right(WindowArt.Size.M, 11, 165, purse(crew.shells()), WindowArt.GOLD);
+        art.right(WindowArt.Size.M, 11, 165, purse(money()), WindowArt.GOLD);
     }
 
     @Override
@@ -133,7 +138,7 @@ final class PerkWindow extends Window {
                     top + 10,
                     left,
                     words,
-                    next.get().price() <= crew.shells() ? WindowArt.GOLD : WindowArt.RED);
+                    enough(next.get().price()) ? WindowArt.GOLD : WindowArt.RED);
         }
     }
 

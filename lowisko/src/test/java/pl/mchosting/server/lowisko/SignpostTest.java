@@ -12,7 +12,11 @@ final class SignpostTest {
     private static final long TODAY = 20_814;
 
     private static Optional<String> way(Journal journal, double x, double z) {
-        return Signpost.way(journal, x, z, Harbour.START_YAW);
+        return Signpost.way(journal, Tour.Own.AWAY, x, z, Harbour.START_YAW);
+    }
+
+    private static Optional<String> way(Journal journal, Tour.Own own) {
+        return Signpost.way(journal, own, Harbour.START_X, Harbour.START_Z, Harbour.START_YAW);
     }
 
     private static Optional<String> way(Journal journal) {
@@ -48,7 +52,10 @@ final class SignpostTest {
         journal.net.clear();
         journal.sold = 3;
         Tasks.settle(journal);
-        assertTrue(way(journal).orElseThrow().contains("łódkę"));
+        assertTrue(way(journal).orElseThrow().contains("kliknij nią wodę"));
+        assertTrue(way(journal, Tour.Own.FAR).orElseThrow().contains("kliknij nią wodę"), "it comes nearer then");
+        assertEquals(Optional.empty(), way(journal, Tour.Own.RISES), "one watches it");
+        assertTrue(way(journal, Tour.Own.NEAR).orElseThrow().contains("wsiądź"), "it is in the water already");
         journal.offshore = 1;
         Tasks.settle(journal);
         assertEquals(Optional.empty(), way(journal), "whoever has been at sea knows the way");

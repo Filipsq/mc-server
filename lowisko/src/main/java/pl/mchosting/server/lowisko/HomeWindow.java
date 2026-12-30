@@ -46,8 +46,8 @@ final class HomeWindow extends Window {
     void paint(WindowArt art) {
         Home home = journal.home;
         Optional<Stage> next = home.next();
-        boolean rich = next.filter(stage -> journal.purse.shells() >= Course.price(journal, stage))
-                .isPresent();
+        boolean rich =
+                next.filter(stage -> enough(Course.price(journal, stage))).isPresent();
         art.picture(rich ? "wielki_zielony" : "wielki_szary", 35, 7);
         if (Course.gift(journal)) {
             art.middle(WindowArt.Size.L, 40, 88, there ? "Odbierz dom" : "Płyń po dom", WindowArt.WHITE);

@@ -80,10 +80,12 @@ final class Tackle implements Part {
                         .isEmpty()) {
             hand(player, now);
             Sounds.rod(player);
-            player.sendActionBar(Texts.text(
-                    now.rod == old.rod && now.lure != old.lure
-                            ? "<white>Na haczyku: " + now.lure.coloured()
-                            : "<white>W ręce: " + coloured(now.rod)));
+            game.boats()
+                    .tell(
+                            player,
+                            now.rod == old.rod && now.lure != old.lure
+                                    ? "<white>Na haczyku: " + now.lure.coloured()
+                                    : "<white>W ręce: " + coloured(now.rod));
         }
     }
 

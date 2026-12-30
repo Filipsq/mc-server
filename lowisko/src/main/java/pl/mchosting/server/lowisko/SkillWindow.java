@@ -96,6 +96,12 @@ final class SkillWindow extends Window {
                 : points + " " + Words.form(points, "punkt", "punkty", "punktów") + " do wydania";
     }
 
+    /** No shells here. */
+    @Override
+    String numbers() {
+        return "";
+    }
+
     @Override
     void corner(WindowArt art) {
         corner(art, journal);

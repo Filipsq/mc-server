@@ -123,8 +123,9 @@ def flag():
     return image.resize((SIZE, SIZE), Image.LANCZOS)
 
 
-def turned(shapes, tilt, turn, room):
-    """How the game has to turn, move and scale a model of several parts so that it fills ``room`` pixels of a slot."""
+def turned(shapes, tilt, turn, room, most=4):
+    """How the game has to turn, move and scale a model of several parts so that it fills ``room`` pixels of a slot; it gets at most
+    ``most`` times as big."""
     import math
 
     a, t = math.radians(turn), math.radians(tilt)
@@ -137,7 +138,7 @@ def turned(shapes, tilt, turn, room):
         return None
     wide = max(p[0] for p in seen) - min(p[0] for p in seen)
     high = max(p[1] for p in seen) - min(p[1] for p in seen)
-    size = min(room / max(wide, .1), room / max(high, .1), 4)
+    size = min(room / max(wide, .1), room / max(high, .1), most)
     x = (max(p[0] for p in seen) + min(p[0] for p in seen)) / 2
     y = (max(p[1] for p in seen) + min(p[1] for p in seen)) / 2
     return {"rotation": [tilt, turn, 0], "translation": [round(-x * size, 2), round(-y * size, 2), 0], "scale": [round(size, 3)] * 3}

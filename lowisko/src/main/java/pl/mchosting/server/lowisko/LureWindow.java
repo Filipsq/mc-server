@@ -67,7 +67,7 @@ final class LureWindow extends Window {
                 chosen.ordinal() + " z " + Lure.PACZEK.ordinal(),
                 chosen == now ? WindowArt.GOLD : WindowArt.WHITE);
         boolean next = now.next().filter(chosen::equals).isPresent();
-        boolean rich = journal.purse.minus(chosen.price).isPresent();
+        boolean rich = enough(chosen.price);
         art.picture(next ? rich ? "guzik_zielony" : "guzik_szary" : "guzik_szary", 107, 79);
         if (next) {
             RodWindow.price(art, 124, "Kup", chosen.price, rich);

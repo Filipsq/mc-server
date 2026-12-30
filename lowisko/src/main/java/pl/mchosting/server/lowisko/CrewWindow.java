@@ -61,6 +61,12 @@ final class CrewWindow extends CrewTab {
         return new CrewWindow(game, player, journal, crew, playing, to, pays);
     }
 
+    /** The others pay into the chest too. */
+    @Override
+    String numbers() {
+        return super.numbers() + " " + crew.shells();
+    }
+
     @Override
     void plate(WindowArt art) {
         art.text(WindowArt.Size.M, 39, 68, WindowArt.cut(WindowArt.Size.M, crew.name(), 97), WindowArt.GOLD);

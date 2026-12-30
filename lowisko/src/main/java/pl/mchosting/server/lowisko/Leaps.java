@@ -21,7 +21,7 @@ final class Leaps implements Scenery {
     /** Whether a player fights with a fish now. */
     private final Predicate<Player> fights;
 
-    /** The leap every fish was in one tick ago. */
+    /** The leap with which every fish was out of the water one tick ago. */
     private final List<Optional<ShoalAct.Leap>> before = new ArrayList<>();
 
     Leaps(Crowd crowd, Fry fry, Predicate<Player> fights) {
@@ -39,7 +39,7 @@ final class Leaps implements Scenery {
             fry.hush(age);
         }
         for (int fish = 0; fish < before.size(); fish++) {
-            Optional<ShoalAct.Leap> now = fry.leap(fish, age);
+            Optional<ShoalAct.Leap> now = fry.leap(fish, age).filter(leap -> leap.above(age));
             Optional<ShoalAct.Leap> last = before.set(fish, now);
             if (now.isPresent() && last.isEmpty()) {
                 splash(now.get().touches(true), 1.5);

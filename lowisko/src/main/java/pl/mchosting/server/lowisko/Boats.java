@@ -664,6 +664,13 @@ final class Boats implements Part, Deck, Listener {
         return vessel(player).filter(vessel -> Pennant.needed(vessel.boat)).isPresent();
     }
 
+    @Override
+    public double blocks(Player player, double towards) {
+        return vessel(player)
+                .map(vessel -> vessel.blocks(player.getUniqueId(), towards))
+                .orElse(0.0);
+    }
+
     /** The boat a player sits in. */
     private Optional<Vessel> vessel(Player player) {
         return Optional.ofNullable(sailors.get(player.getUniqueId())).map(sailor -> sailor.vessel);
@@ -1020,10 +1027,15 @@ final class Boats implements Part, Deck, Listener {
                 + Words.form(fee, "rybę", "ryby", "ryb") + ", te najtańsze. <white>Resztę sprzedasz rybakowi."));
     }
 
-    /** A line above the hotbar that the instruments leave alone for a while. */
+    /** A line above the hotbar that the instruments and the signpost leave alone for a while. */
     void tell(Player player, String words, TagResolver... with) {
         sailors.get(player.getUniqueId()).quiet = ticks + SURE;
         player.sendActionBar(Texts.text(words, with));
+    }
+
+    /** Whether a player may still be reading what {@link #tell} wrote. */
+    boolean reads(Player player) {
+        return ticks < sailors.get(player.getUniqueId()).quiet;
     }
 
     /**
@@ -1033,10 +1045,12 @@ final class Boats implements Part, Deck, Listener {
     private void launch(Player player, Journal journal) {
         Location at = player.getLocation();
         Vessel own = fleet.get(player.getUniqueId());
-        double far = own == null ? Double.MAX_VALUE : own.middle().distance(at);
-        if (own != null && own.rising.on() && far < NEAREST) {
+        boolean near = own != null && own.middle().distance(at) < NEAREST;
+        if (near && own.rising.on()) {
             return;
         }
+        // It cannot come any nearer when it is only a few steps away, or when they have just read where it waits.
+        boolean waits = near || own != null && sailors.get(player.getUniqueId()).beacon != null;
         Boat boat = sails(journal.boat, player)
                 ? journal.boat
                 : journal.boats.stream()
@@ -1050,15 +1064,17 @@ final class Boats implements Part, Deck, Listener {
         boolean same = own != null && own.boat == boat;
         if (same
                 && (own.hull.over(at.getX(), at.getZ(), STEP)
-                        || far < NEAREST && !own.crew().isEmpty())) {
+                        || waits && !own.crew().isEmpty())) {
             climb(player, own);
             return;
         }
         Slipway slipway = slipway(player.getUniqueId(), boat);
         List<Isle.Dock> docks = Sea.docks(at.getX());
         Optional<Hull> beside = slipway.beside(at.getX(), at.getZ(), at.getYaw(), docks);
-        if (beside.isEmpty() && same && far < NEAREST) {
-            climb(player, own);
+        if (beside.isEmpty() && same && waits) {
+            if (!own.rising.on()) {
+                climb(player, own);
+            }
             return;
         }
         Optional<Hull> place = beside.or(() -> slipway.away(at.getX(), at.getZ(), at.getYaw(), docks));
@@ -1079,9 +1095,9 @@ final class Boats implements Part, Deck, Listener {
             light(player, vessel);
             tell(
                     player,
-                    "<yellow>Bliżej nie ma miejsca. <white>Łódka czeka przy zielonym świetle, "
+                    "<yellow>Łódka czeka "
                             + Math.round(Math.hypot(vessel.hull.x() - at.getX(), vessel.hull.z() - at.getZ()))
-                            + " m stąd.");
+                            + " m stąd. <white>Kliknij nią jeszcze raz, a wsiądziesz");
         }
     }
 
@@ -1257,8 +1273,8 @@ final class Boats implements Part, Deck, Listener {
                             player,
                             "",
                             seat == 0
-                                    ? "<white>Patrz, dokąd chcesz płynąć, i trzymaj <yellow><b>W"
-                                    : "<white>Płyniesz jako pasażer. <yellow>Shift<white>: wysiadasz",
+                                    ? "<white>Trzymaj <yellow><b>W</b></yellow> i patrz, dokąd płynąć"
+                                    : "<white>Jesteś pasażerem. <yellow>Shift<white>: wysiadasz",
                             70);
         }
         if (!vessel.moored()) {

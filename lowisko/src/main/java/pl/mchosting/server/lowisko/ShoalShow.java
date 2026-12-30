@@ -17,7 +17,7 @@ final class ShoalShow implements Scenery {
     private final Crowd crowd;
     private final ShoalAct act;
 
-    /** The leap every fish was in one tick ago. */
+    /** The leap with which every fish was out of the water one tick ago. */
     private final List<Optional<ShoalAct.Leap>> before = new ArrayList<>();
 
     ShoalShow(Crowd crowd, ShoalAct act) {
@@ -30,7 +30,7 @@ final class ShoalShow implements Scenery {
     public void tick(int age) {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         for (int fish = 0; fish < before.size(); fish++) {
-            Optional<ShoalAct.Leap> now = act.leap(fish, age);
+            Optional<ShoalAct.Leap> now = act.leap(fish, age).filter(leap -> leap.above(age));
             Optional<ShoalAct.Leap> last = before.set(fish, now);
             boolean mother = fish == ShoalAct.MOTHER;
             if (now.isPresent() && last.isEmpty()) {

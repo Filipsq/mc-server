@@ -104,10 +104,20 @@ final class TrophyShow {
         return new TrophyShow(plugin, player, item, words, water, 0, place, over);
     }
 
-    /** One for a won fight, beside the picture of it. */
+    /**
+     * One for a won fight, beside the picture of it.
+     *
+     * @param mouth of the fish that brings it; null if there is none any more
+     */
     static TrophyShow won(
-            Plugin plugin, Player player, ItemStack item, Component words, Supplier<Location> place, Runnable over) {
-        return new TrophyShow(plugin, player, item, words, null, ASIDE, place, over);
+            Plugin plugin,
+            Player player,
+            ItemStack item,
+            Component words,
+            Location mouth,
+            Supplier<Location> place,
+            Runnable over) {
+        return new TrophyShow(plugin, player, item, words, mouth, ASIDE, place, over);
     }
 
     /**

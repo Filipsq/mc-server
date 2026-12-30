@@ -141,6 +141,11 @@ final class Hull {
             return new Helm(look, 1);
         }
 
+        /** The same way, but ahead at full power whatever the captain presses. */
+        Helm on() {
+            return new Helm(power < 0 ? Double.NaN : way, 1);
+        }
+
         /**
          * The keys, meant as they are for walking: ahead is where the player looks.
          *

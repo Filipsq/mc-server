@@ -6,7 +6,7 @@ one looks into, a cockpit, gets a lining of its own.
 import math
 
 import lowisko_smooth as smooth
-from lowisko_boats import CREAM, DARK, GOLD, IRON_LIGHT, PINE, ROPE, WHITE, Part, Ship, coat, lit, outfit, shade, tones
+from lowisko_boats import CREAM, DARK, GOLD, IRON_LIGHT, PINE, ROPE, WHITE, Part, Ship, coat, lit, outfit, shade, smaller, tones
 
 CHROME, CHROME_DARK, CHROME_LIGHT = "#c3ced8", "#8795a3", "#eef4f8"
 GLASS = "#a9e4f480"
@@ -399,17 +399,13 @@ def ponton():
     screw = s.part("sruba", (0, .2, 22.4), "SCREW")
     propeller(screw, (0, .2, 22.4), 2.2, GOLD)
     s.seats = [(0, 6.4, 3.6), (0, 6.4, 13)]
-    outfit(s, ladownia=(0, 1.4, -12.4), latarnia=(-5, 7, 17.4), echosonda=(0, 8.7, -9.4), wyciagarka=(0, 9.7, -17.4))
+    # the winch stands left of the bow, on a pad of rubber: straight ahead the captain looks at the water, on the right an animal sits
+    h.slat((-7.6, 8.2, -17), (-2, 9.4, -14.4), BLACK[1], sides=("up", "north", "south", "west", "east"))
+    outfit(s, ladownia=(0, 1.4, -12.4), latarnia=(-5, 7, 17.4), echosonda=(0, 8.7, -9.4), wyciagarka=(-4.8, 9.4, -15.7))
     smaller(s, ladownia=.85, latarnia=.8, echosonda=.75, wyciagarka=.5)
     s.fitted["naped"] = [(level, bigger(g, *look), s.unit, (0, 7, 18.4)) for level, g, *look in
                          ((1, 1.16, "#8a939e", "#3b444f"), (3, 1.32, "#d8352b", WHITE, CHROME), (5, 1.5, "#26305c", GOLD, GOLD))]
     return s
-
-
-def smaller(ship, **by):
-    """What the shipwright fits, in the right size for a small boat."""
-    for name, k in by.items():
-        ship.fitted[name] = [(level, thing, unit * k, at) for level, thing, unit, at in ship.fitted[name]]
 
 
 def bigger(g, *look):

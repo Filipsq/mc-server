@@ -66,7 +66,7 @@ final class BagWindow extends Window {
                 chosen.ordinal() + 1 + " z " + Bag.values().length,
                 chosen == journal.bag ? WindowArt.GOLD : WindowArt.WHITE);
         boolean next = journal.bag.next().filter(chosen::equals).isPresent();
-        boolean rich = journal.purse.minus(chosen.price).isPresent();
+        boolean rich = enough(chosen.price);
         art.picture(next && rich ? "guzik_zielony" : "guzik_szary", 107, 79);
         if (next) {
             RodWindow.price(art, 124, "Kup", chosen.price, rich);

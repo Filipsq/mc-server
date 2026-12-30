@@ -47,7 +47,7 @@ final class PirateWindow extends Window {
     }
 
     private boolean rich() {
-        return journal.purse.minus(price()).isPresent();
+        return enough(price());
     }
 
     @Override

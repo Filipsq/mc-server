@@ -150,14 +150,23 @@ final class Treasures implements Part {
         if (digger.page > 0) {
             item = maps.item(own.get(digger.page - 1), digger.page - 1, own.size());
         } else {
-            item = game.chart().item();
+            item = game.chart().item(journal);
             if (!own.isEmpty()) {
                 item.editMeta(meta -> meta.lore(List.of(
                         Texts.item("<gray>Mapy skarbów: <#ffb35c>" + own.size() + " z " + Hoard.MAPS),
-                        Texts.item("<yellow>Kliknij prawym</yellow><gray>, żeby je obejrzeć."))));
+                        Texts.item("<yellow>Kliknij prawym</yellow><gray>, żeby je obejrzeć."),
+                        Chart.hint(journal))));
             }
         }
         player.getInventory().setItem(Hotbar.MAP, item);
+    }
+
+    /** The words on the map have changed. */
+    void again(Player player, Journal journal) {
+        Digger digger = diggers.get(player.getUniqueId());
+        if (digger != null) {
+            show(player, journal, digger);
+        }
     }
 
     @Override
@@ -183,16 +192,17 @@ final class Treasures implements Part {
     private void turn(Player player, Journal journal, Digger digger) {
         int all = journal.hoard.maps.size();
         if (all == 0) {
-            player.sendActionBar(
-                    Texts.text(
-                            "<#ffb35c>Mapy skarbów</#ffb35c> <gray>pływają w butelkach na eventach, a drogo sprzedaje je Pirat na tratwie"));
+            game.boats()
+                    .tell(
+                            player,
+                            "<#ffb35c>Mapy skarbów</#ffb35c> <gray>pływają w butelkach na eventach, a drogo sprzedaje je Pirat na tratwie");
             return;
         }
         digger.page = (digger.page + 1) % (all + 1);
         show(player, journal, digger);
         player.playSound(player, Sound.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 0.7f, 1.1f);
         if (digger.page == 0) {
-            player.sendActionBar(Texts.text("<#ffc93c>Mapa morza"));
+            game.boats().tell(player, "<#ffc93c>Mapa morza");
         } else {
             guide(player, digger.maps.get(digger.page - 1), 0);
         }
@@ -265,7 +275,7 @@ final class Treasures implements Part {
 
     /** Cold, warm, hot: the only help besides the map itself. */
     private void guide(Player player, Spot spot, int strokes) {
-        player.sendActionBar(Texts.text(words(spot, player.getX(), player.getY(), player.getZ(), strokes)));
+        game.boats().tell(player, words(spot, player.getX(), player.getY(), player.getZ(), strokes));
     }
 
     static String words(Spot spot, double x, double y, double z, int strokes) {

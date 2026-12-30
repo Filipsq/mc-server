@@ -1,11 +1,14 @@
 package pl.mchosting.server.lowisko;
 
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -15,6 +18,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.MapMeta;
@@ -38,6 +42,11 @@ final class Chart implements Part, Listener {
 
     private static final int STEP = 2;
 
+    /** The slot of the other hand in the inventory, and ticks until the next click on the map counts. */
+    private static final int OTHER = 40;
+
+    private static final int AGAIN = 6;
+
     /** How far the sonar shows big fish on the map, in blocks for every level. */
     private static final int SONAR = 130;
 
@@ -46,6 +55,11 @@ final class Chart implements Part, Listener {
         private ChartSheet sheet;
         private MapCanvas canvas;
         private Location looked;
+
+        /** Whether the small map lies in the other hand, and when that was clicked. */
+        private boolean small;
+
+        private int clicked;
 
         /** Islands where the player was told already that they are only a guest there. */
         private final Set<String> told = new HashSet<>();
@@ -114,9 +128,10 @@ final class Chart implements Part, Listener {
 
     @Override
     public void join(Player player, Journal journal) {
-        pages.put(player.getUniqueId(), new Page());
-        player.getInventory().setItem(Hotbar.MAP, item());
-        hands(player, player.getInventory().getHeldItemSlot());
+        Page page = new Page();
+        pages.put(player.getUniqueId(), page);
+        player.getInventory().setItem(Hotbar.MAP, item(journal));
+        hands(player, journal, page, player.getInventory().getHeldItemSlot());
     }
 
     @Override
@@ -131,37 +146,108 @@ final class Chart implements Part, Listener {
     }
 
     /** The map of the sea for a hand; {@link Treasures} puts the maps of treasures into its place and back. */
-    ItemStack item() {
+    ItemStack item(Journal journal) {
         ItemStack item = ItemStack.of(Material.FILLED_MAP);
         item.editMeta(MapMeta.class, meta -> {
             meta.setMapView(view);
             meta.customName(Texts.item("<#ffc93c><b>Mapa morza"));
             meta.lore(List.of(
                     Texts.item("<gray>Odkrywa się tam, gdzie pływasz."),
-                    Texts.item("<gray>Szukaj miejsc ze znakiem <yellow>?</yellow>.")));
+                    Texts.item("<gray>Szukaj miejsc ze znakiem <yellow>?</yellow>."),
+                    hint(journal)));
         });
-        return item;
+        return plain(item);
+    }
+
+    /** A map without the client's own line that it is locked. */
+    static ItemStack plain(ItemStack map) {
+        map.setData(
+                DataComponentTypes.TOOLTIP_DISPLAY,
+                TooltipDisplay.tooltipDisplay().addHiddenComponents(DataComponentTypes.MAP_ID));
+        return map;
+    }
+
+    /** What a click on the map in the inventory does. */
+    static Component hint(Journal journal) {
+        return Texts.item("<yellow>Kliknij ją w ekwipunku</yellow><gray>: "
+                + (journal.chartHidden ? "wróci mała mapa po lewej" : "schowasz małą mapę po lewej"));
+    }
+
+    /**
+     * Whether the small map lies in the other hand.
+     *
+     * @param slot what the player holds: both hands hold the big map only when the other one is empty
+     * @param hidden the player does not want it
+     * @param looks there is something before the player that the map would lie over
+     */
+    static boolean small(int slot, boolean hidden, boolean looks) {
+        return slot != Hotbar.MAP && !hidden && !looks;
     }
 
     /** The first minutes of a new player begin or are over, see {@link Lessons#teaches}: the small map goes or comes back. */
     void turn(Player player) {
-        if (pages.containsKey(player.getUniqueId())) {
-            hands(player, player.getInventory().getHeldItemSlot());
+        Page page = pages.get(player.getUniqueId());
+        if (page != null) {
+            game.journal(player)
+                    .ifPresent(journal ->
+                            hands(player, journal, page, player.getInventory().getHeldItemSlot()));
         }
     }
 
-    /** Both hands hold the map only when the other one is empty. */
-    private void hands(Player player, int slot) {
-        // Somebody who is being taught has enough to look at.
-        boolean free = slot == Hotbar.MAP || game.lessons().teaches(player);
-        player.getInventory().setItemInOffHand(free ? null : item());
+    /** Whether there is something to look at before the player: a big fish, or the first steps of somebody who is being taught. */
+    private boolean looks(Player player) {
+        return game.giants().shows(player) || game.lessons().teaches(player);
+    }
+
+    private void hands(Player player, Journal journal, Page page, int slot) {
+        page.small = small(slot, journal.chartHidden, looks(player));
+        player.getInventory().setItemInOffHand(page.small ? item(journal) : null);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     void onHeld(PlayerItemHeldEvent event) {
-        if (pages.containsKey(event.getPlayer().getUniqueId())) {
-            hands(event.getPlayer(), event.getNewSlot());
+        Player player = event.getPlayer();
+        Page page = pages.get(player.getUniqueId());
+        if (page != null) {
+            game.journal(player).ifPresent(journal -> hands(player, journal, page, event.getNewSlot()));
         }
+    }
+
+    /** A click on the map in the inventory puts the small one away, and the next one brings it back. */
+    @EventHandler
+    void onClick(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player player)
+                || !player.getInventory().equals(event.getClickedInventory())
+                || event.getSlot() != Hotbar.MAP && event.getSlot() != OTHER) {
+            return;
+        }
+        Page page = pages.get(player.getUniqueId());
+        int now = game.getServer().getCurrentTick();
+        // A fight has put the map away by itself and brings it back, see TussleShow.
+        boolean fights = game.angler(player)
+                .filter(angler -> angler.busy() || angler.away())
+                .isPresent();
+        if (page == null || fights || game.lessons().teaches(player) || now - page.clicked < AGAIN) {
+            return;
+        }
+        page.clicked = now;
+        // The click has to be over first.
+        game.getServer()
+                .getScheduler()
+                .runTask(
+                        game,
+                        () -> game.journal(player).ifPresent(journal -> {
+                            journal.chartHidden = !journal.chartHidden;
+                            hands(player, journal, page, player.getInventory().getHeldItemSlot());
+                            game.treasures().again(player, journal);
+                            Sounds.page(player);
+                            game.boats()
+                                    .tell(
+                                            player,
+                                            journal.chartHidden
+                                                    ? "<white>Mała mapa schowana. <gray>Kliknij mapę jeszcze raz, a wróci"
+                                                    : "<white>Mała mapa znów jest po lewej");
+                        }));
     }
 
     @Override
@@ -169,6 +255,10 @@ final class Chart implements Part, Listener {
         Page page = pages.get(player.getUniqueId());
         if (page == null || art == null) {
             return;
+        }
+        int held = player.getInventory().getHeldItemSlot();
+        if (page.small != small(held, journal.chartHidden, looks(player))) {
+            hands(player, journal, page, held);
         }
         Location at = player.getLocation();
         if (page.sheet == null) {

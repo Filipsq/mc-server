@@ -4,7 +4,7 @@ import math
 import lowisko_boats_kit as kit
 import lowisko_smooth as smooth
 from lowisko_boats import (CREAM, DARK, GOLD, GOLD_DARK, IRON, IRON_DARK, IRON_LIGHT, OAK, PINE, ROPE, ROPE_DARK, WARM, WHITE, Ship,
-                           coat, lit, outfit, shade, tones)
+                           coat, lit, outfit, shade, smaller, tones)
 
 
 def tratwa():
@@ -157,22 +157,22 @@ def zaglowka():
     for z, to in ((-6.4, -3.6), (-2.8, .2), (1, 4)):
         kit.window(h, 0, 4.9, (6.1, z), (7.8, to), "#28506f", metal, rim=.25)
     h.slat((-3.4, 6, -9.85), (3.4, 8.2, -9.7), "#28506f", (32, 0, 0), about=(0, 6.8, -9), sides=("north",))
-    h.slat((-2, 9.4, -5.6), (2, 9.9, -2.2), "#5fb4d8", sides=kit.OPEN)
+    h.slat((-4.2, 9.4, -4.4), (-1.4, 9.9, -.8), "#5fb4d8", sides=kit.OPEN)
     h.slat((-1.5, 5, 5), (1.5, 8.4, 5.12), teak[0], sides=("south",))
     for side in (-1, 1):
         h.bar((side * 3.8, 9.5, -5.6), (side * 3.8, 9.5, 4), .4, .9, teak[2], sides=("up", "east", "west"))
-    # the cockpit: benches along its sides with blue cushions, the captain in the middle
+    # the cockpit: benches along its sides with blue cushions, the captain on the left, from where one looks past the mast
     h.slat((-6.8, 2.6, 5), (6.8, 3, 21.8), teak[1], sides=("up",))
     h.slat((4, 3, 5.4), (7.4, 5.2, 21.6), white[1], sides=("west", "up", "north"), mirror=True)
     h.slat((4, 5.2, 6), (6.9, 6, 18), blue[1], sides=("west", "up", "north", "south"), mirror=True)
-    h.slat((-2.6, 3, 12), (2.6, 7.2, 16.4), white[2], sides=kit.OPEN)
-    h.slat((-2.8, 7.2, 11.8), (2.8, 8, 16.6), blue[1], sides=kit.OPEN)
+    h.slat((-5.4, 3, 12), (-.2, 7.2, 16.4), white[2], sides=kit.OPEN)
+    h.slat((-5.6, 7.2, 11.8), (0, 8, 16.6), blue[1], sides=kit.OPEN)
     h.slat((-4, 3, 17.6), (4, 6.2, 21.6), white[2], sides=kit.OPEN)
     h.slat((-4, 6.2, 18), (4, 7, 21.8), blue[1], sides=kit.OPEN)
-    h.bar((0, 3, 7.4), (0, 8, 8), 1, .9, metal, sides=kit.AROUND)  # the wheel, low: the captain looks over it
-    kit.ring(h, 2, (0, 8.2), 8.2, 8.6, 2.6, .5, GOLD)
+    h.bar((-2.8, 3, 7.4), (-2.8, 8, 8), 1, .9, metal, sides=kit.AROUND)  # the wheel, low: the captain looks over it
+    kit.ring(h, 2, (-2.8, 8.2), 8.2, 8.6, 2.6, .5, GOLD)
     for turn in (0, 90):
-        h.slat((-2.4, 8, 8.3), (2.4, 8.4, 8.55), GOLD_DARK, (0, 0, turn), sides=("north", "south", "up", "down"))
+        h.slat((-5.2, 8, 8.3), (-.4, 8.4, 8.55), GOLD_DARK, (0, 0, turn), sides=("north", "south", "up", "down"))
     # rails of steel at the bow and the stern, the wires of the mast
     for a, b in (((.2, 11, -21.6), (3.3, 10.6, -16.4)), ((3.3, 10.6, -16.4), (5.4, 9.9, -10.6))):
         h.bar(a, b, .35, .35, metal, sides=("up", "east", "west", "down"), mirror=True)
@@ -187,8 +187,9 @@ def zaglowka():
     j = s.part("fok", (0, 25, -15))
     j.bar((0, 9.4, -21.4), (0, 47.6, -7.9), .3, .3, metal, sides=kit.AROUND)
     kit.wing(j, (11, -20.6), (11, -9), (47, -8.1), ((18, cloth[1]), (25, cloth[0]), (32, cloth[1]), (47, cloth[0])), hem=1.8)
-    s.seats = [(0, 8, 14), (0, 7, 20)]
-    outfit(s, naped=(0, 6.6, 22), ladownia=(0, 5, -14), latarnia=(-5.6, 5.4, 20), echosonda=(3.6, 9.5, 2.6), wyciagarka=(0, 9.5, -.6))
+    s.seats = [(-2.8, 8, 14), (0, 7, 20)]
+    outfit(s, naped=(0, 6.6, 22), ladownia=(0, 5, -14), latarnia=(-5.6, 5.4, 20), echosonda=(3.6, 9.5, 2.6), wyciagarka=(2.4, 9.5, -3.2))
+    smaller(s, wyciagarka=.62)
     return s
 
 
@@ -343,7 +344,7 @@ def parowiec():
                sides=("east", "west", "south") + (("down",) if k == 0 else ("up",) if k == 2 else ()))
     s.seats = [(0, 10, 3), (5.3, 6, -10), (-5.3, 6, -10)]
     s.places["smoke"] = (0, 30, 12)
-    outfit(s, naped=(0, 8, 22), ladownia=(0, 4, -13), latarnia=(0, 10, -20.4), echosonda=(4, 8, -3), wyciagarka=(-3.4, 4, -7))
+    outfit(s, naped=(0, 8, 22), ladownia=(0, 4, -13), latarnia=(-4.2, 4, 19.4), echosonda=(4, 8, -3), wyciagarka=(-3.4, 4, -7))
     return s
 
 

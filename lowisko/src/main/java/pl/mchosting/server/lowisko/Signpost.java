@@ -11,8 +11,13 @@ final class Signpost {
 
     private Signpost() {}
 
-    /** One line for somebody who stands on an island with an empty line; {@code look} is where they look. */
-    static Optional<String> way(Journal journal, double x, double z, double look) {
+    /**
+     * One line for somebody who stands on an island with an empty line.
+     *
+     * @param own what their own boat does
+     * @param look where they look
+     */
+    static Optional<String> way(Journal journal, Tour.Own own, double x, double z, double look) {
         if (Lagoon.here(x)) {
             return Optional.empty();
         }
@@ -28,7 +33,12 @@ final class Signpost {
                     .flatMap(stand -> line("Rybak", "kupi ryby", stand, x, z, look));
         }
         if (task.filter(Tasks.First.MORZE::equals).isPresent()) {
-            return Optional.of("<#8df07e><b>Weź łódkę z miejsca 3</b> <white>i kliknij nią wodę przy pomoście");
+            return switch (own) {
+                case RISES -> Optional.empty();
+                case NEAR -> Optional.of("<#8df07e><b>Kliknij łódkę prawym</b> <white>i wsiądź");
+                case AWAY, FAR ->
+                    Optional.of("<#8df07e><b>Weź łódkę z miejsca 3</b> <white>i kliknij nią wodę przy pomoście");
+            };
         }
         if (journal.tavern.open() > 0 && Tavern.ready(journal) && Sea.zone(x, z) == Island.PORT) {
             return line("Gospodarz osady", "zabierze do tawerny", Market.HOST, x, z, look);

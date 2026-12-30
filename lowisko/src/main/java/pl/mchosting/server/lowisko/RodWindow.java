@@ -105,10 +105,8 @@ final class RodWindow extends Window {
                         : chosen.carries < now.carries ? WindowArt.RED : WindowArt.WHITE);
         art.picture(button(), 107, 79);
         if (island != null) {
-            boolean better = journal.lure
-                    .next()
-                    .filter(lure -> journal.purse.minus(lure.price).isPresent())
-                    .isPresent();
+            boolean better =
+                    journal.lure.next().filter(lure -> enough(lure.price)).isPresent();
             art.picture(better ? "pol_zloty" : "pol_niebieski", 107, 25.25);
             art.middle(WindowArt.Size.M, 113, 51.5, "Przynęta", WindowArt.WHITE);
         }
@@ -207,14 +205,13 @@ final class RodWindow extends Window {
 
     private String button() {
         if (golden()) {
-            boolean rich = journal.mastery.gilded(chosen)
-                    || journal.purse.minus(Mastery.price(chosen)).isPresent();
+            boolean rich = journal.mastery.gilded(chosen) || enough(Mastery.price(chosen));
             return !rich ? "guzik_szary" : journal.mastery.gilded(chosen) ? "guzik_niebieski" : "guzik_zielony";
         }
         if (journal.rods.contains(chosen)) {
             return chosen == journal.rod ? "guzik_szary" : "guzik_niebieski";
         }
-        return sold(chosen) && journal.purse.minus(chosen.price).isPresent() ? "guzik_zielony" : "guzik_szary";
+        return sold(chosen) && enough(chosen.price) ? "guzik_zielony" : "guzik_szary";
     }
 
     private void words(WindowArt art) {
@@ -224,7 +221,7 @@ final class RodWindow extends Window {
                 art.middle(WindowArt.Size.M, 113, 124, word, WindowArt.WHITE);
             } else {
                 long gold = Mastery.price(chosen);
-                price(art, 124, "Pozłoć", gold, journal.purse.minus(gold).isPresent());
+                price(art, 124, "Pozłoć", gold, enough(gold));
             }
             return;
         }
@@ -232,7 +229,7 @@ final class RodWindow extends Window {
             art.middle(WindowArt.Size.M, 113, 124, chosen == journal.rod ? "W ręce" : "Weź do ręki", WindowArt.WHITE);
             return;
         }
-        boolean rich = journal.purse.minus(chosen.price).isPresent();
+        boolean rich = enough(chosen.price);
         price(art, 124, "Kup", chosen.price, rich);
     }
 

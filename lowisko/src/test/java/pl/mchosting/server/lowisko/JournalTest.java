@@ -23,6 +23,7 @@ final class JournalTest {
         Shop.sellAll(journal);
         journal.offshore = 12;
         journal.tussles = 7;
+        journal.chartHidden = true;
         journal.pantry.add(Groundbait.KONFETTI, 4);
         journal.pantry.chosen = Groundbait.KONFETTI;
         journal.pantry.take();
@@ -74,6 +75,7 @@ final class JournalTest {
         assertEquals(3, back.pantry.left(Groundbait.KONFETTI));
         assertEquals(12, back.offshore);
         assertEquals(7, back.tussles);
+        assertTrue(back.chartHidden);
         assertEquals(16, back.album.species(Island.PORT));
         assertEquals(12_500, back.album.page(Island.ZATOKA).get("koralek"));
         assertEquals(Set.of(Mutation.LODOWA), back.album.mutations());
@@ -279,6 +281,7 @@ final class JournalTest {
         Journal.Read read = Journal.read(old);
         assertFalse(read.damaged());
         assertEquals(journal.net, read.journal().net);
+        assertFalse(read.journal().chartHidden, "everybody sees the small map until they put it away");
         assertEquals(Bag.TORBA, read.journal().bag);
         assertEquals(Optional.empty(), Tasks.next(read.journal()));
         assertEquals(Tasks.GIFT, read.journal().pantry.left(Groundbait.OKRUSZKI));

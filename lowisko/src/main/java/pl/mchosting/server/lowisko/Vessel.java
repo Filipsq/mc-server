@@ -123,6 +123,8 @@ final class Vessel {
 
     double turn;
 
+    private final Foam foam = new Foam();
+
     /** Whether it sprints now, see {@link Sprint}. */
     boolean sprints;
 
@@ -477,7 +479,9 @@ final class Vessel {
             hull.turn(pullX, pullZ, view, TURNS);
         }
         towed = false;
-        hull.sail(helm, Math.min(most, speed * Math.max(boost, sprints ? Sprint.FAST : 1)), turn, hold, edge());
+        double fastest = Math.min(most, speed * Math.max(boost, sprints ? Sprint.FAST : 1));
+        leap.kick(hull, fastest);
+        hull.sail(leap.helm(helm), fastest, turn, hold, edge());
         follow();
     }
 
@@ -673,6 +677,11 @@ final class Vessel {
                 .rotateZ((float) Math.toRadians(side));
     }
 
+    /** How much of it somebody aboard has before them who looks somewhere, see {@link Deck#blocks}. */
+    double blocks(UUID rider, double towards) {
+        return look.blocks(seat(rider), towards + Math.toRadians(hull.yaw()));
+    }
+
     /** Where a seat is now. */
     private Location place(int seat) {
         Vector3f at = turned(0).transform(new Vector3f(look.seats().get(seat)));
@@ -704,11 +713,19 @@ final class Vessel {
             Quaternionf own = new Quaternionf(turned).mul(motion(piece.motion()));
             Vector3f size = new Vector3f(piece.scale());
             if (piece.motion() == BoatLook.Motion.FOAM) {
+                Foam.Step step = foam.beat(floats(), hull.ahead());
+                if (step == Foam.Step.NOTHING) {
+                    continue;
+                }
+                pieces.get(i).setViewRange(step == Foam.Step.HIDDEN ? 0 : SIGHT);
+                if (step == Foam.Step.HIDDEN) {
+                    continue;
+                }
                 // It lies flat on the water and does not rock with the boat.
                 own = new Quaternionf().rotateY((float) -Math.toRadians(hull.yaw() + hull.spin()));
                 joint = own.transform(new Vector3f(piece.joint())).sub(turned.transform(new Vector3f(captain)));
                 joint.y -= (float) height();
-                double most = floats() ? rushes() ? 1.35 : 1 : 0.001;
+                double most = step == Foam.Step.LAST ? 0.001 : rushes() ? 1.35 : 1;
                 float grown = (float) Math.clamp((hull.ahead() - 0.03) * 5, 0.001, most);
                 size.mul(0.72f + 0.28f * grown, grown, grown * (1 + 0.06f * (float) Math.sin(ticks * 0.55)));
             }

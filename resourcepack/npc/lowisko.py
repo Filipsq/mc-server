@@ -6,7 +6,7 @@ import numpy as np
 
 from legendy_armor_kit import Piece, along, angles, turned, unit
 
-from .body import (arm, boot, braid, brim, buttons, feather, head, legs, mirrored, rod, trunk, tube, v)
+from .body import (arm, boot, braid, brim, buttons, feather, head, legs, mirrored, palm, rod, trunk, tube, v)
 from .rig import Figure
 
 
@@ -263,4 +263,222 @@ def karczmarz():
     return f
 
 
-FIGURES = {"lowisko/pirat": pirat, "lowisko/karczmarz": karczmarz}
+# ---- at the stall of the rods: he shows how far one bends, and something lives in his basket --------------------------
+
+
+def wedkarz():
+    f = Figure("lowisko/wedkarz", "Seller of rods", 160, 28.4)
+    n = Piece()
+    boot(n, 3, mat="mossy_d", sole="hide_k", high=8.4, w=4.5, cuff="mossy", toe=-10)
+    legs(n, 2.8, 12, "mossy", w=4.3, foot=8.6)
+    n.box("hide", (0, 12.1, 0), (10.8, 1.7, 7.6)).box("goldy", (0, 12.1, -4), (2.2, 2.1, .7)).box("hide_k", (0, 12.1, -4.35), (1.1, .9, .3))
+    f.part("nogi", n)
+
+    t = Piece()
+    trunk(t, "plaid", 12, 23.2, 10.4, 6.6, .4)
+    # a vest with more pockets than fish in the sea
+    t.box("sand", (3.7, 17.6, -3.9), (3.6, 10.8, 1.3), (0, 8, -4), True).box("sand", (5.3, 17.8, .1), (1.4, 10.4, 7.4), pair=True).box("sand", (0, 17.8, 3.7), (11, 10.6, 1.1))
+    t.box("sand_d", (3.9, 15, -4.7), (3.1, 3.2, .8), (0, 8, -4), True).box("sand", (3.9, 16.7, -4.9), (3.4, 1, 1), (0, 8, -4), True).box("sand_d", (3.6, 19.9, -4.5), (2.7, 2.4, .8), (0, 8, -4), True).box("sand", (3.6, 21.2, -4.7), (3, .8, .9), (0, 8, -4), True)
+    t.box("sand_d", (2, 17.6, -4.3), (.5, 10.6, .7), (0, 8, -4), True).box("red", (0, 23.1, -2.6), (5.6, 1.7, 2.2), (-8, 0, 0)).box("red", (0, 23.4, .8), (7.6, 1.6, 6.4))
+    # lures pinned to it: a red one, a blue one, a spoon
+    for x, y, a, b in ((4.6, 18, "berry", "ball_y"), (-3.4, 18.1, "ball_b", "white"), (-4.6, 21.8, "goldy", "berry")):
+        t.box(a, (x, y, -5), (1.9, .8, .7), (0, 0, 24)).box(b, (x - .9, y - .5, -5.1), (.8, 1.2, .5), (0, 0, 24))
+    # the strap of the basket and four rods on his back
+    rod(t, "hide_d", (5.2, 23.4, -3.8), (-5.8, 13.4, -4.9), 1.6, .7)
+    rod(t, "hide_d", (5.2, 23.6, -3.6), (5.2, 23.4, 4), 1.6, .8)
+    rod(t, "hide_d", (5.2, 23.4, 4.4), (-6, 13.4, 4), 1.6, .8)
+    tube(t, "hide", (2.4, 13.6, 5.7), (-1.4, 25, 5.7), 2).round("hide_d", (-1.4, 25, 5.7), 2.25, 1, along((-3.8, 11.4, 0))).round("hide_d", (2.2, 14.2, 5.7), 2.2, 1, along((-3.8, 11.4, 0)))
+    for x, high, mat, tip in ((-3.6, 38.6, "ball_b", "goldy"), (-6.2, 36.2, "red", "white"), (-8.4, 32.8, "plank", "plank_d")):
+        a, b = v(-.8, 23.6, 5.7), v(x * 1.25, high, 6.2)
+        rod(t, mat, a, a + (b - a) * .62, .95).box("goldy", a + (b - a) * .6, (1.2, .8, 1.2), along(b - a))
+        rod(t, tip, a + (b - a) * .6, b, .62)
+    f.part("tulow", t, (0, 12, 0))
+
+    y = 23.6
+    h = head("peach", "i_green", "h_blond_d", smile=2.2, eye=(2.2, 5), nose=(1.9, 2.2, 2), size=(8.6, 8.4, 8.2), big=1.05)
+    for x, z in ((2.7, 3.7), (3.5, 3.1), (1.9, 3.2)):                                                                    # freckles
+        h.box("tanned", (x, z, -4.2), (.5, .5, .3), pair=True)
+    h.box("h_blond", (0, 5, 3.9), (8.8, 7, 1.4)).box("h_blond", (4.3, 5.6, .9), (1, 5.4, 6), pair=True).box("h_blond", (2.6, 8, -4), (4.2, 1.9, 1.3), (0, 0, -16), True).box("h_blond", (-.4, 8.1, -4.3), (2.6, 2, 1.1), (0, 0, 22))
+    rod(h, "leafy", (1.9, 1.9, -4.4), (5, 1.2, -7.6), .5).box("leafy", (5.3, 1.2, -7.9), (1.1, 1.5, .6), (0, 40, 20))       # a blade of grass in his mouth
+    # a hat of straw
+    brim(h, "strawy", (0, 8.6, .2), 7.1, .9, (-4, 0, 0)).round("strawy_d", (0, 8.1, .2), 6.2, .5, (-4, 0, 0))
+    h.round("red", (0, 9.7, .3), 4.9, 1.6, (-4, 0, 0)).round("strawy", (0, 11.2, .4), 4.7, 2, (-4, 0, 0)).round("strawy", (0, 12.5, .5), 3.7, 1, (-4, 0, 0))
+    feather(h, ["ball_b", "teal"], ((4.4, 9.4, 1.4), (6, 12, 2.6), (5.6, 14.6, 5)), 1.8, 5)
+    f.part("glowa", h.moved((0, y, -.3)), (0, y, -.3), "tulow")
+    # little floats hang from its brim against the flies
+    k = Piece()
+    for i, turn in enumerate((0, 36, -36, 72, -72, 104, -104, 128, -128)):         # none before his eyes
+        a = math.radians(turn)
+        at = v(math.sin(a) * 6.8, 8.2 + math.cos(a) * .47, .2 + math.cos(a) * 6.8)
+        rod(k, "white_d", at, at + (0, -1.5, 0), .3)
+        k.box("white", at + (0, -1.8, 0), (1.3, .8, 1.3), (0, turn, 0)).box("red" if i % 4 < 2 else "ball_b", at + (0, -2.5, 0), (1.3, .8, 1.3), (0, turn, 0))
+    f.part("splawiki", k.moved((0, y, -.3)), (0, y + 8.6, 0), "glowa")
+
+    # his right hand holds the best rod he has
+    hand = v(8.6, 17, -8.6)
+    way = unit(v(1.4, 21.5, -13))
+    r = arm((6.4, 21.4, 0), (10.8, 15.6, -2.4), hand, "plaid", skin="peach", grip=way, w=4.3, rolled=True)
+    rod(r, "strawy_d", hand - way * 6, hand + way * 3.2, 1.6).round("hide_k", hand - way * 6.2, 1.1, .9, along(way))
+    rod(r, "teal", hand + way * 3, hand + way * 12.4, 1.05)
+    m = along(way)
+    for q in (3.4, 7.6, 12):
+        r.box("goldy", hand + way * q, (1.4, .8, 1.4), m)
+    r.round("ironly", hand + way * 4.8 + m @ v(0, 0, -1.9), 1.9, 1.7, m @ turned(0, 0, 90)).round("goldy", hand + way * 4.8 + m @ v(0, 0, -1.9), 1.1, 2.1, m @ turned(0, 0, 90)).box("hide_k", hand + way * 4.8 + m @ v(1.9, 0, -2.6), (1.2, .7, .7), m)
+    f.part("reka_p", r, (6.4, 21.4, 0), "tulow")
+    half, tip = hand + way * 12.2, hand + way * 25
+    q = Piece()
+    rod(q, "teal", half, half + way * 5, .85).box("goldy", half + way * 5, (1.1, .7, 1.1), m)
+    rod(q, "red", half + way * 5, tip, .6).box("goldy", tip, (.9, .6, .9), m)
+    f.part("szczytowka", q, half, "reka_p")
+    # and a lure swings on its line
+    z = Piece()
+    rod(z, "white", tip, tip - (0, 11.4, 0), .3)
+    z.box("goldy", tip - (0, 12.8, 0), (1.5, 2.6, .6), (0, 30, 0)).box("berry", tip - (0, 14.2, 0), (1.1, 1.1, .8), (0, 30, 45)).box("bright", tip - (.1, 12.4, .4), (.5, 1, .2), (0, 30, 0), whole=True)
+    z.horn(["ironly"], (tip - (0, 14.6, 0), tip - (0, 16.2, 0), tip - (1.1, 16.8, 0), tip - (1.6, 15.6, 0)), .45, .3, 5)
+    f.part("blystka", z, tip, "szczytowka")
+
+    # the basket on his left hip
+    b = v(-8.4, 10.4, -.6)
+    c = Piece()
+    c.box("strawy_d", b, (5, 6.4, 7.4), (0, 0, -4)).box("strawy", b + (0, 1.9, 0), (5.4, 1, 7.8), (0, 0, -4)).box("strawy", b + (0, -1.6, 0), (5.4, 1, 7.8), (0, 0, -4)).box("hide", b + (-2.5, .4, 0), (.8, 3.2, 1.4), (0, 0, -4))
+    f.part("kosz", c, (0, 12, 0), "tulow")
+    lid = b + (2.2, 3.5, 0)
+    w = Piece().box("strawy", lid + (-2.4, .3, 0), (5.6, 1, 7.9), (0, 0, -4)).box("hide", lid + (-4.6, .3, 0), (1.3, 1.3, 1.6), (0, 0, -4))
+    f.part("wieko", w, lid, "tulow")
+    g, at = Piece(), b + (-.2, -.2, -.6)
+    g.box("ball_b", at, (2.6, 4.6, 3.4)).box("ball_b", at + (0, 2.6, -.4), (2.3, 1.6, 2.8)).box("white", at + (0, .2, -1.5), (2.2, 4, 1)).box("ball_y", at + (0, 1.2, 2), (.7, 3, 1.6), (12, 0, 0)).box("lips", at + (0, 3, -1.7), (1.5, .6, .8))
+    for s in (-1, 1):
+        g.box("bright", at + (1.25 * s, 2.2, -.8), (.5, 1.4, 1.4), whole=True).box("black", at + (1.45 * s, 2.3, -1), (.4, .8, .8)).box("ball_y", at + (1.5 * s, -.4, .2), (.5, 1.6, 1.8), (0, 0, 24 * s))
+    f.part("rybka", g, at + (0, -2, 0), "tulow")
+    # his left hand lies on the lid, for a reason
+    l = arm((-6.4, 21.4, 0), (-12.2, 17.2, .4), (-8.8, 15.9, -4.6), "plaid", skin="peach", flat=(0, -1, -.15), w=4.3, rolled=True, left=True)
+    f.part("reka_l", l, (-6.4, 21.4, 0), "tulow")
+
+    f.breathe("tulow", .3, 1, slow=2)
+    # He whips the rod, the tip comes after. Then the lid jumps, somebody looks out and is sent back in.
+    f.move("reka_p", (0, (0, 0, 0)), (12, (-13, 0, 2)), (19, (15, 0, -1), "hit"), (27, (-9, 0, 1)), (34, (13, 0, 0), "hit"), (44, (-3, 0, 0), "out"), (56, (0, 0, 0)), (84, (0, 0, 0)), (92, (6, 0, 3)), (124, (6, 0, 3)), (140, (0, 0, 0)))
+    f.move("szczytowka", (0, (0, 0, 0)), (12, (5, 0, 0)), (17, (-22, 0, 0)), (22, (20, 0, 0), "out"), (28, (-6, 0, 0)), (32, (-22, 0, 0)), (37, (19, 0, 0), "out"), (42, (-11, 0, 0)), (47, (7, 0, 0)), (52, (-4, 0, 0)), (58, (0, 0, 0)))
+    f.move("glowa", (0, (4, -14, 0)), (19, (8, -22, 3)), (34, (6, -18, -2)), (52, (2, 0, 0)), (76, (0, -6, 0)), (84, (0, -4, 0)), (92, (-10, 30, -5), "out"), (110, (-13, 34, -7)), (117, (-15, 34, -4)), (128, (-6, 18, 4)), (144, (4, -8, 0)))
+    f.move("wieko", (0, (0, 0, 0)), (78, (0, 0, 0)), (81, (0, 0, -14), "out"), (84, (0, 0, 0)), (87, (0, 0, -70), "out"), (112, (0, 0, -66)), (117, (0, 0, 0), "hit"), (120, (0, 0, -6), "out"), (123, (0, 0, 0)))
+    f.move("rybka", (0, (0, 0, 0)), (85, (0, 0, 0)), (90, (0, 0, 0), (0, 5.4, 0), "out"), (96, (0, 44, 0), (0, 5, 0)), (102, (0, -52, 0), (0, 5.2, 0)), (108, (0, 20, 0), (0, 5.6, 0)), (112, (0, 0, 0), (0, 5.2, 0)), (116, (0, 0, 0), (0, 0, 0), "hit"))
+    f.move("reka_l", (0, (0, 0, 0)), (78, (0, 0, 0)), (81, (3, 0, 0), "out"), (84, (0, 0, 0)), (89, (30, 0, -26), "out"), (110, (34, 0, -24)), (117, (-1, 0, 0), "hit"), (121, (4, 0, 0), "out"), (124, (0, 0, 0)), (128, (4, 0, 0)), (131, (0, 0, 0)))
+    f.move("splawiki", *[(i * 8, (4 if i % 2 else -4, 0, -4 if i % 4 < 2 else 4)) for i in range(20)])
+    # the line hangs down however the rod is held, and swings
+    last = None
+    for i in range(0, 160, 4):
+        m, _ = f.pose("szczytowka", i)
+        swing = 9 * math.sin(i * math.pi / 10) if i < 60 else 6 * math.sin(i * math.pi / 20)
+        f.move("blystka", (i, angles(m.T @ turned(swing, 0, 4 * math.cos(i * math.pi / 20))), "lin"))
+    f.on(18, "swist", tip).on(33, "swist", tip).on(81, "stuk", lid).on(88, "plusk", lid + (0, 3, 0)).on(117, "stuk", lid)
+    return f
+
+
+# ---- where the fish is sold: he buys every fish, but first it has to fly ----------------------------------------------
+
+
+def big_fish(p, at):
+    """A fish as long as an arm, its head to the figure's left."""
+    at = v(*at)
+    p.box("teal", at, (8.6, 4.2, 2.8)).box("ball_b", at + (0, 1.5, 0), (8, 1.7, 2.5)).box("white", at + (-.2, -1.5, 0), (7.8, 1.7, 2.5))
+    p.box("teal", at + (-5.2, .1, 0), (3, 3.4, 2.5)).box("ball_b", at + (-5, 1.5, 0), (2.8, 1, 2.2)).box("teal_d", at + (-6.9, -.1, 0), (1, 2.2, 2)).box("lips", at + (-7.3, -.4, 0), (.5, .8, 1.7))
+    p.box("teal", at + (5.4, 0, 0), (3.2, 2.6, 1.9)).box("ball_y", at + (8, 1.7, 0), (3.6, 1.7, .7), (0, 0, 38)).box("ball_y", at + (8, -1.7, 0), (3.6, 1.7, .7), (0, 0, -38))
+    p.box("ball_y", at + (.6, 3, 0), (4.4, 1.6, .6), (0, 0, -8)).box("ball_y", at + (1.6, -2.9, 0), (2, 1.4, .6), (0, 0, 20))
+    for s in (-1, 1):
+        p.box("bright", at + (-5.6, .7, 1.25 * s), (1.5, 1.5, .4), whole=True).box("black", at + (-5.8, .7, 1.45 * s), (.8, .9, .3))
+        p.box("ball_y", at + (-2.2, -.5, 1.6 * s), (2.6, 1.3, .5), (0, 18 * s, -24)).box("teal_d", at + (-3.6, .1, 1.35 * s), (.5, 3, .3))
+    return p
+
+
+def rybak():
+    f = Figure("lowisko/rybak", "Buyer of fish", 160, 28.8)
+    n = Piece()
+    boot(n, 3.4, mat="dark", sole="white_d", high=6.4, w=5.1, cuff="dark_d", toe=-9)
+    legs(n, 3.2, 12.4, "autumn", w=5, d=5.4, foot=6.8)
+    f.part("nogi", n)
+
+    t = Piece()
+    trunk(t, "blue_d", 12, 23.6, 12.6, 7.8, 3)
+    # orange dungarees that no wave gets through
+    t.box("autumn", (0, 13.5, -.9), (12.9, 5, 11.6)).box("autumn", (0, 17.6, -6.1), (8.8, 7, 1.2)).box("ochre_d", (0, 21, -6.1), (9.1, .8, 1.5)).box("ochre_d", (0, 16.6, -6.9), (5, 3, .6)).box("autumn", (0, 18.2, -7), (5.3, .9, .7))
+    rod(t, "autumn", (3.5, 20.4, -5.8), (4.4, 24.1, -.8), 1.7, .9, pair=True)
+    rod(t, "autumn", (4.4, 24.1, -.6), (2.2, 14.6, 4.3), 1.7, .9, pair=True)
+    t.box("goldy", (3.4, 20.2, -6.8), (2, 1.7, .6), pair=True)
+    # the thick collar of his jumper and a pencil for the sums
+    t.box("blue", (0, 23.7, .1), (8.6, 2, 8.2)).box("blue_d", (0, 24.6, .1), (8, .8, 7.6))
+    rod(t, "ball_y", (1.2, 17.2, -7.4), (1.4, 20.2, -7.4), .7).box("pinky", (1.4, 20.4, -7.4), (.7, .5, .7)).box("page", (-.9, 18.9, -7.2), (2.2, 2.2, .4), (0, 0, 6))
+    f.part("tulow", t, (0, 12, 0))
+
+    y = 24
+    h = head("peach", "i_blue", "h_brown", smile=1.6, eye=(2.2, 5.1), nose=(3.1, 2.7, 2.7), size=(9.2, 8.6, 8.4), mouth=None)
+    # a beard as broad as his chest
+    h.box("h_brown", (0, .6, -3.9), (9.6, 3.6, 2.6)).box("h_brown", (0, -2.2, -4.3), (8.6, 3.6, 2.8), (-6, 0, 0)).box("h_brown", (0, -4.6, -4.3), (6, 2.6, 2.4), (-12, 0, 0)).box("h_brown", (4.6, 3, -1.8), (1.2, 5, 4), pair=True)
+    h.horn(["h_brown"], ((.3, 2.9, -5.2), (2.9, 2.5, -6.3), (5.2, 1.2, -5.4)), 2.1, .9, 5, True).box("black", (0, 1.4, -5.2), (2.4, .8, .4)).box("tooth", (0, 1.65, -5.35), (1.8, .4, .3), whole=True)
+    h.box("h_brown", (0, 3.8, 4.2), (9.2, 5.4, 1.3))
+    # a knitted cap that has seen every storm
+    h.box("red", (0, 9.6, .2), (9.6, 3, 9)).box("red", (0, 11.4, .5), (8, 1.8, 7.6)).box("red_d", (0, 8, .1), (10, 2, 9.4), (-3, 0, 0)).box("red_d", (0, 12.5, .6), (3, .8, 3))
+    f.part("glowa", h.moved((0, y, -.3)), (0, y, -.3), "tulow")
+
+    # both hands are open: the fish goes from one to the other
+    right, left = v(10.2, 16.4, -9.8), v(-10.2, 16.4, -9.8)
+    r = arm((7, 21.6, 0), (12.8, 15.4, -2.2), right, "blue_d", low="peach", skin="peach", flat=(-.12, 1, 0), w=4.9, rolled=True, k=1.12)
+    l = arm((-7, 21.6, 0), (-12.8, 15.4, -2.2), left, "blue_d", low="peach", skin="peach", flat=(.12, 1, 0), w=4.9, rolled=True, k=1.12, left=True)
+    r.box("blue_d", (14.4, 15.8, -4.4), (.4, 2.2, .6), (0, 12, 0)).box("blue_d", (14.4, 15, -4.4), (.4, .6, 1.8), (0, 12, 0))       # an anchor on his arm
+    f.part("reka_p", r, (7, 21.6, 0), "tulow")
+    f.part("reka_l", l, (-7, 21.6, 0), "tulow")
+    rest = right + (.4, 3.1, -1.4)
+    f.part("ryba", big_fish(Piece(), rest), rest)
+
+    # to his left a crate of ice, to his right the scales
+    c, at = Piece(), v(-16.4, 0, -6.4)
+    for q in (1.5, 4.6):
+        for s in (-1, 1):
+            c.box("plank", at + (0, q, 5.1 * s), (10.4, 2.4, .9)).box("plank", at + (5 * s, q, 0), (.9, 2.4, 9.6))
+    for x in (-1, 1):
+        for z in (-1, 1):
+            c.box("plank_d", at + (4.7 * x, 3, 4.8 * z), (1.4, 6, 1.4))
+    c.box("glass_c", at + (0, 4.4, 0), (9.2, 1.6, 9.2)).box("bright", at + (2.4, 5.4, -2.4), (2.4, 1, 2), (10, 30, 0), whole=True).box("glass_c", at + (-2.6, 5.5, 2.8), (2.6, 1.4, 2.4), (0, 50, 14)).box("glass_c", at + (3, 5.5, 2.6), (2, 1.4, 2.2), (12, 20, 0))
+    for x, z, back, a in ((-2, -1.6, "berry", 18), (1.4, 1.2, "ball_y", -24)):       # two that wait on it
+        m = turned(0, a, 0)
+        o = at + (x, 6.3, z)
+        c.box(back, o, (6, 1.8, 2.6), m).box("white", o + (0, -.7, 0), (5.4, .8, 2.4), m).box(back, o + m @ v(3.8, 0, 0), (1.8, 1, 3.4), m).box("bright", o + m @ v(-2.2, .5, -1.25), (1, .9, .3), m, whole=True).box("black", o + m @ v(-2.3, .5, -1.4), (.5, .5, .2), m)
+    f.part("skrzynka", c, at)
+    w, at = Piece(), v(18, 0, -4.6)
+    w.round("plank", at + (0, 2.6, 0), 4.3, 5.2).round("ironly_d", at + (0, 1.2, 0), 4.55, .8).round("ironly_d", at + (0, 4.2, 0), 4.55, .8)
+    w.box("ball_b", at + (0, 8.4, 0), (6.6, 6.2, 4.6)).box("ball_b", at + (0, 5.7, 0), (7.6, .9, 5.6)).box("goldy", at + (0, 11.7, 0), (7, .7, 5)).box("ironly_d", at + (0, 12.6, 0), (1.4, 1.4, 1.4))
+    w.round("goldy", at + (0, 8.5, -2.4), 2.75, .5, (90, 0, 0)).round("white", at + (0, 8.5, -2.6), 2.3, .5, (90, 0, 0))
+    for a in range(0, 360, 60):
+        w.box("black", at + (math.sin(math.radians(a)) * 1.75, 8.5 + math.cos(math.radians(a)) * 1.75, -2.9), (.35, .6, .15), (0, 0, -a))
+    w.round("ironly", at + (0, 13.5, 0), 4.9, .7).round("ironly_d", at + (0, 14, 0), 4.2, .4)
+    f.part("waga", w, at + (0, 7, 0))
+    dial = at + (0, 8.5, -3)
+    f.part("wskazowka", Piece().box("berry", dial + (0, .75, 0), (.5, 2, .2)).box("black", dial, (.7, .7, .3)), dial)
+
+    # One toss to the left, a look at it, a double turn on the way back, and then the fish has the last word.
+    f.move("reka_p", (0, (0, 0, 0)), (12, (0, 0, 0)), (20, (-12, 0, 0)), (25, (17, 0, 0), "hit"), (36, (2, 0, 0)), (100, (2, 0, 0)), (112, (12, 0, 0)), (118, (-14, 0, 0), "out"), (128, (3, 0, 0)), (136, (0, 0, 0)))
+    f.move("reka_l", (0, (0, 0, 0)), (26, (0, 0, 0)), (42, (12, 0, 0)), (48, (-12, 0, 0), "out"), (56, (3, 0, 0)), (64, (0, 0, 0)), (82, (0, 0, 0)), (90, (-13, 0, 0)), (95, (18, 0, 0), "hit"), (108, (0, 0, 0)))
+    f.move("tulow", (0, (0, 0, 0)), (20, (-2, 0, 0), (0, -.7, 0)), (26, (1, 0, 0), (0, .3, 0), "hit"), (48, (-2, 0, 1), (0, -.6, 0), "out"), (60, (0, 0, 0)), (90, (-2, 0, 0), (0, -.8, 0)), (96, (1, 0, 0), (0, .4, 0), "hit"), (118, (-2, 0, -1), (0, -.8, 0), "out"), (130, (0, 0, 0)), (138, (0, 0, 0)), (142, (5, 0, 0), "out"), (156, (0, 0, 0)))
+    f.move("glowa", (0, (-7, -18, 0)), (20, (-6, -18, 0)), (32, (9, -2, 0), "out"), (46, (-6, 18, 0)), (62, (-12, 20, 6)), (76, (-12, 20, -6)), (90, (-6, 18, 0)), (104, (12, 0, 0), "out"), (117, (-7, -18, 0)), (136, (-12, -20, 0)), (141, (16, -6, 8), "out"), (145, (4, 16, 0)), (149, (4, -18, 0)), (153, (2, 12, 0)), (157, (-3, -12, 0)))
+    f.move("wskazowka", (0, (0, 0, 30)), (24, (0, 0, 24)), (48, (0, 0, 30)), (51, (0, 0, -60), "out"), (56, (0, 0, 62)), (61, (0, 0, -10)), (66, (0, 0, 40)), (72, (0, 0, 24)), (117, (0, 0, 30)), (120, (0, 0, -80), "out"), (126, (0, 0, 80)), (131, (0, 0, -20)), (136, (0, 0, 46)), (143, (0, 0, 24)))
+
+    def held(part, tick):
+        m, joint = f.pose(part, tick)
+        return m @ (rest * ((1, 1, 1) if part == "reka_p" else (-1, 1, 1)) - f.parts[part][1]) + joint
+    for i in range(0, 160, 2):
+        spin, wag = 0, 0
+        if 26 <= i <= 46 or 96 <= i <= 116:
+            there = i < 60
+            a, b = (held("reka_p", 26), held("reka_l", 46)) if there else (held("reka_l", 96), held("reka_p", 116))
+            k = (i - (26 if there else 96)) / 20
+            at = a + (b - a) * k + v(0, (11.5 if there else 15) * 4 * k * (1 - k), -2.4 * math.sin(math.pi * k))
+            spin = 360 * k if there else -720 * k
+        else:
+            at = held("reka_l" if 46 < i < 96 else "reka_p", i)
+            calm = 1 if 50 <= i < 90 or i > 120 or i < 18 else 0
+            wag = calm * 13 * math.sin(i * math.pi / 5)
+        f.move("ryba", (i, (0, wag, spin), at - rest, "lin"))
+    face = v(0, y + 5, -6)
+    f.on(27, "swist", rest).on(47, "plusk", left + (0, 4, -1)).on(97, "swist", left).on(117, "plusk", right + (0, 4, -1)).on(139, "plusk", face).on(118, "tik", dial).on(48, "tik", dial)
+    return f
+
+
+FIGURES = {"lowisko/pirat": pirat, "lowisko/karczmarz": karczmarz, "lowisko/wedkarz": wedkarz, "lowisko/rybak": rybak}
