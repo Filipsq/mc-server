@@ -2,12 +2,14 @@ package pl.mchosting.server.lowisko;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
  * What a {@link Tussle} shows on the screen, as pictures of the font {@code mchosting:lowisko_hol} (resourcepack/lowisko_hol.py, the
- * numbers must match): beside the fight a tube of water with the fish, the green field and the way that is done, and above it the keys
- * of a jerk. The pictures lie on top of each other: after each one the pen goes back to the middle of the screen, so nothing jumps.
+ * numbers must match): beside the fight a tube of water with the fish, the green field and the way that is done, and above it what the
+ * hand has to do, see {@link Gestures}: the keys of a jerk, the mouse or the space bar. The pictures lie on top of each other: after
+ * each one the pen goes back to the middle of the screen, so nothing jumps.
  *
  * <p>All places here are pixels of the screen to the right of its middle. The words are drawn twice as big as others, so they are even.
  */
@@ -20,6 +22,11 @@ final class TussleBar {
     private static final int TUBE_LEFT = 78;
 
     private static final int TUBE = 50;
+
+    /** How far long words stay away from the tube, and where they end at the other side of a small screen. */
+    private static final int WORDS_AWAY = 8;
+
+    private static final int SCREEN = 204;
 
     /** What is in it, on it and around it, counted from its left edge. */
     private static final int WATER_AT = 6;
@@ -52,25 +59,22 @@ final class TussleBar {
     private static final int KEY = 28;
 
     private static final int PITCH = 32;
-    private static final int SPACE = 76;
     private static final int CLOCK = 68;
     private static final int CLOCK_AT = -34;
     private static final int TIME = 64;
     private static final int TIME_AT = -32;
-    private static final int ARROW = 14;
 
     /** The other key of a jerk with a chest above it. */
     private static final int CHEST_AT = 36;
 
-    /** Ticks after which the arrow above a new key jumps. */
-    private static final int JUMPS = 6;
+    /** Ticks after which the button on the mouse below the tube goes down or up. */
+    private static final int CLICKS = 5;
 
     static final int WHITE = 0xFFFFFF;
     static final int YELLOW = 0xFFE94D;
     static final int GOLD = 0xFFC93C;
     static final int GREEN = 0x6BEB6B;
     static final int RED = 0xFF5C5C;
-    private static final int ORANGE = 0xFFB03A;
 
     /** A key whose turn comes later, or that has to be let go. */
     private static final int LATER = 0x8E8E9E;
@@ -85,9 +89,8 @@ final class TussleBar {
     private static final char GLASS = '\uE001';
     private static final char CHEST = '\uE002';
     private static final char CLOCK_GLYPH = '\uE003';
+    /** With its right button up and down. */
     private static final char MOUSE = '\uE004';
-    /** Two heights of it. */
-    private static final char ARROW_GLYPH = '\uE005';
 
     private static final char WORTH = '\uE008';
     /** Slices of 2, 4, 8 ... 64 pixels. */
@@ -96,9 +99,6 @@ final class TussleBar {
     private static final char KEYS = '\uE020';
 
     private static final char KEY_LIGHT = '\uE028';
-    private static final char SPACE_UP = '\uE02A';
-    private static final char SPACE_DOWN = '\uE02B';
-    private static final char SPACE_LIGHT = '\uE02C';
     private static final char RIGHT_STEP = '\uE030';
     private static final char LEFT_STEP = '\uE040';
     private static final char MIDDLE = '\uE060';
@@ -111,15 +111,10 @@ final class TussleBar {
 
     private static final char RISES = '\uE300';
     private static final char SINKS = '\uE380';
+    /** From here on all pictures belong to {@link Gestures}. */
+    private static final char GESTURES = '\uE400';
 
-    private static final String FONT = "lowisko_hol";
-
-    /** What somebody who learns to hold a fish has to do with the space bar; whoever knows it does not see it any more. */
-    enum Space {
-        NONE,
-        HOLD,
-        RELEASE
-    }
+    static final String FONT = "lowisko_hol";
 
     /** Pictures or words of one font. */
     record Layer(String font, List<ReelBar.Piece> pieces) {}
@@ -150,10 +145,21 @@ final class TussleBar {
 
         /** The words around the middle of the screen, with the pen back there in the end. */
         Layer layer() {
+            return layer(0);
+        }
+
+        /**
+         * The same beside the tube: long words right below the keys move away from it.
+         *
+         * @param side 1 if the tube stands on the right, -1 for the left, and 0 without one
+         */
+        Layer layer(int side) {
             double wide = words.stream()
                     .mapToDouble(word -> WindowArt.rounded(WindowArt.width(size(), word.text)))
                     .sum();
-            double left = WindowArt.rounded(wide / 2);
+            // The font counts pixels twice as big as those of the screen.
+            double away = big ? Math.clamp(wide + WORDS_AWAY - TUBE_LEFT, 0, Math.max(0, SCREEN - wide)) / 2 : 0;
+            double left = WindowArt.rounded(wide / 2 + side * away);
             List<ReelBar.Piece> pieces = new ArrayList<>();
             pieces.add(new ReelBar.Piece(WindowArt.step(-left), WHITE));
             for (Word word : words) {
@@ -177,14 +183,14 @@ final class TussleBar {
     }
 
     /** Collects pictures, and puts those of one colour that follow each other into one piece. */
-    private static final class Pen {
+    static final class Pen {
 
         private final List<ReelBar.Piece> pieces = new ArrayList<>();
         private final StringBuilder glyphs = new StringBuilder();
         private int colour = WHITE;
 
         /** One picture at its place, with the pen back in the middle. */
-        private void put(int left, char glyph, int colour) {
+        void put(int left, char glyph, int colour) {
             if (colour != this.colour) {
                 ends();
                 this.colour = colour;
@@ -199,7 +205,7 @@ final class TussleBar {
             }
         }
 
-        private List<ReelBar.Piece> all() {
+        List<ReelBar.Piece> all() {
             ends();
             return pieces;
         }
@@ -212,30 +218,21 @@ final class TussleBar {
      *
      * @param side 1 if the tube stands on the right, and -1 for the left
      * @param colour of the fish
-     * @param space what one sees of the space bar while the fish is held
-     * @param lifts it is down
+     * @param thumb what somebody who learns to hold the fish has to do with the space bar; nothing for whoever knows it
+     * @param since for how many ticks they have had to do that
      * @param now any clock that counts ticks
      */
-    static Layer pictures(Tussle fight, int side, int colour, Space space, boolean lifts, int now) {
+    static Layer pictures(Tussle fight, int side, int colour, Optional<Gestures.Kind> thumb, int since, int now) {
         Pen pen = new Pen();
         tube(pen, fight, side > 0 ? TUBE_LEFT : -TUBE_LEFT - TUBE, colour, now);
         switch (fight.phase()) {
             case OPENS -> {}
-            case HOLDS -> {
-                if (space != Space.NONE) {
-                    space(pen, space == Space.HOLD, lifts, fight.stands(), now);
-                }
-            }
-            case JERKS -> keys(pen, fight, now);
+            case HOLDS -> thumb.ifPresent(kind -> Gestures.put(pen, kind, since));
+            case JERKS -> jerks(pen, fight);
             case ANSWERS -> answered(pen, fight);
-            case LANDS -> space(pen, true, false, true, now);
+            case LANDS -> Gestures.put(pen, Gestures.Kind.TAP, fight.since());
         }
         return new Layer(FONT, pen.all());
-    }
-
-    /** Whether the field has to go up to have the fish in its middle: a hint for somebody who learns to hold one. */
-    static boolean rises(Reel reel) {
-        return reel.fish() > reel.field() + reel.width() * 0.5;
     }
 
     private static void tube(Pen pen, Tussle fight, int left, int colour, int now) {
@@ -261,7 +258,8 @@ final class TussleBar {
         pen.put(left + WATER_AT, GLASS, WHITE);
         pen.put(left + BADGE_AT, (char) (WORTH + fight.rung()), WHITE);
         if (fight.yankable()) {
-            pen.put(left + YANK_AT, MOUSE, reel.inside() && swims ? WHITE : LATER);
+            boolean clicks = fight.phase() == Tussle.Phase.HOLDS && reel.begun() && reel.inside();
+            pen.put(left + YANK_AT, (char) (MOUSE + (clicks ? now / CLICKS % 2 : 0)), clicks ? WHITE : LATER);
         }
     }
 
@@ -284,26 +282,12 @@ final class TussleBar {
         pen.put(left, (char) (LOWER + low - LEAST), colour);
     }
 
-    /** The keys of a jerk: those that are done, the one that waits and those that come after it. */
-    private static void keys(Pen pen, Tussle fight, int now) {
-        List<Order> keys = fight.keys();
-        for (int i = 0; i < keys.size(); i++) {
-            int left = left(i, keys.size());
-            if (i == fight.key()) {
-                pen.put(left, KEY_LIGHT, GOLD);
-                pen.put(left, key(keys.get(i), false), WHITE);
-                if (fight.stands()) {
-                    pen.put(left + (KEY - ARROW) / 2 + 1, arrow(now), WHITE);
-                }
-            } else {
-                pen.put(left, key(keys.get(i), i < fight.key()), i < fight.key() ? GREEN : LATER);
-            }
-        }
-        if (fight.chest()) {
-            int left = beside(keys.getFirst());
-            pen.put(left, KEY_LIGHT, GOLD);
-            pen.put(left, key(keys.getFirst().opposite(), false), GOLD);
-            pen.put(left, CHEST, WHITE);
+    /** What a jerk asks for, and how much time is left for it. */
+    private static void jerks(Pen pen, Tussle fight) {
+        if (fight.order().swings()) {
+            Gestures.put(pen, Gestures.Kind.of(fight.order()), fight.rests());
+        } else {
+            keys(pen, fight);
         }
         if (!fight.stands()) {
             pen.put(CLOCK_AT, CLOCK_GLYPH, WHITE);
@@ -319,9 +303,37 @@ final class TussleBar {
         }
     }
 
-    /** How the keys of the last jerk were pressed. */
+    /** The keys of a jerk: those that are done and those that come later, and then the one that waits, with the finger over them. */
+    private static void keys(Pen pen, Tussle fight) {
+        List<Order> keys = fight.keys();
+        for (int i = 0; i < keys.size(); i++) {
+            if (i != fight.key()) {
+                pen.put(left(i, keys.size()), key(keys.get(i), i < fight.key()), i < fight.key() ? GREEN : LATER);
+            }
+        }
+        if (fight.chest()) {
+            int left = beside(keys.getFirst());
+            pen.put(left, KEY_LIGHT, GOLD);
+            pen.put(left, key(keys.getFirst().opposite(), false), GOLD);
+            pen.put(left, CHEST, WHITE);
+        }
+        Gestures.tap(pen, fight.order(), left(fight.key(), keys.size()) + KEY / 2, fight.rests());
+    }
+
+    /** How the last jerk was answered. */
     private static void answered(Pen pen, Tussle fight) {
         List<Order> keys = fight.keys();
+        if (fight.order().swings()) {
+            Gestures.swung(
+                    pen,
+                    fight.order(),
+                    switch (fight.grade()) {
+                        case PERFECT -> GOLD;
+                        case GOOD -> GREEN;
+                        case MISSED -> RED;
+                    });
+            return;
+        }
         if (fight.took()) {
             int left = beside(keys.getFirst());
             pen.put(left, key(keys.getFirst().opposite(), true), GOLD);
@@ -337,26 +349,6 @@ final class TussleBar {
             };
             pen.put(left(i, keys.size()), key(keys.get(i), down), colour);
         }
-    }
-
-    /**
-     * The space bar.
-     *
-     * @param wanted it should be down now
-     */
-    private static void space(Pen pen, boolean wanted, boolean down, boolean jumps, int now) {
-        int left = -SPACE / 2;
-        if (wanted && !down) {
-            pen.put(left, SPACE_LIGHT, GOLD);
-        }
-        pen.put(left, down ? SPACE_DOWN : SPACE_UP, wanted ? down ? GREEN : WHITE : down ? ORANGE : LATER);
-        if (jumps && !down) {
-            pen.put(-ARROW / 2 + 1, arrow(now), WHITE);
-        }
-    }
-
-    private static char arrow(int now) {
-        return (char) (ARROW_GLYPH + now / JUMPS % 2);
     }
 
     /** Where the key with the chest begins: on the other side. */
@@ -401,10 +393,10 @@ final class TussleBar {
 
     /** Pixels of the screen from the left to the right edge of a picture. */
     private static int wide(char glyph) {
+        if (glyph >= GESTURES) return Gestures.wide(glyph);
         if (glyph >= SWIMS) return FISH;
         if (glyph >= WAY) return DONE;
         if (glyph >= MIDDLE) return WATER;
-        if (glyph >= SPACE_UP) return SPACE;
         if (glyph >= KEYS) return KEY;
         if (glyph >= SLICE) return 2 << (glyph - SLICE);
         if (glyph >= WORTH) return BADGE;
@@ -412,8 +404,7 @@ final class TussleBar {
             case TUBE_GLYPH -> TUBE;
             case GLASS, CHEST -> WATER;
             case CLOCK_GLYPH -> CLOCK;
-            case MOUSE -> YANK;
-            default -> ARROW;
+            default -> YANK;
         };
     }
 }

@@ -270,6 +270,7 @@ final class Portals implements Part {
 
     /** Everything is the colour of the sea until the player is {@link #through}, and they stand still so long. */
     void veil(Player player) {
+        game.angler(player).ifPresent(angler -> angler.yields(FALLS + STAYS + LIFTS));
         Texts.curtain(player, DEEP, "", FALLS, STAYS, LIFTS);
         stop(player);
     }
@@ -291,6 +292,7 @@ final class Portals implements Part {
         if (walk != null && walk.veiled > 0) {
             free(player);
             Texts.curtain(player, DEEP, "", 0, 0, LIFTS);
+            game.angler(player).ifPresent(angler -> angler.lifts(LIFTS));
         }
     }
 

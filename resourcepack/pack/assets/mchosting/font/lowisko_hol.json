@@ -44,8 +44,8 @@
     {
       "type": "bitmap",
       "file": "mchosting:font/lowisko_hol/skrzynia.png",
-      "height": 75,
-      "ascent": 75,
+      "height": 66,
+      "ascent": 66,
       "chars": [
         ""
       ]
@@ -53,8 +53,8 @@
     {
       "type": "bitmap",
       "file": "mchosting:font/lowisko_hol/zegar.png",
-      "height": 45,
-      "ascent": 45,
+      "height": 36,
+      "ascent": 36,
       "chars": [
         ""
       ]
@@ -65,16 +65,7 @@
       "height": 11,
       "ascent": -20,
       "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/strzalka.png",
-      "height": 70,
-      "ascent": 70,
-      "chars": [
-        ""
+        ""
       ]
     },
     {
@@ -143,8 +134,8 @@
     {
       "type": "bitmap",
       "file": "mchosting:font/lowisko_hol/czas_2.png",
-      "height": 44,
-      "ascent": 44,
+      "height": 35,
+      "ascent": 35,
       "chars": [
         ""
       ]
@@ -152,8 +143,8 @@
     {
       "type": "bitmap",
       "file": "mchosting:font/lowisko_hol/czas_4.png",
-      "height": 44,
-      "ascent": 44,
+      "height": 35,
+      "ascent": 35,
       "chars": [
         ""
       ]
@@ -161,8 +152,8 @@
     {
       "type": "bitmap",
       "file": "mchosting:font/lowisko_hol/czas_8.png",
-      "height": 44,
-      "ascent": 44,
+      "height": 35,
+      "ascent": 35,
       "chars": [
         ""
       ]
@@ -170,8 +161,8 @@
     {
       "type": "bitmap",
       "file": "mchosting:font/lowisko_hol/czas_16.png",
-      "height": 44,
-      "ascent": 44,
+      "height": 35,
+      "ascent": 35,
       "chars": [
         ""
       ]
@@ -179,8 +170,8 @@
     {
       "type": "bitmap",
       "file": "mchosting:font/lowisko_hol/czas_32.png",
-      "height": 44,
-      "ascent": 44,
+      "height": 35,
+      "ascent": 35,
       "chars": [
         ""
       ]
@@ -188,8 +179,8 @@
     {
       "type": "bitmap",
       "file": "mchosting:font/lowisko_hol/czas_64.png",
-      "height": 44,
-      "ascent": 44,
+      "height": 35,
+      "ascent": 35,
       "chars": [
         ""
       ]
@@ -197,19 +188,10 @@
     {
       "type": "bitmap",
       "file": "mchosting:font/lowisko_hol/klawisze.png",
-      "height": 62,
-      "ascent": 62,
+      "height": 53,
+      "ascent": 53,
       "chars": [
         ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/spacja.png",
-      "height": 62,
-      "ascent": 62,
-      "chars": [
-        ""
       ]
     },
     {
@@ -417,6 +399,156 @@
       "ascent": 4,
       "chars": [
         ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/film_swing_left.png",
+      "height": 62,
+      "ascent": 62,
+      "chars": [
+        "",
+        "\u0000\u0000"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/film_swing_right.png",
+      "height": 62,
+      "ascent": 62,
+      "chars": [
+        "",
+        "\u0000\u0000"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/film_swing_up.png",
+      "height": 66,
+      "ascent": 66,
+      "chars": [
+        "",
+        "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/film_swing_down.png",
+      "height": 66,
+      "ascent": 66,
+      "chars": [
+        "",
+        "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/film_ring_side.png",
+      "height": 61,
+      "ascent": 61,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/film_ring_height.png",
+      "height": 66,
+      "ascent": 66,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/film_click.png",
+      "height": 66,
+      "ascent": 66,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/film_hold.png",
+      "height": 66,
+      "ascent": 66,
+      "chars": [
+        "",
+        "",
+        "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/film_held.png",
+      "height": 61,
+      "ascent": 61,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/film_release.png",
+      "height": 66,
+      "ascent": 66,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/film_released.png",
+      "height": 66,
+      "ascent": 66,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/film_tap.png",
+      "height": 65,
+      "ascent": 65,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/film_tap_a.png",
+      "height": 65,
+      "ascent": 65,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/film_tap_d.png",
+      "height": 65,
+      "ascent": 65,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/film_tap_w.png",
+      "height": 65,
+      "ascent": 65,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/film_tap_s.png",
+      "height": 65,
+      "ascent": 65,
+      "chars": [
+        ""
       ]
     }
   ]

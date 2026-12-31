@@ -76,6 +76,19 @@ final class Texts {
                 Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(ticks * 50L), Duration.ofMillis(300))));
     }
 
+    /** Pictures and words that lie around the middle of the screen, in the smaller line of a title. */
+    static Component painted(List<TussleBar.Layer> layers) {
+        TextComponent.Builder line = Component.text();
+        for (TussleBar.Layer layer : layers) {
+            TextComponent.Builder part = Component.text().font(Key.key("mchosting", layer.font()));
+            for (ReelBar.Piece piece : layer.pieces()) {
+                part.append(Component.text(piece.glyphs(), TextColor.color(piece.colour())));
+            }
+            line.append(part);
+        }
+        return line.shadowColor(ShadowColor.none()).build();
+    }
+
     /**
      * Hides the whole world from a player behind one colour, with a few words before it.
      *

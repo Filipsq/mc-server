@@ -137,14 +137,14 @@ enum Temper {
                         : PULLS.contains(species) ? SILACZ : RAVES.contains(species) ? WARIAT : UCIEKINIER;
     }
 
-    /** How often one of its jerks asks for this key, compared with the others. */
+    /** How often one of its jerks asks for this key, or for the mouse to go there, compared with the others. */
     int likes(Order order) {
-        return switch (order) {
+        return switch (order.way()) {
             // Both sides together.
             case LEFT, RIGHT -> runs;
             case UP -> dives * 2;
             case DOWN -> leaps * 2;
-            case HOLD, LAND -> 0;
+            default -> 0;
         };
     }
 

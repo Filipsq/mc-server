@@ -230,7 +230,13 @@ final class Cheers implements Part {
 
     /** Something else has the screen for a while, like the card of a caught fish. */
     void hush(Player player, int ticks) {
+        yields(player, ticks);
         quiet.merge(player.getUniqueId(), now() + ticks, Math::max);
+    }
+
+    /** The little pictures of an angler do not lie on top of it. */
+    private void yields(Player player, int ticks) {
+        game.angler(player).ifPresent(angler -> angler.yields(ticks));
     }
 
     private int now() {
@@ -282,6 +288,7 @@ final class Cheers implements Part {
 
     private void show(Player player, Cheer cheer) {
         if (cheer.sum > 0) {
+            yields(player, cheer.steps * Tally.BEAT + cheer.ticks);
             counts.put(player.getUniqueId(), new Count(cheer, now() + 1));
             return;
         }

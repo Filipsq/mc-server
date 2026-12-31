@@ -5,7 +5,8 @@ twice as big as other words, LINE pixels below the middle of the screen. One pix
 windows of the game. Every picture says here how high on the screen it is; empty paper below it holds it up there.
 
 Beside the fight stands a tube of water: the fish swims up and down in it, the green field follows the space bar, and the column
-beside them says how far the angler has come. Above the fight are the keys that a jerk asks for. The words come from the fonts
+beside them says how far the angler has come. Above the fight are the keys that a jerk asks for, and little films of a hand that presses
+them or moves the mouse (lowisko_gesty.py). The words come from the fonts
 mchosting:lowisko_slowa: the letters of the windows (lowisko_windows.py), once below the keys and once at the bottom of the screen.
 
 Run it alone: python3 resourcepack/lowisko_hol.py
@@ -36,14 +37,14 @@ YANK_TOP, YANK_WIDE, YANK_HIGH = 65, 18, 20
 LADDER = ("×1", "×1,1", "×1,2", "×1,35", "×1,5", "×1,75", "×2")
 STEPS = ("#d8d2c4", "#8ff08a", "#7fdcff", "#8fa8ff", "#d596ff", "#ffc93c", "#ff7a9c")
 
-# The keys, the light around the one that waits, the time that is left for it, and the arrow above one that is new.
-KEYS_TOP, KEY_WIDE, KEY_HIGH, SPACE_WIDE = -100, 28, 30, 76
-TIME_TOP, TIME_WIDE, TIME_HIGH = -66, 68, 8
-ARROW_TOPS, ARROW_WIDE, ARROW_HIGH = (-116, -112), 14, 10
-CHEST_TOP, CHEST_WIDE, CHEST_HIGH = -126, 28, 24
+# The keys, the light around one, and the time that is left for it. On a screen of 1280 x 720 the bar of a boss ends 17 pixels below the
+# upper edge, 103 above the middle; the keys and the films of lowisko_gesty.py stay below its words.
+KEYS_TOP, KEY_WIDE, KEY_HIGH, SPACE_WIDE = -82, 28, 30, 76
+TIME_TOP, TIME_WIDE, TIME_HIGH = -48, 68, 8
+CHEST_TOP, CHEST_WIDE, CHEST_HIGH = -108, 28, 24
 
 # Where the capitals of the words begin: below the keys and at the bottom of the screen.
-WORDS, BOTTOM = -56, 96
+WORDS, BOTTOM = -38, 96
 # Pixels of the font from the capitals of the upper words down to their line.
 RISE = (LINE - WORDS) // TWICE
 
@@ -305,7 +306,7 @@ def key(rows, wide, down):
 
 
 def shine(wide):
-    """The light around the key that waits."""
+    """The light around a key."""
     image, d = sheet(wide, KEY_HIGH)
     d.rounded_rectangle((0, 0, wide - 1, KEY_HIGH - 1), 5, (255, 255, 255, 120))
     d.rounded_rectangle((1, 1, wide - 2, KEY_HIGH - 2), 4, (255, 255, 255, 255))
@@ -317,17 +318,6 @@ def clock():
     d.rounded_rectangle((0, 0, TIME_WIDE - 1, TIME_HIGH - 1), 2, INK + (255,))
     d.rectangle((2, 2, TIME_WIDE - 3, TIME_HIGH - 3), (62, 46, 50, 255))
     return image
-
-
-def arrow():
-    """It jumps above a key that is new to the player."""
-    image, d = sheet(ARROW_WIDE, ARROW_HIGH)
-    for y in range(ARROW_HIGH - 2):
-        wide = ARROW_WIDE - 2 - 2 * max(0, y - 1)
-        if wide > 0:
-            left = (ARROW_WIDE - wide) // 2
-            d.line((left, 1 + y, left + wide - 1, 1 + y), ((255, 226, 120) if y < 2 else (255, 201, 60)) + (255,))
-    return rimmed(image, INK)
 
 
 def chest():
@@ -351,8 +341,8 @@ def chest():
     return image
 
 
-def yank():
-    """A mouse whose right button waits for the hard pull."""
+def yank(down):
+    """A mouse whose right button waits for the hard pull, and one on which it is clicked."""
     image, d = sheet(YANK_WIDE, YANK_HIGH)
     d.rounded_rectangle((2, 1, 15, 18), 6, INK + (255,))
     d.rounded_rectangle((3, 2, 14, 17), 5, (238, 232, 218, 255))
@@ -360,7 +350,7 @@ def yank():
     for y in range(2, 9):
         for x in range(9, 15):
             if image.getpixel((x, y))[:3] == (238, 232, 218):
-                image.putpixel((x, y), (107, 235, 107, 255))
+                image.putpixel((x, y), (107, 235, 107, 255) if not down else (206, 255, 190, 255) if y > 3 else INK + (255,))
     d.line((3, 9, 14, 9), INK + (255,))
     d.line((8, 2, 8, 9), INK + (255,))
     return image
@@ -447,14 +437,16 @@ def letters(g):
 
 
 def build(g):
+    # It draws with what stands above.
+    import lowisko_gesty
+
     signs = Signs(g)
     water = TUBE_TOP + EDGE
     signs.add("rurka", 0xE000, [(TUBE_TOP, tube())])
     signs.add("szklo", 0xE001, [(water, glass())])
     signs.add("skrzynia", 0xE002, [(CHEST_TOP, chest())])
     signs.add("zegar", 0xE003, [(TIME_TOP, clock())])
-    signs.add("szarpniecie", 0xE004, [(YANK_TOP, yank())])
-    signs.add("strzalka", 0xE005, [(top, arrow()) for top in ARROW_TOPS])
+    signs.add("szarpniecie", 0xE004, [(YANK_TOP, yank(down)) for down in (False, True)])
     for i, words in enumerate(LADDER):
         signs.add(f"mnoznik_{i}", 0xE008 + i, [(BADGE_TOP, badge(words, STEPS[i]))])
     for bit in range(6):
@@ -465,8 +457,6 @@ def build(g):
         signs.add(f"czas_{2 << bit}", 0xE010 + bit, [(TIME_TOP + 2, strip)])
     keys = [(KEYS_TOP, key(LETTERS[letter], KEY_WIDE, down)) for letter in "ADWS" for down in (False, True)]
     signs.add("klawisze", 0xE020, keys + [(KEYS_TOP, shine(KEY_WIDE))])
-    space = written(SMALL, "SPACJA", 2)
-    signs.add("spacja", 0xE02A, [(KEYS_TOP, key(space, SPACE_WIDE, False)), (KEYS_TOP, key(space, SPACE_WIDE, True)), (KEYS_TOP, shine(SPACE_WIDE))])
     signs.add("pole", 0xE060, [(water + y, block()) for y in range(0, TRACK, BLOCK)])
     # An end reaches to the next place where a block begins, but is never lower than its own edge.
     uppers = [(water + y, end(-(-(y + LEAST) // BLOCK) * BLOCK - y, True)) for y in range(TRACK - LEAST + 1)]
@@ -476,6 +466,7 @@ def build(g):
     signs.moving("postep", 0xE200, [(water + TRACK - high, done(high)) for high in range(TRACK, 0, -1)], 2)
     for i, (name, turn) in enumerate((("ryba", 0), ("ryba_gora", -28), ("ryba_dol", 28))):
         signs.moving(name, 0xE280 + i * 0x80, [(water + y, fish(turn)) for y in range(-SPARE, TRACK - FISH_HIGH + SPARE + 1)])
+    lowisko_gesty.add(signs)
     g.write_json({"providers": signs.providers}, "font", FOLDER + ".json")
     letters(g)
     print(sum(len(row.strip("\0")) for each in signs.providers[1:] for row in each["chars"]), "pictures of the fight")
