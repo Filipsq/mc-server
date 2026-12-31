@@ -1,6 +1,7 @@
 package pl.mchosting.server.lowy;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
@@ -10,6 +11,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -104,5 +106,19 @@ class PackModelsTest {
             if (!Files.exists(MODELS.resolve(model.substring(model.indexOf(':') + 1) + ".json"))) missing.add(model);
         }
         assertEquals(Set.of(), missing);
+    }
+
+    /**
+     * The weapon of the shooting range shoots by itself, so the player's game must neither lower it when its pose
+     * changes nor after a click: both would hide the pose for a moment (Fiq 30.12).
+     */
+    @Test
+    void theWeaponOfTheRangeIsNeverLowered() throws IOException {
+        Path poses = PACK.resolve("items").resolve("lowy").resolve("cwiczenie");
+        for (Weapon weapon : Weapon.values()) {
+            JsonObject item = read(poses.resolve(weapon.name().toLowerCase(Locale.ROOT) + ".json"));
+            assertFalse(item.get("hand_animation_on_swap").getAsBoolean(), weapon.name());
+            assertEquals(0f, item.get("swap_animation_scale").getAsFloat(), weapon.name());
+        }
     }
 }
