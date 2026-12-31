@@ -19,6 +19,8 @@ import zlib
 
 import numpy as np
 
+import lowisko_engines
+
 SR = 44100
 SEED = 2026
 TAU = 2 * np.pi
@@ -45,7 +47,9 @@ GAME = {"rzut": .5, "plusk": .55, "podplywa": .4, "branie": .9, "zaciecie": .7, 
         "zlowiona.epicka": .83, "zlowiona.legendarna": .9, "zlowiona.mityczna": .97, "zlowiona.pradawna": 1.,
         "zlowiona.sekretna": 1., "mutacja": .6, "nowa": .6, "idealny": .6,
         "budowa": .7, "zloto": .7, "lod": .28, "lawa": .28, "glebia": .28, "muzyka_dzien": .2, "muzyka_noc": .2,
-        "morze": .3, "muzyka": .2}
+        "morze": .3, "muzyka": .2,
+        "lodka_ponton": .43, "lodka_skuter": .42, "lodka_motorowka": .45, "lodka_diesel": .45, "lodka_para": .58, "lodka_sruba": .44,
+        "lodka_zagle": .44, "lodka_kadlub": .2}
 RANKS = ("zwykla", "niezwykla", "rzadka", "bardzo_rzadka", "epicka", "legendarna", "mityczna", "pradawna", "sekretna")
 
 
@@ -855,6 +859,10 @@ def events():
     # Nothing in them is higher than 2 kHz, so half the samples are enough.
     for event, make in (("lod", ice), ("lawa", lava), ("glebia", deep)):
         yield event, [(name, sound, 1, SR // 2) for name, sound, _, _ in many(event, 4, make, LOUD - 2)[1]]
+    # The boats: each file runs over into itself, so nothing is cut off at its end.
+    for boat in lowisko_engines.MAKERS:
+        name = "lodka_" + boat
+        yield name, [(name, finish(lowisko_engines.run(boat, dice(name)), LOUD, 0), 1, SR // 2)]
     yield "morze", [("morze", finish(sea(dice("morze")), LOUD_SEA, 0), 1, 32000)]
     # As loud over their whole length as the waltz, whose accordion never pauses; measured with ebur128, not at the loudest note.
     for name, make, target in (("muzyka", music, LOUD), ("muzyka_dzien", day, LOUD + 1.5), ("muzyka_noc", night, LOUD + 3.5)):
@@ -934,7 +942,8 @@ def build(show):
         long = event == "morze" or event in MUSIC_FILES
         assert row["szczyt dB"] <= -.3, (row["plik"], "peak", row["szczyt dB"])
         assert row["początek"] < .03 and row["koniec"] < .005, (row["plik"], "click at an end")
-        assert long or event in ("lod", "lawa", "glebia") or row["atak ms"] <= 12, (row["plik"], "attack", row["atak ms"])
+        slow = event in ("lod", "lawa", "glebia") or event.startswith("lodka_")
+        assert long or slow or row["atak ms"] <= 12, (row["plik"], "attack", row["atak ms"])
     assert total < MOST_KB, total
     return rows
 

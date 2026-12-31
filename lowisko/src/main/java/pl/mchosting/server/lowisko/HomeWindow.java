@@ -50,7 +50,7 @@ final class HomeWindow extends Window {
                 next.filter(stage -> enough(Course.price(journal, stage))).isPresent();
         art.picture(rich ? "wielki_zielony" : "wielki_szary", 35, 7);
         if (Course.gift(journal)) {
-            art.middle(WindowArt.Size.L, 40, 88, there ? "Odbierz dom" : "Płyń po dom", WindowArt.WHITE);
+            art.middle(WindowArt.Size.L, 40, 88, there ? "Odbierz dom" : "Idź po dom", WindowArt.WHITE);
             art.middle(WindowArt.Size.L, 56, 88, "Za darmo", 0xFFF3B0);
         } else if (next.isPresent()) {
             art.middle(WindowArt.Size.L, 40, 88, home.stage == 0 ? "Kup dom" : "Rozbuduj dom", WindowArt.WHITE);
@@ -90,8 +90,8 @@ final class HomeWindow extends Window {
                 167,
                 home.stage == 0 ? "-" : Stage.of(home.stage).minutes + " min",
                 WindowArt.WHITE);
-        art.picture(home.stage > 0 ? "pol_niebieski" : "pol_szary", 107, 25);
-        art.middle(WindowArt.Size.M, 113, 51.5, "Akwarium", WindowArt.WHITE);
+        art.picture("pol_niebieski", 107, 25);
+        art.middle(WindowArt.Size.M, 113, 51.5, home.stage > 0 ? "Akwarium" : "Działki", WindowArt.WHITE);
         art.picture("pol_niebieski", 107, 79);
         art.middle(WindowArt.Size.M, 113, 105.5, "Odwiedź", WindowArt.WHITE);
         if (torn()) {
@@ -120,7 +120,11 @@ final class HomeWindow extends Window {
                 "Miejsca na ryby: " + stage.fish + (home.stage > 0 ? ", teraz " + home.room() : ""),
                 WindowArt.WHITE);
         art.text(
-                WindowArt.Size.S, 156, 13, "Zarabiają też do " + hours(stage.minutes) + " bez Ciebie", WindowArt.WHITE);
+                WindowArt.Size.S,
+                156,
+                13,
+                "Goście płacą też do " + hours(stage.minutes) + " bez Ciebie",
+                WindowArt.WHITE);
         art.text(WindowArt.Size.S, 166, 13, "Miejsca na skarby: " + stage.relics, WindowArt.WHITE);
         long missing = Course.price(journal, stage) - journal.purse.shells();
         art.text(
@@ -150,7 +154,7 @@ final class HomeWindow extends Window {
                 next.map(stage -> List.of("<#ffc93c>" + price(stage))).orElse(List.of()),
                 next.isEmpty() ? null : this::build);
         if (Course.gift(journal)) {
-            String words = there ? "Odbierz dom" : "Płyń po dom";
+            String words = there ? "Odbierz dom" : "Idź po dom";
             put(4, icon("legendy/samouczek/strzalka", Material.ARROW, "<#6beb6b><b>" + words), this::build);
         }
         for (Stage stage : Stage.values()) {
@@ -159,18 +163,21 @@ final class HomeWindow extends Window {
                     icon("lowisko/dom_" + stage.number(), Material.OAK_DOOR, "<#ffd36b><b>" + stage.label, lore(stage)),
                     null);
         }
+        boolean housed = home.stage > 0;
         button(
                 46,
                 48,
-                Material.TROPICAL_FISH_BUCKET,
-                "<#8fe9ff><b>Akwarium",
-                List.of(home.stage == 0 ? "<gray>Najpierw kup dom." : "<gray>Wpuść ryby z plecaka, niech zarabiają."),
-                home.stage == 0
-                        ? null
-                        : () -> {
-                            sound(Sound.UI_BUTTON_CLICK, 1.2f);
-                            new TankWindow(game, player, journal, 0, 0).open();
-                        });
+                housed ? Material.TROPICAL_FISH_BUCKET : Material.OAK_SIGN,
+                housed ? "<#8fe9ff><b>Akwarium" : "<#8fe9ff><b>Wybierz działkę",
+                List.of(
+                        housed
+                                ? "<gray>Wpuść ryby z plecaka, niech zarabiają."
+                                : "<gray>Dom może stać, gdzie tylko chcesz."),
+                () -> {
+                    sound(Sound.UI_BUTTON_CLICK, 1.2f);
+                    (housed ? new TankWindow(game, player, journal, 0, 0) : PlotsWindow.of(game, player, journal))
+                            .open();
+                });
         button(49, 51, Material.SPYGLASS, "<#8fe9ff><b>Odwiedź innych", List.of("<gray>Zobacz domy graczy."), () -> {
             sound(Sound.UI_BUTTON_CLICK, 1.2f);
             new VisitWindow(game, player, journal, 0).open();
@@ -207,7 +214,7 @@ final class HomeWindow extends Window {
                 icon(
                         rest ? "gui/blank" : "lowisko/dom_" + Math.max(1, journal.home.stage),
                         Material.OAK_BOAT,
-                        "<#6beb6b><b>" + (Lagoon.here(player.getX()) ? "Do domu" : "Płyń do domu"),
+                        "<#6beb6b><b>Idź do domu",
                         "<gray>Od razu, bez łódki."),
                 () -> game.homes().visit(player, player.getUniqueId()));
     }
@@ -216,13 +223,15 @@ final class HomeWindow extends Window {
         if (rest && !pictures) {
             return;
         }
+        Island from = game.homes().from(player);
         put(
                 slot,
                 icon(
                         rest ? "gui/blank" : "gui/back",
                         Material.OAK_DOOR,
-                        "<yellow><b>Wróć do portu",
-                        "<gray>Holownik już czeka.",
+                        from == Island.PORT ? "<yellow><b>Wróć do portu" : "<yellow><b>Wróć na wyspę",
+                        "<white>" + from.label,
+                        "<gray>Od razu, bez łódki.",
                         "<gray>Działa też komenda <white>/lowisko port"),
                 () -> {
                     player.closeInventory();

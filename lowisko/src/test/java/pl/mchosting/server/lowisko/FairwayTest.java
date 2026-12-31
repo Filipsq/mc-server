@@ -1,7 +1,6 @@
 package pl.mchosting.server.lowisko;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -59,16 +58,16 @@ final class FairwayTest {
         assertEquals(Reach.MORZE, Sea.reach(trip.x, trip.z));
     }
 
-    /** Whoever comes out of the gate of the settlements only has to sail on where the bow looks. */
+    /** Whoever comes from a settlement only has to sail on where the bow looks. */
     @Test
-    void fromTheGateToTheOpenSea() {
-        Paths.Point out = new Paths.Point(Gates.OUT_X, Gates.PORT_Z);
+    void fromASettlementToTheOpenSea() {
+        Paths.Point out = new Paths.Point(Ports.OUT.boatX(), Ports.OUT.boatZ());
         List<Paths.Point> way = Fairway.way(out, Fairway.Goal.SEA);
         double turn = yaw(
                         out.x(),
                         out.z(),
                         new Vector(way.getFirst().x(), 0, way.getFirst().z()))
-                - Gates.OUT_YAW;
+                - Ports.OUT.boatYaw();
         assertEquals(0, Math.IEEEremainder(turn, 360), 10);
         Trip trip = sail(out.x(), out.z(), Fairway.Goal.SEA);
         assertTrue(trip.arrived, trip.toString());
@@ -105,8 +104,8 @@ final class FairwayTest {
 
     /** From wherever somebody may be who has just learned to fish out at sea. */
     @Test
-    void fromEverywhereAroundThePortToTheGate() {
-        fromEverywhere(Fairway.Goal.GATE, -230, 180, -210, 210, 17);
+    void fromEverywhereAroundThePortToThePier() {
+        fromEverywhere(Fairway.Goal.PIER, -230, 180, -210, 210, 17);
     }
 
     @Test
@@ -116,14 +115,17 @@ final class FairwayTest {
 
     /** Whoever has gone on a long trip is led back too. */
     @Test
-    void fromEveryOtherIslandToTheGate() {
-        fromEverywhere(Fairway.Goal.GATE, Sea.WEST + 20, -240, Sea.NORTH + 20, Sea.SOUTH - 20, 73);
+    void fromEveryOtherIslandToThePier() {
+        fromEverywhere(Fairway.Goal.PIER, Sea.WEST + 20, -240, Sea.NORTH + 20, Sea.SOUTH - 20, 73);
     }
 
+    /** The first way is the same in both directions: whoever has just learned it knows where it goes. */
     @Test
-    void nobodyPassesTheGateOnTheWayToSomewhereElse() {
-        for (double z = Gates.PORT_Z - 5; z <= Gates.PORT_Z + 5; z++) {
-            assertFalse(Fairway.free(Gates.PORT_X, z));
-        }
+    void theFirstWayLeadsBackToo() {
+        Paths.Point fish = Fairway.OUT.getLast();
+        List<Paths.Point> back = Fairway.way(fish, Fairway.Goal.PIER);
+        Isle.Dock pier = Sea.docks().getFirst();
+        assertEquals(new Paths.Point(pier.boatX(), pier.boatZ()), back.getLast());
+        assertEquals(Fairway.OUT.getFirst(), back.get(back.size() - 2));
     }
 }

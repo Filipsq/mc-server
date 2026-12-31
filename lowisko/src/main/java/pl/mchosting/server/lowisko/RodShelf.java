@@ -1,6 +1,7 @@
 package pl.mchosting.server.lowisko;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * All rods side by side in three rows of nine: those of the port and of the bay, then those of the three far islands, and below
@@ -46,7 +47,7 @@ final class RodShelf {
         return rod.label.replace("Wędka ", "");
     }
 
-    /** The four numbers of a rod in two lines for the words over it. */
+    /** The numbers of a rod in four lines for the words over it. */
     static List<String> traits(Rod rod) {
         return traits(rod, rod);
     }
@@ -54,14 +55,23 @@ final class RodShelf {
     /** The same beside another rod: green is what is better than there, red what is worse. */
     static List<String> traits(Rod rod, Rod other) {
         return List.of(
+                trait("Siła", String.valueOf(rod.might), rod.might, other.might) + "  "
+                        + trait("Kontrola", rod.control + "%", rod.control, other.control),
                 trait("Szybkość", rod.speed + "%", rod.speed, other.speed) + "  "
                         + trait("Szczęście", rod.luck + "%", rod.luck, other.luck),
-                trait("Kontrola", rod.control + "%", rod.control, other.control) + "  "
-                        + trait("Udźwig", carries(rod), rod.carries, other.carries));
+                trait("Udźwig", carries(rod), rod.carries, other.carries),
+                trait("Łatwe ryby wyciąga", quick(rod), rod.speed, other.speed));
     }
 
     private static String trait(String label, String value, double here, double there) {
         return String.format("<gray>%s <#%06x>%s", label, Shelf.than(here, there), value);
+    }
+
+    /** How fast it reels in an easy fish: "2,1× szybciej". */
+    static String quick(Rod rod) {
+        return rod.speed == 0
+                ? "powoli"
+                : String.format(Locale.ROOT, "%.1f× szybciej", rod.pull()).replace('.', ',');
     }
 
     /** The heaviest fish it holds: "do 300 kg". */

@@ -63,9 +63,10 @@ final class Pantry {
         }
     }
 
-    /** The best kind there is any of. */
+    /** The best kind there is any of; one that calls no fish only if there is nothing else. */
     Optional<Groundbait> best() {
-        return portions.keySet().stream().max(Comparator.naturalOrder());
+        return portions.keySet().stream()
+                .max(Comparator.comparing((Groundbait kind) -> !kind.calms()).thenComparing(Comparator.naturalOrder()));
     }
 
     /** Takes the next kind there is any of into the hand; false if there is no other. */

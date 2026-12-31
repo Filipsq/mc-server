@@ -38,8 +38,16 @@ final class Schooling {
     /** So often an order of a fight has to be followed until its sign says enough. */
     private static final int KNOWN = 3;
 
+    /** So often the pull of {@link Skill#SZARPNIECIE} is explained at the most, if nobody ever tries it. */
+    static final int PULLS = 6;
+
     private int bites;
-    private final Map<Order, Integer> moves = new EnumMap<>(Order.class);
+
+    /** How often that was explained; whoever has done it once needs no more of it. */
+    private int pulls;
+
+    /** How often every order of a fight was followed. The keys have been new for everybody since 2026-12-30. */
+    private final Map<Order, Integer> keys = new EnumMap<>(Order.class);
 
     /** The way of a new player through the game. */
     private Course.Progress course = new Course.Progress();
@@ -74,20 +82,39 @@ final class Schooling {
         }
     }
 
+    /** Whether a player still has to read how to pull hard; counts that they do. */
+    boolean explainsPull() {
+        if (pulls >= PULLS) {
+            return false;
+        }
+        pulls++;
+        return true;
+    }
+
+    /** They have pulled hard. */
+    void pulled() {
+        pulls = PULLS;
+    }
+
     /** The orders of a fight that were followed at least once; the others wait until the hand has found them. */
-    Set<Order> moves() {
+    Set<Order> orders() {
         Set<Order> all = EnumSet.noneOf(Order.class);
-        all.addAll(moves.keySet());
+        all.addAll(keys.keySet());
         return all;
     }
 
     void moved(Order order) {
-        moves.put(order, Math.min(KNOWN, moves.getOrDefault(order, 0) + 1));
+        keys.put(order, Math.min(KNOWN, keys.getOrDefault(order, 0) + 1));
     }
 
     /** Whether an order needs no explanation any more. */
     boolean knows(Order order) {
-        return moves.getOrDefault(order, 0) >= KNOWN;
+        return keys.getOrDefault(order, 0) >= KNOWN;
+    }
+
+    /** Whether a better fish was ever tired out; before that a fight is a lesson. */
+    boolean fought() {
+        return keys.containsKey(Order.LAND);
     }
 
     Course.Progress course() {
@@ -95,14 +122,9 @@ final class Schooling {
     }
 
     /** For somebody who has played before there was any of this. */
-    static Schooling before(int caught, int tussles, boolean played) {
+    static Schooling before(int caught, boolean played) {
         Schooling schooling = new Schooling();
         schooling.bites = Math.min(NONE_FROM, caught);
-        if (tussles > 0) {
-            for (Order order : Order.values()) {
-                schooling.moves.put(order, KNOWN);
-            }
-        }
         if (played) {
             schooling.course.finish();
         }
@@ -112,9 +134,10 @@ final class Schooling {
     JsonObject write() {
         JsonObject out = new JsonObject();
         out.addProperty("bites", bites);
+        out.addProperty("pulls", pulls);
         JsonObject known = new JsonObject();
-        moves.forEach((order, times) -> known.addProperty(id(order), times));
-        out.add("moves", known);
+        keys.forEach((order, times) -> known.addProperty(id(order), times));
+        out.add("keys", known);
         out.add("course", course.write());
         return out;
     }
@@ -127,16 +150,17 @@ final class Schooling {
     static Schooling read(Journal.Parts in) {
         Schooling schooling = new Schooling();
         schooling.bites = (int) in.whole("bites", 0, NONE_FROM, 0);
-        Journal.Parts moves = new Journal.Parts(in.object("moves"));
+        schooling.pulls = (int) in.whole("pulls", 0, PULLS, 0);
+        Journal.Parts keys = new Journal.Parts(in.object("keys"));
         for (Order order : Order.values()) {
-            int times = (int) moves.whole(id(order), 0, KNOWN, 0);
+            int times = (int) keys.whole(id(order), 0, KNOWN, 0);
             if (times > 0) {
-                schooling.moves.put(order, times);
+                schooling.keys.put(order, times);
             }
         }
         Journal.Parts course = new Journal.Parts(in.object("course"));
         schooling.course = Course.Progress.read(course);
-        in.repaired += moves.repaired + course.repaired;
+        in.repaired += keys.repaired + course.repaired;
         return schooling;
     }
 }

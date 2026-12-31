@@ -1,6 +1,7 @@
 package pl.mchosting.server.lowisko;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
@@ -42,6 +43,21 @@ class PortsTest {
         assertEquals(Island.PORT, at(Ports.nearest(journal, fjord.x(), fjord.z() + 170)));
     }
 
+    /** The boat that has gone down lies at that pier again, so it has to be one this boat sails to. */
+    @Test
+    void aBoatThatHasGoneDownComesToAPortItSailsTo() {
+        Journal journal = with(Boat.TRATWA, Boat.KUTER);
+        double x = Island.FIORD.x + 100;
+        double z = Island.FIORD.z + 80;
+        assertEquals(Island.PORT, Ports.harbour(journal, Boat.KUTER, x, z), "they know no other");
+        journal.sights.add(Island.FIORD.id());
+        assertEquals(Island.FIORD, Ports.harbour(journal, Boat.KUTER, x, z));
+        assertEquals(Island.PORT, Ports.harbour(journal, Boat.TRATWA, x, z));
+        Isle.Dock bay = Ports.pier(Island.ZATOKA);
+        journal.sights.add(Island.ZATOKA.id());
+        assertEquals(Island.ZATOKA, Ports.harbour(journal, Boat.TRATWA, bay.x() - 60, bay.z() + 20));
+    }
+
     @Test
     void fromEverywhereThereIsAPierAndABoatGetsAwayFromIt() {
         for (Boat boat : Boat.values()) {
@@ -78,6 +94,33 @@ class PortsTest {
                     .filter(stand -> stand.island() == island)
                     .filter(stand -> stand.role() == Isle.Role.RYBAK || stand.role() == Isle.Role.WEDKARZ)
                     .forEach(stand -> assertTrue(aside(look, pier, stand.x(), stand.z()) < 50, stand.toString()));
+        }
+    }
+
+    /** In every port somebody brings the players home: near the pier, before their eyes and in front of nobody else. */
+    @Test
+    void aKeeperOfTheSettlementsWaitsAtEveryPier() {
+        for (Island island : Island.values()) {
+            Isle.Stand host = Market.host(island);
+            assertEquals(Isle.Role.GOSPODARZ, host.role());
+            assertEquals(island, Sea.zone(host.x(), host.z()));
+            if (island == Island.PORT) {
+                continue; // there everybody comes out on the head of the pier, and he stands beside the way from it
+            }
+            Isle.Dock pier = Ports.pier(island);
+            assertTrue(Math.hypot(host.x() - pier.x(), host.z() - pier.z()) < 11, island.label);
+            assertTrue(aside(Ports.welcome(island), pier, host.x(), host.z()) < 35, island.label);
+            Isle.Dock back = new Isle.Dock(null, host.x(), host.y(), host.z(), 0, 0, 0, 0);
+            assertTrue(aside(host.yaw(), back, pier.x(), pier.z()) < 30, island + " he looks at whoever comes");
+            double to = Math.atan2(host.z() - pier.z(), host.x() - pier.x());
+            for (Isle.Stand other : Sea.stands()) {
+                if (other.island() == island && other.role() != Isle.Role.PIRAT) {
+                    double beside = Math.toDegrees(Math.atan2(other.z() - pier.z(), other.x() - pier.x()) - to);
+                    assertTrue(Math.abs(Math.IEEEremainder(beside, 360)) > 9, host + " hides " + other);
+                    assertTrue(Math.hypot(other.x() - host.x(), other.z() - host.z()) > 3, host + " " + other);
+                }
+            }
+            assertNotEquals(Market.name(Market.host(Island.PORT)), Market.name(host));
         }
     }
 

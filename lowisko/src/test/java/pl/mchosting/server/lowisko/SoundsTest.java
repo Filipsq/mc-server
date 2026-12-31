@@ -158,6 +158,18 @@ final class SoundsTest {
         }
     }
 
+    /** The end of every run of a boat lies under the start of the next one: it has to be as long as the plugin thinks. */
+    @Test
+    void theVoicesOfTheBoatsRunOverTheirNextStart() throws IOException {
+        for (Boat boat : Boat.values()) {
+            for (Engine engine : Stream.concat(Engine.of(boat).stream(), Stream.of(Engine.water(boat)))
+                    .toList()) {
+                String name = engine.cue().key.substring(engine.cue().key.lastIndexOf('.') + 1);
+                assertEquals(engine.run() / 20.0 + 0.2, seconds(FILES.resolve(name + ".ogg")), 0.03, name);
+            }
+        }
+    }
+
     @Test
     void everyWaterHasItsTuneAndTheFarOnesTheirSound() {
         assertEquals(Sounds.Cue.MUSIC, Sounds.music(Island.PORT.x, Island.PORT.z));

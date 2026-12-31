@@ -21,7 +21,7 @@ enum Upgrade {
             1_200,
             9_000,
             60_000),
-    WYCIAGARKA("Wyciągarka", "Wielkie ryby szybciej się męczą.", 1_500, 8_000, 35_000, 120_000);
+    WYCIAGARKA("Wyciągarka", "Dodaje Ci Siły w walce z dużymi rybami.", 1_500, 8_000, 35_000, 120_000);
 
     /** By how many percent the hold of a boat is bigger with every level of {@link #LADOWNIA}. */
     static final int ROOMIER = 20;
@@ -31,8 +31,8 @@ enum Upgrade {
 
     static final int NIMBLER = 6;
 
-    /** How much stronger every level of {@link #WYCIAGARKA} makes an angler against the big fish, in percent. */
-    static final int STRONGER = 10;
+    /** How much stronger every level of {@link #WYCIAGARKA} makes an angler, see {@link Might}. */
+    static final int STRONGER = 2;
 
     /** What the hold turns into, level by level, as on real boats. */
     private static final List<String> HOLDS = List.of(

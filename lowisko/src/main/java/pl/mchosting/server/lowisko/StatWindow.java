@@ -58,7 +58,7 @@ final class StatWindow extends TabWindow {
                     WindowArt.Size.M,
                     top + 9,
                     x + 19,
-                    one.stat().shown(one.total()),
+                    one.stat().total(one.total()),
                     some ? WindowArt.GREEN : WindowArt.SOFT);
         }
         art.text(WindowArt.Size.S, 110, 30, "Po lewej łowienie, po prawej łódka.", WindowArt.SOFT);
@@ -74,7 +74,7 @@ final class StatWindow extends TabWindow {
                     first,
                     first + WIDE - 1,
                     Material.PAPER,
-                    "<#8df07e><b>" + one.stat().line(one.total()),
+                    "<#8df07e><b>" + one.stat().label + " " + one.stat().total(one.total()),
                     lore(one),
                     null);
         }

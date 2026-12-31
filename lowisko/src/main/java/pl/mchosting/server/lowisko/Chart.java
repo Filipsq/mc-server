@@ -323,7 +323,7 @@ final class Chart implements Part, Listener {
                     .say(
                             player,
                             "<#7dffd9><b>" + Boat.WIDMO.label,
-                            "<white>Wszystkie miejsca odkryte: okręt jest Twój!",
+                            "<white>Jest Twój za odkrycie całej mapy!",
                             100,
                             Cheers.Size.HUGE);
         }
@@ -392,14 +392,15 @@ final class Chart implements Part, Listener {
             canvas.setCursors(marks);
         }
 
-        /** Where the player is. The settlements lie far away from this sea, so there it is a flag at their gate. */
+        /** Where the player is. The settlements lie far away from this sea, so there it is a flag at the portal that leads to them. */
         private static MapCursor own(Player player) {
             if (!Lagoon.here(player.getX())) {
                 return cursor(player.getLocation(), MapCursor.Type.PLAYER);
             }
-            MapCursor gate = cursor(Gates.PORT_X, Gates.PORT_Z, 180, MapCursor.Type.BANNER_LIME);
-            gate.caption(Texts.text("<white>Jesteś w osadzie"));
-            return gate;
+            Doorway door = Portals.PIER.door();
+            MapCursor portal = cursor(door.x(), door.z(), 180, MapCursor.Type.BANNER_LIME);
+            portal.caption(Texts.text("<white>Jesteś w osadzie"));
+            return portal;
         }
 
         private static MapCursor cursor(Location at, MapCursor.Type type) {

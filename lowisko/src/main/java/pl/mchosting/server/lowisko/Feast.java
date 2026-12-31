@@ -37,7 +37,7 @@ final class Feast {
     static final int STARBORN = 3;
 
     /** One fish of the golden shoal in so many is golden. */
-    static final int GOLDEN = 9;
+    static final int GOLDEN = 8;
 
     /** The shoal is so dense that at one bite in so many a second fish hangs on the line. */
     static final int DENSE = 3;
@@ -51,6 +51,9 @@ final class Feast {
     static final int HEFT = 100;
 
     static final int STARRY = 60;
+
+    /** The big fish get dizzy in the whirlpool: whoever fights them there has so much more strength, see {@link Might}. */
+    static final int DIZZY = 12;
 
     /**
      * Shells for a big fish of the whirlpool with the prices of the port, times its rounds and again times its rounds: a

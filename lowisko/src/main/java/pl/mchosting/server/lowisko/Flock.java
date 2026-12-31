@@ -110,8 +110,8 @@ record Flock(Island island, int index, long number, int x, int z) {
                         Almanac.SPOTS.stream().map(spot -> new Place(spot.x(), spot.z())),
                         Sea.docks().stream().map(dock -> new Place((int) dock.boatX(), (int) dock.boatZ())),
                         Sea.sights().stream().map(sight -> new Place((int) sight.x(), (int) sight.z())),
-                        Stream.of(
-                                new Place(Sea.ABYSS_X, Sea.ABYSS_Z), new Place((int) Gates.PORT_X, (int) Gates.PORT_Z)))
+                        Stream.of(new Place(Sea.ABYSS_X, Sea.ABYSS_Z), new Place((int) Ports.OUT.boatX(), (int)
+                                Ports.OUT.boatZ())))
                 .flatMap(places -> places)
                 .anyMatch(place -> Math.hypot(place.x - x, place.z - z) < ROOM);
         if (busy) {
@@ -122,7 +122,7 @@ record Flock(Island island, int index, long number, int x, int z) {
             double away = REACH * (1 + step / 8) / 3.0;
             int atX = (int) Math.round(x + Math.sin(angle) * away);
             int atZ = (int) Math.round(z + Math.cos(angle) * away);
-            if (Sea.reach(atX, atZ) == Reach.BRZEG || Sea.floor(atX, atZ) > Sea.LEVEL - DEEP) {
+            if (!Sea.open(atX, atZ) || Sea.floor(atX, atZ) > Sea.LEVEL - DEEP) {
                 return false;
             }
         }

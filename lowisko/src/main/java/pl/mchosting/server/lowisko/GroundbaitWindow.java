@@ -51,10 +51,15 @@ final class GroundbaitWindow extends TackleWindow {
         for (Thrower one : Thrower.values()) {
             Shelf.low(art, TOOLS + one.ordinal(), one == tool, mark(one));
         }
-        art.text(WindowArt.Size.S, 144, 101, "Co rzucasz", WindowArt.SOFT);
-        art.text(WindowArt.Size.S, 162, 83, "Czym rzucasz", WindowArt.SOFT);
+        art.text(WindowArt.Size.S, 144, beside(Groundbait.values().length), "Co rzucasz", WindowArt.SOFT);
+        art.text(WindowArt.Size.S, 162, beside(Thrower.values().length), "Czym rzucasz", WindowArt.SOFT);
         art.text(WindowArt.Size.S, 176, 13, kind != null ? HELPS : flies(pantry.thrower), WindowArt.WHITE);
         art.text(WindowArt.Size.S, 184, 13, farther(pantry), WindowArt.SOFT);
+    }
+
+    /** Where the words about a row of things begin, right behind the last of them. */
+    private static int beside(int things) {
+        return 11 + things * 18;
     }
 
     private Shelf.Mark mark(Thrower one) {
@@ -87,9 +92,15 @@ final class GroundbaitWindow extends TackleWindow {
 
     private void kind(WindowArt art) {
         plate(art, kind.label, kind.colour);
-        gives(art, 50, "Szczęście", kind.luck, Groundbait.HALIBUT.luck);
-        gives(art, 59, "Szybkość", kind.speed, Groundbait.HALIBUT.speed);
-        gives(art, 69, "Duże ryby", kind.heft, Groundbait.HALIBUT.heft);
+        if (kind.calms()) {
+            gives(art, 50, "Siła", "+" + kind.calm, kind.calm, kind.calm);
+            gives(art, 59, "Szczęście", kind.luck, Groundbait.HALIBUT.luck);
+            gives(art, 69, "Szybkość", kind.speed, Groundbait.HALIBUT.speed);
+        } else {
+            gives(art, 50, "Szczęście", kind.luck, Groundbait.HALIBUT.luck);
+            gives(art, 59, "Szybkość", kind.speed, Groundbait.HALIBUT.speed);
+            gives(art, 69, "Duże ryby", kind.heft, Groundbait.HALIBUT.heft);
+        }
         int left = journal.pantry.left(kind);
         row(art, 78, "Masz", portions(left), left > 0 ? WindowArt.GOLD : WindowArt.WHITE);
         words(art, best(journal, kind) + ".", kind.words);
@@ -110,7 +121,10 @@ final class GroundbaitWindow extends TackleWindow {
 
     /** Where a kind pays best. An island that the player has never seen keeps its name for itself. */
     static String best(Journal journal, Groundbait one) {
-        return "Dobra koło " + (Voyage.knows(journal, one.island()) ? one.island().of : "dalszej wyspy");
+        if (one.calms()) {
+            return "Na duże i wielkie ryby";
+        }
+        return "Dobra koło " + (Voyage.knows(journal, one.island) ? one.island.of : "dalszej wyspy");
     }
 
     /** From one side of the circle to the other: "11" and not "11.0". */
@@ -120,10 +134,14 @@ final class GroundbaitWindow extends TackleWindow {
     }
 
     private static void gives(WindowArt art, int top, String label, int value, int most) {
+        gives(art, top, label, "+" + value + "%", value, most);
+    }
+
+    private static void gives(WindowArt art, int top, String label, String shown, int value, int most) {
         art.text(WindowArt.Size.S, top, 68, label, WindowArt.SOFT);
         art.picture("tor_krotki", top, 107);
         art.bar("pasek", top + 1, 108, value * 31 / most, 0x5FE06B);
-        art.right(WindowArt.Size.S, top, 165, "+" + value + "%", value > 0 ? WindowArt.GREEN : WindowArt.SOFT);
+        art.right(WindowArt.Size.S, top, 165, shown, value > 0 ? WindowArt.GREEN : WindowArt.SOFT);
     }
 
     @Override

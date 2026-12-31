@@ -55,6 +55,35 @@ final class ReelTest {
         return reel;
     }
 
+    private static double seconds(Rod rod, Island waters) {
+        int ticks = 0;
+        for (int i = 0; i < 400; i++) {
+            Random random = new Random(i);
+            Grip grip = Grip.of(FightLevel.SREDNI.field).pulls(Might.pull(rod, waters));
+            ticks += GrowthSim.fight(Rarity.ZWYKLA, grip, false, random);
+        }
+        return ticks / 400.0 / 20;
+    }
+
+    /** With a good rod an easy fish is out of the water in a moment, and out of waters it has outgrown in half of that. */
+    @Test
+    void aBetterRodReelsInEasyFishMuchFaster() {
+        double stick = seconds(Rod.PATYK, Island.PORT);
+        double port = seconds(Rod.PORTOWA, Island.PORT);
+        double pearl = seconds(Rod.PERLOWA, Island.ZATOKA);
+        double trident = seconds(Rod.TROJZAB, Island.MIASTO);
+        double back = seconds(Rod.TROJZAB, Island.PORT);
+        String all = String.format("%.1f %.1f %.1f %.1f %.1f s", stick, port, pearl, trident, back);
+        assertTrue(stick > 3.5 && port < 0.75 * stick && pearl < port && trident < pearl && back < trident, all);
+        assertTrue(trident < 0.55 * stick && back < 1.6, all);
+        for (Rod rod : Rod.values()) {
+            assertEquals(rod == Rod.PATYK ? 1 : 1 + rod.speed / 50.0, rod.pull(), 1e-9);
+            for (Island island : Island.values()) {
+                assertTrue(Might.pull(rod, island) >= rod.pull(), rod.label);
+            }
+        }
+    }
+
     /** One fight with a hand that follows the fish and slows the field down before it gets there. */
     static boolean wins(Reel fight, int late, Random random) {
         Reel reel = play(fight, late, (bar, moving, tick) -> {
@@ -96,6 +125,30 @@ final class ReelTest {
             if (play(reel, 0, (bar, moving, tick) -> tick % 4 < 2).progress() == 1) won++;
         }
         assertTrue(won < 125, "won " + won);
+    }
+
+    @Test
+    void aFishOnAFastRodDoesNotWaitLongForTheFirstPress() {
+        assertTrue(waits(1) > 55, "a beginner has time to read");
+        assertTrue(waits(2) < 35 && waits(4) < 20, "with a fast rod it goes on at once");
+    }
+
+    /** Ticks until a fish moves whose angler does nothing, with a rod that is so many times as fast as a stick. */
+    private static int waits(double pull) {
+        Reel reel = new Reel(
+                Rarity.ZWYKLA.fight,
+                FightLevel.SREDNI,
+                Grip.of(FightLevel.SREDNI.field).pulls(pull),
+                false,
+                false,
+                Power.BRAK,
+                new Random(1));
+        int ticks = 0;
+        while (!reel.begun()) {
+            reel.tick(false);
+            ticks++;
+        }
+        return ticks;
     }
 
     @Test

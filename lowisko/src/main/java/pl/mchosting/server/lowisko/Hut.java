@@ -51,7 +51,7 @@ final class Hut {
         }
     }
 
-    /** Stage 1: crooked, patched and thatched, with a tank for three fish. */
+    /** Stage 1: crooked, patched and thatched, with a tank for three fish and just enough room for a bed behind it. */
     static void shed(Draft draft) {
         String frame = "stripped_oak_log";
         for (int x = -6; x <= 5; x++) {
@@ -85,8 +85,9 @@ final class Hut {
                 }
             }
         }
-        draft.door("spruce", 3, FLOOR, 3, "left", false);
+        draft.door("spruce", 3, FLOOR, 3, "left", true);
         draft.tank(-4, FLOOR, 3, -1, FLOOR + 1, 4, 1, frame, "spruce_planks");
+        draft.window(-3, FLOOR, 5, -1, FLOOR + 1, 5);
         draft.box(-5, FLOOR + 2, 2, 0, FLOOR + 2, 3, Draft.log(frame, 'x'));
         draft.box(-4, FLOOR + 2, 4, -1, FLOOR + 2, 4, "sea_lantern");
         draft.set(-4, FLOOR, 4, Draft.coral(0));
@@ -94,6 +95,7 @@ final class Hut {
         draft.set(-1, FLOOR, 4, Draft.coral(3));
         draft.set(-1, FLOOR + 1, 4, "fire_coral[waterlogged=true]");
         thatch(draft);
+        den(draft);
         // On the left, because the way to the boat goes around the right side.
         draft.set(-6, FLOOR, 4, BARREL);
         draft.set(-6, FLOOR, 5, BARREL);
@@ -103,6 +105,21 @@ final class Hut {
         draft.set(-5, FLOOR + 1, 0, Draft.lantern(true));
         draft.pedestal(1, FLOOR, 2, BARREL);
         draft.pier(10, "spruce_planks", Draft.log(LOG, 'y'));
+    }
+
+    /** Inside the first house: a bed, a net full of barrels and one lamp. */
+    private static void den(Draft draft) {
+        draft.box(-4, FLOOR + 3, 6, 3, FLOOR + 3, 6, Draft.log(LOG, 'x'));
+        draft.set(1, FLOOR + 2, 6, Draft.lantern(true));
+        draft.set(-3, FLOOR + 2, 6, Draft.lantern(true));
+        draft.set(-4, FLOOR, 7, "white_bed[facing=west,part=head]");
+        draft.set(-3, FLOOR, 7, "white_bed[facing=west,part=foot]");
+        draft.box(3, FLOOR, 7, 3, FLOOR + 1, 7, BARREL);
+        draft.set(2, FLOOR, 7, "crafting_table");
+        for (int x = -2; x <= 2; x++) {
+            draft.set(x, FLOOR, 6, "white_carpet");
+        }
+        draft.box(1, FLOOR, 5, 2, FLOOR, 5, "white_carpet");
     }
 
     private static void thatch(Draft draft) {
@@ -127,7 +144,7 @@ final class Hut {
         }
     }
 
-    /** Stage 2: straight, painted and dry, with a chimney, flowers and a tank three blocks high. */
+    /** Stage 2: straight, painted and dry, with a stove, flowers and a tank three blocks high. */
     static void cottage(Draft draft) {
         String frame = "stripped_dark_oak_log";
         String beam = "stripped_spruce_log";
@@ -167,7 +184,7 @@ final class Hut {
                 }
             }
         }
-        draft.door("spruce", 3, FLOOR, 3, "left", false);
+        draft.door("spruce", 3, FLOOR, 3, "left", true);
         draft.set(2, FLOOR, 3, "cobblestone");
         draft.set(4, FLOOR + 1, 3, "yellow_stained_glass");
         for (int z : new int[] {4, 5, 7, 8}) {
@@ -178,7 +195,11 @@ final class Hut {
             draft.set(x, FLOOR + 1, 9, "yellow_stained_glass");
         }
         draft.tank(-6, FLOOR, 3, -1, FLOOR + 2, 5, 1, frame, "stripped_spruce_wood");
-        draft.reef(-6, -1, FLOOR, 5, 5, 0.6, 2, 30);
+        // Low, or it would hide the fish from who looks from inside.
+        draft.reef(-6, -1, FLOOR, 5, 5, 0.6, 1, 30);
+        draft.window(-5, FLOOR + 1, 6, -2, FLOOR + 2, 6);
+        draft.window(0, FLOOR + 1, 4, 0, FLOOR + 2, 5);
+
         // The roof: warm shingles with a ridge along the front.
         for (int step = 0; step <= 4; step++) {
             for (int x = -8; x <= 6; x++) {
@@ -194,6 +215,7 @@ final class Hut {
         }
         draft.box(-8, FLOOR + 8, 6, 6, FLOOR + 8, 6, Draft.slab("mangrove", false));
         chimney(draft, 2, 8, FLOOR + 5, FLOOR + 9);
+        parlour(draft, beam);
         // A little roof over the door and lamps on both sides.
         draft.set(3, FLOOR + 2, 2, Draft.slab("mangrove", true));
         draft.set(2, FLOOR + 2, 2, Draft.slab("mangrove", true));
@@ -219,6 +241,25 @@ final class Hut {
         draft.pedestal(1, FLOOR, 1, "chiseled_stone_bricks");
         draft.pedestal(6, FLOOR, 1, "chiseled_stone_bricks");
         draft.pier(12, "spruce_planks", Draft.log(LOG, 'y'));
+    }
+
+    /** Inside the second house: a stove under the chimney, a bed, books, a carpet and two lamps under a beam. */
+    private static void parlour(Draft draft, String beam) {
+        draft.box(3, FLOOR, 8, 3, FLOOR + 4, 8, "bricks");
+        draft.set(3, FLOOR, 8, "smoker[facing=north,lit=true]");
+        draft.box(-6, FLOOR + 4, 7, 4, FLOOR + 4, 7, Draft.log(beam, 'x'));
+        for (int x : new int[] {-4, 1}) {
+            draft.set(x, FLOOR + 3, 7, Draft.lantern(true));
+        }
+        draft.set(-6, FLOOR, 8, "white_bed[facing=west,part=head]");
+        draft.set(-5, FLOOR, 8, "white_bed[facing=west,part=foot]");
+        draft.set(-4, FLOOR, 8, BARREL);
+        draft.set(4, FLOOR, 8, BARREL);
+        draft.box(1, FLOOR, 8, 2, FLOOR, 8, "bookshelf");
+        for (int x = -4; x <= 2; x++) {
+            draft.set(x, FLOOR, 7, "blue_carpet");
+        }
+        draft.box(1, FLOOR, 5, 3, FLOOR, 6, "blue_carpet");
     }
 
     /** Two by two bricks with a fire hidden on top, so that it smokes by itself. */

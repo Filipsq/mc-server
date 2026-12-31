@@ -1,8 +1,8 @@
 package pl.mchosting.server.lowisko;
 
 /**
- * Stages 3 to 7: half-timbered houses with a gable to the pier, each larger than the one before. From here on one can go in and
- * look into the aquarium from the back.
+ * Stages 3 to 7: half-timbered houses with a gable to the pier, each larger than the one before. Downstairs one sits behind the
+ * aquarium and looks at the fish; from stage 4 on a winding staircase leads up to a room under the roof with a balcony.
  *
  * @param half blocks from the middle to the wall at the side
  * @param back where the back wall is
@@ -83,6 +83,7 @@ record Manor(
         room(draft);
         if (storey > 0) {
             floorAbove(draft);
+            loft(draft);
         } else {
             veranda(draft);
         }
@@ -176,22 +177,20 @@ record Manor(
         }
     }
 
-    /** What one sees from the room: the back of the tank, with the glass of the game. */
+    /** Windows behind the tank and beside it, so that one sees the fish from the room and on the way in as well. */
     private void window(Draft draft) {
         int wall = 3 + tankDeep;
-        for (int x = tankLeft; x <= tankRight; x++) {
-            for (int y = FLOOR + 1; y < FLOOR + tankHigh; y++) {
-                draft.set(x, y, wall, "light_blue_stained_glass");
-            }
-        }
-        // Next to the panes no coral may hide the fish.
-        draft.box(tankLeft + 1, FLOOR + 1, wall - 1, tankRight - 1, FLOOR + tankHigh - 1, wall - 1, "water");
+        int top = FLOOR + tankHigh - 1;
+        draft.window(tankLeft, FLOOR + 1, wall, tankRight, top, wall);
+        draft.window(tankRight + 1, FLOOR + 1, 4, tankRight + 1, top, wall - 1);
+        // Next to them no coral may hide the fish.
+        draft.box(tankLeft + 1, FLOOR + 1, wall - 1, tankRight, top, wall - 1, "water");
+        draft.box(tankRight, FLOOR + 1, 4, tankRight, top, wall - 1, "water");
     }
 
     private void entrance(Draft draft) {
         int x = door();
-        draft.door("dark_oak", x, FLOOR, 2, "left", true);
-        draft.door("dark_oak", x + 1, FLOOR, 2, "right", true);
+        doors(draft, x, 2);
         draft.box(x - 1, FLOOR + 2, 2, x + 2, FLOOR + 2, 2, Draft.log(BEAM, 'x'));
         if (tankHigh > 3) {
             draft.box(x, FLOOR + 3, 2, x + 1, FLOOR + 3, 2, GLASS);
@@ -205,11 +204,16 @@ record Manor(
         draft.set(x - 1, FLOOR + 1, 1, Draft.lantern(true));
         draft.set(x + 2, FLOOR + 1, 1, Draft.lantern(true));
         // The way out to the pier behind the house.
-        draft.door("dark_oak", -1, FLOOR, back, "left", true);
-        draft.door("dark_oak", 0, FLOOR, back, "right", true);
+        doors(draft, -1, back);
     }
 
-    /** Carpet, books and light; the middle stays free for walking. */
+    /** Two of them side by side that open to both walls, so that the whole way between them is free. */
+    private static void doors(Draft draft, int x, int z) {
+        draft.door("dark_oak", x, FLOOR, z, "right", true);
+        draft.door("dark_oak", x + 1, FLOOR, z, "left", true);
+    }
+
+    /** Carpet, books, light and a bench to look at the fish from; the way from door to door stays free. */
     private void room(Draft draft) {
         int first = 4 + tankDeep;
         for (int x = -half + 1; x < half; x++) {
@@ -218,15 +222,32 @@ record Manor(
                 draft.set(x, FLOOR, z, rim ? "light_blue_carpet" : "blue_carpet");
             }
         }
-        for (int z = first; z < back - 1; z++) {
+        // Behind the first two rows begins the staircase, where there is one.
+        int shelves = storey > 0 ? first + 2 : back - 1;
+        for (int z = first; z < shelves; z++) {
             draft.box(half - 1, FLOOR, z, half - 1, FLOOR + 1, z, z % 3 == 0 ? "fletching_table" : "bookshelf");
         }
         draft.box(half - 1, FLOOR, 4, half - 1, FLOOR + 1, 4, "bookshelf");
-        for (int x : new int[] {-half + 2, half - 2}) {
-            draft.set(x, upper() - 1, back - 2, Draft.lantern(true));
-        }
+        draft.set(-half + 2, upper() - 1, back - 2, Draft.lantern(true));
         draft.set(0, upper() - 1, back - 2, Draft.lantern(true));
         draft.set(door(), upper() - 1, 5, Draft.lantern(true));
+        if (storey > 0) {
+            Winding.build(draft, half - 2, back - 2, FLOOR, upper() + 1);
+            for (int x = -4; x <= -2; x++) {
+                draft.set(x, FLOOR, first + 3, Draft.stairs("dark_oak", "south", false));
+            }
+            draft.set(-5, FLOOR, first + 3, "barrel[facing=up]");
+            draft.set(-5, FLOOR + 1, first + 3, Draft.lantern(false));
+        } else {
+            draft.set(half - 2, upper() - 1, back - 2, Draft.lantern(true));
+            bed(draft, -4, FLOOR, back - 1);
+        }
+    }
+
+    /** A bed along the wall at the back, its head to the left. */
+    private static void bed(Draft draft, int x, int y, int z) {
+        draft.set(x, y, z, "white_bed[facing=west,part=head]");
+        draft.set(x + 1, y, z, "white_bed[facing=west,part=foot]");
     }
 
     /** Stage 3 has no floor above: a roof on posts in front of the glass instead. */
@@ -259,6 +280,14 @@ record Manor(
                 }
             }
             draft.set(x, y + 1, 0, FENCE);
+        }
+        for (int x = -half; x <= half; x++) {
+            draft.set(x, y, 2, Draft.log(BEAM, 'x'));
+            draft.set(x, y, back, Draft.log(BEAM, 'x'));
+        }
+        for (int z = 3; z < back; z++) {
+            draft.set(-half, y, z, Draft.log(BEAM, 'z'));
+            draft.set(half, y, z, Draft.log(BEAM, 'z'));
         }
         for (int x = -half; x <= half; x += 4) {
             draft.set(x, y - 1, 1, Draft.stairs("dark_oak", "south", true));
@@ -310,10 +339,37 @@ record Manor(
             draft.set(x, y + 1, 1, Draft.leaves(x % 2 == 0));
             draft.set(-x, y + 1, 1, Draft.leaves(x % 2 != 0));
         }
-        // Light behind the windows.
-        for (int x : new int[] {-half + 3, 0, half - 3}) {
-            draft.set(x, y + 1, 7, "shroomlight");
+    }
+
+    /** The room upstairs: a carpet, a bed, books, charts and light under two beams; a door leads out to the balcony. */
+    private void loft(Draft draft) {
+        int floor = upper() + 1;
+        int beam = upper() + storey;
+        for (int z : new int[] {5, back - 4}) {
+            draft.box(-half + 1, beam, z, half - 1, beam, z, Draft.log(BEAM, 'x'));
+            for (int x : new int[] {-half + 3, 0, half - 3}) {
+                draft.set(x, beam - 1, z, Draft.lantern(true));
+            }
         }
+        for (int x = -3; x <= 2; x++) {
+            for (int z = 4; z <= back - 4; z++) {
+                boolean rim = x == -3 || x == 2 || z == 4 || z == back - 4;
+                draft.set(x, floor, z, rim ? "light_blue_carpet" : "blue_carpet");
+            }
+        }
+        // In the middle of the window next to the middle of the house.
+        draft.door("dark_oak", -half + 2 + (half - 1) / 4 * 4, floor, 2, "left", true);
+        bed(draft, -half + 1, floor, back - 1);
+        draft.set(-half + 3, floor, back - 1, "barrel[facing=up]");
+        draft.set(-half + 3, floor + 1, back - 1, Draft.lantern(false));
+        for (int z : new int[] {5, 9}) {
+            if (z < back - 2) {
+                draft.box(-half + 1, floor, z, -half + 1, floor + 1, z, "bookshelf");
+            }
+        }
+        draft.set(half - 1, floor, 3, "cartography_table");
+        draft.set(half - 1, floor, 5, "bookshelf");
+        draft.set(half - 1, floor + 1, 5, "bookshelf");
     }
 
     /** The ridge goes from the front to the back. */
@@ -360,7 +416,8 @@ record Manor(
                 }
             }
         }
-        draft.set(0, eye, 3, "shroomlight");
+        draft.box(0, eye + 1, 3, 0, top - 1, 3, "iron_chain[axis=y,waterlogged=false]");
+        draft.set(0, eye, 3, Draft.lantern(true));
         for (int z = 1; z <= back + 1; z++) {
             draft.set(0, top, z, Draft.slab(roof, false));
         }
@@ -368,7 +425,8 @@ record Manor(
         draft.set(0, top, back + 2, trim.equals(BEAM) ? ridge : trim);
         draft.set(0, top + 1, 0, "lightning_rod[facing=up,powered=false,waterlogged=false]");
         if (towers < 2) {
-            Hut.chimney(draft, half - 3, back - 3, low + 3, low + half + (storey == 0 ? 2 : 1));
+            // It begins in the roof itself, for whoever looks up from the room below.
+            Hut.chimney(draft, half - 3, back - 3, low + 5, low + half + (storey == 0 ? 2 : 1));
         }
     }
 
@@ -454,7 +512,7 @@ record Manor(
         }
     }
 
-    /** Barrels at the wall and the pedestals: some in front of the house, the others in the room. */
+    /** Barrels at the wall and the pedestals: some in front of the house, the others in the rooms. */
     private void things(Draft draft) {
         String stone = stage < 6 ? "chiseled_stone_bricks" : "chiseled_quartz_block";
         int right = door() + 2;
@@ -466,20 +524,21 @@ record Manor(
         for (int x = -half; x <= -half + 1; x++) {
             draft.set(x, FLOOR, -1, Draft.leaves(x % 2 == 0));
         }
+        int above = upper() + 1;
         int[][] places = {
-            {right, 0},
-            {tankLeft - 1, 1},
-            {-half + 1, back - 1},
-            {half - 2, back - 1},
-            {right + 1, -1},
-            {-half + 1, 5 + tankDeep},
-            {-9, 0},
-            {9, 0},
-            {-10, 8},
-            {10, 8}
+            {right, FLOOR, 0},
+            {tankLeft - 1, FLOOR, 1},
+            {-half + 1, FLOOR, back - 1},
+            {-half + 1, above, 3},
+            {right + 1, FLOOR, -1},
+            {-half + 1, FLOOR, 5 + tankDeep},
+            {-9, FLOOR, 0},
+            {9, FLOOR, 0},
+            {-half + 1, above, 7},
+            {half - 1, above, 7}
         };
         for (int i = 0; i < Stage.of(stage).relics; i++) {
-            draft.pedestal(places[i][0], FLOOR, places[i][1], stone);
+            draft.pedestal(places[i][0], places[i][1], places[i][2], stone);
         }
     }
 }

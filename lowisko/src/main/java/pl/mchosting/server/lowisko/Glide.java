@@ -1,8 +1,9 @@
 package pl.mchosting.server.lowisko;
 
 /**
- * The last blocks of a boat into its berth, tick by tick: it turns on the open water in front of it and then goes in with the stern
- * first, slower and slower. Only numbers; places are those the {@link Berth} is counted in.
+ * The way of a boat back into its berth, tick by tick: it turns on the open water in front of it and then goes in with the stern
+ * first, slower and slower. One that has only just set off goes straight back. Only numbers; places are those the {@link Berth} is
+ * counted in.
  */
 final class Glide {
 
@@ -10,13 +11,18 @@ final class Glide {
     record Pose(double x, double z, double yaw) {}
 
     /** The turn is over so far from the quay. */
-    static final double MOUTH = 16.5;
+    private static final double MOUTH = 16.5;
 
     /** Blocks a tick on the way in, before it slows down. */
     private static final double PACE = 0.36;
 
     /** Degrees a tick at most. */
     private static final double TURN = 3.6;
+
+    /** A boat that has turned by less and is less far off the middle of its berth has no reason to go out first. */
+    private static final double STRAIGHT = 12;
+
+    private static final double ASIDE = 1;
 
     private final Pose from;
     private final Pose to;
@@ -36,9 +42,12 @@ final class Glide {
         this.from = from;
         this.to = berthed(berth, length);
         this.speed = new double[] {speedX, speedZ};
-        this.mouth = new double[] {berth.x() + berth.outX() * MOUTH, berth.z() + berth.outZ() * MOUTH};
         this.in = new double[] {-berth.outX() * PACE, -berth.outZ() * PACE};
         this.turn = Math.IEEEremainder(to.yaw - from.yaw, 360);
+        double out = berth.out(from.x, from.z);
+        double[] beside = berth.at(out);
+        boolean straight = Math.abs(turn) < STRAIGHT && Math.hypot(from.x - beside[0], from.z - beside[1]) < ASIDE;
+        this.mouth = straight && out < MOUTH ? beside : berth.at(MOUTH);
         double far = Math.hypot(mouth[0] - from.x, mouth[1] - from.z);
         this.round = (int) Math.ceil(Math.max(18, Math.max(far / PACE, Math.abs(turn) / TURN)));
         double rest = Math.hypot(to.x - mouth[0], to.z - mouth[1]);
@@ -78,6 +87,23 @@ final class Glide {
 
     boolean done() {
         return ticks >= round + back;
+    }
+
+    /**
+     * Whether a boat can go this way without touching anything; the way is gone afterwards.
+     *
+     * @param shadow a boat of the same size in the world that nobody sees
+     * @param middle from the places of the berths to those of the world
+     */
+    boolean clear(Hull shadow, int middle) {
+        while (!done()) {
+            Pose pose = next();
+            shadow.lead(pose.x + middle, pose.z, pose.yaw);
+            if (!shadow.afloat()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** All ticks it takes. */

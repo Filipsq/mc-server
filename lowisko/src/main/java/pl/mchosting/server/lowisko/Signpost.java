@@ -19,7 +19,7 @@ final class Signpost {
      */
     static Optional<String> way(Journal journal, Tour.Own own, double x, double z, double look) {
         if (Lagoon.here(x)) {
-            return Optional.empty();
+            return market(journal, x, z, look);
         }
         if (journal.caught == 0) {
             return Optional.of("<white>Zarzuć wędkę <yellow><b>prawym przyciskiem</b></yellow> w wodę");
@@ -40,10 +40,30 @@ final class Signpost {
                     Optional.of("<#8df07e><b>Weź łódkę z miejsca 3</b> <white>i kliknij nią wodę przy pomoście");
             };
         }
-        if (journal.tavern.open() > 0 && Tavern.ready(journal) && Sea.zone(x, z) == Island.PORT) {
-            return line("Gospodarz osady", "zabierze do tawerny", Market.HOST, x, z, look);
+        if (cooks(journal)) {
+            return line("Gospodarz osady", "zabierze do tawerny", Market.host(Sea.zone(x, z)), x, z, look);
         }
         return Optional.empty();
+    }
+
+    /** In a settlement: the cook who waits for fish, or the fisherman of the market for somebody who can carry no more. */
+    private static Optional<String> market(Journal journal, double x, double z, double look) {
+        if (cooks(journal)) {
+            return line("Tawerna", "zamówienie gotowe", there(Isle.Role.KARCZMARZ, x), x, z, look);
+        }
+        return journal.full() ? line("Rybak", "kupi ryby", there(Isle.Role.RYBAK, x), x, z, look) : Optional.empty();
+    }
+
+    private static Isle.Stand there(Isle.Role role, double x) {
+        return Lagoon.stands(Lagoon.number(x)).stream()
+                .filter(stand -> stand.role() == role)
+                .findFirst()
+                .orElseThrow();
+    }
+
+    /** Whether everything for a dish is there. */
+    private static boolean cooks(Journal journal) {
+        return journal.tavern.open() > 0 && Tavern.ready(journal);
     }
 
     private static Optional<String> line(String who, String why, Isle.Stand stand, double x, double z, double look) {

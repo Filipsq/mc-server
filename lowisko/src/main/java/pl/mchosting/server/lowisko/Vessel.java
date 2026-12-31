@@ -145,11 +145,18 @@ final class Vessel {
     /** How it comes up when its owner has just put it into the water. */
     final Rising rising;
 
+    /** What it gets into where it cannot sail, and how it goes down there. */
+    final Peril peril = new Peril();
+
+    Sinking sinking = Sinking.none();
+
     /** Nobody has sat in it yet since it is there: its bow shows the way out to the sea. */
     boolean fresh = true;
 
-    /** Ticks until its {@link Engine} is heard again. */
-    int hummed;
+    /** Ticks until the next run of its {@link Engine} and of the water along its hull. */
+    int hums;
+
+    int splashes;
 
     /** Borrowed for a race: every water carries it, and nothing its captain has learned or bought makes it better. */
     boolean lent;
@@ -162,6 +169,9 @@ final class Vessel {
 
     /** When the captain has steered last: somebody else has to wait a moment after that. */
     int steered;
+
+    /** In a settlement: when it can be brought to the sea at the earliest. */
+    int leaves;
 
     /** How many of the crew of its owner are aboard and do something, see {@link Perks#TOGETHER}. */
     int singers;
@@ -471,15 +481,14 @@ final class Vessel {
         towed = true;
     }
 
-    /** @param most blocks a tick it may sail at most, however fast it is */
-    void tick(Hull.Helm helm, boolean hold, double most) {
+    void tick(Hull.Helm helm, boolean hold) {
         if (towed && pull > 0) {
             hull.tow(pullX, pullZ, pull, view);
         } else if (towed && broadside()) {
             hull.turn(pullX, pullZ, view, TURNS);
         }
         towed = false;
-        double fastest = Math.min(most, speed * Math.max(boost, sprints ? Sprint.FAST : 1));
+        double fastest = speed * Math.max(boost, sprints ? Sprint.FAST : 1);
         leap.kick(hull, fastest);
         hull.sail(leap.helm(helm), fastest, turn, hold, edge());
         follow();
@@ -501,6 +510,23 @@ final class Vessel {
         boolean breaks = rising.tick();
         follow();
         return breaks;
+    }
+
+    /** From now on it goes down where it is, and nobody can steer it any more. */
+    void sinks(Sinking how) {
+        sinking = how;
+        wake();
+    }
+
+    /** One tick on its way down. */
+    void founder() {
+        sinking.tick();
+        follow();
+    }
+
+    /** Something hits it from below. */
+    void jolt() {
+        shake = 2.4;
     }
 
     /** Everything that shows the boat comes to where the hull is now. */
@@ -641,6 +667,7 @@ final class Vessel {
                 + lift
                 + leap.height()
                 + rising.height()
+                + sinking.height()
                 - dive.depth();
     }
 
@@ -649,9 +676,9 @@ final class Vessel {
         return !leap.flies() && !under();
     }
 
-    /** Whether it is below the water, where nobody can step in: it dives, or it is still on its way up. */
+    /** Whether it is below the water, where nobody can step in: it dives, it goes down, or it is still on its way up. */
     boolean under() {
-        return dive.below() || rising.on();
+        return dive.below() || rising.on() || sinking.on();
     }
 
     /** Whether it goes faster than its engine alone can. */
@@ -668,13 +695,12 @@ final class Vessel {
                 + rise
                 + leap.nose()
                 + rising.nose()
+                + sinking.nose()
                 + dive.nose()
                 + shake * Math.sin(ticks * 1.1);
-        double side = small * (1.2 * Math.sin(time * 0.061) + 0.5 * Math.sin(time * 0.1 + 0.7)) + lean;
-        return new Quaternionf()
-                .rotateY((float) -Math.toRadians(hull.yaw() + hull.spin() * ahead))
-                .rotateX((float) -Math.toRadians(nose))
-                .rotateZ((float) Math.toRadians(side));
+        double side = small * (1.2 * Math.sin(time * 0.061) + 0.5 * Math.sin(time * 0.1 + 0.7)) + lean + sinking.side();
+        Quaternionf bow = new Quaternionf().rotateY((float) -Math.toRadians(hull.yaw() + hull.spin() * ahead));
+        return Sinking.turned(bow, nose, side);
     }
 
     /** How much of it somebody aboard has before them who looks somewhere, see {@link Deck#blocks}. */

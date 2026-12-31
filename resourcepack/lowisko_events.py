@@ -28,7 +28,8 @@ MOST = 850  # faces of one model
 FAINT = 26  # what is fainter than this the game does not draw at all
 # The birds, and every Groundbait of the game: the colours are those of Groundbait.java.
 RINGS = {"ptaki": ("#ffffff", "#8fdcff", 235), "okruszki": ("#fff0c8", "#e8c48a", 235), "konfetti": ("#fff3a0", "#ffd84a", 235),
-         "mgielka": ("#ffd5dc", "#ff9aa8", 235), "kule": ("#ffc48a", "#e08a3c", 235), "halibut": ("#c8fff2", "#5fe0c8", 235)}
+         "mgielka": ("#ffd5dc", "#ff9aa8", 235), "kule": ("#ffc48a", "#e08a3c", 235), "halibut": ("#c8fff2", "#5fe0c8", 235),
+         "melisa": ("#efffd0", "#9be05a", 235)}
 # The line of floats around an event. The falling stars have none: their circles show where to cast.
 FLOATS = {"lawica": ("#fff3c0", "#ffb71f"), "galeon": ("#ffd9a8", "#f0641e"), "wir": ("#f2fffb", "#35c4ae")}
 COLOURS = {"lawica": ("#fff3c0", "#ffc93c"), "galeon": ("#ffe0b0", "#ff7a2c"), "gwiazdy": ("#f0e6ff", "#a47cff"), "wir": ("#dcfff6", "#3fd8c0")}
@@ -139,6 +140,25 @@ def dashes(many, radius, long, wide, high, colours):
 def ring(light, deep, solid):
     """How far something works: foam on the line, which can be seen from a boat, and a glow in the water inside."""
     return aura(light, deep, solid) + dashes(26, 23.4, 3.4, 1.1, 3, (light + "*15", deep + "*15"))
+
+
+def herbs(seed, leaves=22, flowers=9):
+    """What floats inside the ring of the groundbait that calms: leaves of lemon balm and their small white flowers."""
+    elements = []
+    for i in range(leaves + flowers):
+        angle, away = i * 2.399963 + noise(i, 1, 0, seed), 3.5 + 16 * math.sqrt((i + .5) / (leaves + flowers))
+        x, z, high = away * math.cos(angle), away * math.sin(angle), .3 + .05 * (i % 4)
+        lies = ((x, 0, z), "y", (-45, -22.5, 0, 22.5, 45)[int(noise(i, 2, 0, seed) * 5)])
+        if i % 3 == 1 and i // 3 < flowers:
+            shapes = ((.9, .3, "#ffffff*15"), (.3, .9, "#ffffff*15"), (.32, .32, "#ffd84a*15"))
+        else:
+            leaf = ("#5fb83e*15", "#9be05a*15", "#4a9c33*15")[i % 3]
+            shapes = ((1.9, .45, leaf), (1.15, .95, leaf), (1.6, .1, "#efffd0*15"))
+            if noise(i, 3, 0, seed) < .5:
+                shapes = tuple((b, a, colour) for a, b, colour in shapes)
+        for step, (wide, long, colour) in enumerate(shapes):
+            elements.append(piece((x - wide, 0, z - long), (x + wide, high + step * .06, z + long), colour, ("up",), lies))
+    return elements
 
 
 # The line of floats: a quarter of it is as big as a model may be. Act.java counts with both numbers.
@@ -599,6 +619,7 @@ def sculptures():
     models |= {"event_wir_1": foam(5.2, 11.5, 0, 5, 2.2, .3, 90), "event_wir_2": foam(2.6, 6.4, 2, 4, 2.6, .34, 91), "event_wir_3": foam(.6, 3.2, 4, 3, 2.4, .42, 92),
                "event_gardziel": throat(), "event_mgla": mist(93)}
     models |= {f"krag_{name}": ring(*look) for name, look in RINGS.items()}
+    models["krag_melisa"] += herbs(37)
     models |= {f"ryby_srebrne_{i}": crowd(100 + i, 13, SILVER) for i in (1, 2)}
     models["krag_lup"] = loot()
     return models

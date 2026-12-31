@@ -140,10 +140,13 @@ final class Tackle implements Part {
         meta.customName(Texts.item((hand.star ? STAR : "") + coloured(rod)));
         List<Component> lines = new ArrayList<>();
         lines.add(Texts.item("<white>Na haczyku: " + lure.coloured()));
+        lines.add(Texts.item("<white>Siła <#ff8a76>" + rod.might + "</#ff8a76>   Kontrola <#ffc93c>+" + rod.control
+                + "%</#ffc93c>"));
         lines.add(Texts.item("<white>Szybkość <#8fe9ff>+" + rod.speed + "%</#8fe9ff>   Szczęście <#6beb6b>+" + rod.luck
                 + "%</#6beb6b>"));
-        lines.add(Texts.item("<white>Kontrola <#ffc93c>+" + rod.control + "%</#ffc93c>   Udźwig <#ff9e4a>"
+        lines.add(Texts.item("<white>Udźwig <#ff9e4a>"
                 + (rod.carries >= Rod.ANY ? "bez granic" : "do " + thousands(rod.carries) + " kg") + "</#ff9e4a>"));
+        lines.add(Texts.item("<white>Łatwe ryby wyciąga <#8fe9ff>" + RodShelf.quick(rod) + "</#8fe9ff>"));
         if (rod.power != Power.BRAK) {
             lines.add(Component.empty());
             lines.add(Texts.item("<#ffc93c><b>" + rod.power.label));

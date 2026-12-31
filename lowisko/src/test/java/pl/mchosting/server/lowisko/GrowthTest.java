@@ -60,7 +60,7 @@ final class GrowthTest {
     void theTreeOfSkillsGrowsAsLongAsTheGame() {
         List<GrowthSim.Run> runs = GrowthSim.runs(PLAYERS, GrowthSim.USUAL, 12);
         near(runs, "poziom 5", 7, 17);
-        near(runs, "poziom 10", 45, 80);
+        near(runs, "poziom 10", 45, 90);
         near(runs, "całe drzewko", 525, 690);
     }
 

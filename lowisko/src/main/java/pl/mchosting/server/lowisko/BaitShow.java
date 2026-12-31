@@ -54,6 +54,15 @@ final class BaitShow implements Scenery {
             case KULE ->
                 crowd.near(Particle.BUBBLE_COLUMN_UP, Act.around(random, reach).sub(0, 1, 0), 6, 0.2, 0.3, 0.1);
             case HALIBUT -> crowd.near(Particle.GLOW, Act.around(random, reach), 3, 0.8, 0.3, 0.05);
+            case MELISA ->
+                crowd.near(
+                        Particle.TINTED_LEAVES,
+                        Act.around(random, reach).add(0, 1.4f, 0),
+                        2,
+                        0.8,
+                        0.3,
+                        0,
+                        Color.fromRGB(patch.kind().colour));
         }
     }
 }

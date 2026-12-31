@@ -718,6 +718,57 @@ picture podroz_wulkan 71 E46B,0,55
 picture podroz_miasto 71 E46C,0,55
 picture podroz_tutaj 35 E46D,0,55
 picture podroz_tutaj 71 E46E,0,55
+picture osada_plan 35 E46F,0,65 E470,0,65 E471,64,27 E472,64,27
+picture osada_dom 39 E473,0,9
+picture osada_dom 50 E474,0,9
+picture osada_dom 52 E475,0,9
+picture osada_dom 60 E476,0,9
+picture osada_dom 62 E477,0,9
+picture osada_dom 68 E478,0,9
+picture osada_dom 70 E479,0,9
+picture osada_dom 76 E47A,0,9
+picture osada_dom 82 E47B,0,9
+picture osada_dom 84 E47C,0,9
+picture osada_dom 91 E47D,0,9
+picture osada_dom 93 E47E,0,9
+picture osada_dom 101 E47F,0,9
+picture osada_dom 102 E480,0,9
+picture osada_dom 113 E481,0,9
+picture osada_dom 175 E482,0,9
+picture osada_wolna 39 E483,0,9
+picture osada_wolna 50 E484,0,9
+picture osada_wolna 52 E485,0,9
+picture osada_wolna 60 E486,0,9
+picture osada_wolna 62 E487,0,9
+picture osada_wolna 68 E488,0,9
+picture osada_wolna 70 E489,0,9
+picture osada_wolna 76 E48A,0,9
+picture osada_wolna 82 E48B,0,9
+picture osada_wolna 84 E48C,0,9
+picture osada_wolna 91 E48D,0,9
+picture osada_wolna 93 E48E,0,9
+picture osada_wolna 101 E48F,0,9
+picture osada_wolna 102 E490,0,9
+picture osada_wolna 113 E491,0,9
+picture osada_wolna 175 E492,0,9
+picture osada_ta 38 E493,0,12
+picture osada_ta 49 E494,0,12
+picture osada_ta 50 E495,0,12
+picture osada_ta 58 E496,0,12
+picture osada_ta 60 E497,0,12
+picture osada_ta 67 E498,0,12
+picture osada_ta 69 E499,0,12
+picture osada_ta 75 E49A,0,12
+picture osada_ta 81 E49B,0,12
+picture osada_ta 83 E49C,0,12
+picture osada_ta 89 E49D,0,12
+picture osada_ta 91 E49E,0,12
+picture osada_ta 99 E49F,0,12
+picture osada_ta 101 E4A0,0,12
+picture osada_ta 112 E4A1,0,12
+picture blok_zielony 35 E4A2,0,65 E4A3,64,9
+picture blok_szary 35 E4A4,0,65 E4A5,64,9
+picture blok_opis 71 E4A6,0,65 E4A7,64,9
 letter s 41 5.387 -0.75 8
 letter s 42 4.652 -0.75 7
 letter s 43 5.207 -0.75 8
@@ -919,7 +970,7 @@ letter m 27 3.012 -0.75 5
 letter m 3D 5.828 -0.75 8
 letter m 5F 4.117 -0.75 7
 letter m 20 1.859 0 0
-tops m 11 24 39 44 58 62 77 80 95 98 113 133 147 165 183
+tops m 11 24 39 44 57 58 62 75 77 80 93 95 98 113 133 147 165 183
 letter l 41 8.656 -0.75 11
 letter l 42 7.477 -0.75 10
 letter l 43 8.367 -0.75 11

@@ -86,6 +86,9 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private final Treasures treasures = new Treasures(this);
     private final Crown crown = new Crown(this);
     private final Homes homes = new Homes(this);
+    private final Tourists tourists = new Tourists(this);
+    private final Portals portals = new Portals(this);
+    private final Market market = new Market(this);
     private final Groundbaits groundbaits = new Groundbaits(this);
     private final Birds birds = new Birds(this);
     private final Races races = new Races(this);
@@ -125,7 +128,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             races,
             giants,
             chart,
-            new Market(this),
+            market,
             panel,
             levels,
             charms,
@@ -135,9 +138,12 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             treasures,
             crown,
             homes,
+            tourists,
             innkeeper,
             cabinet,
-            new Gates(this),
+            portals,
+            new Signs(this),
+            new Lanes(this),
             gazette,
             new Boards(this),
             new Benches(this),
@@ -164,6 +170,9 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
                 .wipeFiles("kronika.tmp", "gazeta z tawerny")
                 .wipeFiles("polow.json", "gazeta z tawerny")
                 .wipeFiles("polow.tmp", "gazeta z tawerny")
+                .wipeFiles("dzialki.json", "spis działek w osadach")
+                .wipeFiles("dzialki.uszkodzone.json", "spis działek w osadach")
+                .wipeFiles("dzialki.tmp", "spis działek w osadach")
                 .keepOnPlayers(Keepsakes.PAID.toString(), "podróże między wyspami kupione za mcoiny")
                 .keepOnWorlds("lowisko:mapa", "mapy morza")
                 .keepOnWorlds("lowisko:skarb_*", "mapy morza");
@@ -184,6 +193,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
                 getServer().getPluginManager().registerEvents(listener, this);
             }
         }
+        getServer().getScheduler().runTaskAsynchronously(this, Coast::prepare);
         getServer().getScheduler().runTask(this, this::openWorld);
         getServer().getScheduler().runTaskTimer(this, this::tick, 1, 1);
         getLifecycleManager()
@@ -341,13 +351,21 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return new Location(world, Harbour.START_X, Harbour.DECK + 1, Harbour.START_Z, Harbour.START_YAW, 10);
     }
 
-    /** Not everybody on one spot, or the newest would look out of the head of whoever stands there. */
-    private Location arrival() {
+    /**
+     * Not everybody on one spot, or the newest would look out of the head of whoever stands there. Who still learns has the sea
+     * before them, for the first cast; everybody else sees the signs of the sellers.
+     */
+    private Location arrival(Journal journal) {
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        return start().add(
+        Location at = start().add(
                         random.nextDouble(-Harbour.BESIDE, Harbour.BESIDE),
                         0,
                         random.nextDouble(-Harbour.BESIDE, Harbour.BESIDE));
+        if (Course.next(journal).isEmpty()) {
+            at.setYaw(Harbour.START_YAW + 180);
+            at.setPitch(0);
+        }
+        return at;
     }
 
     boolean isHere(World other) {
@@ -394,6 +412,14 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return boats;
     }
 
+    Market market() {
+        return market;
+    }
+
+    Portals portals() {
+        return portals;
+    }
+
     Kept kept() {
         return kept;
     }
@@ -435,6 +461,10 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
 
     Homes homes() {
         return homes;
+    }
+
+    Tourists tourists() {
+        return tourists;
     }
 
     Groundbaits groundbaits() {
@@ -539,6 +569,17 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         return birds.over(x, z) ? here.flock() : here;
     }
 
+    /** How strong somebody is against a fish that has taken the hook at a place, see {@link Might}. */
+    int might(Journal journal, double x, double z) {
+        boolean dizzy = occasions
+                .now()
+                .filter(event -> event.occasion() == Occasion.WIR && event.reaches(x, z))
+                .isPresent();
+        return Might.of(journal)
+                + groundbaits.calm(x, z).map(patch -> patch.kind().calm).orElse(0)
+                + (dizzy ? Feast.DIZZY : 0);
+    }
+
     Shoal shoal() {
         return giants;
     }
@@ -602,8 +643,18 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         boolean far = !Sea.sailed(at.getX(), at.getZ()) || at.getY() < 0;
         if (!boats.aboard(player) && (wet > SWIM || far)) {
             swimming.remove(player.getUniqueId());
-            player.teleport(pier(Ports.ashore(journals.get(player.getUniqueId()), at.getX(), at.getZ())));
+            player.teleport(pier(ashore(player, at.getX(), at.getZ())));
         }
+    }
+
+    /** Where somebody climbs out of the water. */
+    private Isle.Dock ashore(Player player, double x, double z) {
+        Isle.Dock pier = Ports.ashore(journals.get(player.getUniqueId()), x, z);
+        return Optional.of(x)
+                .filter(Lagoon::here)
+                .flatMap(there -> homes.jetty(x, z))
+                .filter(jetty -> Ports.away(jetty, x, z) < Ports.away(pier, x, z))
+                .orElse(pier);
     }
 
     private Lately now(Player player) {
@@ -692,7 +743,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
         openWorld();
         // Leaving the game is no free way to the port: the voyage goes on where it ended.
         Optional<Journal.Place> left = journal.left;
-        if (!player.teleport(left.map(place -> back(journal, place)).orElseGet(this::arrival))) {
+        if (!player.teleport(left.map(place -> back(journal, place)).orElseGet(() -> arrival(journal)))) {
             return;
         }
         journal.left = Optional.empty();
@@ -760,7 +811,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
     private void tell(Player except, Component words) {
         getServer().getOnlinePlayers().stream()
                 .filter(player -> !player.equals(except) && isPlaying(player.getUniqueId()))
-                .forEach(player -> player.sendMessage(words));
+                .forEach(player -> cheers.news(player, () -> words));
     }
 
     /** A click with something else than the rod in the hand, with the right button or with the left one. */

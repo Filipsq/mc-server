@@ -145,7 +145,10 @@ record Tag(String model, List<Integer> tints, String name, List<String> lore, in
         int left = pantry.left(kind);
         List<String> lore = new ArrayList<>();
         lore.add(Groundbaits.works(kind));
-        lore.add("<gray>Rzucasz na wodę, a ryby biorą lepiej.");
+        lore.add(
+                kind.calms()
+                        ? "<gray>Rzucasz na wodę i łowisz w kółku."
+                        : "<gray>Rzucasz na wodę, a ryby biorą lepiej.");
         lore.add(
                 left > 0
                         ? "<gray>Masz <white>" + GroundbaitWindow.portions(left) + "<gray>, czeka na pasku."
@@ -265,7 +268,7 @@ record Tag(String model, List<Integer> tints, String name, List<String> lore, in
         List<String> lore = new ArrayList<>();
         for (Stat stat : MAIN) {
             lore.add("<gray>" + stat.label + " <#8df07e>"
-                    + stat.shown(Gains.of(journal, stat).total()));
+                    + stat.total(Gains.of(journal, stat).total()));
         }
         lore.add(click("wszystkie i skąd je masz"));
         return new Tag("statystyki", GOLD + "Statystyki", lore);

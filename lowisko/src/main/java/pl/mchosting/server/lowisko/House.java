@@ -23,7 +23,10 @@ record House(
         Optional<Harbour.Spot> statue) {
 
     /** One more whenever anything here or in {@link Vacant} is drawn differently: then the houses in a saved world are built anew. */
-    static final int LOOK = 1;
+    static final int LOOK = 2;
+
+    /** Where one stands on the deck. */
+    static final int FEET = Harbour.DECK + 1;
 
     private static final House[] ALL = new House[Stage.MOST + 1 + Vacant.KINDS];
 

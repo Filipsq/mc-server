@@ -3,7 +3,7 @@ package pl.mchosting.server.lowisko;
 import java.util.List;
 
 /**
- * Ways on foot through a {@link Lagoon}: over the streets and the market, around the fountain, the stalls, the trees and the houses. It
+ * Ways on foot through a {@link Lagoon}: over the streets and the market, around the fountain, the stalls, the portals, the trees and the houses. It
  * looks at the settlement as it is drawn, so a way stays right when something is moved there. Pure; all places are counted from the
  * middle of the settlement. The first way takes a moment because the whole ground is looked at, so ask beside the main thread.
  */
@@ -26,7 +26,8 @@ final class Walkway {
                 for (int row = 0; row < SIDE; row++) {
                     int x = Lagoon.FIRST + column - REACH;
                     int z = row - REACH;
-                    free[column][row] = floor(Lagoon.at(x, Harbour.DECK, z))
+                    free[column][row] = !Portals.on(column - REACH, row - REACH)
+                            && floor(Lagoon.at(x, Harbour.DECK, z))
                             && feet(Lagoon.at(x, Harbour.DECK + 1, z))
                             && Lagoon.at(x, Harbour.DECK + 2, z).equals("air");
                 }
@@ -46,30 +47,30 @@ final class Walkway {
             }
             return new Paths(-REACH, -REACH, 1, SIDE, SIDE, (column, row) -> free[column][row]);
         }
+    }
 
-        /** Something whole to stand on. */
-        private static boolean floor(String block) {
-            String kind = kind(block);
-            return !kind.equals("air")
-                    && !kind.equals("water")
-                    && !kind.equals("ladder")
-                    && !kind.endsWith("_carpet")
-                    && !kind.endsWith("_slab")
-                    && !kind.endsWith("_stairs")
-                    && !kind.endsWith("_fence")
-                    && !kind.endsWith("_trapdoor")
-                    && !kind.endsWith("leaves");
-        }
+    /** Something whole to stand on. */
+    static boolean floor(String block) {
+        String kind = kind(block);
+        return !kind.equals("air")
+                && !kind.equals("water")
+                && !kind.equals("ladder")
+                && !kind.endsWith("_carpet")
+                && !kind.endsWith("_slab")
+                && !kind.endsWith("_stairs")
+                && !kind.endsWith("_fence")
+                && !kind.endsWith("_trapdoor")
+                && !kind.endsWith("leaves");
+    }
 
-        /** An arrow has to be seen there, so nobody is led through flowers. */
-        private static boolean feet(String block) {
-            return block.equals("air") || kind(block).endsWith("_carpet");
-        }
+    /** An arrow has to be seen there, so nobody is led through flowers. */
+    static boolean feet(String block) {
+        return block.equals("air") || kind(block).endsWith("_carpet");
+    }
 
-        private static String kind(String block) {
-            int state = block.indexOf('[');
-            return state < 0 ? block : block.substring(0, state);
-        }
+    private static String kind(String block) {
+        int state = block.indexOf('[');
+        return state < 0 ? block : block.substring(0, state);
     }
 
     /** What a step onto the block at this place costs, or 0 where nobody can walk. */
@@ -80,5 +81,10 @@ final class Walkway {
     /** The corners of the way from one place to another as in {@link Paths#way}. */
     static List<Paths.Point> way(Paths.Point from, Paths.Point to) {
         return Ground.PATHS.way(from, to);
+    }
+
+    /** Whether nothing stands on the straight line between two places. */
+    static boolean clear(Paths.Point from, Paths.Point to) {
+        return Ground.PATHS.line(from, to) < Double.MAX_VALUE;
     }
 }

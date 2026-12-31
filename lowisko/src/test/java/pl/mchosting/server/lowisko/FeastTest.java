@@ -209,8 +209,8 @@ final class FeastTest {
         assertEquals("8 minut", Notices.length(480));
         Texts.text(Notices.call(HERE, "za 2 minuty", 0, 0));
         assertTrue(Notices.call(HERE, "za 2 minuty", 0, 0).contains("Płyń"));
-        // From a settlement no direction leads there, only the gate.
-        assertTrue(Notices.call(HERE, "za 2 minuty", Lagoon.middle(1), 50).contains("przez bramę"));
+        // In a settlement no direction leads there: first out to the sea.
+        assertTrue(Notices.call(HERE, "za 2 minuty", Lagoon.middle(1), 50).contains("na morze"));
         Texts.text(Notices.over(HERE.occasion(), HERE, 0));
         assertTrue(Notices.bar(HERE, HERE.begins() + 1, 9, 10).contains("jeszcze 7:59"));
         assertTrue(Notices.bar(HERE, HERE.begins() + 1, 9, 10).contains("do mapy 9/15"));
@@ -220,6 +220,37 @@ final class FeastTest {
         assertFalse(Notices.bar(HERE, HERE.begins(), 0, 30).contains("stąd"));
         assertEquals(1, Notices.part(HERE, HERE.begins()));
         assertEquals(0, Notices.part(HERE, HERE.begins() - Almanac.CALL));
+    }
+
+    /** The chat lies over the bar of a fight from the third line on. */
+    @Test
+    void theNewsTakeTwoLinesOfTheChat() {
+        // With less than Almanac.WORTH left nobody is told any more, see Almanac.Entry.inTime.
+        List<String> when = new ArrayList<>(List.of("trwa jeszcze 8 minut", "trwa jeszcze minutę"));
+        for (int second = 1; second <= Almanac.CALL; second++) {
+            when.add("za " + Notices.length(second));
+        }
+        for (Almanac.Spot spot : Almanac.SPOTS) {
+            for (Occasion occasion : Occasion.values()) {
+                Almanac.Entry entry = new Almanac.Entry(1, occasion, spot);
+                Almanac.Entry next = Almanac.entry(1);
+                assertTrue(ChatLines.of(Notices.over(occasion, next, 0)) <= 2);
+                for (String then : when) {
+                    for (int way = 0; way < 8; way++) {
+                        double x = spot.x() + 1_288 * Math.sin(way * Math.PI / 4);
+                        double z = spot.z() + 1_288 * Math.cos(way * Math.PI / 4);
+                        for (String words : List.of(
+                                Notices.call(entry, then, x, z),
+                                Notices.call(entry, then, spot.x(), spot.z()),
+                                Notices.call(entry, then, Lagoon.middle(1), 50),
+                                Notices.lewiatan(then, x - spot.x(), z - spot.z(), 107),
+                                Notices.lewiatan("właśnie się wynurzył", x - spot.x(), z - spot.z(), 107))) {
+                            assertTrue(ChatLines.of(words) <= 2, words);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /** Nobody knew how far the golden shoal reaches: whoever casts beside it is told, and whoever is in it once what it does. */

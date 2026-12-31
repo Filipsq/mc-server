@@ -207,6 +207,12 @@ final class WindowTest {
             paint(new HomeWindow(null, PLAYER, journal, false));
             paint(new HomeWindow(null, PLAYER, journal, true));
             paint(new TankWindow(null, PLAYER, journal, 0, 0));
+            Home home = new Home();
+            home.stage = Stage.MOST;
+            home.fish.addAll(journal.net.subList(0, Math.min(home.room(), journal.net.size())));
+            Tenant host = new Tenant(new UUID(2, 2), "WWWWWWWWWWWWWWWW", null, home);
+            host.relics = List.copyOf(journal.hoard.relics);
+            paint(new GuestWindow(null, PLAYER, journal, host));
         }
     }
 

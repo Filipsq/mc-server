@@ -21,7 +21,12 @@ final class BaitAct implements Act {
     BaitAct(Patch patch) {
         this.patch = patch;
         end = patch.ends() - patch.begins();
-        fry = new Fry(Sea.zone(patch.x(), patch.z()), patch.radius(), patch.begins(), end);
+        fry = new Fry(
+                Sea.zone(patch.x(), patch.z()),
+                patch.radius(),
+                patch.begins(),
+                end,
+                patch.kind().calms());
         roles.add(new Role("krag_" + patch.kind().id(), 10, 2));
         roles.addAll(fry.roles());
     }

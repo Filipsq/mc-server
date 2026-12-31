@@ -3,10 +3,12 @@ package pl.mchosting.server.lowisko;
 import io.papermc.paper.scoreboard.numbers.NumberFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -36,6 +38,24 @@ final class Panel implements Part {
 
     private static final String FREE = "lowisko_wolni";
 
+    /** What somebody looks at while the board is away: with a big interface it hides nearly half of the screen. */
+    enum Sight {
+        /** A fight with the camera beside them, see {@link TussleShow}. */
+        FIGHT,
+        /** A big fish on the line, its picture and the last words about it, see {@link Giants}. */
+        GIANT,
+        /** The boat goes down, see {@link Drowning}. */
+        WAVES,
+        /** Words across the middle of the screen, see {@link Cheers}. */
+        WORDS
+    }
+
+    /** So many pixels has a small screen for words in its middle, if the board stays beside them. */
+    private static final int BESIDE = 140;
+
+    /** Ticks in which whoever comes in reads the name of the game, see {@link Angler#welcome}. */
+    private static final int WELCOME = 118;
+
     private static final class Board {
         /** What the player gets back; the hub may bring a newer one while they already play. */
         Scoreboard before;
@@ -43,7 +63,11 @@ final class Panel implements Part {
         final Scoreboard own;
         final Objective lines;
         final List<String> shown = new ArrayList<>();
+        final Set<Sight> sights = EnumSet.noneOf(Sight.class);
         Boolean pack;
+
+        /** The tick from which there are no words in front of the board any more. */
+        int free;
 
         Board(Scoreboard before, Scoreboard own, Objective lines) {
             this.before = before;
@@ -60,12 +84,32 @@ final class Panel implements Part {
         this.game = game;
     }
 
-    /** The board is away while a player looks at a fight ({@link TussleShow}). */
-    void show(Player player, boolean on) {
+    /** The board goes away for something to look at, and comes back when nothing of that is left. */
+    void away(Player player, Sight sight, boolean on) {
         Board board = boards.get(player.getUniqueId());
-        DisplaySlot slot = on && !game.lessons().hidesBoard(player) ? DisplaySlot.SIDEBAR : null;
+        if (board != null && (on ? board.sights.add(sight) : board.sights.remove(sight))) {
+            turn(player);
+        }
+    }
+
+    /** Words that would lie over the board send it away as long as they are there. */
+    void gives(Player player, String above, String below, int ticks) {
+        Board board = boards.get(player.getUniqueId());
+        if (board != null && Texts.across(above, below) > BESIDE) {
+            board.free = now + ticks;
+            away(player, Sight.WORDS, true);
+        }
+    }
+
+    /** Puts the board up or takes it down, as it has to be now. */
+    void turn(Player player) {
+        Board board = boards.get(player.getUniqueId());
+        if (board == null) {
+            return;
+        }
+        DisplaySlot slot = board.sights.isEmpty() && !game.lessons().hidesBoard(player) ? DisplaySlot.SIDEBAR : null;
         // Every line is sent again whenever the slot is set, also when it is the same one.
-        if (board != null && board.lines.getDisplaySlot() != slot) {
+        if (board.lines.getDisplaySlot() != slot) {
             board.lines.setDisplaySlot(slot);
         }
     }
@@ -76,12 +120,14 @@ final class Panel implements Part {
         Objective lines = own.registerNewObjective(
                 "lowisko", Criteria.DUMMY, Texts.text(SidebarPanel.title(Banner.LOWISKO, false)));
         lines.numberFormat(NumberFormat.blank());
-        lines.setDisplaySlot(DisplaySlot.SIDEBAR);
         // Nobody pushes anybody off a pier or out of a boat: a player's own client asks the board it was given.
         Team free = own.registerNewTeam(FREE);
         free.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
         free.addEntry(player.getName());
-        boards.put(player.getUniqueId(), new Board(player.getScoreboard(), own, lines));
+        Board board = new Board(player.getScoreboard(), own, lines);
+        board.sights.add(Sight.WORDS);
+        board.free = now + WELCOME;
+        boards.put(player.getUniqueId(), board);
         player.setScoreboard(own);
         update(player, journal);
     }
@@ -93,6 +139,10 @@ final class Panel implements Part {
 
     @Override
     public void tick(Player player, Journal journal) {
+        Board board = boards.get(player.getUniqueId());
+        if (board != null && now >= board.free) {
+            away(player, Sight.WORDS, false);
+        }
         // Everybody has their own tick, so a full sea does not write all boards at once.
         if ((now + player.getEntityId()) % PACE == 0) {
             update(player, journal);
@@ -126,7 +176,9 @@ final class Panel implements Part {
         PlayerProfile profile =
                 profiles == null ? null : profiles.profile(player.getUniqueId()).orElse(null);
         Location at = player.getLocation();
-        Optional<Patch> patch = game.groundbaits().at(at.getX(), at.getZ());
+        Optional<Patch> patch = game.groundbaits()
+                .at(at.getX(), at.getZ())
+                .or(() -> game.groundbaits().calm(at.getX(), at.getZ()));
         List<String> lines = lines(
                 journal,
                 at.getX(),

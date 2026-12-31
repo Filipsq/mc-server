@@ -55,10 +55,13 @@ final class GiantsWindow extends AlbumWindow {
 
     @Override
     void things() {
+        int mine = Might.of(journal);
         for (Giant giant : Giant.values()) {
             Integer best = journal.giants.get(giant);
             String where = "<gray>Pływa tu: <white>" + (giant.island == null ? "otwarte morze" : giant.island.label);
             String pays = Words.shells(giant.pays(journal));
+            String might = "<gray>Siła: <white>" + giant.needs + "</white>, a Ty masz "
+                    + Might.odds(giant.needs, mine).coloured(mine);
             put(
                     FIRST + giant.ordinal(),
                     icon(
@@ -66,10 +69,11 @@ final class GiantsWindow extends AlbumWindow {
                             best == null ? Material.GRAY_DYE : Material.TROPICAL_FISH,
                             best == null ? "<gray><b>???" : "<#ffc93c><b>" + giant.label,
                             best == null
-                                    ? List.of(where, "<gray>Za pierwsze zdjęcie: <#ffc93c>" + pays)
+                                    ? List.of(where, might, "<gray>Za pierwsze zdjęcie: <#ffc93c>" + pays)
                                     : List.of(
                                             "<gray>Rekord: <white>" + Photo.weight(best),
                                             where,
+                                            might,
                                             "<gray>Za następne zdjęcie: <#ffc93c>" + pays)),
                     null);
         }

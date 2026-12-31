@@ -33,14 +33,10 @@ import org.bukkit.util.Vector;
 import org.joml.Vector3f;
 
 /**
- * A {@link Tussle} as its angler sees and plays it: their eyes fly behind their own double, which stands against the fish, and
- * the mouse, the space bar and both buttons go to the rod. Everybody else sees the angler sit with the rod and the shadow of the
- * fish.
+ * A {@link Tussle} as its angler sees and plays it: their eyes fly behind their own double, which stands against the fish, and the
+ * keys they walk with and the space bar go to the rod. Everybody else sees the angler sit with the rod and the shadow of the fish.
  */
 final class TussleShow {
-
-    private static final String FONT = "lowisko_hol";
-    private static final String LETTERS = "lowisko_slowa/";
 
     /** Where the eyes are, seen from the double: blocks behind it, to its side and above its feet. */
     private static final double BEHIND = 3;
@@ -78,8 +74,11 @@ final class TussleShow {
     /** The eyes would rather be so many blocks nearer than not see one of these. */
     private static final double SEES = 0.25;
 
-    /** The eyes look past the double a little, and so many degrees higher than to the fish: below it is the bar with the line. */
-    private static final float INWARD = 8;
+    /**
+     * The eyes look past the double a little: the fish swims beside it in the middle of the screen, and beside the fish there is room for
+     * the tube, see {@link TussleBar}. They look so many degrees higher than to the fish: the keys are above it.
+     */
+    private static final float INWARD = 2;
 
     private static final float HIGH = 10;
 
@@ -88,19 +87,19 @@ final class TussleShow {
 
     private static final float STEEPLY = 27;
 
-    /** Degrees that the eyes turn after the fish: to the side, and down when it dives. */
-    private static final float ASIDE = 7;
+    /** Degrees that the eyes turn after the fish when it jerks: to the side, and down when it dives. */
+    private static final float ASIDE = 6;
 
-    private static final float DEEPER = 6;
+    private static final float DEEPER = 5;
 
-    /** From beside: where the eyes are, counted from the double, and what they look at. */
+    /** From beside, for the last pull: where the eyes are, counted from the double, and what they look at. */
     private static final double SIDE_BEHIND = 1.3;
 
     private static final double SIDE_BESIDE = 3.4;
     private static final double SIDE_ABOVE = 1.7;
     private static final double SIDE_AHEAD = 2.4;
 
-    /** Blocks that they come nearer when it rushes up or shakes its head, and the ticks for all that. */
+    /** Blocks that they come nearer when it rushes up, and the ticks for all that. */
     private static final double NEARER = 0.9;
 
     private static final int FOLLOWS = 12;
@@ -192,19 +191,23 @@ final class TussleShow {
     /** Ticks in which the eyes fly around, and those in which they enjoy the fish; longer for every step of rarity. */
     private static final int AROUND = 18;
 
-    private static final int ENJOYS = 44;
+    private static final int ENJOYS = 70;
     private static final int LONGER = 8;
 
-    /** Degrees up or down from which the mouse is put back to the middle, or it would soon not go any farther. */
-    private static final float STEEP = 45;
-
-    /** Ticks that a word stays below the sign, and that about the keys. */
+    /** Ticks that a word stays below the keys. */
     private static final int WORD = 22;
 
-    private static final int KEYS = 40;
+    /** Turns of the crank in every tick in which the fish is in the field. */
+    private static final double WINDS = 0.06;
 
-    /** The sign is sent anew before it would fade. */
+    /** What somebody who learns to hold a fish has to do now does not change more often than this. */
+    private static final int HINT = 9;
+
+    /** The signs are sent anew before they would fade. */
     private static final int AGAIN = 8;
+
+    /** Ticks after somebody has sat down in which the line over the hotbar is wiped. */
+    private static final int HUSH = 4;
 
     private final LowiskoPlugin game;
     private final Player player;
@@ -240,6 +243,7 @@ final class TussleShow {
 
     private Twin twin;
     private Entity seat;
+    private int sits;
 
     /** What the player has in both hands, while something unseen is there. */
     private ItemStack held;
@@ -265,22 +269,29 @@ final class TussleShow {
     /** Where its heels were while it braked: the game of the player shows the double a little later than it moves here. */
     private final Deque<Location> heels = new ArrayDeque<>();
 
-    private float yaw;
-    private float pitch;
-    private int blind;
-    private boolean pressed;
-    private boolean struck;
+    private final Keyboard keys = new Keyboard();
+    private final ReelSounds sounds = new ReelSounds();
+
+    /** The space bar is down. */
+    private boolean lifts;
+
     private boolean reeled;
 
     /** The game of the player shows our own signs. */
     private final boolean pictures;
 
-    private Component sign = Component.empty();
-    private TussleBar.Line words = TussleBar.Line.EMPTY;
-    private TussleBar.Line shown = TussleBar.Line.EMPTY;
-    private int until = Integer.MAX_VALUE;
+    private Component shown = Component.empty();
+
+    /** How something went, for a moment. */
+    private TussleBar.Line word = TussleBar.Line.EMPTY;
+
+    private int until;
+
+    /** What somebody who learns it has to do with the space bar, and since when. */
+    private TussleBar.Space space = TussleBar.Space.NONE;
+
+    private int since;
     private Praise praise;
-    private int warned;
     private int stays;
     private boolean lost;
 
@@ -328,19 +339,22 @@ final class TussleShow {
         this.stand = footing.feet();
         this.quarry = new Quarry(
                 game, fish, stand, water, stand.getDirection().setY(0).normalize(), this::depth);
-        this.yaw = home.getYaw();
-        this.pitch = home.getPitch();
+        // What is down already was meant for something else.
+        listens(player.getCurrentInput());
+        keys.taken();
         this.lens = Lens.open(game, player);
         if (lens != null) {
             player.hideEntity(game, hook);
             hook.getPassengers().forEach(bob -> player.hideEntity(game, bob));
-            game.panel().show(player, false);
+            game.panel().away(player, Panel.Sight.FIGHT, true);
             game.occasions().quiet(player, true);
             Hands.off(player, hands);
             usual = footing.eyes() == null ? best() : footing.eyes();
             place = eyes(usual);
             wide = wide();
             lens.look(wide == null ? place : wide, wide == null ? OUT : FARTHER);
+        } else {
+            sit();
         }
         player.clearTitle();
         player.sendTitlePart(
@@ -516,27 +530,35 @@ final class TussleShow {
     }
 
     /**
-     * The eyes follow what happens: a little to the side where the fish runs, down with it, nearer when it comes up, and when both
-     * pull at the line they look at them from beside.
+     * The eyes follow what happens: a little to the side where the fish runs, down with it and nearer when it comes up. While it is held
+     * they are still, because the angler looks at the tube then, and they see the last pull from beside.
      */
     private void follow() {
+        if (lens == null) {
+            return;
+        }
         Location eyes = place.clone();
-        if (fight.phase() == Tussle.Phase.ASKS) {
+        if (fight.phase() == Tussle.Phase.JERKS) {
             Order order = fight.order();
-            // They would go the other way than the mouse, which nobody understands who sees it for the first time.
-            eyes.setYaw(eyes.getYaw() - (fight.stands() ? 0 : ASIDE * order.x));
+            eyes.setYaw(eyes.getYaw() - ASIDE * order.x);
             eyes.setPitch(eyes.getPitch() + (order == Order.UP ? DEEPER : 0));
-            if (order == Order.HOLD) {
-                eyes = beside();
+            if (order == Order.DOWN) {
+                nearer(eyes);
             }
-            if (order == Order.HOLD && eyes == null || order == Order.DOWN || order == Order.STRIKE) {
-                eyes = place.clone();
-                Vector near =
-                        quarry.place().toVector().subtract(eyes.toVector()).normalize();
-                eyes.add(near.multiply(NEARER));
+        } else if (fight.phase() == Tussle.Phase.LANDS) {
+            Location beside = beside();
+            if (beside == null) {
+                nearer(eyes);
+            } else {
+                eyes = beside;
             }
         }
         lens.look(eyes, FOLLOWS);
+    }
+
+    private void nearer(Location eyes) {
+        Vector way = quarry.place().toVector().subtract(eyes.toVector()).normalize();
+        eyes.add(way.multiply(NEARER));
     }
 
     /** From beside the double and the fish; null if something is in the way there. */
@@ -590,14 +612,14 @@ final class TussleShow {
         return Math.clamp((float) Math.toDegrees(Math.atan2(eyes.getY() - Harbour.SEA, far)) - HIGH, DOWN, STEEPLY);
     }
 
-    /** The space bar or Shift went down; even a tap shorter than a tick counts. */
-    void press() {
-        pressed = true;
-    }
-
-    /** The left button. */
-    void strike() {
-        struck = true;
+    /** The keys that are down have changed; even a tap shorter than a tick counts. */
+    void listens(Input input) {
+        keys.now(
+                input.isLeft(),
+                input.isRight(),
+                input.isForward(),
+                input.isBackward(),
+                input.isJump() || input.isSneak());
     }
 
     /** The right button. */
@@ -624,18 +646,33 @@ final class TussleShow {
 
     /** One tick of the fight. */
     Tussle.State fight() {
-        ticks++;
-        Tussle.Phase phase = fight.phase();
-        int beat = fight.beat();
-        int turns = fight.turns();
+        if (ticks++ == 0 && fight.stronger() && schooling.knows(Order.HOLD)) {
+            say(TussleWords.STRONGER);
+        }
+        if (pictures && seat != null && sits < HUSH) {
+            // The game has just written over the hotbar how one gets up again.
+            sits++;
+            player.sendActionBar(Component.empty());
+        }
+        Tussle.Phase before = fight.phase();
+        int rung = fight.rung();
         Tussle.State state = fight.tick(hand());
-        boolean fresh = fight.phase() != phase;
-        if (fresh && fight.phase() == Tussle.Phase.ASKS) {
-            asks();
-        } else if (fresh && fight.phase() == Tussle.Phase.ANSWERS) {
-            answered(state);
-        } else if (fight.phase() == Tussle.Phase.ASKS) {
-            goesOn(beat, turns);
+        Tussle.Phase phase = fight.phase();
+        if (phase != before) {
+            switch (phase) {
+                case JERKS -> jerks();
+                case ANSWERS -> answered();
+                case LANDS -> tired();
+                case OPENS, HOLDS -> follow();
+            }
+        } else if (fight.hit() && phase == Tussle.Phase.JERKS) {
+            next();
+        }
+        if (fight.stumbled() && phase == Tussle.Phase.JERKS) {
+            Sounds.wrong(player);
+        }
+        if (phase == Tussle.Phase.HOLDS && fight.reel().begun()) {
+            holds(rung);
         }
         if (fight.pulled()) {
             Sounds.yank(player);
@@ -652,63 +689,69 @@ final class TussleShow {
     }
 
     private Tussle.Hand hand() {
-        Location look = player.getLocation();
-        double right = 0;
-        double up = 0;
-        if (blind > 0) {
-            blind--;
-        } else {
-            right = Lens.turn(yaw, look.getYaw());
-            up = pitch - look.getPitch();
-        }
-        yaw = look.getYaw();
-        pitch = look.getPitch();
-        int late = Math.min(6, player.getPing() / 50 + 1);
-        boolean swings = fight.phase() == Tussle.Phase.ASKS && fight.order().swings();
-        if (lens != null && blind == 0 && (!swings || fight.stands()) && Math.abs(pitch) > STEEP) {
-            player.setRotation(yaw, 0);
-            blind = late + 3;
-        }
         Input input = player.getCurrentInput();
-        if (swings
-                && fight.stands()
-                && (input.isLeft() || input.isRight() || input.isForward() || input.isBackward())) {
-            words = TussleWords.KEYS;
-            until = ticks + KEYS;
-        }
-        Tussle.Hand hand =
-                new Tussle.Hand(right, up, pressed || input.isJump() || input.isSneak(), struck, reeled, late);
-        pressed = false;
-        struck = false;
+        listens(input);
+        List<Order> pressed = keys.taken();
+        lifts = input.isJump() || input.isSneak() || input.isForward() || pressed.contains(Order.LAND);
+        // In a jerk these keys are answers, and the field stands still.
+        int late = Math.min(6, player.getPing() / 50 + 1);
+        Tussle.Hand hand = new Tussle.Hand(lifts, input.isBackward(), pressed, reeled, late);
         reeled = false;
         return hand;
     }
 
-    private void asks() {
-        Order order = fight.order();
-        warned = 0;
-        Sounds.asks(player, order, fight.last());
+    /** One tick in which the angler holds the fish. */
+    private void holds(int rung) {
+        Reel reel = fight.reel();
+        for (ReelSounds.Event event : sounds.tick(player, reel, ticks)) {
+            Location at = water();
+            switch (event) {
+                case WARNS -> {
+                    if (rod.power == Power.SWIATLO) {
+                        world.spawnParticle(Particle.END_ROD, at.add(0, 0.3, 0), 6, 0.2, 0.2, 0.2, 0.05);
+                    }
+                }
+                case FREEZES -> world.spawnParticle(Particle.SNOWFLAKE, at.add(0, 0.2, 0), 30, 0.5, 0.2, 0.5, 0.05);
+                case HOLDS -> say(TussleWords.SAVED);
+            }
+        }
+        if (fight.rung() > rung) {
+            Sounds.climbs(player, fight.rung());
+        }
         if (twin != null) {
-            twin.stance().reels(order == Order.REEL);
+            twin.stance().reels(reel.inside());
+            twin.stance().wind(reel.inside() ? WINDS : 0);
+            twin.stance().trembles(reel.inside() ? reel.nervous() ? 0.3 : 0.12 : 0);
         }
-        if (lens != null) {
-            follow();
-        }
-        words = fight.stands()
-                ? TussleWords.learn(order)
-                : TussleWords.order(order, fight.chest(), fight.last(), !schooling.knows(order));
-        until = Integer.MAX_VALUE;
     }
 
-    /** What was asked is decided. */
-    private void answered(Tussle.State state) {
+    private void jerks() {
+        Sounds.jerks(player, fight.order(), fight.chest());
+        splash(20);
         if (twin != null) {
             twin.stance().reels(false);
+            twin.stance().trembles(0.45);
+        }
+        jolt(-9, -fight.order().x * 12, -fight.order().y * 12, 24);
+        follow();
+    }
+
+    /** One key is done, and another one follows. */
+    private void next() {
+        Order done = fight.keys().get(fight.key() - 1);
+        Sounds.key(player, fight.key());
+        schooling.moved(done);
+        splash(10);
+        jolt(5, done.x * 12, done.y * 12, 14);
+        follow();
+    }
+
+    /** The angler has answered a jerk, or has not. */
+    private void answered() {
+        if (twin != null) {
             twin.stance().trembles(0);
         }
-        if (lens != null) {
-            follow();
-        }
+        follow();
         if (fight.won()) {
             return;
         }
@@ -728,10 +771,22 @@ final class TussleShow {
             }
             case MISSED -> {
                 Sounds.missed(player);
-                say(TussleWords.MISSED);
+                say(fight.stumbled() ? TussleWords.WRONG : TussleWords.LATE);
                 jolt(-14, 0, -18, 26);
             }
         }
+    }
+
+    /** The fish has no strength any more. */
+    private void tired() {
+        Sounds.tired(player);
+        schooling.moved(Order.HOLD);
+        schooling.moved(Order.LAND);
+        if (twin != null) {
+            twin.stance().reels(false);
+            twin.stance().trembles(0);
+        }
+        follow();
     }
 
     /** The angler has pulled up a chest instead of the fish. */
@@ -742,7 +797,7 @@ final class TussleShow {
         jolt(6, 0, 10, 16);
     }
 
-    /** Big words below the sign, and what the fish is worth now flies up from the water. */
+    /** Big words below the keys, and what the fish is worth now flies up from the water. */
     private void praise(TussleBar.Line line, int colour) {
         say(line);
         fly("×" + Texts.times(fight.pays()), colour);
@@ -755,44 +810,6 @@ final class TussleShow {
         praise = new Praise(game, player, quarry.place().add(0, 0.9, 0), line, colour);
     }
 
-    /** Something happens in the middle of an order. */
-    private void goesOn(int beat, int turns) {
-        switch (fight.order()) {
-            case HOLD -> {
-                double much = fight.gauge();
-                if (twin != null) {
-                    twin.stance().trembles(much * much);
-                }
-                if (much > 0 && ticks % 3 == 0) {
-                    Sounds.stretches(player, much, much >= Tussle.GOLD && much <= fight.golden());
-                }
-            }
-            case STRIKE -> {
-                if (twin != null) {
-                    twin.stance().trembles(0.35);
-                }
-                if (fight.beat() > beat) {
-                    Sounds.struck(player);
-                    splash(16);
-                    jolt(9, 0, 22, 24);
-                } else if (fight.ring() < 0.3 && warned <= fight.beat()) {
-                    warned = fight.beat() + 1;
-                    Sounds.closes(player);
-                }
-            }
-            case REEL -> {
-                if (fight.turns() > turns) {
-                    Sounds.winds(player, fight.turns());
-                    if (twin != null) {
-                        twin.stance().wind(0.5);
-                    }
-                    jolt(1.5, 0, 3, 5);
-                }
-            }
-            default -> {}
-        }
-    }
-
     private void jolt(double lean, double yaw, double pitch, double bend) {
         if (twin != null) {
             twin.stance().jolt(lean, yaw, pitch, bend);
@@ -803,9 +820,9 @@ final class TussleShow {
         world.spawnParticle(Particle.SPLASH, water(), drops, 0.5, 0.1, 0.5, 0.1);
     }
 
-    /** A line below the sign for a moment. */
+    /** A line below the keys for a moment. */
     private void say(TussleBar.Line line) {
-        words = line;
+        word = line;
         until = ticks + WORD;
     }
 
@@ -897,7 +914,7 @@ final class TussleShow {
         }
     }
 
-    /** Only from a player who sits their game tells where the mouse goes while it looks through other eyes. */
+    /** Whoever sits does not walk away with the keys of the fight, and their game tells all of them while it looks through other eyes. */
     private void sit() {
         if (player.isInsideVehicle()) {
             return;
@@ -949,46 +966,92 @@ final class TussleShow {
 
     private void draw() {
         if (ticks >= until) {
-            // Whoever has tried the keys reads again what to do.
-            words = fight.phase() == Tussle.Phase.ASKS && fight.stands()
-                    ? TussleWords.learn(fight.order())
-                    : TussleBar.Line.EMPTY;
-            until = Integer.MAX_VALUE;
+            word = TussleBar.Line.EMPTY;
         }
-        Component now = pictures ? painted(TussleBar.sign(fight, ticks), FONT) : plain();
-        boolean other = !words.equals(shown);
-        if (other) {
-            shown = words;
-            player.sendTitlePart(
-                    TitlePart.SUBTITLE,
-                    pictures ? painted(words.pieces(), LETTERS + words.font()) : Component.text(words.plain()));
+        if (!pictures) {
+            plain();
+            return;
         }
-        if (other || !now.equals(sign) || ticks % AGAIN == 0) {
-            player.sendTitlePart(TitlePart.TITLE, now);
+        learns();
+        Component now = painted(List.of(
+                TussleBar.pictures(fight, lens == null ? 1 : side(), fish.species().rarity.colour, space, lifts, ticks),
+                word.layer(),
+                advice().layer()));
+        if (!now.equals(shown)) {
+            shown = now;
+            player.sendTitlePart(TitlePart.SUBTITLE, now);
         }
-        sign = now;
-        player.sendActionBar(
-                pictures
-                        ? painted(TussleBar.bar(fight), FONT)
-                        : Component.text("Siła ryby: " + Math.round(fight.strength() * 100) + "%  Haczyki: "
-                                + fight.lives() + "  ×" + Texts.times(fight.pays())));
+        if (ticks % AGAIN == 1) {
+            // Nothing stands there, but it keeps the line below it on the screen.
+            player.sendTitlePart(TitlePart.TITLE, Component.empty());
+        }
     }
 
-    /** The sign for somebody without our pictures. */
-    private Component plain() {
-        return fight.phase() == Tussle.Phase.ASKS
+    /** Whoever learns to hold a fish sees when the space bar has to be down. */
+    private void learns() {
+        TussleBar.Space next = fight.phase() != Tussle.Phase.HOLDS || schooling.knows(Order.HOLD) && !fight.stands()
+                ? TussleBar.Space.NONE
+                : waits() || TussleBar.rises(fight.reel()) ? TussleBar.Space.HOLD : TussleBar.Space.RELEASE;
+        if (next != space && (next == TussleBar.Space.NONE || space == TussleBar.Space.NONE || ticks >= since + HINT)) {
+            space = next;
+            since = ticks;
+        }
+    }
+
+    /** Nothing moves before the space bar goes down. */
+    private boolean waits() {
+        return fight.stands() || !fight.reel().begun();
+    }
+
+    /** What to do now, for somebody to whom it is new. */
+    private TussleBar.Line advice() {
+        return switch (fight.phase()) {
+            case OPENS, ANSWERS -> TussleBar.Line.EMPTY;
+            case HOLDS ->
+                fight.stands() || space != TussleBar.Space.NONE && waits()
+                        ? TussleWords.PRESS
+                        : switch (space) {
+                            case NONE -> TussleBar.Line.EMPTY;
+                            case HOLD -> fight.reel().inside() ? TussleWords.INSIDE : TussleWords.HOLD;
+                            case RELEASE -> fight.reel().inside() ? TussleWords.INSIDE : TussleWords.RELEASE;
+                        };
+            case JERKS -> {
+                Order order = fight.order();
+                yield fight.chest()
+                        ? TussleWords.chest(order.opposite())
+                        : fight.stands() || !schooling.knows(order)
+                                ? TussleWords.jerk(order, fight.keys().size() == 1)
+                                : TussleBar.Line.EMPTY;
+            }
+            case LANDS -> fight.stands() || !schooling.knows(Order.LAND) ? TussleWords.LAND : TussleBar.Line.EMPTY;
+        };
+    }
+
+    /** The same for somebody without our pictures: the bar of the easy fish, and the key that waits. */
+    private void plain() {
+        Texts.bar(player, fight.reel(), fish.species().rarity.colour);
+        Component now = fight.phase() == Tussle.Phase.JERKS || fight.phase() == Tussle.Phase.LANDS || fight.stands()
                 ? Component.text(fight.order().label, TextColor.color(TussleBar.YELLOW), TextDecoration.BOLD)
                 : Component.empty();
+        if (!now.equals(shown) || ticks % AGAIN == 1) {
+            shown = now;
+            player.sendTitlePart(
+                    TitlePart.SUBTITLE, Component.text((word.words().isEmpty() ? advice() : word).plain()));
+            player.sendTitlePart(TitlePart.TITLE, now);
+        }
     }
 
-    private static Component painted(List<ReelBar.Piece> pieces, String font) {
+    /** All pictures and words lie around the middle of the screen, in one line. */
+    private static Component painted(List<TussleBar.Layer> layers) {
         TextComponent.Builder line = Component.text();
-        for (ReelBar.Piece piece : pieces) {
-            line.append(Component.text(piece.glyphs(), TextColor.color(piece.colour())));
+        for (TussleBar.Layer layer : layers) {
+            TextComponent.Builder part = Component.text().font(Key.key("mchosting", layer.font()));
+            for (ReelBar.Piece piece : layer.pieces()) {
+                part.append(Component.text(piece.glyphs(), TextColor.color(piece.colour())));
+            }
+            line.append(part);
         }
-        return line.font(Key.key("mchosting", font))
-                .shadowColor(ShadowColor.none())
-                .build();
+        return line.shadowColor(ShadowColor.none()).build();
     }
 
     /** The fight is over: the eyes fly back into the head. */
@@ -1063,7 +1126,7 @@ final class TussleShow {
         }
         eyes.setYaw(stand.getYaw() + 180);
         eyes.setPitch(0);
-        return new FishShow.Trophy(eyes, stage, -side, ENJOYS + LONGER * fight.parts(), false, heavy);
+        return new FishShow.Trophy(eyes, stage, -side, ENJOYS + LONGER * fight.tough(), false, heavy);
     }
 
     /** A place in front of the double: blocks ahead, to its right and up. */
@@ -1111,15 +1174,14 @@ final class TussleShow {
         return won < arrives + trophy.shown() && !(idle && busy);
     }
 
-    /** What stands below the sign when the fish is gone. */
+    /** What one reads when the fish is gone. */
     private void escapes() {
-        TussleBar.Line line = TussleWords.GONE;
+        TussleBar.Line line = fight.stronger() ? TussleWords.TOO_STRONG : TussleWords.GONE;
         player.sendTitlePart(
                 TitlePart.TIMES,
                 Title.Times.times(Duration.ZERO, Duration.ofMillis(STAYS * 50 + 400), Duration.ofMillis(300)));
         player.sendTitlePart(
-                TitlePart.SUBTITLE,
-                pictures ? painted(line.pieces(), LETTERS + line.font()) : Component.text(line.plain()));
+                TitlePart.SUBTITLE, pictures ? painted(List.of(line.layer())) : Component.text(line.plain()));
         player.sendTitlePart(TitlePart.TITLE, Component.empty());
     }
 
@@ -1176,9 +1238,6 @@ final class TussleShow {
             praise.remove();
             praise = null;
         }
-        if (lens == null) {
-            return;
-        }
         if (seat != null) {
             Entity chair = seat;
             seat = null;
@@ -1190,13 +1249,16 @@ final class TussleShow {
         } else if (out && player.isOnline()) {
             player.setRotation(home.getYaw(), home.getPitch());
         }
+        if (lens == null) {
+            return;
+        }
         lens.remove();
         if (out && player.isOnline()) {
             player.updateInventory();
         }
         out = false;
         Hands.on(player, hands);
-        game.panel().show(player, true);
+        game.panel().away(player, Panel.Sight.FIGHT, false);
         game.occasions().quiet(player, false);
         if (!hook.isDead()) {
             player.showEntity(game, hook);

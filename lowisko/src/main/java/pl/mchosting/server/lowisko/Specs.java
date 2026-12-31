@@ -87,7 +87,10 @@ final class Specs {
                 next == Instruments.NAMES
                         ? "Usłyszy na " + squares(Instruments.range(next)) + " i powie, jaka to ryba."
                         : "Usłyszy wielką rybę na " + squares(Instruments.range(next)) + ".";
-            case WYCIAGARKA -> "Wielkie ryby zmęczą się " + Upgrade.STRONGER * next + "% szybciej.";
+            case WYCIAGARKA -> {
+                int might = Might.of(journal);
+                yield "Twoja Siła: z " + might + " na " + (might + Upgrade.STRONGER) + ".";
+            }
         };
     }
 
@@ -109,7 +112,7 @@ final class Specs {
             case LADOWNIA -> "Twoja łódka mieści " + Words.fish(journal.hold(journal.boat)) + ".";
             case LATARNIA -> "Odkrywasz " + squares(Voyage.sight(journal, level)) + " dookoła.";
             case ECHOSONDA -> "Słyszy wielką rybę na " + squares(Instruments.range(level)) + ".";
-            case WYCIAGARKA -> "Wielkie ryby męczą się " + Upgrade.STRONGER * level + "% szybciej.";
+            case WYCIAGARKA -> "Twoja Siła: " + Might.of(journal) + ".";
         };
     }
 

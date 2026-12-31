@@ -5,35 +5,46 @@ import java.util.random.RandomGenerator;
 
 /**
  * The big fish. Their shadow swims under the open water, they pull the boat behind them and need several rounds. Nobody
- * keeps one: the angler gets a picture for the album and shells, and it swims away.
+ * keeps one: the angler gets a picture for the album and shells, and it swims away. Every one of them needs an angler with some
+ * strength, see {@link Might}: with a stick nobody holds it.
  */
 enum Giant {
-    SUM_OLBRZYM("Sum Olbrzym", Island.PORT, 160, 420, 2, 4.5, 350),
-    TUNCZYK("Tuńczyk Błękitny", Island.PORT, 220, 680, 2, 4, 450),
-    MANTA("Królewska Manta", Island.ZATOKA, 500, 1_800, 2, 6, 1_200),
-    REKIN_MLOT("Rekin Młot", Island.ZATOKA, 230, 580, 3, 5, 1_500),
-    NARWAL("Narwal", Island.FIORD, 800, 1_600, 3, 6, 4_500),
-    ORKA("Orka", Island.FIORD, 3_000, 6_000, 3, 8, 5_500),
-    MURENA("Lawowa Murena", Island.WULKAN, 400, 900, 3, 7, 14_000),
-    REKIN_ZAR("Magmowy Rekin", Island.WULKAN, 1_200, 2_400, 4, 7, 17_000),
-    KALAMARNICA("Wielka Kałamarnica", Island.MIASTO, 300, 750, 4, 9, 40_000),
-    MEGALODON("Megalodon", Island.MIASTO, 20_000, 48_000, 4, 11, 50_000),
+    SUM_OLBRZYM("Sum Olbrzym", Island.PORT, 160, 420, 2, 4.5, 350, 22, 0.10),
+    TUNCZYK("Tuńczyk Błękitny", Island.PORT, 220, 680, 2, 4, 450, 24, 0.14),
+    MANTA("Królewska Manta", Island.ZATOKA, 500, 1_800, 2, 6, 1_200, 36, 0.24),
+    REKIN_MLOT("Rekin Młot", Island.ZATOKA, 230, 580, 3, 5, 1_500, 40, 0.28),
+    NARWAL("Narwal", Island.FIORD, 800, 1_600, 3, 6, 4_500, 48, 0.38),
+    ORKA("Orka", Island.FIORD, 3_000, 6_000, 3, 8, 5_500, 54, 0.44),
+    MURENA("Lawowa Murena", Island.WULKAN, 400, 900, 3, 7, 14_000, 64, 0.54),
+    REKIN_ZAR("Magmowy Rekin", Island.WULKAN, 1_200, 2_400, 4, 7, 17_000, 68, 0.60),
+    KALAMARNICA("Wielka Kałamarnica", Island.MIASTO, 300, 750, 4, 9, 40_000, 82, 0.74),
+    MEGALODON("Megalodon", Island.MIASTO, 20_000, 48_000, 4, 11, 50_000, 86, 0.80),
     /** Swims between all islands. */
-    PLETWAL("Płetwal Błękitny", null, 80_000, 150_000, 4, 14, 30_000),
+    PLETWAL("Płetwal Błękitny", null, 80_000, 150_000, 4, 14, 30_000, 66, 0.50),
     /** Comes to the Abyss now and then, for everybody at once. */
-    LEWIATAN("Lewiatan", null, 200_000, 400_000, 6, 18, 75_000);
+    LEWIATAN("Lewiatan", null, 200_000, 400_000, 6, 18, 75_000, 100, 0.88);
 
-    /** A rod is weak for a fish that is this many times heavier than what it carries. */
-    private static final int HEAVY = 400;
+    /** How many times faster {@link Power#HARPUN} tires it out. */
+    static final double HARPOON = 1.5;
 
-    /** How much stronger {@link Power#HARPUN} makes an angler, in percent. */
-    static final int HARPOON = 50;
+    /** How much wilder it gets with every round it has lost, on the way from 0 to 1. Against many friends that would go on and on. */
+    private static final double ANGRY = 0.02;
 
-    /** How much slower a weak rod tires it out. */
-    private static final double WEAK = 0.8;
+    private static final double ANGRIEST = 1.1;
 
-    /** How much slower Lewiatan gets tired than the others. */
-    private static final double MIGHTY = 0.75;
+    /** A strength that is missing counts for so much more: already one point can be felt. */
+    private static final int STEP = 2;
+
+    /** With so many points missing nobody tires it out any more, see {@link Might#hold}. */
+    static final int HOPELESS = 9;
+
+    /** The shortest rest of a fish that nobody can hold: a little longer than the time in which it shows where it is going. */
+    private static final int REST = 7;
+
+    /** The most that somebody who is too strong gets, and what is left to who is too weak, of the field. */
+    private static final double WIDEST = 1.3;
+
+    private static final double NARROWEST = 0.35;
 
     final String label;
 
@@ -55,7 +66,22 @@ enum Giant {
     /** Shells for the first picture, in the open sea for somebody who has been to the last island; see {@link #pays}. */
     final long shells;
 
-    Giant(String label, Island island, int lightest, int heaviest, int rounds, double length, long shells) {
+    /** The strength an angler needs for it, see {@link Might}. */
+    final int needs;
+
+    /** How hard it fights compared to the others, 0 to 1. */
+    private final double wild;
+
+    Giant(
+            String label,
+            Island island,
+            int lightest,
+            int heaviest,
+            int rounds,
+            double length,
+            long shells,
+            int needs,
+            double wild) {
         this.label = label;
         this.island = island;
         this.lightest = lightest;
@@ -63,64 +89,46 @@ enum Giant {
         this.rounds = rounds;
         this.length = length;
         this.shells = shells;
-    }
-
-    /** How hard it fights compared to the others, 0 to 1. */
-    private double might() {
-        return switch (this) {
-            case SUM_OLBRZYM -> 0;
-            case TUNCZYK -> 0.1;
-            case MANTA -> 0.2;
-            case REKIN_MLOT -> 0.3;
-            case NARWAL -> 0.4;
-            case ORKA, PLETWAL -> 0.5;
-            case MURENA -> 0.58;
-            case REKIN_ZAR -> 0.64;
-            case KALAMARNICA -> 0.72;
-            case MEGALODON -> 0.8;
-            case LEWIATAN -> 0.85;
-        };
+        this.needs = needs;
+        this.wild = wild;
     }
 
     /**
-     * How it swims on the bar in one round of the fight, a little wilder every time.
+     * How it swims on the bar in one round of the fight, a little wilder every time. For somebody who is strong enough that is
+     * hard, but it can be done. With every point that is missing it is faster, rests less and tires more slowly, until nobody holds
+     * it any more.
      *
      * @param won rounds it has already lost
-     * @param tires how many times faster the angler tires it out, see {@link #tires}
+     * @param might how strong the angler is, see {@link Might}
+     * @param harpoon whether the rod is made for big fish
      */
-    Rarity.Fight fight(int won, double tires) {
-        double hard = Math.min(1, might() + 0.05 * won);
+    Rarity.Fight fight(int won, int might, boolean harpoon) {
+        double hard = Math.min(ANGRIEST, wild + ANGRY * won);
+        int over = over(might);
+        double hurry = 1 + 0.012 * over;
+        double hold = Might.hold(Might.lacks(needs, might), HOPELESS);
+        int least = Math.max(REST, (int) ((20 - 8 * hard) / hurry));
         return new Rarity.Fight(
-                0.010 + 0.008 * hard,
-                (int) (24 - 9 * hard),
-                (int) (48 - 20 * hard),
-                0.16 + 0.10 * hard,
-                0.42 + 0.32 * hard,
-                (0.74 - 0.08 * hard) * tires);
+                (0.0125 + 0.0085 * hard) * (1 + 0.03 * over),
+                least,
+                Math.max(least + REST, (int) ((38 - 16 * hard) / hurry)),
+                0.18 + 0.10 * hard,
+                0.46 + 0.34 * hard,
+                (1 - 0.1 * hard) * hold * (harpoon && hold > 0 ? HARPOON : 1),
+                2.2 * (1 + 0.01 * over),
+                0);
     }
 
-    /** What the winch of the boat, the harpoon and the trophies add to the strength of an angler, and what a weak rod takes away. */
-    double tires(Journal journal) {
-        double strong = strength(journal) / 100.0;
-        if (this == LEWIATAN) {
-            // The aim of the game: strength helps only half as much, and a weak rod is no reason to pull for ten
-            // minutes and lose.
-            return MIGHTY * (1 + (strong - 1) / 2);
-        }
-        return strains(journal.rod) ? strong * WEAK : strong;
+    /** What it leaves of the field of an angler: a wild one less, but more to somebody who is stronger than they have to be. */
+    Grip grip(Grip usual, int might) {
+        double weak = Math.max(NARROWEST, 1 - 0.012 * over(might));
+        double strong = Math.min(WIDEST, 1 + 0.012 * Math.max(0, might - needs));
+        return new Grip(usual.width() * (0.94 - 0.42 * wild) * weak * strong, usual.loss(), usual.yank());
     }
 
-    /** How strong an angler is with everything they have, in percent of somebody without anything. */
-    static int strength(Journal journal) {
-        return 100
-                + Upgrade.STRONGER * journal.level(Upgrade.WYCIAGARKA)
-                + (journal.rod.power == Power.HARPUN ? HARPOON : 0)
-                + journal.value(Stat.SILA);
-    }
-
-    /** The whale and Lewiatan are too much for a small rod: they can be won with it, but it takes much longer. */
-    boolean strains(Rod rod) {
-        return rod.carries < lightest / HEAVY;
+    private int over(int might) {
+        int lacks = Might.lacks(needs, might);
+        return lacks == 0 ? 0 : lacks + STEP;
     }
 
     /**

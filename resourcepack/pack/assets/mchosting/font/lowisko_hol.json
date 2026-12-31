@@ -25,702 +25,63 @@
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/tlo.png",
-      "height": 26,
-      "ascent": 26,
+      "file": "mchosting:font/lowisko_hol/rurka.png",
+      "height": 62,
+      "ascent": 43,
       "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/tlo_zlote.png",
-      "height": 26,
-      "ascent": 26,
+      "file": "mchosting:font/lowisko_hol/szklo.png",
+      "height": 56,
+      "ascent": 40,
       "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/lewo.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/prawo.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/gora.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/dol.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/spacja.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/lewy.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/prawy.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
+        ""
       ]
     },
     {
       "type": "bitmap",
       "file": "mchosting:font/lowisko_hol/skrzynia.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/spacja_zlota.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/myszka_0.png",
-      "height": 26,
-      "ascent": 22,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/myszka_1.png",
-      "height": 26,
-      "ascent": 24,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/myszka_2.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/myszka_3.png",
-      "height": 28,
-      "ascent": 28,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/myszka_4.png",
-      "height": 30,
-      "ascent": 30,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_0.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_1.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_2.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_3.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_4.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_5.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_6.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_7.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_8.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_9.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_10.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_11.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_12.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_13.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_14.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_15.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_16.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_17.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_18.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_19.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_20.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_21.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_22.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_23.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_24.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_25.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_26.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_27.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_28.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_29.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_30.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_31.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_32.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_33.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_34.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_35.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_36.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_37.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_38.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/luk_39.png",
-      "height": 26,
-      "ascent": 26,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/kolo_0.png",
-      "height": 32,
-      "ascent": 32,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/kolo_1.png",
-      "height": 32,
-      "ascent": 32,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/kolo_2.png",
-      "height": 32,
-      "ascent": 32,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/kolo_3.png",
-      "height": 32,
-      "ascent": 32,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/kolo_4.png",
-      "height": 32,
-      "ascent": 32,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/kolo_5.png",
-      "height": 32,
-      "ascent": 32,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/kolo_6.png",
-      "height": 32,
-      "ascent": 32,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/kolo_7.png",
-      "height": 32,
-      "ascent": 32,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/kolo_8.png",
-      "height": 32,
-      "ascent": 32,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/kolo_9.png",
-      "height": 32,
-      "ascent": 32,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/kolo_10.png",
-      "height": 32,
-      "ascent": 32,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/kolo_11.png",
-      "height": 32,
-      "ascent": 32,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/kolo_12.png",
-      "height": 32,
-      "ascent": 32,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/kolo_13.png",
-      "height": 32,
-      "ascent": 32,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/kolo_14.png",
-      "height": 32,
-      "ascent": 32,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/kolo_15.png",
-      "height": 32,
-      "ascent": 32,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/pasek_0.png",
-      "height": 26,
-      "ascent": -29,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/pasek_1.png",
-      "height": 26,
-      "ascent": -29,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/pasek_2.png",
-      "height": 26,
-      "ascent": -29,
-      "chars": [
-        ""
-      ]
-    },
-    {
-      "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/haczyk.png",
-      "height": 26,
-      "ascent": -29,
+      "height": 75,
+      "ascent": 75,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/bez_haczyka.png",
-      "height": 26,
-      "ascent": -29,
+      "file": "mchosting:font/lowisko_hol/zegar.png",
+      "height": 45,
+      "ascent": 45,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/szarpniecie.png",
+      "height": 11,
+      "ascent": -20,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/strzalka.png",
+      "height": 70,
+      "ascent": 70,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
       "file": "mchosting:font/lowisko_hol/mnoznik_0.png",
-      "height": 26,
-      "ascent": -29,
+      "height": 54,
+      "ascent": 54,
       "chars": [
         ""
       ]
@@ -728,8 +89,8 @@
     {
       "type": "bitmap",
       "file": "mchosting:font/lowisko_hol/mnoznik_1.png",
-      "height": 26,
-      "ascent": -29,
+      "height": 54,
+      "ascent": 54,
       "chars": [
         ""
       ]
@@ -737,8 +98,8 @@
     {
       "type": "bitmap",
       "file": "mchosting:font/lowisko_hol/mnoznik_2.png",
-      "height": 26,
-      "ascent": -29,
+      "height": 54,
+      "ascent": 54,
       "chars": [
         ""
       ]
@@ -746,8 +107,8 @@
     {
       "type": "bitmap",
       "file": "mchosting:font/lowisko_hol/mnoznik_3.png",
-      "height": 26,
-      "ascent": -29,
+      "height": 54,
+      "ascent": 54,
       "chars": [
         ""
       ]
@@ -755,8 +116,8 @@
     {
       "type": "bitmap",
       "file": "mchosting:font/lowisko_hol/mnoznik_4.png",
-      "height": 26,
-      "ascent": -29,
+      "height": 54,
+      "ascent": 54,
       "chars": [
         ""
       ]
@@ -764,8 +125,8 @@
     {
       "type": "bitmap",
       "file": "mchosting:font/lowisko_hol/mnoznik_5.png",
-      "height": 26,
-      "ascent": -29,
+      "height": 54,
+      "ascent": 54,
       "chars": [
         ""
       ]
@@ -773,73 +134,289 @@
     {
       "type": "bitmap",
       "file": "mchosting:font/lowisko_hol/mnoznik_6.png",
-      "height": 26,
-      "ascent": -29,
+      "height": 54,
+      "ascent": 54,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/sila_1.png",
-      "height": 26,
-      "ascent": -29,
+      "file": "mchosting:font/lowisko_hol/czas_2.png",
+      "height": 44,
+      "ascent": 44,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/sila_2.png",
-      "height": 26,
-      "ascent": -29,
+      "file": "mchosting:font/lowisko_hol/czas_4.png",
+      "height": 44,
+      "ascent": 44,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/sila_4.png",
-      "height": 26,
-      "ascent": -29,
+      "file": "mchosting:font/lowisko_hol/czas_8.png",
+      "height": 44,
+      "ascent": 44,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/sila_8.png",
-      "height": 26,
-      "ascent": -29,
+      "file": "mchosting:font/lowisko_hol/czas_16.png",
+      "height": 44,
+      "ascent": 44,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/sila_16.png",
-      "height": 26,
-      "ascent": -29,
+      "file": "mchosting:font/lowisko_hol/czas_32.png",
+      "height": 44,
+      "ascent": 44,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/sila_32.png",
-      "height": 26,
-      "ascent": -29,
+      "file": "mchosting:font/lowisko_hol/czas_64.png",
+      "height": 44,
+      "ascent": 44,
       "chars": [
         ""
       ]
     },
     {
       "type": "bitmap",
-      "file": "mchosting:font/lowisko_hol/sila_64.png",
-      "height": 26,
-      "ascent": -29,
+      "file": "mchosting:font/lowisko_hol/klawisze.png",
+      "height": 62,
+      "ascent": 62,
       "chars": [
-        ""
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/spacja.png",
+      "height": 62,
+      "ascent": 62,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/pole.png",
+      "height": 56,
+      "ascent": 40,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/gora_pola_0.png",
+      "height": 40,
+      "ascent": 40,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/gora_pola_1.png",
+      "height": 26,
+      "ascent": 26,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/gora_pola_2.png",
+      "height": 16,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/gora_pola_3.png",
+      "height": 14,
+      "ascent": -2,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/dol_pola_0.png",
+      "height": 40,
+      "ascent": 40,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/dol_pola_1.png",
+      "height": 28,
+      "ascent": 28,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/dol_pola_2.png",
+      "height": 15,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/dol_pola_3.png",
+      "height": 16,
+      "ascent": 0,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/postep_0.png",
+      "height": 56,
+      "ascent": 40,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/postep_1.png",
+      "height": 28,
+      "ascent": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/ryba_0.png",
+      "height": 42,
+      "ascent": 42,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/ryba_1.png",
+      "height": 29,
+      "ascent": 29,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/ryba_2.png",
+      "height": 23,
+      "ascent": 17,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/ryba_3.png",
+      "height": 22,
+      "ascent": 4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/ryba_gora_0.png",
+      "height": 42,
+      "ascent": 42,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/ryba_gora_1.png",
+      "height": 29,
+      "ascent": 29,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/ryba_gora_2.png",
+      "height": 23,
+      "ascent": 17,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/ryba_gora_3.png",
+      "height": 22,
+      "ascent": 4,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/ryba_dol_0.png",
+      "height": 42,
+      "ascent": 42,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/ryba_dol_1.png",
+      "height": 29,
+      "ascent": 29,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/ryba_dol_2.png",
+      "height": 23,
+      "ascent": 17,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "mchosting:font/lowisko_hol/ryba_dol_3.png",
+      "height": 22,
+      "ascent": 4,
+      "chars": [
+        ""
       ]
     }
   ]

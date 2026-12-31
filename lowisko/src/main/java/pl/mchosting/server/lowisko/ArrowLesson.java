@@ -86,7 +86,8 @@ final class ArrowLesson extends Lesson {
         // The card of a fish and the picture after a fight have their own moment.
         if (angler().away()) {
             if (angler().fights()) {
-                bar.say(2, "Duża ryba! Ruszaj MYSZKĄ");
+                // Which key it takes stands beside the fish, see TussleWords, and changes all the time.
+                bar.say(2, "Duża ryba! Trzymaj ją w zielonym");
             } else {
                 bar.hide();
             }

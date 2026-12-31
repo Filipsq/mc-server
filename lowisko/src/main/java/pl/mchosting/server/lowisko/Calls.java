@@ -7,7 +7,7 @@ package pl.mchosting.server.lowisko;
 enum Calls {
     /** Words in the chat and the horn over the sea. */
     LOUD,
-    /** Only the words: the player has a fish on the line or is in a race. */
+    /** Only the words, and they wait: the player has a fish on the line or is in a race, see {@link Cheers#news}. */
     WORDS,
     NOTHING;
 
@@ -27,11 +27,11 @@ enum Calls {
      * @param called whether the player was told of this event before it began
      * @param points what they have caught at it
      */
-    static Calls event(Herald.Word word, boolean called, int points, boolean busy) {
+    static Calls event(Herald.Word word, boolean called, int points) {
         return switch (word) {
-            case CALLS -> words(busy);
+            case CALLS -> LOUD;
             // The bar on top tells those who are there; the others know already.
-            case BEGINS -> called ? NOTHING : words(busy);
+            case BEGINS -> called ? NOTHING : LOUD;
             case ENDS -> points > 0 ? WORDS : NOTHING;
             case NOTHING -> NOTHING;
         };

@@ -223,8 +223,14 @@ final class Beast {
             return;
         }
         turnTo(State.COMES);
-        duel.player.sendActionBar(Texts.text("<#8fe9ff><b>Coś wielkiego płynie do spławika…"));
+        whispers(duel);
         Sounds.deep(duel.player, 0);
+    }
+
+    /** While it comes, the line can still be pulled out: now it is time to know how strong it is. */
+    private void whispers(Duel duel) {
+        duel.player.sendActionBar(Texts.text("<#8fe9ff><b>Płynie coś wielkiego!</b> <white>Siła <yellow>" + giant.needs
+                + "</yellow>, a Ty masz " + duel.odds().coloured(duel.might())));
     }
 
     /** An angler goes. Without anybody on the line the fish swims off. */
@@ -390,7 +396,7 @@ final class Beast {
                     new Vector((random.nextDouble() - 0.5) * shake, -0.04 * near, (random.nextDouble() - 0.5) * shake));
         }
         if (clock % 20 == 10) {
-            duel.player.sendActionBar(Texts.text("<#8fe9ff><b>Coś wielkiego płynie do spławika…"));
+            whispers(duel);
         }
         if (gap < 1.1 && Math.abs(off) < 0.5 && clock > 30) {
             turnTo(State.BITES);
@@ -431,13 +437,24 @@ final class Beast {
             away = Math.hypot(swim.x - duel.player.getX(), swim.z - duel.player.getZ());
             duel.player.showBossBar(bar);
             Sounds.hooked(world, here(SURFACE), giant.length);
-            if (giant.strains(duel.journal.rod)) {
-                duel.angler.title("<#ff9e4a><b>Ale olbrzym!", "<white>Z mocniejszą wędką pójdzie łatwiej", 40);
-            }
+            giants.measure(duel);
+            hangs(duel);
             fight(true);
         } else if (clock > BITE) {
             miss(duel);
         }
+    }
+
+    /** It hangs on the line: will it hold? Whoever has never tired one out reads as well what to do. */
+    private void hangs(Duel duel) {
+        Might.Odds odds = duel.odds();
+        duel.angler.title(
+                odds.coloured("<b>" + odds.words + "</b>"),
+                duel.journal.giants.isEmpty()
+                        ? "<white>Trzymaj <yellow><b>SPACJĘ</b></yellow> i zmęcz ją"
+                        : "<white>" + giant.label + ": siła " + giant.needs + ", a Ty masz "
+                                + odds.coloured(duel.might()),
+                44);
     }
 
     // ---------------------------------------------------------------- the fight
@@ -454,13 +471,15 @@ final class Beast {
     }
 
     private void round(Duel duel, boolean first) {
+        int might = duel.might();
+        Power power = duel.journal.rod.power;
         duel.reel = new Reel(
-                giant.fight(bout.won(), giant.tires(duel.journal)),
+                giant.fight(bout.won(), might, power == Power.HARPUN),
                 duel.level,
-                duel.journal.grip(duel.level),
+                giant.grip(duel.journal.grip(duel.level), might),
                 first,
                 false,
-                duel.journal.rod.power,
+                power,
                 random);
     }
 
@@ -591,14 +610,36 @@ final class Beast {
 
     /** Somebody who has not helped yet has lost a round: that costs the others nothing, and at last only their own line. */
     private void slips(Duel duel) {
-        Sounds.lost(duel.player);
         if (++duel.slipped >= Bout.CHANCES) {
+            loses(duel);
             drop(duel);
-            duel.angler.title("", "<#8fe9ff>Zsunęła się z Twojej żyłki. <yellow>Rzuć jeszcze raz!", 60);
             return;
         }
+        Sounds.lost(duel.player);
         round(duel, false);
-        duel.angler.title("", "<#ff9e4a><b>Wyrwała się!</b> <white>Trzymaj ją w swoim polu", 40);
+        duel.angler.title("", slipped(duel) + "Trzymaj ją w swoim polu", 40);
+    }
+
+    private static String slipped(Duel duel) {
+        return duel.odds() == Might.Odds.NONE
+                ? "<#ff8a7a><b>Za silna!</b> <white>"
+                : "<#ff9e4a><b>Wyrwała się!</b> <white>";
+    }
+
+    /** It is gone for good. Whoever was too weak reads how much is missing, and what helps most. */
+    private void loses(Duel duel) {
+        Sounds.lost(duel.player);
+        Might.Odds odds = duel.odds();
+        if (odds == Might.Odds.GOOD) {
+            duel.angler.title("<#8fe9ff><b>" + giant.label, "<white>Uciekła, ale <green>masz dość Siły!", 60);
+            return;
+        }
+        duel.angler.title(
+                Might.Odds.NONE.coloured("<b>" + Might.Odds.NONE.words + "</b>"),
+                "<white>" + giant.label + " ma <yellow>" + giant.needs + "</yellow>, a Ty "
+                        + odds.coloured(duel.might()),
+                80);
+        duel.advice().ifPresent(words -> duel.player.sendMessage(Texts.text(Advice.giant(giant, duel.might(), words))));
     }
 
     private void score(Duel duel, Bout.Score score) {
@@ -606,14 +647,13 @@ final class Beast {
         duel.reel = null;
         tell();
         if (score == Bout.Score.AWAY) {
+            // As long as they are all on the line, they are as strong as in the fight.
+            duels.forEach(this::loses);
             for (Duel each : List.copyOf(duels)) {
                 duels.remove(each);
                 each.word = Duel.Word.OVER;
                 each.player.hideBossBar(bar);
                 each.player.sendActionBar(Texts.text(""));
-                Sounds.lost(each.player);
-                each.angler.title(
-                        "<#8fe9ff><b>" + giant.label, "<white>Uciekła tym razem. <yellow>Spróbuj jeszcze raz!", 60);
             }
             rest = TIRED / 4;
             foam(2);
@@ -628,10 +668,7 @@ final class Beast {
             Sounds.lost(duel.player);
             int left = bout.chances();
             duel.angler.title(
-                    "",
-                    "<#ff9e4a><b>Wyrwała się!</b> <white>"
-                            + (left == 1 ? "To ostatnia szansa" : "Jeszcze " + left + " szanse"),
-                    40);
+                    "", slipped(duel) + (left == 1 ? "To ostatnia szansa" : "Jeszcze " + left + " szanse"), 40);
             fight(false);
             return;
         }
@@ -903,20 +940,30 @@ final class Beast {
 
     /** A push of white water, from 1 for a back that comes up. */
     private void foam(double power) {
-        double wide = 0.4 + giant.length * 0.11;
-        int much = (int) ((10 + giant.length * 4) * power);
-        world.spawnParticle(Particle.SPLASH, here(SURFACE + 0.1), much * 4, wide, 0.1, wide, 0.2, null, true);
-        world.spawnParticle(Particle.CLOUD, here(SURFACE + 0.1), much / 3, wide, 0.05, wide, 0.03, null, true);
+        foam(world, here(SURFACE), giant.length, power);
     }
 
-    /** It falls back into the sea: a wall of water and a ring that runs outwards. */
+    /** White water around something so long. */
+    static void foam(World world, Location at, double length, double power) {
+        double wide = 0.4 + length * 0.11;
+        int much = (int) ((10 + length * 4) * power);
+        Location over = at.clone().add(0, 0.1, 0);
+        world.spawnParticle(Particle.SPLASH, over, much * 4, wide, 0.1, wide, 0.2, null, true);
+        world.spawnParticle(Particle.CLOUD, over, much / 3, wide, 0.05, wide, 0.03, null, true);
+    }
+
     private void splash() {
-        foam(4);
-        double wide = 0.5 + giant.length * 0.13;
+        splash(world, here(SURFACE), giant.length);
+    }
+
+    /** Something so long falls back into the sea: a wall of water and a ring that runs outwards. */
+    static void splash(World world, Location at, double length) {
+        foam(world, at, length, 4);
+        double wide = 0.5 + length * 0.13;
         world.spawnParticle(
                 Particle.DUST_PILLAR,
-                here(SURFACE),
-                (int) (30 + giant.length * 9),
+                at,
+                (int) (30 + length * 9),
                 wide,
                 0.1,
                 wide,
@@ -925,8 +972,8 @@ final class Beast {
                 true);
         world.spawnParticle(
                 Particle.DUST_PILLAR,
-                here(SURFACE),
-                (int) (20 + giant.length * 7),
+                at,
+                (int) (20 + length * 7),
                 wide * 1.2,
                 0.1,
                 wide * 1.2,
@@ -938,12 +985,12 @@ final class Beast {
             double angle = Math.PI * 2 * i / ring;
             world.spawnParticle(
                     Particle.CLOUD,
-                    here(SURFACE + 0.1).add(Math.sin(angle) * wide, 0, Math.cos(angle) * wide),
+                    at.clone().add(Math.sin(angle) * wide, 0.1, Math.cos(angle) * wide),
                     0,
                     Math.sin(angle),
                     0.05,
                     Math.cos(angle),
-                    0.16 + giant.length * 0.012,
+                    0.16 + length * 0.012,
                     null,
                     true);
         }

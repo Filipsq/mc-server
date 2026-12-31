@@ -1,6 +1,6 @@
 # Jak złowić Lewiatana: dźwięki
 
-Własne dźwięki łowienia, szum morza i muzyka portu. Wszystko jest **policzone** w `resourcepack/lowisko_sfx.py`
+Własne dźwięki łowienia i łódek, szum morza i muzyka portu. Wszystko jest **policzone** w `resourcepack/lowisko_sfx.py`
 (numpy, stałe ziarno losowania): bez nagrań, bez pobierania, bez płatnych generatorów. Drugie uruchomienie daje
 dokładnie te same pliki. Nikt z nas nie mógł ich odsłuchać w chmurze, więc są sprawdzone pomiarami; ocena „na ucho"
 należy do Fiqa. Próbki do odsłuchu leżą w plikach projektu w `lowisko/dzwieki/`:
@@ -35,6 +35,14 @@ Każde zdarzenie nazywa się `lowisko.<nazwa>`. Często powtarzane mają po kilk
 | Idealny hol | `idealny` | 4 | dwie jasne nuty na samej górze |
 | Część łódki zbudowana, nowa łódka | `budowa` | 2 | trzy stuki młotka i dwie ciepłe nuty |
 | Wędka zrobiona na złoto albo mistrzowska | `zloto` | 1 | światło biegnie po wędce od rękojeści do czubka |
+| Ponton z silnikiem | `lodka_ponton` | 1 | mały, wesoły silniczek |
+| Skuter | `lodka_skuter` | 1 | bzyczenie, które przy skoku idzie w górę |
+| Motorówka i ścigacz | `lodka_motorowka` | 1 | okrągły, niski warkot; ścigacz wchodzi wyżej |
+| Kuter i trawler | `lodka_diesel` | 1 | powolny diesel, trawler najniżej ze wszystkich |
+| Parowiec | `lodka_para` | 1 | sapanie pary, w środku jazdy słychać każde sapnięcie |
+| Łódź podwodna | `lodka_sruba` | 1 | śruba, która miesza wodę, i głęboki pomruk |
+| Żaglówka, fregata, statek piracki, statek widmo | `lodka_zagle` | 1 | wiatr w żaglach i trzeszczące liny; statek widmo najniżej |
+| Każda łódka na wodzie | `lodka_kadlub` | 1 | woda, która biegnie wzdłuż burty; u tratwy, łodzi i Smoczej Łodzi tylko ona i wiosła |
 | Fiord, co 12 do 35 s | `lod` | 4 | daleki lód, który śpiewa, i cichy wiatr |
 | Wulkan, co 12 do 35 s | `lawa` | 4 | ciężkie bąble i pomruk |
 | Miasto i Otchłań, co 12 do 35 s | `glebia` | 4 | dzwon pod wodą, głos bez słów, coś wielkiego, co woła |
@@ -47,6 +55,12 @@ Każde zdarzenie nazywa się `lowisko.<nazwa>`. Często powtarzane mają po kilk
 naraz. Branie to nuta A, która „pyta"; zacięcie i złowienie odpowiadają nutą D. Melodyjka złowienia (D–E–Fis–A) to
 pierwszy takt muzyki portu. Dźwięki z melodią gra zawsze na tej samej wysokości; tylko szumy (woda, kołowrotek)
 dostają losowo kilka procent w górę albo w dół, żeby nie brzmiały jak maszyna.
+
+**Łódki** (`Engine`, pliki robi `resourcepack/lowisko_engines.py`). Każdy głos to jeden krótki kawałek (od 0,75 do 3 s), który gra zaczyna
+raz za razem. Koniec jednego cichnie pod początkiem następnego, więc w czasie jazdy nic się nie urywa. Im szybciej płynie
+łódka, tym wyżej i głośniej gra, a przy turbo i w skoku skutera jeszcze trochę wyżej. Kto jest na pokładzie, ma dźwięk przy sobie.
+Inni słyszą go stamtąd, gdzie jest łódka, coraz ciszej, do 40 kratek. Stojąca łódka milczy, więc łowi się w ciszy, a na starcie
+wyścigu silniki cicho czekają. Kto gra bez naszej paczki zasobów, słyszy zamiast tego zwykłe dźwięki Minecrafta (`Rattle`).
 
 **Hol lepszych ryb** (od rzadkiej w górę) nie ma własnych plików. Gra nasze (`kolowrotek`, `skok`, `zerwana`, złowienia)
 i zwykłe dźwięki Minecrafta, dobrane tak, żeby pasowały do D-dur: pytanie przy każdym rozkazie, dzwonek za „Idealnie”,
@@ -93,6 +107,14 @@ Zmierzone na gotowych plikach OGG (po kompresji). „Głośność" to najgłośn
 | `idealny` | 4 | 0,85 | −13,6…−11,9 | −18,1…−17,9 | 0…16 | 32 | 0,6 |
 | `budowa` | 2 | 1,85 | −6,0…−3,3 | −18,0 | 0 | 29 | 0,7 |
 | `zloto` | 1 | 2,90 | −8,4 | −18,1 | 1 | 19 | 0,7 |
+| `lodka_ponton` | 1 | 0,97 | −6,2 | −17,4 | 11 | 7 | 0,2 do 0,43 |
+| `lodka_skuter` | 1 | 0,97 | −6,1 | −17,5 | 10 | 7 | 0,18 do 0,42 |
+| `lodka_motorowka` | 1 | 0,94 | −6,3 | −17,4 | 7 | 7 | 0,22 do 0,47 |
+| `lodka_diesel` | 1 | 1,10 | −1,9 | −17,9 | 1 | 8 | 0,24 do 0,5 |
+| `lodka_para` | 1 | 1,40 | −6,7 | −17,7 | 19 | 9 | 0,32 do 0,58 |
+| `lodka_sruba` | 1 | 1,70 | −2,0 | −17,9 | 1 | 10 | 0,24 do 0,44 |
+| `lodka_zagle` | 1 | 3,20 | −3,5 | −17,5 | 6 | 15 | 0,14 do 0,52 |
+| `lodka_kadlub` | 1 | 2,20 | −5,8 | −17,2 | 25 | 12 | 0,05 do 0,32 |
 | `lod` | 4 | 6,11…6,34 | −9,4…−5,6 | −20,0…−19,7 | 0 | 85 | 0,28 |
 | `lawa` | 4 | 4,51…5,24 | −1,7…−0,8 | −19,9…−19,7 | 1…2 | 75 | 0,28 |
 | `glebia` | 4 | 6,80 | −6,9…−2,3 | −20,0 | 0 | 46 | 0,28 |
@@ -101,7 +123,7 @@ Zmierzone na gotowych plikach OGG (po kompresji). „Głośność" to najgłośn
 | `muzyka_dzien` | 1 | 57,76 | −2,0 | −16,5 | 0 | 213 | 0,2 |
 | `muzyka_noc` | 1 | 59,40 | −4,2 | −14,5 | 1 | 201 | 0,2 |
 
-Razem 86 plików, 1939 KB. Mono 44,1 kHz; wody (`lod`, `lawa`, `glebia`) 22 kHz; morze stereo i trzy melodie mono, 32 kHz ze `stream`.
+Razem 94 pliki, 2013 KB, a limit to 2048 KB: na nowy dłuższy dźwięk trzeba najpierw zrobić miejsce. Mono 44,1 kHz; wody (`lod`, `lawa`, `glebia`) i łódki 22 kHz; morze stereo i trzy melodie mono, 32 kHz ze `stream`.
 Melodie są wyrównane do tej samej głośności średniej (−18,6 do −19,8 LUFS), a nie do najgłośniejszej nuty.
 
 Pilnowane przy każdym budowaniu skryptu (inaczej skrypt kończy się błędem): szczyt najwyżej −0,3 dB, brak trzasku
@@ -118,6 +140,9 @@ Z katalogu repozytorium (potrzebny ffmpeg):
   `MUSIC_VOLUME`). Te same liczby są w słowniku `GAME` w skrypcie, ale tylko po to, żeby próbki mp3 brzmiały jak gra.
 - **Inne brzmienie jednego dźwięku:** jego funkcja w skrypcie (`bite` to branie, `click` kołowrotek, `caught`
   złowienia, `sea` morze, `music` muzyka). Każdy dźwięk ma własne losowanie, więc zmiana jednego nie rusza reszty.
+- **Łódki:** jak wysoko i jak głośno gra która, ustawia `Engine.java` (cztery liczby na łódkę: najniżej, najwyżej, najciszej,
+  najgłośniej). Samo brzmienie robi `resourcepack/lowisko_engines.py`; długości kawałków (`RUNS`) muszą być takie same w obu
+  plikach. Potem trzeba puścić `lowisko_sfx.py`, bo to on zapisuje pliki.
 - **Inna melodia:** `TUNE` (nuty), `FORM` (akordy), `MOTIF` (melodyjka złowienia).
 - **Więcej wariantów:** liczba przy zdarzeniu w `events()`.
 - **Inna długość morza albo muzyki:** `SEA`, `MUSIC` w skrypcie i `SEA_SECONDS`, `MUSIC_SECONDS` w `Sounds.java`
@@ -131,6 +156,7 @@ ma jeden kanał (morze dwa), długie mają `stream`, całość mieści się w 2 
 
 - Czy brzmienie się podoba i czy po godzinie nie męczy (branie i klik kołowrotka słychać najczęściej).
 - Proporcje głośności między dźwiękami, morzem i muzyką: są ustawione z pomiarów, nie z odsłuchu.
+- Czy silnik po dłuższej jeździe nie męczy: gra cały czas, gdy łódka płynie, więc jest celowo cichy.
 - Czy mewa i skrzypienie drewna brzmią jak mewa i drewno, a nie jak syntezator.
 - Dźwięki z Minecrafta, których nie da się wyłączyć: jego własny rzut wędką i zwijanie żyłki przy kliknięciu grają
   razem z naszymi.

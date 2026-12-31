@@ -98,8 +98,7 @@ final class FeastSim {
                 Rarity rarity = bite.fish().species().rarity;
                 int wait = journal.wait(random.nextInt(60, 161));
                 tick += 24 + (occasion == null ? wait : Feast.wait(occasion, lit, wait)) + 8;
-                GrowthSim.Fought fought =
-                        GrowthSim.fight(hands, rarity, journal.grip(FightLevel.SREDNI), false, random);
+                GrowthSim.Fought fought = GrowthSim.fight(hands, rarity, journal, bite.market(), false, random);
                 tick += fought.ticks();
                 if (fought.lost()) {
                     continue;
@@ -141,23 +140,14 @@ final class FeastSim {
 
     /** Ticks for one big fish and whether it was tired out. */
     private static double[] giant(Giant giant, Journal journal, GrowthSim.Hands hands, Random random) {
-        Bout bout = new Bout(giant);
-        double ticks = GIANT_PASSES + GIANT_COMES;
-        while (true) {
-            Reel reel = new Reel(
-                    giant.fight(bout.won(), giant.tires(journal)),
-                    FightLevel.SREDNI,
-                    journal.grip(FightLevel.SREDNI),
-                    false,
-                    false,
-                    Power.BRAK,
-                    random);
-            ticks += GrowthSim.fight(reel, random) * hands.fight();
-            Bout.Score score = random.nextInt(100) < hands.lost() * 2 ? bout.lose() : bout.win();
-            if (score == Bout.Score.AWAY) return new double[] {ticks, 0};
-            if (score == Bout.Score.TIRED) return new double[] {ticks + GIANT_POSES, 1};
-            ticks += GIANT_LEAP;
+        int might = Might.of(journal) + Feast.DIZZY;
+        if (Might.odds(giant.needs, might) == Might.Odds.NONE) {
+            // Whoever can read pulls the line out before it bites.
+            return new double[] {GIANT_PASSES, 0};
         }
+        GiantSim.Fought fought = GiantSim.fight(giant, journal, might, hands.moves(), random);
+        double ticks = GIANT_PASSES + GIANT_COMES + fought.ticks() + GIANT_LEAP * giant.rounds;
+        return fought.won() ? new double[] {ticks + GIANT_POSES, 1} : new double[] {ticks, 0};
     }
 
     /** How many times more an event brings; the middle of all rods that are sold at the island. */

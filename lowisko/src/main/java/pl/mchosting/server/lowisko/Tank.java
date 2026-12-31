@@ -130,6 +130,20 @@ record Tank(boolean round, double x0, int y0, double z0, double x1, int y1, doub
         return new Spot(x, y, z, Math.toDegrees(Math.atan2(-dx, dz)));
     }
 
+    /** Whether a block belongs to the tank: the water and its glass or what is right around them. */
+    boolean frame(int x, int y, int z) {
+        boolean height = y >= y0 - 1 && y <= y1 + 2;
+        return height
+                && (round
+                        ? Math.hypot(x + 0.5 - x0, z + 0.5 - z0) < x1 + 1.5
+                        : x >= x0 - 2 && x <= x1 + 2 && z >= z0 - 2 && z <= z1 + 1);
+    }
+
+    /** Whoever stands before this place is in front of the whole house. */
+    double front() {
+        return round ? z0 - x1 - 4 : z0 - 1;
+    }
+
     /** Whether a place is in the water. */
     boolean holds(double x, double y, double z) {
         boolean height = y > y0 && y < top();

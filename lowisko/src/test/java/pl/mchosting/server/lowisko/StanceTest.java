@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.EnumSet;
 import java.util.Random;
 import java.util.function.Consumer;
 import org.joml.Matrix4f;
@@ -32,9 +33,11 @@ final class StanceTest {
                     FightLevel.SREDNI,
                     Grip.of(FightLevel.SREDNI.field),
                     Power.BRAK,
+                    0,
                     false,
                     false,
-                    false,
+                    i % 4 == 0,
+                    EnumSet.allOf(Order.class),
                     random);
             TussleSim hands = new TussleSim(i % 2 == 0 ? TussleSim.CLUMSY : TussleSim.USUAL, random);
             Stance stance = new Stance(i % 2 == 0);
@@ -48,9 +51,11 @@ final class StanceTest {
                     // As hard as it gets in TussleShow.
                     stance.jolt(-14, 0, -18, 26);
                 }
-                stance.reels(fight.order() == Order.REEL && !answers);
-                stance.wind(fight.order() == Order.REEL ? 0.5 : 0);
-                stance.trembles(fight.gauge());
+                boolean holds =
+                        fight.phase() == Tussle.Phase.HOLDS && fight.reel().inside();
+                stance.reels(holds);
+                stance.wind(holds ? 0.06 : 0);
+                stance.trembles(fight.phase() == Tussle.Phase.JERKS ? 0.45 : 0.3);
                 before = fight.phase();
                 stance.tick(new Vector3f(FISH).add((float) side, random.nextFloat() * 30, 0));
                 look.accept(stance);

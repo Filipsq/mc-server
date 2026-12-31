@@ -1,11 +1,15 @@
 package pl.mchosting.server.lowisko;
 
+import com.destroystokyo.paper.profile.PlayerProfile;
+import com.destroystokyo.paper.profile.ProfileProperty;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -20,7 +24,6 @@ import java.util.function.IntFunction;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
@@ -29,7 +32,6 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -42,16 +44,32 @@ import pl.mchosting.server.api.FriendService;
 import pl.mchosting.server.api.UnderConstruction;
 
 /**
- * The settlements: who has which {@link Plot} right now, how one gets there and what the fish of everybody earn. Only settlements
- * with somebody in them are looked after; all others are nothing but blocks.
+ * The settlements: who has which {@link Plot}, how one gets there and what the fish of everybody earn. A house stands also while its
+ * owner is away; one without a house has a plot only while they play. Only settlements with somebody in them are looked after; all
+ * others are nothing but blocks.
  */
 final class Homes implements Part, Listener {
 
-    /** Ticks a house stays after its owner left the game; longer while a guest is there. */
+    /** Ticks a plot without a house waits after its player left the game. */
     private static final int STAY = 20 * 180;
+
+    /** Ticks between two moves of the same house: every one means twenty thousand blocks at two places. */
+    private static final int REST = 20 * 60 * 10;
+
+    /** Ticks between two looks at whose houses make room for others. */
+    private static final int LAPSE = 20 * 3600;
+
+    /** Journals of owners who are away that are read at once after the start. */
+    private static final int READS = 3;
+
+    /** What the game calls the picture of a head. */
+    private static final String FACE = "textures";
 
     /** Places looked at in one tick for all houses that are put up quickly. */
     private static final int ROOM = 6000;
+
+    /** Seconds after which nobody comes any more for what the fish have earned: the tickets are for those who are there. */
+    private static final long TILL = 45;
 
     /** Houses farther away than this from everybody are left as they are. */
     private static final double SIGHT = 112;
@@ -59,16 +77,11 @@ final class Homes implements Part, Listener {
     /** What has to change is worked out for so many plots at once: a whole plot takes a few megabytes. */
     private static final int PLANS = 3;
 
+    /** So far from the edge of a plot its visitors arrive, on the street. */
+    private static final double BEFORE = -6.5;
+
     /** How much faster one walks in a settlement: it is large, and nobody can fall behind there. */
     private static final double STEP = 0.3;
-
-    /** Ticks a light stands above the house of somebody who came by boat, and how near they have to come. */
-    private static final int GUIDE = 20 * 45;
-
-    private static final double FOUND = 12;
-
-    /** How far away the glass of the own aquarium can be clicked. */
-    private static final int GLASS = 14;
 
     /** Ticks after which a way that does not get ready is given up. */
     private static final int LATE = 20 * 20;
@@ -76,18 +89,24 @@ final class Homes implements Part, Listener {
     /** Somebody waits until the house they go to is there. */
     private record Arrival(UUID player, Plot plot, int since, Consumer<Player> then) {}
 
-    /** The light above a house that shows its owner the way. */
-    private record Guide(Plot plot, int until, Entity light) {}
-
     /** A plot and who is around; {@code away} is less than 0 if somebody waits to come there. */
     private record Look(Yard yard, double away, List<Player> near) {}
 
     private final LowiskoPlugin game;
     private final PlotPool pool = new PlotPool();
+    private final PlotBook book;
     private final Map<UUID, Tenant> tenants = new HashMap<>();
+
+    /** Owners who are away and whose houses nobody knows yet: what stands on their plots is left alone until then. */
+    private final Deque<UUID> unread = new ArrayDeque<>();
+
+    private int reading;
+
+    /** When somebody has moved the last time. */
+    private final Map<UUID, Integer> moved = new HashMap<>();
+
     private final Map<Integer, Yard> yards = new HashMap<>();
     private final List<Arrival> arrivals = new ArrayList<>();
-    private final Map<UUID, Guide> guides = new HashMap<>();
     private final NamespacedKey step;
 
     /** Who clicked at glass or a post right now, so that the same click does not throw the line too. */
@@ -96,11 +115,15 @@ final class Homes implements Part, Listener {
     /** Who has read how to get back to the port. */
     private final Set<UUID> told = new HashSet<>();
 
+    /** From which island somebody has come to a settlement: that is where they go back to. */
+    private final Map<UUID, Island> came = new HashMap<>();
+
     private World world;
     private int now;
 
     Homes(LowiskoPlugin game) {
         this.game = game;
+        this.book = new PlotBook(game, pool);
         this.step = new NamespacedKey(game, "osada_krok");
     }
 
@@ -112,6 +135,67 @@ final class Homes implements Part, Listener {
             Lagoon.plan();
             House.all();
         });
+        book.open(this::known);
+    }
+
+    /** From now on it is known which plots belong to whom. */
+    private void known() {
+        lapse();
+        for (Player player : game.getServer().getOnlinePlayers()) {
+            game.journal(player).ifPresent(journal -> settle(player, journal));
+        }
+        pool.deeds().stream()
+                .map(PlotPool.Deed::owner)
+                .filter(id -> !tenants.containsKey(id))
+                .forEach(unread::add);
+    }
+
+    /** Reads what the houses look like whose owners are away, a few at a time. */
+    private void read() {
+        while (reading < READS && !unread.isEmpty()) {
+            UUID owner = unread.removeFirst();
+            reading++;
+            game.journals().read(owner, journal -> {
+                reading--;
+                journal.ifPresent(own -> absent(owner, own));
+            });
+        }
+    }
+
+    /** The house of somebody who is away, as it is in their journal. */
+    private void absent(UUID owner, Journal journal) {
+        Tenant tenant = tenants.get(owner);
+        if (tenant != null && tenant.here) {
+            return;
+        }
+        PlotPool.Deed deed = pool.deed(owner).orElse(null);
+        if (deed == null) {
+            return;
+        }
+        if (journal.home.stage == 0) {
+            // Whatever happened to it: a plot without a house belongs to nobody who is away.
+            pool.lend(owner);
+            pool.release(owner);
+            tenants.remove(owner);
+            book.save();
+            return;
+        }
+        if (tenant == null) {
+            PlayerProfile face = game.getServer().createProfile(owner, deed.name());
+            if (!deed.face().isEmpty()) {
+                face.setProperty(new ProfileProperty(FACE, deed.face()));
+            }
+            tenant = new Tenant(owner, deed.name(), face, journal.home);
+            tenants.put(owner, tenant);
+        }
+        tenant.home = journal.home;
+        tenant.relics = List.copyOf(journal.hoard.relics);
+    }
+
+    /** Houses nobody has come back to for a month make room for others. */
+    private void lapse() {
+        pool.lapse(seconds(), id -> game.isPlaying(id)).forEach(tenants::remove);
+        book.save();
     }
 
     // ---------------------------------------------------------------- who lives where
@@ -121,36 +205,91 @@ final class Homes implements Part, Listener {
         Tenant tenant = tenants.computeIfAbsent(
                 player.getUniqueId(), id -> new Tenant(id, player.getName(), player.getPlayerProfile(), journal.home));
         tenant.home = journal.home;
+        tenant.face = player.getPlayerProfile();
         tenant.gift = Course.gift(journal);
         tenant.here = true;
-        FriendService friends = game.getServer().getServicesManager().load(FriendService.class);
-        pool.take(player.getUniqueId(), friends == null ? Set.of() : friends.friends(player.getUniqueId()));
+        settle(player, journal);
         long shells = Aquarium.collect(journal, seconds());
         if (shells > 0) {
             game.cheers()
                     .say(
                             player,
                             "<#ffc93c><b>+" + Words.shells(shells),
-                            "<white>Twoje rybki zarobiły, kiedy Cię nie było",
+                            "<white>Za bilety do Twojego akwarium",
                             60,
                             Cheers.Size.SMALL);
-            player.sendMessage(Texts.text("<#8fe9ff>Twoje rybki zarobiły <#ffc93c>" + Words.shells(shells)
-                    + "</#ffc93c>, kiedy Cię nie było."));
+            player.sendMessage(Texts.text("<#8fe9ff>Goście zapłacili <#ffc93c>" + Words.shells(shells)
+                    + "</#ffc93c> za bilety do Twojego akwarium, kiedy Cię nie było."));
         }
+    }
+
+    /** Finds a plot for a player who has none, and writes down whose it is: one with a house stays theirs when they leave. */
+    private void settle(Player player, Journal journal) {
+        UUID id = player.getUniqueId();
+        Home home = journal.home;
+        if (book.ready() && home.stage > 0 && home.plot >= 0 && !pool.owns(id) && !game.rehearses(player)) {
+            // The house stood somewhere before; only after a long time there may be another one.
+            if (!pool.move(id, home.plot)) {
+                Plot plot = take(id);
+                player.sendMessage(Texts.text("<yellow>Długo Cię nie było i na dawnej działce stoi już inny dom. "
+                        + "<white>Twój stoi teraz na działce nr <#ffd36b>" + plot.label() + "</#ffd36b>."));
+            }
+        }
+        take(id);
+        if (!book.ready() || game.rehearses(player)) {
+            // Whoever only tries the lessons keeps what they have.
+            return;
+        }
+        if (home.stage > 0) {
+            pool.keep(id, player.getName(), seconds(), face(player));
+            home.plot = pool.of(id).orElseThrow().number();
+        } else {
+            pool.lend(id);
+        }
+        book.save();
+    }
+
+    private Plot take(UUID player) {
+        return pool.take(player, friends(player));
+    }
+
+    private Set<UUID> friends(UUID player) {
+        FriendService service = game.getServer().getServicesManager().load(FriendService.class);
+        return service == null ? Set.of() : service.friends(player);
+    }
+
+    Set<UUID> friends(Player player) {
+        return friends(player.getUniqueId());
+    }
+
+    /** The picture of a head as the game writes it. */
+    private static String face(Player player) {
+        return player.getPlayerProfile().getProperties().stream()
+                .filter(property -> property.getName().equals(FACE))
+                .map(ProfileProperty::getValue)
+                .findFirst()
+                .orElse("");
     }
 
     @Override
     public void leave(Player player) {
         Tenant tenant = tenants.get(player.getUniqueId());
         if (tenant != null) {
-            game.journal(player).ifPresent(journal -> Aquarium.earn(journal, seconds(), idle(player)));
             tenant.here = false;
             tenant.left = now;
+            game.journal(player).ifPresent(journal -> {
+                Aquarium.earn(journal, seconds(), idle(player));
+                settle(player, journal);
+            });
+            if (game.rehearses(player) && pool.owns(tenant.id)) {
+                // Their own house comes back, and not the one of the lessons.
+                unread.add(tenant.id);
+            }
         }
         arrivals.removeIf(one -> one.player.equals(player.getUniqueId()));
         clicked.remove(player.getUniqueId());
         told.remove(player.getUniqueId());
-        found(player.getUniqueId());
+        came.remove(player.getUniqueId());
         quicker(player, false);
     }
 
@@ -168,14 +307,79 @@ final class Homes implements Part, Listener {
         return pool.of(player);
     }
 
-    /** Whether a plot belongs to somebody who is in the game or was a moment ago. */
-    boolean taken(Plot plot) {
-        return pool.owner(plot.number()).isPresent();
+    /** The plot of a player whose house stands there; nothing for one who has not built any yet. */
+    Optional<Plot> house(UUID player) {
+        return Optional.ofNullable(tenants.get(player))
+                .filter(tenant -> tenant.home.stage > 0)
+                .flatMap(tenant -> pool.of(player));
     }
 
-    /** Everybody with a house to look at. */
+    /** The jetty behind the nearest house for whoever has fallen off it: only from there a way leads on to the street. */
+    Optional<Isle.Dock> jetty(double x, double z) {
+        int settlement = Lagoon.number(x);
+        return Marina.BERTHS.stream()
+                .filter(Marina::behind)
+                .filter(berth -> Optional.ofNullable(tenant(new Plot(settlement * Plot.PLACES + berth.number())))
+                        .filter(tenant -> tenant.home.stage > 0)
+                        .isPresent())
+                .map(berth -> Marina.dock(settlement, berth))
+                .min(Comparator.comparingDouble(jetty -> Ports.away(jetty, x, z)));
+    }
+
+    /** Whether the boat of a player waits behind their house: they are in the settlement where they live. */
+    boolean waits(Player player) {
+        return house(player.getUniqueId())
+                .filter(plot -> plot.settlement() == Lagoon.number(player.getX()))
+                .isPresent();
+    }
+
+    /** Whether a plot belongs to somebody who is in the game or was a moment ago. */
+    boolean taken(Plot plot) {
+        return Optional.ofNullable(tenant(plot))
+                .filter(tenant -> tenant.here || now - tenant.left < STAY)
+                .isPresent();
+    }
+
+    /** Everybody with a house to look at, also those who are away. */
     List<Tenant> hosts() {
         return tenants.values().stream().filter(tenant -> tenant.home.stage > 0).toList();
+    }
+
+    /** The plots of a settlement nobody has. */
+    List<Plot> free(int settlement) {
+        return pool.free(settlement).toList();
+    }
+
+    /** Who has a plot; nothing for a free one. */
+    Optional<Tenant> on(Plot plot) {
+        return Optional.ofNullable(tenant(plot));
+    }
+
+    /** The aquariums of a settlement that have fish in them and can be looked at. */
+    List<Sightseers.Sight> sights(int settlement) {
+        List<Sightseers.Sight> sights = new ArrayList<>();
+        for (int place = 0; place < Plot.PLACES; place++) {
+            Plot plot = new Plot(settlement * Plot.PLACES + place);
+            Tenant host = tenant(plot);
+            if (host != null
+                    && host.home.stage > 0
+                    && !host.home.fish.isEmpty()
+                    && yard(plot).open(host)) {
+                sights.add(new Sightseers.Sight(plot, host.home.stage, Aquarium.rate(host.home)));
+            }
+        }
+        return sights;
+    }
+
+    /** What the fish of a house have earned since the last time somebody asked. */
+    long ticket(Plot plot) {
+        Tenant host = tenant(plot);
+        if (host == null || !host.here) {
+            return 0;
+        }
+        long shells = host.till;
+        host.till = 0;
+        return shells;
     }
 
     /** Whether a player is at their own house. */
@@ -215,11 +419,14 @@ final class Homes implements Part, Listener {
                 yard(new Plot(settlement * Plot.PLACES + place));
             }
         }
+        read();
         look(visitors);
         arrive();
-        guides.keySet().removeIf(id -> game.getServer().getPlayer(id) == null);
         if (now % 100 == 0) {
             moveOut(visitors);
+        }
+        if (now % LAPSE == 0) {
+            lapse();
         }
     }
 
@@ -257,6 +464,10 @@ final class Homes implements Part, Listener {
                 look.yard.sleep(now);
                 continue;
             }
+            if (tenant(look.yard.plot) == null
+                    && pool.owner(look.yard.plot.number()).isPresent()) {
+                continue; // a house stands there, but its journal is not read yet
+            }
             boolean planned = look.yard.planning();
             room -= look.yard.tick(now, tenant(look.yard.plot), look.near, Math.max(0, room), plans > 0);
             plans -= !planned && look.yard.planning() ? 1 : 0;
@@ -274,14 +485,18 @@ final class Homes implements Part, Listener {
                 one.then.accept(player);
             } else if (now - one.since > LATE) {
                 each.remove();
+                game.portals().lift(player);
                 player.sendMessage(Texts.text("<yellow>Osada jeszcze nie jest gotowa. Spróbuj za chwilę."));
             }
         }
     }
 
-    /** Plots of those who left a while ago are for others, unless somebody looks at the house right now. */
+    /** Plots without a house are for others a while after their player left, unless somebody stands there right now. */
     private void moveOut(Map<Integer, List<Player>> visitors) {
         for (Tenant tenant : List.copyOf(tenants.values())) {
+            if (pool.owns(tenant.id)) {
+                continue;
+            }
             Plot plot = pool.of(tenant.id).orElse(null);
             boolean watched = plot != null
                     && (arrivals.stream().anyMatch(one -> one.plot.equals(plot))
@@ -296,13 +511,13 @@ final class Homes implements Part, Listener {
 
     @Override
     public void tick(Player player, Journal journal) {
-        lead(player);
         if ((now + player.getEntityId()) % 20 != 0) {
             return;
         }
         quicker(player, Lagoon.here(player.getX()));
-        Aquarium.earn(journal, seconds(), idle(player));
+        long earned = Aquarium.earn(journal, seconds(), idle(player));
         Tenant tenant = tenants.get(player.getUniqueId());
+        tenant.till = Math.min(tenant.till + earned, 1 + Aquarium.rate(journal.home) * TILL / 1000);
         if (!Set.copyOf(tenant.relics).equals(journal.hoard.relics)) {
             tenant.relics = List.copyOf(journal.hoard.relics);
         }
@@ -340,56 +555,6 @@ final class Homes implements Part, Listener {
     }
 
     // ---------------------------------------------------------------- on the way
-
-    /** A light above their own house that only this player sees, for who has just come by boat. */
-    void guide(Player player) {
-        found(player.getUniqueId());
-        Plot plot = pool.of(player.getUniqueId()).orElse(null);
-        // A lesson leads the way itself, and not always home.
-        if (plot == null
-                || Lagoon.number(player.getX()) != plot.settlement()
-                || game.lessons().guides(player)) {
-            return;
-        }
-        Location at = new Location(world, plot.worldX(0.5, 4.5), Harbour.DECK + 1, plot.worldZ(0.5, 4.5));
-        if (world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) {
-            Entity light = Marks.column(at, Material.YELLOW_STAINED_GLASS);
-            player.showEntity(game, light);
-            guides.put(player.getUniqueId(), new Guide(plot, now + GUIDE, light));
-        }
-    }
-
-    /** Says how far it is, until the player is there or sails away again. */
-    private void lead(Player player) {
-        Guide guide = guides.get(player.getUniqueId());
-        if (guide == null) {
-            return;
-        }
-        double away = guide.plot.away(player.getX(), player.getZ());
-        if (away < FOUND
-                || now > guide.until
-                || guide.light.isDead()
-                || !Lagoon.here(player.getX())
-                || game.boats().aboard(player)) {
-            found(player.getUniqueId());
-        } else if (now % 5 == 0 && !game.keepsakes().holds(player)) {
-            char arrow = Instruments.arrow(
-                    player.getX(),
-                    player.getZ(),
-                    player.getYaw(),
-                    guide.plot.worldX(0.5, 0),
-                    guide.plot.worldZ(0.5, 0));
-            player.sendActionBar(Texts.text("<#ffd36b>" + arrow + " Twój dom, nr " + guide.plot.label() + " <white>"
-                    + Math.round(away) + " m"));
-        }
-    }
-
-    private void found(UUID player) {
-        Guide guide = guides.remove(player);
-        if (guide != null) {
-            guide.light.remove();
-        }
-    }
 
     /** The market of a settlement, with the fountain ahead. */
     private Location market(int settlement) {
@@ -431,23 +596,55 @@ final class Homes implements Part, Listener {
         walk(player, settlement -> Innkeeper.guest(world, settlement), "Idziemy do tawerny...", "Tawerna");
     }
 
-    /** Out of the settlement and back to the port, without the boat. */
-    void away(Player player) {
-        if (Lagoon.here(player.getX()) && !fishes(player)) {
-            game.boats().home(player);
+    /**
+     * Out of the settlement and back to the island the player has come from, without the boat.
+     *
+     * @return whether they go
+     */
+    boolean away(Player player) {
+        if (!Lagoon.here(player.getX()) || fishes(player)) {
+            return false;
         }
+        game.boats().back(player, from(player));
+        return true;
+    }
+
+    /** The island a player goes back to from a settlement. */
+    Island from(Player player) {
+        return came.getOrDefault(player.getUniqueId(), Island.PORT);
     }
 
     /**
-     * Whoever has come on foot does not see the gate they could sail out through, so once they read how to get back. The lessons lead
-     * out by themselves.
+     * Through a portal home; whoever has no house yet comes to the plot that waits for them.
+     *
+     * @return whether they go
      */
+    boolean enter(Player player) {
+        UUID id = player.getUniqueId();
+        Optional<Plot> plot = pool.of(id);
+        if (plot.isEmpty() || game.lessons().stays(player) || fishes(player)) {
+            return false;
+        }
+        go(player, id, plot.get(), () -> {});
+        return true;
+    }
+
+    /** Remembers where somebody comes from who goes to a settlement now. */
+    private void remember(Player player) {
+        Location at = player.getLocation();
+        if (!Lagoon.here(at.getX())) {
+            came.put(player.getUniqueId(), Ports.beside(at.getX(), at.getZ()).orElse(Island.PORT));
+        }
+    }
+
+    /** Once everybody reads how to get back. The lessons lead out by themselves. */
     private void wayOut(Player player) {
         if (!game.lessons().guides(player) && told.add(player.getUniqueId())) {
-            player.sendMessage(Texts.text(
-                            "<#8fe9ff>Jesteś w osadzie graczy. <white>Do portu wracasz przez Gospodarza na rynku albo tu: ")
-                    .append(Texts.text("<yellow><b>[Wróć do portu]")
-                            .clickEvent(ClickEvent.runCommand("/lowisko port"))));
+            player.sendMessage(
+                    Texts.text("<#8fe9ff>Jesteś w osadzie graczy. <white>Na morze wypływasz łódką spod domu, "
+                                    + "a do portu prowadzi portal na rynku. Możesz też kliknąć tu: ")
+                            .append(Texts.text("<yellow><b>[Wróć do portu]")
+                                    .clickEvent(ClickEvent.runCommand("/lowisko port"))));
         }
     }
 
@@ -479,23 +676,42 @@ final class Homes implements Part, Listener {
                 : pool.of(player.getUniqueId()).map(Plot::settlement).orElse(0);
         game.angler(player).ifPresent(Angler::reelIn);
         player.sendActionBar(Texts.text("<#8fe9ff>" + way));
+        remember(player);
         player.teleportAsync(place.apply(settlement)).thenAccept(there -> {
             if (there) {
-                game.cheers().word(player, "", "<#ffd36b>" + name, 40);
+                rod(player);
+                game.portals().through(player, "<#ffd36b>" + name, 40);
                 wayOut(player);
             }
         });
     }
 
-    /** In front of a house, looking at it; {@code aside} is a block to the left or right. */
+    /** Whether the click of a player is for the way home or the bell they hold: those do what is written on them wherever one looks. */
+    private boolean keepsake(Player player) {
+        return game.journal(player)
+                .flatMap(journal -> Keepsake.in(journal, player.getInventory().getHeldItemSlot()))
+                .isPresent();
+    }
+
+    /** Whoever chose the way in the window of the house still holds the house, and it would take the click for a sign or a seller there. */
+    private void rod(Player player) {
+        if (keepsake(player)) {
+            player.getInventory().setHeldItemSlot(Hotbar.ROD);
+        }
+    }
+
+    /**
+     * On the street in front of a house, looking at it; {@code aside} is a block to the left or right. From here the whole sign of the
+     * house can be read, and it can already be clicked.
+     */
     Location path(Plot plot, int aside) {
         return new Location(
                 world,
-                plot.worldX(0.5 + aside, -4.5),
+                plot.worldX(0.5 + aside, BEFORE),
                 Harbour.DECK + 1,
-                plot.worldZ(0.5 + aside, -4.5),
+                plot.worldZ(0.5 + aside, BEFORE),
                 plot.yaw(0),
-                -8);
+                -5);
     }
 
     /** Brings a player to a house as soon as it stands. */
@@ -513,7 +729,14 @@ final class Homes implements Part, Listener {
             return;
         }
         if (!game.lessons().stays(player) && !fishes(player)) {
-            go(player, host, plot.get(), () -> {});
+            go(player, host, plot.get(), () -> rod(player));
+        }
+    }
+
+    /** The player goes to look at a free plot. */
+    void view(Player player, Plot plot) {
+        if (!game.lessons().stays(player) && !fishes(player)) {
+            go(player, null, plot, () -> rod(player));
         }
     }
 
@@ -531,42 +754,84 @@ final class Homes implements Part, Listener {
         pool.of(player.getUniqueId()).ifPresent(plot -> player.teleport(path(plot, 0)));
     }
 
+    /** @param host whose house it is, or null for a plot nobody has */
     private void go(Player player, UUID host, Plot plot, Runnable leaves) {
         player.closeInventory();
-        player.sendActionBar(Texts.text("<#8fe9ff>Płyniemy do osady..."));
-        boolean own = host.equals(player.getUniqueId());
+        player.sendActionBar(Texts.text("<#8fe9ff>Idziemy do osady..."));
+        boolean own = player.getUniqueId().equals(host);
         send(player, plot, ready -> {
             if (game.angler(ready)
                             .filter(angler -> angler.busy() || angler.away())
                             .isPresent()
                     || game.boats().fights(ready)) {
+                game.portals().lift(ready);
                 game.boats().tell(ready, "<yellow>Ryba na haczyku! <white>Do osady spróbuj jeszcze raz za chwilę.");
                 return;
             }
             leaves.run();
+            remember(ready);
             game.angler(ready).ifPresent(Angler::reelIn);
             game.boats().quit(ready);
             ready.teleport(path(plot, 0));
             ready.playSound(ready, Sound.ENTITY_BOAT_PADDLE_WATER, SoundCategory.PLAYERS, 0.8f, 1);
             Tenant tenant = tenants.get(host);
-            if (own && game.lessons().guides(ready)) {
-                // The lesson says what comes now.
-                ready.sendActionBar(Texts.text(""));
-            } else if (own) {
-                game.cheers()
-                        .word(
+            // The lesson says what comes now.
+            boolean led = own && game.lessons().guides(ready);
+            ready.sendActionBar(Texts.text(""));
+            if (tenant != null && !own) {
+                game.portals().through(ready, "", 0);
+                ready.sendActionBar(
+                        Texts.text("<white>Dom gracza <#ffd36b><nick>", Placeholder.unparsed("nick", tenant.name)));
+            } else if (led) {
+                game.portals().through(ready, "", 0);
+            } else if (tenant == null) {
+                game.portals().through(ready, "<white>Działka nr " + plot.label() + ". <yellow>Kliknij tabliczkę", 60);
+            } else {
+                game.portals()
+                        .through(
                                 ready,
-                                "",
                                 tenant.home.stage == 0
                                         ? "<white>Twoja działka. <yellow>Kliknij tabliczkę"
                                         : "<white>Kliknij szybę: <#8fe9ff>akwarium",
                                 60);
-            } else {
-                ready.sendActionBar(
-                        Texts.text("<white>Dom gracza <#ffd36b><nick>", Placeholder.unparsed("nick", tenant.name)));
             }
             wayOut(ready);
         });
+    }
+
+    /** Seconds until a house can move again. */
+    int rests(Player player) {
+        Integer last = moved.get(player.getUniqueId());
+        return last == null ? 0 : Math.max(0, (last + REST - now + 19) / 20);
+    }
+
+    /**
+     * A player stands in front of a free plot and wants to live there. A house they have comes along and grows here before their eyes;
+     * the first one is bought right here.
+     */
+    void choose(Player player, Journal journal, Plot plot) {
+        UUID id = player.getUniqueId();
+        if (game.rehearses(player) && pool.owns(id)) {
+            player.sendMessage(
+                    Texts.text("<yellow>To tylko próba samouczka. <white>Twój prawdziwy dom zostaje tam, gdzie stoi."));
+            return;
+        }
+        if (!pool.move(id, plot.number())) {
+            player.sendMessage(
+                    Texts.text("<yellow>Ktoś był szybszy i ta działka jest już zajęta. <white>Wybierz inną."));
+            return;
+        }
+        if (journal.home.stage == 0) {
+            build(player, journal);
+            return;
+        }
+        game.boats().moved(player);
+        moved.put(id, now);
+        settle(player, journal);
+        game.save(player);
+        tenants.get(id).building = true;
+        game.cheers()
+                .say(player, "<#ffd36b><b>Nowe miejsce!", "<white>Patrz, jak rośnie tu Twój dom", 60, Cheers.Size.BIG);
     }
 
     /** Buys the next stage; the house grows at once if its owner stands in front of it. */
@@ -575,7 +840,11 @@ final class Homes implements Part, Listener {
         if (next == null || Aquarium.build(journal) != Shop.Answer.DONE) {
             return;
         }
+        settle(player, journal);
         game.save(player);
+        if (next.number() == 1) {
+            game.boats().moved(player);
+        }
         Tenant tenant = tenants.get(player.getUniqueId());
         boolean watching = athome(player);
         tenant.building = watching;
@@ -611,16 +880,21 @@ final class Homes implements Part, Listener {
             return;
         }
         clicked.put(player.getUniqueId(), now);
-        if (pool.owner(post.get().plot.number())
-                .filter(player.getUniqueId()::equals)
-                .isPresent()) {
+        Journal journal = game.journal(player).orElseThrow();
+        Plot plot = post.get().plot;
+        Optional<UUID> owner = pool.owner(plot.number());
+        if (owner.isEmpty()) {
+            if (game.angler(player).filter(Angler::busy).isEmpty()) {
+                new PlotWindow(game, player, journal, plot).open();
+            }
+        } else if (owner.get().equals(player.getUniqueId())) {
             window(player);
         } else {
-            new VisitWindow(game, player, game.journal(player).orElseThrow(), 0).open();
+            new VisitWindow(game, player, journal, 0).open();
         }
     }
 
-    /** A click at the glass of the own aquarium opens it instead of throwing the line at it. */
+    /** A click at an aquarium opens it instead of throwing the line at it; whoever lives elsewhere may only look. */
     @EventHandler(priority = EventPriority.LOW)
     void onGlass(PlayerInteractEvent event) {
         Player player = event.getPlayer();
@@ -629,31 +903,64 @@ final class Homes implements Part, Listener {
                 || !Lagoon.here(player.getX())) {
             return;
         }
-        if (now - clicked.getOrDefault(player.getUniqueId(), -100) <= 2) {
+        if (clicked(player)) {
             event.setCancelled(true);
             return;
         }
+        int slot = player.getInventory().getHeldItemSlot();
         if (!event.getAction().isRightClick()
-                || player.getInventory().getHeldItemSlot() != Hotbar.ROD
-                || !athome(player)
+                || keepsake(player)
+                || Hotbar.leaves(slot)
+                || player.isInsideVehicle()
                 || game.angler(player).filter(Angler::busy).isPresent()) {
             return;
         }
         // Also from the path in front of the house, where the glass is out of the reach of the hand.
-        Block seen = player.getTargetBlockExact(GLASS);
-        if (seen == null || seen.getType() != Material.BARRIER) {
+        Block seen = player.getTargetBlockExact(Knock.SIGHT);
+        Plot plot = seen == null ? null : Plot.at(seen.getX(), seen.getZ()).orElse(null);
+        Tenant host = plot == null ? null : tenant(plot);
+        int stage = plot == null || !yards.containsKey(plot.number())
+                ? 0
+                : yards.get(plot.number()).standing();
+        if (host == null || stage < 1 || stage > Stage.MOST) {
+            return;
+        }
+        House house = House.of(stage);
+        Harbour.Spot at = plot.spot(seen.getX(), seen.getY(), seen.getZ());
+        Location from = player.getLocation();
+        boolean own = host.id.equals(player.getUniqueId());
+        // A map or a boat in the hand does something by itself wherever nobody looks at fish.
+        boolean idle = slot == Hotbar.ROD
+                || slot == Hotbar.BAIT
+                || player.getInventory().getItemInMainHand().isEmpty();
+        double z = plot.spot(from.getBlockX(), 0, from.getBlockZ()).z() + 0.5;
+        if (!Knock.aquarium(house, at) && !(own && idle && Knock.front(house, at, z))) {
             return;
         }
         clicked.put(player.getUniqueId(), now);
         event.setCancelled(true);
-        game.journal(player).ifPresent(journal -> new TankWindow(game, player, journal, 0, 0).open());
+        game.journal(player)
+                .ifPresent(journal -> (own
+                                ? new TankWindow(game, player, journal, 0, 0)
+                                : new GuestWindow(game, player, journal, host))
+                        .open());
+    }
+
+    /** The click of this moment is for somebody else and not for what the player holds. */
+    void meant(Player player) {
+        clicked.put(player.getUniqueId(), now);
+    }
+
+    /** Whether the click of this moment was for a house or somebody there and not for what the player holds. */
+    boolean clicked(Player player) {
+        return now - clicked.getOrDefault(player.getUniqueId(), -100) <= 2;
     }
 
     @Override
     public void close() {
+        book.close();
         yards.values().forEach(Yard::close);
         yards.clear();
-        List.copyOf(guides.keySet()).forEach(this::found);
     }
 
     // ---------------------------------------------------------------- commands
@@ -726,6 +1033,7 @@ final class Homes implements Part, Listener {
         while (journal.home.fish.size() > journal.home.room()) {
             journal.net.add(journal.home.fish.removeLast());
         }
+        settle(player, journal);
         tenants.get(player.getUniqueId()).building = athome(player);
         player.sendMessage(Texts.text("<green>Etap domu: <white>" + stage));
     }

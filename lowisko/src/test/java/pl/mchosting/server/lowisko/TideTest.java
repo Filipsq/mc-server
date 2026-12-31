@@ -28,6 +28,17 @@ final class TideTest {
         assertEquals(2, turns.get(Tide.Turn.GOES));
     }
 
+    /** Whoever reads it after a fight reads what is still true. */
+    @Test
+    void theWordsKnowWhatTimeItIs() {
+        long half = 1_798_243_200L;
+        assertEquals("za 3 minuty", Tide.when(half - Tide.CALL));
+        assertEquals("za 2 minuty", Tide.when(half - 115));
+        assertEquals("za 40 sekund", Tide.when(half - 40));
+        assertEquals("właśnie się wynurzył", Tide.when(half));
+        assertEquals("właśnie się wynurzył", Tide.when(half + 25));
+    }
+
     @Test
     void theWayIsTheOneOnTheMap() {
         assertEquals("na północ", Tide.way(0, -100));

@@ -1,6 +1,5 @@
 package pl.mchosting.server.lowisko;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.bukkit.Location;
@@ -37,6 +36,11 @@ abstract class Lesson {
             .orElseThrow();
 
     static final double BERTH = 7;
+
+    /** The arrows in a settlement end so far behind the line where the sea begins, and the big one hangs so high over it. */
+    private static final double OUT = 6;
+
+    private static final double LINE = 73;
 
     /** From the fisherman to the pier. */
     static final List<Vector> TO_PIER = List.of(
@@ -199,19 +203,20 @@ abstract class Lesson {
     }
 
     /**
-     * Lays the way out of the harbour of the settlement where the player is, with the big arrow over the gate.
+     * Lays the way from the berth of the boat in a settlement to the sea, with the big arrow over the line where that begins.
      *
      * @return its corners
      */
     final List<Vector> leadOut() {
-        int middle = Lagoon.middle(Lagoon.number(player.getX()));
-        List<Vector> way = new ArrayList<>();
-        // From here on: else the arrows would cut the first corner, and there is a pier.
-        way.add(new Vector(player.getX(), WATER, player.getZ()));
-        Marina.out(player.getX() - middle, player.getZ())
-                .forEach(corner -> way.add(new Vector(middle + corner[0], WATER, corner[1])));
+        Location here = player.getLocation();
+        // Without a berth the boat goes nowhere, but then nobody sits in one there.
+        Location line = game.boats().line(player).orElse(here);
+        Vector beyond = line.getDirection().multiply(OUT);
+        List<Vector> way = List.of(
+                new Vector(here.getX(), WATER, here.getZ()),
+                new Vector(line.getX() + beyond.getX(), WATER, line.getZ() + beyond.getZ()));
         arrows.lay(way, ON_WATER);
-        arrows.over(at(middle + 0.5, 80, Marina.GATE_Z));
+        arrows.over(at(line.getX(), LINE, line.getZ()));
         return way;
     }
 

@@ -7,8 +7,8 @@ import org.bukkit.World;
 import org.bukkit.util.Vector;
 
 /**
- * The fish on the line in a {@link Tussle}, seen by everybody, but only as a {@link Shade} until it is out of the water: it runs,
- * dives, rushes up, pulls and shakes its head as the fight asks for it, and always the other way than the angler has to pull.
+ * The fish on the line in a {@link Tussle}, seen by everybody, but only as a {@link Shade} until it is out of the water: it swims as
+ * deep as on the screen of the angler, and when it jerks it always goes the other way than the key that waits.
  */
 final class Quarry {
 
@@ -20,10 +20,9 @@ final class Quarry {
     /** Blocks that a run goes to the side. */
     private static final double RUN = 2.7;
 
-    /** How deep a fish swims with all its strength and with none, how deep it dives, and where it turns when it rushes up. */
-    private static final double FRESH = 1.7;
+    /** How deep it swims when it is at the top and at the bottom of the tube on the screen, and where it turns when it rushes up. */
+    private static final double HIGHEST = 0.45;
 
-    private static final double TIRED = 0.8;
     private static final double DIVE = 3.4;
     private static final double TOP = 0.05;
 
@@ -70,7 +69,7 @@ final class Quarry {
 
     private double side;
     private double far;
-    private double deep = TIRED;
+    private double deep = 1;
     private double sideSpeed;
     private double farSpeed;
     private double deepSpeed;
@@ -156,48 +155,39 @@ final class Quarry {
     /** One tick after the one of the fight. */
     void tick(Tussle fight) {
         ticks++;
-        double calm = TIRED + (FRESH - TIRED) * fight.strength();
-        double goalSide = Math.sin(ticks * 0.07) * 0.9;
+        Reel reel = fight.reel();
+        // As deep as it is in the tube on the screen.
+        double level = HIGHEST + (DIVE - HIGHEST) * (1 - reel.fish());
+        double goalSide = Math.sin(ticks * 0.05) * 1.2;
         double goalFar = away * (0.8 + 0.2 * fight.strength()) + Math.sin(ticks * 0.11) * 0.3;
-        double goalDeep = calm + Math.sin(ticks * 0.09) * 0.15;
+        double goalDeep = level;
         double pull = 0.05;
-        double goalNose = 0;
+        double goalNose = 0.5 * reel.heads();
         double goalRoll = 0;
-        double goalWild = 0.35;
+        double goalWild = reel.heads() == 0 ? 0.35 : 0.8;
         // The angler holds its mouth, and it swims to and fro in front of them.
         double looks = angler() + SIDEWAYS * way();
-        boolean asks = fight.phase() == Tussle.Phase.ASKS;
-        boolean answers = fight.phase() == Tussle.Phase.ANSWERS;
-        boolean missed = answers && fight.grade() == Tussle.Grade.MISSED;
-        int since = fight.since();
-        if (asks || answers) {
+        Tussle.Phase phase = fight.phase();
+        boolean missed = phase == Tussle.Phase.ANSWERS && fight.grade() == Tussle.Grade.MISSED;
+        boolean runs = phase == Tussle.Phase.JERKS || missed;
+        if (runs || phase == Tussle.Phase.ANSWERS) {
             Order order = fight.order();
+            int since = fight.rests();
             switch (order) {
-                case LEFT, RIGHT -> {
-                    int way = -order.x;
-                    double room = way > 0 ? rightRoom : leftRoom;
-                    goalSide = asks || missed ? way * room : -way * 0.8;
-                    goalDeep = asks ? calm : calm * 0.75;
-                    pull = answers && !missed ? 0.16 : 0.075;
-                    goalRoll = way * (asks ? 0.3 : -0.25);
-                    goalWild = 1;
-                    // It looks where it runs.
-                    looks = asks || missed ? Math.atan2(-right.getX() * way, right.getZ() * way) : looks;
-                }
                 case UP -> {
                     goalSide = side * 0.9;
-                    goalDeep = asks || missed ? DIVE : calm * 0.6;
-                    goalNose = asks ? (since < 14 ? -0.8 : -0.4) : 0.4;
-                    pull = asks ? 0.06 : 0.14;
+                    goalDeep = runs ? DIVE : level * 0.6;
+                    goalNose = runs ? (since < 14 ? -0.8 : -0.4) : 0.4;
+                    pull = runs ? 0.06 : 0.14;
                     goalWild = 0.8;
-                    looks = asks || missed ? angler() + Math.PI * 0.75 : looks;
+                    looks = runs ? angler() + Math.PI * 0.75 : looks;
                 }
                 case DOWN -> {
                     goalSide = side * 0.95;
-                    if (asks && since <= RUSH) {
+                    if (runs && since <= RUSH) {
                         // Up like an arrow, and right below the top it turns.
                         double way = Math.sin(Math.PI * since / RUSH);
-                        deep += (calm + (TOP - calm) * way - deep) * 0.5;
+                        deep += (level + (TOP - level) * way - deep) * 0.5;
                         deepSpeed = 0;
                         goalDeep = deep;
                         goalNose = 0.7 * Math.cos(Math.PI * since / RUSH);
@@ -206,33 +196,29 @@ final class Quarry {
                     }
                     looks = angler() + Math.PI / 2;
                 }
-                case HOLD -> {
-                    double much = fight.gauge();
-                    goalFar += asks ? 2 * much : missed ? 1.8 : -1.8;
-                    goalSide = Math.sin(ticks * 0.9) * 0.22 * (0.4 + much);
-                    goalDeep = asks ? calm + 0.5 * much : missed ? calm : calm * 0.55;
-                    goalRoll = Math.sin(ticks * 1.1) * 0.3 * much;
-                    goalWild = 0.7 + much * 0.6;
-                    pull = asks ? 0.09 : 0.15;
-                    looks = asks || missed ? angler() + Math.PI * 0.75 : looks;
-                }
-                case STRIKE -> {
-                    goalSide = side * 0.9;
-                    goalDeep = 0.4;
-                    goalRoll = Math.sin(ticks * 0.9) * 0.5;
-                    goalWild = 1.2;
-                    looks += Math.sin(ticks * 0.8) * 0.55;
-                }
-                case REEL -> {
-                    goalSide = side * 0.9;
-                    goalFar -= 1.8 * fight.turns() / Tussle.TURNS;
-                    goalDeep = calm - 0.45 * fight.turns() / Tussle.TURNS;
-                    goalWild = 0.12;
+                default -> {
+                    int way = -order.x;
+                    double room = way > 0 ? rightRoom : leftRoom;
+                    goalSide = runs ? way * room : -way * 0.9;
+                    goalDeep = level * (runs ? 0.9 : 0.7);
+                    pull = runs ? 0.11 : 0.16;
+                    goalRoll = way * (runs ? 0.3 : -0.25);
+                    goalWild = 1;
+                    // It looks where it runs.
+                    looks = runs ? Math.atan2(-right.getX() * way, right.getZ() * way) : looks;
                 }
             }
             if (missed) {
                 goalFar += 0.9;
             }
+        } else if (phase == Tussle.Phase.LANDS) {
+            // It lies on its side and lets itself be pulled.
+            goalSide = side * 0.9;
+            goalFar -= 1.8;
+            goalDeep = HIGHEST;
+            goalNose = 0.15;
+            goalRoll = 0.6;
+            goalWild = 0.12;
         }
         glide(goalSide, Math.max(goalFar, Math.min(nearest, away)), goalDeep, pull);
         heading += Lens.turn((float) Math.toDegrees(heading), (float) Math.toDegrees(looks)) * Math.PI / 180 * 0.22;

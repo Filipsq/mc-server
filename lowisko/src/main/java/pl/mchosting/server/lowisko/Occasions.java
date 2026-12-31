@@ -155,25 +155,28 @@ final class Occasions implements Part {
         }
         long second = second();
         Almanac.Entry entry = Almanac.next(second);
-        Herald.Word word = guest.herald.turn(entry, second);
+        // Whoever has a fish on the line hears of it afterwards. The herald tells what is true then.
+        Herald.Word word = game.cheers().busy(player) ? Herald.Word.NOTHING : guest.herald.turn(entry, second);
         if (word != Herald.Word.NOTHING) {
-            boolean busy = game.races().racing(player)
-                    || game.angler(player).filter(Angler::busy).isPresent();
             boolean goes = word == Herald.Word.ENDS
                     || entry.reaches(player.getX(), player.getZ())
                     || calls(journal, journal.boat, entry, player.getX(), player.getZ());
-            Calls loud = goes
-                    ? Calls.event(word, guest.called, journal.feast.points(guest.herald.entry()), busy)
-                    : Calls.NOTHING;
+            Calls loud =
+                    goes ? Calls.event(word, guest.called, journal.feast.points(guest.herald.entry())) : Calls.NOTHING;
             guest.called = goes && word == Herald.Word.CALLS;
             if (loud != Calls.NOTHING) {
-                player.sendMessage(Texts.text(
-                        switch (word) {
-                            case CALLS -> call(player, entry, "za " + Notices.length(entry.begins() - second));
-                            case BEGINS ->
-                                call(player, entry, "już trwa, jeszcze " + Notices.length(entry.ends() - second));
-                            default -> Notices.over(guest.herald.entry().occasion(), entry, ahead);
-                        }));
+                Occasion about = guest.herald.entry().occasion();
+                game.cheers()
+                        .news(
+                                player,
+                                () -> Texts.text(
+                                        word == Herald.Word.ENDS
+                                                ? Notices.over(about, entry, ahead)
+                                                : Notices.call(
+                                                        entry,
+                                                        Notices.when(entry, second()),
+                                                        player.getX(),
+                                                        player.getZ())));
             }
             if (loud == Calls.LOUD) {
                 Sounds.horn(player);
@@ -191,10 +194,6 @@ final class Occasions implements Part {
         } else {
             away(player, guest);
         }
-    }
-
-    private static String call(Player player, Almanac.Entry entry, String when) {
-        return Notices.call(entry, when, player.getX(), player.getZ());
     }
 
     private static BossBar.Color colour(Occasion occasion) {

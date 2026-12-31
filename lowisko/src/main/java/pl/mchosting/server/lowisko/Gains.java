@@ -69,7 +69,10 @@ record Gains(Stat stat, int total, List<Source> sources) {
             }
             case CENA -> List.of(of(journal, Upgrade.LADOWNIA, Shop.ICE), of(journal, Skill.TARGOWANIE));
             case SILA ->
-                List.of(of(journal, Upgrade.WYCIAGARKA, Upgrade.STRONGER), power(rod, Power.HARPUN, Giant.HARPOON));
+                List.of(
+                        new Source(rod.label, rod.might),
+                        new Source(journal.lure.label, journal.lure.might),
+                        of(journal, Upgrade.WYCIAGARKA, Upgrade.STRONGER));
             case ZYLKA -> List.of(of(journal, Skill.ZYLKA));
             case ZALOGA, DOSWIADCZENIE -> List.of();
         };

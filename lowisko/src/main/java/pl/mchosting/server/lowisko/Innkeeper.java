@@ -79,7 +79,7 @@ final class Innkeeper implements Part {
                     .say(
                             player,
                             "<#ffb35c><b>Tawerna zaprasza!",
-                            "<white>Karczmarz płaci więcej za ryby na dania",
+                            "<white>Za ryby na dania płaci więcej",
                             80,
                             Cheers.Size.BIG);
         }

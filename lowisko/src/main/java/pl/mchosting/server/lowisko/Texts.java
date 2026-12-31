@@ -20,6 +20,9 @@ final class Texts {
 
     private static final Key FONT = Key.key("mchosting", "lowisko");
 
+    /** One letter that is larger than any screen, from resourcepack/legendy_loading.py: the games share it. */
+    private static final Key SHEET = Key.key("mchosting", "legendy_loading");
+
     /** For capital and small letters, "Ł" and "ł". */
     static final Locale POLISH = Locale.forLanguageTag("pl");
 
@@ -29,8 +32,10 @@ final class Texts {
     /** The same of the window the game starts in. Whatever has bold letters fits there too: without them it is shorter. */
     private static final int WINDOW = 427;
 
-    /** A title is so many times as big as the words in the chat. */
+    /** A title is so many times as big as the words in the chat, and the words below it are so. */
     private static final int TITLE = 4;
+
+    private static final int BELOW = 2;
 
     private Texts() {}
 
@@ -71,23 +76,74 @@ final class Texts {
                 Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(ticks * 50L), Duration.ofMillis(300))));
     }
 
+    /**
+     * Hides the whole world from a player behind one colour, with a few words before it.
+     *
+     * @param in ticks in which it comes, stays and goes
+     */
+    static void curtain(Player player, int colour, String words, int in, int stay, int out) {
+        Component sheet = player.hasResourcePack()
+                ? Component.text("\uE000", TextColor.color(colour)).font(SHEET).shadowColor(ShadowColor.none())
+                : Component.empty();
+        player.showTitle(Title.title(
+                sheet,
+                text(words),
+                Title.Times.times(
+                        Duration.ofMillis(in * 50L), Duration.ofMillis(stay * 50L), Duration.ofMillis(out * 50L))));
+    }
+
     /** Whether a common screen shows a whole title. */
     static boolean fits(String title, boolean bold) {
         return width(title, bold) * TITLE <= (bold ? WINDOW : SCREEN);
     }
 
-    /** Pixels of a line in the letters of the game, as big as in the chat. */
+    /** Pixels that a title and the words below it take across the screen. */
+    static int across(String above, String below) {
+        return Math.max(width(text(above)) * TITLE, width(text(below)) * BELOW);
+    }
+
+    /** Pixels of a line in the letters of the game, as big as in the chat; measured in the game itself. */
     static int width(String words, boolean bold) {
         return words.chars()
                 .map(letter -> (bold ? 1 : 0)
                         + switch (letter) {
                             case 'i', '!', '.', ',', ':', ';', '|', '\'' -> 2;
                             case 'l', '`' -> 3;
-                            case 'I', 't', '[', ']', '(', ')', '"', '*', ' ', 'ł' -> 4;
-                            case 'f', 'k' -> 5;
+                            case 'I', 't', '[', ']', '(', ')', '"', '*', ' ' -> 4;
+                            case 'f', 'k', 'ł', '<', '>', '●' -> 5;
+                            case 'Ł' -> 7;
+                            case '★', '⚓' -> 8;
+                            case '⬆', '⬈', '➡', '⬊', '⬇', '⬋', '⬅', '⬉' -> 9;
                             default -> 6;
                         })
                 .sum();
+    }
+
+    /** The same for a line with parts of its own. */
+    static int width(Component line) {
+        return width(line, TextDecoration.State.FALSE);
+    }
+
+    private static int width(Component part, TextDecoration.State around) {
+        TextDecoration.State own = part.decoration(TextDecoration.BOLD);
+        TextDecoration.State bold = own == TextDecoration.State.NOT_SET ? around : own;
+        int wide = part instanceof TextComponent words ? width(words.content(), bold == TextDecoration.State.TRUE) : 0;
+        for (Component child : part.children()) {
+            wide += width(child, bold);
+        }
+        return wide;
+    }
+
+    /** Words above the hotbar, and beside the hotbar how fast the boat goes. */
+    static Component clock(Component words, Dial dial) {
+        TextComponent.Builder pictures = Component.text()
+                .font(Key.key("mchosting", Dial.FONT))
+                .shadowColor(ShadowColor.none())
+                .decoration(TextDecoration.BOLD, false);
+        for (ReelBar.Piece piece : dial.behind(width(words))) {
+            pictures.append(Component.text(piece.glyphs(), TextColor.color(piece.colour())));
+        }
+        return Component.text().append(words).append(pictures).build();
     }
 
     /** "1,35" for 135 percent, "2" for 200. */

@@ -41,18 +41,23 @@ final class Fry {
     /** When the last leap of every fish would have begun that was called off: it must not turn up in the air. */
     private final double[] off = new double[LEAPERS];
 
+    Fry(Island island, double reach, int seed, int end) {
+        this(island, reach, seed, end, false);
+    }
+
     /**
      * @param reach half as wide as the place, in blocks
      * @param end the age at which everything is gone
+     * @param sleepy none of them leaps
      */
-    Fry(Island island, double reach, int seed, int end) {
+    Fry(Island island, double reach, int seed, int end, boolean sleepy) {
         this.reach = reach;
         this.seed = seed;
         this.end = end;
         crowds = Math.clamp(Math.round(reach / 2.4), 2, 6);
         leapers = Arrays.stream(Species.values())
                 .filter(fish -> fish.island == island && fish.rarity == Rarity.ZWYKLA && !fish.flat && fish.tail >= 7)
-                .limit(LEAPERS)
+                .limit(sleepy ? 0 : LEAPERS)
                 .toList();
         for (int part = 0; part < crowds; part++) {
             roles.add(new Act.Role("ryby_srebrne_" + (1 + part % 2), 5, 1.4f, 9));

@@ -59,10 +59,10 @@ final class RodWindow extends TackleWindow {
     private void numbers(WindowArt art) {
         plate(art, RodShelf.brief(chosen), chosen.island.colour);
         Rod now = journal.rod;
-        Shelf.trait(art, 50, "Szybkość", chosen.speed, now.speed, 65);
-        Shelf.trait(art, 59, "Szczęście", chosen.luck, now.luck, 60);
-        Shelf.trait(art, 69, "Kontrola", chosen.control, now.control, 45);
-        row(art, 78, "Udźwig", RodShelf.carries(chosen), Shelf.than(chosen.carries, now.carries));
+        Shelf.might(art, 50, chosen.might, now.might, Rod.LEWIATANA.might);
+        Shelf.trait(art, 59, "Kontrola", chosen.control, now.control, 45);
+        Shelf.trait(art, 69, "Szybkość", chosen.speed, now.speed, 65);
+        Shelf.trait(art, 78, "Szczęście", chosen.luck, now.luck, 60);
         if (chosen.power == Power.BRAK) {
             words(art, "", "Zwykła wędka. Bez mocy, ale ryby i tak biorą.");
         } else {

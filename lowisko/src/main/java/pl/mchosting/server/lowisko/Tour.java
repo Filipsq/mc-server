@@ -13,10 +13,10 @@ final class Tour {
     enum Goal {
         /** Nowhere: it is done right here. */
         HERE(null, null),
-        /** The host, who has a place in the port too. */
-        HOST(Isle.Role.GOSPODARZ, "Gospodarz"),
-        /** The gate on the sea that leads to the settlements. */
-        GATE(null, null),
+        /** The portal on the pier of the port that leads to the settlement. */
+        PORTAL(null, "Portal"),
+        /** Back to that pier in the boat. */
+        PIER(null, null),
         /** The post in front of the own plot. */
         PLOT(null, "Tabliczka"),
         /** The glass of the own aquarium. */
@@ -72,7 +72,7 @@ final class Tour {
     enum Lies {
         /** The captain steers it wherever they like. */
         FREE,
-        /** The lights lead it to its berth. */
+        /** It goes back to its berth by itself. */
         LED,
         MOORED
     }
@@ -97,7 +97,7 @@ final class Tour {
      * @param abroad in a settlement where others live: the own plot is in another one
      * @param athome in front of the own plot
      * @param builds the own house is still growing
-     * @param near right in front of the one who has to be met
+     * @param near right in front of the one who has to be met or of the portal, or so near to the pier that one can step out there
      * @param waters whether the fish of the port live here
      * @param since ticks since the step began; while a window is open, since there is nothing left to click in it
      */
@@ -258,13 +258,15 @@ final class Tour {
         if (!now.settlement()) {
             if (now.aboard()) {
                 return Cue.to(
-                        Goal.GATE,
+                        Goal.PIER,
                         view.since < INTRO
                                 ? "Odbierz swój dom w osadzie!"
-                                : (view.guest ? "Płyńcie" : "Płyń") + " do bramy „Osada graczy”");
+                                : view.near
+                                        ? "Naciśnij Shift i wysiądź"
+                                        : (view.guest ? "Płyńcie" : "Płyń") + " do pomostu w Porcie");
             }
             return now.port()
-                    ? Cue.to(Goal.HOST, view.near ? "Kliknij Gospodarza" : "Idź do Gospodarza po dom")
+                    ? Cue.to(Goal.PORTAL, view.near ? "Wejdź w portal" : "Idź do portalu „Osada graczy”")
                     : board(view);
         }
         return ashore(view)
@@ -324,14 +326,12 @@ final class Tour {
     /** Out of the settlement. */
     private static Cue leave(View view) {
         if (view.now.aboard()) {
-            return view.now.settlement() && !view.guest
-                    ? Cue.to(Goal.OUT, "Trzymaj W i płyń za strzałkami")
-                    : toSea(view);
+            return view.now.settlement() && !view.guest ? Cue.to(Goal.OUT, "Trzymaj W, tam jest morze!") : toSea(view);
         }
         if (!view.now.settlement()) {
             return board(view);
         }
-        // From everywhere there a click with the boat leads to the berth, and nobody has to walk.
+        // From everywhere there a click with the boat leads to where it lies, and nobody has to walk.
         return view.own == Own.NEAR || view.own == Own.RISES
                 ? board(view)
                 : view.hand == Hotbar.BOAT
@@ -416,7 +416,7 @@ final class Tour {
         }
         return Optional.of(
                 switch (view.lies) {
-                    case LED -> Cue.here("Płyń za zielonymi światłami");
+                    case LED -> Cue.here("Łódka wraca pod Twój dom");
                     case MOORED -> Cue.here("Naciśnij Shift i wysiądź");
                     case FREE ->
                         view.hand == Hotbar.BOAT
