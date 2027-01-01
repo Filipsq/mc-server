@@ -118,8 +118,7 @@ final class Creel implements Part, Listener {
 
     /** Whether there is somebody who opens what is behind it. */
     private boolean there(Locker place) {
-        return place != Locker.SHOP && place != Locker.CLOTHES
-                || game.getServer().getPluginManager().isPluginEnabled(SHOP);
+        return place != Locker.SHOP || game.getServer().getPluginManager().isPluginEnabled(SHOP);
     }
 
     private static void fish(Journal journal, Shown now) {
@@ -164,7 +163,6 @@ final class Creel implements Part, Listener {
             case NEXT_BOAT -> Material.OAK_BOAT;
             case ALBUM -> Material.BOOK;
             case TREE -> Material.TUBE_CORAL;
-            case CLOTHES -> Material.LEATHER_CHESTPLATE;
             // The same as in the hub and in all other games.
             case SHOP -> Material.EMERALD;
             case LURE -> Material.BREAD;
@@ -272,7 +270,6 @@ final class Creel implements Part, Listener {
 
     private void open(Player player, Journal journal, Locker place) {
         switch (place) {
-            case CLOTHES -> player.performCommand("kosmetyki garderoba");
             case SHOP -> player.performCommand("kosmetyki");
             case BAG -> new NetWindow(game, player, journal, Counter.BAG, 0).open();
             case NEXT_ROD ->
