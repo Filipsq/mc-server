@@ -98,5 +98,7 @@ class PortViewTest {
                 }
             }
         }
+        // And the head of the pier with the mooring posts before it.
+        assertTrue((Pier.HEAD_WEST - 7) >> 4 >= Refit.WEST && -15 >> 4 >= Refit.FIRST && 15 >> 4 <= Refit.LAST);
     }
 }

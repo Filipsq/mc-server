@@ -20,10 +20,10 @@ final class Harbour implements Isle {
     /** The planks of the pier; players stand on top of them. */
     static final int DECK = SEA + 1;
 
-    /** Where players arrive: at the end of the pier, so that already their first cast lands in the water. */
+    /** Where players arrive: at the end of the pier beside the portal, so that already their first cast lands in the water. */
     static final double START_X = -37.5;
 
-    static final double START_Z = 0.5;
+    static final double START_Z = -5.5;
     static final float START_YAW = 90;
 
     /** So far around that place players arrive, in blocks. */
@@ -31,7 +31,7 @@ final class Harbour implements Isle {
 
     /** Places by the water with an open view; the yaw is the way to cast. */
     static final List<Place> FISHING = List.of(
-            new Place("end of the pier", -39.5, DECK + 1, 0.5, 90),
+            new Place("end of the pier", -39.5, DECK + 1, -5.5, 90),
             new Place("north side of the pier", -18.5, DECK + 1, -2.5, 180),
             new Place("rocks under the lighthouse", 9.5, DECK + 1, -38.5, 135),
             new Place("small jetty", -3.5, DECK + 1, 36.5, 90),
