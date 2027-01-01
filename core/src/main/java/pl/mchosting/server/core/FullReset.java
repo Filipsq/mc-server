@@ -195,13 +195,13 @@ final class FullReset {
         }
         return switch (request.order()) {
             case TRIAL -> trial();
-            case RESET -> reset(today, copies.resolve(stamp + BEFORE_RESET));
+            case RESET -> reset(today, request.byOwner(), copies.resolve(stamp + BEFORE_RESET));
             case UNDO -> undo(today, copies.resolve(stamp + BEFORE_UNDO));
         };
     }
 
     private Outcome trial() throws IOException, Refusal {
-        ResetSurvey survey = checked();
+        ResetSurvey survey = checked(false);
         return new Outcome(
                 Result.OK,
                 "Próba: niczego nie zmieniłem. Tyle plików zmieniłby reset: "
@@ -209,14 +209,11 @@ final class FullReset {
                 survey.summary());
     }
 
-    private Outcome reset(LocalDate today, Path copy) throws IOException, Refusal {
-        Optional<Path> last = lastCopy();
-        if (last.isPresent() && isReset(last.get()) && day(last.get()).equals(today)) {
-            throw new Refusal("dziś reset już był, a drugi skasowałby to, co gracze zrobili od tamtej pory");
-        }
-        ResetSurvey survey = checked();
+    private Outcome reset(LocalDate today, boolean byOwner, Path copy) throws IOException, Refusal {
+        refuseSecond(today);
+        ResetSurvey survey = checked(byOwner);
         replace(survey.changes(), copy, () -> {
-            ResetSurvey after = ResetSurvey.of(places, plans, plugins);
+            ResetSurvey after = ResetSurvey.of(places, plans, plugins, byOwner);
             if (!after.changes().isEmpty() || !after.problems().isEmpty()) {
                 throw new IOException("after the reset there is still something to reset: "
                         + after.changes().keySet() + " " + after.problems());
@@ -228,9 +225,16 @@ final class FullReset {
                 survey.summary());
     }
 
+    private void refuseSecond(LocalDate today) throws IOException, Refusal {
+        Optional<Path> last = lastCopy();
+        if (last.isPresent() && isReset(last.get()) && day(last.get()).equals(today)) {
+            throw new Refusal("dziś reset już był, a drugi skasowałby to, co gracze zrobili od tamtej pory");
+        }
+    }
+
     /** What the reset would do right now, when nothing stands in its way. */
-    private ResetSurvey checked() throws IOException, Refusal {
-        ResetSurvey survey = ResetSurvey.of(places, plans, plugins);
+    private ResetSurvey checked(boolean byOwner) throws IOException, Refusal {
+        ResetSurvey survey = ResetSurvey.of(places, plans, plugins, byOwner);
         List<String> problems = new ArrayList<>(survey.problems());
         problems.addAll(inMemory(survey.changes()));
         if (!problems.isEmpty()) {
@@ -253,15 +257,10 @@ final class FullReset {
      * two cannot be mixed. Things bought since then are up to the {@link ResetPlan.Undo} of the plans.
      */
     private Outcome undo(LocalDate today, Path copy) throws IOException, Refusal {
-        Path last = lastCopy()
-                .filter(FullReset::isReset)
-                .orElseThrow(() -> new Refusal("nie ma resetu, który można by cofnąć"));
-        if (day(last).isBefore(today.minusDays(DAYS_TO_UNDO))) {
-            throw new Refusal("reset był " + day(last) + ", czyli ponad " + DAYS_TO_UNDO + " dni temu");
-        }
+        Path last = copyToUndo(today);
         Map<String, Optional<byte[]>> saved = ResetCopy.read(last);
         // Unlike before a reset, a file nobody knows is no reason to stop: it just stays.
-        ResetSurvey survey = ResetSurvey.of(places, plans, plugins);
+        ResetSurvey survey = ResetSurvey.of(places, plans, plugins, true);
         ResetUndo back = ResetUndo.of(places, plans, saved);
         Map<String, Optional<byte[]>> changes = new TreeMap<>(survey.changes());
         changes.putAll(back.changes());
@@ -276,6 +275,54 @@ final class FullReset {
                 Result.OK,
                 "Reset cofnięty. Przywrócone pliki: " + saved.size() + ", z kopii " + last.getFileName(),
                 lines);
+    }
+
+    private Path copyToUndo(LocalDate today) throws IOException, Refusal {
+        Path last = lastCopy()
+                .filter(FullReset::isReset)
+                .orElseThrow(() -> new Refusal("nie ma resetu, który można by cofnąć"));
+        if (day(last).isBefore(today.minusDays(DAYS_TO_UNDO))) {
+            throw new Refusal("reset był " + day(last) + ", czyli ponad " + DAYS_TO_UNDO + " dni temu");
+        }
+        return last;
+    }
+
+    /** What the owner has to know before agreeing in the game; not ok when it would be refused anyway. */
+    record Preview(boolean ok, String headline, List<String> lines) {}
+
+    /**
+     * Looks while the server runs whether the owner's request would be refused, and what it would do.
+     * Reads only. The worlds are in memory now, but not any more when the request is carried out.
+     */
+    Preview preview(ResetRequest.Order order) {
+        LocalDate today = LocalDate.now(clock);
+        try {
+            if (order == ResetRequest.Order.UNDO) {
+                return new Preview(true, "Wróci wszystko sprzed resetu z " + day(copyToUndo(today)), List.of());
+            }
+            refuseSecond(today);
+            ResetSurvey survey = ResetSurvey.of(places, plans, plugins, true);
+            if (!survey.problems().isEmpty()) {
+                return new Preview(
+                        false,
+                        "Nie da się teraz zrobić resetu",
+                        survey.problems().stream().map(FullReset::masked).toList());
+            }
+            return new Preview(
+                    true,
+                    "Pliki do wyczyszczenia: " + survey.changes().size(),
+                    survey.losses().stream().map(FullReset::masked).toList());
+        } catch (Refusal e) {
+            return new Preview(false, "Nie da się teraz: " + e.getMessage(), List.of());
+        } catch (IOException | RuntimeException e) {
+            return new Preview(
+                    false, "Nie udało się sprawdzić zapisów (" + e.getClass().getSimpleName() + ")", List.of());
+        }
+    }
+
+    /** Leaves the request for the next start of the server. */
+    static void ask(Path folder, ResetRequest request) throws IOException {
+        ResetPlaces.write(folder.resolve(REQUEST), request.write().getBytes(StandardCharsets.UTF_8));
     }
 
     @FunctionalInterface

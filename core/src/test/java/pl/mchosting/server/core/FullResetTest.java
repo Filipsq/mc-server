@@ -15,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
@@ -122,6 +123,57 @@ class FullResetTest {
 
         expect(REFUSED, run("reset", "2027-01-30", Instant.parse("2027-01-30T12:00:00Z")));
         expect(REFUSED, run("reset", "2027-01-31", Instant.parse("2027-02-14T12:00:00Z")));
+        assertEquals(before, everything());
+    }
+
+    @Test
+    void theOwnerMayResetBeforeTheDayAndLoseWhatOthersMayNot() throws IOException {
+        Instant now = Instant.parse("2027-01-02T12:00:00Z");
+        LocalDate today = LocalDate.of(2027, 1, 2);
+        plan.unlessOwnerAgrees(() -> Optional.of("konkurs trwa"));
+        Map<String, String> before = everything();
+
+        // Without the owner neither a trial nor the planned reset goes past it.
+        FullReset.Outcome trial = run("proba", "2027-01-02", now);
+        expect(REFUSED, trial);
+        assertTrue(says(trial, "konkurs trwa"), trial.toString());
+        expect(REFUSED, run("reset", "2027-01-31", RESET_DAY));
+        assertEquals(before, everything());
+
+        FullReset.Preview preview = reset(now).preview(ResetRequest.Order.RESET);
+        assertTrue(preview.ok(), preview.toString());
+        assertEquals(List.of("MchostingGra: konkurs trwa"), preview.lines());
+        assertFalse(reset(now).preview(ResetRequest.Order.UNDO).ok());
+        assertEquals(before, everything());
+
+        FullReset.ask(core, new ResetRequest(ResetRequest.Order.RESET, today, true));
+        FullReset.Outcome outcome = reset(now).run();
+        expect(OK, outcome);
+        assertTrue(says(outcome, "Za zgodą Właściciela: MchostingGra: konkurs trwa"), outcome.toString());
+        assertEquals("0", profile().get("xp"));
+        assertEquals("300", profile().get("mcoins"));
+        assertFalse(reset(now).preview(ResetRequest.Order.RESET).ok());
+        assertTrue(reset(now).preview(ResetRequest.Order.UNDO).ok());
+
+        FullReset.ask(core, new ResetRequest(ResetRequest.Order.UNDO, today, true));
+        expect(OK, reset(now.plusSeconds(60)).run());
+        assertEquals("900", profile().get("xp"));
+        assertEquals("Ala=10", Files.readString(game.resolve("wyniki.txt")));
+    }
+
+    @Test
+    void theOwnerCannotForceAResetThatWouldLoseSomethingUnknown() throws IOException {
+        write(game.resolve("nowe.yml"), "a: 1");
+        Instant now = Instant.parse("2027-01-02T12:00:00Z");
+        Map<String, String> before = everything();
+
+        assertFalse(reset(now).preview(ResetRequest.Order.RESET).ok());
+        FullReset.ask(core, new ResetRequest(ResetRequest.Order.RESET, LocalDate.of(2027, 1, 2), true));
+        expect(REFUSED, reset(now).run());
+        assertEquals(before, everything());
+        // Forgotten until another day, it does nothing either.
+        FullReset.ask(core, new ResetRequest(ResetRequest.Order.RESET, LocalDate.of(2027, 1, 1), true));
+        expect(REFUSED, reset(now).run());
         assertEquals(before, everything());
     }
 

@@ -68,8 +68,11 @@ public final class CorePlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, this::autosave, AUTOSAVE_TICKS, AUTOSAVE_TICKS);
         startMcoinDelivery();
         getServer().getScheduler().runTaskTimer(this, this::playtimeMinute, MINUTE_TICKS, MINUTE_TICKS);
+        ResetCommand reset = new ResetCommand(this);
+        getServer().getPluginManager().registerEvents(reset, this);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             event.registrar().register(ProfileCommand.create(profiles), "Pokazuje Twój poziom konta");
+            event.registrar().register(reset.create(), "Pełny reset wszystkich trybów (tylko Właściciel)");
             event.registrar().register(AccountAdminCommand.create(profiles), "Konto gracza (dla obsługi)");
         });
     }

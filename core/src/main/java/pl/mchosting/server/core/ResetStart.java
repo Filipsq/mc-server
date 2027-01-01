@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
@@ -43,6 +44,9 @@ final class ResetStart {
     /** The panel gives only the last 200 lines of the console, and all of this has to be among them. */
     private static final int MOST_LINES = 100;
 
+    /** Only touched on the main thread. */
+    private static FullReset.Outcome last;
+
     private ResetStart() {}
 
     /**
@@ -59,26 +63,8 @@ final class ResetStart {
             return true;
         }
         plugin.getLogger().warning("[Reset] Zaczynam, start serwera chwilę poczeka");
-        Path plugins =
-                plugin.getServer().getPluginsFolder().toPath().toAbsolutePath().normalize();
-        FullReset.Outcome outcome = new FullReset(
-                        new ResetPlaces(
-                                plugins,
-                                plugin.getServer()
-                                        .getLevelDirectory()
-                                        .toAbsolutePath()
-                                        .normalize()),
-                        folder.toAbsolutePath().normalize(),
-                        plugin.getServer().getServicesManager().getRegistrations(ResetPlan.class).stream()
-                                .map(RegisteredServiceProvider::getProvider)
-                                .toList(),
-                        ourPlugins(plugins),
-                        plugin.getServer().getWorlds().stream()
-                                .map(World::getWorldPath)
-                                .map(path -> path.toAbsolutePath().normalize())
-                                .collect(Collectors.toSet()),
-                        clock())
-                .run();
+        FullReset.Outcome outcome = reset(plugin).get().run();
+        last = outcome;
         plugin.getLogger().warning("[Reset] " + outcome.headline());
         if (outcome.result() == FullReset.Result.BROKEN) {
             show(plugin, outcome);
@@ -87,6 +73,29 @@ final class ResetStart {
         }
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> show(plugin, outcome), REPEAT_TICKS);
         return true;
+    }
+
+    /** What this start of the server did, when somebody had asked for something. */
+    static Optional<FullReset.Outcome> last() {
+        return Optional.ofNullable(last);
+    }
+
+    /** Asks the server on the main thread; the disk is only read by what comes back, on any thread. */
+    static Supplier<FullReset> reset(JavaPlugin plugin) {
+        Path folder = plugin.getDataPath();
+        Path plugins =
+                plugin.getServer().getPluginsFolder().toPath().toAbsolutePath().normalize();
+        ResetPlaces places = new ResetPlaces(
+                plugins, plugin.getServer().getLevelDirectory().toAbsolutePath().normalize());
+        List<ResetPlan> plans = plugin.getServer().getServicesManager().getRegistrations(ResetPlan.class).stream()
+                .map(RegisteredServiceProvider::getProvider)
+                .toList();
+        Set<Path> loaded = plugin.getServer().getWorlds().stream()
+                .map(World::getWorldPath)
+                .map(path -> path.toAbsolutePath().normalize())
+                .collect(Collectors.toSet());
+        return () ->
+                new FullReset(places, folder.toAbsolutePath().normalize(), plans, ourPlugins(plugins), loaded, clock());
     }
 
     private static void show(JavaPlugin plugin, FullReset.Outcome outcome) {
@@ -139,7 +148,7 @@ final class ResetStart {
         }
     }
 
-    private static Clock clock() {
+    static Clock clock() {
         Clock real = Clock.system(WARSAW);
         String pretended = System.getProperty(PRETENDED_DAY);
         if (pretended == null) {

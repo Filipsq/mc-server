@@ -15,6 +15,9 @@ final class Permissions {
     static final String FLY = "mchosting.rangi.fly";
 
     static final String CORE_ADMIN = "mchosting.core.admin";
+    /** {@code /pelnyreset}: takes everybody's progress away, so nobody but Owners has it, not even operators. */
+    static final String FULL_RESET = "mchosting.core.reset";
+
     static final String HUB_ADMIN = "mchosting.hub.admin";
     static final String HUB_BUILD = "mchosting.hub.build";
     static final String LEGENDY_GALLERY = "mchosting.legendy.galeria";

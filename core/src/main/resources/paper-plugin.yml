@@ -8,6 +8,9 @@ permissions:
   mchosting.core.admin:
     description: Podgląd i zmiana kont graczy (/konto)
     default: op
+  mchosting.core.reset:
+    description: Pełny reset wszystkich trybów (/pelnyreset), tylko ranga Właściciel
+    default: false
   mchosting.budowa.wejscie:
     description: Wchodzenie do gier, które są jeszcze w budowie
     default: op

@@ -33,7 +33,7 @@ final class LowyReset {
 
     static ResetPlan plan(Path folder) {
         return new ResetPlan("MchostingLowy")
-                .unless(() -> contestWithoutResult(folder.resolve(LowyRace.FILE)))
+                .unlessOwnerAgrees(() -> contestWithoutResult(folder.resolve(LowyRace.FILE)))
                 .editFiles(
                         "gracze/*.properties",
                         "zapisy łowców (klasy, dodatki, ślady, klucze i dopalacze zostają)",
@@ -56,8 +56,8 @@ final class LowyReset {
         } catch (IOException e) {
             return Optional.of(LowyRace.FILE + " nie da się odczytać");
         }
-        return Optional.of("w " + LowyRace.FILE + " nie ma zwycięzcy konkursu o Premium do 15 stycznia (linia "
-                + LAST_CONTEST + "…)");
+        return Optional.of("konkurs o Premium do 15 stycznia nie ma jeszcze zwycięzcy w " + LowyRace.FILE
+                + ", a reset zeruje monety, które się w nim liczą");
     }
 
     /** The hunter of before the reset. It took nothing that was bought, so the save of now knows all of that better. */

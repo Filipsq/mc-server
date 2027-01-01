@@ -52,6 +52,7 @@ final class ResetSurvey {
     private final Map<String, Optional<byte[]>> changes = new TreeMap<>();
     private final Set<String> problems = new TreeSet<>();
     private final Set<String> details = new TreeSet<>();
+    private final Set<String> losses = new TreeSet<>();
     private final Set<String> notes = new TreeSet<>();
     private final Map<String, Count> counts = new LinkedHashMap<>();
     private int players;
@@ -61,10 +62,19 @@ final class ResetSurvey {
         this.plans = plans;
     }
 
-    /** @param plugins the plugins of ours whose jars are on the server: each has to have a plan */
-    static ResetSurvey of(ResetPlaces places, Collection<ResetPlan> plans, Set<String> plugins) throws IOException {
+    /**
+     * @param plugins the plugins of ours whose jars are on the server: each has to have a plan
+     * @param ownerAgrees whether the owner agreed to the {@link ResetPlan#losses}; otherwise they are problems
+     */
+    static ResetSurvey of(ResetPlaces places, Collection<ResetPlan> plans, Set<String> plugins, boolean ownerAgrees)
+            throws IOException {
         ResetSurvey survey = new ResetSurvey(places, plans);
         survey.plans(plugins);
+        for (ResetPlan plan : plans) {
+            for (String loss : plan.losses()) {
+                (ownerAgrees ? survey.losses : survey.problems).add(plan.plugin() + ": " + loss);
+            }
+        }
         for (ResetPlan plan : plans) {
             survey.folder(plan);
         }
@@ -82,6 +92,11 @@ final class ResetSurvey {
     /** Why the reset cannot start, in Polish. */
     List<String> problems() {
         return List.copyOf(problems);
+    }
+
+    /** What the owner agreed to lose, in Polish. */
+    List<String> losses() {
+        return List.copyOf(losses);
     }
 
     /** More about the problems, for the report on the server only: it can hold what players wrote. */
@@ -110,6 +125,7 @@ final class ResetSurvey {
         });
         lines.add("Zapisy graczy w świecie: " + players);
         lines.addAll(notes);
+        losses.forEach(loss -> lines.add("Za zgodą Właściciela: " + loss));
         return lines;
     }
 
