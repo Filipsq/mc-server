@@ -173,24 +173,28 @@ def sheet(middle, edge, lying=False):
     return light(alpha + speck)
 
 
-def frame(edge, wide=1.6, high=1.05, n=128):
-    """Dims what is beyond the stage, on screens that see more than usual: clear in the middle, and evenly dark from
-    before its border on (StageScript.FRAME_WIDE, FRAME_HIGH: how much of the picture it covers)."""
+# How much of the view the frame's picture covers to the side and up, and how far its border is drawn out.
+FRAME, FRAME_ENDS = (2.25, 1.55), (5.2, 2.5)
+
+
+def frame(edge, n=128):
+    """Dims what is beyond the stage, for screens that see more than usual: clear where the eggs are, darker and darker
+    around them and evenly dark from before its border on."""
     u, v, _, _ = grid(n)
-    far = np.hypot(np.clip((np.abs(u) * wide - 1.15) / .38, 0, None), np.clip((np.abs(v) * high - .7) / .3, 0, None))
-    return light(edge * smooth(far, 0, 1))
+    return light(edge * smooth(np.hypot(u * FRAME[0] / 1.25, v * FRAME[1] / .85), .85, 1.75))
 
 
-def endless(name, texture, wide, high, side="south"):
-    """A flat picture whose border is drawn out to the sides and up (the frame down as well) as far as
-    a model may reach. The pieces share their corners, so there is no gap between them."""
-    across = ((-16, 8 - wide, 0, .05), (8 - wide, 8 + wide, 0, 16), (8 + wide, 32, 15.95, 16))
+def endless(name, texture, side="south", half=(6, 6), ends=(24, 24), down=False):
+    """A flat picture whose border is drawn out to the sides, and up and down when it stands, so that no screen
+    sees where it ends. The pieces share their corners, so there is no gap between them."""
+    wide, high = half
+    across = ((8 - ends[0], 8 - wide, 0, .05), (8 - wide, 8 + wide, 0, 16), (8 + wide, 8 + ends[0], 15.95, 16))
     if side == "up":
         rows = ((8 - high, 8 + high, 0, 16),)
     else:
-        rows = ((8 + high, 32, 0, .05), (8 - high, 8 + high, 0, 16))
-        if name.startswith("rama"):
-            rows += ((-16, 8 - high, 15.95, 16),)
+        rows = ((8 + high, 8 + ends[1], 0, .05), (8 - high, 8 + high, 0, 16))
+        if down:
+            rows += ((8 - ends[1], 8 - high, 15.95, 16),)
     parts = []
     for x0, x1, u0, u1 in across:
         for a0, a1, v0, v1 in rows:
@@ -942,13 +946,14 @@ def build(g, only=None):
             write(g, "krag%d" % i, plane("krag%d" % i, "runy%d" % i), tint=True)
         for name, (middle, edge) in SHEETS.items():
             picture(name, sheet(middle, edge))
-            write(g, name, endless(name, name, 6, 6), tint=True)
+            write(g, name, endless(name, name), tint=True)
             low = name.replace("zaslona", "cien_ziemi")     # the same over the ground around the stage
             picture(low, sheet(middle, edge, lying=True))
-            write(g, low, endless(low, low, 6, 16, side="up"), tint=True)
+            write(g, low, endless(low, low, "up", (6, 16)), tint=True)
             round_it = name.replace("zaslona", "rama")      # before the eyes, where the screen is wider than the stage
             picture(round_it, frame(edge))
-            write(g, round_it, endless(round_it, round_it, 6, 6), tint=True)
+            write(g, round_it, endless(
+                round_it, round_it, half=(10, 10), ends=[10 * e / f for e, f in zip(FRAME_ENDS, FRAME)], down=True), tint=True)
         for name, draw in STONES.items():
             picture(name, draw())
         floor = dais()

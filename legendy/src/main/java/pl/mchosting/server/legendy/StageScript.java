@@ -30,8 +30,14 @@ final class StageScript {
      */
     static final float ENDLESS = 16 / 6f;
 
-    /** How far away the frame round the stage is, and how much of the view its picture covers (legendy_scena.py: frame). */
-    static final float FRAME = 1.25f, FRAME_WIDE = 1.6f, FRAME_HIGH = 1.05f;
+    /**
+     * How far away the frame round the stage is, and how much of the view its picture covers (legendy_scena.py: FRAME).
+     * The game draws what is farther first, piece by piece and by their middles. Were the frame farther away, the drawn
+     * out parts of it would come before the ground and hide it.
+     */
+    static final float FRAME = .6f, FRAME_WIDE = 2.25f, FRAME_HIGH = 1.55f;
+
+    static final String FRAME_NAME = PATH + "rama";
 
     private static final int WHITE = 0xFFFFFF, WARM = 0xFFF3C4;
     /** Colours of the plates and lights of the ranks (legendy_scena.py: RANKS). */
@@ -139,16 +145,18 @@ final class StageScript {
         StagePose round = new StagePose(
                 view.point(0, 0, FRAME),
                 view.facing(),
-                new Vector3f(ENDLESS * FRAME * FRAME_WIDE, ENDLESS * FRAME * FRAME_HIGH, 1),
+                new Vector3f(1.6f * FRAME * FRAME_WIDE, 1.6f * FRAME * FRAME_HIGH, 1),
                 new Quaternionf());
         for (StagePose place : List.of(wall, low, round)) {
-            String name = PATH + (place == low ? "cien_ziemi" : place == round ? "rama" : "zaslona");
+            String name = place == round ? FRAME_NAME : PATH + (place == low ? "cien_ziemi" : "zaslona");
+            // All round the violet one would be too bright.
+            int dye = place == round && ultimate ? 0x1C1050 : tint;
             props.add(new StageProp(
                     0,
                     end + 1,
                     t -> t >= burst - 1 && t < burst + 7
                             ? new StageProp.Model(name + (t < burst + 3 ? 2 : t < burst + 5 ? 1 : 0), haze)
-                            : new StageProp.Model(name + veil(t), tint),
+                            : new StageProp.Model(name + veil(t), dye),
                     t -> place));
         }
         Vector3f floor = new Vector3f(0, -layout.floor(), -layout.middle());
