@@ -72,7 +72,7 @@ final class DoorwayTest {
         double[] pier = Portals.PIER.door().front(1);
         assertEquals(Portals.PIER.door().x() + 1, pier[0], 1e-9);
         assertEquals(0.5, pier[1], 1e-9, "straight along the middle of the pier");
-        assertTrue(Portals.PIER.door().entered(-38.9, 0.5, -39.1, 0.5), "whoever walks on along the pier goes through");
+        assertTrue(Portals.PIER.door().entered(-37.5, 0.5, -38.9, 0.5), "whoever walks on along the pier goes through");
     }
 
     /** There is firm ground before it and in it, and whoever comes back to the port does not stand in it. */
