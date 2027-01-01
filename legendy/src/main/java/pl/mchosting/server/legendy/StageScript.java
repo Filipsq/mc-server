@@ -23,6 +23,22 @@ final class StageScript {
     private static final int SEEN = 22;
 
     static final String PATH = "legendy/scena/";
+
+    /**
+     * The sheets that dim the world have their borders drawn out, so that no screen and no field of view sees where they
+     * end: only this part of the model is the picture itself (legendy_scena.py: endless).
+     */
+    static final float ENDLESS = 16 / 6f;
+
+    /**
+     * How far away the frame round the stage is, and how much of the view its picture covers (legendy_scena.py: FRAME).
+     * The game draws what is farther first, piece by piece and by their middles. Were the frame farther away, the drawn
+     * out parts of it would come before the ground and hide it.
+     */
+    static final float FRAME = .6f, FRAME_WIDE = 2.25f, FRAME_HIGH = 1.55f;
+
+    static final String FRAME_NAME = PATH + "rama";
+
     private static final int WHITE = 0xFFFFFF, WARM = 0xFFF3C4;
     /** Colours of the plates and lights of the ranks (legendy_scena.py: RANKS). */
     static final int[] RANK = {0xDDE6F5, 0x7DF58C, 0x63E6F7, 0xC08BFF, 0xFFC83D, 0xFF6B6B, 0xFF7AD1, 0xFFD86B};
@@ -117,22 +133,30 @@ final class StageScript {
         StagePose wall = new StagePose(
                 view.point(0, foot + high / 2, back),
                 view.facing(),
-                new Vector3f(back * 1.9f, back * high / 2, 1),
+                new Vector3f(ENDLESS * back * 1.9f, ENDLESS * back * high / 2, 1),
                 new Quaternionf());
         float behind = -view.point(0, foot, back).z;
         StagePose low = new StagePose(
                 new Vector3f(0, ground, -behind / 2),
                 new Quaternionf(),
-                new Vector3f(back * 1.9f, 1, behind / 2),
+                new Vector3f(ENDLESS * back * 1.9f, 1, behind / 2),
                 new Quaternionf());
-        for (StagePose place : List.of(wall, low)) {
-            String name = PATH + (place == low ? "cien_ziemi" : "zaslona");
+        // Beyond the stage there may be something nearer than the veil, so there it is dark right before the eyes too.
+        StagePose round = new StagePose(
+                view.point(0, 0, FRAME),
+                view.facing(),
+                new Vector3f(1.6f * FRAME * FRAME_WIDE, 1.6f * FRAME * FRAME_HIGH, 1),
+                new Quaternionf());
+        for (StagePose place : List.of(wall, low, round)) {
+            String name = place == round ? FRAME_NAME : PATH + (place == low ? "cien_ziemi" : "zaslona");
+            // All round the violet one would be too bright.
+            int dye = place == round && ultimate ? 0x1C1050 : tint;
             props.add(new StageProp(
                     0,
                     end + 1,
                     t -> t >= burst - 1 && t < burst + 7
                             ? new StageProp.Model(name + (t < burst + 3 ? 2 : t < burst + 5 ? 1 : 0), haze)
-                            : new StageProp.Model(name + veil(t), tint),
+                            : new StageProp.Model(name + veil(t), dye),
                     t -> place));
         }
         Vector3f floor = new Vector3f(0, -layout.floor(), -layout.middle());
