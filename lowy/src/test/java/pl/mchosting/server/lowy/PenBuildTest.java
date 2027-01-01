@@ -86,6 +86,49 @@ class PenBuildTest {
         }
     }
 
+    /** Fails if the base has a block in this space; all in blocks from the base's corner and its floor. */
+    private static void assertClear(
+            Map<PenBuild.Cell, String> plan, double x, double y, double z, double width, double height, String what) {
+        for (int cx = (int) Math.floor(x - width / 2); cx <= (int) Math.floor(x + width / 2); cx++) {
+            for (int cy = (int) Math.floor(y + 0.01); cy <= (int) Math.floor(y + height); cy++) {
+                // Nothing in the words, and nothing between them and the plaza.
+                for (int cz = (int) Math.floor(z - 0.05); cz < PenBuild.DEPTH; cz++) {
+                    assertTrue(free(plan, cx, cy, cz), what + " in " + cx + " " + cy + " " + cz);
+                }
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @EnumSource(PenStyle.class)
+    void noSignIsInABlockOrBehindOne(PenStyle style) {
+        Map<PenBuild.Cell, String> plan = build(style);
+        Plot plot = Layout.plot(1);
+        for (Point foot : new Point[] {plot.targetSign(), plot.penSign()}) {
+            assertClear(
+                    plan,
+                    foot.x() - plot.minX(),
+                    foot.y() - Layout.STAND_Y,
+                    foot.z() - plot.penMinZ(),
+                    YardSign.WIDTH,
+                    YardSign.BOTTOM + YardSign.HEIGHT,
+                    "sign");
+        }
+        Point hint = plot.spotLabel();
+        assertClear(
+                plan, hint.x() - plot.minX(), hint.y() - Layout.STAND_Y, hint.z() - plot.penMinZ(), 2.9, 0.8, "hint");
+        // Five lines of ten blocks at most over the gate.
+        Point label = plot.label(style.labelY);
+        assertClear(
+                plan,
+                label.x() - plot.minX(),
+                label.y() - Layout.STAND_Y,
+                label.z() - plot.penMinZ(),
+                9.9,
+                2.5,
+                "label");
+    }
+
     @ParameterizedTest
     @EnumSource(PenStyle.class)
     void everyAnimalOfTheBestPenHasItsOwnSpot(PenStyle style) {

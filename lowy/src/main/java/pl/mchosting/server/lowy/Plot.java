@@ -47,11 +47,6 @@ record Plot(int index, int minX, int yardMinZ, int penMinZ, boolean opensNorth) 
         return yardMinZ + YARD_DEPTH / 2;
     }
 
-    /** Row of the yard next to the pen: the upgrade signs. */
-    int signZ() {
-        return opensNorth ? yardMaxZ() : yardMinZ;
-    }
-
     /** True if the spot is inside the pen or the yard. */
     boolean contains(double x, double z) {
         double minZ = Math.min(penMinZ, yardMinZ);
@@ -181,18 +176,23 @@ record Plot(int index, int minX, int yardMinZ, int penMinZ, boolean opensNorth) 
         return penMinZ + PEN_DEPTH / 2;
     }
 
-    /** Owner's name and income, {@code height} blocks above the floor over the gate. */
+    /** Owner's name and income, {@code height} blocks above the floor on the front of the gate. */
     Point label(int height) {
-        return new Point(minX + WIDTH / 2.0, Layout.STAND_Y + 1 + height, penMaxZ() + 0.5);
+        return new Point(minX + WIDTH / 2.0, Layout.STAND_Y + 1 + height, penMaxZ() + 1.1);
     }
 
-    /** The clickable sign for a better training target. */
+    /** What the gold block is for: over it, above the sign of the pen behind it, clear of the post before it. */
+    Point spotLabel() {
+        return new Point(minX + 2.6, Layout.STAND_Y + 3.5, trainingZ() + 0.5);
+    }
+
+    /** Foot of the sign for a better training target: beside the board, where the yard opens to the plaza. */
     Point targetSign() {
-        return new Point(minX + 3.5, Layout.STAND_Y + 1, signZ() + 0.5);
+        return new Point(minX + 12, Layout.STAND_Y + 1, yardMaxZ() + 0.6);
     }
 
-    /** The clickable sign for a bigger pen. */
+    /** Foot of the sign for a bigger pen: before the fence, left of the gate. */
     Point penSign() {
-        return new Point(minX + 7.5, Layout.STAND_Y + 1, signZ() + 0.5);
+        return new Point(minX + 3.5, Layout.STAND_Y + 1, yardMinZ + 0.2);
     }
 }
