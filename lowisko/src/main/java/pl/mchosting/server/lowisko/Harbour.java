@@ -58,10 +58,10 @@ final class Harbour implements Isle {
     @Override
     public List<Stand> stands() {
         return List.of(
-                new Stand(Role.RYBAK, Island.PORT, 15.5, DECK + 1, -6.5, 0),
+                new Stand(Role.RYBAK, Island.PORT, 15.5, DECK + 1, -7.5, 0),
                 new Stand(Role.WEDKARZ, Island.PORT, 17.5, DECK + 1, 8.5, 180),
-                new Stand(Role.KRONIKARZ, Island.PORT, 26.5, DECK + 1, 0.5, 90),
-                new Stand(Role.SZKUTNIK, Island.PORT, -18.5, DECK + 1, -1.5, 90));
+                new Stand(Role.KRONIKARZ, Island.PORT, 28.5, DECK + 1, 0.5, 90),
+                new Stand(Role.SZKUTNIK, Island.PORT, -0.5, DECK + 1, -9.5, 0));
     }
 
     @Override
