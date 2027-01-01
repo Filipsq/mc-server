@@ -15,7 +15,7 @@ record Haunt(Island island, int x, int y, int z) {
             new Haunt(Island.PORT, 63, 67, -15),
             new Haunt(Island.PORT, 33, 64, 41),
             new Haunt(Island.PORT, 24, 68, -34),
-            new Haunt(Island.PORT, -38, 64, -9),
+            new Haunt(Island.PORT, -36, 64, 6),
             new Haunt(Island.PORT, 32, 64, 7),
             new Haunt(Island.PORT, 52, 68, 26),
             new Haunt(Island.PORT, 7, 63, -22),

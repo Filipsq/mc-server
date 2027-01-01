@@ -8,6 +8,10 @@ final class Pier {
     static final int HEAD_SIDE = 10;
     static final int STEM_SIDE = 3;
     static final int ROOT = 8;
+
+    /** The middle of the low step at the edge, before the place where players arrive, and how far it reaches to both sides. */
+    private static final int STEP = -6;
+
     private static final int STEP_SIDE = 3;
 
     /** The middle of the two stalls beside the pier, and how far their sellers stand from the middle of it. */
@@ -46,9 +50,9 @@ final class Pier {
                 plan.set(x, DECK, z, rim ? edge : beam ? "dark_oak_planks" : "spruce_planks");
             }
         }
-        // A low step in the middle of the end: from here a cast clears the edge even when aimed down.
-        for (int z = -STEP_SIDE; z <= STEP_SIDE; z++) {
-            plan.set(HEAD_WEST, DECK, z, Plan.slab(z == 0 ? "dark_oak" : "spruce", false));
+        // A low step beside the portal: from here a cast clears the edge even when aimed down.
+        for (int z = STEP - STEP_SIDE; z <= STEP + STEP_SIDE; z++) {
+            plan.set(HEAD_WEST, DECK, z, Plan.slab(z == STEP ? "dark_oak" : "spruce", false));
         }
     }
 
@@ -68,12 +72,13 @@ final class Pier {
         lamp(plan, HEAD_EAST + 1, -STEM_SIDE - 1, 1);
         lamp(plan, HEAD_EAST + 1, STEM_SIDE + 1, -1);
         for (int z = -HEAD_SIDE; z <= HEAD_SIDE; z += 5) {
-            if (z != 0) {
+            // None before the place where players arrive: the first cast would hit it.
+            if (z != 0 && z != -5) {
                 plan.pile(HEAD_WEST - 1, z, DECK, PILE);
             }
         }
-        dolphin(plan, HEAD_WEST - 6, -8, -1);
-        dolphin(plan, HEAD_WEST - 6, 8, 1);
+        dolphin(plan, HEAD_WEST - 6, -14, -1);
+        dolphin(plan, HEAD_WEST - 6, 14, 1);
         for (int x = HEAD_WEST; x <= HEAD_EAST; x += 3) {
             plan.pile(x, -HEAD_SIDE - 1, DECK, PILE);
             plan.pile(x, HEAD_SIDE + 1, DECK, PILE);
@@ -85,7 +90,6 @@ final class Pier {
         ladder(plan, -37, -HEAD_SIDE - 2, "north");
         ladder(plan, -37, HEAD_SIDE + 2, "south");
         ladder(plan, HEAD_WEST - 2, 5, "west");
-        ladder(plan, HEAD_WEST - 2, -5, "west");
     }
 
     /** The pier is wider where it comes to the quay: the boat builder to one side, the keeper of the settlements to the other. */
@@ -130,11 +134,7 @@ final class Pier {
             plan.set(HEAD_EAST, DECK + 2, z, Plan.lantern(false));
         }
         plan.set(HEAD_EAST, DECK + 1, HEAD_SIDE - 2, "barrel[facing=west,open=false]");
-        // Low and warm things beside the place where players arrive; the middle stays free for casts and fish.
-        plan.set(HEAD_WEST, DECK + 1, -5, Plan.lantern(false));
-        plan.set(HEAD_WEST + 1, DECK + 1, -7, BARREL);
-        plan.set(HEAD_WEST, DECK + 1, -8, "composter[level=0]");
-        plan.set(HEAD_WEST, DECK + 2, -8, "cobweb");
+        // Low and warm things on the other side of the portal; where players arrive all stays free for casts and fish.
         plan.set(HEAD_WEST, DECK + 1, 5, Plan.lantern(false));
         plan.set(HEAD_WEST + 1, DECK + 1, 8, "barrel[facing=west,open=false]");
         plan.set(HEAD_WEST, DECK + 1, 7, BARREL);

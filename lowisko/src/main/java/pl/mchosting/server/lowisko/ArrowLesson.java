@@ -20,7 +20,7 @@ final class ArrowLesson extends Lesson {
             .orElseThrow();
 
     private static final List<Vector> TO_FISHERMAN =
-            List.of(new Vector(-36, PLANKS, 0.5), new Vector(8.5, PLANKS, 0.5), new Vector(14.5, PLANKS, -4.5));
+            List.of(new Vector(-34, PLANKS, 0.5), new Vector(8.5, PLANKS, 0.5), new Vector(14.5, PLANKS, -4.5));
 
     /** So near to the fisherman there are no arrows any more. */
     private static final double BESIDE = 5.2;
@@ -161,10 +161,10 @@ final class ArrowLesson extends Lesson {
         finder.forget();
         arrows.clear();
         switch (step) {
-            case 1 -> arrows.over(at(-46, 64.6, 0.5));
+            case 1 -> arrows.over(at(-46, 64.6, Harbour.START_Z));
             case 4 -> {
                 Isle.Stand seller = seller();
-                arrows.over(at(seller.x(), 68.6, seller.z() + 1.9));
+                arrows.over(Signs.above(game, seller));
                 if (inside || aboard) {
                     return; // the wayfinder leads there, or there is water between
                 }

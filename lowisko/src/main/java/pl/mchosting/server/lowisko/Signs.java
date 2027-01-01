@@ -48,6 +48,9 @@ final class Signs implements Part {
 
     static final double HIGH = 0.95 + WIDE + 0.2;
 
+    /** From there to the middle of the big arrow, which bobs up and down and is bigger from far away. */
+    private static final double POINTS = 1.7;
+
     /** It begins so high over the feet where there is no roof: over the name. Higher than the other it never hangs. */
     static final double LOW = 4;
 
@@ -143,6 +146,12 @@ final class Signs implements Part {
     /** Over the stalls of the port it hangs at their front edge, so that the roof does not hide it from whoever comes near. */
     private static double ahead(Isle.Stand stand) {
         return stand.island() == Island.PORT && !Lagoon.here(stand.x()) ? Booth.FRONT + 1.5 : 0;
+    }
+
+    /** Where the big arrow hangs that leads to somebody: over the stall and the sign, so that it covers neither. */
+    static Location above(LowiskoPlugin game, Isle.Stand stand) {
+        double up = over(stand, game.market()::solid) + HIGH + POINTS;
+        return new Location(game.getServer().getWorld(Sea.WORLD), x(stand), stand.y() + up, z(stand));
     }
 
     static double x(Isle.Stand stand) {
