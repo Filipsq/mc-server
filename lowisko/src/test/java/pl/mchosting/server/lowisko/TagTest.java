@@ -77,11 +77,11 @@ final class TagTest {
         assertEquals(Locker.STATS.slot - 2, Locker.NEXT_ROD.slot);
     }
 
-    /** What is in the hotbar is not there a second time, and the lowest row has no holes. */
+    /** What is in the hotbar is not there a second time, and the lowest row is two blocks of four with one free place between them. */
     @Test
     void nothingLiesThereTwice() {
         for (int slot = 27; slot <= Locker.LAST; slot++) {
-            assertTrue(Locker.at(slot).isPresent(), "slot " + slot);
+            assertEquals(slot != 31, Locker.at(slot).isPresent(), "slot " + slot);
         }
         for (int slot : List.of(Hotbar.ROD, Hotbar.BAIT, Hotbar.BOAT, Hotbar.BELL)) {
             assertTrue(Hotbar.opens(slot), "slot " + slot);

@@ -17,9 +17,8 @@ Po otwarciu ekwipunku widać wszystko, co gracz ma i czego używa. Najechanie my
 | Gdzie | Co tam leży |
 |---|---|
 | Pierwszy rząd | plecak, a obok osiem najcenniejszych ryb; klik pokazuje wszystkie, z ceną każdej |
-| Drugi rząd | sklep mcoin, nad statystykami |
-| Ostatni rząd, po lewej | przynęta na haczyku, trofeum i zwierzak z łódki (kto ich nie ma, widzi cień i czyta, skąd się biorą) |
-| Ostatni rząd, na środku | drzewko i strój z garderoby |
+| Drugi rząd | sklep mcoin z garderobą, nad statystykami |
+| Ostatni rząd, po lewej | przynęta na haczyku, trofeum i zwierzak z łódki (kto ich nie ma, widzi cień i czyta, skąd się biorą), drzewko |
 | Ostatni rząd, po prawej | następna wędka, następna łódka, statystyki i w samym rogu, nad drzwiami, album |
 
 - **Czy już wracać?** Przy następnej wędce i łódce jest cena, a niżej jedno z trzech: „Stać Cię!”, „Wracaj! Sprzedaj ryby i Cię stać.” albo ile muszelek jeszcze brakuje (`Goals`). To samo mówi tablica z boku, a gdy pierwszy raz na coś wystarczy, na środku ekranu pojawia się „Stać Cię!” (`Lookout`). Przy łódce kupowanej po części liczy się następna część.
@@ -28,7 +27,7 @@ Po otwarciu ekwipunku widać wszystko, co gracz ma i czego używa. Najechanie my
 - **Zmieniać można wszędzie, kupować u sprzedawcy.** W oknach otwartych z ekwipunku bierze się inną wędkę, łódkę albo przynętę, a przy nowych rzeczach jest napisane, kto je sprzedaje (`Counter`).
 - Drzewko świeci i pokazuje liczbę, gdy są punkty do wydania.
 - Gdy otwarte jest okno gry, rzeczy z ekwipunku na ten czas znikają, bo leżałyby na jego obrazku. Z rybą na żyłce nic się nie otwiera.
-- Strój i sklep mcoin otwierają komendy `/kosmetyki garderoba` i `/kosmetyki`. Bez pluginu kosmetyków tych dwóch miejsc nie ma.
+- Sklep mcoin otwiera `/kosmetyki`; strój zmienia się w nim przyciskiem „Garderoba”. Bez pluginu kosmetyków tego miejsca nie ma.
 - Po samouczku każdy dostaje raz napis „Twój ekwipunek!” z klawiszem. Kto zajrzał tam wcześniej sam, już go nie widzi (`Hint`).
 
 ## Samouczek nowego gracza
