@@ -47,7 +47,9 @@ class SignsTest {
                 for (double dx = -half; dx <= half; dx += half / 2) {
                     for (double dz = -half; dz <= half; dz += half / 2) {
                         double y = stand.y() + low + up;
-                        assertFalse(solid(stand.x() + dx, y, stand.z() + dz), stand + " " + up + " " + dx + " " + dz);
+                        assertFalse(
+                                solid(Signs.x(stand) + dx, y, Signs.z(stand) + dz),
+                                stand + " " + up + " " + dx + " " + dz);
                     }
                 }
             }

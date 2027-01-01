@@ -942,6 +942,8 @@ Zwykła godzina gry to około 4 linijek na czacie (`Calls`, `Cheers`). Napisy cz
 
 ## Sprzedawcy i okna
 
+W Porcie Latarnia cała piątka (Rybak, Wędkarz, Kronikarz, a na poszerzonym pomoście Szkutnik i Gospodarz) ma jednakowo zbudowane stoiska w swoich kolorach (`Booth`). Nad stoiskiem wisi emblemat (`Signs`), nad postacią nazwa, a dach wisi na tylnej ścianie, bez słupków z przodu. `PortViewTest` pilnuje, że z pomostu i z placu każdy napis widać w całości. Zmiana wyglądu portu nie potrzebuje nowego świata: `Refit` przy starcie poprawia same kawałki portu, wystarczy podnieść `Refit.LOOK`.
+
 Każdy sprzedawca ma własną postać, która coś robi: Rybak w czerwonej czapce podrzuca rybę, a ona pluje mu wodą w twarz, Wędkarzowi z wędkami na plecach ryba wygląda z kosza (jak powstają: [postacie.md](postacie.md)). Napis nad głową nigdy nie wchodzi w dach straganu: `Nameplate` sprawdza prawdziwe kształty klocków i gdy nad głową nie ma miejsca, wysuwa go przed daszek. Pilnuje tego `NameplateTest` dla każdego stoiska na morzu i w osadzie.
 
 **Duże okrągłe szyldy** (`Signs`, rysuje je `resourcepack/lowisko_signs.py`) wiszą nad każdym sprzedawcą: ryba, wędka, łódka, domek, książka, kotwica, a pod obrazkiem jedno lub dwa słowa. Widać je z ponad stu kratek, więc nikogo nie trzeba szukać. Szyld wisi tak wysoko, żeby nie wchodził w dach ani w drzewo (`SignsTest`).

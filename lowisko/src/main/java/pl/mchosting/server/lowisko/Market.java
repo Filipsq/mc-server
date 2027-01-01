@@ -75,7 +75,7 @@ final class Market implements Part, Listener {
      * takes, on the other islands at the pier, where the one who arrives looks.
      */
     static final List<Isle.Stand> HOSTS = List.of(
-            host(Island.PORT, -26.5, 2.5, 180),
+            host(Island.PORT, -0.5, 10.5, 180),
             host(Island.ZATOKA, -254.5, 151.5, -112),
             host(Island.FIORD, -352.5, -283.5, 0),
             host(Island.WULKAN, -651.5, 124.5, -96),

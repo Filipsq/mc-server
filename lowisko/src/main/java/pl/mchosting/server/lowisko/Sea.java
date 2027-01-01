@@ -11,7 +11,10 @@ import java.util.function.Function;
  */
 final class Sea {
 
-    /** The world. Its finished chunks never change by themselves, so a new shape of the sea needs a new name. */
+    /**
+     * The world. Its finished chunks never change by themselves, so a new shape of the sea needs a new name. The port
+     * alone can change without one, see {@link Refit}.
+     */
     static final String WORLD = "lowisko_morze_v3";
 
     /** The top layer of water. */
@@ -56,12 +59,8 @@ final class Sea {
             new Archipelago(),
             new SeaMarks());
 
-    /** Where one can sit down outside of the settlements: by the birch of the port, by the fire of the fjord, on the arch. */
+    /** Where one can sit down outside of the settlements: on the square of the port, by the fire of the fjord, on the arch. */
     static final Set<Harbour.Spot> BENCHES = Set.of(
-            new Harbour.Spot(17, 64, 3),
-            new Harbour.Spot(19, 64, 3),
-            new Harbour.Spot(18, 64, 2),
-            new Harbour.Spot(18, 64, 4),
             new Harbour.Spot(25, 64, 12),
             new Harbour.Spot(26, 64, 12),
             new Harbour.Spot(-362, 64, -292),
