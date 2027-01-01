@@ -50,4 +50,4 @@ Dwa razy spacja w hubie wyrzuca gracza ok. 9 kratek tam, gdzie patrzy (`LeapList
 
 ## Zamknięta gra
 
-Przełącznik to `UnderConstruction.GAMES` w `core-api`. Dopóki jest tam `lowisko`, na wejściu łowiska świeci „Otwarcie wkrótce”, kafelek w menu ma napis „W budowie” i wchodzą tylko Właściciel i Admin. Po usunięciu wpisu i restarcie serwera wejście i kafelek same zmieniają się w gotowe.
+Przełącznik to `UnderConstruction.GAMES` w `core-api`. Od 1.01.2027 nie ma tam `lowisko`, więc gra jest otwarta dla wszystkich. Po dopisaniu go i restarcie serwera na wejściu znowu świeci „Otwarcie wkrótce”, kafelek w menu ma napis „W budowie” i wchodzą tylko Właściciel i Admin.

@@ -18,5 +18,7 @@ class UnderConstructionTest {
     void everyoneGoesIntoAnOpenGame() {
         assertFalse(UnderConstruction.includes(Stats.LOWY));
         assertTrue(UnderConstruction.mayEnter(Stats.LOWY, permission -> false));
+        assertFalse(UnderConstruction.includes(FishingGame.ID));
+        assertTrue(UnderConstruction.mayEnter(FishingGame.ID, permission -> false));
     }
 }
