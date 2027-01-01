@@ -39,25 +39,17 @@ record Tag(String model, List<Integer> tints, String name, List<String> lore, in
     static Optional<Tag> of(Journal journal, Locker place) {
         return switch (place) {
             case BAG -> Optional.of(bag(journal));
-            case ROD -> Optional.of(rod(journal));
-            case BOAT -> Optional.of(boat(journal));
             case ALBUM -> Optional.of(album(journal));
             case TREE -> Optional.of(tree(journal));
-            case TRAVEL -> Travel.tag(journal);
             case CLOTHES -> Optional.of(clothes());
             case SHOP -> Optional.of(shop());
             case LURE -> Optional.of(lure(journal));
-            case GROUNDBAIT -> Optional.of(groundbait(journal));
             case TROPHY -> Optional.of(trophy(journal));
             case ANIMAL -> Optional.of(animal(journal));
             case NEXT_ROD -> nextRod(journal);
             case NEXT_BOAT -> nextBoat(journal);
             case STATS -> Optional.of(stats(journal));
         };
-    }
-
-    static Tag plain(String model, String name, List<String> lore) {
-        return new Tag(model, name, lore);
     }
 
     /** The last line of everything that leads somewhere. */
@@ -93,29 +85,6 @@ record Tag(String model, List<Integer> tints, String name, List<String> lore, in
 
     // ---------------------------------------------------------------- in use
 
-    private static Tag rod(Journal journal) {
-        Rod rod = journal.rod;
-        List<String> lore = new ArrayList<>(RodShelf.traits(rod));
-        if (rod.power != Power.BRAK) {
-            lore.add("<#ffc93c>" + rod.power.label);
-            lore.addAll(Window.wrapped("<gray>", rod.power.words));
-        }
-        lore.add("<gray>Twoje wędki: <white>" + journal.rods.size() + " z " + Rod.values().length);
-        lore.add(click("zmień wędkę"));
-        return new Tag(
-                (journal.mastery.shines(rod) ? "zlota_" : "") + "mala_wedka_" + rod.id(),
-                (journal.mastery.mastered(rod) ? Tackle.STAR : "") + Tackle.coloured(rod),
-                lore);
-    }
-
-    private static Tag boat(Journal journal) {
-        Boat boat = journal.boat;
-        List<String> lore = new ArrayList<>(specs(journal, boat));
-        lore.add("<gray>Twoje łódki: <white>" + journal.boats.size() + " z " + Boat.values().length);
-        lore.add(click("zmień łódkę"));
-        return new Tag("mala_lodz_" + boat.id(), GOLD + boat.label, lore).tinted(journal.paintwork.colours(boat));
-    }
-
     /** What a boat can do, and how much more or less that is than now. */
     private static List<String> specs(Journal journal, Boat boat) {
         return Specs.rows(journal, boat).stream()
@@ -137,24 +106,6 @@ record Tag(String model, List<Integer> tints, String name, List<String> lore, in
                         () -> lore.add("<#ffc93c>Lepszej nie ma w całym morzu!"));
         lore.add(click("wszystkie przynęty"));
         return new Tag("mala_przyneta_" + lure.id(), lure.coloured(), lore);
-    }
-
-    private static Tag groundbait(Journal journal) {
-        Pantry pantry = journal.pantry;
-        Groundbait kind = pantry.chosen;
-        int left = pantry.left(kind);
-        List<String> lore = new ArrayList<>();
-        lore.add(Groundbaits.works(kind));
-        lore.add(
-                kind.calms()
-                        ? "<gray>Rzucasz na wodę i łowisz w kółku."
-                        : "<gray>Rzucasz na wodę, a ryby biorą lepiej.");
-        lore.add(
-                left > 0
-                        ? "<gray>Masz <white>" + GroundbaitWindow.portions(left) + "<gray>, czeka na pasku."
-                        : "<gray>Teraz nie masz żadnej. Kupisz u wędkarza.");
-        lore.add(click("wszystkie zanęty"));
-        return new Tag("mala_zaneta_" + kind.id(), kind.coloured(), lore).counted(Math.max(1, left), false);
     }
 
     // ---------------------------------------------------------------- on the boat

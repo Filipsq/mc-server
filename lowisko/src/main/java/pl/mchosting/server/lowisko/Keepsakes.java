@@ -1,11 +1,13 @@
 package pl.mchosting.server.lowisko;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -131,7 +133,7 @@ final class Keepsakes implements Part, Listener {
                             ? new NamespacedKey("mchosting", home ? "lowisko/powrot_dom" : "lowisko/powrot_dzwon")
                             : NamespacedKey.minecraft(home ? "campfire" : "bell"));
             meta.customName(Texts.item(home ? "<#8fe9ff><b>Powrót do domu" : "<#ffc93c><b>Dzwon do " + goal.to()));
-            meta.lore(List.of(
+            List<Component> lore = new ArrayList<>(List.of(
                     Texts.item("<white>Przytrzymaj prawy przycisk."),
                     Texts.item("<gray>Po " + Math.ceilDiv(thing.ticks, 20)
                             + (home ? " sekundach jesteś w domu." : " sekundach jesteś na miejscu.")),
@@ -141,6 +143,10 @@ final class Keepsakes implements Part, Listener {
                                     : travels
                                             ? "<gray>Krótkie kliknięcie: <white>wybierz wyspę."
                                             : "<gray>Lewy przycisk: <white>inne wyspy.")));
+            if (!home) {
+                lore.add(Texts.item("<yellow>Kliknij go w ekwipunku<white>: wszystkie wyspy"));
+            }
+            meta.lore(lore);
         });
         return item;
     }

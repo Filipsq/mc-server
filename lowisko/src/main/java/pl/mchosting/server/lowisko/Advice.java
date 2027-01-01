@@ -55,7 +55,7 @@ final class Advice {
                 .orElse(journal.rod);
         if (best.might > journal.rod.might) {
             return Optional.of("Masz mocniejszą wędkę: " + Tackle.coloured(best) + more(best.might - journal.rod.might)
-                    + ". Weź ją z ekwipunku!");
+                    + ". Zmień ją w ekwipunku!");
         }
         List<Step> rods = Arrays.stream(Rod.values())
                 .filter(rod -> RodShelf.sold(journal, rod) && rod.might > best.might)

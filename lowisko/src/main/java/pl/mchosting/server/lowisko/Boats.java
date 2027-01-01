@@ -1098,7 +1098,8 @@ final class Boats implements Part, Deck, Listener {
                     Texts.item("<white>Kliknij łódkę: <gray>wsiadasz"),
                     Texts.item("<white>Kliknij przy brzegu: <gray>wysiadasz"),
                     Texts.item("<white>Na morzu kliknij i po chwili znowu: <gray>holownik"),
-                    Texts.item("<white>Lewy przycisk: <gray>trofea, zwierzaki, bonusy, załoga")));
+                    Texts.item("<white>Lewy przycisk: <gray>trofea, zwierzaki, bonusy, załoga"),
+                    Texts.item("<yellow>Kliknij ją w ekwipunku<white>: <gray>zmień łódkę")));
         });
         return item;
     }

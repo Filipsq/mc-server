@@ -155,6 +155,7 @@ final class Tackle implements Part {
         lines.add(Component.empty());
         lines.add(Texts.item("<yellow>Prawy przycisk</yellow><white>: zarzuć, a gdy spławik zniknie, zatnij."));
         lines.add(Texts.item("<white>W czasie holu trzymaj <yellow>spację</yellow>."));
+        lines.add(Texts.item("<yellow>Kliknij ją w ekwipunku</yellow><white>: zmień wędkę."));
         meta.lore(lines);
     }
 

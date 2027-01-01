@@ -17,12 +17,13 @@ Po otwarciu ekwipunku widać wszystko, co gracz ma i czego używa. Najechanie my
 | Gdzie | Co tam leży |
 |---|---|
 | Pierwszy rząd | plecak, a obok osiem najcenniejszych ryb; klik pokazuje wszystkie, z ceną każdej |
-| Drugi rząd | wędka i łódka, drzewko, „Podróże”, strój z garderoby i sklep mcoin |
-| Ostatni rząd, po lewej | przynęta na haczyku i zanęta: co dają i ile jej zostało |
-| Ostatni rząd, na środku | trofeum i zwierzak z łódki, a kto ich nie ma, widzi cień i czyta, skąd się biorą |
+| Drugi rząd | sklep mcoin, nad statystykami |
+| Ostatni rząd, po lewej | przynęta na haczyku, trofeum i zwierzak z łódki (kto ich nie ma, widzi cień i czyta, skąd się biorą) |
+| Ostatni rząd, na środku | drzewko i strój z garderoby |
 | Ostatni rząd, po prawej | następna wędka, następna łódka, statystyki i w samym rogu, nad drzwiami, album |
 
 - **Czy już wracać?** Przy następnej wędce i łódce jest cena, a niżej jedno z trzech: „Stać Cię!”, „Wracaj! Sprzedaj ryby i Cię stać.” albo ile muszelek jeszcze brakuje (`Goals`). To samo mówi tablica z boku, a gdy pierwszy raz na coś wystarczy, na środku ekranu pojawia się „Stać Cię!” (`Lookout`). Przy łódce kupowanej po części liczy się następna część.
+- **Nic nie leży dwa razy.** Wędka, zanęta, łódka i dzwon są tylko na pasku. Klik w nie przy otwartym ekwipunku otwiera okno, w którym się je zmienia albo wybiera wyspę (`Hotbar.opens`).
 - **Porównanie od razu.** Zielone liczby są lepsze niż teraz, czerwone gorsze.
 - **Zmieniać można wszędzie, kupować u sprzedawcy.** W oknach otwartych z ekwipunku bierze się inną wędkę, łódkę albo przynętę, a przy nowych rzeczach jest napisane, kto je sprzedaje (`Counter`).
 - Drzewko świeci i pokazuje liczbę, gdy są punkty do wydania.
@@ -63,7 +64,7 @@ Dalej uczy już sama gra (`Schooling`):
 
 „Powrót do domu” (klawisz 5) jest od pierwszego domu, „Dzwon do Portu” (6) od końca samouczka (`Keepsakes`, `Keepsake`). Przytrzymuje się prawy przycisk: 3 sekundy do domu, 6,5 do Portu. Działają z każdego miejsca, ale nie w walce, w wyścigu ani pod wodą. Na morzu z rybami holownik bierze swoją część, tak jak przy kliknięciu łódką, i dopiero wtedy, gdy gracz naprawdę rusza. Do pierwszego dania dla Karczmarza powrót z najwyżej 12 rybami jest za darmo (`Course.goesFree`).
 
-**Podróże** (`Travel`, okno `TravelWindow`): dzwon można nauczyć drogi na wszystkie wyspy, które gracz już zna. Kupuje się to raz i na zawsze, za 100 000 muszelek albo za 200 mcoinów, i dopiero po odkryciu trzech wysp (Port też się liczy). Okno otwiera „Podróże” w ekwipunku albo lewy przycisk z dzwonem w ręce, a po zakupie także krótki klik prawym. Klik w obrazek wyspy wkłada dzwon do ręki, a potem trzeba go przytrzymać, tak jak zawsze. Gracz staje na pomoście, twarzą do sprzedawców (`Ports.welcome`), a następny raz dzwon znowu prowadzi do Portu. Kto zapłacił mcoinami, ma podróże także po pełnym resecie, bo zapisane są na graczu, a nie w dzienniku (`Keepsakes.PAID`).
+**Podróże** (`Travel`, okno `TravelWindow`): dzwon można nauczyć drogi na wszystkie wyspy, które gracz już zna. Kupuje się to raz i na zawsze, za 100 000 muszelek albo za 200 mcoinów, i dopiero po odkryciu trzech wysp (Port też się liczy). Okno otwiera klik w dzwon przy otwartym ekwipunku albo lewy przycisk z dzwonem w ręce, a po zakupie także krótki klik prawym. Klik w obrazek wyspy wkłada dzwon do ręki, a potem trzeba go przytrzymać, tak jak zawsze. Gracz staje na pomoście, twarzą do sprzedawców (`Ports.welcome`), a następny raz dzwon znowu prowadzi do Portu. Kto zapłacił mcoinami, ma podróże także po pełnym resecie, bo zapisane są na graczu, a nie w dzienniku (`Keepsakes.PAID`).
 
 ## Jak się łowi
 
