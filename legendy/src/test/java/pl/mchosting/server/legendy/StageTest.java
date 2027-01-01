@@ -103,6 +103,31 @@ final class StageTest {
         assertTrue(view.seen(here).equals(view.seen(there).mul(1, 1, 5), 1e-4f));
     }
 
+    /** Fiq 2027-01-02: "animacja skrzynek i jajek ma takie czarne nie zajmuje pełnego ekranu". */
+    @Test
+    void theDarkReachesBeyondTheWidestScreen() throws java.io.IOException {
+        // FOV 110 on a screen of 21:9 sees 3.4 to each side and 1.43 up, for one block ahead.
+        var model = com.google.gson.JsonParser.parseString(Files.readString(
+                Path.of("../resourcepack/pack/assets/mchosting/models/item/legendy/scena/rama3.json")));
+        float left = 0, top = 0;
+        for (var element : model.getAsJsonObject().getAsJsonArray("elements")) {
+            var from = element.getAsJsonObject().getAsJsonArray("from");
+            var to = element.getAsJsonObject().getAsJsonArray("to");
+            left = Math.min(left, (from.get(0).getAsFloat() - 8) / 16);
+            top = Math.max(top, (to.get(1).getAsFloat() - 8) / 16);
+        }
+        for (StageScript show : shows()) {
+            StageProp frame = show.props().stream()
+                    .filter(prop -> prop.looks().at(prop.from()) instanceof StageProp.Model look
+                            && look.name().startsWith(StageScript.FRAME_NAME))
+                    .findFirst()
+                    .orElseThrow();
+            Vector3f seen = show.layout.view().seen(corner(frame.motion().at(10), new Vector3f(left, top, 0)));
+            assertTrue(seen.x < -3.5f && seen.y > 1.5f, "the corner of the dark is at " + seen);
+            assertTrue(frame.from() == 0 && frame.to() >= show.end, "dark all the time");
+        }
+    }
+
     private static Vector3f corner(StagePose pose, Vector3f corner) {
         return new Matrix4f()
                 .translate(pose.at())
