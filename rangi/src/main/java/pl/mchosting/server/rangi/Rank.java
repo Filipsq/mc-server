@@ -26,6 +26,7 @@ enum Rank {
                     Permissions.FLY,
                     Permissions.GIVE_RANKS,
                     Permissions.CORE_ADMIN,
+                    Permissions.FULL_RESET,
                     Permissions.HUB_ADMIN,
                     Permissions.CLOSED_GAMES,
                     Permissions.HUB_BUILD,

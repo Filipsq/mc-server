@@ -2,7 +2,7 @@
 
 Fiq 29.12.2026: „31 stycznia robimy full reset na wszystkich trybach”. O rzeczach kupionych za mcoiny w samych trybach: „Zostają graczom”.
 
-Reset robi serwer sam, w czasie startu, zanim jakikolwiek plugin przeczyta swoje zapisy. Rusza tylko wtedy, gdy ktoś o niego poprosi. Nie ma żadnego automatu ani daty, o której reset zrobiłby się sam. Przed 31 stycznia 2027 działa tylko próba.
+Reset robi serwer sam, w czasie startu, zanim jakikolwiek plugin przeczyta swoje zapisy. Rusza tylko wtedy, gdy ktoś o niego poprosi. Nie ma żadnego automatu ani daty, o której reset zrobiłby się sam. Przed 31 stycznia 2027 przez GitHuba działa tylko próba, a komenda w grze działa w każdy dzień.
 
 ## Co znika, a co zostaje
 
@@ -24,9 +24,23 @@ Trzy rzeczy, których nie da się rozdzielić:
 
 Świata, map i zwykłych zapisów Minecrafta (ekwipunek, osiągnięcia) reset nie rusza.
 
-## Jak to zrobić
+## Komenda w grze
 
-Wszystko idzie przez GitHub: Actions → „Wgraj na serwer” → Run workflow, gałąź `claude/ultimate-server-polish`, pole „reset”, a w polu „serwer” ten, o który chodzi. Niczego to nie wgrywa, reset robią pluginy, które już są na tym serwerze. Serwer za każdym razem się restartuje.
+Działa tylko dla rangi Właściciel (nie dla Admina, operatora ani konsoli) i tylko na tym serwerze, na którym się ją wpisze.
+
+1. `/pelnyreset` niczego nie zmienia. Sprawdza zapisy i mówi, co zniknie, co zostanie i na co się zgadzasz. Gdy reset i tak by się nie udał, mówi dlaczego i nie daje kodu.
+2. `/pelnyreset tak KOD` z kodem, który się pokazał, w ciągu 2 minut. Zły kod unieważnia pytanie.
+3. Serwer odlicza 15 sekund. `/pelnyreset stop` jeszcze wszystko przerywa.
+4. Serwer zapisuje wszystko, wyrzuca graczy i się wyłącza. Reset robi się przy następnym starcie. Jeśli serwer sam nie wstanie, włącz go w panelu, tego samego dnia: prośba z wczoraj już się nie liczy.
+5. Po wejściu do gry Właściciel widzi na czacie, czy się udało.
+
+`/pelnyreset cofnij` cofa ostatni reset (do 7 dni), też z kodem i odliczaniem.
+
+Komenda nie czeka na 31 stycznia ani na zwycięzcę konkursu w Łowcach. Gdy konkurs trwa, mówi o tym przed kodem: monety wszystkich spadają do zera i wyścig zaczyna się od nowa. Pozostałych zabezpieczeń nie omija.
+
+## Przez GitHuba
+
+Ten sposób też działa, na przykład 31 stycznia: Actions → „Wgraj na serwer” → Run workflow, gałąź `claude/ultimate-server-polish`, pole „reset”, a w polu „serwer” ten, o który chodzi. Niczego to nie wgrywa, reset robią pluginy, które już są na tym serwerze. Serwer za każdym razem się restartuje.
 
 Dopóki nie ma osobnej kopii do testów, `testowy` to ten serwer, na którym się gra. Gdy kopia już jest, `testowy` to kopia, a `gracze` to prawdziwy serwer.
 
@@ -43,7 +57,7 @@ Gdy coś jest nie tak: **`cofnij`** z dzisiejszą datą, najdalej 7 dni po resec
 
 - Reset zmienia wszystko albo nic. Najpierw liczy zmiany w pamięci, potem robi kopię plików, które zmieni, i sprawdza ją, a dopiero na końcu zapisuje. Gdy coś się nie uda albo serwer padnie w połowie, wraca kopia (najpóźniej przy następnym starcie).
 - Odmawia, gdy znajdzie plik albo klucz, którego nie zna, albo zapis, którego nie umie przeczytać.
-- Odmawia, dopóki w Łowcach nie ma zapisanego zwycięzcy konkursu do 15 stycznia (`plugins/MchostingLowy/zwyciezcy.txt`), bo wynik liczy się z monet, które reset zeruje.
+- Przez GitHuba odmawia, dopóki w Łowcach nie ma zapisanego zwycięzcy konkursu do 15 stycznia (`plugins/MchostingLowy/zwyciezcy.txt`), bo wynik liczy się z monet, które reset zeruje.
 - Prośba o reset albo cofnięcie działa tylko w dniu, który jest w niej wpisany, i tylko raz. Próbę można puścić zawsze.
 - Kopie i raporty leżą w `plugins/MchostingCore/kopie-resetu/`. Kopia z końcówką `_nieudane` należy do resetu, którego nie było. Nie kasuj tam niczego, dopóki jest plik `w-toku.txt`. W konsoli nie ma nicków ani numerów kont, pełny raport jest tylko w tym folderze.
 
@@ -52,6 +66,6 @@ Gdy coś jest nie tak: **`cofnij`** z dzisiejszą datą, najdalej 7 dni po resec
 - Każdy plugin rejestruje w `onLoad` swój `ResetPlan` (`core-api`): reguły dla plików z jego folderu oraz dla kluczy na graczach i światach. Pierwsza pasująca reguła wygrywa. Gdy zapis trzyma coś kupionego za mcoiny, reguła ma też `Undo`, żeby cofnięcie nie zabrało zakupów po resecie.
 - `MchostingCore` włącza się pierwszy i w `ResetStart` zbiera plany, a `FullReset` je wykonuje (`ResetSurvey` liczy reset, `ResetUndo` cofnięcie). Zapisy graczy (`world/players/data/*.dat` i `.dat_old`) i światów czyta i pisze `NbtFile`, bo Paper daje dostęp tylko do graczy, którzy są na serwerze.
 - Nowy zapis w trybie = nowa reguła w planie. Nowy klucz w zapisie łowcy zatrzyma test `LowyResetTest`, a nowy plugin bez planu test `ResetPlanTest`.
-- Prośba to plik `plugins/MchostingCore/reset.txt`: `co=proba`, `co=reset` albo `co=cofnij`, i `dzien=2027-01-31`.
+- Prośba to plik `plugins/MchostingCore/reset.txt`: `co=proba`, `co=reset` albo `co=cofnij`, i `dzien=2027-01-31`. Komenda w grze (`ResetCommand`, kod w `ResetConsent`) dopisuje `zgoda=wlasciciel`, co omija `RESET_DAY` i to, co plan podał w `unlessOwnerAgrees`.
 - Na próbnym serwerze (nigdy na tym dla graczy) `-Dmchosting.reset.dzis=2027-01-31` udaje dzień resetu.
 - Następny pełny reset: zmień `ResetRequest.RESET_DAY` oraz konkurs w `LowyReset`.

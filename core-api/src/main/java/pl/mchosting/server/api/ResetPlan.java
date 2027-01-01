@@ -79,6 +79,7 @@ public final class ResetPlan {
     private final List<Keys> playerKeys = new ArrayList<>();
     private final List<Keys> worldKeys = new ArrayList<>();
     private final List<Supplier<Optional<String>>> obstacles = new ArrayList<>();
+    private final List<Supplier<Optional<String>>> losses = new ArrayList<>();
 
     /** @param plugin the plugin's name, which is also the name of its folder */
     public ResetPlan(String plugin) {
@@ -151,6 +152,15 @@ public final class ResetPlan {
         return this;
     }
 
+    /**
+     * Like {@link #unless}, for something that is only lost and not broken: the owner may say in the
+     * game that it does not matter, and then the reset goes on.
+     */
+    public ResetPlan unlessOwnerAgrees(Supplier<Optional<String>> loss) {
+        losses.add(Objects.requireNonNull(loss, "loss"));
+        return this;
+    }
+
     public String plugin() {
         return plugin;
     }
@@ -170,6 +180,11 @@ public final class ResetPlan {
     /** Why the reset may not start yet, in Polish; empty when nothing is in the way. */
     public List<String> obstacles() {
         return obstacles.stream().map(Supplier::get).flatMap(Optional::stream).toList();
+    }
+
+    /** What only the owner may decide to lose, in Polish; empty when there is nothing like that now. */
+    public List<String> losses() {
+        return losses.stream().map(Supplier::get).flatMap(Optional::stream).toList();
     }
 
     /** The rule for a file, or empty when the plan does not know it. */

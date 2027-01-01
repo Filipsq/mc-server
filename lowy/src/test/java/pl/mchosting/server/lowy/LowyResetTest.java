@@ -127,11 +127,11 @@ class LowyResetTest {
     @Test
     void theContestHasToHaveItsWinnerFirst(@TempDir Path folder) throws IOException {
         Path winners = folder.resolve("zwyciezcy.txt");
-        assertFalse(LowyReset.plan(folder).obstacles().isEmpty());
+        assertFalse(LowyReset.plan(folder).losses().isEmpty());
 
         UUID ala = new UUID(1, 2);
         Files.writeString(winners, "2026-11;" + ala + ";Ala;5;;\n");
-        assertFalse(LowyReset.plan(folder).obstacles().isEmpty());
+        assertFalse(LowyReset.plan(folder).losses().isEmpty());
 
         // Written by the race itself, so the two cannot drift apart.
         Ranking.Entry entry = new Ranking.Entry(
@@ -139,7 +139,7 @@ class LowyResetTest {
         String line = RaceWinners.encode(
                 RaceWinners.of(List.of(entry), YearMonth.of(2026, 12)).orElseThrow());
         Files.writeString(winners, line + System.lineSeparator(), StandardOpenOption.APPEND);
-        assertEquals(List.of(), LowyReset.plan(folder).obstacles());
+        assertEquals(List.of(), LowyReset.plan(folder).losses());
     }
 
     @Test
