@@ -10,13 +10,12 @@ import java.util.Optional;
  */
 enum Locker {
     BAG(9),
-    /** The shop of the whole network, right above the statistics. */
+    /** The shop of the whole network with the wardrobe in it, right above the statistics. */
     SHOP(25),
     LURE(27),
     TROPHY(28),
     ANIMAL(29),
     TREE(30),
-    CLOTHES(31),
     NEXT_ROD(32),
     NEXT_BOAT(33),
     STATS(34),

@@ -27,7 +27,15 @@ abstract sealed class CrateOpening permits OneCrate, ManyCrates {
     private static final Map<String, Integer> LIGHTS =
             Map.of("drewniana", 0xE0A060, "zlota", 0xFFC83C, "diamentowa", 0x64F0FF);
 
-    private static final int NIGHT = 0x05060F;
+    /** How far from the eyes the dark sheets are: one behind the crate, one before everything. */
+    private static final float BEHIND = CAMERA.z() + 1.95f;
+
+    private static final float BEFORE = .5f;
+    /** How much of the view their pictures cover to each side, for a block of distance. */
+    private static final float SEEN = 1.83f;
+    /** Only this part of the frame is its picture, the rest is its border drawn out (lowy_skrzynki_art.py: _frame). */
+    private static final float FRAME = 16 / 6.4f;
+
     /** At the end the cards fly there: into the hunter's pocket. */
     private static final Vector3fc POCKET = new Vector3f(1, 1.9f, 7.2f);
 
@@ -120,21 +128,25 @@ abstract sealed class CrateOpening permits OneCrate, ManyCrates {
         }
     }
 
-    /** What is behind the crate gets dark, and light again before the end. */
+    /**
+     * The whole screen around the show gets dark, and light again before the end. The frame is before the eyes, so this
+     * waits until they are there.
+     */
     protected final void night(CrateDraw draw, int t, int deep) {
-        float dark = Math.min(CrateDraw.way(t, 2, 10), CrateDraw.way(-t, 4 - end(), 12 - end()));
+        float dark = Math.min(CrateDraw.way(t, ARRIVES - 1, ARRIVES + 6), CrateDraw.way(-t, 4 - end(), 12 - end()));
         if (dark <= 0) {
             return;
         }
         int level = Math.min(deep, (int) (dark * (deep + 1)));
-        draw.flat("zaslona", "s_zaslona" + level, NIGHT, new Vector3f(0, 4, -1.95f), 11, 11);
-        draw.flat(
-                "winieta",
-                "winieta" + (dark > .5f ? 1 : 0),
-                CrateStage.PLAIN,
-                new Vector3f(0, CAMERA.y() - .02f, CAMERA.z() - 1.2f),
-                2.2f,
-                2.2f);
+        sheet(draw, "zaslona", "noc" + level, BEHIND, 1);
+        sheet(draw, "winieta", "winieta" + level, BEFORE, FRAME);
+    }
+
+    /** A dark sheet across the look of the hunter, {@code far} away; sheets at any distance cover the same picture. */
+    private static void sheet(CrateDraw draw, String key, String picture, float far, float drawn) {
+        float down = (CAMERA.y() - LOOK.y()) / (CAMERA.z() - LOOK.z());
+        Vector3f at = new Vector3f(0, CAMERA.y() - down * far, CAMERA.z() - far);
+        draw.flat(key, picture, CrateStage.PLAIN, at, drawn * SEEN * far, drawn * SEEN * far);
     }
 
     /** The crate: it trembles, light comes through the gap, the lid springs up, and in the end it closes. */

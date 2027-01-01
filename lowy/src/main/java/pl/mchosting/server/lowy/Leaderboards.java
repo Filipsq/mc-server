@@ -101,15 +101,18 @@ final class Leaderboards {
         spawned.add(rangeBoard);
 
         double archMiddle = PlazaDecor.PODIUM_MIN_X + 4.5;
-        spawned.add(boardAt(
+        // On the crown, above the names of the winners, and clear of its blocks, which stand at an angle.
+        TextDisplay title = boardAt(
                 world,
                 offsetX,
                 archMiddle,
-                y + 7.15,
-                PlazaDecor.WALL_Z - 0.15,
+                y + 9.35,
+                PlazaDecor.WALL_Z - 0.85,
                 Text.text("<gold><b>NAJLEPSI ŁOWCY</b>"),
-                1.4f,
-                false));
+                1.6f,
+                false);
+        title.setBackgroundColor(Color.fromARGB(225, 38, 25, 16));
+        spawned.add(title);
         for (int place = 0; place < PODIUM_PLACES; place++) {
             double x = PlazaDecor.stepX(place);
             double top = y + 1 + PlazaDecor.stepHeight(place);

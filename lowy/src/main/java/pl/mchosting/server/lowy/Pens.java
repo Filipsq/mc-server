@@ -27,6 +27,7 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.type.Fence;
+import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
@@ -53,9 +54,14 @@ final class Pens {
     static final String TAG = "lowy_zagroda";
 
     private static final String FREE_LABEL = "<green><b>Wolna zagroda</b>\n<gray>Wejdź, aby zająć";
-    private static final String RANGE_SIGN = "<aqua>Strzelnica";
+    private static final String RANGE_SIGN = "<aqua>Tarcza\n<gray>Tu ją ulepszysz";
+    private static final String PEN_SIGN = "<gold>Zagroda\n<gray>Tu ją powiększysz";
     private static final String SPOT_LABEL = "<gold><b>Strzelnica</b>\n<gray>Stań na <gold>złotym bloku</gold>"
             + "\n<gray>broń strzela sama: <aqua>+zasięg\n<gray>W złote pole na tarczy: <gold>×3";
+
+    private static final float LABEL_SCALE = 2f;
+    /** The words over the gate stay between the corner towers of the biggest pens. */
+    private static final int LABEL_LINE_WIDTH = 200;
 
     /** Upward speed of an animal when the wave of an upgrade runs under it. */
     private static final double HOP = 0.36;
@@ -83,6 +89,8 @@ final class Pens {
 
     private final Map<Integer, TextDisplay> targetSigns = new HashMap<>();
     private final Map<Integer, TextDisplay> penSigns = new HashMap<>();
+    /** The wood of the two signs of each yard. */
+    private final Map<Integer, List<Entity>> signWood = new HashMap<>();
     /** Owners at their range now: the signs of the yard would hang before their board. */
     private final Set<UUID> training = new HashSet<>();
 
@@ -177,8 +185,8 @@ final class Pens {
         rebuild(world, index, PenStyle.LAKA);
         label(index, Text.text(FREE_LABEL));
         board(world, index, TargetTier.SLOMA);
-        sign(targetSigns, index, Text.text(RANGE_SIGN));
-        sign(penSigns, index, Text.text("<gray>Zagroda"));
+        sign(targetSigns, index, RANGE_SIGN);
+        sign(penSigns, index, PEN_SIGN);
     }
 
     /**
@@ -196,6 +204,9 @@ final class Pens {
             show(plugin, player, spotLabels.get(index), yard);
             show(plugin, player, targetSigns.get(index), yard);
             show(plugin, player, penSigns.get(index), yard);
+            for (Entity wood : signWood.getOrDefault(index, List.of())) {
+                show(plugin, player, wood, yard);
+            }
         }
     }
 
@@ -225,14 +236,13 @@ final class Pens {
             rebuild(world, i, PenStyle.LAKA);
         }
         for (Plot plot : Layout.plots()) {
-            labels.put(plot.index(), text(world, plot.label(PenStyle.LAKA.labelY), Text.text(FREE_LABEL), 2.5f));
-            targetSigns.put(plot.index(), text(world, raise(plot.targetSign()), Text.text(RANGE_SIGN), 1f));
+            labels.put(plot.index(), text(world, plot.label(PenStyle.LAKA.labelY), Text.text(FREE_LABEL), LABEL_SCALE));
             // What the gold block next to the target is for.
-            Point spot = plot.spot();
-            spotLabels.put(
-                    plot.index(),
-                    text(world, new Point(spot.x(), spot.y() + 2.2, spot.z()), Text.text(SPOT_LABEL), 0.8f));
-            penSigns.put(plot.index(), text(world, raise(plot.penSign()), Text.text("<gray>Zagroda"), 1f));
+            spotLabels.put(plot.index(), text(world, plot.spotLabel(), Text.text(SPOT_LABEL), 0.8f));
+            List<Entity> wood = new ArrayList<>();
+            targetSigns.put(plot.index(), yardSign(world, plot.targetSign(), RANGE_SIGN, wood));
+            penSigns.put(plot.index(), yardSign(world, plot.penSign(), PEN_SIGN, wood));
+            signWood.put(plot.index(), wood);
             boards.put(plot.index(), painted(world, plot.board()));
             board(world, plot.index(), TargetTier.SLOMA);
             clickBox(world, plot.targetSign(), new SignClick(plot.index(), SignKind.TARGET));
@@ -240,18 +250,90 @@ final class Pens {
         }
     }
 
-    private static Point raise(Point point) {
-        return new Point(point.x(), point.y() + 1.6, point.z());
+    /** A wooden sign on two legs that faces the plaza. Gives its words; the wood is added to {@code wood}. */
+    private TextDisplay yardSign(World world, Point foot, String words, List<Entity> wood) {
+        float half = YardSign.WIDTH / 2;
+        float frame = YardSign.FRAME;
+        for (float x : new float[] {-half + 0.3f, half - 0.5f}) {
+            wood.add(wood(world, foot, Material.STRIPPED_SPRUCE_LOG, x, 0, -0.14f, 0.2f, YardSign.BOTTOM, 0.1f));
+        }
+        wood.add(wood(
+                world,
+                foot,
+                Material.STRIPPED_SPRUCE_WOOD,
+                -half,
+                YardSign.BOTTOM,
+                -0.14f,
+                YardSign.WIDTH,
+                YardSign.HEIGHT,
+                0.1f));
+        wood.add(wood(
+                world,
+                foot,
+                Material.DARK_OAK_PLANKS,
+                -half + frame,
+                YardSign.BOTTOM + frame,
+                -0.1f,
+                YardSign.WIDTH - 2 * frame,
+                YardSign.HEIGHT - 2 * frame,
+                0.1f));
+        TextDisplay text =
+                text(world, new Point(foot.x(), foot.y() + YardSign.MIDDLE, foot.z() + 0.02), Component.empty(), 1f);
+        text.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+        text.setLineWidth(YardSign.LINE_WIDTH);
+        write(text, words);
+        return text;
     }
 
+    /** One piece of a wooden sign, from its left lower back corner. */
+    private BlockDisplay wood(
+            World world,
+            Point foot,
+            Material block,
+            float x,
+            float y,
+            float z,
+            float width,
+            float height,
+            float depth) {
+        BlockDisplay piece = world.spawn(
+                new Location(world, foot.x() + offsetX, foot.y(), foot.z()), BlockDisplay.class, display -> {
+                    display.setPersistent(false);
+                    display.addScoreboardTag(TAG);
+                    display.setBlock(block.createBlockData());
+                    display.setTransformation(new Transformation(
+                            new Vector3f(x, y, z),
+                            new AxisAngle4f(),
+                            new Vector3f(width, height, depth),
+                            new AxisAngle4f()));
+                });
+        fixtures.add(piece);
+        return piece;
+    }
+
+    /** Words in the middle of a wooden sign, however many lines they have. */
+    private static void write(TextDisplay sign, String words) {
+        sign.text(Text.text(words));
+        float scale = YardSign.SCALE;
+        sign.setTransformation(new Transformation(
+                new Vector3f(0, -YardSign.textHeight(words) / 2, 0),
+                new AxisAngle4f(),
+                new Vector3f(scale, scale, scale),
+                new AxisAngle4f()));
+    }
+
+    /** Words that always face the plaza and never turn after the player, so they stay off their neighbours. */
     private TextDisplay text(World world, Point point, Component text, float scale) {
         Consumer<TextDisplay> setup = display -> {
-            display.setBillboard(Display.Billboard.CENTER);
+            display.setBillboard(Display.Billboard.FIXED);
+            display.setRotation(0f, 0f);
+            display.setLineWidth(LABEL_LINE_WIDTH);
             display.setPersistent(false);
             display.addScoreboardTag(TAG);
             display.text(text);
             display.setShadowed(true);
-            display.setBackgroundColor(Color.fromARGB(110, 0, 0, 0));
+            // Nearly solid: the goods spinning over the stalls far behind do not mix with the words.
+            display.setBackgroundColor(Color.fromARGB(225, 38, 25, 16));
             display.setTransformation(new Transformation(
                     new Vector3f(), new AxisAngle4f(), new Vector3f(scale, scale, scale), new AxisAngle4f()));
         };
@@ -273,12 +355,20 @@ final class Pens {
         return display;
     }
 
-    private void clickBox(World world, Point point, SignClick click) {
+    /** Small boxes side by side: one as wide as the sign would also reach that far out before it. */
+    private void clickBox(World world, Point foot, SignClick click) {
+        for (int i = 0; i < YardSign.BOXES; i++) {
+            double x = foot.x() + (i - (YardSign.BOXES - 1) / 2.0) * YardSign.BOX_WIDTH;
+            clickBoxPart(world, new Point(x, foot.y(), foot.z()), click);
+        }
+    }
+
+    private void clickBoxPart(World world, Point point, SignClick click) {
         Consumer<Interaction> setup = box -> {
             box.setPersistent(false);
             box.addScoreboardTag(TAG);
-            box.setInteractionWidth(1.6f);
-            box.setInteractionHeight(2.4f);
+            box.setInteractionWidth(YardSign.BOX_WIDTH);
+            box.setInteractionHeight(YardSign.BOTTOM + YardSign.HEIGHT);
             box.setResponsive(true);
         };
         Interaction box =
@@ -299,10 +389,10 @@ final class Pens {
         }
     }
 
-    private void sign(Map<Integer, TextDisplay> signs, int plot, Component text) {
+    private static void sign(Map<Integer, TextDisplay> signs, int plot, String words) {
         TextDisplay display = signs.get(plot);
         if (display != null && display.isValid()) {
-            display.text(text);
+            write(display, words);
         }
     }
 
@@ -325,27 +415,8 @@ final class Pens {
                                 + hunter.book().pagesDone() + "/" + Zone.values().length,
                         Placeholder.unparsed("name", ownerName),
                         Placeholder.unparsed("income", Money.format(hunter.incomePerSecond()))));
-        TargetTier target = hunter.target();
-        sign(
-                targetSigns,
-                plot,
-                Text.text(target.next()
-                        .map(next -> "<aqua>" + target.displayName() + " <white>→</white> " + next.displayName() + "\n"
-                                + Text.coins(next.price()) + "\n<yellow>Kliknij, aby kupić")
-                        .orElse("<aqua>" + target.displayName() + "\n<green>Najlepsza tarcza!")));
-        String current = "<gold>" + hunter.penLevel().label();
-        String offer = PenUpgrade.after(hunter.slots())
-                .map(next -> {
-                    var missing = next.price().subtract(hunter.money());
-                    String action =
-                            missing.signum() > 0 ? "<red>Brakuje " + Text.coins(missing) : "<green>Kliknij, aby kupić";
-                    return "<aqua>" + PenStyle.forSlots(next.slots()).label() + " <white>· " + hunter.slots() + " → "
-                            + next.slots() + "\n" + Text.coins(next.price())
-                            + " <dark_gray>· " + action;
-                })
-                .orElse("<green>Największa zagroda · " + PenUpgrade.places(hunter.slots())
-                        + "\n<yellow>Kliknij, aby zmienić wygląd");
-        sign(penSigns, plot, Text.text(current + "\n" + offer));
+        sign(targetSigns, plot, YardSign.target(hunter.target(), hunter.money()));
+        sign(penSigns, plot, YardSign.pen(hunter.penLevel(), hunter.slots(), hunter.money()));
     }
 
     /**
@@ -752,6 +823,7 @@ final class Pens {
         spotLabels.clear();
         targetSigns.clear();
         penSigns.clear();
+        signWood.clear();
         boards.clear();
         training.clear();
         looks.clear();

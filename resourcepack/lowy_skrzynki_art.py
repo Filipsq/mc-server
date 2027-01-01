@@ -331,8 +331,7 @@ def keys():
 
 
 # Lights of the hatching stage of Legends (legendy_scena.py) that the shows here use too.
-LIGHTS = ("blask", "blask_b", "blask_c", "promienie", "promienie_b", "fala", "fala_b", "fala_c", "iskra", "slup", "slup_b",
-          "zaslona0", "zaslona1", "zaslona2", "zaslona3")
+LIGHTS = ("blask", "blask_b", "blask_c", "promienie", "promienie_b", "fala", "fala_b", "fala_c", "iskra", "slup", "slup_b")
 
 
 def lights():
@@ -341,15 +340,45 @@ def lights():
             model = json.load(f)
         low, high = model["elements"][0]["from"], model["elements"][0]["to"]
         _sheet("s_" + name, model["textures"]["t"].split(":")[1], (high[0] - low[0]) / 2, (high[1] - low[1]) / 2, True)
+    night()
+
+
+# How dark the world is around the show and behind its middle, step by step.
+NIGHT = ((.30, .12), (.56, .26), (.80, .42), (.88, .58))
+
+
+def night():
+    """Two dark sheets that make one even darkness, wherever the edges of the screen are (Fiq 2027-01-02: "takie czarne
+    nie zajmuje pełnego ekranu"). The frame is close to the eyes: clear in the middle, where the show is, and from a
+    place inside every screen on equally dark, far beyond the widest one. The sheet behind the crate darkens only what
+    the frame leaves clear and has ended before its own edge, so neither has an edge that one could see."""
     n = 256
     y, x = np.mgrid[0:n, 0:n]
     r = np.hypot((x - n / 2 + .5) / (n / 2) * .92, (y - n / 2 + .5) / (n / 2) * .92)
-    for i, most in enumerate((110, 200)):       # darkens the edges of the picture
-        dark = np.zeros((n, n, 4), np.uint8)
-        dark[..., :3] = (6, 7, 20)
-        dark[..., 3] = np.clip((r - .40) / .36, 0, 1) ** 1.4 * most
-        _save(Image.fromarray(dark), f"winieta{i}")
-        _sheet(f"winieta{i}", f"winieta{i}", 16, 9)
+    frame = np.clip((r - .40) / .36, 0, 1) ** 1.4
+    for i, (edge, middle) in enumerate(NIGHT):
+        before = frame * edge
+        whole = middle + (edge - middle) * np.clip(r / .76, 0, 1) ** 2
+        behind = 1 - (1 - np.maximum(whole, before)) / (1 - before)
+        for name, alpha in (("winieta", before), ("noc", behind)):
+            dark = np.zeros((n, n, 4), np.uint8)
+            dark[..., :3] = (6, 7, 20)
+            dark[..., 3] = np.round(alpha * 255)
+            small = dark if name == "winieta" else dark[::2, ::2]       # soft enough for half the size
+            _save(Image.fromarray(small), f"{name}{i}")
+        _sheet(f"noc{i}", f"noc{i}", 16, 9)
+        _model(f"winieta{i}", {"t": f"winieta{i}"}, _frame(6.4, 3.6))
+
+
+def _frame(wide, high):
+    """A picture with its border drawn out on all sides as far as a model may reach. The pieces share their corners, so
+    there is no gap between them."""
+    across, up = (-16, 8 - wide, 8 + wide, 32), (-16, 8 - high, 8 + high, 32)
+    along = ((0, .05), (0, 16), (15.95, 16))
+    return [{"from": [across[i], up[j], 8], "to": [across[i + 1], up[j + 1], 8], "light_emission": 15, "rotation": LEANING,
+             # Seen from the north, so the picture runs from the right to the left.
+             "faces": {"north": {"texture": "#t", "uv": [along[2 - i][0], along[2 - j][0], along[2 - i][1], along[2 - j][1]]}}}
+            for i in range(3) for j in range(3)]
 
 
 BOARD = (720, 432)

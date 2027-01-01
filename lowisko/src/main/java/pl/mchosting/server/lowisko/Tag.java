@@ -41,7 +41,6 @@ record Tag(String model, List<Integer> tints, String name, List<String> lore, in
             case BAG -> Optional.of(bag(journal));
             case ALBUM -> Optional.of(album(journal));
             case TREE -> Optional.of(tree(journal));
-            case CLOTHES -> Optional.of(clothes());
             case SHOP -> Optional.of(shop());
             case LURE -> Optional.of(lure(journal));
             case TROPHY -> Optional.of(trophy(journal));
@@ -225,19 +224,14 @@ record Tag(String model, List<Integer> tints, String name, List<String> lore, in
         return new Tag("statystyki", GOLD + "Statystyki", lore);
     }
 
-    private static Tag clothes() {
-        return new Tag(
-                "",
-                "<#ff9ecb><b>Mój strój",
-                List.of(
-                        "<gray>Czapki, stroje, skrzydła i pety,",
-                        "<gray>które masz na całym serwerze.",
-                        click("przebierz się")));
-    }
-
     private static Tag shop() {
         return new Tag(
-                "", "<aqua><b>Sklep mcoin", List.of("<gray>Stroje, skrzydła, aury i pety.", click("otwórz sklep")));
+                "",
+                "<aqua><b>Sklep mcoin",
+                List.of(
+                        "<gray>Stroje, skrzydła, aury i pety.",
+                        "<gray>W Garderobie zmienisz swój strój.",
+                        click("otwórz sklep i garderobę")));
     }
 
     // ---------------------------------------------------------------- what comes next
