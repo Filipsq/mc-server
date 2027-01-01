@@ -1380,8 +1380,11 @@ final class HuntGame {
     }
 
     private ItemStack weaponItem(Weapon weapon, Outfit outfit) {
-        ItemStack stack =
-                tagged(WeaponLook.material(weapon), weapon.fancyName(), Menus.weaponLore(weapon), ITEM_WEAPON);
+        return weaponItem(WeaponLook.material(weapon), weapon, outfit);
+    }
+
+    private ItemStack weaponItem(Material material, Weapon weapon, Outfit outfit) {
+        ItemStack stack = tagged(material, weapon.fancyName(), Menus.weaponLore(weapon), ITEM_WEAPON);
         WeaponLook.applyModel(stack, weapon, outfit, plugin.getServer());
         stack.editMeta(meta -> {
             meta.setUnbreakable(true);
@@ -1802,11 +1805,18 @@ final class HuntGame {
         }
         if (player.getInventory().getHeldItemSlot() == WEAPON_SLOT) {
             session.newPose(hunter.weapon()).ifPresent(pose -> {
-                ItemStack stack = weaponItem(hunter);
-                WeaponLook.applyPose(stack, hunter.weapon(), pose);
+                Weapon weapon = hunter.weapon();
+                Material material = WeaponLook.poseMaterial(weapon, bedrock(player));
+                ItemStack stack = weaponItem(material, weapon, hunter.extras().outfit());
+                WeaponLook.applyPose(stack, weapon, pose);
                 player.getInventory().setItem(WEAPON_SLOT, stack);
             });
         }
+    }
+
+    /** Whether somebody plays the Bedrock edition, which has none of our models. Floodgate's ids begin with zeros. */
+    private static boolean bedrock(Player player) {
+        return player.getUniqueId().getMostSignificantBits() == 0;
     }
 
     // ---- aiming mode ----
