@@ -173,6 +173,33 @@ def sheet(middle, edge, lying=False):
     return light(alpha + speck)
 
 
+def frame(edge, wide=1.6, high=1.05, n=128):
+    """Dims what is beyond the stage, on screens that see more than usual: clear in the middle, and evenly dark from
+    before its border on (StageScript.FRAME_WIDE, FRAME_HIGH: how much of the picture it covers)."""
+    u, v, _, _ = grid(n)
+    far = np.hypot(np.clip((np.abs(u) * wide - 1.15) / .38, 0, None), np.clip((np.abs(v) * high - .7) / .3, 0, None))
+    return light(edge * smooth(far, 0, 1))
+
+
+def endless(name, texture, wide, high, side="south"):
+    """A flat picture whose border is drawn out to the sides and up (the frame down as well) as far as
+    a model may reach. The pieces share their corners, so there is no gap between them."""
+    across = ((-16, 8 - wide, 0, .05), (8 - wide, 8 + wide, 0, 16), (8 + wide, 32, 15.95, 16))
+    if side == "up":
+        rows = ((8 - high, 8 + high, 0, 16),)
+    else:
+        rows = ((8 + high, 32, 0, .05), (8 - high, 8 + high, 0, 16))
+        if name.startswith("rama"):
+            rows += ((-16, 8 - high, 15.95, 16),)
+    parts = []
+    for x0, x1, u0, u1 in across:
+        for a0, a1, v0, v1 in rows:
+            box = {"from": [x0, 8, a0], "to": [x1, 8, a1]} if side == "up" else {"from": [x0, a0, 8], "to": [x1, a1, 8]}
+            parts.append({**box, "light_emission": 15,
+                          "faces": {side: {"texture": "#t", "uv": [u0, v0, u1, v1], "tintindex": 0}}})
+    return {"textures": {"t": name_of(texture)}, "elements": parts}
+
+
 def turned(cx, cy, r, degrees):
     a = math.radians(degrees)
     return cx + r * math.cos(a), cy + r * math.sin(a)
@@ -915,10 +942,13 @@ def build(g, only=None):
             write(g, "krag%d" % i, plane("krag%d" % i, "runy%d" % i), tint=True)
         for name, (middle, edge) in SHEETS.items():
             picture(name, sheet(middle, edge))
-            write(g, name, plane(name, name), tint=True)
+            write(g, name, endless(name, name, 6, 6), tint=True)
             low = name.replace("zaslona", "cien_ziemi")     # the same over the ground around the stage
             picture(low, sheet(middle, edge, lying=True))
-            write(g, low, plane(low, low, side="up"), tint=True)
+            write(g, low, endless(low, low, 6, 16, side="up"), tint=True)
+            round_it = name.replace("zaslona", "rama")      # before the eyes, where the screen is wider than the stage
+            picture(round_it, frame(edge))
+            write(g, round_it, endless(round_it, round_it, 6, 6), tint=True)
         for name, draw in STONES.items():
             picture(name, draw())
         floor = dais()
