@@ -66,11 +66,12 @@ final class TagTest {
         assertEquals(-1, Locker.fish(0));
     }
 
-    /** As Fiq wanted it: the bait in the lower left corner, the statistics in the lower right one, the shop right above them. */
+    /** As Fiq wanted it: the bait in the lower left corner, the album in the lower right one, the statistics beside it, the shop above them. */
     @Test
     void theCornersAreWhereTheyWereWanted() {
         assertEquals(27, Locker.LURE.slot);
-        assertEquals(35, Locker.STATS.slot);
+        assertEquals(35, Locker.ALBUM.slot);
+        assertEquals(Locker.ALBUM.slot - 1, Locker.STATS.slot);
         assertEquals(Locker.STATS.slot - 9, Locker.SHOP.slot);
         assertEquals(Locker.TREE.slot + 1, Locker.TRAVEL.slot);
         assertEquals(Locker.STATS.slot - 1, Locker.NEXT_BOAT.slot);
