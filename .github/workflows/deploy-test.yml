@@ -6,6 +6,7 @@ run-name: "${{ inputs.konsola && 'Konsola' || inputs.reset != 'nic' && format('P
 # and checks the console. Nothing is published: the jars only go to that one server.
 #   testowy: the test copy ("Kopia do testów" in the panel) gets the chosen branch.
 #   gracze:  the players' server gets only a version that is already on the test server.
+#            Until PROSTO_DO a version with a green Build may skip the test server (Fiq, 2.01.2027).
 # Each server has its own deploy key, made on its admin page in the panel (Filipsq/mc-host,
 # src/lib/deployKey.ts), which can only touch that server's plugins/ folder. They are the
 # secrets KLUCZ_SERWER_TESTOWY and KLUCZ_SERWER_GRACZY. Until they are set there is one server,
@@ -47,6 +48,8 @@ concurrency:
 
 env:
   SERWER: ${{ inputs.serwer }}
+  # Until then the players' server may get a named version straight away. After it the old rule is back by itself.
+  PROSTO_DO: '2027-01-02 16:00 Europe/Warsaw'
   PANEL: https://mchosting.pl
   # All that the public log shows of the players' server: how it starts, and what went wrong.
   IMPORTANT: '^\[init\]|(WARN|ERROR)\]|^[a-zA-Z.$]+(Exception|Error)|^Caused by:|^\s+at |INFO\]: (\[[A-Za-z]+\] (Enabling|Disabling) |Done \()'
@@ -127,6 +130,12 @@ jobs:
             if [ -n "$WERSJA" ]; then
               [[ $WERSJA =~ ^[0-9a-f]{40}$ ]] || die "Numer wersji ma mieć 40 znaków (cyfry i litery od a do f)."
               wersja=$(gh api "$runs&head_sha=$WERSJA" --jq "$tried | map(select(.conclusion == \"success\")) | .[0].head_sha // \"\"")
+              if [ -z "$wersja" ] && [ "$(date +%s)" -lt "$(TZ=${PROSTO_DO##* } date -d "${PROSTO_DO% *}" +%s)" ]; then
+                wersja=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$WERSJA&status=success&per_page=100" \
+                  --jq '[.workflow_runs[] | select(.path == ".github/workflows/build.yml")] | .[0].head_sha // ""')
+                [ -n "$wersja" ] || die "Ta wersja nie ma jeszcze zielonego Build. Poczekaj na niego i spróbuj jeszcze raz."
+                echo "Bez serwera testowego (wolno do: $PROSTO_DO)." | tee -a "$GITHUB_STEP_SUMMARY"
+              fi
               [ -n "$wersja" ] || die "Tej wersji nie było na serwerze testowym albo źle się tam uruchomiła."
             else
               last=$(gh api "$runs" --jq "$tried | (map(select(.status != \"completed\")) + .) | .[0] // {} | [.head_sha // \"-\", .status // \"-\", .conclusion // \"-\"] | join(\" \")")
