@@ -110,6 +110,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
 
     private final List<Part> parts = List.of(
             kept,
+            new Refit(this),
             new Mood(this),
             new Breath(this),
             new Tackle(this),
@@ -177,6 +178,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
                 .wipeFiles("dzialki.tmp", "spis działek w osadach")
                 .keepOnPlayers(Keepsakes.PAID.toString(), "podróże między wyspami kupione za mcoiny")
                 .keepOnWorlds("lowisko:mapa", "mapy morza")
+                .keepOnWorlds(Refit.KEY.toString(), "wygląd portu")
                 .keepOnWorlds("lowisko:skarb_*", "mapy morza");
         getServer().getServicesManager().register(ResetPlan.class, plan, this, ServicePriority.Normal);
     }

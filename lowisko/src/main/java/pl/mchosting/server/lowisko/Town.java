@@ -1,6 +1,6 @@
 package pl.mchosting.server.lowisko;
 
-/** The houses around the square: red walls, dark roofs, warm windows; the fish market, the album stand, the boats. */
+/** The houses around the square: red walls, dark roofs, warm windows; the stalls of the sellers, the boats. */
 final class Town {
 
     private static final int DECK = Harbour.DECK;
@@ -13,13 +13,11 @@ final class Town {
     static void build(Plan plan) {
         house(plan, 23, -13, 31, -7, DECK, "mangrove_planks", true, "south");
         house(plan, 42, -7, 49, 2, Shore.TERRACE, "mangrove_planks", false, "west");
-        house(plan, 13, 11, 21, 17, DECK, "spruce_planks", true, "north");
+        house(plan, 13, 13, 21, 19, DECK, "spruce_planks", true, "north");
         chimney(plan, 29, -11, DECK, 6);
         chimney(plan, 46, -5, Shore.TERRACE, 7);
-        chimney(plan, 15, 15, DECK, 6);
-        market(plan);
-        workshop(plan);
-        album(plan);
+        chimney(plan, 15, 17, DECK, 6);
+        stalls(plan);
         boathouse(plan);
         square(plan);
     }
@@ -118,84 +116,22 @@ final class Town {
         plan.set(x, ground + 4 + tall - 2, z, "campfire[facing=north,lit=true,signal_fire=false,waterlogged=false]");
     }
 
-    /** An open hall on the quay beside the pier: counters with ice, a smoker and barrels of fish. */
-    private static void market(Plan plan) {
-        for (int x = 11; x <= 19; x += 4) {
-            plan.box(x, DECK + 1, -13, x, DECK + 3, -13, "dark_oak_log[axis=y]");
-            plan.box(x, DECK + 1, -8, x, DECK + 3, -8, "dark_oak_log[axis=y]");
-        }
-        plan.box(11, DECK + 4, -13, 19, DECK + 4, -13, "dark_oak_log[axis=x]");
-        plan.box(11, DECK + 4, -8, 19, DECK + 4, -8, "dark_oak_log[axis=x]");
-        plan.box(11, DECK + 4, -12, 11, DECK + 4, -9, "dark_oak_log[axis=z]");
-        plan.box(19, DECK + 4, -12, 19, DECK + 4, -9, "dark_oak_log[axis=z]");
-        roof(plan, 11, -13, 19, -8, DECK + 4, "spruce", "spruce_planks", false);
-        for (int x = 12; x <= 18; x++) {
-            if (x != 15) {
-                plan.box(x, DECK + 1, -13, x, DECK + 3, -13, "spruce_planks");
-            }
-        }
-        plan.box(15, DECK + 1, -13, 15, DECK + 3, -13, "dark_oak_log[axis=y]");
-        String[] counter = {
-            BARREL,
-            "powder_snow_cauldron[level=3]",
-            "composter[level=0]",
-            null,
-            "smoker[facing=south,lit=true]",
-            BARREL,
-            "water_cauldron[level=3]"
-        };
-        for (int at = 0; at < counter.length; at++) {
-            if (counter[at] != null) {
-                plan.set(12 + at, DECK + 1, -10, counter[at]);
-            }
-        }
-        plan.set(12, DECK + 1, -12, BARREL);
-        plan.set(12, DECK + 2, -12, BARREL);
-        plan.set(13, DECK + 1, -12, BARREL);
-        plan.set(17, DECK + 1, -12, "dried_kelp_block");
-        plan.set(18, DECK + 1, -12, "hay_block[axis=y]");
-        plan.set(18, DECK + 2, -12, "composter[level=0]");
-        plan.set(13, DECK + 3, -8, Plan.lantern(true));
-        plan.set(17, DECK + 3, -8, Plan.lantern(true));
-        // Fish and kelp hung up to dry between the market and the red house.
+    /** The stalls of those who stand on the square: fish to the left and rods to the right of whoever comes from the pier, albums ahead. */
+    private static void stalls(Plan plan) {
+        Booth.RYBAK.build(new Side(new Site(plan, 15, -8), 0));
+        Booth.WEDKARZ.build(new Side(new Site(plan, 17, 8), 2));
+        Booth.KRONIKARZ.build(new Side(new Site(plan, 28, 0), 3));
+        // Fish and kelp hung up to dry between the fisherman and the red house.
         plan.box(21, DECK + 1, -12, 21, DECK + 3, -12, "spruce_fence");
         plan.box(21, DECK + 1, -8, 21, DECK + 3, -8, "spruce_fence");
         plan.box(21, DECK + 3, -11, 21, DECK + 3, -9, "stripped_spruce_log[axis=z]");
         plan.box(21, DECK + 2, -11, 21, DECK + 2, -9, "hanging_roots[waterlogged=false]");
-    }
-
-    /** The bench of the rod maker under an awning in front of the brown house. */
-    private static void workshop(Plan plan) {
-        for (int x = 14; x <= 20; x++) {
-            plan.set(x, DECK + 3, 9, Plan.slab("spruce", true));
-            plan.set(x, DECK + 3, 10, Plan.slab("spruce", true));
-        }
-        plan.box(14, DECK + 1, 9, 14, DECK + 2, 9, "spruce_fence");
-        plan.box(20, DECK + 1, 9, 20, DECK + 2, 9, "spruce_fence");
-        plan.set(15, DECK + 1, 10, "fletching_table");
-        plan.set(14, DECK + 1, 10, BARREL);
-        plan.set(19, DECK + 1, 10, "grindstone[face=floor,facing=north]");
-        plan.box(20, DECK + 1, 10, 20, DECK + 2, 10, "spruce_fence");
-        plan.set(16, DECK + 2, 9, Plan.lantern(true));
-    }
-
-    /** A roofed wall of books at the far end of the square, straight ahead of whoever comes from the pier. */
-    private static void album(Plan plan) {
-        for (int z = -2; z <= 2; z++) {
-            boolean post = Math.abs(z) == 2;
-            plan.box(28, DECK + 1, z, 28, DECK + 3, z, post ? "dark_oak_log[axis=y]" : "bookshelf");
-            plan.set(28, DECK + 3, z, post ? "dark_oak_log[axis=y]" : "spruce_planks");
-        }
-        plan.box(26, DECK + 1, -2, 26, DECK + 3, -2, "spruce_fence");
-        plan.box(26, DECK + 1, 2, 26, DECK + 3, 2, "spruce_fence");
-        for (int x = 25; x <= 29; x++) {
-            for (int z = -3; z <= 3; z++) {
-                plan.set(x, DECK + 4, z, Plan.slab(TILES, false));
-            }
-        }
-        plan.set(27, DECK + 1, -1, "lectern[facing=west,has_book=false,powered=false]");
-        plan.set(27, DECK + 1, 1, "lectern[facing=west,has_book=false,powered=false]");
-        plan.set(27, DECK + 3, 0, Plan.lantern(true));
+        // What the fisherman has no room for.
+        plan.set(12, DECK + 1, -13, BARREL);
+        plan.set(13, DECK + 1, -13, BARREL);
+        plan.set(12, DECK + 2, -13, BARREL);
+        plan.set(17, DECK + 1, -13, "smoker[facing=south,lit=true]");
+        plan.set(18, DECK + 1, -13, "hay_block[axis=y]");
     }
 
     /** An open shed on the beach with a boat on its slip. */
@@ -227,8 +163,9 @@ final class Town {
 
     /** Lamps, crates and nets on the square and the quay. */
     private static void square(Plan plan) {
-        lamp(plan, 11, -5, 0, 1);
-        lamp(plan, 11, 5, 0, -1);
+        // No posts where the pier ends: from there everybody looks for the sellers.
+        plan.set(9, DECK + 2, -6, Plan.lantern(false));
+        plan.set(9, DECK + 2, 6, Plan.lantern(false));
         lamp(plan, 23, 6, -1, 0);
         lamp(plan, 32, -3, -1, 0);
         lamp(plan, 30, 14, 0, -1);
@@ -244,15 +181,6 @@ final class Town {
         plan.box(10, DECK + 3, 18, 10, DECK + 3, 19, "cobweb");
         plan.set(25, DECK + 1, 12, Plan.stairs("spruce", "south", false, false));
         plan.set(26, DECK + 1, 12, Plan.stairs("spruce", "south", false, false));
-        // A birch with benches around it fills the middle of the square; the way from the pier stays open.
-        plan.set(18, DECK, 3, "coarse_dirt");
-        Shore.birch(plan, 18, DECK, 3, 5);
-        plan.set(17, DECK + 1, 3, Plan.stairs("spruce", "east", false, false));
-        plan.set(19, DECK + 1, 3, Plan.stairs("spruce", "west", false, false));
-        plan.set(18, DECK + 1, 2, Plan.stairs("spruce", "south", false, false));
-        plan.set(18, DECK + 1, 4, Plan.stairs("spruce", "north", false, false));
-        plan.set(17, DECK + 1, 2, Plan.lantern(false));
-        plan.set(19, DECK + 1, 4, Plan.lantern(false));
     }
 
     private static void lamp(Plan plan, int x, int z, int armX, int armZ) {
