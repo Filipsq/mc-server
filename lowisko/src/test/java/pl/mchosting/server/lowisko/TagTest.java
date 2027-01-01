@@ -73,9 +73,22 @@ final class TagTest {
         assertEquals(35, Locker.ALBUM.slot);
         assertEquals(Locker.ALBUM.slot - 1, Locker.STATS.slot);
         assertEquals(Locker.STATS.slot - 9, Locker.SHOP.slot);
-        assertEquals(Locker.TREE.slot + 1, Locker.TRAVEL.slot);
         assertEquals(Locker.STATS.slot - 1, Locker.NEXT_BOAT.slot);
         assertEquals(Locker.STATS.slot - 2, Locker.NEXT_ROD.slot);
+    }
+
+    /** What is in the hotbar is not there a second time, and the lowest row has no holes. */
+    @Test
+    void nothingLiesThereTwice() {
+        for (int slot = 27; slot <= Locker.LAST; slot++) {
+            assertTrue(Locker.at(slot).isPresent(), "slot " + slot);
+        }
+        for (int slot : List.of(Hotbar.ROD, Hotbar.BAIT, Hotbar.BOAT, Hotbar.BELL)) {
+            assertTrue(Hotbar.opens(slot), "slot " + slot);
+        }
+        // The map has a click of its own, and the door leads away.
+        assertFalse(Hotbar.opens(Hotbar.MAP));
+        assertFalse(Hotbar.opens(Hotbar.DOOR));
     }
 
     @Test

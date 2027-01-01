@@ -25,6 +25,11 @@ final class Hotbar {
 
     private Hotbar() {}
 
+    /** Whether a click on it in the open inventory leads to a window where the player takes another one, see {@link Creel}. */
+    static boolean opens(int slot) {
+        return slot == ROD || slot == BAIT || slot == BOAT || slot == BELL;
+    }
+
     /** Whether a click with it always leads away from here, whatever the player looks at. */
     static boolean leaves(int slot) {
         return slot == BOAT || slot == BELL || slot == DOOR;

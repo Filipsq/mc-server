@@ -4,24 +4,19 @@ import java.util.Arrays;
 import java.util.Optional;
 
 /**
- * What lies where when a player opens the inventory, see {@link Creel}: in the first row the bag and the best fish, in the second one
- * what they use and what they look things up in, in the last one on the left what helps to catch fish and on the right what comes next,
- * the statistics and the album. What a thing looks like and says is in {@link Tag}.
+ * What lies where when a player opens the inventory, see {@link Creel}: in the first row the bag and the best fish, in the last one
+ * on the left what helps to catch fish and on the right what comes next, the statistics and the album. What is in the {@link Hotbar} is
+ * not here a second time: a click there opens its window. What a thing looks like and says is in {@link Tag}.
  */
 enum Locker {
     BAG(9),
-    ROD(18),
-    BOAT(19),
-    TREE(21),
-    /** Beside the tree: the way back and to the other ports. */
-    TRAVEL(22),
-    CLOTHES(24),
     /** The shop of the whole network, right above the statistics. */
     SHOP(25),
     LURE(27),
-    GROUNDBAIT(28),
-    TROPHY(30),
-    ANIMAL(31),
+    TROPHY(28),
+    ANIMAL(29),
+    TREE(30),
+    CLOTHES(31),
     NEXT_ROD(32),
     NEXT_BOAT(33),
     STATS(34),

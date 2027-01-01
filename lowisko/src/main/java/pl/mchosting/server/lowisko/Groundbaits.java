@@ -206,6 +206,7 @@ final class Groundbaits implements Part {
             lore.add("");
             lore.add("<yellow>Prawy przycisk<white>: rzuć na wodę, " + Coast.SMALL + " kratek od brzegu");
             lore.add("<yellow>Lewy przycisk<white>: zmień zanętę");
+            lore.add("<yellow>Kliknij ją w ekwipunku<white>: wszystkie zanęty");
             lore.add("<gray>Nową kupisz u wędkarza albo rybaka.");
             meta.lore(lore.stream().map(Texts::item).toList());
         });

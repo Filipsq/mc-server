@@ -23,8 +23,8 @@ import org.bukkit.inventory.ItemStack;
 
 /**
  * What a player sees in their own inventory: everything of the {@link Locker}, and beside the bag the dearest fish in it. A click opens
- * the window about a thing. As long as a window is open nothing of it is there: its picture reaches down over the inventory, and they
- * would lie on top of it.
+ * the window about a thing, also about those in the {@link Hotbar}. As long as a window is open nothing of the locker is there: its
+ * picture reaches down over the inventory, and they would lie on top of it.
  */
 final class Creel implements Part, Listener {
 
@@ -105,7 +105,7 @@ final class Creel implements Part, Listener {
         for (Locker place : Locker.values()) {
             Tag tag = there(place) ? Tag.of(journal, place).orElse(null) : null;
             if (!Objects.equals(tag, now.tags.put(place, tag))) {
-                now.things[place.slot] = tag == null ? null : item(tag, plain(journal, place), pictures);
+                now.things[place.slot] = tag == null ? null : item(tag, plain(place), pictures);
             }
         }
         fish(journal, now);
@@ -157,19 +157,17 @@ final class Creel implements Part, Listener {
     }
 
     /** What stands for a thing without the pack. */
-    private static Material plain(Journal journal, Locker place) {
+    private static Material plain(Locker place) {
         return switch (place) {
             case BAG -> Material.BUNDLE;
-            case ROD, NEXT_ROD -> Material.FISHING_ROD;
-            case BOAT, NEXT_BOAT -> Material.OAK_BOAT;
+            case NEXT_ROD -> Material.FISHING_ROD;
+            case NEXT_BOAT -> Material.OAK_BOAT;
             case ALBUM -> Material.BOOK;
             case TREE -> Material.TUBE_CORAL;
-            case TRAVEL -> Material.BELL;
             case CLOTHES -> Material.LEATHER_CHESTPLATE;
             // The same as in the hub and in all other games.
             case SHOP -> Material.EMERALD;
             case LURE -> Material.BREAD;
-            case GROUNDBAIT -> Groundbaits.material(journal.pantry.chosen);
             case TROPHY -> Material.BONE;
             case ANIMAL -> Material.CAT_SPAWN_EGG;
             case STATS -> Material.PAPER;
@@ -223,11 +221,19 @@ final class Creel implements Part, Listener {
             return;
         }
         ItemStack thing = event.getCurrentItem();
-        Optional<Locker> place =
-                Locker.fish(event.getSlot()) >= 0 ? Optional.of(Locker.BAG) : Locker.at(event.getSlot());
+        int slot = event.getSlot();
+        if (Hotbar.opens(slot) && thing != null && !thing.isEmpty()) {
+            game.getServer()
+                    .getScheduler()
+                    .runTask(game, () -> reader(player).ifPresent(journal -> change(player, journal, slot)));
+            return;
+        }
+        Optional<Locker> place = Locker.fish(slot) >= 0 ? Optional.of(Locker.BAG) : Locker.at(slot);
         if (place.isPresent() && thing != null && !thing.isEmpty()) {
             // The click has to be over first.
-            game.getServer().getScheduler().runTask(game, () -> open(player, place.get()));
+            game.getServer()
+                    .getScheduler()
+                    .runTask(game, () -> reader(player).ifPresent(journal -> open(player, journal, place.get())));
         }
     }
 
@@ -238,23 +244,37 @@ final class Creel implements Part, Listener {
         }
     }
 
-    private void open(Player player, Locker place) {
-        Journal journal = game.journal(player).orElse(null);
-        if (journal == null) {
-            return;
-        }
+    /** The journal of a player who has time for a window now. */
+    private Optional<Journal> reader(Player player) {
+        Optional<Journal> journal = game.journal(player);
         // With a fish on the line there is no time to read.
-        if (game.angler(player).filter(Angler::busy).isPresent()) {
+        if (journal.isPresent() && game.angler(player).filter(Angler::busy).isPresent()) {
             player.closeInventory();
             game.boats().tell(player, "<yellow>Najpierw wyciągnij rybę.");
-            return;
+            return Optional.empty();
         }
-        journal.told.add(Hint.EKWIPUNEK);
+        journal.ifPresent(one -> one.told.add(Hint.EKWIPUNEK));
+        return journal;
+    }
+
+    /** What a click on a thing in the hotbar opens: there the player takes another one of the kind. */
+    private void change(Player player, Journal journal, int slot) {
+        switch (slot) {
+            case Hotbar.ROD -> new RodWindow(game, player, journal, Counter.BAG, null, false).open();
+            case Hotbar.BAIT -> new GroundbaitWindow(game, player, journal, Counter.BAG, null, null).open();
+            case Hotbar.BOAT ->
+                BoatWindow.boats(game, player, journal, Counter.BAG, journal.boat)
+                        .open();
+            case Hotbar.BELL -> TravelWindow.of(game, player, journal).open();
+            default -> {}
+        }
+    }
+
+    private void open(Player player, Journal journal, Locker place) {
         switch (place) {
             case CLOTHES -> player.performCommand("kosmetyki garderoba");
             case SHOP -> player.performCommand("kosmetyki");
             case BAG -> new NetWindow(game, player, journal, Counter.BAG, 0).open();
-            case ROD -> new RodWindow(game, player, journal, Counter.BAG, null, false).open();
             case NEXT_ROD ->
                 new RodWindow(
                                 game,
@@ -265,9 +285,6 @@ final class Creel implements Part, Listener {
                                         .or(() -> Goals.given(journal))
                                         .orElse(null),
                                 false)
-                        .open();
-            case BOAT ->
-                BoatWindow.boats(game, player, journal, Counter.BAG, journal.boat)
                         .open();
             case NEXT_BOAT ->
                 BoatWindow.boats(
@@ -281,9 +298,7 @@ final class Creel implements Part, Listener {
                         .open();
             case ALBUM -> AlbumWindow.here(game, player, journal).open();
             case TREE -> new SkillWindow(game, player, journal, null, null).open();
-            case TRAVEL -> TravelWindow.of(game, player, journal).open();
             case LURE -> new LureWindow(game, player, journal, Counter.BAG, null).open();
-            case GROUNDBAIT -> new GroundbaitWindow(game, player, journal, Counter.BAG, null, null).open();
             case TROPHY -> game.trophies().show(player, TabWindow.Tab.TROFEA);
             case ANIMAL -> game.trophies().show(player, TabWindow.Tab.ZWIERZAKI);
             case STATS -> game.trophies().show(player, TabWindow.Tab.STATYSTYKI);

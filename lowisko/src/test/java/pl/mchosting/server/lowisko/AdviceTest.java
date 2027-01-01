@@ -38,7 +38,8 @@ final class AdviceTest {
         journal.rods.add(Rod.PORTOWA);
         journal.purse = new Purse(1_000_000);
         assertEquals(
-                "Masz mocniejszą wędkę: Wędka Portowa (+12 Siły). Weź ją z ekwipunku!", read(journal, 30, false, true));
+                "Masz mocniejszą wędkę: Wędka Portowa (+12 Siły). Zmień ją w ekwipunku!",
+                read(journal, 30, false, true));
     }
 
     @Test

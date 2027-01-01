@@ -66,7 +66,6 @@ final class TravelTest {
     void whoeverStillLearnsHasNoBell() {
         Journal journal = new Journal();
         assertFalse(Travel.goes(journal, Island.PORT));
-        assertEquals(Optional.empty(), Travel.tag(journal));
     }
 
     @Test

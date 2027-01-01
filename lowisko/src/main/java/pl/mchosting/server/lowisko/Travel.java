@@ -1,8 +1,6 @@
 package pl.mchosting.server.lowisko;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Optional;
 
 /**
@@ -131,27 +129,5 @@ final class Travel {
         journal.purse = left.get();
         journal.travels = Optional.of(Paid.MUSZELKI);
         return Shop.Answer.DONE;
-    }
-
-    /** What lies in the inventory for it; nothing before there is a bell. */
-    static Optional<Tag> tag(Journal journal) {
-        if (!Course.bell(journal)) {
-            return Optional.empty();
-        }
-        List<String> lore = new ArrayList<>();
-        if (owned(journal)) {
-            lore.add("<gray>Dzwon zabiera Cię na każdą wyspę,");
-            lore.add("<gray>którą już znasz.");
-            lore.add(Tag.click("wybierz wyspę"));
-        } else {
-            lore.add("<gray>Dzwon zabiera Cię do Portu.");
-            lore.add("<gray>Naucz go drogi na inne wyspy!");
-            lore.add(
-                    offered(journal)
-                            ? "<gray>Cena: <#ffc93c>" + Words.shells(SHELLS)
-                            : "<gray>Odkryte wyspy: <white>" + known(journal) + " z " + ISLANDS);
-            lore.add(Tag.click("zobacz wyspy"));
-        }
-        return Optional.of(Tag.plain("powrot_dzwon", "<#ffc93c><b>Podróże", lore));
     }
 }
