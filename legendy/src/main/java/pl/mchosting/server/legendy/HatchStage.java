@@ -71,6 +71,9 @@ final class HatchStage {
     /** An egg nearer than this to the eyes would leave no room for a stage; it is out of sight meanwhile. */
     private static final double CLOSE = 1.9;
 
+    /** Nearer than this to the eyes the game draws nothing; only the frame of the stage would come so near. */
+    private static final float CLEAR = .06f;
+
     /** One display of the show and what the player's game knows of it. */
     private static final class Actor {
         final StageProp prop;
@@ -329,7 +332,8 @@ final class HatchStage {
     }
 
     private Transformation transformation(StagePose pose, StageProp.Look look) {
-        StagePose near = pose.near(place.share());
+        boolean frame = look instanceof StageProp.Model model && model.name().startsWith(StageScript.FRAME_NAME);
+        StagePose near = pose.near(frame ? Math.max(place.share(), CLEAR / StageScript.FRAME) : place.share());
         boolean turned = look instanceof StageProp.Model model && model.front();
         return new Transformation(
                 near.at(),
