@@ -405,14 +405,3 @@ def inventory(g,image,bottom,light):
                                 outline=g.mix(ink,light,0.32 if row==3 else 0.17),width=2)
 
 
-def main_panel(g, key, original):
-    image = original.resize((352,444),Image.Resampling.LANCZOS)
-    d = ImageDraw.Draw(image)
-    d.rounded_rectangle((0,0,351,443),radius=10,outline=g.hexrgb(THEMES[key][1]),width=2)
-    d.rounded_rectangle((4,4,347,31),radius=7,fill="#18325f")
-    stamp(image,illustration(g,"island"),314,17,48,30)
-    for top in g.TILE_ROW_TOPS:
-        for i,c in enumerate(("#56ecef","#ffbd46","#fd79c9")):
-            x,y = 14+i*108,top*2
-            d.rounded_rectangle((x,y,x+107,y+71),radius=8,outline=c,width=2)
-    return image

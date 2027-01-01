@@ -43,8 +43,8 @@ final class GameRanking {
     }
 
     enum Tab {
-        POLECANE("Polecane dla Ciebie"),
         POPULARNE("Popularne teraz"),
+        POLECANE("Polecane dla Ciebie"),
         WSZYSTKIE("Wszystkie gry");
 
         private final String title;

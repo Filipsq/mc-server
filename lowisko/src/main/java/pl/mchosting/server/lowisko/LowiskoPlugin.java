@@ -753,6 +753,7 @@ public final class LowiskoPlugin extends JavaPlugin implements PlayableGame, Act
             return;
         }
         journal.left = Optional.empty();
+        Mint.played(this, player);
         Angler angler = new Angler(this, player, journal);
         anglers.put(playerId, angler);
         journals.put(playerId, journal);

@@ -626,24 +626,8 @@ def weapons():
 
 
 # ---------------------------------------------------------------------------------------------
-# The game menu. A chest of 6 rows whose title is drawn with the font mchosting:menu: a dark
-# background over the whole window, a header for the open tab and a picture for each game tile.
-# Characters must match pl.mchosting.server.hub.MenuGlyphs.
+# The game menu itself is in game_menu.py.
 
-# The background is drawn at twice the size and cut into four quarters, because a font glyph must
-# fit in the game's 256x256 font sheet: top-left, top-right, bottom-left, bottom-right.
-BG_PARTS = ["\ue008", "\ue009", "\ue00a", "\ue00b"]
-GLYPH_MAX = 256
-HEADERS = {"polecane": "", "popularne": "", "wszystkie": ""}
-# Game pictures, 3 slots wide and 2 high. Tile kinds in this order; the picture of kind i in tile
-# row r is U+E010 + 0x10*r + i. Rows: two in the chest, two over the player's inventory (the hub
-# lends it to the menu while it is open).
-TILES = ["LOWY", "SPLEEF", "TNT_RUN", "PARKOUR", "DUELS", "UNKNOWN", "SMECZ", "LEGENDY", "LOWISKO",
-         "LOWISKO_BUDOWA"]
-TILE_ROW_TOPS = [35, 71, 138, 176]
-TILE_W, TILE_H = 54, 36  # pixels in the window
-TILE = TILE_H
-HEADER_TOP = 111  # in the bottom chest row, between the tab buttons and the close button
 HI = 4  # textures are drawn this many times larger than they show, so they stay sharp
 
 
@@ -656,47 +640,6 @@ def rounded(draw, box, radius, fill, outline_color=None, width=1):
     draw.rounded_rectangle(box, radius=radius, fill=fill, outline=outline_color, width=width)
 
 
-def background():
-    w, h = 176, 222
-    image = Image.new("RGBA", (w * HI, h * HI), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    s = lambda v: v * HI
-    rounded(d, (0, 0, s(w) - 1, s(h) - 1), s(5), (24, 26, 31, 255), (58, 62, 72, 255), HI)
-    # Friends row: circles under the heads, "+" circle for adding friends.
-    for col in range(8):
-        cx, cy = 7 + 18 * col + 9, 17 + 9
-        r = 8.5
-        d.ellipse((s(cx - r), s(cy - r), s(cx + r), s(cy + r)), fill=(44, 47, 55, 255),
-                  outline=(70, 75, 88, 255), width=2)
-    cx, cy = 16, 26
-    d.line((s(cx - 4), s(cy), s(cx + 4), s(cy)), fill=(235, 238, 245, 255), width=s(1) + 2)
-    d.line((s(cx), s(cy - 4), s(cx), s(cy + 4)), fill=(235, 238, 245, 255), width=s(1) + 2)
-    # Places of the game pictures (seen only where a picture is missing).
-    for top in TILE_ROW_TOPS:
-        for col in range(3):
-            x = 7 + TILE_W * col
-            rounded(d, (s(x) + 3, s(top) + 3, s(x + TILE_W) - 4, s(top + TILE_H) - 4), s(3), (33, 36, 43, 255))
-    # Bottom chest row: three tab buttons on the left, the close button on the right.
-    for col in (0, 1, 2, 8):
-        x, y = 7 + 18 * col, 17 + 18 * 5
-        rounded(d, (s(x) + 2, s(y) + 2, s(x + 18) - 3, s(y + 18) - 3), s(3), (38, 41, 49, 255), (62, 67, 79, 255), 2)
-    return image
-
-
-def header(text):
-    """The tab name; as sharp as fits in a 256 pixel wide glyph."""
-    size = 10
-    scale = HI
-    while int(font(size * scale).getlength(text)) + 4 * scale > GLYPH_MAX and scale > 1:
-        scale -= 1
-    f = font(size * scale)
-    width = int(f.getlength(text)) + 4 * scale
-    image = Image.new("RGBA", (width, size * scale), (0, 0, 0, 0))
-    d = ImageDraw.Draw(image)
-    d.text((2 * scale, -1 * scale), text, font=f, fill=(245, 247, 250, 255))
-    return image
-
-
 def gradient(size, top, bottom):
     w, h = size
     image = Image.new("RGBA", size)
@@ -706,219 +649,11 @@ def gradient(size, top, bottom):
     return image
 
 
-K = 16  # pictures are drawn this many times larger than they show, then scaled down
-
-
-def finish_tile(image, name=None, name_color=(255, 255, 255, 255)):
-    """Name on a dark band at the bottom, rounded corners, scaled down to the texture size."""
-    W, H = image.size
-    if name:
-        band = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        ImageDraw.Draw(band).rectangle((0, H * 0.74, W, H), fill=(10, 12, 16, 190))
-        image = Image.alpha_composite(image, band)
-        d = ImageDraw.Draw(image)
-        size = int(H * 0.15)
-        f = font(size)
-        while f.getlength(name) > W * 0.92:
-            size -= 2
-            f = font(size)
-        d.text(((W - f.getlength(name)) / 2, H * 0.87 - size * 0.62), name, font=f, fill=name_color,
-               stroke_width=max(2, size // 10), stroke_fill=(0, 0, 0, 255))
-    mask = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((K, K, W - K - 1, H - K - 1), radius=H // 8, fill=255)
-    image.putalpha(mask)
-    return image.resize((W * HI // K, H * HI // K), Image.LANCZOS)
-
-
-def tile(name, top, bottom, painter):
-    """A minigame picture: gradient sky and a square drawing in the middle."""
-    W, H = TILE_W * K, TILE_H * K
-    image = gradient((W, H), top, bottom)
-    square = Image.new("RGBA", (H, H), (0, 0, 0, 0))
-    painter(ImageDraw.Draw(square), H)
-    image.alpha_composite(square, ((W - H) // 2, 0))
-    return finish_tile(image, name)
-
-
-def tile_lowy():
-    """Łowcy Okazów: a glowing golden deer at sunset, a flaming arrow and a 1 in 1000 badge."""
-    W, H = TILE_W * K, TILE_H * K
-    u = H / 36
-    image = gradient((W, H), "#2b1055", "#ff7b39")
-    d = ImageDraw.Draw(image)
-    # Sun and hills.
-    sun = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(sun).ellipse((30 * u, 6 * u, 48 * u, 24 * u), fill=(255, 214, 102, 255))
-    image.alpha_composite(sun.filter(ImageFilter.GaussianBlur(3 * u)))
-    image.alpha_composite(sun)
-    d = ImageDraw.Draw(image)
-    d.polygon([(0, 20 * u), (14 * u, 15 * u), (28 * u, 19 * u), (40 * u, 14 * u), (54 * u, 18 * u), (54 * u, 36 * u),
-               (0, 36 * u)], fill="#3b1d5e")
-    d.polygon([(0, 25 * u), (20 * u, 21 * u), (36 * u, 24 * u), (54 * u, 21 * u), (54 * u, 36 * u), (0, 36 * u)],
-              fill="#1e3d2b")
-    # Golden deer with a glow (a rare catch).
-    deer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    dd = ImageDraw.Draw(deer)
-    gold, dark = (255, 205, 60, 255), (190, 130, 20, 255)
-    dd.rounded_rectangle((26 * u, 15 * u, 39 * u, 21 * u), radius=2 * u, fill=gold)
-    dd.polygon([(37 * u, 16 * u), (40 * u, 10 * u), (43 * u, 10 * u), (43 * u, 13 * u), (40 * u, 17 * u)], fill=gold)
-    for x in (27, 30, 35, 38):
-        dd.rectangle((x * u, 20 * u, (x + 1.3) * u, 26 * u), fill=dark)
-    for sx in (40.5, 42.5):
-        dd.line((sx * u, 10 * u, (sx - 1.5) * u, 6 * u), fill=(255, 240, 200, 255), width=int(0.8 * u))
-        dd.line(((sx - 1) * u, 8 * u, (sx + 0.8) * u, 6.5 * u), fill=(255, 240, 200, 255), width=int(0.7 * u))
-    glow = deer.copy().filter(ImageFilter.GaussianBlur(2.2 * u))
-    image.alpha_composite(glow)
-    image.alpha_composite(glow)
-    image.alpha_composite(deer)
-    d = ImageDraw.Draw(image)
-    # Flaming arrow from the left.
-    for i, color in enumerate(((255, 90, 30, 255), (255, 170, 40, 255), (255, 240, 150, 255))):
-        w = (2.4 - i * 0.7) * u
-        d.line((2 * u, (9 + i * 0.3) * u, 23 * u, 16 * u), fill=color, width=max(1, int(w)))
-    d.polygon([(23 * u, 16 * u), (19.5 * u, 17.2 * u), (20.6 * u, 13.8 * u)], fill="#ffffff")
-    # Sparkles.
-    for x, y, r in ((24, 6, 0.9), (45, 22, 0.7), (33, 12, 0.6), (49, 8, 0.8), (12, 17, 0.5)):
-        d.polygon([(x * u, (y - r * 2) * u), ((x + r * 0.5) * u, y * u), (x * u, (y + r * 2) * u),
-                   ((x - r * 0.5) * u, y * u)], fill=(255, 255, 220, 255))
-        d.polygon([((x - r * 2) * u, y * u), (x * u, (y + r * 0.5) * u), ((x + r * 2) * u, y * u),
-                   (x * u, (y - r * 0.5) * u)], fill=(255, 255, 220, 255))
-    # Badge in the corner: 1 in 1000.
-    f = font(int(3.6 * u))
-    text = "1 na 1000!"
-    tw = f.getlength(text)
-    d.rounded_rectangle((2 * u, 2 * u, 2 * u + tw + 3 * u, 7.5 * u), radius=2 * u, fill=(220, 30, 60, 255),
-                        outline=(255, 255, 255, 255), width=int(0.5 * u))
-    d.text((3.5 * u, 2.7 * u), text, font=f, fill=(255, 255, 255, 255))
-    # Eye of the deer.
-    d.ellipse((41.2 * u, 11.3 * u, 42.2 * u, 12.3 * u), fill=(60, 30, 10, 255))
-    return finish_tile(image, "ŁOWCY OKAZÓW", name_color=(255, 222, 89, 255))
-
-
-def tile_unknown():
-    """A game that is not on the server yet: a glowing question mark."""
-    W, H = TILE_W * K, TILE_H * K
-    u = H / 36
-    image = gradient((W, H), "#2a2f3a", "#15181f")
-    mark = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    md = ImageDraw.Draw(mark)
-    f = font(int(22 * u))
-    md.text((W / 2 - f.getlength("?") / 2, 1 * u), "?", font=f, fill=(150, 120, 255, 255))
-    image.alpha_composite(mark.filter(ImageFilter.GaussianBlur(2 * u)))
-    image.alpha_composite(mark)
-    return finish_tile(image, "Wkrótce", name_color=(200, 200, 215, 255))
-
-
-def paint_spleef(d, big):
-    u = big / 48
-    for row in range(3):
-        for col in range(8):
-            if (row, col) in ((1, 3), (2, 5), (1, 6)):
-                continue
-            x, y = col * 6 * u, (22 + row * 5) * u
-            d.rectangle((x, y, x + 6 * u - 2, y + 5 * u - 2), fill="#f5fbff", outline="#c5e3f6")
-    d.line((14 * u, 4 * u, 26 * u, 18 * u), fill="#8d6e63", width=int(1.6 * u))
-    d.polygon([(26 * u, 18 * u), (31 * u, 17 * u), (29 * u, 23 * u), (24 * u, 21 * u)], fill="#4dd0e1")
-    for x, y in ((6, 6), (38, 9), (42, 3), (33, 4)):
-        d.ellipse((x * u, y * u, (x + 1.6) * u, (y + 1.6) * u), fill="#ffffff")
-
-
-def paint_tntrun(d, big):
-    u = big / 48
-    d.rectangle((14 * u, 6 * u, 34 * u, 26 * u), fill="#e53935")
-    d.rectangle((14 * u, 13 * u, 34 * u, 19 * u), fill="#f5f5f5")
-    f = font(int(5.5 * u))
-    d.text((24 * u - f.getlength("TNT") / 2, 13.3 * u), "TNT", font=f, fill="#212121")
-    d.line((24 * u, 6 * u, 26 * u, 2 * u), fill="#5d4037", width=int(u))
-    d.ellipse((25 * u, 0, 29 * u, 4 * u), fill="#ffeb3b")
-    for i, x in enumerate(range(0, 48, 8)):
-        y = 29 + (i % 2) * 3
-        d.rectangle((x * u, y * u, (x + 7) * u, (y + 4) * u), fill="#e0c068", outline="#b08a3a")
-
-
-def paint_parkour(d, big):
-    u = big / 48
-    for x, y, w in ((2, 30, 9), (14, 24, 7), (25, 18, 7), (36, 11, 9)):
-        d.rectangle((x * u, y * u, (x + w) * u, (y + 4) * u), fill="#7e57c2", outline="#4527a0", width=int(u / 2))
-    d.arc((6 * u, 8 * u, 40 * u, 40 * u), 200, 330, fill="#ffffff", width=int(u * 0.8))
-    d.polygon([(40 * u, 5 * u), (44 * u, 3 * u), (43 * u, 8 * u)], fill="#ffd54f")
-
-
-def paint_duels(d, big):
-    u = big / 48
-    for flip in (1, -1):
-        cx = 24 * u
-        d.line((cx - flip * 14 * u, 30 * u, cx + flip * 12 * u, 4 * u), fill="#eceff1", width=int(2.2 * u))
-        d.line((cx - flip * 18 * u, 26 * u, cx - flip * 10 * u, 34 * u), fill="#ffb300", width=int(1.6 * u))
-    d.ellipse((20 * u, 14 * u, 28 * u, 22 * u), outline="#ffeb3b", width=int(u))
-
-
-def paint_smecz(d, big):
-    u = big / 48
-    # The net across the bottom: two posts, the white tape and a grid.
-    d.rectangle((0, 25 * u, 48 * u, 26.2 * u), fill="#ffffff")
-    for x in range(0, 49, 3):
-        d.line((x * u, 26 * u, x * u, 34 * u), fill="#f5f5f5", width=max(1, int(u / 3)))
-    for y in (29, 32):
-        d.line((0, y * u, 48 * u, y * u), fill="#f5f5f5", width=max(1, int(u / 3)))
-    for x in (1, 46):
-        d.rectangle((x * u, 22 * u, (x + 1.5) * u, 36 * u), fill="#3d7bff" if x == 1 else "#ff4a4a")
-    # The ball, flying fast to the right, with speed lines behind it.
-    for i, y in enumerate((9, 13, 17)):
-        d.line(((6 + i * 2) * u, y * u, 17 * u, y * u), fill="#fff3d6", width=int(0.9 * u))
-    cx, cy, r = 27 * u, 13 * u, 9 * u
-    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill="#ffffff", outline="#1e3a8a", width=int(0.8 * u))
-    d.arc((cx - r * 1.6, cy - r * 0.2, cx + r * 0.4, cy + r * 1.8), 270, 360, fill="#3d7bff", width=int(1.4 * u))
-    d.arc((cx - r * 0.4, cy - r * 1.8, cx + r * 1.6, cy + r * 0.2), 90, 180, fill="#ffc107", width=int(1.4 * u))
-    d.arc((cx - r * 0.9, cy - r * 0.9, cx + r * 0.9, cy + r * 0.9), 200, 340, fill="#1e3a8a", width=int(0.8 * u))
-
-
-TILE_LOOKS = {
-    "LOWY": tile_lowy,
-    "SPLEEF": lambda: tile("Spleef", "#4fc3f7", "#b3e5fc", paint_spleef),
-    "TNT_RUN": lambda: tile("TNT Run", "#ff8a65", "#ffe0b2", paint_tntrun),
-    "PARKOUR": lambda: tile("Parkour", "#9575cd", "#d1c4e9", paint_parkour),
-    "DUELS": lambda: tile("Duels", "#c62828", "#ff8a80", paint_duels),
-    "UNKNOWN": tile_unknown,
-    "LEGENDY": lambda: tile("Legendy", "#1a104b", "#aa41fc", legendy.crown),
-    "SMECZ": lambda: tile("Smecz!", "#ffb02e", "#ff5a3c", paint_smecz),
-}
-
-
 def gui_icon(painter):
     big = 128
     image = Image.new("RGBA", (big, big), (0, 0, 0, 0))
     painter(ImageDraw.Draw(image), big)
     return image.resize((32, 32), Image.LANCZOS)
-
-
-def icon_star(color):
-    def paint(d, big):
-        c, r1, r2 = big / 2, big * 0.46, big * 0.19
-        points = []
-        for i in range(10):
-            a = -math.pi / 2 + i * math.pi / 5
-            r = r1 if i % 2 == 0 else r2
-            points.append((c + r * math.cos(a), c + r * math.sin(a)))
-        d.polygon(points, fill=color, outline=(30, 30, 30, 255), width=4)
-    return paint
-
-
-def icon_fire(color):
-    def paint(d, big):
-        d.polygon([(64, 6), (100, 60), (96, 104), (64, 122), (32, 104), (28, 60)], fill=color,
-                  outline=(30, 30, 30, 255), width=4)
-        d.polygon([(64, 50), (82, 84), (64, 110), (46, 84)], fill=(255, 240, 150, 255))
-    return paint
-
-
-def icon_grid(color):
-    def paint(d, big):
-        for row in range(2):
-            for col in range(2):
-                x, y = 12 + col * 56, 12 + row * 56
-                d.rounded_rectangle((x, y, x + 48, y + 48), radius=10, fill=color, outline=(30, 30, 30, 255), width=4)
-    return paint
 
 
 def icon_close(d, big):
@@ -927,48 +662,15 @@ def icon_close(d, big):
 
 
 def gui():
-    providers = []
-    import menu_art
-    bg = menu_art.main_panel(sys.modules[__name__], "menu", background())
-    for i, char in enumerate(BG_PARTS):
-        x, y = (i % 2) * 176, (i // 2) * 222
-        part = bg.crop((x, y, x + 176, y + 222))
-        save(part, "textures", "font", "menu", f"background_{i}.png")
-        providers.append({"type": "bitmap", "file": f"mchosting:font/menu/background_{i}.png",
-                          "height": 111, "ascent": ascent_for(111 * (i // 2)), "chars": [char]})
-    titles = {"polecane": "Polecane", "popularne": "Popularne", "wszystkie": "Wszystkie"}
-    for key, char in HEADERS.items():
-        save(header(titles[key]), "textures", "font", "menu", "header_" + key + ".png")
-        providers.append({"type": "bitmap", "file": f"mchosting:font/menu/header_{key}.png",
-                          "height": 10, "ascent": ascent_for(HEADER_TOP), "chars": [char]})
-    for i, key in enumerate(TILES):
-        import tiles3d  # needs Pillow, which --zip-only does not
+    import game_menu  # draws with Pillow, which --zip-only does not have
 
-        image = tiles3d.MENU[key](sys.modules[__name__]) if key in tiles3d.MENU else TILE_LOOKS[key]()
-        file = key.lower()
-        save(image, "textures", "font", "menu", "tile_" + file + ".png")
-        for row, top in enumerate(TILE_ROW_TOPS):
-            providers.append({"type": "bitmap", "file": f"mchosting:font/menu/tile_{file}.png",
-                              "height": TILE_H, "ascent": ascent_for(top), "chars": [chr(0xE010 + 0x10 * row + i)]})
-    # Moving the pen: U+F801.. go left 1, 2, 4 ... 256 pixels, U+F811.. go right.
-    advances = {}
-    for bit in range(9):
-        advances[chr(0xF801 + bit)] = -(1 << bit)
-        advances[chr(0xF811 + bit)] = 1 << bit
-    providers.append({"type": "space", "advances": advances})
-    write_json({"providers": providers}, "font", "menu.json")
+    game_menu.build(sys.modules[__name__])
 
     # Items that only show a tooltip (game tiles) and our own buttons.
     write_json({"model": {"type": "minecraft:empty"}}, "items", "gui", "blank.json")
     import legendy_gui  # draws with Pillow, which --zip-only does not have
 
     icons = {
-        "tab_polecane": gui_icon(icon_star((255, 214, 64, 255))),
-        "tab_polecane_off": gui_icon(icon_star((150, 150, 160, 255))),
-        "tab_popularne": gui_icon(icon_fire((255, 112, 40, 255))),
-        "tab_popularne_off": gui_icon(icon_fire((150, 150, 160, 255))),
-        "tab_wszystkie": gui_icon(icon_grid((90, 200, 255, 255))),
-        "tab_wszystkie_off": gui_icon(icon_grid((150, 150, 160, 255))),
         "close": gui_icon(icon_close),
         # The open door: every button that goes back or leaves a game (a cross only closes the window).
         "back": legendy_gui.nav_icon("back"),
