@@ -10,6 +10,11 @@ final class Pier {
     static final int ROOT = 8;
     private static final int STEP_SIDE = 3;
 
+    /** The middle of the two stalls beside the pier, and how far their sellers stand from the middle of it. */
+    private static final int STALLS = -1;
+
+    private static final int STALLS_ROW = 10;
+
     private static final int SEA = Harbour.SEA;
     private static final int DECK = Harbour.DECK;
     private static final String PILE = "spruce_log[axis=y]";
@@ -21,6 +26,7 @@ final class Pier {
         deck(plan);
         piles(plan);
         goods(plan);
+        stalls(plan);
         cutter(plan, -24, 8);
         jetty(plan);
         dinghy(plan, -6, 39, true);
@@ -55,9 +61,8 @@ final class Pier {
         for (int x : new int[] {-28, -12, 4}) {
             plan.set(x, DECK + 1, -STEM_SIDE - 1, Plan.lantern(false));
         }
-        for (int x : new int[] {-12, 4}) {
-            lamp(plan, x, STEM_SIDE + 1, -1);
-        }
+        // No lamp on a pole here: it would stand before the sign of a stall.
+        plan.set(-12, DECK + 1, STEM_SIDE + 1, Plan.lantern(false));
         plan.pile(HEAD_EAST + 1, -STEM_SIDE - 1, DECK, PILE);
         plan.pile(HEAD_EAST + 1, STEM_SIDE + 1, DECK, PILE);
         lamp(plan, HEAD_EAST + 1, -STEM_SIDE - 1, 1);
@@ -75,12 +80,23 @@ final class Pier {
         }
         // Ladders for those who fell in: the pile behind each one ends level with the deck.
         ladder(plan, -20, -STEM_SIDE - 2, "north");
-        ladder(plan, -4, -STEM_SIDE - 2, "north");
+        ladder(plan, -8, -STEM_SIDE - 2, "north");
         ladder(plan, -8, STEM_SIDE + 2, "south");
         ladder(plan, -37, -HEAD_SIDE - 2, "north");
         ladder(plan, -37, HEAD_SIDE + 2, "south");
         ladder(plan, HEAD_WEST - 2, 5, "west");
         ladder(plan, HEAD_WEST - 2, -5, "west");
+    }
+
+    /** The pier is wider where it comes to the quay: the boat builder to one side, the keeper of the settlements to the other. */
+    private static void stalls(Plan plan) {
+        for (int turn : new int[] {0, 2}) {
+            Side side = new Side(new Site(plan, STALLS, turn == 0 ? -STALLS_ROW : STALLS_ROW), turn);
+            Booth.platform(side);
+            // Room before the counter: so far beside the way the stalls hide nobody on the square.
+            side.box(-Booth.ROOF, DECK, Booth.FRONT + 1, Booth.ROOF, DECK, STALLS_ROW - STEM_SIDE - 1, "spruce_planks");
+            (turn == 0 ? Booth.SZKUTNIK : Booth.GOSPODARZ).build(side);
+        }
     }
 
     /** Mooring posts out in the water with a light on top; they frame the view of who arrives, well off the casts. */
@@ -126,11 +142,7 @@ final class Pier {
         plan.set(HEAD_WEST + 1, DECK + 1, 6, "dried_kelp_block");
         plan.set(-9, DECK + 1, STEM_SIDE, BARREL);
         plan.set(-10, DECK + 1, STEM_SIDE, BARREL);
-        plan.set(-10, DECK + 2, STEM_SIDE, BARREL);
         plan.set(-11, DECK + 1, STEM_SIDE, "composter[level=0]");
-        plan.set(2, DECK + 1, -STEM_SIDE, "hay_block[axis=y]");
-        plan.set(3, DECK + 1, -STEM_SIDE, BARREL);
-        plan.set(3, DECK + 2, -STEM_SIDE, "composter[level=0]");
         plan.set(5, DECK + 1, STEM_SIDE, BARREL);
         plan.set(6, DECK + 1, STEM_SIDE, "dried_kelp_block");
     }

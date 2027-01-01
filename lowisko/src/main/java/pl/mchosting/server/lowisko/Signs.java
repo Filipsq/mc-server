@@ -58,6 +58,11 @@ final class Signs implements Part {
 
     private static final double STEP = 0.5;
 
+    /** How big the words are, how high their line is. */
+    private static final int WORDS_WIDE = 3;
+
+    private static final double LINE = 0.95;
+
     private static final double SIGHT = 116;
 
     /** The post before the fountain, between the two portals, counted from the middle of a settlement. */
@@ -128,19 +133,42 @@ final class Signs implements Part {
      * under the rocks where somebody stands in a cave.
      */
     static double over(Isle.Stand stand, Nameplate.Solid solid) {
-        double up = LOW;
+        double up = ahead(stand) > 0 ? Booth.over(stand.role()) : LOW;
         while (up < TOP && !free(stand, up, solid)) {
             up += STEP;
         }
         return up;
     }
 
+    /** Over the stalls of the port it hangs at their front edge, so that the roof does not hide it from whoever comes near. */
+    private static double ahead(Isle.Stand stand) {
+        return stand.island() == Island.PORT && !Lagoon.here(stand.x()) ? Booth.FRONT + 1.5 : 0;
+    }
+
+    static double x(Isle.Stand stand) {
+        return stand.x() - Math.sin(Math.toRadians(stand.yaw())) * ahead(stand);
+    }
+
+    static double z(Isle.Stand stand) {
+        return stand.z() + Math.cos(Math.toRadians(stand.yaw())) * ahead(stand);
+    }
+
+    /** Blocks across the words below the picture. */
+    static double wide(Isle.Stand stand) {
+        return WORDS_WIDE * Market.wide("<b>" + look(stand.role()).words);
+    }
+
     private static boolean free(Isle.Stand stand, double low, Nameplate.Solid solid) {
         for (double up = low - FREE; up < low + HIGH + FREE; up += STEP) {
-            for (int dx = -2; dx <= 2; dx++) {
-                for (int dz = -2; dz <= 2; dz++) {
-                    double aside = (WIDE / 2 + FREE) / 2;
-                    if (solid.at(stand.x() + dx * aside, stand.y() + up, stand.z() + dz * aside)) {
+            // The words are wider than the picture, and turn to whoever looks at them.
+            double half = Math.max(WIDE, up < low + LINE ? wide(stand) : 0) / 2 + FREE;
+            int steps = (int) Math.ceil(half / STEP);
+            for (int dx = -steps; dx <= steps; dx++) {
+                for (int dz = -steps; dz <= steps; dz++) {
+                    double x = half * dx / steps;
+                    double z = half * dz / steps;
+                    boolean board = Math.max(Math.abs(x), Math.abs(z)) <= WIDE / 2 + FREE;
+                    if ((board || Math.hypot(x, z) <= half) && solid.at(x(stand) + x, stand.y() + up, z(stand) + z)) {
                         return false;
                     }
                 }
@@ -230,7 +258,7 @@ final class Signs implements Part {
         Look look = look(stand.role());
         double y = stand.y() + over(stand, game.market()::solid);
         ItemDisplay sign =
-                world.spawn(new Location(world, stand.x(), y + MIDDLE, stand.z()), ItemDisplay.class, board -> {
+                world.spawn(new Location(world, x(stand), y + MIDDLE, z(stand)), ItemDisplay.class, board -> {
                     board.setPersistent(false);
                     board.setItemStack(Vessel.item(game, look.model));
                     board.setBillboard(Display.Billboard.VERTICAL);
@@ -240,14 +268,14 @@ final class Signs implements Part {
                     board.setDisplayHeight(4);
                     board.setTransformationMatrix(board(false));
                 });
-        TextDisplay words = world.spawn(new Location(world, stand.x(), y, stand.z()), TextDisplay.class, label -> {
+        TextDisplay words = world.spawn(new Location(world, x(stand), y, z(stand)), TextDisplay.class, label -> {
             label.setPersistent(false);
             label.text(Texts.text("<#fff3c4><b>" + look.words));
             label.setBillboard(Display.Billboard.VERTICAL);
             label.setBrightness(new Display.Brightness(15, 15));
             label.setBackgroundColor(Color.fromARGB(140, 7, 20, 34));
             label.setViewRange(1.6f);
-            label.setTransformationMatrix(new Matrix4f().scale(3));
+            label.setTransformationMatrix(new Matrix4f().scale(WORDS_WIDE));
         });
         return List.of(sign, words);
     }

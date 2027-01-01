@@ -9,7 +9,7 @@ import java.util.List;
  * from its neighbours. {@code TrackTest} sails all of them and says how long a simple helmsman takes.
  */
 enum Track {
-    PORT(Island.PORT, "Pętla Latarnika", 49.6, 500, -5.5, -7, new double[][] {
+    PORT(Island.PORT, "Pętla Latarnika", 49.6, 500, -6.8, -8.5, new double[][] {
         {-16, -24},
         {-42, -44},
         {-74, -36},
