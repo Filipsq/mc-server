@@ -334,6 +334,7 @@ def poses(generator, name, kind):
         entries.append({"threshold": step, "model": {"type": "minecraft:model", "model": model}})
     generator.write_json({
         "hand_animation_on_swap": False,  # the pose changes at once, without the dip of a new item
+        "swap_animation_scale": 0,  # and a click of the hunter does not lower the weapon either
         "model": {"type": "minecraft:range_dispatch", "property": "minecraft:custom_model_data", "entries": entries,
                   "fallback": {"type": "minecraft:model", "model": f"mchosting:item/lowy/{name}"}},
     }, "items", "lowy", "cwiczenie", f"{name}.json")

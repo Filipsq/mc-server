@@ -1,5 +1,7 @@
 package pl.mchosting.server.lowy;
 
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.SwingAnimation;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -10,7 +12,11 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Server;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.EquipmentSlotGroup;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 
 /** How each {@link Weapon} looks and sounds: enchantments, the trail behind its arrows, its shot. */
@@ -111,14 +117,46 @@ final class WeaponLook {
         });
     }
 
-    /** The weapon in a pose of the shooting range, from the pack ({@code resourcepack/lowy_trening.py}). */
+    /**
+     * The item the weapon of the shooting range is made of. Not the weapon's own: on a right click the player's game
+     * draws a bow, loads a crossbow and raises a trident by itself, over the pose, before the server can say no. A
+     * plain item does nothing on a click, and the look comes from the model. Players of the Bedrock edition see none
+     * of our models, so they keep the weapon's own item.
+     */
+    static Material poseMaterial(Weapon weapon, boolean bedrock) {
+        return bedrock ? material(weapon) : Material.ARROW;
+    }
+
+    /**
+     * The weapon in a pose of the shooting range, from the pack ({@code resourcepack/lowy_trening.py}). The weapon
+     * shoots by itself there, so a click of the hunter must not move it: the player's game would wave it and lower
+     * it, and the pose would be gone for a moment (Fiq 30.12).
+     */
     static void applyPose(ItemStack stack, Weapon weapon, TrainingPose pose) {
         stack.editMeta(meta -> {
             meta.setItemModel(model("lowy/cwiczenie/", weapon));
             var data = meta.getCustomModelDataComponent();
             data.setFloats(List.of((float) pose.ordinal()));
             meta.setCustomModelDataComponent(data);
+            // After a click in the air an item stays low until it is ready to strike again; this one always is,
+            // and the game shows no bar under the crosshair either.
+            meta.addAttributeModifier(
+                    Attribute.ATTACK_SPEED,
+                    new AttributeModifier(
+                            new NamespacedKey("mchosting", "lowy_cwiczenie"),
+                            1000,
+                            AttributeModifier.Operation.ADD_NUMBER,
+                            EquipmentSlotGroup.MAINHAND));
+            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
         });
+        // No wave of the arm on a left click, nor on a right click at a sign. The time must be 0 as well: a
+        // crossbow waves whatever the kind, and the others see the body turn.
+        var still = SwingAnimation.swingAnimation()
+                .type(SwingAnimation.Animation.NONE)
+                .duration(0)
+                .build();
+        stack.setData(DataComponentTypes.ATTACK_ANIMATION, still);
+        stack.setData(DataComponentTypes.INTERACT_ANIMATION, still);
     }
 
     private static NamespacedKey model(String folder, Weapon weapon) {
