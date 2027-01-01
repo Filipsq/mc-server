@@ -17,10 +17,10 @@ Po otwarciu ekwipunku widać wszystko, co gracz ma i czego używa. Najechanie my
 | Gdzie | Co tam leży |
 |---|---|
 | Pierwszy rząd | plecak, a obok osiem najcenniejszych ryb; klik pokazuje wszystkie, z ceną każdej |
-| Drugi rząd | wędka i łódka, album, drzewko, „Podróże”, strój z garderoby i sklep mcoin |
+| Drugi rząd | wędka i łódka, drzewko, „Podróże”, strój z garderoby i sklep mcoin |
 | Ostatni rząd, po lewej | przynęta na haczyku i zanęta: co dają i ile jej zostało |
 | Ostatni rząd, na środku | trofeum i zwierzak z łódki, a kto ich nie ma, widzi cień i czyta, skąd się biorą |
-| Ostatni rząd, po prawej | następna wędka, następna łódka i statystyki |
+| Ostatni rząd, po prawej | następna wędka, następna łódka, statystyki i w samym rogu, nad drzwiami, album |
 
 - **Czy już wracać?** Przy następnej wędce i łódce jest cena, a niżej jedno z trzech: „Stać Cię!”, „Wracaj! Sprzedaj ryby i Cię stać.” albo ile muszelek jeszcze brakuje (`Goals`). To samo mówi tablica z boku, a gdy pierwszy raz na coś wystarczy, na środku ekranu pojawia się „Stać Cię!” (`Lookout`). Przy łódce kupowanej po części liczy się następna część.
 - **Porównanie od razu.** Zielone liczby są lepsze niż teraz, czerwone gorsze.
