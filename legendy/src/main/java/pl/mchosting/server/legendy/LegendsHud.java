@@ -168,7 +168,7 @@ final class LegendsHud {
                     + "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ•✓✗★…–—·→←×↑▸◆";
 
     /** Those of them with an even number of columns; spaces are not pictures and need nothing behind them. */
-    static final String EVEN = ",-;<>`cfklr~ć▸";
+    static final String EVEN = ",-;<>`cfklr~ć•▸";
     /** Behind a letter they take back what the game moves its pen too far, so that one GUI pixel is left. */
     static final char AFTER_ODD = '\uE000', AFTER_EVEN = '\uE001';
 

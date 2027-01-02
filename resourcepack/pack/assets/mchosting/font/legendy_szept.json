@@ -12,7 +12,7 @@
    "type": "bitmap",
    "file": "mchosting:font/legendy_szept.png",
    "height": 6,
-   "ascent": -12,
+   "ascent": -5,
    "chars": [
     "!\"#$%&'()*+,-./0",
     "123456789:;<=>?@",

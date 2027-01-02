@@ -25,12 +25,13 @@ import sidebar_letters as letters
 ODD, EVEN = "\uE000", "\uE001"
 ABOVE = 2                       # rows over the capitals, for accents
 CELL_W, CELL_H = 9, 12          # the last column and row are for the shadow
-TOP = 12                        # the upper edge of the cells under the middle line of the subtitle, in its own pixels
+TOP = 5                         # how far down the letters stand: in a low window they must end above the line over the hotbar
 COLUMNS = 16
 SHADOW = 63                     # a quarter of the colour of the text, as the game does it
 PACK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pack", "assets", "mchosting")
 
 MORE = {
+    "•": "../../../##/##/../..",
     "#": ".#.#./.#.#./#####/.#.#./#####/.#.#./.#.#.",
     "$": "..#../.####/#..../.###./....#/####./..#..",
     "*": ".../#.#/.#./#.#/.../.../...",
