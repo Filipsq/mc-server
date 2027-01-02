@@ -81,20 +81,19 @@ final class CompanionBook {
     record Source(int egg, int chance) {
         /** The dungeon whose first clear opens the egg (0 = open from the start). */
         int dungeon() {
-            return egg / 2;
+            return egg;
         }
     }
 
     /** The egg of the hatchery that gives the companion, or null for an ultimate one ({@link UltimateEgg}). */
     static Source source(int hero) {
         Source best = null;
-        for (int egg = 0; egg < 100; egg++) {
+        for (int egg = 0; egg < Atlas.EGGS; egg++) {
             int[] pool = Atlas.pool(egg);
             for (int i = 0; i < pool.length; i++)
                 if (pool[i] == hero) {
-                    int chance = Atlas.weights(egg)[i];
-                    if (best == null || egg / 2 < best.egg() / 2 || egg / 2 == best.egg() / 2 && chance > best.chance())
-                        best = new Source(egg, chance);
+                    int chance = Atlas.weights(egg)[i] / 100;
+                    if (best == null) best = new Source(egg, chance);
                 }
         }
         return best;

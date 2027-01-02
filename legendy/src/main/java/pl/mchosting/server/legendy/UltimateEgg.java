@@ -14,8 +14,8 @@ final class UltimateEgg {
     static final String NAME = "Tęczowe jajko";
     /** The colours of its shell, the main one first. */
     static final int[] COLOURS = {0xA98BFF, 0xFFD86B, 0x5DE3FF};
-    /** Its number, after the hundred eggs of the hatchery: the models are named by it. */
-    static final int ID = HatcheryInfo.EGGS;
+    /** The number of its model, after those of the hatchery's eggs ({@link Atlas#look}). */
+    static final int ID = 100;
     /** Shells one egg costs, and the dungeon that has to be beaten first. */
     static final int SHELLS = 10, DUNGEON = 50;
     /** This egg since the last ultimate companion is sure to hold one. */

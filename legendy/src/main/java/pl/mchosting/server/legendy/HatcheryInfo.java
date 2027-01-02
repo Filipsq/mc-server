@@ -62,8 +62,8 @@ final class HatcheryInfo {
                 HatcheryLayout.region(egg),
                 HatcheryLayout.number(egg),
                 cost,
-                egg / 2 <= unlocked,
-                egg / 2 - 1,
+                egg <= unlocked,
+                egg - 1,
                 free > 0 ? 0 : Math.max(0, cost - gems),
                 free);
     }
@@ -81,6 +81,8 @@ final class HatcheryInfo {
         List<String> lines = new ArrayList<>();
         lines.add("<#F6C453><bold>" + egg.name() + "</bold>");
         lines.add("<#9AA8C4>" + egg.regionName() + " • Jajko " + egg.number() + " z " + PER_REGION);
+        int star = Atlas.star(egg.id());
+        lines.add("<#F6C453>★ " + Roster.NAMES[star] + " <#9AA8C4>• tylko z tego jajka");
         lines.add("<#F1F5FF>Cena: <#20D6C7>◆ " + egg.cost() + " <#9AA8C4>kryształów");
         if (egg.free() > 0) lines.add("<#64E99B>Masz za darmo: " + UltimateEgg.eggs(egg.free()));
         if (egg.unlocked()) lines.add("<#64E99B>✓ Odblokowane");
@@ -121,6 +123,7 @@ final class HatcheryInfo {
 
     /** The exact chance for a tooltip: "53.23%", "0.001%". */
     static String exact(double value) {
+        value = Math.round(value * 1000) / 1000.0;
         return (value == Math.rint(value) ? String.valueOf((long) value) : String.valueOf(value)) + "%";
     }
 
@@ -140,33 +143,37 @@ final class HatcheryInfo {
         return HatcheryLayout.region(newest(unlocked));
     }
 
-    /** First egg of the pair that the player unlocked last. */
+    /** The egg that the player unlocked last. */
     static int newest(int unlocked) {
-        return Math.clamp(unlocked * 2L, 0, EGGS - 1 - (EGGS - 1) % 2);
+        return Math.clamp(unlocked, 0, EGGS - 1);
     }
 
     /** The eggs that open when the number of unlocked dungeons grows from {@code before} to {@code after}. */
     static List<Integer> fresh(int before, int after) {
         List<Integer> eggs = new ArrayList<>();
-        for (int egg = 0; egg < EGGS; egg++) if (egg / 2 > before && egg / 2 <= after) eggs.add(egg);
+        for (int egg = 0; egg < EGGS; egg++) if (egg > before && egg <= after) eggs.add(egg);
         return eggs;
     }
 
     // ------------------------------------------------------------------------------------- last egg
 
+    /** Until 2027-01-02 there were two eggs for every dungeon: a stored 1..100 is one of those. */
+    static final int OLD_EGGS = 100;
+
     /** The remembered egg as it is stored for a player: 0 means "none yet", so an absent value needs no care. */
     static int encode(int egg) {
-        return egg >= 0 && egg < EGGS ? egg + 1 : 0;
+        return egg >= 0 && egg < EGGS ? OLD_EGGS + egg + 1 : 0;
     }
 
     /** The egg of a stored value, -1 when nothing (or nothing valid) was stored. */
     static int decode(int stored) {
-        return stored >= 1 && stored <= EGGS ? stored - 1 : -1;
+        if (stored >= 1 && stored <= OLD_EGGS) return (stored - 1) / 2;
+        return stored > OLD_EGGS && stored <= OLD_EGGS + EGGS ? stored - OLD_EGGS - 1 : -1;
     }
 
     // ----------------------------------------------------------------------------------------- aim
 
-    /** The eggs of display column {@code column} (0 = westernmost), front egg first. */
+    /** The eggs of display column {@code column} (0 = westernmost); every egg has a column of its own. */
     static int[] column(int column) {
         int region = column / HatcheryLayout.COLUMNS, first = column % HatcheryLayout.COLUMNS * HatcheryLayout.TIERS;
         int count = Math.min(HatcheryLayout.TIERS, PER_REGION - first);

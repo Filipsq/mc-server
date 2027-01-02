@@ -177,7 +177,7 @@ final class Satchel {
         return Ware.ARMOR_TALISMAN.share(level(Ware.ARMOR_TALISMAN));
     }
 
-    /** What is added to the chance of the two rarest companions of the next egg. */
+    /** What is added to the chances of the epic and rarer companions of the next egg. */
     double eggs() {
         return Ware.LUCK_TALISMAN.share(level(Ware.LUCK_TALISMAN)) + (left(Ware.LUCK) > 0 ? Ware.LUCK.share(0) : 0);
     }

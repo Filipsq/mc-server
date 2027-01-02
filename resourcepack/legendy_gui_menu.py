@@ -45,8 +45,8 @@ HATCH_TRAVEL, HATCH_RESULT = 30, 31   # compass: where to go in the hatchery; re
 # Live digit lines: y of the top of the 7 px digits, in GUI pixels from the window top (MenuArt.LINES).
 LINES = [9, 23, 41, 59, 77, 95, 113, 45, 63, 81, 99, 16, 6]
 LINE_STRIDE = 0x13                    # characters per line (CHARSET has 19)
-# Small digits (egg numbers, prices, statistics; line 0 is free): y of their top, MenuArt.SMALL_*.
-SMALL_LINES = [58, 75, 57, 93, 44, 62, 80, 98, 64, 100, 116, 89]
+# Small digits (egg numbers, prices, statistics): y of their top, MenuArt.SMALL_*.
+SMALL_LINES = [53, 75, 57, 93, 44, 62, 80, 98, 64, 100, 116, 89]
 SMALL_BASE = 0xE100                   # small line k uses SMALL_BASE + LINE_STRIDE * k
 CHARSET = "0123456789/%.:+-x\u25c6s"   # \u25c6 = the gem sign
 DIGITS_BASE = 0xE300                  # line k uses DIGITS_BASE + LINE_STRIDE * k
@@ -60,7 +60,8 @@ OVERLAY = {
     **{f"region{r}": 0xE2DC + r for r in range(10)},   # name of region r in row 0
     "egg_need": 0xE2E6,       # bottom strip: locked, "complete dungeon <number>"
     "egg_short": 0xE2E7,      # bottom strip: "you lack <number> crystals"
-    "egg_ready": 0xE2E8,      # bottom strip: unlocked and affordable
+    "egg_ready": 0xE2E8,      # bottom strip: unlocked and affordable, "all seven give <number> crystals"
+    "egg_full": 0xE1E4,       # bottom strip: the same when the player has them all
     # Readable menus (Fiq 2026-12-23): live states painted over a neutral base, so a button that cannot be used is grey.
     "hatch1": 0xE2E9,         # egg window: "×1" that can be paid
     "hatch4": 0xE2EA,
@@ -1128,8 +1129,8 @@ OVERLAYS = {
 # ---------------------------------------------------------------------------------------------
 # Egg window and hatchery.
 
-EGG_RESULTS = [13, 14, 15, 16, 17]       # MenuArt mirrors
-TIER = ["#9AA8C4", "#64E99B", "#5AA9FF", "#c08bff", "#F6C453"]
+EGG_RESULTS = [11, 12, 13, 14, 15, 16, 17]       # EggScreen.RESULTS; the last one is the star of the egg
+TIER = ["#9AA8C4", "#9AA8C4", "#64E99B", "#64E99B", "#5AA9FF", "#c08bff", "#F6C453"]
 
 
 def title_bar(image, edge="#20D6C7"):
@@ -1159,7 +1160,7 @@ def overlay_hatch(label):
 
 def window_egg():
     """Row 0: previous egg, region symbol and name, balance, next egg. Rows 1-3: the egg on its pedestal with the
-    price, the five results with their chances, the guarantee. Row 4: hatch buttons. Row 5: back, the strip that says
+    price, the seven results with their chances (the last one is the star of this egg), the guarantee. Row 4: hatch buttons. Row 5: back, the strip that says
     what is missing (overlays egg_need / egg_short / egg_ready), close."""
     image = base_window()
     title_bar(image)
@@ -1173,26 +1174,34 @@ def window_egg():
     pill_box(image, (x0 + 1, y0 + 3, x1 - 2, y1 - 3))
     put(image, pic_gem(), (x0 + 5.5, (y0 + y1) / 2), 7, 7)
     # Pedestal.
-    x0, y0, x1, y1 = box_of(9, 29)
+    x0, y0, x1, y1 = box_of(9, 28)
     plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#14324a", edge="#2FBF8F", radius=4)
-    glow(image, (34, 60), 15, "#2FBF8F", 110)
-    d.ellipse((s(21), s(67), s(47), s(74)), fill=rgb("#A87A22"), outline=rgb("#F6C453"), width=s(1))
-    d.ellipse((s(24), s(68.5), s(44), s(72.5)), fill=rgb("#F6C453"))
+    glow(image, (25, 60), 14, "#2FBF8F", 110)
+    d.ellipse((s(12), s(67), s(38), s(74)), fill=rgb("#A87A22"), outline=rgb("#F6C453"), width=s(1))
+    d.ellipse((s(15), s(68.5), s(35), s(72.5)), fill=rgb("#F6C453"))
     # Results.
-    x0, y0, x1, y1 = box_of(12, 26)
+    x0, y0, x1, y1 = box_of(11, 26)
     plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#123548", edge="#20D6C7", radius=4)
-    text(image, (70, 43), "?", 9, "#F6C453")
-    # The chances (live digits, LINES[3]) stand without their "%": with it the five numbers ran into each other.
-    text(image, (71.3, 59.6), "Szansa", 4.2, "#F1F5FF")
-    text(image, (71.3, 65), "w %", 4.4, "#F1F5FF")
-    for i, slot in enumerate(EGG_RESULTS):
+    x, y = G.slot_xy(EGG_RESULTS[-1])
+    glow(image, (x + 9, y + 9), 13, "#F6C453", 170)
+    d = ImageDraw.Draw(image)
+    for slot in EGG_RESULTS:
         x, y = G.slot_xy(slot)
+        star = slot == EGG_RESULTS[-1]
         # A light well: the dark shape of a companion that is still missing has to stand out.
-        G.well(d, x, y, fill="#3A4C6E", outline=TIER[i])
-        d.rounded_rectangle((s(x) - 1, s(y) - 1, s(x + 18), s(y + 18)), radius=s(2), outline=rgb(TIER[i], 120), width=1)
-    # Guarantee.
-    x0, y0, x1, y1 = box_of(30, 35)
+        G.well(d, x, y, fill="#5A4A22" if star else "#3A4C6E", outline="#F6C453" if star else "#6E86B4")
+        if star:
+            d.rounded_rectangle((s(x) - 3, s(y) - 3, s(x + 18) + 2, s(y + 18) + 2), radius=s(2), outline=rgb("#F6C453"), width=3)
+    # The chances (live digits, LINES[3]) stand without their "%": with it the numbers ran into each other.
+    text(image, (46, 56.4), "Szansa w %", 4, "#B9C6DE", anchor="lm")
+    put(image, pic_star("#F6C453"), (139, 56), 5, 5)
+    text(image, (143, 56.4), "tylko tutaj", 4, "#F6C453", anchor="lm")
+    d = ImageDraw.Draw(image)
+    # Guarantee, and a question mark that explains the egg.
+    x0, y0, x1, y1 = box_of(29, 35)
     plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#123548", edge="#F6C453", radius=4)
+    text(image, (53.5, 80), "?", 9, "#F6C453")
+    d = ImageDraw.Draw(image)
     text(image, (65, 77.5), "Gwarancja nowej postaci", 4.8, "#F6C453", anchor="lm")
     d.rounded_rectangle((s(65), s(81), s(166), s(87)), radius=s(2), fill=rgb("#0A1020"), outline=rgb("#A87A22"), width=1)
     for k in range(1, 10):
@@ -1238,9 +1247,18 @@ def overlay_egg_short():
 
 
 def overlay_egg_ready():
+    """"Za komplet dostaniesz <number>": Java writes the number, with its gem, at x = 104 on LINES[6]."""
     image = _status("#64E99B", "#10281c")
     image.alpha_composite(icon_node("done").resize((s(10), s(10)), Image.LANCZOS), (s(3), s(2)))
-    G.text(ImageDraw.Draw(image), (16, 7.3), "Odblokowane • możesz otworzyć", 4.8, "#64E99B", anchor="lm")
+    G.text(ImageDraw.Draw(image), (15, 7.3), "Za komplet dostaniesz", 4.8, "#64E99B", anchor="lm")
+    _force_width(image)
+    return image
+
+
+def overlay_egg_full():
+    image = _status("#F6C453", "#2a2210")
+    image.alpha_composite(icon_node("done").resize((s(10), s(10)), Image.LANCZOS), (s(3), s(2)))
+    G.text(ImageDraw.Draw(image), (16, 7.3), "Masz komplet • nagroda odebrana", 4.8, "#F6C453", anchor="lm")
     _force_width(image)
     return image
 
@@ -1288,6 +1306,7 @@ OVERLAYS.update({
     "egg_need": (overlay_egg_need, 109),
     "egg_short": (overlay_egg_short, 109),
     "egg_ready": (overlay_egg_ready, 109),
+    "egg_full": (overlay_egg_full, 109),
     **{f"region{r}": (overlay_region(r), 21) for r in range(10)},
 })
 
@@ -1347,34 +1366,26 @@ def overlay_again():
     return image
 
 
-HATCHERY_EGGS = [11, 12, 13, 14, 15, 29, 30, 31, 32, 33]   # MenuArt mirrors
+HATCHERY_EGGS = [18, 21, 24, 36, 39]      # first slot of the lower row of a card: HatcheryScreen.CARDS
+HATCHERY_RAINBOW = 42
 
 
 def window_hatchery():
+    """The five eggs of a region on a card of three by two slots each, and the rainbow egg on the sixth. Java writes the
+    number, how many companions of it the player has and the price on the right of a card."""
     image = base_window()
     header(image, "", "Kliknij jajko, zobacz szanse", emblem=pic_egg("#c58bff", "#6a3aa8"))
-    x0, y0, x1, y1 = 7, 35, 169, 107
-    plate(image, (x0, y0, x1, y1), fill="#14243a", edge="#2b4a5f", radius=4, light=False)
-    d = ImageDraw.Draw(image)
-    for row_y in (53, 89):
-        # Under every egg: its number and its price (small digits), on a plain dark strip.
-        d.rounded_rectangle((s(30), s(row_y + 2), s(146), s(row_y + 17.5)), radius=s(2), fill=rgb("#0C1628"))
-        text(image, (36.5, row_y + 7), "Nr", 4.4, "#9AA8C4")
-        put(image, pic_gem(), (36.5, row_y + 13.7), 6, 6)
+    for slot in HATCHERY_EGGS + [HATCHERY_RAINBOW]:
+        rainbow = slot == HATCHERY_RAINBOW
+        x0, y0, x1, y1 = box_of(slot - 9, slot + 2)
+        plate(image, (x0 + 1, y0 + 1, x1 - 1, y1 - 1), fill="#1B1740" if rainbow else "#14324a",
+              edge="#A98BFF" if rainbow else "#2FBF8F", radius=4)
+        cx, foot = x0 + (27 if rainbow else 18), y1 - 7.5
+        glow(image, (cx, foot - 11), 14, "#A98BFF" if rainbow else "#2FBF8F", 100)
         d = ImageDraw.Draw(image)
-        d.rectangle((s(30), s(row_y), s(146), s(row_y + 3)), fill=rgb("#8a7a5a"))
-        d.rectangle((s(30), s(row_y), s(146), s(row_y + 1)), fill=rgb("#c9b88a"))
-        for lx in (22, 154):
-            d.rectangle((s(lx - 1), s(row_y - 10), s(lx + 1), s(row_y + 3)), fill=rgb("#5a4632"))
-            glow(image, (lx, row_y - 11), 4, "#ffb43c", 160)
-            d.ellipse((s(lx - 1.5), s(row_y - 12.5), s(lx + 1.5), s(row_y - 9.5)), fill=rgb("#ffd35a"))
-    for slot in HATCHERY_EGGS:
-        x, y = slot_center(slot)
-        glow(image, (x, y + 2), 8, "#2FBF8F", 60)
-        d.ellipse((s(x - 7), s(y + 6), s(x + 7), s(y + 9.5)), fill=rgb("#A87A22"), outline=rgb("#F6C453"), width=1)
+        d.ellipse((s(cx - 12), s(foot - 2.5), s(cx + 12), s(foot + 3.5)), fill=rgb("#A87A22"), outline=rgb("#F6C453"), width=s(.6))
     wide_button(image, 48, 50, "Idź do jajek", pic_compass(), fill="#18405a", edge="#F6C453", color="#F6C453", size=5.6)
-    G.well(d, *G.slot_xy(7), fill="#1B1740", outline="#A98BFF")   # the rainbow egg (HatcheryScreen.RAINBOW)
-    G.well(d, *G.slot_xy(8), fill="#0A1020", outline="#A87A22")   # the region's symbol (HatcheryScreen.SIGIL)
+    G.well(ImageDraw.Draw(image), *G.slot_xy(8), fill="#0A1020", outline="#A87A22")   # the region's symbol (HatcheryScreen.SIGIL)
     return image
 
 
@@ -1388,8 +1399,8 @@ BIG_EGG = 1.8    # how much larger the egg of the egg window is than an item in 
 
 
 def big_eggs():
-    """Models ``mchosting:legendy/big/egg<id>``: the egg of the egg window, drawn large on its pedestal although it is
-    the item of one slot (19). The client clips an item to its slot unless ``oversized_in_gui`` is set."""
+    """Models ``mchosting:legendy/big/egg<id>``: an egg drawn large on two columns of slots, although it is the item of
+    the right one of them (EggScreen.EGG, the cards of HatcheryScreen). The client clips an item to its slot unless ``oversized_in_gui`` is set."""
     import json
     for egg in range(100):
         path = os.path.join(G._ns(), "models", "item", "legendy", f"egg{egg}.json")
@@ -1399,7 +1410,7 @@ def big_eggs():
             gui = json.load(f)["display"]["gui"]
         x, y, z = gui["translation"]
         G._json({"parent": f"mchosting:item/legendy/egg{egg}", "display": {"gui": {
-            "rotation": gui["rotation"], "translation": [round(x * BIG_EGG, 3), round(y * BIG_EGG + 5.5, 3), z],
+            "rotation": gui["rotation"], "translation": [round(x * BIG_EGG - 9, 3), round(y * BIG_EGG + 5.5, 3), z],
             "scale": [round(v * BIG_EGG, 4) for v in gui["scale"]]}}},
             "models", "item", "legendy", "big", f"egg{egg}.json")
         G._json({"model": {"type": "minecraft:model", "model": f"mchosting:item/legendy/big/egg{egg}"},
@@ -1481,6 +1492,7 @@ def preview(folder):
     shots = [(index, painter.__name__[7:], painter, PREVIEW_FILL.get(index, [])) for index, painter in sorted(WINDOWS.items())]
     shots.append((EGG, "egg_locked", window_egg, [lambda image: _egg_fill(image, "need")]))
     shots.append((EGG, "egg_ready", window_egg, [lambda image: _egg_fill(image, "ready")]))
+    shots.append((EGG, "egg_full", window_egg, [lambda image: _egg_fill(image, "full")]))
     shots += [(index, name, WINDOWS[index], [fill]) for index, name, fill in legendy_gui_alchemist.SHOTS + legendy_gui_revival.SHOTS]
     for index, name, painter, fills in shots:
         image = painter()
@@ -1521,34 +1533,37 @@ def _stats_fill(image):
 
 def _egg_fill(image, state="short"):
     t = ImageDraw.Draw(image)
-    G.text(t, (10, 10), "23 • Jajo Mgły", 6, "#F1F5FF", anchor="lm")
+    G.text(t, (10, 10), "50 • Jajo Zaćmienia", 6, "#F1F5FF", anchor="lm")
+    draw_digits(image, "2/7", 167, 12, "#F6C453", "right")
     item(image, 0, G.nav_icon("previous").resize((32, 32), Image.NEAREST))
     item(image, 8, G.nav_icon("next").resize((32, 32), Image.NEAREST))
     item(image, 1, fit_square(pic_gem("#7FD4FF")))
     overlay(image, "region2", 44)
     draw_digits(image, "1024", 148, 1, "#F6C453", "right")
-    put(image, pic_egg("#f0c070", "#a8722a"), (34, 56), 26, 28)
+    put(image, pic_egg("#f0c070", "#a8722a"), (25, 56), 26, 28)
     for i, slot in enumerate(EGG_RESULTS):
         item(image, slot, icon_node("done" if i < 2 else "locked"))
-    for i, v in enumerate(["53", "30", "11", "4.4", "0.9"]):
+    for i, v in enumerate(["28", "28", "15", "15", "10", "3.1", "0.9"]):
         draw_digits(image, v, slot_center(EGG_RESULTS[i])[0], 3, TIER[i], "center")
     draw_small(image, "17/30", 163, 1, "#F6C453", "right")
     for k in range(5):
         overlay(image, "pip", 66 + k * 10)
-    draw_digits(image, "\u25c6116", 34, 4, "#F6C453", "center")
-    for (a, b), v, c in (((36, 38), "\u25c6116", "#64E99B"), ((39, 41), "\u25c6464", "#64E99B"), ((42, 44), "\u25c61160", "#FF6464")):
+    draw_digits(image, "\u25c61520", 25, 4, "#F6C453", "center")
+    for (a, b), v, c in (((36, 38), "\u25c6116", "#64E99B"), ((39, 41), "\u25c66080", "#64E99B"), ((42, 44), "\u25c61160", "#FF6464")):
         if state != "need" and c == "#64E99B":
             overlay(image, {36: "hatch1", 39: "hatch4", 42: "hatch10"}[a], 8 + (a % 9) * 18)
         draw_digits(image, v, 7 + (a % 9) * 18 + (b - a + 1) * 18 - 4, 5, "#F1F5FF" if c == "#64E99B" else c, "right")
     if state == "need":
         overlay(image, "egg_need", 27)
         draw_digits(image, "12", 83, 6, "#FFB454")
-        overlay(image, "lock", 47)
     elif state == "short":
         overlay(image, "egg_short", 27)
         draw_digits(image, "\u25c6450", 72, 6, "#FFB454")
+    elif state == "full":
+        overlay(image, "egg_full", 27)
     else:
         overlay(image, "egg_ready", 27)
+        draw_digits(image, "\u25c615200", 104, 6, "#F6C453")
 
 
 def _travel_fill(image):
@@ -1570,12 +1585,16 @@ def _result_fill(image):
 
 
 def _hatchery_fill(image):
-    G.text(ImageDraw.Draw(image), (40, 10), "Wylęgarnia • Złote Wydmy", 6, "#F1F5FF", anchor="lm")
-    for i, slot in enumerate(HATCHERY_EGGS):
-        item(image, slot, pic_egg().resize((32, 32)) if i < 4 else icon_egg_locked())
-        x = slot_center(slot)[0]
-        draw_small(image, str(11 + i), x, 2 if i < 5 else 3, "#F1F5FF" if i < 4 else "#9AA8C4")
-        draw_small(image, "116", x, 8 if i < 5 else 9, "#64E99B" if i < 4 else "#9AA8C4")
+    G.text(ImageDraw.Draw(image), (40, 10), "Złote Wydmy", 6, "#F1F5FF", anchor="lm")
+    for i, slot in enumerate(HATCHERY_EGGS + [HATCHERY_RAINBOW]):
+        x0, y0, x1, _ = box_of(slot - 9, slot + 2)
+        put(image, pic_egg() if i < 4 else pic_egg("#555C70", "#3A4054"), (x0 + 18, y0 + 17), 22, 27)
+        if i > 4:
+            continue
+        low = slot > 26
+        draw_small(image, str(46 + i), x1 - 4, 6 if low else 4, "#F1F5FF" if i < 4 else "#9AA8C4", "right")
+        draw_small(image, "5/7", x1 - 4, 11 if low else 0, "#F6C453", "right")
+        draw_small(image, "1520", x1 - 4, 7 if low else 5, "#64E99B" if i < 4 else "#9AA8C4", "right")
 
 
 PREVIEW_FILL = {HOME: [_home_fill], STATS: [_stats_fill], EGG: [_egg_fill],

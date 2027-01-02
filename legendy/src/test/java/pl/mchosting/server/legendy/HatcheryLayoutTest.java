@@ -10,8 +10,8 @@ import pl.mchosting.server.legendy.HatcheryLayout.Arc;
 import pl.mchosting.server.legendy.HatcheryLayout.Slot;
 
 /**
- * The hatchery's display as numbers: the regions run west to east in the order of the dungeon map, a column holds the
- * two eggs of one dungeon, every egg can be pointed at from the alley and none is left out, whatever the number of
+ * The hatchery's display as numbers: the regions run west to east in the order of the dungeon map, every dungeon has
+ * one egg, every egg can be pointed at from the alley and none is left out, whatever the number of
  * eggs a region has.
  */
 final class HatcheryLayoutTest {
@@ -27,19 +27,14 @@ final class HatcheryLayoutTest {
         assertEquals(Atlas.SIGILS.length, HatcheryLayout.PER_REGION);
         Arc arc = HatcheryLayout.arc();
         assertEquals(Atlas.REGIONS.length * Atlas.SIGILS.length, arc.eggs());
-        Roster roster = new Roster();
         for (int egg = 0; egg < arc.eggs(); egg++) {
             // The same region and number the game's own names use.
-            assertEquals(egg / 10, HatcheryLayout.region(egg));
-            assertEquals(egg % 10 + 1, HatcheryLayout.number(egg));
+            assertEquals(egg / 5, HatcheryLayout.region(egg));
+            assertEquals(egg % 5 + 1, HatcheryLayout.number(egg));
             assertTrue(Atlas.egg(egg).endsWith(Atlas.REGIONS[HatcheryLayout.region(egg)]));
-            // A column is the pair of eggs one dungeon unlocks: lower egg first.
-            int dungeon = egg / 2;
-            assertEquals(dungeon % 5, HatcheryLayout.column(egg));
-            assertEquals(egg % 2, HatcheryLayout.tier(egg));
-            roster.unlocked = dungeon;
-            assertEquals(arc.egg(egg / 10, HatcheryLayout.column(egg), 0) / 2, roster.unlocked);
-            assertEquals(arc.egg(egg / 10, HatcheryLayout.column(egg), 1) / 2, roster.unlocked);
+            // One column and one row for every dungeon.
+            assertEquals(egg % 5, HatcheryLayout.column(egg));
+            assertEquals(0, HatcheryLayout.tier(egg));
         }
     }
 
@@ -66,14 +61,11 @@ final class HatcheryLayoutTest {
             assertEquals(0, Math.abs(Math.IEEEremainder(yaw - slot.yaw(), 360)), .06, "egg " + egg + " faces the rose");
             if (egg == 0) continue;
             Slot before = arc.slot(egg - 1);
-            if (slot.tier() == 1) {
-                assertEquals(angle(before), a, 1e-12, "egg " + egg + " right behind egg " + (egg - 1));
-                assertTrue(slot.y() > before.y() + HatcheryLayout.EGG_HEIGHT, "the upper egg clears the lower one");
-            } else assertTrue(a > angle(before), "egg " + egg + " further east than egg " + (egg - 1));
+            assertTrue(a > angle(before), "egg " + egg + " further east than egg " + (egg - 1));
         }
         // Left to right for a player on the rose looking north: x grows along each row.
-        for (int egg = 2; egg < arc.eggs(); egg++)
-            assertTrue(arc.slot(egg).x() > arc.slot(egg - 2).x());
+        for (int egg = 1; egg < arc.eggs(); egg++)
+            assertTrue(arc.slot(egg).x() > arc.slot(egg - 1).x());
     }
 
     @Test
@@ -84,19 +76,12 @@ final class HatcheryLayoutTest {
             for (int other = 0; other < egg; other++) {
                 Slot o = arc.slot(other);
                 double apart = Math.hypot(slot.x() - o.x(), slot.z() - o.z());
-                if (o.tier() == slot.tier() && other == egg - 2) {
-                    assertTrue(apart >= 1.8 && apart <= 2.05, "eggs " + other + " and " + egg + ": " + apart);
-                } else if (o.tier() == slot.tier()) {
-                    assertTrue(apart > 1.8, "eggs " + other + " and " + egg);
-                } else {
-                    assertTrue(apart >= HatcheryLayout.RADIUS[1] - HatcheryLayout.RADIUS[0] - 1e-9);
-                    assertTrue(apart > HatcheryLayout.EGG_WIDTH, "rows of eggs do not touch");
-                }
+                assertTrue(apart > HatcheryLayout.EGG_WIDTH + .5, "eggs " + other + " and " + egg);
+                if (other == egg - 1) assertTrue(apart <= 2.05, "eggs " + other + " and " + egg + ": " + apart);
             }
         }
-        // Fiq's measures: eggs 1 to 1.3 tall and .85 to 1.1 wide, at least five blocks of alley.
-        assertTrue(HatcheryLayout.EGG_HEIGHT >= 1 && HatcheryLayout.EGG_HEIGHT <= 1.3);
-        assertTrue(HatcheryLayout.EGG_WIDTH >= .85 && HatcheryLayout.EGG_WIDTH <= 1.1);
+        // Fiq 2027-01-02: fewer and larger eggs (they were 1.2 tall); at least five blocks of alley.
+        assertTrue(HatcheryLayout.EGG_HEIGHT >= 1.6);
         assertTrue(HatcheryLayout.ALLEY >= 5);
         assertEquals(46, HatcheryLayout.FRONT);
     }
@@ -142,28 +127,9 @@ final class HatcheryLayoutTest {
             assertEquals(-1, HatcheryLayout.lookedAt(stand.x(), EYE, stand.z(), -dx, dy, -dz, HatcheryLayout.REACH));
             assertEquals(-1, HatcheryLayout.lookedAt(stand.x(), EYE, stand.z(), dx, dy, dz, .5));
         }
-        // The two eggs of a column share one place to stand.
+        // Every egg has a place of its own to stand.
         assertEquals(arc.eggs() / HatcheryLayout.TIERS, stands.size());
         assertEquals(-1, HatcheryLayout.lookedAt(0, EYE, 0, 0, 0, 0, 5));
-    }
-
-    /** The upper egg shows whole over the lower one: from the alley in front of it and from the rose's middle. */
-    @Test
-    void theUpperEggIsNotHiddenByTheLowerOne() {
-        Arc arc = HatcheryLayout.arc();
-        for (int egg = 0; egg < arc.eggs(); egg++) {
-            Slot slot = arc.slot(egg);
-            if (slot.tier() == 0) continue;
-            Spot stand = HatcheryLayout.stand(egg), region = HatcheryLayout.stand(arc.middle(slot.region()));
-            double[][] eyes = {{stand.x(), stand.z()}, {region.x(), region.z()}, {0, 0}, {0, 42}};
-            for (double[] eye : eyes)
-                for (double fy : new double[] {.05, .3, .6, .95}) {
-                    double ty = slot.y() + fy * HatcheryLayout.EGG_HEIGHT;
-                    int seen = HatcheryLayout.lookedAt(
-                            eye[0], EYE, eye[1], slot.x() - eye[0], ty - EYE, slot.z() - eye[1], 200);
-                    assertEquals(egg, seen, "egg " + egg + " at " + fy + " from " + eye[0] + "," + eye[1]);
-                }
-        }
     }
 
     @Test
@@ -215,13 +181,13 @@ final class HatcheryLayoutTest {
     /** Regions with other numbers of eggs: every egg gets a place, columns stay equally wide, none is skipped. */
     @Test
     void unevenRegionsKeepEveryEgg() {
-        int[][] cases = {{10, 7, 12, 1, 0, 10}, {3}, {9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9}, {}, {0, 0}};
+        int[][] cases = {{7, 5, 9, 1, 0, 6}, {3}, {5, 4, 5, 5, 3, 5, 5, 5, 5, 5}, {}, {0, 0}};
         for (int[] counts : cases) {
             Arc arc = new Arc(counts);
             int total = 0, columns = 0;
             for (int count : counts) {
                 total += count;
-                columns += (count + 1) / 2;
+                columns += count;
             }
             assertEquals(total, arc.eggs());
             Set<String> places = new HashSet<>();
@@ -229,15 +195,15 @@ final class HatcheryLayoutTest {
             double step = columns == 0 ? 0 : 2 * HatcheryLayout.HALF_SPAN / columns;
             for (int r = 0; r < counts.length; r++) {
                 assertEquals(counts[r], arc.eggs(r));
-                assertEquals((counts[r] + 1) / 2, arc.columns(r));
+                assertEquals(counts[r], arc.columns(r));
                 assertEquals(arc.columns(r) * step, arc.edge(r + 1) - arc.edge(r), 1e-9, "width follows the columns");
                 for (int n = 0; n < counts[r]; n++, egg++) {
                     Slot slot = arc.slot(egg);
                     assertEquals(r, slot.region());
                     assertEquals(n + 1, arc.number(egg));
-                    assertEquals(n / 2, slot.column());
-                    assertEquals(n % 2, slot.tier());
-                    assertEquals(egg, arc.egg(r, n / 2, n % 2));
+                    assertEquals(n, slot.column());
+                    assertEquals(0, slot.tier());
+                    assertEquals(egg, arc.egg(r, n, 0));
                     assertTrue(Math.abs(angle(slot)) < HatcheryLayout.HALF_SPAN);
                     assertTrue(places.add(slot.tier() + ":" + Math.round(angle(slot) * 1e6)), "own place: " + egg);
                     assertEquals(r, arc.regionAt(angle(slot)));
@@ -250,8 +216,7 @@ final class HatcheryLayoutTest {
                             arc.lookedAt(ex, EYE, ez, slot.x() - ex, ty - EYE, slot.z() - ez, 6),
                             "egg " + egg + " of " + counts.length + " regions can be pointed at");
                 }
-                // An odd region ends with a single egg in its last column.
-                if (counts[r] % 2 == 1) assertEquals(-1, arc.egg(r, arc.columns(r) - 1, 1));
+                assertEquals(-1, arc.egg(r, 0, 1));
                 assertEquals(-1, arc.egg(r, arc.columns(r), 0));
             }
             assertEquals(total, egg);

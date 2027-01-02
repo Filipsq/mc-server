@@ -54,11 +54,11 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
     }
 
     /**
-     * The Colosseum world. v13 is the small town in the old ruin with the altar of the rainbow egg and the plates of the
+     * The Colosseum world. v14 is the small town in the old ruin with one row of large eggs (v13 had two rows of small ones) and the plates of the
      * armourer and the alchemist: chunks generated earlier keep their old blocks, so a new layout needs a new world. Older worlds stay on
      * disk untouched; no player data lives in them.
      */
-    static final String COLOSSEUM_WORLD = Weather.PREFIX + "koloseum_v13";
+    static final String COLOSSEUM_WORLD = Weather.PREFIX + "koloseum_v14";
 
     private World world;
     private LobbyService lobby;
@@ -779,7 +779,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         if (egg < 0 || room.plaza.hatchery.busy(m)) return false;
         var top = m.player.getOpenInventory().getTopInventory();
         if (m.screen instanceof EggScreen && m.screen.inventory() == top) return true;
-        m.page = egg / 10;
+        m.page = HatcheryLayout.region(egg);
         menus.egg(m, egg, true);
         return true;
     }
@@ -841,8 +841,8 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
             m.tell("<yellow>Poczekaj na koniec wykluwania.");
             return false;
         }
-        if (m.egg / 2 > roster.unlocked) {
-            m.tell("<red>Odblokuj loch " + (m.egg / 2 + 1) + ", aby otworzyć to jajko.");
+        if (m.egg > roster.unlocked) {
+            m.tell("<red>Ukończ loch " + m.egg + ", aby otworzyć to jajko.");
             return false;
         }
         int cost = HatcheryInfo.of(m.egg, roster, m.satchel).price(count);
@@ -889,7 +889,7 @@ public final class LegendyPlugin extends JavaPlugin implements PlayableGame, Act
         stage(
                 m,
                 room,
-                new StageScript(hatched, Atlas.egg(hatched), HatcheryColors.of(hatched), cast, quality(m)),
+                new StageScript(Atlas.look(hatched), Atlas.egg(hatched), HatcheryColors.of(hatched), cast, quality(m)),
                 free -> {
                     news.run();
                     if (free) result.run();

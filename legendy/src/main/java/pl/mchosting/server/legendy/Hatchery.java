@@ -27,7 +27,7 @@ import pl.mchosting.server.legendy.Expedition.Member;
 /**
  * The live part of the hatchery of one lobby: what each player sees when the crosshair rests on an egg (a golden
  * outline and one description, both shown to that player only), the marks on a remembered or newly unlocked egg, and
- * the hatch animations (one per player, so two players can open eggs at the same time). The hundred exhibit eggs
+ * the hatch animations (one per player, so two players can open eggs at the same time). The exhibit eggs
  * themselves are static and belong to {@link Plaza}; nothing here moves or hides them.
  */
 final class Hatchery {
@@ -62,7 +62,7 @@ final class Hatchery {
         int freshUntil;
     }
 
-    /** The egg of the ultimate companions, on its altar in front of the hundred others. */
+    /** The egg of the ultimate companions, on its altar in front of the others. */
     final RainbowStand rainbow = new RainbowStand();
 
     private final Map<UUID, Gaze> gazes = new HashMap<>();
@@ -237,6 +237,7 @@ final class Hatchery {
 
     private void watch(Expedition room, Member m, Gaze gaze) {
         unlocked(room, m, gaze);
+        if (!busy(m)) prizes(m);
         int looked = busy(m) ? -1 : aimed(room, m);
         if (looked >= 0 && looked != gaze.looked) HatcherySfx.highlight(m);
         // After the stage they look at the same egg as before; that is no news.
@@ -267,6 +268,24 @@ final class Hatchery {
         fresh(room, m, gaze);
     }
 
+    /** Pays the crystals for eggs whose companions the player now has together, whichever way the last one came. */
+    private static void prizes(Member m) {
+        List<Integer> eggs = m.roster.collect();
+        if (eggs.isEmpty()) return;
+        m.save();
+        // Somebody who played before the prizes came may have many at once: one line is enough for them.
+        if (eggs.size() > 3) {
+            long sum = 0;
+            for (int egg : eggs) sum += Atlas.prize(egg);
+            m.tell("<#F6C453>★ Masz już komplet w jajkach: <#F1F5FF>" + eggs.size()
+                    + "<#F6C453>! Nagroda razem: <#20D6C7>◆ " + sum);
+        } else
+            for (int egg : eggs)
+                m.tell("<#F6C453>★ Komplet z jajka <#F1F5FF>" + Atlas.egg(egg) + "<#F6C453>! Nagroda: <#20D6C7>◆ "
+                        + Atlas.prize(egg));
+        HatcherySfx.result(m);
+    }
+
     /** Tells the player about eggs a dungeon just unlocked and marks them; never moves the player. */
     private void unlocked(Expedition room, Member m, Gaze gaze) {
         int now = m.roster.unlocked;
@@ -282,9 +301,9 @@ final class Hatchery {
         for (int egg : eggs) gaze.fresh.putIfAbsent(egg, null);
         gaze.freshUntil = room.frame + FRESH;
         var first = HatcheryInfo.of(eggs.getFirst(), m.roster.gems, now);
-        m.tell("<#64E99B>✦ Nowe jajka w Wylęgarni: <#F1F5FF>" + first.regionName() + " • jajka " + first.number() + "–"
-                + HatcheryLayout.number(eggs.getLast()));
-        m.tell("<#9AA8C4>Kompas (slot 9) → Wylęgarnia → „Mój aktualny region”. Nowe jajka świecą na turkusowo.");
+        m.tell("<#64E99B>✦ " + (eggs.size() > 1 ? "Nowe jajka" : "Nowe jajko") + " w Wylęgarni: <#F1F5FF>"
+                + first.regionName() + " • " + first.name() + (eggs.size() > 1 ? " i kolejne" : ""));
+        m.tell("<#9AA8C4>Kompas (slot 9) → Wylęgarnia → „Mój aktualny region”. Nowe jajko świeci na turkusowo.");
     }
 
     private void fresh(Expedition room, Member m, Gaze gaze) {
@@ -333,7 +352,7 @@ final class Hatchery {
     /** The description above an egg, shown to {@code viewer} only. */
     private static TextDisplay label(Expedition room, Player viewer, int egg) {
         var slot = HatcheryLayout.slot(egg);
-        Location at = room.center().add(slot.x(), slot.y() + HatcheryLayout.EGG_HEIGHT + .2, slot.z());
+        Location at = room.center().add(slot.x(), slot.y() + HatcheryLayout.EGG_HEIGHT + .7, slot.z());
         TextDisplay label = room.world.spawn(at, TextDisplay.class, e -> {
             e.setPersistent(false);
             e.setVisibleByDefault(false);

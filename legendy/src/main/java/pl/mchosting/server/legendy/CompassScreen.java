@@ -41,7 +41,7 @@ final class CompassScreen extends MenuScreen {
         return switch (stand) {
             case SPAWN -> "Brama Koloseum, miejsce startu.";
             case CENTER -> "Środek placu, miejsce spotkań.";
-            case HATCHERY -> "Sto jajek w dziesięciu regionach.";
+            case HATCHERY -> "Pięćdziesiąt jajek w dziesięciu regionach.";
             case ARMORY -> "Kuźnia: broń, ulepszanie i trening.";
             case ARMOR -> "Zbrojmistrz: zbroje, a także zdejmowanie rzeczy ze sklepu.";
             case ALCHEMIST -> "Mikstury, talizmany i jajka bez kryształów.";

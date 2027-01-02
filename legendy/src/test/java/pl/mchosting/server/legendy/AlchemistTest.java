@@ -133,15 +133,18 @@ final class AlchemistTest {
     }
 
     @Test
-    void luckOnlyMovesChancesFromTheCommonestToTheTwoRarest() {
+    void luckOnlyMovesChancesFromTheCommonToTheEpicAndRarer() {
         for (int egg = 0; egg < HatcheryInfo.EGGS; egg++) {
             int[] plain = Atlas.odds(egg, 0), lucky = Atlas.odds(egg, .8);
             int sum = 0;
-            for (int i = 0; i < 5; i++) sum += lucky[i];
+            for (int chance : lucky) sum += chance;
             assertEquals(Atlas.ROLLS, sum);
             assertTrue(lucky[0] > 0 && lucky[0] <= plain[0], "egg " + egg);
-            for (int i : new int[] {1, 2}) assertEquals(plain[i], lucky[i]);
-            for (int i : new int[] {3, 4}) assertEquals(plain[i] * 1.8, lucky[i], 1, "egg " + egg);
+            for (int i = 0; i < plain.length; i++) {
+                int rank = Roster.rank(Atlas.pool(egg)[i]);
+                if (rank == 0) assertTrue(lucky[i] > 0 && lucky[i] < plain[i], "egg " + egg);
+                else assertEquals(plain[i] * (rank < 3 ? 1 : 1.8), lucky[i], 1, "egg " + egg);
+            }
         }
     }
 

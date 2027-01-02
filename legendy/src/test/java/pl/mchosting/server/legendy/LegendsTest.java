@@ -43,14 +43,15 @@ final class LegendsTest {
         Roster r = new Roster();
         Random rng = new Random(1);
         // The guarantee of an egg gives the next rarer companion still missing, then the one after it.
-        r.pity[0] = 29;
         int[] pool = Atlas.pool(0);
-        assertEquals(1, r.target(0));
-        assertEquals(pool[1], r.summon(rng));
-        assertEquals(0, r.pity[0]);
-        assertEquals(2, r.target(0));
-        r.pity[0] = 29;
-        assertEquals(pool[2], r.summon(rng));
+        for (int step = 0; step < 2; step++) {
+            r.pity[0] = 29;
+            int next = 1;
+            while (r.owns(pool[next])) next++;
+            assertEquals(next, r.target(0));
+            assertEquals(pool[next], r.summon(rng));
+            assertEquals(0, r.pity[0]);
+        }
         // Other eggs keep their own counter.
         r.pity[5] = 7;
         r.pity[0] = 0;
@@ -183,21 +184,100 @@ final class LegendsTest {
     }
 
     @Test
-    void everyDungeonUnlocksTwoDistinctEggs() {
+    void everyDungeonUnlocksOneEgg() {
         var pools = new java.util.HashSet<String>();
         Roster r = new Roster();
-        for (int i = 0; i < 100; i++) {
+        assertEquals(50, Atlas.EGGS);
+        for (int i = 0; i < Atlas.EGGS; i++) {
             assertEquals(i, HatcheryLayout.slot(i).egg());
             assertTrue(pools.add(java.util.Arrays.toString(Atlas.pool(i))));
-            assertEquals(100000, java.util.Arrays.stream(Atlas.weights(i)).sum());
-            assertEquals(5, java.util.Arrays.stream(Atlas.pool(i)).distinct().count());
-            assertEquals(i / 2, r.unlocked);
+            assertEquals(Atlas.ROLLS, java.util.Arrays.stream(Atlas.weights(i)).sum());
+            assertEquals(
+                    Atlas.RESULTS,
+                    java.util.Arrays.stream(Atlas.pool(i)).distinct().count());
+            assertEquals(i, r.unlocked);
+            r.gems = Atlas.cost(i);
+            if (i + 1 < Atlas.EGGS) assertEquals(-1, r.hatch(i + 1, new Random(i)), "the next one is still locked");
             assertTrue(r.hatch(i, new Random(i)) >= 0);
-            if (i % 2 == 1) {
-                for (int wave = 1; wave <= 5; wave++) r.reward(i / 2, wave == 5);
-            }
+            assertEquals(0, r.gems);
+            for (int wave = 1; wave <= 5; wave++) r.reward(i, wave == 5);
         }
         assertEquals(49, r.unlocked);
+    }
+
+    /** Fiq 2027-01-02: every egg has its star, so that an older one is still worth opening. */
+    @Test
+    void theStarOfAnEggIsInNoOtherAndTheRarestThere() {
+        for (int egg = 0; egg < Atlas.EGGS; egg++) {
+            int[] pool = Atlas.pool(egg);
+            int star = Atlas.star(egg);
+            assertEquals(star, pool[pool.length - 1]);
+            for (int i = 1; i < pool.length; i++) assertTrue(Roster.rank(pool[i - 1]) <= Roster.rank(pool[i]));
+            for (int i = 0; i < pool.length; i++)
+                assertTrue(Atlas.weights(egg)[i] >= Atlas.weights(egg)[pool.length - 1], "egg " + egg);
+            assertTrue(Roster.rank(star) >= 3, "an epic one at least");
+            for (int other = 0; other < Atlas.EGGS; other++)
+                if (other != egg)
+                    assertTrue(java.util.Arrays.stream(Atlas.pool(other)).noneMatch(id -> id == star), star + "");
+            // Dearer eggs are better ones.
+            if (egg > 0) assertTrue(Atlas.cost(egg) > Atlas.cost(egg - 1));
+        }
+    }
+
+    @Test
+    void aWholeEggPaysOnceAndThatIsSaved() {
+        Roster r = new Roster();
+        for (int id : Atlas.pool(3)) r.xp[id] = Math.max(1, r.xp[id]);
+        r.xp[Atlas.star(3)] = 0;
+        r.gems = 0;
+        assertEquals(java.util.List.of(), r.collect());
+        r.receive(Atlas.star(3));
+        assertEquals(java.util.List.of(3), r.collect());
+        assertEquals(Atlas.prize(3), r.gems);
+        assertEquals(java.util.List.of(), r.collect());
+        Roster again = Roster.load(r.save());
+        assertTrue(again.prized[3]);
+        assertEquals(java.util.List.of(), again.collect());
+        assertEquals(Atlas.prize(3), again.gems);
+    }
+
+    /** A save of 2027-01-01, with two eggs for every dungeon: nothing of it gets lost. */
+    @Test
+    void aSaveWithAHundredEggsKeepsEverything() {
+        StringBuilder old = new StringBuilder("6,4321,17,0," + Roster.NAMES.length);
+        for (int id = 0; id < Roster.NAMES.length; id++)
+            old.append(',')
+                    .append(id % 7)
+                    .append(',')
+                    .append(id % 5)
+                    .append(',')
+                    .append(id % 3);
+        for (int k = 0; k < 8; k++) old.append(',').append(k).append(',').append(10 + k);
+        for (int egg = 0; egg < 100; egg++) old.append(',').append(egg * 7 % 30);
+        old.append(",14,3,2,8,9,10");
+        Roster r = Roster.load(old.toString());
+        for (int round = 0; round < 2; round++) {
+            assertEquals(4321, r.gems);
+            assertEquals(17, r.unlocked);
+            for (int id = 0; id < Roster.NAMES.length; id++) {
+                assertEquals(id % 7, r.xp[id]);
+                assertEquals(id % 5, r.stars[id]);
+                assertEquals(id % 3, r.copies[id]);
+            }
+            for (int k = 0; k < 8; k++) {
+                assertEquals(k, r.mastery[k]);
+                assertEquals(10 + k, r.path[k]);
+            }
+            for (int egg = 0; egg < Atlas.EGGS; egg++) {
+                assertEquals(Math.max(egg * 2 * 7 % 30, (egg * 2 + 1) * 7 % 30), r.pity[egg]);
+                assertFalse(r.prized[egg]);
+            }
+            assertEquals(14, r.shells);
+            assertEquals(3, r.rainbow);
+            assertEquals(2, r.clover);
+            assertEquals(java.util.List.of(8, 9, 10), r.team);
+            r = Roster.load(r.save());
+        }
     }
 
     @Test
@@ -208,7 +288,7 @@ final class LegendsTest {
         assertEquals(33, r.xp[20]);
         assertEquals(1, r.stars[20]);
         assertEquals(java.util.List.of(20, 0), r.team);
-        assertTrue(r.save().startsWith("6,"));
+        assertTrue(r.save().startsWith("7,"));
         assertEquals(r.save(), Roster.load(r.save()).save());
     }
 
@@ -231,7 +311,7 @@ final class LegendsTest {
     @Test
     void completeCollectionIsReachableAndPersists() {
         var ids = new java.util.HashSet<Integer>();
-        for (int egg = 0; egg < 100; egg++) for (int id : Atlas.pool(egg)) ids.add(id);
+        for (int egg = 0; egg < Atlas.EGGS; egg++) for (int id : Atlas.pool(egg)) ids.add(id);
         assertEquals(Roster.ULTIMATE, ids.size());
         assertEquals(Roster.NAMES.length, java.util.Set.of(Roster.NAMES).size());
         assertEquals(Roster.NAMES.length, java.util.Set.of(Roster.SKILLS).size());

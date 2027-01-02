@@ -15,14 +15,14 @@ final class HatcheryTest {
 
     @Test
     void anUnlockedEggSaysItsNameRegionNumberPriceAndTheClick() {
-        // Egg 22: the third egg of Kraina Lodu, 116 crystals, opened by dungeon 11.
-        var egg = HatcheryInfo.of(22, 1000, 11);
+        // Egg 12: the third egg of Kraina Lodu, opened by dungeon 12.
+        var egg = HatcheryInfo.of(12, 1000, 12);
         assertTrue(egg.unlocked());
         assertTrue(egg.ready());
         String text = plain(HatcheryInfo.lines(egg, HatcheryInfo.HINT));
         assertTrue(text.contains("Jajo " + Atlas.SIGILS[2]), text);
-        assertTrue(text.contains("Kraina Lodu • Jajko 3 z 10"), text);
-        assertTrue(text.contains("◆ " + Atlas.cost(22)), text);
+        assertTrue(text.contains("Kraina Lodu • Jajko 3 z 5"), text);
+        assertTrue(text.contains("◆ " + Atlas.cost(12)), text);
         assertTrue(text.contains("✓ Odblokowane"), text);
         assertTrue(text.contains("PPM: otwórz okno jajka"), text);
         assertFalse(text.contains("Brakuje"), text);
@@ -31,15 +31,15 @@ final class HatcheryTest {
 
     @Test
     void aLockedEggSaysExactlyWhichDungeonToComplete() {
-        // Egg 24 needs 12 unlocked dungeons, so the 12th dungeon has to be completed.
-        var egg = HatcheryInfo.of(24, 5000, 11);
+        // Egg 12 needs 12 unlocked dungeons, so the 12th dungeon has to be completed.
+        var egg = HatcheryInfo.of(12, 5000, 11);
         assertFalse(egg.unlocked());
         assertEquals("Ukończ loch 12 • Krypta • Kraina Lodu", egg.requirement());
         String text = plain(HatcheryInfo.lines(egg, null));
         assertTrue(text.contains("🔒 Zablokowane"), text);
         assertTrue(text.contains("Ukończ loch 12 • Krypta • Kraina Lodu"), text);
         assertFalse(text.contains("PPM"), text);
-        assertTrue(HatcheryInfo.of(24, 5000, 12).unlocked());
+        assertTrue(HatcheryInfo.of(12, 5000, 12).unlocked());
         // The lock follows the rule of the hatch itself for every egg and every progress.
         for (int id = 0; id < HatcheryInfo.EGGS; id++)
             for (int unlocked = 0; unlocked < 50; unlocked++) {
@@ -49,10 +49,10 @@ final class HatcheryTest {
                 boolean hatches = r.hatch(id, new java.util.Random(1)) >= 0;
                 assertEquals(hatches, HatcheryInfo.of(id, r.gems, unlocked).unlocked(), id + " at " + unlocked);
             }
-        // The first pair is open from the start and needs no dungeon.
-        assertEquals("", HatcheryInfo.of(1, 0, 0).requirement());
+        // The first egg is open from the start and needs no dungeon.
+        assertEquals("", HatcheryInfo.of(0, 0, 0).requirement());
         // The dungeon named in the requirement is the one whose victory opens the egg.
-        for (int id = 2; id < HatcheryInfo.EGGS; id++) {
+        for (int id = 1; id < HatcheryInfo.EGGS; id++) {
             Roster r = new Roster();
             r.unlocked = HatcheryInfo.of(id, 0, 0).dungeon();
             assertFalse(HatcheryInfo.of(id, 0, r.unlocked).unlocked());
@@ -79,13 +79,13 @@ final class HatcheryTest {
         for (int egg = 0; egg < HatcheryInfo.EGGS; egg++) {
             for (int pity : new int[] {0, 12, 28, 29}) {
                 double sum = 0;
-                for (int i = 0; i < 5; i++) sum += HatcheryInfo.chance(egg, i, pity, 2);
+                for (int i = 0; i < Atlas.RESULTS; i++) sum += HatcheryInfo.chance(egg, i, pity, 2);
                 assertEquals(100, sum, 1e-9, "egg " + egg + " pity " + pity);
             }
             // The numbers match what Atlas.pick does with every possible roll.
-            int[] hits = new int[5];
+            int[] hits = new int[Atlas.RESULTS];
             for (int roll = 0; roll < Atlas.ROLLS; roll += 700) hits[Atlas.pick(egg, roll, 0)]++;
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < Atlas.RESULTS; i++)
                 assertEquals(
                         HatcheryInfo.chance(egg, i, 0, 4),
                         hits[i] * 70000.0 / Atlas.ROLLS,
@@ -108,8 +108,8 @@ final class HatcheryTest {
             egg = HatcheryInfo.next(egg);
         }
         assertEquals(0, egg);
-        assertEquals(10, HatcheryInfo.next(9));
-        assertEquals(9, HatcheryInfo.previous(10));
+        assertEquals(5, HatcheryInfo.next(4));
+        assertEquals(4, HatcheryInfo.previous(5));
         assertEquals(HatcheryInfo.EGGS - 1, HatcheryInfo.previous(0));
     }
 
@@ -120,10 +120,10 @@ final class HatcheryTest {
         assertEquals(1, HatcheryInfo.currentRegion(5));
         assertEquals(9, HatcheryInfo.currentRegion(49));
         assertEquals(9, HatcheryInfo.currentRegion(50));
-        assertEquals(98, HatcheryInfo.newest(49));
-        assertEquals(List.of(24, 25), HatcheryInfo.fresh(11, 12));
+        assertEquals(49, HatcheryInfo.newest(49));
+        assertEquals(List.of(12), HatcheryInfo.fresh(11, 12));
         assertEquals(List.of(), HatcheryInfo.fresh(12, 12));
-        assertEquals(List.of(2, 3, 4, 5), HatcheryInfo.fresh(0, 2));
+        assertEquals(List.of(1, 2), HatcheryInfo.fresh(0, 2));
         for (int unlocked = 0; unlocked < 50; unlocked++)
             assertTrue(
                     HatcheryInfo.of(HatcheryInfo.newest(unlocked), 0, unlocked).unlocked());
@@ -136,7 +136,9 @@ final class HatcheryTest {
         // A player who never had the value stored reads 0: no last egg, and nothing breaks.
         assertEquals(-1, HatcheryInfo.decode(0));
         assertEquals(-1, HatcheryInfo.decode(-5));
-        assertEquals(-1, HatcheryInfo.decode(HatcheryInfo.EGGS + 1));
+        assertEquals(-1, HatcheryInfo.decode(HatcheryInfo.encode(HatcheryInfo.EGGS - 1) + 1));
+        // What was stored while every dungeon had two eggs (1..100) leads to the egg of the same dungeon.
+        for (int old = 0; old < 100; old++) assertEquals(old / 2, HatcheryInfo.decode(old + 1));
         assertEquals(0, HatcheryInfo.encode(-1));
         assertEquals(0, HatcheryInfo.encode(HatcheryInfo.EGGS));
     }
@@ -156,31 +158,31 @@ final class HatcheryTest {
         made.pity[7] = 9;
         String v5 = "5,4321,17,0,1,0,0," + "0,0,0,".repeat(Roster.ULTIMATE - 1) + "0,0,".repeat(8) + "0,".repeat(7)
                 + "9," + "0,".repeat(92) + "0";
-        assertEquals(9, Roster.load(v5).pity[7]);
-        // Format 6 counts the companions, so new ones need no new format, and adds the rainbow egg's three numbers.
+        assertEquals(9, Roster.load(v5).pity[3]);
+        // The current format counts the companions, so new ones need no new format.
         made.shells = 14;
         made.rainbow = 3;
         made.clover = 2;
-        String v6 = made.save();
-        assertTrue(v6.startsWith("6,4321,17,0," + Roster.NAMES.length + ","));
-        assertEquals(5 + 3 * Roster.NAMES.length + 16 + 100 + 3 + made.team.size(), v6.split(",").length);
-        assertEquals(v6, Roster.load(v6).save());
-        assertEquals(14, Roster.load(v6).shells);
-        assertEquals(3, Roster.load(v6).rainbow);
-        assertEquals(2, Roster.load(v6).clover);
+        String v7 = made.save();
+        assertTrue(v7.startsWith("7,4321,17,0," + Roster.NAMES.length + ","));
+        assertEquals(5 + 3 * Roster.NAMES.length + 16 + 2 * Atlas.EGGS + 3 + made.team.size(), v7.split(",").length);
+        assertEquals(v7, Roster.load(v7).save());
+        assertEquals(14, Roster.load(v7).shells);
+        assertEquals(3, Roster.load(v7).rainbow);
+        assertEquals(2, Roster.load(v7).clover);
         // A format 4 save had one counter for all eggs: every egg keeps it.
         String v4 = "4,4321,17,12,1,0,0," + "0,0,0,".repeat(Roster.ULTIMATE - 1) + "0,0,".repeat(8) + "0";
         Roster old = Roster.load(v4);
         assertEquals(12, old.pity[0]);
-        assertEquals(12, old.pity[99]);
+        assertEquals(12, old.pity[49]);
     }
 
     @Test
     void aClickOnAColumnBoxOpensTheEggUnderTheCrosshairOrTheNearestOfThatColumn() {
-        assertEquals(HatcheryInfo.EGGS / 2, HatcheryInfo.COLUMN_COUNT);
+        assertEquals(HatcheryInfo.EGGS, HatcheryInfo.COLUMN_COUNT);
         for (int column = 0; column < HatcheryInfo.COLUMN_COUNT; column++) {
             int[] eggs = HatcheryInfo.column(column);
-            assertArrayEquals(new int[] {column * 2, column * 2 + 1}, eggs);
+            assertArrayEquals(new int[] {column}, eggs);
             for (int egg : eggs) {
                 var stand = HatcheryLayout.stand(eggs[0]);
                 var slot = HatcheryLayout.slot(egg);
@@ -188,8 +190,8 @@ final class HatcheryTest {
                 double dx = slot.x() - ex, dy = slot.y() + HatcheryLayout.EGG_HEIGHT / 2 - ey, dz = slot.z() - ez;
                 assertEquals(egg, HatcheryInfo.aimed(column, ex, ey, ez, dx, dy, dz, 6), "egg " + egg);
                 // Slightly beside the shell: still this column's egg, never a neighbour's.
-                int beside = HatcheryInfo.aimed(column, ex, ey, ez, dx, dy + (egg % 2 == 0 ? -1.2 : 1.6), dz, 6);
-                assertEquals(column, beside / 2, "egg " + egg);
+                int beside = HatcheryInfo.aimed(column, ex, ey, ez, dx, dy + 2, dz, 6);
+                assertEquals(column, beside, "egg " + egg);
             }
         }
         assertEquals(-1, HatcheryInfo.aimed(-1, 0, 1.6, 0, 0, 0, 1, 6));
@@ -221,10 +223,10 @@ final class HatcheryTest {
             assertNotNull(in, HatcheryColors.RESOURCE + " is in the plugin jar");
             file.load(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
         }
-        assertEquals(HatcheryInfo.EGGS, file.size(), "one line per egg");
+        assertEquals(UltimateEgg.ID, file.size(), "one line per model");
         HatcheryColors.load();
         for (int egg = 0; egg < HatcheryInfo.EGGS; egg++) {
-            String line = file.getProperty(String.valueOf(egg));
+            String line = file.getProperty(String.valueOf(Atlas.look(egg)));
             assertNotNull(line, "egg " + egg + " has a line");
             assertTrue(line.matches("#[0-9A-Fa-f]{6},#[0-9A-Fa-f]{6},#[0-9A-Fa-f]{6}"), "egg " + egg + ": " + line);
             int[] colors = HatcheryColors.of(egg);

@@ -13,8 +13,8 @@ import pl.mchosting.server.legendy.HatcheryLayout.Arc;
  *
  * <pre>
  *  40 - 46      the alley: the ring lane of the square, nothing on it
- *  46.5 - 48.1  lower step, a slab (top at 0.5): the front egg of every column
- *  48.1 - 50.2  upper step, two blocks (top at 2): the back egg of every column
+ *  46.5 - 47.6  lower step, a slab (top at 0.5)
+ *  47.6 - 50.2  upper step, one block (top at 1): the row of eggs
  *  50.2 - 52    back wall of old masonry, eight blocks, with a timber beam and a fence on top
  *  52 - 68      a grassy slope with trees, rising to the wall's upper gallery
  * </pre>
@@ -28,7 +28,7 @@ final class LobbyHatchery {
     static final String MAGIC = SPIRIT;
 
     /** Distance from the rose's middle at which each part starts (measured to the middle of a block). */
-    static final double LOWER = HatcheryLayout.FRONT + .5, UPPER = 48.1, BACK_WALL = 50.2, WALK = 52, SLOPE = 54;
+    static final double LOWER = HatcheryLayout.FRONT + .5, UPPER = 47.6, BACK_WALL = 50.2, WALK = 52, SLOPE = 54;
     /** Depth of a terrace of the slope, and how many climb to the gallery. */
     static final double ROW = 2;
 
@@ -116,16 +116,15 @@ final class LobbyHatchery {
     /** Layer of the highest block of the display's body at a distance from the rose's middle. */
     static int top(double d) {
         if (d < LOWER) return 0;
-        if (d < UPPER) return 1;
-        if (d < BACK_WALL) return 2;
+        if (d < BACK_WALL) return 1;
         if (d < SLOPE) return COPING;
         return COPING + Math.min(ROWS, (int) ((d - SLOPE) / ROW) + 1);
     }
 
     static final int NONE = 0, LOWER_STEP = 1, UPPER_STEP = 2, WALL = 3, WALK_WAY = 4, SEAT = 5;
 
-    /** Blocks under the foot of a front egg and of a back egg: they belong to that egg's step whatever the curve says. */
-    private static final Set<Long> FRONT_FEET = feet(0), BACK_FEET = feet(1);
+    /** Blocks under the foot of an egg: they belong to the upper step whatever the curve says. */
+    private static final Set<Long> FEET = feet();
 
     /** An egg's foot must stand on its step within this radius. */
     static final double FOOT = .3;
@@ -134,12 +133,11 @@ final class LobbyHatchery {
         return (long) x << 32 | z & 0xFFFFFFFFL;
     }
 
-    private static Set<Long> feet(int tier) {
+    private static Set<Long> feet() {
         Set<Long> cells = new HashSet<>();
         Arc arc = HatcheryLayout.arc();
         for (int egg = 0; egg < arc.eggs(); egg++) {
             HatcheryLayout.Slot slot = arc.slot(egg);
-            if (slot.tier() != tier) continue;
             for (int ring = 0; ring <= 3; ring++)
                 for (int i = 0; i < 24; i++) {
                     double r = FOOT * ring / 3, t = i * Math.PI / 12;
@@ -152,14 +150,14 @@ final class LobbyHatchery {
 
     /**
      * Which part of the display a block column belongs to. The parts are rings around the rose's middle; a block under
-     * an egg's foot always belongs to that egg's step, so no egg hangs over the edge of a curved step.
+     * an egg's foot always belongs to the upper step, so no egg hangs over the edge of a curved step.
      */
     static int part(int x, int z) {
         double d = Math.hypot(x, z);
         if (z >= 0 || d < HatcheryLayout.FRONT || d >= WALL_INNER) return NONE;
         long key = key(x, z);
-        if (BACK_FEET.contains(key)) return UPPER_STEP;
-        if (d < LOWER) return FRONT_FEET.contains(key) ? LOWER_STEP : NONE;
+        if (FEET.contains(key)) return UPPER_STEP;
+        if (d < LOWER) return NONE;
         if (d < UPPER) return LOWER_STEP;
         if (d < BACK_WALL) return UPPER_STEP;
         if (d < WALK) return WALL;
@@ -184,9 +182,9 @@ final class LobbyHatchery {
             c.set(x, 1, z, slab(PALE_SLAB, false));
             if (lamp) c.set(x, 2, z, light(14));
         } else if (part == UPPER_STEP) {
-            c.set(x, 1, z, STONE);
-            c.set(x, 2, z, PALE);
-            if (lamp) c.set(x, 3, z, light(14));
+            c.set(x, 0, z, STONE);
+            c.set(x, 1, z, PALE);
+            if (lamp) c.set(x, 2, z, light(14));
             if (lamp) c.set(x, PARAPET - 2, z, light(13));
         } else if (part == WALL) {
             boolean face = face(x, z);
@@ -220,9 +218,7 @@ final class LobbyHatchery {
     private static void cheek(LobbyCanvas c, int x, int z, double d) {
         if (d < BACK_WALL) {
             // No higher than the step it closes, so the last eggs show from the whole square.
-            int top = d < UPPER ? 1 : 2;
-            c.fill(1, top - 1, x, z, STONE);
-            c.set(x, top, z, TRIM);
+            c.set(x, 1, z, TRIM);
             return;
         }
         int top = top(d) + 1;

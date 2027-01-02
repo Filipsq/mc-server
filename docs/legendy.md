@@ -4,7 +4,7 @@ Wybierz fioletowy portal w hubie, kafelek Legend w kompasie albo wpisz `/legendy
 
 ## Pierwsza wyprawa
 
-- Zaczynasz z Kamiennym Strażnikiem i 150 kryształami. Pierwsze jajko kosztuje 50 kryształów. Kolejne kosztują o 3 więcej. Nowy bohater trafia do drużyny, jeśli jest w niej miejsce. Duplikaty zbierasz do wymiany lub łączenia.
+- Zaczynasz z Kamiennym Strażnikiem i 150 kryształami. Pierwsze jajko kosztuje 50 kryształów. Każde następne kosztuje o 30 więcej. Nowy bohater trafia do drużyny, jeśli jest w niej miejsce. Duplikaty zbierasz do wymiany lub łączenia.
 - W Koloseum PPM na slocie 7 otwiera menu Legend, a na slocie 9 kompas. W menu Pomocników lewy przycisk na własnym pomocniku zawsze otwiera jego kartę (ulepszenie, siła, żywioł), a prawy zdejmuje go z drużyny albo do niej dodaje. W drużynie musi być od 1 do 3 postaci.
 - Aby zagrać w duecie, otwórz w Koloseum okno Duet (menu Legend → Duet albo `/legendy duet`, zobacz [Duety](#duety)) i kliknij „Zaproś” przy znajomym lub graczu z serwera. Oboje musicie mieć odblokowaną wybraną krainę. Wyjście jednego gracza kończy wspólną wyprawę. Nagrody za ukończone fale zostają.
 - Otwórz Mapę lochów (menu Legend, slot 7), wybierz loch i kliknij „Wejdź”. W walce trzymaj broń w pierwszym slocie, a zmieniasz ją na placu w oknie Broń. LPM wykonuje atak (Shift + LPM: ciężki cios), PPM aktywuje moc broni, a Shift + PPM drugą moc. Q albo dwa szybkie wciśnięcia A, S lub D to unik, F aktywuje ultimate przy 100% energii. Rangi broni zdobywasz po 12, 24 i 36 trafieniach.
@@ -112,7 +112,7 @@ Alchemik stoi po lewej stronie drogi od wejścia na plac, naprzeciwko Zbrojmistr
 |---|---|---|
 | Mikstura siły | +20% obrażeń broni | 3 wejścia do lochu |
 | Mikstura mocy | +20% obrażeń pomocników | 3 wejścia do lochu |
-| Mikstura szczęścia | +50% szansy na dwie najrzadsze postacie z jajka | 10 jajek |
+| Mikstura szczęścia | +50% szansy na epickie i rzadsze postacie z jajka | 10 jajek |
 | Mikstura bogactwa | +50% kryształów z wyprawy | 3 wejścia do lochu |
 | Talizman siły | broń +5 / 8 / 11 / 13 / 15% | na stałe, 5 poziomów |
 | Talizman mocy | pomocnicy +5 / 8 / 11 / 13 / 15% | na stałe, 5 poziomów |
@@ -266,13 +266,13 @@ Wybierz slot 9 i kliknij PPM, aby otworzyć kompas Koloseum (plan z góry). Klik
 
 Koloseum (przebudowa z grudnia 2026) to okrągły plac w dwupiętrowym murze z arkadami, kolumnami i chorągwiami. Na przekątnych stoją cztery bastiony, a na ich dachach strażnicy krain. Pojawiasz się przy południowej bramie z trzema łukami i patrzysz na północ, prosto na wylęgarnię. Na środku leży róża wiatrów, miejsce spotkań. Środek placu jest pusty, a stanowiska stoją w zadaszonych salach po bokach. Po lewej jest kuźnia z paleniskiem, kowadłem i stojakami na broń, obok plac treningowy z manekinem. Po prawej jest ogród druida z pomocnikami. Lewy dół to biblioteka gildii z kroniką, prawy dół to sala prób mistrzów z podium i pucharami. W każdej sali stoi opiekun, z którym rozmawiasz PPM, a nad wejściem unosi się duży model: miecz, księga (czasem przewraca stronę), herb albo puchar. Wieczorem plac oświetlają latarnie. Portali regionalnych już nie ma: wyprawę zaczyna się z mapy lochów w menu. Po porażce kolejna próba zaczyna się od pierwszej sali.
 
-Wylęgarnia to półokrągły amfiteatr z 8 tarasami. Każdy taras stoi 2 bloki wyżej i 5 bloków dalej niż poprzedni. Na tarasy prowadzą dwie szerokie klatki schodowe z balustradami. Każde ze 100 jajek stoi na własnym postumencie 3×3 ze złotym środkiem, a na jego przedniej ścianie wisi tabliczka z nazwą, krainą, rzadkością i ceną. Najtańsze jajka stoją na dole, najrzadsze na górze. Jajka są rozstawione na zakładkę, więc z miejsca pojawienia się, ze środka róży i z podnóża schodów widać górę każdego jajka.
+Wylęgarnia to łuk pod północnym murem. Stoi na nim jeden rząd 50 dużych jajek, po pięć na krainę, pod sztandarem i nazwą krainy. Jeden loch odblokowuje jedno nowe jajko. Gdy spojrzysz na jajko z bliska, nad nim pojawia się opis z ceną i z postacią, która jest tylko w nim.
 
 W światach Legend nie pada deszcz ani śnieg i nie ma burz. Śnieg i lód nie tworzą się same; śnieg ułożony w mapach lochów zostaje.
 
 ## Aleje jajek
 
-W menu Legend otwórz Wylęgarnię i strzałkami wybierz jedną z 10 dzielnic. Przycisk „Idź do jajek” przenosi na tarasy. Podejdź do jajka, spójrz na nie i kliknij PPM. Okno jajka pokazuje cenę, pięć możliwych wyników z aktualnymi szansami i pasek gwarancji. Kliknij ×1, ×4 albo ×10, aby wykluć pomocników. Po 29 próbach bez najwyższego wyniku kolejne jajko gwarantuje swoją najrzadszą postać.
+W menu Legend otwórz Wylęgarnię i strzałkami wybierz jedną z 10 dzielnic. Przycisk „Idź do jajek” przenosi przed ich rząd. Podejdź do jajka, spójrz na nie i kliknij PPM. Okno jajka pokazuje cenę, siedem możliwych wyników z aktualnymi szansami i pasek gwarancji. Ostatni, ze złotą ramką i gwiazdką, jest tylko w tym jajku. Za wszystkich siedmiu dostajesz raz nagrodę: dziesięć cen tego jajka. Kliknij ×1, ×4 albo ×10, aby wykluć pomocników. Po 29 próbach bez najwyższego wyniku kolejne jajko gwarantuje swoją najrzadszą postać.
 
 Shift + LPM na pomocniku łączy dwie zapasowe kopie i podnosi poziom ulepszenia postaci o 1. Poziomy ulepszenia idą od 1 do 6.
 

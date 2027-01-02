@@ -480,7 +480,7 @@ final class Tutorial {
     private Location top(Goal goal) {
         double[] at = goal.at();
         return switch (goal) {
-            case EGG -> Plaza.eggAt(room, 0).add(0, 1.7, 0);
+            case EGG -> Plaza.eggAt(room, 0).add(0, 3.2, 0);
             case HATCHERY -> room.center().add(at[0], 3.2, at[1]);
             case DUMMY -> room.center().add(at[0], 4.4, at[1]);
             default -> room.center().add(at[0], 2.5, at[1]);

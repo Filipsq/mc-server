@@ -135,7 +135,10 @@ final class Roster {
      * Opens of each egg since it last gave its guaranteed companion (Fiq 2026-12-21: the guarantee is per egg, not
      * shared between eggs).
      */
-    final int[] pity = new int[100];
+    final int[] pity = new int[Atlas.EGGS];
+
+    /** The eggs whose prize for all their companions the player already got. */
+    final boolean[] prized = new boolean[Atlas.EGGS];
 
     /** The rainbow egg ({@link UltimateEgg}): its shells, its eggs since the last ultimate one, eggs left with luck. */
     int shells, rainbow, clover;
@@ -174,7 +177,7 @@ final class Roster {
 
     /** Opens an egg, with one of the free ones of the satchel first, and with the luck in it. */
     int hatch(int egg, RandomGenerator rng, Satchel satchel) {
-        if (egg < 0 || egg >= 100 || egg / 2 > unlocked) return -1;
+        if (egg < 0 || egg >= Atlas.EGGS || egg > unlocked) return -1;
         if (!satchel.freeEgg()) {
             if (gems < Atlas.cost(egg)) return -1;
             gems -= Atlas.cost(egg);
@@ -192,11 +195,30 @@ final class Roster {
         return id;
     }
 
-    /** Which result (1..4 in the egg's pool) the guarantee of {@code egg} gives now. */
+    /** Which result (1..6 in the egg's pool) the guarantee of {@code egg} gives now. */
     int target(int egg) {
         int[] pool = Atlas.pool(egg);
         for (int i = 1; i < pool.length; i++) if (xp[pool[i]] == 0) return i;
         return pool.length - 1;
+    }
+
+    /** How many companions of {@code egg} the player has. */
+    int found(int egg) {
+        int owned = 0;
+        for (int id : Atlas.pool(egg)) if (owns(id)) owned++;
+        return owned;
+    }
+
+    /** Gives the prizes of all eggs whose companions the player has together now, and returns those eggs. */
+    List<Integer> collect() {
+        List<Integer> eggs = new ArrayList<>();
+        for (int egg = 0; egg < Atlas.EGGS; egg++) {
+            if (prized[egg] || found(egg) < Atlas.RESULTS) continue;
+            prized[egg] = true;
+            gems += Atlas.prize(egg);
+            eggs.add(egg);
+        }
+        return eggs;
     }
 
     /** A companion comes to the player: a new one, or one more copy of it. */
@@ -428,12 +450,13 @@ final class Roster {
 
     String save() {
         StringJoiner s = new StringJoiner(",");
-        // Format 6: like 5 (field 3 unused, the 100 egg counters after the weapon mastery), with the number of
-        // companions before them, so new ones need no new format, and the rainbow egg after the egg counters.
-        s.add("6").add("" + gems).add("" + unlocked).add("0").add("" + xp.length);
+        // Format 7: field 3 unused, the number of companions before them, so new ones need no new format, the counters
+        // of the fifty eggs after the weapon mastery, the prizes of the eggs as 0 and 1, and the rainbow egg.
+        s.add("7").add("" + gems).add("" + unlocked).add("0").add("" + xp.length);
         for (int i = 0; i < xp.length; i++) s.add("" + xp[i]).add("" + stars[i]).add("" + copies[i]);
         for (int k = 0; k < 8; k++) s.add("" + mastery[k]).add("" + path[k]);
         for (int count : pity) s.add("" + count);
+        for (boolean got : prized) s.add(got ? "1" : "0");
         s.add("" + shells).add("" + rainbow).add("" + clover);
         for (int id : team) s.add("" + id);
         return s.toString();
@@ -444,7 +467,8 @@ final class Roster {
         if (data == null) return r;
         String[] fields = data.split(",");
         boolean legacy = fields[0].equals("1");
-        boolean counted = fields[0].equals("6");
+        boolean paired = fields[0].equals("7");
+        boolean counted = paired || fields[0].equals("6");
         boolean eggs = counted || fields[0].equals("5");
         boolean armed = eggs || fields[0].equals("4");
         boolean current = armed || fields[0].equals("3");
@@ -467,7 +491,13 @@ final class Roster {
                 r.mastery[k] = Integer.parseInt(fields[i++]);
                 r.path[k] = Integer.parseInt(fields[i++]);
             }
-        if (eggs) for (int k = 0; k < r.pity.length; k++) r.pity[k] = Integer.parseInt(fields[i++]);
+        if (paired) {
+            for (int k = 0; k < r.pity.length; k++) r.pity[k] = Integer.parseInt(fields[i++]);
+            for (int k = 0; k < r.prized.length; k++) r.prized[k] = fields[i++].equals("1");
+        } else if (eggs)
+            // Formats 5 and 6 had two eggs for every dungeon: the one of today keeps the counter that was further.
+            for (int k = 0; k < r.pity.length; k++)
+                r.pity[k] = Math.max(Integer.parseInt(fields[i++]), Integer.parseInt(fields[i++]));
         if (counted) {
             r.shells = Integer.parseInt(fields[i++]);
             r.rainbow = Integer.parseInt(fields[i++]);
