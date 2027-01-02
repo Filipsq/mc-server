@@ -25,7 +25,8 @@ ALPHA, SIZE = .22, 64
 
 
 def skin(name):
-    image = Image.open(os.path.join(SKINS, name + ".png")).convert("RGBA").resize((SIZE, SIZE), Image.BOX)
+    image = Image.open(os.path.join(SKINS, name + ".png")).convert("RGBA")
+    image = image.resize((SIZE, SIZE * image.height // image.width), Image.BOX)
     image.putalpha(image.getchannel("A").point(lambda a: round(a * ALPHA)))
     image.save(os.path.join(SKINS, "duch", name + ".png"))
 

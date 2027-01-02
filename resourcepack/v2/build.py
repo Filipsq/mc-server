@@ -81,8 +81,10 @@ def held(lo, hi, gui):
 def skin(colors, key):
     # 16px swatches with a bevel, clustered pigment and a stepped highlight.
     rng = random.Random(key)
-    image = Image.new("RGB", (128,128))
-    assert len(colors) <= 64
+    # Only as high as its swatches: every empty row costs room in the one picture of all items, which has to fit
+    # into 8192 x 8192 (ItemAtlasTest). Up to 16 colours take two rows of eight, a quarter of the square.
+    assert len(colors) <= 16
+    image = Image.new("RGB", (128,32))
     for i, color in enumerate(colors):
         rgb = bytes.fromhex(color)
         assert len(rgb) == 3
@@ -128,8 +130,8 @@ def geometry(boxes, key):
     elements = []
     for corners,index,turn in parts:
         a,b = [[round(8+(v-(lo[i]+hi[i])/2)*unit,5) for i,v in enumerate(pt)] for pt in corners]
-        u,v = index%8*2,index//8*2
-        face = {"texture":"#skin","uv":[u,v,u+2,v+2]}
+        u,v = index%8*2,index//8*8
+        face = {"texture":"#skin","uv":[u,v,u+2,v+8]}
         elements.append({"from":a,"to":b,"faces":dict.fromkeys("north south east west up down".split(),face)})
         if turn:
             elements[-1]["rotation"] = dict(axis=turn[0],angle=turn[1],origin=[(x+y)/2 for x,y in zip(a,b)])
