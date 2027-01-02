@@ -565,7 +565,6 @@ def burst(m):
 
 def tick(m):
     m.line([(14, 54), (40, 80), (88, 24)], 24)
-    m.line([(24, 58), (40, 72), (78, 30)], 7, True)
 
 
 def heart(m):
