@@ -1135,6 +1135,8 @@ def main():
     legends_ui.build(sys.modules[__name__])
     import legends_hud
     legends_hud.build(sys.modules[__name__])
+    import legendy_whisper
+    legendy_whisper.build()
     import legendy_tutorial
     legendy_tutorial.build(sys.modules[__name__])
     import legendy_loading

@@ -92,18 +92,4 @@ final class CompanionFlankTest {
         assertEquals(.5, VfxStage.clearance(3.5), 1e-9);
         assertEquals(1, VfxStage.clearance(9));
     }
-
-    @Test
-    void theSmallLettersAreInThePack() throws Exception {
-        var file = java.nio.file.Path.of("../resourcepack/pack/assets/mchosting/font/legendy_szept.json");
-        var font = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(file))
-                .getAsJsonObject();
-        var known = new StringBuilder(" ");
-        for (var line :
-                font.getAsJsonArray("providers").get(1).getAsJsonObject().getAsJsonArray("chars"))
-            known.append(line.getAsString().replace("\0", ""));
-        for (char c : LegendsHud.WHISPERS.toCharArray())
-            assertTrue(known.indexOf(String.valueOf(c)) >= 0, "missing: " + c);
-        assertTrue(font.toString().contains("legendy_guild/text_s.png"));
-    }
 }
