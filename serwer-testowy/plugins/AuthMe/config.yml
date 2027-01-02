@@ -12,6 +12,8 @@
 # - Inventory hiding and tab-complete blocking before login stay off (players still can't
 #   move, use items or type commands until they log in).
 # - Per-address limits and temp bans off: they'd lock out players who share an address.
+# - A new player retypes a short code (/captcha <kod>) before the first /register. It stops simple
+#   bots that make accounts by themselves (2.01.2027). Players who have an account never see it.
 # - Sessions on for 24 hours: a player who logged in comes back without /login, but only
 #   from the same address. This needs the panel's router to pass real addresses on
 #   (mc-host agent/realip.go, proxies.proxy-protocol: true in config/paper-global.yml);
@@ -43,6 +45,8 @@ settings:
       postJoin:
         enable: false
 Security:
+  captcha:
+    requireForRegistration: true
   tempban:
     enableTempban: false
 Protection:
