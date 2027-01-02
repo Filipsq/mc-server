@@ -4,8 +4,10 @@ import java.time.Duration;
 import java.util.Arrays;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.ShadowColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.kyori.adventure.title.Title;
 import org.bukkit.attribute.Attribute;
@@ -163,12 +165,41 @@ final class LegendsHud {
     /** Characters those letters have; anything else is written as usual. */
     static final String WHISPERS =
             " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
-                    + "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ•✓✗★…–—·→←×↑▸";
+                    + "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ•✓✗★…–—·→←×↑▸◆";
+
+    /** Those of them with an even number of columns; spaces are not pictures and need nothing behind them. */
+    static final String EVEN = "*,-;<>`cfklr~ć▸";
+    /** Behind a letter they take back what the game moves its pen too far, so that one GUI pixel is left. */
+    static final char AFTER_ODD = '\uE000', AFTER_EVEN = '\uE001';
 
     /** Like {@link #notice}, but small. */
     static void whisper(Player player, String message, int ticks) {
         Component text = LegendStyle.text(message);
-        notice(player, player.hasResourcePack() && fits(text) ? text.font(WHISPER) : text, ticks);
+        notice(player, player.hasResourcePack() && fits(text) ? small(text) : text, ticks);
+    }
+
+    /** The text in the small letters. Their shadow is in the picture, and bold would draw them twice, a letter apart. */
+    private static Component small(Component text) {
+        return spaced(text)
+                .font(WHISPER)
+                .shadowColor(ShadowColor.none())
+                .decoration(TextDecoration.BOLD, TextDecoration.State.FALSE);
+    }
+
+    private static Component spaced(Component text) {
+        Component own = text instanceof TextComponent words ? words.content(spaced(words.content())) : text;
+        return own.decoration(TextDecoration.BOLD, TextDecoration.State.NOT_SET)
+                .children(text.children().stream().map(LegendsHud::spaced).toList());
+    }
+
+    /** Puts the pen back behind every letter. */
+    static String spaced(String words) {
+        StringBuilder out = new StringBuilder(words.length() * 2);
+        for (char c : words.toCharArray()) {
+            out.append(c);
+            if (c != ' ') out.append(EVEN.indexOf(c) >= 0 ? AFTER_EVEN : AFTER_ODD);
+        }
+        return out.toString();
     }
 
     private static boolean fits(Component text) {
