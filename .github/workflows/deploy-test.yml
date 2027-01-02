@@ -1,6 +1,6 @@
 name: Wgraj na serwer
 # "wybor" finds deploys to the test server by this title: change both together.
-run-name: "${{ inputs.konsola && 'Konsola' || inputs.reset != 'nic' && format('Pełny reset ({0})', inputs.reset) || 'Wgranie' }}: ${{ inputs.serwer == 'gracze' && 'serwer graczy' || 'serwer testowy' }}"
+run-name: "${{ inputs.konsola && 'Konsola' || inputs.reset != 'nic' && format('Pełny reset ({0})', inputs.reset) || inputs.ustawienia && 'Ustawienia AuthMe' || 'Wgranie' }}: ${{ inputs.serwer == 'gracze' && 'serwer graczy' || 'serwer testowy' }}"
 
 # Builds the plugins and puts them on one of our two servers on mchosting.pl, then restarts it
 # and checks the console. Nothing is published: the jars only go to that one server.
@@ -25,6 +25,10 @@ on:
         default: ''
       konsola:
         description: Tylko pokaż konsolę serwera (nic nie wgrywa i nie restartuje)
+        type: boolean
+        default: false
+      ustawienia:
+        description: Tylko ustawienia AuthMe, bez pluginów i bez restartu. Działają po wpisaniu „authme reload” w konsoli serwera
         type: boolean
         default: false
       reset:
@@ -228,10 +232,35 @@ jobs:
           curl -fsS --retry 3 -X DELETE -H "Authorization: Bearer $KEY" \
             "$PANEL/api/deploy/files?path=plugins/MchostingCore/reset.txt"
 
+  # Puts only AuthMe's settings on the server and leaves it running (the players stay in the game).
+  # The key can't write in the console, so "authme reload" has to be typed in the panel.
+  ustawienia:
+    name: Ustawienia AuthMe ${{ needs.wybor.outputs.wersja }}
+    needs: wybor
+    if: ${{ inputs.ustawienia && !inputs.konsola && inputs.reset == 'nic' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.wybor.outputs.wersja }}
+      - name: Wgraj ustawienia AuthMe
+        env:
+          KEY: ${{ secrets[needs.wybor.outputs.sekret] }}
+        run: |
+          set -euo pipefail
+          test -n "$KEY" || { echo "::error::Brak sekretu ${{ needs.wybor.outputs.sekret }}"; exit 1; }
+          python3 -c 'import yaml; yaml.safe_load(open("serwer-testowy/plugins/AuthMe/config.yml"))'
+          curl --fail-with-body -sS --retry 3 -X PUT -H "Authorization: Bearer $KEY" \
+            --data-binary @serwer-testowy/plugins/AuthMe/config.yml -H "Content-Type: application/octet-stream" \
+            "$PANEL/api/deploy/files?path=plugins/AuthMe/config.yml"
+          echo
+          echo "Ustawienia są na serwerze. Włącza je „authme reload” w konsoli panelu." | tee -a "$GITHUB_STEP_SUMMARY"
+
   deploy:
     name: Wgranie ${{ needs.wybor.outputs.wersja }}
     needs: wybor
-    if: ${{ !inputs.konsola && inputs.reset == 'nic' }}
+    if: ${{ !inputs.ustawienia && !inputs.konsola && inputs.reset == 'nic' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
