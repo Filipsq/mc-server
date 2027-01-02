@@ -3,7 +3,6 @@ package pl.mchosting.server.hub;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -42,8 +41,15 @@ final class ModeMenu {
     private static final int[] GAME_SLOTS = {19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34};
     private static final int[] PLACE_SLOTS = {38, 40, 42};
     private static final Map<GameRanking.Tab, Integer> TAB_SLOTS =
-            Map.of(GameRanking.Tab.POLECANE, 45, GameRanking.Tab.POPULARNE, 46, GameRanking.Tab.WSZYSTKIE, 47);
+            Map.of(GameRanking.Tab.POPULARNE, 45, GameRanking.Tab.POLECANE, 46, GameRanking.Tab.WSZYSTKIE, 47);
     private static final int CLOSE_SLOT = 53;
+    /** With the pack: friends in slots 1–7 (the last one opens the list if there are more), then the cross. */
+    private static final int FRIENDS_WITH_PACK = 7;
+
+    private static final int CLOSE_WITH_PACK = 8;
+    private static final int TAB_ROW = 45;
+    private static final int SCROLL_UP = 52;
+    private static final int SCROLL_DOWN = 53;
     private static final Key MENU_FONT = Key.key(HubPack.NAMESPACE, "menu");
     private static final Sound CLICK = Sound.sound(Key.key("ui.button.click"), Sound.Source.MASTER, 0.6f, 1.2f);
     private static final Sound VOTED =
@@ -74,13 +80,17 @@ final class ModeMenu {
     }
 
     void open(Player player) {
-        open(player, GameRanking.Tab.POLECANE);
+        open(player, GameRanking.Tab.POPULARNE);
     }
 
     void open(Player player, GameRanking.Tab tab) {
+        open(player, tab, 0);
+    }
+
+    private void open(Player player, GameRanking.Tab tab, int scroll) {
         if (!settings.login.ready(player)) return;
         if (HubPack.active(server)) {
-            openWithPack(player, tab);
+            openWithPack(player, tab, scroll);
             return;
         }
         Menu menu = new Menu(SIZE, HubText.text("<dark_gray>Graj • " + tab.title()));
@@ -112,7 +122,7 @@ final class ModeMenu {
         for (int i = 0; i < ordered.size() && i < GAME_SLOTS.length; i++) {
             GameRanking.Candidate candidate = ordered.get(i);
             HubDestination destination = byKey.get(candidate.key());
-            menu.set(GAME_SLOTS[i], gameIcon(destination, candidate), gameAction(destination, tab));
+            menu.set(GAME_SLOTS[i], gameIcon(destination, candidate), gameAction(destination, tab, 0));
         }
         for (int i = 0; i < places.size() && i < PLACE_SLOTS.length; i++) {
             HubDestination place = places.get(i);
@@ -131,90 +141,136 @@ final class ModeMenu {
     }
 
     /**
-     * The same menu drawn by the server resource pack: big game pictures (3 by 2 slots) over the
-     * chest and the player's own inventory, games not on the server yet as a question mark, tab
-     * buttons at the bottom and a dark background (see {@link MenuGlyphs}).
+     * The same menu drawn by the server resource pack: posters of the games over the chest and the
+     * player's own inventory, with arrows when there are more than fit (see {@link MenuGlyphs}).
+     * Games that are not running are left out.
      */
-    private void openWithPack(Player player, GameRanking.Tab tab) {
+    private void openWithPack(Player player, GameRanking.Tab tab, int wantedScroll) {
         Map<String, HubDestination> byKey = new HashMap<>();
         List<GameRanking.Candidate> candidates = new ArrayList<>();
         List<HubFriends.Friend> friendList = friends.friends(player.getUniqueId());
         for (HubDestination destination : HubDestination.values()) {
-            if (destination.isMode()) {
+            if (destination.isMode() && (isBuilt(destination) || isRunning(destination))) {
                 byKey.put(destination.name(), destination);
                 candidates.add(candidate(player, destination, friendList));
             }
         }
         List<GameRanking.Candidate> ordered = GameRanking.order(candidates, tab);
-        List<String> pictures = new ArrayList<>();
-        for (int i = 0; i < MenuGlyphs.MAX_TILES; i++) {
-            pictures.add(
-                    i < ordered.size()
-                            ? picture(ordered.get(i), byKey.get(ordered.get(i).key()))
-                            : MenuGlyphs.UNKNOWN);
-        }
+        List<MenuGlyphs.Tile> tiles = ordered.stream()
+                .map(candidate -> tile(candidate, byKey.get(candidate.key())))
+                .toList();
+        int scroll = MenuGlyphs.clampScroll(wantedScroll, tiles.size());
 
-        String glyphs = MenuGlyphs.title(tab.ordinal(), pictures);
+        int playing = candidates.stream()
+                .mapToInt(GameRanking.Candidate::friendsPlaying)
+                .sum();
+        boolean moreFriends = friendList.size() > FRIENDS_WITH_PACK;
+        List<Boolean> online = friendList.stream()
+                .limit(moreFriends ? FRIENDS_WITH_PACK - 1 : FRIENDS_WITH_PACK)
+                .map(HubFriends.Friend::online)
+                .toList();
+        String glyphs = MenuGlyphs.title(
+                tab.ordinal(),
+                tiles,
+                scroll,
+                server.getOnlinePlayers().size(),
+                new MenuGlyphs.Friends(online, moreFriends, playing));
         Menu menu = new Menu(SIZE, Component.text(glyphs, NamedTextColor.WHITE).font(MENU_FONT));
+
         menu.set(ADD_FRIEND_SLOT, withModel(addFriendIcon(), "gui/blank"), this::addFriend);
-        friendRow(menu, friendList);
-        for (int i = 0; i < MenuGlyphs.MAX_TILES; i++) {
+        for (int i = 0; i < online.size(); i++) {
+            HubFriends.Friend friend = friendList.get(i);
+            menu.set(1 + i, friendHead(friend), clicked -> follow(clicked, friend));
+        }
+        if (moreFriends) {
+            menu.set(FRIENDS_WITH_PACK, withModel(allFriendsIcon(friendList.size()), "gui/blank"), this::allFriends);
+        }
+        menu.set(
+                CLOSE_WITH_PACK,
+                withModel(named(Material.BARRIER, "<red>Zamknij", List.of()), "gui/blank"),
+                clicked -> clicked.closeInventory());
+
+        for (MenuGlyphs.Place place : MenuGlyphs.places(tiles.size(), scroll)) {
             ItemStack icon;
             BiConsumer<Player, ClickType> action;
-            if (MenuGlyphs.UNKNOWN.equals(pictures.get(i))) {
-                icon = withModel(
-                        named(Material.PAPER, "<light_purple><b>???", List.of("Nowa gra już wkrótce!")), "gui/blank");
+            if (place.game() < 0) {
+                icon = named(Material.PAPER, "<light_purple><b>???", List.of("Nowa gra już wkrótce!"));
                 action =
                         (clicked, click) -> clicked.sendActionBar(HubText.text("<light_purple>Ta gra będzie wkrótce!"));
             } else {
-                GameRanking.Candidate candidate = ordered.get(i);
+                GameRanking.Candidate candidate = ordered.get(place.game());
                 HubDestination destination = byKey.get(candidate.key());
-                icon = withModel(gameIcon(destination, candidate), "gui/blank");
-                action = gameAction(destination, tab);
+                icon = gameIcon(destination, candidate);
+                // The poster has the number of players in its corner.
+                icon.setAmount(1);
+                action = gameAction(destination, tab, scroll);
             }
-            List<MenuGlyphs.Slot> slots = MenuGlyphs.slots(i);
-            for (int part = 0; part < slots.size(); part++) {
-                ItemStack piece = icon.clone();
-                // Only the bottom-right corner shows how many play, like a counter on the picture.
-                if (part != slots.size() - 1) {
-                    piece.setAmount(1);
-                }
-                MenuGlyphs.Slot slot = slots.get(part);
+            withModel(icon, "gui/blank");
+            for (MenuGlyphs.Slot slot : place.slots()) {
                 if (slot.top()) {
-                    menu.set(slot.index(), piece, action);
+                    menu.set(slot.index(), icon, action);
                 } else {
-                    menu.setBottom(slot.index(), piece, action);
+                    menu.setBottom(slot.index(), icon, action);
                 }
             }
         }
-        int slot = 5 * 9;
-        for (GameRanking.Tab other : GameRanking.Tab.values()) {
-            String model = "gui/tab_" + other.name().toLowerCase(Locale.ROOT) + (other == tab ? "" : "_off");
-            menu.set(slot, withModel(tabIcon(other, other == tab), model), clicked -> {
-                clicked.playSound(CLICK);
-                open(clicked, other);
-            });
-            slot++;
-        }
-        menu.set(
-                CLOSE_SLOT,
-                withModel(named(Material.BARRIER, "<red>Zamknij", List.of()), "gui/close"),
-                clicked -> clicked.closeInventory());
+        tabsWithPack(menu, tab, scroll, MenuGlyphs.lastScroll(tiles.size()));
         menu.open(player);
     }
 
-    /** The picture of a game's tile: its own, the one of a building site, or the question mark. */
-    private static String picture(GameRanking.Candidate candidate, HubDestination destination) {
-        if (destination.gameId().filter(UnderConstruction::includes).isPresent()) {
-            return candidate.key() + MenuGlyphs.UNDER_CONSTRUCTION;
+    private void tabsWithPack(Menu menu, GameRanking.Tab tab, int scroll, int lastScroll) {
+        int columns = MenuGlyphs.tabColumns(lastScroll > 0);
+        for (GameRanking.Tab other : GameRanking.Tab.values()) {
+            ItemStack icon = withModel(tabIcon(other, other == tab), "gui/blank");
+            for (int i = 0; i < columns; i++) {
+                menu.set(TAB_ROW + other.ordinal() * columns + i, icon, clicked -> {
+                    clicked.playSound(CLICK);
+                    open(clicked, other);
+                });
+            }
         }
-        return candidate.open() ? candidate.key() : MenuGlyphs.UNKNOWN;
+        if (lastScroll > 0) {
+            arrow(menu, SCROLL_UP, "Poprzednie gry", tab, scroll, scroll > 0 ? scroll - 1 : scroll);
+            arrow(menu, SCROLL_DOWN, "Więcej gier", tab, scroll, scroll < lastScroll ? scroll + 1 : scroll);
+        }
     }
 
-    private BiConsumer<Player, ClickType> gameAction(HubDestination destination, GameRanking.Tab tab) {
+    /** An arrow that moves the posters to {@code target}; it does nothing at the end of the list. */
+    private void arrow(Menu menu, int slot, String name, GameRanking.Tab tab, int scroll, int target) {
+        boolean works = target != scroll;
+        ItemStack icon = withModel(
+                named(
+                        Material.ARROW,
+                        (works ? "<green><b>" : "<dark_gray>") + name,
+                        List.of(works ? "Kliknij, aby przewinąć." : "Dalej nie ma już gier.")),
+                "gui/blank");
+        menu.set(slot, icon, clicked -> {
+            if (works) {
+                clicked.playSound(CLICK);
+                open(clicked, tab, target);
+            }
+        });
+    }
+
+    private static boolean isBuilt(HubDestination destination) {
+        return destination.gameId().filter(UnderConstruction::includes).isPresent();
+    }
+
+    private boolean isRunning(HubDestination destination) {
+        return destination.gameId().filter(games::isRunning).isPresent();
+    }
+
+    /** A game's poster; one without a picture of its own gets the question mark. */
+    private static MenuGlyphs.Tile tile(GameRanking.Candidate candidate, HubDestination destination) {
+        String key = MenuGlyphs.TILE_KEYS.contains(candidate.key()) ? candidate.key() : MenuGlyphs.UNKNOWN;
+        boolean building = isBuilt(destination);
+        return new MenuGlyphs.Tile(key, building ? -1 : candidate.players(), building);
+    }
+
+    private BiConsumer<Player, ClickType> gameAction(HubDestination destination, GameRanking.Tab tab, int scroll) {
         return (clicked, click) -> {
             if (click.isShiftClick()) {
-                rate(clicked, destination, click, tab);
+                rate(clicked, destination, click, tab, scroll);
             } else {
                 travel(clicked, destination);
             }
@@ -228,14 +284,19 @@ final class ModeMenu {
             menu.set(FRIEND_SLOTS[i], friendHead(friend), clicked -> follow(clicked, friend));
         }
         if (friendList.size() > FRIEND_SLOTS.length) {
-            menu.set(
-                    MORE_FRIENDS_SLOT,
-                    named(
-                            Material.ARROW,
-                            "<yellow>Wszyscy znajomi <gray>(" + friendList.size() + ")",
-                            List.of("Kliknij, aby zobaczyć całą listę.")),
-                    clicked -> friends.service().ifPresent(service -> service.openMenu(clicked.getUniqueId())));
+            menu.set(MORE_FRIENDS_SLOT, allFriendsIcon(friendList.size()), this::allFriends);
         }
+    }
+
+    private static ItemStack allFriendsIcon(int count) {
+        return named(
+                Material.ARROW,
+                "<yellow>Wszyscy znajomi <gray>(" + count + ")",
+                List.of("Kliknij, aby zobaczyć całą listę."));
+    }
+
+    private void allFriends(Player player) {
+        friends.service().ifPresent(service -> service.openMenu(player.getUniqueId()));
     }
 
     /** Draws {@code stack} with an item model of the hub pack (only when the pack is active). */
@@ -312,7 +373,8 @@ final class ModeMenu {
                                                 ? "<dark_gray>Twoja ocena: <green>lubię"
                                                 : "<dark_gray>Twoja ocena: <red>nie lubię")),
                                 () -> {});
-                lore.add(HubText.item("<dark_gray>Shift + lewy: lubię • Shift + prawy: nie lubię"));
+                lore.add(HubText.item("<dark_gray>Shift + lewy: lubię"));
+                lore.add(HubText.item("<dark_gray>Shift + prawy: nie lubię"));
             } else {
                 lore.add(HubText.item(
                         settings.destination(destination.point()).isPresent()
@@ -431,7 +493,7 @@ final class ModeMenu {
                         () -> player.sendMessage(HubText.text("<yellow>System znajomych będzie wkrótce!")));
     }
 
-    private void rate(Player player, HubDestination destination, ClickType click, GameRanking.Tab tab) {
+    private void rate(Player player, HubDestination destination, ClickType click, GameRanking.Tab tab, int scroll) {
         Optional<String> gameId = destination.gameId();
         if (gameId.isEmpty() || !games.isOpen(gameId.get(), player)) {
             player.sendMessage(HubText.text("<yellow>Tę grę ocenisz, gdy będzie dostępna."));
@@ -456,7 +518,7 @@ final class ModeMenu {
                         ? "<green>Dzięki za ocenę! Lubisz <game>."
                         : "<red>Dzięki za ocenę. Postaramy się, żeby ta gra była lepsza.",
                 Placeholder.unparsed("game", destination.displayName())));
-        open(player, tab);
+        open(player, tab, scroll);
     }
 
     private void travel(Player player, HubDestination destination) {

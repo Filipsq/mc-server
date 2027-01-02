@@ -10,8 +10,8 @@ Co jest w środku (`assets/mchosting/`):
 
 | Co | Gdzie |
 |---|---|
-| Tło menu, nagłówki zakładek, obrazki gier | `font/menu.json`, `textures/font/menu/` (znaki muszą się zgadzać z `hub/.../MenuGlyphs.java`) |
-| Przyciski menu (zakładki, zamknij, niewidoczny kafelek) | `items/gui/` |
+| Menu gier (`/graj`): okno, plakaty gier, zakładki, strzałki, cyfry. Nowa gra: kwadratowa scena `menu/sceny/<klucz>.jpg`, linijka w `GAMES` i `CROPS` oraz klucz w `MenuGlyphs.TILE_KEYS`, potem `python3 resourcepack/game_menu.py`. Bez plakatu gra pokazuje się jako „?” | `game_menu.py`, `font/menu.json`, `textures/font/menu/` (znaki muszą się zgadzać z `hub/.../MenuGlyphs.java`) |
+| Przyciski okien (zamknij, wróć, niewidoczny przedmiot) | `items/gui/` |
 | Bronie Łowców (`mchosting:lowy/<nazwa z enuma Weapon>`) | `items/lowy/`, `models/item/lowy/`, `textures/item/lowy/` |
 | Sklep mcoin (`/kosmetyki`): okna i zdjęcia produktów | `shop3.py`, `products.py`, `font/sklep3.json`, `textures/font/sklep3/` (znaki muszą się zgadzać z `kosmetyki/.../ShopFont.java`) |
 | Kosmetyki noszone przez graczy: modele 3D `mchosting:kosmetyki/<nazwa z enuma Cosmetic>`, ich części i warstwy malowane na ciele (opis niżej) | `gear3d*.py`, `wings3d*.py`, `items/kosmetyki/`, `models/item/kosmetyki/`, `textures/item/kosmetyki/`, `equipment/kosmetyki/` |

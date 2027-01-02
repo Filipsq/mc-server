@@ -2,10 +2,12 @@ package pl.mchosting.server.lowisko;
 
 import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.entity.Player;
+import pl.mchosting.server.api.FishingGame;
 import pl.mchosting.server.api.Mcoins;
 import pl.mchosting.server.api.ProfileService;
+import pl.mchosting.server.api.Stats;
 
-/** The money of the whole network, for the one thing of this game that can also be paid with it, see {@link Travel}. */
+/** The player's account in the whole network: its money, for the one thing here that it can pay for ({@link Travel}). */
 final class Mint {
 
     private Mint() {}
@@ -33,6 +35,14 @@ final class Mint {
         } catch (IllegalStateException poor) {
             poor(player, price - has(game, player));
             return false;
+        }
+    }
+
+    /** Counts one more visit; who has played the game can rate it in the hub. */
+    static void played(LowiskoPlugin game, Player player) {
+        ProfileService accounts = game.getServer().getServicesManager().load(ProfileService.class);
+        if (accounts != null && accounts.profile(player.getUniqueId()).isPresent()) {
+            accounts.recordStat(player.getUniqueId(), Stats.gamesPlayed(FishingGame.ID), 1);
         }
     }
 
