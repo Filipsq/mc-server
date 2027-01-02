@@ -17,12 +17,18 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The player's game puts the pictures of all items into one big picture, whose sides are powers of two: when it is full,
- * it doubles. Ours is almost full, and twice as large would take more than half a gigabyte of the graphics card, so this
- * test lays the pictures out like the game does and fails before the players notice.
+ * it doubles. Many graphics cards take no picture larger than 8192 by 8192: when ours does not fit, the game throws the whole pack
+ * away and the player plays without any of our pictures (2 January 2027, the day of the start). So this test lays the
+ * pictures out like the game does and fails before the players notice.
  */
 final class ItemAtlasTest {
     private static final Path ASSETS = Path.of("..", "resourcepack", "pack", "assets");
-    private static final int MOST = 8192, LIMIT = 16384;
+    private static final int MOST = 8192;
+    /**
+     * The empty edge that the game puts around every picture, both sides together: 2 pixels, and 4 with the "Fabulous"
+     * graphics, whose anisotropic filter needs a wider one.
+     */
+    private static final int EDGE = 4;
     /** About as many pictures of 16 by 16 as the game has of its own. */
     private static final int VANILLA = 1600;
 
@@ -58,25 +64,24 @@ final class ItemAtlasTest {
         return size <= 1 ? 1 : Integer.highestOneBit(size - 1) << 1;
     }
 
-    /** How much of the big picture is used. */
+    /** How large the big picture gets; null when it may not grow as much as it would have to. */
     private static Size layOut(List<Size> pictures) {
         List<Strip> strips = new ArrayList<>();
         int wide = 0, high = 0;
         for (Size picture : pictures) {
             if (strips.stream().anyMatch(strip -> strip.add(picture))) continue;
             int wider = two(wide + picture.wide), higher = two(high + picture.high);
-            assertTrue(wider <= LIMIT || higher <= LIMIT, "the pictures of the items do not fit at all");
-            boolean doublesWidth = wider <= LIMIT && wider != two(wide),
-                    doublesHeight = higher <= LIMIT && higher != two(high);
+            boolean canWide = wider <= MOST, canHigh = higher <= MOST;
+            if (!canWide && !canHigh) return null;
+            boolean doublesWidth = canWide && wider != two(wide), doublesHeight = canHigh && higher != two(high);
             Strip strip;
-            // It grows to the side that does not double it; if both or neither do, to the shorter one.
-            if (doublesWidth != doublesHeight ? !doublesWidth : wider <= LIMIT && two(wide) <= two(high)) {
-                if (high == 0) high = picture.high;
-                strip = new Strip(picture.wide, high);
-                wide += picture.wide;
+            if (doublesWidth != doublesHeight ? doublesWidth : canWide && two(wide) <= two(high)) {
+                if (high == 0) high = higher;
+                strip = new Strip(wider - wide, high);
+                wide = wider;
             } else {
-                strip = new Strip(wide, picture.high);
-                high += picture.high;
+                strip = new Strip(wide, higher - high);
+                high = higher;
             }
             assertTrue(strip.add(picture));
             strips.add(strip);
@@ -120,12 +125,16 @@ final class ItemAtlasTest {
                             .forEach(pictures::add);
                 }
         }
+        pictures.replaceAll(picture -> new Size(picture.wide + EDGE, picture.high + EDGE));
         pictures.sort(
                 Comparator.comparingInt(Size::high).thenComparing(Size::wide).reversed());
-        Size used = layOut(pictures);
-        assertTrue(
-                two(used.wide) <= MOST && two(used.high) <= MOST,
-                "the pictures of the items take " + used.wide + " by " + used.high + " and may take " + MOST + " by "
-                        + MOST + ": cut empty margins off the new ones or make them smaller");
+        long area = pictures.stream()
+                .mapToLong(picture -> (long) picture.wide * picture.high)
+                .sum();
+        assertNotNull(
+                layOut(pictures),
+                "the pictures of the items do not fit into " + MOST + " by " + MOST + ", they take "
+                        + area * 100 / ((long) MOST * MOST)
+                        + "% of it: cut empty margins off the new ones or make them smaller");
     }
 }

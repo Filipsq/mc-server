@@ -13,6 +13,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 import org.bukkit.plugin.Plugin;
 import pl.mchosting.server.api.PrizeRace;
 import pl.mchosting.server.api.ProfileService;
@@ -117,6 +118,22 @@ final class HubJoinListener implements Listener {
                             HubText.text("<gray>Wejdź w tunel albo kliknij <green>Graj")));
                     profiles.completeTutorial(profile.playerId());
                 });
+        packNotice(player);
+    }
+
+    /** Last, so that it is right above the line where the player types. */
+    private void packNotice(Player player) {
+        PlayerResourcePackStatusEvent.Status status = player.getResourcePackStatus();
+        if (status == null) return;
+        PackNotice.Problem problem = switch (status) {
+            case FAILED_DOWNLOAD, INVALID_URL -> PackNotice.Problem.DOWNLOAD;
+            case FAILED_RELOAD, DISCARDED -> PackNotice.Problem.LOAD;
+            default -> null;
+        };
+        if (problem == null) return;
+        PackNotice.lines(problem).forEach(line -> player.sendMessage(HubText.text(line)));
+        // Without this nobody knows how many players have no textures, or why.
+        plugin.getLogger().info("Gracz bez paczki zasobów: " + status);
     }
 
     /** A player who comes into the hub world any other way (a command, staff) still gets the hotbar. */
