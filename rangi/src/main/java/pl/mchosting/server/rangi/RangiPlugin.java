@@ -10,12 +10,14 @@ import pl.mchosting.server.api.ResetPlan;
 
 /**
  * Player ranks (Owner, Admin, Moderator...): the tag in chat, above the head and in Tab, the
- * permissions for staff commands of the other plugins, and {@code /ranga} to give them.
+ * permissions for staff commands of the other plugins, and {@code /ranga} to give them. Also keeps
+ * spam and bots off the chat.
  */
 public final class RangiPlugin extends JavaPlugin {
 
     private static final long SAVE_TICKS = 20L * 5;
     private static final long TEAM_SYNC_TICKS = 20L;
+    private static final long FORGET_TICKS = 20L * 60;
 
     private RankStore store;
     private Ranks ranks;
@@ -43,7 +45,14 @@ public final class RangiPlugin extends JavaPlugin {
                 .getServicesManager()
                 .register(RankService.class, new RankLookup(book), this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(new RankListener(ranks), this);
+        ChatGuard guard = new ChatGuard();
+        ChatGuardListener guardListener = new ChatGuardListener(this, guard);
+        getServer().getPluginManager().registerEvents(guardListener, this);
+        getServer()
+                .getScheduler()
+                .runTaskTimer(this, () -> guard.forgetOld(ChatGuardListener.now()), FORGET_TICKS, FORGET_TICKS);
         // After a reload players are already online.
+        getServer().getOnlinePlayers().forEach(guardListener::note);
         getServer().getOnlinePlayers().forEach(ranks::apply);
         getServer().getScheduler().runTaskTimer(this, () -> store.saveIfChanged(book), SAVE_TICKS, SAVE_TICKS);
         getServer().getScheduler().runTaskTimer(this, ranks::syncTeams, TEAM_SYNC_TICKS, TEAM_SYNC_TICKS);
@@ -60,6 +69,11 @@ public final class RangiPlugin extends JavaPlugin {
                 .registerEventHandler(
                         LifecycleEvents.COMMANDS,
                         event -> event.registrar().register(FlyCommand.create(), "Latanie dla obsługi serwera"));
+        ChatCommand chat = new ChatCommand(getServer(), guard);
+        getLifecycleManager()
+                .registerEventHandler(
+                        LifecycleEvents.COMMANDS,
+                        event -> event.registrar().register(chat.create(), "Pilnowanie czatu przez obsługę"));
     }
 
     @Override

@@ -24,6 +24,7 @@ enum Rank {
                     Permissions.ADMIN_TOOLS,
                     Permissions.ALL_RANKS,
                     Permissions.FLY,
+                    Permissions.CHAT_STAFF,
                     Permissions.GIVE_RANKS,
                     Permissions.CORE_ADMIN,
                     Permissions.FULL_RESET,
@@ -44,6 +45,7 @@ enum Rank {
             with(
                     Permissions.ADMIN_TOOLS,
                     Permissions.FLY,
+                    Permissions.CHAT_STAFF,
                     Permissions.GIVE_RANKS,
                     Permissions.CORE_ADMIN,
                     Permissions.HUB_ADMIN,
@@ -60,7 +62,7 @@ enum Rank {
             "#7ea6ff",
             NamedTextColor.BLUE,
             "Pilnuje porządku i zasad na serwerze.",
-            Set.of(Permissions.FLY)),
+            Set.of(Permissions.FLY, Permissions.CHAT_STAFF)),
     OPIEKUN(
             "opiekun",
             "Opiekun",
